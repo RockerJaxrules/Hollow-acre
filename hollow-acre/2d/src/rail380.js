@@ -175,7 +175,7 @@ function rl80Phase(r,h){rl80Path();const D=R80.sSid-R80.sPlat,lt=r80LegT(D),t=h-
   if(t<c)return {s:R80.sPlat,moving:false,at:'platform',left:c-t};if(t<d)return {s:R80.sPlat+r80LegS(D,t-c),moving:true,dir:1};return {s:R80.sSid,moving:false,at:'siding',back:true};}
 // the day's runs (the farm book carries them, so a shared farm sees one train): every day in the morning, every other day the afternoon too
 function rl80Day(){const E=EMP();let b=E.rl80;if(!b||b.day!==S.day){b={day:S.day,runs:R80_STAND.filter((h,i)=>i===0||S.day%2===0).map(h=>({t0:h,stand:h<12?1.4:1.2}))};if(t41Host())E.rl80=b;}return b;}
-function rl80Live(){const b=rl80Day();return b.runs.filter(r=>r.go&&!r.gone&&S.hour>=r.t0);}
+function rl80Live(){const b=rl80Day();return (R80S.run&&R80S.day===S.day?b.runs.concat([R80S.run]):b.runs).filter(r=>r.go&&!r.gone&&S.hour>=r.t0);}
 // anyone near enough to see the siding (or the train standing there)?
 function rl80Seen(x,z,m){const eyes=[[P.x,P.z]];try{if(typeof others==='function')for(const p of others()){const q=p.presence;if(q&&!q.r&&isFinite(q.x))eyes.push([q.x,q.z]);}}catch(e){}
   return eyes.some(([ex,ez])=>Math.hypot(ex-x,ez-z)<m)||(S.room?false:false);}
@@ -241,6 +241,11 @@ t41RailBuckets=function(){if(T41RAIL.buckets)return T41RAIL.buckets;const B=new 
 // story opens the line, set R80J.open and R80J.start (the three-day ride: the carriages as a place, the dining car, the nights
 // aboard, and where it arrives); the station page offers it, and a standing train's doors open onto it.
 const R80J={open:false,start:null};
+// @@STORY: one train the story calls, outside the timetable (Chapter Three, the night at Marrow Halt: for the lit flag lamp the
+// train stops in the small hours). R80S.run is a run like the timetable's ({t0,stand,go}) and R80S.day the day it belongs to. It
+// lives here only, never in the farm book (E.rl80), so it ends with the day and never changes a save; rl80Live() draws it with the
+// day's runs, and the story's module (w4ch3g2.js) sets it; it is gone with its day. R80_STAND, rl80Day and rl80Board are untouched.
+const R80S={run:null,day:-1};
 function rl80Board(dest){if(R80J.open&&typeof R80J.start==='function')return R80J.start(dest);
   const standing=rl80Live().some(r=>rl80Phase(r,S.hour).at==='platform');
   toast(standing?'The carriage door is locked. In the second coach somebody draws the blind.':'The line is closed. Nobody is selling tickets.',3);return false;}
