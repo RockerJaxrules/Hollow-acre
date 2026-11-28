@@ -332,3 +332,73 @@ function w4Intake(){return st37Cv(176,112,(P,g)=>{
   const hard='#1e1a1e';w4Text(P,X+26,LY,'IT SENT THEM BACK',hard);w4Text(P,X+26,LY+7,'IT WANTS ITS OWN',hard);
   P(X+25,LY+13,66,1,'#a89c80');   /* the line it pressed into the page under it */
 },null);}
+
+// ---- the Tithe House door, close (Chapter Three): weathered planks driven full of nails, a hundred and fifty years of them, rust
+// running from every head; one head close in front of the rest, stamped CHARROW / IRONWORKS. Wood and iron only.
+function w4Nails(){return st37Cv(176,112,(P,g)=>{
+  const PL=['#5a5048','#625850','#564c44','#5e544a','#544a42','#605650','#58504a'];
+  for(let i=0;i<8;i++){const x=i*22;P(x,0,22,112,PL[i%PL.length]);P(x,0,1,112,'#3a322c');P(x+1,0,1,112,'#6e645a');
+    for(let k=0;k<4;k++){const gx=x+4+((i*7+k*5)%14),gy=(i*29+k*31)%100;P(gx,gy,1,10+(k*3)%8,'#4a423a');}}   /* planks, their grain in a few long lines */
+  // nails: rows of heads, every one with its rust run; some only holes where an old one rusted through
+  for(let r=0;r<9;r++)for(let c=0;c<15;c++){const x=6+c*11+((r*5)%7),y=6+r*11+((c*3)%5);if(x>106&&x<168&&y>24&&y<88)continue;
+    if((r*7+c*3)%11===0){P(x,y,2,2,'#1e1a18');continue;}
+    g.globalAlpha=.55;P(x,y+3,1,4+((r+c)%4),'#7a4a2a');g.globalAlpha=1;P(x-1,y,3,3,'#3e3a36');P(x-1,y,2,1,'#6a6660');P(x+1,y+2,1,1,'#2a2624');}
+  // the one in front: a big domed head, stamped
+  const cx=136,cy=56,R=26;g.globalAlpha=.5;for(let y=-R;y<=R;y++){const w=Math.floor(Math.sqrt(R*R-y*y));P(cx-w+3,cy+y+3,w*2,1,'#1a1410');}g.globalAlpha=1;
+  for(let y=-R;y<=R;y++){const w=Math.floor(Math.sqrt(R*R-y*y));P(cx-w,cy+y,w*2,1,'#4e4a46');}
+  for(let y=-R+2;y<=R-2;y++){const w=Math.floor(Math.sqrt((R-2)*(R-2)-y*y));P(cx-w,cy+y,w*2,1,y<-8?'#6a6660':y<6?'#5a5652':'#4a4642');}
+  for(let a=0;a<180;a++){const t=a/180*6.283;const x=Math.round(cx+Math.cos(t)*(R-1)),y=Math.round(cy+Math.sin(t)*(R-1));P(x,y,1,1,t>3.6&&t<5.6?'#8a867e':'#2e2a28');}   /* the rim, lit at the top left */
+  g.globalAlpha=.5;P(cx-2,cy+R,4,10,'#7a4a2a');P(cx-1,cy+R+10,2,6,'#7a4a2a');g.globalAlpha=1;   /* its rust run */
+  const stamp=(x,y,s)=>{w4Text(P,x+1,y+1,s,'#8a867e');w4Text(P,x,y,s,'#24201e');};   /* struck letters: dark, a lit lower lip */
+  stamp(cx-13,cy-8,'CHARROW');stamp(cx-18,cy+2,'IRONWORKS');
+  for(let i=-12;i<=12;i+=3)P(cx+i,cy-12-Math.round(Math.sqrt(Math.max(0,144-i*i))/4),1,1,'#2e2a28');   /* the die's ring, worn */
+},null);}
+
+// ---- the album's last sleeve (Chapter Three): behind the card, a photograph. A grown woman in a coat and hat on a station platform
+// with her suitcase, her back half to the camera, the night train's lit coach beside her; MARROW HALT on the board; inscribed along
+// the border in Grandpa's hand: E. THE LAST TRAIN. SHE MADE IT. An adult, small and far, no face.
+Object.assign(W4F,{'.':['.','.','.','.','#']});
+function w4Gran(){return st37Cv(176,112,(P,g)=>{
+  P(0,0,176,112,'#16181a');for(let y=0;y<112;y+=2)P(0,y,176,1,'#191b1c');P(0,0,9,112,'#2a2320');P(8,0,1,112,'#0e0c0c');   /* the album page, its spine */
+  const X=30,Y=8,W=120,H=84;g.globalAlpha=.5;P(X+3,Y+3,W,H+10,'#050606');g.globalAlpha=1;
+  P(X-3,Y-3,W+6,H+16,'#cfc6b0');P(X-2,Y-2,W+4,H+14,'#e2d9c2');   /* the border, wider at the foot for writing */
+  const S=['#1e1a16','#3a332a','#5a5044','#7e7262','#a49680','#c8bca2'];
+  P(X,Y,W,H,S[1]);for(let y=0;y<30;y++)P(X,Y+y,W,1,y<10?S[0]:y<20?S[1]:S[1]);   /* night sky */
+  // the station: a board MARROW HALT on two posts, a lamp lit on its bracket
+  P(X+8,Y+24,4,40,S[0]);P(X+9,Y+24,1,40,S[2]);P(X+5,Y+22,10,3,S[3]);P(X+7,Y+25,6,4,S[5]);P(X+8,Y+26,4,2,'#fff4d0');
+  P(X+20,Y+14,50,10,S[4]);P(X+20,Y+14,50,1,S[5]);P(X+22,Y+24,2,12,S[0]);P(X+66,Y+24,2,12,S[0]);w4Text(P,X+23,Y+17,'MARROW HALT',S[0]);
+  // the platform, its edge lit by the coach
+  P(X,Y+56,W,28,S[2]);P(X,Y+56,W,2,S[4]);for(let x=0;x<W;x+=10)P(X+x,Y+58,1,26,S[1]);
+  // the coach at right: one long dark body with a row of lit windows
+  P(X+74,Y+20,46,38,S[0]);P(X+74,Y+20,46,2,S[2]);for(let i=0;i<4;i++){P(X+78+i*10,Y+28,7,9,S[5]);P(X+78+i*10,Y+28,7,1,'#fff4d0');}P(X+74,Y+50,46,3,S[1]);P(X+80,Y+53,6,4,S[0]);P(X+106,Y+53,6,4,S[0]);
+  // the woman: coat to mid-calf, a hat with a brim, her back half turned to the camera, the suitcase in her right hand
+  const wx=X+44,wy=Y+35;
+  P(wx+3,wy,5,1,S[0]);P(wx+2,wy+1,7,2,S[0]);P(wx+1,wy+3,9,1,S[0]);   /* a rounded cloche hat */
+  P(wx+3,wy+4,5,3,S[3]);P(wx+3,wy+4,5,1,S[4]);P(wx+4,wy+7,3,1,S[2]);   /* the back of her head, hair pinned up under it, her collar */
+  P(wx+3,wy+8,5,1,S[2]);P(wx+2,wy+9,7,5,S[2]);P(wx+2,wy+14,8,3,S[2]);P(wx+1,wy+17,10,3,S[2]);   /* the coat: narrow shoulders, flaring to the hem */
+  P(wx+8,wy+9,1,8,S[4]);P(wx+10,wy+17,1,3,S[4]);P(wx+2,wy+9,1,8,S[1]);P(wx+5,wy+10,1,7,S[1]);P(wx+1,wy+19,10,1,S[1]);   /* lit toward the coach, a seam, the hem */
+  P(wx+4,wy+20,1,4,S[1]);P(wx+7,wy+20,1,4,S[1]);P(wx+3,wy+23,2,1,S[0]);P(wx+7,wy+23,2,1,S[0]);   /* her legs, her shoes */
+  P(wx+12,wy+13,8,7,S[3]);P(wx+12,wy+13,8,1,S[4]);P(wx+12,wy+19,8,1,S[1]);P(wx+15,wy+12,3,1,S[0]);P(wx+9,wy+10,2,1,S[2]);P(wx+10,wy+11,2,2,S[2]);   /* the suitcase in her hand */
+  g.globalAlpha=.4;P(wx-2,wy+24,18,2,'#0e0c0a');g.globalAlpha=1;
+  // inscribed along the foot of the border
+  w4Text(P,X+4,Y+H+3,'E. THE LAST TRAIN. SHE MADE IT.','#3a3a4a');
+},null);}
+
+// ---- June's dead-letter box (Chapter Three): a bundle of letters to Elias, tied with string, all sealed, each postmarked COLDWATER
+// with a mining crest (crossed picks) for a stamp. Objects only.
+Object.assign(W4F,{J:['..#','..#','..#','#.#','.#.']});
+function w4Letters(){return st37Cv(176,112,(P,g)=>{
+  for(let y=0;y<112;y++){const r=Math.floor(y/11),c=y%11;P(0,y,176,1,c===0?'#2a1a10':c===1?'#7a5032':r%2?'#5e3c24':'#66422a');}   /* June's counter */
+  const ink='#2a2228';
+  const env=(x,y,top)=>{g.globalAlpha=.45;P(x+2,y+2,92,52,'#1a0e08');g.globalAlpha=1;P(x,y,92,52,'#a89c82');P(x+1,y+1,90,50,top?'#e0d6bc':'#d4c9ac');
+    if(!top)return;const SX=x+70,SY=y+4;P(SX,SY,18,21,'#ece4d0');P(SX+2,SY+2,14,17,'#5a6a7a');   /* the stamp: a mining crest */
+    for(let i=0;i<10;i++){P(SX+4+i,SY+6+i,1,1,'#e8e0c8');P(SX+13-i,SY+6+i,1,1,'#e8e0c8');}   /* two pick handles, crossed */
+    P(SX+3,SY+4,4,1,'#e8e0c8');P(SX+2,SY+5,2,1,'#e8e0c8');P(SX+6,SY+5,2,1,'#e8e0c8');P(SX+11,SY+4,4,1,'#e8e0c8');P(SX+10,SY+5,2,1,'#e8e0c8');P(SX+14,SY+5,2,1,'#e8e0c8');   /* their heads */
+    const PX=x+38,PY=y+15;for(let a=0;a<160;a++){const t=a/160*6.283;P(PX+Math.round(Math.cos(t)*24),PY+Math.round(Math.sin(t)*8),1,1,'#4a4250');}
+    w4Text(P,PX-18,PY-2,'COLDWATER','#4a4250');for(let k=0;k<3;k++)for(let xx=0;xx<6;xx++)P(PX+25+xx,PY-4+k*3+Math.round(Math.sin(xx/2.5)),1,1,'#4a4250');   /* the ring, its cancel running onto the stamp */
+    w4Text(P,x+12,y+30,'ELIAS MARSH',ink);w4Text(P,x+12,y+38,'HOLLOW ACRE',ink);w4Text(P,x+12,y+46-1,'MARROW HOLLOW',ink);};
+  for(let k=5;k>=1;k--)env(36+k*3,22+k*3,false);env(36,22,true);   /* the bundle: the top one, years of others under it */
+  for(let k=0;k<5;k++){P(36+92+k*3,24+k*3,1,50,'#8a7e66');}
+  const ST='#c8b896',SD='#8a7a5a';P(36,47,98,2,ST);P(36,49,98,1,SD);P(42,22,2,58,ST);P(44,22,1,58,SD);   /* the string, round the bundle clear of the writing */
+  P(39,44,8,6,ST);P(38,46,2,6,ST);P(47,46,2,7,ST);P(40,45,6,1,'#e0d2b0');   /* its knot and ends */
+},null);}
