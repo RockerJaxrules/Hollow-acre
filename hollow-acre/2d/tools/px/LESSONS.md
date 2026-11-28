@@ -415,6 +415,10 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   bottom (6 vs 5 in both sets). A 1.6 px taller opening was invisible to two judges.
 
 ## Interiors (Nov 10: family 4 -> 5)
+- [Nov 28, coach A shell, approved on look round 1] A telegraph wire that sags in a parabola leaves stray single pixels where the curve
+  steps; a straight wire between two poles reads the same at 1x and lints clean. Ridge outlines stepped at knots do the same: fill the hill, no outline.
+- [Nov 28, coach A shell] A room needs one thing only it has that's wrong, and it must read at 1x: here a blind pulled half down on one window (the
+  rail notice's 'somebody draws the blind'). A brass plate with a 6x10 digit (2 px strokes, dark on brass) reads from across the aisle.
 - Light that is drawn OVER the scene (additive beams, floor ovals at the beam ends) reads as see-through stains; put the
   sun on the FLOOR as a flat hard-edged patch with the window's glazing bars, drawn before the furniture so it covers it.
 - Remove speckle and the next flaw shows: a fixed row offset for plank ends (row*37 % 61) draws diagonal stripes across
