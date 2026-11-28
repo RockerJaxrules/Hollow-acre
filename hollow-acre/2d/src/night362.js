@@ -40,8 +40,13 @@ function nightMoonLevel(){if(S.room==='mine')return 0;let dom=14;try{if(typeof d
 // replaced by a cold blue at its own brightness, squared (the dark ground falls away, pale walls, roofs and paths stay as shapes),
 // then dimmed to the moon's level; added back over the lit frame afterwards
 const moonC=document.createElement('canvas'),mctx=moonC.getContext('2d'),moonT=document.createElement('canvas'),mtx=moonT.getContext('2d');
+// (the copy is made again whenever the view moves, changes size or changes place, or the moon's light changes; while it's still, every
+// third frame: the copy is a quarter-size wash, so a frame or two's difference in what moves in it can't be seen, and a phone is spared
+// shrinking the whole screen every frame)
+const MOONG={k:'',n:0};
 function nightMoonGrab(DK){const m=NIGHT.moon=nightMoonLevel();if(!(m>.002)||DK<=0)return;
-  const w=Math.max(1,Math.ceil(VW/4)),h=Math.max(1,Math.ceil(VH/4));if(moonC.width!==w||moonC.height!==h){moonC.width=moonT.width=w;moonC.height=moonT.height=h;}
+  const w=Math.max(1,Math.ceil(VW/4)),h=Math.max(1,Math.ceil(VH/4));let fresh=false;if(moonC.width!==w||moonC.height!==h){moonC.width=moonT.width=w;moonC.height=moonT.height=h;fresh=true;}
+  const key=cam.px+','+cam.pz+','+w+','+h+','+(S.room||'')+','+Math.round(m*400)+','+Math.round(DK*100);if(!fresh&&key===MOONG.k&&(++MOONG.n)%3!==0)return;MOONG.k=key;MOONG.n=0;
   mctx.globalAlpha=1;mctx.globalCompositeOperation='source-over';mctx.imageSmoothingEnabled=true;mctx.drawImage(view,0,0,VW,VH,0,0,w,h);
   mctx.globalCompositeOperation='color';mctx.fillStyle='rgba(112,134,190,.86)';mctx.fillRect(0,0,w,h);   // the Purkinje shift: blue, little colour
   mtx.globalCompositeOperation='copy';mtx.drawImage(moonC,0,0);mctx.globalCompositeOperation='multiply';mctx.drawImage(moonT,0,0);   // squared: more contrast, so only the big pale shapes survive
