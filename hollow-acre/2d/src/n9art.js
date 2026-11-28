@@ -188,3 +188,42 @@ function n9Lake(){return st37Cv(176,112,(P,g)=>{
   for(const a of [4,30,58,84,112,140,166])P(a,104,3,4,'#3e3832');
   P(0,103,176,1,'#2a2a2a');P(0,106,176,1,'#2a2a2a');
 });}
+// ---- the sleeper corridor, empty: the compartment doors with their brass numbers (2, 3, 4 with the access panel beside it,
+// 6 locked), the porter's cubby, a tea tray on a small table, a wall lamp, and the carpet runner. No figure, nothing child-sized.
+function n9Porter(){return st37Cv(176,112,(P,g)=>{
+  // the panelled wall, the rails between the panels, a lit top edge
+  n9Fill(P,176,112,(x,y)=>{if(y<88)return (y%28===0)?'#3a2c26':(y%28===1)?'#5a4a42':'#4a3a34';return '#3a2822';});
+  // the carpet runner on the floor: maroon with a gold border and a few short pattern dashes
+  P(0,92,176,20,'#5a2428');P(0,92,176,1,'#8a6a3a');P(0,111,176,1,'#8a6a3a');P(0,96,176,1,'#7a1e22');P(0,107,176,1,'#7a1e22');
+  for(let x=2;x<176;x+=9)P(x,100,4,1,'#7a2a2e');
+  // the doors: frame, a dark panel, two raised panels lit on the top left, a brass plate with the number
+  const door=(x0,num,lock)=>{const y0=30,w=22,h=54;P(x0-1,y0-1,w+2,h+1,'#2a1e18');P(x0,y0,w,h,'#6a4a36');
+    P(x0,y0,w,1,'#8a6a4c');P(x0,y0,1,h,'#7a5a42');P(x0+w-1,y0,1,h,'#4a3224');
+    P(x0+3,y0+4,w-6,18,'#5a3e2e');P(x0+3,y0+4,w-6,1,'#4a3224');P(x0+3,y0+4,1,18,'#4a3224');
+    P(x0+3,y0+26,w-6,22,'#5a3e2e');P(x0+3,y0+26,w-6,1,'#4a3224');P(x0+3,y0+26,1,22,'#4a3224');
+    const px=x0+Math.floor(w/2)-4,py=y0+8;P(px,py,8,7,'#7a5c30');P(px,py,8,1,'#d6b070');P(px+7,py+1,1,6,'#7a5c30');
+    n9Text(P,px+2,py+1,num,'#2a1a10');
+    if(lock){P(px+2,py+10,4,4,'#b08a4a');P(px+3,py+8,2,3,'#d6b070');P(px+3,py+11,2,1,'#2a1a10');}
+    P(x0+w-4,y0+28,2,3,'#b08a4a');P(x0+w-4,y0+28,1,1,'#d6b070');};
+  door(6,'2',false);door(38,'3',false);door(70,'4',false);door(102,'6',true);
+  // the berth 4 access panel beside its door: a flat panel with two brass screws at each corner
+  P(94,38,6,30,'#4a3224');P(94,38,6,1,'#6a4a36');P(94,38,1,30,'#6a4a36');P(94,67,6,1,'#2a1e18');
+  P(95,40,1,1,'#b08a4a');P(98,40,1,1,'#b08a4a');P(95,66,1,1,'#b08a4a');P(98,66,1,1,'#b08a4a');
+  // the porter's cubby: a door at the end of the corridor with its plate, PORTER
+  const cx0=134,cw=26;P(cx0-1,29,cw+2,56,'#2a1e18');P(cx0,30,cw,54,'#5e4230');P(cx0,30,cw,1,'#7e5e44');P(cx0,30,1,54,'#6e4e38');
+  P(cx0+3,34,cw-6,22,'#4e3426');P(cx0+3,58,cw-6,22,'#4e3426');
+  P(cx0+2,31,cw-4,1,"#7e5e44");
+  P(cx0,12,cw,9,'#7a5c30');P(cx0,12,cw,1,'#d6b070');n9Text(P,cx0+1,14,'PORTER','#2a1a10');
+  P(cx0+cw-5,60,2,3,'#b08a4a');
+  // the wall lamp: a brass arm, a glass shade, an amber glow on the wall round it (stepped)
+  const lx=168;for(const [r,c] of [[11,'#4a3a24'],[8,'#6a4e26'],[5,'#8a6230']]){for(let y=24-r;y<=24+r;y++)for(let x=lx-r;x<=lx+r;x++){if(((x-lx)**2)/(r*r)+((y-24)**2)/(r*r)<=1)P(x,y,1,1,c);}}
+  P(lx-3,17,6,2,'#b08a4a');P(lx-4,19,8,4,'#e8c070');P(lx-2,20,4,2,'#fff0c0');P(lx-4,23,8,1,'#b08a4a');P(lx-1,24,2,6,'#7a5c30');
+  // the small table in front of the doors, the tea tray on it: a teapot, two cups, the sugar bowl
+  P(6,84,46,3,'#6a4a30');P(6,84,46,1,'#8a6a46');P(8,87,3,6,'#3a2a1e');P(47,87,3,6,'#3a2a1e');
+  P(10,76,36,8,'#4a3020');P(10,76,36,1,'#b08a4a');P(10,83,36,1,'#7a5c30');
+  P(19,69,14,7,'#c8b090');P(19,69,14,1,'#e0d0b0');P(18,72,1,3,'#c8b090');P(33,72,1,3,'#c8b090');P(18,74,16,2,'#a89070');P(31,71,4,2,'#c8b090');P(32,70,2,1,'#e0d0b0');P(23,66,6,3,'#c8b090');P(23,66,6,1,'#e0d0b0');P(25,64,2,2,'#b08a4a');
+  P(14,72,4,4,'#e8e0d0');P(14,72,4,1,'#f4eee0');P(14,75,4,1,'#b8b0a0');P(38,72,4,4,'#e8e0d0');P(38,72,4,1,'#f4eee0');P(38,75,4,1,'#b8b0a0');
+  P(27,73,6,3,'#d8d0c0');P(27,73,6,1,'#f0e8d8');
+  // the floor under the table and the runner
+  P(0,88,176,4,'#3a2c20');
+});}
