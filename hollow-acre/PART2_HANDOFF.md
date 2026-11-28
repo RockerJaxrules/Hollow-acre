@@ -3,6 +3,12 @@
 Read this, and `OWNER_PREFERENCES.md` (the owner's standing rules and taste from the whole first conversation), first in any new session that works on Part 2 (the realistic first-person continuation of Hollow Acre). It
 collects every decision made so far, so the work restarts cleanly in Unreal without losing anything.
 
+> **Where Part 2 actually is now:** well past "starting fresh". The Unreal 5.8 project is in git at
+> `unreal/HollowAcre/` with the ending drive and crash (`L_EndingDrive`), the creature, the wake-up, the camp and
+> Ruth's cutscene; `PART2_PLAN.md` has the milestones and `unreal/README.md` how each piece is built. Sections 1 and 6
+> below are the original plan, kept for the decisions. **On a new PC**, follow "Setting up a new PC" in
+> `unreal/README.md` (`unreal/tools/setup_pc.ps1`) instead of creating the project again.
+
 ## 1. What exists today
 - **Part 1** is the finished 2D pixel-art horror farming game. It runs in the browser and is live at
   https://rockerjaxrules.github.io/Hollow-acre/.

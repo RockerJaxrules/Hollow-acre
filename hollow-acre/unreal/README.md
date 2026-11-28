@@ -18,6 +18,26 @@ Part 2 is built in Unreal Engine 5 on the owner's PC. Read `../PART2_HANDOFF.md`
    - Android: Android Studio with the SDK and NDK versions Unreal asks for.
    - iPhone: the Mac with Xcode, plus an Apple developer account.
 
+## Setting up a new PC, or after reinstalling Unreal
+The project already exists in git (the code, configs, maps and our own assets, about 1.4 GB in Git LFS). On a fresh
+PC, once the steps above are done (Unreal can still be downloading), run in PowerShell:
+
+`powershell -ExecutionPolicy Bypass -File hollow-acre\unreal\tools\setup_pc.ps1`
+
+(or download just that file and pass `-Root C:\HollowAcre` to clone there). It checks Git LFS, Unreal 5.8, Visual
+Studio, Python and Blender, pulls every LFS file, lists what lives outside git, and once Unreal is installed it
+compiles `HollowAcreEditor`. Run it again any time; it only checks, pulls and builds.
+
+- **Unreal's folder:** the repo's scripts expect `C:\UE_5.8`. The Launcher puts it in
+  `C:\Program Files\Epic Games\UE_5.8` unless you pick the folder when installing. Pick `C:\UE_5.8`, or let the script
+  tell you how to link it.
+- **Not in git, fetched again on a new PC** (the game still opens without them; those scenes just lack the props):
+  - the Megascans surfaces and props, re-downloaded from Fab (the list with links is in `ASSETS_EPIC.md`) into
+    `C:\HollowAcreTools\Megascans3D\x\` and re-imported with `Scripts/import_megascans_props.py`;
+  - the driver's MetaHuman face, hair and outfit, rebuilt by `Scripts/build_driver_metahuman.py` (MetaHuman sign-in);
+  - the creature's motion capture FBX (`MOCAP_SOURCES.md`) and the local judge models used by `tools/watch.py` and
+    `tools/ears.py`.
+
 ## First session on the PC
 Start Claude Code in `C:\HollowAcre` and say: "Read hollow-acre/PART2_HANDOFF.md and start Part 2 in Unreal."
 
