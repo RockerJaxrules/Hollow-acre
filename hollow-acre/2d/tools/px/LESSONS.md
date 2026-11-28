@@ -2167,3 +2167,9 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - An apron on a hook reads as an apron when the bib is narrow at the top, the skirt wider at the hem, the neck straps go up to the hook, and the waist ties droop at the sides. A plain rectangle reads as a sack.
 - A sign's text must fit its board with 2 px clear on each side; text wider than the board reads as a board that has come loose.
 - Reflections under a shore: the same pine shapes in a deeper teal under the bank read as water at once.
+
+## Empty sleeper corridor (N9 Chapter Four, Nov 28: approved by main on look)
+- A corridor with no figure needs its scale in the things: doors about 54 px tall, a brass plate about 8 px wide, a lamp shade about 16 px across, a table and tray at hip height. Nothing smaller than the adult scale may sit in frame.
+- A plate's word must sit inside the plate's full width with 1 px clear on each side. Text one letter wider than its plate reads as an overhang.
+- A teapot on a tray must rest on the tray's top: base on the surface, a shadow line under the base. Raised 6 px, it reads as floating.
+- A panel with two corner screws reads as an access panel; do not give it any inner detail, or it reads as a hiding place.
