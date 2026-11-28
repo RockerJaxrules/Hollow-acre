@@ -118,9 +118,17 @@ function roomShade(R){const k=S.room;let L=ROOM_OBJS[k];if(!L||L.n!==OBJ.length)
   ctx2.fillStyle='rgba(50,33,37,.62)';
   for(const o of L){if(o.hide||o.kind==='flat'||o.kind==='deco')continue;const m=SPR[o.spr];if(!m||m.fw<14)continue;const cx=Math.round(sx(o.x)),cy=Math.round(sz(o.z))+2;
     const rw=Math.round(m.fw*.45);ctx2.beginPath();ctx2.ellipse(cx,cy,rw,3,0,0,Math.PI*2);ctx2.fill();}}
+// the cabin's stove and desk lamp: the few things in the cabin that could be one are listed when you come in (and again if anything
+// is added or taken away, or each second); each frame the first of them that's showing is the one, as before, without going through
+// every object in the valley twice a frame
+const CABL={room:null,n:-1,t:0,c:[]};
+function cabinLamps(){const now=performance.now(),C=CABL;
+  if(C.room!==S.room||C.n!==OBJ.length||now-C.t>1000){C.room=S.room;C.n=OBJ.length;C.t=now;C.c=OBJ.filter(o=>o.room==='cabin'&&/^in_(stove|desk)/.test(o.spr));}
+  let st=null,dk=null;for(const o of C.c){if(o.hide||o.room!=='cabin')continue;if(!st&&/^in_stove/.test(o.spr))st=o;else if(!dk&&/^in_desk/.test(o.spr))dk=o;if(st&&dk)break;}
+  return [st,dk];}
 function interiorLight(L){const R=roomOf();if(!R)return;const fl=.94+.06*Math.sin(performance.now()/180);glowAt(sx(P.x),sz(P.z)-20,70,[255,214,170],.55*L);
   const G=(lx,lz,r,c,a)=>glowAt(sx(R.ox+lx),sz(R.oz+lz),r,c,a*L*fl);
-  if(S.room==='cabin'){const st=OBJ.find(o=>o.room==='cabin'&&!o.hide&&/^in_stove/.test(o.spr)),dk=OBJ.find(o=>o.room==='cabin'&&!o.hide&&/^in_desk/.test(o.spr));   // the glow follows the stove and the desk lamp in every size of the house
+  if(S.room==='cabin'){const [st,dk]=cabinLamps();   // the glow follows the stove and the desk lamp in every size of the house
     G(R.w*.6,R.d*.5,110,[255,180,100],.75);if(st)glowAt(sx(st.x),sz(st.z)-6,70,[255,120,40],.8*L*fl);if(dk)glowAt(sx(dk.x),sz(dk.z)-14,60,[255,200,130],.6*L*fl);}
   if(S.room==='store'){G(6.5,2.0,120,[255,190,110],.7);G(3.2,.6,110,[255,190,110],.6);G(9.8,.6,110,[255,190,110],.6);}
   if(S.room&&S.room.startsWith('home_')){G(3.6,2.4,110,[255,186,110],.7);G(1.2,.6,70,[255,200,140],.5);}
