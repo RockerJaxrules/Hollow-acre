@@ -117,3 +117,74 @@ function n9Viaduct(){return st37Cv(176,112,(P,g)=>{
   P(0,100,176,12,'#4a5656');P(0,103,176,4,'#7a9aa0');
   for(const [a,n] of [[6,14],[38,9],[61,17],[96,8],[118,12],[150,16]])P(a,104,n,1,'#dfeae6');
 });}
+// ---- the dining car's kitchen in the morning: the range still warm, copper on the wall, the chalk menu, bread on the table,
+// the chef's apron on its hook. No figure: the kitchen is the picture, and Bastien is only in the caption's line.
+function n9Kitchen(){return st37Cv(176,112,(P,g)=>{
+  // the wall: cream above a staggered tile course, the tiles' joints offset row by row (no straight grid)
+  n9Fill(P,176,112,(x,y)=>{if(y<58)return '#d8ccb0';const row=Math.floor((y-58)/7),cy=(y-58)%7;if(cy===0)return '#9a9284';const j=(x+(row%2)*5)%10;return j===0?'#9a9284':'#b8b0a0';});
+  // the morning window, top left: pale sky over a stepped rim
+  P(5,7,30,30,'#3a2a22');P(6,8,28,28,'#a8c4c8');P(6,8,28,1,'#c4d8d4');
+  for(let x=6;x<34;x++){const h=Math.round(26+2*Math.sin(x/4));P(x,h,1,36-h,'#5a6e62');P(x,h,1,1,'#7f9274');}
+  P(19,8,2,28,'#3a2a22');P(6,20,28,2,'#3a2a22');
+  // the range: the firebox glow through the oven door, the top plate, the flue going up the wall
+  P(16,66,78,33,'#2e2a2c');P(14,63,82,4,'#4a4448');P(14,63,82,1,'#6a6266');
+  P(30,76,30,18,'#3a3436');P(31,77,28,1,'#5a5256');P(36,82,18,8,'#e8803a');P(40,84,8,4,'#ffc070');
+  P(64,78,20,14,'#3a3436');P(65,79,18,1,'#5a5256');P(66,84,16,2,'#c85a2a');
+  P(19,92,72,1,'#a08040');P(16,96,78,1,'#1e1a1c');
+  P(79,40,4,24,'#3a3436');P(79,40,1,24,'#5a5256');P(78,38,6,3,'#4a4448');
+  // the pot on the hob, round: its lid a dome with a knob, the body lit on the left, steam rising off the lid as stepped puffs
+  for(let y=55;y<=64;y++)for(let x=21;x<=41;x++){const dx=(x-31)/10,dy=(y-60)/5;if(dx*dx+dy*dy>1)continue;P(x,y,1,1,dx<-.35?'#6a5e54':dx<.3?'#4a4038':'#3a3430');}
+  for(let x=22;x<=40;x++)P(x,55,1,1,x<31?'#8a7e72':'#6a5e54');P(29,52,4,3,'#8a7e72');P(30,51,2,1,'#a0948a');
+  for(const [cx,cy,r,c] of [[31,44,3,'#a8a090'],[28,37,3,'#b8b0a0'],[33,30,2,'#c8c0b0']]){for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++){if(((x-cx)**2+(y-cy)**2)<=r*r+1)P(x,y,1,1,c);}}
+  // copper on the wall: three pans on a rail, each seen at a slant: a rim, a lighter floor, a handle out to the side on a hook
+  P(98,26,70,2,'#3a3430');
+  for(const [cx,cy,r] of [[110,42,9],[134,40,11],[156,44,8]]){
+    P(cx,28,1,cy-r-27,'#3a3430');
+    for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++){const dx=(x-cx)/r,dy=(y-cy)/(r*.62);const d=dx*dx+dy*dy;if(d>1)continue;const l=-dx*.6-dy*.8;const edge=d>.72;
+      const c=edge?(l>0?'#8e5630':'#4a2a18'):(dx*dx+dy*dy<.2?'#e2a060':l>.2?'#c08048':'#b0703e');P(x,y,1,1,c);}
+    P(cx+r+1,cy-1,6,2,'#3a3430');P(cx+r+6,cy-2,2,4,'#2e2a2c');}
+  // the chalk menu: a slate in a wood frame, three lines
+  P(44,10,42,30,'#6a4a2a');P(46,12,38,26,'#2c3434');P(46,12,38,1,'#3e4a4a');
+  n9Text(P,50,17,'STEW','#d8d4c4');n9Text(P,50,23,'BREAD','#d8d4c4');n9Text(P,50,29,'COFFEE','#d8d4c4');
+  // the apron on its hook: a bib on top, two neck straps up to the hook, the skirt with waist ties drooping at the sides, a fold
+  P(134,46,1,8,'#3a3430');P(132,46,5,1,'#3a3430');
+  P(133,54,8,6,'#e6e0d2');P(131,60,12,7,'#e6e0d2');P(130,67,14,2,'#d0c8b8');P(129,69,16,16,'#e6e0d2');P(127,85,20,4,'#e6e0d2');
+  P(129,69,1,16,'#f2eee4');P(144,64,2,22,'#c0b8a6');P(145,66,1,20,'#a8a090');P(127,85,1,4,'#f2eee4');P(146,85,1,4,'#a8a090');
+  P(124,68,5,2,'#d0c8b8');P(143,68,5,2,'#d0c8b8');P(138,52,2,2,'#d0c8b8');   /* ties at the waist, the neck strap */
+  P(134,76,8,1,'#c8c0b0');P(132,80,12,1,'#c8c0b0');   /* folds across the skirt */
+  // the table at the bottom right, two loaves on it: long, scored along the top
+  P(100,86,70,4,'#7a5a3a');P(100,86,70,1,'#9a7450');P(100,90,70,1,'#4a3620');
+  P(104,90,4,22,'#3a2a1a');P(162,90,4,22,'#3a2a1a');
+  // a cut loaf on a board (the crumb face lit, the crust dark), and a whole loaf beside it, scored three times
+  P(102,86,30,2,'#7a5a3a');P(102,86,30,1,'#9a7450');
+  P(106,79,22,8,'#a87a44');P(106,79,22,1,'#c89a5e');P(107,80,20,4,'#e8d4a8');P(107,80,20,1,'#f2e4c0');P(108,83,18,1,'#c8b088');P(106,86,22,1,'#7a5430');
+  for(let y=74;y<=87;y++)for(let x=134;x<=162;x++){const dx=(x-148)/13,dy=(y-81)/5.5;if(dx*dx+dy*dy>1)continue;P(x,y,1,1,dy<-.3?'#e0b47a':dy<.35?'#c89a5e':'#a87a44');}
+  for(const x of [141,146,151,156])P(x,77,1,3,'#8a5e34');
+  // the floor
+  P(0,100,176,12,'#4a3a2e');for(let x=0;x<176;x+=22)P(x,100,1,12,'#3a2c22');
+});}
+// ---- the water stop: the engine takes water at a lake under the rim; the column on the bank, reeds, the track in front
+function n9Lake(){return st37Cv(176,112,(P,g)=>{
+  n9Fill(P,176,112,(x,y)=>{const w=Math.round(2*Math.sin(x/13)+Math.sin(x/5+1));const v=y-w;return v<14?'#8ea8b0':v<30?'#a4bcc0':'#b8c8c0';});
+  // the far rim: a ridge of pines, lit on the left of each tree
+  const ridge=x=>Math.round(34+2*Math.sin(x/9)+Math.sin(x/4));
+  for(let x=0;x<176;x++){const h=ridge(x);P(x,h,1,1,'#5a6e62');P(x,h+1,1,22,'#3a5048');}
+  for(const [cx,h] of [[12,12],[26,9],[44,13],[70,10],[92,8],[124,12],[150,10],[166,13]]){const b=ridge(cx)+1;for(let dy=0;dy<h;dy++){const hw=Math.floor((h-dy)*.45);for(let x=cx-hw;x<=cx+hw;x++)P(x,b-dy,1,1,x<cx?'#4e6a5e':'#2e4238');}}
+  // the lake: deep teal, the pines' reflection below the shore, glints in short uneven runs
+  P(0,54,176,34,'#4e6e74');
+  for(const [cx,h] of [[12,12],[44,13],[124,12],[150,10]]){for(let dy=0;dy<h;dy++){const hw=Math.floor((h-dy)*.45);for(let x=cx-hw;x<=cx+hw;x++)P(x,54+dy,1,1,'#2e4a4c');}}
+  for(const [a,y,n] of [[30,60,7],[66,66,5],[88,58,9],[106,74,6],[132,68,8],[18,80,5],[64,84,10],[120,88,7]])P(a,y,n,1,'#8fb0b0');
+  // the near shore: reeds with brown heads, uneven heights
+  for(const [x,h,hd] of [[8,22,0],[13,18,1],[19,25,0],[28,16,1],[34,20,0],[150,19,1],[156,24,0],[163,17,1],[169,21,0]]){
+    P(x,96-h,1,h,'#4a5a3a');if(hd)P(x-1,96-h-4,3,5,'#6a4a2e');else P(x,96-h-3,2,3,'#6a4a2e');}
+  P(0,94,176,4,'#5a6246');P(0,98,176,1,'#3a4230');
+  // the water column on the bank: two legs, a tank, the spout over the track
+  P(102,44,2,50,'#3a3430');P(116,44,2,50,'#3a3430');P(98,40,24,8,'#5a4a3a');P(98,40,24,1,'#7a6a58');P(98,47,24,1,'#3a2e26');
+  P(108,48,3,28,'#2e2a2c');P(108,48,1,28,'#5a5256');P(106,76,7,2,'#2e2a2c');
+  // a board by the column: WATER in cream on a plank
+  P(120,64,28,10,'#6a5030');P(120,64,28,1,'#8a6a40');n9Text(P,124,67,'WATER','#f0dfb4');
+  // the track in front: ballast, sleepers, two rails
+  P(0,100,176,12,'#6a6258');P(0,100,176,1,'#8a8076');
+  for(const a of [4,30,58,84,112,140,166])P(a,104,3,4,'#3e3832');
+  P(0,103,176,1,'#2a2a2a');P(0,106,176,1,'#2a2a2a');
+});}

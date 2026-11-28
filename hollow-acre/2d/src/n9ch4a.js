@@ -27,7 +27,9 @@ function n9Board(dest){
   const at={x:P.x,z:P.z},name=n9PassengerName();
   const home=()=>{const q=n9S();q.back=S.day;try{addLore('I rode the No. 9 out to the viaduct and back. The line is shut past it. It set me down at Marrow Halt.');}catch(e){}toast('The No. 9 brings you back to Marrow Halt.',4);};
   const viaduct=()=>sgtOpen(at,n9Viaduct(),'The viaduct over the gorge. The barrier is down across the line past it. “Test run. We turn back here, and take you home to Marrow Halt.”',{},home);
-  const berth=()=>sgtOpen(at,n9Berth(),'The curtain goes back. Berth three. The country goes by: the ridge, the lake, the poles with the wire sagging between them.',{},viaduct);
+  const lake=()=>sgtOpen(at,n9Lake(),'The engine takes water at a lake under the rim. Two whistle blasts when it’s time to be back aboard.',{},viaduct);
+  const kitchen=()=>sgtOpen(at,n9Kitchen(),'Bastien Leclair, the chef: “Stew for the dinner sitting. And no bad bread on my train.” The stove is still warm.',{},lake);
+  const berth=()=>sgtOpen(at,n9Berth(),'The curtain goes back. Berth three. The country goes by: the ridge, the lake, the poles with the wire sagging between them.',{},kitchen);
   const ticket=()=>sgtOpen(at,n9Ticket(name),'“Berth three, Sleeper A.” Conductor Rook punches it. Held to the light, the holes are not in a line: they spell your name.',{},berth);
   if(first){try{sgCard('n9');const c=$('chCard');const wait=()=>{if(c&&c.classList.contains('on'))setTimeout(wait,200);else setTimeout(ticket,350);};setTimeout(wait,300);}catch(e){ticket();}}   /* the card holds 5.2 s; the first picture waits for it */
   else ticket();

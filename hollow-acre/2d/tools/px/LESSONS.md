@@ -2158,3 +2158,12 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - Arches in a viaduct: carve the openings out of one stone wall (the spandrel above each arch stays stone). Drawing each arch as its own ring of blocks reads as a row of signs.
 - Stone courses on a pier: lines across the pier's full width, offset per pier. Dots down the wall read as pins.
 - A close-up's first frames are translucent (the world shows through a card while it opens). Judge a screenshot after about 1.5 s.
+
+## Dining car kitchen and water stop (N9 Chapter Four next slice, Nov 28: approved by main on look)
+- A round loaf reads as a pie or a bowl. A cut loaf on a board (crumb face lit, crust dark) and a long whole loaf scored three times read as bread.
+- Steam over a cream wall: a pale puff vanishes and a grey puff with no source reads as a stone. Make the puffs a step darker than the wall at the core, light at the top, and rising off the lid.
+- A round pot is a cylinder with a dome lid and a knob; a flat dark box on the hob reads as part of the stove.
+- A pan hung on a rail: the handle goes out to the side. A handle hanging straight down reads as a stalk or a gourd.
+- An apron on a hook reads as an apron when the bib is narrow at the top, the skirt wider at the hem, the neck straps go up to the hook, and the waist ties droop at the sides. A plain rectangle reads as a sack.
+- A sign's text must fit its board with 2 px clear on each side; text wider than the board reads as a board that has come loose.
+- Reflections under a shore: the same pine shapes in a deeper teal under the bank read as water at once.
