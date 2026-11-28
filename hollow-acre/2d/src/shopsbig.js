@@ -115,11 +115,19 @@ const SHAFTS={motes:[]};
 // pieces touch the shadow doesn't double up.
 {const _sb=sunBegin,_ss=sunShadow,_se=sunEnd;
   sunBegin=function(){_sb();DX.cs=null;if(!S.room||S.room==='mine')return;let c=DX.ccv;if(!c||c.width!==VW||c.height!==VH){c=DX.ccv=document.createElement('canvas');c.width=VW;c.height=VH;}
-    const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,VW,VH);DX.cs=g;};
+    const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,VW,VH);DX.cs=g;DX.csR=[];};
   sunShadow=function(o,X,Y){const r=_ss(o,X,Y);const g=DX.cs;if(g&&!SUN_SKIP.has(o.kind)){const m=SPR[o.spr],c=m&&dxSil(o.spr);
-      if(c){const fl=Math.min(6,Math.max(3,m.ay*.1))/Math.max(1,m.ay);g.setTransform(1,0,0,-fl,Math.round(X),Math.round(Y)-2);g.drawImage(c,-Math.round(m.ax),-Math.round(m.ay));}}return r;};
-  sunEnd=function(){_se();const g=DX.cs;if(!g)return;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#322125';g.fillRect(0,0,VW,VH);g.globalCompositeOperation='source-over';
-    ctx2.globalAlpha=.78;ctx2.drawImage(DX.ccv,0,0);ctx2.globalAlpha=1;};}
+      if(c){const fl=Math.min(6,Math.max(3,m.ay*.1))/Math.max(1,m.ay);g.setTransform(1,0,0,-fl,Math.round(X),Math.round(Y)-2);g.drawImage(c,-Math.round(m.ax),-Math.round(m.ay));
+        // (where this one lands: its foot's row, its own width, a pixel or two to spare)
+        const x0=Math.round(X)-Math.round(m.ax),y0=Math.round(Y)-2,ay=Math.round(m.ay);if(DX.csR)DX.csR.push([x0-2,Math.floor(y0-fl*(c.height-ay))-2,x0+c.width+2,Math.ceil(y0+fl*ay)+2]);}}return r;};
+  // (only the rows the shadows are in are tinted and laid down, in bands that never overlap, so no shadow doubles; the rest of the
+  // buffer is empty, and a phone no longer lays the whole of it over the screen each frame)
+  sunEnd=function(){_se();const g=DX.cs;if(!g)return;g.setTransform(1,0,0,1,0,0);const L=(DX.csR||[]).filter(q=>q[2]>0&&q[0]<VW&&q[3]>0&&q[1]<VH).sort((a,b)=>a[1]-b[1]);
+    const B=[];for(const q of L){const b=B[B.length-1];if(b&&q[1]<=b[3]){b[0]=Math.min(b[0],q[0]);b[2]=Math.max(b[2],q[2]);b[3]=Math.max(b[3],q[3]);}else B.push(q.slice());}
+    g.fillStyle='#322125';ctx2.globalAlpha=.78;
+    for(const b of B){const x=Math.max(0,b[0]),y=Math.max(0,b[1]),w=Math.min(VW,b[2])-x,h=Math.min(VH,b[3])-y;if(w<=0||h<=0)continue;
+      g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.globalCompositeOperation='source-in';g.fillRect(x,y,w,h);g.restore();ctx2.drawImage(DX.ccv,x,y,w,h,x,y,w,h);}   // (the same tint as before, kept to the band)
+    g.globalCompositeOperation='source-over';ctx2.globalAlpha=1;};}
 // a shop in the daytime is a bright place: the windows are big and the lamps are lit for customers
 {const _am=ambient;ambient=function(h){const a=_am(h);if(!S.room||!SHOPS_BIG[S.room]||S.room==='garage')return a;const d=clamp((h-6)/1.5,0,1)*clamp((19.5-h)/1.5,0,1);
   return [lerp(a[0],244,d*.85),lerp(a[1],234,d*.85),lerp(a[2],214,d*.85)];};}
