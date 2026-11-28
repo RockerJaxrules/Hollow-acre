@@ -2146,3 +2146,15 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - Hard rectangles of paint run into the hair side on and look see-through on dark skin: keep paint on skin only, start it in front of the ear, and rough up its edges.
 - Even repeated bands read as clothing (a striped shirt, cuffs, a choker): a tattoo band needs a different second band or none.
 - Blood on dark skin reads by being brighter red, not darker. Runs of different lengths that thicken at their ends read as running; even bars read as whiskers.
+
+## Ticket, window and viaduct close-ups (N9 Chapter Four slice 1, Nov 28: approved by main on look)
+- A ticket held to a lamp: stepped amber discs behind the card, the paper a tan a step darker than the glow, and the punched holes the brightest value (#fffbe6). Light reads as coming through the holes, not as paint on the paper.
+- Punched lettering: one hole per letter cell at a 2 px pitch (a dot grid). At 1 px pitch the holes merge into a dotted rule; a 3 px pitch reads as a row of buttons.
+- A name punched into a ticket is capped at 12 characters so it clears the perforation; the fallback word is shorter than the cap.
+- A lake in a window: glints in short runs at uneven x on two rows. A regular dash pattern reads as stitching or a fence.
+- Telegraph wires: one sag per span (a quadratic dip between the poles) and a crossarm with insulator dots on each pole read as wire and poles at 2x.
+- Pines in a silhouette: widest at the base. Building the rows with the width growing toward the top draws an upside-down cone.
+- Dusk and morning skies: wobble the band edges with x (two sine octaves). Straight bands read as stripes.
+- Arches in a viaduct: carve the openings out of one stone wall (the spandrel above each arch stays stone). Drawing each arch as its own ring of blocks reads as a row of signs.
+- Stone courses on a pier: lines across the pier's full width, offset per pier. Dots down the wall read as pins.
+- A close-up's first frames are translucent (the world shows through a card while it opens). Judge a screenshot after about 1.5 s.
