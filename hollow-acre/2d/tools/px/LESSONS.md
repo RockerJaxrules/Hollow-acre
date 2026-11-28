@@ -2177,3 +2177,9 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - A plate's word must sit inside the plate's full width with 1 px clear on each side. Text one letter wider than its plate reads as an overhang.
 - A teapot on a tray must rest on the tray's top: base on the surface, a shadow line under the base. Raised 6 px, it reads as floating.
 - A panel with two corner screws reads as an access panel; do not give it any inner detail, or it reads as a hiding place.
+
+## Train car interiors (N9 Chapter Four, owner feedback, Nov 28)
+- Owner (Nov 28, verbatim): "None of the furniture has proper shadows and lighting and depth like the other furniture does."
+- Owner (Nov 28, verbatim): "None of the interior has proper lighting or shadows."
+- Each piece in the house cabin has four things the car pieces lacked in round 4: a contact shadow at each foot; a cast shadow on the floor or wall behind it; light from the windows on its tops and fronts; depth on its sides (a darker side face). The room adds window light patches on the floor, a shadow band at the foot of the walls and under the furniture, and light that falls away from the windows.
+- The round 4 set scored 4.5 against pass 4's 4 with the furniture changes in place, and the owner still found the room unlit: the room needs the same light and shadow as its pieces, not only the furniture.
