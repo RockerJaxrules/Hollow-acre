@@ -307,3 +307,28 @@ function w4Book(){return st37Cv(176,112,(P,g)=>{
     w4Text(P,c2,rows[2]+7,'LATE','#26324a');};   /* and under it, in his ink */
   page(L+3,M-4,false);page(M+4,R-3,true);
 },null);}
+
+// ---- Greyfield's intake book (Chapter Three): a page of the ledger on the matron's desk, text only. Columns NAME AGE FROM SENT;
+// under SENT, line after line, MARROW HOLLOW; a receipt pinned to the page, stamped M&N R&L CO and signed; and under the last
+// year, 1951, in another hand pressed through the paper: IT SENT THEM BACK / IT WANTS ITS OWN.
+Object.assign(W4F,{'&':['.#..','#.#.','.#..','#.#.','.#.#'],'5':['###','#..','###','..#','###']});
+function w4Intake(){return st37Cv(176,112,(P,g)=>{
+  P(0,0,176,112,'#3a2a20');for(let y=0;y<112;y+=5)P(0,y,176,1,'#34251c');   /* the desk */
+  g.globalAlpha=.45;P(16,10,150,98,'#120a06');g.globalAlpha=1;
+  const X=12,Y=6,W=150,H=98;P(X,Y,W,H,'#cfc4a6');P(X+1,Y+1,W-2,H-2,'#dcd2b6');P(X+1,Y+1,W-2,1,'#e8dfc6');   /* the page */
+  const ink='#3e3428',rule='#b8ac8e',faint='#8a7e66';
+  const cA=X+40,cF=X+54,cS=X+86;w4Text(P,X+4,Y+4,'NAME',ink);w4Text(P,cA,Y+4,'AGE',ink);w4Text(P,cF,Y+4,'FROM',ink);w4Text(P,cS,Y+4,'SENT',ink);P(X+3,Y+11,W-6,1,ink);
+  for(const c of [cA-2,cF-2,cS-2])P(c,Y+3,1,H-8,rule);
+  const stroke=(x,y,ws,col)=>{let xx=x;for(const w of ws){P(xx,y+1,w,1,col);P(xx+1,y,Math.max(1,w-2),1,col);xx+=w+2;}};
+  for(let i=0;i<9;i++){const y=Y+14+i*7;P(X+3,y+6,W-6,1,rule);stroke(X+4,y+2,[[6,5],[4,7],[7,4],[5,6]][i%4],faint);stroke(cA+1,y+2,[[3]][0],faint);stroke(cF+1,y+2,[[8],[5,4],[9]][i%3],faint);
+    w4Text(P,cS,y+1,'MARROW HOLLOW',i%3===2?faint:ink);}
+  // a receipt pinned over the right edge of two lines: stamped, signed
+  const RX=X+92,RY=Y+22;g.globalAlpha=.4;P(RX+2,RY+2,52,26,'#1a120c');g.globalAlpha=1;P(RX,RY,52,26,'#e8e2cc');P(RX,RY,52,1,'#f2eedc');
+  w4Text(P,RX+3,RY+3,'PAID',ink);stroke(RX+3,RY+10,[8,5],faint);stroke(RX+3,RY+14,[5,9],faint);
+  P(RX+2,RY+16,48,9,'#a8423a');P(RX+3,RY+17,46,7,'#e8e2cc');w4Text(P,RX+5,RY+18,'M&N R&L CO','#a8423a');   /* the company's stamp */
+  P(RX+25,RY-1,2,2,'#6a6a72');P(RX+26,RY+1,1,2,'#4a4a52');   /* the pin */
+  // the last year and what was written under it, hard, in another hand
+  const LY=Y+80;P(X+3,LY-2,W-6,1,ink);w4Text(P,X+4,LY,'1951',ink);
+  const hard='#1e1a1e';w4Text(P,X+26,LY,'IT SENT THEM BACK',hard);w4Text(P,X+26,LY+7,'IT WANTS ITS OWN',hard);
+  P(X+25,LY+13,66,1,'#a89c80');   /* the line it pressed into the page under it */
+},null);}
