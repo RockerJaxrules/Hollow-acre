@@ -172,7 +172,7 @@ const BACC={
  toolbelt:{front(cx,top,hip,back){for(let u=-6;u<=7;u++){q(cx+u,hip-1,ACCR,u<-3?4:3);q(cx+u,hip,ACCR,1);}if(back)return;q(cx,hip-1,METAL,4);q(cx+1,hip-1,METAL,3);q(cx,hip,METAL,2);q(cx+1,hip,METAL,1);
      for(const u0 of [-5,3]){for(let y=hip;y<=hip+4;y++)for(let i=0;i<3;i++)q(cx+u0+i,y,ACC2,y===hip?4:y===hip+4?1:i===0?3:i===2?1:2);q(cx+u0+1,hip+1,METAL,4);}},
    side(cx,top,hip,fl){const x=u=>cx+u*fl+(fl<0?1:0);for(let u=-5;u<=5;u++){q(x(u),hip-1,ACCR,3);q(x(u),hip,ACCR,1);}for(let y=hip;y<=hip+4;y++)for(let u=-6;u<=-4;u++)q(x(u),y,ACC2,y===hip?4:y===hip+4?1:u===-6?1:3);q(x(-5),hip+1,METAL,4);}},
- satchel:{front(cx,top,hip,back){const s=back?-1:1;const ex=back?cx-8:cx+3;for(let j=0;j<=hip-top;j++){const u=Math.round((-5*s)+(ex-cx+5*s)*j/(hip-top));q(cx+u,top+j,ACCR,3);q(cx+u+1,top+j,ACCR,1);}
+ satchel:{over:1,front(cx,top,hip,back){const s=back?-1:1;const ex=back?cx-8:cx+3;for(let j=0;j<=hip-top;j++){const u=Math.round((-5*s)+(ex-cx+5*s)*j/(hip-top));q(cx+u,top+j,ACCR,3);q(cx+u+1,top+j,ACCR,1);}
      if(back){const bx=cx-10;for(let y=hip-3;y<=hip+2;y++)for(let i=0;i<5;i++)q(bx+i,y,ACCR,y<=hip-2?(i<2?4:3):i===0?3:i===4?1:2);return;}
      const bx=cx+1;for(let y=hip-1;y<=hip+4;y++)for(let i=0;i<6;i++)q(bx+i,y,ACCR,y===hip+4?1:i===0?4:i===5?1:y<=hip+1?2:3);for(let i=0;i<6;i++){q(bx+i,hip-1,ACCR,i<2?4:i<5?3:2);q(bx+i,hip,ACCR,i<1?4:i===5?2:3);q(bx+i,hip+1,ACC2,1);}q(bx+2,hip+1,METAL,4);q(bx+3,hip+1,METAL,2);},
    side(cx,top,hip,fl){for(let y=top;y<=hip;y++)q(cx+fl*Math.round(2-(y-top)*.3)+(fl<0?1:0),y,ACCR,2);if(fl<0)for(let y=hip-2;y<=hip+3;y++)for(let u=-2;u<=2;u++)q(cx+u*fl+(fl<0?1:0),y,y<=hip-1?ACC2:ACCR,y===hip-2?4:u===2?1:3);}},
@@ -1204,7 +1204,10 @@ function human(dir,pose){SIT=!!pose.sit;const side=dir==='E'||dir==='W',fl=dir==
       const L=pose.legs||[[-1,0],[1,0]];const sideArm=(sh,hd,el,far,inn)=>{if(el){armTo(sh[0],sh[1],sh[0]+el[0]*fl,sh[1]+el[1],far,inn,true);armTo(sh[0]+el[0]*fl,sh[1]+el[1],sh[0]+hd[0]*(pose.elbows?fl:1),sh[1]+hd[1],far,inn,!!pose.noHands);}else armTo(sh[0],sh[1],sh[0]+hd[0]*(pose.noHands&&pose.hands?fl:1),sh[1]+hd[1],far,inn,!!pose.noHands);};sideArm(shL,hands[0],pose.elbows&&pose.elbows[0],true,fl>0?1:-1);   // standing side-on: the far leg a pixel back, so two legs read, not one peg
       legSide(cx+Math.round(lean/2),hip,L[0][0],L[0][1],fl,true,crouch);legSide(cx+Math.round(lean/2),hip,L[1][0],L[1][1],fl,false,crouch);
       skirtSide(ux,hip,fl);torsoSide(ux,top,hip,fl);if(SPLIT&&TOPDEF&&TOPDEF.side)TOPDEF.side(ux,top,hip,fl);headSide(ux+(STOOP?2*fl:0),hy,fl,pose);
-      sideArm(shR,hands[1],pose.elbows&&pose.elbows[1],false,fl>0?-1:1);into('arms',()=>sideArm(shR,hands[1],pose.elbows&&pose.elbows[1],false,fl>0?-1:1));}
+      sideArm(shR,hands[1],pose.elbows&&pose.elbows[1],false,fl>0?-1:1);
+      /* a piece flagged over (the satchel's strap and bag) is drawn again after the near arm, so the arm never cuts it out of the frame */
+      if(SPLIT&&TOPDEF&&TOPDEF.over&&TOPDEF.side)TOPDEF.side(ux,top,hip,fl);
+      into('arms',()=>sideArm(shR,hands[1],pose.elbows&&pose.elbows[1],false,fl>0?-1:1));}
     else{const L=pose.legs||[0,0];
       if(back&&pose.reach){armTo(shL[0],shL[1],shL[0]+hands[0][0],shL[1]+hands[0][1],false,1);armTo(shR[0],shR[1],shR[0]+hands[1][0],shR[1]+hands[1][1],false,-1);}
       legsFront(cx,hip,L[0],L[1],back,pose.squat||0);skirtFront(ux,hip,back);torsoFront(ux,top,hip,back);if(SPLIT&&TOPDEF&&TOPDEF.front)TOPDEF.front(ux,top,hip,back);
