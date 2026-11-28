@@ -88,6 +88,7 @@ function soilTile(i,j,up,dn,lf,rt,wet){const k=i+','+j+','+(up?1:0)+(dn?2:0)+(lf
   for(let k2=0;k2<4;k2++){const h=hash(i*13+k2,j*7+k2*3);const cx=3+((h*97)%26|0),cy=4+((h*61)%23|0);g.fillStyle=`rgb(${light[0]},${light[1]},${light[2]})`;g.fillRect(cx,cy,2,1);g.fillStyle=`rgb(${dark[0]},${dark[1]},${dark[2]})`;g.fillRect(cx,cy+1,2,1);}
   if(wet&&((i+j)&1)){g.fillStyle='rgba(180,200,220,.18)';g.fillRect(8,12,3,1);g.fillRect(20,22,2,1);}
   SOIL_CACHE.set(k,c);return c;}
+const LM_HALF=(()=>{try{return new URLSearchParams(location.search).get('nightlight')==='half';}catch(e){return false;}})();   // the half-size phone night light, only when asked for
 function render(dt,now){const t=now/1000;FRAME_NO++;
   const amb=ambient(S.hour);nightK=clamp((S.hour-18.4)/1.8,0,1);if(S.hour<6.6)nightK=Math.max(nightK,clamp((6.6-S.hour)/1.6,0,1));if(S.room==='mine')nightK=1;nightAmt=nightK;nightUIBegin();
   // camera
@@ -222,6 +223,10 @@ function render(dt,now){const t=now/1000;FRAME_NO++;
   // here from the unlit frame and added back after the lights (night362.js)
   if(DK>0)nightMoonGrab(DK);
   const AM=DK>0?nightAmb(amb,DK):amb;
+  // (with ?nightlight=half, on a phone or tablet only, the light map is made at half size each way, a quarter of the work, and laid
+  // over the frame smoothly enlarged; the light's edges go a pixel or two softer. Without the flag nothing here changes)
+  const LMH=LM_HALF&&typeof PHYS!=='undefined'&&(PHYS.kind==='phone'||PHYS.kind==='tablet');
+  if(LMH||lightC.width!==VW||lightC.height!==VH){const lmw=LMH?Math.ceil(VW/2):VW,lmh=LMH?Math.ceil(VH/2):VH;if(lightC.width!==lmw||lightC.height!==lmh){lightC.width=lmw;lightC.height=lmh;lctx.imageSmoothingEnabled=false;}lctx.setTransform(lmw/VW,0,0,lmh/VH,0,0);}
   lctx.globalCompositeOperation='source-over';lctx.fillStyle=`rgb(${AM[0]|0},${AM[1]|0},${AM[2]|0})`;lctx.fillRect(0,0,VW,VH);
   if(nightK>.02){lctx.globalCompositeOperation='lighter';const L=nightK;const fl=.95+.05*Math.sin(t*5.3);
     for(const h of HOUSES){if(!h.lit)continue;const X=sx(h.x),Y=sz(h.z)-40;if(X<-200||X>VW+200||Y<-200||Y>VH+200)continue;glowAt(X,Y+20,120-48*DK,[255,170,80],(.45-.15*DK)*L);
@@ -249,7 +254,7 @@ function render(dt,now){const t=now/1000;FRAME_NO++;
     if(H.vis&&H.dir!=='N'&&(typeof hzEyesOn!=='function'||hzEyesOn())){const cl=H.clip,side=H.dir==='E'?1:H.dir==='W'?-1:0;const eh=cl==='crawl'?(side?46:34):cl==='lunge'?128:146;glowAt(sx(H.x)+side*9,sz(H.z)+(1-H.rise)*40-eh,10,[255,90,20],.9*H.alpha);}   // the eyes of the new, taller Hollow
     for(const g of ghosts)if(g.t>0)glowAt(sx(g.x),sz(g.z)-146,8,[255,90,20],g.t*2);}
   if(flashT>0){lctx.globalCompositeOperation='lighter';lctx.fillStyle=`rgba(210,220,255,${clamp(flashT,0,1)})`;lctx.fillRect(0,0,VW,VH);}
-  ctx2.globalCompositeOperation='multiply';ctx2.drawImage(lightC,0,0);ctx2.globalCompositeOperation='source-over';
+  ctx2.globalCompositeOperation='multiply';if(lightC.width===VW&&lightC.height===VH)ctx2.drawImage(lightC,0,0);else{ctx2.imageSmoothingEnabled=true;ctx2.imageSmoothingQuality='low';ctx2.drawImage(lightC,0,0,lightC.width,lightC.height,0,0,VW,VH);ctx2.imageSmoothingEnabled=false;lctx.setTransform(1,0,0,1,0,0);}ctx2.globalCompositeOperation='source-over';
   if(DK>0)nightMoonAdd(DK);   // (t362) the moonlit grade over what no light reaches
   // vignette + danger pulse + grain
   {const va=S.room&&!isNight()?.36:.55;if(!vig||vig.w!==VW||vig.h!==VH||vig.a!==va)makeVig(va);}ctx2.drawImage(vig.c,0,0);   /* (b47: indoors by day the side walls sank to near-black and a day room read as dusk) a lighter vignette inside by day */
