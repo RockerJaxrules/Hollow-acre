@@ -331,8 +331,10 @@ function torsoFront(cx,top,hip,back){const half=6+WIDE;
     for(let u=-5;u<=6;u++)p(cx+u,top+7,shirtAt(cx+u,top+7)[u<1?1:0]);}
   if(C.apron&&!back){const R=EX;for(let y=top+(ALL?7:3);y<=hem+(LEGSKIN?5:2);y++)for(let u=-3;u<=4;u++)p(cx+u,y,R[u===-3?4:u===4?1:y===top+3?4:3]);p(cx-4,top+3,R[2]);p(cx+5,top+3,R[2]);}}
 // skirts and long coats hang over the legs
+/* a skirt in a crouch keeps its standing relation to the knee (the knee crease sits len/2 under the hip), so its hem never drops to the feet */
+function skirtLen(len,hip){return HIPNOW>=HIP0+3?Math.min(len,((FOOT-3-hip)>>1)+3):len;}
 function skirtFront(cx,hip,back){if(OUT==='longcoat'){const len=KID?5:7;for(let j=0;j<len;j++){const hw=6+(j>>1);for(let u=-hw+1;u<=hw;u++){if(!back&&Math.abs(u-.5)<1.6)continue;p(cx+u,hip+1+j,JK[u<-hw+3?4:u>hw-2?1:u>hw-4?2:3]);}}for(let u=-8;u<=9;u++)p(cx+u,hip+len,JK[0]);}
-  const TSK=SPLIT&&(WEARK==='top'||WEARK==='outer')&&TOPDEF&&TOPDEF.skirt;if(OUT==='skirt'||OUT==='dress'||C.skirt||(SPLIT&&BOTTOM&&BOTTOM.skirt)||TSK){const R=(TSK&&TOPDEF.skirtR)||((OUT==='dress'||TSK)?SH0:(C.skirt?SKR:PNT));const len=SKLEN||(KID?4:6);for(let j=0;j<len;j++){const hw=6+Math.round(j*(SKFLARE||.6));for(let u=-hw+1;u<=hw;u++){let k=u<-hw+3?4:u>hw-2?1:u>hw-4?2:3;if(j===len-1)k=1;else if(TSK){if(j>1&&[-3,2,5].includes(u))k=Math.max(1,k-1);}else if(SPLIT&&BOTTOM&&BOTTOM.pleat){if(j>0&&(u+40)%3!==1)k=((u+40)%3===0)?Math.max(1,k-1):Math.min(4,k+1);}else if(((u+40)%3===0)&&j>0)k=Math.max(2,k-1);p(cx+u,hip+j,((OUT==='dress'||TSK)&&!(TSK&&TOPDEF.skirtR)?SH0:R)[k]);}}}}
+  const TSK=SPLIT&&(WEARK==='top'||WEARK==='outer')&&TOPDEF&&TOPDEF.skirt;if(OUT==='skirt'||OUT==='dress'||C.skirt||(SPLIT&&BOTTOM&&BOTTOM.skirt)||TSK){const R=(TSK&&TOPDEF.skirtR)||((OUT==='dress'||TSK)?SH0:(C.skirt?SKR:PNT));const len=skirtLen(SKLEN||(KID?4:6),hip);for(let j=0;j<len;j++){const hw=6+Math.round(j*(SKFLARE||.6));for(let u=-hw+1;u<=hw;u++){let k=u<-hw+3?4:u>hw-2?1:u>hw-4?2:3;if(j===len-1)k=1;else if(TSK){if(j>1&&[-3,2,5].includes(u))k=Math.max(1,k-1);}else if(SPLIT&&BOTTOM&&BOTTOM.pleat){if(j>0&&(u+40)%3!==1)k=((u+40)%3===0)?Math.max(1,k-1):Math.min(4,k+1);}else if(((u+40)%3===0)&&j>0)k=Math.max(2,k-1);p(cx+u,hip+j,((OUT==='dress'||TSK)&&!(TSK&&TOPDEF.skirtR)?SH0:R)[k]);}}}}
 // side view torso: narrower, chest forward
 function torsoSide(cx,top,hip,fl){const hw=4+WIDE;for(let y=top;y<=hip;y++){const j=y-top;const back=(STOOP?(j<2?2:j<4?1:0):0)+(j>=1&&j<=3?1:0),front=(B.has('stout')&&j>=4?(j>=6?2:1):0)+(!ALL&&!KID&&j>=2&&j<=4?1:0);for(let u=-hw-back;u<=hw+front;u++){/* a back curve (shoulder blades) and a chest line: not a peg */const x=cx+u*fl+(fl<0?1:0);let k=u*fl<-hw+1.5?(fl>0?4:1):u*fl>hw-1.5?(fl>0?2:3):3;
       if(fl>0){k=u<-2?4:u>2?2:3;}else{k=u>2?4:u<-2?2:3;}if(j===0&&Math.abs(u)>=hw)continue;if(y>=hip-1)k=Math.max(1,k-1);
@@ -347,7 +349,7 @@ function torsoSide(cx,top,hip,fl){const hw=4+WIDE;for(let y=top;y<=hip;y++){cons
   if(OUT==='turtleneck')for(let y=top-2;y<top;y++)for(let u=-2;u<=2;u++)p(cx+u*fl,y,SH0[y===top-2?4:3]);
   if(C.apron)for(let y=top+3;y<=hip+(LEGSKIN?5:2);y++)for(let u=hw-1;u<=hw;u++)p(cx+u*fl+(fl<0?1:0),y,EX[u===hw?2:3]);}
 function skirtSide(cx,hip,fl){if(OUT==='longcoat'&&SPLIT&&SIT){for(let j=0;j<=3;j++)for(let u=-5;u<=6;u++)p(cx+u*fl,hip+1+j,JK[j===3?1:j===0?4:u>4?2:3]);return;}if(OUT==='longcoat'){const len=KID?5:7;for(let j=0;j<len;j++){const hw=4+(j>>1);for(let u=-hw-1;u<=hw;u++)p(cx+u*fl,hip+1+j,JK[u*1<-hw+1?4:u>hw-2?1:3]);}}
-  const TSK=SPLIT&&(WEARK==='top'||WEARK==='outer')&&TOPDEF&&TOPDEF.skirt;if(OUT==='skirt'||OUT==='dress'||C.skirt||(SPLIT&&BOTTOM&&BOTTOM.skirt)||TSK){const R=(TSK&&TOPDEF.skirtR)||((OUT==='dress'||TSK)?SH0:(C.skirt?SKR:PNT));const len=SKLEN||(KID?4:6);
+  const TSK=SPLIT&&(WEARK==='top'||WEARK==='outer')&&TOPDEF&&TOPDEF.skirt;if(OUT==='skirt'||OUT==='dress'||C.skirt||(SPLIT&&BOTTOM&&BOTTOM.skirt)||TSK){const R=(TSK&&TOPDEF.skirtR)||((OUT==='dress'||TSK)?SH0:(C.skirt?SKR:PNT));const len=skirtLen(SKLEN||(KID?4:6),hip);
     if(SPLIT&&SIT){const coat=WEARK==='outer';for(let j=0;j<=3;j++)for(let u=-5;u<=(coat?6:9);u++)p(cx+u*fl,hip+j,R[j===3?1:j===0?4:u>(coat?4:7)?2:3]);if(coat)return;for(let y=hip+4;y<hip+Math.min(len,9);y++)for(let u=6;u<=9;u++)p(cx+u*fl,y,R[u===9||y===hip+Math.min(len,9)-1?1:u===6?2:3]);return;}
     for(let j=0;j<len;j++){const hw=4+Math.round(j*(SKFLARE?SKFLARE*.85:.5));for(let u=-hw;u<=hw+1;u++)p(cx+u*fl,hip+j,R[j===len-1?1:u<-hw+2?4:u>hw-1?1:3]);}}}
 // ---------------------------------------------------------------- heads. hy is the top row of the eyes; the chin sits 9 rows below.
@@ -1190,8 +1192,8 @@ function toolHands(kind,dir,f){const [gx,gy,ang,k]=toolEntry(kind,dir,f);const a
 // ---------------------------------------------------------------- one figure
 // pose: crouch, bob, lean (side), sway (front), legs:{L,R} foot offsets, hands:[left/far, right/near] absolute offsets from the shoulders,
 // nod, blink, reach (back view: hands hidden in front of the body), tool (callback)
-let SIT=false;let ANCREC=null;let HANDS_OVER=false;let HAIRLEAN=0,HANGTAPER=3;const ANCH={},ANCT={};
-function human(dir,pose){SIT=!!pose.sit;const side=dir==='E'||dir==='W',fl=dir==='W'?-1:1,back=dir==='N';
+let SIT=false;let HIPNOW=0;let ANCREC=null;let HANDS_OVER=false;let HAIRLEAN=0,HANGTAPER=3;const ANCH={},ANCT={};
+function human(dir,pose){SIT=!!pose.sit;HIPNOW=HIP0+(pose.crouch||0)+(pose.bob||0);const side=dir==='E'||dir==='W',fl=dir==='W'?-1:1,back=dir==='N';
   const crouch=pose.crouch||0,bob=pose.bob||0,lean=side?Math.round((pose.lean||0)*fl):0,breath=pose.breath||0;
   const cx=CX+(side?0:(pose.sway||0));const hip=HIP0+crouch+bob,top=TOP0+crouch+bob+breath,ux=cx+lean,hy=top-9-(ALL?1:0)+(STOOP?2:0);
   const shL=side?[ux-fl,top+1]:[ux-7-WIDE,top+1],shR=side?[ux+fl,top+1]:[ux+8+WIDE,top+1];
@@ -1379,6 +1381,8 @@ ROWS.forEach(([clip,dir,nf],r)=>{for(let f=0;f<nf;f++){
   if(clip==='spellcast'&&f===0&&HANDS_REC)HANDMETA[dir][6]=HANDS_REC.map(h=>h.map(Math.round));   // the carry pose
   // outline the whole figure; each outline pixel goes to the part whose pixel it borders
   outlinePass();
+  /* a garment's hem is its lowest piece: trousers end at the leg bottom (in a crouch only, the outline under them is cut), shorts end at their band; nothing below the hem belongs to the piece */
+  if(SPLIT&&BOTTOM&&BOTTOM.rows!==0&&!SIT&&(BOTTOM.rows!=null||HIPNOW>=HIP0+3)){const hemY=BOTTOM.rows==null?FOOT-3:HIPNOW+BOTTOM.rows,d=LY.body.d;for(let y=hemY+1;y<FH;y++)for(let x=0;x<FW;x++)d[(y*FW+x)*4+3]=0;}
   if(BASEL){const d=LY.body.d;for(let i=0;i<d.length;i+=4)if(d[i]===BASEL[i]&&d[i+1]===BASEL[i+1]&&d[i+2]===BASEL[i+2]&&d[i+3]===BASEL[i+3])d[i+3]=0;}
   const src=PART==='all'?flatten(PARTS.map(k=>LY[k]),FW,FH):LY[PART];
   for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){const c=G(src,x,y);if(c)P(SHEET,f*FW+x,r*FH+y,c,c[3]);else if(PART==='hat'&&G(LY.cut,x,y))P(SHEET,f*FW+x,r*FH+y,[255,0,255],255);}}});
