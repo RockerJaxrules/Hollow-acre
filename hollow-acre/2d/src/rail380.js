@@ -214,7 +214,7 @@ function rl80Sync(){for(const o of R80W.objs){o.hide=true;const i=OBJ.indexOf(o)
   rl80Clear();
   const p=R80_STA.plat;{const r=t41Platform(p.x1-p.x0,p.z1-p.z0,'e');add(t41Spr('r80_plat',()=>r.c,r.ax,r.gy),(p.x0+p.x1)/2,p.z1+.28,'flat',{});}
   {const bk=t41Spr('r80_halt',()=>t41NameBoard('MARROW HALT').c,c=>c.width/2,48);add(bk,R80_STA.board[0],R80_STA.board[1],'prop',{label:'MARROW HALT',t41sh:{sil:1}});circ(R80_STA.board[0]-.6,R80_STA.board[1]-.05,.12);circ(R80_STA.board[0]+.6,R80_STA.board[1]-.05,.12);}
-  {const nk=t41Spr('r80_notice',()=>t41NameBoard('LINE CLOSED').c,c=>c.width/2,48);add(nk,R80_STA.notice[0],R80_STA.notice[1],'prop',{label:'LINE CLOSED',t41sh:{sil:1}});circ(R80_STA.notice[0],R80_STA.notice[1]-.05,.3);}
+  {const nt=R80J.open?'PASSENGERS':'LINE CLOSED';/* @@STORY: the notice reads PASSENGERS once the story opens the line (R80J.open) */const nk=t41Spr(R80J.open?'r80_notice_open':'r80_notice',()=>t41NameBoard(nt).c,c=>c.width/2,48);add(nk,R80_STA.notice[0],R80_STA.notice[1],'prop',{label:nt,t41sh:{sil:1}});circ(R80_STA.notice[0],R80_STA.notice[1]-.05,.3);}
   {const bk=t41BenchKey('E');add(bk,R80_STA.bench[0],R80_STA.bench[1],'prop',{t41sh:{sil:1}});circ(R80_STA.bench[0],R80_STA.bench[1]-.15,.3);}
   // the buffer stop at the end of the line, and the crossing signs
   {const {L,Wd,face}=T41BUF,at=[16.9,-.2-(face-L/2)/32];const cam=t41Cam(L,Wd,'S');add(t41SprPic('t41_buf_S',()=>t41BufferPic('S')),at[0],at[1]+cam.d/64,'prop',{t41sh:{fp:[at[0]-.9,at[1]-.6,at[0]+.9,at[1]+.1],h:22}});circ(16.9,-.4,.5);}
@@ -251,7 +251,7 @@ function rl80Board(dest){if(R80J.open&&typeof R80J.start==='function')return R80
   toast(standing?'The carriage door is locked. In the second coach somebody draws the blind.':'The line is closed. Nobody is selling tickets.',3);return false;}
 function rl80Station(){const standing=rl80Live().find(r=>rl80Phase(r,S.hour).at==='platform');
   let h=`<h3>Station · Marrow Halt</h3><p class="t41svc">THE MARROW VALLEY LINE · for Hollow Acre and Marrow Hollow</p>
-    <p><b>NOTICE.</b> Passenger services on this line are suspended until further notice. By order of the Company.</p>`;
+    <p><b>NOTICE.</b> ${R80J.open/* @@STORY: the notice once the story opens the line */?'Passenger services on this line are open. Tickets are punched at the carriage door of a train standing at the platform.':'Passenger services on this line are suspended until further notice. By order of the Company.'}</p>`;
   h+=standing?`<p>The train at the platform has steam up, but every door is locked and there’s nobody in the cab. It goes back down the line at ${t41TimeStr(standing.t0+.08+r80LegT(R80.sSid-R80.sPlat)+standing.stand)}.</p><p style="text-align:center;margin-top:8px"><button class="btn" id="r80Door">Try a carriage door</button></p>`
     :`<p>The rails run south down Mill Road, past the Deep Corn, and on out of the valley. Now and then a train still comes up, stands a while, and goes back.</p>`;
   openNote(h,'Not now',()=>{});try{t41Modal();}catch(e){}const b=$('r80Door');if(b)b.addEventListener('click',()=>{$('note').hidden=true;S.paused=false;rl80Board(null);},{once:true});}
