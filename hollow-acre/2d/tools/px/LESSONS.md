@@ -258,6 +258,11 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   enlarged crop of the changed part beside the 1x sheet.
 
 ## Story sights: pictures that carry a caption's facts (Nov 12: regions 5.5 -> 6, places 5.5 -> 6.5)
+- [W4 ch3, Nov 28] A small far figure needs its head a value apart from what is behind it (hair lighter than the wall, a dark hat over it) and nothing crossing it (a sign post through the head reads as a spike); otherwise it reads headless.
+- Letters inside a frame (a stamp, a plate, a die) need 2+ px clear of the border on every side; measure the word first (W4F widths) and size the frame to it.
+- A string or rule across a bundle goes round the writing, never through it; a 3x5 "&" reads as 8 unless its tail kicks out at the foot.
+- A night creature is only scary if it reads: put it at the edge of the light, give its face a lit value (burlap), keep the coat dark.
+- Pale paper, mounts and burlap tones sit close to skin tones; with the child rule's skin-tone test, pick paper greys/greens that miss the list rather than loosening the test.
 - [W4 ch1, Nov 28: board 5.5 -> ok, door 6, window 6.5] A doll sitting up on a pillow reads as a child in the bed at close-up size; a kept room (and anything tied to the missing) shows only things. A slumped cloth rabbit with one long ear up reads as a toy.
 - Posters for the missing are text only (owner's rule via main: the missing stay offscreen). One template repeated reads as a stamp: mix sheet kinds (printed bill, typed sheet with a rule, hand-lettered HELP, index cards), sizes and line counts, and keep one blank sheet as the quiet one.
 - A photo scratched out with many crossing 1 px lines reads as dither: a flat grey with one darker step and two or three broad strokes.
