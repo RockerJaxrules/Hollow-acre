@@ -16,7 +16,8 @@
    - By night you stay in your class's block (the Third block: 21 cars), and the ghoul's graph is that block's, made per car from its
      layout (the built Third coach is the template: door nodes at each end, corridor points, every hiding place).
    Only while a trip is on. ================= */
-const N9K={rooms:{},built:{},kit:null,cg:null,kitReady:0,kitP:null,on:false,base:0,saved:null,breathT:0};
+const N9K={rooms:{},built:{},kit:null,cg:null,kitReady:0,kitP:null,on:false,base:0,saved:null,breathT:0,
+  allClass:true};   // the test pass (owner: "for the test run I should be able to access all classes... we don't have a way of upgrading yet"): by day every class's door opens to any ticket; the night still starts in your own berth; false once upgrades exist
 // ---------------------------------------------------------------- the order (front to rear)
 const N9C_FA=['BHHFBTGHBFHBTGFHBH','L','GFBHTBHGFHBTBGFHHBTFGBHT'].join('');   // 97-139 (115 the lair)
 const N9C_FB=['HHGHTHBFGHHTHB','E','HGHFBHTGHHFBHGTHHBF','P','GFHBTHHGFBHTHG'].join('');   // 141-189 (155 the hearse car, 175 the props)
@@ -300,6 +301,7 @@ function n9cMayEnter(u,from){const t=n9jTrip();if(!t)return [false,''];const x=N
   if(x.cls==='freight'&&(h>=21||h<6.5)&&N9C_U[from].cls!=='freight')return [false,'The door into the freight is chained for the night. A tag on the chain: CREW ONLY AFTER THE BELL.'];
   const dd=n9jDayDef(t.d);if(u===87&&from===86&&dd&&dd.diningShutTo&&h<dd.diningShutTo)return [false,'The dining car door is shut. Through the glass Winifred the maid is on her knees with a bucket at the kitchen end. “Not till eight, love. Cleaning.”'];
   if(n9cOpenType(x.type)&&x.cls===(t.cls||'third'))return [true];
+  if(N9K.allClass)return [true];   // the test pass: every class open
   const r=N9C_RANK[x.cls];if(r>mine&&!n9cKeys())return [false,x.cls==='crew'?'STAFF ONLY. The door is locked from the other side.':`${x.cls==='suite'?'SUITE':x.cls==='first'?'FIRST CLASS':'SECOND CLASS'} PASSENGERS ONLY, on a brass plate. Locked.`];
   return [true];}
 function n9cGo(u,side){const k=n9cBuild(u);if(!k)return false;const R=ROOMS[k];const t=n9jTrip();let first=false;if(t){if(!Array.isArray(t.visited))t.visited=[];if(!t.visited.includes(u)){t.visited.push(u);first=true;}}
