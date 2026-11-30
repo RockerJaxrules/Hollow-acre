@@ -1,8 +1,8 @@
 /* ================= N9 test entry (n9test.js): a way aboard the No. 9 journey slice J1 for a normal player, for testing (owner:
-   "give me the two night test build"). The menu's Settings page starts with "Test: ride the No. 9 (2 nights)". It shows only in single
+   "give me the two night test build"; now the six-day trip). The menu's Settings page starts with "Test: ride the No. 9 (6 days)". It shows only in single
    player, past the title with a farm loaded and in play, never in the demo, and never while a trip, the night run or the story's own
    ride (Chapter Four, N9C.ride) is on. It closes the menu and boards through the trip's own boarding (n9jBoard): the porter takes the
-   bags, Day 1 starts. Two days and two nights aboard, then you step down at Marrow Halt. The story's own train is not touched.
+   bags, Day 1 starts. Six days and six nights aboard, then you step down at Marrow Halt. The story's own train is not touched.
    ================= */
 function n9tCan(){try{
   if(window.HOLLOW_DEMO)return false;
@@ -16,7 +16,7 @@ function n9tRow(){const bag=$('bag'),B=$('bagBody');if(!bag||!B||bag.hidden||!ba
   const old=$('n9tRide');if(old)old.remove();
   if(!n9tCan())return;
   const p=document.createElement('p');p.id='n9tRide';p.style.cssText='margin:0 0 10px';
-  p.innerHTML=`<button class="m66row" id="n9tRideBtn" style="min-height:44px;width:100%"><svg viewBox="0 0 28 28" aria-hidden="true">${N9T_IC}</svg><span><b>Test: ride the No. 9 (2 nights)</b><small>Board now: two days and two nights aboard, then you step down at Marrow Halt</small></span></button>`;
+  p.innerHTML=`<button class="m66row" id="n9tRideBtn" style="min-height:44px;width:100%"><svg viewBox="0 0 28 28" aria-hidden="true">${N9T_IC}</svg><span><b>Test: ride the No. 9 (6 days)</b><small>Board now: six days and six nights aboard, the whole train to walk by day, then you step down at Marrow Halt</small></span></button>`;
   B.prepend(p);
   $('n9tRideBtn').addEventListener('click',e=>{e.stopPropagation();n9tGo();});}
 function n9tGo(){if(!n9tCan()){toast('The test ride can’t start right now.',2.6);return;}

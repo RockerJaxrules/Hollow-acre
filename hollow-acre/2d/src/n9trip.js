@@ -128,8 +128,9 @@ function n9jNightStart(n,o){o=o||{};const t=n9jTrip(),D=n9jDef();if(!t||!D)retur
 function n9jNightRow(row,cp){const t=n9jTrip();if(!t)return;const nt=N9J.night;
   n9jScRestore();N9N.lvl=row.n;N9G.lvl=Object.assign({},N9G_LVL[1],row.params);
   // the start: the built night has it in the dining car; a row may start it elsewhere (Night 2: off the rear platform, behind Third)
-  const g=N9G.g;if(g&&row.start&&row.start!==g.node&&N9N.nodes[row.start]){const nd=N9N.nodes[row.start],w=n9nW(nd.room,nd.x,nd.z);
-    Object.assign(g,{room:nd.room,x:w.x,z:w.z,node:row.start,dir:'E',fx:1,fz:0,sub:'wait',subT:row.wait||8,path:[],job:null,need:false});}
+  const g=N9G.g,st=row.start&&typeof n9cStart==='function'?n9cStart(row.start):row.start;   /* (the whole consist: the block's own ends, n9consist.js) */
+  if(g&&st&&st!==g.node&&N9N.nodes[st]){const nd=N9N.nodes[st],w=n9nW(nd.room,nd.x,nd.z);
+    Object.assign(g,{room:nd.room,x:w.x,z:w.z,node:st,dir:'E',fx:1,fz:0,sub:'wait',subT:row.wait||8,path:[],job:null,need:false});}
   // your kit is in your inventory (handed out at boarding; N9P.kit is the view onto it): the night's own flask is not given again
   S.flasks=Math.max(0,(S.flasks||0)-1);
   for(const id of t.items.concat(cp&&cp.items||[]))if(N9N.items[id])N9N.items[id].taken=true;
@@ -220,7 +221,12 @@ function n9jStepDown(){const t=n9jTrip();if(!t)return;const v=t.valley||{},ds=N9
     for(const [ch,id] of [[25,'h1'],[27.5,'h330']])if(nt.h>=ch&&!nt.cpAt[id]&&S.mode==='play'){nt.cpAt[id]=1;const its=[];for(const k in N9N.items){const it=N9N.items[k];if(it.taken&&!it.n9jHeld&&!t.items.includes(k))its.push(k);}
       n9jCheckpoint({ph:'night',n:nt.n,h:ch,left:N9P.left,len:nt.len,items:its});}
     // the night's HUD says which night it is and the train's time
-    try{const el=document.getElementById('n9hTop');if(el){const s=Math.max(0,Math.ceil(N9P.left)),tx=`${nt.row.name} · dawn in ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;   /* (the corner clock has the night and the time) */if(el.textContent!==tx)el.textContent=tx;}}catch(e){}}};}
+    n9jNightLabel();}};}
+// the night panel's one line on a trip night (its name and the dawn countdown; the corner clock has the night and the time). The night's
+// own HUD tick (n9night.js, run at once when you use an item) writes the plain countdown: it is rewritten here in the same call, so both
+// writers show the same text and no frame shows the plain one
+function n9jNightLabel(){const nt=N9J.night;if(!nt||!N9N.on||!n9jTrip())return;try{const el=document.getElementById('n9hTop');if(!el)return;const s=Math.max(0,Math.ceil(N9P.left)),tx=`${nt.row.name} · dawn in ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;if(el.textContent!==tx)el.textContent=tx;}catch(e){}}
+{const _ht=n9pHudTick;n9pHudTick=function(){const r=_ht.apply(this,arguments);n9jNightLabel();return r;};}
 // the clock in the corner shows the train's day and time aboard (the valley's day number is held)
 {const _uh=updateHud;updateHud=function(){const r=_uh.apply(this,arguments);try{const t=n9jTrip();if(t&&!(typeof M!=='undefined'&&M.clockT>0)){
   const d=N9J.night?'Night '+N9J.night.n:'Day '+Math.max(1,t.d),tm=n9jFmt(n9jHour());   /* (to the minute: the one clock aboard) */if(ui.day.textContent!==d)ui.day.textContent=d;if(ui.time.textContent!==tm)ui.time.textContent=tm;}}catch(e){}return r;};}
