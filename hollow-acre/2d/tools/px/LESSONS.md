@@ -168,6 +168,13 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the drawn buildings win on. Organic, soft forms (trees, bushes, rocks) are where the 3D method clearly wins.
 
 ## People (48x64) [owner: "look very bad so far"]
+- [2x player r1, 5.5] At 2x (96x128) chibi proportions (head as tall as the body) read as "kids" in a cold read; with a bust, a crop top or short shorts that is blocking. Adults: head about 1/3 of the height, eyes at half the head's height, a defined jaw and chin.
+- [2x player r1] A top must sit about two value steps darker than the skin it borders: an ochre crop top on light skin read as a bikini by day and as bare skin under the moon grade. A ribbed hem (the last two rows a step darker) makes a crop top read as a garment.
+- [2x player r1] Hair and the top it touches need two value steps between them, not just two hues: a red bob over a red plaid merged into one mass at night. Check every outfit through the night grade before judging.
+- [2x player r1] A small ear with its own contour reads as a "0" at 1x: draw it solid, no outline ring inside the head.
+- [2x player r1] More pixels alone read soft: keep a near-black warm outline on skin (faces and hands) and keep the face mostly base. The selective lighter outline is for hair and cloth only.
+- [2x player r1] E drawn by mirroring W's geometry and lighting it again from the top left puts the face in shadow: centre the head's light volume on the face so it stays base when facing right.
+- [2x player r1] A faded side seen from behind needs short uneven vertical strokes (3-4 px, every third column, phases varied); a smooth dark dome reads as a helmet.
 - [wardrobe hair r1, 5.5] A new hairstyle must differ from every existing one in SILHOUETTE at 1x, not in inner locks: shaved skin at the sides, a level rim, a lift above the crown, a bun's size and place, length front vs back. Nine look-alikes were cut; a smaller set of distinct styles beats a padded one.
 - [wardrobe hair r1] One style, one length in every view: check the front, side and back silhouettes against each other (front sides to the jaw = back to the collar).
 - [wardrobe hair r1] From behind, a shaved or short back must stay short dark hair; a bare skin patch on the back of the head reads as a blank face.

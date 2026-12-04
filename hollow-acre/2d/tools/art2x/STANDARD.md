@@ -4,11 +4,27 @@ This is the bar for the whole art rebuild. The owner asked for "better pixel art
 Haven, keeping "a similar character model shape". Every sprite we redraw is drawn by us, in our own dark autumn horror
 style. The first sample is the player (`sample/`, made by `player2x.py`).
 
+**Scope (owner, Dec 4):** "rebuild everything... animations to match Sun Haven, better icons, all of it, still with our
+run-down style that works with our game. Maybe animations can stay the same... you should probably keep them the same."
+
+- The rebuild covers every sprite, tile, icon and UI piece, at this standard and in our run-down style.
+- **Animations keep today's motion.** Each action keeps the same frame count, timing and poses; only the drawing is
+  redone at the new detail (section 8).
+
 ## 0. What makes high-detail farm-game pixel art read as rich (research, Dec 4)
 
-**Sources.** The network here blocks the Steam store, the official wiki, the developer's site and the sprite archives. All
-of them returned a proxy 403, so no image could be downloaded or measured. What follows comes from web search and from the
-games' published look. No pixel was taken from any of them.
+**Sources.** In round 1 the network blocked every reference host. For round 2 the owner allowed them, and six official
+Steam screenshots were measured. They are kept in the scratchpad only. No pixel was taken from any game.
+
+**Measured on Sun Haven's official screenshots (1920x1080):**
+- One art pixel is about 3 screen pixels.
+- A world character is about 40 art px tall, with a chibi head about half of that.
+- Outlines are near-black warm brown, 1 px, all the way round.
+- Colours are saturated, in 3-4 tone clusters per material, with crisp 1-2 px highlights on hair and metal.
+
+So their world sprites have about today's pixel density. Their richness is finish, not pixel count. At 2x we must keep
+that finish (dark outlines, clean clusters, readable faces), or the extra pixels just read as soft. Round 1's critic said
+exactly that.
 
 - **Sun Haven (Pixel Sprout Studios).** The studio's artist job post says sprites are drawn at a 24x24 and 32x32 pixel
   density. A fan guide credits the look to a brighter palette and more detailed portraits.
@@ -31,8 +47,8 @@ games' published look. No pixel was taken from any of them.
   - clusters big enough not to flicker;
   - every item drawn for every facing;
   - night handled by the engine's light.
-- **What we keep as ours:** the chibi model shape (head as tall as the body), the dark autumn palette, our own faces,
-  hair, clothes and characters.
+- **What we keep as ours:** our silhouette and on-screen height, now with adult proportions (section 2), the dark
+  autumn palette, our own faces, hair, clothes and characters.
 
 Reference rule (owner): official screenshots, trailers, press kits, wiki images and, for side-by-side measuring only,
 sprite and texture sheets. These are kept in the scratchpad only, never in the repo or a commit. They are for measuring and
@@ -43,14 +59,20 @@ comparing, never for tracing, copying, recolouring or closely imitating a sprite
 | | Today | 2x standard |
 |---|---|---|
 | Player frame | 48x64, anchor 24,60 | **96x128, anchor 48,120** (exactly twice the 1x frame; the feet land where the 1x feet do) |
-| Player height | 45 px | **about 90 px** (top of the hair at y 33, a crest up to y 26; soles at y 121) |
+| Player height | 45 px | **about 90 px** (top of the hair at y 33, a crest up to y 26; soles at y 121); **head about 1/3 of the height** |
 | Tile | 32 units, 32 px | **32 units drawn at 64 art px** (1 art px = half a game unit) |
 | Colours | 5-step ramps, ~70 per sheet | **6-step ramps per material; 26-40 colours per character sheet** |
 | Smallest cluster | none | **5 px on skin, 3 px elsewhere; no lone pixel except a deliberate glint** |
 
-## 2. Proportions (our model shape, doubled)
+## 2. Proportions: adult, at today's height
 
-Measured on today's player (front idle, 48x64):
+**Hard rule (coordinator, after round 1):**
+- Every adult character must read as an adult at 1x in a cold read. Round 1's chibi proportions (the head as tall as
+  the body) read as "kids".
+- Revealing outfits ship only on bodies that read as adult.
+- A judge's cold read gives each figure an apparent age. Anything that reads under 18 is blocking.
+
+Today's player (front idle, 48x64):
 
 | Part | Rows today | Height today |
 |---|---|---|
@@ -58,27 +80,35 @@ Measured on today's player (front idle, 48x64):
 | torso | 39-50 | 12 rows |
 | legs and shoes | 51-61 | 11 rows |
 
-The head is as tall as the body. Keep that.
+At 2x we keep the on-screen height (about 90 art px) and the silhouette's width, but the head is about 1/3 of the height.
 
 | 2x part | Front | Side |
 |---|---|---|
-| Head (skull) | 37 wide, rows 36-76; jaw tapers from row 66 to the chin | 38 deep; nose 1-2 px past the face line; ear at the centre-back |
-| Eyes | 7x6 each, outer corner at x 35 / 60, rows 56-61; brows at 52 | one eye, 4 wide, at the front |
-| Neck | 11 wide, mostly under the chin, in the head's shadow | 12 deep |
-| Torso | shoulders 77, waist 92, hip 98, crotch 101 | chest front x 38-41, back x 57 |
-| Arms | tubes 6 px wide, hands 6x7 hanging at rows 100-106 | near arm over the torso, far arm behind it, one step darker |
-| Legs | 9-10 wide each, rows 99-116 | hip at 49,99; knee bends toward the facing |
-| Shoes | 9-10 wide, rows 113-121 | heel at the ankle, toe 6 px forward |
+| Head with hair | rows 33-63 (about 31 of 90 px) | |
+| Skull | 27-28 wide; jaw tapers from row 52 to a defined chin at 63 | 27 deep; nose 1 px past the face line; ear at the centre-back |
+| Eyes | 6x4 each, at rows 47-50 (half the head's height), one eye-width apart (x 39-44 and 51-56); brows at 43-45 | one eye, 4 wide, at the front |
+| Neck | 8-10 wide, rows 57-67, in the head's shadow | 9 deep |
+| Torso | shoulders 65, waist 80, hip 88, crotch 92 | chest front x 41-42, back x 55-56 |
+| Arms | tubes 5-6 px wide; elbow at the waist (79); hands 5x6 at mid-thigh (rows 89-95) | near arm over the torso; far arm behind it, one step darker |
+| Legs | 9-10 wide each, rows 88-115 (thigh 14, shin 14) | hip at 49,88; knee bends toward the facing |
+| Shoes | 9 wide, rows 113-121 | heel at the ankle, toe 6 px forward |
 
-- **Female body.** Shoulders 26 wide, waist 21, hips 26.
-  - The bust is large and drawn realistically: natural shape, weight and fall (the fullness sits low, around rows 84-90),
+Faces are adult:
+- a defined jaw and chin;
+- eyes at half the head's height, not low in a round face;
+- a nose shadow, a mouth line;
+- a cheekbone shadow on the shaded side for men.
+No round baby face.
+
+- **Female body.** Shoulders 26 wide, waist 20, hips 27; jaw to a narrow chin.
+  - The bust is large and drawn realistically: natural shape, weight and fall (the fullness sits low, around rows 72-78),
     soft shading from the one light, and a soft under-shadow.
-  - In profile it slopes from the collarbone to a low fullest point about 5 px past the chest wall, then a rounded
+  - In profile it slopes from the collarbone to a low fullest point about 4-5 px past the chest wall, then a rounded
     underside back into the ribs.
   - On a low-cut top, the cleavage is one gentle 1 px shadow line, 4 px long, in the skin's shadow step. Never a hard dark
     streak, and never cartoonish or impossible.
-- **Male body.** Shoulders 29 wide, a straight torso (waist 25, hips 25), a squarer jaw (chin 16 wide against her 11),
-  thicker brows, no lash flick.
+- **Male body.** Shoulders 32 wide, a straight torso (waist 25, hips 25), a squarer jaw (chin 10 wide against her 5),
+  thicker, straighter brows, no lash flick.
 
 ### Adult figures (owner rulings, Dec 4)
 
@@ -111,15 +141,20 @@ The head is as tall as the body. Keep that.
   - The mood comes from hue and from the game's own lighting, not from muddy values.
 - **Player layers.** Each recolourable slot (hair, skin, top, bottom, shoes...) is drawn with the slot's own 6-step ramp,
   the generator's `outlineRGB` plus `rampRGB` five steps. That way the character maker can still recolour it.
+- **Values apart from neighbours.** Hair, top and skin must differ by at least two value steps wherever they touch, so
+  they stay apart under the moon grade. Round 1's red bob on a red plaid shirt merged at night.
+  - A top is about two steps darker than the skin it borders (a pale top on pale skin reads as unclothed at night).
 - **Face colours** are fixed and never shaded: lash, sclera, iris three steps, pupil, glint, lip two steps.
   - Blush is a mix of the skin base and a warm red (a 6 px soft cluster), never a red dot.
 - **Check:** each character sheet has at most 40 colours, and no two colours are under 3 Lab apart (`grid.py validate`).
 
 ## 4. Outlines
 
-- 1 px, round the whole silhouette, in the darkest step of the material it touches. Never pure black.
-- **Selective.** Where the light hits (an edge that is open only to the top or left), the outline takes the deep step
-  instead, so the figure doesn't look cut out.
+- 1 px, round the whole silhouette, in the darkest step of the material it touches: a near-black warm tone, never pure
+  black.
+- **Selective, but never on skin.** Where the light hits (an edge open only to the top or left), hair and cloth take the
+  deep step, so the figure doesn't look cut out. Skin always keeps the dark outline, so faces and hands read at 1x.
+- **Small features are solid.** An ear is a filled shape with no outline ring; a ring reads as a "0".
 - **Inner contours.** Only where one part overlaps another (arm over torso, hair over face, jaw over neck):
   - the front part's edge takes its deep step;
   - a different material, or a hard overlap (the jaw, a shoe), takes the outline step.
@@ -146,7 +181,7 @@ The head is as tall as the body. Keep that.
   crescent only at the right edge and under the jaw. A face split in half by shadow reads as a bruise.
 - **Cast shadows, each one step:**
   - hair onto the forehead (1,2);
-  - head onto the neck and chest (1,3);
+  - head onto the neck and chest (1,2);
   - arms onto the torso (1,1);
   - bust onto the ribs (0,1).
 - **Highlights:** one broken shine arc on the hair crown, upper left. One eye glint, upper right of the pupil. No
@@ -192,16 +227,23 @@ Owner: "the low hawk goes the wrong way from the sideways view".
 - Faded or shaved hair is short dark hair, never bare skin.
 - Hair, hats and hair accessories move with the head on the same frame.
 
-## 8. Frame counts (per facing)
+## 8. Frame counts: keep today's motion (owner, Dec 4)
 
-| Clip | Frames | Notes |
+Every action keeps the frame count, timing and poses it has today. The 2x sheet is exactly twice the 1x sheet, row for
+row and frame for frame (`hd_index.py` checks this). Only the drawing changes.
+
+| Clip (today's sheet) | Frames per facing | What the redraw must keep |
 |---|---|---|
-| idle | 4 | breathe 1 px on the torso, a blink on frame 3; the head never moves alone |
-| walk | 8 | keys first: contact, passing, contact, passing (the sample draws these 4); in-betweens 1, 3, 5, 7 after; bob 2 px; arms swing against the legs |
-| run | 8 | lean held; the free foot tucked behind on passing; fists pump to the chest |
-| tool swing | 6 | anticipation, strike, impact, hold, recover x2 |
-| hurt | 4 | head and shoulders knocked back, forearms up |
-| sit | 1 + 2 idle | |
+| walk | 9 | frame 0 standing, then 8 steps; bob 2 px at 2x (1 px today); arms swing against the legs |
+| run | 9 | the lean held; the free foot tucked behind on the passing frames |
+| idle | 4 | a 1 px breath on the torso, a blink; the head never moves alone |
+| thrust | 8 | today's poses, with the tool held from the same hand points (doubled) |
+| slash | 6 | the same |
+| hurt | 6 (S) | head and shoulders knocked back, forearms up |
+| spellcast | 7 | the same |
+| sit | 4 | the same |
+
+The sample draws the walk's 4 key poses (contact, passing, contact, passing). The sheets for the game redraw all 9.
 
 ## 9. Night and lamp light
 
@@ -230,13 +272,16 @@ Owner: "the low hawk goes the wrong way from the sideways view".
 ## 11. Critic checklist (score each 0-2, total out of 20, then the 0-10 overall)
 
 1. Detail: reads as twice today's density without noise; texture only where a material is read.
-2. Model shape: the head as tall as the body; the same chibi silhouette as today's player at the same on-screen size.
+2. Model shape and age: adult proportions (the head about 1/3 of the height), today's on-screen height and silhouette
+   width; every figure reads as an adult in a cold read.
 3. Palette: 6-step hue-shifted ramps, full value range, dark autumn mood, at most 40 colours.
-4. Outline: coloured and selective; inner contours only at overlaps; no doll-joint lines.
+4. Outline: near-black warm, selective on hair and cloth only; inner contours only at overlaps; no doll-joint lines, no
+   ringed ears.
 5. Light: one light from the top left in every facing (E is not a flipped W); clean form shadows; a face not split in half.
 6. Anti-flicker: no lone pixels on skin; the head and hair locked across the walk; patterns locked to the torso.
 7. Accessories: every item drawn and turned correctly in S, W, N and E (the hawk leads the facing).
 8. Animation: walk contact and passing poses read; arms swing against the legs; 2 px bob; feet never stack.
-9. Night: reads under moonlight; warm and correct under a lamp.
+9. Night: reads under moonlight (hair, skin and clothes stay three apart; clothes never vanish into skin); warm and
+   correct under a lamp.
 10. Identity and taste: our own characters and designs, not a copy of any game; adults drawn realistically and clothed;
     the likeness rule kept.
