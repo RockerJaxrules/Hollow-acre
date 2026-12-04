@@ -43,3 +43,13 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   player's female body: a large bust drawn realistically (natural shape and shading), clothed, nothing explicit. Caitlyn
   and Everett follow their photos (the likeness rule): Caitlyn keeps her tank-top cleavage, drawn realistically, not enlarged
   beyond her photos. Never on any child or teen-looking character.
+- Scope: "rebuild everything, animations to match Sun Haven, better icons, all of it, still with our run-down style that
+  works with our game. Maybe animations can stay the same... you should probably keep them the same." Every sprite, tile,
+  icon and UI piece is rebuilt in our run-down style; animations keep today's motion (frame counts, timing, poses), redrawn
+  at the new detail.
+- Adult read (a hard rule added by the lead): the first sample's critic read the chibi figures as "kids". Every adult must
+  read as an adult at 1x; proportions move toward adult (head about 1/3 of the height) while keeping a similar silhouette;
+  revealing outfits ship only on bodies that read as adult.
+- Network: the environment now allows the Steam store and image servers, the Sun Haven wikis and the sprite archive, for
+  reference downloads (private, scratchpad only).
+- First sample, round 1: 5.5/10 (old art 5/10). Blocking: the crop top read as skin at night; hair and shirt merged at night.
