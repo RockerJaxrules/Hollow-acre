@@ -168,6 +168,10 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the drawn buildings win on. Organic, soft forms (trees, bushes, rocks) are where the 3D method clearly wins.
 
 ## People (48x64) [owner: "look very bad so far"]
+- [2x player r2, 5] A man's head reads adult from structure, not size: a skull narrower than the shoulders, a square jaw turning in to a 10 px chin, 2-3 px of neck under it, thick straight brows, a cheekbone shadow on the shaded side, and stubble as a 2 px band along the jaw that mixes the shaded skin toward the hair. A full lower-face block of stubble reads as a muzzle.
+- [2x player r2] Shorts read as a skirt unless the crotch splits the legs: cut a notch between the thighs and hem each leg opening (a step darker).
+- [2x player r2] Passing frames: put the lifted foot well behind the planted one (ankle 7+ px back, heel up, toe hanging) or the shoes stack into one at 1x.
+- [2x player r2] A hawk's side crest is one swept ridge with 1-1.5 px serrations; separate spikes with deep notches read as a crown or comb even when they lean the right way.
 - [2x player r1, 5.5] At 2x (96x128) chibi proportions (head as tall as the body) read as "kids" in a cold read; with a bust, a crop top or short shorts that is blocking. Adults: head about 1/3 of the height, eyes at half the head's height, a defined jaw and chin.
 - [2x player r1] A top must sit about two value steps darker than the skin it borders: an ochre crop top on light skin read as a bikini by day and as bare skin under the moon grade. A ribbed hem (the last two rows a step darker) makes a crop top read as a garment.
 - [2x player r1] Hair and the top it touches need two value steps between them, not just two hues: a red bob over a red plaid merged into one mass at night. Check every outfit through the night grade before judging.

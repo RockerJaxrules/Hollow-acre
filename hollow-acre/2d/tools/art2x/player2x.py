@@ -32,6 +32,7 @@ RAMPS = {
     'wash':    ['#141828', '#28304a', '#3a4666', '#4e5e84', '#6a7ca0', '#8a9cbc'],
     'moss':    ['#101a0e', '#1c2a16', '#2a3c20', '#3a4e2a', '#50663a', '#6a8250'],
     'khaki':   ['#1e2014', '#3a3c24', '#56583a', '#727250', '#8e8c66', '#a8a680'],
+    'mustard': ['#1e1206', '#3c240c', '#5c3a12', '#7e5418', '#a07028', '#bc8c3c'],
     'sole':    ['#0c0606', '#140a0a', '#24140f', '#382016', '#4e2e1e', '#6a442a'],
     'canvas':  ['#2a2426', '#5e5652', '#8a8078', '#b4aa9c', '#d2c8b8', '#e8e0d0'],
     'olive':   ['#141a10', '#232c1a', '#334026', '#465634', '#5e7046', '#7a8c5c'],
@@ -43,10 +44,11 @@ RAMPS = {
 FACE = {'L': '#1a0e12', 'l': '#3a2020', 'W': '#e8e0d4', 'w': '#b8aca2', 'P': '#120a0e', 'G': '#fffaf0',
         'f1': '#2c3a1c', 'f2': '#4a6a2c', 'f3': '#7c9c46',      # female iris (moss green)
         'm1': '#1c2838', 'm2': '#3a5878', 'm3': '#6e8eaa',      # male iris (cold blue-grey)
-        'r': '#9c4a46', 'R': '#c26a5c', 'k': '#d27a64', 'kf': '#d68a6c', 'km': '#bc7656'}        # lips, lip light, blush
+        'r': '#9c4a46', 'R': '#c26a5c', 'k': '#d27a64', 'kf': '#d68a6c', 'km': '#bc7656', 'st': '#a06e52', 'st2': '#86583f'}        # lips, lip light, blush
 MAT_ID = {k: i for i, k in enumerate(RAMPS)}
 MAT_NAME = list(RAMPS)
-CAP = {'skin_f': 4, 'skin_m': 4, 'plaid': 4, 'denim': 4, 'base': 4, 'ochre': 4, 'wash': 4, 'canvas': 5, 'olive': 4, 'moss': 4, 'khaki': 4, 'sole': 4}   # top step allowed
+CAP = {'skin_f': 4, 'skin_m': 4, 'plaid': 4, 'denim': 4, 'base': 4, 'ochre': 4, 'wash': 4, 'canvas': 5, 'olive': 4, 'moss': 4, 'khaki': 4, 'mustard': 4, 'sole': 4}
+FLOOR = {'moss': 2}   # lowest step inside a material (a plain weave: no deep blots)   # top step allowed
 MINCL = {'skin_f': 5, 'skin_m': 5}   # minimum cluster size per material (skin: no flicker); others 3
 
 LIGHT = np.array([-0.45, -0.62, 0.64]); LIGHT = LIGHT / np.linalg.norm(LIGHT)
@@ -137,6 +139,7 @@ def render(parts, stamps=(), casts=(), sil_outline=True):
         capv = np.vectorize(lambda q: CAP.get(MAT_NAME[q], 5) if q >= 0 else 5)(mm) if True else 5
         if p.cap is not None: capv = np.minimum(capv, p.cap)
         k = np.clip(k, 1, capv)
+        flo = np.vectorize(lambda q: FLOOR.get(MAT_NAME[q], 1) if q >= 0 else 1)(mm); k = np.maximum(k, flo)
         sel = m & (mm >= 0)
         mat[sel] = mm[sel]; idx[sel] = k[sel]; pid[sel] = i
     # cast shadows: caster mask shifted, darkens receiver pixels one step
@@ -222,11 +225,25 @@ def render(parts, stamps=(), casts=(), sil_outline=True):
                 yy, xx = sy + r, sx + c
                 if not (0 <= yy < H and 0 <= xx < W): continue
                 if ch.startswith('@'): continue
+                if ch == '~':   # stubble: the pixel's own (shaded) skin mixed a third toward the hair
+                    if mat[yy, xx] >= 0 and MAT_NAME[mat[yy, xx]].startswith('skin') and idx[yy, xx] > 0:
+                        c0 = img[yy, xx][:3].astype(float); hcol = np.array(hx(RAMPS['hair_m'][2]), float)
+                        img[yy, xx] = (*[int(v) for v in c0 * 0.68 + hcol * 0.32], 255)
+                    continue
                 col = FACE.get(ch)
                 if col is None:   # material letter: '1'..'5' = ramp step of the pixel's own material
                     if ch.isdigit() and mat[yy, xx] >= 0: col = RAMPS[MAT_NAME[mat[yy, xx]]][int(ch)]
                     else: continue
                 img[yy, xx] = (*hx(col), 255)
+    # after the stamps: a skin pixel the stamps left alone with no same-colour 8-neighbour takes its neighbours' colour
+    skin_cols = {hx(c) for k in RAMPS if k.startswith('skin') for c in RAMPS[k][2:]}
+    for y in range(1, H - 1):
+        for x in range(1, W - 1):
+            c = tuple(int(v) for v in img[y, x][:3])
+            if img[y, x][3] == 0 or c not in skin_cols: continue
+            nb = [tuple(int(v) for v in img[y + j, x + i][:3]) for i in (-1, 0, 1) for j in (-1, 0, 1) if (i or j) and img[y + j, x + i][3]]
+            if c in nb or not nb: continue
+            img[y, x][:3] = max(set(nb), key=nb.count)
     return Image.fromarray(img, 'RGBA')
 
 # ---------------------------------------------------------------- the figure
@@ -238,6 +255,7 @@ class Fig:
         s.skin = 'skin_f' if body == 'f' else 'skin_m'
         s.parts = []; s.stamps = []; s.casts = []
         s.dy = 0
+        s.hy = HEAD_UP[body]
     def X(s, x): return W - x if s.mir else x
     def P(s, pts, dy=0): return [(s.X(x), y + dy) for x, y in pts]
     def add(s, *a, **k):
@@ -274,7 +292,7 @@ OUTFITS = {
     'base_m':  dict(top='base', top_kind='tee', hem=84, sleeve=0.36, bottom='base', bot_kind='knee', shoes='leather', belt=None),
     'plaid':   dict(top='plaid', top_kind='shirt', hem=83.5, sleeve=1.0, bottom='denim', bot_kind='long', shoes='leather', belt='leather', plaid=True),
     'crop':    dict(top='moss', top_kind='crop', hem=81, sleeve=0.16, bottom='wash', bot_kind='short', shoes='canvas', belt=None),
-    'tee_m':   dict(top='khaki', top_kind='tee', hem=84.5, sleeve=0.36, bottom='denim', bot_kind='long', shoes='leather', belt='leather'),
+    'tee_m':   dict(top='mustard', top_kind='tee', hem=84.5, sleeve=0.36, bottom='denim', bot_kind='long', shoes='leather', belt='leather'),
 }
 
 def body_dims(body):
@@ -300,8 +318,10 @@ def fade_pattern(ox, oy, mask):
 # head: front skull outline as half-widths by row (adult: the jaw tapers to a defined chin)
 HEAD_F = {'f': [(32.6, 0), (33, 3.5), (34, 6.4), (35, 8.2), (36, 9.5), (38, 11.2), (40, 12.3), (42, 13.0), (44, 13.4), (46, 13.6), (48, 13.6),
                 (50, 13.4), (52, 13.0), (54, 12.3), (56, 11.3), (58, 9.8), (60, 7.9), (61.5, 6.2), (62.6, 4.6), (63.3, 2.6)],
-          'm': [(32.6, 0), (33, 3.5), (34, 6.4), (35, 8.2), (36, 9.6), (38, 11.4), (40, 12.6), (42, 13.3), (44, 13.7), (46, 13.9), (48, 13.9),
-                (50, 13.8), (52, 13.6), (54, 13.3), (56, 12.8), (58, 11.9), (59.5, 10.6), (61, 8.8), (62.3, 7.0), (63.3, 5.0), (63.8, 2.8)]}
+          'm': [(32.6, 0), (33, 3.6), (34, 6.2), (35, 8.0), (36, 9.3), (38, 10.9), (40, 11.9), (42, 12.4), (44, 12.7), (46, 12.8), (48, 12.8),
+                (50, 12.7), (52, 12.6), (54, 12.4), (56, 12.2), (58, 11.8), (59.5, 11.2), (60.8, 10.0), (62, 8.2), (63, 6.6), (63.8, 5.4),
+                (64.4, 5.0), (64.8, 3.2)]}
+HEAD_UP = {'f': 0, 'm': -2}   # his head sits 2 px higher: 2-3 px of neck show under the jaw
 # old (round 1) head space -> new head space, for the hair shapes drawn in round 1
 def TX(x): return 48 + (x - 48) * 0.70
 def TY(y): return 33 + (y - 36) * 0.72
@@ -312,12 +332,15 @@ def build_front(F, back=False):
     d = body_dims(F.body); o = F.outfit; skin = F.skin; dy = F.dy
     cx = 48.0
     prof = HEAD_F[F.body]
-    head_pts = [(cx - hw, y) for y, hw in prof] + [(cx + hw, y) for y, hw in prof[::-1]]
+    hy = F.hy
+    head_pts = [(cx - hw, y + hy) for y, hw in prof] + [(cx + hw, y + hy) for y, hw in prof[::-1]]
     hm = poly_mask(head_pts)
-    F.add('head', hm, skin, n_ell(cx + 2.0, 47, 17, 21, 0.45), 50, contour=2, bias=0.04)
+    F.headmask = hm
+    F.add('head', hm, skin, n_ell(cx + 2.0, 47 + hy, 17, 21, 0.45) if not back else n_ell(cx - 3.0, 40 + hy, 15, 18, 0.55), 50, contour=2, bias=0.04)
     for sgn in (-1, 1):   # ears: solid shapes (a ring reads as a "0")
-        em = ell_mask(cx + sgn * 13.6, 49.6, 1.9, 3.3) & ~hm
-        F.add('ear', em, skin, n_ell(cx + sgn * 13.0, 49.4, 2.4, 3.4, 0.6), 49, contour=0)
+        ex = max(hw for _, hw in prof)
+        em = ell_mask(cx + sgn * ex, 49.6 + hy, 1.9, 3.3) & ~hm
+        F.add('ear', em, skin, n_ell(cx + sgn * (ex - 0.6), 49.4 + hy, 2.4, 3.4, 0.6), 49, contour=0)
     nw = 3.9 if F.body == 'f' else 5.0
     nm = poly_mask([(cx - nw, 57), (cx + nw, 57), (cx + nw + 0.4, 67), (cx - nw - 0.4, 67)])
     F.add('neck', nm, skin, n_cap((cx, 57), (cx, 67), nw + 0.4, nw + 0.4, 0.6), 30, contour=0, bias=-0.3)
@@ -327,6 +350,8 @@ def build_front(F, back=False):
     else:
         tp = [(9.2, 64.6), (14.0, 65.6), (15.8, 67.6), (15.6, 70.5), (14.8, 74), (13.8, 78), (12.8, 81), (12.6, 85), (12.6, 92.4)]
     tm = poly_mask([(cx - a, b + dy) for a, b in tp] + [(cx + a, b + dy) for a, b in tp[::-1]])
+    if o['bot_kind'] == 'short':   # shorts, not a skirt: the crotch splits the two legs
+        tm &= ~poly_mask([(cx - 1.6, 93), (cx - 0.5, 89.4 + dy), (cx + 0.5, 89.4 + dy), (cx + 1.6, 93)])
     top, bot = o['top'], o['bottom']; hem = o['hem'] + dy
     rules = [(PY >= hem, bot)]
     if o['top_kind'] == 'crop': rules = [(PY >= hem, skin), (PY >= 84 + dy, bot)]
@@ -355,7 +380,7 @@ def build_front(F, back=False):
             bx, by = cx + sgn * 5.2, 74.4 + dy
             bm = (ell_mask(bx, by, 5.8, 4.3) | ell_mask(bx - sgn * 0.5, by - 2.2, 5.0, 3.2)) & tm
             br = [(PY < 70.9 + dy, skin)] if o['top_kind'] == 'crop' else []
-            nb = n_ell(bx, by - 1.0, 6.0, 5.4, 0.85); nb = nb / np.maximum(1e-6, np.linalg.norm(nb, axis=0))
+            nb = n_ell(bx, by - 1.0, 6.0, 5.4, 0.85 if o['top_kind'] != 'crop' else 0.6); nb = nb / np.maximum(1e-6, np.linalg.norm(nb, axis=0))
             F.add('bust', bm, mat_split(br, top), 0.72 * nb + 0.28 * tn, 41, contour=0,
                   pattern=(plaid_pattern(cx - 0.5, 65 + dy, bm) if o.get('plaid') else None))
         F.casts.append((('bust',), 0, 1, ('torso',), 1))
@@ -377,8 +402,10 @@ def build_front(F, back=False):
             t, _, _ = seg_param(h0, a0)
             if bk == 'long': return mat_split([], bot)(m)
             if bk == 'knee': return mat_split([(t > 0.5, skin)], bot)(m)
-            return mat_split([(t > 0.17, skin)], bot)(m)
-        F.add('leg', lm, legmat, n_limb([h0, k0, a0], [d['thigh'], d['thigh'] - 0.8, d['shin'] - 0.5], 0.8), 20 + (1 if sgn > 0 else 0), contour=1)
+            return mat_split([(t > 0.25, skin)], bot)(m)
+        tl, _, _ = seg_param(h0, a0)
+        lpat = np.where(lm & (tl > 0.19) & (tl <= 0.25), -1, 0) if bk == 'short' else None   # each leg opening hemmed
+        F.add('leg', lm, legmat, n_limb([h0, k0, a0], [d['thigh'], d['thigh'] - 0.8, d['shin'] - 0.5], 0.8), 20 + (1 if sgn > 0 else 0), contour=1, pattern=lpat)
         ax = a0[0]
         sm = (ell_mask(ax, 118.6, 4.2, 2.9) | ell_mask(ax, 116.8, 3.5, 2.3)) if back else (ell_mask(ax + sgn * 0.4, 118.4, 4.4, 3.0) | ell_mask(ax, 116.2, 3.4, 2.2))
         F.add('shoe', sm, sole_of(o['shoes']), n_ell(ax, 116.5, 5, 5, 0.9), 25, contour=2)
@@ -392,32 +419,49 @@ def face_front(F, cx):
     m = {'a': ir + '1', 'b': ir + '2', 'c': ir + '3'}
     tok = lambda rows: [[(m[ch] if ch in m else ch) for ch in r] for r in rows]
     g = ["LLLLL.", "LLaPGL", ".WbPbw", "..ccc."] if f else [".LLLL.", ".LaPGL", ".WbPbw", "..ccc."]
-    F.stamps.append(('tok', 39, 47 + F.dy, tok(g), False))
-    F.stamps.append(('tok', 96 - 39 - 6, 47 + F.dy, tok(g), True))
-    bL = ["..lll.", ".l...."] if f else [".lllll", "lll..."]
+    F.stamps.append(('tok', 39, 47 + F.dy + F.hy, tok(g), False))
+    F.stamps.append(('tok', 96 - 39 - 6, 47 + F.dy + F.hy, tok(g), True))
+    bL = ["..lll.", ".l...."] if f else [".lllll", "llllll"]   # his: thick and straight
     by = 44 if f else 43
-    F.stamps.append(('tok', 39, by + F.dy, tok(bL), False))
-    F.stamps.append(('tok', 96 - 39 - 6, by + F.dy, tok(bL), True))
-    F.stamps.append(('tok', 48, 51 + F.dy, [list(".2"), list(".2"), list("22")], False))           # nose: shade on the right
-    F.stamps.append(('tok', 46, 57 + F.dy, [list("rrrr")] + ([list(".RR.")] if f else []), False))   # mouth
+    F.stamps.append(('tok', 39, by + F.dy + F.hy, tok(bL), False))
+    F.stamps.append(('tok', 96 - 39 - 6, by + F.dy + F.hy, tok(bL), True))
+    F.stamps.append(('tok', 48, 51 + F.dy + F.hy, [list(".2"), list(".2"), list("22")], False))           # nose: shade on the right
+    F.stamps.append(('tok', 46, 57 + F.dy + F.hy, [list("rrrr")] + ([list(".RR.")] if f else []), False))   # mouth
     if f:
         k = 'kf'; bl = [[k, k, '.'], [k, k, k]]
         F.stamps.append(('tok', 37, 52 + F.dy, bl, False)); F.stamps.append(('tok', 96 - 37 - 3, 52 + F.dy, bl, True))
-    else:   # the cheekbone's shadow on the shaded side, a jaw a man can have
-        F.stamps.append(('tok', 57, 53 + F.dy, [list(".2"), list("22"), list("2.")], False))
+    else:   # the cheekbone's shadow on the shaded side, and stubble: one soft shade along the jaw (never dots)
+        F.stamps.append(('tok', 57, 51 + F.dy + F.hy, [list("2."), list("22"), list(".2"), list(".2")], False))
+        stubble(F, F.headmask, 56.5 + F.hy, (45, 51, 54.5 + F.hy, 56.5 + F.hy))
+
+def stubble(F, hm, y0, mouth):
+    """stubble: one soft shade in a band along the jaw and over the chin (2 px in from the outline), never a mask or dots"""
+    pad = np.pad(hm, 1); inner = hm & pad[:-2, 1:-1] & pad[2:, 1:-1] & pad[1:-1, :-2] & pad[1:-1, 2:]
+    pad2 = np.pad(inner, 3); deep = inner.copy()
+    for i in range(-3, 4):
+        for j in range(-3, 4):
+            if i * i + j * j <= 9: deep &= pad2[3 + j:3 + j + H, 3 + i:3 + i + W]
+    mx0, mx1, my0, my1 = mouth
+    m = inner & ~deep & (PY >= y0 + 1) & ~((PX >= mx0) & (PX < mx1) & (PY >= my0) & (PY < my1))
+    pm = np.pad(m, 1); nb = sum(pm[1 + j:1 + j + H, 1 + i:1 + i + W].astype(int) for i in (-1, 0, 1) for j in (-1, 0, 1) if i or j)
+    m |= inner & (nb >= 5) & (PY >= y0)   # no lone skin pixel left inside the band
+    ys, xs = np.nonzero(m)
+    for y, x in zip(ys, xs):
+        F.stamps.append(('tok', int(x), int(y), [['~']], False))
 
 def draw(F):
     if F.facing in ('S', 'N'): build_front(F, back=F.facing == 'N')
     else: build_side(F)
-    if F.hair: HAIRS[F.hair](F)
+    if F.hair:
+        d0 = F.dy; F.dy = d0 + F.hy; HAIRS[F.hair](F); F.dy = d0
     return render(F.parts, [(x, y, rows, mir) for kind, x, y, rows, mir in F.stamps], F.casts)
 
 # ---------------------------------------------------------------- side (W; E mirrors the geometry and is lit again)
 WALK = {   # per frame: body dy, near leg (ankle x offset from the hip, lift), far leg, near arm swing, far arm swing
     0: dict(dy=1, nl=(-10.0, 0), fl=(9.6, 1.8), na=1, fa=-1),
-    1: dict(dy=-1, nl=(0.0, 0), fl=(3.8, 5.6), na=0.25, fa=-0.25),
+    1: dict(dy=-1, nl=(-2.4, 0), fl=(7.4, 5.0), na=0.25, fa=-0.25),
     2: dict(dy=1, nl=(9.6, 1.8), fl=(-10.0, 0), na=-1, fa=1),
-    3: dict(dy=-1, nl=(3.8, 5.6), fl=(0.0, 0), na=-0.25, fa=0.25),
+    3: dict(dy=-1, nl=(7.4, 5.0), fl=(-2.4, 0), na=-0.25, fa=0.25),
 }
 
 def leg_ik(hip, ank, L1=14.2, L2=13.9, fwd=-1):
@@ -440,9 +484,10 @@ def build_side(F):
         hp = [(48, 32.6), (54.6, 33.4), (59.4, 36), (62.2, 40), (63.2, 45), (62.8, 50), (61.6, 54.6), (59.4, 58.6), (56, 61.2), (51, 63.2),
               (46, 64.0), (42.4, 64.2), (40.4, 63.6), (39.6, 62.2), (39.8, 60.6), (39.2, 59.6), (38.9, 58.4), (39.3, 57.4), (38.6, 56.4),
               (37.4, 55.4), (36.2, 54.0), (36.8, 52.4), (37.6, 51.0), (37.4, 49.2), (37.0, 46.6), (37.6, 43.0), (39.8, 38.2), (43.4, 34.6)]
-    hm = poly_mask(F.P(hp, dy))
-    F.add('head', hm, skin, n_ell(X(45), 47 + dy, 17, 21, 0.4), 50, contour=2, bias=0.06 + (0.06 if F.mir else 0))
-    F.add('ear', ell_mask(X(51.4), 49.6 + dy, 2.2, 3.3), skin, n_ell(X(51.0), 49.2 + dy, 2.6, 3.6, 0.7), 51, contour=0)
+    hy = F.hy
+    hm = poly_mask(F.P(hp, dy + hy)); F.headmask = hm
+    F.add('head', hm, skin, n_ell(X(45), 47 + dy + hy, 17, 21, 0.4), 50, contour=2, bias=0.06 + (0.06 if F.mir else 0))
+    F.add('ear', ell_mask(X(51.4), 49.6 + dy + hy, 2.2, 3.3), skin, n_ell(X(51.0), 49.2 + dy + hy, 2.6, 3.6, 0.7), 51, contour=0)
     nm = poly_mask(F.P([(44.5, 57), (52, 57), (53.2, 67), (43.6, 67)], dy))
     F.add('neck', nm, skin, n_cap((X(48.5), 57 + dy), (X(48.5), 67 + dy), 5, 5, 0.6), 30, contour=0, bias=-0.3)
     if F.body == 'f':
@@ -474,11 +519,14 @@ def build_side(F):
             tt = np.where(on_shin, 0.5 + 0.5 * t2, 0.5 * t1)
             if bk == 'long': return mat_split([], bot)(m)
             if bk == 'knee': return mat_split([(tt > 0.5, skin)], bot)(m)
-            return mat_split([(tt > 0.17, skin)], bot)(m)
-        F.add('leg_' + which, lm, legmat, n_limb([h0, k0, a0], [th, th - 0.8, sn - 0.6], 0.8), z, contour=1, shift=sh)
+            return mat_split([(tt > 0.25, skin)], bot)(m)
+        lpat = None
+        if bk == 'short':
+            t1, _, _ = seg_param(h0, k0); lpat = np.where(lm & (0.5 * t1 > 0.19) & (0.5 * t1 <= 0.25), -1, 0)
+        F.add('leg_' + which, lm, legmat, n_limb([h0, k0, a0], [th, th - 0.8, sn - 0.6], 0.8), z, contour=1, shift=sh, pattern=lpat)
         heel = (ank[0] + 2.4, ank[1] + 2.6); toe = (ank[0] - 6.2, ank[1] + 3.2)
         if lift > 0.5 and ox > 0 and lift < 2.5: heel = (ank[0] + 2.4, ank[1] + 1.2); toe = (ank[0] - 5.4, ank[1] + 4.0)
-        if lift > 2.5: heel = (ank[0] + 2.2, ank[1] + 1.6); toe = (ank[0] - 5.6, ank[1] + 3.6)
+        if lift > 2.5: heel = (ank[0] + 2.4, ank[1] + 0.8); toe = (ank[0] - 4.6, ank[1] + 4.2)   # heel up, toe hanging
         if ox < -5: heel = (ank[0] + 2.0, ank[1] + 3.0); toe = (ank[0] - 6.2, ank[1] + 2.0)
         sm = cap_mask((X(heel[0]), heel[1]), (X(toe[0]), toe[1]), 2.8, 2.4) | ell_mask(X(ank[0]), ank[1] + 0.8, 2.9, 2.5)
         F.add('shoe_' + which, sm, sole_of(o['shoes']), n_cap((X(heel[0]), heel[1] - 1.5), (X(toe[0]), toe[1] - 1.5), 4, 3.5, 0.9), z + 1, contour=2, shift=sh)
@@ -504,10 +552,12 @@ def face_side(F):
     m = {'a': ir + '1', 'b': ir + '2', 'c': ir + '3'}
     g = ["...L", "LLLL", "PaW.", "bcw."] if f else ["....", ".LLL", "PaW.", "bcw."]
     tok = [[(m[ch] if ch in m else ch) for ch in r] for r in g]
-    dy = F.dy
+    dy = F.dy + F.hy
     def sx(x, w): return (W - x - w) if F.mir else x
     F.stamps.append(('tok', sx(38, 4), 46 + dy, tok, F.mir))
-    br = [".lll"] if f else ["llll", "l..."]
+    if not f:
+        stubble(F, F.headmask & ((PX < F.X(52)) if not F.mir else (PX >= F.X(52))), 57 + dy, (min(F.X(38), F.X(41)), max(F.X(38), F.X(41)) + 1, 57.5 + dy, 59.5 + dy))
+    br = [".lll"] if f else ["llll", "llll"]
     F.stamps.append(('tok', sx(38, 4), 44 + dy, [list(r) for r in br], F.mir))
     F.stamps.append(('tok', sx(39, 2), 58 + dy, [list("rr")] + ([list("R.")] if f else []), F.mir))
     if f: F.stamps.append(('tok', sx(41, 3), 52 + dy, [['kf', 'kf', '.'], ['kf', 'kf', 'kf']], F.mir))
@@ -637,10 +687,9 @@ def hair_hawk(F):
         # crest in profile: every lock leans FORWARD (its tip over its front edge, a long slope behind it), tallest over the
         # brow, lower toward the crown. Mirrored geometry for E, so the tips always lead the way he faces.
         crest = [
-            [(34.2, 46), (32.8, 40.2), (31.6, 35.2), (29.6, 30.6), (34.6, 32.2), (38.6, 40), (40, 46.4)],
-            [(34.6, 32.2), (34.6, 27.2), (40.6, 31.4), (45, 40), (46.6, 45.8), (40, 46.4), (38.6, 40)],
-            [(40.6, 31.4), (41.2, 27.8), (47, 32.4), (51.6, 40), (53, 45.4), (46.6, 45.8), (45, 40)],
-            [(47, 32.4), (47.8, 30.2), (53.6, 34.6), (54.6, 33.4), (60, 38.2), (63.4, 42.8), (58, 45), (53, 45.4), (51.6, 40)],
+            [(34.2, 46), (32.8, 40.2), (31.6, 35.2), (29.4, 30.0), (32.4, 30.4), (33.4, 27.4), (36.4, 28.6), (38.4, 27.2), (42.2, 29.4),
+             (44.2, 28.8), (46.2, 30.4), (48.6, 45.8), (40, 46.4)],
+            [(46.2, 30.4), (48.4, 31.6), (50.6, 31.2), (55, 34.4), (57, 34.2), (60.6, 38.2), (63.4, 42.8), (58, 45), (48.6, 45.8)],
         ]
         for k, L in enumerate(crest):
             lm = poly_mask(F.P(TS(L), dy))
@@ -649,9 +698,8 @@ def hair_hawk(F):
             if p.name in ('crest',): p.nocontour = ('crest',)
         F.casts.append((('crest', 'fade'), 1 if not F.mir else -1, 2, ('head', 'ear'), 1))
         sx = (lambda x, w: W - x - w) if F.mir else (lambda x, w: x)
-        F.stamps.append(('tok', sx(37, 4), 30 + dy, [list("45.."), list(".44."), list("..4.")], F.mir))
-        F.stamps.append(('tok', sx(40, 4), 28 + dy, [list("5..."), list("44.."), list(".44.")], F.mir))
-        F.stamps.append(('tok', sx(44, 4), 29 + dy, [list("4..."), list(".44."), list("..4.")], F.mir))
+        F.stamps.append(('tok', sx(37, 6), 29 + dy, [list("45...."), list(".444.."), list("...44.")], F.mir))
+        F.stamps.append(('tok', sx(44, 5), 31 + dy, [list("44..."), list("..44."), list("....4")], F.mir))
 
 
 HAIRS = {'lob': hair_lob, 'hawk': hair_hawk}
