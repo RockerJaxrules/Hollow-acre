@@ -26,7 +26,7 @@ resize=function(){const dpr=Math.min(3,window.devicePixelRatio||1);let W=innerWi
   if(DISP.res!=='auto'&&!(DESK&&DISP.mode==='window')){const [rw,rh]=String(DISP.res).split('x').map(Number);if(rw&&rh&&rh<H){W=W*(rh/H);H=rh;}}
   const port=innerWidth<innerHeight,div=(DISP_ZOOM[DISP.zoom]||360)*(port?400/360:1);
   SCALE=Math.max(1,Math.round(Math.min(W,H)/div));VW=Math.ceil(W/SCALE);VH=Math.ceil(H/SCALE);
-  view.width=VW;view.height=VH;view.style.width=innerWidth+'px';view.style.height=innerHeight+'px';ctx2.imageSmoothingEnabled=false;
+  hdView();view.style.width=innerWidth+'px';view.style.height=innerHeight+'px';ctx2.imageSmoothingEnabled=false;
   for(const c of [lightC,fogC,fxC]){c.width=VW;c.height=VH;}lctx.imageSmoothingEnabled=false;};
 function dispApply(){try{resize();}catch(e){}try{vig=null;}catch(e){}try{hudLayout();}catch(e){}try{renderHotbar&&renderHotbar();}catch(e){}}
 function dispSetMode(m){DISP.mode=m;dispSave();

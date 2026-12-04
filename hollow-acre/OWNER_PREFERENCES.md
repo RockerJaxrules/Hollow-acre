@@ -65,7 +65,9 @@ Details are in the Part 1 tools.
   3. `bash sync.sh build_2d.py mkdist.py lintcomments.py`.
   4. Copy the dist to `index.html`.
   5. Write `version.json`.
-- **Check:** smoke test (`state [38,true,true] ERR []`), plus the playthrough bot with `--quick`.
+- **Check:** the smoke test, `node 2d/tools/smoke.js <readable build url>` (now prints `state [32,true,true] ERR []`),
+  plus the playthrough bot (`2d/tools/review/playthrough.js <url> <outdir> --quick`). Both need a readable (non-mangled)
+  build served over http.
 - **Desktop copy:** `cd hollow-acre/desktop && node copy-game.js`.
 - **Release:** commit and push. GitHub Pages serves the live game.
 - The git remote sometimes reverts. Reset it with

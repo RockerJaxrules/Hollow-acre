@@ -226,9 +226,10 @@ function gxHand(){if(GX_HAND)return GX_HAND;const out=[];for(let v=0;v<2;v++){co
     if(night)continue;
     gxCrowDraw(D,k,t);
     if(st>=1&&!GX.noShim&&GX.shimN<2){GX.shimN++;D.push({z:k.z+.33,mind:1,draw(){const X=Math.round(sx(k.x))-20,Y=Math.round(sz(k.z))-30,cv=ctx2.canvas;   // the smell: the air over it wavers
-      if(X<0||Y<0||X+40>cv.width||Y+24>cv.height)return;let sc=GX.shimC;if(!sc){sc=GX.shimC=document.createElement('canvas');sc.width=40;sc.height=24;}const q=sc.getContext('2d');
-      q.clearRect(0,0,40,24);q.drawImage(cv,X,Y,40,24,0,0,40,24);
-      for(let r=0;r<24;r+=2){const off=Math.round(Math.sin(t*2.4+r*.42)*(r<8?1:.8));if(off)ctx2.drawImage(sc,0,r,40,2,X+off,Y+r,40,2);}}});}
+      const k=HD.k;   // (the view has k pixels per game pixel: tools/art2x/PIPELINE.md)
+      if(X<0||Y<0||(X+40)*k>cv.width||(Y+24)*k>cv.height)return;let sc=GX.shimC;if(!sc||sc.width!==40*k){sc=GX.shimC=document.createElement('canvas');sc.width=40*k;sc.height=24*k;}const q=sc.getContext('2d');
+      q.clearRect(0,0,40*k,24*k);q.drawImage(cv,X*k,Y*k,40*k,24*k,0,0,40*k,24*k);
+      for(let r=0;r<24;r+=2){const off=Math.round(Math.sin(t*2.4+r*.42)*(r<8?1:.8));if(off)ctx2.drawImage(sc,0,r*k,40*k,2*k,X+off,Y+r,40,2);}}});}
     const n=st>=2?46:st?30:20,sd=k.id.length*17+(k.x*3|0);   // the cloud: it moves as one thing, low over the body, some of them down on it
     D.push({z:k.z+.34,mind:1,draw(){const X=sx(k.x),Y=sz(k.z),cxo=Math.sin(t*.53+sd)*4,cyo=-8+Math.sin(t*.77+sd)*2.5;ctx2.fillStyle='#0c0a0a';
       for(let i=0;i<n;i++){const land=i%3===0;let fx,fy;

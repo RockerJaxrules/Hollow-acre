@@ -144,7 +144,7 @@ function bldLip(W,seed){const k='lp|'+W+'|'+seed;if(BLD.c[k])return BLD.c[k];con
 function bldDrawRun(g,x,y,r,t){const f=Math.max(0,t-r.d);if(f<=0)return;const L=Math.round(r.L*(1-Math.exp(-f*r.sp*2.2)));if(L<2)return;const R=bldRun(r.L,r.seed,r.w0);
   g.drawImage(R.cv,0,0,15,L,x-7,y,15,L);const b=bldBead(r.w0>2.2?2:1),hx=Math.round(x-7+R.xs[Math.min(L-1,R.xs.length-1)]);g.drawImage(b,hx-((b.width)>>1),y+L-((b.height)>>1)-1);}
 function bldLoop(){if(BLD.raf)return;let last=performance.now();const step=now=>{const dt=Math.min(.1,(now-last)/1000);last=now;const c=BLD.cv,g=BLD.g;if(!c){BLD.raf=0;return;}
-    const v=$('view');if(v&&(c.width!==v.width||c.height!==v.height)){c.width=v.width;c.height=v.height;}g.clearRect(0,0,c.width,c.height);
+    const v=$('view');if(v&&(c.width!==v.width/HD.k||c.height!==v.height/HD.k)){c.width=v.width/HD.k;c.height=v.height/HD.k;}g.clearRect(0,0,c.width,c.height);
     for(const s of BLD.lens){s.t+=dt;const a=s.t<1.1?1:Math.pow(Math.max(0,1-(s.t-1.1)/(s.life-1.1)),1.3);if(a<=0)continue;g.globalAlpha=a*.92;
       if(s.gash){const [x0,y0,x1,y1,w,bend]=s.gash,G=bldGashCv(x0,y0,x1,y1,w,bend,s.dark),grow=Math.min(1,s.t/.15),h=Math.max(1,Math.round(G.cv.height*grow));
         g.drawImage(G.cv,0,0,G.cv.width,h,G.X0,G.Y0,G.cv.width,h);

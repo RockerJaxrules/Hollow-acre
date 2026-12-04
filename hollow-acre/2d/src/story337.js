@@ -1524,10 +1524,10 @@ function st37Stone5(k){const W=[20,24,18,28][k],H=[44,38,50,30][k];return st37Cv
       for(const [x0,z0,x1,z1] of [[-67.2,-2.0,-62.2,2.45],[-66.9,-2.35,-61.9,2.12]]){const n=60;for(let i=0;i<=n;i++){const u=i/n,cu=u*u*(3-2*u);const x=x0+(x1-x0)*u+Math.sin(u*Math.PI)*.6,z=z0+(z1-z0)*cu;ctx2.fillRect(Math.round(sx(x))-1,Math.round(sz(z))-1,3,2);}}}}catch(e){}return _mg.apply(this,arguments);};}
 // the Tithe clearing: where two chunks of ground meet at x = -32 the dirt's edge ran ruler-straight; break it into a ragged edge
 {const _mg=mindGround;mindGround=function(){const r=_mg.apply(this,arguments);try{if(S.room||!onScreen(-32,TITHE.z+1,120))return r;const X=Math.round(sx(-32)),y0=Math.max(0,Math.round(sz(TITHE.z-2.6))),y1=Math.min(VH-1,Math.round(sz(TITHE.z+5.2)));if(X<8||X>VW-8||y1<=y0)return r;
-    const h=y1-y0+1,src=ctx2.getImageData(X-8,y0,16,h),out=ctx2.createImageData(16,h),a=src.data,b=out.data;
+    const k=HD.k,h=y1-y0+1,src=ctx2.getImageData((X-8)*k,y0*k,16*k,h*k),out=ctx2.createImageData(16*k,h*k),a=src.data,b=out.data;   // (k view pixels per game pixel: tools/art2x/PIPELINE.md)
     for(let y=0;y<h;y++){const off=Math.round((hash(Math.floor((y0+y)/3),7)-.5)*7+(hash(Math.floor((y0+y)/9),3)-.5)*5);for(let x=0;x<16;x++){const sxp=x<8+off?Math.max(0,Math.min(7,x-4)):Math.min(15,Math.max(8,x+4));
-        const i=(y*16+x)*4,j=(y*16+sxp)*4;b[i]=a[j];b[i+1]=a[j+1];b[i+2]=a[j+2];b[i+3]=255;}}
-    ctx2.putImageData(out,X-8,y0);}catch(e){}return r;};}
+        for(let v=0;v<k;v++)for(let u=0;u<k;u++){const i=((y*k+v)*16*k+x*k+u)*4,j=((y*k+v)*16*k+sxp*k+u)*4;b[i]=a[j];b[i+1]=a[j+1];b[i+2]=a[j+2];b[i+3]=255;}}}
+    ctx2.putImageData(out,(X-8)*k,y0*k);}catch(e){}return r;};}
 
 // r6: each wet print a child's bare sole: toe dots, the ball, the narrow waist, the heel; a cold wet glint along its upper-left rim
 {const base=st37Cv(14,7,(P)=>{const ball=(x,y)=>((x-4.5)/2.6)**2+((y-3)/2.5)**2<1,heel=(x,y)=>((x-11)/2.1)**2+((y-3.4)/1.9)**2<1,waist=(x,y)=>x>=7&&x<=9&&y>=3&&y<=4+(x===8?0:1);

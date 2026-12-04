@@ -1,0 +1,191 @@
+# 2x art in the game: the pipeline
+
+How a sprite drawn at twice today's detail gets into the game, next to the old art, at the same size on screen and with
+sharp pixels. The art itself (proportions, palette, light, outlines) is in `STANDARD.md`. This file covers files, sizes,
+anchors, JSON fields, previewing and the rules that keep 2x art crisp.
+
+**Status:** the 2x path is built and tested. It is OFF unless the page is opened with `?hd=1`, so the released game does
+not change. The only 2x art in the game so far is a PLACEHOLDER: the player's body layer (`pl_base`), idle rows only, made
+by `placeholder.py` (Scale2x on the silhouette plus a rim light). Replace it with drawn art.
+`preview_hd_placeholder.png` shows it in the game: the player with 2x off on the left, on on the right, beside a 1x
+villager. Captured at 1280x720 and enlarged 3x.
+
+## 1. How the game draws (and what changes with ?hd=1)
+
+- Today the world is drawn into a small canvas, one canvas pixel per game pixel (`VW x VH`, e.g. 640x360). The browser
+  stretches it to the screen by a whole number, `SCALE` (2 on a 720p desktop, 3 on a phone and at 1080p, 4 at 1440p, ...).
+  World zoom and resolution in the Display menu change `SCALE`. Interface size only scales the HTML menus, not the world.
+- With `?hd=1` the canvas has **2 real pixels per game pixel** and draws through a 2x transform. Game units do not change:
+  positions, collisions, anchors, tiles (32 units) and `VW`/`VH` are the same. Old 1x art is drawn doubled, exactly as the
+  screen stretch did before. A 2x sprite is laid in pixel for pixel at half size, so it is the same size as its 1x version.
+- Where a game pixel is only 1 screen pixel (`SCALE` 1, a very small window), a half pixel can't be shown. The canvas
+  stays 1x and the 1x art is drawn.
+- At odd scales (3 on phones and at 1080p, 5 at 4K), a 2x pixel covers 1.5 (or 2.5) screen pixels. The browser's
+  nearest-neighbour stretch makes neighbouring rows of 2x pixels 1 and 2 screen pixels wide. It never blurs. 1x art stays
+  exact (2 canvas pixels = 3 screen pixels).
+- Every 2x sheet upgrades a 1x sheet of the same name, and the 1x sheet stays. The 1x art is used for:
+  - any row the 2x sheet doesn't have yet;
+  - `SCALE` 1;
+  - shadows, reflections, silhouettes, the character maker's preview and thumbnails, and friends in multiplayer
+    (these read the 1x sheet).
+- The night light map is still made at 1x and laid over the frame. Lights and shadows don't get finer; the art under them
+  does.
+
+## 2. Files
+
+| What | Where | Made by |
+|---|---|---|
+| a 2x sheet | `2d/spr/hd/<name>.png`, `<name>` = the 1x sprite's name (`farmer`, `mae`, `oak_1`, `pl_hair_short`, ...) | the artist |
+| optional notes for it | `2d/spr/hd/<name>.json`, e.g. `{"placeholder": true, "note": "..."}` | the artist |
+| the list the game reads | `2d/spr/hd/index.json` | `python3 tools/art2x/hd_index.py` |
+
+Never edit `index.json` by hand. Run `hd_index.py` after adding or changing any sheet. It checks every sheet and writes
+the index; `--check` checks without writing.
+
+## 3. Sizes, layout and anchors
+
+**The rule:** a 2x sheet is its 1x sheet at double size. It has the same columns, rows and frame order. Every frame is
+exactly twice as wide and tall, and the anchor is exactly twice the 1x anchor. So a 2x frame covers exactly the 1x
+frame's box, and the feet land where the 1x feet do.
+
+- `hd_index.py` refuses a sheet that isn't exactly 2x the 1x sheet each way.
+- It warns when the lowest solid pixel of a frame is more than 2 px from twice the 1x one (the sprite would float or
+  sink).
+
+**Rows can be drawn one at a time.** A row counts as 2x only when every frame that has art in the 1x row is drawn. Until
+then the game keeps that row 1x, and the index tool lists partly drawn rows. Leave undrawn rows fully transparent. A
+character can go into the game one clip at a time (idle first, then walk, ...).
+
+**The player:** frame 48x64 becomes **96x128, anchor (24,60) becomes (48,120)**. A sheet is 9 columns x 29 rows, so
+432x1856 becomes **864x3712**:
+
+| Rows | Clip (facings N, W, S, E) | Frames used |
+|---|---|---|
+| 0-3 | walk | 9 (0 = standing, 1-8 the cycle) |
+| 4-7 | run | 9 |
+| 8-11 | idle | 4 |
+| 12-15 | thrust (hoe, can, pick, axe, rod swings) | 8 |
+| 16-19 | slash (grab, plant, ...) | 6 |
+| 20 | hurt (S only) | 6 |
+| 21-24 | spellcast | 7 |
+| 25-28 | sit | 4 |
+
+- A row's frame count comes from the 1x JSON's `clips`. A 2x row has the same number of frames.
+- Changing a clip's frame count (`STANDARD.md` §8 has an 8-frame walk and a 6-frame swing) means changing the 1x clip
+  and the game code that times it. That is engine work: ask for it, don't just draw it.
+
+**Other sprites** (people, objects, trees, buildings): take `fw`, `fh`, `ax`, `ay` from the 1x JSON (`spr/lpc/<name>.json`
+or `spr/lpc/objects.json`) and double each. A single-frame sprite is one frame. A sprite the game makes at runtime has no
+1x file, so its `<name>.json` must give `"fw"` and `"fh"` (the 2x frame size).
+
+## 4. JSON fields
+
+An entry in `spr/hd/index.json` (written by the tool):
+
+| Field | Meaning |
+|---|---|
+| `src` | `spr/hd/<name>.png` |
+| `scale` | always `2` |
+| `fw`, `fh` | the 2x frame size (twice the 1x) |
+| `rows` | the rows of the 1x sheet this sheet has complete (the player's rows are numbered as in the table above) |
+| `row0` | only for the player's short tool sheets: the 1x row the sheet's first row stands for (12) |
+| anything from `<name>.json` | e.g. `placeholder`, `note` |
+
+The game drops an entry whose `fw`/`fh` isn't twice its 1x sprite's.
+
+## 5. Player layers (the character maker)
+
+The player isn't one sheet. The game builds it from layers (`pl_base`, `pl_top_shirt`, `pl_hair_short`, `pl_shoes_shoes`,
+...), recoloured for the look, then adds the face items painted at runtime.
+
+- **Names.** A 2x layer has the layer's own name: `spr/hd/pl_<part>_<id>.png`. It is the same 864x3712 layout.
+- **Tool sheets.** The tool variants (`pl_hair_short_axe`, `..._can`, `..._pick`, `..._hoe`, `..._rod`) and the fists over a
+  handle (`pl_toolf_<tool>`) hold only rows 12-15. They are 432x256 at 1x, so they are **864x512** at 2x (`row0` 12).
+- **How the composer uses them.**
+  - For each row where any layer of the look has 2x art, it builds that row at 2x. Layers with no 2x art are doubled pixel
+    for pixel, so a look can mix 2x and 1x layers.
+  - The 1x sheets are still built, for everything in §1 that reads them.
+- **Colours: draw every recolourable part in its slot's base colours.**
+  - The character maker recolours by exact colour, so a layer may use only its slot's 5 ramp steps (deep, shadow, mid,
+    base, light) and their 5 outline colours. `python3 hd_index.py --ramps` prints all of them for every slot (skin, hair,
+    eye, pants, shoes, the shirt's 8 pattern phases, metal, gem, socks, ...).
+  - Any other colour stays fixed whatever the player picks. That's right for face colours (sclera, glints) and wrong for
+    cloth, skin or hair. `hd_index.py` warns about colours a 2x layer uses that its 1x layer doesn't.
+  - `STANDARD.md`'s 6-step ramps map onto the slot ramp as follows:
+    - outline → the outline of the step it borders;
+    - deep → deep;
+    - shadow → shadow;
+    - base → base, with mid as the in-between step;
+    - light → light;
+    - highlight (hair, metal, glass) → light, or a fixed colour where it must not recolour.
+- **Face items** (makeup, freckles, scars, piercings, the second eye colour) are painted by the game onto the face, at 1x
+  detail (2x2 blocks), on the 1x face anchors doubled. Keep the 2x eye row and the face's centre line at twice their 1x
+  rows and columns, so these items land on the face. Draw the eyes themselves in the 2x base.
+- **Patterns** (plaid, stripes, dots on tops and bottoms) come from the game's 16-pixel tiles, laid on the garment's
+  pattern-phase colours. At 2x they come out as 2x2 blocks. Finer patterns need 2x tiles (engine work).
+- **Hats.**
+  - New hats mark where they cut the hair with `#ff00ff` pixels. These work at 2x pixel by pixel.
+  - Old hats (`hatTop`) cut the hair 2 rows (4 rows at 2x) above their top row.
+- **Hair dyes** (tips, ombre, roots, streaks, ...) work at 2x. Their edges follow the 1x geometry.
+
+## 6. Previewing in the game
+
+1. Put the sheet in `2d/spr/hd/`, then run `python3 2d/tools/art2x/hd_index.py` and read its warnings.
+2. Build a readable test page from the sources (the release build, `tools/build_release.py`, run in its build folder),
+   serve it, and open it with `?hd=1`: `http://localhost:8766/test2d_rel367.html?hd=1`. The 2x art loads from `spr/hd/`
+   as loose files (never from the packs). Once a release carries this code, the published game does the same with
+   `?hd=1`.
+3. Look at it beside the old art: the player standing by a 1x villager, by day and at night, on a phone (390x844) and on
+   a desktop. The Display menu's world zoom and resolution must all still look sharp.
+4. Check it:
+   - `node 2d/tools/art2x/test_hd.js <url> [shots dir]` is the 2x path's test: pixel-exact placement, no blur, the 1x
+     fallback, recolouring, every zoom, resolution and interface size, phone and desktop;
+   - `node 2d/tools/art2x/perf.js <url>` measures frame time with the path off and on.
+
+## 7. Rules that keep it crisp
+
+1. **Exactly 2x.** Draw at the final size: 96x128 for the player, twice `fw` x `fh` for anything else. Never scale a
+   drawing up or down to fit, never resample, never rotate by anything but 90°.
+2. **Solid pixels.** Alpha is 0 or 255. Soft alpha only for glass, gauze or a soft shadow, and never on an outline. A
+   semi-transparent edge turns into a halo on every ground.
+3. **No checkerboard dither** and no 1-pixel lines alternating with 1-pixel gaps. At the odd scales (phones, 1080p) a 2x
+   pixel is 1 or 2 screen pixels, so a 1-on-1-off pattern turns into uneven stripes. Use clusters (`STANDARD.md` §6: at
+   least 3 px, 5 on skin).
+4. **The anchor is fixed.** Feet on twice the 1x anchor row. Motion inside a frame can use half game pixels (single 2x
+   pixels), but the sprite's place in the world always moves in whole game pixels.
+5. **One sheet layout for 1x and 2x.** Same frames, same order, same facings. Mirrored facings are drawn, not flipped
+   (`STANDARD.md` §5).
+6. **Name = the 1x name.** A 2x sheet with no 1x sprite of that name is ignored, so a new sprite needs a 1x sheet too.
+
+## 8. Cost
+
+- With `?hd=1` the canvas has four times the pixels: 780x1688 on a 390x844 phone, 1280x720 on a 720p desktop.
+- The 2x player rows cost about 0.4 MB of memory per drawn row of the look. For comparison, the 1x sheets cost 3.2 MB per
+  tool sheet.
+- Measured with `perf.js`: headless Chromium, which has no GPU, so every canvas pass is drawn by the CPU. Each figure is
+  the mean frame time (fps), standing on the farm for 5 s.
+
+  | Screen | Day, 2x off | Day, 2x on | Night, 2x off | Night, 2x on |
+  |---|---|---|---|---|
+  | Desktop 1280x720 (scale 2) | 17.2 ms (58) | 17.9 ms (56) | 16.7 ms (60) | 18.1 ms (55) |
+  | Desktop 1920x1080 (scale 3) | 17.2 ms (58) | 17.6 ms (57) | 16.7 ms (60) | 17.7 ms (57) |
+  | Phone 390x844 (scale 3) | 17.2 ms (58) | 17.8 ms (56) | 16.7 ms (60) | 22.9 ms (44) |
+  | Phone 390x844, CPU slowed 4x | 47.4 ms (21) | 96.5 ms (10) | 53.7 ms (19) | 107.1 ms (9) |
+
+- **What it means.**
+  - The game's own work per frame (`render()`) barely changes: about 2 ms by day either way.
+  - The cost is pixel fill: each full-screen pass (ground, light map, moonlight, fog, vignette) covers four times the
+    pixels. At night on the phone the moonlight pass goes from 2.1 to 7.5 ms.
+  - Phone browsers draw canvases on the GPU, where this fill is cheap, so the software figures above are a worst case.
+- **Before 2x is turned on for players,** measure it on a real phone. If a phone drops frames, the fallback is a one-line
+  rule in `hdView()` (engine.js): keep `k` at 1 on that device, so it draws the 1x art as it does today.
+
+## 9. Agreed with the art standard (`STANDARD.md`)
+
+- Frame 96x128 with anchor (48,120) for the player, and 2x of `fw`/`fh`/`ax`/`ay` for everything else. The same as
+  STANDARD §1.
+- Game sheets keep the game's 1x layout (§3). The `sample/` sheets (idle S W N E, walk W 0-3) are for judging. Moving a
+  sample into the game means laying its frames out in the game's rows.
+- Player layers use the slot base colours (§5). Use `hd_index.py --ramps` to map the 6-step ramps.
+- Frame counts stay the 1x clips' until the engine changes them (§3).
+- Face items and patterns are painted at 1x detail for now (§5). A 2x face painter and 2x pattern tiles are follow-ups.

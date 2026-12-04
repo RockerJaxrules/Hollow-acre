@@ -93,7 +93,8 @@ function hitFx(g,kind,tip,f){const P_=HIT_FX[kind];if(!P_||!tip||(f!==5&&f!==6))
 // the player's fists over the handle, drawn after the tool (from the look's own colours: see custom.js)
 const FISTS={};
 function fistOverlay(g,nm,dir,f,ox,oy){const im=FISTS[nm];const m=SPR[nm];if(!im||!m||!m.clips||!m.clips.thrust)return;const T=m.tool&&m.tool[dir]&&m.tool[dir][f];if(!T||T[4])return;
-  const r=m.clips.thrust[dir];g.drawImage(im,f*m.fw,r[0]*m.fh,m.fw,m.fh,ox,oy,m.fw,m.fh);}
+  const r=m.clips.thrust[dir];const hf=HD.k>1&&g===ctx2&&HD.fist[nm],hr=hf?hf.rowmap[r[0]]:undefined;if(hr!==undefined){g.drawImage(hf.c,f*m.fw*2,hr*m.fh*2,m.fw*2,m.fh*2,ox,oy,m.fw,m.fh);return;}   // (2x art: tools/art2x/PIPELINE.md)
+  g.drawImage(im,f*m.fw,r[0]*m.fh,m.fw,m.fh,ox,oy,m.fw,m.fh);}
 // water falling from the spout onto the square in front
 function waterStream(g,from,to,t){const [x0,y0]=from;let [x1,y1]=to;   // a stream 2 px wide in two blues (judge: a 1 px dotted line read as wire), a splash where it lands
   /* judge r8: the stream sat on the same pixels every frame (only the splash moved): its far end now shifts a pixel or two each

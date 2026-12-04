@@ -1,0 +1,16 @@
+{
+ "pl_base": {
+  "fh": 128,
+  "fw": 96,
+  "note": "PLACEHOLDER made by tools/art2x/placeholder.py (Scale2x and a rim light): replace with drawn 2x art",
+  "placeholder": true,
+  "rows": [
+   8,
+   9,
+   10,
+   11
+  ],
+  "scale": 2,
+  "src": "spr/hd/pl_base.png"
+ }
+}

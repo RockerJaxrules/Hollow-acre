@@ -334,7 +334,36 @@ function wdBuild(w,tools){const sig=wdSig(w);let set=WD.sheets.get(sig);const mi
 // the layers load only when a look needs them: the first build waits for its files, the old sheets show meanwhile
 applyLook=function(only){wdArt();if(!S.look.w)S.look.w=wdMigrate(S.look);wdSync();const tools=only||WD_TOOLS,w=S.look.w;
   const need=wdNeed(w,tools);if(need.length){const tok=WD.pend={};loadImages(need).then(()=>{let miss=0;for(const s of need)if(!(IMG[s]&&IMG[s].width)){WD.tried.add(s);miss++;}if(WD.pend===tok){applyLook(only);if(miss)setTimeout(()=>{if(WD.pend===tok)applyLook(only);},13000);}});return;}
-  try{wdInstall(wdBuild(w,tools),tools);}catch(e){console.error&&console.error('wardrobe',e);}};
+  try{wdInstall(wdBuild(w,tools),tools);}catch(e){console.error&&console.error('wardrobe',e);}
+  if(HD.on)try{wdHD(w,tools);}catch(e){console.error&&console.error('wardrobe 2x',e);}};
+// ---- 2x art (only with ?hd=1; tools/art2x/PIPELINE.md). The rows where any layer of this look has a 2x sheet are composed again at
+// twice the detail into their own sheet, drawn by drawSpr in place of those rows. Each 2x layer row is split into its four pixel phases
+// (even/odd x, even/odd y), each the size of a 1x row; the 1x composer runs once per phase with those standing in for the layer
+// (a layer with no 2x art is read as it is, so it comes out doubled pixel for pixel), and the four results are woven back together.
+// So the recolouring, the hat's cut, the dyes, the patterns and the painted face all work exactly as at 1x. The 1x sheets stay as
+// they are, for everything else that reads the player (shadows, reflections, previews, friends).
+const WDH={ph:new Map(),sheets:new Map()};
+function wdHDPhases(n,row){const h=HD.spr[n],im=h&&HD.img[h.src],k=n+'|'+row;if(!im)return null;let P=WDH.ph.get(k);if(P)return P;
+  const c=document.createElement('canvas');c.width=WD_FW*2*9;c.height=WD_FH*2;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,(row-h.row0)*WD_FH*2,c.width,c.height,0,0,c.width,c.height);
+  const s=g.getImageData(0,0,c.width,c.height).data,W=c.width>>1,H=c.height>>1;P=[];
+  for(let q=0;q<4;q++){const dx=q&1,dy=q>>1,d=new Uint8ClampedArray(W*H*4);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=((y*2+dy)*c.width+x*2+dx)*4,j=(y*W+x)*4;d[j]=s[i];d[j+1]=s[i+1];d[j+2]=s[i+2];d[j+3]=s[i+3];}
+    P.push({width:W,height:H,__px:d});}
+  if(WDH.ph.size>96)WDH.ph.clear();WDH.ph.set(k,P);return P;}
+function wdHD(w,tools){const sig=wdSig(w);
+  for(const t of tools){const nm='farmer'+t,hl=wdLayers(w,t).filter(L=>{const h=HD.spr[L.name];return h&&HD.img[h.src];}),key=sig+'|'+t+'|'+hl.map(L=>L.name).join();let s=WDH.sheets.get(key);
+    if(!s){const rs=new Set();
+      for(const L of hl)for(const r of HD.spr[L.name].rows)if(t?r>=12&&r<16:r>=0&&r<29)rs.add(r);   // a tool's sheet differs from the walk only in its swing rows
+      const rows=[...rs].sort((a,b)=>a-b);s={rows};
+      if(rows.length){const W=WD_FW*9,H=WD_FH,W2=W*2;const c=wdCanvas(W2,H*2*rows.length),f=t?wdCanvas(W2,H*2*rows.length):null,rowmap={};
+        rows.forEach((row,ri)=>{const out=new ImageData(W2,H*2),fout=f?new ImageData(W2,H*2):null;
+          for(let q=0;q<4;q++){const dx=q&1,dy=q>>1,src={};for(const L of hl){if(!HD.spr[L.name].rows.includes(row))continue;const P=wdHDPhases(L.name,row);if(P)src[L.name]={im:P[q],sx:0,sy:0};}
+            const a=new Uint8ClampedArray(W*H*4),fa=f?new Uint8ClampedArray(W*H*4):null;wdComposeRows(w,t,row,row+1,a,fa,{src});
+            for(const [A,O] of fa?[[a,out],[fa,fout]]:[[a,out]])for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,j=((y*2+dy)*W2+x*2+dx)*4;O.data[j]=A[i];O.data[j+1]=A[i+1];O.data[j+2]=A[i+2];O.data[j+3]=A[i+3];}}
+          c.getContext('2d').putImageData(out,0,ri*H*2);if(f)f.getContext('2d').putImageData(fout,0,ri*H*2);rowmap[row]=ri;});
+        s={rows,c,f,rowmap};}
+      WDH.sheets.set(key,s);while(WDH.sheets.size>2*WD_TOOLS.length)WDH.sheets.delete(WDH.sheets.keys().next().value);}
+    if(!s.c){delete HD.spr[nm];delete HD.fist[nm];continue;}
+    HD.img['hd:'+nm]=s.c;HD.spr[nm]={src:'hd:'+nm,fw:WD_FW*2,fh:WD_FH*2,rows:s.rows,row0:0,rowmap:s.rowmap};if(s.f)HD.fist[nm]={c:s.f,rowmap:s.rowmap};else delete HD.fist[nm];}}
 // the old entry point (another look into the shared farmer sheets), kept for anything that still calls it
 composeSheet=function(look,tool){const w=look===S.look?S.look.w:wdFromLook(look);const s=wdSheets(w,[tool||'']);const tm=SPR['farmer'+(tool||'')];if(!tm||!s[tool||''])return;
   if(!LOOK_ORIG[tm.src])LOOK_ORIG[tm.src]=IMG[tm.src];IMG[tm.src]=s[tool||''].c;if(tool&&s[tool].f)FISTS['farmer'+tool]=s[tool].f;};

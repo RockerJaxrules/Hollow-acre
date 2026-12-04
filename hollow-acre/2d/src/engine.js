@@ -2,9 +2,18 @@
 const $=id=>document.getElementById(id);
 const view=$('view');const ctx2=view.getContext('2d');
 let VW=320,VH=480,SCALE=3;
+// ---------- 2x art (tools/art2x/PIPELINE.md). Off unless the page is opened with ?hd=1. With it on, the view canvas has HD.k real
+// pixels per game pixel and is drawn through a k-times transform, so everything keeps its game units (VW, VH, sx, sz, anchors) and the
+// old art is simply doubled, while a sprite drawn at twice the detail is laid in pixel for pixel at half size, the same size on
+// screen. k is 2 when each game pixel covers at least 2 screen pixels (SCALE 2 and up) and 1 below that, where a half pixel can't be
+// shown: then the 1x art is drawn. At odd scales (3, 5) a 2x pixel covers 1.5 or 2.5 screen pixels: the browser's nearest-neighbour
+// stretch makes neighbouring rows 1 and 2 screen pixels; it never blurs.
+const HD={on:false,k:1,spr:{},img:{},fist:{}};
+try{HD.on=new URLSearchParams(location.search).get('hd')==='1';}catch(e){}
+function hdView(){HD.k=HD.on&&SCALE>=2?2:1;view.width=VW*HD.k;view.height=VH*HD.k;if(HD.k>1)ctx2.setTransform(HD.k,0,0,HD.k,0,0);}
 function resize(){const dpr=Math.min(3,window.devicePixelRatio||1);const W=innerWidth*dpr,H=innerHeight*dpr;
   SCALE=Math.max(1,Math.round(Math.min(W,H)/(innerWidth<innerHeight?400:360)));VW=Math.ceil(W/SCALE);VH=Math.ceil(H/SCALE);
-  view.width=VW;view.height=VH;view.style.width=innerWidth+'px';view.style.height=innerHeight+'px';ctx2.imageSmoothingEnabled=false;
+  hdView();view.style.width=innerWidth+'px';view.style.height=innerHeight+'px';ctx2.imageSmoothingEnabled=false;
   for(const c of [lightC,fogC,fxC]){c.width=VW;c.height=VH;}lctx.imageSmoothingEnabled=false;}
 const lightC=document.createElement('canvas'),lctx=lightC.getContext('2d');
 const fogC=document.createElement('canvas'),fctx=fogC.getContext('2d');
@@ -23,13 +32,31 @@ function loadImages(list,prog){let done=0;return loadPacks().then(()=>Promise.al
   if(PACKINFO.on&&!PACK[src]){prog&&prog(++done,list.length);return res();}   // its pack failed: the loose file on the site is an old one, so leave it out
   const im=new Image();im.onload=()=>{IMG[src]=im;prog&&prog(++done,list.length);res();};im.onerror=()=>{if(PACK[src]&&im.src!==src&&!PACKINFO.on){im.src=src;return;}prog&&prog(++done,list.length);res();};im.src=PACK[src]||(src+'?b='+BUILD_ID);}))));}
 function drawSpr(name,x,y,clip,dir,frame,o){const m=SPR[name];if(!m)return;const im=IMG[m.src];if(!im)return;o=o||{};
-  let sx=0,sy=0;if(m.clips){const c=(m.clips[clip]||m.clips.idle||Object.values(m.clips)[0]);const r=c[dir]||c.S||Object.values(c)[0];sy=r[0]*m.fh;sx=((frame|0)%r[1])*m.fw;}
+  let sx=0,sy=0,row=0;if(m.clips){const c=(m.clips[clip]||m.clips.idle||Object.values(m.clips)[0]);const r=c[dir]||c.S||Object.values(c)[0];row=r[0];sy=r[0]*m.fh;sx=((frame|0)%r[1])*m.fw;}
+  if(HD.k>1&&HD.spr[name]&&hdSpr(name,m,x,y,row,sx/m.fw,o))return;
   const g=o.ctx||ctx2;const dx=Math.round(x-m.ax),dy=Math.round(y-m.ay);
   if(o.alpha!==undefined)g.globalAlpha=o.alpha;
   if(o.flip){g.save();g.translate(Math.round(x)*2,0);g.scale(-1,1);g.drawImage(im,sx,sy,m.fw,m.fh,dx,dy,m.fw,m.fh);g.restore();}
   else if(o.scale&&o.scale!==1){const s=o.scale;g.drawImage(im,sx,sy,m.fw,m.fh,Math.round(x-m.ax*s),Math.round(y-m.ay*s),Math.round(m.fw*s),Math.round(m.fh*s));}
   else g.drawImage(im,sx,sy,m.fw,m.fh,dx,dy,m.fw,m.fh);
   if(o.alpha!==undefined)g.globalAlpha=1;}
+// a 2x sheet (HD.spr[name]: its image, frame size, and rowmap: which rows of the 1x sheet it has, and where) is drawn over exactly the
+// 1x frame's box, the same top-left and the same size in game pixels, so its anchor is twice the 1x one. A row the 2x sheet doesn't
+// have yet, another canvas (o.ctx), or an image still loading: false, and the 1x art is drawn instead.
+function hdSpr(name,m,x,y,row,col,o){const h=HD.spr[name],im=HD.img[h.src],r=h.rowmap[row];if(r===undefined||!im||!im.width||(o.ctx&&o.ctx!==ctx2))return false;
+  const g=ctx2,sx=col*h.fw,sy=r*h.fh,dx=Math.round(x-m.ax),dy=Math.round(y-m.ay);
+  if(o.alpha!==undefined)g.globalAlpha=o.alpha;
+  if(o.flip){g.save();g.translate(Math.round(x)*2,0);g.scale(-1,1);g.drawImage(im,sx,sy,h.fw,h.fh,dx,dy,m.fw,m.fh);g.restore();}
+  else if(o.scale&&o.scale!==1){const s=o.scale,k=HD.k;g.drawImage(im,sx,sy,h.fw,h.fh,Math.round(x-m.ax*s),Math.round(y-m.ay*s),Math.round(m.fw*s*k)/k,Math.round(m.fh*s*k)/k);}
+  else g.drawImage(im,sx,sy,h.fw,h.fh,dx,dy,m.fw,m.fh);
+  if(o.alpha!==undefined)g.globalAlpha=1;return true;}
+// the 2x sheets: spr/hd/index.json (written by tools/art2x/hd_index.py) lists them. Asked for only with ?hd=1, as loose files (never
+// from the packs). An entry must match its 1x sprite: frames exactly twice as wide and tall. Player layers (pl_*) go to the composer.
+function hdLoad(){if(!HD.on)return Promise.resolve();
+  return fetch('spr/hd/index.json?b='+BUILD_ID,{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(L=>Promise.all(Object.entries(L||{}).map(([n,e])=>{
+    const m=SPR[n];if(!m||!e||e.scale!==2||!e.src||(m.fw&&(e.fw!==m.fw*2||e.fh!==m.fh*2)))return null;
+    return new Promise(res=>{const im=new Image();im.onload=()=>{HD.img[e.src]=im;const rm={};for(const r of e.rows||[0])rm[r]=r-(e.row0||0);
+      HD.spr[n]={src:e.src,fw:e.fw,fh:e.fh,rows:e.rows||[0],row0:e.row0||0,rowmap:rm};res();};im.onerror=()=>res();im.src=e.src+'?b='+BUILD_ID;});})));}
 // ---------- ground chunks
 const CH=256,chunks=new Map();let FRAME_NO=0;
 const TS={};   // the old LPC ground tiles are gone: the ground is drawn from our own tex_ textures

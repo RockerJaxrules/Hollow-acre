@@ -47,7 +47,7 @@ const MOONG={k:'',n:0};
 function nightMoonGrab(DK){const m=NIGHT.moon=nightMoonLevel();if(!(m>.002)||DK<=0)return;
   const w=Math.max(1,Math.ceil(VW/4)),h=Math.max(1,Math.ceil(VH/4));let fresh=false;if(moonC.width!==w||moonC.height!==h){moonC.width=moonT.width=w;moonC.height=moonT.height=h;fresh=true;}
   const key=cam.px+','+cam.pz+','+w+','+h+','+(S.room||'')+','+Math.round(m*400)+','+Math.round(DK*100);if(!fresh&&key===MOONG.k&&(++MOONG.n)%3!==0)return;MOONG.k=key;MOONG.n=0;
-  mctx.globalAlpha=1;mctx.globalCompositeOperation='source-over';mctx.imageSmoothingEnabled=true;mctx.drawImage(view,0,0,VW,VH,0,0,w,h);
+  mctx.globalAlpha=1;mctx.globalCompositeOperation='source-over';mctx.imageSmoothingEnabled=true;mctx.drawImage(view,0,0,VW*HD.k,VH*HD.k,0,0,w,h);
   mctx.globalCompositeOperation='color';mctx.fillStyle='rgba(112,134,190,.86)';mctx.fillRect(0,0,w,h);   // the Purkinje shift: blue, little colour
   mtx.globalCompositeOperation='copy';mtx.drawImage(moonC,0,0);mctx.globalCompositeOperation='multiply';mctx.drawImage(moonT,0,0);   // squared: more contrast, so only the big pale shapes survive
   const g=Math.round(255*m);mctx.globalCompositeOperation='multiply';mctx.fillStyle=`rgb(${g},${g},${Math.min(255,Math.round(g*1.08))})`;mctx.fillRect(0,0,w,h);

@@ -124,12 +124,12 @@ function mindScreen(t){const k=1-M.v/100;if(S.mode==='title')return;
   if(k>.15){ctx2.globalCompositeOperation='saturation';ctx2.fillStyle=`rgba(128,128,128,${Math.min(.75,(k-.15)*1.1)})`;ctx2.fillRect(0,0,VW,VH);ctx2.globalCompositeOperation='source-over';}
   // double vision that breathes
   const T=tierOf(M.v);
-  if(T>=3){const o=Math.round(Math.sin(t*1.3)*(T>=4?3:2));if(o){ctx2.globalAlpha=.16;ctx2.drawImage(view,o,0);ctx2.globalAlpha=1;}}
+  if(T>=3){const o=Math.round(Math.sin(t*1.3)*(T>=4?3:2));if(o){ctx2.globalAlpha=.16;if(HD.k>1)ctx2.drawImage(view,0,0,view.width,view.height,o,0,VW,VH);else ctx2.drawImage(view,o,0);ctx2.globalAlpha=1;}}
   // the edges close in, in time with a heartbeat
   if(T>=2){const p=(Math.sin(t*(T>=4?7:4.4))+1)/2;const g=ctx2.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*(.42-k*.15),VW/2,VH/2,Math.max(VW,VH)*.7);
     g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(10,0,2,${.25+k*.35+p*.12})`);ctx2.fillStyle=g;ctx2.fillRect(0,0,VW,VH);}
   // scanline tear
-  if(M.tearT>0){for(let i=0;i<4;i++){const y=(hash(i,(t*20)|0)*VH)|0,h=4+((hash(i+3,(t*20)|0)*14)|0),dx=Math.round((hash(i+7,(t*30)|0)-.5)*24);ctx2.drawImage(view,0,y,VW,h,dx,y,VW,h);}}
+  if(M.tearT>0){for(let i=0;i<4;i++){const y=(hash(i,(t*20)|0)*VH)|0,h=4+((hash(i+3,(t*20)|0)*14)|0),dx=Math.round((hash(i+7,(t*30)|0)-.5)*24);ctx2.drawImage(view,0,y*HD.k,VW*HD.k,h*HD.k,dx,y,VW,h);}}
   // one frame of negative
   if(M.flashT>0){ctx2.globalCompositeOperation='difference';ctx2.fillStyle='#fff';ctx2.fillRect(0,0,VW,VH);ctx2.globalCompositeOperation='source-over';}
 }
