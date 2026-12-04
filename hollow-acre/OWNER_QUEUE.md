@@ -35,3 +35,7 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   sprite and texture sheets may be downloaded for private side-by-side reference, kept only in the scratchpad (never in
   the repo, a commit or the game), used to measure and compare; never traced, copied, recoloured or closely imitated.
   The critic also checks that new art is clearly not a copy.
+- Likeness rule for the rebuild: "Caitlyn still has to look like the Caitlyn photos and Everett still has to look like the
+  Everett photos." Their new art keeps each real person's likeness and true proportions (no exaggeration). The photos are not
+  in the repo (never committed, by rule) and were lost with the old container: ask the owner to re-send them when the rebuild
+  reaches the townsfolk; until then, today's Caitlyn (mae) and Everett art is the likeness guide.
