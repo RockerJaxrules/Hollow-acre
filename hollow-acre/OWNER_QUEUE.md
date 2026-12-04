@@ -24,3 +24,10 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
 9. "Add a reminder for tasks." (Ask: an in-game reminder for your tasks, or something else.)
 10. "Have an AI play through the game and act like a complete idiot to find flaws for people who make dumb decisions, don't
     read stuff, try to skip important stuff." A careless-player bot built on the inspector (#163).
+
+## Decisions (2026-12-04)
+- Art: "Rebuild everything now", at a higher detail level (about 2x today's pixel detail), in our own style, keeping a
+  similar character model shape. The rebuild comes first; the player character and outfits are the first area.
+- Reference: "you can use outside art for reference". Rule now: official screenshots, trailers, press kits and wiki images
+  may be studied as reference; never traced, copied or shipped; no ripped game files.
+- The train rebuild (v6) waits for the new art standard, so its cars are drawn once at the new detail level.
