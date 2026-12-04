@@ -53,3 +53,7 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
 - Network: the environment now allows the Steam store and image servers, the Sun Haven wikis and the sprite archive, for
   reference downloads (private, scratchpad only).
 - First sample, round 1: 5.5/10 (old art 5/10). Blocking: the crop top read as skin at night; hair and shirt merged at night.
+- Gender setting: "There should probably be some gender setting so people know which gender you are." The game has none
+  today. Plan: a Gender choice in the character creator and wardrobe (woman, man, or "they" for anyone who prefers it),
+  separate from the body option; townsfolk dialogue and letters use the matching words (he/she/they, Mr/Ms), and other
+  players see it on your profile in multiplayer. Old saves ask once on load. Built with the player-character rebuild.
