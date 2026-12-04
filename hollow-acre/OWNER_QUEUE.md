@@ -57,3 +57,8 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   today. Plan: a Gender choice in the character creator and wardrobe (woman, man, or "they" for anyone who prefers it),
   separate from the body option; townsfolk dialogue and letters use the matching words (he/she/they, Mr/Ms), and other
   players see it on your profile in multiplayer. Old saves ask once on load. Built with the player-character rebuild.
+- Scope, confirmed: "All minigames and gore will also have to be in [the re]design, all furniture, I mean everything. This
+  will be a big job." Proposed order once the standard passes: 1 player body, wardrobe and gender; 2 chat portraits;
+  3 ground, nature and the farm; 4 buildings, interiors and furniture; 5 items, icons and the interface; 6 townsfolk
+  sprites; 7 animals, creatures and gore; 8 all minigames; 9 cutscenes; 10 the No. 9 train (rebuild plan v6 at the new
+  detail). Each area is judged, shown to the owner, and saved to the repo as it goes.
