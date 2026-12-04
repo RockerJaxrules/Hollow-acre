@@ -31,3 +31,7 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
 - Reference: "you can use outside art for reference". Rule now: official screenshots, trailers, press kits and wiki images
   may be studied as reference; never traced, copied or shipped; no ripped game files.
 - The train rebuild (v6) waits for the new art standard, so its cars are drawn once at the new detail level.
+- Reference, widened: "Not just screenshots: download the textures and sprites for side-by-side reference." Rule now:
+  sprite and texture sheets may be downloaded for private side-by-side reference, kept only in the scratchpad (never in
+  the repo, a commit or the game), used to measure and compare; never traced, copied, recoloured or closely imitated.
+  The critic also checks that new art is clearly not a copy.
