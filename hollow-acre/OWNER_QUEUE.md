@@ -39,3 +39,7 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   Everett photos." Their new art keeps each real person's likeness and true proportions (no exaggeration). The photos are not
   in the repo (never committed, by rule) and were lost with the old container: ask the owner to re-send them when the rebuild
   reaches the townsfolk; until then, today's Caitlyn (mae) and Everett art is the likeness guide.
+- Figures: "same cleavage rule but make it more realistic, natural but still very big." Adult fictional women and the
+  player's female body: a large bust drawn realistically (natural shape and shading), clothed, nothing explicit. Caitlyn
+  and Everett follow their photos (the likeness rule): Caitlyn keeps her tank-top cleavage, drawn realistically, not enlarged
+  beyond her photos. Never on any child or teen-looking character.
