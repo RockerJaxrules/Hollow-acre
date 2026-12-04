@@ -62,3 +62,9 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   3 ground, nature and the farm; 4 buildings, interiors and furniture; 5 items, icons and the interface; 6 townsfolk
   sprites; 7 animals, creatures and gore; 8 all minigames; 9 cutscenes; 10 the No. 9 train (rebuild plan v6 at the new
   detail). Each area is judged, shown to the owner, and saved to the repo as it goes.
+- Art standard LOCKED at 6.5/10 (round 2b): the women read 21-22, the man 18-19 from the front (25 from the side; his
+  front face is narrowed in phase 1a), no blocking. Engine 2x path done (5e03d485, off unless ?hd=1; check a real phone
+  at night before switching it on). 216 Sun Haven wiki character files kept privately in the scratchpad for reference.
+- Rollout started: 1a player base bodies (female, male) for every player clip at 2x; in parallel, the gender setting,
+  the body option, and a look at the broken guide arrow and the random coloured pixels. Next: 1b hair, 1c clothes
+  (with the new crop tops, shorts, mini skirt, low-cut tops), 1d hats and accessories.
