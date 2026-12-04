@@ -1,0 +1,242 @@
+# Hollow Acre art standard 2x
+
+This is the bar for the whole art rebuild. The owner asked for "better pixel art, more detailed" at the level of Sun
+Haven, keeping "a similar character model shape". Every sprite we redraw is drawn by us, in our own dark autumn horror
+style. The first sample is the player (`sample/`, made by `player2x.py`).
+
+## 0. What makes high-detail farm-game pixel art read as rich (research, Dec 4)
+
+**Sources.** The network here blocks the Steam store, the official wiki, the developer's site and the sprite archives. All
+of them returned a proxy 403, so no image could be downloaded or measured. What follows comes from web search and from the
+games' published look. No pixel was taken from any of them.
+
+- **Sun Haven (Pixel Sprout Studios).** The studio's artist job post says sprites are drawn at a 24x24 and 32x32 pixel
+  density. A fan guide credits the look to a brighter palette and more detailed portraits.
+  - Its polish comes from these things:
+    - coloured outlines (never flat black) that lighten on lit edges;
+    - hue-shifted ramps (shadows go cool and violet, lights go warm);
+    - big readable faces with a clear eye glint;
+    - hair in large clumps with a shine band;
+    - clean clusters, so nothing speckles while walking;
+    - large, fully rendered chat portraits that show the upper body.
+- **Contrast: Sea of Stars (Sabotage)** uses the same "hi-bit" approach: more pixels per character, one consistent light,
+  and lights in the world that grade the sprites at night instead of repainted night sprites.
+- **Contrast: Eastward (Pixpil)** is dense hand detail: texture only where the eye reads a material, quiet flat interiors,
+  and strong cast shadows.
+- **What we take, as rules (not designs):**
+  - double the pixel density;
+  - 6-step hue-shifted ramps;
+  - a coloured selective outline;
+  - one light;
+  - clusters big enough not to flicker;
+  - every item drawn for every facing;
+  - night handled by the engine's light.
+- **What we keep as ours:** the chibi model shape (head as tall as the body), the dark autumn palette, our own faces,
+  hair, clothes and characters.
+
+Reference rule (owner): official screenshots, trailers, press kits, wiki images and, for side-by-side measuring only,
+sprite and texture sheets. These are kept in the scratchpad only, never in the repo or a commit. They are for measuring and
+comparing, never for tracing, copying, recolouring or closely imitating a sprite, face, outfit or design.
+
+## 1. The five numbers
+
+| | Today | 2x standard |
+|---|---|---|
+| Player frame | 48x64, anchor 24,60 | **96x128, anchor 48,120** (exactly twice the 1x frame; the feet land where the 1x feet do) |
+| Player height | 45 px | **about 90 px** (top of the hair at y 33, a crest up to y 26; soles at y 121) |
+| Tile | 32 units, 32 px | **32 units drawn at 64 art px** (1 art px = half a game unit) |
+| Colours | 5-step ramps, ~70 per sheet | **6-step ramps per material; 26-40 colours per character sheet** |
+| Smallest cluster | none | **5 px on skin, 3 px elsewhere; no lone pixel except a deliberate glint** |
+
+## 2. Proportions (our model shape, doubled)
+
+Measured on today's player (front idle, 48x64):
+
+| Part | Rows today | Height today |
+|---|---|---|
+| head with hair | 15-38 | 24 rows |
+| torso | 39-50 | 12 rows |
+| legs and shoes | 51-61 | 11 rows |
+
+The head is as tall as the body. Keep that.
+
+| 2x part | Front | Side |
+|---|---|---|
+| Head (skull) | 37 wide, rows 36-76; jaw tapers from row 66 to the chin | 38 deep; nose 1-2 px past the face line; ear at the centre-back |
+| Eyes | 7x6 each, outer corner at x 35 / 60, rows 56-61; brows at 52 | one eye, 4 wide, at the front |
+| Neck | 11 wide, mostly under the chin, in the head's shadow | 12 deep |
+| Torso | shoulders 77, waist 92, hip 98, crotch 101 | chest front x 38-41, back x 57 |
+| Arms | tubes 6 px wide, hands 6x7 hanging at rows 100-106 | near arm over the torso, far arm behind it, one step darker |
+| Legs | 9-10 wide each, rows 99-116 | hip at 49,99; knee bends toward the facing |
+| Shoes | 9-10 wide, rows 113-121 | heel at the ankle, toe 6 px forward |
+
+- **Female body.** Shoulders 26 wide, waist 21, hips 26.
+  - The bust is large and drawn realistically: natural shape, weight and fall (the fullness sits low, around rows 84-90),
+    soft shading from the one light, and a soft under-shadow.
+  - In profile it slopes from the collarbone to a low fullest point about 5 px past the chest wall, then a rounded
+    underside back into the ribs.
+  - On a low-cut top, the cleavage is one gentle 1 px shadow line, 4 px long, in the skin's shadow step. Never a hard dark
+    streak, and never cartoonish or impossible.
+- **Male body.** Shoulders 29 wide, a straight torso (waist 25, hips 25), a squarer jaw (chin 16 wide against her 11),
+  thicker brows, no lash flick.
+
+### Adult figures (owner rulings, Dec 4)
+
+- Adult fictional women, and the player's female body option, have a large bust drawn realistically: natural shape,
+  weight and fall, soft shading, and a gentle cleavage line on low-cut tops. Never cartoonish or impossible.
+- Clothed always. Nothing explicit. No underwear showing.
+- Never on any child or teen-looking character. Vera (16) and every child stay modest.
+
+### Likeness rule (owner, Dec 4)
+
+"Caitlyn still has to look like the Caitlyn photos and Everett still has to look like the Everett photos."
+
+- Caitlyn (portrait id `mae`) and Everett (sprite id `pip`) are based on real people's photos. Their new sprites and
+  portraits keep each person's likeness: face shape, features, hair, colouring and build.
+- Their body proportions stay true to the photos. No exaggeration of any kind for these two, even where other adult
+  characters get curvier designs.
+- The cleavage on Caitlyn's tank top stays as it is today, drawn realistically, and is not enlarged beyond her photos.
+- The photos are not in the repo (owner's rule). Until the owner re-sends them, the likeness guide is today's in-game
+  art, which was built from the photos:
+  - Caitlyn: the `mae` entries in `spr/lpc` and the HD portraits;
+  - Everett: his sheets and portraits.
+
+## 3. Palette
+
+- **Ramps.** Every material gets one ramp of six: outline, deep, shadow, base, light, highlight.
+  - Shadows shift toward violet. Lights shift toward warm yellow. No pure hues.
+  - Cloth and skin stop at the light step. The highlight step is only for hair, metal, glass, wet things and eye glints.
+- **Mood.** Dark autumn horror: brick red, ochre, moss and olive, bruised denim, oxblood, chestnut and auburn.
+  - The values stay full range (crops ran into mud once; never again): skin and pale cloth reach the light step.
+  - The mood comes from hue and from the game's own lighting, not from muddy values.
+- **Player layers.** Each recolourable slot (hair, skin, top, bottom, shoes...) is drawn with the slot's own 6-step ramp,
+  the generator's `outlineRGB` plus `rampRGB` five steps. That way the character maker can still recolour it.
+- **Face colours** are fixed and never shaded: lash, sclera, iris three steps, pupil, glint, lip two steps.
+  - Blush is a mix of the skin base and a warm red (a 6 px soft cluster), never a red dot.
+- **Check:** each character sheet has at most 40 colours, and no two colours are under 3 Lab apart (`grid.py validate`).
+
+## 4. Outlines
+
+- 1 px, round the whole silhouette, in the darkest step of the material it touches. Never pure black.
+- **Selective.** Where the light hits (an edge that is open only to the top or left), the outline takes the deep step
+  instead, so the figure doesn't look cut out.
+- **Inner contours.** Only where one part overlaps another (arm over torso, hair over face, jaw over neck):
+  - the front part's edge takes its deep step;
+  - a different material, or a hard overlap (the jaw, a shoe), takes the outline step.
+  - Locks in one hairstyle and segments of one limb get no contour between them. A line at the elbow reads as a doll's
+    joint.
+
+## 5. One light, five steps
+
+- **One light** from the top left, slightly in front: vector (-0.45, -0.62, 0.64). Never flip a finished sprite to make the
+  other side.
+  - E is W's geometry mirrored and lit again from the same top left. A flipped image would be lit from the top right.
+- **Each part is a volume** (head, torso, a limb as one bent tube, each hair lock, each bust form). Its brightness
+  against the light is stepped into the ramp:
+
+  | Brightness | Step |
+  |---|---|
+  | under 0.08 | deep |
+  | under 0.40 | shadow |
+  | under 0.80 | base |
+  | under 0.95 | light |
+  | above that | highlight |
+
+- **Faces stay mostly base.** The face is a flat volume: light on the upper left of the forehead and cheek, a shadow
+  crescent only at the right edge and under the jaw. A face split in half by shadow reads as a bruise.
+- **Cast shadows, each one step:**
+  - hair onto the forehead (1,2);
+  - head onto the neck and chest (1,3);
+  - arms onto the torso (1,1);
+  - bust onto the ribs (0,1).
+- **Highlights:** one broken shine arc on the hair crown, upper left. One eye glint, upper right of the pupil. No
+  highlight on cloth.
+
+## 6. Anti-flicker (owner: "lots of flickering on skin")
+
+Flicker is a pixel that changes from frame to frame for no reason. The rules, and the check for each:
+
+1. **Rigid parts are pasted, not redrawn.**
+   - The head, face, hair and hats are one block per facing, moved only by the bob.
+   - Check: the head and hair box of every walk frame equals the idle side frame shifted by the bob. Expect a 0 px
+     difference; `player2x.py check` prints it.
+2. **Layers lock to body anchors per facing.**
+   - Every garment, hair and accessory is placed from the same skeleton points (skull centre, shoulder, hip, wrist,
+     ankle).
+   - Patterns (plaid, stripes) are locked to the torso's own origin and move with it, never re-sampled.
+   - Check: a pattern band sits on the same torso row in every frame.
+3. **Clusters have a minimum size.** At least 5 px on skin and 3 px elsewhere. Smaller islands are melted into their
+   neighbours.
+   - Then any pixel with no same-colour 8-neighbour takes its neighbours' colour.
+   - Check: no pixel without a same-colour 8-neighbour on skin fill (0 allowed). Elsewhere, only the hand-placed
+     face pixels and glints.
+4. **Limbs shade as tubes.** Light runs along a limb and changes only across it, so a swinging arm keeps the same stripes
+   instead of popping.
+5. **Bob is exactly 2 px.** No sub-pixel wobble, and no part moves 1 px on its own.
+
+## 7. Accessories and hair: every item, every facing, turned correctly
+
+Owner: "the low hawk goes the wrong way from the sideways view".
+
+- Every item is drawn for S, W, N and E, with its own shape for each. E is the W shape's geometry mirrored, then lit
+  again from the top left.
+- Asymmetric items (a side part, a hawk's lean, a bag on one hip, an eyepatch) have a defined side on the body. Check
+  that side in every facing: from behind it swaps sides on screen; side on, it shows only when that side faces the
+  camera.
+- **Direction items** (a hawk, a quiff, a cap's brim, a ponytail, a scarf's tails) lead or trail the facing.
+  - A hawk's locks lean FORWARD: the tip sits over the lock's front edge, with a long slope behind it. It is tallest over
+    the brow and lowest at the crown.
+  - Check: in W the tips point left, in E right; from the front the crest is one ridge with shallow notches. Deep
+    notches read as a crown.
+- One style has one length in every view (front sides to the jaw means the back reaches the collar).
+- Faded or shaved hair is short dark hair, never bare skin.
+- Hair, hats and hair accessories move with the head on the same frame.
+
+## 8. Frame counts (per facing)
+
+| Clip | Frames | Notes |
+|---|---|---|
+| idle | 4 | breathe 1 px on the torso, a blink on frame 3; the head never moves alone |
+| walk | 8 | keys first: contact, passing, contact, passing (the sample draws these 4); in-betweens 1, 3, 5, 7 after; bob 2 px; arms swing against the legs |
+| run | 8 | lean held; the free foot tucked behind on passing; fists pump to the chest |
+| tool swing | 6 | anticipation, strike, impact, hold, recover x2 |
+| hurt | 4 | head and shoulders knocked back, forearms up |
+| sit | 1 + 2 idle | |
+
+## 9. Night and lamp light
+
+- Sprites are never repainted for night. The engine (night362.js) grades them.
+  - What no light reaches is moonlit: colour mostly gone and shifted blue, low contrast.
+  - What a lamp or flashlight reaches keeps its colour, warmed.
+- **The art must survive the moon grade.** The silhouette reads through its outline, which is the darkest step. Skin
+  stays lighter than the clothes next to it, and the hair is a different value from the top it touches.
+  - Check: the night sheets, moonlight only, show three readable value groups: hair, skin, clothes.
+- Nothing in the art is self-lit, except a lantern's flame or a glowing eye, which go on their own layer.
+
+## 10. Files
+
+- The generator is `player2x.py`, the "math" method (tools/px/METHOD.md, approved for people):
+  - shapes are placed by hand;
+  - each is lit as a volume, stepped into its ramp and cleaned;
+  - face features are hand-typed grids.
+- Outputs go to `sample/`:
+  - `<set>_sheet.png` and `.json`, with columns idle S, W, N, E and walk W 0-3;
+  - `frames/*.png`, one per frame;
+  - `grids/*.pxg`, the same frames as grid.py text grids.
+- Sheets for the owner: `sample/compare_day_*.png`, `compare_night_*.png` and `bases_*.png`, made by `sheets2x.py`.
+- The game's 2x sheets go in `spr/hd/<name>.png`, each exactly twice its 1x sheet. `hd_index.py` checks them (owned by
+  the engine work).
+
+## 11. Critic checklist (score each 0-2, total out of 20, then the 0-10 overall)
+
+1. Detail: reads as twice today's density without noise; texture only where a material is read.
+2. Model shape: the head as tall as the body; the same chibi silhouette as today's player at the same on-screen size.
+3. Palette: 6-step hue-shifted ramps, full value range, dark autumn mood, at most 40 colours.
+4. Outline: coloured and selective; inner contours only at overlaps; no doll-joint lines.
+5. Light: one light from the top left in every facing (E is not a flipped W); clean form shadows; a face not split in half.
+6. Anti-flicker: no lone pixels on skin; the head and hair locked across the walk; patterns locked to the torso.
+7. Accessories: every item drawn and turned correctly in S, W, N and E (the hawk leads the facing).
+8. Animation: walk contact and passing poses read; arms swing against the legs; 2 px bob; feet never stack.
+9. Night: reads under moonlight; warm and correct under a lamp.
+10. Identity and taste: our own characters and designs, not a copy of any game; adults drawn realistically and clothed;
+    the likeness rule kept.
