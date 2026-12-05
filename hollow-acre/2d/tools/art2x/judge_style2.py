@@ -1,7 +1,8 @@
 """Builds judge/style2_r<N>/ for the style-2 sample (style2x.py): TODAY's locked 2x body (with today's 2x hair) beside the NEW
 chibi-leaning sample in every facing, the sample's sheets at 1x and 3x, and GIFs of the new walk and axe swing beside today's.
 With --ref, also a three-way sheet (today | new | a reference sprite at the same scale) written to the scratchpad only: the
-reference image is never put in the repo.
+reference image is never put in the repo. Also arms_4x.png: every axe frame of both bodies at 4x round the arms, labelled
+with the arm check (style2x.py check).
   python3 judge_style2.py <round> [--ref <reference gif> <scratch out png>]"""
 import os, sys, shutil, io, subprocess
 from PIL import Image, ImageDraw
@@ -61,6 +62,19 @@ def r1_vs(J, rnd):
         rows.append(label(row([row([a[0], b[0]], 2), row([a[1], b[1]], 2)], 12), f'{txt}:   S: round 1 | {rnd}      W: round 1 | {rnd}'))
     up(stack(rows, 6), 3).save(os.path.join(J, f'r1_vs_{rnd}_3x.png'))
 
+def arms(J):
+    """every axe frame of both bodies at 4x round the arms, each labelled with the arm check's verdict for its two arms"""
+    sys.path.insert(0, HERE); import style2x as S
+    rows = []
+    for name, body, outfit, hair in S.SETS[:2]:
+        tiles = []
+        for i in range(len(S.AXE)):
+            F = S.build(body, 'W', ('axe', i), outfit, hair); im = S.draw(body, 'W', ('axe', i), outfit, hair, F)
+            v = {lb: ok for lb, ok, _ in S.arm_check(F, im)}
+            tiles.append(label(on_bg(S.stump(im)).crop((0, 16, 96, 124)), f'{i} N:{v["near"]} F:{v["far"]}', 12))
+        rows.append(label(row(tiles, 2), f'{name}: axe W 0-6, the arm check per arm, N near and F far (one connected limb, never through the head or body, outlined over it)'))
+    up(stack(rows, 6), 4).save(os.path.join(J, 'arms_4x.png'))
+
 def main(rnd, ref=None):
     J = os.path.join(HERE, 'judge', f'style2_{rnd}'); os.makedirs(J, exist_ok=True)
     sets = [('m', 'm_tee_swept', 'him: tee, jeans, Swept'), ('f', 'f_plaid_bob', 'her: plaid shirt, jeans, bob'), ('f', 'f_crop_bob', 'her: crop top, shorts, bob')]
@@ -76,7 +90,7 @@ def main(rnd, ref=None):
     up(stack(heads, 6), 4).save(os.path.join(J, 'heads_4x.png'))
     for name in ('m_tee_swept', 'f_plaid_bob'):
         a = Image.open(os.path.join(S2, f'{name}_axe_W_sheet.png')).convert('RGBA')
-        up(label(on_bg(a), 'NEW axe W 0-6: ready, back, overhead (held 170), pass, fall, impact (hit, held 150), recover; stump = next square'), 2).save(os.path.join(J, f'{name}_axe_W_2x.png'))
+        up(label(on_bg(a), 'NEW axe W 0-6: ready, back, wind-up (held 170), pass, fall, impact (hit, held 150), recover; stump = next square'), 2).save(os.path.join(J, f'{name}_axe_W_2x.png'))
         for g in ('walk_W', 'axe_W'): shutil.copy(os.path.join(S2, f'{name}_{g}.gif'), os.path.join(J, f'NEW_{name}_{g}.gif'))
     lock = os.path.join(HERE, 'judge', '1a_lock')
     for b in ('m', 'f'):
@@ -84,6 +98,7 @@ def main(rnd, ref=None):
             p = os.path.join(lock, f'{g}_{b}_W.gif')
             if os.path.exists(p): shutil.copy(p, os.path.join(J, f'TODAY_{g}_{b}_W.gif'))
     if rnd != 'r1': r1_vs(J, rnd)
+    arms(J)
     if ref:
         src, out = ref
         im = Image.open(src); im.seek(0); r = im.convert('RGBA')

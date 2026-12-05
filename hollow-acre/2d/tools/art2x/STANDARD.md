@@ -272,10 +272,10 @@ timed by the tool).
 
 | Clip | Frames | Timing | The motion |
 |---|---|---|---|
-| walk | stand + 4 | 125 ms (8 fps at walking speed, scaled by speed as today) | contact (the body 2 px lower than at passing), passing (the free foot lifted), contact, passing; the two contacts mirror (the same foot and hand reach), the planted foot moves back with the ground (contact -6, passing 0, toe-off +6 px from the mid-hip at 2x) so it never slides; arms swing against the legs |
+| walk | stand + 4 | 125 ms (8 fps at walking speed, scaled by speed as today) | contact (the body 2 px lower than at passing), passing (the free foot hangs 7+ px behind the planted one, heel up and toe down, so the shoes never stack), contact, passing; the two contacts mirror (the same foot and hand reach), the planted foot moves back with the ground (contact -6, passing 0, toe-off +6 px from the mid-hip at 2x) so it never slides; arms swing against the legs, the near hand about 7 px ahead of and behind the hip so it clears the torso's edges, outlined where it crosses the torso |
 | run | 6 | 85 ms | a held lean, bigger bounce (3 px), one frame with both feet off the ground, arms pumping |
 | idle | 4 | 300 ms | a breath (chest up 1 px, then the head 1 px a frame later), a blink one loop in three |
-| axe, pick (heavy swing) | 7 | 100, 120, 170, 60, 50, 150, 130 ms | ready, anticipation (drawn back, knees give), wind-up held (overhead: hands above the head, the tool's head up behind the hair, the haft past vertical, the body stretched tall; the raised arms pass behind the big head), the vertical pass (fast), the fall (level, the head pitching toward the target), impact (crouched, held: the hit frame is 5, the edge biting the top of the target on the next square), recover; the whole body carries it |
+| axe, pick (heavy swing) | 7 | 100, 120, 170, 60, 50, 150, 130 ms | ready, anticipation (both hands drawn back to the near hip, knees give), wind-up held (the classic side-on chop: the body leans back a little and both arms go up and BACK beside the back of the head, the hands at the back of the head, the haft past vertical with the tool's head up and behind; never hands above the skull, which the short arms cannot reach), the pass (fast, the arms up the back of the head, never through it), the fall (the arms reaching forward under the chin at chest to shoulder height, the head pitching toward the target), impact (crouched, held: the hit frame is 5, the edge biting the top of the target on the next square), recover; the whole body carries it |
 | hoe | 7 | 90, 110, 120, 60, 50, 140, 110 ms | the same shape with a lower arc; hit frame 5 |
 | watering can | 5 | 120, 160, 160, 160, 120 ms | tilt, pour (three frames with the water), return; water on frames 1-3 |
 | rod (cast) | 6 | 100, 140, 120, 70, 160, 140 ms | ready, wind back, held, cast forward (fast), follow-through, settle; the line leaves on frame 3 |
@@ -283,6 +283,18 @@ timed by the tool).
 | hurt | 4 | 80, 120, 160, 140 ms | flinch (squash), recoil, hold, recover |
 | spellcast | 6 | 110 ms | arms rise, hold, release |
 | sit | 2 | 500 ms | settle, breathing |
+
+**No arm clipping (owner, Dec 5).** Every arm shows as one connected limb from the shoulder to the hand. In front of the
+torso or head it is drawn on top with a dark inner outline all along the overlap, lit a little above the cloth behind it so
+a sleeve never melts into its own shirt. Behind, the hidden part is hidden and what shows still runs from where the arm
+leaves the body to the hand, outside the silhouette. Never a hand on the chest whose arm is behind the chest (a flat block
+of two forearms), never a forearm out of the face or chin, never arms hidden in the head with the hands and tool sprouting
+from the skull. `python3 style2x.py check` tests every axe and walk frame (and the idles) of both bodies and exits 1 on a
+failure: per arm, from the parts' own masks and depths, (1) no part both hides some of the arm and lies under another bit
+of it, (2) along the bones from the shoulder the arm may start hidden behind the body or the other arm, then stays shown to
+the hand (only the other arm or the tool may cross it) and the shown pixels joined to the hand reach that point, (3) it
+never lies against the face or tucks behind the head's edge, (4) at least 90% of its edge over a part behind it is the
+outline step. Any new clip or generator runs it before a sheet is shown.
 
 The style sample (`style2x.py`) draws the new walk (side, 4 frames at 125 ms) and the new axe swing (side, 7 frames at the
 timings above); the rest are designed when the rollout reaches them. Walking speed: the player moves 3 tiles a second, 24 art px
@@ -348,7 +360,9 @@ The standard is locked. These fixes from the last critic run are part of it:
 5. Light: one light from the top left in every facing (E is not a flipped W); clean form shadows; a face not split in half.
 6. Anti-flicker: no lone pixels on skin; the head and hair locked across the walk; patterns locked to the torso.
 7. Accessories: every item drawn and turned correctly in S, W, N and E (the hawk leads the facing).
-8. Animation: walk contact and passing poses read; arms swing against the legs; 2 px bob; feet never stack.
+8. Animation: walk contact and passing poses read; arms swing against the legs; 2 px bob; feet never stack; no arm
+   clipping (every arm one connected limb from the shoulder to the hand, never through the head, face or body, outlined
+   where it crosses in front; `style2x.py check` passes).
 9. Night: reads under moonlight (hair, skin and clothes stay three apart; clothes never vanish into skin); warm and
    correct under a lamp.
 10. Identity and taste: our own characters and designs, not a copy of any game; adults drawn realistically and clothed;

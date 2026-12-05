@@ -3,7 +3,9 @@ expressive eyes, a bold dark outline all round, saturated hue-shifted colour and
 shapes are the design (young adults drawn cute, as a pixel game is meant to look; STANDARD 2b). Round 3 keeps round 1's head,
 face, hair and body exactly and polishes inside those shapes: 2 px eye glints, her lash flick, a broad hair shine band, cloth
 folds and volume lit from the top left (no pillow shading), his tee apart from his hair in value, a slightly bolder outline on
-the shadow side; and the redesigned motion (an overhead axe swing, a walk with mirrored contacts and planted feet).
+the shadow side; and the redesigned motion (an overhead axe swing, a walk with mirrored contacts and planted feet). Round 4
+fixes the arms clipping through the body (owner): every arm one connected limb from the shoulder to the hand, drawn on top
+and outlined where it crosses in front, raised up and back beside the head, never through it (the arm check, below).
 
 Same pipeline as the 2x standard: frame 96x128, anchor 48,120 (soles on row 121), one light from the top left, parts lit as
 volumes and stepped into 6-step ramps, clusters melted, E drawn as W's geometry mirrored and lit again. The head is drawn at
@@ -11,6 +13,8 @@ whole-pixel offsets (no edge flicker); it only changes shape where it pitches on
 
   python3 style2x.py      -> style2/ : frames, sheets (idle S W N E + walk W 0-3) for him (tee, jeans, Swept), her (plaid shirt,
                              jeans, bob) and her (crop top, shorts, bob); walk and axe GIFs and axe sheets for the first two
+  python3 style2x.py check [-v]  the arm check on every axe and walk frame (and the idles) of both bodies; exit code 1 on a
+                             failure (STANDARD.md 8, "no arm clipping")
 """
 import os, sys, math, json
 import numpy as np
@@ -31,7 +35,7 @@ S2 = {
     's2_wood':  ['#160a04', '#3a2010', '#5a3418', '#7c4c22', '#a06a32', '#c08a46'],
     's2_steel': ['#0e1014', '#2a2e36', '#4a505a', '#6e7682', '#9aa2ac', '#e8eef2'],
     's2_plaid': ['#220610', '#4a0e18', '#741a1e', '#9c2a22', '#c4462c', '#de6a3c'],
-    's2_denim': ['#0a0e22', '#16203e', '#22345e', '#2e4a80', '#4468a4', '#6a8cc2'],
+    's2_denim': ['#0c0e1e', '#1a2138', '#283454', '#384872', '#50628e', '#7484ac'],   # dusk blue (was a sunny royal blue)
     's2_moss':  ['#0c1808', '#1a3012', '#28481a', '#3a6424', '#568434', '#78a248'],
     's2_wash':  ['#10142a', '#222c4e', '#323f6e', '#45588e', '#6076aa', '#8296c4'],
     # his tee: a deep pine green, well under his orange hair in value (round 1's mustard merged with it in greyscale)
@@ -44,8 +48,8 @@ S2 = {
 for k, v in S2.items():
     RAMPS[k] = v
     if k not in MAT_ID: MAT_ID[k] = len(MAT_NAME); MAT_NAME.append(k)
-    CAP[k] = 5 if k.startswith('s2_hair') or k in ('s2_steel', 's2_tee', 's2_plaid', 's2_moss', 's2_denim', 's2_wash') else 4   # cloth may catch a highlight
-X2.MINCL.update({'s2_skin': 5})
+    CAP[k] = 5 if k.startswith('s2_hair') or k in ('s2_steel', 's2_tee', 's2_plaid', 's2_denim', 's2_wash') else 4   # cloth may catch a highlight
+X2.MINCL.update({'s2_skin': 5, 's2_moss': 9})   # the crop top: big clean shapes, no camouflage blotches
 FACE.update({'L': '#1a0a0c', 'l': '#3a1c16', 'W': '#f4eee4', 'w': '#cfc4b8', 'P': '#0e0608', 'G': '#ffffff',
              'f1': '#22401c', 'f2': '#3e7a2c', 'f3': '#7cb04a',      # her eyes: moss green
              'm1': '#1a2c48', 'm2': '#33608e', 'm3': '#6e9ac0',      # his: cold blue
@@ -84,28 +88,37 @@ PIV = (50.0, 66.0)   # the head pitches about the top of the neck
 # ---------------------------------------------------------------- motion
 # the walk: contact, passing, contact, passing at 125 ms. Feet are placed from the mid-hip (49.6), so the two contacts mirror
 # each other exactly; the planted foot moves back 6 px a frame (contact -6, passing 0, toe-off +6), the ground's speed, so it
-# stays still on the ground. Hands are wrist targets from the mid-shoulder (49.7), the same reach in both contacts.
+# stays still on the ground. In the passing frames the free foot hangs well behind the planted one, heel up and toe down, so
+# the feet never stack. Hands are wrist targets from the mid-shoulder (49.7), the same reach in both contacts, swinging clear
+# of the torso's edges ahead and behind.
 STRIDE = 6.0
 WALK = {
-    0: dict(dy=1, near=(-STRIDE, 0), far=(STRIDE, 1.2), nh=(5.4, 17.4), fh=(-6.0, 17.2)),
-    1: dict(dy=-1, near=(0.0, 0), far=(1.0, 3.4), nh=(0.8, 19.0), fh=(0.8, 19.0)),
-    2: dict(dy=1, near=(STRIDE, 1.2), far=(-STRIDE, 0), nh=(-6.0, 17.2), fh=(5.4, 17.4)),
-    3: dict(dy=-1, near=(1.0, 3.4), far=(0.0, 0), nh=(0.8, 19.0), fh=(0.8, 19.0)),
+    0: dict(dy=1, near=(-STRIDE, 0), far=(STRIDE, 1.2), nh=(7.4, 16.6), fh=(-5.6, 17.0)),
+    1: dict(dy=-1, near=(0.0, 0), far=(9.0, 4.4), nh=(0.8, 19.0), fh=(0.8, 19.0)),
+    2: dict(dy=1, near=(STRIDE, 1.2), far=(-STRIDE, 0), nh=(-5.6, 17.0), fh=(7.4, 16.6)),
+    3: dict(dy=-1, near=(9.0, 4.4), far=(0.0, 0), nh=(0.8, 19.0), fh=(0.8, 19.0)),
 }
 WALK_MS = 125
 
-# the axe: grip (the near hand), the haft's direction from the grip to the head, the upper body's lean (ox), drop (dy), stretch
-# (st: the chest and head rise over the hips), shoulder raise (sr), feet (from each hip), the axe's depth, the arms' depth
-# (az: behind the big head when raised overhead, so only the hands show above it), the head's pitch toward the target (deg)
-AXE = [dict(g=(41.0, 93.0), d=(-0.35, 0.94), ox=0.0, dy=0, nl=(-3.4, 0), fl=(3.6, 0), z=47, ms=100),                       # 0 ready
-       dict(g=(50.0, 84.0), d=(0.85, -0.53), ox=1.6, dy=2, nl=(-3.8, 0), fl=(4.0, 0), z=47, ms=120),                        # 1 drawn back, knees give
-       dict(g=(59.0, 26.0), d=(0.78, -0.63), ox=2.0, dy=-2, st=2, sr=3, nl=(-4.0, 0), fl=(4.2, 0), z=14, az=(13, 47),
-            hz=52, ms=170),                                                                                                  # 2 overhead wind-up, held
-       dict(g=(44.0, 30.0), d=(-0.22, -0.98), ox=-0.6, dy=-1, st=1, sr=2, nl=(-4.6, 0), fl=(4.2, 0), z=14, az=(13, 47),
-            hz=52, ms=60),                                                                                                   # 3 the vertical pass
-       dict(g=(31.0, 63.0), d=(-0.97, -0.24), ox=-2.4, dy=1, nl=(-5.2, 0), fl=(4.4, 0), z=47, az=(13, 47), pitch=4, ms=50), # 4 the fall
-       dict(g=(31.6, 84.0), d=(-0.85, 0.53), ox=-4.0, dy=4, nl=(-5.8, 0), fl=(4.6, 0), z=47, pitch=7, ms=150),              # 5 impact, held (hit)
-       dict(g=(38.0, 90.0), d=(-0.42, 0.91), ox=-2.0, dy=2, nl=(-5.0, 0), fl=(4.4, 0), z=47, pitch=3, ms=130)]              # 6 recover
+# the axe: grip (the near hand; rel: measured from the head, so it keeps its place by the head as the body moves), the haft's
+# direction from the grip to the head, the upper body's lean (ox), drop (dy), stretch (st: the chest and head rise over the
+# hips), shoulder raise (sr), feet (from each hip), the axe's depth, the arms' depth (az: far, near), the far hand's place along
+# the haft (fk) and depth (fhz), which way the elbows bend (eb), the head's pitch toward the target (deg).
+# No arm ever passes through the head or the body (the arm check): raised, the arms go up and BACK beside the back of the head,
+# the near arm in front and outlined, the far one behind it; in the fall the arms reach forward under the chin.
+AXE = [dict(g=(41.0, 93.0), d=(-0.35, 0.94), ox=0.0, dy=0, nl=(-3.4, 0), fl=(3.6, 0), z=47, az=(13, 46), fk=4.0, fhz=13.5, ms=100),  # 0 ready
+       dict(g=(56.0, 89.0), d=(0.80, -0.60), ox=1.6, dy=2, nl=(-3.8, 0), fl=(4.0, 0), z=47, az=(13, 47), fk=4.0, fhz=13.5, eb='back',
+            ms=120),                                                                                       # 1 drawn back to the near hip
+       dict(g=(66.6, 62.4), rel=True, el=(59.8, 74.0), fel=(61.6, 72.6), d=(0.60, -0.80), ox=2.0, dy=-2, st=2, sr=1.5, nl=(-4.0, 0),
+            fl=(4.2, 0), z=52, az=(13, 53), fk=4.0, fhz=13.5, pitch=3, ms=170),                                                        # 2 wind-up, held: up and back
+       dict(g=(65.4, 60.4), rel=True, el=(59.4, 72.6), fel=(61.0, 71.4), d=(0.22, -0.975), ox=0.6, dy=-1, st=1, sr=1.2, nl=(-4.6, 0),
+            fl=(4.2, 0), z=52, az=(13, 53), fk=4.0, fhz=13.5, pitch=2, ms=60),                                                                   # 3 the pass, up the back of the head
+       dict(g=(30.5, 77.0), d=(-0.97, -0.24), ox=-2.4, dy=1, nl=(-5.2, 0), fl=(4.4, 0), z=47, az=(13, 47), fk=4.0, fhz=13.5, pitch=4,
+            ms=50),                                                                                        # 4 the fall: forward under the chin
+       dict(g=(31.6, 84.0), d=(-0.85, 0.53), ox=-4.0, dy=4, nl=(-5.8, 0), fl=(4.6, 0), z=47, az=(13, 47), fk=4.0, fhz=13.5, pitch=7,
+            ms=150),                                                                                       # 5 impact, held (hit)
+       dict(g=(38.0, 90.0), d=(-0.42, 0.91), ox=-2.0, dy=2, nl=(-5.0, 0), fl=(4.4, 0), z=47, az=(13, 47), fk=4.0, fhz=13.5, pitch=3,
+            ms=130)]                                                                                       # 6 recover
 AXE_LEN = 26.0   # grip to the haft's end at the head
 
 class Fig:
@@ -154,20 +167,22 @@ def sole_mat(name, sole='s2_sole'):
         return out
     return f
 
-def arm_part(F, which, S0, E0, W0, hc, z, sh, hz=None, hand=(2.6, 3.0, 2.9, 3.4)):
+def arm_part(F, which, S0, E0, W0, hc, z, sh, hz=None, hand=(2.6, 3.0, 2.9, 3.4), abias=0.0):
     """an arm (upper arm and forearm as one tube, the sleeve and its hem line) and its hand"""
     d = DIM[F.body]; r0, r1 = d['arm_r']; o = F.o; sl = o['sleeve']
     am = cap_mask(S0, E0, r0 + 0.3, r0) | cap_mask(E0, W0, r0 - 0.2, r1)
     t = seg_param(S0, W0)[0]
     pat = np.where(am & (t > sl - 0.09) & (t <= sl), -1, 0) if sl < 1 else None   # the sleeve's hem
-    F.add('arm_' + which, am, (lambda m, s=S0, w=W0, sl=sl: mat_split([(seg_param(s, w)[0] > sl, 's2_skin')] if sl < 1 else [], o['top'])(m)),
-          n_limb([S0, E0, W0], [r0 + 0.3, r0, r1], 0.9), z, contour=2, shift=sh, pattern=pat)
+    pa = F.add('arm_' + which, am, (lambda m, s=S0, w=W0, sl=sl: mat_split([(seg_param(s, w)[0] > sl, 's2_skin')] if sl < 1 else [], o['top'])(m)),
+               n_limb([S0, E0, W0], [r0 + 0.3, r0, r1], 0.9), z, contour=2, shift=sh, pattern=pat, bias=abias)
     hz = z + 1 if hz is None else hz
-    F.add('hand_' + which, ell_mask(hc[0], hc[1], hand[0], hand[1]), 's2_skin', n_ell(hc[0], hc[1] - 0.4, hand[2], hand[3], 0.9), hz, contour=2,
-          shift=sh if hz < 50 else 0).nocontour = ('arm_' + which,)
+    ph = F.add('hand_' + which, ell_mask(hc[0], hc[1], hand[0], hand[1]), 's2_skin', n_ell(hc[0], hc[1] - 0.4, hand[2], hand[3], 0.9), hz, contour=2,
+               shift=sh if hz < 50 else 0)
+    ph.nocontour = ('arm_' + which,)
+    pa.limb = ph.limb = which; pa.bones = ph.bones = [S0, E0, W0, hc]   # for the arm check
 
 def ik_arm(S0, T, L1=10.4, L2=9.6, prefer=lambda e: e[1], stretch=True):
-    """shoulder to wrist by two bones; raised overhead the bones stretch to reach (the arms are hidden behind the head there)"""
+    """shoulder to wrist by two bones; past their reach the bones stretch a little (raised, the short arms need it)"""
     import game2x as G
     D = math.hypot(T[0] - S0[0], T[1] - S0[1])
     if stretch and D > 0.96 * (L1 + L2): k = D / (0.96 * (L1 + L2)); L1, L2 = L1 * k, L2 * k
@@ -175,9 +190,11 @@ def ik_arm(S0, T, L1=10.4, L2=9.6, prefer=lambda e: e[1], stretch=True):
     return e1 if prefer(e1) > prefer(e2) else e2
 
 def axe(F, t, dy):
-    """the axe in both hands: the near hand on the grip, the far hand higher up the haft"""
+    """the axe in both hands: the near hand on the grip, the far hand further up the haft (behind the near one)"""
     X = F.X
-    gx, gy = t['g']; ux, uy = t['d']; nx, ny = uy, -ux   # n: the edge's side (the way the head travels)
+    gx, gy = t['g']
+    if t.get('rel'): gx, gy = gx + F.hox, gy + F.hy
+    ux, uy = t['d']; nx, ny = uy, -ux   # n: the edge's side (the way the head travels)
     tip = (gx + AXE_LEN * ux, gy + AXE_LEN * uy); butt = (gx - 5.0 * ux, gy - 5.0 * uy)
     P2 = lambda u, v: (X(tip[0] + u * ux + v * nx), tip[1] + u * uy + v * ny)
     head = poly_mask([P2(u, v) for u, v in [(-7.0, -3.0), (1.0, -3.0), (1.2, 1.6), (3.2, 8.2), (1.8, 9.6), (-9.6, 9.6), (-10.8, 8.2), (-7.4, 1.6)]])
@@ -188,21 +205,27 @@ def axe(F, t, dy):
     z = t['z']
     F.add('haft', haft, 's2_wood', n_cap((X(butt[0]), butt[1]), (X(tip[0]), tip[1]), 2.0, 2.0, 0.9), z, contour=2, pattern=grain)
     F.add('axehead', head, 's2_steel', n_dome(head, R=2.8, f=0.9), z + 0.2, contour=2, pattern=np.where(edge, 2, 0)).nocontour = ('haft',)
-    az = t.get('az', (15 if z > 20 else 13, 46 if z < 50 else 53))
-    for which, sx, hand, zz, sh in (('far', 50.6, (gx + 5.0 * ux, gy + 5.0 * uy), az[0], -1), ('near', 48.8, (gx, gy), az[1], 0)):
+    az = t['az']; fk = t.get('fk', 5.0)
+    eb = t.get('eb', 'down')
+    pref = (lambda e: X(e[0])) if eb == 'back' else (lambda e: e[1])   # the elbow behind, or below
+    for which, sx, hand, zz, sh in (('far', 50.6, (gx + fk * ux, gy + fk * uy), az[0], -1), ('near', 48.8, (gx, gy), az[1], 0)):
         S0 = (X(sx + F.ox), F.TY(77.4) - t.get('sr', 0)); T = (X(hand[0]), hand[1])
-        E0 = ik_arm(S0, T)
+        el = t.get('el' if which == 'near' else 'fel')
+        if el is not None:   # the elbow placed by hand (raised: back and down, clear of the head)
+            E0 = (X(el[0] + (F.hox if t.get('rel') else 0)), el[1] + (F.hy if t.get('rel') else 0))
+        else: E0 = ik_arm(S0, T, prefer=pref)
         W0 = (T[0] - (T[0] - E0[0]) * 0.22, T[1] - (T[1] - E0[1]) * 0.22)
-        hz = t.get('hz', (z + 1.0) if (which == 'far' and z > 20) else zz + 1.5)   # the far hand rides the haft, in front like the axe
-        arm_part(F, which, S0, E0, W0, T, zz, sh, hz=hz, hand=(2.7, 2.9, 3.0, 3.2))
+        hz = t.get('fhz', zz + 0.5) if which == 'far' else t.get('hz', zz + 0.5)
+        arm_part(F, which, S0, E0, W0, T, zz, sh, hz=hz, hand=(2.7, 2.9, 3.0, 3.2), abias=0.18 if which == 'near' else 0.0)
 
 # ---------------------------------------------------------------- cloth: volume lit from the top left, folds locked to the torso
 def tee_folds(cx, dy, tm, hem, kind, b):
     fold = np.zeros((H, W), int); inside = tm & (PY < hem)
     def line(p0, p1, v, r=0.55):
         fold[cap_mask(p0, p1, r) & inside] = v
-    for sg in (-1, 1):   # a pull from each armpit toward the waist: a valley with its lit ridge on the left
-        line((cx + sg * 11.4 - 1.0, 79.6 + dy), (cx + sg * 6.6 - 1.0, 86.0 + dy), 1, 0.5)
+    for sg in (-1, 1):   # a pull from each armpit toward the waist: a valley with its lit ridge on the left (two steps up on
+        # the lit shoulder of the dark tee, so the fold still shows at 1x)
+        line((cx + sg * 11.4 - 1.0, 79.6 + dy), (cx + sg * 6.6 - 1.0, 86.0 + dy), 2 if (sg < 0 and kind == 'tee') else 1, 0.5)
         line((cx + sg * 11.4, 80.2 + dy), (cx + sg * 6.6, 86.6 + dy), -1)
     if kind == 'tee':
         line((cx + 3.4, 85.4 + dy), (cx + 9.4, 84.6 + dy), -1)   # the chest's lower edge, on the shaded side
@@ -242,7 +265,13 @@ def front(F, back=False):
         else: neck = poly_mask([(cx - 3.6, 74.4 + dy), (cx + 3.6, 74.4 + dy), (cx + 0.6, 79.2 + dy), (cx - 0.6, 79.2 + dy)])
         rules.insert(0, (neck, 's2_skin'))
     pat = plaid_pattern(cx - 0.5, 75 + dy, tm & (PY < hem)) if o.get('plaid') else np.zeros((H, W), int)
-    if o['kind'] == 'crop': pat = np.where(tm & (PY >= hem - 2) & (PY < hem), -1, 0)
+    if o['kind'] == 'crop':
+        pat = np.where(tm & (PY >= hem - 2) & (PY < hem), -1, 0)
+        if not back:   # two clean folds: the shadow under the bust, and one pull from the lit armpit toward the middle
+            fold = np.zeros((H, W), int)
+            for sg in (-1, 1): fold[cap_mask((cx + sg * 8.4, 85.4 + dy), (cx + sg * 1.2, 86.0 + dy), 0.6)] = -1
+            fold[cap_mask((cx - 11.0, 80.0 + dy), (cx - 6.0, 83.4 + dy), 0.5)] = 1
+            pat = pat + np.where(tm & (PY < hem - 2), fold, 0)
     else:
         pat = pat + (tee_folds(cx, dy, tm, hem, o['kind'], b) if not back else tee_folds(cx, dy, tm, hem, 'back', b))
         if o['kind'] == 'tee' and neck is not None:   # the collar's rib: one shaded ring round the neckline
@@ -261,7 +290,7 @@ def front(F, back=False):
         for sg in (-1, 1):
             bx, by = cx + sg * 4.6, 82.4 + dy
             bm = (ell_mask(bx, by, 4.8, 3.4) | ell_mask(bx - sg * 0.4, by - 1.8, 4.2, 2.6)) & tm
-            nb = n_ell(bx - 1.0, by - 0.8, 5.0, 4.4, 0.8); nb = nb / np.maximum(1e-6, np.linalg.norm(nb, axis=0))
+            nb = n_ell(bx - 1.0, by - 0.8, 5.0, 4.4, 0.8 if o['kind'] != 'crop' else 0.5); nb = nb / np.maximum(1e-6, np.linalg.norm(nb, axis=0))
             br = [(PY < 79.6 + dy, 's2_skin')] if o['kind'] == 'crop' else []
             F.add('bust', bm, mat_split(br, top), 0.7 * nb + 0.3 * tn, 41, contour=0, pattern=(plaid_pattern(cx - 0.5, 75 + dy, bm) if o.get('plaid') else None))
         F.casts.append((('bust',), 0, 1, ('torso',), 1))
@@ -271,9 +300,11 @@ def front(F, back=False):
         r0, r1 = d['arm_r']; am = cap_mask(s0, e0, r0 + 0.3, r0) | cap_mask(e0, w0, r0 - 0.2, r1)
         sl = o['sleeve']; t = seg_param(s0, w0)[0]
         apat = np.where(am & (t > sl - 0.09) & (t <= sl), -1, 0) if sl < 1 else None
-        F.add('arm', am, (lambda m, s=s0, w=w0, sl=sl: mat_split([(seg_param(s, w)[0] > sl, 's2_skin')] if sl < 1 else [], top)(m)),
-              n_limb([s0, e0, w0], [r0 + 0.3, r0, r1], 0.9), 45, contour=2, pattern=apat)
-        F.add('hand', ell_mask(w0[0], 100.6 + dy, 2.7, 3.1), 's2_skin', n_ell(w0[0], 100.2 + dy, 3.0, 3.4, 0.9), 46, contour=2).nocontour = ('arm',)
+        pa = F.add('arm', am, (lambda m, s=s0, w=w0, sl=sl: mat_split([(seg_param(s, w)[0] > sl, 's2_skin')] if sl < 1 else [], top)(m)),
+                   n_limb([s0, e0, w0], [r0 + 0.3, r0, r1], 0.9), 45, contour=2, pattern=apat)
+        ph = F.add('hand', ell_mask(w0[0], 100.6 + dy, 2.7, 3.1), 's2_skin', n_ell(w0[0], 100.2 + dy, 3.0, 3.4, 0.9), 46, contour=2)
+        ph.nocontour = ('arm',)
+        pa.limb = ph.limb = 'LR'[sg > 0]; pa.bones = ph.bones = [s0, e0, w0, (w0[0], 100.6 + dy)]
     for sg in (-1, 1):
         h0 = (cx + sg * d['leg_x'], HIP_Y + dy); k0 = (cx + sg * (d['leg_x'] + 0.1), 107.6); a0 = (cx + sg * (d['leg_x'] + 0.4), ANK_Y)
         lm = cap_mask(h0, k0, d['thigh'], d['thigh'] - 0.8) | cap_mask(k0, a0, d['shin'] + 0.2, d['shin'] - 0.6)
@@ -293,11 +324,14 @@ def face_front(F, cx):
     m = {'a': ir + '1', 'b': ir + '2', 'c': ir + '3'}
     tok = lambda rows: [[(m[ch] if ch in m else ch) for ch in r] for r in rows]
     # round 1's eyes; the glint is now 2 px (it held at 1x only as one pixel)
-    if f: g = ["LL.....", ".LLLLLL", ".WaaPGL", ".WaPPGw", ".wbPPb.", "..cbc.."]
+    # her lid is level and its lash flicks out and DOWN at the outer corner (rising toward the temple it read as a scowl at 1x)
+    if f: g = [".......", "LLLLLLL", ".WaaPGL", ".WaPPGw", ".wbPPb.", "..cbc.."]
     else: g = [".......", ".LLLLL.", "LWaaPGL", ".WaPPGw", ".wbPPb.", "..cbc.."]
-    F.stamps.append(('tok', 36, 52 + dy, tok(g), False)); F.stamps.append(('tok', 96 - 36 - 7, 52 + dy, tok(g), True))
-    if f:   # her lash flick at each outer corner, one step further out and up
-        F.stamps.append(('tok', 35, 51 + dy, [['L']], False)); F.stamps.append(('tok', 96 - 35 - 1, 51 + dy, [['L']], True))
+    # the eye on the shaded side keeps its iris dark at the bottom (a pale rim under the lid there read as a tear)
+    g2 = g[:4] + [".wbPPb.", "..bbb.."] if f else g[:4] + ["..bPPb.", "..bbb.."]
+    F.stamps.append(('tok', 36, 52 + dy, tok(g), False)); F.stamps.append(('tok', 96 - 36 - 7, 52 + dy, tok(g2), True))
+    if f:   # her lash flick at each outer corner, out and down
+        F.stamps.append(('tok', 35, 54 + dy, [['L']], False)); F.stamps.append(('tok', 96 - 35 - 1, 54 + dy, [['L']], True))
     bL = ["..lll..", ".l...l."] if f else ["lllllll", "lllll.."]
     F.stamps.append(('tok', 36, 48 + dy, tok(bL), False)); F.stamps.append(('tok', 96 - 36 - 7, 48 + dy, tok(bL), True))
     F.stamps.append(('tok', 48, 59 + dy, [list(".n"), list("nn")], False))
@@ -335,7 +369,7 @@ def side(F):
     else:   # a pull from the front armpit to the waist, the shirt bloused over the belt
         def line(p0, p1, v, r=0.55):
             pat[cap_mask((F.XU(p0[0]), F.TY(p0[1])), (F.XU(p1[0]), F.TY(p1[1])), r) & tm & (PY < hem)] += v
-        line((44.6, 79.4), (46.6, 87.4), -1); line((43.6, 79.8), (45.6, 87.8), 1, 0.45)
+        line((44.6, 79.4), (46.6, 87.4), -1); line((43.6, 79.8), (45.6, 87.8), 2 if o['kind'] == 'tee' else 1, 0.45)
         line((46.0, o['hem'] - 4.0), (46.4, o['hem'] - 1.0), -1, 0.5); line((51.4, o['hem'] - 3.6), (51.6, o['hem'] - 1.0), -1, 0.5)
     nt = nmix((0.6, n_ell(F.XU(46.0), F.TY(82), 9.5, 26, 0.85)), (0.4, n_dome(tm, R=6, f=0.6)))   # round toward the light
     F.add('torso', tm, mat_split(rules, top), nt, 40, contour=1, pattern=pat)
@@ -399,8 +433,8 @@ class HC:
         return s.skull | (s.dist <= t)
 
 def band_of(c, cx, mm):
-    """the hair's shine: one broad band on the crown's upper left, its core two steps up and its edges one"""
-    return HX.shine(c, cx, 52, 19, 19, 0.62, 0.90, mm) + HX.shine(c, cx, 52, 19, 19, 0.68, 0.84, mm)
+    """the hair's shine: one broad, crisp band on the crown's upper left, lifted to the top steps with a hard edge (no soft step)"""
+    return 3 * HX.shine(c, cx, 52, 19, 19, 0.66, 0.86, mm)
 
 def hmass(c, m, origin, dtheta, swirl, keep, mat, seed, z=51, taper=2.6, tjit=2.0, R=3.0, glob=None):
     lk, r, th = HX.locks_of(c, m, origin, dtheta, swirl, seed=seed)
@@ -425,7 +459,7 @@ def hair_swept(F):
     elif F.fac == 'N':
         m = c.shell(3.6, 2.2) & ~hole_front(c, [(28, 58), (31, 62.4), (35, 65.6), (40, 67.6), (44, 68.4), (48, 68.8), (52, 68.4), (56, 67.6),
                                                 (61, 65.6), (65, 62.4), (68, 58)])
-        hmass(c, m, (50, 40), 26, 0.25, c.above(58), 's2_hairm', 2)
+        hmass(c, m, (48, 2), 8.0, 0.05, c.above(58), 's2_hairm', 2)   # the locks hang from above (not a pinwheel round the crown)
     else:
         m = c.shell(3.6, 2.2) | c.ell(38.0, 42.6, 3.8, 2.8)
         m &= ~hole_side(c, [(32.6, 46.2), (36.2, 46.6), (39.6, 45.8), (42.8, 46.6), (45.4, 49.0), (46.8, 52.6), (47.4, 56.4), (49.2, 56.6), (50.4, 53.8),
@@ -452,7 +486,7 @@ def hair_bob(F):
                     p.nocontour = ('hair',); c.parts.append(p)
     elif F.fac == 'N':
         m = c.shell(3.2, 2.4) | c.poly([(30.4, 52), (65.6, 52), (66.6, 62), (65.4, 68.6), (60.0, 70.8), (48, 71.4), (36.0, 70.8), (30.6, 68.6), (29.4, 62)])
-        hmass(c, m, (44, 38), 18, -0.15, c.above(66), 's2_hairf', 12, taper=1.6, tjit=1.0)
+        hmass(c, m, (46, 2), 6.0, -0.05, c.above(66), 's2_hairf', 12, taper=1.6, tjit=1.0)   # hanging from above
     else:
         m = c.shell(3.2, 2.4) | c.poly([(50, 44), (64, 40), (68.4, 50), (68.6, 60), (67.4, 66.4), (64.0, 70.2), (58.0, 70.6), (54.4, 69.4)])
         m &= ~hole_side(c, [(33.0, 46.8), (36.6, 46.4), (40.0, 45.6), (43.2, 46.8), (45.6, 49.6), (46.8, 53.8), (48.8, 58.4), (52.0, 61.6), (55.4, 64.0),
@@ -475,13 +509,124 @@ def bolden(im):
             elif y > 0 and dark[y - 1, x] and not al[y + 1, x] and y <= 121: out[y, x] = a[y - 1, x]
     return Image.fromarray(out, 'RGBA')
 
-def draw(body, fac, frame, outfit, hair):
+def build(body, fac, frame, outfit, hair):
     F = Fig(body, fac, frame, outfit, hair)
     if F.side: side(F)
     else: front(F, back=fac == 'N')
     if hair: HAIRS[hair](F)
+    return F
+
+def draw(body, fac, frame, outfit, hair, F=None):
+    F = F or build(body, fac, frame, outfit, hair)
     im = render(F.parts, [(st[1], st[2], st[3], st[4]) for st in F.stamps], F.casts + [(('hair',), 1 if not F.mir else -1, 2, ('head', 'ear'), 1)], bold=True)
     return bolden(im)
+
+# ---------------------------------------------------------------- the arm check (no arm clipping)
+BODY_OCC = ('torso', 'bust', 'collar', 'neck', 'leg', 'shoe', 'leg_near', 'leg_far', 'shoe_near', 'shoe_far')   # may hide an arm's root
+TOOL_PARTS = ('haft', 'axehead')
+OUTLINE_COLS = {X2.hx(v[0]) for v in S2.values()}
+
+def arm_check(F, im):
+    """every arm one connected limb from the shoulder to the hand, never through the head or the body, and outlined where it
+    crosses in front of the body. Per arm (its sleeve and its hand), from the parts' own masks and depth:
+      through:   no part both hides some of the arm and is covered by another bit of it (a hand on the chest whose arm is behind
+                 the chest; a forearm out of the face);
+      connected: walking the bone line from the shoulder to the hand, the arm may start hidden behind the body (torso, neck, legs),
+                 then stays visible to the hand (visible = the arm itself, or covered only by the other arm or the tool); and the
+                 visible pixels joined to the hand reach that first visible point. A hand that shows alone fails;
+      outline:   where the arm shows over a part behind it, its edge pixels are the outline step (at least 90%).
+    Returns a list of (arm, verdict, detail)."""
+    from scipy import ndimage as ndi
+    parts = F.parts; pid = np.full((H, W), -1)
+    for i in sorted(range(len(parts)), key=lambda i: parts[i].z): pid[parts[i].mask] = i
+    a = np.array(im); rgb = [tuple(int(v) for v in a[y, x][:3]) for y in range(H) for x in range(W)]
+    limbs = {}
+    for i, p in enumerate(parts):
+        if hasattr(p, 'limb'): limbs.setdefault(p.limb, []).append(i)
+    tools = {i for i, p in enumerate(parts) if p.name in TOOL_PARTS}
+    res = []
+    for lb, own in limbs.items():
+        own = set(own); ia = [i for i in own if not parts[i].name.startswith('hand')][0]; ih = [i for i in own if parts[i].name.startswith('hand')][0]
+        others = {i for k, v in limbs.items() if k != lb for i in v}
+        bridge = own | others | tools
+        A = parts[ia].mask | parts[ih].mask
+        vis_own = np.isin(pid, list(own))
+        vis = A & np.isin(pid, list(bridge))
+        hand_vis = parts[ih].mask & (pid == ih)
+        bad = []
+        # through: a part (by name) both in front of some of the arm and behind another bit of it
+        names = {}
+        for q, p in enumerate(parts):
+            if q in bridge: continue
+            names.setdefault(p.name, []).append(q)
+        for nm, qs in names.items():
+            qm = np.zeros((H, W), bool); hid = 0
+            for q in qs: qm |= parts[q].mask; hid += int((A & (pid == q)).sum())
+            cov = int((vis_own & qm).sum())
+            if hid >= 2 and cov >= 2: bad.append(f'through {nm} (hidden {hid} px, over it {cov} px)')
+        # connected: along the bones
+        S0, E0, W0, hc = parts[ia].bones
+        pts = []
+        for p0, p1 in ((S0, E0), (E0, W0), (W0, hc)):
+            n = max(2, int(math.hypot(p1[0] - p0[0], p1[1] - p0[1]) * 2))
+            pts += [(p0[0] + (p1[0] - p0[0]) * k / n, p0[1] + (p1[1] - p0[1]) * k / n) for k in range(n)]
+        seq = []
+        for x, y in pts:
+            xi, yi = int(round(x)), int(round(y))
+            if not (0 <= xi < W and 0 <= yi < H): seq.append('o'); continue
+            q = pid[yi, xi]
+            seq.append('v' if q in own else 'n' if q in bridge else 'b' if q >= 0 and parts[q].name in BODY_OCC else 'h' if q >= 0 else 'o')
+        s = ''.join(seq)
+        sc = __import__('re').sub(r'(?<=(.))([^vn])(?=\1)', r'\1', s) if len(s) > 2 else s   # one-sample blips at an edge
+        if hand_vis.sum() >= 3:
+            if 'h' in sc or 'o' in sc: bad.append(f'arm behind the head or off the frame ({s})')
+            elif not __import__('re').fullmatch(r'[bn]*[vn]*', sc): bad.append(f'arm hidden part way ({s})')
+            first = s.find('v')   # where it leaves cover: the visible pixels joined to the hand reach it
+            if first >= 0:
+                lab, _ = ndi.label(vis)
+                hl = set(np.unique(lab[hand_vis])) - {0}
+                fx, fy = int(round(pts[first][0])), int(round(pts[first][1]))
+                if lab[fy, fx] not in hl: bad.append('the hand is not joined to the visible arm')
+        # the face: an arm or hand never lies against the face (the head's skin in front of the ear), nor tucked behind the
+        # head's edge (out of the chin); in front of the back of the head it is drawn on top and outlined (above)
+        headm = np.zeros((H, W), bool); hz_ = 50
+        for q, p in enumerate(parts):
+            if p.name in ('head', 'ear'): headm |= pid == q; hz_ = p.z if p.name == 'head' else hz_
+        face = headm.copy()
+        if F.side:
+            ex = [p for p in parts if p.name == 'ear'][0].mask; exc = np.nonzero(ex)[1].mean()
+            face &= (PX < exc) if not F.mir else (PX > exc)
+        cross = ndi.generate_binary_structure(2, 1)
+        touch = int((vis_own & ndi.binary_dilation(face, structure=cross)).sum())
+        behind = int((vis_own & ndi.binary_dilation(headm, structure=cross) & np.isin(pid, [q for q in own if parts[q].z < hz_])).sum())
+        if touch > 1: bad.append(f'against the face ({touch} px)')
+        if behind > 2: bad.append(f'tucked behind the head ({behind} px)')
+        # outline: arm pixels over a part behind it
+        edge = 0; lined = 0
+        for y, x in zip(*np.nonzero(vis_own)):
+            zo = parts[pid[y, x]].z
+            for ny, nx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                if 0 <= ny < H and 0 <= nx < W:
+                    q = pid[ny, nx]
+                    if q >= 0 and q not in bridge and parts[q].z < zo:
+                        edge += 1; lined += rgb[y * W + x] in OUTLINE_COLS; break
+        if edge and lined < 0.9 * edge: bad.append(f'outline over the body {lined}/{edge}')
+        res.append((lb, 'FAIL' if bad else 'PASS', '; '.join(bad) or (f'outlined {lined}/{edge}' if edge else 'clear of the body')))
+    return res
+
+def check(sets=None):
+    """the arm check on every axe and walk frame (and the idles), both bodies; exit code 1 on any failure"""
+    fails = 0
+    for name, body, outfit, hair in (sets or SETS):
+        frames = [('walk', 'W', i) for i in range(4)] + [('idle', f, 0) for f in 'SWNE']
+        if name in [q[0] for q in SETS[:2]]: frames = [('axe', 'W', i) for i in range(len(AXE))] + [('axe', 'E', i) for i in range(len(AXE))] + frames
+        for kind, fac, i in frames:
+            F = build(body, fac, (kind, i), outfit, hair); im = draw(body, fac, (kind, i), outfit, hair, F)
+            for lb, v, det in arm_check(F, im):
+                fails += v == 'FAIL'
+                if v == 'FAIL' or '-v' in sys.argv: print(f'{v} {name} {kind} {fac}{i} {lb}: {det}')
+    print('arm check:', 'PASS' if not fails else f'FAIL ({fails} arms)')
+    return fails
 
 SETS = [('m_tee_swept', 'm', 'tee_m', 'swept'), ('f_plaid_bob', 'f', 'plaid_f', 'bob'), ('f_crop_bob', 'f', 'crop_f', 'bob')]
 COLS = [('idle', 'S', 0), ('idle', 'W', 0), ('idle', 'N', 0), ('idle', 'E', 0), ('walk', 'W', 0), ('walk', 'W', 1), ('walk', 'W', 2), ('walk', 'W', 3)]
@@ -533,7 +678,8 @@ def main():
         print('wrote', name)
 
 if __name__ == '__main__':
-    if len(sys.argv) > 1 and sys.argv[1] == 'one':   # python3 style2x.py one m_tee_swept W axe 2 -> scratch preview
+    if len(sys.argv) > 1 and sys.argv[1] == 'check': sys.exit(1 if check() else 0)
+    elif len(sys.argv) > 1 and sys.argv[1] == 'one':   # python3 style2x.py one m_tee_swept W axe 2 -> scratch preview
         name = sys.argv[2]; s = [q for q in SETS if q[0] == name][0]
         im = draw(s[1], sys.argv[3], (sys.argv[4], int(sys.argv[5])), s[2], s[3]); im.save(sys.argv[6] if len(sys.argv) > 6 else '/tmp/one.png')
     else:

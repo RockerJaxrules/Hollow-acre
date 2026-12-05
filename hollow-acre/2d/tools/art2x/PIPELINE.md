@@ -184,7 +184,9 @@ The player isn't one sheet. The game builds it from layers (`pl_base`, `pl_top_s
 4. Check it:
    - `node 2d/tools/art2x/test_hd.js <url> [shots dir]` is the 2x path's test: pixel-exact placement, no blur, the 1x
      fallback, recolouring, every zoom, resolution and interface size, phone and desktop;
-   - `node 2d/tools/art2x/perf.js <url>` measures frame time with the path off and on.
+   - `node 2d/tools/art2x/perf.js <url>` measures frame time with the path off and on;
+   - `python3 2d/tools/art2x/style2x.py check` is the arm check (no arm clipping, `STANDARD.md` §8) on every axe and walk
+     frame of both bodies; exit code 1 on a failure. Run it with the other checks whenever a clip or a body changes.
 
 ## 7. Rules that keep it crisp
 
