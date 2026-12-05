@@ -329,7 +329,9 @@ function u37RowIcon(r){const k=String(r.k||'');const it=ITEMS[k];const tries=[it
 // ---- 3 the code console: a title, a Cancel button, no HUD poking through
 {const css=document.createElement('style');css.textContent='body:has(#cheatBox.on) #hud{visibility:hidden}#cheatBox #u37cc{margin-left:6px;background:#5a3418;color:#f4e6c8;border:0;box-shadow:inset 0 0 0 2px #1a0e06,inset 0 2px 0 #8a5a30;font:13px "Hollow Pixel",monospace;padding:5px 12px;min-height:32px;cursor:pointer}';document.head.appendChild(css);}
 setInterval(()=>{const c=$('cheatBox');if(!c||$('u37cc'))return;const b=document.createElement('button');b.id='u37cc';b.textContent='Cancel';
-  b.addEventListener('click',e=>{e.stopPropagation();c.classList.remove('on');try{const i=$('cheatIn');i&&i.blur();}catch(_){}});c.appendChild(b);},400);
+  // (Cancel closes it the way Esc does, so the game it paused carries on and nothing held stays held)
+  b.addEventListener('click',e=>{e.stopPropagation();const i=$('cheatIn');if(i&&c.classList.contains('on')){i.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true}));}
+    if(c.classList.contains('on')){c.classList.remove('on');try{i&&i.blur();}catch(_){}if(typeof keysClear==='function')keysClear();}});c.appendChild(b);},400);
 // ---- 4 the creator: pixel turn arrows, a stepped colour swatch
 {const css=document.createElement('style');css.textContent='#cL .u37arr,#cR .u37arr{width:14px;height:14px;color:#f4e6c8}'+
   '#creator [style*="gradient"],#creator .any,#creator button[title*="olour"]{background:linear-gradient(90deg,#c83a2a 0 17%,#e8923a 17% 34%,#e8d040 34% 50%,#5aa040 50% 67%,#3a6ab8 67% 84%,#8a4ab0 84%)!important}';document.head.appendChild(css);}

@@ -9,10 +9,11 @@ function consoleRun(v){const k=CONSOLE_CODES[perkHash(String(v||'').replace(/\s+
 #cheatBox span{color:#e8923a;font-size:16px}
 #cheatBox.on{display:flex}#cheatBox input{font:14px 'Hollow Pixel',monospace;background:#1a0e06;color:#f6eedc;border:2px solid #8a6440;padding:5px 8px;width:min(60vw,260px);outline:none;caret-color:#e8923a}`;document.head.appendChild(css);
   const b=document.createElement('div');b.id='cheatBox';b.innerHTML='<span>&gt;</span><input id="cheatIn" maxlength="40" autocomplete="off" spellcheck="false" placeholder="type a code, Enter">';document.body.appendChild(b);
-  const inp=b.querySelector('input');const close=()=>{b.classList.remove('on');inp.value='';inp.blur();if(cheatOpen.paused){S.paused=false;cheatOpen.paused=false;}};
+  // (whatever was held when the box opened is let go when it opens and when it closes: its keys are its own)
+  const inp=b.querySelector('input');const close=()=>{b.classList.remove('on');inp.value='';inp.blur();keysClear();if(cheatOpen.paused){S.paused=false;cheatOpen.paused=false;}};
   inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close();return;}if(e.key==='Enter'){e.preventDefault();if(!consoleRun(inp.value)){SFX.deny&&SFX.deny();toast('Nothing happens.',1.4);}close();}});
   inp.addEventListener('keyup',e=>e.stopPropagation());inp.addEventListener('keypress',e=>e.stopPropagation());
-  window.cheatOpen=function(){if(b.classList.contains('on'))return;b.classList.add('on');cheatOpen.paused=!S.paused;S.paused=true;setTimeout(()=>inp.focus(),0);};
+  window.cheatOpen=function(){if(b.classList.contains('on'))return;b.classList.add('on');keysClear();cheatOpen.paused=!S.paused;S.paused=true;setTimeout(()=>inp.focus(),0);};
   addEventListener('keydown',e=>{if(e.code!=='KeyT'||e.repeat||(typeof typing==='function'&&typing(e)))return;if(S.mode!=='play'||S.paused||(typeof STG!=='undefined'&&STG))return;e.preventDefault();cheatOpen();});})();
 /* ================= #310 Missions keep their progress over the night. Three holes, closed:
    - a lesson step finished just before bed was only counted on the next unpaused frame, and some steps check things that reset

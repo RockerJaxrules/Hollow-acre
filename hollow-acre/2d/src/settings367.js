@@ -167,14 +167,18 @@ function set7Apply(k){
   if(!k||k==='shapes'){try{M6.ver++;M6.dirty=true;}catch(e){}}
   if(!k||k==='gore'){window.GORE_TONED=SET7.gore==='toned';}}
 // sound: music, effects, ambience and the menus each through their own gain, all under the master
-const AUD7={on:false};
-function aud7Build(){if(AUD7.on||typeof A==='undefined'||!A.ok||!A.ctx)return;const c=A.ctx;AUD7.on=true;
+// Sound off and on again closes the audio context and makes a new one (sound.js): the buses are made again on the new context the
+// first time anything plays through them (or within half a second), or every sound connecting to them would fail (the careless-
+// player bot's report: 24 of 37 effects threw and went silent after one off and on).
+const AUD7={on:false,ctx:null};
+function aud7Bus(){const c=A.ctx;AUD7.ctx=c;
   for(const k of ['Music','Fx','Amb','Ui']){const g=c.createGain();g.connect(A.master);A['b7'+k]=g;}
   const re=(n,to)=>{if(!n)return;try{n.disconnect();n.connect(to);}catch(e){}};
   re(A.wind,A.b7Amb);re(A.rain,A.b7Amb);re(A.rainLow,A.b7Amb);
   try{A.drone.disconnect();A.drone.connect(A.b7Music);A.drone.connect(A.verb);}catch(e){}try{A.tense.disconnect();A.tense.connect(A.b7Music);A.tense.connect(A.verb);}catch(e){}
-  if(typeof A_out==='function'){const _o=A_out;A_out=function(pan,verb){const r=_o.apply(this,arguments);if(r!==A.master)return r;return AUD7.ui?A.b7Ui:A.b7Fx;};}
   aud7Apply();}
+function aud7Build(){if(typeof A==='undefined'||!A.ok||!A.ctx)return;if(AUD7.on){if(AUD7.ctx!==A.ctx)aud7Bus();return;}AUD7.on=true;aud7Bus();
+  if(typeof A_out==='function'){const _o=A_out;A_out=function(pan,verb){const r=_o.apply(this,arguments);if(r!==A.master)return r;if(AUD7.ctx!==A.ctx&&A.ok&&A.ctx)aud7Bus();return AUD7.ui?A.b7Ui:A.b7Fx;};}}
 function aud7Apply(){if(!AUD7.on)return;const m=SET7.vMaster,t=A.ctx.currentTime;const set=(g,v)=>{try{g.gain.setTargetAtTime(v,t,.05);}catch(e){g.gain.value=v;}};
   set(A.b7Music,m*SET7.vMusic);set(A.b7Fx,m*SET7.vFx);set(A.b7Amb,m*SET7.vAmb);set(A.b7Ui,m*SET7.vUi);}
 setInterval(()=>{try{aud7Build();}catch(e){}},500);
