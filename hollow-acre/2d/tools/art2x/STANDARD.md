@@ -84,13 +84,13 @@ At 2x we keep the on-screen height (about 90 art px) and the silhouette's width,
 
 | 2x part | Front | Side |
 |---|---|---|
-| Head with hair | rows 33-63 (about 31 of 90 px) | |
-| Skull | 27-28 wide; jaw tapers from row 52 to a defined chin at 63 | 27 deep; nose 1 px past the face line; ear at the centre-back |
-| Eyes | 6x4 each, at rows 47-50 (half the head's height), one eye-width apart (x 39-44 and 51-56); brows at 43-45 | one eye, 4 wide, at the front |
+| Head with hair | rows 33-63 (about 31 of 90 px); skull 24-25 wide, inside the shoulders | |
+| Skull | 24-25 wide; jaw tapers from row 52 to a defined chin at 63 | 27 deep; nose 3 px past the face line; a jaw corner under the ear |
+| Eyes | 5x3 each, at rows 48-50 (half the head's height), one eye-width apart (x 40-44 and 51-55); brows at 44-46 | one eye, 4 wide, at the front |
 | Neck | 8-10 wide, rows 57-67, in the head's shadow | 9 deep |
 | Torso | shoulders 65, waist 80, hip 88, crotch 92 | chest front x 41-42, back x 55-56 |
-| Arms | tubes 5-6 px wide; elbow at the waist (79); hands 5x6 at mid-thigh (rows 89-95) | near arm over the torso; far arm behind it, one step darker |
-| Legs | 9-10 wide each, rows 88-115 (thigh 14, shin 14) | hip at 49,88; knee bends toward the facing |
+| Arms | tubes 5-7 px wide, 30 px from shoulder to hand; elbow at the waist; hands at mid-thigh (row about 100) | near arm over the torso; far arm behind it, one step darker |
+| Legs | 9-11 wide each (thigh tapering to the knee, calf to the ankle), rows 88-115 | hip at 49,88; knee bends toward the facing; locked through an idle breath |
 | Shoes | 9 wide, rows 113-121 | heel at the ankle, toe 6 px forward |
 
 Faces are adult:
@@ -100,15 +100,20 @@ Faces are adult:
 - a cheekbone shadow on the shaded side for men.
 No round baby face.
 
-- **Female body.** Shoulders 26 wide, waist 20, hips 27; jaw to a narrow chin.
+- **Female body (corrected after the 1a round-1 critic, Dec 5).** The skull is 25 px wide, clearly inside 30-31 px
+  shoulders; waist 20, hips 27; legs 9-10 px wide, arms 5-6 px; the jaw tapers to a narrow chin. A skull as wide as the
+  shoulders reads as a child, whatever the height.
   - The bust is large and drawn realistically: natural shape, weight and fall (the fullness sits low, around rows 72-78),
     soft shading from the one light, and a soft under-shadow.
   - In profile it slopes from the collarbone to a low fullest point about 4-5 px past the chest wall, then a rounded
     underside back into the ribs.
   - On a low-cut top, the cleavage is one gentle 1 px shadow line, 4 px long, in the skin's shadow step. Never a hard dark
     streak, and never cartoonish or impossible.
-- **Male body.** Shoulders 32 wide, a straight torso (waist 25, hips 25), a squarer jaw (chin 10 wide against her 5),
-  thicker, straighter brows, no lash flick.
+- **Male body.** The skull is 24 px wide inside 35 px shoulders; a straight torso (waist 26, hips 26); legs 10-11 px, arms
+  6-7 px; a squarer jaw (chin 10 wide against her 5); thicker, straighter brows, no lash flick.
+- **Profiles (both):** a brow, a nose 3 px past the face line, lips, a chin forward of the lips, and the jaw's corner
+  under the ear. A smooth curve from forehead to chin reads as an egg or a child.
+- **Eyes:** 5x3 for adults. Larger eyes read young.
 
 ### Adult figures (owner rulings, Dec 4)
 

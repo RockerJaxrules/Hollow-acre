@@ -23,7 +23,7 @@ const save = (file, dataUrl) => fs.writeFileSync(path.join(OUT, file), Buffer.fr
 // draw a block of frames with the game's drawSpr into the 2x view, read it back as a PNG
 const grid = (name, clip, dirs, n, bg) => `(()=>{S.paused=true;const k=HD.k,m=SPR['${name}'];const dirs=${JSON.stringify(dirs)};
   const Wd=${n}*m.fw,Hd=dirs.length*m.fh;ctx2.setTransform(k,0,0,k,0,0);ctx2.fillStyle='${bg}';ctx2.fillRect(0,0,Wd,Hd);
-  dirs.forEach((d,j)=>{for(let f=0;f<${n};f++)drawSpr('${name}',f*m.fw+m.ax,j*m.fh+m.ay,'${clip}',d,f);});
+  dirs.forEach((d,j)=>{for(let f=0;f<${n};f++){const ox=f*m.fw,oy=j*m.fh,T='${clip}'==='thrust'&&m.tool;if(T)toolOverlay(ctx2,'${name}',d,f,ox,oy,'back');drawSpr('${name}',ox+m.ax,oy+m.ay,'${clip}',d,f);if(T){toolOverlay(ctx2,'${name}',d,f,ox,oy,'front');fistOverlay(ctx2,'${name}',d,f,ox,oy);}}});
   const c=document.createElement('canvas');c.width=Wd*k;c.height=Hd*k;c.getContext('2d').drawImage(view,0,0,Wd*k,Hd*k,0,0,Wd*k,Hd*k);
   return c.toDataURL();})()`;
 (async () => {

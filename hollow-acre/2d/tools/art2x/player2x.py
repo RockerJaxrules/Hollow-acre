@@ -217,13 +217,16 @@ def render(parts, stamps=(), casts=(), sil_outline=True):
         for x in range(W):
             if mat[y, x] < 0: continue
             c = hx(RAMPS[MAT_NAME[mat[y, x]]][idx[y, x]]); img[y, x] = (*c, 255)
-    for sx, sy, rows, mirror in stamps:
+    names = [p.name for p in parts]
+    for st in stamps:
+        sx, sy, rows, mirror = st[:4]; only = st[4] if len(st) > 4 else None   # only: paint just where that part shows
         for r, row in enumerate(rows):
             if mirror: row = row[::-1]
             for c, ch in enumerate(row):
                 if ch in ' .': continue
                 yy, xx = sy + r, sx + c
                 if not (0 <= yy < H and 0 <= xx < W): continue
+                if only and (pid[yy, xx] < 0 or names[pid[yy, xx]] != only): continue
                 if ch.startswith('@'): continue
                 if ch == '~':   # stubble: the pixel's own (shaded) skin mixed a third toward the hair
                     if mat[yy, xx] >= 0 and MAT_NAME[mat[yy, xx]].startswith('skin') and idx[yy, xx] > 0:

@@ -1,0 +1,46 @@
+Judge brief, rollout phase 1a, round 2 (the last): the player's 2x BASE BODY in the game (female and male)
+
+These are IN-GAME captures (?hd=1): the game's character maker composed the 2x body layer, recoloured it and drew it with
+its own renderer. The body is shown alone, with no hair, clothes or shoes (those are the next phases). It is the plain
+base layer: a grey tee and shorts. Judge against hollow-acre/2d/tools/art2x/STANDARD.md (§11 checklist, §10b notes).
+
+FIRST a cold read of b_m_clips_1x.png and b_f_clips_1x.png: one line per body, with its APPARENT AGE. Under 18 is blocking.
+
+Files (m = male, f = female; "1x" = the pixels the game drew on a 1280x720 desktop, "3x" = the same enlarged):
+  b_<m|f>_clips_1x.png      every clip, every facing, as the game drew it: walk 9, run 9, idle 4, thrust 8, slash 6,
+                            hurt 6 (S only), spellcast 7, sit 4 frames. Rows are N, W, S, E.
+  b_<m|f>_<clip>_3x.png     the same, one file per clip, enlarged 3x
+  b_<m|f>_tools_1x.png      the thrust swings with the axe, hoe, pick, can and rod, as the game drew them
+  b_<m|f>_tool_<t>_3x.png   every tool swing enlarged 3x, with the tool and the fists drawn by the game (axe, hoe, pick, can, rod)
+  b_<m|f>_skin_1x/3x.png    the character maker recolouring the skin: dark and pale
+  b_<m|f>_world_1x.png      in the world by day and night, on a desktop and on a phone (390x844, the odd 3x scale);
+                            at night the player carries the lantern
+  b_<m|f>_world_*_3x.png    the player in the world, enlarged
+  b_<m|f>_walk_W.gif        the walk (W, frames 1-8)
+  b_<m|f>_axe_W.gif         an axe swing (W, frames 0-7)
+  a_today_body_rows_1x.png  TODAY's body layer (doubled), for the motion comparison only
+
+Questions:
+1. Age: does every body read as an ADULT in a cold read, in every clip?
+2. Motion: does each clip keep today's motion (a_today...): the same poses, frame counts and timing, now on an adult body?
+   Name any frame where the pose reads differently (a limb in the wrong place, a stretched arm, a foot off the ground).
+3. Tools: do the hands meet the grip (the dark 1x fists) in every thrust frame?
+4. Recolouring: do the dark and pale skins recolour every skin pixel (hands, knees, shins, ankles, face) with no stray
+   tone left?
+5. Night and phone: does the body read at night and at the phone's odd scale (no blur, no broken pixels)?
+6. Craft: STANDARD §11 checklist, 0-2 each (anti-flicker: step through the GIFs; nothing on the skin may jump).
+7. A score out of 10 for each body, anything BLOCKING, and the one first fix.
+
+Keep it short.
+
+Round 1 found, and this round changed:
+- female rebuilt to adult structure: skull 25 px inside 30-31 px shoulders, waist 20, hips 27, legs 9-10 px, arms 5-6;
+  smaller adult eyes; the male skull narrowed inside 35 px shoulders;
+- profiles on both: a brow, a nose 3 px out, lips, a chin, the jaw's corner under the ear; the ear a solid shape;
+- hurt S frame 3: no face is painted over the hands any more (face marks only where the head shows);
+- overhead swings follow the tool's own grip each frame (arms raised beside the head, the tool behind it); a hidden-hand
+  spellcast raises the arms beside the head; slash keeps the arm's length; idle keeps the knees locked;
+- the head's light is capped with one small highlight (no wedge across the face; no khaki cap on dark skin, no mauve
+  bruise on pale skin from behind); the tee mid grey and the shorts charcoal, both darker than the skin at night;
+- 2x fists over every tool's handle.
+AGE IS ABSOLUTE: if either body reads under 18 in ANY clip or facing (side views included), say BLOCKING.

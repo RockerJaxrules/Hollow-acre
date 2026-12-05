@@ -33,9 +33,9 @@ def main(dm, df, rnd='1a_r1'):
         clips = [label(Image.open(os.path.join(d, f'body_{c}.png')), f'{body} body: {c}  (rows N, W, S, E' + (')' if c != 'hurt' else '; S only)')) for c in CLIPS]
         sheet = stack(clips); sheet.save(os.path.join(J, f'b_{body}_clips_1x.png'))
         for c in CLIPS: up(Image.open(os.path.join(d, f'body_{c}.png')), 3).save(os.path.join(J, f'b_{body}_{c}_3x.png'))
-        tools = [label(Image.open(os.path.join(d, f'tool_{t}.png')), f'{body} body: thrust with the {t} (rows N, W, S, E; the 1x fists are drawn over the grip)') for t in TOOLS]
+        tools = [label(Image.open(os.path.join(d, f'tool_{t}.png')), f'{body} body: thrust with the {t} (rows N, W, S, E; the tool and the 2x fists drawn by the game)') for t in TOOLS]
         stack(tools).save(os.path.join(J, f'b_{body}_tools_1x.png'))
-        up(Image.open(os.path.join(d, 'tool_axe.png')), 3).save(os.path.join(J, f'b_{body}_axe_3x.png'))
+        for t in TOOLS: up(Image.open(os.path.join(d, f'tool_{t}.png')), 3).save(os.path.join(J, f'b_{body}_tool_{t}_3x.png'))
         skin = stack([label(Image.open(os.path.join(d, 'body_skin_dark_idle.png')), 'skin recoloured dark'),
                       label(Image.open(os.path.join(d, 'body_skin_pale_idle.png')), 'skin recoloured pale')])
         skin.save(os.path.join(J, f'b_{body}_skin_1x.png')); up(skin, 3).save(os.path.join(J, f'b_{body}_skin_3x.png'))
