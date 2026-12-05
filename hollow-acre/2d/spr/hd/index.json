@@ -2,7 +2,7 @@
  "pl_base": {
   "fh": 128,
   "fw": 96,
-  "note": "Phase 1a: the male base body at the 2x standard (tools/art2x/game2x.py), every clip posed from the 1x sheet. The female body is tools/art2x/game/pl_base_f*.png until the game has a body option.",
+  "note": "Phase 1a: the male base body at the 2x standard (tools/art2x/game2x.py), every clip posed from the 1x sheet. The body option Male draws it, and so does a look with no body chosen; Female draws pl_base_f.",
   "rows": [
    0,
    1,
@@ -101,5 +101,65 @@
   ],
   "scale": 2,
   "src": "spr/hd/pl_base_rod.png"
+ },
+ "pl_toolf_axe": {
+  "fh": 128,
+  "fw": 96,
+  "row0": 12,
+  "rows": [
+   13,
+   14,
+   15
+  ],
+  "scale": 2,
+  "src": "spr/hd/pl_toolf_axe.png"
+ },
+ "pl_toolf_can": {
+  "fh": 128,
+  "fw": 96,
+  "row0": 12,
+  "rows": [
+   13,
+   14,
+   15
+  ],
+  "scale": 2,
+  "src": "spr/hd/pl_toolf_can.png"
+ },
+ "pl_toolf_hoe": {
+  "fh": 128,
+  "fw": 96,
+  "row0": 12,
+  "rows": [
+   13,
+   14,
+   15
+  ],
+  "scale": 2,
+  "src": "spr/hd/pl_toolf_hoe.png"
+ },
+ "pl_toolf_pick": {
+  "fh": 128,
+  "fw": 96,
+  "row0": 12,
+  "rows": [
+   13,
+   14,
+   15
+  ],
+  "scale": 2,
+  "src": "spr/hd/pl_toolf_pick.png"
+ },
+ "pl_toolf_rod": {
+  "fh": 128,
+  "fw": 96,
+  "row0": 12,
+  "rows": [
+   13,
+   14,
+   15
+  ],
+  "scale": 2,
+  "src": "spr/hd/pl_toolf_rod.png"
  }
 }
