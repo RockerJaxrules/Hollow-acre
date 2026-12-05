@@ -1,0 +1,31 @@
+Judge brief, rollout phase 1a-TOOLS, round 1: the player's ARMS (reopened) and the HELD TOOLS at the 2x standard
+
+Owner feedback this round answers: "Their arms are kind of just nibs" and "the tools ... need to be resized to match".
+Judge against hollow-acre/2d/tools/art2x/STANDARD.md. Everything here is an in-game capture (?hd=1) except the two size sheets.
+
+Files:
+  arms_before_after_<m|f>_3x.png  BEFORE (the locked 1a body) and AFTER, both bodies: idle S, W, N; walk W; run S; sit W;
+                                  axe S; hoe W
+  size_upright_3x.png             each tool standing beside the body with a centimetre ruler (90 px = 175 cm)
+  size_check_1x/3x.png            each tool held at rest beside the body (S and W), with the ruler
+  swing_<m|f>_<tool>_3x.png       every swing frame, rows N, W, S, E: the tool, the body and the fists as the game draws them
+  grades_<tool>_2x.png            every upgrade grade's look in the hands (W and S) with its toolbar icon
+  icons_all_grades_1x/3x.png      the toolbar icons, every grade (drawn from the same design as the tool in the hands)
+  axe_/hoe_/walk_<m|f>_W.gif      the swings and the walk
+  clips_<m|f>_1x.png              every clip of both bodies
+
+Targets (real proportions against a 1.75 m player): axe and pickaxe 75-90 cm, hoe 120-140 cm, the can's body about 30 cm,
+the rod 2-2.5 m. Arms: the hanging hand reaches mid-thigh; upper arm 6-7 px (male), 5-6 px (female), the forearm a little
+thinner, an elbow when bent; a real hand wider than the wrist with a thumb (front, back) and a knuckle line (side);
+shoulders that connect into the arm, not caps.
+
+Questions:
+1. Arms: are they clearly better than BEFORE, and do they meet the targets above in every clip? Any frame where an arm
+   still reads as a nub or a stick, or a hand as a dot?
+2. Tool sizes: does each tool read at its real size against the body?
+3. Grips: are both hands on the handle in every swing frame, every facing? Name any frame where a tool floats.
+4. Grades and icons: does every grade read as its material (rust, iron, copper, steel, gold, glass, tin; bamboo, ash,
+   greenheart, glass rod), and does each icon match the tool in the hands?
+5. Craft: STANDARD §11, 0-2 each, and anything that flickers in the GIFs.
+6. Scores out of 10 for the arms and for the tools, anything BLOCKING, and the one first fix.
+Keep it short.

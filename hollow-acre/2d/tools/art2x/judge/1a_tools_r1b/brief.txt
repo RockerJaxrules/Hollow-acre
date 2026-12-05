@@ -1,0 +1,10 @@
+Addendum to judge/1a_tools_r1 (judge together with it): the weapons, the hit chips, the fishing line and float at 2x.
+The owner said "everything". Real sizes against the 1.75 m body: the oak club ~65 cm, the copper sickle ~45 cm, the iron machete
+~60 cm, the forged blade (a short sword) ~80 cm. A strike shows the weapon you carry (the swing is the axe's, as today).
+  weapon_<m|f>_<club|sickle|machete|blade>_3x.png  every strike frame, rows N, W, S, E, in the game
+  machete_<m|f>_W.gif                              a strike
+  weapon_icons_1x/3x.png                           their toolbar icons, drawn from the same designs
+  chips_<axe|pick>_<m|f>_3x.png                    the hit chips (frames 5-6) and the pick's spark, at 2x detail
+  fishing_4x.png                                   the line (one fine pixel) slack and taut, and the float
+Questions: does each weapon read as itself, in its material and at its real size? Do the hands hold it? Do the icons match?
+Do the chips, the spark, the line and the float read at 1x on a phone? Scores, anything blocking, the one first fix.

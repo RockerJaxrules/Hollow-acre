@@ -1,0 +1,415 @@
+# Hollow Acre art standard 2x
+
+This is the bar for the whole art rebuild. The owner asked for "better pixel art, more detailed" at the level of Sun
+Haven, keeping "a similar character model shape". Every sprite we redraw is drawn by us, in our own dark autumn horror
+style. The first sample is the player (`sample/`, made by `player2x.py`).
+
+**Scope (owner, Dec 4):** "rebuild everything... animations to match Sun Haven, better icons, all of it, still with our
+run-down style that works with our game. Maybe animations can stay the same... you should probably keep them the same."
+
+- The rebuild covers every sprite, tile, icon and UI piece, at this standard and in our run-down style.
+- **Animations are redesigned** (owner, Dec 5; section 8), with the reference's quality of motion in our own cycles.
+
+## 0. What makes high-detail farm-game pixel art read as rich (research, Dec 4)
+
+**Sources.** In round 1 the network blocked every reference host. For round 2 the owner allowed them, and six official
+Steam screenshots were measured. They are kept in the scratchpad only. No pixel was taken from any game.
+
+**Measured on Sun Haven's official screenshots (1920x1080):**
+- One art pixel is about 3 screen pixels.
+- A world character is about 40 art px tall, with a chibi head about half of that.
+- Outlines are near-black warm brown, 1 px, all the way round.
+- Colours are saturated, in 3-4 tone clusters per material, with crisp 1-2 px highlights on hair and metal.
+
+So their world sprites have about today's pixel density. Their richness is finish, not pixel count. At 2x we must keep
+that finish (dark outlines, clean clusters, readable faces), or the extra pixels just read as soft. Round 1's critic said
+exactly that.
+
+- **Sun Haven (Pixel Sprout Studios).** The studio's artist job post says sprites are drawn at a 24x24 and 32x32 pixel
+  density. A fan guide credits the look to a brighter palette and more detailed portraits.
+  - Its polish comes from these things:
+    - coloured outlines (never flat black) that lighten on lit edges;
+    - hue-shifted ramps (shadows go cool and violet, lights go warm);
+    - big readable faces with a clear eye glint;
+    - hair in large clumps with a shine band;
+    - clean clusters, so nothing speckles while walking;
+    - large, fully rendered chat portraits that show the upper body.
+- **Contrast: Sea of Stars (Sabotage)** uses the same "hi-bit" approach: more pixels per character, one consistent light,
+  and lights in the world that grade the sprites at night instead of repainted night sprites.
+- **Contrast: Eastward (Pixpil)** is dense hand detail: texture only where the eye reads a material, quiet flat interiors,
+  and strong cast shadows.
+- **What we take, as rules (not designs):**
+  - double the pixel density;
+  - 6-step hue-shifted ramps;
+  - a coloured selective outline;
+  - one light;
+  - clusters big enough not to flicker;
+  - every item drawn for every facing;
+  - night handled by the engine's light.
+- **What we keep as ours:** our silhouette and on-screen height, now with adult proportions (section 2), the dark
+  autumn palette, our own faces, hair, clothes and characters.
+
+Reference rule (owner): official screenshots, trailers, press kits, wiki images and, for side-by-side measuring only,
+sprite and texture sheets. These are kept in the scratchpad only, never in the repo or a commit. They are for measuring and
+comparing, never for tracing, copying, recolouring or closely imitating a sprite, face, outfit or design.
+
+## 1. The five numbers
+
+| | Today | 2x standard |
+|---|---|---|
+| Player frame | 48x64, anchor 24,60 | **96x128, anchor 48,120** (exactly twice the 1x frame; the feet land where the 1x feet do) |
+| Player height | 45 px | **about 90 px** (top of the hair at y 33, a crest up to y 26; soles at y 121); **head about 1/3 of the height** |
+| Tile | 32 units, 32 px | **32 units drawn at 64 art px** (1 art px = half a game unit) |
+| Colours | 5-step ramps, ~70 per sheet | **6-step ramps per material; 26-40 colours per character sheet** |
+| Smallest cluster | none | **5 px on skin, 3 px elsewhere; no lone pixel except a deliberate glint** |
+
+## 2. Proportions: adult, at today's height
+
+**Hard rule (coordinator, after round 1):**
+- Every adult character must read as an adult at 1x in a cold read. Round 1's chibi proportions (the head as tall as
+  the body) read as "kids".
+- Revealing outfits ship only on bodies that read as adult.
+- A judge's cold read gives each figure an apparent age. Anything that reads under 18 is blocking.
+
+Today's player (front idle, 48x64):
+
+| Part | Rows today | Height today |
+|---|---|---|
+| head with hair | 15-38 | 24 rows |
+| torso | 39-50 | 12 rows |
+| legs and shoes | 51-61 | 11 rows |
+
+At 2x we keep the on-screen height (about 90 art px) and the silhouette's width, but the head is about 1/3 of the height.
+
+| 2x part | Front | Side |
+|---|---|---|
+| Head with hair | rows 33-63 (about 31 of 90 px); skull 24-25 wide, inside the shoulders | |
+| Skull | 24-25 wide; jaw tapers from row 52 to a defined chin at 63 | 27 deep; nose 3 px past the face line; a jaw corner under the ear |
+| Eyes | 5x3 each, at rows 48-50 (half the head's height), one eye-width apart (x 40-44 and 51-55); brows at 44-46 | one eye, 4 wide, at the front |
+| Neck | 8-10 wide, rows 57-67, in the head's shadow | 9 deep |
+| Torso | shoulders 65, waist 80, hip 88, crotch 92 | chest front x 41-42, back x 55-56 |
+| Arms | tubes 5-7 px wide, 30 px from shoulder to hand; elbow at the waist; hands at mid-thigh (row about 100) | near arm over the torso; far arm behind it, one step darker |
+| Legs | 9-11 wide each (thigh tapering to the knee, calf to the ankle), rows 88-115 | hip at 49,88; knee bends toward the facing; locked through an idle breath |
+| Shoes | 9 wide, rows 113-121 | heel at the ankle, toe 6 px forward |
+
+Faces are adult:
+- a defined jaw and chin;
+- eyes at half the head's height, not low in a round face;
+- a nose shadow, a mouth line;
+- a cheekbone shadow on the shaded side for men.
+No round baby face.
+
+- **Female body (corrected after the 1a round-1 critic, Dec 5).** The skull is 25 px wide, clearly inside 30-31 px
+  shoulders; waist 20, hips 27; legs 9-10 px wide, arms 5-6 px; the jaw tapers to a narrow chin. A skull as wide as the
+  shoulders reads as a child, whatever the height.
+  - The bust is large and drawn realistically: natural shape, weight and fall (the fullness sits low, around rows 72-78),
+    soft shading from the one light, and a soft under-shadow.
+  - In profile it slopes from the collarbone to a low fullest point about 4-5 px past the chest wall, then a rounded
+    underside back into the ribs.
+  - On a low-cut top, the cleavage is one gentle 1 px shadow line, 4 px long, in the skin's shadow step. Never a hard dark
+    streak, and never cartoonish or impossible.
+- **Male body.** The skull is 24 px wide inside 35 px shoulders; a straight torso (waist 26, hips 26); legs 10-11 px, arms
+  6-7 px; a squarer jaw (chin 10 wide against her 5); thicker, straighter brows, no lash flick.
+- **Profiles (both):** a brow, a nose 3 px past the face line, lips, a chin forward of the lips, and the jaw's corner
+  under the ear. A smooth curve from forehead to chin reads as an egg or a child.
+- **Eyes:** 5x3 for adults. Larger eyes read young.
+
+### Adult figures (owner rulings, Dec 4)
+
+- Adult fictional women, and the player's female body option, have a large bust drawn realistically: natural shape,
+  weight and fall, soft shading, and a gentle cleavage line on low-cut tops. Never cartoonish or impossible.
+- Clothed always. Nothing explicit. No underwear showing.
+- Never on any child or teen-looking character. Vera (16) and every child stay modest.
+
+### 2b. Style 2: chibi-leaning, toward Sun Haven's feel (owner, Dec 5)
+
+The character style moves toward Sun Haven's: smaller, cuter, chibi-leaning proportions with a bigger head, bold dark outlines,
+saturated colour, crisp shine and big expressive eyes, in our own designs (never their sprites or characters). The sample is
+`style2x.py`; the 2x pipeline, frame sizes and anchors stay as in section 1. Measured on Sun Haven's world sprites (scratchpad
+only, never in the repo): figures 41-54 px tall at their density, the head with hair about 55-65% of the height, one near-black
+warm-brown outline round everything, 27-46 colours, eyes about 3 px by 3-4 with a dark lash line and a white glint, broad light
+bands on the hair.
+
+1. **Chibi is a style, not an age (owner ruling, Dec 5).** The look is STYLE 2 ROUND 1 (`judge/style2_r1/`): the round head,
+   full cheeks, big round eyes, the fringe, and its body shape and proportions.
+   - Shown round 1 and the "older" round 2, the owner said: "This is ugly, this was the good one", and then: "They look like
+     young adults. You're mistaking size for child, and the cute design, because it's a pixel game; it's meant to look like that."
+   - Adult characters (the player, adult townsfolk) are drawn in round 1's proportions. Do not narrow, lengthen or point the
+     face, lower the lids, or reshape the body to look older. Polish within the shape instead.
+   - CHILDREN are designed as children on purpose (shorter than the adults, child clothes and roles), and NEVER get any bust,
+     cleavage, low-cut or revealing clothing. Nothing tied to children ever gets gore.
+2. **The critic does not judge age from head size, roundness or cuteness.** Those are the style. The critic checks instead that
+   world sprites stay within item 3 (modest on everyone), that every child design follows item 1, and the usual craft points.
+3. **World sprites:** women can have a modest bust shape and a subtle neckline on low-cut tops, as Sun Haven's sprites do. The
+   large natural bust with clear cleavage lives in the CHAT PORTRAITS, which are adult-proportioned (as Sun Haven's are).
+4. **Short skirts and shorts:** ordinary mini lengths. Nothing that shows underwear.
+5. **Caitlyn and Everett** keep their photo likeness and true proportions (the likeness rule below).
+
+### Likeness rule (owner, Dec 4)
+
+"Caitlyn still has to look like the Caitlyn photos and Everett still has to look like the Everett photos."
+
+- Caitlyn (portrait id `mae`) and Everett (sprite id `pip`) are based on real people's photos. Their new sprites and
+  portraits keep each person's likeness: face shape, features, hair, colouring and build.
+- Their body proportions stay true to the photos. No exaggeration of any kind for these two, even where other adult
+  characters get curvier designs.
+- The cleavage on Caitlyn's tank top stays as it is today, drawn realistically, and is not enlarged beyond her photos.
+- The photos are not in the repo (owner's rule). Until the owner re-sends them, the likeness guide is today's in-game
+  art, which was built from the photos:
+  - Caitlyn: the `mae` entries in `spr/lpc` and the HD portraits;
+  - Everett: his sheets and portraits.
+
+## 3. Palette
+
+- **Ramps.** Every material gets one ramp of six: outline, deep, shadow, base, light, highlight.
+  - Shadows shift toward violet. Lights shift toward warm yellow. No pure hues.
+  - Cloth and skin stop at the light step. The highlight step is only for hair, metal, glass, wet things and eye glints.
+- **Mood.** Dark autumn horror: brick red, ochre, moss and olive, bruised denim, oxblood, chestnut and auburn.
+  - The values stay full range (crops ran into mud once; never again): skin and pale cloth reach the light step.
+  - The mood comes from hue and from the game's own lighting, not from muddy values.
+- **Player layers.** Each recolourable slot (hair, skin, top, bottom, shoes...) is drawn with the slot's own 6-step ramp,
+  the generator's `outlineRGB` plus `rampRGB` five steps. That way the character maker can still recolour it.
+- **Values apart from neighbours.** Hair, top and skin must differ by at least two value steps wherever they touch, so
+  they stay apart under the moon grade. Round 1's red bob on a red plaid shirt merged at night.
+  - A top is about two steps darker than the skin it borders (a pale top on pale skin reads as unclothed at night).
+- **Face colours** are fixed and never shaded: lash, sclera, iris three steps, pupil, glint, lip two steps.
+  - Blush is a mix of the skin base and a warm red (a 6 px soft cluster), never a red dot.
+- **Check:** each character sheet has at most 40 colours, and no two colours are under 3 Lab apart (`grid.py validate`).
+
+## 4. Outlines
+
+- 1 px, round the whole silhouette, in the darkest step of the material it touches: a near-black warm tone, never pure
+  black.
+- **Selective, but never on skin.** Where the light hits (an edge open only to the top or left), hair and cloth take the
+  deep step, so the figure doesn't look cut out. Skin always keeps the dark outline, so faces and hands read at 1x.
+- **Small features are solid.** An ear is a filled shape with no outline ring; a ring reads as a "0".
+- **Inner contours.** Only where one part overlaps another (arm over torso, hair over face, jaw over neck):
+  - the front part's edge takes its deep step;
+  - a different material, or a hard overlap (the jaw, a shoe), takes the outline step.
+  - Locks in one hairstyle and segments of one limb get no contour between them. A line at the elbow reads as a doll's
+    joint.
+
+## 5. One light, five steps
+
+- **One light** from the top left, slightly in front: vector (-0.45, -0.62, 0.64). Never flip a finished sprite to make the
+  other side.
+  - E is W's geometry mirrored and lit again from the same top left. A flipped image would be lit from the top right.
+- **Each part is a volume** (head, torso, a limb as one bent tube, each hair lock, each bust form). Its brightness
+  against the light is stepped into the ramp:
+
+  | Brightness | Step |
+  |---|---|
+  | under 0.08 | deep |
+  | under 0.40 | shadow |
+  | under 0.80 | base |
+  | under 0.95 | light |
+  | above that | highlight |
+
+- **Faces stay mostly base.** The face is a flat volume: light on the upper left of the forehead and cheek, a shadow
+  crescent only at the right edge and under the jaw. A face split in half by shadow reads as a bruise.
+- **Cast shadows, each one step:**
+  - hair onto the forehead (1,2);
+  - head onto the neck and chest (1,2);
+  - arms onto the torso (1,1);
+  - bust onto the ribs (0,1).
+- **Highlights:** one broken shine arc on the hair crown, upper left. One eye glint, upper right of the pupil. No
+  highlight on cloth.
+
+## 6. Anti-flicker (owner: "lots of flickering on skin")
+
+Flicker is a pixel that changes from frame to frame for no reason. The rules, and the check for each:
+
+1. **Rigid parts are pasted, not redrawn.**
+   - The head, face, hair and hats are one block per facing, moved only by the bob.
+   - Check: the head and hair box of every walk frame equals the idle side frame shifted by the bob. Expect a 0 px
+     difference; `player2x.py check` prints it.
+2. **Layers lock to body anchors per facing.**
+   - Every garment, hair and accessory is placed from the same skeleton points (skull centre, shoulder, hip, wrist,
+     ankle).
+   - Patterns (plaid, stripes) are locked to the torso's own origin and move with it, never re-sampled.
+   - Check: a pattern band sits on the same torso row in every frame.
+3. **Clusters have a minimum size.** At least 5 px on skin and 3 px elsewhere. Smaller islands are melted into their
+   neighbours.
+   - Then any pixel with no same-colour 8-neighbour takes its neighbours' colour.
+   - Check: no pixel without a same-colour 8-neighbour on skin fill (0 allowed). Elsewhere, only the hand-placed
+     face pixels and glints.
+4. **Limbs shade as tubes.** Light runs along a limb and changes only across it, so a swinging arm keeps the same stripes
+   instead of popping.
+5. **Bob is exactly 2 px.** No sub-pixel wobble, and no part moves 1 px on its own.
+
+## 7. Accessories and hair: every item, every facing, turned correctly
+
+Owner: "the low hawk goes the wrong way from the sideways view".
+
+- Every item is drawn for S, W, N and E, with its own shape for each. E is the W shape's geometry mirrored, then lit
+  again from the top left.
+- Asymmetric items (a side part, a hawk's lean, a bag on one hip, an eyepatch) have a defined side on the body. Check
+  that side in every facing: from behind it swaps sides on screen; side on, it shows only when that side faces the
+  camera.
+- **Direction items** (a hawk, a quiff, a cap's brim, a ponytail, a scarf's tails) lead or trail the facing.
+  - A hawk's locks lean FORWARD: the tip sits over the lock's front edge, with a long slope behind it. It is tallest over
+    the brow and lowest at the crown.
+  - Check: in W the tips point left, in E right; from the front the crest is one ridge with shallow notches. Deep
+    notches read as a crown.
+- One style has one length in every view (front sides to the jaw means the back reaches the collar).
+- Faded or shaved hair is short dark hair, never bare skin.
+- Hair, hats and hair accessories move with the head on the same frame.
+
+## 8. Animation: redesigned (owner, Dec 5: "redo animations, use Sun Haven animations and tools as references as well")
+
+This replaces the Dec 4 rule that animations keep today's motion. Every clip (walk, run, idle, every tool swing, hurt, sit and
+the rest) is redesigned in our own cycles, with the quality of the reference: a clear bounce, squash on contact and stretch on
+the rise, anticipation before a swing, a fast strike, a held impact and follow-through. The reference is studied, never copied
+(no frame, pose or tool of theirs is traced or reused). The tools are redrawn in the new people style, chunky and readable, using
+the reference's tool designs only as a guide to size and shape language.
+
+Measured on the reference (scratchpad only): its walk previews are a standing frame plus a 4-frame cycle, the body rising and
+dropping 1 px at its density (2 px at ours) on alternate frames; its idles are 6-9 slow frames (150-370 ms) with a 1-2 px breath.
+
+**Physics and joints, for every animation (owner, r4c: "Make sure to use physics and logic with joints so it looks right
+when making all animations").** Every clip, now and in the rollout, is posed on a skeleton and moves like a body:
+
+1. *One rig per body, fixed bones.* Shoulder, elbow, wrist and hand; hip, knee, ankle and foot; neck and the head's pivot.
+   Each bone keeps its length in every frame, within 1 px, and changes only by foreshortening (turned toward or away from the
+   viewer it may look shorter, never longer). A hand that can't reach its grip is a pose to change, never a bone to stretch.
+   Side on the arms are 10.4, 9.0 and 2.6 px (upper arm, forearm, hand) at 2x, so a hand reaches at most 22 px from its
+   shoulder; the legs 9.4 and 9.0. Front and back the rest pose's lengths hold, and a swing toward or away from the viewer may
+   only shorten them.
+2. *Joint limits.* Knees bend only backward and elbows only forward, never past straight. Knee and elbow 0-150 degrees,
+   the hip -30 (behind) to 120 (forward) from the body's line, the shoulder up to about 180 forward (an arm raised up and back
+   behind the head is turned out to the side, so it is drawn a little foreshortened, both bones by the same depth), the head
+   and neck within 30 degrees, the shoulders raised 2 px at most. The wrist stays in line with the grip.
+3. *Contacts.* A hand on a tool stays on its grip, and two hands keep the same spacing on the haft. A planted foot does not
+   move against the ground (side on in the in-place view it moves back 4.6 px a frame with the ground; front and back a fifth
+   of that, up the screen in S); a tool swing's feet stay on their spots.
+4. *Balance.* On a held frame (an idle, a wind-up, an impact) the centre of mass is over the feet. A lean is balanced by
+   the hips and the tool; a heavy action loads first (the knees give, the body draws back) before it goes.
+5. *Motion.* Joints travel in arcs; anticipation before a big move; follow-through and overlap (the hair and cloth settle a
+   frame later, a swing overshoots its hold a little); a move bigger than about an arm's reach (24 px at 2x) between two
+   frames gets an in-between, or where no pose can sit between (a chibi's arms can't carry a tool over its big head) lands on
+   a frame drawn with a smear of the move's arc; the tool's path makes physical sense (below).
+
+`python3 style2x.py check` tests this from the rig on every frame of every clip and prints PASS or FAIL per clip: bones
+(rest lengths from the idle, foreshortening allowed where the limb turns in depth), joint limits and bend direction (side on,
+in the picture's plane; front and back the knees and elbows must stay on their limb's line), grips, planted feet locked
+frame to frame, the centre of mass inside the planted shoes on held frames, and no joint moving more than 24 px between
+frames unless onto a smear frame. `judge_style2.py` draws the rig over every walk and axe frame (`skeleton_4x.png`).
+
+**Tool swings: up the front, down the front (owner, r4c: "make it realistic, you wouldn't do a whole 360 with the axe").**
+Every two-handed swing (axe, pick, hoe, and the rest when they come) is one arc there and back: from the ready pose the tool
+rises up the FRONT of the body, past the face to its wind-up, and comes back DOWN the same way onto the target. Its angle only
+rises from ready to wind-up and only falls from wind-up to impact; it never drops below the hips behind the body and never
+goes round the body. `style2x.py check` measures the haft's angle per frame: the turns each way over the loop are at most
+about 200 degrees, no two frames differ by more than 110 degrees unless the second is a smear frame (the in-between), and the
+head stays above the hips behind the body. `axe_path_3x.png` traces the head's path.
+
+**Proposed clips (frames and timing per frame), for the engine's clip tables, tool timing and hit frames.** Today's are in
+`main.js` FPS_CLIP (walk 8 frames at 17 fps, run 8 at 18, idle 4 at 3, hurt 6 at 10, spellcast 7 at 8, sit 4 at 2; swings
+timed by the tool).
+
+| Clip | Frames | Timing | The motion |
+|---|---|---|---|
+| walk | 8 | 100 ms (2.5 steps a second; GIF delays are whole centiseconds, so 100 shows exactly where 95 cannot) | contact, down, passing, up, then the mirror with the other leg leading (owner, r4b: "the legs weren't actually doing the full movement"; 4 frames read as feet paddling under the body). The stride comes from the angles, never longer legs: at contact the front leg swings about 28 degrees forward of the hip, heel down and toe up, the back leg about 34 degrees behind on its toe, the feet a leg's length apart; down, the front knee bends to take the weight and the body drops 2 px (1 px at contact); passing, the free knee lifts forward and its foot hangs 4 px off the ground, toe down, ahead of the planted foot, never hidden behind it or stacked on it; up, the planted leg pushes off on its toe and the body rises 1 px over standing. The planted foot moves back with the ground (4.6 px a frame at 2x). The arms swing against the legs in a full arc, the near hand about 7-8 px ahead of and behind the hip at contact, outlined and lit along their edge where they cross the torso. Side on the pelvis turns toward the forward foot (each hip up to 1.2 px), so at passing the free hip comes forward and its knee clears the planted thigh with every bone its length; the far leg is drawn a little lighter where it crosses in front. The two passing frames match (the limp check: the free foot's lift and lead over the planted foot as they show, and the free knee's lead over its own hip, within 1 px). Front and back (S, N): the side view's stride seen from the front, each foot's ground point a fifth of its depth lower on the screen toward the viewer (S) or higher away (N), holding still in x while the hips sway 1 px over the planted leg and the shoulders and head 1 px the other way, with the same bob; the back foot on its toe; the free foot lifts about 6 px with its knee, which catches the light (from behind, its crease); against the planted foot that shows as 4 px in S, where the free foot is also nearer the viewer, and 8 in N (at least 3, checked); the arms swing 24 degrees each way at the shoulder, the elbow bending a little more forward, foreshortened in depth (the hands about 3 px apart in height, the nearer one lit, the far one shaded) |
+| run | 6 | 85 ms | a held lean, bigger bounce (3 px), one frame with both feet off the ground, arms pumping |
+| idle | 4 | 300 ms | a breath (chest up 1 px, then the head 1 px a frame later), a blink one loop in three |
+| axe, pick (heavy swing) | 8 | 100, 120, 50, 130, 60, 50, 150, 130 ms | up the front and down the front (the rule above): 0 ready, the tool held out in front, its head low over the target, knees soft; 1 lift, the arms raise it up the front, its head in front of the face with 3 px clear, the knees straightening; 2a arriving at the wind-up, the tool a little past it, drawn with the smear of its arc over the head; 2 wind-up, held, leant back (the legs can't lift the body past straight), the hands behind the nape at the arms' reach, the arms turned out to the side, the haft 52 degrees back from upright, its head up and behind clear of the hair; 3 the pass, the haft swung up toward upright behind the hair (28 degrees short: the arms' 22 px reach and the hair allow no more), the head pitching toward the target; 4 the fall, past level, the arms reaching forward under the chin, drawn with the smear of its arc over the head; 5 impact (crouched, held: the hit frame, the 7th, the edge biting the top of the target on the next square); 6 recover, up out of the cut back to ready. The feet stay planted throughout; never hands above the skull (the arms can't reach), never an arm through the head |
+| hoe | 7 | 90, 110, 120, 60, 50, 140, 110 ms | the same shape with a lower arc, up the front and down the front (the rule above); hit frame 5 |
+| watering can | 5 | 120, 160, 160, 160, 120 ms | tilt, pour (three frames with the water), return; water on frames 1-3 |
+| rod (cast) | 6 | 100, 140, 120, 70, 160, 140 ms | ready, wind back, held, cast forward (fast), follow-through, settle; the line leaves on frame 3 |
+| slash (grab, plant, harvest) | 4 | 90, 110, 110, 90 ms | reach, grab, lift, settle |
+| hurt | 4 | 80, 120, 160, 140 ms | flinch (squash), recoil, hold, recover |
+| spellcast | 6 | 110 ms | arms rise, hold, release |
+| sit | 2 | 500 ms | settle, breathing |
+
+**No arm clipping (owner, Dec 5).** Every arm shows as one connected limb from the shoulder to the hand. In front of the
+torso or head it is drawn on top with a dark inner outline all along the overlap, lit a little above the cloth behind it so
+a sleeve never melts into its own shirt: one step up overall, and a lit edge one step up just inside the outline on its
+top and left (a bare forearm over bare skin, the crop top's midriff, parts by the outline and that edge). Behind, the hidden part is hidden and what shows still runs from where the arm
+leaves the body to the hand, outside the silhouette. Never a hand on the chest whose arm is behind the chest (a flat block
+of two forearms), never a forearm out of the face or chin, never arms hidden in the head with the hands and tool sprouting
+from the skull. A held tool clears the head and hair by 2 px of background at least (3 px from the outline's centre)
+and leaves a gap to the shoes. `python3 style2x.py check` tests every axe frame (W and E), every walk frame in all four
+facings and the idles, of every sample look (with the rig, limp and swing-path checks above), and exits 1 on a failure: per arm, from the parts' own masks and depths, (1) no part both hides some of the arm and lies under another bit
+of it, (2) along the bones from the shoulder the arm may start hidden behind the body or the other arm, then stays shown to
+the hand (only the other arm or the tool may cross it) and the shown pixels joined to the hand reach that point, (3) it
+never lies against the face or tucks behind the head's edge, (4) at least 90% of its edge over a part behind it is the
+outline step; and the tool's clearance from the head, hair and shoes. Any new clip or generator runs it before a sheet is
+shown.
+
+The style sample (`style2x.py`) draws the new walk (8 frames at 100 ms in all four facings) and the new axe swing (side, 8
+frames at the timings above); the rest are designed when the rollout reaches them. Walking speed: the player moves 3 tiles a
+second, 192 px/s at 2x, 19.2 px per 100 ms frame, while the planted foot steps 4.6 px a frame, so at the game's speed the feet
+slide about four times their step. That is accepted, as in every 2D farm game: a cadence that matched the speed would be about
+9 steps a second, a scurry, so the rate is chosen to look like an easy walk instead. The sample's GIFs show each walk in place
+over a ground line that scrolls with the planted foot (it holds the ground), and side on and front on at the game's speed over
+still ground (what the player will see). Until the engine's tables change, the game's sheets keep today's frame counts
+(`hd_index.py` checks a 2x sheet against its 1x sheet).
+
+## 9. Night and lamp light
+
+- Sprites are never repainted for night. The engine (night362.js) grades them.
+  - What no light reaches is moonlit: colour mostly gone and shifted blue, low contrast.
+  - What a lamp or flashlight reaches keeps its colour, warmed.
+- **The art must survive the moon grade.** The silhouette reads through its outline, which is the darkest step. Skin
+  stays lighter than the clothes next to it, and the hair is a different value from the top it touches.
+  - Check: the night sheets, moonlight only, show three readable value groups: hair, skin, clothes.
+- Nothing in the art is self-lit, except a lantern's flame or a glowing eye, which go on their own layer.
+
+## 10. Files
+
+- The generator is `player2x.py`, the "math" method (tools/px/METHOD.md, approved for people):
+  - shapes are placed by hand;
+  - each is lit as a volume, stepped into its ramp and cleaned;
+  - face features are hand-typed grids.
+- Outputs go to `sample/`:
+  - `<set>_sheet.png` and `.json`, with columns idle S, W, N, E and walk W 0-3;
+  - `frames/*.png`, one per frame;
+  - `grids/*.pxg`, the same frames as grid.py text grids.
+- Sheets for the owner: `sample/compare_day_*.png`, `compare_night_*.png` and `bases_*.png`, made by `sheets2x.py`.
+- The game's 2x sheets go in `spr/hd/<name>.png`, each exactly twice its 1x sheet. `hd_index.py` checks them (owned by
+  the engine work).
+
+## 10b. Notes after the lock (round 2b critic, 6.5/10, Dec 5)
+
+The standard is locked. These fixes from the last critic run are part of it:
+
+- **Male head from the front:** the skull is at most 24-25 px wide, clearly narrower than the 32 px shoulders. The jaw
+  tapers to a 10 px chin, and 2-3 px of shaded neck show under it.
+- **Stubble is a beard option** (its own layer), never part of the base body. When drawn, it is a 2 px band along the
+  jaw. Side on, it must not merge with the cheek shadow into one patch, which reads as a muzzle or bruise.
+- **Cloth has form:** a tee or jeans needs folds and seams (a waistband crease, a pull from the shoulders, a crease at the
+  knee), not one tone plus a side shade.
+- **Adult arms reach mid-thigh.** In the game the hands hang at twice today's hand points (row about 100), so tools and
+  the 1x layers still meet them. Arms hang close to the body; they are not sticks held away from it.
+- **Night, from behind too:** hair and the top it touches stay two value steps apart in the back view (the bob and the
+  plaid merged there in round 2b).
+- **Cleavage line:** 1 px in the skin's mid step, about 4 px long, with no fork. A dark mark that splits reads as a "Y"
+  at 3x.
+- **Game sheets are posed from today's sheets** (`pose1x.py`): the 1x base paints its joints in their own slots (hand,
+  wrist, knee, shin, ankle), so every 2x frame takes its pose from the 1x frame.
+  - At body level, hands and feet land on twice the 1x points.
+  - A hand at or above the 1x chin is mapped into the adult head's space.
+  - Sitting drops the adult hips to today's seat.
+  - A crouch leans the torso over the hips.
+
+## 11. Critic checklist (score each 0-2, total out of 20, then the 0-10 overall)
+
+1. Detail: reads as twice today's density without noise; texture only where a material is read.
+2. Model shape and age: adult proportions (the head about 1/3 of the height), today's on-screen height and silhouette
+   width; every figure reads as an adult in a cold read.
+3. Palette: 6-step hue-shifted ramps, full value range, dark autumn mood, at most 40 colours.
+4. Outline: near-black warm, selective on hair and cloth only; inner contours only at overlaps; no doll-joint lines, no
+   ringed ears.
+5. Light: one light from the top left in every facing (E is not a flipped W); clean form shadows; a face not split in half.
+6. Anti-flicker: no lone pixels on skin; the head and hair locked across the walk; patterns locked to the torso.
+7. Accessories: every item drawn and turned correctly in S, W, N and E (the hawk leads the facing).
+8. Animation: the 8-frame walk's contact, down, passing and up read in every facing (a full stride side on; stepping feet,
+   lifting knees and a 1 px counter-sway front and back); arms swing against the legs; 2 px bob; feet never stack; no arm
+   clipping (every arm one connected limb from the shoulder to the hand, never through the head, face or body, outlined
+   where it crosses in front); a body that moves like one (fixed bones, joints within their limits and bending the right
+   way, planted feet holding the ground, balanced holds, no limp); tool swings up the front and down the front, never round
+   the body (`style2x.py check` passes).
+9. Night: reads under moonlight (hair, skin and clothes stay three apart; clothes never vanish into skin); warm and
+   correct under a lamp.
+10. Identity and taste: our own characters and designs, not a copy of any game; adults drawn realistically and clothed;
+    the likeness rule kept.

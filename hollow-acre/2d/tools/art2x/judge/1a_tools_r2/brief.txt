@@ -1,0 +1,44 @@
+Judge brief, rollout phase 1a-TOOLS, round 2 (the last): the player's ARMS and HANDS, the HELD TOOLS and WEAPONS at 2x
+(the round-1 addendum's weapons, chips, line and float are folded in). Judge against hollow-acre/2d/tools/art2x/STANDARD.md.
+All images are in-game captures (?hd=1) except size_upright_3x.png.
+
+Round 1 found, this round changed:
+- BLOCKING 1, facing the camera with a tool: the hand on the grip's side holds the handle's end at the hip; the other goes a
+  little up the handle only when it stays on its own side, otherwise it rests bent at its own hip. No hand crosses the
+  midline, no arm is a bar. (path_*_S rows, frames 0-3 and 7.)
+- BLOCKING 2, axe and pick W/E frame 1: the wind-up tilts back so the head clears the skull behind it (path_*_W, _E).
+- N frame 3: a tool raised above the shoulders, and its hands, sit behind the head (path_*_N).
+- Hands: a thumb with a crease from the front; a knuckle band and lighter fingertips side on (hands_<m|f>_6x.png).
+- Hoe: a thinner handle (6 px against the axe's 8), a gooseneck and a square plate with a sharpened straight edge; the icon
+  is a close-up of the head. Rust is orange-red oxide, apart from the handle's brown.
+- The level axe chop shows the axe edge-on, its edge into the trunk (path_axe_W/E and path_axetree, frames 5-6).
+- Grades: steel darker and bluer than iron with a white glint; glass with a mint glint; tin a metal under its green with a
+  silver lip; the rod 4 px at the butt, 3, 2, with each grade's wood (bamboo nodes, ash grain, greenheart and glass glints).
+  The game has no gold grade for any tool (econ.js TOOL_TIER: hoe rust/copper/steel/glass, can tin/copper/steel/glass,
+  pick and axe iron/steel/glass, the rod's four woods).
+- Clipping: the game draws tools outside the 96x128 sprite frame (toolfx.js draws on the world canvas), so it never clips a
+  tool; the wide cells here show each tool's full reach.
+
+Files:
+  arms_before_after_<m|f>_3x.png   BEFORE (locked 1a) and AFTER
+  hands_<m|f>_6x.png               the hands close up: front, side, back, holding the axe
+  clips_<m|f>_1x.png               every clip, both bodies
+  size_upright_3x.png              every tool and weapon standing by the body, a centimetre ruler (90 px = 175 cm)
+  path_<m|f>_<tool>_1x.png         every swing, rows N, W, S, E, frames 0-7, the target on the square in front (axe: a
+                                   stump, and a tree in path_*_axetree; pick: a rock; hoe and can: soil; rod: water)
+  strike_<m|f>_<weapon>_1x.png     the strikes with the club, sickle, machete and blade (W and S)
+  night_<m|f>_1x.png               axe, hoe and pick swings at night by the lantern
+  grades_<tool>_2x.png             every grade in the hands, with its icon
+  icons_all_1x/3x.png              every toolbar icon: every grade, and the weapons
+  strip_<walk|run>_<m|f>_3x.png    frame-by-frame strips (score the flicker frame to frame)
+  strip_<axe|hoe>_<m|f>_2x.png     frame-by-frame swings with the target
+  fishing_4x.png                   the line slack and taut, the float
+
+Questions:
+1. Are both BLOCKING points from round 1 fixed, in every facing and grade?
+2. Arms and hands: real hands (a thumb from the front, knuckles side on), arms that read as arms in every clip, tools held?
+3. Tools and weapons: real size, the hands on the handle, each swing landing on its target, each grade its own material,
+   each icon matching the tool in the hands?
+4. Night, flicker (frame to frame in the strips), the chips, line and float.
+5. Scores out of 10 for the arms and for the tools, anything still BLOCKING, and the one first fix.
+Keep it short.

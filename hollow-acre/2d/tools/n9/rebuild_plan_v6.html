@@ -1,0 +1,424 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>No. 9 Rebuild Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a plan to approve, read on a phone
+   IDEA a railway company's car diagram and working timetable for the No. 9
+   PICTURE the 190-car consist drawn as one long train, coloured by class block, plus the build order as a timetable
+   COLOUR claret ground band, brass accent, white page, block colours from the class palettes (wood, green, claret, gold)
+   TYPE Big Shoulders Display + Source Sans 3
+   LAYOUT laptop: title and ask left, questions right, the train full width under; phone: stacked, train scrolls sideways */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--ink:light-dark(#17120f,#ece6dc);--mute:light-dark(#5d544c,#a89f94);--rule:light-dark(#e4ddd3,#2c2a28);--band:#4e1420;--bandink:#f6ecdc;--brass:#d9a441;--panel:light-dark(#f6f2ec,#1a1a1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16.5px/1.55 "Source Sans 3",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:var(--bandink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.4rem)}
+h1{font:800 clamp(34px,5.5vw,56px)/1.02 "Big Shoulders Display",sans-serif;letter-spacing:-.01em;margin:0 0 12px}
+.ask{font-size:18px;max-width:40em;margin:0 0 18px}
+.ask b{color:var(--brass)}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-top:8px}
+.q{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:12px 14px}
+.q h3{font:600 17px/1.3 "Source Sans 3",sans-serif;margin:0 0 4px;color:#fff}
+.q p{margin:0;font-size:15px;color:#e8dccb}
+.q .rec{display:inline-block;margin-top:6px;font-weight:700;color:var(--brass)}
+.trainhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin:28px 0 8px}
+.trainhead h2{font:800 26px/1.1 "Big Shoulders Display",sans-serif;margin:0;color:#fff}
+.trainhead span{font-size:14.5px;color:#e8dccb}
+.trainbox{overflow-x:auto;padding-bottom:6px}
+.train{position:relative;min-width:760px;height:118px}
+.train svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:8px;color:#e8dccb}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.tt h2,.plan h2{font:800 clamp(26px,3.4vw,34px)/1.1 "Big Shoulders Display",sans-serif;margin:0 0 6px}
+.lede{color:var(--mute);margin:0 0 16px;max-width:46em}
+.rows{display:grid;gap:4px}
+.row{display:grid;grid-template-columns:3.2em minmax(0,1fr) 5.5em;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule)}
+.row b{font:800 20px/1 "Big Shoulders Display",sans-serif;color:var(--band)}
+:root[data-theme=dark] .row b{color:var(--brass)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .row b{color:var(--brass)}}
+.row .bar{height:8px;border-radius:4px;background:var(--brass);margin-top:5px}
+.row small{display:block;color:var(--mute);font-size:14px}
+.row .h{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mute);font-size:14.5px}
+.row.one b{color:#2f6b3a}
+.toc{display:flex;flex-wrap:wrap;gap:6px 10px;margin:0 0 18px}
+.toc a{font-size:14.5px;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:999px;padding:4px 11px;text-decoration:none}
+.plan{max-width:860px}
+.plan h2{margin-top:40px;padding-top:10px;border-top:2px solid var(--ink)}
+.plan h3{font:700 20px/1.25 "Source Sans 3",sans-serif;margin:26px 0 8px}
+.plan h4{font:700 17px/1.3 "Source Sans 3",sans-serif;margin:18px 0 6px}
+.plan p,.plan li{max-width:46em}
+.plan li{margin:3px 0}
+.plan code{font-size:.9em;background:var(--panel);padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
+.scroll{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;font-size:15px;width:100%}
+th,td{text-align:left;vertical-align:top;padding:7px 10px;border-bottom:1px solid var(--rule)}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+.grid pre{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;font:13px/1.35 ui-monospace,Menlo,Consolas,monospace;margin:0;width:max-content;min-width:100%}
+.foot{color:var(--mute);font-size:14px;border-top:1px solid var(--rule);margin-top:40px;padding-top:14px}
+@media(max-width:600px){table{font-size:13.5px}th,td{padding:6px 5px}.row{grid-template-columns:2.6em minmax(0,1fr) 4.6em;gap:8px}}
+</style>
+
+<section class="band top"><div class="wrap">
+<h1>The No. 9, rebuilt from scratch</h1>
+<p class="ask">This is the plan for the new train. <b>Nothing gets drawn until you approve it.</b> Answer the six questions below (or say "all yes"), and change anything else you like.</p>
+<div class="qgrid"><div class="q"><h3>1. Reverse the class order?</h3><p>Third right behind the mail car, then Second, First and Suite, with the observation car last, as real trains ran (the dearer the ticket, the further from the smoke).</p><span class="rec">My pick: Yes</span></div><div class="q"><h3>2. Cutaway cars?</h3><p>See into every compartment through low cut walls, instead of each cabin being a separate room. You can watch the ghoul in the corridor while you hide.</p><span class="rec">My pick: Yes</span></div><div class="q"><h3>3. Walkways 0.75 tile wide?</h3><p>About 1.6 times a real corridor, so you and the ghoul can pass. A truly real corridor is too tight to play.</p><span class="rec">My pick: 0.75 tile</span></div><div class="q"><h3>4. One running number for every place?</h3><p>Third 1-480, Second 481-582, First 583-667, Suites 668-699. Your berth 7 becomes 197.</p><span class="rec">My pick: Yes</span></div><div class="q"><h3>5. Dawn only when the night&#x27;s task is done?</h3><p>With a safety net: after 2 deaths in the same night, the task&#x27;s place is marked on your map.</p><span class="rec">My pick: Yes</span></div><div class="q"><h3>6. Third block first, playable?</h3><p>Build a playable Third day and night (B0 to B3) before drawing the other classes, so the fun is tested early.</p><span class="rec">My pick: Yes</span></div></div>
+<div class="trainhead"><h2>The whole train, 190 cars</h2><span>Front (left) to rear. Half of it is freight.</span></div>
+<div class="trainbox"><div class="train" id="train"></div></div>
+<div class="legend" id="legend"></div>
+</div></section>
+<section class="band tt"><div class="wrap">
+<h2>Build order: 13 batches, about 90 to 100 hours</h2>
+<p class="lede">That is roughly 2 to 3 weekly limits. The green batches (B0 to B3) give you a playable Third block in about one. Every batch ends with stills and GIFs for you.</p>
+<div class="rows"><div class="row one"><b>B0</b><div>Foundations, grey boxes: floor plans as data, windows as data, scenery layers, numbering, sit points<div class="bar" style="width:67%"></div></div><span class="h">about 6 h</span></div><div class="row one"><b>B1</b><div>Third coaches, open and compartment<div class="bar" style="width:89%"></div></div><span class="h">about 8 h</span></div><div class="row one"><b>B2</b><div>Third dining, tavern, games, and the observation car<div class="bar" style="width:89%"></div></div><span class="h">about 8 h</span></div><div class="row one"><b>B3</b><div>Third block playable: day jobs and games, Nights 1-2 with the new rules. You play it.<div class="bar" style="width:100%"></div></div><span class="h">about 9 h</span></div><div class="row"><b>B4</b><div>Second block<div class="bar" style="width:78%"></div></div><span class="h">about 7 h</span></div><div class="row"><b>B5</b><div>First block (plush and club chairs first)<div class="bar" style="width:89%"></div></div><span class="h">about 8 h</span></div><div class="row"><b>B6</b><div>Suite block<div class="bar" style="width:100%"></div></div><span class="h">about 9 h</span></div><div class="row"><b>B7</b><div>Head end: cab, tender, baggage, mail, crew<div class="bar" style="width:56%"></div></div><span class="h">about 5 h</span></div><div class="row"><b>B8</b><div>Nights 3-6, rescues and rewards, the Day 4 upgrade<div class="bar" style="width:89%"></div></div><span class="h">about 8 h</span></div><div class="row"><b>B9</b><div>Cutscenes: approach, boarding, stepping down<div class="bar" style="width:56%"></div></div><span class="h">about 5 h</span></div><div class="row"><b>B10</b><div>Freight and the guard&#x27;s van<div class="bar" style="width:89%"></div></div><span class="h">about 8 h</span></div><div class="row"><b>B11</b><div>The outside of all 190 cars<div class="bar" style="width:89%"></div></div><span class="h">about 8 h</span></div><div class="row"><b>B12</b><div>Whole-train test and release<div class="bar" style="width:33%"></div></div><span class="h">about 3 h</span></div></div>
+</div></section>
+<section class="band"><div class="wrap plan">
+<h2 style="border:0;margin-top:0">The full plan</h2>
+<p class="lede">Every item you asked for is in here: layouts, sizes, the luxury ladder, train furniture, numbering, sitting, moving windows, cutscenes, the outside, and days and nights that are fun. Car layouts are drawn as tile grids; swipe them sideways on a phone.</p>
+<nav class="toc"><a href="#1-the-short-version">The short version</a>
+<a href="#2-rules-every-car-follows">Rules every car follows</a>
+<a href="#3-the-consist-keep-190-and-the-class-blo">The consist (keep 190 and the class blocks)</a>
+<a href="#4-numbering-one-running-sequence">Numbering (one running sequence)</a>
+<a href="#5-the-cars-plan-size-and-look">The cars: plan, size and look</a>
+<a href="#6-the-look-the-luxury-ladder-and-furnitu">The look: the luxury ladder, and furniture that reads as railway</a>
+<a href="#7-moving-scenery-in-every-window">Moving scenery in every window</a>
+<a href="#8-sitting-on-every-seat">Sitting on every seat</a>
+<a href="#9-cutscenes-approach-boarding-stepping-d">Cutscenes (approach, boarding, stepping down)</a>
+<a href="#10-the-outside-matches-the-inside">The outside matches the inside</a>
+<a href="#11-the-gameplay-loop">The gameplay loop</a>
+<a href="#12-what-we-keep-and-what-we-throw-away">What we keep and what we throw away</a>
+<a href="#13-build-order">Build order</a>
+<a href="#14-hard-limits-unchanged">Hard limits (unchanged)</a>
+<a href="#15-open-questions-each-with-my-recommend">Open questions (each with my recommendation)</a></nav>
+<p>Nothing is drawn or coded yet. This plan answers every item on the Friday list. The research behind it is in <code>research/train_research.md</code>; R-numbers point to it.</p>
+<h2 id="1-the-short-version">1. The short version</h2>
+<ul><li><strong>Same train.</strong> 190 cars, four class blocks of 20+ cars, each with its own dining, bar and activity cars.</li><li><strong>Set about 1905.</strong> Wood, brass, plush, oil lamps and gas lamps. Nothing electric aboard.</li><li><strong>Planned cars.</strong> Every car type has a fixed floor plan, built to real sizes:<ul><li>aisles 0.75 tile wide, seats spaced like real ones, and the service end at the end;</li><li>tall things only against the back wall, so you can always see the aisle;</li><li>you can see into every compartment, doll's-house style.</li></ul></li><li><strong>A real step up in luxury from class to class.</strong> Third has bare wooden benches; the Suite has silk, gilt, a real bed and a bath.</li><li><strong>Every seat sits, every window moves.</strong> That includes the observation car (its bug is found: section 7).</li><li><strong>Numbers never repeat.</strong> One running number for every berth, compartment, cabin and suite, rising toward the rear.</li><li><strong>Days are a full routine of jobs, games, stops and friends, and everything you do by day helps at night.</strong></li><li><strong>Nights can't be hidden through.</strong> Fear builds while you hide, hiding places wear out, your oil and your stove run down, and dawn only comes when the night's task is done.</li><li><strong>Built in 13 small batches.</strong> Each batch is judged and shown to you as stills and GIFs. The Third block comes first and is playable before anything else.</li></ul>
+<h2 id="2-rules-every-car-follows">2. Rules every car follows</h2>
+<ul><li><strong>Era.</strong> About 1905. Oil lamps in Third, the crew cars and the freight; gas lamps from Second up. No electric light, fans or bells.</li><li><strong>Scale (v4).</strong><ul><li>1 tile is 1.244 m; 1 px is 3.9 cm.</li><li>A passenger car is <strong>18 x 3 tiles</strong>: a 1-tile vestibule at each end, then 16 tiles of car.</li><li>The furnished floor is <strong>2.5 tiles deep</strong>. That is a real car's width plus 8% (today's cars are 30% too wide).</li><li>The last half tile at the front is the cut-away near wall.</li></ul></li><li><strong>Walkways.</strong> Aisles and side corridors are <strong>0.75 tile (24 px)</strong> and always clear. A test fails anything placed on them.</li><li><strong>Tall things go only against the back wall.</strong> On the near half nothing is taller than <strong>23 px</strong>, so you can always see the aisle and anyone in it (R5).</li><li><strong>Cutaway view.</strong> The walls between a compartment and the corridor are drawn as <strong>13 px stubs with door posts</strong>, so you can see into every compartment. Tall pieces near the front fade to half when you stand behind them.</li><li><strong>Windows.</strong><ul><li>One window per section, compartment or cabin, so the outside tells you the layout.</li><li>Sill at 21 px and glass top at 49 px.</li><li>A clerestory strip of small deck lights runs along the top of the back wall.</li></ul></li><li><strong>Every car has:</strong><ul><li>a vestibule with side doors, a steam cock and a gangway door;</li><li>a heating pipe along the near wall;</li><li>number plates;</li><li>a communication cord along the top of the back wall;</li><li>two enamel notices.</li></ul></li><li><strong>Hanging things sway</strong> ±2 px on a 1.6 s beat, and the rail clicks follow the train's speed (R30-R39).</li></ul>
+<p><strong>Legend for the sketches.</strong> One character is half a tile (16 px). The rows run from the back wall (top) to the near wall (bottom). The numbers along the top count tiles. The sketches are accurate to a quarter tile; the sizes written under each one are exact.</p>
+<div class="scroll grid"><pre>:  side door        |  gangway door     d  compartment door (sliding)   #  wall
+W  window           w  frosted window   L  lamp       R  rack / shelves / high cases
+=  walkway (clear)  b  bench seat       a  armchair   c  chair   s  stool   T  table
+B  berth or bed     U  upper berth (folded by day)    K  counter / work table
+S  stove / heater   x  steam cock       o  WC / basin t  bath    p  cupboard, locker, stack
+h  hiding place     *  night task point G  game (dartboard, piano)   P  open platform</pre></div>
+<h2 id="3-the-consist-keep-190-and-the-class-blo">3. The consist (keep 190 and the class blocks)</h2>
+<p><strong>Keep 190 cars and the four blocks.</strong> It's your ruling, and size is what makes it fun. Real long trains did run helper engines in the middle, so two helpers in a 190-car train is believable for a Company train that should not exist. Research suggests three changes:</p>
+<ol><li><strong>Reverse the class order</strong> (open question 1). On real trains the dearer the ticket, the further from the engine's smoke and noise, with the sleepers and observation car at the rear. So: head end, then Third, Second, First and Suite, then the observation car. Third gets the smoke in tunnels (a Night 3 hazard), and the Suite rides quietly at the back.</li><li><strong>Put each block's dining and activity cars in the middle of the block.</strong> Walks are shorter by day. At night the middle becomes the dangerous hub, where the oil store and the medicine are kept.</li><li><strong>Freight lengths from the period.</strong> Boxcar, stock car and reefer are 9 tiles (36 ft); a few are 10. v4 had 11.</li></ol>
+<p><strong>Consist v6 (front to rear):</strong></p>
+<div class="scroll"><table><thead><tr><th>Cars</th><th>What</th></tr></thead><tbody><tr><td>1-5</td><td>cab, tender, baggage, mail and sorting, crew dormitory</td></tr><tr><td>6-26 THIRD</td><td>coaches 6-14 · 15 Third dining (buffet) · 16 tavern · 17 games · coaches 18-26. 12 open-section coaches and 6 compartment coaches; every third coach is a compartment coach.</td></tr><tr><td>27-46 SECOND</td><td>coaches 27-34 · 35 Second dining · 36 bar · 37 games and reading · coaches 38-46</td></tr><tr><td>47-68 FIRST</td><td>sleepers 47-55 · 56 First dining · 57 club bar · 58 smoking room · 59 card room · 60 ladies' parlour · sleepers 61-68</td></tr><tr><td>69-89 SUITE</td><td>Suite cars 69-76 · 77 Suite dining · 78 champagne bar · 79 lounge · 80 library · 81 bath and barber · Suite cars 82-89</td></tr><tr><td>90</td><td>observation car (every class by day; its rear platform looks down the dark freight)</td></tr><tr><td>91-190</td><td>the freight as v5: helper 91, freight A with the lair at 115, helper 140, freight B with the hearse car at 155 and the props car at 175, the guard's van at 190</td></tr></tbody></table></div>
+<p>Block sizes stay as v5: 21, 20, 22 and 21 cars. By night you still stay in your own block.</p>
+<h2 id="4-numbering-one-running-sequence">4. Numbering (one running sequence)</h2>
+<ul><li><strong>Car numbers 1-190</strong>, front to rear. Each car's number is painted at both ends outside and lit in the vestibule window.</li><li><strong>Place numbers</strong> run once along the whole train, rising toward the rear, and never repeat:</li></ul>
+<div class="scroll"><table><thead><tr><th>Places</th><th>Numbers</th><th>How</th></tr></thead><tbody><tr><td>Third berths</td><td>1-480</td><td>24 per open coach, 32 per compartment coach</td></tr><tr><td>Second compartments</td><td>481-582</td><td>6 per coach</td></tr><tr><td>First cabins</td><td>583-667</td><td>5 per sleeper</td></tr><tr><td>Suites</td><td>668-699</td><td>2 per Suite car</td></tr></tbody></table></div>
+<ul><li><strong>Inside a car,</strong> numbers rise toward the rear. In a Third section the order is back lower, back upper, near lower.</li><li><strong>Vestibule boards</strong> show the car's range with arrows both ways (for example, "← 209-240 · CAR 14 · 185-208 →").</li><li><strong>Your ticket</strong> names the car and the place: <em>THE No. 9 · Car 13 · Berth 197 · Third</em>. Your trunk is chalked the same.</li><li><strong>The story's berth numbers change to match:</strong> berth 7 becomes <strong>197</strong> and berth 4's false back becomes <strong>194</strong>, both in car 13.</li><li><strong>Tests:</strong> all 699 numbers are unique; walking toward the rear, every plate is higher than the last; and the ticket's car and place exist.</li></ul>
+<h2 id="5-the-cars-plan-size-and-look">5. The cars: plan, size and look</h2>
+<p>The look of each class follows the luxury ladder (section 6). Hiding places are marked h. In the berths, the curtain is the hiding place.</p>
+<h3 id="5-1-third-block">5.1 Third block</h3>
+<div class="scroll grid"><pre>THIRD OPEN-SECTION COACH (18 x 3 tiles)
+      0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 
+wall  ::##wLWUUWULWUUWULWUUWULWUUWU##LRR::
+z0.0  .xoo#bTbbTbbTbbTbbTbbTbbTbbTbSShhhx.
+z0.5  |.oodb.bb.bb.bb.bb.bb.bb.bb.bSShhh.|
+z1.0  |.================================.|
+z1.5  |.pppb.bb.bb.bb.bb.bb.bb.bb.bpp....|
+z2.0  ..pppb.bb.bb.bb.bb.bb.bb.bb.bpp.....
+near  ::________________________________::</pre></div>
+<ul><li><strong>Size.</strong> Sections are 1.6 tiles (51 px) long. There are 8 on the back side, each with a lower and an upper berth, and 8 bench bays on the near side that make a lower berth only. That is <strong>24 berths, or 64 seats by day</strong> (benches seat 2).</li><li><strong>Ends.</strong> The lavatory is at the front end. The coal stove, coal box, kettle and luggage pile are at the rear end.</li><li><strong>Upper berths</strong> are hinged boards on chains, folded against the wall above the window by day.</li><li><strong>Racks</strong> are wooden slats on iron brackets at 47 px.</li><li><strong>Lamps.</strong> An oil lamp on every second window pier, about 2.6 tiles apart.</li><li><strong>Hiding.</strong> The luggage pile, the lavatory, and every berth curtain.</li></ul>
+<div class="scroll grid"><pre>THIRD COMPARTMENT COACH (18 x 3 tiles)
+      0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 
+wall  ::#wLWUUWULWUUWULWUUWULWUUWU##RRw#::
+z0.0  .xoobTbbTbbTbbTbbTbbTbbTbbTbSShhoox.
+z0.5  |.oob.bb.bb.bb.bb.bb.bb.bb.bSShhoo.|
+z1.0  |.oob.bb.bb.bb.bb.bb.bb.bb.b..hhoo.|
+z1.5  |.#d#d##d##d##d##d##d##d##d#....d#.|
+z2.0  ..================================..
+near  ::________________________________::</pre></div>
+<ul><li><strong>Size.</strong> 8 compartments, each 1.5 tiles long. Two wooden benches of 4 make 2 lower berths, and 2 more fold down above: <strong>32 berths</strong>.</li><li><strong>Ends.</strong> The stove alcove holds the luggage pile (a hiding place). There is a lavatory at each end.</li></ul>
+<div class="scroll grid"><pre>THIRD DINING CAR: BUFFET (18 x 3 tiles)
+      0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 
+wall  ::RRRRWRRRLWWWWWLWWWWWLWWWWW##L###::
+z0.0  .xpSppppppbTbbTbbTbbTbbTbbTboohhhhx.
+z0.5  |.KKKKKKKKb.bb.bb.bb.bb.bb.boohhhh.|
+z1.0  |.ssssssss========================.|
+z1.5  |.========bTbbTbbTbbTbbTbbTb..pp...|
+z2.0  ..========b.bb.bb.bb.bb.bb.b........
+near  ::________________________________::</pre></div>
+<ul><li><strong>Layout.</strong> The buffet counter (as built) with 8 bolted stools on the front half. The saloon has 6 bays of plank tables with benches: 48 seats. The wash-up sinks are at the rear, with crates and sacks (a hiding place).</li><li><strong>The tea trolley</strong> parks in the vestibule.</li><li><strong>At night</strong> this is the block's hub: the <strong>oil store</strong> and the <strong>medicine chest</strong> are in the buffet's back cupboard.</li></ul>
+<div class="scroll grid"><pre>TAVERN CAR, THIRD (18 x 3 tiles)
+      0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 
+wall  ::RRRRRRRRLWWWWWLWWWWWLWWWWW#L####::
+z0.0  .xpp......bTbbTbbTbbTbbTbbTbhh....x.
+z0.5  |.KKKKKKKKb.bb.bb.bb.bb.bb.bhh*....|
+z1.0  |..sssssss====================...G.|
+z1.5  |.========bTbbTbbTbbTbbTbbTb.......|
+z2.0  ..========b.bb.bb.bb.bb.bb.b........
+near  ::________________________________::</pre></div>
+<ul><li><strong>Layout.</strong> A plank counter with barrels behind it and 7 stools. Six bays of benches. A dart lane at the rear with the board on the end wall. A barrel stack (h) to hide in.</li><li><strong>Night task point.</strong> The cellar trap, where the spare coal is kept.</li></ul>
+<p>The <strong>Third games car</strong> uses the card-room plan (5.3) with plank tables and benches. It has a dice tray, a draughts board, and a notice board for the day's run.</p>
+<h3 id="5-2-second-block">5.2 Second block</h3>
+<div class="scroll grid"><pre>SECOND COACH (18 x 3 tiles)
+      0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 
+wall  ::#wRWWLRWWLRWWLRWWLRWWLRWWL##L#w#::
+z0.0  .xoobTTbbTTbbTTbbTTbbTTbbTTbSpppoox.
+z0.5  |.oob..bb..bb..bb..bb..bb..bS*ppoo.|
+z1.0  |.oob..bb..bb..bb..bb..bb..bSpppoo.|
+z1.5  |.#d##d###d###d###d###d###d###d#d#.|
+z2.0  ..================================..
+near  ::________________________________::</pre></div>
+<ul><li><strong>Size.</strong> 6 compartments (your count), each 2 tiles long, roomier than a real car. Two padded benches of 3 make 2 berths by day; 2 uppers fold down at night: <strong>4 berths each</strong>.</li><li><strong>Ends.</strong> The attendant's pantry holds the Baker-type heater, the linen and the bell board (*). There is a lavatory at each end.</li><li><strong>Compartment fittings.</strong> A brass rack with a string net, a mirror, two framed railway views, one gas globe, and a blind with a leather strap.</li></ul>
+<p>The <strong>Second dining car</strong> uses the dining plan below with bentwood chairs and oilcloth. The <strong>Second bar</strong> uses the bar plan with padded benches in place of armchairs. <strong>Games and reading</strong> uses the card-room plan: draughts tables, a newspaper rack, and benches facing the windows.</p>
+<h3 id="5-3-first-block">5.3 First block</h3>
+<div class="scroll grid"><pre>FIRST SLEEPER, 5 CABINS (18 x 3 tiles)
+      0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 
+wall  ::#wRWWL#RWWL#RWWL#RWWL#RWWL##L#w#::
+z0.0  .xooB.a.oB.a.oB.a.oB.a.oB.a.oSppoox.
+z0.5  |.ooB...oB...oB...oB...oB...oS*poo.|
+z1.0  |.ooB...pB...pB...pB...pB...pSppoo.|
+z1.5  |.#d##d####d####d####d####d###d#d#.|
+z2.0  ..================================..
+near  ::________________________________::</pre></div>
+<ul><li><strong>Size.</strong> 5 cabins, each 2.5 tiles long. Each has:<ul><li>a sofa-berth across the car (48 px) and a second berth that folds above it;</li><li>an armchair;</li><li>a washstand with a fold-down basin and a mirror;</li><li>a wardrobe niche;</li><li>an etched-glass door and a two-globe gas lamp.</li></ul></li><li><strong>Ends.</strong> The steward's pantry with the heater (*). A lavatory at each end.</li><li><strong>Hiding.</strong> The wardrobe and under the berth (a tight fit; it raises fear faster).</li></ul>
+<div class="scroll grid"><pre>DINING CAR: SECOND, FIRST, SUITE (18 x 3 tiles)
+      0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 
+wall  ::#:#RRW#R##LWWWWWLWWWWWLWWWWW#LR#::
+z0.0  .xSSoopSppK.cTccTccTccTccTccTcppppx.
+z0.5  |....pp...K.cTccTccTccTccTccTcp.pp.|
+z1.0  |..KKK.pp.*=======================.|
+z1.5  |.##+####.d.cTccTccTccTccTccTc.....|
+z2.0  ..=========.........................
+near  ::________________________________::</pre></div>
+<ul><li><strong>Kitchen and pantry.</strong> The kitchen is 2.6 tiles, with the range, 2 sinks, the icebox and a loading door. The pantry is 1.85 tiles, with the urn, the glass racks and the steward's desk (*). A side passage runs past both on the near side.</li><li><strong>Saloon.</strong> <strong>6 bays, 1.5 tiles apart.</strong> Tables of 4 on the back side and tables of 2 on the near side: <strong>36 seats.</strong></li><li><strong>By class.</strong> Second has bentwood chairs and oilcloth. First has upholstered chairs, white cloths and silver. The Suite has armchairs, cut glass and a menu card.</li></ul>
+<div class="scroll grid"><pre>BAR CAR: CHAMPAGNE, CLUB, SECOND (18 x 3 tiles)
+      0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 
+wall  ::RRRRRRRRRRLWWWWWLWWWWWLWWWWWLWW#::
+z0.0  .xp.........aTaaTaaTaaTaaTaaTaaTapx.
+z0.5  |.KKKKKKKKKK.......................|
+z1.0  |..ssssssss.======================.|
+z1.5  |.==========aTaaTaaTaaTaaTaaTaaTap.|
+z2.0  ..==========........................
+near  ::________________________________::</pre></div>
+<ul><li><strong>Layout.</strong> A mirrored back bar with bottles behind a brass rail (so they don't fall), the counter with a brass foot rail, and 8 bolted stools. Seven groups of 2 chairs and a small table, facing each other across the aisle.</li><li><strong>By class.</strong> The champagne bar is in white and gold with silk tub chairs. The club bar has leather club chairs.</li></ul>
+<div class="scroll grid"><pre>SMOKING ROOM CAR, FIRST (18 x 3 tiles)
+      0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 
+wall  ::###WWLWWWWLWWWWLWWWWLWWWWLWW####::
+z0.0  .xpp.a.T.aa.T.aa.T.aa.T.aa.T.aK..px.
+z0.5  |.p............................*...|
+z1.0  |.================================.|
+z1.5  |.....aTa..aTa..aTa..aTa..aTa......|
+z2.0  ....................................
+near  ::________________________________::</pre></div>
+<ul><li><strong>Layout.</strong> Leather club chairs in groups round smokers' stands. The humidor cabinet and the steward's counter (*).</li></ul>
+<div class="scroll grid"><pre>CARD ROOM (FIRST); GAMES CARS USE THE SAME PLAN (18 x 3 tiles)
+      0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 
+wall  ::#WWLWWWWWLWWWWWLWWWWWLWWWWWW####::
+z0.0  .x...c.....c.....c.....c....KKKKp.x.
+z0.5  |...cTc...cTc...cTc...cTc...KKKKp..|
+z1.0  |....c.....c.....c.....c...........|
+z1.5  |.================================.|
+z2.0  ..================================..
+near  ::________________________________::</pre></div>
+<ul><li><strong>Layout.</strong> Four baize tables with raised edges (fiddle rails), 4 chairs each, and a steward's counter. The walkway runs along the near side.</li></ul>
+<div class="scroll grid"><pre>LADIES&#x27; PARLOUR, FIRST (18 x 3 tiles)
+      0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 
+wall  ::#RR#WWLWWWLWWWLWWWLWWWLWWWLW####::
+z0.0  .xGG..bbb.aTa.bbb.aTa.bbb.aTa.T.p.x.
+z0.5  |..c...T.......T.......T......c....|
+z1.0  |.================================.|
+z1.5  |.....a.a..T..a.a..T..a.a..T.......|
+z2.0  ....................................
+near  ::________________________________::</pre></div>
+<ul><li><strong>Layout.</strong> An upright piano (G) at the front end, settees alternating with chair groups, and a writing desk at the rear.</li></ul>
+<h3 id="5-4-suite-block">5.4 Suite block</h3>
+<div class="scroll grid"><pre>SUITE CAR, 2 SUITES (18 x 3 tiles)
+      0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 
+wall  ::wWW##WWL##WWLWW##WWLWW##LWW##WWw::
+z0.0  .xtto#BB.Tp#bbb.TSpT.bbb#pT.BB#ottx.
+z0.5  |.tto#BB..p#.T..cp*c..T.#p..BB#ott.|
+z1.0  |.tt.dBB.a.da.a..pp..a.ad.a.BBd.tt.|
+z1.5  |.############d###d##d############.|
+z2.0  ..================================..
+near  ::________________________________::</pre></div>
+<ul><li><strong>Size.</strong> Two suites of 7.5 tiles, mirrored either side of the <strong>steward's pantry</strong> (stove, bell board, spirit kettle: *). Each suite has:<ul><li>a <strong>bath</strong> (tub across the car, WC, basin) of 1.5 tiles;</li><li>a <strong>bedroom</strong> of 3 tiles with a brass double bed across the car, a dressing table and a wardrobe;</li><li>a <strong>sitting room</strong> of 3 tiles with a settee, 2 armchairs, a tea table and a writing desk.</li></ul></li><li><strong>Corridor.</strong> It runs past both suites, since the car is a through car.</li><li><strong>Hiding.</strong> The wardrobe, the bath behind its door, and under the bed.</li></ul>
+<p>The <strong>Suite dining car</strong> uses the dining plan with armchairs and 4 tables of 4, so it has more room and fewer seats.</p>
+<div class="scroll grid"><pre>LOUNGE CAR, SUITE (18 x 3 tiles)
+      0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 
+wall  ::WWLWWWLWWWWWWWLWWWWWWWLWWWWWWWLW::
+z0.0  .xT.T.aTa.aTa.aTa.aTa.aTa.aTa.ppppx.
+z0.5  |.c.c...........................pp.|
+z1.0  |.================================.|
+z1.5  |.....aTa.aTa.aTa.aTa.aTa.aTa.p....|
+z2.0  ....................................
+near  ::________________________________::</pre></div>
+<ul><li><strong>Layout.</strong> Writing desks at the front. Six groups of 2 armchairs and a table on each side of the aisle, the back row facing you and the front row facing the windows (R14). A serving cupboard at the rear.</li></ul>
+<div class="scroll grid"><pre>LIBRARY CAR, SUITE (18 x 3 tiles)
+      0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 
+wall  ::RRWWLWWWLWWWLWWWLWWWLWWWLWWWLWRR::
+z0.0  .xRRpTp.pTp.pTp.pTp.pTp.pTp.pTp.RRx.
+z0.5  |.RR.c...c...c...c...c...c...c..RR.|
+z1.0  |.================================.|
+z1.5  |...a.a.a.a.a.a.aTa.a.a.a.a.a.a....|
+z2.0  ....................................
+near  ::________________________________::</pre></div>
+<ul><li><strong>Layout.</strong> Tall glazed bookcases at both ends, with brass book bars so the books stay in. Low bookcases under the windows with a writing desk between each pair. Reading chairs face the windows.</li></ul>
+<div class="scroll grid"><pre>BATH AND BARBER CAR, SUITE (18 x 3 tiles)
+      0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 
+wall  ::RRRRWW###ww#w##w#ww#WWLWWW#L##WW::
+z0.0  .xoa.oa.p#tt.oo#oo.tt#p....SpSpphhx.
+z0.5  |..a..a.p#tt...#...tt#p.KKK.p*pphh.|
+z1.0  |....bbb.#tt...#...tt#..........hh.|
+z1.5  |.####d######d####d######d###d##d#.|
+z2.0  ..================================..
+near  ::________________________________::</pre></div>
+<ul><li><strong>Rooms, front to rear:</strong><ul><li>the barber's shop: 2 barber chairs facing the mirror, basins, a towel warmer and a waiting bench;</li><li>two bathrooms, each with a tub across the car and a WC;</li><li>the valet's pressing room: a pressing table and a stove for the irons;</li><li>the attendant's room with the bath boiler (*);</li><li>a linen cupboard (h).</li></ul></li></ul>
+<h3 id="5-5-shared-head-end-crew">5.5 Shared, head end, crew</h3>
+<div class="scroll grid"><pre>OBSERVATION CAR (18 tiles + 1.5-tile open platform P)
+      0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9
+wall  ::RRWWW#WWLWWWWWWWLWWWWWWWLWWWWW##W#  +
+z0.0  .xT.p..#a.a.a.a.a.a.a.a.a.a.a.a....#PP+
+z0.5  |.c.p..#...........................|PP+
+z1.0  |......d===========================|P*+
+z1.5  |.pp...#a.a.a.a.a.a.a.a.a.a.a.a....|PP+
+z2.0  .......#...........................#PP+
+near  ::__________________________________  +</pre></div>
+<ul><li><strong>Forward room.</strong> A writing desk, a magazine table and the buffet cupboard.</li><li><strong>The long lounge.</strong> Wicker armchairs face each other across the aisle under big windows (sill 15 px).</li><li><strong>The rear door</strong> opens onto a <strong>1.5-tile open platform</strong> with a brass rail and a lit drumhead. It looks down the freight to the helper engine's headlamp. It is locked at lamps out.</li></ul>
+<div class="scroll grid"><pre>BAGGAGE CAR (18 x 3 tiles)
+      0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 
+wall  ::RRRRRRRRRRRRRR::::RRRRRRRRRRRRRR::
+z0.0  .xS.ppppp*pppppp....pppppppppppp.Tx.
+z0.5  |.T.pppppppppppp....pppppppppppp.c.|
+z1.0  |.================================.|
+z1.5  |.================================.|
+z2.0  ....pppppppppp........ppphpppppp....
+near  ::______________::::______________::</pre></div>
+<ul><li><strong>Layout.</strong> Double side doors 1.5 tiles wide in the middle. Trunks are tiered on racks along the back wall, with low stacks at the front. The baggage master's stove, desk and chair are at the ends.</li><li><strong>Your trunk</strong> (*) is chalked with your car and place number.</li></ul>
+<div class="scroll grid"><pre>MAIL AND SORTING CAR (18 x 3 tiles)
+      0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 
+wall  ::RRRRRRRRRRRRRRRRRRRRRRRRRR::####::
+z0.0  .x................pppppppppp*.S.T.x.
+z0.5  |..KKKKKKKKKKKKKK.pppppppppp....c..|
+z1.0  |.================================.|
+z1.5  |..hhhhhh.............pppppp.......|
+z2.0  ...hhhhhh.............pppppp........
+near  ::________________________________::</pre></div>
+<ul><li><strong>Layout.</strong> Letter cases along the back wall with the sorting table in front of them (the mail game). The pouch racks hold hanging sacks. The catcher arm is at the side door (*). The stove and the clerk's desk are at the rear.</li><li><strong>Hiding.</strong> The mail sacks.</li></ul>
+<div class="scroll grid"><pre>CREW DORMITORY CAR (18 x 3 tiles)
+      0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 
+wall  ::W#W#W#W#W#W#W#W#RRRRWWLWWW#W####::
+z0.0  .xB.B.B.B.B.B.B.B.ppppbbbb..SS.o..x.
+z0.5  |.B.B.B.B.B.B.B.B.ppppTTTT...*.....|
+z1.0  |.B.B.B.B.B.B.B.Bh....bbbb.........|
+z1.5  |.================================.|
+z2.0  ..================================..
+near  ::________________________________::</pre></div>
+<ul><li><strong>Layout.</strong> Eight bunk stacks three high across the car: 24 bunks. Lockers, a table with benches, the stove (*) and a basin.</li></ul>
+<div class="scroll grid"><pre>GUARD&#x27;S VAN (10 x 3 tiles; rear platform beyond the door)
+      0 1 2 3 4 5 6 7 8 9 
+wall  #W#L#WW##W#L#WWW####
+z0.0  Tc......SS..*.pppp..
+z0.5  ........SS....pp...|
+z1.0  ==================K|
+z1.5  BBBB...............|
+z2.0  BBBB................
+near  ____________________</pre></div>
+<ul><li><strong>Layout.</strong> The desk at the front, the stove at mid-car, the cupola ladder (*), lockers and low bunks. The handbrake wheel (K) is on the rear platform, with red marker lamps.</li></ul>
+<p><strong>Freight (kits, varied by seed as now):</strong></p>
+<div class="scroll grid"><pre>BOXCAR (9 x 3 tiles: cargo at both ends, the doorway clear)
+      0 1 2 3 4 5 6 7 8 
+wall  #######::::#######
+z0.0  ppppppp....ppppppp
+z0.5  ppppppp....ppphppp
+z1.0  ppphppp....ppppppp
+z1.5  ppppppp....ppppppp
+z2.0  ppppppp....ppppppp
+near  _______::::_______</pre></div>
+<div class="scroll grid"><pre>STOCK CAR (9 x 3 tiles; / = slatted wall, A = animals in pens)
+      0 1 2 3 4 5 6 7 8 
+wall  ///////::::///////
+z0.0  pppp...T......pppp
+z0.5  pppp..........pppp
+z1.0  pAAAAAA....AAAAAA.
+z1.5  pAAAAAA....AAAAAA.
+z2.0  pAAAAAA....AAAAAA.
+near  ///////::::///////</pre></div>
+<div class="scroll grid"><pre>REEFER (9 x 3 tiles; I = ice bunker behind a grating, R = meat rails)
+      0 1 2 3 4 5 6 7 8 
+wall  ##RRRRR::::RRRRR##
+z0.0  IIppppp....pppppII
+z0.5  II..............II
+z1.0  II..............II
+z1.5  II.pp........h..II
+z2.0  II..............II
+near  _______::::_______</pre></div>
+<ul><li><strong>Boxcars.</strong> Cargo at both ends and the doorway clear. In a stock car, the slatted walls throw stripes of daylight that flicker as trees pass (R22). The reefer has ice bunkers at the ends and meat on the rails. Hoppers, gondolas, timber flats and tank cars stay open-topped: you walk the load or the catwalk.</li></ul>
+<h2 id="6-the-look-the-luxury-ladder-and-furnitu">6. The look: the luxury ladder, and furniture that reads as railway</h2>
+<div class="scroll"><table><thead><tr><th></th><th>Third</th><th>Second</th><th>First</th><th>Suite</th></tr></thead><tbody><tr><td>Seat</td><td>slatted bench, back 22 px</td><td>padded bench with a head roll, back 26 px</td><td>buttoned armchair with armrests and a lace band, back 29 px</td><td>silk velvet settee or armchairs, fringe, gilt feet, back 31 px</td></tr><tr><td>Width per person</td><td>12 px</td><td>14 px</td><td>17 px</td><td>free</td></tr><tr><td>Floor</td><td>bare boards with grit</td><td>linoleum and a runner</td><td>patterned carpet with a border</td><td>a rug with a medallion over parquet</td></tr><tr><td>Walls</td><td>varnished matchboard</td><td>painted panels and framed views</td><td>mahogany with a highlight line, etched glass</td><td>marquetry, silk damask, gilt lines</td></tr><tr><td>Light</td><td>oil lamp with a chimney, soot on the ceiling</td><td>one gas globe</td><td>two etched gas globes</td><td>a gas chandelier with crystal drops</td></tr><tr><td>Fittings</td><td>iron, enamel notices, a tin cup on a chain</td><td>brass, a mirror, a blind with a strap</td><td>polished brass, a washstand, a bell push</td><td>gilt, silver tea things, a bed, a bath</td></tr><tr><td>Palette</td><td>6-8 browns</td><td>plus bottle green and brass</td><td>plus claret and gold</td><td>plus ivory and gold</td></tr></tbody></table></div>
+<p><strong>Piece lists (each one drawn at v4 size):</strong></p>
+<ul><li><strong>Third:</strong><ul><li>slatted double bench (iron end frame with 2 bolts showing), the facing pair making a section;</li><li>fold-down upper berth (board and 2 chains);</li><li>fold table under the window;</li><li>striped cotton berth curtain (shut, open and swaying states, day and night);</li><li>coal stove with a pipe and kettle, and a coal box;</li><li>oil bracket lamp;</li><li>slatted luggage rack;</li><li>water can with a tin cup on a chain;</li><li>spittoon;</li><li>lavatory door with a VACANT/ENGAGED slide;</li><li>2 enamel notices;</li><li>plank table, buffet stool, tavern bench, barrels, dartboard.</li></ul></li><li><strong>Second:</strong><ul><li>padded 3-seat bench;</li><li>brass rack with a string net;</li><li>mirror and 2 framed views;</li><li>gas globe sconce;</li><li>window blind with a leather strap;</li><li>fold table;</li><li>sliding door with plain glass and a number plate;</li><li>footrest bar;</li><li>bentwood dining chair;</li><li>draughts table;</li><li>newspaper rack.</li></ul></li><li><strong>First:</strong><ul><li>sofa-berth;</li><li>buttoned armchair (redrawn first: your "plush chairs" note);</li><li>washstand with a basin and mirror;</li><li>wardrobe niche;</li><li>two-globe gas lamp;</li><li>etched-glass sliding door;</li><li>bell push;</li><li>footstool;</li><li>leather club chair;</li><li>smokers' stand;</li><li>humidor;</li><li>baize card table with a fiddle rail;</li><li>settee;</li><li>upright piano;</li><li>writing desk;</li><li>upholstered dining chair.</li></ul></li><li><strong>Suite:</strong><ul><li>brass double bed;</li><li>dressing table with a triple mirror;</li><li>claw-foot bath;</li><li>WC with a mahogany seat;</li><li>silk velvet settee and armchairs;</li><li>tea table with a silver service;</li><li>gas chandelier;</li><li>velvet drapes;</li><li>rug;</li><li>potted palm;</li><li>bracket clock;</li><li>writing desk with a stationery rack;</li><li>glazed bookcase with book bars;</li><li>barber chair;</li><li>champagne tub chair.</li></ul></li><li><strong>Service (all classes):</strong><ul><li>kitchen range;</li><li>twin sinks;</li><li>icebox;</li><li>dish rack;</li><li>coffee urn;</li><li>back bar with a bottle rail;</li><li>bar counter with a foot rail;</li><li>bolted pedestal stool;</li><li>letter case;</li><li>sorting table;</li><li>pouch rack;</li><li>bunk stack;</li><li>crew locker;</li><li>guard's desk;</li><li>handbrake wheel.</li></ul></li></ul>
+<p><strong>What makes a piece read as railway</strong> (each piece passes at least 3):</p>
+<ol><li>It shows how it is fixed: an iron frame, a pedestal, or a wall bracket. Only the lounge, observation and Suite chairs move, as real ones did.</li><li>Something stops it spilling: a fiddle rail, book bars, a bottle rail, a rack net, door hooks.</li><li>It is narrower than house furniture (seat widths above) and has rounded corners.</li><li>It belongs to the car: number plates, enamel notices, window straps and blinds, the heating pipe.</li><li>It moves with the train: hanging parts swing and cups rattle.</li></ol>
+<p><strong>Judging.</strong></p>
+<ul><li>Each class is checked with a blind 64 x 64 crop test: the critic must name the class of 4 crops out of 4.</li><li>The plateau rule stands: stuck at 5 to 5.5, lock the best and move on.</li></ul>
+<h2 id="7-moving-scenery-in-every-window">7. Moving scenery in every window</h2>
+<ul><li><strong>The bug, found.</strong><ul><li>The glass finder in <code>n9day.js</code> only accepts panes that end above 80 px.</li><li>The observation car's four big panes end at 87 px, so they get no scenery.</li><li>Most of the lounge's big window fails its colour test.</li><li><strong>Fix:</strong> every shell lists its window panes as data, and a test fails any shell whose glass is not covered (R40).</li></ul></li><li><strong>Five layers per window,</strong> at speeds set by distance (R32). At 55 km/h:<ul><li>near poles and fences at 270 px/s (a pole flicks across a pane in 0.3 s);</li><li>trees at 27 px/s;</li><li>ridges at 2.7 px/s;</li><li>clouds almost still;</li><li>rain or snow at the glass.</li><li>Today's near layer runs about 4 times too slow, which is why the train feels slow.</li></ul></li><li><strong>One route strip per day.</strong> It is measured in kilometres, with stations, the viaduct, the tunnel and the bridge placed by hand. Every window reads the same strip, so a landmark passes the cab first and the observation car about 1.1 km later. Stations stop all of it.</li><li><strong>By day.</strong><ul><li>Window light lies on the floor and slides along it on curves.</li><li>Passing poles and trees flicker across the light.</li><li>Bridges strobe dark bars across the room 4 times a second.</li><li>Tunnels black the windows in 0.2 s, and smoke hazes the front cars.</li></ul></li><li><strong>By night.</strong><ul><li>The glass shows reflections of the lit lamps and the corridor behind you (the ghoul can show up there).</li><li>Farm windows, signal lamps and level-crossing lamps pass outside.</li><li>A moonlit ridge shows when the moon is up.</li><li>Engine sparks pass the front cars on grades.</li><li>Snow shows where the window light falls on it.</li></ul></li></ul>
+<h2 id="8-sitting-on-every-seat">8. Sitting on every seat</h2>
+<ul><li><strong>Every seat piece lists its sit points:</strong><ul><li>benches, 2 or 3 points;</li><li>armchairs, stools, barber chairs and the piano bench, 1;</li><li>settees, 3;</li><li>berths and bunks, 1 "lie" point.</li></ul></li><li><strong>It uses the valley's sit system (#205):</strong> walk up, press use, sit.</li><li><strong>Poses by class.</strong> Upright on benches, leaning back in armchairs, perched on stools.</li><li><strong>Seats do something.</strong><ul><li>Sitting at a table opens its game or meal.</li><li>Lying in your own berth sleeps.</li><li>Any curtained berth hides.</li></ul></li><li><strong>At night:</strong><ul><li>standing still creaks the boards now and then (noise 2);</li><li>sitting still makes no noise and is harder to see in the dark (the ghoul's dark sight is half a tile shorter);</li><li>fear still rises while you sit, more slowly than when hidden.</li></ul></li><li><strong>Test:</strong> the number of sit points equals the number of seats, car by car, for all 190 cars. No seat is decorative.</li></ul>
+<h2 id="9-cutscenes-approach-boarding-stepping-d">9. Cutscenes (approach, boarding, stepping down)</h2>
+<p>They are made to the same standard as the story cutscenes (#210). Each is about 40-50 s and can be skipped.</p>
+<p><strong>Approach (Marrow Halt, 02:00).</strong></p>
+<ol><li>The lamp on its post, the wind.</li><li>A far whistle, and the rails start to hum before anything shows.</li><li>The headlamp on the rim curve.</li><li>The engine passes the platform with <strong>steam hissing low across the boards</strong> and the brakes squealing.</li><li>Lit cars, then dark freight, go on passing for longer than feels right.</li><li>It stops. <strong>A clank runs away down the train into the dark</strong> as the couplings close up.</li><li>The air pump panting, then quiet.</li></ol>
+<p><strong>Boarding.</strong></p>
+<ol><li>A door opens. Emmanuel steps down with a lantern and sets the step box.</li><li>Rook punches your name into the ticket.</li><li>Your tools go into your trunk, which is chalked "Car 13 / 197" and carried forward.</li><li>You climb the steps, and the door shuts.</li><li>The guard's green lamp, then <strong>two short blasts</strong>.</li><li><strong>The clank runs from front to rear</strong> as the slack pulls out, and the platform lamp slides away in the window.</li></ol>
+<p><strong>Stepping down (Day 7, first light).</strong></p>
+<ol><li>Grey light. The train slows and the clank runs in.</li><li>Rook's waybill close-up (built).</li><li>The step box. Your trunk is handed down and your things come back.</li><li>The train pulls out: the long train passes, then the guard's van's red lamps go off into the dark.</li><li>Silence. The halt's lamp goes out on its own.</li></ol>
+<h2 id="10-the-outside-matches-the-inside">10. The outside matches the inside</h2>
+<ul><li><strong>Each car's side view is drawn from its own floor plan.</strong><ul><li>Windows sit where the compartments are, with the corridor windows on the other side.</li><li>Doors are at the vestibules, and the car number is at both ends.</li></ul></li><li><strong>One Company livery, with the class shown in the lining:</strong><ul><li>Suite: double gold lining and a crest;</li><li>First: single gold;</li><li>Second: yellow;</li><li>Third: plain.</li><li>The class numeral is on the doors.</li></ul></li><li><strong>Bogies.</strong> The Suite and First ride on 6-wheel bogies; Second and Third on 4-wheel bogies.</li><li><strong>Other details.</strong> Clerestory roofs and bellows gangways.</li><li><strong>At night.</strong><ul><li>Lit windows follow each car's real lamps; after lamps out, the train is dark but for the cab.</li><li>Steam is lit by the firebox.</li><li>The guard's van shows red marker lamps.</li></ul></li><li><strong>Moving.</strong> The wheels turn and the rods move; at speed they blur.</li><li><strong>Its first test is the approach cutscene</strong> (the train passing the platform). It waits until the interiors are done (your rule).</li></ul>
+<h2 id="11-the-gameplay-loop">11. The gameplay loop</h2>
+<h3 id="11-1-a-day-fun-with-real-choices">11.1 A day: fun, with real choices</h3>
+<p>There are about 15 things on offer and time for about 6 to 8 (R45). Each pays coins, friendship, night supplies or clues. Everything costs energy; meals and naps restore it.</p>
+<div class="scroll"><table><thead><tr><th>Train time</th><th>What's on</th><th>Pays</th></tr></thead><tbody><tr><td>05:30-06:30</td><td><strong>Signs of last night.</strong> Forced doors, snuffed lamps, the spot that caught you, scratched hiding places. <strong>Shoe round job.</strong></td><td>clues; 6 coins</td></tr><tr><td>06:30-07:00</td><td>Wake bell; the buffet opens; roll call, where Rook names the missing and lies</td><td>story</td></tr><tr><td>07:00-08:30</td><td><strong>Galley prep</strong> with Bastien (the cooking game) or breakfast</td><td>8 coins and a hot meal; energy</td></tr><tr><td>08:30-11:00</td><td><strong>Cards, dice and draughts</strong> in your games car; <strong>mail sorting</strong> (09:00-10:00); the <strong>luggage job</strong> (stacking game, and you can reach your trunk); <strong>errands for passengers</strong>; <strong>scouting</strong>: walk your block and pin hiding places on the map with a quality mark</td><td>coins; friends; night prep</td></tr><tr><td>about 11:00</td><td><strong>The station stop</strong> (20 min to 2 h, by day): fishing, foraging, vendors for oil, food and bandages, a walk on the platform; market days</td><td>food, fish, supplies</td></tr><tr><td>12:30-14:00</td><td>Luncheon; the <strong>tray walk job</strong>: carry trays through moving cars, where curves and bridges make you spill</td><td>8 coins plus tips by class</td></tr><tr><td>14:00-15:00</td><td>Quiet hour: <strong>read</strong> in the library or reading car (clues), <strong>sketch the view</strong> (postcards), <strong>nap</strong></td><td>clues; energy</td></tr><tr><td>15:00</td><td><strong>Rook's draughts.</strong> Beat him and he tells you one true thing about tonight.</td><td>a night hint</td></tr><tr><td>15:30</td><td>The tea trolley; gossip</td><td>a hint about tonight's twist</td></tr><tr><td>16:00-18:00</td><td><strong>Prepare:</strong> craft <strong>door wedges</strong> (offcuts from the baggage car); make <strong>lure lamps</strong> (tin, wick and oil); <strong>oil hinges</strong> (a door stays silent tonight); buy or swap <strong>keys</strong>; fill your <strong>oil flask</strong> at the oil store; <strong>stock your coal box</strong>; leave a lit lamp in a far car as a decoy; plan a route</td><td>night supplies</td></tr><tr><td>18:00-20:00</td><td>Car lamps lit; the dinner sittings; the <strong>galley job</strong>, which pays best</td><td>12 coins; energy</td></tr><tr><td>20:00-21:00</td><td>The tavern or bar: cards for stakes, the piano (rhythm game), rumours</td><td>coins; friends; hints</td></tr><tr><td>21:00-22:00</td><td>Curfew bell; the barriers lock at 21:30; last prep: bank the stove, set wedges, place the lure lamp</td><td></td></tr><tr><td>22:00</td><td>Lamps out: the night</td><td></td></tr></tbody></table></div>
+<p><strong>Friends.</strong> Raise a passenger to friendship 3 and, once a night, their door opens to your knock and they hold it for 20 s. Some will create a distraction for you, at a risk to themselves.</p>
+<h3 id="11-2-nights-you-can-t-just-hide">11.2 Nights: you can't just hide</h3>
+<p><strong>Rules for every night:</strong></p>
+<ol><li><strong>Fear builds while you hide</strong>: 1.5 a second, and faster in the dark. At 100 you break cover with a gasp the ghoul can hear. Hiding buys 45 to 65 seconds.</li><li><strong>Hiding places wear out.</strong> Use one twice in a night and it gets checked first. Get caught in one and it is broken for the rest of the trip: the curtain torn, the locker forced.</li><li><strong>Your lantern oil lasts about 6 minutes.</strong> The oil store is in your block's hub, 2 to 9 cars away.</li><li><strong>Your car's stove dies unless fed.</strong> When it's cold, keeping still drains energy, while moving keeps you warm.</li><li><strong>The train tells you when to move.</strong> Bridges, curves and tunnels drown your steps; at stops, every step carries twice as far.</li><li><strong>Dawn gate.</strong> <strong>Dawn only comes when the night's key task is done.</strong> At 05:29 the clock holds and the ghoul grows bolder each minute until you finish (open question 5).</li><li><strong>A director</strong> sends the ghoul 2 to 4 cars away for 40 to 90 s after a close call, so there are quiet stretches to work in. The ghoul itself still never cheats.</li><li><strong>A smell line</strong> ("wet earth and old pennies") warns you, at most once a minute, when it is within 2 cars.</li></ol>
+<p><strong>The six nights.</strong> These are the built nights, with the tasks added. The places are given for the Third block; other blocks have the same points in their own hub and pantries.</p>
+<div class="scroll"><table><thead><tr><th>Night</th><th>Key task (unlocks dawn)</th><th>What else pulls you out</th><th>Twist (as designed)</th><th>Reward for doing more</th></tr></thead><tbody><tr><td>1 Lights Out</td><td>Fetch the guard's key ring from the dining-car floor and hang it in the porter's cubby before 01:00</td><td>Lamps die car by car; your oil runs low</td><td>It is shown once, far off; no tricks</td><td>Gedge's notebook (a clue); the keys open the barrier by day</td></tr><tr><td>2 The Knock</td><td>Feed your car's stove at 23:30, 01:30 and 03:30 (the plains freeze)</td><td>The oil flask is half full; the oil store is 3+ cars away</td><td>False knocks; it starts behind you; habits switch on</td><td>Hargis's note under his door (a clue); a spare flask</td></tr><tr><td>3 The Long Tunnel</td><td>Shut your block's roof vents before 00:30, or smoke fills the front cars (it drains health, and you cough)</td><td>The smoke itself; the service passages open</td><td>In the tunnel nobody can hear: it moves, and so can you</td><td>The tavern cellar key (spare coal for Nights 4-6)</td></tr><tr><td>4 The Unlit Halt</td><td>Shut and latch every platform-side door in your block before the whistle at 01:18, or the train can't leave</td><td>A friend is hurt; bring a bandage from the medicine chest</td><td>The platform is a route outside the train; Horace walks off</td><td>Horace's cap (a clue); the halt lamp's oil</td></tr><tr><td>5 The Rounds</td><td>Be in your own berth each time Rook punches your car (23:00, 01:00, 03:00). Miss one and you're marked "not aboard".</td><td>Stove, oil, and Odile (saved by day)</td><td>The ghoul follows two doors behind Rook</td><td>Odile lives (if saved by day); Stroud's manifest page</td></tr><tr><td>6 The Last Night</td><td>Reach the cab (tonight the guard's keys open every barrier forward) and keep its fire alive: coal from the tender every 90 s</td><td>It starts at your own door; your berth is gone</td><td>The tail of the train uncouples at 03:00</td><td>Lure it into the tail first and gain 75 min of peace; Ruby lives (if saved by day)</td></tr></tbody></table></div>
+<p><strong>Day prep that changes each night:</strong></p>
+<div class="scroll"><table><thead><tr><th>Night</th><th>What day prep helps</th></tr></thead><tbody><tr><td>1</td><td>Scouting the route to the dining car</td></tr><tr><td>2</td><td>A stocked coal box; oiled hinges on the way to the stove</td></tr><tr><td>3</td><td>Knowing where the vents are, from the library's railway book</td></tr><tr><td>4</td><td>Bandages bought at Fallow Cross; a friend at 3</td></tr><tr><td>5</td><td>Wedges on the doors Rook doesn't open</td></tr><tr><td>6</td><td>A lure lamp already in the guard's van</td></tr></tbody></table></div>
+<p><strong>Testing for fun.</strong> Each night is played 3 times by a tester with no notes. Targets:</p>
+<ul><li>hidden for under 35% of the night;</li><li>0 to 2 deaths the first time through Nights 1 to 3;</li><li>the key task found without a hint.</li></ul>
+<h2 id="12-what-we-keep-and-what-we-throw-away">12. What we keep and what we throw away</h2>
+<p><strong>Keep (the systems work):</strong></p>
+<ul><li><strong>n9trip.js:</strong> the trip state, the train clock, days and nights, the held valley, checkpoints and saves.</li><li><strong>Baggage and inventory:</strong> stowing on boarding, the normal inventory, the narrow night panel (your rulings).</li><li><strong>n9ghoul.js:</strong> the ghoul's mind (perception, memory, search, choices, tricks, the fairness trap, the per-night levels). It gets a new car graph built from the floor plans, plus the director.</li><li><strong>n9night.js:</strong> hiding, lamps, steam cocks, bolts, the whistle, bandages, the catch and death, dawn.</li><li><strong>n9day.js:</strong> the timetable, eating, the crew walking their rounds.</li><li><strong>n9consist.js, the kit composer:</strong> the unit list, cars made on demand, seeded detail variation, the no-two-match test, quick travel by day, the curfew chain, and the all-classes test switch.</li><li><strong>Locked art:</strong> the ghoul's art, your held and dragged poses, the ticket picture (new text), the 32 px icons.</li></ul>
+<p><strong>Rewrite:</strong></p>
+<ul><li>the slot plans (<code>N9C_PLAN</code>), which become the grid floor plans above;</li><li>the separate cabin rooms, which become one-room cutaway cars;</li><li>the window finder, which becomes window data;</li><li>the scenery, which becomes layers plus the route strip.</li></ul>
+<p><strong>Throw away:</strong></p>
+<ul><li>every current passenger car shell (wrong floor depth, unplanned layout);</li><li>all current passenger furniture, including the plush chairs;</li><li>the placeholder freight shells.</li></ul>
+<p><strong>Judge, and keep only if they pass:</strong></p>
+<ul><li>the freight cargo pieces (crates, sacks, barrels, coffins, hay, ice, logs);</li><li>the buffet counter and the tea trolley.</li></ul>
+<h2 id="13-build-order">13. Build order</h2>
+<p>Every batch ends with stills (1x and 2x, day and night) and GIFs, shown to you. Judging is one critic round against the batch's checklist; lock after round 2, or at a 5 to 5.5 plateau.</p>
+<div class="scroll"><table><thead><tr><th>#</th><th>Batch</th><th>Judged by</th><th>Size</th></tr></thead><tbody><tr><td>B0</td><td><strong>Foundations, no art:</strong> the floor-plan data format; a shell maker (walls, windows as data, vestibules, clerestory); the scenery layers and route strip; numbering; sit points</td><td><strong>GIF:</strong> a grey-box Third coach with windows scrolling by day, night and in a tunnel, and sitting. <strong>Tests:</strong> the walkway test, the number test, the window test</td><td>M, about 6 h</td></tr><tr><td>B1</td><td><strong>Third coaches</strong>, open and compartment: 2 shells and about 12 pieces</td><td>Blind class-crop test; sketch matches build; walk-and-sit GIF</td><td>L, about 8 h</td></tr><tr><td>B2</td><td><strong>Third dining (buffet), tavern, games, and the observation car</strong> with its platform</td><td>Windows move in all of them (bug gone); GIF from the platform</td><td>L, about 8 h</td></tr><tr><td>B3</td><td><strong>Third block playable:</strong> the day's jobs and games in these cars; Nights 1-2 with the new rules; the ghoul graph from the floor plans; the director</td><td><strong>You play it.</strong> The fun test (under 35% hidden).</td><td>L, about 9 h</td></tr><tr><td>B4</td><td><strong>Second block:</strong> coach, dining, bar, games and reading</td><td>crop test; sit test</td><td>M-L, about 7 h</td></tr><tr><td>B5</td><td><strong>First block:</strong> sleeper, dining, club bar, smoking, cards, parlour (plush and club chairs first)</td><td>crop test; your chair check</td><td>L, about 8 h</td></tr><tr><td>B6</td><td><strong>Suite block:</strong> Suite car, dining, champagne bar, lounge, library, bath and barber</td><td>crop test</td><td>L, about 9 h</td></tr><tr><td>B7</td><td><strong>Head end:</strong> cab, tender, baggage, mail, crew dormitory</td><td>mail-game GIF</td><td>M, about 5 h</td></tr><tr><td>B8</td><td><strong>Nights 3-6</strong>, the rescues and rewards, the Day 4 upgrade into Second</td><td>fun test per night</td><td>L, about 8 h</td></tr><tr><td>B9</td><td><strong>Cutscenes:</strong> approach, boarding, stepping down</td><td>video GIFs</td><td>M, about 5 h</td></tr><tr><td>B10</td><td><strong>Freight kits and the guard's van</strong></td><td>10-car GIF walk</td><td>L, about 8 h</td></tr><tr><td>B11</td><td><strong>The outside of all 190 cars</strong>, drawn from the floor plans</td><td>the passing-train GIF</td><td>L, about 8 h</td></tr><tr><td>B12</td><td>Whole-train test, tidy and release</td><td>full tests and smoke test</td><td>S-M, about 3 h</td></tr></tbody></table></div>
+<p><strong>Total:</strong> about 90 to 100 agent hours. At last week's pace that is roughly 2 to 3 weekly limits. B0 to B3 (a playable Third block) fit in about one.</p>
+<h2 id="14-hard-limits-unchanged">14. Hard limits (unchanged)</h2>
+<ul><li>No outside art, traced or otherwise.</li><li>Nothing sexual.</li><li>No child aboard, and nothing tied to a child in any gore picture.</li><li>Adult victims only, dressed in every frame.</li><li>No real people or places; every name is original.</li><li>The Tithe stays offscreen and implied.</li><li>The ghoul is never seen or heard by day; only its signs are.</li></ul>
+<h2 id="15-open-questions-each-with-my-recommend">15. Open questions (each with my recommendation)</h2>
+<ol><li><strong>Reverse the class order?</strong> Third right behind the mail car, then Second, First and Suite, with the observation car last of the passenger cars, as real trains ran. <strong>Recommend: yes.</strong></li><li><strong>One-room cutaway cars?</strong> You would see into every compartment through low cut walls, instead of each cabin being a separate room behind a door. Real proportions fit, and the ghoul is visible in the corridor while you hide. <strong>Recommend: yes.</strong></li><li><strong>Walkways 0.75 tile, about 1.6 times a real corridor,</strong> so you and the ghoul pass easily? A strictly real corridor (0.45 tile) is too tight to play. <strong>Recommend: 0.75.</strong></li><li><strong>One running number for every place on the train</strong> (Third 1-480, Second 481-582, First 583-667, Suites 668-699), with your berth becoming 197? <strong>Recommend: yes.</strong></li><li><strong>Dawn gate:</strong> a night ends only when its key task is done? <strong>Recommend: yes</strong>, with a safety net: after 2 deaths in the same night, the task's place is marked on your map.</li><li><strong>Third block first, as a playable day and night (B0-B3),</strong> before the other classes are drawn? <strong>Recommend: yes.</strong> You test the fun early, and we fix it before repeating it 4 times.</li></ol>
+<p class="foot">Draft v6. Research: about 30 sources on real trains of about 1905, 2D train games and horror design, turned into 48 checkable rules. Sizes use the game's scale: 1 tile = 1.24 m, the player is 1.75 m.</p>
+</div></section>
+<script>{
+const B=[["Head end",5,"#8a7f73"],["Third",21,"#b0793f"],["Second",20,"#2f6b3a"],["First",22,"#8c2433"],["Suite",21,"#d9a441"],["Observation",1,"#6fa3c7"],["Freight, helpers, guard's van",100,"#4a4f57"]];
+const marks={91:"helper",115:"lair",140:"helper",155:"hearse",175:"props",190:"guard"};
+const el=document.getElementById("train");
+document.getElementById("legend").innerHTML=B.map(b=>`<span><i style="background:${b[2]}"></i>${b[0]}: ${b[1]}</span>`).join("");
+function draw(){const W=el.clientWidth,H=el.clientHeight,pad=4,cw=(W-pad*2)/190;let x=pad,car=0,s="";
+ for(const [name,n,c] of B){const x0=x;for(let k=0;k<n;k++){car++;const big=car<=90;const h=big?34:26,y=46+(big?0:8);s+=`<rect x="${(x+0.6).toFixed(1)}" y="${y}" width="${Math.max(cw-1.2,.8).toFixed(1)}" height="${h}" rx="1" fill="${c}"/>`;
+  if(marks[car])s+=`<line x1="${(x+cw/2).toFixed(1)}" x2="${(x+cw/2).toFixed(1)}" y1="${y+h+2}" y2="${y+h+12}" stroke="#e8dccb" stroke-width="1"/><text x="${(x+cw/2).toFixed(1)}" y="${y+h+25}" font-size="12.5" text-anchor="middle" fill="#e8dccb">${marks[car]}</text>`;x+=cw;}
+  if(n>=5)s+=`<text x="${(x0+(x-x0)/2).toFixed(1)}" y="36" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">${name}</text>`;}
+ s+=`<line x1="${pad}" x2="${W-pad}" y1="82" y2="82" stroke="#e8dccb" stroke-opacity=".35"/>`;
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-label="The 190-car train by class block">${s}</svg>`;}
+const ro=new ResizeObserver(draw);ro.observe(el);draw();
+}</script>
+</body></html>

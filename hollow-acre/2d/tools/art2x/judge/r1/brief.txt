@@ -1,0 +1,25 @@
+Judge brief, art standard 2x, round 1 (the player character)
+
+Judge against: hollow-acre/2d/tools/art2x/STANDARD.md (read it first, section 11 is the checklist).
+
+Images (a = one version, b = the other; judge blind on what you see):
+  a_day_3x.png / b_day_3x.png      three looks, one row each: columns idle S, W, N, E, then walk W frames 0-3
+                                   row 1 plaid shirt + jeans, row 2 crop top + short shorts, row 3 faux hawk + tee
+  a_night_3x.png / b_night_3x.png  the same rows under the game's night grade: moonlight only, then a lamp at the left
+  b_bases_3x.png                   b only: the two base bodies (female, male) in the plain base layer
+  *_1x.png                         the same sheets at the size they appear on screen (a's pixels are doubled so both
+                                   are the same on-screen size; b is drawn at twice the pixel density)
+
+Questions:
+1. Score a and b out of 10 each, and score b against the 10 points of the STANDARD.md checklist (0-2 each).
+2. Is b CLEARLY better than a? Yes or no, and why, in two lines.
+3. Does b keep a similar character model shape to a (the head about as tall as the body, the same chibi silhouette)?
+4. Accessory rule: is the faux hawk (row 3) drawn and turned correctly in every facing, its locks leading the way he faces?
+5. Anti-flicker: step through b's walk frames. Do any pixels on skin, hair or the shirt pattern jump between frames?
+6. Is b at a detail level similar to Sun Haven's, AND clearly not a copy of any reference sprite? (No reference images
+   could be downloaded here: the network blocks the store, wiki and sprite archives, so answer from what you know of
+   that game's published look.)
+7. The one first fix that would raise b the most, then any blocking points (things that must change before b can
+   replace a).
+
+Keep it short: scores, yes/no, the first fix, the blocking points.

@@ -1,0 +1,47 @@
+Judge brief, rollout phase 1b HAIR, batch 1, round 1: the first ten hairstyles at 2x, fitted to both locked 1a bodies
+(male and female). Judge against hollow-acre/2d/tools/art2x/STANDARD.md (sections 2, 3, 6, 7 and 9 matter most).
+Every image is an in-game capture (?hd=1): the game composes the 2x base body and the 2x hair layer, recolours them and
+draws them. No clothes are worn, so the hair is judged on the bare body. Today's 1x hair is shown only for the comparison.
+
+The ten styles, in the character creator's order: short ("Swept", the default), crop ("Short & neat"), sidepart, bangs
+("Fringe"), shaggy, spiky, buzz ("Buzzed"), mohawk, topknot, curly.
+
+FIRST, before the checklist: a COLD READ of every style on each body, with an APPARENT AGE for each figure. Anything that
+reads under 18 is BLOCKING (STANDARD 2). Say which styles make the figure read younger, if any.
+
+How the hair is made (so you can judge the right things):
+- One drawing per style, body and facing (S, W, N; E is W's shape mirrored and lit again from the top left). Each frame of
+  every clip pastes that one block on the face's whole-pixel place, so the hair cannot drift or flicker against the face.
+- Asymmetric styles keep their side: Swept parts on the wearer's right, the side part on the wearer's left (seen side on
+  only from W). The mohawk's locks lean forward (tips over the brow, a slope behind).
+- The hair is cut where the frame puts a body part in front (a hand at the face, raised arms), and lies behind the body
+  where it should (the back of a jaw-length cut, seen beside the neck).
+- Colours are the hair slot's ramp only (plus the skin slot for the hair's shadow on the forehead), so every colour swatch
+  and every second-colour dye recolours it.
+
+Files (m = male body, f = female body):
+  styles_<m|f>_1x.png               every style, idle S W N E, at the game's size
+  styles_<m|f>_3x_a.png / _b.png    the heads at 3x
+  today_vs_new_<m|f>_2x_a/_b.png    today's 1x hair (doubled) beside the new
+  walk_<m|f>_1x.png                 every style's walk, rows N W S E, frames 0-8
+  strip_walk_<m|f>_3x.png           frame-by-frame walk strips (W and S) for short, bangs and curly: score the flicker
+  hoe_<m|f>_1x.png, axe_<m|f>_1x.png  the hoe and axe swings (the head crouches and turns; the hair must stay on it)
+  axe_<m|f>_short_2x.png            one axe swing larger
+  day_night_<m|f>_1x/_2x.png        the world by day and at night (the game's night grade and the carried lantern)
+  colours_<m|f>_<style>_2x.png      all 14 creator hair colours
+  dyes_<m|f>_<style>_2x.png         all 8 second-colour dyes (tips, ombre, roots, streak, highlights, under, split, fringe)
+  world_*.png                       desktop and phone frames
+
+Checklist (score each 0-2, then the 0-10 overall, per body if they differ):
+ 1. Detail and finish: clumps of hair with a shine arc, clean clusters, no noise.
+ 2. Age: every style on both bodies reads 18+; the hair never makes an adult look like a child.
+ 3. Palette and values: the hair separates from skin by day and at night; all colours and dyes render cleanly.
+ 4. Outline: dark warm outline, lighter on the lit top-left edges; no doll lines between locks.
+ 5. Light: one light from the top left in every facing (E is not a flipped W).
+ 6. Anti-flicker: hair locked to the head through walk, tools, hurt and sit; no lone pixels.
+ 7. Turned correctly: each style's side, part and lean right in S, W, N and E; one length in every view.
+ 8. Silhouettes: the ten styles are distinct at 1x (not look-alikes); each style reads as what it is called.
+ 9. Night: hair, skin and body stay apart in value.
+10. Identity and taste: our own run-down horror farm look, not a copy of any game.
+
+Then: anything BLOCKING, the one first fix, and per-style notes for the weakest three. Keep it short.

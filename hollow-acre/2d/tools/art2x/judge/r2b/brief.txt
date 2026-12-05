@@ -1,0 +1,23 @@
+Judge brief, art standard 2x, round 2b (a short fix pass on the player; b only)
+
+FIRST, a cold read of b_day_1x.png and b_bases_1x.png before reading anything else: one line per figure and its
+APPARENT AGE in years. Anything that reads under 18 is blocking.
+
+Images:
+  b_day_1x.png / b_day_3x.png      three rows: columns idle S, W, N, E, then walk W frames 0-3
+                                   row 1 plaid shirt + jeans, row 2 crop top + short shorts, row 3 faux hawk + tee
+  b_night_1x.png / b_night_3x.png  each row under the game's night grade: moonlight only, then a lamp at the left
+  b_bases_1x.png / b_bases_3x.png  the two base bodies (female, male) in the plain base layer
+Standard: hollow-acre/2d/tools/art2x/STANDARD.md
+
+Then answer yes or no for each round-2 point, with one line of why:
+1. The male head reads adult (25+): a square jaw tapering to a 10 px chin, a cheekbone shadow on the shaded side,
+   thick straight brows, stubble as one soft shade along the jaw, 2-3 px of neck, the skull narrower than the shoulders.
+2. His tee is two steps darker than his skin, and under moonlight his tee, arms and face stay apart.
+3. The short shorts read as shorts, not a skirt: a split at the crotch, two leg openings, a hem on each.
+4. The crop top reads as fabric (plain weave), with no mottling and no dark blot on the chest.
+5. On the walk's passing frames (columns 6 and 8) the feet no longer stack.
+6. The faux hawk's side crest (row 3, columns 2, 4-8) is one swept ridge leaning the way he faces, not a crown or comb.
+7. The bald base's back view (b_bases, column 3) has no hard diagonal split across the skull.
+
+Then: a score out of 10, anything still blocking, and the one first fix if there is one. Keep it short.

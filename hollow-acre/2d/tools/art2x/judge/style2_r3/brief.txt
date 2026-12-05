@@ -1,0 +1,59 @@
+Judge brief, STYLE 2 sample, round 3: the player redrawn in a chibi-leaning style (the owner's decision, Dec 5: toward Sun Haven's
+feel, in our own designs). Judge against hollow-acre/2d/tools/art2x/STANDARD.md, section 2b (style 2, updated with the owner's
+ruling) and section 8 (animation). The sample is drawn in code by tools/art2x/style2x.py, at the game's 2x frame (96x128, feet on
+row 121), but it is NOT in the game yet: no in-game captures this round.
+
+The owner's ruling (STANDARD 2b, item 1): round 1's shapes ARE the design. Shown round 1 and the "older" round 2, the owner said:
+"This is ugly, this was the good one" and "They look like young adults. You're mistaking size for child, and the cute design,
+because it's a pixel game; it's meant to look like that." So round 3 keeps round 1's head, face, hair, body shape and proportions
+exactly (r1_vs_r3_3x.png shows them side by side). Do NOT judge age from head size, roundness or cuteness (2b, item 2); do check
+that the clothing stays modest (2b, item 3: her crop top is round 1's, no deeper neckline) and the usual craft points.
+
+Round 3 changed only, within round 1's shapes:
+- Eyes: the glint is 2 px (it was 1); in profile it sits inside the iris (beside the white it vanished). Her lash flick at each
+  outer corner is one pixel longer.
+- Hair: one broad shine band on the crown's upper left (core two steps up, edges one).
+- Light from the top left, no pillow shading: the face keeps the left cheek in the light and turns away on the right (round 1's
+  lower face was shaded on both sides); the torso is a volume lit on the left shoulder, turning away on the right.
+- Cloth: folds locked to the torso (pulls from the armpits with a lit ridge, the chest's lower edge, the tee bloused over the
+  belt, a ribbed collar, sleeve hems); cloth may now catch a highlight step.
+- His tee is a deep pine green, well under his orange hair in value (round 1's mustard tee merged with the hair in greyscale; mean
+  luma now about 50 for the tee against 100-113 for the hair).
+- A slightly bolder outline: the silhouette's outline is doubled on the shadow side (right and below), never closing a 1 px gap
+  and never below the soles.
+- The walk: the two contact frames mirror (the same foot and hand reach); the planted foot moves back 6 px a frame (contact -6,
+  passing 0, toe-off +6 from the mid-hip), the ground's speed. The walk GIF now carries the sprite over still ground at that speed,
+  so a planted foot can be seen to stay put from contact to toe-off.
+- The axe swing (7 frames, 100/120/170/60/50/150/130 ms): frame 2 (held) is a true overhead wind-up (hands above the head, the
+  axe head up behind the hair, the haft tilted back past vertical, the body stretched tall; the raised arms pass behind the big
+  head so only the hands show above it); frame 3 is the vertical pass; frame 4 the fall (level); frame 5 the impact, the edge
+  biting the stump's TOP rim (about 11 px higher than round 2); the head pitches toward the target on frames 4-5 (and eases back
+  on 6); frame 6 recovers.
+
+FIRST: a cold read of each figure (no age call from head size or cuteness: see above), then the checklist.
+
+Files:
+  r1_vs_r3_3x.png                     round 1 beside round 3, idle S and W, all three looks: the shapes are unchanged
+  today_vs_new_1x.png / _2x.png       TODAY (the locked 1a body with today's 2x hair, no clothes) beside the NEW sample, S W N E
+  sample_1x.png / sample_3x.png       the three sample looks: him (tee, jeans, Swept), her (plaid shirt, jeans, bob), her (crop top,
+                                      shorts, bob): idle S W N E, then the NEW walk W frames 0-3
+  heads_4x.png                        the heads close up
+  NEW_*_walk_W.gif                    the new walk: 4 frames at 125 ms, carried over still ground at the stride's speed
+  NEW_*_axe_W.gif, *_axe_W_2x.png     the new axe swing, 7 frames; a stump on the next square (for judging only)
+  TODAY_*_W.gif                       today's walk and axe swing in the game (1a lock), for the motion comparison
+A three-way sheet with a reference sprite at the same scale exists in the scratchpad only (never in the repo):
+  /tmp/claude-0/s/888419612130/scratchpad/style2/three_way_r3_3x.png   (today | new | reference) - for feel and scale, not for copying
+
+Checklist (0-2 each, then 0-10 overall):
+ 1. Style: reads as the chibi-leaning look asked for (big head, big eyes, bold outline, saturated, crisp shine)?
+ 2. Round 1's shapes kept exactly (r1_vs_r3); the clothing modest (2b, item 3)?
+ 3. Palette: saturated but dark autumn; hair, skin and clothes apart in value (his hair against his tee).
+ 4. Outline: bold, dark, all round; inner lines where parts overlap.
+ 5. Light: one light from the top left in every facing (E not a flipped W); no pillow shading on faces or cloth.
+ 6. Faces: expressive, readable at 1x, glints visible.
+ 7. The walk: bounce, contact and passing read, mirrored contacts, arms against legs, no foot sliding.
+ 8. The axe swing: anticipation, an overhead wind-up, a fast pass and fall, a held impact on the stump's top, the head pitching
+    in, recovery; the axe readable and held in both hands.
+ 9. Our own design (not a copy of any game's character); the horror farm mood can live in it.
+10. Better than TODAY for this game?
+Then: anything BLOCKING, the one first fix, and the weakest point. Keep it short.

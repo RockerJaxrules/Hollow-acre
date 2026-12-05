@@ -1,0 +1,32 @@
+Judge brief, art standard 2x, round 2 (the player character)
+
+FIRST, BEFORE READING ANYTHING ELSE: a cold read of b_day_1x.png and b_bases_1x.png. For each figure, write what you see
+in one line and its APPARENT AGE in years. Then do the same for a_day_1x.png.
+
+Judge against: hollow-acre/2d/tools/art2x/STANDARD.md (read it after the cold read; section 11 is the checklist).
+
+Images (a = one version, b = the other; judge blind on what you see):
+  a_day_3x.png / b_day_3x.png      three looks, one row each: columns idle S, W, N, E, then walk W frames 0-3
+                                   row 1 plaid shirt + jeans, row 2 crop top + short shorts, row 3 faux hawk + tee
+  a_night_3x.png / b_night_3x.png  the same rows under the game's night grade: moonlight only, then a lamp at the left
+  b_bases_3x.png                   b only: the two base bodies (female, male) in the plain base layer
+  *_1x.png                         the same sheets at the size they appear on screen (a's pixels are doubled so both
+                                   are the same on-screen size; b is drawn at twice the pixel density)
+  Reference side-by-side (outside the repo, for question 6 only):
+  /tmp/claude-0/s/888419612130/scratchpad/judge_ref_r2/reference_vs_sample.png
+  (top: crops of Sun Haven's official Steam screenshots; bottom: b at a similar on-screen height)
+
+Questions:
+1. Score a and b out of 10 each, and score b against the 10 points of the STANDARD.md checklist (0-2 each).
+2. Is b CLEARLY better than a? Yes or no, and why, in two lines.
+3. AGE (blocking): does every figure in b read as an ADULT at 1x? Anything that reads under 18 is blocking.
+4. Does b keep today's on-screen height and silhouette, with adult proportions (the head about 1/3 of the height)?
+5. Night: under moonlight, do hair, skin and clothes stay apart, and does every figure read as clothed?
+6. Is b at a detail level similar to Sun Haven's, AND clearly not a copy of any reference sprite?
+7. Accessory rule: is the faux hawk (row 3) drawn and turned correctly in every facing, including from behind?
+8. Anti-flicker: step through b's walk frames. Do any pixels on skin, hair or the shirt pattern jump between frames?
+   (player2x.py check reports: 0 px change in the head and hair between walk frames after the bob, and 0 lone pixels
+   on skin.)
+9. The one first fix that would raise b the most, then any blocking points.
+
+Keep it short: the cold read with ages, scores, yes/no answers, the first fix, the blocking points.

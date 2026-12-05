@@ -1,0 +1,10 @@
+Age check only, rollout phase 1b HAIR, batch 1, after the r2b age check. In-game captures (?hd=1) of the 2x body with the 2x hair,
+no clothes, idle in every facing (S, W, N, E), both bodies: short (Swept), spiky, curly, crop, buzz.
+  ages_m_1x.png, ages_m_3x.png, ages_f_1x.png, ages_f_3x.png
+
+Changed since r2b: Swept's fringe lifted (forehead shows above the brows, an uneven lower edge); spiky's hairline higher and its
+temples clear; curly side on and from behind as ringlets drawn out along the hair's fall with an uneven outline (round on top),
+nothing ahead of the brow side on; the female body has a 2 px lash flick at each eye's outer corner and a fuller lower lip.
+
+Answer ONLY: the apparent age of each style on each body (per facing where it differs; under 18 is blocking), whether curly
+reads as a cap or a lumpy ball, and whether the female body reads as a woman with the short cuts.
