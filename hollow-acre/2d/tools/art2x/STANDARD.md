@@ -8,8 +8,7 @@ style. The first sample is the player (`sample/`, made by `player2x.py`).
 run-down style that works with our game. Maybe animations can stay the same... you should probably keep them the same."
 
 - The rebuild covers every sprite, tile, icon and UI piece, at this standard and in our run-down style.
-- **Animations keep today's motion.** Each action keeps the same frame count, timing and poses; only the drawing is
-  redone at the new detail (section 8).
+- **Animations are redesigned** (owner, Dec 5; section 8), with the reference's quality of motion in our own cycles.
 
 ## 0. What makes high-detail farm-game pixel art read as rich (research, Dec 4)
 
@@ -122,6 +121,29 @@ No round baby face.
 - Clothed always. Nothing explicit. No underwear showing.
 - Never on any child or teen-looking character. Vera (16) and every child stay modest.
 
+### 2b. Style 2: chibi-leaning, toward Sun Haven's feel (owner, Dec 5)
+
+The character style moves toward Sun Haven's: smaller, cuter, chibi-leaning proportions with a bigger head, bold dark outlines,
+saturated colour, crisp shine and big expressive eyes, in our own designs (never their sprites or characters). The sample is
+`style2x.py`; the 2x pipeline, frame sizes and anchors stay as in section 1. Measured on Sun Haven's world sprites (scratchpad
+only, never in the repo): figures 41-54 px tall at their density, the head with hair about 55-65% of the height, one near-black
+warm-brown outline round everything, 27-46 colours, eyes about 3 px by 3-4 with a dark lash line and a white glint, broad light
+bands on the hair.
+
+1. **Chibi is a style, not an age.**
+   - ADULT characters (the player, adult townsfolk) must read as adults within the chibi style: an adult face structure (a jaw,
+     cheekbones, almond adult eyes, not a round baby face), adult body cues (for women a waist, hips and a bust; for men broad
+     shoulders) and adult clothing.
+   - CHILDREN in the game read clearly as children, and NEVER get any bust, cleavage, low-cut or revealing clothing. Nothing tied
+     to children ever gets gore.
+2. **The critic's age question for adult characters:** "Does this read as an adult drawn in a chibi style, or as a child?" An
+   adult character that reads as a child is BLOCKING, and no bust, cleavage or revealing cut ever ships on a sprite that reads
+   as a child.
+3. **World sprites:** women can have a modest bust shape and a subtle neckline on low-cut tops, as Sun Haven's sprites do. The
+   large natural bust with clear cleavage lives in the CHAT PORTRAITS, which are adult-proportioned (as Sun Haven's are).
+4. **Short skirts and shorts:** ordinary mini lengths. Nothing that shows underwear.
+5. **Caitlyn and Everett** keep their photo likeness and true proportions (the likeness rule below).
+
 ### Likeness rule (owner, Dec 4)
 
 "Caitlyn still has to look like the Caitlyn photos and Everett still has to look like the Everett photos."
@@ -232,23 +254,38 @@ Owner: "the low hawk goes the wrong way from the sideways view".
 - Faded or shaved hair is short dark hair, never bare skin.
 - Hair, hats and hair accessories move with the head on the same frame.
 
-## 8. Frame counts: keep today's motion (owner, Dec 4)
+## 8. Animation: redesigned (owner, Dec 5: "redo animations, use Sun Haven animations and tools as references as well")
 
-Every action keeps the frame count, timing and poses it has today. The 2x sheet is exactly twice the 1x sheet, row for
-row and frame for frame (`hd_index.py` checks this). Only the drawing changes.
+This replaces the Dec 4 rule that animations keep today's motion. Every clip (walk, run, idle, every tool swing, hurt, sit and
+the rest) is redesigned in our own cycles, with the quality of the reference: a clear bounce, squash on contact and stretch on
+the rise, anticipation before a swing, a fast strike, a held impact and follow-through. The reference is studied, never copied
+(no frame, pose or tool of theirs is traced or reused). The tools are redrawn in the new people style, chunky and readable, using
+the reference's tool designs only as a guide to size and shape language.
 
-| Clip (today's sheet) | Frames per facing | What the redraw must keep |
-|---|---|---|
-| walk | 9 | frame 0 standing, then 8 steps; bob 2 px at 2x (1 px today); arms swing against the legs |
-| run | 9 | the lean held; the free foot tucked behind on the passing frames |
-| idle | 4 | a 1 px breath on the torso, a blink; the head never moves alone |
-| thrust | 8 | today's poses, with the tool held from the same hand points (doubled) |
-| slash | 6 | the same |
-| hurt | 6 (S) | head and shoulders knocked back, forearms up |
-| spellcast | 7 | the same |
-| sit | 4 | the same |
+Measured on the reference (scratchpad only): its walk previews are a standing frame plus a 4-frame cycle, the body rising and
+dropping 1 px at its density (2 px at ours) on alternate frames; its idles are 6-9 slow frames (150-370 ms) with a 1-2 px breath.
 
-The sample draws the walk's 4 key poses (contact, passing, contact, passing). The sheets for the game redraw all 9.
+**Proposed clips (frames and timing per frame), for the engine's clip tables, tool timing and hit frames.** Today's are in
+`main.js` FPS_CLIP (walk 8 frames at 17 fps, run 8 at 18, idle 4 at 3, hurt 6 at 10, spellcast 7 at 8, sit 4 at 2; swings
+timed by the tool).
+
+| Clip | Frames | Timing | The motion |
+|---|---|---|---|
+| walk | stand + 4 | 125 ms (8 fps at walking speed, scaled by speed as today) | contact (body down 2 px, squash), passing (up 2 px, the free foot lifted), contact, passing; arms swing against the legs |
+| run | 6 | 85 ms | a held lean, bigger bounce (3 px), one frame with both feet off the ground, arms pumping |
+| idle | 4 | 300 ms | a breath (chest up 1 px, then the head 1 px a frame later), a blink one loop in three |
+| axe, pick (heavy swing) | 6 | 100, 120, 170, 60, 150, 130 ms | ready, anticipation (drawn back, knees give), wind-up held (behind the back, stretched), strike (fast), impact (crouched, held: the hit frame is 4), follow-through and recover |
+| hoe | 6 | 90, 110, 120, 60, 140, 110 ms | the same shape with a lower arc; hit frame 4 |
+| watering can | 5 | 120, 160, 160, 160, 120 ms | tilt, pour (three frames with the water), return; water on frames 1-3 |
+| rod (cast) | 6 | 100, 140, 120, 70, 160, 140 ms | ready, wind back, held, cast forward (fast), follow-through, settle; the line leaves on frame 3 |
+| slash (grab, plant, harvest) | 4 | 90, 110, 110, 90 ms | reach, grab, lift, settle |
+| hurt | 4 | 80, 120, 160, 140 ms | flinch (squash), recoil, hold, recover |
+| spellcast | 6 | 110 ms | arms rise, hold, release |
+| sit | 2 | 500 ms | settle, breathing |
+
+The style sample (`style2x.py`) draws the new walk (side, 4 frames at 125 ms) and the new axe swing (side, 6 frames at the
+timings above); the rest are designed when the rollout reaches them. Until the engine's tables change, the game's sheets keep
+today's frame counts (`hd_index.py` checks a 2x sheet against its 1x sheet).
 
 ## 9. Night and lamp light
 

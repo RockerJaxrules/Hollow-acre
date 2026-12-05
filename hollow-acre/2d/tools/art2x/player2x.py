@@ -124,7 +124,8 @@ class Part:
         s.contour, s.shift, s.bias, s.cap, s.pattern, s.mincl = contour, shift, bias, cap, pattern, mincl
 
 # ---------------------------------------------------------------- the renderer
-def render(parts, stamps=(), casts=(), sil_outline=True):
+def render(parts, stamps=(), casts=(), sil_outline=True, bold=False):
+    """bold: the silhouette's outline is the outline step all round (the chibi style's bold dark line), never the lighter lit edge"""
     mat = np.full((H, W), -1); idx = np.zeros((H, W), int); pid = np.full((H, W), -1); lock = np.zeros((H, W), bool)
     order = sorted(range(len(parts)), key=lambda i: parts[i].z)
     for i in order:
@@ -201,7 +202,7 @@ def render(parts, stamps=(), casts=(), sil_outline=True):
                 up = y == 0 or not filled[y - 1, x]; lf = x == 0 or not filled[y, x - 1]
                 dn = y == H - 1 or not filled[y + 1, x]; rt = x == W - 1 or not filled[y, x + 1]
                 if not (up or lf or dn or rt): continue
-                o[y, x] = 1 if (up or lf) and not (dn or rt) and idx[y, x] >= 3 and not MAT_NAME[mat[y, x]].startswith('skin') else 0
+                o[y, x] = 1 if not bold and (up or lf) and not (dn or rt) and idx[y, x] >= 3 and not MAT_NAME[mat[y, x]].startswith('skin') else 0
         idx = o
     # despeckle: a pixel with no same-colour 8-neighbour takes its neighbours' most common step (no lone pixels to flicker)
     for y in range(H):
