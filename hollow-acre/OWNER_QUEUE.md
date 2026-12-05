@@ -119,3 +119,9 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   dead crops and the game's blighted or cursed variants; giant crops if any; harvest items and their inventory icons; seed
   packets and saplings; fruit trees and bushes with fruit. All of these use the new style, with Sun Haven's crops as
   reference only.
+- Animation rule (owner, Dec 5): "Make sure to use physics and logic with joints so it looks right when making all
+  animations." With "make it realistic, you wouldn't do a whole 360 with the axe". Every animation (player, townsfolk,
+  creatures, animals) is posed from a joint rig. Bone lengths are fixed and joint limits real: knees bend only back,
+  elbows only forward, no hyperextension. Hands stay on the grip and planted feet stay locked. The body balances over its
+  feet and loads before a heavy move. Joints move in arcs with anticipation and follow-through. Tool swings make physical
+  sense: up the front and down the front, never a wrap-around. Automatic checks enforce this on every frame.
