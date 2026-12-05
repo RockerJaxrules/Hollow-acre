@@ -82,3 +82,5 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   ... need to be resized to match" (tools sized to the 1.75 m adult in the tools phase, with a size-check sheet).
 - Engine risk found: the 2x art is all decoded at boot (hair alone would be about 1.5 GB in memory). Queued: load 2x layers
   on demand per look, and measure memory and download on phone and desktop before the 2x art ships.
+- Portraits phase must include the HUD portrait (the face in the top-left corner): today's is the old chibi face and a
+  critic reads it as about 10 years old. It gets the adult rule like everything else.
