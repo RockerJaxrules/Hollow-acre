@@ -64,7 +64,6 @@ def main(cap, name, styles):
         up(stack(idle_head[:half]), 3).save(os.path.join(J, f'styles_{body}_3x_a.png'))
         up(stack(idle_head[half:]), 3).save(os.path.join(J, f'styles_{body}_3x_b.png'))
         # walk: every style's four rows at 1x; three styles frame by frame at 3x
-        stack([label(O(f'walk_{body}_{st}.png'), f'{st}: walk, rows N W S E, frames 0-8') for st in styles]).save(os.path.join(J, f'walk_{body}_1x.png'))
         strips = []
         for st in styles[:1] + styles[3:4] + styles[-1:]:
             c = cells(O(f'walk_{body}_{st}.png'), 9, 4)
@@ -74,7 +73,18 @@ def main(cap, name, styles):
         # tools: the hoe (the plain sheet's swing rows) and the axe (the hair's own axe sheet)
         for t in ('hoe', 'axe'):
             stack([label(O(f'{t}_{body}_{st}.png'), f'{st}: {t} swing, rows N W S E') for st in styles]).save(os.path.join(J, f'{t}_{body}_1x.png'))
-        up(O(f'axe_{body}_{styles[0]}.png'), 2).save(os.path.join(J, f'axe_{body}_{styles[0]}_2x.png'))
+            for i in range(0, len(styles), 5):   # larger, five styles a sheet: the head and shoulders of every frame
+                rows_ = []
+                for st in styles[i:i + 5]:
+                    c = cells(O(f'{t}_{body}_{st}.png'), 8, 4)
+                    rows_.append(label(stack([row([f.crop((8, 6, 88, 100)) for f in r], 2, BG) for r in c], 2), f'{st}: {t} swing, rows N W S E, frames 0-7'))
+                up(stack(rows_), 2).save(os.path.join(J, f'{t}_{body}_2x_{i // 5 + 1}.png'))
+        for i in range(0, len(styles), 5):
+            rows_ = []
+            for st in styles[i:i + 5]:
+                c = cells(O(f'walk_{body}_{st}.png'), 9, 4)
+                rows_.append(label(stack([row([f.crop((14, 10, 82, 126)) for f in r], 2, BG) for r in c], 2), f'{st}: walk, rows N W S E, frames 0-8'))
+            up(stack(rows_), 2).save(os.path.join(J, f'walk_{body}_2x_{i // 5 + 1}.png'))
         # day and night in the world
         dn = [label(row([O(f'day_{body}_{st}.png'), O(f'night_{body}_{st}.png')], 2), st) for st in styles]
         night = stack([row(dn[i:i + 5], 6) for i in range(0, len(dn), 5)], 6)

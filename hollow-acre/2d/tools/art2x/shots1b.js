@@ -38,7 +38,8 @@ const BG = '#4e4a34';
 (async () => {
   const b = await chromium.launch();
   const D = await open(b, {viewport: {width: 1280, height: 720}, deviceScaleFactor: 1});
-  for (const body of ['m', 'f']) {
+  const WORLD_ONLY = !!process.env.WORLD_ONLY;
+  for (const body of WORLD_ONLY ? [] : ['m', 'f']) {
     for (const st of STYLES) {
       await setLook(D, `S.look.body='${body}';delete w.it.dye;delete w.c.hair;w.it.hair='${st}'`);
       const rows = await D.ev(`(()=>{const h=HD.spr.farmer;return h?Object.keys(h.rowmap).length:0})()`);
@@ -52,7 +53,7 @@ const BG = '#4e4a34';
   // every hair colour (the creator's swatches) and every dye, on two styles per body
   const COLS = await D.ev('LOOK_OPTS.hair');
   const DYES = ['tips', 'ombre', 'roots', 'streak', 'highlights', 'under', 'split', 'fringe'];
-  for (const body of ['m', 'f']) for (const st of [STYLES[0], STYLES[Math.min(3, STYLES.length - 1)]]) {
+  for (const body of WORLD_ONLY ? [] : ['m', 'f']) for (const st of [STYLES[0], STYLES[Math.min(3, STYLES.length - 1)]]) {
     for (let i = 0; i < COLS.length; i++) {
       await setLook(D, `S.look.body='${body}';w.it.hair='${st}';delete w.it.dye;w.c.hair='${COLS[i]}'`);
       save(`col_${body}_${st}_${i}.png`, await D.ev(grid('farmer', 'idle', ['S', 'W', 'N', 'E'], 1, BG)));
@@ -63,12 +64,12 @@ const BG = '#4e4a34';
     }
   }
   // the world, day and night, around the player
-  await D.ev(`(()=>{S.paused=false;return 1;})()`);
+  await D.ev(`(()=>{S.paused=false;window.__p0={x:P.x,z:P.z};return 1;})()`);
   for (const body of ['m', 'f']) for (const st of STYLES) {
-    await setLook(D, `S.look.body='${body}';delete w.it.dye;delete w.c.hair;w.it.hair='${st}'`);
+    await setLook(D, `S.look.body='${body}';delete w.it.dye;delete w.c.hair;w.it.hair='${st}';P.x=__p0.x;P.z=__p0.z;P.dir='S';P.clip='idle'`);
     await D.ev(`S.hour=12;1`); await D.pg.waitForTimeout(500);
     await D.pg.screenshot({path: path.join(OUT, `day_${body}_${st}.png`), clip: {x: 588, y: 336, width: 104, height: 124}});
-    await D.ev(`S.hour=23.5;1`); await D.pg.waitForTimeout(1100);
+    await D.ev(`S.hour=22.5;P.x=__p0.x;P.z=__p0.z;P.dir='S';1`); await D.pg.waitForTimeout(900);
     await D.pg.screenshot({path: path.join(OUT, `night_${body}_${st}.png`), clip: {x: 588, y: 336, width: 104, height: 124}});
   }
   await D.pg.screenshot({path: path.join(OUT, 'world_night_desktop.png')});

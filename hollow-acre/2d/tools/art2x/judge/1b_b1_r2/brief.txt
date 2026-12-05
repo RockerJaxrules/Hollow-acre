@@ -1,0 +1,59 @@
+Judge brief, rollout phase 1b HAIR, batch 1, round 2 (the last for this batch): the first ten hairstyles at 2x on both locked
+1a bodies (male and female). Judge against hollow-acre/2d/tools/art2x/STANDARD.md (sections 2, 3, 6, 7 and 9 matter most).
+Every image is an in-game capture (?hd=1): the game composes the 2x base body and the 2x hair, recolours them and draws them.
+No clothes are worn. Today's 1x hair is shown only for the comparison.
+
+Styles, in the creator's order: short ("Swept", the default), crop ("Short & neat"), sidepart, bangs ("Fringe"), shaggy,
+spiky, buzz ("Buzzed"), mohawk, topknot, curly.
+
+FIRST, before the checklist: a COLD READ of every style on each body with an APPARENT AGE. Under 18 is BLOCKING.
+
+Round 1 (5/10) found, this round changed:
+- BLOCKING, bangs and shaggy read 16-17: both now end their side locks BEHIND the jaw corner (the jaw outline is drawn over
+  them, so the jaw and chin always show, front and side), and the fringe sits 2-3 px above the brows. Shaggy's fringe is
+  parted to one side and choppy; bangs keeps a blunt, rounder shape, so the two differ in silhouette.
+- BLOCKING, the curly night panel showed a magnified tile: the world captures now reset the player and the clock for every
+  frame (night at 22:30, the lantern the game gives you lit). All 20 night panels are checked for a blank frame.
+- Same cap from W, N and E at 1x: the short cuts now differ in silhouette. Swept is the fullest (3-4 px of hair, ear tops
+  covered, the fringe jutting past the brow side on); crop is close (1-1.5 px) with clipped sides; the side part has a
+  lift above the brow on one side and, from behind, the seam where its two sides are combed apart; buzz has no volume.
+- Buzz: hair ON the skull (no lift), a dark coat in short strokes of uneven spacing, length and phase (no grille). Spiky's
+  and the mohawk's clipped sides use the same strokes.
+- Feather-barb lines: locks are wider everywhere (about 40% fewer), with softer seams; no long 1 px slanted lines.
+- Big clumps with one shine arc: wider locks, a stronger arc on the crown's upper left, and the hair ramp now uses the
+  slot's full range (deep, shadow, mid, base = the chosen colour, light for the shine).
+- Dyes: 'under' now colours the shaded under-layer masses (the dark steps are masses, not only the outline). 'tips' colours
+  the lowest pixels of each column, so on a short cut seen from the front it marks the fringe's edge; the edge is now
+  ragged to read as ends. The 'fringe' dye anchor is engine work (queued).
+- Mohawk: the sides are now a dark coat on the skull, so the crest stands alone.
+- Curly: a few big clumps (about half as many), one shine arc, sitting above the brow side on (no overhang), the side
+  clumps behind the jaw.
+- Larger sheets: walk, hoe and axe at 2x (head and shoulders of every frame).
+
+Known and left as they are (not hair):
+- The body's walk bob (about 5 px between S walk frames 2/6 and 4/8 at 2x) is today's 1x bob doubled: the same motion on
+  screen, kept by the owner's rule that animations keep today's motion.
+- W/E axe frame 3 (both arms straight back) is today's 1x pose.
+- The HUD portrait in the world frames is the old chibi face (the portraits phase).
+
+The anti-flicker check (check.txt, from `python3 hair2x.py check`): for every style, body, sheet and frame, the hair against
+the one block pasted on that frame's face, counted where no body part is in front. Every sheet: drift 0. Lone pixels the
+layer puts into the frame composed on the body: 0 in 74 of 80 sheets; a handful (1-15 over a whole 29-row sheet) where a
+hand cuts the hair in a hurt or spellcast frame.
+
+Files (m = male body, f = female body):
+  styles_<m|f>_1x.png, styles_<m|f>_3x_a/_b.png    every style, idle S W N E
+  today_vs_new_<m|f>_2x_a/_b.png                     today's 1x hair (doubled) beside the new
+  walk_<m|f>_2x_1/_2.png                             every style's walk, rows N W S E, frames 0-8
+  strip_walk_<m|f>_3x.png                            frame-by-frame walk strips (W and S): short, bangs, curly
+  hoe_<m|f>_2x_1/_2.png, axe_<m|f>_2x_1/_2.png       the swings, rows N W S E, frames 0-7 (1x versions too)
+  day_night_<m|f>_1x/_2x.png                         the world by day and at night, facing you
+  colours_<m|f>_<style>_2x.png, dyes_<m|f>_<style>_2x.png   all 14 colours and all 8 dyes
+  check.txt                                          the flicker check
+  world_*.png                                        desktop and phone frames
+
+Checklist (0-2 each, then the 0-10 overall, per body if they differ):
+ 1. Detail and finish   2. Age (18+ for every style and body)   3. Palette, values, colours and dyes   4. Outline
+ 5. Light (one, top left; E not a flipped W)   6. Anti-flicker   7. Turned correctly in S, W, N, E   8. Distinct silhouettes
+ 9. Night   10. Identity and taste
+Then: anything still BLOCKING, the one first fix, and the weakest three. Keep it short.
