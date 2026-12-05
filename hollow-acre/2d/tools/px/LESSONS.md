@@ -169,6 +169,11 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the drawn buildings win on. Organic, soft forms (trees, bushes, rocks) are where the 3D method clearly wins.
 
 ## People (48x64) [owner: "look very bad so far"]
+- [1b hair r2b, age 17] A level fringe low across the forehead over a round chin reads as a bowl cut on the female body. Show forehead above the brows and give the fringe an uneven lower edge.
+- [1b hair r2, 5.5] A hair mass as wide as the shoulders reads as a child's head; keep curly or full styles about 4 px outside the skull so the shoulders read wider.
+- [1b hair r2] Side on, a short cut's nape run down to the jaw corner reads as a hood; end it above the skull's back corner.
+- [1b hair r2b] Curls drawn as even round discs read as grapes or a lumpy ball side on and from behind; ringlets drawn out along the hair's fall, round on top, with an uneven outline read as curly hair.
+- [1a female body, r2b] Lashes vanish at 1x and a short-haired woman reads as a slim youth: a 2 px lash flick at each eye's outer corner and a fuller lower lip survive at play size.
 - [1b hair r1, 5] A fringe on the brows plus side hair over the jaw corner made both adult bodies read 16-17. Keep a fringe 2-3 px above the brows and end side locks BEHIND the jaw corner (the jaw outline drawn over them), so the jaw and chin always show.
 - [1b hair r1] Short cuts made as one skull shell at different thicknesses are the same cap from W, N and E at 1x. Tell them apart by silhouette: no volume (buzz), close (crop), a lift on one side (side part), full with the ear tops covered and a fringe jutting past the brow (swept).
 - [1b hair r1] Clipped hair drawn as strokes at an even column spacing reads as a grille. Vary spacing, length and phase per column, each stroke 4+ px so the cluster clean-up keeps it.
