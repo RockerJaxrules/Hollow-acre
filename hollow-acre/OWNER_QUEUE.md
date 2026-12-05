@@ -84,3 +84,12 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   on demand per look, and measure memory and download on phone and desktop before the 2x art ships.
 - Portraits phase must include the HUD portrait (the face in the top-left corner): today's is the old chibi face and a
   critic reads it as about 10 years old. It gets the adult rule like everything else.
+- STYLE CHANGE (owner): "redo the sprites and make them more similar to the ones in Sun Haven... I really like the design";
+  "It doesn't matter if they're small... it's a style... they are all adults"; "Sun Haven notoriously gives their
+  characters cleavage." Agreed rules: chibi-leaning Sun Haven-like proportions and finish, in our own designs (never their
+  sprites). Every character must read as an adult WITHIN the style (adult faces, women with waist, hips and bust, adult
+  clothes); anything that reads as a child is blocking, and nothing revealing ships on a sprite that reads as a child.
+  In-world women: a modest bust and a subtle neckline; the big, natural bust with clear cleavage lives in the
+  adult-proportioned chat portraits, as in Sun Haven. Mini skirts and shorts at ordinary mini lengths; no underwear shown.
+  Caitlyn and Everett keep their likeness. Next: a new body sample in this style, shown to the owner before any rollout;
+  the hair already drawn gets refitted to the new head once approved.
