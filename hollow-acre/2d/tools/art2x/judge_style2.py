@@ -3,9 +3,12 @@ chibi-leaning sample in every facing, the sample's sheets at 1x and 3x, and GIFs
 With --ref, also a three-way sheet (today | new | a reference sprite at the same scale) written to the scratchpad only: the
 reference image is never put in the repo. Also arms_4x.png: every axe frame of every look at 4x round the arms, labelled
 with the arm check (style2x.py check); walk_4x.png: every walk frame of every look and facing at 4x, labelled; and, from
-round 4b, <prev>_vs_<round>_3x.png against the previous round's commit.
+round 4b, <prev>_vs_<round>_3x.png against the previous round's commit; from round 4c, <prev>_vs_<round>_walk_4x.png (every walk
+frame, the previous round above this one), axe_path_3x.png (the axe head's path over the swing, the previous round beside
+this one) and skeleton_4x.png (the rig's joints and bones over every walk and axe frame, with the rig check's verdicts).
   python3 judge_style2.py <round> [--ref <reference gif> <scratch out png>]"""
 import os, sys, shutil, io, subprocess
+import numpy as np
 from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__))
 HD = os.path.normpath(os.path.join(HERE, '..', '..', 'spr', 'hd'))
@@ -50,7 +53,7 @@ def new(name):
 
 R1_COMMIT = '3ba0f852'   # round 1 of the sample, the shapes the owner chose
 
-PREV = {'r4b': ('r4', 'a3960b0f')}   # a pass's previous round and its commit
+PREV = {'r4b': ('r4', 'a3960b0f', (0, 2, 3)), 'r4c': ('r4b', 'f0cf82ce', ((0, 0), (1, 1), (2, 3), (3, 4), (4, 5)))}   # a pass's previous round, its commit, the axe frames it changed
 
 def old_png(commit, fname):
     rel = os.path.relpath(os.path.join(S2, fname), os.path.join(HERE, '..', '..', '..', '..'))
@@ -63,18 +66,126 @@ def r1_sheet(name, commit=R1_COMMIT):
     return [on_bg(sh.crop((i * 96, 0, i * 96 + 96, 128))) for i in range(8)]
 
 def prev_vs(J, rnd):
-    """the previous round beside this one: idle S and W, and the axe frames this pass touched (0 ready, 2 wind-up, 3 pass)"""
-    prv, commit = PREV[rnd]; rows = []
+    """the previous round beside this one: idle S and W, and the axe frames this pass changed"""
+    prv, commit, axf = PREV[rnd]; rows = []
     for name, txt in (('m_tee_swept', 'him'), ('f_plaid_bob', 'her, plaid'), ('f_crop_bob', 'her, crop')):
         a = r1_sheet(name, commit); b = new(name); pairs = [row([a[0], b[0]], 2), row([a[1], b[1]], 2)]; cap = 'S, W'
         ax_a = old_png(commit, f'{name}_axe_W_sheet.png'); ax_b = Image.open(os.path.join(S2, f'{name}_axe_W_sheet.png')).convert('RGBA')
         if ax_a is not None:
-            for i in (0, 2, 3): pairs.append(row([on_bg(ax_a.crop((i * 96, 0, i * 96 + 96, 128))), on_bg(ax_b.crop((i * 96, 0, i * 96 + 96, 128)))], 2))
-            cap += ', axe 0, 2, 3'
+            axf = [(f, f) if isinstance(f, int) else f for f in axf]   # (the previous round's frame, this round's)
+            for i, j in axf: pairs.append(row([on_bg(ax_a.crop((i * 96, 0, i * 96 + 96, 128))), on_bg(ax_b.crop((j * 96, 0, j * 96 + 96, 128)))], 2))
+            cap += ', axe ' + ', '.join(f'{i}' for i, j in axf) + ' (the same moments; this round adds 2a)'
         rows.append(label(row(pairs, 12), f'{txt}, each pair {prv} | {rnd}: {cap}'))
     up(stack(rows, 6), 3).save(os.path.join(J, f'{prv}_vs_{rnd}_3x.png'))
 
+def prev_walks(J, rnd):
+    """every walk frame of the previous round (from its commit's sheets) above this round's, per look and facing, at 4x"""
+    prv, commit, _ = PREV[rnd]; rows = []
+    for name in ('m_tee_swept', 'f_plaid_bob', 'f_crop_bob'):
+        sh = old_png(commit, name + '_sheet.png'); a = [on_bg(sh.crop((i * 96, 0, i * 96 + 96, 128))) for i in range(sh.width // 96)]; b = new(name)
+        for j, fac in enumerate('WSNE'):
+            c0 = 4 + 8 * j
+            ra = row([label(a[c0 + i].crop((16, 34, 80, 124)), f'{i} {PHASE[i % 4]}', 12) for i in range(8)], 2)
+            rb = row([b[c0 + i].crop((16, 34, 80, 124)) for i in range(8)], 2)
+            rows.append(label(stack([ra, rb], 2), f'{name} {fac}: {prv} (top) | {rnd} (bottom)'))
+    up(stack(rows, 6), 4).save(os.path.join(J, f'{prv}_vs_{rnd}_walk_4x.png'))
+
+def load_prev_module(commit):
+    """the style generator as it was at a commit, imported under its own name (for the previous round's axe path)"""
+    import tempfile, importlib
+    rel = os.path.relpath(os.path.join(HERE, 'style2x.py'), os.path.join(HERE, '..', '..', '..', '..'))
+    src = subprocess.run(['git', 'show', f'{commit}:{rel}'], cwd=HERE, capture_output=True, check=True).stdout
+    d = tempfile.mkdtemp(); open(os.path.join(d, f'style2x_{commit}.py'), 'wb').write(src)
+    sys.path.insert(0, HERE); sys.path.insert(0, d)
+    return importlib.import_module(f'style2x_{commit}')
+
+def axe_path(J, rnd):
+    """the axe head's path over frames 0-6 (him, W) traced over the swing's frames: the previous round beside this one, so the
+    owner can see the swing is one arc up the front and back down it, not a circle round the body"""
+    import math
+    from PIL import ImageDraw
+    sys.path.insert(0, HERE); import style2x as S
+    mods = [(rnd, S)]
+    if rnd in PREV: mods.insert(0, (PREV[rnd][0], load_prev_module(PREV[rnd][1])))
+    k = 3; panels = []
+    for tag, M in mods:
+        base = Image.new('RGBA', (96, 128), BG); pts = []; keys = []
+        for i in range(len(M.AXE)):
+            F = M.build('m', 'W', ('axe', i), 'tee_m', 'swept'); im = M.draw('m', 'W', ('axe', i), 'tee_m', 'swept', F)
+            if i == 0: base.alpha_composite(M.stump(im))
+            else:   # the other frames' axes, faint
+                ax = M.render([p for p in F.parts if p.name in M.TOOL_PARTS], [], [], bold=True); a = np.array(ax); a[..., 3] = (a[..., 3] * 0.45).astype(np.uint8)
+                base.alpha_composite(Image.fromarray(a, 'RGBA'))
+            hm = [p for p in F.parts if p.name == 'axehead'][0].mask; ys, xs = np.nonzero(hm); c = (xs.mean(), ys.mean()); pts.append(c)
+            t = M.AXE[i]; g = (t['g'][0] + (F.hox if t.get('rel') else 0), t['g'][1] + (F.hy if t.get('rel') else 0)); ux, uy = t['d']
+            keys.append((g, math.atan2(uy, ux), ((c[0] - g[0]) * ux + (c[1] - g[1]) * uy, (c[0] - g[0]) * uy - (c[1] - g[1]) * ux)))
+        ang = [math.degrees(math.atan2(t['d'][1], t['d'][0])) for t in M.AXE]
+        steps = [((ang[(i + 1) % len(ang)] - ang[i] + 180.0) % 360.0) - 180.0 for i in range(len(ang))]
+        curve = []   # between frames: the grip moves straight, the haft turns the short way (as the frames show it), the head rides it;
+        # onto a smear frame, the smear's own arc round the shoulders (over the head)
+        for i in range(len(keys)):
+            (g0, a0, l0), (g1, a1, l1) = keys[i], keys[(i + 1) % len(keys)]; da = math.radians(steps[i])
+            j = (i + 1) % len(keys)
+            if M.AXE[j].get('smear') and hasattr(M, 'axe_arc'):
+                arc = M.axe_arc(M.AXE[i], M.AXE[j], n=36); e0 = (pts[i][0] + 0.5 - arc[0][0], pts[i][1] + 0.5 - arc[0][1])
+                e1 = (pts[j][0] + 0.5 - arc[-1][0], pts[j][1] + 0.5 - arc[-1][1])
+                for q, (x, y) in enumerate(arc[:-1]):
+                    f = q / 36.0; curve.append(((x + e0[0] + (e1[0] - e0[0]) * f) * k, (y + e0[1] + (e1[1] - e0[1]) * f) * k))
+                continue
+            for q in range(12):
+                f = q / 12.0; g = (g0[0] + (g1[0] - g0[0]) * f, g0[1] + (g1[1] - g0[1]) * f); a = a0 + da * f
+                l = (l0[0] + (l1[0] - l0[0]) * f, l0[1] + (l1[1] - l0[1]) * f); ux, uy = math.cos(a), math.sin(a)
+                curve.append(((g[0] + l[0] * ux + l[1] * uy + 0.5) * k, (g[1] + l[0] * uy - l[1] * ux + 0.5) * k))
+        upd, dnd = sum(v for v in steps if v > 0), -sum(v for v in steps if v < 0)
+        big = up(base, k); d = ImageDraw.Draw(big)
+        P = [((x + 0.5) * k, (y + 0.5) * k) for x, y in pts]
+        d.line(curve + [curve[0]], fill=(255, 196, 40, 255), width=3)
+        for i, (x, y) in enumerate(P):
+            kk = M.AXE[i].get('key', str(i))
+            d.ellipse((x - 9, y - 9, x + 9, y + 9), fill=(24, 22, 26, 255), outline=(255, 196, 40, 255), width=2); d.text((x - 3 * len(kk), y - 6), kk, fill=INK)
+        panels.append(label(big, f'{tag}: the head turns {upd:.0f} up, {dnd:.0f} down', 16))
+    out = label(row(panels, 12), "axe head path (him, W): up the front, back down it", 16)
+    out.save(os.path.join(J, f'axe_path_{k}x.png'))
+
 PHASE = ['contact', 'down', 'passing', 'up']
+
+def skeleton(J, name='m_tee_swept'):
+    """the rig drawn over every walk frame (W E S N) and axe frame (W) of one look at 4x (owner, r4c: "use physics and logic with
+    joints"): the bones as lines (orange the near or screen-left limbs, blue the far or screen-right, white the spine and neck),
+    the joints as dots, the grips as green rings, a planted foot's ground point as a red bar; each row labelled with the rig
+    check's verdict for that clip"""
+    sys.path.insert(0, HERE); import style2x as S
+    body, outfit, hair = [(b, o, h) for n, b, o, h in S.SETS if n == name][0]
+    k = 4; NEAR, FAR, MID, JNT, GRIP, GND = (255, 168, 40, 255), (80, 176, 255, 255), (244, 244, 244, 255), (20, 18, 22, 255), (90, 230, 110, 255), (240, 60, 50, 255)
+    rows = []
+    for kind, fac, n in [('walk', f, 8) for f in 'WESN'] + [('axe', 'W', len(S.AXE))]:
+        Fs, ims, tiles = [], [], []
+        for i in range(n):
+            F = S.build(body, fac, (kind, i), outfit, hair); im = S.draw(body, fac, (kind, i), outfit, hair, F); Fs.append(F); ims.append(im)
+            g = on_bg(S.stump(im) if kind == 'axe' else im); a = np.array(g).astype(float)
+            a[..., :3] = a[..., :3] * 0.55 + np.array(BG[:3]) * 0.45; g = up(Image.fromarray(a.astype(np.uint8), 'RGBA'), k); d = ImageDraw.Draw(g)
+            R = F.rig; Jn = R['J']; P = lambda q: ((96 - Jn[q][0]) * k if F.mir else Jn[q][0] * k, Jn[q][1] * k)
+            near, far = ('n', 'f') if R['view'] == 'side' else ('L', 'R')
+            for nm, a_, b_, _ in S.rig_bones(R['view']):
+                if a_ in Jn and b_ in Jn:
+                    w = nm.split('_')[-1]; col = MID if w == nm else (NEAR if w == near else FAR)
+                    d.line([P(a_), P(b_)], fill=col, width=3)
+            for q in Jn:
+                if q.startswith('gnd_') or q.startswith('heel_') or q.startswith('toe_'): continue
+                x, y = P(q); d.ellipse((x - 4, y - 4, x + 4, y + 4), fill=JNT, outline=(MID if '_' not in q else NEAR if q.endswith(near) else FAR), width=2)
+            for w, gp in R['grip'].items():
+                x, y = ((96 - gp[0]) * k if F.mir else gp[0] * k, gp[1] * k); d.ellipse((x - 7, y - 7, x + 7, y + 7), outline=GRIP, width=2)
+            for w, pose in R['contact'].items():
+                if not pose: continue
+                for q in ((['heel_' + w] if pose in ('heel', 'flat') else []) + (['toe_' + w] if pose in ('toe', 'flat') else []) if R['view'] == 'side' else ['gnd_' + w]):
+                    x, y = P(q); d.line([(x - 8, y + 6), (x + 8, y + 6)], fill=GND, width=3)
+            tl = S.AXE[i]['key'] if kind == 'axe' else f'{i} {PHASE[i % 4]}'
+            tiles.append(label(g.crop((0, 22 * k, 96 * k, 126 * k)), tl, 16))
+        verdict = S.rig_check(Fs, ims, body, kind, fac)
+        bad = [lb for lb, v, _ in verdict if v == 'FAIL']
+        rows.append(label(row(tiles, 6), f'{name} {kind} {fac}: rig check ' + ('PASS (bones, limits' + (', grip' if kind == 'axe' else '') + ', feet, jumps)' if not bad else 'FAIL ' + ', '.join(bad)), 18))
+    key = label(Image.new('RGBA', (max(r.width for r in rows), 2), BG), 'orange: the near (side) or screen-left (front) limbs, blue: the far or screen-right; white: spine and neck; dots: joints; green rings: the grips; red bars: a planted foot on the ground', 18)
+    stack([key] + rows, 10).save(os.path.join(J, 'skeleton_4x.png'))
 
 def walks(J):
     """every walk frame of every look and facing at 4x, labelled with its phase (frames 4-7 mirror 0-3, the other leg leading)"""
@@ -102,8 +213,8 @@ def arms(J):
         for i in range(len(S.AXE)):
             F = S.build(body, 'W', ('axe', i), outfit, hair); im = S.draw(body, 'W', ('axe', i), outfit, hair, F)
             v = {lb: ok for lb, ok, _ in S.arm_check(F, im)}
-            tiles.append(label(on_bg(S.stump(im)).crop((0, 16, 96, 124)), f'{i} N:{v["near"]} F:{v["far"]}', 12))
-        rows.append(label(row(tiles, 2), f'{name}: axe W 0-6, the arm check per arm, N near and F far (one connected limb, never through the head or body, outlined over it)'))
+            tiles.append(label(on_bg(S.stump(im)).crop((0, 16, 96, 124)), f'{S.AXE[i]["key"]} N:{v["near"]} F:{v["far"]}', 12))
+        rows.append(label(row(tiles, 2), f'{name}: axe W 0-6 (2a arriving at the wind-up), the arm check per arm, N near and F far (one connected limb, never through the head or body, outlined over it)'))
     up(stack(rows, 6), 4).save(os.path.join(J, 'arms_4x.png'))
 
 def main(rnd, ref=None):
@@ -121,7 +232,7 @@ def main(rnd, ref=None):
     up(stack(heads, 6), 4).save(os.path.join(J, 'heads_4x.png'))
     for _, name, _ in sets:
         a = Image.open(os.path.join(S2, f'{name}_axe_W_sheet.png')).convert('RGBA')
-        up(label(on_bg(a), 'NEW axe W 0-6: ready, back, wind-up (held 170), pass, fall, impact (hit, held 150), recover; stump = next square'), 2).save(os.path.join(J, f'{name}_axe_W_2x.png'))
+        up(label(on_bg(a), 'NEW axe W: 0 ready (over the stump), 1 lift (up the front), 2a arriving (smear over the head), 2 wind-up (held), 3 pass, 4 fall (smear), 5 impact (hit, held), 6 recover; stump = next square'), 2).save(os.path.join(J, f'{name}_axe_W_2x.png'))
         for g in ('walk_inplace', 'walk_W_game', 'walk_S_game', 'axe_W'):
             if os.path.exists(os.path.join(S2, f'{name}_{g}.gif')): shutil.copy(os.path.join(S2, f'{name}_{g}.gif'), os.path.join(J, f'NEW_{name}_{g}.gif'))
     lock = os.path.join(HERE, 'judge', '1a_lock')
@@ -131,7 +242,9 @@ def main(rnd, ref=None):
             if os.path.exists(p): shutil.copy(p, os.path.join(J, f'TODAY_{g}_{b}_W.gif'))
     if rnd != 'r1': r1_vs(J, rnd)
     if rnd in PREV: prev_vs(J, rnd)
-    arms(J); walks(J)
+    if rnd in PREV and rnd >= 'r4c': prev_walks(J, rnd)
+    arms(J); walks(J); axe_path(J, rnd)
+    if rnd >= 'r4c': skeleton(J)
     if ref:
         src, out = ref
         im = Image.open(src); im.seek(0); r = im.convert('RGBA')

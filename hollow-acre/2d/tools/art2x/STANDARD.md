@@ -266,17 +266,54 @@ the reference's tool designs only as a guide to size and shape language.
 Measured on the reference (scratchpad only): its walk previews are a standing frame plus a 4-frame cycle, the body rising and
 dropping 1 px at its density (2 px at ours) on alternate frames; its idles are 6-9 slow frames (150-370 ms) with a 1-2 px breath.
 
+**Physics and joints, for every animation (owner, r4c: "Make sure to use physics and logic with joints so it looks right
+when making all animations").** Every clip, now and in the rollout, is posed on a skeleton and moves like a body:
+
+1. *One rig per body, fixed bones.* Shoulder, elbow, wrist and hand; hip, knee, ankle and foot; neck and the head's pivot.
+   Each bone keeps its length in every frame, within 1 px, and changes only by foreshortening (turned toward or away from the
+   viewer it may look shorter, never longer). A hand that can't reach its grip is a pose to change, never a bone to stretch.
+   Side on the arms are 10.4, 9.0 and 2.6 px (upper arm, forearm, hand) at 2x, so a hand reaches at most 22 px from its
+   shoulder; the legs 9.4 and 9.0. Front and back the rest pose's lengths hold, and a swing toward or away from the viewer may
+   only shorten them.
+2. *Joint limits.* Knees bend only backward and elbows only forward, never past straight. Knee and elbow 0-150 degrees,
+   the hip -30 (behind) to 120 (forward) from the body's line, the shoulder up to about 180 forward (an arm raised up and back
+   behind the head is turned out to the side, so it is drawn a little foreshortened, both bones by the same depth), the head
+   and neck within 30 degrees, the shoulders raised 2 px at most. The wrist stays in line with the grip.
+3. *Contacts.* A hand on a tool stays on its grip, and two hands keep the same spacing on the haft. A planted foot does not
+   move against the ground (side on in the in-place view it moves back 4.6 px a frame with the ground; front and back a fifth
+   of that, up the screen in S); a tool swing's feet stay on their spots.
+4. *Balance.* On a held frame (an idle, a wind-up, an impact) the centre of mass is over the feet. A lean is balanced by
+   the hips and the tool; a heavy action loads first (the knees give, the body draws back) before it goes.
+5. *Motion.* Joints travel in arcs; anticipation before a big move; follow-through and overlap (the hair and cloth settle a
+   frame later, a swing overshoots its hold a little); a move bigger than about an arm's reach (24 px at 2x) between two
+   frames gets an in-between, or where no pose can sit between (a chibi's arms can't carry a tool over its big head) lands on
+   a frame drawn with a smear of the move's arc; the tool's path makes physical sense (below).
+
+`python3 style2x.py check` tests this from the rig on every frame of every clip and prints PASS or FAIL per clip: bones
+(rest lengths from the idle, foreshortening allowed where the limb turns in depth), joint limits and bend direction (side on,
+in the picture's plane; front and back the knees and elbows must stay on their limb's line), grips, planted feet locked
+frame to frame, the centre of mass inside the planted shoes on held frames, and no joint moving more than 24 px between
+frames unless onto a smear frame. `judge_style2.py` draws the rig over every walk and axe frame (`skeleton_4x.png`).
+
+**Tool swings: up the front, down the front (owner, r4c: "make it realistic, you wouldn't do a whole 360 with the axe").**
+Every two-handed swing (axe, pick, hoe, and the rest when they come) is one arc there and back: from the ready pose the tool
+rises up the FRONT of the body, past the face to its wind-up, and comes back DOWN the same way onto the target. Its angle only
+rises from ready to wind-up and only falls from wind-up to impact; it never drops below the hips behind the body and never
+goes round the body. `style2x.py check` measures the haft's angle per frame: the turns each way over the loop are at most
+about 200 degrees, no two frames differ by more than 110 degrees unless the second is a smear frame (the in-between), and the
+head stays above the hips behind the body. `axe_path_3x.png` traces the head's path.
+
 **Proposed clips (frames and timing per frame), for the engine's clip tables, tool timing and hit frames.** Today's are in
 `main.js` FPS_CLIP (walk 8 frames at 17 fps, run 8 at 18, idle 4 at 3, hurt 6 at 10, spellcast 7 at 8, sit 4 at 2; swings
 timed by the tool).
 
 | Clip | Frames | Timing | The motion |
 |---|---|---|---|
-| walk | 8 | 100 ms (2.5 steps a second; GIF delays are whole centiseconds, so 100 shows exactly where 95 cannot) | contact, down, passing, up, then the mirror with the other leg leading (owner, r4b: "the legs weren't actually doing the full movement"; 4 frames read as feet paddling under the body). The stride comes from the angles, never longer legs: at contact the front leg swings about 28 degrees forward of the hip, heel down and toe up, the back leg about 34 degrees behind on its toe, the feet a leg's length apart; down, the front knee bends to take the weight and the body drops 2 px (1 px at contact); passing, the free knee lifts forward and its foot hangs 4 px off the ground, toe down, ahead of the planted foot, never hidden behind it or stacked on it; up, the planted leg pushes off on its toe and the body rises 1 px over standing. The planted foot moves back with the ground (4.6 px a frame at 2x). The arms swing against the legs in a full arc, the near hand about 7-8 px ahead of and behind the hip at contact, outlined and lit along their edge where they cross the torso. Front and back (S, N): the feet alternate stepping (the forward foot a little lower on the screen in S, higher in N, the back one on its toe), the free knee lifts and catches the light (from behind, its crease), the hips sway 1 px over the planted leg and the shoulders and head 1 px the other way, with the same bob; the hands swing 1-2 px toward and away from the viewer |
+| walk | 8 | 100 ms (2.5 steps a second; GIF delays are whole centiseconds, so 100 shows exactly where 95 cannot) | contact, down, passing, up, then the mirror with the other leg leading (owner, r4b: "the legs weren't actually doing the full movement"; 4 frames read as feet paddling under the body). The stride comes from the angles, never longer legs: at contact the front leg swings about 28 degrees forward of the hip, heel down and toe up, the back leg about 34 degrees behind on its toe, the feet a leg's length apart; down, the front knee bends to take the weight and the body drops 2 px (1 px at contact); passing, the free knee lifts forward and its foot hangs 4 px off the ground, toe down, ahead of the planted foot, never hidden behind it or stacked on it; up, the planted leg pushes off on its toe and the body rises 1 px over standing. The planted foot moves back with the ground (4.6 px a frame at 2x). The arms swing against the legs in a full arc, the near hand about 7-8 px ahead of and behind the hip at contact, outlined and lit along their edge where they cross the torso. Side on the pelvis turns toward the forward foot (each hip up to 1.2 px), so at passing the free hip comes forward and its knee clears the planted thigh with every bone its length; the far leg is drawn a little lighter where it crosses in front. The two passing frames match (the limp check: the free foot's lift and lead over the planted foot as they show, and the free knee's lead over its own hip, within 1 px). Front and back (S, N): the side view's stride seen from the front, each foot's ground point a fifth of its depth lower on the screen toward the viewer (S) or higher away (N), holding still in x while the hips sway 1 px over the planted leg and the shoulders and head 1 px the other way, with the same bob; the back foot on its toe; the free foot lifts about 6 px with its knee, which catches the light (from behind, its crease); against the planted foot that shows as 4 px in S, where the free foot is also nearer the viewer, and 8 in N (at least 3, checked); the arms swing 24 degrees each way at the shoulder, the elbow bending a little more forward, foreshortened in depth (the hands about 3 px apart in height, the nearer one lit, the far one shaded) |
 | run | 6 | 85 ms | a held lean, bigger bounce (3 px), one frame with both feet off the ground, arms pumping |
 | idle | 4 | 300 ms | a breath (chest up 1 px, then the head 1 px a frame later), a blink one loop in three |
-| axe, pick (heavy swing) | 7 | 100, 120, 170, 60, 50, 150, 130 ms | ready, anticipation (both hands drawn back to the near hip, knees give), wind-up held (the classic side-on chop: the body leans back a little and both arms go up and BACK beside the back of the head, the hands at the back of the head, the haft past vertical with the tool's head up and behind; never hands above the skull, which the short arms cannot reach), the pass (fast, the arms up the back of the head, never through it), the fall (the arms reaching forward under the chin at chest to shoulder height, the head pitching toward the target), impact (crouched, held: the hit frame is 5, the edge biting the top of the target on the next square), recover; the whole body carries it |
-| hoe | 7 | 90, 110, 120, 60, 50, 140, 110 ms | the same shape with a lower arc; hit frame 5 |
+| axe, pick (heavy swing) | 8 | 100, 120, 50, 130, 60, 50, 150, 130 ms | up the front and down the front (the rule above): 0 ready, the tool held out in front, its head low over the target, knees soft; 1 lift, the arms raise it up the front, its head in front of the face with 3 px clear, the knees straightening; 2a arriving at the wind-up, the tool a little past it, drawn with the smear of its arc over the head; 2 wind-up, held, leant back (the legs can't lift the body past straight), the hands behind the nape at the arms' reach, the arms turned out to the side, the haft 52 degrees back from upright, its head up and behind clear of the hair; 3 the pass, the haft swung up toward upright behind the hair (28 degrees short: the arms' 22 px reach and the hair allow no more), the head pitching toward the target; 4 the fall, past level, the arms reaching forward under the chin, drawn with the smear of its arc over the head; 5 impact (crouched, held: the hit frame, the 7th, the edge biting the top of the target on the next square); 6 recover, up out of the cut back to ready. The feet stay planted throughout; never hands above the skull (the arms can't reach), never an arm through the head |
+| hoe | 7 | 90, 110, 120, 60, 50, 140, 110 ms | the same shape with a lower arc, up the front and down the front (the rule above); hit frame 5 |
 | watering can | 5 | 120, 160, 160, 160, 120 ms | tilt, pour (three frames with the water), return; water on frames 1-3 |
 | rod (cast) | 6 | 100, 140, 120, 70, 160, 140 ms | ready, wind back, held, cast forward (fast), follow-through, settle; the line leaves on frame 3 |
 | slash (grab, plant, harvest) | 4 | 90, 110, 110, 90 ms | reach, grab, lift, settle |
@@ -292,14 +329,14 @@ leaves the body to the hand, outside the silhouette. Never a hand on the chest w
 of two forearms), never a forearm out of the face or chin, never arms hidden in the head with the hands and tool sprouting
 from the skull. A held tool clears the head and hair by 2 px of background at least (3 px from the outline's centre)
 and leaves a gap to the shoes. `python3 style2x.py check` tests every axe frame (W and E), every walk frame in all four
-facings and the idles, of every sample look, and exits 1 on a failure: per arm, from the parts' own masks and depths, (1) no part both hides some of the arm and lies under another bit
+facings and the idles, of every sample look (with the rig, limp and swing-path checks above), and exits 1 on a failure: per arm, from the parts' own masks and depths, (1) no part both hides some of the arm and lies under another bit
 of it, (2) along the bones from the shoulder the arm may start hidden behind the body or the other arm, then stays shown to
 the hand (only the other arm or the tool may cross it) and the shown pixels joined to the hand reach that point, (3) it
 never lies against the face or tucks behind the head's edge, (4) at least 90% of its edge over a part behind it is the
 outline step; and the tool's clearance from the head, hair and shoes. Any new clip or generator runs it before a sheet is
 shown.
 
-The style sample (`style2x.py`) draws the new walk (8 frames at 100 ms in all four facings) and the new axe swing (side, 7
+The style sample (`style2x.py`) draws the new walk (8 frames at 100 ms in all four facings) and the new axe swing (side, 8
 frames at the timings above); the rest are designed when the rollout reaches them. Walking speed: the player moves 3 tiles a
 second, 192 px/s at 2x, 19.2 px per 100 ms frame, while the planted foot steps 4.6 px a frame, so at the game's speed the feet
 slide about four times their step. That is accepted, as in every 2D farm game: a cadence that matched the speed would be about
@@ -369,7 +406,9 @@ The standard is locked. These fixes from the last critic run are part of it:
 8. Animation: the 8-frame walk's contact, down, passing and up read in every facing (a full stride side on; stepping feet,
    lifting knees and a 1 px counter-sway front and back); arms swing against the legs; 2 px bob; feet never stack; no arm
    clipping (every arm one connected limb from the shoulder to the hand, never through the head, face or body, outlined
-   where it crosses in front; `style2x.py check` passes).
+   where it crosses in front); a body that moves like one (fixed bones, joints within their limits and bending the right
+   way, planted feet holding the ground, balanced holds, no limp); tool swings up the front and down the front, never round
+   the body (`style2x.py check` passes).
 9. Night: reads under moonlight (hair, skin and clothes stay three apart; clothes never vanish into skin); warm and
    correct under a lamp.
 10. Identity and taste: our own characters and designs, not a copy of any game; adults drawn realistically and clothed;

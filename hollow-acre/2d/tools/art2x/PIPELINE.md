@@ -186,8 +186,11 @@ The player isn't one sheet. The game builds it from layers (`pl_base`, `pl_top_s
      fallback, recolouring, every zoom, resolution and interface size, phone and desktop;
    - `node 2d/tools/art2x/perf.js <url>` measures frame time with the path off and on;
    - `python3 2d/tools/art2x/style2x.py check` is the arm check (no arm clipping, `STANDARD.md` §8) and the tool's clearance
-     on every axe frame and every walk frame (all four facings) of every sample look; exit code 1 on a failure. Run it with
-     the other checks whenever a clip or a body changes.
+     on every axe frame and every walk frame (all four facings) of every sample look; the rig check on every clip (fixed
+     bones, joint limits, the grip, planted feet, balance on held frames, no joint jumping more than 24 px between frames
+     unless onto a smear frame: `STANDARD.md` §8, physics and joints), printed PASS or FAIL per clip; the limp check on every
+     walk and the swing-path check on the axe (up the front, down the front); exit code 1 on a failure. Run it with the
+     other checks whenever a clip or a body changes.
 
 ## 7. Rules that keep it crisp
 
