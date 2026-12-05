@@ -74,7 +74,8 @@ character can go into the game one clip at a time (idle first, then walk, ...).
 
 - A row's frame count comes from the 1x JSON's `clips`. A 2x row has the same number of frames.
 - Changing a clip's frame count (`STANDARD.md` §8 has an 8-frame walk and an 8-frame heavy swing) means changing the 1x clip
-  and the game code that times it. That is engine work: ask for it, don't just draw it.
+  and the game code that times it. That is engine work: ask for it, don't just draw it. The style 2 player does this with
+  its own layout and clip data: §10.
 
 **Other sprites** (people, objects, trees, buildings): take `fw`, `fh`, `ax`, `ay` from the 1x JSON (`spr/lpc/<name>.json`
 or `spr/lpc/objects.json`) and double each. A single-frame sprite is one frame. A sprite the game makes at runtime has no
@@ -306,3 +307,252 @@ A full player sheet is 864x3712 (12.8 MB decoded) and a tool sheet 864x512 (1.8 
 - Body sheets are named `<layer>[_<tool>]_<f|m>` (§5).
 - Until phases 1b-1d redraw them, today's clothes and hair (doubled) don't fit the adult 2x bodies. With `?hd=1` a
   clothed look looks wrong, and the hair covers the adult face. That is expected.
+
+## 10. The player sheet v2 (style 2, rollout phase P1)
+
+The spec the style 2 player is drawn to and the engine loads. It replaces §3's LPC layout for the style 2 player only.
+
+- **Where it shows.** Only with `?hd=1`. Without it nothing changes, and the 1x sheets stay the fallback.
+  - With `?hd=1`, a look uses v2 only when every layer it wears has a v2 sheet for the clip group being drawn. Otherwise it
+    keeps today's path (§3-§5).
+  - `?hd=1&pl2=1` forces v2 and leaves out layers that have no v2 sheet yet, so the bodies can be judged in the game before
+    hair and clothes are redrawn.
+- **What changes from §3.**
+  - Clips, frame counts, timings, hit frames and hand points come from data (`pl2.json`). They no longer come from
+    `FPS_CLIP`, the tools' `TH` thresholds, `SPR.farmer.hands` or hard-coded rows.
+  - Every clip is drawn in all four facings: S, W, N and E. E is drawn and lit on its own, never a flipped W.
+  - Tools are drawn frame by frame in their own sheets, never stamped and rotated at runtime.
+
+### 10.1 Frames, anchors and facings
+
+| Sheet | Frame | Anchor | Notes |
+|---|---|---|---|
+| Body, hair, clothes, accessories | 96x128 | (48,120) | Same as today. Row 120 is the ground under the soles. |
+| Tools | 192x224 | (96,176) | The same anchor point with 48 px more on each side, 56 above and 48 below. This fits a blade on the square in front facing S (32 px below the feet) and a rod cast forward. The engine draws a tool frame at the player's anchor, like the body. |
+
+- Every sheet has one row per facing, in the order S, W, N, E.
+- Points in the data are frame pixels from the frame's top left, as drawn for that facing. E is not mirrored.
+
+### 10.2 The clips
+
+| Clip | Frames | ms per frame | Plays | Hit and events | The game uses it for |
+|---|---|---|---|---|---|
+| idle | 4 | 300 each | loop | Frame 3 is the blink, shown one loop in three (frame 0 otherwise). | Standing; sleep380 (S); and every place that wanted walk frame 0 (mind.js, the idle fallback). |
+| walk | 8 | 100 each | loop | | Moving at `P.spd` ≤ 3.6; grab's step in and out (grabFrame); the double in mind.js. |
+| run | 6 | 85 each | loop | | Moving faster than 3.6. |
+| reach | 6 | 90, 110, 120, 140, 110, 90 | once | Hit 3: the hands are at the ground (the seed leaves, the sprinkler lands, the thing is taken). | Plant and grab (sprinklers, debris), and the shove with no weapon. Today's `slash`. |
+| hurt | 4 | 80, 120, 160, 140 | once | Held on 2 while the scare lasts, 3 on release. | The scare: today S only, now in the facing you have. n9night's fallen body uses S frame 2. |
+| sit | 4 | 500 each | loop | Blink on 3, one loop in three. | Seats and benches (seat.js, stage.js, story337) and the tractor (empire.js). |
+| spellcast | 6 | 110 each | once | Held on 5. | No player scene uses it today (the heart scenes pose NPCs). It is drawn last. |
+| axe | 8 | 100, 110, 160, 60, 50, 150, 90, 120 | once | Hit 5. Smear 4. Chips 5-6. Jolt 5. | The axe: trees, stumps, debris. |
+| pick | 8 | as the axe | once | Hit 5. Smear 4. Stone chips 5-6 and the spark on 5. Jolt 5. | The pick: rocks, ore, lifting things. |
+| hoe | 7 | 90, 110, 120, 60, 50, 140, 110 | once | Hit 5. Smear 4. Clods 5-6. | Tilling. |
+| can | 5 | 120, 160, 160, 160, 120 | once | Pour 1-3 (the water from `tip`). | Watering. |
+| rod | 9 | phases (§10.4) | phases | The line leaves on 5. | Fishing, and friends' fishing in coop.js. |
+| strike | 6 | 80, 140, 50, 40, 140, 110 | once | Hit 4. Smear 3. | A weapon swing: club, sickle, machete, blade. It is one-handed and today borrows the axe (benches.js). |
+
+**Timing.**
+- A loop plays its ms.
+- A one-shot the game times (`startAnim`'s `dur`) is scaled to that length, all frames alike, keeping their proportions.
+  This replaces `TH`.
+- The natural lengths (the sum of the ms):
+
+  | Clip | Natural length |
+  |---|---|
+  | axe, pick | 840 ms |
+  | hoe | 680 ms |
+  | can | 720 ms |
+  | reach | 660 ms |
+  | strike | 560 ms |
+  | hurt | 500 ms |
+
+- At today's 0.72 s floor for tools, the strike frame lasts 43 ms. The natural length reads better. How long the action
+  takes in play is the engine's and the owner's call.
+- The action fires when the hit frame starts. That is `fireAt` = the hit's start divided by the total, so 0.571 for the
+  axe, against today's 0.55.
+
+### 10.3 Per-frame data: hands, grip, tip, depth and target
+
+For each body, clip, facing and frame, `pl2.json` gives:
+- `hand`: `[[rx,ry],[lx,ly]]`, the right and left hands' centres. plantFx, grabSet, handAt and the lantern (left hand) read
+  these.
+- For tool clips:
+  - `grip`: where the tool is held, at the hand nearest its head;
+  - `tip`: the business end, used by hitFx, the water stream and the fishing line;
+  - `depth`: which of the tool's two parts has art in this frame: `"back"`, `"front"`, `"both"` or `""`.
+- For each tool clip and facing, `target`: the middle of the target's top, in body frame pixels. The swing lands there, and
+  the blade's sink line and the chips are drawn against it. The engine jolts the target there.
+  - axe: a stump's top, 13.5 px over the ground on the square in front. That is (48,138.5) S, (16,107.5) W, (48,74.5) N and
+    (80,107.5) E.
+  - pick: a rock's top.
+  - hoe: the ground.
+
+**Depth by facing, for two-handed swings** (the per-frame `depth` carries the exceptions):
+- **S (toward the camera): front.**
+  - Both hands raise the haft up the body's centre line, in front of the face, to upright. The tool head rises above the
+    middle of the head and may overlap the hair, since it is in front.
+  - It comes down the centre line, in front of the body, onto the square below.
+  - The arms are alike, outlined over the torso. The head foreshortens as it points at the camera.
+  - The front part leaves out the hands where they hold the haft.
+- **N (away): back.** The mirror of S, from behind.
+  - The tool rises up the centre, its head over the crown, partly hidden behind the head on the lift.
+  - It comes down onto the square above, mostly hidden by the body, the head showing past the shoulders on the way.
+- **W and E: front.**
+  - The haft is at the body's middle, in front of the far arm and the body and behind the near arm and hand. The front part
+    leaves those out.
+  - The smear goes in the back part (it only shows where the figure doesn't).
+- **One-handed (can, strike, the rod's cast):** the right hand. Facing W it is the far hand, facing E the near one. So W and
+  E differ in depth as well as light.
+- **Chips, slit and smear go in the same part as the blade.** For N that is the back part: the chips show only past the
+  body.
+- **In every facing** the swing has the smear, the sink and slit, the chips and the jolt, and every check below.
+
+### 10.4 The tool clips, frame by frame
+
+The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. The axe:
+
+| f | ms | Pose | Grip (both hands) | S | W, E | N |
+|---|---|---|---|---|---|---|
+| 0 | 100 | Ready: the tool out in front, its head low over the target, knees soft, eyes on it. | At the waist, a hand apart. | front | front | back |
+| 1 | 110 | Lift (the load): the haft rising, knees giving 1 px. | Up in front of the chin, 2+ px clear of the face. | front | front | back |
+| 2 | 160 | Wind-up, held and loaded: leant back 8° from the hips, the torso stretched 1 px, shoulders up (2 px at most), knees straight, the haft upright, the tool's head at the crown. | The grip hand above the chin. | front | front | back |
+| 3 | 60 | Lead: the haft tips BACK 8-10°, so the head trails and whips. | 3 px forward and 5 down. | front | front | back |
+| 4 | 50 | Strike: past level, the arms reaching; the soft fan smear behind. | Forward, chest height. | both | both | back |
+| 5 | 150 | Impact, the hit, held: the blade on the middle of the target's top with its lower 2-3 px left out (the sink) and a dark slit; elbows 140°+, bent 16° at the hips, hips back 4.5 px; 4-6 chips of 2 px (a dark chip's lit pixel a step brighter, or 2x3 slivers); the engine jolts the target 1 px down. | Pushed down and forward at the waist. | front | front | back |
+| 6 | 90 | Settle: the blade still in, the body 1 px lower, the chips further out and the low ones falling; the target back. | As 5. | front | front | back |
+| 7 | 120 | Recover: up out of the cut, back to ready. | Rising to the waist. | front | front | back |
+
+- **pick:** as the axe, point first, with stone chips in greys and the spark on the hit, both in the front part.
+- **hoe:**
+
+  | f | Pose |
+  |---|---|
+  | 0 | ready |
+  | 1 | lift |
+  | 2 | wind-up, the blade at the brow (a lower arc, with the hands further apart on the long haft) |
+  | 3 | lead, the blade lagging |
+  | 4 | strike, with the smear |
+  | 5 | hit: into the soil 3 px, a dark slit, 4-6 clods |
+  | 6 | recover |
+
+- **can** (right hand; the left a little out, for balance):
+
+  | f | Pose |
+  |---|---|
+  | 0 | lifted from the right hip toward the square |
+  | 1-3 | pour: the spout over the square and the rose down; the engine runs the water from `tip` to the target |
+  | 4 | back to the hip |
+
+- **rod:** the frames are phases, and the engine maps the fishing states onto them.
+
+  | Phase | Frames | ms | The fishing state |
+  |---|---|---|---|
+  | ready | 0 | 200 | The rod up in front, both hands. |
+  | power | 1, 2, 3 | 120, 120, 140 | `fish.power` 0-1 maps to frame 1 + ⌊power × 3⌋, capped at 3: drawn back over the right shoulder as the bar fills. |
+  | cast | 4, 5 | 70, 160 | 4 is the fast cast with the smear; on 5 the line leaves from `tip`, forward and low. |
+  | wait | 6 | 400 | The rod out, tip low, the line from `tip`. |
+  | bite | 7, 6 | 110 | The tip dipped and the arms pulled, alternating. |
+  | reel | 8, 7 | 90 | The minigame: the rod raised and leaning back, alternating. |
+
+- **strike** (one-handed, right; each weapon's art drawn on the same frames):
+
+  | f | Pose |
+  |---|---|
+  | 0 | ready, low in the hand |
+  | 1 | wind-up held, raised over the right shoulder, the body turned back and loaded |
+  | 2 | lead, the elbow first and the blade lagging |
+  | 3 | strike: diagonal down across the front, with the smear |
+  | 4 | hit, held: the arm extended forward and down at the mob's chest; the engine's own burst |
+  | 5 | recover |
+
+- **reach** (right hand; both hands on the sprinkler in 2-4):
+
+  | f | Pose |
+  |---|---|
+  | 0 | ready, weight forward |
+  | 1 | reach, bent at the hips and the knees giving |
+  | 2 | the hand near the ground |
+  | 3 | at the ground (the hit) |
+  | 4 | lift |
+  | 5 | settle |
+
+### 10.5 Sheets, names and packs
+
+- **Groups.** Each group is one sheet per layer.
+  - `move`: idle, walk, run, reach, hurt, sit and spellcast. That is 28 rows of 8 columns, 768x3584, composed at once.
+  - One group per tool clip: `axe`, `pick`, `hoe`, `can`, `rod` and `strike`. Each has 4 rows, and its width is the clip's
+    frames x 96. It is built the first time it is used, as today.
+- **Layer names:** `spr/hd/pl2_<layer>[_<group>]_<m|f>.png`.
+  - `<layer>` is today's layer name without `pl_`: `base`, `hair_<id>`, `top_<id>`, `bottom_<id>`, `outer_<id>`,
+    `shoes_<id>`, `hat_<id>`, `acc_<id>`, `beard_<id>`, ...
+  - No group means `move`. Examples: `pl2_base_m`, `pl2_base_axe_f`, `pl2_hair_bob_rod_f`.
+  - Every v2 sheet names its body. A layer that fits both bodies is saved under both names, and the build dedups identical
+    files.
+- **Tool art:** `spr/hd/pl2_tool_<kind>_<m|f>.png`.
+  - `<kind>` is axe, pick, hoe, can or rod, or one of the weapons on the strike clip: club, sickle, machete, blade.
+  - The rows are the back part (S, W, N, E), then the front part (S, W, N, E), in 192x224 frames.
+  - The metal is drawn in exactly the five iron steps of `TOOL_PAL` (`s b m l e`). The engine swaps those five for the
+    grade's `METAL2` ramp by exact colour.
+  - The wood (`K D M L`), the smear, the slit and the chips are fixed colours.
+- **The clip table:** `spr/hd/pl2.json`, written by the art generator (`tools/art2x`).
+  - `hd_index.py` copies it into `index.json` as `pl2`, checks every v2 sheet against it, and lists each sheet under
+    `pl2.sheets` with its pack, in §8's format (`pack.src`, and `pack.box[row] = [x,y,w,h,offset]`).
+  - The engine reads `index.json` only.
+- **Row lookup.** A clip's row for facing `F` is `clips[c].row + facings.indexOf(F)` in its group's sheet, and the column is
+  the frame.
+
+```json
+{"v": 2, "facings": ["S", "W", "N", "E"],
+ "frame": {"fw": 96, "fh": 128, "ax": 48, "ay": 120}, "tool": {"fw": 192, "fh": 224, "ax": 96, "ay": 176},
+ "groups": {"move": ["idle", "walk", "run", "reach", "hurt", "sit", "spellcast"], "axe": ["axe"], "pick": ["pick"],
+            "hoe": ["hoe"], "can": ["can"], "rod": ["rod"], "strike": ["strike"]},
+ "clips": {
+   "idle":  {"group": "move", "row": 0, "n": 4, "ms": [300, 300, 300, 300], "loop": true, "blink": 3},
+   "walk":  {"group": "move", "row": 4, "n": 8, "ms": [100, 100, 100, 100, 100, 100, 100, 100], "loop": true},
+   "hurt":  {"group": "move", "row": 16, "n": 4, "ms": [80, 120, 160, 140], "hold": 2},
+   "axe":   {"group": "axe", "row": 0, "n": 8, "ms": [100, 110, 160, 60, 50, 150, 90, 120],
+             "hit": 5, "smear": [4], "fx": [5, 6], "jolt": [5], "tool": true},
+   "rod":   {"group": "rod", "row": 0, "n": 9, "ms": [200, 120, 120, 140, 70, 160, 400, 110, 90], "tool": true,
+             "phases": {"ready": [0], "power": [1, 2, 3], "cast": [4, 5], "wait": [6], "bite": [7, 6], "reel": [8, 7]}}},
+ "points": {"m": {"axe": {"S": [{"hand": [[52, 96], [44, 96]], "grip": [48, 94], "tip": [48, 120], "depth": "front"}]}},
+            "f": {}},
+ "target": {"axe": {"S": [48, 138.5], "W": [16, 107.5], "N": [48, 74.5], "E": [80, 107.5]}}}
+```
+
+(The excerpt shows the shape. The points are placeholders; the real file lists every clip, facing and frame.)
+
+### 10.6 How the layers line up
+
+- **The same frames.** Every layer has exactly the body's frames: the same groups, rows and columns, frame by frame. This
+  covers the body, hair, clothes, shoes, hats, accessories and beards. A layer drawn for a clip is drawn for all four
+  facings and every frame of it.
+- **No masks.** Each layer leaves out what lies in front of it in that frame: the near arm and hands where they cross the
+  torso, and the hands in front of the face on a wind-up. The composer stacks the layers in §5's order (`WD_Z`) with no masks.
+- **Draw order per frame.**
+  1. The tool's back part.
+  2. The composed player.
+  3. The tool's front part. It leaves out the hands and near arm where they hold or cross the tool, so a sleeve shows over
+     the haft as it should.
+- **A swing that lands in front.** In S, and side on, the front part is drawn after the target it lands on. Y-sorting would
+  put a stump in front of the blade; drawn after it, the blade sits on the top and sinks as drawn.
+- **Colours.** Body, hair and clothes are drawn in the slot ramps (§5, `hd_index.py --ramps`), so the creator's dyes work, as
+  `hair2x.py` does.
+- **The face.** The eyes are drawn in the eye ramp and the mouth in the skin's shadow step, in every S, W and E frame
+  (hurt's covered face excepted), so `wdAnc2` finds the face anchors.
+- **The age and modesty rules (`STANDARD.md` §2b) and the likeness rule hold for every layer and every frame.** That covers
+  the low-cut top's cleavage option, which stays subtle in the world.
+
+### 10.7 Checks and judge sheets
+
+- **The facing check.** `hd_index.py` and `style2x.py check` fail any clip in any v2 sheet that is missing a facing, or
+  missing a frame in one.
+- **The rig checks.** The rig, arm, clearance, limp, swing-path and strike checks run on every clip in all four facings.
+- **Judge sheets** show every clip in all four facings side by side, S, W, N, E. So do the GIFs. No more single-facing
+  sheets.
+- **Batches for the critic,** in this order:
+  1. idle, walk and run;
+  2. the axe;
+  3. the other tools;
+  4. the rest.
+
+  Each batch is committed once it is tested.
