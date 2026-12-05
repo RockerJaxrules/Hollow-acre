@@ -101,3 +101,7 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   reference for layout quality: districts, paths, landmark placement, density, how areas connect and invite exploring.
   Our own layout and story places (Marrow Hollow, Wickham, the farm, the valley's regions and every story location) are
   kept; their layout is not copied. A layout plan goes to the owner for approval before building.
+- Clarified (owner): "I mean the physical world and also use Sun Haven's map map as reference, so redo both." Two jobs:
+  (1) the physical world rebuilt (layout and art), and (2) the world-map screen redesigned, both with Sun Haven's as
+  reference (its world map's look: an illustrated, readable map with clear regions, icons and labels). Our own places,
+  layout and story kept; nothing copied.
