@@ -668,35 +668,38 @@ IDLE_FEET = {'near': (0.0, 0), 'far': (1.2, 0)}    # side on, the idle's stance
 IDLE_FEET0 = {'near': (0.0, 0), 'far': (0.0, 0)}   # front and back (the idle's feet side by side)
 SIT_THIGH = 9.4                                    # seated: the knee this far forward of the hip
 def _hurt(front=False, back=False):
-    """the scare (LESSONS hurt rules): 0 the impact (snapped up and back, the eyes wide, an O mouth, the hands flung out and
-    uneven so it is no cheer); 1 the guard (one forearm up before the face, the other hand at the chin: 6+ px apart in
-    height; the eyes clenched > <, the brows down, a grimace); 2 the cower, held (the knees giving, the shoulders hunched up
-    to the ears, the head ducked into them, the forearms up before the face, uneven, the elbows out); 3 the release"""
+    """the scare (LESSONS hurt rules): 0 the impact (the head and shoulders knocked back, the eyes wide, an O mouth, one
+    forearm at the chin and the other flung out low: uneven, and nothing beside the head, which reads as a wave in any clip;
+    the hair and hem trail the snap a frame); 1 the guard (the eyes clenched > <, the brows down, a grimace, the hands 6+ px
+    apart in height); 2 the cower, held (the knees giving, the shoulders hunched up to the ears, the head ducked into them,
+    the elbows out; the eyes open in fear with the brows up and the teeth set, so they do not pop open on the last frame);
+    3 the release, one hand still at the chest and the other let down (not on the hips)"""
     if not front:   # side on: the guard's forearm angled up (level across the chest it read as folded arms), the hands clear
         # ahead of the face (short arms: in front of the chin, the head pulled back behind them)
-        return [dict(key='0', dy=0, ox=2.0, st=1, sr=2.0, pitch=-10, face='wide', hands={'near': (35.0, 70.0, 8.0), 'far': (45.0, 94.0, -15.0)}, az=(15, 52)),
+        return [dict(key='0', dy=0, ox=2.0, st=1, sr=2.0, pitch=-10, face='wide', hands={'near': (37.0, 76.0, 5.0), 'far': (49.0, 95.0, -13.0)}, az=(15, 52), lag=(-1, 1, 1)),
                 dict(key='1', dy=1, ox=2.0, st=1, sr=1.5, pitch=-4, face='clench', pro=3.0, az=(15, 52),
                      hands={'near': (33.0, 71.0, 4.0), 'far': (34.0, 78.0, -4.0)}),
-                dict(key='2', dy=6, hinge=8.0, pitch=12, hdx=3, pro=4.0, face='clench', held=True, az=(15, 52),
+                dict(key='2', dy=6, hinge=8.0, pitch=12, hdx=3, pro=4.0, face='fear', held=True, az=(15, 52),
                      hands={'near': (24.5, 71.0, -6.0), 'far': (25.5, 75.0, 6.0)}),
                 dict(key='3', dy=2, pitch=2, hands={'near': (39.0, 84.0, 8.0), 'far': (40.0, 85.0, -8.0)})]
     if not back:   # facing S: the hands flung wide and uneven; the recoil, the hands up to the chin on their own sides; the
         # cower, a boxer's guard: the fists under the chin and at the chest (8 px apart, the face's > < and the grimace left
         # clear above them), the shoulders up, the head ducked and tipped down into them, the elbows out wide
-        return [dict(key='0', dy=0, st=1, sr=2.0, face='wide', hands={'near': (40.0, 70.0, 20.0), 'far': (44.0, 92.0, -19.0)}),
+        return [dict(key='0', dy=0, st=1, sr=2.0, face='wide', ftilt=-1, hands={'near': (37.0, 73.0, 3.0), 'far': (43.0, 93.0, -18.0)}, lag=(0, 1, 1)),
                 dict(key='1', dy=1, st=1, sr=2.0, face='clench', pro=3.0, hands={'near': (36.0, 62.0, 10.0), 'far': (37.0, 80.0, -4.0)},
                      aim={'near': (16.0, 72.0), 'far': (14.0, 84.0)}),
-                dict(key='2', dy=9, sr=4.0, hdy=3, pitch=10, ftilt=1, pro=4.0, face='clench', held=True,
+                dict(key='2', dy=9, sr=4.0, hdy=3, pitch=10, ftilt=1, pro=4.0, face='fear', held=True,
                      hands={'near': (34.0, 77.0, 7.0), 'far': (35.0, 84.0, -6.0)}, aim={'near': (22.0, 90.0), 'far': (22.0, 94.0)}),
-                dict(key='3', dy=2, hands={'near': (40.0, 86.0, 10.0), 'far': (41.0, 88.0, -10.0)})]
+                dict(key='3', dy=2, hands={'near': (37.0, 84.0, 4.0)})]   # (one hand still at the chest, the other let down: at the
+                # hips both read as hands on hips)
     # facing N: the shoulders hunched up to the ears, the head ducked, the hands clapped over the ears and the elbows out to
     # the sides (from behind the arms must clear the big head to show: out beside it, below it)
-    return [dict(key='0', dy=0, st=1, sr=2.0, face='wide', hands={'near': (42.0, 68.0, 21.0), 'far': (45.0, 92.0, -20.0)}),
+    return [dict(key='0', dy=0, st=1, sr=2.0, face='wide', hands={'near': (36.0, 78.0, 3.0), 'far': (43.0, 92.0, -18.0)}, lag=(0, 1, 1)),
             dict(key='1', dy=1, st=1, sr=3.0, face='clench', pro=3.0, hands={'near': (44.0, 66.0, 12.0), 'far': (43.5, 70.0, -13.0)},
                  aim={'near': (22.0, 76.0), 'far': (21.0, 80.0)}),
-            dict(key='2', dy=7, sr=4.0, hdy=3, pitch=10, pro=4.0, face='clench', held=True, hands={'near': (46.0, 68.0, 14.5), 'far': (45.0, 70.0, -15.0)},
+            dict(key='2', dy=7, sr=4.0, hdy=3, pitch=10, pro=4.0, face='fear', held=True, hands={'near': (46.0, 68.0, 14.5), 'far': (45.0, 70.0, -15.0)},
                  aim={'near': (24.0, 76.0), 'far': (24.0, 80.0)}),
-            dict(key='3', dy=2, hands={'near': (40.0, 86.0, 10.0), 'far': (41.0, 88.0, -10.0)})]
+            dict(key='3', dy=2, hands={'near': (37.0, 84.0, 4.0), 'far': (43.0, 86.0, -13.0)})]   # (from the ears, coming down)
 
 def _reach(front=False, back=False):
     """the reach as a HALF-KNEEL (P1c critic: bent over from standing it stopped 3 px over the ground and would tip): 1 the lead
@@ -711,24 +714,32 @@ def _reach(front=False, back=False):
         # ducked into the shoulders (the neck hidden: the back bent away from us)
         el = {'near': (22.0, 100.0), 'far': (22.0, 100.0)}; hz, hx, hy3, hd, dsr = 11.0, 5.0, 115.0, 3, 0.0
     tilt = 2 if (front and not back) else 0
-    sp = {'near': 5.0} if front else {}   # front and back the lead foot steps out to the side as well as forward (the kneeling
-    # foot pivots where it stood: spread too, it slid sideways on the ground)
+    sp = {'near': 5.0} if back else {}   # from behind the lead foot steps out to the side as well as forward (split legs; the
+    # kneeling foot pivots where it stood: spread too, it slid sideways on the ground). Facing S the lead foot lands under
+    # its knee (spread, its shoe read as a stone beside the knee), one knee up and one down
+    hz3 = 6.0 if (front and not back) else hz   # facing S on the hit the hands in front between the knees (at the corners
+    # they merged with the feet)
+    p2, p3 = (18, 22) if front else (10, 8)   # side on the face lifted toward the hands (pitched down with the bend it
+    # overhung the toe by 20 px: a nose-dive)
+    th = {'far': (41.0, 100.0, -9.0), 'near': (44.0, 99.0, 9.0)} if front else {'far': (38.0, 98.0, -6.0)}   # (front and
+    # back on the thighs, apart: meeting over the groin they read as covering up)
+    th4 = {'far': (39.0, 102.0, -9.0), 'near': (40.0, 101.0, 9.0)} if front else {'far': (36.0, 102.0, -5.0), 'near': (37.0, 101.0, 5.0)}
     return [dict(key='0', dy=1, ox=-1.0, pitch=8),
-            dict(key='1', dy=3, hinge=14.0, pitch=12, legs={'near': {'foot_abs': (42.0, 3.0, 'hang')}}, hands={'far': (38.0, 98.0, -6.0)}, ftilt=tilt),
-            dict(key='2', dy=10, hinge=40.0, pitch=18, legs={'near': {'foot_abs': (33.0, 0.0, 'flat'), 'spread': sp.get('near', 0.0)}, 'far': {'kneel': True, 'spread': sp.get('far', 0.0)}},
+            dict(key='1', dy=3, hinge=14.0, pitch=12, legs={'near': {'foot_abs': (42.0, 3.0, 'hang')}}, hands=th, ftilt=tilt),
+            dict(key='2', dy=10, hinge=40.0, pitch=p2, legs={'near': {'foot_abs': (33.0, 0.0, 'flat'), 'spread': sp.get('near', 0.0)}, 'far': {'kneel': True, 'spread': sp.get('far', 0.0)}},
                  hands={'far': (29.0 + hx, 112.0, -hz - 0.5), 'near': (30.0 + hx, 111.0, hz + 0.5)}, aim=el, ftilt=tilt + 1, hdy=hd, sr=dsr / 2),
-            dict(key='3', dy=11, hinge=50.0, pitch=22, legs={'near': {'foot_abs': (33.0, 0.0, 'flat'), 'spread': sp.get('near', 0.0)}, 'far': {'kneel': True, 'spread': sp.get('far', 0.0)}},
-                 hands={'far': (25.5 + hx, hy3, -hz), 'near': (26.5 + hx, hy3, hz)}, aim=el, ftilt=tilt + 1, hit=True, hdy=hd, sr=dsr),
-            dict(key='4', dy=4, hinge=22.0, pitch=10, legs={'near': {'foot_abs': (42.0, 3.0, 'hang')}}, hands={'far': (36.0, 102.0, -5.0), 'near': (37.0, 101.0, 5.0)}, ftilt=tilt),
+            dict(key='3', dy=11, hinge=50.0, pitch=p3, legs={'near': {'foot_abs': (33.0, 0.0, 'flat'), 'spread': sp.get('near', 0.0)}, 'far': {'kneel': True, 'spread': sp.get('far', 0.0)}},
+                 hands={'far': (25.5 + hx, hy3, -hz3), 'near': (26.5 + hx, hy3, hz3)}, aim=el, ftilt=tilt + 1, hit=True, hdy=hd, sr=dsr,
+                 lag=(-1, 1, 1)),   # (the touch: the hair and hem carry on a frame, settling on 4)
+            dict(key='4', dy=4, hinge=22.0, pitch=10, legs={'near': {'foot_abs': (42.0, 3.0, 'hang')}}, hands=th4, ftilt=tilt),
             dict(key='5', dy=1, hinge=4.0, pitch=4)]
 
 def _spell(front=False, back=False):
     """0 ready; 1 the hands gather at the chest; 2 the dip (the anticipation: the knees giving, the hands low); 3 the rise to
     the chin; 4-5 the cast: forward at the shoulders' height, the hands staggered (one forward and higher), held on 5.
-    Side on the hands push out ahead. Facing S (P1c critic: level and wide they read as a shrug): the hands low at the hips'
-    front, apart (hands meeting before the belly read as folded arms), dip with them, rise to the shoulders and throw: the
-    right hand straight at us at the chin's height, the left low and out. Facing N: the cast thrown wide, so the hands show
-    past the head and shoulders (from behind a thrust straight ahead is hidden by the body)"""
+    Side on the hands push out ahead. Facing S and N the hands gather low at the hips' front, apart (meeting before the belly
+    they read as folded arms), dip with them, rise to the chin with the forearms upright, and thrust forward in front of
+    the chest, apart and staggered (level and wide they read as a shrug; one out past the shoulder read as a wave)"""
     if not front:
         up = {'near': (29.0, 68.0, 16.0), 'far': (31.0, 73.0, -16.0)}
         return [dict(key='0', dy=0),
@@ -737,17 +748,23 @@ def _spell(front=False, back=False):
                 dict(key='3', dy=0, st=1, sr=1.0, pitch=-6, pro=2.0, hands={'near': (34.0, 72.0, 6.0), 'far': (35.0, 73.0, -6.0)}),
                 dict(key='4', dy=0, ox=1.0, st=1, sr=1.0, pitch=-4, pro=3.0, hands={k: (x + 1.0, y + 1.0, z * 0.9) for k, (x, y, z) in up.items()}),
                 dict(key='5', dy=0, ox=1.0, st=1, sr=1.0, pitch=-4, pro=3.0, held=True, hands=up)]
-    if not back:   # the cast forward and open past the shoulders (the spec), staggered: the right hand 10 px higher (level, it
-        # read as a shrug)
-        up = {'near': (29.0, 68.0, 17.0), 'far': (30.0, 78.0, -17.0)}; lo = 1.0
-    else:          # from behind the same, the hands past the head and shoulders, staggered 14 px
-        up = {'near': (30.0, 66.0, 18.0), 'far': (31.0, 80.0, -18.0)}; lo = 1.2
+    # the cast: both hands thrust forward IN FRONT, apart and staggered (move2 critic: out past the shoulders one hand read as
+    # beside the head, a wave, on the held frames). Facing S over the chest, from behind at the back's edges
+    # the elbows bowed out to the sides and the body leant into it, so the outline changes (the hands alone, in front of the
+    # body, barely change it)
+    if not back:
+        up = {'near': (35.0, 78.0, 6.0), 'far': (36.0, 83.0, -6.0)}; lo = 1.0; ea = {'near': (22.0, 82.0), 'far': (22.0, 84.0)}
+    else:
+        up = {'near': (35.0, 81.0, 9.0), 'far': (36.0, 87.0, -9.0)}; lo = 1.2; ea = {'near': (22.0, 84.0), 'far': (22.0, 86.0)}
+    # the rise: the hands up at the chin, apart, the forearms upright from elbows held down at the sides (across the chest
+    # the forearms read as folded arms)
+    rise = dict(hands={'near': (39.0, 73.0, 6.5), 'far': (40.0, 76.0, -6.5)}, aim={'near': (13.0, 92.0), 'far': (13.0, 92.0)})
     return [dict(key='0', dy=0),
             dict(key='1', dy=1, pitch=4, hands={'near': (40.0, 91.0, 8.5 * lo), 'far': (41.0, 93.0, -8.5 * lo)}),
             dict(key='2', dy=3, hinge=6.0, pitch=8, hands={'near': (40.0, 96.0, 9.0 * lo), 'far': (41.0, 98.0, -9.0 * lo)}),
-            dict(key='3', dy=0, st=1, sr=1.0, pitch=-6, pro=2.0, hands={'near': (37.0, 81.0, 6.0), 'far': (38.0, 83.0, -6.0)}),
-            dict(key='4', dy=0, ox=-1.0, st=1, sr=1.0, pitch=-2, pro=3.0, hands={k: (x + 1.5, y + 1.0, z * 0.9) for k, (x, y, z) in up.items()}),
-            dict(key='5', dy=0, ox=-1.0, st=1, sr=1.0, pitch=-2, pro=3.0, held=True, hands=up)]
+            dict(key='3', dy=0, st=1, sr=1.0, pitch=-6, pro=2.0, **rise),
+            dict(key='4', dy=1, hinge=6.0, ox=-1.0, sr=1.0, pitch=4, pro=3.0, hands={k: (x + 1.5, y + 1.0, z * 0.9) for k, (x, y, z) in up.items()}, aim=ea),
+            dict(key='5', dy=2, hinge=10.0, ox=-1.0, sr=1.0, pitch=8, pro=3.0, held=True, hands=up, aim=ea)]
 
 POSES = {
     # reach (PIPELINE 10.4): plant, grab, the shove with no weapon: a half-kneel, the right hand leading
@@ -787,24 +804,55 @@ HELD = {
 WEAPONS = ('club', 'sickle', 'machete', 'blade')
 WEAPON = ['club']          # the weapon the strike frames draw (pl2x draws each in turn)
 HELD_ROLL = 40.0           # front and back the flat of a blade turned this far toward the camera, as the axe's head
-POSES['can'] = [   # the right hand (side on W's far one); the left a little out for balance. Hit 1: the first pour frame
-    dict(key='0', dy=0, pitch=6, hands={'far': (46.0, 98.0, -14.0), 'near': (47.0, 96.0, 13.0)}, tool=dict(u=(0.0, 1.0, 0.0))),
-    dict(key='1', dy=1, hinge=8.0, pitch=12, hands={'far': (34.0, 88.0, -9.0), 'near': (45.0, 92.0, 15.0)}, tool=dict(u=(0.70, 0.71, 0.0)), hit=True),
-    dict(key='2', dy=1, hinge=8.0, pitch=12, hands={'far': (33.5, 88.5, -9.0), 'near': (45.0, 92.0, 15.0)}, tool=dict(u=(0.82, 0.57, 0.0)), held=True),
-    dict(key='3', dy=1, hinge=8.0, pitch=12, hands={'far': (34.0, 88.0, -9.0), 'near': (45.0, 92.0, 15.0)}, tool=dict(u=(0.70, 0.71, 0.0))),
-    dict(key='4', dy=0, pitch=6, hands={'far': (44.0, 96.0, -13.0), 'near': (47.0, 96.0, 13.0)}, tool=dict(u=(0.17, 0.98, 0.0)))]
-POSES['strike'] = [   # the right hand; the weapon's axis from the grip to its tip, its edge side forward and down on the cut
-    dict(key='0', dy=1, pitch=4, hands={'far': (42.0, 94.0, -12.0)}, tool=dict(u=(-0.64, 0.77, 0.0))),
-    # 1 wind-up, held: drawn back over the right shoulder, the body turned back and loaded: the hand behind the shoulder at its
-    # height, the weapon pointing back and up (from the front it rises over the shoulder; side on it stays clear of the head)
-    dict(key='1', dy=0, ox=1.0, st=1, sr=1.0, pitch=-2, pro={'far': -3.0}, hands={'far': (61.0, 75.0, -16.0)}, aim={'far': (15.0, 88.0)}, tool=dict(u=(0.80, -0.48, -0.36)), held=True),
-    # 2 lead: the elbow first, the hand coming forward past the shoulder, the weapon still back and up (it lags)
-    dict(key='2', dy=0, pitch=0, hands={'far': (43.0, 79.0, -14.0)}, aim={'far': (15.0, 88.0)}, tool=dict(u=(0.80, -0.55, -0.20))),
-    # 3 strike: diagonal down across the front (the hand in toward the middle), with the smear
-    dict(key='3', dy=1, ox=-1.0, hinge=6.0, pitch=6, hands={'far': (31.0, 84.0, -4.0)}, tool=dict(u=(-0.92, 0.38, 0.0)), smear=True),
-    # 4 hit, held: the arm extended forward and down at the mob's chest (as far as it reaches: straight)
-    dict(key='4', dy=2, ox=-1.0, hinge=10.0, pitch=8, hands={'far': (25.0, 88.0, -3.0)}, tool=dict(u=(-0.95, 0.30, 0.0)), hit=True, held=True),
-    dict(key='5', dy=1, pitch=4, hands={'far': (38.0, 92.0, -10.0)}, tool=dict(u=(-0.75, 0.66, 0.0)))]
+def _can(front=False, back=False):
+    """the can (PIPELINE 10.4): 0 lifted from the right hip, 1-3 the pour (hit 1, the first pour frame: the engine runs the
+    water from `tip` to the target), 4 back to the hip; the right hand (side on W's far one), the left a little out for
+    balance. Each facing its own key pose: side on the can held forward at the waist, tipped so the rose points down at the
+    square ahead. Facing S the can goes out at the right side (the screen's left), not over the body, its spout tipped at us
+    and down; facing N out at the right side too (the screen's right), beside the hip where the body does not hide it, its
+    spout tipped away from us"""
+    if not front:
+        return [dict(key='0', dy=0, pitch=6, hands={'far': (46.0, 98.0, -14.0), 'near': (47.0, 96.0, 13.0)}, tool=dict(u=(0.0, 1.0, 0.0))),
+                dict(key='1', dy=1, hinge=8.0, pitch=12, hands={'far': (34.0, 88.0, -9.0), 'near': (45.0, 92.0, 15.0)}, tool=dict(u=(0.70, 0.71, 0.0)), hit=True),
+                dict(key='2', dy=1, hinge=8.0, pitch=12, hands={'far': (33.5, 88.5, -9.0), 'near': (45.0, 92.0, 15.0)}, tool=dict(u=(0.82, 0.57, 0.0)), held=True),
+                dict(key='3', dy=1, hinge=8.0, pitch=12, hands={'far': (34.0, 88.0, -9.0), 'near': (45.0, 92.0, 15.0)}, tool=dict(u=(0.70, 0.71, 0.0))),
+                dict(key='4', dy=0, pitch=6, hands={'far': (44.0, 96.0, -13.0), 'near': (47.0, 96.0, 13.0)}, tool=dict(u=(0.17, 0.98, 0.0)))]
+    zr = -17.0 if back else -16.0
+    # the can turned about its axis (roll) so its spout shows: facing S in toward the square's middle and down, across the
+    # legs (pointed at us it was a stick); from behind up and out past the hip (in toward the middle the body hides it)
+    rl = -60.0 if back else 60.0
+    return [dict(key='0', dy=0, pitch=6, hands={'far': (46.0, 98.0, -14.0), 'near': (47.0, 96.0, 13.0)}, tool=dict(u=(0.0, 1.0, 0.0))),
+            dict(key='1', dy=1, hinge=6.0, pitch=10, hands={'far': (38.0, 93.0, zr), 'near': (45.0, 93.0, 16.0)}, tool=dict(u=(0.62, 0.78, 0.0), roll=rl), hit=True),
+            dict(key='2', dy=1, hinge=6.0, pitch=10, hands={'far': (37.5, 93.5, zr), 'near': (45.0, 93.0, 16.0)}, tool=dict(u=(0.76, 0.65, 0.0), roll=rl), held=True),
+            dict(key='3', dy=1, hinge=6.0, pitch=10, hands={'far': (38.0, 93.0, zr), 'near': (45.0, 93.0, 16.0)}, tool=dict(u=(0.62, 0.78, 0.0), roll=rl)),
+            dict(key='4', dy=0, pitch=6, hands={'far': (44.0, 96.0, -14.0), 'near': (47.0, 96.0, 13.0)}, tool=dict(u=(0.17, 0.98, 0.0)))]
+
+def _strike(front=False, back=False):
+    """the strike (PIPELINE 10.4), the right hand, the weapon's axis u from the grip to its tip: 0 ready, low; 1 the wind-up,
+    held, raised over the right shoulder, the body turned back and loaded; 2 the lead, the elbow first and the weapon lagging;
+    3 the strike, diagonal down across the front, with the smear; 4 the hit, held, the arm extended at the mob's chest; 5
+    recover. Each facing its own key pose: side on the weapon points ahead at the hit. Facing S and N the swing comes ACROSS
+    the body (from the right shoulder down to the left side) so it reads: pointed at the camera a weapon only hangs down
+    (S) or vanishes behind the back (N); across, it lies over the body's front facing S and shows past the body's left side
+    facing N"""
+    if not front:
+        return [dict(key='0', dy=1, pitch=4, hands={'far': (42.0, 94.0, -12.0)}, tool=dict(u=(-0.64, 0.77, 0.0))),
+                dict(key='1', dy=0, ox=1.0, st=1, sr=1.0, pitch=-2, pro={'far': -3.0}, hands={'far': (61.0, 75.0, -16.0)}, aim={'far': (15.0, 88.0)}, tool=dict(u=(0.80, -0.48, -0.36)), held=True),
+                dict(key='2', dy=0, pitch=0, hands={'far': (43.0, 79.0, -14.0)}, aim={'far': (15.0, 88.0)}, tool=dict(u=(0.80, -0.55, -0.20))),
+                dict(key='3', dy=1, ox=-1.0, hinge=6.0, pitch=6, hands={'far': (31.0, 84.0, -4.0)}, tool=dict(u=(-0.92, 0.38, 0.0)), smear=True),
+                dict(key='4', dy=2, ox=-1.0, hinge=10.0, pitch=8, hands={'far': (25.0, 88.0, -3.0)}, tool=dict(u=(-0.95, 0.30, 0.0)), hit=True, held=True),
+                dict(key='5', dy=1, pitch=4, hands={'far': (38.0, 92.0, -10.0)}, tool=dict(u=(-0.75, 0.66, 0.0)))]
+    bk = 1.0 if back else 0.0   # (from behind the follow-through crosses further, the hand to the left of the middle, so the
+    # weapon shows past the body's left side; facing S it lies over the body)
+    return [dict(key='0', dy=1, pitch=4, hands={'far': (42.0, 94.0, -14.0)}, tool=dict(u=(-0.30, 0.95, -0.05))),
+            dict(key='1', dy=0, st=1, sr=1.0, pitch=-2, pro={'far': -3.0}, hands={'far': (47.0, 70.0, -16.0)}, aim={'far': (18.0, 84.0)}, tool=dict(u=(0.45, -0.82, -0.36)), held=True),
+            dict(key='2', dy=0, pitch=0, hands={'far': (41.0, 74.0, -15.0)}, aim={'far': (18.0, 84.0)}, tool=dict(u=(0.55, -0.72, -0.42))),
+            dict(key='3', dy=1, hinge=6.0, pitch=6, hands={'far': (34.0, 84.0, -5.0 + 5.0 * bk)}, tool=dict(u=(-0.40 + 0.15 * bk, 0.55 - 0.10 * bk, 0.73 + 0.13 * bk)), smear=True),
+            dict(key='4', dy=2, hinge=10.0, pitch=8, hands={'far': (28.0 + 2.0 * bk, 87.0 - 1.0 * bk, -2.0 + 6.0 * bk)}, tool=dict(u=(-0.55 + 0.25 * bk, 0.30 - 0.10 * bk, 0.78 + 0.15 * bk)), hit=True, held=True),
+            dict(key='5', dy=1, pitch=4, hands={'far': (38.0, 92.0, -10.0)}, tool=dict(u=(-0.35, 0.88, 0.30)))]
+
+POSES['can'] = {'side': _can(), 'S': _can(front=True), 'N': _can(front=True, back=True)}
+POSES['strike'] = {'side': _strike(), 'S': _strike(front=True), 'N': _strike(front=True, back=True)}
 
 def held_points(t, grip3, view, A=None, mir=False, roll=None):
     """a held tool's profile point (a, b) to the picture: side on in W's plane (the axis foreshortened by its depth), front
@@ -867,7 +915,8 @@ def held_side(F, t, kind):
     P = held_points(tt, (hc[0], hc[1], dep['hand']), 'side', mir=F.mir)
     az = t.get('az', (15, 46)); z = (az[1] if w == 'n' else az[0]) + 0.5
     tip = held_draw(F, tt, held_kind(kind), P, z)
-    F.held = dict(grip=(F.X(hc[0]), hc[1]), tip=tip, u=tt['u'], z3=dep['hand'])
+    F.held = dict(grip=(F.X(hc[0]), hc[1]), tip=tip, u=tt['u'], z3=dep['hand'], g3=(hc[0], hc[1], dep['hand']))
+    if t.get('smear'): F.smear = held_smear(F, kind)
 
 def held_front(F, t, Fw, kind, A, back):
     """front and back, the tool in the right hand turned to the camera with the swing's 3D (its grip the hand's place in the
@@ -875,8 +924,9 @@ def held_front(F, t, Fw, kind, A, back):
     of the shoulders or hips, behind it facing S (in front facing N) where it is behind them, at the side over its edge"""
     Jw, dep = Fw.rig['J'], Fw.rig['depth']; w = 'f'
     hc = Jw['hand_' + w]; tt = dict(t['tool'])
-    P = held_points(tt, (hc[0], hc[1], dep[w]['hand']), 'front', A=A)
-    Pr = held_points(tt, (hc[0], hc[1], dep[w]['hand']), 'front', A=A, roll=0.0)
+    P = held_points(tt, (hc[0], hc[1], dep[w]['hand']), 'front', A=A, roll=tt.get('roll'))
+    Pr = held_points(tt, (hc[0], hc[1], dep[w]['hand']), 'front', A=A, roll=tt.get('roll', 0.0))   # (a facing may turn
+    # a round tool about its axis, roll: the can's spout toward the square's middle)
     ux, uy, uz = tt['u']; L = math.sqrt(ux * ux + uy * uy + uz * uz)
     cxw = hc[0] + 9.0 * ux / L   # the tool's middle, side on
     fwd = max(Jw['sho_n'][0], Jw['pelvis'][0]) - cxw
@@ -884,15 +934,45 @@ def held_front(F, t, Fw, kind, A, back):
     elif fwd < -4.0: z = 12 if not back else 53
     else: z = 45.5
     tip = held_draw(F, tt, held_kind(kind), P, z, Pr)
-    F.held = dict(grip=A['P']((hc[0], hc[1]), dep[w]['hand']), tip=tip, u=tt['u'], z3=dep[w]['hand'])
+    F.held = dict(grip=A['P']((hc[0], hc[1]), dep[w]['hand']), tip=tip, u=tt['u'], z3=dep[w]['hand'], g3=(hc[0], hc[1], dep[w]['hand']))
+    if t.get('smear'):
+        F.smear = held_smear(F, kind)
+        if back: F.smear.update(arm_smear(F))   # (from behind the arm's sweep too, as the axe's)
+
+def held_smear(F, kind):
+    """a held tool's strike smear: its in-between poses from the frame before to this one (the grip moving straight, the
+    axis turning the short way), as the axe's. Returns dict(held=[(grip3, u, q)], kind)"""
+    Fp = build(F.body, F.fac, (kind, F.frame[1] - 1), F.oname, F.hair)
+    (g0, u0), (g1, u1) = (Fp.held['g3'], Fp.held['u']), (F.held['g3'], F.held['u'])
+    nrm = lambda v: tuple(c / max(1e-9, math.sqrt(sum(d * d for d in v))) for c in v)
+    u0, u1 = nrm(u0), nrm(u1); out = []
+    for k in range(SMEAR_N + 1):
+        q = k / SMEAR_N
+        g = tuple(a + (b - a) * q for a, b in zip(g0, g1)); u = nrm(tuple(a + (b - a) * q for a, b in zip(u0, u1)))
+        out.append((g, u, q))
+    return dict(held=out, kind=held_kind(kind))
+
+def held_sweep(F, dx=0):
+    """the held smear's in-between poses as masks: [(q, the weapon's business part, its grip)], dx px right on the screen"""
+    out = []
+    for g, u, q in F.smear['held'][:-1]:   # (the last pose is the tool as drawn)
+        if F.side: P0 = held_points(dict(u=u), g, 'side', mir=F.mir); Pr = None
+        else: P0 = held_points(dict(u=u), g, 'front', A=F.afront); Pr = held_points(dict(u=u), g, 'front', A=F.afront, roll=0.0)
+        P = lambda a, b, P0=P0: (P0(a, b)[0] + dx, P0(a, b)[1])
+        Pr2 = (lambda a, b, P0=Pr: (P0(a, b)[0] + dx, P0(a, b)[1])) if Pr else None
+        parts, _ = held_masks(dict(u=u), P, F.smear['kind'], Pr2)
+        main = np.zeros((H, W), bool); grip = np.zeros((H, W), bool)
+        for name, m, mat, dz in parts:
+            if name == 'grip': grip |= m
+            else: main |= m
+        out.append((q, main, grip))
+    return out
 
 MOVES = ('reach', 'hurt', 'sit', 'spellcast')   # the move group's pose clips (the can and strike are tool clips)
 
 POSE_FACING = {   # (clip, facing, frame): a frame changed for one facing, as AXE_FACING
     # (facing E his upper hand of the cower touched the face's edge: 1 px lower and forward)
     ('hurt', 'E', 2): dict(pro=6.0, hands={'near': (25.5, 75.0, -6.0), 'far': (24.5, 70.5, 6.0)}),
-    # (facing E the impact's raised arm slipped behind the chest's edge and out again: a little further out)
-    ('hurt', 'E', 0): dict(hands={'far': (35.0, 70.0, -10.0), 'near': (45.0, 94.0, 15.0)}),
 }
 def pose_table(kind, fac):
     """a pose clip's frames for a facing: its own key poses where it has them (P1c critic: every facing its own key pose,
@@ -1208,12 +1288,20 @@ def front(F, back=False):
                 k0 = (h0[0] + sg * 0.4, h0[1] + s_ * FRONT_K * SIT_THIGH)
                 if tool.get('lap'):   # (LESSONS sit: a lap wider than the hips, two knees together with a 1 px cleft, the shins
                     # below) the thighs spread to the lap's width, the knees in to meet at the middle
-                    k0 = (lx + sg * 5.6, k0[1]); a0 = (lx + sg * 5.2, a0[1])
+                    kx_ = 4.6 if back else 5.6   # (from behind the knees closer: their cleft showed at the seat as a hole)
+                    k0 = (lx + sg * kx_, k0[1]); a0 = (lx + sg * 5.2, a0[1])
         J.update({'hip_' + w: h0, 'knee_' + w: k0, 'ank_' + w: a0, 'gnd_' + w: (a0[0], gy)})
         R['contact'][w] = pose if contact else None
         kw = 0.5 if (lift > 1.5 and not contact) else 0.0   # the lifted knee comes toward the viewer: a little rounder, the shin under it foreshortened
+        if tool and tool.get('legs') and getattr(F, 'afront', None) and w not in F.rig.get('kneel', {}) and k0[1] - h0[1] < 5.0:
+            kw = 0.5   # (a kneel's raised knee, P1c move3: its lit cap over the crease, so one knee reads up and one down)
         lr = 2.2 if (tool and tool.get('lap')) else 0.0   # (the lap: the thighs seen from above-front, broad)
-        lm = cap_mask(h0, k0, d['thigh'] + lr, d['thigh'] - 0.8 + kw + lr * 0.6) | cap_mask(k0, a0, d['shin'] + 0.2 + kw, d['shin'] - 0.6 - 0.4 * kw)
+        thm = cap_mask(h0, k0, d['thigh'] + lr, d['thigh'] - 0.8 + kw + lr * 0.6)
+        lapf = bool(tool and tool.get('lap') and not back)
+        if lapf: thm &= PY <= k0[1] + 1.5   # (P1c move3: the lap ends at the knees' front edge, so the shins show below it)
+        if tool and tool.get('lap') and back:   # from behind one seat: the thighs joined across the middle (no notch between)
+            thm |= (np.abs(PX - lx) <= abs(k0[0] - lx)) & (PY >= h0[1] - 1.0) & (PY <= k0[1] + d['thigh'] + lr) & (np.sign(PX - lx + 0.01) == sg)
+        lm = thm | cap_mask(k0, a0, d['shin'] + 0.2 + kw, d['shin'] - 0.6 - 0.4 * kw)
         tl, _, _ = seg_param(h0, a0)
         legmat = mat_split([] if o['bot'] == 'long' else [(tl > 0.34, 's2_skin')], bot)
         lpat = np.where(lm & (tl > 0.27) & (tl <= 0.34), -1, 0) if o['bot'] == 'short' else None
@@ -1230,7 +1318,13 @@ def front(F, back=False):
             kn[cap_mask((k0[0] + sg * 0.8, k0[1] + 1.0), (k0[0] - sg * 3.6, k0[1] + 2.0), 0.45) & lm] = -1
             lpat = kn if lpat is None else lpat + kn
         if o['bot'] == 'long': lpat = (lpat if lpat is not None else 0) + np.where(lm, jf, 0)   # the fly and pockets run onto the legs
+        if lapf:   # seated facing us (move3 critic: it read as standing): the lap's top a flat lit surface, its front edge a
+            # shadow over the shins
+            lp = np.where(thm & (PY < h0[1] + 2.5), 1, 0) - np.where(lm & ~thm & (PY <= k0[1] + 2.6), 1, 0)
+            lpat = lp if lpat is None else lpat + lp
         pl = F.add('leg', lm, legmat, n_limb([h0, k0, a0], [d['thigh'], d['thigh'] - 0.8, d['shin'] - 0.6], 0.8), 20 + (1 if sg > 0 else 0), contour=2, pattern=lpat)
+        if tool and tool.get('lap') and back: pl.nocontour = ('leg',)   # (seated, from behind: one seat, no seam between the
+        # thighs: it read as a hole in the shorts)
         ax = a0[0]; oy = (gy if contact else ay) - ANK_Y
         # the shoe by the foot's pose: toe up toward the viewer (S heel strike) it looks a little longer; on its toe or hanging,
         # shorter; from behind (N) a raised heel shows its sole. A foot on the ground keeps its sole on the ground point (on its
@@ -1286,10 +1380,10 @@ def face_marks(F, cx):
         F.stamps.append(('tok', 35, fy_, [['L']], False)); F.stamps.append(('tok', 96 - 35 - 1, fy_, [['L']], True))
     bL = ["..lll..", ".l...l."] if f else ["lllllll", "lllll.."]; by_ = 48
     if fs == 'clench': bL, by_ = ["ll.....", ".llll..", "....lll"], 48   # the brows down to the nose
-    elif fs == 'wide': by_ = 46                                          # the brows up (the impact)
+    elif fs in ('wide', 'fear'): by_ = 46                                # the brows up (the impact; the cower's fear)
     F.stamps.append(('tok', 36, by_ + dy, tok(bL), False)); F.stamps.append(('tok', 96 - 36 - 7, by_ + dy, tok(bL), True))
     F.stamps.append(('tok', 48, 59 + dy, [list(".n"), list("nn")], False))
-    if fs == 'clench': F.stamps.append(('tok', 45, 64 + dy, [list("rrrrrr"), list("rWWWWr"), list("rrrrrr")], False))   # a grimace, teeth set
+    if fs in ('clench', 'fear'): F.stamps.append(('tok', 45, 64 + dy, [list("rrrrrr"), list("rWWWWr"), list("rrrrrr")], False))   # a grimace, teeth set
     elif fs == 'wide': F.stamps.append(('tok', 46, 63 + dy, [list(".LLL."), list("LrrrL"), list("LrrrL"), list(".LLL.")], False))   # an O
     else: F.stamps.append(('tok', 45, 64 + dy, [list(".rrrrr")] + ([list("..RRR.")] if f else []), False))
     if f:
@@ -1422,8 +1516,8 @@ def side(F):
     if fs == 'clench': g = [".....", "..LLL", "LL...", "..LLL", ".....", "....."]   # a clenched <, toward the nose
     F.hstamp(37, 52, [[(m[ch] if ch in m else ch) for ch in r] for r in g], tag='eye', at=(2.0, 3.5))
     if fs == 'clench': F.hstamp(37, 48, [list("...ll"), list(".lll."), list("ll...")])
-    else: F.hstamp(37, 48 if fs != 'wide' else 46, [list(".lll."), list("l....")] if f else [list("lllll"), list("llll.")])
-    if fs == 'clench': F.hstamp(37, 63, [list("rrrr"), list("rWWr"), list("rrrr")], tag='mouth', at=(2.0, 1.5))
+    else: F.hstamp(37, 48 if fs not in ('wide', 'fear') else 46, [list(".lll."), list("l....")] if f else [list("lllll"), list("llll.")])
+    if fs in ('clench', 'fear'): F.hstamp(37, 63, [list("rrrr"), list("rWWr"), list("rrrr")], tag='mouth', at=(2.0, 1.5))
     elif fs == 'wide': F.hstamp(37, 63, [list(".LL"), list("Lrr"), list("Lrr"), list(".LL")], tag='mouth', at=(1.5, 2.0))
     else: F.hstamp(38, 64, [list("rrr")] + ([list("RR.")] if f else []), tag='mouth', at=(1.5, 0.5))
     if f and BLUSH: F.hstamp(41, 60, [['kf', 'kf', 'kf'], ['kf', 'kf', '.']])
@@ -1566,7 +1660,7 @@ def arm_smear(F):
     smear is the arms', the elbows sweeping down past the sides of the head and shoulders from the frame before to this one
     (each arm's in-between poses, its joints moving straight), behind the figure. Returns dict(v: each pixel's latest
     in-between, 0 to 1, cover: every pixel an in-between covers)"""
-    i = F.frame[1]; Fp = build(F.body, F.fac, ('axe', i - 1), F.oname, F.hair)
+    i = F.frame[1]; Fp = build(F.body, F.fac, (F.frame[0], i - 1), F.oname, F.hair)
     J0, J1 = Fp.rig['J'], F.rig['J']; r0, r1 = DIM[F.body]['arm_r']; v = np.zeros((H, W)); cover = np.zeros((H, W), bool)
     lerp = lambda a, b, q: (a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q)
     for k in range(SMEAR_N):
@@ -1591,6 +1685,9 @@ def smear_level(F, dx=0, vis=None):
     v = np.zeros((H, W))
     if not F.side:
         P0 = F.afront['P']; A = dict(F.afront, P=lambda p, z: (P0(p, z)[0] + dx, P0(p, z)[1]))
+    if 'held' in F.smear:   # a one-handed tool's sweep: its business part fully, its grip as the axe's haft
+        for q, main, grip in held_sweep(F, dx):
+            w = q ** 2.0; v = np.where(main, np.maximum(v, w), np.where(grip, np.maximum(v, w * SMEAR_HAFT), v))
     for g, d, q in F.smear.get('poses', [])[:-1]:   # (the last pose is the axe as drawn)
         if F.side: head, _, haft, _, _ = axe_shape(F, (g[0] + (-dx if F.mir else dx), g[1]), d)
         else:
@@ -1635,6 +1732,12 @@ def smear_where(F, a):
         for p in sorted(F.parts, key=lambda p: p.z):
             zt[p.mask] = p.z; tool = np.where(p.mask, p.name in TOOL_PARTS, tool)
         cand = (a[..., 3] > 0) & ~tool & (zt < FRONT_Z['S']['haft'])
+        if 'held' in F.smear:   # (a one-handed swing's arm crosses the chest: the arms and their outlines stay solid)
+            from scipy import ndimage as ndi
+            arms = np.zeros((H, W), bool)
+            for p in F.parts:
+                if p.name.startswith(('arm', 'hand')): arms |= p.mask   # (and the other arm's, which it passes over)
+            cand &= ~ndi.binary_dilation(arms, iterations=1)
     lv = smear_level(F, vis=free | cand)
     return lv, (lv >= 0) & cand
 
@@ -2078,7 +2181,8 @@ def limp_check(body, fac, outfit, hair, kind='walk'):
 # ---------------------------------------------------------------- the rig check (owner, r4c: physics and logic with joints)
 RIG_SIDES = {'side': ('n', 'f'), 'front': ('L', 'R')}
 # (P1c: a reach to the ground bends at the hips to 60 degrees with the knees deep: hip flexion to 135, the spine's lean to 60)
-LIMITS = dict(knee=(0, 150), elbow=(0, 150), hip=(-30, 150), shoulder=(-60, 190), neck=30, pitch=30, lean=60, shrug=2.0)
+LIMITS = dict(knee=(0, 150), elbow=(0, 150), hip=(-30, 150), shoulder=(-60, 190), neck=30, pitch=30, pitch_up=45, lean=60, shrug=2.0)
+# (P1c move3: bent over, the face lifts toward the hands: the neck extends further than it bows, to 45)
 # (P1c move2: the half-kneel folds the lead hip to about 148 with its knee up and the chest over it: the rig's torso is one
 # straight bone, so its hip angle carries the lower back's curl as well, about 30 of it)
 BEND_TOL = 5.0   # degrees a hinge may read past straight (pixel rounding)
@@ -2138,7 +2242,8 @@ def rig_frame(F, body):
         if abs(lean) > LIMITS['lean']: bad.append(('limits', f'spine leans {lean:.0f} deg'))
         nk = _ang(_sub(J['neck'], J['pelvis']), _sub(J['head'], J['neck']))
         if abs(nk) > LIMITS['neck']: bad.append(('limits', f'neck bends {nk:.0f} deg'))
-        if abs(F.pitch - F.hinge) > LIMITS['pitch']: bad.append(('limits', f'head pitch {F.pitch - F.hinge:.0f} deg to the chest'))
+        rp = F.pitch - F.hinge   # (the head's pitch to the chest: bowed to LIMITS['pitch'], lifted back to LIMITS['pitch_up'])
+        if rp > LIMITS['pitch'] or -rp > LIMITS['pitch_up']: bad.append(('limits', f'head pitch {rp:.0f} deg to the chest'))
         for w in RIG_SIDES[v]:
             th, sn = _sub(J['knee_' + w], J['hip_' + w]), _sub(J['ank_' + w], J['knee_' + w])
             kf = -_ang(th, sn)   # + : the knee bends backward (the right way)
@@ -2227,6 +2332,8 @@ def hair_drift(Fs, ims):
     def smear_cover(F):   # every pixel an in-between pose of the smear covers (the drawn smear lies inside it)
         if not F.smear: return np.zeros((H, W), bool)
         v = F.smear['cover'].copy() if 'cover' in F.smear else np.zeros((H, W), bool)
+        if 'held' in F.smear:
+            for q, main, grip in held_sweep(F): v |= main | grip
         for g, d_, q in F.smear.get('poses', [])[:-1]:
             if F.side: head, _, haft, _, _ = axe_shape(F, g, d_)
             else: sh = axe_front_shape(F.afront, g, d_, **F.afront.get('kw', {})); head, haft = sh['head'], sh['haft']

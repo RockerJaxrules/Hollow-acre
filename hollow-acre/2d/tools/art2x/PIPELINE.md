@@ -523,12 +523,13 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   | 0 | ready, weight forward, the eyes on the square |
   | 1 | the step: the left foot (side on, W's near) lifts forward, bent 14° at the hips, the right hand going down in front |
   | 2 | the half-kneel: the left foot lands 15 px ahead, the back knee drops to the ground with its foot pivoting onto the toes where it stood, the hips back and down 10 px, bent 40° |
-  | 3 | the hit: bent 50°, both hands on the soil at the lead toe, the weight between the lead foot and the back knee (balanced) |
+  | 3 | the hit: bent 50°, both hands on the soil at the lead toe, the weight between the lead foot and the back knee (balanced); side on the face lifted toward the hands (the neck extended); the hair and hem carry on a frame and settle on 4 |
   | 4 | the knee up, the lead foot back |
   | 5 | settle |
 
-  Each facing is its own key pose (STANDARD §8). Facing S, the same half-kneel with the elbows out, the hands spread on the
-  soil at the feet and the head tipped down (more crown). Facing N, the lead foot steps out to the side as well as forward
+  Each facing is its own key pose (STANDARD §8). Facing S, the same half-kneel: the lead foot lands under its knee (one
+  knee up, its cap lit, and one down), the elbows out, the hands on the soil in front between the knees (not at the feet's
+  corners), the head tipped down (more crown); on 1 and 4 the hands on the thighs, apart. Facing N, the lead foot steps out to the side as well as forward
   (split legs), the elbows bend out past the back with the hands nearer the knees, and the head drops into the shoulders (the
   neck hidden: the back bent away from us). The kneeling foot never slides: from the front and behind, a planted foot sits on
   the ground's own point, not where the shoulders' projection carries it.
@@ -537,10 +538,10 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
 
   | f | Pose |
   |---|---|
-  | 0 | the impact: snapped up and back, the eyes wide with the brows up, an O mouth, the hands flung out, one up and one low (uneven, so it is no cheer) |
+  | 0 | the impact: the head and shoulders knocked back, the eyes wide with the brows up, an O mouth, one forearm at the chin and the other flung out low (uneven; nothing beside the head, which reads as a wave); the hair and hem trail a frame |
   | 1 | recoil: the eyes clenched > < with the brows down to the nose, a grimace; side on the forearms angled up before the chest (level across it they read as folded arms) |
-  | 2 | cower (held): the knees giving 6-9 px, the shoulders up, the head ducked, > < and the grimace |
-  | 3 | release: the hands down to the chest, the eyes open |
+  | 2 | cower (held): the knees giving 6-9 px, the shoulders up, the head ducked; the eyes open in fear (wide, the brows up, the teeth set), so they do not pop open on the last frame |
+  | 3 | release: one hand still at the chest, the other let down (both at the hips read as hands on hips) |
 
   Facing S, the recoil has one hand at the cheek and the other at the chest, and the cower is a boxer's guard: fists under
   the chin and at the chest, 7 px apart, elbows out, the head ducked and tipped down into the shoulders. The face's > < and
@@ -550,19 +551,24 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
 
 - **sit** (a loop, 500 ms a frame, the blink on 3): seated with the hips down 8 px, the thighs level forward, the shins
   straight down to the ground (the feet 9.4 px forward), the hands on the thighs (not meeting between them), the idle's 1 px
-  breath. From the front and behind (LESSONS sit), the lap is 2 px wider than the hips, with two knees and a 1 px cleft. The
+  breath. From the front and behind (LESSONS sit), the lap is 2 px wider than the hips, with two knees and a 1 px cleft.
+  Facing S the lap ends at the knees' front edge, its top lit as a flat surface and a shadow under its edge, with the shins
+  showing below it; from behind the thighs join across the seat (no seam: it read as a hole in the shorts). The
   engine draws the seat, and the sprite is placed as standing. The judge sheets draw a plank under the hips as a stand-in
   (the rig's seat span). The seat is a support for the balance check.
 - **spellcast** (held on 5): 0 ready; 1 the hands gather; 2 the dip (the knees giving 3 px, bent 6°, the hands low): the
-  anticipation; 3 they rise to the chest and chin; 4-5 thrust forward at the shoulders' height and open wider than the
-  shoulders, palms out, staggered (one hand 10-14 px higher: level, they read as a shrug from the front; held). Facing S the
-  hands gather apart at the front of the hips (meeting before the belly they read as folded arms).
+  anticipation; 3 they rise to the chin; 4-5 thrust forward, palms out (held). Side on the hands push out ahead at the
+  shoulders' height. Facing S and N (each its own key pose): the hands gather apart at the hips' front (meeting before
+  the belly they read as folded arms), rise to the chin with the forearms upright, and thrust forward IN FRONT of the
+  chest, apart and staggered 5-6 px, the elbows bowed out to the sides and the body leant in 6-10° (move3: open past the
+  shoulders, one hand read as beside the head, a wave).
 - **How the moves are drawn** (`style2x.POSES`): each frame is a pose like an axe frame (the bend, drop, stretch, lean and
   head pitch), with each hand's target and its depth across the body, solved on the axe's bones and turned to the front
   and back cameras the same way. A hand goes toward its target as far as the arm reaches, never stretched. Facing E the
   hands swap sides, so the right hand leads in both side views (never W mirrored). From the front an arm reaching forward
   is drawn over the body (S) or behind it and the legs (N); one at the side over the torso's edge. The rig allows a bend to
-  the ground: the spine leaning to 60° and the hips to 150° (a chest folded over a raised knee). Each facing has its own key
+  the ground: the spine leaning to 60° and the hips to 150° (a chest folded over a raised knee); the head may lift back 45°
+  from the chest (bowed, 30°). A pose may ask for the hair's and hem's follow-through (`lag`, as the axe's hit). Each facing has its own key
   pose table (`POSES[clip]['side'|'S'|'N']`; E is the side table with the hands swapped). A pose may kneel (`legs`: a leg's
   `kneel`, the other's `foot_abs` step and its `spread` to the side), show a face (`face`: `clench` or `wide`) and tip the
   face down (`ftilt`). The face's marks then paint only on the head's skin, never on the hair. The rig's frame-to-frame jump test wraps the last frame to the

@@ -39,8 +39,8 @@ D2 = os.path.normpath(os.path.join(HERE, '..', '..'))
 HD = os.path.join(D2, 'spr', 'hd')
 JUDGE = os.path.join(HERE, 'judge', 'pl2_p1a')     # batch 1: the moves
 JUDGE_T = os.path.join(HERE, 'judge', 'pl2_p1b3')   # batch 2: the axe (b3: the critic's fixes; pl2_p1b, pl2_p1b2 the rounds before)
-JUDGE_M = os.path.join(HERE, 'judge', 'pl2_p1c_move2')   # P1c: reach, hurt, sit and spellcast (move2: the critic's fixes; pl2_p1c_move the round before)
-JUDGE_M0 = os.path.join(HERE, 'judge', 'pl2_p1c_move')
+JUDGE_M = os.path.join(HERE, 'judge', 'pl2_p1c_move3')   # P1c: reach, hurt, sit and spellcast (move3: the critic's fixes to move2, which shipped)
+JUDGE_M0 = os.path.join(HERE, 'judge', 'pl2_p1c_move2')   # (the round before, for the old/new sheets)
 def judge_dir(c):
     return JUDGE_T if CLIPS[c].get('tool') else JUDGE_M if c in ('reach', 'hurt', 'sit', 'spellcast') else JUDGE
 FH = 128   # the body's frame (pl2.json frame.fh); H is the render's, taller for the tool cells
@@ -749,6 +749,7 @@ def seated(F, im):
     the seat's span (the rig's seat), on two legs to the ground, behind the figure"""
     if not F.rig.get('seat'): return im
     x0, x1 = sorted(F.rig['seat']); y0 = int(round(F.rig['J']['pelvis'][1])) + 3
+    if not F.side: x0, x1 = x0 - 5, x1 + 5   # (move3: facing S and N a bench wider than the lap, so the seat shows beside it)
     a = np.zeros((im.height, im.width, 4), np.uint8); wood, dark, line = (122, 84, 52, 255), (84, 56, 34, 255), (40, 26, 16, 255)
     a[y0:y0 + 4, x0:x1 + 1] = wood; a[y0 + 3, x0:x1 + 1] = dark
     for lx in (x0 + 1, x1 - 2): a[y0 + 4:121, lx:lx + 2] = dark

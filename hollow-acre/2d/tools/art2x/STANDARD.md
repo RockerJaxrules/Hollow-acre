@@ -283,7 +283,7 @@ when making all animations").** Every clip, now and in the rollout, is posed on 
    the hip -30 (behind) to 120 (forward) from the body's line (the rig allows 150 for a chest folded over a raised knee, as in
    the half-kneel: its torso is one straight bone, so its hip angle also carries the lower back's curl), the shoulder up to about 180 forward (an arm raised up and back
    behind the head is turned out to the side, so it is drawn a little foreshortened, both bones by the same depth), the head
-   and neck within 30 degrees of the chest (the body may also bend at the hips, the head going with it), the shoulders raised
+   and neck within 30 degrees of the chest bowed and 45 lifted back (P1c move3: bent over, the face lifts toward the hands) (the body may also bend at the hips, the head going with it), the shoulders raised
    2 px at most. The wrist stays in line with the grip. At a tool's hit both elbows open to 140 degrees or more (near straight,
    r4d critic): a chop lands with the arms extended, the hands pushed down and forward, the haft carrying on from their line.
 3. *Contacts.* A hand on a tool stays on its grip, and two hands keep the same spacing on the haft. A planted foot does not
@@ -378,6 +378,8 @@ camera.
     (elbows out to the sides, hands over the ears) or below it. A bend away from us drops the head into the shoulders, hiding
     the neck. Split legs give the back view a shape.
   - *Side on:* the arms keep clear of the face's profile.
+  - *Every facing:* one hand beside the head reads as a wave or a salute in any clip (P1c move3). Keep raised hands in front
+    of the body, or below the head's height.
   The silhouette check fails a facing whose outline only sinks. Each move's shape-change minimum is in PIPELINE 10.7.
 - **The smear's fade, front and back.** The body hides most of the sweep, so the fade runs over the part that shows: from the
   faintest step where the smear starts to the brightest where it goes out of sight.
