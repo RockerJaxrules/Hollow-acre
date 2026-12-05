@@ -78,3 +78,5 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   crops; buildings, interiors and furniture; items and inventory icons; the interface; weather, skies, backgrounds and
   particles; townsfolk; animals and creatures; gore; every minigame; cutscenes; the No. 9 train. Every animation is redrawn
   at the new detail with today's frame counts, timing and poses.
+- On the locked bodies: "Their arms are kind of just nibs" (reopened: adult length, thickness, real hands) and "the tools
+  ... need to be resized to match" (tools sized to the 1.75 m adult in the tools phase, with a size-check sheet).
