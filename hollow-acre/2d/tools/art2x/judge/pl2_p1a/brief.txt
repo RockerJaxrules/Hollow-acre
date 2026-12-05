@@ -1,0 +1,60 @@
+Judge brief, PLAYER SHEET v2, rollout phase P1, body batch 1: idle, walk and run in all four facings (S, W, N, E), both bodies.
+Style 2 (STANDARD.md 2b, the owner's ruling: round 1's shapes are the design; do NOT judge age from head size or roundness).
+Judge against STANDARD.md section 8 (animation: "physics and joints", the walk, run and idle rows, "no arm clipping") and
+PIPELINE.md section 10 (the v2 sheet). Drawn in code by tools/art2x/style2x.py (the poses) and pl2x.py (the game's base sheets).
+Not in the game yet: the engine side (pl2.js, behind ?hd=1) is being built separately, so there are no in-game captures.
+
+The owner's note for this phase: "A pixel game like this would need the animations from all angles." Every sheet and GIF here
+shows S, W, N and E side by side, every frame. E is lit on its own (W's geometry mirrored, then lit again from the top left), never
+W's pixels flipped.
+
+What is new since round 4e (the approved sample):
+- The RUN, 6 frames at 85 ms: contact, support, flight, then the mirror. Contact: the foot flat under the hips, 1 px down. Support:
+  the lowest (3 px down), the knee giving, the free foot tucked up behind. Flight: the highest, both feet off the ground, the back
+  leg pushed off and pointed, the free knee forward. Leant 10 degrees from the hips. The arms pump from the shoulder with the
+  elbows at 75-85 degrees, the forward hand at chest height. Front and back it is the side view seen from the front (each bone's
+  angle projected, depth showing as height), so the four facings keep the same timing; the free foot tucks 8-10 px up at support
+  and both soles are 5 px off the ground in flight (4 side on); the forearms swing in toward the chest's middle as they come
+  forward.
+- The IDLE, 4 frames at 300 ms: the chest rises 1 px on frames 1-2, the head follows a frame later, and frame 3 is the blink (the
+  game shows it one loop in three, frame 0 otherwise). Nothing moves more than 1 px.
+- The walk is round 4e's, unchanged, now in the game's layout.
+- E's head lighting: a bald head showed that two thirds of the skull went to the light step facing E (the back of the skull faces
+  the light). The head's light is now a cap there, with a little shadow under the jaw; the haired looks change only by that jaw
+  shadow.
+
+Two kinds of files:
+  base_<m|f>_<clip>.png / .gif   THE GAME'S SHEETS: the base body in the character maker's slot colours (skin, eyes, brows, with
+                                 the hands, wrists, knees, shins and ankles on their own skin sub-slots so gloves and socks can
+                                 recolour), bald, a grey undershirt and shorts (the modesty layer, STANDARD 2b), barefoot. Hair,
+                                 clothes and shoes are separate layers that come in later phases (P1d, P1e), so judge the body
+                                 and the motion here, not the outfit.
+  look_<look>_<clip>.png / .gif  The same frames dressed as the approved sample looks (his tee and swept hair, her plaid and bob,
+                                 her crop top and bob), in the sample's own colours, to read the motion as a player will see it.
+  .png                           every frame of the clip, columns S W N E, 2x
+  .gif                           the clip playing in all four facings side by side, 3x, at the clip's timing
+  check.txt                      the full check output (python3 pl2x.py check -v): every frame of every clip in every facing
+
+The check (python3 style2x.py check on the looks, python3 pl2x.py check on the base sheets) passes: arms (one connected limb,
+never through the head or body, outlined over it), the rig on every clip and facing (bones at their rest length or foreshortened,
+joints in their limits and bending the right way, planted feet holding, joint jumps), the limp check on the walk and the run (the
+run's two flights match: lift, the free foot's lead and the knee's lead within 1 px), the run's flight (both soles off the
+ground) and tuck, every pixel of the base sheets in a slot's ramp or the fixed list (the eye whites, glints and lash line; the
+undershirt's and shorts' greys), and the facing check (no clip drawn in some facings or frames but not all).
+
+Honest limits:
+- The slot colours are the game's existing ramps (wardrobe378.js and custom.js). They are flatter than the sample's hand-tuned
+  skin: the light step sits further above the base, so the base skin reads a little paler and cooler than the look sheets. If the
+  critic or owner wants the sample's warmth, the fix is a v2 ramp function in the engine, not the art.
+- Her blush is left out of the base (it would not recolour with the skin); it belongs to the blush face item.
+- The base is barefoot: bare feet are drawn a little smaller than shoes, so a shoe layer covers them.
+- Front-on, the run's depth only shows as height (a fifth of the depth), so the stride reads mainly through the knees and the
+  tucked foot; side on it is the full stride.
+- The game moves the player 192 px a second at 2x; the walk's feet slide at that speed (STANDARD 8 chose the walk's rate by look).
+  The run's planted foot travels 6 px a frame at 85 ms (70 px a second), so it slides too unless the engine ties the clip rate
+  to the speed.
+
+FIRST: does the run read as a run in all four facings (base_*_run.gif, look_*_run.gif): a forward lean, a real flight frame with
+both feet off the ground, arms pumping, the same rhythm in S, W, N and E? Second: does the idle breathe without bobbing, and does
+the blink read? Third: E against W (lit on its own, not a flip; the bald head's cap). Then any limb clipping, a cold read of each
+figure's age, then the checklist.
