@@ -125,3 +125,8 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   elbows only forward, no hyperextension. Hands stay on the grip and planted feet stay locked. The body balances over its
   feet and loads before a heavy move. Joints move in arcs with anticipation and follow-through. Tool swings make physical
   sense: up the front and down the front, never a wrap-around. Automatic checks enforce this on every frame.
+- Two-handed tool swings (owner, Dec 5): "arms are coming from both sides... why is the axe only on one side instead of
+  going over head... how is it being held with both arms." With chibi arms shorter than the head, the hands can't go
+  above the head. Owner picked "raise it in front": both hands come up in front of the chin, the handle goes straight up
+  so the tool head sits over the middle of the head, then it comes forward and down. Never off to one side or behind the
+  neck. Applies to the axe, pickaxe, hoe and every two-handed tool. The body shape is unchanged.
