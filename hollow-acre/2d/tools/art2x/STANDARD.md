@@ -130,15 +130,16 @@ only, never in the repo): figures 41-54 px tall at their density, the head with 
 warm-brown outline round everything, 27-46 colours, eyes about 3 px by 3-4 with a dark lash line and a white glint, broad light
 bands on the hair.
 
-1. **Chibi is a style, not an age.**
-   - ADULT characters (the player, adult townsfolk) must read as adults within the chibi style: an adult face structure (a jaw,
-     cheekbones, almond adult eyes, not a round baby face), adult body cues (for women a waist, hips and a bust; for men broad
-     shoulders) and adult clothing.
-   - CHILDREN in the game read clearly as children, and NEVER get any bust, cleavage, low-cut or revealing clothing. Nothing tied
-     to children ever gets gore.
-2. **The critic's age question for adult characters:** "Does this read as an adult drawn in a chibi style, or as a child?" An
-   adult character that reads as a child is BLOCKING, and no bust, cleavage or revealing cut ever ships on a sprite that reads
-   as a child.
+1. **Chibi is a style, not an age (owner ruling, Dec 5).** The look is STYLE 2 ROUND 1 (`judge/style2_r1/`): the round head,
+   full cheeks, big round eyes, the fringe, and its body shape and proportions.
+   - Shown round 1 and the "older" round 2, the owner said: "This is ugly, this was the good one", and then: "They look like
+     young adults. You're mistaking size for child, and the cute design, because it's a pixel game; it's meant to look like that."
+   - Adult characters (the player, adult townsfolk) are drawn in round 1's proportions. Do not narrow, lengthen or point the
+     face, lower the lids, or reshape the body to look older. Polish within the shape instead.
+   - CHILDREN are designed as children on purpose (shorter than the adults, child clothes and roles), and NEVER get any bust,
+     cleavage, low-cut or revealing clothing. Nothing tied to children ever gets gore.
+2. **The critic does not judge age from head size, roundness or cuteness.** Those are the style. The critic checks instead that
+   world sprites stay within item 3 (modest on everyone), that every child design follows item 1, and the usual craft points.
 3. **World sprites:** women can have a modest bust shape and a subtle neckline on low-cut tops, as Sun Haven's sprites do. The
    large natural bust with clear cleavage lives in the CHAT PORTRAITS, which are adult-proportioned (as Sun Haven's are).
 4. **Short skirts and shorts:** ordinary mini lengths. Nothing that shows underwear.
