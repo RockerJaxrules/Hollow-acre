@@ -274,13 +274,19 @@ def build(body, fac, P, ref, tool_row=False, hands_only=False):
         G = P.get('grip')
         for i, sgn in enumerate((-1, 1)):
             S0 = (48 + dxt + sgn * ar['sh_x'], 67.8 + dyt)
-            if G is not None:   # both hands on the handle at the frame's grip, one a little up the haft
+            if G is not None:   # the hand on the grip's side holds the handle's end; the other a little up the handle, never across the body
                 gx, gy, ang = 2 * G[0] + 1, 2 * G[1] + 1, np.radians(G[2])
-                k = 0.0 if i == (1 if gx >= 48 + dxt else 0) else 3.4
-                T = (gx + k * np.cos(ang), gy + k * np.sin(ang))
+                cx0 = 48 + dxt; main = 1 if gx >= cx0 else -1
+                if sgn == main: T = (gx, gy)
+                else:
+                    T = (gx + 3.4 * np.cos(ang), gy + 3.4 * np.sin(ang))
+                    if (T[0] - cx0) * sgn < 1.0 and gy > 66 + dyt:   # it would cross: it rests, bent, at its own hip
+                        T = (cx0 + sgn * 9.5, 90.0 + dyt)
+                    elif (T[0] - cx0) * sgn < 1.0:                     # raised: it stays on its own side of the handle
+                        T = (cx0 + sgn * 2.0, T[1])
                 inside_head = abs(T[0] - (48 + dxh)) < 12 and T[1] < 64 + hy + dyh
-                if G[4] and fac == 'N': zf = 15          # the tool on the far side: the hands too, past the body
-                elif G[4] and inside_head: zf = 49       # raised behind the head
+                if fac == 'N' and (G[4] or gy < 66 + dyt): zf = 15   # from behind, a raised tool and its hands are past the head
+                elif G[4] and inside_head: zf = 49                  # raised behind the head
                 else: zf = 45
                 arm(F, S0, T, ar, zf, 0, elbow=-sgn, side=False, name='a%d' % i, behind_head=False, tool=True, front=(zf == 45), sgn=sgn)
                 continue
@@ -337,11 +343,17 @@ def arm(F, S0, T, ar, z, sh, elbow, side, name, behind_head=False, tool=False, f
     hm = palm.copy()
     if tside:
         tv = np.array([tside, 0.0]); tn = tv - d * (tv @ d); tn = tn / max(1e-6, np.linalg.norm(tn))
-        tc = c - d * 0.8 + tn * (hw + 0.2)
-        hm |= ell_mask(tc[0], tc[1], 1.5, 1.6)
-    pat = None
-    if side:   # the knuckle line across the back of the hand
-        pat = np.where(palm & (np.abs(u - 0.9) < 0.55), -1, 0)
+        tc = c - d * 0.9 + tn * (hw + 0.5)
+        thumb = ell_mask(tc[0], tc[1], 1.9, 2.1) & ~palm
+        hm |= thumb
+    pat = np.zeros((H, W), int)
+    if tside:   # the crease between the thumb and the palm
+        tv2 = np.array([tside, 0.0]); tn2 = tv2 - d * (tv2 @ d); tn2 = tn2 / max(1e-6, np.linalg.norm(tn2))
+        crease = palm & ((v * np.sign(tn2 @ n if abs(tn2 @ n) > 1e-6 else 1)) > hw - 1.3) & (u < 0.6)
+        pat[crease] = -1
+    if side:   # the knuckle band across the back of the hand, and the fingers' tips a step lighter
+        pat[palm & (np.abs(u - 0.8) < 0.9)] = -1
+        pat[palm & (u > hl - 1.4)] = 1
     hp = F.add('hand_' + name, hm, 'skin_hand', n_ell(c[0], c[1] - 0.4, hw + 0.4, hl + 0.4, 0.9), zz + 1, contour=1, shift=sh, pattern=pat)
     hp.nocontour = ('arm_' + name,)
     F.casts.append((('arm_' + name, 'hand_' + name), 1, 1, ('torso', 'bust'), 1))
@@ -397,6 +409,7 @@ def fists(body, tool):
         clip, fac = pose1x.ROWS[R]
         for c, p in enumerate(P[R]):
             if p is None or fac not in grips or c >= len(grips[fac]) or grips[fac][c][4]: continue
+            if fac == 'N' and 2 * grips[fac][c][1] + 1 < 66: continue
             p['clip'] = clip; p['grip'] = grips[fac][c]
             out.alpha_composite(build(body, fac, p, ref[fac], tool_row=True, hands_only=True), (c * 96, (R - 12) * 128))
     return out

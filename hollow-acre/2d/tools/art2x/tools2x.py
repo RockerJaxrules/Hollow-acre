@@ -19,7 +19,7 @@ PAL = {'K': (26, 16, 12), 'D': (84, 52, 28), 'M': (124, 82, 46), 'L': (176, 126,
 METALS = {'iron': {}, 'copper': {'s': (88, 42, 24), 'b': (138, 68, 34), 'm': (194, 104, 52), 'l': (230, 148, 84), 'e': (252, 204, 150)},
           'steel': {'s': (32, 38, 54), 'b': (54, 66, 88), 'm': (90, 106, 134), 'l': (146, 164, 192), 'e': (238, 246, 255)}}
 WEAPON_GRADE = {'club': 'iron', 'sickle': 'copper', 'machete': 'iron', 'blade': 'steel'}   # the metal each is made of (benches.js)
-TIN = {'s': (38, 71, 50), 'b': (55, 97, 62), 'm': (75, 123, 75), 'l': (103, 151, 93), 'e': (150, 196, 128)}
+TIN = {'s': (30, 54, 40), 'b': (52, 86, 64), 'm': (84, 120, 92), 'l': (128, 162, 132), 'e': (214, 230, 216)}   # tin: a metal under its green (toolfx METAL2.tin)
 
 class G:
     """a character grid drawn with shapes, then outlined"""
@@ -43,10 +43,10 @@ class G:
         s.c[edge] = 'K'
     def rows(s): return [''.join(r) for r in s.c]
 
-def haft(g, x0, y0, y1, wrap=10):
-    """a wooden haft 8 px wide (outline included): lit on the left, grain streaks placed by hand, a leather wrap at the butt"""
-    w = g.rect(x0, y0, x0 + 8, y1)
-    g.put(w, 'M'); g.put(w & (g.X < x0 + 3), 'L'); g.put(w & (g.X >= x0 + 5), 'D')
+def haft(g, x0, y0, y1, wrap=10, wd=8):
+    """a wooden haft (8 px for the axe and pick, 6 for the hoe; outline included): lit on the left, grain placed by hand, a wrap"""
+    w = g.rect(x0, y0, x0 + wd, y1)
+    g.put(w, 'M'); g.put(w & (g.X < x0 + (3 if wd > 6 else 2)), 'L'); g.put(w & (g.X >= x0 + wd - 3), 'D')
     for y in range(int(y0) + 3, int(y1) - wrap, 1):   # the grain: uneven streaks, a step darker
         if (y * 7) % 23 in (0, 1, 2): g.put(w & (g.Y >= y) & (g.Y < y + 1) & (g.X >= x0 + 2) & (g.X < x0 + 3), 'M')
         if (y * 5) % 19 in (3, 4): g.put(w & (g.Y >= y) & (g.Y < y + 1) & (g.X >= x0 + 4) & (g.X < x0 + 5), 'D')
@@ -64,6 +64,7 @@ def axe():
     g.put(bl, 'm'); g.put(bl & (g.Y > 10.5), 'b'); g.put(bl & (g.Y > 13.2), 's')
     g.put(bl & (g.X >= 19.4) & (g.X < 21.4), 'l'); g.put(bl & (g.X >= 21.4), 'e')            # the bevel and the bit
     g.put(bl & (g.Y < 4.6) & (g.X < 19.4), 'l')                                                # the lit top of the cheek
+    g.put(g.ell(15.6, 6.4, 1.3, 1.0) & bl, 'e')                                                    # a glint
     g.outline(); return dict(px=6.5, py=40.0, art=g.rows())
 
 def axe_f():
@@ -83,6 +84,7 @@ def pick():
     g.put(hd, 'm'); g.put(hd & (rel < 0.34), 'l'); g.put(hd & (rel > 0.70), 'b')
     g.put(hd & (g.X > cx + 4) & (rel > 0.45), 'b'); g.put(hd & (g.X > cx + 10) & (rel > 0.62), 's')
     g.put(hd & (g.X < 4.2) & (rel < 0.8), 'e')                                                  # the lit point
+    g.put(hd & (np.abs(g.X - 12.0) < 1.6) & (rel < 0.3), 'e')                                    # a glint on the arc
     eye = g.rect(14, 4, 24, 11); g.put(eye & ~hd, 'b'); g.put(eye & (g.Y >= 9), 's')
     g.outline(); return dict(px=19.0, py=40.0, art=g.rows())
 
@@ -94,18 +96,22 @@ def pick_f():
     g.outline(); return dict(px=6.0, py=40.0, art=g.rows())
 
 def hoe():
-    g = G(22, 66); haft(g, 2, 5, 66, wrap=12)
-    nk = g.poly([(9, 4.6), (15.6, 4.2), (17.2, 6.4), (17.2, 8.8), (9, 9.2)]); g.put(nk, 'b'); g.put(nk & (g.Y < 6.2), 'l')
-    col = g.rect(1, 4, 11, 10); g.put(col, 'b'); g.put(col & (g.X < 4), 'm'); g.put(col & (g.Y >= 8), 's')
-    bl = g.poly([(13.4, 7.0), (21.4, 7.0), (21.6, 15.4), (20.6, 17.6), (14.4, 17.6), (13.4, 15.6)])
-    g.put(bl, 'm'); g.put(bl & (g.X < 15.4), 'l'); g.put(bl & (g.X > 19.4), 'b'); g.put(bl & (g.Y > 15.2), 'e')   # the edge at the foot
+    g = G(24, 66); haft(g, 3, 7, 66, wrap=12, wd=6)
+    nk = g.poly([(3.6, 7.6), (4.4, 3.6), (7.6, 1.6), (11.6, 1.6), (14.4, 3.4), (15.2, 6.6), (13.2, 7.4), (12.2, 4.8), (10.6, 3.8), (8.0, 4.0), (6.6, 5.6), (6.4, 8.0)])
+    g.put(nk, 'b'); g.put(nk & (g.Y < 3.2), 'l'); g.put(nk & (g.X > 12.8), 's')                     # the gooseneck
+    bl = g.poly([(11.8, 6.4), (23.4, 6.4), (23.4, 18.4), (11.8, 18.4)])                               # the plate, square cornered
+    g.put(bl, 'm'); g.put(bl & (g.X < 13.6), 'l'); g.put(bl & (g.Y < 7.8), 'l'); g.put(bl & (g.X > 21.6), 'b')
+    g.put(bl & (g.Y > 16.2), 'e'); g.put(bl & (g.Y > 16.2) & (g.X > 21.6), 'l')                       # the sharpened edge
+    g.put(g.ell(14.4, 9.0, 0.9, 0.9), 's')                                                            # the rivet
+    g.put(g.ell(17.0, 9.4, 1.4, 0.9) & bl, 'e')                                                       # a glint
     g.outline(); return dict(px=5.5, py=60.0, art=g.rows())
 
 def hoe_f():
-    g = G(20, 66); haft(g, 6, 10, 66, wrap=12)
-    bl = g.poly([(4.0, 0.4), (16.0, 0.4), (16.6, 6.6), (3.4, 6.6)])   # the blade face-on
-    g.put(bl, 'm'); g.put(bl & (g.Y < 2.2), 'e'); g.put(bl & (g.Y >= 2.2) & (g.Y < 3.8), 'l'); g.put(bl & (g.X > 13.4), 'b')
-    nk = g.rect(8, 6, 12, 11); g.put(nk, 's'); g.put(nk & (g.X < 9.4), 'b')
+    g = G(20, 66); haft(g, 7, 10, 66, wrap=12, wd=6)
+    bl = g.poly([(3.6, 0.4), (16.4, 0.4), (16.4, 7.4), (3.6, 7.4)])   # the plate face-on, square cornered
+    g.put(bl, 'm'); g.put(bl & (g.Y > 5.6), 'e'); g.put(bl & (g.Y < 2.0), 'l'); g.put(bl & (g.X > 14.4), 'b')
+    g.put(g.ell(10, 3.4, 0.9, 0.9), 's')
+    nk = g.rect(8.6, 7, 11.4, 11); g.put(nk, 's'); g.put(nk & (g.X < 9.6), 'b')
     g.outline(); return dict(px=10.0, py=60.0, art=g.rows())
 
 def can_side():
@@ -220,8 +226,13 @@ def icon(kind):
     pal = dict(PAL); ang = -90 if kind == 'can' else -48
     if kind in WEAPON_GRADE: pal.update(METALS[WEAPON_GRADE[kind]])
     if kind == 'can': pal.update(TIN); pal['K'] = tuple(int(v * 0.5) for v in TIN['s'])
-    G.SC = 1.0; im, R = stamp(TOOLS[kind](), ang, pal); bb = im.getbbox(); big = max(bb[2] - bb[0], bb[3] - bb[1])
-    G.SC = 57.0 / big; T = TOOLS[kind](); G.SC = 1.0
+    def art(k):
+        T = TOOLS[k]()
+        if k == 'hoe':   # the icon is a close-up: the head and the upper handle (the whole 128 cm hoe made the head a speck)
+            T = dict(T, art=T['art'][:int(round(40 * G.SC))], py=36.0)
+        return T
+    G.SC = 1.0; im, R = stamp(art(kind), ang, pal); bb = im.getbbox(); big = max(bb[2] - bb[0], bb[3] - bb[1])
+    G.SC = 57.0 / big; T = art(kind); G.SC = 1.0
     im, R = stamp(dict(T, px=T['px'] * 57.0 / big, py=T['py'] * 57.0 / big), ang, pal)
     bb = im.getbbox(); im = im.crop(bb)
     out = Image.new('RGBA', (64, 64)); out.alpha_composite(im, ((64 - im.width) // 2, (64 - im.height) // 2))
@@ -235,12 +246,12 @@ def rod_icon():
         if 0 <= x < 64 and 0 <= y < 64: out[y, x] = (*c, 255)
     lt, dk, ol = (232, 196, 112), (166, 124, 52), (34, 24, 16)
     x0, y0, x1, y1 = 8, 58, 56, 6; n = 80
-    for i in range(n + 1):
-        t = i / n; x = x0 + (x1 - x0) * t; y = y0 + (y1 - y0) * t; thick = t < 0.6
-        px(x - 1, y - 1, ol); px(x + 1, y + 1, ol)
-        if thick: px(x + 1, y - 1, ol); px(x + 2, y, ol)
-        px(x, y, lt); px(x + 1, y, dk if thick else lt)
-        if t < 0.16: px(x, y, (58, 54, 60)); px(x + 1, y, (92, 86, 92))
+    for i in range(n + 1):   # a shaft 3 px wide most of its length, so the grade's wood shows on the toolbar
+        t = i / n; x = x0 + (x1 - x0) * t; y = y0 + (y1 - y0) * t; w = 3 if t < 0.7 else 2
+        for j in range(-1, w + 1): px(x + j, y - 1 + (0 if j < w else 1), ol)
+        px(x, y, lt); px(x + 1, y, dk); px(x + 1, y - 1 + 1, dk)
+        if w == 3: px(x + 2, y, dk); px(x, y + 1, lt)
+        if t < 0.16: px(x, y, (58, 54, 60)); px(x + 1, y, (92, 86, 92)); px(x + 2, y, (92, 86, 92))
     for x in range(13, 17):
         for y in range(48, 52): px(x, y, (208, 206, 200) if (x + y) % 3 else (120, 118, 116))
     for i in range(0, 34): px(57, 8 + i, (236, 236, 236))
