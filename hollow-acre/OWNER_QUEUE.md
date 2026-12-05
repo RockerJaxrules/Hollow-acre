@@ -93,3 +93,11 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   adult-proportioned chat portraits, as in Sun Haven. Mini skirts and shorts at ordinary mini lengths; no underwear shown.
   Caitlyn and Everett keep their likeness. Next: a new body sample in this style, shown to the owner before any rollout;
   the hair already drawn gets refitted to the new head once approved.
+- Correction (owner): "Every character does not need to read as an adult. There will be children, but they won't have
+  cleavage." Rule now: adult characters read as adults within the style; children read as children and never get any
+  bust, cleavage or revealing clothes (and, as always, nothing tied to children gets gore).
+- Map (owner): "rebuild the map and use Sun Haven's map as an example." Planned with the ground, nature and buildings
+  phase, so the world is laid out once with the new tiles. Sun Haven's map and location images (444, scratchpad only) are
+  reference for layout quality: districts, paths, landmark placement, density, how areas connect and invite exploring.
+  Our own layout and story places (Marrow Hollow, Wickham, the farm, the valley's regions and every story location) are
+  kept; their layout is not copied. A layout plan goes to the owner for approval before building.
