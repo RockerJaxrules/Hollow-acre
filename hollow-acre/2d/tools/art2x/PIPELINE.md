@@ -393,7 +393,7 @@ For each body, clip, facing and frame, `pl2.json` gives:
   - axe: where the hit lands (`style2x.axe_target`, written to `pl2.json`).
     - Side on, a stump's top 13.5 px over the ground on the square in front: (16,107.5) W and (80,107.5) E.
     - Front and back, where the hit's bite comes down, 3 px over it, under the middle of the blade as it shows:
-      (50,136.5) S and (47,97) N.
+      (49.5,136.5) S and (47.5,97) N.
     - The plan had the half square ahead, (48,138.5) S and (48,74.5) N. The reach toward or away from the camera shows at a
       fifth of its depth (the body's `FRONT_K`, `STANDARD.md` §8). P1 b2r makes the hit's bend deeper facing S (32° at the
       hips, the arms straight), so the blade lands about 18 px past the soles, near the plan (round one: 9). Facing N the
@@ -413,7 +413,11 @@ For each body, clip, facing and frame, `pl2.json` gives:
   - The elbows swing out about the shoulder-to-hand line as far as the bones allow: about 9 px from the middle, since the
     chibi's forearm with its hand (11.6 px) is shorter than the shoulders' half width.
   - The axe head is rolled 40° about the haft with its bit flared, so edge on it fans out to one side with a bright edge
-    (at 26° it read as a knife). On the lift, held out toward the camera, it is drawn 1.6 times larger.
+    (at 26° it read as a knife). On the lift, held out toward the camera, it is drawn 1.6 times larger, keeping the ready
+    and wind-up's near-upright lie and fanning to the same side, foreshortened toward the camera below the mouth (turned
+    with the haft it flipped sideways and back in motion, b3). On the wind-up the haft tips back 12° (facing S that lifts
+    the head over the hair, clear of the eyes, the fists on the lower face under the nose), and on the lead 20° as the hands
+    drop 3 px, so its head stays level with the wind-up's and clear of the eyes, the face 1 px lower. On the ready and recover poses the blade hangs 2 px over the stump's top, not in it.
   - It comes down the centre line, in front of the body, onto the square below.
   - The arms are alike, outlined over the torso. The head foreshortens as it points at the camera.
   - The front part leaves out the hands where they hold the haft.
@@ -427,11 +431,12 @@ For each body, clip, facing and frame, `pl2.json` gives:
     - The lift and wind-up raise the shoulders 2 px and stretch the body 1 px. The upper arms rise beside the neck. The
       haft leans forward (35° on the wind-up, 27° on the lead): from behind only its height shows, and its head stands
       18-21 rows clear of the head and hair, flared and bright edged.
-    - On the strike the smear is the arms': the elbows sweeping down past the sides of the head and shoulders. The axe's
-      own sweep is behind the head (its start read as a puff on the crown).
-    - The hit squashes: bent 36° at the hips, so the head and shoulders drop 3 px more, the back hunched (a lit ridge
-      across each shoulder blade, the blades' lower edges and the spine in shadow). The chips fly UP past the shoulders and
-      the head, so they read as coming off the stump in front.
+    - On the strike two smears: the band where the axe head was on the lead, head-wide over the crown, faintest at the
+      top and brightest where it goes behind the head (without it the axe vanished after the lead, b3); and the arms',
+      the elbows sweeping down past the sides of the head and shoulders. The body's drop starts here, 1 px.
+    - The hit squashes: bent 36° at the hips, so the head and shoulders drop 3 px more, the back hunched (one soft lit arc
+      across the top of the back and a short spine in shadow; pointed shoulder corners and a dark V to the waist read as
+      braces, b3). The chips fly UP past the shoulders and the head, so they read as coming off the stump in front.
     - The ready and recover frames draw each upper arm's outer side over the back's edge (within 3 px), from the shoulder
       toward the elbow: the arms going round the body to the front, not sleeve stubs.
 - **A facing may solve a frame again** (`style2x.AXE_FACING`): the same bones and the same rig check, a pose fitted to that
@@ -564,7 +569,7 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
                                   "face": {"c": [48, 59], "eye": [48, 54.5], "eyes": [[39.5, 54.5], [56.5, 54.5]], "mouth": [48.5, 64.5]},
                                   "torso": {"c": [48, 80], "wound": [48, 86]}}]}},
             "f": {}},
- "target": {"axe": {"S": [50.0, 136.5], "W": [16.0, 107.5], "N": [47.0, 97.0], "E": [80.0, 107.5]}}}
+ "target": {"axe": {"S": [49.5, 136.5], "W": [16.0, 107.5], "N": [47.5, 97.0], "E": [80.0, 107.5]}}}
 ```
 
 (The excerpt shows the shape. The points are placeholders; the real file lists every clip, facing and frame.)

@@ -353,15 +353,17 @@ camera.
   130+ px from the ready pose to the wind-up and from the wind-up to the hit.
 - **Facing S.** The tool is in front of the body and under the hands and arms: the hands are over the haft, and the arms are
   outlined over the torso. Two fists stack 7.5 px apart on the haft (wood between them), each outlined against its forearm,
-  on the lower face and under the chin, never steepled at the nose. The elbows swing out as far as the bones allow. Its head is
-  over the forehead and hair on the wind-up, and the hit, bent deep at the hips with the arms straight, lands about 18 px past
+  on the lower face and under the chin, never steepled at the nose. The elbows swing out as far as the bones allow. The axe
+  head keeps one lie through the lift (foreshortened toward the camera, never turned across the face). Its head is
+  over the forehead and hair on the wind-up, clear of the eyes, and the hit, bent deep at the hips with the arms straight, lands about 18 px past
   the soles. The strike's smear lies over the face and chest, translucent and tapered (narrow at the crown, as wide as the
   head at the bottom, faintest over the eyes): the one place a smear is not behind the figure.
 - **Facing N.** The tool is behind everything. The chibi head is wider than the shoulders, and the hands reach only to the
   face, so the body carries the swing: the shoulders rise 2 px and the body stretches on the lift and wind-up, with the upper
   arms rising beside the neck. The haft leans forward, which from behind shows only as height, so its head stands clear over
-  the crown. The strike's smear is the arms sweeping down past the head and shoulders. The hit squashes, the head and
-  shoulders dropping 3 px with the back hunched, and the chips fly up past the head. On the ready pose, the upper arms show
+  the crown. On the strike the band where its head was fades down to the crown, and the arms' smear sweeps down past the
+  head and shoulders. The hit squashes, the head and shoulders dropping 3 px with the back softly rounded, and the chips fly
+  up past the head. On the ready pose, the upper arms show
   over the back's edges, going round to the front.
 - **The smear's fade, front and back.** The body hides most of the sweep, so the fade runs over the part that shows: from the
   faintest step where the smear starts to the brightest where it goes out of sight.

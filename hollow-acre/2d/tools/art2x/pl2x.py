@@ -38,7 +38,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 D2 = os.path.normpath(os.path.join(HERE, '..', '..'))
 HD = os.path.join(D2, 'spr', 'hd')
 JUDGE = os.path.join(HERE, 'judge', 'pl2_p1a')     # batch 1: the moves
-JUDGE_T = os.path.join(HERE, 'judge', 'pl2_p1b2')   # batch 2: the axe (b2: S and N redrawn; pl2_p1b holds the first round)
+JUDGE_T = os.path.join(HERE, 'judge', 'pl2_p1b3')   # batch 2: the axe (b3: the critic's fixes; pl2_p1b, pl2_p1b2 the rounds before)
 FH = 128   # the body's frame (pl2.json frame.fh); H is the render's, taller for the tool cells
 
 # ---------------------------------------------------------------- the clip table (PIPELINE.md 10.2), the one source of truth
@@ -727,9 +727,10 @@ def main():
     old_new()
     print('wrote', JUDGE, JUDGE_T)
 
-def old_new(c='axe', old=os.path.join(HERE, 'judge', 'pl2_p1b')):
-    """round one (the old judge folder's sheets) against now, facing S and N, per base body and look (P1 b2r: S and N were
-    redrawn after the critic's 5/10). Reads the two folders' .png sheets (columns S W N E, a row per frame)"""
+def old_new(c='axe', old=os.path.join(HERE, 'judge', 'pl2_p1b2')):
+    """the round before (the old judge folder's sheets) against now, facing S and N, per base body and look (P1 b2r: S and N
+    redrawn after the critic's 5/10; b3: the fixes after 6.5/10). Reads the two folders' .png sheets (columns S W N E, a row
+    per frame)"""
     def cols(path):
         im = Image.open(path).convert('RGBA'); w = im.width // 4; n = len(S.AXE); fh = (im.height - 14) // n
         return {f: [im.crop((j * w, 14 + i * fh, (j + 1) * w, 14 + (i + 1) * fh)) for i in range(n)] for j, f in enumerate(FACINGS)}, w, fh
@@ -743,7 +744,7 @@ def old_new(c='axe', old=os.path.join(HERE, 'judge', 'pl2_p1b')):
             for i, t in enumerate(fr):
                 cell = Image.new('RGBA', (cw, rh), BG); cell.alpha_composite(t, ((cw - t.width) // 2, 0)); out.alpha_composite(cell, (x, top + i * rh))
         for i, nm in enumerate(S.AXE_NAMES): d.text((4, top + i * rh + 3), f'{i} {nm}', fill=INK)
-        d.text((4, 2), f'{fn[:-4].replace("_", " ")}: round one ({os.path.basename(old)}) against now, facing S and N, 2x', fill=INK)
+        d.text((4, 2), f'{fn[:-4].replace("_", " ")}: the round before ({os.path.basename(old)}) against now, facing S and N, 2x', fill=INK)
         out.save(os.path.join(JUDGE_T, 'old_new_' + fn))
 
 if __name__ == '__main__':
