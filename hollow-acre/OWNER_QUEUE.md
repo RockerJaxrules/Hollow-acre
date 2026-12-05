@@ -114,3 +114,8 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   fringe. The adult read for grown characters is carried by the body instead (wider shoulders, longer legs, waist, hips
   and bust for her, a thicker neck and arms for him), the way Sun Haven puts cute heads on grown bodies. Round 3 is built
   on round 1's heads.
+- Crops (owner, Dec 5: "Crops too would also get redone"): already in the rebuild. Spelled out so nothing is missed:
+  every crop's growth stages (seed, sprout, growing, ripe); watered and dry soil, tilled ground and trellises; withered or
+  dead crops and the game's blighted or cursed variants; giant crops if any; harvest items and their inventory icons; seed
+  packets and saplings; fruit trees and bushes with fruit. All of these use the new style, with Sun Haven's crops as
+  reference only.
