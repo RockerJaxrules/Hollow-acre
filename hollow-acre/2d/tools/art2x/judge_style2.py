@@ -1,8 +1,9 @@
 """Builds judge/style2_r<N>/ for the style-2 sample (style2x.py): TODAY's locked 2x body (with today's 2x hair) beside the NEW
 chibi-leaning sample in every facing, the sample's sheets at 1x and 3x, and GIFs of the new walk and axe swing beside today's.
 With --ref, also a three-way sheet (today | new | a reference sprite at the same scale) written to the scratchpad only: the
-reference image is never put in the repo. Also arms_4x.png: every axe frame of both bodies at 4x round the arms, labelled
-with the arm check (style2x.py check).
+reference image is never put in the repo. Also arms_4x.png: every axe frame of every look at 4x round the arms, labelled
+with the arm check (style2x.py check); walk_4x.png: every walk frame of every look and facing at 4x, labelled; and, from
+round 4b, <prev>_vs_<round>_3x.png against the previous round's commit.
   python3 judge_style2.py <round> [--ref <reference gif> <scratch out png>]"""
 import os, sys, shutil, io, subprocess
 from PIL import Image, ImageDraw
@@ -43,17 +44,47 @@ def today(body):
     return out
 
 def new(name):
+    """the sample's sheet: idle S W N E, then the 8-frame walk W, S, N, E (style2x.COLS)"""
     sh = Image.open(os.path.join(S2, name + '_sheet.png')).convert('RGBA')
-    return [on_bg(sh.crop((i * 96, 0, i * 96 + 96, 128))) for i in range(8)]
+    return [on_bg(sh.crop((i * 96, 0, i * 96 + 96, 128))) for i in range(sh.width // 96)]
 
 R1_COMMIT = '3ba0f852'   # round 1 of the sample, the shapes the owner chose
 
-def r1_sheet(name):
-    """round 1's sheet, read from its commit (round 3 keeps its shapes)"""
-    rel = os.path.relpath(os.path.join(S2, name + '_sheet.png'), os.path.join(HERE, '..', '..', '..', '..'))
-    blob = subprocess.run(['git', 'show', f'{R1_COMMIT}:{rel}'], cwd=HERE, capture_output=True, check=True).stdout
-    sh = Image.open(io.BytesIO(blob)).convert('RGBA')
+PREV = {'r4b': ('r4', 'a3960b0f')}   # a pass's previous round and its commit
+
+def old_png(commit, fname):
+    rel = os.path.relpath(os.path.join(S2, fname), os.path.join(HERE, '..', '..', '..', '..'))
+    r = subprocess.run(['git', 'show', f'{commit}:{rel}'], cwd=HERE, capture_output=True)
+    return Image.open(io.BytesIO(r.stdout)).convert('RGBA') if r.returncode == 0 else None
+
+def r1_sheet(name, commit=R1_COMMIT):
+    """an earlier round's sheet, read from its commit (round 1's by default: later rounds keep its shapes)"""
+    sh = old_png(commit, name + '_sheet.png')
     return [on_bg(sh.crop((i * 96, 0, i * 96 + 96, 128))) for i in range(8)]
+
+def prev_vs(J, rnd):
+    """the previous round beside this one: idle S and W, and the axe frames this pass touched (0 ready, 2 wind-up, 3 pass)"""
+    prv, commit = PREV[rnd]; rows = []
+    for name, txt in (('m_tee_swept', 'him'), ('f_plaid_bob', 'her, plaid'), ('f_crop_bob', 'her, crop')):
+        a = r1_sheet(name, commit); b = new(name); pairs = [row([a[0], b[0]], 2), row([a[1], b[1]], 2)]; cap = 'S, W'
+        ax_a = old_png(commit, f'{name}_axe_W_sheet.png'); ax_b = Image.open(os.path.join(S2, f'{name}_axe_W_sheet.png')).convert('RGBA')
+        if ax_a is not None:
+            for i in (0, 2, 3): pairs.append(row([on_bg(ax_a.crop((i * 96, 0, i * 96 + 96, 128))), on_bg(ax_b.crop((i * 96, 0, i * 96 + 96, 128)))], 2))
+            cap += ', axe 0, 2, 3'
+        rows.append(label(row(pairs, 12), f'{txt}, each pair {prv} | {rnd}: {cap}'))
+    up(stack(rows, 6), 3).save(os.path.join(J, f'{prv}_vs_{rnd}_3x.png'))
+
+PHASE = ['contact', 'down', 'passing', 'up']
+
+def walks(J):
+    """every walk frame of every look and facing at 4x, labelled with its phase (frames 4-7 mirror 0-3, the other leg leading)"""
+    sys.path.insert(0, HERE); import style2x as S
+    rows = []
+    for name, body, outfit, hair in S.SETS:
+        for fac in 'WSNE':
+            tiles = [label(on_bg(S.draw(body, fac, ('walk', i), outfit, hair)).crop((14, 30, 82, 124)), f'{i} {PHASE[i % 4]}', 12) for i in range(8)]
+            rows.append(label(row(tiles, 2), f'{name} {fac}: 8 frames at {S.WALK_MS} ms; 0-3 one leg leads, 4-7 the other'))
+    up(stack(rows, 4), 4).save(os.path.join(J, 'walk_4x.png'))
 
 def r1_vs(J, rnd):
     rows = []
@@ -66,7 +97,7 @@ def arms(J):
     """every axe frame of both bodies at 4x round the arms, each labelled with the arm check's verdict for its two arms"""
     sys.path.insert(0, HERE); import style2x as S
     rows = []
-    for name, body, outfit, hair in S.SETS[:2]:
+    for name, body, outfit, hair in S.SETS:
         tiles = []
         for i in range(len(S.AXE)):
             F = S.build(body, 'W', ('axe', i), outfit, hair); im = S.draw(body, 'W', ('axe', i), outfit, hair, F)
@@ -84,21 +115,23 @@ def main(rnd, ref=None):
         cmp.append(label(row([row(t, 2), row(n[:4], 2)], 12), f'{txt}:  TODAY (locked 1a body, 2x hair) S W N E   |   NEW style 2 S W N E'))
     up(stack(cmp, 8), 2).save(os.path.join(J, 'today_vs_new_2x.png'))
     stack(cmp, 8).save(os.path.join(J, 'today_vs_new_1x.png'))
-    shs = [label(row(new(name), 2), f'{txt}: idle S W N E, new walk W frames 0-3') for _, name, txt in sets]
+    shs = [label(row(new(name)[:12], 2), f'{txt}: idle S W N E, then the walk W frames 0-7') for _, name, txt in sets]
     stack(shs, 6).save(os.path.join(J, 'sample_1x.png')); up(stack(shs, 6), 3).save(os.path.join(J, 'sample_3x.png'))
     heads = [label(row([f.crop((14, 26, 82, 104)) for f in new(name)[:4]], 2), txt) for _, name, txt in sets]
     up(stack(heads, 6), 4).save(os.path.join(J, 'heads_4x.png'))
-    for name in ('m_tee_swept', 'f_plaid_bob'):
+    for _, name, _ in sets:
         a = Image.open(os.path.join(S2, f'{name}_axe_W_sheet.png')).convert('RGBA')
         up(label(on_bg(a), 'NEW axe W 0-6: ready, back, wind-up (held 170), pass, fall, impact (hit, held 150), recover; stump = next square'), 2).save(os.path.join(J, f'{name}_axe_W_2x.png'))
-        for g in ('walk_W', 'axe_W'): shutil.copy(os.path.join(S2, f'{name}_{g}.gif'), os.path.join(J, f'NEW_{name}_{g}.gif'))
+        for g in ('walk_inplace', 'walk_W_game', 'walk_S_game', 'axe_W'):
+            if os.path.exists(os.path.join(S2, f'{name}_{g}.gif')): shutil.copy(os.path.join(S2, f'{name}_{g}.gif'), os.path.join(J, f'NEW_{name}_{g}.gif'))
     lock = os.path.join(HERE, 'judge', '1a_lock')
     for b in ('m', 'f'):
         for g in ('walk', 'axe'):
             p = os.path.join(lock, f'{g}_{b}_W.gif')
             if os.path.exists(p): shutil.copy(p, os.path.join(J, f'TODAY_{g}_{b}_W.gif'))
     if rnd != 'r1': r1_vs(J, rnd)
-    arms(J)
+    if rnd in PREV: prev_vs(J, rnd)
+    arms(J); walks(J)
     if ref:
         src, out = ref
         im = Image.open(src); im.seek(0); r = im.convert('RGBA')

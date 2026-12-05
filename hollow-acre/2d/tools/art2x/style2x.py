@@ -6,15 +6,19 @@ folds and volume lit from the top left (no pillow shading), his tee apart from h
 the shadow side; and the redesigned motion (an overhead axe swing, a walk with mirrored contacts and planted feet). Round 4
 fixes the arms clipping through the body (owner): every arm one connected limb from the shoulder to the hand, drawn on top
 and outlined where it crosses in front, raised up and back beside the head, never through it (the arm check, below).
+Round 4b redoes the walk (owner: "the legs weren't actually doing the full movement"): 8 frames in every facing, a full stride
+side on, stepping feet, lifting knees and a counter-sway front and back; the axe clears the head and the shoes; a lit edge on
+any arm in front of the body; the front glints a 2x2 white and the upper lids 1 px higher.
 
 Same pipeline as the 2x standard: frame 96x128, anchor 48,120 (soles on row 121), one light from the top left, parts lit as
 volumes and stepped into 6-step ramps, clusters melted, E drawn as W's geometry mirrored and lit again. The head is drawn at
 whole-pixel offsets (no edge flicker); it only changes shape where it pitches on purpose (the axe's fall and impact).
 
-  python3 style2x.py      -> style2/ : frames, sheets (idle S W N E + walk W 0-3) for him (tee, jeans, Swept), her (plaid shirt,
-                             jeans, bob) and her (crop top, shorts, bob); walk and axe GIFs and axe sheets for the first two
-  python3 style2x.py check [-v]  the arm check on every axe and walk frame (and the idles) of both bodies; exit code 1 on a
-                             failure (STANDARD.md 8, "no arm clipping")
+  python3 style2x.py      -> style2/ : frames, sheets (idle S W N E, then the 8-frame walk W, S, N, E) for him (tee, jeans,
+                             Swept), her (plaid shirt, jeans, bob) and her (crop top, shorts, bob); walk GIFs (in place, and at
+                             the game's speed), axe sheets and GIFs
+  python3 style2x.py check [-v]  the arm check and the tool's clearance on every axe frame (W, E) and walk frame (S W N E)
+                             and the idles of every look; exit code 1 on a failure (STANDARD.md 8, "no arm clipping")
 """
 import os, sys, math, json
 import numpy as np
@@ -86,19 +90,41 @@ OUTFITS = {
 PIV = (50.0, 66.0)   # the head pitches about the top of the neck
 
 # ---------------------------------------------------------------- motion
-# the walk: contact, passing, contact, passing at 125 ms. Feet are placed from the mid-hip (49.6), so the two contacts mirror
-# each other exactly; the planted foot moves back 6 px a frame (contact -6, passing 0, toe-off +6), the ground's speed, so it
-# stays still on the ground. In the passing frames the free foot hangs well behind the planted one, heel up and toe down, so
-# the feet never stack. Hands are wrist targets from the mid-shoulder (49.7), the same reach in both contacts, swinging clear
-# of the torso's edges ahead and behind.
-STRIDE = 6.0
-WALK = {
-    0: dict(dy=1, near=(-STRIDE, 0), far=(STRIDE, 1.2), nh=(7.4, 16.6), fh=(-5.6, 17.0)),
-    1: dict(dy=-1, near=(0.0, 0), far=(9.0, 4.4), nh=(0.8, 19.0), fh=(0.8, 19.0)),
-    2: dict(dy=1, near=(STRIDE, 1.2), far=(-STRIDE, 0), nh=(-5.6, 17.0), fh=(7.4, 16.6)),
-    3: dict(dy=-1, near=(9.0, 4.4), far=(0.0, 0), nh=(0.8, 19.0), fh=(0.8, 19.0)),
-}
-WALK_MS = 125
+# the walk (owner, r4b: "the legs weren't actually doing the full movement"): 8 frames, contact, down, passing, up, then the
+# mirror, at WALK_MS. Side on (W, E drawn mirrored and lit again) the stride comes from the angles, not longer legs: at contact
+# the front leg swings about 28 degrees forward of the hip, heel down and toe up, and the back leg about 34 degrees behind on
+# its toe, the feet about a leg's length apart; down, the front knee bends to take the weight and the body drops; passing, the
+# free knee lifts forward and its foot hangs 4-5 px off the ground, toe down, ahead of the planted foot (never stacked on it);
+# up, the planted leg pushes off on its toe and the body rises. The planted foot moves back 4.6 px a frame, so it holds the
+# ground in the in-place GIF; at the game's speed (192 px/s at 2x) it slides, as in every 2D farm game, because a cadence that
+# matched the speed would scurry. The arms swing opposite the legs. Front and back (S, N): the feet alternate stepping (the
+# forward foot a little lower on the screen in S, higher in N), the free knee lifts, the hips sway 1 px over the planted leg
+# and the shoulders 1 px the other way, with the same bob.
+# A half cycle, the leading leg first; each leg (x from the mid-hip, + behind; the foot's pose; lift):
+WALK_HALF = [
+    dict(dy=1, lead=(-8.6, 'heel', 0), trail=(9.8, 'toe', 0), la=(8.0, 16.0), ta=(-7.0, 15.6), lf=(1.6, 'heel', 0), tf=(-1.6, 'toe', 1.0),
+         lfa=-1.5, tfa=1.5, sway=0),                                                                                        # contact
+    dict(dy=2, lead=(-4.0, 'flat', 0), trail=(4.0, 'hang', 3.0), la=(6.2, 17.0), ta=(-5.0, 16.8), lf=(0.8, 'flat', 0), tf=(-0.8, 'hang', 2.6),
+         lfa=-1.0, tfa=1.0, sway=1),                                                                                        # down
+    dict(dy=0, lead=(0.6, 'flat', 0), trail=(-6.0, 'hang', 4.4), la=(1.0, 19.0), ta=(0.4, 19.0), lf=(0.0, 'flat', 0), tf=(0.4, 'hang', 4.2),
+         lfa=0.0, tfa=0.0, sway=1),                                                                                         # passing
+    dict(dy=-1, lead=(5.2, 'toe', 0), trail=(-8.0, 'reach', 1.8), la=(-4.0, 17.6), ta=(6.4, 17.0), lf=(-0.8, 'toe', 1.0), tf=(1.0, 'reach', 1.4),
+         lfa=1.0, tfa=-1.0, sway=1),                                                                                        # up
+]
+def _walk(i):
+    h = WALK_HALF[i % 4]; first = i < 4   # frames 0-3: the near leg (side) / the screen-left leg (front) leads
+    lead, trail = ('near', 'far') if first else ('far', 'near')
+    w = dict(dy=h['dy'])
+    w[lead], w[trail] = h['lead'], h['trail']; w[lead[0] + 'h'], w[trail[0] + 'h'] = h['la'], h['ta']
+    fl, ft = ('L', 'R') if first else ('R', 'L')
+    w['f' + fl], w['f' + ft] = h['lf'], h['tf']; w['a' + fl], w['a' + ft] = h['lfa'], h['tfa']
+    sg = -1 if fl == 'L' else 1   # the hips sway over the planted (leading) leg, the shoulders the other way
+    w['hip'], w['sho'] = sg * h['sway'], -sg * h['sway']
+    return w
+WALK = {i: _walk(i) for i in range(8)}
+WALK_MS = 100
+WALK_STEP = 4.6        # the planted foot's travel per frame (px at 2x)
+GAME_SPEED = 192.0     # the player's speed in the game: 3 tiles a second, 64 px a tile at 2x
 
 # the axe: grip (the near hand; rel: measured from the head, so it keeps its place by the head as the body moves), the haft's
 # direction from the grip to the head, the upper body's lean (ox), drop (dy), stretch (st: the chest and head rise over the
@@ -106,18 +132,18 @@ WALK_MS = 125
 # the haft (fk) and depth (fhz), which way the elbows bend (eb), the head's pitch toward the target (deg).
 # No arm ever passes through the head or the body (the arm check): raised, the arms go up and BACK beside the back of the head,
 # the near arm in front and outlined, the far one behind it; in the fall the arms reach forward under the chin.
-AXE = [dict(g=(41.0, 93.0), d=(-0.35, 0.94), ox=0.0, dy=0, nl=(-3.4, 0), fl=(3.6, 0), z=47, az=(13, 46), fk=4.0, fhz=13.5, ms=100),  # 0 ready
-       dict(g=(56.0, 89.0), d=(0.80, -0.60), ox=1.6, dy=2, nl=(-3.8, 0), fl=(4.0, 0), z=47, az=(13, 47), fk=4.0, fhz=13.5, eb='back',
+AXE = [dict(g=(38.0, 90.0), d=(-0.50, 0.866), ox=0.0, dy=0, nl=(-3.4, 0), fl=(3.6, 0), z=47, az=(13, 46), fk=4.0, fhz=13.5, ms=100),  # 0 ready
+       dict(g=(57.0, 90.0), d=(0.90, -0.44), ox=1.6, dy=2, nl=(-3.8, 0), fl=(4.0, 0), z=47, az=(13, 47), fk=4.0, fhz=13.5, eb='back',
             ms=120),                                                                                       # 1 drawn back to the near hip
-       dict(g=(66.6, 62.4), rel=True, el=(59.8, 74.0), fel=(61.6, 72.6), d=(0.60, -0.80), ox=2.0, dy=-2, st=2, sr=1.5, nl=(-4.0, 0),
-            fl=(4.2, 0), z=52, az=(13, 53), fk=4.0, fhz=13.5, pitch=3, ms=170),                                                        # 2 wind-up, held: up and back
-       dict(g=(65.4, 60.4), rel=True, el=(59.4, 72.6), fel=(61.0, 71.4), d=(0.22, -0.975), ox=0.6, dy=-1, st=1, sr=1.2, nl=(-4.6, 0),
-            fl=(4.2, 0), z=52, az=(13, 53), fk=4.0, fhz=13.5, pitch=2, ms=60),                                                                   # 3 the pass, up the back of the head
+       dict(g=(70.5, 64.0), rel=True, el=(61.8, 74.5), fel=(63.6, 73.1), d=(0.788, -0.616), ox=4.0, dy=-2, st=2, sr=1.5, hdx=-1, nl=(-6.0, 0),
+            fl=(3.0, 0), z=52, az=(13, 53), fk=4.0, fhz=13.5, pitch=3, ms=170),                     # 2 wind-up, held: leant back, loaded
+       dict(g=(72.0, 62.0), rel=True, el=(62.4, 72.4), fel=(64.0, 71.2), d=(0.454, -0.891), ox=0.6, dy=-1, st=1, sr=1.2, hdx=-2,
+            nl=(-4.6, 0), fl=(4.2, 0), z=52, az=(13, 53), fk=4.0, fhz=13.5, pitch=2, ms=60),        # 3 the pass, behind the hair
        dict(g=(30.5, 77.0), d=(-0.97, -0.24), ox=-2.4, dy=1, nl=(-5.2, 0), fl=(4.4, 0), z=47, az=(13, 47), fk=4.0, fhz=13.5, pitch=4,
             ms=50),                                                                                        # 4 the fall: forward under the chin
        dict(g=(31.6, 84.0), d=(-0.85, 0.53), ox=-4.0, dy=4, nl=(-5.8, 0), fl=(4.6, 0), z=47, az=(13, 47), fk=4.0, fhz=13.5, pitch=7,
             ms=150),                                                                                       # 5 impact, held (hit)
-       dict(g=(38.0, 90.0), d=(-0.42, 0.91), ox=-2.0, dy=2, nl=(-5.0, 0), fl=(4.4, 0), z=47, az=(13, 47), fk=4.0, fhz=13.5, pitch=3,
+       dict(g=(37.0, 89.0), d=(-0.48, 0.88), ox=-2.0, dy=2, nl=(-5.0, 0), fl=(4.4, 0), z=47, az=(13, 47), fk=4.0, fhz=13.5, pitch=3,
             ms=130)]                                                                                       # 6 recover
 AXE_LEN = 26.0   # grip to the haft's end at the head
 
@@ -127,8 +153,9 @@ class Fig:
         s.mir = fac == 'E'; s.side = fac in ('W', 'E')
         s.parts, s.stamps, s.casts = [], [], []
         s.dy = 0; s.ox = 0.0; s.st = 0; s.pitch = 0.0   # ox: the upper body's lean, + backward, - forward (W's coordinates)
+        s.hdx = 0                                         # the head's own shift over the shoulders (whole px; - forward)
     @property
-    def hox(s): return int(round(s.ox))              # the head moves in whole pixels only
+    def hox(s): return int(round(s.ox)) + s.hdx      # the head moves in whole pixels only
     @property
     def hy(s): return s.dy - s.st
     def X(s, x): return W - x if s.mir else x
@@ -158,21 +185,31 @@ def nmix(*pairs):
     for w, n in pairs: out = out + w * n / np.maximum(1e-6, np.linalg.norm(n, axis=0))
     return out
 
-def sole_mat(name, sole='s2_sole'):
+def sole_mat(name, sole='s2_sole', rows=2):
     def f(m):
         out = np.where(m, MAT_ID[name], -1)
         for x in range(W):
             ys = np.nonzero(m[:, x])[0]
-            if len(ys): out[ys[ys >= ys.max() - 1], x] = MAT_ID[sole]
+            if len(ys): out[ys[ys >= ys.max() - (rows - 1)], x] = MAT_ID[sole]
         return out
     return f
 
+def lit_edge(m):
+    """the ring just inside a part's outline on its lit side (top and left, the light's side on the screen in every facing)"""
+    from scipy import ndimage as ndi
+    edge = m & ~ndi.binary_erosion(m, structure=np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], bool))
+    up = np.zeros_like(edge); up[1:] = edge[:-1]; left = np.zeros_like(edge); left[:, 1:] = edge[:, :-1]
+    return m & ~edge & (up | left)
+
 def arm_part(F, which, S0, E0, W0, hc, z, sh, hz=None, hand=(2.6, 3.0, 2.9, 3.4), abias=0.0):
-    """an arm (upper arm and forearm as one tube, the sleeve and its hem line) and its hand"""
+    """an arm (upper arm and forearm as one tube, the sleeve and its hem line) and its hand. An arm in front of the body (the near
+    arm side on, either arm raised in front) has a lit edge inside its outline, one step up, so a sleeve over the same cloth (her
+    plaid) and a bare forearm over bare skin (the crop top's midriff) still part from the body at 1x"""
     d = DIM[F.body]; r0, r1 = d['arm_r']; o = F.o; sl = o['sleeve']
     am = cap_mask(S0, E0, r0 + 0.3, r0) | cap_mask(E0, W0, r0 - 0.2, r1)
     t = seg_param(S0, W0)[0]
-    pat = np.where(am & (t > sl - 0.09) & (t <= sl), -1, 0) if sl < 1 else None   # the sleeve's hem
+    pat = np.where(am & (t > sl - 0.09) & (t <= sl), -1, 0) if sl < 1 else np.zeros((H, W), int)   # the sleeve's hem
+    if z > 40: pat = pat + np.where(lit_edge(am), 1, 0)
     pa = F.add('arm_' + which, am, (lambda m, s=S0, w=W0, sl=sl: mat_split([(seg_param(s, w)[0] > sl, 's2_skin')] if sl < 1 else [], o['top'])(m)),
                n_limb([S0, E0, W0], [r0 + 0.3, r0, r1], 0.9), z, contour=2, shift=sh, pattern=pat, bias=abias)
     hz = z + 1 if hz is None else hz
@@ -237,7 +274,13 @@ def tee_folds(cx, dy, tm, hem, kind, b):
     return fold
 
 def front(F, back=False):
-    b = F.body; d = DIM[b]; o = F.o; dy = F.dy; cx = 48.0
+    b = F.body; d = DIM[b]; o = F.o
+    kind, fi = F.frame
+    wk = WALK[fi] if kind == 'walk' else None
+    hip = 0
+    if wk: F.dy, F.ox, hip = wk['dy'], float(wk['sho']), wk['hip']   # the bob; the shoulders sway one way, the hips the other
+    dy = F.dy; cx = 48.0 + F.hox; lx = 48.0 + hip                     # cx: the upper body's middle; lx: the hips'
+    n0 = len(F.stamps)
     prof = HEADF[b]
     hm = poly_mask([(cx - hw, y + dy) for y, hw in prof] + [(cx + hw, y + dy) for y, hw in prof[::-1]]); F.headmask = hm
     # lit from the top left: the left cheek stays in the light, the right turns away (round 1's lower face was shaded on both
@@ -250,8 +293,9 @@ def front(F, back=False):
     F.add('neck', poly_mask([(cx - nw, 68 + dy), (cx + nw, 68 + dy), (cx + nw + 0.4, 77 + dy), (cx - nw - 0.4, 77 + dy)]), 's2_skin',
           n_cap((cx, 68 + dy), (cx, 77 + dy), nw + 0.4, nw + 0.4, 0.6), 30, contour=0, bias=-0.3)
     tp = TORSOF[b]
-    tm = poly_mask([(cx - a, y + dy) for a, y in tp] + [(cx + a, y + dy) for a, y in tp[::-1]])
-    if o['bot'] == 'short': tm &= ~poly_mask([(cx - 1.4, 102), (cx - 0.5, 98.6 + dy), (cx + 0.5, 98.6 + dy), (cx + 1.4, 102)])
+    sx = lambda y: cx + (lx - cx) * float(np.clip((y - 84.0) / 12.0, 0, 1))   # the sway's shear from the chest to the hips
+    tm = poly_mask([(sx(y) - a, y + dy) for a, y in tp] + [(sx(y) + a, y + dy) for a, y in tp[::-1]])
+    if o['bot'] == 'short': tm &= ~poly_mask([(lx - 1.4, 102), (lx - 0.5, 98.6 + dy), (lx + 0.5, 98.6 + dy), (lx + 1.4, 102)])
     top, bot, hem = o['top'], o['bottom'], o['hem'] + dy
     rules = [(PY >= hem, bot)]
     if o['kind'] == 'crop': rules = [(PY >= hem, 's2_skin'), (PY >= 94.6 + dy, bot)]
@@ -284,7 +328,7 @@ def front(F, back=False):
         for sg in (-1, 1):
             F.add('collar', poly_mask([(cx + sg * 0.6, 79.2 + dy), (cx + sg * 4.8, 74.0 + dy), (cx + sg * 6.6, 75.6 + dy), (cx + sg * 2.4, 79.6 + dy)]),
                   top, n_ell(cx + sg * 3.4, 76 + dy, 5, 5, 0.4), 42, contour=2, bias=0.25)
-        F.stamps.append(('tok', int(cx), 80 + dy, [['1']] * 15, False))
+        F.stamps.append(('tok', 48, 80 + dy, [['1']] * 15, False))
     if b == 'f' and not back:   # round 1's modest bust, the fullness low, soft forms blended into the chest
         tn = n_dome(tm, R=6, f=0.6); tn = tn / np.maximum(1e-6, np.linalg.norm(tn, axis=0))
         for sg in (-1, 1):
@@ -294,44 +338,64 @@ def front(F, back=False):
             br = [(PY < 79.6 + dy, 's2_skin')] if o['kind'] == 'crop' else []
             F.add('bust', bm, mat_split(br, top), 0.7 * nb + 0.3 * tn, 41, contour=0, pattern=(plaid_pattern(cx - 0.5, 75 + dy, bm) if o.get('plaid') else None))
         F.casts.append((('bust',), 0, 1, ('torso',), 1))
-        if o['kind'] == 'crop': F.stamps.append(('tok', int(cx) - 1, 77 + dy, [list(".2"), list(".2"), list("2.")], False))   # round 1's line
+        if o['kind'] == 'crop': F.stamps.append(('tok', 47, 77 + dy, [list(".2"), list(".2"), list("2.")], False))   # round 1's line
     for sg in (-1, 1):
-        s0 = (cx + sg * (d['arm_x'] - 1.8), 77.4 + dy); e0 = (cx + sg * (d['arm_x'] - 0.2), 88.4 + dy); w0 = (cx + sg * (d['arm_x'] + 0.2), 97.6 + dy)
+        # the walk's arm swing (+ forward): forward the hand comes in a little and toward the viewer (lower in S, higher in N)
+        a = 1.3 * (wk['a' + 'LR'[sg > 0]] if wk else 0.0); vy = -a if back else a
+        s0 = (cx + sg * (d['arm_x'] - 1.8), 77.4 + dy); e0 = (cx + sg * (d['arm_x'] - 0.2 - 0.15 * a), 88.4 + dy + 0.45 * vy)
+        w0 = (cx + sg * (d['arm_x'] + 0.2 - 0.4 * a), 97.6 + dy + vy)
         r0, r1 = d['arm_r']; am = cap_mask(s0, e0, r0 + 0.3, r0) | cap_mask(e0, w0, r0 - 0.2, r1)
         sl = o['sleeve']; t = seg_param(s0, w0)[0]
         apat = np.where(am & (t > sl - 0.09) & (t <= sl), -1, 0) if sl < 1 else None
         pa = F.add('arm', am, (lambda m, s=s0, w=w0, sl=sl: mat_split([(seg_param(s, w)[0] > sl, 's2_skin')] if sl < 1 else [], top)(m)),
                    n_limb([s0, e0, w0], [r0 + 0.3, r0, r1], 0.9), 45, contour=2, pattern=apat)
-        ph = F.add('hand', ell_mask(w0[0], 100.6 + dy, 2.7, 3.1), 's2_skin', n_ell(w0[0], 100.2 + dy, 3.0, 3.4, 0.9), 46, contour=2)
+        ph = F.add('hand', ell_mask(w0[0], w0[1] + 3.0, 2.7, 3.1), 's2_skin', n_ell(w0[0], w0[1] + 2.6, 3.0, 3.4, 0.9), 46, contour=2)
         ph.nocontour = ('arm',)
-        pa.limb = ph.limb = 'LR'[sg > 0]; pa.bones = ph.bones = [s0, e0, w0, (w0[0], 100.6 + dy)]
+        pa.limb = ph.limb = 'LR'[sg > 0]; pa.bones = ph.bones = [s0, e0, w0, (w0[0], w0[1] + 3.0)]
     for sg in (-1, 1):
-        h0 = (cx + sg * d['leg_x'], HIP_Y + dy); k0 = (cx + sg * (d['leg_x'] + 0.1), 107.6); a0 = (cx + sg * (d['leg_x'] + 0.4), ANK_Y)
-        lm = cap_mask(h0, k0, d['thigh'], d['thigh'] - 0.8) | cap_mask(k0, a0, d['shin'] + 0.2, d['shin'] - 0.6)
+        # the walk's steps: the forward foot lower on the screen in S (nearer), higher in N; the free foot lifts with its knee
+        fy, pose, lift = wk['f' + 'LR'[sg > 0]] if wk else (0.0, 'flat', 0.0)
+        ay = ANK_Y + 0.8 * (-fy if back else fy) - lift
+        h0 = (lx + sg * d['leg_x'], HIP_Y + dy); a0 = (lx + sg * (d['leg_x'] + 0.4), ay)
+        k0 = (lx + sg * (d['leg_x'] + 0.1), 107.6 + 0.5 * dy + 0.5 * (ay - ANK_Y) - 0.4 * lift)
+        kw = 0.5 if lift > 1.5 else 0.0   # the lifted knee comes toward the viewer: a little rounder, the shin under it foreshortened
+        lm = cap_mask(h0, k0, d['thigh'], d['thigh'] - 0.8 + kw) | cap_mask(k0, a0, d['shin'] + 0.2 + kw, d['shin'] - 0.6 - 0.4 * kw)
         tl, _, _ = seg_param(h0, a0)
         legmat = mat_split([] if o['bot'] == 'long' else [(tl > 0.34, 's2_skin')], bot)
         lpat = np.where(lm & (tl > 0.27) & (tl <= 0.34), -1, 0) if o['bot'] == 'short' else None
+        if lift > 1.5:   # the lifted knee: from the front its cap catches the light over a shadow where the shin swings back; from
+            # behind, the bend's crease
+            kn = np.zeros((H, W), int); kx, ky = k0
+            if not back: kn[ell_mask(kx - 0.4, ky - 0.8, d['shin'] - 0.6, 1.4) & lm] = 1; kn[(np.abs(PY - (ky + 1.4)) < 0.6) & (np.abs(PX - kx) < d['shin'] - 0.8) & lm] = -1
+            else: kn[(np.abs(PY - ky) < 0.6) & (np.abs(PX - kx) < d['shin'] - 0.8) & lm] = -1
+            lpat = kn if lpat is None else lpat + kn
         F.add('leg', lm, legmat, n_limb([h0, k0, a0], [d['thigh'], d['thigh'] - 0.8, d['shin'] - 0.6], 0.8), 20 + (1 if sg > 0 else 0), contour=2, pattern=lpat)
-        ax = a0[0]
-        sm = ell_mask(ax + sg * 0.3, 118.4, 4.4, 3.0) | ell_mask(ax, 116.6, 3.4, 2.2)
-        F.add('shoe', sm, sole_mat(o['shoes']), n_ell(ax, 116.8, 5, 5, 0.9), 25, contour=2)
+        ax = a0[0]; oy = ay - ANK_Y
+        # the shoe by the foot's pose: toe up toward the viewer (S heel strike) it looks a little longer; on its toe or hanging, shorter;
+        # from behind (N) a raised heel shows its sole
+        ry = {'heel': 3.4, 'toe': 2.5, 'hang': 2.6}.get(pose, 3.0) if not back else {'heel': 2.6, 'toe': 3.2, 'hang': 3.0}.get(pose, 3.0)
+        sm = ell_mask(ax + sg * 0.3, 118.4 + oy - (3.0 - ry) * 0.5, 4.4, ry) | ell_mask(ax, 116.6 + oy, 3.4, 2.2)
+        sr = 3 if (back and pose in ('toe', 'hang', 'reach')) else 2
+        F.add('shoe', sm, sole_mat(o['shoes'], rows=sr), n_ell(ax, 116.8 + oy, 5, 5, 0.9), 25, contour=2)
     F.casts.append((('head', 'ear'), 1, 2, ('neck', 'torso', 'bust', 'collar'), 1))
     F.casts.append((('arm', 'hand'), 1, 1, ('torso', 'bust'), 1))
-    if not back: face_front(F, cx)
+    if not back: face_front(F, 48.0)
+    F.stamps[n0:] = [(st[0], st[1] + F.hox, st[2], st[3], st[4]) for st in F.stamps[n0:]]   # the face and chest marks ride the shoulders' sway
 
 def face_front(F, cx):
     f = F.body == 'f'; ir = 'f' if f else 'm'; dy = F.dy
     m = {'a': ir + '1', 'b': ir + '2', 'c': ir + '3'}
     tok = lambda rows: [[(m[ch] if ch in m else ch) for ch in r] for r in rows]
-    # round 1's eyes; the glint is now 2 px (it held at 1x only as one pixel)
+    # round 1's eyes, the upper lid lifted 1 px (lower it read sleepy) so the iris shows one more row; the glint a 2x2 white
+    # block set in the pupil's top, dark on two sides (2 px beside the lid and the eye's white it went grey at 1x)
     # her lid is level and its lash flicks out and DOWN at the outer corner (rising toward the temple it read as a scowl at 1x)
-    if f: g = [".......", "LLLLLLL", ".WaaPGL", ".WaPPGw", ".wbPPb.", "..cbc.."]
-    else: g = [".......", ".LLLLL.", "LWaaPGL", ".WaPPGw", ".wbPPb.", "..cbc.."]
+    if f: g = ["LLLLLLL", ".WaGGPL", ".WaGGPw", ".WaPPbw", ".wbPPb.", "..cbc.."]
+    else: g = [".LLLLL.", "LWaGGPL", ".WaGGPw", ".WaPPbw", ".wbPPb.", "..cbc.."]
     # the eye on the shaded side keeps its iris dark at the bottom (a pale rim under the lid there read as a tear)
     g2 = g[:4] + [".wbPPb.", "..bbb.."] if f else g[:4] + ["..bPPb.", "..bbb.."]
     F.stamps.append(('tok', 36, 52 + dy, tok(g), False)); F.stamps.append(('tok', 96 - 36 - 7, 52 + dy, tok(g2), True))
     if f:   # her lash flick at each outer corner, out and down
-        F.stamps.append(('tok', 35, 54 + dy, [['L']], False)); F.stamps.append(('tok', 96 - 35 - 1, 54 + dy, [['L']], True))
+        F.stamps.append(('tok', 35, 53 + dy, [['L']], False)); F.stamps.append(('tok', 96 - 35 - 1, 53 + dy, [['L']], True))
     bL = ["..lll..", ".l...l."] if f else ["lllllll", "lllll.."]
     F.stamps.append(('tok', 36, 48 + dy, tok(bL), False)); F.stamps.append(('tok', 96 - 36 - 7, 48 + dy, tok(bL), True))
     F.stamps.append(('tok', 48, 59 + dy, [list(".n"), list("nn")], False))
@@ -348,7 +412,7 @@ def side(F):
     tool = AXE[fi] if kind == 'axe' else None
     wk = WALK[fi] if kind == 'walk' else None
     if wk: F.dy = wk['dy']
-    elif tool: F.dy, F.ox, F.st, F.pitch = tool['dy'], tool['ox'], tool.get('st', 0), tool.get('pitch', 0.0)
+    elif tool: F.dy, F.ox, F.st, F.pitch, F.hdx = tool['dy'], tool['ox'], tool.get('st', 0), tool.get('pitch', 0.0), tool.get('hdx', 0)
     dy = F.dy
     hm = poly_mask(F.HP(HEADS[b])); F.headmask = hm
     hcx, hcy = F.hpt(46, 52)
@@ -374,9 +438,12 @@ def side(F):
     nt = nmix((0.6, n_ell(F.XU(46.0), F.TY(82), 9.5, 26, 0.85)), (0.4, n_dome(tm, R=6, f=0.6)))   # round toward the light
     F.add('torso', tm, mat_split(rules, top), nt, 40, contour=1, pattern=pat)
     for which, hipx, z, sh in (('far', 50.4, 18, -1), ('near', 48.8, 22, 0)):
-        if wk: (fx, lift) = wk[which]; ox_ = 49.6 + fx - hipx          # walk: placed from the mid-hip
+        pose = 'flat'
+        if wk: (fx, pose, lift) = wk[which]; ox_ = 49.6 + fx - hipx          # walk: placed from the mid-hip
         else: (ox_, lift) = (tool['nl'] if which == 'near' else tool['fl']) if tool else ((0.0, 0) if which == 'near' else (1.2, 0))
-        hip = (hipx, HIP_Y + dy); ank = (hip[0] + ox_, ANK_Y + 0.2 - lift)
+        if not wk and lift > 2.0: pose = 'hang'
+        ay = {'heel': ANK_Y - 0.2, 'toe': ANK_Y - 2.4}.get(pose, ANK_Y + 0.2 - lift)
+        hip = (hipx, HIP_Y + dy); ank = (hip[0] + ox_, ay)
         kn = leg_ik(hip, ank, L1=9.4, L2=9.0, fwd=-1)
         h0, k0, a0 = (X(hip[0]), hip[1]), (X(kn[0]), kn[1]), (X(ank[0]), ank[1])
         th, sn = d['thigh'] - 0.4, d['shin']
@@ -387,9 +454,13 @@ def side(F):
             tt = np.where(on_shin, 0.5 + 0.5 * t2, 0.5 * t1)
             return mat_split([] if o['bot'] == 'long' else [(tt > 0.34, 's2_skin')], bot)(m)
         F.add('leg_' + which, lm, legmat, n_limb([h0, k0, a0], [th, th - 0.8, sn - 0.6], 0.8), z, contour=2, shift=sh)
-        heel = (ank[0] + 2.0, ank[1] + 2.4); toe = (ank[0] - 5.0, ank[1] + 3.0)
-        if lift > 2.0: heel = (ank[0] + 2.0, ank[1] + 0.8); toe = (ank[0] - 3.8, ank[1] + 3.8)
-        elif lift > 0.5: heel = (ank[0] + 2.0, ank[1] + 1.4); toe = (ank[0] - 4.6, ank[1] + 3.4)
+        ax, ay = ank
+        heel, toe = {'flat': ((ax + 2.0, ay + 2.4), (ax - 5.0, ay + 3.0)),
+                     'heel': ((ax + 2.2, ay + 2.8), (ax - 4.4, ay + 0.0)),     # heel down, toe up (the front foot at contact)
+                     'toe': ((ax + 1.8, ay + 1.4), (ax - 4.4, ay + 5.2)),      # heel up, on the toe (pushing off)
+                     'hang': ((ax + 2.0, ay + 0.8), (ax - 3.8, ay + 3.8)),     # in the air, the toe hanging
+                     'reach': ((ax + 2.2, ay + 2.4), (ax - 4.6, ay + 1.4))}[pose]   # reaching forward, the toe up
+        if not wk and 0.5 < lift <= 2.0: heel = (ax + 2.0, ay + 1.4); toe = (ax - 4.6, ay + 3.4)
         sm = cap_mask((X(heel[0]), heel[1]), (X(toe[0]), toe[1]), 2.7, 2.3) | ell_mask(X(ank[0]), ank[1] + 0.8, 2.8, 2.4)
         F.add('shoe_' + which, sm, sole_mat(o['shoes']), n_cap((X(heel[0]), heel[1] - 1.4), (X(toe[0]), toe[1] - 1.4), 3.6, 3.2, 0.9), z + 1, contour=2, shift=sh)
     if tool: axe(F, tool, dy)
@@ -400,7 +471,7 @@ def side(F):
             else: w0 = (s0[0], s0[1] + 19.4)   # idle: round 1's arms, straight down
             e0 = ik_arm(s0, w0, 10.4, 9.0, prefer=lambda e: e[0], stretch=False)   # the elbow points back
             L = max(1e-6, math.hypot(w0[0] - e0[0], w0[1] - e0[1])); hc = (w0[0] + (w0[0] - e0[0]) / L * 2.6, w0[1] + (w0[1] - e0[1]) / L * 2.6)
-            arm_part(F, which, (X(s0[0]), s0[1]), (X(e0[0]), e0[1]), (X(w0[0]), w0[1]), (X(hc[0]), hc[1]), z, sh)
+            arm_part(F, which, (X(s0[0]), s0[1]), (X(e0[0]), e0[1]), (X(w0[0]), w0[1]), (X(hc[0]), hc[1]), z, sh, abias=0.18 if which == 'near' else 0.0)
     F.casts.append((('head', 'ear'), 1 if not F.mir else -1, 2, ('neck', 'torso'), 1))
     F.casts.append((('arm_near', 'hand_near'), 1 if not F.mir else -1, 1, ('torso',), 1))
     f = b == 'f'; ir = 'f' if f else 'm'
@@ -614,22 +685,43 @@ def arm_check(F, im):
         res.append((lb, 'FAIL' if bad else 'PASS', '; '.join(bad) or (f'outlined {lined}/{edge}' if edge else 'clear of the body')))
     return res
 
+def tool_check(F):
+    """the tool keeps clear: 2 px of background between it and the head or hair (an axe touching the hair flashes as one
+    sprouting from the skull), 1 px between it and the shoes. Returns a list of (what, verdict, detail)."""
+    from scipy import ndimage as ndi
+    parts = F.parts; pid = np.full((H, W), -1)
+    for i in sorted(range(len(parts)), key=lambda i: parts[i].z): pid[parts[i].mask] = i
+    tm = np.zeros((H, W), bool); hm = np.zeros((H, W), bool); sm = np.zeros((H, W), bool)
+    for i, p in enumerate(parts):
+        if p.name in TOOL_PARTS: tm |= pid == i   # the tool as it shows (not where a hand covers the grip)
+        elif p.name in ('head', 'ear', 'hair'): hm |= p.mask
+        elif p.name.startswith('shoe'): sm |= p.mask
+    if not tm.any(): return []
+    hm |= np.roll(hm, 1, 1) | np.roll(hm, 1, 0); sm |= np.roll(sm, 1, 1)   # the bolder outline doubles to the right and below
+    out = []
+    for what, m, need in (('head', hm, 3.0), ('shoes', sm, 3.0)):
+        if not m.any(): continue
+        d = ndi.distance_transform_edt(~m)[tm].min()
+        out.append(('axe-' + what, 'PASS' if d >= need else 'FAIL', f'{max(0, d - 1):.1f} px of background (want {need - 1:.0f}+)'))
+    return out
+
 def check(sets=None):
-    """the arm check on every axe and walk frame (and the idles), both bodies; exit code 1 on any failure"""
+    """the arm check on every axe and walk frame (and the idles) of every look, and the tool's clearance in every axe frame;
+    exit code 1 on any failure"""
     fails = 0
     for name, body, outfit, hair in (sets or SETS):
-        frames = [('walk', 'W', i) for i in range(4)] + [('idle', f, 0) for f in 'SWNE']
-        if name in [q[0] for q in SETS[:2]]: frames = [('axe', 'W', i) for i in range(len(AXE))] + [('axe', 'E', i) for i in range(len(AXE))] + frames
+        frames = [('axe', 'W', i) for i in range(len(AXE))] + [('axe', 'E', i) for i in range(len(AXE))]
+        frames += [('walk', f, i) for f in 'WSNE' for i in range(len(WALK))] + [('idle', f, 0) for f in 'SWNE']
         for kind, fac, i in frames:
             F = build(body, fac, (kind, i), outfit, hair); im = draw(body, fac, (kind, i), outfit, hair, F)
-            for lb, v, det in arm_check(F, im):
+            for lb, v, det in arm_check(F, im) + tool_check(F):
                 fails += v == 'FAIL'
                 if v == 'FAIL' or '-v' in sys.argv: print(f'{v} {name} {kind} {fac}{i} {lb}: {det}')
-    print('arm check:', 'PASS' if not fails else f'FAIL ({fails} arms)')
+    print('arm check:', 'PASS' if not fails else f'FAIL ({fails})')
     return fails
 
 SETS = [('m_tee_swept', 'm', 'tee_m', 'swept'), ('f_plaid_bob', 'f', 'plaid_f', 'bob'), ('f_crop_bob', 'f', 'crop_f', 'bob')]
-COLS = [('idle', 'S', 0), ('idle', 'W', 0), ('idle', 'N', 0), ('idle', 'E', 0), ('walk', 'W', 0), ('walk', 'W', 1), ('walk', 'W', 2), ('walk', 'W', 3)]
+COLS = [('idle', f, 0) for f in 'SWNE'] + [('walk', f, i) for f in 'WSNE' for i in range(8)]   # idle, then the 8-frame walk per facing
 
 def stump(im):
     """the target on the next square (half a square, 32 px at 2x, ahead of the feet): for judging the swing only, not part of
@@ -639,18 +731,41 @@ def stump(im):
     d.rectangle((8, 108, 24, 121), fill=(92, 62, 38, 255), outline=(26, 14, 8, 255)); d.ellipse((8, 104, 24, 111), fill=(176, 140, 92, 255), outline=(26, 14, 8, 255))
     g.alpha_composite(im); return g
 
-def walking(frames, step=STRIDE, cycles=4, y0=18, y1=126):
-    """the walk as it plays in the world: the sprite carried left one stride share a frame over still ground, so a planted
-    foot can be seen to stay put from contact to toe-off"""
+def walk_inplace(frames, fac, cycles=2):
+    """the walk in place over ground that scrolls by the planted foot's travel (WALK_STEP a frame side on; a third of it front
+    and back, where the step is mostly depth), so the planted foot can be seen to hold the ground"""
     from PIL import ImageDraw
-    n = len(frames) * cycles; span = int(step * n); wd = 96 + span
-    rng = np.random.RandomState(3); marks = sorted(rng.randint(0, wd, 14))
+    rng = np.random.RandomState(3); out = []
+    side = fac in 'WE'; step = WALK_STEP if side else WALK_STEP / 3.0
+    sgn = {'W': 1, 'E': -1, 'S': -1, 'N': 1}[fac]   # which way the ground runs past
+    marks = [(rng.randint(0, 96), rng.randint(104, 126)) for _ in range(9)]
+    for i in range(len(frames) * cycles):
+        g = Image.new('RGBA', (96, H), (0, 0, 0, 0)); d = ImageDraw.Draw(g); off = sgn * step * i
+        if side:
+            d.line((0, 121, 96, 121), fill=(40, 32, 20, 255))
+            for x, _ in marks: xx = int(round(x + off)) % 112 - 8; d.line((xx, 122, xx + 2, 122), fill=(40, 32, 20, 255)); d.point((xx + 5, 123), fill=(40, 32, 20, 255))
+        else:
+            for x, y in marks: yy = 100 + int(round(y - 100 + off)) % 28; d.line((x, yy, x + 2, yy), fill=(40, 32, 20, 255))
+        g.alpha_composite(frames[i % len(frames)]); out.append(g)
+    return out
+
+def walk_game(frames, fac, cycles=2):
+    """the walk as the owner will see it: carried at the game's speed (GAME_SPEED) at WALK_MS a frame over still ground"""
+    from PIL import ImageDraw
+    n = len(frames) * cycles; v = GAME_SPEED * WALK_MS / 1000.0; span = int(round(v * (n - 1)))
+    side = fac in 'WE'; wd, ht = (96 + span, H) if side else (96, H + span)
+    rng = np.random.RandomState(5); marks = [(rng.randint(0, wd), rng.randint(0, ht)) for _ in range(14 if side else 18)]
     out = []
     for i in range(n):
-        g = Image.new('RGBA', (wd, H), (0, 0, 0, 0)); d = ImageDraw.Draw(g)
-        d.line((0, 121, wd, 121), fill=(40, 32, 20, 255))
-        for x in marks: d.line((x, 122, x + 2, 122), fill=(40, 32, 20, 255)); d.point((x + 5, 123), fill=(40, 32, 20, 255))
-        g.alpha_composite(frames[i % len(frames)], (span - int(round(step * i)), 0)); out.append(g.crop((0, y0, wd, y1)))
+        g = Image.new('RGBA', (wd, ht), (0, 0, 0, 0)); d = ImageDraw.Draw(g)
+        if side:
+            d.line((0, 121, wd, 121), fill=(40, 32, 20, 255))
+            for x, _ in marks: d.line((x, 122, x + 2, 122), fill=(40, 32, 20, 255))
+            pos = (span - int(round(v * i)) if fac == 'W' else int(round(v * i)), 0)
+        else:
+            for x, y in marks: d.line((x, y, x + 2, y), fill=(40, 32, 20, 255))
+            pos = (0, int(round(v * i)) if fac == 'S' else span - int(round(v * i)))
+        g.alpha_composite(frames[i % len(frames)], pos); out.append(g)
     return out
 
 def gif(frames, path, ms, k=3, bg=(78, 74, 52, 255)):
@@ -659,9 +774,16 @@ def gif(frames, path, ms, k=3, bg=(78, 74, 52, 255)):
 
 def main():
     os.makedirs(os.path.join(OUT, 'frames'), exist_ok=True)
-    for name, body, outfit, hair in SETS[:2]:
-        walk = [draw(body, 'W', ('walk', i), outfit, hair) for i in range(4)]
-        gif(walking(walk), os.path.join(OUT, f'{name}_walk_W.gif'), WALK_MS, k=2)
+    for name, body, outfit, hair in SETS:
+        walks = {fac: [draw(body, fac, ('walk', i), outfit, hair) for i in range(8)] for fac in 'SWNE'}
+        ip = {fac: walk_inplace(walks[fac], fac) for fac in 'SWNE'}
+        both = []
+        for i in range(len(ip['S'])):
+            g = Image.new('RGBA', (96 * 4, H), (0, 0, 0, 0))
+            for j, fac in enumerate('SWNE'): g.alpha_composite(ip[fac][i], (96 * j, 0))
+            both.append(g.crop((0, 18, 96 * 4, 126)))
+        gif(both, os.path.join(OUT, f'{name}_walk_inplace.gif'), WALK_MS, k=2)
+        for fac in 'WS': gif(walk_game(walks[fac], fac), os.path.join(OUT, f'{name}_walk_{fac}_game.gif'), WALK_MS, k=2)
         sw = [draw(body, 'W', ('axe', i), outfit, hair) for i in range(len(AXE))]
         strip = Image.new('RGBA', (96 * len(sw), 128), (0, 0, 0, 0))
         for i, f in enumerate(sw): strip.alpha_composite(stump(f), (i * 96, 0)); f.save(os.path.join(OUT, 'frames', f'{name}_axe_W{i}.png'))

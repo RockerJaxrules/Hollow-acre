@@ -272,7 +272,7 @@ timed by the tool).
 
 | Clip | Frames | Timing | The motion |
 |---|---|---|---|
-| walk | stand + 4 | 125 ms (8 fps at walking speed, scaled by speed as today) | contact (the body 2 px lower than at passing), passing (the free foot hangs 7+ px behind the planted one, heel up and toe down, so the shoes never stack), contact, passing; the two contacts mirror (the same foot and hand reach), the planted foot moves back with the ground (contact -6, passing 0, toe-off +6 px from the mid-hip at 2x) so it never slides; arms swing against the legs, the near hand about 7 px ahead of and behind the hip so it clears the torso's edges, outlined where it crosses the torso |
+| walk | 8 | 100 ms (2.5 steps a second; GIF delays are whole centiseconds, so 100 shows exactly where 95 cannot) | contact, down, passing, up, then the mirror with the other leg leading (owner, r4b: "the legs weren't actually doing the full movement"; 4 frames read as feet paddling under the body). The stride comes from the angles, never longer legs: at contact the front leg swings about 28 degrees forward of the hip, heel down and toe up, the back leg about 34 degrees behind on its toe, the feet a leg's length apart; down, the front knee bends to take the weight and the body drops 2 px (1 px at contact); passing, the free knee lifts forward and its foot hangs 4 px off the ground, toe down, ahead of the planted foot, never hidden behind it or stacked on it; up, the planted leg pushes off on its toe and the body rises 1 px over standing. The planted foot moves back with the ground (4.6 px a frame at 2x). The arms swing against the legs in a full arc, the near hand about 7-8 px ahead of and behind the hip at contact, outlined and lit along their edge where they cross the torso. Front and back (S, N): the feet alternate stepping (the forward foot a little lower on the screen in S, higher in N, the back one on its toe), the free knee lifts and catches the light (from behind, its crease), the hips sway 1 px over the planted leg and the shoulders and head 1 px the other way, with the same bob; the hands swing 1-2 px toward and away from the viewer |
 | run | 6 | 85 ms | a held lean, bigger bounce (3 px), one frame with both feet off the ground, arms pumping |
 | idle | 4 | 300 ms | a breath (chest up 1 px, then the head 1 px a frame later), a blink one loop in three |
 | axe, pick (heavy swing) | 7 | 100, 120, 170, 60, 50, 150, 130 ms | ready, anticipation (both hands drawn back to the near hip, knees give), wind-up held (the classic side-on chop: the body leans back a little and both arms go up and BACK beside the back of the head, the hands at the back of the head, the haft past vertical with the tool's head up and behind; never hands above the skull, which the short arms cannot reach), the pass (fast, the arms up the back of the head, never through it), the fall (the arms reaching forward under the chin at chest to shoulder height, the head pitching toward the target), impact (crouched, held: the hit frame is 5, the edge biting the top of the target on the next square), recover; the whole body carries it |
@@ -286,21 +286,27 @@ timed by the tool).
 
 **No arm clipping (owner, Dec 5).** Every arm shows as one connected limb from the shoulder to the hand. In front of the
 torso or head it is drawn on top with a dark inner outline all along the overlap, lit a little above the cloth behind it so
-a sleeve never melts into its own shirt. Behind, the hidden part is hidden and what shows still runs from where the arm
+a sleeve never melts into its own shirt: one step up overall, and a lit edge one step up just inside the outline on its
+top and left (a bare forearm over bare skin, the crop top's midriff, parts by the outline and that edge). Behind, the hidden part is hidden and what shows still runs from where the arm
 leaves the body to the hand, outside the silhouette. Never a hand on the chest whose arm is behind the chest (a flat block
 of two forearms), never a forearm out of the face or chin, never arms hidden in the head with the hands and tool sprouting
-from the skull. `python3 style2x.py check` tests every axe and walk frame (and the idles) of both bodies and exits 1 on a
-failure: per arm, from the parts' own masks and depths, (1) no part both hides some of the arm and lies under another bit
+from the skull. A held tool clears the head and hair by 2 px of background at least (3 px from the outline's centre)
+and leaves a gap to the shoes. `python3 style2x.py check` tests every axe frame (W and E), every walk frame in all four
+facings and the idles, of every sample look, and exits 1 on a failure: per arm, from the parts' own masks and depths, (1) no part both hides some of the arm and lies under another bit
 of it, (2) along the bones from the shoulder the arm may start hidden behind the body or the other arm, then stays shown to
 the hand (only the other arm or the tool may cross it) and the shown pixels joined to the hand reach that point, (3) it
 never lies against the face or tucks behind the head's edge, (4) at least 90% of its edge over a part behind it is the
-outline step. Any new clip or generator runs it before a sheet is shown.
+outline step; and the tool's clearance from the head, hair and shoes. Any new clip or generator runs it before a sheet is
+shown.
 
-The style sample (`style2x.py`) draws the new walk (side, 4 frames at 125 ms) and the new axe swing (side, 7 frames at the
-timings above); the rest are designed when the rollout reaches them. Walking speed: the player moves 3 tiles a second, 24 art px
-per 125 ms frame at 2x, four times the stride's 6 px, so in the game every walk (today's too) skates unless the engine ties the
-clip rate to the stride; the sample's GIF carries the sprite over still ground at the stride's own speed. Until the engine's tables change, the game's sheets keep
-today's frame counts (`hd_index.py` checks a 2x sheet against its 1x sheet).
+The style sample (`style2x.py`) draws the new walk (8 frames at 100 ms in all four facings) and the new axe swing (side, 7
+frames at the timings above); the rest are designed when the rollout reaches them. Walking speed: the player moves 3 tiles a
+second, 192 px/s at 2x, 19.2 px per 100 ms frame, while the planted foot steps 4.6 px a frame, so at the game's speed the feet
+slide about four times their step. That is accepted, as in every 2D farm game: a cadence that matched the speed would be about
+9 steps a second, a scurry, so the rate is chosen to look like an easy walk instead. The sample's GIFs show each walk in place
+over a ground line that scrolls with the planted foot (it holds the ground), and side on and front on at the game's speed over
+still ground (what the player will see). Until the engine's tables change, the game's sheets keep today's frame counts
+(`hd_index.py` checks a 2x sheet against its 1x sheet).
 
 ## 9. Night and lamp light
 
@@ -360,7 +366,8 @@ The standard is locked. These fixes from the last critic run are part of it:
 5. Light: one light from the top left in every facing (E is not a flipped W); clean form shadows; a face not split in half.
 6. Anti-flicker: no lone pixels on skin; the head and hair locked across the walk; patterns locked to the torso.
 7. Accessories: every item drawn and turned correctly in S, W, N and E (the hawk leads the facing).
-8. Animation: walk contact and passing poses read; arms swing against the legs; 2 px bob; feet never stack; no arm
+8. Animation: the 8-frame walk's contact, down, passing and up read in every facing (a full stride side on; stepping feet,
+   lifting knees and a 1 px counter-sway front and back); arms swing against the legs; 2 px bob; feet never stack; no arm
    clipping (every arm one connected limb from the shoulder to the hand, never through the head, face or body, outlined
    where it crosses in front; `style2x.py check` passes).
 9. Night: reads under moonlight (hair, skin and clothes stay three apart; clothes never vanish into skin); warm and
