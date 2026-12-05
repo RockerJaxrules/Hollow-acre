@@ -8,6 +8,11 @@ The owner's note for this phase: "A pixel game like this would need the animatio
 shows S, W, N and E side by side, every frame. E is lit on its own (W's geometry mirrored, then lit again from the top left), never
 W's pixels flipped.
 
+NOTE (after batch 2, Dec 5): the base sheets are now keyed in the v2 ramps (key set (b): every slot in the six steps of
+hd_index.ramp2 of its default colour, the eye on today's ramp). The sheets here were redrawn with them: the same frames, the
+skin as warm as the sample's (1 px of his and 7 px of hers changed at the shorts' hems and knees, where the renderer's
+lone-skin-pixel pass votes by colour). The first honest limit below (the flatter slot ramps) no longer holds.
+
 REVISION (re-send after the critic's 7.5/10). What changed:
 1. Run W/E frames 0 and 5 (the back arm folded into a ">" with the hand on the hip): the back arm now swings 64-66 degrees
    back with the elbow opened to a 46 degree bend, so the hand trails 3-5 px (him) and 3.5-4 px (her) behind the buttock.

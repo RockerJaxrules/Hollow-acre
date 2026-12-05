@@ -337,6 +337,27 @@ hands (3+ px down, 2+ forward, the haft within 10 degrees of upright), the smear
 the tool's colours, the brightest step never on its rim), the hit sinks (the blade as it shows centred within 2 px of the
 target's middle, its edge 2-3.5 px under the top) and 4-6 whole 2 px chips fly. `axe_path_3x.png` traces the head's path.
 
+**Front and back (P1b, the axe; owner: "every clip is drawn in S W N E").** These are the side view's swing turned to the
+camera.
+- **The geometry.** Each joint keeps its place in the swing plane and its depth across the body, and the bones the side
+  view's rig checks are the same ones. Depth shows as height:
+  - up to the grip, at a fifth (`FRONT_K`);
+  - along the haft beyond the grip, at the tool's full scale, so a haft reaching toward the camera reads long, as it would on
+    the ground;
+  - across the head's breadth and thickness, at the body's fifth, so a blade pointing at the camera foreshortens.
+  The head is turned 26 degrees about the haft and drawn with its thickness. The haft stays on the centre line, within 1 px.
+- **Facing S.** The tool is in front of the body and under the hands and arms: the hands are over the haft, and the arms are
+  outlined over the torso. Its head is over the hair on the wind-up, and the hit lands 2+ px past the soles. The strike's smear
+  lies over the face and chest, translucent, so the face reads through it: the one place a smear is not behind the figure.
+- **Facing N.** The tool is behind everything. The chibi head is wider than the shoulders, and the hands reach only to the
+  forehead. So from behind, only the axe head's top shows over the crown (lift and wind-up), with the smear over the crown on
+  the strike and the chips flying out past the body.
+- **The smear's fade, front and back.** The body hides most of the sweep, so the fade runs over the part that shows: from the
+  faintest step where the smear starts to the brightest where it goes out of sight.
+- **The target** is where the hit's bite lands (PIPELINE 10.3).
+- **Side on, in the game's sheets,** the smear runs on past the body's frame into the tool frame's room. The frame is a window
+  on the scene: the smear is cut at its border, never ringed there.
+
 **Proposed clips (frames and timing per frame), for the engine's clip tables, tool timing and hit frames.** Today's are in
 `main.js` FPS_CLIP (walk 8 frames at 17 fps, run 8 at 18, idle 4 at 3, hurt 6 at 10, spellcast 7 at 8, sit 4 at 2; swings
 timed by the tool).

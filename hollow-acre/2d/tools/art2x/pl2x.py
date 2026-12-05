@@ -2,20 +2,31 @@
 
 Rollout phase P1, the bodies: the male and female base bodies (bald, in the base's plain undershirt and shorts, barefoot) in
 the character maker's slot colours, so its skin, eye and brow dyes, gloves and socks still work:
-  - skin in the skin slot's ramp; the hands in the hand slot; a band at each wrist in the wrist slot; down each leg below the
+  - every slot in its v2 keys (key set (b): the six steps of hd_index.ramp2 of the slot's default colour, which the game maps
+    to the chosen colour's v2 ramp); the eye keeps today's ramp;
+  - skin in the skin slot; the hands in the hand slot; a band at each wrist in the wrist slot; down each leg below the
     shorts the knee, shin and ankle slots (socks recolour those); the feet in the skin slot (as the 1a bodies);
-  - the irises in the eye slot, the brows in the brow slot, the mouth line in the skin's shadow step and the nose in its mid
-    step; the lash line, the whites and the glints fixed (as today);
+  - the irises in the eye slot, the brows in the brow slot's deep step, the mouth line in the skin's deep step and the lip and
+    nose in its shadow step; the lash line, the whites and the glints fixed (as today);
   - the undershirt and shorts in the base's fixed greys (not a slot);
   - her blush is left to the blush face item, which recolours with the skin.
 Every clip is drawn in all four facings, S W N E; E is lit on its own, never a flipped W.
 
-  python3 pl2x.py                 -> spr/hd/pl2_base_{m,f}.png and spr/hd/pl2.json (the clips drawn so far), then
-                                     judge/pl2_p1a/: per clip S W N E side by side (sheets and GIFs), dressed previews in
-                                     the sample looks, a dye test, and the checks
-  python3 pl2x.py check           the checks only (style2x's on the drawn clips, every facing) and the colour audit
+The tool clips (batch 2 on: the axe) are drawn with the body, then split for the game (PIPELINE 10.3, 10.6): the body layer
+(spr/hd/pl2_base_<group>_<m|f>.png, the tool left out) and the tool's back and front parts (spr/hd/pl2_tool_<kind>_<m|f>.png),
+each frame's pixels going to the part that draws them the same way the whole frame shows them. The tool is in TOOL_PAL's
+colours (the wood K D M L, the iron s b m l e, which the engine swaps for the grade).
+
+  python3 pl2x.py                 -> spr/hd/pl2_base_{m,f}.png, the tool groups' body layers and tool sheets, and
+                                     spr/hd/pl2.json (the clips drawn so far), then the judge sheets: per clip S W N E side by
+                                     side (sheets and GIFs; judge/pl2_p1a/ the moves, judge/pl2_p1b/ the axe, over its target),
+                                     dressed previews in the sample looks, and the checks
+  python3 pl2x.py check           the checks only (style2x's on the drawn clips, every facing), the colour audits, and the
+                                     tool clips' layers composed back against the whole frames
 """
 import os, sys, json, math
+os.environ.setdefault('ART2X_H', '168')   # render tall enough for the tool cells (they reach 40 px below the body's frame);
+                                          # the bodies are cropped to the frame's 128 (FH)
 import numpy as np
 from PIL import Image, ImageDraw
 import style2x as S
@@ -26,7 +37,9 @@ import hd_index as HI
 HERE = os.path.dirname(os.path.abspath(__file__))
 D2 = os.path.normpath(os.path.join(HERE, '..', '..'))
 HD = os.path.join(D2, 'spr', 'hd')
-JUDGE = os.path.join(HERE, 'judge', 'pl2_p1a')
+JUDGE = os.path.join(HERE, 'judge', 'pl2_p1a')     # batch 1: the moves
+JUDGE_T = os.path.join(HERE, 'judge', 'pl2_p1b')   # batch 2: the axe
+FH = 128   # the body's frame (pl2.json frame.fh); H is the render's, taller for the tool cells
 
 # ---------------------------------------------------------------- the clip table (PIPELINE.md 10.2), the one source of truth
 FACINGS = ['S', 'W', 'N', 'E']
@@ -50,8 +63,12 @@ CLIPS = {
 }
 for g, cl in GROUPS.items():
     for i, c in enumerate(cl): CLIPS[c].update(group=g, row=4 * i)
-TARGET = {'axe': {'S': [48, 138.5], 'W': [16, 107.5], 'N': [48, 74.5], 'E': [80, 107.5]}}
-DRAWN = ['idle', 'walk', 'run']   # the clips this phase has drawn (batch 1)
+DRAWN = ['idle', 'walk', 'run', 'axe']   # the clips this phase has drawn (batch 1: the moves; batch 2: the axe)
+TOOL_KIND = {'axe': 'axe'}               # a tool clip's tool (its sheet pl2_tool_<kind>)
+def targets():
+    """where each drawn swing lands, per facing (PIPELINE 10.3): side on the stump on the next square; front and back where the
+    hit's bite comes down, its sink over it (style2x.axe_target)"""
+    return {c: {f: list(S.axe_target(f)) for f in FACINGS} for c in DRAWN if c == 'axe'}
 BODIES = ('m', 'f')
 
 # ---------------------------------------------------------------- the slot colours (as the character maker builds them)
@@ -60,15 +77,30 @@ hexc = lambda c: '#%02x%02x%02x' % tuple(c)
 def slot_fill(n): return [hexc(c) for c in HI.ramp(SLOT[n])]                  # deep, shadow, mid, base, light
 def slot_out(n): return [hexc(HI.outline(c)) for c in HI.ramp(SLOT[n])]
 def style_ramp(n):
-    """STANDARD's 6 steps (outline, deep, shadow, base, light, highlight) on a slot's ramp, as the 1a bodies map skin: the
-    outline is the base step's outline; style 2's deep is the slot's shadow, its shadow the slot's mid (style 2's darkest skin
-    step is a warm mid-dark, not the slot's near-black deep)"""
-    f, o = slot_fill(n), slot_out(n)
-    return [o[3], f[1], f[2], f[3], f[4], f[4]]
+    """STANDARD's 6 steps (outline, deep, shadow, base, light, highlight) for a slot: the v2 ramp of its default colour
+    (hd_index.ramp2, the same numbers as wardrobe378.js rampV2), key set (b): every step its own key, so the game maps each to
+    the chosen colour's v2 ramp and the default shows as drawn. (Batch 1 keyed today's ramp, key set (a): outline of the base,
+    shadow, mid, base, light twice.) The eye keeps today's ramp"""
+    return [hexc(c) for c in HI.ramp2(SLOT[n], HI.kind2(n))]
+
+# the tool's colours in the game (src/toolfx.js TOOL_PAL; PIPELINE 10.5): the wood K D M L, the iron's five steps s b m l e (the
+# engine swaps those five for the grade's METAL2 ramp by exact colour), the outline K
+TOOL_PAL = {'K': (26, 16, 12), 'D': (84, 52, 28), 'M': (124, 82, 46), 'L': (176, 126, 76),
+            's': (60, 64, 76), 'b': (92, 98, 112), 'm': (150, 156, 170), 'l': (204, 210, 222), 'e': (244, 248, 252)}
+def tool_ramps():
+    """style2x's tool materials on TOOL_PAL (STANDARD's 6 steps: outline, deep, shadow, base, light, highlight): the wood's 4
+    colours doubled up at the shadow and the highlight (the haft's cap stops at the light), the iron one step each"""
+    P = {k: hexc(v) for k, v in TOOL_PAL.items()}
+    RAMPS['s2_wood'] = [P['K'], P['D'], P['D'], P['M'], P['L'], P['L']]
+    RAMPS['s2_steel'] = [P['K'], P['s'], P['b'], P['m'], P['l'], P['e']]
 
 def setup():
     """switch style2x's materials to the slot colours (this process only; the style sample keeps its own)"""
+    tool_ramps()
     RAMPS['s2_skin'] = style_ramp('skin')
+    # (not a material: the renderer's last pass, a lone skin pixel taking its neighbours' colour, knows skin by a ramp named
+    # skin*; under key set (a) the base skin was skin_s's colours, so it keeps that pass working on it as before)
+    RAMPS['skin_base_v2'] = RAMPS['s2_skin']
     for n in ('hand', 'wrist', 'knee', 'shin', 'ankle'):
         RAMPS['skin_' + n] = style_ramp(n)
     RAMPS['undl'] = ['#1a1520', '#3a3348', '#51495e', '#6e6a72', '#8c8884', '#8c8884']    # the base's undershirt: today's greys
@@ -78,10 +110,10 @@ def setup():
         CAP[k] = 4
     X2.FLOOR.update({'undl': 2, 'undl2': 2})
     X2.MINCL.update({'skin_hand': 3, 'skin_wrist': 3, 'skin_knee': 3, 'skin_shin': 3, 'skin_ankle': 3, 'undl': 5, 'undl2': 5})
-    e, b, sk = slot_fill('eye'), slot_fill('brow'), slot_fill('skin')
-    FACE.update({'f1': e[1], 'f2': e[3], 'f3': e[4], 'm1': e[1], 'm2': e[3], 'm3': e[4], 'P': e[0],   # the irises: the eye slot
-                 'l': b[0],                                                                            # the brows: the brow slot
-                 'r': sk[1], 'R': sk[2], 'n': sk[2]})                                                  # mouth, lip, nose: skin
+    e, b, sk = slot_fill('eye'), style_ramp('brow'), style_ramp('skin')
+    FACE.update({'f1': e[1], 'f2': e[3], 'f3': e[4], 'm1': e[1], 'm2': e[3], 'm3': e[4], 'P': e[0],   # the irises: the eye slot (today's ramp)
+                 'l': b[1],                                                                            # the brows: the brow slot's deep
+                 'r': sk[1], 'R': sk[2], 'n': sk[2]})                                                  # mouth deep, lip and nose shadow: skin
     S.BLUSH = False
     S.OUTLINE_COLS.update(X2.hx(v[0]) for v in RAMPS.values())   # the arm check's outline test knows the slot ramps' outlines
     for b_ in BODIES:
@@ -133,64 +165,194 @@ def frame(body, fac, kind, i, outfit=None, hair=None):
     return F, S.draw(body, fac, (kind, i), outfit, hair, F)
 
 # ---------------------------------------------------------------- per-frame points (PIPELINE.md 10.3)
+q2 = lambda p: [round(p[0] * 2) / 2, round(p[1] * 2) / 2]   # to the half pixel
 def hands(F):
     """the right and left hands' centres in the frame as drawn. Facing S the right hand is on the screen's left; facing N on
     its right; side on facing W the right hand is the far one, facing E the near one"""
-    J = F.rig['J']; q = lambda p: [round(p[0] * 2) / 2, round(p[1] * 2) / 2]
+    J = F.rig['J']
     if F.side:
         n, f = (F.X(J['hand_n'][0]), J['hand_n'][1]), (F.X(J['hand_f'][0]), J['hand_f'][1])
         right, left = (f, n) if F.fac == 'W' else (n, f)
     else:
         right, left = (J['hand_L'], J['hand_R']) if F.fac == 'S' else (J['hand_R'], J['hand_L'])
-    return [q(right), q(left)]
+    return [q2(right), q2(left)]
+
+def tool_points(F, depth):
+    """a tool frame's points: the hands; the grip (the haft under the hand nearest the head: the near hand side on, the one at
+    the swing's grip front and back); the tip (the axe's bite, the middle of its edge, which hitFx reads); the depth"""
+    (gx, gy), (ux, uy) = F.axe['grip'], F.axe['d']
+    if F.side:
+        nx, ny = uy, -ux   # (style2x: the edge's side)
+        grip, tip = (F.X(gx), gy), (F.X(gx + 22.0 * ux + 9.6 * nx), gy + 22.0 * uy + 9.6 * ny)
+    else:
+        grip, tip = F.afront['P']((gx, gy), 0.0), F.axe['bite']
+    return {'hand': hands(F), 'grip': q2(grip), 'tip': q2(tip), 'depth': depth}
+
+# ---------------------------------------------------------------- a tool frame split for the game (PIPELINE.md 10.3, 10.6)
+def top_names(F):
+    """the part drawn on top at each pixel, as render() stacks them ('' where none)"""
+    nm = np.full((H, W), '', object)
+    for p in sorted(F.parts, key=lambda p: p.z):
+        m = p.mask
+        if not m.any(): continue
+        mm = p.mat(m) if callable(p.mat) else np.where(m, MAT_ID[p.mat], -1)
+        nm[m & (mm >= 0)] = p.name
+    return nm.astype(str)
+
+def tool_pixels(F, a):
+    """the tool's pixels in a frame drawn without its effects (a): where a tool part is on top, and the bold outline's extra
+    pixels (style2x.bolden) where it copied them from one"""
+    nm = top_names(F); tool = np.isin(nm, list(S.TOOL_PARTS)); filled = nm != ''
+    al = a[..., 3] > 0; dark = al & (a[..., 0] * 0.299 + a[..., 1] * 0.587 + a[..., 2] * 0.114 < 70)
+    for y, x in zip(*np.nonzero(al & ~filled)):
+        if x > 0 and filled[y, x - 1] and dark[y, x - 1] and not (x + 1 < W and filled[y, x + 1]): tool[y, x] = tool[y, x - 1]
+        elif y > 0: tool[y, x] = tool[y - 1, x]
+    return tool
+
+def render_only(F, keep, extras=True):
+    """the frame's parts that keep() takes, drawn as style2x.draw draws the whole (with its stamps and cast shadows: extras)"""
+    st = [(t[1], t[2], t[3], t[4]) for t in F.stamps] if extras else []
+    ca = F.casts + [(('hair',), 1 if not F.mir else -1, 2, ('head', 'ear'), 1)] if extras else []
+    return np.array(S.bolden(X2.render([p for p in F.parts if keep(p)], st, ca, bold=True, stamp_skip=S.stamp_skip(F))))
+
+TW, TH, TOX, TOY = 192, 224, 96 - 48, 176 - 120   # the tool frame (pl2.json tool) and where the body's frame sits in it
+def smear_wide(F):
+    """the smear's steps across the tool frame's whole width (W + 2 TOX: the body's frame in the middle), so a sweep that runs
+    past the body's frame goes on into the cell's room instead of being cut at its border: three windows on the scene, each
+    used away from its own borders"""
+    out = np.full((H, TW), -1)
+    for dx, (x0, x1) in ((TOX, (0, 72)), (0, (72, 120)), (-TOX, (120, TW))):
+        lv = S.smear_level(F, dx)   # (its x is the cell's x + dx - TOX)
+        out[:, x0:x1] = lv[:, x0 + dx - TOX:x1 + dx - TOX]
+    return out
+
+def tool_layers(F, im):
+    """one tool frame split for the game: (back, body, front). The body layer is the render's size (96 x H, the body's frame at
+    its top); the tool's parts are the tool frame's width (TW, the body's frame TOX in). Each pixel the whole frame shows goes
+    to the part that draws it, so back, then body, then front composes to the frame:
+      - S, W and E (the tool in front of the body): the tool's pixels to the front part, the rest to the body layer. Under the
+        tool the body layer carries the body as drawn without it (hidden in this frame; whole under the clothes drawn on it);
+        the hands and the near arm over the haft stay in the body (the front part leaves them out);
+      - N (the tool behind everything): the tool to the back part, whole (what the body hides of it too), the rest to the body;
+      - the smear on empty pixels to the back part, behind the figure, on past the body's frame where it sweeps out of it;
+        facing S its part over the body to the front part, translucent (PIPELINE 10.3); the chips and the slit (on empty
+        pixels) with the blade, front (back facing N)"""
+    full = np.array(im)
+    fx_ = (F.smear, F.chips, F.slit); F.smear = F.chips = F.slit = None
+    a = np.array(S.draw(F.body, F.fac, F.frame, F.oname, F.hair, F)); F.smear, F.chips, F.slit = fx_
+    tool = tool_pixels(F, a); free = a[..., 3] == 0; fx = (full != a).any(-1); none = np.zeros_like(a)
+    sm = (S.smear_where(F, a)[0] >= 0) & free if F.smear else np.zeros((H, W), bool)   # (in the frame: the smear behind)
+    if F.fac == 'N':
+        back = render_only(F, lambda p: p.name in S.TOOL_PARTS, extras=False)
+        back[free] = 0; back[tool] = a[tool]; back[fx] = full[fx]
+        body = a.copy(); body[tool] = 0; front = none.copy()
+    else:
+        bo = render_only(F, lambda p: p.name not in S.TOOL_PARTS)
+        body = a.copy(); body[tool] = bo[tool]
+        front = none.copy(); front[tool] = a[tool]; back = none.copy()
+        back[sm] = full[sm]
+        if F.smear:
+            lv, over = S.smear_where(F, a)
+            for k in range(4): front[over & (lv == k)] = S.SMEAR_RGB[k] + (S.SMEAR_A[k],)
+        rest = fx & free & ~sm; front[rest] = full[rest]
+    wide = lambda arr: np.concatenate([np.zeros((H, TOX, 4), arr.dtype), arr, np.zeros((H, TW - TOX - W, 4), arr.dtype)], 1)
+    back, front = wide(back), wide(front)
+    if F.smear and F.side:   # past the body's frame (inside it the frame's own smear, as above; front and back it stays in it)
+        lw = smear_wide(F); out = np.ones((H, TW), bool); out[:, TOX:TOX + W] = False
+        for k in range(4): back[out & (lw == k)] = S.SMEAR_RGB[k] + (S.SMEAR_A[k],)
+    return back, body, front
+
+def depth_of(back, front):
+    return {(True, False): 'back', (False, True): 'front', (True, True): 'both'}.get((bool(back[..., 3].any()), bool(front[..., 3].any())), '')
+
+def stack(*layers, size=(W, H)):
+    """layers stacked in order; one narrower than size (the body's frame in a tool frame's width) sits in the middle"""
+    out = Image.new('RGBA', size, (0, 0, 0, 0))
+    for l in layers:
+        l = l if isinstance(l, Image.Image) else Image.fromarray(l, 'RGBA')
+        out.alpha_composite(l, ((size[0] - l.width) // 2, 0))
+    return out
 
 # ---------------------------------------------------------------- the sheets
+crop = lambda im: im.crop((0, 0, W, FH))
 def group_size(g):
-    return max(CLIPS[c]['n'] for c in GROUPS[g]) * W, len(GROUPS[g]) * 4 * H
+    return max(CLIPS[c]['n'] for c in GROUPS[g]) * W, len(GROUPS[g]) * 4 * FH
 
 def build_body(body, clips=DRAWN):
     """the move sheet of a body and its points: {clip: {facing: [frame points]}}"""
     w, h = group_size('move'); sheet = Image.new('RGBA', (w, h), (0, 0, 0, 0)); pts = {}
     for c in clips:
-        cl = CLIPS[c]; pts[c] = {}
+        cl = CLIPS[c]
+        if cl['group'] != 'move': continue
+        pts[c] = {}
         for k, fac in enumerate(FACINGS):
             pts[c][fac] = []
             for i in range(cl['n']):
                 F, im = frame(body, fac, c, i)
-                sheet.alpha_composite(im, (i * W, (cl['row'] + k) * H))
+                sheet.alpha_composite(crop(im), (i * W, (cl['row'] + k) * FH))
                 pts[c][fac].append({'hand': hands(F)})
     return sheet, pts
+
+def build_tool(body, c):
+    """a tool clip, split: its group's body layer (pl2_base_<group>), its tool sheet (the back part's rows S W N E, then the
+    front part's, in tool frames), its points {facing: [frame points]}, and per facing its frames' (back, body, front, staged
+    over the target) and its (figure, whole frame) for judging"""
+    cl = CLIPS[c]; n = cl['n']
+    w, h = group_size(cl['group']); bsheet = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    tsheet = Image.new('RGBA', (n * TW, 2 * len(FACINGS) * TH), (0, 0, 0, 0)); pts, lay4, figs = {}, {}, {}
+    for k, fac in enumerate(FACINGS):
+        pts[fac], lay4[fac], figs[fac] = [], [], []
+        for i in range(n):
+            F, im = frame(body, fac, c, i)
+            back, lay, front = tool_layers(F, im)
+            bsheet.alpha_composite(crop(Image.fromarray(lay, 'RGBA')), (i * W, (cl['row'] + k) * FH))
+            for part, arr in ((0, back), (1, front)):
+                tsheet.alpha_composite(Image.fromarray(arr, 'RGBA'), (i * TW, (part * len(FACINGS) + k) * TH + TOY))
+            pts[fac].append(tool_points(F, depth_of(back, front)))
+            lay4[fac].append((back, lay, front, stage(fac, back, lay, front, jolt=1 if i in cl.get('jolt', []) else 0)))
+            figs[fac].append((F, im))
+    return bsheet, tsheet, pts, lay4, figs
 
 def table(points):
     return {'v': 2, 'facings': FACINGS, 'frame': {'fw': 96, 'fh': 128, 'ax': 48, 'ay': 120},
             'tool': {'fw': 192, 'fh': 224, 'ax': 96, 'ay': 176}, 'groups': GROUPS,
-            'clips': {c: {k: v for k, v in CLIPS[c].items()} for c in CLIPS}, 'points': points, 'target': TARGET,
+            'clips': {c: {k: v for k, v in CLIPS[c].items()} for c in CLIPS}, 'points': points, 'target': targets(),
             'fixed': FIXED + [c for c in dict.fromkeys(RAMPS['undl'] + RAMPS['undl2'])],   # (the base's undershirt and shorts never recolour)
             'note': 'written by tools/art2x/pl2x.py; PIPELINE.md section 10'}
 
 _OK = []
 def audit(im, name):
     """colours outside the slots' ramps and the fixed face colours"""
-    if not _OK: _OK.append(HI.slot_colours() | {tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in FIXED + RAMPS['undl'] + RAMPS['undl2']})
+    if not _OK: _OK.append(HI.slot_colours() | HI.slot_keys2() | {tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in FIXED + RAMPS['undl'] + RAMPS['undl2']})
     ok = _OK[0]
     a = np.array(im); cols = {tuple(int(v) for v in c) for c in a[a[..., 3] > 0][:, :3]}
     off = sorted(cols - ok)
     return [f'{name}: {len(off)} colours outside the slots and the fixed list: ' + ', '.join(hexc(c) for c in off[:8])] if off else []
+
+def tool_audit(arr, name):
+    """a tool part's colours: TOOL_PAL (solid), the chips' browns and the slit (solid), the smear's steps (each at its own
+    translucency)"""
+    ok = set(TOOL_PAL.values()) | {c for v in S.CHIP_RGB.values() for c in v} | {(26, 14, 8)}
+    sm = {c + (al,) for c, al in zip(S.SMEAR_RGB, S.SMEAR_A)}
+    cols = {tuple(int(v) for v in c) for c in arr[arr[..., 3] > 0]}
+    off = sorted(c for c in cols if not ((c[3] == 255 and c[:3] in ok) or c in sm))
+    return [f'{name}: {len(off)} colours outside TOOL_PAL and the effects: ' + ', '.join(hexc(c[:3]) + '/%d' % c[3] for c in off[:8])] if off else []
 
 # ---------------------------------------------------------------- judging: every clip in all four facings side by side
 BG = (78, 74, 52, 255)
 def label(img, text, xy, col=(236, 230, 210, 255)):
     ImageDraw.Draw(img).text(xy, text, fill=col)
 
-def facing_sheet(frames, title, k=2):
-    """columns S W N E, a row per frame"""
-    n = len(frames['S']); top = 14
-    out = Image.new('RGBA', (4 * W * k, top + n * H * k), BG)
+def facing_sheet(frames, title, k=2, names=None):
+    """columns S W N E, a row per frame (named, with names)"""
+    n = len(frames['S']); top = 14; fw, fh = frames['S'][0].size
+    out = Image.new('RGBA', (4 * fw * k, top + n * fh * k), BG)
     for j, fac in enumerate(FACINGS):
-        label(out, fac, (j * W * k + 4, 2))
+        label(out, fac, (j * fw * k + 4, 2))
         for i, im in enumerate(frames[fac]):
-            out.alpha_composite(im.resize((W * k, H * k), Image.NEAREST), (j * W * k, top + i * H * k))
-    label(out, title, (4 * W * k - 6 * len(title) - 4, 2))
+            out.alpha_composite(im.resize((fw * k, fh * k), Image.NEAREST), (j * fw * k, top + i * fh * k))
+    for i, nm in enumerate(names or []): label(out, f'{i} {nm}', (4, top + i * fh * k + 3))
+    label(out, title, (4 * fw * k - 6 * len(title) - 4, 2))
     return out
 
 def ground_inplace(frames, fac, step, k=1):
@@ -200,7 +362,7 @@ def ground_inplace(frames, fac, step, k=1):
     sgn = {'W': 1, 'E': -1, 'S': -1, 'N': 1}[fac]
     marks = [(rng.randint(0, 96), rng.randint(104, 126)) for _ in range(9)]
     for i, fr in enumerate(frames):
-        g = Image.new('RGBA', (96, H), (0, 0, 0, 0)); d = ImageDraw.Draw(g); off = sgn * st * i
+        g = Image.new('RGBA', (96, fr.height), (0, 0, 0, 0)); d = ImageDraw.Draw(g); off = sgn * st * i
         if side:
             d.line((0, 121, 96, 121), fill=(40, 32, 20, 255))
             for x, _ in marks: xx = int(round(x + off)) % 112 - 8; d.line((xx, 122, xx + 2, 122), fill=(40, 32, 20, 255))
@@ -209,32 +371,230 @@ def ground_inplace(frames, fac, step, k=1):
         g.alpha_composite(fr); out.append(g)
     return out
 
-def facing_gif(frames, path, ms, step=0.0, cycles=2, k=3):
-    """the four facings side by side, animated (gaits over scrolling ground)"""
-    n = len(frames['S']) * cycles
+def facing_gif(frames, path, ms, step=0.0, cycles=2, k=3, rows=None):
+    """the four facings side by side, animated (gaits over scrolling ground); rows: the frames' rows shown (from 18 down)"""
+    n = len(frames['S']) * cycles; y0, y1 = rows or (18, frames['S'][0].height); fw = frames['S'][0].width
     seq = {f: ground_inplace([frames[f][i % len(frames[f])] for i in range(n)], f, step) if step else
            [frames[f][i % len(frames[f])] for i in range(n)] for f in FACINGS}
     out = []
     for i in range(n):
-        g = Image.new('RGBA', (4 * W, H - 18), BG)
-        for j, f in enumerate(FACINGS): g.alpha_composite(seq[f][i].crop((0, 18, W, H)), (j * W, 0))
+        g = Image.new('RGBA', (4 * fw, y1 - y0), BG)
+        for j, f in enumerate(FACINGS): g.alpha_composite(seq[f][i].crop((0, y0, fw, y1)), (j * fw, 0))
         out.append(g.resize((g.width * k, g.height * k), Image.NEAREST).convert('P', palette=Image.ADAPTIVE))
     dur = ms if isinstance(ms, int) else [ms[i % len(ms)] for i in range(n)]
     out[0].save(path, save_all=True, append_images=out[1:], duration=dur, loop=0)
 
+# the target, for judging only (never part of a sprite): style2x.stump's stump, its top's middle on the facing's target
+STUMP = ((176, 140, 92), (92, 62, 38), (26, 14, 8))   # its cut top, its bark, its outline
+def stump_layer(fac, jolt=0):
+    """the stump on the facing's target, jolt px lower (the engine jolts the target 1 px down on the hit)"""
+    tx, ty = S.axe_target(fac); ty += jolt; rx, ry = S.TARGET_TOP[2], S.TARGET_TOP[3]
+    g = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(g); x0, x1 = int(round(tx - rx)), int(round(tx + rx))
+    d.rectangle((x0, math.floor(ty + 0.5), x1, math.floor(ty + 13.5)), fill=STUMP[1] + (255,), outline=STUMP[2] + (255,))
+    d.ellipse((x0, math.floor(ty - ry), x1, math.floor(ty + ry)), fill=STUMP[0] + (255,), outline=STUMP[2] + (255,))
+    return g
+
+def stage(fac, back, body, front, jolt=0):
+    """a tool frame as the game stacks it over its target (PIPELINE 10.6): back part, body, target, front part (facing S and
+    side on the front part lands on the target, drawn after it); facing N the target is on the square beyond, behind it all"""
+    st, sz = stump_layer(fac, jolt), (TW, H)
+    return stack(st, back, body, front, size=sz) if fac == 'N' else stack(back, body, st, front, size=sz)
+
+def layer_sheet(frames_layers, title, picks, k=2, cols=None):
+    """how a tool frame splits: per picked frame, rows back part, body layer, front part, and the three over the target;
+    columns S W N E (the parts on a checker, so what is empty shows), the tool frame's columns cols (x0, x1)"""
+    rows = [(i, j) for i in picks for j in range(4)]; top = 14; x0, x1 = cols or (0, TW); w = x1 - x0
+    out = Image.new('RGBA', (4 * w * k, top + len(rows) * H * k), BG)
+    chk = Image.new('RGBA', (TW, H)); cd = ImageDraw.Draw(chk)
+    for y in range(0, H, 8):
+        for x in range(0, TW, 8): cd.rectangle((x, y, x + 7, y + 7), fill=(96, 92, 70, 255) if (x + y) // 8 % 2 else (70, 66, 46, 255))
+    for c, fac in enumerate(FACINGS):
+        label(out, fac, (c * w * k + 4, 2))
+        for r, (i, j) in enumerate(rows):
+            back, body, front, staged = frames_layers[fac][i]
+            im = stack(chk, (back, body, front, staged)[j], size=(TW, H)).crop((x0, 0, x1, H))
+            out.alpha_composite(im.resize((w * k, H * k), Image.NEAREST), (c * w * k, top + r * H * k))
+            if c == 0: label(out, f'{i} {("back part", "body layer", "front part", "stacked on the target")[j]}', (4, top + r * H * k + 3))
+    label(out, title, (4 * w * k - 6 * len(title) - 4, 2))
+    return out
+
+# the rig's sheets for a tool clip (as judge_style2.py's for the style sample, now in all four facings): every frame round the
+# body's frame (the window of the tool frame), at 3x
+INK, DARK = (226, 220, 204, 255), (24, 22, 26, 255)
+def titled(im, text, h=14):
+    out = Image.new('RGBA', (im.width, im.height + h), DARK); out.alpha_composite(im, (0, h)); label(out, text, (3, 1), INK); return out
+
+def hrow(ims, gap=4):
+    out = Image.new('RGBA', (sum(i.width for i in ims) + gap * (len(ims) - 1), max(i.height for i in ims)), BG); x = 0
+    for i in ims: out.alpha_composite(i, (x, 0)); x += i.width + gap
+    return out
+
+def vstack(ims, gap=6):
+    out = Image.new('RGBA', (max(i.width for i in ims), sum(i.height for i in ims) + gap * (len(ims) - 1)), BG); y = 0
+    for i in ims: out.alpha_composite(i, (0, y)); y += i.height + gap
+    return out
+
+WIN = (TOX, 12, TOX + W, 148)   # the body's frame in a staged tool frame, from over the tool's head to under the S stump
+def window(staged, k=3, dim=False):
+    g = Image.new('RGBA', (TW, H), BG); g.alpha_composite(staged); g = g.crop(WIN)
+    if dim:
+        a = np.array(g).astype(float); a[..., :3] = a[..., :3] * 0.55 + np.array(BG[:3]) * 0.45; g = Image.fromarray(a.astype(np.uint8), 'RGBA')
+    return g.resize((g.width * k, g.height * k), Image.NEAREST)
+
+def arms_sheet(figs, lay4, title, k=3):
+    """every frame in every facing round the arms, each labelled with the arm check per arm (side on the near and far arm,
+    front and back L and R, the character's left and right): one connected limb, never through the head or body, outlined
+    over it"""
+    rows = []
+    for fac in FACINGS:
+        tiles = []
+        for i, (F, im) in enumerate(figs[fac]):
+            v = '  '.join(f'{lb} {"ok" if ok == "PASS" else "FAIL"}' for lb, ok, _ in S.arm_check(F, im))
+            tiles.append(titled(window(lay4[fac][i][3], k), f'{i} {v}'))
+        rows.append(titled(hrow(tiles), f'{title} {fac}: the arm check per arm, every frame', 16))
+    return vstack(rows, 8)
+
+def skeleton_sheet(figs, lay4, body, c, title, k=3):
+    """the rig over every frame in every facing: the bones as lines (orange the near (side) or screen-left (front) limbs, blue the
+    far or screen-right, white the spine and neck), the joints as dots, the grips as green rings, a planted foot's ground point
+    as a red bar; each row labelled with the rig check's verdict for that facing"""
+    NEAR, FAR, MID, JNT, GRIP, GND = (255, 168, 40, 255), (80, 176, 255, 255), (244, 244, 244, 255), (20, 18, 22, 255), (90, 230, 110, 255), (240, 60, 50, 255)
+    rows = []
+    for fac in FACINGS:
+        tiles = []
+        for i, (F, im) in enumerate(figs[fac]):
+            g = window(lay4[fac][i][3], k, dim=True); d = ImageDraw.Draw(g)
+            R = F.rig; Jn = R['J']; side = R['view'] == 'side'
+            sx = lambda x: (W - x) if (side and F.mir) else x
+            P = lambda q: (sx(Jn[q][0]) * k, (Jn[q][1] - WIN[1]) * k)
+            near = ('n', 'f') if side else ('L', 'R')
+            for nm, a_, b_, _ in S.rig_bones(R['view']):
+                if a_ in Jn and b_ in Jn:
+                    w = nm.split('_')[-1]; d.line([P(a_), P(b_)], fill=MID if w == nm else (NEAR if w == near[0] else FAR), width=2)
+            for q in Jn:
+                if q.startswith(('gnd_', 'heel_', 'toe_')): continue
+                x, y = P(q); d.ellipse((x - 3, y - 3, x + 3, y + 3), fill=JNT, outline=MID if '_' not in q else NEAR if q.endswith(near[0]) else FAR, width=1)
+            for w, gp in R['grip'].items():
+                x, y = sx(gp[0]) * k, (gp[1] - WIN[1]) * k; d.ellipse((x - 5, y - 5, x + 5, y + 5), outline=GRIP, width=2)
+            for w, pose in R['contact'].items():
+                if not pose: continue
+                for q in ((['heel_' + w] if pose in ('heel', 'flat') else []) + (['toe_' + w] if pose in ('toe', 'flat') else []) if side else ['gnd_' + w]):
+                    if q in Jn: x, y = P(q); d.line([(x - 6, y + 4), (x + 6, y + 4)], fill=GND, width=2)
+            tiles.append(titled(g, f'{i} {S.AXE_NAMES[i]}' if c == 'axe' else str(i)))
+        bad = [lb for lb, v, _ in S.rig_check([f for f, _ in figs[fac]], [m for _, m in figs[fac]], body, c, fac) if v == 'FAIL']
+        rows.append(titled(hrow(tiles), f'{title} {fac}: rig check ' + ('PASS (bones in 3D, limits, grips, feet, jumps)' if not bad else 'FAIL ' + ', '.join(bad)), 16))
+    key = titled(Image.new('RGBA', (rows[0].width, 2), BG), 'orange: the near (side) or screen-left (front) limbs; blue: the far or screen-right; white: spine and neck; '
+                 'dots: joints; green rings: the grips; red bars: a planted foot', 16)
+    return vstack([key] + rows, 8)
+
+def path_sheet(figs_by_body, lays_by_body, c, k=3):
+    """the axe head's path over the swing in every facing: frame 0 over its target with the other frames' axes faint (over
+    the body even where it hides them, so facing N shows where the head goes behind the head), the
+    head's middle per frame (numbered) and its path between them (the grip moving straight, the haft turning the short way,
+    as the smear sweeps), so the arc reads as one up the front and back down it, in all four facings"""
+    rows = []
+    for body, figs in figs_by_body.items():
+        panels = []
+        for fac in FACINGS:
+            Fs = [f for f, _ in figs[fac]]; n = len(Fs)
+            base = Image.new('RGBA', (TW, H), BG); base.alpha_composite(lays_by_body[body][fac][0][3])
+            for F in Fs[1:]:
+                ax = np.array(S.bolden(X2.render([p for p in F.parts if p.name in S.TOOL_PARTS], [], [], bold=True))); ax[..., 3] = (ax[..., 3] * 0.45).astype(np.uint8)
+                base.alpha_composite(Image.fromarray(ax, 'RGBA'), (TOX, 0))
+            def head(F, g, a):
+                d_ = (math.cos(a), math.sin(a))
+                if F.side: hx_, hy_ = S.axe_head_c(g, d_); return F.X(hx_), hy_
+                return S.axe_front_shape(F.afront, g, d_)['hc']
+            cen = []
+            for F in Fs:
+                hm = [p for p in F.parts if p.name == 'axehead'][0].mask; ys, xs = np.nonzero(hm); cen.append((xs.mean() + 0.5, ys.mean() + 0.5))
+            poses = [S.axe_pose(S.axe_frame(fac, i)) for i in range(n)]
+            ang = [math.atan2(d_[1], d_[0]) for _, d_ in poses]
+            steps = [((math.degrees(ang[(i + 1) % n] - ang[i]) + 180.0) % 360.0) - 180.0 for i in range(n)]
+            curve = []
+            for i in range(n):
+                j = (i + 1) % n; (g0, _), (g1, _) = poses[i], poses[j]; da = math.radians(steps[i])
+                h0 = head(Fs[i], g0, ang[i]); h1 = head(Fs[j], g1, ang[i] + da)
+                e0 = (cen[i][0] - h0[0], cen[i][1] - h0[1]); e1 = (cen[j][0] - h1[0], cen[j][1] - h1[1])
+                for q in range(16):
+                    f = q / 16.0; g = (g0[0] + (g1[0] - g0[0]) * f, g0[1] + (g1[1] - g0[1]) * f); a = ang[i] + da * f
+                    pa, pb = head(Fs[i], g, a), head(Fs[j], g, a)   # (the in-between in each frame's view of the body, blended)
+                    x = pa[0] * (1 - f) + pb[0] * f + e0[0] * (1 - f) + e1[0] * f; y = pa[1] * (1 - f) + pb[1] * f + e0[1] * (1 - f) + e1[1] * f
+                    curve.append(((x - WIN[0] + TOX) * k, (y - WIN[1]) * k))
+            big = base.crop(WIN).resize(((WIN[2] - WIN[0]) * k, (WIN[3] - WIN[1]) * k), Image.NEAREST); d = ImageDraw.Draw(big)
+            d.line(curve + [curve[0]], fill=(255, 196, 40, 255), width=3)
+            placed = []
+            for i, (x, y) in enumerate(cen):   # a label that would cover another's is moved aside, with a leader to its point
+                X0, Y0 = (x - WIN[0] + TOX) * k, (y - WIN[1]) * k; X_, Y_ = X0, Y0
+                while any(math.hypot(X_ - a_, Y_ - b_) < 17 for a_, b_ in placed): X_ += 18
+                if X_ != X0: d.line([(X0, Y0), (X_ - 8, Y_)], fill=(255, 196, 40, 255), width=1)
+                placed.append((X_, Y_))
+                d.ellipse((X_ - 8, Y_ - 8, X_ + 8, Y_ + 8), fill=DARK, outline=(255, 196, 40, 255), width=2); d.text((X_ - 3, Y_ - 6), str(i), fill=INK)
+            up_, dn = sum(v for v in steps if v > 0), -sum(v for v in steps if v < 0)
+            panels.append(titled(big, f'{fac}: the haft turns {up_:.0f} up, {dn:.0f} down', 16))
+        rows.append(titled(hrow(panels, 10), f'base {body} {c}: the head\'s path, up the front and back down it, in every facing', 16))
+    return vstack(rows, 10)
+
+def content_box(frames, pad=2):
+    """the columns and rows any of the frames uses, padded: ((x0, x1), (y0, y1))"""
+    xs, ys = [], []
+    for fr in frames.values():
+        for im in fr:
+            al = np.array(im)[..., 3] > 0
+            xs += list(np.nonzero(al.any(0))[0][[0, -1]]); ys += list(np.nonzero(al.any(1))[0][[0, -1]])
+    w, h = frames['S'][0].size
+    return (max(0, min(xs) - pad), min(w, max(xs) + 1 + pad)), (max(0, min(ys) - pad), min(h, max(ys) + 1 + pad))
+
 def dye(im, to):
-    """the character maker's skin dye on a frame: every skin-slot colour (and hand, wrist, knee, shin, ankle) to the ramp of
-    the colour `to` (exact colour, as wdRampPut does)"""
-    a = np.array(im).copy(); R = HI.ramp(to)
+    """the character maker's skin dye on a frame: every skin-slot key (and hand, wrist, knee, shin, ankle; key set (b)) to the
+    same step of the v2 ramp of the colour `to` (exact colour, as wdRamp2 does)"""
+    a = np.array(im).copy(); R = HI.ramp2(to, 'skin')
     for n in ('skin', 'hand', 'wrist', 'knee', 'shin', 'ankle'):
-        A = HI.ramp(SLOT[n])
-        for i in range(5):
-            for src, dst in ((A[i], R[i]), (HI.outline(A[i]), HI.outline(R[i]))):
-                m = (a[..., 0] == src[0]) & (a[..., 1] == src[1]) & (a[..., 2] == src[2]) & (a[..., 3] > 0)
-                a[m, :3] = dst
+        for src, dst in zip(HI.ramp2(SLOT[n], HI.kind2(n)), R):
+            m = (a[..., 0] == src[0]) & (a[..., 1] == src[1]) & (a[..., 2] == src[2]) & (a[..., 3] > 0)
+            a[m, :3] = dst
     return Image.fromarray(a, 'RGBA')
 
 # ---------------------------------------------------------------- checks: style2x's, on the bodies, every clip and facing
+def tool_frame_check(F, im, name):
+    """a tool frame's layers: the body layer in the slot colours and inside the body's frame; the tool's parts in TOOL_PAL and
+    the effects, nothing cut off (the tool at the body frame's edges, anything at the tool frame's)"""
+    back, lay, front = tool_layers(F, im); out = audit(lay, name + ' body layer')
+    if lay[FH:, :, 3].any(): out.append(f'{name}: the body layer reaches below its frame (row {FH})')
+    for part, arr in (('back', back), ('front', front)):
+        out += tool_audit(arr, f'{name} {part} part')
+        al = arr[..., 3] > 0; solid = arr[..., 3] == 255
+        if al[0].any() or al[-1].any() or al[:, 0].any() or al[:, -1].any(): out.append(f'{name} {part} part: runs off the tool frame (cut off)')
+        edge = solid if F.side else al   # (side on the smear goes on past the body's frame; the art may not, nor front and back)
+        if edge[:, TOX].any() or edge[:, TOX + W - 1].any():
+            out.append(f'{name} {part} part: the tool cut off at the body frame\'s edge')
+    return out
+
+def sheet_check(c, ims):
+    """the files the game reads, against the frames as drawn: for each body, facing and frame of a tool clip, the body layer
+    (its group's sheet), then the tool sheet's back and front cells, stacked as the game stacks them, give the frame back
+    (within 2 of a step for the translucent smear), and pl2.json's depth names the parts that have art"""
+    out = []; cl = CLIPS[c]; kind = TOOL_KIND[c]
+    pj = os.path.join(HD, 'pl2.json'); tab = json.load(open(pj)) if os.path.exists(pj) else {}
+    for body in BODIES:
+        pb, pt = os.path.join(HD, f'pl2_base_{cl["group"]}_{body}.png'), os.path.join(HD, f'pl2_tool_{kind}_{body}.png')
+        if not (os.path.exists(pb) and os.path.exists(pt)):
+            out.append(f'{c} {body}: no {os.path.basename(pb)} or {os.path.basename(pt)}'); continue
+        bs, ts = Image.open(pb).convert('RGBA'), Image.open(pt).convert('RGBA')
+        for k, fac in enumerate(FACINGS):
+            P = tab.get('points', {}).get(body, {}).get(c, {}).get(fac, [])
+            for i in range(cl['n']):
+                cell = lambda part: ts.crop((i * TW + TOX, (part * 4 + k) * TH + TOY, i * TW + TOX + W, (part * 4 + k) * TH + TOY + H))
+                back, front = cell(0), cell(1)
+                lay = stack(bs.crop((i * W, (cl['row'] + k) * FH, (i + 1) * W, (cl['row'] + k + 1) * FH)))
+                got = np.array(stack(back, lay, front)).astype(int); want = np.array(ims[body, fac, i]).astype(int)
+                bad = int((np.abs(got - want).max(-1) > 2).sum())
+                if bad: out.append(f'{c} {body} {fac}{i}: the layers stacked differ from the frame in {bad} px')
+                d = depth_of(np.array(back), np.array(front)); dj = P[i].get('depth') if i < len(P) else None
+                if d != dj: out.append(f'{c} {body} {fac}{i}: pl2.json says depth {dj!r}, the parts say {d!r}')
+                if not d: out.append(f'{c} {body} {fac}{i}: the tool is not drawn')
+    return out
+
 def check(clips=DRAWN, verbose=False):
     fails = 0; lines = []
     def rep(rows, tag, always=False):
@@ -245,17 +605,24 @@ def check(clips=DRAWN, verbose=False):
         if always:
             bad = [lb for lb, v, _ in rows if v == 'FAIL']
             lines.append(f'rig {tag}: ' + ('PASS' if not bad else 'FAIL (' + ', '.join(bad) + ')'))
+    def fail(msgs, what):
+        nonlocal fails
+        for m in msgs: lines.append(f'FAIL {what} {m}'); fails += 1
+    tool_ims = {}
     for body in BODIES:
         outfit = 'base_' + body
         for c in clips:
+            tool = CLIPS[c].get('tool')
             for fac in FACINGS:
                 Fs, ims = [], []
                 for i in range(CLIPS[c]['n']):
                     F, im = frame(body, fac, c, i); Fs.append(F); ims.append(im)
                     rep(S.arm_check(F, im) + S.tool_check(F), f'{body} {c} {fac}{i}')
-                    for msg in audit(im, f'{body} {c} {fac}{i}'): lines.append('FAIL colours ' + msg); fails += 1
+                    if tool: fail(tool_frame_check(F, im, f'{body} {c} {fac}{i}'), 'tool layers'); tool_ims[c, body, fac, i] = im
+                    else: fail(audit(im, f'{body} {c} {fac}{i}'), 'colours')
                 rep(S.rig_check(Fs, ims, body, c, fac), f'{body} {c} {fac}', always=True)
                 if c in S.GAITS: rep(S.limp_check(body, fac, outfit, None, c), f'{body} {c} {fac}')
+                if c == 'axe': rep(S.swing_check(body, fac, outfit, None) + S.strike_check(body, fac, outfit, None), f'{body} {c} {fac}')
     # the hair drift (STANDARD 6, hair2x's drift line): the base is bald, so the hair is measured on the sample looks, every drawn
     # clip and facing, each frame against the clip's first at the same pitch, moved by the head's whole-pixel offset (expect 0)
     for name, body, outfit, hair in LOOKS:
@@ -264,47 +631,84 @@ def check(clips=DRAWN, verbose=False):
                 Fs = [S.build(body, fac, (c, i), outfit, hair) for i in range(CLIPS[c]['n'])]
                 dr, bad = S.hair_drift(Fs, [S.draw(body, fac, (c, i), outfit, hair, F) for i, F in enumerate(Fs)])
                 rep([('drift', 'PASS' if not dr else 'FAIL', f'{dr} px' + (' (frames ' + ', '.join(bad) + ')' if bad else ''))], f'hair {name} {c} {fac}')
-    # the facing check: every drawn clip has all four facings and every frame, drawn (not blank)
+    # the facing check: every drawn clip has all four facings and every frame, drawn (not blank), in its group's body sheet;
+    # a tool clip's layers, from the files, stack back to the frames as drawn
     for body in BODIES:
-        p = os.path.join(HD, f'pl2_base_{body}.png')
-        if os.path.exists(p):
+        for c in clips:
+            cl = CLIPS[c]; g = cl['group']
+            p = os.path.join(HD, f'pl2_base_{body}.png' if g == 'move' else f'pl2_base_{g}_{body}.png')
+            if not os.path.exists(p):
+                fail([f'{os.path.basename(p)}: missing'], 'facings'); continue
             a = np.array(Image.open(p).convert('RGBA'))
-            for c in clips:
-                cl = CLIPS[c]
-                for k, fac in enumerate(FACINGS):
-                    for i in range(cl['n']):
-                        if not a[(cl['row'] + k) * H:(cl['row'] + k + 1) * H, i * W:(i + 1) * W, 3].any():
-                            lines.append(f'FAIL facings pl2_base_{body} {c} {fac}{i}: blank'); fails += 1
-    lines.append('checks (arms, tool clearance, limp, swing path, strike, rig, colours, hair drift, facings): ' + ('PASS' if not fails else f'FAIL ({fails})'))
+            for k, fac in enumerate(FACINGS):
+                for i in range(cl['n']):
+                    if not a[(cl['row'] + k) * FH:(cl['row'] + k + 1) * FH, i * W:(i + 1) * W, 3].any():
+                        fail([f'{os.path.basename(p)} {c} {fac}{i}: blank'], 'facings')
+    for c in clips:
+        if CLIPS[c].get('tool'): fail(sheet_check(c, {(b, f, i): v for (c_, b, f, i), v in tool_ims.items() if c_ == c}), 'tool sheets')
+    lines.append('checks (arms, tool clearance, limp, swing path, strike, rig, colours, hair drift, facings, tool layers and sheets): '
+                 + ('PASS' if not fails else f'FAIL ({fails})'))
     return fails, lines
 
 # ---------------------------------------------------------------- the whole batch
 LOOKS = [('m_tee_swept', 'm', 'tee_m', 'swept'), ('f_plaid_bob', 'f', 'plaid_f', 'bob'), ('f_crop_bob', 'f', 'crop_f', 'bob')]
 def main():
-    os.makedirs(JUDGE, exist_ok=True)
+    os.makedirs(JUDGE, exist_ok=True); os.makedirs(JUDGE_T, exist_ok=True)
+    tool_ramps()   # (the looks' tools in the game's tool colours too)
     step = {'walk': S.WALK_STEP, 'run': S.RUN_STEP, 'idle': 0.0}
+    def judge(fr, c, who, title, lay=None):
+        cl = CLIPS[c]
+        if cl.get('tool'):   # the tool frame's width, cropped to what the clip uses
+            (x0, x1), rows = content_box(fr); fr = {f: [im.crop((x0, 0, x1, H)) for im in v] for f, v in fr.items()}
+            facing_sheet(fr, f'{title} {c}', names=S.AXE_NAMES).save(os.path.join(JUDGE_T, f'{who}_{c}.png'))
+            facing_gif(fr, os.path.join(JUDGE_T, f'{who}_{c}.gif'), cl['ms'], rows=rows)
+            if lay: layer_sheet(lay, f'{title} {c}: the parts', [cl['smear'][0], cl['hit']], cols=(x0, x1)).save(os.path.join(JUDGE_T, f'{who}_{c}_parts.png'))
+        else:
+            facing_sheet(fr, f'{title} {c}').save(os.path.join(JUDGE, f'{who}_{c}.png'))
+            facing_gif(fr, os.path.join(JUDGE, f'{who}_{c}.gif'), cl['ms'] if c == 'idle' else cl['ms'][0], step[c])
     for name, body, outfit, hair in LOOKS:   # the sample looks first, in style2x's own colours (setup() switches to the slots)
         for c in DRAWN:
             cl = CLIPS[c]
-            fr = {f: [S.draw(body, f, (c, i), outfit, hair) for i in range(cl['n'])] for f in FACINGS}
-            facing_gif(fr, os.path.join(JUDGE, f'look_{name}_{c}.gif'), cl['ms'] if c == 'idle' else cl['ms'][0], step[c])
-            facing_sheet(fr, f'{name} {c}').save(os.path.join(JUDGE, f'look_{name}_{c}.png'))
+            if cl.get('tool'):
+                fr = {}
+                for f in FACINGS:
+                    fr[f] = []
+                    for i in range(cl['n']):
+                        F = S.build(body, f, (c, i), outfit, hair)
+                        fr[f].append(stage(f, *tool_layers(F, S.draw(body, f, (c, i), outfit, hair, F)), jolt=1 if i in cl.get('jolt', []) else 0))
+            else:
+                fr = {f: [crop(S.draw(body, f, (c, i), outfit, hair)) for i in range(cl['n'])] for f in FACINGS}
+            judge(fr, c, 'look_' + name, name)
     setup()
-    points = {}
+    points, lays, figs = {}, {}, {}
     for body in BODIES:
         sheet, pts = build_body(body)
-        sheet.save(os.path.join(HD, f'pl2_base_{body}.png'), optimize=True); points[body] = pts
+        sheet.save(os.path.join(HD, f'pl2_base_{body}.png'), optimize=True)
         print('wrote', f'spr/hd/pl2_base_{body}.png')
+        for c in DRAWN:
+            cl = CLIPS[c]
+            if not cl.get('tool'): continue
+            bs, ts, pts[c], lays[body, c], figs[body, c] = build_tool(body, c)
+            bs.save(os.path.join(HD, f'pl2_base_{cl["group"]}_{body}.png'), optimize=True)
+            ts.save(os.path.join(HD, f'pl2_tool_{TOOL_KIND[c]}_{body}.png'), optimize=True)
+            print('wrote', f'spr/hd/pl2_base_{cl["group"]}_{body}.png', f'spr/hd/pl2_tool_{TOOL_KIND[c]}_{body}.png')
+        points[body] = pts
     json.dump(table(points), open(os.path.join(HD, 'pl2.json'), 'w'), separators=(',', ':'))
     print('wrote spr/hd/pl2.json')
-    # judge sheets and GIFs: the bodies as the game gets them
+    # judge sheets and GIFs: the bodies as the game gets them (a tool clip's parts stacked over its target)
     for c in DRAWN:
         cl = CLIPS[c]
         for body in BODIES:
-            fr = {f: [frame(body, f, c, i)[1] for i in range(cl['n'])] for f in FACINGS}
-            facing_sheet(fr, f'base {body} {c}').save(os.path.join(JUDGE, f'base_{body}_{c}.png'))
-            facing_gif(fr, os.path.join(JUDGE, f'base_{body}_{c}.gif'), cl['ms'] if c == 'idle' else cl['ms'][0], step[c])
-    print('wrote', JUDGE)
+            if cl.get('tool'):
+                L = {f: v for f, v in ((f, lays[body, c][f]) for f in FACINGS)}
+                judge({f: [t[3] for t in L[f]] for f in FACINGS}, c, f'base_{body}', f'base {body}', lay=L)
+                arms_sheet(figs[body, c], L, f'base {body} {c}').save(os.path.join(JUDGE_T, f'arms_{body}_{c}_3x.png'))
+                skeleton_sheet(figs[body, c], L, body, c, f'base {body} {c}').save(os.path.join(JUDGE_T, f'skeleton_{body}_{c}_3x.png'))
+            else:
+                judge({f: [crop(frame(body, f, c, i)[1]) for i in range(cl['n'])] for f in FACINGS}, c, f'base_{body}', f'base {body}')
+        if cl.get('tool'):
+            path_sheet({b: figs[b, c] for b in BODIES}, {b: lays[b, c] for b in BODIES}, c).save(os.path.join(JUDGE_T, f'{c}_path_3x.png'))
+    print('wrote', JUDGE, JUDGE_T)
 
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == 'check':

@@ -12,7 +12,8 @@ import os, sys, json
 import numpy as np
 from PIL import Image
 
-W, H = 96, 128
+W, H = 96, int(os.environ.get('ART2X_H', '128'))   # ART2X_H: a taller canvas, for the v2 sheet's tool cells (they reach 40 px
+                                                  # below the body's frame: pl2x renders at 168 and crops the bodies to 128)
 AX, AY = 48, 120
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, 'sample')
@@ -124,8 +125,9 @@ class Part:
         s.contour, s.shift, s.bias, s.cap, s.pattern, s.mincl = contour, shift, bias, cap, pattern, mincl
 
 # ---------------------------------------------------------------- the renderer
-def render(parts, stamps=(), casts=(), sil_outline=True, bold=False):
-    """bold: the silhouette's outline is the outline step all round (the chibi style's bold dark line), never the lighter lit edge"""
+def render(parts, stamps=(), casts=(), sil_outline=True, bold=False, stamp_skip=()):
+    """bold: the silhouette's outline is the outline step all round (the chibi style's bold dark line), never the lighter lit edge.
+    stamp_skip: parts the face and chest marks never paint over (what lies in front of them: a tool, the hands holding it)"""
     mat = np.full((H, W), -1); idx = np.zeros((H, W), int); pid = np.full((H, W), -1); lock = np.zeros((H, W), bool)
     order = sorted(range(len(parts)), key=lambda i: parts[i].z)
     for i in order:
@@ -228,6 +230,7 @@ def render(parts, stamps=(), casts=(), sil_outline=True, bold=False):
                 yy, xx = sy + r, sx + c
                 if not (0 <= yy < H and 0 <= xx < W): continue
                 if only and (pid[yy, xx] < 0 or names[pid[yy, xx]] != only): continue
+                if stamp_skip and pid[yy, xx] >= 0 and names[pid[yy, xx]] in stamp_skip: continue
                 if ch.startswith('@'): continue
                 if ch == '~':   # stubble: the pixel's own (shaded) skin mixed a third toward the hair
                     if mat[yy, xx] >= 0 and MAT_NAME[mat[yy, xx]].startswith('skin') and idx[yy, xx] > 0:
