@@ -10,6 +10,7 @@ For each spr/hd/<name>.png it finds the 1x sprite <name> (spr/lpc/<name>, spr/lp
   - the feet sit where the 1x feet do (the lowest solid pixel of each frame within 2 px of twice the 1x one);
   - soft pixels (alpha other than 0 and 255) and, for player layers, colours outside the layer's 1x palette (those can't be
     recoloured by the character maker): warnings.
+For each player layer it also writes spr/hd/pack/<name>.png, the packed copy the game loads (see pack() below).
 A sheet for one body is the layer's name plus _f or _m (pl_base_f, pl_top_shirt_m): it is checked against the layer without the
 suffix and listed with "of" naming it. An optional spr/hd/<name>.json beside the sheet adds fields to its entry, e.g.
 {"placeholder": true, "note": "..."}; for a sprite
@@ -120,6 +121,37 @@ def ramps():
         print(f'{name:13s} ' + ' '.join(hx(x) for x in R) + ' | ' + ' '.join(hx(outline(x)) for x in R))
 
 
+# ---- the packed copy the game loads for a player layer: each row's frames cropped to the box all of that row's frames fit in,
+# laid side by side, the rows stacked (spr/hd/pack/<name>.png, made here: never edit it). The game puts the full rows back
+# together while composing, so a hair sheet decodes to about a tenth of its full size. The full sheet stays the art.
+PACK = os.path.join(HD, 'pack')
+
+
+def pack(n, a, FW, FH, rows, row0, write=True):
+    strips, box, ay = [], {}, 0
+    for r in rows:
+        band = a[(r - row0) * FH:(r - row0 + 1) * FH]
+        fr = band[..., 3].reshape(FH, band.shape[1] // FW, FW).any(axis=1)
+        ys, xs = np.nonzero(fr.any(axis=1))[0], np.nonzero(fr.any(axis=0))[0]
+        if not len(ys):
+            continue
+        x0, y0, w, h = int(xs.min()), int(ys.min()), int(xs.max() - xs.min() + 1), int(ys.max() - ys.min() + 1)
+        strip = np.concatenate([band[y0:y0 + h, c * FW + x0:c * FW + x0 + w] for c in range(band.shape[1] // FW)], axis=1)
+        strips.append(strip)
+        box[str(r)] = [x0, y0, w, h, ay]
+        ay += h
+    W = max(s_.shape[1] for s_ in strips)
+    out = np.zeros((ay, W, 4), np.uint8)
+    y = 0
+    for s_ in strips:
+        out[y:y + s_.shape[0], :s_.shape[1]] = s_
+        y += s_.shape[0]
+    if write:
+        os.makedirs(PACK, exist_ok=True)
+        Image.fromarray(out).save(os.path.join(PACK, n + '.png'), optimize=True)
+    return {'src': f'spr/hd/pack/{n}.png', 'box': box}
+
+
 def main():
     if '--ramps' in sys.argv:
         return ramps()
@@ -197,6 +229,8 @@ def main():
         if row0:
             e['row0'] = row0
         e.update({k: v for k, v in extra.items() if k not in ('src', 'scale', 'rows', 'row0')})
+        if n.startswith('pl_') and rows:
+            e['pack'] = pack(n, a2, FW, FH, rows, row0, write=not check)
         index[n] = e
     for w in warns:
         print('warning:', w)
@@ -207,7 +241,12 @@ def main():
         with open(os.path.join(HD, 'index.json'), 'w') as f:
             json.dump(index, f, indent=1, sort_keys=True)
             f.write('\n')
-        print('wrote spr/hd/index.json')
+        print('wrote spr/hd/index.json and the packed layers in spr/hd/pack/')
+        # packed copies of sheets no longer listed go
+        if os.path.isdir(PACK):
+            for f in os.listdir(PACK):
+                if f.endswith('.png') and f[:-4] not in index:
+                    os.remove(os.path.join(PACK, f))
     sys.exit(1 if errs else 0)
 
 

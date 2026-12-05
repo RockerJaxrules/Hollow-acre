@@ -22,7 +22,7 @@ const MB=b=>(b/1048576).toFixed(1)+' MB';
     const st=await pg.evaluate(()=>__game.ev(`(()=>{let sheets=0,ns=0,comp=0,work=0;try{for(const [k,im] of Object.entries(HD.img)){if(!im)continue;const b=(im.width||0)*(im.height||0)*4;if(k.startsWith('hd:'))comp+=b;else{sheets+=b;ns++;}}
       for(const f of Object.values(HD.fist||{}))if(f&&f.c)comp+=f.c.width*f.c.height*4;
       if(typeof WDH!=='undefined')for(const P of WDH.ph.values()){for(const p of P)work+=p.__px.length;if(P.s)work+=P.s.length;}}catch(e){}
-      return {peak:HD.peak||sheets,sheets,ns,comp,work,index:Object.keys(HD.spr).filter(k=>!k.startsWith('farmer')).length,heap:performance.memory?performance.memory.usedJSHeapSize:0,farmer:!!HD.spr.farmer};})()`));
+      return {phPeak:typeof WDH!=='undefined'?WDH.phPeak:0,peak:HD.peak||sheets,sheets,ns,comp,work,index:Object.keys(HD.spr).filter(k=>!k.startsWith('farmer')).length,heap:performance.memory?performance.memory.usedJSHeapSize:0,farmer:!!HD.spr.farmer};})()`));
     const r=pss(srv.process().pid);
-    console.log(`${name.padEnd(17)} hd=${hd}: download ${MB(bytes)} (${n} sheets); decoded 2x sheets ${MB(st.sheets)} (${st.ns} of ${st.index} listed, at most ${MB(st.peak)} while composing); player composed ${MB(st.comp)}; composer copies ${MB(st.work)}; renderer PSS ${MB(r*1024)}; JS heap ${MB(st.heap)}; player 2x ${st.farmer}`);
+    console.log(`${name.padEnd(17)} hd=${hd}: download ${MB(bytes)} (${n} sheets); decoded 2x sheets ${MB(st.sheets)} (${st.ns} of ${st.index} listed, at most ${MB(st.peak)} while composing, plus ${MB(st.phPeak)} of the composer's row copies); player composed ${MB(st.comp)}; composer copies ${MB(st.work)}; renderer PSS ${MB(r*1024)}; JS heap ${MB(st.heap)}; player 2x ${st.farmer}`);
     await b.close();await srv.close();}})();

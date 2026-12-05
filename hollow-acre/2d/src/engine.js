@@ -33,7 +33,7 @@ function loadImages(list,prog){let done=0;return loadPacks().then(()=>Promise.al
   const im=new Image();im.onload=()=>{IMG[src]=im;prog&&prog(++done,list.length);res();};im.onerror=()=>{if(PACK[src]&&im.src!==src&&!PACKINFO.on){im.src=src;return;}prog&&prog(++done,list.length);res();};im.src=PACK[src]||(src+'?b='+BUILD_ID);}))));}
 function drawSpr(name,x,y,clip,dir,frame,o){const m=SPR[name];if(!m)return;const im=IMG[m.src];if(!im)return;o=o||{};
   let sx=0,sy=0,row=0;if(m.clips){const c=(m.clips[clip]||m.clips.idle||Object.values(m.clips)[0]);const r=c[dir]||c.S||Object.values(c)[0];row=r[0];sy=r[0]*m.fh;sx=((frame|0)%r[1])*m.fw;}
-  if(HD.k>1&&HD.spr[name]&&hdSpr(name,m,x,y,row,sx/m.fw,o))return;
+  if(HD.k>1){if(HD.spr[name]){if(hdSpr(name,m,x,y,row,sx/m.fw,o))return;}else if(HD.lazy[name]){const f=HD.lazy[name];delete HD.lazy[name];try{f();}catch(e){}}}   // (lazy: a 2x sheet built the first time it is drawn: wardrobe378.js)
   const g=o.ctx||ctx2;const dx=Math.round(x-m.ax),dy=Math.round(y-m.ay);
   if(o.alpha!==undefined)g.globalAlpha=o.alpha;
   if(o.flip){g.save();g.translate(Math.round(x)*2,0);g.scale(-1,1);g.drawImage(im,sx,sy,m.fw,m.fh,dx,dy,m.fw,m.fh);g.restore();}
@@ -55,11 +55,11 @@ function hdSpr(name,m,x,y,row,col,o){const h=HD.spr[name],im=HD.img[h.src],r=h.r
 // is fetched and decoded when something needs it (hdNeed): the player's layers when a look is composed (wardrobe378.js, which lets them
 // go again once the look is built), any other sprite the first time it is drawn (until then its 1x art is drawn). Small sheets (the
 // icons) load straight away. Loose files, never from the packs. An entry must match its 1x sprite: frames exactly twice as wide and tall.
-HD.st={};HD.use={};HD.got=0;HD.bad={};HD.blob=new Map();HD.blobN=0;
+HD.st={};HD.use={};HD.got=0;HD.bad={};HD.lazy={};HD.blob=new Map();HD.blobN=0;
 function hdLoad(){if(!HD.on)return Promise.resolve();
   return fetch('spr/hd/index.json?b='+BUILD_ID,{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(L=>{const small=[];for(const [n,e] of Object.entries(L||{})){
     const m=SPR[n]||(e&&e.of&&SPR[e.of]);if(!m||!e||e.scale!==2||!e.src||(m.fw&&(e.fw!==m.fw*2||e.fh!==m.fh*2)))continue;   // (of: a body's own sheet, pl_base_f upgrades pl_base)
-    const rm={};for(const r of e.rows||[0])rm[r]=r-(e.row0||0);HD.spr[n]={src:e.src,fw:e.fw,fh:e.fh,rows:e.rows||[0],row0:e.row0||0,rowmap:rm,layer:n.startsWith('pl_')};
+    const rm={};for(const r of e.rows||[0])rm[r]=r-(e.row0||0);HD.spr[n]={src:e.src,fw:e.fw,fh:e.fh,rows:e.rows||[0],row0:e.row0||0,rowmap:rm,layer:n.startsWith('pl_'),pack:e.pack&&e.pack.src&&e.pack.box?e.pack:null};
     if(!n.startsWith('pl_')&&e.fw*e.fh*(e.rows||[0]).length*9<=1<<18)small.push(e.src);}
   return hdNeed(small);});}
 // fetch and decode sheets (each once at a time); resolves when all are in or have failed. Decoded as an ImageBitmap where the browser has
@@ -71,6 +71,9 @@ function hdNeed(srcs){return Promise.all(srcs.map(src=>{if(HD.img[src]||HD.bad[s
   const blob=HD.blob.get(src),get=blob?Promise.resolve(blob):fetch(src+'?b='+BUILD_ID).then(r=>{if(!r.ok)throw 0;return r.blob();}).then(b=>{HD.blob.set(src,b);HD.blobN+=b.size;
     for(const [k,v] of HD.blob){if(HD.blobN<=16<<20)break;HD.blob.delete(k);HD.blobN-=v.size;}return b;});
   return HD.st[src]=(typeof createImageBitmap==='function'?get.then(b=>createImageBitmap(b)).then(im=>done(im)).catch(()=>viaImg()):viaImg());}));}
+// a player layer is loaded as its packed copy (hd_index.py: each row's frames cropped and laid side by side), put back together
+// row by row while composing (wardrobe378.js)
+const hdSrcOf=h=>h.pack?h.pack.src:h.src;
 function hdFree(src){const im=HD.img[src];if(!im)return;delete HD.img[src];HD.got-=im.width*im.height*4;try{if(im.close)im.close();}catch(e){}}
 // a sprite's sheet not drawn for a while is let go (the player's composed sheets are the composer's to keep)
 setInterval(()=>{if(!HD.on)return;const now=performance.now();for(const [n,h] of Object.entries(HD.spr)){if(h.layer||h.src.startsWith('hd:')||!HD.img[h.src]||!HD.use[h.src])continue;if(now-HD.use[h.src]>30000){hdFree(h.src);delete HD.use[h.src];}}},10000);

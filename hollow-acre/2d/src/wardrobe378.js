@@ -346,16 +346,20 @@ applyLook=function(only){wdArt();if(!S.look.w)S.look.w=wdMigrate(S.look);wdSync(
 // (a layer with no 2x art is read as it is, so it comes out doubled pixel for pixel), and the four results are woven back together.
 // So the recolouring, the hat's cut, the dyes, the patterns and the painted face all work exactly as at 1x. The 1x sheets stay as
 // they are, for everything else that reads the player (shadows, reflections, previews, friends).
-const WDH={ph:new Map(),sheets:new Map(),anc:new Map()};
-function wdHDPhases(n,row){const h=HD.spr[n],im=h&&HD.img[h.src],k=n+'|'+row;if(!im)return null;let P=WDH.ph.get(k);if(P)return P;
-  const c=document.createElement('canvas');c.width=WD_FW*2*9;c.height=WD_FH*2;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,(row-h.row0)*WD_FH*2,c.width,c.height,0,0,c.width,c.height);
+const WDH={ph:new Map(),sheets:new Map(),anc:new Map(),peers:{},ctx:null,phN:0,phPeak:0};
+function wdHDPhases(n,row){const h=HD.spr[n],im=h&&HD.img[hdSrcOf(h)],k=n+'|'+row;if(!im)return null;let P=WDH.ph.get(k);if(P)return P;
+  const c=document.createElement('canvas');c.width=WD_FW*2*9;c.height=WD_FH*2;const g=c.getContext('2d',{willReadFrequently:true});
+  if(h.pack){const b=h.pack.box[row];if(b){const [x0,y0,w,hh,ay]=b;for(let f=0;f<9;f++)g.drawImage(im,f*w,ay,w,hh,f*WD_FW*2+x0,y0,w,hh);}}   // (a packed copy: each frame's box put back in its place)
+  else g.drawImage(im,0,(row-h.row0)*WD_FH*2,c.width,c.height,0,0,c.width,c.height);
   const s=g.getImageData(0,0,c.width,c.height).data,W=c.width>>1,H=c.height>>1;P=[];
   for(let q=0;q<4;q++){const dx=q&1,dy=q>>1,d=new Uint8ClampedArray(W*H*4);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=((y*2+dy)*c.width+x*2+dx)*4,j=(y*W+x)*4;d[j]=s[i];d[j+1]=s[i+1];d[j+2]=s[i+2];d[j+3]=s[i+3];}
-    P.push({width:W,height:H,__px:d});}P.s=s;
-  if(WDH.ph.size>96)WDH.ph.clear();WDH.ph.set(k,P);return P;}
+    P.push({width:W,height:H,__px:d});}P.s=s;WDH.phN+=s.length*2;WDH.phPeak=Math.max(WDH.phPeak,WDH.phN);
+  if(WDH.ph.size>96)wdPhClear();WDH.ph.set(k,P);return P;}
+function wdPhClear(){WDH.ph.clear();WDH.phN=0;}
 // a layer's raw 2x row (its 2x sheet, or its 1x row doubled): what the face painter reads the skin from
-function wdHDRaw(L,row){const bd=wdBodyOf(S.look.w),hn=bd&&HD.spr[L.name+'_'+bd]?L.name+'_'+bd:L.name,h=HD.spr[hn];
-  if(h&&h.rows.includes(row)&&HD.img[h.src]){wdHDPhases(hn,row);const P=WDH.ph.get(hn+'|'+row);return P&&P.s;}
+function wdCtxW(){return WDH.ctx?WDH.ctx.w:S.look.w;}
+function wdHDRaw(L,row){const bd=wdBodyOf(wdCtxW()),hn=bd&&HD.spr[L.name+'_'+bd]?L.name+'_'+bd:L.name,h=HD.spr[hn];
+  if(h&&h.rows.includes(row)&&HD.img[hdSrcOf(h)]){wdHDPhases(hn,row);const P=WDH.ph.get(hn+'|'+row);return P&&P.s;}
   const im=IMG[L.m.src];if(!im||!im.width)return null;const a=wdRaw(im,0,row*WD_FH,WD_FW*9,WD_FH,null);if(!a)return null;const W=WD_FW*9,o=new Uint8ClampedArray(W*WD_FH*16);
   for(let y=0;y<WD_FH*2;y++)for(let x=0;x<W*2;x++){const i=((y>>1)*W+(x>>1))*4,j=(y*W*2+x)*4;o[j]=a[i];o[j+1]=a[i+1];o[j+2]=a[i+2];o[j+3]=a[i+3];}return o;}
 // the 2x face, per frame of a 2x base: read from the art itself, the eyes (the eye colour ramp, split into one box per eye) and the mouth
@@ -363,7 +367,7 @@ function wdHDRaw(L,row){const bd=wdBodyOf(S.look.w),hn=bd&&HD.spr[L.name+'_'+bd]
 // wdAnc2, the anchor and spacing that put a 1x face item onto the adult face, and the features the 2x fear face moves (fear378.js).
 // Down the face, items are spaced as the 2x mouth is from the 2x eyes against the 1x ones; across, as the 2x eyes are wide against
 // the 1x eyes (both from the idle frame facing you, kept per body, between 1 and 2 pixels).
-function wdFace2(L,tool,row){const bd=wdBodyOf(S.look.w),hn=bd&&HD.spr[L.name+'_'+bd]?L.name+'_'+bd:L.name,key=hn+'|'+tool+'|'+row;let R=WDH.anc.get(key);if(R)return R;
+function wdFace2(L,tool,row){const bd=wdBodyOf(wdCtxW()),hn=bd&&HD.spr[L.name+'_'+bd]?L.name+'_'+bd:L.name,key=hn+'|'+tool+'|'+row;let R=WDH.anc.get(key);if(R)return R;
   const E=new Set(lookRamp(LOOK_BASE.eye).map(wdKey)),SK1=wdKey(lookRamp(LOOK_BASE.skin)[1]);
   const eyes=(a,k,c)=>{if(!a)return null;const FW=WD_FW*k,FH=WD_FH*k,W=FW*9,cols=new Map();let y0=1e9,y1=-1;
     for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){const i=(y*W+c*FW+x)*4;if(a[i+3]&&E.has((a[i]<<16)|(a[i+1]<<8)|a[i+2])){const b=cols.get(x)||[1e9,-1];b[0]=Math.min(b[0],y);b[1]=Math.max(b[1],y);cols.set(x,b);y0=Math.min(y0,y);y1=Math.max(y1,y);}}
@@ -376,8 +380,8 @@ function wdFace2(L,tool,row){const bd=wdBodyOf(S.look.w),hn=bd&&HD.spr[L.name+'_
   const a2=wdHDRaw(L,row),im=IMG[L.m.src],a1=im&&im.width?wdRaw(im,0,row*WD_FH,WD_FW*9,WD_FH,null):null,front=(WD_ROWDIR[row]||'S')==='S';R=[];
   for(let c=0;c<9;c++){const B=wdAnchor(tool,row,c),e1=eyes(a1,1,c),e2=eyes(a2,2,c);R.push(B?{B,e1,e2,m1:mouth(a1,1,c,e1,front),m2:mouth(a2,2,c,e2,front),front}:null);}
   // (kept only when read from the 2x sheet itself: a body whose sheet isn't loaded yet is read again once it is)
-  const h=HD.spr[hn];R.live=!h||!!HD.img[h.src];if(R.live)WDH.anc.set(key,R);return R;}
-function wdFaceScale(L){const bd=wdBodyOf(S.look.w),k='sc|'+bd;let v=WDH.anc.get(k);if(v)return v;const Lb=wdLayers(S.look.w,'').find(q=>q.kind==='base')||L,F=wdFace2(Lb,'',10)[0];
+  const h=HD.spr[hn];R.live=!h||!!HD.img[hdSrcOf(h)];if(R.live)WDH.anc.set(key,R);return R;}
+function wdFaceScale(L){const bd=wdBodyOf(wdCtxW()),k='sc|'+bd;let v=WDH.anc.get(k);if(v)return v;const Lb=wdLayers(wdCtxW(),'').find(q=>q.kind==='base')||L,F=wdFace2(Lb,'',10)[0];
   let sx=2,sy=2;if(F&&F.e1&&F.e2){sx=Math.max(1,Math.min(2,(F.e2.x1-F.e2.x0+1)/(F.e1.x1-F.e1.x0+1)));if(F.m1&&F.m2)sy=Math.max(1,Math.min(2,(F.m2.y-F.e2.y0)/Math.max(1,F.m1.y-F.e1.y0)));}
   v=[sx,sy];if(F&&wdFace2(Lb,'',10).live)WDH.anc.set(k,v);return v;}
 // the anchor for the face painter: [x, y, sx, sy] in the 2x frame. A frame with no eyes showing (a blink) follows an open frame of the
@@ -389,22 +393,35 @@ function wdAnc2(L,tool,row,col,A,dir){const [sx,sy0]=wdFaceScale(L),R=wdFace2(L,
     return [F.front?(e2.x0+e2.x1+1)/2-1-sx/2+sx*(B[0]+1-(e1.x0+e1.x1+1)/2):e2.x0-sx*(e1.x0-B[0]),e2.y0-sy*(e1.y0-B[1]),sy];};
   const r=R[col];if(r&&r.e1&&r.e2){const p=at(r);return [p[0],p[1],sx,p[2]];}
   const ref=R.find(v=>v&&v.e1&&v.e2);if(ref){const p=at(ref);return [p[0]+2*(A[0]-ref.B[0]),p[1]+2*(A[1]-ref.B[1]),sx,p[2]];}return [A[0]*2,A[1]*2,2,2];}
-// Built on demand: a look's 2x sheets are fetched when it needs them (only its own layers, its body's sheets, every tool), the look
-// is composed, and then the layer sheets and the composer's copies are let go: only the composed sheets are kept (WDH.sheets, the
-// current look's). While its sheets load, a look is drawn from its 1x sheets, so nothing blanks. Friends are drawn 1x (peerSprite).
+// Built on demand: a look's 2x sheets are fetched when it needs them (only its own layers, its body's sheets), the look is composed,
+// and then the layer sheets and the composer's copies are let go: only the composed sheets are kept (WDH.sheets, one look for each
+// player). The walking sheet is built at once; a tool's swing sheet the first time that tool is drawn (HD.lazy, engine.js's drawSpr),
+// its 1x sheet drawn until then. While a look's sheets load it is drawn from its 1x sheets, so nothing blanks.
+// who: 'farmer' (you) or a friend's sprite name ('peer3'): friends on screen are composed the same way (wdHDPeerSeen).
 // resolves once the look is built, its 1x sheets and (with ?hd=1) its 2x sheets: both may first have files to load
 function wdHDReady(){const t0=performance.now();return new Promise(res=>{const chk=()=>{if(WD.applied===wdSig(S.look.w)&&!WDH.pend||performance.now()-t0>15000)return res();setTimeout(chk,50);};chk();}).then(()=>WDH.done);}
-function wdHDPlan(w,t){const bd=wdBodyOf(w),has=n=>!!HD.spr[n]&&!HD.bad[HD.spr[n].src];return wdLayers(w,t).map(L=>Object.assign({},L,{hn:bd&&has(L.name+'_'+bd)?L.name+'_'+bd:L.name})).filter(L=>has(L.hn));}
-function wdHD(w,tools){const sig=wdSig(w),need=new Set(),todo=[];
-  for(const t of tools){const hl=wdHDPlan(w,t),key=sig+'|'+t+'|'+hl.map(L=>L.hn).join();if(WDH.sheets.has(key))continue;todo.push(t);for(const L of hl){const src=HD.spr[L.hn].src;if(!HD.img[src])need.add(src);}}
-  if(need.size){for(const t of todo){delete HD.spr['farmer'+t];delete HD.fist['farmer'+t];}   // the 1x sheets meanwhile
-    const tok=WDH.pend=sig+'|'+tools.join();WDH.done=hdNeed([...need]).then(()=>{if(WDH.pend!==tok||wdSig(S.look.w)!==sig)return;WDH.pend=null;try{wdHD(S.look.w,tools);}catch(e){console.error&&console.error('wardrobe 2x',e);}return WDH.done;});return;}
-  WDH.done=null;
-  wdHDBuild(w,tools,sig);
-  // let the layer sheets go (the next look fetches its own again, from the browser's cache)
-  if(!WDH.keep){for(const h of Object.values(HD.spr))if(h.layer&&HD.img[h.src])hdFree(h.src);WDH.ph.clear();}}
-function wdHDBuild(w,tools,sig){const bd=wdBodyOf(w);
-  for(const t of tools){const nm='farmer'+t,hl=wdHDPlan(w,t),key=sig+'|'+t+'|'+hl.map(L=>L.hn).join();let s=WDH.sheets.get(key);
+function wdHDPlan(w,t){const bd=wdBodyOf(w),has=n=>!!HD.spr[n]&&!HD.bad[hdSrcOf(HD.spr[n])];return wdLayers(w,t).map(L=>Object.assign({},L,{hn:bd&&has(L.name+'_'+bd)?L.name+'_'+bd:L.name})).filter(L=>has(L.hn));}
+const wdHDKey=(who,sig,t,hl)=>who+'|'+sig+'|'+t+'|'+hl.map(L=>L.hn).join();
+function wdHD(w,tools,who,now){who=who||'farmer';const own=who==='farmer',T=own?WDH:(WDH.peers[who]||(WDH.peers[who]={})),sig=wdSig(w),need=new Set(),build=[];
+  for(const t of tools){const hl=wdHDPlan(w,t),key=wdHDKey(who,sig,t,hl);if(WDH.sheets.has(key)){build.push(t);continue;}
+    if(t&&!now){HD.lazy[who+t]=()=>{if(own?wdSig(S.look.w)===sig:T.w===w)wdHD(w,[t],who,true);};delete HD.spr[who+t];delete HD.fist[who+t];continue;}
+    build.push(t);for(const L of hl){const src=hdSrcOf(HD.spr[L.hn]);if(!HD.img[src])need.add(src);}}
+  if(need.size){for(const t of build)if(!WDH.sheets.has(wdHDKey(who,sig,t,wdHDPlan(w,t)))){delete HD.spr[who+t];delete HD.fist[who+t];}   // the 1x sheets meanwhile
+    const tok=T.pend=sig+'|'+build.join();T.done=hdNeed([...need]).then(()=>{if(T.pend!==tok||(own?wdSig(S.look.w)!==sig:T.w!==w))return;T.pend=null;try{wdHD(w,build,who,true);}catch(e){console.error&&console.error('wardrobe 2x',e);}return T.done;});return;}
+  T.done=null;
+  WDH.ctx={w};try{wdHDBuild(w,build,sig,who);}finally{WDH.ctx=null;}
+  // let the layer sheets go (the next look decodes its own again from the files kept in hdNeed)
+  if(!WDH.keep){for(const h of Object.values(HD.spr))if(h.layer&&HD.img[hdSrcOf(h)])hdFree(hdSrcOf(h));wdPhClear();}}
+// ---- friends in 2x: a friend's look is composed while they are on screen (drawPeer is only called for those), and let go a few
+// seconds after they leave it or the world
+function wdHDPeerSeen(look){const nm=peerName(look,'');if(!nm||!nm.startsWith('peer'))return;const P=WDH.peers[nm]||(WDH.peers[nm]={});P.seen=performance.now();
+  const k=lookKey(look);if(P.k===k)return;P.k=k;const w=wdSplit(wdFromLook(look));w.body=bdOf(look);P.w=w;wdHD(w,WD_TOOLS,nm);}
+function wdHDPeerFree(nm){for(const k of [...WDH.sheets.keys()])if(k.startsWith(nm+'|'))WDH.sheets.delete(k);
+  for(const t of WD_TOOLS){delete HD.spr[nm+t];delete HD.img['hd:'+nm+t];delete HD.fist[nm+t];delete HD.lazy[nm+t];}delete WDH.peers[nm];}
+{const _dp=drawPeer;drawPeer=function(x,z,look){try{if(HD.on&&HD.k>1&&look&&typeof look==='object')wdHDPeerSeen(look);}catch(e){}return _dp.apply(this,arguments);};}
+setInterval(()=>{if(!HD.on)return;const now=performance.now();for(const [nm,P] of Object.entries(WDH.peers))if(!(now-(P.seen||0)<3000))wdHDPeerFree(nm);},1000);
+function wdHDBuild(w,tools,sig,who){who=who||'farmer';
+  for(const t of tools){const nm=who+t,hl=wdHDPlan(w,t),key=wdHDKey(who,sig,t,hl);let s=WDH.sheets.get(key);
     if(!s){const rs=new Set();
       for(const L of hl)for(const r of HD.spr[L.hn].rows)if(t?r>=12&&r<16:r>=0&&r<29)rs.add(r);   // a tool's sheet differs from the walk only in its swing rows
       const rows=[...rs].sort((a,b)=>a-b);s={rows};
@@ -423,11 +440,13 @@ function wdHDBuild(w,tools,sig){const bd=wdBodyOf(w);
             for(let q=0;q<4;q++){unweave(out,A4[q],q&1,q>>1);wdComposeRows(w,t,row,row+1,A4[q],F4[q],{src:srcOf(q),lay:(L,li)=>li>bi,q:[q&1,q>>1],anc2:ANC});}}
           else for(let q=0;q<4;q++)wdComposeRows(w,t,row,row+1,A4[q],F4[q],{src:srcOf(q),noFace:true,q:[q&1,q>>1],anc2:ANC});   // (the 1x face's painting, at 1x places, never on a 2x row's phases)
           for(let q=0;q<4;q++){weave(A4[q],out,q&1,q>>1);if(fout)weave(F4[q],fout,q&1,q>>1);}
-          c.getContext('2d').putImageData(out,0,ri*H*2);if(f)f.getContext('2d').putImageData(fout,0,ri*H*2);rowmap[row]=ri;});
+          c.getContext('2d').putImageData(out,0,ri*H*2);if(f)f.getContext('2d').putImageData(fout,0,ri*H*2);rowmap[row]=ri;
+          if(BL)wdFace2(BL,t,row);if(BL&&!t&&row===10)wdFaceScale(BL);if(!WDH.keep)wdPhClear();});   // (the face read while this row's sheets are here; their copies then go)
         s={rows,c,f,rowmap};}
       // the face, read once per row of the body while its sheet is here (the fear face uses it later)
       if(rows.length){const B=wdLayers(w,t).find(L=>L.kind==='base');if(B)for(const row of rows)wdFace2(B,t,row);if(B&&!t)wdFaceScale(B);}
-      WDH.sheets.set(key,s);while(WDH.sheets.size>WD_TOOLS.length)WDH.sheets.delete(WDH.sheets.keys().next().value);}
+      // one look kept per player: this one's other looks go
+      WDH.sheets.set(key,s);for(const k of [...WDH.sheets.keys()])if(k.startsWith(who+'|')&&!k.startsWith(who+'|'+sig+'|'))WDH.sheets.delete(k);}
     if(!s.c){delete HD.spr[nm];delete HD.fist[nm];continue;}
     HD.img['hd:'+nm]=s.c;HD.spr[nm]={src:'hd:'+nm,fw:WD_FW*2,fh:WD_FH*2,rows:s.rows,row0:0,rowmap:s.rowmap};if(s.f)HD.fist[nm]={c:s.f,rowmap:s.rowmap};else delete HD.fist[nm];}}
 // the old entry point (another look into the shared farmer sheets), kept for anything that still calls it

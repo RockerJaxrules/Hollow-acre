@@ -208,23 +208,40 @@ The player isn't one sheet. The game builds it from layers (`pl_base`, `pl_top_s
 ### Loading on demand
 
 At boot only `spr/hd/index.json` is read (and the icons, which are small). A sheet is fetched and decoded only when needed:
-- **The player's layers**, when a look is composed: that look's own layers, the body's sheet (`_f`) or the plain one,
-  every tool. They are let go as soon as the look is built, and only the composed sheets are kept. The small PNG files are
-  kept, so the next look decodes them again without a download.
+- **The player's layers**, when a look is composed: that look's own layers, and the body's sheet (`_f`) or the plain one.
+  - They are let go as soon as the look is built, and only the composed sheets are kept.
+  - The small PNG files are kept, so the next look decodes them again without a download.
+  - The walking sheet is built at once. A tool's swing sheet is built the first time that tool is drawn; its 1x sheet is
+    drawn until then (a frame or two), so nothing blanks.
+- **Friends in multiplayer** get the same treatment while they are on screen. A friend's look is composed in 2x the first
+  time they are drawn, from the look their game sends, body included. Their tools are built on first use too. A friend
+  is let go 3 s after they leave the screen or the world.
 - **Any other 2x sprite**, the first time it is drawn. It is let go after 30 s unseen.
 - While a look's sheets load, it is drawn from its 1x sheets, so it never blanks.
 - A sheet that fails to load stays 1x.
-- Friends in multiplayer are drawn from 1x sheets (`peerSprite`), so their looks load no 2x sheets.
+- **Packed layers.** `hd_index.py` also writes each player layer's packed copy, `spr/hd/pack/<name>.png`. Each row's
+  frames are cropped to the box all of them fit in and laid side by side, then the rows are stacked. The box of each row
+  goes in the index (`pack.box`: x, y, w, h and the row's place in the pack).
+  - The game loads the packed copy and puts each row back together while composing, one row at a time, letting the
+    composer's copies go after each row.
+  - Artists keep drawing and installing full sheets; never edit `pack/`. Run `hd_index.py` after any change and commit
+    `pack/` with the sheets. An index without packs still works: the game then loads the full sheets.
 
 Measured with `memhd.js` (a new game, with hair batch 1 installed: 106 sheets listed):
 
-| `?hd=1`, phone and desktop alike | Before (all at boot) | On demand |
-|---|---|---|
-| 2x art downloaded | 1.9 MB, 106 sheets | 0.4 MB, 24 sheets (the look's 15 and 9 icons) |
-| 2x sheets held decoded | 396 MB | 0.1 MB (the icons); 46 MB at most for a moment while composing |
-| The player's composed sheets | 29 MB | 29 MB |
-| The composer's working copies | 19 MB | 0 (let go with the sheets) |
-| Renderer memory over 2x off (PSS) | about +140 MB | within noise (+3 to 8 MB) |
+| `?hd=1`, phone and desktop alike | Before (all at boot, 106 listed) | On demand (106 listed) | + tools on first use, packed layers (186 listed) |
+|---|---|---|---|
+| 2x art downloaded | 1.9 MB, 106 files | 0.4 MB, 24 files | 0.1 MB, 11 files (the look's 2 and 9 icons) |
+| 2x sheets held decoded | 396 MB | 0.1 MB (the icons) | 0.1 MB |
+| Peak while composing | (all of it) | 46 MB of sheets, plus row copies | 5.9 MB of sheets, plus 1.7 MB of row copies |
+| The player's composed sheets | 29 MB | 29 MB | 12.2 MB (15.6 MB once a tool is used) |
+| The composer's working copies | 19 MB | 0 (let go with the sheets) | 0 |
+| Renderer memory over 2x off (PSS) | about +140 MB | within noise (+3 to 8 MB) | within noise |
+
+- With three friends on screen (`test_peers2x.js`: three looks, both bodies, 2x hair), the composed sheets are 52 MB:
+  about 12 MB per friend.
+- The peak while composing them is 10.5 MB of sheets plus 2.5 MB of row copies.
+- When they leave the screen, it goes back to 15.6 MB.
 
 Each hair style adds 8 sheets to the list and costs nothing until a look wears it. 41 styles plus clothes stay at about
 the same boot cost.
@@ -244,11 +261,11 @@ A full player sheet is 864x3712 (12.8 MB decoded) and a tool sheet 864x512 (1.8 
 - Cropping each frame to its drawn box saves about 90%.
 - With loading on demand, all of this only changes the brief peak while a look is composed (46 MB now; about 110 MB once a
   look wears six 2x layers) and the decode time. It doesn't change what is held.
-- **Proposal, not done:** keep drawing full-layout sheets (simplest for artists and their tools), and have `hd_index.py`
-  pack each into a cropped atlas plus per-frame offsets that the game unpacks while composing. That cuts the peak to about
-  15 MB and the decode time by about 10 times.
-- The 29 MB of composed sheets could drop by about 16 MB by composing a tool's swing rows only when that tool is first
-  used.
+- **Done since:**
+  - the packed layers (above), with one crop box per row rather than per frame;
+  - tool sheets built on first use.
+- Packed, the 177 player layers listed decode to 113 MB in all, against 778 MB as full sheets: a hair sheet is 360x1087
+  instead of 864x3712. A look only ever decodes its own.
 - Measured with `perf.js`: headless Chromium, which has no GPU, so every canvas pass is drawn by the CPU. Each figure is
   the mean frame time (fps), standing on the farm for 5 s.
 

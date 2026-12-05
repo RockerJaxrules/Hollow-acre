@@ -18,12 +18,12 @@ let fails=0;const ok=(name,c,info)=>{if(!c)fails++;console.log((c?'PASS ':'FAIL 
   await pg.waitForFunction(()=>__game.ev('!!(HD.spr.farmer&&HD.spr.pl_base&&HD.spr.pl_base_f&&HD.spr.pl_toolf_hoe)'),null,{timeout:30000}).catch(()=>{});
   const ev=c=>pg.evaluate(c=>__game.ev(c),c);
   // ---- a female sheet for any layer, with the plain one (or the 1x art doubled) for the male body
-  let r=await ev(`(async()=>{await hdNeed([HD.spr.pl_toolf_hoe.src]);const MK='#0a8f3c',mk=(n,from)=>{const c=document.createElement('canvas');if(from){const h=HD.spr[from],im=HD.img[h.src];c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);HD.spr[n]=Object.assign({},h,{src:'t:'+n});}
-      else{const m=SPR[n.slice(0,-2)],im=IMG[m.src];c.width=im.width*2;c.height=im.height*2;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0,c.width,c.height);const rows=[...Array(29).keys()],rm={};rows.forEach(r=>rm[r]=r);HD.spr[n]={src:'t:'+n,fw:96,fh:128,rows,row0:0,rowmap:rm};}
+  let r=await ev(`(async()=>{await hdNeed([HD.spr.pl_toolf_hoe.src]);const MK='#0a8f3c',mk=(n,from)=>{const c=document.createElement('canvas');if(from){const h=HD.spr[from],im=HD.img[h.src];c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);HD.spr[n]=Object.assign({},h,{src:'t:'+n,layer:false,pack:null});}   /* (made here, so not one the composer lets go) */
+      else{const m=SPR[n.slice(0,-2)],im=IMG[m.src];c.width=im.width*2;c.height=im.height*2;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0,c.width,c.height);const rows=[...Array(29).keys()],rm={};rows.forEach(r=>rm[r]=r);HD.spr[n]={src:'t:'+n,fw:96,fh:128,rows,row0:0,rowmap:rm,layer:false};}
       const g=c.getContext('2d');g.fillStyle=MK;const h=HD.spr[n];for(const r of h.rows)for(let f=0;f<9;f++)g.fillRect(f*96+2,(r-h.row0)*128+2,4,4);HD.img['t:'+n]=c;};
     mk('pl_hair_short_f');mk('pl_toolf_hoe_f','pl_toolf_hoe');
     const count=c=>{if(!c)return -1;const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i+3]===255&&d[i]===10&&d[i+1]===143&&d[i+2]===60)n++;return n;};
-    const out={};for(const b of ['f','m']){S.look.body=b;applyLook();await wdHDReady();out[b]={hair:count(HD.img['hd:farmer']),fist:count(HD.fist.farmer_hoe&&HD.fist.farmer_hoe.c)};}
+    const out={};for(const b of ['f','m']){S.look.body=b;applyLook();await wdHDReady();wdHD(S.look.w,['_hoe'],'farmer',true);await wdHDReady();out[b]={hair:count(HD.img['hd:farmer']),fist:count(HD.fist.farmer_hoe&&HD.fist.farmer_hoe.c)};}
     delete HD.spr.pl_hair_short_f;delete HD.spr.pl_toolf_hoe_f;S.look.body='m';applyLook();await wdHDReady();return out;})()`);
   ok('a layer\'s _f sheet is drawn for Female, the plain sheet for Male (hair)',r.f.hair>0&&r.m.hair===0,r);
   ok('the fists\' _f sheet (pl_toolf_hoe_f) is drawn for Female, pl_toolf_hoe for Male',r.f.fist>0&&r.m.fist===0,r);
@@ -32,7 +32,7 @@ let fails=0;const ok=(name,c,info)=>{if(!c)fails++;console.log((c?'PASS ':'FAIL 
     const res={checked:0,bad:[],lips:lip&&lip.id};
     const sheets=t=>{const h=HD.spr['farmer'+t],c=HD.img['hd:farmer'+t];return c?c.getContext('2d').getImageData(0,0,c.width,c.height):null;};
     for(const bd of ['m','f']){S.look.body=bd;for(const t of ['','_hoe','_can','_pick','_axe','_rod']){
-      delete w.it.brows;delete w.it.lips;applyLook([t]);await wdHDReady();const A0=sheets(t);w.it.brows='arched';if(lip)w.it.lips=lip.id;applyLook([t]);await wdHDReady();const A1=sheets(t);delete w.it.brows;delete w.it.lips;
+      delete w.it.brows;delete w.it.lips;applyLook([t]);await wdHDReady();wdHD(w,[t],'farmer',true);await wdHDReady();const A0=sheets(t);w.it.brows='arched';if(lip)w.it.lips=lip.id;applyLook([t]);await wdHDReady();wdHD(w,[t],'farmer',true);await wdHDReady();const A1=sheets(t);delete w.it.brows;delete w.it.lips;
       if(!A0||!A1)continue;const h=HD.spr['farmer'+t],Wd=A0.width,base=wdLayers(w,t).find(L=>L.kind==='base');
       for(const row of h.rows){const dir=WD_ROWDIR[row];if(!dir||dir==='N'||row===20)continue;   /* (hurt: the forearms come up over the face) */const F=wdFace2(base,t,row);
         for(let col=0;col<9;col++){const A=wdAnchor(t,row,col);if(!A||(A[2]&6))continue;const Fc=F[col];if(!Fc||!Fc.e2)continue;const e=Fc.e2,m=Fc.m2,y0=h.rowmap[row]*128;
