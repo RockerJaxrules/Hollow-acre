@@ -269,6 +269,29 @@ The sample draws the walk's 4 key poses (contact, passing, contact, passing). Th
 - The game's 2x sheets go in `spr/hd/<name>.png`, each exactly twice its 1x sheet. `hd_index.py` checks them (owned by
   the engine work).
 
+## 10b. Notes after the lock (round 2b critic, 6.5/10, Dec 5)
+
+The standard is locked. These fixes from the last critic run are part of it:
+
+- **Male head from the front:** the skull is at most 24-25 px wide, clearly narrower than the 32 px shoulders. The jaw
+  tapers to a 10 px chin, and 2-3 px of shaded neck show under it.
+- **Stubble is a beard option** (its own layer), never part of the base body. When drawn, it is a 2 px band along the
+  jaw. Side on, it must not merge with the cheek shadow into one patch, which reads as a muzzle or bruise.
+- **Cloth has form:** a tee or jeans needs folds and seams (a waistband crease, a pull from the shoulders, a crease at the
+  knee), not one tone plus a side shade.
+- **Adult arms reach mid-thigh.** In the game the hands hang at twice today's hand points (row about 100), so tools and
+  the 1x layers still meet them. Arms hang close to the body; they are not sticks held away from it.
+- **Night, from behind too:** hair and the top it touches stay two value steps apart in the back view (the bob and the
+  plaid merged there in round 2b).
+- **Cleavage line:** 1 px in the skin's mid step, about 4 px long, with no fork. A dark mark that splits reads as a "Y"
+  at 3x.
+- **Game sheets are posed from today's sheets** (`pose1x.py`): the 1x base paints its joints in their own slots (hand,
+  wrist, knee, shin, ankle), so every 2x frame takes its pose from the 1x frame.
+  - At body level, hands and feet land on twice the 1x points.
+  - A hand at or above the 1x chin is mapped into the adult head's space.
+  - Sitting drops the adult hips to today's seat.
+  - A crouch leans the torso over the hips.
+
 ## 11. Critic checklist (score each 0-2, total out of 20, then the 0-10 overall)
 
 1. Detail: reads as twice today's density without noise; texture only where a material is read.

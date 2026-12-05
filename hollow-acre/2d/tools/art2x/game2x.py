@@ -1,0 +1,356 @@
+"""The player's 2x BASE BODY layers for the game (phase 1a): female and male, every clip and facing of today's sheets, in
+the slot base colours so skin tone and recolouring keep working.
+
+Motion: every frame is posed from today's 1x frame (pose1x.py) so frame counts, timing and poses stay exactly as they are:
+  - hands and feet at body level land on twice their 1x points (tools, the ground and the 1x layers still meet them);
+  - a hand raised to the head is mapped into the adult head's space (the 2x head is smaller and higher);
+  - the head and torso move by twice their 1x offsets (bob, crouch, flinch); arms and legs are two-bone limbs.
+Drawing: the art standard (STANDARD.md) through player2x's renderer: one top-left light, volumes, ramps, clean clusters.
+
+  python3 game2x.py [f|m] [--rows 8,9,10,11]     -> game/pl_base_{f,m}[_tool].png
+  python3 game2x.py install                         -> spr/hd/ (male = pl_base, female = pl_basef: see the notes)
+"""
+import os, sys, json
+import numpy as np
+from PIL import Image
+import player2x as X2
+from player2x import (H, W, PX, PY, poly_mask, ell_mask, cap_mask, seg_param, n_ell, n_cap, n_dome, n_limb, Part, render, hx, RAMPS,
+                      MAT_ID, MAT_NAME, FACE, CAP)
+import pose1x
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+GAME = os.path.join(HERE, 'game')
+TOOLS = ['axe', 'can', 'hoe', 'pick', 'rod']
+TOOLROW = False
+
+# ---------------------------------------------------------------- slot palettes (the character maker recolours these exactly)
+S = pose1x.SLOTS
+def slot_ramp(s):
+    f, o = S[s]['fill'], S[s]['out']
+    # standard steps -> slot steps: deep->shadow, shadow->mid, base->base, light->light, highlight->light
+    return [o[3], f[1], f[2], f[3], f[4], f[4]], [o[3], o[1], o[2], o[3], o[4], o[4]]
+SLOT_OUT = {}
+for s in ('skin', 'hand', 'wrist', 'ankle', 'shin', 'knee'):
+    r, o = slot_ramp(s); RAMPS[('skin_s' if s == 'skin' else 'skin_' + s)] = r
+# the base's plain tee and shorts: today's fixed greys (not a slot)
+RAMPS['undl'] = ['#22181a', '#5a5652', '#7c7872', '#a09c94', '#bebab2', '#bebab2']
+for k in list(RAMPS):
+    if k not in MAT_ID: MAT_ID[k] = len(MAT_NAME); MAT_NAME.append(k)
+for k in ('skin_s', 'skin_hand', 'skin_wrist', 'skin_ankle', 'skin_shin', 'skin_knee', 'undl'): CAP[k] = 4
+X2.MINCL.update({k: 5 for k in ('skin_s', 'skin_hand', 'skin_wrist', 'skin_ankle', 'skin_shin', 'skin_knee')})
+X2.MINCL.update({'skin_hand': 3, 'skin_wrist': 3, 'skin_knee': 3, 'skin_ankle': 3})   # small joint bands
+# face colours: brows and iris in their slots, lash/sclera/glint fixed (as today), lips in the skin slot
+e = S['eye']['fill']; b = S['brow']['fill']; sk = S['skin']['fill']
+FACE.update({'L': '#201918', 'l': b[1], 'W': '#eeeae2', 'w': '#c8c0b4', 'P': e[0], 'G': '#ffffff',
+             'f1': e[1], 'f2': e[3], 'f3': e[4], 'm1': e[1], 'm2': e[3], 'm3': e[4], 'r': sk[1], 'R': sk[2]})
+
+# ---------------------------------------------------------------- body geometry (shared with player2x's sample)
+HEAD = {'f': X2.HEAD_F['f'],
+        'm': [(32.6, 0), (33, 3.5), (34, 6.1), (35, 7.9), (36, 9.1), (38, 10.6), (40, 11.5), (42, 12.0), (44, 12.2), (46, 12.2), (48, 12.1),
+              (50, 11.9), (52, 11.6), (54, 11.3), (56, 11.0), (58, 10.5), (59.5, 9.8), (60.8, 8.7), (62, 7.4), (63, 6.2), (63.8, 5.3),
+              (64.4, 4.9), (64.8, 3.0)]}
+HEAD_UP = {'f': 0, 'm': -2}
+TORSO_F = {'f': [(8.0, 64.6), (11.6, 65.8), (13.2, 67.6), (13.0, 70), (12.4, 73), (11.8, 76), (10.2, 79), (9.8, 81), (10.8, 84), (12.6, 87), (13.4, 89.6), (13.4, 92.4)],
+           'm': [(9.2, 64.6), (14.0, 65.6), (15.8, 67.6), (15.6, 70.5), (14.8, 74), (13.8, 78), (12.8, 81), (12.6, 85), (12.6, 92.4)]}
+TORSO_S = {'f': [(43, 65), (51.5, 64.6), (54.6, 66.6), (55.6, 71), (54.8, 77), (54, 82), (55.8, 86.5), (56, 92.4), (41.6, 92.4), (41.8, 87),
+                 (42.6, 83), (42.4, 80.6), (40.6, 79.6), (38.8, 78.2), (37.8, 75.8), (38.1, 73.2), (39.4, 70.4), (41.4, 67.4)],
+           'm': [(42.4, 65), (52, 64.6), (55.6, 66.6), (56.4, 72), (55.2, 79), (54.6, 85), (55.2, 92.4), (41.6, 92.4), (41.8, 86), (41.2, 79),
+                 (40.6, 72), (41.2, 67.4)]}
+HEAD_S = {'f': [(48, 32.6), (54.6, 33.4), (59.4, 36), (62.2, 40), (63.2, 45), (62.8, 50), (61.4, 54.4), (58.6, 58.2), (55, 60.6), (50.6, 62.4),
+                (46, 63.4), (42.4, 63.8), (40.6, 63.1), (39.8, 61.8), (40.0, 60.4), (39.4, 59.4), (39.0, 58.3), (39.4, 57.3), (38.8, 56.3),
+                (37.6, 55.3), (36.4, 54.0), (36.9, 52.4), (37.7, 51.0), (37.6, 49.2), (37.4, 47.0), (37.9, 43.0), (40.0, 38.2), (43.4, 34.6)],
+          'm': [(48, 32.6), (54.2, 33.4), (58.8, 36), (61.6, 40), (62.6, 45), (62.2, 50), (61.0, 54.6), (59.0, 58.6), (56, 61.4), (51, 63.4),
+                (46, 64.2), (42.4, 64.4), (40.4, 63.8), (39.6, 62.4), (39.8, 60.8), (39.2, 59.8), (38.9, 58.6), (39.3, 57.6), (38.6, 56.6),
+                (37.4, 55.6), (36.2, 54.2), (36.8, 52.6), (37.6, 51.2), (37.4, 49.4), (37.0, 46.8), (37.6, 43.0), (39.8, 38.2), (43.4, 34.6)]}
+ARM = {'f': dict(sh_x=13.2, r=(2.8, 2.3), L1=13.6, L2=12.6), 'm': dict(sh_x=15.6, r=(3.2, 2.7), L1=14.0, L2=13.0)}
+LEG = {'f': dict(x=5.6, thigh=5.2, shin=3.4, L1=14.2, L2=13.9), 'm': dict(x=6.0, thigh=5.0, shin=3.8, L1=14.2, L2=13.9)}
+HIP_Y = 87.5
+REF = {}   # 1x idle reference per facing (frame 0 of the idle rows)
+
+def two_bone(a, t, L1, L2, bend):
+    """joint between a and t; bend +1/-1 picks the side (screen: +1 = the joint goes clockwise of a->t)"""
+    dx, dy = t[0] - a[0], t[1] - a[1]; D = max(1e-3, np.hypot(dx, dy))
+    if D >= L1 + L2 - 0.05:   # out of reach: straight, scaled to reach
+        k = L1 / (L1 + L2); return (a[0] + dx * k, a[1] + dy * k)
+    D2 = max(D, abs(L1 - L2) + 0.05)
+    p = (L1 * L1 - L2 * L2 + D2 * D2) / (2 * D2); h = np.sqrt(max(0, L1 * L1 - p * p))
+    mx, my = a[0] + p * dx / D, a[1] + p * dy / D
+    return (mx - bend * h * dy / D, my + bend * h * dx / D)
+
+def map_target(pt, P, ref, fac, body, hy, dxh, dyh):
+    """a 1x hand/wrist point -> 2x: exact 2x at body level, head-relative near the head, blended across the neck"""
+    x1, y1 = pt
+    ex = (2 * x1, 2 * y1)
+    # 1x head: top..torso_top, half width ~9.5 around head_cx
+    ht, tt = P['top'], P.get('torso_top', P['top'] + 20)
+    u = (x1 - P['head_cx']) / 9.5; v = min(1.05, (y1 - ht) / max(1, (tt - ht)))
+    cx2 = 48 + dxh
+    hd = (cx2 + u * 13.0, 33 + hy + dyh + v * 31.0)
+    if y1 >= tt + 5: return ex
+    if y1 <= tt + 1: return hd   # at or above the 1x chin: the hand is at the face (a chibi chin sits at chest height)
+    k = (y1 - (tt + 1)) / 4.0
+    return (hd[0] * (1 - k) + ex[0] * k, hd[1] * (1 - k) + ex[1] * k)
+
+class Fig2(X2.Fig):
+    pass
+
+def leg_mats(F, h0, k0, a0, fall):
+    """materials along a leg: grey shorts to above the knee, then the knee, shin and ankle slots (as today's base)"""
+    skin = F.skin
+    def f(m):
+        t1, _, _ = seg_param(h0, k0); t2, _, _ = seg_param(k0, a0)
+        L1 = np.hypot(k0[0] - h0[0], k0[1] - h0[1]); L2 = np.hypot(a0[0] - k0[0], a0[1] - k0[1])
+        d1 = np.hypot(PX - (h0[0] + t1 * (k0[0] - h0[0])), PY - (h0[1] + t1 * (k0[1] - h0[1])))
+        d2 = np.hypot(PX - (k0[0] + t2 * (a0[0] - k0[0])), PY - (k0[1] + t2 * (a0[1] - k0[1])))
+        s = np.where(d1 <= d2, t1 * L1, L1 + t2 * L2)
+        out = np.where(m, MAT_ID['undl'], -1)
+        out = np.where(m & (s > L1 - 2.6), MAT_ID['skin_knee'], out)
+        out = np.where(m & (s > L1 + 2.4), MAT_ID['skin_shin'], out)
+        out = np.where(m & (s > L1 + L2 - 3.8), MAT_ID['skin_ankle'], out)
+        return out
+    return f
+
+def arm_mats(S0, E0, W0):
+    def f(m):
+        t2, _, _ = seg_param(E0, W0); t1, _, _ = seg_param(S0, E0)
+        d1 = np.hypot(PX - (S0[0] + t1 * (E0[0] - S0[0])), PY - (S0[1] + t1 * (E0[1] - S0[1])))
+        d2 = np.hypot(PX - (E0[0] + t2 * (W0[0] - E0[0])), PY - (E0[1] + t2 * (W0[1] - E0[1])))
+        on_fore = d2 < d1
+        out = np.where(m, MAT_ID['skin_s'], -1)
+        out = np.where(m & ~on_fore & (t1 < 0.36), MAT_ID['undl'], out)          # the tee's short sleeve
+        out = np.where(m & on_fore & (t2 > 0.74), MAT_ID['skin_wrist'], out)
+        return out
+    return f
+
+def build(body, fac, P, ref, tool_row=False):
+    global TOOLROW
+    TOOLROW = tool_row
+    """one posed 2x frame"""
+    F = X2.Fig(body, fac, ('idle', 0), X2.OUTFITS['base_' + body], None)
+    F.skin = 'skin_s'; F.hy = HEAD_UP[body]
+    mir = fac == 'E'; F.mir = mir
+    side = fac in ('W', 'E')
+    Xf = (lambda x: W - x) if mir else (lambda x: x)
+    dyh = 2 * (P['top'] - ref['top']); dyt = 2 * (P.get('torso_top', ref['torso_top']) - ref['torso_top'])
+    dxh = 2 * (P['head_cx'] - ref['head_cx']); dxt = 2 * (P.get('torso_cx', ref['torso_cx']) - ref['torso_cx'])
+    hy = F.hy
+    if P.get('clip') == 'sit':   # adult legs are longer than today's: the seat stays, so the hips drop to it
+        drop = max(0.0, 2 * P.get('torso_bot', ref['torso_bot']) + 1 - 5 - (HIP_Y + dyt)); dyt += drop; dyh += drop
+    lean = dxh / max(20.0, HIP_Y + dyt - 45) if side else 0.0   # crouching forward: the torso shears over the hips
+    # ---- head
+    if not side:
+        prof = HEAD[body]
+        pts = [(48 - hw + dxh, y + hy + dyh) for y, hw in prof] + [(48 + hw + dxh, y + hy + dyh) for y, hw in prof[::-1]]
+        hm = poly_mask(pts)
+        nrm = n_ell(48 + 2 + dxh, 47 + hy + dyh, 17, 21, 0.45) if fac == 'S' else n_ell(45 + dxh, 40 + hy + dyh, 15, 18, 0.55)
+        F.add('head', hm, 'skin_s', nrm, 50, contour=2, bias=0.04)
+        ex = max(hw for _, hw in prof)
+        for sgn in (-1, 1):
+            em = ell_mask(48 + dxh + sgn * ex, 49.6 + hy + dyh, 1.9, 3.3) & ~hm
+            F.add('ear', em, 'skin_s', n_ell(48 + dxh + sgn * (ex - 0.6), 49.4 + hy + dyh, 2.4, 3.4, 0.6), 49, contour=0)
+    else:
+        pts = [(Xf(x + (dxh if not mir else -dxh)), y + hy + dyh) for x, y in HEAD_S[body]]
+        hm = poly_mask(pts)
+        F.add('head', hm, 'skin_s', n_ell(Xf(45) + (dxh), 47 + hy + dyh, 17, 21, 0.4), 50, contour=2, bias=0.06)
+        F.add('ear', ell_mask(Xf(51.4) + dxh, 49.6 + hy + dyh, 2.2, 3.3), 'skin_s', n_ell(Xf(51.0) + dxh, 49.2 + hy + dyh, 2.6, 3.6, 0.7), 51, contour=0)
+    F.headmask = hm
+    # ---- neck (between the head and the torso, whatever the bob)
+    ncx = 48 + (dxh + dxt) / 2 if not side else Xf(48.5) + (dxh + lean * (HIP_Y - 64)) / 2
+    nw = (3.9 if body == 'f' else 5.0) + (0.6 if side else 0)
+    nm = poly_mask([(ncx - nw, 57 + dyh + hy), (ncx + nw, 57 + dyh + hy), (ncx + nw + 0.4, 67 + dyt), (ncx - nw - 0.4, 67 + dyt)])
+    F.add('neck', nm, 'skin_s', n_cap((ncx, 57 + dyh), (ncx, 67 + dyt), nw + 0.4, nw + 0.4, 0.6), 30, contour=0, bias=-0.3)
+    # ---- torso (plain grey tee and shorts)
+    if not side:
+        tp = TORSO_F[body]
+        tm = poly_mask([(48 - a + dxt, y + dyt) for a, y in tp] + [(48 + a + dxt, y + dyt) for a, y in tp[::-1]])
+    else:
+        tm = poly_mask([(Xf(x) + dxt * 0 + lean * (HIP_Y - y), y + dyt) for x, y in TORSO_S[body]])
+    neckline = None
+    if fac == 'S': neckline = poly_mask([(48 + dxt - 5, 64.2 + dyt), (48 + dxt + 5, 64.2 + dyt), (48 + dxt + 2.8, 67.4 + dyt), (48 + dxt - 2.8, 67.4 + dyt)])
+    def tmat(m, nl=neckline):
+        out = np.where(m, MAT_ID['undl'], -1)
+        if nl is not None: out = np.where(m & nl, MAT_ID['skin_s'], out)
+        return out
+    # cloth folds: a soft pull from the shoulders and a crease at the waistband, locked to the torso
+    fold = np.zeros((H, W), int)
+    wb = tm & (PY >= 84 + dyt) & (PY < 85.2 + dyt); fold[wb] = -1
+    F.add('torso', tm, tmat, n_dome(tm, R=7, f=0.55), 40, contour=1, pattern=fold)
+    if body == 'f' and fac == 'S':
+        tn = n_dome(tm, R=7, f=0.55); tn = tn / np.maximum(1e-6, np.linalg.norm(tn, axis=0))
+        for sgn in (-1, 1):
+            bx, by = 48 + dxt + sgn * 5.2, 74.4 + dyt
+            bm = (ell_mask(bx, by, 5.8, 4.3) | ell_mask(bx - sgn * 0.5, by - 2.2, 5.0, 3.2)) & tm
+            nb = n_ell(bx, by - 1.0, 6.0, 5.4, 0.75); nb = nb / np.maximum(1e-6, np.linalg.norm(nb, axis=0))
+            F.add('bust', bm, 'undl', 0.72 * nb + 0.28 * tn, 41, contour=0)
+        F.casts.append((('bust',), 0, 1, ('torso',), 1))
+    # ---- legs
+    lg = LEG[body]
+    ank = sorted(P['ankle'], key=lambda d: d['x'])
+    if len(ank) > 2:   # a leg crossing in front can cut the other ankle in two: keep the grounded one and the farthest other
+        lo = max(ank, key=lambda d: (d['y'], d['n'])); rest = [d for d in ank if d is not lo]
+        ank = sorted([lo, max(rest, key=lambda d: abs(d['x'] - lo['x']) + 0.1 * d['n'])], key=lambda d: d['x'])
+    # split a joined front pair at the axis
+    if not side and len(ank) == 1 and ank[0]['x1'] - ank[0]['x0'] > 6:
+        a0 = ank[0]; ank = [dict(a0, x=(a0['x0'] + a0['x'] - 0.5) / 2 + 0.25), dict(a0, x=(a0['x1'] + a0['x'] + 0.5) / 2 + 0.25)]
+    if side:
+        hips = {'far': (Xf(50.2), HIP_Y + dyt), 'near': (Xf(48.6), HIP_Y + dyt)}
+        # near leg = the brighter ankle (today's far leg is a step darker)
+        if len(ank) >= 2:
+            near = max(ank, key=lambda d: d['lum']); far = min(ank, key=lambda d: d['lum'])
+            tgt = {'near': (2 * near['x'], 2 * near['y'] + 0.5), 'far': (2 * far['x'], 2 * far['y'] + 0.5)}
+        elif len(ank) == 1:
+            t = (2 * ank[0]['x'], 2 * ank[0]['y'] + 0.5); tgt = {'near': t, 'far': (t[0] + (1.6 if not mir else -1.6), t[1])}
+        else:
+            tgt = {'near': (hips['near'][0], 114.5), 'far': (hips['far'][0], 114.5)}
+        fwd = -1 if not mir else 1
+        for which, z, sh in (('far', 18, -1), ('near', 22, 0)):
+            h0 = hips[which]; a0 = tgt[which]
+            k0 = two_bone(h0, a0, lg['L1'], lg['L2'], bend=-fwd)
+            th, sn = lg['thigh'] - 0.4, lg['shin']
+            lm = cap_mask(h0, k0, th, th - 0.8) | cap_mask(k0, a0, sn, sn - 0.6)
+            F.add('leg_' + which, lm, leg_mats(F, h0, k0, a0, fwd), n_limb([h0, k0, a0], [th, th - 0.8, sn - 0.6], 0.8), z, contour=1, shift=sh)
+            foot(F, a0, h0, fwd, z + 1, sh, side=True)
+    else:
+        sgns = (-1, 1)
+        for i, sgn in enumerate(sgns):
+            h0 = (48 + dxt + sgn * lg['x'], HIP_Y + dyt)
+            a0 = (2 * ank[i]['x'], 2 * ank[i]['y'] + 0.5) if i < len(ank) else (48 + sgn * (lg['x'] + 0.5), 114.5)
+            squat = np.hypot(a0[0] - h0[0], a0[1] - h0[1]) < lg['L1'] + lg['L2'] - 6 and P.get('clip') != 'sit'
+            k0 = two_bone(h0, a0, lg['L1'], lg['L2'], bend=-sgn) if squat else ((h0[0] + a0[0]) / 2 + sgn * 0.6, (h0[1] + a0[1]) / 2)
+            lm = cap_mask(h0, k0, lg['thigh'], lg['thigh'] - 0.8) | cap_mask(k0, a0, lg['shin'] + 0.3, lg['shin'] - 0.5)
+            F.add('leg', lm, leg_mats(F, h0, k0, a0, 0), n_limb([h0, k0, a0], [lg['thigh'], lg['thigh'] - 0.8, lg['shin'] - 0.5], 0.8), 20 + i, contour=1)
+            foot(F, a0, h0, sgn, 25, 0, side=False, back=(fac == 'N'))
+    # ---- arms
+    ar = ARM[body]
+    hands = sorted(P['hand'], key=lambda d: d['x']); wrs = sorted(P['wrist'], key=lambda d: d['x'])
+    pts1 = [((d['x'], d['y']), d['lum'], 'hand') for d in hands]
+    if len(pts1) < 2:   # a hand behind the head or body: use its wrist
+        for d in wrs:
+            if all(abs(d['x'] - q[0][0]) > 3 for q in pts1): pts1.append(((d['x'], d['y']), d['lum'], 'wrist'))
+    pts1 = sorted(pts1, key=lambda q: q[0][0])
+    if side:
+        sh = {'far': (Xf(50.4) + lean * (HIP_Y - 67.8), 67.8 + dyt), 'near': (Xf(48.8) + lean * (HIP_Y - 67.8), 67.8 + dyt)}
+        if len(pts1) >= 2:
+            nr = max(pts1, key=lambda q: q[1]); fr = min(pts1, key=lambda q: q[1])
+            if nr is fr: fr = pts1[0] if pts1[1] is nr else pts1[1]
+            tg = {'near': nr, 'far': fr}
+        elif len(pts1) == 1: tg = {'near': pts1[0], 'far': None}
+        else: tg = {'near': None, 'far': None}
+        fwd = -1 if not mir else 1
+        for which, z, shf in (('far', 15, -1), ('near', 46, 0)):
+            S0 = sh[which]
+            if tg[which] is None:
+                T = (S0[0] + (0.6 if not mir else -0.6), S0[1] + ar['L1'] + ar['L2'] + 2.6)
+            else:
+                T = map_target(tg[which][0], P, ref, fac, body, hy, dxh, dyh)
+                if tg[which][2] == 'wrist': T = (T[0], T[1] + 2.6)
+            arm(F, S0, T, ar, z, shf, elbow=fwd, side=True, name=which, tool=TOOLROW)
+    else:
+        for i, sgn in enumerate((-1, 1)):
+            S0 = (48 + dxt + sgn * ar['sh_x'], 67.8 + dyt)
+            q = None
+            if len(pts1) == 2: q = pts1[i]
+            elif len(pts1) == 1:
+                if (pts1[0][0][0] < 24) == (sgn < 0): q = pts1[0]
+            if q is None: T = (S0[0] + sgn * 1.4, S0[1] + ar['L1'] + ar['L2'] + 2.6); hidden = True
+            else:
+                T = map_target(q[0], P, ref, fac, body, hy, dxh, dyh); hidden = False
+                if q[2] == 'wrist': T = (T[0] + sgn * 0.5, T[1] - 6.0)
+            at_head = q is not None and q[0][1] <= P.get('torso_top', 39) + 1
+            arm(F, S0, T, ar, 52 if (at_head and q[2] == 'hand' and fac == 'S') else 45, 0, elbow=-sgn, side=False, name='a%d' % i,
+                behind_head=(at_head and (q[2] == 'wrist' or fac == 'N')), tool=TOOLROW)
+    F.casts.append((('head', 'ear'), 1 if not mir else -1, 2, ('neck', 'torso', 'bust'), 1))
+    # ---- face
+    if fac != 'N': face(F, body, fac, P, dxh, dyh)
+    return render(F.parts, [(x, y, rows, m) for kind, x, y, rows, m in F.stamps], F.casts)
+
+def arm(F, S0, T, ar, z, sh, elbow, side, name, behind_head=False, tool=False):
+    L1, L2 = ar['L1'], ar['L2']; r0, r1 = ar['r']
+    dx, dy = T[0] - S0[0], T[1] - S0[1]; D = max(1e-3, np.hypot(dx, dy))
+    reach = (L1 + L2 + 2.6) * (1.12 if tool else 1.0)   # a swing never stretches the arm (a tool grip may, a little)
+    if D > reach: T = (S0[0] + dx / D * reach, S0[1] + dy / D * reach); dx, dy = T[0] - S0[0], T[1] - S0[1]; D = reach
+    # the wrist sits 2.6 px back from the hand's centre, along the forearm
+    W0 = (T[0] - dx / D * 2.6, T[1] - dy / D * 2.6)
+    E0 = two_bone(S0, W0, L1, L2, bend=elbow)
+    am = cap_mask(S0, E0, r0 + 0.3, r0) | cap_mask(E0, W0, r0 - 0.2, r1)
+    zz = 49 if behind_head else z
+    F.add('arm_' + name, am, arm_mats(S0, E0, W0), n_limb([S0, E0, W0], [r0 + 0.3, r0, r1], 0.9), zz, contour=1, shift=sh)
+    # the tee's sleeve stands a little off the arm
+    sv = (S0[0] + (E0[0] - S0[0]) * 0.36, S0[1] + (E0[1] - S0[1]) * 0.36)
+    sm = cap_mask(S0, sv, r0 + 1.3, r0 + 1.1)
+    F.add('sleeve_' + name, sm, 'undl', n_cap(S0, sv, r0 + 1.3, r0 + 1.1, 0.9), zz + 0.5, contour=1, shift=sh).nocontour = ('arm_' + name,)
+    hp = F.add('hand_' + name, ell_mask(T[0], T[1], 2.6, 3.1), 'skin_hand', n_ell(T[0], T[1] - 0.4, 2.9, 3.5, 0.9), zz + 1, contour=1, shift=sh)
+    hp.nocontour = ('arm_' + name,)
+    F.casts.append((('arm_' + name, 'hand_' + name), 1, 1, ('torso', 'bust'), 1))
+
+def foot(F, a0, h0, sgn, z, sh, side, back=False):
+    """bare feet (shoes are their own layer): side = heel at the ankle, toes forward; front = a short rounded foot"""
+    ax, ay = a0
+    if side:
+        fwd = sgn
+        lift = 115.0 - ay
+        # the sole lands 9.5 px under the ankle, where today's sole is (1x row 61 = 2x rows 122-123)
+        heel = (ax - fwd * 2.2, ay + 6.6); toe = (ax + fwd * 6.4, ay + 7.4)
+        if lift > 2.5 and (ax - h0[0]) * fwd < 0: heel = (ax - fwd * 2.2, ay + 5.0); toe = (ax + fwd * 4.8, ay + 8.2)
+        elif (ax - h0[0]) * fwd > 6: heel = (ax - fwd * 1.8, ay + 7.0); toe = (ax + fwd * 6.4, ay + 6.0)
+        fm = cap_mask(heel, toe, 2.4, 2.0) | cap_mask((ax, ay + 1.0), (ax - fwd * 0.6, ay + 5.6), 2.6, 2.6)
+        F.add('foot', fm, 'skin_s', n_cap((heel[0], heel[1] - 1.2), (toe[0], toe[1] - 1.2), 3.4, 3.0, 0.9), z, contour=2, shift=sh)
+    else:
+        fm = ell_mask(ax, ay + 6.9, 3.8, 2.6) | cap_mask((ax, ay + 1.0), (ax, ay + 5.6), 2.7, 2.9)
+        F.add('foot', fm, 'skin_s', n_ell(ax, ay + 4.5, 4.4, 5.5, 0.9), z, contour=2)
+
+def face(F, body, fac, P, dxh, dyh):
+    f = body == 'f'; ir = 'f' if f else 'm'; closed = P['eye_px'] == 0
+    m = {'a': ir + '1', 'b': ir + '2', 'c': ir + '3'}
+    tok = lambda rows: [[(m[ch] if ch in m else ch) for ch in r] for r in rows]
+    y0 = int(round(F.hy + dyh)); x0 = int(round(dxh))
+    if fac == 'S':
+        if closed: g = ["......", "......", "LLLLL.", ".LLLL."] if f else ["......", "......", ".LLLL.", "......"]
+        else: g = ["LLLLL.", "LLaPGL", ".WbPbw", "..ccc."] if f else [".LLLL.", ".LaPGL", ".WbPbw", "..ccc."]
+        F.stamps.append(('tok', 39 + x0, 47 + y0, tok(g), False)); F.stamps.append(('tok', 96 - 39 - 6 + x0, 47 + y0, tok(g), True))
+        bL = ["..lll.", ".l...."] if f else [".lllll", "llllll"]
+        by = 44 if f else 43
+        F.stamps.append(('tok', 39 + x0, by + y0, tok(bL), False)); F.stamps.append(('tok', 96 - 39 - 6 + x0, by + y0, tok(bL), True))
+        F.stamps.append(('tok', 48 + x0, 51 + y0, [list(".2"), list(".2"), list("22")], False))
+        F.stamps.append(('tok', 46 + x0, 57 + y0, [list("rrrr")] + ([list(".RR.")] if f else []), False))
+        if not f: F.stamps.append(('tok', 56 + x0, 51 + y0, [list("2."), list("22"), list(".2"), list(".2")], False))
+    else:
+        mir = F.mir
+        def sx(x, w): return (W - x - w) if mir else x
+        g = (["....", "LLLL", "....", "...."] if closed else (["...L", "LLLL", "PaW.", "bcw."] if f else ["....", ".LLL", "PaW.", "bcw."]))
+        F.stamps.append(('tok', sx(38, 4) + x0, 46 + y0, tok(g), mir))
+        br = [".lll"] if f else ["llll", "llll"]
+        F.stamps.append(('tok', sx(38, 4) + x0, 44 + y0 - (1 if not f else 0), [list(r) for r in br], mir))
+        F.stamps.append(('tok', sx(39, 2) + x0, 58 + y0, [list("rr")] + ([list("R.")] if f else []), mir))
+
+# ---------------------------------------------------------------- sheets
+def sheet(body, src='pl_base', row0=0, rows=None):
+    P = pose1x.poses(src, rows=rows, row0=row0)
+    base = pose1x.poses('pl_base', rows={8, 9, 10, 11})
+    ref = {'NWSE'[i]: base[8 + i][0] for i in range(4)}
+    nrows = 29 if row0 == 0 else 4
+    out = Image.new('RGBA', (9 * 96, nrows * 128), (0, 0, 0, 0))
+    for R in sorted(P):
+        clip, fac = pose1x.ROWS[R]
+        for c, p in enumerate(P[R]):
+            if p is None: continue
+            p['clip'] = clip
+            im = build(body, fac, p, ref[fac], tool_row=(row0 == 12 or clip in ('thrust', 'slash')))
+            out.alpha_composite(im, (c * 96, (R - row0) * 128))
+    return out
+
+def main(args):
+    os.makedirs(GAME, exist_ok=True)
+    bodies = [a for a in args if a in ('f', 'm')] or ['f', 'm']
+    rows = None
+    if '--rows' in args: rows = set(int(v) for v in args[args.index('--rows') + 1].split(','))
+    only_tools = '--tools' in args
+    for b in bodies:
+        if not only_tools:
+            sh = sheet(b, rows=rows); sh.save(os.path.join(GAME, f'pl_base_{b}.png')); print('wrote', b)
+        if rows is None or only_tools:
+            for t in TOOLS:
+                sh = sheet(b, 'pl_base_' + t, row0=12); sh.save(os.path.join(GAME, f'pl_base_{b}_{t}.png')); print('wrote', b, t)
+
+if __name__ == '__main__':
+    main(sys.argv[1:])
