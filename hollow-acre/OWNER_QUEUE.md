@@ -80,3 +80,5 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   at the new detail with today's frame counts, timing and poses.
 - On the locked bodies: "Their arms are kind of just nibs" (reopened: adult length, thickness, real hands) and "the tools
   ... need to be resized to match" (tools sized to the 1.75 m adult in the tools phase, with a size-check sheet).
+- Engine risk found: the 2x art is all decoded at boot (hair alone would be about 1.5 GB in memory). Queued: load 2x layers
+  on demand per look, and measure memory and download on phone and desktop before the 2x art ships.
