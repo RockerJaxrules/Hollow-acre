@@ -274,8 +274,8 @@ timed by the tool).
 | walk | stand + 4 | 125 ms (8 fps at walking speed, scaled by speed as today) | contact (body down 2 px, squash), passing (up 2 px, the free foot lifted), contact, passing; arms swing against the legs |
 | run | 6 | 85 ms | a held lean, bigger bounce (3 px), one frame with both feet off the ground, arms pumping |
 | idle | 4 | 300 ms | a breath (chest up 1 px, then the head 1 px a frame later), a blink one loop in three |
-| axe, pick (heavy swing) | 6 | 100, 120, 170, 60, 150, 130 ms | ready, anticipation (drawn back, knees give), wind-up held (behind the back, stretched), strike (fast), impact (crouched, held: the hit frame is 4), follow-through and recover |
-| hoe | 6 | 90, 110, 120, 60, 140, 110 ms | the same shape with a lower arc; hit frame 4 |
+| axe, pick (heavy swing) | 7 | 100, 120, 170, 60, 50, 150, 130 ms | ready, anticipation (drawn back, knees give), wind-up held (behind the back, stretched tall), strike (overhead, fast), an in-between (level, dropping), impact (crouched, held: the hit frame is 5, the head on the next square), follow-through and recover; the whole body carries it |
+| hoe | 7 | 90, 110, 120, 60, 50, 140, 110 ms | the same shape with a lower arc; hit frame 5 |
 | watering can | 5 | 120, 160, 160, 160, 120 ms | tilt, pour (three frames with the water), return; water on frames 1-3 |
 | rod (cast) | 6 | 100, 140, 120, 70, 160, 140 ms | ready, wind back, held, cast forward (fast), follow-through, settle; the line leaves on frame 3 |
 | slash (grab, plant, harvest) | 4 | 90, 110, 110, 90 ms | reach, grab, lift, settle |
@@ -283,8 +283,8 @@ timed by the tool).
 | spellcast | 6 | 110 ms | arms rise, hold, release |
 | sit | 2 | 500 ms | settle, breathing |
 
-The style sample (`style2x.py`) draws the new walk (side, 4 frames at 125 ms) and the new axe swing (side, 6 frames at the
-timings above); the rest are designed when the rollout reaches them. Until the engine's tables change, the game's sheets keep
+The style sample (`style2x.py`) draws the new walk (side, 4 frames at 125 ms, contact frames 2 px down, a slight forward lean) and
+the new axe swing (side, 7 frames at the timings above); the rest are designed when the rollout reaches them. Until the engine's tables change, the game's sheets keep
 today's frame counts (`hd_index.py` checks a 2x sheet against its 1x sheet).
 
 ## 9. Night and lamp light

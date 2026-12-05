@@ -60,7 +60,7 @@ def main(rnd, ref=None):
     up(stack(heads, 6), 4).save(os.path.join(J, 'heads_4x.png'))
     for name in ('m_tee_swept', 'f_plaid_bob'):
         a = Image.open(os.path.join(S2, f'{name}_axe_W_sheet.png')).convert('RGBA')
-        up(label(on_bg(a), 'NEW axe swing W, frames 0-5 (100, 120, 170, 60, 150, 130 ms; the hit is frame 4)'), 2).save(os.path.join(J, f'{name}_axe_W_2x.png'))
+        up(label(on_bg(a), 'NEW axe swing W, frames 0-6 (100, 120, 170, 60, 50, 150, 130 ms; the hit is frame 5; the stump is the next square, for judging)'), 2).save(os.path.join(J, f'{name}_axe_W_2x.png'))
         for g in ('walk_W', 'axe_W'): shutil.copy(os.path.join(S2, f'{name}_{g}.gif'), os.path.join(J, f'NEW_{name}_{g}.gif'))
     lock = os.path.join(HERE, 'judge', '1a_lock')
     for b in ('m', 'f'):
