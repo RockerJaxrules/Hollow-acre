@@ -33,7 +33,7 @@ const n9pGore=()=>window.GORE_TONED?0:window.GORE_EXTREME?2:1;
 const n9pLocal=()=>n9nL(S.room,P.x,P.z);
 // ---------------------------------------------------------------- boarding
 N9P.board=function(o){o=o||{};
-  if(typeof mpOn==='function'&&mpOn()){toast('The night run on the No. 9 is single player for now.',3.4);return false;}
+  if(n9Shared()){toast('The night run on the No. 9 is single player for now.',3.4);return false;}
   if(N9N.on||S.mode!=='play')return false;
   n9nLoad();n9nReset();const sv=n9pSave();
   for(const k in sv.hab){const h=sv.hab[k];sv.hab[k]=[Math.floor((h[0]||0)/2),Math.floor((h[1]||0)/2)];}   // old habits fade: halved each night

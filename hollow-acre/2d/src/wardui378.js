@@ -346,6 +346,10 @@ function wduIdMark(){const r=$('wdRoot');if(!r)return;r.querySelectorAll('.wdId 
 function wduDone(){S.look.name=$('cName').value.trim().slice(0,14);gdSet(S.look.gender,S.look.body);wdSave();wduClose();applyLook();
   if(WDU.edit){S.paused=false;toast('You change in the cabin. The mirror takes a moment to catch up.',2.4);return;}A.init&&A.init();startCine('intro');}
 function wduCancel(){const w=wdDec(WDU.start);if(w){S.look.w=w;wdSync();}if(WDU.id0){S.look.gender=WDU.id0[0];S.look.body=WDU.id0[1];if(!S.look.gender)delete S.look.gender;if(!S.look.body)delete S.look.body;}wduClose();if(WDU.edit)S.paused=false;}
+// Esc closes the wardrobe as its Cancel does, from the name box too (every other panel closes with Esc; the careless-player bot's
+// report). Not the new game's creator, which has no Cancel: there Esc does nothing, as before.
+addEventListener('keydown',e=>{if(e.code!=='Escape'&&e.key!=='Escape')return;const c=$('creator'),b=$('wdCancel');if(!WDU.edit||!c||c.hidden||!b||b.hidden)return;
+  e.preventDefault();e.stopImmediatePropagation();try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur();}catch(x){}wduCancel();},true);
 // while the wardrobe covers the screen the valley behind it is left as it was drawn last (a phone spends its time on the wardrobe)
 if(typeof render==='function'){const _rd=render;render=function(){if(WDU.on&&!$("creator").hidden&&(WDU.frz>3||S.mode==="title"))return;if(WDU.on)WDU.frz=(WDU.frz||0)+1;return _rd.apply(this,arguments);};}
 window.openWardrobe=()=>{S.paused=true;$('bag')&&($('bag').hidden=true);wduOpen(true);};

@@ -54,7 +54,8 @@ addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest
   if(/^Cancel/.test(b.textContent||''))return;   // (on the way to a friend's farm, this button cancels)
   const d=readSave();if(!d)return;e.stopImmediatePropagation();e.preventDefault();
   askFirst(`<b style="color:#ffd27a">Start a new game?</b><br>This will replace your farm (${ngWho(d)}).<br>Continue?`,'Replace it','Cancel',()=>{
-    try{const L=localStorage,cur=L.getItem(SAVE_KEY),m=L.getItem(SAVE_KEY+'_morning');L.setItem(SAVE_PREV(),cur);if(m)L.setItem(SAVE_PREVM(),m);else L.removeItem(SAVE_PREVM());}catch(x){}
+    try{const L=localStorage,cur=L.getItem(SAVE_KEY),m=L.getItem(SAVE_KEY+'_morning');L.setItem(SAVE_PREV(),cur);if(m)L.setItem(SAVE_PREVM(),m);else L.removeItem(SAVE_PREVM());
+      L.removeItem(SAVE_KEY+'|hosting');}catch(x){}   // (the new farm isn't the one that was being hosted)
     ngGo=true;try{b.click();}finally{ngGo=false;}});},true);
 {let p=null,d=null;try{p=localStorage.getItem(SAVE_PREV());d=p?JSON.parse(p):null;}catch(e){}
   if(d&&d.v===1&&d.S&&p!==localStorage.getItem(SAVE_KEY)){const rb=document.createElement('button');rb.className='begin second';rb.id='ngRestore';rb.textContent=`Restore previous farm · Day ${d.S.day}`;rb.style.marginBottom='10px';
@@ -65,9 +66,11 @@ addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest
       location.reload();});});}}
 
 // autosave: every 30 seconds of play, on going in or out of a building, and whenever the game is closed, hidden or switched away from
-let autoT=30;const canAuto=()=>S.mode==='play'&&!S.paused&&!(S.st&&S.st.done&&!$('end').hidden)&&S.readLetter;
+// (from the first moment of play, once the drive in is over: it used to wait for the farm's letter, so a player who left in the first
+// minutes came back to a title with only Begin (the careless-player bot's report). Continue runs the end of the drive first.)
+let autoT=30;const canAuto=()=>S.mode==='play'&&!S.paused&&!(S.st&&S.st.done&&!$('end').hidden);
 function autoSave(){if(!canAuto())return false;return saveGame(true);}
 {const _mu=mindUpdate;mindUpdate=function(dt){_mu(dt);autoT-=dt;if(autoT<=0){autoT=30;autoSave();}};}
 {const _er=enterRoom;enterRoom=function(){const r=_er.apply(this,arguments);setTimeout(autoSave,700);return r;};const _lr=leaveRoom;leaveRoom=function(){const r=_lr.apply(this,arguments);setTimeout(autoSave,700);return r;};}
-const flushSave=()=>{if(S.mode==='play'&&S.readLetter&&!(S.st&&S.st.done&&!$('end').hidden))saveGame(true);};
+const flushSave=()=>{if(S.mode==='play'&&!(S.st&&S.st.done&&!$('end').hidden))saveGame(true);};
 addEventListener('pagehide',flushSave);addEventListener('beforeunload',flushSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSave();});

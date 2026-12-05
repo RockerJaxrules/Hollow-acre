@@ -6,7 +6,7 @@
    ================= */
 function n9tCan(){try{
   if(window.HOLLOW_DEMO)return false;
-  if(typeof mpOn==='function'&&mpOn())return false;
+  if(n9Shared())return false;
   if(n9jTrip()||N9N.on||(typeof N9C==='object'&&N9C&&N9C.ride))return false;
   if($('loadScr')||!$('title')||!$('title').hidden)return false;
   return S.mode==='play';}catch(e){return false;}}
@@ -19,8 +19,12 @@ function n9tRow(){const bag=$('bag'),B=$('bagBody');if(!bag||!B||bag.hidden||!ba
   p.innerHTML=`<button class="m66row" id="n9tRideBtn" style="min-height:44px;width:100%"><svg viewBox="0 0 28 28" aria-hidden="true">${N9T_IC}</svg><span><b>Test: ride the No. 9 (6 days)</b><small>Board now: six days and six nights aboard, the whole train to walk by day, then you step down at Marrow Halt</small></span></button>`;
   B.prepend(p);
   $('n9tRideBtn').addEventListener('click',e=>{e.stopPropagation();n9tGo();});}
+// (it asks first, with Cancel already chosen: one press used to board, and an accidental one cost the farm six days (the careless-
+// player bot's report))
 function n9tGo(){if(!n9tCan()){toast('The test ride can’t start right now.',2.6);return;}
-  try{SFX.page&&SFX.page();}catch(e){}
-  try{m66Close();}catch(e){$('bag').hidden=true;S.paused=false;}
-  setTimeout(()=>{if(!n9tCan())return;S.paused=false;n9jBoard({});},250);}
+  askFirst('<b style="color:#ffd27a">Test ride</b><br>The porter keeps your tools and the farm waits 6 days. Board?','Board','Cancel',()=>{
+    if(!n9tCan()){toast('The test ride can’t start right now.',2.6);return;}
+    try{SFX.page&&SFX.page();}catch(e){}
+    try{m66Close();}catch(e){$('bag').hidden=true;S.paused=false;}
+    setTimeout(()=>{if(!n9tCan())return;S.paused=false;n9jBoard({});},250);});}
 {const _r=set7Render;set7Render=function(){const r=_r.apply(this,arguments);try{n9tRow();}catch(e){console.warn('n9t row',e);}return r;};}

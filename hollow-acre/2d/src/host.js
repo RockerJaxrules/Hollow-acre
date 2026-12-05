@@ -14,7 +14,8 @@ function putPersonal(o){for(const [k,v] of Object.entries(o))S[k]=v;}
 function newCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ';let c='';for(let i=0;i<4;i++)c+=a[Math.floor(Math.random()*a.length)];return c+(10+Math.floor(Math.random()*90));}
 function hostWire(){for(const f of HOST.off)try{f();}catch(e){}HOST.off=[];const r=CO.room;if(!r||!r.on)return;
   const on=(t,f)=>HOST.off.push(r.on(t,m=>{if(!m||m.isMe)return;try{f(m.data,m.peer);}catch(e){}}));
-  on('hello',(d,peer)=>{if(HOST.role!=='host')return;const n=clean(d&&d.n);const known=HOST.members[peer]===n;HOST.members[peer]=n;const hand=(S.farmhands||{})[n]||null;r.emit('snap',{data:saveData(true),host:NAME()||'The host',hand},peer);if(!known)toast(`${n} has joined your farm as a farmhand.`,3);});   // (a farmhand knocks again until the farm arrives: said once)
+  on('hello',(d,peer)=>{if(HOST.role!=='host')return;const n=clean(d&&d.n);const known=HOST.members[peer]===n;HOST.members[peer]=n;const hand=(S.farmhands||{})[n]||null;r.emit('snap',{data:saveData(true),host:NAME()||'The host',hand},peer);if(!known)toast(`${n} has joined your farm as a farmhand.`,3);
+    try{const rec=hostingRec();if(rec&&rec.code===HOST.code&&!(rec.names||[]).includes(n)){rec.names=(rec.names||[]).concat(n).slice(-8);hostingRec(rec);}}catch(e){}});   // (a farmhand knocks again until the farm arrives: said once)
   on('snap',(d,peer)=>{if(HOST.role!=='guest'||!d||!d.data)return;HOST.hostPeer=peer;HOST.hostName=clean(d.host);
     // (#263) a farm sent again because this game asked for it: if the morning already came, there's nothing to redo
     const same=HOST.joined&&d.data.S&&(d.data.S.day|0)===S.day;if(d.re&&same&&HOST.snapDay===S.day)return;
@@ -39,7 +40,15 @@ function applySnap(data,first,hand){const mine=first?(HOST.ownPersonal||hand||ta
   else{P.x=1.6;P.z=-6.6;P.dir='S';P.fx=0;P.fz=1;S.room=null;}
   if(!first&&typeof regenPass==='function')regenPass();hostReset();S.mode='play';S.paused=false;$('title').hidden=true;$('hud').hidden=false;$('buttons').hidden=false;ui.obj.hidden=false;
   if(!quiet)toast(first?`You’re on ${HOST.hostName}’s farm. Everything you grow here is shared. Your backpack is still yours.`:`Day ${S.day}. ${HOST.hostName} went to bed, so the night is over for everyone.`,4.2);}
-async function hostStart(){if(!canHost()){toast('Hosting needs an internet connection.',2.6);return;}HOST.role='host';HOST.code=newCode();await coopJoin('host-'+HOST.code.toLowerCase());hostWire();hostReset();
+// a hosted farm is remembered with its code (SAVE_KEY|hosting), so a host who quits and presses Continue opens it again under the
+// same code and the farmhands waiting on it come back in (the careless-player bot's report: Continue left the farm closed and the
+// farmhand was sent home after a minute, the host never told). Stopping on purpose, or a new game, forgets it.
+const HOSTING_KEY=()=>SAVE_KEY+'|hosting';
+function hostingRec(v){try{if(v===undefined){const d=JSON.parse(localStorage.getItem(HOSTING_KEY())||'null');return d&&/^[A-Z]{4}\d{2}$/.test(d.code||'')?d:null;}
+  if(v)localStorage.setItem(HOSTING_KEY(),JSON.stringify(v));else localStorage.removeItem(HOSTING_KEY());}catch(e){}return null;}
+async function hostStart(code){if(!canHost()){toast('Hosting needs an internet connection.',2.6);return;}HOST.role='host';HOST.code=typeof code==='string'&&/^[A-Z]{4}\d{2}$/.test(code)?code:newCode();
+  {const was=hostingRec();hostingRec({code:HOST.code,names:was&&was.code===HOST.code?(was.names||[]):[]});}
+  await coopJoin('host-'+HOST.code.toLowerCase());hostWire();hostReset();
   mpLastFarm(null);   // hosting your own farm: Continue is this farm, not a friend's
   // (#360) a farm opened again (Continue, a reload): any farmhand still on it knocks again and takes the whole farm afresh, clock and all
   try{CO.room.emit('rehost',{code:HOST.code});setTimeout(()=>{try{CO.room.emit('rehost',{code:HOST.code});}catch(e){}},2500);}catch(e){}
@@ -61,7 +70,7 @@ async function hostJoinNow(code){HOST.role='guest';HOST.code=code;HOST.joined=fa
     b.addEventListener('click',()=>{A.init&&A.init();$('title').hidden=true;finishIntro();S.readLetter=true;S.foundCabin=true;S.mode='paused';   // (the tutorial is each player's own now, #241)
       
       const go=()=>{if(CO.lobby)hostJoinNow(jc);else setTimeout(go,300);};go();});}}
-function hostLeave(quiet){const was=HOST.role;if(was==='guest')mpLastFarm(null);try{CO.room&&CO.room.emit&&CO.room.emit('bye',{});}catch(e){}HOST.role=null;HOST.code='';for(const f of HOST.off)try{f();}catch(e){}HOST.off=[];
+function hostLeave(quiet){const was=HOST.role;if(was==='guest')mpLastFarm(null);if(was==='host')hostingRec(null);try{CO.room&&CO.room.emit&&CO.room.emit('bye',{});}catch(e){}HOST.role=null;HOST.code='';for(const f of HOST.off)try{f();}catch(e){}HOST.off=[];
   if(was==='guest'){guestPersist();if(!quiet){toast('Going home…',1.6);}setTimeout(()=>location.reload(),quiet?50:900);return;}coopJoin('');if(GM_TAB==='coop'&&!$('bag').hidden)renderCoop();}
 function hostGone(){mpLastFarm(null);toast(`${HOST.hostName||'The host'} has stopped hosting. You head home.`,3.4);guestPersist();HOST.role=null;setTimeout(()=>location.reload(),2600);}
 // a farmhand's own things go home with them: their backpack, tools and friendships are written into their own save
@@ -73,7 +82,16 @@ function guestPersist(){try{if(CO.room&&CO.room.emit&&HOST.hostPeer)CO.room.emit
 // offline, and are told so. Going home on purpose, or the host closing the farm, forgets it.
 const MP_LAST_KEY=()=>SAVE_KEY+'|lastFarm';
 function mpLastFarm(v){try{if(v===undefined){const d=JSON.parse(localStorage.getItem(MP_LAST_KEY())||'null');return d&&d.code?d:null;}if(v)localStorage.setItem(MP_LAST_KEY(),JSON.stringify(v));else localStorage.removeItem(MP_LAST_KEY());}catch(e){}return null;}
-setTimeout(function mpContBtn(){const c=$('cont');if(!c||$('loadScr')){setTimeout(mpContBtn,300);return;}const lf=mpLastFarm();
+setTimeout(function mpContBtn(){if($('loadScr')){setTimeout(mpContBtn,300);return;}const c=$('cont');
+  // no farm of your own (a friend joined straight from the title): Continue goes back to that friend's farm all the same (the
+  // careless-player bot's report: the title offered only a new game)
+  if(!c){let off=null;try{off=sessionStorage.getItem('hollowContOffline');sessionStorage.removeItem('hollowContOffline');}catch(e){}const lf0=mpLastFarm();
+    if(off)setTimeout(()=>toast(`Farm ${off} isn’t open right now. Continue will try it again next time.`,4.4),600);
+    if(!lf0||$('contFarm')||[...document.querySelectorAll('#title button')].some(x=>/^Join farm/.test(x.textContent)))return;
+    const fb=document.createElement('button');fb.className='begin';fb.id='contFarm';fb.textContent=`Continue · ${lf0.host?lf0.host+'’s farm':'Farm '+lf0.code}`;fb.style.marginBottom='10px';$('begin').before(fb);
+    fb.addEventListener('click',()=>{A.init&&A.init();if(!canHost()){toast(`No connection, so ${lf0.host?lf0.host+'’s':'that'} farm can’t be reached.`,3.6);return;}
+      try{sessionStorage.setItem('hollowContJoin',lf0.code);}catch(e){}hostJoin(lf0.code);});return;}
+  const lf=mpLastFarm();
   let off=null;try{off=sessionStorage.getItem('hollowContOffline');sessionStorage.removeItem('hollowContOffline');}catch(e){}
   if(off){const go=()=>{if($('loadScr')||S.mode!=='title'){setTimeout(go,300);return;}c.click();setTimeout(()=>toast(`Farm ${off} isn’t open, so you’re on your own farm, offline. Continue will try that farm again next time.`,4.4),900);};setTimeout(go,300);return;}
   if(!lf||c.style.display==='none')return;
@@ -85,6 +103,15 @@ setTimeout(function mpContBtn(){const c=$('cont');if(!c||$('loadScr')){setTimeou
     if(!canHost()){c.textContent=own;setTimeout(()=>toast(`No connection, so ${lf.host?lf.host+'’s':'that'} farm can’t be reached. You’re on your own farm, offline.`,4.4),1200);return;}   // offline: your own farm, and said so
     e.stopImmediatePropagation();e.preventDefault();A.init&&A.init();
     try{sessionStorage.setItem('hollowContJoin',lf.code);}catch(e){}hostJoin(lf.code);},true);},600);
+// Continue on a farm that was being hosted: it opens again under its code once the farm is up, and says so; farmhands who were on it
+// and haven't come back half a minute later went home while it was closed, and the host is told
+{const c=$('cont');if(c)c.addEventListener('click',()=>{const rec=hostingRec();if(!rec||mpLastFarm())return;let n=0;
+  const go=()=>{if(++n>80)return;if(S.mode!=='play'||S.paused&&!$('title').hidden||!CO.lobby||HOST.role){setTimeout(go,500);return;}
+    if(!canHost()){toast(`No connection, so your farm (code ${rec.code}) isn’t open to friends right now.`,3.6);return;}
+    hostStart(rec.code).then(()=>{if(HOST.role!=='host')return;toast(`Still hosting: farm code ${rec.code}. Farmhands who were here come back in a moment.`,4.4);
+      const names=(rec.names||[]).slice();if(names.length)setTimeout(()=>{if(HOST.role!=='host'||HOST.code!==rec.code)return;const back=Object.values(HOST.members);const gone=names.filter(x=>!back.includes(x));
+        if(gone.length)toast(`${gone.join(' and ')} didn’t come back: your farm was closed while you were away, so they went home. Your code is still ${rec.code}.`,5.2);},30000);}).catch(()=>{});};
+  setTimeout(go,800);});}
 // only the host's bed ends the day
 {const _sl=sleep;sleep=function(){if(HOST.role==='guest'){toast(`You get into bed. The day ends when ${HOST.hostName||'the host'} goes to sleep.`,3.2);return;}return _sl.apply(this,arguments);};}
 {const _nd=newDay;newDay=function(msg,pos){if(HOST.role==='guest'&&!HOST.applying){S.hour=Math.min(S.hour,25.9);return;}const r=_nd.apply(this,arguments);

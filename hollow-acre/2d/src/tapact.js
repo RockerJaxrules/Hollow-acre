@@ -96,7 +96,11 @@ function useOn(T,mode){if(!T)return false;const kind=heldKind();
   if(T.kind==='mob')return mobUse(T.m);
   if(T.kind==='ladder')return ladderUse();
   return false;}
-const busy=()=>S.mode!=='play'||S.paused||P.anim||(typeof MG!=='undefined'&&MG.on)||(typeof PLACE!=='undefined'&&PLACE.on);
+// a panel open over the world (the menu, a shop, a note, a talk, the bin, the bench, the wardrobe) holds the world's keys and taps:
+// on a shared farm the menu doesn't pause the world, and X behind it opened the shipping bin over it (the careless-player bot's report)
+const PANELS=['bag','shop','note','talk','shipBin','craft','creator'];
+function panelUp(){for(const id of PANELS){const e=$(id);if(e&&!e.hidden&&e.offsetParent!==null)return true;}return false;}
+const busy=()=>S.mode!=='play'||S.paused||P.anim||(typeof MG!=='undefined'&&MG.on)||(typeof PLACE!=='undefined'&&PLACE.on)||panelUp();
 // while a line is out, any use goes to the rod: cast, reel in, strike
 const fishing=()=>typeof fish!=='undefined'&&fish.state!=='off';
 // the stones: using the right tool on the spot does it too (the rod on the dock's cord, the axe on the hollow tree, the pickaxe at your bed)

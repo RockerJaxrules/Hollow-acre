@@ -67,6 +67,9 @@ const N9J_CP=()=>SAVE_KEY+'_n9cp';
 // relights two of the cars)
 N9J.sc0=JSON.parse(JSON.stringify(N9N.sconces));
 function n9jScRestore(){for(const k in N9J.sc0)if(k!=='n9n_third'&&k!=='n9n_dining'||!N9N.on)N9N.sconces[k]=JSON.parse(JSON.stringify(N9J.sc0[k]));}
+// the No. 9 is single player for now: on a world made for friends (mpOn) and on a farm shared from Together (hostStart: the host
+// and the farmhand both, HOST.role), which mpOn doesn't see (a farmhand boarded the test ride on a friend's farm)
+function n9Shared(){try{return (typeof mpOn==='function'&&mpOn())||(typeof HOST!=='undefined'&&!!HOST.role);}catch(e){return false;}}
 function n9jTrip(){const t=S.n9&&S.n9.trip;return t&&typeof t==='object'&&t.k&&N9TRIPS[t.k]&&t.ph&&t.ph!=='done'?t:null;}
 const n9jDef=()=>{const t=n9jTrip();return t?N9TRIPS[t.k]:null;};
 const n9jDayDef=d=>{const D=n9jDef();return D&&D.days[(d||(n9jTrip()||{}).d||1)-1]||null;};
@@ -79,7 +82,7 @@ function n9jFix(t){const D=N9TRIPS[t.k];t.d=t.d|0;t.cls=t.cls||'third';t.cab=t.c
   if(!t.valley||typeof t.valley!=='object')t.valley={day:S.day,hour:6,x:14.7,z:8.4};return t;}
 // ---------------------------------------------------------------- boarding
 function n9jBoard(o){o=o||{};
-  if(typeof mpOn==='function'&&mpOn()){toast('The No. 9’s journey is single player for now.',3.4);return false;}
+  if(n9Shared()){toast('The No. 9’s journey is single player for now.',3.4);return false;}
   if(n9jTrip()||N9N.on||S.mode!=='play')return false;
   const k=o.k||'out_charrow',D=N9TRIPS[k];if(!D)return false;
   if(!S.n9||typeof S.n9!=='object')S.n9={};
@@ -252,7 +255,7 @@ document.addEventListener('click',e=>{if(!N9J.cpDeath||!e.target||e.target.id!==
     n9jResume(use);}catch(e){console.warn('n9j resume',e);}
   return r;};}
 function n9jResume(d){const t=n9jTrip();if(!t)return;n9jFix(t);
-  if(typeof mpOn==='function'&&mpOn()){return;}
+  if(n9Shared()){return;}
   try{n9nLoad();n9yLoad&&n9yLoad();}catch(e){}n9jAboard();
   if(t.ph==='night'){const cp=t.cp&&t.cp.ph==='night'?t.cp:{ph:'night',n:t.n||1,h:22,left:0};const row=n9jDef().nights[(cp.n||1)-1];
     if(!cp.left)cp.left=N9J.opt.nightLen||row.len;N9J.night=null;S.hour=22;setTimeout(()=>n9jNightStart(cp.n||1,{resume:cp,quiet:true}),60);return;}
@@ -375,12 +378,17 @@ function n9jCheckOut(){const t=n9jTrip(),b=t&&t.bag;n9jDropTrain();if(!b)return 
 // ---------------------------------------------------------------- a way aboard from the game (for testing, owner Nov 30): the station
 // window at Marrow Halt sells a ticket for the six-day trip, any day. The story's own No. 9 (Chapter Four, rl80Board) is not touched.
 const N9J_FARE=60;
-{const _st=rl80Station;rl80Station=function(){const r=_st.apply(this,arguments);try{const T=$('noteText');if(!T||$('note').hidden||n9jTrip()||(typeof mpOn==='function'&&mpOn()))return r;
+{const _st=rl80Station;rl80Station=function(){const r=_st.apply(this,arguments);try{const T=$('noteText');if(!T||$('note').hidden||n9jTrip()||(n9Shared()))return r;
   const p=document.createElement('p');p.style.cssText='text-align:center;margin-top:8px';p.innerHTML=`<button class="btn" id="n9jTicket">Ride the No. 9 (test) · ${N9J_FARE} coins</button>`;T.appendChild(p);
   $('n9jTicket').addEventListener('click',()=>{if(S.coins<N9J_FARE){toast(`A ticket is ${N9J_FARE} coins. You have ${S.coins}.`,2.6);try{SFX.deny();}catch(e){}return;}
     S.coins-=N9J_FARE;try{SFX.coin();}catch(e){}$('noteClose').click();setTimeout(()=>{if(!n9jBoard({}))S.coins+=N9J_FARE;},250);},{once:true});}catch(e){console.warn('n9j ticket',e);}return r;};}
 // ---------------------------------------------------------------- the dev entry: ?n9trip=1 boards once the game is in play (a trip in the save resumes instead)
 if(N9J.Q.get('n9trip')==='1'){const go=()=>{try{if(S.mode==='play'&&!$('loadScr')&&$('title').hidden&&!N9N.on&&($('note')||{}).hidden!==false){
       setTimeout(()=>{if(S.mode==='play'&&!N9N.on&&!n9jTrip())n9jBoard({d:+N9J.Q.get('n9d')||1,h:+N9J.Q.get('n9h')||6.5});},900);return;}}catch(e){}setTimeout(go,500);};setTimeout(go,1600);}
+// aboard, the goal bar is the trip's (it showed the farm's goal, "Sell", in the berth at two in the morning): the farm's waits until
+// you step down. By day the trip's own bar takes its place (n9day.js); this covers boarding and the nights.
+{const _o=objective;objective=function(){const t=n9jTrip();if(!t)return _o.apply(this,arguments);
+  const D=N9TRIPS[t.k]||{},to=(D.dest&&D.dest.at)||'Marrow Halt',nd=(D.days&&D.days.length)||6;
+  return [D.title||'The No. 9',t.ph==='board'?`Aboard, bound for ${to}. Your bags go to the baggage car; your berth is in Third.`:`Day ${Math.max(1,t.d|0)} of ${nd} aboard, bound for ${to}. The farm waits until you step down.`,null];};}
 window.__n9t={board:o=>n9jBoard(o),trip:()=>n9jTrip(),def:()=>n9jDef(),N9J,N9TRIPS,night:(n,o)=>n9jNightStart(n,o),dawn:()=>n9jDawn(),stepDown:()=>n9jStepDown(),
   readCp:()=>n9jReadCp(),bag:()=>n9jTrip()&&n9jTrip().bag,bagList:()=>n9jBagList(),bagTake:k=>n9jBagTake(k),baggage:()=>n9jBaggage(),use:id=>n9jUse(id),hour:()=>n9jHour(),opt:o=>Object.assign(N9J.opt,o||{})};
