@@ -68,3 +68,7 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
 - Rollout started: 1a player base bodies (female, male) for every player clip at 2x; in parallel, the gender setting,
   the body option, and a look at the broken guide arrow and the random coloured pixels. Next: 1b hair, 1c clothes
   (with the new crop tops, shorts, mini skirt, low-cut tops), 1d hats and accessories.
+- "Tools in animations and everything that is visible needs to be redone." Phase 1a-tools added before hair: every held
+  tool (axe, hoe, pickaxe, watering can, rod and the rest) in every upgrade tier, facing and swing frame, plus their icons.
+- Phase 1a bodies, round 2: both read as adults (male 30-45, female 20-30); blocked only by two bugs (fists off the tool
+  grip in overhead frames, a pasted face patch in hurt S frame 2). One fix pass, then lock (plateau 5-5.5).
