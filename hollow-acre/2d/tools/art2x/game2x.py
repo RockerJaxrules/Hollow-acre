@@ -215,7 +215,7 @@ def build(body, fac, P, ref, tool_row=False):
         for i, sgn in enumerate(sgns):
             h0 = (48 + dxt + sgn * lg['x'], HIP_Y + dyt)
             a0 = (2 * ank[i]['x'], 2 * ank[i]['y'] + 0.5) if i < len(ank) else (48 + sgn * (lg['x'] + 0.5), 114.5)
-            squat = np.hypot(a0[0] - h0[0], a0[1] - h0[1]) < lg['L1'] + lg['L2'] - 6 and P.get('clip') != 'sit'
+            squat = dyt >= 5 and np.hypot(a0[0] - h0[0], a0[1] - h0[1]) < lg['L1'] + lg['L2'] - 6 and P.get('clip') != 'sit'   # only when the hips drop
             k0 = two_bone(h0, a0, lg['L1'], lg['L2'], bend=-sgn) if squat else ((h0[0] + a0[0]) / 2 + sgn * 0.6, (h0[1] + a0[1]) / 2)
             lm = cap_mask(h0, k0, lg['thigh'], lg['thigh'] - 0.8) | cap_mask(k0, a0, lg['shin'] + 0.3, lg['shin'] - 0.5)
             F.add('leg', lm, leg_mats(F, h0, k0, a0, 0), n_limb([h0, k0, a0], [lg['thigh'], lg['thigh'] - 0.8, lg['shin'] - 0.5], 0.8), 20 + i, contour=1)
@@ -267,7 +267,7 @@ def build(body, fac, P, ref, tool_row=False):
 def arm(F, S0, T, ar, z, sh, elbow, side, name, behind_head=False, tool=False):
     L1, L2 = ar['L1'], ar['L2']; r0, r1 = ar['r']
     dx, dy = T[0] - S0[0], T[1] - S0[1]; D = max(1e-3, np.hypot(dx, dy))
-    reach = (L1 + L2 + 2.6) * (1.12 if tool else 1.0)   # a swing never stretches the arm (a tool grip may, a little)
+    reach = (L1 + L2 + 2.6) * (1.45 if tool else 1.0)   # a swing never stretches the arm; a tool grip is always met
     if D > reach: T = (S0[0] + dx / D * reach, S0[1] + dy / D * reach); dx, dy = T[0] - S0[0], T[1] - S0[1]; D = reach
     # the wrist sits 2.6 px back from the hand's centre, along the forearm
     W0 = (T[0] - dx / D * 2.6, T[1] - dy / D * 2.6)
