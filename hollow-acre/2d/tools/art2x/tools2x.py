@@ -247,10 +247,11 @@ def rod_icon():
     lt, dk, ol = (232, 196, 112), (166, 124, 52), (34, 24, 16)
     x0, y0, x1, y1 = 8, 58, 56, 6; n = 80
     for i in range(n + 1):   # a shaft 3 px wide most of its length, so the grade's wood shows on the toolbar
-        t = i / n; x = x0 + (x1 - x0) * t; y = y0 + (y1 - y0) * t; w = 3 if t < 0.7 else 2
+        t = i / n; x = x0 + (x1 - x0) * t; y = y0 + (y1 - y0) * t; w = 4 if t < 0.7 else 3
         for j in range(-1, w + 1): px(x + j, y - 1 + (0 if j < w else 1), ol)
         px(x, y, lt); px(x + 1, y, dk); px(x + 1, y - 1 + 1, dk)
-        if w == 3: px(x + 2, y, dk); px(x, y + 1, lt)
+        if w >= 3: px(x + 2, y, dk); px(x, y + 1, lt)
+        if w == 4: px(x + 3, y, dk); px(x + 1, y + 1, lt)
         if t < 0.16: px(x, y, (58, 54, 60)); px(x + 1, y, (92, 86, 92)); px(x + 2, y, (92, 86, 92))
     for x in range(13, 17):
         for y in range(48, 52): px(x, y, (208, 206, 200) if (x + y) % 3 else (120, 118, 116))

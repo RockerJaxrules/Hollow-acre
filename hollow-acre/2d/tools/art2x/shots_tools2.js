@@ -55,6 +55,12 @@ const T = {
     for (const d of ['W', 'S']) await row(D, `strike_${w}_${d}.png`, 'farmer_axe', d, '');
   }
   await D.ev(`(()=>{P.weaponSwing=null;return 1;})()`);
+  // the pick's wind-up (frame 1) in every grade, both sides
+  for (let lv = 1; lv <= 3; lv++) {
+    await D.ev(`(()=>{S.tools=S.tools||{};S.tools.pick=${lv};return 1;})()`);
+    for (const d of ['W', 'E']) save(`pickgrade_${lv}_${d}.png`, await D.ev(path_('farmer_pick', d, T.pick, '#4e4a34', 0)));
+  }
+  await D.ev(`(()=>{S.tools={};return 1;})()`);
   // night: real swings in the world by the lantern (the moonlight and the light map as the game draws them)
   await D.ev(`(()=>{S.paused=false;S.hour=23.5;return 1;})()`); await D.pg.waitForTimeout(1500);
   for (const t of ['axe', 'hoe', 'pick']) {

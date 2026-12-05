@@ -21,6 +21,8 @@ import pose1x
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = os.path.join(HERE, 'game')
 TOOLS = ['axe', 'can', 'hoe', 'pick', 'rod']
+TOOL2_ADJ = {'axe': {'W': {1: [8, -3, 15], 5: [0, 0, -26], 6: [0, 0, -26]}, 'E': {1: [-8, -3, -15], 5: [0, 0, 26], 6: [0, 0, 26]}},
+             'pick': {'W': {1: [8, -3, 25]}, 'E': {1: [-8, -3, -25]}}}   # keep in step with toolfx.js TOOL2_ADJ
 TOOLROW = False
 
 # ---------------------------------------------------------------- slot palettes (the character maker recolours these exactly)
@@ -143,15 +145,15 @@ def build(body, fac, P, ref, tool_row=False, hands_only=False):
     hy = F.hy
     if P.get('clip') == 'sit':   # adult legs are longer than today's: the seat stays, so the hips drop to it
         drop = max(0.0, 2 * P.get('torso_bot', ref['torso_bot']) + 1 - 5 - (HIP_Y + dyt)); dyt += drop; dyh += drop
-    lean = dxh / max(20.0, HIP_Y + dyt - 45) if side else 0.0   # crouching forward: the torso shears over the hips
+    lean = dxh / max(20.0, HIP_Y + dyt - 45) if side and (P.get('clip') == 'slash' or abs(dxh) >= 6) else 0.0   # only a real crouch leans (a walk's sway sheared the shirt's light)
     hip_dy = 0.0 if P.get('clip') == 'idle' else dyt   # a breath moves the chest, the legs stay locked
     # ---- head
     if not side:
         prof = HEAD[body]
         pts = [(48 - hw + dxh, y + hy + dyh) for y, hw in prof] + [(48 + hw + dxh, y + hy + dyh) for y, hw in prof[::-1]]
         hm = poly_mask(pts)
-        nrm = n_ell(48 + 2 + dxh, 47 + hy + dyh, 17, 21, 0.45) if fac == 'S' else n_ell(45 + dxh, 40 + hy + dyh, 15, 18, 0.55)
-        F.add('head', hm, 'skin_s', nrm if fac == 'S' else n_ell(48 + 1 + dxh, 44 + hy + dyh, 16, 20, 0.35), 50, contour=2, bias=0.04, cap=3)
+        nrm = n_ell(48 + 2 + dxh, 47 + hy + dyh, 17, 21, 0.55) if fac == 'S' else n_ell(45 + dxh, 40 + hy + dyh, 15, 18, 0.55)
+        F.add('head', hm, 'skin_s', nrm if fac == 'S' else n_ell(48 + 1 + dxh, 44 + hy + dyh, 16, 20, 0.35), 50, contour=2, bias=-0.04 if fac == 'S' else 0.04, cap=3)
         F.stamps.append(('tok', 40 + int(round(dxh)), 36 + int(round(hy + dyh)), [list('.44.'), list('4444'), list('.44.')], False, 'head'))
         ex = max(hw for _, hw in prof)
         for sgn in (-1, 1):
@@ -160,7 +162,7 @@ def build(body, fac, P, ref, tool_row=False, hands_only=False):
     else:
         pts = [(Xf(x + (dxh if not mir else -dxh)), y + hy + dyh) for x, y in HEAD_S[body]]
         hm = poly_mask(pts)
-        F.add('head', hm, 'skin_s', n_ell(Xf(45) + (dxh), 47 + hy + dyh, 17, 21, 0.4), 50, contour=2, bias=0.06, cap=3)
+        F.add('head', hm, 'skin_s', n_ell(Xf(45) + (dxh), 47 + hy + dyh, 17, 21, 0.5), 50, contour=2, bias=0.0, cap=3)
         hx0 = int(round(Xf(44) + dxh)) - (4 if mir else 0); F.stamps.append(('tok', hx0, 36 + int(round(hy + dyh)), [list('.44.'), list('4444')], mir, 'head'))
         # the ear: a solid shape, its rim lit, its bowl a step down (a ring or a tick reads as a mark)
         ex0 = int(round(Xf(51.4) + dxh)) - 2; ey0 = int(round(46.6 + hy + dyh))
@@ -282,11 +284,13 @@ def build(body, fac, P, ref, tool_row=False, hands_only=False):
                     T = (gx + 3.4 * np.cos(ang), gy + 3.4 * np.sin(ang))
                     if (T[0] - cx0) * sgn < 1.0 and gy > 66 + dyt:   # it would cross: it rests, bent, at its own hip
                         T = (cx0 + sgn * 9.5, 90.0 + dyt)
-                    elif (T[0] - cx0) * sgn < 1.0:                     # raised: it stays on its own side of the handle
-                        T = (cx0 + sgn * 2.0, T[1])
-                inside_head = abs(T[0] - (48 + dxh)) < 12 and T[1] < 64 + hy + dyh
+                    elif (T[0] - cx0) * sgn < 1.0:                     # raised: it rises on its own side, tucked behind the head
+                        T = (cx0 + sgn * 6.5, max(T[1], 50.0 + hy + dyh))
+                inside_head = abs(T[0] - (48 + dxh)) < 12.5 and T[1] < 67 + hy + dyh
+                raised = gy < 72 + dyt
                 if fac == 'N' and (G[4] or gy < 66 + dyt): zf = 15   # from behind, a raised tool and its hands are past the head
-                elif G[4] and inside_head: zf = 49                  # raised behind the head
+                elif fac == 'S' and raised and (sgn != main or inside_head): zf = 12  # raised behind the head: both arms go up behind the body and head
+                elif (G[4] or raised) and inside_head: zf = 49      # raised behind the head
                 else: zf = 45
                 arm(F, S0, T, ar, zf, 0, elbow=-sgn, side=False, name='a%d' % i, behind_head=False, tool=True, front=(zf == 45), sgn=sgn)
                 continue
@@ -354,7 +358,7 @@ def arm(F, S0, T, ar, z, sh, elbow, side, name, behind_head=False, tool=False, f
     if side:   # the knuckle band across the back of the hand, and the fingers' tips a step lighter
         pat[palm & (np.abs(u - 0.8) < 0.9)] = -1
         pat[palm & (u > hl - 1.4)] = 1
-    hp = F.add('hand_' + name, hm, 'skin_hand', n_ell(c[0], c[1] - 0.4, hw + 0.4, hl + 0.4, 0.9), zz + 1, contour=1, shift=sh, pattern=pat)
+    hp = F.add('hand_' + name, hm, 'skin_hand', n_ell(c[0], c[1] - 0.4, hw + 0.4, hl + 0.4, 0.9), zz + (0.5 if zz >= 49 else 1), contour=1, shift=sh, pattern=pat)   # behind the head stays behind it
     hp.nocontour = ('arm_' + name,)
     F.casts.append((('arm_' + name, 'hand_' + name), 1, 1, ('torso', 'bust'), 1))
 
@@ -375,7 +379,7 @@ def foot(F, a0, h0, sgn, z, sh, side, back=False):
         F.add('foot', fm, 'skin_s', n_ell(ax, ay + 4.5, 4.4, 5.5, 0.9), z, contour=2)
 
 def face(F, body, fac, P, dxh, dyh):
-    f = body == 'f'; ir = 'f' if f else 'm'; closed = P['eye_px'] == 0
+    f = body == 'f'; ir = 'f' if f else 'm'; closed = P['eye_px'] == 0 and P.get('clip') in ('idle', 'hurt', 'spellcast', 'sit')
     m = {'a': ir + '1', 'b': ir + '2', 'c': ir + '3'}
     tok = lambda rows: [[(m[ch] if ch in m else ch) for ch in r] for r in rows]
     y0 = int(round(F.hy + dyh)); x0 = int(round(dxh))
@@ -410,7 +414,9 @@ def fists(body, tool):
         for c, p in enumerate(P[R]):
             if p is None or fac not in grips or c >= len(grips[fac]) or grips[fac][c][4]: continue
             if fac == 'N' and 2 * grips[fac][c][1] + 1 < 66: continue
-            p['clip'] = clip; p['grip'] = grips[fac][c]
+            g0 = list(grips[fac][c]); a = TOOL2_ADJ.get(tool, {}).get(fac, {}).get(c)
+            if a: g0[0] += a[0]; g0[1] += a[1]; g0[2] += a[2]
+            p['clip'] = clip; p['grip'] = g0
             out.alpha_composite(build(body, fac, p, ref[fac], tool_row=True, hands_only=True), (c * 96, (R - 12) * 128))
     return out
 
@@ -429,7 +435,10 @@ def sheet(body, src='pl_base', row0=0, rows=None):
         for c, p in enumerate(P[R]):
             if p is None: continue
             p['clip'] = clip
-            if grips and fac in grips and c < len(grips[fac]): p['grip'] = grips[fac][c]
+            if grips and fac in grips and c < len(grips[fac]):
+                g0 = list(grips[fac][c]); a = TOOL2_ADJ.get(src.split('_')[-1], {}).get(fac, {}).get(c)
+                if a: g0[0] += a[0]; g0[1] += a[1]; g0[2] += a[2]
+                p['grip'] = g0
             im = build(body, fac, p, ref[fac], tool_row=(row0 == 12 or clip == 'thrust'))
             out.alpha_composite(im, (c * 96, (R - row0) * 128))
     return out

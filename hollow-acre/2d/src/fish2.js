@@ -115,7 +115,7 @@ addEventListener('pointercancel',e=>{if(F2.pd&&e.pointerId===F2.pd.id)F2.pd=null
 
 // ---------- what you see at the water: the meter, the float's flight and splash, ripples, the bite, the catch held up
 const fpx=(g,x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h);};
-function fishFloat2(g,x,y,sub,air){const X=Math.round(x*2)/2,wl=Math.round(y*2)/2,o=wl+sub;const row=(dy,x0,w,c)=>{const yy=o+dy/2;if(!air&&yy>=wl)return;g.fillStyle=c;g.fillRect(X+x0/2,yy,w/2,.5);};   /* the float in fine pixels (2x view) */
+function fishFloat2(g,x,y,sub,air){const X=Math.round(x*2)/2,wl=Math.round(y*2)/2,o=wl+sub+(air?1.5:3.5);const row=(dy,x0,w,c)=>{const yy=o+dy/2;   /* the antenna's tip is where every line ties: 4 above the water, 6 in the air */if(!air&&yy>=wl)return;g.fillStyle=c;g.fillRect(X+x0/2,yy,w/2,.5);};   /* the float in fine pixels (2x view) */
   row(-15,0,1,'#2a1e12');row(-14,0,1,'#3a2a1a');row(-13,0,1,'#3a2a1a');row(-12,-1,3,'#3a2a1a');row(-11,-2,5,'#e83020');row(-10,-3,7,'#e83020');row(-9,-3,7,'#d82818');row(-8,-3,7,'#d82818');row(-7,-3,7,'#c02010');
   row(-10,-2,1,'#ff8a6a');row(-9,-2,1,'#ff7a5a');row(-6,-3,7,'#2a1a14');row(-5,-3,7,'#f4f0e8');row(-4,-3,7,'#eeeae0');row(-3,-3,7,'#e4e0d4');row(-2,-2,5,'#d4d0c4');row(-1,-1,3,'#c8c4b8');row(0,0,1,'#a8a498');
   row(-5,-2,1,'#ffffff');

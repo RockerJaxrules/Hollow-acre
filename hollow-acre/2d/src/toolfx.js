@@ -33,7 +33,8 @@ const METAL={rust:{s:[46,24,18],b:[74,38,26],m:[102,56,36],l:[130,78,52],e:[160,
   gold:{s:[110,72,14],b:[168,118,24],m:[220,170,40],l:[248,214,90],e:[255,244,180]},
   tin:{s:[38,71,50],b:[55,97,62],m:[75,123,75],l:[103,151,93],e:[150,196,128]},
   glass:{s:[5,9,12],b:[10,22,26],m:[18,40,44],l:[34,84,82],e:[206,255,238]}};   // judge r2: near-black with a hard white-mint glint, so it reads as a gem, apart from the tin can   // Hollow-glass: black glass with the gem's teal in it and a hard bright glint (judge: mid teal read as verdigris paint, a sidegrade)   // the can icon's greens, the in-hand body a step up to its sage with a lit top (judge: it sank into the plaid)
-const METAL2={rust:{s:[40,16,14],b:[92,34,20],m:[140,56,26],l:[186,92,40],e:[228,146,80]},
+const TOOL2_ADJ={axe:{W:{1:[8,-3,15],5:[0,0,-26],6:[0,0,-26]},E:{1:[-8,-3,-15],5:[0,0,26],6:[0,0,26]}},pick:{W:{1:[8,-3,25]},E:{1:[-8,-3,-25]}}};   /* 2x only, in step with tools/art2x/game2x.py: the wind-up clears the adult head, the chop comes down onto the stump */
+const METAL2={rust:{s:[36,12,12],b:[72,22,18],m:[110,36,24],l:[148,60,34],e:[190,104,62]},copper:{s:[96,44,28],b:[150,74,44],m:[206,112,70],l:[240,160,118],e:[255,218,190]},
   steel:{s:[20,26,44],b:[38,52,80],m:[72,94,132],l:[132,160,204],e:[250,252,255]},
   glass:{s:[4,10,12],b:[8,28,30],m:[18,58,60],l:[64,160,150],e:[220,255,244]},
   tin:{s:[30,54,40],b:[52,86,64],m:[84,120,92],l:[128,162,132],e:[214,230,216]}};   /* the 2x tools only: tin a metal under its green, with a silver lip */
@@ -85,7 +86,7 @@ function drawSmear(g,gx,gy,a0,a1,k,r){a0*=Math.PI/180;a1*=Math.PI/180;if(toolTwo
   for(let i=2;i<=22;i++){const aa=a0+(a1-a0)*i/22;for(const [rr,c] of [[r,'rgba(250,246,232,.85)'],[r-1,'rgba(214,206,186,.6)']]){g.fillStyle=c;g.fillRect(Math.round(gx+Math.cos(aa)*rr*k),Math.round(gy+Math.sin(aa)*rr*k),1,1);}}}
 // one entry point: what's held in this frame, drawn at sheet origin (ox, oy). layer: 'back' or 'front'. Returns where the business end is.
 function toolOverlay(g,nm,dir,f,ox,oy,layer,o){const m=SPR[nm];const T=m&&m.tool&&m.tool[dir]&&m.tool[dir][f];if(!T)return null;let [gx0,gy0,ang,k,behind]=T;
-  if(toolTwo(g)){if(dir==='N'&&gy0<33)behind=1;if((m.toolKind==='axe'||m.toolKind==='pick')&&f===1&&(dir==='W'||dir==='E'))ang+=dir==='W'?28:-28;}   /* the adult head is smaller than the 1x one: keep the raised tool behind it and clear of it */
+  if(toolTwo(g)){if(dir==='N'&&gy0<33)behind=1;const aj=TOOL2_ADJ[m.toolKind]&&TOOL2_ADJ[m.toolKind][dir]&&TOOL2_ADJ[m.toolKind][dir][f];if(aj){gx0+=aj[0];gy0+=aj[1];ang+=aj[2];}}   /* the adult head is smaller than the 1x one: keep the raised tool behind it and clear of it */
   if((layer==='back')!==!!behind)return null;let kind=m.toolKind;
   const wpn=kind==='axe'&&toolTwo(g)&&typeof P!=='undefined'&&P.weaponSwing&&performance.now()<(P.weaponSwingT||0)&&TOOL_ART2[P.weaponSwing]?P.weaponSwing:null;if(wpn){kind=wpn;o=Object.assign({},o||{},{grade:WEAPON_GRADE[wpn]});}const gx=ox+gx0,gy=oy+gy0;const fl=dir==='W'?-1:1;o=o||{};
   if(kind==='rod')return drawRod(g,gx,gy,ang,k,S.rod||1,fl);
@@ -103,10 +104,12 @@ function toolOverlay(g,nm,dir,f,ox,oy,layer,o){const m=SPR[nm];const T=m&&m.tool
   const grade=o.grade||toolGrade(kind);
   if(f===4&&m.tool[dir][3]){const a0=m.tool[dir][3][2];let a1=ang;if(dir==='W'&&a1>a0)a1-=360;if(dir!=='W'&&a1<a0)a1+=360;if(dir==='E'||dir==='W')drawSmear(g,gx,gy,a0,a1,1,19);}
   const front=((dir==='S'||dir==='N')||(toolTwo(g)&&kind==='axe'&&Math.abs(Math.sin(ang*Math.PI/180))<.4))&&TOOL_ART[kind+'_f'];   /* the level chop: the axe edge-on, its edge into the trunk */   /* owner: facing down/up the pick hit the stone sideways; the front art keeps its head in the swing, point first */const st=toolStamp(front?kind+'_f':kind,grade,ang,k,dir==='W',toolTwo(g));toolPut(g,st,gx,gy);
-  const r=ang*Math.PI/180,reach=st.two?({hoe:26,axe:17,pick:17}[kind]||18):18;return [gx+Math.cos(r)*reach*k,gy+Math.sin(r)*reach*k];}   /* the business end: the 2x tools are true size (the hoe ~128 cm) */
+  const r=ang*Math.PI/180,reach=st.two?({hoe:26,axe:17,pick:17}[kind]||18):18;const tip=[gx+Math.cos(r)*reach*k,gy+Math.sin(r)*reach*k];
+  if(st.two&&dir==='N')tip[1]=Math.max(tip[1],oy+m.ay-18);   /* the target's ground row */
+  return tip;}   /* the business end: the 2x tools are true size (the hoe ~128 cm) */
 // the hit: drawn at the business end on the strike and the frame after (dirt, wood chips, stone chips and a spark)
 // what flies off the blade: two-tone chips of 2-3 px (judge: 1 px specks read as dust), thrown back and up from the tip
-const HIT_FX={hoe:[[['#7a5634','#4a3220'],-5,-3,3,2],[['#8a6440','#5a3e24'],-3,-6,2,2],[['#7a5634','#4a3220'],3,-5,2,3],[['#6a4a2c','#3e2a18'],6,-2,3,2]],
+const HIT_FX={hoe:[[['#b89670','#7a5a3c'],-5,-3,3,2],[['#c4a27a','#866444'],-3,-6,2,2],[['#b89670','#7a5a3c'],3,-5,2,3],[['#a8865e','#6e5034'],6,-2,3,2]],   /* dry clods, lighter than the soil (judge: dark clods vanished on dark soil) */
   axe:[[['#ecd29c','#b08a52'],-4,-5,3,2],[['#d8b878','#9a7444'],3,-7,2,3],[['#f0dcae','#b89660'],6,-2,3,2],[['#c8a468','#8a6a3e'],-6,-1,2,2]],
   pick:[[['#a8a8b0','#5e5e68'],-4,-5,3,2],[['#9a9aa4','#585862'],4,-6,2,3],[['#b8b8c0','#6a6a74'],6,-1,3,2],[['#8a8a94','#4e4e58'],-6,-2,2,2]]};
 function hitFx(g,kind,tip,f){const P_=HIT_FX[kind];if(!P_||!tip||(f!==5&&f!==6))return;const k=f===5?1:1.8;
