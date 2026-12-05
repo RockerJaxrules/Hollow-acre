@@ -8,11 +8,26 @@ The owner's note for this phase: "A pixel game like this would need the animatio
 shows S, W, N and E side by side, every frame. E is lit on its own (W's geometry mirrored, then lit again from the top left), never
 W's pixels flipped.
 
+REVISION (re-send after the critic's 7.5/10). What changed:
+1. Run W/E frames 0 and 5 (the back arm folded into a ">" with the hand on the hip): the back arm now swings 64-66 degrees
+   back with the elbow opened to a 46 degree bend, so the hand trails 3-5 px (him) and 3.5-4 px (her) behind the buttock.
+2. Run S/N frames 0, 2, 3 and 5 (the back arm hung straight like the idle's): S's back hand sits 3-4 px higher (13-14 px under
+   the shoulder, was 17-18), the forearm shortened by its depth, and the elbow kinks out from the side (up to 2.6 px) as the
+   arm swings back. N's back hand height is unchanged (18.8-19.2 px under the shoulder): from behind the back swing comes TOWARD
+   the viewer, so its depth lowers the hand; there the bend shows through the elbow kinking out (4.6 px from the side, was 2.0).
+3. base_f's undershirt chest, every S frame (lit as pale blobs, camouflage): one lit shape and two folds, as base_m's tee.
+4. The hair drift is now measured in the check (check.txt, "hair <look> <clip> <facing>"): each frame's hair against the
+   clip's first at the same head pitch, moved by the head's whole-pixel offset. 0 px in every look, clip and facing; a planted
+   1 px shift on one walk frame reads 62-423 px in the four facings, so the line can fail.
+5. Run W/E frames 2-3 (the forward forearm level at chest height, read as a jab): the forward hand is 2 px lower (the elbow
+   bent 70-72, was 75-85).
+The idle and the walk are unchanged apart from base_f's undershirt (fix 3).
+
 What is new since round 4e (the approved sample):
 - The RUN, 6 frames at 85 ms: contact, support, flight, then the mirror. Contact: the foot flat under the hips, 1 px down. Support:
   the lowest (3 px down), the knee giving, the free foot tucked up behind. Flight: the highest, both feet off the ground, the back
-  leg pushed off and pointed, the free knee forward. Leant 10 degrees from the hips. The arms pump from the shoulder with the
-  elbows at 75-85 degrees, the forward hand at chest height. Front and back it is the side view seen from the front (each bone's
+  leg pushed off and pointed, the free knee forward. Leant 10 degrees from the hips. The arms pump from the shoulder: the
+  forward hand just under chest height, the back arm swung 64-66 degrees with the elbow open (46 degrees). Front and back it is the side view seen from the front (each bone's
   angle projected, depth showing as height), so the four facings keep the same timing; the free foot tucks 8-10 px up at support
   and both soles are 5 px off the ground in flight (4 side on); the forearms swing in toward the chest's middle as they come
   forward.
@@ -40,7 +55,8 @@ never through the head or body, outlined over it), the rig on every clip and fac
 joints in their limits and bending the right way, planted feet holding, joint jumps), the limp check on the walk and the run (the
 run's two flights match: lift, the free foot's lead and the knee's lead within 1 px), the run's flight (both soles off the
 ground) and tuck, every pixel of the base sheets in a slot's ramp or the fixed list (the eye whites, glints and lash line; the
-undershirt's and shorts' greys), and the facing check (no clip drawn in some facings or frames but not all).
+undershirt's and shorts' greys), the hair drift on the looks (0 px, see above), and the facing check (no clip drawn in some
+facings or frames but not all).
 
 Honest limits:
 - The slot colours are the game's existing ramps (wardrobe378.js and custom.js). They are flatter than the sample's hand-tuned
@@ -54,7 +70,9 @@ Honest limits:
   The run's planted foot travels 6 px a frame at 85 ms (70 px a second), so it slides too unless the engine ties the clip rate
   to the speed.
 
-FIRST: does the run read as a run in all four facings (base_*_run.gif, look_*_run.gif): a forward lean, a real flight frame with
+FIRST (re-send): are the five fixes above in: the back hand off the hip side on (run W/E 0 and 5), the back arm bent front
+and back (run S/N 0, 2, 3, 5), her undershirt's chest one lit shape, the drift line in check.txt, the forward hand no longer a
+jab (run W/E 2-3)? Then, as before: does the run read as a run in all four facings (base_*_run.gif, look_*_run.gif): a forward lean, a real flight frame with
 both feet off the ground, arms pumping, the same rhythm in S, W, N and E? Second: does the idle breathe without bobbing, and does
 the blink read? Third: E against W (lit on its own, not a flip; the bald head's cap). Then any limb clipping, a cold read of each
 figure's age, then the checklist.

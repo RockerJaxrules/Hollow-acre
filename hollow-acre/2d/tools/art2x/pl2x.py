@@ -86,7 +86,9 @@ def setup():
     S.OUTLINE_COLS.update(X2.hx(v[0]) for v in RAMPS.values())   # the arm check's outline test knows the slot ramps' outlines
     for b_ in BODIES:
         S.OUTFITS['base_' + b_] = dict(top='undl', kind='tee', hem=96.6, sleeve=0.36, bottom='undl2', bot='short', shoes='s2_skin',
-                                       sole='s2_skin', bare=True, belt=None)
+                                       sole='s2_skin', bare=True, belt=None, bust_w=0.0 if b_ == 'f' else 0.7)
+        # (P1 critic: her grey undershirt's bust domes lit as pale blobs, camouflage; the form stays in the silhouette and the
+        # chest's lower fold, the light is the chest's one shape, as his tee)
 FIXED = ['#1a0a0c', '#f4eee4', '#cfc4b8', '#ffffff']   # the lash line, the whites, their shade, the glints (S.FACE L W w G)
 
 def mat_on(base, rules):
@@ -254,7 +256,15 @@ def check(clips=DRAWN, verbose=False):
                     for msg in audit(im, f'{body} {c} {fac}{i}'): lines.append('FAIL colours ' + msg); fails += 1
                 rep(S.rig_check(Fs, ims, body, c, fac), f'{body} {c} {fac}', always=True)
                 if c in S.GAITS: rep(S.limp_check(body, fac, outfit, None, c), f'{body} {c} {fac}')
-        # the facing check: every drawn clip has all four facings and every frame, drawn (not blank)
+    # the hair drift (STANDARD 6, hair2x's drift line): the base is bald, so the hair is measured on the sample looks, every drawn
+    # clip and facing, each frame against the clip's first at the same pitch, moved by the head's whole-pixel offset (expect 0)
+    for name, body, outfit, hair in LOOKS:
+        for c in clips:
+            for fac in FACINGS:
+                Fs = [S.build(body, fac, (c, i), outfit, hair) for i in range(CLIPS[c]['n'])]
+                dr, bad = S.hair_drift(Fs, [S.draw(body, fac, (c, i), outfit, hair, F) for i, F in enumerate(Fs)])
+                rep([('drift', 'PASS' if not dr else 'FAIL', f'{dr} px' + (' (frames ' + ', '.join(bad) + ')' if bad else ''))], f'hair {name} {c} {fac}')
+    # the facing check: every drawn clip has all four facings and every frame, drawn (not blank)
     for body in BODIES:
         p = os.path.join(HD, f'pl2_base_{body}.png')
         if os.path.exists(p):
@@ -265,7 +275,7 @@ def check(clips=DRAWN, verbose=False):
                     for i in range(cl['n']):
                         if not a[(cl['row'] + k) * H:(cl['row'] + k + 1) * H, i * W:(i + 1) * W, 3].any():
                             lines.append(f'FAIL facings pl2_base_{body} {c} {fac}{i}: blank'); fails += 1
-    lines.append('checks (arms, tool clearance, limp, swing path, strike, rig, colours, facings): ' + ('PASS' if not fails else f'FAIL ({fails})'))
+    lines.append('checks (arms, tool clearance, limp, swing path, strike, rig, colours, hair drift, facings): ' + ('PASS' if not fails else f'FAIL ({fails})'))
     return fails, lines
 
 # ---------------------------------------------------------------- the whole batch

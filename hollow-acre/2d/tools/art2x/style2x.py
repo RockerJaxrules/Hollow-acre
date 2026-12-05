@@ -165,10 +165,13 @@ IDLE_MS = 300
 # arm's swing from hanging, deg, + forward; the elbow's bend, deg). Front and back every joint is the side view's, seen from the
 # front: depth shows as height (FRONT_K), bones at the front view's lengths
 RUN_HALF = [
-    dict(dy=1, lead=(-6.0, 'flat', 0), trail=(10.0, 'hang', 6.0), la=(-55, 75), ta=(30, 80), sway=1),    # contact
-    dict(dy=3, lead=(0.0, 'flat', 0), trail=(4.0, 'hang', 9.0), la=(-20, 80), ta=(12, 85), sway=1),       # support (lowest)
-    dict(dy=0, lead=(8.5, 'point', 3.0), trail=(-6.0, 'hang', 4.0), la=(28, 82), ta=(-48, 75), sway=0),   # flight (highest)
+    dict(dy=1, lead=(-6.0, 'flat', 0), trail=(10.0, 'hang', 6.0), la=(-66, 46), ta=(30, 70), sway=1),    # contact
+    dict(dy=3, lead=(0.0, 'flat', 0), trail=(4.0, 'hang', 9.0), la=(-20, 80), ta=(-14, 70), sway=1),      # support (lowest)
+    dict(dy=0, lead=(8.5, 'point', 3.0), trail=(-6.0, 'hang', 4.0), la=(28, 72), ta=(-64, 46), sway=0),   # flight (highest)
 ]
+# (P1 critic: the back arm's elbow open to a 46 degree bend, swung 64-66 degrees back, so its hand trails 3.5-5 px behind the
+# buttock like a runner's; folded to 75 it read as a hand on the hip. The forward forearm 10 degrees lower than level, so it
+# does not read as a jab; at support each arm half way along its swing, so no hand jumps more than 20 px)
 RUN_MS = 85
 RUN_STEP = 6.0         # the planted foot's travel per frame (contact to support)
 RUN_LEAN = 10.0        # deg forward from the hips
@@ -187,6 +190,7 @@ GAITS = {'walk': WALK, 'run': RUN}
 GAIT_STEP = {'walk': WALK_STEP, 'run': RUN_STEP}
 FRONT_LEG = (8.6, 8.8)          # front and back: thigh, shin (the idle's)
 FRONT_ARM = (11.0, 9.2, 3.0)    # front and back: upper arm, forearm, hand (the idle's)
+FRONT_FLARE = 2.6               # front and back, the run: the back-swung elbow flared out this far (px) at full swing
 
 # the axe: grip (the near hand), the haft's direction from the grip to the head, the upper body's lean (ox), drop (dy), the bend
 # at the hips (hinge, deg forward, about the pelvis) and the hips pushed back (hb), the shoulders brought forward (pro: the
@@ -511,7 +515,8 @@ def front(F, back=False):
             bm = (ell_mask(bx, by, 4.8, 3.4) | ell_mask(bx - sg * 0.4, by - 1.8, 4.2, 2.6)) & tm
             nb = n_ell(bx - 1.0, by - 0.8, 5.0, 4.4, 0.8 if o['kind'] != 'crop' else 0.5); nb = nb / np.maximum(1e-6, np.linalg.norm(nb, axis=0))
             br = [(PY < 79.6 + cdy, 's2_skin')] if o['kind'] == 'crop' else []
-            F.add('bust', bm, mat_split(br, top), 0.7 * nb + 0.3 * tn, 41, contour=0, pattern=(plaid_pattern(cx - 0.5, 75 + cdy, bm) if o.get('plaid') else None))
+            wb = o.get('bust_w', 0.7)   # (a soft knit: the form mostly the chest's, so a light cloth is one lit shape, not blobs)
+            F.add('bust', bm, mat_split(br, top), wb * nb + (1 - wb) * tn, 41, contour=0, pattern=(plaid_pattern(cx - 0.5, 75 + cdy, bm) if o.get('plaid') else None))
         F.casts.append((('bust',), 0, 1, ('torso',), 1))
         if o['kind'] == 'crop': F.stamps.append(('tok', 47, 77 + cdy, [list(".2"), list(".2"), list("2.")], False))   # round 1's line
     R = F.rig; R['view'] = 'front'; R['held'] = kind == 'idle'; J = R['J']
@@ -535,7 +540,11 @@ def front(F, back=False):
         if wk and ('fa' + w) in wk:   # pumping, the forearm swings in toward the chest's middle as it comes forward
             cin = 6.0 * max(0.0, math.sin(thf)) * float(np.clip((ph - 15.0) / 15.0, 0, 1))
             w0 = (w0[0] - sg * cin * 0.8, w0[1]); hc = (hc[0] - sg * cin, hc[1])
-            R.setdefault('twist', {})[w] = cin   # the upper arm turned in: the elbow's hinge leaves the picture's line by that much
+            # swung back, the elbow flares out a little and the forearm comes back in behind the hip, as a runner's does: from
+            # the front that kink is what shows the bend (P1 critic: straight, the back arm hung to the hip like the idle's)
+            fl = FRONT_FLARE * float(np.clip((-ph - 20.0) / 40.0, 0, 1))
+            e0 = (e0[0] + sg * fl, e0[1]); w0 = (w0[0] + sg * fl * 0.35, w0[1])
+            R.setdefault('twist', {})[w] = cin + fl   # the upper arm turned: the elbow's hinge leaves the picture's line by that much
         vb = s_ * a / 1.5   # + toward the viewer
         r0, r1 = d['arm_r']; am = cap_mask(s0, e0, r0 + 0.3, r0) | cap_mask(e0, w0, r0 - 0.2, r1)
         sl = o['sleeve']; t = seg_param(s0, w0)[0]
@@ -1316,6 +1325,33 @@ def _support(F, im):
     al = np.array(im)[..., 3] > 0
     return (min(xs), max(xs)) if xs else None, float(np.nonzero(al)[1].mean())
 
+def hair_drift(Fs, ims):
+    """the anti-flicker check (STANDARD 6, hair2x's drift line) for a style-2 clip in one facing: each frame's hair against the
+    clip's first frame at the same head pitch, moved by the head's whole-pixel offset and the hair's follow-through (F.lag), counted
+    only where neither frame has another part on top. Expect 0: the hair rides the head and never re-forms. Returns the drift in
+    px and the frames that drift"""
+    def vis(F, im):
+        pid = np.full((H, W), -1)
+        for i in sorted(range(len(F.parts)), key=lambda i: F.parts[i].z): pid[F.parts[i].mask] = i
+        hr = np.isin(pid, [i for i, p in enumerate(F.parts) if p.name == 'hair'])
+        return hr, (pid >= 0) & ~hr, np.array(im)
+    def off(F):
+        sx = -1 if F.mir else 1
+        return sx * (F.hox + int(F.lag[0])), F.hy + int(F.lag[1])
+    ref, tot, bad = {}, 0, []
+    for i, (F, im) in enumerate(zip(Fs, ims)):
+        cur = vis(F, im) + (off(F),)
+        if F.pitch not in ref: ref[F.pitch] = cur; continue
+        h0, o0, a0, (x0, y0) = ref[F.pitch]; hm, om, a, (x, y) = cur
+        dx, dy = int(round(x - x0)), int(round(y - y0))
+        mv = lambda m: np.roll(np.roll(m, dy, 0), dx, 1)
+        rh, ra, ro = mv(h0), mv(a0), mv(o0)
+        d = (hm != rh) | (hm & rh & (a != ra).any(-1))
+        d &= ~(om & rh) & ~(ro & hm)   # covered by another part in one of the two frames
+        n = int(d.sum()); tot += n
+        if n: bad.append(f'{i}:{n}')
+    return tot, bad
+
 def rig_check(Fs, ims, body, kind, fac):
     """the rig through a clip (every frame, then frame to frame, looping): bones, joint limits, the grip, planted feet locked,
     the centre of mass over the feet on held frames, no joint jumping more than JUMP_MAX between frames unless the frame it
@@ -1378,10 +1414,12 @@ def check(sets=None):
                 Fs.append(F); ims.append(im)
                 report(arm_check(F, im) + tool_check(F), f'{name} {kind} {fac}{AXE[i]["key"] if kind == "axe" else i}')
             report(rig_check(Fs, ims, body, kind, fac), f'{name} {kind} {fac}', always=True)
+            dr, bad = hair_drift(Fs, ims)
+            report([('drift', 'PASS' if not dr else 'FAIL', f'{dr} px' + (' (frames ' + ', '.join(bad) + ')' if bad else ''))], f'{name} {kind} {fac} hair')
         for k in ('walk', 'run'):
             for fac in 'WSNE': report(limp_check(body, fac, outfit, hair, k), f'{name} {k} {fac}')
         for fac in 'WE': report(swing_check(body, fac, outfit, hair) + strike_check(body, fac, outfit, hair), f'{name} axe {fac}')
-    print('checks (arms, tool clearance, limp, swing path, strike, rig):', 'PASS' if not fails else f'FAIL ({fails})')
+    print('checks (arms, tool clearance, limp, swing path, strike, rig, hair drift):', 'PASS' if not fails else f'FAIL ({fails})')
     return fails
 
 SETS = [('m_tee_swept', 'm', 'tee_m', 'swept'), ('f_plaid_bob', 'f', 'plaid_f', 'bob'), ('f_crop_bob', 'f', 'crop_f', 'bob')]

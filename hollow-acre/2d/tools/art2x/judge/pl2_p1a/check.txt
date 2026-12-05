@@ -149,27 +149,27 @@ PASS m walk E limp-lift: passing frames 2 / 6: 3 / 3 px (within 1)
 PASS m walk E limp-foot: passing frames 2 / 6: 6 / 6 px (within 1)
 PASS m walk E limp-knee: passing frames 2 / 6: 8.3 / 8.1 px (within 1)
 PASS m run S0 L: clear of the body
-PASS m run S0 R: outlined 19/19
+PASS m run S0 R: outlined 21/21
 PASS m run S1 L: outlined 23/23
-PASS m run S1 R: outlined 16/16
-PASS m run S2 L: outlined 20/20
-PASS m run S2 R: outlined 16/16
-PASS m run S3 L: outlined 19/19
+PASS m run S1 R: outlined 15/15
+PASS m run S2 L: outlined 21/21
+PASS m run S2 R: clear of the body
+PASS m run S3 L: outlined 21/21
 PASS m run S3 R: clear of the body
-PASS m run S4 L: outlined 16/16
+PASS m run S4 L: outlined 15/15
 PASS m run S4 R: outlined 23/23
-PASS m run S5 L: outlined 16/16
-PASS m run S5 R: outlined 20/20
+PASS m run S5 L: clear of the body
+PASS m run S5 R: outlined 21/21
 PASS m run S rig-bones: every bone its rest length (or foreshortened)
 PASS m run S rig-limits: every joint within its limits, bending the right way
 PASS m run S rig-feet: planted feet hold the ground
-PASS m run S rig-jumps: largest joint move 13 px (hand_L 1->2)
+PASS m run S rig-jumps: largest joint move 12 px (hand_L 3->4)
 rig m run S: PASS
 PASS m run S limp-lift: passing frames 2 / 5: -5 / -5 px (within 1)
 PASS m run S free-foot-tuck: 10 px up at support (want 3+)
 PASS m run S flight: both soles 5.6 px off the ground at least (want 2+)
 PASS m run W0 far: clear of the body
-PASS m run W0 near: outlined 41/41
+PASS m run W0 near: outlined 27/27
 PASS m run W1 far: clear of the body
 PASS m run W1 near: outlined 45/45
 PASS m run W2 far: clear of the body
@@ -177,40 +177,40 @@ PASS m run W2 near: outlined 29/29
 PASS m run W3 far: clear of the body
 PASS m run W3 near: outlined 28/28
 PASS m run W4 far: clear of the body
-PASS m run W4 near: outlined 37/37
+PASS m run W4 near: outlined 43/43
 PASS m run W5 far: clear of the body
-PASS m run W5 near: outlined 41/41
+PASS m run W5 near: outlined 27/27
 PASS m run W rig-bones: every bone its rest length (or foreshortened)
 PASS m run W rig-limits: every joint within its limits, bending the right way
 PASS m run W rig-feet: planted feet hold the ground
-PASS m run W rig-jumps: largest joint move 17 px (hand_f 1->2)
+PASS m run W rig-jumps: largest joint move 20 px (hand_f 1->2)
 rig m run W: PASS
 PASS m run W limp-lift: passing frames 2 / 5: 0 / 0 px (within 1)
 PASS m run W limp-foot: passing frames 2 / 5: 14 / 14 px (within 1)
 PASS m run W limp-knee: passing frames 2 / 5: 8.0 / 7.7 px (within 1)
 PASS m run W flight: both soles 4 px off the ground at least (want 2+)
-PASS m run N0 L: outlined 23/23
+PASS m run N0 L: outlined 14/14
 PASS m run N0 R: clear of the body
 PASS m run N1 L: clear of the body
 PASS m run N1 R: clear of the body
 PASS m run N2 L: clear of the body
-PASS m run N2 R: outlined 18/18
+PASS m run N2 R: outlined 10/10
 PASS m run N3 L: clear of the body
-PASS m run N3 R: outlined 23/23
+PASS m run N3 R: outlined 14/14
 PASS m run N4 L: clear of the body
 PASS m run N4 R: clear of the body
-PASS m run N5 L: outlined 18/18
+PASS m run N5 L: outlined 10/10
 PASS m run N5 R: clear of the body
 PASS m run N rig-bones: every bone its rest length (or foreshortened)
 PASS m run N rig-limits: every joint within its limits, bending the right way
 PASS m run N rig-feet: planted feet hold the ground
-PASS m run N rig-jumps: largest joint move 17 px (hand_L 1->2)
+PASS m run N rig-jumps: largest joint move 16 px (hand_L 3->4)
 rig m run N: PASS
 PASS m run N limp-lift: passing frames 2 / 5: 1 / 1 px (within 1)
 PASS m run N free-foot-tuck: 8 px up at support (want 3+)
 PASS m run N flight: both soles 5.2 px off the ground at least (want 2+)
 PASS m run E0 far: clear of the body
-PASS m run E0 near: outlined 41/41
+PASS m run E0 near: outlined 27/27
 PASS m run E1 far: clear of the body
 PASS m run E1 near: outlined 45/45
 PASS m run E2 far: clear of the body
@@ -218,13 +218,13 @@ PASS m run E2 near: outlined 29/29
 PASS m run E3 far: clear of the body
 PASS m run E3 near: outlined 28/28
 PASS m run E4 far: clear of the body
-PASS m run E4 near: outlined 37/37
+PASS m run E4 near: outlined 43/43
 PASS m run E5 far: clear of the body
-PASS m run E5 near: outlined 41/41
+PASS m run E5 near: outlined 27/27
 PASS m run E rig-bones: every bone its rest length (or foreshortened)
 PASS m run E rig-limits: every joint within its limits, bending the right way
 PASS m run E rig-feet: planted feet hold the ground
-PASS m run E rig-jumps: largest joint move 17 px (hand_f 1->2)
+PASS m run E rig-jumps: largest joint move 20 px (hand_f 1->2)
 rig m run E: PASS
 PASS m run E limp-lift: passing frames 2 / 5: 0 / 0 px (within 1)
 PASS m run E limp-foot: passing frames 2 / 5: 14 / 14 px (within 1)
@@ -381,27 +381,27 @@ PASS f walk E limp-lift: passing frames 2 / 6: 3 / 3 px (within 1)
 PASS f walk E limp-foot: passing frames 2 / 6: 6 / 6 px (within 1)
 PASS f walk E limp-knee: passing frames 2 / 6: 8.3 / 8.1 px (within 1)
 PASS f run S0 L: clear of the body
-PASS f run S0 R: outlined 20/20
+PASS f run S0 R: outlined 22/22
 PASS f run S1 L: outlined 21/21
 PASS f run S1 R: outlined 12/12
-PASS f run S2 L: outlined 19/19
-PASS f run S2 R: outlined 15/15
-PASS f run S3 L: outlined 20/20
+PASS f run S2 L: outlined 23/23
+PASS f run S2 R: clear of the body
+PASS f run S3 L: outlined 22/22
 PASS f run S3 R: clear of the body
 PASS f run S4 L: outlined 12/12
 PASS f run S4 R: outlined 21/21
-PASS f run S5 L: outlined 15/15
-PASS f run S5 R: outlined 19/19
+PASS f run S5 L: clear of the body
+PASS f run S5 R: outlined 23/23
 PASS f run S rig-bones: every bone its rest length (or foreshortened)
 PASS f run S rig-limits: every joint within its limits, bending the right way
 PASS f run S rig-feet: planted feet hold the ground
-PASS f run S rig-jumps: largest joint move 13 px (hand_L 1->2)
+PASS f run S rig-jumps: largest joint move 12 px (hand_R 0->1)
 rig f run S: PASS
 PASS f run S limp-lift: passing frames 2 / 5: -5 / -5 px (within 1)
 PASS f run S free-foot-tuck: 10 px up at support (want 3+)
 PASS f run S flight: both soles 5.6 px off the ground at least (want 2+)
 PASS f run W0 far: clear of the body
-PASS f run W0 near: outlined 39/39
+PASS f run W0 near: outlined 21/21
 PASS f run W1 far: clear of the body
 PASS f run W1 near: outlined 43/43
 PASS f run W2 far: clear of the body
@@ -409,40 +409,40 @@ PASS f run W2 near: outlined 28/28
 PASS f run W3 far: clear of the body
 PASS f run W3 near: outlined 28/28
 PASS f run W4 far: clear of the body
-PASS f run W4 near: outlined 34/34
+PASS f run W4 near: outlined 42/42
 PASS f run W5 far: clear of the body
-PASS f run W5 near: outlined 41/41
+PASS f run W5 near: outlined 22/22
 PASS f run W rig-bones: every bone its rest length (or foreshortened)
 PASS f run W rig-limits: every joint within its limits, bending the right way
 PASS f run W rig-feet: planted feet hold the ground
-PASS f run W rig-jumps: largest joint move 17 px (hand_f 1->2)
+PASS f run W rig-jumps: largest joint move 20 px (hand_f 1->2)
 rig f run W: PASS
 PASS f run W limp-lift: passing frames 2 / 5: 0 / 0 px (within 1)
 PASS f run W limp-foot: passing frames 2 / 5: 14 / 14 px (within 1)
 PASS f run W limp-knee: passing frames 2 / 5: 8.0 / 7.7 px (within 1)
 PASS f run W flight: both soles 4 px off the ground at least (want 2+)
-PASS f run N0 L: outlined 20/20
+PASS f run N0 L: outlined 15/15
 PASS f run N0 R: clear of the body
 PASS f run N1 L: clear of the body
 PASS f run N1 R: clear of the body
 PASS f run N2 L: clear of the body
-PASS f run N2 R: outlined 16/16
+PASS f run N2 R: outlined 13/13
 PASS f run N3 L: clear of the body
-PASS f run N3 R: outlined 20/20
+PASS f run N3 R: outlined 15/15
 PASS f run N4 L: clear of the body
 PASS f run N4 R: clear of the body
-PASS f run N5 L: outlined 16/16
+PASS f run N5 L: outlined 13/13
 PASS f run N5 R: clear of the body
 PASS f run N rig-bones: every bone its rest length (or foreshortened)
 PASS f run N rig-limits: every joint within its limits, bending the right way
 PASS f run N rig-feet: planted feet hold the ground
-PASS f run N rig-jumps: largest joint move 17 px (hand_L 1->2)
+PASS f run N rig-jumps: largest joint move 16 px (hand_R 0->1)
 rig f run N: PASS
 PASS f run N limp-lift: passing frames 2 / 5: 0 / 0 px (within 1)
 PASS f run N free-foot-tuck: 9 px up at support (want 3+)
 PASS f run N flight: both soles 5.2 px off the ground at least (want 2+)
 PASS f run E0 far: clear of the body
-PASS f run E0 near: outlined 39/39
+PASS f run E0 near: outlined 21/21
 PASS f run E1 far: clear of the body
 PASS f run E1 near: outlined 43/43
 PASS f run E2 far: clear of the body
@@ -450,16 +450,52 @@ PASS f run E2 near: outlined 28/28
 PASS f run E3 far: clear of the body
 PASS f run E3 near: outlined 28/28
 PASS f run E4 far: clear of the body
-PASS f run E4 near: outlined 34/34
+PASS f run E4 near: outlined 42/42
 PASS f run E5 far: clear of the body
-PASS f run E5 near: outlined 41/41
+PASS f run E5 near: outlined 22/22
 PASS f run E rig-bones: every bone its rest length (or foreshortened)
 PASS f run E rig-limits: every joint within its limits, bending the right way
 PASS f run E rig-feet: planted feet hold the ground
-PASS f run E rig-jumps: largest joint move 17 px (hand_f 1->2)
+PASS f run E rig-jumps: largest joint move 20 px (hand_f 1->2)
 rig f run E: PASS
 PASS f run E limp-lift: passing frames 2 / 5: 0 / 0 px (within 1)
 PASS f run E limp-foot: passing frames 2 / 5: 14 / 14 px (within 1)
 PASS f run E limp-knee: passing frames 2 / 5: 8.0 / 7.7 px (within 1)
 PASS f run E flight: both soles 4 px off the ground at least (want 2+)
-checks (arms, tool clearance, limp, swing path, strike, rig, colours, facings): PASS
+PASS hair m_tee_swept idle S drift: 0 px
+PASS hair m_tee_swept idle W drift: 0 px
+PASS hair m_tee_swept idle N drift: 0 px
+PASS hair m_tee_swept idle E drift: 0 px
+PASS hair m_tee_swept walk S drift: 0 px
+PASS hair m_tee_swept walk W drift: 0 px
+PASS hair m_tee_swept walk N drift: 0 px
+PASS hair m_tee_swept walk E drift: 0 px
+PASS hair m_tee_swept run S drift: 0 px
+PASS hair m_tee_swept run W drift: 0 px
+PASS hair m_tee_swept run N drift: 0 px
+PASS hair m_tee_swept run E drift: 0 px
+PASS hair f_plaid_bob idle S drift: 0 px
+PASS hair f_plaid_bob idle W drift: 0 px
+PASS hair f_plaid_bob idle N drift: 0 px
+PASS hair f_plaid_bob idle E drift: 0 px
+PASS hair f_plaid_bob walk S drift: 0 px
+PASS hair f_plaid_bob walk W drift: 0 px
+PASS hair f_plaid_bob walk N drift: 0 px
+PASS hair f_plaid_bob walk E drift: 0 px
+PASS hair f_plaid_bob run S drift: 0 px
+PASS hair f_plaid_bob run W drift: 0 px
+PASS hair f_plaid_bob run N drift: 0 px
+PASS hair f_plaid_bob run E drift: 0 px
+PASS hair f_crop_bob idle S drift: 0 px
+PASS hair f_crop_bob idle W drift: 0 px
+PASS hair f_crop_bob idle N drift: 0 px
+PASS hair f_crop_bob idle E drift: 0 px
+PASS hair f_crop_bob walk S drift: 0 px
+PASS hair f_crop_bob walk W drift: 0 px
+PASS hair f_crop_bob walk N drift: 0 px
+PASS hair f_crop_bob walk E drift: 0 px
+PASS hair f_crop_bob run S drift: 0 px
+PASS hair f_crop_bob run W drift: 0 px
+PASS hair f_crop_bob run N drift: 0 px
+PASS hair f_crop_bob run E drift: 0 px
+checks (arms, tool clearance, limp, swing path, strike, rig, colours, hair drift, facings): PASS
