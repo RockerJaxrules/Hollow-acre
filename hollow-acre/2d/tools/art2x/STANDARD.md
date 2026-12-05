@@ -272,10 +272,10 @@ timed by the tool).
 
 | Clip | Frames | Timing | The motion |
 |---|---|---|---|
-| walk | stand + 4 | 125 ms (8 fps at walking speed, scaled by speed as today) | contact (body down 2 px, squash), passing (up 2 px, the free foot lifted), contact, passing; arms swing against the legs |
+| walk | stand + 4 | 125 ms (8 fps at walking speed, scaled by speed as today) | contact (the body 2 px lower than at passing), passing (the free foot lifted), contact, passing; the two contacts mirror (the same foot and hand reach), the planted foot moves back with the ground (contact -6, passing 0, toe-off +6 px from the mid-hip at 2x) so it never slides; arms swing against the legs |
 | run | 6 | 85 ms | a held lean, bigger bounce (3 px), one frame with both feet off the ground, arms pumping |
 | idle | 4 | 300 ms | a breath (chest up 1 px, then the head 1 px a frame later), a blink one loop in three |
-| axe, pick (heavy swing) | 7 | 100, 120, 170, 60, 50, 150, 130 ms | ready, anticipation (drawn back, knees give), wind-up held (behind the back, stretched tall), strike (overhead, fast), an in-between (level, dropping), impact (crouched, held: the hit frame is 5, the head on the next square), follow-through and recover; the whole body carries it |
+| axe, pick (heavy swing) | 7 | 100, 120, 170, 60, 50, 150, 130 ms | ready, anticipation (drawn back, knees give), wind-up held (overhead: hands above the head, the tool's head up behind the hair, the haft past vertical, the body stretched tall; the raised arms pass behind the big head), the vertical pass (fast), the fall (level, the head pitching toward the target), impact (crouched, held: the hit frame is 5, the edge biting the top of the target on the next square), recover; the whole body carries it |
 | hoe | 7 | 90, 110, 120, 60, 50, 140, 110 ms | the same shape with a lower arc; hit frame 5 |
 | watering can | 5 | 120, 160, 160, 160, 120 ms | tilt, pour (three frames with the water), return; water on frames 1-3 |
 | rod (cast) | 6 | 100, 140, 120, 70, 160, 140 ms | ready, wind back, held, cast forward (fast), follow-through, settle; the line leaves on frame 3 |
@@ -284,8 +284,10 @@ timed by the tool).
 | spellcast | 6 | 110 ms | arms rise, hold, release |
 | sit | 2 | 500 ms | settle, breathing |
 
-The style sample (`style2x.py`) draws the new walk (side, 4 frames at 125 ms, contact frames 2 px down, a slight forward lean) and
-the new axe swing (side, 7 frames at the timings above); the rest are designed when the rollout reaches them. Until the engine's tables change, the game's sheets keep
+The style sample (`style2x.py`) draws the new walk (side, 4 frames at 125 ms) and the new axe swing (side, 7 frames at the
+timings above); the rest are designed when the rollout reaches them. Walking speed: the player moves 3 tiles a second, 24 art px
+per 125 ms frame at 2x, four times the stride's 6 px, so in the game every walk (today's too) skates unless the engine ties the
+clip rate to the stride; the sample's GIF carries the sprite over still ground at the stride's own speed. Until the engine's tables change, the game's sheets keep
 today's frame counts (`hd_index.py` checks a 2x sheet against its 1x sheet).
 
 ## 9. Night and lamp light

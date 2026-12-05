@@ -3,7 +3,7 @@ chibi-leaning sample in every facing, the sample's sheets at 1x and 3x, and GIFs
 With --ref, also a three-way sheet (today | new | a reference sprite at the same scale) written to the scratchpad only: the
 reference image is never put in the repo.
   python3 judge_style2.py <round> [--ref <reference gif> <scratch out png>]"""
-import os, sys, shutil
+import os, sys, shutil, io, subprocess
 from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__))
 HD = os.path.normpath(os.path.join(HERE, '..', '..', 'spr', 'hd'))
@@ -45,6 +45,22 @@ def new(name):
     sh = Image.open(os.path.join(S2, name + '_sheet.png')).convert('RGBA')
     return [on_bg(sh.crop((i * 96, 0, i * 96 + 96, 128))) for i in range(8)]
 
+R1_COMMIT = '3ba0f852'   # round 1 of the sample, the shapes the owner chose
+
+def r1_sheet(name):
+    """round 1's sheet, read from its commit (round 3 keeps its shapes)"""
+    rel = os.path.relpath(os.path.join(S2, name + '_sheet.png'), os.path.join(HERE, '..', '..', '..', '..'))
+    blob = subprocess.run(['git', 'show', f'{R1_COMMIT}:{rel}'], cwd=HERE, capture_output=True, check=True).stdout
+    sh = Image.open(io.BytesIO(blob)).convert('RGBA')
+    return [on_bg(sh.crop((i * 96, 0, i * 96 + 96, 128))) for i in range(8)]
+
+def r1_vs(J, rnd):
+    rows = []
+    for name, txt in (('m_tee_swept', 'him: tee, jeans, Swept'), ('f_plaid_bob', 'her: plaid shirt, jeans, bob'), ('f_crop_bob', 'her: crop top, shorts, bob')):
+        a = r1_sheet(name); b = new(name)
+        rows.append(label(row([row([a[0], b[0]], 2), row([a[1], b[1]], 2)], 12), f'{txt}:   S: round 1 | {rnd}      W: round 1 | {rnd}'))
+    up(stack(rows, 6), 3).save(os.path.join(J, f'r1_vs_{rnd}_3x.png'))
+
 def main(rnd, ref=None):
     J = os.path.join(HERE, 'judge', f'style2_{rnd}'); os.makedirs(J, exist_ok=True)
     sets = [('m', 'm_tee_swept', 'him: tee, jeans, Swept'), ('f', 'f_plaid_bob', 'her: plaid shirt, jeans, bob'), ('f', 'f_crop_bob', 'her: crop top, shorts, bob')]
@@ -60,13 +76,14 @@ def main(rnd, ref=None):
     up(stack(heads, 6), 4).save(os.path.join(J, 'heads_4x.png'))
     for name in ('m_tee_swept', 'f_plaid_bob'):
         a = Image.open(os.path.join(S2, f'{name}_axe_W_sheet.png')).convert('RGBA')
-        up(label(on_bg(a), 'NEW axe swing W, frames 0-6 (100, 120, 170, 60, 50, 150, 130 ms; the hit is frame 5; the stump is the next square, for judging)'), 2).save(os.path.join(J, f'{name}_axe_W_2x.png'))
+        up(label(on_bg(a), 'NEW axe W 0-6: ready, back, overhead (held 170), pass, fall, impact (hit, held 150), recover; stump = next square'), 2).save(os.path.join(J, f'{name}_axe_W_2x.png'))
         for g in ('walk_W', 'axe_W'): shutil.copy(os.path.join(S2, f'{name}_{g}.gif'), os.path.join(J, f'NEW_{name}_{g}.gif'))
     lock = os.path.join(HERE, 'judge', '1a_lock')
     for b in ('m', 'f'):
         for g in ('walk', 'axe'):
             p = os.path.join(lock, f'{g}_{b}_W.gif')
             if os.path.exists(p): shutil.copy(p, os.path.join(J, f'TODAY_{g}_{b}_W.gif'))
+    if rnd != 'r1': r1_vs(J, rnd)
     if ref:
         src, out = ref
         im = Image.open(src); im.seek(0); r = im.convert('RGBA')
