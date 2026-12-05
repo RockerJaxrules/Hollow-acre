@@ -82,10 +82,10 @@ const shot=async(pg,name,clip)=>{if(OUT)await pg.screenshot({path:path.join(OUT,
   // ---- with ?hd=1: each body is drawn from its own 2x body (pl_base_f for Female, pl_base for Male), and face items sit on the 2x face
   const H=await page(b,url+(url.includes('?')?'&':'?')+'hd=1');await H.pg.click('#begin');await W(700);await H.pg.click('#cGo');await W(900);await H.ev('try{__game.skip()}catch(e){};1');
   await H.pg.waitForFunction(()=>__game.ev('!!(HD.spr.farmer&&HD.spr.pl_base&&HD.spr.pl_base_f)'),null,{timeout:30000}).catch(()=>{});
-  r=await H.ev(`(()=>{const grab=()=>{const c=HD.img['hd:farmer'],y=HD.spr.farmer.rowmap[10]*128;return c.getContext('2d').getImageData(0,y,96,128).data;};   // idle, facing you, frame 0
+  r=await H.ev(`(async()=>{const grab=()=>{const c=HD.img['hd:farmer'],y=HD.spr.farmer.rowmap[10]*128;return c.getContext('2d').getImageData(0,y,96,128).data;};   // idle, facing you, frame 0
     const eyeTop=d=>{const E=new Set(lookRamp(LOOK_BASE.eye).map(wdKey));for(let y=0;y<128;y++)for(let x=0;x<96;x++){const i=(y*96+x)*4;if(d[i+3]&&E.has(d[i]<<16|d[i+1]<<8|d[i+2]))return y;}return -1;};
     const hair=S.look.w.it.hair,bald=WD.reg.find(e=>e.pos==='hair'&&!e.layer);S.look.w.it.hair=bald?bald.id:'bald';   // (today's 1x hair, doubled, covers the adult face until the hair is redrawn at 2x)
-    const out={};for(const b of ['m','f']){S.look.body=b;delete S.look.w.it.brows;applyLook();const plain=grab();S.look.w.it.brows='raised';applyLook();const br=grab();delete S.look.w.it.brows;applyLook();
+    const out={};for(const b of ['m','f']){S.look.body=b;delete S.look.w.it.brows;applyLook();await wdHDReady();const plain=grab();S.look.w.it.brows='raised';applyLook();await wdHDReady();const br=grab();delete S.look.w.it.brows;applyLook();await wdHDReady();
       let y0=999,y1=-1;for(let i=0;i<plain.length;i+=4)if(plain[i]!==br[i]||plain[i+1]!==br[i+1]||plain[i+2]!==br[i+2]){const y=(i>>2)/96|0;y0=Math.min(y0,y);y1=Math.max(y1,y);}
       out[b]={eyeTop:eyeTop(plain),browRows:[y0,y1],sig:Array.from(plain).filter((v,i)=>i%97===0).join('').length};out[b].px=plain;}
     let diff=0;for(let i=0;i<out.m.px.length;i++)if(out.m.px[i]!==out.f.px[i])diff++;delete out.m.px;delete out.f.px;out.bodyDiff=diff;

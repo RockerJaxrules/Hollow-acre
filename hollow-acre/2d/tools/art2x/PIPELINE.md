@@ -165,7 +165,12 @@ The player isn't one sheet. The game builds it from layers (`pl_base`, `pl_top_s
 - **Hats.**
   - New hats mark where they cut the hair with `#ff00ff` pixels. These work at 2x pixel by pixel.
   - Old hats (`hatTop`) cut the hair 2 rows (4 rows at 2x) above their top row.
-- **Hair dyes** (tips, ombre, roots, streaks, ...) work at 2x. Their edges follow the 1x geometry.
+- **Hair dyes** (tips, ombre, roots, streaks, ...) work at 2x.
+  - Tips, ombre and roots follow the hair's own length.
+  - The ones placed by the face (fringe, streak, split, and the second eye colour) are placed by the 2x face (`wdAnc2`),
+    not the 1x anchor doubled.
+  - On 2x hair the fringe is the hair over the adult forehead, from about the brow line down to the eyes. Without that
+    limit, the longer hair beside the adult face, which falls inside the fringe's columns, took the colour down to the jaw.
 
 ## 6. Previewing in the game
 
@@ -199,8 +204,51 @@ The player isn't one sheet. The game builds it from layers (`pl_base`, `pl_top_s
 ## 8. Cost
 
 - With `?hd=1` the canvas has four times the pixels: 780x1688 on a 390x844 phone, 1280x720 on a 720p desktop.
-- The 2x player rows cost about 0.4 MB of memory per drawn row of the look. For comparison, the 1x sheets cost 3.2 MB per
-  tool sheet.
+
+### Loading on demand
+
+At boot only `spr/hd/index.json` is read (and the icons, which are small). A sheet is fetched and decoded only when needed:
+- **The player's layers**, when a look is composed: that look's own layers, the body's sheet (`_f`) or the plain one,
+  every tool. They are let go as soon as the look is built, and only the composed sheets are kept. The small PNG files are
+  kept, so the next look decodes them again without a download.
+- **Any other 2x sprite**, the first time it is drawn. It is let go after 30 s unseen.
+- While a look's sheets load, it is drawn from its 1x sheets, so it never blanks.
+- A sheet that fails to load stays 1x.
+- Friends in multiplayer are drawn from 1x sheets (`peerSprite`), so their looks load no 2x sheets.
+
+Measured with `memhd.js` (a new game, with hair batch 1 installed: 106 sheets listed):
+
+| `?hd=1`, phone and desktop alike | Before (all at boot) | On demand |
+|---|---|---|
+| 2x art downloaded | 1.9 MB, 106 sheets | 0.4 MB, 24 sheets (the look's 15 and 9 icons) |
+| 2x sheets held decoded | 396 MB | 0.1 MB (the icons); 46 MB at most for a moment while composing |
+| The player's composed sheets | 29 MB | 29 MB |
+| The composer's working copies | 19 MB | 0 (let go with the sheets) |
+| Renderer memory over 2x off (PSS) | about +140 MB | within noise (+3 to 8 MB) |
+
+Each hair style adds 8 sheets to the list and costs nothing until a look wears it. 41 styles plus clothes stay at about
+the same boot cost.
+
+### Sheet layout (looked at, not changed)
+
+A full player sheet is 864x3712 (12.8 MB decoded) and a tool sheet 864x512 (1.8 MB), however little is drawn on them:
+
+| Hair batch 1 | Decoded as sheets | Rows drawn | Each frame cropped to its row's drawn box | Walk, run and idle rows only |
+|---|---|---|---|---|
+| 20 full sheets | 257 MB | all 29 rows | 17 MB (7%) | 106 MB (41%) |
+| 60 tool sheets | 106 MB | all 4 rows | 10.5 MB (10%) | (all swing rows) |
+| Bodies, 2 full + 10 tool sheets | 43 MB | all | 12 MB | |
+
+- Every row is drawn, so trimming empty rows saves nothing.
+- Splitting the sheet by clip saves about 60% of a full sheet's decode, but only if the rare clips are composed later.
+- Cropping each frame to its drawn box saves about 90%.
+- With loading on demand, all of this only changes the brief peak while a look is composed (46 MB now; about 110 MB once a
+  look wears six 2x layers) and the decode time. It doesn't change what is held.
+- **Proposal, not done:** keep drawing full-layout sheets (simplest for artists and their tools), and have `hd_index.py`
+  pack each into a cropped atlas plus per-frame offsets that the game unpacks while composing. That cuts the peak to about
+  15 MB and the decode time by about 10 times.
+- The 29 MB of composed sheets could drop by about 16 MB by composing a tool's swing rows only when that tool is first
+  used.
 - Measured with `perf.js`: headless Chromium, which has no GPU, so every canvas pass is drawn by the CPU. Each figure is
   the mean frame time (fps), standing on the farm for 5 s.
 

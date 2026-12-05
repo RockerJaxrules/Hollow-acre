@@ -43,20 +43,37 @@ function drawSpr(name,x,y,clip,dir,frame,o){const m=SPR[name];if(!m)return;const
 // a 2x sheet (HD.spr[name]: its image, frame size, and rowmap: which rows of the 1x sheet it has, and where) is drawn over exactly the
 // 1x frame's box, the same top-left and the same size in game pixels, so its anchor is twice the 1x one. A row the 2x sheet doesn't
 // have yet, another canvas (o.ctx), or an image still loading: false, and the 1x art is drawn instead.
-function hdSpr(name,m,x,y,row,col,o){const h=HD.spr[name],im=HD.img[h.src],r=h.rowmap[row];if(r===undefined||!im||!im.width||(o.ctx&&o.ctx!==ctx2))return false;
+function hdSpr(name,m,x,y,row,col,o){const h=HD.spr[name],im=HD.img[h.src],r=h.rowmap[row];if(r===undefined||(o.ctx&&o.ctx!==ctx2))return false;
+  if(!im||!im.width){if(!h.layer&&h.src.indexOf('hd:')!==0)hdNeed([h.src]);return false;}if(!h.layer&&h.src.indexOf('hd:')!==0)HD.use[h.src]=performance.now();
   const g=ctx2,sx=col*h.fw,sy=r*h.fh,dx=Math.round(x-m.ax),dy=Math.round(y-m.ay);
   if(o.alpha!==undefined)g.globalAlpha=o.alpha;
   if(o.flip){g.save();g.translate(Math.round(x)*2,0);g.scale(-1,1);g.drawImage(im,sx,sy,h.fw,h.fh,dx,dy,m.fw,m.fh);g.restore();}
   else if(o.scale&&o.scale!==1){const s=o.scale,k=HD.k;g.drawImage(im,sx,sy,h.fw,h.fh,Math.round(x-m.ax*s),Math.round(y-m.ay*s),Math.round(m.fw*s*k)/k,Math.round(m.fh*s*k)/k);}
   else g.drawImage(im,sx,sy,h.fw,h.fh,dx,dy,m.fw,m.fh);
   if(o.alpha!==undefined)g.globalAlpha=1;return true;}
-// the 2x sheets: spr/hd/index.json (written by tools/art2x/hd_index.py) lists them. Asked for only with ?hd=1, as loose files (never
-// from the packs). An entry must match its 1x sprite: frames exactly twice as wide and tall. Player layers (pl_*) go to the composer.
+// the 2x sheets: spr/hd/index.json (written by tools/art2x/hd_index.py) lists them, and with ?hd=1 only the list is read at boot. A sheet
+// is fetched and decoded when something needs it (hdNeed): the player's layers when a look is composed (wardrobe378.js, which lets them
+// go again once the look is built), any other sprite the first time it is drawn (until then its 1x art is drawn). Small sheets (the
+// icons) load straight away. Loose files, never from the packs. An entry must match its 1x sprite: frames exactly twice as wide and tall.
+HD.st={};HD.use={};HD.got=0;HD.bad={};HD.blob=new Map();HD.blobN=0;
 function hdLoad(){if(!HD.on)return Promise.resolve();
-  return fetch('spr/hd/index.json?b='+BUILD_ID,{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(L=>Promise.all(Object.entries(L||{}).map(([n,e])=>{
-    const m=SPR[n]||(e&&e.of&&SPR[e.of]);if(!m||!e||e.scale!==2||!e.src||(m.fw&&(e.fw!==m.fw*2||e.fh!==m.fh*2)))return null;   // (of: a body's own sheet, pl_base_f upgrades pl_base)
-    return new Promise(res=>{const im=new Image();im.onload=()=>{HD.img[e.src]=im;const rm={};for(const r of e.rows||[0])rm[r]=r-(e.row0||0);
-      HD.spr[n]={src:e.src,fw:e.fw,fh:e.fh,rows:e.rows||[0],row0:e.row0||0,rowmap:rm};res();};im.onerror=()=>res();im.src=e.src+'?b='+BUILD_ID;});})));}
+  return fetch('spr/hd/index.json?b='+BUILD_ID,{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(L=>{const small=[];for(const [n,e] of Object.entries(L||{})){
+    const m=SPR[n]||(e&&e.of&&SPR[e.of]);if(!m||!e||e.scale!==2||!e.src||(m.fw&&(e.fw!==m.fw*2||e.fh!==m.fh*2)))continue;   // (of: a body's own sheet, pl_base_f upgrades pl_base)
+    const rm={};for(const r of e.rows||[0])rm[r]=r-(e.row0||0);HD.spr[n]={src:e.src,fw:e.fw,fh:e.fh,rows:e.rows||[0],row0:e.row0||0,rowmap:rm,layer:n.startsWith('pl_')};
+    if(!n.startsWith('pl_')&&e.fw*e.fh*(e.rows||[0]).length*9<=1<<18)small.push(e.src);}
+  return hdNeed(small);});}
+// fetch and decode sheets (each once at a time); resolves when all are in or have failed. Decoded as an ImageBitmap where the browser has
+// it, so hdFree can give the memory back at once
+function hdNeed(srcs){return Promise.all(srcs.map(src=>{if(HD.img[src]||HD.bad[src])return null;if(HD.st[src]&&HD.st[src].then)return HD.st[src];
+  const done=im=>{delete HD.st[src];if(im){HD.img[src]=im;HD.got+=im.width*im.height*4;HD.peak=Math.max(HD.peak||0,HD.got);}else HD.bad[src]=1;};   // (a sheet that won't load is left 1x)
+  const viaImg=()=>new Promise(res=>{const im=new Image();im.onload=()=>{done(im);res();};im.onerror=()=>{done(null);res();};im.src=src+'?b='+BUILD_ID;});
+  // the file itself (a few tens of KB) is kept, so decoding it again for the next look costs no download
+  const blob=HD.blob.get(src),get=blob?Promise.resolve(blob):fetch(src+'?b='+BUILD_ID).then(r=>{if(!r.ok)throw 0;return r.blob();}).then(b=>{HD.blob.set(src,b);HD.blobN+=b.size;
+    for(const [k,v] of HD.blob){if(HD.blobN<=16<<20)break;HD.blob.delete(k);HD.blobN-=v.size;}return b;});
+  return HD.st[src]=(typeof createImageBitmap==='function'?get.then(b=>createImageBitmap(b)).then(im=>done(im)).catch(()=>viaImg()):viaImg());}));}
+function hdFree(src){const im=HD.img[src];if(!im)return;delete HD.img[src];HD.got-=im.width*im.height*4;try{if(im.close)im.close();}catch(e){}}
+// a sprite's sheet not drawn for a while is let go (the player's composed sheets are the composer's to keep)
+setInterval(()=>{if(!HD.on)return;const now=performance.now();for(const [n,h] of Object.entries(HD.spr)){if(h.layer||h.src.startsWith('hd:')||!HD.img[h.src]||!HD.use[h.src])continue;if(now-HD.use[h.src]>30000){hdFree(h.src);delete HD.use[h.src];}}},10000);
 // ---------- ground chunks
 const CH=256,chunks=new Map();let FRAME_NO=0;
 const TS={};   // the old LPC ground tiles are gone: the ground is drawn from our own tex_ textures

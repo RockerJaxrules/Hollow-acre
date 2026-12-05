@@ -169,7 +169,7 @@ def main():
                     if a1 is not None:
                         y1 = np.nonzero(a1[r * fh:(r + 1) * fh, c * fw:(c + 1) * fw, 3].any(axis=1))[0].max()
                         y2 = np.nonzero(f2.any(axis=1))[0].max()
-                        if abs(y2 - (2 * y1 + 1)) > 2:
+                        if y1 >= fh * .85 and abs(y2 - (2 * y1 + 1)) > 2:   # (only where the 1x frame reaches the feet)
                             feet.append(f'frame {c}: lowest pixel {y2}, the 1x frame says {2*y1+1}')
             if drawn and drawn == need:
                 rows.append(r + row0)

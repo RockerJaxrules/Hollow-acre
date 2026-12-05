@@ -23,7 +23,7 @@ async function open(b,opt){const ctx=await b.newContext(opt);await ctx.route(/fo
   const want=await D.ev(`JSON.stringify([...new Set(wdLayers(S.look.w,'').flatMap(L=>{const b=wdBodyOf(S.look.w),n=b&&HD.spr[L.name+'_'+b]?L.name+'_'+b:L.name;return HD.spr[n]?HD.spr[n].rows:[];}))].sort((a,b)=>a-b))`);
   ok('player composed at 2x in every row a 2x layer has',JSON.stringify(r.rows)===want&&r.cw===864&&r.ch===128*r.rows.length,{rows:r.rows.length,want:JSON.parse(want).length,w:r.cw,h:r.ch});
   // draw one frame by itself on a flat colour, read it back in view pixels and compare with the sheets
-  r=await D.ev(`(()=>{const X=200,Y=150,k=HD.k,m=SPR.farmer;S.paused=true;
+  r=await D.ev(`(async()=>{const X=200,Y=150,k=HD.k,m=SPR.farmer;S.paused=true;
     const shot=(clip,f)=>{ctx2.fillStyle='#ff00ff';ctx2.fillRect(X-40,Y-80,80,100);drawSpr('farmer',X,Y,clip,'S',f);return ctx2.getImageData((X-m.ax)*k,(Y-m.ay)*k,m.fw*k,m.fh*k).data;};
     const box=d=>{let x0=1e9,y0=1e9,x1=-1,y1=-1;const W=m.fw*k;for(let i=0;i<d.length;i+=4){if(d[i]===255&&d[i+1]===0&&d[i+2]===255)continue;const p=i>>2,x=p%W,y=(p/W)|0;x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}return [x0,y0,x1,y1];};
     const blocks=d=>{const W=m.fw*k;let n=0;for(let y=0;y<m.fh;y++)for(let x=0;x<m.fw;x++){const i=((2*y)*W+2*x)*4;for(const j of [i+4,i+W*4,i+W*4+4])if(d[j]!==d[i]||d[j+1]!==d[i+1]||d[j+2]!==d[i+2]){n++;break;}}return n;};
@@ -34,7 +34,7 @@ async function open(b,opt){const ctx=await b.newContext(opt);await ctx.route(/fo
     // the character maker's colours reach it: with a dark skin chosen, none of the layer's own light skin tones are left
     const B=new Set(lookRamp(LOOK_BASE.skin).map(c=>c[0]<<16|c[1]<<8|c[2]));   // the skin ramp the layers are drawn in
     const skinPx=()=>{const Q=HD.img['hd:farmer'].getContext('2d').getImageData(0,0,864,512).data;let n=0;for(let i=0;i<Q.length;i+=4)if(Q[i+3]===255&&B.has(Q[i]<<16|Q[i+1]<<8|Q[i+2]))n++;return n;};
-    const before=skinPx(),was=S.look.w.c.skin;S.look.w.c.skin='#5e3a26';applyLook();const after=skinPx();S.look.w.c.skin=was;applyLook();const back=skinPx();
+    const before=skinPx(),was=S.look.w.c.skin;S.look.w.c.skin='#5e3a26';applyLook();await wdHDReady();const after=skinPx();S.look.w.c.skin=was;applyLook();await wdHDReady();const back=skinPx();
     S.paused=false;return {same,diff,hdBox,oneBox,hdBlocks,oneBlocks,walkBlocks,before,after,back};})()`);
   ok('2x frame laid in pixel for pixel, no blur',r.diff===0&&r.same>12000,{same:r.same,diff:r.diff});
   ok('2x frame stands where the 1x frame does: inside its box, feet on the same row',r.hdBox[0]>=0&&r.hdBox[1]>=0&&r.hdBox[2]<96&&Math.abs(r.hdBox[3]-r.oneBox[3])<=2,{hd:r.hdBox,x1:r.oneBox});
