@@ -399,8 +399,8 @@ def split_fade(c, m, mm, seed):
 def st_short(c):
     if c.fac == 'S':
         m = c.shell(3.4, 2.0) & c.above(49.0)
-        m &= ~hole_s(c, [(31, 49.0), (34.4, 48.0), (35.4, 44.4), (37.0, 41.6), (39.6, 40.0), (43.6, 39.6), (47.6, 40.0), (51.4, 40.8),
-                         (54.6, 41.8), (57.0, 43.2), (58.8, 44.6), (60.4, 46.6), (61.8, 48.6), (65, 49.0)])
+        m &= ~hole_s(c, [(31, 49.0), (34.4, 48.0), (35.4, 44.4), (37.0, 41.2), (39.4, 39.4), (42.2, 39.8), (45.0, 38.6), (48.0, 39.6), (50.8, 39.0),
+                         (53.6, 40.4), (56.2, 40.0), (58.2, 41.6), (59.8, 43.4), (60.8, 46.0), (61.8, 48.6), (65, 49.0)])
         finish(c, m, (38, 24), 17, 0.4, keep=c.above(37), taper=3.0, tjit=2.4, seed=4, lb=0.05, ring=(0.64, 0.88))
     elif c.fac == 'N':
         m = c.shell(3.4, 2.0) & ~hole_s(c, [(30, 52), (33.2, 56.0), (36.6, 58.6), (40.4, 60.4), (44, 61.4), (48, 61.8), (52, 61.4), (55.8, 60.4),
@@ -501,15 +501,17 @@ def st_shaggy(c):
         finish(c, m & c.above(65.0), (64, -8), 6.5, -0.05, keep=c.above(37), taper=3.4, tjit=2.6, seed=37, lb=0.05, R=3.0, ring=(0.64, 0.88))
 
 # ---- 6 Spiky: clipped sides, the top worked up into chunky clumps that stand out from the crown and lean forward at the front
-SPIKES = {'S': [((36.0, 42.4), (43.0, 36.0), (33.6, 35.2)), ((39.8, 37.6), (47.4, 33.8), (40.6, 28.4)), ((44.6, 34.4), (52.0, 34.2), (47.8, 25.6)),
-                ((48.8, 34.0), (56.4, 37.4), (55.6, 27.6)), ((53.2, 36.2), (60.2, 42.4), (62.4, 34.4))],
+SPIKES = {'S': [((36.4, 41.0), (43.0, 36.0), (34.0, 34.0)), ((39.8, 37.6), (47.4, 33.8), (40.6, 28.4)), ((44.6, 34.4), (52.0, 34.2), (47.8, 25.6)),
+                ((48.8, 34.0), (56.4, 37.4), (55.6, 27.6)), ((53.2, 36.2), (59.8, 41.0), (62.0, 33.4))],
           'N': [((36.0, 42.4), (43.0, 36.0), (33.8, 35.6)), ((39.8, 37.6), (47.4, 33.8), (41.0, 28.8)), ((44.6, 34.4), (52.0, 34.2), (48.4, 26.2)),
                 ((48.8, 34.0), (56.4, 37.4), (55.4, 28.2)), ((53.2, 36.2), (60.2, 42.4), (62.2, 34.8))],
           'W': [((37.0, 41.0), (43.0, 35.4), (32.6, 31.8)), ((40.8, 36.4), (48.0, 33.0), (38.6, 26.0)), ((45.4, 33.4), (53.0, 33.6), (46.0, 24.4)),
                 ((50.6, 33.2), (58.0, 36.4), (54.4, 25.6)), ((55.6, 35.0), (61.6, 41.0), (61.6, 29.0)), ((59.6, 39.0), (63.4, 46.4), (66.6, 37.0))]}
 @style
 def st_spiky(c):
-    if c.fac == 'S': m = c.shell(1.2, 0.6) & c.above(47) & ~c.ears & ~hole_s(c, FRONT_S)
+    if c.fac == 'S': m = c.shell(1.2, 0.6) & c.above(45.4) & ~c.ears & ~hole_s(c, [(31, 45.0), (34.6, 44.4), (35.8, 42.2), (37.6, 39.8), (40.6, 38.4),
+                                                                                    (44, 38.0), (48, 38.2), (52, 38.0), (55.4, 38.4), (58.4, 39.8),
+                                                                                    (60.2, 42.2), (61.4, 44.4), (65, 45.0)])
     elif c.fac == 'N': m = short_back(c, 1.2, 0.6, 7)
     else: m = c.shell(1.2, 0.6) & ~c.ears & ~hole_w(c, FRONT_W + EAR_W + NAPE_W)
     sp = SPIKES['W' if c.side else c.fac]
@@ -599,11 +601,18 @@ def st_topknot(c):
 #       brow (no overhang side on) and the side clumps tuck behind the jaw
 def _ring(cx, cy, rx, ry, a0, a1, n):
     return [(cx + rx * math.cos(math.radians(a0 + (a1 - a0) * i / (n - 1))), cy + ry * math.sin(math.radians(a0 + (a1 - a0) * i / (n - 1)))) for i in range(n)]
-def clumps(c, spec, region):
-    """curl clumps at hand-placed (x, y, r), later ones over earlier ones"""
+def clumps(c, spec, region, crown=None):
+    """curl clumps at hand-placed (x, y, r), later ones over earlier ones; with a crown each clump is a ringlet drawn out along
+    the hair's fall from it (half again as long as it is wide), not a disc (discs read as grapes or cauliflower)"""
     out = []
     for x, y, r in spec:
-        m = c.ell(x, y, r, r * 0.92) & region
+        if crown is None or y < crown[1] + 2:   # on top the curls lie round (drawn out upward they read as tufts or horns)
+            m = c.ell(x, y, r, r * 0.92) & region
+        else:
+            dx, dy = c.X(x) - c.X(crown[0]), y - crown[1]; L = max(1e-3, math.hypot(dx, dy)); ux, uy = dx / L, dy / L
+            px, py = PX - c.X(x), PY - (y + c.hy)
+            a = px * ux + py * uy; b = -px * uy + py * ux
+            m = ((a / (r * 1.25)) ** 2 + (b / (r * 0.82)) ** 2 <= 1.0) & region
         if m.sum() >= 6: out.append(m)
     return out
 @style
@@ -611,7 +620,9 @@ def st_curly(c):
     """each clump its own round curl with a crease where it overlaps the next (curls, not a cap); the silhouette is the clumps'
     bumps, about 4 px outside the skull; the fringe's clumps end at four heights above the brows"""
     if c.fac in ('S', 'N'):
-        spec = [(x, y, 3.9) for x, y in _ring(48, 45.6, 11.8, 12.6, 160, 380, 11)] + [(x, y, 4.2) for x, y in _ring(48, 42.6, 5.6, 6.2, 195, 345, 4)]
+        rr = [3.4, 4.4, 3.8, 4.8, 3.6, 4.2, 4.6, 3.6, 4.4, 3.8, 4.0]; dd = [0.6, -0.4, 0.8, -0.6, 0.4, 0.9, -0.2, 0.7, -0.5, 0.5, 0.2]
+        spec = [(48 + (x - 48) * (1 + d / 12), 45.6 + (y - 45.6) * (1 + d / 12), r) for (x, y), r, d in zip(_ring(48, 45.6, 11.6, 12.4, 160, 380, 11), rr, dd)]
+        spec += [(x, y, 4.2) for x, y in _ring(48, 42.6, 5.6, 6.2, 195, 345, 4)]
         if c.fac == 'S':
             spec += [(40.4, 39.6, 3.4), (45.4, 38.6, 3.6), (50.8, 39.4, 3.3), (55.8, 38.4, 3.5)]
             face = hole_s(c, [(30, 51), (35.6, 51), (35.8, 47.6), (37.0, 45.2), (40.0, 44.0), (44.0, 44.4), (48, 44.0), (52.0, 44.4), (56.0, 44.0),
@@ -621,11 +632,13 @@ def st_curly(c):
             spec += [(43.6, 49.4, 4.3), (52.4, 49.4, 4.3), (48.0, 46.4, 4.2), (40.4, 54.2, 4.0), (48.0, 55.4, 4.2), (55.6, 54.2, 4.0)]
             face = c.below(61.0); under = c.skull & c.above(58)
     else:
-        spec = [(x, y, 4.4) for x, y in _ring(51, 45.6, 13.4, 13.8, 185, 420, 10) + _ring(52, 43.0, 6.0, 6.2, 210, 360, 3) + [(55.0, 55.0), (59.4, 56.6)]]
-        face = hole_w(c, [(36.4, 38.6), (39.4, 39.6), (42.2, 41.2), (44.6, 43.6), (45.8, 47.0), (47.6, 51.2), (50.6, 54.6), (54.0, 57.0), (56.6, 58.6),
+        spec = [(53.6, 31.6, 4.6), (59.6, 33.8, 4.0), (63.4, 39.4, 4.8), (64.8, 46.6, 4.2), (63.6, 53.0, 4.6), (58.8, 57.0, 3.8), (54.6, 55.4, 4.2),
+                (47.4, 32.2, 3.6), (42.6, 35.0, 3.8), (55.0, 39.6, 4.6), (58.6, 46.0, 4.4), (51.8, 46.4, 3.6), (49.0, 39.0, 3.8)]
+        face = hole_w(c, [(38.6, 36.0), (40.6, 37.6), (42.6, 40.2), (44.6, 43.6), (45.8, 47.0), (47.6, 51.2), (50.6, 54.6), (54.0, 57.0), (56.6, 58.6),
                           (58.6, 59.4), (62, 96)])
         under = c.skull & ~face
-    lk = [q & ~face for q in clumps(c, spec, np.ones((H, W), bool))]
+    crown = (48, 40) if not c.side else (53, 39)
+    lk = [q & ~face for q in clumps(c, spec, np.ones((H, W), bool), crown=crown if c.fac != 'S' else None)]
     lk = [q for q in lk if q.sum() >= 6]
     mm = union(lk)
     fill = (mm | under & ~face) & ~c.below(61.4)
@@ -633,8 +646,9 @@ def st_curly(c):
     band = shine(c, cx, cy, 15, 15, 0.68, 0.84, mm)
     def put(locks, z, seed):
         n0 = len(c.parts)
-        add_locks(c, locks, z, glob_n(c, 0.6), R=3.0, wdome=1.0, lb=0.04, seed=seed, band=band, bias=-0.06)
-        for p in c.parts[n0:]: p.nocontour = ('hside',)   # a crease where one curl lies over the next
+        add_locks(c, locks, z, glob_n(c, 0.6), R=3.0, wdome=1.0 if c.fac == 'S' else 1.3, lb=0.04, seed=seed, band=band, bias=-0.06)
+        if c.fac == 'S':
+            for p in c.parts[n0:]: p.nocontour = ('hside',)   # from the front a crease where one curl lies over the next
     if c.fac == 'S':   # below the ear the clumps lie behind the jaw
         add_locks(c, [fill & c.above(51)], 50.4, glob_n(c), R=1.6, mat='hair_d', name='hside', lb=0)
         add_locks(c, [fill & c.below(51)], 49.3, glob_n(c), R=1.6, mat='hair_d', name='hside', lb=0)

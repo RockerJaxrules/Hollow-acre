@@ -1,7 +1,7 @@
 """Builds a phase-1b judge folder (judge/1b_b<N>_r<R>/) from the in-game captures (shots1b.js): every style in every facing on
 both 2x bodies at 1x (view pixels) and 3x, frame-by-frame walk strips, the hoe and the axe, the world by day and at night, every
 hair colour and dye, and today's 1x hair beside the new for the comparison.
-  python3 judge1b.py <captures dir> <folder name> <style,style,...> [--ages]   (--ages: only idle S W N E at 1x and 3x, for an age check)"""
+  python3 judge1b.py <captures dir> <folder name> <style,style,...> [--ages|--owner]   (--ages: idle S W N E only, for an age check; --owner: the owner's sheets for a locked batch)"""
 import os, sys
 from PIL import Image, ImageDraw, ImageOps
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -60,6 +60,37 @@ def ages(cap, name, styles):
             full.append(label(row([c[i][0] for i in range(4)], 2, BG), f'{st}: S W N E'))
             heads.append(label(row([c[i][0].crop(HEAD) for i in range(4)], 2, BG), st))
         stack(full).save(os.path.join(J, f'ages_{body}_1x.png')); up(stack(full), 3).save(os.path.join(J, f'ages_{body}_3x.png'))
+    print('wrote', J)
+
+def owner(cap, name, styles):
+    """the owner's sheets for a locked batch: every style on both bodies in every facing (3x), day and night, every colour and
+    dye, and a walk GIF per body (every style side by side, walking W then S)"""
+    J = os.path.join(HERE, 'judge', name); os.makedirs(J, exist_ok=True)
+    O = lambda f: Image.open(os.path.join(cap, f)).convert('RGBA')
+    for body in 'mf':
+        B = 'male' if body == 'm' else 'female'
+        heads = [label(row([c[0].crop(HEAD) for c in cells(O(f'idle_{body}_{st}.png'), 1, 4)], 2, BG), f'{st}: S W N E') for st in styles]
+        up(stack([row(heads[i:i + 2], 8) for i in range(0, len(heads), 2)], 6), 3).save(os.path.join(J, f'styles_{body}_3x.png'))
+        full = [label(row([c[0] for c in cells(O(f'idle_{body}_{st}.png'), 1, 4)], 2, BG), st) for st in styles]
+        stack([row(full[i:i + 5], 8) for i in range(0, len(full), 5)], 6).save(os.path.join(J, f'styles_{body}_1x.png'))
+        dn = [label(row([O(f'day_{body}_{st}.png'), O(f'night_{body}_{st}.png'), O(f'nightN_{body}_{st}.png'),
+                         ImageOps.autocontrast(O(f'moon_{body}_{st}.png').convert('RGB'), cutoff=1).convert('RGBA')], 2),
+                    f'{st}: day | night, lantern | from behind | moon only (brightened)') for st in styles]
+        up(stack([row(dn[i:i + 2], 8) for i in range(0, len(dn), 2)], 6), 2).save(os.path.join(J, f'day_night_{body}_2x.png'))
+        for st in sorted({styles[0], styles[min(3, len(styles) - 1)]}):
+            dy = [label(row([x[0].crop(HEAD) for x in cells(O(f'dye_{body}_{st}_{d}.png'), 1, 4)], 1, BG), d) for d in DYES]
+            cols = [row([x[0].crop(HEAD) for x in cells(O(f'col_{body}_{st}_{i}.png'), 1, 4)], 1, BG) for i in range(14)]
+            up(stack([label(stack([row(cols[i:i + 7], 6) for i in (0, 7)], 6), f'{st}: all 14 colours'),
+                      label(stack([row(dy[i:i + 4], 6) for i in (0, 4)], 6), f'{st}: the 8 second-colour dyes')], 8), 2).save(
+                os.path.join(J, f'colours_dyes_{body}_{st}_2x.png'))
+        # the walk: every style side by side, W then S, frame by frame
+        fr = []
+        walks = {st: cells(O(f'walk_{body}_{st}.png'), 9, 4) for st in styles}
+        for r in (1, 2):
+            for f in range(1, 9):
+                fr.append(up(row([walks[st][r][f].crop((14, 10, 82, 126)) for st in styles], 0, BG), 2))
+        fr = [Image.alpha_composite(Image.new('RGBA', f.size, BG), f).convert('P', palette=Image.ADAPTIVE) for f in fr]
+        fr[0].save(os.path.join(J, f'walk_{body}.gif'), save_all=True, append_images=fr[1:], duration=110, loop=0)
     print('wrote', J)
 
 def main(cap, name, styles):
@@ -124,4 +155,4 @@ def main(cap, name, styles):
     print('wrote', J)
 
 if __name__ == '__main__':
-    (ages if '--ages' in sys.argv else main)(sys.argv[1], sys.argv[2], sys.argv[3].split(','))
+    (ages if '--ages' in sys.argv else owner if '--owner' in sys.argv else main)(sys.argv[1], sys.argv[2], sys.argv[3].split(','))
