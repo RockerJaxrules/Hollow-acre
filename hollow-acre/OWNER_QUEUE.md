@@ -143,3 +143,5 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   stands. The handle stays on the midline and crosses the face for about a third of the chop facing S, as in axe b3.
   It can still change if the owner asks for over-the-shoulder in S/N only.
 - Co-op "Sell" lesson (idiot bot #11): the lesson completes when the host's crop is shipped by anyone on the farm.
+- Game Jolt auto-update (owner, Dec 5): "Game Jolt is slowing it down, do the Game Jolt stuff at the end after
+  everything." Moved to the very end of the rebuild.
