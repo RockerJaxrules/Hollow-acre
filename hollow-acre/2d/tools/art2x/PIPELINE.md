@@ -383,10 +383,12 @@ For each body, clip, facing and frame, `pl2.json` gives:
   - `face.mouth`: the mouth's middle (none facing N). Facing N, `eye` and `mouth` are `null`: there is no face to paint.
   - `torso.c`: the chest's middle (the middle of the torso's top 45%). `torso.wound`: the torso's middle, where a wound
     shows (facing N, on the back).
-  - Every v2 frame has them: the move group (idle, walk, run) and the axe so far, each clip as it is drawn.
+  - Every v2 frame has them: the move group, the axe, the can and the strike so far, each clip as it is drawn.
 - For tool clips:
   - `grip`: where the tool is held, at the hand nearest its head;
   - `tip`: the business end, used by hitFx, the water stream and the fishing line;
+  - the strike draws four weapons on the same frames over one body layer, so its frames also give `tips` and `depths`,
+    `{club, sickle, machete, blade}`: each weapon's own tip and depth (`tip` and `depth` are the club's);
   - `depth`: which of the tool's two parts has art in this frame: `"back"`, `"front"`, `"both"` or `""`.
 - For each tool clip and facing, `target`: the middle of the target's top, in body frame pixels. The swing lands there, and
   the blade's sink line and the chips are drawn against it. The engine jolts the target there.
@@ -401,6 +403,10 @@ For each body, clip, facing and frame, `pl2.json` gives:
       carry it.
   - pick: a rock's top.
   - hoe: the ground.
+  - can: the middle of the watered square on the ground: (16,121) W and (80,121) E, the next square ahead as the axe's
+    stump; (48,138) S; (48,97) N. The engine runs the water from `tip` to it on the pour frames (1-3; `hit` 1, the first).
+  - strike: where the club's tip is on the hit (frame 4), the mob's chest; the engine jolts it there (`jolt` [4]):
+    (8,93.5) W, (89,94) E, (61,108) S, (27.5,80.5) N.
 
 **Depth by facing, for two-handed swings** (the per-frame `depth` carries the exceptions):
 - **S (toward the camera): front.**
@@ -486,13 +492,18 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   | 5 | hit: into the soil 3 px, a dark slit, 4-6 clods |
   | 6 | recover |
 
-- **can** (right hand; the left a little out, for balance):
+- **can** (right hand; the left a little out, for balance; `hit` 1, the first pour frame):
 
   | f | Pose |
   |---|---|
   | 0 | lifted from the right hip toward the square |
   | 1-3 | pour: the spout over the square and the rose down; the engine runs the water from `tip` to the target |
   | 4 | back to the hip |
+
+  Each facing its own key pose. Side on the can is held forward at the waist, tipped so the rose points down at the square
+  ahead. Facing S it goes out at the right side (the screen's left), not over the body, and is turned about its axis
+  (60°) so the spout points in toward the square's middle and down, across the legs: pointed straight at the camera it
+  was a stick. Facing N it is beside the right hip, turned the other way so the spout shows past the hip, up and out.
 
 - **rod:** the frames are phases, and the engine maps the fishing states onto them.
 
@@ -505,16 +516,25 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   | bite | 7, 6 | 110 | The tip dipped and the arms pulled, alternating. |
   | reel | 8, 7 | 90 | The minigame: the rod raised and leaning back, alternating. |
 
-- **strike** (one-handed, right; each weapon's art drawn on the same frames):
+- **strike** (one-handed, right; each weapon's art drawn on the same frames: the club, sickle, machete and blade, one
+  tool sheet each, `pl2_tool_<weapon>_<m|f>`, over the one body layer `pl2_base_strike_<m|f>`):
 
   | f | Pose |
   |---|---|
-  | 0 | ready, low in the hand |
-  | 1 | wind-up held, raised over the right shoulder, the body turned back and loaded |
-  | 2 | lead, the elbow first and the blade lagging |
+  | 0 | ready, low in the hand, a fighting stance (the left foot 7 px ahead, held through the clip) |
+  | 1 | wind-up held, drawn back over the right shoulder, the body turned back and loaded |
+  | 2 | lead, the elbow first and the weapon lagging |
   | 3 | strike: diagonal down across the front, with the smear |
-  | 4 | hit, held: the arm extended forward and down at the mob's chest; the engine's own burst |
+  | 4 | hit, held: the arm extended forward at the mob's chest; the engine jolts the target and draws its own burst |
   | 5 | recover |
+
+  Each facing its own key pose (STANDARD §8). Side on, the weapon points ahead on the hit, and on the wind-up and lead it
+  stays back, below the line of the head and hair (pointed up, it touched her bob). Facing S and N the swing comes ACROSS
+  the body, from over the right shoulder down to the left side: pointed at the camera a weapon only hung down (S) or
+  vanished behind the back (N). Facing S it lies over the body's front on the hit; facing N the follow-through crosses
+  further, so the weapon shows past the body's left side. The smear is the weapon's sweep from the lead to the strike, its
+  business part fully and its grip as the axe's haft; facing S it lies over the body, but never over the arms or their
+  outlines; facing N the arm's sweep is added, as the axe's.
 
 - **reach** (right hand; both hands on the sprinkler in 2-4):
 
@@ -660,11 +680,13 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   the smear or chips) changes by 130+ px between the ready pose and the wind-up, and between the wind-up and the hit,
   counting only pixels more than 1 px from the other frame's outline. So no facing can look static. The first back view
   scored 41-90 px from ready to wind-up. The other moves are held to it from the ready pose to the frame the move is for
-  (`SIL_PAIRS`: reach to the hit, hurt to the cower, spellcast to the cast); sit is a breathing loop. The outline must also
+  (`SIL_PAIRS`: reach to the hit, hurt to the cower, spellcast to the cast, the can to the pour; the strike as the axe,
+  ready to wind-up and wind-up to hit, for every weapon); sit is a breathing loop. The outline must also
   change its SHAPE (P1c move2 critic: a figure that only sinks reads static). Each outline's rows from its top to its bottom
   are set on 64 rows, with the left and right edges measured from its own middle. The edges' change is summed, so a sink
-  or squash scores near nothing. The minimum (`SIL_SHAPE`) is 300 for a whole-body move (the axe, the reach's kneel), 200
-  for hurt (the arms pull in over the body) and 150 for spellcast (an arm move). The committed static versions scored 90-123
+  or squash scores near nothing. The minimum (`SIL_SHAPE`) is 300 for a whole-body move (the axe, the reach's kneel, the
+  strike), 200 for hurt (the arms pull in over the body) and the can (an arm move with the tool beside the body), and 150
+  for spellcast (an arm move). The committed static versions scored 90-123
   (hurt from the front and behind) and 209-286 (the reach from behind, which only sank): both fail.
 - **The balance check** runs on every held frame and every hit frame. The supports are the planted feet, a kneeling knee
   and a seat.

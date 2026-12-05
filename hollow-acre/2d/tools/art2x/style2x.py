@@ -831,25 +831,28 @@ def _strike(front=False, back=False):
     """the strike (PIPELINE 10.4), the right hand, the weapon's axis u from the grip to its tip: 0 ready, low; 1 the wind-up,
     held, raised over the right shoulder, the body turned back and loaded; 2 the lead, the elbow first and the weapon lagging;
     3 the strike, diagonal down across the front, with the smear; 4 the hit, held, the arm extended at the mob's chest; 5
-    recover. Each facing its own key pose: side on the weapon points ahead at the hit. Facing S and N the swing comes ACROSS
+    recover. Each facing its own key pose: side on the weapon points ahead at the hit, and on the wind-up and lead it stays
+    back below the line of the head and hair (the chibi head is big: pointed up it touched the bob). Facing S and N the swing comes ACROSS
     the body (from the right shoulder down to the left side) so it reads: pointed at the camera a weapon only hangs down
     (S) or vanishes behind the back (N); across, it lies over the body's front facing S and shows past the body's left side
     facing N"""
     if not front:
-        return [dict(key='0', dy=1, pitch=4, hands={'far': (42.0, 94.0, -12.0)}, tool=dict(u=(-0.64, 0.77, 0.0))),
-                dict(key='1', dy=0, ox=1.0, st=1, sr=1.0, pitch=-2, pro={'far': -3.0}, hands={'far': (61.0, 75.0, -16.0)}, aim={'far': (15.0, 88.0)}, tool=dict(u=(0.80, -0.48, -0.36)), held=True),
-                dict(key='2', dy=0, pitch=0, hands={'far': (43.0, 79.0, -14.0)}, aim={'far': (15.0, 88.0)}, tool=dict(u=(0.80, -0.55, -0.20))),
-                dict(key='3', dy=1, ox=-1.0, hinge=6.0, pitch=6, hands={'far': (31.0, 84.0, -4.0)}, tool=dict(u=(-0.92, 0.38, 0.0)), smear=True),
-                dict(key='4', dy=2, ox=-1.0, hinge=10.0, pitch=8, hands={'far': (25.0, 88.0, -3.0)}, tool=dict(u=(-0.95, 0.30, 0.0)), hit=True, held=True),
-                dict(key='5', dy=1, pitch=4, hands={'far': (38.0, 92.0, -10.0)}, tool=dict(u=(-0.75, 0.66, 0.0)))]
+        ft = {'near': (-4.0, 0), 'far': (3.0, 0)}   # (a fighting stance, the left foot ahead: the hit's lean stays over the feet)
+        return [dict(key='0', dy=1, pitch=4, hands={'far': (42.0, 90.0, -12.0)}, tool=dict(u=(-0.64, 0.77, 0.0)), feet=ft),
+                dict(key='1', dy=0, ox=1.0, st=1, sr=1.0, pitch=-2, pro={'far': -3.0}, hands={'far': (61.0, 75.5, -17.0)}, aim={'far': (15.0, 88.0)}, tool=dict(u=(0.94, -0.26, -0.20)), held=True, feet=ft),
+                dict(key='2', dy=0, pitch=0, hands={'far': (44.0, 82.0, -14.0)}, aim={'far': (15.0, 88.0)}, tool=dict(u=(0.97, 0.12, -0.10)), feet=ft),
+                dict(key='3', dy=1, ox=-1.0, hinge=6.0, pitch=6, hands={'far': (31.0, 84.0, -4.0)}, tool=dict(u=(-0.92, 0.38, 0.0)), smear=True, feet=ft),
+                dict(key='4', dy=2, ox=-0.5, hinge=8.0, pitch=8, hands={'far': (25.0, 88.0, -3.0)}, tool=dict(u=(-0.95, 0.30, 0.0)), hit=True, held=True, feet=ft),
+                dict(key='5', dy=1, pitch=4, hands={'far': (38.0, 92.0, -10.0)}, tool=dict(u=(-0.75, 0.66, 0.0)), feet=ft)]
     bk = 1.0 if back else 0.0   # (from behind the follow-through crosses further, the hand to the left of the middle, so the
     # weapon shows past the body's left side; facing S it lies over the body)
-    return [dict(key='0', dy=1, pitch=4, hands={'far': (42.0, 94.0, -14.0)}, tool=dict(u=(-0.30, 0.95, -0.05))),
-            dict(key='1', dy=0, st=1, sr=1.0, pitch=-2, pro={'far': -3.0}, hands={'far': (47.0, 70.0, -16.0)}, aim={'far': (18.0, 84.0)}, tool=dict(u=(0.45, -0.82, -0.36)), held=True),
+    return [dict(key='0', dy=1, pitch=4, hands={'far': (42.0, 90.0, -14.0)}, tool=dict(u=(-0.30, 0.95, -0.05))),
+            dict(key='1', dy=0, st=1, sr=1.0, pitch=-2, pro={'far': -3.0}, hands={'far': (47.0, 72.0, -16.0)}, aim={'far': (18.0, 84.0)}, tool=dict(u=(0.45, -0.82, -0.36)), held=True),
             dict(key='2', dy=0, pitch=0, hands={'far': (41.0, 74.0, -15.0)}, aim={'far': (18.0, 84.0)}, tool=dict(u=(0.55, -0.72, -0.42))),
             dict(key='3', dy=1, hinge=6.0, pitch=6, hands={'far': (34.0, 84.0, -5.0 + 5.0 * bk)}, tool=dict(u=(-0.40 + 0.15 * bk, 0.55 - 0.10 * bk, 0.73 + 0.13 * bk)), smear=True),
             dict(key='4', dy=2, hinge=10.0, pitch=8, hands={'far': (28.0 + 2.0 * bk, 87.0 - 1.0 * bk, -2.0 + 6.0 * bk)}, tool=dict(u=(-0.55 + 0.25 * bk, 0.30 - 0.10 * bk, 0.78 + 0.15 * bk)), hit=True, held=True),
-            dict(key='5', dy=1, pitch=4, hands={'far': (38.0, 92.0, -10.0)}, tool=dict(u=(-0.35, 0.88, 0.30)))]
+            dict(key='5', dy=1, pitch=4, hands={'far': (38.0, 92.0, -10.0 - 4.0 * bk)}, tool=dict(u=(-0.35, 0.88, 0.30 - 0.6 * bk)))]   # (from
+            # behind the recover's weapon at the right side, where the body does not hide it)
 
 POSES['can'] = {'side': _can(), 'S': _can(front=True), 'N': _can(front=True, back=True)}
 POSES['strike'] = {'side': _strike(), 'S': _strike(front=True), 'N': _strike(front=True, back=True)}
@@ -969,6 +972,22 @@ def held_sweep(F, dx=0):
     return out
 
 MOVES = ('reach', 'hurt', 'sit', 'spellcast')   # the move group's pose clips (the can and strike are tool clips)
+HELD_NAMES = {'can': ['lift', 'pour (hit)', 'pour', 'pour', 'back'], 'strike': ['ready', 'wind-up', 'lead', 'strike', 'hit', 'recover']}
+_HTGT = {}
+def held_target(kind, fac):
+    """a one-handed clip's target per facing (PIPELINE 10.3), in the body frame's pixels: the can's, the middle of the watered
+    square on the ground (side on the next square ahead, as the axe's stump; facing S below the feet, facing N beyond
+    them); the strike's, where the club's tip is on the hit (the mob's chest: the engine jolts it there)"""
+    if kind == 'can':
+        return {'W': (TARGET_TOP[0], 121.0), 'E': (W - TARGET_TOP[0], 121.0), 'S': (48.0, 138.0), 'N': (48.0, 97.0)}[fac]
+    if (kind, fac) not in _HTGT:
+        w0 = WEAPON[0]; WEAPON[0] = 'club'
+        try:
+            i = [k for k, t in enumerate(pose_table(kind, fac)) if t.get('hit')][0]
+            F = build('m', fac, (kind, i), 'tee_m', None); tx, ty = F.held['tip']
+        finally: WEAPON[0] = w0
+        _HTGT[kind, fac] = (round(tx * 2) / 2, round(ty * 2) / 2)
+    return _HTGT[kind, fac]
 
 POSE_FACING = {   # (clip, facing, frame): a frame changed for one facing, as AXE_FACING
     # (facing E his upper hand of the cower touched the face's edge: 1 px lower and forward)
@@ -2075,12 +2094,13 @@ def strike_check(body, fac, outfit, hair, frames=None):
     return out
 
 SIL_MIN = 130   # px (2x) of the figure's outline that must change between the ready pose and the wind-up, and the wind-up and the hit
-SIL_PAIRS = {'reach': [(0, 3, 'ready to the hit')], 'hurt': [(0, 2, 'ready to the cower')], 'spellcast': [(0, 5, 'ready to the cast')]}
+SIL_PAIRS = {'reach': [(0, 3, 'ready to the hit')], 'hurt': [(0, 2, 'ready to the cower')], 'spellcast': [(0, 5, 'ready to the cast')],
+             'strike': [(0, 1, 'ready to wind-up'), (1, 4, 'wind-up to hit')], 'can': [(0, 2, 'ready to the pour')]}
 # the shape's minimum per move (see SHAPE_MIN): a move of the whole body (the axe, the reach's kneel) wants SHAPE_MIN; a
 # flinch that pulls the arms in over the body (hurt) or an arm move (spellcast) changes less of the outline, size aside, so
 # those want less. Calibrated on the committed P1c moves (move2: the old static cower from behind and in front 90-123 fails
 # hurt's 200; the old reach from behind, which only sank, 209-286 fails the reach's 300)
-SIL_SHAPE = {'reach': 300, 'hurt': 200, 'spellcast': 150}
+SIL_SHAPE = {'reach': 300, 'hurt': 200, 'spellcast': 150, 'can': 200}   # (the can: an arm move, the tool beside the body)
 
 def silhouette_check(body, fac, outfit, hair, frames=None, kind='axe'):
     """a swing never looks static in any facing (P1 b2 critic: from behind the axe read as "a person standing still with a nub
