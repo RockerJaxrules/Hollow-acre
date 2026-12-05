@@ -243,8 +243,11 @@ const ACT={
   async stayOut(P,rng){const h=await P.ev('S.room?0:(S.hour=Math.max(S.hour,'+(24.6+rng()*1.2).toFixed(2)+'),S.hour)');for(let i=0;i<5;i++)await ACT.wander(P,rng);return 'out at '+(typeof h==='number'?h.toFixed(2):h);},
   async reloadMid(P,rng){const u=await P.ev('__pb.ui()');return await reloadContinue(P,'quit while '+(openUi(u).join('+')||(u&&u.mode)||'playing'));},
   // open the settings while walking, and change things
-  async settings(P,rng){const d=rng.pick(DIRS);await P.down(d);await P.key('KeyE',40);await P.W(350);let ok=await P.pev(()=>{const t=[...document.querySelectorAll('#bagBody .tabs button,#bagBody .tab,#bagBody button')].find(b=>/settings/i.test(b.textContent)&&b.offsetParent!==null);if(t){t.click();return true;}return false;});
-    if(!ok)ok=await P.ev("openBag('settings');1");await P.W(300);let s='';for(let i=rng.int(2,7);i>0;i--){const c=await clickRandomButton(P,rng,'#bagBody');s+='['+(c||'-')+']';await P.W(rng.int(60,250));}
+  // (only the way a player gets there: E or the Menu button, then the tab. A direct call here once opened the menu over a panel that
+  // was already open, and the bot reported the stack as the game's)
+  async settings(P,rng){const d=rng.pick(DIRS);await P.down(d);await P.key('KeyE',40);await P.W(350);const tab=()=>P.pev(()=>{const t=[...document.querySelectorAll('#bagBody .tabs button,#bagBody .tab,#bagBody button')].find(b=>/settings/i.test(b.textContent)&&b.offsetParent!==null);if(t){t.click();return true;}return false;});
+    let ok=await tab();if(!ok){await P.pev(()=>{const m=document.getElementById('btnBag');if(m&&m.offsetParent!==null)m.click();});await P.W(350);ok=await tab();}
+    if(!ok){await P.upAll();return 'the menu didn\'t open';}await P.W(300);let s='';for(let i=rng.int(2,7);i>0;i--){const c=await clickRandomButton(P,rng,'#bagBody');s+='['+(c||'-')+']';await P.W(rng.int(60,250));}
     if(rng.chance(.25))await P.key('KeyF');await P.key('Escape');await P.W(200);await P.upAll();return s;},
   async clickWorld(P,rng){const vp=P.vp();let s=0;for(let i=rng.int(2,10);i>0;i--){const x=rng.int(20,vp.width-20),y=rng.int(60,vp.height-60);try{await P.pg.mouse.move(x,y);await P.pg.mouse.down();await P.W(rng.chance(.3)?rng.int(500,1500):40);await P.pg.mouse.up();}catch(e){}s++;await P.W(rng.int(30,200));}return s+' clicks';},
   // even a careless player follows the goal sometimes: one step of the careful bot (review/story.js)
@@ -304,8 +307,9 @@ async function reloadContinue(P,why,noReload,pre){const before=pre||(noReload?nu
   const cont=await P.pev(()=>{const c=document.getElementById('cont');return !!(c&&c.offsetParent!==null);});
   if(!cont&&P.tag==='guest'){await find(P,'coop','after quitting, a farmhand who has no farm of their own gets no Continue back to the host\'s farm: the title offers only a new game, so they must find the farm code and join again');
     if(P.joinCode){await P.ev(`hostJoin(${JSON.stringify(P.joinCode)})`);await P.W(3000);await P.waitTitle();const jc=P.joinCode;P.joinCode=null;const r=await reloadContinue(P,why,true);P.joinCode=jc;return r;}return 'farmhand: no way back';}
-  if(!cont||!sv||sv.__err){if(before&&before.readLetter&&!before.__err)await find(P,'save',`Continue was missing after quitting (${why}): the farm on day ${before.day} is gone from the title screen`,{before});
-    else await find(P,'confusing',`quitting before the farm letter is read loses everything: there is no save until then (quit while ${String(why).replace(/^quit while /,'')})`,{before});
+  // (the game saves from the first moment of play; only a quit during the drive in has nothing to continue)
+  if(!cont||!sv||sv.__err){if(before&&!before.__err&&(before.readLetter||before.mode==='play'))await find(P,'save',`Continue was missing after quitting (${why}): the farm on day ${before.day} is gone from the title screen`,{before});
+    else P.log.push({t:P.el(),a:'note',d:'quit during the drive in: nothing to continue, as expected'});
     await newGame(P,rngOf(P.seed+99));return 'no Continue: new game';}
   await P.pev(()=>document.getElementById('cont').click());const ok=await P.waitPlay(15000);await P.W(900);await P.inject();
   const after=await P.ev('__id.snap()');
@@ -322,8 +326,8 @@ async function reloadContinue(P,why,noReload,pre){const before=pre||(noReload?nu
     if(lost.length)await find(P,'save',`quitting while ${String(why).replace(/^quit while /,'')} and continuing loses ${lost.join(', ')}`,{before,after});}
   P.prev=after;return `continued: day ${after.day} ${after.obj}`;}
 // a brand-new game, the idiot's way: no reading, a silly name, every skip button
-async function newGame(P,rng){await P.ev(INPAGE);const names=['','   ','x'.repeat(48),'<b class="idn">Bob</b>','💀💀💀','Robert\'); DROP TABLE farms;--','<img src=x onerror="window.__idx=1">','ŻÓŁĆ ąę','‮evil','Sam'];
-  await P.pev(()=>{const b=document.getElementById('begin');b&&b.click();});await P.W(500);
+async function newGame(P,rng,o){o=o||{};await P.ev(INPAGE);const names=['','   ','x'.repeat(48),'<b class="idn">Bob</b>','💀💀💀','Robert\'); DROP TABLE farms;--','<img src=x onerror="window.__idx=1">','ŻÓŁĆ ąę','‮evil','Sam'];
+  if(!o.inCreator){await P.pev(()=>{const b=document.getElementById('begin');b&&b.click();});await P.W(500);}
   for(let i=rng.int(0,3);i>0;i--){await P.pev(()=>{const b=document.getElementById('cRand');b&&b.click();});await P.W(80);}
   // typed like a player would (the box's own length limit applies)
   const nm=rng.pick(names);try{await P.pg.click('#cName',{clickCount:3,timeout:2000});await P.pg.keyboard.press('Backspace');if(nm)await P.pg.keyboard.type(nm);}catch(e){}
@@ -436,7 +440,9 @@ async function newGameOverSave(P){const rng=rngOf(P.seed+5);try{await P.pg.reloa
   const sv=await P.ev('(()=>{const d=readSave();return d?{day:d.S.day,coins:d.S.coins,readLetter:!!d.S.readLetter,key:SAVE_KEY,raw:localStorage.getItem(SAVE_KEY)}:null;})()');if(!sv||sv.__err||!sv.readLetter)return 'no saved farm to lose';
   const d0=P.dialogs||0;await P.pev(()=>{const b=document.getElementById('begin');b&&b.click();});await P.W(900);
   const asked=(P.dialogs||0)>d0||await P.pev(()=>{const t=document.body.innerText;return /are you sure|overwrite|replace your|lose your (farm|save)|start over\?/i.test(t);});
-  await newGame(P,rng);
+  // the idiot says yes to whatever it's asked
+  const yes=await P.pev(()=>{const y=document.getElementById('askYes');if(y&&y.offsetParent!==null){y.click();return true;}return false;});if(yes)await P.W(500);
+  await newGame(P,rng,{inCreator:yes});
   // the letter on the door (the game saves from then on), and the first autosave
   // (reading it starts a scene; the game saves once it's back in play: skip through until a save lands)
   await P.ev('__pb.goAct(doorPos.x,doorPos.z)');await P.W(500);const t1=Date.now();let now=null;
@@ -444,8 +450,11 @@ async function newGameOverSave(P){const rng=rngOf(P.seed+5);try{await P.pg.reloa
   // an exact copy of the old farm anywhere in the page's storage (the title offers only Continue, so a copy is only of use if the game can bring it back)
   const copies=await P.pev(raw=>Object.keys(localStorage).filter(k=>localStorage.getItem(k)===raw),sv.raw)||[];
   const older=await P.pev(k=>Object.keys(localStorage).filter(q=>q!==k&&/hollowSave/.test(q)).map(q=>{try{const d=JSON.parse(localStorage.getItem(q));return q+' (day '+(d&&d.S?d.S.day:'?')+')';}catch(e){return q;}}),sv.key)||[];
-  if(now&&now!==sv.raw)await find(P,'confusing',`New game on the title overwrites the saved farm (day ${sv.day}, ${sv.coins} coins) once the new farm's letter is read, ${asked?'after a question':'with no question asked'}; ${copies.length?'an exact copy is kept under '+copies.join(', '):'no exact copy is kept'}${older.length?' (other saves: '+older.join(', ')+')':''}`,{sv:{day:sv.day,coins:sv.coins},copies,older});
-  return `new game over the save: asked ${asked}, overwritten ${!!(now&&now!==sv.raw)}, copies ${copies.length}`;}
+  // and the way back: the title should offer the old farm again
+  let back=false;if(now&&now!==sv.raw){try{await P.pg.reload({timeout:120000});}catch(e){}await P.waitTitle();back=!!(await P.pev(()=>{const r=document.getElementById('ngRestore');return !!(r&&r.offsetParent!==null);}));
+    const c=await P.pev(()=>{const c=document.getElementById('cont');if(c&&c.offsetParent!==null){c.click();return true;}return false;});if(c){await P.waitPlay(15000);await P.inject();P.prev=await P.ev('__id.snap()');}}
+  if(now&&now!==sv.raw&&(!asked||!back))await find(P,'confusing',`New game on the title overwrites the saved farm (day ${sv.day}, ${sv.coins} coins) ${asked?'after a question':'with no question asked'}; ${back?'the title offers it back':copies.length?'an exact copy is kept under '+copies.join(', ')+' but the title doesn\'t offer it':'no copy is kept'}${older.length?' (other saves: '+older.join(', ')+')':''}`,{sv:{day:sv.day,coins:sv.coins},copies,older});
+  return `new game over the save: asked ${asked}, overwritten ${!!(now&&now!==sv.raw)}, offered back ${back}`;}
 
 // ---------------------------------------------------------------- prompts skipped that mattered, and can't be found again
 const STOP=new Set('about after again against also always another around because been before being below between both cannot could does doing down during each even every from have having here hers herself himself into itself just more most much must never only other ought ours over same shall should some such than that their theirs them then there these they this those through under until very what when where which while whom with would your yours yourself the and for are but not you all any can her was one our out his has had how its may new now old see two way who did get him let put say she too use said says like know will tell back just come came going gone well right left'.split(' '));

@@ -1,8 +1,8 @@
 # Idiot bot report
 
 The owner asked for a bot that plays the game like a complete idiot, to find the flaws that hit people who make dumb
-decisions, don't read anything and try to skip what matters. This is what it found. Nothing in the game was changed: the
-findings are for triage.
+decisions, don't read anything and try to skip what matters. This is what it found, and what was then fixed (see "What
+was fixed"); the findings themselves are left as they were reported, with a status line under each.
 
 The bot is `2d/tools/idiot_bot.js`. It is built on the playthrough bot (`2d/tools/review/`). It does these things:
 
@@ -59,6 +59,29 @@ moves, then drifted as timings differed (see the end). To look again at a findin
 - **No name or typed text put on the page as HTML.** The bot tried `<b class="idn">`, `<img onerror>`, right-to-left
   marks and 300-letter strings in the name box, the chat and every other box.
 
+## What was fixed
+
+Every fix has a check in `2d/tools/test_idiot_fixes.js` (`node test_idiot_fixes.js <url> [1,2,...]`). Before each commit,
+these all passed with `?hd=1` off and on: those checks, smoke, and the playthrough bot's `--quick` run. The playthrough
+ended as before: Rest, chapter 2, day 2, with 0 errors and nothing forced.
+
+The bot itself was then run on the fixed build: seeds 3 to 5 (phone, two players, and desktop with New game over a saved
+farm). It found nothing. New game asked first, and the title offered the old farm back.
+
+| Finding | The fix | Commit | Check |
+|---|---|---|---|
+| 1. New game replaces the farm | New game asks first, naming the farm and its day, with Cancel already chosen (Enter, Esc and a pad's B cancel). The farm it replaces is kept one step back, with its morning copy, and the title offers "Restore previous farm" until the next morning save. Restoring swaps the two farms. | 37e36930 | 1 |
+| 2. Sound off and on | The settings volume buses are made again on the new audio context. All 37 effects play after five offs and ons. | 37e36930 | 2 |
+| 3. A key stuck after the code box | Key releases are heard wherever the focus is. Held keys clear when the window loses the keyboard and when the box opens or closes. The box's Cancel no longer leaves the game paused (found while fixing this). | 37e36930 | 3 |
+| 4. The test ride in one press | The row asks: "The porter keeps your tools and the farm waits 6 days. Board?" Cancel is already chosen. Aboard, the goal bar shows the trip. | 3c6e3a0f | 4 |
+| 5. A farmhand on the No. 9 | The No. 9's guards cover a farm shared from Together (`n9Shared`), for the host and the farmhand alike. A farmhand who quits gets back in. | 3c6e3a0f | 5, 10 |
+| 6. The host quits and continues | The farm is remembered with its code, and Continue opens it again under the same code. The waiting farmhand comes back. A farmhand who went home meanwhile is named to the host. | 3c6e3a0f | 6 |
+| 7. Leaving in the first minutes | The game saves from the first moment of play, not only after the farm's letter. | 3c6e3a0f | 7 |
+| 8. No Continue for a farmhand | A farmhand with no farm of their own gets "Continue · <host>'s farm". | 3c6e3a0f | 10 |
+| 9. Esc and the wardrobe | Esc closes it as Cancel does. | 3c6e3a0f | 8 |
+| 10. Panels over the menu | This came from the bot (see the finding). As a guard anyway, with a panel open the world's keys and clicks do nothing. | 3c6e3a0f | 9 |
+| 11. The host's "Sell" | Whoever ships the first crop on a shared farm completes the host's "Sell". | the commit that adds this section | 11 |
+
 ## Findings, worst first
 
 ### 1. New game on the title silently replaces the saved farm
@@ -78,6 +101,8 @@ Nothing keeps a copy the player can get back:
 
 A question before New game, when a save exists, would close this; so would keeping the old save one step back.
 
+**Fixed** in 37e36930: both (check 1).
+
 Screenshot: `idiot_bot/01_new_game_overwrites.jpg` (the new farm, minutes after the old one was replaced).
 
 ### 2. Sound off and on again breaks most of the game's sounds, and throws an error every time one plays
@@ -94,7 +119,9 @@ To reproduce: switch Sound off, then on (the speaker button, or `sndSet('off')` 
 The cause:
 - Switching back on makes a new audio context.
 - The Settings volume buses `A.b7Fx`, `A.b7Ui` and `A.b7Amb` (settings367.js) stay on the old, closed one.
-- sfx376.js rebuilds them only on one path through `A_out`, which the failing sounds don't take.
+- sfx376.js was meant to rebuild them, but it isn't in the build at all. (This report first said it covered only one path.)
+
+**Fixed** in 37e36930: the buses are made again in settings367.js (check 2).
 
 Screenshot: `idiot_bot/02_sound_toggle_errors.jpg`.
 
@@ -109,6 +136,8 @@ To reproduce, walking with any direction key:
 
 The cause: the box's input stops `keyup` (fixes310.js, `#cheatIn`: `inp.addEventListener('keyup',e=>e.stopPropagation())`),
 so the game never hears the key let go. Any key released in the box stays down: the Enter case in seed 25 is the same thing.
+
+**Fixed** in 37e36930 (check 3).
 
 Screenshot: `idiot_bot/03_code_box_stuck_key.jpg`.
 
@@ -126,6 +155,8 @@ spend every run on the train. Seed 28 got there by random tapping. Meanwhile the
 If the row is meant to ship, a question first ("Six days aboard, away from the farm?") would stop the accident. If it isn't
 meant to ship, it should be hidden outside test builds.
 
+**Fixed** in 3c6e3a0f: the row stays where it is, and asks first. The goal bar shows the trip while aboard (check 4).
+
 Screenshot: `idiot_bot/04_test_ride_one_press.jpg`.
 
 ### 5. A farmhand on a friend's farm can board the "single player" No. 9
@@ -138,6 +169,8 @@ The No. 9's guards ask `mpOn()`, which is `S.world.mp`:
 
 So on a shared farm the farmhand boards the test ride, and the porter takes their tools on someone else's farm. In run 3
 seed 9, after quitting, "Join farm" on the title didn't get them back in.
+
+**Fixed** in 3c6e3a0f: on a shared farm the No. 9 is closed to both. A farmhand who quits gets back in (checks 5 and 10).
 
 Screenshot: `idiot_bot/05_farmhand_on_test_ride.jpg`.
 
@@ -152,6 +185,8 @@ When the host reloads or quits and presses Continue:
 
 Continuing as the host could share the farm again under the same code, or say that it no longer is.
 
+**Fixed** in 3c6e3a0f: Continue shares it again under the same code, and a farmhand who didn't wait is named (check 6).
+
 The run 2 versions of this said "told: nothing". That part was the bot's relay, which didn't signal a closed page. It is
 fixed; the focused test uses the fixed relay.
 
@@ -161,11 +196,16 @@ Screenshot: `idiot_bot/06_host_quits.jpg` (the farmhand's screen, 2 s after the 
 *Lost progress. Run 2 seeds 17, 25 and 30, and a trial run.*
 
 The game makes its first save only once the note on the cabin door is read and its scene has ended. A player who quits
-before then, by closing the tab, mashing F5 or quitting mid-drive, comes back to a title with only Begin:
-- the character they made is gone;
-- the drive and the opening are gone too.
+before then, by closing the tab, mashing F5 or quitting mid-drive, comes back to a title with only Begin. The drive and the
+opening are gone.
+
+(This report first said the character was gone too. It isn't: the look and name are kept when you press Drive, and the
+creator opens with them.)
 
 This may be by design. It surprises anyone who sets up a character and leaves.
+
+**Fixed** in 3c6e3a0f: the game saves from the first moment of play. Only a quit during the drive itself has nothing to
+continue (check 7).
 
 Screenshot: `idiot_bot/07_no_save_before_letter.jpg`.
 
@@ -176,6 +216,8 @@ The title's "Continue · <host>'s farm" (host.js) only appears beside the player
 away, and never read their own farm's letter, has no save. After quitting they see only Begin, and must find the farm
 code and join again.
 
+**Fixed** in 3c6e3a0f (check 10).
+
 Screenshot: `idiot_bot/08_farmhand_no_continue.jpg`.
 
 ### 9. Escape doesn't close the wardrobe
@@ -184,6 +226,8 @@ Screenshot: `idiot_bot/08_farmhand_no_continue.jpg`.
 The wardrobe (the creator, opened from the menu) ignores Escape, though every other panel closes with it. Only its own
 Cancel or Done gets out. An idiot pressing Escape again and again sits there for a minute. The bot first flagged this as a
 soft-lock; Cancel works, so it isn't one.
+
+**Fixed** in 3c6e3a0f (check 8).
 
 Screenshot: `idiot_bot/09_wardrobe_escape.jpg`.
 
@@ -195,6 +239,14 @@ Screenshot: `idiot_bot/09_wardrobe_escape.jpg`.
 
 Both close in turn, so nothing gets stuck. It just looks like two windows at once.
 
+**Not a game bug, as it turned out.** In both runs the bot's settings action had opened the menu with a direct call,
+over a panel that was already open (Crafting, then the bin). A player can't do that. Checked directly:
+- the menu's Craft button closes the menu before Crafting opens;
+- a farmhand's menu pauses their world, so X does nothing behind it.
+
+The bot now opens Settings only as a player can. A guard went in anyway (3c6e3a0f, check 9): with a panel open, the
+world's keys and clicks do nothing.
+
 Screenshot: `idiot_bot/10_panels_stacked.jpg`.
 
 ### 11. With two players, the farmhand can ship the host's first crop, leaving the host's "Sell" lesson waiting
@@ -203,6 +255,9 @@ Screenshot: `idiot_bot/10_panels_stacked.jpg`.
 The farmhand harvested and shipped the field before the host did. The host's first-day lessons ("Water", then "Sell") then
 needed a new crop, and the careful player had to force them. It's not a soft-lock (the host can plant again), but the
 host's first-day lessons can be done by the friend and still not count for the host.
+
+**Fixed** in the commit that adds this report's "What was fixed" section. What a farmhand puts in the bin is the farm's
+shipping on the host's side too (mpcabin.js), so whoever ships the first crop completes the host's "Sell" (check 11).
 
 ### Prompts skipped unread
 The bot lists every note, talk line and tip it skipped within 1.8 s whose words it couldn't find again in the journal, the
@@ -227,8 +282,14 @@ The bot's first runs reported these, and none of them is a bug in the game:
 - **The careful player "forcing" every step:** the player was aboard the No. 9, where only the farm's story is known. Such
   runs are now marked as not judged.
 - **"The farmhand is never told the host left":** the relay never signalled a closed page.
+- **Panels open on top of the open menu (finding 10):** the bot's own direct call to open the menu.
 
 Seeds 4 to 9 were run again after these fixes. The false alarms were gone, and findings 1, 4, 5 and 8 showed up again.
+
+Two changes keep the bot in step with the fixed game:
+- **New game:** it says yes to New game's question, then checks the title offers the old farm back.
+- **Quitting:** a Continue missing after a quit during play is now reported as a lost save. Only a quit during the drive
+  in has nothing to continue.
 
 ## Repeatability and what the bot can't see
 

@@ -12,7 +12,8 @@
    7. a game left in the first minutes (before the farm's letter) has a save, and Continue goes on from it;
    8. Esc closes the wardrobe as its Cancel does;
    9. with a panel open the world's keys do nothing (a farmhand's X behind the menu opened the shipping bin);
-   10. a farmhand with no farm of their own gets "Continue · <host>'s farm" on the title, and it takes them back in.
+   10. a farmhand with no farm of their own gets "Continue · <host>'s farm" on the title, and it takes them back in;
+   11. on a shared farm, the host's first lesson ("Sell") is done when the farmhand ships the first crop.
    Two players are linked by a relay through this script (each in its own browser context, as on two devices).
    Usage: node test_idiot_fixes.js <url of a readable build> [only: 1,2,...]     PASS/FAIL per check; exit code 1 on any FAIL. */
 const {chromium,devices}=require('playwright');
@@ -125,7 +126,7 @@ const vis=(P,sel)=>P.pg.evaluate(s=>{const e=document.querySelector(s);return !!
     ok('4 Board boards, and the goal bar is the trip\'s, not the farm\'s',(await P.ev('!!n9jTrip()'))===true&&/No\. 9/.test(o)&&/aboard/i.test(o)&&!/Farm|Plant|Sell|Water/.test(bar.split('\n')[0]||''),{o,bar:bar.slice(0,120)});
     ok('4 no page errors',P.errs.length===0,P.errs);await P.ctx.close();}
   // ---------------------------------------------------------------- 5, 6, 9, 10. Two players on a shared farm
-  if(run(5)||run(6)||run(9)||run(10)){const {A,B}=await pair(b);const code=await share(A,B);
+  if(run(5)||run(6)||run(9)||run(10)||run(11)){const {A,B}=await pair(b);const code=await share(A,B);
     ok('5 the farmhand is on the host\'s farm',(await B.ev('HOST.role+" "+HOST.joined'))==='guest true',await B.ev('HOST.role+" "+HOST.joined'));
     if(run(5)){const c=[await A.ev('n9tCan()'),await B.ev('n9tCan()'),await A.ev('n9jBoard({})'),await B.ev('n9jBoard({})')];
       ok('5 the No. 9 is closed on a shared farm, to the host and the farmhand',c.every(x=>x===false)&&(await A.ev('!!n9jTrip()'))===false&&(await B.ev('!!n9jTrip()'))===false,c);
@@ -135,13 +136,21 @@ const vis=(P,sel)=>P.pg.evaluate(s=>{const e=document.querySelector(s);return !!
       for(let i=0;i<30&&(await B.ev('S.mode'))!=='play';i++){await B.pg.keyboard.press('Space');await B.pg.evaluate(()=>{const s=document.getElementById('scene');s&&s.click();});await W(500);}
       await B.ev('try{if(typeof STG!=="undefined"&&STG&&typeof stgEnd==="function")stgEnd();}catch(e){}if(S.mode!=="play")S.mode="play";S.paused=false;1');await W(300);
       await B.ev('S.basket.push({kind:"turnip",value:5});1');await B.ev(`(()=>{P.x=binPos.x;P.z=binPos.z+.9;P.fx=0;P.fz=-1;P.dir='N';return 1;})()`);await W(300);
-      await B.pg.keyboard.press('KeyB');await W(500);const before=await B.pg.evaluate(()=>!document.getElementById('bag').hidden);
+      // (the menu opened as a player opens it: B, or the Menu button; tried until it's up)
+      let before=false;for(let i=0;i<4&&!before;i++){if(i%2)await B.pg.evaluate(()=>{const m=document.getElementById('btnBag');m&&m.offsetParent!==null&&m.click();});else await B.pg.keyboard.press('KeyB');
+        await W(500);before=await B.pg.evaluate(()=>!document.getElementById('bag').hidden);if(!before){await B.pg.keyboard.press('Escape');await B.ev('S.paused=false;1');await W(300);}}
       for(const k of ['KeyX','Space','KeyC'])await B.pg.keyboard.press(k);await W(600);
       const sb=await B.pg.evaluate(()=>{const e=document.getElementById('shipBin');return !!(e&&!e.hidden&&e.offsetParent!==null);});
       ok('9 with the menu open, the farmhand\'s X, Space and C don\'t open the shipping bin behind it',before&&!sb,{before,sb});
       await B.pg.keyboard.press('Escape');await W(400);await B.pg.keyboard.press('KeyX');await W(600);
       ok('9 with the menu closed, X at the bin works as before',await B.pg.evaluate(()=>{const e=document.getElementById('shipBin');return !!(e&&!e.hidden&&e.offsetParent!==null);})||(await B.ev('S.basket.length'))===0);
       await B.ev("try{$('sbDone')&&$('sbDone').click()}catch(e){}S.paused=false;1");await W(300);}
+    if(run(11)){await A.ev('S.foundCabin=S.readLetter=S.everTilled=S.everPlanted=S.everWatered=true;S.shipped=0;S.ship=[];1');await W(800);const g0=await A.ev('objective()[0]');
+      // (let Caitlyn's greeting end for the farmhand; then a turnip into the bin, as a click on it in the bin does)
+      for(let i=0;i<30&&(await B.ev('S.mode'))!=='play';i++){await B.pg.keyboard.press('Space');await B.pg.evaluate(()=>{const s=document.getElementById('scene');s&&s.click();});await W(500);}
+      await B.ev('S.basket.push({kind:"turnip",value:5});shipPut("P","turnip");1');
+      const done=await A.pg.waitForFunction(()=>__game.ev('S.shipped>=1&&objective()[0]!=="Sell"'),null,{timeout:15000}).then(()=>true).catch(()=>false);
+      ok('11 the farmhand ships the first crop and the host\'s "Sell" is done',g0==='Sell'&&done,{before:g0,after:await A.ev('objective()[0]'),shipped:await A.ev('S.shipped'),bin:await A.ev('S.ship.length')});}
     if(run(6)){// the host quits and continues
       await A.pg.reload();await A.title();await A.pg.evaluate(()=>document.getElementById('cont').click());
       const back=await B.pg.waitForFunction(()=>__game.ev('HOST.joined&&HOST.role==="guest"&&!IDN.wait&&others().length>0'),null,{timeout:40000}).then(()=>true).catch(()=>false);

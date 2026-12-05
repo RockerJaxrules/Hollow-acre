@@ -63,6 +63,9 @@ const shipMineN=()=>(S.ship||[]).filter(shipMine).length;
 {const _wa=worldApply;worldApply=function(d){try{const v=d&&d.ship;if(v&&typeof v==='object'&&!Array.isArray(v)&&Array.isArray(v.list)){
       const from=clean(v.from),theirs=e=>v.host?(!e.by||e.by===from):e.by===from;
       const mine=(S.ship||[]).filter(e=>!theirs(e)),got=v.list.slice(0,400).filter(e=>e&&typeof e==='object'&&typeof e.id==='string').map(e=>Object.assign({},e,{by:e.by||from,value:Math.max(0,Math.min(100000,e.value|0))}));
+      // what a farmhand puts in the bin (or takes back out) is the farm's shipping on the host's side too: the host's first lesson
+      // ("Sell") is done by whoever ships the first crop (it needed a second crop when the farmhand shipped the first)
+      if(typeof HOST!=='undefined'&&HOST.role==='host'&&!v.host){const was=(S.ship||[]).filter(theirs).length;if(got.length!==was)S.shipped=Math.max(0,(S.shipped|0)+got.length-was);}
       S.ship=mine.concat(got);d=Object.assign({},d);delete d.ship;}}catch(e){}   // (what you've put in yourself and not yet sent stays unsent until the next sync sends it)
   return _wa.call(this,d);};}
 // ---- #285: on a shared farm the story's progress is everyone's, as it happens. Mending the car one stage at a time, the parts
