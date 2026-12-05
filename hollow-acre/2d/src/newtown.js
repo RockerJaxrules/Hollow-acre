@@ -25,7 +25,7 @@ const TOWN_DOORS={
     night:'The letterbox lifts. Two eyes. It drops again. A chair is dragged across the door on the inside.'},
   gale:{name:'The Gale house',day:'Three bicycles rusted into the lawn. Three height marks scored into the door frame, the children’s names beside them. A fourth mark, much higher, with no name. None of the Gales is that tall.',
     night:'A light goes off upstairs as you knock. Then another. Then one in a room the house is too small to have.'},
-  marr:{name:'Old Marr’s house',day:'The mailbox is stuffed with letters in old Mr. Marr’s handwriting, all addressed to himself, all dated next week. The one on top: “Don’t open the door to the new one. They look like Elias.”',
+  marr:{name:'Old Marr’s house',day:'The mailbox is stuffed with letters in old Mr. Marr’s handwriting, all addressed to himself, all dated next week. The one on top: “Don’t open the door to the new one. {They} look{s} like Elias.”',
     night:'From inside, an old man reads aloud: “Don’t open the door to the new one.” A page turns. “Don’t open the door.”'},
   wren:{name:'The Wren house',day:'For sale since 1972. The sign has been repainted every autumn. Through the dusty window a table is laid for four, and the plates are clean, and the chairs are pulled out.',
     night:'The table inside is laid for five now.'},

@@ -10,14 +10,19 @@ function wdFace(pos,id,label,front,side,o){o=o||{};WDF[pos+':'+id]={f:front,s:si
 const WDF_LASH=[34,24,26],WDF_WHITE=[238,234,226];
 // the frame's helpers. Front: P(dx,dy) is the pixel dx right of the face's axis, dy below the eye row; M paints it and its mirror.
 // Side: U(u,dy), u counted forward from the axis toward the nose. skin-only paints never cover an eye, a brow or the mouth's shadow unless asked
-function wdfCtx(a,dst,W,fx0,fy0,A,dir,K){const cx=A[0],hy=A[1],f=dir==='E'?1:dir==='W'?-1:0;const SKB=K.skb,HB=K.hb;
-  const idx=(x,y)=>{if(x<0||x>=WD_FW||y<0||y>=WD_FH)return -1;const X=fx0+x;if(X<0||X>=W)return -1;return ((fy0+y)*W+X)*4;};
+// (2x art, ?hd=1: k is 2 and A2 the 2x face's own anchor in the 2x frame, [x, y, sx]: where the anchor pixel's block goes, and how far
+// apart face pixels are across (the adult face is narrower than the 1x face doubled). Every face pixel is then a 2x2 block placed from
+// the adult face's eyes, not from the 1x face doubled; tools/art2x/PIPELINE.md)
+function wdfCtx(a,dst,W,fx0,fy0,A,dir,K,k,A2){const cx=A[0],hy=A[1],f=dir==='E'?1:dir==='W'?-1:0;const SKB=K.skb,HB=K.hb;k=k||1;
+  const sx=A2&&A2[2]||k,FW=WD_FW*k,FH=WD_FH*k,ox=A2?A2[0]-cx*sx:0,oy=A2?A2[1]-hy*k:0;
+  const idx=(x,y)=>{const X=Math.round(ox+x*sx),Y=oy+y*k;if(X<0||X+k>FW||Y<0||Y+k>FH)return -1;const XX=fx0+X;if(XX<0||XX+k>W)return -1;return ((fy0+Y)*W+XX)*4;};
   const rawK=i=>i<0||!a[i+3]?-2:((a[i]<<16)|(a[i+1]<<8)|a[i+2]);
   const sk=(x,y)=>{const i=idx(x,y);if(i<0||!a[i+3])return -1;const k=SKB.get(rawK(i));return k===undefined?-1:k;};
   // m keeps a mark readable on any skin: 'c40' at least 40 of brightness away from what it lies on (its own way first), 'd'/'l' always darker/lighter, 'b' blush (half the skin's own colour)
   const put=(x,y,c,o,m)=>{const i=idx(x,y);if(i<0||!c)return;if(o==='skin'&&(SKB.get(rawK(i))===undefined))return;if(o==='opaque'&&!a[i+3])return;
     if(m){const b=[dst[i],dst[i+1],dst[i+2]];c=m==='b'?wdfContrast(wdfMix(b,c,.5),b,16,0):wdfContrast(c,b,+m.slice(1),m[0]==='d'?-1:m[0]==='l'?1:0);}
-    dst[i]=c[0];dst[i+1]=c[1];dst[i+2]=c[2];dst[i+3]=255;};
+    if(k===1){dst[i]=c[0];dst[i+1]=c[1];dst[i+2]=c[2];dst[i+3]=255;return;}
+    for(let v=0;v<k;v++)for(let u=0;u<k;u++){const j=i+(v*W+u)*4;dst[j]=c[0];dst[j+1]=c[1];dst[j+2]=c[2];dst[j+3]=255;}};
   const H={cx,hy,f,side:!!f,shut:!!(A[2]&1),top:A[3],K,sk,
     P:(dx,dy,c,o,m)=>put(cx+dx,hy+dy,c,o,m),M:(dx,dy,c,o,m)=>{put(cx+dx,hy+dy,c,o,m);put(cx+1-dx,hy+dy,c,o,m);},U:(u,dy,c,o,m)=>put(cx+u*f,hy+dy,c,o,m),
     // the skin's own shade at a pixel, as an index into a ramp (so paint keeps the face's light and shadow)
@@ -37,10 +42,10 @@ function wdfCols(w){const S=wdRamp(wdColD(w,'skin')),R=k=>wdRamp(wdColD(w,k));co
   return {S,brow:R('brow'),lip:R('lip'),liner:R('liner'),shadow:R('shadow'),blush:R('blush'),paint:R('paint'),paint2:R('paint2'),tattoo:R('tattoo'),
     freck:mk?wdRamp(mk)[2]:S[1],mole:mk?wdRamp(mk)[0]:S[0],pierce:wdRamp(pc||'#c0c4c8'),eye:R('eye'),
     skb:new Map(lookRamp(LOOK_BASE.skin).map((c,i)=>[wdKey(c),i])),hb:new Set(lookRamp(LOOK_BASE.hair).concat(lookRamp(WD_BASE.brow)).map(wdKey))};}
-WD.facePass=function(w,tool,r0,r1,a,dst,W,X0){const items=[];for(const p of WDF_ORDER){const id=w.it[p];const d=id&&WDF[p+':'+id];if(d)items.push(d);}if(!items.length)return;
+WD.facePass=function(w,tool,r0,r1,a,dst,W,X0,o){const k=o&&o.k||1;const items=[];for(const p of WDF_ORDER){const id=w.it[p];const d=id&&WDF[p+':'+id];if(d)items.push(d);}if(!items.length)return;
   const K=wdfCols(w);for(let row=r0;row<r1;row++){const dir=WD_ROWDIR[row];if(!dir||dir==='N')continue;
-    for(let col=0;col<9;col++){const fx0=col*WD_FW-X0;if(fx0+WD_FW<=0||fx0>=W)continue;const A=wdAnchor(tool,row,col);if(!A||(A[2]&6))continue;
-      const H=wdfCtx(a,dst,W,fx0,(row-r0)*WD_FH,A,dir,K);for(const d of items){const fn=H.side?d.s:d.f;if(fn)try{fn(H);}catch(e){}}}}};
+    for(let col=0;col<9;col++){const fx0=col*WD_FW*k-X0;if(fx0+WD_FW*k<=0||fx0>=W)continue;const A=wdAnchor(tool,row,col);if(!A||(A[2]&6))continue;
+      const H=k===1?wdfCtx(a,dst,W,fx0,(row-r0)*WD_FH,A,dir,K):wdfCtx(a,dst,W,fx0,(row-r0)*WD_FH*k,A,dir,K,k,o.anc&&o.anc(row,col,A,dir));for(const d of items){const fn=H.side?d.s:d.f;if(fn)try{fn(H);}catch(e){}}}}};
 // ---- eyebrows: the drawn brows come off (back to skin) and the chosen shape goes on, dark enough to read on any skin
 const wdfBrowOff=H=>{const S=H.K.S;for(let dy=-4;dy<=0;dy++)for(let dx=-8;dx<=9;dx++){const x=H.cx+dx,y=H.hy+dy;if(H.isHair(x,y))H.put(x,y,S[dx<=-6&&!H.side?4:dx>=7&&!H.side?2:3]);}};
 const wdfBrow=(front,side)=>[H=>{wdfBrowOff(H);const B=H.K.brow;for(const [dx,dy,k] of front)H.M(dx,dy,B[k],null,'d56');},H=>{wdfBrowOff(H);const B=H.K.brow;for(const [u,dy,k] of side)H.U(u,dy,B[k],null,'d56');}];

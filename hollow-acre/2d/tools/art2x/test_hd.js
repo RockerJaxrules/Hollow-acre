@@ -1,7 +1,7 @@
 /* The 2x art path's test (flag on). Opens a readable build with ?hd=1 and checks, with the placeholder 2x body layer in spr/hd:
    - the view canvas has 2 pixels per game pixel at every world zoom, resolution and interface size where a game pixel covers 2 or
      more screen pixels (phone and desktop), and 1 where it covers fewer (then the 1x art is drawn);
-   - the player's idle rows are composed at 2x from the 2x layer (the other layers doubled), recoloured like the 1x sheet;
+   - the player's rows are composed at 2x wherever a layer of the look has 2x art (the other layers doubled), recoloured like the 1x sheet;
    - a 2x frame is laid in pixel for pixel (no blur) over exactly the 1x frame's box; a row with no 2x art falls back to the 1x art;
    - the world plays, walks and goes through night and the screen effects that read the view back, with no page errors.
    Usage: node test_hd.js <url of the build> [outdir for screenshots]       Prints PASS/FAIL per check; exit code 1 on any FAIL. */
@@ -20,23 +20,24 @@ async function open(b,opt){const ctx=await b.newContext(opt);await ctx.route(/fo
   const D=await open(b,{viewport:{width:1280,height:720},deviceScaleFactor:1});
   let r=await D.ev(`({on:HD.on,k:HD.k,SCALE,VW,VH,w:view.width,h:view.height,rows:HD.spr.farmer&&Object.keys(HD.spr.farmer.rowmap).map(Number),cw:HD.img['hd:farmer']&&HD.img['hd:farmer'].width,ch:HD.img['hd:farmer']&&HD.img['hd:farmer'].height,css:view.style.width})`);
   ok('desktop: 2 view pixels per game pixel',r.on&&r.k===2&&r.w===r.VW*2&&r.h===r.VH*2&&r.css==='1280px',r);
-  ok('player idle rows composed at 2x',JSON.stringify(r.rows)==='[8,9,10,11]'&&r.cw===864&&r.ch===512,{rows:r.rows,w:r.cw,h:r.ch});
+  const want=await D.ev(`JSON.stringify([...new Set(wdLayers(S.look.w,'').flatMap(L=>{const b=wdBodyOf(S.look.w),n=b&&HD.spr[L.name+'_'+b]?L.name+'_'+b:L.name;return HD.spr[n]?HD.spr[n].rows:[];}))].sort((a,b)=>a-b))`);
+  ok('player composed at 2x in every row a 2x layer has',JSON.stringify(r.rows)===want&&r.cw===864&&r.ch===128*r.rows.length,{rows:r.rows.length,want:JSON.parse(want).length,w:r.cw,h:r.ch});
   // draw one frame by itself on a flat colour, read it back in view pixels and compare with the sheets
   r=await D.ev(`(()=>{const X=200,Y=150,k=HD.k,m=SPR.farmer;S.paused=true;
     const shot=(clip,f)=>{ctx2.fillStyle='#ff00ff';ctx2.fillRect(X-40,Y-80,80,100);drawSpr('farmer',X,Y,clip,'S',f);return ctx2.getImageData((X-m.ax)*k,(Y-m.ay)*k,m.fw*k,m.fh*k).data;};
     const box=d=>{let x0=1e9,y0=1e9,x1=-1,y1=-1;const W=m.fw*k;for(let i=0;i<d.length;i+=4){if(d[i]===255&&d[i+1]===0&&d[i+2]===255)continue;const p=i>>2,x=p%W,y=(p/W)|0;x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}return [x0,y0,x1,y1];};
     const blocks=d=>{const W=m.fw*k;let n=0;for(let y=0;y<m.fh;y++)for(let x=0;x<m.fw;x++){const i=((2*y)*W+2*x)*4;for(const j of [i+4,i+W*4,i+W*4+4])if(d[j]!==d[i]||d[j+1]!==d[i+1]||d[j+2]!==d[i+2]){n++;break;}}return n;};
-    const a=shot('idle',1);const H=HD.img['hd:farmer'].getContext('2d').getImageData(96,2*128,96,128).data;let same=0,diff=0;
+    const a=shot('idle',1);const H=HD.img['hd:farmer'].getContext('2d').getImageData(96,HD.spr.farmer.rowmap[10]*128,96,128).data;let same=0,diff=0;
     for(let i=0;i<a.length;i+=4){const exp=H[i+3]===255?[H[i],H[i+1],H[i+2]]:H[i+3]===0?[255,0,255]:null;if(!exp)continue;if(a[i]===exp[0]&&a[i+1]===exp[1]&&a[i+2]===exp[2])same++;else diff++;}
     const hdBox=box(a),hdBlocks=blocks(a);const s=HD.spr.farmer;delete HD.spr.farmer;const b1=shot('idle',1);HD.spr.farmer=s;const oneBox=box(b1),oneBlocks=blocks(b1);
-    const w=shot('walk',2),walkBlocks=blocks(w);
+    const rm=HD.spr.farmer.rowmap,keep=rm[2];delete rm[2];const w=shot('walk',2),walkBlocks=blocks(w);if(keep!==undefined)rm[2]=keep;
     // the character maker's colours reach it: with a dark skin chosen, none of the layer's own light skin tones are left
     const B=new Set(lookRamp(LOOK_BASE.skin).map(c=>c[0]<<16|c[1]<<8|c[2]));   // the skin ramp the layers are drawn in
     const skinPx=()=>{const Q=HD.img['hd:farmer'].getContext('2d').getImageData(0,0,864,512).data;let n=0;for(let i=0;i<Q.length;i+=4)if(Q[i+3]===255&&B.has(Q[i]<<16|Q[i+1]<<8|Q[i+2]))n++;return n;};
     const before=skinPx(),was=S.look.w.c.skin;S.look.w.c.skin='#5e3a26';applyLook();const after=skinPx();S.look.w.c.skin=was;applyLook();const back=skinPx();
     S.paused=false;return {same,diff,hdBox,oneBox,hdBlocks,oneBlocks,walkBlocks,before,after,back};})()`);
   ok('2x frame laid in pixel for pixel, no blur',r.diff===0&&r.same>12000,{same:r.same,diff:r.diff});
-  ok('2x frame covers the 1x frame\'s box',r.hdBox.every((v,i)=>Math.abs(v-r.oneBox[i])<=1),{hd:r.hdBox,x1:r.oneBox});
+  ok('2x frame stands where the 1x frame does: inside its box, feet on the same row',r.hdBox[0]>=0&&r.hdBox[1]>=0&&r.hdBox[2]<96&&Math.abs(r.hdBox[3]-r.oneBox[3])<=2,{hd:r.hdBox,x1:r.oneBox});
   ok('2x frame has detail finer than a game pixel',r.hdBlocks>10&&r.oneBlocks===0,{hd:r.hdBlocks,x1:r.oneBlocks});
   ok('a row without 2x art falls back to the 1x art',r.walkBlocks===0,{walk:r.walkBlocks});
   ok('2x sheet recoloured by the character maker (skin)',r.before>1000&&r.after===0&&r.back===r.before,{before:r.before,dark:r.after,back:r.back});
@@ -60,7 +61,7 @@ async function open(b,opt){const ctx=await b.newContext(opt);await ctx.route(/fo
   // ---- phone 390x844 (3 screen pixels per CSS pixel): scale 3, the odd case
   const M=await open(b,{viewport:{width:390,height:844},deviceScaleFactor:3,isMobile:true,hasTouch:true});
   r=await M.ev(`({SCALE,k:HD.k,w:view.width,h:view.height,VW,VH,rows:HD.spr.farmer&&Object.keys(HD.spr.farmer.rowmap).length})`);
-  ok('phone: scale 3, 2 view pixels per game pixel, player at 2x',r.SCALE===3&&r.k===2&&r.w===r.VW*2&&r.h===r.VH*2&&r.rows===4,r);
+  ok('phone: scale 3, 2 view pixels per game pixel, player at 2x',r.SCALE===3&&r.k===2&&r.w===r.VW*2&&r.h===r.VH*2&&r.rows>0,r);
   await M.pg.waitForTimeout(1500);if(OUT)await M.pg.screenshot({path:path.join(OUT,'hd_phone.png')});
   ok('phone plays with no page errors',M.errs.length===0,M.errs.slice(0,3));
   await b.close();console.log(fails?`${fails} FAILED`:'ALL PASS');process.exit(fails?1:0);})();

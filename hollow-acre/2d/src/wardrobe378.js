@@ -197,7 +197,9 @@ function wdAnchor(tool,row,col){const T=tool&&row>=12&&row<16?WD_ANCD[tool]:null
 const WD_ROWDIR=[];{const cl=(SPR.farmer&&SPR.farmer.clips)||{};for(const c in cl)for(const d in cl[c])WD_ROWDIR[cl[c][d][0]]=d;}
 const WD_TOOLS=['','_hoe','_can','_pick','_axe','_rod'];
 // ---- the layers a look draws, low to high, for one tool
-function wdLayers(w,tool){const out=[];const add=(e,name,z,kind)=>{const m=SPR[name];if(m)out.push({e,name,z,kind:kind||e.pos,m});};
+// the body (S.look.body, gender.js): a layer drawn for one body is its name plus _f or _m; with none, both bodies wear the one layer
+function wdBodyOf(w){const b=w&&w.body||(typeof S!=='undefined'&&S.look&&w===S.look.w?S.look.body:'');return b==='f'||b==='m'?b:'';}
+function wdLayers(w,tool){const out=[],bd=wdBodyOf(w);const add=(e,name,z,kind)=>{if(bd&&SPR[name+'_'+bd])name+='_'+bd;const m=SPR[name];if(m)out.push({e,name,z,kind:kind||e.pos,m});};
   const vr=(base,e)=>{if(!tool)return base;if(e.v==='head'&&(tool==='_hoe'||tool==='_rod'))return base;return SPR[base+tool]?base+tool:base;};
   const legacy=wdLegacyBody(w);
   if(!legacy){const b=wdItem('base','base')||wdItem('base','default')||(WD.cats.base||[])[0];if(b&&b.layer)add(b,vr(b.layer,b),WD_Z.base,'base');}
@@ -278,7 +280,7 @@ function wdComposeRows(w,tool,r0,r1,out,fo,o){o=o||{};const W=o.w||432,X0=o.x0||
         for(let y=0;y<H;y++){const band=(y/WD_FH)|0;for(let x=0;x<W;x++){const i=band*W+x;if(hatTop[i]<0&&a[(y*W+x)*4+3])hatTop[i]=y;}}}
       else{for(let i=0;i<a.length;i+=4)if(a[i+3]&&a[i]===255&&a[i+1]===0&&a[i+2]===255){if(!cut)cut=new Uint8Array(W*H);cut[i>>2]=1;}}}}
   const dyeMode=w.it.dye&&wdItem('dye',w.it.dye)?w.it.dye:'';
-  for(const L of layers){const im=IMG[L.m.src],ov=OV[L.name];if(!ov&&(!im||!im.width))continue;let a=wdRaw(im,X0,y0,W,H,ov);if(!a)continue;
+  for(let li=0;li<layers.length;li++){const L=layers[li];if(o.lay&&!o.lay(L,li,layers))continue;const im=IMG[L.m.src],ov=OV[L.name];if(!ov&&(!im||!im.width))continue;let a=wdRaw(im,X0,y0,W,H,ov);if(!a)continue;
     // a piece split by facing (underHairN) keeps only its own rows here: 1 the rows facing N, 0 the rest
     if(L.rows!==undefined){const keep=[];let any=0,all=1;for(let r=r0;r<r1;r++){const k=(WD_ROWDIR[r]==='N')===(L.rows===1);keep.push(k);if(k)any=1;else all=0;}
       if(!any)continue;if(!all){a=a.slice();for(let b=0;b<keep.length;b++)if(!keep[b])a.fill(0,b*WD_FH*W*4,(b+1)*WD_FH*W*4);}}
@@ -325,7 +327,7 @@ function wdFrame(w,tool,row,col,src,o){const d=new ImageData(WD_FW,WD_FH);wdComp
 // a layer that failed to load is left out for a while (a slow or lost connection), then asked for again
 WD.tried={m:new Map(),add(s){this.m.set(s,performance.now());},has(s){const t=this.m.get(s);if(t==null)return false;if(performance.now()-t>12000){this.m.delete(s);return false;}return true;}};
 WD.legacy={applyLook,composeSheet,lookMap,layersFor,lookMini,peerSprite};
-const wdSig=w=>wdEnc(w)+(WD.legacyRamp?'L':'');
+const wdSig=w=>wdEnc(w)+(WD.legacyRamp?'L':'')+wdBodyOf(w);
 function wdInstall(set,tools){for(const t of tools){const tm=SPR['farmer'+t],s=set[t];if(!tm||!s)continue;if(!LOOK_ORIG[tm.src])LOOK_ORIG[tm.src]=IMG[tm.src];IMG[tm.src]=s.c;if(t&&s.f)FISTS['farmer'+t]=s.f;}
   if(typeof SILF!=='undefined')for(const k in SILF)if(k.startsWith('farmer'))delete SILF[k];WD.applied=wdSig(S.look.w);}
 function wdBuild(w,tools){const sig=wdSig(w);let set=WD.sheets.get(sig);const miss=tools.filter(t=>!set||!set[t]);
@@ -342,23 +344,50 @@ applyLook=function(only){wdArt();if(!S.look.w)S.look.w=wdMigrate(S.look);wdSync(
 // (a layer with no 2x art is read as it is, so it comes out doubled pixel for pixel), and the four results are woven back together.
 // So the recolouring, the hat's cut, the dyes, the patterns and the painted face all work exactly as at 1x. The 1x sheets stay as
 // they are, for everything else that reads the player (shadows, reflections, previews, friends).
-const WDH={ph:new Map(),sheets:new Map()};
+const WDH={ph:new Map(),sheets:new Map(),anc:new Map()};
 function wdHDPhases(n,row){const h=HD.spr[n],im=h&&HD.img[h.src],k=n+'|'+row;if(!im)return null;let P=WDH.ph.get(k);if(P)return P;
   const c=document.createElement('canvas');c.width=WD_FW*2*9;c.height=WD_FH*2;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,(row-h.row0)*WD_FH*2,c.width,c.height,0,0,c.width,c.height);
   const s=g.getImageData(0,0,c.width,c.height).data,W=c.width>>1,H=c.height>>1;P=[];
   for(let q=0;q<4;q++){const dx=q&1,dy=q>>1,d=new Uint8ClampedArray(W*H*4);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=((y*2+dy)*c.width+x*2+dx)*4,j=(y*W+x)*4;d[j]=s[i];d[j+1]=s[i+1];d[j+2]=s[i+2];d[j+3]=s[i+3];}
-    P.push({width:W,height:H,__px:d});}
+    P.push({width:W,height:H,__px:d});}P.s=s;
   if(WDH.ph.size>96)WDH.ph.clear();WDH.ph.set(k,P);return P;}
-function wdHD(w,tools){const sig=wdSig(w);
-  for(const t of tools){const nm='farmer'+t,hl=wdLayers(w,t).filter(L=>{const h=HD.spr[L.name];return h&&HD.img[h.src];}),key=sig+'|'+t+'|'+hl.map(L=>L.name).join();let s=WDH.sheets.get(key);
+// a layer's raw 2x row (its 2x sheet, or its 1x row doubled): what the face painter reads the skin from
+function wdHDRaw(L,row){const bd=wdBodyOf(S.look.w),hn=bd&&HD.spr[L.name+'_'+bd]?L.name+'_'+bd:L.name,h=HD.spr[hn];
+  if(h&&h.rows.includes(row)&&HD.img[h.src]){wdHDPhases(hn,row);const P=WDH.ph.get(hn+'|'+row);return P&&P.s;}
+  const im=IMG[L.m.src];if(!im||!im.width)return null;const a=wdRaw(im,0,row*WD_FH,WD_FW*9,WD_FH,null);if(!a)return null;const W=WD_FW*9,o=new Uint8ClampedArray(W*WD_FH*16);
+  for(let y=0;y<WD_FH*2;y++)for(let x=0;x<W*2;x++){const i=((y>>1)*W+(x>>1))*4,j=(y*W*2+x)*4;o[j]=a[i];o[j+1]=a[i+1];o[j+2]=a[i+2];o[j+3]=a[i+3];}return o;}
+// the face's anchor on a 2x body, per frame: the 2x eyes (the eye colour ramp) found in the 2x base and set against the 1x eyes and the
+// 1x anchor, so a brow or a lash lands on the adult face, whose eyes sit higher than the 1x face doubled. A frame with no eyes showing (a
+// blink) follows a frame of the same row that has them, moved by the 1x anchor's own move. No eyes in the row: the 1x anchor doubled.
+function wdAnc2(L,tool,row,col,A,dir){const bd=wdBodyOf(S.look.w),hn=bd&&HD.spr[L.name+'_'+bd]?L.name+'_'+bd:L.name,key=hn+'|'+tool+'|'+row;
+  // across, face pixels are spaced as the 2x eyes are to the 1x eyes (the idle frame facing you), between 1 and 2 pixels
+  const E=new Set(lookRamp(LOOK_BASE.eye).map(wdKey)),eyes=(a,k,c)=>{if(!a)return null;const FW=WD_FW*k,FH=WD_FH*k,W=FW*9;let x0=1e9,x1=-1,y0=1e9;for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){const i=(y*W+c*FW+x)*4;if(a[i+3]&&E.has((a[i]<<16)|(a[i+1]<<8)|a[i+2])){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;}}return x1<0?null:{x0,x1,y0};};
+  const sk='sx|'+bd;let sx=WDH.anc.get(sk);if(sx==null){const Lb=wdLayers(S.look.w,'').find(q=>q.kind==='base'),ib=Lb&&IMG[Lb.m.src],e1=Lb&&ib&&ib.width?eyes(wdRaw(ib,0,10*WD_FH,WD_FW*9,WD_FH,null),1,0):null,e2=Lb?eyes(wdHDRaw(Lb,10),2,0):null;
+    sx=e1&&e2?Math.max(1,Math.min(2,(e2.x1-e2.x0+1)/(e1.x1-e1.x0+1))):2;WDH.anc.set(sk,sx);}
+  let R=WDH.anc.get(key);if(!R){R=[];const a2=wdHDRaw(L,row),im=IMG[L.m.src],a1=im&&im.width?wdRaw(im,0,row*WD_FH,WD_FW*9,WD_FH,null):null;
+    for(let c=0;c<9;c++){const B=wdAnchor(tool,row,c),e1=eyes(a1,1,c),e2=eyes(a2,2,c);if(!B||!e1||!e2){R.push(null);continue;}
+      const front=(WD_ROWDIR[row]||'S')==='S';R.push({B,x:front?(e2.x0+e2.x1+1)/2-1-sx/2+sx*(B[0]+1-(e1.x0+e1.x1+1)/2):e2.x0-sx*(e1.x0-B[0]),y:e2.y0-2*(e1.y0-B[1])});}
+    WDH.anc.set(key,R);}
+  const r=R[col];if(r)return [r.x,r.y,sx];const ref=R.find(v=>v);if(ref)return [ref.x+sx*(A[0]-ref.B[0]),ref.y+2*(A[1]-ref.B[1]),sx];return [A[0]*2,A[1]*2,2];}
+function wdHD(w,tools){const sig=wdSig(w),bd=wdBodyOf(w),ok=n=>HD.spr[n]&&HD.img[HD.spr[n].src];
+  for(const t of tools){const nm='farmer'+t,hl=wdLayers(w,t).map(L=>Object.assign({},L,{hn:bd&&ok(L.name+'_'+bd)?L.name+'_'+bd:L.name})).filter(L=>ok(L.hn)),key=sig+'|'+t+'|'+hl.map(L=>L.hn).join();let s=WDH.sheets.get(key);
     if(!s){const rs=new Set();
-      for(const L of hl)for(const r of HD.spr[L.name].rows)if(t?r>=12&&r<16:r>=0&&r<29)rs.add(r);   // a tool's sheet differs from the walk only in its swing rows
+      for(const L of hl)for(const r of HD.spr[L.hn].rows)if(t?r>=12&&r<16:r>=0&&r<29)rs.add(r);   // a tool's sheet differs from the walk only in its swing rows
       const rows=[...rs].sort((a,b)=>a-b);s={rows};
       if(rows.length){const W=WD_FW*9,H=WD_FH,W2=W*2;const c=wdCanvas(W2,H*2*rows.length),f=t?wdCanvas(W2,H*2*rows.length):null,rowmap={};
+        const face=WDF_ORDER.some(p=>w.it[p]&&WDF[p+':'+w.it[p]]),bi=wdLayers(w,t).findIndex(L=>L.kind==='base');
+        const weave=(A,O,dx,dy)=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,j=((y*2+dy)*W2+x*2+dx)*4;O.data[j]=A[i];O.data[j+1]=A[i+1];O.data[j+2]=A[i+2];O.data[j+3]=A[i+3];}};
+        const unweave=(O,A,dx,dy)=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,j=((y*2+dy)*W2+x*2+dx)*4;A[i]=O.data[j];A[i+1]=O.data[j+1];A[i+2]=O.data[j+2];A[i+3]=O.data[j+3];}};
         rows.forEach((row,ri)=>{const out=new ImageData(W2,H*2),fout=f?new ImageData(W2,H*2):null;
-          for(let q=0;q<4;q++){const dx=q&1,dy=q>>1,src={};for(const L of hl){if(!HD.spr[L.name].rows.includes(row))continue;const P=wdHDPhases(L.name,row);if(P)src[L.name]={im:P[q],sx:0,sy:0};}
-            const a=new Uint8ClampedArray(W*H*4),fa=f?new Uint8ClampedArray(W*H*4):null;wdComposeRows(w,t,row,row+1,a,fa,{src});
-            for(const [A,O] of fa?[[a,out],[fa,fout]]:[[a,out]])for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,j=((y*2+dy)*W2+x*2+dx)*4;O.data[j]=A[i];O.data[j+1]=A[i+1];O.data[j+2]=A[i+2];O.data[j+3]=A[i+3];}}
+          const srcOf=q=>{const src={};for(const L of hl){if(!HD.spr[L.hn].rows.includes(row))continue;const P=wdHDPhases(L.hn,row);if(P)src[L.name]=P[q]&&{im:P[q],sx:0,sy:0};}return src;};
+          const A4=[0,1,2,3].map(()=>new Uint8ClampedArray(W*H*4)),F4=[0,1,2,3].map(()=>f?new Uint8ClampedArray(W*H*4):null);
+          if(face&&bi>=0){
+            // the body and what lies under it; the face painted on it at 2x, on the 2x face's own anchors; then the rest over it
+            for(let q=0;q<4;q++){wdComposeRows(w,t,row,row+1,A4[q],null,{src:srcOf(q),noFace:true,lay:(L,li)=>li<=bi});weave(A4[q],out,q&1,q>>1);}
+            const B=wdLayers(w,t)[bi],a2=wdHDRaw(B,row);if(a2)WD.facePass(w,t,row,row+1,a2,out.data,W2,0,{k:2,anc:(r,col,A,dir)=>wdAnc2(B,t,r,col,A,dir)});
+            for(let q=0;q<4;q++){unweave(out,A4[q],q&1,q>>1);wdComposeRows(w,t,row,row+1,A4[q],F4[q],{src:srcOf(q),lay:(L,li)=>li>bi});}}
+          else for(let q=0;q<4;q++)wdComposeRows(w,t,row,row+1,A4[q],F4[q],{src:srcOf(q)});
+          for(let q=0;q<4;q++){weave(A4[q],out,q&1,q>>1);if(fout)weave(F4[q],fout,q&1,q>>1);}
           c.getContext('2d').putImageData(out,0,ri*H*2);if(f)f.getContext('2d').putImageData(fout,0,ri*H*2);rowmap[row]=ri;});
         s={rows,c,f,rowmap};}
       WDH.sheets.set(key,s);while(WDH.sheets.size>2*WD_TOOLS.length)WDH.sheets.delete(WDH.sheets.keys().next().value);}

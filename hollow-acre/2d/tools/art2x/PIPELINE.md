@@ -5,10 +5,12 @@ sharp pixels. The art itself (proportions, palette, light, outlines) is in `STAN
 anchors, JSON fields, previewing and the rules that keep 2x art crisp.
 
 **Status:** the 2x path is built and tested. It is OFF unless the page is opened with `?hd=1`, so the released game does
-not change. The only 2x art in the game so far is a PLACEHOLDER: the player's body layer (`pl_base`), idle rows only, made
-by `placeholder.py` (Scale2x on the silhouette plus a rim light). Replace it with drawn art.
-`preview_hd_placeholder.png` shows it in the game: the player with 2x off on the left, on on the right, beside a 1x
-villager. Captured at 1280x720 and enlarged 3x.
+not change.
+- The 2x art in the game: the two base bodies from rollout phase 1a, every row and tool sheet. The male body is `pl_base`;
+  the female body is `pl_base_f` (§5, Bodies).
+- The first placeholder (`placeholder.py`, Scale2x on the silhouette plus a rim light, idle rows only) is retired.
+  `preview_hd_placeholder.png` still shows how it looked in the game: the player with 2x off on the left, on on the right,
+  beside a 1x villager. Captured at 1280x720 and enlarged 3x.
 
 ## 1. How the game draws (and what changes with ?hd=1)
 
@@ -89,6 +91,7 @@ An entry in `spr/hd/index.json` (written by the tool):
 | `fw`, `fh` | the 2x frame size (twice the 1x) |
 | `rows` | the rows of the 1x sheet this sheet has complete (the player's rows are numbered as in the table above) |
 | `row0` | only for the player's short tool sheets: the 1x row the sheet's first row stands for (12) |
+| `of` | only for one body's sheet (`pl_base_f`): the 1x layer it upgrades (`pl_base`) |
 | anything from `<name>.json` | e.g. `placeholder`, `note` |
 
 The game drops an entry whose `fw`/`fh` isn't twice its 1x sprite's.
@@ -101,6 +104,18 @@ The player isn't one sheet. The game builds it from layers (`pl_base`, `pl_top_s
 - **Names.** A 2x layer has the layer's own name: `spr/hd/pl_<part>_<id>.png`. It is the same 864x3712 layout.
 - **Tool sheets.** The tool variants (`pl_hair_short_axe`, `..._can`, `..._pick`, `..._hoe`, `..._rod`) and the fists over a
   handle (`pl_toolf_<tool>`) hold only rows 12-15. They are 432x256 at 1x, so they are **864x512** at 2x (`row0` 12).
+- **Bodies.** The player picks a body, Female or Male, in the creator and the wardrobe (`S.look.body`, `f` or `m`). It is
+  separate from gender, which only sets the words the town uses.
+  - A sheet drawn for one body is the layer's name, then its tool if it has one, then `_f` or `_m`:
+    - `pl_base_f`, `pl_base_axe_f`, `pl_base_can_f`, ...;
+    - later, `pl_top_shirt_f` and `pl_top_shirt_m` if a garment needs a cut per body.
+  - The game picks the body's own sheet when there is one, else the layer's plain sheet. So `pl_base` (the male 2x body)
+    is also what a look with no body chosen draws, and both bodies share every garment that has no `_f`/`_m` sheet.
+  - The 1x side works the same way: a 1x `pl_<...>_f` in `spr/lpc/pl` would be picked for the female body. None exists:
+    both bodies draw today's 1x body, so without `?hd=1` nothing changes.
+  - `hd_index.py` checks a body's sheet against the layer without its suffix and lists it with `"of"`.
+  - Installed: `spr/hd/pl_base_f*.png` are phase 1a's `tools/art2x/game/pl_base_f*.png`, renamed (`pl_base_f_axe` →
+    `pl_base_axe_f`). Copy them again when that art changes.
 - **How the composer uses them.**
   - For each row where any layer of the look has 2x art, it builds that row at 2x. Layers with no 2x art are doubled pixel
     for pixel, so a look can mix 2x and 1x layers.
@@ -110,7 +125,7 @@ The player isn't one sheet. The game builds it from layers (`pl_base`, `pl_top_s
     base, light) and their 5 outline colours. `python3 hd_index.py --ramps` prints all of them for every slot (skin, hair,
     eye, pants, shoes, the shirt's 8 pattern phases, metal, gem, socks, ...).
   - Any other colour stays fixed whatever the player picks. That's right for face colours (sclera, glints) and wrong for
-    cloth, skin or hair. `hd_index.py` warns about colours a 2x layer uses that its 1x layer doesn't.
+    cloth, skin or hair. `hd_index.py` warns about colours a 2x layer uses that are in neither its 1x layer nor any slot's ramp.
   - `STANDARD.md`'s 6-step ramps map onto the slot ramp as follows:
     - outline → the outline of the step it borders;
     - deep → deep;
@@ -118,9 +133,16 @@ The player isn't one sheet. The game builds it from layers (`pl_base`, `pl_top_s
     - base → base, with mid as the in-between step;
     - light → light;
     - highlight (hair, metal, glass) → light, or a fixed colour where it must not recolour.
-- **Face items** (makeup, freckles, scars, piercings, the second eye colour) are painted by the game onto the face, at 1x
-  detail (2x2 blocks), on the 1x face anchors doubled. Keep the 2x eye row and the face's centre line at twice their 1x
-  rows and columns, so these items land on the face. Draw the eyes themselves in the 2x base.
+- **Face items** (brows, lashes, makeup, freckles, scars, piercings, the second eye colour) are painted by the game onto
+  the face. On a 2x body they are painted at 1x detail (2x2 blocks), on the 2x face's own anchors (`wdAnc2` in
+  wardrobe378.js):
+  - Each frame's eyes are found in the 2x base, by the eye colour ramp, and set against the 1x eyes and the 1x anchor. A
+    frame with its eyes shut follows an open frame of the same row.
+  - Down the face, the blocks keep the 1x spacing doubled. Across, they are spaced as the 2x eyes are to the 1x eyes, so
+    brows and lashes stay over the narrower adult face.
+  - The rule for the art: draw the eyes in the eye slot's ramp (`hd_index.py --ramps`, slot `eye`), open, in every frame
+    that faces S, W or E. The anchors come from them.
+  - The painted face goes on the base and under everything drawn after it (hair, collars, glasses), as at 1x.
 - **Patterns** (plaid, stripes, dots on tops and bottoms) come from the game's 16-pixel tiles, laid on the garment's
   pattern-phase colours. At 2x they come out as 2x2 blocks. Finer patterns need 2x tiles (engine work).
 - **Hats.**
@@ -188,4 +210,8 @@ The player isn't one sheet. The game builds it from layers (`pl_base`, `pl_top_s
   sample into the game means laying its frames out in the game's rows.
 - Player layers use the slot base colours (§5). Use `hd_index.py --ramps` to map the 6-step ramps.
 - Frame counts stay the 1x clips' until the engine changes them (§3).
-- Face items and patterns are painted at 1x detail for now (§5). A 2x face painter and 2x pattern tiles are follow-ups.
+- Face items and patterns are painted at 1x detail, on the 2x face's own anchors (§5). A 2x face painter (2x item
+  shapes) and 2x pattern tiles are follow-ups.
+- Body sheets are named `<layer>[_<tool>]_<f|m>` (§5).
+- Until phases 1b-1d redraw them, today's clothes and hair (doubled) don't fit the adult 2x bodies. With `?hd=1` a
+  clothed look looks wrong, and the hair covers the adult face. That is expected.

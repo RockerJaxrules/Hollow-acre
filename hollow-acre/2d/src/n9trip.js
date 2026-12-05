@@ -26,7 +26,7 @@ const N9TRIPS={
     kit:{bandage:1,whistle:0,key:0,flasks:1},   // the Third-class kit (plan 5.1; the two rations are J2's)
     days:[
       {d:1,name:'The Rim and the Gorge',weather:'clear',scene:'pines',built:1,tour:1,
-        roll:'Conductor Rook comes down the car with his list and a pencil. He ticks your name without looking at it. “Breakfast for Third at half past eight. Mind the doors.”'},
+        roll:'Conductor Rook comes down the car with his list and a pencil. He ticks your name without looking at it. “{Title} Marsh. Breakfast for Third at half past eight. Mind the doors.”'},
       {d:2,name:'The Corn Plains',weather:'fog',fogTo:10,scene:'plains',built:1,diningShutTo:8,missing:'gedge',
         roll:'Conductor Rook comes down the car with his list. At the guard’s name he does not stop. “Mr Gedge was taken poorly in the night and set down at a halt for the doctor.” Nobody in the coach looks up.'},
       {d:3,name:'The Stannick Range',weather:'rain',scene:'range',built:1,missing:'hargis',

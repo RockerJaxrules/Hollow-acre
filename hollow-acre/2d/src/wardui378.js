@@ -67,6 +67,8 @@ function wduEnsure(){const t=WDU_ANIM[WDU.anim][1];const need=wdNeed(S.look.w,t?
 .wdTurn{display:flex;gap:6px;justify-content:center}.wdTurn button{min-width:44px}#creator #cAnim{min-width:76px!important;width:auto!important}
 .wdLf #cName{font:15px var(--font-body);width:100%;box-sizing:border-box;padding:7px 9px;background:#2a1a0e;color:#f4e6c8;border:0;box-shadow:inset 0 0 0 2px #1a0e06,inset 0 0 0 3px #b8521c}
 .wdActs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.wdS{display:none}
+.wdId{display:flex;flex-direction:column;gap:5px}.wdIdR{display:grid;gap:4px;align-items:center}.wdIdG{grid-template-columns:58px 1fr 1fr 1fr}.wdIdB{grid-template-columns:58px 1fr 1fr}
+.wdIdR>span{font-size:12px;color:var(--dim)}.wdr .wdIdR button{padding:4px 2px;min-height:32px}.wdr .wdIdR button.on{background:#5a3016;box-shadow:inset 0 0 0 2px var(--ember),inset 0 0 0 3px #140a04}
 #creator .wdr #cTabs{display:flex;flex-wrap:nowrap;gap:4px;justify-content:flex-start;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:2px}#creator .wdr #cTabs::-webkit-scrollbar{display:none}
 #creator .wdr #cTabs button{flex:1 0 auto;padding:5px 7px!important;min-height:34px}
 .wdPanel{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:2px 8px 12px 2px;scrollbar-color:#8a5426 #1e1208}
@@ -133,6 +135,7 @@ function wduEnsure(){const t=WDU_ANIM[WDU.anim][1];const need=wdNeed(S.look.w,t?
   #creator#creator .wdr #cPrev{width:96px!important;height:128px!important;padding:2px 4px!important}
   .wdTurn button{min-width:34px;padding:4px!important}#creator #cAnim{min-width:52px!important;flex:1}.wdS{display:inline}.wdLg{display:none}
   .wdLf #cName{padding:5px 8px;font-size:13px}
+  .wdIdR>span{display:none}.wdIdG{grid-template-columns:repeat(3,1fr)}.wdIdB{grid-template-columns:1fr 1fr}.wdr .wdIdR button{min-height:30px;padding:2px}
   #creator .wdr #cTabs{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:2px}
   #creator .wdr #cTabs button{flex:0 0 auto;min-height:40px!important}
   .wdr button{min-height:38px}.wdFoot #cGo{font-size:18px;min-height:42px}
@@ -290,7 +293,9 @@ function wduBuild(){if(WDU.built)return;const cr=$('creator');if(!cr)return;WDU.
   r.innerHTML=`<div class="wdLf"><div class="kicker" id="cKick">Who is driving</div><div class="wdTop"><div class="wdPv"><canvas id="cPrev" width="48" height="64" aria-label="You, turn with the arrows"></canvas></div>
     <div class="wdSide"><div class="wdTurn"><button id="cL" aria-label="Turn left">◀</button><button id="cAnim" aria-label="Change what you're doing">Walk</button><button id="cR" aria-label="Turn right">▶</button></div>
     <div class="wdActs"><button id="wdUndo">Undo</button><button id="wdRedo">Redo</button><button id="cRand"><span class="wdLg">Surprise me</span><span class="wdS">Random</span></button><button id="wdOut">Outfits</button></div></div></div>
-    <input id="cName" maxlength="14" placeholder="Your name" autocomplete="off" aria-label="Your name"></div>
+    <input id="cName" maxlength="14" placeholder="Your name" autocomplete="off" aria-label="Your name">
+    <div class="wdId"><div class="wdIdR wdIdG" role="radiogroup" aria-label="How the town speaks of you"><span>You are</span>${Object.entries(GD).map(([k,v])=>`<button data-gd="${k}" role="radio" title="${v[1]}">${v[0]}</button>`).join('')}</div>
+      <div class="wdIdR wdIdB" role="radiogroup" aria-label="Body"><span>Body</span>${Object.entries(GD_BODY).map(([k,v])=>`<button data-bd="${k}" role="radio">${v}</button>`).join('')}</div></div></div>
     <div class="wdRt"><div class="wdTW"><div class="tabs" id="cTabs" role="tablist"></div></div><div class="wdPW"><div class="wdPanel" id="wdPanel"></div></div></div>
     <div class="wdFoot"><button id="wdCancel">Cancel</button><button class="begin" id="cGo">Drive</button></div>`;
   cr.appendChild(r);
@@ -299,6 +304,9 @@ function wduBuild(){if(WDU.built)return;const cr=$('creator');if(!cr)return;WDU.
   $('cAnim').addEventListener('click',()=>{WDU.anim=(WDU.anim+1)%WDU_ANIM.length;$('cAnim').textContent=WDU_ANIM[WDU.anim][0];wduEnsure();});
   $('wdUndo').addEventListener('click',wduUndo);$('wdRedo').addEventListener('click',wduRedo);$('cRand').addEventListener('click',()=>wduRandom());$('wdOut').addEventListener('click',wduOutfits);
   $('wdCancel').addEventListener('click',wduCancel);$('cGo').addEventListener('click',wduDone);
+  // gender (how the town speaks of you) and body (which body the clothes are drawn on): gender.js
+  r.querySelector('.wdId').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.gd)S.look.gender=b.dataset.gd;
+    if(b.dataset.bd&&b.dataset.bd!==S.look.body){S.look.body=b.dataset.bd;WDU.pvKey='';}wduIdMark();SFX.click&&SFX.click();});
   // drag the figure sideways to turn it
   {let x0=null;const pv=$('cPrev');pv.addEventListener('pointerdown',e=>{x0=e.clientX;});addEventListener('pointerup',()=>{x0=null;});
     pv.addEventListener('pointermove',e=>{if(x0==null)return;const dx=e.clientX-x0;if(Math.abs(dx)>28){WDU.dir=(WDU.dir+(dx>0?1:3))%4;x0=e.clientX;}});}
@@ -330,12 +338,14 @@ function wduBuild(){if(WDU.built)return;const cr=$('creator');if(!cr)return;WDU.
 function wduOpen(edit){wduBuild();const cr=$('creator');if(!cr||!WDU.built)return;wdArt();WDU.edit=!!edit;WDU.on=true;cr.classList.add('wd8');
   $('cKick').textContent=edit?'The wardrobe':'Who is driving';$('cGo').textContent=edit?'Done':'Drive';$('wdCancel').hidden=!edit;
   $('title').hidden=true;cr.hidden=false;$('cName').value=S.look.name||'';if(!S.look.w)S.look.w=wdMigrate(S.look);
+  WDU.id0=[S.look.gender,S.look.body];if(!gdOf(S.look))S.look.gender=gdSuggest(S.look);if(!bdOf(S.look))S.look.body=S.look.gender==='w'?'f':'m';wduIdMark();
   WDU.frz=0;WDU.pvLast='';WDU.start=wduSig();WDU.hist=[WDU.start];WDU.fut=[];WDU.pick=null;WDU.pvKey='';const sh=$('wdRoot').querySelector('.wdSheet');if(sh)sh.remove();
   wduRender();wduEnsure();requestAnimationFrame(wduPreview);setTimeout(wduCues,60);}
 function wduClose(){WDU.on=false;WDU.q=[];const cr=$('creator');cr.hidden=true;cr.classList.remove('wd8');}
-function wduDone(){S.look.name=$('cName').value.trim().slice(0,14);wdSave();wduClose();applyLook();
+function wduIdMark(){const r=$('wdRoot');if(!r)return;r.querySelectorAll('.wdId button').forEach(b=>{const on=b.dataset.gd?b.dataset.gd===S.look.gender:b.dataset.bd===S.look.body;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false');});}
+function wduDone(){S.look.name=$('cName').value.trim().slice(0,14);gdSet(S.look.gender,S.look.body);wdSave();wduClose();applyLook();
   if(WDU.edit){S.paused=false;toast('You change in the cabin. The mirror takes a moment to catch up.',2.4);return;}A.init&&A.init();startCine('intro');}
-function wduCancel(){const w=wdDec(WDU.start);if(w){S.look.w=w;wdSync();}wduClose();if(WDU.edit)S.paused=false;}
+function wduCancel(){const w=wdDec(WDU.start);if(w){S.look.w=w;wdSync();}if(WDU.id0){S.look.gender=WDU.id0[0];S.look.body=WDU.id0[1];if(!S.look.gender)delete S.look.gender;if(!S.look.body)delete S.look.body;}wduClose();if(WDU.edit)S.paused=false;}
 // while the wardrobe covers the screen the valley behind it is left as it was drawn last (a phone spends its time on the wardrobe)
 if(typeof render==='function'){const _rd=render;render=function(){if(WDU.on&&!$("creator").hidden&&(WDU.frz>3||S.mode==="title"))return;if(WDU.on)WDU.frz=(WDU.frz||0)+1;return _rd.apply(this,arguments);};}
 window.openWardrobe=()=>{S.paused=true;$('bag')&&($('bag').hidden=true);wduOpen(true);};

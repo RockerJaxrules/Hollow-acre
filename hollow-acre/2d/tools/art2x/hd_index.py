@@ -10,7 +10,9 @@ For each spr/hd/<name>.png it finds the 1x sprite <name> (spr/lpc/<name>, spr/lp
   - the feet sit where the 1x feet do (the lowest solid pixel of each frame within 2 px of twice the 1x one);
   - soft pixels (alpha other than 0 and 255) and, for player layers, colours outside the layer's 1x palette (those can't be
     recoloured by the character maker): warnings.
-An optional spr/hd/<name>.json beside the sheet adds fields to its entry, e.g. {"placeholder": true, "note": "..."}; for a sprite
+A sheet for one body is the layer's name plus _f or _m (pl_base_f, pl_top_shirt_m): it is checked against the layer without the
+suffix and listed with "of" naming it. An optional spr/hd/<name>.json beside the sheet adds fields to its entry, e.g.
+{"placeholder": true, "note": "..."}; for a sprite
 the game makes at runtime (no 1x file), it must give "fw" and "fh" (the 2x frame size)."""
 import json, os, sys
 import numpy as np
@@ -89,7 +91,7 @@ def outline(c):
     return _rgb(_toward(h, 250, 30), max(0.0, min(1.0, s * 1.15 + .15)), max(.07, v * .26))
 
 
-def ramps():
+def _slots():
     import re
     src = open(os.path.join(D2, 'src', 'wardrobe378.js')).read()
     blk = src[src.index('const WD_BASE={'):]
@@ -97,7 +99,19 @@ def ramps():
     slots = re.findall(r"(\w+):'#([0-9a-fA-F]{6})'", blk)
     cus = open(os.path.join(D2, 'src', 'custom.js')).read()
     shirt = re.findall(r"'#([0-9a-fA-F]{6})'", cus[cus.index('const SHIRT_BASES='):].split(';')[0])
-    slots += [(f'top_phase{i}', h) for i, h in enumerate(shirt)]
+    return slots + [(f'top_phase{i}', h) for i, h in enumerate(shirt)]
+
+
+def slot_colours():
+    out = set()
+    for _, h in _slots():
+        R = ramp(tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)))
+        out |= set(R) | {outline(x) for x in R}
+    return out
+
+
+def ramps():
+    slots = _slots()
     hx = lambda c: '#%02x%02x%02x' % c
     print('slot          deep     shadow   mid      base     light    | outlines of the same five')
     for name, h in slots:
@@ -118,6 +132,11 @@ def main():
         a2 = rgba(os.path.join(HD, n + '.png'))
         H2, W2 = a2.shape[:2]
         ox = one_x(n)
+        of = extra.get('of')
+        if not ox and not of and n[-2:] in ('_f', '_m') and one_x(n[:-2]):
+            of = n[:-2]                   # a body's own sheet: pl_base_f is the female body's 2x pl_base
+        if not ox and of:
+            ox = one_x(of)
         if ox:
             p1, fw, fh = ox
             a1 = rgba(p1)
@@ -164,15 +183,17 @@ def main():
         if soft:
             warns.append(f'{n}: {soft} soft (semi-transparent) pixels; keep edges solid unless it is glass, gauze or a soft shadow')
         if n.startswith('pl_') and a1 is not None:
-            pal1 = {tuple(c) for c in a1[a1[..., 3] > 0][:, :3]}
+            pal1 = {tuple(c) for c in a1[a1[..., 3] > 0][:, :3]} | slot_colours()
             pal2 = {tuple(c) for c in a2[a2[..., 3] > 0][:, :3]}
             off = pal2 - pal1
             if off:
-                warns.append(f'{n}: {len(off)} colours not in the 1x layer\'s palette (the character maker cannot recolour them): '
+                warns.append(f'{n}: {len(off)} colours neither in the 1x layer nor in any slot\'s ramp (the character maker cannot recolour them): '
                              + ', '.join('#%02x%02x%02x' % c for c in sorted(off)[:6]))
         if not rows:
             warns.append(f'{n}: no complete row yet, so nothing of it is drawn')
         e = {'src': f'spr/hd/{n}.png', 'scale': 2, 'fw': FW, 'fh': FH, 'rows': rows}
+        if of:
+            e['of'] = of
         if row0:
             e['row0'] = row0
         e.update({k: v for k, v in extra.items() if k not in ('src', 'scale', 'rows', 'row0')})

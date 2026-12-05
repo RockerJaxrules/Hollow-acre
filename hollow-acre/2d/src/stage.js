@@ -143,7 +143,7 @@ function stgCaitlynGate(done){const d=doorPos;MAEV.on=false;
       {hold:.9,face:{you:'S'},emote:{you:'?'}},
       {hold:.2,go:{you:[[you0.x+.6,youM.z-.6],[youM.x,youM.z]]},face:{you:'W',mae:'N'},wait:'arrive'},
       {who:'mae',text:'Oh. Hi.',expr:'surprised',emote:{mae:'!'},update(dt){phone=Math.max(0,phone-dt*1.2);}},
-      {who:'mae',text:'You must be Elias’s grandkid. You have his walk.',act(){phone=0;},expr:'happy'},
+      {who:'mae',text:`You must be Elias’s ${PRN('grandkid')}. You have his walk.`,act(){phone=0;},expr:'happy'},
       {who:'mae',text:'I’m Caitlyn. I run the store in town. Coyle’s.',expr:'happy'},
       {who:'mae',text:'He asked me to look in on you, if you ever came. He said you wouldn’t. I said you would.',expr:'sad'},
       {who:'mae',text:'I win.',expr:'smug',wait:.5},

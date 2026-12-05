@@ -54,7 +54,7 @@ function hdSpr(name,m,x,y,row,col,o){const h=HD.spr[name],im=HD.img[h.src],r=h.r
 // from the packs). An entry must match its 1x sprite: frames exactly twice as wide and tall. Player layers (pl_*) go to the composer.
 function hdLoad(){if(!HD.on)return Promise.resolve();
   return fetch('spr/hd/index.json?b='+BUILD_ID,{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(L=>Promise.all(Object.entries(L||{}).map(([n,e])=>{
-    const m=SPR[n];if(!m||!e||e.scale!==2||!e.src||(m.fw&&(e.fw!==m.fw*2||e.fh!==m.fh*2)))return null;
+    const m=SPR[n]||(e&&e.of&&SPR[e.of]);if(!m||!e||e.scale!==2||!e.src||(m.fw&&(e.fw!==m.fw*2||e.fh!==m.fh*2)))return null;   // (of: a body's own sheet, pl_base_f upgrades pl_base)
     return new Promise(res=>{const im=new Image();im.onload=()=>{HD.img[e.src]=im;const rm={};for(const r of e.rows||[0])rm[r]=r-(e.row0||0);
       HD.spr[n]={src:e.src,fw:e.fw,fh:e.fh,rows:e.rows||[0],row0:e.row0||0,rowmap:rm};res();};im.onerror=()=>res();im.src=e.src+'?b='+BUILD_ID;});})));}
 // ---------- ground chunks

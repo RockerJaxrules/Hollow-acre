@@ -102,7 +102,7 @@ function drawPeer(x,z,look,dir,clip,t,label,bubble,alpha,rs,rf){dir=dir||'S';con
   drawSpr(nm,X,Y,cl,dir,f|0,op);
   if(tm&&alpha==null){const tip=toolOverlay(ctx2,nm,dir,f|0,ox,oy,'front');if(tip&&pour)waterStream(ctx2,tip,wto,t);fistOverlay(ctx2,nm,dir,f|0,ox,oy);}
   nightUI(()=>{   // (t362) a friend's name and words are drawn over the dark, not in it
-  if(label){ctx2.font='10px monospace';ctx2.textAlign='center';const w=ctx2.measureText(label).width+8;ctx2.fillStyle='rgba(20,12,6,.75)';ctx2.fillRect(Math.round(X-w/2),Math.round(Y-78),Math.round(w),13);ctx2.fillStyle='#f4e6c8';ctx2.fillText(label,Math.round(X),Math.round(Y-68));}
+  if(label){const pr=typeof prTag==='function'?prTag(look):'',lb=pr?label+' · '+pr:label;ctx2.font='10px monospace';ctx2.textAlign='center';const w=ctx2.measureText(lb).width+8;ctx2.fillStyle='rgba(20,12,6,.75)';ctx2.fillRect(Math.round(X-w/2),Math.round(Y-78),Math.round(w),13);ctx2.fillStyle='#f4e6c8';ctx2.fillText(lb,Math.round(X),Math.round(Y-68));}
   if(bubble){ctx2.font='11px monospace';const lines=[];let cur='';for(const w of bubble.split(' ')){if((cur+' '+w).length>22){lines.push(cur);cur=w;}else cur=cur?cur+' '+w:w;}lines.push(cur);
     const h=lines.length*13+8,wd=Math.max(...lines.map(l=>ctx2.measureText(l).width))+12,by=Y-86-h;ctx2.fillStyle='#f4e6c8';ctx2.fillRect(Math.round(X-wd/2),Math.round(by),Math.round(wd),h);ctx2.fillStyle='#2a1a0e';
     lines.forEach((l,i)=>ctx2.fillText(l,Math.round(X),Math.round(by+15+i*13)));}
@@ -118,7 +118,7 @@ function drawPeer(x,z,look,dir,clip,t,label,bubble,alpha,rs,rf){dir=dir||'S';con
 // the Together tab
 function renderCoop(){const B=$('bagBody');const os=others();
   $('bagSub').textContent=CO.status==='online'?(CO.code?`Private farm: ${CO.code}`:'The shared valley: everyone playing online right now'):CO.status==='unavailable'?'Playing alone: no connection. Check your internet, then reopen the game.':'Connecting…';
-  const list=os.map(p=>{const q=p.presence;const here=(q.r||'')===(S.room||'');return `<div class="p" style="padding:6px 8px"><b>${clean(q.n)}</b>${p.guest?' <small>(guest)</small>':''}<small style="display:block;opacity:.7">Day ${+q.day||1} · ${here?'near you':'somewhere else'}</small></div>`;}).join('')||'<p class="jsub">Nobody else is here right now. Share the game’s link with a friend; when they open it, they appear in your valley.</p>';
+  const list=os.map(p=>{const q=p.presence;const here=(q.r||'')===(S.room||'');const pr=typeof prTag==='function'?prTag(q.lk):'';return `<div class="p" style="padding:6px 8px"><b>${clean(q.n)}</b>${pr?` <small class="gdTag" style="opacity:.8">${pr}</small>`:''}${p.guest?' <small>(guest)</small>':''}<small style="display:block;opacity:.7">Day ${+q.day||1} · ${here?'near you':'somewhere else'}</small></div>`;}).join('')||'<p class="jsub">Nobody else is here right now. Share the game’s link with a friend; when they open it, they appear in your valley.</p>';
   const chat=CO.chat.slice(-12).map(c=>`<div style="font-size:13px;margin:2px 0"><b style="color:${c.me?'#ffd27a':'#b8e07a'}">${clean(c.n)}:</b> ${String(c.t).replace(/[<>&]/g,'')}</div>`).join('');
   B.innerHTML=`<div class="soc">${list}</div>
     <div style="margin-top:10px;max-height:150px;overflow:auto;background:rgba(0,0,0,.2);padding:6px 8px" id="coChat">${chat||'<span class="jsub">Say something.</span>'}</div>

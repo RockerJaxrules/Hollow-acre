@@ -5,7 +5,7 @@ const NEWFOLK=[
     lines:['Digging. Always digging. Ground’s soft this year. Soft ground’s a kindness.','Your grandfather paid for his plot in ’62. Paid for yours too, while he was at it.','I measure everyone who comes through town. Habit. You’re five foot nine. Give or take.'],
     night:['Shovel’s ready.','Don’t mind me. Just counting.','It likes them fresh.']},
   {id:'june',name:'June Pruitt',role:'Carries the mail, knows everything',nightPos:[24,-5.6],
-    lines:['You’re the Marsh kid! I’ve had a letter for you since August. Since before you knew you were coming. Isn’t that funny?','Uncle Hollis says I talk too much. I say he talks too little. We balance out.','Everybody’s mail tells you who they are. Yours is all from one address, and it isn’t one I deliver to.'],
+    lines:['You’re the Marsh {kid}! I’ve had a letter for you since August. Since before you knew you were coming. Isn’t that funny?','Uncle Hollis says I talk too much. I say he talks too little. We balance out.','Everybody’s mail tells you who they are. Yours is all from one address, and it isn’t one I deliver to.'],
     night:['No mail after dark.','I already know what the letter says.','Stamp’s been licked. Not by me.']},
   {id:'otto',name:'Otto Lindqvist',role:'Fishes the pond, reads the weather',nightPos:[-20,-5.8],
     lines:['Red sky at morning, somebody’s mourning. Old saying. My saying.','Fish don’t bite in October. They look up. Like they’re waiting for something to fall in.','Fifty years on that pond. Only thing I ever caught that didn’t want to be caught was your grandfather’s hat.'],

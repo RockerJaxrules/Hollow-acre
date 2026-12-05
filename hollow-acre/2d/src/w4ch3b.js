@@ -27,7 +27,7 @@ function w4OnTalk4(n){if(!n||!n.def||isNight())return;const line=$('talkLine'),b
     try{const d=npcById('lyle');if(d&&typeof ldTell==='function')ldTell({x:d.def.day?d.def.day[0]:d.x,z:d.def.day?d.def.day[1]:d.z});}catch(e){}}}
 // after the stitches: his wall, then his letter
 setInterval(()=>{try{const s=w4S4();if(!s.photoOpen||S.mode!=='play'||!$('talk').hidden||(typeof RU!=='undefined'&&RU.on))return;s.photoOpen=0;const n=npcById('lyle');
-  sgtOpen(n?{x:n.x,z:n.z}:{x:P.x,z:P.z},w4AshbyPhoto(),'“My family’s mill. Charrow. Before we came here.” He holds out a sealed letter. “If you ever get out that way, my great-uncle Cyrus would want to hear about the Marsh grandchild.”',{},
+  sgtOpen(n?{x:n.x,z:n.z}:{x:P.x,z:P.z},w4AshbyPhoto(),'“My family’s mill. Charrow. Before we came here.” He holds out a sealed letter. “If you ever get out that way, my great-uncle Cyrus would want to hear about the Marsh {grandchild}.”',{},
     ()=>{s.letter=S.day;w4Fear4(1,'the Ashby mill');try{addLore('Doc Ashby stitched the cut. Elias had the same scar on his thumb. On his wall: the Ashby mill, Charrow, 1909. He gave me a letter for his great-uncle Cyrus in Charrow.');}catch(e){}});}catch(e){}},400);
 // the Leads tab
 if(typeof leadsHtml==='function'){const _lh=leadsHtml;leadsHtml=function(){let h=_lh.apply(this,arguments);try{const s=w4S4(),open=[],fin=[];

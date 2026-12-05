@@ -1,3 +1,3 @@
 {
- "note": "Phase 1a: the male base body at the 2x standard (tools/art2x/game2x.py), every clip posed from the 1x sheet. The female body is tools/art2x/game/pl_base_f*.png until the game has a body option."
+ "note": "Phase 1a: the male base body at the 2x standard (tools/art2x/game2x.py), every clip posed from the 1x sheet. The body option Male draws it, and so does a look with no body chosen; Female draws pl_base_f."
 }

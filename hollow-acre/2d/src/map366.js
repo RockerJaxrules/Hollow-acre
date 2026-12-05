@@ -508,7 +508,7 @@ function m6Folk(){if(!M6L.folk||m6Night())return [];const out=[];try{for(const n
     if(x==null||x>=250)continue;out.push({id,name:n.def.name,x,z,where,n});}}catch(e){}return out;}
 function m6Friends(){const out=[];try{if(typeof others==='function')for(const p of others()){const q=p.presence;if(!q)continue;let x=q.x,z=q.z;if(q.r&&typeof ROOMS!=='undefined'&&ROOMS[q.r]&&ROOMS[q.r].out){x=ROOMS[q.r].out.x;z=ROOMS[q.r].out.z;}
     const moving=Math.abs(q.vx||0)+Math.abs(q.vz||0)>.15;const a=isFinite(q.fa)?q.fa*Math.PI/180:moving?Math.atan2(q.vz,q.vx):({E:0,S:Math.PI/2,W:Math.PI,N:-Math.PI/2}[q.d]||Math.PI/2);
-    out.push({x,z,name:(typeof clean==='function'?clean(q.n||'Friend'):String(q.n||'Friend')),dir:m6Dir8(Math.cos(a),Math.sin(a)),inside:!!q.r});}}catch(e){}return out;}
+    const pr=typeof prTag==='function'?prTag(q.lk):'';out.push({x,z,name:(typeof clean==='function'?clean(q.n||'Friend'):String(q.n||'Friend'))+(pr?` (${pr})`:''),dir:m6Dir8(Math.cos(a),Math.sin(a)),inside:!!q.r});}}catch(e){}return out;}
 function m6Transit(){const out={stops:[],stations:[],rails:[],veh:[]};if(!M6L.transit)return out;try{if(typeof t41StopsBuilt!=='function')return out;t41Build();
   for(const st of t41StopsBuilt())out.stops.push({id:'b:'+st.id,sid:st.id,t:'stop',name:st.name+' stop',x:st.at[0],z:st.at[1],icon:'bus',note:st.note});
   for(const st of t41Stations()){const p=st.plat;out.stations.push({id:'s:'+st.id,sid:st.id,t:'station',name:st.name+' station',x:(p.x0+p.x1)/2,z:(p.z0+p.z1)/2,icon:'train',note:st.sub});}
@@ -683,7 +683,7 @@ function m6Draw(){const cv=M6.cv;if(!cv||!cv.isConnected)return;const g=M6.g,dp=
   if(M6.ghost&&performance.now()<M6.ghost){const [x,y]=P2(-20,(typeof LANE_W!=='undefined'?LANE_W:40)-1);const a=m6Arr('S',sc.ic,'ghost');g.drawImage(a,x-(a.width>>1),y-(a.width>>1));}
   if(M6L.you){const y=m6You();const [x,yy]=P2(y.x,y.z);const pl=M6.lay.get('you');
     const n=m6YouN(sc),u=Math.max(1,n>>1),st=Math.floor(M6.t*4)%6;if(st<5){const R=Math.round((7.5*n/u)*M6RSTEP[st]),r=m6Ring(R,u,['#fff0c8','#f8e0a8','#ecc888','#d8ac6c','#c09058'][st]);g.drawImage(r,x-(r.width>>1),yy-(r.height>>1));}
-    const a=y.inside?m6YouDoor(n):m6YouArrow(m6Dir8(P.fx||0,P.fz||1),n);const s=a.width-n;g.drawImage(a,x-(s>>1),yy-(s>>1));
+    const a=y.inside?m6YouDoor(n):m6YouArrow(m6Dir8(P.fx||0,(P.fx||P.fz)?(P.fz||0):1),n);const s=a.width-n;g.drawImage(a,x-(s>>1),yy-(s>>1));
     if(y.inside&&pl&&pl.tx!=null){const t=m6Tag('In: '+y.inside,'me',sc.tx);g.drawImage(t,x+Math.round(pl.tx*dp),yy+Math.round(pl.ty*dp));}}
   // the pad's cross in the middle, and the name of what's under it
   if(m6Pad()){const q=Math.max(2,Math.round(dp*1.5)),cx=Math.round(W/2),cy=Math.round(H/2),L=q*6;g.fillStyle='#1a0e06';g.fillRect(cx-L-1,cy-q,L*2+2,q*2+1);g.fillRect(cx-q,cy-L-1,q*2+1,L*2+2);g.fillStyle='#ffd27a';g.fillRect(cx-L,cy-(q>>1),L*2,q);g.fillRect(cx-(q>>1),cy-L,q,L*2);}
