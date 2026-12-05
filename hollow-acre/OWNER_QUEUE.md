@@ -109,3 +109,8 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   today's motion": every animation and every tool is redesigned with Sun Haven's as reference (timing, bounce,
   anticipation, how tools are held and swung), our own frames; frame counts may change, and the engine's clip tables, tool
   timing and hit frames will be updated to match. The style sample now includes the new walk and one new axe swing.
+- People look picked (owner, Dec 5): shown style 2 round 1 and round 2, the owner said of round 2 "This is ugly, this was
+  the good one" (round 1). Round 1's heads and faces are the look: round wide head, full cheeks, big round eyes, the
+  fringe. The adult read for grown characters is carried by the body instead (wider shoulders, longer legs, waist, hips
+  and bust for her, a thicker neck and arms for him), the way Sun Haven puts cute heads on grown bodies. Round 3 is built
+  on round 1's heads.
