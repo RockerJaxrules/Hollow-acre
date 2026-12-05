@@ -8,6 +8,15 @@
   "scale": 2,
   "src": "spr/hd/icon32_axe.png"
  },
+ "icon32_blade": {
+  "fh": 64,
+  "fw": 64,
+  "rows": [
+   0
+  ],
+  "scale": 2,
+  "src": "spr/hd/icon32_blade.png"
+ },
  "icon32_can": {
   "fh": 64,
   "fw": 64,
@@ -25,6 +34,33 @@
   ],
   "scale": 2,
   "src": "spr/hd/icon32_hoe.png"
+ },
+ "icon32_it_club": {
+  "fh": 64,
+  "fw": 64,
+  "rows": [
+   0
+  ],
+  "scale": 2,
+  "src": "spr/hd/icon32_it_club.png"
+ },
+ "icon32_it_machete": {
+  "fh": 64,
+  "fw": 64,
+  "rows": [
+   0
+  ],
+  "scale": 2,
+  "src": "spr/hd/icon32_it_machete.png"
+ },
+ "icon32_it_sickle": {
+  "fh": 64,
+  "fw": 64,
+  "rows": [
+   0
+  ],
+  "scale": 2,
+  "src": "spr/hd/icon32_it_sickle.png"
  },
  "icon32_pick": {
   "fh": 64,

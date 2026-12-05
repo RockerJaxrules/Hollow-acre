@@ -14,7 +14,11 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 TWO_D = os.path.normpath(os.path.join(HERE, '..', '..'))
 PAL = {'K': (26, 16, 12), 'D': (84, 52, 28), 'M': (124, 82, 46), 'L': (176, 126, 76), 's': (60, 64, 76), 'b': (92, 98, 112),
-       'm': (150, 156, 170), 'l': (204, 210, 222), 'e': (244, 248, 252), 'g': (70, 73, 83), 'h': (134, 138, 147), 'i': (215, 216, 218)}
+       'm': (150, 156, 170), 'l': (204, 210, 222), 'e': (244, 248, 252), 'g': (70, 73, 83), 'h': (134, 138, 147), 'i': (215, 216, 218),
+       'Y': (122, 84, 30), 'y': (192, 146, 58), 'j': (240, 206, 120)}   # brass (the weapons' guards and ferrules)
+METALS = {'iron': {}, 'copper': {'s': (88, 42, 24), 'b': (138, 68, 34), 'm': (194, 104, 52), 'l': (230, 148, 84), 'e': (252, 204, 150)},
+          'steel': {'s': (32, 38, 54), 'b': (54, 66, 88), 'm': (90, 106, 134), 'l': (146, 164, 192), 'e': (238, 246, 255)}}
+WEAPON_GRADE = {'club': 'iron', 'sickle': 'copper', 'machete': 'iron', 'blade': 'steel'}   # the metal each is made of (benches.js)
 TIN = {'s': (38, 71, 50), 'b': (55, 97, 62), 'm': (75, 123, 75), 'l': (103, 151, 93), 'e': (150, 196, 128)}
 
 class G:
@@ -139,7 +143,54 @@ def can_view(kind):
     hd = g.poly([(5.4, 8.6), (6.6, 4.2), (12.4, 4.2), (13.6, 8.6), (11.6, 8.6), (11.0, 6.2), (8.0, 6.2), (7.4, 8.6)]); g.put(hd, 'm'); g.put(hd & (g.Y < 5.2), 'l')
     g.outline(); return dict(px=9.5, py=4.0, tip=[22.0 + lean, 1.0], art=g.rows())
 
-TOOLS = {'axe': axe, 'axe_f': axe_f, 'pick': pick, 'pick_f': pick_f, 'hoe': hoe, 'hoe_f': hoe_f, 'can': can_side,
+def club():
+    """an oak club ~65 cm (34 px): a wrapped handle swelling to a knotted head"""
+    g = G(14, 34)
+    body = g.poly([(4.6, 34), (4.4, 24), (3.6, 16), (2.2, 9), (2.0, 5), (3.4, 1.6), (6.8, 0.2), (10.4, 1.4), (12.0, 4.6), (11.8, 9.4), (10.4, 16),
+                   (9.6, 24), (9.4, 34)])
+    g.put(body, 'M'); g.put(body & (g.X < 5.6 + (g.Y < 18) * -1.0), 'L'); g.put(body & (g.X > 8.6 - (g.Y < 18) * -1.4), 'D')
+    for kx, ky in ((7.6, 6.0), (5.2, 11.6), (8.4, 14.0)): g.put(g.ell(kx, ky, 1.0, 0.8), 'D')   # knots
+    wr = body & (g.Y > 25); g.put(wr, 'D'); g.put(wr & (g.X < 6.0), 'M')
+    for y in range(26, 34, 3): g.put(wr & (g.Y >= y) & (g.Y < y + 1), 'K')
+    g.outline(); return dict(px=7.0, py=29.0, art=g.rows())
+
+def machete():
+    """an iron machete ~60 cm (32 px): a straight spine, the edge sweeping up to the point, a brass ferrule, a wooden grip"""
+    g = G(11, 33)
+    bl = g.poly([(2.4, 21), (2.2, 6), (3.2, 2.4), (5.4, 0.4), (7.8, 1.4), (8.8, 5), (8.6, 21)])
+    g.put(bl, 'm'); g.put(bl & (g.X < 3.6), 'b'); g.put(bl & (g.X >= 6.6), 'l'); g.put(bl & (g.X >= 7.8), 'e'); g.put(bl & (g.Y < 2.6), 'e')
+    fe = g.rect(1.6, 20.6, 9.6, 23.4); g.put(fe, 'y'); g.put(fe & (g.X < 3.6), 'j'); g.put(fe & (g.X > 7.6), 'Y')
+    gr = g.rect(3.0, 23.2, 8.2, 33); g.put(gr, 'M'); g.put(gr & (g.X < 4.6), 'L'); g.put(gr & (g.X > 6.6), 'D')
+    for y in (26, 29): g.put(gr & (g.Y >= y) & (g.Y < y + 1), 'D')
+    g.outline(); return dict(px=5.5, py=28.0, art=g.rows())
+
+def sickle():
+    """a copper sickle ~45 cm: a wooden grip, a brass ferrule, a crescent blade curving over to the right, the edge inside"""
+    g = G(24, 31)
+    cx, cy, Ro, Ri = 12.0, 12.6, 10.6, 7.4
+    ang = np.degrees(np.arctan2(g.Y - cy, g.X - cx)); r = np.hypot(g.X - cx, g.Y - cy)
+    rr = Ri + (Ro - Ri) * np.clip((ang + 180) / 150.0, 0.25, 1.0) * 0 + 0
+    cres = (r <= Ro) & (r >= Ri - 0.6 * np.clip((ang + 160) / 140, 0, 1)) & ((ang <= 30) & (ang >= -178)) & ~((g.X > cx) & (g.Y > cy + 3))
+    cres &= ~(g.ell(cx + 2.6, cy + 1.6, Ri + 0.6, Ri + 0.2))   # thick at the heel, thin at the point
+    g.put(cres, 'm'); g.put(cres & (r > Ro - 2.2), 'l'); g.put(cres & (r < Ri + 1.8), 'e'); g.put(cres & (g.X > cx + 4) & (r > Ro - 2.2), 'b')
+    fe = g.rect(0.8, 13.6, 6.4, 16.6); g.put(fe, 'y'); g.put(fe & (g.X < 2.4), 'j'); g.put(fe & (g.X > 5.0), 'Y')
+    gr = g.rect(1.4, 16.4, 6.0, 31); g.put(gr, 'M'); g.put(gr & (g.X < 2.8), 'L'); g.put(gr & (g.X > 4.4), 'D')
+    for y in (20, 24, 28): g.put(gr & (g.Y >= y) & (g.Y < y + 1), 'D')
+    g.outline(); return dict(px=3.7, py=25.0, art=g.rows())
+
+def blade():
+    """the forged blade: a short sword ~80 cm (42 px): a fuller down the middle, a brass guard and pommel, a wrapped grip"""
+    g = G(15, 44)
+    bl = g.poly([(4.8, 32), (4.6, 6), (7.5, 0.2), (10.4, 6), (10.2, 32)])
+    g.put(bl, 'm'); g.put(bl & (g.X < 6.4), 'l'); g.put(bl & (g.X < 5.6), 'e'); g.put(bl & (g.X > 8.8), 'b')
+    g.put(bl & (g.X >= 7.0) & (g.X < 8.0) & (g.Y > 6) & (g.Y < 29), 'b')                               # the fuller
+    gd = g.poly([(0.4, 31.2), (14.6, 31.2), (14.6, 34.0), (0.4, 34.0)]); g.put(gd, 'y'); g.put(gd & (g.Y < 32.2), 'j'); g.put(gd & (g.Y > 33.2), 'Y')
+    gr = g.rect(5.6, 34, 9.4, 40.4); g.put(gr, 'D'); g.put(gr & (g.X < 6.8), 'M')
+    for y in (35, 37, 39): g.put(gr & (g.Y >= y) & (g.Y < y + 0.9), 'K')
+    pm = g.ell(7.5, 41.8, 2.4, 2.1); g.put(pm, 'y'); g.put(pm & (g.Y < 41.2) & (g.X < 7.6), 'j'); g.put(pm & (g.Y > 42.6), 'Y')
+    g.outline(); return dict(px=7.5, py=37.0, art=g.rows())
+
+TOOLS = {'club': club, 'machete': machete, 'sickle': sickle, 'blade': blade, 'axe': axe, 'axe_f': axe_f, 'pick': pick, 'pick_f': pick_f, 'hoe': hoe, 'hoe_f': hoe_f, 'can': can_side,
          'can_f': lambda: can_view('can_f'), 'can_ft': lambda: can_view('can_ft'), 'can_b': lambda: can_view('can_b'), 'can_bt': lambda: can_view('can_bt')}
 
 def stamp(T, ang, pal, k=1.0, mir=False):
@@ -167,6 +218,7 @@ def icon(kind):
     """the 64x64 inventory icon: the same design as the tool in the hands, drawn as a close-up (haft bottom left to top right)"""
     if kind == 'rod': return rod_icon()
     pal = dict(PAL); ang = -90 if kind == 'can' else -48
+    if kind in WEAPON_GRADE: pal.update(METALS[WEAPON_GRADE[kind]])
     if kind == 'can': pal.update(TIN); pal['K'] = tuple(int(v * 0.5) for v in TIN['s'])
     G.SC = 1.0; im, R = stamp(TOOLS[kind](), ang, pal); bb = im.getbbox(); big = max(bb[2] - bb[0], bb[3] - bb[1])
     G.SC = 57.0 / big; T = TOOLS[kind](); G.SC = 1.0
@@ -201,15 +253,18 @@ def main():
     os.makedirs(os.path.join(HERE, 'game'), exist_ok=True)
     art = {k: f() for k, f in TOOLS.items()}
     with open(os.path.join(HERE, 'game', 'tool_art2x.js'), 'w') as f:
-        f.write('/* the held tools at the 2x standard (tools/art2x/tools2x.py), sized to the adult body: axe and pick ~85 cm, hoe ~128 cm, '
-                'the can ~30 cm; same palette keys as TOOL_ART, so every grade recolours them */\nconst TOOL_ART2=' + json.dumps(art, separators=(',', ':')) + ';\n')
+        f.write('/* the held tools and weapons at the 2x standard (tools/art2x/tools2x.py), sized to the adult body: axe and pick ~85 cm, hoe ~128 cm, '
+                'the can ~30 cm, club ~65 cm, machete ~60 cm, sickle ~45 cm, the forged blade ~80 cm; same palette keys as TOOL_ART (and brass y Y j) */\nconst TOOL_ART2=' + json.dumps(art, separators=(',', ':')) + ';\n')
     for k in ('axe', 'hoe', 'pick', 'can', 'rod'):
         icon(k).save(os.path.join(TWO_D, 'spr', 'hd', f'icon32_{k}.png'))
+    for k, name in (('club', 'icon32_it_club'), ('machete', 'icon32_it_machete'), ('sickle', 'icon32_it_sickle'), ('blade', 'icon32_blade')):
+        icon(k).save(os.path.join(TWO_D, 'spr', 'hd', name + '.png'))
     # a quick look: every view at its own size, iron palette
     pal = dict(PAL); ims = []
     for k, T in art.items():
         p = dict(pal)
         if k.startswith('can'): p.update(TIN); p['K'] = tuple(int(v * 0.5) for v in TIN['s'])
+        if k in WEAPON_GRADE: p.update(METALS[WEAPON_GRADE[k]])
         im, R = stamp(T, -90, p); ims.append(im.crop(im.getbbox()))
     W = sum(i.width for i in ims) + 6 * len(ims); H = max(i.height for i in ims)
     sh = Image.new('RGBA', (W, H), (60, 56, 50, 255)); x = 0

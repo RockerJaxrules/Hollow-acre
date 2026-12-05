@@ -55,7 +55,8 @@ function placeFurn(k){const [name,spr,need,[lx,lz],kind]=FURN[k];const R=ROOMS.c
 {const _cook=vendors.cook.rows;vendors.cook.rows=()=>_cook().map(r=>Object.assign(r,{need:fuel(),desc:r.desc+` Burns ${fuelTxt()}.`}));}
 // ---- fighting in the mine: if something is close in front of you, the big button strikes
 function mobAhead(){if(S.room!=='mine')return null;let best=null,bd=1.4;for(const m of MINE.mobs){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.z-P.z);const dot=((m.x-P.x)*P.fx+(m.z-P.z)*P.fz)/(d||1);if(d<bd&&(d<.7||dot>.2)){bd=d;best=m;}}return best;}
-{const _cc3=computeContext;computeContext=function(){const m=mobAhead();if(m)return {label:S.gear.weapon?'Strike':'Shove',ok:true,act(){if(P.anim)return;if(!spend(2))return;faceTo(m.x,m.z);startAnim(S.gear.weapon?'axe':'grab',.4,null,()=>{
+{const _cc3=computeContext;computeContext=function(){const m=mobAhead();if(m)return {label:S.gear.weapon?'Strike':'Shove',ok:true,act(){if(P.anim)return;if(!spend(2))return;faceTo(m.x,m.z);if(S.gear.weapon){P.weaponSwing=S.gear.weapon;P.weaponSwingT=performance.now()+700;}   /* the swing shows the weapon you carry (toolfx.js, 2x art) */
+  startAnim(S.gear.weapon?'axe':'grab',.4,null,()=>{
   const dmg=S.gear.weapon?WEAPONS[S.gear.weapon][1]:.5;m.hp=(m.hp===undefined?2+Math.floor(S.mineFloor/4):m.hp)-dmg;m.stun=1.2;m.x+=(m.x-P.x)*1.2;m.z+=(m.z-P.z)*1.2;SFX.thud(0,.5);burst(m.x,m.z,10,'#2a1a1a',1.2,.8,3);cam.shake=Math.max(cam.shake,.15);
   if(m.hp<=0){m.dead=true;SFX.shriek(0);burst(m.x,m.z,20,'#120808',1.8,1,4);if(rand()<.4)addInv('coal');if(rand()<.08+S.mineFloor*.01)addInv('gem');toast(['It comes apart like wet paper.','It stops moving. It was wearing a child’s mitten.','Quiet again. Too quiet.'][(rand()*3)|0],2,true);}});}};return _cc3();};}
 {const _mu=mineUpdate;mineUpdate=function(dt){MINE.mobs=MINE.mobs.filter(m=>!m.dead);_mu(dt);};}

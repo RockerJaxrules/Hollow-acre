@@ -23,7 +23,7 @@ const save = (file, dataUrl) => fs.writeFileSync(path.join(OUT, file), Buffer.fr
 // draw a block of frames with the game's drawSpr into the 2x view, read it back as a PNG
 const grid = (name, clip, dirs, n, bg) => `(()=>{S.paused=true;const k=HD.k,m=SPR['${name}'];const dirs=${JSON.stringify(dirs)};
   const G=24,Wd=${n}*m.fw,Hd=dirs.length*(m.fh+G);ctx2.setTransform(k,0,0,k,0,0);ctx2.fillStyle='${bg}';ctx2.fillRect(0,0,Wd,Hd);
-  dirs.forEach((d,j)=>{for(let f=0;f<${n};f++){const ox=f*m.fw,oy=j*(m.fh+G)+G,T='${clip}'==='thrust'&&m.tool;if(T)toolOverlay(ctx2,'${name}',d,f,ox,oy,'back');drawSpr('${name}',ox+m.ax,oy+m.ay,'${clip}',d,f);if(T){toolOverlay(ctx2,'${name}',d,f,ox,oy,'front');fistOverlay(ctx2,'${name}',d,f,ox,oy);}}});
+  dirs.forEach((d,j)=>{for(let f=0;f<${n};f++){const ox=f*m.fw,oy=j*(m.fh+G)+G,T='${clip}'==='thrust'&&m.tool;let tb=null;if(T)tb=toolOverlay(ctx2,'${name}',d,f,ox,oy,'back');drawSpr('${name}',ox+m.ax,oy+m.ay,'${clip}',d,f);if(T){const tf=toolOverlay(ctx2,'${name}',d,f,ox,oy,'front');fistOverlay(ctx2,'${name}',d,f,ox,oy);try{hitFx(ctx2,m.toolKind,tf||tb,f);}catch(e){}}}});
   const c=document.createElement('canvas');c.width=Wd*k;c.height=Hd*k;c.getContext('2d').drawImage(view,0,0,Wd*k,Hd*k,0,0,Wd*k,Hd*k);
   return c.toDataURL();})()`;
 (async () => {
@@ -48,6 +48,17 @@ const grid = (name, clip, dirs, n, bg) => `(()=>{S.paused=true;const k=HD.k,m=SP
     save(`icon_${t}_${lv}.png`, await D.ev(`iconOf('${t}')`));
   }
   await D.ev(`(()=>{S.tools={};S.hoe=1;S.rod=1;S.waterMax=10;for(const k in GRADE_ICON)delete GRADE_ICON[k];return 1;})()`);
+  // the weapons in a strike (the axe swing, the weapon you carry), and their toolbar icons
+  for (const w of ['club', 'sickle', 'machete', 'blade']) {
+    await D.ev(`(()=>{P.weaponSwing='${w}';P.weaponSwingT=performance.now()+1e9;return 1;})()`);
+    save(`weapon_${w}.png`, await D.ev(grid('farmer_axe', 'thrust', ['N', 'W', 'S', 'E'], 8, '#4e4a34')));
+    save(`icon_${w}.png`, await D.ev(`iconOf('${w === 'blade' ? 'blade' : 'it_' + w}')`));
+  }
+  await D.ev(`(()=>{P.weaponSwing=null;return 1;})()`);
+  // the fishing line (slack and taut) and the float, in the 2x view
+  save('fishing.png', await D.ev(`(()=>{S.paused=true;const k=HD.k;ctx2.setTransform(k,0,0,k,0,0);ctx2.fillStyle='#2e4a5a';ctx2.fillRect(0,0,160,70);ctx2.fillStyle='#4e4a34';ctx2.fillRect(0,0,160,26);
+    fishLine(ctx2,[14,10],[70,44],false,0);fishFloat(ctx2,70,48,0,false);fishLine(ctx2,[90,10],[146,44],true,0);fishFloat(ctx2,146,48,2,false);fishFloat(ctx2,40,62,0,true);
+    const c=document.createElement('canvas');c.width=160*k;c.height=70*k;c.getContext('2d').drawImage(view,0,0,160*k,70*k,0,0,160*k,70*k);return c.toDataURL();})()`));
   // recolouring: a darker skin from the character maker
   await D.ev(`(()=>{S.look.w.c.skin='#8a5434';applyLook();return 1;})()`); await D.pg.waitForTimeout(500);
   save('body_skin_dark_idle.png', await D.ev(grid('farmer', 'idle', ['N', 'W', 'S', 'E'], 4, '#4e4a34')));
