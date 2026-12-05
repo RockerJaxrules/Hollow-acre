@@ -105,3 +105,7 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   (1) the physical world rebuilt (layout and art), and (2) the world-map screen redesigned, both with Sun Haven's as
   reference (its world map's look: an illustrated, readable map with clear regions, icons and labels). Our own places,
   layout and story kept; nothing copied.
+- Animations (owner): "redo animations, use Sun Haven animations and tools as references as well." Replaces "keep
+  today's motion": every animation and every tool is redesigned with Sun Haven's as reference (timing, bounce,
+  anticipation, how tools are held and swung), our own frames; frame counts may change, and the engine's clip tables, tool
+  timing and hit frames will be updated to match. The style sample now includes the new walk and one new axe swing.
