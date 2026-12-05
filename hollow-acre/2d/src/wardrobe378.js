@@ -190,6 +190,38 @@ function wdRamp(hex){const k=hex+(WD.legacyRamp?'L':'');let R=WD_RC.get(k);if(R)
 const wdKey=c=>(c[0]<<16)|(c[1]<<8)|c[2];
 function wdPut(M,a,b){M.set(wdKey(a),b);M.set(wdKey(outlineRGB(a)),outlineRGB(b));}
 function wdRampPut(M,base,to){if(!to||to===base)return;const A=lookRamp(base),B=wdRamp(to);for(let i=0;i<5;i++)wdPut(M,A[i],B[i]);}
+// ---- the player sheet v2's ramps (pl2.js, PIPELINE.md 10; only its layers use them): style 2's six steps, outline, deep, shadow, base,
+// light, highlight, fitted to the approved sample's palettes (tools/art2x/style2x.py, judge/style2_r4e). Under the base a step leans toward
+// violet-red (hue 265) and keeps a share of the base's value; over it a step leans toward yellow (55) and rises a share of the headroom,
+// 1-(1-v)^p but at least m, so a pale colour still gets a light step and a dark one a real shine. Each step: [hue degrees, saturation x,
+// value x (under the base) or p, m]. Skin: rosy-to-brown shadows (their saturation goes that share of the way to full), a warm light step,
+// and the base itself a little warmer and fuller, so the maker's default skin gives the sample's own ramp; on darker swatches the warmth
+// fades to a third (brown shadows, not red). Hair: a crisp shine step. Cloth (every other slot): a lit edge. tools/art2x/hd_index.py
+// (ramp2) is the same function for the art side
+const WD_R2={skin:[[16,.432,.18],[11,.288,.655],[8,.155,.85],[6,.775,1.45,.04],[10,.56,2.6,.08]],
+  hair:[[14,.87,.18],[7,.975,.45],[3.5,1,.71],[4,.985,1.54,.07],[7.5,.88,2.63,.2]],
+  cloth:[[21,.975,.21],[6.5,1,.49],[3,1.01,.745],[3,.94,1.47,.05],[5.5,.82,2.06,.12]]};
+function rampV2(c,kind){const P=WD_R2[kind]||WD_R2.cloth,cl=x=>Math.max(0,Math.min(1,x));let [h,s,v]=rgb2hsv(c),f=1;
+  if(kind==='skin'){f=.35+.65*cl((v-.3)/.6);c=hsv2rgb(hueToward(h,0,6*f),cl(s+.41*s*(1-s)*f),cl(v*(1+.025*f)));[h,s,v]=rgb2hsv(c);}
+  const R=P.map((p,i)=>i<3?hsv2rgb(hueToward(h,265,p[0]*f),cl(kind==='skin'?s+(1-s)*p[1]*f:s*p[1]),cl(v*p[2]))
+    :hsv2rgb(hueToward(h,55,p[0]),cl(s*p[1]),cl(Math.max(1-Math.pow(1-v,p[2]),v+p[3]))));
+  return [R[0],R[1],R[2],[c[0],c[1],c[2]],R[3],R[4]];}
+// readable at every colour, as wdRamp: a near-black lifted until its deep step parts from its base, a near-white lowered until its light shows
+const WD_R2C=new Map();
+function wdRamp2(hex,kind){const k=hex+'|'+kind;let R=WD_R2C.get(k);if(R)return R;const c=hexRGB(hex);R=rampV2(c,kind);
+  let [h,s,v]=rgb2hsv(c),g=0;while(g++<60&&v<1&&wdLuma(R[3])-wdLuma(R[1])<12){v=Math.min(1,v+.01);R=rampV2(hsv2rgb(h,s,v),kind);}
+  g=0;while(g++<60&&v>0&&wdLuma(R[4])-wdLuma(R[3])<8){v=Math.max(0,v-.01);R=rampV2(hsv2rgb(h,s,v),kind);}
+  WD_R2C.set(k,R);return R;}
+// a v2 slot's keys, each with its step: the v2 ramp of the slot's base colour (all six; art drawn in them shows the default look as is), and
+// the steps of today's ramp the first v2 sheets were drawn in (pl2x.style_ramp: the base's outline, then shadow, mid, base and light for
+// deep, shadow, base, light and highlight; the brows in the deep step)
+const WD_K2=new Map();
+function wdKeys2(b,kind){const k=b+'|'+kind;let K=WD_K2.get(k);if(K)return K;const f=lookRamp(b),A=wdRamp2(b,kind);
+  K=[[outlineRGB(f[3]),0],[f[0],1],[f[1],1],[f[2],2],[f[3],3],[f[4],4]].concat(A.map((c,i)=>[c,i])).map(([c,i])=>[wdKey(c),i]);WD_K2.set(k,K);return K;}
+function wdPut2(M,b,to,kind,tkind){const B=wdRamp2(to,tkind||kind);for(const [k,i] of wdKeys2(b,kind))M.set(k,B[i]);}
+// the hair's keys for the two-tone modes: its fills, and its light steps (the 'highlights' mode)
+let wdHK2=null;
+function wdHair2(){if(wdHK2)return wdHK2;const K=wdKeys2(LOOK_BASE.hair,'hair');wdHK2={fill:new Set(K.filter(([k,i])=>i>0).map(([k])=>k)),hl:new Set(K.filter(([k,i])=>i>=4).map(([k])=>k))};return wdHK2;}
 // ---- the per-frame anchors (from the generator's poses): the face's axis cx, the eye row hy, flags (1 eyes shut, 2 facing away, 4 an arm over
 // the face) and the torso top. Every tool shares the walking sheet's anchors except on its four swing rows
 const WD_ANCD={};for(const t in WD_ANC)WD_ANCD[t]=WD_ANC[t].map(s=>{const a=[];for(let i=0;i+3<s.length;i+=4)a.push([s.charCodeAt(i)-48,s.charCodeAt(i+1)-48,s.charCodeAt(i+2)-48,s.charCodeAt(i+3)-48]);return a;});
@@ -216,7 +248,8 @@ function wdLayers(w,tool){const out=[],bd=wdBodyOf(w);const add=(e,name,z,kind)=
   return out;}
 function wdNeed(w,tools){const s=new Set();for(const t of tools)for(const L of wdLayers(w,t)){const src=L.m.src;if(src&&!(IMG[src]&&IMG[src].width)&&!(WD.tried&&WD.tried.has(src)))s.add(src);}return [...s];}
 // ---- the colour map of one layer: which colour each of its art's base colours becomes (static), and which depend on where the pixel is (dynamic)
-function wdMaps(w,L){const e=L.e,pos=L.kind,cs=[];const accK=WD_ACC.includes(pos)?pos:pos==='hair'?'headacc':pos==='hat'?'hat2':'neck';
+// (a layer of the player sheet v2 has its own: wdMaps2)
+function wdMaps(w,L,v2){if(v2)return wdMaps2(w,L);const e=L.e,pos=L.kind,cs=[];const accK=WD_ACC.includes(pos)?pos:pos==='hair'?'headacc':pos==='hat'?'hat2':'neck';
   const base=pos==='base'||pos==='under'&&e&&e.cat==='base';
   const hairK=pos==='beard'?'beard':base?'brow':'hair';
   const glove=wdGet(w,'hand'),gl=glove&&glove.flags.includes('recolourHand'),cuff=wdGet(w,'wrist'),cu=cuff&&cuff.flags.includes('recolourWrist');
@@ -245,6 +278,42 @@ function wdMaps(w,L){const e=L.e,pos=L.kind,cs=[];const accK=WD_ACC.includes(pos
   const pg={top:'top',bottom:'bottom',outer:'outer'}[pos],tile=pg&&e&&e.flags.includes('pattern')&&w.pat[pg]&&WD_TILE[w.pat[pg]];
   if(tile){const gk=pg==='top'?'top':pg==='bottom'?'bottom':'outer',R=wdRamp(wdColD(w,gk)),pk=wdCol(w,pg==='top'?'toppat':pg==='bottom'?'botpat':'outpat'),PR=pk?wdRamp(pk):shiftRamp(R,2);
     const bases=pg==='top'?SHIRT_BASES:[pg==='bottom'?LOOK_BASE.pants:LOOK_BASE.extra];for(const b of bases){const A=lookRamp(b);for(let i=0;i<5;i++)D.set(wdKey(A[i]),['tile',i,R,PR,tile.rows]);}}
+  if(base){const e2=wdCol(w,'eye2');if(e2&&e2!==C.eye){const A=lookRamp(LOOK_BASE.eye),E1=wdRamp(C.eye),E2=wdRamp(e2);for(let i=0;i<5;i++)D.set(wdKey(A[i]),['eye2',E1[i],E2[i]]);}}
+  r={M,D};if(ck.size>200)ck.clear();ck.set(sig,r);return r;}
+// ---- a v2 layer's map: every slot goes to the v2 ramp of its colour, the default colour too (so the default look is the sample's), from
+// both of its key sets (wdKeys2). The eyes keep today's ramp (the irises are drawn in it); old art's fixed colours don't apply. A shade
+// shift (a pattern) moves the fills and leaves the outline
+const wdShift2=(R,d)=>R.map((c,i)=>i?R[Math.max(1,Math.min(5,i-d))]:c);
+function wdMaps2(w,L){const e=L.e,pos=L.kind;const accK=WD_ACC.includes(pos)?pos:pos==='hair'?'headacc':pos==='hat'?'hat2':'neck';
+  const base=pos==='base'||pos==='under'&&e&&e.cat==='base';
+  const hairK=pos==='beard'?'beard':base?'brow':'hair';
+  const glove=wdGet(w,'hand'),gl=glove&&glove.flags.includes('recolourHand'),cuff=wdGet(w,'wrist'),cu=cuff&&cuff.flags.includes('recolourWrist');
+  const sock=wdGet(w,'socks'),sb=sock?(sock.flags.includes('bands3')?3:sock.flags.includes('bands2')?2:1):0;
+  const C={skin:wdColD(w,'skin'),hair:wdColD(w,hairK),eye:wdColD(w,'eye'),pants:wdColD(w,'bottom'),shoes:wdColD(w,'shoes'),extra:wdColD(w,'outer'),
+    hatColor:wdColD(w,e&&e.bk&&e.bk.hatColor||(e&&e.id==='straw'&&e.cat==='hat'?'hat2':'hat')),acc:wdColD(w,accK)};
+  const sig=['v2',pos,e&&e.cat,e&&e.id,C.skin,C.hair,C.eye,C.pants,C.shoes,C.extra,C.hatColor,C.acc,w.pat.top||'',wdCol(w,'toppat'),wdColD(w,'top'),
+    WD_KEYS.map(K=>wdCol(w,K[0])).join(),gl,cu,sb,w.it.dye||'',w.pat.bottom||'',w.pat.outer||''].join('|');
+  const ck=WD.maps||(WD.maps=new Map());let r=ck.get(sig);if(r)return r;
+  const M=new Map(),D=new Map();
+  if(C.eye!==LOOK_BASE.eye)wdRampPut(M,LOOK_BASE.eye,C.eye);
+  wdPut2(M,LOOK_BASE.hair,C.hair,'hair');
+  for(const k of ['pants','shoes','extra','hatColor','acc'])wdPut2(M,LOOK_BASE[k],C[k],'cloth');
+  const to=wdRamp2(wdColD(w,'top'),'cloth'),P=WD_PAT[w.pat.top||'']||WD_PAT[''],pc=wdCol(w,'toppat'),PR=pc?wdRamp2(pc,'cloth'):null;
+  SHIRT_BASES.forEach((b,cls)=>{const s=P[cls];const R=s&&PR?wdShift2(PR,s>0?s-1:s+1):wdShift2(to,s);for(const [k,i] of wdKeys2(b,'cloth'))M.set(k,R[i]);});
+  const nb={top2:'top2',outer2:'outer2',shoes2:'shoes2',hat2:'hat2',acc2:accK==='ear'?'gem':accK+'2',metal:'metal',gem:'gem',frame:'frame',bottom2:'bottom2',brow:'brow',lens:'lens'};
+  for(const b in nb){const k=nb[b];const v=wdCol(w,k)||(k==='lens'?'#8a9aa4':WD_K[k]&&WD_K[k].def)||(b==='brow'?C.hair:WD_BASE[b]);wdPut2(M,WD_BASE[b],v,b==='brow'?'hair':'cloth');}
+  // the skin's bands (a glove, a cuff or a sock makes one cloth), then the skin: the bands' outlines can be the skin's own (their bases are a
+  // unit or two apart), and the skin's mapping wins
+  wdPut2(M,WD_BASE.hand,gl?wdColD(w,'hand'):C.skin,'skin',gl?'cloth':'skin');
+  wdPut2(M,WD_BASE.wrist,gl?wdColD(w,'hand'):cu?wdColD(w,'wrist'):C.skin,'skin',gl||cu?'cloth':'skin');
+  wdPut2(M,WD_BASE.ankle,sb>=1?wdColD(w,'socks'):C.skin,'skin',sb>=1?'cloth':'skin');wdPut2(M,WD_BASE.shin,sb>=2?wdColD(w,'socks'):C.skin,'skin',sb>=2?'cloth':'skin');
+  wdPut2(M,WD_BASE.knee,sb>=3?wdColD(w,'socks'):C.skin,'skin',sb>=3?'cloth':'skin');
+  wdPut2(M,LOOK_BASE.skin,C.skin,'skin');
+  // the dynamic ones (wdDye reads a fill's step as today's: deep 1 ... light 4, the highlight with the light)
+  if(pos==='hair'&&w.it.dye&&wdItem('dye',w.it.dye)){const H=wdRamp2(C.hair,'hair'),H2=wdRamp2(wdColD(w,'hair2'),'hair');for(const [k,i] of wdKeys2(LOOK_BASE.hair,'hair'))if(i)D.set(k,['dye',Math.min(4,i),H[i],H2[i]]);}
+  const pg={top:'top',bottom:'bottom',outer:'outer'}[pos],tile=pg&&e&&e.flags.includes('pattern')&&w.pat[pg]&&WD_TILE[w.pat[pg]];
+  if(tile){const gk=pg==='top'?'top':pg==='bottom'?'bottom':'outer',R=wdRamp2(wdColD(w,gk),'cloth'),pk=wdCol(w,pg==='top'?'toppat':pg==='bottom'?'botpat':'outpat'),PR=pk?wdRamp2(pk,'cloth'):wdShift2(R,2);
+    const bases=pg==='top'?SHIRT_BASES:[pg==='bottom'?LOOK_BASE.pants:LOOK_BASE.extra];for(const b of bases)for(const [k,i] of wdKeys2(b,'cloth'))if(i)D.set(k,['tile',i,R,PR,tile.rows]);}
   if(base){const e2=wdCol(w,'eye2');if(e2&&e2!==C.eye){const A=lookRamp(LOOK_BASE.eye),E1=wdRamp(C.eye),E2=wdRamp(e2);for(let i=0;i<5;i++)D.set(wdKey(A[i]),['eye2',E1[i],E2[i]]);}}
   r={M,D};if(ck.size>200)ck.clear();ck.set(sig,r);return r;}
 // ---- the composer. A layer's rows are read once into a pixel buffer, recoloured and laid over the ones below; the fists over a tool's
@@ -284,12 +353,12 @@ function wdComposeRows(w,tool,r0,r1,out,fo,o){o=o||{};const W=o.w||432,X0=o.x0||
     // a piece split by facing (underHairN) keeps only its own rows here: 1 the rows facing N, 0 the rest
     if(L.rows!==undefined){const keep=[];let any=0,all=1;for(let r=r0;r<r1;r++){const k=(WD_ROWDIR[r]==='N')===(L.rows===1);keep.push(k);if(k)any=1;else all=0;}
       if(!any)continue;if(!all){a=a.slice();for(let b=0;b<keep.length;b++)if(!keep[b])a.fill(0,b*WD_FH*W*4,(b+1)*WD_FH*W*4);}}
-    const {M,D}=wdMaps(w,L);
+    const {M,D}=wdMaps(w,L,o.v2);
     const isHair=L.kind==='hair',isBeard=L.kind==='beard',dst=L.kind==='toolf'?fo:out;if(!dst)continue;
-    // the hair's extent per column of every frame, for the dye modes
-    let ext=null;if(isHair&&dyeMode){ext=new Int16Array(W*(r1-r0)*2).fill(-1);const HB=new Set(lookRamp(LOOK_BASE.hair).map(wdKey));
+    // the hair's extent per column of every frame, for the dye modes (o.v2: a v2 sheet's hair, in either of its key sets)
+    let ext=null;if(isHair&&dyeMode){ext=new Int16Array(W*(r1-r0)*2).fill(-1);const HB=o.v2?wdHair2().fill:new Set(lookRamp(LOOK_BASE.hair).map(wdKey));
       for(let y=0;y<H;y++){const band=(y/WD_FH)|0,fy=y%WD_FH;for(let x=0;x<W;x++){const i=(y*W+x)*4;if(!a[i+3]||!HB.has((a[i]<<16)|(a[i+1]<<8)|a[i+2]))continue;const j=(band*W+x)*2;if(ext[j]<0)ext[j]=fy;ext[j+1]=fy;}}}
-    const HL=isHair&&dyeMode==='highlights'?wdKey(lookRamp(LOOK_BASE.hair)[4]):-1;
+    const HL=isHair&&dyeMode==='highlights'?(o.v2?wdHair2().hl:new Set([wdKey(lookRamp(LOOK_BASE.hair)[4])])):null;
     for(let i=0,p=0;i<a.length;i+=4,p++){if(!a[i+3])continue;
       if((isHair||isBeard)&&(hatTop||cut)){if(cut&&cut[p])continue;if(hatTop&&isHair){const x=p%W,y=(p/W)|0,ht=hatTop[((y/WD_FH)|0)*W+x];if(ht>=0&&y<ht+2)continue;}}
       if(L.kind==='hat'&&cut&&cut[p])continue;
@@ -297,12 +366,12 @@ function wdComposeRows(w,tool,r0,r1,out,fo,o){o=o||{};const W=o.w||432,X0=o.x0||
       if(d){const x=p%W,y=(p/W)|0,ax=X0+x,row=r0+((y/WD_FH)|0),col=(ax/WD_FW)|0,fx=ax%WD_FW,fy=y%WD_FH,A=wdAnchor(tool,row,col),dir=WD_ROWDIR[row]||'S';
         // (a 2x row's phase: the face's own places are found on the 2x face (o.anc2), the pixel taken back into the 1x face's units)
         let ffx=fx,ffy=fy;if(o.anc2&&A&&(d[0]==='eye2'||d[0]==='dye'&&/^(streak|split|fringe)$/.test(dyeMode))){const g=o.anc2(row,col);if(g){ffx=A[0]+(fx*2+o.q[0]-g[0])/g[2];ffy=A[1]+(fy*2+o.q[1]-g[1])/g[3];}}
-        if(d[0]==='dye'){const j=(((y/WD_FH)|0)*W+x)*2;const up4=HL>=0&&i>=W*4&&a[i-W*4+3]&&((a[i-W*4]<<16)|(a[i-W*4+1]<<8)|a[i-W*4+2])===HL;
+        if(d[0]==='dye'){const j=(((y/WD_FH)|0)*W+x)*2;const up4=!!HL&&i>=W*4&&!!a[i-W*4+3]&&HL.has((a[i-W*4]<<16)|(a[i-W*4+1]<<8)|a[i-W*4+2]);
           c=wdDye(dyeMode,d[1],ffx,ffy,A,dir,ext[j],ext[j+1],up4,!!o.anc2)?d[3]:d[2];}   // (two: on 2x hair the fringe is the hair over the adult forehead, down to the eyes: the longer hair beside the face falls inside its columns)
         else if(d[0]==='eye2'){const A2=A||[23,30,0];c=(dir==='S'&&ffx>A2[0])||dir==='W'?d[2]:d[1];}
         else if(d[0]==='collar'){c=A&&fy>A[1]+9?d[1]:d[2];}
         else if(d[0]==='tile'){const ux=A?A[0]:23,tp=A?A[3]:39,ch=d[4][((fy-tp)%16+16)%16][((fx-ux)%16+16)%16],k=d[1],R=d[2],P=d[3];
-          c=ch==='+'?R[Math.min(4,k+1)]:ch==='-'?R[Math.max(0,k-1)]:ch==='2'?P[k]:ch==='3'?P[Math.max(0,k-1)]:R[k];}}
+          const lo=R.length-5;c=ch==='+'?R[Math.min(R.length-1,k+1)]:ch==='-'?R[Math.max(lo,k-1)]:ch==='2'?P[k]:ch==='3'?P[Math.max(lo,k-1)]:R[k];}}   // (lo: a v2 ramp's shade never steps down into its outline)
       else c=M.size?M.get(key):null;
       const r=c?c[0]:a[i],gg=c?c[1]:a[i+1],bb=c?c[2]:a[i+2],sa=a[i+3];
       if(sa===255){dst[i]=r;dst[i+1]=gg;dst[i+2]=bb;dst[i+3]=255;}
