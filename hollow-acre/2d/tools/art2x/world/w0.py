@@ -1,0 +1,346 @@
+"""w0: the W0 world style sample, a farm-edge vignette at the game's 2x scale, built from the 2x ground and sprites at their
+game sizes, in DAY, DUSK, NIGHT and RAIN, beside TODAY (the same layout drawn with today's art).
+
+    python3 w0.py <out dir> [--ground] [--fast]
+
+The scene is 40 x 24 paces (2560 x 1536 art px at 2x): two desktop screens across and two down (a desktop screen shows
+640 x 360 game px, 1280 x 720 art px at 2x; a phone held upright 390 x 844 game px, so the scene is about 3 x 2 phone
+screens). The farm is a clearing in the woods: Grandpa's shack (cabin_s0) with its oak, the yard, the lane, the plot with
+its fence, the pond, a rocky patch with an ore node, the woods closing in on the top and the right.
+"""
+import sys, os, math, json
+import numpy as np
+from PIL import Image
+from wk import RAMPS, hx, vnoise, hash2, poisson, soft_ellipse
+import ground2x as G
+
+TILE = 64
+SW, SH = 40 * TILE, 24 * TILE
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO2D = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+STYLE2 = os.path.join(HERE, '..', 'style2', 'frames')
+
+
+def seg_dist(x, y, pts):
+    d = np.full(np.shape(x), 1e9)
+    for (x0, y0), (x1, y1) in zip(pts[:-1], pts[1:]):
+        vx, vy = x1 - x0, y1 - y0
+        L2 = vx * vx + vy * vy
+        t = np.clip(((x - x0) * vx + (y - y0) * vy) / L2, 0, 1)
+        d = np.minimum(d, np.hypot(x - (x0 + t * vx), y - (y0 + t * vy)))
+    return d
+
+
+def ell_f(x, y, cx, cy, rx, ry):
+    return (1 - np.sqrt(((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2)) * min(rx, ry)
+
+
+# ---------------------------------------------------------------- the layout (art px; a pace is 64)
+HOUSE = (720, 712)            # Grandpa's shack: the middle of its foot
+OAK = (296, 770)
+BUSH = [(1030, 724), (1150, 560), (1800, 560), (110, 980)]
+ROCK = [(1960, 1200), (2060, 1262), (1090, 1190)]
+ORE = [(2010, 1150)]
+PLAYER = (1010, 940)
+PATH_MAIN = [(720, 712), (722, 820), (760, 890), (860, 930), (1300, 948), (1700, 940), (2100, 952), (2600, 944)]
+PATH_SOUTH = [(1210, 948), (1236, 1120), (1210, 1300), (1228, 1600)]
+TILLED = {(i, j) for i in range(19, 27) for j in range(9, 13)}
+WET = {(i, j) for (i, j) in TILLED if i <= 22}
+CROPS = {}
+for k, i in enumerate(range(19, 27)):
+    CROPS[(i, 9)] = ('turnip', [3, 3, 2, 2, 1, 1, 0, 0][k])
+    CROPS[(i, 10)] = ('pumpkin', [3, 3, 2, 2, 1, 1, 0, 0][k])
+    if k in (2, 3, 6):
+        CROPS[(i, 11)] = ('turnip', 0)
+FENCE_Y = 9 * TILE - 22         # the fence along the plot's north side
+FENCE_X = [19 * TILE - 24 + k * 144 for k in range(4)]
+POND_FIREFLIES = [(560, 1180, 300, 90), (900, 1060, 160, 60), (300, 980, 160, 60), (1700, 330, 300, 50),
+                  (2200, 700, 60, 200), (1500, 1250, 200, 80)]
+EYES = [(2420, 905), (1505, 196)]
+
+
+def trees():
+    """the woods round the clearing and the trees in it: (kind, x, y, seed, dimmed); kinds pine, olive, russet"""
+    rng = np.random.RandomState(21)
+    out = []
+    back = [(x, 120 + int(rng.rand() * 50)) for x in range(20, 2600, 150)]
+    front = [(x + int(rng.rand() * 60), 236 + int(rng.rand() * 40)) for x in range(60, 2300, 210)]
+    right = [(2330 + int(rng.rand() * 60) + (k % 2) * 110, y) for k, y in enumerate(range(330, 1560, 95)) if abs(y - 944) > 90]
+    right += [(2500 + int(rng.rand() * 40), y + 40) for y in range(300, 1560, 130) if abs(y + 40 - 944) > 110]
+    kinds = ['pine', 'olive', 'pine', 'russet', 'pine', 'olive']
+    for i, (x, y) in enumerate(back):
+        out.append((kinds[i % 6], x + rng.randint(-20, 20), y, (40 if kinds[i % 6] == 'pine' else 50) + i, True))
+    for i, (x, y) in enumerate(front + right):
+        k = kinds[(i * 5 + 1) % 6]
+        out.append((k, x, y, (70 if k == 'pine' else 80) + i, False))
+    out.append(('olive', 1010, 1400, 7, False))
+    out.append(('russet', 1990, 840, 9, False))
+    return out
+
+
+def layers():
+    return [
+        ('forest', lambda x, y: np.maximum((250 + 26 * np.sin(x * .006) + 14 * np.sin(x * .021 + 1)) - y,
+                                           x - (2270 + 30 * np.sin(y * .008) + 12 * np.sin(y * .03))), 16),
+        ('dirt', lambda x, y: np.maximum(ell_f(x, y, 720, 772, 230, 70), ell_f(x, y, 2010, 1212, 130, 60) * .8), 12),
+        ('path', lambda x, y: np.maximum(24 - seg_dist(x, y, PATH_MAIN), 21 - seg_dist(x, y, PATH_SOUTH)), 5),
+        ('water', lambda x, y: np.maximum.reduce([ell_f(x, y, 560, 1252, 330, 170), ell_f(x, y, 330, 1196, 150, 104),
+                                                  ell_f(x, y, 790, 1322, 200, 120)]), 9),
+    ]
+
+
+def build_ground():
+    g = G.Ground(SW, SH, layers(), TILLED, WET)
+    g.render()
+    return g
+
+
+# ---------------------------------------------------------------- the scene
+class Scene:
+    def __init__(self):
+        self.items = []      # (sort y, x, y, rgba image, name)
+        self.shadows = []    # (x, y, rgba)
+        self.decals = []     # (x, y, rgba): flat on the ground, under everything that stands
+        self.glows = []      # night lights: (kind, x, y, ...)
+
+    def add(self, S, meta, ax, ay, name, sort=None):
+        W, H, AX, AY = meta
+        x0, y0 = int(round(ax - AX)), int(round(ay - AY))
+        for (u, ux, uy) in S.under:
+            self.shadows.append((x0 + ux, y0 + uy, Image.fromarray(u, 'RGBA')))
+        im = Image.fromarray(S.rgba(), 'RGBA')
+        self.items.append((ay if sort is None else sort, x0, y0, im, name))
+        return x0, y0
+
+    def add_img(self, im, ax, ay, AX, AY, name, sort=None):
+        self.items.append((ay if sort is None else sort, int(round(ax - AX)), int(round(ay - AY)), im, name))
+
+    def decal(self, S, x, y):
+        self.decals.append((int(x), int(y), Image.fromarray(S.rgba(), 'RGBA') if not isinstance(S, Image.Image) else S))
+
+
+def dim(S, k=1):
+    """a step darker everywhere but the outline (a tree further back in the woods)"""
+    m = (S.mat >= 0) & (S.st > 0)
+    S.st[m] = np.maximum(1, S.st[m] - k)
+    return S
+
+
+_CACHE = {}
+
+
+def cached(key, fn):
+    if key not in _CACHE:
+        _CACHE[key] = fn()
+    return _CACHE[key]
+
+
+def build_new(night=False):
+    import nature2x as N, house2x as Hs, crops2x as C, props2x as Pp
+    sc = Scene()
+    for (kind, x, y, seed, dm) in trees():
+        S, meta = N.pine(seed=seed) if kind == 'pine' else N.oak(kind, seed=seed)
+        sc.add(dim(S, 1) if dm else S, meta, x, y, 'woods' if (dm or y < 300 or x > 2280) else 'tree')
+    S, meta, glow = Hs.shack(night=night)
+    hx0, hy0 = sc.add(S, meta, *HOUSE, 'farmhouse')
+    sc.glows += [(g[0], hx0 + g[1], hy0 + g[2]) + tuple(g[3:]) for g in glow]
+    S, meta = N.oak('russet', 0)
+    sc.add(S, meta, *OAK, 'oak')
+    for (x, y) in BUSH:
+        S, meta = N.bush()
+        sc.add(S, meta, x, y, 'bush')
+    for (x, y) in ROCK:
+        S, meta = N.rock()
+        sc.add(S, meta, x, y, 'rock')
+    for (x, y) in ORE:
+        S, meta = N.ore()
+        sc.add(S, meta, x, y, 'ore')
+    for k, fx in enumerate(FENCE_X):
+        S, meta = Pp.fence_h(variant=1 if k == 2 else 0)
+        sc.add(S, meta, fx, FENCE_Y + Pp.FAY, 'fence')
+    S, meta = Pp.fence_end()
+    sc.add(S, meta, FENCE_X[-1] + 144, FENCE_Y + Pp.FAY, 'fence')
+    for (i, j), (kind, stg) in CROPS.items():
+        S = C.turnip(stg) if kind == 'turnip' else C.pumpkin(stg)
+        sc.add(S, (C.W, C.H, C.AX, C.AY), i * TILE + 32, j * TILE + 46, 'crop')
+    pl = Image.open(os.path.join(STYLE2, 'm_tee_swept_idle_S.png')).convert('RGBA')
+    sc.add_img(pl, PLAYER[0], PLAYER[1], 48, 120, 'player')
+    sc.shadows.append((PLAYER[0] - 18, PLAYER[1] - 4, Image.fromarray(soft_ellipse(36, 9, 18, 4.5, 15, 3.6, a=.5), 'RGBA')))
+    return sc
+
+
+def scatter_decals(sc, g):
+    """every distinct ground mark by world position: tufts gathered by a slow field, flowers in a few clusters, leaf drifts
+    under the oak, pebbles in small groups, toadstools by roots, lily pads and reeds on the pond"""
+    L = g.L
+    H, W = L.shape
+    clump = vnoise(W, H, 140, 31, wrap=False)
+    occupied = np.zeros((H, W), bool)
+    for (_, x0, y0, im, name) in sc.items:
+        if name in ('farmhouse',):
+            occupied[max(0, y0 + 160):y0 + im.height, max(0, x0):x0 + im.width] = True
+    tufts = [G.tuft(k, seed=k * 7 + s) for k in range(3) for s in range(4)]
+    for (x, y) in poisson(W, H, 14, seed=5, dens=lambda x, y: max(0, (clump[int(y), int(x)] - .45) * 2.0) ** 1.4):
+        xi, yi = int(x), int(y)
+        if L[yi, xi] != 0 or occupied[yi, xi] or yi < 240:
+            continue
+        S = tufts[int(hash2(xi, yi, 3) * len(tufts))]
+        sc.decal(S, x - S.w / 2, y - S.h + 2)
+    fl = [G.flower(0), G.flower(1)]
+    for (cx, cy, kind) in [(1500, 1120, 0), (1580, 1160, 0), (1920, 1380, 1), (1990, 1350, 1), (150, 900, 0), (2200, 760, 1),
+                           (1050, 1450, 0), (1700, 380, 1), (480, 470, 0), (980, 640, 1)]:
+        for k in range(4):
+            x, y = cx + (hash2(cx, k, 1) - .5) * 60, cy + (hash2(cy, k, 2) - .5) * 34
+            if L[int(y), int(x)] == 0:
+                sc.decal(fl[kind], x - 8, y - 14)
+    lv = [G.leaf_decal(k, m) for k in range(4) for m in ('straw', 'bark', 'russet', 'straw', 'bark')]
+    ox, oy = OAK
+    drift = lambda x, y: max(0, 1 - math.hypot((x - ox - 30) / 130, (y - oy - 6) / 44)) + .7 * max(0, 1 - math.hypot((x - ox + 90) / 60, (y - oy + 2) / 24))
+    for (x, y) in poisson(W, H, 5, seed=9, dens=lambda x, y: min(1, drift(x, y) * 2.2) ** 1.2):
+        xi, yi = int(x), int(y)
+        if L[yi, xi] in (0, 2, 3):
+            sc.decal(lv[int(hash2(xi, yi, 4) * len(lv))], x - 4, y - 3)
+    for (cx, cy) in [(980, 905), (1420, 980), (640, 860), (1990, 900)]:
+        for (x, y) in poisson(W, H, 6, seed=cx, dens=lambda x, y: min(1, 2 * max(0, 1 - math.hypot((x - cx) / 34, (y - cy) / 12)))):
+            sc.decal(lv[int(hash2(int(x), int(y), 5) * len(lv))], x - 4, y - 3)
+    pb = [G.pebble(k) for k in range(3)]
+    for (x, y) in [(858, 952), (866, 956), (852, 958), (1240, 1060), (1248, 1066), (1196, 1150), (1690, 968), (1700, 964),
+                   (1938, 1236), (2070, 1220), (1990, 1250), (1915, 1196), (2090, 1172), (1100, 1206), (1112, 1212)]:
+        sc.decal(pb[int(hash2(x, y, 7) * 3)], x, y)
+    mu = G.mushrooms()
+    for (x, y) in [(OAK[0] + 44, OAK[1] + 4), (OAK[0] - 64, OAK[1] - 2), (1180, 290), (1030, 1404)]:
+        sc.decal(mu, x - 13, y - 18)
+    lil = [G.lily(k) for k in range(3)]
+    for (x, y) in poisson(W, H, 46, seed=16, dens=lambda x, y: .9 if (L[int(y), int(x)] == 4 and 24 < g.wdist[int(y), int(x)] < 70) else 0):
+        sc.decal(lil[int(hash2(int(x), int(y), 8) * 3)], x - 7, y - 4)
+    for k, (x, y) in enumerate([(272, 1238), (300, 1290), (420, 1380), (880, 1390), (960, 1310), (240, 1180)]):
+        S = G.reeds(seed=k)
+        sc.add(S, (S.w, S.h, 10, 33), x, y, 'reeds')
+
+
+# ---------------------------------------------------------------- light (the engine's rules: main.js, night362.js)
+AMBS = {'day': (255, 252, 244), 'dusk': (219, 161, 135), 'rain': (186, 192, 204), 'night': (0, 0, 0)}
+
+
+def light_map(sc, mode, W, H):
+    ys, xs = np.mgrid[0:H, 0:W].astype(np.float32)
+    Lm = np.zeros((H, W, 3), np.float32)
+    Lm[:] = np.array(AMBS[mode], np.float32) / 255
+    if mode == 'night':
+        FALL = [(0, 1), (.05, .95), (.1, .85), (.17, .68), (.25, .5), (.33, .36), (.42, .24), (.5, .16), (.6, .095),
+                (.7, .055), (.8, .03), (.9, .012), (1, 0)]
+        LCOL = [(0, (255, 206, 140)), (.13, (255, 172, 92)), (.38, (255, 140, 60)), (.7, (224, 108, 42)), (1, (188, 84, 32))]
+        ICOL = [(0, (255, 220, 170)), (.3, (255, 198, 134)), (.7, (248, 170, 104)), (1, (220, 140, 84))]
+
+        def pool(cx, cy, r, a, cols, squash=.78):
+            u = np.sqrt(((xs - cx) / r) ** 2 + ((ys - cy) / (r * squash)) ** 2)
+            f = np.interp(u, [p[0] for p in FALL], [p[1] for p in FALL])
+            col = np.stack([np.interp(u, [c[0] for c in cols], [c[1][k] for c in cols]) for k in range(3)], -1) / 255
+            Lm[:] += (f * a)[..., None] * col
+
+        def glow(cx, cy, r, col, a):
+            u = np.sqrt((xs - cx) ** 2 + (ys - cy) ** 2) / r
+            f = np.interp(u, [0, .45, 1], [a, a * .45, 0])
+            Lm[:] += f[..., None] * (np.array(col) / 255)
+        pool(PLAYER[0] + 8, PLAYER[1] - 10, 10 * TILE, 1.15, LCOL)        # the lantern at the hip, 10 paces, a flame's fall
+        for gl in sc.glows:
+            if gl[0] == 'window':
+                _, cx, cy, w, h = gl
+                glow(cx, cy, 40, (255, 190, 126), 1.0)
+                pool(cx, HOUSE[1] + 14, 1.5 * TILE, .5, ICOL, .55)
+    return Lm
+
+
+def moon_wash(img, level=.174):
+    """night362.js nightMoonGrab: quarter size (soft), its colour replaced by a cold blue at its own brightness, squared,
+    dimmed to the moon's level (a full moon, eyes used to the dark), never quite black"""
+    im = Image.fromarray(img).resize((img.shape[1] // 4, img.shape[0] // 4), Image.BILINEAR)
+    a = np.asarray(im).astype(np.float32) / 255
+    l = (.299 * a[..., 0] + .587 * a[..., 1] + .114 * a[..., 2])[..., None]
+    blue = np.array([112, 134, 190], np.float32) / 255
+    bl = l * blue / (.299 * blue[0] + .587 * blue[1] + .114 * blue[2])
+    c = a * (1 - .86) + bl * .86
+    c = c * c * level + np.array([.35, .5, 1.0]) * (round(level * 10) / 255)
+    up = Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8)).resize((img.shape[1], img.shape[0]), Image.BILINEAR)
+    return np.asarray(up).astype(np.float32) / 255
+
+
+def unlit(sc, ground_img):
+    W, H = SW, SH
+    base = Image.fromarray(ground_img).convert('RGBA')
+    for (x, y, im) in sc.decals:
+        base.alpha_composite(im, (max(0, x), max(0, y))) if (x >= 0 and y >= 0 and x + im.width <= W and y + im.height <= H) else None
+    for (x, y, im) in sc.shadows:
+        cx0, cy0 = max(0, x), max(0, y)
+        crop = im.crop((cx0 - x, cy0 - y, min(im.width, W - x), min(im.height, H - y)))
+        base.alpha_composite(crop, (cx0, cy0))
+    for (sy, x, y, im, name) in sorted(sc.items, key=lambda t: t[0]):
+        cx0, cy0 = max(0, x), max(0, y)
+        if cx0 - x >= im.width or cy0 - y >= im.height or x >= W or y >= H:
+            continue
+        crop = im.crop((cx0 - x, cy0 - y, min(im.width, W - x), min(im.height, H - y)))
+        base.alpha_composite(crop, (cx0, cy0))
+    return base
+
+
+def light(sc, base, mode, after=None):
+    a = np.asarray(base.convert('RGB')).astype(np.float32) / 255
+    out = a * light_map(sc, mode, SW, SH)
+    if mode == 'night':
+        out = out + moon_wash((a * 255).astype(np.uint8))
+    img = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).convert('RGBA')
+    if after:
+        after(img)
+    return img
+
+
+# ---------------------------------------------------------------- the variants
+def leaf_trees():
+    return [(OAK[0], OAK[1], 140, 200), (1990, 840, 120, 190), (1010, 1400, 120, 190)] + \
+           [(x, y, 110, 180) for (k, x, y, s, d) in trees() if k == 'russet' and not d][:3]
+
+
+def variant(sc, ground, mode, t=0.0):
+    import fx2x as F
+    base = unlit(sc, ground.img)
+    if mode in ('day', 'dusk'):
+        F.falling_leaves(base, leaf_trees(), n=40 if mode == 'day' else 22, t=t)
+    if mode == 'rain':
+        F.rain(base, ground.L == 4, t=t)
+
+    def after(img):
+        if mode == 'dusk':
+            F.fireflies(img, POND_FIREFLIES, n=38, t=t)
+        if mode == 'night':
+            F.eyes(img, EYES)
+    return light(sc, base, mode, after)
+
+
+def main(out, fast=False):
+    os.makedirs(out, exist_ok=True)
+    g = build_ground()
+    day = build_new(False)
+    scatter_decals(day, g)
+    night = build_new(True)
+    night.decals = day.decals
+    night.items += [it for it in day.items if it[4] == 'reeds']
+    res = {}
+    for mode, sc in [('day', day), ('dusk', day), ('rain', day), ('night', night)]:
+        res[mode] = variant(sc, g, mode)
+        res[mode].convert('RGB').save(os.path.join(out, f'NEW_{mode}.png'))
+    import today2x
+    T = today2x.build_today(g)
+    for mode in ('day', 'night'):
+        im = today2x.variant(T, g, mode)
+        im.convert('RGB').save(os.path.join(out, f'TODAY_{mode}.png'))
+        res['today_' + mode] = im
+    return g, day, night, res
+
+
+if __name__ == '__main__':
+    out = sys.argv[1]
+    if '--ground' in sys.argv:
+        os.makedirs(out, exist_ok=True)
+        Image.fromarray(build_ground().img).save(os.path.join(out, 'ground.png'))
+        sys.exit(0)
+    main(out)

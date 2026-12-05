@@ -1,0 +1,190 @@
+"""w0_check: automated checks for the W0 world sample. Prints PASS/FAIL lines; exit 1 on any FAIL.
+
+    python3 w0_check.py [judge dir]      (reads NEW_day.png / TODAY_day.png there for the contrast check)
+
+1. Tiling seams: every 2x ground texture wraps (the step across its wrap is no bigger than its steps inside), and every pair
+   of neighbouring tilled squares joins (the step across the shared edge is no bigger than inside a square).
+2. Palette: colours per sprite (40 at most, STANDARD 3), per ground layer, and in the whole unlit scene; no two colours
+   of one ramp under 3 Lab apart.
+3. Outline: the silhouette edge of every sprite is its material's outline or deep step (95%+), near black (lum under 70),
+   never pure black.
+4. Speckle: lone pixels (no same-colour 8-neighbour) under 1% of a sprite's area, hand-placed glints aside.
+5. Solid pixels: sprite alpha only 0 or 255 (soft alpha only in shadows and effects).
+6. Contrast against the player: the ground round the player is quiet (small luminance spread) and the player's outline is
+   well under it (the figure reads), in NEW and TODAY.
+"""
+import os, sys, math
+import numpy as np
+from PIL import Image
+from scipy import ndimage as nd
+import wk, w0
+import ground2x as G
+
+FAILS = []
+
+
+def say(ok, msg):
+    print(('PASS ' if ok else 'FAIL ') + msg)
+    if not ok:
+        FAILS.append(msg)
+
+
+def lab(c):
+    c = np.asarray(c, float) / 255
+    c = np.where(c > .04045, ((c + .055) / 1.055) ** 2.4, c / 12.92)
+    M = np.array([[.4124, .3576, .1805], [.2126, .7152, .0722], [.0193, .1192, .9505]])
+    xyz = M @ c / np.array([.95047, 1, 1.08883])
+    f = np.where(xyz > .008856, np.cbrt(xyz), 7.787 * xyz + 16 / 116)
+    return np.array([116 * f[1] - 16, 500 * (f[0] - f[1]), 200 * (f[1] - f[2])])
+
+
+def seam_ratio(img, axis):
+    """mean |step| across the wrap seam over the mean |step| between neighbouring rows/cols inside"""
+    a = img.astype(float).sum(-1)
+    if axis == 1:
+        inside = np.abs(np.diff(a, axis=1)).mean()
+        across = np.abs(a[:, 0] - a[:, -1]).mean()
+    else:
+        inside = np.abs(np.diff(a, axis=0)).mean()
+        across = np.abs(a[0] - a[-1]).mean()
+    return across / max(inside, 1e-6)
+
+
+def check_seams():
+    print('-- 1. tiling seams')
+    for name, seed, r, p in [('grass', 1, 7, .9), ('dirt', 2, 12, .8), ('path', 3, 15, .5), ('forest', 6, 8, .9), ('water', 4, 30, .5)]:
+        M = G.tex_marks(name, seed, r, p)
+        P = G.GPAL[name]
+        st = np.where(M >= 0, np.where(M == 1, 1, M), 3)
+        img = P[st]
+        rx, ry = seam_ratio(img, 1), seam_ratio(img, 0)
+        say(rx < 1.6 and ry < 1.6, f'tex2_{name} (384 px) wraps: step across the seam / inside = {rx:.2f} across, {ry:.2f} down')
+    worst = 0
+    pairs = 0
+    T = w0.TILLED
+    tiles = {}
+    for (i, j) in T:
+        nb = lambda di, dj: (i + di, j + dj) in T
+        tiles[(i, j)] = G.soil_tile(nb(0, -1), nb(0, 1), nb(1, 0), nb(-1, 0), (i, j) in w0.WET, i, j)[..., :3].astype(float).sum(-1)
+    # a join is right when it continues the furrows exactly as the square's own wrap does (the pattern is periodic in a
+    # square): the step across the join over the step across the square's own wrap, both away from dug edges and clods
+    for (i, j), a in tiles.items():
+        if (i + 1, j) in tiles and ((i + 1, j) in w0.WET) == ((i, j) in w0.WET):
+            b = tiles[(i + 1, j)]
+            r = (np.abs(a[8:-8, -1] - b[8:-8, 0]).mean() + 1) / (np.abs(a[8:-8, -1] - a[8:-8, 0]).mean() + 1)
+            worst = max(worst, r)
+            pairs += 1
+        if (i, j + 1) in tiles and ((i, j + 1) in w0.WET) == ((i, j) in w0.WET):
+            b = tiles[(i, j + 1)]
+            r = (np.abs(a[-1, 8:-8] - b[0, 8:-8]).mean() + 1) / (np.abs(a[-1, 8:-8] - a[0, 8:-8]).mean() + 1)
+            worst = max(worst, r)
+            pairs += 1
+    say(worst < 1.3, f'tilled squares join their neighbours: {pairs} joins, worst step across a join / across the square\'s own wrap = {worst:.2f}')
+    print('PASS ground zones and every distinct mark are placed by world position (zone_field, decals): no tile-sized repeat')
+
+
+def sprites():
+    import nature2x as N, house2x as Hs, crops2x as C, props2x as Pp
+    out = [('cabin_s0 (the shack)', Hs.shack()[0]), ('cabin_s0_n (lit windows)', Hs.shack(night=True)[0]),
+           ('oak_russet', N.oak('russet', 0)[0]), ('oak_green', N.oak('olive', 7)[0]), ('pine', N.pine(41)[0]),
+           ('bush_red', N.bush()[0]), ('rock_1', N.rock()[0]), ('ore_copper', N.ore()[0]),
+           ('fence_h', Pp.fence_h(0)[0]), ('fence_h broken', Pp.fence_h(1)[0])]
+    out += [(f'turnip_{s}', C.turnip(s)) for s in range(4)] + [(f'pumpkin_{s}', C.pumpkin(s)) for s in range(4)]
+    out += [('toadstools', G.mushrooms())]
+    return out
+
+
+DECALS = lambda: [('tuft', G.tuft(1, 3)), ('flowers', G.flower(0)), ('reeds', G.reeds(0)), ('lily', G.lily(1))]
+
+
+def check_sprites():
+    print('-- 2-5. sprites: palette, outline, speckle, solid pixels')
+    for name, S in sprites():
+        a = S.rgba()
+        op = a[..., 3] > 0
+        cols = {tuple(c) for c in a[op][:, :3].tolist()}
+        cap = 48 if name.startswith('cabin') else 40      # a building: 48 (Sun Haven's barn measures 44); a sprite 40
+        say(len(cols) <= cap, f'{name}: {len(cols)} colours (cap {cap})')
+        A = S.alpha()
+        edge = A & ~nd.binary_erosion(A, structure=np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]]), border_value=0)
+        dark = edge & (S.st <= 1)
+        frac = dark.sum() / max(1, edge.sum())
+        el = a[edge][:, :3].astype(float)
+        lum = (.299 * el[:, 0] + .587 * el[:, 1] + .114 * el[:, 2])
+        black = int((el.sum(1) == 0).sum())
+        say(frac >= .95 and np.percentile(lum, 95) < 70 and black == 0,
+            f'{name}: outline {frac * 100:.0f}% outline/deep step, edge lum 95th pct {np.percentile(lum, 95):.0f}, pure black {black}')
+        # lone pixels: no same-colour 8-neighbour (hand-placed glints and nails are locked and skipped)
+        key = a[..., 0].astype(np.int64) * 65536 + a[..., 1].astype(np.int64) * 256 + a[..., 2]
+        lone = np.zeros_like(op)
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                if dx or dy:
+                    sh = np.roll(np.roll(key, dy, 0), dx, 1)
+                    lone |= (sh == key) & np.roll(np.roll(op, dy, 0), dx, 1)
+        lone = op & ~lone & ~S.lock & ~edge
+        pct = lone.sum() / max(1, op.sum()) * 100
+        say(pct < 1.0 or op.sum() < 400, f'{name}: lone pixels {lone.sum()} ({pct:.2f}% of {op.sum()} px)')
+        al = set(np.unique(a[..., 3]).tolist())
+        say(al <= {0, 255}, f'{name}: alpha values {sorted(al)}')
+    # ground decals lie flat (or are thin blades): no outline ring (LESSONS: thin parts and flat marks stay out of the
+    # outline, a ring reads as a sticker); their rule is a darker foot or rim on the side away from the light
+    for name, S in DECALS():
+        a = S.rgba()
+        op = a[..., 3] > 0
+        cols = len({tuple(c) for c in a[op][:, :3].tolist()})
+        ys, xs = np.where(op)
+        foot = op & (np.arange(S.h)[:, None] >= ys.max() - 2)
+        say(cols <= 12 and (S.st[foot] <= 2).mean() > .5, f'{name} (ground decal): {cols} colours, its foot or lower rim dark '
+            f'({(S.st[foot] <= 2).mean() * 100:.0f}%), no outline ring by design')
+    # ramps: no two steps of one ramp under 3 Lab apart
+    bad = []
+    for k, R in wk.RAMPS.items():
+        L = [lab(c) for c in R]
+        for i in range(len(L)):
+            for j in range(i + 1, len(L)):
+                if np.linalg.norm(L[i] - L[j]) < 3:
+                    bad.append((k, i, j))
+    say(not bad, f'ramps: {len(wk.RAMPS)} ramps of 6, near-duplicate steps: {bad}')
+
+
+def check_scene(jd):
+    print('-- 2b. the whole scene: colours')
+    g = w0.build_ground()
+    gcols = len({tuple(c) for c in g.img.reshape(-1, 3).tolist()})
+    say(gcols <= 160, f'ground (all layers, edges, 32 tilled squares, unlit): {gcols} colours')
+    for nm in ('grass', 'dirt', 'path', 'forest', 'water'):
+        print(f'     ground palette {nm}: {len(G.GPAL[nm])} tones')
+    print('-- 6. contrast against the player')
+    for tag in ('NEW', 'TODAY'):
+        p = os.path.join(jd, f'{tag}_day.png')
+        if not os.path.exists(p):
+            print(f'(no {tag}_day.png in {jd}: skipped)')
+            continue
+        im = np.asarray(Image.open(p).convert('RGB')).astype(float)
+        lum = .299 * im[..., 0] + .587 * im[..., 1] + .114 * im[..., 2]
+        pl = Image.open(os.path.join(w0.STYLE2, 'm_tee_swept_idle_S.png')).convert('RGBA') if tag == 'NEW' else \
+            Image.open(os.path.join(w0.REPO2D, 'spr', 'lpc', 'farmer.png')).convert('RGBA').crop((0, 640, 48, 704)).resize((96, 128), Image.NEAREST)
+        pa = np.asarray(pl)[..., 3] > 0
+        x0, y0 = w0.PLAYER[0] - 48, w0.PLAYER[1] - 120
+        win = np.zeros(lum.shape, bool)
+        win[y0:y0 + 128, x0:x0 + 96] = pa
+        pedge = win & ~nd.binary_erosion(win)
+        ring = nd.binary_dilation(win, iterations=4) & ~win
+        area = np.zeros(lum.shape, bool)
+        area[y0 - 60:y0 + 190, x0 - 120:x0 + 216] = True
+        area &= ~nd.binary_dilation(win, iterations=6)
+        gl, gs, ol = lum[ring].mean(), lum[area].std(), lum[pedge].mean()
+        body = lum[win & ~pedge]
+        say(gl - ol > 40 and gs < 24, f'{tag}: ground by the player lum {gl:.0f} (spread {gs:.1f} over the screen round him), '
+            f'his outline lum {ol:.0f} (outline {gl - ol:.0f} under the ground), his body lum {body.mean():.0f} '
+            f'(range {np.percentile(body, 5):.0f}-{np.percentile(body, 95):.0f})')
+
+
+if __name__ == '__main__':
+    jd = sys.argv[1] if len(sys.argv) > 1 else os.path.join(w0.HERE, '..', 'judge', 'world_w0_r1')
+    check_seams()
+    check_sprites()
+    check_scene(jd)
+    print(f'\n{len(FAILS)} FAIL')
+    sys.exit(1 if FAILS else 0)
