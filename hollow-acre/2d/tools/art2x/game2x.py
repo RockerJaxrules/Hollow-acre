@@ -33,8 +33,8 @@ SLOT_OUT = {}
 for s in ('skin', 'hand', 'wrist', 'ankle', 'shin', 'knee'):
     r, o = slot_ramp(s); RAMPS[('skin_s' if s == 'skin' else 'skin_' + s)] = r
 # the base's plain tee and shorts: today's fixed greys (not a slot)
-RAMPS['undl'] = ['#1a161c', '#3e3a42', '#55515a', '#6e6a72', '#87838a', '#87838a']
-RAMPS['undl2'] = ['#141116', '#2a272e', '#38343c', '#48444e', '#5c5862', '#5c5862']
+RAMPS['undl'] = ['#1a1520', '#3a3348', '#51495e', '#6e6a72', '#8c8884', '#8c8884']
+RAMPS['undl2'] = ['#130f18', '#262032', '#352e42', '#48444e', '#5e5a5c', '#5e5a5c']
 for k in list(RAMPS):
     if k not in MAT_ID: MAT_ID[k] = len(MAT_NAME); MAT_NAME.append(k)
 for k in ('skin_s', 'skin_hand', 'skin_wrist', 'skin_ankle', 'skin_shin', 'skin_knee', 'undl', 'undl2'): CAP[k] = 4
@@ -187,6 +187,11 @@ def build(body, fac, P, ref, tool_row=False, hands_only=False):
     # cloth folds: a soft pull from the shoulders and a crease at the waistband, locked to the torso
     fold = np.zeros((H, W), int)
     wb = tm & (PY >= 84 + dyt) & (PY < 85.2 + dyt); fold[wb] = -1
+    if not side:
+        for sgn in (-1, 1):
+            fl = cap_mask((48 + dxt + sgn * 11.0, 69.5 + dyt), (48 + dxt + sgn * 6.5, 75.5 + dyt), 0.55) & tm
+            fl |= cap_mask((48 + dxt + sgn * 9.8, 79.0 + dyt), (48 + dxt + sgn * 8.2, 82.5 + dyt), 0.55) & tm
+            fold[fl & (PY < 84 + dyt)] = -1
     F.add('torso', tm, tmat, n_dome(tm, R=7, f=0.55), 40, contour=1, pattern=fold)
     if body == 'f' and fac == 'S':
         tn = n_dome(tm, R=7, f=0.55); tn = tn / np.maximum(1e-6, np.linalg.norm(tn, axis=0))
@@ -228,6 +233,7 @@ def build(body, fac, P, ref, tool_row=False, hands_only=False):
         for i, sgn in enumerate(sgns):
             h0 = (48 + dxt + sgn * lg['x'], HIP_Y + hip_dy)
             a0 = (2 * ank[i]['x'], 2 * ank[i]['y'] + 0.5) if i < len(ank) else (48 + sgn * (lg['x'] + 0.5), 114.5)
+            a0 = (min(a0[0], 48 + dxt - 2.6) if sgn < 0 else max(a0[0], 48 + dxt + 2.6), a0[1])
             squat = P.get('clip') == 'slash' and dyt >= 8 and np.hypot(a0[0] - h0[0], a0[1] - h0[1]) < lg['L1'] + lg['L2'] - 6   # only when the hips drop
             k0 = two_bone(h0, a0, lg['L1'], lg['L2'], bend=-sgn) if squat else ((h0[0] + a0[0]) / 2 + sgn * 0.6, (h0[1] + a0[1]) / 2)
             lm = cap_mask(h0, k0, lg['thigh'], lg['thigh'] - 1.2) | cap_mask(k0, a0, lg['shin'], lg['shin'] - 1.6)
@@ -268,13 +274,15 @@ def build(body, fac, P, ref, tool_row=False, hands_only=False):
         G = P.get('grip')
         for i, sgn in enumerate((-1, 1)):
             S0 = (48 + dxt + sgn * ar['sh_x'], 67.8 + dyt)
-            if G is not None:
-                gx, gy = 2 * G[0] + 1, 2 * G[1] + 1
-                if G[4]:   # raised behind: both arms up beside the head, the hands behind it (seen from the back: in front)
-                    T = (48 + dxh + sgn * 6.5, max(gy, 36 + hy + dyh)); bh = fac == 'S'
-                else:      # in front: both hands on the haft, side by side
-                    T = (gx + sgn * 2.0, gy); bh = False
-                arm(F, S0, T, ar, 45, 0, elbow=-sgn, side=False, name='a%d' % i, behind_head=bh, tool=True)
+            if G is not None:   # both hands on the handle at the frame's grip, one a little up the haft
+                gx, gy, ang = 2 * G[0] + 1, 2 * G[1] + 1, np.radians(G[2])
+                k = 0.0 if i == (1 if gx >= 48 + dxt else 0) else 3.4
+                T = (gx + k * np.cos(ang), gy + k * np.sin(ang))
+                inside_head = abs(T[0] - (48 + dxh)) < 12 and T[1] < 64 + hy + dyh
+                if G[4] and fac == 'N': zf = 15          # the tool on the far side: the hands too, past the body
+                elif G[4] and inside_head: zf = 49       # raised behind the head
+                else: zf = 45
+                arm(F, S0, T, ar, zf, 0, elbow=-sgn, side=False, name='a%d' % i, behind_head=False, tool=True, front=(zf == 45), sgn=sgn)
                 continue
             if P.get('clip') == 'spellcast' and len([q for q in pts1 if q[2] == 'hand']) == 0 and len(pts1) == 2:
                 T = (48 + dxh + sgn * 7.0, 37 + hy + dyh)   # arms raised beside the head (not hands over the ears)
@@ -287,9 +295,11 @@ def build(body, fac, P, ref, tool_row=False, hands_only=False):
             if q is None: T = (S0[0] + sgn * 1.4, S0[1] + ar['L1'] + ar['L2'] + 2.6); hidden = True
             else:
                 T = map_target(q[0], P, ref, fac, body, hy, dxh, dyh); hidden = False
+                cx0 = 48 + dxt
+                T = (min(T[0], cx0 - 3.5) if sgn < 0 else max(T[0], cx0 + 3.5), T[1])
                 if q[2] == 'wrist': T = (T[0] + sgn * 0.5, T[1] - 6.0)
             at_head = q is not None and q[0][1] <= P.get('torso_top', 39) + 1
-            arm(F, S0, T, ar, 52 if (at_head and q[2] == 'hand' and fac == 'S') else 45, 0, elbow=-sgn, side=False, name='a%d' % i,
+            arm(F, S0, T, ar, 52 if (at_head and q[2] == 'hand' and fac == 'S') else 45, 0, elbow=-sgn, side=False, name='a%d' % i, front=True, sgn=sgn,
                 behind_head=(at_head and (q[2] == 'wrist' or fac == 'N')), tool=TOOLROW)
     F.casts.append((('head', 'ear'), 1 if not mir else -1, 2, ('neck', 'torso', 'bust'), 1))
     # ---- face
@@ -299,7 +309,7 @@ def build(body, fac, P, ref, tool_row=False, hands_only=False):
         return render(keep, [], [])
     return render(F.parts, [(st[1], st[2], st[3], st[4]) + tuple(st[5:]) for st in F.stamps], F.casts)
 
-def arm(F, S0, T, ar, z, sh, elbow, side, name, behind_head=False, tool=False):
+def arm(F, S0, T, ar, z, sh, elbow, side, name, behind_head=False, tool=False, front=False, sgn=0):
     L1, L2 = ar['L1'], ar['L2']; r0, r1 = ar['r']
     dx, dy = T[0] - S0[0], T[1] - S0[1]; D = max(1e-3, np.hypot(dx, dy))
     reach = (L1 + L2 + 2.6) * (1.45 if tool else 1.0)   # a swing never stretches the arm; a tool grip is always met
@@ -307,6 +317,9 @@ def arm(F, S0, T, ar, z, sh, elbow, side, name, behind_head=False, tool=False):
     # the wrist sits 2.6 px back from the hand's centre, along the forearm
     W0 = (T[0] - dx / D * 2.6, T[1] - dy / D * 2.6)
     E0 = two_bone(S0, W0, L1, L2, bend=elbow)
+    if front and W0[1] > S0[1] + 4 and np.hypot(W0[0] - S0[0], W0[1] - S0[1]) < (L1 + L2) * 0.86:
+        # a bent arm seen from the front: the upper arm hangs by the body, the forearm comes forward (foreshortened)
+        E0 = (S0[0] + sgn * 1.4, S0[1] + min(L1 * 0.88, max(4.0, W0[1] - S0[1] + 3.0)))
     am = cap_mask(S0, E0, r0 + 0.3, r0) | cap_mask(E0, W0, r0 - 0.2, r1)
     zz = 49 if behind_head else z
     F.add('arm_' + name, am, arm_mats(S0, E0, W0), n_limb([S0, E0, W0], [r0 + 0.3, r0, r1], 0.9), zz, contour=1, shift=sh)
@@ -348,7 +361,7 @@ def face(F, body, fac, P, dxh, dyh):
         F.stamps.append(('tok', 40 + x0, by + y0, tok(bL), False, 'head')); F.stamps.append(('tok', 96 - 40 - 5 + x0, by + y0, tok(bL), True, 'head'))
         F.stamps.append(('tok', 48 + x0, 51 + y0, [list(".2"), list(".2"), list("22")], False, 'head'))
         F.stamps.append(('tok', 46 + x0, 57 + y0, [list("rrrr")] + ([list(".RR.")] if f else []), False, 'head'))
-        if not f: F.stamps.append(('tok', 56 + x0, 51 + y0, [list("2."), list("22"), list(".2"), list(".2")], False, 'head'))
+        if not f: F.stamps.append(('tok', 57 + x0, 55 + y0, [list("2."), list("22"), list(".2")], False, 'head'))
     else:
         mir = F.mir
         def sx(x, w): return (W - x - w) if mir else x

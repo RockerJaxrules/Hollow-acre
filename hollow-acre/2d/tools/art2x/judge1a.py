@@ -22,7 +22,7 @@ def stack(ims, gap=6):
 up = lambda im, k: im.resize((im.width * k, im.height * k), Image.NEAREST)
 
 def gif(src, row, frames, out, k=3, ms=110):
-    im = Image.open(src).convert('RGBA'); fw, fh = 96, 128
+    im = Image.open(src).convert('RGBA'); fw, fh = 96, 128 + 48
     fr = [up(im.crop((f * fw, row * fh, f * fw + fw, row * fh + fh)), k) for f in frames]
     fr = [Image.alpha_composite(Image.new('RGBA', f.size, (78, 74, 52, 255)), f).convert('P', palette=Image.ADAPTIVE) for f in fr]
     fr[0].save(out, save_all=True, append_images=fr[1:], duration=ms, loop=0)

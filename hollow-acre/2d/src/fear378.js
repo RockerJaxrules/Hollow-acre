@@ -206,10 +206,11 @@ function fearSprFace(nm,row,f,dir,st){const m=SPR[nm];const im=m&&IMG[m.src];if(
   if(idle&&t>=2){FEAR.overT=(FEAR.overT||0)-dt;if(FEAR.overT<=0){FEAR.overT=5+rand()*5;FEAR.over=.7;}if(FEAR.over>0){FEAR.over-=dt;d2=dir==='S'?(FEAR.overSide||(FEAR.overSide=rand()<.5?'E':'W')):'S';}else FEAR.overSide=null;}
   const r=_ds.call(this,name,x+dx,y+dy,clip,d2,frame,o);
   try{if(d2!=='N'&&S.look&&S.look.w){const m=SPR[name],c0=m.clips[clip]||m.clips.idle,rr=c0&&(c0[d2]||c0.S);if(rr){const row=rr[0],f=((frame|0)%rr[1]);
-      const st={tier:t,glance:t===1?FEAR.glance:0,tear:t>=4&&FEAR.tearT>2.2,sweat:t===3};const c=fearSprFace(name,row,f,d2,st);
+      const st={tier:t,glance:t===1?FEAR.glance:0,tear:t>=4&&FEAR.tearT>2.2,sweat:t===3};const hd2=typeof HD!=='undefined'&&HD.k>1&&HD.spr[name]&&HD.spr[name].rowmap&&HD.spr[name].rowmap[row]!==undefined;   /* a 2x frame: the 1x face patch would land doubled on the chest (tools/art2x/PIPELINE.md); a 2x fear face is engine work */
+      const c=hd2?null:fearSprFace(name,row,f,d2,st);
       if(c){const g=ctx2;g.drawImage(c,Math.round(x+dx-m.ax)+c.x0,Math.round(y+dy-m.ay)+c.y0);}
       // breath in the cold air
-      if(t>=3&&typeof isNight==='function'&&isNight()&&!S.room){if(!FEAR.breathAt||now-FEAR.breathAt>2.3){FEAR.breathAt=now;const A=wdAnchor('',row,f);if(A)FEAR.puffs.push({t:0,x:Math.round(x+dx-m.ax)+A[0]+(d2==='E'?6:d2==='W'?-6:0),y:Math.round(y+dy-m.ay)+A[1]+7});}
+      if(t>=3&&typeof isNight==='function'&&isNight()&&!S.room){if(!FEAR.breathAt||now-FEAR.breathAt>2.3){FEAR.breathAt=now;const A=wdAnchor('',row,f);if(A)FEAR.puffs.push({t:0,x:Math.round(x+dx-m.ax)+A[0]+(d2==='E'?6:d2==='W'?-6:0),y:Math.round(y+dy-m.ay)+A[1]+7-(hd2?9:0)});}
         for(let i=FEAR.puffs.length-1;i>=0;i--){const p=FEAR.puffs[i];p.t+=dt;if(p.t>.9){FEAR.puffs.splice(i,1);continue;}const g=ctx2;g.globalAlpha=.45*(1-p.t/.9);g.fillStyle='#dfe6ee';
           g.fillRect(p.x-1,Math.round(p.y-p.t*6),2,1);g.fillRect(p.x+(p.t>.4?1:0),Math.round(p.y-1-p.t*7),1,1);g.globalAlpha=1;}}}}}catch(e){}
   return r;};}

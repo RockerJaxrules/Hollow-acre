@@ -22,8 +22,8 @@ async function open(b, opt) {
 const save = (file, dataUrl) => fs.writeFileSync(path.join(OUT, file), Buffer.from(dataUrl.split(',')[1], 'base64'));
 // draw a block of frames with the game's drawSpr into the 2x view, read it back as a PNG
 const grid = (name, clip, dirs, n, bg) => `(()=>{S.paused=true;const k=HD.k,m=SPR['${name}'];const dirs=${JSON.stringify(dirs)};
-  const Wd=${n}*m.fw,Hd=dirs.length*m.fh;ctx2.setTransform(k,0,0,k,0,0);ctx2.fillStyle='${bg}';ctx2.fillRect(0,0,Wd,Hd);
-  dirs.forEach((d,j)=>{for(let f=0;f<${n};f++){const ox=f*m.fw,oy=j*m.fh,T='${clip}'==='thrust'&&m.tool;if(T)toolOverlay(ctx2,'${name}',d,f,ox,oy,'back');drawSpr('${name}',ox+m.ax,oy+m.ay,'${clip}',d,f);if(T){toolOverlay(ctx2,'${name}',d,f,ox,oy,'front');fistOverlay(ctx2,'${name}',d,f,ox,oy);}}});
+  const G=24,Wd=${n}*m.fw,Hd=dirs.length*(m.fh+G);ctx2.setTransform(k,0,0,k,0,0);ctx2.fillStyle='${bg}';ctx2.fillRect(0,0,Wd,Hd);
+  dirs.forEach((d,j)=>{for(let f=0;f<${n};f++){const ox=f*m.fw,oy=j*(m.fh+G)+G,T='${clip}'==='thrust'&&m.tool;if(T)toolOverlay(ctx2,'${name}',d,f,ox,oy,'back');drawSpr('${name}',ox+m.ax,oy+m.ay,'${clip}',d,f);if(T){toolOverlay(ctx2,'${name}',d,f,ox,oy,'front');fistOverlay(ctx2,'${name}',d,f,ox,oy);}}});
   const c=document.createElement('canvas');c.width=Wd*k;c.height=Hd*k;c.getContext('2d').drawImage(view,0,0,Wd*k,Hd*k,0,0,Wd*k,Hd*k);
   return c.toDataURL();})()`;
 (async () => {
@@ -42,6 +42,9 @@ const grid = (name, clip, dirs, n, bg) => `(()=>{S.paused=true;const k=HD.k,m=SP
   // recolouring: a darker skin from the character maker
   await D.ev(`(()=>{S.look.w.c.skin='#8a5434';applyLook();return 1;})()`); await D.pg.waitForTimeout(500);
   save('body_skin_dark_idle.png', await D.ev(grid('farmer', 'idle', ['N', 'W', 'S', 'E'], 4, '#4e4a34')));
+  for (const [clip, n] of clips) save(`dark_${clip}.png`, await D.ev(grid('farmer', clip, ['N', 'W', 'S', 'E'], n, '#4e4a34')));
+  save('dark_hurt.png', await D.ev(grid('farmer', 'hurt', ['S'], 6, '#4e4a34')));
+  for (const t of ['axe', 'hoe', 'pick', 'can', 'rod']) save(`dark_tool_${t}.png`, await D.ev(grid('farmer_' + t, 'thrust', ['N', 'W', 'S', 'E'], 8, '#4e4a34')));
   await D.ev(`(()=>{S.look.w.c.skin='#f6d8c0';applyLook();return 1;})()`); await D.pg.waitForTimeout(500);
   save('body_skin_pale_idle.png', await D.ev(grid('farmer', 'idle', ['N', 'W', 'S', 'E'], 4, '#4e4a34')));
   await D.ev(`(()=>{delete S.look.w.c.skin;applyLook();S.paused=false;return 1;})()`); await D.pg.waitForTimeout(500);
