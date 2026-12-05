@@ -6,7 +6,8 @@ with the arm check (style2x.py check); walk_4x.png: every walk frame of every lo
 round 4b, <prev>_vs_<round>_3x.png against the previous round's commit; from round 4c, <prev>_vs_<round>_walk_4x.png (every walk
 frame, the previous round above this one; at 3x from round 4d), axe_path_3x.png (the axe head's path over the swing, the previous
 round beside this one) and skeleton_4x.png (the rig's joints and bones over every walk and axe frame, with the rig check's
-verdicts); from round 4d, <prev>_vs_<round>_axe_3x.png (the whole swing of every look, the previous round's strip above this one's).
+verdicts); from round 4d, <prev>_vs_<round>_axe_3x.png (the whole swing of every look, the previous round's strip above this one's);
+from round 4e the axe path follows the smear's own swept path onto the strike.
   python3 judge_style2.py <round> [--ref <reference gif> <scratch out png>]"""
 import os, sys, shutil, io, subprocess
 import numpy as np
@@ -55,7 +56,8 @@ def new(name):
 R1_COMMIT = '3ba0f852'   # round 1 of the sample, the shapes the owner chose
 
 PREV = {'r4b': ('r4', 'a3960b0f', (0, 2, 3)), 'r4c': ('r4b', 'f0cf82ce', ((0, 0), (1, 1), (2, 3), (3, 4), (4, 5))),
-        'r4d': ('r4c', '58c761cc', ((0, 0), (1, 1), (3, 2), (4, 3), (5, 4), (6, 5), (7, 7)))}
+        'r4d': ('r4c', '58c761cc', ((0, 0), (1, 1), (3, 2), (4, 3), (5, 4), (6, 5), (7, 7))),
+        'r4e': ('r4d', '8fb6d043', ((1, 1), (2, 2), (3, 3), (4, 4), (5, 5), (6, 6)))}
 # a pass's previous round, its commit, the axe frames to pair (the previous round's frame, this round's: the same moments)
 
 def old_png(commit, fname):
@@ -143,12 +145,16 @@ def axe_path(J, rnd):
         for i in range(len(keys)):
             (g0, a0, l0), (g1, a1, l1) = keys[i], keys[(i + 1) % len(keys)]; da = math.radians(steps[i])
             j = (i + 1) % len(keys)
-            if M.AXE[j].get('smear') and hasattr(M, 'smear_crescent'):   # (round 4d) the crescent's own arc round the shoulders
-                Fj = M.build('m', 'W', ('axe', j), 'tee_m', 'swept'); (pvx, pvy), sa0, sda, r0, r1 = Fj.smear
-                arc = [(pvx + (r0 - 4 + (r1 - r0) * q / 36.0) * math.cos(sa0 + sda * q / 36.0), pvy + (r0 - 4 + (r1 - r0) * q / 36.0) * math.sin(sa0 + sda * q / 36.0)) for q in range(37)]
+            if M.AXE[j].get('smear') and (hasattr(M, 'smear_crescent') or hasattr(M, 'smear_fan')):   # onto a smear: the smear's own path
+                Fj = M.build('m', 'W', ('axe', j), 'tee_m', 'swept')
+                if isinstance(Fj.smear, dict): arc = list(Fj.smear['path'])   # (round 4e) the head's middle over the swept in-betweens
+                else:   # (round 4d) the crescent's arc round the shoulders
+                    (pvx, pvy), sa0, sda, r0, r1 = Fj.smear
+                    arc = [(pvx + (r0 - 4 + (r1 - r0) * q / 36.0) * math.cos(sa0 + sda * q / 36.0), pvy + (r0 - 4 + (r1 - r0) * q / 36.0) * math.sin(sa0 + sda * q / 36.0)) for q in range(37)]
+                nq = len(arc) - 1
                 e0 = (pts[i][0] + 0.5 - arc[0][0], pts[i][1] + 0.5 - arc[0][1]); e1 = (pts[j][0] + 0.5 - arc[-1][0], pts[j][1] + 0.5 - arc[-1][1])
                 for q, (x, y) in enumerate(arc[:-1]):
-                    f = q / 36.0; curve.append(((x + e0[0] + (e1[0] - e0[0]) * f) * k, (y + e0[1] + (e1[1] - e0[1]) * f) * k))
+                    f = q / nq; curve.append(((x + e0[0] + (e1[0] - e0[0]) * f) * k, (y + e0[1] + (e1[1] - e0[1]) * f) * k))
                 continue
             if M.AXE[j].get('smear') and hasattr(M, 'axe_arc'):
                 arc = M.axe_arc(M.AXE[i], M.AXE[j], n=36); e0 = (pts[i][0] + 0.5 - arc[0][0], pts[i][1] + 0.5 - arc[0][1])

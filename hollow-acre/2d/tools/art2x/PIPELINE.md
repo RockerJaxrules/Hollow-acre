@@ -190,8 +190,9 @@ The player isn't one sheet. The game builds it from layers (`pl_base`, `pl_top_s
      across the head or hair nor behind the neck, the hands clear of the face); the rig check on every clip (fixed bones, true
      lengths where the joints' depths are known, joint limits, the elbows near straight at a hit, the grip, planted feet,
      balance on held frames, no joint jumping more than 24 px between frames unless onto a smear frame: `STANDARD.md` §8,
-     physics and joints), printed PASS or FAIL per clip; the limp check on every walk and the swing-path check on the axe
-     (raised in front, down the front); exit code 1 on a failure. Run it with the other checks whenever a clip or a body
+     physics and joints), printed PASS or FAIL per clip; the limp check on every walk, the swing-path check on the axe
+     (raised in front, down the front) and its strike check (a loaded wind-up, the hands leading down, a soft pale smear, the
+     blade sinking on the target's middle, 2 px chips); exit code 1 on a failure. Run it with the other checks whenever a clip or a body
      changes.
 
 ## 7. Rules that keep it crisp
