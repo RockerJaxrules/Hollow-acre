@@ -73,7 +73,7 @@ character can go into the game one clip at a time (idle first, then walk, ...).
 | 25-28 | sit | 4 |
 
 - A row's frame count comes from the 1x JSON's `clips`. A 2x row has the same number of frames.
-- Changing a clip's frame count (`STANDARD.md` §8 has an 8-frame walk and a 6-frame swing) means changing the 1x clip
+- Changing a clip's frame count (`STANDARD.md` §8 has an 8-frame walk and an 8-frame heavy swing) means changing the 1x clip
   and the game code that times it. That is engine work: ask for it, don't just draw it.
 
 **Other sprites** (people, objects, trees, buildings): take `fw`, `fh`, `ax`, `ay` from the 1x JSON (`spr/lpc/<name>.json`
@@ -186,11 +186,13 @@ The player isn't one sheet. The game builds it from layers (`pl_base`, `pl_top_s
      fallback, recolouring, every zoom, resolution and interface size, phone and desktop;
    - `node 2d/tools/art2x/perf.js <url>` measures frame time with the path off and on;
    - `python3 2d/tools/art2x/style2x.py check` is the arm check (no arm clipping, `STANDARD.md` §8) and the tool's clearance
-     on every axe frame and every walk frame (all four facings) of every sample look; the rig check on every clip (fixed
-     bones, joint limits, the grip, planted feet, balance on held frames, no joint jumping more than 24 px between frames
-     unless onto a smear frame: `STANDARD.md` §8, physics and joints), printed PASS or FAIL per clip; the limp check on every
-     walk and the swing-path check on the axe (up the front, down the front); exit code 1 on a failure. Run it with the
-     other checks whenever a clip or a body changes.
+     on every axe frame and every walk frame (all four facings) of every sample look, with the two-handed rules (the tool never
+     across the head or hair nor behind the neck, the hands clear of the face); the rig check on every clip (fixed bones, true
+     lengths where the joints' depths are known, joint limits, the elbows near straight at a hit, the grip, planted feet,
+     balance on held frames, no joint jumping more than 24 px between frames unless onto a smear frame: `STANDARD.md` §8,
+     physics and joints), printed PASS or FAIL per clip; the limp check on every walk and the swing-path check on the axe
+     (raised in front, down the front); exit code 1 on a failure. Run it with the other checks whenever a clip or a body
+     changes.
 
 ## 7. Rules that keep it crisp
 

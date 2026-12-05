@@ -4,8 +4,9 @@ With --ref, also a three-way sheet (today | new | a reference sprite at the same
 reference image is never put in the repo. Also arms_4x.png: every axe frame of every look at 4x round the arms, labelled
 with the arm check (style2x.py check); walk_4x.png: every walk frame of every look and facing at 4x, labelled; and, from
 round 4b, <prev>_vs_<round>_3x.png against the previous round's commit; from round 4c, <prev>_vs_<round>_walk_4x.png (every walk
-frame, the previous round above this one), axe_path_3x.png (the axe head's path over the swing, the previous round beside
-this one) and skeleton_4x.png (the rig's joints and bones over every walk and axe frame, with the rig check's verdicts).
+frame, the previous round above this one; at 3x from round 4d), axe_path_3x.png (the axe head's path over the swing, the previous
+round beside this one) and skeleton_4x.png (the rig's joints and bones over every walk and axe frame, with the rig check's
+verdicts); from round 4d, <prev>_vs_<round>_axe_3x.png (the whole swing of every look, the previous round's strip above this one's).
   python3 judge_style2.py <round> [--ref <reference gif> <scratch out png>]"""
 import os, sys, shutil, io, subprocess
 import numpy as np
@@ -53,7 +54,9 @@ def new(name):
 
 R1_COMMIT = '3ba0f852'   # round 1 of the sample, the shapes the owner chose
 
-PREV = {'r4b': ('r4', 'a3960b0f', (0, 2, 3)), 'r4c': ('r4b', 'f0cf82ce', ((0, 0), (1, 1), (2, 3), (3, 4), (4, 5)))}   # a pass's previous round, its commit, the axe frames it changed
+PREV = {'r4b': ('r4', 'a3960b0f', (0, 2, 3)), 'r4c': ('r4b', 'f0cf82ce', ((0, 0), (1, 1), (2, 3), (3, 4), (4, 5))),
+        'r4d': ('r4c', '58c761cc', ((0, 0), (1, 1), (3, 2), (4, 3), (5, 4), (6, 5), (7, 7)))}
+# a pass's previous round, its commit, the axe frames to pair (the previous round's frame, this round's: the same moments)
 
 def old_png(commit, fname):
     rel = os.path.relpath(os.path.join(S2, fname), os.path.join(HERE, '..', '..', '..', '..'))
@@ -74,12 +77,25 @@ def prev_vs(J, rnd):
         if ax_a is not None:
             axf = [(f, f) if isinstance(f, int) else f for f in axf]   # (the previous round's frame, this round's)
             for i, j in axf: pairs.append(row([on_bg(ax_a.crop((i * 96, 0, i * 96 + 96, 128))), on_bg(ax_b.crop((j * 96, 0, j * 96 + 96, 128)))], 2))
-            cap += ', axe ' + ', '.join(f'{i}' for i, j in axf) + ' (the same moments; this round adds 2a)'
+            cap += ', axe ' + ', '.join(f'{i}' if i == j else f'{i}>{j}' for i, j in axf) + ' (the same moments)'
         rows.append(label(row(pairs, 12), f'{txt}, each pair {prv} | {rnd}: {cap}'))
     up(stack(rows, 6), 3).save(os.path.join(J, f'{prv}_vs_{rnd}_3x.png'))
 
+def prev_axes(J, rnd):
+    """the whole axe swing (W) of every look, the previous round's strip (from its commit) above this round's, at 3x"""
+    prv, commit, _ = PREV[rnd]; rows = []
+    sys.path.insert(0, HERE); import style2x as S
+    for name in ('m_tee_swept', 'f_plaid_bob', 'f_crop_bob'):
+        a = old_png(commit, f'{name}_axe_W_sheet.png'); b = Image.open(os.path.join(S2, f'{name}_axe_W_sheet.png')).convert('RGBA')
+        ra = row([on_bg(a.crop((i * 96, 0, i * 96 + 96, 128))).crop((0, 16, 96, 124)) for i in range(a.width // 96)], 2)
+        rb = row([label(on_bg(b.crop((i * 96, 0, i * 96 + 96, 128))).crop((0, 16, 96, 124)), f'{S.AXE[i]["key"]} {S.AXE_NAMES[i]}', 12)
+                  for i in range(b.width // 96)], 2)
+        rows.append(label(stack([ra, rb], 4), f'{name} axe W: {prv} (top) | {rnd} (bottom, labelled)'))
+    up(stack(rows, 6), 3).save(os.path.join(J, f'{prv}_vs_{rnd}_axe_3x.png'))
+
 def prev_walks(J, rnd):
-    """every walk frame of the previous round (from its commit's sheets) above this round's, per look and facing, at 4x"""
+    """every walk frame of the previous round (from its commit's sheets) above this round's, per look and facing, at 4x (3x from
+    round 4d)"""
     prv, commit, _ = PREV[rnd]; rows = []
     for name in ('m_tee_swept', 'f_plaid_bob', 'f_crop_bob'):
         sh = old_png(commit, name + '_sheet.png'); a = [on_bg(sh.crop((i * 96, 0, i * 96 + 96, 128))) for i in range(sh.width // 96)]; b = new(name)
@@ -88,7 +104,8 @@ def prev_walks(J, rnd):
             ra = row([label(a[c0 + i].crop((16, 34, 80, 124)), f'{i} {PHASE[i % 4]}', 12) for i in range(8)], 2)
             rb = row([b[c0 + i].crop((16, 34, 80, 124)) for i in range(8)], 2)
             rows.append(label(stack([ra, rb], 2), f'{name} {fac}: {prv} (top) | {rnd} (bottom)'))
-    up(stack(rows, 6), 4).save(os.path.join(J, f'{prv}_vs_{rnd}_walk_4x.png'))
+    k = 3 if rnd >= 'r4d' else 4
+    up(stack(rows, 6), k).save(os.path.join(J, f'{prv}_vs_{rnd}_walk_{k}x.png'))
 
 def load_prev_module(commit):
     """the style generator as it was at a commit, imported under its own name (for the previous round's axe path)"""
@@ -100,8 +117,8 @@ def load_prev_module(commit):
     return importlib.import_module(f'style2x_{commit}')
 
 def axe_path(J, rnd):
-    """the axe head's path over frames 0-6 (him, W) traced over the swing's frames: the previous round beside this one, so the
-    owner can see the swing is one arc up the front and back down it, not a circle round the body"""
+    """the axe head's path over the swing (him, W) traced over its frames: the previous round beside this one, so the owner can
+    see the swing is one arc up the front and back down it, not a circle round the body"""
     import math
     from PIL import ImageDraw
     sys.path.insert(0, HERE); import style2x as S
@@ -126,6 +143,13 @@ def axe_path(J, rnd):
         for i in range(len(keys)):
             (g0, a0, l0), (g1, a1, l1) = keys[i], keys[(i + 1) % len(keys)]; da = math.radians(steps[i])
             j = (i + 1) % len(keys)
+            if M.AXE[j].get('smear') and hasattr(M, 'smear_crescent'):   # (round 4d) the crescent's own arc round the shoulders
+                Fj = M.build('m', 'W', ('axe', j), 'tee_m', 'swept'); (pvx, pvy), sa0, sda, r0, r1 = Fj.smear
+                arc = [(pvx + (r0 - 4 + (r1 - r0) * q / 36.0) * math.cos(sa0 + sda * q / 36.0), pvy + (r0 - 4 + (r1 - r0) * q / 36.0) * math.sin(sa0 + sda * q / 36.0)) for q in range(37)]
+                e0 = (pts[i][0] + 0.5 - arc[0][0], pts[i][1] + 0.5 - arc[0][1]); e1 = (pts[j][0] + 0.5 - arc[-1][0], pts[j][1] + 0.5 - arc[-1][1])
+                for q, (x, y) in enumerate(arc[:-1]):
+                    f = q / 36.0; curve.append(((x + e0[0] + (e1[0] - e0[0]) * f) * k, (y + e0[1] + (e1[1] - e0[1]) * f) * k))
+                continue
             if M.AXE[j].get('smear') and hasattr(M, 'axe_arc'):
                 arc = M.axe_arc(M.AXE[i], M.AXE[j], n=36); e0 = (pts[i][0] + 0.5 - arc[0][0], pts[i][1] + 0.5 - arc[0][1])
                 e1 = (pts[j][0] + 0.5 - arc[-1][0], pts[j][1] + 0.5 - arc[-1][1])
@@ -214,7 +238,7 @@ def arms(J):
             F = S.build(body, 'W', ('axe', i), outfit, hair); im = S.draw(body, 'W', ('axe', i), outfit, hair, F)
             v = {lb: ok for lb, ok, _ in S.arm_check(F, im)}
             tiles.append(label(on_bg(S.stump(im)).crop((0, 16, 96, 124)), f'{S.AXE[i]["key"]} N:{v["near"]} F:{v["far"]}', 12))
-        rows.append(label(row(tiles, 2), f'{name}: axe W 0-6 (2a arriving at the wind-up), the arm check per arm, N near and F far (one connected limb, never through the head or body, outlined over it)'))
+        rows.append(label(row(tiles, 2), f'{name}: axe W, every frame, the arm check per arm, N near and F far (one connected limb, never through the head or body, outlined over it)'))
     up(stack(rows, 6), 4).save(os.path.join(J, 'arms_4x.png'))
 
 def main(rnd, ref=None):
@@ -232,7 +256,9 @@ def main(rnd, ref=None):
     up(stack(heads, 6), 4).save(os.path.join(J, 'heads_4x.png'))
     for _, name, _ in sets:
         a = Image.open(os.path.join(S2, f'{name}_axe_W_sheet.png')).convert('RGBA')
-        up(label(on_bg(a), 'NEW axe W: 0 ready (over the stump), 1 lift (up the front), 2a arriving (smear over the head), 2 wind-up (held), 3 pass, 4 fall (smear), 5 impact (hit, held), 6 recover; stump = next square'), 2).save(os.path.join(J, f'{name}_axe_W_2x.png'))
+        sys.path.insert(0, HERE); import style2x as S
+        cap = 'NEW axe W: ' + ', '.join(f'{t["key"]} {nm}' for t, nm in zip(S.AXE, S.AXE_NAMES)) + '; stump = next square'
+        up(label(on_bg(a), cap), 2).save(os.path.join(J, f'{name}_axe_W_2x.png'))
         for g in ('walk_inplace', 'walk_W_game', 'walk_S_game', 'axe_W'):
             if os.path.exists(os.path.join(S2, f'{name}_{g}.gif')): shutil.copy(os.path.join(S2, f'{name}_{g}.gif'), os.path.join(J, f'NEW_{name}_{g}.gif'))
     lock = os.path.join(HERE, 'judge', '1a_lock')
@@ -243,6 +269,7 @@ def main(rnd, ref=None):
     if rnd != 'r1': r1_vs(J, rnd)
     if rnd in PREV: prev_vs(J, rnd)
     if rnd in PREV and rnd >= 'r4c': prev_walks(J, rnd)
+    if rnd in PREV and rnd >= 'r4d': prev_axes(J, rnd)
     arms(J); walks(J); axe_path(J, rnd)
     if rnd >= 'r4c': skeleton(J)
     if ref:
