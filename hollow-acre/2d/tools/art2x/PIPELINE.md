@@ -520,12 +520,34 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
 
   | f | Pose |
   |---|---|
-  | 0 | ready, weight forward |
-  | 1 | reach, bent at the hips and the knees giving |
-  | 2 | the hand near the ground |
-  | 3 | at the ground (the hit) |
+  | 0 | ready, weight forward, the eyes on the square |
+  | 1 | reach: bent 24° at the hips, the knees giving 3 px, the right hand going down in front |
+  | 2 | both hands near the ground: bent 44°, the knees 7 px |
+  | 3 | at the ground (the hit): bent 52°, the knees 9 px, both hands in front of the toes, level with the shoe tops (the arms' full reach: their lowest pixels 3 px over the ground) |
   | 4 | lift |
   | 5 | settle |
+
+- **hurt** (the scare; held on 2 while it lasts, 3 on release; the eyes shut on 0-2):
+
+  | f | Pose |
+  |---|---|
+  | 0 | flinch: the shoulders up, the head back, leaning back, the hands coming up |
+  | 1 | recoil: the hands up to the chin |
+  | 2 | cower (held): the knees giving 4 px, the head pulled back and down, the forearms crossed in front of the lower face (side on clear of it) |
+  | 3 | release: the hands down to the chest, the eyes open |
+
+- **sit** (a loop, 500 ms a frame, the blink on 3): seated with the hips down 8 px, the thighs level forward, the shins
+  straight down to the ground (the feet 9.4 px forward), the hands on the knees, the idle's 1 px breath. The engine draws
+  the seat; the sprite is placed as standing.
+- **spellcast** (held on 5): 0 ready; 1-2 the hands gather in front of the chest; 3 they rise to the chin; 4-5 thrust
+  forward at the shoulders' height and open wider than the shoulders, palms out (held).
+- **How the moves are drawn** (`style2x.POSES`): each frame is a pose like an axe frame (the bend, drop, stretch, lean and
+  head pitch), with each hand's target and its depth across the body, solved on the axe's bones and turned to the front
+  and back cameras the same way. A hand goes toward its target as far as the arm reaches, never stretched. Facing E the
+  hands swap sides, so the right hand leads in both side views (never W mirrored). From the front an arm reaching forward
+  is drawn over the body (S) or behind it and the legs (N); one at the side over the torso's edge. The rig allows a bend to
+  the ground: the spine leaning to 60° and the hips to 135°. The rig's frame-to-frame jump test wraps the last frame to the
+  first only where the clip comes back to it (not on hurt or spellcast, which end held).
 
 ### 10.5 Sheets, names and packs
 
@@ -612,7 +634,8 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
 - **The silhouette check** (`style2x.silhouette_check`, P1 b2r): in every facing a swing's outline (body and tool, without
   the smear or chips) changes by 130+ px between the ready pose and the wind-up, and between the wind-up and the hit,
   counting only pixels more than 1 px from the other frame's outline. So no facing can look static. The first back view
-  scored 41-90 px from ready to wind-up.
+  scored 41-90 px from ready to wind-up. The other moves are held to it from the ready pose to the frame the move is for
+  (`SIL_PAIRS`: reach to the hit, hurt to the cower, spellcast to the cast); sit is a breathing loop.
 - **Judge sheets** show every clip in all four facings side by side, S, W, N, E. So do the GIFs. No more single-facing
   sheets.
 - **Batches for the critic,** in this order:

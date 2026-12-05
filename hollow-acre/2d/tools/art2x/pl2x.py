@@ -39,6 +39,9 @@ D2 = os.path.normpath(os.path.join(HERE, '..', '..'))
 HD = os.path.join(D2, 'spr', 'hd')
 JUDGE = os.path.join(HERE, 'judge', 'pl2_p1a')     # batch 1: the moves
 JUDGE_T = os.path.join(HERE, 'judge', 'pl2_p1b3')   # batch 2: the axe (b3: the critic's fixes; pl2_p1b, pl2_p1b2 the rounds before)
+JUDGE_M = os.path.join(HERE, 'judge', 'pl2_p1c_move')   # P1c: reach, hurt, sit and spellcast
+def judge_dir(c):
+    return JUDGE_T if CLIPS[c].get('tool') else JUDGE_M if c in ('reach', 'hurt', 'sit', 'spellcast') else JUDGE
 FH = 128   # the body's frame (pl2.json frame.fh); H is the render's, taller for the tool cells
 
 # ---------------------------------------------------------------- the clip table (PIPELINE.md 10.2), the one source of truth
@@ -63,7 +66,7 @@ CLIPS = {
 }
 for g, cl in GROUPS.items():
     for i, c in enumerate(cl): CLIPS[c].update(group=g, row=4 * i)
-DRAWN = ['idle', 'walk', 'run', 'axe']   # the clips this phase has drawn (batch 1: the moves; batch 2: the axe)
+DRAWN = ['idle', 'walk', 'run', 'reach', 'hurt', 'sit', 'spellcast', 'axe']   # the clips drawn (batch 1: the moves; 2: the axe; P1c: the rest of the moves)
 TOOL_KIND = {'axe': 'axe'}               # a tool clip's tool (its sheet pl2_tool_<kind>)
 def targets():
     """where each drawn swing lands, per facing (PIPELINE 10.3): side on the stump on the next square; front and back where the
@@ -639,6 +642,7 @@ def check(clips=DRAWN, verbose=False):
                 rep(S.rig_check(Fs, ims, body, c, fac), f'{body} {c} {fac}', always=True)
                 if c in S.GAITS: rep(S.limp_check(body, fac, outfit, None, c), f'{body} {c} {fac}')
                 if c == 'axe': rep(S.swing_check(body, fac, outfit, None) + S.strike_check(body, fac, outfit, None) + S.silhouette_check(body, fac, outfit, None), f'{body} {c} {fac}')
+                if c in S.SIL_PAIRS: rep(S.silhouette_check(body, fac, outfit, None, kind=c), f'{body} {c} {fac}')
     # the hair drift (STANDARD 6, hair2x's drift line): the base is bald, so the hair is measured on the sample looks, every drawn
     # clip and facing, each frame against the clip's first at the same pitch, moved by the head's whole-pixel offset (expect 0)
     for name, body, outfit, hair in LOOKS:
@@ -662,14 +666,14 @@ def check(clips=DRAWN, verbose=False):
                         fail([f'{os.path.basename(p)} {c} {fac}{i}: blank'], 'facings')
     for c in clips:
         if CLIPS[c].get('tool'): fail(sheet_check(c, {(b, f, i): v for (c_, b, f, i), v in tool_ims.items() if c_ == c}), 'tool sheets')
-    lines.append('checks (arms, tool clearance, limp, swing path, strike, rig, colours, hair drift, facings, tool layers and sheets): '
+    lines.append('checks (arms, tool clearance, limp, swing path, strike, silhouette, rig, colours, hair drift, facings, tool layers and sheets): '
                  + ('PASS' if not fails else f'FAIL ({fails})'))
     return fails, lines
 
 # ---------------------------------------------------------------- the whole batch
 LOOKS = [('m_tee_swept', 'm', 'tee_m', 'swept'), ('f_plaid_bob', 'f', 'plaid_f', 'bob'), ('f_crop_bob', 'f', 'crop_f', 'bob')]
 def main():
-    os.makedirs(JUDGE, exist_ok=True); os.makedirs(JUDGE_T, exist_ok=True)
+    for d in (JUDGE, JUDGE_T, JUDGE_M): os.makedirs(d, exist_ok=True)
     tool_ramps()   # (the looks' tools in the game's tool colours too)
     step = {'walk': S.WALK_STEP, 'run': S.RUN_STEP, 'idle': 0.0}
     def judge(fr, c, who, title, lay=None):
@@ -680,8 +684,9 @@ def main():
             facing_gif(fr, os.path.join(JUDGE_T, f'{who}_{c}.gif'), cl['ms'], rows=rows)
             if lay: layer_sheet(lay, f'{title} {c}: the parts', [cl['smear'][0], cl['hit']], cols=(x0, x1)).save(os.path.join(JUDGE_T, f'{who}_{c}_parts.png'))
         else:
-            facing_sheet(fr, f'{title} {c}').save(os.path.join(JUDGE, f'{who}_{c}.png'))
-            facing_gif(fr, os.path.join(JUDGE, f'{who}_{c}.gif'), cl['ms'] if c == 'idle' else cl['ms'][0], step[c])
+            D = judge_dir(c)
+            facing_sheet(fr, f'{title} {c}').save(os.path.join(D, f'{who}_{c}.png'))
+            facing_gif(fr, os.path.join(D, f'{who}_{c}.gif'), cl['ms'][0] if c in step and c != 'idle' else cl['ms'], step.get(c, 0.0))
     for name, body, outfit, hair in LOOKS:   # the sample looks first, in style2x's own colours (setup() switches to the slots)
         for c in DRAWN:
             cl = CLIPS[c]
@@ -721,11 +726,18 @@ def main():
                 arms_sheet(figs[body, c], L, f'base {body} {c}').save(os.path.join(JUDGE_T, f'arms_{body}_{c}_3x.png'))
                 skeleton_sheet(figs[body, c], L, body, c, f'base {body} {c}').save(os.path.join(JUDGE_T, f'skeleton_{body}_{c}_3x.png'))
             else:
-                judge({f: [crop(frame(body, f, c, i)[1]) for i in range(cl['n'])] for f in FACINGS}, c, f'base_{body}', f'base {body}')
+                FI = {f: [frame(body, f, c, i) for i in range(cl['n'])] for f in FACINGS}
+                judge({f: [crop(im) for _, im in FI[f]] for f in FACINGS}, c, f'base_{body}', f'base {body}')
+                if c in S.POSES:   # the rig's sheets for the new moves too (the frame set in a tool frame's room, as the axe's)
+                    def room(im):
+                        r = Image.new('RGBA', (TW, H), (0, 0, 0, 0)); r.alpha_composite(im, (TOX, 0)); return r
+                    L = {f: [(None, None, None, room(im)) for _, im in FI[f]] for f in FACINGS}
+                    arms_sheet(FI, L, f'base {body} {c}').save(os.path.join(JUDGE_M, f'arms_{body}_{c}_3x.png'))
+                    skeleton_sheet(FI, L, body, c, f'base {body} {c}').save(os.path.join(JUDGE_M, f'skeleton_{body}_{c}_3x.png'))
         if cl.get('tool'):
             path_sheet({b: figs[b, c] for b in BODIES}, {b: lays[b, c] for b in BODIES}, c).save(os.path.join(JUDGE_T, f'{c}_path_3x.png'))
     old_new()
-    print('wrote', JUDGE, JUDGE_T)
+    print('wrote', JUDGE, JUDGE_T, JUDGE_M)
 
 def old_new(c='axe', old=os.path.join(HERE, 'judge', 'pl2_p1b2')):
     """the round before (the old judge folder's sheets) against now, facing S and N, per base body and look (P1 b2r: S and N

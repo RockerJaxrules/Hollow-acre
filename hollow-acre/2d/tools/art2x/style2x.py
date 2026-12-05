@@ -658,6 +658,109 @@ def axe_front(F, t, Fw, back, cx, cdy):
         if back: F.smear.update(arm_smear(F))
     if t.get('chips'): F.chips = chips_of(F, t)
 
+# ---------------------------------------------------------------- the other moves (P1c): reach, hurt, sit, spellcast
+# Each frame is a pose like an axe frame (the body: dy, ox, st, pitch, hinge, hb, lag, sr, pro; held, hit, blink), with each
+# hand's target in W's coordinates and its depth across the body (+ the near side, the character's left side on facing W;
+# no target: the arm hangs as the idle's), solved on the same bones as the axe's arms (arm_ik3, aim_elbow) and turned to
+# the front and back cameras the same way (pose_front). The feet stand where `feet` puts them (from each hip, as AXE_FEET);
+# `sit` seats the figure: the hips down by the shin's length, the thighs level forward, the shins straight down.
+IDLE_FEET = {'near': (0.0, 0), 'far': (1.2, 0)}    # side on, the idle's stance
+IDLE_FEET0 = {'near': (0.0, 0), 'far': (0.0, 0)}   # front and back (the idle's feet side by side)
+SIT_THIGH = 9.4                                    # seated: the knee this far forward of the hip
+POSES = {
+    # reach (PIPELINE 10.4): plant, grab, the shove with no weapon. The right hand leads (side on W's far hand); both hands are
+    # on the thing on 2-4; the hit (3) has the hands at the ground in front of the toes, bent at the hips with the knees giving
+    'reach': [dict(key='0', dy=1, ox=-1.0, pitch=8),
+              dict(key='1', dy=3, hinge=24.0, hb=2.0, pitch=12, hands={'far': (37.0, 100.0, -5.0)}, aim={'near': (12.0, 92.0)}),
+              dict(key='2', dy=7, hinge=44.0, hb=3.0, pitch=18, hands={'far': (32.0, 111.0, -3.0), 'near': (33.0, 110.0, 3.0)}),
+              dict(key='3', dy=9, hinge=52.0, hb=3.0, pitch=26, hands={'far': (35.0, 118.0, -2.5), 'near': (36.0, 117.5, 2.5)}, hit=True),
+              dict(key='4', dy=4, hinge=30.0, hb=2.0, pitch=10, hands={'far': (35.0, 104.0, -4.0), 'near': (36.0, 103.0, 4.0)}),
+              dict(key='5', dy=1, hinge=6.0, pitch=4)],
+    # hurt (the scare): a flinch with the eyes shut, the shoulders up and the head back; the arms up; held on 2, cowering with
+    # the forearms crossed in front of the face, the knees giving and the head ducked; 3 the release
+    'hurt': [dict(key='0', dy=0, ox=1.0, st=1, sr=1.5, pitch=-8, blink=True, hands={'near': (41.0, 85.0, 7.0), 'far': (42.0, 86.0, -7.0)}),
+             dict(key='1', dy=1, ox=2.0, st=1, sr=1.5, pitch=-4, blink=True, pro=3.0, hands={'near': (34.0, 70.0, 4.0), 'far': (35.0, 71.0, -4.0)}),
+             dict(key='2', dy=4, hinge=3.0, pitch=8, hdx=3, pro=4.0, blink=True, held=True, az=(15, 52),
+                  hands={'near': (27.5, 66.0, -6.0), 'far': (27.0, 70.0, 6.0)}),
+             dict(key='3', dy=2, pitch=2, hands={'near': (39.0, 84.0, 8.0), 'far': (40.0, 85.0, -8.0)})],
+    # sit (seats, benches, the tractor): seated, the hands on the knees, a breath (1 px, as the idle) and the blink on 3
+    'sit': [dict(key=str(i), dy=8, sit=True, st=iv['st'], hdy=iv['hd'], blink=bool(iv.get('blink')),   # (the seat holds it: no balance over the feet)
+                 hands={'near': (41.5, 103.5 - iv['st'], 5.5), 'far': (42.5, 104.0 - iv['st'], -5.5)}) for i, iv in enumerate(IDLE)],
+    # spellcast (drawn last; no player scene uses it yet): the hands gather in front of the chest, rise to the chin, then thrust
+    # forward at the shoulders' height and open wider than them (so from the front they show past the body), palms out, held on 5
+    'spellcast': [dict(key='0', dy=0),
+                  dict(key='1', dy=1, pitch=4, hands={'near': (38.0, 87.0, 2.0), 'far': (39.0, 88.0, -2.0)}),
+                  dict(key='2', dy=1, st=1, pitch=2, hands={'near': (37.0, 83.0, 1.5), 'far': (38.0, 84.0, -1.5)}),
+                  dict(key='3', dy=0, st=1, sr=1.0, pitch=-6, pro=2.0, hands={'near': (34.0, 72.0, 6.0), 'far': (35.0, 73.0, -6.0)}),
+                  dict(key='4', dy=0, ox=1.0, st=1, sr=1.0, pitch=-4, pro=3.0, hands={'near': (30.0, 71.0, 16.0), 'far': (31.0, 72.0, -16.0)}),
+                  dict(key='5', dy=0, ox=1.0, st=1, sr=1.0, pitch=-4, pro=3.0, held=True, hands={'near': (29.0, 70.0, 19.0), 'far': (30.0, 71.0, -19.0)})],
+}
+POSE_FACING = {   # (clip, facing, frame): a frame changed for one facing, as AXE_FACING
+    # (facing E his upper hand of the cower touched the face's edge: 1 px lower and forward)
+    ('hurt', 'E', 2): dict(pro=6.0, hands={'near': (27.0, 70.0, -6.0), 'far': (26.0, 70.0, 6.0)}),
+}
+def pose_frame(kind, fac, i):
+    """a pose clip's frame for a facing. Facing E it is W's with the hands swapped (the near arm takes the far one's target,
+    its depth turned to the near side): side on facing E the character's right hand is the near one, so a right-handed
+    move is never W's mirrored (owner: E is never a flipped W)"""
+    t = dict(POSES[kind][i], ox=POSES[kind][i].get('ox', 0.0))
+    if fac == 'E':
+        sw = lambda d: {('near' if k == 'far' else 'far'): v for k, v in d.items()} if isinstance(d, dict) else d
+        t['hands'] = {k: (x, y, -z) for k, (x, y, z) in sw(t.get('hands', {})).items()}
+        for key in ('aim', 'flare', 'bend', 'pro'): 
+            if key in t: t[key] = sw(t[key])
+    o = POSE_FACING.get((kind, fac, i))
+    return dict(t, **o) if o else t
+
+def pose_arms(F, t):
+    """side on, a pose clip's arms: each hand at its target (with its depth across the body), the elbow between the
+    shoulder's depth and the hand's on the walk's bones (arm_ik3), optionally swung (aim, as the axe's); with no target the
+    arm hangs as the idle's"""
+    X = F.X; R = F.rig; J = R['J']; nk = F.TW(49.0, 77.0); C = clav_len(F.body)
+    pro = t.get('pro', 0.0); pro = pro if isinstance(pro, dict) else {'near': pro, 'far': pro}
+    az = t.get('az', (15, 46)); hands = t.get('hands', {})
+    for which, sx, zz, sh in (('far', 50.6, az[0], -1), ('near', 48.8, az[1], 0)):
+        s0 = F.TW(sx - pro[which], 77.4); s0 = (s0[0], s0[1] - t.get('sr', 0))
+        zs = (1.0 if which == 'near' else -1.0) * math.sqrt(max(0.0, C * C - math.dist(s0, nk) ** 2))   # the shoulder's depth
+        if which in hands:
+            hx, hy, hz = hands[which]
+            # the hand goes toward its target as far as the arm reaches (never stretched)
+            reach = ARM_L[0] + ARM_L[1] + ARM_L[2] - 0.4; dd = math.sqrt((hx - s0[0]) ** 2 + (hy - s0[1]) ** 2 + (hz - zs) ** 2)
+            if dd > reach:
+                f_ = reach / dd; hx, hy, hz = s0[0] + (hx - s0[0]) * f_, s0[1] + (hy - s0[1]) * f_, zs + (hz - zs) * f_
+            hc = (hx, hy)
+            e0, ze = arm_ik3(s0, zs, hc, hz, ARM_L[0], ARM_L[1] + ARM_L[2], t.get('flare', {}).get(which, 0.0), bend=t.get('bend', {}).get(which, -1))
+            if t.get('aim', {}).get(which): e0, ze = aim_elbow(s0, zs, hc, hz, e0, ze, t['aim'][which])
+            k = ARM_L[2] / (ARM_L[1] + ARM_L[2]); w0 = (hc[0] - (hc[0] - e0[0]) * k, hc[1] - (hc[1] - e0[1]) * k)
+            R['depth'][which[0]] = dict(sho=zs, elb=ze, wri=hz + (ze - hz) * k, hand=hz)
+        else:   # hanging, as the idle's (the arm straight down at its shoulder's depth)
+            w0 = (s0[0], s0[1] + 19.4); e0 = arm_ik(s0, w0, ARM_L[0], ARM_L[1])
+            L = max(1e-6, math.hypot(w0[0] - e0[0], w0[1] - e0[1])); hc = (w0[0] + (w0[0] - e0[0]) / L * ARM_L[2], w0[1] + (w0[1] - e0[1]) / L * ARM_L[2])
+            R['depth'][which[0]] = dict(sho=zs, elb=zs, wri=zs, hand=zs)
+        w = which[0]; J.update({'sho_' + w: s0, 'elb_' + w: e0, 'wri_' + w: w0, 'hand_' + w: hc})
+        arm_part(F, which, (X(s0[0]), s0[1]), (X(e0[0]), e0[1]), (X(w0[0]), w0[1]), (X(hc[0]), hc[1]), zz, sh, abias=0.18 if which == 'near' else 0.0)
+
+def pose_front(F, t, Fw, back, cx, cdy):
+    """facing S or N, a pose clip's arms: the side view's arms turned to the camera (as axe_front: each joint's place in the
+    swing plane and its depth across the body). An arm reaching forward of the shoulders is drawn in front of the body and
+    head facing S, behind them facing N; one at the side over the torso's edge, as the idle's"""
+    A = front_proj(Fw, t, back, cx, cdy); F.afront = A; P = A['P']
+    Jw, dep = Fw.rig['J'], Fw.rig['depth']; R = F.rig; J = R['J']
+    R['grip'] = {}; R['p3'] = {}; R['proj'] = P
+    sn = Jw['sho_n']
+    for w in 'nf':
+        wl = 'R' if A['s'] * dep[w]['sho'] > 0 else 'L'   # the screen's side
+        pts = [(Jw[k + '_' + w], dep[w][k]) for k in ('sho', 'elb', 'wri', 'hand')]
+        S0, E0, W0, hc = [P(p, z) for p, z in pts]
+        J.update({'sho_' + wl: S0, 'elb_' + wl: E0, 'wri_' + wl: W0, 'hand_' + wl: hc})
+        R['p3'].update({k + '_' + wl: (p[0], p[1], z) for k, (p, z) in zip(('sho', 'elb', 'wri', 'hand'), pts)})
+        # forward of the shoulders or of the hips (bent over, the shoulders come forward over hands that hang in front)
+        fwd = max(sn[0], Jw['pelvis'][0]) - Jw['hand_' + w][0]
+        if ('near' if w == 'n' else 'far') not in t.get('hands', {}): fwd = 0.0   # a hanging arm hangs at the side
+        z = (54 if not back else 16) if fwd > 5.0 else 45   # (facing N behind the legs too: a hand at the ground in front)
+        arm_part(F, wl, S0, E0, W0, hc, z, 0, hz=z + 1, hand=(2.7, 2.9, 3.0, 3.2) if fwd > 5.0 else (2.6, 3.0, 2.9, 3.4), fist=not back and fwd > 5.0)
+    F.casts.append((('arm_L', 'hand_L', 'arm_R', 'hand_R'), 1, 1, ('torso', 'bust'), 1))
+
 # ---------------------------------------------------------------- cloth: volume lit from the top left, folds locked to the torso
 def tee_folds(cx, dy, tm, hem, kind, b):
     fold = np.zeros((H, W), int); inside = tm & (PY < hem)
@@ -680,7 +783,7 @@ def front(F, back=False):
     b = F.body; d = DIM[b]; o = F.o
     kind, fi = F.frame
     wk = GAITS[kind][fi] if kind in GAITS else None
-    tool = axe_frame(F.fac, fi) if kind == 'axe' else None
+    tool = axe_frame(F.fac, fi) if kind == 'axe' else pose_frame(kind, F.fac, fi) if kind in POSES else None
     s_ = -1.0 if back else 1.0   # toward the facing is toward the viewer in S (lower on the screen), away in N (higher)
     hip = 0
     if wk: F.dy, F.ox, hip = wk['dy'], float(wk['sho']), wk['hip']   # the bob; the shoulders sway one way, the hips the other
@@ -692,6 +795,7 @@ def front(F, back=False):
         # away from the viewer. Front and back the torso shortens by that much above the waist (a negative stretch: front_st)
         F.dy, F.st = tool['dy'], front_st(tool, back)
         lg = tool.get('lag', (0, 0, 0)); F.lag = (0, lg[1], lg[2])   # the hair's and hem's follow-through (no sideways part)
+        F.blink, F.hdy = bool(tool.get('blink')), tool.get('hdy', 0)
     dy = F.dy; cx = 48.0 + F.hox; lx = 48.0 + hip                     # cx: the upper body's middle; lx: the hips'
     hy = F.hy; cdy = dy - F.st                                        # the head's drop; the chest's (the breath lifts it)
     n0 = len(F.stamps)
@@ -778,7 +882,7 @@ def front(F, back=False):
     if tool: R['smear'] = bool(tool.get('smear')); R['hit'] = bool(tool.get('hit')); R['bend_drop'] = front_drop(tool, back)
     J['pelvis'] = (lx, HIP_Y + dy); J['neck'] = (cx, 77.0 + cdy); J['head'] = (cx, 68.0 + hy)
     proj = lambda L, th: L * (math.cos(th) + s_ * FRONT_K * math.sin(th))   # a hanging bone swung th forward, as the screen shows it
-    if tool: axe_front(F, tool, Fw, back, cx, cdy)
+    if tool: (axe_front if kind == 'axe' else pose_front)(F, tool, Fw, back, cx, cdy)
     for sg in ((-1, 1) if not tool else ()):
         # the walk's arm swing: the arm turns forward and back at the shoulder (FRONT_SWING_DEG at contact), the elbow bending a
         # little more forward; as depth it foreshortens and shows a little lower toward the viewer. The hand nearer the viewer
@@ -835,8 +939,10 @@ def front(F, back=False):
             fy, pose, lift = wk['f' + w] if wk else (0.0, 'flat', 0.0)
             depth = -wk[sideleg][0] if wk else 0.0
             if tool:   # the axe's planted stance: the left foot (the side view's near one) ahead, the right behind; the
-                # character's left is on the screen's right facing S, its left facing N
-                depth = -AXE_FEET['near' if (sg > 0) != back else 'far'][0]
+                # character's left is on the screen's right facing S, its left facing N (a pose clip: its own stance)
+                ft = tool.get('feet', AXE_FEET if kind == 'axe' else IDLE_FEET0)
+                depth = -ft['near' if (sg > 0) != back else 'far'][0]
+                if tool.get('sit'): depth += SIT_THIGH   # seated: the feet forward under the knees
             gy = ANK_Y + s_ * FRONT_K * depth; lift = FRONT_LIFT * lift
             contact = pose in ('heel', 'flat', 'toe')
             ay = gy - lift
@@ -844,6 +950,8 @@ def front(F, back=False):
             ky = 107.6 + 0.5 * dy + 0.5 * (gy - ANK_Y) - lift
             ky = min(max(ky, a0[1] - 9.6), HIP_Y + dy + 9.4)   # where both bones fit (thigh 8.6, shin 8.8, each within 1 px)
             k0 = ((h0[0] + a0[0]) / 2.0, ky)
+            if tool and tool.get('sit'):   # seated: the thigh level toward the facing, so the knee shows a fifth of it off the hip
+                k0 = (h0[0] + sg * 0.4, h0[1] + s_ * FRONT_K * SIT_THIGH)
         J.update({'hip_' + w: h0, 'knee_' + w: k0, 'ank_' + w: a0, 'gnd_' + w: (a0[0], gy)})
         R['contact'][w] = pose if contact else None
         kw = 0.5 if (lift > 1.5 and not contact) else 0.0   # the lifted knee comes toward the viewer: a little rounder, the shin under it foreshortened
@@ -919,13 +1027,14 @@ def face_front(F, cx):
 def side(F):
     b = F.body; d = DIM[b]; o = F.o; X = F.X
     kind, fi = F.frame
-    tool = getattr(F, 'tool', None) or (AXE[fi] if kind == 'axe' else None)
+    tool = getattr(F, 'tool', None) or (AXE[fi] if kind == 'axe' else pose_frame(kind, F.fac, fi) if kind in POSES else None)
     wk = GAITS[kind][fi] if kind in GAITS else None
     if wk: F.dy, F.hinge, F.pitch = wk['dy'], wk.get('hinge', 0.0), wk.get('pitch', 0.0)
     elif kind == 'idle': iv = IDLE[fi]; F.st, F.hdy, F.blink = iv['st'], iv['hd'], bool(iv.get('blink'))
     elif tool:
         F.dy, F.ox, F.st, F.pitch, F.hdx = tool['dy'], tool['ox'], tool.get('st', 0), tool.get('pitch', 0.0), tool.get('hdx', 0)
         F.hinge, F.hb, F.lag = tool.get('hinge', 0.0), tool.get('hb', 0.0), tool.get('lag', (0, 0, 0))
+        F.blink, F.hdy = bool(tool.get('blink')), tool.get('hdy', 0)
     dy = F.dy
     hm = poly_mask(F.HP(HEADS[b])); F.headmask = hm
     hcx, hcy = F.hpt(46, 52)
@@ -966,10 +1075,12 @@ def side(F):
     for which, hipx, z, sh in (('far', 50.4 + twist, 18, -1), ('near', 48.8 - twist, 22, 0)):
         pose = 'flat'
         if wk: (fx, pose, lift) = wk[which]; ox_ = 49.6 + fx - hipx          # walk and run: placed from the mid-hip
-        else: (ox_, lift) = AXE_FEET[which] if tool else ((0.0, 0) if which == 'near' else (1.2, 0))
+        else: (ox_, lift) = (tool.get('feet', AXE_FEET) if kind == 'axe' else tool.get('feet', IDLE_FEET))[which] if tool else IDLE_FEET[which]
         if not wk and lift > 2.0: pose = 'hang'
         ay = {'heel': ANK_Y - 0.2, 'toe': ANK_Y - 2.4, 'point': ANK_Y - 2.4 - lift}.get(pose, ANK_Y + 0.2 - lift)
         hip = (hipx + F.hb, HIP_Y + dy); ank = (hipx + ox_, ay)   # the hips may push back (hb); the feet stay on their spots
+        if tool and tool.get('sit'):   # seated: the thighs level forward to the knees, the shins straight down to the ground
+            ank = (hip[0] - SIT_THIGH + ox_, ANK_Y + 0.2)
         kn = leg_ik(hip, ank, L1=9.4, L2=9.0, fwd=-1)
         free_far = wk is not None and which == 'far' and lift > 2.0   # drawn a little lighter where it crosses in front
         h0, k0, a0 = (X(hip[0]), hip[1]), (X(kn[0]), kn[1]), (X(ank[0]), ank[1])
@@ -998,7 +1109,8 @@ def side(F):
         sm = cap_mask((X(heel[0]), heel[1]), (X(toe[0]), toe[1]), 2.7 - bw, 2.3 - bw) | ell_mask(X(ank[0]), ank[1] + 0.8, 2.8 - bw, 2.4 - bw)
         F.add('shoe_' + which, sm, sole_mat(o['shoes'], sole=o.get('sole', 's2_sole')), n_cap((X(heel[0]), heel[1] - 1.4), (X(toe[0]), toe[1] - 1.4), 3.6, 3.2, 0.9), z + 1, contour=2,
               shift=0 if free_far else sh)
-    if tool:
+    if tool and kind != 'axe': pose_arms(F, tool)
+    elif tool:
         axe(F, tool, dy)
         if R['smear']: F.smear = smear_fan(F, AXE[fi - 1], tool)
         if tool.get('chips'): F.chips = chips_of(F, tool)
@@ -1355,7 +1467,12 @@ def arm_check(F, im):
             seq.append('v' if q in own else 'n' if q in bridge else 'b' if q >= 0 and parts[q].name in BODY_OCC else 'h' if q >= 0 else 'o')
         s = ''.join(seq)
         sc = __import__('re').sub(r'(?<=(.))([^vn])(?=\1)', r'\1', s) if len(s) > 2 else s   # one-sample blips at an edge
-        if hand_vis.sum() >= 3:
+        # facing N an arm reaching forward goes away from the camera: past the shoulder it may pass behind the head and the
+        # body to the hand in front (the hand drawn behind them), which is cover, not clipping
+        away = F.fac == 'N' and hasattr(F, 'afront') and parts[ih].z < 30
+        if away and hand_vis.sum() >= 3 and __import__('re').fullmatch(r'[bn]*[vn]*[bhn]*', sc):
+            pass
+        elif hand_vis.sum() >= 3:
             if 'h' in sc or 'o' in sc: bad.append(f'arm behind the head or off the frame ({s})')
             elif not __import__('re').fullmatch(r'[bn]*[vn]*', sc): bad.append(f'arm hidden part way ({s})')
             first = s.find('v')   # where it leaves cover: the visible pixels joined to the hand reach it
@@ -1555,24 +1672,28 @@ def strike_check(body, fac, outfit, hair, frames=None):
     return out
 
 SIL_MIN = 130   # px (2x) of the figure's outline that must change between the ready pose and the wind-up, and the wind-up and the hit
+SIL_PAIRS = {'reach': [(0, 3, 'ready to the hit')], 'hurt': [(0, 2, 'ready to the cower')], 'spellcast': [(0, 5, 'ready to the cast')]}
 
-def silhouette_check(body, fac, outfit, hair, frames=None):
+def silhouette_check(body, fac, outfit, hair, frames=None, kind='axe'):
     """a swing never looks static in any facing (P1 b2 critic: from behind the axe read as "a person standing still with a nub
     on the crown"): the figure's silhouette (the body and the tool, without the smear or chips) changes by SIL_MIN px or more
     between the ready pose and the held wind-up, and between the wind-up and the hit, counting only pixels more than 1 px
     from the other frame's silhouette (a 1 px bob or stretch does not count). Returns (what, verdict, detail) rows"""
     from scipy import ndimage as ndi
-    frames = frames or [axe_frame(fac, i) for i in range(len(AXE))]
-    wi = [i for i, t in enumerate(frames) if t.get('held') and not t.get('hit')][0]; hi = [i for i, t in enumerate(frames) if t.get('hit')][0]
+    if kind == 'axe':
+        frames = frames or [axe_frame(fac, i) for i in range(len(AXE))]
+        wi = [i for i, t in enumerate(frames) if t.get('held') and not t.get('hit')][0]; hi = [i for i, t in enumerate(frames) if t.get('hit')][0]
+        pairs = [(0, wi, 'ready to wind-up'), (wi, hi, 'wind-up to hit')]
+    else: pairs = SIL_PAIRS[kind]   # (the other moves: the ready pose against the frame the move is for)
     sil = {}
-    for i in (0, wi, hi):
-        F = build(body, fac, ('axe', i), outfit, hair); F.smear = F.chips = None; F.slit = None
-        sil[i] = np.array(draw(body, fac, ('axe', i), outfit, hair, F))[..., 3] > 0
+    for i in sorted({i for a, b, _ in pairs for i in (a, b)}):
+        F = build(body, fac, (kind, i), outfit, hair); F.smear = F.chips = None; F.slit = None
+        sil[i] = np.array(draw(body, fac, (kind, i), outfit, hair, F))[..., 3] > 0
     def chg(a, b):
         st = np.ones((3, 3), bool)
         return int((a & ~ndi.binary_dilation(b, st)).sum() + (b & ~ndi.binary_dilation(a, st)).sum())
     out = []
-    for a, b, what in ((0, wi, 'ready to wind-up'), (wi, hi, 'wind-up to hit')):
+    for a, b, what in pairs:
         n = chg(sil[a], sil[b])
         out.append(('silhouette', 'PASS' if n >= SIL_MIN else 'FAIL', f'{what}: {n} px of the outline change (want {SIL_MIN}+)'))
     return out
@@ -1633,7 +1754,8 @@ def limp_check(body, fac, outfit, hair, kind='walk'):
 
 # ---------------------------------------------------------------- the rig check (owner, r4c: physics and logic with joints)
 RIG_SIDES = {'side': ('n', 'f'), 'front': ('L', 'R')}
-LIMITS = dict(knee=(0, 150), elbow=(0, 150), hip=(-30, 120), shoulder=(-60, 190), neck=30, pitch=30, lean=30, shrug=2.0)
+# (P1c: a reach to the ground bends at the hips to 60 degrees with the knees deep: hip flexion to 135, the spine's lean to 60)
+LIMITS = dict(knee=(0, 150), elbow=(0, 150), hip=(-30, 135), shoulder=(-60, 190), neck=30, pitch=30, lean=60, shrug=2.0)
 BEND_TOL = 5.0   # degrees a hinge may read past straight (pixel rounding)
 HIT_ELBOW = 140.0   # at a tool's hit frame both elbows open to at least this (degrees inside the joint: near straight)
 
@@ -1799,6 +1921,8 @@ def hair_drift(Fs, ims):
         if n: bad.append(f'{i}:{n}')
     return tot, bad
 
+NO_WRAP = ('hurt', 'spellcast')   # one-shots that end on a held or released pose, not back in the first frame
+
 def rig_check(Fs, ims, body, kind, fac):
     """the rig through a clip (every frame, then frame to frame, looping): bones, joint limits, the grip, planted feet locked,
     the centre of mass over the feet on held frames, no joint jumping more than JUMP_MAX between frames unless the frame it
@@ -1815,7 +1939,8 @@ def rig_check(Fs, ims, body, kind, fac):
     else: want = (0.0, 0.0)
     pts = {'heel': ('heel_',), 'flat': ('heel_', 'toe_'), 'toe': ('toe_',)} if v == 'side' else {'heel': ('gnd_',), 'flat': ('gnd_',), 'toe': ('gnd_',)}
     big = (0.0, '')
-    for i in range(n if n > 1 else 0):
+    wrap = kind not in NO_WRAP   # (a clip whose last frame leads back into its first: loops, the swings, the reach)
+    for i in range((n if wrap else n - 1) if n > 1 else 0):
         j = (i + 1) % n; A, B = Fs[i].rig, Fs[j].rig
         for w in RIG_SIDES[v]:   # a planted foot holds the ground: it moves only with the ground under it
             ca, cb = A['contact'].get(w), B['contact'].get(w)
@@ -1853,7 +1978,8 @@ def check(sets=None):
             bad = [lb for lb, v, _ in rows if v == 'FAIL']
             print(f'rig {tag}: ' + ('PASS' if not bad else 'FAIL (' + ', '.join(bad) + ')'))
     for name, body, outfit, hair in (sets or SETS):
-        clips = [('axe', f, len(AXE)) for f in 'SWNE'] + [(k, f, len(GAITS[k])) for k in ('walk', 'run') for f in 'WSNE'] + [('idle', f, len(IDLE)) for f in 'SWNE']
+        clips = [('axe', f, len(AXE)) for f in 'SWNE'] + [(k, f, len(GAITS[k])) for k in ('walk', 'run') for f in 'WSNE'] + [('idle', f, len(IDLE)) for f in 'SWNE'] + \
+                [(k, f, len(POSES[k])) for k in POSES for f in 'SWNE']
         for kind, fac, n in clips:
             Fs, ims = [], []
             for i in range(n):
@@ -1861,6 +1987,7 @@ def check(sets=None):
                 Fs.append(F); ims.append(im)
                 report(arm_check(F, im) + tool_check(F), f'{name} {kind} {fac}{AXE[i]["key"] if kind == "axe" else i}')
             report(rig_check(Fs, ims, body, kind, fac), f'{name} {kind} {fac}', always=True)
+            if kind in SIL_PAIRS: report(silhouette_check(body, fac, outfit, hair, kind=kind), f'{name} {kind} {fac}')
             dr, bad = hair_drift(Fs, ims)
             report([('drift', 'PASS' if not dr else 'FAIL', f'{dr} px' + (' (frames ' + ', '.join(bad) + ')' if bad else ''))], f'{name} {kind} {fac} hair')
         for k in ('walk', 'run'):
