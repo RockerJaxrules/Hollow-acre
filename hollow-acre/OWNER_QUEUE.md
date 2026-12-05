@@ -130,3 +130,12 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   above the head. Owner picked "raise it in front": both hands come up in front of the chin, the handle goes straight up
   so the tool head sits over the middle of the head, then it comes forward and down. Never off to one side or behind the
   neck. Applies to the axe, pickaxe, hoe and every two-handed tool. The body shape is unchanged.
+- APPROVED (owner, Dec 5: "All good"): style 2 round 4e is the look and the animation standard. Rollout order:
+  1. P1, the full player: the sheet v2 spec and engine clip data, the bodies with every clip and facing, tools and
+     icons, all hair, all clothes and accessories (with the new items), the HUD portrait.
+  2. P2, the chat portraits (ask for the Caitlyn and Everett photos again).
+  3. P3, the townsfolk.
+  4. P4, the world: a layout plan first, then ground, crops, trees, buildings, interiors, items, UI, weather, creatures,
+     gore, minigames, cutscenes and the train.
+  All of it stays behind ?hd=1 until the owner signs off in game; then a real-phone test before it is switched on for
+  players.
