@@ -169,6 +169,9 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the drawn buildings win on. Organic, soft forms (trees, bushes, rocks) are where the 3D method clearly wins.
 
 ## People (48x64) [owner: "look very bad so far"]
+- [style 2 r1, 4.5, both read 10-15] A chibi head reads as a child when it is WIDE: a skull as wide as the shoulders, a round face and an egg profile. The chibi feel comes from the head's HEIGHT, the big eyes, the bold outline and the colour; keep the skull narrow (24-25 px inside 31-35 px shoulders) with a jaw corner and chin, a waist and hips for her and 10-11 px legs.
+- [style 2 r1] A tool swing where only the arms move reads as a puppet: the knees give on the draw-back, the body stretches at the wind-up, crouches on the impact, and a 150-degree jump between two frames needs an in-between. A tool held near the chest with its head hidden reads as folded arms, near the face as a hand at the mouth; show both hands on the haft (the far hand drawn on it) and the tool's head clear of the body.
+- [style 2 r1] At 1x a 1 px eye glint vanishes (use 2 px), light iris pixels under the eye read as a tear, and radial locks seen from behind read as a pinwheel (hang them from above).
 - [1b hair r2b, age 17] A level fringe low across the forehead over a round chin reads as a bowl cut on the female body. Show forehead above the brows and give the fringe an uneven lower edge.
 - [1b hair r2, 5.5] A hair mass as wide as the shoulders reads as a child's head; keep curly or full styles about 4 px outside the skull so the shoulders read wider.
 - [1b hair r2] Side on, a short cut's nape run down to the jaw corner reads as a hood; end it above the skull's back corner.
