@@ -139,3 +139,7 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
      gore, minigames, cutscenes and the train.
   All of it stays behind ?hd=1 until the owner signs off in game; then a real-phone test before it is switched on for
   players.
+- Front view of two-handed tools (Dec 5): the owner wasn't asked to pick and said "continue", so the recommendation
+  stands. The handle stays on the midline and crosses the face for about a third of the chop facing S, as in axe b3.
+  It can still change if the owner asks for over-the-shoulder in S/N only.
+- Co-op "Sell" lesson (idiot bot #11): the lesson completes when the host's crop is shipped by anyone on the farm.
