@@ -39,7 +39,8 @@ D2 = os.path.normpath(os.path.join(HERE, '..', '..'))
 HD = os.path.join(D2, 'spr', 'hd')
 JUDGE = os.path.join(HERE, 'judge', 'pl2_p1a')     # batch 1: the moves
 JUDGE_T = os.path.join(HERE, 'judge', 'pl2_p1b3')   # batch 2: the axe (b3: the critic's fixes; pl2_p1b, pl2_p1b2 the rounds before)
-JUDGE_M = os.path.join(HERE, 'judge', 'pl2_p1c_move')   # P1c: reach, hurt, sit and spellcast
+JUDGE_M = os.path.join(HERE, 'judge', 'pl2_p1c_move2')   # P1c: reach, hurt, sit and spellcast (move2: the critic's fixes; pl2_p1c_move the round before)
+JUDGE_M0 = os.path.join(HERE, 'judge', 'pl2_p1c_move')
 def judge_dir(c):
     return JUDGE_T if CLIPS[c].get('tool') else JUDGE_M if c in ('reach', 'hurt', 'sit', 'spellcast') else JUDGE
 FH = 128   # the body's frame (pl2.json frame.fh); H is the render's, taller for the tool cells
@@ -230,7 +231,7 @@ def tool_pixels(F, a):
 
 def render_only(F, keep, extras=True):
     """the frame's parts that keep() takes, drawn as style2x.draw draws the whole (with its stamps and cast shadows: extras)"""
-    st = [(t[1], t[2], t[3], t[4]) for t in F.stamps] if extras else []
+    st = [(t[1], t[2], t[3], t[4]) + tuple(t[5:6]) for t in F.stamps] if extras else []
     ca = F.casts + [(('hair',), 1 if not F.mir else -1, 2, ('head', 'ear'), 1)] if extras else []
     return np.array(S.bolden(X2.render([p for p in F.parts if keep(p)], st, ca, bold=True, stamp_skip=S.stamp_skip(F))))
 
@@ -698,7 +699,10 @@ def main():
                         F = S.build(body, f, (c, i), outfit, hair)
                         fr[f].append(stage(f, *tool_layers(F, S.draw(body, f, (c, i), outfit, hair, F)), jolt=1 if i in cl.get('jolt', []) else 0))
             else:
-                fr = {f: [crop(S.draw(body, f, (c, i), outfit, hair)) for i in range(cl['n'])] for f in FACINGS}
+                fr = {f: [] for f in FACINGS}
+                for f in FACINGS:
+                    for i in range(cl['n']):
+                        F = S.build(body, f, (c, i), outfit, hair); fr[f].append(crop(seated(F, S.draw(body, f, (c, i), outfit, hair, F))))
             judge(fr, c, 'look_' + name, name)
     setup()
     points, lays, figs = {}, {}, {}
@@ -727,7 +731,7 @@ def main():
                 skeleton_sheet(figs[body, c], L, body, c, f'base {body} {c}').save(os.path.join(JUDGE_T, f'skeleton_{body}_{c}_3x.png'))
             else:
                 FI = {f: [frame(body, f, c, i) for i in range(cl['n'])] for f in FACINGS}
-                judge({f: [crop(im) for _, im in FI[f]] for f in FACINGS}, c, f'base_{body}', f'base {body}')
+                judge({f: [crop(seated(F, im)) for F, im in FI[f]] for f in FACINGS}, c, f'base_{body}', f'base {body}')
                 if c in S.POSES:   # the rig's sheets for the new moves too (the frame set in a tool frame's room, as the axe's)
                     def room(im):
                         r = Image.new('RGBA', (TW, H), (0, 0, 0, 0)); r.alpha_composite(im, (TOX, 0)); return r
@@ -737,27 +741,43 @@ def main():
         if cl.get('tool'):
             path_sheet({b: figs[b, c] for b in BODIES}, {b: lays[b, c] for b in BODIES}, c).save(os.path.join(JUDGE_T, f'{c}_path_3x.png'))
     old_new()
+    for c in S.MOVES: old_new(c, JUDGE_M0, JUDGE_M, facs=FACINGS)
     print('wrote', JUDGE, JUDGE_T, JUDGE_M)
 
-def old_new(c='axe', old=os.path.join(HERE, 'judge', 'pl2_p1b2')):
-    """the round before (the old judge folder's sheets) against now, facing S and N, per base body and look (P1 b2r: S and N
-    redrawn after the critic's 5/10; b3: the fixes after 6.5/10). Reads the two folders' .png sheets (columns S W N E, a row
+def seated(F, im):
+    """a sit frame with a seat put under it for the judge (the engine draws the real one): a plank at the hips' bottom over
+    the seat's span (the rig's seat), on two legs to the ground, behind the figure"""
+    if not F.rig.get('seat'): return im
+    x0, x1 = sorted(F.rig['seat']); y0 = int(round(F.rig['J']['pelvis'][1])) + 3
+    a = np.zeros((im.height, im.width, 4), np.uint8); wood, dark, line = (122, 84, 52, 255), (84, 56, 34, 255), (40, 26, 16, 255)
+    a[y0:y0 + 4, x0:x1 + 1] = wood; a[y0 + 3, x0:x1 + 1] = dark
+    for lx in (x0 + 1, x1 - 2): a[y0 + 4:121, lx:lx + 2] = dark
+    m = a[..., 3] > 0; ring = np.zeros_like(m)
+    ring[1:] |= m[:-1]; ring[:-1] |= m[1:]; ring[:, 1:] |= m[:, :-1]; ring[:, :-1] |= m[:, 1:]
+    a[ring & ~m] = line
+    out = Image.fromarray(a, 'RGBA'); out.alpha_composite(im); return out
+
+def old_new(c='axe', old=os.path.join(HERE, 'judge', 'pl2_p1b2'), D=None, facs=('S', 'N')):
+    """the round before (the old judge folder's sheets) against now, per base body and look, side by side per facing (the
+    axe: S and N, P1 b2r and b3; the moves: all four, P1c move2). Reads the two folders' .png sheets (columns S W N E, a row
     per frame)"""
+    D = D or JUDGE_T; n = len(S.AXE) if c == 'axe' else CLIPS[c]['n']; names = S.AXE_NAMES if c == 'axe' else [''] * n
     def cols(path):
-        im = Image.open(path).convert('RGBA'); w = im.width // 4; n = len(S.AXE); fh = (im.height - 14) // n
+        im = Image.open(path).convert('RGBA'); w = im.width // 4; fh = (im.height - 14) // n
         return {f: [im.crop((j * w, 14 + i * fh, (j + 1) * w, 14 + (i + 1) * fh)) for i in range(n)] for j, f in enumerate(FACINGS)}, w, fh
-    for fn in sorted(os.listdir(JUDGE_T)):
+    for fn in sorted(os.listdir(D)):
         if not (fn.endswith(f'_{c}.png') and fn.startswith(('base_', 'look_'))) or not os.path.exists(os.path.join(old, fn)): continue
-        o, wo, ho = cols(os.path.join(old, fn)); nw, wn, hn = cols(os.path.join(JUDGE_T, fn))
-        cw, rh, top, gap = max(wo, wn), max(ho, hn), 30, 6; n = len(S.AXE)
-        out = Image.new('RGBA', (4 * cw + 3 * gap + 8, top + n * rh), DARK); d = ImageDraw.Draw(out)
-        for j, (h, fr) in enumerate([('S before', o['S']), ('S now', nw['S']), ('N before', o['N']), ('N now', nw['N'])]):
-            x = j * (cw + gap) + (8 if j >= 2 else 0); d.text((x + 4, 16), h, fill=INK)
+        o, wo, ho = cols(os.path.join(old, fn)); nw, wn, hn = cols(os.path.join(D, fn))
+        cw, rh, top, gap = max(wo, wn), max(ho, hn), 30, 6
+        heads = [p for f in facs for p in ((f + ' before', o[f]), (f + ' now', nw[f]))]
+        out = Image.new('RGBA', (len(heads) * cw + (len(heads) - 1) * gap + 8 * (len(facs) - 1), top + n * rh), DARK); d = ImageDraw.Draw(out)
+        for j, (h, fr) in enumerate(heads):
+            x = j * (cw + gap) + 8 * (j // 2); d.text((x + 4, 16), h, fill=INK)
             for i, t in enumerate(fr):
                 cell = Image.new('RGBA', (cw, rh), BG); cell.alpha_composite(t, ((cw - t.width) // 2, 0)); out.alpha_composite(cell, (x, top + i * rh))
-        for i, nm in enumerate(S.AXE_NAMES): d.text((4, top + i * rh + 3), f'{i} {nm}', fill=INK)
-        d.text((4, 2), f'{fn[:-4].replace("_", " ")}: the round before ({os.path.basename(old)}) against now, facing S and N, 2x', fill=INK)
-        out.save(os.path.join(JUDGE_T, 'old_new_' + fn))
+        for i, nm in enumerate(names): d.text((4, top + i * rh + 3), f'{i} {nm}'.strip(), fill=INK)
+        d.text((4, 2), f'{fn[:-4].replace("_", " ")}: the round before ({os.path.basename(old)}) against now, facing {" and ".join(facs) if len(facs) == 2 else ", ".join(facs)}, 2x', fill=INK)
+        out.save(os.path.join(D, 'old_new_' + fn))
 
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == 'check':

@@ -521,32 +521,51 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   | f | Pose |
   |---|---|
   | 0 | ready, weight forward, the eyes on the square |
-  | 1 | reach: bent 24° at the hips, the knees giving 3 px, the right hand going down in front |
-  | 2 | both hands near the ground: bent 44°, the knees 7 px |
-  | 3 | at the ground (the hit): bent 52°, the knees 9 px, both hands in front of the toes, level with the shoe tops (the arms' full reach: their lowest pixels 3 px over the ground) |
-  | 4 | lift |
+  | 1 | the step: the left foot (side on, W's near) lifts forward, bent 14° at the hips, the right hand going down in front |
+  | 2 | the half-kneel: the left foot lands 15 px ahead, the back knee drops to the ground with its foot pivoting onto the toes where it stood, the hips back and down 10 px, bent 40° |
+  | 3 | the hit: bent 50°, both hands on the soil at the lead toe, the weight between the lead foot and the back knee (balanced) |
+  | 4 | the knee up, the lead foot back |
   | 5 | settle |
+
+  Each facing is its own key pose (STANDARD §8). Facing S, the same half-kneel with the elbows out, the hands spread on the
+  soil at the feet and the head tipped down (more crown). Facing N, the lead foot steps out to the side as well as forward
+  (split legs), the elbows bend out past the back with the hands nearer the knees, and the head drops into the shoulders (the
+  neck hidden: the back bent away from us). The kneeling foot never slides: from the front and behind, a planted foot sits on
+  the ground's own point, not where the shoulders' projection carries it.
 
 - **hurt** (the scare; held on 2 while it lasts, 3 on release; the eyes shut on 0-2):
 
   | f | Pose |
   |---|---|
-  | 0 | flinch: the shoulders up, the head back, leaning back, the hands coming up |
-  | 1 | recoil: the hands up to the chin |
-  | 2 | cower (held): the knees giving 4 px, the head pulled back and down, the forearms crossed in front of the lower face (side on clear of it) |
+  | 0 | the impact: snapped up and back, the eyes wide with the brows up, an O mouth, the hands flung out, one up and one low (uneven, so it is no cheer) |
+  | 1 | recoil: the eyes clenched > < with the brows down to the nose, a grimace; side on the forearms angled up before the chest (level across it they read as folded arms) |
+  | 2 | cower (held): the knees giving 6-9 px, the shoulders up, the head ducked, > < and the grimace |
   | 3 | release: the hands down to the chest, the eyes open |
 
+  Facing S, the recoil has one hand at the cheek and the other at the chest, and the cower is a boxer's guard: fists under
+  the chin and at the chest, 7 px apart, elbows out, the head ducked and tipped down into the shoulders. The face's > < and
+  the grimace stay clear. Facing N, the shoulders hunch to the ears and the head ducks between them. The hands are clapped
+  over the ears with the elbows out to the sides: from behind, the big head hides anything at its own height. Side on, the
+  forearms are up before the chin, clear of the face's profile, and the body bends 8° with the head pulled back.
+
 - **sit** (a loop, 500 ms a frame, the blink on 3): seated with the hips down 8 px, the thighs level forward, the shins
-  straight down to the ground (the feet 9.4 px forward), the hands on the knees, the idle's 1 px breath. The engine draws
-  the seat; the sprite is placed as standing.
-- **spellcast** (held on 5): 0 ready; 1-2 the hands gather in front of the chest; 3 they rise to the chin; 4-5 thrust
-  forward at the shoulders' height and open wider than the shoulders, palms out (held).
+  straight down to the ground (the feet 9.4 px forward), the hands on the thighs (not meeting between them), the idle's 1 px
+  breath. From the front and behind (LESSONS sit), the lap is 2 px wider than the hips, with two knees and a 1 px cleft. The
+  engine draws the seat, and the sprite is placed as standing. The judge sheets draw a plank under the hips as a stand-in
+  (the rig's seat span). The seat is a support for the balance check.
+- **spellcast** (held on 5): 0 ready; 1 the hands gather; 2 the dip (the knees giving 3 px, bent 6°, the hands low): the
+  anticipation; 3 they rise to the chest and chin; 4-5 thrust forward at the shoulders' height and open wider than the
+  shoulders, palms out, staggered (one hand 10-14 px higher: level, they read as a shrug from the front; held). Facing S the
+  hands gather apart at the front of the hips (meeting before the belly they read as folded arms).
 - **How the moves are drawn** (`style2x.POSES`): each frame is a pose like an axe frame (the bend, drop, stretch, lean and
   head pitch), with each hand's target and its depth across the body, solved on the axe's bones and turned to the front
   and back cameras the same way. A hand goes toward its target as far as the arm reaches, never stretched. Facing E the
   hands swap sides, so the right hand leads in both side views (never W mirrored). From the front an arm reaching forward
   is drawn over the body (S) or behind it and the legs (N); one at the side over the torso's edge. The rig allows a bend to
-  the ground: the spine leaning to 60° and the hips to 135°. The rig's frame-to-frame jump test wraps the last frame to the
+  the ground: the spine leaning to 60° and the hips to 150° (a chest folded over a raised knee). Each facing has its own key
+  pose table (`POSES[clip]['side'|'S'|'N']`; E is the side table with the hands swapped). A pose may kneel (`legs`: a leg's
+  `kneel`, the other's `foot_abs` step and its `spread` to the side), show a face (`face`: `clench` or `wide`) and tip the
+  face down (`ftilt`). The face's marks then paint only on the head's skin, never on the hair. The rig's frame-to-frame jump test wraps the last frame to the
   first only where the clip comes back to it (not on hurt or spellcast, which end held).
 
 ### 10.5 Sheets, names and packs
@@ -635,7 +654,14 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   the smear or chips) changes by 130+ px between the ready pose and the wind-up, and between the wind-up and the hit,
   counting only pixels more than 1 px from the other frame's outline. So no facing can look static. The first back view
   scored 41-90 px from ready to wind-up. The other moves are held to it from the ready pose to the frame the move is for
-  (`SIL_PAIRS`: reach to the hit, hurt to the cower, spellcast to the cast); sit is a breathing loop.
+  (`SIL_PAIRS`: reach to the hit, hurt to the cower, spellcast to the cast); sit is a breathing loop. The outline must also
+  change its SHAPE (P1c move2 critic: a figure that only sinks reads static). Each outline's rows from its top to its bottom
+  are set on 64 rows, with the left and right edges measured from its own middle. The edges' change is summed, so a sink
+  or squash scores near nothing. The minimum (`SIL_SHAPE`) is 300 for a whole-body move (the axe, the reach's kneel), 200
+  for hurt (the arms pull in over the body) and 150 for spellcast (an arm move). The committed static versions scored 90-123
+  (hurt from the front and behind) and 209-286 (the reach from behind, which only sank): both fail.
+- **The balance check** runs on every held frame and every hit frame. The supports are the planted feet, a kneeling knee
+  and a seat.
 - **Judge sheets** show every clip in all four facings side by side, S, W, N, E. So do the GIFs. No more single-facing
   sheets.
 - **Batches for the critic,** in this order:

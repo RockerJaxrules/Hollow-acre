@@ -1,0 +1,79 @@
+Judge brief, PLAYER SHEET v2, rollout phase P1c move2: the critic's fixes to REACH, HURT, SIT and SPELLCAST, in S W N E,
+both bodies. Round one (judge/pl2_p1c_move) scored 5.5/10 and did not ship. Style 2 (STANDARD.md 2b, the owner's ruling:
+round 1's shapes are the design; do NOT judge age from head size or roundness). Judge against STANDARD.md section 8 (now
+with "every facing its own key pose") and PIPELINE.md 10.4 and 10.7 (the new reach, hurt, sit and spellcast tables, the
+shape check, the balance check). Not in the game yet: the engine draws today's art until these rows are filled.
+
+What changed, against the critic's list:
+- BLOCKING 1, hurt facing S. Frame 0 is the impact: snapped up, the eyes wide with the brows up, an O mouth, the hands
+  flung out, one up and one low. Frame 1 is the recoil: the eyes clenched > < with the brows down to the nose and a
+  grimace, one hand at the cheek and the other at the chest (12+ px apart in height). Frame 2 is the cower, held: a
+  boxer's guard, fists under the chin and at the chest 7 px apart with the elbows out, the knees giving 9 px, the
+  shoulders up, the head ducked and tipped down into them. The > < and the grimace stay clear of the hands.
+- BLOCKING 2, the reach is a HALF-KNEEL. 1 the lead (left) foot lifts forward; 2 it lands 15 px ahead, the back knee drops
+  to the ground and its foot pivots onto its toes where it stood, the hips back and down; 3 the hit, bent 50 degrees, the
+  shoulders let down: both hands on the soil at the lead toe (side on the near hand's lowest pixel on the ground row, the
+  far hand 1-2 px over it), the weight between the lead foot and the back knee; 4 the knee up and the foot back; 5 settled.
+  The balance check now runs on every hit and held frame, with the planted feet, a kneeling knee and a seat as supports.
+- BLOCKING 3, every facing its own key pose (never the side pose projected; STANDARD 8 and LESSONS):
+  - reach from behind (N 2-3): the lead foot steps out to the side as well as forward (split legs), the elbows bend out past
+    the back with the hands nearer the knees, and the head drops into the shoulders, hiding the neck (the back bent away
+    from us). No sleeve wings.
+  - reach facing S (2-3): the same kneel, the elbows out, the hands spread on the soil at the feet, the head tipped down
+    (more crown, the face lower on the head).
+  - hurt from behind (N 1-2): the shoulders hunched to the ears, the head ducked between them, the hands clapped over the
+    ears and the elbows out to the sides (the big head hides anything at its own height, so the arms show beside it).
+  - The silhouette check now also measures the outline's SHAPE with size aside, so a figure that only sinks or squashes
+    fails. The committed round fails it: reach from behind 209-286 (wants 300), hurt from the front and behind 90-123
+    (wants 200). This round: the reach from the front and behind 455-472 (the looks 354-445), hurt from the front and behind 253-386 (the looks 225-337).
+- WORTH FIXING: the reach facing S tips the head down (above). Sit facing S and N: a lap 2 px wider than the hips, two
+  knees with a 1 px cleft, the hands on the thighs (not meeting between them); the judge sheets draw a plank under the hips
+  as a stand-in seat (the engine draws the real one). Spellcast: a dip before the cast (frame 2: the knees giving 3 px,
+  the hands low), and the cast's open hands staggered, the right one 10 px higher facing S and 14 px from behind (level,
+  they read as a shrug); facing S the hands gather apart at the front of the hips (meeting before the belly they read as
+  folded arms). Hurt side on, frame 1: the forearms angled up before the chest as a guard (level, they read as folded arms).
+
+Files (every sheet and GIF shows S W N E side by side):
+  base_<m|f>_<clip>.png / .gif     the base body as the game gets it (slot colours, bald, the grey undershirt and shorts)
+  look_<look>_<clip>.png / .gif    the same clip dressed as the approved sample looks
+  old_new_<base|look>_<clip>.png   round one (pl2_p1c_move) against now, each facing before and now side by side
+  arms_<m|f>_<clip>_3x.png         every frame, rows S W N E, the arm check per arm
+  skeleton_<m|f>_<clip>_3x.png     the rig over every frame, rows S W N E, the rig check per row
+  check.txt                        the full check output (python3 pl2x.py check -v), every drawn clip
+
+Checks (check.txt: 1519 lines, 0 FAIL; style2x.py check PASS, the three looks; hd_index.py 0 errors, no warnings on these
+clips):
+- Every frame of every clip in S W N E, both bodies and the three looks: the arm check per arm and the rig check per clip
+  and facing (bones in 3D at their rest lengths, joint limits, planted feet holding the ground, the centre of mass over
+  its supports on every held and hit frame, no joint jumping more than 24 px a frame): PASS.
+- The silhouette check, the base bodies (the outline's change in px, want 130+; its shape, want the move's minimum):
+  reach 933-1180 px and shape 455-472 from the front and behind, 2627-2769 and 1190-1239 side on (want 300); hurt 583-686
+  and 253-386 from the front and behind, 699-766 and 447-513 side on (want 200); spellcast 143-206 and 190-252 from the
+  front and behind, 174-199 and 569-626 side on (want 150). The looks from the front and behind: reach 939-1256 and
+  354-445, hurt 561-634 and 225-337, spellcast 133-200 and 169-226 (the cast is an arm move: its outline changes least).
+- The hair drift: 0 px in every look, clip and facing.
+- The facings: every frame of every clip in all four rows of the move sheet; the idle, walk and run rows are the same
+  pixels as before; the axe's sheets unchanged.
+- The face and torso anchors are written for every frame (pl2.json); the face anchors follow the tipped-down face.
+
+Rig changes (each one written in STANDARD 8 or PIPELINE 10.4):
+- The hip may fold to 150 degrees (was 135): the half-kneel's chest over its raised knee. The rig's torso is one straight
+  bone, so its hip angle carries the lower back's curl too.
+- A bowed head's neck may show shorter by its drop from the front and behind (it pitches out of the picture's plane).
+- From the front and behind a planted foot sits on the ground's own point. Before, the shoulders' projection carried it,
+  so it slid when the body bent.
+- The face's marks for an expression or a tipped face paint only on the head's skin (her blush rode onto the bob).
+
+Honest limits:
+- The reach's far hand, behind the body side on, stops 1-2 px over the ground row: the near hand is down, and the far
+  shoulder is a collarbone's depth further away.
+- The cower facing S keeps the fists under the chin, not over the face: the short arms cannot hold the forearms clear of the
+  face, and over it they hid the grimace.
+- The cast facing S thrown at the camera would show only as the hands growing over the chest. It is drawn forward and open
+  past the shoulders, staggered, as the spec says.
+- The one-handed batch (the can and the strike's weapons) is paused for this round; the two-handed tools are on hold for
+  the owner's answer on the front view.
+
+FIRST: does each clip read, cold, in all four facings (the base and look GIFs)? Then the old/new sheets for the three
+blockers: the hurt S faces and hands, the reach's half-kneel (side on and from the front and behind), and the back views
+of reach and hurt. Then the worth-fixing items, any limb clipping, a cold read of each figure's age, then the checklist.

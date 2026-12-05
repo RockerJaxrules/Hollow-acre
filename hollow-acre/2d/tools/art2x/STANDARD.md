@@ -280,7 +280,8 @@ when making all animations").** Every clip, now and in the rollout, is posed on 
    picture. The shoulders may come forward (the collarbones swing forward, up to about a quarter turn) or back, each on its own:
    with the hands apart on a haft, the lower hand's shoulder sits back to match.
 2. *Joint limits.* Knees bend only backward and elbows only forward, never past straight. Knee and elbow 0-150 degrees,
-   the hip -30 (behind) to 120 (forward) from the body's line, the shoulder up to about 180 forward (an arm raised up and back
+   the hip -30 (behind) to 120 (forward) from the body's line (the rig allows 150 for a chest folded over a raised knee, as in
+   the half-kneel: its torso is one straight bone, so its hip angle also carries the lower back's curl), the shoulder up to about 180 forward (an arm raised up and back
    behind the head is turned out to the side, so it is drawn a little foreshortened, both bones by the same depth), the head
    and neck within 30 degrees of the chest (the body may also bend at the hips, the head going with it), the shoulders raised
    2 px at most. The wrist stays in line with the grip. At a tool's hit both elbows open to 140 degrees or more (near straight,
@@ -288,7 +289,9 @@ when making all animations").** Every clip, now and in the rollout, is posed on 
 3. *Contacts.* A hand on a tool stays on its grip, and two hands keep the same spacing on the haft. A planted foot does not
    move against the ground (side on in the in-place view it moves back 4.6 px a frame with the ground; front and back a fifth
    of that, up the screen in S); a tool swing's feet stay on their spots.
-4. *Balance.* On a held frame (an idle, a wind-up, an impact) the centre of mass is over the feet. A lean is balanced by
+4. *Balance.* On a held frame or a hit (an idle, a wind-up, an impact, a reach's touch, a seat) the centre of mass is over
+   what holds it up: the feet, a kneeling knee, a seat (P1c move2: a reach bent over from standing stopped 3 px short of the
+   ground and would have tipped; it is a half-kneel now). A lean is balanced by
    the hips and the tool; a heavy action loads first (the knees give, the body draws back) before it goes.
 5. *Motion.* Joints travel in arcs; anticipation before a big move; follow-through and overlap (after a hit the body sinks
    1 px more over the next frame and stops, and the hair and loose cloth settle a frame after it: the hair drawn 1 px forward and
@@ -365,6 +368,17 @@ camera.
   head and shoulders. The hit squashes, the head and shoulders dropping 3 px with the back softly rounded, and the chips fly
   up past the head. On the ready pose, the upper arms show
   over the back's edges, going round to the front.
+- **Every facing its own key pose (P1c move2 critic, 5.5/10: "never project the side pose").** For every clip and tool from
+  here on, S, W, N and E are each designed as a key pose for what that camera must read, then solved on the same bones and
+  rig check. The side pose turned to the camera is only a start, and it fails where the move runs toward or away from the
+  lens: from behind, a reach or a cower turned from the side showed a figure standing still. Design each facing first:
+  - *Facing S:* the face must read, so the hands stay clear of the eyes and mouth (a fist under the chin, not over the mouth).
+    Hands meeting in front of the belly read as folded arms; keep them apart, or one high and one low.
+  - *Facing N:* the back carries the move. The big head hides anything at its height, so arms must show out beside it
+    (elbows out to the sides, hands over the ears) or below it. A bend away from us drops the head into the shoulders, hiding
+    the neck. Split legs give the back view a shape.
+  - *Side on:* the arms keep clear of the face's profile.
+  The silhouette check fails a facing whose outline only sinks. Each move's shape-change minimum is in PIPELINE 10.7.
 - **The smear's fade, front and back.** The body hides most of the sweep, so the fade runs over the part that shows: from the
   faintest step where the smear starts to the brightest where it goes out of sight.
 - **The target** is where the hit's bite lands (PIPELINE 10.3).
