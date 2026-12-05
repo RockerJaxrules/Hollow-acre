@@ -1,9 +1,9 @@
 """Builds a phase-1b judge folder (judge/1b_b<N>_r<R>/) from the in-game captures (shots1b.js): every style in every facing on
 both 2x bodies at 1x (view pixels) and 3x, frame-by-frame walk strips, the hoe and the axe, the world by day and at night, every
 hair colour and dye, and today's 1x hair beside the new for the comparison.
-  python3 judge1b.py <captures dir> <folder name> <style,style,...>"""
+  python3 judge1b.py <captures dir> <folder name> <style,style,...> [--ages]   (--ages: only idle S W N E at 1x and 3x, for an age check)"""
 import os, sys
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageOps
 HERE = os.path.dirname(os.path.abspath(__file__))
 TWO_D = os.path.normpath(os.path.join(HERE, '..', '..'))
 BG = (78, 74, 52, 255); INK = (226, 220, 204, 255); DARK = (24, 22, 26, 255)
@@ -49,6 +49,19 @@ def today(style, body):
         g = Image.new('RGBA', f.size, BG); g.alpha_composite(f); out.append(up(g, 2))
     return out
 
+def ages(cap, name, styles):
+    """a small age-check folder: the given styles, both bodies, idle S W N E at 1x and 3x"""
+    J = os.path.join(HERE, 'judge', name); os.makedirs(J, exist_ok=True)
+    O = lambda f: Image.open(os.path.join(cap, f)).convert('RGBA')
+    for body in 'mf':
+        full = []; heads = []
+        for st in styles:
+            c = cells(O(f'idle_{body}_{st}.png'), 1, 4)
+            full.append(label(row([c[i][0] for i in range(4)], 2, BG), f'{st}: S W N E'))
+            heads.append(label(row([c[i][0].crop(HEAD) for i in range(4)], 2, BG), st))
+        stack(full).save(os.path.join(J, f'ages_{body}_1x.png')); up(stack(full), 3).save(os.path.join(J, f'ages_{body}_3x.png'))
+    print('wrote', J)
+
 def main(cap, name, styles):
     J = os.path.join(HERE, 'judge', name); os.makedirs(J, exist_ok=True)
     O = lambda f: Image.open(os.path.join(cap, f)).convert('RGBA')
@@ -86,8 +99,10 @@ def main(cap, name, styles):
                 rows_.append(label(stack([row([f.crop((14, 10, 82, 126)) for f in r], 2, BG) for r in c], 2), f'{st}: walk, rows N W S E, frames 0-8'))
             up(stack(rows_), 2).save(os.path.join(J, f'walk_{body}_2x_{i // 5 + 1}.png'))
         # day and night in the world
-        dn = [label(row([O(f'day_{body}_{st}.png'), O(f'night_{body}_{st}.png')], 2), st) for st in styles]
-        night = stack([row(dn[i:i + 5], 6) for i in range(0, len(dn), 5)], 6)
+        dn = [label(row([O(f'day_{body}_{st}.png'), O(f'night_{body}_{st}.png'), O(f'nightN_{body}_{st}.png'), O(f'moon_{body}_{st}.png'),
+                         ImageOps.autocontrast(O(f'moon_{body}_{st}.png').convert('RGB'), cutoff=1).convert('RGBA')], 2),
+                    f'{st}: day | lantern | lantern N | moon only | moon, levels stretched') for st in styles]
+        night = stack([row(dn[i:i + 3], 6) for i in range(0, len(dn), 3)], 6)
         night.save(os.path.join(J, f'day_night_{body}_1x.png')); up(night, 2).save(os.path.join(J, f'day_night_{body}_2x.png'))
         # every colour and every dye
         for st in sorted({styles[0], styles[min(3, len(styles) - 1)]}):
@@ -109,4 +124,4 @@ def main(cap, name, styles):
     print('wrote', J)
 
 if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2], sys.argv[3].split(','))
+    (ages if '--ages' in sys.argv else main)(sys.argv[1], sys.argv[2], sys.argv[3].split(','))

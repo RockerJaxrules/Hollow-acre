@@ -169,6 +169,13 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the drawn buildings win on. Organic, soft forms (trees, bushes, rocks) are where the 3D method clearly wins.
 
 ## People (48x64) [owner: "look very bad so far"]
+- [1b hair r1, 5] A fringe on the brows plus side hair over the jaw corner made both adult bodies read 16-17. Keep a fringe 2-3 px above the brows and end side locks BEHIND the jaw corner (the jaw outline drawn over them), so the jaw and chin always show.
+- [1b hair r1] Short cuts made as one skull shell at different thicknesses are the same cap from W, N and E at 1x. Tell them apart by silhouette: no volume (buzz), close (crop), a lift on one side (side part), full with the ear tops covered and a fringe jutting past the brow (swept).
+- [1b hair r1] Clipped hair drawn as strokes at an even column spacing reads as a grille. Vary spacing, length and phase per column, each stroke 4+ px so the cluster clean-up keeps it.
+- [1b hair r1] Locks split into narrow wedges (13 degrees or less) leave long 1 px slanted seams side on that read as feather barbs; 17-20 degree wedges read as clumps.
+- [1b hair r1] Curls as many small even discs read as cauliflower; a few big clumps under one shine arc read as curly hair. Side on, the front clumps sit above the brow line, never over it (a brim reads as a helmet).
+- [1b hair r1] A hair ramp built only from the slot's upper steps gives the 'under' dye nothing but contour pixels (an orange halo). Put the slot's two dark steps on shadow masses.
+- [1b hair] Hair locked to the head by construction: render each style once per body and facing on the idle head (so its contour and forehead shadow are right), paste that block on each frame's face offset (the head's first stamp), and cut it only where the frame has a part with a higher depth in front. `hair2x.py check` then measures 0 drift.
 - [1a-TOOLS r1-r2, 5-5.5] Facing the camera, a tool held low is held on its own side (the hand on the grip's side at the hip, the other resting); a tool raised over the head is held from BEHIND the head (both arms up behind the body and head). Any forearm drawn across the chest or chin reads as a sash, a bar or an X.
 - [1a-TOOLS] Sizing tools to a real adult (1 art px ~ 1.9 cm) changes every swing: a true-size axe head pokes above a small adult skull where a chibi head hid it. Move the wind-up grip back to the nape and tilt the tool clear, and keep the body's hand targets and the tool drawing in ONE shared table so they never drift apart.
 - [1a-TOOLS] A swing must land on its target: check each with the target drawn on the square in front (stump, tree, rock, soil, water); a level chop at the waist misses a stump by 25 px.

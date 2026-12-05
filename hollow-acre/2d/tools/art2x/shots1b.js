@@ -71,6 +71,12 @@ const BG = '#4e4a34';
     await D.pg.screenshot({path: path.join(OUT, `day_${body}_${st}.png`), clip: {x: 588, y: 336, width: 104, height: 124}});
     await D.ev(`S.hour=22.5;P.x=__p0.x;P.z=__p0.z;P.dir='S';1`); await D.pg.waitForTimeout(900);
     await D.pg.screenshot({path: path.join(OUT, `night_${body}_${st}.png`), clip: {x: 588, y: 336, width: 104, height: 124}});
+    await D.ev(`S.hour=22.5;P.x=__p0.x;P.z=__p0.z;P.dir='N';1`); await D.pg.waitForTimeout(500);
+    await D.pg.screenshot({path: path.join(OUT, `nightN_${body}_${st}.png`), clip: {x: 588, y: 336, width: 104, height: 124}});
+    // moonlight only: a full moon on a clear night, the lantern dry (its oil at 0) and the eyes adjusted; then all put back
+    await D.ev(`(()=>{if(!window.__dom){window.__dom=typeof dayOfMonth==='function'?dayOfMonth:null;window.__rain=typeof rainDay==='function'?rainDay:null;}try{dayOfMonth=()=>14;rainDay=()=>false;}catch(e){}S.storm=false;window.__fuel=S.fuel;S.fuel=0;S.hour=22.5;P.x=__p0.x;P.z=__p0.z;P.dir='S';return 1;})()`); await D.pg.waitForTimeout(7000);
+    await D.pg.screenshot({path: path.join(OUT, `moon_${body}_${st}.png`), clip: {x: 588, y: 336, width: 104, height: 124}});
+    await D.ev(`(()=>{S.fuel=window.__fuel||1;try{if(window.__dom)dayOfMonth=window.__dom;if(window.__rain)rainDay=window.__rain;}catch(e){}return 1;})()`);
   }
   await D.pg.screenshot({path: path.join(OUT, 'world_night_desktop.png')});
   await D.ev(`S.hour=12;1`); await D.pg.waitForTimeout(600); await D.pg.screenshot({path: path.join(OUT, 'world_day_desktop.png')});
