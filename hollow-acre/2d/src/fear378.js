@@ -140,7 +140,7 @@ function fearRestMouth(tool,r0,r1,dst,W,X0){for(let row=r0;row<r1;row++){if(WD_R
       const at=(dx,dy)=>{const x=fx0+A[0]+dx,y=y0+A[1]+dy;return x<0||x>=W?-1:(y*W+x)*4;};const k=i=>i<0||!dst[i+3]?-1:(dst[i]<<16)|(dst[i+1]<<8)|dst[i+2];
       const m=k(at(0,7));if(m<0||k(at(1,7))!==m||k(at(-1,6))!==m||k(at(2,6))!==m||k(at(0,6))===m)continue;
       for(const dx of [-1,2]){const i=at(dx,6),j=at(dx,5);if(i<0||j<0||k(j)<0||k(j)===m)continue;dst[i]=dst[j];dst[i+1]=dst[j+1];dst[i+2]=dst[j+2];dst[i+3]=255;}}}}
-if(typeof WD!=='undefined'){const _fp=WD.facePass;WD.facePass=function(w,tool,r0,r1,a,dst,W,X0){const r=_fp?_fp.apply(this,arguments):undefined;try{fearRestMouth(tool,r0,r1,dst,W,X0);}catch(e){}return r;};
+if(typeof WD!=='undefined'){const _fp=WD.facePass;WD.facePass=function(w,tool,r0,r1,a,dst,W,X0,o){const r=_fp?_fp.apply(this,arguments):undefined;if(!(o&&o.k>1))try{fearRestMouth(tool,r0,r1,dst,W,X0);}catch(e){}return r;};   // (the 1x mouth's fix: not on a 2x face)
   try{if(WD_RAWC)WD_RAWC.clear();if(typeof applyLook==='function'&&S.look&&S.look.w&&S.mode!=='title')applyLook();}catch(e){}}
 
 // ---- the portrait beside the clock: your face (brows to chin), cut from your own front-facing frame at three times, with a thin bar under it
@@ -196,6 +196,41 @@ function fearSprFace(nm,row,f,dir,st){const m=SPR[nm];const im=m&&IMG[m.src];if(
   fearPaint(fearPx(d.data,W,H,X0,Y0,fearSkinSet(S.look.w)),A,dir,st);let diff=0;for(let i=0;i<before.length;i++)if(before[i]!==d.data[i]){diff=1;break;}
   if(!diff)c=null;else{c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').putImageData(d,0,0);c.x0=X0;c.y0=Y0;}
   if(FEAR.cache.size>400)FEAR.cache.clear();FEAR.cache.set(key,c);return c;}
+// ---- the fear face on a 2x body (?hd=1). PLACEHOLDER until the face and portrait phase draws it properly: painted from the adult face
+// itself, on the features wdFace2 finds in the 2x base (wardrobe378.js): the brows lift, the eyes open wide (white above the iris, and
+// below it when terrified), the face goes pale, sweat at the temple, tears, and the mouth drops open over the teeth. Read from the 2x
+// sheet, painted, and laid over the frame at half size (each of its pixels one of the view's).
+function fearSprFace2(nm,row,f,dir,st){const h=HD.spr[nm],im=h&&HD.img[h.src],r2=h&&h.rowmap[row];if(!im||!im.width||r2===undefined)return null;
+  const tool=nm.slice(6),A=wdAnchor(tool,row,f);if(!A||(A[2]&6))return null;const B=wdLayers(S.look.w,tool).find(L=>L.kind==='base');if(!B)return null;
+  const F=wdFace2(B,tool,row)[f];if(!F||!F.e2)return null;if(FEAR.sheet2!==im){FEAR.sheet2=im;FEAR.cache2=new Map();}
+  const key=nm+'|'+row+'|'+f+'|'+dir+'|'+st.tier+'|'+(st.tear?1:0)+'|'+(st.sweat?1:0)+'|'+(A[2]&1);let c=FEAR.cache2.get(key);if(c!==undefined)return c;
+  const e=F.e2,W=52,H=34,X0=Math.max(0,Math.min(WD_FW*2-W,Math.round((e.x0+e.x1)/2)-26)),Y0=Math.max(0,Math.min(WD_FH*2-H,e.y0-14));
+  let sc=FEAR.rd2;if(!sc){sc=FEAR.rd2=document.createElement('canvas');sc.width=W;sc.height=H;FEAR.rdg2=sc.getContext('2d',{willReadFrequently:true});}
+  FEAR.rdg2.clearRect(0,0,W,H);FEAR.rdg2.drawImage(im,f*WD_FW*2+X0,r2*WD_FH*2+Y0,W,H,0,0,W,H);const d=FEAR.rdg2.getImageData(0,0,W,H),before=d.data.slice();
+  fearPaint2(fearPx(d.data,W,H,X0,Y0,fearSkinSet(S.look.w)),F,st,!!(A[2]&1),[X0,Y0,W,H]);let diff=0;for(let i=0;i<before.length;i++)if(before[i]!==d.data[i]){diff=1;break;}
+  if(!diff)c=null;else{c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').putImageData(d,0,0);c.x0=X0;c.y0=Y0;c.k2=1;}
+  if(FEAR.cache2.size>400)FEAR.cache2.clear();FEAR.cache2.set(key,c);return c;}
+function fearPaint2(px,F,st,shut,reg){const t=st.tier;if(t<1)return;const e=F.e2,top=e.y0;
+  const isSk=c=>c&&c[3]>0&&px.skin.has((c[0]<<16)|(c[1]<<8)|c[2]),lum=c=>.299*c[0]+.587*c[1]+.114*c[2];
+  const WH=[...FEAR_WHITE,255],TEAR=[...FEAR_TEAR,255],MOUTH=[...FEAR_MOUTH,255],TEETH=[234,228,214,255];
+  const near=(x,y)=>{for(const [a,b] of [[0,-1],[0,1],[-1,0],[1,0],[0,-2],[0,2],[-2,0],[2,0]]){const c=px.get(x+a,y+b);if(isSk(c))return c;}return null;};
+  const skin0=new Set();for(let y=reg[1];y<reg[1]+reg[3];y++)for(let x=reg[0];x<reg[0]+reg[2];x++)if(isSk(px.get(x,y)))skin0.add(x+','+y);
+  // brows: the few dark marks on bare skin above each eye's lashes, lifted a row (two when terrified); a fringe over them is left alone
+  const up=t>=3?2:1;for(const b of e.boxes){const pts=[];for(let y=top-9;y<=top-2;y++)for(let x=b.x0-2;x<=b.x1+2;x++){const c=px.get(x,y);if(!c||!c[3]||isSk(c))continue;const sk=near(x,y);if(sk&&lum(c)<lum(sk)-50)pts.push([x,y,c]);}
+    if(pts.length&&pts.length<=b.x1-b.x0+8){for(const [x,y] of pts)px.set(x,y,near(x,y)||px.get(x,y+1));for(const [x,y,c] of pts)if(isSk(px.get(x,y-up)))px.set(x,y-up,c);}}
+  if(!shut){for(const b of e.boxes){
+      // wide eyes: the lashes go up a row and white shows above the iris (and below it when terrified)
+      if(t>=2&&F.front)for(let x=b.x0;x<=b.x1;x++){const l=px.get(x,top-1);if(l&&l[3]&&!isSk(l)&&lum(l)<90){if(isSk(px.get(x,top-2)))px.set(x,top-2,l);if(x>b.x0&&x<b.x1)px.set(x,top-1,WH);}}
+      if(t>=3)for(let x=b.x0+1;x<b.x1;x++)if(isSk(px.get(x,b.y1+1)))px.set(x,b.y1+1,WH);
+      if(t>=4){const tx=F.front&&b.x0<(e.x0+e.x1)/2?b.x0+1:b.x1-1;for(let y=b.y1+(t>=3?2:1);y<=b.y1+(st.tear?5:3);y++)if(isSk(px.get(tx,y)))px.set(tx,y,TEAR);}}}
+  if(t===3&&st.sweat){const x=e.x1+4;for(const [dy,c] of [[-6,[214,236,246,255]],[-5,[150,198,232,255]]])if(isSk(px.get(x,top+dy)))px.set(x,top+dy,c);}
+  // the mouth (facing you): pulled thin and wide, then stretched open over the teeth, then dropped open in a gasp
+  const m=F.m2&&{y:Math.round(F.m2.y),x0:F.m2.x0,x1:F.m2.x1};if(m){const md=(x,y)=>px.set(x,y,MOUTH);
+    if(t>=2){md(m.x0-1,m.y);md(m.x1+1,m.y);}
+    if(t===3){for(let x=m.x0;x<=m.x1;x++){md(x,m.y+1);}for(let x=m.x0+1;x<m.x1;x++)px.set(x,m.y,TEETH);}
+    if(t>=4){for(let y=m.y-1;y<=m.y+3;y++)for(let x=m.x0-1;x<=m.x1+1;x++){const edge=(y===m.y-1||y===m.y+3)&&(x===m.x0-1||x===m.x1+1);if(!edge)md(x,y);}}}   // (a gasp: the mouth dropped into an O)
+  // pallor, last, over the skin that was skin before
+  if(t>=3){const k=t===3?.22:.32;for(const p of skin0){const [x,y]=p.split(',').map(Number),c=px.get(x,y);if(!isSk(c))continue;px.set(x,y,[0,1,2].map(i=>Math.round(c[i]+(FEAR_PALE[i]-c[i])*k)).concat(255));}}}
 {const _ds=drawSpr;drawSpr=function(name,x,y,clip,dir,frame,o){
   const mine=typeof name==='string'&&(name==='farmer'||name.startsWith('farmer_'))&&P._fr&&P._fr[0]===name&&!(o&&(o.flip||o.ctx||(o.scale&&o.scale!==1)));
   if(!mine)return _ds.apply(this,arguments);
@@ -206,9 +241,9 @@ function fearSprFace(nm,row,f,dir,st){const m=SPR[nm];const im=m&&IMG[m.src];if(
   if(idle&&t>=2){FEAR.overT=(FEAR.overT||0)-dt;if(FEAR.overT<=0){FEAR.overT=5+rand()*5;FEAR.over=.7;}if(FEAR.over>0){FEAR.over-=dt;d2=dir==='S'?(FEAR.overSide||(FEAR.overSide=rand()<.5?'E':'W')):'S';}else FEAR.overSide=null;}
   const r=_ds.call(this,name,x+dx,y+dy,clip,d2,frame,o);
   try{if(d2!=='N'&&S.look&&S.look.w){const m=SPR[name],c0=m.clips[clip]||m.clips.idle,rr=c0&&(c0[d2]||c0.S);if(rr){const row=rr[0],f=((frame|0)%rr[1]);
-      const st={tier:t,glance:t===1?FEAR.glance:0,tear:t>=4&&FEAR.tearT>2.2,sweat:t===3};const hd2=typeof HD!=='undefined'&&HD.k>1&&HD.spr[name]&&HD.spr[name].rowmap&&HD.spr[name].rowmap[row]!==undefined;   /* a 2x frame: the 1x face patch would land doubled on the chest (tools/art2x/PIPELINE.md); a 2x fear face is engine work */
-      const c=hd2?null:fearSprFace(name,row,f,d2,st);
-      if(c){const g=ctx2;g.drawImage(c,Math.round(x+dx-m.ax)+c.x0,Math.round(y+dy-m.ay)+c.y0);}
+      const st={tier:t,glance:t===1?FEAR.glance:0,tear:t>=4&&FEAR.tearT>2.2,sweat:t===3};const hd2=typeof HD!=='undefined'&&HD.k>1&&HD.spr[name]&&HD.spr[name].rowmap&&HD.spr[name].rowmap[row]!==undefined;   /* a 2x frame: the 1x face patch would land doubled on the chest, so it gets the 2x fear face (fearSprFace2) */
+      const c=hd2?fearSprFace2(name,row,f,d2,st):fearSprFace(name,row,f,d2,st);
+      if(c){const g=ctx2,X=Math.round(x+dx-m.ax),Y=Math.round(y+dy-m.ay);if(c.k2)g.drawImage(c,X+c.x0/2,Y+c.y0/2,c.width/2,c.height/2);else g.drawImage(c,X+c.x0,Y+c.y0);}
       // breath in the cold air
       if(t>=3&&typeof isNight==='function'&&isNight()&&!S.room){if(!FEAR.breathAt||now-FEAR.breathAt>2.3){FEAR.breathAt=now;const A=wdAnchor('',row,f);if(A)FEAR.puffs.push({t:0,x:Math.round(x+dx-m.ax)+A[0]+(d2==='E'?6:d2==='W'?-6:0),y:Math.round(y+dy-m.ay)+A[1]+7-(hd2?9:0)});}
         for(let i=FEAR.puffs.length-1;i>=0;i--){const p=FEAR.puffs[i];p.t+=dt;if(p.t>.9){FEAR.puffs.splice(i,1);continue;}const g=ctx2;g.globalAlpha=.45*(1-p.t/.9);g.fillStyle='#dfe6ee';

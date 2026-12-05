@@ -356,19 +356,36 @@ function wdHDRaw(L,row){const bd=wdBodyOf(S.look.w),hn=bd&&HD.spr[L.name+'_'+bd]
   if(h&&h.rows.includes(row)&&HD.img[h.src]){wdHDPhases(hn,row);const P=WDH.ph.get(hn+'|'+row);return P&&P.s;}
   const im=IMG[L.m.src];if(!im||!im.width)return null;const a=wdRaw(im,0,row*WD_FH,WD_FW*9,WD_FH,null);if(!a)return null;const W=WD_FW*9,o=new Uint8ClampedArray(W*WD_FH*16);
   for(let y=0;y<WD_FH*2;y++)for(let x=0;x<W*2;x++){const i=((y>>1)*W+(x>>1))*4,j=(y*W*2+x)*4;o[j]=a[i];o[j+1]=a[i+1];o[j+2]=a[i+2];o[j+3]=a[i+3];}return o;}
-// the face's anchor on a 2x body, per frame: the 2x eyes (the eye colour ramp) found in the 2x base and set against the 1x eyes and the
-// 1x anchor, so a brow or a lash lands on the adult face, whose eyes sit higher than the 1x face doubled. A frame with no eyes showing (a
-// blink) follows a frame of the same row that has them, moved by the 1x anchor's own move. No eyes in the row: the 1x anchor doubled.
-function wdAnc2(L,tool,row,col,A,dir){const bd=wdBodyOf(S.look.w),hn=bd&&HD.spr[L.name+'_'+bd]?L.name+'_'+bd:L.name,key=hn+'|'+tool+'|'+row;
-  // across, face pixels are spaced as the 2x eyes are to the 1x eyes (the idle frame facing you), between 1 and 2 pixels
-  const E=new Set(lookRamp(LOOK_BASE.eye).map(wdKey)),eyes=(a,k,c)=>{if(!a)return null;const FW=WD_FW*k,FH=WD_FH*k,W=FW*9;let x0=1e9,x1=-1,y0=1e9;for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){const i=(y*W+c*FW+x)*4;if(a[i+3]&&E.has((a[i]<<16)|(a[i+1]<<8)|a[i+2])){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;}}return x1<0?null:{x0,x1,y0};};
-  const sk='sx|'+bd;let sx=WDH.anc.get(sk);if(sx==null){const Lb=wdLayers(S.look.w,'').find(q=>q.kind==='base'),ib=Lb&&IMG[Lb.m.src],e1=Lb&&ib&&ib.width?eyes(wdRaw(ib,0,10*WD_FH,WD_FW*9,WD_FH,null),1,0):null,e2=Lb?eyes(wdHDRaw(Lb,10),2,0):null;
-    sx=e1&&e2?Math.max(1,Math.min(2,(e2.x1-e2.x0+1)/(e1.x1-e1.x0+1))):2;WDH.anc.set(sk,sx);}
-  let R=WDH.anc.get(key);if(!R){R=[];const a2=wdHDRaw(L,row),im=IMG[L.m.src],a1=im&&im.width?wdRaw(im,0,row*WD_FH,WD_FW*9,WD_FH,null):null;
-    for(let c=0;c<9;c++){const B=wdAnchor(tool,row,c),e1=eyes(a1,1,c),e2=eyes(a2,2,c);if(!B||!e1||!e2){R.push(null);continue;}
-      const front=(WD_ROWDIR[row]||'S')==='S';R.push({B,x:front?(e2.x0+e2.x1+1)/2-1-sx/2+sx*(B[0]+1-(e1.x0+e1.x1+1)/2):e2.x0-sx*(e1.x0-B[0]),y:e2.y0-2*(e1.y0-B[1])});}
-    WDH.anc.set(key,R);}
-  const r=R[col];if(r)return [r.x,r.y,sx];const ref=R.find(v=>v);if(ref)return [ref.x+sx*(A[0]-ref.B[0]),ref.y+2*(A[1]-ref.B[1]),sx];return [A[0]*2,A[1]*2,2];}
+// the 2x face, per frame of a 2x base: read from the art itself, the eyes (the eye colour ramp, split into one box per eye) and the mouth
+// (the skin's shadow step on the face's centre line below the eyes), set against the same features of the 1x base. From them:
+// wdAnc2, the anchor and spacing that put a 1x face item onto the adult face, and the features the 2x fear face moves (fear378.js).
+// Down the face, items are spaced as the 2x mouth is from the 2x eyes against the 1x ones; across, as the 2x eyes are wide against
+// the 1x eyes (both from the idle frame facing you, kept per body, between 1 and 2 pixels).
+function wdFace2(L,tool,row){const bd=wdBodyOf(S.look.w),hn=bd&&HD.spr[L.name+'_'+bd]?L.name+'_'+bd:L.name,key=hn+'|'+tool+'|'+row;let R=WDH.anc.get(key);if(R)return R;
+  const E=new Set(lookRamp(LOOK_BASE.eye).map(wdKey)),SK1=wdKey(lookRamp(LOOK_BASE.skin)[1]);
+  const eyes=(a,k,c)=>{if(!a)return null;const FW=WD_FW*k,FH=WD_FH*k,W=FW*9,cols=new Map();let y0=1e9,y1=-1;
+    for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){const i=(y*W+c*FW+x)*4;if(a[i+3]&&E.has((a[i]<<16)|(a[i+1]<<8)|a[i+2])){const b=cols.get(x)||[1e9,-1];b[0]=Math.min(b[0],y);b[1]=Math.max(b[1],y);cols.set(x,b);y0=Math.min(y0,y);y1=Math.max(y1,y);}}
+    if(!cols.size)return null;const xs=[...cols.keys()].sort((p,q)=>p-q),boxes=[];for(const x of xs){const b=boxes[boxes.length-1],v=cols.get(x);if(b&&x-b.x1<=2+k){b.x1=x;b.y0=Math.min(b.y0,v[0]);b.y1=Math.max(b.y1,v[1]);}else boxes.push({x0:x,x1:x,y0:v[0],y1:v[1]});}
+    return {x0:xs[0],x1:xs[xs.length-1],y0,y1,boxes};};
+  // (the mouth: the skin's shadow step near the centre line, in the band below the eyes; its rows averaged, as the 1x mouth curves)
+  const mouth=(a,k,c,e,front)=>{if(!a||!e||!front)return null;const FW=WD_FW*k,FH=WD_FH*k,W=FW*9,ax=Math.round((e.x0+e.x1+1)/2);let n=0,sy=0,x0=1e9,x1=-1;
+    for(let y=e.y1+2;y<Math.min(FH,e.y1+(k===1?7:13));y++)for(let x=ax-3*k;x<=ax+2*k;x++){const i=(y*W+c*FW+x)*4;if(a[i+3]&&((a[i]<<16)|(a[i+1]<<8)|a[i+2])===SK1){n++;sy+=y;x0=Math.min(x0,x);x1=Math.max(x1,x);}}
+    return n?{y:sy/n,x0,x1}:null;};
+  const a2=wdHDRaw(L,row),im=IMG[L.m.src],a1=im&&im.width?wdRaw(im,0,row*WD_FH,WD_FW*9,WD_FH,null):null,front=(WD_ROWDIR[row]||'S')==='S';R=[];
+  for(let c=0;c<9;c++){const B=wdAnchor(tool,row,c),e1=eyes(a1,1,c),e2=eyes(a2,2,c);R.push(B?{B,e1,e2,m1:mouth(a1,1,c,e1,front),m2:mouth(a2,2,c,e2,front),front}:null);}
+  WDH.anc.set(key,R);return R;}
+function wdFaceScale(L){const bd=wdBodyOf(S.look.w),k='sc|'+bd;let v=WDH.anc.get(k);if(v)return v;const Lb=wdLayers(S.look.w,'').find(q=>q.kind==='base')||L,F=wdFace2(Lb,'',10)[0];
+  let sx=2,sy=2;if(F&&F.e1&&F.e2){sx=Math.max(1,Math.min(2,(F.e2.x1-F.e2.x0+1)/(F.e1.x1-F.e1.x0+1)));if(F.m1&&F.m2)sy=Math.max(1,Math.min(2,(F.m2.y-F.e2.y0)/Math.max(1,F.m1.y-F.e1.y0)));}
+  v=[sx,sy];WDH.anc.set(k,v);return v;}
+// the anchor for the face painter: [x, y, sx, sy] in the 2x frame. A frame with no eyes showing (a blink) follows an open frame of the
+// same row, moved by the 1x anchor's own move doubled (the body moves 2 pixels per game pixel). No eyes in the row: the 1x anchor doubled.
+// Where a frame shows both mouths, down the face is fitted to that frame's own eyes and mouth (the 1x face sits a pixel differently in some
+// frames, and the item should follow the face, not the frame).
+function wdAnc2(L,tool,row,col,A,dir){const [sx,sy0]=wdFaceScale(L),R=wdFace2(L,tool,row),at=F=>{const e1=F.e1,e2=F.e2,B=F.B;
+    const sy=F.m1&&F.m2&&F.m1.y>e1.y0?Math.max(1,Math.min(2,(F.m2.y-e2.y0)/(F.m1.y-e1.y0))):sy0;
+    return [F.front?(e2.x0+e2.x1+1)/2-1-sx/2+sx*(B[0]+1-(e1.x0+e1.x1+1)/2):e2.x0-sx*(e1.x0-B[0]),e2.y0-sy*(e1.y0-B[1]),sy];};
+  const r=R[col];if(r&&r.e1&&r.e2){const p=at(r);return [p[0],p[1],sx,p[2]];}
+  const ref=R.find(v=>v&&v.e1&&v.e2);if(ref){const p=at(ref);return [p[0]+2*(A[0]-ref.B[0]),p[1]+2*(A[1]-ref.B[1]),sx,p[2]];}return [A[0]*2,A[1]*2,2,2];}
 function wdHD(w,tools){const sig=wdSig(w),bd=wdBodyOf(w),ok=n=>HD.spr[n]&&HD.img[HD.spr[n].src];
   for(const t of tools){const nm='farmer'+t,hl=wdLayers(w,t).map(L=>Object.assign({},L,{hn:bd&&ok(L.name+'_'+bd)?L.name+'_'+bd:L.name})).filter(L=>ok(L.hn)),key=sig+'|'+t+'|'+hl.map(L=>L.hn).join();let s=WDH.sheets.get(key);
     if(!s){const rs=new Set();
@@ -386,7 +403,7 @@ function wdHD(w,tools){const sig=wdSig(w),bd=wdBodyOf(w),ok=n=>HD.spr[n]&&HD.img
             for(let q=0;q<4;q++){wdComposeRows(w,t,row,row+1,A4[q],null,{src:srcOf(q),noFace:true,lay:(L,li)=>li<=bi});weave(A4[q],out,q&1,q>>1);}
             const B=wdLayers(w,t)[bi],a2=wdHDRaw(B,row);if(a2)WD.facePass(w,t,row,row+1,a2,out.data,W2,0,{k:2,anc:(r,col,A,dir)=>wdAnc2(B,t,r,col,A,dir)});
             for(let q=0;q<4;q++){unweave(out,A4[q],q&1,q>>1);wdComposeRows(w,t,row,row+1,A4[q],F4[q],{src:srcOf(q),lay:(L,li)=>li>bi});}}
-          else for(let q=0;q<4;q++)wdComposeRows(w,t,row,row+1,A4[q],F4[q],{src:srcOf(q)});
+          else for(let q=0;q<4;q++)wdComposeRows(w,t,row,row+1,A4[q],F4[q],{src:srcOf(q),noFace:true});   // (the 1x face's painting, at 1x places, never on a 2x row's phases)
           for(let q=0;q<4;q++){weave(A4[q],out,q&1,q>>1);if(fout)weave(F4[q],fout,q&1,q>>1);}
           c.getContext('2d').putImageData(out,0,ri*H*2);if(f)f.getContext('2d').putImageData(fout,0,ri*H*2);rowmap[row]=ri;});
         s={rows,c,f,rowmap};}

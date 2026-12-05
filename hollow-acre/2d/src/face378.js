@@ -10,12 +10,12 @@ function wdFace(pos,id,label,front,side,o){o=o||{};WDF[pos+':'+id]={f:front,s:si
 const WDF_LASH=[34,24,26],WDF_WHITE=[238,234,226];
 // the frame's helpers. Front: P(dx,dy) is the pixel dx right of the face's axis, dy below the eye row; M paints it and its mirror.
 // Side: U(u,dy), u counted forward from the axis toward the nose. skin-only paints never cover an eye, a brow or the mouth's shadow unless asked
-// (2x art, ?hd=1: k is 2 and A2 the 2x face's own anchor in the 2x frame, [x, y, sx]: where the anchor pixel's block goes, and how far
-// apart face pixels are across (the adult face is narrower than the 1x face doubled). Every face pixel is then a 2x2 block placed from
+// (2x art, ?hd=1: k is 2 and A2 the 2x face's own anchor in the 2x frame, [x, y, sx, sy]: where the anchor pixel's block goes, and how
+// far apart face pixels are across and down (the adult face is narrower and shorter than the 1x face doubled). Every face pixel is then a 2x2 block placed from
 // the adult face's eyes, not from the 1x face doubled; tools/art2x/PIPELINE.md)
 function wdfCtx(a,dst,W,fx0,fy0,A,dir,K,k,A2){const cx=A[0],hy=A[1],f=dir==='E'?1:dir==='W'?-1:0;const SKB=K.skb,HB=K.hb;k=k||1;
-  const sx=A2&&A2[2]||k,FW=WD_FW*k,FH=WD_FH*k,ox=A2?A2[0]-cx*sx:0,oy=A2?A2[1]-hy*k:0;
-  const idx=(x,y)=>{const X=Math.round(ox+x*sx),Y=oy+y*k;if(X<0||X+k>FW||Y<0||Y+k>FH)return -1;const XX=fx0+X;if(XX<0||XX+k>W)return -1;return ((fy0+Y)*W+XX)*4;};
+  const sx=A2&&A2[2]||k,sy=A2&&A2[3]||k,FW=WD_FW*k,FH=WD_FH*k,ox=A2?A2[0]-cx*sx:0,oy=A2?A2[1]-hy*sy:0;
+  const idx=(x,y)=>{const X=Math.round(ox+x*sx),Y=Math.round(oy+y*sy);if(X<0||X+k>FW||Y<0||Y+k>FH)return -1;const XX=fx0+X;if(XX<0||XX+k>W)return -1;return ((fy0+Y)*W+XX)*4;};
   const rawK=i=>i<0||!a[i+3]?-2:((a[i]<<16)|(a[i+1]<<8)|a[i+2]);
   const sk=(x,y)=>{const i=idx(x,y);if(i<0||!a[i+3])return -1;const k=SKB.get(rawK(i));return k===undefined?-1:k;};
   // m keeps a mark readable on any skin: 'c40' at least 40 of brightness away from what it lies on (its own way first), 'd'/'l' always darker/lighter, 'b' blush (half the skin's own colour)

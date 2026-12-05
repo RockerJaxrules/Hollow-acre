@@ -106,11 +106,17 @@ The player isn't one sheet. The game builds it from layers (`pl_base`, `pl_top_s
   handle (`pl_toolf_<tool>`) hold only rows 12-15. They are 432x256 at 1x, so they are **864x512** at 2x (`row0` 12).
 - **Bodies.** The player picks a body, Female or Male, in the creator and the wardrobe (`S.look.body`, `f` or `m`). It is
   separate from gender, which only sets the words the town uses.
-  - A sheet drawn for one body is the layer's name, then its tool if it has one, then `_f` or `_m`:
-    - `pl_base_f`, `pl_base_axe_f`, `pl_base_can_f`, ...;
-    - later, `pl_top_shirt_f` and `pl_top_shirt_m` if a garment needs a cut per body.
-  - The game picks the body's own sheet when there is one, else the layer's plain sheet. So `pl_base` (the male 2x body)
-    is also what a look with no body chosen draws, and both bodies share every garment that has no `_f`/`_m` sheet.
+  - **The rule, for every layer:** when the Female body is chosen and `spr/hd/<name>_f.png` exists, the composer uses it;
+    otherwise it uses `spr/hd/<name>.png`, and with neither, the 1x layer doubled. `<name>` is the layer's full name,
+    tool included, so the suffix goes last. This applies to:
+    - bodies: `pl_base_f`, `pl_base_axe_f`, `pl_base_can_f`, ...;
+    - hair: `pl_hair_short_f`, `pl_hair_short_axe_f`, ...;
+    - tops, bottoms, shoes, hats and accessories: `pl_top_shirt_f`, `pl_bottom_trousers_f`, `pl_hat_cap_f`, ...;
+    - the fists over a tool's handle: `pl_toolf_hoe_f`, `pl_toolf_axe_f`, ...
+  - `_m` works the same way for the Male body, should a garment ever need a male cut; today the plain sheets are drawn for
+    men. So `pl_base` (the male 2x body) is also what a look with no body chosen draws.
+  - A garment only needs an `_f` sheet where it has to fit the female body differently (the bust, the hips, a bodice's cut).
+    Hair and hats only need one where the head differs.
   - The 1x side works the same way: a 1x `pl_<...>_f` in `spr/lpc/pl` would be picked for the female body. None exists:
     both bodies draw today's 1x body, so without `?hd=1` nothing changes.
   - `hd_index.py` checks a body's sheet against the layer without its suffix and lists it with `"of"`.
@@ -140,8 +146,19 @@ The player isn't one sheet. The game builds it from layers (`pl_base`, `pl_top_s
     frame with its eyes shut follows an open frame of the same row.
   - Down the face, the blocks keep the 1x spacing doubled. Across, they are spaced as the 2x eyes are to the 1x eyes, so
     brows and lashes stay over the narrower adult face.
+  - Down the face, a frame that shows the mouth is fitted to its own eyes and mouth (the mouth is read as the skin's shadow
+    step near the centre line, below the eyes). The other frames use the body's spacing from the idle frame facing you.
   - The rule for the art: draw the eyes in the eye slot's ramp (`hd_index.py --ramps`, slot `eye`), open, in every frame
-    that faces S, W or E. The anchors come from them.
+    that faces S, W or E, and the mouth line in the skin's shadow step. The anchors come from them.
+  - Checked by `test_face2x.js`: brows and lipstick on both locked 1a bodies, in every facing and clip that shows the face
+    (490 frames of the walking sheet and the five tool sheets). The hurt row is left out, because the forearms come up
+    over the face.
+  - The 1x face fixes (the rest mouth's grin corners) are never applied to a 2x row.
+- **The fear face** (fear378.js: brows up, wide eyes, pallor, sweat, tears, the mouth open) is a 1x patch. On a 2x frame
+  it is replaced by a PLACEHOLDER 2x fear face, `fearSprFace2`, until the face or portrait phase draws one. It is painted
+  from the adult face's own features (the same reading as above): brows lifted, the lashes up and white above the iris,
+  white below it at tier 3, pallor, sweat, tears, the mouth stretched over the teeth (tier 3) and dropped open in a gasp
+  (tier 4). A drawn 2x fear face can replace it with the same tiers.
   - The painted face goes on the base and under everything drawn after it (hair, collars, glasses), as at 1x.
 - **Patterns** (plaid, stripes, dots on tops and bottoms) come from the game's 16-pixel tiles, laid on the garment's
   pattern-phase colours. At 2x they come out as 2x2 blocks. Finer patterns need 2x tiles (engine work).
