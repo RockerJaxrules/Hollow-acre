@@ -379,6 +379,18 @@ over a ground line that scrolls with the planted foot (it holds the ground), and
 still ground (what the player will see). Until the engine's tables change, the game's sheets keep today's frame counts
 (`hd_index.py` checks a 2x sheet against its 1x sheet).
 
+**For the rollout: the real axe and every other tool swing (r4e critic, 8/10).** The sample's swing is the base; carry these
+into the real clips, which the sample does not yet do:
+1. *The tip whips.* On the frame after the wind-up (the sample's axe 3) tip the haft BACK about 8-10 degrees (inside the
+   strike check's 10) while the hands drop, so the head trails the hands and whips down after them; the sample tips it 2
+   degrees forward, so the head slides down with the hands.
+2. *Chips that read on any ground.* The dark bark chips vanish on olive ground: brighten each dark chip's lit pixel a step,
+   or draw one or two of them as 2x3 slivers; keep them in the target's browns.
+3. *The jolt.* On the hit frame the target (the stump's top, the tree) shakes 1 px, back on the next frame.
+4. *A smear, not a beam.* Its outer band is never the palest step: the palest sits inside the head's band, and the outer
+   ring steps down from it, so the edge can't read as a beam of light.
+5. *Judge E too.* E is lit again, not flipped: every swing's judge sheets show E beside W (the sample's showed W only).
+
 ## 9. Night and lamp light
 
 - Sprites are never repainted for night. The engine (night362.js) grades them.
