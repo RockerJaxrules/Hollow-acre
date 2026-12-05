@@ -147,25 +147,28 @@ def build(body, fac, P, ref, tool_row=False, hands_only=False):
         drop = max(0.0, 2 * P.get('torso_bot', ref['torso_bot']) + 1 - 5 - (HIP_Y + dyt)); dyt += drop; dyh += drop
     lean = dxh / max(20.0, HIP_Y + dyt - 45) if side and (P.get('clip') == 'slash' or abs(dxh) >= 6) else 0.0   # only a real crouch leans (a walk's sway sheared the shirt's light)
     hip_dy = 0.0 if P.get('clip') == 'idle' else dyt   # a breath moves the chest, the legs stay locked
+    # the head is one rigid block, placed on whole pixels (STANDARD 6.1): a fractional offset re-rasterised its outline frame to
+    # frame; the face stamps were already on round(offset)
+    hdx, hdy = int(round(dxh)), int(round(dyh))
     # ---- head
     if not side:
         prof = HEAD[body]
-        pts = [(48 - hw + dxh, y + hy + dyh) for y, hw in prof] + [(48 + hw + dxh, y + hy + dyh) for y, hw in prof[::-1]]
+        pts = [(48 - hw + hdx, y + hy + hdy) for y, hw in prof] + [(48 + hw + hdx, y + hy + hdy) for y, hw in prof[::-1]]
         hm = poly_mask(pts)
-        nrm = n_ell(48 + 2 + dxh, 47 + hy + dyh, 17, 21, 0.55) if fac == 'S' else n_ell(45 + dxh, 40 + hy + dyh, 15, 18, 0.55)
-        F.add('head', hm, 'skin_s', nrm if fac == 'S' else n_ell(48 + 1 + dxh, 44 + hy + dyh, 16, 20, 0.35), 50, contour=2, bias=-0.04 if fac == 'S' else 0.04, cap=3)
-        F.stamps.append(('tok', 40 + int(round(dxh)), 36 + int(round(hy + dyh)), [list('.44.'), list('4444'), list('.44.')], False, 'head'))
+        nrm = n_ell(48 + 2 + hdx, 47 + hy + hdy, 17, 21, 0.55) if fac == 'S' else n_ell(45 + hdx, 40 + hy + hdy, 15, 18, 0.55)
+        F.add('head', hm, 'skin_s', nrm if fac == 'S' else n_ell(48 + 1 + hdx, 44 + hy + hdy, 16, 20, 0.35), 50, contour=2, bias=-0.04 if fac == 'S' else 0.04, cap=3)
+        F.stamps.append(('tok', 40 + int(round(hdx)), 36 + int(round(hy + hdy)), [list('.44.'), list('4444'), list('.44.')], False, 'head'))
         ex = max(hw for _, hw in prof)
         for sgn in (-1, 1):
-            em = ell_mask(48 + dxh + sgn * ex, 49.6 + hy + dyh, 1.9, 3.3) & ~hm
-            F.add('ear', em, 'skin_s', n_ell(48 + dxh + sgn * (ex - 0.6), 49.4 + hy + dyh, 2.4, 3.4, 0.6), 49, contour=0)
+            em = ell_mask(48 + hdx + sgn * ex, 49.6 + hy + hdy, 1.9, 3.3) & ~hm
+            F.add('ear', em, 'skin_s', n_ell(48 + hdx + sgn * (ex - 0.6), 49.4 + hy + hdy, 2.4, 3.4, 0.6), 49, contour=0)
     else:
-        pts = [(Xf(x + (dxh if not mir else -dxh)), y + hy + dyh) for x, y in HEAD_S[body]]
+        pts = [(Xf(x + (hdx if not mir else -hdx)), y + hy + hdy) for x, y in HEAD_S[body]]
         hm = poly_mask(pts)
-        F.add('head', hm, 'skin_s', n_ell(Xf(45) + (dxh), 47 + hy + dyh, 17, 21, 0.5), 50, contour=2, bias=0.0, cap=3)
-        hx0 = int(round(Xf(44) + dxh)) - (4 if mir else 0); F.stamps.append(('tok', hx0, 36 + int(round(hy + dyh)), [list('.44.'), list('4444')], mir, 'head'))
+        F.add('head', hm, 'skin_s', n_ell(Xf(45) + (hdx), 47 + hy + hdy, 17, 21, 0.5), 50, contour=2, bias=0.0, cap=3)
+        hx0 = int(round(Xf(44) + hdx)) - (4 if mir else 0); F.stamps.append(('tok', hx0, 36 + int(round(hy + hdy)), [list('.44.'), list('4444')], mir, 'head'))
         # the ear: a solid shape, its rim lit, its bowl a step down (a ring or a tick reads as a mark)
-        ex0 = int(round(Xf(51.4) + dxh)) - 2; ey0 = int(round(46.6 + hy + dyh))
+        ex0 = int(round(Xf(51.4) + hdx)) - 2; ey0 = int(round(46.6 + hy + hdy))
         F.stamps.append(('tok', ex0, ey0, [list('.33.'), list('3333'), list('3223'), list('3223'), list('3323'), list('.33.')] if not mir else [list('.33.'), list('3333'), list('3223'), list('3223'), list('3233'), list('.33.')], False, 'head'))
     F.headmask = hm
     # ---- neck (between the head and the torso, whatever the bob)
