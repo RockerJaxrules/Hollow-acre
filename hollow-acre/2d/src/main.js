@@ -145,7 +145,7 @@ function render(dt,now){const t=now/1000;FRAME_NO++;if(HD.k>1)ctx2.setTransform(
   if(ritual&&ritual.hat)D.push({z:ritual.hat.z,hat:true});
   if(cine&&cine.drawables)cine.drawables(D);mineDrawables(D);mindDrawables(D);mindWatcherDraw(D);lifeDrawables(D,t);D.sort((a,b)=>a.z-b.z);
   for(const d of D){
-    if(d.o){const o=d.o;const X=sx(o.x),Y=sz(o.z);let a;if(o.kind==='anim'){drawSpr(o.spr,X,Y-(o.yoff||0),'a','S',Math.floor(t*o.fps+(o.ph||0)+(o.grass?Math.sin(t*.7+o.x*.15)*1.2:0)));continue;}
+    if(d.o){const o=d.o;const X=sx(o.x),Y=sz(o.z)+(o.jolt2||0);let a;   /* (jolt2: a swing's target jolts down a pixel as it lands: pl2.js) */if(o.kind==='anim'){drawSpr(o.spr,X,Y-(o.yoff||0),'a','S',Math.floor(t*o.fps+(o.ph||0)+(o.grass?Math.sin(t*.7+o.x*.15)*1.2:0)));continue;}
       if((o.kind==='tree'||o.kind==='pine'||o.kind==='bld')&&P.z<o.z-.2){const m=SPR[o.spr];if(m){const px=sx(P.x),py=sz(P.z)-30;const f=m.foot||[0,0,0,0];const x0=o.kind==='bld'?X+f[0]*PPM:X-m.fw*.35,x1=o.kind==='bld'?X+f[2]*PPM:X+m.fw*.35;if(px>x0&&px<x1&&py>Y-m.ay&&py<Y&&P.z>o.z-(o.kind==='bld'?8:4))a=.55;}}
       if(o.spr==='cbridge'&&Math.abs(P.x-o.x)<4.6&&P.z<o.z&&P.z>o.z-6.6)a=.16;
       if(o.clipw&&o.clipw<1.99){const m=SPR[o.spr],im=IMG[m.src];if(im){const w=Math.round(o.clipw*PPM),dx=Math.round(X-m.ax),dy=Math.round(Y-m.ay);ctx2.drawImage(im,0,0,w,m.fh,dx,dy,w,m.fh);ctx2.drawImage(im,m.fw-9,0,9,m.fh,dx+w-1,dy,9,m.fh);}}
@@ -167,6 +167,7 @@ function render(dt,now){const t=now/1000;FRAME_NO++;if(HD.k>1)ctx2.setTransform(
       // the rod comes out whenever a line is in the water
       if(!P.anim&&S.mode!=='scare'&&typeof rodFrame==='function'){const rf=rodFrame();if(rf>=0){nm='farmer_rod';clip='thrust';f=rf;}}
       if(S.mode==='scare')clip='hurt';P._fr=[nm,clip,clip==='hurt'?'S':P.dir,f||0];footShadow(P._fr,X,Y);
+      if(typeof pl2DrawPlayer==='function'&&HD.pl2&&pl2DrawPlayer(X,Y,t,nm,clip,f))continue;   // (the player sheet v2, ?hd=1 only: pl2.js)
       const tm=clip==='thrust'&&SPR[nm]&&SPR[nm].tool?SPR[nm]:null;const ox=tm?Math.round(X-tm.ax):0,oy=tm?Math.round(Y-tm.ay):0;let tip=null;
       // water from the can lands on the square you're watering
       const pour=tm&&tm.toolKind==='can'&&f>=3&&f<=6;const wto=pour?(()=>{const a=P.anim,tg=a&&a.tgt;const wx=tg?tg.x:P.x+P.fx*.9,wz=tg?tg.z:P.z+P.fz*.9+.1;return P.dir==='N'?[sx(P.x)+15,sz(P.z)-36]:P.dir==='S'?[sx(wx)+3,sz(wz)-3]:[sx(wx),sz(wz)+4];})():null;   /* motion judge r2: facing down it watered his boots, facing away it was a stub on his hip */

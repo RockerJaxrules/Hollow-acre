@@ -33,7 +33,8 @@ function loadImages(list,prog){let done=0;return loadPacks().then(()=>Promise.al
   const im=new Image();im.onload=()=>{IMG[src]=im;prog&&prog(++done,list.length);res();};im.onerror=()=>{if(PACK[src]&&im.src!==src&&!PACKINFO.on){im.src=src;return;}prog&&prog(++done,list.length);res();};im.src=PACK[src]||(src+'?b='+BUILD_ID);}))));}
 function drawSpr(name,x,y,clip,dir,frame,o){const m=SPR[name];if(!m)return;const im=IMG[m.src];if(!im)return;o=o||{};
   let sx=0,sy=0,row=0;if(m.clips){const c=(m.clips[clip]||m.clips.idle||Object.values(m.clips)[0]);const r=c[dir]||c.S||Object.values(c)[0];row=r[0];sy=r[0]*m.fh;sx=((frame|0)%r[1])*m.fw;}
-  if(HD.k>1){if(HD.spr[name]){if(hdSpr(name,m,x,y,row,sx/m.fw,o))return;}else if(HD.lazy[name]){const f=HD.lazy[name];delete HD.lazy[name];try{f();}catch(e){}}}   // (lazy: a 2x sheet built the first time it is drawn: wardrobe378.js)
+  if(HD.k>1){if(o.pl2&&typeof pl2Blit==='function'&&pl2Blit(o.pl2,x,y,dir,o))return;   // (the player sheet v2: pl2.js)
+    if(HD.spr[name]){if(hdSpr(name,m,x,y,row,sx/m.fw,o))return;}else if(HD.lazy[name]){const f=HD.lazy[name];delete HD.lazy[name];try{f();}catch(e){}}}   // (lazy: a 2x sheet built the first time it is drawn: wardrobe378.js)
   const g=o.ctx||ctx2;const dx=Math.round(x-m.ax),dy=Math.round(y-m.ay);
   if(o.alpha!==undefined)g.globalAlpha=o.alpha;
   if(o.flip){g.save();g.translate(Math.round(x)*2,0);g.scale(-1,1);g.drawImage(im,sx,sy,m.fw,m.fh,dx,dy,m.fw,m.fh);g.restore();}
@@ -57,7 +58,9 @@ function hdSpr(name,m,x,y,row,col,o){const h=HD.spr[name],im=HD.img[h.src],r=h.r
 // icons) load straight away. Loose files, never from the packs. An entry must match its 1x sprite: frames exactly twice as wide and tall.
 HD.st={};HD.use={};HD.got=0;HD.bad={};HD.lazy={};HD.blob=new Map();HD.blobN=0;
 function hdLoad(){if(!HD.on)return Promise.resolve();
-  return fetch('spr/hd/index.json?b='+BUILD_ID,{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(L=>{const small=[];for(const [n,e] of Object.entries(L||{})){
+  return fetch('spr/hd/index.json?b='+BUILD_ID,{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(L=>{const small=[];
+    HD.pl2=L&&L.pl2&&L.pl2.v===2&&L.pl2.sheets?L.pl2:null;   // (the player sheet v2's clip table and sheets: pl2.js)
+    for(const [n,e] of Object.entries(L||{})){
     const m=SPR[n]||(e&&e.of&&SPR[e.of]);if(!m||!e||e.scale!==2||!e.src||(m.fw&&(e.fw!==m.fw*2||e.fh!==m.fh*2)))continue;   // (of: a body's own sheet, pl_base_f upgrades pl_base)
     const rm={};for(const r of e.rows||[0])rm[r]=r-(e.row0||0);HD.spr[n]={src:e.src,fw:e.fw,fh:e.fh,rows:e.rows||[0],row0:e.row0||0,rowmap:rm,layer:n.startsWith('pl_'),pack:e.pack&&e.pack.src&&e.pack.box?e.pack:null};
     if(!n.startsWith('pl_')&&e.fw*e.fh*(e.rows||[0]).length*9<=1<<18)small.push(e.src);}

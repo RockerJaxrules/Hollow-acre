@@ -44,16 +44,16 @@ const MPV={px:null,pz:null,vx:0,vz:0,sig:'',seq:0,an:null};
 function coopSend(force){const r=CO.room;if(!r||S.mode==='title'||S.mode==='load')return;const now=performance.now();if(!force&&now-CO.last<100)return;
   const vx=+MPV.vx.toFixed(2),vz=+MPV.vz.toFixed(2),moving=Math.abs(vx)+Math.abs(vz)>.15;
   const rf=typeof rodFrame==='function'&&!P.anim?rodFrame():-1;
-  const st={v:2,n:NAME()||'Farmhand',x:+P.x.toFixed(2),z:+P.z.toFixed(2),vx:moving?vx:0,vz:moving?vz:0,d:P.dir,c:(typeof TR!=='undefined'&&TR.ride)?'tractor':P.anim?'work':(moving?'walk':'idle'),r:S.room||'',day:S.day,lk:lookMini(),rf,an:MPV.an,fa:Math.round(Math.atan2(P.fz||0,P.fx||0)*180/Math.PI),pid:typeof myPid==='function'?myPid():'',li:LI_ON?liCode():''};
+  const st={v:2,n:NAME()||'Farmhand',x:+P.x.toFixed(2),z:+P.z.toFixed(2),vx:moving?vx:0,vz:moving?vz:0,d:P.dir,c:(typeof TR!=='undefined'&&TR.ride)?'tractor':P.anim?'work':(moving?'walk':'idle'),r:S.room||'',day:S.day,lk:lookMini(),rf,r2:typeof pl2RodCode==='function'&&!P.anim?pl2RodCode():-1,an:MPV.an,fa:Math.round(Math.atan2(P.fz||0,P.fx||0)*180/Math.PI),pid:typeof myPid==='function'?myPid():'',li:LI_ON?liCode():''};
   if(CO.me&&CO.me.s)Object.assign(st,{s:CO.me.s,st:CO.me.st});if(CO.me&&CO.me.e)Object.assign(st,{e:CO.me.e,et:CO.me.et});
   // nothing new: only a heartbeat every two seconds
-  const sig=[st.x,st.z,st.vx,st.vz,st.d,st.fa,st.c,st.r,st.rf,st.an&&st.an.s,st.s,st.e,st.day,st.li].join('|');if(!force&&sig===MPV.sig&&now-CO.last<2000)return;
+  const sig=[st.x,st.z,st.vx,st.vz,st.d,st.fa,st.c,st.r,st.rf,st.r2,st.an&&st.an.s,st.s,st.e,st.day,st.li].join('|');if(!force&&sig===MPV.sig&&now-CO.last<2000)return;
   MPV.sig=sig;CO.last=now;r.presence(st).catch(()=>{});}
 // how fast you're really moving, measured frame to frame and smoothed, so friends can carry you forward between messages
 function mpTrack(dt){if(dt<=0)return;if(MPV.px==null||Math.hypot(P.x-MPV.px,P.z-MPV.pz)>3){MPV.px=P.x;MPV.pz=P.z;MPV.vx=MPV.vz=0;return;}
   const k=Math.min(1,dt*10);MPV.vx+=((P.x-MPV.px)/dt-MPV.vx)*k;MPV.vz+=((P.z-MPV.pz)/dt-MPV.vz)*k;MPV.px=P.x;MPV.pz=P.z;}
 // every swing, pour and cast goes out at once, so friends see it as it happens
-{const _sa=startAnim;startAnim=function(clip,dur){const r=_sa.apply(this,arguments);try{if(P.anim)MPV.an={c:P.anim.clip,d:+P.anim.dur.toFixed(2),s:++MPV.seq,dir:P.dir};coopSend(true);}catch(e){}return r;};}
+{const _sa=startAnim;startAnim=function(clip,dur){const r=_sa.apply(this,arguments);try{if(P.anim)MPV.an={c:P.anim.clip,d:+P.anim.dur.toFixed(2),s:++MPV.seq,dir:P.dir,k2:P.weaponSwing&&performance.now()<(P.weaponSwingT||0)?P.weaponSwing:undefined};coopSend(true);}catch(e){}return r;};}
 function coopSay(txt){txt=String(txt||'').replace(/[\u0000-\u001f]/g,'').trim().slice(0,120);if(!txt)return;CO.me=Object.assign(CO.me||{},{s:txt,st:Date.now()});CO.chat.push({n:NAME()||'You',t:txt,me:1});coopSend(true);if(GM_TAB==='coop'&&!$('bag').hidden)renderCoop();}
 function coopEmote(e){CO.me=Object.assign(CO.me||{},{e,et:Date.now()});coopSend(true);}
 // what the room tells us about others: data, never instructions
@@ -94,13 +94,14 @@ function drawPeer(x,z,look,dir,clip,t,label,bubble,alpha,rs,rf){dir=dir||'S';con
   else if(rf>=0&&peerName(look,'_rod')&&SPR[peerName(look,'_rod')].clips.thrust){nm=peerName(look,'_rod');cl='thrust';f=rf;}
   else if(rs?rs.spd>.35:clip==='walk'){cl=rs&&rs.spd>3.6&&SPR[nm].clips.run?'run':'walk';f=frameOf(nm,cl,rs?rs.wt:t);}
   else if(SPR[nm].clips&&SPR[nm].clips.idle){cl='idle';f=frameOf(nm,'idle',performance.now()/1000+(String(label||'').length*.37));}else{cl='walk';f=0;}
+  if(!(typeof pl2DrawPeer==='function'&&HD.pl2&&pl2DrawPeer(X,Y,x,z,look,dir,clip,t,label,alpha,rs))){   // (the player sheet v2, ?hd=1 only: pl2.js)
   const fr=[nm,cl,dir,f|0];if(typeof footShadow==='function')footShadow(fr,X,Y);else shadow(X,Y,9);
   const tm=cl==='thrust'&&SPR[nm]&&SPR[nm].tool?SPR[nm]:null;const ox=tm?Math.round(X-tm.ax):0,oy=tm?Math.round(Y-tm.ay):0;
   const pour=tm&&tm.toolKind==='can'&&f>=3&&f<=6;const v=DIRV[dir]||DIRV.S;const wto=pour?(dir==='N'?[sx(x+v[0]*.9)+9,sz(z+v[1]*.9+.1)+12]:[sx(x+v[0]*.9),sz(z+v[1]*.9+.1)+4]):null;
   const op=alpha!=null?{alpha}:undefined;
   if(tm&&alpha==null){const tip=toolOverlay(ctx2,nm,dir,f|0,ox,oy,'back');if(tip&&pour)waterStream(ctx2,tip,wto,t);}
   drawSpr(nm,X,Y,cl,dir,f|0,op);
-  if(tm&&alpha==null){const tip=toolOverlay(ctx2,nm,dir,f|0,ox,oy,'front');if(tip&&pour)waterStream(ctx2,tip,wto,t);fistOverlay(ctx2,nm,dir,f|0,ox,oy);}
+  if(tm&&alpha==null){const tip=toolOverlay(ctx2,nm,dir,f|0,ox,oy,'front');if(tip&&pour)waterStream(ctx2,tip,wto,t);fistOverlay(ctx2,nm,dir,f|0,ox,oy);}}
   nightUI(()=>{   // (t362) a friend's name and words are drawn over the dark, not in it
   if(label){const pr=typeof prTag==='function'?prTag(look):'',lb=pr?label+' · '+pr:label;ctx2.font='10px monospace';ctx2.textAlign='center';const w=ctx2.measureText(lb).width+8;ctx2.fillStyle='rgba(20,12,6,.75)';ctx2.fillRect(Math.round(X-w/2),Math.round(Y-78),Math.round(w),13);ctx2.fillStyle='#f4e6c8';ctx2.fillText(lb,Math.round(X),Math.round(Y-68));}
   if(bubble){ctx2.font='11px monospace';const lines=[];let cur='';for(const w of bubble.split(' ')){if((cur+' '+w).length>22){lines.push(cur);cur=w;}else cur=cur?cur+' '+w:w;}lines.push(cur);

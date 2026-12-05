@@ -166,7 +166,8 @@ function computeContext(){let best=null,bd=1e9;
   if(!c.watered)return S.water>0?{label:'Water',ok:true,act:()=>doWater(t)}:{label:'Can empty',ok:false};
   return {label:'Growing '+Math.floor(c.growth/(SEEDS[c.type].grow*3)*100)+'%',ok:false};}
 function faceTo(x,z){const dx=x-P.x,dz=z-P.z,d=Math.hypot(dx,dz)||1;P.fx=dx/d;P.fz=dz/d;P.dir=dirOf(dx,dz);}
-function startAnim(clip,dur,t,fire){if(clip==='hoe'||clip==='pick'||clip==='axe')dur=Math.max(dur,.72);P.anim={clip,dur,t:0,fire,fired:false,tgt:t||null};if(t)faceTo(t.x,t.z);}
+function startAnim(clip,dur,t,fire){if(clip==='hoe'||clip==='pick'||clip==='axe')dur=Math.max(dur,.72);P.anim={clip,dur,t:0,fire,fired:false,tgt:t||null};if(t)faceTo(t.x,t.z);
+  if(typeof pl2Start==='function')pl2Start(P.anim);}   // (the player sheet v2, ?hd=1 only: its clip, hit frame and target: pl2.js)
 // a swing at a rock, stump or tree needs you close enough for the tool to reach it (owner: the pick struck the ground short
 // of the stone). If you stand further back than its collision allows, you walk in first (normal walking), then swing.
 {const _sa=startAnim;startAnim=function(clip,dur,t,fire){

@@ -27,7 +27,7 @@ function goreDecal(x,z,r,n){for(let i=0;i<(n||1);i++){const a=Math.random()*6.28
     for(let k=0;k<3;k++){const h=hash(d.s*7+k,k*3);ctx2.fillStyle=`rgba(100,10,8,${.7*a})`;ctx2.fillRect(X+Math.round((h-.5)*rx*3),Y+Math.round((hash(k,d.s*3)-.5)*rz*3),1,1);}}};}
 // ---------- the body: the gash, the drops, the prints
 {const _ld=lifeDrawables;lifeDrawables=function(D,t){_ld(D,t);const g=goreS(),b=bleedK();if(S.mode==='title'||(!(b>.15)&&g.gash!==S.day))return;
-  D.push({z:P.z+.002,mind:1,draw(){if(P.anim&&/hoe|pick|axe|water/.test(P.anim.clip||''))return;const X=Math.round(sx(P.x)),Y=Math.round(sz(P.z));const k=Math.max(b,g.gash===S.day?.6:0);const back=P.dir==='N',fl=P.dir==='W'?-1:1;
+  D.push({z:P.z+.002,mind:1,draw(){if(P.anim&&/hoe|pick|axe|water/.test(P.anim.clip||'')||typeof pl2Busy==='function'&&pl2Busy())return;   /* (and on a v2 frame that bends the body: pl2.js) */const X=Math.round(sx(P.x)),Y=Math.round(sz(P.z));const k=Math.max(b,g.gash===S.day?.6:0);const back=P.dir==='N',fl=P.dir==='W'?-1:1;
     const x0=X-5*fl,y0=Y-21,x1=X+4*fl,y1=Y-11;ctx2.strokeStyle='#3a0402';ctx2.lineWidth=3;ctx2.beginPath();ctx2.moveTo(x0,y0);ctx2.lineTo(x1,y1);ctx2.stroke();
     ctx2.strokeStyle=back?'#6a0806':'#9a0e0a';ctx2.lineWidth=1;ctx2.beginPath();ctx2.moveTo(x0,y0);ctx2.lineTo(x1,y1);ctx2.stroke();ctx2.lineWidth=1;
     // the shirt soaking through under it, and runs to the belt

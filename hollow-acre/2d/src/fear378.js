@@ -240,7 +240,7 @@ function fearPaint2(px,F,st,shut,reg){const t=st.tier;if(t<1)return;const e=F.e2
   // a look over the shoulder when you've stood still a while
   if(idle&&t>=2){FEAR.overT=(FEAR.overT||0)-dt;if(FEAR.overT<=0){FEAR.overT=5+rand()*5;FEAR.over=.7;}if(FEAR.over>0){FEAR.over-=dt;d2=dir==='S'?(FEAR.overSide||(FEAR.overSide=rand()<.5?'E':'W')):'S';}else FEAR.overSide=null;}
   const r=_ds.call(this,name,x+dx,y+dy,clip,d2,frame,o);
-  try{if(d2!=='N'&&S.look&&S.look.w){const m=SPR[name],c0=m.clips[clip]||m.clips.idle,rr=c0&&(c0[d2]||c0.S);if(rr){const row=rr[0],f=((frame|0)%rr[1]);
+  try{if(d2!=='N'&&S.look&&S.look.w&&!(o&&o.pl2)){const m=SPR[name]   /* (a v2 frame has no face anchors yet: no fear face on it, pl2.js) */,c0=m.clips[clip]||m.clips.idle,rr=c0&&(c0[d2]||c0.S);if(rr){const row=rr[0],f=((frame|0)%rr[1]);
       const st={tier:t,glance:t===1?FEAR.glance:0,tear:t>=4&&FEAR.tearT>2.2,sweat:t===3};const hd2=typeof HD!=='undefined'&&HD.k>1&&HD.spr[name]&&HD.spr[name].rowmap&&HD.spr[name].rowmap[row]!==undefined;   /* a 2x frame: the 1x face patch would land doubled on the chest, so it gets the 2x fear face (fearSprFace2) */
       const c=hd2?fearSprFace2(name,row,f,d2,st):fearSprFace(name,row,f,d2,st);
       if(c){const g=ctx2,X=Math.round(x+dx-m.ax),Y=Math.round(y+dy-m.ay);if(c.k2)g.drawImage(c,X+c.x0/2,Y+c.y0/2,c.width/2,c.height/2);else g.drawImage(c,X+c.x0,Y+c.y0);}

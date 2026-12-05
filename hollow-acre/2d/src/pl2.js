@@ -1,0 +1,216 @@
+/* ================= the player sheet v2 (tools/art2x/PIPELINE.md §10), only with ?hd=1. The clips, their timings, hit frames and
+   hand points come from the data (index.json's pl2, which hd_index.py copies from pl2.json); every clip is drawn in all four facings,
+   and a tool is drawn frame by frame from its own sheet, its back part behind the body and its front part in front.
+   A look is drawn from v2 only where every layer it wears has a v2 sheet with the clip being drawn (?pl2=1 forces it and leaves out
+   the layers not drawn yet, so the bodies can be judged in the game before the clothes are redrawn). Anywhere else, and while a
+   sheet loads or a group is composed, today's path draws, and without ?hd=1 none of this runs. ================= */
+const PL2={force:false,built:new Map(),pend:{},tools:new Map(),grp:new Map(),peers:{},ph:0,hurt:null,rel:null,cur:null,hand:null,front:null,jolted:null,trace:null,log:null};
+try{PL2.force=new URLSearchParams(location.search).get('pl2')==='1';}catch(e){}
+const PL2_R0=200;   // the row numbers the composer is given for a v2 clip's four rows (it keeps each row's facing in WD_ROWDIR)
+const PL2_ANIM={hoe:'hoe',pick:'pick',axe:'axe',water:'can',plant:'reach',grab:'reach',slash:'reach',scythe:'reach'};
+const PL2_WPN={club:1,sickle:1,machete:1,blade:1};   // the weapons, drawn on the one-handed strike clip
+function pl2D(){const d=HD.on&&HD.k>1?HD.pl2:null;return d&&d.clips&&d.groups&&d.sheets&&d.facings?d:null;}
+const pl2Src=e=>e.pack&&e.pack.src?e.pack.src:e.src;
+const pl2Body=w=>wdBodyOf(w)||'m';
+// ---- timing: a loop plays its ms; a one-shot is scaled to the game's dur, all frames alike
+const pl2Tot=C=>C._t||(C._t=C.ms.reduce((a,b)=>a+b,0));
+function pl2At(C,ms){for(let i=0;i<C.n;i++){ms-=C.ms[i];if(ms<0)return i;}return C.n-1;}
+function pl2Once(C,k){return pl2At(C,Math.max(0,Math.min(.9999,k))*pl2Tot(C));}
+function pl2Loop(C,s){const T=pl2Tot(C),n=Math.floor(s*1000/T),f=pl2At(C,s*1000-n*T);return C.blink!=null&&f===C.blink&&n%3?0:f;}   // (the blink one loop in three)
+function pl2HitK(C){if(C.hit==null)return null;let t=0;for(let i=0;i<C.hit;i++)t+=C.ms[i];return t/pl2Tot(C);}
+// ---- which layers a look wears, and which have v2 art
+function pl2Layers(w){const out=[],seen=new Set();for(const L of wdLayers(w,'')){if(L.kind==='toolf'||seen.has(L.name))continue;seen.add(L.name);
+    const raw=L.kind==='under'&&L.e?L.e.layer+'_u':L.e&&L.e.layer?L.e.layer:L.name;out.push({L,id:raw.replace(/^pl_/,'')});}return out;}
+function pl2Group(w,g){const d=pl2D(),bd=pl2Body(w),k=wdSig(w)+'|'+bd+'|'+g;let G=PL2.grp.get(k);if(G)return G;G={hl:[],all:true};
+  for(const {L,id} of pl2Layers(w)){const n='pl2_'+id+(g==='move'?'':'_'+g)+'_'+bd,e=d.sheets[n];
+    if(e&&e.group===g&&!HD.bad[pl2Src(e)])G.hl.push({name:L.name,n,e,base:L.kind==='base'});else G.all=false;}
+  if(PL2.grp.size>40)PL2.grp.clear();PL2.grp.set(k,G);return G;}
+// drawn from v2: every layer has the clip (forced: the body has it)
+function pl2Ok(w,c){const d=pl2D(),C=d&&d.clips[c];if(!C||!w)return false;const G=pl2Group(w,C.group);if(!G.hl.length)return false;
+  return PL2.force?G.hl.some(x=>x.base&&x.e.clips.includes(c)):G.all&&G.hl.every(x=>x.e.clips.includes(c));}
+// ---- composing: a look's sheet for one group, built the first time it is wanted (its layer sheets fetched, composed, let go).
+// Each clip's four rows go through wardrobe378's composer (the slot recolouring, the dyes, the hat's cut), split into their
+// four pixel phases as the 2x path does. The face painter's items are left off v2 frames until they have face anchors.
+function pl2Get(who,w,g){const G=pl2Group(w,g);if(!G.hl.length)return null;const key=who+'|'+g,sig=wdSig(w)+pl2Body(w),names=G.hl.map(x=>x.n).join();
+  const B=PL2.built.get(key);if(B&&B.sig===sig&&B.names===names)return B.c;
+  // (while a changed look is composed, the one before stays: no flash of today's art)
+  const pk=sig+'|'+names,was=B?B.c:null;if(PL2.pend[key]===pk)return was;PL2.pend[key]=pk;
+  const srcs=[...new Set(G.hl.map(x=>pl2Src(x.e)))];
+  hdNeed(srcs).then(()=>{if(PL2.pend[key]!==pk)return;delete PL2.pend[key];
+    if(srcs.some(s=>HD.bad[s])){PL2.grp.clear();return;}   // (a sheet that won't load: the look is planned again without it)
+    try{const c=pl2Compose(w,g,G.hl);if(c)PL2.built.set(key,{sig,names,c});}catch(e){console.error&&console.error('pl2',e);}
+    if(!WDH.keep)for(const s of srcs)hdFree(s);});
+  return was;}
+// a row of a v2 sheet, whole (a packed copy put back frame by frame), drawn at (dx,dy)
+function pl2Row(g,im,e,r,n,FW,FH,dx,dy){if(e.pack&&e.pack.box){const b=e.pack.box[r];if(!b)return;const [x0,y0,w,h,ay]=b;for(let f=0;f<n;f++)g.drawImage(im,f*w,ay,w,h,dx+f*FW+x0,dy+y0,w,h);}
+  else g.drawImage(im,0,r*FH,n*FW,FH,dx,dy,n*FW,FH);}
+function pl2Compose(w,g,hl){const d=pl2D(),F=d.frame,nF=d.facings.length,CL=d.groups[g].map(c=>d.clips[c]).filter(Boolean);
+  if(F.fw!==WD_FW*2||F.fh!==WD_FH*2||!CL.length)return null;
+  const ncol=Math.max(...CL.map(C=>C.n)),nrow=Math.max(...CL.map(C=>C.row+nF)),c=wdCanvas(ncol*F.fw,nrow*F.fh),cg=c.getContext('2d');
+  const W=ncol*WD_FW,H=nF*WD_FH,W2=W*2,H2=H*2,scr=wdCanvas(W2,H2),sg=scr.getContext('2d',{willReadFrequently:true});
+  WDH.ctx={w};
+  try{for(const cn of d.groups[g]){const C=d.clips[cn];if(!C)continue;const src=[{},{},{},{}];
+      for(const x of hl){if(!x.e.clips.includes(cn))continue;const im=HD.img[pl2Src(x.e)];if(!im||!im.width)continue;
+        sg.clearRect(0,0,W2,H2);for(let i=0;i<nF;i++)pl2Row(sg,im,x.e,C.row+i,C.n,F.fw,F.fh,0,i*F.fh);
+        const s=sg.getImageData(0,0,W2,H2).data;
+        for(let q=0;q<4;q++){const dx=q&1,dy=q>>1,o=new Uint8ClampedArray(W*H*4);
+          for(let y=0;y<H;y++)for(let X=0;X<W;X++){const i=((y*2+dy)*W2+X*2+dx)*4,j=(y*W+X)*4;o[j]=s[i];o[j+1]=s[i+1];o[j+2]=s[i+2];o[j+3]=s[i+3];}
+          src[q][x.name]={im:{width:W,height:H,__px:o},sx:0,sy:0};}}
+      for(let i=0;i<nF;i++)WD_ROWDIR[PL2_R0+i]=d.facings[i];
+      const out=new ImageData(W2,H2);
+      for(let q=0;q<4;q++){const A=new Uint8ClampedArray(W*H*4),dx=q&1,dy=q>>1;wdComposeRows(w,'',PL2_R0,PL2_R0+nF,A,null,{w:W,src:src[q],noFace:true,v2:true});
+        for(let y=0;y<H;y++)for(let X=0;X<W;X++){const i=(y*W+X)*4,j=((y*2+dy)*W2+X*2+dx)*4;out.data[j]=A[i];out.data[j+1]=A[i+1];out.data[j+2]=A[i+2];out.data[j+3]=A[i+3];}}
+      cg.putImageData(out,0,C.row*F.fh);}}
+  finally{WDH.ctx=null;}
+  return c;}
+// ---- the tools: one sheet per kind and body, the metal drawn in TOOL_PAL's five iron steps and swapped for the grade by exact colour
+// (the wood, the smear, the slit and the chips are drawn in their own colours, so nothing is stamped or rotated at runtime)
+function pl2Grade(kind){return kind==='rod'?'rod'+(S.rod||1):WEAPON_GRADE[kind]||toolGrade(kind);}
+function pl2Tool(kind,bd,grade){const d=pl2D(),n='pl2_tool_'+kind+'_'+bd,e=d&&d.sheets[n];if(!e||!d.clips[e.clip])return null;const key=n+'|'+grade;let T=PL2.tools.get(key);if(T)return T;
+  const src=pl2Src(e),im=HD.img[src];if(!im||!im.width){if(!HD.bad[src])hdNeed([src]);return null;}
+  const C=d.clips[e.clip],TF=d.tool,nF=d.facings.length,c=wdCanvas(C.n*TF.fw,2*nF*TF.fh),g=c.getContext('2d',{willReadFrequently:true});
+  for(let r=0;r<2*nF;r++)pl2Row(g,im,e,r,C.n,TF.fw,TF.fh,0,r*TF.fh);
+  const M=Object.assign({},METAL[grade]||{},METAL2[grade]||{}),to=kind==='rod'?ROD_RAMP(S.rod||1):M.s?[M.s,M.b,M.m,M.l,M.e]:null;
+  if(to){const map=new Map(['s','b','m','l','e'].map((k,i)=>[wdKey(TOOL_PAL[k]),to[i]]));const D=g.getImageData(0,0,c.width,c.height),px=D.data;
+    for(let i=0;i<px.length;i+=4){if(!px[i+3])continue;const v=map.get((px[i]<<16)|(px[i+1]<<8)|px[i+2]);if(v){px[i]=v[0];px[i+1]=v[1];px[i+2]=v[2];}}g.putImageData(D,0,0);}
+  if(PL2.tools.size>10)PL2.tools.delete(PL2.tools.keys().next().value);PL2.tools.set(key,c);
+  hdFree(src);   // (its file is kept by hdNeed: a new grade decodes it again)
+  return c;}
+// one part of a tool frame, at the player's anchor
+function pl2ToolPart(c,fi,f,part,X,Y){const d=pl2D(),T=d.tool,r=(part==='front'?d.facings.length:0)+fi;
+  ctx2.drawImage(c,f*T.fw,r*T.fh,T.fw,T.fh,Math.round(X-T.ax/2),Math.round(Y-T.ay/2),T.fw/2,T.fh/2);}
+// the data's points for a frame (hands, grip, tip, depth), in the body frame's pixels
+function pl2Pt(bd,clip,dir,f){const d=pl2D(),P_=d&&d.points&&d.points[bd],L=P_&&P_[clip]&&P_[clip][dir];return L&&L[f]||null;}
+// the engine's drawSpr hands a v2 pose here: {clip,f,c (the composed sheet)}; false draws today's art
+function pl2Blit(p,x,y,dir,o){if(o.ctx&&o.ctx!==ctx2)return false;const d=pl2D(),C=d&&p&&p.c&&d.clips[p.clip];if(!C)return false;const fi=d.facings.indexOf(dir),F=d.frame;if(fi<0)return false;
+  if(o.alpha!==undefined)ctx2.globalAlpha=o.alpha;
+  ctx2.drawImage(p.c,p.f*F.fw,(C.row+fi)*F.fh,F.fw,F.fh,Math.round(x-F.ax/2),Math.round(y-F.ay/2),F.fw/2,F.fh/2);
+  if(o.alpha!==undefined)ctx2.globalAlpha=1;return true;}
+// ---- the fishing rod: its phases from the state of the line
+function pl2RodCode(){if(typeof fish==='undefined')return -1;const mg=typeof MG!=='undefined'&&MG.on;if(fish.state==='off'&&!mg)return -1;
+  if(fish.state==='power')return Math.min(2,Math.floor((fish.power||0)*3));
+  if(mg)return 40;const d=pl2D(),C=d&&d.clips.rod,ph=C&&C.phases,ct=(typeof ROD!=='undefined'?ROD.castT:9)*1000;
+  const cast=ph?ph.cast.map(f=>C.ms[f]):[70,160];let u=ct;for(let i=0;i<cast.length;i++){u-=cast[i];if(u<0)return 10+i;}
+  return fish.state==='bite'?30:20;}
+// (a code, so a friend's rod can be drawn from it: 0-2 the power, 10+ the cast, 20 the wait, 30 a bite, 40 reeling in)
+function pl2RodFrame(code){const d=pl2D(),C=d&&d.clips.rod,ph=C&&C.phases;if(!ph||code<0)return -1;const now=performance.now(),alt=L=>L[Math.floor(now/(C.ms[L[0]]||100))%L.length];
+  if(code<10)return ph.power[Math.min(ph.power.length-1,code)];if(code<20)return ph.cast[Math.min(ph.cast.length-1,code-10)];
+  if(code===30)return alt(ph.bite);if(code===40)return alt(ph.reel);return ph.wait[0];}
+// ---- a swing starts (game.js's startAnim): which clip, when it lands, and what it lands on. Decided once, at the start: a swing whose
+// group isn't composed yet, or whose tool art isn't in yet, is today's swing from start to end (and the group is built for the next).
+function pl2Start(a){try{const d=pl2D();if(!d||!a||!S.look||!S.look.w)return;let clip=PL2_ANIM[a.clip],kind=null;if(!clip)return;
+    if(a.clip==='axe'&&P.weaponSwing&&performance.now()<(P.weaponSwingT||0)&&PL2_WPN[P.weaponSwing]){clip='strike';kind=P.weaponSwing;}
+    const C=d.clips[clip];if(!C)return;if(C.tool&&!kind)kind=clip;const w=S.look.w,A=a.pl2={clip,kind,v2:false};
+    if(!pl2Ok(w,clip))return;const c=pl2Get('farmer',w,C.group),T=kind?pl2Tool(kind,pl2Body(w),pl2Grade(kind)):true;
+    if(!c||!T&&!PL2.force)return;
+    A.v2=true;A.hitK=pl2HitK(C);if(A.hitK!=null&&!a.step)a.fireAt=A.hitK;   // the action fires when the hit frame starts
+    A.tg=pl2Target(a,clip);}catch(e){}}
+// what a swing lands on: the thing in front (the axe's stump, the pick's rock: it jolts on the jolt frames) or the mob being struck
+function pl2Target(a,clip){if(clip==='strike'){const m=typeof mobAhead==='function'?mobAhead():null;return m?{z:m.z}:null;}
+  if(clip!=='axe'&&clip!=='pick')return null;const t=a.tgt;if(t)return t.spr&&t.col&&typeof t.z==='number'?{o:t,z:t.z}:null;
+  let best=null,bd=1.8;for(const o of OBJ){if(!o.col||o.hide)continue;const dx=o.col.x-P.x,dz=o.col.z-P.z,dd=Math.hypot(dx,dz);if(dd>bd||dd<.01)continue;if((dx*P.fx+dz*P.fz)/dd<.6)continue;best=o;bd=dd;}
+  return best?{o:best,z:best.z}:null;}
+// ---- the player
+function pl2PlayerPose(){const d=pl2D(),w=S.look&&S.look.w;if(!d||!w)return null;const now=performance.now(),a=P.anim;let clip,f,kind=null;
+  const H=d.clips.hurt,hold=H?(H.hold!=null?H.hold:H.n-1):0;
+  if(S.mode==='scare'&&H){if(PL2.hurt==null)PL2.hurt=now;PL2.rel=null;clip='hurt';f=Math.min(hold,pl2At(H,now-PL2.hurt));}   // held while the scare lasts
+  else if(PL2.hurt!=null&&H&&!(PL2.rel!=null&&now-PL2.rel>2000)){if(PL2.rel==null)PL2.rel=now;let u=now-PL2.rel,g=hold+1;while(g<H.n&&u>=H.ms[g]){u-=H.ms[g];g++;}
+    if(g<H.n){clip='hurt';f=g;}else PL2.hurt=PL2.rel=null;}   // and let go
+  else PL2.hurt=PL2.rel=null;
+  if(!clip){if(a){const A=a.pl2;if(!A||!A.v2)return null;clip=A.clip;kind=A.kind;const C=d.clips[clip];
+      if(a.step&&a.clip==='grab'){const r=grabFrame(a.step,a.t/a.dur);if(r[0]==='walk'){clip='walk';f=Math.max(0,r[1]-1);}else f=r[1];}   // (stepping in and out, then the reach 1:1)
+      else f=pl2Once(C,a.t/a.dur);}
+    else{const rc=pl2RodCode();if(rc>=0&&d.clips.rod){clip='rod';kind='rod';f=pl2RodFrame(rc);}
+      else if(P.clip==='walk'){clip=P.spd>3.6?'run':'walk';const C=d.clips[clip];f=C?Math.floor(PL2.ph*C.n)%C.n:0;}
+      else if(P.clip==='sit'){clip='sit';f=d.clips.sit?pl2Loop(d.clips.sit,P.t):0;}
+      else{clip='idle';f=d.clips.idle?pl2Loop(d.clips.idle,now/1000):0;}}}
+  const C=d.clips[clip];if(!C||!pl2Ok(w,clip))return null;const c=pl2Get('farmer',w,C.group);if(!c)return null;
+  let T=null;if(C.tool){T=pl2Tool(kind||clip,pl2Body(w),pl2Grade(kind||clip));if(!T&&!PL2.force)return null;}
+  return {clip,f:Math.max(0,Math.min(C.n-1,f|0)),dir:P.dir,c,T,kind};}
+// the water from the can's spout to the square
+function pl2WaterTo(bd,dir,ox,oy,x,z,tg){const d=pl2D(),q=d.target&&d.target.can&&d.target.can[dir];if(q)return [ox+q[0]/2,oy+q[1]/2];
+  const wx=tg?tg.x:x+(DIRV[dir]||DIRV.S)[0]*.9,wz=tg?tg.z:z+(DIRV[dir]||DIRV.S)[1]*.9+.1;return dir==='N'?[sx(x)+15,sz(z)-36]:dir==='S'?[sx(wx)+3,sz(wz)-3]:[sx(wx),sz(wz)+4];}
+// main.js's player branch hands over here once it has worked out today's frame (nm, clip, f: P._fr, which the shadow, the
+// reflection and anything else reading the player keep using). True: drawn from v2. The order: the tool's back part, the player,
+// the tool's front part; facing S, W or E with something to land on, the front part waits until that thing is drawn.
+function pl2DrawPlayer(X,Y,t,nm,clip1,f1){PL2.hand=null;PL2.front=null;PL2.cur=null;PL2.skip=null;let p=null;try{p=pl2PlayerPose();}catch(e){}
+  const d=pl2D(),C=p&&d.clips[p.clip],fi=p?d.facings.indexOf(p.dir):-1;if(!C||fi<0){PL2.skip=nm;return false;}   /* (today's draw follows: it stays today's, whole) */const bd=pl2Body(S.look.w),pt=pl2Pt(bd,p.clip,p.dir,p.f),F=d.frame;
+  const ox=Math.round(X-F.ax/2),oy=Math.round(Y-F.ay/2),at=q=>[ox+q[0]/2,oy+q[1]/2],tip=pt&&pt.tip?at(pt.tip):null;
+  PL2.cur=p;PL2.hand={fr:FRAME_NO,X,Y,dir:p.dir,h:pt&&pt.hand?pt.hand.map(at):null,F};
+  const tr=PL2.trace,a=P.anim,A=a&&a.pl2&&a.pl2.v2?a.pl2:null,tool=p.T&&!window.NO_TOOL_DRAW;
+  if(PL2.log){PL2.log.push({fno:FRAME_NO,clip:p.clip,f:p.f,dir:p.dir,k:a?a.t/a.dur:null,fired:a?!!a.fired:null});if(PL2.log.length>400)PL2.log.shift();}
+  const pour=p.clip==='can'&&tip&&(C.pour||[1,2,3]).includes(p.f),wto=pour?pl2WaterTo(bd,p.dir,ox,oy,P.x,P.z,a&&a.tgt):null,wt=t+p.f*.15;
+  if(tool){pl2ToolPart(p.T,fi,p.f,'back',X,Y);tr&&tr.push('tool-back');if(pour&&p.dir==='N')waterStream(ctx2,tip,wto,wt);}
+  grabSet(X,Y,f1|0,false);plantFx(X,Y,f1|0,false);
+  drawSpr(nm,X,Y,clip1,p.dir,f1||0,{pl2:p});tr&&tr.push('body');
+  grabSet(X,Y,f1|0,true);plantFx(X,Y,f1|0,true);
+  if(typeof lanternDraw==='function')pl2Hip(()=>lanternDraw(ctx2,p.clip==='hurt'?'hurt':p.clip==='sit'?'sit':clip1,t));
+  if(tool){const front=()=>{pl2ToolPart(p.T,fi,p.f,'front',X,Y);tr&&tr.push('tool-front');if(pour&&p.dir!=='N')waterStream(ctx2,tip,wto,wt);};
+    if(A&&A.tg&&p.dir!=='N')PL2.front={fr:FRAME_NO,fn:front};else front();}
+  fishDraw(ctx2,p.clip==='rod'?tip:null,X,Y,t);
+  return true;}
+// the hands the data gives (plantFx and grabSet read them through handAt), and the lantern on the left hand
+{const _ha=handAt;handAt=function(X,Y,f,which){const h=PL2.hand;if(h&&h.h&&h.fr===FRAME_NO&&h.X===X&&h.Y===Y){const q=h.h[which===1?1:0];return [q[0],q[1]];}return _ha.apply(this,arguments);};}
+// (the seeds leave the hand on the reach's hit frame, and the crop comes up when they land)
+{const _pf=plantFx;plantFx=function(X,Y,f,front){const a=P.anim,A=a&&a.pl2,h=PL2.hand;if(!(A&&A.v2&&A.hitK!=null&&h&&h.fr===FRAME_NO))return _pf.apply(this,arguments);
+  const t0=a.t;a.t=t0-(A.hitK-.42)*a.dur;try{return _pf.apply(this,arguments);}finally{a.t=t0;}};}
+{const _dp=doPlant;doPlant=function(t){const r=_dp.apply(this,arguments);const a=P.anim,A=a&&a.pl2;if(A&&A.v2&&a.clip==='plant'&&A.hitK!=null&&a.fireAt===.78)a.fireAt=Math.min(.95,.78+A.hitK-.42);return r;};}
+function pl2Hip(fn){const h=PL2.hand;if(!h||!h.h||h.fr<FRAME_NO-1||h.dir!==P.dir||typeof LANTERN_HIP==='undefined')return fn();const dir=h.dir,X=sx(P.x),Y=sz(P.z);
+  const LH=typeof LI_HAND!=='undefined'?LI_HAND:null,a=LANTERN_HIP[dir],b=LH&&LH[dir];LANTERN_HIP[dir]=[h.h[1][0]-h.X,h.h[1][1]-h.Y];if(LH)LH[dir]=[h.h[0][0]-h.X,h.h[0][1]-h.Y];
+  try{return fn();}finally{LANTERN_HIP[dir]=a;if(LH)LH[dir]=b;}}
+{const _lp=lanternPos;lanternPos=function(){return pl2Hip(()=>_lp.apply(this,arguments));};}
+// for the gore and anything else that pins something to the body: a v2 pose that isn't standing, walking or sitting
+function pl2Busy(){const p=PL2.cur,h=PL2.hand;return !!(p&&h&&h.fr>=FRAME_NO-1&&!/^(idle|walk|run|sit)$/.test(p.clip));}
+// ---- the front part after the target, and the target's jolt (main.js draws an object o.jolt2 px lower)
+{const _ld=lifeDrawables;lifeDrawables=function(D,t){_ld.apply(this,arguments);try{const a=P.anim,A=a&&a.pl2&&a.pl2.v2?a.pl2:null,d=pl2D();
+    const o=A&&A.tg&&A.tg.o,C=d&&A&&d.clips[A.clip];if(PL2.jolted&&PL2.jolted!==o){PL2.jolted.jolt2=0;PL2.jolted=null;}
+    if(o&&C){const f=pl2Once(C,a.t/a.dur);o.jolt2=C.jolt&&C.jolt.includes(f)?1:0;PL2.jolted=o;}
+    if(A&&A.tg&&P.dir!=='N')D.push({z:Math.max(P.z,A.tg.z)+.001,mind:1,draw(){const F=PL2.front;PL2.front=null;if(F&&F.fr===FRAME_NO)F.fn();}});}catch(e){}};}
+// ---- walking: the walk and the run play their own ms whatever the speed, and keep their phase from one to the other
+{const _u=update;update=function(dt){_u(dt);try{const d=pl2D();if(!d)return;if(P.clip==='walk'&&!P.anim){const C=d.clips[P.spd>3.6?'run':'walk'];if(C)PL2.ph=(PL2.ph+dt*1000/pl2Tot(C))%1;}else PL2.ph=0;}catch(e){}};}
+// ---- anything else that draws the player's sheet ('farmer': the double, asleep in bed, on the tractor, the fallen body on the
+// train) or a friend's: today's clip and frame read as the v2 clip that stands for it, where the look has it
+function pl2Map(who,clip,f){const d=pl2D();if(!d)return null;const w=who==='farmer'?S.look&&S.look.w:PL2.peers[who]&&PL2.peers[who].w;if(!w)return null;f=f|0;let c2,f2;
+  const n=c=>d.clips[c]?d.clips[c].n:1;
+  switch(clip){case 'walk':if(f<=0){c2='idle';f2=0;}else{c2='walk';f2=f-1;}break;
+    case 'run':c2='run';f2=Math.floor(Math.max(0,f-1)*n('run')/8);break;
+    case 'idle':case 'sit':c2=clip;f2=f;break;
+    case 'hurt':c2='hurt';f2=Math.floor(f*n('hurt')/6);break;
+    case 'slash':c2='reach';f2=f;break;
+    case 'spellcast':c2='spellcast';f2=Math.floor(f*n('spellcast')/7);break;
+    default:return null;}
+  const C=d.clips[c2];if(!C||!pl2Ok(w,c2))return null;const c=pl2Get(who,w,C.group);return c?{clip:c2,f:Math.max(0,Math.min(C.n-1,f2)),c}:null;}
+{const _ds=drawSpr;drawSpr=function(name,x,y,clip,dir,frame,o){
+  if(PL2.skip&&name===PL2.skip)PL2.skip=null;
+  else if(HD.k>1&&HD.pl2&&typeof name==='string'&&(name==='farmer'||name.startsWith('peer')&&PL2.peers[name])&&!(o&&(o.pl2||o.flip||(o.ctx&&o.ctx!==ctx2)||(o.scale&&o.scale!==1)))){
+    const p=pl2Map(name,clip,frame);if(p)return _ds.call(this,name,x,y,clip,dir,frame,Object.assign({},o,{pl2:p}));}
+  if(PL2.trace){const a=P.anim,o2=a&&a.pl2&&a.pl2.tg&&a.pl2.tg.o;if(o2&&name===o2.spr&&Math.abs(x-sx(o2.x))<.5)PL2.trace.push(['target',Math.round(y-sz(o2.z)+(o2.lift||0))]);}
+  return _ds.apply(this,arguments);};}
+// ---- friends: drawn from v2 the same way (their walk's phase and their swings from what they send: coop.js)
+function pl2DrawPeer(X,Y,x,z,look,dir,clip,t,label,alpha,rs){const d=pl2D();if(!d||!look||typeof look!=='object'||typeof peerName!=='function')return false;
+  const nm=peerName(look,'');if(!nm||!nm.startsWith('peer'))return false;   // (until a friend's own sheets are made, today's path draws them)
+  const Q=PL2.peers[nm]||(PL2.peers[nm]={});Q.seen=performance.now();const k=lookKey(look);if(Q.k!==k){Q.k=k;const w=wdSplit(wdFromLook(look));w.body=bdOf(look);Q.w=w;}
+  const w=Q.w,a=rs&&rs.anim,now=performance.now();let c2,f2,kind=null;
+  if(a){c2=PL2_ANIM[a.clip];if(!c2||!d.clips[c2])return false;if(c2==='axe'&&a.k2&&PL2_WPN[a.k2]&&d.clips.strike){c2='strike';kind=a.k2;}else if(d.clips[c2].tool)kind=c2;
+    dir=a.dir||dir;f2=pl2Once(d.clips[c2],a.t/a.dur);}
+  else if(rs&&rs.r2>=0&&d.clips.rod){c2='rod';kind='rod';f2=pl2RodFrame(rs.r2);}
+  else if(rs?rs.spd>.35:clip==='walk'){c2=rs&&rs.spd>3.6?'run':'walk';const C=d.clips[c2];f2=C?Math.floor((rs&&rs.ph2||0)*C.n)%C.n:0;}
+  else{c2='idle';f2=d.clips.idle?pl2Loop(d.clips.idle,now/1000+String(label||'').length*.37):0;}
+  const C=d.clips[c2],fi=d.facings.indexOf(dir);if(!C||fi<0||!pl2Ok(w,c2))return false;const c=pl2Get(nm,w,C.group);if(!c)return false;
+  const bd=pl2Body(w);let T=null;if(C.tool&&alpha==null){T=pl2Tool(kind,bd,pl2Grade(kind));if(!T&&!PL2.force)return false;}
+  const f=Math.max(0,Math.min(C.n-1,f2|0)),pt=pl2Pt(bd,c2,dir,f),F=d.frame,ox=Math.round(X-F.ax/2),oy=Math.round(Y-F.ay/2),tip=pt&&pt.tip?[ox+pt.tip[0]/2,oy+pt.tip[1]/2]:null;
+  const one={walk:['walk',f+1],run:['run',1+Math.floor(f*8/C.n)],idle:['idle',f],sit:['sit',f],reach:['slash',f]}[c2]||['idle',0];
+  if(typeof footShadow==='function')footShadow([nm,one[0],dir,one[1]],X,Y);else shadow(X,Y,9);
+  const pour=c2==='can'&&tip&&(C.pour||[1,2,3]).includes(f),wto=pour?pl2WaterTo(bd,dir,ox,oy,x,z,null):null;
+  if(T){pl2ToolPart(T,fi,f,'back',X,Y);if(pour&&dir==='N')waterStream(ctx2,tip,wto,t);}
+  drawSpr(nm,X,Y,one[0],dir,one[1],Object.assign({pl2:{clip:c2,f,c}},alpha!=null?{alpha}:{}));
+  if(T){pl2ToolPart(T,fi,f,'front',X,Y);if(pour&&dir!=='N')waterStream(ctx2,tip,wto,t);}
+  return true;}
+{const _ps=peerStep;peerStep=function(p,dt){const r=_ps.apply(this,arguments);try{const q=p.presence,d=pl2D();r.r2=typeof q.r2==='number'?q.r2:-1;
+    if(r.anim&&q.an&&q.an.k2&&!r.anim.k2)r.anim.k2=String(q.an.k2);
+    if(d&&r.spd>.35){const C=d.clips[r.spd>3.6?'run':'walk'];if(C)r.ph2=((r.ph2||0)+dt*1000/pl2Tot(C))%1;}else r.ph2=0;}catch(e){}return r;};}
+setInterval(()=>{const now=performance.now();for(const [nm,Q] of Object.entries(PL2.peers))if(!(now-(Q.seen||0)<3000)){for(const k of [...PL2.built.keys()])if(k.startsWith(nm+'|'))PL2.built.delete(k);delete PL2.peers[nm];}},1000);
+// for tests: the state, and a log of what the player showed each frame
+window.__pl2={on:()=>!!pl2D(),force:()=>PL2.force,cur:()=>PL2.cur&&{clip:PL2.cur.clip,f:PL2.cur.f,dir:PL2.cur.dir,tool:!!PL2.cur.T},
+  built:()=>[...PL2.built.entries()].map(([k,v])=>({k,w:v.c.width,h:v.c.height})),ok:c=>!!(S.look&&pl2Ok(S.look.w,c)),
+  trace:on=>{const r=PL2.trace;PL2.trace=on?[]:null;return r;},log:on=>{const r=PL2.log;PL2.log=on?[]:null;return r;}};
