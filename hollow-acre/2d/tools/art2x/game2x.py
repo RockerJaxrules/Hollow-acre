@@ -390,20 +390,23 @@ def face(F, body, fac, P, dxh, dyh):
         if closed: g = [".....", "LLLL.", ".LLL."] if f else [".....", ".LLL.", "....."]
         else: g = ["LLLL.", "WaPGL", ".bcb."] if f else [".LLL.", "WaPGL", ".bcb."]   # adult eyes: 5x3, not a child's
         F.stamps.append(('tok', 40 + x0, 48 + y0, tok(g), False, 'head')); F.stamps.append(('tok', 96 - 40 - 5 + x0, 48 + y0, tok(g), True, 'head'))
+        if f:   # her lashes flick out at each eye's outer corner: a 2 px cue that survives at 1x
+            F.stamps.append(('tok', 38 + x0, 47 + y0, [list("L."), list(".L")], False, 'head')); F.stamps.append(('tok', 96 - 38 - 2 + x0, 47 + y0, [list("L."), list(".L")], True, 'head'))
         bL = [".lll.", "l...."] if f else ["lllll", "lllll"]
         by = 45 if f else 44
         F.stamps.append(('tok', 40 + x0, by + y0, tok(bL), False, 'head')); F.stamps.append(('tok', 96 - 40 - 5 + x0, by + y0, tok(bL), True, 'head'))
         F.stamps.append(('tok', 48 + x0, 51 + y0, [list(".2"), list(".2"), list("22")], False, 'head'))
-        F.stamps.append(('tok', 46 + x0, 57 + y0, [list("rrrr")] + ([list(".RR.")] if f else []), False, 'head'))
+        F.stamps.append(('tok', 46 + x0, 57 + y0, [list("rrrr")] + ([list("RRRR")] if f else []), False, 'head'))   # her lower lip fuller
         if not f: F.stamps.append(('tok', 57 + x0, 55 + y0, [list("2."), list("22"), list(".2")], False, 'head'))
     else:
         mir = F.mir
         def sx(x, w): return (W - x - w) if mir else x
         g = (["....", "LLL.", "...."] if closed else (["LLLL", "PaW.", "bc.."] if f else [".LLL", "PaW.", "bc.."]))
         F.stamps.append(('tok', sx(39, 4) + x0, 47 + y0, tok(g), mir, 'head'))
+        if f: F.stamps.append(('tok', sx(43, 2) + x0, 46 + y0, [list(".L"), list("L.")], mir, 'head'))   # the lash flick behind the eye
         br = [".lll"] if f else ["llll", "llll"]
         F.stamps.append(('tok', sx(38, 4) + x0, 45 + y0 - (1 if not f else 0), [list(r) for r in br], mir, 'head'))
-        F.stamps.append(('tok', sx(39, 2) + x0, 58 + y0, [list("rr")], mir, 'head'))
+        F.stamps.append(('tok', sx(39, 2) + x0, 58 + y0, [list("rr")] + ([list("R.")] if f else []), mir, 'head'))
 
 # ---------------------------------------------------------------- sheets
 def fists(body, tool):
