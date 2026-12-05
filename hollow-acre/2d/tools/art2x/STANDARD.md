@@ -345,13 +345,24 @@ camera.
   - along the haft beyond the grip, at the tool's full scale, so a haft reaching toward the camera reads long, as it would on
     the ground;
   - across the head's breadth and thickness, at the body's fifth, so a blade pointing at the camera foreshortens.
-  The head is turned 26 degrees about the haft and drawn with its thickness. The haft stays on the centre line, within 1 px.
+  The head is turned 40 degrees about the haft, its bit flared, and drawn with its thickness, so edge on it fans out to one
+  side with a bright edge (at 26 degrees it read as a knife). The haft stays on the centre line, within 1 px.
+- **The body shows the swing in every facing (P1 b2 critic).** One swing turned to every camera is the start. A facing may
+  solve a frame again with the same bones and rig check, fitted to its camera. A limit is never only written in the brief:
+  it is solved through the body first. Every facing must pass the silhouette check (PIPELINE 10.7): its outline changes
+  130+ px from the ready pose to the wind-up and from the wind-up to the hit.
 - **Facing S.** The tool is in front of the body and under the hands and arms: the hands are over the haft, and the arms are
-  outlined over the torso. Its head is over the hair on the wind-up, and the hit lands 2+ px past the soles. The strike's smear
-  lies over the face and chest, translucent, so the face reads through it: the one place a smear is not behind the figure.
+  outlined over the torso. Two fists stack 7.5 px apart on the haft (wood between them), each outlined against its forearm,
+  on the lower face and under the chin, never steepled at the nose. The elbows swing out as far as the bones allow. Its head is
+  over the forehead and hair on the wind-up, and the hit, bent deep at the hips with the arms straight, lands about 18 px past
+  the soles. The strike's smear lies over the face and chest, translucent and tapered (narrow at the crown, as wide as the
+  head at the bottom, faintest over the eyes): the one place a smear is not behind the figure.
 - **Facing N.** The tool is behind everything. The chibi head is wider than the shoulders, and the hands reach only to the
-  forehead. So from behind, only the axe head's top shows over the crown (lift and wind-up), with the smear over the crown on
-  the strike and the chips flying out past the body.
+  face, so the body carries the swing: the shoulders rise 2 px and the body stretches on the lift and wind-up, with the upper
+  arms rising beside the neck. The haft leans forward, which from behind shows only as height, so its head stands clear over
+  the crown. The strike's smear is the arms sweeping down past the head and shoulders. The hit squashes, the head and
+  shoulders dropping 3 px with the back hunched, and the chips fly up past the head. On the ready pose, the upper arms show
+  over the back's edges, going round to the front.
 - **The smear's fade, front and back.** The body hides most of the sweep, so the fade runs over the part that shows: from the
   faintest step where the smear starts to the brightest where it goes out of sight.
 - **The target** is where the hit's bite lands (PIPELINE 10.3).

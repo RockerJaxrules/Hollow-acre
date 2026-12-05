@@ -371,11 +371,19 @@ The spec the style 2 player is drawn to and the engine loads. It replaces §3's 
 - The action fires when the hit frame starts. That is `fireAt` = the hit's start divided by the total, so 0.571 for the
   axe, against today's 0.55.
 
-### 10.3 Per-frame data: hands, grip, tip, depth and target
+### 10.3 Per-frame data: hands, anchors, grip, tip, depth and target
 
 For each body, clip, facing and frame, `pl2.json` gives:
 - `hand`: `[[rx,ry],[lx,ly]]`, the right and left hands' centres. plantFx, grabSet, handAt and the lantern (left hand) read
   these.
+- `face` and `torso`, the anchors for the game's face items, the fear face and the gore wound (body frame pixels, as
+  drawn in that frame, so they ride the head's bob, pitch and drop):
+  - `face.c`: the face's middle, halfway between the eye line and the mouth. Facing N, the middle of the back of the head.
+  - `face.eye`: the eye line's middle. `face.eyes`: each eye's middle (two facing S, one side on, none facing N).
+  - `face.mouth`: the mouth's middle (none facing N). Facing N, `eye` and `mouth` are `null`: there is no face to paint.
+  - `torso.c`: the chest's middle (the middle of the torso's top 45%). `torso.wound`: the torso's middle, where a wound
+    shows (facing N, on the back).
+  - Every v2 frame has them: the move group (idle, walk, run) and the axe so far, each clip as it is drawn.
 - For tool clips:
   - `grip`: where the tool is held, at the hand nearest its head;
   - `tip`: the business end, used by hitFx, the water stream and the fishing line;
@@ -384,11 +392,13 @@ For each body, clip, facing and frame, `pl2.json` gives:
   the blade's sink line and the chips are drawn against it. The engine jolts the target there.
   - axe: where the hit lands (`style2x.axe_target`, written to `pl2.json`).
     - Side on, a stump's top 13.5 px over the ground on the square in front: (16,107.5) W and (80,107.5) E.
-    - Front and back, where the hit's bite comes down, 3 px over it: (50,127) S and (46,86.5) N.
-    - The plan had the half square ahead, (48,138.5) S and (48,74.5) N. The drawn swing falls short of that: the reach
-      toward or away from the camera shows at a fifth of its depth (the body's `FRONT_K`, `STANDARD.md` §8), so facing S the
-      blade lands 6 px past the toes, and facing N at the waist, hidden by the body. To reach the half square, the arms would
-      have to be drawn at the ground's scale, where they look stretched. That is the owner's call.
+    - Front and back, where the hit's bite comes down, 3 px over it, under the middle of the blade as it shows:
+      (50,136.5) S and (47,97) N.
+    - The plan had the half square ahead, (48,138.5) S and (48,74.5) N. The reach toward or away from the camera shows at a
+      fifth of its depth (the body's `FRONT_K`, `STANDARD.md` §8). P1 b2r makes the hit's bend deeper facing S (32° at the
+      hips, the arms straight), so the blade lands about 18 px past the soles, near the plan (round one: 9). Facing N the
+      hit is behind the body, so the target is hidden; the squash, the chips thrown up past the head and the engine's jolt
+      carry it.
   - pick: a rock's top.
   - hoe: the ground.
 
@@ -396,16 +406,37 @@ For each body, clip, facing and frame, `pl2.json` gives:
 - **S (toward the camera): front.**
   - Both hands raise the haft up the body's centre line, in front of the face, to upright. The tool head rises above the
     middle of the head and may overlap the hair, since it is in front.
+  - The two fists are stacked 7.5 px apart on the haft (the wood shows between them) on the lift, wind-up and lead, the
+    upper on the lower face, the lower just under the chin. Each fist is outlined against its own forearm. The hands slide
+    back together (4 px) for the strike. The haft's end shows below the lower fist (it runs 12 px past the upper hand
+    front and back).
+  - The elbows swing out about the shoulder-to-hand line as far as the bones allow: about 9 px from the middle, since the
+    chibi's forearm with its hand (11.6 px) is shorter than the shoulders' half width.
+  - The axe head is rolled 40° about the haft with its bit flared, so edge on it fans out to one side with a bright edge
+    (at 26° it read as a knife). On the lift, held out toward the camera, it is drawn 1.6 times larger.
   - It comes down the centre line, in front of the body, onto the square below.
   - The arms are alike, outlined over the torso. The head foreshortens as it points at the camera.
   - The front part leaves out the hands where they hold the haft.
-  - The strike's smear lies over the face and chest, translucent, in the front part. So frame 4 is `front` too.
+  - The strike's smear lies over the face and chest, translucent, in the front part. So frame 4 is `front` too. It tapers:
+    narrow where it starts at the crown, as wide as the head where it ends, faintest over the eyes.
 - **N (away): back.** The mirror of S, from behind.
   - The tool rises up the centre, its head over the crown, partly hidden behind the head on the lift.
   - It comes down onto the square above, mostly hidden by the body, the head showing past the shoulders on the way.
-  - As drawn (P1b), the chibi head is wider than the shoulders, and the hands reach only to the forehead. So from behind,
-    only the axe head's top shows over the crown (lift and wind-up), with the smear over the crown on the strike and the
-    chips out past the body. The arms and the rest of the tool stay hidden.
+  - The BODY shows the swing (P1 b2 critic: the first back view read as a person standing still). The chibi head is wider
+    than the shoulders, and the hands reach only to the face, so each part does its share:
+    - The lift and wind-up raise the shoulders 2 px and stretch the body 1 px. The upper arms rise beside the neck. The
+      haft leans forward (35° on the wind-up, 27° on the lead): from behind only its height shows, and its head stands
+      18-21 rows clear of the head and hair, flared and bright edged.
+    - On the strike the smear is the arms': the elbows sweeping down past the sides of the head and shoulders. The axe's
+      own sweep is behind the head (its start read as a puff on the crown).
+    - The hit squashes: bent 36° at the hips, so the head and shoulders drop 3 px more, the back hunched (a lit ridge
+      across each shoulder blade, the blades' lower edges and the spine in shadow). The chips fly UP past the shoulders and
+      the head, so they read as coming off the stump in front.
+    - The ready and recover frames draw each upper arm's outer side over the back's edge (within 3 px), from the shoulder
+      toward the elbow: the arms going round the body to the front, not sleeve stubs.
+- **A facing may solve a frame again** (`style2x.AXE_FACING`): the same bones and the same rig check, a pose fitted to that
+  camera (the hands' spacing on the haft, the elbows swung about the shoulder-to-hand line, the shoulders' raise, the haft's
+  lean, the bend at the hips). The swing, smear, sink, chips and jolt stay in every facing.
 - **W and E: front.**
   - The haft is at the body's middle, in front of the far arm and the body and behind the near arm and hand. The front part
     leaves those out.
@@ -429,11 +460,11 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
 | f | ms | Pose | Grip (both hands) | S | W, E | N |
 |---|---|---|---|---|---|---|
 | 0 | 100 | Ready: the tool out in front, its head low over the target, knees soft, eyes on it. | At the waist, a hand apart. | front | front | back |
-| 1 | 110 | Lift (the load): the haft rising, knees giving 1 px. | Up in front of the chin, 2+ px clear of the face. | front | front | back |
-| 2 | 160 | Wind-up, held and loaded: leant back 8° from the hips, the torso stretched 1 px, shoulders up (2 px at most), knees straight, the haft upright, the tool's head at the crown. | The grip hand above the chin. | front | front | back |
+| 1 | 110 | Lift (the load): the haft rising, knees giving 1 px. Facing S the head, held out toward the camera, is drawn 1.6 times larger. | Up in front of the chin, 2+ px clear of the face (front and back the fists 7.5 px apart). | front | front | back |
+| 2 | 160 | Wind-up, held and loaded: leant back 8° from the hips, the torso stretched 1 px, shoulders up (2 px at most), knees straight, the haft upright, the tool's head at the crown. Facing S the head over the forehead and hair; facing N the haft leant 35° forward, the head clear over the crown. | The grip hand above the chin (facing S the fists on the lower face and the chin). | front | front | back |
 | 3 | 60 | Lead: the haft tips BACK 8-10° (drawn at 8°), so the head trails and whips. | 4 px forward and 5 down. | front | front | back |
 | 4 | 50 | Strike: past level, the arms reaching; the soft fan smear behind (facing S, over the body). | Forward, chest height. | front | both | back |
-| 5 | 150 | Impact, the hit, held: the blade on the middle of the target's top with its lower 2-3 px left out (the sink) and a dark slit; elbows 140°+, bent 16° at the hips, hips back 4.5 px; 4-6 chips of 2 px (a dark chip's lit pixel a step brighter, or 2x3 slivers); the engine jolts the target 1 px down. | Pushed down and forward at the waist. | front | front | back |
+| 5 | 150 | Impact, the hit, held: the blade on the middle of the target's top with its lower 2-3 px left out (the sink) and a dark slit; elbows 140°+, bent 16° at the hips (32° facing S, 36° facing N: the reach and the squash), hips back 4.5 px; 4-6 chips of 2 px (a dark chip's lit pixel a step brighter, or 2x3 slivers; facing N thrown up past the head); the engine jolts the target 1 px down. | Pushed down and forward at the waist (facing S, at the hips with the arms straight). | front | front | back |
 | 6 | 90 | Settle: the blade still in, the body 1 px lower, the chips further out and the low ones falling; the target back. | As 5. | front | front | back |
 | 7 | 120 | Recover: up out of the cut, back to ready. | Rising to the waist. | front | front | back |
 
@@ -529,9 +560,11 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
              "hit": 5, "smear": [4], "fx": [5, 6], "jolt": [5], "tool": true},
    "rod":   {"group": "rod", "row": 0, "n": 9, "ms": [200, 120, 120, 140, 70, 160, 400, 110, 90], "tool": true,
              "phases": {"ready": [0], "power": [1, 2, 3], "cast": [4, 5], "wait": [6], "bite": [7, 6], "reel": [8, 7]}}},
- "points": {"m": {"axe": {"S": [{"hand": [[52, 96], [44, 96]], "grip": [48, 94], "tip": [48, 120], "depth": "front"}]}},
+ "points": {"m": {"axe": {"S": [{"hand": [[52, 96], [44, 96]], "grip": [48, 94], "tip": [48, 120], "depth": "front",
+                                  "face": {"c": [48, 59], "eye": [48, 54.5], "eyes": [[39.5, 54.5], [56.5, 54.5]], "mouth": [48.5, 64.5]},
+                                  "torso": {"c": [48, 80], "wound": [48, 86]}}]}},
             "f": {}},
- "target": {"axe": {"S": [50.0, 127.0], "W": [16.0, 107.5], "N": [46.0, 86.5], "E": [80.0, 107.5]}}}
+ "target": {"axe": {"S": [50.0, 136.5], "W": [16.0, 107.5], "N": [47.0, 97.0], "E": [80.0, 107.5]}}}
 ```
 
 (The excerpt shows the shape. The points are placeholders; the real file lists every clip, facing and frame.)
@@ -556,7 +589,13 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   `rampV2`), so the highlight has its own key. The eye stays on today's ramp.
 - **The face.** The eyes are drawn in the eye ramp and the mouth in the skin's step 1 (the lip and nose step 2, the brows
   the brow slot's step 1), in every S, W and E frame
-  (hurt's covered face excepted), so `wdAnc2` finds the face anchors.
+  (hurt's covered face excepted), so `wdAnc2` finds the face anchors. For v2 frames the anchors are also written per
+  frame in `pl2.json` (§10.3: `face`, `torso`), so the engine need not search for them.
+- **Per-clip layer visibility (for the clothes and accessories phase).** A layer may list clips on which it is hidden,
+  where it would clip through the pose: a hat on the axe's wind-up, a back accessory on sit. The list goes with the layer's
+  entry in `index.json`, as `hide: {"<clip>": "all" | [frame, ...]}` (all of its frames, or only some, in every facing).
+  The composer leaves the layer out of those frames; nothing else changes (the rows and frames stay the body's). Nothing
+  uses it yet: it is drawn when the first such layer is.
 - **The age and modesty rules (`STANDARD.md` §2b) and the likeness rule hold for every layer and every frame.** That covers
   the low-cut top's cleavage option, which stays subtle in the world.
 
@@ -565,6 +604,10 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
 - **The facing check.** `hd_index.py` and `style2x.py check` fail any clip in any v2 sheet that is missing a facing, or
   missing a frame in one.
 - **The rig checks.** The rig, arm, clearance, limp, swing-path and strike checks run on every clip in all four facings.
+- **The silhouette check** (`style2x.silhouette_check`, P1 b2r): in every facing a swing's outline (body and tool, without
+  the smear or chips) changes by 130+ px between the ready pose and the wind-up, and between the wind-up and the hit,
+  counting only pixels more than 1 px from the other frame's outline. So no facing can look static. The first back view
+  scored 41-90 px from ready to wind-up.
 - **Judge sheets** show every clip in all four facings side by side, S, W, N, E. So do the GIFs. No more single-facing
   sheets.
 - **Batches for the critic,** in this order:

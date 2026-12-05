@@ -38,7 +38,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 D2 = os.path.normpath(os.path.join(HERE, '..', '..'))
 HD = os.path.join(D2, 'spr', 'hd')
 JUDGE = os.path.join(HERE, 'judge', 'pl2_p1a')     # batch 1: the moves
-JUDGE_T = os.path.join(HERE, 'judge', 'pl2_p1b')   # batch 2: the axe
+JUDGE_T = os.path.join(HERE, 'judge', 'pl2_p1b2')   # batch 2: the axe (b2: S and N redrawn; pl2_p1b holds the first round)
 FH = 128   # the body's frame (pl2.json frame.fh); H is the render's, taller for the tool cells
 
 # ---------------------------------------------------------------- the clip table (PIPELINE.md 10.2), the one source of truth
@@ -188,6 +188,22 @@ def tool_points(F, depth):
         grip, tip = F.afront['P']((gx, gy), 0.0), F.axe['bite']
     return {'hand': hands(F), 'grip': q2(grip), 'tip': q2(tip), 'depth': depth}
 
+def anchors(F):
+    """a frame's face and torso anchors (PIPELINE.md 10.3), for the game's face items, the fear face and the gore wound:
+    face: c the face's middle (between the eye line and the mouth; facing N the back of the head's middle), eye the eye line's
+    middle, eyes each eye's middle (one side on, none facing N), mouth the mouth's middle (none facing N); torso: c the chest's
+    middle (the torso's top 45%), wound the torso's middle (facing N on the back)"""
+    def cen(m):
+        ys, xs = np.nonzero(m); return q2((float(xs.mean()) + 0.5, float(ys.mean()) + 0.5)) if len(xs) else None
+    a = F.anchor; head = [p for p in F.parts if p.name == 'head'][0].mask; tor = [p for p in F.parts if p.name == 'torso'][0].mask
+    if F.fac == 'N': face = {'c': cen(head), 'eye': None, 'eyes': [], 'mouth': None}
+    else:
+        eyes = a['eyes'] if 'eyes' in a else [a['eye']]
+        ey = (sum(x for x, _ in eyes) / len(eyes), sum(y for _, y in eyes) / len(eyes)); mo = a['mouth']
+        face = {'c': q2(((ey[0] + mo[0]) / 2, (ey[1] + mo[1]) / 2)), 'eye': q2(ey), 'eyes': [q2(e) for e in eyes], 'mouth': q2(mo)}
+    ys = np.nonzero(tor.any(1))[0]; top = tor & (PY < ys.min() + 0.45 * (ys.max() - ys.min() + 1))
+    return {'face': face, 'torso': {'c': cen(top), 'wound': cen(tor)}}
+
 # ---------------------------------------------------------------- a tool frame split for the game (PIPELINE.md 10.3, 10.6)
 def top_names(F):
     """the part drawn on top at each pixel, as render() stacks them ('' where none)"""
@@ -290,7 +306,7 @@ def build_body(body, clips=DRAWN):
             for i in range(cl['n']):
                 F, im = frame(body, fac, c, i)
                 sheet.alpha_composite(crop(im), (i * W, (cl['row'] + k) * FH))
-                pts[c][fac].append({'hand': hands(F)})
+                pts[c][fac].append(dict({'hand': hands(F)}, **anchors(F)))
     return sheet, pts
 
 def build_tool(body, c):
@@ -308,7 +324,7 @@ def build_tool(body, c):
             bsheet.alpha_composite(crop(Image.fromarray(lay, 'RGBA')), (i * W, (cl['row'] + k) * FH))
             for part, arr in ((0, back), (1, front)):
                 tsheet.alpha_composite(Image.fromarray(arr, 'RGBA'), (i * TW, (part * len(FACINGS) + k) * TH + TOY))
-            pts[fac].append(tool_points(F, depth_of(back, front)))
+            pts[fac].append(dict(tool_points(F, depth_of(back, front)), **anchors(F)))
             lay4[fac].append((back, lay, front, stage(fac, back, lay, front, jolt=1 if i in cl.get('jolt', []) else 0)))
             figs[fac].append((F, im))
     return bsheet, tsheet, pts, lay4, figs
@@ -622,7 +638,7 @@ def check(clips=DRAWN, verbose=False):
                     else: fail(audit(im, f'{body} {c} {fac}{i}'), 'colours')
                 rep(S.rig_check(Fs, ims, body, c, fac), f'{body} {c} {fac}', always=True)
                 if c in S.GAITS: rep(S.limp_check(body, fac, outfit, None, c), f'{body} {c} {fac}')
-                if c == 'axe': rep(S.swing_check(body, fac, outfit, None) + S.strike_check(body, fac, outfit, None), f'{body} {c} {fac}')
+                if c == 'axe': rep(S.swing_check(body, fac, outfit, None) + S.strike_check(body, fac, outfit, None) + S.silhouette_check(body, fac, outfit, None), f'{body} {c} {fac}')
     # the hair drift (STANDARD 6, hair2x's drift line): the base is bald, so the hair is measured on the sample looks, every drawn
     # clip and facing, each frame against the clip's first at the same pitch, moved by the head's whole-pixel offset (expect 0)
     for name, body, outfit, hair in LOOKS:
@@ -708,7 +724,27 @@ def main():
                 judge({f: [crop(frame(body, f, c, i)[1]) for i in range(cl['n'])] for f in FACINGS}, c, f'base_{body}', f'base {body}')
         if cl.get('tool'):
             path_sheet({b: figs[b, c] for b in BODIES}, {b: lays[b, c] for b in BODIES}, c).save(os.path.join(JUDGE_T, f'{c}_path_3x.png'))
+    old_new()
     print('wrote', JUDGE, JUDGE_T)
+
+def old_new(c='axe', old=os.path.join(HERE, 'judge', 'pl2_p1b')):
+    """round one (the old judge folder's sheets) against now, facing S and N, per base body and look (P1 b2r: S and N were
+    redrawn after the critic's 5/10). Reads the two folders' .png sheets (columns S W N E, a row per frame)"""
+    def cols(path):
+        im = Image.open(path).convert('RGBA'); w = im.width // 4; n = len(S.AXE); fh = (im.height - 14) // n
+        return {f: [im.crop((j * w, 14 + i * fh, (j + 1) * w, 14 + (i + 1) * fh)) for i in range(n)] for j, f in enumerate(FACINGS)}, w, fh
+    for fn in sorted(os.listdir(JUDGE_T)):
+        if not (fn.endswith(f'_{c}.png') and fn.startswith(('base_', 'look_'))) or not os.path.exists(os.path.join(old, fn)): continue
+        o, wo, ho = cols(os.path.join(old, fn)); nw, wn, hn = cols(os.path.join(JUDGE_T, fn))
+        cw, rh, top, gap = max(wo, wn), max(ho, hn), 30, 6; n = len(S.AXE)
+        out = Image.new('RGBA', (4 * cw + 3 * gap + 8, top + n * rh), DARK); d = ImageDraw.Draw(out)
+        for j, (h, fr) in enumerate([('S before', o['S']), ('S now', nw['S']), ('N before', o['N']), ('N now', nw['N'])]):
+            x = j * (cw + gap) + (8 if j >= 2 else 0); d.text((x + 4, 16), h, fill=INK)
+            for i, t in enumerate(fr):
+                cell = Image.new('RGBA', (cw, rh), BG); cell.alpha_composite(t, ((cw - t.width) // 2, 0)); out.alpha_composite(cell, (x, top + i * rh))
+        for i, nm in enumerate(S.AXE_NAMES): d.text((4, top + i * rh + 3), f'{i} {nm}', fill=INK)
+        d.text((4, 2), f'{fn[:-4].replace("_", " ")}: round one ({os.path.basename(old)}) against now, facing S and N, 2x', fill=INK)
+        out.save(os.path.join(JUDGE_T, 'old_new_' + fn))
 
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == 'check':
