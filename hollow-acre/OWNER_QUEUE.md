@@ -72,3 +72,9 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   tool (axe, hoe, pickaxe, watering can, rod and the rest) in every upgrade tier, facing and swing frame, plus their icons.
 - Phase 1a bodies, round 2: both read as adults (male 30-45, female 20-30); blocked only by two bugs (fists off the tool
   grip in overhead frames, a pasted face patch in hurt S frame 2). One fix pass, then lock (plateau 5-5.5).
+- "Everything: remember you're also redoing all buildings, animations, tools, items in inventory, weather, backgrounds,
+  skies, particles, rocks, ores, ground, trees, bushes. When I say everything I mean everything." The rebuild list, in full:
+  player bodies, tools, hair, clothes, hats and accessories; chat portraits; ground, grass, rocks, ores, trees, bushes and
+  crops; buildings, interiors and furniture; items and inventory icons; the interface; weather, skies, backgrounds and
+  particles; townsfolk; animals and creatures; gore; every minigame; cutscenes; the No. 9 train. Every animation is redrawn
+  at the new detail with today's frame counts, timing and poses.
