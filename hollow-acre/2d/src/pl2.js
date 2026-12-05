@@ -28,9 +28,39 @@ function pl2Group(w,g){const d=pl2D(),bd=pl2Body(w),k=wdSig(w)+'|'+bd+'|'+g;let 
 // drawn from v2: every layer has the clip (forced: the body has it)
 function pl2Ok(w,c){const d=pl2D(),C=d&&d.clips[c];if(!C||!w)return false;const G=pl2Group(w,C.group);if(!G.hl.length)return false;
   return PL2.force?G.hl.some(x=>x.base&&x.e.clips.includes(c)):G.all&&G.hl.every(x=>x.e.clips.includes(c));}
+// ---- the face on v2 frames (PIPELINE.md 10.3). pl2.json gives each frame's face points: the eye line's middle, each eye's middle
+// and the mouth's (none facing N). While a group's base is composed, the eye boxes and the mouth are found in the base's own pixels
+// around those points (the eyes are drawn in the eye ramp, the mouth in the skin's step 1), as the 2x path reads its face (wdFace2);
+// a frame whose eyes don't show there (a blink, a hand over the face) keeps its points and is drawn shut. From them: the face items'
+// anchor (as wdAnc2 does, onto the 1x face of the same facing), the fear face (fear378.js), the breath. Kept per body, clip, facing
+// and frame (PL2.face); the across and down spacing per body, from the idle frame facing you (PL2.scale).
+PL2.face=new Map();PL2.scale={};PL2.ref={};
+function pl2Feat(a,W2,fx,fy,face,front){const d=pl2D(),FW=d.frame.fw,FH=d.frame.fh,E=new Set(lookRamp(LOOK_BASE.eye).map(wdKey));
+  const ex=face.eyes&&face.eyes.length?face.eyes:[face.eye],xs=ex.map(q=>q[0]);let e2=null,m2=null;
+  const wx0=Math.max(0,Math.floor(Math.min(...xs)-8)),wx1=Math.min(FW-1,Math.ceil(Math.max(...xs)+8)),wy0=Math.max(0,Math.floor(face.eye[1]-7)),wy1=Math.min(FH-1,Math.ceil(face.eye[1]+7));
+  const cols=new Map();let y0=1e9,y1=-1;
+  for(let y=wy0;y<=wy1;y++)for(let x=wx0;x<=wx1;x++){const i=((fy+y)*W2+fx+x)*4;if(a[i+3]&&E.has((a[i]<<16)|(a[i+1]<<8)|a[i+2])){const b=cols.get(x)||[1e9,-1];b[0]=Math.min(b[0],y);b[1]=Math.max(b[1],y);cols.set(x,b);y0=Math.min(y0,y);y1=Math.max(y1,y);}}
+  if(cols.size){const xk=[...cols.keys()].sort((p,q)=>p-q),boxes=[];for(const x of xk){const b=boxes[boxes.length-1],v=cols.get(x);if(b&&x-b.x1<=4){b.x1=x;b.y0=Math.min(b.y0,v[0]);b.y1=Math.max(b.y1,v[1]);}else boxes.push({x0:x,x1:x,y0:v[0],y1:v[1]});}
+    if(!front||boxes.length>=2)e2={x0:xk[0],x1:xk[xk.length-1],y0,y1,boxes};}   // (facing you, both eyes or neither)
+  if(front&&face.mouth){const SK=new Set([wdKey(lookRamp(LOOK_BASE.skin)[1]),wdKey(wdRamp2(LOOK_BASE.skin,'skin')[1])]);let n=0,sy=0,mx0=1e9,mx1=-1;
+    for(let y=Math.max(0,Math.floor(face.mouth[1]-3));y<=Math.min(FH-1,Math.ceil(face.mouth[1]+3));y++)for(let x=Math.max(0,Math.floor(face.mouth[0]-6));x<=Math.min(FW-1,Math.ceil(face.mouth[0]+6));x++){
+      const i=((fy+y)*W2+fx+x)*4;if(a[i+3]&&SK.has((a[i]<<16)|(a[i+1]<<8)|a[i+2])){n++;sy+=y;mx0=Math.min(mx0,x);mx1=Math.max(mx1,x);}}
+    if(n)m2={y:sy/n,x0:mx0,x1:mx1};}
+  return {e2,m2,front,face};}
+// the 1x face of the same facing (the idle frame): its anchor and its eyes and mouth, which the face items are drawn against
+function pl2Ref(bd,dir){const k=bd+'|'+dir;if(PL2.ref[k])return PL2.ref[k];const w=wdCtxW(),BL=w&&wdLayers(w,'').find(L=>L.kind==='base'),r=SPR.farmer&&SPR.farmer.clips&&SPR.farmer.clips.idle&&SPR.farmer.clips.idle[dir];
+  if(!BL||!r)return null;const F=wdFace2(BL,'',r[0])[0];if(!F||!F.e1||!F.B)return null;return PL2.ref[k]={B:F.B,e1:F.e1,m1:F.m1};}
+const pl2Clamp=v=>Math.max(1,Math.min(2,v));
+// the face items' anchor for a v2 frame: [x, y, sx, sy] in the frame (wardrobe378 wdAnc2's form), from the eyes found or, shut, the points
+function pl2Anc(F,R,sc){const [sx,sy0]=sc,e1=R.e1,B=R.B,e2=F.e2,face=F.face;
+  if(e2){const sy=F.m2&&R.m1&&R.m1.y>e1.y0?pl2Clamp((F.m2.y-e2.y0)/(R.m1.y-e1.y0)):sy0;
+    return [F.front?(e2.x0+e2.x1+1)/2-1-sx/2+sx*(B[0]+1-(e1.x0+e1.x1+1)/2):e2.x0-sx*(e1.x0-B[0]),e2.y0-sy*(e1.y0-B[1]),sx,sy];}
+  const ex=F.front?face.eye[0]:((face.eyes&&face.eyes[0])||face.eye)[0],cx1=(e1.x0+e1.x1+1)/2,cy1=(e1.y0+e1.y1+1)/2;
+  return [ex-1-sx*(cx1-.5-B[0]),face.eye[1]-1-sy0*(cy1-.5-B[1]),sx,sy0];}
+const pl2FaceKey=(bd,clip,dir,f)=>bd+'|'+clip+'|'+dir+'|'+f;
 // ---- composing: a look's sheet for one group, built the first time it is wanted (its layer sheets fetched, composed, let go).
 // Each clip's four rows go through wardrobe378's composer (the slot recolouring, the dyes, the hat's cut), split into their
-// four pixel phases as the 2x path does. The face painter's items are left off v2 frames until they have face anchors.
+// four pixel phases as the 2x path does. The face items go on the base (on its v2 anchors, above), under what's drawn over it.
 function pl2Get(who,w,g){const G=pl2Group(w,g);if(!G.hl.length)return null;const key=who+'|'+g,sig=wdSig(w)+pl2Body(w),names=G.hl.map(x=>x.n).join();
   const B=PL2.built.get(key);if(B&&B.sig===sig&&B.names===names)return B.c;
   // (while a changed look is composed, the one before stays: no flash of today's art)
@@ -48,18 +78,31 @@ function pl2Compose(w,g,hl){const d=pl2D(),F=d.frame,nF=d.facings.length,CL=d.gr
   if(F.fw!==WD_FW*2||F.fh!==WD_FH*2||!CL.length)return null;
   const ncol=Math.max(...CL.map(C=>C.n)),nrow=Math.max(...CL.map(C=>C.row+nF)),c=wdCanvas(ncol*F.fw,nrow*F.fh),cg=c.getContext('2d');
   const W=ncol*WD_FW,H=nF*WD_FH,W2=W*2,H2=H*2,scr=wdCanvas(W2,H2),sg=scr.getContext('2d',{willReadFrequently:true});
-  WDH.ctx={w};
-  try{for(const cn of d.groups[g]){const C=d.clips[cn];if(!C)continue;const src=[{},{},{},{}];
+  WDH.ctx={w};const bd=pl2Body(w),items=WDF_ORDER.some(p=>w.it[p]&&WDF[p+':'+w.it[p]]),bi=wdLayers(w,'').findIndex(L=>L.kind==='base');
+  const weave=(A,O,q)=>{const dx=q&1,dy=q>>1;for(let y=0;y<H;y++)for(let X=0;X<W;X++){const i=(y*W+X)*4,j=((y*2+dy)*W2+X*2+dx)*4;O[j]=A[i];O[j+1]=A[i+1];O[j+2]=A[i+2];O[j+3]=A[i+3];}};
+  const unweave=(O,A,q)=>{const dx=q&1,dy=q>>1;for(let y=0;y<H;y++)for(let X=0;X<W;X++){const i=(y*W+X)*4,j=((y*2+dy)*W2+X*2+dx)*4;A[i]=O[j];A[i+1]=O[j+1];A[i+2]=O[j+2];A[i+3]=O[j+3];}};
+  try{for(const cn of d.groups[g]){const C=d.clips[cn];if(!C)continue;const src=[{},{},{},{}];let base=null;
       for(const x of hl){if(!x.e.clips.includes(cn))continue;const im=HD.img[pl2Src(x.e)];if(!im||!im.width)continue;
         sg.clearRect(0,0,W2,H2);for(let i=0;i<nF;i++)pl2Row(sg,im,x.e,C.row+i,C.n,F.fw,F.fh,0,i*F.fh);
-        const s=sg.getImageData(0,0,W2,H2).data;
+        const s=sg.getImageData(0,0,W2,H2).data;if(x.base)base=s.slice();
         for(let q=0;q<4;q++){const dx=q&1,dy=q>>1,o=new Uint8ClampedArray(W*H*4);
           for(let y=0;y<H;y++)for(let X=0;X<W;X++){const i=((y*2+dy)*W2+X*2+dx)*4,j=(y*W+X)*4;o[j]=s[i];o[j+1]=s[i+1];o[j+2]=s[i+2];o[j+3]=s[i+3];}
           src[q][x.name]={im:{width:W,height:H,__px:o},sx:0,sy:0};}}
       for(let i=0;i<nF;i++)WD_ROWDIR[PL2_R0+i]=d.facings[i];
+      // the face read from the base, frame by frame, around its points
+      if(base)for(let i=0;i<nF;i++){const dir=d.facings[i];for(let f=0;f<C.n;f++){const pt=pl2Pt(bd,cn,dir,f),face=pt&&pt.face;if(!face||!face.eye)continue;
+          const Fe=pl2Feat(base,W2,f*F.fw,i*F.fh,face,dir==='S');PL2.face.set(pl2FaceKey(bd,cn,dir,f),Fe);
+          if(cn==='idle'&&dir==='S'&&f===0&&Fe.e2){const R=pl2Ref(bd,'S');if(R){const e1=R.e1,e2=Fe.e2;PL2.scale[bd]=[pl2Clamp((e2.x1-e2.x0+1)/(e1.x1-e1.x0+1)),Fe.m2&&R.m1?pl2Clamp((Fe.m2.y-e2.y0)/Math.max(1,R.m1.y-e1.y0)):2];}}}}
       const out=new ImageData(W2,H2);
-      for(let q=0;q<4;q++){const A=new Uint8ClampedArray(W*H*4),dx=q&1,dy=q>>1;wdComposeRows(w,'',PL2_R0,PL2_R0+nF,A,null,{w:W,src:src[q],noFace:true,v2:true});
-        for(let y=0;y<H;y++)for(let X=0;X<W;X++){const i=(y*W+X)*4,j=((y*2+dy)*W2+X*2+dx)*4;out.data[j]=A[i];out.data[j+1]=A[i+1];out.data[j+2]=A[i+2];out.data[j+3]=A[i+3];}}
+      if(items&&base&&bi>=0){
+        // the body and what lies under it; the face painted on it at 2x on its v2 anchors; then the rest over it
+        const A4=[0,1,2,3].map(()=>new Uint8ClampedArray(W*H*4));
+        for(let q=0;q<4;q++){wdComposeRows(w,'',PL2_R0,PL2_R0+nF,A4[q],null,{w:W,src:src[q],noFace:true,v2:true,lay:(L,li)=>li<=bi});weave(A4[q],out.data,q);}
+        const sc=PL2.scale[bd]||[2,2],at=(row,col)=>{const dir=d.facings[row-PL2_R0],Fe=col<C.n&&PL2.face.get(pl2FaceKey(bd,cn,dir,col)),R=Fe&&pl2Ref(bd,dir);return Fe&&R?{Fe,R}:null;};
+        WD.facePass(w,'',PL2_R0,PL2_R0+nF,base,out.data,W2,0,{k:2,v2:true,a1:(row,col)=>{const q=at(row,col);return q?[q.R.B[0],q.R.B[1],q.Fe.e2?0:1,q.R.B[3]]:null;},
+          anc:(row,col)=>{const q=at(row,col);return q?pl2Anc(q.Fe,q.R,sc):null;}});
+        for(let q=0;q<4;q++){unweave(out.data,A4[q],q);wdComposeRows(w,'',PL2_R0,PL2_R0+nF,A4[q],null,{w:W,src:src[q],noFace:true,v2:true,lay:(L,li)=>li>bi});weave(A4[q],out.data,q);}}
+      else for(let q=0;q<4;q++){const A=new Uint8ClampedArray(W*H*4);wdComposeRows(w,'',PL2_R0,PL2_R0+nF,A,null,{w:W,src:src[q],noFace:true,v2:true});weave(A,out.data,q);}
       cg.putImageData(out,0,C.row*F.fh);}}
   finally{WDH.ctx=null;}
   return c;}
@@ -81,6 +124,12 @@ function pl2ToolPart(c,fi,f,part,X,Y){const d=pl2D(),T=d.tool,r=(part==='front'?
   ctx2.drawImage(c,f*T.fw,r*T.fh,T.fw,T.fh,Math.round(X-T.ax/2),Math.round(Y-T.ay/2),T.fw/2,T.fh/2);}
 // the data's points for a frame (hands, grip, tip, depth), in the body frame's pixels
 function pl2Pt(bd,clip,dir,f){const d=pl2D(),P_=d&&d.points&&d.points[bd],L=P_&&P_[clip]&&P_[clip][dir];return L&&L[f]||null;}
+// the one-handed strike carries every weapon: a frame's "tips" {weapon:[x,y]} and "depths" {weapon:part} give each its own business end
+// and the part its art is in (the club keeps "tip" and "depth"). A weapon's own tip is where its hit lands (PL2.tip); its own depth
+// says which of its sheet's parts to draw. Frames without them read as before: the tool's tip, and both parts drawn.
+function pl2TipOf(pt,kind){return pt?(kind&&pt.tips&&pt.tips[kind])||pt.tip||null:null;}
+function pl2Parts(pt,kind){const dp=kind&&pt&&pt.depths&&pt.depths[kind]!=null?pt.depths[kind]:null;if(dp==null)return {back:true,front:true};
+  return {back:dp==='back'||dp==='both',front:dp==='front'||dp==='both'};}
 // the engine's drawSpr hands a v2 pose here: {clip,f,c (the composed sheet)}; false draws today's art
 function pl2Blit(p,x,y,dir,o){if(o.ctx&&o.ctx!==ctx2)return false;const d=pl2D(),C=d&&p&&p.c&&d.clips[p.clip];if(!C)return false;const fi=d.facings.indexOf(dir),F=d.frame;if(fi<0)return false;
   if(o.alpha!==undefined)ctx2.globalAlpha=o.alpha;
@@ -135,17 +184,17 @@ function pl2WaterTo(bd,dir,ox,oy,x,z,tg){const d=pl2D(),q=d.target&&d.target.can
 // the tool's front part; facing S, W or E with something to land on, the front part waits until that thing is drawn.
 function pl2DrawPlayer(X,Y,t,nm,clip1,f1){PL2.hand=null;PL2.front=null;PL2.cur=null;PL2.skip=null;let p=null;try{p=pl2PlayerPose();}catch(e){}
   const d=pl2D(),C=p&&d.clips[p.clip],fi=p?d.facings.indexOf(p.dir):-1;if(!C||fi<0){PL2.skip=nm;return false;}   /* (today's draw follows: it stays today's, whole) */const bd=pl2Body(S.look.w),pt=pl2Pt(bd,p.clip,p.dir,p.f),F=d.frame;
-  const ox=Math.round(X-F.ax/2),oy=Math.round(Y-F.ay/2),at=q=>[ox+q[0]/2,oy+q[1]/2],tip=pt&&pt.tip?at(pt.tip):null;
-  PL2.cur=p;PL2.hand={fr:FRAME_NO,X,Y,dir:p.dir,h:pt&&pt.hand?pt.hand.map(at):null,F};
+  const ox=Math.round(X-F.ax/2),oy=Math.round(Y-F.ay/2),at=q=>[ox+q[0]/2,oy+q[1]/2],tq=pl2TipOf(pt,p.kind),tip=tq?at(tq):null,parts=pl2Parts(pt,p.kind);
+  PL2.cur=p;PL2.hand={fr:FRAME_NO,X,Y,dir:p.dir,h:pt&&pt.hand?pt.hand.map(at):null,F};PL2.tip={fr:FRAME_NO,at:tip,kind:p.kind||p.clip,f:p.f};
   const tr=PL2.trace,a=P.anim,A=a&&a.pl2&&a.pl2.v2?a.pl2:null,tool=p.T&&!window.NO_TOOL_DRAW;
   if(PL2.log){PL2.log.push({fno:FRAME_NO,clip:p.clip,f:p.f,dir:p.dir,k:a?a.t/a.dur:null,fired:a?!!a.fired:null});if(PL2.log.length>400)PL2.log.shift();}
   const pour=p.clip==='can'&&tip&&(C.pour||[1,2,3]).includes(p.f),wto=pour?pl2WaterTo(bd,p.dir,ox,oy,P.x,P.z,a&&a.tgt):null,wt=t+p.f*.15;
-  if(tool){pl2ToolPart(p.T,fi,p.f,'back',X,Y);tr&&tr.push('tool-back');if(pour&&p.dir==='N')waterStream(ctx2,tip,wto,wt);}
+  if(tool&&parts.back){pl2ToolPart(p.T,fi,p.f,'back',X,Y);tr&&tr.push('tool-back');if(pour&&p.dir==='N')waterStream(ctx2,tip,wto,wt);}
   grabSet(X,Y,f1|0,false);plantFx(X,Y,f1|0,false);
   drawSpr(nm,X,Y,clip1,p.dir,f1||0,{pl2:p});tr&&tr.push('body');
   grabSet(X,Y,f1|0,true);plantFx(X,Y,f1|0,true);
   if(typeof lanternDraw==='function')pl2Hip(()=>lanternDraw(ctx2,p.clip==='hurt'?'hurt':p.clip==='sit'?'sit':clip1,t));
-  if(tool){const front=()=>{pl2ToolPart(p.T,fi,p.f,'front',X,Y);tr&&tr.push('tool-front');if(pour&&p.dir!=='N')waterStream(ctx2,tip,wto,wt);};
+  if(tool&&parts.front){const front=()=>{pl2ToolPart(p.T,fi,p.f,'front',X,Y);tr&&tr.push('tool-front');if(pour&&p.dir!=='N')waterStream(ctx2,tip,wto,wt);};
     if(A&&A.tg&&p.dir!=='N')PL2.front={fr:FRAME_NO,fn:front};else front();}
   fishDraw(ctx2,p.clip==='rod'?tip:null,X,Y,t);
   return true;}
@@ -161,6 +210,12 @@ function pl2Hip(fn){const h=PL2.hand;if(!h||!h.h||h.fr<FRAME_NO-1||h.dir!==P.dir
 {const _lp=lanternPos;lanternPos=function(){return pl2Hip(()=>_lp.apply(this,arguments));};}
 // for the gore and anything else that pins something to the body: a v2 pose that isn't standing, walking or sitting
 function pl2Busy(){const p=PL2.cur,h=PL2.hand;return !!(p&&h&&h.fr>=FRAME_NO-1&&!/^(idle|walk|run|sit)$/.test(p.clip));}
+// the gore wound on a v2 frame (gore.js): how far the gash, drawn for today's frame around (X-0.5, Y-16) game pixels, moves to sit on
+// this frame's torso.wound (pl2.json; on the back facing N), so it rides the body's bob, bend and swing. null: not drawn from v2 this
+// frame; false: a v2 frame with no wound point (then no wound, as before)
+function pl2Wound(){const p=PL2.cur,h=PL2.hand;if(!p||!h||h.fr<FRAME_NO-1)return null;const d=pl2D();if(!d)return null;
+  const pt=pl2Pt(pl2Body(S.look.w),p.clip,p.dir,p.f),q=pt&&pt.torso&&pt.torso.wound;if(!q)return false;const F=d.frame,fl=p.dir==='W'?-1:1;
+  return [(q[0]-F.ax)/2+.5*fl,(q[1]-F.ay)/2+16];}
 // ---- the front part after the target, and the target's jolt (main.js draws an object o.jolt2 px lower)
 {const _ld=lifeDrawables;lifeDrawables=function(D,t){_ld.apply(this,arguments);try{const a=P.anim,A=a&&a.pl2&&a.pl2.v2?a.pl2:null,d=pl2D();
     const o=A&&A.tg&&A.tg.o,C=d&&A&&d.clips[A.clip];if(PL2.jolted&&PL2.jolted!==o){PL2.jolted.jolt2=0;PL2.jolted=null;}
@@ -198,13 +253,13 @@ function pl2DrawPeer(X,Y,x,z,look,dir,clip,t,label,alpha,rs){const d=pl2D();if(!
   else{c2='idle';f2=d.clips.idle?pl2Loop(d.clips.idle,now/1000+String(label||'').length*.37):0;}
   const C=d.clips[c2],fi=d.facings.indexOf(dir);if(!C||fi<0||!pl2Ok(w,c2))return false;const c=pl2Get(nm,w,C.group);if(!c)return false;
   const bd=pl2Body(w);let T=null;if(C.tool&&alpha==null){T=pl2Tool(kind,bd,pl2Grade(kind));if(!T&&!PL2.force)return false;}
-  const f=Math.max(0,Math.min(C.n-1,f2|0)),pt=pl2Pt(bd,c2,dir,f),F=d.frame,ox=Math.round(X-F.ax/2),oy=Math.round(Y-F.ay/2),tip=pt&&pt.tip?[ox+pt.tip[0]/2,oy+pt.tip[1]/2]:null;
+  const f=Math.max(0,Math.min(C.n-1,f2|0)),pt=pl2Pt(bd,c2,dir,f),F=d.frame,ox=Math.round(X-F.ax/2),oy=Math.round(Y-F.ay/2),tq=pl2TipOf(pt,kind),tip=tq?[ox+tq[0]/2,oy+tq[1]/2]:null,parts=pl2Parts(pt,kind);
   const one={walk:['walk',f+1],run:['run',1+Math.floor(f*8/C.n)],idle:['idle',f],sit:['sit',f],reach:['slash',f]}[c2]||['idle',0];
   if(typeof footShadow==='function')footShadow([nm,one[0],dir,one[1]],X,Y);else shadow(X,Y,9);
   const pour=c2==='can'&&tip&&(C.pour||[1,2,3]).includes(f),wto=pour?pl2WaterTo(bd,dir,ox,oy,x,z,null):null;
-  if(T){pl2ToolPart(T,fi,f,'back',X,Y);if(pour&&dir==='N')waterStream(ctx2,tip,wto,t);}
+  if(T&&parts.back){pl2ToolPart(T,fi,f,'back',X,Y);if(pour&&dir==='N')waterStream(ctx2,tip,wto,t);}
   drawSpr(nm,X,Y,one[0],dir,one[1],Object.assign({pl2:{clip:c2,f,c}},alpha!=null?{alpha}:{}));
-  if(T){pl2ToolPart(T,fi,f,'front',X,Y);if(pour&&dir!=='N')waterStream(ctx2,tip,wto,t);}
+  if(T&&parts.front){pl2ToolPart(T,fi,f,'front',X,Y);if(pour&&dir!=='N')waterStream(ctx2,tip,wto,t);}
   return true;}
 {const _ps=peerStep;peerStep=function(p,dt){const r=_ps.apply(this,arguments);try{const q=p.presence,d=pl2D();r.r2=typeof q.r2==='number'?q.r2:-1;
     if(r.anim&&q.an&&q.an.k2&&!r.anim.k2)r.anim.k2=String(q.an.k2);

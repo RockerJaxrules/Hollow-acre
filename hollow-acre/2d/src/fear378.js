@@ -210,6 +210,24 @@ function fearSprFace2(nm,row,f,dir,st){const h=HD.spr[nm],im=h&&HD.img[h.src],r2
   fearPaint2(fearPx(d.data,W,H,X0,Y0,fearSkinSet(S.look.w)),F,st,!!(A[2]&1),[X0,Y0,W,H]);let diff=0;for(let i=0;i<before.length;i++)if(before[i]!==d.data[i]){diff=1;break;}
   if(!diff)c=null;else{c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').putImageData(d,0,0);c.x0=X0;c.y0=Y0;c.k2=1;}
   if(FEAR.cache2.size>400)FEAR.cache2.clear();FEAR.cache2.set(key,c);return c;}
+// the fear face on a player sheet v2 frame: the same painter, on the composed v2 frame (p.c, pl2.js), around the face found in it while it
+// was composed (PL2.face: the eye boxes and the mouth near pl2.json's face points). A frame drawn shut has only the points: its eyes
+// are taken as small boxes there (the brows still lift and the mouth still opens). Its skin is the v2 skin ramp's.
+function fearV2Face(p,dir){if(typeof PL2==='undefined'||!PL2.face)return null;return PL2.face.get(pl2FaceKey(pl2Body(S.look.w),p.clip,dir,p.f))||null;}
+function fearSprFaceV2(p,dir,st){const d=typeof pl2D==='function'&&pl2D();if(!d||!p||!p.c)return null;const C=d.clips[p.clip],fi=d.facings.indexOf(dir);if(!C||fi<0)return null;
+  const Fe=fearV2Face(p,dir);if(!Fe)return null;let e=Fe.e2;const shut=!e;
+  if(!e){const pts=Fe.front?(Fe.face.eyes||[]):[(Fe.face.eyes&&Fe.face.eyes[0])||Fe.face.eye];if(!pts.length)return null;
+    const boxes=pts.map(q=>({x0:Math.round(q[0])-2,x1:Math.round(q[0])+1,y0:Math.round(q[1])-1,y1:Math.round(q[1])}));
+    e={x0:Math.min(...boxes.map(b=>b.x0)),x1:Math.max(...boxes.map(b=>b.x1)),y0:Math.min(...boxes.map(b=>b.y0)),y1:Math.max(...boxes.map(b=>b.y1)),boxes};}
+  if(FEAR.sheetV2!==p.c){FEAR.sheetV2=p.c;FEAR.cacheV2=new Map();}
+  const key=p.clip+'|'+fi+'|'+p.f+'|'+st.tier+'|'+(st.tear?1:0)+'|'+(st.sweat?1:0);let c=FEAR.cacheV2.get(key);if(c!==undefined)return c;
+  const FW=d.frame.fw,FH=d.frame.fh,W=52,H=34,X0=Math.max(0,Math.min(FW-W,Math.round((e.x0+e.x1)/2)-26)),Y0=Math.max(0,Math.min(FH-H,e.y0-14));
+  let sc=FEAR.rd2;if(!sc){sc=FEAR.rd2=document.createElement('canvas');sc.width=W;sc.height=H;FEAR.rdg2=sc.getContext('2d',{willReadFrequently:true});}
+  FEAR.rdg2.clearRect(0,0,W,H);FEAR.rdg2.drawImage(p.c,p.f*FW+X0,(C.row+fi)*FH+Y0,W,H,0,0,W,H);const dd=FEAR.rdg2.getImageData(0,0,W,H),before=dd.data.slice();
+  const skin=new Set();try{const R2=wdRamp2(wdColD(S.look.w,'skin'),'skin');for(let i=1;i<R2.length;i++)skin.add((R2[i][0]<<16)|(R2[i][1]<<8)|R2[i][2]);}catch(x){}
+  fearPaint2(fearPx(dd.data,W,H,X0,Y0,skin),{e2:e,m2:Fe.m2,front:Fe.front},st,shut,[X0,Y0,W,H]);let diff=0;for(let i=0;i<before.length;i++)if(before[i]!==dd.data[i]){diff=1;break;}
+  if(!diff)c=null;else{c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').putImageData(dd,0,0);c.x0=X0;c.y0=Y0;c.k2=1;}
+  if(FEAR.cacheV2.size>400)FEAR.cacheV2.clear();FEAR.cacheV2.set(key,c);return c;}
 function fearPaint2(px,F,st,shut,reg){const t=st.tier;if(t<1)return;const e=F.e2,top=e.y0;
   const isSk=c=>c&&c[3]>0&&px.skin.has((c[0]<<16)|(c[1]<<8)|c[2]),lum=c=>.299*c[0]+.587*c[1]+.114*c[2];
   const WH=[...FEAR_WHITE,255],TEAR=[...FEAR_TEAR,255],MOUTH=[...FEAR_MOUTH,255],TEETH=[234,228,214,255];
@@ -240,12 +258,15 @@ function fearPaint2(px,F,st,shut,reg){const t=st.tier;if(t<1)return;const e=F.e2
   // a look over the shoulder when you've stood still a while
   if(idle&&t>=2){FEAR.overT=(FEAR.overT||0)-dt;if(FEAR.overT<=0){FEAR.overT=5+rand()*5;FEAR.over=.7;}if(FEAR.over>0){FEAR.over-=dt;d2=dir==='S'?(FEAR.overSide||(FEAR.overSide=rand()<.5?'E':'W')):'S';}else FEAR.overSide=null;}
   const r=_ds.call(this,name,x+dx,y+dy,clip,d2,frame,o);
-  try{if(d2!=='N'&&S.look&&S.look.w&&!(o&&o.pl2)){const m=SPR[name]   /* (a v2 frame has no face anchors yet: no fear face on it, pl2.js) */,c0=m.clips[clip]||m.clips.idle,rr=c0&&(c0[d2]||c0.S);if(rr){const row=rr[0],f=((frame|0)%rr[1]);
-      const st={tier:t,glance:t===1?FEAR.glance:0,tear:t>=4&&FEAR.tearT>2.2,sweat:t===3};const hd2=typeof HD!=='undefined'&&HD.k>1&&HD.spr[name]&&HD.spr[name].rowmap&&HD.spr[name].rowmap[row]!==undefined;   /* a 2x frame: the 1x face patch would land doubled on the chest, so it gets the 2x fear face (fearSprFace2) */
-      const c=hd2?fearSprFace2(name,row,f,d2,st):fearSprFace(name,row,f,d2,st);
+  // (a player sheet v2 frame, o.pl2: its own fear face, on the face found in it while composing (pl2.js's face points), fearSprFaceV2)
+  try{const pv=o&&o.pl2;if(d2!=='N'&&S.look&&S.look.w){const m=SPR[name],c0=m.clips[clip]||m.clips.idle,rr=c0&&(c0[d2]||c0.S);if(rr||pv){const row=rr?rr[0]:-1,f=rr?((frame|0)%rr[1]):0;
+      const st={tier:t,glance:t===1?FEAR.glance:0,tear:t>=4&&FEAR.tearT>2.2,sweat:t===3};const hd2=!pv&&typeof HD!=='undefined'&&HD.k>1&&HD.spr[name]&&HD.spr[name].rowmap&&HD.spr[name].rowmap[row]!==undefined;   /* a 2x frame: the 1x face patch would land doubled on the chest, so it gets the 2x fear face (fearSprFace2) */
+      const c=pv?fearSprFaceV2(pv,d2,st):hd2?fearSprFace2(name,row,f,d2,st):fearSprFace(name,row,f,d2,st);
       if(c){const g=ctx2,X=Math.round(x+dx-m.ax),Y=Math.round(y+dy-m.ay);if(c.k2)g.drawImage(c,X+c.x0/2,Y+c.y0/2,c.width/2,c.height/2);else g.drawImage(c,X+c.x0,Y+c.y0);}
       // breath in the cold air
-      if(t>=3&&typeof isNight==='function'&&isNight()&&!S.room){if(!FEAR.breathAt||now-FEAR.breathAt>2.3){FEAR.breathAt=now;const A=wdAnchor('',row,f);if(A)FEAR.puffs.push({t:0,x:Math.round(x+dx-m.ax)+A[0]+(d2==='E'?6:d2==='W'?-6:0),y:Math.round(y+dy-m.ay)+A[1]+7-(hd2?9:0)});}
+      if(t>=3&&typeof isNight==='function'&&isNight()&&!S.room){if(!FEAR.breathAt||now-FEAR.breathAt>2.3){FEAR.breathAt=now;const X=Math.round(x+dx-m.ax),Y=Math.round(y+dy-m.ay),sd=d2==='E'?6:d2==='W'?-6:0;
+          if(pv){const Fe=fearV2Face(pv,d2),q=Fe&&(Fe.face.mouth||Fe.face.eye);if(q)FEAR.puffs.push({t:0,x:X+Math.round(q[0]/2)+sd,y:Y+Math.round(q[1]/2)+(Fe.face.mouth?1:4)});}
+          else{const A=wdAnchor('',row,f);if(A)FEAR.puffs.push({t:0,x:X+A[0]+sd,y:Y+A[1]+7-(hd2?9:0)});}}
         for(let i=FEAR.puffs.length-1;i>=0;i--){const p=FEAR.puffs[i];p.t+=dt;if(p.t>.9){FEAR.puffs.splice(i,1);continue;}const g=ctx2;g.globalAlpha=.45*(1-p.t/.9);g.fillStyle='#dfe6ee';
           g.fillRect(p.x-1,Math.round(p.y-p.t*6),2,1);g.fillRect(p.x+(p.t>.4?1:0),Math.round(p.y-1-p.t*7),1,1);g.globalAlpha=1;}}}}}catch(e){}
   return r;};}

@@ -8,6 +8,9 @@
      on, and the stump 1 px down on the jolt frame only;
    - the fallback: a look with a layer that has no v2 sheet is drawn as today; ?pl2=1 draws it from v2 without that layer;
      while the v2 sheets load, today's art; without ?hd=1 nothing changes; a friend in v2;
+   - the face on v2 frames, with the real sheets (forced): the eyes and mouth found around pl2.json's face points (a blink drawn
+     shut), the face items painted on the face only (never facing N, never off the body), the fear face on a v2 frame, the gore
+     wound on the frame's torso point; each weapon's own tip and depth on the strike ("tips", "depths"; the club keeps "tip");
    - no page errors.
    Usage: node test_pl2.js <url of the build> [outdir for screenshots]      PASS/FAIL per check; exit code 1 on any FAIL. */
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');const os=require('os');const {execFileSync}=require('child_process');
@@ -149,4 +152,31 @@ const SWING=`async function swing(clip,dur,pre){for(let i=0;i<40;i++){while(P.an
   await Off.pg.waitForTimeout(800);const off2=await Off.ev(`JSON.stringify({cur:__pl2.cur(),built:__pl2.built().length})`);
   ok('without ?hd=1: no v2 data, swings timed as today, nothing composed',!r.on&&r.pl2&&r.anim&&JSON.parse(off2).built===0&&!JSON.parse(off2).cur,[r,off2]);
   ok('no page errors (flag off)',Off.errs.length===0,Off.errs.slice(0,3));await Off.ctx.close();
+  // ---- the face on v2 frames: the real sheets, forced (the stub has no face)
+  {const Fc=await open(b,'hd=1&pl2=1');const BUILT=`(()=>{const B=PL2.built.get('farmer|move');return !!B&&B.sig===wdSig(S.look.w)+pl2Body(S.look.w);})()`;
+    // the idle sheet's pixels, facing S, W, N, E (rgba), for a look
+    const IDLE=`(()=>{const B=PL2.built.get('farmer|move'),d=pl2D(),C=d.clips.idle;return Array.from(B.c.getContext('2d').getImageData(0,C.row*128,C.n*96,4*128).data);})()`;
+    ok('v2 face: the move group is composed from the real sheets',await until(Fc.ev,BUILT,60000));
+    r=JSON.parse(await Fc.ev(`(()=>{const d=pl2D(),bd=pl2Body(S.look.w),C=d.clips.idle,out={};for(const dir of d.facings){out[dir]=[];for(let f=0;f<C.n;f++){const F=PL2.face.get(pl2FaceKey(bd,'idle',dir,f));
+      out[dir].push(F?[F.e2?F.e2.boxes.length:0,!!F.m2]:null);}}out.blink=C.blink;return JSON.stringify(out);})()`));
+    const S0=r.S||[],bl=r.blink;
+    ok('v2 face: both eyes and the mouth found facing you; one eye side on; none facing N; the blink frame drawn shut',S0.every((v,f)=>v&&(f===bl?v[0]===0:v[0]===2&&v[1]))&&(r.E||[]).every(v=>v&&(v[0]===1||v[0]===0))&&(r.W||[]).every(v=>v&&(v[0]===1||v[0]===0))&&(r.N||[]).every(v=>v===null),r);
+    const plain=JSON.parse(await Fc.ev(`JSON.stringify(${IDLE})`));
+    await Fc.ev(`(()=>{const w=S.look.w;w.it.brows='arched';w.it.lips='full';w.it.eyes='long';w.c=w.c||{};w.c.lip='#c0283c';applyLook();return 1;})()`);await until(Fc.ev,BUILT,60000);
+    const it=JSON.parse(await Fc.ev(`JSON.stringify(${IDLE})`));const n=Math.min(plain.length,it.length),W=r.S.length*96,diff={S:0,W:0,N:0,E:0},air=[0];
+    for(let i=0;i<n;i+=4){if(plain[i]===it[i]&&plain[i+1]===it[i+1]&&plain[i+2]===it[i+2]&&plain[i+3]===it[i+3])continue;const y=Math.floor(i/4/W),dir=['S','W','N','E'][Math.floor(y/128)];diff[dir]++;if(!plain[i+3])air[0]++;}
+    ok('v2 face: brows, lashes and lipstick painted on the face facing you and side on, nothing facing N, nothing off the body',diff.S>40&&diff.W>4&&diff.E>4&&diff.N===0&&air[0]===0,{diff,air:air[0]});
+    // the fear face on a v2 frame, at the top of the fear
+    r=JSON.parse(await Fc.ev(`(()=>{const B=PL2.built.get('farmer|move');const p={clip:'idle',f:0,c:B.c},st=t=>({tier:t,glance:0,tear:t>=4,sweat:t===3});
+      const c4=fearSprFaceV2(p,'S',st(4)),c0=fearSprFaceV2(p,'S',st(0)),cn=fearSprFaceV2(p,'N',st(4));return JSON.stringify({t4:!!c4&&c4.k2===1&&c4.width===52,t0:c0===null,n:cn===null});})()`));
+    ok('v2 face: the fear face is painted on a v2 frame at the top of the fear, nothing at none, nothing facing N',r.t4&&r.t0&&r.n,r);
+    // the wound rides the frame's torso point (pl2Wound: the gash's move from today's place)
+    r=JSON.parse(await Fc.ev(`(()=>{const d=pl2D(),bd=pl2Body(S.look.w),q=pl2Pt(bd,'idle','S',0).torso.wound;PL2.cur={clip:'idle',f:0,dir:'S'};PL2.hand={fr:FRAME_NO};const v=pl2Wound();
+      PL2.cur={clip:'idle',f:0,dir:'N'};const vn=pl2Wound();return JSON.stringify({q,v,vn});})()`));
+    ok('v2 face: the gore wound sits on the frame\'s torso point (a few pixels from today\'s place), facing N too',Array.isArray(r.v)&&Math.abs(r.v[0])<8&&Math.abs(r.v[1])<10&&Array.isArray(r.vn),r);
+    // each weapon's own tip and depth (the one-handed batch's strike), the club on "tip"
+    r=JSON.parse(await Fc.ev(`(()=>{const pt={tip:[10,20],depth:'both',tips:{sickle:[30,40],blade:[50,60]},depths:{sickle:'back',blade:'front',machete:''}};
+      return JSON.stringify({club:pl2TipOf(pt,'club'),sickle:pl2TipOf(pt,'sickle'),none:pl2TipOf(null,'club'),pc:pl2Parts(pt,'club'),ps:pl2Parts(pt,'sickle'),pb:pl2Parts(pt,'blade'),pm:pl2Parts(pt,'machete'),old:pl2Parts({tip:[1,1],depth:'back'},'axe')});})()`));
+    ok('a weapon\'s own tip and depth on the strike; the club and today\'s tools as before',JSON.stringify(r.club)==='[10,20]'&&JSON.stringify(r.sickle)==='[30,40]'&&r.none===null&&r.pc.back&&r.pc.front&&r.ps.back&&!r.ps.front&&!r.pb.back&&r.pb.front&&!r.pm.back&&!r.pm.front&&r.old.back&&r.old.front,r);
+    ok('no page errors (v2 face)',Fc.errs.length===0,Fc.errs.slice(0,3));await Fc.ctx.close();}
   await b.close();fs.rmSync(STUB,{recursive:true,force:true});console.log(fails?`${fails} FAILED`:'ALL PASS');process.exit(fails?1:0);})();
