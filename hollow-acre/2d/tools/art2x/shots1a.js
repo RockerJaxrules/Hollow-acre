@@ -39,6 +39,15 @@ const grid = (name, clip, dirs, n, bg) => `(()=>{S.paused=true;const k=HD.k,m=SP
     const ok = await D.ev(`!!SPR['farmer_${t}']`);
     if (ok) save(`tool_${t}.png`, await D.ev(grid('farmer_' + t, 'thrust', ['N', 'W', 'S', 'E'], 8, '#4e4a34')));
   }
+  // every upgrade grade: the W swing and the toolbar icon (the can's grade follows its capacity, the rod's its level)
+  const tiers = {axe: 3, pick: 3, hoe: 4, can: 4, rod: 4};
+  for (const t in tiers) for (let lv = 1; lv <= tiers[t]; lv++) {
+    const set = t === 'can' ? `S.waterMax=${[10, 20, 30, 40][lv - 1]};` : t === 'rod' ? `S.rod=${lv};` : t === 'hoe' ? `S.hoe=${lv};S.tools=S.tools||{};S.tools.hoe=${lv};` : `S.tools=S.tools||{};S.tools.${t}=${lv};`;
+    await D.ev(`(()=>{${set}for(const k in GRADE_ICON)delete GRADE_ICON[k];return 1;})()`);
+    save(`grade_${t}_${lv}.png`, await D.ev(grid('farmer_' + t, 'thrust', ['W', 'S'], 8, '#4e4a34')));
+    save(`icon_${t}_${lv}.png`, await D.ev(`iconOf('${t}')`));
+  }
+  await D.ev(`(()=>{S.tools={};S.hoe=1;S.rod=1;S.waterMax=10;for(const k in GRADE_ICON)delete GRADE_ICON[k];return 1;})()`);
   // recolouring: a darker skin from the character maker
   await D.ev(`(()=>{S.look.w.c.skin='#8a5434';applyLook();return 1;})()`); await D.pg.waitForTimeout(500);
   save('body_skin_dark_idle.png', await D.ev(grid('farmer', 'idle', ['N', 'W', 'S', 'E'], 4, '#4e4a34')));

@@ -1,4 +1,49 @@
 {
+ "icon32_axe": {
+  "fh": 64,
+  "fw": 64,
+  "rows": [
+   0
+  ],
+  "scale": 2,
+  "src": "spr/hd/icon32_axe.png"
+ },
+ "icon32_can": {
+  "fh": 64,
+  "fw": 64,
+  "rows": [
+   0
+  ],
+  "scale": 2,
+  "src": "spr/hd/icon32_can.png"
+ },
+ "icon32_hoe": {
+  "fh": 64,
+  "fw": 64,
+  "rows": [
+   0
+  ],
+  "scale": 2,
+  "src": "spr/hd/icon32_hoe.png"
+ },
+ "icon32_pick": {
+  "fh": 64,
+  "fw": 64,
+  "rows": [
+   0
+  ],
+  "scale": 2,
+  "src": "spr/hd/icon32_pick.png"
+ },
+ "icon32_rod": {
+  "fh": 64,
+  "fw": 64,
+  "rows": [
+   0
+  ],
+  "scale": 2,
+  "src": "spr/hd/icon32_rod.png"
+ },
  "pl_base": {
   "fh": 128,
   "fw": 96,

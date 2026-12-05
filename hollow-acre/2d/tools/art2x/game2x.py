@@ -69,7 +69,7 @@ HEAD_S = {   # profiles facing left: a brow, a nose 3 px out, lips, a chin forwa
           (51.6, 63.6), (46.6, 64.6), (42.6, 65.2), (40.4, 64.8), (39.0, 63.4), (38.6, 61.6), (38.4, 60.2), (37.6, 59.0), (38.2, 58.0),
           (37.2, 57.2), (37.4, 56.0), (34.8, 55.6), (33.8, 54.2), (35.0, 52.4), (36.4, 50.6), (37.0, 49.0), (36.4, 46.6), (37.0, 43.0),
           (39.6, 38.2), (43.4, 34.6)]}
-ARM = {'f': dict(sh_x=13.8, r=(3.0, 2.6), L1=14.8, L2=12.8), 'm': dict(sh_x=15.8, r=(3.5, 3.0), L1=15.2, L2=13.2)}
+ARM = {'f': dict(sh_x=14.6, r=(3.0, 2.6), L1=14.8, L2=12.8, hand=(3.0, 3.5)), 'm': dict(sh_x=16.2, r=(3.5, 3.1), L1=15.2, L2=13.2, hand=(3.4, 3.8))}
 LEG = {'f': dict(x=6.4, thigh=5.8, shin=4.6, L1=14.2, L2=13.9), 'm': dict(x=6.8, thigh=6.0, shin=4.9, L1=14.2, L2=13.9)}
 HIP_Y = 87.5
 REF = {}   # 1x idle reference per facing (frame 0 of the idle rows)
@@ -262,7 +262,7 @@ def build(body, fac, P, ref, tool_row=False, hands_only=False):
             if G is not None:   # the tool's grip for this frame: the near hand on it, the far hand a little up the haft
                 gx, gy, ang = 2 * G[0] + 1, 2 * G[1] + 1, np.radians(G[2])
                 T = (gx, gy) if which == 'near' else (gx + 3.6 * np.cos(ang), gy + 3.6 * np.sin(ang))
-                arm(F, S0, T, ar, z if not G[4] or which == 'near' else 15, shf, elbow=fwd, side=True, name=which, tool=True)
+                arm(F, S0, T, ar, z if not G[4] or which == 'near' else 15, shf, elbow=fwd, side=True, name=which, tool=True, sgn=0)
                 continue
             if tg[which] is None:
                 T = (S0[0] + (0.6 if not mir else -0.6), S0[1] + ar['L1'] + ar['L2'] + 2.6)
@@ -315,19 +315,34 @@ def arm(F, S0, T, ar, z, sh, elbow, side, name, behind_head=False, tool=False, f
     reach = (L1 + L2 + 2.6) * (1.45 if tool else 1.0)   # a swing never stretches the arm; a tool grip is always met
     if D > reach: T = (S0[0] + dx / D * reach, S0[1] + dy / D * reach); dx, dy = T[0] - S0[0], T[1] - S0[1]; D = reach
     # the wrist sits 2.6 px back from the hand's centre, along the forearm
-    W0 = (T[0] - dx / D * 2.6, T[1] - dy / D * 2.6)
+    W0 = (T[0] - dx / D * 3.2, T[1] - dy / D * 3.2)
     E0 = two_bone(S0, W0, L1, L2, bend=elbow)
     if front and W0[1] > S0[1] + 4 and np.hypot(W0[0] - S0[0], W0[1] - S0[1]) < (L1 + L2) * 0.86:
         # a bent arm seen from the front: the upper arm hangs by the body, the forearm comes forward (foreshortened)
-        E0 = (S0[0] + sgn * 1.4, S0[1] + min(L1 * 0.88, max(4.0, W0[1] - S0[1] + 3.0)))
-    am = cap_mask(S0, E0, r0 + 0.3, r0) | cap_mask(E0, W0, r0 - 0.2, r1)
+        E0 = (S0[0] + sgn * 0.4, S0[1] + min(L1 * 0.88, max(4.0, W0[1] - S0[1] + 3.0)))
+    # the shoulder flows into the arm: the tube starts inside the torso, a little higher
+    S1 = (S0[0], S0[1] - 1.2)
+    am = cap_mask(S1, E0, r0 + 0.4, r0) | cap_mask(E0, W0, r0 - 0.1, r1) | ell_mask(E0[0], E0[1], r0 + 0.25, r0 + 0.25)   # an elbow you can see
     zz = 49 if behind_head else z
-    F.add('arm_' + name, am, arm_mats(S0, E0, W0), n_limb([S0, E0, W0], [r0 + 0.3, r0, r1], 0.9), zz, contour=1, shift=sh)
-    # the tee's sleeve stands a little off the arm
-    sv = (S0[0] + (E0[0] - S0[0]) * 0.36, S0[1] + (E0[1] - S0[1]) * 0.36)
-    sm = cap_mask(S0, sv, r0 + 0.7, r0 + 0.6)
-    F.add('sleeve_' + name, sm, 'undl', n_cap(S0, sv, r0 + 0.7, r0 + 0.6, 0.9), zz + 0.5, contour=1, shift=sh).nocontour = ('arm_' + name, 'torso', 'bust')
-    hp = F.add('hand_' + name, ell_mask(T[0], T[1], 2.6, 3.1), 'skin_hand', n_ell(T[0], T[1] - 0.4, 2.9, 3.5, 0.9), zz + 1, contour=1, shift=sh)
+    F.add('arm_' + name, am, arm_mats(S1, E0, W0), n_limb([S1, E0, W0], [r0 + 0.4, r0, r1], 0.9), zz, contour=1, shift=sh)
+    # the hand: a palm wider than the wrist along the forearm, a thumb on its inner/front side, a knuckle line side on
+    hw, hl = ar['hand']
+    d = np.array([T[0] - W0[0], T[1] - W0[1]]); d = d / max(1e-6, np.linalg.norm(d)); n = np.array([-d[1], d[0]])
+    c = np.array(W0) + d * (hl - 0.4)
+    u = (PX - c[0]) * d[0] + (PY - c[1]) * d[1]; v = (PX - c[0]) * n[0] + (PY - c[1]) * n[1]
+    palm = (u / hl) ** 2 + (v / hw) ** 2 <= 1.0
+    tside = 0.0
+    if front and not side: tside = -sgn if F.facing == 'S' else 0.0          # facing you: thumbs point in toward the body
+    elif side: tside = (-1 if not F.mir else 1)                                   # side on: the thumb leads, toward the facing
+    hm = palm.copy()
+    if tside:
+        tv = np.array([tside, 0.0]); tn = tv - d * (tv @ d); tn = tn / max(1e-6, np.linalg.norm(tn))
+        tc = c - d * 0.8 + tn * (hw + 0.2)
+        hm |= ell_mask(tc[0], tc[1], 1.5, 1.6)
+    pat = None
+    if side:   # the knuckle line across the back of the hand
+        pat = np.where(palm & (np.abs(u - 0.9) < 0.55), -1, 0)
+    hp = F.add('hand_' + name, hm, 'skin_hand', n_ell(c[0], c[1] - 0.4, hw + 0.4, hl + 0.4, 0.9), zz + 1, contour=1, shift=sh, pattern=pat)
     hp.nocontour = ('arm_' + name,)
     F.casts.append((('arm_' + name, 'hand_' + name), 1, 1, ('torso', 'bust'), 1))
 
