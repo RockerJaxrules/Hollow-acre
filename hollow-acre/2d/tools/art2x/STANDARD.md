@@ -770,3 +770,59 @@ rabbit and hens clearly beat TODAY)**
   grade. The watcher is never a lamp: its mask shows at about 30% of its day value, its eye holes darker than the night
   *(checked)*.
 
+**12.8 Sky, weather, light and effects (S0, locked Dec 6: hours 6, light 6, backdrop 6, story fog 7 at r2; weather 6,
+particles 6.5 at r3)**
+
+`locked/s0/` is the record, drawn by `world/s0.py` (the judge folder is built by `world/s0_pack.py`). Its `check.txt`
+tests the rules below.
+- **One unlit stage, everything over it.** Every hour, weather and effect is a grade, an overlay, a particle system or a
+  glow pass over the unlit frame, as the engine draws it. Effects are DRAWN shapes at 1x, never filters: fog is banks
+  with clear gaps, mist a translucent drift, rays shafts, smoke a column.
+- **The hours:**
+  - dawn and golden hour are split grades with long shadows away from the sun;
+  - dusk is 12.4's split grade;
+  - night is section 9;
+  - 3 a.m. turns the night pass (a sick grey-green moon, the lamps out, the colour drained, the edges sunk).
+- **The sky shows only where the camera sees it:** in the water, and past the map's rim as a parallax backdrop (the far
+  valley at 1/3 of the ground's speed, the haze at 2/3). Far things lose contrast: furrows not brickwork, banked haze
+  not a flat tint, no two far houses alike. In the dark keep a faint silhouette and a few dying lights.
+- **Water is ONE material at every hour.**
+  - The sky's clouds reflect as long, thin, horizontal bands (3-6 px tall, soft-stepped ends), never round lobes
+    *(checked)*.
+  - A broken pale waterline and a few glints at every hour, 3 a.m. included *(checked)*.
+  - Under a low sun the far half takes the warm horizon and the near half the deep sky.
+- **Reflections rise out of the waterline:** faded in at the feet, broken by uneven thin ripples, nudged row by row, the
+  silhouette's gaps closed (a flipped hem reads as a crown). The 3 a.m. reflection must read as THE HOLLOW without a
+  caption: its claws hang beside the face, and its face burns, the only warm point on the screen.
+- **Puddles take the SKY and read lighter than the mud.**
+  - The far-half sky band is lighter than the mud, and the puddle's body only one step darker than the mud.
+  - A soaked dark-mud rim and rain rings.
+  - Flat (wider than tall). Never near-black with a hard rim: that reads as stones.
+- **Lightning:** one hard cold frame (lift the lights, keep the darks), a dark frame, a smaller second flash, the fade.
+  The bolt shows only in the water and is the LIGHTEST stroke there. The water drops a step to a pale cold blue under
+  it, with the storm's bands dark across it, so it never reads as a crack in ice or as snow.
+- **Fog** is drawn over the glow layer, so it hides what glows. Its banks have thick cores and clear gaps, and soft
+  wisps at the edges (never stepped contours, never squares).
+- **Frost is rime and varies by place:** thicker in the shade and on low ground, thin in the open, none under the eaves.
+  - Pale crystals on the lit blade tips and ridges, the ground's colour still showing; never one salt-sprinkle over
+    everything, never an outline on an edge.
+  - A roof's frost is patchy: thick in its shade, thawed round the chimney. Never even zinc, never white rectangles
+    (they read as paper patches).
+- **Light pools** follow W0's fall curve.
+  - A pool never stops at a material edge: the grass and the path under the same lamp share one warm falloff.
+  - Lamp light is WARMED (section 9) on grass too: amber-neutral on a part-greyed green, never mint, never chartreuse
+    *(checked: hue and saturation)*.
+  - Window light spills in the window's own shape, glazing bars and all.
+- **Any lift applied to a sprite's mask uses its OPAQUE pixels.** A soft shadow baked into its image never takes moonlight,
+  or the shadows invert.
+- **Particles are never stamped.** Each one has its own size, speed, phase and path from a seed, and every loop closes
+  *(checked)*.
+  - Leaves are 5-7 px on screen however they turn, tumbling (spin and turn-over), in varied autumn hues. Never pure
+    red at 1x: red specks read as blood.
+  - Breath is a soft, cool, pale puff about 3x what you'd guess, in front of the mouth, swelling and fading out softly.
+    Never square specks, never a warm stick (a cigarette).
+  - Smoke is one translucent column with a lit and a shaded side, the puffs overlapping with uneven gaps. Never opaque
+    cotton, never a string of beads.
+  - Fireflies follow 12.4's spacing. Embers cool along a colour ramp. Tool chips continue the player sheet's CHIP_SIZE
+    and CHIP_RGB in the world.
+

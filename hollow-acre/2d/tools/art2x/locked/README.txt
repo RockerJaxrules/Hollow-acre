@@ -14,5 +14,6 @@ w1v3_r4_postcards/   W1 v3 round 4, the valley postcards as DIRECTION DRAFTS (no
                      half size (every second art pixel) to stay under 3 MB
 s0/                  S0, sky, weather, light and effects: the parts that LOCKED at r2 (the hours, light, the rim backdrop,
                      the story fog), rendered with r3's water: the six hours (half size), the light pools, the rim at
-                     every hour (half size), the story fog strip; the r1 and r2 briefs and r3's check.txt
+                     every hour (half size), the story fog strip; the r1 and r2 briefs and r3's check.txts0/r3_weather_particles/   S0 r3 (weather 6, particles 6.5, locked): the water at every hour, the 3 a.m. pond, frost,
+                     puddles (r2 beside r3), and the r3 brief
 
