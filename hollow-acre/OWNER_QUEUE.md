@@ -149,3 +149,9 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   Rule: knotholes are rare (at most about 1 in 6, never neighbours), and no two trees look identical. Each tree is
   built from parts seeded by its world position (crown, trunk, lean, fork side, limbs, bark, a small hue shift).
   Checks enforce it. The same no-stamping rule applies to bushes, rocks, crops and grass.
+- Map layout (owner, Dec 6): "I want a full redesign for map layout inspired off the beauty and detail of the layout of
+  Sun Haven. It's fine if it forces everyone to start over." This replaces W1's constrained plan. The physical world is
+  redesigned from scratch with Sun Haven-level beauty and detail as reference: elevation, water, distinct districts,
+  curving roads, vistas and dense decoration, in our horror mood. All our places, people, story and quests are kept,
+  but they may move. Old saves may be abandoned: a save version bump, a title notice offering a fresh start, and a
+  multiplayer version gate. W1 v2 goes to the owner for approval before building.
