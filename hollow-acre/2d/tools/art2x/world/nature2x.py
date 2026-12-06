@@ -8,7 +8,7 @@ knot and a root flare, reaching up into the crown and down into their shadow.
 """
 import math
 import numpy as np
-from wk import Sprite, ell_normal, bright, step_of, ellipse, poly, soft_ellipse, LIGHT, hash2
+from wk import Sprite, ell_normal, bright, step_of, ellipse, poly, soft_ellipse, LIGHT, hash2, shifted_ramp
 from scipy import ndimage as nd
 
 
@@ -180,44 +180,74 @@ def crown_clumps(S, C, mat, crown, bias=0.0, wc=0.40, contour=True, **kw):
 
 
 # ---------------------------------------------------------------- the oak (russet, autumn), 310 x 282, anchor 144,238
-def oak(mat='russet', seed=0):
+FARM_HOLE = (7, 196, 1.0)        # the farm oak's hollow: (dx from the trunk's middle, row, size)
+
+
+def oak(mat='russet', seed=0, hole=None):
+    """an oak (310x282, anchor 144,238). seed 0 is the farm's oak, drawn as designed. Any other seed (a world position's hash)
+    composes a tree of its own from parts: its trunk's height, thickness and lean, its roots, its limbs (how many, which side
+    the fork goes), its bark marks and moss, its crown's shape, size and clumps, and a slight hue and value shift of its
+    ramps. A knothole only where the layout gives one (hole=(dx, row, size)): rare, never on neighbours, never in the same
+    place twice. Never flipped (the light would come from the wrong side)."""
     W, H, AX, AY = 310, 282, 144, 238
-    jr = np.random.RandomState(seed)
+    jr = np.random.RandomState(seed % (2 ** 31))
     S = Sprite(W, H)
     x, y = S.grid()
+    farm = seed == 0
+    if not farm:
+        mat = shifted_ramp(mat, seed)
+    bark = 'bark' if farm else shifted_ramp('bark', seed + 1, hue=5, val=.08, sat=.1)
     blob_shadow(S, AX + 20, AY + 1, 100, 21, a=.5)
     # roots spreading on the ground from the flare, each a short tapering tube lit on top
-    for pts, w0, w1 in [([(AX - 14, AY - 10), (AX - 30, AY - 2), (AX - 44, AY + 2)], 6, 2),
-                        ([(AX + 14, AY - 10), (AX + 30, AY - 3), (AX + 42, AY)], 6, 2),
-                        ([(AX - 2, AY - 6), (AX - 6, AY + 3)], 5, 3),
-                        ([(AX + 8, AY - 6), (AX + 16, AY + 3)], 4, 2.5)]:
-        limb(S, pts, w0, w1)
-    tm = trunk(S, AX, AY - 2, 140, 16, 24, seed=3, lean=-.03, flare=1.8)
-    bark_texture(S, tm, seed=4)
-    # the hollow: a dark hole in the trunk, its lower lip lit
-    if seed == 0 or jr.rand() < .45:
-        hy = 196 if seed == 0 else 180 + jr.rand() * 30
-        hx_ = AX + 7 if seed == 0 else AX + (jr.rand() - .5) * 18
-        hs = 1 if seed == 0 else .6 + jr.rand() * .5
+    if farm:
+        roots = [([(AX - 14, AY - 10), (AX - 30, AY - 2), (AX - 44, AY + 2)], 6, 2), ([(AX + 14, AY - 10), (AX + 30, AY - 3), (AX + 42, AY)], 6, 2),
+                 ([(AX - 2, AY - 6), (AX - 6, AY + 3)], 5, 3), ([(AX + 8, AY - 6), (AX + 16, AY + 3)], 4, 2.5)]
+    else:
+        roots = []
+        for k in range(2 + jr.randint(4)):
+            sd_ = -1 if k % 2 == 0 else 1
+            ln = 12 + jr.rand() * 32
+            dx0 = sd_ * (4 + jr.rand() * 10)
+            roots.append(([(AX + dx0, AY - 9), (AX + dx0 + sd_ * ln * .5, AY - 3 + jr.rand() * 2), (AX + dx0 + sd_ * ln, AY + jr.rand() * 3)],
+                          4 + jr.rand() * 2.5, 1.6 + jr.rand()))
+    for pts, w0, w1 in roots:
+        limb(S, pts, w0, w1, mat=bark)
+    top = 140 if farm else 140 + jr.uniform(-14, 10)
+    r_top = 16 if farm else 16 + jr.uniform(-3, 3)
+    r_base = 24 if farm else 24 + jr.uniform(-4, 4)
+    lean = -.03 if farm else jr.uniform(-.08, .08)
+    tm = trunk(S, AX, AY - 2, top, r_top, r_base, mat=bark, seed=3 if farm else seed, lean=lean, flare=1.8 if farm else 1.4 + jr.rand() * .6)
+    bark_texture(S, tm, seed=4 if farm else seed + 5)
+    # moss on the trunk's foot, on the shaded side, on some trees
+    if not farm and jr.rand() < .4:
+        for k in range(2 + jr.randint(2)):
+            clump(S, AX + 8 + jr.rand() * 10, AY - 10 - jr.rand() * 22, 5 + jr.rand() * 3, 3 + jr.rand() * 2, 'moss', bias=-.05,
+                  seed=seed + k, leaf=(2.4, 1.8), gap=2.8, clip=tm)
+    if farm and hole is None:
+        hole = FARM_HOLE
+    if hole:
+        hdx, hy, hs = hole
+        hx_ = AX + hdx
         hol = ellipse(x, y, hx_, hy, 5.2 * hs, 8.5 * hs)
         lip = ellipse(x, y, hx_, hy + 1.5, 6.5 * hs, 9.5 * hs) & ~hol
-        S.put(lip & tm, 'bark', np.where(y > hy + 3, 4, 1))
-        S.put(hol & tm, 'bark', 0)
-    # limbs up into the crown (they show in its lower gaps)
-    if seed == 0:
+        S.put(lip & tm, bark, np.where(y > hy + 3, 4, 1))
+        S.put(hol & tm, bark, 0)
+    # limbs up into the crown (they show in its lower gaps): how many, and which side the fork goes, by the tree
+    if farm:
         limbs = [([(AX - 6, 168), (AX - 26, 140), (AX - 52, 122)], 8, 4), ([(AX + 8, 166), (AX + 30, 142), (AX + 56, 128)], 7, 3.5),
                  ([(AX + 1, 150), (AX + 4, 120), (AX + 10, 96)], 8, 4)]
-    else:   # its own limbs: two to four, their angles and lengths by the seed
+    else:
         limbs = []
+        fork = 1 if jr.rand() < .5 else -1
         for k in range(2 + jr.randint(3)):
-            side = -1 if k % 2 == 0 else 1
-            a = math.radians(-90 + side * (18 + jr.rand() * 42))
-            L = 40 + jr.rand() * 34
-            x0_, y0_ = AX + side * (2 + jr.rand() * 6), 150 + jr.rand() * 20
+            side = fork if k == 0 else (-fork if k % 2 else fork * (1 if jr.rand() < .5 else -1))
+            a = math.radians(-90 + side * (14 + jr.rand() * 46))
+            L = 36 + jr.rand() * 40
+            x0_, y0_ = AX + side * (2 + jr.rand() * 6) + lean * 40, top + 10 + jr.rand() * 24
             xm, ym = x0_ + math.cos(a) * L * .5 + side * jr.rand() * 8, y0_ + math.sin(a) * L * .5
-            limbs.append(([(x0_, y0_), (xm, ym), (x0_ + math.cos(a) * L, y0_ + math.sin(a) * L)], 7 + jr.rand() * 2, 3 + jr.rand()))
+            limbs.append(([(x0_, y0_), (xm, ym), (x0_ + math.cos(a) * L, y0_ + math.sin(a) * L)], 6 + jr.rand() * 3, 2.6 + jr.rand() * 1.4))
     for pts, w0, w1 in limbs:
-        limb(S, pts, w0, w1)
+        limb(S, pts, w0, w1, mat=bark)
     C = [  # cx, cy, rx, ry, bias, seed: the back row, the shoulders, the middle, the hanging front, the caps
         (96, 62, 50, 38, -.28, 11), (166, 46, 54, 38, -.22, 12), (230, 70, 48, 38, -.30, 13),
         (44, 112, 38, 32, -.16, 14), (266, 112, 36, 32, -.30, 15),
@@ -226,13 +256,19 @@ def oak(mat='russet', seed=0):
         (150, 108, 34, 26, -.02, 23),
         (126, 38, 40, 28, .06, 21), (64, 82, 34, 28, .04, 22),
     ]
-    if seed:
-        # another silhouette, not a palette swap: the crown scaled about its middle, the clumps moved, two or three left out
-        sx_, sy_ = .82 + jr.rand() * .26, .84 + jr.rand() * .22
-        drop = set(jr.choice([0, 2, 3, 4, 8, 11], 2 + jr.randint(2), replace=False))
-        C = [(146 + (cx - 146) * sx_ + (jr.rand() - .5) * 30, 150 - (150 - cy) * sy_ + (jr.rand() - .5) * 22,
-              rx * (.8 + jr.rand() * .4), ry * (.8 + jr.rand() * .4), b, sd + seed * 31)
+    if not farm:
+        # its own crown: scaled and shifted about its middle, the clumps moved and resized, two to four left out, up to two
+        # more on its rim
+        sx_, sy_ = .76 + jr.rand() * .34, .8 + jr.rand() * .28
+        dx_ = (jr.rand() - .5) * 20
+        drop = set(jr.choice([0, 2, 3, 4, 8, 11, 9], 2 + jr.randint(3), replace=False))
+        C = [(146 + dx_ + (cx - 146) * sx_ + (jr.rand() - .5) * 32, 150 - (150 - cy) * sy_ + (jr.rand() - .5) * 24,
+              rx * (.78 + jr.rand() * .44), ry * (.78 + jr.rand() * .44), b, (sd + seed * 31) % 100000)
              for i, (cx, cy, rx, ry, b, sd) in enumerate(C) if i not in drop]
+        for k in range(jr.randint(3)):
+            ang = jr.rand() * math.pi * 2
+            C.append((146 + dx_ + math.cos(ang) * 110 * sx_, 92 + math.sin(ang) * 66 * sy_, 26 + jr.rand() * 14, 20 + jr.rand() * 10,
+                      -.2 + jr.rand() * .16, (seed * 7 + k) % 100000))
         # every clump stays inside the frame (a clump cut by the frame's edge reads as a flat wall of leaves)
         C = [(min(max(cx, rx + 10), W - rx - 10), max(cy, ry + 6), rx, ry, b, sd) for (cx, cy, rx, ry, b, sd) in C]
     # the crown: a flat dark mass behind (the clumps' own outline, so it follows any silhouette), then clumps back to front
@@ -249,20 +285,20 @@ def oak(mat='russet', seed=0):
     painted = crown_clumps(S, C, mat, crown=(146, 90, 138, 86), bias=.18)
     # the hanging front clumps go round the gaps so the limbs show through them
     for (cx, cy, rx, ry, b, sd) in [(108, 160, 30, 16, .0, 24), (194, 162, 30, 15, -.08, 25)]:
-        clump(S, cx, cy, rx, ry, mat, bias=b + .18, seed=sd + seed * 7, crown=(146, 90, 138, 86), wc=.4)
+        clump(S, cx + (0 if farm else (jr.rand() - .5) * 20), cy, rx, ry, mat, bias=b + .18, seed=(sd + seed * 7) % 100000, crown=(146, 90, 138, 86), wc=.4)
     crown = S.is_mat(mat)
     # the deepest step only along the crown's underside: what faces the ground
     below = np.zeros_like(crown); below[:-3] = crown[3:]
     sel = crown & ~below & (y > 110)
     S.st[sel] = np.minimum(S.st[sel], 1)
     # a dead limb out of the crown on the right (run down: the tree is old)
-    if seed == 0:
+    if farm:
         limb(S, [(258, 98), (280, 84), (300, 74)], 3.2, 1.4, clip=~crown)
         limb(S, [(286, 81), (292, 66), (290, 58)], 1.8, 1.0, clip=~crown)
         limb(S, [(293, 77), (304, 82)], 1.4, .9, clip=~crown)
     fill_holes(S, mat, 1)
     S.melt(8, mats=[mat])
-    S.melt(4, mats=['bark'])
+    S.melt(4, mats=[bark])
     S.outline(lit_step=1)
     return S, (W, H, AX, AY)
 
@@ -286,10 +322,10 @@ def bush(seed=0):
     C = [(38, 46, 24, 22, -.24, 31), (70, 30, 28, 22, -.16, 32), (96, 48, 22, 20, -.30, 33), (52, 18, 20, 14, .04, 36),
          (48, 58, 26, 18, -.04, 34), (84, 62, 26, 15, -.14, 35), (64, 46, 22, 16, .0, 37)]
     if seed:   # another outline: wider and lower, or taller and narrower, the clumps moved
-        jr = np.random.RandomState(seed)
+        jr = np.random.RandomState(seed % (2 ** 31))
         sx_, sy_ = [(1, 1), (1.12, .8), (.84, 1.12)][seed % 3]
         C = [(min(max(62 + (cx - 62) * sx_ + (jr.rand() - .5) * 12, rx + 4), W - rx - 4), max(74 - (74 - cy) * sy_ + (jr.rand() - .5) * 8, ry + 2),
-              rx * (.85 + jr.rand() * .3), ry * (.85 + jr.rand() * .3), b, sd + seed * 11) for (cx, cy, rx, ry, b, sd) in C]
+              rx * (.85 + jr.rand() * .3), ry * (.85 + jr.rand() * .3), b, (sd + seed * 11) % 100000) for (cx, cy, rx, ry, b, sd) in C]
         back = np.zeros((H, W), bool)
         for (cx, cy, rx, ry, b, sd) in C:
             back |= ellipse(x, y, cx, cy + ry * .1, rx * .78, ry * .78)
@@ -405,7 +441,23 @@ def pine(seed=0, H=226, W=170, mat='pine', AY=184, variant=None):
     """a pine of layered tiers (pine_0 at 2x: 170x226, anchor 86,184). Each tier is a skirt of needle clumps (the clump
     method with long drooping needles), so its edge is broken by the needles and its light follows the cone; tiers are
     drawn from the bottom up, each one's hem darkening the tier under it (LESSONS pines); three outline variants"""
-    v = PINE_VARIANTS[(seed if variant is None else variant) % 3]
+    v = dict(PINE_VARIANTS[(seed if variant is None else variant) % 3])
+    if seed > 10:   # a tree in the woods: its own on top of its variant (a world position's hash)
+        jr = np.random.RandomState(seed % (2 ** 31))
+        # its own height, width, tiers and lean across the whole range (small jitters round three shapes still left
+        # look-alike pairs: two squat cones overlap 93%)
+        v['top'] = int(jr.uniform(0, 70))
+        v['R'] = jr.uniform(50, 66) + (v['top'] / 70) * jr.uniform(8, 22)
+        v['n'] = int(np.clip(round(7.5 - v['top'] / 22 + jr.uniform(-1, 1)), 4, 8))
+        v['lean'] = jr.uniform(-.15, .15)
+        short = v['top'] > 38
+        v['asym'] = jr.uniform(.08, .3) + (.14 if short else 0)
+        v['ex'] = jr.uniform(.8, 1.12)
+        if jr.rand() < (.7 if short else .5):
+            v['thin'], v['thin_side'] = 1 + jr.randint(max(1, v['n'] - 2)), (1 if jr.rand() < .5 else -1)
+        if jr.rand() < .25:
+            v['dead'] = 14 + jr.rand() * 14          # a dead top: the leader bare above the crown
+        mat = shifted_ramp(mat, seed, hue=6, val=.09, sat=.1)
     AX = W // 2
     S = Sprite(W, H)
     x, y = S.grid()
@@ -420,10 +472,15 @@ def pine(seed=0, H=226, W=170, mat='pine', AY=184, variant=None):
     tiers = []
     for k in range(n):
         t = k / (n - 1)
-        hem = top + 30 + (bot - top - 30) * t ** .95
-        r = 15 + (Rmax - 15) * t ** .85 * (.92 + .16 * rng.rand())
+        hem = top + 30 + (bot - top - 30) * t ** v.get('ex', .95)
+        r = 15 + (Rmax - 15) * t ** .85 * ((.92 + .16 * rng.rand()) if seed <= 10 else (.8 + .4 * rng.rand()))   # an irregular profile
         cx = AX + v['lean'] * (hem - top) * .5 + (rng.rand() - .5) * 4
         rl, rr = r * (1 - v['asym'] * (rng.rand() - .3)), r * (1 + v['asym'] * (rng.rand() - .7))
+        if k == v.get('thin', -1):          # a tier that lost its branches on one side
+            if v.get('thin_side', 1) > 0:
+                rr *= .55
+            else:
+                rl *= .55
         tiers.append((hem, cx, rl, rr))
     for k in range(n - 1, -1, -1):          # bottom first, the top tier last (each hem hangs over the tier below)
         hem, cx, rl, rr = tiers[k]
@@ -448,6 +505,12 @@ def pine(seed=0, H=226, W=170, mat='pine', AY=184, variant=None):
         S.st[sh] = np.maximum(1, S.st[sh] - 1)
     fill_holes(S, mat, 1)
     S.melt(12, mats=[mat], passes=3)
+    if v.get('dead'):
+        # the dead leader: a thin grey-brown spike up out of the top tier, with a bare twig or two (run down)
+        tip_y = max(2, top - v['dead'])
+        limb(S, [(AX, top + 18), (AX + v['lean'] * 10, top), (AX + v['lean'] * 14 + 1, tip_y)], 2.2, .8)
+        limb(S, [(AX + v['lean'] * 12, top + 4), (AX + v['lean'] * 12 + 7, top - 3)], 1.0, .6)
+        limb(S, [(AX + v['lean'] * 13, top - 4), (AX + v['lean'] * 13 - 6, top - 10)], .9, .6)
     S.melt(3, mats=['bark'])
     S.outline(lit_step=1)
     return S, (W, H, AX, AY)

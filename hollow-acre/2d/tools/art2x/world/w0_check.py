@@ -185,6 +185,75 @@ def lattice(pts, r0=20, r1=70, b=6):
     return nn.std() / nn.mean(), psi, Hh[ann].max() / max(1e-9, Hh[ann].mean())
 
 
+def check_trees():
+    """the owner's rule (Dec 6: "All trees should not have a hole in them and look identical"): no two trees within a
+    screen are the same composite (their silhouettes, set on their anchors, overlap under 90%, and their seeds differ);
+    knotholes at most one in six of a species, never two within 600 px, never the same spot twice; no row or grid in
+    where they stand"""
+    import nature2x as N
+    print('-- 7. trees: every one its own, knotholes rare, no rows (owner, Dec 6)')
+    T = w0.trees()
+    masks = {}
+    for (k, x, y, s, d, h) in T:
+        S, m = w0.cached(('t', k, s), lambda: N.pine(seed=s, variant=s % 3) if k == 'pine' else N.oak(k, seed=s, hole=h))
+        masks[s] = (S.alpha(), m, S.rgba()[..., :3].astype(float))
+    same, worst, pairs, look_alike, worst_diff = 0, 0, 0, 0, 999
+    for i in range(len(T)):
+        for j in range(i + 1, len(T)):
+            a, b = T[i], T[j]
+            if a[0] != b[0] or abs(a[1] - b[1]) > 1280 or abs(a[2] - b[2]) > 720:
+                continue
+            pairs += 1
+            if a[3] == b[3]:
+                same += 1
+                continue
+            ma, (W_, H_, AX_, AY_), ca = masks[a[3]]
+            mb, _, cb = masks[b[3]]
+            iou = (ma & mb).sum() / max(1, (ma | mb).sum())
+            worst = max(worst, iou)
+            if iou >= .9:
+                both = ma & mb
+                diff = float(np.abs(ca[both] - cb[both]).mean())
+                worst_diff = min(worst_diff, diff)
+                if diff < 12:
+                    look_alike += 1
+    say(same == 0 and look_alike == 0, f'{len(T)} trees, {pairs} same-species pairs within a screen: none the same composite '
+        f'(same seed {same}; the most alike silhouettes overlap {worst * 100:.0f}% set on their anchors' +
+        (f', and every pair over 90% differs inside by {worst_diff:.0f} or more on average (12 needed)' if worst_diff < 999 else ', no pair at 90%') +
+        f'; look-alike pairs {look_alike})')
+    for k in ('olive', 'russet', 'pine'):
+        n = sum(1 for t in T if t[0] == k) + (1 if k == 'russet' else 0)
+        holes = [t for t in T if t[0] == k and t[5]] + ([('russet', w0.OAK[0], w0.OAK[1], 0, False, N.FARM_HOLE)] if k == 'russet' else [])
+        say(len(holes) * 6 <= max(6, n), f'{k}: {len(holes)} knotholes in {n} trees (at most one in six)')
+    allh = [t for t in T if t[5]] + [('russet', w0.OAK[0], w0.OAK[1], 0, False, N.FARM_HOLE)]
+    near = min([math.hypot(a[1] - b[1], a[2] - b[2]) for i, a in enumerate(allh) for b in allh[i + 1:]] or [9999])
+    spots = [(t[5][0], t[5][1]) for t in allh]
+    say(near > 600 and len(set(spots)) == len(spots), f'knotholes: nearest two {near:.0f} px apart (over 600), {len(set(spots))} different spots on the trunk')
+    P = [(t[1], t[2]) for t in T]
+    cv, psi, pk = lattice(P, r0=60, r1=260, b=20)
+    # woods stand in narrow bands, which pile pair vectors along a band even for random positions: compare the peak with
+    # random positions in the same bands (the top band and the right-hand column), 20 draws
+    PA = np.array(P, float)
+    base = []
+    for s_ in range(20):
+        rng = np.random.RandomState(s_)
+        R = PA.copy()
+        top = R[:, 1] < 340
+        right = (R[:, 0] > 2240) & ~top
+        R[top, 0] = rng.rand(top.sum()) * 2600
+        R[top, 1] = 100 + rng.rand(top.sum()) * 230
+        R[right, 0] = 2260 + rng.rand(right.sum()) * 300
+        R[right, 1] = 290 + rng.rand(right.sum()) * 1250
+        base.append(lattice(R, r0=60, r1=260, b=20)[2])
+    bm = float(np.mean(base))
+    from scipy.spatial import cKDTree
+    t_ = cKDTree(np.array(P, float))
+    d_, i_ = t_.query(np.array(P, float), k=2)
+    rows = np.mean([abs(P[i][1] - P[i_[i, 1]][1]) < 8 for i in range(len(P))])
+    say(psi <= .55 and pk <= bm + .5 and rows <= .2, f'tree placement: six-fold order {psi:.2f}, lattice peak {pk:.1f} (random trees in the '
+        f'same bands {bm:.1f}), nearest neighbours at the same height (a row) {rows * 100:.0f}% (at most 20%)')
+
+
 def check_scene(jd):
     print('-- 2b. the whole scene: colours')
     g = w0.build_ground()
@@ -196,6 +265,7 @@ def check_scene(jd):
         cv, psi, pk = lattice(P_)
         say(cv >= .35 and psi <= .5 and pk <= 3.5, f'{nm} ({len(P_)}): nearest-neighbour spread {cv:.2f} (packed under .2, random .55), '
             f'six-fold order {psi:.2f} (hex .8, random .37), lattice peak {pk:.1f} (bricks 7, random 1.7)')
+    check_trees()
     sizes = {}
     for (x, y, s) in w0.tuft_points(clump, g.L, np.zeros(g.L.shape, bool)):
         sizes[s] = sizes.get(s, 0) + 1

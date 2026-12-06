@@ -49,11 +49,11 @@ RAMPS = {
     'water':   ['#081018', '#0e1e2a', '#16303c', '#204450', '#30606a', '#7ea4a0'],
     'clay':    ['#120a10', '#26141c', '#3a2026', '#52302e', '#6c4234', '#86583e'],
     # nature
-    'russet':  ['#1c0a0c', '#3c1216', '#64201c', '#8e3620', '#b05024', '#bf7036'],   # the lightest leaf near 75% value (moonlight)
+    'russet':  ['#1c0a0c', '#3c1216', '#64201c', '#8a3420', '#a24a22', '#ad6430'],   # the lightest leaf under 70% value (moonlight)
     'olive':   ['#0e140c', '#1c2614', '#2e3a1a', '#44501e', '#5e6824', '#7e8030'],
     'pine':    ['#0a1412', '#14261e', '#1e3a2a', '#2c5236', '#426a40', '#66884c'],
     'bark':    ['#140a08', '#28160f', '#3e2418', '#563422', '#704830', '#8a6040'],
-    'bushred': ['#1a080e', '#360e18', '#58181e', '#7c2622', '#9c3c26', '#bc6230'],
+    'bushred': ['#1a080e', '#360e18', '#58181e', '#782422', '#903624', '#a65429'],
     'berry':   ['#1c0810', '#4a1020', '#8a1e2c', '#c43438', '#e8604a', '#f8a888'],
     'stone':   ['#121016', '#26222c', '#3c3640', '#565058', '#776e70', '#a09486'],
     'copper':  ['#200c08', '#4c1e10', '#7c3416', '#b05a22', '#d8883a', '#f6c47a'],
@@ -83,6 +83,24 @@ RAMPS = {k: [hx(c) for c in v] for k, v in RAMPS.items()}
 
 def ramp(name):
     return RAMPS[name]
+
+
+def shifted_ramp(name, seed, hue=6.0, val=.06, sat=.08):
+    """a per-thing copy of a ramp with a slight hue, saturation and value shift (one tree is never the same colour as the
+    next), registered as '<name>#<seed>'; the steps keep their order and spacing"""
+    import colorsys
+    key = f'{name}#{seed}'
+    if key in RAMPS:
+        return key
+    rng = np.random.RandomState(seed % (2 ** 31))
+    dh, dv, ds = (rng.rand() - .5) * 2 * hue / 360, 1 + (rng.rand() - .5) * 2 * val, 1 + (rng.rand() - .5) * 2 * sat
+    out = []
+    for c in RAMPS[name]:
+        h, s, v = colorsys.rgb_to_hsv(*[q / 255 for q in c])
+        r, g, b = colorsys.hsv_to_rgb((h + dh) % 1, min(1, s * ds), min(1, v * dv))
+        out.append((int(round(r * 255)), int(round(g * 255)), int(round(b * 255))))
+    RAMPS[key] = out
+    return key
 
 
 # ---------------------------------------------------------------- smooth noise (only to shape zones and wobble edges)

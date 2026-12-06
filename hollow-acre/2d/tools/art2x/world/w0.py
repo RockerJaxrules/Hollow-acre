@@ -60,32 +60,42 @@ POND_FIREFLIES = [(560, 1180, 300, 90), (900, 1060, 160, 60), (300, 980, 160, 60
 EYES = [(2420, 905), (1505, 196)]
 
 
+HOLE_SPOTS = [(-6, 184, .8), (9, 204, .7), (-10, 198, .9), (4, 178, .75), (-3, 210, .65), (11, 188, .85), (-8, 172, .7)]
+
+
+def tree_seed(x, y):
+    return 1000 + int(hash2(int(x), int(y), 99) * 9e6)
+
+
 def trees():
-    """the woods round the clearing and the trees in it: (kind, x, y, seed, dimmed). Spacing comes from a Poisson disc (clumps
-    and gaps, never a row), and each type has three outline variants (oaks by seed, pines by variant)"""
+    """the woods round the clearing and the trees in it: (kind, x, y, seed, dimmed, hole). Spacing comes from a Poisson
+    disc (clumps and gaps, never a row) with the front row staggered in depth. Every tree is its own composite, seeded by
+    its world position (owner: "All trees should not have a hole in them and look identical"). Knotholes are dealt out
+    here: at most one tree in six of a species, never two within 600 px, never the same spot on the trunk twice (the farm
+    oak's hollow counts)."""
     rng = np.random.RandomState(21)
     out = []
     OAKS = [7, 11, 15]
     def kind_at(i):
         return ['pine', 'olive', 'pine', 'russet', 'olive', 'pine', 'olive'][int(rng.rand() * 7)]
-    back = sorted(poisson(2620, 70, 84, seed=3), key=lambda p: p[0])
-    front = [p for p in sorted(poisson(2300, 54, 118, seed=4), key=lambda p: p[0])]
-    right = [p for p in poisson(300, 1300, 96, seed=5)]
+    back = sorted(poisson(2620, 96, 62, seed=3, dens=lambda x, y: .5), key=lambda p: p[0])
+    front = [p for p in sorted(poisson(2300, 54, 86, seed=4, dens=lambda x, y: .55), key=lambda p: p[0])]
+    right = [p for p in poisson(300, 1300, 70, seed=5, dens=lambda x, y: .5)]
     for i, (x, yy) in enumerate(back):
         k = kind_at(i)
-        out.append((k, int(x) - 20, int(112 + yy), (i % 3) if k == 'pine' else OAKS[i % 3], True))
+        out.append((k, int(x) - 20, int(100 + yy), (i % 3) if k == 'pine' else OAKS[i % 3], True))
     for i, (x, yy) in enumerate(front):
         if rng.rand() < .10:
             continue                                     # a gap in the edge
         k = kind_at(i)
-        out.append((k, int(x) + 40, int(228 + yy), (i + 1) % 3 if k == 'pine' else OAKS[(i + 1) % 3], False))
+        out.append((k, int(x) + 40, int(212 + yy * 2.3), (i + 1) % 3 if k == 'pine' else OAKS[(i + 1) % 3], False))
     for i, (xx, y) in enumerate(right):
         y = int(y + 300)
         if abs(y - 944) < 100:
             continue                                     # the lane's mouth into the woods stays open
         k = kind_at(i)
         out.append((k, int(2310 + xx * .9), y, (i + 2) % 3 if k == 'pine' else OAKS[(i + 2) % 3], False))
-    for i, (yy, xx) in enumerate(poisson(1260, 40, 74, seed=8)):
+    for i, (yy, xx) in enumerate(poisson(1260, 44, 56, seed=8, dens=lambda x, y: .55)):
         y = int(yy + 290)
         if abs(y - 944) < 96:
             continue
@@ -94,7 +104,28 @@ def trees():
         out.append((k, x, y, i % 3 if k == 'pine' else [7, 11, 15][i % 3], False))
     out.append(('olive', 1010, 1400, 11, False))
     out.append(('russet', 1990, 840, 15, False))
-    return out
+    # every tree its own seed (its world position), then the knotholes
+    out = [(k, x, y, tree_seed(x, y), d) for (k, x, y, s, d) in out]
+    holed = [(OAK[0], OAK[1])]          # the farm oak's hollow
+    used = {(7, 196)}
+    rng_h = np.random.RandomState(5)
+    res = []
+    count = {}
+    total = {}
+    for (k, x, y, s, d) in out:
+        total[k] = total.get(k, 0) + 1
+    for (k, x, y, s, d) in sorted(out, key=lambda t: (t[1], t[2])):
+        hole = None
+        if k != 'pine' and count.get(k, 0) + (1 if k == 'russet' else 0) < total[k] // 6 and rng_h.rand() < .3 \
+                and all(math.hypot(x - hx_, y - hy_) > 600 for (hx_, hy_) in holed):
+            spot = next((p for p in HOLE_SPOTS if (p[0], p[1]) not in used), None)
+            if spot:
+                hole = spot
+                used.add((spot[0], spot[1]))
+                holed.append((x, y))
+                count[k] = count.get(k, 0) + 1
+        res.append((k, x, y, s, d, hole))
+    return res
 
 
 def layers():
@@ -108,8 +139,12 @@ def layers():
     ]
 
 
+def drift_field():
+    return vnoise(SW, SH, 140, 31, wrap=False)
+
+
 def build_ground():
-    g = G.Ground(SW, SH, layers(), TILLED, WET)
+    g = G.Ground(SW, SH, layers(), TILLED, WET, drift=drift_field())
     g.render()
     lane = g.L == 3
     d = seg_dist(g.xs + .5, g.ys + .5, PATH_MAIN)
@@ -169,8 +204,8 @@ def cached(key, fn):
 def build_new(night=False):
     import nature2x as N, house2x as Hs, crops2x as C, props2x as Pp
     sc = Scene()
-    for (kind, x, y, seed, dm) in trees():
-        S, meta = cached(('t', kind, seed), lambda: N.pine(seed=seed) if kind == 'pine' else N.oak(kind, seed=seed))
+    for (kind, x, y, seed, dm, hole) in trees():
+        S, meta = cached(('t', kind, seed), lambda: N.pine(seed=seed, variant=seed % 3) if kind == 'pine' else N.oak(kind, seed=seed, hole=hole))
         S = copy.deepcopy(S)
         sc.add(dim(S, 1) if dm else S, meta, x, y, 'woods' if (dm or y < 300 or x > 2280) else 'tree')
     S, meta, glow = Hs.shack(night=night)
@@ -179,7 +214,7 @@ def build_new(night=False):
     S, meta = N.oak('russet', 0)
     sc.add(S, meta, *OAK, 'oak')
     for k, (x, y) in enumerate(BUSH):
-        S, meta = N.bush(seed=k)
+        S, meta = N.bush(seed=tree_seed(x, y))
         sc.add(S, meta, x, y, 'bush')
     for (x, y) in ROCK:
         S, meta = N.rock()
@@ -211,9 +246,9 @@ def tuft_points(clump, L, occupied):
     H, W = L.shape
     rng = np.random.RandomState(17)
     out = []
-    for (px_, py_) in poisson(W, H, 34, seed=6, dens=lambda x, y: min(1, max(0, (clump[int(y), int(x)] - .47) * 3.2)) ** 1.2):
+    for (px_, py_) in poisson(W, H, 30, seed=6, dens=lambda x, y: min(1, max(0, (clump[int(y), int(x)] - .5) * 3.6))):
         c = clump[int(py_), int(px_)]
-        n = 1 if c < .58 else 1 + int(rng.rand() * (2 if c < .66 else 4))
+        n = 1 if c < .58 else (1 + int(rng.rand() * 2) if c < .66 else 2 + int(rng.rand() * 4))
         kids = []
         for k in range(n):
             for _ in range(8):
@@ -237,7 +272,7 @@ def scatter_decals(sc, g):
     under the oak, pebbles in small groups, toadstools by roots, lily pads and reeds on the pond"""
     L = g.L
     H, W = L.shape
-    clump = vnoise(W, H, 140, 31, wrap=False)
+    clump = drift_field()
     occupied = np.zeros((H, W), bool)
     for (_, x0, y0, im, name) in sc.items:
         if name in ('farmhouse',):
@@ -297,7 +332,7 @@ def scatter_decals(sc, g):
 
 
 # ---------------------------------------------------------------- light (the engine's rules: main.js, night362.js)
-AMBS = {'day': (255, 252, 244), 'dusk': (219, 161, 135), 'rain': (150, 160, 182), 'night': (0, 0, 0)}
+AMBS = {'day': (255, 252, 244), 'dusk': (219, 161, 135), 'dusk_flat': (219, 161, 135), 'rain': (150, 160, 182), 'night': (0, 0, 0)}
 
 
 def light_map(sc, mode, W, H):
@@ -353,18 +388,38 @@ def unlit(sc, ground_img):
         cx0, cy0 = max(0, x), max(0, y)
         crop = im.crop((cx0 - x, cy0 - y, min(im.width, W - x), min(im.height, H - y)))
         base.alpha_composite(crop, (cx0, cy0))
+    occ = np.zeros((H, W), bool)
     for (sy, x, y, im, name) in sorted(sc.items, key=lambda t: t[0]):
         cx0, cy0 = max(0, x), max(0, y)
         if cx0 - x >= im.width or cy0 - y >= im.height or x >= W or y >= H:
             continue
         crop = im.crop((cx0 - x, cy0 - y, min(im.width, W - x), min(im.height, H - y)))
         base.alpha_composite(crop, (cx0, cy0))
+        a_ = np.asarray(crop)[..., 3] > 0
+        occ[cy0:cy0 + a_.shape[0], cx0:cx0 + a_.shape[1]] |= a_
+    sc.occ = occ
     return base
+
+
+# The dusk split grade (prototype for the engine; STANDARD 12): what the light reaches goes warm, what it doesn't goes violet,
+# instead of one flat amber multiply that yellows everything alike. L is the unlit pixel's luminance (0-1).
+DUSK_LIT = np.array([242, 178, 124], np.float32) / 255
+DUSK_SHADE = np.array([132, 116, 172], np.float32) / 255
+
+
+def dusk_split(a, lo=.14, hi=.56):
+    L = (.299 * a[..., 0] + .587 * a[..., 1] + .114 * a[..., 2])[..., None]
+    t = np.clip((L - lo) / (hi - lo), 0, 1)
+    t = t * t * (3 - 2 * t)
+    return a * (DUSK_SHADE * (1 - t) + DUSK_LIT * t)
 
 
 def light(sc, base, mode, after=None):
     a = np.asarray(base.convert('RGB')).astype(np.float32) / 255
-    out = a * light_map(sc, mode, SW, SH)
+    if mode == 'dusk':
+        out = dusk_split(a)
+    else:
+        out = a * light_map(sc, mode, SW, SH)
     if mode == 'night':
         out = out + moon_wash((a * 255).astype(np.uint8))
     if mode == 'rain':
@@ -381,7 +436,7 @@ def light(sc, base, mode, after=None):
 # ---------------------------------------------------------------- the variants
 def leaf_trees():
     return [(OAK[0], OAK[1], 140, 200), (1990, 840, 120, 190), (1010, 1400, 120, 190)] + \
-           [(x, y, 110, 180) for (k, x, y, s, d) in trees() if k == 'russet' and not d][:3]
+           [(x, y, 110, 180) for (k, x, y, s, d, h) in trees() if k == 'russet' and not d][:3]
 
 
 def variant(sc, ground, mode, t=0.0):
@@ -389,17 +444,17 @@ def variant(sc, ground, mode, t=0.0):
     _GROUND = ground
     import fx2x as F
     base = unlit(sc, ground.img)
-    if mode in ('day', 'dusk'):
+    if mode in ('day', 'dusk', 'dusk_flat'):
         F.falling_leaves(base, leaf_trees(), n=40 if mode == 'day' else 22, t=t)
     if mode == 'rain':
         F.rain(base, ground.L == 4, t=t)
 
     def after(img):
-        if mode == 'dusk':
+        if mode.startswith('dusk'):
             F.fireflies(img, POND_FIREFLIES, n=38, t=t)
         if mode == 'night':
             F.eyes(img, EYES)
-            F.moon_water(img, ground.L == 4, ground.wdist, ground.waterline)
+            F.moon_water(img, ground.L == 4, ground.wdist, ground.waterline, occ=getattr(sc, 'occ', None))
     return light(sc, base, mode, after)
 
 
@@ -412,7 +467,7 @@ def main(out, fast=False):
     night.decals = day.decals
     night.items += [it for it in day.items if it[4] == 'reeds']
     res = {}
-    for mode, sc in [('day', day), ('dusk', day), ('rain', day), ('night', night)]:
+    for mode, sc in [('day', day), ('dusk', day), ('dusk_flat', day), ('rain', day), ('night', night)]:
         res[mode] = variant(sc, g, mode)
         res[mode].convert('RGB').save(os.path.join(out, f'NEW_{mode}.png'))
     import today2x

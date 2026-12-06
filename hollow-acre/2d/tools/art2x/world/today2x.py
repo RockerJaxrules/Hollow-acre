@@ -69,7 +69,7 @@ def ground(g):
 
 def build_today(g, night=False):
     sc = w0.Scene()
-    for (kind, x, y, seed, dm) in w0.trees():
+    for (kind, x, y, seed, dm, hole) in w0.trees():
         name = {'pine': ['pine_0', 'pine_1'][seed % 2], 'olive': 'oak_green', 'russet': 'oak_russet'}[kind]
         im, ax, ay = spr(name)
         sc.add_img(im, x, y, ax, ay, 'woods')

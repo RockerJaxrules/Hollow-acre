@@ -80,7 +80,7 @@ def fireflies(img, spots, n=34, t=0.0, seed=5):
         x = int(cx + (rng.rand() - .5) * 2 * rx + 10 * math.sin(t * 2 + k))
         y = int(cy + (rng.rand() - .5) * 2 * ry + 6 * math.cos(t * 1.7 + k * 1.3))
         # never two side by side (a pair reads as eyes): keep 26 px across and 12 down from every other
-        if not on or any(abs(x - px) < 26 and abs(y - py) < 12 for (px, py) in placed):
+        if not on or any(abs(x - px) < 90 and abs(y - py) < 12 for (px, py) in placed):
             continue
         placed.append((x, y))
         if 12 <= x < W - 13 and 12 <= y < H - 13:
@@ -104,26 +104,41 @@ def eyes(img, spots):
             img.alpha_composite(Image.new('RGBA', (1, 1), (255, 220, 200, 255)), (x + dx - 1, y))
 
 
-def moon_water(img, water, dist, waterline, seed=9):
-    """the moon on the pond at night: a faint lane of glints across the open water (short pale dashes, broken) and the
-    waterline under the north bank a pale line, so the water is a surface, not a hole. On the glow layer: water reflects
-    the moon, which the moonlit wash (made from the unlit frame) can't show."""
+def moon_water(img, water, dist, waterline, occ=None, seed=9):
+    """the moon on the pond at night, on the glow layer (water reflects the moon; the moonlit wash, made from the unlit
+    frame, can't): a few glint lanes of different lengths across the open water, each a run of short pale strokes close
+    together, and the waterline under the north bank as a broken two-tone line. Hidden wherever a sprite stands in front."""
     W, H = img.size
     over = np.zeros((H, W, 4), np.uint8)
     rng = np.random.RandomState(seed)
     ys, xs = np.where(water & (dist > 14))
     if len(xs):
         x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
-        cy = y0 + (y1 - y0) * .42
-        for k in range(46):
-            gx = int(x0 + (x1 - x0) * (.25 + .5 * rng.rand()))
-            gy = int(cy + (rng.rand() - .5) * 34 + (gx - (x0 + x1) / 2) * .06)
-            ln = 2 + int(rng.rand() * 6)
-            for d in range(ln):
-                if 0 <= gy < H and 0 <= gx + d < W and water[gy, gx + d] and dist[gy, gx + d] > 10:
-                    over[gy, gx + d] = (168, 186, 220, 120 if d < ln - 1 else 70)
-    wl = waterline & (np.sin(np.arange(W)[None, :] * .17) > -.5)
-    over[wl] = (150, 166, 200, 80)
+        cx, cy = (x0 + x1) / 2, y0 + (y1 - y0) * .42
+        for k, (ln, dy) in enumerate([(150, -9), (96, 3), (52, 14), (34, -20)]):
+            lx = cx - ln / 2 + (rng.rand() - .5) * 30
+            gy = int(cy + dy)
+            x = lx
+            while x < lx + ln:
+                seg = 3 + int(rng.rand() * 6)
+                fade = 1 - abs((x - lx) / ln - .5) * 1.6
+                for d in range(seg):
+                    xi = int(x + d)
+                    if 0 <= gy < H and 0 <= xi < W and water[gy, xi] and dist[gy, xi] > 10:
+                        over[gy, xi] = (176, 192, 224, int(150 * max(.25, fade)))
+                x += seg + 1 + int(rng.rand() * 3)
+    # the waterline: only where the bank faces us (not round the sides), broken into runs of two tones
+    side = np.zeros_like(waterline)
+    land = ~water
+    for dx in (3, 4, 5):
+        side |= np.roll(land, dx, axis=1) | np.roll(land, -dx, axis=1)
+    wl = waterline & ~side
+    xx = np.arange(W)[None, :]
+    run = np.sin(xx * .061) + .7 * np.sin(xx * .173 + 1.3)
+    over[wl & (run > .35)] = (160, 176, 210, 110)
+    over[wl & (run > -.45) & (run <= .35)] = (112, 126, 162, 90)
+    if occ is not None:
+        over[occ, 3] = 0
     img.alpha_composite(Image.fromarray(over, 'RGBA'))
 
 

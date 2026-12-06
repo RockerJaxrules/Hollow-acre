@@ -30,7 +30,7 @@ def rampa(name):
 # Ground palettes: close tones (a ground is quieter than what stands on it, so the sprites pop). Index meanings:
 # 0 deep (edge shadows only), 1 mark, 2 dark zone, 3 base, 4 light zone, 5 lit tip.
 GPAL = {
-    'grass':  ['#26321c', '#445829', '#526630', '#546832', '#566b33', '#74803c'],
+    'grass':  ['#22321e', '#3f582c', '#4b6633', '#4d6835', '#506b37', '#6c8042'],
     'dirt':   ['#2c1c14', '#6c4a2e', '#845e3b', '#8a643f', '#906942', '#a27a4e'],
     'path':   ['#3a2619', '#7c5c38', '#93704a', '#98754c', '#9e7a50', '#b08c5e'],
     'forest': ['#1a140e', '#2c2218', '#33281c', '#3a2e20', '#413424', '#4c3e2a'],
@@ -168,23 +168,26 @@ def soil_tile(n, s, e, w, wet, tx=0, ty=0, steps=False):
                     st[cy % T, cx + d] = 5
     # dug in: the edges toward untilled ground
     edge = np.zeros((T, T), bool)
-    wob = lambda a: (1.5 * np.sin(a * .41 + tx * 3.1) + np.sin(a * .93 + ty * 1.7)).round().astype(int)
+    def wob(a, k):
+        a = np.asarray(a, float)
+        return (1.3 * np.sin(a * .083 + k) + .9 * np.sin(a * .197 + 2 * k) + .5 * np.sin(a * .41 + 3 * k) + .3).round().astype(int)
+    wx_, wy_ = tx * T + xs, ty * T + ys
     if not n:
-        d = ys - (2 + wob(xs))
+        d = ys - (2 + wob(wx_, 1))
         st = np.where(d < 0, -1, st)
         st = np.where((d >= 0) & (d < 4), 1, st)
         st = np.where((d >= 4) & (d < 6), 2, st)
     if not s:
-        d = (T - 1 - ys) - (2 + wob(xs + 7))
+        d = (T - 1 - ys) - (2 + wob(wx_, 2))
         st = np.where(d < 0, -1, st)
         st = np.where((d >= 0) & (d < 2), 5 if not wet else 4, st)
         st = np.where((d >= 2) & (d < 3), 4, st)
     if not w:
-        d = xs - (2 + wob(ys + 3))
+        d = xs - (2 + wob(wy_, 3))
         st = np.where(d < 0, -1, np.where((d >= 0) & (d < 3) & (st >= 0), np.minimum(st, 2), st))
         st = np.where((d >= 0) & (d < 1) & (st >= 0), 1, st)
     if not e:
-        d = (T - 1 - xs) - (2 + wob(ys + 11))
+        d = (T - 1 - xs) - (2 + wob(wy_, 4))
         st = np.where(d < 0, -1, np.where((d >= 0) & (d < 2) & (st >= 0), np.maximum(st, 4), st))
     out = np.zeros((T, T, 4), np.uint8)
     m = st >= 0
@@ -195,7 +198,7 @@ def soil_tile(n, s, e, w, wet, tx=0, ty=0, steps=False):
 
 # ---------------------------------------------------------------- decals: small sprites placed by world position
 # a raised clump: darker root and shaded side, its lit side and tips lighter than the ground under it (#546832)
-RAMPS['gtuft'] = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in ['#22301a', '#34472a', '#465a2c', '#5a6e34', '#6c7e3a', '#86923e']]
+RAMPS['gtuft'] = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in ['#1e301c', '#30472c', '#405a30', '#526e38', '#64803e', '#7c9244']]
 
 
 def tuft(kind=0, seed=0):
@@ -340,7 +343,8 @@ def mushrooms(seed=0):
 class Ground:
     """layers as continuous fields over the scene (art px); a pixel takes the highest layer whose field is > 0"""
 
-    def __init__(self, W, H, layers, tilled, wet, seed=5):
+    def __init__(self, W, H, layers, tilled, wet, seed=5, drift=None):
+        self.dfield = drift
         self.W, self.H = W, H
         ys, xs = np.mgrid[0:H, 0:W]
         self.xs, self.ys = xs, ys
@@ -371,21 +375,40 @@ class Ground:
             st = zones.copy() if name != 'water' else np.full((H, W), 3, np.int8)
             mk = marks[name][ty, tx_]
             if name == 'grass':
-                mk = np.where(self.drift > .5, mk, -1)
+                mk = np.full_like(mk, -1)          # the grass's marks are the world-position strokes below
             st = np.where(mk >= 0, np.where(mk == 1, np.minimum(st - 1, 2) if name != 'grass' else 1, mk), st)
             img[m] = GPAL[name][st[m]]
             if name == 'grass':
-                img[m & (st == 1)] = (76, 96, 46)
-                img[m & (st == 5)] = (94, 112, 54)
-            if name == 'grass':
+                img[m & (st == 1)] = (70, 96, 48)
+                img[m & (st == 5)] = (86, 112, 58)
                 dry = m & (st == 4) & (dryf > .5)
-                img[dry] = (90, 106, 52)
+                img[dry] = (84, 104, 56)
             ST[m] = st[m]
         self.img, self.ST = img, ST
+        self._strokes()
         self._edges()
         self._water_depth()
         self._soil()
         return self.img
+
+    def _strokes(self):
+        """a quiet layer of short blade strokes over the open grass, 2-4 px tall and one tone off the base, placed by
+        world position (a loose Poisson disc), their density following the drift field: thick in a drift's core, thinning
+        at its rim, none in the bare stretches"""
+        H, W = self.L.shape
+        f = self.dfield if self.dfield is not None else self.drift
+        dark, lit = (70, 92, 46), (88, 112, 58)
+        rng = np.random.RandomState(29)
+        for (x, y) in poisson(W, H, 5.5, seed=31, dens=lambda x, y: min(1, max(0, (f[int(y), int(x)] - .38) * 3.0)) ** 1.3):
+            xi, yi = int(x), int(y)
+            if self.L[yi, xi] != 0:
+                continue
+            h = 2 + int(rng.rand() * 3)
+            lean = rng.choice([-1, 0, 0, 1])
+            for k in range(h):
+                xx, yy = xi + (lean if k == h - 1 else 0), yi - k
+                if 0 <= xx < W and 0 <= yy < H and self.L[yy, xx] == 0:
+                    self.img[yy, xx] = lit if (k == h - 1 and rng.rand() < .35) else dark
 
     def _put(self, m, ramp, st):
         R = rampa(ramp)

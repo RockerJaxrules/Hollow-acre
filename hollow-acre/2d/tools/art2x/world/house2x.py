@@ -464,6 +464,7 @@ class Shack(House):
         # the right end sags 3 px (the whole plane, eave and ridge), and the eave is uneven (+-1 px along its length)
         sag = np.round(3.0 * np.clip((x - 220) / 140, 0, 1) ** 1.4 * (.55 + .45 * np.clip((y - RY) / (EY - RY), 0, 1))
                        + np.where(np.abs(y - EY) < 12, np.round(np.sin(x * .09) * .7 + np.sin(x * .23 + 1) * .5), 0))
+        sag = sag + np.round(3.0 * np.exp(-((x - 190) / 62.0) ** 2) * np.clip((RY + 40 - y) / 40, 0, 1))
         yy = y - sag
         main = rect(x, yy, X0, RY, X1, EY)
         S.put(main, 'slate', 3)

@@ -517,3 +517,90 @@ The standard is locked. These fixes from the last critic run are part of it:
    correct under a lamp.
 10. Identity and taste: our own characters and designs, not a copy of any game; adults drawn realistically and clothed;
     the likeness rule kept.
+
+## 12. The world at 2x: production rules (W0 sample, rounds 1-3b, Dec 5-6)
+
+The world track's sample, `judge/world_w0_r3/` (critic 7/10, clearly over TODAY, ground included), drawn by `world/*.py`
+(`wk.py` is the kit). Every world sprite is 2x its 1x frame and anchor (PIPELINE 3). Light, palette and outline as in
+sections 3-5. `world/w0_check.py` tests the rules below; any new world art runs it.
+
+**12.1 Nothing stamped (owner, Dec 6, verbatim: "All trees should not have a hole in them and look identical, you realize
+that, right."). A hard rule.**
+- **Every tree is its own composite**, seeded by its world position (`w0.tree_seed`). It is built from parts, never picked
+  from a few fixed sprites:
+  - its crown's shape, size and clumps;
+  - its trunk's height, thickness and lean;
+  - how many limbs, and which side the fork goes;
+  - its bark marks, roots and moss;
+  - a slight hue, saturation and value shift of its ramps (`wk.shifted_ramp`).
+- **Never flipped**: a flipped tree is lit from the wrong side.
+- **Knotholes are rare.** At most one tree in six of a species, never two within 600 px, never the same spot on the trunk
+  twice. The layout deals them out (`w0.trees`); a tree never rolls for one.
+- **The same in production for bushes, rocks, crops and grass**: every repeated thing composed or seeded by its position.
+- **Checks:**
+  - no two trees on one screen look alike: their seeds differ; and any pair whose silhouettes, set on their anchors,
+    overlap 90% or more must differ inside (clumps and hue) by 12 or more on average. Cones overlap easily, so pines get
+    whole-range height, width and tier count, lopsided or thinned tiers, and now and then a dead top;
+  - knotholes: how often, how far apart, and on which spots;
+  - no row or grid in where things stand:
+    - six-fold order of the neighbours' directions at most .55;
+    - a pair-vector lattice peak no higher than random positions in the same bands, plus .5 (a narrow band piles pair
+      vectors along it even when random);
+    - at most 20% of nearest neighbours at one height.
+  - A Poisson disc run to saturation is a packed, near-regular layout: thin it with random acceptance.
+
+**12.2 Ground**
+- The ground is quieter than anything that stands on it: close-toned ground palettes, zones only 2-4 lum apart.
+- Its life comes from drifts. One world-position drift field drives:
+  - short blade strokes, 2-4 px and one tone off the base;
+  - grass clumps, as a cluster process (parents with one to four clumps, four shapes, graded big at a drift's core and
+    small at its rim). A packed Poisson disc settles into brick rows;
+  - dense cores and truly bare stretches.
+- The clump check: nearest-neighbour spread at least .35, six-fold order at most .5, lattice peak at most 3.5.
+- Lanes and yards sit a value step (15-25 lum) off the grass. Ruts wobble and break; there are a few stones at the edges.
+- Edges show height:
+  - a lit grass lip over a bank face, and blades poking into the dirt;
+  - the pond's clay bank, a broken two-tone waterline, a dark reflection band, and depth in smooth bands.
+- Tilled soil is dug in:
+  - every ridge has its own wobble and phase, laid in world coordinates so every join holds (checked directly against the
+    formula);
+  - crests are broken by clods;
+  - the watered edge soaks into the dry squares raggedly;
+  - the plot's edge wobbles smoothly, never an even sawtooth.
+- Every distinct mark is placed by world position. Never red specks (they read as blood). Leaves lie in graded drifts of
+  three sizes.
+
+**12.3 Things that stand**
+- **Crowns** are clumps lit by the crown's volume:
+  - leaf texture only where the light changes step;
+  - dark gaps with limbs showing;
+  - the deepest step only on the underside;
+  - every clump inside the frame.
+- **Foliage highlights under the moon**: reds at most 70% value, other foliage at most 75%.
+- **Pines** are tiers of drooping needle clumps, each hem darkening the tier below; their height, lean and tier count vary
+  widely.
+- **Buildings** show neglect in the outline first (a sagging ridge, an uneven eave, a lifted shingle). Each roof has one
+  lit block at its upper left. They cast a shadow down and to the right, and carry their story props (the shack's note and
+  claw marks).
+- **Crops** keep the full value range, with the leaf light steps high so they read by lantern. Sprouts sit on a little
+  mound. A ripe pumpkin is at least today's size.
+
+**12.4 Light**
+- **Night** follows section 9 and the engine. Things on the glow layer are hidden behind any sprite that stands in front
+  (the engine needs the same occlusion):
+  - lit windows and the lantern;
+  - fireflies: never two within 90 px across and 12 px down of each other, or they read as eyes;
+  - the red eyes;
+  - the moon on water: a few glint lanes of different lengths, and a broken two-tone waterline.
+- **The grass hue** stays cool enough that the lantern's amber never turns it chartreuse.
+- **Dusk is a split grade, not one flat multiply** (the flat amber multiply reads as a mustard filter;
+  `judge/world_w0_r3b/dusk_flat_vs_split.png`). For the engine:
+  - `L = 0.299 r + 0.587 g + 0.114 b`, the unlit frame's luminance (0-1);
+  - `t = smoothstep(0.14, 0.56, L)`;
+  - `out = c * (SHADE * (1 - t) + LIT * t)`;
+  - at the dusk peak (18.1 h), `LIT = (242, 178, 124) / 255` and `SHADE = (132, 116, 172) / 255`;
+  - toward day and toward night both blend to the ambient (`AMB`) by the engine's own hour curve.
+  - On a canvas, compute it at quarter size like the moon wash: `out = frame x SHADE + (frame x (LIT - SHADE)) x mask`, with
+    `mask = t` drawn from a desaturated copy. In WebGL it is three lines of shader.
+  - `w0.dusk_split` is the reference.
+- **Rain** is darker and cooler (ambient 150, 160, 182), with a grey-blue haze thickening toward the far edge.
