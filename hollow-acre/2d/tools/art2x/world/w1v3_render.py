@@ -432,6 +432,13 @@ def canopy(w, pts, img, illus=0, size=1.0):
                 seen.add(c)
                 Q.append((x, y, k))
         P = Q
+        # no polka dots: a crown standing alone in the open is dropped unless it has company (a few lone trees stay)
+        if P:
+            from scipy.spatial import cKDTree
+            A = np.array([(p[0], p[1]) for p in P])
+            cnt = np.array([len(c) for c in cKDTree(A).query_ball_point(A, illus * 2.1)])
+            keep = (cnt >= 4) | (hash2((A[:, 0] * 10).astype(np.int64), (A[:, 1] * 10).astype(np.int64), 529) < .12)
+            P = [p for p, k_ in zip(P, keep) if k_]
     if not P:
         return
     N = len(P)
@@ -439,7 +446,7 @@ def canopy(w, pts, img, illus=0, size=1.0):
     Y = np.array([p[1] for p in P])
     K = [p[2] for p in P]
     hs = hash2((X * 10).astype(np.int64), (Y * 10).astype(np.int64), 530)
-    rbase = np.array([{'pine': .82, 'bush': .62, 'birch': .62, 'birchgold': .66, 'willow': 1.25}.get(k, 1.12) for k in K])
+    rbase = np.array([{'pine': .82, 'bush': .62, 'birch': .84, 'birchgold': .9, 'willow': 1.25}.get(k, 1.12) for k in K])
     Rad = rbase * s * size * (.85 + .4 * hs)
     blobs = []            # (tree, cx, cy, rx, ry)
     isb = np.isin(np.array(K), ['birch', 'birchgold'])
@@ -507,6 +514,13 @@ def canopy(w, pts, img, illus=0, size=1.0):
                     img[yy, xx] = (214, 208, 192) if (xx == fx - 1) else (150, 146, 136)
                     if (yy * 7 + xx) % 9 == 0:
                         img[yy, xx] = (40, 36, 34)
+    # the stand as one mass: the gaps between crowns inside a wood are the canopy's own shade, not ground showing through
+    if illus:
+        rr_ = max(2, int(np.median(Rad) * 1.3))
+        dy_d, dx_d = np.mgrid[-rr_:rr_ + 1, -rr_:rr_ + 1]
+        mass = nd.binary_closing(cov, structure=(dx_d ** 2 + dy_d ** 2) <= rr_ * rr_) & ~cov       # a round brush: no square holes
+        shade = np.array((34, 44, 30), np.float32) * (.85 + .3 * (hash2(np.arange(W_)[None, :].repeat(H_, 0) // 3, np.arange(H_)[:, None].repeat(W_, 1) // 3, 534) - .5))[..., None]
+        img[mass] = shade[mass]
     img[cov] = col[cov]
     w.canopy_cov = cov
 
@@ -662,12 +676,12 @@ def render3(scale, box=(0, 0, W3.W, W3.H), trees=True, overview=True):
         # and the rim's edge all round is bare rock: broken stone in a band along its inside, dark where it falls away
         lower = w.level < 3
         dd = nd.distance_transform_edt(~lower) / w.s
-        band = (~lower) & (dd < 3.4) & (w.level == 3)
+        band = (~lower) & (dd < 6.0) & (w.level == 3)          # wide enough to read as a rock rim at this scale
         img8 = np.clip(w.img, 0, 255).astype(np.uint8)
         P_.stones(img8, band, seed=12, cell=(max(4, int(w.s * 2.6)), max(3, int(w.s * 2))), ramp='cliff')
         w.img[band] = img8[band]
-        w.img[band & (dd < .9)] *= .62
-        w.img[band & (dd > 2.9)] = w.img[band & (dd > 2.9)] * .8 + np.array((60, 74, 48)) * .2
+        w.img[band & (dd < 1.2)] *= .58
+        w.img[band & (dd > 4.6)] = w.img[band & (dd > 4.6)] * .78 + np.array((60, 74, 48)) * .22
     p = R.Painter(w)
     if overview:
         p.LMS = LANDMARKS

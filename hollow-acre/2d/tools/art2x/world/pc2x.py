@@ -479,7 +479,7 @@ def dusk2(a, expo=1.42):
     return out * (1 - .55 * green) + g2 * np.array([.78, .9, 1.06], np.float32) * .55 * green
 
 
-def stones(img, mask, seed=0, cell=(24, 18), ramp='cobble', worn=None, gap=1.3):
+def stones(img, mask, seed=0, cell=(24, 18), ramp='cobble', worn=None, gap=1.3, contrast=1.0):
     """irregular laid stones (cobbles, flags): a Voronoi of jittered seeds, each stone its own size, tone and slight dome
     lit from the top left, dark joints only where the stone's edge turns from the light, moss and weeds in the joints by a
     slow field, the odd stone sunk or gone; `worn` (a 0-1 field) lightens and flattens where feet go"""
@@ -510,6 +510,8 @@ def stones(img, mask, seed=0, cell=(24, 18), ramp='cobble', worn=None, gap=1.3):
     shade_side = (pts[idx[:, 1], 0] > pts[own, 0]) | (pts[idx[:, 1], 1] > pts[own, 1])
     st = np.where(edge & shade_side, 0, np.where(edge, np.maximum(st - 1, 1), st))
     col = R[np.clip(st, 0, 5)]
+    if contrast < 1:                                                    # a calmer floor: tones pulled toward the base
+        col = col * contrast + np.where(edge[:, None], R[2], R[3]) * (1 - contrast)
     if worn is not None:
         w = worn[ys, xs][:, None]
         col = col * (1 - .25 * w) + R[4] * .25 * w

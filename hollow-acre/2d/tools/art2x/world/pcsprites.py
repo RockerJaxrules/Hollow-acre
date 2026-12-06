@@ -221,7 +221,11 @@ def building(seed, w=360, wall_h=150, roof_h=130, wall='clap', paint='paint', ro
         S.put(_rect(x, y, sx0 + 8, sy0 + 9, sx0 + 132, sy0 + 17) & (((x - sx0) // 7 % 3) != 2), 'paper', 4)   # letters, as marks
     # the roof
     sag = np.clip((x - X1 + 60) / 60, 0, 1) ** 1.6 * (5 * damage)
-    yy = y - sag
+    # no ruled ridges: the ridge dips toward its middle where the old timbers have given, and tips a little to one end
+    taper = np.clip((EY - y) / max(EY - 22, 1), 0, 1)
+    rdip = (2 + 7 * damage + 3 * rng.rand()) * np.sin(np.clip((x - X0) / max(w, 1), 0, 1) * np.pi)
+    rtip = (rng.rand() - .5) * 6 * (x - (X0 + X1) / 2) / max(w, 1)
+    yy = y - sag - (rdip + rtip) * taper
     if gable == 'side':
         RL, RR = X0 + roof_h * .55, X1 - roof_h * .55
         front = poly(x, yy, [(X0 - 14, EY), (RL, 22), (RR, 22), (X1 + 14, EY)])
@@ -638,10 +642,10 @@ def watcher(seed=0, h=230):
     S.put(sh, 'feather', np.where(x < cx, 2, 1))
     for sgn in (-1, 1):                                                                                        # arms past the knees
         S.put(poly(x, y, [(cx + sgn * 14, 52), (cx + sgn * 17, 54), (cx + sgn * 16, 176), (cx + sgn * 12, 176)]), 'feather', 1)
-        S.put(poly(x, y, [(cx + sgn * 12, 176), (cx + sgn * 17, 176), (cx + sgn * 18, 192), (cx + sgn * 14, 194), (cx + sgn * 12, 186)]), 'bone', 2)
+        S.put(poly(x, y, [(cx + sgn * 12, 176), (cx + sgn * 17, 176), (cx + sgn * 18, 192), (cx + sgn * 14, 194), (cx + sgn * 12, 186)]), 'linen', 3)
     hx_, hy_ = cx + tilt * 30, 26
     face = ((x - hx_) / 9) ** 2 + ((y - hy_) / 12) ** 2 <= 1
-    S.put(face, 'bone', np.where(x < hx_ - 2, 5, 4))
+    S.put(face, 'linen', np.where(x < hx_ - 2, 5, 4))
     for ex in (-3.5, 3.5):
         S.put(ellipse(x, y, hx_ + ex + tilt * 4, hy_ - 1 + ex * tilt, 1.8, 2.4), 'feather', 0)
     S.put(R_hair(x, y, hx_, hy_), 'feather', 1)
