@@ -1185,10 +1185,10 @@ PASS m strike blade E silhouette: ready to wind-up: 349 px of the outline change
 PASS m strike blade E silhouette: wind-up to hit: 970 px of the outline change (want 130+), the shape 2573 (size aside; want 300+)
 PASS m pick S0 R: outlined 28/28
 PASS m pick S0 L: outlined 26/27
-PASS m pick S0 axe-midline: the haft 0.0 px off the body's centre line (want 1 or less)
-PASS m pick S1 R: outlined 21/21
+PASS m pick S0 axe-midline: the haft 0.1 px off the body's centre line (want 1 or less)
+PASS m pick S1 R: outlined 18/18
 PASS m pick S1 L: outlined 30/30
-PASS m pick S1 axe-midline: the haft 0.2 px off the body's centre line (want 1 or less)
+PASS m pick S1 axe-midline: the haft 0.0 px off the body's centre line (want 1 or less)
 PASS m pick S2 R: outlined 28/28
 PASS m pick S2 L: outlined 25/25
 PASS m pick S2 axe-midline: the haft 0.0 px off the body's centre line (want 1 or less)
@@ -1197,17 +1197,17 @@ PASS m pick S3 L: outlined 20/21
 PASS m pick S3 axe-midline: the haft 0.0 px off the body's centre line (want 1 or less)
 PASS m pick S4 R: outlined 26/27
 PASS m pick S4 L: outlined 30/30
-PASS m pick S4 axe-midline: the haft 0.0 px off the body's centre line (want 1 or less)
+PASS m pick S4 axe-midline: the haft 0.2 px off the body's centre line (want 1 or less)
 PASS m pick S5 R: outlined 35/35
 PASS m pick S5 L: outlined 32/32
-PASS m pick S5 axe-midline: the haft 0.0 px off the body's centre line (want 1 or less)
-PASS m pick S5 axe-past-feet: the bite at y 141.9, the soles' row 121 (want 2+ px below)
+PASS m pick S5 axe-midline: the haft 0.1 px off the body's centre line (want 1 or less)
+PASS m pick S5 axe-past-feet: the bite at y 141.1, the soles' row 121 (want 2+ px below)
 PASS m pick S6 R: outlined 33/33
 PASS m pick S6 L: outlined 30/30
-PASS m pick S6 axe-midline: the haft 0.0 px off the body's centre line (want 1 or less)
+PASS m pick S6 axe-midline: the haft 0.1 px off the body's centre line (want 1 or less)
 PASS m pick S7 R: outlined 23/24
 PASS m pick S7 L: outlined 29/29
-PASS m pick S7 axe-midline: the haft 0.0 px off the body's centre line (want 1 or less)
+PASS m pick S7 axe-midline: the haft 0.1 px off the body's centre line (want 1 or less)
 PASS m pick S rig-bones: every bone its rest length (or foreshortened)
 PASS m pick S rig-limits: every joint within its limits, bending the right way
 PASS m pick S rig-grip: the hands on the haft
@@ -1218,15 +1218,15 @@ rig m pick S: PASS
 PASS m pick S swing-turn: 144 up, 144 down over the loop (want each 200 or less): +66 +50 +8 -110 -34 +0 +12 +8
 PASS m pick S swing-step: largest frame-to-frame turn 66 degrees (want 110 or less, unless onto a smear frame)
 PASS m pick S swing-low-behind: the head stays above the hips behind the body
-PASS m pick S head-roll: the head's width across the swing plane 8.0, 8.1, 7.9, 8.0, 8.0, 7.0, 7.0, 8.0 px; the largest change 1.0 (want 3 or less)
+PASS m pick S head-roll: the head's width across the swing plane 13.0, 13.1, 13.6, 13.0, 13.0, 13.0, 13.0, 13.0 px; the largest change 0.6 (want 3 or less)
 PASS m pick S windup-load: frame 2: the axe head at y 30.7 (the head's middle 52.5: want 6+ px above it), the fists at y 62.0 and 69.6 (the nose 59, the chin 70: want the upper between them, the lower 9 or less under the chin)
 PASS m pick S swing-lead: frame 3: the hands 3.0 px down, 4.0 forward (want 3+, 2+), the haft tipped 8 degrees back from the wind-up's, 20 from upright (want 0-10)
-PASS m pick S smear-soft: frame 4: 0 px behind the figure, 170 over it, pale and desaturated True, the tool's colour False, alpha 0-0, the rim at most step 2 True
-PASS m pick S hit-sink: frame 5: the blade as it shows +0.2 px from the top's middle (want within 2), its edge 2.9 px sunk under the top (want 2-3.5)
+PASS m pick S smear-soft: frame 4: 2 px behind the figure, 339 over it, pale and desaturated True, the tool's colour False, alpha 56-56, the rim at most step 2 True
+PASS m pick S hit-sink: frame 5: the blade as it shows +0.1 px from the top's middle (want within 2), its edge 3.1 px sunk under the top (want 2-3.5)
 PASS m pick S hit-chips: frame 5: 5 whole 3 px chips in the rock's greys (want 4-6)
 PASS m pick S hit-chips: frame 6: 5 whole 3 px chips in the rock's greys (want 4-6)
-PASS m pick S silhouette: ready to wind-up: 237 px of the outline change (want 130+), the shape 396 (size aside; want 200+)
-PASS m pick S silhouette: wind-up to hit: 606 px of the outline change (want 130+), the shape 583 (size aside; want 200+)
+PASS m pick S silhouette: ready to wind-up: 297 px of the outline change (want 130+), the shape 349 (size aside; want 200+)
+PASS m pick S silhouette: wind-up to hit: 675 px of the outline change (want 130+), the shape 556 (size aside; want 200+)
 PASS m pick S body-silhouette: wind-up to hit: the body alone (no tool or arms) changes its shape 176 (size aside; want 110+)
 PASS m pick W0 far: clear of the body
 PASS m pick W0 near: outlined 32/32
@@ -1301,15 +1301,15 @@ PASS m pick N1 L: clear of the body
 PASS m pick N1 R: clear of the body
 PASS m pick N2 L: clear of the body
 PASS m pick N2 R: clear of the body
-PASS m pick N2 axe-midline: the haft 0.1 px off the body's centre line (want 1 or less)
+PASS m pick N2 axe-midline: the haft 0.0 px off the body's centre line (want 1 or less)
 PASS m pick N3 L: clear of the body
 PASS m pick N3 R: clear of the body
-PASS m pick N3 axe-midline: the haft 0.1 px off the body's centre line (want 1 or less)
+PASS m pick N3 axe-midline: the haft 0.0 px off the body's centre line (want 1 or less)
 PASS m pick N4 L: clear of the body
 PASS m pick N4 R: clear of the body
+PASS m pick N4 axe-midline: the haft 0.1 px off the body's centre line (want 1 or less)
 PASS m pick N5 L: clear of the body
 PASS m pick N5 R: clear of the body
-PASS m pick N5 axe-midline: the haft 0.0 px off the body's centre line (want 1 or less)
 PASS m pick N6 L: clear of the body
 PASS m pick N6 R: clear of the body
 PASS m pick N7 L: clear of the body
@@ -1324,15 +1324,15 @@ rig m pick N: PASS
 PASS m pick N swing-turn: 97 up, 97 down over the loop (want each 200 or less): +66 +3 +8 -63 -34 +0 +12 +8
 PASS m pick N swing-step: largest frame-to-frame turn 66 degrees (want 110 or less, unless onto a smear frame)
 PASS m pick N swing-low-behind: the head stays above the hips behind the body
-PASS m pick N head-roll: the head's width across the swing plane 8.0, 8.0, 8.0, 8.0, 8.0, 7.0, 7.0, 8.0 px; the largest change 1.0 (want 3 or less)
-PASS m pick N windup-load: frame 2: the axe head at y 21.1 (the crown 35, want within 4), 18 rows of it over the head and hair (want 6+)
+PASS m pick N head-roll: the head's width across the swing plane 13.0, 13.0, 13.0, 13.0, 13.0, 12.0, 12.0, 13.0 px; the largest change 1.0 (want 3 or less)
+PASS m pick N windup-load: frame 2: the axe head at y 21.1 (the crown 35, want within 4), 19 rows of it over the head and hair (want 6+)
 PASS m pick N swing-lead: frame 3: the hands 4.5 px down, 3.0 forward (want 3+, 2+), the haft tipped 8 degrees back from the wind-up's, 27 from upright (want 0-10)
-PASS m pick N smear-soft: frame 4: 190 px behind the figure, pale and desaturated True, the tool's colour False, alpha 56-188, the rim at most step 2 True
-PASS m pick N hit-sink: frame 5: the blade as it shows -0.1 px from the top's middle (want within 2), its edge 3.0 px sunk under the top (want 2-3.5)
+PASS m pick N smear-soft: frame 4: 218 px behind the figure, pale and desaturated True, the tool's colour False, alpha 56-188, the rim at most step 2 True
+PASS m pick N hit-sink: frame 5: the blade as it shows +0.2 px from the top's middle (want within 2), its edge 3.0 px sunk under the top (want 2-3.5)
 PASS m pick N hit-chips: frame 5: 5 whole 3 px chips in the rock's greys (want 4-6)
 PASS m pick N hit-chips: frame 6: 5 whole 3 px chips in the rock's greys (want 4-6)
-PASS m pick N silhouette: ready to wind-up: 230 px of the outline change (want 130+), the shape 528 (size aside; want 200+)
-PASS m pick N silhouette: wind-up to hit: 409 px of the outline change (want 130+), the shape 488 (size aside; want 200+)
+PASS m pick N silhouette: ready to wind-up: 288 px of the outline change (want 130+), the shape 512 (size aside; want 200+)
+PASS m pick N silhouette: wind-up to hit: 467 px of the outline change (want 130+), the shape 474 (size aside; want 200+)
 PASS m pick N body-silhouette: wind-up to hit: the body alone (no tool or arms) changes its shape 143 (size aside; want 110+)
 PASS m pick E0 far: clear of the body
 PASS m pick E0 near: outlined 32/32
@@ -3014,10 +3014,10 @@ PASS f strike blade E silhouette: ready to wind-up: 357 px of the outline change
 PASS f strike blade E silhouette: wind-up to hit: 946 px of the outline change (want 130+), the shape 2642 (size aside; want 300+)
 PASS f pick S0 R: outlined 26/26
 PASS f pick S0 L: outlined 24/25
-PASS f pick S0 axe-midline: the haft 0.0 px off the body's centre line (want 1 or less)
-PASS f pick S1 R: outlined 19/19
+PASS f pick S0 axe-midline: the haft 0.1 px off the body's centre line (want 1 or less)
+PASS f pick S1 R: outlined 21/22
 PASS f pick S1 L: outlined 25/26
-PASS f pick S1 axe-midline: the haft 0.2 px off the body's centre line (want 1 or less)
+PASS f pick S1 axe-midline: the haft 0.0 px off the body's centre line (want 1 or less)
 PASS f pick S2 R: outlined 21/22
 PASS f pick S2 L: outlined 17/17
 PASS f pick S2 axe-midline: the haft 0.0 px off the body's centre line (want 1 or less)
@@ -3026,17 +3026,17 @@ PASS f pick S3 L: outlined 18/18
 PASS f pick S3 axe-midline: the haft 0.0 px off the body's centre line (want 1 or less)
 PASS f pick S4 R: outlined 26/26
 PASS f pick S4 L: outlined 27/27
-PASS f pick S4 axe-midline: the haft 0.0 px off the body's centre line (want 1 or less)
+PASS f pick S4 axe-midline: the haft 0.2 px off the body's centre line (want 1 or less)
 PASS f pick S5 R: outlined 31/31
 PASS f pick S5 L: outlined 31/31
-PASS f pick S5 axe-midline: the haft 0.0 px off the body's centre line (want 1 or less)
-PASS f pick S5 axe-past-feet: the bite at y 141.9, the soles' row 121 (want 2+ px below)
+PASS f pick S5 axe-midline: the haft 0.1 px off the body's centre line (want 1 or less)
+PASS f pick S5 axe-past-feet: the bite at y 141.1, the soles' row 121 (want 2+ px below)
 PASS f pick S6 R: outlined 29/30
 PASS f pick S6 L: outlined 29/29
-PASS f pick S6 axe-midline: the haft 0.0 px off the body's centre line (want 1 or less)
+PASS f pick S6 axe-midline: the haft 0.1 px off the body's centre line (want 1 or less)
 PASS f pick S7 R: outlined 23/23
 PASS f pick S7 L: outlined 26/26
-PASS f pick S7 axe-midline: the haft 0.0 px off the body's centre line (want 1 or less)
+PASS f pick S7 axe-midline: the haft 0.1 px off the body's centre line (want 1 or less)
 PASS f pick S rig-bones: every bone its rest length (or foreshortened)
 PASS f pick S rig-limits: every joint within its limits, bending the right way
 PASS f pick S rig-grip: the hands on the haft
@@ -3047,15 +3047,15 @@ rig f pick S: PASS
 PASS f pick S swing-turn: 144 up, 144 down over the loop (want each 200 or less): +66 +50 +8 -110 -34 +0 +12 +8
 PASS f pick S swing-step: largest frame-to-frame turn 66 degrees (want 110 or less, unless onto a smear frame)
 PASS f pick S swing-low-behind: the head stays above the hips behind the body
-PASS f pick S head-roll: the head's width across the swing plane 8.0, 8.1, 7.9, 8.0, 8.0, 7.0, 7.0, 8.0 px; the largest change 1.0 (want 3 or less)
+PASS f pick S head-roll: the head's width across the swing plane 13.0, 13.1, 13.6, 13.0, 13.0, 13.0, 13.0, 13.0 px; the largest change 0.6 (want 3 or less)
 PASS f pick S windup-load: frame 2: the axe head at y 30.7 (the head's middle 52.0: want 6+ px above it), the fists at y 62.0 and 69.6 (the nose 59, the chin 69: want the upper between them, the lower 9 or less under the chin)
 PASS f pick S swing-lead: frame 3: the hands 3.0 px down, 4.0 forward (want 3+, 2+), the haft tipped 8 degrees back from the wind-up's, 20 from upright (want 0-10)
-PASS f pick S smear-soft: frame 4: 0 px behind the figure, 171 over it, pale and desaturated True, the tool's colour False, alpha 0-0, the rim at most step 2 True
-PASS f pick S hit-sink: frame 5: the blade as it shows +0.2 px from the top's middle (want within 2), its edge 2.9 px sunk under the top (want 2-3.5)
+PASS f pick S smear-soft: frame 4: 4 px behind the figure, 337 over it, pale and desaturated True, the tool's colour False, alpha 56-56, the rim at most step 2 True
+PASS f pick S hit-sink: frame 5: the blade as it shows +0.1 px from the top's middle (want within 2), its edge 3.1 px sunk under the top (want 2-3.5)
 PASS f pick S hit-chips: frame 5: 5 whole 3 px chips in the rock's greys (want 4-6)
 PASS f pick S hit-chips: frame 6: 5 whole 3 px chips in the rock's greys (want 4-6)
-PASS f pick S silhouette: ready to wind-up: 214 px of the outline change (want 130+), the shape 420 (size aside; want 200+)
-PASS f pick S silhouette: wind-up to hit: 598 px of the outline change (want 130+), the shape 530 (size aside; want 200+)
+PASS f pick S silhouette: ready to wind-up: 274 px of the outline change (want 130+), the shape 373 (size aside; want 200+)
+PASS f pick S silhouette: wind-up to hit: 667 px of the outline change (want 130+), the shape 505 (size aside; want 200+)
 PASS f pick S body-silhouette: wind-up to hit: the body alone (no tool or arms) changes its shape 165 (size aside; want 110+)
 PASS f pick W0 far: clear of the body
 PASS f pick W0 near: outlined 35/35
@@ -3126,23 +3126,25 @@ PASS f pick W silhouette: wind-up to hit: 1053 px of the outline change (want 13
 PASS f pick W body-silhouette: wind-up to hit: the body alone (no tool or arms) changes its shape 1060 (size aside; want 110+)
 PASS f pick N0 L: clear of the body
 PASS f pick N0 R: clear of the body
+PASS f pick N0 axe-midline: the haft 0.2 px off the body's centre line (want 1 or less)
 PASS f pick N1 L: clear of the body
 PASS f pick N1 R: clear of the body
 PASS f pick N2 L: clear of the body
 PASS f pick N2 R: clear of the body
-PASS f pick N2 axe-midline: the haft 0.1 px off the body's centre line (want 1 or less)
+PASS f pick N2 axe-midline: the haft 0.0 px off the body's centre line (want 1 or less)
 PASS f pick N3 L: clear of the body
 PASS f pick N3 R: clear of the body
-PASS f pick N3 axe-midline: the haft 0.1 px off the body's centre line (want 1 or less)
+PASS f pick N3 axe-midline: the haft 0.0 px off the body's centre line (want 1 or less)
 PASS f pick N4 L: clear of the body
 PASS f pick N4 R: clear of the body
+PASS f pick N4 axe-midline: the haft 0.1 px off the body's centre line (want 1 or less)
 PASS f pick N5 L: clear of the body
 PASS f pick N5 R: clear of the body
-PASS f pick N5 axe-midline: the haft 0.0 px off the body's centre line (want 1 or less)
 PASS f pick N6 L: clear of the body
 PASS f pick N6 R: clear of the body
 PASS f pick N7 L: clear of the body
 PASS f pick N7 R: clear of the body
+PASS f pick N7 axe-midline: the haft 0.3 px off the body's centre line (want 1 or less)
 PASS f pick N rig-bones: every bone its rest length (or foreshortened)
 PASS f pick N rig-limits: every joint within its limits, bending the right way
 PASS f pick N rig-grip: the hands on the haft
@@ -3153,15 +3155,15 @@ rig f pick N: PASS
 PASS f pick N swing-turn: 97 up, 97 down over the loop (want each 200 or less): +66 +3 +8 -63 -34 +0 +12 +8
 PASS f pick N swing-step: largest frame-to-frame turn 66 degrees (want 110 or less, unless onto a smear frame)
 PASS f pick N swing-low-behind: the head stays above the hips behind the body
-PASS f pick N head-roll: the head's width across the swing plane 8.0, 8.0, 8.0, 8.0, 8.0, 7.0, 7.0, 8.0 px; the largest change 1.0 (want 3 or less)
-PASS f pick N windup-load: frame 2: the axe head at y 21.1 (the crown 35, want within 4), 18 rows of it over the head and hair (want 6+)
+PASS f pick N head-roll: the head's width across the swing plane 13.0, 13.0, 13.0, 13.0, 13.0, 12.0, 12.0, 13.0 px; the largest change 1.0 (want 3 or less)
+PASS f pick N windup-load: frame 2: the axe head at y 21.1 (the crown 35, want within 4), 19 rows of it over the head and hair (want 6+)
 PASS f pick N swing-lead: frame 3: the hands 4.5 px down, 3.0 forward (want 3+, 2+), the haft tipped 8 degrees back from the wind-up's, 27 from upright (want 0-10)
-PASS f pick N smear-soft: frame 4: 193 px behind the figure, pale and desaturated True, the tool's colour False, alpha 56-188, the rim at most step 2 True
-PASS f pick N hit-sink: frame 5: the blade as it shows -0.1 px from the top's middle (want within 2), its edge 3.0 px sunk under the top (want 2-3.5)
+PASS f pick N smear-soft: frame 4: 215 px behind the figure, pale and desaturated True, the tool's colour False, alpha 56-188, the rim at most step 2 True
+PASS f pick N hit-sink: frame 5: the blade as it shows +0.2 px from the top's middle (want within 2), its edge 3.0 px sunk under the top (want 2-3.5)
 PASS f pick N hit-chips: frame 5: 5 whole 3 px chips in the rock's greys (want 4-6)
 PASS f pick N hit-chips: frame 6: 5 whole 3 px chips in the rock's greys (want 4-6)
-PASS f pick N silhouette: ready to wind-up: 249 px of the outline change (want 130+), the shape 532 (size aside; want 200+)
-PASS f pick N silhouette: wind-up to hit: 403 px of the outline change (want 130+), the shape 513 (size aside; want 200+)
+PASS f pick N silhouette: ready to wind-up: 305 px of the outline change (want 130+), the shape 517 (size aside; want 200+)
+PASS f pick N silhouette: wind-up to hit: 461 px of the outline change (want 130+), the shape 499 (size aside; want 200+)
 PASS f pick N body-silhouette: wind-up to hit: the body alone (no tool or arms) changes its shape 123 (size aside; want 110+)
 PASS f pick E0 far: clear of the body
 PASS f pick E0 near: outlined 35/35

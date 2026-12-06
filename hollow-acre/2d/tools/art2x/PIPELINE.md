@@ -491,7 +491,10 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   does, so it lands and sinks the same 3 px; side on the rock sits under the point. Front and back the bar is drawn 1.25
   times along and 1.4 times across, and (pick2 critic: rolled 40 degrees as the axe's, it lay across as a crescent, a
   sickle, on some frames and snapped edge on on others, the owner's "pickaxe sideways") held EDGE ON in every frame:
-  in the swing plane, foreshortened, the point toward the rock, one small fixed roll (`PICK_ROLL`, 8 degrees). The bar
+  in the swing plane, foreshortened, the point toward the rock, turned by ONE constant roll (`PICK_ROLL`, 24 degrees: at 8
+  the head edge on read as a pole on the ready frame; at 24 it widens to a hook or a wedge and never becomes a crescent;
+  at 30 the lift's head lay across the chest as one. A clear T front on needs 70-90 degrees, and then the lift shows the
+  crescent: that trade is the critic's call). The bar
   is a step thicker than round one's (`PICK_TK` 1.3 along the haft; its thickness 6 and 3.6 px front and back: against
   the big chibi heads it was too thin). On the hit, 5 stone chips, each 3 px, in the rock's own stone (`CHIP_RGB` PL
   and PD) and a spark, a 4 px plus of light at the point on the hit frame only (2 px specks vanished at play scale), in

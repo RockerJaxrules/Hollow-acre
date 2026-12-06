@@ -204,8 +204,9 @@ FRONT_FLARE = 2.6               # front and back, the run: the back-swung elbow 
 # than the feet; the head's own breadth at the body's again, so a blade pointing at the camera foreshortens. The head turned AXE_ROLL about the haft (the blade edge on reads as a stick) and given its thickness
 # (AXE_THICK: the poll to the bit), so it foreshortens as it points at the camera.
 FRONT_KT = 1.0
-PICK_ROLL = 8.0   # (pick2 critic: rolled 40 as the axe, its bar lay across as a crescent on some frames and snapped edge on on others:
-# held edge on, in the swing plane, with one small fixed roll)
+PICK_ROLL = 24.0   # (pick2 critic: rolled 40 as the axe, its bar lay across as a crescent on some frames and snapped edge on on others.
+# One CONSTANT roll in every frame: at 8 edge on it read as a pole; at 24 a hook or wedge, never a crescent; 70-90 gives a T over
+# the crown but a crescent across the chest on the lift)
 AXE_ROLL = 40.0   # (P1 b2: 26 showed the head nearly edge on as a narrow bar, a knife; at 40 its flared bit fans out to one side)
 AXE_THICK = (4.2, 0.6)
 FRONT_Z = {'S': dict(haft=53.0, arm=54.0, hand=55.0), 'N': dict(haft=12.0, arm=28.0, hand=29.0)}   # the tool in front of the
