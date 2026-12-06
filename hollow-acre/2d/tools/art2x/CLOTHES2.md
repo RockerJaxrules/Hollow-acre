@@ -172,6 +172,11 @@ stamps; the layer is cut from the cleaned frame.
   the low-cut top with its option, the mini skirt, the short shorts) and the install come together.
 - *No hide list needed.* The hat is drawn in every frame of every clip: it clears every tool frame (tool-meets-hat). pl2.js's
   per-clip hide lists are left for the first item that needs one.
+- *DONE in round 2: the tool split by depth.* `pl2x.tool_layers` now sends a tool pixel whose part is deeper than the torso to
+  the BACK part wherever no body lies under it, in every facing. `python3 toolsplit2.py check|install` proves the bare composite
+  (back part, body layer, front part) is pixel-identical to the old sheets' for every tool clip, frame, facing, body and weapon
+  (0 px; 950-1,820 px per sheet moved to the back part: the strike's four weapons, the can) before writing the pl2_tool_* sheets
+  and pl2.json's tool points (their `depth` reads 'both' or 'back' where a part moved). The old note follows.
 - *Far-side tools and the shared tool sheets (for the tools' owner).* `pl2x.tool_layers` puts every tool pixel that shows facing
   S, W and E in the FRONT part, including a tool the rig draws behind the body (the strike's club and the can facing W, depth 15.5).
   For the bare base that is invisible, but anything a layer adds past the body's silhouette there gets the tool drawn over it in the

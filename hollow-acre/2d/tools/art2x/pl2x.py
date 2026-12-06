@@ -282,7 +282,10 @@ def tool_layers(F, im, neutral=False):
     """one tool frame split for the game: (back, body, front). The body layer is the render's size (96 x H, the body's frame at
     its top); the tool's parts are the tool frame's width (TW, the body's frame TOX in). Each pixel the whole frame shows goes
     to the part that draws it, so back, then body, then front composes to the frame:
-      - S, W and E (the tool in front of the body): the tool's pixels to the front part, the rest to the body layer. Under the
+      - S, W and E (the tool in front of the body): the tool's pixels to the front part, the rest to the body layer; but a tool the
+        rig draws behind the torso (the strike's club and the can held at the far side) goes to the BACK part where no body lies
+        under it, so a layer's garment or hair past the body's outline covers it (P1g clothes r2; toolsplit2.py checks the bare
+        composite is unchanged). Under the
         tool the body layer carries the body as drawn without it (hidden in this frame; whole under the clothes drawn on it);
         the hands and the near arm over the haft stay in the body (the front part leaves them out);
       - N (the tool behind everything): the tool to the back part, whole (what the body hides of it too), the rest to the body;
@@ -328,6 +331,29 @@ def tool_layers(F, im, neutral=False):
         if F.fac == 'N': back[stray] = body[stray]; body[stray] = 0
         else:
             bo2 = render_only(F, lambda p: p.name not in S.TOOL_PARTS); front[stray] = body[stray]; body[stray] = bo2[stray] * (bo2[stray][:, 3:] > 0)
+    # (P1g clothes r2: the tool split by depth) a tool the rig draws BEHIND the torso (its part deeper than the torso's: the strike's
+    # club and the can held at the far side, facing W) goes to the BACK part wherever no body lies under it, so a garment or hair a
+    # layer adds past the body's outline there covers it, as the rig's own depth sort does; over a body part it is in front of, it
+    # stays in the front part. The composite of the bare body is unchanged (clothes2's tool-split invariant)
+    tz = np.full((H, W), np.nan)
+    for p in sorted(F.parts, key=lambda q: q.z):
+        if p.name in S.TOOL_PARTS: tz[p.mask] = p.z
+    tz = np.where(tool, tz, np.nan)
+    for _ in range(2):   # (the bold outline's extra pixels have no part: they take a neighbour's depth, as tool_pixels takes its owner)
+        miss = tool & np.isnan(tz)
+        if not miss.any(): break
+        for y, x in zip(*np.nonzero(miss)):
+            nb = [tz[y + j, x + i] for i, j in ((-1, 0), (0, -1), (1, 0), (0, 1), (-1, -1), (1, -1), (-1, 1), (1, 1))
+                  if 0 <= y + j < H and 0 <= x + i < W and not np.isnan(tz[y + j, x + i])]
+            if nb: tz[y, x] = max(nb)
+    torso_z = min([p.z for p in F.parts if p.name == 'torso'] or [40])
+    if F.fac != 'N':
+        bo_ = bo if 'bo' in dir() else render_only(F, lambda p: p.name not in S.TOOL_PARTS)
+        deep = tool & ~np.isnan(tz) & (tz < torso_z) & (bo_[..., 3] == 0) & (front[:, TOX:TOX + W, 3] == 255 if front.shape[1] != W else front[..., 3] == 255)
+        if deep.any():
+            fr_ = front if front.shape[1] == W else front[:, TOX:TOX + W]
+            bk_ = back if back.shape[1] == W else back[:, TOX:TOX + W]
+            bk_[deep] = fr_[deep]; fr_[deep] = 0
     if not neutral:   # (P1d: the smear over an outline pixel the tool's bold edge drew outside its parts, where the body layer
         # has its own outline: the layers must still stack to the frame, so that tool pixel goes to the back part with the body
         # layer clear over it, and the smear lies over it from the front as drawn)
