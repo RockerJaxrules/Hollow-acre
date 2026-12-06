@@ -26,6 +26,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 W, H, AX, AY = 64, 128, 32, 116            # every crop frame at 2x (today's 32x64, anchor 16,58; corn grows to it)
 
 # ---------------------------------------------------------------- ramps (outline, deep, shadow, base, light, highlight)
+RAMPS['cornb'] = [hx(c) for c in ['#0a180c', '#163a16', '#20601c', '#348424', '#52ac30', '#94d45a']]      # young corn, bolder
+RAMPS['leafb'] = [hx(c) for c in ['#0a180a', '#183c12', '#286418', '#3a8a20', '#5cb02c', '#9cd858']]      # young leaves, bolder
+RAMPS['ghostk'] = [hx(c) for c in ['#10141c', '#323a4a', '#5e6a7e', '#8e9cb2', '#bcc8da', '#eaf0f8']]     # cold blue-white
 RAMPS['cornleaf'] = [hx(c) for c in ['#0c160e', '#18321a', '#285024', '#3c6e2c', '#5e9438', '#9cc45c']]
 RAMPS['kernel'] = [hx(c) for c in ['#1e1406', '#4a3410', '#80601c', '#b48a2c', '#d8b04a', '#f0d27a']]     # old gold
 RAMPS['husk'] = [hx(c) for c in ['#1a160a', '#3e3418', '#6a5a2c', '#948240', '#baa85a', '#dccc84']]
@@ -123,15 +126,16 @@ def seed_hole(kind, seed):
     mx = AX + (r.rand() - .5) * 4
     mound = ellipse(x, y, mx, AY - 1, 10 + r.rand() * 3, 4)
     S.put(mound, 'soil', np.where(y < AY - 2.5, 4, np.where(y < AY - .5, 3, 2)))
-    hole = ellipse(x, y, mx + 1, AY - 2, 2.6, 1.6)
-    S.put(hole, 'soil', 0)
+    slot_ang = (r.rand() - .5) * .6
+    hole = ellipse(x, y, mx + 1, AY - 2, 4.2, 1.0, rot=slot_ang)
+    S.put(hole, 'soil', 1)
     mat, rr, kind_r = {'turnip': ('bark', 1.4, 1.4), 'pumpkin': ('seedpale', 2.4, 1.4), 'corn': ('kernel', 1.8, 1.6),
                        'grapes': ('vine', 1.3, 1.3), 'cabbage': ('bark', 1.2, 1.2)}[kind]
+    if kind == 'pumpkin':
+        rr, kind_r = 1.8, 1.0
     for k in range(2 + r.randint(2)):
-        sx_ = mx + (r.rand() - .5) * 12
-        sy_ = AY - 2 + (r.rand() - .3) * 3
-        if abs(sx_ - mx - 1) < 3:
-            sx_ += 5
+        sx_ = mx + 1 + (k - .5) * 3.4 + (r.rand() - .5) * 2 + (7 if k == 2 else 0)
+        sy_ = AY - 2 + (r.rand() - .5) * 1.2 + (1.5 if k == 2 else 0)
         sm = ellipse(x, y, sx_, sy_, rr, kind_r, rot=r.rand() * 3)
         S.put(sm, mat, np.where((x - sx_) + (y - sy_) < 0, 5, 3))
     S.outline(lit_step=1)
@@ -141,19 +145,19 @@ def seed_hole(kind, seed):
 # ================================================================ turnip
 def turnip(stage, seed=0):
     r = rng_of(seed * 7 + 1)
-    lf = shifted_ramp('leaf', seed + 11, hue=5, val=.06, sat=.06)
+    lf = shifted_ramp('leaf' if stage >= 2 else 'leafb', seed + 11, hue=5, val=.06, sat=.06)
     S = Sprite(W, H)
     x, y = S.grid()
     j = lambda a: a + (r.rand() - .5) * .3
     k = lambda v: v * (.88 + r.rand() * .24)
     if stage == 0:
         shadow(S, 9, 3)
-        stem(S, [(AX, AY - 1), (AX + (r.rand() - .5) * 2, AY - 9)], 1.0, mat=lf, step=4)
-        spoon(S, AX, AY - 8, j(-2.6), k(12), 4.4, mat=lf, crinkle=False)
-        spoon(S, AX, AY - 8, j(-.5), k(12), 4.4, mat=lf, crinkle=False)
+        stem(S, [(AX, AY - 1), (AX + (r.rand() - .5) * 2, AY - 10)], 1.2, mat=lf, step=4)
+        spoon(S, AX, AY - 9, j(-2.6), k(15), 5.4, mat=lf, crinkle=False)
+        spoon(S, AX, AY - 9, j(-.5), k(15), 5.4, mat=lf, crinkle=False)
     elif stage == 1:
         shadow(S, 11, 3)
-        for (a, l, w, b) in [(-2.0, 16, 4.0, True), (-1.15, 18, 4.2, True), (-2.7, 13, 3.8, False), (-.4, 14, 4.0, False)]:
+        for (a, l, w, b) in [(-2.0, 20, 5.0, True), (-1.15, 22, 5.2, True), (-2.7, 16, 4.6, False), (-.4, 17, 4.8, False)]:
             spoon(S, AX, AY - 2, j(a), k(l), w, mat=lf, back=b)
     elif stage == 2:
         shadow(S, 14, 3.5)
@@ -165,8 +169,8 @@ def turnip(stage, seed=0):
             spoon(S, AX, AY - 4, j(a), k(l), w, mat=lf, back=b)
     else:
         shadow(S, 16, 4)
-        rx, ry = 11.5 + r.rand() * 2.4, 10 + r.rand() * 1.6
-        cy = AY - 8 - r.rand() * 1.5
+        rx, ry = 10 + r.rand() * 4.5, 9 + r.rand() * 3
+        cy = AY - ry + 2 - r.rand() * 1.5
         bulb = ellipse(x, y, AX, cy, rx, ry) & (y < AY + 1)
         n, _ = ell_normal(x, y, AX, cy, rx, ry)
         st = step_of(bright(n) + .1)
@@ -175,9 +179,18 @@ def turnip(stage, seed=0):
         S.put(bulb & ~purple, 'root', st)
         S.put(bulb & purple, 'turnip', st)
         S.put(ellipse(x, y, AX - rx * .45, cy - ry * .55, 1.6, 1.2) & bulb, 'turnip', 5)
-        for (a, l, w, bk) in [(-1.8, 38, 7.0, True), (-1.3, 39, 6.8, True), (-2.4, 33, 6.6, False), (-.75, 34, 6.6, False),
-                              (-2.9, 25, 6.0, False), (-.25, 26, 6.0, False)]:
-            spoon(S, AX + (1 if a > -1.5 else -1), cy - ry + 2, j(a), k(l), w, mat=lf, back=bk)
+        # its own silhouette: five to eight leaves in a fan of its own width, each its own length
+        n_ = 5 + r.randint(4)
+        spread = .9 + r.rand() * .65
+        L0 = 27 + r.rand() * 10
+        lean = (r.rand() - .5) * .35
+        angs = sorted([-math.pi / 2 + lean + spread * (2 * (i + r.rand() * .6) / n_ - 1) for i in range(n_)],
+                      key=lambda a: -abs(a + math.pi / 2))
+        angs = sorted(angs, key=lambda a: abs(a + math.pi / 2) > .45)
+        for a in angs:
+            bk = abs(a + math.pi / 2) < .45
+            ln = L0 * (.72 + r.rand() * .5) * (1.0 if bk else .85)
+            spoon(S, AX + (1 if a > -1.5 else -1), cy - ry + 2, a, ln, 6.0 + r.rand() * 1.4, mat=lf, back=bk)
         if r.rand() < .4:                       # an old outer leaf yellowing at its tip
             a = -2.95 if r.rand() < .5 else -.15
             m = spoon(S, AX, cy - ry + 4, a, 24, 5.5, mat='dryleaf', back=False)
@@ -187,7 +200,7 @@ def turnip(stage, seed=0):
 # ================================================================ pumpkin
 def pumpkin(stage, seed=0):
     r = rng_of(seed * 7 + 2)
-    lf = shifted_ramp('leaf', seed + 21, hue=6, val=.06, sat=.06)
+    lf = shifted_ramp('leaf' if stage >= 2 else 'leafb', seed + 21, hue=6, val=.06, sat=.06)
     S = Sprite(W, H)
     x, y = S.grid()
     jx = lambda: (r.rand() - .5) * 4
@@ -195,16 +208,16 @@ def pumpkin(stage, seed=0):
         shadow(S, 9, 3)
         stem(S, [(AX, AY - 1), (AX, AY - 8)], 1.0, mat=lf, step=4)
         for a in (-2.7 + (r.rand() - .5) * .3, -.45 + (r.rand() - .5) * .3):
-            m = ellipse(x, y, AX + math.cos(a) * 6.5, AY - 10 + math.sin(a) * 3, 6.2, 4.2, rot=a)
+            m = ellipse(x, y, AX + math.cos(a) * 8, AY - 11 + math.sin(a) * 3, 7.6, 5.0, rot=a)
             S.put(m, lf, np.where(a < -1.5, 5, 4))
-            S.put(m & (y > AY - 10 + math.sin(a) * 3 + 1.5), lf, 3)
+            S.put(m & (y > AY - 11 + math.sin(a) * 3 + 1.5), lf, 3)
     elif stage == 1:
         shadow(S, 14, 3.5)
         side = 1 if r.rand() < .5 else -1
         stem(S, [(AX - 2 * side, AY), (AX - 6 * side, AY - 3), (AX - 14 * side, AY - 2)], .8, mat=lf, step=3)
-        lobed(S, AX + 6 + jx(), AY - 12, 8 * (.9 + r.rand() * .2), -1.4, mat=lf, back=True)
-        lobed(S, AX - 6 + jx(), AY - 8, 8.5, -1.9, mat=lf)
-        lobed(S, AX + 9 + jx(), AY - 5, 7 * (.9 + r.rand() * .2), -.9, mat=lf)
+        lobed(S, AX + 7 + jx(), AY - 14, 9.5 * (.9 + r.rand() * .2), -1.4, mat=lf, back=True)
+        lobed(S, AX - 7 + jx(), AY - 9, 10, -1.9, mat=lf)
+        lobed(S, AX + 10 + jx(), AY - 6, 8.5 * (.9 + r.rand() * .2), -.9, mat=lf)
         for i in range(14):
             t = i / 13
             S.px(int(AX - (14 + t * 6) * side), int(AY - 2 - math.sin(t * 3.2) * 4), lf, 4, lock=False)
@@ -228,26 +241,33 @@ def pumpkin(stage, seed=0):
             S.px(int(fx), int(fy), 'pumpkin', 1)
     else:
         shadow(S, 20, 5)
-        lobed(S, AX - 12 + jx(), AY - 22, 11, -2.3, mat=lf, back=True)
-        lobed(S, AX + 11 + jx(), AY - 24, 10.5, -.9, mat=lf, back=True)
-        rx, ry = 22 + r.rand() * 4, 15 + r.rand() * 3
-        cx, cy = AX + 1 + jx() * .5, AY - ry + 2
+        # its own silhouette: the fruit's size, squat and place, and the leaves behind it (one to three, each its size)
+        rx, ry = 19 + r.rand() * 8, 13 + r.rand() * 5
+        cx, cy = AX + (r.rand() - .5) * 10, AY - ry + 2
+        backs = [(-12, -22, 11, -2.3), (11, -24, 10.5, -.9), (0, -30, 9.5, -1.6), (-18, -14, 9, -2.7), (18, -15, 9, -.4)]
+        r.shuffle(backs)
+        for (dx_, dy_, rr_, a_) in backs[:1 + r.randint(3)]:
+            lobed(S, cx + dx_ * (rx / 22) + jx(), AY + dy_ * (ry / 16) + jx() * .5, rr_ * (.8 + r.rand() * .4), a_, mat=lf, back=True)
         pm = shifted_ramp('pumpkin', seed + 22, hue=7, val=.05, sat=.05)
         fr = ellipse(x, y, cx, cy, rx, ry)
         fr &= ~((y < cy - ry + 1.5) & (np.abs(x - cx) < 2.5))
         n, _ = ell_normal(x, y, cx - 1, cy - 1, rx, ry)
         S.put(fr, pm, step_of(bright(n) + .12))
-        ng = 4 if r.rand() < .6 else 6
-        for gx in (np.linspace(-.66, .66, ng)):
+        ng = 3 + r.randint(3)
+        gxs = np.sort(np.clip(np.linspace(-.62, .62, ng) + (r.rand(ng) - .5) * .28, -.8, .8))
+        for gx in gxs:
             xs = cx + gx * rx * np.sqrt(np.clip(1 - ((y - cy) / ry) ** 2, 0, 1))
-            gm = fr & (np.abs(x - xs) < .7) & (np.abs(y - cy) < ry - 1.5)
+            short = (ry - 1.5) * (.6 + r.rand() * .4)
+            gm = fr & (np.abs(x - xs) < .7) & (y - cy > -(ry - 1.5)) & (y - cy < short)
             S.st[gm] = np.maximum(1, S.st[gm] - 2)
         S.put(ellipse(x, y, cx - rx * .33, cy - ry * .35, 3.2, 2.0) & fr, pm, 5)
         if r.rand() < .35:                    # a pale scar where it lay on the soil, low on the right
             S.put(ellipse(x, y, cx + rx * .4, cy + ry * .55, 4, 2) & fr, 'seedpale', 2)
         lean = (r.rand() - .5) * 4
         stem(S, [(cx, cy - ry + 1), (cx + 1 + lean * .3, cy - ry - 3), (cx + 3 + lean, cy - ry - 5)], 1.6, mat='bark', step=3)
-        lobed(S, AX - 15 + jx(), AY - 6, 8.5, -2.9, mat=lf)
+        if r.rand() < .7:
+            fs = 1 if r.rand() < .5 else -1
+            lobed(S, cx + fs * (rx - 6) + jx(), AY - 6, 7.5 + r.rand() * 2, -2.9 if fs < 0 else -.25, mat=lf)
         side = 1 if r.rand() < .6 else -1
         for i in range(16):
             t = i / 15
@@ -291,38 +311,49 @@ def cabbage(stage, seed=0):
     if stage == 0:
         shadow(S, 8, 3)
         stem(S, [(AX, AY - 1), (AX, AY - 6)], 1.0, mat=cm, step=3)
-        blunt(S, AX - 1, AY - 6, j(-2.7), k(9), 7, cm)
-        blunt(S, AX + 1, AY - 6, j(-.45), k(9), 7, cm)
+        blunt(S, AX - 1, AY - 6, j(-2.7), k(11), 8.5, cm)
+        blunt(S, AX + 1, AY - 6, j(-.45), k(11), 8.5, cm)
     elif stage == 1:
         # a low rosette seen from above at a slant: back leaves up, side leaves out, front leaves toward you, drawn back to
         # front so each overlaps the one behind with a dark line
         shadow(S, 13, 3.2)
-        for (a, l, w, b) in [(-1.9, 11, 9, True), (-1.2, 11, 9, True), (-2.9, 14, 10, False), (-.25, 14, 10, False),
-                             (2.5, 9, 8, False), (.7, 9, 8, False)]:
+        for (a, l, w, b) in [(-1.9, 13, 10.5, True), (-1.2, 13, 10.5, True), (-2.9, 16, 11.5, False), (-.25, 16, 11.5, False),
+                             (2.5, 10.5, 9.5, False), (.7, 10.5, 9.5, False)]:
             blunt(S, AX, AY - 4, j(a), k(l), w, cm, back=b)
     elif stage == 2:
         shadow(S, 18, 4)
-        for (a, l, w, b) in [(-1.57, 15, 13, True), (-2.25, 17, 14, True), (-.9, 17, 14, True), (-3.0, 20, 15, False),
-                             (-.12, 20, 15, False), (2.45, 13, 13, False), (.7, 13, 13, False), (-1.9, 9, 9, False), (-1.25, 9, 9, False)]:
+        fw = .85 + r.rand() * .35                            # how wide this rosette spreads
+        for (a, l, w, b) in [(-1.57, 17, 14, True), (-2.25, 19, 15, True), (-.9, 19, 15, True), (-3.0, 20 * fw, 15, False),
+                             (-.12, 20 * fw, 15, False), (2.45, 13, 13, False), (.7, 13, 13, False), (-1.9, 9, 9, False), (-1.25, 9, 9, False)]:
+            if not b and r.rand() < .18:
+                continue                                     # a leaf lost or not yet out
             blunt(S, AX, AY - 6, j(a), k(l), w, cm, back=b)
     else:
         shadow(S, 21, 4.5)
-        for (a, l, w, b) in [(-1.57, 17, 15, True), (-2.3, 20, 16, True), (-.85, 20, 16, True), (-3.05, 22, 17, False),
-                             (-.08, 22, 17, False)]:
-            blunt(S, AX, AY - 7, j(a), k(l), w, cm, back=b)
-        # the head: a firm round ball of tight leaves, paler, sitting in the rosette; the front leaves cup its foot
-        hr = 11 + r.rand() * 2.5
-        hc = AY - 13 - r.rand() * 2
+        # its own rosette: four to seven outer leaves, the back ones bigger and a step darker, the side ones reaching as
+        # wide as this plant spreads; the head its own size and a little off centre
+        fw = .8 + r.rand() * .45
+        back_ = [(-1.57, 21, 18), (-2.3, 23, 19), (-.85, 23, 19)]
+        sides = [(-3.05, 22 * fw, 16), (-.08, 22 * fw, 16), (-2.7, 18 * fw, 15), (-.45, 18 * fw, 15)]
+        keep = 1 + r.randint(4)
+        r.shuffle(sides)
+        for (a, l, w) in back_[:2 + r.randint(2)]:
+            blunt(S, AX, AY - 7, j(a), k(l), w * (.9 + r.rand() * .2), cm, back=True)
+        for (a, l, w) in sides[:keep]:
+            blunt(S, AX, AY - 7, j(a), k(l), w, cm, back=False)
+        hr = 9.5 + r.rand() * 4.5
+        hx_ = AX + (r.rand() - .5) * 5
+        hc = AY - 9 - hr * .7 - r.rand() * 2
         hm = shifted_ramp('cabhead', seed + 32, hue=5, val=.04, sat=.05)
-        head = ellipse(x, y, AX, hc, hr, hr * .86)
-        n, _ = ell_normal(x, y, AX - 1, hc - 1, hr, hr * .86)
+        head = ellipse(x, y, hx_, hc, hr, hr * (.78 + r.rand() * .14))
+        n, _ = ell_normal(x, y, hx_ - 1, hc - 1, hr, hr * .86)
         prev = S.alpha().copy()
         S.put(head, hm, step_of(bright(n) + .14))
         overlap_line(S, head, prev)
         for (d, s_) in ((-1, 1), (1, -1)):
-            seam = head & (np.abs((x - AX) * d - hr * .35 - (y - hc) * .25 * s_) < .7) & (y > hc - hr * .5)
+            seam = head & (np.abs((x - hx_) * d - hr * .35 - (y - hc) * .25 * s_) < .7) & (y > hc - hr * .5)
             S.st[seam] = np.maximum(1, S.st[seam] - 1)
-        for (a, l, w) in [(2.5, 15, 14), (.65, 15, 14)]:
+        for (a, l, w) in [(2.5, 15, 14), (.65, 15, 14)][:1 + (r.rand() < .7)]:
             blunt(S, AX, AY - 5, j(a), k(l), w, cm, back=False)
         if r.rand() < .45:                       # a slug's ragged bite out of one outer leaf
             bx_, by_ = AX + (r.rand() - .5) * 30, AY - 6 - r.rand() * 6
@@ -332,78 +363,170 @@ def cabbage(stage, seed=0):
 
 
 # ================================================================ corn
+def ear(S, ex, ey, sd_e, scale, blight=False):
+    """a ripe ear angled out from the stalk, its husk parted down both sides and peeled back at the tip, the kernels in
+    2x2 blocks with dark seams between rows, a silk tuft at the tip (white on a blighted ear) and, blighted, a lit violet
+    rim on the kernels' lit side"""
+    x, y = S.grid()
+    a = sd_e * .55
+    dx, dy = math.sin(a), -math.cos(a)
+    nx, ny = -dy, dx
+    u = (x - ex) * dx + (y - ey) * dy
+    v = (x - ex) * nx + (y - ey) * ny
+    L, R = 16 * scale, 6.2 * scale
+    body = (u / L) ** 2 + (v / R) ** 2 <= 1
+    hk = 'husk' if not blight else 'blight'
+    kn = 'kernel' if not blight else 'blightk'
+    lit = ((x - ex) * -.6 + (y - ey) * -.8) > 0
+    prev = S.alpha().copy()
+    S.put(body, hk, np.where(lit, 4, 3))
+    kw = 4.4 * scale * np.sqrt(np.clip(1 - (u / L) ** 2, 0, 1))
+    kern = body & (u > -L * .35) & (np.abs(v) < kw)
+    seam = ((np.floor(u) % 3) == 2) | ((np.floor(v + 30) % 3) == 2)
+    if blight:
+        S.put(kern, kn, np.where(seam, 1, np.where(lit, 3, 2)))
+        rim = kern & ~nd.binary_erosion(kern) & lit
+        S.put(rim, kn, 5)                                    # the lit violet rim
+    else:
+        S.put(kern, kn, np.where(seam, 2, np.where(lit, 5, 4)))
+    # the husk's two parted flaps along the sides, peeling outward at the top
+    for sgn in (-1, 1):
+        flap = body & (np.abs(v - sgn * kw * .95) < 1.6 * scale) & (u > -L * .4)
+        S.put(flap, hk, 5 if (sgn < 0) == (sd_e > 0) else 3)
+        tipx, tipy = ex + dx * L * .55 + nx * sgn * R * 1.3, ey + dy * L * .55 + ny * sgn * R * 1.3
+        ribbon(S, [(ex + dx * L * .1 + nx * sgn * R * .9, ey + dy * L * .1 + ny * sgn * R * .9), (tipx, tipy)],
+               2.6 * scale, .8, hk, top_step=4, under_step=3)
+    # the silk at the tip
+    for k_ in range(4):
+        ang = a + (k_ - 1.5) * .35
+        sx0, sy0 = ex + dx * L * .95, ey + dy * L * .95
+        ln = 5 + k_ % 2 * 3
+        ribbon(S, [(sx0, sy0), (sx0 + math.sin(ang) * ln, sy0 - math.cos(ang) * ln + 2)], 1.4, .8,
+               'linen' if blight else 'bark', top_step=5 if blight else 3, under_step=4 if blight else 2)
+    overlap_line(S, body, prev)
+    return body
+
+
 def corn(stage, seed=0, blight=False):
+    """corn, seeded by its square. Every random number is drawn in a fixed order, so the blighted plant on a square is
+    built from the same numbers as the healthy one (its height, lean, leaf count, lengths and widths), then blackened,
+    every leaf swung one way and let droop"""
     r = rng_of(seed * 7 + 4)
-    lf = 'blight' if blight else shifted_ramp('cornleaf', seed + 41, hue=5, val=.05, sat=.06)
+    lf = ('blight' if blight else shifted_ramp('cornleaf' if stage >= 2 else 'cornb', seed + 41, hue=5, val=.05, sat=.06))
     S = Sprite(W, H)
     x, y = S.grid()
-    height = [18, 46, 96, 108][stage] * (.9 + r.rand() * .16)
+    height = [22, 52, 98, 110][stage] * (.9 + r.rand() * .16)
     lean = (r.rand() - .5) * .08
-    sx = lambda yy: AX + (AY - yy) * lean
+    if blight:
+        lean = lean * .5 + .02                      # bowed back from the way its leaves hang
+    off = 13 if blight else 0                       # a blighted stalk stands to one side of its square, its blades across it
+    sx = lambda yy: AX + off + (AY - yy) * lean
     shadow(S, 8 + stage * 3, 3)
     top = AY - height
-    sw = [1.0, 1.6, 2.2, 2.4][stage]
-    # the stalk: the leaves' shade tone, a 1 px lit edge on its left; nodes faint
+    n_leaves = [2, 4, 7, 5][stage] + r.randint(3)
+    gaps = .45 + r.rand(n_leaves)
+    pos = np.cumsum(gaps) / gaps.sum()
+    bases = [AY - 5 - (height - 16) * p_ * .92 for p_ in pos]
+    side = 1 if r.rand() < .5 else -1
+    draws = [r.rand(6) for _ in range(n_leaves)]
+    sw = [1.0, 1.6, 2.2, 2.6][stage]
     stalk = np.zeros((H, W), bool)
     for yy in range(int(top), AY + 1):
         stalk |= (np.abs(x - sx(yy)) <= sw) & (np.abs(y - yy) < .6)
     S.put(stalk, lf, 2)
     S.put(stalk & (x < sx(y) - sw + 1.2), lf, 4)
-    # the leaves: alternate sides but not mirrored; each its own length, height and droop; 2-3 px of stalk between bases
-    n_leaves = [2, 4, 8, 9][stage]
-    bases = sorted([AY - 4 - (height - 12) * (i + .3 + r.rand() * .4) / n_leaves for i in range(n_leaves)], reverse=True)
-    side = 1 if r.rand() < .5 else -1
     for i, by in enumerate(bases):
-        if blight:
-            sd_ = -1                             # every leaf on a blighted stalk turns the same way
-        else:
-            sd_ = side if (i % 2 == 0 or r.rand() < .2) else -side
-        ln = (12 + stage * 7) * (.8 + r.rand() * .4) * (1.0 if i < n_leaves - 1 else .7)
+        lnf, upf, drf, wf, dryf, flip = draws[i]
+        if flip < .72:
+            side = -side
+        sd_ = -1 if blight else side
+        ln = (13 + stage * 7) * (.75 + lnf * .55) * (1.0 if i < n_leaves - 1 else .7)
         bx = sx(by)
         room = (W - 4 - bx) if sd_ > 0 else (bx - 4)
-        ln = min(ln, room / 1.05)
-        up = (.55 + r.rand() * .5) * ln
-        droop = (.4 + r.rand() * .7) * ln * (1.6 if blight else 1)
-        p1 = (bx + sd_ * ln * .35, by - up * .6)
-        p2 = (bx + sd_ * ln * .75, by - up * .62 + droop * .12)
-        p3 = (bx + sd_ * ln * 1.0, by - up * .3 + droop * .55)
-        wmax = [4.5, 7.0, 10.0, 10.5][stage] * (.85 + r.rand() * .3)
-        ribbon(S, [(bx, by), p1, p2, p3], wmax, .6, lf, top_step=4, under_step=2, leaf=True, rib=stage >= 2)
-        if stage == 3 and not blight and r.rand() < .35:       # a dry tip: dull tan, two steps under the husk
-            ribbon(S, [p2, p3], wmax * .45, .6, 'dryleaf', top_step=3, under_step=2, leaf=True)
+        reach = min(ln, room / 1.02)
+        up = (.5 + upf * .5) * reach
+        droop = (.5 + drf * .9) * ln * (1.6 if blight else 1.0)
+        # a long blade: up and out, over, and hanging down (its length along the curve can be more than its reach)
+        pts = [(bx, by), (bx + sd_ * reach * .35, by - up * .6), (bx + sd_ * reach * .72, by - up * .62 + droop * .1),
+               (bx + sd_ * reach * .92, by - up * .25 + droop * .45), (bx + sd_ * reach * 1.0, by + droop * .7)]
+        if blight:
+            # long blades all swung one way: each arcs up and out to its own reach (the healthy leaf's length), then hangs
+            # limp to its own depth; a few short and broken, a few long enough to trail near the ground
+            reach = room * (.35 + lnf * .65)
+            up_ = 4 + upf * 14
+            hang = 8 + drf * 42
+            pts = [(bx, by), (bx + sd_ * reach * .3, by - up_), (bx + sd_ * reach * .68, by - up_ * .8),
+                   (bx + sd_ * reach * .95, by + hang * .3), (bx + sd_ * reach * 1.0, by + hang * .7),
+                   (bx + sd_ * reach * .94, by + hang)]
+            pts = [(px_, min(py_, AY - 2)) for (px_, py_) in pts]
+        if stage < 2 and not blight:
+            pts = pts[:4]
+        wmax = [5.0, 7.5, 10.0, 11.0][stage] * (.85 + wf * .3)
+        ribbon(S, pts, wmax, .6, lf, top_step=4, under_step=2, leaf=True, rib=stage >= 2)
+        if stage == 3 and not blight and (dryf < .3 or i == 0):         # the lowest leaf and a few others drying at the tip
+            ribbon(S, pts[-3:], wmax * .5, .6, 'dryleaf', top_step=3, under_step=2, leaf=True)
     if stage >= 2:
-        # the tassel: straw spikes fanning from the top
+        # the tassel: green and small while it grows; gold and full when the corn is ripe
         tx_ = sx(top)
-        for k_ in range(5):
-            a = -math.pi / 2 + (k_ - 2) * .32 + (r.rand() - .5) * .2
-            ln = 8 + r.rand() * 6
-            ribbon(S, [(tx_, top + 2), (tx_ + math.cos(a) * ln * .6, top + 2 + math.sin(a) * ln * .6), (tx_ + math.cos(a) * ln, top + 3 + math.sin(a) * ln * .8)],
-                   1.6, 1.0, 'husk' if not blight else 'blight', top_step=5 if not blight else 4, under_step=3)
+        nt = 4 if stage == 2 else 7
+        tm = (lf if stage == 2 else 'kernel') if not blight else 'blight'
+        for k_ in range(nt):
+            a = -math.pi / 2 + (k_ - (nt - 1) / 2) * (.3 if stage == 2 else .36) + (r.rand() - .5) * .2
+            ln = (7 if stage == 2 else 11) + r.rand() * 6
+            ribbon(S, [(tx_, top + 2), (tx_ + math.cos(a) * ln * .6, top + 2 + math.sin(a) * ln * .6),
+                       (tx_ + math.cos(a) * ln, top + 4 + math.sin(a) * ln * .7)], 1.8 if stage == 3 else 1.4, 1.0, tm,
+                   top_step=5 if not blight else 4, under_step=3)
     if stage == 3:
-        # two ears on the stalk, each in its straw husk, the old-gold kernels showing at the top in 2x2 clusters, silk
-        for (ey, sd_) in [(AY - height * .42, 1 if r.rand() < .5 else -1), (AY - height * .62, None)]:
-            if sd_ is None:
-                if r.rand() < .35:
-                    continue
-                sd_ = -1
-            ex = sx(ey) + sd_ * 4
-            ang = sd_ * .35
-            hk = 'husk' if not blight else 'blight'
-            kn = 'kernel' if not blight else 'blightk'
-            ear = ellipse(x, y, ex, ey, 4.2, 11, rot=ang)
-            S.put(ear, hk, np.where((x - ex) * -1 + (y - ey) * -.3 > 0, 4, 3))
-            kr = ellipse(x, y, ex + sd_ * 1.2, ey - 4, 3.0, 7.0, rot=ang) & ear
-            seam = (((x.astype(int) - int(ex)) % 3) == 2) | (((y.astype(int)) % 3) == 2)
-            S.put(kr, kn, np.where(seam, 2, np.where(x < ex + sd_ * 1.2, 5, 4)) if not blight else np.where(seam, 1, np.where(x < ex, 5, 3)))
-            for k_ in range(3):
-                S.put((np.abs(x - (ex + sd_ * (1 + k_))) < .6) & (y > ey - 16 - k_) & (y < ey - 10), 'bark' if not blight else 'linen', 3 if not blight else 4)
-            ribbon(S, [(ex - sd_ * 2, ey + 9), (ex - sd_ * 6, ey + 2), (ex - sd_ * 5, ey - 6)], 2.4, 1.0, hk, top_step=4, under_step=2)
+        sd_e = 1 if r.rand() < .5 else -1
+        two = r.rand() < .55
+        e1 = AY - height * (.36 + r.rand() * .08)
+        if blight:
+            sd_e = 1                                 # on the bare side, where the eye finds it: black, its silk white
+        ear(S, sx(e1) + sd_e * (4 if blight else 8), e1, sd_e, .85 if blight else 1.0, blight)
+        if two:
+            e2 = AY - height * (.56 + r.rand() * .06)
+            sd2 = 1 if blight else -sd_e
+            ear(S, sx(e2) + sd2 * (4 if blight else 7), e2, sd2, .75 if blight else .85, blight)
     if stage == 0:
         S.put(ellipse(x, y, AX, AY, 6, 2.2), 'soil', np.where(y < AY - .5, 4, 2))
     return finish(S, [lf])
 
 
 # ================================================================ grapes on a trellis
+def bunch(S, bx, by, r0, rows, seed, mat='grape'):
+    """a hanging bunch: round berries of different sizes, overlapping, in a loose cone that is wide at the shoulders and
+    narrows to one or two at the tip (never a grid); each berry a body with its shaded lower right and a dark line where
+    it lies over another; ONE highlight for the whole cluster, on its upper left"""
+    x, y = S.grid()
+    r = rng_of(seed + 700)
+    berries = []
+    yy = by
+    for k in range(rows):
+        t = k / max(1, rows - 1)
+        half = r0 * (2.6 - 2.0 * t ** 1.2) * (.85 + r.rand() * .3)
+        n_ = max(1, int(round(half * 2 / (r0 * 1.45))))
+        for c in range(n_):
+            gx = bx + (c - (n_ - 1) / 2) * r0 * 1.45 + (r.rand() - .5) * r0 * .5 + (k % 2) * r0 * .3
+            gy = yy + (r.rand() - .5) * r0 * .5
+            berries.append((gx, gy, r0 * (.78 + r.rand() * .42)))
+        yy += r0 * (1.2 + r.rand() * .3)
+    berries.sort(key=lambda b: b[1])
+    allm = np.zeros((S.h, S.w), bool)
+    for (gx, gy, rr) in berries:
+        m = ellipse(x, y, gx, gy, rr, rr)
+        prev = S.alpha().copy()
+        d = (x - gx) + (y - gy)
+        S.put(m, mat, np.where(d > rr * .55, 2, np.where(d < -rr * .6, 4, 3)))
+        overlap_line(S, m, prev)
+        allm |= m
+    # the cluster's one highlight: a soft bloom on its upper left
+    ys_, xs_ = np.nonzero(allm)
+    if len(xs_):
+        hx_, hy_ = xs_.min() + (xs_.max() - xs_.min()) * .3, ys_.min() + (ys_.max() - ys_.min()) * .2
+        S.put(allm & ellipse(x, y, hx_, hy_, r0 * .9, r0 * .7), mat, 5)
+    return allm
+
+
 def grapes(stage, seed=0):
     r = rng_of(seed * 7 + 5)
     lf = shifted_ramp('leaf', seed + 51, hue=6, val=.05, sat=.05)
@@ -415,11 +538,12 @@ def grapes(stage, seed=0):
     ptop = AY - post_h
     if stage == 0:
         # a stake to mark it and the sprout at its foot
+        lfb = shifted_ramp('leafb', seed + 52, hue=5, val=.05, sat=.05)
         S.put((x >= px_ - 1) & (x < px_ + 2) & (y > ptop) & (y < AY + 1), 'post', np.where(x < px_, 4, 3))
-        stem(S, [(px_ + 5, AY - 1), (px_ + 5, AY - 8)], .9, mat=lf, step=4)
-        lobed(S, px_ + 8, AY - 10, 4.5, -1.2, mat=lf)
-        lobed(S, px_ + 3, AY - 9, 4, -2.2, mat=lf, back=True)
-        return finish(S, [lf, 'post'])
+        stem(S, [(px_ + 6, AY - 1), (px_ + 7, AY - 7), (px_ + 9, AY - 11)], 1.2, mat=lfb, step=3)
+        lobed(S, px_ + 4, AY - 8, 4.5, -2.4, mat=lfb, back=True)
+        lobed(S, px_ + 11, AY - 14, 7.5, -1.3, mat=lfb)                      # its first true leaf
+        return finish(S, [lfb, 'post'])
     # the post: straight and planed, lit on its left face; the crossbar on top with its ends clear and a lit top face
     post = (x >= px_ - 2) & (x < px_ + 2) & (y > ptop) & (y < AY + 1)
     S.put(post, 'post', np.where(x < px_ - 1, 5, np.where(x >= px_ + 1, 2, 3)))
@@ -453,21 +577,12 @@ def grapes(stage, seed=0):
     for (bx_, by_, rr, back) in spots:
         lobed(S, min(max(bx_, rr + 3), W - rr - 3), by_, rr, -1.6 + (r.rand() - .5) * 1.4, mat=lf, back=back)
     if stage == 3:
-        # three bunches hanging clear of each other, each a cone of round berries lit on the upper left with a bloom
+        # three bunches hanging clear of each other, each its own size and length
         xs_ = sorted([px_ - 17 - r.rand() * 3, px_ + 1 + (r.rand() - .5) * 4, px_ + 19 + r.rand() * 3])
         for bi, bx_ in enumerate(xs_):
-            by_ = ptop + 14 + r.rand() * 6
-            rows = 4 + r.randint(2)
-            line_m = (np.abs(x - bx_) < .7) & (y > by_ - 6) & (y < by_)
-            S.put(line_m, 'vine', 3)
-            for row in range(rows):
-                nrow = max(1, 3 - row // 2) if row > 0 else 3
-                for c in range(nrow):
-                    gx = bx_ + (c - (nrow - 1) / 2) * 4.4 + (r.rand() - .5) * .8
-                    gy = by_ + row * 3.8
-                    br = ellipse(x, y, gx, gy, 2.3, 2.3)
-                    S.put(br, 'grape', np.where((x - gx) + (y - gy) < -1, 5, np.where((x - gx) + (y - gy) > 1.5, 2, 3)))
-                    S.px(int(round(gx - 1)), int(round(gy - 1)), 'grape', 5)
+            by_ = ptop + 12 + r.rand() * 6
+            S.put((np.abs(x - bx_) < .7) & (y > by_ - 6) & (y < by_), 'vine', 3)
+            bunch(S, bx_, by_ + 1, 2.4 + r.rand() * .5, 4 + r.randint(3), seed * 3 + bi)
     return finish(S, [lf, 'vine'])
 
 
@@ -514,10 +629,11 @@ def withered_pumpkin(seed=0):
     return finish(S, ['dryleaf'])
 
 
-def blight_corn(seed=0):
-    """the story's blight (ch. 11): overnight the corn on the Acre turns black. The same plant, ripe, but black to the root:
-    an oily violet sheen on the leaves, every leaf turned the same way, the ears black, the silk gone white"""
-    return corn(3, seed, blight=True)
+def blight_corn(seed=0, stage=3):
+    """the story's blight (ch. 11): overnight the corn on the Acre turns black. Generated per square: the SAME seeded plant
+    that grew there (its height, lean, leaf count and lengths), black to the root, an oily violet sheen, every leaf swung
+    the same way and hanging limp, the ears black with a violet rim, the silk gone white"""
+    return corn(stage, seed, blight=True)
 
 
 # ================================================================ the apple tree
@@ -538,6 +654,13 @@ def apple_tree(seed=0, night=False):
                         ([(AX_, 136), (AX_ + 2, 110), (AX_ + 6, 88)], 6, 3)]:
         N.limb(S, pts, w0, w1, mat=bark)
     mat = shifted_ramp('leaf', seed + 902, hue=6, val=.0, sat=-.05)
+    import colorsys
+    capped = []
+    for i_, c in enumerate(RAMPS[mat]):                   # STANDARD 12.3: foliage highlights at most 75% value under the moon
+        h_, s_, v_ = colorsys.rgb_to_hsv(*[q / 255 for q in c])
+        v_ = min(v_, [1, 1, 1, .58, .66, .72][i_])
+        capped.append(tuple(int(round(q * 255)) for q in colorsys.hsv_to_rgb(h_, s_, v_)))
+    RAMPS[mat] = capped
     Cs = [(60, 66, 36, 28, -.24, 1), (118, 58, 38, 28, -.22, 2), (36, 104, 28, 24, -.18, 3), (146, 100, 28, 24, -.28, 4),
           (84, 84, 40, 32, -.04, 5), (64, 126, 32, 20, -.08, 6), (116, 124, 32, 20, -.16, 7), (88, 44, 30, 22, .06, 8)]
     Cs = [(90 + (cx - 90) * 1.14 + (r.rand() - .5) * 10, cy + 14 + (r.rand() - .5) * 8, rx * (1.0 + r.rand() * .2), ry * (1.0 + r.rand() * .2), b, sd + seed * 13)
@@ -621,18 +744,29 @@ def icon(kind, seed=0):
         lobed(S, cx - 14, cy - ry - 1, 7, -2.4, mat='leaf')
     elif kind in ('corn', 'ghostcorn', 'blackcorn'):
         # a cob lying on the diagonal like the tools, its husk peeled back from the kernels
-        kn = {'corn': 'kernel', 'ghostcorn': 'seedpale', 'blackcorn': 'blightk'}[kind]
-        hk = 'husk' if kind != 'blackcorn' else 'blight'
+        kn = {'corn': 'kernel', 'ghostcorn': 'ghostk', 'blackcorn': 'blightk'}[kind]
+        hk = {'corn': 'husk', 'ghostcorn': 'linen', 'blackcorn': 'blight'}[kind]
         ang = -math.pi / 4
         cx, cy = 34, 30
-        cob = ellipse(x, y, cx, cy, 25, 9.5, rot=ang)
+        cob = ellipse(x, y, cx - (2 if kind == 'blackcorn' else 0), cy + (2 if kind == 'blackcorn' else 0), 25, 9.5, rot=ang)
         u = ((x - cx) * math.cos(ang) + (y - cy) * math.sin(ang))
         v = (-(x - cx) * math.sin(ang) + (y - cy) * math.cos(ang))
-        cl = ((np.floor(u / 2.6) + np.floor(v / 2.6)) % 2 == 0)
+        seam = ((np.floor(u + 40) % 4) == 3) | ((np.floor(v + 40) % 4) == 3)        # rows of kernels, 3 px each, a dark seam
         lit = v < -2
-        st = np.where(cl, np.where(lit, 5, 4), np.where(lit, 4, 3))
-        st = np.where(v > 5, st - 1, st)
+        if kind == 'blackcorn':
+            st = np.where(seam, 1, np.where(lit, 3, 2))
+        else:
+            st = np.where(seam, 2, np.where(lit, 5, 4))
+            st = np.where((v > 5) & ~seam, st - 1, st)
         S.put(cob, kn, st)
+        if kind == 'blackcorn':
+            rim = cob & ~nd.binary_erosion(cob, iterations=2) & (v < 0)
+            S.put(rim, kn, 5)                                                          # a lit violet rim on its upper side
+            tx_, ty_ = cx + 25 * math.cos(ang), cy + 25 * math.sin(ang)
+            for k_ in range(5):                                                        # the silk gone white
+                a_ = ang + (k_ - 2) * .3
+                ribbon(S, [(tx_ - 4, ty_ + 4), (tx_ + math.cos(a_) * 6, ty_ + math.sin(a_) * 6), (tx_ + math.cos(a_) * 10 + 1, ty_ + math.sin(a_) * 10 + 2)],
+                       2.4, 1.2, 'linen', top_step=5, under_step=4)
         for (sgn, a2) in ((1, .5), (-1, -.4)):
             hus = poly(x, y, [(cx - 14, cy + 22), (cx - 24 + sgn * 4, cy + 30), (cx - 4 + sgn * 12, cy + 12 + sgn * 3)]) | \
                   ellipse(x, y, cx - 10 + sgn * 6, cy + 14 + sgn * 2, 10, 4.5, rot=ang + a2)
@@ -641,13 +775,7 @@ def icon(kind, seed=0):
     elif kind == 'grapes':
         S.put(poly(x, y, [(31, 6), (34, 6), (35, 14), (32, 15)]), 'vine', 3)
         lobed(S, 42, 12, 8, -1.0, mat='leaf')
-        rows = [(15, 5), (22, 6), (29, 5), (36, 5), (43, 4), (50, 3), (56, 1)]
-        for (gy, n_) in rows:
-            for c in range(n_):
-                gx = 32 + (c - (n_ - 1) / 2) * 8.2 + (gy % 2) * .5
-                br = ellipse(x, y, gx, gy, 4.3, 4.3)
-                S.put(br, 'grape', np.where((x - gx) + (y - gy) < -1.5, 5, np.where((x - gx) + (y - gy) > 2, 2, 3)))
-                S.px(int(gx - 1.5), int(gy - 1.5), 'grape', 5)
+        bunch(S, 30, 17, 5.8, 6, 11)
     elif kind == 'cabbage':
         for (a, l, w, b) in [(-2.75, 27, 24, True), (-.4, 27, 24, True), (2.55, 21, 22, False), (.6, 21, 22, False)]:
             blunt(S, 32, 38, a, l, w, 'cabbage', back=b)
@@ -691,7 +819,12 @@ def seed_packet(kind):
     S.put((xx >= X0 + 2) & (xx < X1 - 2) & (y >= Y1 - 12) & (y < Y1 - 3), band, np.where(y < Y1 - 10, 4, 3))
     for i in range(5):
         S.put((np.abs(xx - (X0 + 7 + i * 5.5)) < 1.2) & (np.abs(y - (Y1 - 7)) < 1), 'paperp', 5)
-    # the crop on the face
+    # wear: each its own
+    if k % 3 == 1:
+        S.put(body & (np.abs((xx - X0) - (y - Y0) * .4 - 18) < .6), 'paperp', 3)              # a crease
+    if k == 3:
+        S.put(body & ellipse(x, y, X0 + 9, Y0 + 30, 5, 4), 'paperp', 3)                       # a water stain
+    # the crop on the face, over any crease
     mini = icon(kind)
     sm = Image.fromarray(mini.rgba(), 'RGBA').resize((30, 30), Image.NEAREST)
     a_ = np.asarray(sm)
@@ -705,13 +838,8 @@ def seed_packet(kind):
                 st_ = int(sub_s[j_, i_])
                 st_ = 0 if st_ == 0 else (2 if st_ <= 2 else (4 if st_ >= 4 else 3))      # three steps at this size
                 S.px(int(ox + i_ + (oy + j_ - 32) * tilt), oy + j_, mini.mats[sub_m[j_, i_]], st_, lock=False)
-    # wear: each its own
     if k % 2 == 0:
         S.mat[(xx >= X1 - 5) & (y >= Y1 - 5) & ((xx - (X1 - 5)) + (y - (Y1 - 5)) > 4)] = -1     # a torn corner
-    if k % 3 == 1:
-        S.put(body & (np.abs((xx - X0) - (y - Y0) * .4 - 18) < .6), 'paperp', 3)              # a crease
-    if k == 3:
-        S.put(body & ellipse(x, y, X0 + 9, Y0 + 30, 5, 4), 'paperp', 3)                       # a water stain
     return icon_finish(S)
 
 
@@ -726,9 +854,10 @@ TILE = 64
 I0, J0 = 5, 4                               # the plot's top-left tile; 8 x 4 tiles (today's W0 plot, so TODAY's soil fits)
 PLOT = [(I0 + c, J0 + r) for r in range(4) for c in range(8)]
 WET = {(i, j) for (i, j) in PLOT if i <= I0 + 3}
-LAYOUT = {   # row by row, back to front: what grows in each square (a stage 0-3, 'seed', 'withered' or 'blight')
-    J0: [('corn', 3), ('corn', 3), ('corn', 2), ('corn', 3), ('corn', 1), ('corn', 0), ('corn', 'blight'), ('corn', 'blight')],
-    J0 + 1: [('grapes', 3), ('grapes', 2), ('grapes', 3), ('grapes', 1), ('cabbage', 3), ('cabbage', 2), ('cabbage', 3), ('cabbage', 1)],
+LAYOUT = {   # row by row, back to front: what grows in each square (a stage 0-3, 'seed' or 'withered'); the tall corn and
+    # grapes share the back row, so nothing in front hides their feet
+    J0: [('corn', 3), ('corn', 3), ('corn', 2), ('corn', 3), ('corn', 1), ('grapes', 3), ('grapes', 2), ('grapes', 3)],
+    J0 + 1: [('cabbage', 3), ('cabbage', 2), ('cabbage', 3), ('cabbage', 1), ('cabbage', 0), ('cabbage', 3), ('cabbage', 2), ('cabbage', 'seed')],
     J0 + 2: [('pumpkin', 3), ('pumpkin', 3), ('pumpkin', 2), ('pumpkin', 1), ('pumpkin', 0), ('pumpkin', 'seed'), ('pumpkin', 3), ('pumpkin', 'withered')],
     J0 + 3: [('turnip', 'seed'), ('turnip', 0), ('turnip', 1), ('turnip', 2), ('turnip', 3), ('turnip', 3), ('turnip', 2), ('turnip', 'withered')],
 }
@@ -737,7 +866,9 @@ PLAYER_DAY, PLAYER_NIGHT = (250, 560), (604, 572)
 KINDS = ['turnip', 'pumpkin', 'corn', 'grapes', 'cabbage']
 
 
-def plant(kind, stage, seed):
+def plant(kind, stage, seed, blight=False):
+    if blight and kind == 'corn' and isinstance(stage, int):
+        return blight_corn(seed, stage)
     if stage == 'seed':
         return seed_hole(kind, seed)
     if stage == 'withered':
@@ -755,7 +886,7 @@ def field_ground():
     return g
 
 
-def field(night=False):
+def field(night=False, blight=False):
     """the planted plot on one screen: corn at the back (two blighted at the end), grapes on their trellises and
     cabbages, pumpkins, turnips in front; the watered half on the left; the apple tree; the player"""
     g = field_ground()
@@ -765,7 +896,7 @@ def field(night=False):
         for c, (kind, stage) in enumerate(row):
             i = I0 + c
             sd = int(hash2(i, j, 77) * 1e6)
-            S = plant(kind, stage, sd)
+            S = plant(kind, stage, sd, blight)
             card.add(S, (W, H, AX, AY), i * TILE + 32, j * TILE + 46, f'{kind}:{stage}')
             plants.append((kind, stage, i, j, S))
     St, mt = apple_tree(3)
@@ -1023,8 +1154,8 @@ def checks(out, res, new_icons, packets):
         sizes = []
         for st in range(4):
             A = plant(kd, st, 11).alpha()
-            sizes.append(int(A.sum()))
-        lines.append(f'{ok(all(b > a for a, b in zip(sizes, sizes[1:])))} {kd}: every stage bigger than the one before ({", ".join(map(str, sizes))} px)')
+            sizes.append((int(A.sum()), int(AY + 1 - np.nonzero(A.any(1))[0].min())))
+        lines.append(f'{ok(all(b > a or hb > ha for (a, ha), (b, hb) in zip(sizes, sizes[1:])))} {kd}: every stage bigger or taller than the one before ({", ".join(f"{a} px, {h_} tall" for a, h_ in sizes)})')
     # a full value range on every ripe crop (lights near 210 lum, the crop lessons)
     for kd in KINDS:
         im = np.asarray(plant(kd, 3, 11).image()).astype(np.float32)
@@ -1045,6 +1176,42 @@ def checks(out, res, new_icons, packets):
                 if d < worst[0]:
                     worst = (d, key)
     lines.append(f'{ok(worst[0] >= 6)} no two plants of a kind and stage alike in the field (the closest pair, {worst[1][0]} {worst[1][1]}, differs by {worst[0]:.1f} on average over its pixels; at least 6)')
+    # the variation shows in the OUTLINE: the silhouettes of any two ripe plants of a kind overlap 85% at most
+    def iou(A_, B_):
+        return (A_ & B_).sum() / max(1, (A_ | B_).sum())
+    for kd in KINDS:
+        sil = [S.alpha() for (kind, stage, i, j, S) in res['plants'] if kind == kd and stage == 3]
+        sil += [plant(kd, 3, sd).alpha() for sd in (12, 13)]
+        worst = max(iou(sil[a], sil[b]) for a in range(len(sil)) for b in range(a + 1, len(sil)))
+        lines.append(f'{ok(worst <= .85)} {kd}: ripe silhouettes differ ({len(sil)} plants, the most alike pair overlaps {worst * 100:.0f}%; at most 85%)')
+    # the blight: generated per square from the plant that grew there; no two alike
+    bl = [(i, j, S) for (kind, stage, i, j, S) in res['blight_plants'] if kind == 'corn']
+    hl = {(i, j): S for (kind, stage, i, j, S) in res['plants'] if kind == 'corn'}
+    worst = max(iou(bl[a][2].alpha(), bl[b][2].alpha()) for a in range(len(bl)) for b in range(a + 1, len(bl)))
+    lines.append(f'{ok(worst <= .8)} the blight is not stamped: {len(bl)} blighted plants, the most alike pair overlaps {worst * 100:.0f}% (at most 80%)')
+    dh = []
+    for (i, j, S) in bl:
+        hb = AY + 1 - np.nonzero(S.alpha().any(1))[0].min()
+        hh = AY + 1 - np.nonzero(hl[(i, j)].alpha().any(1))[0].min()
+        dh.append(abs(hb - hh))
+    lines.append(f'{ok(max(dh) <= 6)} each blighted plant is built from its own square\'s corn (its height within {max(dh)} px of the healthy plant there; at most 6)')
+    # ripe corn is a reward: its ears are big, and it is plainly not stage 2
+    S3, S2 = plant('corn', 3, 11), plant('corn', 2, 11)
+    earpx = int(sum(((S3.mat == S3.mid(m_)) if m_ in S3.mats else 0).sum() for m_ in ('kernel', 'husk')))
+    lines.append(f'{ok(earpx >= 300 and iou(S3.alpha(), S2.alpha()) <= .75)} ripe corn reads as ripe: {earpx} px of ear and tassel (300+), {iou(S3.alpha(), S2.alpha()) * 100:.0f}% like stage 2 (at most 75%)')
+    # the apple crown under the moon: its lit steps at most 75% value (STANDARD 12.3)
+    St, _ = apple_tree(3)
+    import colorsys
+    vmax = 0
+    for mi, nm in enumerate(St.mats):
+        if nm.startswith('leaf#'):
+            used = np.unique(St.st[St.mat == mi])
+            vmax = max(vmax, max(colorsys.rgb_to_hsv(*[q / 255 for q in RAMPS[nm][int(u_)]])[2] for u_ in used))
+    lines.append(f'{ok(vmax <= .75)} the apple crown\'s lit step stays under 75% value, so the moon cannot turn it white ({vmax * 100:.0f}%)')
+    gi = np.asarray(new_icons['ghostcorn'].rgba()).astype(np.float32)
+    ci = np.asarray(new_icons['corn'].rgba()).astype(np.float32)
+    gk = gi[(gi[..., 3] > 0)][:, :3].mean(0)
+    lines.append(f'{ok(gk[2] > gk[0])} ghost corn is cold blue-white, not corn yellow (its mean colour {tuple(int(v) for v in gk)})')
     # outlines and no dither, on every sprite drawn
     allspr = [(f'{k}_{s}', plant(k, s, 11)) for k in KINDS for s in ['seed', 0, 1, 2, 3]] + \
              [('withered_turnip', withered_turnip(5)), ('withered_pumpkin', withered_pumpkin(5)), ('blight_corn', blight_corn(9))]
@@ -1117,10 +1284,23 @@ def main(out):
     icons_sheet(out, {k: Image.fromarray(v.rgba(), 'RGBA') for k, v in new_icons.items()}, {k: Image.fromarray(v.rgba(), 'RGBA') for k, v in packets.items()})
     soil_sheet(out)
     tree_sheet(out)
-    crops = [('the corn and the blight', (300, 70, 860, 330)), ('grapes on their trellises, cabbages', (300, 200, 860, 390)),
-             ('pumpkins, turnips, the withered and the seed holes', (300, 330, 860, 530))]
+    # the ch. 11 morning: the same plot, every corn plant blackened where it stood (each built from its own square's seed)
+    bm, rb = field(False, blight=True)
+    side([label(day.copy(), 'the evening before'), label(bm, 'the ch. 11 morning: the corn on the Acre black overnight')], gap=12).save(os.path.join(out, 'C0_blight_morning.png'))
+    per = []
+    for (kind, stage, i, j, S) in rd['plants']:
+        if kind != 'corn':
+            continue
+        sd = int(hash2(i, j, 77) * 1e6)
+        cell = Image.new('RGBA', (2 * (W + 6), H + 4), (84, 48, 32, 255))
+        cell.alpha_composite(S.image(), (0, 2))
+        cell.alpha_composite(blight_corn(sd, stage).image(), (W + 12, 2))
+        per.append(cell)
+    label(zoom(side(per, gap=14, bg=(40, 26, 20)), 2), 'each corn square, healthy and blighted (2x): the blight is built from the plant that grew there').save(os.path.join(out, 'C0_blight_per_square.png'))
+    crops = [('the corn and the grapes at the back', (300, 70, 860, 330)), ('cabbages, pumpkins', (300, 280, 860, 470)),
+             ('turnips, the withered and the seed holes', (300, 400, 860, 530))]
     stack([label(zoom(day.crop(b), 2), f'{n} (2x)') for n, b in crops]).save(os.path.join(out, 'details_2x.png'))
-    res = dict(plants=rd['plants'], night_img=night, night_player=rn['player'])
+    res = dict(plants=rd['plants'], night_img=night, night_player=rn['player'], blight_plants=rb['plants'])
     checks(out, res, new_icons, packets)
 
 

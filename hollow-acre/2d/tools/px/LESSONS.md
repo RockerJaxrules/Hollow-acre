@@ -2504,3 +2504,12 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [C0] A row of trellis crossbars at one height reads as a fence. Vary each post's height and its bar's length.
 - [C0] At night only what is within two paces of the lantern reads. Stand the player among the crops that matter.
 - [C0] Darkening a foliage ramp for mood loses to today's bolder art. Keep crops' and fruit trees' ramps at their full value range; the night grade supplies the mood.
+- [C0 r1 critic: field 6.5, stages 6.5, icons 6, soil 7, apple tree 6.5, blight 5; beats TODAY on soil, turnip, pumpkin, cabbage, the tree, outlines and contact shadows] A story variant of a crop (the blight) must be generated per square from the plant that grew there, never one sprite. Draw every random number in a fixed order, so the variant is built from the same height, lean and leaf lengths, then changed (blackened, every blade swung one way, limp).
+- [C0 r1] Leaves all on one side at the same spacing and shape read as a ladder or a feather spine. Give each blade its own reach and its own hanging depth; some short and broken, some trailing near the ground. Stand the stalk to one side of its square so the blades have room to cross it.
+- [C0 r1] The ripe stage must be a reward that differs from the one before it at 1:1. For corn: ears about 1.5x, angled out with the husk parted; a gold tassel; fewer, longer leaves at uneven spacing. Leaves that strictly alternate read as a fern.
+- [C0 r1] Variation must show in the OUTLINE. Siblings with different insides still read as stamps at 1:1. Vary leaf count, fan width, lengths and fruit size and place, and check silhouette overlap (85% at most between any two).
+- [C0 r1] A bunch of grapes in a triangular grid with a highlight on every berry reads as a pattern. Use berries of different sizes, overlapping, with a dark line where one lies over another and ONE highlight for the cluster.
+- [C0 r1] Equal leaves in a ring read as clover. Make the back leaves bigger and a step darker.
+- [C0 r1] A pale icon must keep its own hue at 1x. Ghost corn in pale yellow read as corn; make it cold blue-white. A black cob needs a lit rim and white silk, or it reads as an aubergine.
+- [C0 r1] A round dark hole with a pale oval beside it reads as an eye. A seed is sown in a short dibbled slot, with the seeds lying in and beside it.
+- [C0 r1] Wear on a label (a crease, a stain) goes under its picture, never through it.
