@@ -2493,3 +2493,14 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [B0 r1] Peeled clapboard comes off along the seams. Draw a run of grey boards with ragged ends roughly in line and the boards' own lips running through. Stacked offset rectangles read as cinder block.
 - [B0 r1] A prop drawn onto a building needs its own dark outline, or it melts into the wall. Shape decides the read: an oil lamp needs the chimney's bulb and neck, or it reads as a bell. A chair needs a seat plane and a curved top rail, or it reads as a ladder. A porch swing must hang clear of the rail, or it reads as a bench. Wicker must be dark, or it reads as cones; peat must be turves, or it reads as bricks.
 - [B0 r1] Smoke is solid round puffs in three greys, lit on the upper left, growing as they rise. A blur reads as fog.
+
+## Crops at 2x (C0, Dec 6: the crops style sample; pending the critic)
+
+- [B0 locked] The building rules are in STANDARD 12.5 (B0 r2: farmhouse 7, Agnes 6.5, store 6, church 6, hut 6, all beating TODAY).
+- [C0] A corn leaf drawn as a thin line with a dark outline reads as a spider's leg, and a whole stalk of them as an insect. A corn leaf is a broad ribbon: wide soon after its base, tapering to a point, its upper face lit with a pale midrib, its underside a step darker, turning over where it droops.
+- [C0] Corn kernels in a 1 px checker are dither. Lay them as 2x2 blocks with a 1 px dark seam between rows and columns.
+- [C0] A cabbage drawn as leaves all pointing up reads as a pile of stones. Seen from above it is a low rosette: back leaves up, side leaves out, front leaves toward you, drawn back to front with a dark line where each overlaps, and the head sitting in the middle.
+- [C0] Never clamp a leaf's points to the frame: the clamped ends make straight vertical lines. Shorten the leaf to fit instead.
+- [C0] A row of trellis crossbars at one height reads as a fence. Vary each post's height and its bar's length.
+- [C0] At night only what is within two paces of the lantern reads. Stand the player among the crops that matter.
+- [C0] Darkening a foliage ramp for mood loses to today's bolder art. Keep crops' and fruit trees' ramps at their full value range; the night grade supplies the mood.
