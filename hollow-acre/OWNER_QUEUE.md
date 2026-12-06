@@ -183,3 +183,11 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   and stuff for reference." Reference only. The story lead studies Sun Haven's crafting, house customization and the
   systems closely tied to them, then writes SYSTEMS_V2.md (crafting and house customization fitted to the new story,
   world and train) for owner approval. The UI art follows in the UI step.
+- Train sample parked (owner, Dec 6): "Why are we working on train right now." The train is last in the approved order
+  (the end of P4). The T0 sample had been given to the world artist while the map waited on the owner's world-direction
+  answer, and it reached round 4 at 5.5/10. Owner's pick: "Park train, do clothes." T0 stops at its committed round 3
+  (40aa2227); its two open style faults (the lamp falloff drawing a visible ring, lying sleepers reading as upright)
+  and the polish list are kept in tools/art2x/world/T0_NOTES.md for when the train's turn comes. The world artist moves
+  to P1's clothes and accessories (with the new items), alongside the hair, so the full player finishes sooner.
+  Lesson: keep each artist on the earliest unblocked step of the approved order; a filler sample is not a reason to run
+  rounds on a late step.
