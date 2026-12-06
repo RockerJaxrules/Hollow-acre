@@ -604,3 +604,57 @@ that, right."). A hard rule.**
     `mask = t` drawn from a desaturated copy. In WebGL it is three lines of shader.
   - `w0.dusk_split` is the reference.
 - **Rain** is darker and cooler (ambient 150, 160, 182), with a grey-blue haze thickening toward the far edge.
+
+**12.5 Buildings (B0, locked Dec 6: farmhouse 7, Agnes 6.5, store 6, church 6, hut 6; every building beats TODAY)**
+
+`judge/buildings_b0_r2/` is the reference, drawn by `world/b0.py` (the house2x craft as a kit). `b0.checks` tests the
+rules marked *(checked)*.
+
+- **One view.** Every building is drawn in the same 3/4 view as the world. A deck or porch is a plane seen from above:
+  planks lit on their top lips, deep enough to stand on, a beam face below with the plank ends.
+- **Story first.** Three or four story props at the door and in the windows say who lives there. Draw each at least
+  6-8 art px.
+- **Nothing stamped** *(checked)*. Every window, door and roof is composed from parts and seeded. The check compares every
+  pair of windows, doors and roofs.
+- **Roofs:**
+  - They are not flat slabs. Courses run along the eave line you can see (on a front gable, the front rake). Each course
+    has a dark line under it. Joints and weathered shingles appear only near the eaves, hips and ridge; the middles stay
+    quiet.
+  - Visible planes are a full value step apart.
+  - One lit block sits at the upper left, at least 8 levels brighter than the rest of the roof *(checked)*.
+  - The ridge dips toward its middle, by about 1.5% of its length, and tips a little *(checked: 2 px or more off a
+    straight line)*.
+- **Siding:**
+  - Clapboard is not evenly ruled: butt joints are staggered by seed, and boards differ in tone.
+  - Peeled paint comes off along the seams, as runs of grey boards with ragged ends.
+  - Brick is quiet in the middle of a wall; its variation gathers at the edges and in a few patches.
+- **Eaves** cast a solid shadow on the wall below: three rows in the darkest step, then a step lighter.
+- **Cast shadows** fall down and to the right: the silhouette, sheared away from the top-left light *(checked)*.
+- **Props:**
+  - Every prop drawn onto a building has its own dark outline.
+  - Small props get an extra value step (a lit top, a dark underside) so they read at 1x.
+  - Shapes must read as what they are:
+    - a lamp has its chimney's bulb and neck;
+    - a chair has a seat plane and a curved top rail;
+    - a swing hangs clear of the rail;
+    - wicker is dark, never a waffle cone;
+    - peat is loose turves, never a brick pyramid.
+- **Signs:** each word is set by hand so its spaces and apostrophes hold. Wear fades letters a step; it never knocks
+  pixels out of them.
+- **No dither, ever** *(checked: no 3x3 checkerboard inside a material)*. Lace is a pale panel, a scalloped hem and two or
+  three pattern blocks.
+- **Glass:** stained glass is a few big panes per window (a border, tall panes, a roundel) with leading between them.
+- **Walkways:** every building the player can enter has a walkway from the bank or the path. The hut needs one: a raised
+  walk on poles from the bank to its deck.
+- **Animals on roofs:** crows sit on the rake line, against the sky or the grass, with a one-step cool sheen on the back.
+  Each crow has its own pose, size and spacing. Never put one inside a dark roof plane, where it reads as a hole.
+- **Smoke** is solid round puffs in three greys, lit on the upper left. The puffs overlap, are lumpy, grow as they rise,
+  and follow a curving line. Never a blur.
+- **Night:**
+  - One light per building *(checked)*: the focal is at least 1.5x every other source (windows, door glass, porch lamps).
+  - Lit glass is emissive: it keeps its own colour through the night grade.
+  - Only the focal blooms.
+  - Halos are soft and stay on the walls and the ground. They never climb onto a roof, and are never cut off hard along an
+    eave.
+  - There are no spotlight ovals on water. A light on water is a broken reflection or a few glints.
+- **Scale:** every door opening is at least the player's height, 88 art px *(checked)*.
