@@ -307,7 +307,7 @@ def pl2_index(errs, warns, check):
                         else:
                             bad.append(f'{f_} {f}')
                         continue
-                    d = P[f].get('depth', '') if P and f < len(P) else None
+                    d = (P[f].get('depths', {}).get(x, P[f].get('depth', '')) if what == 'tool' else P[f].get('depth', '')) if P and f < len(P) else None   # (the strike: each weapon's own depth)
                     back, front = cell(i), cell(nF + i)
                     any_ = any_ or back or front
                     if d is None:

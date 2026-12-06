@@ -1,0 +1,48 @@
+Judge brief, PLAYER SHEET v2, rollout phase P1d, the two-handed tools, batch 1: the PICK, in S W N E, both bodies. New
+clip (no old/new). Style 2 (STANDARD.md 2b, the owner's ruling: round 1's shapes are the design; do NOT judge age from
+head size or roundness). Judge against STANDARD.md section 8 (every facing its own key pose; two-handed tools on the
+centre line front and back, the owner's ruling, as the approved axe; the body carries the move, the tool alone never
+does) and PIPELINE.md 10.3 (pick), 10.4 (its target) and 10.7. Not in the game yet: the engine draws today's art until
+these sheets are wired.
+
+The clip: the axe's swing (its 8 frames, timings and per-facing key poses, which shipped at 6.5 and were fixed in b3),
+point first, on a rock. Ready, lift, wind-up (held), lead, strike with the smear, hit (the point sinks 3 px into the
+rock's top; 5 stone chips in the rock's greys and a spark, a 2 px pale gold chip at the point; the engine jolts the
+rock), recover, back to ready.
+- The head (`TOOL_HEADS['pick']`): a bar across the haft's end, the point toward the edge's side curving down toward the
+  hands, a short chisel behind. Front and back the bar is drawn 1.25 times along and 1.4 times across (a nearer, longer
+  head reads as a pick over the crown; at the axe's size it was a nub).
+- The pick's own changes on the axe's swing (`PICK_FACING`), each to clear what its shape broke: facing E on the lead the
+  hands 2.5 px further forward (the bar touched his swept fringe); facing S on the wind-up the head 1.1 times larger.
+- The point lands where the axe's edge does: side on 4 px past the stump's top, (20,107.5) W and (76,107.5) E; front and
+  back under its point, 3 px over the bite.
+- The rock is the judge's stand-in for the target (never part of a sprite), jolted 1 px on the hit.
+
+Files (every sheet and GIF shows S W N E side by side):
+  base_<m|f>_pick.png / .gif       the base body as the game gets it, stacked as the engine stacks it over the rock
+  look_<look>_pick.png / .gif      dressed as the approved sample looks
+  base_<m|f>_pick_parts.png        how the strike and the hit split into the back part, the body layer and the front part
+  arms_<m|f>_pick_3x.png           every frame, rows S W N E, the arm check per arm
+  skeleton_<m|f>_pick_3x.png       the rig over every frame, rows S W N E, the rig check per row
+  pick_path_3x.png                 the pick head's path per facing, both bodies
+  check.txt                        the full check output (python3 pl2x.py check -v), every drawn clip
+
+Checks (check.txt: 3317 lines, 0 FAIL; style2x.py check PASS; hd_index.py 0 errors):
+- The arm check, the tool clearance (2 px from the head and hair, 1 px from the shoes), the tool layers (the parts in
+  TOOL_PAL and the effects, nothing cut off, the layers stacked back to the frame) and the rig (bones, limits, planted
+  feet, balance on every held and hit frame) on every frame, both bodies and the three looks: PASS.
+- The swing check (the hit on the target, sunk 3 px, the chips on the hit and recover): the point lands within 1.1 px of the rock top's middle and sinks 3.0-3.2 px in every facing; 5 chips and the spark on the hit, the chips further out on the recover
+- The silhouette check (the whole figure): ready to wind-up S 223-246 px (shape 291-310), N 278-293 (480), W and E 790-831 (1692-1719); wind-up to hit S 603-611 (454-485), N 454-460 (443-468), W and E 1040-1100 (1538-1592). The pick's shape minimum is 200, not the axe's 300: its head is a
+  bar seen across over the crown where the axe's broad bit fans out, so from the front its ready to wind-up changes the
+  outline's shape less (the body's own move is the axe's, and passes the body check below).
+- The critic's new body-only check (the figure without the tool, arms and hands; 110 from the wind-up to the hit):
+  S 165-176, N 123-143, W and E 1060-1074 (the axe's body, the same swing).
+- The hair drift: 0 px in every look and facing.
+
+Honest limits: the axe's (the elbows facing S come out about 9 px from the middle; from behind the upper arms show
+beside the neck); the rock facing N is hidden behind the hips, as the axe's stump; the pick's point from the front is
+seen end on, so the bar reads across the haft rather than as a hook.
+
+FIRST: does it read, cold, as a pick (not an axe or a hammer) in all four facings (the base and look GIFs)? Then the hit
+(the point into the rock's top, the chips and spark), the head over the crown facing S and N, any limb or tool clipping,
+a cold read of each figure's age, then the checklist. The hoe follows in judge/pl2_p1d_hoe.

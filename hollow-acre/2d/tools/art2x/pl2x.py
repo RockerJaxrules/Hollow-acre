@@ -39,11 +39,16 @@ D2 = os.path.normpath(os.path.join(HERE, '..', '..'))
 HD = os.path.join(D2, 'spr', 'hd')
 JUDGE = os.path.join(HERE, 'judge', 'pl2_p1a')     # batch 1: the moves
 JUDGE_T = os.path.join(HERE, 'judge', 'pl2_p1b3')   # batch 2: the axe (b3: the critic's fixes; pl2_p1b, pl2_p1b2 the rounds before)
-JUDGE_M = os.path.join(HERE, 'judge', 'pl2_p1c_move3')   # P1c: reach, hurt, sit and spellcast (move3: the critic's fixes to move2, which shipped)
-JUDGE_M0 = os.path.join(HERE, 'judge', 'pl2_p1c_move2')   # (the round before, for the old/new sheets)
-JUDGE_O = os.path.join(HERE, 'judge', 'pl2_p1c_onehand')   # P1c: the one-handed tools (the can; the strike's club, sickle, machete, blade)
+JUDGE_M = os.path.join(HERE, 'judge', 'pl2_p1c_move4')   # P1c: the move group (move3 shipped and is locked; move4: the body-only
+# check's lean on the cast, then the polish pass)
+JUDGE_M0 = os.path.join(HERE, 'judge', 'pl2_p1c_move3')   # (the round before, for the old/new sheets)
+JUDGE_O = os.path.join(HERE, 'judge', 'pl2_p1c_onehand2')   # P1c: the one-handed tools (the can; the strike's club, sickle, machete,
+# blade); onehand2 the critic's fixes
+JUDGE_O0 = os.path.join(HERE, 'judge', 'pl2_p1c_onehand')
+JUDGE_P = os.path.join(HERE, 'judge', 'pl2_p1d_pick')   # P1d: the pick (the two-handed tools after the owner's front-view answer)
+JUDGE_H = os.path.join(HERE, 'judge', 'pl2_p1d_hoe')    # P1d: the hoe
 def judge_dir(c):
-    return JUDGE_O if c in ('can', 'strike') else JUDGE_T if CLIPS[c].get('tool') else JUDGE_M if c in ('reach', 'hurt', 'sit', 'spellcast') else JUDGE
+    return JUDGE_H if c == 'hoe' else JUDGE_P if c == 'pick' else JUDGE_O if c in ('can', 'strike') else JUDGE_T if CLIPS[c].get('tool') else JUDGE_M if c in ('reach', 'hurt', 'sit', 'spellcast') else JUDGE
 FH = 128   # the body's frame (pl2.json frame.fh); H is the render's, taller for the tool cells
 
 # ---------------------------------------------------------------- the clip table (PIPELINE.md 10.2), the one source of truth
@@ -68,9 +73,9 @@ CLIPS = {
 }
 for g, cl in GROUPS.items():
     for i, c in enumerate(cl): CLIPS[c].update(group=g, row=4 * i)
-DRAWN = ['idle', 'walk', 'run', 'reach', 'hurt', 'sit', 'spellcast', 'axe', 'can', 'strike']   # the clips drawn (batch 1: the moves; 2: the
+DRAWN = ['idle', 'walk', 'run', 'reach', 'hurt', 'sit', 'spellcast', 'axe', 'can', 'strike', 'pick', 'hoe']   # the clips drawn (batch 1: the moves; 2: the
 # axe; P1c: the rest of the moves, then the one-handed tools)
-TOOL_KIND = {'axe': 'axe', 'can': 'can', 'strike': 'club'}   # a tool clip's tool (its sheet pl2_tool_<kind>); the strike draws each
+TOOL_KIND = {'axe': 'axe', 'can': 'can', 'strike': 'club', 'pick': 'pick', 'hoe': 'hoe'}   # a tool clip's tool (its sheet pl2_tool_<kind>); the strike draws each
 # of S.WEAPONS on the same frames (pl2_tool_club, _sickle, _machete, _blade over one body layer)
 def kinds(c):
     """the tool sheets of a tool clip"""
@@ -78,7 +83,7 @@ def kinds(c):
 def targets():
     """where each drawn swing lands, per facing (PIPELINE 10.3): side on the stump on the next square; front and back where the
     hit's bite comes down, its sink over it (style2x.axe_target)"""
-    out = {c: {f: list(S.axe_target(f)) for f in FACINGS} for c in DRAWN if c == 'axe'}
+    out = {c: {f: list(S.axe_target(f, c)) for f in FACINGS} for c in DRAWN if c in S.SWINGS}
     out.update({c: {f: list(S.held_target(c, f)) for f in FACINGS} for c in DRAWN if c in ('can', 'strike')})
     return out
 BODIES = ('m', 'f')
@@ -192,12 +197,13 @@ def hands(F):
 def tool_points(F, depth):
     """a tool frame's points: the hands; the grip (the haft under the hand nearest the head: the near hand side on, the one at
     the swing's grip front and back); the tip (the axe's bite, the middle of its edge, which hitFx reads); the depth"""
-    if getattr(F, 'held', None):   # a one-handed tool: its grip under the hand and its tip (the can's rose, the weapon's point)
+    if getattr(F, 'held', None) and F.frame[0] not in S.SWINGS:   # a one-handed tool: its grip under the hand and its tip (the can's rose, the weapon's point)
         return {'hand': hands(F), 'grip': q2(F.held['grip']), 'tip': q2(F.held['tip']), 'depth': depth}
     (gx, gy), (ux, uy) = F.axe['grip'], F.axe['d']
     if F.side:
         nx, ny = uy, -ux   # (style2x: the edge's side)
-        grip, tip = (F.X(gx), gy), (F.X(gx + 22.0 * ux + 9.6 * nx), gy + 22.0 * uy + 9.6 * ny)
+        bu, bv = S.TOOL_HEADS[F.frame[0]]['bite']; L_ = S.TOOL_HEADS[F.frame[0]].get('len', S.AXE_LEN) + bu
+        grip, tip = (F.X(gx), gy), (F.X(gx + L_ * ux + bv * nx), gy + L_ * uy + bv * ny)
     else:
         grip, tip = F.afront['P']((gx, gy), 0.0), F.axe['bite']
     return {'hand': hands(F), 'grip': q2(grip), 'tip': q2(tip), 'depth': depth}
@@ -306,6 +312,13 @@ def tool_layers(F, im, neutral=False):
         if F.fac == 'N': back[stray] = body[stray]; body[stray] = 0
         else:
             bo2 = render_only(F, lambda p: p.name not in S.TOOL_PARTS); front[stray] = body[stray]; body[stray] = bo2[stray] * (bo2[stray][:, 3:] > 0)
+    if not neutral:   # (P1d: the smear over an outline pixel the tool's bold edge drew outside its parts, where the body layer
+        # has its own outline: the layers must still stack to the frame, so that tool pixel goes to the back part with the body
+        # layer clear over it, and the smear lies over it from the front as drawn)
+        got = np.array(stack(Image.fromarray(back.astype(np.uint8), 'RGBA'), Image.fromarray(body.astype(np.uint8), 'RGBA'),
+                             Image.fromarray(front.astype(np.uint8), 'RGBA'))).astype(int)
+        off = (np.abs(got - full.astype(int)).max(-1) > 2) & (full[..., 3] == 255) & tool & (front[..., 3] < 255)
+        back[off] = a[off]; body[off] = 0
     wide = lambda arr: np.concatenate([np.zeros((H, TOX, 4), arr.dtype), arr, np.zeros((H, TW - TOX - W, 4), arr.dtype)], 1)
     back, front = wide(back), wide(front)
     if F.smear and F.side:   # past the body's frame (inside it the frame's own smear, as above; front and back it stays in it)
@@ -369,7 +382,8 @@ def build_tool(body, c):
                     pts[fac].append(dict(tp, **anchors(F)))
                 if c == 'strike':
                     pts[fac][i].setdefault('tips', {})[kind] = tp['tip']; pts[fac][i].setdefault('depths', {})[kind] = tp['depth']
-                lay4[fac].append((back, lay, front, stage(fac, back, lay, front, jolt=1 if i in cl.get('jolt', []) else 0, kind=c)))
+                wat = (F.held['tip'], S.held_target(c, fac)) if c == 'can' and i in cl.get('pour', []) else None
+                lay4[fac].append((back, lay, front, stage(fac, back, lay, front, jolt=1 if i in cl.get('jolt', []) else 0, kind=c, water=wat)))
                 figs[fac].append((F, im))
         tsheets[kind], lay4s[kind], figss[kind] = tsheet, lay4, figs
     if c == 'strike': S.WEAPON[0] = 'club'
@@ -456,13 +470,22 @@ def stump_layer(fac, jolt=0):
     d.ellipse((x0, math.floor(ty - ry), x1, math.floor(ty + ry)), fill=STUMP[0] + (255,), outline=STUMP[2] + (255,))
     return g
 
+ROCK = ((178, 174, 166), (120, 116, 110), (24, 22, 26))   # the pick's rock, for judging: its lit top, its side, its outline
+def rock_layer(fac, jolt=0):
+    """the rock on the pick's target (judging only): its flat top's middle on the target, as the stump's"""
+    tx, ty = S.axe_target(fac, 'pick'); ty += jolt; rx, ry = S.TARGET_TOP[2] + 1.0, S.TARGET_TOP[3]
+    g = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(g); x0, x1 = int(round(tx - rx)), int(round(tx + rx))
+    d.rounded_rectangle((x0 - 1, math.floor(ty), x1 + 1, math.floor(ty + 12.5)), 4, fill=ROCK[1] + (255,), outline=ROCK[2] + (255,))
+    d.ellipse((x0, math.floor(ty - ry), x1, math.floor(ty + ry)), fill=ROCK[0] + (255,), outline=ROCK[2] + (255,))
+    return g
+
 SOIL = ((98, 70, 46), (70, 48, 30), (26, 14, 8))   # the watered square, for judging the can: tilled soil, its furrow, its outline
 SACK = ((176, 140, 92), (128, 94, 58), (26, 14, 8))   # a training sack, for judging the strike: burlap, its shade, its outline
 def held_target_layer(kind, fac, jolt=0):
     """the one-handed clips' stand-in targets (judging only, never part of a sprite): the can's square of tilled soil under
     its target; the strike's training sack, its chest on the target, jolted jolt px down on the hit"""
-    tx, ty = S.held_target(kind, fac); g = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(g)
-    if kind == 'can':
+    tx, ty = S.axe_target(fac, 'hoe') if kind == 'hoe' else S.held_target(kind, fac); g = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(g)
+    if kind in ('can', 'hoe'):
         rx, ry = (11, 3) if fac in 'WE' else (13, 5)
         d.ellipse((tx - rx, ty - ry, tx + rx, ty + ry), fill=SOIL[0] + (255,), outline=SOIL[2] + (255,))
         d.line((tx - rx + 3, ty, tx + rx - 3, ty), fill=SOIL[1] + (255,))
@@ -472,11 +495,28 @@ def held_target_layer(kind, fac, jolt=0):
         d.line((tx - 4, ty + 3, tx + 4, ty + 3), fill=SACK[1] + (255,))
     return g
 
-def stage(fac, back, body, front, jolt=0, kind='axe'):
+WATER = ((150, 202, 236), (98, 160, 212))   # the judge's stand-in for the engine's water stream: its light and its shade
+def water_layer(tip, target):
+    """the can's stream for judging (the engine draws the real one): from the spout's tip falling in an arc to the target,
+    2 px wide, a few drops at its end (in the tool frame's coordinates)"""
+    g = Image.new('RGBA', (TW, H), (0, 0, 0, 0)); d = ImageDraw.Draw(g)
+    (x0, y0), (x1, y1) = (tip[0] + TOX, tip[1]), (target[0] + TOX, target[1]); pts = []
+    for k in range(13):
+        q = k / 12.0; pts.append((x0 + (x1 - x0) * q, y0 + (y1 - y0) * q * q))   # (falling: slow at first, then faster)
+    d.line(pts, fill=WATER[1] + (255,), width=2); d.line([(x + 0.6, y) for x, y in pts], fill=WATER[0] + (255,), width=1)
+    for dx, dy in ((-3, -2), (3, -3), (-1, -4)): d.point((x1 + dx, y1 + dy), fill=WATER[0] + (255,))
+    return g
+
+def stage(fac, back, body, front, jolt=0, kind='axe', water=None):
     """a tool frame as the game stacks it over its target (PIPELINE 10.6): back part, body, target, front part (facing S and
     side on the front part lands on the target, drawn after it); facing N the target is on the square beyond, behind it all"""
-    st, sz = (stump_layer(fac, jolt) if kind == 'axe' else held_target_layer(kind, fac, jolt)), (TW, H)
-    return stack(st, back, body, front, size=sz) if fac == 'N' else stack(back, body, st, front, size=sz)
+    st, sz = (stump_layer(fac, jolt) if kind == 'axe' else rock_layer(fac, jolt) if kind == 'pick' else
+              held_target_layer(kind, fac, jolt)), (TW, H)
+    if fac == 'N':   # (from behind the stream falls to the square beyond: behind the body)
+        return stack(st, *([water_layer(*water)] if water else []), back, body, front, size=sz)
+    out = stack(back, body, st, front, size=sz)
+    if water: out.alpha_composite(water_layer(*water))
+    return out
 
 def layer_sheet(frames_layers, title, picks, k=2, cols=None):
     """how a tool frame splits: per picked frame, rows back part, body layer, front part, and the three over the target;
@@ -570,6 +610,7 @@ def path_sheet(figs_by_body, lays_by_body, c, k=3):
     the body even where it hides them, so facing N shows where the head goes behind the head), the
     head's middle per frame (numbered) and its path between them (the grip moving straight, the haft turning the short way,
     as the smear sweeps), so the arc reads as one up the front and back down it, in all four facings"""
+    S.HEAD[0] = c   # (the swing's own frames: the pick's, the hoe's)
     rows = []
     for body, figs in figs_by_body.items():
         panels = []
@@ -583,10 +624,11 @@ def path_sheet(figs_by_body, lays_by_body, c, k=3):
                 d_ = (math.cos(a), math.sin(a))
                 if F.side: hx_, hy_ = S.axe_head_c(g, d_); return F.X(hx_), hy_
                 return S.axe_front_shape(F.afront, g, d_)['hc']
-            cen = []
-            for F in Fs:
-                hm = [p for p in F.parts if p.name == 'axehead'][0].mask; ys, xs = np.nonzero(hm); cen.append((xs.mean() + 0.5, ys.mean() + 0.5))
             poses = [S.axe_pose(S.axe_frame(fac, i)) for i in range(n)]
+            cen = []
+            for F, (g_, d_) in zip(Fs, poses):   # (a head hidden behind the body, as the hoe's blade from behind: where it would be)
+                hm = [p for p in F.parts if p.name == 'axehead'][0].mask; ys, xs = np.nonzero(hm)
+                cen.append((xs.mean() + 0.5, ys.mean() + 0.5) if len(xs) else tuple(head(F, g_, math.atan2(d_[1], d_[0]))))
             ang = [math.atan2(d_[1], d_[0]) for _, d_ in poses]
             steps = [((math.degrees(ang[(i + 1) % n] - ang[i]) + 180.0) % 360.0) - 180.0 for i in range(n)]
             curve = []
@@ -709,8 +751,10 @@ def check(clips=DRAWN, verbose=False):
                         else: fail(audit(im, f'{body} {c} {fac}{i}'), 'colours')
                     if kind is None or kind == kinds(c)[0]: rep(S.rig_check(Fs, ims, body, c, fac), f'{body} {c} {fac}', always=True)
                     if c in S.GAITS: rep(S.limp_check(body, fac, outfit, None, c), f'{body} {c} {fac}')
-                    if c == 'axe': rep(S.swing_check(body, fac, outfit, None) + S.strike_check(body, fac, outfit, None) + S.silhouette_check(body, fac, outfit, None), f'{body} {c} {fac}')
+                    if c in S.SWINGS: rep(S.swing_check(body, fac, outfit, None, kind=c) + S.strike_check(body, fac, outfit, None, kind=c) + S.silhouette_check(body, fac, outfit, None, kind=c), f'{body} {c} {fac}')
                     if c in S.SIL_PAIRS: rep(S.silhouette_check(body, fac, outfit, None, kind=c), f'{body} {tg} {fac}')
+                    if (c in S.BODY_PAIRS or c in S.SWINGS) and (kind is None or kind == kinds(c)[0]):
+                        rep(S.body_silhouette_check(body, fac, outfit, None, c), f'{body} {c} {fac}')
             S.WEAPON[0] = 'club'
     # the hair drift (STANDARD 6, hair2x's drift line): the base is bald, so the hair is measured on the sample looks, every drawn
     # clip and facing, each frame against the clip's first at the same pitch, moved by the head's whole-pixel offset (expect 0)
@@ -744,13 +788,13 @@ def check(clips=DRAWN, verbose=False):
 # ---------------------------------------------------------------- the whole batch
 LOOKS = [('m_tee_swept', 'm', 'tee_m', 'swept'), ('f_plaid_bob', 'f', 'plaid_f', 'bob'), ('f_crop_bob', 'f', 'crop_f', 'bob')]
 def main():
-    for d in (JUDGE, JUDGE_T, JUDGE_M, JUDGE_O): os.makedirs(d, exist_ok=True)
+    for d in (JUDGE, JUDGE_T, JUDGE_M, JUDGE_O, JUDGE_P, JUDGE_H): os.makedirs(d, exist_ok=True)
     tool_ramps()   # (the looks' tools in the game's tool colours too)
     step = {'walk': S.WALK_STEP, 'run': S.RUN_STEP, 'idle': 0.0}
     def judge(fr, c, who, title, lay=None, lab=None):
         cl = CLIPS[c]; lab = lab or c
         if cl.get('tool'):   # the tool frame's width, cropped to what the clip uses
-            D = judge_dir(c); names = S.AXE_NAMES if c == 'axe' else S.HELD_NAMES[c]
+            D = judge_dir(c); names = S.SWING_NAMES[c] if c in S.SWINGS else S.HELD_NAMES[c]
             (x0, x1), rows = content_box(fr); fr = {f: [im.crop((x0, 0, x1, H)) for im in v] for f, v in fr.items()}
             facing_sheet(fr, f'{title} {lab}', names=names).save(os.path.join(D, f'{who}_{lab}.png'))
             facing_gif(fr, os.path.join(D, f'{who}_{lab}.gif'), cl['ms'], rows=rows)
@@ -771,7 +815,8 @@ def main():
                         fr[f] = []
                         for i in range(cl['n']):
                             F = S.build(body, f, (c, i), outfit, hair)
-                            fr[f].append(stage(f, *tool_layers(F, S.draw(body, f, (c, i), outfit, hair, F), neutral=c == 'strike'), jolt=1 if i in cl.get('jolt', []) else 0, kind=c))
+                            wat = (F.held['tip'], S.held_target(c, f)) if c == 'can' and i in cl.get('pour', []) else None
+                            fr[f].append(stage(f, *tool_layers(F, S.draw(body, f, (c, i), outfit, hair, F), neutral=c == 'strike'), jolt=1 if i in cl.get('jolt', []) else 0, kind=c, water=wat))
                     judge(fr, c, 'look_' + name, name, lab=c if c != 'strike' else f'{c}_{kind}')
                 S.WEAPON[0] = 'club'
                 continue
@@ -822,10 +867,12 @@ def main():
                     L = {f: [(None, None, None, room(im)) for _, im in FI[f]] for f in FACINGS}
                     arms_sheet(FI, L, f'base {body} {c}').save(os.path.join(JUDGE_M, f'arms_{body}_{c}_3x.png'))
                     skeleton_sheet(FI, L, body, c, f'base {body} {c}').save(os.path.join(JUDGE_M, f'skeleton_{body}_{c}_3x.png'))
-        if c == 'axe':
-            path_sheet({b: figs[b, c]['axe'] for b in BODIES}, {b: lays[b, c]['axe'] for b in BODIES}, c).save(os.path.join(JUDGE_T, f'{c}_path_3x.png'))
+        if c in S.SWINGS:
+            path_sheet({b: figs[b, c][c] for b in BODIES}, {b: lays[b, c][c] for b in BODIES}, c).save(os.path.join(judge_dir(c), f'{c}_path_3x.png'))
     old_new()
     for c in S.MOVES: old_new(c, JUDGE_M0, JUDGE_M, facs=FACINGS)
+    for c in ('can', 'strike'):
+        for kind in kinds(c): old_new(c, JUDGE_O0, JUDGE_O, facs=FACINGS, lab=c if c != 'strike' else f'{c}_{kind}')
     print('wrote', JUDGE, JUDGE_T, JUDGE_M)
 
 def seated(F, im):
@@ -842,16 +889,17 @@ def seated(F, im):
     a[ring & ~m] = line
     out = Image.fromarray(a, 'RGBA'); out.alpha_composite(im); return out
 
-def old_new(c='axe', old=os.path.join(HERE, 'judge', 'pl2_p1b2'), D=None, facs=('S', 'N')):
+def old_new(c='axe', old=os.path.join(HERE, 'judge', 'pl2_p1b2'), D=None, facs=('S', 'N'), lab=None):
     """the round before (the old judge folder's sheets) against now, per base body and look, side by side per facing (the
     axe: S and N, P1 b2r and b3; the moves: all four, P1c move2). Reads the two folders' .png sheets (columns S W N E, a row
     per frame)"""
-    D = D or JUDGE_T; n = len(S.AXE) if c == 'axe' else CLIPS[c]['n']; names = S.AXE_NAMES if c == 'axe' else [''] * n
+    D = D or JUDGE_T; n = len(S.AXE) if c == 'axe' else CLIPS[c]['n']; lab = lab or c
+    names = S.AXE_NAMES if c == 'axe' else S.HELD_NAMES[c] if c in S.HELD_NAMES else [''] * n
     def cols(path):
         im = Image.open(path).convert('RGBA'); w = im.width // 4; fh = (im.height - 14) // n
         return {f: [im.crop((j * w, 14 + i * fh, (j + 1) * w, 14 + (i + 1) * fh)) for i in range(n)] for j, f in enumerate(FACINGS)}, w, fh
     for fn in sorted(os.listdir(D)):
-        if not (fn.endswith(f'_{c}.png') and fn.startswith(('base_', 'look_'))) or not os.path.exists(os.path.join(old, fn)): continue
+        if not (fn.endswith(f'_{lab}.png') and fn.startswith(('base_', 'look_'))) or not os.path.exists(os.path.join(old, fn)): continue
         o, wo, ho = cols(os.path.join(old, fn)); nw, wn, hn = cols(os.path.join(D, fn))
         cw, rh, top, gap = max(wo, wn), max(ho, hn), 30, 6
         heads = [p for f in facs for p in ((f + ' before', o[f]), (f + ' now', nw[f]))]

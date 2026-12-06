@@ -380,6 +380,11 @@ camera.
   - *Side on:* the arms keep clear of the face's profile.
   - *Every facing:* one hand beside the head reads as a wave or a salute in any clip (P1c move3). Keep raised hands in front
     of the body, or below the head's height.
+  - *Every facing, every clip:* the BODY carries the move, the tool alone never does (P1c onehand2 critic, 5/10: from the
+    front and behind the strike's body stood still while the weapon moved). From the front and behind the torso sways
+    toward the swing with the hips following the other way, a shoulder rises or drops, the body bends into the hit and the
+    face turns toward it; from behind the striking upper arm shows round the back's edge. The body-only silhouette check
+    (PIPELINE 10.7) measures it.
   The silhouette check fails a facing whose outline only sinks. Each move's shape-change minimum is in PIPELINE 10.7.
 - **The smear's fade, front and back.** The body hides most of the sweep, so the fade runs over the part that shows: from the
   faintest step where the smear starts to the brightest where it goes out of sight.

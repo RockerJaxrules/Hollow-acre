@@ -1,0 +1,54 @@
+Judge brief, PLAYER SHEET v2, rollout phase P1d, the two-handed tools, batch 2: the HOE, in S W N E, both bodies. New
+clip (no old/new). Style 2 (STANDARD.md 2b, the owner's ruling: round 1's shapes are the design; do NOT judge age from
+head size or roundness). Judge against STANDARD.md section 8 (every facing its own key pose; two-handed tools on the
+centre line front and back, the owner's ruling, as the approved axe; the body carries the move, the tool alone never
+does) and PIPELINE.md 10.3 (hoe), 10.4 (its target) and 10.7. Not in the game yet: the engine draws today's art until
+these sheets are wired.
+
+The clip (`style2x.HOE`, its own swing: a shorter lift than the axe's, the blade biting the soil on the next square and
+dragging back a little, clods flying). The haft is 30 px (the axe's 26), the far hand 5 px down it on the ready and the
+strike, 7.5 px apart front and back on the lift, wind-up and lead.
+
+  | f | Pose | ms |
+  |---|---|---|
+  | 0 | ready: the blade resting just over the soil ahead | 90 |
+  | 1 | lift up the front | 110 |
+  | 2 | wind-up, held: the hands at the face (lower than the axe's: the long haft carries the blade over the crown) | 120 |
+  | 3 | lead: the hands 4 px forward and 6 down, the haft tipped 4 degrees back | 60 |
+  | 4 | strike past level, with the smear | 50 |
+  | 5 | bite (hit, held): the blade's edge into the soil on the next square 3 px deep, the arms near straight, bent 21 degrees at the hips, 5 clods in the soil's browns thrown ahead, clear of the haft | 140 |
+  | 6 | drag back: the blade pulled back 1.4 px along the soil, the clods further out | 110 |
+
+- The head (`TOOL_HEADS['hoe']`): a flat blade across the haft's end, angled back toward the hands, its edge down; side
+  on it shows as a thin plate, front and back its full 10 px breadth.
+- Facing S and N (`HOE_FACING`): the bite bent 22 degrees; from behind the haft raised high and near upright on the
+  wind-up and lead so the blade shows over the crown, as the axe's.
+- The target: the ground on the same square, where the blade's edge bites: (16,121) W and (80,121) E; front and back
+  under the bite. The judge's stand-in is a square of soil (never part of a sprite).
+
+Files (every sheet and GIF shows S W N E side by side):
+  base_<m|f>_hoe.png / .gif        the base body as the game gets it, stacked as the engine stacks it over the soil
+  look_<look>_hoe.png / .gif       dressed as the approved sample looks
+  base_<m|f>_hoe_parts.png         how the strike and the bite split into the back part, the body layer and the front part
+  arms_<m|f>_hoe_3x.png            every frame, rows S W N E, the arm check per arm
+  skeleton_<m|f>_hoe_3x.png        the rig over every frame, rows S W N E, the rig check per row
+  hoe_path_3x.png                  the hoe blade's path per facing, both bodies
+  check.txt                        the full check output (python3 pl2x.py check -v), every drawn clip
+
+Checks (check.txt: 3317 lines, 0 FAIL; style2x.py check PASS; hd_index.py 0 errors):
+- The arm check, the tool clearance (2 px from the head and hair, 1 px from the shoes), the tool layers (the parts in
+  TOOL_PAL and the effects, nothing cut off, the layers stacked back to the frame) and the rig (bones, limits, planted
+  feet, balance on every held and hit frame) on every frame, both bodies and the three looks: PASS. On the bite the
+  shoulders are 21 px from the hands, the elbows 140 degrees or more (not locked straight).
+- The swing check (the bite on the target, sunk 3 px, the clods on the bite and the drag): the blade's edge within 1.6 px of the square's middle and sunk 2.8-3.2 px in every facing; 5 clods on the bite, further out on the drag
+- The silhouette check (the whole figure, 300): ready to wind-up S 273-296 px (shape 546-564), N 225-241 (496-508), W and E 807-877 (1528-1574); wind-up to bite S 599-613 (528-537), N 460-467 (444-464), W and E 1277-1332 (1363-1425)
+- The critic's new body-only check (the figure without the tool, arms and hands; 110 from the wind-up to the bite):
+  S 190-193, N 161-170, W and E 1009-1019.
+- The hair drift: 0 px in every look and facing.
+
+Honest limits: the elbows facing S, as the axe's; from the front the blade on the bite is seen from above, a flat bar on
+the soil; the soil facing N is partly behind the legs.
+
+FIRST: does it read, cold, as hoeing (a chop into the soil and a pull back, not an axe's chop or a rake) in all four
+facings (the base and look GIFs)? Then the bite and the drag (the blade's edge in the soil, the clods), the blade over
+the crown facing N, any limb or tool clipping, a cold read of each figure's age, then the checklist.

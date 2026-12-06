@@ -286,10 +286,49 @@ def _front_axe():
     for i in (5, 6): F[('N', i)].update(g=(37.0, 101.0), hinge=36.0, hb=4.5, armside=False)
     return F
 AXE_FACING = _front_axe()
+PICK_FACING = {   # (facing, frame): the pick's own changes on the axe's swing (its head differs: a bar, its point long):
+    # dg moves the grip (px), the rest as AXE_FACING's
+    ('E', 3): dict(dg=(-2.5, 1.5)),   # (on the lead facing E its bar touched his swept fringe: the hands further forward and down)
+    ('S', 2): dict(hs=1.1),           # (the wind-up facing S: the head over the crown a little larger, nearer the camera)
+}
+# the hoe (PIPELINE 10.4): a shorter lift (the blade over the brow, not the crown's top), the blade biting the soil on the
+# next square 3 px deep and dragging back a little, clods flying; the far hand further down the long haft
+HOE = [dict(key='0', g=(37.0, 90.0), d=(-0.78, 0.62), ox=0.0, dy=1, z=47, az=(13, 47), fhz=13.5, pitch=8, fk=-5.0, ms=90),
+       dict(key='1', g=(33.0, 77.0), d=(-0.60, -0.80), ox=0.5, dy=2, pro=3.0, z=47, az=(13, 47), fhz=13.5, pitch=6, fk=-5.0, ms=110),
+       dict(key='2', g=(29.5, 60.5), d=(0.10, -0.995), ox=0.0, dy=0, st=1, sr=1.0, hinge=-6.0, pro=8.0, z=47, az=(13, 47), fhz=13.5, pitch=-6,
+            fk=-4.0, held=True, ms=120),
+       dict(key='3', g=(27.0, 67.0), d=(0.17, -0.985), ox=0.0, dy=0, st=1, hinge=-2.0, pro=6.0, z=47, az=(13, 47), fhz=13.5, pitch=0, hdx=1,
+            fk=-4.0, ms=60),
+       dict(key='4', g=(31.0, 87.0), d=(-0.88, 0.475), ox=-2.0, dy=1, pro=5.0, z=47, az=(13, 47), fhz=13.5, pitch=8, lag=(1, -1, 0), fk=-5.0,
+            smear=True, ms=50),
+       dict(key='5', g=(33.3, 100.1), d=(-0.78, 0.626), ox=0.0, dy=5, hinge=21.0, hb=3.0, pro={'near': 0.0, 'far': -3.5}, z=47, az=(13, 47),
+            fhz=13.5, pitch=16, sink=True, lag=(-1, 1, 1), chips=1, held=True, hit=True, fk=-5.0, ms=140),
+       dict(key='6', g=(35.5, 99.5), d=(-0.80, 0.60), ox=0.0, dy=6, hinge=22.0, hb=3.0, pro={'near': 0.0, 'far': -3.5}, z=47, az=(13, 47),
+            fhz=13.5, pitch=12, sink=True, lag=(-1, 1, 1), chips=2, fk=-5.0, ms=110)]
+HOE_NAMES = ['ready', 'lift', 'wind-up (held)', 'lead', 'strike (smear)', 'bite (hit, held)', 'drag back']
+def _front_hoe():
+    F = {}
+    for fac in 'SN':
+        for i in range(len(HOE)): F[(fac, i)] = dict(fk=-7.5 if i in (1, 2, 3) else -5.0, butt=-12.0)
+    for i in (5, 6): F[('S', i)].update(hinge=22.0, hb=3.0); F[('N', i)].update(hinge=22.0, hb=3.0, armside=False)
+    for i in (0, 6): F[('N', i)].update(aim={'near': (14.0, 86.0), 'far': (14.0, 86.0)})
+    for fac in 'SN': F[(fac, 3)].update(g=(27.5, 66.0))   # (the lead's hands nearer: reaching out in front, the arms stretched)
+    # from behind the wind-up and lead raise the haft high and near upright, so the blade shows over the crown (as the axe's)
+    F[('N', 2)].update(g=(38.0, 58.0), d=(-0.30, -0.954), sr=2.0, fst=1, aim={'near': (14.0, 66.0), 'far': (14.0, 70.0)})
+    F[('N', 3)].update(g=(34.5, 63.0), d=(-0.22, -0.976), sr=2.0, aim={'near': (14.0, 69.0), 'far': (14.0, 73.0)})
+    return F
+HOE_FACING = _front_hoe()
+SWING_FRAMES = {'axe': AXE, 'pick': AXE, 'hoe': HOE}
 def axe_frame(fac, i):
-    o = AXE_FACING.get((fac, i)); return dict(AXE[i], **o) if o else AXE[i]
+    frames = SWING_FRAMES[HEAD[0]]; facing = HOE_FACING if HEAD[0] == 'hoe' else AXE_FACING
+    o = facing.get((fac, i)); t = dict(frames[i], **o) if o else frames[i]
+    if HEAD[0] == 'pick' and (fac, i) in PICK_FACING:
+        o2 = dict(PICK_FACING[fac, i]); dx, dy = o2.pop('dg', (0.0, 0.0)); t = dict(t, g=(t['g'][0] + dx, t['g'][1] + dy), **o2)
+    return t
 AXE_NAMES = ['ready', 'lift', 'wind-up (held)', 'tip', 'strike (smear)', 'impact (hit, held)', 'settle', 'recover']   # for the judge sheets
-AXE_LEN = 26.0   # grip to the haft's end at the head
+SWING_NAMES = {'axe': AXE_NAMES, 'pick': AXE_NAMES, 'hoe': HOE_NAMES}
+AXE_LEN = 26.0   # grip to the haft's end at the head (the axe's and the pick's; TL() the tool's now)
+def TL(): return TOOL_HEADS[HEAD[0]].get('len', AXE_LEN)
 TARGET_TOP = (16.0, 107.5, 8.0, 3.5)   # the stump's top on the next square (W's coordinates): its middle (x, y) and half width,
                                        # half depth on the screen; the blade sinks through it on a hit (stump() draws it)
 
@@ -305,8 +344,8 @@ def axe_pose(t):
 
 def axe_head_c(g, d):
     """the middle of the axe's head for a grip and direction"""
-    ux, uy = d; nx, ny = uy, -ux; tx, ty = g[0] + AXE_LEN * ux, g[1] + AXE_LEN * uy
-    return tx - 3.7 * ux + 3.3 * nx, ty - 3.7 * uy + 3.3 * ny
+    ux, uy = d; nx, ny = uy, -ux; tx, ty = g[0] + TL() * ux, g[1] + TL() * uy; hu, hv = TOOL_HEADS[HEAD[0]]['hc']
+    return tx + hu * ux + hv * nx, ty + hu * uy + hv * ny
 
 class Fig:
     def __init__(s, body, fac, frame, outfit, hair):
@@ -458,10 +497,11 @@ def axe_shape(F, g, d):
     the haft's two ends"""
     X = F.X; (gx, gy), (ux, uy) = g, d
     nx, ny = uy, -ux   # n: the edge's side (the way the head travels)
-    tip = (gx + AXE_LEN * ux, gy + AXE_LEN * uy); butt = (gx - 5.0 * ux, gy - 5.0 * uy)
+    tip = (gx + TL() * ux, gy + TL() * uy); butt = (gx - 5.0 * ux, gy - 5.0 * uy)
     P2 = lambda u, v: (X(tip[0] + u * ux + v * nx), tip[1] + u * uy + v * ny)
-    head = poly_mask([P2(u, v) for u, v in [(-7.0, -3.0), (1.0, -3.0), (1.2, 1.6), (3.2, 8.2), (1.8, 9.6), (-9.6, 9.6), (-10.8, 8.2), (-7.4, 1.6)]])
-    edge = poly_mask([P2(u, v) for u, v in [(3.4, 7.4), (1.8, 9.6), (-9.6, 9.6), (-11.0, 7.4)]]) & head
+    H_ = TOOL_HEADS[HEAD[0]]
+    head = poly_mask([P2(u, v) for u, v in H_['side']])
+    edge = poly_mask([P2(u, v) for u, v in H_['edge']]) & head
     haft = cap_mask((X(butt[0]), butt[1]), (X(tip[0] + 0.8 * ux), tip[1] + 0.8 * uy), 1.8) & ~head
     return head, edge, haft, tip, butt
 
@@ -476,7 +516,7 @@ def axe(F, t, dy):
     if t.get('sink'):   # the hit: the blade sinks into the target, so what lies under its top's middle line is hidden in the
         # wood (r4e critic; LESSONS, the hammer: the nail visibly sinking). The sprite leaves those pixels out, so the target
         # drawn under it shows through; a dark slit marks where the blade goes in
-        cx, cy, rx, _ = TARGET_TOP; xw = (W - PX) if F.mir else PX
+        cx, cy, rx, _ = TARGET_TOP; cx += TOP_DX[HEAD[0]]; cy = TOP_Y[HEAD[0]]; xw = (W - PX) if F.mir else PX
         wood = (PY > cy) & (np.abs(xw - cx) <= rx)
         cut = (head | haft) & wood
         F.slit = cut & (PY < cy + 1.0)   # the row just under the line, where it goes in
@@ -523,9 +563,10 @@ def front_axe_kw(t):
     own lie (hd, hfs: see axe_front_shape)"""
     return dict(hs=t.get('hs', 1.0), butt=t.get('butt', -5.0), hd=t.get('hd'), hfs=t.get('hfs', 1.0))
 
-def side_pose(body, fac, i, outfit=None):
+def side_pose(body, fac, i, outfit=None, kind='axe'):
     """a frame's pose for a facing solved side on (its 3D arms; front() turns it to the camera): the frame and the side figure"""
-    t = axe_frame(fac, i); Fw = Fig(body, 'W', ('axe', i), outfit or ('tee_m' if body == 'm' else 'plaid_f'), None); Fw.tool = t; side(Fw)
+    HEAD[0] = kind if kind in SWINGS else HEAD[0]
+    t = axe_frame(fac, i); Fw = Fig(body, 'W', (kind, i), outfit or ('tee_m' if body == 'm' else 'plaid_f'), None); Fw.tool = t; side(Fw)
     return t, Fw
 
 def front_proj(Fw, t, back, cx, cdy):
@@ -543,6 +584,34 @@ def front_proj(Fw, t, back, cx, cdy):
 AXE_PROF = [(-7.0, -3.0), (1.0, -3.0), (1.2, 1.6), (3.2, 8.2), (1.8, 9.6), (-9.6, 9.6), (-10.8, 8.2), (-7.4, 1.6)]
 AXE_PROF_FRONT = [(-6.6, -3.0), (0.6, -3.0), (0.8, 1.0), (4.6, 8.6), (3.2, 10.4), (-11.0, 10.4), (-12.6, 8.6), (-7.0, 1.0)]
 AXE_EDGE_FRONT = [(5.0, 8.2), (3.2, 10.4), (-11.0, 10.4), (-13.0, 8.2)]   # (b3: the heel 2.4 px shorter, so on the wind-up it clears the eyes)
+# the pick (P1d): the same swing (AXE's frames, AXE_FACING's per-facing poses) with its own head: a bar across the haft's
+# end, its point toward the edge's side curving down toward the hands, a chisel behind; its point bites where the axe's
+# edge does (u -4, v 9.6), so it lands on the same target's top and sinks the same 3 px
+PICK_PROF = [(-1.0, -3.4), (0.6, -2.4), (1.4, -1.2), (1.4, 1.6), (0.4, 5.0), (-1.6, 7.8), (-4.0, 9.6), (-2.8, 6.8), (-1.6, 4.2),
+             (-1.8, 1.6), (-1.8, -1.2), (-1.4, -2.4), (-2.4, -3.2), (-3.0, -3.6)]   # (its chisel short: long, on the lead it touched the hair)
+# front and back the bar seen across, larger (a nearer, longer head reads as a pick over the crown, not a nub)
+PICK_PROF_FRONT = [(u * 1.25, v * 1.4) for u, v in [(-1.0, -6.0), (0.6, -3.6), (1.4, -1.6), (1.4, 1.6), (0.4, 5.0), (-1.6, 7.8), (-4.0, 9.6), (-2.8, 6.8), (-1.6, 4.2),
+             (-1.8, 1.6), (-1.8, -1.6), (-1.4, -3.6), (-2.4, -5.4), (-3.4, -6.4)]]   # (front and back the chisel's full length)
+PICK_EDGE_FRONT = [(u * 1.25, v * 1.4) for u, v in [(0.0, 6.6), (-1.6, 7.8), (-4.0, 9.6), (-2.8, 6.8), (-2.2, 5.4)]]
+PICK_EDGE = [(0.0, 6.6), (-1.6, 7.8), (-4.0, 9.6), (-2.8, 6.8), (-2.2, 5.4)]   # the point's bright steel
+SWINGS = ('axe', 'pick', 'hoe')   # the two-handed chops: each its own head; the axe and pick one swing, the hoe its own
+# the hoe (P1d): a flat blade across the haft's end, angled back toward the hands, its edge down on the chop
+HOE_PROF = [(1.0, -1.2), (1.0, 1.2), (-0.2, 8.2), (-2.6, 8.2), (-1.8, 1.2), (-1.2, -1.2)]
+HOE_EDGE = [(-0.2, 6.8), (-0.2, 8.2), (-2.6, 8.2), (-2.4, 6.8)]
+HEAD = ['axe']             # the head drawn now (build() sets it from the clip)
+TOOL_HEADS = {
+    'axe': dict(side=[(-7.0, -3.0), (1.0, -3.0), (1.2, 1.6), (3.2, 8.2), (1.8, 9.6), (-9.6, 9.6), (-10.8, 8.2), (-7.4, 1.6)],
+                edge=[(3.4, 7.4), (1.8, 9.6), (-9.6, 9.6), (-11.0, 7.4)], front=AXE_PROF_FRONT, edge_front=AXE_EDGE_FRONT,
+                thick=AXE_THICK, bite=(-4.0, 9.6), bite_front=(-4.0, 10.2), hc=(-3.7, 3.3)),
+    'pick': dict(side=PICK_PROF, edge=PICK_EDGE, front=PICK_PROF_FRONT, edge_front=PICK_EDGE_FRONT, thick=(4.6, 2.6), bite=(-4.0, 9.6),
+                 bite_front=(-5.0, 13.4), hc=(-0.6, 1.0)),
+}
+TOP_DX = {'axe': 0.0, 'pick': 4.0, 'hoe': 0.0}   # side on, the target's top middle past the stump's: the pick's point lands 4 px further
+# than the axe's blade's middle (its bar stands up from the point), so its rock sits under the point
+TOP_Y = {'axe': TARGET_TOP[1], 'pick': TARGET_TOP[1], 'hoe': 121.0}   # the target's top: the stump's and the rock's; the hoe's
+# the ground itself, on the same square
+TOOL_HEADS['hoe'] = dict(side=HOE_PROF, edge=HOE_EDGE, front=HOE_PROF, edge_front=HOE_EDGE, thick=(10.0, 10.0), bite=(-1.4, 8.0),
+                         bite_front=(-1.4, 8.0), hc=(-0.6, 4.0), len=30.0)   # (front and back its blade's 10 px breadth)
 
 def axe_front_shape(A, g, d, hs=1.0, butt=-5.0, hd=None, hfs=1.0):
     """the axe at a grip and direction (W's coordinates: the swing plane) seen from the front or behind (A: front_proj's
@@ -566,14 +635,15 @@ def axe_front_shape(A, g, d, hs=1.0, butt=-5.0, hd=None, hfs=1.0):
         k = FRONT_K if a < 0 else FRONT_KT
         return (G[0] + s_ * c2, G[1] + a * uy_ + b2 * ny_ + s_ * (k * (-a * ux_) + FRONT_K * (-b2 * nx_)))
     if hd:
-        E, E2 = S3(AXE_LEN, 0.0), S3(AXE_LEN, 0.0, 0.0, hd)
+        E, E2 = S3(TL(), 0.0), S3(TL(), 0.0, 0.0, hd)
         def H3(a, b, c=0.0):
-            p = S3(AXE_LEN + (a - AXE_LEN) * hfs, b, c, hd); return (E[0] + p[0] - E2[0], E[1] + p[1] - E2[1])
+            p = S3(TL() + (a - TL()) * hfs, b, c, hd); return (E[0] + p[0] - E2[0], E[1] + p[1] - E2[1])
         nx = hd[1]
     else: H3 = S3
-    sc = lambda u, v: (AXE_LEN - 3.0 + (u + 3.0) * hs, v * hs)   # the head scaled about its eye
-    th = lambda v: hs * (AXE_THICK[0] + (AXE_THICK[1] - AXE_THICK[0]) * float(np.clip((v + 3.0) / 13.2, 0, 1)))
-    prof = AXE_PROF_FRONT
+    sc = lambda u, v: (TL() - 3.0 + (u + 3.0) * hs, v * hs)   # the head scaled about its eye
+    H_ = TOOL_HEADS[HEAD[0]]; tk = H_['thick']
+    th = lambda v: hs * (tk[0] + (tk[1] - tk[0]) * float(np.clip((v + 3.0) / 13.2, 0, 1)))
+    prof = H_['front']
     fp = [H3(*sc(u, v), th(v) / 2) for u, v in prof]; fm = [H3(*sc(u, v), -th(v) / 2) for u, v in prof]
     sil = poly_mask(fp) | poly_mask(fm)
     for i in range(len(prof)):
@@ -584,26 +654,26 @@ def axe_front_shape(A, g, d, hs=1.0, butt=-5.0, hd=None, hfs=1.0):
     near = (toward > 0) if abs(toward) >= 0.15 else (s_ * cr < 0)
     face = fp if near else fm; cap = poly_mask(face) & sil
     sgn_c = 1.0 if near else -1.0
-    edge = poly_mask([H3(*sc(u, v), sgn_c * th(v) / 2) for u, v in AXE_EDGE_FRONT]) & sil
-    bt, tip = S3(butt, 0.0), S3(AXE_LEN + 0.8, 0.0)
+    edge = poly_mask([H3(*sc(u, v), sgn_c * th(v) / 2) for u, v in H_['edge_front']]) & sil
+    bt, tip = S3(butt, 0.0), S3(TL() + 0.8, 0.0)
     haft = cap_mask(bt, tip, 1.8) & ~sil
-    return dict(head=sil, cap=cap, edge=edge, haft=haft, butt=bt, tip=tip, hc=H3(*sc(-3.7, 3.3)), bite=H3(*sc(-4.0, 10.2)))
+    return dict(head=sil, cap=cap, edge=edge, haft=haft, butt=bt, tip=tip, hc=H3(*sc(*H_['hc'])), bite=H3(*sc(*H_['bite_front'])))
 
 _FTGT = {}
-def axe_target(fac):
+def axe_target(fac, kind='axe'):
     """where the swing lands (the middle of the target's top, PIPELINE 10.3): side on the stump on the next square; front and
     back where the hit's bite comes down, AXE_SINK over it (both bodies' grips are the same, so one target serves both)"""
-    if fac in 'WE': return (TARGET_TOP[0] if fac == 'W' else W - TARGET_TOP[0], TARGET_TOP[1])
-    if fac not in _FTGT:
-        i = [k for k, t in enumerate(AXE) if t.get('hit')][0]; back = fac == 'N'
-        t, Fw = side_pose('m', fac, i)
+    if fac in 'WE': x_ = TARGET_TOP[0] + TOP_DX[kind]; return (x_ if fac == 'W' else W - x_, TOP_Y[kind])
+    if (fac, kind) not in _FTGT:
+        h0 = HEAD[0]; HEAD[0] = kind; i = [k for k, t in enumerate(SWING_FRAMES[kind]) if t.get('hit')][0]; back = fac == 'N'
+        t, Fw = side_pose('m', fac, i, kind=kind)
         A = front_proj(Fw, t, back, 48.0, t['dy'] - front_st(t, back))
         sh = axe_front_shape(A, *axe_pose(t), **front_axe_kw(t)); bx, by = sh['bite']; ty = round((by - AXE_SINK) * 2) / 2
         # the blade turned about the haft lands its edge to one side of the centre line: the stump's middle under the blade as
         # it shows over the top, so the blade sits on the top's middle
         xs = np.nonzero(sh['head'] & (PY <= ty))[1]
-        _FTGT[fac] = (round((float(xs.mean()) + 0.5) * 2) / 2 if len(xs) else round(bx + 48.0) / 2, ty)
-    return _FTGT[fac]
+        _FTGT[fac, kind] = (round((float(xs.mean()) + 0.5) * 2) / 2 if len(xs) else round(bx + 48.0) / 2, ty); HEAD[0] = h0
+    return _FTGT[fac, kind]
 
 def axe_front(F, t, Fw, back, cx, cdy):
     """the axe facing S or N: the side view's arms (each joint's place in the swing plane and its depth across the body, the same
@@ -613,7 +683,7 @@ def axe_front(F, t, Fw, back, cx, cdy):
     Jw, dep = Fw.rig['J'], Fw.rig['depth']; R = F.rig; J = R['J']
     (gx, gy), (ux, uy) = axe_pose(t)
     A['kw'] = front_axe_kw(t); sh = axe_front_shape(A, (gx, gy), (ux, uy), **A['kw'])
-    F.axe = dict(grip=(gx, gy), d=(ux, uy), tip=(gx + AXE_LEN * ux, gy + AXE_LEN * uy), hc=sh['hc'], bite=sh['bite'])
+    F.axe = dict(grip=(gx, gy), d=(ux, uy), tip=(gx + TL() * ux, gy + TL() * uy), hc=sh['hc'], bite=sh['bite'])
     head, cap, edge, haft = sh['head'], sh['cap'], sh['edge'], sh['haft']
     if t.get('sink'):   # the hit: what lies under the target's top inside the stump is in the wood (as side on)
         tx, ty = axe_target(F.fac); wood = (PY > ty) & (np.abs(PX - tx) <= TARGET_TOP[2])
@@ -623,7 +693,7 @@ def axe_front(F, t, Fw, back, cx, cdy):
     F.add('haft', haft, 's2_wood', n_cap(sh['butt'], sh['tip'], 2.0, 2.0, 0.9), Z['haft'], contour=2, pattern=np.where(lit_edge(haft), 1, 0))
     band = np.where(head & ~cap, -1, 0)   # the thickness's band a step darker than the face toward the viewer
     # facing S a head held out toward the camera (the lift) is nearer than the hands: drawn over them
-    fh = -((AXE_LEN - 3.7) * ux + 3.3 * uy)
+    fh = -((TL() - 3.7) * ux + 3.3 * uy)
     hz = Z['hand'] + 0.5 if (not back and fh > 4.0) else Z['haft'] + 0.2
     F.add('axehead', head, 's2_steel', n_dome(cap if cap.any() else head, R=2.4, f=0.9), hz, contour=2,
           pattern=band + np.where(edge, 2, 0)).nocontour = ('haft',)
@@ -746,8 +816,9 @@ def _spell(front=False, back=False):
                 dict(key='1', dy=1, pitch=4, hands={'near': (38.0, 87.0, 2.0), 'far': (39.0, 88.0, -2.0)}),
                 dict(key='2', dy=3, hinge=6.0, pitch=8, hands={'near': (38.0, 92.0, 1.5), 'far': (39.0, 93.0, -1.5)}),
                 dict(key='3', dy=0, st=1, sr=1.0, pitch=-6, pro=2.0, hands={'near': (34.0, 72.0, 6.0), 'far': (35.0, 73.0, -6.0)}),
-                dict(key='4', dy=0, ox=1.0, st=1, sr=1.0, pitch=-4, pro=3.0, hands={k: (x + 1.0, y + 1.0, z * 0.9) for k, (x, y, z) in up.items()}),
-                dict(key='5', dy=0, ox=1.0, st=1, sr=1.0, pitch=-4, pro=3.0, held=True, hands=up)]
+                dict(key='4', dy=1, ox=-0.5, hinge=4.0, sr=1.0, pitch=0, pro=3.0, hands={k: (x + 0.0, y + 2.0, z * 0.9) for k, (x, y, z) in up.items()}),
+                dict(key='5', dy=1, ox=-1.0, hinge=7.0, sr=1.0, pitch=2, pro=3.0, held=True, hands={k: (x - 2.0, y + 3.0, z) for k, (x, y, z) in up.items()})]   # (onehand2: the body leant into the
+                # cast, so the body, not only the arms, carries it)
     # the cast: both hands thrust forward IN FRONT, apart and staggered (move2 critic: out past the shoulders one hand read as
     # beside the head, a wave, on the held frames). Facing S over the chest, from behind at the back's edges
     # the elbows bowed out to the sides and the body leant into it, so the outline changes (the hands alone, in front of the
@@ -759,12 +830,14 @@ def _spell(front=False, back=False):
     # the rise: the hands up at the chin, apart, the forearms upright from elbows held down at the sides (across the chest
     # the forearms read as folded arms)
     rise = dict(hands={'near': (39.0, 73.0, 6.5), 'far': (40.0, 76.0, -6.5)}, aim={'near': (13.0, 92.0), 'far': (13.0, 92.0)})
+    sw_ = -1.0 if not back else 1.0   # (the lean toward the right hand's side: the screen's left facing S, its right facing N)
     return [dict(key='0', dy=0),
             dict(key='1', dy=1, pitch=4, hands={'near': (40.0, 91.0, 8.5 * lo), 'far': (41.0, 93.0, -8.5 * lo)}),
             dict(key='2', dy=3, hinge=6.0, pitch=8, hands={'near': (40.0, 96.0, 9.0 * lo), 'far': (41.0, 98.0, -9.0 * lo)}),
             dict(key='3', dy=0, st=1, sr=1.0, pitch=-6, pro=2.0, **rise),
-            dict(key='4', dy=1, hinge=6.0, ox=-1.0, sr=1.0, pitch=4, pro=3.0, hands={k: (x + 1.5, y + 1.0, z * 0.9) for k, (x, y, z) in up.items()}, aim=ea),
-            dict(key='5', dy=2, hinge=10.0, ox=-1.0, sr=1.0, pitch=8, pro=3.0, held=True, hands=up, aim=ea)]
+            dict(key='4', dy=1, hinge=6.0, ox=-1.0, sr=1.0, pitch=4, pro=3.0, sway=1.0 * sw_, hipx=-1 * int(sw_), hands={k: (x + 1.5, y + 1.0, z * 0.9) for k, (x, y, z) in up.items()}, aim=ea),
+            dict(key='5', dy=2, hinge=10.0, ox=-1.0, sr=1.0, pitch=8, pro=3.0, sway=3.0 * sw_, hipx=-2 * int(sw_), drop={'far': 1.5}, held=True, hands=up, aim=ea)]   # (onehand2:
+            # the body leans to the side of the lower hand as it throws, a shoulder let down: the body carries the cast)
 
 POSES = {
     # reach (PIPELINE 10.4): plant, grab, the shove with no weapon: a half-kneel, the right hand leading
@@ -794,9 +867,10 @@ HELD = {
     'club': dict(parts=[('club', 'cap', ((-4.0, 0.0), (19.0, 0.4), 1.5, 3.3), 's2_wood', 0.0)], tip=(20.5, 0.4)),
     'sickle': dict(parts=[('grip', 'cap', ((-4.0, 0.0), (6.0, 0.0), 1.3, 1.3), 's2_wood', 0.0),
                           ('blade', 'poly', [(5.4, -1.0), (10.0, -3.0), (15.0, -2.6), (18.6, 0.6), (19.8, 5.0), (18.6, 9.6), (16.8, 9.4), (17.4, 5.2),
-                                             (15.4, 1.8), (11.2, 0.6), (5.6, 1.2)], 's2_steel', 0.1)], tip=(18.4, 9.6), edge='in'),
-    'machete': dict(parts=[('grip', 'cap', ((-4.0, 0.0), (4.4, 0.0), 1.4, 1.4), 's2_wood', 0.0),
-                           ('blade', 'poly', [(4.0, -1.4), (20.4, -1.4), (23.0, 0.2), (21.8, 2.8), (4.0, 2.0)], 's2_steel', 0.1)], tip=(22.6, 1.2), edge='b'),
+                                             (15.4, 1.8), (11.2, 0.6), (5.6, 1.2)], 's2_steel', 0.1)], tip=(18.4, 9.6), edge='in', roll=75.0),
+    'machete': dict(parts=[('grip', 'cap', ((-4.0, 0.0), (5.0, 0.0), 1.5, 1.5), 's2_wood', 0.0),
+                           ('blade', 'poly', [(4.4, -1.6), (19.6, -2.2), (22.6, -1.8), (23.4, 0.4), (22.4, 3.4), (4.4, 1.8)], 's2_steel', 0.1)],
+                    tip=(23.0, 1.0), edge='b', dark_grip=True, edgeline=[(4.4, 1.0), (22.4, 2.4), (22.6, 3.4), (4.4, 1.8)]),
     'blade': dict(parts=[('grip', 'cap', ((-4.0, 0.0), (3.0, 0.0), 1.3, 1.3), 's2_wood', 0.0),
                          ('guard', 'poly', [(2.8, -3.8), (4.6, -3.8), (4.6, 3.8), (2.8, 3.8)], 's2_steel', 0.2),
                          ('blade', 'poly', [(4.4, -1.6), (19.6, -1.6), (23.2, 0.0), (19.6, 1.6), (4.4, 1.6)], 's2_steel', 0.1)], tip=(23.0, 0.0), edge='b'),
@@ -813,18 +887,25 @@ def _can(front=False, back=False):
     spout tipped away from us"""
     if not front:
         return [dict(key='0', dy=0, pitch=6, hands={'far': (46.0, 98.0, -14.0), 'near': (47.0, 96.0, 13.0)}, tool=dict(u=(0.0, 1.0, 0.0))),
-                dict(key='1', dy=1, hinge=8.0, pitch=12, hands={'far': (34.0, 88.0, -9.0), 'near': (45.0, 92.0, 15.0)}, tool=dict(u=(0.70, 0.71, 0.0)), hit=True),
-                dict(key='2', dy=1, hinge=8.0, pitch=12, hands={'far': (33.5, 88.5, -9.0), 'near': (45.0, 92.0, 15.0)}, tool=dict(u=(0.82, 0.57, 0.0)), held=True),
-                dict(key='3', dy=1, hinge=8.0, pitch=12, hands={'far': (34.0, 88.0, -9.0), 'near': (45.0, 92.0, 15.0)}, tool=dict(u=(0.70, 0.71, 0.0))),
+                dict(key='1', dy=2, hinge=9.0, pitch=12, hands={'far': (33.0, 88.0, -9.0), 'near': (45.0, 92.0, 15.0)}, tool=dict(u=(0.96, 0.28, 0.0)), hit=True),
+                dict(key='2', dy=3, hinge=10.0, pitch=13, hands={'far': (32.5, 89.0, -9.0), 'near': (45.0, 93.0, 15.0)}, tool=dict(u=(0.99, 0.12, 0.0)), held=True),
+                dict(key='3', dy=2, hinge=9.0, pitch=12, hands={'far': (33.0, 88.0, -9.0), 'near': (45.0, 92.0, 15.0)}, tool=dict(u=(0.96, 0.28, 0.0))),
                 dict(key='4', dy=0, pitch=6, hands={'far': (44.0, 96.0, -13.0), 'near': (47.0, 96.0, 13.0)}, tool=dict(u=(0.17, 0.98, 0.0)))]
-    zr = -17.0 if back else -16.0
+    zr = -19.0 if back else -20.0   # (out at the side, so the spout clears the body: facing S over the knee, the stream ran
+    # down the shin)
+    sw = -2.0 if not back else 2.0   # the body leant toward the can (its side: the screen's left facing S, its right facing N)
     # the can turned about its axis (roll) so its spout shows: facing S in toward the square's middle and down, across the
     # legs (pointed at us it was a stick); from behind up and out past the hip (in toward the middle the body hides it)
-    rl = -60.0 if back else 60.0
+    rl = -60.0 if back else -40.0   # (facing S the spout out and down past the hip: in toward the middle it lay over the thigh)
+    zt = -0.5 if back else 0.0      # (from behind the can tips out to the side, so the pour shows: tipped toward the square
+    # beyond, it only foreshortens and hung upright)
     return [dict(key='0', dy=0, pitch=6, hands={'far': (46.0, 98.0, -14.0), 'near': (47.0, 96.0, 13.0)}, tool=dict(u=(0.0, 1.0, 0.0))),
-            dict(key='1', dy=1, hinge=6.0, pitch=10, hands={'far': (38.0, 93.0, zr), 'near': (45.0, 93.0, 16.0)}, tool=dict(u=(0.62, 0.78, 0.0), roll=rl), hit=True),
-            dict(key='2', dy=1, hinge=6.0, pitch=10, hands={'far': (37.5, 93.5, zr), 'near': (45.0, 93.0, 16.0)}, tool=dict(u=(0.76, 0.65, 0.0), roll=rl), held=True),
-            dict(key='3', dy=1, hinge=6.0, pitch=10, hands={'far': (38.0, 93.0, zr), 'near': (45.0, 93.0, 16.0)}, tool=dict(u=(0.62, 0.78, 0.0), roll=rl)),
+            dict(key='1', dy=2, hinge=8.0, pitch=10, sway=sw, hipx=-int(sw / 2), drop={'far': 1.5}, hands={'far': (38.0, 93.0, zr), 'near': (45.0, 93.0, 16.0)},
+                 tool=dict(u=(0.80, 0.60, zt), roll=rl), hit=True),
+            dict(key='2', dy=3, hinge=9.0, pitch=11, sway=sw, hipx=-int(sw / 2), drop={'far': 2.0}, hands={'far': (37.5, 94.5, zr), 'near': (45.0, 94.0, 16.0)},
+                 tool=dict(u=(0.90, 0.44, zt * 1.2), roll=rl), held=True),   # (the pour's bob: tipped further, a pixel lower)
+            dict(key='3', dy=2, hinge=8.0, pitch=10, sway=sw, hipx=-int(sw / 2), drop={'far': 1.5}, hands={'far': (38.0, 93.0, zr), 'near': (45.0, 93.0, 16.0)},
+                 tool=dict(u=(0.80, 0.60, zt), roll=rl)),
             dict(key='4', dy=0, pitch=6, hands={'far': (44.0, 96.0, -14.0), 'near': (47.0, 96.0, 13.0)}, tool=dict(u=(0.17, 0.98, 0.0)))]
 
 def _strike(front=False, back=False):
@@ -843,16 +924,37 @@ def _strike(front=False, back=False):
                 dict(key='2', dy=0, pitch=0, hands={'far': (44.0, 82.0, -14.0)}, aim={'far': (15.0, 88.0)}, tool=dict(u=(0.97, 0.12, -0.10)), feet=ft),
                 dict(key='3', dy=1, ox=-1.0, hinge=6.0, pitch=6, hands={'far': (31.0, 84.0, -4.0)}, tool=dict(u=(-0.92, 0.38, 0.0)), smear=True, feet=ft),
                 dict(key='4', dy=2, ox=-0.5, hinge=8.0, pitch=8, hands={'far': (25.0, 88.0, -3.0)}, tool=dict(u=(-0.95, 0.30, 0.0)), hit=True, held=True, feet=ft),
-                dict(key='5', dy=1, pitch=4, hands={'far': (38.0, 92.0, -10.0)}, tool=dict(u=(-0.75, 0.66, 0.0)), feet=ft)]
-    bk = 1.0 if back else 0.0   # (from behind the follow-through crosses further, the hand to the left of the middle, so the
-    # weapon shows past the body's left side; facing S it lies over the body)
+                dict(key='5', dy=3, ox=-0.5, hinge=10.0, pitch=8, hands={'far': (29.0, 95.0, -4.0)}, tool=dict(u=(-0.72, 0.69, 0.0)), feet=ft)]   # (the
+                # follow-through: the weapon carried on past the target, the body a pixel lower, then back to ready)
+    if not back:
+        # facing S (P1c onehand2 critic: the body never moved, the hit read as a sash across the chest): the torso turns with
+        # the swing (the upper body sways toward it, the hips follow the other way, the right shoulder (the screen's left)
+        # rises on the wind-up and drops on the strike and hit), the face turns toward the hit, the body bends into it, and
+        # the arm extends across to the left hip with the weapon pointing out in front, toward the target
+        return [dict(key='0', dy=1, pitch=4, hands={'far': (42.0, 90.0, -14.0)}, tool=dict(u=(-0.30, 0.95, -0.05))),
+                dict(key='1', dy=0, sr=1.0, pitch=-2, pro={'far': -3.0}, sway=-2.0, hipx=1, drop={'far': -1.0}, hands={'far': (47.0, 72.0, -16.0)},
+                     aim={'far': (18.0, 84.0)}, tool=dict(u=(0.45, -0.82, -0.36)), held=True),
+                dict(key='2', dy=0, pitch=2, sway=-1.0, hands={'far': (42.0, 80.0, -11.0)}, aim={'far': (16.0, 90.0)}, tool=dict(u=(0.86, -0.36, -0.36))),
+                dict(key='3', dy=1, hinge=6.0, pitch=6, sway=2.0, hipx=-1, drop={'far': 2.0}, fturn=1, hands={'far': (35.0, 86.0, -3.0)},
+                     tool=dict(u=(-0.45, 0.55, 0.70)), smear=True),
+                dict(key='4', dy=3, hinge=16.0, pitch=12, sway=3.0, hipx=-2, drop={'far': 2.0}, fturn=2, hands={'far': (30.0, 100.0, 4.0)},
+                     tool=dict(u=(-0.92, 0.22, 0.32)), hit=True, held=True),
+                dict(key='5', dy=4, hinge=12.0, pitch=10, sway=2.0, hipx=-1, drop={'far': 1.0}, fturn=1, hands={'far': (32.0, 102.0, 7.0)},
+                     tool=dict(u=(-0.75, 0.55, 0.37)))]
+    # facing N: the back carries it: the torso turns (the upper body sways toward the swing, the hips the other way), the right
+    # shoulder (the screen's right) drops on the strike, the right upper arm shows over the back's edge, and the follow-through
+    # crosses so the weapon shows well past the body's left side
     return [dict(key='0', dy=1, pitch=4, hands={'far': (42.0, 90.0, -14.0)}, tool=dict(u=(-0.30, 0.95, -0.05))),
-            dict(key='1', dy=0, st=1, sr=1.0, pitch=-2, pro={'far': -3.0}, hands={'far': (47.0, 72.0, -16.0)}, aim={'far': (18.0, 84.0)}, tool=dict(u=(0.45, -0.82, -0.36)), held=True),
-            dict(key='2', dy=0, pitch=0, hands={'far': (41.0, 74.0, -15.0)}, aim={'far': (18.0, 84.0)}, tool=dict(u=(0.55, -0.72, -0.42))),
-            dict(key='3', dy=1, hinge=6.0, pitch=6, hands={'far': (34.0, 84.0, -5.0 + 5.0 * bk)}, tool=dict(u=(-0.40 + 0.15 * bk, 0.55 - 0.10 * bk, 0.73 + 0.13 * bk)), smear=True),
-            dict(key='4', dy=2, hinge=10.0, pitch=8, hands={'far': (28.0 + 2.0 * bk, 87.0 - 1.0 * bk, -2.0 + 6.0 * bk)}, tool=dict(u=(-0.55 + 0.25 * bk, 0.30 - 0.10 * bk, 0.78 + 0.15 * bk)), hit=True, held=True),
-            dict(key='5', dy=1, pitch=4, hands={'far': (38.0, 92.0, -10.0 - 4.0 * bk)}, tool=dict(u=(-0.35, 0.88, 0.30 - 0.6 * bk)))]   # (from
-            # behind the recover's weapon at the right side, where the body does not hide it)
+            dict(key='1', dy=0, sr=1.0, pitch=-2, pro={'far': -3.0}, sway=2.0, hipx=-1, drop={'far': -1.0}, hands={'far': (47.0, 72.0, -16.0)},
+                 aim={'far': (18.0, 84.0)}, tool=dict(u=(0.45, -0.82, -0.36)), held=True),
+            dict(key='2', dy=0, pitch=2, sway=1.0, hands={'far': (43.0, 77.0, -14.0)}, aim={'far': (16.0, 90.0)}, tool=dict(u=(0.72, -0.60, -0.40))),
+            dict(key='3', dy=1, hinge=6.0, pitch=6, sway=-2.0, hipx=1, drop={'far': 2.0}, armside=True, hands={'far': (36.0, 84.0, 1.0)},
+                 tool=dict(u=(-0.30, 0.45, 0.85)), smear=True),
+            dict(key='4', dy=3, hinge=14.0, pitch=10, sway=-3.0, hipx=2, drop={'far': 2.0}, armside=True, hands={'far': (34.0, 90.0, 9.0)},
+                 tool=dict(u=(-0.20, 0.22, 0.95)), hit=True, held=True),
+            dict(key='5', dy=3, hinge=8.0, pitch=8, sway=-2.0, hipx=1, drop={'far': 1.0}, armside=True, hands={'far': (35.0, 94.0, 10.0)},
+                 tool=dict(u=(-0.22, 0.42, 0.88)))]   # (the follow-through carried well past the body's left side: tucked by the hip,
+                 # only a few loose pixels of it showed)
 
 POSES['can'] = {'side': _can(), 'S': _can(front=True), 'N': _can(front=True, back=True)}
 POSES['strike'] = {'side': _strike(), 'S': _strike(front=True), 'N': _strike(front=True, back=True)}
@@ -903,6 +1005,9 @@ def held_draw(F, t, kind, P, z, Pr=None):
             from scipy import ndimage as ndi
             ring = m & ~ndi.binary_erosion(m, iterations=1); pat = np.where(ring, 1, 0)
         nm = n_dome(m, R=2.4, f=0.9) if mat == 's2_steel' else n_dome(m, R=1.8, f=0.9)
+        if name == 'grip' and HELD[kind].get('dark_grip'): pat = np.where(m, -1, 0)   # (a dark wrapped grip)
+        if name == 'blade' and HELD[kind].get('edgeline'):   # (a bright line along the edge only)
+            el = poly_mask([P(a, b) for a, b in HELD[kind]['edgeline']]) & m; pat = np.where(el, 2, 0)
         p = F.add(name, m, mat, nm, z + dz, contour=2, pattern=pat)
         p.nocontour = tuple(n for n, *_ in HELD[kind]['parts'] if n != name)
     return tip
@@ -927,7 +1032,7 @@ def held_front(F, t, Fw, kind, A, back):
     of the shoulders or hips, behind it facing S (in front facing N) where it is behind them, at the side over its edge"""
     Jw, dep = Fw.rig['J'], Fw.rig['depth']; w = 'f'
     hc = Jw['hand_' + w]; tt = dict(t['tool'])
-    P = held_points(tt, (hc[0], hc[1], dep[w]['hand']), 'front', A=A, roll=tt.get('roll'))
+    P = held_points(tt, (hc[0], hc[1], dep[w]['hand']), 'front', A=A, roll=tt.get('roll', HELD[held_kind(kind)].get('roll')))
     Pr = held_points(tt, (hc[0], hc[1], dep[w]['hand']), 'front', A=A, roll=tt.get('roll', 0.0))   # (a facing may turn
     # a round tool about its axis, roll: the can's spout toward the square's middle)
     ux, uy, uz = tt['u']; L = math.sqrt(ux * ux + uy * uy + uz * uz)
@@ -959,15 +1064,20 @@ def held_sweep(F, dx=0):
     """the held smear's in-between poses as masks: [(q, the weapon's business part, its grip)], dx px right on the screen"""
     out = []
     for g, u, q in F.smear['held'][:-1]:   # (the last pose is the tool as drawn)
+        if not F.side and F.fac == 'S' and q < 0.45: continue   # (facing S: not from the crown, over the face)
+        if F.smear['kind'] == 'sickle' and q < 0.5: continue    # (the sickle: a short trail off its point; its hook's whole sweep
+        # filled an oval, a plate)
         if F.side: P0 = held_points(dict(u=u), g, 'side', mir=F.mir); Pr = None
         else: P0 = held_points(dict(u=u), g, 'front', A=F.afront); Pr = held_points(dict(u=u), g, 'front', A=F.afront, roll=0.0)
         P = lambda a, b, P0=P0: (P0(a, b)[0] + dx, P0(a, b)[1])
         Pr2 = (lambda a, b, P0=Pr: (P0(a, b)[0] + dx, P0(a, b)[1])) if Pr else None
-        parts, _ = held_masks(dict(u=u), P, F.smear['kind'], Pr2)
+        parts, tp = held_masks(dict(u=u), P, F.smear['kind'], Pr2)
         main = np.zeros((H, W), bool); grip = np.zeros((H, W), bool)
         for name, m, mat, dz in parts:
             if name == 'grip': grip |= m
             else: main |= m
+        if F.smear['kind'] != 'can':   # (the weapon's end: within 6 px of its tip, the rest of it fainter, as the haft)
+            near = ell_mask(tp[0], tp[1], 6.0, 6.0); grip |= main & ~near; main &= near
         out.append((q, main, grip))
     return out
 
@@ -1041,7 +1151,8 @@ def pose_arms(F, t):
     # at a hit only the arm that strikes must be near straight (the axe's rule for both arms is for a two-handed chop)
     R['hit_arms'] = ['f' if F.fac == 'W' else 'n'] if (t.get('hit') and F.frame[0] == 'strike') else []
     for which, sx, zz, sh in (('far', 50.6, az[0], -1), ('near', 48.8, az[1], 0)):
-        s0 = F.TW(sx - pro.get(which, 0.0), 77.4); s0 = (s0[0], s0[1] - t.get('sr', 0))
+        s0 = F.TW(sx - pro.get(which, 0.0), 77.4); s0 = (s0[0], s0[1] - t.get('sr', 0) + t.get('drop', {}).get(which, 0.0))   # (drop: a
+        # shoulder let down with the torso's turn, P1c onehand2)
         zs = (1.0 if which == 'near' else -1.0) * math.sqrt(max(0.0, C * C - math.dist(s0, nk) ** 2))   # the shoulder's depth
         if which in hands:
             hx, hy, hz = hands[which]
@@ -1083,6 +1194,15 @@ def pose_front(F, t, Fw, back, cx, cdy):
         if ('near' if w == 'n' else 'far') not in t.get('hands', {}): fwd = 0.0   # a hanging arm hangs at the side
         z = (54 if not back else 16) if fwd > 5.0 else 45   # (facing N behind the legs too: a hand at the ground in front)
         arm_part(F, wl, S0, E0, W0, hc, z, 0, hz=z + 1, hand=(2.7, 2.9, 3.0, 3.2) if fwd > 5.0 else (2.6, 3.0, 2.9, 3.4), fist=not back and fwd > 5.0)
+        if back and fwd > 5.0 and t.get('armside'):
+            # from behind, an arm swinging forward: its upper arm goes round the side of the back, its outer side showing over
+            # the back's edge from the shoulder toward the elbow (as the axe's; P1c onehand2 critic: "armless from behind")
+            from scipy import ndimage as ndi
+            tor = [p for p in F.parts if p.name == 'torso'][0].mask; r0 = DIM[F.body]['arm_r'][0]
+            band = cap_mask(S0, E0, r0 + 0.6, r0) & tor & ~ndi.binary_erosion(tor, iterations=4)
+            sl = F.o['sleeve']
+            F.add('armside_' + wl, band, (lambda m, s=S0, w=W0, sl=sl: mat_split([(seg_param(s, w)[0] > sl, 's2_skin')] if sl < 1 else [], F.o['top'])(m)),
+                  n_limb([S0, E0], [r0 + 0.3, r0], 0.9), 41, contour=2)
     F.casts.append((('arm_L', 'hand_L', 'arm_R', 'hand_R'), 1, 1, ('torso', 'bust'), 1))
     if t.get('tool'): held_front(F, t, Fw, F.frame[0], A, back)
 
@@ -1108,7 +1228,7 @@ def front(F, back=False):
     b = F.body; d = DIM[b]; o = F.o
     kind, fi = F.frame
     wk = GAITS[kind][fi] if kind in GAITS else None
-    tool = axe_frame(F.fac, fi) if kind == 'axe' else pose_frame(kind, F.fac, fi) if kind in POSES else None
+    tool = axe_frame(F.fac, fi) if kind in SWINGS else pose_frame(kind, F.fac, fi) if kind in POSES else None
     s_ = -1.0 if back else 1.0   # toward the facing is toward the viewer in S (lower on the screen), away in N (higher)
     hip = 0
     if wk: F.dy, F.ox, hip = wk['dy'], float(wk['sho']), wk['hip']   # the bob; the shoulders sway one way, the hips the other
@@ -1120,9 +1240,17 @@ def front(F, back=False):
         # away from the viewer. Front and back the torso shortens by that much above the waist (a negative stretch: front_st)
         F.dy, F.st = tool['dy'], front_st(tool, back)
         lg = tool.get('lag', (0, 0, 0)); F.lag = (0, lg[1], lg[2])   # the hair's and hem's follow-through (no sideways part)
+        # (P1c onehand2 critic: from the front and behind the body must carry the move, not the tool alone) the upper body's
+        # sway toward the swing (screen px), the hips following, a shoulder dropped (screen side L/R), the face turned
+        if kind not in SWINGS:
+            F.ox = float(tool.get('sway', 0.0)); hip = tool.get('hipx', 0)
         F.blink, F.hdy, F.face, F.ftilt = bool(tool.get('blink')), tool.get('hdy', 0), tool.get('face'), tool.get('ftilt', 0)
+        F.fturn = tool.get('fturn', 0)
     dy = F.dy; cx = 48.0 + F.hox; lx = 48.0 + hip                     # cx: the upper body's middle; lx: the hips'
     hy = F.hy; cdy = dy - F.st                                        # the head's drop; the chest's (the breath lifts it)
+    if tool and kind not in SWINGS and (tool.get('sway') or tool.get('hipx')):   # a lean to the side: the spine tips, keeping its
+        L_ = HIP_Y - 77.0 + F.st; cdy += int(round(L_ - math.sqrt(max(0.0, L_ * L_ - (cx - lx) ** 2))))   # length, so the chest
+        # comes down (in whole pixels, as the marks)
     n0 = len(F.stamps)
     prof = HEADF[b]
     hm = poly_mask([(cx - hw, y + hy) for y, hw in prof] + [(cx + hw, y + hy) for y, hw in prof[::-1]]); F.headmask = hm
@@ -1140,7 +1268,12 @@ def front(F, back=False):
     # a tool's pose may raise the shoulders (sr: the shrug of the wind-up): the torso's top rises with them, its waist stays
     sr = tool.get('sr', 0.0) if tool else 0.0
     ty = lambda y: F.TY(y) - sr * float(np.clip((80.0 - y) / 5.4, 0, 1))
-    tm = poly_mask([(sx(y) - a, ty(y)) for a, y in tp] + [(sx(y) + a, ty(y)) for a, y in tp[::-1]])
+    dr_ = tool.get('drop', {}) if (tool and kind not in SWINGS) else {}   # (per arm: the right is the far one; facing S on the
+    # screen's left, facing N on its right)
+    drop = {('L' if not back else 'R'): dr_.get('far', 0.0), ('R' if not back else 'L'): dr_.get('near', 0.0)}
+    tyL = lambda y: ty(y) + drop.get('L', 0.0) * float(np.clip((80.0 - y) / 5.4, 0, 1))
+    tyR = lambda y: ty(y) + drop.get('R', 0.0) * float(np.clip((80.0 - y) / 5.4, 0, 1))
+    tm = poly_mask([(sx(y) - a, tyL(y)) for a, y in tp] + [(sx(y) + a, tyR(y)) for a, y in tp[::-1]])
     if o['bot'] == 'short': tm &= ~poly_mask([(lx - 1.4, 102), (lx - 0.5, 98.6 + dy), (lx + 0.5, 98.6 + dy), (lx + 1.4, 102)])
     top, bot, hem = o['top'], o['bottom'], o['hem'] + dy + F.lag[2]
     rules = [(PY >= hem, bot)]
@@ -1167,7 +1300,7 @@ def front(F, back=False):
         if o['kind'] == 'tee' and neck is not None:   # the collar's rib: one shaded ring round the neckline
             from scipy import ndimage as ndi
             pat = pat + np.where(ndi.binary_dilation(neck, iterations=1) & ~neck & tm, -1, 0)
-    if back and tool and kind == 'axe' and tool.get('hinge', 0.0) >= 30.0:
+    if back and tool and kind in SWINGS and tool.get('hinge', 0.0) >= 30.0:
         # the hit's squash from behind (P1 b2 critic): the back hunched over the cut, rounded with the arms reaching forward
         # (P1 b2r critic: pointed shoulder corners and a dark V to the waist read as braces: one soft lit arc across the top
         # of the back, and a short spine under it)
@@ -1210,7 +1343,7 @@ def front(F, back=False):
     J['pelvis'] = (lx, HIP_Y + dy); J['neck'] = (cx, 77.0 + cdy); J['head'] = (cx, 68.0 + hy)
     if tool and tool.get('sit'): R['seat'] = (int(lx - 11), int(lx + 11))   # the seat under the hips
     proj = lambda L, th: L * (math.cos(th) + s_ * FRONT_K * math.sin(th))   # a hanging bone swung th forward, as the screen shows it
-    if tool: (axe_front if kind == 'axe' else pose_front)(F, tool, Fw, back, cx, cdy)
+    if tool: (axe_front if kind in SWINGS else pose_front)(F, tool, Fw, back, cx, cdy)
     for sg in ((-1, 1) if not tool else ()):
         # the walk's arm swing: the arm turns forward and back at the shoulder (FRONT_SWING_DEG at contact), the elbow bending a
         # little more forward; as depth it foreshortens and shows a little lower toward the viewer. The hand nearer the viewer
@@ -1293,7 +1426,7 @@ def front(F, back=False):
             depth = -wk[sideleg][0] if wk else 0.0
             if tool:   # the axe's planted stance: the left foot (the side view's near one) ahead, the right behind; the
                 # character's left is on the screen's right facing S, its left facing N (a pose clip: its own stance)
-                ft = tool.get('feet', AXE_FEET if kind == 'axe' else IDLE_FEET0)
+                ft = tool.get('feet', AXE_FEET if kind in SWINGS else IDLE_FEET0)
                 depth = -ft['near' if (sg > 0) != back else 'far'][0]
                 if tool.get('sit'): depth += SIT_THIGH   # seated: the feet forward under the knees
             gy = ANK_Y + s_ * FRONT_K * depth; lift = FRONT_LIFT * lift
@@ -1363,9 +1496,13 @@ def front(F, back=False):
 
 def face_front(F, cx):
     n0 = len(F.stamps); face_marks(F, cx)
+    ft = int(getattr(F, 'fturn', 0))
+    if ft:
+        F.stamps[n0:] = [(st[0], st[1] + ft) + tuple(st[2:]) for st in F.stamps[n0:]]
+        F.anchor = {k: ([(x + ft, y) for x, y in v] if k == 'eyes' else ((v[0] + ft, v[1]) if v else v)) for k, v in F.anchor.items()}
     # the head tipped down (ftilt) or an expression (P1c): the marks only where the head's skin shows, so a cheek's blush or a
     # raised brow never lands on the hair beside or over it (they rode onto her bob as the face tipped down)
-    if getattr(F, 'ftilt', 0) or getattr(F, 'face', None):
+    if getattr(F, 'ftilt', 0) or getattr(F, 'face', None) or getattr(F, 'fturn', 0):
         F.stamps[n0:] = [tuple(st[:5]) + ('head',) for st in F.stamps[n0:]]
 
 def face_marks(F, cx):
@@ -1414,7 +1551,7 @@ def face_marks(F, cx):
 def side(F):
     b = F.body; d = DIM[b]; o = F.o; X = F.X
     kind, fi = F.frame
-    tool = getattr(F, 'tool', None) or (AXE[fi] if kind == 'axe' else pose_frame(kind, F.fac, fi) if kind in POSES else None)
+    tool = getattr(F, 'tool', None) or (axe_frame(F.fac, fi) if kind in SWINGS else pose_frame(kind, F.fac, fi) if kind in POSES else None)
     wk = GAITS[kind][fi] if kind in GAITS else None
     if wk: F.dy, F.hinge, F.pitch = wk['dy'], wk.get('hinge', 0.0), wk.get('pitch', 0.0)
     elif kind == 'idle': iv = IDLE[fi]; F.st, F.hdy, F.blink = iv['st'], iv['hd'], bool(iv.get('blink'))
@@ -1463,7 +1600,7 @@ def side(F):
     for which, hipx, z, sh in (('far', 50.4 + twist, 18, -1), ('near', 48.8 - twist, 22, 0)):
         pose = 'flat'
         if wk: (fx, pose, lift) = wk[which]; ox_ = 49.6 + fx - hipx          # walk and run: placed from the mid-hip
-        else: (ox_, lift) = (tool.get('feet', AXE_FEET) if kind == 'axe' else tool.get('feet', IDLE_FEET))[which] if tool else IDLE_FEET[which]
+        else: (ox_, lift) = (tool.get('feet', AXE_FEET) if kind in SWINGS else tool.get('feet', IDLE_FEET))[which] if tool else IDLE_FEET[which]
         if not wk and lift > 2.0: pose = 'hang'
         ay = {'heel': ANK_Y - 0.2, 'toe': ANK_Y - 2.4, 'point': ANK_Y - 2.4 - lift}.get(pose, ANK_Y + 0.2 - lift)
         hip = (hipx + F.hb, HIP_Y + dy); ank = (hipx + ox_, ay)   # the hips may push back (hb); the feet stay on their spots
@@ -1506,10 +1643,10 @@ def side(F):
         sm = cap_mask((X(heel[0]), heel[1]), (X(toe[0]), toe[1]), 2.7 - bw, 2.3 - bw) | ell_mask(X(ank[0]), ank[1] + 0.8, 2.8 - bw, 2.4 - bw)
         F.add('shoe_' + which, sm, sole_mat(o['shoes'], sole=o.get('sole', 's2_sole')), n_cap((X(heel[0]), heel[1] - 1.4), (X(toe[0]), toe[1] - 1.4), 3.6, 3.2, 0.9), z + 1, contour=2,
               shift=0 if free_far else sh)
-    if tool and kind != 'axe': pose_arms(F, tool)
+    if tool and kind not in SWINGS: pose_arms(F, tool)
     elif tool:
         axe(F, tool, dy)
-        if R['smear']: F.smear = smear_fan(F, AXE[fi - 1], tool)
+        if R['smear']: F.smear = smear_fan(F, axe_frame(F.fac, fi - 1), tool)
         if tool.get('chips'): F.chips = chips_of(F, tool)
     else:
         for which, sx, z, sh in (('far', 50.6, 15, -1), ('near', 48.8, 46, 0)):
@@ -1645,6 +1782,7 @@ def bolden(im):
     return Image.fromarray(out, 'RGBA')
 
 def build(body, fac, frame, outfit, hair):
+    if frame[0] in SWINGS: HEAD[0] = frame[0]
     F = Fig(body, fac, frame, outfit, hair)
     if F.side: side(F)
     else: front(F, back=fac == 'N')
@@ -1766,9 +1904,16 @@ def smear_mask(F, level=0):
 
 # wood chips off the cut at a hit (r4e critic: 1 px yellow specks read as sparks): 2 px chips in the target's own browns, thrown
 # up and away from the cut, then further out and starting to fall a frame later
-CHIP_RGB = {'L': ((176, 140, 92), (176, 140, 92), (176, 140, 92), (128, 94, 58)),   # fresh-cut wood: lit, with one shaded pixel
+CHIP_RGB = {'HL': ((132, 98, 64), (132, 98, 64), (132, 98, 64), (92, 66, 42)),   # the hoe's clods: the soil's lit brown and its
+            'HD': ((92, 66, 42), (66, 46, 30), (66, 46, 30), (26, 14, 8)),     # dark, as the wood's (P1d)
+            'PS': ((255, 250, 222), (250, 226, 140), (250, 226, 140), (255, 250, 222)),   # the pick's spark on the hit
+            'PL': ((178, 174, 166), (178, 174, 166), (178, 174, 166), (120, 116, 110)),   # the pick's: a rock's lit grey and its
+            'PD': ((120, 116, 110), (78, 74, 72), (78, 74, 72), (24, 22, 26)),           # shade, as the wood's (P1d)
+            'L': ((176, 140, 92), (176, 140, 92), (176, 140, 92), (128, 94, 58)),   # fresh-cut wood: lit, with one shaded pixel
             'D': ((128, 94, 58), (92, 62, 38), (92, 62, 38), (26, 14, 8))}        # bark: the stump's side, its dark edge, and its
             # lit pixel a step up (P1 rollout note: a dark chip read as a hole over dark ground)
+CHIPS_HOE = {1: [(-12, -4, 'L'), (-9, -11, 'D'), (-4, -15, 'L'), (-13, -9, 'D'), (-6, -6, 'L')],   # the hoe's clods: thrown
+             2: [(-11, -1, 'L'), (-12, -14, 'D'), (-5, -19, 'L'), (-14, -7, 'D'), (-7, -10, 'L')]}  # ahead, clear of its haft
 CHIPS = {1: [(-15, -3, 'L'), (-14, -10, 'D'), (7, -5, 'L'), (11, -10, 'D'), (3, -16, 'L')],    # at the hit: off the cut (x, y
          2: [(-17, -1, 'L'), (-17, -14, 'D'), (10, -7, 'L'), (15, -10, 'D'), (5, -20, 'L')]}   # from it); a frame later: further
                                                                                               # out, the low ones falling
@@ -1784,11 +1929,14 @@ def chips_of(F, t):
     """where the chips fly at a hit (r4e), from the cut: where the blade goes into the target's top (W's coordinates side on,
     the screen's front and back)"""
     if not F.side:
-        tx, ty = axe_target(F.fac)
-        return [(tx + x, ty - 0.5 + y, kind) for x, y, kind in CHIPS_FRONT[F.fac][t['chips']]]
+        tx, ty = axe_target(F.fac, HEAD[0])
+        out = [(tx + x, ty - 0.5 + y, kind) for x, y, kind in CHIPS_FRONT[F.fac][t['chips']]]
+        if HEAD[0] == 'pick' and t['chips'] == 1: out.append((tx, ty - 3.0, 'S'))   # (the pick's spark on the hit)
+        return out
     (gx, gy), (ux, uy) = axe_pose(t); nx, ny = uy, -ux
-    bx = gx + 22.0 * ux + 9.6 * nx; cy = TARGET_TOP[1] - 0.5
-    return [(bx + x, cy + y, kind) for x, y, kind in CHIPS[t['chips']]]
+    bu, bv = TOOL_HEADS[HEAD[0]]['bite']; bx = gx + (TL() + bu) * ux + bv * nx; cy = TOP_Y[HEAD[0]] - 0.5
+    sp = [(bx, cy - 3.0, 'S')] if HEAD[0] == 'pick' and t['chips'] == 1 else []   # (the pick's spark on the hit, at its point)
+    return sp + [(bx + x, cy + y, kind) for x, y, kind in (CHIPS_HOE if HEAD[0] == 'hoe' else CHIPS)[t['chips']]]
 
 def stamp_skip(F):
     """the parts the face and chest marks must not paint over: with a tool in the frame, the tool and the arms and hands that
@@ -1817,7 +1965,7 @@ def draw(body, fac, frame, outfit, hair, F=None):
                 x0 = int(math.floor(F.X(x) - 1.0)); y0 = int(math.floor(y - 1.0))
                 for q, (i, j) in enumerate(((0, 0), (1, 0), (0, 1), (1, 1))):   # the shaded pixel bottom right in every facing
                     xx, yy = x0 + i, y0 + j
-                    if 0 <= xx < W and 0 <= yy < H and a[yy, xx, 3] == 0: a[yy, xx] = CHIP_RGB[kind][q] + (255,)
+                    if 0 <= xx < W and 0 <= yy < H and a[yy, xx, 3] == 0: a[yy, xx] = CHIP_RGB[{'pick': 'P', 'hoe': 'H'}.get(F.frame[0], '') + kind][q] + (255,)
         im = Image.fromarray(a, 'RGBA')
     return im
 
@@ -1938,7 +2086,7 @@ def tool_check(F):
         elif p.name.startswith('shoe'): sm |= p.mask
         elif p.name.startswith('hand'): hv |= pid == i
     if not tm.any(): return []
-    if F.frame[0] != 'axe':
+    if F.frame[0] not in SWINGS:
         # a one-handed tool (P1c): held on its own arm's side (the centre-line rule is for two-handed tools). Side on it keeps
         # 2 px of background from the head and hair, and 1 px from the shoes, as the axe does; front and back it may cross in
         # front of the body (S) or hide behind it (N)
@@ -1982,15 +2130,15 @@ def tool_check(F):
 
 SWING_MAX_TURN, SWING_MAX_STEP = 200.0, 110.0
 
-def swing_check(body, fac, outfit, hair, frames=None):
+def swing_check(body, fac, outfit, hair, frames=None, kind='axe'):
     """a tool swing makes physical sense (owner, r4c: "you wouldn't do a whole 360 with the axe"): the tool goes UP the front
     and comes back DOWN the same arc, never round the body. Per frame, the haft's angle (grip to head, W's coordinates, measured
     from the drawn frame): over the loop (the last frame back to the first) the turns one way and the other each add up to at
     most SWING_MAX_TURN degrees; no two frames in a row differ by more than SWING_MAX_STEP (a jump with no in-between); and the
     head never drops below the hips behind the body. Returns a list of (what, verdict, detail)."""
-    frames = frames or [axe_frame(fac, i) for i in range(len(AXE))]; ang = []; low = []
+    HEAD[0] = kind; frames = frames or [axe_frame(fac, i) for i in range(len(SWING_FRAMES[kind]))]; ang = []; low = []
     for i in range(len(frames)):
-        F = build(body, fac, ('axe', i), outfit, hair); a = F.axe
+        F = build(body, fac, (kind, i), outfit, hair); a = F.axe
         ang.append(math.degrees(math.atan2(a['d'][1], a['d'][0])))
         hip = HIP_Y + F.dy
         if a['tip'][1] > hip and a['tip'][0] > 56.0: low.append(i)   # W faces left: behind the back is x > 56
@@ -2002,7 +2150,7 @@ def swing_check(body, fac, outfit, hair, frames=None):
             ('swing-step', 'PASS' if big <= SWING_MAX_STEP else 'FAIL', f'largest frame-to-frame turn {big:.0f} degrees (want {SWING_MAX_STEP:.0f} or less, unless onto a smear frame)'),
             ('swing-low-behind', 'PASS' if not low else 'FAIL', 'the head stays above the hips behind the body' if not low else f'below the hips behind the body in frames {low}')]
 
-def strike_check(body, fac, outfit, hair, frames=None):
+def strike_check(body, fac, outfit, hair, frames=None, kind='axe'):
     """a two-handed chop reads as one (r4e critic), side on: the held wind-up is LOADED (the axe head's middle up at the crown,
     within 4 px of the top of the head and hair, the grip hand 2+ px above the chin and the other no lower); the next frame LEADS with the hands (they drop 3+
     px and come forward 2+ px while the haft stays within 10 degrees of upright, so the head lags); the smear is SOFT (every
@@ -2010,8 +2158,8 @@ def strike_check(body, fac, outfit, hair, frames=None):
     SINKS on the target's top (the blade as it shows centred within 2 px of the top's middle, its edge 2-3.5 px under it); and
     4-6 CHIPS fly at the hit and the frame after, each a whole 2 px square in the target's browns. Returns (what, verdict,
     detail) rows"""
-    frames = frames or [axe_frame(fac, i) for i in range(len(AXE))]; out = []
-    Fs = [build(body, fac, ('axe', i), outfit, hair) for i in range(len(frames))]
+    HEAD[0] = kind; frames = frames or [axe_frame(fac, i) for i in range(len(SWING_FRAMES[kind]))]; out = []
+    Fs = [build(body, fac, (kind, i), outfit, hair) for i in range(len(frames))]
     wi = [i for i, t in enumerate(frames) if t.get('held') and not t.get('hit')]
     if wi:
         i = wi[0]; F = Fs[i]
@@ -2060,9 +2208,9 @@ def strike_check(body, fac, outfit, hair, frames=None):
     for i, t in enumerate(frames):
         F = Fs[i]
         if F.smear:
-            a = np.array(draw(body, fac, ('axe', i), outfit, hair, F))
-            F0 = build(body, fac, ('axe', i), outfit, hair); F0.smear = None   # the figure alone: the smear shows where it is empty
-            a0 = np.array(draw(body, fac, ('axe', i), outfit, hair, F0))
+            a = np.array(draw(body, fac, (kind, i), outfit, hair, F))
+            F0 = build(body, fac, (kind, i), outfit, hair); F0.smear = None   # the figure alone: the smear shows where it is empty
+            a0 = np.array(draw(body, fac, (kind, i), outfit, hair, F0))
             lv, over = smear_where(F, a0); m = (lv >= 0) & (a0[..., 3] == 0)   # (facing S also over the body, translucent)
             px_ = a[m][:, :3].astype(int); al = a[m][:, 3]
             pale = (px_.min(1) >= 190).all() and ((px_.max(1) - px_.min(1)) <= 16).all()
@@ -2075,15 +2223,16 @@ def strike_check(body, fac, outfit, hair, frames=None):
         if t.get('hit'):
             hm = [p for p in F.parts if p.name == 'axehead'][0].mask; xs = np.nonzero(hm)[1] + 0.5
             if F.side:
-                (gx, gy), (ux, uy) = axe_pose(t); by = gy + 22.0 * uy - 9.6 * ux   # the edge's middle (the bite)
-                cx, cy = TARGET_TOP[:2]; mx = float(((W - xs) if F.mir else xs).mean())
-            else: by = F.axe['bite'][1]; cx, cy = axe_target(fac); mx = float(xs.mean())
+                (gx, gy), (ux, uy) = axe_pose(t); bu, bv = TOOL_HEADS[kind]['bite']; by = gy + (TL() + bu) * uy - bv * ux   # the bite
+                cx, cy = TARGET_TOP[0] + TOP_DX[kind], TOP_Y[kind]; mx = float(((W - xs) if F.mir else xs).mean())
+                if kind != 'axe': mx = gx + (TL() + bu) * ux + bv * uy   # (the pick: its point, under its bar)
+            else: by = F.axe['bite'][1]; cx, cy = axe_target(fac, kind); mx = float(xs.mean()) if len(xs) else F.axe['bite'][0]
             sunk = by - cy
             ok = abs(mx - cx) <= 2.0 and 2.0 <= sunk <= 3.5 and bool(t.get('sink'))
             out.append(('hit-sink', 'PASS' if ok else 'FAIL', f'frame {t["key"]}: the blade as it shows {mx - cx:+.1f} px from the top\'s middle (want '
                         f'within 2), its edge {sunk:.1f} px sunk under the top (want 2-3.5)'))
         if F.chips:
-            a = np.array(draw(body, fac, ('axe', i), outfit, hair, F)); whole = 0
+            a = np.array(draw(body, fac, (kind, i), outfit, hair, F)); whole = 0
             browns = {c for v in CHIP_RGB.values() for c in v}
             for x, y, kind in F.chips:
                 x0 = int(math.floor(F.X(x) - 1.0)); y0 = int(math.floor(y - 1.0))
@@ -2100,7 +2249,8 @@ SIL_PAIRS = {'reach': [(0, 3, 'ready to the hit')], 'hurt': [(0, 2, 'ready to th
 # flinch that pulls the arms in over the body (hurt) or an arm move (spellcast) changes less of the outline, size aside, so
 # those want less. Calibrated on the committed P1c moves (move2: the old static cower from behind and in front 90-123 fails
 # hurt's 200; the old reach from behind, which only sank, 209-286 fails the reach's 300)
-SIL_SHAPE = {'reach': 300, 'hurt': 200, 'spellcast': 150, 'can': 200}   # (the can: an arm move, the tool beside the body)
+SIL_SHAPE = {'reach': 300, 'hurt': 200, 'spellcast': 150, 'can': 200, 'pick': 200}   # (the pick: its head a bar seen across
+# over the crown, where the axe's broad bit fans out: from the front its ready to wind-up changes the outline's shape less)   # (the can: an arm move, the tool beside the body)
 
 def silhouette_check(body, fac, outfit, hair, frames=None, kind='axe'):
     """a swing never looks static in any facing (P1 b2 critic: from behind the axe read as "a person standing still with a nub
@@ -2108,8 +2258,8 @@ def silhouette_check(body, fac, outfit, hair, frames=None, kind='axe'):
     between the ready pose and the held wind-up, and between the wind-up and the hit, counting only pixels more than 1 px
     from the other frame's silhouette (a 1 px bob or stretch does not count). Returns (what, verdict, detail) rows"""
     from scipy import ndimage as ndi
-    if kind == 'axe':
-        frames = frames or [axe_frame(fac, i) for i in range(len(AXE))]
+    if kind in SWINGS:
+        HEAD[0] = kind; frames = frames or [axe_frame(fac, i) for i in range(len(SWING_FRAMES[kind]))]
         wi = [i for i, t in enumerate(frames) if t.get('held') and not t.get('hit')][0]; hi = [i for i, t in enumerate(frames) if t.get('hit')][0]
         pairs = [(0, wi, 'ready to wind-up'), (wi, hi, 'wind-up to hit')]
     else: pairs = SIL_PAIRS[kind]   # (the other moves: the ready pose against the frame the move is for)
@@ -2126,6 +2276,39 @@ def silhouette_check(body, fac, outfit, hair, frames=None, kind='axe'):
         ok = n >= SIL_MIN and sh >= smin
         out.append(('silhouette', 'PASS' if ok else 'FAIL', f'{what}: {n} px of the outline change (want {SIL_MIN}+), the shape {sh:.0f} '
                     f'(size aside; want {smin}+)'))
+    return out
+
+# the BODY-only silhouette (P1c onehand2 critic: "the body carries the move in every facing; the tool alone never does"):
+# the figure without the tool, the arms and the hands (the torso, shoulders, hips, legs and head) must change its outline's
+# shape, size aside (shape_change), by BODY_SHAPE between the frame before the move and the move's own frame (a swing's
+# wind-up and hit, a pose clip's ready and its key frame). Calibrated so the committed one-handed strike fails from the
+# front and behind (its body's shape 71-92 there; side on 469+) and the approved axe passes everywhere (123+)
+BODY_SHAPE = 110
+BODY_PAIRS = {'strike': [(1, 4, 'wind-up to hit')], 'can': [(0, 2, 'ready to the pour')], 'reach': [(0, 3, 'ready to the hit')],
+              'hurt': [(0, 2, 'ready to the cower')], 'spellcast': [(0, 5, 'ready to the cast')]}
+def body_mask(F):
+    """the figure's body without the tool and the arms (the torso, shoulders, hips, legs and head)"""
+    m = np.zeros((H, W), bool)
+    for p in F.parts:
+        if p.name not in TOOL_PARTS and not p.name.startswith(('arm', 'hand')): m |= p.mask
+    return m
+
+def body_silhouette_check(body, fac, outfit, hair, kind):
+    """the body carries the move (BODY_SHAPE): rows (what, verdict, detail)"""
+    if kind in SWINGS:
+        HEAD[0] = kind; fr = SWING_FRAMES[kind]
+        wi = [i for i, t in enumerate(fr) if t.get('held') and not t.get('hit')][0]; hi = [i for i, t in enumerate(fr) if t.get('hit')][0]
+        pairs = [(wi, hi, 'wind-up to hit')]
+    else: pairs = BODY_PAIRS[kind]
+    ms = {}
+    for a, b_, _ in pairs:
+        for i in (a, b_):
+            if i not in ms: ms[i] = body_mask(build(body, fac, (kind, i), outfit, hair))
+    out = []
+    for a, b_, what in pairs:
+        sh = shape_change(ms[a], ms[b_])
+        out.append(('body-silhouette', 'PASS' if sh >= BODY_SHAPE else 'FAIL', f'{what}: the body alone (no tool or arms) changes its shape '
+                    f'{sh:.0f} (size aside; want {BODY_SHAPE}+)'))
     return out
 
 SHAPE_MIN = 300   # P1c critic: a figure that only sinks or squashes reads static. The shape, size aside: each outline's rows
@@ -2386,7 +2569,7 @@ def rig_check(Fs, ims, body, kind, fac):
     the centre of mass over the feet on held frames, no joint jumping more than JUMP_MAX between frames unless the frame it
     lands on is drawn with a smear. Returns a list of (test, verdict, detail), one per test."""
     found = {k: [] for k in ('bones', 'limits', 'grip', 'feet', 'balance', 'jumps')}
-    n = len(Fs); key = lambda i: AXE[i]['key'] if kind == 'axe' else str(i)
+    n = len(Fs); key = lambda i: SWING_FRAMES[kind][i]['key'] if kind in SWINGS else str(i)
     for i, F in enumerate(Fs):
         for t, msg in rig_frame(F, body): found[t].append(f'{key(i)}: {msg}')
         if F.rig['held'] or F.rig.get('hit'):   # (every held frame and every hit: P1c critic)
@@ -2417,7 +2600,7 @@ def rig_check(Fs, ims, body, kind, fac):
                'jumps': f'largest joint move {big[0]:.0f} px ({big[1]})' if big[1] else 'one frame'}
     out = []
     for k, lst in found.items():
-        if k == 'grip' and kind != 'axe': continue
+        if k == 'grip' and kind not in SWINGS: continue
         if k == 'balance' and not any(F.rig['held'] for F in Fs): continue
         out.append(('rig-' + k, 'FAIL' if lst else 'PASS', '; '.join(lst[:4]) + (f' (+{len(lst) - 4} more)' if len(lst) > 4 else '') if lst else ok_note[k]))
     return out
@@ -2436,21 +2619,23 @@ def check(sets=None):
             bad = [lb for lb, v, _ in rows if v == 'FAIL']
             print(f'rig {tag}: ' + ('PASS' if not bad else 'FAIL (' + ', '.join(bad) + ')'))
     for name, body, outfit, hair in (sets or SETS):
-        clips = [('axe', f, len(AXE)) for f in 'SWNE'] + [(k, f, len(GAITS[k])) for k in ('walk', 'run') for f in 'WSNE'] + [('idle', f, len(IDLE)) for f in 'SWNE'] + \
-                [(k, f, pose_n(k)) for k in MOVES for f in 'SWNE']
+        clips = [(sw, f, len(SWING_FRAMES[sw])) for sw in SWINGS for f in 'SWNE'] + [(k, f, len(GAITS[k])) for k in ('walk', 'run') for f in 'WSNE'] + [('idle', f, len(IDLE)) for f in 'SWNE'] + \
+                [(k, f, pose_n(k)) for k in MOVES + ('can', 'strike') for f in 'SWNE']
         for kind, fac, n in clips:
             Fs, ims = [], []
             for i in range(n):
                 F = build(body, fac, (kind, i), outfit, hair); im = draw(body, fac, (kind, i), outfit, hair, F)
                 Fs.append(F); ims.append(im)
-                report(arm_check(F, im) + tool_check(F), f'{name} {kind} {fac}{AXE[i]["key"] if kind == "axe" else i}')
+                report(arm_check(F, im) + tool_check(F), f'{name} {kind} {fac}{SWING_FRAMES[kind][i]["key"] if kind in SWINGS else i}')
             report(rig_check(Fs, ims, body, kind, fac), f'{name} {kind} {fac}', always=True)
             if kind in SIL_PAIRS: report(silhouette_check(body, fac, outfit, hair, kind=kind), f'{name} {kind} {fac}')
+            if kind in BODY_PAIRS or kind in SWINGS: report(body_silhouette_check(body, fac, outfit, hair, kind), f'{name} {kind} {fac}')
             dr, bad = hair_drift(Fs, ims)
             report([('drift', 'PASS' if not dr else 'FAIL', f'{dr} px' + (' (frames ' + ', '.join(bad) + ')' if bad else ''))], f'{name} {kind} {fac} hair')
         for k in ('walk', 'run'):
             for fac in 'WSNE': report(limp_check(body, fac, outfit, hair, k), f'{name} {k} {fac}')
-        for fac in 'SWNE': report(swing_check(body, fac, outfit, hair) + strike_check(body, fac, outfit, hair) + silhouette_check(body, fac, outfit, hair), f'{name} axe {fac}')
+        for sw in SWINGS:
+            for fac in 'SWNE': report(swing_check(body, fac, outfit, hair, kind=sw) + strike_check(body, fac, outfit, hair, kind=sw) + silhouette_check(body, fac, outfit, hair, kind=sw), f'{name} {sw} {fac}')
     print('checks (arms, tool clearance, limp, swing path, strike, silhouette, rig, hair drift):', 'PASS' if not fails else f'FAIL ({fails})')
     return fails
 

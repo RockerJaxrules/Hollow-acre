@@ -401,8 +401,11 @@ For each body, clip, facing and frame, `pl2.json` gives:
       hips, the arms straight), so the blade lands about 18 px past the soles, near the plan (round one: 9). Facing N the
       hit is behind the body, so the target is hidden; the squash, the chips thrown up past the head and the engine's jolt
       carry it.
-  - pick: a rock's top.
-  - hoe: the ground.
+  - pick: a rock's top, where the pick's point lands: side on 4 px past the stump's, (20,107.5) W and (76,107.5) E (its
+    head is a bar standing up from the point); front and back under its point, 3 px over the bite (`style2x.axe_target`
+    with the kind).
+  - hoe: the ground on the same square, where the blade's edge bites: (16,121) W and (80,121) E; front and back under the
+    bite.
   - can: the middle of the watered square on the ground: (16,121) W and (80,121) E, the next square ahead as the axe's
     stump; (48,138) S; (48,97) N. The engine runs the water from `tip` to it on the pour frames (1-3; `hit` 1, the first).
   - strike: where the club's tip is on the hit (frame 4), the mob's chest; the engine jolts it there (`jolt` [4]):
@@ -458,6 +461,9 @@ For each body, clip, facing and frame, `pl2.json` gives:
   - Under a tool in front, the body layer carries the body as drawn without the tool.
   - Behind (N), the back part carries the whole tool, including what the body hides.
   - `pl2x.py check` stacks the files back (back part, body layer, front part) and compares them with the whole frames.
+  - Where the translucent smear lies over an outline pixel that the tool's bold edge drew outside its parts, and the body
+    layer has its own outline there, that tool pixel goes to the back part with the body layer clear over it. The smear
+    then lies over it from the front, as drawn (P1d: the hoe's strike facing S).
 - **One-handed (can, strike, the rod's cast):** the right hand. Facing W it is the far hand, facing E the near one. So W and
   E differ in depth as well as light.
 - **Chips, slit and smear go in the same part as the blade.** For N that is the back part: the chips show only past the
@@ -479,18 +485,28 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
 | 6 | 90 | Settle: the blade still in, the body 1 px lower, the chips further out and the low ones falling; the target back. | As 5. | front | front | back |
 | 7 | 120 | Recover: up out of the cut, back to ready. | Rising to the waist. | front | front | back |
 
-- **pick:** as the axe, point first, with stone chips in greys and the spark on the hit, both in the front part.
-- **hoe:**
-
-  | f | Pose |
-  |---|---|
-  | 0 | ready |
-  | 1 | lift |
-  | 2 | wind-up, the blade at the brow (a lower arc, with the hands further apart on the long haft) |
-  | 3 | lead, the blade lagging |
+- **pick:** the axe's swing (its frames and its per-facing key poses, `AXE` and `AXE_FACING`), point first. Its head
+  (`style2x.TOOL_HEADS['pick']`) is a bar across the haft's end: the point toward the edge's side, curving down toward
+  the hands, and a short chisel behind (long, on the lead it touched the hair). The point bites where the axe's edge
+  does, so it lands and sinks the same 3 px; side on the rock sits under the point. Front and back the bar is drawn 1.25
+  times along and 1.4 times across (a nearer, longer head reads as a pick over the crown, not a nub). On the hit, 5
+  stone chips in the rock's greys and a spark (a 2 px pale gold chip at the point), in the front part; the engine jolts
+  the rock. The pick's own changes on the axe's swing (`PICK_FACING`): facing E on the lead the hands 2.5 px further
+  forward (its bar touched his swept fringe); facing S on the wind-up the head 1.1 times larger.
+- **hoe:** its own swing (`style2x.HOE`, the haft 30 px, the far hand 5 px down it on the ready and the strike):
   | 4 | strike, with the smear |
   | 5 | hit: into the soil 3 px, a dark slit, 4-6 clods |
   | 6 | recover |
+
+  As drawn (P1d): 0 the blade resting just over the soil ahead; 1 the lift up the front; 2 the wind-up, held, the hands
+  at the face (lower than the axe's: the long haft carries the blade over the crown); 3 the lead, the hands 4 px forward
+  and 6 down, the haft tipped 4 degrees back; 4 the strike past level with the smear; 5 the bite: the blade's edge into
+  the soil on the next square 3 px deep, the arms near straight, bent 21 degrees at the hips, 5 clods in the soil's
+  browns thrown ahead, clear of the haft; 6 the drag back: the blade pulled back 1.4 px along the soil, the clods further
+  out. The head (`TOOL_HEADS['hoe']`): a flat blade across the haft's end, angled back toward the hands, its edge down;
+  side on it shows as a thin plate, front and back its full 10 px breadth. Facing S and N (`HOE_FACING`): the hands
+  7.5 px apart on the lift, wind-up and lead; the bite bent 22 degrees; from behind the haft raised high and near upright
+  on the wind-up and lead so the blade shows over the crown, as the axe's.
 
 - **can** (right hand; the left a little out, for balance; `hit` 1, the first pour frame):
 
@@ -500,10 +516,13 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   | 1-3 | pour: the spout over the square and the rose down; the engine runs the water from `tip` to the target |
   | 4 | back to the hip |
 
-  Each facing its own key pose. Side on the can is held forward at the waist, tipped so the rose points down at the square
-  ahead. Facing S it goes out at the right side (the screen's left), not over the body, and is turned about its axis
-  (60°) so the spout points in toward the square's middle and down, across the legs: pointed straight at the camera it
-  was a stick. Facing N it is beside the right hip, turned the other way so the spout shows past the hip, up and out.
+  Each facing its own key pose, and the body leans into the pour (bent 9-10°, a pixel lower; front and back the upper body
+  sways toward the can with its shoulder let down). Side on the can is tipped so the spout points down at the soil
+  ahead. Facing S it is held out at the right side (the screen's left), clear of the body, turned about its axis so the
+  spout points out and down past the hip (over the knee, the stream would run down the shin). Facing N it is beside the
+  right hip, tipped out to the side so the pour shows (tipped toward the square beyond, it only foreshortened and hung
+  upright). The pour bobs: frame 2 is tipped further and a pixel lower than 1 and 3. The judge sheets draw a stand-in
+  for the engine's water stream on the pour frames, an arc from `tip` to the target (behind the body facing N).
 
 - **rod:** the frames are phases, and the engine maps the fishing states onto them.
 
@@ -523,18 +542,25 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   |---|---|
   | 0 | ready, low in the hand, a fighting stance (the left foot 7 px ahead, held through the clip) |
   | 1 | wind-up held, drawn back over the right shoulder, the body turned back and loaded |
-  | 2 | lead, the elbow first and the weapon lagging |
+  | 2 | lead, the elbow first and the weapon lagging behind the shoulder (lower and further back than the wind-up's) |
   | 3 | strike: diagonal down across the front, with the smear |
   | 4 | hit, held: the arm extended forward at the mob's chest; the engine jolts the target and draws its own burst |
-  | 5 | recover |
+  | 5 | follow-through: the weapon carried on past the target, the body a pixel lower; then back to ready |
 
   Each facing its own key pose (STANDARD §8). Side on, the weapon points ahead on the hit, and on the wind-up and lead it
-  stays back, below the line of the head and hair (pointed up, it touched her bob). Facing S and N the swing comes ACROSS
-  the body, from over the right shoulder down to the left side: pointed at the camera a weapon only hung down (S) or
-  vanished behind the back (N). Facing S it lies over the body's front on the hit; facing N the follow-through crosses
-  further, so the weapon shows past the body's left side. The smear is the weapon's sweep from the lead to the strike, its
-  business part fully and its grip as the axe's haft; facing S it lies over the body, but never over the arms or their
-  outlines; facing N the arm's sweep is added, as the axe's.
+  stays back, below the line of the head and hair (pointed up, it touched her bob). Facing S and N (onehand2 critic: the
+  body never moved, the tool did all the work) the BODY carries the swing: the upper body sways toward the swing and the
+  hips follow the other way (`sway`, `hipx`), the right shoulder rises on the wind-up and drops on the strike and hit
+  (`drop`), the body bends into the hit, and facing S the face turns toward it (`fturn`). Facing S the hand travels
+  across to the left hip with the arm extended and the weapon points out in front, toward the target, below the feet
+  (across the chest it read as a sash). Facing N the right upper arm shows round the back's edge (`armside`) and the
+  follow-through crosses so the weapon shows well past the body's left side. The smear is the sweep of the weapon's end
+  (within 6 px of its tip; the rest of it as the axe's haft), edgeless and fading; facing S it starts below the crown
+  (from the crown it fogged the face) and never covers the arms or their outlines; the sickle's is a short trail off its
+  point (its hook's whole sweep filled an oval, a plate); facing N the arm's sweep is added. The weapons (as their icons):
+  the club a knobbed wood club; the sickle a hooked steel blade on a wooden grip, drawn nearer face on from the front and
+  behind (edge on it was a dashed line); the machete a broad blade widening to a squared tip, with a dark grip a third of
+  its length and a bright edge line; the blade a narrow point with a guard.
 
 - **reach** (right hand; both hands on the sprinkler in 2-4):
 
@@ -686,8 +712,15 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   are set on 64 rows, with the left and right edges measured from its own middle. The edges' change is summed, so a sink
   or squash scores near nothing. The minimum (`SIL_SHAPE`) is 300 for a whole-body move (the axe, the reach's kneel, the
   strike), 200 for hurt (the arms pull in over the body) and the can (an arm move with the tool beside the body), and 150
-  for spellcast (an arm move). The committed static versions scored 90-123
+  for spellcast (an arm move); the pick 200 (its head a bar seen across over the crown, where the axe's broad bit fans
+  out: from the front its ready to wind-up changes the outline's shape less). The committed static versions scored 90-123
   (hurt from the front and behind) and 209-286 (the reach from behind, which only sank): both fail.
+- **The body-only silhouette check** (`style2x.body_silhouette_check`, P1c onehand2 critic: "the body carries the move in
+  every facing; the tool alone never does"): the figure without the tool, the arms and the hands (the torso, shoulders,
+  hips, legs and head) must change its outline's shape, size aside, by `BODY_SHAPE` (110) between the frame before the
+  move and the move's own frame: a swing's wind-up and hit (the axe, pick, hoe, strike), a pose clip's ready and key
+  frame (reach, hurt, spellcast, the can's pour). Calibrated so the committed one-handed strike fails from the front and
+  behind (71-92) and the approved axe passes everywhere (115+). Every clip runs it in every facing.
 - **The balance check** runs on every held frame and every hit frame. The supports are the planted feet, a kneeling knee
   and a seat.
 - **Judge sheets** show every clip in all four facings side by side, S, W, N, E. So do the GIFs. No more single-facing
