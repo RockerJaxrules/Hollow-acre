@@ -1,0 +1,44 @@
+I0, round 2b. A quick pass on the critic's ten I0 r2 notes. Each old render is shown beside its new one in
+old_vs_new_*.png. The checks are in check.txt: 0 FAIL, 34 PASS.
+
+1. BEAMS: none.
+   - I dropped the ceiling beam. A beam seen from above only showed as a stripe across the shelves.
+   - Two iron wall brackets on the back wall now carry lamps, one either side of the window. They are not alike: one has a
+     tin reflector and the other a brass one.
+   - The store's focal light is a green-shaded counter lamp by the till. At night it throws the biggest pool and lights
+     Caitlyn and the counter.
+   - Each display table also has a small table lamp of its own.
+2. STENCILS AND SACKS.
+   - There is no shared stencil. Each sack's mark is drawn at random: a ring stencil, a painted band, or none. Each
+     crate's is too: a paper label, a burnt ring brand, or none.
+   - The sacks stand in leaning clusters of two and three against the walls and the stove corner. There is no stepped row.
+3. THE STORE FLOOR.
+   - The boards are longer (190 px or more) and wider (22 px), in two close greys.
+   - A lane is worn to bare wood, running from the door, round the end of the display tables, to the counter.
+   - The wear breaks off along the grain in long streaks, not in speckles. It is thickest in the middle, and the board
+     joints still show through it.
+4. THE STAIR.
+   - The open (left) side has a banister on turned posts, with a stringer.
+   - Every riser is darker than its tread, so the steps read as steps.
+5. PHOTOS. There are three different pictures, and Caitlyn's frame now reads as a frame.
+   - Over the bed: a couple.
+   - By the washstand: a small one of the dog.
+   - On the store counter: Caitlyn's own photo of two girls. It has a brass frame with a bevel and a stand.
+6. THE RUG is one braided spiral, coiled from the middle out.
+   - The colour changes every couple of turns, with a mixed turn where two colours meet.
+   - The rings vary in width.
+7. FLOATING PIECES. Nothing stands alone in the middle of the floor now:
+   - one crate sits against the west wall;
+   - the baskets cluster at the counter's east end, with the produce crates.
+8. PRODUCE. Every pile on the display tables is its own mound, lit on top and shaded underneath, with a price card.
+9. THE QUILT hangs down over both sides of the bed, past the mattress, with a dark fold where it turns.
+10. THE LOOSE BOARD is now one board (120 px), sprung at one end: the end grain shows, it is lifted, and there is a dark gap
+    under it. The board beside it is flat.
+
+MY COLD READ (before sending)
+- store, day: it reads as a general store. The worn lane is the first thing you see between the door and the counter,
+  and the lamp by the till marks the counter as where you go.
+- store, night: the counter lamp is the warm centre, the stove glows, and the two wall lamps are smaller.
+- farmhouse: the spiral rug anchors the table, and the quilt drapes. The loose board reads as a board, though it is small
+  at this zoom.
+- furniture sheet: unchanged apart from the rug and the quilt.

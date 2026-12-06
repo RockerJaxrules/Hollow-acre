@@ -54,6 +54,8 @@ class Room:
         self.back_windows, self.front_door, self.front_windows, self.wall_door = back_windows, front_door, front_windows, wall_door
         self.wallpaper = wallpaper
         self.board = board
+        self.worn = None
+        self.seglen = 90
         self.fbot = self.fy0 + Dt * T
 
     def px(self, tx, ty):
@@ -77,16 +79,21 @@ class Room:
         BH = self.board
         bi = ((y - 0) // BH).astype(int)
         off = (hash2(bi, np.zeros_like(bi), self.seed + 1) * 140).astype(int)
-        seg = ((x + off) // (90 + (hash2(bi, np.ones_like(bi), self.seed + 2) * 70).astype(int))).astype(int)
+        seg = ((x + off) // (self.seglen + (hash2(bi, np.ones_like(bi), self.seed + 2) * self.seglen * .8).astype(int))).astype(int)
         tone = hash2(bi, seg, self.seed + 3)
         st = np.where(tone > .8, 4, 3)
         st = np.where(tone < .12, 2, st)
         by = (y % BH)
         st = np.where((by < 1.5) & (tone > .5), np.minimum(st + 1, 5), st)
         st = np.where(by >= BH - 1, 1, st)
-        jx = ((x + off) % (90 + (hash2(bi, np.ones_like(bi), self.seed + 2) * 70).astype(int))) < 1.2
+        jx = ((x + off) % (self.seglen + (hash2(bi, np.ones_like(bi), self.seed + 2) * self.seglen * .8).astype(int))) < 1.2
         st = np.where(jx & (by < BH - 1), 1, st)
         S.put(floor, self.floor, st)
+        if self.worn is not None:                                   # bare wood where the feet go: the paint worn off
+            d = self.worn(x, y)                                     # 0 on the lane's line, 1 at its edge
+            grain = hash2(((x + off) // 22).astype(int), (y // 2).astype(int), self.seed + 9)   # wear breaks along the grain
+            lane = floor & (grain < np.clip(1.35 - d, 0, 1)) & (st > 1)
+            S.put(lane, 'floorF', np.where(d < .5, np.clip(st, 3, 4), np.clip(st, 2, 3)))
         nails = floor & (((x + off) % 90 > 3) & ((x + off) % 90 < 5)) & (by > BH // 2 - 1) & (by < BH // 2 + 1)
         S.put(nails, self.floor, 1)
         # the back wall's face above each column's floor top: wallpaper or boards, a picture rail, the wainscot, skirting
@@ -405,16 +412,26 @@ def seat_with_sitter(sc, piece, look, x, y, name='seat'):
 
 
 def loose_board(room, tx, ty):
-    """one floorboard a hair proud of the rest: the same wood, its top edge catching the light, one end lifted with a dark
-    gap under it (a decal, no outline)"""
+    """one floorboard sprung: the whole board a step lighter than its neighbours with a nail head at each end, its right
+    end lifted so its end grain shows, a dark gap under the lifted end and a sliver of shadow along its lower edge"""
     x0, y0 = room.px(tx, ty)
-    y0 = int(y0 // room.board * room.board)
-    S = Sprite(96, room.board + 4)
+    BH = room.board
+    y0 = int(y0 // BH * BH)
+    L = 120
+    S = Sprite(L + 12, BH + 14)
     x, y = S.grid()
-    S.put(R_(x, y, 0, 1, 96, 2), room.floor, 5)
-    S.put(R_(x, y, 88, 2, 96, room.board), room.floor, 1)
-    S.put(poly(x, y, [(84, room.board), (96, room.board), (96, room.board + 2)]), 'band', 1)
-    return S, (96, room.board + 4, 0, 0), (x0, y0)
+    lift = np.clip((x - L * .55) / (L * .45), 0, 1) * 6
+    board = (x < L) & (y >= 4 - lift) & (y < 4 + BH - 1 - lift)
+    S.put(board, room.floor, np.where(y < 6 - lift, 5, 4))
+    S.put(R_(x, y, 4, 4 + BH // 2, 7, 4 + BH // 2 + 2), 'iron', 2)
+    S.put(R_(x, y, L - 10, 4 + BH // 2 - 6, L - 7, 4 + BH // 2 - 4), 'iron', 2)
+    end = R_(x, y, L, 4 - 6, L + 4, 4 + BH - 1 - 6)
+    S.put(end, 'wood', 3)
+    gap = (x > L * .55) & (x < L + 4) & (y >= 4 + BH - 1 - lift) & (y < 4 + BH)
+    S.put(gap, 'band', 0)
+    S.put((x < L * .55) & (y == 4 + BH - 1), 'band', 1)
+    S.outline(lit_step=None, only=end | gap)
+    return S, (L + 12, BH + 14, 0, 0), (x0, y0 - 4)
 
 
 def farmhouse(night=False, look='m_tee_swept'):
@@ -428,7 +445,7 @@ def farmhouse(night=False, look='m_tee_swept'):
     sc.add(S, meta, P(1.45, 0)[0], ax_top - 40 + meta[1] - 4, 'bed')
     S, meta, _ = I.nightstand(2)
     sc.add(S, meta, P(2.55, 0)[0], ax_top + 58, 'nightstand')
-    S, meta, _ = I.frame_pic(1)
+    S, meta, _ = I.frame_pic(1, kind='couple')
     sc.add(S, meta, P(1.45, 0)[0], ax_top - 104, 'photo', sort=-5)
     # the back wall: coat hooks (his hook empty), the window over the yard, the pantry shelves, the stove and its pipe
     S, meta, _ = I.coat_hooks(1, coats=('canvas', None, 'cloth'))
@@ -498,7 +515,7 @@ def farmhouse(night=False, look='m_tee_swept'):
     sc.add(*I.chair(14, 'E')[:2], P(1.7, 6.2)[0], P(0, 6.2)[1], 'chair')
     S, meta, _ = I.sewing_basket(2)
     sc.add(S, meta, P(2.55, 6.35)[0], P(0, 6.35)[1], 'basket2')
-    S, meta, _ = I.frame_pic(3, w=34, h=40)
+    S, meta, _ = I.frame_pic(3, w=34, h=40, kind='dog')
     sc.add(S, meta, P(.75, 6.9)[0], P(0, 6.9)[1], 'photo2')
     standing(sc, look, 'S', P(6.9, 5.4)[0], P(0, 5.4)[1])
     if night:
@@ -514,6 +531,18 @@ def farmhouse(night=False, look='m_tee_swept'):
 def store(night=False, look='m_tee_swept'):
     room = Room(16, 9, wall='storewall', wainscot='wainsc', floor='floorS', back_windows=[(9.2, 128, 'shop')], board=22,
                 front_door=(4.0, 80), front_windows=[(1.6, 84), (7.6, 96), (11.6, 96)], wall_door=(13.3, 74), seed=8, wallpaper=False)
+    room.seglen = 190
+    # the lane the feet wore, door to counter, bending round the display tables' end
+    lanepts = [room.px(*q) for q in ((4.0, 9.2), (4.0, 5.6), (4.5, 4.7), (7.2, 3.5))]
+
+    def worn(x, y):
+        d = np.full(x.shape, 1e9)
+        for (ax, ay), (bx, by) in zip(lanepts, lanepts[1:]):
+            vx, vy = bx - ax, by - ay
+            t = np.clip(((x - ax) * vx + (y - ay) * vy) / float(vx * vx + vy * vy), 0, 1)
+            d = np.minimum(d, np.hypot(x - ax - t * vx, y - ay - t * vy))
+        return d / (40 + 10 * np.sin(y * .02))
+    room.worn = worn
     sc = Scene(room, night)
     P = room.px
     for (fn, tx, sd) in ((I.can_shelf, 1.1, 20), (I.bin_unit, 3.0, 21), (I.tool_rail, 4.95, 22), (I.cloth_shelf, 6.75, 23)):
@@ -522,7 +551,7 @@ def store(night=False, look='m_tee_swept'):
     S, meta, _ = I.can_shelf(31)
     sc.add(S, meta, P(11.5, 0)[0], room.fy0 + 16, 'shelf')
     S, meta, _ = I.wall_clock(1)
-    sc.add(S, meta, P(8.05, 0)[0], room.fy0 - 70, 'clock', sort=-5)
+    sc.add(S, meta, P(8.0, 0)[0], room.fy0 - 70, 'clock', sort=-5)
     # the stair up to the Coyles' rooms, along the right wall, into the doorway at the back
     S, meta, _ = I.stairs(steps=14, w=92, rise=28)
     sc.add(S, meta, P(14.05, 5.2)[0], P(0, 5.2)[1], 'stairs')
@@ -563,12 +592,12 @@ def store(night=False, look='m_tee_swept'):
     sc.add(S, meta, P(7.6, 8.75)[0], P(0, 8.75)[1], 'bench')
     # more of the store, in clusters: crates stacked by the stair's foot, a pickle barrel by the counter, sacks of feed,
     # baskets of produce, a broom, a rocking chair by the stove, a second display of jars
-    for (tx, ty, sd) in [(14.5, 8.75, 61), (13.65, 8.85, 62), (5.2, 4.2, 63)]:
+    for (tx, ty, sd) in [(14.5, 8.75, 61), (13.65, 8.85, 62), (4.55, 3.75, 63)]:
         S, meta, _ = I.crate(sd, apples=sd != 62)
         sc.add(S, meta, P(tx, ty)[0], P(0, ty)[1], 'crate')
     S, meta, _ = I.barrel(65, contents='jarg')
     sc.add(S, meta, P(4.3, 3.0)[0], P(0, 3.0)[1], 'barrel')
-    for (tx, ty, c) in [(9.9, 4.5, 'turnip'), (10.4, 4.7, 'pumpkin'), (2.3, 6.9, 'apple')]:
+    for (tx, ty, c) in [(10.25, 3.3, 'turnip'), (10.7, 3.5, 'pumpkin'), (2.3, 6.9, 'apple')]:
         S, meta, _ = I.basket(int(tx * 10), contents=c)
         sc.add(S, meta, P(tx, ty)[0], P(0, ty)[1], 'basket')
     S, meta, _ = I.sacks(7, n=2)
@@ -579,29 +608,33 @@ def store(night=False, look='m_tee_swept'):
     S, meta, _ = I.corkboard(4)
     sc.add(S, meta, P(2.3, 8.5)[0], P(0, 8.5)[1], 'corkboard')
     # lamps everywhere (the store keeps them all lit in ch. 10)
-    # two ceiling beams across the room; every lamp hangs from one on its chain; the lamp over the counter is the big one
+    # the lamps: oil lamps on iron brackets on the back wall between the fixtures, and the big brass lamp on the counter,
+    # which at night is the brightest thing in the room (no beams: nothing ruled across the picture)
     lamps = []
-    for (bty, row) in ((1.2, [(2.6, 30, False), (7.4, 44, True), (12.2, 34, False)]), (4.9, [(4.8, 38, False), (10.0, 30, False)])):
-        by_ = P(0, bty)[1] - 150
-        S, meta, _ = I.beam(room.Wt * T + 2 * SB, seed=int(bty * 10))
-        sc.add(S, meta, room.fx0 - SB, by_, 'beam', sort=20000)
-        for (tx, chain, big) in row:
-            S, meta, info = I.hanging_lamp(int(tx * 10), lit=night, chain=chain)
-            x0, y0 = sc.add(S, meta, P(tx, 0)[0], by_ + 12 + meta[1] - 2, 'hanglamp', sort=10000)
-            lamps.append((x0 + info['light'][0], y0 + info['light'][1], big))
+    for k, tx in enumerate((10.45, 12.75)):
+        S, meta, info = I.bracket_lamp(k, lit=night)
+        x0, y0 = sc.add(S, meta, P(tx, 0)[0] - 6, room.fy0 - 70, 'bracketlamp', sort=-4)
+        lamps.append((x0 + info['light'][0], y0 + info['light'][1], False))
+    S, meta, info = I.counter_lamp(1, lit=night)
+    x0, y0 = sc.add(S, meta, kx0 + 160 + 108, ky0 + 26, 'counterlamp', sort=cy_ + .6)
+    lamps.append((x0 + info['light'][0], y0 + info['light'][1], True))
+    for (tx, ty) in ((6.2, 6.6), (9.0, 6.9)):                       # a small lamp at the back of each display table
+        S, meta, info = I.oil_lamp(int(tx * 10), lit=night, font_mat='jarg' if tx < 7 else 'glass', shade='enamel' if tx > 7 else None)
+        x0, y0 = sc.add(S, meta, P(tx, ty)[0] + 70, P(0, ty)[1] - 46, 'tablelamp', sort=P(0, ty)[1] + .5)
+        lamps.append((x0 + info['light'][0], y0 + info['light'][1], False))
     standing(sc, look, 'N', P(6.4, 4.9)[0], P(0, 4.9)[1])
     if night:
         for (lx, ly, big) in lamps:
             if big:
-                sc.lights.append((lx, ly + 150, 480, 1.35, (255, 196, 128)))
+                sc.lights.append((lx, ly + 30, 500, 1.4, (255, 196, 128)))
                 sc.glows.append((lx, ly, (255, 226, 160), 1.2, 12))
             else:
-                sc.lights.append((lx, ly + 140, 250, .5, (255, 186, 120)))
+                sc.lights.append((lx, ly + 40, 240, .5, (255, 186, 120)))
                 sc.glows.append((lx, ly, (255, 210, 140), .6, 7))
     if night:
         sc.lights.append((sc.store_fire[0], sc.store_fire[1] + 20, 240, .7, (255, 130, 60)))
         sc.glows.append((sc.store_fire[0], sc.store_fire[1], (255, 140, 60), .6, 16))
-    sc.focal = lamps[1][:2]
+    sc.focal = [l for l in lamps if l[2]][0][:2]
     sc.compose()
     # the back window's view: the corn, its tassels gold by day, dark against the night
     return light(sc, 'night' if night else 'day'), sc

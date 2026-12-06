@@ -313,6 +313,10 @@ def bed(seed=0, quilt='quiltv', W=112, L=170, made=True, lying=False):
         SS.put(R_(xx, yy, 4, q1 - 22, W - 4, q1 - 6), 'quiltc', np.where(yy < q1 - 19, 4, 2))   # the folded blanket at the foot
         SS.put(R_(xx, yy, 4, q1 - 10, W - 4, q1 - 9), 'quiltc', 1)
     quilt_on(S, x, y, quilt_rows[0])
+    for (x0_, x1_) in ((0, 7), (W - 7, W)):                      # the quilt hanging over both sides, its hem uneven
+        hang = R_(x, y, x0_, quilt_rows[0] + 6, x1_, q1 + 10 + 3 * np.sin(y * .3))
+        S.put(hang, quilt, np.where(x < W / 2, 3, 1))
+        S.put(hang & (((y.astype(int) - quilt_rows[0]) % 12) < 1), quilt, 1)
     # footboard
     box(S, x, y, 2, W - 2, q1 + 4, q1 + 10, F, wood)
     for px in (2, W - 10):
@@ -503,22 +507,32 @@ def shelves(seed=0, w=112, h=176, kind='pantry'):
 
 
 def braided_rug(seed=0, w=230, h=130, mats=('quiltv', 'quiltm', 'quiltc', 'quiltv', 'linen')):
-    """an oval braided rug: rings of braid in a few colours, each ring a rope of small diagonal strands, worn paler
-    where the feet go"""
+    """a braided rug: ONE braid coiled in a spiral from the middle out, its rings of uneven width, its colour changing
+    gradually along it (a few turns of one colour, then the next, mixed where they meet); each turn a rope of strands"""
     S = Sprite(w, h)
     x, y = S.grid()
-    nx, ny = (x - w / 2) / (w / 2 - 2), (y - h / 2) / (h / 2 - 2)
-    r = np.sqrt(nx * nx + ny * ny)
-    m = r <= 1
-    ring = (r * 9).astype(int)
     rng = np.random.RandomState(seed)
-    order = [mats[(i * 3 + rng.randint(2)) % len(mats)] for i in range(10)]
-    theta = np.arctan2(y - h / 2, (x - w / 2) * (h / w))
-    tw = ((theta / (2 * np.pi) * (40 + ring * 22) + (r * 9 - ring) * 1.2 + ring * .5) % 1)
-    for i in range(10):
-        mm = m & (ring == i)
-        S.put(mm, order[i], np.where(tw < .35, 4, np.where(tw < .7, 3, 2)))
-    S.put(m & (np.abs(r * 9 - np.round(r * 9)) < .09), order[0], 1)
+    nx, ny = (x - w / 2) / (w / 2 - 2), (y - h / 2) / (h / 2 - 2)
+    th = np.arctan2(ny, nx)
+    r = np.sqrt(nx * nx + ny * ny) * (1 + .03 * np.sin(th * 3 + seed))
+    m = r <= 1
+    turns = 9
+    wob = 1 + .25 * np.sin(np.arange(40) * 1.7 + seed)                 # uneven ring widths
+    cum = np.cumsum(wob) / np.sum(wob[:turns])
+    s_ = r * turns + th / (2 * np.pi)                                  # the position along the spiral, in turns
+    ring = np.floor(s_)
+    frac = s_ - ring
+    col_pos = s_ / 2.2                                                 # the colour changes every couple of turns
+    ci = np.floor(col_pos).astype(int)
+    mix = (col_pos - ci) > .82                                         # where two colours meet, a mixed turn
+    strand = ((th / (2 * np.pi) * (30 + ring * 14) + frac * 2) % 1)
+    for k in range(int(ci.max()) + 2):
+        mk = m & (ci == k)
+        mat = mats[k % len(mats)]
+        S.put(mk, mat, np.where(strand < .22, 4, np.where(strand < .82, 3, 2)))      # mostly mid tone: a quiet rope
+        mk2 = mk & mix & (strand < .5)
+        S.put(mk2, mats[(k + 1) % len(mats)], 3)
+    S.put(m & (frac < .08), mats[0], 1)
     S.outline(lit_step=None)
     return S, (w, h, w // 2, h // 2), {}
 
@@ -545,8 +559,11 @@ def crate(seed=0, apples=True):
     for k in range(nsl):
         yy = int(6 + lid_h + (k + 1) * (H - 10 - lid_h) / (nsl + 1))
         S.put(R_(x, y, 2, yy, W - 2, yy + 1), mat, 1)
-    if rng.rand() < .5:
-        S.put(R_(x, y, W // 2 - 12, lid_h + 12, W // 2 + 12, lid_h + 20) & ((x.astype(int) % 3) != 0), 'band', 2)
+    mark = rng.randint(4)
+    if mark == 1:                                                    # a paper label
+        S.put(R_(x, y, W // 2 - 12, lid_h + 12, W // 2 + 12, lid_h + 22), 'paper', 4)
+    elif mark == 2:                                                  # a burnt brand: a ring
+        S.put(ellipse(x, y, W // 2, lid_h + 17, 6, 5) & ~ellipse(x, y, W // 2, lid_h + 17, 4, 3), 'band', 2)
     finish(S, (W / 2 + 4, H - 4, W * .5, 5))
     return S, (W, H, W // 2, H - 4), {}
 
@@ -610,14 +627,25 @@ def coat_hooks(seed=0, coats=('cloth', None, 'canvas')):
     return S, (W, H, W // 2, H - 2), {}
 
 
-def frame_pic(seed=0, w=40, h=50, kind='photo'):
+def frame_pic(seed=0, w=40, h=50, kind='couple'):
+    """a framed picture, its subject its own: 'couple' (a wedding portrait in an oval mat), 'dog' (a dog on a porch step),
+    'house' (the farmhouse, years ago)"""
     S = Sprite(w, h)
     x, y = S.grid()
     S.put(R_(x, y, 0, 0, w, h), 'wood', np.where((x < 3) | (y < 3), 4, 2))
-    S.put(R_(x, y, 4, 4, w - 4, h - 4), 'paper' if kind == 'photo' else 'linen', 3)
-    if kind == 'photo':             # two figures, in sepia, side by side
-        for cx in (w * .38, w * .64):
-            S.put(ellipse(x, y, cx, h * .38, 4, 4) | R_(x, y, cx - 5, h * .48, cx + 5, h - 6), 'paper', 1)
+    S.put(R_(x, y, 4, 4, w - 4, h - 4), 'paper', 3)
+    if kind == 'couple':
+        S.put(R_(x, y, 4, 4, w - 4, h - 4) & ~ellipse(x, y, w / 2, h / 2, w / 2 - 7, h / 2 - 7), 'linen', 4)
+        S.put(ellipse(x, y, w * .4, h * .38, 3.5, 4) | R_(x, y, w * .4 - 5, h * .48, w * .4 + 5, h - 9), 'paper', 1)
+        S.put(ellipse(x, y, w * .62, h * .36, 3.5, 4) | poly(x, y, [(w * .62 - 6, h - 9), (w * .62, h * .46), (w * .62 + 6, h - 9)]), 'linen', 5)
+    elif kind == 'dog':
+        S.put(R_(x, y, 4, h * .62, w - 4, h - 4), 'paper', 2)
+        S.put(ellipse(x, y, w * .5, h * .55, 8, 5) | ellipse(x, y, w * .36, h * .42, 4, 4), 'paper', 1)
+        S.put(poly(x, y, [(w * .3, h * .34), (w * .34, h * .28), (w * .36, h * .36)]), 'paper', 1)
+    else:
+        S.put(poly(x, y, [(8, h * .5), (w / 2, h * .25), (w - 8, h * .5)]), 'paper', 1)
+        S.put(R_(x, y, 10, h * .5, w - 10, h - 8), 'paper', 2)
+        S.put(R_(x, y, w / 2 - 3, h * .62, w / 2 + 3, h - 8), 'paper', 1)
     S.outline(lit_step=None)
     return S, (w, h, w // 2, h - 1), {}
 
@@ -811,31 +839,31 @@ def corkboard(seed=0):
 
 
 def stairs(steps=7, w=96, rise=22, tread=26):
-    """a straight stair climbing toward the back wall: each tread lit, each riser a step darker, a handrail on its open side
-    with turned balusters"""
-    H = steps * rise + 40
-    S = Sprite(w + 20, H)
+    """a straight stair against the right wall, climbing toward the back: each tread lit, each riser dark; on the open
+    (room) side the stringer with every step's profile, and a banister on turned posts"""
+    H = steps * rise + 70
+    W = w + 30
+    S = Sprite(W, H)
     x, y = S.grid()
     F = H - 4
+    X0 = 22
     for k in range(steps):
         yb = F - k * rise
-        S.put(R_(x, y, 4, yb - rise, w, yb - rise + 8), 'wood', np.where(y < yb - rise + 2, 5, 4))     # the tread's nose
-        S.put(R_(x, y, 4, yb - rise + 8, w, yb), 'wood', np.where(x < 8, 3, 2))                       # the riser
-    S.put(R_(x, y, 0, 6, 6, F), 'wood', 2)
-    # the stair's open side seen from the side: a stringer face, each step's profile notched along its top
-    side = np.zeros(x.shape, bool)
+        S.put(R_(x, y, X0, yb - rise, W - 2, yb - rise + 9), 'wood', np.where(y < yb - rise + 2, 5, 4))      # the tread
+        S.put(R_(x, y, X0, yb - rise + 9, W - 2, yb), 'band', np.where(x < X0 + 4, 3, 2))                   # the riser
+    S.put(R_(x, y, W - 4, 0, W, F), 'wood', 2)
+    side = np.zeros(x.shape, bool)                                   # the stringer, stepped
     for k in range(steps):
         yb = F - k * rise
-        side |= R_(x, y, w - 2, yb - rise, w + 10, yb + 14)
-    S.put(side, 'wood', np.where(((y.astype(int) + 4) % rise) < 6, 3, 1))
-    for k in range(steps):
-        bx = w + 6
+        side |= R_(x, y, X0 - 10, yb - rise, X0, yb + 14)
+    S.put(side, 'wood', np.where(((y.astype(int) - F) % rise) < 5, 4, 2))
+    for k in range(0, steps, 2):                                     # posts
         yb = F - k * rise
-        leg(S, x, y, bx, yb - rise - 34, yb - rise + 6, 4, 'wood')
-    rail = np.abs((y - (F - 40)) + (x - w) * 0) < 0
-    S.put(poly(x, y, [(w + 4, F - 40), (w + 12, F - 40), (w + 12, 0), (w + 4, 0)]), 'wood', 4)
+        leg(S, x, y, X0 - 10, yb - rise - 40, yb - rise + 4, 5, 'wood')
+        S.put(R_(x, y, X0 - 11, yb - rise - 42, X0 - 4, yb - rise - 38), 'wood', 5)
+    S.put(poly(x, y, [(X0 - 13, F - 46), (X0 - 3, F - 46), (X0 - 3, F - steps * rise - 40), (X0 - 13, F - steps * rise - 40)]), 'wood', np.where(x < X0 - 9, 5, 3))   # the rail
     S.outline(lit_step=None)
-    return S, (w + 20, H, (w + 20) // 2, F), {}
+    return S, (W, H, W // 2, F), {}
 
 
 def hanging_lamp(seed=0, lit=False, chain=18):
@@ -860,13 +888,14 @@ def sacks(seed=0, n=3):
     """sacks of feed and flour: each its own height, girth, lean and burlap tone, one slumped, a stencil on some, never
     lined up in a row"""
     rng = np.random.RandomState(seed)
-    W, H = 46 * n + 30, 84
+    W, H = 46 * n + 10, 96
     S = Sprite(W, H)
     x, y = S.grid()
     mats = ['canvas', 'straw', 'linen', 'canvas']
+    spots = [(W * .5, H - 18), (W * .28, H - 6), (W * .7, H - 4)] if n >= 3 else [(W * .38, H - 12), (W * .66, H - 5)]
     for k in range(n):
-        cx = 26 + k * 40 + rng.randint(9)
-        base = H - 6 - rng.randint(10)
+        cx = spots[k % len(spots)][0] + rng.randint(-5, 6)
+        base = spots[k % len(spots)][1] - rng.randint(4)
         rw, rh = 15 + rng.rand() * 8, 18 + rng.rand() * 10
         slump = rng.rand() < .35
         if slump:
@@ -877,23 +906,33 @@ def sacks(seed=0, n=3):
         mat = mats[rng.randint(len(mats))]
         dome(S, x, y, m, cx - 4, base - rh - 6, rw + 2, rh + 4, mat)
         S.put(R_(x, y, cx - 7 + lean, base - 2 * rh - 3, cx + 7 + lean, base - 2 * rh), 'rope', 2)
-        if rng.rand() < .6:
-            S.put(R_(x, y, cx - 7, base - rh - 4, cx + 7, base - rh + 4) & ((x.astype(int) % 3) != 0), 'band', 2)
+        mark = rng.randint(4)
+        if mark == 1:                                              # a ring stencil
+            S.put(ellipse(x, y, cx, base - rh, 6, 6) & ~ellipse(x, y, cx, base - rh, 4, 4), 'band', 2)
+        elif mark == 2:                                            # a painted band round it
+            S.put(m & (np.abs(y - (base - rh - 4)) < 2), 'jarr', 2)
     finish(S, (W / 2 + 4, H - 4, W * .5, 5))
     return S, (W, H, W // 2, H - 4), {}
 
 
 def display_table(seed=0, w=170, goods=('apple', 'pumpkin', 'turnip')):
+    """a display table: a pile of each kind of produce, every pile a mound lit on its top and shaded underneath, the
+    round shapes of the top layer on it, a price card stuck in it"""
     rng = np.random.RandomState(seed)
     S0, meta, info = table(seed, w=w, d=54)
     S = S0
     x, y = S.grid()
-    for k in range(int(w // 34)):
-        cx = 22 + k * 34
+    n = max(2, int(w // 52))
+    for k in range(n):
+        cx = (k + .5) * w / n + (rng.rand() - .5) * 6
         g = goods[k % len(goods)]
-        for j in range(5):
-            ax_, ay_ = cx + (rng.rand() - .5) * 20, 14 + rng.rand() * 26
-            S.put(ellipse(x, y, ax_, ay_, 6, 5), g, np.where((x - ax_) + (y - ay_) < -1, 5, 3))
+        mound = ellipse(x, y, cx, 30, w / n * .42, 15)
+        dome(S, x, y, mound, cx - 6, 24, w / n * .42, 15, g)
+        S.put(mound & (y > 36), g, 1)
+        for j in range(6):
+            ax_, ay_ = cx + (rng.rand() - .5) * w / n * .6, 20 + rng.rand() * 12
+            S.put(ellipse(x, y, ax_, ay_, 4.5, 4), g, np.where((x - ax_) + (y - ay_) < -1, 5, 3))
+        S.put(R_(x, y, cx + 6, 8, cx + 16, 16), 'paper', 5)
     S.outline(lit_step=None)
     return S, meta, info
 
@@ -1198,18 +1237,64 @@ def sewing_basket(seed=0):
 
 
 def framed_photo(seed=0):
-    """Caitlyn's own thing on the counter: a small frame, two girls side by side (her and her sister)"""
-    S = Sprite(26, 30)
+    """Caitlyn's own thing by the till: a brass frame with a bevelled edge and a stand behind it, slightly turned, and in it
+    two girls side by side, one taller (her and her sister)"""
+    W, H = 34, 40
+    S = Sprite(W, H)
     x, y = S.grid()
-    S.put(R_(x, y, 1, 1, 25, 28), 'brass', np.where((x < 3) | (y < 3), 5, 3))
-    S.put(R_(x, y, 4, 4, 22, 25), 'paper', 3)
-    for cx, hair in ((9, 'flannel'), (17, 'quiltc')):
-        S.put(ellipse(x, y, cx, 11, 3, 3), 'paper', 5)
-        S.put(R_(x, y, cx - 3, 8, cx + 4, 10), hair, 2)
-        S.put(R_(x, y, cx - 3, 15, cx + 4, 25), 'paper', 1)
-    S.put(R_(x, y, 10, 26, 16, 30), 'brass', 2)
+    fr = poly(x, y, [(3, 4), (29, 2), (31, 32), (5, 34)])
+    S.put(fr, 'brass', 3)
+    S.put(fr & ((x < 6) | (y < 6)), 'brass', 5)
+    inner = poly(x, y, [(7, 7), (26, 6), (27, 28), (8, 29)])
+    S.put(inner, 'paper', 4)
+    S.put(inner & (y > 22), 'paper', 3)
+    for (cx, top, hair) in ((13, 11, 'flannel'), (21, 13, 'quiltc')):
+        S.put(ellipse(x, y, cx, top + 3, 2.5, 3), 'paper', 5)
+        S.put(R_(x, y, cx - 3, top - 1, cx + 3, top + 2), hair, 2)
+        S.put(R_(x, y, cx - 3, top + 6, cx + 3, 28), 'paper', 1)
+    S.put(poly(x, y, [(22, 30), (30, 38), (27, 38), (20, 32)]), 'brass', 2)             # the stand behind
     S.outline(lit_step=None)
-    return S, (26, 30, 13, 29), {}
+    return S, (W, H, W // 2, H - 2), {}
+
+
+def bracket_lamp(seed=0, lit=False):
+    """an oil lamp on an iron bracket fixed to the wall: a curled arm, a smoke bell over the chimney, a tin reflector"""
+    W, H = 56, 84
+    S = Sprite(W, H)
+    x, y = S.grid()
+    S.put(R_(x, y, 4, 30, 10, 70), 'iron', 3)                                        # the wall plate
+    S.put(R_(x, y, 8, 46, 34, 50), 'iron', 2)                                        # the arm
+    S.put(ellipse(x, y, 14, 56, 6, 6) & ~ellipse(x, y, 14, 56, 3, 3), 'iron', 2)      # its curl
+    rng = np.random.RandomState(seed)
+    S.put(ellipse(x, y, 30, 26, 14, 18) & (x > 22), ['enamel', 'brass'][seed % 2], 4)   # the reflector, tin or brass
+    if rng.rand() < .5:
+        S.put(R_(x, y, 4, 70, 10, 80), 'iron', 2)                                      # a hook for a cloth
+    S.put(ellipse(x, y, 34, 50, 9, 3), 'brass', 4)
+    S.put(ellipse(x, y, 34, 40, 6, 7), 'glass', 4)
+    S.put(ellipse(x, y, 34, 26, 4, 8) & (y < 34), 'glass', 5)
+    if lit:
+        S.put(ellipse(x, y, 34, 28, 2, 4), 'lit', 5)
+    S.put(poly(x, y, [(26, 12), (34, 6), (42, 12)]), 'iron', 3)                        # the smoke bell
+    S.outline(lit_step=None)
+    return S, (W, H, 8, 70), {'light': (34, 28)}
+
+
+def counter_lamp(seed=0, lit=False):
+    """the store's big lamp on the counter: a tall brass column, a wide green glass shade"""
+    W, H = 64, 110
+    S = Sprite(W, H)
+    x, y = S.grid()
+    S.put(ellipse(x, y, 32, 104, 16, 5), 'brass', 3)
+    S.put(R_(x, y, 28, 44, 36, 104), 'brass', np.where(x < 31, 5, 3))
+    S.put(ellipse(x, y, 32, 70, 9, 7), 'brass', 4)
+    S.put(ellipse(x, y, 32, 40, 8, 8), 'glass', 4)
+    shade = poly(x, y, [(6, 40), (18, 16), (46, 16), (58, 40)])
+    S.put(shade, 'jarg', np.where(x < 26, 5, np.where(x > 44, 2, 3)))
+    S.put(R_(x, y, 6, 38, 58, 42), 'jarg', 1)
+    if lit:
+        S.put(R_(x, y, 12, 42, 52, 46), 'lit', 5)
+    S.outline(lit_step=None)
+    return S, (W, H, W // 2, H - 4), {'light': (32, 42)}
 
 
 def beam(w, seed=0):

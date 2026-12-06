@@ -2436,6 +2436,15 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [W1 v3 r1] Twenty-five white trees with the same fork read as one tree stamped. Fewer, each its own (lean, snapped top, a second trunk, one to six limbs), grey under the 75% moonlight cap and darker than the brightest window.
 - [W1 v3 r1] A dusk card graded with the night's exposure reads as night, and unlit grass left saturated green looks wrong under it. Grade dusk brighter, and let what no light reaches fall toward a cool grey.
 - [W1 v3 r1] Fill every empty run to the study's 15-25 things per wild screen, in families (rocks in twos and threes, a log with mushrooms, bush pairs, flower patches), with plain ground between.
+- [W1 v3 r2 critic: farm 6, falls 6, square 5.5, lake 5.5, fen 5.5, rim 5, overview 5, map 5.5] A haze band only separates two scales if nothing crosses it. A viaduct's near-scale piers standing on the far town's ground joined them again. Put a gorge or the haze under every near structure, so the far land shows only below the haze line.
+- [W1 v3 r2] Far land drawn as even lollipop trees, full-strength reds, ruled corn stripes and a full-size scarecrow reads as a model railway. Compose the far valley at one scale factor: mass trees into woods with open fields between, fade toward the haze (the reds first), and draw crops as massed plantings, not rows of icons.
+- [W1 v3 r3 critic: farm 6.5, falls 6, square 6, lake 6, fen 5.5, rim 5.5, overview 5, map 6; shown to the owner as a direction draft] Distance has its own rules:
+  - fields are irregular hedged shapes that follow the land, not ruled rectangles;
+  - reds drain toward grey-brown, not pink, with distance;
+  - a far crop keeps its own hue (gold rows for corn), or it becomes a gravel-grey patch;
+  - the land lightens and cools in bands as it recedes.
+- [W1 v3 r3] Anything repeated evenly reads as a stamp even when tiny: 25 lantern dots at an even spacing, a 2x2 grid of tables, dead-straight roof ridges, polka-dot crowns, cookie-cutter island rims, an even fog veil. Vary the spacing, size and edge of every repeated thing.
+- [W1 v3 r3] A horror figure must not read as a prop: a watcher with a bright head reads as a lamp. Give it a face and a too-tall, too-still body, and put it where the eye goes.
 
 ## Interiors at 2x (I0, Dec 6: the owner's interiors reference; pending the critic)
 
@@ -2446,3 +2455,9 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [I0 r1 critic: farmhouse day 6, night 6.5, store day 5, night 4.5, sheet 6] A room dressed from one shelf kind and one crate repeated reads as stamped and as the wrong trade (four equal bookcases made the store a library). Each fixture is its own kind (cans with price tags, open bins, a tool rail, bolts of cloth), and each sack, crate and barrel is its own (size, lean, open or shut, contents); never three in a row.
 - [I0 r1] A room needs ONE brightest light at night: the lamp that matters (over the counter) gets the biggest pool, the others dimmed. Hanging lamps need what they hang from (a ceiling beam), or they float.
 - [I0 r1] Two homes must not share props (window, stove, crate, broom), or they read as one set dressed twice. A floor louder than the furniture (patchwork planks) flattens the room: use two close plank tones.
+- [I0 r2 critic: farmhouse day 6.5, night 7.0, store day 5.5, night 6.0, sheet 6.5] A ceiling beam seen from the overhead camera is a thin dark line across the whole room. It cuts shelves, windows and the player, and reads as a glitch. Hang wall lamps from iron brackets on the back wall instead, and let a lamp on the counter be the focal light.
+- [I0 r2] Painted boards in one grey read as slate paving. Wood needs long boards, two close tones and a lane worn to bare wood from the door to where people go. The wear breaks off in long streaks along the grain and goes round the furniture; speckled wear reads as a carpet of noise.
+- [I0 r2] One stencil on five sacks and three crates is a stamp, and the same photo three times is one prop reused. Draw each mark at random (or none), and give each picture its own subject and its own frame.
+- [I0 r2] Concentric rings read as a target. A braided rug is ONE braid coiled in a spiral: the colour changes every few turns, the rings are uneven, and the rope texture is mostly the mid tone, so it anchors the table without being the loudest thing in the room.
+- [I0 r2] A stair seen from above reads as a ladder until it has a banister on turned posts on its open side and risers darker than its treads. A story prop (the loose floorboard) must read as itself: one whole board with a lifted end, its end grain and a dark gap under it, not a speck.
+- [I0 r2] A pile of produce reads as confetti unless each pile is a mound: lit on top, shaded underneath. A quilt reads as a flat grid until it hangs over the bed's sides with a fold where it turns.
