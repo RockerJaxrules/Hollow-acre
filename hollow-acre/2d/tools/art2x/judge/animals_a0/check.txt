@@ -1,0 +1,34 @@
+PASS cow: stands 83 px, 0.94 of the player (want 0.75-1.0)
+PASS jersey: stands 83 px, 0.94 of the player (want 0.75-1.0)
+PASS tuck: stands 43 px, 0.49 of the player (want 0.4-0.7)
+PASS deer: stands 84 px, 0.95 of the player (want 0.9-1.25)
+PASS hen_brown: stands 27 px, 0.31 of the player (want 0.25-0.45)
+PASS rabbit: stands 27 px, 0.31 of the player (want 0.25-0.5)
+PASS hollow: stands 322 px, 3.66 of the player (want 3.4-3.9)
+PASS ghoul: stands 103 px, 1.17 of the player (want 1.1-1.4)
+PASS cow E walk: a foot always on the ground (lowest pixel 119-119, ground 120), the cycle closes (yes), every frame moves; the top bobs 2 px
+PASS cow S walk: a foot always on the ground (lowest pixel 119-120, ground 120), the cycle closes (yes), every frame moves; the top bobs 1 px
+PASS cow: W is drawn, not E flipped (they differ by 9.4; the light stays top left)
+PASS jersey E walk: a foot always on the ground (lowest pixel 119-119, ground 120), the cycle closes (yes), every frame moves; the top bobs 2 px
+PASS jersey S walk: a foot always on the ground (lowest pixel 119-120, ground 120), the cycle closes (yes), every frame moves; the top bobs 1 px
+PASS jersey: W is drawn, not E flipped (they differ by 4.2; the light stays top left)
+PASS tuck E walk: a foot always on the ground (lowest pixel 69-69, ground 70), the cycle closes (yes), every frame moves; the top bobs 3 px
+PASS tuck S walk: a foot always on the ground (lowest pixel 69-69, ground 70), the cycle closes (yes), every frame moves; the top bobs 0 px
+PASS tuck: W is drawn, not E flipped (they differ by 2.0; the light stays top left)
+PASS deer E walk: a foot always on the ground (lowest pixel 109-109, ground 110), the cycle closes (yes), every frame moves; the top bobs 2 px
+PASS deer S walk: a foot always on the ground (lowest pixel 109-109, ground 110), the cycle closes (yes), every frame moves; the top bobs 1 px
+PASS deer: W is drawn, not E flipped (they differ by 2.8; the light stays top left)
+PASS hen_brown E walk: a foot always on the ground (lowest pixel 40-40, ground 40), the cycle closes (yes), every frame moves; the top bobs 1 px
+PASS hen_brown S walk: a foot always on the ground (lowest pixel 40-40, ground 40), the cycle closes (yes), every frame moves; the top bobs 3 px
+PASS hen_brown: W is drawn, not E flipped (they differ by 2.2; the light stays top left)
+PASS hollow E walk: a foot always on the ground (lowest pixel 340-341, ground 342), the cycle closes (yes), every frame moves; the top bobs 2 px
+PASS hollow S walk: a foot always on the ground (lowest pixel 340-340, ground 342), the cycle closes (yes), every frame moves; the top bobs 2 px
+PASS hollow: W is drawn, not E flipped (they differ by 6.4; the light stays top left)
+PASS ghoul E walk: a foot always on the ground (lowest pixel 122-122, ground 122), the cycle closes (yes), every frame moves; the top bobs 4 px
+PASS ghoul S walk: a foot always on the ground (lowest pixel 122-122, ground 122), the cycle closes (yes), every frame moves; the top bobs 4 px
+PASS ghoul: W is drawn, not E flipped (they differ by 2.6; the light stays top left)
+PASS every sprite outlined in a dark step (the least: hollow, 100% of its edge)
+PASS no dithered fields (the most 3x3 checkerboards: 0)
+PASS the Hollow keeps its look: coat hue 262 against today's 262, pumpkin hue 22 against 19
+PASS gore implied, not shown: no bright blood on the creatures (0 px of bright red)
+0 FAIL, 33 PASS

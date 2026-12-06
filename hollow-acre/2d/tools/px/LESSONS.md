@@ -2513,3 +2513,17 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [C0 r1] A pale icon must keep its own hue at 1x. Ghost corn in pale yellow read as corn; make it cold blue-white. A black cob needs a lit rim and white silk, or it reads as an aubergine.
 - [C0 r1] A round dark hole with a pale oval beside it reads as an eye. A seed is sown in a short dibbled slot, with the seeds lying in and beside it.
 - [C0 r1] Wear on a label (a crease, a stain) goes under its picture, never through it.
+- [C0 locked: field 7, stages 7, icons 6.5, soil 7, tree 6.5, blight 6.5] The crop rules are in STANDARD 12.6. A passing value cap is not a working read: the apple crown passed a 75%-value check and still read as snow under the moon. Measure it against the moonlit ground's highlights instead.
+
+## Animals and creatures at 2x (A0, Dec 6; pending the critic)
+
+- [A0] Draw every moving animal as a small rig (joints, not pictures), so every facing and frame is drawn and nothing is flipped. A flipped sprite is lit from the wrong side.
+- [A0] A quadruped walk is the lateral sequence (LH, LF, RH, RF a quarter cycle apart). Plant each foot for about 60% of the cycle, sliding back at the ground line, and swing it on an arc. Check that a foot is always on the ground.
+- [A0] Size IK bones from the standing pose. Bones longer than the hip-to-foot reach make every standing leg bend, so a deer stands like an insect.
+- [A0] Draw the body's mask first and clip the near legs to come out of it, or every joint draws an outline across the body. Each part gets a dark line only where it lies over something drawn before it.
+- [A0] Chunky first: a cow's legs barely longer than its body is deep, a short thick neck, a big head (style 2 leans chibi). Long thin legs and necks read as a llama or a giraffe.
+- [A0] Seen from the front or back at the game's slant, the animal's back must show: the body reaches up past the near end. An end-on ellipse with legs reads as a ball on sticks.
+- [A0] A pale coat's outline step must stay dark (lum under about 65). A white cow with a lum-70 'outline' loses its edge on grass.
+- [A0] A bird's walk reads from its head: the head holds still in space, then thrusts forward.
+- [A0] Gore implied: a dark stain soaked into torn cloth and a dark mouth carry a creature's horror. A bright red disc reads as a target. Check for bright red pixels.
+- [A0] A horror creature at night reads from what is lit: the Hollow's carved face is emissive, so only the face burns at the edge of the lantern light.
