@@ -621,22 +621,40 @@ def heron(seed=0, pose='stand'):
     return S, (W, H, 62, 190)
 
 
-def watcher(seed=0, h=260):
-    """something standing in the treeline: a tall thin dark shape, too still, half hidden; two pale points for eyes.
-    It is not the Hollow (that is on its post): it is whatever stands where you are not looking"""
+def watcher(seed=0, h=230):
+    """something standing where you aren't looking: too tall, too thin, its shoulders hunched up round a small head that
+    tips to one side, arms hanging past its knees, a long coat to the ground. Its face is a pale smudge with two dark
+    hollows, the one part of it that catches any light. Placed half behind a trunk, never in a row of lamps."""
     rng = np.random.RandomState(seed)
-    W = 70
+    W = 76
     S = Sprite(W, h + 10)
     x, y = S.grid()
-    lean = (rng.rand() - .5) * .06
-    xx = x - (h - y) * lean
-    body = poly(xx, y, [(30, 40), (40, 40), (44, 120), (42, h), (28, h), (26, 120)])
-    S.put(body, 'feather', 1)
-    S.put(ellipse(xx, y, 35, 26, 11, 15), 'feather', 1)
-    S.put(poly(xx, y, [(27, 44), (31, 46), (25, 150), (21, 150)]) | poly(xx, y, [(39, 46), (43, 44), (49, 154), (45, 154)]), 'feather', 0)   # arms hanging too long
+    tilt = (rng.rand() - .5) * .35
+    cx = 38
+    coat = poly(x, y, [(cx - 9, 44), (cx + 9, 44), (cx + 13, 120), (cx + 15, h), (cx - 15, h), (cx - 13, 120)])
+    S.put(coat, 'feather', np.where(x < cx - 6, 2, 1))
+    S.put(coat & (np.abs(x - cx - 1) < 1), 'feather', 0)
+    sh = poly(x, y, [(cx - 16, 52), (cx - 6, 36), (cx + 6, 36), (cx + 16, 52), (cx + 12, 58), (cx - 12, 58)])    # hunched shoulders
+    S.put(sh, 'feather', np.where(x < cx, 2, 1))
+    for sgn in (-1, 1):                                                                                        # arms past the knees
+        S.put(poly(x, y, [(cx + sgn * 14, 52), (cx + sgn * 17, 54), (cx + sgn * 16, 176), (cx + sgn * 12, 176)]), 'feather', 1)
+        S.put(poly(x, y, [(cx + sgn * 12, 176), (cx + sgn * 17, 176), (cx + sgn * 18, 192), (cx + sgn * 14, 194), (cx + sgn * 12, 186)]), 'bone', 2)
+    hx_, hy_ = cx + tilt * 30, 26
+    face = ((x - hx_) / 9) ** 2 + ((y - hy_) / 12) ** 2 <= 1
+    S.put(face, 'bone', np.where(x < hx_ - 2, 5, 4))
+    for ex in (-3.5, 3.5):
+        S.put(ellipse(x, y, hx_ + ex + tilt * 4, hy_ - 1 + ex * tilt, 1.8, 2.4), 'feather', 0)
+    S.put(R_hair(x, y, hx_, hy_), 'feather', 1)
     S.outline(lit_step=None)
-    S.eyes = [(30 + int(-26 * lean), 24), (40 + int(-26 * lean), 24)]
-    return S, (W, h + 10, 35, h + 2)
+    S.eyes = [(int(hx_ - 3.5), int(hy_ - 1)), (int(hx_ + 3.5), int(hy_ - 1))]
+    return S, (W, h + 10, cx, h + 2)
+
+
+def R_hair(x, y, hx_, hy_):
+    """lank dark hair over the top and sides of the head, the face showing through"""
+    top = ((x - hx_) / 10.5) ** 2 + ((y - hy_ + 4) / 11) ** 2 <= 1
+    face = ((x - hx_) / 7) ** 2 + ((y - hy_ - 3) / 9) ** 2 <= 1
+    return top & ~face
 
 
 def frog(seed=0):

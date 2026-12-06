@@ -26,6 +26,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from wk import hash2, poly
 import w1v2_render as R
 import w1v3_world as W3
+import pc2x as P_
 
 R.Wd = W3            # the v2 machinery now draws the v3 valley
 wnoise, seg_dist, river_dist = R.wnoise, R.seg_dist, R.river_dist
@@ -441,10 +442,11 @@ def canopy(w, pts, img, illus=0, size=1.0):
     rbase = np.array([{'pine': .82, 'bush': .62, 'birch': .62, 'birchgold': .66, 'willow': 1.25}.get(k, 1.12) for k in K])
     Rad = rbase * s * size * (.85 + .4 * hs)
     blobs = []            # (tree, cx, cy, rx, ry)
+    isb = np.isin(np.array(K), ['birch', 'birchgold'])
     for j, (ox, oy, rr) in enumerate([(0, -1.05, 1.0), (-.42, -.8, .72), (.44, -.86, .7)]):
         jit = hash2((X * 10).astype(np.int64), (Y * 10).astype(np.int64), 531 + j) - .5
         cx = (X - x0) * s + ox * Rad + jit * Rad * .25
-        cy = (Y - y0) * s + oy * Rad * np.where(np.array(K) == 'pine', 1.25, 1.0)
+        cy = (Y - y0) * s + oy * Rad * np.where(np.array(K) == 'pine', 1.25, np.where(isb, 1.9, 1.0))
         rx = Rad * rr * np.where(np.array(K) == 'pine', .72, 1.0)
         ry = Rad * rr * np.where(np.array(K) == 'pine', 1.15, .86)
         blobs.append((np.arange(N), cx, cy, rx, ry))
@@ -495,6 +497,16 @@ def canopy(w, pts, img, illus=0, size=1.0):
     apple = cov & (kind_arr[t] == 'apple') & (step >= 2) & (hash2(np.arange(W_)[None, :].repeat(H_, 0), np.arange(H_)[:, None].repeat(W_, 1), 533) < .07)
     col[apple] = (170, 40, 30)
     col[edge] = ramps[t[edge], 0] * .7 + np.array(R.OUT, np.float32) * .3
+    # birches stand on white trunks under their small, high crowns
+    for i in np.where(isb)[0]:
+        fx, fy = int((X[i] - x0) * s), int((Y[i] - y0) * s)
+        top = int(fy - Rad[i] * 1.2)
+        for yy in range(max(0, top), min(H_, fy)):
+            for xx in (fx - 1, fx):
+                if 0 <= xx < W_ and not cov[yy, xx]:
+                    img[yy, xx] = (214, 208, 192) if (xx == fx - 1) else (150, 146, 136)
+                    if (yy * 7 + xx) % 9 == 0:
+                        img[yy, xx] = (40, 36, 34)
     img[cov] = col[cov]
     w.canopy_cov = cov
 
@@ -647,6 +659,15 @@ def render3(scale, box=(0, 0, W3.W, W3.H), trees=True, overview=True):
         # the land's faces show through the crowns that overhang them, so the rim reads as a wall of rock, not a wreath
         fc = w.face & (w.level >= 1)
         w.img[fc] = before[fc]
+        # and the rim's edge all round is bare rock: broken stone in a band along its inside, dark where it falls away
+        lower = w.level < 3
+        dd = nd.distance_transform_edt(~lower) / w.s
+        band = (~lower) & (dd < 3.4) & (w.level == 3)
+        img8 = np.clip(w.img, 0, 255).astype(np.uint8)
+        P_.stones(img8, band, seed=12, cell=(max(4, int(w.s * 2.6)), max(3, int(w.s * 2))), ramp='cliff')
+        w.img[band] = img8[band]
+        w.img[band & (dd < .9)] *= .62
+        w.img[band & (dd > 2.9)] = w.img[band & (dd > 2.9)] * .8 + np.array((60, 74, 48)) * .2
     p = R.Painter(w)
     if overview:
         p.LMS = LANDMARKS

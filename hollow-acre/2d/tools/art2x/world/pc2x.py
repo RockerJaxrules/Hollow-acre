@@ -39,6 +39,7 @@ for k, v in {
     'willow': ['#0e140c', '#1e2a18', '#2e3e22', '#40542c', '#587038', '#748c48'],
     'heron': ['#141618', '#2c3034', '#4a5056', '#6e767c', '#9aa2a6', '#c4cacc'],
     'bone': ['#121214', '#2a2a2c', '#4c4c4a', '#686662', '#807e76', '#98948a'],
+    'linen': ['#18161a', '#3a3838', '#6a6660', '#928c80', '#b4ac9c', '#d4cab6'],
     'canvas': ['#1a1410', '#3a2e22', '#6a5640', '#94805e', '#b8a47e', '#d6c6a2'],
 }.items():
     RAMPS[k] = [hx(c) for c in v]
@@ -471,7 +472,11 @@ def dusk2(a, expo=1.42):
     g = (.299 * out[..., 0] + .587 * out[..., 1] + .114 * out[..., 2])[..., None]
     k = .38 * (1 - t)
     sky = np.array([.05, .03, .06], np.float32)          # the sky's last warmth still in the air
-    return out * (1 - k) + g * np.array([.9, .88, 1.08], np.float32) * k + sky
+    out = out * (1 - k) + g * np.array([.9, .88, 1.08], np.float32) * k + sky
+    # greens no lamp reaches go cool and grey (never mustard): the dusk takes the green first
+    green = np.clip((a[..., 1:2] - a[..., 0:1]) * 8, 0, 1) * (1 - t)
+    g2 = (.299 * out[..., 0] + .587 * out[..., 1] + .114 * out[..., 2])[..., None]
+    return out * (1 - .55 * green) + g2 * np.array([.78, .9, 1.06], np.float32) * .55 * green
 
 
 def stones(img, mask, seed=0, cell=(24, 18), ramp='cobble', worn=None, gap=1.3):
@@ -488,6 +493,8 @@ def stones(img, mask, seed=0, cell=(24, 18), ramp='cobble', worn=None, gap=1.3):
     pts = []
     for gy in range(int(ys.min()) - ch, int(ys.max()) + ch, ch):
         for gx in range(int(xs.min()) - cw, int(xs.max()) + cw, cw):
+            if rng.rand() < .28:
+                continue                       # a dropped seed: its neighbours grow into one bigger stone
             pts.append((gx + rng.rand() * cw * .9, gy + rng.rand() * ch * .9))
     pts = np.array(pts)
     tree = cKDTree(pts)

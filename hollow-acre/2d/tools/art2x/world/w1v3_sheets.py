@@ -56,7 +56,7 @@ def mapscreen(world):
     fog = Image.new('L', im.size, 0)
     fd = ImageDraw.Draw(fog)
     t = np.linspace(0, 2 * math.pi, 120)
-    for (cx, cy, rx, ry) in [(470, 500, 120, 150), (300, 60, 130, 70), (520, 120, 80, 70), (170, 520, 100, 70)]:
+    for (cx, cy, rx, ry) in [(510, 540, 62, 58), (300, 50, 92, 44), (526, 112, 46, 38), (180, 534, 64, 46)]:
         pts = [(S * (cx + math.cos(a_) * rx * (1 + .08 * math.sin(a_ * 5))), S * (cy + math.sin(a_) * ry * (1 + .06 * math.sin(a_ * 7)))) for a_ in t]
         fd.polygon(pts, fill=255)
     hat = Image.new('RGBA', im.size, (226, 208, 170, 255))
@@ -72,9 +72,9 @@ def mapscreen(world):
     im = Image.fromarray(arr, 'RGBA')
     d = ImageDraw.Draw(im)
     # his drawings in the fog: a fish under the lake, a question mark on the plateau, a spiral in the rot, a train on the ring
-    pencil(d, [(S * 450, S * 520), (S * 470, S * 510), (S * 490, S * 520), (S * 470, S * 530), (S * 450, S * 520), (S * 440, S * 512), (S * 440, S * 528), (S * 450, S * 520)])
-    text(im, '?', int(S * 292), int(S * 52), (70, 50, 36), k=4, bold=True, shadow=None)
-    sp = [(S * (170 + math.cos(a_) * a_ * 2.2), S * (520 + math.sin(a_) * a_ * 1.6)) for a_ in np.linspace(0, 14, 80)]
+    pencil(d, [(S * 500, S * 550), (S * 520, S * 540), (S * 540, S * 550), (S * 520, S * 560), (S * 500, S * 550), (S * 490, S * 542), (S * 490, S * 558), (S * 500, S * 550)])
+    text(im, '?', int(S * 300), int(S * 40), (70, 50, 36), k=4, bold=True, shadow=None)
+    sp = [(S * (180 + math.cos(a_) * a_ * 1.8), S * (534 + math.sin(a_) * a_ * 1.3)) for a_ in np.linspace(0, 14, 80)]
     pencil(d, sp)
     # the tall thin man he drew on the hill behind the farm
     px, py = S * 291, S * 300
