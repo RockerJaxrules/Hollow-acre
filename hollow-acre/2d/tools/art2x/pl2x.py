@@ -42,11 +42,13 @@ JUDGE_T = os.path.join(HERE, 'judge', 'pl2_p1b3')   # batch 2: the axe (b3: the 
 JUDGE_M = os.path.join(HERE, 'judge', 'pl2_p1c_move5')   # P1c: the move group (move3 shipped and is locked; move4: the body-only
 # check's lean on the spellcast; move5: the polish pass, one round)
 JUDGE_M0 = os.path.join(HERE, 'judge', 'pl2_p1c_move4')   # (the round before, for the old/new sheets)
-JUDGE_O = os.path.join(HERE, 'judge', 'pl2_p1c_onehand2')   # P1c: the one-handed tools (the can; the strike's club, sickle, machete,
-# blade); onehand2 the critic's fixes
-JUDGE_O0 = os.path.join(HERE, 'judge', 'pl2_p1c_onehand')
-JUDGE_P = os.path.join(HERE, 'judge', 'pl2_p1d_pick')   # P1d: the pick (the two-handed tools after the owner's front-view answer)
-JUDGE_H = os.path.join(HERE, 'judge', 'pl2_p1d_hoe')    # P1d: the hoe
+JUDGE_O = os.path.join(HERE, 'judge', 'pl2_p1c_onehand3')   # P1c: the one-handed tools (the can; the strike's club, sickle, machete,
+# blade); onehand2 and onehand3 the critic's fixes
+JUDGE_O0 = os.path.join(HERE, 'judge', 'pl2_p1c_onehand2')
+JUDGE_P = os.path.join(HERE, 'judge', 'pl2_p1d_pick2')   # P1d: the pick (the two-handed tools after the owner's front-view answer);
+# pick2 the critic's fixes
+JUDGE_H = os.path.join(HERE, 'judge', 'pl2_p1d_hoe2')    # P1d: the hoe; hoe2 the critic's fixes
+JUDGE_P0, JUDGE_H0 = os.path.join(HERE, 'judge', 'pl2_p1d_pick'), os.path.join(HERE, 'judge', 'pl2_p1d_hoe')   # (the rounds before)
 JUDGE_R = os.path.join(HERE, 'judge', 'pl2_p1d_rod')    # P1d: the rod
 def judge_dir(c):
     return JUDGE_R if c == 'rod' else JUDGE_H if c == 'hoe' else JUDGE_P if c == 'pick' else JUDGE_O if c in ('can', 'strike') else JUDGE_T if CLIPS[c].get('tool') else JUDGE_M if c in ('reach', 'hurt', 'sit', 'spellcast') else JUDGE
@@ -478,7 +480,8 @@ def stump_layer(fac, jolt=0):
     d.ellipse((x0, math.floor(ty - ry), x1, math.floor(ty + ry)), fill=STUMP[0] + (255,), outline=STUMP[2] + (255,))
     return g
 
-ROCK = ((178, 174, 166), (120, 116, 110), (24, 22, 26))   # the pick's rock, for judging: its lit top, its side, its outline
+ROCK = ((132, 120, 100), (94, 84, 72), (24, 22, 26))   # the pick's rock, for judging: its lit top, its side, its outline (a warm
+# stone a step darker than the steel's lit greys, so the point reads in it: grey on grey it was lost, pick2 critic)
 def rock_layer(fac, jolt=0):
     """the rock on the pick's target (judging only): its flat top's middle on the target, as the stump's"""
     tx, ty = S.axe_target(fac, 'pick'); ty += jolt; rx, ry = S.TARGET_TOP[2] + 1.0, S.TARGET_TOP[3]
@@ -498,19 +501,28 @@ def held_target_layer(kind, fac, jolt=0):
         d.ellipse((tx - rx, ty - ry, tx + rx, ty + ry), fill=SOIL[0] + (255,), outline=SOIL[2] + (255,))
         d.line((tx - rx + 3, ty, tx + rx - 3, ty), fill=SOIL[1] + (255,))
     else:
+        if fac == 'N': tx, ty = 48.0, 66.0   # (from behind the sack stands on the square beyond, behind him: at the weapon's tip it
+        # floated beside his head, onehand3 cold read)
         ty += jolt; foot = 121 if fac in 'WE' else ty + 16
         d.rounded_rectangle((tx - 6, ty - 9, tx + 6, foot), 4, fill=SACK[0] + (255,), outline=SACK[2] + (255,))
         d.line((tx - 4, ty + 3, tx + 4, ty + 3), fill=SACK[1] + (255,))
     return g
 
 WATER = ((150, 202, 236), (98, 160, 212))   # the judge's stand-in for the engine's water stream: its light and its shade
-def water_layer(tip, target):
-    """the can's stream for judging (the engine draws the real one): from the spout's tip falling in an arc to the target,
-    2 px wide, a few drops at its end (in the tool frame's coordinates)"""
+WATER_DROP_N = 14.0   # from behind, the stream's fall from the rose to the ground under it
+def water_path(tip, target, fac=None):
+    """the can's stream as drawn on the judge sheets (the engine draws the real one), in the body frame's pixels: from the
+    rose, already falling (onehand3 critic: starting level it arced out like a jet), only ever descending, its drift toward
+    the target easing off as it falls. From behind the square beyond is behind the body (toward its middle the stream ran
+    flat into his back like a wire): it falls onto the square's near edge, drifting a little toward the middle"""
+    (x0, y0), (x1, y1) = tip, target
+    if fac == 'N': x1, y1 = x0 + (x1 - x0) * 0.25, y0 + WATER_DROP_N
+    return [(x0 + (x1 - x0) * (1 - (1 - q) ** 2), y0 + (y1 - y0) * (0.55 * q + 0.45 * q * q)) for q in (k / 12.0 for k in range(13))]
+
+def water_layer(tip, target, fac=None):
+    """the stand-in stream (water_path), 2 px wide, a few drops at its end (in the tool frame's coordinates)"""
     g = Image.new('RGBA', (TW, H), (0, 0, 0, 0)); d = ImageDraw.Draw(g)
-    (x0, y0), (x1, y1) = (tip[0] + TOX, tip[1]), (target[0] + TOX, target[1]); pts = []
-    for k in range(13):
-        q = k / 12.0; pts.append((x0 + (x1 - x0) * q, y0 + (y1 - y0) * q * q))   # (falling: slow at first, then faster)
+    pts = [(x + TOX, y) for x, y in water_path(tip, target, fac)]; x1, y1 = pts[-1]
     d.line(pts, fill=WATER[1] + (255,), width=2); d.line([(x + 0.6, y) for x, y in pts], fill=WATER[0] + (255,), width=1)
     for dx, dy in ((-3, -2), (3, -3), (-1, -4)): d.point((x1 + dx, y1 + dy), fill=WATER[0] + (255,))
     return g
@@ -521,6 +533,44 @@ def rod_level(arr, ramp=ROD_RAMP1):
         m = (a[..., 0] == TOOL_PAL[k][0]) & (a[..., 1] == TOOL_PAL[k][1]) & (a[..., 2] == TOOL_PAL[k][2]) & (a[..., 3] > 0); a[m, :3] = c
     return a
 
+def feret(m):
+    """a mask's longest extent (its two furthest pixels apart)"""
+    ys, xs = np.nonzero(m)
+    if len(xs) < 2: return 0.0
+    from scipy.spatial import ConvexHull
+    pts = np.stack([xs, ys], 1).astype(float)
+    try: h = pts[ConvexHull(pts).vertices]
+    except Exception: h = pts
+    d = h[:, None, :] - h[None, :, :]; return float(np.sqrt((d ** 2).sum(-1)).max()) + 1.0
+
+CAN_LEN_TOL = 0.10   # the can's longest extent across a facing's frames, within this share of the longest
+def can_check(Fs, fac):
+    """the can (onehand3 critic: side on its pour read as a boy peeing; from behind the can stretched 40% and the stream ran
+    into his back): on each pour frame the stream starts above the knees and only falls, and side on it starts 8+ px ahead of
+    the body's outline at its height (the torso, hips and legs, without the arms); in each facing the can keeps its length"""
+    out = []
+    for i in CLIPS['can']['pour']:
+        F = Fs[i]; tip = F.held['tip']; pts = water_path(tip, S.held_target('can', fac), fac)
+        knee = min(v[1] for k, v in F.rig['J'].items() if k.startswith('knee'))
+        rises = any(b[1] < a[1] - 1e-6 for a, b in zip(pts, pts[1:]))
+        ok = tip[1] < knee and not rises
+        det = f'frame {i}: the stream starts at y {tip[1]:.1f}, the knees at {knee:.1f}, and ' + ('rises' if rises else 'only falls')
+        if F.side:
+            bm = S.body_mask(F); y0 = int(round(tip[1])); xs = np.nonzero(bm[max(0, y0 - 4):y0 + 5].any(0))[0]
+            ahead = float(xs.min() - tip[0]) if fac == 'W' else float(tip[0] - xs.max())
+            ok = ok and ahead >= 8.0; det += f'; it starts {ahead:.1f} px ahead of the body (want 8+)'
+        out.append(('can-stream', 'PASS' if ok else 'FAIL', det))
+    L = []
+    for F in Fs:
+        m = np.zeros((H, W), bool)
+        for p in F.parts:
+            if p.name in S.TOOL_PARTS: m |= p.mask
+        L.append(feret(m))
+    sp = (max(L) - min(L)) / max(L)
+    out.append(('can-length', 'PASS' if sp <= CAN_LEN_TOL else 'FAIL',
+                'its longest extent ' + ', '.join(f'{v:.1f}' for v in L) + f' px: within {100 * sp:.0f}% (want {100 * CAN_LEN_TOL:.0f}% or less)'))
+    return out
+
 def stage(fac, back, body, front, jolt=0, kind='axe', water=None):
     """a tool frame as the game stacks it over its target (PIPELINE 10.6): back part, body, target, front part (facing S and
     side on the front part lands on the target, drawn after it); facing N the target is on the square beyond, behind it all"""
@@ -529,7 +579,7 @@ def stage(fac, back, body, front, jolt=0, kind='axe', water=None):
     if kind == 'rod':   # (the judge sees the rod as the game draws it: its iron five swapped for the bamboo rod's ramp)
         back, front = rod_level(back), rod_level(front)
     if fac == 'N':   # (from behind the stream falls to the square beyond: behind the body)
-        return stack(st, *([water_layer(*water)] if water else []), back, body, front, size=sz)
+        return stack(st, back, body, front, *([water_layer(*water, fac='N')] if water else []), size=sz)
     out = stack(back, body, st, front, size=sz)
     if water: out.alpha_composite(water_layer(*water))
     return out
@@ -620,6 +670,27 @@ def skeleton_sheet(figs, lay4, body, c, title, k=3):
     key = titled(Image.new('RGBA', (rows[0].width, 2), BG), 'orange: the near (side) or screen-left (front) limbs; blue: the far or screen-right; white: spine and neck; '
                  'dots: joints; green rings: the grips; red bars: a planted foot', 16)
     return vstack([key] + rows, 8)
+
+def held_path_sheet(figs_by_body, lays_by_body, c, lab, k=3):
+    """a held tool's path over its clip in every facing (onehand3 critic: a tool-path picture per clip, as the axe's): frame 0
+    staged with the other frames' tools faint over it, and the tool's tip per frame (numbered) joined in order"""
+    rows = []
+    for body, figs in figs_by_body.items():
+        panels = []
+        for fac in FACINGS:
+            Fs = [f for f, _ in figs[fac]]
+            base = Image.new('RGBA', (TW, H), BG); base.alpha_composite(lays_by_body[body][fac][0][3])
+            for F in Fs[1:]:
+                ax = np.array(S.bolden(X2.render([p for p in F.parts if p.name in S.TOOL_PARTS], [], [], bold=True))); ax[..., 3] = (ax[..., 3] * 0.45).astype(np.uint8)
+                base.alpha_composite(Image.fromarray(ax, 'RGBA'), (TOX, 0))
+            big = base.crop(WIN).resize(((WIN[2] - WIN[0]) * k, (WIN[3] - WIN[1]) * k), Image.NEAREST); d = ImageDraw.Draw(big)
+            pts = [((F.held['tip'][0] - WIN[0] + TOX) * k, (F.held['tip'][1] - WIN[1]) * k) for F in Fs]
+            d.line(pts, fill=(255, 196, 40, 255), width=3)
+            for i, (X_, Y_) in enumerate(pts):
+                d.ellipse((X_ - 8, Y_ - 8, X_ + 8, Y_ + 8), fill=DARK, outline=(255, 196, 40, 255), width=2); d.text((X_ - 3, Y_ - 6), str(i), fill=INK)
+            panels.append(titled(big, f'{fac}', 16))
+        rows.append(titled(hrow(panels, 10), f'base {body} {lab}: the tip\'s path, frame by frame, in every facing', 16))
+    return vstack(rows, 10)
 
 def path_sheet(figs_by_body, lays_by_body, c, k=3):
     """the axe head's path over the swing in every facing: frame 0 over its target with the other frames' axes faint (over
@@ -772,6 +843,7 @@ def check(clips=DRAWN, verbose=False):
                     if c in S.SIL_PAIRS: rep(S.silhouette_check(body, fac, outfit, None, kind=c), f'{body} {tg} {fac}')
                     if (c in S.BODY_PAIRS or c in S.SWINGS) and (kind is None or kind == kinds(c)[0]):
                         rep(S.body_silhouette_check(body, fac, outfit, None, c), f'{body} {c} {fac}')
+                    if c == 'can': rep(can_check(Fs, fac), f'{body} can {fac}')
             S.WEAPON[0] = 'club'
     # the hair drift (STANDARD 6, hair2x's drift line): the base is bald, so the hair is measured on the sample looks, every drawn
     # clip and facing, each frame against the clip's first at the same pitch, moved by the head's whole-pixel offset (expect 0)
@@ -886,10 +958,17 @@ def main():
                     skeleton_sheet(FI, L, body, c, f'base {body} {c}').save(os.path.join(JUDGE_M, f'skeleton_{body}_{c}_3x.png'))
         if c in S.SWINGS:
             path_sheet({b: figs[b, c][c] for b in BODIES}, {b: lays[b, c][c] for b in BODIES}, c).save(os.path.join(judge_dir(c), f'{c}_path_3x.png'))
+        elif c in ('can', 'strike'):
+            for kind in kinds(c):
+                if c == 'strike': S.WEAPON[0] = kind
+                lab = c if c != 'strike' else f'{c}_{kind}'
+                held_path_sheet({b: figs[b, c][kind] for b in BODIES}, {b: lays[b, c][kind] for b in BODIES}, c, lab).save(os.path.join(judge_dir(c), f'{lab}_path_3x.png'))
+            S.WEAPON[0] = 'club'
     old_new()
     for c in S.MOVES: old_new(c, JUDGE_M0, JUDGE_M, facs=FACINGS)
     for c in ('can', 'strike'):
         for kind in kinds(c): old_new(c, JUDGE_O0, JUDGE_O, facs=FACINGS, lab=c if c != 'strike' else f'{c}_{kind}')
+    old_new('pick', JUDGE_P0, JUDGE_P, facs=FACINGS); old_new('hoe', JUDGE_H0, JUDGE_H, facs=FACINGS)
     print('wrote', JUDGE, JUDGE_T, JUDGE_M)
 
 def seated(F, im):

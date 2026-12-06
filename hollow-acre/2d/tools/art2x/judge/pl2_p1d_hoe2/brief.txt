@@ -1,0 +1,44 @@
+Judge brief, PLAYER SHEET v2, rollout phase P1d, the HOE round 2, in S W N E, both bodies, with the hoe critic's fixes
+(5/10, did not ship). Style 2 (STANDARD.md 2b). Judge against STANDARD.md section 8 and PIPELINE.md 10.3 (hoe), 10.4 and
+10.7. Not in the game yet.
+
+START HERE: old_new_* (round 1, judge/pl2_p1d_hoe, against now, per facing), then the look GIFs.
+
+BLOCKING
+1. It no longer moves like an axe chop.
+   - Frame 6 is a real DRAG in every facing: the blade is pulled 4-5 px back along the soil toward the feet, out of the
+     cut and in view on the soil. The hips go back, the elbows bend, and a dark furrow runs from where it bit to where
+     it is.
+   - The wind-up is LOWER: the hands are at the chin and the haft is 41 degrees forward of upright, so the blade stays
+     at or under the crown side on. The lead tips it back 10 degrees.
+   - Facing S the haft tips back on the wind-up and lead, so the blade rises over the crown rather than coming down over
+     the face.
+   NEW CHECKS: hoe-lift (side on, the lift turns at least 20 degrees less than the axe's) and hoe-drag (the drag pulls
+   the blade's edge 4+ px back from the bite). Today: the lift turns 87 degrees, the axe's 108; 4.4 px.
+2. S5-6: the blade is back in view. Front and back the hoe's blade is never cut away (it was cut on the axe's stump
+   line, leaving a bare handle on the soil), and on the drag it lies on the soil, pulled toward the feet.
+WORTH FIXING
+- S0/S4, the blade: a flat plate in one tone with a pale cutting edge and a dark back row (lit as a dome it was a rounded
+  blob, a spade).
+- The clods: 3 px each and a step brighter than the soil, so they read on olive ground.
+- From behind on the lift (N1) the haft is near upright, so the blade stays behind the head (no topknot).
+BOTH (with the pick): the chip check uses each target's own palette and says so; the effects are 3 px.
+
+MY OWN COLD READ (the look sheets at 1x and 3x; per facing and key frame, what a stranger would think it is)
+- S0: a hoe resting on the soil in front of him, its blade a flat plate.
+- S1: lifting it up the front.
+- S2-3: the hoe raised over his head, the blade over the crown, the haft up the middle over the face.
+- S4: chopping down, with a smear.
+- S5: the blade in the soil, with clods. Hoeing.
+- S6: the blade pulled toward him along the soil, the clods further out.
+- W/E 0-6: the hoe resting, lifted forward to head height (lower than the axe), chopped into the soil, then dragged
+  back toward his feet with a furrow. Hoeing, not chopping.
+- N1: nothing shows (no topknot).
+- N2-3: the blade raised over his head.
+- N4: a faint smear.
+- N5-6: clods around the square beyond him.
+
+Files: base_ and look_ sheets and GIFs (S W N E side by side), old_new_*, base_<m|f>_hoe_parts.png, arms_ and
+skeleton_<m|f>_hoe_3x.png, hoe_path_3x.png, check.txt
+
+Checks (check.txt: 3815 lines, 0 FAIL; style2x.py check PASS; hd_index.py 0 errors): hoe-lift and hoe-drag as above; head-roll 1 px; the body-only check S 190-193, W 880-888, N 161-170, E 880-888 (want 110+); hit-sink, hit-chips (in the soil's browns) and the swing path in every facing

@@ -1,0 +1,73 @@
+Judge brief, PLAYER SHEET v2, rollout phase P1c one-handed, round 3: the CAN and the STRIKE (club, sickle, machete,
+blade), in S W N E, both bodies, with the onehand2 critic's fixes (5/10, did not ship). Style 2 (STANDARD.md 2b: round
+1's shapes are the design; do NOT judge age from head size or roundness). Judge against STANDARD.md section 8 and
+PIPELINE.md 10.3-10.4 and 10.7. Not in the game yet.
+
+START HERE: old_new_* (round 2, judge/pl2_p1c_onehand2, against now, per facing), then the look GIFs.
+
+BLOCKING
+1. The can, side on (W/E 1-3): the right arm reaches FORWARD at the chest and the can is held out in front by a new
+   back handle, tipped so the spout points down. Its rose is 21-27 px ahead of the belly and above the knees. The legs
+   are straight, with the left foot a step ahead for balance and the bend at the hips. The other arm hangs relaxed, off
+   the hip. The stand-in stream now leaves the rose already falling and only ever descends (it started level and arced
+   out like a jet).
+   NEW CHECK can-stream: on each pour frame the stream starts above the knees and only falls, and side on it starts 8+
+   px ahead of the body's outline at its height. Today: every pour frame in every facing starts above the knees and only falls; side on it starts 20.5-27.4 px ahead of the body (want 8+).
+2. The can, S1-3: it is out at the right side and its spout is turned in toward the square's middle, so the stream
+   heads the way the spout points.
+3. The can, N1-3: it is out at the right side and tipped so the spout is its lowest point. The stream drops from the
+   rose onto the square's near edge (toward the square's middle behind the body it ran flat into his back). Front and
+   back the can's depth is now drawn at the body's camera, so it keeps its size as it tips (it stretched 40% longer).
+   NEW CHECK can-length: the can's longest extent per facing stays within 10% across frames. Today: S within 7%, W within 3%, N within 5%, E within 3% (want 10% or less).
+4. The sickle's W3/E3 smear is now the path of its point: a short, clean band, no half-oval. The blade's is too (it
+   was a speckled spray).
+5. Strike N3-N5: the right arm reaches out past the back's edge with the elbow out. On the hit (N4) the weapon points
+   straight ahead, so from behind it rises beside the head toward the square beyond.
+6. Strike N4: the hit comes over the right shoulder and down FORWARD at the north square, not sideways past the hip.
+   The follow-through (N5) then carries it down past the left hip, clear of it.
+WORTH FIXING
+- S3, the sash: the elbow is out and the weapon is angled out toward us, away from the body.
+- The sickle N1-N2: turned to show its hook from behind (roll 150), and the hand is behind the shoulder, not at the ear.
+- The machete from the front: turned 75 degrees to the camera, so its broad blade shows (at 40 it was a rod).
+- The N5 follow-through: carried well past the left hip.
+- The S3 smear on the chest: a one-handed weapon's smear now lies only where the figure doesn't.
+- Tool paths: can_path_3x.png and strike_<weapon>_path_3x.png, as the axe's.
+
+MY OWN COLD READ (the look sheets at 1x and 3x; per facing and key frame, what a stranger would think it is)
+- Can S0/S4: a farmer carrying a watering can at his right hip.
+- Can S1-3: holding the can out at his right side and pouring; the water runs across in front of his shins to the soil.
+  (Watch: the stream crosses the right shin. It starts at the can, beside the hip and above the knee, not at the body.)
+- Can W1-3 and E1-3: his arm reaches out in front, the can is tipped and the water falls straight down onto the soil
+  ahead. Watering. No peeing read: the stream starts at the can's rose, 21-27 px ahead of the belly.
+- Can N0/N4: from behind, carrying a can at his right hip.
+- Can N1-3: from behind, tipping a can out at his right side, water dripping from the spout.
+- Strike S0: standing with the weapon low at his right side.
+- Strike S1-2: the weapon raised over his right shoulder, about to swing.
+- Strike S3: swinging it down in front, the elbow out (no longer a sash).
+- Strike S4: striking the sack in front of him, the weapon down at it.
+- Strike S5: following through, low.
+- Strike W/E 0-5: a wind-up over the shoulder, a swing with a short trail, a hit on the sack ahead and a follow-through.
+  A melee strike with every weapon.
+- Strike N0: from behind, the weapon hanging at his right hip.
+- Strike N1-2: the weapon raised behind his right shoulder, the hand behind the shoulder (not a wave). The sickle's
+  hook shows.
+- Strike N3: his arm swings forward past the shoulder and the weapon rises beside his head with a smear.
+  (Watch: the hand is near the head's side, but the weapon is in it.)
+- Strike N4: his arm is out to the right and the weapon points ahead beside his head: striking something in front of
+  him. The sack stands behind him, hidden, as the square ahead is.
+- Strike N5: following through, the weapon past his left hip.
+- Weapons: the machete facing S reads as a broad blade. The sickle and the blade leave thin trails, not a shield or a
+  spray.
+
+Files (every sheet and GIF shows S W N E side by side; the strike once per weapon):
+  base_<m|f>_<clip>.png / .gif, look_<look>_<clip>.png / .gif, old_new_<base|look>_<clip>.png,
+  base_<m|f>_<clip>_parts.png, arms_ and skeleton_<m|f>_<clip>_3x.png, <clip>_path_3x.png, check.txt
+
+Checks (check.txt: 3815 lines, 0 FAIL; style2x.py check PASS; hd_index.py 0 errors): the arm, clearance, tool
+layers and rig checks on every frame, both bodies and the three looks; the whole-figure silhouette; the body-only
+silhouette (the strike S 411-420, W 465-474, N 295-297, E 463-476; the can S 164-165, W 439-444, N 142-143, E 479-479 (want 110+)); the hair drift 0 px; the new can checks above.
+
+Honest limits:
+- The stand-in stream is the judge's. The engine draws its own from `tip` to its target, so facing N it should drop
+  from the rose rather than run to the square's middle behind the body (noted for the engine).
+- Facing S the stream crosses in front of the right shin on its way to the square's middle.

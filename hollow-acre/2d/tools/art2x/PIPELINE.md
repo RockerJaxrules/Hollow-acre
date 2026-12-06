@@ -489,24 +489,39 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   (`style2x.TOOL_HEADS['pick']`) is a bar across the haft's end: the point toward the edge's side, curving down toward
   the hands, and a short chisel behind (long, on the lead it touched the hair). The point bites where the axe's edge
   does, so it lands and sinks the same 3 px; side on the rock sits under the point. Front and back the bar is drawn 1.25
-  times along and 1.4 times across (a nearer, longer head reads as a pick over the crown, not a nub). On the hit, 5
-  stone chips in the rock's greys and a spark (a 2 px pale gold chip at the point), in the front part; the engine jolts
-  the rock. The pick's own changes on the axe's swing (`PICK_FACING`): facing E on the lead the hands 2.5 px further
-  forward (its bar touched his swept fringe); facing S on the wind-up the head 1.1 times larger.
+  times along and 1.4 times across, and (pick2 critic: rolled 40 degrees as the axe's, it lay across as a crescent, a
+  sickle, on some frames and snapped edge on on others, the owner's "pickaxe sideways") held EDGE ON in every frame:
+  in the swing plane, foreshortened, the point toward the rock, one small fixed roll (`PICK_ROLL`, 8 degrees). The bar
+  is a step thicker than round one's (`PICK_TK` 1.3 along the haft; its thickness 6 and 3.6 px front and back: against
+  the big chibi heads it was too thin). On the hit, 5 stone chips, each 3 px, in the rock's own stone (`CHIP_RGB` PL
+  and PD) and a spark, a 4 px plus of light at the point on the hit frame only (2 px specks vanished at play scale), in
+  the front part; the engine jolts the rock. Its smear's two outer rings step down (`rim` 2: its narrow point swept a
+  thin bright outer band that ended at the hook, a scythe). The pick's own changes on the axe's swing (`PICK_FACING`):
+  facing E on the lead the hands 2.5 px further forward (its bar touched his swept fringe); facing S on the wind-up the
+  head 1.1 times larger; from behind on the lift the hands 9 px lower, so the head stays behind the head (over the crown
+  it read as a topknot). The judge's rock is a warm stone a step darker than the steel's lit greys, so the point reads
+  in it (grey on grey it was lost).
 - **hoe:** its own swing (`style2x.HOE`, the haft 30 px, the far hand 5 px down it on the ready and the strike):
   | 4 | strike, with the smear |
   | 5 | hit: into the soil 3 px, a dark slit, 4-6 clods |
   | 6 | recover |
 
-  As drawn (P1d): 0 the blade resting just over the soil ahead; 1 the lift up the front; 2 the wind-up, held, the hands
-  at the face (lower than the axe's: the long haft carries the blade over the crown); 3 the lead, the hands 4 px forward
-  and 6 down, the haft tipped 4 degrees back; 4 the strike past level with the smear; 5 the bite: the blade's edge into
-  the soil on the next square 3 px deep, the arms near straight, bent 21 degrees at the hips, 5 clods in the soil's
-  browns thrown ahead, clear of the haft; 6 the drag back: the blade pulled back 1.4 px along the soil, the clods further
-  out. The head (`TOOL_HEADS['hoe']`): a flat blade across the haft's end, angled back toward the hands, its edge down;
-  side on it shows as a thin plate, front and back its full 10 px breadth. Facing S and N (`HOE_FACING`): the hands
-  7.5 px apart on the lift, wind-up and lead; the bite bent 22 degrees; from behind the haft raised high and near upright
-  on the wind-up and lead so the blade shows over the crown, as the axe's.
+  As drawn (hoe2; round one moved exactly like an axe chop: it lifted as far, and its drag was the bite with the clods
+  moved 1.4 px): 0 the blade resting just over the soil ahead; 1 the lift up the front; 2 the wind-up, held, a LOWER
+  arc: the hands at the chin, the haft 41 degrees forward of upright, the blade at or under the crown, so the lift
+  turns 20+ degrees less than the axe's; 3 the lead, the hands 4 px down and 2.5 forward, the haft tipped 10 degrees
+  back; 4 the strike past level with the smear; 5 the bite: the blade's edge into the soil on the next square 3 px
+  deep, the arms near straight, bent 21 degrees at the hips, 5 clods thrown ahead; 6 the DRAG: the blade pulled 4-5 px
+  back along the soil toward the feet, out of the cut and in view on it, the hips back, the elbows bent, a dark furrow
+  left from where it bit to where it is, the clods further out. The clods are 3 px, a step brighter than the soil, so
+  they read on olive ground (STANDARD 8 r4e item 2). The head (`TOOL_HEADS['hoe']`): a flat blade across the haft's end, angled back toward the hands, its edge down;
+  side on it shows as a thin plate, front and back its full 10 px breadth, drawn as a FLAT plate in one tone with a pale
+  cutting edge and a dark back row (lit as a dome it read as a rounded blob, a spade), never cut away on the bite (on the
+  axe's stump line its whole blade vanished, a bare handle on the soil). Facing S and N (`HOE_FACING`): the hands 7.5 px
+  apart on the lift, wind-up and lead; the bite bent 22 degrees; facing S on the wind-up and lead the haft tipped back so
+  the blade rises over the crown (leaning toward the camera it came down over the face); from behind on the lift the
+  haft near upright, so the blade stays behind the head (a topknot), and on the wind-up and lead raised high and near
+  upright so it shows over the crown, as the axe's.
 
 - **can** (right hand; the left a little out, for balance; `hit` 1, the first pour frame):
 
@@ -516,13 +531,20 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   | 1-3 | pour: the spout over the square and the rose down; the engine runs the water from `tip` to the target |
   | 4 | back to the hip |
 
-  Each facing its own key pose, and the body leans into the pour (bent 9-10°, a pixel lower; front and back the upper body
-  sways toward the can with its shoulder let down). Side on the can is tipped so the spout points down at the soil
-  ahead. Facing S it is held out at the right side (the screen's left), clear of the body, turned about its axis so the
-  spout points out and down past the hip (over the knee, the stream would run down the shin). Facing N it is beside the
-  right hip, tipped out to the side so the pour shows (tipped toward the square beyond, it only foreshortened and hung
-  upright). The pour bobs: frame 2 is tipped further and a pixel lower than 1 and 3. The judge sheets draw a stand-in
-  for the engine's water stream on the pour frames, an arc from `tip` to the target (behind the body facing N).
+  Each facing its own key pose (onehand3: side on, held low at the waist with the knees bent, the pour read as a boy
+  peeing). On the pour the right arm reaches FORWARD and the can is held out in front by its back handle (`canback`,
+  `CAN_GRIP`), tipped so the spout points down: side on its rose is 20-27 px ahead of the belly and above the knees, the
+  legs straight with the left foot a step ahead, the bend at the hips, the other arm hanging relaxed. Facing S it is out
+  at the right side (the screen's left), its spout turned in toward the square's middle; facing N out at the right
+  side, tipped so the spout is its lowest point. The pour bobs: frame 2 is tipped further and a pixel lower than 1 and
+  3. Front and back the can's depth is drawn at the body's camera (`kt`, FRONT_K), so it keeps its size as it tips (at
+  the tools' camera it stretched 40% longer); facing S the hanging can is turned so its spout shows, as on the pour.
+  The judge sheets draw a stand-in for the engine's water stream on the pour frames (`pl2x.water_path`): it leaves the
+  rose already falling and only ever descends toward the target; facing N, where the square beyond is behind the body,
+  it falls 14 px onto the square's near edge (toward the middle it ran flat into his back like a wire).
+  - `can_check` (every facing): on each pour frame the stream starts above the knees and only falls, and side on it
+    starts 8+ px ahead of the body's outline at its height; the can's longest extent stays within 10% across a facing's
+    frames.
 
 - **rod:** the frames are phases, and the engine maps the fishing states onto them.
 
@@ -569,14 +591,23 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   hips follow the other way (`sway`, `hipx`), the right shoulder rises on the wind-up and drops on the strike and hit
   (`drop`), the body bends into the hit, and facing S the face turns toward it (`fturn`). Facing S the hand travels
   across to the left hip with the arm extended and the weapon points out in front, toward the target, below the feet
-  (across the chest it read as a sash). Facing N the right upper arm shows round the back's edge (`armside`) and the
-  follow-through crosses so the weapon shows well past the body's left side. The smear is the sweep of the weapon's end
+  (across the chest it read as a sash); on the strike (3) the elbow is out and the weapon angled out toward us, away
+  from the body (shoulder to hip in one line it was a sash). Facing N (onehand3: swung sideways past the left hip the hit
+  landed beside him and no arm showed) the weapon comes over the right shoulder and down FORWARD at the square beyond:
+  the right arm reaches out past the back's edge with the elbow out and the forearm toward the target, and the weapon's
+  end shows above the shoulders toward the middle; the follow-through then carries it down past the left hip. On the
+  wind-up and lead the hand is behind the shoulder, not up at the ear (a wave). The smear is the sweep of the weapon's end
   (within 6 px of its tip; the rest of it as the axe's haft), edgeless and fading; facing S it starts below the crown
-  (from the crown it fogged the face) and never covers the arms or their outlines; the sickle's is a short trail off its
-  point (its hook's whole sweep filled an oval, a plate); facing N the arm's sweep is added. The weapons (as their icons):
+  and lies only where the figure doesn't (over the chest it read as a pale patch, onehand3); the sickle's and the
+  blade's (`TRAIL`) are the path of the point, a clean band widening toward the weapon (the sickle's swept hook filled a
+  half-oval, a shield; the blade's end left a speckled spray); facing N the arm's sweep is added. The weapons (as their icons):
   the club a knobbed wood club; the sickle a hooked steel blade on a wooden grip, drawn nearer face on from the front and
-  behind (edge on it was a dashed line); the machete a broad blade widening to a squared tip, with a dark grip a third of
-  its length and a bright edge line; the blade a narrow point with a guard.
+  (`roll_n`, 150 degrees) behind (edge on it was a dashed line, from behind a thin line); the machete a broad blade
+  widening to a squared tip, with a dark grip a third of its length and a bright edge line, turned 75 degrees to the
+  camera from the front (at 40 it read as a rod); the blade a narrow point with a guard.
+
+- **Tool paths** (onehand3): every held clip has a path sheet as the axe's, `<clip>_path_3x.png` (the strike one per
+  weapon): frame 0 staged, the other frames' tools faint over it, the tip per frame numbered and joined.
 
 - **reach** (right hand; both hands on the sprinkler in 2-4):
 
@@ -754,6 +785,18 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   for spellcast (an arm move); the pick 200 (its head a bar seen across over the crown, where the axe's broad bit fans
   out: from the front its ready to wind-up changes the outline's shape less). The committed static versions scored 90-123
   (hurt from the front and behind) and 209-286 (the reach from behind, which only sank): both fail.
+- **The swing's own checks (pick2, hoe2)** (`style2x.swing_check`):
+  - `head-roll` (front and back, every swing): the head keeps one lie, its width across the swing plane at its drawn
+    scale changing by at most `HEAD_ROLL_STEP` (3 px) from one frame to the next, the loop included. Calibrated so the
+    committed pick fails (6 and 4 px facing S and N) and the axe passes (1).
+  - `hoe-lift` and `hoe-drag` (side on): the hoe's lift turns at least `HOE_LIFT_LESS` (20) degrees less than the axe's,
+    from the ready pose to the held wind-up; its last frame drags the blade's edge `HOE_DRAG_MIN` (4)+ px back along
+    the soil from the bite.
+  - `hit-chips`: 4-6 whole chips (2 px the axe's, 3 px the pick's and hoe's, `CHIP_SIZE`) in THIS target's own palette
+    (the stump's browns, the rock's stone, the soil's browns; it was labelled the wood's for every target and accepted
+    any target's colours).
+  - The hoe's wind-up load (`windup-load`) is its lower arc: the blade at or under the crown, within 18 px (the hair raises the crown 3-4 px), the grip
+    within 2 px of the chin; its lead leans up to 35 degrees from upright.
 - **The body-only silhouette check** (`style2x.body_silhouette_check`, P1c onehand2 critic: "the body carries the move in
   every facing; the tool alone never does"): the figure without the tool, the arms and the hands (the torso, shoulders,
   hips, legs and head) must change its outline's shape, size aside, by `BODY_SHAPE` (110) between the frame before the
