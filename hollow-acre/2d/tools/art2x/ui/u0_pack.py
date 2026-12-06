@@ -15,10 +15,27 @@ FULL, TODAY, OUT = sys.argv[1:4]
 os.makedirs(OUT, exist_ok=True)
 
 
+import numpy as np
+PALETTE_LOG = []
+
+
 def save(im, name, colors=256):
+    """a palette PNG when the palette keeps every colour that matters; checked against the full-colour render (r2: the
+    night shots' purple icons went grey-green): if any saturated pixel moves more than a step, the PNG stays full colour"""
     im = im.convert('RGB')
-    q = im.quantize(colors, method=Image.MEDIANCUT, dither=Image.NONE)
-    q.save(os.path.join(OUT, name), optimize=True)
+    q = im.quantize(colors, method=Image.FASTOCTREE, dither=Image.NONE)
+    a = np.asarray(im).astype(np.int16)
+    b = np.asarray(q.convert('RGB')).astype(np.int16)
+    mx, mn = a.max(-1), a.min(-1)
+    sat = (mx - mn) > 60
+    err = np.abs(a - b).max(-1)
+    worst = int(err[sat].max()) if sat.any() else 0
+    if worst > 24:
+        im.save(os.path.join(OUT, name), optimize=True)
+        PALETTE_LOG.append(f'{name}: full colour (the palette moved a saturated pixel {worst})')
+    else:
+        q.save(os.path.join(OUT, name), optimize=True)
+        PALETTE_LOG.append(f'{name}: palette, worst saturated pixel moved {worst}')
 
 
 def phone(f):
@@ -75,7 +92,22 @@ if __name__ == '__main__':
             s.alpha_composite(im, (x, y)); x += im.width + 6
         y += max(i.height for i in r) + 6
     save(s.resize((1280, H * 2), Image.NEAREST), 'U0_kit_2x.png')
+    # round 1 beside round 2, cropped to what the critic named
+    OLD = os.environ.get('U0_OLD')
+    if OLD:
+        for (f, box, t) in [('craft_d_day.png', (30, 16, 1250, 704), 'the bench: the Chest card and its buttons from its have/need'),
+                            ('map_d_day.png', (20, 10, 920, 710), 'the map: real 20 px labels, markers that match the legend'),
+                            ('hud_p_day.png', None, 'the phone HUD slimmed: two rows, the Keeper folded, the meters labelled'),
+                            ('settings_p_day.png', None, 'settings on the phone: a scrolling list with its cue (all of it in _full)')]:
+            a = Image.open(os.path.join(OLD, f)).convert('RGB')
+            b = Image.open(os.path.join(FULL, f)).convert('RGB')
+            if '_p_' in f:
+                a, b = a.resize((390, 844), Image.NEAREST), b.resize((390, 844), Image.NEAREST)
+            elif box:
+                a, b = a.crop(box), b.crop(box)
+            save(side(a, b, 'OLD (U0 r1)', 'NEW (r2): ' + t), 'old_vs_new_' + f)
     for f in ('check.txt',):
         shutil.copy(os.path.join(FULL, f), os.path.join(OUT, f))
+    open(os.path.join(OUT, 'palette.txt'), 'w').write('\n'.join(PALETTE_LOG) + '\n')
     tot = sum(os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT))
     print(len(os.listdir(OUT)), 'files', round(tot / 1024 / 1024, 2), 'MB')

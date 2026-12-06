@@ -9,6 +9,7 @@ Every frame is a 9-slice (its slice in px is in KIT below) so the engine draws i
 import os, sys, math
 import numpy as np
 from PIL import Image
+from scipy import ndimage as nd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'world'))
@@ -18,7 +19,8 @@ R = lambda cs: [hx(c) for c in cs]
 UI = {
     'board': ['#0c0806', '#1e140d', '#2e2016', '#3e2c1e', '#523a27', '#6a4c33'],     # stained boards
     'boardd': ['#080604', '#141009', '#1d1510', '#261b14', '#30231a', '#3a2b20'],    # the panel's well (behind text)
-    'iron': ['#0a0a0c', '#1c1c22', '#2e2e36', '#44444e', '#5e5e6a', '#82828e'],
+    'iron': ['#0e0a08', '#2a221e', '#463a32', '#665648', '#8c7a66', '#b8a48a'],      # warm iron (r2: grey icons read cold)
+    'litwood': ['#120c08', '#3e2c1e', '#6a4c33', '#8c6a46', '#a8845a', '#c8a474'],    # the ACTIVE tab: the lit board
     'brass': ['#1a1006', '#3e2a10', '#6a4a1c', '#94702e', '#b8944a', '#d8bc72'],
     'amber': ['#2a1206', '#6a2e0e', '#a85a1c', '#d88a34', '#f0b45a', '#fcdc96'],
     'paper': ['#2a2016', '#6a5a40', '#a8946c', '#c4b088', '#d6c49c', '#e6d8b4'],
@@ -53,57 +55,105 @@ def ramp(name):
 
 # ---------------------------------------------------------------- 9-slice frames
 def frame_board(size=48, sl=16, seed=1, dark=False):
-    """a panel frame of stained boards: a dark outline, boards running along each side (the grain along them), each board
-    lit on its top/left edge and shaded on its bottom/right; iron corner brackets with a nail each; a worn notch here and
-    there; an inner bevel into the panel's well. The centre is transparent (the panel's background colour shows)."""
-    rp = ramp('board') * (.82 if dark else 1)
-    rng = _rng(seed)
+    """a panel frame of stained boards (r2: it must read at 1x): a dark outline; on each side two boards, each with its own
+    lit top row and a dark seam, grain in dashes; the frame's top edge lit 2 px, its bottom 2 px dark, the left side lit
+    and the right a step darker (the light from the top left); iron corner brackets in warm iron with lit edges and a nail;
+    an inner dark line into the well. The centre is transparent. Wear that differs per panel is laid over it as decals."""
+    sh = -1 if dark else 0
+    rp = ramp('board')
     a = np.zeros((size, size, 4), np.float32)
     ys, xs = np.mgrid[0:size, 0:size]
-    band = sl - 4                                   # the boards' width
-    edge_d = np.minimum.reduce([xs, ys, size - 1 - xs, size - 1 - ys])
-    m = edge_d < band
-    a[m, 3] = 255
-    horiz = np.minimum(ys, size - 1 - ys) <= np.minimum(xs, size - 1 - xs)
-    # grain: thin darker lines along each board, broken, period dividing the tile so the edges repeat seamlessly
-    gpos = np.where(horiz, ys, xs)
-    along = np.where(horiz, xs, ys)
+    band = sl - 4
+    ed = np.minimum.reduce([xs, ys, size - 1 - xs, size - 1 - ys])
+    a[ed < band, 3] = 255
+    top = (ys <= xs) & (ys <= size - 1 - xs) & (ys < size // 2)
+    bot = (size - 1 - ys <= xs) & (size - 1 - ys <= size - 1 - xs) & (ys >= size // 2)
+    left = (xs < ys) & (xs < size - 1 - ys)
+    right = ~(top | bot | left)
+    along = np.where(top | bot, xs, ys)
     st = np.full((size, size), 3, np.int8)
-    st[(gpos % 5 == 2) & ((along * 7 + gpos * 3) % 11 > 3)] = 2
-    st[(gpos % 5 == 0) & ((along * 5 + gpos) % 13 > 8)] = 4
-    # the board's own lit edge (top/left) and shade (bottom/right)
-    st[(edge_d == 1) & ((ys < size // 2) | (xs < size // 2)) & ((ys <= 1) | (xs <= 1))] = 4
-    st[edge_d == band - 1] = np.where((ys[edge_d == band - 1] > size // 2) | (xs[edge_d == band - 1] > size // 2), 2, 1)
-    st[(edge_d == band - 2) & ((ys < size // 2) & (xs < size // 2))] = 4
-    st[edge_d == 0] = 0                              # the outline
-    for k in range(3):                               # worn notches on the outer edge (outline steps in)
-        p = int(rng.randint(sl + 2, size - sl - 2))
-        if k == 0:
-            st[1, p:p + 3] = 0
-        elif k == 1:
-            st[p:p + 2, size - 2] = 0
-        else:
-            st[size - 2, p:p + 4] = 1
-    a[..., :3] = rp[np.clip(st, 0, 5)]
-    # the iron brackets at the corners, each with a nail
+    k = ed % 6                                        # two boards of 6 px across the band
+    st[k == 0] = 4                                    # each board's lit edge
+    st[k == 5] = 1                                    # the seam between boards
+    st[(k == 2) & ((along * 7 + ed * 3) % 9 > 5)] = 2  # grain dashes
+    st[(k == 3) & ((along * 5 + ed) % 11 > 8)] = 4
+    st[right & (st > 1)] -= 1                         # the right side a step darker
+    st[bot & (st > 1)] -= 1
+    st[top & (ed <= 2)] = 5                           # the frame's top edge lit, 2 px
+    st[left & (ed <= 1)] = 4
+    st[bot & (ed <= 2)] = 1                           # its bottom edge dark, 2 px
+    st[ed == band - 1] = 0                            # the inner line into the well
+    st[ed == 0] = 0
+    a[..., :3] = rp[np.clip(st + sh, 0, 5)]
     ri = ramp('iron')
     for (cy, cx) in ((0, 0), (0, size - sl), (size - sl, 0), (size - sl, size - sl)):
-        br = np.zeros((size, size), bool)
-        br[cy:cy + sl - 3, cx:cx + sl - 3] = True
-        ix0 = cx + (0 if cx == 0 else 3)
-        iy0 = cy + (0 if cy == 0 else 3)
-        br = (xs >= ix0) & (xs < ix0 + sl - 3) & (ys >= iy0) & (ys < iy0 + sl - 3)
-        lshape = br & ((np.abs(ys - (iy0 + (1 if cy == 0 else sl - 5))) <= 2) | (np.abs(xs - (ix0 + (1 if cx == 0 else sl - 5))) <= 2))
-        ist = np.where((ys + xs) % 2 == 0, 3, 3)
-        a[lshape, :3] = ri[3]
-        a[lshape & ((ys == iy0) | (xs == ix0)), :3] = ri[4]
-        a[lshape & ((ys == iy0 + sl - 4) | (xs == ix0 + sl - 4)), :3] = ri[1]
-        nx_, ny_ = ix0 + (2 if cx == 0 else sl - 6), iy0 + (2 if cy == 0 else sl - 6)
-        a[ny_:ny_ + 3, nx_:nx_ + 3, :3] = ri[1]
+        ix0, iy0 = cx + (1 if cx == 0 else 2), cy + (1 if cy == 0 else 2)
+        L = sl - 3
+        bx = (xs >= ix0) & (xs < ix0 + L) & (ys >= iy0) & (ys < iy0 + L)
+        armh = bx & (np.abs(ys - (iy0 + (2 if cy == 0 else L - 3))) <= 2)
+        armv = bx & (np.abs(xs - (ix0 + (2 if cx == 0 else L - 3))) <= 2)
+        br = armh | armv
+        ist = np.full((size, size), 3, np.int8)
+        e = br & ~(np.roll(br, 1, 0) & np.roll(br, -1, 0) & np.roll(br, 1, 1) & np.roll(br, -1, 1))
+        a[br, :3] = ri[3]
+        a[br & ~np.roll(br, 1, 0), :3] = ri[5]           # lit top edge of the iron
+        a[br & ~np.roll(br, 1, 1), :3] = ri[4]
+        a[br & ~np.roll(br, -1, 0), :3] = ri[1]
+        a[e & ~np.roll(br, -1, 1), :3] = ri[1]
+        nx_, ny_ = ix0 + (1 if cx == 0 else L - 4), iy0 + (1 if cy == 0 else L - 4)
+        a[ny_:ny_ + 3, nx_:nx_ + 3, :3] = ri[0]
         a[ny_, nx_, :3] = ri[5]
-        a[ny_ + 1, nx_ + 1, :3] = ri[2]
-    a[edge_d == 0, :3] = rp[0]
+    a[ed == 0, :3] = rp[0]
     return img(a)
+
+
+def decal(kind, seed=0):
+    """wear laid over a frame, placed per panel (so no two panels match): 'scuff' raw lighter wood where the stain has
+    worn off an edge; 'crack' a dark split with a lit lip; 'knot' a dark ring in the grain; 'nail' a rusted nail head; 'burn'
+    a scorched patch (a lamp stood there)"""
+    rng = _rng(seed)
+    rp, ri = ramp('board'), ramp('iron')
+    if kind == 'scuff':
+        w = 14 + rng.randint(0, 16)                  # raw wood where the stain is worn off: big enough to see at 1x
+        a = np.zeros((6, w, 4), np.float32)
+        a[1:5, 1:w - 1, :3] = rp[5]; a[1:5, 1:w - 1, 3] = 255
+        a[2:4, 3:w - 4, :3] = np.minimum(rp[5] * 1.18, 255)
+        a[0, 3:w - 4, :3] = rp[4]; a[0, 3:w - 4, 3] = 255
+        a[5, 4:w - 2, :3] = rp[1]; a[5, 4:w - 2, 3] = 255
+        return img(a)
+    if kind == 'crack':
+        L = 18 + rng.randint(0, 14)
+        a = np.zeros((5, L, 4), np.float32)
+        y = 2
+        for x in range(L):
+            if rng.rand() < .3:
+                y = int(np.clip(y + rng.choice([-1, 1]), 1, 3))
+            a[y, x, :3] = rp[0]; a[y, x, 3] = 255
+            a[y - 1, x, :3] = rp[5]; a[y - 1, x, 3] = 200
+        return img(a)
+    if kind == 'knot':
+        a = np.zeros((7, 9, 4), np.float32)
+        ys, xs = np.mgrid[0:7, 0:9]
+        d = ((xs - 4) / 4) ** 2 + ((ys - 3) / 3) ** 2
+        m = d < 1
+        a[m, :3] = rp[2]; a[m, 3] = 255
+        a[(d < .35), :3] = rp[1]
+        a[m & (ys <= 1), :3] = rp[4]
+        return img(a)
+    if kind == 'nail':
+        a = np.zeros((4, 4, 4), np.float32)
+        a[:, :, 3] = 255
+        a[..., :3] = ri[1]
+        a[1:3, 1:3, :3] = np.array([150, 82, 46])            # rust
+        a[1, 1, :3] = ri[5]
+        return img(a)
+    if kind == 'burn':
+        a = np.zeros((10, 16, 4), np.float32)
+        ys, xs = np.mgrid[0:10, 0:16]
+        d = ((xs - 8) / 8) ** 2 + ((ys - 5) / 5) ** 2
+        a[d < 1, :3] = rp[1]; a[d < 1, 3] = 230
+        a[d < .4, :3] = rp[0]
+        return img(a)
 
 
 def frame_paper(size=48, sl=16, seed=2):
@@ -127,7 +177,7 @@ def frame_paper(size=48, sl=16, seed=2):
 def button(kind='normal', w=24, h=24, sl=8):
     """a raised wooden button (normal), the same pressed in (down), a lamp-lit brass one for the main action (primary),
     a dead grey one (off); 9-slice 8"""
-    mat = {'normal': 'board', 'down': 'board', 'primary': 'amber', 'off': 'board', 'danger': 'blood'}[kind]
+    mat = {'normal': 'board', 'down': 'board', 'primary': 'amber', 'off': 'board', 'danger': 'blood', 'on': 'litwood'}[kind]
     rp = ramp(mat) * (.75 if kind == 'off' else 1)
     a = np.zeros((h, w, 4), np.float32)
     a[..., 3] = 255
@@ -138,10 +188,11 @@ def button(kind='normal', w=24, h=24, sl=8):
         st[1:3, :] = 1
         st[:, 1:3] = 1
     else:
-        st[1:3, 1:-1] = st[1:3, 1:-1] + 1                 # the lit top
-        st[1:-1, 1:2] = st[1:-1, 1:2] + 1                 # the lit left
-        st[-4:-1, 1:-1] = st[-4:-1, 1:-1] - 1            # the raised edge's shade: it stands up
-        st[-2:-1, 1:-1] = st[-2:-1, 1:-1] - 1
+        st[1:3, 1:-1] = 5 if kind != 'off' else 4         # the lit top, 2 px
+        st[1:-1, 1:2] = np.minimum(st[1:-1, 1:2] + 1, 5)  # the lit left
+        st[-4:-1, 1:-1] = 1                               # the dark bottom, 3 px: it stands up
+        st[-4, 1:-1] = 2
+        st[1:-1, -2:-1] = np.minimum(st[1:-1, -2:-1], 2)
     st = np.clip(st, 1, 5)
     st[0, :] = st[-1, :] = 0
     st[:, 0] = st[:, -1] = 0
@@ -181,7 +232,17 @@ def slot(kind='normal', w=24, h=24):
 
 # ---------------------------------------------------------------- icons, 32 px, drawn as sprites (outlined, lit top left)
 def _fin(S, lit=1):
-    S.outline(lit_step=lit)
+    """every icon the same way (r2: the kit mixed two styles): a 1 px darkest outline, and a lit rim one pixel inside it
+    on the top and left (the light's side), a step up, so a dark icon still reads on a dark panel"""
+    A = S.alpha()
+    S.outline(lit_step=None)
+    inner = A & ~nd.binary_erosion(A, structure=np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]]), border_value=0)
+    core = A & ~inner
+    rim = core & ~nd.binary_erosion(core, structure=np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]]), border_value=0)
+    up = np.zeros_like(A); up[1:] = inner[:-1]
+    lf = np.zeros_like(A); lf[:, 1:] = inner[:, :-1]
+    tl = rim & (up | lf)
+    S.st[tl] = np.minimum(S.st[tl] + 1, 5)
     return S.image()
 
 
@@ -206,7 +267,9 @@ def icon(name, size=32, state=None):
         S.put(poly(x, y, [(8, 27), (24, 27), (22, 30), (10, 30)]), 'brass', 3)
         S.put(ellipse(x, y, c, 24, 7, 4), 'brass', np.where(x < c, 4, 2))
         chim = poly(x, y, [(11, 21), (21, 21), (19, 6), (13, 6)])
-        S.put(chim, 'glass' if not on else 'amber', np.where(x < 15, 4, 3) if on else np.where(x < 15, 3, 2))
+        S.put(chim, 'amber' if on else 'brass', np.where(x < 15, 4, 3) if on else np.where(x < 15, 3, 2))
+        if not on:
+            S.put(ellipse(x, y, c, 16, 1.5, 3), 'iron', 1)      # the cold wick
         if on:
             S.put(ellipse(x, y, c, 15, 2.5, 4.5), 'amber', 5)
     elif name == 'share':                    # the share: the first of the day's harvest left on the stone at the post
@@ -285,8 +348,8 @@ def icon(name, size=32, state=None):
         S.put(poly(x, y, [(4, 20), (24, 6), (28, 11), (8, 26)]), 'wood', np.where((x + y) < 30, 5, 3))
         S.put((np.abs((y - 13) + (x - 16) * .7) < .7) & (x > 8) & (x < 24), 'wood', 2)
     elif name == 'nail':
-        S.put(poly(x, y, [(14, 8), (18, 8), (17, 27), (16, 29), (15, 27)]), 'iron', np.where(x < 16, 5, 3))
-        S.put(poly(x, y, [(10, 5), (22, 5), (22, 9), (10, 9)]), 'iron', 4)
+        S.put(poly(x, y, [(13, 8), (19, 8), (18, 27), (16, 30), (14, 27)]), 'iron', np.where(x < 16, 5, 4))
+        S.put(poly(x, y, [(9, 4), (23, 4), (23, 9), (9, 9)]), 'iron', 5)
     elif name == 'rope':
         S.put((np.abs(np.hypot(x - c, (y - c) * 1.2) - 9) < 2.4), 'rope', np.where(y < c, 5, 3))
         S.put(poly(x, y, [(22, 18), (26, 26), (23, 27), (19, 20)]), 'rope', 4)
@@ -302,6 +365,36 @@ def icon(name, size=32, state=None):
         S.put(poly(x, y, [(28, 30), (36, 30), (36, 38), (28, 38)]), 'brass', 4)
         S.put(ellipse(x, y, 32, 34, 1.2, 1.6), 'iron', 0)
     return _fin(S)
+
+
+def tiny(name):
+    """16 px labels for the meters: fear (an eye), oil (a drop), energy (a bolt), health (a heart)"""
+    S = Sprite(16, 16)
+    x, y = S.grid()
+    if name == 'eye':
+        S.put(ellipse(x, y, 8, 8, 7, 4.5), 'bone', np.where(y < 8, 5, 4))
+        S.put(ellipse(x, y, 8, 8, 2.6, 2.6), 'ink', 1)
+    elif name == 'drop':
+        S.put(ellipse(x, y, 8, 10, 4.5, 4.5) | poly(x, y, [(4, 9), (12, 9), (8, 1)]), 'amber', np.where(x < 7, 5, 4))
+    elif name == 'bolt':
+        S.put(poly(x, y, [(11, 0.5), (2.5, 9.5), (7.5, 9.5), (4.5, 15.5), (13.5, 6), (8.5, 6)]), 'amber', np.where(x < 8, 5, 4))
+    elif name == 'coin':
+        S.put(ellipse(x, y, 8, 8, 6.5, 6.5), 'brass', np.where((x - 8) + (y - 8) < -3, 5, np.where((x - 8) + (y - 8) > 4, 3, 4)))
+        S.put((np.abs(x - 8) < 1) & (np.abs(y - 8) < 3), 'brass', 2)
+    elif name == 'check':
+        S.put(((np.abs((y - 11) - (x - 6)) < 1.6) & (x > 2) & (x <= 6.5)) | ((np.abs((y - 11) + (x - 6) * 1.2) < 1.7) & (x >= 6) & (x < 14)), 'moss', 5)
+    elif name == 'search':
+        S.put(np.abs(np.hypot(x - 7, y - 7) - 4) < 1.4, 'iron', 5)
+        S.put((np.abs((x - 7) - (y - 7)) < 1.4) & (x > 10) & (x < 15), 'iron', 4)
+    elif name == 'hourglass':
+        S.put(poly(x, y, [(3, 1), (13, 1), (9, 8), (13, 15), (3, 15), (7, 8)]), 'brass', np.where(x < 7, 5, 4))
+        S.put(poly(x, y, [(5, 13.5), (11, 13.5), (8, 10)]), 'amber', 5)
+    elif name == 'arrow':
+        S.put(poly(x, y, [(1, 6), (9, 6), (9, 2), (15, 8), (9, 14), (9, 10), (1, 10)]), 'amber', np.where(y < 8, 5, 4))
+    elif name == 'heart':
+        S.put(ellipse(x, y, 5, 6, 3.6, 3.6) | ellipse(x, y, 11, 6, 3.6, 3.6) | poly(x, y, [(1.5, 7), (14.5, 7), (8, 14.5)]), 'blood', np.where(y < 7, 5, 4))
+    S.outline(lit_step=None)
+    return S.image()
 
 
 def face_crop(look='m_tee_swept'):
@@ -337,9 +430,14 @@ ICONS = ['plank', 'nail', 'rope', 'coin', 'oil', 'lamp', 'lamp_off', 'share', 'b
 def write(out):
     os.makedirs(out, exist_ok=True)
     frame_board().save(os.path.join(out, 'frame_board.png'))
+    for kd in ('scuff', 'crack', 'knot', 'nail', 'burn'):
+        for sd in range(3):
+            decal(kd, sd).save(os.path.join(out, f'w_{kd}{sd}.png'))
+    for t in ('eye', 'drop', 'bolt', 'heart', 'coin', 'check', 'search', 'hourglass', 'arrow'):
+        tiny(t).save(os.path.join(out, f't_{t}.png'))
     frame_board(dark=True, seed=3).save(os.path.join(out, 'frame_board_dark.png'))
     frame_paper().save(os.path.join(out, 'frame_paper.png'))
-    for k in ('normal', 'down', 'primary', 'off', 'danger'):
+    for k in ('normal', 'down', 'primary', 'off', 'danger', 'on'):
         button(k).save(os.path.join(out, f'btn_{k}.png'))
     for k in ('normal', 'sel', 'lock', 'bar'):
         slot(k).save(os.path.join(out, 'slot.png' if k == 'normal' else f'slot_{k}.png'))
@@ -360,6 +458,7 @@ def write(out):
     icon('chest').save(os.path.join(out, 'it_chest.png'))
     portrait_placeholder().save(os.path.join(out, 'portrait.png'))
     portrait_placeholder(96, 96).save(os.path.join(out, 'portrait_s.png'))
+    portrait_placeholder(48, 48).save(os.path.join(out, 'portrait_xs.png'))
 
 
 if __name__ == '__main__':

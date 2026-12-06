@@ -2633,3 +2633,15 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [U0] One pixel scale for the art (1 art px = 1 css px, like the 2x world), the font at whole-number scales only (20/30/40 px). Item icons stay at their own 64 px. On the phone they show at 32 css px, which is 64 device px at DPR 2, so render the phone at DPR 2.
 - [U0] In an f-string HTML body, '%' is literal: a '%%' meant for a %-formatted CSS template leaves every bar empty. Keep the CSS template and the bodies apart.
 
+### U0 round 2 (Dec 6: r1 6/10, NEW clearly beat TODAY; two blockers)
+
+- [U0 r2, critic] UI state must come from DATA, never set by hand: a recipe card's dot and its make buttons from have/need ("Need 8 boards", greyed, when short), Buy from the price against your coins, a chest's "kinds" from its contents, the toolbar from the hotbar's length. Put the data on the element (data-have, data-need, data-price) and check every state against it.
+- [U0 r2, critic] A completeness check is only true if it tests REACHABILITY on every size: on the screen, or in a scrolling list whose "more below" cue is visible. Text clipped by its container counts as missing. Capture the whole scroll too.
+- [U0 r2, critic] The active tab or option is the LIT button (light wood, dark text), not the darkest one marked only by amber text: that sinks in greyscale.
+- [U0 r2, critic] Frames and buttons need a 2 px lit top edge and a dark bottom, and boards, brackets and wear sized to show at 1x. At 1x, fine detail collapses into flat near-black boxes. Wear goes on as decals seeded per panel, never baked into the repeating 9-slice.
+- [U0 r2, critic] Stains on paper: each page its own (seeded), placed only off the text. One CSS background stamps the same ring in the same spot on every page.
+- [U0 r2, critic] Never use a map with baked small labels in the UI: render it bare and set the labels as real text at the UI's size on plates, placed so none collide or are cut by the frame. Put every legend entry on the map.
+- [U0 r2, critic] Icons: one style (outline plus a lit inner rim on the top and left), warm metal on a warm UI. Grey iron reads cold and vanishes on dark wood. Small meter labels get their own 16 px set at 1x, never a 32 px icon scaled down.
+- [U0 r2, critic] A palette PNG can shift saturated colours (purple turnips went grey-green at night). Check each quantised image against its full-colour render and keep full colour where a saturated pixel moves more than a step.
+- [U0 r2, critic] A phone HUD of four chip rows covers 30% of the screen. Two slim rows, the secondary meters folded into a chip that opens on a tap, each meter labelled with a tiny icon.
+
