@@ -899,6 +899,12 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   ordered dither; shaved skin is the skin with dark specks (`specks`). The shell's thickness is measured in the head's own
   rows (`HC.shell`), so a tipped head's brow keeps its thin layer, and a fringe's free tips can hang (`hang`). Side on,
   the hair keeps 2 px off the axe's and pick's lead path past the brow (`KEEP_W`).
+- **Batch 2 and on** (the medium and long cuts). Two to five BIG clumps (`bigput`: a crease 2 px wide along most of each
+  seam, the roots merging), each clump's own light capped at the base step (`BIG_CAP`), and ONE crescent shine across all
+  of them on the highlight step (`shine_one`, not broken at each seam), so the clumps and the crescent both read at 1x. Each
+  back is its own cut: a swept crest and a V nape, a bob's straight turned-under sides and arched hem, wavy locks with
+  S-curved seams (`split(..., wig=)`) and scalloped ends (bands across the back read as a stacked helmet), a mullet's clipped
+  sides and narrow tail. Curl masses have their pinholes and 1 px slits closed (each drew an outlined ring).
 - **Locked to the head** (`tools/art2x/hair2v.py`; LESSONS 1b). Each style is drawn ONCE per body, facing, head pitch and
   follow-through lag, on the head of the first frame with that pitch, with the head and ears under it, so its contour and
   its shadow on the forehead come out right. The sprite is every pixel that differs from the bare head, plus every pixel the
@@ -929,9 +935,22 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   direction) and never a 1 px gap. The tool swings are locked, so the hair makes way: the mohawk's crest fans out at its
   top front and back, so an overhead tool sits behind its broad top or crosses it, and its locks run up (banded across it
   read as the axe's handle); spiky's tufts from behind clear the overhead tools. `tool-meets-hair-can-fail` reads four
-  drawn cases. Per batch (`python3 hair2v.py b1 iou DIR`): `hair-silhouettes`, every pair of styles' 1x hair silhouettes
+  drawn cases. From batch 2 on (`STACK_FROM`), facing N or S a tool head and a crown feature 20 px wide or narrower
+  (`STACK_W`: an afro's dome or a lob's curtain is a mass, not a column) whose middles lie within 2 px of one column,
+  touching, also fail (`stack`: they read as one shape); the locked batch-1 styles are reported, not changed.
+  `BELOW_CHIN`: under the chin row (the bald head's lowest; a lob's curtains, wavy's ends, a mullet's tail, and batch 3's
+  long hair, tails and braids, which swing and trail a frame) a 1 px near miss passes only when it is 5 px long or less, in
+  one frame (the same near miss in the frame before or after it fails both), and not in a held key pose (`held`: the
+  wind-up, the hit, the rod's power, cast and wait, the can's pour; on screen 140 ms or more). Everything else holds there
+  too: an overlap crosses the hair or sits behind it in the right depth order, never a kiss, and a haft or club lying along a
+  lock or braid 6+ px fails wherever it is. Above the chin the rule is as strict as ever. `below-chin-can-fail` draws a 4 px
+  near miss under the chin: in one frame it passes, in two frames running it fails, in a held pose it fails. Only crown
+  features stack (the ends under the chin hang beside the body). Lying along each other also needs the hair there to run
+  along the tool (a thin rod crossing a narrow lock at an angle overlaps it in a long strip only because the rod is thin:
+  that is a crossing), and a slanted tool's few px stepping along an edge just before it crosses it are the crossing's
+  corner, not a gap. Per batch (`python3 hair2v.py b1 iou DIR`): `hair-silhouettes`, every pair of styles' 1x hair silhouettes
   in every facing and body, IoU at most 0.85, and tighter where a group read alike one way (`IOU_TIGHT`: crop, swept and
-  side part facing S, 0.75), with the greyscale sheet. The judge sheet per style: both
+  side part facing S, 0.75; curly and afro, bob and lob, wavy and lob, the same), with the greyscale sheet. The judge sheet per style: both
   bodies, S W N E, the idle, a walk and a run frame, the axe's wind-up and hit, and sit, stacked as the game stacks them;
   then five dyes on the idle.
 

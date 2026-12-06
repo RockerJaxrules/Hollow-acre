@@ -315,8 +315,10 @@ FEATURE = 4   # px past the bald head's outline from which hair is a crown featu
 # the round-1 sample's hair the tool rounds were judged on
 PAR_N, PAR_DEG = 6, 25   # a tool and a crown feature overlapping along each other: at most PAR_N px within PAR_DEG degrees (b1 r2
 # critic: from behind the axe's haft stood along the mohawk's crest, so the crest read as its handle)
-def parallel(comp, tool):
-    """the overlap is a strip PAR_N+ px long, three times as long as it is wide, lying within PAR_DEG of the tool's own long axis"""
+def parallel(comp, tool, hair=None):
+    """the overlap is a strip PAR_N+ px long, three times as long as it is wide, lying within PAR_DEG of the tool's own long axis;
+    and, given the hair, the hair round it (8 px) runs that way too where it is long and narrow (a haft along a crest, a club along a
+    lock), not a thin tool crossing a lock at an angle, whose overlap is long only because the tool is thin"""
     from scipy import ndimage as ndi
     ys, xs = np.nonzero(comp)
     if len(ys) < PAR_N: return False
@@ -330,10 +332,18 @@ def parallel(comp, tool):
     if len(ty) < 6: return False
     wt, vt = axis(ty, tx)
     if wt[0] > 0 and math.sqrt(wt[1] / wt[0]) < 2.0: return False
-    return math.degrees(math.acos(min(1.0, abs(v[0] * vt[0] + v[1] * vt[1])))) < PAR_DEG
+    if math.degrees(math.acos(min(1.0, abs(v[0] * vt[0] + v[1] * vt[1])))) >= PAR_DEG: return False
+    if hair is not None:
+        K8 = np.ones((3, 3), bool); loc = hair & ndi.binary_dilation(comp, structure=K8, iterations=8)
+        hy, hx = np.nonzero(loc)
+        if len(hy) >= 6:
+            wh, vh = axis(hy, hx)
+            if wh[0] > 0 and math.sqrt(wh[1] / wh[0]) >= 2.0 and math.degrees(math.acos(min(1.0, abs(vh[0] * vt[0] + vh[1] * vt[1])))) >= PAR_DEG:
+                return False   # (the hair there is a lock running across the tool: a crossing)
+    return True
 
 MEET_DBG = None   # (a list: meet_frame adds each place it judged, (mask, kind), for the debug views)
-def meet_frame(fac, tool, player, head, hm):
+def meet_frame(fac, tool, player, head, hm, detail=False):
     """one frame's meetings of the tool and the hair's crown features (hair FEATURE+ px past the bald outline), as the game stacks
     them: [(px, kind)]. An overlap is judged as a whole: a crossing (the part behind showing on two opposite sides of the part in
     front), the part behind leaving the front's broad edge, or wholly hidden; else a kiss. Apart from overlaps, 1 px of
@@ -349,31 +359,81 @@ def meet_frame(fac, tool, player, head, hm):
     O = hidden & near(tall, 1)
     if fac != 'N':   # (the tool in front: the hair under it judged whole, the part of it that stands past the head with the rest)
         lab0, k0 = ndi.label(hidden, structure=K8); keep = set(np.unique(lab0[O])) - {0}; O = np.isin(lab0, list(keep))
-    lab, k = ndi.label(O, structure=K8); used = np.zeros((H, W), bool)
+    lab, k = ndi.label(O, structure=K8); used = np.zeros((H, W), bool); okov = np.zeros((H, W), bool)
     for j in range(1, k + 1):
         comp = lab == j
         if comp.sum() < 2: continue
         kind = meet_kind(front, back, comp, np.ones((H, W), bool)); used |= near(comp, 2)
-        if kind != 'kiss' and parallel(comp, tool): kind = 'kiss'   # (lying along each other: the crest read as the axe's handle)
+        if kind != 'kiss' and parallel(comp, tool, tall): kind = 'kiss'   # (lying along each other: the crest read as the axe's handle)
         if (ndi.binary_dilation(comp, structure=K8) & vis & (tall if fac != 'N' else True)).sum() < 2: kind = 'hidden'   # (the part behind
         # wholly hidden there: a feature behind the tool, or a tool behind the hair, with nothing of it meeting the other's edge)
         if MEET_DBG is not None: MEET_DBG.append((comp, kind))
-        if kind == 'kiss': out.append((int(comp.sum()), 'kiss'))
+        if kind != 'kiss': okov |= comp
+        if kind == 'kiss': out.append((int(comp.sum()), 'kiss', _box(comp), False, 0) if detail else (int(comp.sum()), 'kiss'))
     # near misses and tangents, away from any overlap (where the part behind leaves from under the part in front, its corner with
     # the front's edge is no gap): a 1 px gap of anything but the two between them, or the two touching edge to edge
-    hid = near(hidden, 2); bg = ~front & ~back; n1 = lambda m: ndi.binary_dilation(m, structure=K8)
+    hid = near(hidden, 2) | near(okov, 4); bg = ~front & ~back; n1 = lambda m: ndi.binary_dilation(m, structure=K8)   # (a slanted tool's
+    # approach to a crossing steps along the edge it crosses for a few px: no gap, it is the crossing's corner)
     c4 = np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], bool)
     miss = ((bg & n1(vis) & n1(front)) | (vis & ndi.binary_dilation(front, structure=c4))) & n1(ext) & ~hid
-    lab, k = ndi.label(n1(miss), structure=K8)
+    lab, k = ndi.label(n1(miss), structure=K8); chin = np.nonzero(head.any(1))[0].max() if head.any() else H
     for j in range(1, k + 1):
         comp = (lab == j) & miss
         if comp.sum() >= 2:
-            out.append((int(comp.sum()), 'miss'))
+            b = _box(comp); c4n = lambda m: ndi.binary_dilation(m, structure=c4)
+            L = int((comp & ((c4n(vis) & c4n(front)) | front | vis)).sum())   # (its length: the gap px square on to both, or the px touching:
+            # not the diagonal corners at its ends)
+            out.append((int(comp.sum()), 'miss', b, b[0] >= chin, L) if detail else (int(comp.sum()), 'miss'))   # (below: wholly at or
+            # under the chin row, the bald head's lowest)
             if MEET_DBG is not None: MEET_DBG.append((comp, 'miss'))
     return out
 
+def _box(m):
+    ys, xs = np.nonzero(m); return (int(ys.min()), int(xs.min()), int(ys.max()), int(xs.max()))
+
+# BELOW_CHIN (the owner's rule is "never clip"; a 1 px gap is no clip, but a kiss held still reads as contact): under the chin row (a
+# lob's curtains, wavy's ends, a mullet's tail, long hair, tails and braids, which swing and trail a frame) a 1 px near miss passes
+# when it is BELOW_CHIN px long or less, in one frame only (the same near miss in the frame before or after it fails both) and not
+# in a held key pose (the wind-up, the hit, the rod's power, cast and wait, the can's pour: on screen 140 ms or more). Overlaps
+# there are judged as above the chin: a crossing or behind, never a kiss, and never lying along each other.
+BELOW_CHIN = 5
+def held(c, i):
+    """a key pose the clip holds on screen: the wind-up and the hit, the rod's power, cast and wait, the can's pour (140 ms or more)"""
+    k = pl2x.CLIPS[c]; return k['ms'][i] >= 140 or i == k.get('hit') or (c in ('axe', 'pick', 'hoe') and i == 2)
+
+def below_chin(det, held_fn=held, near=3):
+    """det: {(clip, fac, i): [(px, kind, box, below, length)]} -> (the same with the near misses BELOW_CHIN lets pass taken out, how many)"""
+    close = lambda a, b: a[0] - near <= b[2] and b[0] - near <= a[2] and a[1] - near <= b[3] and b[1] - near <= a[3]
+    out, cleared = {}, 0
+    for (c, fac, i), got in det.items():
+        keep = []
+        for g in got:
+            px, kind, box, below, L = g
+            if kind == 'miss' and below and L <= BELOW_CHIN and not held_fn(c, i) and not any(
+                    g2[1] == 'miss' and g2[2] is not None and close(box, g2[2]) for j in (i - 1, i + 1) for g2 in det.get((c, fac, j), [])):
+                cleared += 1; continue
+            keep.append(g)
+        out[(c, fac, i)] = keep
+    return out, cleared
+
+def below_chin_selftest():
+    """BELOW_CHIN on drawn cases: a lock hanging under the chin, a tool 1 px off it for 4 px: in one frame it passes; the same in two
+    frames running fails both; in a held pose it fails"""
+    head = np.zeros((H, W), bool); head[10:40, 30:60] = True
+    hm = head.copy(); hm[8:10, 30:60] = True; hm[40:62, 30:38] = True   # (a lock hanging 22 px under the chin)
+    tool = np.zeros((H, W), bool); tool[50:54, 39:41] = True   # (4 px beside it, 1 px off)
+    g = meet_frame('S', tool, np.zeros((H, W), bool), head, hm, detail=True)
+    one, c1 = below_chin({('rod', 'S', 4): g, ('rod', 'S', 5): []}, held_fn=lambda c, i: False)
+    two, c2 = below_chin({('rod', 'S', 4): g, ('rod', 'S', 5): g}, held_fn=lambda c, i: False)
+    hld, c3 = below_chin({('rod', 'S', 6): g}, held_fn=lambda c, i: True)
+    got = ['pass' if not one[('rod', 'S', 4)] else 'fail', 'fail' if two[('rod', 'S', 4)] and two[('rod', 'S', 5)] else 'pass',
+           'fail' if hld[('rod', 'S', 6)] else 'pass']
+    return (bool(g) and got == ['pass', 'fail', 'fail']), (f'a {g[0][4]} px near miss, ' if g else 'no near miss drawn, ') + ', '.join(got)
+
 STACK_TOL = 2   # px: a tool head and a crown feature whose middles are this near one column, touching, stack into one shape (b1 r3: the
 # axe head sat dead centre on the mohawk's fan and read as one column)
+STACK_W = 20   # px: a crown feature this wide or narrower can stack into a column with a tool head (a crest's fan, a knot, a bun);
+# a wider mass (an afro's dome, a lob's curtain) cannot: the head sits on it or crosses it, it does not extend it
 STACK_FROM = set(hairs2.BATCHES['b2'] + hairs2.BATCHES['b3'])   # (the rule holds from batch 2 on; the locked batch-1 styles are reported, not changed)
 def stacks(fac, thead, hm, head):
     """facing N or S: each crown feature (hair FEATURE+ px past the bald outline) that a visible tool head touches, their middles
@@ -382,13 +442,16 @@ def stacks(fac, thead, hm, head):
     if fac not in ('N', 'S') or not thead.any(): return []
     K8 = np.ones((3, 3), bool)
     tall = hm & ~ndi.binary_dilation(head, structure=K8, iterations=FEATURE)
-    lab, k = ndi.label(tall, structure=K8); out = []
+    lab, k = ndi.label(tall, structure=K8); out = []; chin = np.nonzero(head.any(1))[0].max()
     for j in range(1, k + 1):
         comp = lab == j
         if comp.sum() < 4: continue
+        if np.nonzero(comp)[0].min() >= chin - FEATURE: continue   # (a crown feature stacks: the ends under the chin hang beside the body)
+        if comp.any(0).sum() > STACK_W: continue   # (a mass wider than a column: an afro's dome, a lob's curtain)
         near = thead & ndi.binary_dilation(comp, structure=K8, iterations=2)
         if not near.any(): continue
-        hx = np.nonzero(thead & ndi.binary_dilation(comp, structure=K8, iterations=8))[1].mean(); fx = np.nonzero(comp)[1].mean()
+        hn = thead & ndi.binary_dilation(comp, structure=K8, iterations=8)
+        hx = np.nonzero(hn)[1].mean(); fx = np.nonzero(comp)[1].mean()
         if abs(hx - fx) <= STACK_TOL: out.append(int(comp.sum()))
     return out
 
@@ -396,18 +459,22 @@ def meet(style, body, clips=TOOL_CLIPS, stack=None):
     """the tool and the hair standing past the bald head's outline (a crest, spikes, volume), as the game stacks them, in every
     frame of the tool clips, all facings: where they overlap it must be a crossing (the part behind showing on two opposite sides
     of the part in front) or the part behind leaving a broad edge of it, never a kiss (a tool resting on a hair tip, or running
-    along a hair edge with the part behind on one side); where they don't, 2+ px of background between them:
-    (frames checked, [frames with a kiss or a near miss: px])"""
-    fr = frames(body); tf = tool_frames(body); ref = pitch_ref(body); bad = []; n = 0
+    along a hair edge with the part behind on one side); where they don't, 2+ px of background between them, under the chin
+    as BELOW_CHIN allows: (frames checked, [frames with a kiss or a near miss: px]); MEET_CLEARED[(style, body)] counts the near
+    misses BELOW_CHIN let pass"""
+    fr = frames(body); tf = tool_frames(body); ref = pitch_ref(body); det = {}; n = 0
     for (c, fac, i), t in tf.items():
         if c not in clips: continue
         F = fr[(c, fac, i)]; sp = sprite(style, body, ref[(fac, F.pitch)], F.lag[:2])
         hm = hair_mask(sp, F, ends_of(style, sp, F, prev_of(body, c, fac, i))); n += 1
-        got = meet_frame(fac, t['tool'], t['player'], t['head'], hm)
+        got = meet_frame(fac, t['tool'], t['player'], t['head'], hm, detail=True)
         if stack if stack is not None else style in STACK_FROM:
-            got += [(px, 'stack') for px in stacks(fac, t['thead'], hm, t['head'])]
-        if got: bad.append(f'{c} {fac}{i}: ' + ', '.join(f'{k} {px} px' for px, k in got))
+            got += [(px, 'stack', None, False, 0) for px in stacks(fac, t['thead'], hm, t['head'])]
+        det[(c, fac, i)] = got
+    det, MEET_CLEARED[(style, body)] = below_chin(det)
+    bad = [f'{c} {fac}{i}: ' + ', '.join(f'{k} {px} px' for px, k, *_ in got) for (c, fac, i), got in det.items() if got]
     return n, bad
+MEET_CLEARED = {}
 
 def sil(style, body, fac):
     """the style's hair at 1x on the idle (each 2x2 block hair where 2+ of its pixels are), the bald head and ears at 1x"""
@@ -537,10 +604,15 @@ def main(styles, judge=None):
                 lines.append(f'{"PASS" if wp > 0 else "FAIL"} hair-drift-can-fail {st} {body}: a planted 1 px shift on walk S2 measures {wp} px (want 1+)')
                 nm, bm = meet(st, body)
                 lines.append(f'{"PASS" if not bm else "FAIL"} tool-meets-hair {st} {body}: ' + (f'{len(bm)} of {nm} tool frames with a kiss ({", ".join(bm[:4])})' if bm else
-                             f'{nm} tool frames ({", ".join(TOOL_CLIPS)}), all facings: where a tool meets a crown feature (hair {FEATURE + 1}+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap'))
+                             f'{nm} tool frames ({", ".join(TOOL_CLIPS)}), all facings: where a tool meets a crown feature (hair {FEATURE + 1}+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap')
+                             + (f'; {MEET_CLEARED[(st, body)]} near miss(es) under the chin let pass by BELOW_CHIN (one frame, {BELOW_CHIN} px or less, not held)' if MEET_CLEARED.get((st, body)) else '')
+                             + (f'; stacking (STACK_W {STACK_W} px) checked' if st in STACK_FROM else ''))
         if judge:
             ok, info = meet_selftest()
             lines.append(f'{"PASS" if ok else "FAIL"} tool-meets-hair-can-fail: drawn cases read {info} (want kiss, cross, behind, kiss)')
+            ok, info = below_chin_selftest()
+            lines.append(f'{"PASS" if ok else "FAIL"} below-chin-can-fail: a lock under the chin, a tool 1 px off it: {info} (want one frame pass, '
+                         f'two frames running fail, a held pose fail)')
         if judge:
             os.makedirs(judge, exist_ok=True)
             style_sheet(st, lines).save(os.path.join(judge, f'hair_{st}.png'))
