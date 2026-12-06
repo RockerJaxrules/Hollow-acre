@@ -295,6 +295,25 @@ def meet_kind(front, back, hidden, win):
 FEATURE = 4   # px past the bald head's outline from which hair is a crown feature (a crest, spikes, a flick, a knot, a bun, the afro's
 # mass): the tool must cross it or keep 2 px off it. Nearer, it is the head's own volume (every cut's crown), which the tool met as it met
 # the round-1 sample's hair the tool rounds were judged on
+PAR_N, PAR_DEG = 6, 25   # a tool and a crown feature overlapping along each other: at most PAR_N px within PAR_DEG degrees (b1 r2
+# critic: from behind the axe's haft stood along the mohawk's crest, so the crest read as its handle)
+def parallel(comp, tool):
+    """the overlap is a strip PAR_N+ px long, three times as long as it is wide, lying within PAR_DEG of the tool's own direction there"""
+    from scipy import ndimage as ndi
+    ys, xs = np.nonzero(comp)
+    if len(ys) < PAR_N: return False
+    def axis(yy, xx):
+        cv = np.cov(np.vstack([xx, yy]).astype(float)); w, v = np.linalg.eigh(cv); return w, v[:, 1]
+    w, v = axis(ys, xs)
+    if w[1] <= 0 or w[0] > 0 and math.sqrt(w[1] / w[0]) < 3.0: return False
+    pr = (xs - xs.mean()) * v[0] + (ys - ys.mean()) * v[1]
+    if pr.max() - pr.min() + 1 < PAR_N: return False
+    near = tool & ndi.binary_dilation(comp, structure=np.ones((3, 3), bool), iterations=4)
+    ty, tx = np.nonzero(near)
+    if len(ty) < 6: return False
+    wt, vt = axis(ty, tx)
+    return math.degrees(math.acos(min(1.0, abs(v[0] * vt[0] + v[1] * vt[1])))) < PAR_DEG
+
 MEET_DBG = None   # (a list: meet_frame adds each place it judged, (mask, kind), for the debug views)
 def meet_frame(fac, tool, player, head, hm):
     """one frame's meetings of the tool and the hair's crown features (hair FEATURE+ px past the bald outline), as the game stacks
@@ -317,8 +336,9 @@ def meet_frame(fac, tool, player, head, hm):
         comp = lab == j
         if comp.sum() < 2: continue
         kind = meet_kind(front, back, comp, np.ones((H, W), bool)); used |= near(comp, 2)
-        if fac != 'N' and (ndi.binary_dilation(comp, structure=K8) & vis & tall).sum() < 2: kind = 'hidden'   # (the feature wholly behind
-        # the tool: nothing of it meets the tool's edge)
+        if kind != 'kiss' and parallel(comp, tool): kind = 'kiss'   # (lying along each other: the crest read as the axe's handle)
+        if (ndi.binary_dilation(comp, structure=K8) & vis & (tall if fac != 'N' else True)).sum() < 2: kind = 'hidden'   # (the part behind
+        # wholly hidden there: a feature behind the tool, or a tool behind the hair, with nothing of it meeting the other's edge)
         if MEET_DBG is not None: MEET_DBG.append((comp, kind))
         if kind == 'kiss': out.append((int(comp.sum()), 'kiss'))
     # near misses and tangents, away from any overlap (where the part behind leaves from under the part in front, its corner with
@@ -360,6 +380,7 @@ def sil(style, body, fac):
     one = lambda m: m[:H // 2 * 2, :W // 2 * 2].reshape(H // 2, 2, W // 2, 2).sum((1, 3)) >= 2
     return one(hm), one(hd)
 
+IOU_TIGHT = {'S': (('crop', 'short', 'sidepart'), 0.75)}   # (b1 r2 critic: front on the three close cuts merged into one dome at 0.82)
 IOU_MAX = 0.85   # two styles' 1x hair silhouettes in one facing may share at most this much (intersection over union)
 def iou_table(styles, bodies=('m', 'f')):
     """every pair of styles, in every facing and body: the 1x hair silhouettes' IoU. -> {(a, b): {(body, fac): iou}}"""
@@ -505,6 +526,11 @@ def iou_report(styles, judge):
     setup(); t = iou_table(styles); lines = []
     worst = sorted(((max(v.values()), a, b, max(v, key=v.get)) for (a, b), v in t.items()), reverse=True)
     bad = [x for x in worst if x[0] > IOU_MAX]
+    for fac, (group, lim) in IOU_TIGHT.items():   # (a tighter limit facing one way for a group that read alike there)
+        for (a, b), v in t.items():
+            if a in group and b in group:
+                w = max(x for (bd, f), x in v.items() if f == fac)
+                lines.append(f'{"PASS" if w <= lim else "FAIL"} hair-silhouettes-{fac} {a}-{b}: facing {fac} IoU at most {w:.2f} (want {lim} or less)')
     lines.append(f'{"PASS" if not bad else "FAIL"} hair-silhouettes: {len(worst)} pairs x 8 (both bodies, S W N E), the 1x hair silhouettes\' IoU at most '
                  f'{worst[0][0]:.2f} ({worst[0][1]}-{worst[0][2]}, {worst[0][3][0]} {worst[0][3][1]}; want {IOU_MAX} or less)' + (f'; over it: ' + ', '.join(f'{a}-{b} {w:.2f}' for w, a, b, _ in bad[:6]) if bad else ''))
     lines += [f'  {w:.2f} {a}-{b} ({k[0]} {k[1]})' for w, a, b, k in worst[:12]]

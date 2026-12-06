@@ -924,10 +924,13 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   N): where a tool meets a crown feature (hair 5+ px past the bald outline: a crest, spikes, a flick, a knot, a bun), they
   cross (the part behind shows on two opposite sides of the part in front), the part behind leaves the front's broad edge,
   or the feature is wholly hidden; never a kiss (a tool resting on a tip, or running along an edge with the part behind on
-  one side) and never a 1 px gap. The tool swings are locked, so the hair makes way: the mohawk's crest is narrow seen
-  front and back, spiky's tufts from behind clear the overhead tools but one tall one they cross. `tool-meets-hair-can-fail`
-  reads four drawn cases. Per batch (`python3 hair2v.py b1 iou DIR`): `hair-silhouettes`, every pair of styles' 1x hair
-  silhouettes in every facing and body, IoU at most 0.85, with the greyscale sheet. The judge sheet per style: both
+  one side, or lying along each other: an overlap 6+ px long, three times as long as wide, within 25 degrees of the tool's
+  direction) and never a 1 px gap. The tool swings are locked, so the hair makes way: the mohawk's crest fans out at its
+  top front and back, so an overhead tool sits behind its broad top or crosses it, and its locks run up (banded across it
+  read as the axe's handle); spiky's tufts from behind clear the overhead tools. `tool-meets-hair-can-fail` reads four
+  drawn cases. Per batch (`python3 hair2v.py b1 iou DIR`): `hair-silhouettes`, every pair of styles' 1x hair silhouettes
+  in every facing and body, IoU at most 0.85, and tighter where a group read alike one way (`IOU_TIGHT`: crop, swept and
+  side part facing S, 0.75), with the greyscale sheet. The judge sheet per style: both
   bodies, S W N E, the idle, a walk and a run frame, the axe's wind-up and hit, and sit, stacked as the game stacks them;
   then five dyes on the idle.
 
