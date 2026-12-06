@@ -145,3 +145,7 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
 - Co-op "Sell" lesson (idiot bot #11): the lesson completes when the host's crop is shipped by anyone on the farm.
 - Game Jolt auto-update (owner, Dec 5): "Game Jolt is slowing it down, do the Game Jolt stuff at the end after
   everything." Moved to the very end of the rebuild.
+- Trees (owner, Dec 6): "All trees should not have a hole in them and look identical, you realize that, right."
+  Rule: knotholes are rare (at most about 1 in 6, never neighbours), and no two trees look identical. Each tree is
+  built from parts seeded by its world position (crown, trunk, lean, fork side, limbs, bark, a small hue shift).
+  Checks enforce it. The same no-stamping rule applies to bushes, rocks, crops and grass.
