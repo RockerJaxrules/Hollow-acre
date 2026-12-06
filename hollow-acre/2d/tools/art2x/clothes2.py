@@ -52,7 +52,7 @@ def setup():
         CAP[m] = 4          # cloth stops at the light step (STANDARD 3); the highlight key is left to hair, metal and glass
         X2.MINCL[m] = 5     # big clean shapes (no speckle that would flicker frame to frame)
     S.OUTLINE_COLS.update(X2.hx(RAMPS[m][0]) for m in MATS)
-    S.BODY_OCC = tuple(S.BODY_OCC) + ('skirt', 'hood', 'scarf_wrap', 'scarf_knot', 'scarf_front', 'scarf_back', 'scarf_over')   # (this process:
+    S.BODY_OCC = tuple(S.BODY_OCC) + ('skirt', 'hood', 'scarf_wrap', 'scarf_knot', 'scarf_front', 'scarf_back', 'scarf_end', 'scarf_over')   # (this process:
     # the arm check counts what lies on the body as body, as the torso)
     _SET.append(1)
 
@@ -111,7 +111,11 @@ def hood_front(F, back):
         # from the front the hood lies behind the neck: a thick roll round it between the jaw and the shoulders (the neck and the
         # head drawn over it)
         m = ell_mask(cx, 73.2 + cdy, rw, 4.6) & ~ell_mask(cx, 72.4 + cdy, rw - 4.2, 2.6)
-        F.add('hood', m, 'c2_top', n_ell(cx - 1.5, 71.5 + cdy, rw, 6.0, 0.7), 29, contour=2)
+        # the opening's lining, cream, along the roll's inner edge (its upper half, facing up at us), and the roll's outer top
+        # edge lit: at night both part it from the hair
+        lin = m & ell_mask(cx, 72.4 + cdy, rw - 2.6, 4.0) & (PY < 73.6 + cdy)
+        pat = np.where(lit_top(m) & ~lin & (PY < 72.6 + cdy), 1, 0)
+        F.add('hood', m, mat_split([(lin, 'c2_top2')], 'c2_top'), n_ell(cx - 1.5, 71.5 + cdy, rw, 6.0, 0.7), 29, contour=2, pattern=pat)
     else:
         # from behind it hangs on the upper back: a rounded pouch from shoulder blade to shoulder blade, its rim (the opening)
         # a darker band across its top under the head, a seam down its middle
@@ -119,21 +123,32 @@ def hood_front(F, back):
         pts = [(cx - rw + 0.6, top + 1.2), (cx - rw + 1.6, top + 6.0), (cx - 6.4, bot - 4.0), (cx - 2.4, bot - 0.6), (cx, bot),
                (cx + 2.4, bot - 0.6), (cx + 6.4, bot - 4.0), (cx + rw - 1.6, top + 6.0), (cx + rw - 0.6, top + 1.2), (cx, top - 0.6)]
         m = poly_mask(pts)
-        pat = np.where(m & (PY < top + 3.2) & ~ell_mask(cx, top + 6.5, rw - 3.0, 4.4), -1, 0)   # the rim's inside, in shadow
+        lin = m & (PY < top + 3.2) & ~ell_mask(cx, top + 6.5, rw - 3.0, 4.4)   # the opening's inside: its cream lining, in shadow
+        pat = np.where(lin, -1, 0)
         pat[cap_mask((cx + 0.2, top + 3.4), (cx + 0.2, bot - 1.4), 0.5) & m] -= 1                 # the seam
-        F.add('hood', m, 'c2_top', n_ell(cx - 3.0, top + 4.0, rw + 2.0, 12.0, 0.75), 41.5, contour=2, pattern=pat)
+        rim = m & ~lin & shift(lin, 0, 1) & ~shift(lin, 0, 2)   # the rim's lit edge under the lining
+        pat[rim] = 1
+        F.add('hood', m, mat_split([(lin, 'c2_top2')], 'c2_top'), n_ell(cx - 3.0, top + 4.0, rw + 2.0, 12.0, 0.75), 41.5, contour=2, pattern=pat)
 
 def hood_side(F):
     lag = F.lag[2]
     # a rounded lump at the nape and the upper back, standing 2-3 px off the back (behind the head)
-    pts = [(50.2, 70.0), (54.2, 69.2), (55.4, 70.6), (55.6, 72.2), (54.4, 74.0), (54.4, 79.0), (53.8, 84.4 + lag), (52.6, 84.6 + lag),
-           (51.8, 79.0), (51.0, 75.0)]   # (it stands off the nape only above the shoulders: the strike's club passes behind the back there)
+    # (round 2: with the tool split in, it stands well past the back's outline, a full hood bunched behind the neck; a tool the rig
+    # draws behind the torso goes to the back part, under it, as the rig sorts it)
+    pts = [(49.8, 69.8), (53.6, 67.8), (57.6, 68.2), (60.4, 70.2), (61.4, 73.2), (60.8, 76.8), (59.0, 80.4), (56.6, 83.6 + lag),
+           (54.2, 85.4 + lag), (52.6, 85.2 + lag), (51.8, 79.0), (51.0, 75.0)]
     m = poly_mask(F.PT(pts))
-    rim = poly_mask(F.PT([(50.2, 70.0), (54.2, 69.2), (56.0, 70.4), (53.4, 71.8), (51.0, 72.6)]))
-    pat = np.where(rim & m, -1, 0)
-    pat[cap_mask(F.T(53.6, 76.0), F.T(53.2, 83.6 + lag), 0.5) & m] -= 1   # its edge on the back
-    c = F.T(55.2, 75.0)
-    F.add('hood', m, 'c2_top', n_ell(c[0] - (0.8 if not F.mir else -0.8), c[1], 4.6, 8.0, 0.8), 41.5, contour=2, pattern=pat)
+    # (it yields to the far arm raised behind the back, as the strike's wind-up does: hidden part way, the arm check read its hand cut
+    # off from the arm) and to a tool the game stacks over the layer
+    m &= ~parts_mask(F, lambda n: n in ('arm_far', 'hand_far')) & ~(front_tools(F) & ~part(F, 'torso')[0].mask)
+    # the opening at the nape: its cream lining, in shadow, and the lit rim round its top edge (at night both part it from the hair)
+    lin = poly_mask(F.PT([(49.8, 69.8), (53.4, 68.6), (56.6, 69.4), (54.0, 71.2), (51.0, 72.4)])) & m
+    pat = np.where(lin, -1, 0)
+    pat[lit_top(m) & ~lin] = 1
+    pat[cap_mask(F.T(53.8, 76.0), F.T(53.4, 83.6 + lag), 0.5) & m] -= 1   # where it leaves the back, a fold
+    pat[cap_mask(F.T(58.6, 72.6), F.T(56.4, 80.6), 0.5) & m & (pat == 0)] = -1   # its far side turning away
+    c = F.T(57.0, 74.0)
+    F.add('hood', m, mat_split([(lin, 'c2_top2')], 'c2_top'), n_ell(c[0] - (1.2 if not F.mir else -1.2), c[1], 5.6, 8.6, 0.8), 41.5, contour=2, pattern=pat)
 
 def cuffs(F):
     """each sleeve's last 2.4 px a ribbed band, a step darker"""
@@ -177,9 +192,37 @@ def hoodie_dress(F):
             cords = np.zeros((H, W), bool); tips = np.zeros((H, W), bool)
             for sg, ln in ((-1, 7.0), (1, 6.0)):
                 x0 = cx + sg * 2.4; y0 = 78.0 + cdy
-                cords |= cap_mask((x0, y0), (x0 + sg * 0.4, y0 + ln), 0.5) & tor.mask
-                tips |= cap_mask((x0 + sg * 0.4, y0 + ln - 1.0), (x0 + sg * 0.4, y0 + ln), 0.5) & tor.mask
-            remat(tor, [(cords, 'c2_top2')]); addpat(tor, np.where(tips, -1, np.where(cords, 1, 0)))
+                cords |= cap_mask((x0, y0), (x0 + sg * 0.4, y0 + ln), 0.5)
+                tips |= cap_mask((x0 + sg * 0.4, y0 + ln - 1.0), (x0 + sg * 0.4, y0 + ln), 0.5)
+            put_cords(F, cords, tips)
+    if F.side and not back:
+        # side on one cord hangs from the neckline down the chest's front (over her bust), ending in its darker tip
+        cords = cap_mask(F.T(43.8, 76.4), F.T(43.0 if F.body == 'm' else 42.2, 82.6), 0.5)
+        tips = cap_mask(F.T(43.1 if F.body == 'm' else 42.3, 81.6), F.T(43.0 if F.body == 'm' else 42.2, 82.6), 0.5)
+        put_cords(F, cords, tips)
+
+def front_tools(F, grow=1):
+    """the tool pixels the game may stack over a layer: a tool part the rig draws in front of the torso, or lying over the body
+    (the split's front part), grown by `grow` px. What a garment adds past the body yields to them, so the stack and the rig agree"""
+    tz = min([p.z for p in F.parts if p.name == 'torso'] or [40])
+    body = parts_mask(F, lambda n: n not in S.TOOL_PARTS and n not in GARMENT_PARTS)
+    out = np.zeros((H, W), bool)
+    for p in F.parts:
+        if p.name in S.TOOL_PARTS: out |= p.mask & ((p.z >= tz) | body)
+    return ndi.binary_dilation(out, iterations=grow) if grow and out.any() else out
+GARMENT_PARTS = ('skirt', 'hood', 'scarf_wrap', 'scarf_knot', 'scarf_front', 'scarf_back', 'scarf_end', 'scarf_over')
+
+def lit_top(m):
+    """the row just under a shape's top outline (the outline drawn on its own top row): its lit edge"""
+    top = m & ~shift(m, 0, 1)
+    return m & shift(top, 0, 1) & ~top
+
+def put_cords(F, cords, tips):
+    """the drawstrings in the trim colour over the torso and the bust (on her the bust is drawn over the torso: under it they hid)"""
+    for p in part(F, 'torso') + part(F, 'bust'):
+        c_, t_ = cords & p.mask, tips & p.mask
+        if not c_.any(): continue
+        remat(p, [(c_, 'c2_top2')]); addpat(p, np.where(t_, -1, np.where(c_, 1, 0)))
 
 # ---- the crop top (round 1's scoop, a ribbed hem, the midriff bare to the waist)
 def crop_outfit(b):
@@ -190,7 +233,7 @@ def crop_dress(F):
     F.stamps = [st for st in F.stamps if not (st[3] == [list(".2"), list(".2"), list("2.")])]
 
 # ---- the low-cut top: a fitted top tucked in at the waist, cap sleeves, a deep scoop trimmed with a narrow band; the cleavage
-# option one gentle 1 px line, about 4 px long, in the skin's shadow step (the round-1 line's step), never dark, never forked
+# option one gentle 1 px line, about 4 px long, in the skin's mid step (SKIN_MID: v2 step 2), never dark, never forked
 def lowcut_outfit(b):
     return dict(top='c2_top', kind='crop', hem=96.6, sleeve=0.26, bust_w=0.75)
 
@@ -214,6 +257,11 @@ def lowcut_dress(F, cleavage=False):
         trim = ndi.binary_dilation(nk, iterations=1) & ~nk & tor.mask
         addpat(tor, np.where(trim, -1, 0))
         # (the crop kind's midriff rule ends the top at its hem: here the hem is the waist, so nothing is bared below the bust)
+        # round 2 (STANDARD 10b, folds): from under the arm down to the tuck at the waist, a shaded fold and a lit one before it
+        fd = np.zeros((H, W), int)
+        fd[cap_mask(F.T(48.4, 83.6), F.T(47.2, 93.6), 0.5)] = -1
+        fd[cap_mask(F.T(45.8, 86.4), F.T(45.0, 93.4), 0.5)] = 1
+        addpat(tor, np.where(tor.mask & ~nk & ~trim, fd, 0))
     elif F.fac == 'S':
         nk = lowcut_neck_front(F)
         # the crop kind's own scoop is shallower: everything inside this one is skin, on the torso and over the bust's top
@@ -226,13 +274,20 @@ def lowcut_dress(F, cleavage=False):
         knot = ell_mask(cx - 0.5, lo + 1.0, 3.2, 2.6) & ~nk
         addpat(tor, np.where(trim & tor.mask, -1, 0) + np.where(knot & tor.mask, 1, 0))
         for p in busts: addpat(p, np.where(trim & p.mask, -1, 0) + np.where(knot & p.mask, 1, 0))
-        # an empire seam under the bust: a soft fold, the top fitted to the waist
+        # round 2 (STANDARD 10b, folds): the cloth drawn in to the waist: drape folds from under the bust (on him from under the
+        # arms) toward the middle, the left one with a lit ridge beside it, and three short folds where it tucks in at the waist
+        # (on the chest's own place, cx and cdy, so they move with the torso as one: placed on the hips, the walk's sway redrew them)
+        fd = np.zeros((H, W), int); wy = WAIST + cdy
+        y0 = 88.2 if F.body == 'f' else 83.0; x0 = 8.6 if F.body == 'f' else 10.4
+        for sg in (-1, 1): fd[cap_mask((cx + sg * x0, y0 + cdy), (cx + sg * 3.8, wy - 1.6), 0.5)] = -1
+        fd[cap_mask((cx - x0 + 1.6, y0 + 0.8 + cdy), (cx - 2.4, wy - 1.8), 0.5) & (fd == 0)] = 1
+        for xo, ln in ((-5.6, 2.6), (0.6, 2.2), (5.2, 2.8)): fd[cap_mask((cx + xo, wy - ln - 0.4), (cx + xo + 0.3, wy - 0.4), 0.5)] = -1
         if F.body == 'f':
-            fd = np.zeros((H, W), int)
-            for sg in (-1, 1): fd[cap_mask((cx + sg * 8.6, 86.4 + cdy), (cx + sg * 1.0, 87.2 + cdy), 0.55) & tor.mask] = -1
-            addpat(tor, fd)
+            for sg in (-1, 1): fd[cap_mask((cx + sg * 8.6, 86.4 + cdy), (cx + sg * 1.0, 87.2 + cdy), 0.55)] = -1   # the empire seam
+        addpat(tor, np.where(tor.mask & ~nk & ~trim & ~knot, fd, 0))
+        if F.body == 'f':
             if cleavage:
-                # ONE line, 1 px wide, 4 px long, from the scoop's lowest point up between the busts, in the skin's shadow step
+                # ONE line, 1 px wide, 4 px long, from the scoop's lowest point up between the busts, in the skin's mid step
                 x = int(round(cx - 1.0)); y1 = int(math.floor(lo)) - 1   # (the scoop's last skin row)
                 # only where the chest shows and the arms' shadow doesn't fall (an arm across the chest on the spellcast took the stamp,
                 # and in its cast shadow the line showed as a lighter streak)
@@ -241,7 +296,12 @@ def lowcut_dress(F, cleavage=False):
                 for yy in range(y1 - 3, y1 + 1):
                     if shade[yy, x]: continue
                     for only in ('torso', 'bust'): F.stamps.append(('tok', x, yy, [['2']], False, only))
-    # (facing N: a plain back, a little scoop at the nape; the crop kind's back is already plain)
+    else:
+        # facing N (round 2, folds): a plain back drawn in to the waist: a fold from each shoulder blade to the tuck, the left lit
+        cx, cdy, lx, dy = _front_geo(F); fd = np.zeros((H, W), int); wy = WAIST + cdy
+        for sg in (-1, 1): fd[cap_mask((cx + sg * 6.4, 82.6 + cdy), (cx + sg * 3.4, wy - 1.6), 0.5)] = -1
+        fd[cap_mask((cx - 8.2, 84.0 + cdy), (cx - 5.0, wy - 1.8), 0.5) & (fd == 0)] = 1
+        addpat(tor, np.where(tor.mask, fd, 0))
 
 # ---- the bottoms. Every bottom covers the torso from WAIST down; the legs under a skirt are skin to the hips, so a lifted
 # thigh shows thigh and never anything under it
@@ -335,6 +395,7 @@ def skirt_front(F):
         pat[cap_mask((x0, wy + 2.6), (x1, min(hl[1], hr[1]) - 1.0), 0.5) & m] += v
     hem = ndi.binary_erosion(m, iterations=1)
     pat[m & ~hem & (PY > wy + 4)] = 0   # (the silhouette's own outline there)
+    lit_hem(m, pat, PY > wy + 5.0); hem_shadow(F, m)
     F.add('skirt', m, 'c2_bot', n_ell(lx - 4.0, wy + 4.0, 16, 14, 0.8), 41, contour=2, pattern=pat)
 
 def nmix_dome(m, x, y):
@@ -366,6 +427,7 @@ def skirt_side(F):
     m &= tor.mask | legs | span
     m &= ~(F.PYl < WAIST + dy - 0.4) if not (F.hinge or F.hb) else ~(poly_mask(F.PT([(30, 40), (70, 40), (70, WAIST - 0.4), (30, WAIST - 0.4)])))
     m |= tor.mask & (F.PYl >= WAIST + dy)
+    m = skirt_drape(F, m)
     pat = np.zeros((H, W), int)
     band = poly_mask(F.PT([(30, WAIST - 0.4), (70, WAIST - 0.4), (70, WAIST + 1.6), (30, WAIST + 1.6)]))
     pat[m & band] = -1
@@ -378,7 +440,54 @@ def skirt_side(F):
     c = F.T(47.0, WAIST + 4.0)
     # (lit as one volume riding the hips, so its waist keeps its shading whatever the legs do; the hem's own edge a step darker)
     pat[m & ~ndi.binary_erosion(m, iterations=1) & (F.PYl > WAIST + F.dy + 5.0)] -= 1
+    lit_hem(m, pat, F.PYl > WAIST + F.dy + 5.0); hem_shadow(F, m)
     F.add('skirt', m, 'c2_bot', n_ell(c[0] - (2.0 if not F.mir else -2.0), c[1], 10, 12, 0.8), 41, contour=2, pattern=pat)
+
+SKIRT_DROP = 2.0   # px the back hem stands off the body at the hem, side on: the cloth hangs straight down from the seat
+SKIRT_FLARE_FRONT = 1.0   # and the front, past the front thigh
+def skirt_drape(F, m):
+    """side on, the cloth hangs from the seat: each row reaches back as far as any row above it (so the back edge drops straight
+    down from the buttock instead of following the thigh in, which read as shorts), standing off up to SKIRT_DROP px at the hem;
+    the rows between the thighs fill, so the hem is one line across both legs"""
+    sg = -1 if F.fac == 'E' else 1   # +1: the back is to the right on the screen (facing E the face is on the right)
+    ys = np.nonzero(m.any(1))[0]
+    if not len(ys): return m
+    y0, y1 = int(ys[0]), int(ys[-1]); out = m.copy(); cum = None; wy = WAIST + F.dy
+    for y in range(y0, y1 + 1):
+        row = np.nonzero(m[y])[0]
+        if not len(row): continue
+        b_ = int(row.max() if sg > 0 else row.min()); f_ = int(row.min() if sg > 0 else row.max())
+        cum = b_ if cum is None else (max(cum, b_) if sg > 0 else min(cum, b_))
+        t = max(0.0, (y - (wy + 3.0)) / max(1.0, y1 - (wy + 3.0)))
+        ext = cum + sg * int(round(SKIRT_DROP * t))
+        fr = f_ - sg * int(round(SKIRT_FLARE_FRONT * t))
+        lo, hi = sorted((fr, ext)); out[y, lo:hi + 1] = True
+    # the back half of the hem a row longer: the cloth hangs over the seat
+    row = np.nonzero(out[y1])[0]
+    if len(row) > 3:
+        mid = (row.min() + row.max()) / 2.0
+        back = row[(row > mid) if sg > 0 else (row < mid)]
+        if y1 + 1 < H: out[y1 + 1, back] = True
+    # (what it adds yields to a tool the rig draws in front of the torso: the game stacks that tool's front part over the layer)
+    for p in F.parts:   # (round 2: any tool there, grown 1 px: the can held at the far hip lies over the far leg, so the split
+        # stacks it over the layer though the rig draws it under the skirt)
+        if p.name in S.TOOL_PARTS: out &= ~(ndi.binary_dilation(p.mask, iterations=1) & ~m)
+    return out
+
+def hem_shadow(F, m):
+    """the skin just under the hem a step darker, the skirt's own shadow on the thighs: it stands off the legs"""
+    dn = np.zeros_like(m); dn[1:] = m[:-1]; dn2 = np.zeros_like(m); dn2[2:] = m[:-2]
+    sh = (dn | dn2) & ~m
+    for p in F.parts:
+        if p.name.startswith('leg'):
+            if p.pattern is None: p.pattern = np.zeros((H, W), int)
+            p.pattern[sh & p.mask] = -1
+
+def lit_hem(m, pat, where):
+    """one lit line along the hem, the row above its bottom outline, right across: the hanging arm doesn't split it in two"""
+    dn1 = np.zeros_like(m); dn1[:-1] = m[1:]; dn2 = np.zeros_like(m); dn2[:-2] = m[2:]
+    row = m & dn1 & ~dn2 & where
+    pat[row] = 1
 
 def skirt_dress(F):
     waist_fixed(F)
@@ -390,21 +499,24 @@ def skirt_dress(F):
 # other thrown over the left shoulder down the back. The tails hang from their roots by their own weight (straight down the
 # screen, so a bend at the hips swings them off the chest) and trail: each tail's end stays a frame where it was, up to 2 px
 # (as the hair's long ends), and on the walk and run it streams 1-2 px back
-TAIL = {'front': 8.0, 'back': 11.0}
-TAIL_W = {'front': 4.2, 'back': 3.6}
+TAIL = {'front': 6.0, 'back': 9.0, 'end': 3.6}   # (round 2: shorter; 'end' the knot's second, short end beside the front tail)
+TAIL_W = {'front': 4.2, 'back': 3.6, 'end': 3.4}
 TAIL_FOLLOW = 2
-TRAIL = {'walk': 1.0, 'run': 1.5}
+TRAIL = {'walk': 1.0, 'run': 2.0}
+RUN_LAG = 3   # px: on the run a tail's end stays where its root was a frame before (it swings a frame late)
 def scarf_outfit(b):
     return {}
 
 def scarf_roots(F):
     """the two tails' roots and the wrap's place, on the screen: dict(front=(x, y), back=(x, y))"""
     if F.side:
-        return dict(front=F.T(45.2, 76.4), back=F.T(52.0, 75.2))   # (both on the body: the front tail down the chest's side, the back
-        # one on the back, inside the silhouette, where no tool drawn behind the body can cross them)
+        # (round 2: the tails hang free from the knot at the throat's side and the nape, past the body's outline: with the tool
+        # split a tool the rig draws behind the torso goes under them, as the rig sorts it)
+        return dict(front=F.T(44.4, 76.8), back=F.T(54.0, 75.6), end=F.T(45.4, 77.2))
     cx, cdy, lx, dy = _front_geo(F)
     sg = 1 if F.fac == 'S' else -1   # the wearer's left: the screen's right facing S, its left facing N
-    return dict(front=(cx + sg * 4.2, 77.0 + cdy), back=(cx + sg * 5.2, 75.0 + cdy))
+    # the knot well off to the wearer's left, by the collarbone's end (in the middle, on him, the knot and its tail read as a tie)
+    return dict(front=(cx + sg * 7.0, 77.4 + cdy), back=(cx + sg * 7.6, 74.6 + cdy), end=(cx + sg * 5.8, 77.6 + cdy))
 
 def _prev_fig(F):
     """the frame before in the clip (a loop's first: its last; a one-shot's first: none), built bare for its roots"""
@@ -417,13 +529,14 @@ def tail_ends(F, which, root, prev_root):
     """a tail's end: straight down from its root by its length, held back toward where it was a frame before (its own
     weight lags), and on the walk and run streaming back from the facing"""
     L = TAIL[which] + F.lag[2]
-    # it hangs between the chest's line and straight down: the cloth lies on the body and only a quarter swings off it when the body
-    # bends (straight down, a tail swung off the chest across the can held out in front)
-    a = math.radians(F.hinge) * 0.25 if F.side else 0.0
-    a = -a if (F.side and F.fac == 'W') else a
+    # it hangs straight down the screen by its own weight (a bend at the hips leaves it hanging off the chest, STANDARD 8.5); facing
+    # S and N the knot's two ends splay a little apart
+    a = 0.0 if F.side else math.radians({'front': 6.0, 'back': 0.0, 'end': -10.0}[which]) * (1 if F.fac == 'S' else -1)
     ex, ey = root[0] + L * math.sin(a), root[1] + L * math.cos(a)
+    run = F.frame[0] == 'run'
     if prev_root is not None:
-        ex += float(np.clip(prev_root[0] - root[0], -TAIL_FOLLOW, TAIL_FOLLOW)); ey += float(np.clip(prev_root[1] - root[1], -TAIL_FOLLOW, TAIL_FOLLOW))
+        k = RUN_LAG if run else TAIL_FOLLOW
+        ex += float(np.clip(prev_root[0] - root[0], -k, k)); ey += float(np.clip(prev_root[1] - root[1], -k, k))
     tr = TRAIL.get(F.frame[0], 0.0)
     if F.side and tr: ex += tr if F.fac == 'W' else -tr
     return (round(ex * 2) / 2, round(ey * 2) / 2)
@@ -431,9 +544,8 @@ def tail_ends(F, which, root, prev_root):
 def scarf_tail(F, which, root, end, z):
     w = TAIL_W[which]; L = math.dist(root, end)
     m = cap_mask(root, end, w / 2.0 + 0.2, w / 2.0 - 0.2)
-    if F.side:   # side on the tails lie on the body, inside its silhouette (standing off the chest on a bent drag, the front one ended
-        # beside the hoe's haft; behind the back, a club drawn back over the far shoulder crossed the back one)
-        m &= parts_mask(F, lambda n: n in ('torso', 'bust'))
+    if F.side:   # (past the body it yields to a tool the game stacks over the layer: the club's strike W2 met it)
+        m &= ~(front_tools(F) & ~parts_mask(F, lambda n: n in ('torso', 'bust')))
     t, _, _ = seg_param(root, end)
     # its end two stripes in the trim colour, the last row a frayed edge (a step darker)
     st = m & (((t * L) > L - 4.4) & ((t * L) <= L - 3.2) | ((t * L) > L - 2.2) & ((t * L) <= L - 1.0))
@@ -443,31 +555,38 @@ def scarf_tail(F, which, root, end, z):
     p = F.add('scarf_' + which, m, mat, n_cap(root, end, w / 2.0 + 0.8, w / 2.0 + 0.6, 0.8), z, contour=2, pattern=pat)
     return p
 
+def wrap_mat(m):
+    """the wrap's cloth with a stripe in the trim colour along its top edge (two rows under the outline): at night it parts the
+    scarf from the hair"""
+    lt = lit_top(m); lt2 = m & shift(lt, 0, 1) & ~lt   # (two rows: facing N the hair's ends hide the first at the nape)
+    return mat_split([(lt | lt2, 'c2_acc2')], 'c2_acc')
+
 def scarf_dress(F):
-    J = F.rig['J']; R = scarf_roots(F); P = _prev_fig(F); RP = scarf_roots(P) if P is not None else {'front': None, 'back': None}
+    J = F.rig['J']; R = scarf_roots(F); P = _prev_fig(F); RP = scarf_roots(P) if P is not None else {'front': None, 'back': None, 'end': None}
     if F.side:
         near = F.fac == 'W'   # the wearer's left faces the camera facing W
         zt = 44 if near else 39
         # the wrap: a thick band round the neck from the throat to the nape, over the neck and the collar, under the jaw
-        wp = [(42.6, 70.2), (47.6, 69.4), (52.8, 69.6), (55.4, 71.4), (55.8, 75.4), (53.4, 77.2), (48.2, 77.4), (43.4, 78.2), (41.8, 75.2)]
+        wp = [(42.2, 69.8), (47.6, 68.8), (53.0, 69.0), (56.2, 70.8), (56.8, 75.6), (54.0, 77.8), (48.2, 78.0), (43.2, 79.0), (41.2, 75.4)]
         wm = poly_mask(F.PT(wp))
         c = F.T(47.0, 72.0)
-        pat = np.zeros((H, W), int); pat[cap_mask(F.T(44.0, 73.8), F.T(54.0, 73.2), 0.5) & wm] = -1   # the fold between its two turns
-        F.add('scarf_wrap', wm, 'c2_acc', n_ell(c[0], c[1], 7, 5, 0.8), 45, contour=2, pattern=pat)
+        pat = np.zeros((H, W), int); pat[cap_mask(F.T(43.6, 74.0), F.T(54.6, 73.4), 0.5) & wm] = -1   # the fold between its two turns
+        F.add('scarf_wrap', wm, wrap_mat(wm), n_ell(c[0], c[1], 7, 5, 0.8), 45, contour=2, pattern=pat)
+        for which in ('front', 'back') + (('end',) if near else ()):
+            e = tail_ends(F, which, R[which], RP[which]); scarf_tail(F, which, R[which], e, zt + (0.2 if which == 'end' else 0))
         if near:
-            F.add('scarf_knot', ell_mask(*F.T(44.8, 75.6), 2.4, 2.2), 'c2_acc', n_ell(*F.T(44.2, 74.8), 2.8, 2.8, 0.9), 45.5, contour=2)
-        for which in ('front', 'back'):
-            e = tail_ends(F, which, R[which], RP[which]); scarf_tail(F, which, R[which], e, zt)
+            F.add('scarf_knot', ell_mask(*F.T(44.6, 75.8), 2.6, 2.4), 'c2_acc', n_ell(*F.T(44.0, 75.0), 3.0, 3.0, 0.9), 45.5, contour=2)
     else:
         back = F.fac == 'N'; cx, cdy, lx, dy = _front_geo(F); b = F.body
-        rx = S.DIM[b]['nw'] + 5.0
-        ring = ell_mask(cx, 73.6 + cdy, rx, 4.2) | ell_mask(cx, 71.4 + cdy, rx - 1.4, 3.0)
-        pat = np.zeros((H, W), int); pat[(np.abs(PY - (73.2 + cdy)) < 0.6) & ring & (np.abs(PX - cx) < rx - 1.5)] = -1   # the fold between its two turns
-        F.add('scarf_wrap', ring, 'c2_acc', n_ell(cx - 2.0, 72.0 + cdy, rx + 2, 5, 0.8), 45, contour=2, pattern=pat)
+        rx = S.DIM[b]['nw'] + 6.4   # (round 2: wider, past the neck onto the collarbones: narrower, on him the wrap read as a collar)
+        ring = ell_mask(cx, 73.8 + cdy, rx, 4.6) | ell_mask(cx, 71.4 + cdy, rx - 1.6, 3.2)
+        pat = np.zeros((H, W), int); pat[(np.abs(PY - (73.4 + cdy)) < 0.6) & ring & (np.abs(PX - cx) < rx - 1.5)] = -1   # the fold between its two turns
+        F.add('scarf_wrap', ring, wrap_mat(ring), n_ell(cx - 2.0, 72.0 + cdy, rx + 2, 5, 0.8), 45, contour=2, pattern=pat)
         if not back:
             kx, ky = R['front']
-            F.add('scarf_knot', ell_mask(kx, ky - 1.0, 2.6, 2.2), 'c2_acc', n_ell(kx - 0.8, ky - 2.0, 3.0, 3.0, 0.9), 45.5, contour=2)
-            e = tail_ends(F, 'front', R['front'], RP['front']); scarf_tail(F, 'front', R['front'], e, 44.5)
+            for which in ('end', 'front'):
+                e = tail_ends(F, which, R[which], RP[which]); scarf_tail(F, which, R[which], e, 44.5 + (0.2 if which == 'front' else 0))
+            F.add('scarf_knot', ell_mask(kx - 0.6, ky - 1.0, 2.8, 2.4), 'c2_acc', n_ell(kx - 1.4, ky - 2.0, 3.0, 3.0, 0.9), 45.5, contour=2)
             # the back tail goes over the left shoulder: its fold shows on the shoulder's top
             sx, sy = R['back']; F.add('scarf_over', ell_mask(sx + 3.0, sy + 0.6, 2.6, 1.8) & ~ring, 'c2_acc', n_ell(sx + 2.4, sy, 3, 2.4, 0.8), 43, contour=2)
         else:
@@ -477,7 +596,10 @@ def scarf_dress(F):
 # hat_sprite). Felt crown with a cattleman crease and front pinches, a band in the hat's second colour, a wide brim curled up at
 # the sides. Side on its brim reaches 4.8 px past the brow (the axe's lead passes 8 px in front of it) and 6 px behind the skull
 HAT_Z = 52
-HAT_R = {'f': 30.0, 'm': 30.6}   # the brim's half-width front and back
+HAT_R = {'f': 32.0, 'm': 32.6}   # the brim's half-width front and back (round 2: the curled tip at 30 near-missed the rod's back-cast
+# at N2 by 1 px; at 32 it crosses the rod)
+CROWN_TOP = {'S': (6.4, 9.0, 6.4), 'N': (6.0, 8.2, 6.8)}   # facing S and N: the humps' x and height over the brim's top, and the crease's dent (from behind a shallower dent: the deep one near-missed the pick's head at its back wind-up)
+HAT_SIDE = dict(xc=52.0, front=17.0, back=31.0)   # side on (W's design x): the brim's middle and its reach front and back (48 long: the front reach stops 2 px short of the axe's and the pick's haft at the wind-up side on)
 def cowboy_parts(F):
     """the hat as parts on F's head (W's design coordinates side on, carried by the head's offset and pitch through F.hpt; facing
     S and N on the head's own middle and drop). The crown covers the skull down to a band just over the brows, as wide as the
@@ -485,43 +607,74 @@ def cowboy_parts(F):
     b = F.body; out = []
     if F.side:
         P = lambda pts: [F.hpt(x, y) for x, y in pts]
-        brim_top = [(34.8, 40.8), (37.6, 39.6), (43.0, 38.0), (51.0, 37.4), (59.0, 37.8), (66.0, 38.8), (72.0, 39.8), (74.6, 40.6)]
-        brim_bot = [(74.8, 42.0), (72.0, 41.8), (66.0, 41.4), (59.0, 40.8), (51.0, 40.6), (43.0, 41.2), (37.6, 42.4), (34.8, 43.0)]
-        brim = poly_mask(P(brim_top + brim_bot))
-        crown = poly_mask(P([(39.8, 40.0), (40.4, 34.6), (42.0, 31.0), (45.0, 28.8), (50.0, 27.8), (56.0, 27.8), (60.6, 29.2), (63.0, 32.4),
-                             (63.8, 36.6), (63.6, 40.2)]))
-        band = poly_mask(P([(39.4, 40.4), (39.8, 36.8), (64.2, 36.8), (64.2, 40.6)])) & crown
-        pinch = poly_mask(P([(41.4, 33.6), (43.8, 30.2), (45.6, 31.4), (43.4, 35.2)])) & crown   # the near pinch, a shaded dent
-        crease = poly_mask(P([(46.0, 28.6), (59.6, 29.0), (59.2, 30.4), (46.4, 30.2)])) & crown  # the crease's far wall
+        # the brim seen a little from above: its top surface a lens, lit, as long as the front view's brim is wide (a round brim),
+        # its front dipping a touch over the eyes and its back flipped up a touch (only the back curls: both ends hooking up
+        # read as a bowler's); the crown hides the far half of the top surface
+        xc, Lf, Lb, yc0 = HAT_SIDE['xc'], HAT_SIDE['front'], HAT_SIDE['back'], 40.8
+        def cl(x):
+            if x < xc: return yc0 + 0.6 * ((xc - x) / Lf) ** 2
+            return yc0 - 1.4 * ((x - xc) / Lb) ** 2.2
+        def hb(x):
+            u = (x - xc) / (Lf if x < xc else Lb); return 0.3 + 1.7 * math.sqrt(max(0.0, 1.0 - u * u))
+        xs = np.linspace(xc - Lf, xc + Lb, 57)
+        brim = poly_mask(P([(x, cl(x) - hb(x)) for x in xs] + [(x, cl(x) + hb(x) + 1.1) for x in xs[::-1]]))
+        crown = poly_mask(P([(40.4, 41.0), (40.8, 36.0), (42.0, 32.4), (44.2, 30.4), (47.0, 29.6), (52.0, 28.6), (57.0, 28.0), (60.4, 28.6),
+                             (62.6, 30.8), (63.6, 35.6), (63.8, 41.0)]))
+        line = [F.hpt(x, cl(x)) for x in np.linspace(xc - Lf - 1, xc + Lb + 1, 120)]
+        lx_, ly_ = np.array([q[0] for q in line]), np.array([q[1] for q in line]); o_ = np.argsort(lx_)
+        cly = np.interp(PX, lx_[o_], ly_[o_])
+        near = PY >= cly - 0.2                      # the brim's near half, in front of the crown's foot
+        brim_v = brim & (near | ~crown)
+        band = poly_mask(P([(39.4, 41.0), (39.8, 37.6), (64.2, 37.6), (64.2, 41.0)])) & crown & ~brim_v
+        pinch = poly_mask(P([(41.6, 34.0), (43.6, 30.8), (45.8, 31.8), (43.6, 35.6)])) & crown   # the front pinch, a shaded dent
+        crease = poly_mask(P([(45.6, 30.2), (59.8, 29.2), (59.4, 30.6), (46.0, 31.6)])) & crown  # the crease's far wall
         hc = F.hpt(51.0, 33.0)
         pat = np.zeros((H, W), int); pat[crease] = -1; pat[pinch] = -1
-        out.append(('hat_crown', crown, mat_split([(band, 'c2_hat2')], 'c2_hat'), n_ell(hc[0] - (3 if not F.mir else -3), hc[1] - 3, 13, 10, 0.8), HAT_Z, pat))
-        und = poly_mask(P([(34.8, 42.2), (43.0, 40.2), (59.0, 39.8), (74.8, 41.2), (75.0, 43.0), (34.4, 43.8)])) & brim
-        bp = np.where(und, -1, 0)   # its underside, toward the ground, a step darker
-        out.append(('hat_brim', brim, 'c2_hat', n_ell(hc[0], hc[1] - 8, 24, 7, 0.6), HAT_Z + 0.5, bp))
+        pat[band] -= 2   # the band: the felt's deep step (the second colour is the brim's binding)
+        out.append(('hat_crown', crown, 'c2_hat', n_ell(hc[0] - (3 if not F.mir else -3), hc[1] - 3, 13, 10, 0.8), HAT_Z, pat))
+        # the top surface lit, its near edge (the brim's thickness, toward us) a step darker
+        edge = brim_v & ~shift(brim_v, 0, -2)
+        bp = np.where(brim_v, 1, 0); bp[edge] = -1; bp[binding(brim_v)] = 1
+        out.append(('hat_brim', brim_v, bound(brim_v), n_ell(hc[0], hc[1] - 8, 24, 7, 0.6), HAT_Z + 0.5, bp))
     else:
-        back = F.fac == 'N'; cx = 48.0 + F.hox; yt = 36.0 + F.hy; R_ = HAT_R[b]   # (a wide brim: the rod raised beside
-        # the head on the back-cast crosses its tips front and back; at 24-27 a tip ended 1 px from the rod, a near miss)
-        xs = np.linspace(-R_, R_, 41)
-        mid = lambda x: yt + 6.4 - 5.2 * (abs(x) / R_) ** 2.6                      # the ends curl up
-        thick = lambda x: 4.4 - 1.6 * (abs(x) / R_) ** 2
-        top = [(cx + x, mid(x) - thick(x) * 0.5) for x in xs]; bot = [(cx + x, mid(x) + thick(x) * 0.5) for x in xs[::-1]]
-        brim = poly_mask(top + bot)
-        c0, c1 = 14.6, 12.4
-        crown = poly_mask([(cx - c0, yt + 6.0), (cx - c0 + 0.4, yt + 0.6), (cx - c1, yt - 4.6), (cx - 9.6, yt - 7.2), (cx - 4.6, yt - 8.0),
-                           (cx - 1.4, yt - 6.8), (cx + 1.4, yt - 6.8), (cx + 4.6, yt - 8.0), (cx + 9.6, yt - 7.2), (cx + c1, yt - 4.6),
-                           (cx + c0 - 0.4, yt + 0.6), (cx + c0, yt + 6.0)])
-        band = crown & (PY >= yt + 2.0) & (PY < yt + 4.6)
+        back = F.fac == 'N'; cx = 48.0 + F.hox; yt = 36.0 + F.hy; R_ = HAT_R[b]
+        # the brim seen a little from above: its top surface an ellipse, lit, the sides curled up, the front dipping over the
+        # brows (its lowest edge still above them); the crown hides the far half
+        xs = np.linspace(-R_, R_, 61)
+        cl = lambda x: yt + 4.6 - 4.8 * (abs(x) / R_) ** 2.4
+        hb = lambda x: 0.3 + 2.6 * math.sqrt(max(0.0, 1.0 - (x / R_) ** 2))
+        brim = poly_mask([(cx + x, cl(x) - hb(x)) for x in xs] + [(cx + x, cl(x) + hb(x) + 1.0) for x in xs[::-1]])
+        # a cattleman crown: tapering sides, two humps either side of the crease's dent (the dent leaves the axe's head clear
+        # above it at the back wind-up)
+        hx_, hy_, dy_ = CROWN_TOP['N' if back else 'S']
+        crown = poly_mask([(cx - 14.6, yt + 5.0), (cx - 14.2, yt + 0.6), (cx - 12.8, yt - 4.4), (cx - 10.4, yt - 7.6), (cx - hx_, yt - hy_),
+                           (cx - 3.6, yt - hy_ + 0.6), (cx - 1.2, yt - dy_), (cx + 1.2, yt - dy_), (cx + 3.6, yt - hy_ + 0.6), (cx + hx_, yt - hy_),
+                           (cx + 10.4, yt - 7.6), (cx + 12.8, yt - 4.4), (cx + 14.2, yt + 0.6), (cx + 14.6, yt + 5.0)])
+        cly = np.interp(PX - cx, xs, np.array([cl(x) for x in xs]))
+        brim_v = brim & ((PY >= cly - 0.2) | ~crown)
+        band = crown & (PY >= yt + 1.0) & (PY < yt + 3.6) & ~brim_v
         pat = np.zeros((H, W), int)
         if not back:   # the two front pinches, shaded dents either side of the crease
-            for sg in (-1, 1): pat[cap_mask((cx + sg * 4.4, yt - 5.6), (cx + sg * 6.8, yt - 0.6), 0.8) & crown] = -1
-        pat[cap_mask((cx - 1.6, yt - 6.2), (cx + 1.6, yt - 6.2), 0.6) & crown] = -1   # the crease's dip
-        out.append(('hat_crown', crown, mat_split([(band, 'c2_hat2')], 'c2_hat'), n_ell(cx - 4.0, yt - 3.0, 15, 11, 0.8), HAT_Z, pat))
-        mids = np.array([mid(x) for x in xs])
-        und = brim & (PY >= np.interp(PX - cx, xs, mids) + (0.0 if not back else 0.6))
-        bp = np.where(und, -1, 0)
-        out.append(('hat_brim', brim, 'c2_hat', n_ell(cx - 5.0, yt + 2.0, R_ + 3, 6, 0.6), HAT_Z + 0.5, bp))
+            for sg in (-1, 1): pat[cap_mask((cx + sg * 4.2, yt - 6.2), (cx + sg * 6.6, yt - 1.0), 0.8) & crown] = -1
+        pat[cap_mask((cx - 1.0, yt - 5.8), (cx + 1.0, yt - 5.8), 0.6) & crown] = -1   # the crease's dent
+        pat[band] -= 2
+        out.append(('hat_crown', crown, 'c2_hat', n_ell(cx - 4.0, yt - 3.0, 15, 11, 0.8), HAT_Z, pat))
+        edge = brim_v & ~shift(brim_v, 0, -2)
+        bp = np.where(brim_v, 1, 0); bp[edge] = -1; bp[binding(brim_v)] = 1
+        out.append(('hat_brim', brim_v, bound(brim_v), n_ell(cx - 5.0, yt + 2.0, R_ + 3, 6, 0.6), HAT_Z + 0.5, bp))
     return out
+
+def bound(brim):
+    """the brim's binding: a ribbon round its edge in the hat's second colour, the ring just inside the outline; at night
+    the light line parts the brim from the hair under it (the round-2 lit edge)"""
+    return mat_split([(binding(brim), 'c2_hat2')], 'c2_hat')
+
+def binding(brim):
+    """the binding's pixels; they catch the light (a step up: in the brim's shaded edge the cream's own shadow step sat on the hair)"""
+    ring = brim & ~ndi.binary_erosion(brim, iterations=1)
+    inner = brim & ~ring & ndi.binary_dilation(ring, iterations=1) & ~ndi.binary_erosion(brim, iterations=2)
+    # only its lower run, along the brim's under edge where it meets the hair (all round, the thin brim read as a pale one)
+    return inner & shift(ring, 0, -1)
 
 def brim_line(F, parts):
     """per column, the brim's lowest row (the hair above it, outside the hat, is cut): {x: y}"""
@@ -772,7 +925,7 @@ def rigid_region(gid, F, L):
         # folds start under it and follow the knees)
     else:
         wr = parts_mask(F, lambda n: n == 'scarf_wrap'); reg = wr.copy(); ref = wr
-    cover = parts_mask(F, lambda n: n.startswith(('arm', 'hand', 'scarf_front', 'scarf_back', 'scarf_knot', 'scarf_over')))
+    cover = parts_mask(F, lambda n: n.startswith(('arm', 'hand', 'scarf_front', 'scarf_back', 'scarf_end', 'scarf_knot', 'scarf_over')))
     cover |= parts_mask(F, lambda n: n in ('head', 'ear', 'hood') or (n == 'skirt' and G['slot'] != 'bottom'))
     reg &= ~ndi.binary_dilation(cover, iterations=3)
     reg &= ~ndi.binary_dilation(tool_mask(F), iterations=2)   # (under a tool the body layer is the body drawn without it, which the tool's
@@ -934,7 +1087,7 @@ def preview(out, gids=None, frames=(('idle', 0), ('walk', 2), ('run', 1), ('axe'
 
 # ---------------------------------------------------------------- the style sample: run, layers, looks
 RUN = os.environ.get('CLOTHES_RUN') or os.path.join(HERE, 'judge', '_c2run')   # (cache and staged layers: local, gitignored)
-JUDGE = os.path.join(HERE, 'judge', 'pl2_p1g_clothes_s0')
+JUDGE = os.path.join(HERE, 'judge', 'pl2_p1g_clothes_s1')
 SAMPLE = ['hoodie', 'crop', 'lowcut', 'lowcut_cl', 'miniskirt', 'shortshorts', 'scarf', 'shoes']
 SAMPLE_HATS = ['cowboy']
 BODIES = ('f', 'm')
@@ -942,9 +1095,9 @@ HAIR = {'f': 'pixie', 'm': 'short'}   # locked batch-1 styles (installed in spr/
 # the first-pick colours each new item is shown in (its wardrobe entry's def), chosen by value first (LESSONS: a top two steps
 # under the skin it borders; never the hair's value where they touch)
 DEF = {'hoodie': {'top_phase0': '#2e3a52', 'top2': '#d8ccb0'}, 'crop': {'top_phase0': '#3c5a36'}, 'lowcut': {'top_phase0': '#6e2434'},
-       'lowcut_cl': {'top_phase0': '#6e2434'}, 'miniskirt': {'pants': '#241e2c'}, 'shortshorts': {'pants': '#24304a'},
+       'lowcut_cl': {'top_phase0': '#6e2434'}, 'miniskirt': {'pants': '#3e1c34'}, 'shortshorts': {'pants': '#363c22'},
        'scarf': {'acc': '#6a2222', 'acc2': '#d8ccb0'}, 'shoes': {'shoes': '#4a3020', 'shoes2': '#2a1c14'},
-       'cowboy': {'hatColor': '#2a2a2e', 'hat2': '#8a2a2a'}}
+       'cowboy': {'hatColor': '#3a2416', 'hat2': '#d8ccb0'}}
 # each piece's look: the pieces worn with it (the critic judges the piece; the rest is context)
 LOOKS = {'hoodie': {'f': ['shortshorts'], 'm': ['shortshorts']}, 'crop': {'f': ['miniskirt'], 'm': ['shortshorts']},
          'lowcut': {'f': ['miniskirt'], 'm': ['shortshorts']}, 'lowcut_cl': {'f': ['miniskirt'], 'm': ['shortshorts']},
@@ -1185,14 +1338,17 @@ def no_underwear(b, bottoms=None, tops=None):
                 if u: bad.append(f'{t}+{g} {c} {fac}{i}: {u} px')
     return bad, n
 
-SKIN_SHADOW = tuple(HI.ramp2(pl2x.SLOT['skin'], 'skin')[2])
+# the skin's MID step (STANDARD 10b: the cleavage line in the skin's mid step): today's skin ramp's mid key (hd_index.ramp()[2],
+# value .79) is the step the game's wdKeys2 maps onto the v2 ramp's step 2; the v2 key set's six steps have no step named mid, so
+# the line is drawn and checked in that key (STANDARD 2's older wording calls it the shadow step: the same key)
+SKIN_MID = tuple(HI.ramp2(pl2x.SLOT['skin'], 'skin')[2])
 def line_ok(d, a):
     """the cleavage option's change in one frame: '' if it is one gentle line (1 px wide, 3-5 px long, one stroke with no fork,
-    every pixel the skin's shadow step), else why not"""
+    every pixel the skin's mid step, SKIN_MID), else why not"""
     n = int(d.sum())
     if not n: return ''
     if n > 5: return f'{n} px (want 5 or fewer)'
-    if any(tuple(a[y, x, :3]) != SKIN_SHADOW for y, x in zip(*np.nonzero(d))): return 'not all in the skin\'s shadow step'
+    if any(tuple(a[y, x, :3]) != SKIN_MID for y, x in zip(*np.nonzero(d))): return 'not all in the skin\'s mid step'
     if (d.sum(1) > 1).any(): return 'wider than 1 px'
     lab, k = ndi.label(d, structure=np.ones((3, 3), bool))
     if k != 1: return f'{k} pieces'
@@ -1340,9 +1496,17 @@ def night_measure(piece, pieces, body, c='idle', fac='S', i=0, cols=None):
     out['skin'] = abs(med(G) - med(SK)) if SK.any() else None
     out['hair_whole'] = abs(med(G) - med(HR)) if HR.any() else None
     for nm, R in (('skin', SK), ('hair', HR)):
-        if (ndi.binary_dilation(G, K, iterations=3) & R).sum() >= 6:
-            gl = G & ndi.binary_dilation(R, K, iterations=3); rl = R & ndi.binary_dilation(G, K, iterations=3)
+        gl = G & ndi.binary_dilation(R, K, iterations=3); rl = R & ndi.binary_dilation(G, K, iterations=3)
+        if rl.sum() >= 6 and gl.sum() >= 6:   # (a contact: 6 px or more on each side; round 2: the hood's corner 3 px from the hair
+            # across the neck, 2 px of it, read as one)
             out['touch_' + nm] = abs(med(gl) - med(rl))
+            if nm == 'hair':
+                # the lit edge (the coordinator's round-2 ruling): where the piece meets the hair, a rim, a lining or a lit top plane
+                # parts them if it is 0.08+ from BOTH the hair there and the piece over the figure. Its share: of the piece's pixels
+                # at the contact (within 3 px of the hair, as above), those with such a pixel within 2 px of them
+                Gall = (kd == 3)   # (the piece's own pixels, its outline included: the lit edge is a step of its ramp)
+                lit = Gall & ~in_set(a, {(0, 0, 0)}) & (np.abs(nl - med(rl)) >= NIGHT_GAP) & (np.abs(nl - med(G)) >= NIGHT_GAP) & (sp > 0)
+                out['lit_hair'] = float((gl & ndi.binary_dilation(lit, K, iterations=2)).sum() / max(1, gl.sum()))
     return out
 
 def night_check(piece, cols=None, frames=(('idle', 0), ('walk', 2), ('axe', 2), ('sit', 0))):
@@ -1356,9 +1520,12 @@ def night_check(piece, cols=None, frames=(('idle', 0), ('walk', 2), ('axe', 2), 
                 for k, v in m.items():
                     if v is None: continue
                     worst[k] = min(worst.get(k, 1.0), v)
-                    if k != 'skin': continue   # (the hair, and the places it touches: reported)
-                    if v < NIGHT_GAP: bad.append(f'{b} {c} {fac}{i} {k} {v:.3f}')
+                    if k == 'skin' and v < NIGHT_GAP: bad.append(f'{b} {c} {fac}{i} {k} {v:.3f}')
+                    # where it touches the hair: the whole contact 0.08 apart, or a lit edge along most of it
+                    if k == 'touch_hair' and v < NIGHT_GAP and m.get('lit_hair', 0.0) < LIT_SHARE:
+                        bad.append(f'{b} {c} {fac}{i} hair contact {v:.3f}, lit edge along {m.get("lit_hair", 0.0):.0%}')
     return worst, bad
+LIT_SHARE = 0.6   # of the contact with the hair a lit edge runs along (a rim, a lining, a lit top plane)
 
 # ---- the can-fail self-tests: each new check fails on a planted fault
 def selftests():
@@ -1370,17 +1537,21 @@ def selftests():
     w, _, _ = drift('hoodie', b, plant=('walk', 'S', 2)); out.append(('cloth-drift-can-fail', w > 0, f'a planted 1 px shift on the hoodie\'s walk S2 measures {w} px'))
     bad, _ = turned('scarf', b, mirror=True); out.append(('turned-can-fail', len(bad) > 0, f'the scarf with its side-on features mirrored reads {len(bad)} faults'))
     bad, _ = no_underwear(b, bottoms=['crop'], tops=[]); out.append(('no-underwear-can-fail', len(bad) > 0, f'the crop top over the bare base (no bottom) shows the base\'s shorts in {len(bad)} frames'))
-    sh, dp = list(SKIN_SHADOW) + [255], list(HI.ramp2(pl2x.SLOT['skin'], 'skin')[1]) + [255]
+    sh, dp = list(SKIN_MID) + [255], list(HI.ramp2(pl2x.SLOT['skin'], 'skin')[1]) + [255]
     def p6(x, y): x[76:82, 47] = sh; return x                                      # (the line drawn 6 px long)
     def pfork(x, y): x[81, 47] = y[81, 47]; x[77, 46] = x[77, 48] = sh; return x   # (3 px with a fork at its top: a "Y", 5 px)
     def pdark(x, y): x[78:82, 47] = dp; return x                                   # (the line in the deep step)
     res = [cleavage('f', plant=f)[1] for f in (p6, pfork, pdark)]
-    want = (('want 5 or fewer',), ('forked', 'wider than 1 px'), ('shadow step',))   # (a "Y"'s arms widen its top row)
+    want = (('want 5 or fewer',), ('forked', 'wider than 1 px'), ('mid step',))   # (a "Y"'s arms widen its top row)
     got = [next((x.split(': ', 1)[1] for x in r if 'idle S0' in x), 'passed') for r in res]
     out.append(('cleavage-line-can-fail', all(any(w in g for w in ws) for ws, g in zip(want, got)), 'a 6 px line, a forked "Y" and a line in the deep step each fail for '
                 'their own reason: ' + '; '.join(got)))
     w, bad = night_check('crop', cols={'top_phase0': '#e8b48c'}, frames=(('idle', 0),))
     out.append(('night-can-fail', len(bad) > 0, f'the crop top dyed the skin\'s own colour: {len(bad)} readings under {NIGHT_GAP} (worst against the skin {w.get("skin", 0):.3f})'))
+    hc_ = '#%02x%02x%02x' % tuple(pl2x.SLOT['hair'])
+    w, bad = night_check('hoodie', cols={'top_phase0': hc_, 'top2': hc_}, frames=(('idle', 0),))
+    out.append(('night-lit-edge-can-fail', any('hair contact' in x for x in bad), f'the hoodie and its lining both dyed the hair\'s colour (no lit '
+                f'edge left): {sum("hair contact" in x for x in bad)} hair contacts fail (worst lit-edge share {w.get("lit_hair", 0):.0%})'))
     # a garment blob planted on the tool side on
     rec = load('g', 'miniskirt', b)['axe'][('W', 5)]; tm = base_of(b, 'axe', 'W', 5)['tool']
     add = np.zeros((H, W), bool); ys, xs = np.nonzero(tm); add[ys[len(ys) // 2], xs[len(xs) // 2]] = True
@@ -1442,17 +1613,17 @@ def report(gids=SAMPLE, hats=SAMPLE_HATS):
     head('the cleavage option (STANDARD 2b)')
     for b in BODIES:
         seen, bad = cleavage(b)
-        L.append(f'{P(not bad and (seen > 0 or b == "m"))} cleavage-line {b}: ' + (f'in {seen} frames one line, 1 px wide, 3-5 px, the skin\'s shadow step, no fork, facing S only' if b == 'f' else 'the male body: the option changes nothing') + J(bad))
+        L.append(f'{P(not bad and (seen > 0 or b == "m"))} cleavage-line {b}: ' + (f'in {seen} frames one line, 1 px wide, 3-5 px, the skin\'s mid step (v2 step 2, today\'s mid key\'s), no fork, facing S only' if b == 'f' else 'the male body: the option changes nothing') + J(bad))
     head('night (moonlight only, sheets2x.night): each piece in its first-pick colour, the default skin and hair, idle, walk, axe wind-up, sit, S W N E. '
          'Every piece 0.08+ from the skin over the figure (medians, outlines left out; round 1: the crop top read as skin). Against the hair, where a piece touches it, the '
-         'gap is reported: the default brown hair sits 0.15 at night and the default skin 0.31, and shading spreads any cloth down toward the hair, so the best a first pick '
-         'reaches against it is about 0.07 (near-black); the outline parts them')
+         'contact passes 0.08 apart, or (round 2, the coordinator\'s ruling) with a lit edge along it: a rim, a lining or a lit top plane, 1 px or more, '
+         f'0.08+ from both the hair and the piece, along {int(LIT_SHARE * 100)}% or more of the contact')
     for gid in [g for g in gids if g != 'shoes'] + list(hats):
         w, bad = night_check(gid)
         L.append(f'{P(not bad)} night {gid} ({DEF.get(gid)}): against the skin over the figure {w.get("skin", 0):.3f} (want {NIGHT_GAP} or more)' + J(bad))
         if 'touch_hair' in w:
-            L.append(f'NOTE night-hair {gid}: it touches the hair; the hair over the figure {w.get("hair_whole", float("nan")):.3f}, at the contact {w["touch_hair"]:.3f} (want {NIGHT_GAP}; '
-                     f'unreachable against the default brown hair, see above)')
+            L.append(f'NOTE night-hair {gid}: at the hair contact {w["touch_hair"]:.3f} apart; its lit edge (0.08+ from both the hair and the piece) runs along at '
+                     f'least {w.get("lit_hair", 0):.0%} of the contact in every frame (want {LIT_SHARE:.0%} where the contact is under 0.08)')
     for hid in hats:
         head(f'{HATS[hid]["label"]} ({hid})')
         for b in BODIES:

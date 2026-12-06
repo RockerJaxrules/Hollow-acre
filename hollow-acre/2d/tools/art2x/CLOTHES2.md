@@ -1,6 +1,7 @@
 # P1 clothes and accessories on player sheet v2 (CLOTHES2: pipeline notes, until merged into PIPELINE.md §10)
 
-Status, Dec 6 (late): the STYLE SAMPLE (s0) is built and sent to the critic: `clothes2.py`, the judge folder
+Status, Dec 7: round 2 (s1) is built: judge/pl2_p1g_clothes_s1/ (local), 141 checks, all PASS; see "Round 2 (s1)" at the end.
+Earlier, Dec 6 (late): the STYLE SAMPLE (s0) was built and sent to the critic: `clothes2.py`, the judge folder
 judge/pl2_p1g_clothes_s0/ (local). Its layers are staged in judge/_c2run/layers (local), NOT installed in spr/hd until the sample
 is approved. All 140 checks pass (judge/pl2_p1g_clothes_s0/check.txt). The plan and survey below still hold; "The style sample
 (s0)" at the end records what was built and decided.
@@ -195,3 +196,59 @@ stamps; the layer is cut from the cleaned frame.
 (style2x's arm check with the garment on), tool-depth (the shared tool sheets stacked with base + layer against the rig's whole
 frame), tool-meets-cloth, no-underwear (each bottom; every top over every bottom), cleavage-line, night, and for hats hat-drift,
 hat-fit, hat-in-frame, tool-meets-hat, turned, hat-shown.
+
+## Round 2 (s1): the critic's 5.5 and what changed (Dec 6-7)
+
+Approved in round 1: the crop top, the low-cut top (option off and on), the short shorts, and modesty everywhere. Round 2's
+items, in the coordinator's order, and what was done (judge folder judge/pl2_p1g_clothes_s1/, local):
+
+1. **The tool split** (committed 91980c6b, see above): a tool the rig draws behind the torso goes to the BACK part wherever no
+   body lies under it. `toolsplit2.py` proves the locked tools unchanged (the stacked composite 0 px from today's, every clip,
+   frame, facing and body) before it installs. From here a garment may have shapes past the body's outline.
+2. **Mini skirt.** Side on it read as shorts (its hem followed each thigh in). Now `skirt_drape`: each row reaches back as far as
+   any row above it, so the back hangs straight down from the seat and stands 2 px off the thigh at the hem (SKIRT_DROP), the
+   front 1 px past the front thigh (SKIRT_FLARE_FRONT), the back half of the hem a row longer (it hangs over the seat), and the rows
+   between the thighs fill, so the hem is one line across both legs. `lit_hem`: one lit row along the hem's whole width (front and
+   side), so the hanging arm doesn't split it into two lumps; `hem_shadow`: the skin under the hem a step darker. What the drape
+   adds yields to any tool there, grown 1 px (the can held at the far hip lies over the far leg, so the split stacks it over the
+   layer though the rig draws the skirt over it: 3 px apart at W4 otherwise). Side on the scarf's tails do the same past the body.
+3. **Cowboy hat.** It read gaucho from the front and bowler side on. Now the brim is drawn as seen a little from above: its top
+   surface an ellipse (a lens side on), lit, its near edge (the thickness) a step darker, the crown hiding its far half; facing S
+   and N the sides curl up and the front dips over the brows (the lowest edge still above them); side on only the back flips up a
+   touch and the front dips a touch (both ends hooking up read as a bowler). The crown is a cattleman's: tapering sides, two humps
+   either side of the crease's dent, front pinches; from behind a shallower dent (the deep one near-missed the pick's head at
+   the back wind-up). The brim is bound: a ribbon along its under edge in the hat's second colour (`bound`; all round, the thin brim read as a pale one), lit, cream by
+   default, the lit edge that parts the brim from the hair under it at night (the dark brown's own light step sat on the hair's
+   values). Side on the brim is 48 px long against the front's 64 (HAT_R 32: at 30 its curled tip near-missed the rod's back-cast at N2 by
+   1 px; at 32 it crosses it): its front reach stops 2 px short of the axe's and
+   the pick's haft at the wind-up side on (at 57 px the brim's front ran into the haft, 32 px within 2 px, and reached the
+   frame's edge on the reach). At the back wind-up (N) the axe's head stands 10 rows clear above the crown's humps, the part
+   behind the hat a crossing. First pick a dark brown (#3a2416) with a cream binding (the band the felt's deep step); mid browns fell under 0.08 from
+   the skin on the night plate.
+4. **Hoodie.** The cords are drawn on the bust too (on her the bust is drawn over the torso and hid them) and side on one cord
+   hangs from the neckline down the chest's front. Side on the hood is a full lump bunched behind the neck, standing about 5 px
+   past the back's outline; it yields to the far arm raised behind the back (the strike's wind-up: hidden part way, the arm
+   check read its hand as cut off) and to a tool the game stacks over the layer (`front_tools`). The hood's opening has a cream lining (`top2`) and the hood's top edge a lit row (`lit_top`): facing
+   S along the roll's inner edge, facing N across the pouch's opening, side on at the nape.
+5. **Scarf.** On him it read as a necktie. Now a wider wrap (past the neck onto the collarbones), the knot well off to the
+   wearer's left by the collarbone's end, the knot's two ends short (6 and 3.6 px) and splayed a little; a stripe in the trim
+   colour along the wrap's top edge (`wrap_mat`, the night edge against the hair). Side on the tails hang free past the outline,
+   straight down the screen by their own weight (so on the bent-over hit they hang off the chest, STANDARD 8.5), and on the run
+   each tail's end stays where its root was a frame before (RUN_LAG 3 px) and streams 2 px back.
+6. **Night rule** (the coordinator's ruling): where a piece meets the hair, the contact passes 0.08 apart OR with a lit edge
+   along it: a rim, a lining or a lit top plane, 1 px or more, 0.08+ from both the hair there and the piece over the figure, along
+   60% or more of the contact (LIT_SHARE). A contact is 6 px or more on each side (a hood's 2 px corner 3 px from the hair
+   across the neck read as one). The skin keeps its 0.08 gap over the whole figure. Can-fail: the hoodie and its lining
+   both dyed the hair's colour.
+7. **Small fixes.** First picks moved to mid values that still pass the night plate: the skirt a dark plum (#3e1c34), the shorts
+   olive (#363c22, away from navy and the base's grey undershorts), the hat brown. The low-cut top has more folds (§10b): drape
+   folds from under the bust (under the arms on him) to the waist with a lit ridge, three short tuck folds at the waist, a fold
+   and a lit one side on, two back folds facing N (on the chest's own place, so they move with the torso: placed on the hips,
+   the walk's sway redrew them 1 px). The cleavage line and its check name STANDARD 10b's "skin's mid step": today's
+   skin ramp's mid key (`hd_index.ramp()[2]`) is the step the game's `wdKeys2` maps onto the v2 ramp's step 2, so the line is
+   drawn and checked in that key (`SKIN_MID`); STANDARD 2's older wording ("shadow step") names the same key.
+
+**Lesson for the rollout** (for LESSONS.md once its other hunks are committed): mid-value first picks show their folds, but on
+the night plate a mid value sits right on the skin's value (the moonlight darkens warm skin to about cloth's mid); pick each
+first colour by testing it on the night plate (`nightpick`: the night check with a candidate), not by eye. With the tool split
+in, a garment may stand past the body's outline; what it adds must still yield to a tool the rig draws in front of the torso.
