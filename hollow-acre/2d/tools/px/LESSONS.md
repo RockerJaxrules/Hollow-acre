@@ -2591,3 +2591,17 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [S0] Effects drawn by the player's sheet (tool chips) continue in the world with the sheet's own sizes and colours (CHIP_SIZE, CHIP_RGB), so they match.
 - [S0] Long renders: keep only crops and numbers from each frame, never the full frames. Sixteen full 1280x720 float frames per effect ran the session out of memory.
 
+### S0 round 2 (Dec 6: r1 5/10, did not ship; story fog and dusk the best; the critic's notes, and what fixed them)
+
+- [S0 r2, critic] An overlay that reads as a filter has failed. Every effect must read as a DRAWN shape at 1x: fog as banks with clear gaps, mist as a translucent drift, rays as shafts, smoke as lumps.
+- [S0 r2, critic] A reflection of a horror creature is its DARK SILHOUETTE with its glowing parts burning, the only warm point on the screen. A rippled, pale, line-broken sprite reads as cartoon stink lines and white birds. Lift the hour enough that the empty place it should stand reads.
+- [S0 r2, critic] Frost is rime: sparse crystals on the lit tops of blades and ridges, the ground's colour still showing, no outline on any edge. White on every edge and pale grass all over reads as snow.
+- [S0 r2, critic] Never a red dot for a leaf (12.2). Draw a leaf shape, 4-7 px, with a lit face and a darker underside, tumbling (spinning and turning over), in autumn hues varied per leaf.
+- [S0 r2, critic] Water must read as water at every hour. Under a low sun, give the far half the warm horizon and the near half the deep sky above, with glints. Mist must drift over the bank, translucent; mist that stops at the shore and is the brightest thing reads as ice.
+- [S0 r2, critic] In a lightning flash the water mirrors the lit sky and must be the BRIGHTEST surface, with the storm clouds dark in it. Dark water under a pale scene reads as cracked ice.
+- [S0 r2, critic] Lamp light on grass never turns it chartreuse or neon, however many lamps overlap. Light grass with a warm neutral on its part-greyed green. Check the hue AND the saturation, not the hue alone: a hue check passed while the Harvest Night pools glowed neon green.
+- [S0 r2, critic] A light pool must not stop dead at a material edge. When a bright path meets dark grass under the same light, the albedo step reads as a hard edge, so take the saturation down on the brighter material.
+- [S0 r2, critic] Puddles are dark water, lit only at the far edge, flat (wider than tall). Grey blobs read as stepping stones, and a tall blob reads as a slab.
+- [S0 r2, critic] Breath leaves in front of the mouth, clear of the face. A puff on the cheek reads as a bruise or a bandage. Check that no lobe falls over the face.
+- [S0 r2, critic] Far things lose contrast, not detail alone: far crop rows run together into furrows (never brickwork), haze lies in banks (never a flat tint), and no two far houses are alike (12.1). In the dark, keep a faint silhouette and a few dying lights, never pure black.
+
