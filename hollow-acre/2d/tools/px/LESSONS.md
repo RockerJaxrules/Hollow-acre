@@ -2472,3 +2472,13 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [I0 r2] Concentric rings read as a target. A braided rug is ONE braid coiled in a spiral: the colour changes every few turns, the rings are uneven, and the rope texture is mostly the mid tone, so it anchors the table without being the loudest thing in the room.
 - [I0 r2] A stair seen from above reads as a ladder until it has a banister on turned posts on its open side and risers darker than its treads. A story prop (the loose floorboard) must read as itself: one whole board with a lifted end, its end grain and a dark gap under it, not a speck.
 - [I0 r2] A pile of produce reads as confetti unless each pile is a mound: lit on top, shaded underneath. A quilt reads as a flat grid until it hangs over the bed's sides with a fold where it turns.
+
+## Building exteriors at 2x (B0, Dec 6: the coordinator's style sample; pending the critic)
+
+- [B0] A building's story lives in three or four props at its door and in its windows: the lamp on the sill, a crepe bow and a note on the door, an empty chair, an empty kindling basket, a child's map taped to the glass. Draw each big enough to read at 1x (6-8 art px at least), and say who lives there before saying how old the house is.
+- [B0] At night lit glass must be emissive: it keeps its own colour through the night grade. A glow smaller than a big shop window leaves its edges moon-blue.
+- [B0] A lamp in a lit window reads only as a dark shape against the light, with its chimney glass the brightest point. Draw the lit glass first, then the lamp over it.
+- [B0] A ridge dip of 5 px over 600 px is invisible. Scale the dip with the span (about 1.5% of the ridge's length) and test it: the ridge must depart from a straight line by 2 px or more.
+- [B0] Rust and wear follow the water: along the eave, round the nail rows and down the troughs. Random blobs read as camouflage, and short dashes along a row read as writing.
+- [B0] Never knock pixels out of a sign's letters to show flaking: the letters misread. Fade a few of them a step instead, and flake the board around them.
+- [B0] Kept and neglected are both mood. Next to the dead man's house, the kept house (its porch light lit, lace, geraniums) makes his look worse.
