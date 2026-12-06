@@ -59,6 +59,7 @@ R = {
     'gskin': ['#1a1418', '#3a2e34', '#5e4c52', '#8a7476', '#b09896', '#d0bcb0'],
     'gshirt': ['#0c0c12', '#1e1c28', '#2e2a3a', '#433d55', '#574a68', '#706488'],
     'gtrous': ['#0c0a0a', '#1e1816', '#2e2624', '#3b3230', '#4e4440', '#665a52'],
+    'blood': ['#1a0406', '#3c0a10', '#5e0c1a', '#8a1820', '#c63d33', '#e8665a'],          # today's ghoul's reds (full gore)
     'stain': ['#0c0406', '#22080c', '#360c12', '#4a1018', '#5e141c', '#702024'],
     'hair': ['#060608', '#0e0e12', '#18181e', '#24242c', '#34343e', '#4a4a56'],
     'linen': ['#18161a', '#3a3838', '#6a6660', '#928c80', '#b4ac9c', '#d4cab6'],
@@ -973,11 +974,13 @@ def hollow(facing='S', t=0.0, clip='idle', night=False, seed=0):
 GW, GH, GAX, GAY = 108, 128, 54, 122            # today's 54x64 cells, anchor 27,61, doubled
 
 
-def ghoul(facing='S', t=0.0, clip='idle', seed=0):
+def ghoul(facing='S', t=0.0, clip='idle', seed=0, gore='low'):
     """the ghoul keeps its look: a man gone wrong, hunched, the neck long and pushed forward, the jaw hanging too low,
     lank black hair, grey skin, a torn blue-grey shirt, dark trousers, bare feet, arms too long with long dark claws.
-    Gore implied, not shown (A0 rules): the shirt is torn and stained dark, the mouth is a dark hollow; no open wound,
-    no bright blood. Walking it lurches: the step drags (a short stance push, a long low swing), the arms hang and swing
+    Two gore levels (the owner's ruling: gore is allowed on adult creatures; the game has gore levels). gore='full' is
+    its LOCKED look: the shirt torn off an open, bleeding chest, the ribs showing, blood down the shirt, a red mouth and
+    red-tipped claws. gore='low' (the lower setting) implies it: the shirt torn and stained dark, the mouth a dark
+    hollow, no open wound, no bright blood. Walking it lurches: the step drags (a short stance push, a long low swing), the arms hang and swing
     late, the head bobs a beat behind the body"""
     S = Sprite(GW, GH)
     x, y = S.grid()
@@ -1019,10 +1022,21 @@ def ghoul(facing='S', t=0.0, clip='idle', seed=0):
         cxs, cys = (AX + shx) / 2 + (d * 2 if side else 0), (hip_y + sh_y) / 2 + 2
         nz = vnoise(GW, GH, 4, seed + 21, wrap=False)
         stain = torso & ellipse(x, y, cxs, cys + 3, 8, 13) & (nz > .38)
-        S.put(stain, 'stain', np.where(nz > .62, 1, 2))
-        tear = torso & poly(x, y, [(cxs - 2, cys - 9), (cxs + 3, cys - 4), (cxs + 1, cys + 2), (cxs + 4, cys + 8), (cxs - 1, cys + 6), (cxs - 3, cys)])
-        S.put(tear, 'gskin', 1)
-        S.put(tear & ~nd.binary_erosion(tear), 'gshirt', 0)
+        if gore == 'full':
+            # the locked look: the chest open under the torn shirt, the ribs across it, blood soaked down the shirt
+            S.put(stain, 'blood', np.where(nz > .62, 3, 2))
+            wound = torso & ellipse(x, y, cxs, cys, 5.5 if side else 7, 10)
+            S.put(wound, 'blood', np.where(y < cys - 2, 4, 3))
+            for ry_ in (-5, -1, 3, 7):
+                S.put(wound & (np.abs(y - (cys + ry_ + (x - cxs) * .15)) < .8), 'bone', 4)
+            S.put(wound & ~nd.binary_erosion(wound), 'blood', 1)
+            drip = torso & (vnoise(GW, GH, 2, seed + 31, wrap=False) > .55) & (y > cys + 8) & (np.abs(x - cxs) < 6)
+            S.put(drip, 'blood', 3)
+        else:
+            S.put(stain, 'stain', np.where(nz > .62, 1, 2))
+            tear = torso & poly(x, y, [(cxs - 2, cys - 9), (cxs + 3, cys - 4), (cxs + 1, cys + 2), (cxs + 4, cys + 8), (cxs - 1, cys + 6), (cxs - 3, cys)])
+            S.put(tear, 'gskin', 1)
+            S.put(tear & ~nd.binary_erosion(tear), 'gshirt', 0)
     part(S, (x > AX - 15) & (x < AX + 15) & (np.abs(y - hip_y) < 3) & torso, 'gtrous', 2)      # the waistband
     # the arms: too long, hanging forward of the body, swinging late; long dark claws
     def arm(sgn, far_):
@@ -1042,7 +1056,7 @@ def ghoul(facing='S', t=0.0, clip='idle', seed=0):
             ln = 13 + (f_ == 1) * 3
             tip = (hd[0] + math.cos(ang) * ln, hd[1] + math.sin(ang) * ln)
             limb(S, [hd, ((hd[0] + tip[0]) / 2, (hd[1] + tip[1]) / 2), tip], 2.6, 1.2, 'gskin', dark=dark)
-            S.put(ellipse(x, y, tip[0], tip[1], 1.2, 2), 'hair', 2)                        # the claws, dark
+            S.put(ellipse(x, y, tip[0], tip[1], 1.2, 2), 'blood' if gore == 'full' else 'hair', 2)   # the claws
     if side:
         arm(1, True)
     # the neck pushed forward, the head hanging from it
@@ -1062,8 +1076,10 @@ def ghoul(facing='S', t=0.0, clip='idle', seed=0):
         # the jaw, hanging far too low: a long dark mouth, the lower jaw a narrow lit plate
         mx_ = hx_ + (d * 3 if side else 0)
         mouth = ellipse(x, y, mx_, hy_ + 9, 4.2 if not side else 3.4, 9)
-        part(S, mouth, 'stain', 1)
+        part(S, mouth, 'stain' if gore != 'full' else 'blood', 1)
         S.put(mouth & (y > hy_ + 14), 'stain', 0)
+        if gore == 'full':
+            S.put(mouth & (y < hy_ + 7), 'blood', 3)
         part(S, ellipse(x, y, mx_, hy_ + 18, 4.4 if not side else 3.6, 2.2), 'gskin', 3)
         for ex_ in ((-3.6, 3.6) if not side else (d * 3.5,)):
             S.put(ellipse(x, y, hx_ + ex_, hy_ - 2, 1.8, 1.5), 'eye', 1)

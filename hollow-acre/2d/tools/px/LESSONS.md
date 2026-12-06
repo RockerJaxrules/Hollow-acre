@@ -2527,3 +2527,4 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [A0] A bird's walk reads from its head: the head holds still in space, then thrusts forward.
 - [A0] Gore implied: a dark stain soaked into torn cloth and a dark mouth carry a creature's horror. A bright red disc reads as a target. Check for bright red pixels.
 - [A0] A horror creature at night reads from what is lit: the Hollow's carved face is emissive, so only the face burns at the edge of the lantern light.
+- [OWNER ruling via the coordinator, Dec 6] Gore is ALLOWED on adult creatures; the game has gore levels. The limits are no children, nothing tied to children, nothing sexual, no real people, and the Tithe offscreen. A creature whose look is locked keeps its full gore as the full-gore version, and an implied version (dark stains, a dark mouth, no open wound) is drawn as the low-gore variant. Note in every brief which gore level each drawing belongs to.
