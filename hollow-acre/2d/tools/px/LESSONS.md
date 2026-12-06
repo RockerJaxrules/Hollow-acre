@@ -2657,3 +2657,16 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [U0 r2b, coordinator] Meter labels at 16 px read as specks: 20 px, bold and simple, 2 px strokes.
 - [U0 r2b, production notes for the UI] Panels are handmade wood and paper, not a dark web theme: give the interiors a subtle board texture and inner shading, make wear visible at 1x, give paper worn uneven edges, vary stains per page, and fill big empty areas with useful content or tighter layouts.
 
+
+## The No. 9 train at 2x (T0, Dec 6; pending the critic)
+
+- [T0] Build train furniture in 3D at one voxel a pixel and see it exactly as the game sees everything (screen x = x, screen y = z - h: tops whole, fronts facing the camera, the sides edge-on). A bench across the car then shows its iron end frame at the aisle end, its slatted seat and raked back running up the screen, and every piece hides the next one correctly. Split each piece into layers (the body, then the sitters, then the parts nearer the camera) so people sit IN the seats.
+- [T0] Seats along the depth stack their sitters: four profiles 24 px apart are a wall of heads. Seat people with a place between them (48 px) and show "crowded" with things on the empty seats (bundles, baskets, coats), people in the corridor and full racks.
+- [T0] Night light by surface: the floor's pool and the wall round the lamp in hard steps; a narrow piece or a person takes ONE shade from its distance to the lamp. Screen-space rings drawn across bodies read as a glow overlay. Three bands, not five: five read as a target.
+- [T0] The best night picture on a train: one lit compartment, its door open, its light lying across the dark corridor floor. The focal light and the walkway in one.
+- [T0] Lit surfaces must never out-shine the lamp glass: cap them under it (white linen under a lamp reached 1.0 and beat the flame).
+- [T0] Closed eyes: find the eyes by their whites (any iris colour), fill the eye boxes with the face's own skin, one dark lid line each. Finding them by "blue" missed green eyes. Hats off in bed.
+- [T0] Dress passengers from the player frames for 1905: coats and long sleeves (no bare midriff), dark trousers by remapping only the jeans' blue (never the shoes), caps, bowlers, headscarves, a few grey heads; and no two alike in a car (a repeat gets another coat).
+- [T0] A parallax loop closes only when every moving strip goes a whole number of its own periods per loop: two tree strips with periods 180 and 216 repeat together only every 1080 px; hold the far layers still in a GIF and say so.
+- [T0] "Nothing stamped" applies to furniture too: a seeded wear pass on every piece's tops (a rubbed nap, a worn-pale patch, a door ajar) makes 36 dining chairs 36 chairs. Hash pieces with their material NAMES: two trunks in different leathers share indices and look like a repeat.
+- [T0] Python: `a + b if c else d` is `(a + b) if c else d`. A replace() built that way silently deleted a function header.
