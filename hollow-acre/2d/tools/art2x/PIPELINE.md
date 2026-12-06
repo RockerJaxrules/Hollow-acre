@@ -956,6 +956,9 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   (cross), a slanted edge 3 px from a crossing (its corner) and 14 px from one (a near miss), a tool tip 3 px over a dome
   (sliver), a head on a knot's top (stack) and across it (no stack). On N every raised tool's head and haft cross the crown's
   middle line, so a tall crown feature there (a knot) goes off-centre on the wearer's side, the same side in every facing.
+  b1 polish, queued (one pass after the beards; the batch-1 styles are locked, so these are reported, not yet changed): the
+  mohawk stacks at axe N1-N3, hoe N2-N3 and pick S2/S3/N3, and shows 1 px slivers of the pick (N1) and hoe (N2, N3); shaggy
+  shows a 3 px sliver of the hoe at N1 (male); short stacks at axe S2/S3.
   Per batch (`python3 hair2v.py b1 iou DIR`): `hair-silhouettes`, every pair of styles' 1x hair silhouettes
   in every facing and body, IoU at most 0.85, and tighter where a group read alike one way (`IOU_TIGHT`: crop, swept and
   side part facing S, 0.75; curly and afro, bob and lob, wavy and lob, wavy and bob, the same), with the greyscale sheet. The judge sheet per style: both
