@@ -163,3 +163,15 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   - real terrain drama;
   - planned ambient life, the horror life included;
   - judged on in-game "postcards" at real game scale, not only a schematic overview.
+- STORY REMAKE (owner, Dec 6), verbatim: "Like remake it from scratch. It can have a different starting point, different
+  start, or the story. Same creature, and Caitlyn and Everett have to stay, but I feel we should probably redo a lot of
+  the story from scratch to match that Sun Haven polish. Use Sun Haven tutorials, story and cutscenes for reference."
+  Owner's answers:
+  - Creature: the Hollow stays (the same creature and look), but its lore, rules and hunting may be reinvented.
+  - Ending: redo the ending too. The rule against editing the ending is LIFTED for this redesign
+    (2d/src/ending_*.js and 2d/tools/ending/** may be changed for the new ending). Part 2 stays separate:
+    PART2_*.md, SEQUEL_NOTES.md, PART2_HANDOFF.md and hollow-acre/unreal/** stay off-limits.
+  - The No. 9 train stays, rebuilt to the new standard.
+  A story lead studies Sun Haven's opening, tutorials, story and cutscenes (reference only), then writes a new story
+  bible for owner approval. Hard limits unchanged: no child shown hurt, nothing tied to children gets gore, a child
+  taken only offscreen and implied, nothing sexual, no real people or places.
