@@ -904,7 +904,9 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   of them on the highlight step (`shine_one`, not broken at each seam), so the clumps and the crescent both read at 1x. Each
   back is its own cut: a swept crest and a V nape, a bob's straight turned-under sides and arched hem, wavy locks with
   S-curved seams (`split(..., wig=)`) and scalloped ends (bands across the back read as a stacked helmet), a mullet's clipped
-  sides and narrow tail. Curl masses have their pinholes and 1 px slits closed (each drew an outlined ring).
+  sides and narrow tail. Curls are a few BIG round clumps (`big_curls`: curly seven, its outline lumpy; the afro a smooth round
+  with an edge of small even scallops and nine round masses in it), each lit on top with a darker underside, over the mass
+  they make a step darker; holes and 1 px slits closed (each drew an outlined ring).
 - **Locked to the head** (`tools/art2x/hair2v.py`; LESSONS 1b). Each style is drawn ONCE per body, facing, head pitch and
   follow-through lag, on the head of the first frame with that pitch, with the head and ears under it, so its contour and
   its shadow on the forehead come out right. The sprite is every pixel that differs from the bare head, plus every pixel the
@@ -948,9 +950,15 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   features stack (the ends under the chin hang beside the body). Lying along each other also needs the hair there to run
   along the tool (a thin rod crossing a narrow lock at an angle overlaps it in a long strip only because the rod is thin:
   that is a crossing), and a slanted tool's few px stepping along an edge just before it crosses it are the crossing's
-  corner, not a gap. Per batch (`python3 hair2v.py b1 iou DIR`): `hair-silhouettes`, every pair of styles' 1x hair silhouettes
+  corner, not a gap. A tool head showing on both sides of a narrow crown feature crosses it (no column), and a piece of a
+  tool 3 px or smaller showing on its own against the hair is a `sliver` (it reads as a speck on the hair: hide the tool there
+  or show 6+ px of it). `crossing-can-fail` draws the cases: a thick haft along a lock (kiss), a rod across it at 45 degrees
+  (cross), a slanted edge 3 px from a crossing (its corner) and 14 px from one (a near miss), a tool tip 3 px over a dome
+  (sliver), a head on a knot's top (stack) and across it (no stack). On N every raised tool's head and haft cross the crown's
+  middle line, so a tall crown feature there (a knot) goes off-centre on the wearer's side, the same side in every facing.
+  Per batch (`python3 hair2v.py b1 iou DIR`): `hair-silhouettes`, every pair of styles' 1x hair silhouettes
   in every facing and body, IoU at most 0.85, and tighter where a group read alike one way (`IOU_TIGHT`: crop, swept and
-  side part facing S, 0.75; curly and afro, bob and lob, wavy and lob, the same), with the greyscale sheet. The judge sheet per style: both
+  side part facing S, 0.75; curly and afro, bob and lob, wavy and lob, wavy and bob, the same), with the greyscale sheet. The judge sheet per style: both
   bodies, S W N E, the idle, a walk and a run frame, the axe's wind-up and hit, and sit, stacked as the game stacks them;
   then five dyes on the idle.
 

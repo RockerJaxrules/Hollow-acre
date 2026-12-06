@@ -236,6 +236,26 @@ def fit(style, body, clips=DRIFT_CLIPS):
 
 TOOL_CLIPS = ('axe', 'pick', 'hoe', 'can', 'rod', 'strike')
 _TF = {}
+def tool_back_part(G, tp):
+    """the tool pixels the game draws in the tool's BACK part though the frame faces S, W or E (91980c6b, pl2x.tool_layers): a tool
+    part deeper than the torso (the strike's weapons, the can held at the far side) wherever no body lies under it; hair past the
+    body's outline there lies over it"""
+    if G.fac == 'N' or not tp.any(): return np.zeros_like(tp)
+    tz = np.full((H, W), np.nan)
+    for p in sorted(G.parts, key=lambda q: q.z):
+        if p.name in S.TOOL_PARTS: tz[p.mask] = p.z
+    tz = np.where(tp, tz, np.nan)
+    for _ in range(2):   # (the bold outline's pixels have no part: a neighbour's depth, as pl2x does)
+        miss = tp & np.isnan(tz)
+        if not miss.any(): break
+        for y, x in zip(*np.nonzero(miss)):
+            nb = [tz[y + j, x + i] for i, j in ((-1, 0), (0, -1), (1, 0), (0, 1), (-1, -1), (1, -1), (-1, 1), (1, 1))
+                  if 0 <= y + j < H and 0 <= x + i < W and not np.isnan(tz[y + j, x + i])]
+            if nb: tz[y, x] = max(nb)
+    torso_z = min([p.z for p in G.parts if p.name == 'torso'] or [40])
+    bo = np.array(pl2x.render_only(G, lambda p: p.name not in S.TOOL_PARTS))
+    return tp & ~np.isnan(tz) & (tz < torso_z) & (bo[..., 3] == 0)
+
 def tool_frames(body):
     """per tool frame (bald, as the game stacks it): the tool's pixels on top (its front part facing S, W and E; its back part,
     behind the player, facing N), the player's pixels without the tool, and the bald head and ears"""
@@ -251,7 +271,8 @@ def tool_frames(body):
                     if p.name in KIND: hd |= p.mask
                     if p.name in S.TOOL_PARTS and p.name not in ('haft', 'grip'): th |= p.mask   # (the tool's head: the axe's, pick's and hoe's
                     # head, the can, a weapon's blade or club)
-                out[(c, fac, i)] = dict(tool=tp, player=(im[..., 3] > 0) & ~tp, head=hd, thead=th & tp)
+                bk = tool_back_part(G, tp)   # (facing S, W, E: the tool's pixels in its back part, behind the hair)
+                out[(c, fac, i)] = dict(tool=tp & ~bk, tool_back=bk, player=(im[..., 3] > 0) & ~tp, head=hd, thead=th & tp & ~bk)
     _TF[body] = out
     return out
 
@@ -343,6 +364,7 @@ def parallel(comp, tool, hair=None):
     return True
 
 MEET_DBG = None   # (a list: meet_frame adds each place it judged, (mask, kind), for the debug views)
+SLIVER = 3   # px: a piece of a tool this small, cut off by the hair, reads as a speck on it: hide it or show 6+ px of it
 def meet_frame(fac, tool, player, head, hm, detail=False):
     """one frame's meetings of the tool and the hair's crown features (hair FEATURE+ px past the bald outline), as the game stacks
     them: [(px, kind)]. An overlap is judged as a whole: a crossing (the part behind showing on two opposite sides of the part in
@@ -359,7 +381,7 @@ def meet_frame(fac, tool, player, head, hm, detail=False):
     O = hidden & near(tall, 1)
     if fac != 'N':   # (the tool in front: the hair under it judged whole, the part of it that stands past the head with the rest)
         lab0, k0 = ndi.label(hidden, structure=K8); keep = set(np.unique(lab0[O])) - {0}; O = np.isin(lab0, list(keep))
-    lab, k = ndi.label(O, structure=K8); used = np.zeros((H, W), bool); okov = np.zeros((H, W), bool)
+    lab, k = ndi.label(O, structure=K8); used = np.zeros((H, W), bool); okov = np.zeros((H, W), bool); n1 = lambda m: ndi.binary_dilation(m, structure=K8)
     for j in range(1, k + 1):
         comp = lab == j
         if comp.sum() < 2: continue
@@ -370,9 +392,18 @@ def meet_frame(fac, tool, player, head, hm, detail=False):
         if MEET_DBG is not None: MEET_DBG.append((comp, kind))
         if kind != 'kiss': okov |= comp
         if kind == 'kiss': out.append((int(comp.sum()), 'kiss', _box(comp), False, 0) if detail else (int(comp.sum()), 'kiss'))
+    # slivers (b2 r1 critic: a 2-3 px grey sliver of the axe head over the afro's dome read as a speck on the hair): a piece of the tool
+    # SLIVER px or smaller showing on its own against the hair, cut off from the rest of the tool by the hair
+    tv = tool & ~front if fac == 'N' else tool & ~player
+    lab, k = ndi.label(tv, structure=K8)
+    for j in range(1, k + 1):
+        comp = lab == j
+        if comp.sum() <= SLIVER and (n1(comp) & hm & ~comp).any():
+            out.append((int(comp.sum()), 'sliver', _box(comp), False, 0) if detail else (int(comp.sum()), 'sliver'))
+            if MEET_DBG is not None: MEET_DBG.append((comp, 'sliver'))
     # near misses and tangents, away from any overlap (where the part behind leaves from under the part in front, its corner with
     # the front's edge is no gap): a 1 px gap of anything but the two between them, or the two touching edge to edge
-    hid = near(hidden, 2) | near(okov, 4); bg = ~front & ~back; n1 = lambda m: ndi.binary_dilation(m, structure=K8)   # (a slanted tool's
+    hid = near(hidden, 2) | near(okov, 4); bg = ~front & ~back   # (a slanted tool's
     # approach to a crossing steps along the edge it crosses for a few px: no gap, it is the crossing's corner)
     c4 = np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], bool)
     miss = ((bg & n1(vis) & n1(front)) | (vis & ndi.binary_dilation(front, structure=c4))) & n1(ext) & ~hid
@@ -402,19 +433,60 @@ def held(c, i):
     k = pl2x.CLIPS[c]; return k['ms'][i] >= 140 or i == k.get('hit') or (c in ('axe', 'pick', 'hoe') and i == 2)
 
 def below_chin(det, held_fn=held, near=3):
-    """det: {(clip, fac, i): [(px, kind, box, below, length)]} -> (the same with the near misses BELOW_CHIN lets pass taken out, how many)"""
+    """det: {(clip, fac, i): [(px, kind, box, below, length)]} -> (the same with the near misses BELOW_CHIN lets pass taken out,
+    [(clip, fac, i, length, held)] of those)"""
     close = lambda a, b: a[0] - near <= b[2] and b[0] - near <= a[2] and a[1] - near <= b[3] and b[1] - near <= a[3]
-    out, cleared = {}, 0
+    out, cleared = {}, []
     for (c, fac, i), got in det.items():
         keep = []
         for g in got:
             px, kind, box, below, L = g
             if kind == 'miss' and below and L <= BELOW_CHIN and not held_fn(c, i) and not any(
                     g2[1] == 'miss' and g2[2] is not None and close(box, g2[2]) for j in (i - 1, i + 1) for g2 in det.get((c, fac, j), [])):
-                cleared += 1; continue
+                cleared.append((c, fac, i, L, held_fn(c, i))); continue
             keep.append(g)
         out[(c, fac, i)] = keep
     return out, cleared
+
+def crossing_selftest():
+    """the refined crossing rules on drawn cases, a lock hanging well clear of the head, the tool in front (facing S): a thick haft
+    lying along the lock (kiss: they run the same way); a thin rod crossing it at 45 degrees (cross); a slanted tool stepping along
+    the lock's edge 1 px off it, 3 px from a bar crossing it (the crossing's corner: nothing) and 14 px from it (a near miss)"""
+    head = np.zeros((H, W), bool); head[10:30, 30:66] = True
+    hm = head.copy(); hm[40:100, 40:46] = True   # (the lock)
+    def kinds(tool):
+        V = []; global MEET_DBG
+        keep, MEET_DBG = MEET_DBG, V
+        try: g = meet_frame('S', tool, np.zeros((H, W), bool), head, hm, detail=True)
+        finally: MEET_DBG = keep
+        return sorted(set(k for _, k in V)), sorted(set(x[1] for x in g))
+    haft = np.zeros((H, W), bool); haft[50:76, 41:45] = True
+    rod = np.zeros((H, W), bool)
+    for r in range(48, 74): rod[r, 30 + (r - 48)] = rod[r, 31 + (r - 48)] = True
+    def stair(end):
+        m = np.zeros((H, W), bool); m[88:91, 32:54] = True   # (a bar crossing the lock)
+        for k in range(6): m[end - k, 38 - k] = True   # (a slanted edge stepping down to 1 px off the lock's left side)
+        return m
+    got = [kinds(haft)[1], kinds(rod)[0], kinds(stair(85))[1], kinds(stair(74))[1]]
+    # a tool head behind a dome of hair (facing N), 2 px of it showing over the dome (a sliver), or 8 px of it (behind)
+    dome = np.zeros((H, W), bool); dome[20:60, 28:68] = True; hd2 = np.zeros((H, W), bool); hd2[30:60, 33:63] = True
+    def head_behind(top):
+        tl = np.zeros((H, W), bool); tl[max(top, 21):34, 44:52] = True
+        if top < 21: tl[top:21, 47:50] = True   # (its tip: 3 px over the dome's top row, or 9 rows of it)
+        g = meet_frame('N', tl, np.zeros((H, W), bool), hd2, dome, detail=True); return sorted(set(x[1] for x in g))
+    got += [head_behind(19), head_behind(12)]
+    # facing N, a knot standing over a dome and a tool head behind it: the head sitting on the knot's top (a column) or across it,
+    # showing on both sides of it (a cross)
+    knot = np.zeros((H, W), bool); knot[27:60, 30:66] = True; knot[10:27, 45:51] = True   # (a thin dome, 3 px over the head: only the knot stands past it)
+    def stack_with(r0, r1, c0, c1):
+        th = np.zeros((H, W), bool); th[r0:r1, c0:c1] = True; return 'stack' if stacks('N', th, knot, hd2) else 'ok'
+    got += [stack_with(2, 10, 44, 52), stack_with(8, 16, 41, 55)]
+    want = [['kiss'], ['cross'], [], ['miss'], None, [], 'stack', 'ok']
+    ok = all(g == w for g, w in zip(got, want) if w is not None) and 'sliver' in got[4]
+    return ok, 'haft along it ' + ('/'.join(got[0]) or 'ok') + ', rod across it ' + ('/'.join(got[1]) or 'none') + \
+        ', stair 3 px from a crossing ' + ('/'.join(got[2]) or 'ok') + ', 14 px from it ' + ('/'.join(got[3]) or 'ok') + \
+        ', a tool tip 3 px over a dome ' + ('/'.join(got[4]) or 'ok') + ', 24 px over it ' + ('/'.join(got[5]) or 'ok') + \
+        f', a head on a knot\'s top {got[6]}, across it {got[7]}'
 
 def below_chin_selftest():
     """BELOW_CHIN on drawn cases: a lock hanging under the chin, a tool 1 px off it for 4 px: in one frame it passes; the same in two
@@ -451,6 +523,12 @@ def stacks(fac, thead, hm, head):
         near = thead & ndi.binary_dilation(comp, structure=K8, iterations=2)
         if not near.any(): continue
         hn = thead & ndi.binary_dilation(comp, structure=K8, iterations=8)
+        hv = thead & ~hm if fac == 'N' else thead   # (the head where it shows: behind the hair facing N, over it facing S)
+        both = 0
+        for y in np.nonzero(comp.any(1) & hv.any(1))[0]:
+            xs = np.nonzero(comp[y])[0]
+            if hv[y, :xs.min()].any() and hv[y, xs.max() + 1:].any(): both += 1
+        if both >= 2: continue   # (the head crosses the feature, showing on both sides of it: a cross, not a column)
         hx = np.nonzero(hn)[1].mean(); fx = np.nonzero(comp)[1].mean()
         if abs(hx - fx) <= STACK_TOL: out.append(int(comp.sum()))
     return out
@@ -468,6 +546,8 @@ def meet(style, body, clips=TOOL_CLIPS, stack=None):
         F = fr[(c, fac, i)]; sp = sprite(style, body, ref[(fac, F.pitch)], F.lag[:2])
         hm = hair_mask(sp, F, ends_of(style, sp, F, prev_of(body, c, fac, i))); n += 1
         got = meet_frame(fac, t['tool'], t['player'], t['head'], hm, detail=True)
+        if t['tool_back'].any():   # (the tool's back part facing S, W, E: behind the hair, judged as facing N judges a tool)
+            got += meet_frame('N', t['tool_back'], t['player'], t['head'], hm, detail=True)
         if stack if stack is not None else style in STACK_FROM:
             got += [(px, 'stack', None, False, 0) for px in stacks(fac, t['thead'], hm, t['head'])]
         det[(c, fac, i)] = got
@@ -488,7 +568,8 @@ def sil(style, body, fac):
     return one(hm), one(hd)
 
 IOU_TIGHT = [('S', ('crop', 'short', 'sidepart'), 0.75),   # (b1 r2 critic: front on the three close cuts merged into one dome at 0.82)
-             ('S', ('curly', 'afro'), 0.75), ('S', ('bob', 'lob'), 0.75), ('S', ('wavy', 'lob'), 0.75)]   # (batch 2's nearest neighbours, from the start)
+             ('S', ('curly', 'afro'), 0.75), ('S', ('bob', 'lob'), 0.75), ('S', ('wavy', 'lob'), 0.75),   # (batch 2's nearest neighbours, from the start)
+             ('S', ('wavy', 'bob'), 0.75)]   # (b2 r1 critic: wavy and bob the closest pair front on)
 IOU_MAX = 0.85   # two styles' 1x hair silhouettes in one facing may share at most this much (intersection over union)
 def iou_table(styles, bodies=('m', 'f')):
     """every pair of styles, in every facing and body: the 1x hair silhouettes' IoU. -> {(a, b): {(body, fac): iou}}"""
@@ -550,8 +631,9 @@ def figure(style, body, c, fac, i, outfit=None, dye=None):
     if dye: a = dyed(a, dye)
     out = Image.fromarray(im, 'RGBA'); out.alpha_composite(Image.fromarray(a, 'RGBA'))
     if fac != 'N' and any(p.name in S.TOOL_PARTS for p in G.parts):   # (as the game stacks them: the tool's back part, the player
-        # with the hair, the tool's front part; facing S, W or E the tool's pixels are its front part, over the hair)
-        tp = pl2x.tool_pixels(G, im); o = np.array(out); o[tp] = im[tp]; out = Image.fromarray(o, 'RGBA')
+        # with the hair, the tool's front part; facing S, W or E the tool's pixels are its front part, over the hair, apart from a tool
+        # drawn behind the torso where no body lies under it: its back part, under the hair)
+        tp = pl2x.tool_pixels(G, im); tp &= ~tool_back_part(G, tp); o = np.array(out); o[tp] = im[tp]; out = Image.fromarray(o, 'RGBA')
     return out
 
 def label(im, t, xy, col=(236, 230, 210, 255)): ImageDraw.Draw(im).text(xy, t, fill=col)
@@ -605,11 +687,14 @@ def main(styles, judge=None):
                 nm, bm = meet(st, body)
                 lines.append(f'{"PASS" if not bm else "FAIL"} tool-meets-hair {st} {body}: ' + (f'{len(bm)} of {nm} tool frames with a kiss ({", ".join(bm[:4])})' if bm else
                              f'{nm} tool frames ({", ".join(TOOL_CLIPS)}), all facings: where a tool meets a crown feature (hair {FEATURE + 1}+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap')
-                             + (f'; {MEET_CLEARED[(st, body)]} near miss(es) under the chin let pass by BELOW_CHIN (one frame, {BELOW_CHIN} px or less, not held)' if MEET_CLEARED.get((st, body)) else '')
+                             + (f'; {len(MEET_CLEARED[(st, body)])} near miss(es) under the chin let pass by BELOW_CHIN (one frame, {BELOW_CHIN} px or less, not held): '
+                                + ', '.join(f'{c} {fac}{i} {L} px held {"yes" if hd else "no"}' for c, fac, i, L, hd in MEET_CLEARED[(st, body)]) if MEET_CLEARED.get((st, body)) else '')
                              + (f'; stacking (STACK_W {STACK_W} px) checked' if st in STACK_FROM else ''))
         if judge:
             ok, info = meet_selftest()
             lines.append(f'{"PASS" if ok else "FAIL"} tool-meets-hair-can-fail: drawn cases read {info} (want kiss, cross, behind, kiss)')
+            ok, info = crossing_selftest()
+            lines.append(f'{"PASS" if ok else "FAIL"} crossing-can-fail: drawn cases read {info} (want kiss, cross, ok, miss, sliver, ok, stack, ok)')
             ok, info = below_chin_selftest()
             lines.append(f'{"PASS" if ok else "FAIL"} below-chin-can-fail: a lock under the chin, a tool 1 px off it: {info} (want one frame pass, '
                          f'two frames running fail, a held pose fail)')
