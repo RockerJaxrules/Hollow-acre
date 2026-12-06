@@ -41,6 +41,7 @@ RAMPS['dryleaf'] = [hx(c) for c in ['#16120a', '#34281a', '#5a4428', '#806436', 
 RAMPS['blight'] = [hx(c) for c in ['#060608', '#0e0e12', '#18181c', '#24242a', '#363440', '#5a5068']]    # black, an oily violet sheen
 RAMPS['blightk'] = [hx(c) for c in ['#040406', '#0c0a10', '#16121c', '#22182c', '#3a2848', '#6a4c80']]
 RAMPS['seedpale'] = [hx(c) for c in ['#1e1a10', '#4a4228', '#7c7048', '#aca070', '#d2c696', '#eee4bc']]
+RAMPS['appleleaf'] = [hx(c) for c in ['#0c160c', '#1a2e14', '#26421a', '#325418', '#3c6418', '#46741a']]
 RAMPS['apple'] = [hx(c) for c in ['#1c0606', '#4a0e0c', '#7e1a14', '#a8281c', '#c8442a', '#e07a4a']]
 RAMPS['appleg'] = [hx(c) for c in ['#14140a', '#323414', '#56581e', '#7a7c2a', '#a0a03c', '#c8c464']]
 RAMPS['rotap'] = [hx(c) for c in ['#140c08', '#2e1a10', '#4a2c18', '#664020', '#80582c', '#9c7440']]
@@ -653,14 +654,9 @@ def apple_tree(seed=0, night=False):
     for pts, w0, w1 in [([(AX_ - 4, 150), (AX_ - 24, 126), (AX_ - 46, 110)], 6, 3), ([(AX_ + 6, 148), (AX_ + 26, 124), (AX_ + 50, 114)], 6, 3),
                         ([(AX_, 136), (AX_ + 2, 110), (AX_ + 6, 88)], 6, 3)]:
         N.limb(S, pts, w0, w1, mat=bark)
-    mat = shifted_ramp('leaf', seed + 902, hue=6, val=.0, sat=-.05)
-    import colorsys
-    capped = []
-    for i_, c in enumerate(RAMPS[mat]):                   # STANDARD 12.3: foliage highlights at most 75% value under the moon
-        h_, s_, v_ = colorsys.rgb_to_hsv(*[q / 255 for q in c])
-        v_ = min(v_, [1, 1, 1, .58, .66, .72][i_])
-        capped.append(tuple(int(round(q * 255)) for q in colorsys.hsv_to_rgb(h_, s_, v_)))
-    RAMPS[mat] = capped
+    # the crown's own ramp: saturated greens whose lit step stays darker than the moonlit grass blades (lum 92 against the
+    # blades' 99), so under the moon the crown sits below the ground's highlights instead of turning to snow
+    mat = shifted_ramp('appleleaf', seed + 902, hue=5, val=.03, sat=.04)
     Cs = [(60, 66, 36, 28, -.24, 1), (118, 58, 38, 28, -.22, 2), (36, 104, 28, 24, -.18, 3), (146, 100, 28, 24, -.28, 4),
           (84, 84, 40, 32, -.04, 5), (64, 126, 32, 20, -.08, 6), (116, 124, 32, 20, -.16, 7), (88, 44, 30, 22, .06, 8)]
     Cs = [(90 + (cx - 90) * 1.14 + (r.rand() - .5) * 10, cy + 14 + (r.rand() - .5) * 8, rx * (1.0 + r.rand() * .2), ry * (1.0 + r.rand() * .2), b, sd + seed * 13)
@@ -1199,15 +1195,18 @@ def checks(out, res, new_icons, packets):
     S3, S2 = plant('corn', 3, 11), plant('corn', 2, 11)
     earpx = int(sum(((S3.mat == S3.mid(m_)) if m_ in S3.mats else 0).sum() for m_ in ('kernel', 'husk')))
     lines.append(f'{ok(earpx >= 300 and iou(S3.alpha(), S2.alpha()) <= .75)} ripe corn reads as ripe: {earpx} px of ear and tassel (300+), {iou(S3.alpha(), S2.alpha()) * 100:.0f}% like stage 2 (at most 75%)')
-    # the apple crown under the moon: its lit steps at most 75% value (STANDARD 12.3)
-    St, _ = apple_tree(3)
-    import colorsys
-    vmax = 0
-    for mi, nm in enumerate(St.mats):
-        if nm.startswith('leaf#'):
-            used = np.unique(St.st[St.mat == mi])
-            vmax = max(vmax, max(colorsys.rgb_to_hsv(*[q / 255 for q in RAMPS[nm][int(u_)]])[2] for u_ in used))
-    lines.append(f'{ok(vmax <= .75)} the apple crown\'s lit step stays under 75% value, so the moon cannot turn it white ({vmax * 100:.0f}%)')
+    # the apple crown under the moon: its lit step darker than the moonlit grass blades around it (measured on the night
+    # field: the crown's brightest 1% against the grass's brightest 1% in a ring round the tree)
+    St, mt_ = apple_tree(3)
+    At = St.alpha()
+    x0t, y0t = TREE[0] - mt_[2], TREE[1] - mt_[3]
+    crown = np.zeros((FH, FW), bool)
+    crown[y0t:y0t + At.shape[0], x0t:x0t + At.shape[1]] = At & (np.arange(At.shape[0])[:, None] < 150)
+    Ln = np.asarray(res['night_img']).astype(np.float32) @ [.299, .587, .114]
+    yy_, xx_ = np.mgrid[0:FH, 0:FW]
+    ring = (np.hypot(xx_ - TREE[0], yy_ - (TREE[1] - 60)) < 220) & ~crown & (res['ground_L'] == 0)
+    cl, gl = np.percentile(Ln[crown], 99), np.percentile(Ln[ring], 99)
+    lines.append(f'{ok(cl < gl)} under the moon the apple crown\'s lit step sits below the moonlit grass blades round it (lum {cl:.1f} against {gl:.1f})')
     gi = np.asarray(new_icons['ghostcorn'].rgba()).astype(np.float32)
     ci = np.asarray(new_icons['corn'].rgba()).astype(np.float32)
     gk = gi[(gi[..., 3] > 0)][:, :3].mean(0)
@@ -1300,7 +1299,7 @@ def main(out):
     crops = [('the corn and the grapes at the back', (300, 70, 860, 330)), ('cabbages, pumpkins', (300, 280, 860, 470)),
              ('turnips, the withered and the seed holes', (300, 400, 860, 530))]
     stack([label(zoom(day.crop(b), 2), f'{n} (2x)') for n, b in crops]).save(os.path.join(out, 'details_2x.png'))
-    res = dict(plants=rd['plants'], night_img=night, night_player=rn['player'], blight_plants=rb['plants'])
+    res = dict(plants=rd['plants'], night_img=night, night_player=rn['player'], blight_plants=rb['plants'], ground_L=rn['ground'].L)
     checks(out, res, new_icons, packets)
 
 

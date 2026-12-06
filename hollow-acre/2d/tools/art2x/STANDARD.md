@@ -658,3 +658,52 @@ rules marked *(checked)*.
     eave.
   - There are no spotlight ovals on water. A light on water is a broken reflection or a few glints.
 - **Scale:** every door opening is at least the player's height, 88 art px *(checked)*.
+
+**12.6 Crops and plants (C0, locked Dec 6: field 7, stages 7, icons 6.5, soil 7, apple tree 6.5, blight 6.5; beats TODAY on
+everything)**
+
+`judge/crops_c0_r2/` (with the crown fix in `crops_c0_r2b/`) is the reference, drawn by `world/c0.py` on the W0 crop kit
+(`crops2x`). `c0.checks` tests the rules marked *(checked)*.
+
+- **Every plant is its own** *(checked)*. Each is seeded by its square, with every random number drawn in a fixed order.
+  The variation shows in the OUTLINE: leaf count, fan width, leaf lengths, and the fruit's size and place. Any two ripe
+  plants of a kind overlap 85% at most in silhouette.
+- **No mirrored, evenly spaced leaf pairs** on any stage. Strict alternation reads as a fern or a Christmas tree. Pick each
+  leaf's side at random and space the leaves unevenly.
+- **Volume:**
+  - Every plant gets one bold lit mass (the reference's strength): a leaf cluster or fruit lit as a form, top left.
+  - A body in one tone with only a midrib, or thin outlined ribbons, is not enough.
+  - A full value range (lum 45 or under to 170 or over on a ripe plant) *(checked)*.
+  - Early stages get one step more saturation and size than feels needed, or they vanish at play scale.
+- **The ripe stage is a reward** *(checked)*. It must differ from the stage before at 1:1. Corn: ears about 1.5x,
+  angled out with the husk parted; a gold tassel; fewer, longer leaves.
+- **Fruit:**
+  - One highlight per fruit, on its lit side.
+  - A bunch is overlapping berries of different sizes with ONE highlight for the cluster, never a grid.
+  - Grooves bow with the form, are spaced unevenly, and some stop short.
+- **Vines join the leaves to the fruit** (a pumpkin's stem runs into its vine, a vine into its leaves); nothing floats.
+- **Trellises:** the crossbar shows as a T at 1:1, its ends clear of the leaves. A fruitless vine on a post must not read as a
+  tree on a stick: keep the post bare between leaf clumps.
+- **Shadows:** a soft contact shadow under every plant, never a soil dish or a band.
+- **Seeds** are sown in a short dibbled slot, with the seeds lying in and beside it. A round hole with a pale seed beside it
+  reads as an eye, and seeds clustered on a mound read as beetles.
+- **Soil:**
+  - W0's tilled soil.
+  - Watered is a value step darker *(checked: 10 or more lum apart)*.
+  - The watered/dry seam is ragged (the water soaks in unevenly), never a straight soft band.
+- **Story variants are generated, never one sprite.** The blight (ch. 11) is built per square from the plant that grew
+  there *(checked: its height matches the healthy plant's exactly)*: blackened, every blade swung one way, limp to its own
+  depth. No two match *(checked)*.
+- **Trees:**
+  - Fruit clusters where the light is, on lit and middle clumps, never spread evenly or in the deep step.
+  - A crown's lit step must be darker than the moonlit ground's highlights *(checked on the night plate)*. A passing value
+    cap is not a working read: if the crown is the palest thing under the moon, it reads as snow.
+- **Icons** follow the P1e tool icons:
+  - 64 px at 2x, 48+ px on the long side;
+  - one dark outline (90%+ of the edge);
+  - few flat steps (16 colours or fewer) *(checked)*;
+  - each icon keeps its own hue at 1x (ghost corn cold blue-white, never corn yellow);
+  - a dark item on a dark slot gets a lit rim strong enough to read at 1x, plus a pale accent (the black cob's white silk).
+- **Seed packets:** wear (creases, stains) goes under the crop picture, never through it.
+- **Night:** only what is within two paces of the lantern reads *(checked)*, so stage the player among the crops that
+  matter.
