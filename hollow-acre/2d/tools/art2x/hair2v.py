@@ -288,7 +288,7 @@ def meet_kind(front, back, hidden, win):
                 encl[ax].append(any(shut(k + d) for d in (-2, -1, 0, 1, 2)))   # (a round head's top widens a row or two on)
     if crossed['r'] >= 2 or crossed['c'] >= 2: return 'cross'
     for ax, other in (('r', 'c'), ('c', 'r')):   # (leaving across rows needs the columns through it enclosed, and the other way)
-        if exits[ax] >= 2 and sum(encl[other]) >= 2 and np.mean(encl[other]) >= 0.5: return 'behind'   # (the round head's top row
+        if exits[ax] >= 2 and encl[other] and sum(encl[other]) >= min(2, len(encl[other])) and np.mean(encl[other]) >= 0.5: return 'behind'   # (the round head's top row
         # may be narrower than the tool leaving it)
     return 'kiss'
 
@@ -298,7 +298,7 @@ FEATURE = 4   # px past the bald head's outline from which hair is a crown featu
 PAR_N, PAR_DEG = 6, 25   # a tool and a crown feature overlapping along each other: at most PAR_N px within PAR_DEG degrees (b1 r2
 # critic: from behind the axe's haft stood along the mohawk's crest, so the crest read as its handle)
 def parallel(comp, tool):
-    """the overlap is a strip PAR_N+ px long, three times as long as it is wide, lying within PAR_DEG of the tool's own direction there"""
+    """the overlap is a strip PAR_N+ px long, three times as long as it is wide, lying within PAR_DEG of the tool's own long axis"""
     from scipy import ndimage as ndi
     ys, xs = np.nonzero(comp)
     if len(ys) < PAR_N: return False
@@ -308,10 +308,10 @@ def parallel(comp, tool):
     if w[1] <= 0 or w[0] > 0 and math.sqrt(w[1] / w[0]) < 3.0: return False
     pr = (xs - xs.mean()) * v[0] + (ys - ys.mean()) * v[1]
     if pr.max() - pr.min() + 1 < PAR_N: return False
-    near = tool & ndi.binary_dilation(comp, structure=np.ones((3, 3), bool), iterations=4)
-    ty, tx = np.nonzero(near)
+    ty, tx = np.nonzero(tool)   # (the tool's own direction: its haft's, the whole tool's long axis; a head's blob near the overlap has none)
     if len(ty) < 6: return False
     wt, vt = axis(ty, tx)
+    if wt[0] > 0 and math.sqrt(wt[1] / wt[0]) < 2.0: return False
     return math.degrees(math.acos(min(1.0, abs(v[0] * vt[0] + v[1] * vt[1])))) < PAR_DEG
 
 MEET_DBG = None   # (a list: meet_frame adds each place it judged, (mask, kind), for the debug views)
