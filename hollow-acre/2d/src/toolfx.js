@@ -42,13 +42,14 @@ const METAL2={rust:{s:[36,12,12],b:[72,22,18],m:[110,36,24],l:[148,60,34],e:[190
    the 1x game and today's 2x tools keep METAL and METAL2. Each reads as its material at 1x (P1e r2 critic: steel a saturated periwinkle,
    the copper can salmon, glass a mid teal read as verdigris): iron a neutral mid grey; steel darker, a slightly blue grey with a white
    glint; rust a dark red-brown oxide, apart from the wood; copper a bright warm orange-pink with a hot glint; glass near-black with a hard
-   mint glint; tin the can's sage. tools/art2x/icons2x.py GRADES_V2 is the same table (test_ramp2.js checks they agree) */
-const METAL_V2={iron:{s:[42,42,44],b:[82,82,84],m:[132,132,132],l:[184,184,180],e:[232,232,226]},
-  steel:{s:[20,24,32],b:[38,46,60],m:[66,80,100],l:[112,128,150],e:[246,250,255]},
-  rust:{s:[38,12,14],b:[76,22,22],m:[116,38,30],l:[158,66,46],e:[206,122,88]},
-  copper:{s:[82,30,18],b:[150,62,34],m:[214,110,62],l:[246,162,104],e:[255,232,176]},
-  glass:{s:[4,8,10],b:[10,20,24],m:[20,38,42],l:[40,76,78],e:[196,255,228]},
-  tin:{s:[30,54,40],b:[52,86,64],m:[84,120,92],l:[128,162,132],e:[214,230,216]}};
+   mint glint and mint lit edges (its light step); tin the can's sage. p: an icon's oxide patch, iron's own key, which only rust
+   darkens (every other grade's middle step). tools/art2x/icons2x.py GRADES_V2 is the same table (test_ramp2.js checks they agree) */
+const METAL_V2={iron:{s:[42,42,44],b:[82,82,84],m:[132,132,132],l:[184,184,180],e:[232,232,226],p:[126,126,128]},
+  steel:{s:[20,24,32],b:[38,46,60],m:[66,80,100],l:[112,128,150],e:[246,250,255],p:[66,80,100]},
+  rust:{s:[38,12,14],b:[76,22,22],m:[116,38,30],l:[158,66,46],e:[206,122,88],p:[70,34,20]},
+  copper:{s:[82,30,18],b:[150,62,34],m:[214,110,62],l:[246,162,104],e:[255,232,176],p:[214,110,62]},
+  glass:{s:[4,8,10],b:[10,20,24],m:[20,38,42],l:[78,184,156],e:[206,255,234],p:[20,38,42]},
+  tin:{s:[30,54,40],b:[52,86,64],m:[84,120,92],l:[128,162,132],e:[214,230,216],p:[84,120,92]}};
 function toolGrade(kind){const t=typeof TOOL_TIER!=='undefined'&&TOOL_TIER[kind];return t?t[Math.min(t.length,toolLv(kind))-1]:'iron';}
 // rotate pixel art cleanly (3x3 supersampled, majority vote) about the grip, and remember the result
 const TOOL_CACHE=new Map();
@@ -174,7 +175,7 @@ function gradeIcon(kind){const grade=kind==='rod'?'rod'+(S.rod||1):toolGrade(kin
   const d=g.getImageData(0,0,Z,Z),D=d.data;
   if(h2&&kind!=='rod'){   /* the 2x icons (tools/art2x/icons2x.py): drawn in METAL_V2's iron (the can in its tin), swapped for the grade's five by exact colour */
     const fr=METAL_V2[kind==='can'?'tin':'iron'],to=METAL_V2[grade];
-    if(to&&to!==fr){const map=new Map(['s','b','m','l','e'].map(k=>[(fr[k][0]<<16)|(fr[k][1]<<8)|fr[k][2],to[k]]));
+    if(to&&to!==fr){const map=new Map(['s','b','m','l','e','p'].map(k=>[(fr[k][0]<<16)|(fr[k][1]<<8)|fr[k][2],to[k]]));
       for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const t=map.get((D[i]<<16)|(D[i+1]<<8)|D[i+2]);if(t){D[i]=t[0];D[i+1]=t[1];D[i+2]=t[2];}}}
     g.putImageData(d,0,0);return GRADE_ICON[key]=c.toDataURL();}
   // which pixels change: metal (grey) for blades and heads, green for the can, the wood of the rod

@@ -54,7 +54,7 @@ print(json.dumps(out))`);
     const gv=JSON.parse(execFileSync('python3',['-c',`import ast,sys,json
 t=ast.parse(open(sys.argv[1]).read())
 v=[n.value for n in t.body if isinstance(n,ast.Assign) and getattr(n.targets[0],'id',None)=='GRADES_V2'][0]
-print(json.dumps({g:{k:list(c) for k,c in zip('sbmle',r)} for g,r in ast.literal_eval(v).items()}))`,path.join(HERE,'icons2x.py')]).toString());
+print(json.dumps({g:{k:list(c) for k,c in zip('sbmlep',r)} for g,r in ast.literal_eval(v).items()}))`,path.join(HERE,'icons2x.py')]).toString());
     r=JSON.parse(await ev(`JSON.stringify(METAL_V2)`));
     ok('METAL_V2 (toolfx.js) and icons2x.GRADES_V2 agree ('+Object.keys(gv).length+' grades)'+tag,JSON.stringify(r)===JSON.stringify(gv),[r,gv]);
     ok('no page errors'+tag,errs.length===0,errs);

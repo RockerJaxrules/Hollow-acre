@@ -376,6 +376,7 @@ def _front_hoe():
     return F
 HOE_FACING = _front_hoe()
 # the rod (P1d): two hands on the grip, the far one 6 px down it; the cast overhead and forward (the midline kept, as the axe's)
+ROD_CAST_FLEX = -12.0   # the cast's whip: the rod's top third lagging behind the sweep (P1e polish)
 ROD = [dict(key='0', g=(38.0, 88.0), d=(-0.62, -0.785), ox=0.0, dy=0, z=47, az=(13, 47), fhz=13.5, pitch=4, fk=-6.0, ms=200),
            # ready: the rod up in front, both hands at the waist
        dict(key='1', g=(34.0, 78.0), d=(-0.45, -0.893), ox=0.5, dy=1, pro=3.0, z=47, az=(13, 47), fhz=13.5, pitch=2, fk=-6.0, ms=120),
@@ -387,7 +388,7 @@ ROD = [dict(key='0', g=(38.0, 88.0), d=(-0.62, -0.785), ox=0.0, dy=0, z=47, az=(
             fk=-6.0, held=True, ms=140),
            # power 3, full (held while the bar fills): loaded as the axe's wind-up, the rod tipped a little back
        dict(key='4', g=(33.5, 80.0), d=(-0.75, -0.66), ox=-2.0, dy=1, hinge=6.0, pro=5.0, z=47, az=(13, 47), fhz=13.5, pitch=6, lag=(1, -1, 0),
-            fk=-6.0, smear=True, ms=70),
+            fk=-6.0, smear=True, flex=ROD_CAST_FLEX, ms=70),
            # cast: whipped forward over the head, with the smear
        dict(key='5', g=(36.0, 84.0), d=(-0.78, -0.63), ox=-1.0, dy=2, hinge=10.0, hb=3.0, pro=4.0, z=47, az=(13, 47), fhz=13.5, pitch=10,
             lag=(-1, 1, 1), fk=-6.0, held=True, flex=10.0, ms=160),   # (flex: its top third whips 10 degrees, rod3 critic)
@@ -451,8 +452,9 @@ ROD_FRONT = {   # (facing, frame): the rod4 front and back poses (rod4 critic): 
     ('S', 1): dict(hswap=True, d=(-0.2, -0.98), g=(36.0, 80.0), gz=-11.0, fk=-6.0, lz=-0.6),         # 38: power 1, rising
     ('S', 2): dict(hswap=True, d=(0.15, -0.989), g=(34.0, 64.0), gz=-23.0, fk=-4.0, lz=-0.16, free=ROD_FREE),   # 8: raised beside the head
     ('S', 3): dict(hswap=True, d=(0.2, -0.98), g=(33.0, 63.0), gz=-24.0, fk=-4.0, lz=-0.12, free=ROD_FREE),     # 6: loaded, its tip over the crown
-    ('S', 4): dict(hswap=True, d=(-0.5, -0.866), g=(33.0, 80.0), gz=-10.0, fk=-6.0, lz=-1.0),         # 70: the cast past the right shoulder
-    ('S', 5): dict(hswap=True, d=(-0.86, -0.51), g=(35.0, 90.0), gz=-11.0, fk=-6.0, lz=-2.4),         # 100: the release, out to the right
+    ('S', 4): dict(hswap=True, d=(-0.5, -0.866), g=(33.0, 80.0), gz=-10.0, fk=-6.0, lz=-1.0, flex=ROD_CAST_FLEX),   # 70: the cast past the right shoulder
+    ('S', 5): dict(hswap=True, d=(-0.927, -0.375), g=(35.0, 90.0), gz=-11.0, fk=-6.0, lz=-1.0),       # 122: the release, down and out
+    # toward the float, above the wait (P1e polish: level across the waist it read as a bar)
     ('S', 6): dict(hswap=True, d=(-0.9, 0.3), g=(37.0, 92.0), gz=-10.0, fk=-6.0, lz=-0.85),           # 145: the wait, down to the water
     ('S', 7): dict(hswap=True, d=(-0.8, 0.6), g=(40.0, 92.0), gz=-10.0, fk=-6.0, lz=-0.8, flex=18.0),   # 150: the bite, dipped further
     ('S', 8): dict(hswap=True, d=(-0.35, -0.937), g=(41.0, 83.0), gz=-8.0, fk=-5.0, lz=-0.7),         # 50: the reel, raised
@@ -460,7 +462,7 @@ ROD_FRONT = {   # (facing, frame): the rod4 front and back poses (rod4 critic): 
     ('N', 1): dict(hswap=True, aim=AN_, d=(-0.45, -0.893), g=(36.0, 84.0), gz=-13.0, fk=-5.0, lz=-1.3),          # 44: rising toward the shoulder
     ('N', 2): dict(hswap=True, d=(0.08, -0.997), g=(34.0, 64.0), gz=-24.5, fk=-4.0, lz=-0.18, free=ROD_FREE),   # 11
     ('N', 3): dict(hswap=True, d=(0.05, -0.999), g=(33.0, 63.0), gz=-24.0, fk=-4.0, lz=-0.12, free=ROD_FREE),   # 7
-    ('N', 4): dict(hswap=True, aim=AN_, d=(-0.985, 0.174), g=(33.0, 85.0), gz=-10.0, fk=-6.0, lz=-1.4),          # 60: the cast (at a lean
+    ('N', 4): dict(hswap=True, aim=AN_, d=(-0.985, 0.174), g=(33.0, 85.0), gz=-10.0, fk=-6.0, lz=-1.4, flex=ROD_CAST_FLEX),          # 60: the cast (at a lean
     # of 2.6 its butt reached across his back to the left shoulder, a pole under the smear)
     ('N', 5): dict(hswap=True, aim=AN_, d=(-0.899, 0.438), hinge=8.0, g=(35.0, 88.0), gz=-7.0, fk=-5.0, lz=-1.0),   # 70: the release, low
     ('N', 6): dict(hswap=True, aim=AN_, d=(-0.9, -0.436), g=(37.0, 92.0), gz=-10.0, fk=-6.0, lz=-1.45),          # 47: the wait
@@ -645,10 +647,11 @@ def aim_elbow(S0, zs, T, zt, E0, ze, aim):
     return (float(best[0]), float(best[1])), float(best[2])
 
 def rod_bend_dir(d, bend):
-    """the rod's top third turned bend degrees in the swing plane, the way that dips its tip (down)"""
-    ux, uy = d; r = math.radians(bend); c, s = math.cos(r), math.sin(r)
+    """the rod's top third turned bend degrees in the swing plane, the way that dips its tip (down); a negative bend lifts it
+    (the cast: its top lags behind the sweep, P1e polish)"""
+    ux, uy = d; r = math.radians(abs(bend)); c, s = math.cos(r), math.sin(r)
     a, b = (ux * c - uy * s, ux * s + uy * c), (ux * c + uy * s, -ux * s + uy * c)
-    return a if a[1] > b[1] else b
+    return (a if a[1] > b[1] else b) if bend >= 0 else (a if a[1] < b[1] else b)
 
 ROD_BEND_AT = 2.0 / 3.0   # the rod bends above this share of its length (its top third: rod3 critic, the release and the bite)
 def axe_shape(F, g, d, bend=0.0):
@@ -2274,15 +2277,20 @@ def smear_level(F, dx=0, vis=None):
     if 'held' in F.smear:   # a one-handed tool's sweep: its business part fully, its grip as the axe's haft
         for q, main, grip in held_sweep(F, dx):
             w = q ** 2.0; v = np.where(main, np.maximum(v, w), np.where(grip, np.maximum(v, w * SMEAR_HAFT), v))
+    prev = None
     for g, d, q in F.smear.get('poses', [])[:-1]:   # (the last pose is the axe as drawn)
-        if F.side: head, _, haft, _, _ = axe_shape(F, (g[0] + (-dx if F.mir else dx), g[1]), d)
+        if F.side: head, _, haft, tip_, butt_ = axe_shape(F, (g[0] + (-dx if F.mir else dx), g[1]), d); bt = ((F.X(butt_[0]), butt_[1]), (F.X(tip_[0]), tip_[1]))
         else:
             kw = dict(F.afront.get('kw', {}))
             # facing S the sweep comes down the face toward the camera: tapered, narrow where it starts at the crown and as
             # wide as the axe head where it ends (P1 b2 critic: an even pale band over the face read as glare or a veil)
             if F.fac == 'S': kw['hs'] = kw.get('hs', 1.0) * (0.3 + 0.7 * q)
-            s = axe_front_shape(A, g, d, **kw); head, haft = s['head'], s['haft']
+            s = axe_front_shape(A, g, d, **kw); head, haft = s['head'], s['haft']; bt = (s['butt'], s['tip'])
             if F.fac == 'S': haft = haft & (cap_mask(s['butt'], s['tip'], 0.6 + 1.2 * q) | head)
+        if F.frame[0] == 'rod':   # (P1e polish: the thin rod left a line per in-between pose, a striped paper fan: its sweep is
+            # filled between one pose and the next, so it fades softly from the frame before to this one)
+            if prev is not None: haft = haft | poly_mask([prev[0], prev[1], bt[1], bt[0]])
+            prev = bt
         w = q ** 2.0; hw, fw = TOOL_HEADS[F.frame[0]].get('smear', (1.0, SMEAR_HAFT)) if F.frame[0] in SWINGS else (1.0, SMEAR_HAFT)
         v = np.where(head, np.maximum(v, w * hw), np.where(haft, np.maximum(v, w * fw), v))
     if not F.side and F.fac == 'S' and getattr(F, 'eyes', None):   # faintest over the eyes, so they read through it

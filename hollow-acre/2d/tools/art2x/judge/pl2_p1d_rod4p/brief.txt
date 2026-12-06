@@ -1,0 +1,9 @@
+Polish, no critic round (rod4 locked at 6.5). Old/new against judge/pl2_p1d_rod4.
+
+- S5, the release: the rod points down and out toward the float (122 degrees from upright, above the wait's 145), not a
+  level bar across the waist.
+- The cast's smear (S4, W4, N4, E4): the rod's sweep is filled between one in-between pose and the next, so it fades softly
+  from the frame before to this one. Before, the thin rod left a line per pose, a striped paper fan.
+- The cast bends the rod: its top third lags 12 degrees behind the sweep (ROD_CAST_FLEX; rod_bend_dir takes a negative bend
+  as a lift).
+Checks: check.txt (rod-size, rod-head, rod-side, the swing's turn, the rig in every facing): 0 FAIL.

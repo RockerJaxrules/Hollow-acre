@@ -642,7 +642,10 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   the water and bent (`flex` 25), the reel (8) raised at the right shoulder with the left hand at the reel in front of
   him. Keep a big lean (`lz`) under about 1.5: past it the butt reaches far across the body. `rod-head` takes the
   back-cast (`ROD_BACKCAST`) as its own case: the 2 px gap AND the tip 2+ px over the crown; `head-roll` is exempt for the
-  rod, by reason: its "head" is the reel, a drum under the grip with no blade or lie to keep. The body still carries the
+  rod, by reason: its "head" is the reel, a drum under the grip with no blade or lie to keep. Polish: facing S the release
+  (5) points the rod down and out toward the float, above the wait (level across the waist it read as a bar); the cast (4)
+  bends the rod's top third 12 degrees back, lagging the sweep (`ROD_CAST_FLEX`, a negative bend); and the rod's smear is
+  filled between one in-between pose and the next (its thin haft left a line per pose, a striped paper fan). The body still carries the
   cast: drawn back the upper body turns to the right with the right shoulder up, on the cast it
   swings through to the left with the right shoulder let down and the hips following. `tip` is the rod's tip in every
   frame. There is no target: the engine draws the line and the bobber.
@@ -699,14 +702,19 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   (LESSONS, upgrade tiers): iron a neutral mid grey; steel darker, a slightly blue grey with a white glint (r1's METAL2
   steel was a saturated periwinkle, enamel); rust a dark red-brown oxide apart from the wood; copper a bright warm
   orange-pink with a hot glint (r1's can was salmon); glass near-black with a hard mint glint (r1's mid teal read as
-  verdigris, a sidegrade); tin the can's sage.
+  verdigris, a sidegrade); tin the can's sage. Polish: glass's light step is a mint, so a glass head has a 2-3 px mint lit
+  edge, not only the glint; and a sixth key, `p`, is an icon's oxide patch, drawn in iron's own patch grey, which only rust
+  darkens (every other grade maps it to its middle step).
 - **The icons (P1e r2).** The 32 px inventory icons (`tools/art2x/icons2x.py`, spr/hd/icon32_<tool>.png, 64x64 2x art)
   have the forms a tool icon reads by, in the held tools' materials, the bold style-2 outline and the shared top-left
   light (r1's close-ups of the held profiles lost on form to today's icons): the axe an eye (the haft's end showing
   through it) and a poll, a waist at the eye flaring to a curved, bearded bit with its bevel's facet (a slab read as a
   cleaver); the pick two thin arms tapering to points (one point and a short chisel read as a beak or the sickle's hook);
   the hoe its broad face, a short trapezoid wider at the edge, on a bent neck (side on it read as an L bracket); the can a
-  lit cylinder with its handle meeting its top; the blade a brass guard and pommel. Every metal head is lit flat with 4-5
+  lit cylinder with its handle meeting its top; the blade a brass guard and pommel. The axe, pick and hoe are close-ups,
+  the window set on the head at the upper right and the handle running out at the lower left (the hoe's whole length made
+  its blade 7x5 px at 1x); every handle is 3 px of wood at 1x (`ICON_HAFT_R`), lit down its upper side and shaded down its
+  lower; the weapons' grips a cord over leather, each turn lit with a dark seam under it (`GRIP_K` thicker). Every metal head is lit flat with 4-5
   value steps placed by hand: a dark eye or collar, a cheek shadow, the face's middle, a light facet or edge, and ONE
   glint. The rod keeps the bamboo's ramp (the game recolours its wood by lightness, as today); the weapons are baked in
   their own v2 metals. `python3 icons2x.py judge DIR [OLD]` draws the icons against today's and against the round before on
