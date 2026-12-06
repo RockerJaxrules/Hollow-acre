@@ -103,20 +103,34 @@ def _ridges():
     return _RIDGES
 
 
-def furrow_steps(wy, xs):
-    """the furrows' steps at world rows wy and square columns xs: ridges at world rows of varied spacing, the wobble along
-    them periodic in a square across (squares side by side join) and changing smoothly with the world row (squares above
-    and below join)"""
-    T = TILE
+def _ridge_line(k, wx):
+    """ridge k's crest row along world x: its own wobble (amplitude, wavelength, phase), out of step with its neighbours"""
     YR = _ridges()
-    wy = np.asarray(wy, float)
-    amp = 1.2 + .8 * (1 + np.sin(wy * .011))
-    ph0 = wy * .013
-    yw = wy + amp * np.sin(xs * 2 * math.pi / T + ph0) + .8 * np.sin(xs * 4 * math.pi / T + 1 + ph0 * .7)
-    k = np.clip(np.searchsorted(YR, yw, side='right') - 1, 0, len(YR) - 2)
-    ph = yw - YR[k]
+    a1, a2 = 1.0 + 1.8 * hash2(k, 1, 21), .6 + .9 * hash2(k, 2, 22)
+    L1, L2 = 70 + 60 * hash2(k, 3, 23), 29 + 14 * hash2(k, 4, 24)
+    p1, p2 = 6.28 * hash2(k, 5, 25), 6.28 * hash2(k, 6, 26)
+    return YR[k] + a1 * np.sin(wx * 2 * math.pi / L1 + p1) + a2 * np.sin(wx * 2 * math.pi / L2 + p2)
+
+
+def furrow_steps(wy, wx):
+    """the furrows' steps at world rows wy and world columns wx (so every square joins its neighbours on every side): ridges
+    at varied spacing, each with its own wobble and phase, the crest broken now and then (a clod sits at each break)"""
+    YR = _ridges()
+    wy, wx = np.asarray(wy, float), np.asarray(wx, float)
+    k0 = np.clip(np.searchsorted(YR, wy, side='right') - 1, 1, len(YR) - 3)
+    best_k, best_line = np.zeros(wy.shape, int), np.full(wy.shape, -1e9)
+    for dk in (-1, 0, 1):
+        k = k0 + dk
+        line = _ridge_line(k, wx)
+        take = (line <= wy) & (line > best_line)
+        best_k = np.where(take, k, best_k)
+        best_line = np.where(take, line, best_line)
+    ph = wy - best_line
     st = np.where(ph < 2, 4, np.where(ph < 6, 3, np.where(ph < 10, 2, 3)))
-    return np.where((ph >= 10) & (ph < 11.5), 2, st).astype(np.int8)
+    st = np.where((ph >= 10) & (ph < 11.5), 2, st)
+    brk = np.sin(wx * (.031 + .02 * hash2(best_k, 7, 27)) + 6.28 * hash2(best_k, 8, 28)) > .82
+    st = np.where((ph < 2) & brk, 3, st)
+    return st.astype(np.int8)
 
 
 def soil_tile(n, s, e, w, wet, tx=0, ty=0, steps=False):
@@ -129,11 +143,11 @@ def soil_tile(n, s, e, w, wet, tx=0, ty=0, steps=False):
     # ridges at world rows: their spacing varies (17-25 px) from one to the next and runs on across every square; the wobble
     # along a ridge is periodic in a square (so squares side by side join) with its size set by the row
     YR = _ridges()
-    st = furrow_steps(ty * T + ys, xs)
+    st = furrow_steps(ty * T + ys, tx * T + xs)
     rng = np.random.RandomState(int(hash2(tx, ty, 9) * 1e6))
     # clods on the crests: lumps of two sizes lit top left, a shade under them, kept off the square's edges
-    crest_rows = [int(r - ty * T) for r in YR if 3 <= r - ty * T < T - 6]
-    for kk in range(12):
+    crest_rows = [int(r - ty * T) for r in YR if 3 <= r - ty * T < T - 6] * 2
+    for kk in range(16):
         if not crest_rows:
             break
         cy = crest_rows[int(rng.rand() * len(crest_rows))] - 1 + int(rng.rand() * 2)
@@ -187,7 +201,7 @@ RAMPS['gtuft'] = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in ['#2230
 def tuft(kind=0, seed=0):
     """a filled grass clump (LESSONS ground: filled clumps read as grass, thin V tufts as speckle): a solid body of blades
     with a spiky top of blade tips, lit on its upper left, shaded on its right, a dark root row"""
-    w, h = [(18, 12), (24, 15), (13, 9)][kind % 3]
+    w, h = [(18, 12), (24, 15), (13, 9), (12, 17)][kind % 4]      # four shapes: middling, wide, small, tall
     S = Sprite(w + 2, h + 2)
     x, y = S.grid()
     rng = np.random.RandomState(seed)
@@ -196,7 +210,7 @@ def tuft(kind=0, seed=0):
     # the body: a low dome
     m |= ((x - cx) / (w / 2)) ** 2 + ((y - base) / (h * .55)) ** 2 <= 1
     # the blades over it: 7-12 tips, taller in the middle, leaning out
-    nbl = [9, 12, 7][kind % 3]
+    nbl = [9, 12, 7, 8][kind % 4]
     for i in range(nbl):
         t = (i + .5) / nbl
         bx = 1 + t * w + (rng.rand() - .5) * 1.2
@@ -241,16 +255,19 @@ def flower(kind=0):
     return T
 
 
-def leaf_decal(kind=0, mat='russet'):
+def leaf_decal(kind=0, mat='russet', size=1):
     """a fallen leaf lying flat: a 5-7 px oval with a point, lit on its upper side, a dark midrib"""
-    S = Sprite(11, 8)
+    k = [.55, 1.0, 1.35][size]
+    S = Sprite(int(11 * k) + 3, int(8 * k) + 3)
     x, y = S.grid()
+    cx, cy = S.w / 2, S.h / 2
     a = [-.4, .3, .9, -1.0][kind % 4]
-    m = ellipse(x, y, 5.5, 4, 4.4, 2.6, rot=a)
-    S.put(m, mat, np.where((y - 4) * math.cos(a) - (x - 5.5) * math.sin(a) < 0, 3, 2))
+    m = ellipse(x, y, cx, cy, 4.4 * k, 2.6 * k, rot=a)
+    # a pointed tip: the leaf narrows to one end
+    m &= ~(((x - cx) * math.cos(a) + (y - cy) * math.sin(a) > 2.2 * k) & (np.abs(-(x - cx) * math.sin(a) + (y - cy) * math.cos(a)) > 1.2 * k))
+    S.put(m, mat, np.where((y - cy) * math.cos(a) - (x - cx) * math.sin(a) < 0, 3, 2))
     e = m & ~nd.binary_erosion(m)
     S.st[e] = 1
-    S.px(int(5.5 + 4.6 * math.cos(a)), int(4 + 4.6 * math.sin(a)), mat, 1)
     return S
 
 
@@ -339,7 +356,7 @@ class Ground:
 
     def render(self):
         W, H, L = self.W, self.H, self.L
-        marks = {'grass': tex_marks('grass', 1, 7, .9), 'dirt': tex_marks('dirt', 2, 12, .8),
+        marks = {'grass': tex_marks('grass', 1, 10, .5), 'dirt': tex_marks('dirt', 2, 12, .8),
                  'path': tex_marks('path', 3, 15, .5), 'forest': tex_marks('forest', 6, 8, .9),
                  'water': tex_marks('water', 4, 30, .5)}
         self.marks = marks
@@ -459,6 +476,7 @@ class Ground:
         self._put(cf & (up > 2) & (up <= face_h - 2), 'clay', 2)
         self._put(cf & (up > face_h - 2), 'clay', 1)
         wl = water & (up == face_h + 1)
+        self.waterline = wl
         self.img[wl] = GPAL['water'][4]
         self.img[wl & (np.sin(self.xs * .21) + np.sin(self.xs * .07) > .4)] = GPAL['water'][5]
         refl = water & (up > face_h + 1) & (up <= face_h + 9 + (2 * np.sin(self.xs * .3)).round().astype(int))

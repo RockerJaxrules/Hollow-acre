@@ -2342,3 +2342,17 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [W0 r1, what won: keep it] The oak (clumps lit by the crown's volume, leaf texture only where the light changes step, dark gaps with limbs showing, a hollow), the shack's story props (the quest note, claw marks, the boarded window), the turnip, the dug-in soil, the mood, and the night's lantern, lit windows and red eyes.
 - [W0 process] A seam check must test continuity directly (an edge row equals the pattern's own formula at that world row). A ratio-of-steps test passed a tile shifted 5 rows.
 - [W0 process] Read the game's real start state before redrawing a building: the farm starts with cabin_s0 (Grandpa's shack); 'cabin' is only a fallback.
+- [W0 r2, the critic's FIRST FIX] A Poisson disc run at full density inside a drift is a hard-core packing: every clump sits about the same distance from its neighbours (spread 0.14), one wide stamp lines up in brick courses, and under the moon wash the clumps turn into cobblestones. Place clumps as a cluster process (parents spread loosely, each with one to four clumps, plain grass between), use four shapes, and check it (w0_check `lattice`: nearest-neighbour spread .35 or more, six-fold order .5 or less, no pair-vector peak over 3.5).
+- [W0 r2] A whole-scene lattice measure passed while the drift cores were packed: measure the dense cores on their own.
+- [W0 r2] A broken pane's hole drawn as one pointed polygon reads as a mouse pointer, and at night as a black arrow in a lit window. Draw a star of shards with a lit rim; at night the hole shows the lit room.
+- [W0 r2, tightened from r1's 85%] Under the moon wash crown tops over about 75% value go dusty pink: cap foliage highlights near 75%.
+- [W0 r2, repeated] Furrows sharing one wobble read as corrugated card. Give every ridge its own amplitude, wavelength and phase (in world coordinates, so every join still holds) and break the crests with clods.
+- [W0 r2] A fence's rails need a lit top plane (the highlight step on their top rows, and on the posts' sawn tops) to read against dark soil.
+- [W0 r2, repeated] Five copies of one bush read as a stamp: two or three outline variants for every repeated prop, not only for trees.
+- [W0 r2] Fallen leaves of one size read as spilled beans. Use three sizes with pointed tips, graded by the drift: big ones at its core, small singles at its rim.
+- [W0 r2] A strip of bare woods floor between the grass and the first trees reads as a cliff. Put a tree line right on the floor's boundary.
+- [W0 r2] A lane in one flat fill reads as a painted stripe. Add worn ruts (wobbling and broken) and the odd stone at its edges; ruts that follow the lane's polyline exactly read as ruled lines.
+- [W0 r2] A roof split into vertical panels by its lighting reads as boards. Use one lit block at the upper left, its edge stepping with the courses.
+- [W0 r2] Water under the moon wash is a black hole. Put the moon's glint lane and a pale waterline on the glow layer (the wash is made from the unlit frame, so it can't show reflections).
+- [W0 r2] Three pine variants that differ a little look alike at play scale. Vary height, lean and tier count strongly (a squat wide one, a tall narrow one).
+- [W0 r2, a note for the engine, not the art] Dusk reads as a mustard filter. The engine's dusk is one flat multiply (AMB 17.6-18.8 h, 250,196,150 to 170,104,112), which yellows everything alike. For the 2x world, suggest a split grade: warm on lit planes and violet in the shadows, or a less saturated multiply.

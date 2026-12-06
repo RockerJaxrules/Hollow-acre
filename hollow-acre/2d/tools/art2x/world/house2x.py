@@ -472,10 +472,11 @@ class Shack(House):
         # courses 10 px: a dark line under each, quiet middles; joints near the eaves, the rakes and the ridge
         c = ((EY - yy) % 10)
         st = np.where(c >= 9, 1, 3)
-        st = np.where(right, np.maximum(1, st - 1), st)
         S.put(main | right, 'slate', st)
         # one block-shaped lighter step on the upper left of the plane (the light), nothing banded
-        blk = (main & ~right) & (x < 150) & (yy < 132) & (c < 9)
+        # one lit block at the upper left, its right edge stepping with the courses (no straight split)
+        course = ((EY - yy) // 10).astype(int)
+        blk = main & (c < 9) & (yy < 136) & (x < 96 + 7 * (course % 3) + 2 * (course - 5))
         S.st[blk] = 4
         near = nd.distance_transform_edt(main | right) < 20
         rng = np.random.RandomState(21)
@@ -597,8 +598,16 @@ class Shack(House):
         self.window(262, 202, 48, 54, crack=True, curtain=('R', 9))
         S, x, y = self.S, self.x, self.y
         # the broken pane: a jagged hole with a dark room behind it
-        hole = poly(x, y, [(266, 206), (284, 206), (280, 214), (286, 220), (276, 226), (270, 218), (266, 222)])
-        S.put(hole, 'glass', 0 if not self.night else 1)
+        # the broken pane: a star-shaped hole with shards left standing in the frame, each shard's edge catching the light
+        cx_, cy_ = 275, 216
+        pts = []
+        for k, (ang, r) in enumerate([(0, 10), (35, 4), (70, 9), (110, 3.5), (150, 10), (190, 4), (230, 8), (265, 3), (300, 9), (330, 4.5)]):
+            a = math.radians(ang)
+            pts.append((cx_ + math.cos(a) * r * 1.1, cy_ + math.sin(a) * r))
+        hole = poly(x, y, pts) & rect(x, y, 263, 203, 287, 229)
+        S.put(hole, 'lit' if self.night else 'glass', 5 if self.night else 0)
+        rim = nd.binary_dilation(hole) & ~hole & rect(x, y, 263, 203, 287, 229)
+        S.put(rim, 'lit' if self.night else 'glass', 3 if self.night else 5)
         self.door_porch()
         S.under.append((soft_ellipse(self.W, self.H, self.AX + 12, 318, 186, 11, a=.45, hard=.8), 0, 0))
         # the cast shadow, down and to the right (the light is top left): off the right wall and under the foundation

@@ -85,6 +85,13 @@ def trees():
             continue                                     # the lane's mouth into the woods stays open
         k = kind_at(i)
         out.append((k, int(2310 + xx * .9), y, (i + 2) % 3 if k == 'pine' else OAKS[(i + 2) % 3], False))
+    for i, (yy, xx) in enumerate(poisson(1260, 40, 74, seed=8)):
+        y = int(yy + 290)
+        if abs(y - 944) < 96:
+            continue
+        x = int(2268 + 30 * math.sin(y * .008) + 12 * math.sin(y * .03) + xx)
+        k = ['olive', 'pine', 'russet', 'olive', 'pine'][i % 5]
+        out.append((k, x, y, i % 3 if k == 'pine' else [7, 11, 15][i % 3], False))
     out.append(('olive', 1010, 1400, 11, False))
     out.append(('russet', 1990, 840, 15, False))
     return out
@@ -104,6 +111,18 @@ def layers():
 def build_ground():
     g = G.Ground(SW, SH, layers(), TILLED, WET)
     g.render()
+    lane = g.L == 3
+    d = seg_dist(g.xs + .5, g.ys + .5, PATH_MAIN)
+    # which side of the centre line: the sign of the cross product with the nearest segment's direction, found cheaply
+    # by comparing distances to the line shifted up and down
+    side = np.sign(seg_dist(g.xs + .5, g.ys - 2.5, PATH_MAIN) - seg_dist(g.xs + .5, g.ys + 3.5, PATH_MAIN))
+    brk = (np.sin(g.xs * .07) + np.sin(g.xs * .023 + 1) * .8) > -.9
+    wob = 1.4 * np.sin(g.xs * .043 + 1) + .9 * np.sin(g.xs * .11) + .6 * side
+    rut = lane & (np.abs(d - (8.0 + wob)) < 1.4 + .4 * np.sin(g.xs * .07)) & brk & (d < 20)
+    g.img[rut] = G.GPAL['path'][1]
+    g.img[lane & (np.abs(d - (10.2 + wob)) < .6) & brk & (side > 0) & (d < 20) & (np.sin(g.xs * .09) > -.2)] = G.GPAL['path'][5]
+    ds = seg_dist(g.xs + .5, g.ys + .5, PATH_SOUTH)
+    g.img[lane & (ds < 4) & (np.sin(g.ys * .05) > -.6)] = G.GPAL['path'][4]
     return g
 
 
@@ -159,8 +178,8 @@ def build_new(night=False):
     sc.glows += [(g[0], hx0 + g[1], hy0 + g[2]) + tuple(g[3:]) for g in glow]
     S, meta = N.oak('russet', 0)
     sc.add(S, meta, *OAK, 'oak')
-    for (x, y) in BUSH:
-        S, meta = N.bush()
+    for k, (x, y) in enumerate(BUSH):
+        S, meta = N.bush(seed=k)
         sc.add(S, meta, x, y, 'bush')
     for (x, y) in ROCK:
         S, meta = N.rock()
@@ -184,6 +203,35 @@ def build_new(night=False):
     return sc
 
 
+def tuft_points(clump, L, occupied):
+    """grass clumps in drifts as a cluster process, never a packed disc (packed, they settle into brick rows): parents
+    spread through each drift by a loose Poisson disc, each with one to four clumps round it at 7-20 px, so groups and plain
+    grass alternate in a drift's core; near a drift's edge the parents thin out and carry a single clump. Sizes are graded by
+    the drift (wide and tall clumps at its core, small ones at its rim)."""
+    H, W = L.shape
+    rng = np.random.RandomState(17)
+    out = []
+    for (px_, py_) in poisson(W, H, 34, seed=6, dens=lambda x, y: min(1, max(0, (clump[int(y), int(x)] - .47) * 3.2)) ** 1.2):
+        c = clump[int(py_), int(px_)]
+        n = 1 if c < .58 else 1 + int(rng.rand() * (2 if c < .66 else 4))
+        kids = []
+        for k in range(n):
+            for _ in range(8):
+                a, r = rng.rand() * 2 * math.pi, (0 if k == 0 else 7 + rng.rand() * 13)
+                x, y = px_ + math.cos(a) * r * 1.3, py_ + math.sin(a) * r * .8
+                if all((x - qx) ** 2 + ((y - qy) * 1.4) ** 2 > 64 for (qx, qy) in kids):
+                    kids.append((x, y))
+                    break
+        for (x, y) in kids:
+            xi, yi = int(x), int(y)
+            if not (0 <= xi < W and 0 <= yi < H) or L[yi, xi] != 0 or occupied[yi, xi] or yi < 240:
+                continue
+            cc = clump[yi, xi]
+            size = (1 if rng.rand() < .55 else 3) if cc > .68 else ((0 if rng.rand() < .7 else 3) if cc > .56 else 2)
+            out.append((x, y, size))
+    return out
+
+
 def scatter_decals(sc, g):
     """every distinct ground mark by world position: tufts gathered by a slow field, flowers in a few clusters, leaf drifts
     under the oak, pebbles in small groups, toadstools by roots, lily pads and reeds on the pond"""
@@ -194,15 +242,11 @@ def scatter_decals(sc, g):
     for (_, x0, y0, im, name) in sc.items:
         if name in ('farmhouse',):
             occupied[max(0, y0 + 160):y0 + im.height, max(0, x0):x0 + im.width] = True
-    tufts = {k: [G.tuft(k, seed=k * 7 + s) for s in range(4)] for k in range(3)}
-    for (x, y) in poisson(W, H, 14, seed=5, dens=lambda x, y: max(0, (clump[int(y), int(x)] - .45) * 2.0) ** 1.4):
-        xi, yi = int(x), int(y)
-        if L[yi, xi] != 0 or occupied[yi, xi] or yi < 240:
-            continue
-        # graded by the drift: big clumps at its core, middling round them, small ones at its rim
-        c = clump[yi, xi]
-        S = tufts[1 if c > .68 else (0 if c > .56 else 2)][int(hash2(xi, yi, 3) * 4)]
+    tufts = {k: [G.tuft(k, seed=k * 7 + s) for s in range(4)] for k in range(4)}
+    for (x, y, size) in tuft_points(clump, L, occupied):
+        S = tufts[size][int(hash2(int(x), int(y), 3) * 4)]
         sc.decal(S, x - S.w / 2, y - S.h + 2)
+    sc.tuft_pts = [(x, y) for (x, y, s) in tuft_points(clump, L, occupied)]
     fl = [G.flower(0), G.flower(1)]
     for (cx, cy, kind) in [(1500, 1120, 0), (1580, 1160, 0), (1920, 1380, 1), (1990, 1350, 1), (150, 900, 0), (2200, 760, 1),
                            (1050, 1450, 0), (1700, 380, 1), (480, 470, 0), (980, 640, 1)]:
@@ -210,18 +254,35 @@ def scatter_decals(sc, g):
             x, y = cx + (hash2(cx, k, 1) - .5) * 70, cy + (hash2(cy, k, 2) - .5) * 40
             if L[int(y), int(x)] == 0:
                 sc.decal(fl[kind], x - 10, y - 26)
-    lv = [G.leaf_decal(k, m) for k in range(4) for m in ('straw', 'bark', 'straw', 'bark', 'paint')]
+    lv = {s: [G.leaf_decal(k, m, s) for k in range(4) for m in ('straw', 'bark', 'straw', 'bark', 'paint')] for s in range(3)}
     ox, oy = OAK
     drift = lambda x, y: max(0, 1 - math.hypot((x - ox - 30) / 130, (y - oy - 6) / 44)) + .7 * max(0, 1 - math.hypot((x - ox + 90) / 60, (y - oy + 2) / 24))
-    for (x, y) in poisson(W, H, 5, seed=9, dens=lambda x, y: min(1, drift(x, y) * 2.2) ** 1.2):
+    for (x, y) in poisson(W, H, 4, seed=9, dens=lambda x, y: min(1, drift(x, y) * 1.8) ** 1.6):
         xi, yi = int(x), int(y)
         if L[yi, xi] in (0, 2, 3):
-            sc.decal(lv[int(hash2(xi, yi, 4) * len(lv))], x - 4, y - 3)
+            d = drift(x, y)
+            s = 2 if (d > .55 and hash2(xi, yi, 6) < .6) else (1 if d > .3 else 0)
+            S = lv[s][int(hash2(xi, yi, 4) * len(lv[s]))]
+            sc.decal(S, x - S.w / 2, y - S.h / 2)
     for (cx, cy) in [(980, 905), (1420, 980), (640, 860), (1990, 900)]:
         for (x, y) in poisson(W, H, 6, seed=cx, dens=lambda x, y: min(1, 2 * max(0, 1 - math.hypot((x - cx) / 34, (y - cy) / 12)))):
-            sc.decal(lv[int(hash2(int(x), int(y), 5) * len(lv))], x - 4, y - 3)
+            s = 1 if hash2(int(x), int(y), 9) < .5 else 0
+            sc.decal(lv[s][int(hash2(int(x), int(y), 5) * len(lv[s]))], x - 4, y - 3)
     pb = [G.pebble(k) for k in range(3)]
-    for (x, y) in [(858, 952), (866, 956), (852, 958), (1240, 1060), (1248, 1066), (1196, 1150), (1690, 968), (1700, 964),
+    for k in range(40):     # stones at the lane's edges: a few, in ones and twos
+        t = hash2(k, 3, 41)
+        seg = int(t * (len(PATH_MAIN) - 2))
+        (x0, y0), (x1, y1) = PATH_MAIN[seg], PATH_MAIN[seg + 1]
+        u = hash2(k, 4, 42)
+        px_, py_ = x0 + (x1 - x0) * u, y0 + (y1 - y0) * u
+        L_ = math.hypot(x1 - x0, y1 - y0) or 1
+        s_ = 1 if hash2(k, 5, 43) < .5 else -1
+        sx_, sy_ = px_ + -(y1 - y0) / L_ * 21 * s_, py_ + (x1 - x0) / L_ * 21 * s_
+        if 0 < sx_ < W - 10 and 0 < sy_ < H - 10 and hash2(k, 6, 44) < .55:
+            sc.decal(pb[int(hash2(k, 7, 45) * 3)], sx_, sy_)
+            if hash2(k, 8, 46) < .35:
+                sc.decal(pb[2], sx_ + 7, sy_ + 3)
+    for (x, y) in [(1240, 1060), (1248, 1066), (1196, 1150),
                    (1938, 1236), (2070, 1220), (1990, 1250), (1915, 1196), (2090, 1172), (1100, 1206), (1112, 1212)]:
         sc.decal(pb[int(hash2(x, y, 7) * 3)], x, y)
     mu = G.mushrooms()
@@ -324,6 +385,8 @@ def leaf_trees():
 
 
 def variant(sc, ground, mode, t=0.0):
+    global _GROUND
+    _GROUND = ground
     import fx2x as F
     base = unlit(sc, ground.img)
     if mode in ('day', 'dusk'):
@@ -336,6 +399,7 @@ def variant(sc, ground, mode, t=0.0):
             F.fireflies(img, POND_FIREFLIES, n=38, t=t)
         if mode == 'night':
             F.eyes(img, EYES)
+            F.moon_water(img, ground.L == 4, ground.wdist, ground.waterline)
     return light(sc, base, mode, after)
 
 

@@ -104,6 +104,29 @@ def eyes(img, spots):
             img.alpha_composite(Image.new('RGBA', (1, 1), (255, 220, 200, 255)), (x + dx - 1, y))
 
 
+def moon_water(img, water, dist, waterline, seed=9):
+    """the moon on the pond at night: a faint lane of glints across the open water (short pale dashes, broken) and the
+    waterline under the north bank a pale line, so the water is a surface, not a hole. On the glow layer: water reflects
+    the moon, which the moonlit wash (made from the unlit frame) can't show."""
+    W, H = img.size
+    over = np.zeros((H, W, 4), np.uint8)
+    rng = np.random.RandomState(seed)
+    ys, xs = np.where(water & (dist > 14))
+    if len(xs):
+        x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
+        cy = y0 + (y1 - y0) * .42
+        for k in range(46):
+            gx = int(x0 + (x1 - x0) * (.25 + .5 * rng.rand()))
+            gy = int(cy + (rng.rand() - .5) * 34 + (gx - (x0 + x1) / 2) * .06)
+            ln = 2 + int(rng.rand() * 6)
+            for d in range(ln):
+                if 0 <= gy < H and 0 <= gx + d < W and water[gy, gx + d] and dist[gy, gx + d] > 10:
+                    over[gy, gx + d] = (168, 186, 220, 120 if d < ln - 1 else 70)
+    wl = waterline & (np.sin(np.arange(W)[None, :] * .17) > -.5)
+    over[wl] = (150, 166, 200, 80)
+    img.alpha_composite(Image.fromarray(over, 'RGBA'))
+
+
 def rain(img, water_mask, t=0.0, seed=7, cell=44):
     """one drop per patch of ground: a thin slanted streak (tail, lighter head) above its spot, and a splash on the spot"""
     W, H = img.size

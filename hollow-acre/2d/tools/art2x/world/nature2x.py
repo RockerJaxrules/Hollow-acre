@@ -285,12 +285,21 @@ def bush(seed=0):
     S.put(back, 'bushred', 1)
     C = [(38, 46, 24, 22, -.24, 31), (70, 30, 28, 22, -.16, 32), (96, 48, 22, 20, -.30, 33), (52, 18, 20, 14, .04, 36),
          (48, 58, 26, 18, -.04, 34), (84, 62, 26, 15, -.14, 35), (64, 46, 22, 16, .0, 37)]
+    if seed:   # another outline: wider and lower, or taller and narrower, the clumps moved
+        jr = np.random.RandomState(seed)
+        sx_, sy_ = [(1, 1), (1.12, .8), (.84, 1.12)][seed % 3]
+        C = [(min(max(62 + (cx - 62) * sx_ + (jr.rand() - .5) * 12, rx + 4), W - rx - 4), max(74 - (74 - cy) * sy_ + (jr.rand() - .5) * 8, ry + 2),
+              rx * (.85 + jr.rand() * .3), ry * (.85 + jr.rand() * .3), b, sd + seed * 11) for (cx, cy, rx, ry, b, sd) in C]
+        back = np.zeros((H, W), bool)
+        for (cx, cy, rx, ry, b, sd) in C:
+            back |= ellipse(x, y, cx, cy + ry * .1, rx * .78, ry * .78)
+        S.put(back, 'bushred', 1)
     crown_clumps(S, C, 'bushred', crown=(62, 42, 54, 38), bias=.18, leaf=(5.0, 3.6), gap=5.6)
     fill_holes(S, 'bushred', 1)
     m = S.is_mat('bushred')
     below = np.zeros_like(m); below[:-2] = m[2:]
     S.st[m & ~below] = np.minimum(S.st[m & ~below], 1)
-    for (bx, by) in [(40, 38), (46, 41), (41, 45), (76, 26), (82, 29), (78, 33), (62, 50), (67, 53)]:
+    for (bx, by) in [(40, 38), (46, 41), (41, 45), (76, 26), (82, 29), (78, 33), (62, 50), (67, 53)][:(8 if not seed else 3 + 2 * (seed % 3))]:
         r = 3.2
         bm = ellipse(x, y, bx, by, r, r)
         n = np.stack([(x - bx) / r, (y - by) / r, np.sqrt(np.clip(1 - ((x - bx) / r) ** 2 - ((y - by) / r) ** 2, 0, 1))], -1)
@@ -388,8 +397,8 @@ def ore():
 
 
 # ---------------------------------------------------------------- a pine for the woods' edge (dark, tiered), 150 x 290
-PINE_VARIANTS = [dict(n=6, R=74, lean=.0, asym=.10, top=8), dict(n=5, R=66, lean=-.06, asym=.18, top=18),
-                 dict(n=7, R=78, lean=.05, asym=.12, top=4)]
+PINE_VARIANTS = [dict(n=6, R=72, lean=.0, asym=.10, top=10), dict(n=4, R=82, lean=-.14, asym=.22, top=52),
+                 dict(n=8, R=54, lean=.12, asym=.08, top=0)]
 
 
 def pine(seed=0, H=226, W=170, mat='pine', AY=184, variant=None):

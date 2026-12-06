@@ -78,7 +78,7 @@ def check_seams():
         for row, wy in ((0, j * G.TILE), (G.TILE - 1, (j + 1) * G.TILE - 1)):
             if (i, j + (1 if row else -1)) not in steps:
                 continue
-            want = G.furrow_steps(np.full(G.TILE, wy), xs)
+            want = G.furrow_steps(np.full(G.TILE, wy), i * G.TILE + xs)
             got = st[row]
             sel = slice(8, -8)
             match = (got[sel] == want[sel]).mean()
@@ -161,9 +161,45 @@ def check_sprites():
     say(not bad, f'ramps: {len(wk.RAMPS)} ramps of 6, near-duplicate steps: {bad}')
 
 
+def lattice(pts, r0=20, r1=70, b=6):
+    """how much a set of positions looks like a grid: the spread of nearest-neighbour distances (a packed disc or a
+    jittered grid is under .2, a random scatter about .55), the six-fold order of the neighbours' directions (a hex grid
+    .8, random .37), and the strongest peak of the pair vectors over their mean (a brick lattice 7, random 1.7)"""
+    from scipy.spatial import cKDTree
+    pts = np.asarray(pts, float)
+    t = cKDTree(pts)
+    d, i = t.query(pts, k=7)
+    nn = d[:, 1]
+    v = pts[i[:, 1:]] - pts[:, None, :]
+    psi = np.abs(np.exp(6j * np.arctan2(v[..., 1], v[..., 0])).mean(1)).mean()
+    pr = t.query_pairs(r1, output_type='ndarray')
+    dv = pts[pr[:, 1]] - pts[pr[:, 0]]
+    dv = np.vstack([dv, -dv])
+    rr = np.hypot(dv[:, 0], dv[:, 1])
+    dv = dv[(rr >= r0) & (rr < r1)]
+    Hh, _, _ = np.histogram2d(dv[:, 0], dv[:, 1], bins=int(2 * r1 / b), range=[[-r1, r1], [-r1, r1]])
+    yy, xx = np.mgrid[0:Hh.shape[0], 0:Hh.shape[1]]
+    c = (Hh.shape[0] - 1) / 2
+    rad = np.hypot(xx - c, yy - c) * b
+    ann = (rad >= r0) & (rad < r1)
+    return nn.std() / nn.mean(), psi, Hh[ann].max() / max(1e-9, Hh[ann].mean())
+
+
 def check_scene(jd):
     print('-- 2b. the whole scene: colours')
     g = w0.build_ground()
+    print('-- 1b. grass clumps are not a grid (round 2 critic: one stamp in brick rows; under the moon, cobblestones)')
+    clump = w0.vnoise(w0.SW, w0.SH, 140, 31, wrap=False)
+    pts = [(x, y) for (x, y, s) in w0.tuft_points(clump, g.L, np.zeros(g.L.shape, bool))]
+    core = [(x, y) for (x, y) in pts if clump[int(y), int(x)] > .62]
+    for nm, P_ in (('all clumps', pts), ('drift cores', core)):
+        cv, psi, pk = lattice(P_)
+        say(cv >= .35 and psi <= .5 and pk <= 3.5, f'{nm} ({len(P_)}): nearest-neighbour spread {cv:.2f} (packed under .2, random .55), '
+            f'six-fold order {psi:.2f} (hex .8, random .37), lattice peak {pk:.1f} (bricks 7, random 1.7)')
+    sizes = {}
+    for (x, y, s) in w0.tuft_points(clump, g.L, np.zeros(g.L.shape, bool)):
+        sizes[s] = sizes.get(s, 0) + 1
+    say(len(sizes) >= 4, f'clump shapes used: {len(sizes)} ({sizes})')
     gcols = len({tuple(c) for c in g.img.reshape(-1, 3).tolist()})
     say(gcols <= 160, f'ground (all layers, edges, 32 tilled squares, unlit): {gcols} colours')
     for nm in ('grass', 'dirt', 'path', 'forest', 'water'):

@@ -1,0 +1,91 @@
+Judge brief, WORLD style sample W0, ROUND 3. Round 2 scored 6.5/10: it ships, beats round 1, and beats TODAY clearly on every
+object, but its ground was only level with TODAY. Round 3 answers the round-2 critique (r2_vs_r3_2x.png, r2_vs_r3_night.png
+and r2_vs_r3_night_lifted.png show each change; the earlier rounds are judge/world_w0_r1/ and judge/world_w0_r2/):
+- FIRST FIX, the grass: round 2's clumps were a packed Poisson disc (each one about the same distance from its neighbours:
+  spread 0.14), so one wide stamp lined up in brick courses and the moon turned them into cobblestones. Now the clumps are a
+  cluster process. Parents are spread loosely through each drift, each with one to four clumps, so groups and plain grass
+  alternate in a drift's core and its edges break into single clumps. There are four shapes (middling, wide, small, tall),
+  graded by the drift. check.txt measures it: nearest-neighbour spread 0.70 (packed under .2, random .55), six-fold order .38
+  (a hex grid .8), pair-vector lattice peak 1.8 (bricks 7). The moonlit view is r2_vs_r3_night_lifted.png.
+- The shack's right window: a star of shards with a lit rim (no pointer shape); at night the hole shows the lit room.
+- Foliage highlights near 75% value, so the crowns' tops don't go dusty pink under the moon.
+- Furrows: every ridge has its own amplitude, wavelength and phase, so they're out of step with their neighbours. The
+  crests break now and then, with more clods. The pattern is laid in world coordinates, so every join still holds (check.txt).
+- Fence: a lit top plane on the rails and the posts' sawn tops.
+- Bushes: three outline variants.
+- Leaf litter: three sizes with pointed tips, graded (big at the drift's core, small singles at its rim).
+- The right-hand woods: a tree line right on the floor's edge, so no bare brown strip shows.
+- The lane: worn, wobbling, broken ruts and the odd stone at its edges; the south path worn down its middle.
+- The roof: one lit block at the upper left, stepping with the courses; no vertical panels.
+- Water at night: the moon's glint lane and a pale waterline, on the glow layer.
+- Pines pushed apart: a middling one, a squat wide one leaning left, a tall narrow one leaning right.
+- Dusk reads as a mustard filter. That is the engine's flat dusk multiply, not the art; it is logged as an engine note
+  (LESSONS), with a suggested split grade for the 2x world.
+
+The rest of this brief is round 1's, unchanged (the files have the same names, in judge/world_w0_r3/):
+
+Judge brief, WORLD style sample W0, round 1: the world (ground, grass, paths, tilled soil, water, trees, bushes, crops, rocks
+and ore, a fence, the farmhouse, the woods' edge as backdrop, weather and particles) redrawn at the 2x standard, in our run-down
+dark autumn horror style, to sit with the APPROVED style-2 player (judge/style2_r4e/, judge/pl2_p1a/). Judge against
+hollow-acre/2d/tools/art2x/STANDARD.md (sections 0, 2b, 3-5, 9 and 11) and the ground, tree, crop, building and fence lessons in
+hollow-acre/2d/tools/px/LESSONS.md. Drawn in code by hollow-acre/2d/tools/art2x/world/*.py; NOT in the game yet (no in-game
+captures), but every piece is at its game size (2x of the 1x frame and anchor) and the lights follow the engine's own rules.
+
+WHAT IT IS. One vignette, 40 x 24 paces (2560 x 1536 art px): two desktop screens across and two down (one desktop screen is
+640 x 360 game px = 1280 x 720 at 2x). The farm as the game starts it: Grandpa's shack (cabin_s0) in a clearing in the woods,
+its oak, the yard and the lane, the plot (tilled soil, watered on the left, dry on the right; turnip and pumpkin in stages 0-3),
+a short split-rail fence with one rail broken, the pond, a rocky patch with a copper ore node, bushes, the woods closing in on
+the top and the right (the backdrop), and the player standing on the lane for scale.
+
+FILES (view at 100% or more; nothing here is downscaled):
+- screen_today_vs_new_day.png: ONE desktop screen, 1:1, TODAY (the game's current art, the same layout) | NEW. Start here.
+- screen_today_vs_new_night.png: the same at night, both under the same night rules.
+- screen_four_lights.png: the new screen in DAY, DUSK, NIGHT and RAIN.
+- NEW_day.png, NEW_dusk.png, NEW_night.png, NEW_rain.png: the whole vignette. TODAY_day.png, TODAY_night.png: the same with
+  today's art.
+- NEW_night_lifted.png: the night with its exposure lifted (gamma .45), ONLY to inspect the moonlit value groups; the game
+  shows NEW_night.png.
+- details_day_3x.png: 3x crops (the shack, the oak, the plot and fence, the pond bank, rocks and ore, the woods' edge).
+- sprites_today_vs_new_2x.png: every redrawn sprite beside today's, at 2x, the player beside each for scale.
+- fx_day.gif (falling leaves), fx_dusk.gif (fireflies), fx_rain.gif (rain): 10-12 frames at 100 ms.
+- check.txt: the automated checks (0 FAIL): texture wrap seams, tilled-square joins, palette counts, outline rule, lone-pixel
+  speckle, solid alpha, and the player's contrast against the ground.
+
+THE LIGHT RULES USED (as the engine does it, main.js and night362.js): day ambient (255,252,244); dusk at 18.1 h (219,161,135),
+fireflies on their own glow layer; rain: an overcast (186,192,204) with the game's grey-blue drops (rgba 170,190,220,.55, heads a
+shade lighter) and splashes where each lands, rings on the pond; night: the frame multiplied by the light map (ambient gone, the
+player's lantern at the hip with the flame's fall over 10 paces, the shack's lit windows and a warm pool under each), then the
+moonlit wash added (quarter size, colour replaced by a cold blue at its own brightness, squared, at a full moon's level). The
+shack has a lit-window variant (cabin_s0_n) as today; nothing else is self-lit except the fireflies and a pair of red eyes in
+the woods at night (on the glow layer, STANDARD 9).
+
+NOT A COPY. Outside art (Sun Haven) was used only to measure and compare, from the scratchpad, never in the repo; nothing is
+traced, copied or recoloured. Every building, tree and crop is our own design, and the shack keeps TODAY's identity (its gable
+roof with the hole and the lifted shingle, the boarded left window, the broken right one, the claw marks in the door), now with
+the note nailed to the door (the opening quest: "Read the note nailed to Grandpa's cabin door").
+
+CRITIC CHECKLIST, adapted to environments (score each 0-2, total out of 20, then 0-10 overall, the ONE first fix, and a cold
+read of what each object is):
+1. Detail: twice today's density without noise; texture only where a material reads (leaf borders, bark, boards, shingles at the
+   edges, furrows); middles quiet; no speckle.
+2. Read and silhouette: every object reads as what it is at 1x in a cold read (shack, oak, pine, bush, rock, ore node, fence,
+   each crop stage, pond, path); run-down shows in the outline first (a sagging ridge, a lifted shingle, a dropped rail).
+3. Palette: 6-step hue-shifted ramps (shadows violet, lights warm), dark autumn (rust, ochre, moss, olive, oxblood), a full value
+   range (no mud), sprites standing off a quieter ground; colour counts in check.txt.
+4. Outline: one near-black warm outline round each standing object, as bold as the player's; lit edges of foliage a step
+   lighter; flat ground marks (tufts, flowers, lily pads, reeds) never ringed.
+5. Light: one light from the top left everywhere; clean form shadows; the roof lit by its planes (one block-shaped lighter step
+   at the upper left, no glare bars); cast and contact shadows soft and solid, never checkerboard.
+6. Ground and tiles: quiet; no visible repeat or seam (the 384 px textures and the tilled squares are tiles; check.txt); edges
+   read as height (the grass lip with a bank face under it, blades poking into the dirt, the pond's clay bank, its pale
+   waterline and dark reflection band, the deep water darker); every distinct mark placed by world position; no stickers, no
+   red specks that read as blood.
+7. Cohesion with the approved player: the same outline weight, saturation, top-left light, crisp shine and chibi charm; the
+   player reads clearly against the ground at 1x (check.txt: his outline 73 lum under the ground round him); the scale is right.
+8. Mood and story: run-down horror without gore (the shack's damage, the claw marks, the note, the dark woods closing in, the
+   eyes at night); not candy, not mud.
+9. The lights: DAY, DUSK, NIGHT and RAIN each read; at night (the game's rules) the big shapes survive as moonlit blue, the lit
+   windows and the lantern's pool are warm and correct, three value groups read on the player; dusk is warm, rain readable.
+10. Effects: falling leaves that turn and drift with one wind, each with a shadow; fireflies that glow and blink; rain slanted
+   with a splash per drop; none of it reads as noise.
+Also say plainly: does NEW beat TODAY side by side (screen_today_vs_new_day.png), and is anything in it a copy of another game?
