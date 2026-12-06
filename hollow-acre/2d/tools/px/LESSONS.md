@@ -2433,3 +2433,10 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [W1 v3 r1] Twenty-five white trees with the same fork read as one tree stamped. Fewer, each its own (lean, snapped top, a second trunk, one to six limbs), grey under the 75% moonlight cap and darker than the brightest window.
 - [W1 v3 r1] A dusk card graded with the night's exposure reads as night, and unlit grass left saturated green looks wrong under it. Grade dusk brighter, and let what no light reaches fall toward a cool grey.
 - [W1 v3 r1] Fill every empty run to the study's 15-25 things per wild screen, in families (rocks in twos and threes, a log with mushrooms, bush pairs, flower patches), with plain ground between.
+
+## Interiors at 2x (I0, Dec 6: the owner's interiors reference; pending the critic)
+
+- [I0] Check scale against the player, not against tiles. Our style-2 player is 88 art px, 1.4 tiles, not two. The reference's tile sizes only carry over as fractions of the character's height (chair seat 0.22-0.45, table 0.30-0.55, counter 0.45-0.75, shelves 1.6-2.3).
+- [I0] A sitter reads when the hips sit exactly on the seat line. Facing the camera: torso lowered, the thighs a short band, the shins short so the feet dangle. Facing away: the chair's back is a separate layer drawn over the sitter. Side on: thigh along the seat, shin down to the floor, the shoe pointing forward; a near armrest drawn over the hips.
+- [I0] Plush reads soft only when every soft part is a lit dome: back, arms (rolled with a scrolled front), seat cushion with piping, buttoned tufts as small dark dimples, a pleated skirt. Flat fills read as wood painted red.
+- [I0] A lane test (a 48 px agent from the door to an approach cell by everything you use) catches clutter that walls off the stove or the stair. Run it on every room layout.

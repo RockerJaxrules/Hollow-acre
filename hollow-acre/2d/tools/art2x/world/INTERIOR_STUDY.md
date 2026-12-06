@@ -11,9 +11,21 @@ reference."
 
 I measured where I could. Nothing is copied, and nothing from the references goes in the repo.
 
-**Scale first.** The reference's art is about 24 px to a tile, and a character stands about two tiles tall. A small wooden
-chair is 23 x 41 px. Ours is 32 game px to a tile (64 art px at 2x), and the player stands 1.9 tiles tall, the same ratio.
-So every size below is given in tiles, and it carries over as it is.
+**Scale first.**
+- The reference's art is about 24 px to a tile, and a character stands about two tiles tall. A small wooden chair is
+  23 x 41 px.
+- Ours is 32 game px to a tile (64 art px at 2x), and the style-2 player stands 88 art px: 1.4 tiles.
+
+So sizes in tiles do not carry over as they are. They carry over as fractions of the character's height. The tile figures
+below are the reference's; I0's check (`judge/interiors_i0/check.txt`) tests our pieces against the player:
+
+| Piece | Our target, as a fraction of the player's height |
+|---|---|
+| chair seat | 0.22-0.45 |
+| table top | 0.30-0.55 |
+| counter | 0.45-0.75 |
+| shelves | 1.6-2.3 |
+| bed (on screen, foreshortened) | 1.2-2.4 |
 
 ## 1. The room: shape, walls and camera
 
@@ -113,7 +125,7 @@ The bed's blanket, the rug and the curtains carry the palette.
 
 1. **Back wall 2.5-3 tiles tall** (4 in halls) with things hung on it; side and front walls as a thick band; the room in
    black. The wall and floor differ in both value and pattern, and the corner has a dark contact line.
-2. **Furniture in tiles, against a two-tile character:**
+2. **Furniture against the character's height** (the reference's tiles, as fractions of a two-tile character):
    - chair 1x1 with the seat at the knee;
    - table 2x1.5;
    - bed 2.5x3;
