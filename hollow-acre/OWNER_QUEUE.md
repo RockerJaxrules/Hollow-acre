@@ -191,3 +191,23 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   to P1's clothes and accessories (with the new items), alongside the hair, so the full player finishes sooner.
   Lesson: keep each artist on the earliest unblocked step of the approved order; a filler sample is not a reason to run
   rounds on a late step.
+- APPROVED (owner, Dec 6: "Approve", answering the full list of open questions with the coordinator's picks):
+  - World map W1 v3 (tools/art2x/world/LAYOUT_PLAN_V3.md) approved as the layout to build. Its flags:
+    1. Far sightlines: (a) camera pull-back moments (cold open, the drive in, the lookout) AND (b) light and sound
+       (the 3 a.m. bell heard, the No. 9 heard, its lit windows where the ring runs near the farm's north slope).
+       The farm does not move.
+    2. The Deep Corn's edges are walkable with things to find before ch. 12; the corn turns you back after a few paces.
+    3. The Fen and Greyfield move east of the river.
+    4. Black Lake becomes the reservoir over the drowned village (one place).
+    The map is built in its turn (P4 of the approved order), not now.
+  - Story bible STORY_V2.md §14, all eight as proposed, with question 3 decided as recommended: Everett is NEVER in
+    danger. His big night is rewritten so he is never threatened, hurt or touched. Also approved: the funeral start
+    with no crash; the family name Hollow; the No. 9 as a ring with the Unlit Halt; Tuck, Grandpa's dog, who growls
+    when the Hollow is near; the endless October; Greyfield as a rest home for adult strangers; Grandpa stays on the
+    porch a few days in the epilogue, then is gone one morning.
+  - Systems SYSTEMS_V2.md §16, all five as proposed: "By hand" beside "Set it going"; real storage chests that benches
+    draw from; the night-mattering house (lamps, hearth, shutters, curtains, covered mirrors) with a small Home rating;
+    Grandpa's house stays where it is; the weapon and armour benches fold into the forge and the sewing table.
+  - Release 1.1.6 waits for the rebuild.
+  Still open, needing the owner's words: what "Interacting with" meant; what "Add a reminder for tasks" means; a
+  screenshot of the random coloured pixels if seen again; the Caitlyn and Everett photos at the portrait step.
