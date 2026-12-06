@@ -2381,3 +2381,21 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [W0 r3] A building's ridge that is dead straight reads as kept: sag it in the silhouette (3 px in the middle), not only the eave.
 - [W0 r3] A packed Poisson disc in a narrow band is a near-regular row (the woods' lattice peak 5.7). Thin the disc with random acceptance, and judge a banded placement against random positions in the same bands (here random scores 4.3).
 - [W0 r3, for the engine] Dusk as one flat amber multiply reads as a mustard filter. The split grade (warm where the frame is light, violet where it is dark, by smoothstep of the unlit luminance) reads as dusk; the formula is in STANDARD 12.4, with the flat and split versions side by side in judge/world_w0_r3b/dusk_flat_vs_split.png.
+
+## The valley's layout (W1 v2, Dec 6: the owner's full redesign; pending the critic and the owner)
+
+- [W1 v2] In a 3/4 view a face shows only where the ground drops toward the camera (south). A rise to the south shows only its top edge, so a tunnel or door cut into it can't be seen. Put such things in faces that look south, or draw a standing portal.
+- [W1 v2] Check the water against the levels. The river ran up into a reservoir that sat on a terrace, and a waterfall appeared at its mouth. Water only falls: give a lake the level of the river that feeds it, and put the drop under the dam.
+- [W1 v2] A way that ends in a round cap reads as a diagram. Fade a dead end into the grass (narrowing, on a noisy edge), and wobble every way's edges by world position.
+- [W1 v2] Where a way crosses a face, cut it into the face: a ramp or steps, shaded down the face, between dark stone cheeks. A way drawn over the face reads as a stripe painted across a wall.
+- [W1 v2] A station drawn as a house the size of its platform became a 99 px red spire. Draw the platform as slabs along the line, with a small building beside it.
+- [W1 v2] A railway drawn straight through the town cut houses in half, and an orchard laid over the town's lots grew through roofs. Give each district its own ground first. Lay the rails where nothing stands (here, along the river bank). Then check every building against every way and every other building, by data, not by eye.
+- [W1 v2] A drop 1.2 paces high vanished at 4 px a pace. Make a face at least 1.7 paces high, with a ragged grass lip, strata, joints and boulders fallen at its foot, so the land's height reads at every scale.
+- [W1 v2] A close view needs the dense small things, each drawn from its own seed and chosen by the ground it is on:
+  - flowers gathered in drifts, not sprinkled;
+  - stones, logs, stumps, mushrooms and ferns;
+  - reeds on the banks and lilies on still water;
+  - rubble and new shoots on burnt ground.
+- [W1 v2] Burnt ground in one flat grey reads as a concrete slab. Put soot where the fire sat longest, green coming back in drifts, and foundations round the standing chimneys.
+- [W1 v2] Map labels collide. Place the banners first, then the tags; each tries a few nearby spots and is dropped only when none is free. Keep the legend off the places (here, on the unwalked parchment).
+- [W1 v2 process] Read the story's own words for a place before naming or moving it. The festivals are held on "the square". The Lantern Float is "along the north shore, either side of the dock".
