@@ -110,18 +110,29 @@ class Kit(Hs.House):
                     for d in range(1, board - 1):
                         S.px(jx, yy + d, mat, 1, lock=False)
                         S.px(jx - 1, yy + d, mat, 4 if d < board - 2 else 2, lock=False)
-        # peeled paint: flat patches over two to four boards with staggered ends, the grey wood under the paint
+        # peeled paint: each patch a run of three to five boards whose paint has come away along the board edges, so its
+        # top and bottom follow the seams and its ends are ragged but roughly in line (one flat area of grey wood, the
+        # boards' own lips and seams running through it); the paint's broken edge lit along the top and left end
         for k in range(peel):
-            px0 = X0 + 14 + rng.rand() * (X1 - X0 - 80)
-            row0 = int(rng.rand() * max(1, (Y1 - Y0) // board - 4))
-            rows = 2 + rng.randint(3)
-            for i in range(rows):
-                yy = Y0 + (row0 + i) * board
-                xa = px0 + (i * 7) % 13 - 4 + rng.rand() * 6
-                m = rect(x, y, xa, yy, xa + 18 + rng.rand() * 34, yy + board) & wall
-                S.put(m, 'board', np.where(by == 0, 4, np.where(by >= board - 2, 2, 3)))
-                S.st[m & (by == board - 1)] = 1
-                S.put(m & (x < xa + 1), mat, 4)
+            n_ = 3 + rng.randint(3)
+            r0 = int(rng.rand() * max(1, (Y1 - Y0) // board - n_))
+            xa = X0 + 16 + rng.rand() * (X1 - X0 - 90)
+            ln = 30 + rng.rand() * 40
+            m = np.zeros(x.shape, bool)
+            for i in range(n_):
+                yy = Y0 + (r0 + i) * board
+                taper = 1 - abs(i - (n_ - 1) / 2) / n_            # longest in the middle boards
+                a_ = xa + rng.rand() * 5 + (1 - taper) * 8
+                b_ = xa + ln * (.6 + .4 * taper) + rng.rand() * 5
+                rag = (hash2(((y.astype(int) - yy) // 2), np.full_like(x.astype(int), k * 7 + i), 330) * 3).astype(int)
+                m |= rect(x, y, a_ + rag, yy, b_ - rag, yy + board) & wall
+            S.put(m, 'board', np.where(by == 0, 4, np.where(by >= board - 2, 2, 3)))
+            S.st[m & (by == board - 1)] = 1
+            lf = np.zeros_like(m); lf[:, 1:] = m[:, :-1]
+            rt = np.zeros_like(m); rt[:, :-1] = m[:, 1:]
+            dn = np.zeros_like(m); dn[:-1] = m[1:]
+            S.put(wall & ~m & (rt | dn), mat, 4)            # the paint's edge left of and above the patch, catching the light
+            S.put(wall & ~m & lf & ~rt, mat, 1)             # and its shadow at the patch's right end
         self.wall |= wall
         return wall
 
@@ -133,12 +144,14 @@ class Kit(Hs.House):
         by = ((y - Y0) % bh).astype(int)
         bx = ((x - X0 + (row % 2) * (bw // 2)) % bw).astype(int)
         tone = hash2(col, row, 300 + seed)
-        st = np.where(tone > .86, 4, np.where(tone < .16, 2, 3))
+        dist = np.minimum.reduce([x - X0, X1 - x, y - Y0, Y1 - y])
+        busy = (dist < 26) | (vnoise(self.W, self.H, 40, 300 + seed, wrap=False) > .72)
+        st = np.where(busy, np.where(tone > .86, 4, np.where(tone < .16, 2, 3)), np.where(tone > .97, 4, np.where(tone < .03, 2, 3)))
         st = np.where(by == 0, np.minimum(st + 1, 5), st)
-        st = np.where((by == bh - 1) | (bx == bw - 1), 1, st)
+        st = np.where(by == bh - 1, 1, np.where(bx == bw - 1, np.where(busy, 1, 2), st))
         S.put(wall, mat, st)
         # spalled bricks (the face gone, the darker core showing), and soot from the stove's flue
-        sp = wall & (hash2(col, row, 310 + seed) < .03) & (by > 0) & (by < bh - 1) & (bx < bw - 1)
+        sp = wall & busy & (hash2(col, row, 310 + seed) < .03) & (by > 0) & (by < bh - 1) & (bx < bw - 1)
         S.st[sp] = 1
         self.wall |= wall
         return wall
@@ -221,9 +234,12 @@ class Kit(Hs.House):
         if lit_block is not None:
             bx, by_ = lit_block
             crs = ((EY - yy) // course).astype(int)
-            blk = plane & (c < course - 1) & (yy < by_) & (x < bx + 7 * (crs % 3) + 2 * (crs - crs.min() if crs.size else 0) * 0)
+            blk = plane & (c < course - 1) & (yy < by_) & (x < bx + 9 * (crs % 3))
             S.st[blk] = min(5, base + 1)
-        near = nd.distance_transform_edt(plane) < joints_near
+            S.st[blk & (yy < by_ - (by_ - yy[plane].min()) * .55) & (x < bx - 30)] = min(5, base + 2)   # its brightest corner
+        dist_e = nd.distance_transform_edt(plane)
+        near = dist_e < joints_near
+        edge_band = dist_e < course * 1.6
         ys_, xs_ = np.nonzero(plane)
         if not len(xs_):
             return
@@ -234,9 +250,9 @@ class Kit(Hs.House):
             while xx < xa1:
                 w = 12 + int(rng.rand() * 12)
                 xa, xx = xx, xx + w
-                drk = rng.rand() < weather
-                if drk:
-                    m = plane & (x >= xa) & (x < xx) & (yy > yb - course + 1) & (yy <= yb - 1)
+                drk = rng.rand() < weather * 2.5
+                if drk:              # weathered shingles only along the eave and the ridge, where the water and the wind work
+                    m = plane & (x >= xa) & (x < xx) & (yy > yb - course + 1) & (yy <= yb - 1) & edge_band
                     S.st[m] = np.maximum(1, S.st[m] - 1)
                 col_ = (np.abs(x - xx) < .5) & (yy > yb - course + 1) & (yy <= yb - 1) & plane & near
                 S.st[col_] = np.maximum(1, S.st[col_] - 1)
@@ -285,19 +301,29 @@ class Kit(Hs.House):
         S.put(fr & ~gl, frame, np.where((x < X - 2) | (y < Y - 2), 4, np.where((x >= X + w + 2) | (y >= Y + h + 2), 2, 3)))
         if stained is not None:
             # leaded panes of coloured glass: a diamond lattice, each pane its own colour from the window's set
-            u = ((x - X) + (y - Y)) // 9
-            v = ((x - X) - (y - Y)) // 9
-            k = (hash2(u.astype(int), v.astype(int), 400 + len(self.windows)) * len(stained)).astype(int)
+            # a few big panes: a border in one colour, the field split in three or four tall panes, a roundel in the arch
+            nwin = len(self.windows)
+            rows_ = 3 + (nwin % 2)
+            ph = h / rows_
+            pr = ((y - Y) // ph).astype(int)
+            pc = (x >= X + w / 2).astype(int)
+            k = ((pr * 2 + pc + nwin) % len(stained))
+            border = gl & ~nd.binary_erosion(gl, iterations=5)
             for i, m_ in enumerate(stained):
-                pm = gl & (k == i)
-                if lit:
-                    S.put(pm, m_, np.where(y < Y + h * .5, 5, 4))
-                else:
-                    S.put(pm, m_, np.where((x - X) + (y - Y) * .8 < w * .7, 3, 2))
-            lead = gl & ((((x - X) + (y - Y)) % 9 < 1) | (((x - X) - (y - Y)) % 9 < 1))
+                pm = gl & ~border & (k == i)
+                st_ = np.where(y < Y + h * .5, 5, 4) if lit else np.where(x < X + w / 2, 3, 2)
+                S.put(pm, m_, st_)
+            S.put(border, stained[(nwin + 1) % len(stained)], 4 if lit else 2)
+            rx_, ry_ = X + w / 2, Y + w / 2
+            rnd = ((x - rx_) ** 2 + (y - ry_) ** 2 <= (w * .22) ** 2) & gl
+            S.put(rnd, stained[(nwin + 2) % len(stained)], 5 if lit else 3)
+            inner = nd.binary_erosion(gl, iterations=5)
+            lead = gl & ~rnd & (((((y - Y) % ph) < 1) & inner) | ((np.abs(x - (X + w / 2)) < 1) & inner) |
+                                (inner & ~nd.binary_erosion(inner)))
+            lead |= gl & (np.abs(np.hypot(x - rx_, y - ry_) - w * .22) < .8)
             S.put(lead, 'iron', 1)
         elif lit:
-            top_, bot_ = (5, 4) if focal else ((4, 3) if dim >= .8 else (3, 2))
+            top_, bot_ = (5, 4) if focal else ((4, 3) if dim >= .8 else ((3, 2) if dim >= .5 else (2, 1)))
             S.put(gl, 'lit', np.where(y < Y + h * .45, top_, bot_))
         else:
             st = np.full(x.shape, 2, np.int8)
@@ -307,8 +333,18 @@ class Kit(Hs.House):
             st[rf] = 4
             S.put(gl, 'glass', st)
         if lace:
-            lm = gl & (y < Y + h * .55) & (((x.astype(int) + y.astype(int)) % 3 == 0) | ((x.astype(int) - y.astype(int)) % 4 == 0))
-            S.put(lm, 'linen', 4 if not lit else 5)
+            # lace as a few solid shapes: a pale panel over the upper glass, a scalloped hem, two or three small blocks of
+            # its pattern a step darker (never a dither)
+            hem = Y + h * .52
+            sc_r = max(3.0, w / 8)
+            scal = ((((x - X) % (2 * sc_r)) - sc_r) ** 2 + (y - hem) ** 2 <= sc_r ** 2) & (y >= hem)
+            panel = gl & ((y < hem) | scal)
+            S.put(panel, 'linen', 4 if not lit else 5)
+            S.put(panel & (np.abs(y - hem) < 1) & ~scal, 'linen', 3 if not lit else 4)
+            for j in range(2 + (w > 50)):
+                bx_ = X + w * (.22 + .28 * j) + rng.rand() * 3
+                by_ = Y + h * (.16 + .12 * (j % 2))
+                S.put(gl & (np.abs(x - bx_) + np.abs(y - by_) * 1.3 < 3.2), 'linen', 3 if not lit else 4)
         if curtain:
             side, depth = curtain
             sides = ['L', 'R'] if side == 'B' else [side]
@@ -386,7 +422,7 @@ class Kit(Hs.House):
         self.windows.append((name, X - 8, Y - 6, w + 16, h + 22))
 
     def door(self, name, X, Y, w, h, mat='door', style='plank', frame='trim', glass=None, knob='copper', worn=True,
-             lit_glass=False, panels=2, pitch=11):
+             lit_glass=False, panels=2, pitch=11, lit_step=2):
         S, x, y, rng = self.S, self.x, self.y, self.rng
         S.put(rect(x, y, X - 6, Y - 6, X + w + 6, Y + h), frame, np.where(x < X - 3, 4, np.where(x >= X + w + 3, 2, 3)))
         d = rect(x, y, X, Y, X + w, Y + h)
@@ -412,7 +448,8 @@ class Kit(Hs.House):
             gx0, gy0, gx1, gy1 = glass
             gm = rect(x, y, gx0, gy0, gx1, gy1)
             if self.night and lit_glass:
-                S.put(gm, 'lit', 4)
+                S.put(gm, 'lit', lit_step)
+                self.glow.append(('door', (gx0 + gx1) / 2, (gy0 + gy1) / 2, gx1 - gx0, gy1 - gy0, .25 * (lit_step - 1)))
             else:
                 S.put(gm, 'glass', np.where(y < gy0 + (gy1 - gy0) * .45, 3, 2))
             S.put(gm & ((np.abs(x - (gx0 + gx1) / 2) < 1) | (np.abs(y - (gy0 + gy1) / 2) < 1)), mat, 1)
@@ -456,9 +493,19 @@ class Kit(Hs.House):
         self.S.under.append((out, 0, 0))
         self.shadow = soft
 
+    def prop(self, mask):
+        """remember a prop drawn over the building (a crate, a chair, a basket, a trap) so it gets its own outline"""
+        if not hasattr(self, 'props'):
+            self.props = []
+        self.props.append(mask.copy())
+        return mask
+
     def finish(self, melt_mats=None):
         S = self.S
         S.melt(3, mats=melt_mats or ['moss', 'wood', 'board'])
+        for m in getattr(self, 'props', []):
+            e = m & ~nd.binary_erosion(m, structure=np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]]))
+            S.st[e & (S.mat >= 0)] = 0
         S.outline()
         return S
 
@@ -495,7 +542,8 @@ class Farmhouse(Hs.House):
         blk = front & ~lhip & ~rhip & (cy < 9) & (yy < 150) & (x < 196 + 7 * (course % 3))
         st[blk] = 4
         S.put(front, 'roof', st)
-        near = nd.distance_transform_edt(front) < 22
+        nd_edge = nd.distance_transform_edt(front)
+        near = nd_edge < 22
         rng = np.random.RandomState(11)
         for c in range(0, 14):
             yb = EY - c * 10
@@ -503,9 +551,9 @@ class Farmhouse(Hs.House):
             while xx < ER:
                 w = 12 + int(rng.rand() * 12)
                 x_a, xx = xx, xx + w
-                dark = rng.rand() < .10
-                if dark:
-                    m = front & (x >= x_a) & (x < xx) & (yy > yb - 9) & (yy <= yb - 1)
+                dark = rng.rand() < .22
+                if dark:            # weathered shingles only along the eave, the hips and the ridge; the middle stays quiet
+                    m = front & (x >= x_a) & (x < xx) & (yy > yb - 9) & (yy <= yb - 1) & (nd_edge < 16)
                     S.st[m] = np.maximum(1, S.st[m] - 1)
                 col_ = (np.abs(x - xx) < .5) & (yy > yb - 9) & (yy <= yb - 1) & front & near
                 S.st[col_] = np.maximum(1, S.st[col_] - 1)
@@ -565,19 +613,32 @@ class Farmhouse(Hs.House):
         # the muntins again over the lit glass
         if lit:
             S.put(gl & ((np.abs(x - (X + w / 2)) < 1.5) | (np.abs(y - (Y + h / 2)) < 1.5)), 'trim', 2)
-        # the lamp on the sill: its brass font (against the light at night, a dark shape with a lit rim), the chimney
-        # glass and the flame
-        lx, ly = X + w * .5, Y + h - 2
-        font = ellipse(x, y, lx, ly - 5, 7, 5) & gl
-        S.put(font, 'brass', np.where(x < lx - 1, 4, 2) if not lit else np.where(y < ly - 8, 4, 1))
-        S.put(rect(x, y, lx - 2, ly - 13, lx + 2, ly - 9) & gl, 'brass', 2 if not lit else 1)
-        ch = (((x - lx) / 4.5) ** 2 + ((y - (ly - 20)) / 8) ** 2 <= 1) & gl
-        S.put(ch, 'lit' if lit else 'glass', 5 if lit else 4)
+        # the lamp on the sill, a hurricane lamp: a foot, a short stem, the round brass font, its collar, then the glass
+        # chimney (a bulb and a narrow neck). By day the glass is pale against the dark room; at night the lamp is a dark
+        # shape against its own light, the chimney the brightest thing on the farm
+        lx, ly = X + w * .5, Y + h - 1
+        lamp = np.zeros(x.shape, bool)
+        foot = ellipse(x, y, lx, ly - 1.5, 6, 1.8) & gl
+        stem = rect(x, y, lx - 1.5, ly - 6, lx + 1.5, ly - 2) & gl
+        font = ellipse(x, y, lx, ly - 10, 6.5, 4.2) & gl
+        collar = rect(x, y, lx - 3, ly - 16, lx + 3, ly - 13) & gl
+        bulb = ellipse(x, y, lx, ly - 23, 5, 7.5) & gl
+        neck = rect(x, y, lx - 2, ly - 36, lx + 2, ly - 29) & gl
         if not lit:
-            S.put(ch & (x > lx + 1), 'glass', 2)
-        if lit:
-            S.put(ellipse(x, y, lx, ly - 20, 1.8, 3.5) & gl, 'lit', 5)
+            for (m_, st_) in ((foot, 3), (stem, 2), (font, None), (collar, 2)):
+                S.put(m_, 'brass', np.where(x < lx - 1, 4, 2) if st_ is None else st_)
+            S.put(bulb | neck, 'linen', np.where(x < lx - 1.5, 5, np.where(x > lx + 2, 2, 4)))
+            S.put(ellipse(x, y, lx, ly - 21, 1.2, 2.5) & gl, 'wood', 2)                     # the wick, unlit
+        else:
+            for m_ in (foot, stem, font, collar):
+                S.put(m_, 'brass', np.where(y < ly - 12, 3, 1))
+            S.put(bulb | neck, 'lit', 5)
+            S.put(ellipse(x, y, lx, ly - 22, 1.8, 3.5) & gl, 'lit', 5)
             self.glow.append(('window', X + w / 2, Y + h / 2, w, h, 2.2))
+        for m_ in (foot | stem | font | collar, bulb | neck):
+            if not hasattr(self, 'props'):
+                self.props = []
+            self.props.append(m_)
         self.focal_box = (X - 8, Y - 6, w + 16, h + 22)
 
     def door_bits(self):
@@ -596,19 +657,47 @@ class Farmhouse(Hs.House):
         S.px(cx, 294, 'iron', 4)
 
     def chair(self):
-        """his rocking chair on the porch, left of the door, empty; a blanket folded over its arm"""
+        """his rocking chair on the porch, left of the door, empty, seen as the house is: the seat a lit plane, the back's
+        curved top rail on two turned posts with three thin spindles, arms, front legs on curved rockers; a blanket folded
+        over the right arm"""
         S, x, y = self.S, self.x, self.y
-        X0 = 180
-        S.put(rect(x, y, X0 + 2, 290, X0 + 24, 296), 'wood', np.where(y < 292, 4, 2))           # the seat
-        for px0 in (X0 + 2, X0 + 21):
-            S.put(rect(x, y, px0, 252, px0 + 3, 330), 'wood', np.where(x < px0 + 1, 4, 2))       # back posts and legs
-        for k in range(3):
-            S.put(rect(x, y, X0 + 7 + k * 5, 258, X0 + 9 + k * 5, 290), 'wood', 3)               # spindles
-        S.put(rect(x, y, X0 + 1, 252, X0 + 26, 257), 'wood', np.where(y < 254, 4, 2))           # top rail
-        rk = poly(x, y, [(X0 - 6, 336), (X0 + 32, 334), (X0 + 32, 337), (X0 - 6, 339)])
-        S.put(rk, 'wood', 3)                                                                     # the rocker
-        bl = poly(x, y, [(X0 + 14, 286), (X0 + 30, 284), (X0 + 32, 312), (X0 + 18, 314)])
-        S.put(bl, 'curtain', np.where(((y.astype(int) - 284) % 6) < 2, 4, np.where(x > X0 + 27, 2, 3)))
+        parts = []
+        # the rockers: one shallow curved runner, lit along its top
+        for k_ in range(2):
+            rk = (np.abs(y - (336 - .008 * (x - 193) ** 2 - k_)) < 1) & (x > 172) & (x < 214)
+            S.put(rk, 'wood', 4 if k_ else 2)
+            parts.append(rk)
+        for (a, b) in ((179, 177), (206, 208)):                                                 # front legs
+            m = poly(x, y, [(a, 306), (a + 2, 306), (b + 2, 334), (b, 334)])
+            S.put(m, 'wood', np.where(x < (a + b) / 2 + .5, 4, 2))
+            parts.append(m)
+        for px0 in (182, 202):                                                                  # the back posts, turned tops
+            m = rect(x, y, px0, 264, px0 + 2, 298)
+            S.put(m, 'wood', np.where(x < px0 + 1, 4, 2))
+            S.put(ellipse(x, y, px0 + 1, 263, 1.8, 1.8), 'wood', 4)
+            parts.append(m)
+        top = (np.abs(y - (268 - 5 * np.sin(np.clip((x - 181) / 24, 0, 1) * np.pi))) < 1.8) & (x > 180) & (x < 206)
+        S.put(top, 'wood', np.where(y < 268 - 5 * np.sin(np.clip((x - 181) / 24, 0, 1) * np.pi), 5, 3))
+        parts.append(top)
+        for sx_ in (187, 192, 197):                                                             # spindles
+            m = rect(x, y, sx_, 270 - (3 if sx_ == 192 else 2), sx_ + 1, 297)
+            S.put(m, 'wood', 3)
+            parts.append(m)
+        seat = poly(x, y, [(180, 297), (205, 297), (209, 305), (176, 305)])
+        S.put(seat, 'wood', np.where(y < 299, 5, 4))
+        S.put(rect(x, y, 176, 305, 210, 308), 'wood', 2)
+        parts += [seat, rect(x, y, 176, 305, 210, 308)]
+        for (a0, a1) in ((175, 184), (201, 211)):                                               # arms and their supports
+            S.put(rect(x, y, a0, 283, a1, 286), 'wood', np.where(y < 284, 5, 3))
+            S.put(rect(x, y, a0 + (1 if a0 < 190 else 7), 286, a0 + (3 if a0 < 190 else 9), 297), 'wood', 2)
+            parts.append(rect(x, y, a0, 283, a1, 297))
+        bl = poly(x, y, [(202, 280), (213, 281), (214, 306), (210, 312), (203, 309)])           # the blanket over the arm
+        S.put(bl, 'curtain', np.where(((x.astype(int) - 202) % 4) == 0, 2, np.where(x < 205, 4, 3)))
+        S.put(bl & (y > 308), 'curtain', 2)
+        parts.append(bl)
+        if not hasattr(self, 'props'):
+            self.props = []
+        self.props.append(np.any(parts, axis=0))
 
     def build(self):
         self.walls()
@@ -642,7 +731,11 @@ class Farmhouse(Hs.House):
             self.glow = [g for g in self.glow if g[0] != 'smoke']
         S.under.append((soft_ellipse(self.W, self.H, self.AX + 14, 364, 230, 12, a=.45, hard=.8), 0, 0))
         S.melt(3, mats=['moss', 'paint', 'wood', 'roof'])
+        for m in getattr(self, 'props', []):
+            e = m & ~nd.binary_erosion(m, structure=np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]]))
+            S.st[e & (S.mat >= 0)] = 0
         S.outline()
+        self.glow_mask = self.wall.copy()
         k = Kit.__new__(Kit)
         k.S = S
         Kit.cast_shadow(k, 346, reach=.12, drop=10)
@@ -724,15 +817,22 @@ def shed(night=False):
     sheet = ((x.astype(int) - 16) // 64)
     st = np.where((x.astype(int) - 16) % 64 < 2, 1, st)
     S.put(plane, shifted_ramp('tin', 43), st)
-    # rust where water sits and runs: along the eave, round the nail rows where the sheets overlap, and in streaks down the
-    # troughs from them; never blotches
+    # rust where water sits and runs: a band along the eave; under some nails a short rust bead and then a thin stain run
+    # down the trough, 1 px, the tin a step darker (not orange bars)
     ccol = ((x.astype(int) - 16) // 8)
     nail_rows = [RY + 18, RY + 46]
-    rust = plane & (yy > EY - 10 - 6 * hash2(ccol, np.zeros_like(ccol), 46))
-    for nr in nail_rows:
-        ln = 6 + 26 * hash2(ccol, np.full_like(ccol, nr), 47) ** 2
-        rust |= plane & (yy > nr) & (yy < nr + ln) & (cor >= 3) & (cor <= 5) & (hash2(ccol, np.full_like(ccol, nr + 1), 48) > .62)
+    rust = plane & (yy > EY - 8 - 5 * hash2(ccol, np.zeros_like(ccol), 46))
     S.put(rust, 'rust', np.where(cor < 2, 3, 2))
+    for nr in nail_rows:
+        for c_ in range(0, 34):
+            if hash2(c_, nr, 48) < .55:
+                continue
+            tx_ = 16 + c_ * 8 + 4
+            ln = 8 + 22 * hash2(c_, nr, 47) ** 2
+            bead = plane & (np.abs(x - tx_) < 1) & (yy >= nr) & (yy < nr + 3)
+            run = plane & (np.abs(x - tx_) < .6) & (yy >= nr + 3) & (yy < nr + ln)
+            S.put(bead, 'rust', 2)
+            S.st[run] = np.maximum(1, S.st[run] - 1)
     for nr in nail_rows:
         nails = plane & (np.abs(yy - nr) < 1) & ((x.astype(int) - 16) % 16 == 1)
         S.put(nails, 'iron', 1)
@@ -776,7 +876,7 @@ def store(night=False):
     sag = k.sag_field(20, 680, RY, EY, dip=9.0, end=4.0, end_side=1, tip=1.5)
     yy = y - sag
     plane = poly(x, yy, [(18, EY), (40, RY), (660, RY), (682, EY)])
-    k.shingles(plane, shifted_ramp('slate', 54), EY, sag, base=3, course=10, seed=54, lit_block=(170, RY + 46), weather=.12)
+    k.shingles(plane, shifted_ramp('slate', 54), EY, sag, base=3, course=10, seed=54, lit_block=(300, RY + 64), weather=.12)
     k.S.put(poly(x, yy, [(40, RY - 4), (660, RY - 4), (660, RY), (40, RY)]), 'slate', 4)          # the ridge cap
     for (ra, rb, s_) in [(14, 22, 4), (678, 686, 1)]:                                            # rake boards at the ends
         S.put(poly(x, yy, [(ra, EY + 6), (ra + 22, RY - 4), (rb + 22, RY - 4), (rb, EY + 6)]) & (x < 60) if ra < 100 else
@@ -817,8 +917,18 @@ def store(night=False):
     sx0, sx1, sy0, sy1 = 110, 430, 306, 336
     S.put(rect(x, y, sx0, sy0, sx1, sy1), 'oxred', np.where(y < sy0 + 3, 4, np.where(y >= sy1 - 3, 2, 3)))
     S.put(rect(x, y, sx0 - 4, sy0 - 2, sx1 + 4, sy0 + 1) | rect(x, y, sx0 - 4, sy1 - 1, sx1 + 4, sy1 + 2), 'trim', np.where(y < sy0, 4, 2))
-    tw = text_w("COYLE'S GENERAL STORE", 2)
-    letters = text_mask("COYLE'S GENERAL STORE", W, H, (sx0 + sx1) // 2 - tw // 2, sy0 + 5, size=2)
+    # set word by word so the spaces hold, and the apostrophe drawn as a mark of its own
+    words = ['COYLE', 'S', 'GENERAL', 'STORE']
+    gaps = [7, 12, 12, 0]
+    tw = sum(text_w(wd, 2) for wd in words) + sum(gaps)
+    cx_ = (sx0 + sx1) // 2 - tw // 2
+    letters = np.zeros((H, W), bool)
+    for wd, gp in zip(words, gaps):
+        letters |= text_mask(wd, W, H, cx_, sy0 + 5, size=2)
+        if wd == 'COYLE':
+            ax_ = cx_ + text_w(wd, 2) + 2
+            letters |= rect(x, y, ax_, sy0 + 9, ax_ + 2, sy0 + 15)
+        cx_ += text_w(wd, 2) + gp
     flake = hash2((x // 3).astype(int), (y // 3).astype(int), 66) < .1
     S.put(letters & ~flake, 'awnw', 5)
     S.put(letters & flake, 'awnw', 3)                                   # worn, not gone: the letters still read
@@ -864,10 +974,10 @@ def store(night=False):
         S.put(rect(x, y, dwx + 2, dwy + 60, dwx + dww - 2, dwy + dwh), 'lit', np.where(rect(x, y, dwx + 56, dwy + 62, dwx + 88, dwy + dwh), 2, 4)) if False else None
     # the right display: jars, a pyramid of cans, a pumpkin, a cracked pane taped in an X
     rwx, rwy, rww, rwh = 352, 388, 128, 92
-    k.win('store_display_right', rwx, rwy, rww, rwh, frame=shifted_ramp('wood', 71), cols=3, rows=1, lit=lit_sh, dim=.7, refl=.3)
+    k.win('store_display_right', rwx, rwy, rww, rwh, frame=shifted_ramp('wood', 71), cols=3, rows=1, lit=False, refl=.3)
     for i in range(4):
         jx = rwx + 12 + i * 15
-        S.put(rect(x, y, jx - 5, rwy + 44, jx + 5, rwy + 60), 'glass' if not lit_sh else 'lit', np.where(x < jx - 3, 4, 3))
+        S.put(rect(x, y, jx - 5, rwy + 44, jx + 5, rwy + 60), 'glass', np.where(x < jx - 3, 4, 3))
         S.put(rect(x, y, jx - 5, rwy + 52, jx + 5, rwy + 60), ['berry', 'apple', 'pumpkin', 'olive'][i], 3)
         S.put(rect(x, y, jx - 5, rwy + 41, jx + 5, rwy + 44), 'tin', 4)
     for r_, n_ in ((0, 4), (1, 3), (2, 2), (3, 1)):
@@ -882,7 +992,7 @@ def store(night=False):
     # the door: glass in its upper half, a card hung in it, worn at the foot; the porch light over it on a gooseneck
     DX, DY, DW, DH = 226, 404, 64, 116
     k.door('store_door', DX, DY, DW, DH, mat=shifted_ramp('door', 72), style='panel', panels=1, glass=(DX + 8, DY + 10, DX + DW - 8, DY + 58),
-           lit_glass=True)
+           lit_glass=True, lit_step=2)
     S.put(rect(x, y, DX + 18, DY + 30, DX + 47, DY + 43), 'paper', np.where(x < DX + 20, 5, 4))
     S.put(text_mask('OPEN', W, H, DX + 21, DY + 30, 1) & rect(x, y, DX + 18, DY + 30, DX + 47, DY + 43), 'oxred', 2)
     line(S, DX + 32, DY + 14, DX + 22, DY + 30, 'iron', 2)
@@ -890,9 +1000,9 @@ def store(night=False):
     gx_, gy_ = DX + DW // 2, DY - 22
     line(S, gx_, ay0 - 2, gx_, gy_, 'iron', 2, w=2)
     S.put(poly(x, y, [(gx_ - 12, gy_ + 6), (gx_ + 12, gy_ + 6), (gx_ + 6, gy_ - 2), (gx_ - 6, gy_ - 2)]), 'iron', np.where(x < gx_ - 4, 4, 2))
-    S.put(ellipse(x, y, gx_, gy_ + 8, 4, 3), 'lit' if night else 'glass', 5 if night else 4)
+    S.put(ellipse(x, y, gx_, gy_ + 8, 4, 3), 'lit' if night else 'glass', 3 if night else 4)
     if night:
-        k.glow.append(('lamp', gx_, gy_ + 8, 1.0))
+        k.glow.append(('lamp', gx_, gy_ + 8, .45))
     # the corkboard by the door: cork in a frame, notices pinned over older posters (their yellowed edges show)
     cbx, cby = 300, 412
     S.put(rect(x, y, cbx, cby, cbx + 44, cby + 56), 'wood', np.where((x < cbx + 2) | (y < cby + 2), 4, 2))
@@ -937,11 +1047,17 @@ def store(night=False):
         S.put(rect(x, y, sx0_, sy0_, sx1_, sy0_ + 8), 'wood', np.where(y < sy0_ + 2, 4, np.where(y >= sy0_ + 6, 1, 2)))
     # on the porch: crates of pumpkins and apples by the left window, a barrel with brooms, the bench, the chalkboard
     for (cx_, mat_, n_) in ((50, 'pumpkin', 3), (92, 'apple', 5)):
-        S.put(rect(x, y, cx_ - 18, GY1 - 30, cx_ + 18, GY1), 'wood', np.where(((y.astype(int) - GY1) % 8) == 0, 2, np.where(x < cx_ - 15, 4, 3)))
+        cr = rect(x, y, cx_ - 18, GY1 - 30, cx_ + 18, GY1)
+        S.put(cr, 'wood', np.where(((y.astype(int) - GY1) % 8) == 0, 2, np.where(x < cx_ - 15, 4, 3)))
+        k.prop(cr)
         for j in range(n_):
-            fx = cx_ - 12 + j * (24 / max(1, n_ - 1))
-            r_ = 8 if mat_ == 'pumpkin' else 5
-            S.put(ellipse(x, y, fx, GY1 - 32, r_, r_ * .8), mat_, np.where(x < fx - 2, 4, np.where(y > GY1 - 32 + 2, 2, 3)))
+            fx = cx_ - 12 + j * (24 / max(1, n_ - 1)) + (rk_ := (hash2(j, cx_, 81) - .5) * 3)
+            r_ = (8 if mat_ == 'pumpkin' else 5) * (.85 + .3 * hash2(j, cx_, 82))
+            fy_ = GY1 - 31 - hash2(j, cx_, 83) * 3
+            fm = ellipse(x, y, fx, fy_, r_, r_ * .8)
+            S.put(fm, mat_, np.where(x < fx - 2, 4, np.where(y > fy_ + 2, 2, 3)))
+            k.prop(fm)
+    k.prop(rect(x, y, 512, GY1 - 36, 552, GY1))
     S.put(rect(x, y, 512, GY1 - 18, 552, GY1 - 14), 'wood', 4)                                  # the bench
     for lx_ in (516, 546):
         S.put(rect(x, y, lx_, GY1 - 14, lx_ + 3, GY1), 'wood', 2)
@@ -951,6 +1067,7 @@ def store(night=False):
     cbx2 = 160                                                                                  # the chalkboard sign on the steps' left
     S.put(poly(x, y, [(cbx2, GY1 + 28), (cbx2 + 6, GY1 - 34), (cbx2 + 38, GY1 - 34), (cbx2 + 44, GY1 + 28)]) & ~poly(x, y, [(cbx2 + 5, GY1 + 24), (cbx2 + 10, GY1 - 30), (cbx2 + 34, GY1 - 30), (cbx2 + 39, GY1 + 24)]), 'wood', 3)
     S.put(poly(x, y, [(cbx2 + 5, GY1 + 22), (cbx2 + 10, GY1 - 30), (cbx2 + 34, GY1 - 30), (cbx2 + 39, GY1 + 22)]), 'slate', 1)
+    k.prop(poly(x, y, [(cbx2, GY1 + 28), (cbx2 + 6, GY1 - 34), (cbx2 + 38, GY1 - 34), (cbx2 + 44, GY1 + 28)]))
     S.put(text_mask('OIL', W, H, cbx2 + 13, GY1 - 30, 1) | text_mask('SEED', W, H, cbx2 + 11, GY1 - 17, 1) | text_mask('TEA', W, H, cbx2 + 13, GY1 - 4, 1), 'linen', 4)
     k.foundation(36, 664, GY1 - 4, GY1, moss=False)
     k.cast_shadow(GY1 + 16, reach=.1, drop=10)
@@ -979,18 +1096,23 @@ def church(night=False):
         yy = y - sag
         plane = poly(x, yy, [(ex, EY + 12), (364, 412), (364, 318), (ex, EY - 78)])
         mat = shifted_ramp('slate', 74 + side)
-        dist = np.abs(x - ex)
-        course = (dist // 13).astype(int)
-        cpos = dist % 13
+        # courses run along the eave line seen here, the front rake: rows parallel to it, stepping back up the plane, a
+        # dark line under each; joints staggered along each row, only near the plane's edges; the middles quiet
+        slope = (412 - (EY + 12)) / (364 - ex)
+        back = (EY + 12 + (x - ex) * slope) - yy                    # how far up the plane from the front rake
+        course = (back // 12).astype(int)
+        cpos = back % 12
         base = 4 if side < 0 else 2
-        st = np.where(cpos < 1, max(1, base - 2), base)
-        joint = ((yy + (course % 2) * 9) % 18) < 1
-        st = np.where(joint & (cpos > 2), max(1, base - 1), st)
+        st = np.where(cpos < 1.2, max(1, base - 2), base)
+        dist_e = nd.distance_transform_edt(plane)
+        along = np.abs(x - ex) + (course % 2) * 11
+        joint = ((along % 22) < 1) & (dist_e < 26) & (cpos >= 1.2)
+        st = np.where(joint, max(1, base - 1), st)
         if side < 0:
             blk = (x < 220) & (yy < EY - 24 - (x - 24) * .62)         # the lit block at the plane's upper left
-            st = np.where(blk & (cpos >= 1), 5, st)
-        weather = hash2(course, ((yy + (course % 2) * 9) // 18).astype(int), 75 + side) < .1
-        st = np.where(weather & (cpos >= 1), np.maximum(1, st - 1), st)
+            st = np.where(blk & (cpos >= 1.2), 5, st)
+        weather = (hash2(course, (along // 22).astype(int), 75 + side) < .18) & (dist_e < 20) & (cpos >= 1.2)
+        st = np.where(weather, np.maximum(1, st - 1), st)
         S.put(plane, mat, st)
         # the rake boards along the front edge, and the eave's edge
         rk = poly(x, yy, [(ex, EY + 12), (364, 412), (364, 420), (ex, EY + 20)])
@@ -1067,7 +1189,7 @@ def church(night=False):
     line(S, bcx + 6, 384, bcx + 2, 420, 'rope', 2)
     S.put(rect(x, y, TX0 - 4, 420, TX1 + 4, 428), 'trim', np.where(y < 422, 4, 2))
     # the spire: slate, octagonal (a lit left face, a mid face, a dark right face), leaning a little east; a cross askew
-    lean = 8
+    lean = 20
     for (a0, a1, st_) in ((-64, -22, 4), (-22, 22, 3), (22, 64, 1)):
         sp = poly(x, y, [(364 + a0, 324), (364 + a1, 324), (364 + lean + a1 * .05, 70), (364 + lean + a0 * .05, 70)])
         sp &= poly(x, y, [(300, 324), (364 + lean, 64), (428, 324)])
@@ -1076,8 +1198,8 @@ def church(night=False):
     S.put(poly(x, y, [(292, 326), (436, 326), (432, 318), (296, 318)]), 'trim', 3)
     for (a, b) in [(364 + lean, 70), (364 + lean + 2, 30)]:
         pass
-    line(S, 364 + lean, 66, 364 + lean + 3, 28, 'iron', 2, w=3)
-    line(S, 364 + lean - 12, 44, 364 + lean + 14, 40, 'iron', 2, w=3)
+    line(S, 364 + lean, 66, 364 + lean + 9, 30, 'iron', 2, w=3)
+    line(S, 364 + lean - 10, 48, 364 + lean + 17, 38, 'iron', 2, w=3)
     S.put(poly(x, y, [(380, 214), (392, 208), (394, 214), (382, 220)]), 'slate', 0)           # a slate gone from the spire
     # the doors in the tower's foot: an arch of stone, two oxblood leaves with iron straps
     DX0, DX1, DY0 = 328, 400, 690
@@ -1155,9 +1277,20 @@ def townhouse(night=False):
     k.eave_shadow(lambda xx: EY + 6 + sag[EY, np.clip(xx.astype(int), 0, W - 1)], X0, gx0)
     # upstairs: her bedroom window with shutters (the right one hangs), and the gable window with the cat on its sill
     k.win('agnes_up', 96, 222, 44, 56, frame='trim', cols=2, rows=3, lace=True, shutters=(shifted_ramp('sage', 94), 1), refl=.3)
-    cat = (ellipse(x, y, 343, 160, 7, 6) | ellipse(x, y, 343, 150, 5, 4.5) | poly(x, y, [(339, 147), (340, 141), (342, 146)]) |
-           poly(x, y, [(344, 146), (346, 141), (347, 147)]) | rect(x, y, 349, 158, 352, 167))
-    k.win('agnes_gable', 320, 130, 46, 44, frame='trim', cols=2, rows=2, lace=False, sil=cat, curtain=('B', 6), cmat=shifted_ramp('curtain', 95), refl=.45)
+    k.win('agnes_gable', 320, 130, 46, 44, frame='trim', cols=2, rows=2, lace=False, curtain=('B', 6), cmat=shifted_ramp('curtain', 95), refl=.45)
+    # her cat on the inside sill: a ginger cat sitting in profile, facing the street, its tail round its paws
+    haunch = ellipse(x, y, 349, 164, 8, 8)
+    chest = ellipse(x, y, 341, 162, 5.5, 8)
+    head = ellipse(x, y, 337, 150, 5.5, 5)
+    ears = poly(x, y, [(332, 147), (333, 140), (336, 146)]) | poly(x, y, [(338, 145), (340, 140), (342, 147)])
+    tail = (np.abs(np.hypot(x - 346, y - 169) - 9) < 1.4) & (y > 169) & (x < 356)
+    cat = (haunch | chest | head | ears | tail) & rect(x, y, 320, 130, 366, 174)
+    stripes = ((x.astype(int) + (y.astype(int) // 2)) % 5 == 0) & haunch & (y < 165)
+    S.put(cat, 'pumpkin', np.where((x - 337) + (y - 146) * 1.2 < 6, 4, np.where((x > 350) | (y > 168), 2, 3)))
+    S.put(stripes, 'pumpkin', 2)
+    S.put(ellipse(x, y, 333, 152, 2.5, 1.8) & head, 'pumpkin', 5)                              # the muzzle
+    S.px(335, 149, 'olive', 5)
+    k.prop(cat)
     # the porch: a hipped roof on turned posts the width of the house, its ceiling's shadow on the wall
     PY0, PY1 = 300, 318
     psag = 3 * np.sin(np.clip((x - 30) / 412, 0, 1) * np.pi)
@@ -1175,35 +1308,50 @@ def townhouse(night=False):
     plx, ply = 270, 350
     S.put(rect(x, y, plx - 1, ply - 10, plx + 1, ply - 4), 'iron', 2)
     S.put(rect(x, y, plx - 6, ply - 4, plx + 6, ply - 1), 'iron', 3)
-    S.put(rect(x, y, plx - 5, ply - 1, plx + 5, ply + 13), 'lit' if night else 'glass', np.where(x < plx - 2, 5, 4) if night else np.where(x < plx - 2, 4, 3))
+    S.put(rect(x, y, plx - 5, ply - 1, plx + 5, ply + 13), 'lit' if night else 'glass', 3 if night else np.where(x < plx - 2, 4, 3))
     S.put(rect(x, y, plx - 6, ply + 13, plx + 6, ply + 16), 'iron', 2)
     if night:
-        k.glow.append(('lamp', plx, ply + 6, 1.1))
+        k.glow.append(('lamp', plx, ply + 6, .4))
     # posts, the rail and its balusters (all there: she keeps it), the deck and the steps
     for px0 in (30, 148, 300, 434):
         S.put(rect(x, y, px0, PY1 + 5, px0 + 8, GY1 + 4), 'trim', np.where(x < px0 + 2, 4, np.where(x >= px0 + 6, 2, 3)))
         for ty_ in (PY1 + 12, GY1 - 30):
             S.put(rect(x, y, px0 - 1, ty_, px0 + 9, ty_ + 3), 'trim', 4)            # turned rings
-    for (ra, rb) in [(38, 148), (156, 198), (262, 300), (308, 434)]:
+    for (ra, rb) in [(38, 148), (156, 198), (262, 300), (308, 352)]:
         S.put(rect(x, y, ra, GY1 - 34, rb, GY1 - 30), 'trim', np.where(y < GY1 - 33, 5, 3))
         for bx in range(ra + 5, rb - 3, 9):
             S.put(rect(x, y, bx, GY1 - 30, bx + 3, GY1), 'trim', np.where(x == bx, 4, np.where(x == bx + 2, 2, 3)))
     S.put(rect(x, y, 24, GY1, 448, GY1 + 8), 'wood', np.where(y < GY1 + 2, 4, np.where(((x.astype(int) - 24) % 19) == 0, 1, 3)))
     # her swing at the right end, on two chains from the porch ceiling
-    swx0, swx1, swy = 360, 424, GY1 - 30
-    for cxs in (swx0 + 3, swx1 - 3):
-        for cy_ in range(PY1 + 6, swy, 3):
-            S.px(cxs, cy_, 'iron', 3 if cy_ % 6 else 1)
-    S.put(rect(x, y, swx0, swy, swx1, swy + 5), 'wood', np.where(y < swy + 2, 5, 3))
-    S.put(rect(x, y, swx0, swy - 18, swx1, swy - 14), 'wood', 4)
-    for bx in range(swx0 + 4, swx1 - 2, 8):
-        S.put(rect(x, y, bx, swy - 14, bx + 2, swy), 'wood', 3)
-    S.put(ellipse(x, y, swx0 + 18, swy - 4, 10, 6), shifted_ramp('curtain', 98), np.where(y < swy - 6, 4, 3))      # a cushion
+    # (the rail stops short of it, so it hangs clear: a slatted seat and back with arms, four chains up to the porch
+    # ceiling, at rest a little askew, the deck showing under it)
+    swx0, swx1, swy = 358, 426, GY1 - 24
+    tilt = lambda xx: (xx - swx0) / (swx1 - swx0) * 3
+    sw = np.zeros(x.shape, bool)
+    seat = (x >= swx0) & (x < swx1) & (y >= swy + tilt(x)) & (y < swy + 6 + tilt(x))
+    S.put(seat, 'wood', np.where(y < swy + 2 + tilt(x), 5, np.where(y >= swy + 5 + tilt(x), 2, 4)))
+    back = (x >= swx0 + 2) & (x < swx1 - 2) & (y >= swy - 26 + tilt(x)) & (y < swy + tilt(x))
+    slat = ((x.astype(int) - swx0) % 7) < 4
+    S.put(back & slat, 'wood', np.where(x < swx0 + 6, 4, 3))
+    S.put((x >= swx0) & (x < swx1) & (np.abs(y - (swy - 27 + tilt(x))) < 2), 'wood', 4)           # the top rail
+    for ax_ in (swx0, swx1 - 4):                                                                  # arms
+        S.put(rect(x, y, ax_, swy - 12 + tilt(ax_), ax_ + 4, swy + tilt(ax_)), 'wood', 3)
+        S.put(rect(x, y, ax_ - 1, swy - 14 + tilt(ax_), ax_ + 5, swy - 11 + tilt(ax_)), 'wood', 5)
+    sw |= seat | back | rect(x, y, swx0 - 1, swy - 29, swx1 + 1, swy + 9)
+    for (cxs, cyb) in ((swx0 + 1, swy - 12), (swx1 - 2, swy - 12 + 3), (swx0 + 2, swy - 27), (swx1 - 3, swy - 24)):
+        for cy_ in range(PY1 + 6, int(cyb), 3):
+            S.px(int(cxs + (cy_ - PY1) * .0), cy_, 'iron', 3 if cy_ % 6 else 1)
+    k.prop(seat | back)
     # the empty kindling basket by the door, and her broom
-    S.put(ellipse(x, y, 180, GY1 - 8, 13, 8) & (y > GY1 - 14), 'straw', np.where(((x.astype(int) + y.astype(int)) % 4) == 0, 2, 3))
+    bask = ellipse(x, y, 180, GY1 - 8, 13, 8) & (y > GY1 - 14)
+    S.put(bask, 'straw', np.where(((y.astype(int) - GY1) % 4) == 0, 2, np.where(x < 174, 4, 3)))
     S.put(ellipse(x, y, 180, GY1 - 14, 13, 3.5), 'straw', 1)
-    line(S, 192, GY1 - 70, 186, GY1 - 10, 'wood', 3, w=2)
-    S.put(poly(x, y, [(180, GY1 - 12), (194, GY1 - 12), (198, GY1), (176, GY1)]), 'straw', np.where(x < 184, 4, 3))
+    S.put(ellipse(x, y, 180, GY1 - 14, 13, 3.5) & ~ellipse(x, y, 180, GY1 - 14, 11, 2.2), 'straw', 4)   # its rim, empty inside
+    k.prop(bask | ellipse(x, y, 180, GY1 - 14, 13, 3.5))
+    line(S, 196, GY1 - 70, 190, GY1 - 12, 'wood', 3, w=2)
+    brm = poly(x, y, [(184, GY1 - 13), (196, GY1 - 13), (202, GY1), (180, GY1)])
+    S.put(brm, 'straw', np.where(x < 188, 4, 3))
+    k.prop(brm)
     k.foundation(36, 436, GY1 + 4, GY1 + 18, mat='brick', moss=True)
     for i, (sx0_, sx1_, sy0_) in enumerate([(196, 264, GY1 + 6), (190, 270, GY1 + 14)]):
         S.put(rect(x, y, sx0_, sy0_, sx1_, sy0_ + 8), 'wood', np.where(y < sy0_ + 2, 4, np.where(y >= sy0_ + 6, 1, 2)))
@@ -1214,32 +1362,68 @@ def townhouse(night=False):
 
 # ================================================================ 5. the Fen cutter's hut on its stilts (the district building)
 def stilt_hut(night=False):
-    """the peat cutter's hut out on the Fen: mismatched grey boards patched with tarpaper and a tin sheet, a steep
-    tarpaper roof gone soft in the middle, a stovepipe with its rain cap; the whole of it up on crooked poles over the
-    black water, braced, one pole leaning. On the deck: peat cut and stacked to dry, eel traps hung from the eave, a net
-    on a pole, a reed charm on the door. A ladder down to the punt. Its one window, lit at night, is the brightest thing on
-    the Fen"""
-    W, H, AX, AY = 360, 420, 180, 404
+    """the peat cutter's hut out on the Fen, in the same 3/4 view as the town: a deck of planks seen from above (lit on
+    top, deep enough for the hut to stand on its back half), carried on the hut's own crooked poles, braced, one leaning,
+    slime and wet dark at the waterline. Mismatched grey boards patched with tarpaper and a tin sheet under a steep front
+    gable of tarpaper, gone soft in the middle; a stovepipe with its rain cap. On the deck: turves of peat stacked to dry,
+    eel traps of dark wicker hung from the eave, a net on a pole, the lantern at the corner, a reed charm on the door. A
+    ladder down to the water at the right. Its one window, lit at night, is the brightest thing on the Fen"""
+    W, H, AX, AY = 380, 460, 190, 442
     k = Kit(W, H, AX, AY, night, seed=111)
     S, x, y, rng = k.S, k.x, k.y, k.rng
-    X0, X1, Y0, Y1 = 66, 296, 168, 292
-    # the stilts and their bracing first (the deck and the hut stand on them)
-    poles = [(76, 0), (132, 2), (236, -3), (290, 6)]
-    for (px_, lean) in poles:
-        pm = poly(x, y, [(px_ - 4, 300), (px_ + 4, 300), (px_ + 4 + lean, AY), (px_ - 4 + lean, AY)])
-        S.put(pm, 'wood', np.where(x < px_ - 1 + lean * (y - 300) / (AY - 300), 4, np.where(x > px_ + 2 + lean * (y - 300) / (AY - 300), 1, 2)))
-        wet = pm & (y > AY - 26)
+    DX0, DX1, DT, DF = 26, 354, 300, 346          # the deck: left, right, its back edge (top surface), its front edge
+    # the poles under the deck: the back row first (in the deck's shadow, standing in the water further back), then the
+    # front row, each a crooked pole of two bends, 5 px thick, lit on its left
+    def pole(px_, top, foot, lean, bend, dark=0, wid=5):
+        pts = [(px_, top), (px_ + bend, (top + foot) / 2), (px_ + lean, foot)]
+        m = np.zeros(x.shape, bool)
+        for (ax_, ay_), (bx_, by_) in zip(pts[:-1], pts[1:]):
+            t = np.clip((y - ay_) / max(1, by_ - ay_), 0, 1)
+            cx_ = ax_ + (bx_ - ax_) * t
+            m |= (np.abs(x - cx_) <= wid / 2) & (y >= ay_) & (y <= by_)
+        cxm = np.interp(y, [p[1] for p in pts], [p[0] for p in pts])
+        st = np.where(x < cxm - 1, 4, np.where(x > cxm + 1, 1, 2)) - dark
+        S.put(m, 'wood', np.maximum(st, 1))
+        wet = m & (y > foot - 22)
         S.st[wet] = np.maximum(1, S.st[wet] - 1)
-        S.put(pm & (y > AY - 30) & (y < AY - 24), 'moss', 3)                 # the water line's slime
-    for (a, b) in [(0, 1), (2, 3)]:
-        (pa, la), (pb, lb) = poles[a], poles[b]
-        line(S, pa + 2, 306, pb + lb * .6 - 2, AY - 30, 'wood', 2, w=3)
-        line(S, pa + la * .6 + 2, AY - 30, pb - 2, 306, 'wood', 1, w=2)
-    # the deck: planks across, one gone, their lit ends
-    S.put(rect(x, y, 40, 292, 334, 304), 'wood', np.where(y < 294, 5, np.where(((x.astype(int) - 40) % 17) == 0, 1, 3)))
-    S.put(rect(x, y, 40, 304, 334, 308), 'wood', 1)
-    S.put(rect(x, y, 196, 293, 212, 304), 'wood', 0)                          # the missing plank: the dark under the deck
-    # the walls: mismatched boards, each its own tone and width, patches of tarpaper and a tin sheet
+        S.put(m & (y > foot - 26) & (y < foot - 20), 'moss', 2 if dark else 3)      # the slime line at the water
+        return m
+    for (px_, lean, bend) in [(64, -2, 2), (150, 3, -2), (244, 1, 3), (322, -3, 1)]:
+        pole(px_, DF, AY - 46, lean, bend, dark=1, wid=4)
+    S.put(rect(x, y, DX0 + 6, DF + 8, DX1 - 6, DF + 14), 'wood', 0)                # the underside's dark, just under the beam
+    poles = [(40, -2, 2), (114, 2, -3), (204, 16, 4), (278, -1, 2), (340, 3, -1)]  # the middle one leans
+    for (px_, lean, bend) in poles:
+        pole(px_, DF + 6, AY, lean, bend)
+    # braces: diagonal timbers between the front poles, one snapped and hanging
+    for (a, b, snap) in [(0, 1, False), (1, 2, True), (3, 4, False)]:
+        (pa, la, _), (pb, lb, _) = poles[a], poles[b]
+        if snap:
+            line(S, pa + 2, DF + 16, pa + 30, DF + 40, 'wood', 2, w=3)
+        else:
+            line(S, pa + 2, DF + 16, pb + lb * .7 - 2, AY - 22, 'wood', 2, w=3)
+            line(S, pa + la * .7 + 2, AY - 22, pb - 2, DF + 16, 'wood', 1, w=2)
+    # ripples at each foot
+    for (px_, lean, _) in poles:
+        fx_ = px_ + lean
+        S.put((np.abs(((x - fx_) / 9) ** 2 + ((y - AY - 1) / 2.5) ** 2 - 1) < .25) & (y > AY - 1), 'glass', 4)
+    # the deck: planks running across, seen from above, each its own tone, lit on its top lip; one gone
+    deck = rect(x, y, DX0, DT, DX1, DF)
+    row = ((y - DT) // 7).astype(int)
+    seg = ((x + (row % 3) * 37) // 96).astype(int)
+    tone = hash2(row, seg, 115)
+    st = np.where(tone > .78, 5, np.where(tone < .2, 3, 4))
+    st = np.where(((y - DT) % 7) < 1, np.minimum(st + 1, 5), st)
+    st = np.where(((y - DT) % 7) >= 6, 2, st)
+    st = np.where(((x + (row % 3) * 37) % 96) < 1, 2, st)
+    S.put(deck, shifted_ramp('wood', 116), st)
+    gone = deck & (row == 4) & (x > 198) & (x < 236)
+    S.put(gone, 'wood', 0)
+    S.put(rect(x, y, DX0, DF, DX1, DF + 8), 'wood', np.where(y < DF + 2, 3, 2))   # the beam's face, plank ends on it
+    for ex_ in range(DX0 + 6, DX1, 18):
+        S.put(rect(x, y, ex_, DF + 1, ex_ + 1, DF + 8), 'wood', 1)
+    S.put(rect(x, y, DX0, DT, DX0 + 3, DF + 8) | rect(x, y, DX1 - 3, DT, DX1, DF + 8), 'wood', 2)
+    # the hut on the deck's back half: mismatched boards, patches of tarpaper and a tin sheet
+    X0, X1, Y0, Y1 = 66, 300, 184, DT + 6
     wall = rect(x, y, X0, Y0, X1, Y1)
     bxs = [X0]
     while bxs[-1] < X1:
@@ -1248,79 +1432,122 @@ def stilt_hut(night=False):
     tone = hash2(bi, np.zeros_like(bi), 112)
     bst = np.where(tone > .75, 4, np.where(tone < .25, 2, 3))
     edge_ = np.isin(x.astype(int), bxs)
-    S.put(wall, shifted_ramp('board', 112), np.where(edge_, 1, bst))
-    S.put(wall & np.isin(x.astype(int), [b + 1 for b in bxs]), shifted_ramp('board', 112), 4)
+    bmat = shifted_ramp('board', 112)
+    S.put(wall, bmat, np.where(edge_, 1, bst))
+    S.put(wall & np.isin(x.astype(int), [b + 1 for b in bxs]), bmat, 4)
+    S.put(wall & (y > Y1 - 12), bmat, np.where(edge_, 1, np.maximum(bst - 1, 1)))     # damp at the foot
     k.wall |= wall
-    tarp = rect(x, y, 80, 196, 136, 262) | rect(x, y, 250, 236, 294, 290)
-    S.put(tarp, 'tar', np.where(((y.astype(int) - 196) % 16) == 0, 4, np.where(x > 130, 2, 3)))
-    for (tx_, ty_) in [(82, 198), (134, 198), (82, 260), (134, 260), (252, 238), (292, 238)]:
+    tarp = rect(x, y, 78, 206, 132, 272)
+    S.put(tarp, 'tar', np.where(((y.astype(int) - 206) % 16) == 0, 4, np.where(x > 126, 2, 3)))
+    for (tx_, ty_) in [(80, 208), (130, 208), (80, 270), (130, 270)]:
         S.px(tx_, ty_, 'iron', 4)
-    tin = rect(x, y, 210, 176, 244, 214)
-    S.put(tin, 'tin', np.where(((x.astype(int) - 210) % 6) < 2, 4, 2))
-    S.put(tin & (y > 204), 'rust', 2)
-    # the door: planks, a reed charm hung on it; the window: four small panes, the only light on the Fen at night
-    k.door('hut_door', 146, 196, 44, 96, mat=shifted_ramp('board', 113), style='plank', frame='board', pitch=9, worn=True, knob='iron')
-    ch = (np.abs(x - 168) < 1) & (y > 214) & (y < 222)
-    S.put(ch, 'rope', 2)
+    tin = rect(x, y, 246, 252, 290, 300)
+    S.put(tin, 'tin', np.where(((x.astype(int) - 246) % 6) < 2, 4, 2))
+    S.put(tin & (y > 288), 'rust', 2)
+    k.door('hut_door', 146, 208, 44, 96, mat=shifted_ramp('board', 113), style='plank', frame='board', pitch=9, worn=True, knob='iron')
+    S.put((np.abs(x - 168) < 1) & (y > 216) & (y < 224), 'rope', 2)                   # the reed charm on the door
     for d_ in range(-6, 7, 3):
-        line(S, 168, 222, 168 + d_, 244, 'straw', 3 if d_ < 0 else 2)
-    S.put(ellipse(x, y, 168, 224, 4, 3), 'straw', 4)
-    k.win('hut_window', 222, 222, 38, 34, frame='board', cols=2, rows=2, lit=night, focal=night, curtain=('L', 8),
+        line(S, 168, 224, 168 + d_, 246, 'straw', 3 if d_ < 0 else 2)
+    S.put(ellipse(x, y, 168, 226, 4, 3), 'straw', 4)
+    k.prop(rect(x, y, 160, 220, 177, 248) & ((S.mat == S.mid('straw')) | (S.mat == S.mid('rope'))))
+    k.win('hut_window', 214, 222, 40, 36, frame='board', cols=2, rows=2, lit=night, focal=night, curtain=('L', 8),
           cmat=shifted_ramp('curtain', 114), refl=.3)
-    # the roof: steep tarpaper on battens, gone soft in the middle, a tin patch, moss where it holds water
-    EY, RY = 172, 60
-    sag = k.sag_field(46, 316, RY, EY, dip=8.0, end=3.0, end_side=1, tip=2.0)
-    yy = y - sag
-    plane = poly(x, yy, [(44, EY), (80, RY), (282, RY), (318, EY)])
-    lap = ((EY - yy) % 18)
-    S.put(plane, 'tar', np.where(lap < 1.5, 1, np.where(lap < 4, 4, 3)))
-    blk = plane & (yy < RY + 46) & (x < 150) & (lap >= 1.5)
-    S.st[blk] = np.minimum(5, S.st[blk] + 1)
-    for (bx0, bx1) in [(70, 74), (282, 286)]:
-        pass
-    patch = poly(x, yy, [(196, 96), (246, 92), (250, 130), (194, 134)])
-    S.put(patch, 'tin', np.where(((x.astype(int) - 196) % 7) < 2, 4, 3))
-    S.put(patch & (yy > 122), 'rust', 3)
-    tear = poly(x, yy, [(110, 132), (132, 128), (128, 140)])
+    # the roof: a steep front gable of tarpaper, the left plane lit and the right a full step darker, its laps running
+    # along the rakes; gone soft in the middle of each rake; a tin patch; moss where it holds water
+    apx, apy = 183, 58
+    EYL = Y0 + 4
+    for side in (-1, 1):
+        ex = apx + side * 150
+        t = np.clip((x - ex) / (apx - ex), 0, 1)
+        sag = 6.0 * np.sin(t * np.pi)
+        yy = y - sag
+        plane = poly(x, yy, [(ex, EYL), (apx, apy), (apx, apy + 22), (ex, EYL + 10)]) if False else poly(x, yy, [(ex, EYL + 8), (apx, apy), (apx + side * 4, apy), (ex + side * 4, EYL + 8)])
+        k.church_sag = sag
+    # (the gable seen from the front: its face is the wall's top, its two planes rise to the ridge going back)
+    gable = poly(x, y, [(X0, Y0), (apx, apy + 30), (X1, Y0)])
+    gby = ((y - (apy + 30)) % 9).astype(int)
+    S.put(gable, bmat, np.where(gby == 0, 4, np.where(gby >= 7, 2, 3)))
+    S.st[gable & (gby == 8)] = 1
+    k.wall |= gable
+    roofs = []
+    for side in (-1, 1):
+        ex = apx + side * 152
+        t = np.clip((x - ex) / (apx - ex), 0, 1)
+        sag = 7.0 * np.sin(t * np.pi)
+        yy = y - sag
+        plane = poly(x, yy, [(ex, Y0 + 10), (apx, apy + 26), (apx, apy - 30), (ex, Y0 - 56)])
+        base = 4 if side < 0 else 2
+        # laps along the rake: lines parallel to the front rake, every 12 px back from it
+        rake_d = ((y - (Y0 + 10)) - (x - ex) * ((apy + 26 - (Y0 + 10)) / (apx - ex)))
+        lap = ((-rake_d) % 12)
+        st_ = np.where(lap < 1.5, base - 2, np.where(lap < 3.5, base + 1, base))
+        if side < 0:
+            blk = plane & (x < 110) & (rake_d < -34)
+            st_ = np.where(blk & (lap >= 1.5), 5, st_)
+        S.put(plane, 'tar', np.clip(st_, 1, 5))
+        rk = poly(x, yy, [(ex, Y0 + 10), (apx, apy + 26), (apx, apy + 32), (ex, Y0 + 16)])
+        S.put(rk, 'board', 4 if side < 0 else 2)
+        roofs.append(plane)
+        k.roofs.append((f'hut_roof_{"l" if side < 0 else "r"}', plane, k.ridge_pts(plane)))
+    patch = poly(x, y, [(222, 110), (262, 118), (258, 150), (218, 142)]) & roofs[1]
+    S.put(patch, 'tin', np.where(((x.astype(int) - 218) % 7) < 2, 3, 2))
+    S.put(patch & (y > 140), 'rust', 2)
+    tear = poly(x, y, [(96, 132), (118, 122), (114, 138)]) & roofs[0]
     S.put(tear, 'wood', 1)
-    S.put(poly(x, yy, [(80, RY - 4), (282, RY - 4), (282, RY), (80, RY)]), 'tar', 4)
-    S.put(rect(x, yy, 40, EY, 322, EY + 5), 'wood', np.where(yy >= EY + 3, 2, 1))
-    k.moss_eave(plane, EY, sag, [60, 140, 250, 300])
-    k.eave_shadow(lambda xx: EY + 5 + sag[EY, np.clip(xx.astype(int), 0, W - 1)], X0, X1)
-    k.roofs.append(('hut_roof', plane, k.ridge_pts(plane)))
-    # the stovepipe and its rain cap
-    S.put(rect(x, y, 254, 20, 264, 80 + sag[70, 258]), 'iron', np.where(x < 256, 4, 2))
-    S.put(poly(x, y, [(246, 22), (272, 22), (266, 12), (252, 12)]), 'iron', np.where(x < 256, 4, 2))
-    for ry_ in (40, 60):
-        S.put(rect(x, y, 253, ry_, 265, ry_ + 2), 'iron', 1)
-    k.glow.append(('smoke', 259, 8))
-    # eel traps hung from the eave (wicker cones), a net on a pole, peat stacked on the deck
-    for (tx_, tl) in [(96, 36), (118, 30)]:
-        line(S, tx_, EY + 6, tx_, EY + 14, 'rope', 2)
-        cone = poly(x, y, [(tx_ - 7, EY + 14), (tx_ + 7, EY + 14), (tx_ + 2, EY + 14 + tl), (tx_ - 2, EY + 14 + tl)])
-        S.put(cone, 'straw', np.where(((y.astype(int) - EY) % 4) == 0, 2, np.where(x < tx_, 4, 3)))
-    line(S, 322, 292, 316, 150, 'wood', 3, w=3)
-    net = poly(x, y, [(300, 158), (320, 154), (318, 236), (304, 230), (298, 200)])
-    S.put(net & ((((x.astype(int) + y.astype(int)) % 5) == 0) | (((x.astype(int) - y.astype(int)) % 5) == 0)), 'rope', 3)
+    from nature2x import clump
+    for (cx, cy, rx_, ry_) in [(70, 186, 12, 4), (120, 158, 10, 4), (300, 190, 12, 4), (250, 154, 9, 3.5)]:
+        clump(S, cx, cy, rx_, ry_, 'moss', bias=.05, seed=int(cx + cy), leaf=(2.6, 2.0), gap=3.2, clip=roofs[0] | roofs[1])
+    k.eave_shadow(lambda xx: Y0 + 2 + 0 * xx, X0, X1)
+    # the stovepipe through the right plane, with its rain cap
+    S.put(rect(x, y, 262, 40, 271, 128), 'iron', np.where(x < 264, 4, 2))
+    S.put(poly(x, y, [(254, 42), (280, 42), (274, 32), (260, 32)]), 'iron', np.where(x < 264, 4, 2))
+    for ry_ in (60, 90):
+        S.put(rect(x, y, 261, ry_, 272, ry_ + 2), 'iron', 1)
+    k.glow.append(('smoke', 267, 26))
+    # eel traps of dark wicker hung from the eave on the left: cones with their weave and a lit rim
+    for (tx_, tl) in [(92, 40), (112, 32)]:
+        line(S, tx_, Y0 + 6, tx_, Y0 + 14, 'rope', 2)
+        cone = poly(x, y, [(tx_ - 8, Y0 + 14), (tx_ + 8, Y0 + 14), (tx_ + 2, Y0 + 14 + tl), (tx_ - 2, Y0 + 14 + tl)])
+        weave = (((y.astype(int) - Y0) % 5) == 0) | (((x.astype(int) - tx_ + y.astype(int)) % 6) == 0)
+        S.put(cone, 'peat', np.where(weave, 1, np.where(x < tx_ - 2, 4, 3)))
+        S.put(cone & (y < Y0 + 16), 'peat', 5)
+        k.prop(cone)
+    # turves of peat stacked to dry at the deck's front left: dark brick-shaped turves, each its own size, laid criss-cross
+    # in a loose heap
+    turves = []
     for j in range(3):
-        for i in range(4 - j):
-            px_ = 48 + i * 14 + j * 7
-            py_ = 290 - j * 9
-            S.put(rect(x, y, px_, py_ - 9, px_ + 13, py_), 'peat', np.where(y < py_ - 7, 4, np.where(x > px_ + 10, 2, 3)))
-    # the lantern on its pole at the deck's corner
-    S.put(rect(x, y, 330, 210, 333, 296), 'wood', 3)
-    S.put(rect(x, y, 324, 210, 340, 213), 'iron', 2)
-    S.put(rect(x, y, 326, 214, 338, 230), 'lit' if night else 'glass', 4 if night else 3)
-    S.put(rect(x, y, 325, 230, 339, 233), 'iron', 2)
+        n_ = 4 - j
+        for i in range(n_):
+            tw = 12 + int(rng.rand() * 6)
+            th_ = 7 + int(rng.rand() * 3)
+            px_ = 34 + i * 15 + j * 7 + int(rng.rand() * 4)
+            py_ = DF - 4 - j * 8 - int(rng.rand() * 2)
+            if (i + j) % 2:
+                tw, th_ = th_ + 2, 8
+            m = rect(x, y, px_, py_ - th_, px_ + tw, py_)
+            S.put(m, 'peat', np.where(y < py_ - th_ + 2, 4, np.where(x > px_ + tw - 3, 1, 2)))
+            turves.append(m)
+    for m in turves:
+        k.prop(m)
+    # the net on its pole at the right corner, and the lantern on its own pole at the front corner
+    line(S, 344, DF - 2, 338, 150, 'wood', 3, w=3)
+    net = poly(x, y, [(318, 158), (340, 154), (338, 238), (322, 232), (316, 200)])
+    S.put(net & ((((x.astype(int) + y.astype(int)) % 5) == 0) | (((x.astype(int) - y.astype(int)) % 5) == 0)), 'rope', 2)
+    S.put(rect(x, y, 30, 216, 33, DF - 2), 'wood', 3)
+    S.put(rect(x, y, 24, 216, 40, 219), 'iron', 2)
+    lant = rect(x, y, 26, 220, 38, 236)
+    S.put(lant, 'lit' if night else 'glass', 3 if night else 3)
+    S.put(rect(x, y, 25, 236, 39, 239), 'iron', 2)
+    k.prop(lant)
     if night:
-        k.glow.append(('lamp', 332, 222, .7))
-    # the ladder down to the punt
-    for lx_ in (300, 316):
-        line(S, lx_, 300, lx_ + 8, AY - 12, 'wood', 3, w=2)
+        k.glow.append(('lamp', 32, 228, .35))
+    # the ladder from the deck's front edge down to the water at the right
+    for lx_ in (316, 330):
+        line(S, lx_, DF, lx_ + 6, AY - 8, 'wood', 3, w=2)
     for r_ in range(6):
-        ry_ = 314 + r_ * 14
-        line(S, 300 + (ry_ - 300) * .085, ry_, 318 + (ry_ - 300) * .085, ry_, 'wood', 4)
-    k.cast_shadow(304, reach=.12, drop=6, a=80)
+        ry_ = DF + 12 + r_ * 14
+        line(S, 316 + (ry_ - DF) * .066, ry_, 332 + (ry_ - DF) * .066, ry_, 'wood', 4)
+    k.cast_shadow(DF + 8, reach=.12, drop=8, a=70)
     k.finish(['moss', 'wood'])
     return S, (W, H, AX, AY), k
 
@@ -1369,16 +1596,92 @@ def _add_building(card, S, meta, k, x, y, name, sort=None):
     for (yy_, xx_) in zip(ys_ + y0, xs_ + x0):
         if 0 <= yy_ < card.H and 0 <= xx_ < card.W:
             card.em[yy_, xx_] = True
+    # a window's halo stays on the walls and the ground: never on the roof, the eaves or the porch roof
+    gm = getattr(k, 'glow_mask', None)
+    if gm is None:
+        gm = getattr(k, 'wall', np.zeros(S.alpha().shape, bool))
+    ex_ = S.alpha() & ~gm
+    ys_, xs_ = np.nonzero(ex_)
+    ok_ = (ys_ + y0 >= 0) & (ys_ + y0 < card.H) & (xs_ + x0 >= 0) & (xs_ + x0 < card.W)
+    card.excl[ys_[ok_] + y0, xs_[ok_] + x0] = True
     for g in getattr(k, 'glow', []):
-        if g[0] == 'window':
+        if g[0] in ('window', 'door'):
             strength = g[5] if len(g) > 5 else .8
-            card.wins.append((x0 + g[1], y0 + g[2], g[3], g[4], strength, y))
+            card.wins.append((x0 + g[1], y0 + g[2], g[3], g[4], strength, y, 0))
         elif g[0] == 'lamp':
             card.lamps_.append((x0 + g[1], y0 + g[2], g[3] if len(g) > 3 else 1.0, y))
         elif g[0] == 'smoke':
             card.chim.append((x0 + g[1], y0 + g[2], name))
     k.x0, k.y0 = x0, y0
     return x0, y0
+
+
+def crow_b0(seed, pose='hunch'):
+    """a crow perched on a roof edge, facing left (north, the way they all turn): its own size, tail, beak and pose
+    (hunched, looking up, preening, wings half open)"""
+    rng = np.random.RandomState(seed)
+    W, H = 64, 52
+    S = Sprite(W, H)
+    x, y = S.grid()
+    s_ = .85 + rng.rand() * .3
+    cx, cy = 34, 34
+    body = ellipse(x, y, cx, cy, 13 * s_, (9 if pose != 'hunch' else 11) * s_, rot=-.25 if pose != 'look' else -.45)
+    hx_, hy_ = cx - 12 * s_, cy - (9 if pose == 'hunch' else 13 if pose == 'look' else 10) * s_
+    if pose == 'preen':
+        hx_, hy_ = cx + 4, cy - 10 * s_
+    head = ellipse(x, y, hx_, hy_, 6 * s_, 5.5 * s_)
+    tl = 10 + rng.rand() * 8
+    tail = poly(x, y, [(cx + 9 * s_, cy + 1), (cx + 9 * s_ + tl, cy + 8 + rng.rand() * 4), (cx + 7 * s_ + tl, cy + 12), (cx + 6 * s_, cy + 6)])
+    beak_dir = -1 if pose != 'preen' else 1
+    bx_ = hx_ + beak_dir * 5 * s_
+    beak = poly(x, y, [(bx_, hy_ - 1.5), (bx_ + beak_dir * (7 + rng.rand() * 3), hy_ + (1 if pose != 'look' else -2)), (bx_, hy_ + 2)])
+    S.put(body | tail, 'feather', np.where(y < cy - 3, 3, 2))
+    S.put(head, 'feather', np.where(y < hy_ - 1, 4, 3))
+    S.put(beak, 'iron', 4)
+    if pose == 'wings':
+        wing = poly(x, y, [(cx - 4, cy - 4), (cx + 6, cy - 22), (cx + 18, cy - 18), (cx + 12, cy - 2)])
+        S.put(wing, 'feather', np.where(x < cx + 6, 3, 1))
+    else:
+        S.put(ellipse(x, y, cx + 2, cy, 9 * s_, 5 * s_) & body, 'feather', 1)           # the folded wing
+    S.px(int(hx_ - 2 * beak_dir * -1), int(hy_ - 1), 'paper', 5)
+    for lx_ in (cx - 3, cx + 3):
+        S.put(rect(x, y, lx_, cy + 8 * s_, lx_ + 1.5, H - 4), 'iron', 1)
+    S.outline()
+    return S, (W, H, 34, H - 4)
+
+
+def headstone(seed):
+    """a headstone: round-topped, a cross, a square slab leaning, or a low marker; its own size and stone, moss at its
+    foot, lichen in a patch, a chip off its edge"""
+    rng = np.random.RandomState(seed)
+    kind = ['round', 'cross', 'slab', 'low'][seed % 4]
+    W, H = 60, 80
+    S = Sprite(W, H)
+    x, y = S.grid()
+    lean = (rng.rand() - .5) * .22 + (.18 if kind == 'slab' else 0)
+    xx = x - (H - 6 - y) * lean
+    w_ = {'round': 26, 'cross': 10, 'slab': 30, 'low': 32}[kind] * (.9 + rng.rand() * .25)
+    h_ = {'round': 46, 'cross': 56, 'slab': 40, 'low': 20}[kind] * (.9 + rng.rand() * .2)
+    cx = 30
+    base_y = H - 6
+    if kind == 'round':
+        m = rect(xx, y, cx - w_ / 2, base_y - h_ + w_ / 2, cx + w_ / 2, base_y) | ellipse(xx, y, cx, base_y - h_ + w_ / 2, w_ / 2, w_ / 2)
+    elif kind == 'cross':
+        m = rect(xx, y, cx - w_ / 2, base_y - h_, cx + w_ / 2, base_y) | rect(xx, y, cx - w_ * 1.6, base_y - h_ * .78, cx + w_ * 1.6, base_y - h_ * .62)
+    elif kind == 'slab':
+        m = rect(xx, y, cx - w_ / 2, base_y - h_, cx + w_ / 2, base_y) & ~poly(xx, y, [(cx + w_ / 2 - 8, base_y - h_), (cx + w_ / 2, base_y - h_), (cx + w_ / 2, base_y - h_ + 7)])
+    else:
+        m = rect(xx, y, cx - w_ / 2, base_y - h_, cx + w_ / 2, base_y) | ellipse(xx, y, cx, base_y - h_, w_ / 2, 4)
+    mat = shifted_ramp('stone', 600 + seed)
+    S.put(m, mat, np.where(xx < cx - w_ * .25, 4, np.where(xx > cx + w_ * .3, 2, 3)))
+    lich = m & (vnoise(W, H, 6, 610 + seed, wrap=False) > .7)
+    S.put(lich, 'moss', 4)
+    S.put(m & (y > base_y - 4), 'moss', 3)
+    if kind in ('round', 'slab'):
+        for ly in range(int(base_y - h_ + 12), int(base_y - 8), 5):
+            S.put(rect(xx, y, cx - w_ / 2 + 5, ly, cx + w_ / 2 - 6 - (ly % 7), ly + 1) & m, mat, 1)
+    S.outline()
+    return S, (W, H, cx, base_y)
 
 
 def jetty(x_end, deck_y, L=300, drop=150):
@@ -1413,6 +1716,7 @@ def plate(which, night=False):
     card = P.Card(W, H)
     card.wins, card.lamps_, card.chim = [], [], []
     card.em = np.zeros((H, W), bool)
+    card.excl = np.zeros((H, W), bool)
     ks = {}
     if which == 'farmhouse':
         fx, fy = 470, 470
@@ -1428,9 +1732,12 @@ def plate(which, night=False):
         fx, fy = 380, 490
         layers = [('path', lambda x, y: np.maximum(24 - P.seg_dist(x, y, [(fx, fy + 20), (fx, H + 20)]), 50 - np.abs(y - (H - 30))), 5)]
     else:
-        fx, fy = 420, 450
-        isl = vnoise(W, H, 120, 71, wrap=False)
-        layers = [('water', lambda x, y: (y - 330) * .9 + (isl[np.clip(y.astype(int), 0, H - 1), np.clip(x.astype(int), 0, W - 1)] - .5) * 160 - np.clip(120 - x, 0, 200) * 1.2, 9)]
+        fx, fy = 450, 530
+        # black water over most of the plate; the bank a low strip along the top and a spit on the left, its edge a gentle
+        # line (a low lit lip at ground level, never a ridge climbing the frame)
+        top = lambda x: 150 + 16 * np.sin(x * .008 + 1)
+        spit = lambda x, y: ((((x + 10) / 175) ** 2 + ((y - 290) / 200) ** 2) - 1) * 140
+        layers = [('water', lambda x, y: np.minimum(y - top(x), spit(x, y)), 4)]
     g = G.Ground(W, H, layers, set(), set(), seed={'farmhouse': 3, 'store': 5, 'church': 7, 'townhouse': 9}.get(which, 11))
     g.render()
     img = g.img
@@ -1459,16 +1766,17 @@ def plate(which, night=False):
         _player(card, *((fx - 150, fy + 70) if not night else (fx - 400, fy + 84)))
     elif which == 'church':
         import pcsprites as SP
-        for kk, t in enumerate((.28, .4, .52)):
-            Sc, mc = SP.crow(300 + kk, 'perch')
-            card.add(Sc, mc, fx + 70 + 260 * t, fy - 300 + 176 * t * 1.0 - 40, 'crow', sort=5000)
-        for (hx_, hy_) in [(900, 720), (980, 760), (930, 860)]:
-            stn = Sprite(40, 56)
-            sx_, sy_ = stn.grid()
-            stn.put((rect(sx_, sy_, 6, 14, 34, 52)) | (ellipse(sx_, sy_, 20, 16, 14, 10) & (sy_ < 16)), 'stone', np.where(sx_ < 12, 4, np.where(sx_ > 28, 2, 3)))
-            stn.put(rect(sx_, sy_, 6, 44, 34, 52), 'moss', 3)
-            stn.outline()
-            card.add(stn, (40, 56, 20, 52), hx_, hy_, 'stone')
+        # crows along the right rake, each its own bird and pose, unevenly spaced, every one turned the same way (north)
+        x0c, y0c = ks['church'].x0, ks['church'].y0
+        for kk, (t, pose) in enumerate([(.3, 'hunch'), (.41, 'look'), (.47, 'preen'), (.71, 'wings')]):
+            Sc, mc = crow_b0(500 + kk * 13, pose)
+            rx_ = x0c + 364 + 344 * t
+            ry_ = y0c + 413 + 200 * t
+            card.add(Sc, mc, rx_, ry_, 'crow', sort=5000)
+        # headstones beside the church, each its own shape, size and lean, unevenly set
+        for (hx_, hy_, sd) in [(880, 700, 1), (958, 742, 2), (905, 836, 3), (990, 870, 4)]:
+            Sh, mh = headstone(sd)
+            card.add(Sh, mh, hx_, hy_, 'stone')
         _player(card, *((fx - 120, fy + 60) if not night else (fx - 400, fy + 50)))
     elif which == 'townhouse':
         import props2x as Pp
@@ -1477,18 +1785,15 @@ def plate(which, night=False):
             card.add(Sf, mf, fx - 300 + kk * 144, fy + 48 + Pp.FAY, 'fence')
         _player(card, *((fx + 150, fy + 74) if not night else (fx - 320, fy + 90)))
     else:
-        # the raised walk out to the deck from the bank, on its own poles; the punt at the ladder
-        deck_y = fy - 404 + 292
-        Sj, mj = jetty(fx - 180 + 44, deck_y)
-        card.add(Sj, mj, fx - 180 + 44, deck_y - 4 + mj[3], 'jetty', sort=deck_y - 2)
+        # the punt tied at the foot of the ladder; reeds in clumps along the bank's edge
         import postcards as PC
         Sb, mb = PC.boat(7)
-        card.add(Sb, mb, fx + 150, fy + 34, 'boat')
-        for (rx, ry) in [(560, 520), (90, 560), (640, 380), (150, 420)]:
+        card.add(Sb, mb, fx + 150, fy + 30, 'boat')
+        for (rx, ry) in [(176, 300), (190, 420), (330, 158), (600, 166), (700, 150), (186, 460)]:
             Sr = G.reeds(seed=int(rx))
             card.add(Sr, (Sr.w, Sr.h, 10, 33), rx, ry, 'reeds')
         PC.reflect(card, S, meta, fx, fy - 2, g.L == 4, alpha=.35)
-        _player(card, *((fx - 210, fy - 404 + 300) if not night else (70, fy - 404 + 300)))
+        _player(card, *((110, 360) if not night else (80, 250)))
     _tufts(card, (g.L == 0), 5, W, H, flowers=which in ('townhouse', 'church', 'farmhouse'))
     base = card.compose(img)
     if night:
@@ -1497,8 +1802,34 @@ def plate(which, night=False):
         out = base * (np.array(w0.AMBS['day'], np.float32) / 255)
         for (cx, cy, name) in card.chim:
             if name in ('store', 'townhouse', 'stilt_hut'):          # the lived-in houses smoke; Grandpa's stove is cold
-                out = P.over(out, P.smoke(W, H, cx, cy, n=8, seed=int(cx), col=(190, 186, 186), rise=160, drift=60))
+                out = P.over(out, puffs(W, H, cx, cy, seed=int(cx)))
     return P.to_img(out), dict(card=card, ks=ks, W=W, H=H, ground=g)
+
+
+def puffs(W, H, x0, y0, seed=0, n=6):
+    """chimney smoke as solid round puffs (the W0 style, never a blur): each puff a disc in three greys, lit on its upper
+    left, shaded on its lower right, outlined faintly; they grow, drift east and thin as they rise"""
+    rng = np.random.RandomState(seed)
+    out = np.zeros((H, W, 4), np.float32)
+    ys, xs = np.mgrid[0:H, 0:W].astype(np.float32)
+    cx, cy, r = float(x0), float(y0), 5.0
+    for i in range(n):
+        u, v = (xs - cx) / r, (ys - cy) / r
+        d = u * u + v * v
+        disc = d <= 1
+        lit = (u * -.6 + v * -.8) > .25
+        shade = (u * .6 + v * .8) > .35
+        col = np.where(lit[..., None], np.array([.80, .79, .78]), np.where(shade[..., None], np.array([.52, .52, .54]), np.array([.66, .65, .66])))
+        rim = disc & (d > .78) & ((u * .6 + v * .8) > 0)
+        col = np.where(rim[..., None], np.array([.40, .40, .43]), col)
+        a = .86 - .11 * i
+        m = disc & (out[..., 3] < a)
+        out[m, :3] = col[m] * 255
+        out[m, 3] = a
+        cx += 7 + rng.rand() * 6
+        cy -= r * 1.35 + 2
+        r *= 1.22 + rng.rand() * .1
+    return out
 
 
 def night_light(card, base, W, H):
@@ -1521,14 +1852,17 @@ def night_light(card, base, W, H):
         f = np.interp(u, [0, .45, 1], [a, a * .45, 0])
         Lm[:] += f[..., None] * (np.array((255, 190, 126)) / 255)
     pts = []
-    for (cx, cy, w, h, s_, foot) in card.wins:
+    for (cx, cy, w, h, s_, foot, clip) in card.wins:
+        before = Lm.copy()
         glow(cx, cy, max(w, h) * .7 + 20 + 14 * s_, .5 * s_)
+        Lm[card.excl] = before[card.excl]                      # no halo climbing onto the roof
         pool(cx, foot + 10, (1.0 + .5 * s_) * 64, .32 * s_)
-        pts.append((cx, cy, (255, 214, 150), .35 * s_, 8 + 6 * s_))
+        if s_ >= 1.0:                                          # only the focal light blooms; the others stay soft
+            pts.append((cx, cy, (255, 214, 150), .3 * s_, 8 + 5 * s_))
     for (cx, cy, s_, foot) in card.lamps_:
         glow(cx, cy, 60 * s_, .9 * s_)
         pool(cx, min(foot + 8, cy + 120), 2.2 * 64 * s_, .5 * s_)
-        pts.append((cx, cy, (255, 220, 160), .8 * s_, 10))
+        pts.append((cx, cy, (255, 220, 160), .5 * s_, 6 + 4 * s_))
     pp = getattr(card, 'player', None)
     if pp is not None:                     # the lantern at the player's hip (W0: ten paces, a flame's fall)
         LCOL = [(0, (255, 206, 140)), (.13, (255, 172, 92)), (.38, (255, 140, 60)), (.7, (224, 108, 42)), (1, (188, 84, 32))]
@@ -1602,10 +1936,12 @@ def today_plate(which, night=False):
     spots = [(fx, fy), (fx + 470, fy - 60)]
     spr_m = np.zeros((H, W), bool)
     for n, (px_, py_) in zip(names, spots):
-        T.spr(n)
+        dim_, _, _ = T.spr(n)
         im, ax, ay = T.spr(n + ('_n' if night and (n + '_n') in T._j else ''))
         bg.alpha_composite(im, (int(px_ - ax), int(py_ - ay)))
-        al = np.asarray(im)[..., 3] > 0
+        # today's lit windows are what its night sprite changes from its day sprite
+        a_n, a_d = np.asarray(im).astype(int), np.asarray(dim_.resize(im.size)).astype(int)
+        al = (np.abs(a_n[..., :3] - a_d[..., :3]).sum(-1) > 30) & (a_n[..., 3] > 0) if night else (a_n[..., 3] > 0)
         x0_, y0_ = int(px_ - ax), int(py_ - ay)
         ys_, xs_ = np.nonzero(al)
         ok_ = (ys_ + y0_ >= 0) & (ys_ + y0_ < H) & (xs_ + x0_ >= 0) & (xs_ + x0_ < W)
@@ -1658,8 +1994,8 @@ def checks(res, out):
                 lum = im[..., :3].mean(-1)
                 ul = mask & (np.arange(mask.shape[1])[None, :] < xs_.min() + (xs_.max() - xs_.min()) * .45) & (np.arange(mask.shape[0])[:, None] < ys_.min() + (ys_.max() - ys_.min()) * .6)
                 rest = mask & ~ul
-                if ul.any() and rest.any():
-                    lines.append(f'{ok(lum[ul].mean() > lum[rest].mean())} {n}: lit at its upper left ({lum[ul].mean():.0f} against {lum[rest].mean():.0f})')
+                if ul.any() and rest.any() and not n.endswith('_r'):     # (the shaded plane of a pair has no lit block)
+                    lines.append(f'{ok(lum[ul].mean() >= lum[rest].mean() + 8)} {n}: a lit block at its upper left you can see ({lum[ul].mean():.0f} against {lum[rest].mean():.0f}; at least 8 brighter)')
             # the cast shadow: its weight lies right of and below the walls'
             sh = getattr(k, 'shadow', None)
             if sh is not None:
@@ -1670,6 +2006,15 @@ def checks(res, out):
                     dx = xx[only].mean() - xx[A].mean()
                     dy = yy[only].mean() - yy[A].mean()
                     lines.append(f'{ok(dx > 0 and dy > 0)} {kname}: the cast shadow falls down and right (its centre {dx:+.0f}, {dy:+.0f} px from the building\'s)')
+            # no dithering (the owner; METHOD): count 2x2 checkerboards inside one material, and how many of them touch
+            # another (a dithered field, not a lone crossing of two lines)
+            st, mt = S.st.astype(int), S.mat.astype(int)
+            a_, b_, c_, d_ = st[:-1, :-1], st[:-1, 1:], st[1:, :-1], st[1:, 1:]
+            same = (mt[:-1, :-1] == mt[:-1, 1:]) & (mt[:-1, :-1] == mt[1:, :-1]) & (mt[:-1, :-1] == mt[1:, 1:]) & (mt[:-1, :-1] >= 0)
+            chk = same & (a_ == d_) & (b_ == c_) & (a_ != b_)
+            # a dithered field is a checkerboard at least 3x3 (four checker cells in a square); a diagonal line is not
+            field = chk[:-1, :-1] & chk[:-1, 1:] & chk[1:, :-1] & chk[1:, 1:]
+            lines.append(f'{ok(field.sum() <= 4)} {kname}: no dithered fields (3x3 checkerboards found: {int(field.sum())}, at most 4)')
             # outlines: the silhouette's edge in a dark step
             A = S.alpha()
             edge = A & ~nd.binary_erosion(A)
@@ -1677,12 +2022,17 @@ def checks(res, out):
             lines.append(f'{ok((el < 70).mean() > .9)} {kname}: outlined in each material\'s darkest step ({(el < 70).mean() * 100:.0f}% of the edge dark)')
         # night: one focal window, the brightest light on the building
         kn = res[which]['night']['ks'][which]
-        wins = [g for g in kn.glow if g[0] == 'window']
-        if wins:
-            best = max(wins, key=lambda g: g[5] if len(g) > 5 else .8)
-            strengths = sorted([(g[5] if len(g) > 5 else .8) for g in wins], reverse=True)
-            unique = len(strengths) == 1 or strengths[0] > strengths[1]
-            lines.append(f'{ok(unique and kn.focal is not None)} {which}: one focal window at night ({kn.focal}; lit windows {len(wins)}, strengths {", ".join(f"{s_:.2f}" for s_ in strengths)})')
+        srcs = []                         # every light the building shows at night: windows, door glass, porch lamps
+        for g in kn.glow:
+            if g[0] in ('window', 'door'):
+                srcs.append((g[0], g[5] if len(g) > 5 else .8))
+            elif g[0] == 'lamp':
+                srcs.append(('lamp', g[3] if len(g) > 3 else 1.0))
+        if srcs:
+            st_ = sorted([v for _, v in srcs], reverse=True)
+            one = len(st_) == 1 or st_[0] >= 1.5 * st_[1]
+            kinds = ', '.join(f'{kd} {v:.2f}' for kd, v in sorted(srcs, key=lambda t: -t[1]))
+            lines.append(f'{ok(one and kn.focal is not None)} {which}: one light at night, the focal ({kn.focal}) at least 1.5x every other source ({kinds})')
     # nothing stamped: every pair of windows (and of doors) differs inside
     def diffpairs(items, what, thr):
         worst = (1e9, None, None)
@@ -1731,7 +2081,7 @@ def details(res, out):
              ('the stair to the rooms above', 'store', 'store', 'day', (560, 190, 728, 545)),
              ('the belfry, the clock stopped at three', 'church', 'church', 'day', (286, 330, 444, 520)),
              ("Agnes's porch: the lamp, the kindling basket, the swing", 'townhouse', 'townhouse', 'day', (60, 300, 440, 452)),
-             ("the cutter's hut: the charm, the eel traps, the window", 'stilt_hut', 'stilt_hut', 'day', (60, 160, 340, 310))]
+             ("the cutter's hut: the charm, the eel traps, the window, the deck", 'stilt_hut', 'stilt_hut', 'day', (20, 170, 360, 360))]
     ims = []
     for (n, which, kname, mode, (a_, b_, c_, d_)) in crops:
         k = res[which][mode]['ks'][kname]
