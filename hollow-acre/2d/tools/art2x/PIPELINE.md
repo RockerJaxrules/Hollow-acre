@@ -551,7 +551,11 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   apart they slid the feet and stretched the hips' bones). From behind its sweep is dropped (its tufts at the shoulders
   read as ears or steam), and the path sheet outlines the target over the N panel. The drag (6) is carried by the body in every facing: the hips back, the head and shoulders up 2
   px, the elbows out; facing S the blade comes 5 px up the screen. The furrow is a 2 px dark cut from where the blade
-  bit on the hit to where it is, with a lit lip of turned soil (side on along its far side, front and back on the
+  bit on the hit to where it is (hoe4 polish: facing S the plate sits 3 px off the chin with 4 px of lit haft between it and
+  the upper fist, `HOE_HAFT_SHOW`, a trapezoid 10 px across its spine and 13 at its edge; from behind the wind-up raises
+  the hands so 3-4 px of blade clears the crown: the tool's silhouette at the move's peak, as side on; and from behind a
+  stance planted apart from frame 0, the legs hung from the hips, not the swayed shoulders, so they have a shape and the feet
+  never slide), with a lit lip of turned soil (side on along its far side, front and back on the
   light's side), the darkest brown, 3 px wide side on and 3-4 front and back (hoe4: at 2 px it was lost at 1x). The
   judge's square starts as UNTILLED ground (dry rough earth, a warm light brown with darker clods and green tufts: near
   the olive background it read as a shadow), so the cut is the change. From
@@ -666,6 +670,19 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   wrist turns the weapon's flat to the camera (edge on, a blade was a thin dark stick). The judge's training sack
   stands on the target square; from behind it stands on the square beyond, right of his legs, its chest at the hit's
   tip and a shadow at its foot (centred behind him it hid; at the tip alone it floated beside his head).
+
+- **The tools' finish and icons (P1e, P1 step 4).** Every wooden haft has a leather wrap at its butt (`WRAP_LEN`, dark
+  with darker bands) and, front and back, the grain's streaks along it; the metal keeps its bright edge. The axe's head is
+  a step thicker front and back (`AXE_THICK` 5.4 to 0.8, as the pick's) and its chips are 3 px. The pick's point keeps a
+  lit tip at the bite, where it goes into the rock. The 32 px inventory icons (`tools/art2x/icons2x.py`,
+  spr/hd/icon32_<tool>.png, 64x64 2x art) are close-ups of the same designs (style2x's TOOL_HEADS and HELD profiles),
+  cropped to the head and the upper handle, in the bold style-2 outline and the shared top-left light: the axe, pick and
+  hoe in the iron's greys without its deepest step (the game's run-time regrade, toolfx.js gradeIcon, passes over a grey
+  that dark), the can in tin's greens without its palest (too grey to be picked up as green) and with an arched carrying
+  handle, the rod in the bamboo's ramp with its reel, line and float, the weapons in their own metals (the sickle copper,
+  the machete iron, the blade steel, the club oak). `python3 icons2x.py judge DIR` draws today against new on the
+  slot at 1x, 2x and 4x, every tool in every grade as the game recolours it, the held tools in each grade on the hit
+  frames, and checks each icon's size, outline and palette per grade, and that no two grades of a tool are confusable.
 
 - **Tool paths** (onehand3): every held clip has a path sheet as the axe's, `<clip>_path_3x.png` (the strike one per
   weapon): frame 0 staged, the other frames' tools faint over it, the tip per frame numbered and joined.

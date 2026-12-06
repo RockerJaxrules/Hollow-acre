@@ -1,0 +1,120 @@
+Judge brief, PLAYER SHEET v2, P1 step 4 (P1e): the TOOL ART and the 32 px INVENTORY ICONS in style 2, matching the
+approved swings. Judge against STANDARD.md (style 2), LESSONS 1a-TOOLS (grades, icons as close-ups) and PIPELINE.md 10.5.
+Not in the game yet: the icons are spr/hd/icon32_*.png, which the game loads with ?hd=1.
+
+START HERE: icons_today_new.png (today's phase-1a icons against style 2, on the inventory slot at 1x, 2x and 4x), then
+icons_grades.png (every tool in every grade the game gives it, recoloured as the game does), then held_grades_<m|f>.png
+(the held tools in each grade on the axe, pick and hoe hit frames, S W N E).
+
+THE TOOLS AND GRADES (from the game: src/econ.js TOOL_TIER, the rod's four levels, benches.js's weapons)
+- axe: iron, steel, glass; pick: iron, steel, glass; hoe: rust, copper, steel, glass; can: tin, copper, steel, glass;
+  rod: bamboo, ash, greenheart, glass; weapons, each its own: oak club, copper sickle, iron machete, steel blade.
+- Nothing else the player holds has an icon32 (grep spr/hd/icon32_* and the item tables).
+
+THE ICONS (tools/art2x/icons2x.py, new): close-ups of the same designs the player holds (style2x's TOOL_HEADS and HELD
+profiles), cropped to the head and the upper handle. Each has the bold style-2 outline, the shared light from the top
+left, and its own materials:
+- the wood's grain and a leather wrap at the butt;
+- the metal's bright edge;
+- the machete lit flat with its spine dark;
+- the can with an arched carrying handle and its rose;
+- the rod with its reel, its line and a float.
+Each icon is 64x64 (the 32 px icon's 2x art). The game recolours the axe, pick and hoe by grade (their iron's greys), and
+the can (its tin greens) and the rod (its bamboo) likewise, at run time (toolfx.js gradeIcon). The weapons keep their own
+metal.
+
+THE HELD TOOLS' FINISH (style2x, in every tool sheet)
+- The axe's head is a step thicker front and back (AXE_THICK 1.3 times, as the pick's), and its chips are 3 px.
+- Every wooden haft has a leather wrap at the butt (dark with darker bands); front and back the grain's streaks run along
+  it; the metal keeps its bright edge.
+- The pick's note: at the bite (S5) its point keeps a lit tip where it goes into the rock, with the chisel end above.
+- The light is the same top-left light on every tool; the grades swap the iron's five steps by exact colour.
+- axe/old_new_* (against p1b3) and pick/old_new_* (against pick2b) show the finish only; the swings are the locked ones.
+
+THE HOE POLISH (hoe4 shipped at 6/10; the polish is folded in here, no new round): hoe/old_new_* against hoe4
+- S2-3: the plate sits 3 px off the chin with 4 px of lit haft between it and the upper fist. The plate is a trapezoid
+  (10 px across its spine, 13 at its edge), the bright step only on its edge, outlined against the tee.
+- N2-3: the hands come up and the haft is held forward, so the blade clears the crown by 3-4 px (7 rows over the
+  bald base's head, whose crown sits lower than the hair's), centred over the head.
+- N: the stance is planted apart from frame 0, the legs hung from the hips rather than the swayed shoulders, so the
+  feet never slide.
+- The general note: every front and back key pose shows the tool's silhouette at its peak (the hoe from N above, and the
+  rod's back-cast in rod4).
+
+CHECKS (icons_check.txt; the sheets' checks in check.txt: 3969 lines, 0 FAIL; style2x.py check PASS; hd_index.py 0
+errors)
+PASS icon-size: axe: 51x42 px of the 64 (want 48+ on its long side, 1+ px of margin: 6)
+PASS icon-outline: axe: 100% of the silhouette's edge is the dark outline (want 90%+; the fishing line and float aside)
+PASS icon-palette: axe iron: 8 colours, all the wood's, the outline's and the grade's own five
+PASS icon-palette: axe steel: 8 colours, all the wood's, the outline's and the grade's own five
+PASS icon-palette: axe glass: 8 colours, all the wood's, the outline's and the grade's own five
+PASS icon-size: pick: 51x46 px of the 64 (want 48+ on its long side, 1+ px of margin: 6)
+PASS icon-outline: pick: 100% of the silhouette's edge is the dark outline (want 90%+; the fishing line and float aside)
+PASS icon-palette: pick iron: 8 colours, all the wood's, the outline's and the grade's own five
+PASS icon-palette: pick steel: 8 colours, all the wood's, the outline's and the grade's own five
+PASS icon-palette: pick glass: 8 colours, all the wood's, the outline's and the grade's own five
+PASS icon-size: hoe: 50x41 px of the 64 (want 48+ on its long side, 1+ px of margin: 7)
+PASS icon-outline: hoe: 100% of the silhouette's edge is the dark outline (want 90%+; the fishing line and float aside)
+PASS icon-palette: hoe rust: 8 colours, all the wood's, the outline's and the grade's own five
+PASS icon-palette: hoe copper: 8 colours, all the wood's, the outline's and the grade's own five
+PASS icon-palette: hoe steel: 8 colours, all the wood's, the outline's and the grade's own five
+PASS icon-palette: hoe glass: 8 colours, all the wood's, the outline's and the grade's own five
+PASS icon-size: can: 61x46 px of the 64 (want 48+ on its long side, 1+ px of margin: 1)
+PASS icon-outline: can: 100% of the silhouette's edge is the dark outline (want 90%+; the fishing line and float aside)
+PASS icon-palette: can tin: 5 colours, all the wood's, the outline's and the grade's own five
+PASS icon-palette: can copper: 5 colours, all the wood's, the outline's and the grade's own five
+PASS icon-palette: can steel: 5 colours, all the wood's, the outline's and the grade's own five
+PASS icon-palette: can glass: 5 colours, all the wood's, the outline's and the grade's own five
+PASS icon-size: rod: 54x54 px of the 64 (want 48+ on its long side, 1+ px of margin: 4)
+PASS icon-outline: rod: 100% of the silhouette's edge is the dark outline (want 90%+; the fishing line and float aside)
+PASS icon-palette: rod bamboo: 12 colours, all the wood's, the outline's and the grade's own five
+PASS icon-palette: rod ash: 12 colours, all the wood's, the outline's and the grade's own five
+PASS icon-palette: rod greenheart: 12 colours, all the wood's, the outline's and the grade's own five
+PASS icon-palette: rod glass: 12 colours, all the wood's, the outline's and the grade's own five
+PASS icon-size: club: 52x53 px of the 64 (want 48+ on its long side, 1+ px of margin: 5)
+PASS icon-outline: club: 100% of the silhouette's edge is the dark outline (want 90%+; the fishing line and float aside)
+PASS icon-palette: club wood: 4 colours, all the wood's, the outline's and the grade's own five
+PASS icon-size: sickle: 53x44 px of the 64 (want 48+ on its long side, 1+ px of margin: 5)
+PASS icon-outline: sickle: 100% of the silhouette's edge is the dark outline (want 90%+; the fishing line and float aside)
+PASS icon-palette: sickle copper: 9 colours, all the wood's, the outline's and the grade's own five
+PASS icon-size: machete: 54x53 px of the 64 (want 48+ on its long side, 1+ px of margin: 5)
+PASS icon-outline: machete: 100% of the silhouette's edge is the dark outline (want 90%+; the fishing line and float aside)
+PASS icon-palette: machete iron: 7 colours, all the wood's, the outline's and the grade's own five
+PASS icon-size: blade: 52x52 px of the 64 (want 48+ on its long side, 1+ px of margin: 6)
+PASS icon-outline: blade: 100% of the silhouette's edge is the dark outline (want 90%+; the fishing line and float aside)
+PASS icon-palette: blade steel: 8 colours, all the wood's, the outline's and the grade's own five
+PASS grades-apart: hoe: the closest grades steel and glass, delta E 30.5 on average over the shadow, middle and light steps (want 20+)
+PASS grades-apart: can: the closest grades tin and glass, delta E 26.9 on average over the shadow, middle and light steps (want 20+)
+PASS grades-apart: pick: the closest grades iron and steel, delta E 26.1 on average over the shadow, middle and light steps (want 20+)
+PASS grades-apart: axe: the closest grades iron and steel, delta E 26.1 on average over the shadow, middle and light steps (want 20+)
+PASS grades-apart: rod: the closest grades ash and greenheart, delta E 32.0 on average over the shadow, middle and light steps (want 20+)
+
+MY OWN COLD READ (1x on the slot, then 2x and 4x)
+- The axe: a broad steel axe head on a wooden handle, the handle's end wrapped dark. At 1x on the slot it reads as an
+  axe, bigger and plainer than today's.
+- The pick: a curved pick head across the handle's end, its point lit. At 1x it reads as a pickaxe.
+- The hoe: a flat square blade on the handle, bent back toward it. At 1x it reads as a hoe or a scraper. Today's hook
+  read as a hoe a little better.
+- The can: a watering can with an arched carrying handle and a long spout to its rose. It reads as a watering can in
+  every grade.
+- The rod: a rod with its reel low, the line hanging to a red and white float. It reads as a fishing rod.
+- The club: a knobbed wooden club with its grain. The sickle: a copper hook on a wrapped grip. The machete: a broad
+  pale blade on a dark grip. The blade: a sword with its guard. Each reads as itself.
+- The grades on the slot at 1x: the axe and pick go silver iron, then blue steel, then near-black glass with a mint
+  glint. The hoe goes dark red rust, orange copper, blue steel, then glass. The can goes sage tin, salmon copper, pale
+  blue steel, then teal glass. The rod goes bamboo gold, ash grey, greenheart green, then black glass. No two grades of
+  one tool look alike.
+- The held tools in each grade on the hit frames: the grade shows on the head facing S, W and E; from behind the head is
+  in front of him at the hit, hidden, as in the approved swings. Front on the axe's thicker head reads as metal, not a
+  sliver.
+- The wrap: at 1x it is a darker end to the handle, plainer than today's banded grip; the grain shows at 2x and 4x.
+- The hoe polish at 1x: S2-3, the plate sits on the chest below the neckline with lit haft above the fists. It is now
+  plainly held, but a grey bar across the chest can still be taken for a bib or collar. N2-3: a grey cap of blade shows
+  over the crown, centred. It reads as the hoe raised behind the head, though a stranger might take it for a hat. N0-6: the
+  feet stay planted apart, with no slide.
+
+Honest limits: the grade colours are the engine's (src/toolfx.js METAL and METAL2, read only here). By the five steps'
+  average, iron and steel are the closest pair (delta E 19.7), because both run from near black to a near-white glint.
+  On their shadow, middle and light steps, which carry the material, they are 26 apart, and at 1x steel is plainly the
+  bluer one. The copper can is pale salmon, lighter than the copper hoe: the game recolours the can's greens by their
+  lightness, and the can's body is the lightest metal in its icon.

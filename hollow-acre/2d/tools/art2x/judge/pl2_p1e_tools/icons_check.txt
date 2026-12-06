@@ -1,0 +1,45 @@
+PASS icon-size: axe: 51x42 px of the 64 (want 48+ on its long side, 1+ px of margin: 6)
+PASS icon-outline: axe: 100% of the silhouette's edge is the dark outline (want 90%+; the fishing line and float aside)
+PASS icon-palette: axe iron: 8 colours, all the wood's, the outline's and the grade's own five
+PASS icon-palette: axe steel: 8 colours, all the wood's, the outline's and the grade's own five
+PASS icon-palette: axe glass: 8 colours, all the wood's, the outline's and the grade's own five
+PASS icon-size: pick: 51x46 px of the 64 (want 48+ on its long side, 1+ px of margin: 6)
+PASS icon-outline: pick: 100% of the silhouette's edge is the dark outline (want 90%+; the fishing line and float aside)
+PASS icon-palette: pick iron: 8 colours, all the wood's, the outline's and the grade's own five
+PASS icon-palette: pick steel: 8 colours, all the wood's, the outline's and the grade's own five
+PASS icon-palette: pick glass: 8 colours, all the wood's, the outline's and the grade's own five
+PASS icon-size: hoe: 50x41 px of the 64 (want 48+ on its long side, 1+ px of margin: 7)
+PASS icon-outline: hoe: 100% of the silhouette's edge is the dark outline (want 90%+; the fishing line and float aside)
+PASS icon-palette: hoe rust: 8 colours, all the wood's, the outline's and the grade's own five
+PASS icon-palette: hoe copper: 8 colours, all the wood's, the outline's and the grade's own five
+PASS icon-palette: hoe steel: 8 colours, all the wood's, the outline's and the grade's own five
+PASS icon-palette: hoe glass: 8 colours, all the wood's, the outline's and the grade's own five
+PASS icon-size: can: 61x46 px of the 64 (want 48+ on its long side, 1+ px of margin: 1)
+PASS icon-outline: can: 100% of the silhouette's edge is the dark outline (want 90%+; the fishing line and float aside)
+PASS icon-palette: can tin: 5 colours, all the wood's, the outline's and the grade's own five
+PASS icon-palette: can copper: 5 colours, all the wood's, the outline's and the grade's own five
+PASS icon-palette: can steel: 5 colours, all the wood's, the outline's and the grade's own five
+PASS icon-palette: can glass: 5 colours, all the wood's, the outline's and the grade's own five
+PASS icon-size: rod: 54x54 px of the 64 (want 48+ on its long side, 1+ px of margin: 4)
+PASS icon-outline: rod: 100% of the silhouette's edge is the dark outline (want 90%+; the fishing line and float aside)
+PASS icon-palette: rod bamboo: 12 colours, all the wood's, the outline's and the grade's own five
+PASS icon-palette: rod ash: 12 colours, all the wood's, the outline's and the grade's own five
+PASS icon-palette: rod greenheart: 12 colours, all the wood's, the outline's and the grade's own five
+PASS icon-palette: rod glass: 12 colours, all the wood's, the outline's and the grade's own five
+PASS icon-size: club: 52x53 px of the 64 (want 48+ on its long side, 1+ px of margin: 5)
+PASS icon-outline: club: 100% of the silhouette's edge is the dark outline (want 90%+; the fishing line and float aside)
+PASS icon-palette: club wood: 4 colours, all the wood's, the outline's and the grade's own five
+PASS icon-size: sickle: 53x44 px of the 64 (want 48+ on its long side, 1+ px of margin: 5)
+PASS icon-outline: sickle: 100% of the silhouette's edge is the dark outline (want 90%+; the fishing line and float aside)
+PASS icon-palette: sickle copper: 9 colours, all the wood's, the outline's and the grade's own five
+PASS icon-size: machete: 54x53 px of the 64 (want 48+ on its long side, 1+ px of margin: 5)
+PASS icon-outline: machete: 100% of the silhouette's edge is the dark outline (want 90%+; the fishing line and float aside)
+PASS icon-palette: machete iron: 7 colours, all the wood's, the outline's and the grade's own five
+PASS icon-size: blade: 52x52 px of the 64 (want 48+ on its long side, 1+ px of margin: 6)
+PASS icon-outline: blade: 100% of the silhouette's edge is the dark outline (want 90%+; the fishing line and float aside)
+PASS icon-palette: blade steel: 8 colours, all the wood's, the outline's and the grade's own five
+PASS grades-apart: hoe: the closest grades steel and glass, delta E 30.5 on average over the shadow, middle and light steps (want 20+)
+PASS grades-apart: can: the closest grades tin and glass, delta E 26.9 on average over the shadow, middle and light steps (want 20+)
+PASS grades-apart: pick: the closest grades iron and steel, delta E 26.1 on average over the shadow, middle and light steps (want 20+)
+PASS grades-apart: axe: the closest grades iron and steel, delta E 26.1 on average over the shadow, middle and light steps (want 20+)
+PASS grades-apart: rod: the closest grades ash and greenheart, delta E 32.0 on average over the shadow, middle and light steps (want 20+)

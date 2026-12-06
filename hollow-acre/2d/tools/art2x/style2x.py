@@ -204,11 +204,13 @@ FRONT_FLARE = 2.6               # front and back, the run: the back-swung elbow 
 # than the feet; the head's own breadth at the body's again, so a blade pointing at the camera foreshortens. The head turned AXE_ROLL about the haft (the blade edge on reads as a stick) and given its thickness
 # (AXE_THICK: the poll to the bit), so it foreshortens as it points at the camera.
 FRONT_KT = 1.0
+HOE_HAFT_SHOW = 4.0   # px of lit haft between the hoe's plate and the upper fist facing S (hoe4 polish)
+WRAP_LEN = 5.0   # px of leather wrap at a wooden haft's butt (P1e: materials that read)
 PICK_ROLL = 24.0   # (pick2 critic: rolled 40 as the axe, its bar lay across as a crescent on some frames and snapped edge on on others.
 # One CONSTANT roll in every frame: at 8 edge on it read as a pole; at 24 a hook or wedge, never a crescent; 70-90 gives a T over
 # the crown but a crescent across the chest on the lift)
 AXE_ROLL = 40.0   # (P1 b2: 26 showed the head nearly edge on as a narrow bar, a knife; at 40 its flared bit fans out to one side)
-AXE_THICK = (4.2, 0.6)
+AXE_THICK = (5.4, 0.8)   # (P1e: a step thicker, as the pick's: against the big chibi heads the head was too thin front on)
 FRONT_Z = {'S': dict(haft=53.0, arm=54.0, hand=55.0), 'N': dict(haft=12.0, arm=28.0, hand=29.0)}   # the tool in front of the
 # body and under the hands facing S (over the hair: it is nearer); behind everything facing N, the arms behind the neck
 
@@ -351,21 +353,23 @@ def _front_hoe():
     # a box"): the fists 7.5 px apart with wood between, the upper at the sternum and the lower at the navel, the elbows swung
     # out; the haft tipped about 35 degrees toward the camera, so wood shows above the upper fist and the butt below the
     # lower; the body leant back, the shoulders up, the head tipped down with the eyes on the soil
-    F[('S', 2)].update(g=(34.0, 84.0), d=(-0.574, -0.819), sr=2.0, hinge=-4.0, pitch=6, plate='up', aim={'near': (18.0, 76.0), 'far': (18.0, 98.0)})
-    F[('S', 3)].update(g=(32.0, 87.0), d=(-0.50, -0.866), sr=1.0, hinge=2.0, pitch=6, plate='up', aim={'near': (16.0, 82.0), 'far': (18.0, 100.0)})
+    F[('S', 2)].update(g=(34.5, 85.0), d=(-0.574, -0.819), sr=2.0, hinge=-4.0, pitch=6, plate='up', aim={'near': (18.0, 76.0), 'far': (18.0, 98.0)})
+    F[('S', 3)].update(g=(32.5, 88.0), d=(-0.50, -0.866), sr=1.0, hinge=2.0, pitch=6, plate='up', aim={'near': (16.0, 82.0), 'far': (18.0, 100.0)})
     for i in (5, 6): F[('S', i)].update(plate='down')   # (the bite and the drag: the same wide, thin blade, not an upright plate)
     # from behind the haft held forward, near level, so the blade stays hidden behind the head (over the crown it was a
     # topknot), the hands at the chest, the shoulders raised and the elbows out as far as the bones allow (the chibi's head is
     # wider than the elbows can reach with both hands on a centred haft: about 11 px from the middle, the head 16)
     F[('N', 1)].update(g=(35.0, 84.0), d=(-0.92, 0.38))
-    F[('N', 2)].update(g=(38.0, 79.0), d=(-0.99, -0.12), sr=3.0, fst=0, hinge=-14.0, pitch=-14, sway=-4.0, drop={'far': -2.0},
+    F[('N', 2)].update(g=(40.0, 64.0), d=(-0.99, -0.12), sr=3.0, fst=0, hinge=-12.0, pitch=-14, sway=-4.0, drop={'far': -2.0},
                        aim={'near': (26.0, 74.0), 'far': (26.0, 76.0)})
-    F[('N', 3)].update(g=(35.0, 82.0), d=(-0.97, -0.22), sr=2.0, aim={'near': (26.0, 75.0), 'far': (26.0, 77.0)})
+    F[('N', 3)].update(g=(37.0, 67.0), d=(-0.97, -0.22), sr=2.0, aim={'near': (26.0, 75.0), 'far': (26.0, 77.0)})
     # the drag (6) carried by the body in every facing: the hips back (a deeper hinge), the head and shoulders up 2 px, the
     # elbows out; facing S the blade comes 4+ px up the screen toward the feet, leaving the furrow; from behind the pull comes
     # back through the body, the shoulders and elbows, the clods flicked out past the hips
     F[('S', 6)].update(g=(41.5, 96.5), dy=3, hinge=24.0, aim={'near': (13.0, 84.0), 'far': (13.0, 86.0)})
     F[('N', 6)].update(dy=3, hinge=24.0, sr=1.0, sway=2.0, aim={'near': (18.0, 96.0), 'far': (18.0, 96.0)})
+    for i in range(len(HOE)): F[('N', i)]['legs'] = {'near': {'spread': 2.0}, 'far': {'spread': 2.0}}   # (hoe4 polish: a stance planted
+    # apart from frame 0, so from behind the legs have a shape and the feet never slide at the bite)
     return F
 HOE_FACING = _front_hoe()
 # the rod (P1d): two hands on the grip, the far one 6 px down it; the cast overhead and forward (the midline kept, as the axe's)
@@ -379,10 +383,10 @@ ROD = [dict(key='0', g=(38.0, 88.0), d=(-0.62, -0.785), ox=0.0, dy=0, z=47, az=(
        dict(key='3', g=(32.0, 59.0), d=(0.10, -0.995), ox=0.0, dy=0, st=1, sr=1.0, hinge=-8.0, pro=8.0, z=47, az=(13, 47), fhz=13.5, pitch=-10,
             fk=-6.0, held=True, ms=140),
            # power 3, full (held while the bar fills): loaded as the axe's wind-up, the rod tipped a little back
-       dict(key='4', g=(32.5, 80.0), d=(-0.85, -0.527), ox=-2.0, dy=1, hinge=6.0, pro=5.0, z=47, az=(13, 47), fhz=13.5, pitch=6, lag=(1, -1, 0),
+       dict(key='4', g=(33.5, 80.0), d=(-0.75, -0.66), ox=-2.0, dy=1, hinge=6.0, pro=5.0, z=47, az=(13, 47), fhz=13.5, pitch=6, lag=(1, -1, 0),
             fk=-6.0, smear=True, ms=70),
            # cast: whipped forward over the head, with the smear
-       dict(key='5', g=(35.0, 84.0), d=(-0.86, -0.51), ox=-1.0, dy=2, hinge=10.0, hb=3.0, pro=4.0, z=47, az=(13, 47), fhz=13.5, pitch=10,
+       dict(key='5', g=(36.0, 84.0), d=(-0.78, -0.63), ox=-1.0, dy=2, hinge=10.0, hb=3.0, pro=4.0, z=47, az=(13, 47), fhz=13.5, pitch=10,
             lag=(-1, 1, 1), fk=-6.0, held=True, flex=10.0, ms=160),   # (flex: its top third whips 10 degrees, rod3 critic)
            # the release: pointed out forward and up a little; the line leaves from the tip, forward and low
        dict(key='6', g=(37.0, 90.0), d=(-0.90, 0.30), ox=0.0, dy=1, hinge=4.0, z=47, az=(13, 47), fhz=13.5, pitch=8, fk=-6.0, held=True, ms=400),
@@ -430,26 +434,28 @@ ROD_GZ = (-4.5, -4.5, -3.5, -3.0, -4.5, -4.5, -4.5, -3.0, -4.5)   # front and ba
 ROD_LZ = (-0.55, -0.70, -0.95, -1.0, -0.45, -0.80, -0.65, -0.70, -0.60)   # its lean out to the right along its length, per frame (on the
 # back-cast enough to clear the side of the head)
 AN_ = {'far': (20.0, 80.0), 'near': (14.0, 84.0)}   # (from behind the right elbow out past the back's edge, the left reaching across)
-ROD_FRONT = {   # (facing, frame): the rod3 front and back poses (the screen angle each was fitted to, from straight up toward the right)
-    ('S', 0): dict(fk=6.0, gz=-4.5, d=(-0.35, -0.94), lz=-1.0),           # 60: the ready, up and out to the right
-    ('S', 1): dict(fk=7.0, gz=-5.5, d=(-0.25, -0.97), lz=-1.25),          # 60: the back-cast, past the right side of the head
-    ('S', 2): dict(fk=7.0, gz=-5.5, d=(0.0, -1.0), lz=-1.5),              # 56
-    ('S', 3): dict(fk=7.0, gz=-5.5, d=(0.10, -0.995), lz=-1.5),           # 54
-    ('S', 4): dict(fk=7.0, gz=-5.5, d=(-0.5, -0.866), lz=-1.15),          # 72: the cast whipping down past the right shoulder, its tip clear
-    ('S', 5): dict(fk=7.0, gz=-5.5, d=(-0.7, -0.71), lz=-3.0, aim={'far': (18.0, 84.0)}),   # 100: the release, out to the right
-    # (toward us it was a stub), the right elbow out
-    ('S', 6): dict(fk=6.0),                                               # (the wait, as round 2: out and down to the water)
-    ('S', 7): dict(fk=4.0),
-    ('S', 8): dict(fk=7.0, gz=-5.5, d=(-0.3, -0.95), lz=-0.8),            # 50: the reel, raised
-    ('N', 0): dict(fk=6.0, gz=-4.5, aim=AN_, lz=-1.8),                    # 52
-    ('N', 1): dict(fk=7.0, gz=-5.5, aim=AN_, d=(-0.45, -0.89), lz=-2.15), # 58: the back-cast past the right side of the head
-    ('N', 2): dict(fk=7.0, gz=-5.5, aim=AN_, d=(-0.25, -0.97), g=(34.0, 81.0), lz=-2.3),   # 62
-    ('N', 3): dict(fk=7.0, gz=-5.5, aim=AN_, d=(-0.2, -0.98), g=(33.0, 80.0), lz=-2.15),   # 61
-    ('N', 4): dict(fk=7.0, gz=-5.5, aim=AN_, d=(-0.85, -0.527), lz=-2.8),  # 64: the cast over the right shoulder, clear of the crown
-    ('N', 5): dict(fk=7.0, gz=-5.5, aim=AN_, d=(-0.86, -0.51), hinge=8.0, lz=-2.3),   # 54: the release, leaning into it
-    ('N', 6): dict(fk=6.0, gz=-4.5, aim=AN_, d=(-0.8, -0.6), lz=-1.35),   # 44: the wait, out forward and right at its full length
-    ('N', 7): dict(fk=6.0, gz=-4.5, aim=AN_, d=(-0.85, -0.53), hinge=-6.0, lz=-1.6),  # 50: the bite, its tip dipped, leaning back
-    ('N', 8): dict(fk=6.0, gz=-4.5, aim=AN_, d=(-0.5, -0.87), hinge=-6.0, lz=-1.65),  # 50: the reel, leaning back, the elbow out
+ROD_FRONT = {   # (facing, frame): the rod4 front and back poses (rod4 critic): the RIGHT hand on the grip at the right hip about 10 px
+    # off centre, the LEFT low on the butt toward the middle, below the belt (hswap); the back-cast (2-3) raised at the right
+    # shoulder and tipped back over it (rodz: facing S behind the head, from behind over it), its tip over the crown; each
+    # frame's lean fitted to its screen angle (degrees from straight up toward the right, in the comments)
+    ('S', 0): dict(hswap=True, d=(-0.25, -0.97), g=(40.0, 84.0), gz=-8.5, fk=-6.0, lz=-0.7),         # 45: ready, up and out at the hip
+    ('S', 1): dict(hswap=True, d=(-0.2, -0.98), g=(36.0, 80.0), gz=-11.0, fk=-6.0, lz=-0.6),         # 38: power 1, rising
+    ('S', 2): dict(hswap=True, d=(0.15, -0.989), g=(34.0, 65.0), gz=-9.0, fk=-4.0, lz=-0.25, rodz='behind'),   # 12: back over the shoulder
+    ('S', 3): dict(hswap=True, d=(0.2, -0.98), g=(33.0, 64.0), gz=-9.0, fk=-4.0, lz=-0.15, rodz='behind'),     # 8: loaded, its tip over the crown
+    ('S', 4): dict(hswap=True, d=(-0.5, -0.866), g=(33.0, 80.0), gz=-10.0, fk=-6.0, lz=-1.0),         # 70: the cast past the right shoulder
+    ('S', 5): dict(hswap=True, d=(-0.86, -0.51), g=(35.0, 90.0), gz=-11.0, fk=-6.0, lz=-2.4),         # 100: the release, out to the right
+    ('S', 6): dict(hswap=True, d=(-0.9, 0.3), g=(37.0, 92.0), gz=-10.0, fk=-6.0, lz=-0.85),           # 145: the wait, down to the water
+    ('S', 7): dict(hswap=True, d=(-0.8, 0.6), g=(40.0, 92.0), gz=-10.0, fk=-6.0, lz=-0.8, flex=18.0),   # 150: the bite, dipped further
+    ('S', 8): dict(hswap=True, d=(-0.35, -0.937), g=(41.0, 83.0), gz=-8.0, fk=-5.0, lz=-0.7),         # 50: the reel, raised
+    ('N', 0): dict(hswap=True, aim=AN_, d=(-0.62, -0.785), g=(38.0, 90.0), gz=-10.0, fk=-6.0, lz=-1.4),          # 45
+    ('N', 1): dict(hswap=True, aim=AN_, d=(-0.45, -0.893), g=(36.0, 86.0), gz=-10.0, fk=-5.0, lz=-1.4),          # 46
+    ('N', 2): dict(hswap=True, aim=AN_, d=(0.08, -0.997), g=(34.0, 65.0), gz=-9.0, fk=-4.0, lz=-0.15, rodz='over'),   # 10
+    ('N', 3): dict(hswap=True, aim=AN_, d=(0.05, -0.999), g=(33.0, 64.0), gz=-9.0, fk=-4.0, lz=-0.1, rodz='over'),    # 6
+    ('N', 4): dict(hswap=True, aim=AN_, d=(-0.85, -0.527), g=(33.0, 82.0), gz=-10.0, fk=-6.0, lz=-2.6),          # 62: the cast
+    ('N', 5): dict(hswap=True, aim=AN_, d=(-0.86, -0.51), hinge=8.0, g=(35.0, 88.0), gz=-10.0, fk=-5.0, lz=-2.15),   # 58: the release, low
+    ('N', 6): dict(hswap=True, aim=AN_, d=(-0.8, -0.6), g=(37.0, 92.0), gz=-10.0, fk=-6.0, lz=-1.4),             # 45: the wait
+    ('N', 7): dict(hswap=True, aim=AN_, d=(-0.85, -0.53), hinge=-6.0, g=(40.0, 92.0), gz=-10.0, fk=-6.0, lz=-1.95, flex=18.0),   # 56: the bite
+    ('N', 8): dict(hswap=True, aim={'far': (20.0, 80.0)}, d=(-0.5, -0.87), hinge=-4.0, g=(40.0, 87.0), gz=-8.5, fk=-3.0, lz=-1.4),   # 46: the reel
 }
 ROD_FACING = _front_rod()
 SWING_FRAMES = {'axe': AXE, 'pick': AXE, 'hoe': HOE, 'rod': ROD}
@@ -682,18 +688,23 @@ def axe(F, t, dy):
         F.lip = span & (PY >= cy - 1.5) & (PY < cy - 0.5) & ~head & ~haft    # turned, not a 2 px line)
     sx_, sy_ = PX - X(gx), PY - gy; ax_ = -ux if F.mir else ux
     grain = np.where(haft & ((np.floor(sx_ * ax_ + sy_ * uy) % 7) < 2) & ((sx_ * uy - sy_ * ax_) > 0.2), -1, 0)   # wood grain
+    sa_ = sx_ * ax_ + sy_ * uy; bb_ = TOOL_HEADS[HEAD[0]].get('butt', -5.0)   # (P1e: a leather wrap at the butt, dark with darker bands)
+    wrap = haft & (sa_ >= bb_ - 1.0) & (sa_ < bb_ + WRAP_LEN); grain = np.where(wrap, np.where(np.floor(sa_) % 3 == 0, -3, -2), grain)
     z = t['z']
     mh, mt = TOOL_HEADS[HEAD[0]].get('mats', ('s2_wood', 's2_steel'))
     F.add('haft', haft, mh, n_cap((X(butt[0]), butt[1]), (X(tip[0]), tip[1]), 2.0, 2.0, 0.9), z, contour=2, pattern=grain if mh == 's2_wood' else None)
     F.add('axehead', head, mt, n_dome(head, R=2.8, f=0.9), z + 0.2, contour=2, pattern=np.where(edge, 2, 0)).nocontour = ('haft',)
     az = t['az']; R = F.rig; flare = t.get('flare', {}); nk = F.TW(49.0, 77.0); C = clav_len(F.body)
     pro = t.get('pro', 0.0); pro = pro if isinstance(pro, dict) else {'near': pro, 'far': pro}
-    for which, sx, kk, zz, sh in (('far', 50.6, t.get('fk', AXE_FK), az[0], -1), ('near', 48.8, 0.0, az[1], 0)):
+    kf, kn = (0.0, t.get('fk', AXE_FK)) if t.get('hswap') else (t.get('fk', AXE_FK), 0.0)   # (rod4: front and back the right hand on the
+    # grip at the right hip and the left low on the butt: the far hand on the grip, the near one fk down it)
+    for which, sx, kk, zz, sh in (('far', 50.6, kf, az[0], -1), ('near', 48.8, kn, az[1], 0)):
         s0 = F.TW(sx - pro[which], 77.4); s0 = (s0[0], s0[1] - t.get('sr', 0)); hc = (gx + kk * ux, gy + kk * uy)
         if which == 'near' and t.get('crank'):   # (the rod's reel: the upper hand off the grip on the reel's crank, turning it)
             hc = (hc[0] + t['crank'] * uy, hc[1] - t['crank'] * ux)
         zs = (1.0 if which == 'near' else -1.0) * math.sqrt(max(0.0, C * C - math.dist(s0, nk) ** 2))   # the shoulder's depth
-        gz = t.get('gz', 0.0)   # the grip's depth across the body (0: the centre line; the rod's front and back: its right side)
+        gz = t.get('gz', 0.0) + t.get('lz', 0.0) * kk * (1.0 if t.get('hswap') else 0.0)   # the grip's depth across the body (0: the
+        # centre line; the rod's front and back: its right side); a hand down a leaning rod at that point's own depth (rod4)
         e0, ze = arm_ik3(s0, zs, hc, gz, ARM_L[0], ARM_L[1] + ARM_L[2], flare.get(which, 0.0), bend=t.get('bend', {}).get(which, -1))
         if t.get('aim', {}).get(which): e0, ze = aim_elbow(s0, zs, hc, gz, e0, ze, t['aim'][which])
         k = ARM_L[2] / (ARM_L[1] + ARM_L[2]); w0 = (hc[0] - (hc[0] - e0[0]) * k, hc[1] - (hc[1] - e0[1]) * k)   # the wrist in line
@@ -767,8 +778,8 @@ PICK_EDGE_FRONT = [(u * 1.25 * PICK_TK, v * PICK_VS) for u, v in [(0.4, 6.8), (0
 PICK_EDGE = [(u * PICK_TK, v) for u, v in [(0.0, 6.6), (-1.6, 7.8), (-4.0, 9.6), (-2.8, 6.8), (-2.2, 5.4)]]   # the point's bright steel
 SWINGS = ('axe', 'pick', 'hoe', 'rod')   # the two-handed swings: each its own head; the axe and pick one swing, the hoe and
 # the rod their own
-ROD_REEL = [(-31.0, 0.8), (-27.0, 0.8), (-26.6, 3.8), (-31.4, 3.8)]   # the rod's reel, under it by the upper hand
-ROD_REEL_IN = [(-30.0, 1.8), (-28.0, 1.8), (-28.0, 2.8), (-30.0, 2.8)]   # (its spool's lit face)
+ROD_REEL = [(-35.0, 0.8), (-31.0, 0.8), (-30.6, 3.8), (-35.4, 3.8)]   # the rod's reel, under it by the upper hand (u from its 38 px tip)
+ROD_REEL_IN = [(-34.0, 1.8), (-32.0, 1.8), (-32.0, 2.8), (-34.0, 2.8)]   # (its spool's lit face)
 # the hoe (P1d): a flat blade across the haft's end, angled back toward the hands, its edge down on the chop
 HOE_PROF = [(1.0, -1.2), (1.0, 1.2), (-0.2, 8.2), (-2.6, 8.2), (-1.8, 1.2), (-1.2, -1.2)]
 HOE_EDGE = [(-0.2, 6.8), (-0.2, 8.2), (-2.6, 8.2), (-2.4, 6.8)]
@@ -785,7 +796,7 @@ TOP_DX = {'axe': 0.0, 'pick': 4.0, 'hoe': 0.0, 'rod': 0.0}   # side on, the targ
 # than the axe's blade's middle (its bar stands up from the point), so its rock sits under the point
 TOP_Y = {'axe': TARGET_TOP[1], 'pick': TARGET_TOP[1], 'hoe': 121.0, 'rod': 121.0}   # the target's top: the stump's and the rock's; the hoe's
 # the ground itself, on the same square
-TOOL_HEADS['hoe'] = dict(side=HOE_PROF, edge=HOE_EDGE, front=HOE_PROF, edge_front=HOE_EDGE, thick=(10.0, 10.0), bite=(-1.4, 8.0),
+TOOL_HEADS['hoe'] = dict(side=HOE_PROF, edge=HOE_EDGE, front=HOE_PROF, edge_front=HOE_EDGE, thick=(11.0, 13.0), bite=(-1.4, 8.0),
                          bite_front=(-1.4, 8.0), hc=(-0.6, 4.0), len=30.0, roll=0.0)   # (front and back its blade's 10 px breadth,
 # square to the camera: turned 40 degrees as the axe's its edge lay slanted, a diamond, hoe2 critic: wider than tall, a straight
 # cutting edge across)
@@ -794,7 +805,7 @@ TOOL_HEADS['hoe'] = dict(side=HOE_PROF, edge=HOE_EDGE, front=HOE_PROF, edge_fron
 ROD_R = 1.7   # the rod's half-width at the grip, tapering to 0.6 of it at the tip: its own colour shows down the middle, with the
 # outline either side and a dark tip (at 1.0 it was all outline, so its level's colour never showed)
 TOOL_HEADS['rod'] = dict(side=ROD_REEL, edge=ROD_REEL_IN, front=ROD_REEL, edge_front=ROD_REEL_IN, thick=(3.0, 3.0), bite=(0.0, 0.0),
-                         bite_front=(0.0, 0.0), hc=(0.0, 0.0), len=34.0, haft_r=ROD_R, mats=('s2_rod', 's2_reel'), butt=-6.0, smear=(0.0, 1.0))
+                         bite_front=(0.0, 0.0), hc=(0.0, 0.0), len=38.0, haft_r=ROD_R, mats=('s2_rod', 's2_reel'), butt=-6.0, smear=(0.0, 1.0))
 
 def axe_front_shape(A, g, d, hs=1.0, butt=-5.0, hd=None, hfs=1.0, gz=0.0, lz=0.0, bend=0.0):
     """the axe at a grip and direction (W's coordinates: the swing plane) seen from the front or behind (A: front_proj's
@@ -818,7 +829,7 @@ def axe_front_shape(A, g, d, hs=1.0, butt=-5.0, hd=None, hfs=1.0, gz=0.0, lz=0.0
         ux_, uy_ = dd if dd else (ux, uy); nx_, ny_ = uy_, -ux_
         b2, c2 = b * cr - c * sr, b * sr + c * cr   # turned about the haft: the edge's side leans across the body
         k = FRONT_K if a < 0 else FRONT_KT
-        return (G[0] + s_ * (c2 + lz * max(a, 0.0)), G[1] + a * uy_ + b2 * ny_ + s_ * (k * (-a * ux_) + FRONT_K * (-b2 * nx_)))
+        return (G[0] + s_ * (c2 + lz * (a if HEAD[0] == 'rod' else max(a, 0.0))), G[1] + a * uy_ + b2 * ny_ + s_ * (k * (-a * ux_) + FRONT_K * (-b2 * nx_)))
     if HEAD[0] == 'rod':   # (rod3 critic: the rod's length jumped 25-30% frame to frame; turned toward or away from the camera a held
         # tool may only SHORTEN): beyond the grip the rod's reach on the screen is never longer than the rod
         S3o = S3; e = S3o(TL(), 0.0); kc = min(1.0, TL() / max(1e-6, math.dist(e, G)))
@@ -900,24 +911,30 @@ def axe_front(F, t, Fw, back, cx, cdy):
         # plate it is seen as: about 12x5 px, its sides flaring a little toward the straight cutting edge, a dark spine along
         # its top, a dark 2 px neck joining it to the haft; held up ('up') it sits above the haft's end, its top just under
         # the chin; in the soil ('down') its edge is on the bite
-        tx, ty = sh['tip']; bx, by = sh['bite']
-        if t['plate'] == 'up': cx, ybot = tx, math.floor(ty) - 3; nk = (PY > ybot + 1) & (PY < ybot + 3.5)
+        tx, ty = sh['tip']; bx, by = sh['bite']; plate_top = None
+        if t['plate'] == 'up':   # (hoe4 critic: off the chin, with lit haft showing between it and the upper fist; at the chin it
+            # read as a collar or a bow tie): placed from the upper fist, HOE_HAFT_SHOW px of haft, the 2 px neck, then the plate
+            Gs = A['P']((gx, gy), t.get('gz', 0.0)); nb = Gs[1] - 2.5 - HOE_HAFT_SHOW
+            cx, ybot = tx, math.floor(nb - 2.0) - 1; nk = (PY > nb - 2.0) & (PY < nb + 0.5); plate_top = (nb, Gs[1])
         else: cx, ybot = bx, math.floor(by); nk = (PY > ybot - 6) & (PY < ybot - 4)
         plate = np.zeros((H, W), bool); plate_pat = np.zeros((H, W), int)
         for r in range(5):
-            y = ybot - 4 + r; half = 5.0 + r * 0.25
+            y = ybot - 4 + r; half = 5.0 + r * 0.375   # (a trapezoid: 10 px across its spine, 13 at its edge)
             row = (PY > y) & (PY < y + 1) & (np.abs(PX - cx) <= half); plate |= row
             if r == 0: plate_pat[row] = -1
             if r == 4: plate_pat[row] = 2
         neck = nk & (np.abs(PX - cx) <= 1.0) & ~plate
         hr_ = TOOL_HEADS['hoe'].get('haft_r', 1.8)
-        haft = cap_mask(sh['butt'], sh['tip'], hr_, hr_) & ~plate & ~neck
+        haft = cap_mask(sh['butt'], (cx, plate_top[0]) if plate_top else sh['tip'], hr_, hr_) & ~plate & ~neck
         head = plate | neck; plate_pat[neck] = -2; cap = head; edge = np.zeros((H, W), bool)
     if t.get('sink') and HEAD[0] != 'hoe':   # the hit: what lies under the target's top inside the stump is in the wood (as side
         # on), on this tool's own target (on the axe's, the hoe's blade was cut away whole, a bare handle on the soil, hoe2 critic)
         tx, ty = axe_target(F.fac, HEAD[0]); wood = (PY > ty) & (np.abs(PX - tx) <= TARGET_TOP[2])
         F.slit = (head | haft) & wood & (PY < ty + 1.0)
         head &= ~wood; cap &= ~wood; edge &= ~wood; haft &= ~wood
+        if HEAD[0] == 'pick':   # (pick2b note, P1e: at the bite the point keeps a lit tip where it goes into the rock, so it
+            # reads as a point, not a spade's blade): its last 2 rows above the rock's top lit
+            edge = edge | (head & (PY > ty - 2.5) & (PY < ty + 0.5))
     if t.get('furrow'):   # the drag's furrow, from where the blade bit on the hit to where it is now, 2 px wide, its lit lip on
         # the light's side (hoe3 critic)
         th_ = axe_frame(F.fac, [i for i, t_ in enumerate(SWING_FRAMES[HEAD[0]]) if t_.get('hit')][0])
@@ -926,11 +943,21 @@ def axe_front(F, t, Fw, back, cx, cdy):
         F.lip = np.concatenate([F.slit[:, 1:], np.zeros((H, 1), bool)], 1) & ~F.slit & ~head & ~haft
     # the haft its own outline and a lit edge (a step up on its lit side), so over the face it reads as a tool in front (P1 b2)
     mh, mt = TOOL_HEADS[HEAD[0]].get('mats', ('s2_wood', 's2_steel'))
-    F.add('haft', haft, mh, n_cap(sh['butt'], sh['tip'], 2.0, 2.0, 0.9), Z['haft'], contour=2, pattern=np.where(lit_edge(haft), 1, 0))
+    hpat = np.where(lit_edge(haft), 1, 0)
+    if plate_pat is not None and plate_top: hpat = np.where(haft & (PY > plate_top[0]) & (PY < plate_top[1] - 1.5), 1, hpat)   # (lit)
+    if mh == 's2_wood':   # (P1e: the leather wrap at the butt, as side on; and the grain's streaks along the haft)
+        bx_, by_ = sh['butt']; tx_, ty_ = sh['tip']; Lh = max(1e-6, math.hypot(tx_ - bx_, ty_ - by_)); ex_, ey_ = (tx_ - bx_) / Lh, (ty_ - by_) / Lh
+        sa_ = (PX - bx_) * ex_ + (PY - by_) * ey_; side_ = (PX - bx_) * ey_ - (PY - by_) * ex_
+        hpat = np.where(haft & ((np.floor(sa_) % 7) < 2) & (side_ > 0.4), -1, hpat)
+        hpat = np.where(haft & (sa_ < WRAP_LEN), np.where(np.floor(sa_) % 3 == 0, -3, -2), hpat)
+    hfz = {'behind': 12.0, 'over': 64.0}.get(t.get('rodz'), Z['haft'])   # (rod4: on the back-cast the rod is tipped back over the
+    # right shoulder: facing S behind the head, from behind over it, toward the camera)
+    F.add('haft', haft, mh, n_cap(sh['butt'], sh['tip'], 2.0, 2.0, 0.9), hfz, contour=2, pattern=hpat)
     band = np.where(head & ~cap, -1, 0)   # the thickness's band a step darker than the face toward the viewer
     # facing S a head held out toward the camera (the lift) is nearer than the hands: drawn over them
     fh = -((TL() - 3.7) * ux + 3.3 * uy)
     hz = Z['hand'] + 0.5 if (not back and fh > 4.0) else Z['haft'] + 0.2
+    if t.get('rodz'): hz = hfz + 0.2
     if HEAD[0] == 'hoe':   # (hoe2 critic: lit as a dome its blade read as a rounded grey blob, a spade: a flat plate in one tone
         # with a pale cutting edge)
         sh_ = lambda m, k: np.concatenate([m[k:], np.zeros((k, W), bool)]) if k > 0 else np.concatenate([np.zeros((-k, W), bool), m[:k]])
@@ -952,6 +979,8 @@ def axe_front(F, t, Fw, back, cx, cdy):
     G = P((gx, gy), t.get('gz', 0.0))
     fk = t.get('fk', AXE_FK)
     on_haft = {'n': G, 'f': (G[0], G[1] + fk * uy + A['s'] * FRONT_K * (-fk * ux))}   # where the drawn haft is under each hand
+    if t.get('hswap'):   # (rod4: the far hand on the grip, the near one fk down the leaning rod)
+        on_haft = {'f': G, 'n': (G[0] + A['s'] * t.get('lz', 0.0) * fk, G[1] + fk * uy + A['s'] * FRONT_K * (-fk * ux))}
     for w in 'nf':
         wl = 'R' if A['s'] * dep[w]['sho'] > 0 else 'L'   # the screen's side
         pts = [(Jw[k + '_' + w], dep[w][k]) for k in ('sho', 'elb', 'wri', 'hand')]
@@ -1742,7 +1771,9 @@ def front(F, back=False):
             # a pose that steps or kneels (the reach's half-kneel): its 3D legs (this facing's own key pose, solved side on)
             # turned to the camera: each joint at its leg's place across the hips (the character's left on the screen's right
             # facing S, its left facing N), depth showing as height
-            sl = 'near' if (sg > 0) != back else 'far'; w2 = sl[0]; Jw = Fw.rig['J']; P = F.afront['P']
+            sl = 'near' if (sg > 0) != back else 'far'; w2 = sl[0]; Jw = Fw.rig['J']; P0_ = F.afront['P']
+            P = lambda p, z, P0_=P0_: (P0_(p, z)[0] - (cx - lx), P0_(p, z)[1])   # (the legs hang from the hips, not the swayed shoulders:
+            # the hoe's sway with its planted stance broke the pelvis's bones, hoe4 polish)
             zl = (1.0 if sl == 'near' else -1.0) * (d['leg_x'] + 0.4)
             spr = (1.0 if sl == 'near' else -1.0) * tool['legs'].get(sl, {}).get('spread', 0.0)   # (a facing's own key pose: the legs out)
             h0, a0 = P(Jw['hip_' + w2], zl * 0.9), P(Jw['ank_' + w2], zl + spr * 1.3)
@@ -2303,7 +2334,7 @@ CHIPS_FRONT_HOE = {'S': CHIPS_FRONT['S'],
                          2: [(-26, -10, 'L'), (25, -11, 'D'), (-31, -1, 'L'), (30, -2, 'D'), (-25, 7, 'L')]}}   # (hoe4: wider,
 # clear of the swayed body)
 
-CHIP_SIZE = {'pick': 3, 'hoe': 3}   # a chip's side in px per tool (the axe's 2, till its next touch)
+CHIP_SIZE = {'pick': 3, 'hoe': 3, 'axe': 3}   # a chip's side in px per tool (the axe's 3 too at P1e: 2 px specks vanished at play scale)
 def chip_pixels(x, y, kind, cs=2):
     """a chip's pixels (x, y, q): q the step of its colours (0-2 lit, 3 the shade bottom right); the spark ('S') a 4 px plus
     of light, its middle the brightest (q 0) and its arms q 1"""
@@ -2586,16 +2617,25 @@ def rod_check(body, fac, outfit, hair):
         vis = rod & ~cover; ys, xs = np.nonzero(vis); ex, ey = (t[0] - g[0]) / max(L, 1e-6), (t[1] - g[1]) / max(L, 1e-6)
         pr = (xs + 0.5 - g[0]) * ex + (ys + 0.5 - g[1]) * ey   # (how much of its length shows: the span of the pixels in sight along it)
         reach = float(pr.max() - pr.min()) if len(xs) else 0.0
-        ok = ROD_SIZE[0] * L0 <= L <= ROD_SIZE[1] * L0 and reach >= ROD_VIS * L0
+        behind = (not F.side) and axe_frame(fac, i).get('rodz') == 'behind'   # (the back-cast facing S: tipped back over the shoulder,
+        # its middle behind the head; its butt at the hands and its tip over the crown show, and rod-head holds the tip)
+        ok = ROD_SIZE[0] * L0 <= L <= ROD_SIZE[1] * L0 and (reach >= ROD_VIS * L0 or behind)
         out.append(('rod-size', 'PASS' if ok else 'FAIL', f'frame {i}: {L:.1f} px grip to tip (its own {L0:.0f}: want {ROD_SIZE[0] * L0:.1f}-'
-                    f'{ROD_SIZE[1] * L0:.1f}), {reach:.1f} px of its length in sight (want {ROD_VIS * L0:.1f}+)'))
+                    f'{ROD_SIZE[1] * L0:.1f}), {reach:.1f} px of its length in sight (want {ROD_VIS * L0:.1f}+' + ('; behind the head on the back-cast, the tip held by rod-head)' if behind else ')')))
         if not F.side:
             hh = np.zeros((H, W), bool)
             for p in F.parts:
                 if p.name in ('head', 'hair', 'ear'): hh |= p.mask
             gap = int(ndi.distance_transform_cdt(~hh, metric='chessboard')[rod].min()) - 1 if rod.any() else 99
-            out.append(('rod-head', 'PASS' if gap >= ROD_HEAD_GAP else 'FAIL', f'frame {i}: {gap} px of background between the rod and the head and '
-                        f'hair (want {ROD_HEAD_GAP}+)'))
+            rz = axe_frame(fac, i).get('rodz')
+            if rz:   # (rod4: the back-cast tipped back over the right shoulder, behind the head facing S and over it from behind:
+                # its tip must clear the crown, so it reads as a rod raised over the shoulder, not a stub)
+                crown = int(np.nonzero(hh.any(1))[0].min()); clr = crown - t[1]
+                out.append(('rod-head', 'PASS' if clr >= ROD_HEAD_GAP else 'FAIL', f'frame {i}: the back-cast over the shoulder ({rz} the head), its tip '
+                            f'{clr:.1f} px over the crown (want {ROD_HEAD_GAP}+)'))
+            else:
+                out.append(('rod-head', 'PASS' if gap >= ROD_HEAD_GAP else 'FAIL', f'frame {i}: {gap} px of background between the rod and the head and '
+                            f'hair (want {ROD_HEAD_GAP}+)'))
     return out
 
 HEAD_ROLL_STEP = 3.0   # px: front and back, a swing's head may change its width across the swing plane (at its drawn scale) by this much
@@ -2604,7 +2644,8 @@ def head_roll_check(body, fac, outfit, hair, kind):
     frames and snapped edge on on others, the owner's "pickaxe sideways"): its width on the screen, at the scale it is drawn
     (hs), changes by at most HEAD_ROLL_STEP px from one frame to the next, the loop included. Calibrated so the committed
     pick fails facing S and N (6 and 4 px) and the approved axe passes (1)"""
-    if fac in 'WE': return []
+    if fac in 'WE' or kind == 'rod': return []   # (exempt, by reason: side on the head is in profile; the rod's 'head' is its reel, a
+    # drum under the grip with no blade or lie to keep)
     HEAD[0] = kind; n = len(SWING_FRAMES[kind]); w = []
     for i in range(n):
         F = build(body, fac, (kind, i), outfit, hair); m = [p for p in F.parts if p.name == 'axehead'][0].mask
@@ -2673,12 +2714,13 @@ def strike_check(body, fac, outfit, hair, frames=None, kind='axe'):
             ok = btop >= brow and hu >= chin - 2
             out.append(('windup-load', 'PASS' if ok else 'FAIL', f'frame {frames[i]["key"]}: the blade\'s top at y {btop} (the brow {brow:.1f}: want at or '
                         f'under it), the fists at y {hu:.1f} and {hl:.1f} (the chin {chin}: want the upper 2 or less above it)'))
-        elif kind == 'hoe':   # (hoe3 critic: from N the blade hidden behind the head, the haft held forward near level)
+        elif kind == 'hoe':   # (hoe4 polish: from N the haft held forward, so the blade's top clears the crown by 3-4 px, centred:
+            # the tool's silhouette at the move's peak, as side on; hidden behind the head the wind-up showed no tool)
             top = int(np.nonzero(hh.any(1))[0].min()); am = [p for p in F.parts if p.name == 'axehead'][0].mask
             above = int((am & (PY < top)).any(1).sum()); xs = np.nonzero(am.any(0))[0]; hx = np.nonzero(hh.any(0))[0]
-            ok = above == 0 and xs.min() >= hx.min() and xs.max() <= hx.max()
-            out.append(('windup-load', 'PASS' if ok else 'FAIL', f'frame {frames[i]["key"]}: {above} rows of the blade over the head and hair (want 0), '
-                        f'the blade x {xs.min()}-{xs.max()} within the head and hair\'s {hx.min()}-{hx.max()} (hidden behind them)'))
+            ok = 3 <= above <= 8 and xs.min() >= hx.min() and xs.max() <= hx.max()   # (3-4 over the hair's crown; the bald base 3 more)
+            out.append(('windup-load', 'PASS' if ok else 'FAIL', f'frame {frames[i]["key"]}: {above} rows of the blade over the head and hair (want 3-8), '
+                        f'the blade x {xs.min()}-{xs.max()} within the head and hair\'s {hx.min()}-{hx.max()}'))
         elif F.side:
             ok = hc[1] <= crown + 4 and hn <= chin - 2 and hf <= chin
             out.append(('windup-load', 'PASS' if ok else 'FAIL', f'frame {frames[i]["key"]}: the axe head at y {hc[1]:.1f} (the crown {crown}, want '
