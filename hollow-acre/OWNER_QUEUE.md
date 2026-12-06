@@ -175,3 +175,7 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   A story lead studies Sun Haven's opening, tutorials, story and cutscenes (reference only), then writes a new story
   bible for owner approval. Hard limits unchanged: no child shown hurt, nothing tied to children gets gore, a child
   taken only offscreen and implied, nothing sexual, no real people or places.
+- Interiors and furniture (owner, Dec 6): "Use Sun Haven interiors for reference for our interiors as well, same with
+  Sun Haven furniture, use it all for reference." Reference only. An interiors study, then an I0 sample: Grandpa's
+  farmhouse, Coyle's store, and a furniture sheet with real sitting and lying poses, in day and night, against TODAY.
+  The same reference applies to the No. 9's train furniture.
