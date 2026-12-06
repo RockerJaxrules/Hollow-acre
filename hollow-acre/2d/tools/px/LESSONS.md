@@ -2572,3 +2572,18 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [A0 r2b, critic] Broad wings: from above, a flying bird's level frame needs broad blades (a plank of secondaries with a scalloped edge, fingered primaries). Narrow wings read as a thin bar.
 - [A0 r2b, coordinator production notes for §12] Idles bounce and squash, never a held frame; heads side on are bigger and more expressive (style 2 leans chibi).
 
+## Sky, weather, light and effects at 2x (S0, Dec 6; pending the critic)
+
+- [S0] Build the stage once, unlit, as layers (the ground, the trees apart so the wind can bend them, the sprites, the masks), and make every hour, weather and effect a grade, an overlay, a particle system or a glow pass over it. That is how the engine will draw it, and the sample can say so per effect.
+- [S0] In a top-down camera the sky is never seen straight up. Show it where the camera sees it: in the water (the hour's gradient, its clouds, the moon) and past the map's rim (a parallax backdrop under the hour's haze).
+- [S0] Make every particle loop close: each particle makes a whole number of its own cycles per loop (a drop's falls, a leaf's fall, a firefly's blink). Check frame N against frame 0.
+- [S0] Never stamp particles. Each one gets its own size, speed, phase, path and landing spot from a seed, and rain picks a new landing spot each fall.
+- [S0] A lightning flash must stay harsh: lift the lights cold and keep the darks dark. A flash that lifts everything evenly reads as daylight. The bolt itself shows only where the sky does (in the water).
+- [S0] Fog engulfs what stands in it. A tall sprite drawn up the screen needs the fog over its whole screen extent, head and all, or its glow burns through. Draw the fog after the glow layer. A fog zone with hard box edges reads as a pillar: blur it wide and break it with noise.
+- [S0] Stepping fog alpha into tenths draws contour lines. Keep the fog soft, and break its edges with a fine wisp texture.
+- [S0] Seen from above, a reflection is foreshortened: draw it at about half height, or a tall figure's head falls past the water.
+- [S0] Frost is rime, not snow: grey the grass toward pale and whiten only its small lit marks and the tufts' tips. A threshold on the ground's large lobes paints snow patches, and a noise threshold paints camouflage. Never whiten a sprite's top where another sprite covers it.
+- [S0] Puddles take the sky: on a wet path they read lighter than the mud, with a lit far edge. Mask them off every sprite, every frame.
+- [S0] Effects drawn by the player's sheet (tool chips) continue in the world with the sheet's own sizes and colours (CHIP_SIZE, CHIP_RGB), so they match.
+- [S0] Long renders: keep only crops and numbers from each frame, never the full frames. Sixteen full 1280x720 float frames per effect ran the session out of memory.
+
