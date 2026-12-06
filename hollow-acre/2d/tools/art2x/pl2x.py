@@ -38,10 +38,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 D2 = os.path.normpath(os.path.join(HERE, '..', '..'))
 HD = os.path.join(D2, 'spr', 'hd')
 JUDGE = os.path.join(HERE, 'judge', 'pl2_p1a')     # batch 1: the moves
-JUDGE_E = os.path.join(HERE, 'judge', 'pl2_p1e_tools')   # P1 step 4 (P1e): the tool art and icons; the axe's, pick's and hoe's sheets
+JUDGE_E = os.path.join(HERE, 'judge', 'pl2_p1e_tools_r2')   # P1 step 4 (P1e): the tool art and icons; the axe's, pick's and hoe's sheets
+JUDGE_E0 = os.path.join(HERE, 'judge', 'pl2_p1e_tools')      # (round 1, for the old/new sheets)
 # with their finish go in its subfolders, old/new against their locked rounds
 JUDGE_T = os.path.join(JUDGE_E, 'axe')   # batch 2: the axe (b3 locked: pl2_p1b3; pl2_p1b, pl2_p1b2 the rounds before)
-JUDGE_T0 = os.path.join(HERE, 'judge', 'pl2_p1b3')
+JUDGE_T0 = os.path.join(JUDGE_E0, 'axe')   # (b3 locked: pl2_p1b3; P1e r1's finish the round before)
 JUDGE_M = os.path.join(HERE, 'judge', 'pl2_p1c_move5')   # P1c: the move group (move3 shipped and is locked; move4: the body-only
 # check's lean on the spellcast; move5: the polish pass, one round)
 JUDGE_M0 = os.path.join(HERE, 'judge', 'pl2_p1c_move4')   # (the round before, for the old/new sheets)
@@ -50,7 +51,7 @@ JUDGE_O = os.path.join(HERE, 'judge', 'pl2_p1c_onehand3b')   # P1c: the one-hand
 JUDGE_O0 = os.path.join(HERE, 'judge', 'pl2_p1c_onehand3')
 JUDGE_P = os.path.join(JUDGE_E, 'pick')   # P1d: the pick (pick2 shipped, pick2b its polish, locked); P1e its finish
 JUDGE_H = os.path.join(JUDGE_E, 'hoe')    # P1d: the hoe (hoe4 shipped, locked); P1e its polish and finish
-JUDGE_P0, JUDGE_H0 = os.path.join(HERE, 'judge', 'pl2_p1d_pick2b'), os.path.join(HERE, 'judge', 'pl2_p1d_hoe4')   # (the rounds before)
+JUDGE_P0, JUDGE_H0 = os.path.join(JUDGE_E0, 'pick'), os.path.join(JUDGE_E0, 'hoe')   # (the rounds before: P1e r1's; pick2b and hoe4 locked)
 JUDGE_R = os.path.join(HERE, 'judge', 'pl2_p1d_rod4')    # P1d: the rod; rod2 front and back off the centre line (the owner's yes), rod3
 # and rod4 the critic's fixes
 JUDGE_R0 = os.path.join(HERE, 'judge', 'pl2_p1d_rod3')
@@ -989,7 +990,7 @@ def check(clips=DRAWN, verbose=False):
 LOOKS = [('m_tee_swept', 'm', 'tee_m', 'swept'), ('f_plaid_bob', 'f', 'plaid_f', 'bob'), ('f_crop_bob', 'f', 'crop_f', 'bob')]
 def main():
     for d in (JUDGE, JUDGE_T, JUDGE_M, JUDGE_O, JUDGE_P, JUDGE_H, JUDGE_R): os.makedirs(d, exist_ok=True)
-    import icons2x; icons2x.main(JUDGE_E)   # (P1e: the 32 px icons, spr/hd/icon32_*, and their judge sheets)
+    import icons2x; icons2x.main(JUDGE_E, JUDGE_E0)   # (P1e: the 32 px icons, spr/hd/icon32_*, and their judge sheets, old/new against r1)
     tool_ramps()   # (the looks' tools in the game's tool colours too)
     step = {'walk': S.WALK_STEP, 'run': S.RUN_STEP, 'idle': 0.0}
     def judge(fr, c, who, title, lay=None, lab=None):

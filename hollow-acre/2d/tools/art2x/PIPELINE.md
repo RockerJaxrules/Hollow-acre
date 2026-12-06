@@ -551,11 +551,14 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   apart they slid the feet and stretched the hips' bones). From behind its sweep is dropped (its tufts at the shoulders
   read as ears or steam), and the path sheet outlines the target over the N panel. The drag (6) is carried by the body in every facing: the hips back, the head and shoulders up 2
   px, the elbows out; facing S the blade comes 5 px up the screen. The furrow is a 2 px dark cut from where the blade
-  bit on the hit to where it is (hoe4 polish: facing S the plate sits 3 px off the chin with 4 px of lit haft between it and
-  the upper fist, `HOE_HAFT_SHOW`, a trapezoid 10 px across its spine and 13 at its edge; from behind the wind-up raises
-  the hands so 3-4 px of blade clears the crown: the tool's silhouette at the move's peak, as side on; and from behind a
-  stance planted apart from frame 0, the legs hung from the hips, not the swayed shoulders, so they have a shape and the feet
-  never slide), with a lit lip of turned soil (side on along its far side, front and back on the
+  bit on the hit to where it is (hoe4 polish: facing S the plate sits off the chin with 4 px of lit haft between it and
+  the upper fist, `HOE_HAFT_SHOW`, a trapezoid 10 px across its spine and 13 at its edge, and the haft runs on behind it, its
+  neck curving over the spine into it, `HOE_NECK` (P1e r2: a dark 2 px cord under the plate made it a pendant on the
+  shirt); from behind the wind-up's haft rises 3-4 px over the hair's crown and the blade lies across it edge on, a 2 px
+  bar lit on top, `plate='edge'`, `HOE_BAR_HALF`: a T (P1e r2: a centred box over the crown read as a hat or a hair clip);
+  side on the blade's top edge is lit in the grade's glint in every frame, so in the soil at the hit rust and copper still
+  show; and from behind a stance planted apart from frame 0, the legs hung from the hips, not the swayed shoulders, so they
+  have a shape and the feet never slide), with a lit lip of turned soil (side on along its far side, front and back on the
   light's side), the darkest brown, 3 px wide side on and 3-4 front and back (hoe4: at 2 px it was lost at 1x). The
   judge's square starts as UNTILLED ground (dry rough earth, a warm light brown with darker clods and green tufts: near
   the olive background it read as a shadow), so the cut is the change. From
@@ -625,8 +628,22 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   to 30%), and no frame points it at the camera as a stub. On the release and the bite (5, 7) its top third flexes 10
   degrees (`flex`, `ROD_BEND_AT`), in every facing. From behind the wait points it out forward and to the right at its
   full length, its tip right of the head, and the judge's line drops from the tip to a float on the water beyond him
-  (`rod_water`; the line ran back into his back in a white V). The path sheet traces the rod's TIP. The body still
-  carries the cast: drawn back the upper body turns to the right with the right shoulder up, on the cast it
+  (`rod_water`; the line ran back into his back in a white V). The path sheet traces the rod's TIP. Rod4 (the critic,
+  5.5/10): the rod is 38 px (34 could not reach over the big head, so the back-cast never read; 44 ran off the 96 px
+  frame on the side cast, which now rises a little higher). Front and back the hands are swapped onto the rod (`hswap`):
+  the RIGHT hand on the grip, at the right hip about 10 px off centre on its own side, the LEFT low on the butt toward the
+  middle, its hand below the belt (the left forearm across the chest to a grip over the breastbone read as folded arms);
+  a hand down the leaning rod takes that point's own depth. On the back-cast (2-3) the right hand ALONE raises the rod
+  upright beside the head, its tip over the crown, and the left lets go, down at its side (`free`, `ROD_FREE`): held in
+  both hands at one shoulder, the left forearm crossed the chest to a hand at the chin and the rod hid behind the head
+  with only its tip showing, a stick out of the crown. A light rod is cast in one hand; side on both hands stay on it.
+  The cast (4) whips it forward past the right shoulder with the smear, the left hand back on the butt. From behind each
+  frame has its own angle: the release (5) low and nearly level, the wait (6) at 45 degrees, the bite (7) pulled down to
+  the water and bent (`flex` 25), the reel (8) raised at the right shoulder with the left hand at the reel in front of
+  him. Keep a big lean (`lz`) under about 1.5: past it the butt reaches far across the body. `rod-head` takes the
+  back-cast (`ROD_BACKCAST`) as its own case: the 2 px gap AND the tip 2+ px over the crown; `head-roll` is exempt for the
+  rod, by reason: its "head" is the reel, a drum under the grip with no blade or lie to keep. The body still carries the
+  cast: drawn back the upper body turns to the right with the right shoulder up, on the cast it
   swings through to the left with the right shoulder let down and the hips following. `tip` is the rod's tip in every
   frame. There is no target: the engine draws the line and the bobber.
   - **The ready phase (P1d): dropped.** The engine has no state for it: `fish.state` goes from `off` straight to `power`
@@ -671,18 +688,31 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   stands on the target square; from behind it stands on the square beyond, right of his legs, its chest at the hit's
   tip and a shadow at its foot (centred behind him it hid; at the tip alone it floated beside his head).
 
-- **The tools' finish and icons (P1e, P1 step 4).** Every wooden haft has a leather wrap at its butt (`WRAP_LEN`, dark
-  with darker bands) and, front and back, the grain's streaks along it; the metal keeps its bright edge. The axe's head is
-  a step thicker front and back (`AXE_THICK` 5.4 to 0.8, as the pick's) and its chips are 3 px. The pick's point keeps a
-  lit tip at the bite, where it goes into the rock. The 32 px inventory icons (`tools/art2x/icons2x.py`,
-  spr/hd/icon32_<tool>.png, 64x64 2x art) are close-ups of the same designs (style2x's TOOL_HEADS and HELD profiles),
-  cropped to the head and the upper handle, in the bold style-2 outline and the shared top-left light: the axe, pick and
-  hoe in the iron's greys without its deepest step (the game's run-time regrade, toolfx.js gradeIcon, passes over a grey
-  that dark), the can in tin's greens without its palest (too grey to be picked up as green) and with an arched carrying
-  handle, the rod in the bamboo's ramp with its reel, line and float, the weapons in their own metals (the sickle copper,
-  the machete iron, the blade steel, the club oak). `python3 icons2x.py judge DIR` draws today against new on the
-  slot at 1x, 2x and 4x, every tool in every grade as the game recolours it, the held tools in each grade on the hit
-  frames, and checks each icon's size, outline and palette per grade, and that no two grades of a tool are confusable.
+- **The tools' finish and icons (P1e, P1 step 4).** Every wooden haft has ONE clear leather wrap band at its butt
+  (`WRAP_LEN`; P1e r2: its stripes and the grain's streaks were lost at 1x); the metal keeps its bright edge. The axe's head
+  is a step thicker front and back (`AXE_THICK` 5.4 to 0.8, as the pick's) and its chips are 3 px. The pick's point keeps
+  a lit tip at the bite, where it goes into the rock.
+- **The v2 grades (P1e r2).** The player sheet v2 and its icons take their metal from `METAL_V2` (src/toolfx.js; the same
+  table as icons2x.py `GRADES_V2`, test_ramp2.js checks they agree): pl2.js swaps a tool sheet's TOOL_PAL iron for the
+  grade's five by exact colour (iron's too), and gradeIcon's 2x branch swaps an icon's v2 iron (the can's v2 tin) the same
+  way. The 1x game and today's 2x tools keep METAL and METAL2, pixel for pixel. Each grade reads as its material at 1x
+  (LESSONS, upgrade tiers): iron a neutral mid grey; steel darker, a slightly blue grey with a white glint (r1's METAL2
+  steel was a saturated periwinkle, enamel); rust a dark red-brown oxide apart from the wood; copper a bright warm
+  orange-pink with a hot glint (r1's can was salmon); glass near-black with a hard mint glint (r1's mid teal read as
+  verdigris, a sidegrade); tin the can's sage.
+- **The icons (P1e r2).** The 32 px inventory icons (`tools/art2x/icons2x.py`, spr/hd/icon32_<tool>.png, 64x64 2x art)
+  have the forms a tool icon reads by, in the held tools' materials, the bold style-2 outline and the shared top-left
+  light (r1's close-ups of the held profiles lost on form to today's icons): the axe an eye (the haft's end showing
+  through it) and a poll, a waist at the eye flaring to a curved, bearded bit with its bevel's facet (a slab read as a
+  cleaver); the pick two thin arms tapering to points (one point and a short chisel read as a beak or the sickle's hook);
+  the hoe its broad face, a short trapezoid wider at the edge, on a bent neck (side on it read as an L bracket); the can a
+  lit cylinder with its handle meeting its top; the blade a brass guard and pommel. Every metal head is lit flat with 4-5
+  value steps placed by hand: a dark eye or collar, a cheek shadow, the face's middle, a light facet or edge, and ONE
+  glint. The rod keeps the bamboo's ramp (the game recolours its wood by lightness, as today); the weapons are baked in
+  their own v2 metals. `python3 icons2x.py judge DIR [OLD]` draws the icons against today's and against the round before on
+  the slot at 1x, 2x and 4x, every tool in every grade as the game recolours it, the held tools in each grade on the hit
+  frames, and checks each icon's size, outline, value steps and palette per grade, that no two grades of a tool are
+  confusable, and that `GRADES_V2` is the game's `METAL_V2`.
 
 - **Tool paths** (onehand3): every held clip has a path sheet as the axe's, `<clip>_path_3x.png` (the strike one per
   weapon): frame 0 staged, the other frames' tools faint over it, the tip per frame numbered and joined.

@@ -1,0 +1,63 @@
+Judge brief, PLAYER SHEET v2, rollout phase P1d, the ROD round 4 (round 3 scored 5.5/10), in S W N E, both bodies. Old/new
+against judge/pl2_p1d_rod3. Judge against STANDARD.md section 8 and PIPELINE.md 10.4 (the rod).
+
+START HERE: old_new_* (rod3 against now, per facing), then the look GIFs, then rod_path_3x.png.
+
+FIRST FIX, S0-8, the arms uncrossed: the right hand is on the grip at the right hip, 8-11 px off the centre line on
+its own side. The left hand is low on the butt, toward the middle, at the hips (y 86-93; the trousers' waist is at about
+y 94). No forearm crosses the chest in any frame.
+On the back-cast (2-3) the right hand raises the rod alone and the left lets go, down at its side. Held in both hands at
+one shoulder, the left forearm had to cross the chest to a hand at the chin, which is rod3's folded arms again; a light
+rod is cast in one hand.
+
+BLOCKING
+- The rod is longer: 38 px (34 before; 44 ran off the 96 px frame on the side cast, which now rises a little higher).
+  On the back-cast (S2-3, N2-3) it stands nearly upright BESIDE the head, as on W2-3, in the right hand at the right of
+  the head: 2-4 px clear of the head and hair, its tip 7-10 px above the bald base's crown (4-7 above the looks' hair).
+  Side on (W/E) both hands stay on it, as round 3.
+- The cast (S4, N4) whips forward from the upright back-cast past the right shoulder, with the smear of its sweep; the
+  left hand comes back onto the butt.
+- N7 dips further: the rod is pulled down to the water, out to the right and a little below level, its top third bent
+  25 degrees, and he leans back. Its tip is at y 94 against the wait's 64.
+- N5 and N8 are apart. N5 (the release) holds the rod low and nearly level, out to the right (70 degrees from upright),
+  leaning into it. N8 (the reel) holds it raised high at the right shoulder (28 degrees), leaning back, with the left
+  hand at the reel in front of him, hidden from behind.
+- Each front and back frame keeps its own pose, with the lean fitted to its screen angle. The hands follow the rod: the
+  right on the grip, the left down the butt at that point's own depth.
+
+MY OWN COLD READ (the look sheets at 1x and 3x; per facing and key frame, what a stranger would think it is)
+- S0-1: the rod held at the right hip, rising up and out past the right side of the head. The left hand is low on its butt,
+  its forearm across the belly: ready to cast. The arms are no longer folded.
+- S2-3: the rod raised in the right hand, upright BESIDE the head, its tip over the crown, the left arm down at the side:
+  drawing back to cast. At a glance a hand raised by the head could be someone answering a question; the rod beside the
+  head tells it apart.
+- S4: the rod whipped forward past the right shoulder with a broad smear, both hands back on it: casting.
+- S5: the rod held level across the waist, out to the right, the line running down to the water. This is the weakest
+  frame: a level rod at the waist can read as a bar. It is the 160 ms release.
+- S6-7: the rod out and down to the water, the line to the float; on 7 its tip is bent further down: a bite.
+- S8: the rod raised up and out, the line hanging to the water: reeling.
+- W/E: a clear cast, wait, bite and reel, with both hands on the rod; the longer rod reaches the water.
+- N0-1: from behind, the rod out to the right at the hip, rising.
+- N2-3: the rod raised upright beside the head at its right, in the right hand, the left arm down: the back-cast reads
+  from behind.
+- N4: the rod swept forward and out to the right, with its smear beside the head: the cast.
+- N5: low and nearly level out to the right, leaning into it, the line dropping: the release. N6: up at 45 degrees, the
+  line to the float: waiting. N7: pulled down to the water and bent, leaning back: a bite. N8: raised high at the right
+  shoulder, leaning back, the line hanging: reeling. Each has its own silhouette.
+
+Checks (check.txt: 3969 lines, 0 FAIL; style2x.py check PASS; hd_index.py 0 errors):
+- rod-size, in every facing;
+- rod-head, front and back (on the back-cast: the 2 px gap and the tip 2+ px over the crown);
+- rod-side, front and back;
+- the body-only check: S 408-417, W 838-847, N 410-421, E 838-847 (want 110+).
+
+Honest limits:
+- S5, the release, holds the rod level across the waist, which can read as a bar.
+- In S0-1 and S4-8 the left forearm runs low across the belly to the butt, its hand 1-8 px above the trousers' waist,
+  not below it. Hanging straight, the chibi's arm reaches below the waist only at its own side, so toward the middle it
+  cannot cross under the belt.
+- On the back-cast the hand is at chin height beside the head, because the rod has to start there for its tip to clear
+  the crown. At a glance that is a raised hand; the rod beside it tells it apart.
+- Front and back the back-cast is one-handed, while side on it is two-handed.
+
+Files: base_ and look_ sheets and GIFs, old_new_*, parts, arms, skeleton, rod_path_3x.png, check.txt

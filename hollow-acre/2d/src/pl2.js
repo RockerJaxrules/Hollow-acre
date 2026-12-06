@@ -106,14 +106,15 @@ function pl2Compose(w,g,hl){const d=pl2D(),F=d.frame,nF=d.facings.length,CL=d.gr
       cg.putImageData(out,0,C.row*F.fh);}}
   finally{WDH.ctx=null;}
   return c;}
-// ---- the tools: one sheet per kind and body, the metal drawn in TOOL_PAL's five iron steps and swapped for the grade by exact colour
-// (the wood, the smear, the slit and the chips are drawn in their own colours, so nothing is stamped or rotated at runtime)
+// ---- the tools: one sheet per kind and body, the metal drawn in TOOL_PAL's five iron steps and swapped for the grade's (toolfx.js
+// METAL_V2, iron's too) by exact colour (the wood, the smear, the slit and the chips are drawn in their own colours, so nothing is stamped
+// or rotated at runtime)
 function pl2Grade(kind){return kind==='rod'?'rod'+(S.rod||1):WEAPON_GRADE[kind]||toolGrade(kind);}
 function pl2Tool(kind,bd,grade){const d=pl2D(),n='pl2_tool_'+kind+'_'+bd,e=d&&d.sheets[n];if(!e||!d.clips[e.clip])return null;const key=n+'|'+grade;let T=PL2.tools.get(key);if(T)return T;
   const src=pl2Src(e),im=HD.img[src];if(!im||!im.width){if(!HD.bad[src])hdNeed([src]);return null;}
   const C=d.clips[e.clip],TF=d.tool,nF=d.facings.length,c=wdCanvas(C.n*TF.fw,2*nF*TF.fh),g=c.getContext('2d',{willReadFrequently:true});
   for(let r=0;r<2*nF;r++)pl2Row(g,im,e,r,C.n,TF.fw,TF.fh,0,r*TF.fh);
-  const M=Object.assign({},METAL[grade]||{},METAL2[grade]||{}),to=kind==='rod'?ROD_RAMP(S.rod||1):M.s?[M.s,M.b,M.m,M.l,M.e]:null;
+  const M=METAL_V2[grade]||Object.assign({},METAL[grade]||{},METAL2[grade]||{}),to=kind==='rod'?ROD_RAMP(S.rod||1):M.s?[M.s,M.b,M.m,M.l,M.e]:null;
   if(to){const map=new Map(['s','b','m','l','e'].map((k,i)=>[wdKey(TOOL_PAL[k]),to[i]]));const D=g.getImageData(0,0,c.width,c.height),px=D.data;
     for(let i=0;i<px.length;i+=4){if(!px[i+3])continue;const v=map.get((px[i]<<16)|(px[i+1]<<8)|px[i+2]);if(v){px[i]=v[0];px[i+1]=v[1];px[i+2]=v[2];}}g.putImageData(D,0,0);}
   if(PL2.tools.size>10)PL2.tools.delete(PL2.tools.keys().next().value);PL2.tools.set(key,c);

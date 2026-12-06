@@ -1,15 +1,22 @@
 """The tools' 32 px inventory icons in style 2 (P1 step 4, P1e): close-ups of the same designs the player holds (style2x's
 TOOL_HEADS and HELD profiles), cropped to the head and the upper handle (LESSONS 1a-TOOLS), drawn with style 2's renderer: the
 bold outline, the shared light from the top left, the tool's own materials (the wood's grain and leather wrap, the metal's
-edge glint). Every icon is 64x64 (the 2x art of a 32 px icon) in the game's tool palette:
-  - the axe, pick and hoe in the iron's five steps (TOOL_PAL s b m l e): the game recolours them per grade at run time
-    (src/toolfx.js gradeIcon: the greys ranked by lightness onto the grade's ramp);
-  - the can in tin's greens (its first grade; the game recolours its greens);
-  - the rod in the bamboo's ramp (its first level; the game recolours its wood);
-  - the weapons in their own metal (benches.js: the sickle copper, the machete iron, the forged blade steel; the club oak).
+edge glint). Every icon is 64x64 (the 2x art of a 32 px icon), its metal in the v2 grades (GRADES_V2, the same table as src/toolfx.js
+METAL_V2, which only the v2 tool sheets and these icons use, behind ?hd=1):
+  - the axe, pick and hoe in v2 iron's five steps: the game swaps them for the grade's five by exact colour at run time
+    (src/toolfx.js gradeIcon, its 2x branch);
+  - the can in v2 tin's five (its first grade), swapped the same way;
+  - the rod in the bamboo's ramp (its first level; the game recolours its wood by lightness, as today);
+  - the weapons in their own metal (benches.js: the sickle copper, the machete iron, the forged blade steel with a brass hilt;
+    the club oak).
+P1e r2 (the critic, icons 5/10): the forms of a pixel-art tool icon, not only the held profile's close-up: the axe an eye and a
+poll, a waist and a flared, bearded bit with its facet; the pick two thin arms tapering to points; the hoe its broad face, a short
+trapezoid, on a bent neck; the can a lit cylinder with its handle on its top; every metal head 4-5 value steps, a cheek shadow
+and ONE glint; one clear wrap band on a haft, not stripes.
 
   python3 icons2x.py              -> spr/hd/icon32_<tool>.png
-  python3 icons2x.py judge DIR    -> also DIR/icons_today_new.png, DIR/icons_grades.png and the checks (icons_check.txt)
+  python3 icons2x.py judge DIR [OLD]  -> also DIR/icons_today_new.png, DIR/icons_grades.png, the held grades and the checks
+                                         (icons_check.txt); with OLD (the round before's folder) the old/new sheets
 """
 import os, sys, math, colorsys
 os.environ.setdefault('ART2X_H', '168')
@@ -18,6 +25,11 @@ from PIL import Image, ImageDraw
 import pl2x
 pl2x.setup()
 S = pl2x.S; X2 = S.X2
+from player2x import RAMPS, MAT_ID, MAT_NAME, CAP
+def _hx(c): return '#%02x%02x%02x' % c
+RAMPS['s2_brass'] = [_hx(pl2x.TOOL_PAL['K']), _hx((122, 84, 30)), _hx((122, 84, 30)), _hx((192, 146, 58)), _hx((240, 206, 120)), _hx((240, 206, 120))]
+if 's2_brass' not in MAT_ID: MAT_ID['s2_brass'] = len(MAT_NAME); MAT_NAME.append('s2_brass')
+CAP['s2_brass'] = 4
 from player2x import H, W, PX, PY, poly_mask, cap_mask, ell_mask, n_cap, n_dome, Part
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -26,14 +38,26 @@ TP = pl2x.TOOL_PAL
 OX, OY = 16, 16   # where the 64x64 icon sits in the render canvas
 SLOT = (0x3a, 0x24, 0x14)   # the inventory slot's background (src/econ.js .slot), and its frame's rings
 SLOT_RING = ((0x1a, 0x0e, 0x06), (0x8a, 0x5a, 0x2a), (0x5a, 0x38, 0x18))
-# the grades as the game draws them in 2x (src/toolfx.js: METAL, then METAL2 over it; read only)
-IRON = [TP[k] for k in 'sbmle']
-GRADES = {'iron': IRON,
-          'rust': [(36, 12, 12), (72, 22, 18), (110, 36, 24), (148, 60, 34), (190, 104, 62)],
-          'copper': [(96, 44, 28), (150, 74, 44), (206, 112, 70), (240, 160, 118), (255, 218, 190)],
-          'steel': [(20, 26, 44), (38, 52, 80), (72, 94, 132), (132, 160, 204), (250, 252, 255)],
-          'glass': [(4, 10, 12), (8, 28, 30), (18, 58, 60), (64, 160, 150), (220, 255, 244)],
-          'tin': [(30, 54, 40), (52, 86, 64), (84, 120, 92), (128, 162, 132), (214, 230, 216)]}
+IRON = [TP[k] for k in 'sbmle']   # (TOOL_PAL's iron: what style2x's renderer draws the metal in, and the v2 tool sheets keep)
+# the v2 grades (P1e r2): each reads as its material at 1x (LESSONS: upgrade tiers): iron a neutral mid grey; steel darker, a
+# slightly blue grey, with a white glint; rust a dark red-brown oxide, apart from the wood; copper a bright warm orange-pink
+# with a hot glint; glass near-black with a hard mint glint; tin the can's sage. src/toolfx.js METAL_V2 is the same table (the
+# 1x game's METAL and METAL2 are left as they are); test_ramp2.js checks they agree. Deep, shadow, middle, light, glint.
+GRADES_V2 = {'iron': [(42, 42, 44), (82, 82, 84), (132, 132, 132), (184, 184, 180), (232, 232, 226)],
+             'steel': [(20, 24, 32), (38, 46, 60), (66, 80, 100), (112, 128, 150), (246, 250, 255)],
+             'rust': [(38, 12, 14), (76, 22, 22), (116, 38, 30), (158, 66, 46), (206, 122, 88)],
+             'copper': [(82, 30, 18), (150, 62, 34), (214, 110, 62), (246, 162, 104), (255, 232, 176)],
+             'glass': [(4, 8, 10), (10, 20, 24), (20, 38, 42), (40, 76, 78), (196, 255, 228)],
+             'tin': [(30, 54, 40), (52, 86, 64), (84, 120, 92), (128, 162, 132), (214, 230, 216)]}
+GRADES = GRADES_V2
+BRASS = [(122, 84, 30), (192, 146, 58), (240, 206, 120)]   # (src/toolfx.js TOOL_PAL Y y j: the blade's hilt)
+def js_table(path=None):
+    """src/toolfx.js METAL_V2, read from the source: {grade: [s, b, m, l, e]}"""
+    import re, json
+    src = open(path or os.path.join(TWO_D, 'src', 'toolfx.js')).read(); m = re.search(r'const METAL_V2=(\{.*?\});', src, re.S)
+    if not m: return None
+    t = re.sub(r'(\w+):', r'"\1":', m.group(1)); d = json.loads(t)
+    return {g: [tuple(v[k]) for k in 'sbmle'] for g, v in d.items()}
 ROD_COL = [((232, 196, 112), (166, 124, 52)), ((184, 170, 150), (104, 92, 80)), ((86, 128, 70), (44, 74, 40)), ((40, 88, 86), (8, 18, 22))]
 ROD_NAMES = ['bamboo', 'ash', 'greenheart', 'glass']
 def rod_ramp(lvl):
@@ -71,7 +95,7 @@ def haft(I, b0, b1, r0, r1, z=10.0, wrap=True, grain=True):
     sa = (PX - b0[0]) * ex + (PY - b0[1]) * ey; sd = (PX - b0[0]) * ey - (PY - b0[1]) * ex
     pat = np.zeros((H, W), int)
     if grain: pat = np.where(m & ((np.floor(sa * 0.6) % 5) < 1) & (sd > 0.3), -1, pat)
-    if wrap: pat = np.where(m & (sa < 11), np.where(np.floor(sa) % 3 == 0, -3, -2), pat)
+    if wrap: pat = np.where(m & (sa > 3.0) & (sa < 10.0), -2, pat)   # (one clear wrap band: stripes and grain were lost at 1x, P1e critic)
     I.add('haft', m, 's2_wood', n_cap(b0, b1, r0, r1, 0.9), z, pattern=pat)
     return ex, ey
 
@@ -139,41 +163,124 @@ def rod_icon():
     g.ellipse((tx - 1, 42, tx + 3, 47), fill=(236, 232, 224, 255), outline=TP['K'] + (255,)); g.rectangle((tx, 43, tx + 2, 44), fill=(200, 60, 44, 255))
     return np.array(d)
 
+FLAT = lambda m: np.stack([np.full((H, W), -0.2), np.full((H, W), 0.1), np.ones((H, W))]) * m   # (lit flat: the face one middle
+# tone, so each value step is placed, not left to a dome's shading)
+
+def axis(grip, ang):
+    ux, uy = math.cos(math.radians(ang)), -math.sin(math.radians(ang)); return (grip[0] + OX, grip[1] + OY), (ux, uy), (-uy, ux)
+
+def axe_icon():
+    """the axe side on: the haft from the lower left, its end showing through the eye above the head; the poll a darker block
+    behind the haft, the eye dark, a waist at the eye flaring to the bit, its heel bearded and in the cheek's shadow, the bevel's
+    facet a light step along the curved edge, one glint at the toe (P1e r2 critic: a slab read as a cleaver)"""
+    I = Ico(); (gx, gy), (ux, uy), (nx, ny) = axis((7, 59), 50); k = 2.5; L = 41.0; tx, ty = gx + L * ux, gy + L * uy
+    P = lambda u, v: (tx + (u * ux + v * nx) * k, ty + (u * uy + v * ny) * k)
+    prof = [(1.2, -4.4), (1.6, -1.0), (1.6, 1.4), (2.4, 5.0), (3.8, 8.6), (2.6, 10.1), (-0.6, 10.6), (-4.2, 10.7), (-7.8, 10.5), (-10.6, 10.0),
+            (-11.6, 8.8), (-8.8, 6.2), (-6.2, 3.6), (-4.8, 1.4), (-4.8, -1.0), (-4.2, -4.4)]
+    head = poly_mask([P(u, v) for u, v in prof])
+    uu, vv = ((PX - tx) * ux + (PY - ty) * uy) / k, ((PX - tx) * nx + (PY - ty) * ny) / k
+    haft(I, (gx, gy), P(3.4, 0.0), 1.15 * k, 1.15 * k); I.parts[-1].mask &= ~head
+    pat = np.where(vv < -1.0, -1, 0)                                                               # the poll
+    pat = np.where(((uu + 1.6) / 2.6) ** 2 + ((vv - 0.2) / 1.1) ** 2 < 1.0, -2, pat)                # the eye
+    pat = np.where((vv > 1.4) & (vv < 7.4) & (uu < -3.4 - 0.55 * (vv - 1.4)), -1, pat)             # the cheek's shadow, at the heel
+    pat = np.where(vv >= 7.4, 1, pat)                                                              # the bevel's facet
+    pat = np.where(head & (vv >= 8.0) & (uu > 0.8) & (uu < 2.8), 2, pat)                           # one glint, at the toe
+    I.add('axehead', head, 's2_steel', FLAT(head), 11.0, pattern=pat)
+    return I
+
+def pick_icon():
+    """the pick side on: two arms across the haft's end, each thin and tapering to a point, drooping toward the hands; a dark
+    collar at the eye; the arms' tops lit, their undersides in shadow, one glint near a point (P1e r2 critic: one point and a
+    short chisel read as a beak, or the sickle's hook)"""
+    I = Ico(); (gx, gy), (ux, uy), (nx, ny) = axis((6, 60), 47); k = 2.85; L = 41.0; tx, ty = gx + L * ux, gy + L * uy
+    P = lambda u, v: (tx + (u * ux + v * nx) * k, ty + (u * uy + v * ny) * k)
+    haft(I, (gx, gy), P(1.2, 0.0), 1.15 * k, 1.15 * k)
+    top, bot = [], []
+    for i in range(41):
+        v = -10.0 + i * 0.5; f = abs(v) / 10.0; cu = 0.3 - 2.8 * f ** 1.6; th = 2.3 * (1.0 - f) ** 0.75 + 0.18
+        top.append((cu + th, v)); bot.append((cu - th, v))
+    head = poly_mask([P(u, v) for u, v in top + bot[::-1]]); I.parts[-1].mask &= ~head
+    uu, vv = ((PX - tx) * ux + (PY - ty) * uy) / k, ((PX - tx) * nx + (PY - ty) * ny) / k
+    cu = 0.3 - 2.8 * np.clip(np.abs(vv) / 10.0, 0, 1) ** 1.6
+    pat = np.where(uu > cu + 0.35, 1, np.where(uu < cu - 0.7, -1, 0))                              # the tops lit, the undersides dark
+    pat = np.where(np.abs(vv) < 1.6, -2, pat)                                                      # the collar
+    pat = np.where(head & (vv > 6.0) & (vv < 7.6) & (uu > cu + 0.2), 2, pat)                       # one glint
+    I.add('axehead', head, 's2_steel', FLAT(head), 11.0, pattern=pat)
+    return I
+
+def hoe_icon():
+    """the hoe: the haft from the lower left; at its top a bent neck, forward and down, to the blade's broad face hung below it,
+    a short trapezoid wider at the cutting edge: a dark spine, a shadow under it, the face's middle tone, the edge one light
+    step with one glint (P1e r2 critic, the first fix: side on its blade read as an L bracket or a scraper)"""
+    I = Ico(); b0 = (OX + 6.0, OY + 60.0); b1 = (OX + 35.0, OY + 21.0)
+    haft(I, b0, b1, 2.6, 2.6)
+    neck = cap_mask(b1, (OX + 40.0, OY + 15.5), 1.7, 1.7) | cap_mask((OX + 40.0, OY + 15.5), (OX + 46.5, OY + 15.0), 1.7, 1.7) | \
+        cap_mask((OX + 46.5, OY + 15.0), (OX + 50.0, OY + 21.0), 1.7, 1.7)
+    ys, y1 = OY + 21.0, OY + 33.0
+    face = poly_mask([(OX + 42.5, ys), (OX + 57.5, ys), (OX + 61.5, y1), (OX + 38.5, y1)]); neck &= ~face
+    I.parts[-1].mask &= ~(face | neck)
+    pat = np.where(face & (PY < ys + 1.5), -2, 0)                                                  # the spine
+    pat = np.where(face & (PY >= ys + 1.5) & (PY < ys + 3.5), -1, pat)                             # the shadow under it
+    pat = np.where(face & (PY >= y1 - 2.5), 1, pat)                                                # the cutting edge
+    pat = np.where(face & (PY >= y1 - 2.5) & (PX > OX + 52.0) & (PX < OX + 56.0), 2, pat)          # one glint
+    I.add('neck', neck, 's2_steel', FLAT(neck), 10.8, pattern=np.where(neck & (PY < OY + 15.0), 1, 0))
+    I.add('axehead', face, 's2_steel', FLAT(face), 11.0, pattern=pat)
+    return I
+
+def can_icon():
+    """the can: its body a cylinder (lit down its left third with one glint, shaded to its right edge), the carrying handle
+    arched over it and meeting its top at both ends, the spout to its rose (P1e r2 critic: the handle floated; the cylinder's
+    shading was lost)"""
+    I = held_tool('can', (24, 17), -90, 2.4)
+    body = [p for p in I.parts if p.name == 'canbody'][0]
+    ys, xs = np.nonzero(body.mask); x0, x1 = xs.min(), xs.max(); t = (PX - x0) / max(1, x1 - x0)
+    pat = np.where(t < 0.12, 0, np.where(t < 0.34, 1, np.where(t < 0.6, 0, np.where(t < 0.85, -1, -2))))
+    pat = np.where((t >= 0.24) & (t < 0.3) & (PY < ys.min() + 0.55 * (ys.max() - ys.min())), 2, pat)
+    body.pattern = np.where(body.mask, pat, 0)
+    top = ys.min(); cx = (x0 + x1) / 2.0; rx = (x1 - x0) * 0.36
+    ring = ell_mask(cx, top + 1.0, rx, 11.0) & ~ell_mask(cx, top + 1.0, rx - 2.6, 8.4) & (PY < top + 2.0)
+    I.add('canhandle2', ring, 's2_steel', n_dome(ring, R=2.0, f=0.9), 9.5)
+    return I
+
+def blade_icon():
+    """the forged blade: the steel blade, its brass guard and pommel (P1e r2 critic: today's gold hilt read better), the grip wrapped"""
+    I = held_tool('blade', (10, 56), 45, 2.5)
+    for p in I.parts:
+        if p.name == 'guard': p.mat = 's2_brass'
+    (gx, gy), (ux, uy), _ = axis((10, 56), 45); pc = (gx - 4.6 * 2.5 * ux, gy - 4.6 * 2.5 * uy)
+    pm = ell_mask(pc[0], pc[1], 2.6, 2.6); I.add('pommel', pm, 's2_brass', n_dome(pm, R=2.0, f=0.9), 10.6)
+    return I
+
 def make(kind):
-    """one tool's icon (64x64 RGBA array) in its base grade"""
-    if kind == 'axe': a = side_tool('axe', (8, 58), 50, 42, 2.4).draw()
-    elif kind == 'pick': a = side_tool('pick', (8, 58), 47, 44, 3.7).draw()
-    elif kind == 'hoe': a = side_tool('hoe', (9, 58), 52, 38, 3.4).draw()
-    if kind in ('axe', 'pick', 'hoe'): a = swap(a, [IRON[0]], [IRON[1]])   # (no deepest step: the game's run-time regrade passes it over, so
-    # it stayed iron on the steel and glass icons)
-    elif kind == 'can':
-        I = held_tool('can', (24, 17), -90, 2.4)   # (an arched carrying handle over its back, as a can's icon has)
-        ring = ell_mask(OX + 29, OY + 16, 10.5, 8.5) & ~ell_mask(OX + 29, OY + 16, 7.2, 5.2) & (PY < OY + 19)
-        I.add('canhandle2', ring, 's2_steel', n_dome(ring, R=2.0, f=0.9), 9.5); a = I.draw()
-        a = swap(a, [IRON[4]], [IRON[3]])   # (its brightest step a light one: the game regrades the can's greens, and tin's palest is too grey)
-        a = swap(a, IRON, GRADES['tin'])
-        a[..., :3] = np.where((a[..., 3:4] > 0) & np.all(a[..., :3] == TP['K'], -1, keepdims=True), np.array(GRADES['tin'][0]) // 2, a[..., :3])
+    """one tool's icon (64x64 RGBA array) in its base grade, the metal in its v2 colours"""
+    if kind == 'axe': a = swap(axe_icon().draw(), IRON, GRADES_V2['iron'])
+    elif kind == 'pick': a = swap(pick_icon().draw(), IRON, GRADES_V2['iron'])
+    elif kind == 'hoe': a = swap(hoe_icon().draw(), IRON, GRADES_V2['iron'])
+    elif kind == 'can': a = swap(can_icon().draw(), IRON, GRADES_V2['tin'])
     elif kind == 'rod': a = rod_icon()
     elif kind == 'club': a = held_tool('club', (10, 55), 47, 2.45).draw()
-    elif kind == 'sickle': a = held_tool('sickle', (11, 56), 52, 2.3).draw(); a = swap(a, IRON, GRADES['copper'])
-    elif kind == 'machete': a = held_tool('machete', (9, 56), 46, 2.35).draw()
-    elif kind == 'blade': a = held_tool('blade', (10, 56), 45, 2.5).draw(); a = swap(a, IRON, GRADES['steel'])
+    elif kind == 'sickle': a = swap(held_tool('sickle', (11, 56), 52, 2.3).draw(), IRON, GRADES_V2['copper'])
+    elif kind == 'machete': a = swap(held_tool('machete', (9, 56), 46, 2.35).draw(), IRON, GRADES_V2['iron'])
+    elif kind == 'blade': a = swap(blade_icon().draw(), IRON, GRADES_V2['steel'])
     return a
 
 def regrade(a, kind, grade):
-    """the game's run-time recolour of a tool's icon for a grade (src/toolfx.js gradeIcon, 2x): the metal's greys (the can's greens,
-    the rod's wood) ranked by lightness onto the grade's five steps"""
-    if kind not in TIER or (grade == 'iron') or (kind == 'can' and grade == 'tin'): return a
+    """the game's run-time recolour of a tool's icon for a grade (src/toolfx.js gradeIcon, its 2x branch): the axe's, pick's and
+    hoe's v2 iron, the can's v2 tin, swapped for the grade's five by exact colour; the rod's wood ranked by lightness onto its
+    level's ramp, as today"""
+    if kind not in TIER: return a
+    if kind != 'rod':
+        base = GRADES_V2['tin' if kind == 'can' else 'iron']
+        return a if GRADES_V2[grade] == base else swap(a, base, GRADES_V2[grade])
+    if grade == 'bamboo': return a
     def pick(r, g, b):
         h, s_, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255); h *= 360
-        if kind == 'can': return 80 < h < 170 and s_ > .15 and v > .05
-        if kind == 'rod': return 15 < h < 45 and s_ > .3 and v > .2
-        return s_ < .21 and v > .28
+        return 15 < h < 45 and s_ > .3 and v > .2
     cols = {}
     for c in {tuple(int(x) for x in p[:3]) for p in a[a[..., 3] > 0]}:
         if pick(*c): cols[c] = .3 * c[0] + .59 * c[1] + .11 * c[2]
     if not cols: return a
-    lo, hi = min(cols.values()), max(cols.values()); ramp = rod_ramp(ROD_NAMES.index(grade) + 1) if kind == 'rod' else GRADES[grade]
+    lo, hi = min(cols.values()), max(cols.values()); ramp = rod_ramp(ROD_NAMES.index(grade) + 1)
     out = a.copy()
     for c, L in cols.items():
         t = ramp[max(0, min(4, round((L - lo) / max(1, hi - lo) * 4)))]
@@ -190,7 +297,7 @@ def on_slot(a, scale):
 def checks(icons):
     """per icon: its size in the 64 px art, the outline (every edge pixel the outline's colour), the palette per grade; per tool:
     the grades apart (CIE76 delta E between their middle and light steps)"""
-    out = []; allowed_fixed = {TP[k] for k in 'KDMLghi'} | {(236, 236, 230), (236, 232, 224), (200, 60, 44)}
+    out = []; allowed_fixed = {TP[k] for k in 'KDMLghi'} | {(236, 236, 230), (236, 232, 224), (200, 60, 44)} | set(BRASS)
     for kind, a in icons.items():
         al = a[..., 3] > 0; ys, xs = np.nonzero(al); w, h = xs.max() - xs.min() + 1, ys.max() - ys.min() + 1
         mg = min(xs.min(), ys.min(), 63 - xs.max(), 63 - ys.max())
@@ -206,8 +313,8 @@ def checks(icons):
         grades = TIER.get(kind, [WEAPON_GRADE.get(kind) or 'wood'])
         for gr in grades:
             g = regrade(a, kind, gr); cols = {tuple(int(x) for x in p[:3]) for p in g[g[..., 3] > 0]}
-            ramp = set(rod_ramp(ROD_NAMES.index(gr) + 1)) if kind == 'rod' else set(GRADES.get(gr, IRON)) if gr in GRADES else set()
-            extra = {c for c in cols if c not in ramp and c not in allowed_fixed and c != tuple(np.array(GRADES['tin'][0]) // 2)}
+            ramp = set(rod_ramp(ROD_NAMES.index(gr) + 1)) if kind == 'rod' else set(GRADES_V2[gr]) if gr in GRADES_V2 else set()
+            extra = {c for c in cols if c not in ramp and c not in allowed_fixed}
             out.append(('icon-palette', 'PASS' if not extra else 'FAIL', f'{kind} {gr}: {len(cols)} colours, all the wood\'s, the outline\'s and the grade\'s own five'
                         + (f'; {len(extra)} others: {sorted(extra)[:4]}' if extra else '')))
     def lab(c):
@@ -225,11 +332,27 @@ def checks(icons):
                 if worst is None or dE < worst[0]: worst = (dE, g1, g2)
         out.append(('grades-apart', 'PASS' if worst[0] >= 20 else 'FAIL', f'{kind}: the closest grades {worst[1]} and {worst[2]}, delta E {worst[0]:.1f} on average over '
                     'the shadow, middle and light steps (want 20+)'))
+    for kind in ('axe', 'pick', 'hoe', 'can'):   # (every step of the metal used: 4-5 value steps on the head, P1e r2 critic)
+        base = set(GRADES_V2['tin' if kind == 'can' else 'iron']); a = icons[kind]
+        used = {tuple(int(x) for x in p[:3]) for p in a[a[..., 3] > 0]} & base
+        out.append(('icon-steps', 'PASS' if len(used) >= 4 else 'FAIL', f'{kind}: {len(used)} of the metal\'s five value steps on the head (want 4+)'))
+    js = js_table()
+    if js is not None:
+        bad = [g for g in GRADES_V2 if js.get(g) != GRADES_V2[g]] + [g for g in js if g not in GRADES_V2]
+        out.append(('grades-v2-sync', 'PASS' if not bad else 'FAIL', f'GRADES_V2 here and src/toolfx.js METAL_V2: {len(GRADES_V2)} grades, '
+                    + ('the same' if not bad else f'differ on {bad}')))
+    else: out.append(('grades-v2-sync', 'FAIL', 'src/toolfx.js has no METAL_V2'))
     return out
 
 def label(im, text, xy, col=(236, 230, 210, 255)): ImageDraw.Draw(im).text(xy, text, fill=col)
 
-def sheet_today_new(icons, today_dir):
+def side_by_side(old_png, new, title):
+    """a judge sheet of the round before (its own png) beside this round's"""
+    old = Image.open(old_png).convert('RGBA'); out = Image.new('RGBA', (old.width + new.width + 30, max(old.height, new.height) + 22), (24, 22, 20, 255))
+    label(out, title, (4, 4)); label(out, 'old (round 1)', (4, 16)); label(out, 'new (round 2)', (old.width + 26, 16))
+    out.alpha_composite(old, (0, 28)); out.alpha_composite(new, (old.width + 22, 28)); return out
+
+def sheet_today_new(icons, today_dir, names=('today', 'new'), title=None):
     """today's icons against the new ones, each on the slot at 1x (as the toolbar shows them), 2x and 4x"""
     rows = []
     for kind in FILES:
@@ -238,10 +361,10 @@ def sheet_today_new(icons, today_dir):
         hgt = max(c.height for c in cells) + 16; row = Image.new('RGBA', (sum(c.width + 10 for c in cells) + 90, hgt), (24, 22, 20, 255))
         label(row, kind, (4, 4)); x = 90
         for j, c in enumerate(cells):
-            row.alpha_composite(c, (x, 14)); label(row, ('today ' if j % 2 == 0 else 'new ') + '%dx' % (1, 1, 2, 2, 4, 4)[j], (x, 2)); x += c.width + 10
+            row.alpha_composite(c, (x, 14)); label(row, names[j % 2] + ' %dx' % (1, 1, 2, 2, 4, 4)[j], (x, 2)); x += c.width + 10
         rows.append(row)
     out = Image.new('RGBA', (max(r.width for r in rows), sum(r.height + 6 for r in rows) + 20), (24, 22, 20, 255))
-    label(out, 'P1e: the 32 px icons, today (phase 1a) against style 2, on the inventory slot at 1x (the art at 32 px), 2x and 4x', (4, 4)); y = 20
+    label(out, title or 'P1e: the 32 px icons, today (phase 1a) against style 2, on the inventory slot at 1x (the art at 32 px), 2x and 4x', (4, 4)); y = 20
     for r in rows: out.alpha_composite(r, (0, y)); y += r.height + 6
     return out
 
@@ -271,7 +394,7 @@ def sheet_held(kinds=('axe', 'pick', 'hoe'), body='m', outfit=None, hair=None):
     for kind in kinds:
         hi = [i for i, t in enumerate(S.SWING_FRAMES[kind]) if t.get('hit')][0]; cells = []
         for g in TIER[kind]:
-            ramp = GRADES[g]; panel = Image.new('RGBA', (4 * 112, 160), (78, 74, 52, 255))
+            ramp = GRADES_V2[g]; panel = Image.new('RGBA', (4 * 112, 160), (78, 74, 52, 255))
             for j, fac in enumerate('SWNE'):
                 F, im = frame(body, fac, kind, hi, outfit, hair); b_, l_, f_ = tool_layers(F, im, neutral=False)
                 b_ = Image.fromarray(swap(np.array(b_), IRON, ramp), 'RGBA'); f_ = Image.fromarray(swap(np.array(f_), IRON, ramp), 'RGBA')
@@ -287,20 +410,27 @@ def sheet_held(kinds=('axe', 'pick', 'hoe'), body='m', outfit=None, hair=None):
     for r in rows: out.alpha_composite(r, (0, y)); y += r.height + 8
     return out
 
-def main(judge=None):
+def main(judge=None, old=None):
+    """old: the round before's judge folder (its icons and sheets, for the old/new sheets)"""
     icons = {k: make(k) for k in FILES}
     if os.environ.get('ICON_OUT'): [Image.fromarray(a, 'RGBA').save(os.path.join(os.environ['ICON_OUT'], FILES[k] + '.png')) for k, a in icons.items()]
     else: [Image.fromarray(a, 'RGBA').save(os.path.join(TWO_D, 'spr', 'hd', FILES[k] + '.png')) for k, a in icons.items()]
     if not judge: return icons
     os.makedirs(judge, exist_ok=True)
-    today = os.environ.get('ICONS_TODAY', os.path.join(judge, 'today'))
+    today = os.environ.get('ICONS_TODAY', os.path.join(old or judge, 'today'))
     sheet_today_new(icons, today).save(os.path.join(judge, 'icons_today_new.png'))
-    sheet_grades(icons).save(os.path.join(judge, 'icons_grades.png'))
-    for b_ in ('m', 'f'): sheet_held(body=b_).save(os.path.join(judge, f'held_grades_{b_}.png'))
+    gr = sheet_grades(icons); gr.save(os.path.join(judge, 'icons_grades.png'))
+    held = {b_: sheet_held(body=b_) for b_ in ('m', 'f')}
+    for b_, im in held.items(): im.save(os.path.join(judge, f'held_grades_{b_}.png'))
+    if old:   # (P1e r2: the round before against this one)
+        sheet_today_new(icons, old, ('old', 'new'), 'P1e r2: the 32 px icons, round 1 against round 2, on the slot at 1x, 2x and 4x').save(os.path.join(judge, 'icons_old_new.png'))
+        side_by_side(os.path.join(old, 'icons_grades.png'), gr, 'P1e r2: every grade, round 1 (the 1x game\'s METAL2) against round 2 (METAL_V2)').save(os.path.join(judge, 'icons_grades_old_new.png'))
+        for b_, im in held.items():
+            side_by_side(os.path.join(old, f'held_grades_{b_}.png'), im, f'P1e r2: the held tools in each grade on the hit frame, base {b_}').save(os.path.join(judge, f'held_grades_{b_}_old_new.png'))
     rows = checks(icons)
     with open(os.path.join(judge, 'icons_check.txt'), 'w') as f: f.write('\n'.join(f'{v} {k}: {d}' for k, v, d in rows) + '\n')
     for k in FILES: Image.fromarray(icons[k], 'RGBA').save(os.path.join(judge, FILES[k] + '.png'))
     return icons
 
 if __name__ == '__main__':
-    main(sys.argv[2] if len(sys.argv) > 2 and sys.argv[1] == 'judge' else None)
+    main(sys.argv[2] if len(sys.argv) > 2 and sys.argv[1] == 'judge' else None, sys.argv[3] if len(sys.argv) > 3 else None)

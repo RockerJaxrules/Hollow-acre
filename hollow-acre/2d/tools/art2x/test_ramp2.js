@@ -50,6 +50,13 @@ for x,o in own.items():
   if len(ns)>1 and any(t=='v2' for _,t in o) and ns!=['shin','skin']: out.append([hx(x),sorted(o)])
 print(json.dumps(out))`);
     ok('each v2 key is one slot\'s and one step\'s (only the skin and shin share an outline)'+tag,clash.length===0,clash);
+    // the v2 grades (toolfx.js METAL_V2: the v2 tool sheets' and the 2x icons' metal) are icons2x.py's GRADES_V2, which drew the icons
+    const gv=JSON.parse(execFileSync('python3',['-c',`import ast,sys,json
+t=ast.parse(open(sys.argv[1]).read())
+v=[n.value for n in t.body if isinstance(n,ast.Assign) and getattr(n.targets[0],'id',None)=='GRADES_V2'][0]
+print(json.dumps({g:{k:list(c) for k,c in zip('sbmle',r)} for g,r in ast.literal_eval(v).items()}))`,path.join(HERE,'icons2x.py')]).toString());
+    r=JSON.parse(await ev(`JSON.stringify(METAL_V2)`));
+    ok('METAL_V2 (toolfx.js) and icons2x.GRADES_V2 agree ('+Object.keys(gv).length+' grades)'+tag,JSON.stringify(r)===JSON.stringify(gv),[r,gv]);
     ok('no page errors'+tag,errs.length===0,errs);
     await ctx.close();}
   await b.close();console.log(fails?'FAILED '+fails:'ALL PASS');process.exit(fails?1:0);})().catch(e=>{console.error(e);process.exit(1);});
