@@ -1,6 +1,10 @@
-# Crafting and the house, remade (draft for the owner's approval)
+# Crafting and the house, remade
 
-The owner asked: "Same with house customization and crafting, use their crafting and stuff for reference." This draft
+**APPROVED (owner, Dec 6).** All five questions in §16 were answered as proposed. It fits the approved story
+(`STORY_V2.md`) and the approved world map (W1 v3, `tools/art2x/world/LAYOUT_PLAN_V3.md`). It is built in its turn in the
+approved order, not now.
+
+The owner asked: "Same with house customization and crafting, use their crafting and stuff for reference." This plan
 redesigns crafting, the house, decorating and storage, using the lessons in `SYSTEMS_STUDY.md`. It fits the new story in
 `STORY_V2.md`: Grandpa's order book, the Keeper's lamp and chores, the run-down farmhouse you bring back to life, the
 valley's districts and the No. 9. Nothing is copied from Sun Haven. The art comes later, in the art rebuild's UI and
@@ -180,11 +184,17 @@ What it does, all small and clear:
 - The Hollow stands further back from the windows of a well-lit house.
 - A low rating has no penalty; you just miss the bonus. The dark invites the window scares, as today.
 
+**Where it all pays off: the Long Night** (STORY_V2 ch. 10). With the Hollow unkept while you were on the No. 9, you
+and Caitlyn hold the farmhouse until dawn. Everything in this section is tested at once: lamps in every window, the oil
+you've pressed, the hearth, shutters, mirror cloths, the door bell, and Tuck at the window it is behind. A house you've
+looked after makes the night easier, never impossible; the story gives you enough oil to get through either way.
+
 ---
 
 ## 7. The farmhouse you bring back to life
 
-Grandpa's farmhouse stands where it stands, because the story needs its window facing the hill field. It starts
+Grandpa's farmhouse stands where it stands (approved; the farm doesn't move on the approved map), because the story needs
+its window facing the hill field, and it needs windows on more than one side, with shutters, for the Long Night. It starts
 run-down but lived in: his cup on the table, one room, the lamp window. Nell restores it in stages. You order at her
 counter, pay in coins and materials, and she works on it for a day or three with scaffolding up while you live in it.
 **Nothing you've placed is ever moved or lost.** No stage can be skipped.
@@ -380,7 +390,8 @@ you buy).
 | 4 | Lamp posts; door bells and chimes; the Keeper's lamp, second stage |
 | 5-7 | The regional benches and sets; glass, slate and stone; the stone bench; the Keeper's lamp, third stage |
 | 9 | The baggage-car bench |
-| 11-12 | The lamp hooks for the ring (Gideon); every lamp you own can be carried to the Acre |
+| 10 | The Long Night at the farmhouse tests the night things and the Home rating |
+| 11-12 | The lamp hooks for the ring (Gideon makes new ones to hang beside Grandpa's rusted ones at the corn's edge); every lamp you own can be carried to the Acre |
 | After | Nell's attic; Mending the town (today's `mending.js`); every set |
 
 ---
@@ -415,13 +426,12 @@ you buy).
 
 ---
 
-## 16. Questions for the owner
+## 16. Questions for the owner: ANSWERED (owner, Dec 6)
 
-1. **Making things:** keep the making games as "By hand" (done at once, with a bonus) beside "Set it going" (timed, while
-   you farm)?
-2. **Real storage chests** (we have none today), with benches taking from them. OK?
-3. **The house at night:** lamps, hearth, shutters, curtains and covered mirrors that change the night, and a small Home
-   rating with small bonuses. OK?
-4. **Grandpa's house stays where it is** (the story needs its window on the hill field). Other buildings move freely.
-   OK?
-5. **Fold the weapon and armour benches** into the forge and the sewing table. OK?
+| # | Question | Answer |
+|---|---|---|
+| 1 | Keep the making games as "By hand" beside "Set it going" | **Approved** |
+| 2 | Real storage chests, with benches taking from them | **Approved** |
+| 3 | The house at night (lamps, hearth, shutters, curtains, covered mirrors) and a small Home rating | **Approved** |
+| 4 | Grandpa's house stays where it is; other buildings move freely | **Approved** (and the approved map keeps the farm where it is) |
+| 5 | Fold the weapon and armour benches into the forge and the sewing table | **Approved** |

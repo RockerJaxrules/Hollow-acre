@@ -1,12 +1,17 @@
-# Hollow Acre: the new story (draft for the owner's approval)
+# Hollow Acre: the new story
+
+**APPROVED (owner, Dec 6).** All eight questions in §14 were answered with the recommended picks. Question 3 was
+decided as **Everett is never in danger**, and ch. 10 is rewritten for it. The approved world map (W1 v3,
+`tools/art2x/world/LAYOUT_PLAN_V3.md`) is folded in: far views by camera pull-backs and by light and sound, walkable
+edges on the Deep Corn, the Fen and Greyfield east of the river, and Black Lake over the drowned village as one place.
 
 The story remade from scratch, as asked: "Same creature, and Caitlyn and Everett have to stay... redo a lot of the
 story from scratch to match that Sun Haven polish." It is built on the lessons in `STORY_STUDY.md` (how Sun Haven opens,
-teaches, tells and stages), and nothing of Sun Haven's plot, lines, people or names is used. Nothing here is built yet.
-Old saves start over.
+teaches, tells and stages), and nothing of Sun Haven's plot, lines, people or names is used. Nothing here is built yet;
+the build follows the approved order. Old saves start over.
 
-Your answers so far are built in: the Hollow stays (same creature, same look) with new lore and rules; the ending is
-redone; the No. 9 stays; Part 2 is untouched and this story hands off to it.
+The owner's earlier answers are built in: the Hollow stays (same creature, same look) with new lore and rules; the ending
+is redone; the No. 9 stays; Part 2 is untouched and this story hands off to it.
 
 ---
 
@@ -120,7 +125,7 @@ knife, a marble. Each belongs to someone it has kept. Take it to the right house
 page, with a short scene. About 30 in all (this replaces the Count). Each gift lands closer to the door than the last,
 and one day it is on the kitchen table. Gifts are always plain things; never a body part, never anything bloody.
 
-**The Harvest Eve cost** (proposed). While the story is unfinished, each time October 31 passes the valley rolls back to
+**The Harvest Eve cost** (approved). While the story is unfinished, each time October 31 passes the valley rolls back to
 October 1 (only you notice), and the Keeper pays: your top energy drops a little and your reflection has a grey streak.
 It happens at most three times, and the good ending gives it all back. This is pressure without a timer.
 
@@ -134,7 +139,7 @@ It happens at most three times, and the good ending gives it all back. This is p
 | 4 on | When the church bell rings by itself at 3 a.m., it walks the town. Lit porches are walls, so the more of the town you've relit, the safer the streets |
 | 5-7 | It reaches into each region its own way: reflections on Black Lake, fog at Old Marrow, voices in Wickham |
 | 9 | Not on the train. The No. 9 has its own monster, the ghoul (section 7) |
-| 10-12 | It comes for a name it has heard (Everett's), then stands at its post on Harvest Night |
+| 10-12 | Left unkept while you ride the No. 9, it comes for the name it knows best, yours, at the farmhouse. Then it stands at its post on Harvest Night |
 
 ---
 
@@ -153,7 +158,7 @@ in his desk.
 | Min | Beat | Who | Teaches | Reward |
 |---|---|---|---|---|
 | 0:00 | **Cold open: the last lamp** (60 s, hold to skip). Night. An old man's hands light a lamp in a farmhouse window, take a coat off its hook and pick up a lantern. Outside, his lantern climbs the hill toward a scarecrow with its back to us, stops beside it, and goes out. The camera stays on the window lamp, still burning. Title | Elias (never his face) | | |
-| 0:01 | **The drive in** (40 s, hold to skip). Morning after rain. Your car crests the rim and the valley opens below: a postcard of the spire, the river, the falls off the plateau, the lake, mist. Far off on the rim a long black train crosses a viaduct. On the seat, the funeral card: *Elias Hollow. Service at ten.* | you | | |
+| 0:01 | **The drive in** (40 s, hold to skip). Morning after rain. Your car stops at the rim's pull-off and the camera pulls back: the valley below, a postcard of the spire, the river, the falls off the plateau, the lake, mist. Far off on the rim a long black train crosses a viaduct. On the seat, the funeral card: *Elias Hollow. Service at ten.* | you | | |
 | 0:03 | **The funeral.** Walk up Church Hill. The whole town in black round the grave. Pastor Hale: "...our brother, who kept us." He never says Elias's name. The coffin bumps the side going down, too light; Hollis and Silas share a look. The crows on the wall turn their heads, all at once, toward the north | Hale, Hollis, Silas | walking; "drop a handful of earth" (interact) | |
 | 0:05 | **Caitlyn and Everett.** "You're his. You've got his chin." Everett, under an umbrella: "Is it true he died in the—" "Everett." She asks you to the wake at hers: "Follow me down" | Caitlyn, Everett | following a person (learn the main street without a map) | |
 | 0:07 | **The wake at Coyle's.** The store is full, with lamps lit at noon. "Say hello to three people": you choose from Hollis, Agnes, Otto, Silas, Ida and Ezra. Each gives one line about Grandpa, and each line is a promise he left. Hale: "There's a will. I'll read it to you on your porch this evening." Everett gives you **his own hand-drawn map**: "It's better than the real one." On the hill behind the farm he has drawn a tall thin man | the town | talking; the map (Everett's map *is* the world map's style) | the map; Grandpa's week's turnip seed from Caitlyn ("He bought seed every week like he'd live forever") |
@@ -187,7 +192,7 @@ been planted four times without being named: the name nobody says, the light cof
 | Crafting at the bench; the car ("it's the car" chain) | Hollis | the garage, ch. 2 | "Everything's fixable but October." |
 | Carrying light: lamp oil, the lantern | Agnes | her porch, ch. 2-3 | "Never let it go out. Not once." |
 | Fishing | Otto (gives Elias's rod) | the pond, ch. 2 | "Wait for the third tug." |
-| Animals, and Grandpa's dog Tuck (proposed) | Ezra | the feed store, ch. 2 | "He won't eat. He's waiting on someone." |
+| Animals, and Grandpa's dog Tuck | Ezra | the feed store, ch. 2 | "He won't eat. He's waiting on someone." |
 | Tool upgrades | Gideon | the forge, ch. 2 | (he doesn't look up) "Leave it. Tuesday." |
 | Cooking | Ida | the parsonage kitchen, ch. 2 (the Supper bread) | "Knead it like you're angry." |
 | Hiding, fear, looking (the stare) | learned by doing | the farm, ch. 3 | Everett's notebook pages 1-3 |
@@ -220,7 +225,7 @@ when the gate is met, the next beat comes to you (a visitor, a letter, a sound),
 | 8 | Marrow Halt | the rim road, the station | Get aboard the train Grandma escaped on | The No. 9 stops for your ticket at 2 a.m. | all three of Act Three |
 | 9 | The No. 9 | the train, six days and six nights | Find what the Company carries | You step down at Marrow Halt at dawn: it was a ring all along | none |
 | **Act Five: Harvest** |||||
-| 10 | The Long Night | Coyle's store | Keep Everett until dawn | The town comes up the street with lamps at first light | starts the first evening home |
+| 10 | The Long Night | the farmhouse | Hold the house until dawn | Before dawn the town comes up the lane with lamps, the way Everett showed them | starts the first evening home |
 | 11 | The Drawing | the church | Stop the town giving a name | Hale hands you the Book of Names | the corn turns black overnight: Harvest Night is in three days (Cora's blackboard counts it) |
 | 12 | Harvest Night | the Acre and the Deep Corn | Bring them home | An ending | none |
 
@@ -231,11 +236,12 @@ when the gate is met, the next beat comes to you (a visitor, a letter, a sound),
 **2. Grandpa's Promises.** Each promise is one workplace, one person, one trade (3.3). Hollis's jack starts his
 running gag: he will fix your car perfectly three times, and the third time he drives it himself and comes back up your
 lane. Otto's pond shows, for one frame, the scarecrow standing behind you in the reflection, though the hill is empty
-(a plant for ch. 6). On the 7th it's the Harvest Market by day and **the Harvest Supper** at dusk. There are long tables
-on the square under strings of lamps, and a chalk seating board: Hale writes your name under HOLLOW ACRE, and every name
-on the board is wiped off before dusk. An empty chair at the head of the table has a plate in front of it. Everyone toasts
-"the Keeper" and looks at you. Then **Walking the Bounds**, "an old custom". At dusk you walk the hill field's eight
-boundary stones with a lamp while the town watches from the lane with lanterns. At the eighth stone you look up and the
+(a plant for ch. 6). On the 7th it's the Harvest Market by day and **the Harvest Supper** in the late afternoon. There
+are long tables on the square under strings of lamps, and a chalk seating board: Hale writes your name under HOLLOW
+ACRE, and every name on the board is wiped off before dusk. An empty chair at the head of the table has a plate in front
+of it. Everyone toasts "the Keeper" and looks at you. The children are walked home before dusk, as every evening.
+Then **Walking the Bounds**, "an old custom". At dusk you walk the hill field's eight boundary stones with a lamp while
+the grown-ups of the town watch from the lane with lanterns. At the eighth stone you look up and the
 post is empty. Walking back, every time you look behind you it is closer. The town's lanterns go home one by one. Agnes
 gives you Grandpa's lantern, found in the corn (the first big reward: the Keeper's light). At dawn the scarecrow stands at
 your back door; by noon it is back on its post.
@@ -243,13 +249,18 @@ your back door; by noon it is back on its post.
 **3. The Lamp in the Window.** Agnes teaches the keeping without saying why: the oil, the share at the post, the bounds.
 The first gift on the step. One night your lamp runs dry and its face is pressed to the glass in full close-up. You hold
 it with your eyes until dawn: a stare-down, with the edges of the screen darkening and your fear rising (the Fear bar).
-Everett's notebook gets its first three pages. The first Promises relight their porch lights. The chapter ends with
-Grandpa's straw hat with its faded red band on your table. He is in there.
+Everett's notebook gets its first three pages. The first Promises relight their porch lights. **The corn's edge** can be
+walked from now on (the approved map): step a few paces in and the corn turns you round, and you come out where you went
+in. Along the edge, by day, there are things to find: Grandpa's coat on the corn-edge fence (the empty hook from ch. 1),
+a row of rusted lamp hooks (paid off in ch. 4 and ch. 12), the old crop-watch platform, and some of Everett's Strange
+Things. The chapter ends with Grandpa's straw hat with its faded red band on your table. He is in there.
 
 **4. The Missing Board.** Everett lifts the job notices on Coyle's corkboard and shows you what is under them: one
 MISSING poster every autumn for a hundred years, then none for thirty. He knows every name by heart ("someone should").
-Silas: "We buried a box of nothing, and Hale said words over it." Tuck digs at a loose floorboard (or, without Tuck,
-Silas tells you where Elias kept things) and you find **Grandpa's diary**: no more names after Ruth, and the price he paid instead. In Agnes's heart scene she talks about Ruth. Then
+Silas: "We buried a box of nothing, and Hale said words over it." Tuck digs at a loose floorboard and you find
+**Grandpa's diary**: no more names after Ruth, and the price he paid instead. In Agnes's heart scene she talks about
+Ruth, and about the rusted lamp hooks along the corn's edge: thirty years ago Elias asked the town to come with lamps,
+and nobody came. "Not even me." Then
 **Hale in the church** (section 8): he admits he named you. "It was you, or one of them." That night the bell rings by
 itself.
 
@@ -277,18 +288,32 @@ ticket. The No. 9 comes round the bend and stops (the approach scene in the trai
 
 **9. The No. 9.** Section 7.
 
-**10. The Long Night.** At dusk, Tobias is still out past the bell after a cat. Everett runs out after him and calls his
-name, then, to draw it off his little cousin, shouts his own: "It's me you want! EVERETT!" He gets both of them inside.
-That night it comes to Coyle's. You, Caitlyn, Everett and Tobias keep every lamp in the store lit until dawn while it
-tests the windows and calls from the dark in Everett's voice, and in Caitlyn's sister's voice ("Cait, let me in"). The
-oil runs low. At first light the town comes up the street carrying lamps (a picture of the ending, before it happens).
-Nobody is hurt; the children are never touched; it never gets in. After, Caitlyn reads her sister's letters (section 5).
+**10. The Long Night.** You step down from the No. 9 after six days away, and nobody kept the Hollow while you were
+gone. Caitlyn lit your window lamp every evening, but last night she was late and it went out. The post on the Acre is
+empty. It is hungry, the Harvest is close, and it knows one name better than any other: yours. The danger is at the
+farmhouse, and every child in the valley is far from it:
+- **At the store, by day,** Everett has already worked it out from his notebook. He tells Caitlyn and you what will
+  happen and what to do, page by page ("It won't go in the light. Every window. The oil goes first."). Caitlyn leaves the
+  boys with Ida at the store, in the light, and comes up the lane with you and a crate of oil.
+- **The night is at the farmhouse.** You and Caitlyn hold the house until dawn, and everything you have made for it is
+  tested: lamps in every window, the hearth, shutters, the mirror cloths, the door bell. Tuck growls at the window it is
+  behind. It calls from the dark in your voice, in Grandpa's ("Let me in, it's cold"), and in Caitlyn's sister's ("Cait,
+  let me in"). The oil runs low.
+- **At the store, Everett keeps Tobias calm.** He finishes the tall-man rhyme that Tobias never gets to the end of, with
+  an ending he made up: "...and the tall man went home." Then he stands on the counter and reads his rules page to the
+  grown-ups who have come in from the dark: if every one of them carries a lamp, it can't touch any of them.
+- **Before dawn,** Hollis, June, Silas and the others come up the lane in a line of lamps, the way Everett told them: a
+  picture of the ending before it happens. Everett stays at the store with Tobias, as Caitlyn asked, and is proud of it.
+
+Nobody is hurt. Afterwards, at the store, Caitlyn reads her sister's letters (section 5).
 
 **11. The Drawing.** Overnight the corn on the Acre turns black, and Cora's blackboard counts down: 3. The town meets in
-the church. Hale proposes the old way: a drawing, "to save the children from an unkept Hollow". The persuasion is not a
-speech minigame: it is the sum of what you did. One by one the people whose chapters you finished stand up and say one
-line each (Caitlyn, Agnes, Silas, Hollis, Nan, Maud, Dr Ashby, Brother Quinn: all guaranteed by the main story; any
-friend at 6 hearts or more adds a line). Then Ida stands against her brother. Hale goes to the vestry and comes back with
+the church at noon. Hale proposes the old way: a drawing, "to save the children from an unkept Hollow". The persuasion is
+not a speech minigame: it is the sum of what you did. **Everett stands first,** on his pew, in daylight, and says every
+name from the MISSING posters by heart: in the day, names are safe, and somebody should. Then one by one the people
+whose chapters you finished stand up and say one line each (Caitlyn, Agnes, Silas, Hollis, Nan, Maud, Dr Ashby,
+Brother Quinn: all guaranteed by the main story; any friend at 6 hearts or more adds a line). Then Ida stands against
+her brother. Hale goes to the vestry and comes back with
 the Book of Names. "Bring them home."
 
 **12. Harvest Night.** Section 8.
@@ -298,7 +323,9 @@ the Book of Names. "Bring them home."
 ## 5. Caitlyn and Everett
 
 Both keep their real-photo likeness (the owner's rule) and their ids: Caitlyn is `mae`, Everett is `pip`. Neither is ever
-hurt.
+hurt. **Everett is never in danger at all** (the owner's ruling): never threatened, hurt or touched, never near the
+Hollow, never outdoors after dark in the story. His courage is in what he knows, what he remembers and how he looks after
+others.
 
 ### Caitlyn Coyle (25): runs Coyle's General Store
 
@@ -313,9 +340,9 @@ a name outdoors; she stops herself halfway.
 | 3-4 | She brought Grandpa his groceries every evening for years. She knew he was paying with his years and didn't tell you, and that guilt is her heart scenes. **"The photo behind the counter"** (today's staged scene, kept): her older sister, Caitie-Lynn, ran for the No. 9 at eighteen, swore she'd come back for her, and never wrote |
 | 5-7 | Gets you into Wickham through her suppliers. Asks you, not looking at you, to bring back anything from the train about her sister |
 | 9 | In the mail car you find a sack of letters from her sister: one every month for years, never delivered |
-| 10 | **The Long Night.** She chooses to fight instead of endure: "Every lamp. Every one in the store. We're not doing this in the dark anymore." Afterwards, by the till lamp, she reads the letters and laughs and cries: "She wrote. She always wrote." |
-| 11 | The first to stand in the church |
-| 12 | At the edge of the ring with her hand on Everett's shoulder |
+| 10 | **The Long Night.** She leaves the boys safe with Ida and comes up the lane to hold the farmhouse with you. She chooses to fight instead of endure: "Every lamp. Every one in the house. We're not doing this in the dark anymore." Afterwards, at the store, by the till lamp, she reads the letters and laughs and cries: "She wrote. She always wrote." |
+| 11 | The first grown-up to stand in the church, right after Everett |
+| 12 | In the ring, her lamp the nearest to yours. The boys are at the store with Ida, in the light, like every child in the valley that night |
 | Epilogue | She writes to her sister, and the letter leaves on the first train out. She keeps writing, about you (Part 2's running gag: Caitie-Lynn knows everything about you from her sister's letters) |
 
 Romance: as today (gifts, heart scenes, dating and marriage). If married, she is the spouse in the goodbye before Part 2.
@@ -323,7 +350,8 @@ Romance: as today (gifts, heart scenes, dating and marriage). If married, she is
 ### Everett Coyle (12): Caitlyn's cousin, works the till after school
 
 **Who he is:** a mapmaker and noticer. He keeps **The Strange Things Notebook** and says what the grown-ups won't. **His
-trait:** he says names out loud on purpose, because somebody should.
+trait:** he says names out loud on purpose, in daylight, because somebody should. He knows the rules better than anyone,
+and he never breaks the one about the dark.
 
 | Ch | His arc |
 |---|---|
@@ -331,8 +359,9 @@ trait:** he says names out loud on purpose, because somebody should.
 | 2 | Sits by you at the Supper and whispers what he knows. He saw the prints first |
 | 3 | His notebook's pages become your rules (2.2). His Strange Things are a collection (about 20 odd sights, some become leads) |
 | 4 | **The Missing Board:** he knows every name on every poster |
-| 10 | Says his own name into the dark to draw it off Tobias. Brave, scared and safe |
-| 12 | Reads the first names from the edge of the ring, in the light: the names on the posters he learned by heart. He watches them come home |
+| 10 | **The Long Night, from far away.** At the store, by day, he works out from his notebook what will happen and tells you and Caitlyn what to do. That night he keeps Tobias calm and finishes Tobias's tall-man rhyme for him ("...and the tall man went home"). He tells the grown-ups how to come up the lane in a line of lamps. He is never near the danger |
+| 11 | **Stands first in the church,** at noon, and says every name on the posters by heart |
+| 12 | At the store with Tobias and Ida, in the light. You read the first names from his notebook, in his handwriting. At dawn he stands in Coyle's doorway and says each name as the ones nobody living was waiting for come down Main Street, home |
 | Epilogue | Finishes his map. There is no tall man on the hill |
 
 ---
@@ -374,7 +403,7 @@ and Della Fenn, Orla Quill and Bram (12), Corwin Lusk, Hob Harlow, Vera Ashby (1
 Ada Kerrigan, and the No. 9's crew and passengers as in the train plan (Bastien, Emmanuel, Hal, Lottie; Horace, Odile,
 Ruby, Gedge, Hargis, Stroud).
 
-**Proposed: Tuck,** Grandpa's old farm dog. Ezra has been keeping him. He comes home with you in ch. 2, and he growls when
+**Tuck** (approved), Grandpa's old farm dog. Ezra has been keeping him. He comes home with you in ch. 2, and he growls when
 the Hollow is near (a fair tell, and company on the farm). Rule: Tuck is never hurt.
 
 ---
@@ -385,6 +414,12 @@ the Hollow is near (a fair tell, and company on the farm). Rule: Tuck is never h
 lets it run because it never takes anything out. For a hundred years the Company sold valley folk "passage out", and
 they ride round and round. Some have been aboard for years. **No child ever rides it:** the Company never sold a
 child's ticket.
+
+**Where it runs** (the approved map): on top of the rim, right round the valley. Marrow Halt is on the east rim, up the
+rim road. The Unlit Halt is on a dead spur at the south-east. The ring passes nearest the farm on its north slope, over
+the Birches' ravine viaduct. From the farm you **hear** it every night at 2 a.m., and from the farm's north slope you can
+**see** its lit windows go by. Anywhere else, it is seen only in the camera pull-backs (the drive in, the Old Marrow
+lookout, the epilogue).
 
 **Why you board** (ch. 8-9): the Company's records of the names it supplied are aboard, Grandma escaped on it, and you
 have a ticket.
@@ -426,23 +461,26 @@ lamps (the eight core people of ch. 11). It is always the first option and alway
 hold what they need, with no locked rows. Being caught on Harvest Night is never an ending: you wake at dusk and try again.
 
 **What happens:**
-1. The town carries every lamp in the valley up to the Acre and hangs them on Gideon's hooks in a ring round the field and
-   along the edge of the corn.
+1. The town's grown-ups carry every lamp in the valley up to the Acre and hang them on Gideon's new hooks, beside
+   Grandpa's rusted ones, in a ring round the field and along the edge of the corn. Thirty years late, the town came.
+   (A pull-back shot shows the ring of lamps from above.)
 2. You walk in alone with Grandpa's lantern. It stands at its post facing you, and it can't move: it is watched from
    every side.
-3. You read the names. Everett reads the first ones from the edge of the light. Each kept person walks out of the corn
-   into the lamplight, toward whoever called them: Ruth, nine years old, to Agnes, who is old now. The strangers nobody
-   living knew are called by the whole town together. They come out the age they were, unhurt, and are shown only as
-   homecomings.
+3. You read the names. The first come from Everett's notebook, in his handwriting (he is at the store with Tobias and
+   Ida, in the light, like every child in the valley that night). Each kept person walks out of the corn into the
+   lamplight, toward whoever called them: Ruth, nine years old, to Agnes, who is old now. The strangers nobody living knew
+   are called by the whole town together. They come out the age they were, unhurt, and are shown only as homecomings. At
+   dawn, the ones nobody living was waiting for come down Main Street, and Everett, in Coyle's doorway, says each of their
+   names.
 4. Grandpa comes out last, bareheaded. You put his straw hat back on him. "Is it still October?"
 5. You say: "Hollow is my name. Give it back." The burlap sags, the straw blows out of it, and the corn lies down in one
    long wind. The lamps flare.
-6. **November.** Frost at dawn. The calendar page turns at last. Snow on the valley. On the rim, the No. 9 runs straight
-   out past the junction.
+6. **November.** Frost at dawn. The calendar page turns at last. Snow on the valley. In a last pull-back to the painted
+   wide shot of the drive in, the No. 9 runs straight out past the junction at the Unlit Halt.
 
 **Epilogue:** every relit porch; the letters moving; Caitlyn writing to her sister; Everett's finished map; Silas filling
-in the empty grave; your spouse, if you married; Grandpa (proposed: he stays a few days, sits on the porch, and is gone
-one morning, his cup on the table, the tea still warm). Credits name Jaxon Charlton.
+in the empty grave; your spouse, if you married; Grandpa (approved): he stays a few days, sits on the porch, and is gone
+one morning, his cup on the table, the tea still warm. Credits name Jaxon Charlton.
 
 **Optional extras** change the epilogue, never the ending: every gift returned (each keepsake goes home in a short shot),
 more friends (more lamps in the ring, more faces in the epilogue), the train passengers you helped (they wave from the
@@ -454,7 +492,7 @@ last train out).
 |---|---|---|---|
 | **The Keeper** | finishing ch. 11 | At the post you take up the lamp instead. The town is safe for your lifetime; the kept stay kept. Last shot: years later, grey, you light the lamp in the window. The letter comes; you read it at the window and put it in the drawer | no |
 | **The Burning** | a full oil can, carried in | You set the corn alight. It can't take anything any more, and everything it kept burns with it, offscreen; nobody comes out. The soil goes grey; the road opens. From the lane you watch the porch lights go out one by one | yes |
-| **The Last Train** | Rook's ticket (ch. 9); chosen at Marrow Halt on Harvest Night instead of going to the field | You ride out at the Unlit Halt, as Grandma did. You are free; the valley goes on. In the morning there is a blank sheet on Coyle's board, the tape ready (implied only) | yes (the letter finds you) |
+| **The Last Train** | Rook's ticket (ch. 9); chosen at Marrow Halt on Harvest Night instead of going to the field | You ride out at the Unlit Halt, as Grandma did. You are free; the valley goes on. The last shot is Coyle's board with a blank sheet on it, the tape ready (implied only; never anyone we know) | yes (the letter finds you) |
 | **Taken** | walking into the corn without a light | You are kept. The last poster on the board is yours | no |
 
 ### 8.3 Into Part 2
@@ -516,14 +554,17 @@ Part 2 is untouched; this story only sets up what it already assumes:
 - Two answers per prompt (sincere or dry); real choices are rare and marked "this can't be undone".
 - Fades carry time; a short shake and a black flash for a shock; sound comes before picture for a scare.
 - Hold to skip. The skip lands you exactly where the scene would have, with what it would have given.
+- **Far views use a pull-back** (the approved map): the camera pulls back from play to a painted wide shot for a moment,
+  then returns. Only scenes 1, 2, 25, 36 and 39 use one. Everywhere else, far things are heard (the bell, the train's
+  whistle) or seen as light (lit windows), never as a skyline.
 
 Music cues are named for the audio work: **Valley** (warm day theme), **Wind** (no score), **Organ**, **Supper** (fiddle,
 warm), **Dread** (a low held pad), **Train** (rail rhythm), **Harvest** (the finale theme).
 
 | # | Scene | Ch | Trigger, place | Staging | Lines | Music |
 |---|---|---|---|---|---|---|
-| 1 | The last lamp | 0 | new game | Interior close-up on the hands and the lamp; exterior wide from the house: the lantern climbs and goes out; hold on the window | 0 | Wind, one low note |
-| 2 | The drive in | 1 | after the creator | Car on the rim road; tilt down to the valley postcard; the train on the viaduct far off; the funeral card on the seat | 0 | Valley |
+| 1 | The last lamp | 0 | new game | Interior close-up on the hands and the lamp; **pull-back** to a painted wide shot of the farm and the Acre: the lantern climbs and goes out; hold on the window | 0 | Wind, one low note |
+| 2 | The drive in | 1 | after the creator | Car at the rim's pull-off on Route 9; **pull-back** to the painted valley (the map's `postcard_rim`): the No. 9 on its viaduct far off; then down the road's ramp; the funeral card on the seat | 0 | Valley |
 | 3 | The funeral | 1 | reach the churchyard | Wide on the mourners round the grave, umbrellas; the coffin's bump; the crows turn as one (a single cut) | 8 | Organ (outside, faint) |
 | 4 | His chin | 1 | after the earth | Two-shot with Caitlyn; Everett pops in under his umbrella; her "Everett." with a cold look | 6 | Organ |
 | 5 | The wake | 1 | enter Coyle's | Establishing shot: the full store, lamps lit at noon; you walk in on talk that turns to you; Hale crosses the room | 3 + 1 per person | Valley (low) |
@@ -532,8 +573,8 @@ warm), **Dread** (a low held pad), **Train** (rail rhythm), **Harvest** (the fin
 | 8 | The road home | 1 | drive west | The county-line sign; the HOLLOW ACRE sign comes up ahead; the gate; the stall; Hollis's tow truck | 6 | Wind |
 | 9 | After the Harvest | 1-2 | Hollis, Caitlyn, Agnes | The same line three times; the third holds on Agnes's face | 3 | none |
 | 10 | Promise scenes (six) | 2 | first visit to each workplace | Establishing shot of the workplace; the person mid-task, shown in their trait; one line of instruction; you do it | 8-12 each | Valley |
-| 11 | The Harvest Supper | 2 | dusk on the 7th | Wide on the long tables; the chalk board close-up; the empty chair; the toast (every face turns to you); Ida walks off with the plate | 20 | Supper, dropping out at the toast |
-| 12 | Walking the Bounds | 2 | after the Supper | The town's lanterns along the lane; you at each stone; the empty post; it is closer each time you look back; the lanterns go out one by one | 6 | Dread |
+| 11 | The Harvest Supper | 2 | late afternoon on the 7th | Wide on the long tables; the chalk board close-up; the empty chair; the toast (every face turns to you); the children walked home; Ida walks off with the plate | 20 | Supper, dropping out at the toast |
+| 12 | Walking the Bounds | 2 | dusk, after the Supper | The grown-ups' lanterns along the lane; you at each stone; the empty post; it is closer each time you look back; the lanterns go out one by one | 6 | Dread |
 | 13 | The back door | 2 | dawn | Open the back door: it is there, in full; hard cut to noon, back on its post | 0 | none |
 | 14 | The keeping | 3 | Agnes's porch | Agnes fills your lantern without asking; Ruth's room through the door behind her | 12 | Valley (low) |
 | 15 | The face at the glass | 3 | the lamp runs dry | Full close-up of its face pressed to the window; the stare-down in play; dawn breaks behind it | 0 | Dread |
@@ -541,26 +582,26 @@ warm), **Dread** (a low held pad), **Train** (rail rhythm), **Harvest** (the fin
 | 17 | The Missing Board | 4 | Everett, the corkboard | Close-ups as he lifts notices: posters by year; the thirty empty years; his face | 10 | none |
 | 18 | A box of nothing | 4 | Silas, the churchyard | Silas leaning on his shovel by an open grave he dug "for later" | 8 | Wind |
 | 19 | Hale in the church | 4 | evening, the church | Empty pews; Hale at the altar rail, back to you; he turns; a pleading look; the vestry door locked behind him | 22 | Organ (one held chord) |
-| 20 | The 3 a.m. bell | 4 | night | You wake; the bell; from the window, the town's lights going out street by street; morning: the blank sheet | 0 | none |
+| 20 | The 3 a.m. bell | 4 | night | You wake to the bell, heard only (the tower can't be seen from the farm); a cut to Main Street: every porch lit, every curtain shut, a tall shadow passing between the pools of light and never into them; morning: the blank sheet | 0 | none |
 | 21 | Wickham welcome | 5 | over the bridge | The bridge's first crossing; three people waiting, each with one line (warm, wary, eager) | 12 | Valley (Wickham variation) |
 | 22 | Greyfield | 5 | the register | Interior; the register close-up; the escape is played | 6 | Dread |
 | 23 | The spire | 6 | lowering the lamp | Top-down on the lake; the lamp sinks; the drowned street lit for a moment; the reflection moves | 4 | Wind |
 | 24 | The bell under the water | 6 | rowing back | Nan stops rowing; the bell rings below; she rows faster | 3 | none |
-| 25 | The plateau | 7 | top of the falls stair | Reveal: the whole valley from the lookout; the post at the centre | 2 | Valley (big) |
+| 25 | The plateau | 7 | the Old Marrow lookout | **Pull-back** to the painted valley: the roads like a wheel round the Acre, the post at the centre, the ring on the rim | 2 | Valley (big) |
 | 26 | The Covenant | 7 | the stone in the fog | Fog rolling; the carving read line by line, close-up; something tall at the fog's edge | 6 | Dread |
 | 27 | The No. 9 comes | 8 | 2 a.m. at the halt | Train plan B9 (approach): the headlamp round the bend, the train huge, Rook steps down | 4 | Train |
 | 28 | Berth 197 | 9 | boarding | Rook's punch; the berth; E.H. scratched in the panel, close-up | 6 | Train |
 | 29 | The dead letters | 9 | the mail job | The sacks; Grandma's handwriting; Caitie-Lynn's | 4 | Valley (quiet) |
 | 30 | The Unlit Halt | 9 | night 4 | Horace walks off; the dead spur and one far lamp; the whistle | 2 | Dread |
 | 31 | Marrow Halt again | 9 | dawn, day 7 | The platform sign slides into the window; stepping down (B9) | 2 | Wind |
-| 32 | Everett's name | 10 | dusk, the store porch | Tobias in the road; Everett runs out; his shout; both inside; the door bolted | 6 | none, then Dread |
-| 33 | First light | 10 | dawn after the siege | From the store window: lamps coming up the street, the whole town | 4 | Harvest (first statement) |
+| 32 | The empty post | 10 | the store by day, after the train | Caitlyn's face when she sees you; Everett with his notebook open on the counter, turning the pages as he tells you what will happen; Tobias on the stairs; cut to the farm at dusk: the post empty | 10 | none, then Dread |
+| 33 | First light | 10 | before dawn at the farmhouse | From the farmhouse window: a line of lamps coming up the lane, the grown-ups of the town; Caitlyn's hand on the sill | 4 | Harvest (first statement) |
 | 34 | Her letters | 10 | after | Caitlyn at the till lamp; letters spread; she laughs, cries | 8 | Valley (piano) |
-| 35 | The town in the church | 11 | the meeting | Full pews; Hale at the front; one by one people stand (each a close-up); Ida; the vestry; the Book | 25 | Organ, then Harvest |
-| 36 | The ring of lamps | 12 | Harvest Night | Wide: the lamps going up round the field; you walk in; it at the post, still | 4 | Harvest |
-| 37 | The names | 12 | the reading | Each name: a close-up of whoever calls, then the person walking out into the light; Ruth to Agnes; Grandpa last | as many as the names | Harvest |
+| 35 | The town in the church | 11 | the meeting, at noon | Full pews; Hale at the front; Everett stands on his pew and says the posters' names; then one by one people stand (each a close-up); Ida; the vestry; the Book | 25 | Organ, then Harvest |
+| 36 | The ring of lamps | 12 | Harvest Night | **Pull-back** from above: the lamps going up round the field, beside Grandpa's rusted hooks; back down as you walk in; it at the post, still | 4 | Harvest |
+| 37 | The names | 12 | the reading | The first page in Everett's handwriting, close-up; each name: a close-up of whoever calls, then the person walking out into the light; Ruth to Agnes; Grandpa last. At dawn, Everett in Coyle's doorway saying names | as many as the names | Harvest |
 | 38 | Hollow is my name | 12 | after the names | The burlap sags; the straw blows out; the corn lies down in one wind; the lamps flare | 2 | Harvest (peak), then silence |
-| 39 | November | epilogue | morning | Frost, the calendar page, snow over the valley, the train going out; the epilogue shots | 0 | Valley (full) |
+| 39 | November | epilogue | morning | Frost, the calendar page; **pull-back** to the drive-in's painted wide shot under snow, the train going out past the Unlit Halt; the epilogue shots | 0 | Valley (full) |
 | 40 | The letter | Part 2 hook | weeks later | Today's `ending_story.js`: June, the letter, the goodbye, the car | as now | as now |
 
 ---
@@ -574,12 +615,13 @@ warm), **Dread** (a low held pad), **Train** (rail rhythm), **Harvest** (the fin
 | The Acre (the hill field) | seen day 1; walked ch. 2 | a low fence and the town's custom | Walking the Bounds | |
 | The woods behind the farm; the quarry | ch. 2-3 | none | | |
 | Black Lake's north shore | ch. 2 | none (the Lantern Dance is held there) | | |
-| **Wickham Crossing**, Greyfield Rest | ch. 4-5 | the bridge, out in the flood; Greyfield's chained gate | rebuild the bridge with Nell; Dr Ashby's key | a room at the Lantern Inn |
+| **Wickham Crossing**; the Fen and Greyfield Rest beyond it, east of the river | ch. 4-5 | the bridge, out in the flood; Greyfield's chained gate | rebuild the bridge with Nell; Dr Ashby's key | a room at the Lantern Inn |
 | **The drowned village** | ch. 6 | Nan won't row | mend her rope, fill her lamp | Nan's boathouse loft |
 | **Old Marrow** | ch. 7 | rockfall on the falls stair | mine through with Maud | Maud's quarry hut |
 | **The rim road, Marrow Halt** | ch. 8 | the Company gate | Dunn's key, after Act Three | |
 | **The No. 9** | ch. 9 | it never stops | a Company ticket | berth 197 |
-| **The Deep Corn** | ch. 12 (and one nightmare in ch. 4) | it is the Hollow's | Harvest Night | |
+| **The Deep Corn**: its edges | ch. 3 | it is the Hollow's: a few paces in, the corn turns you round | (the edge is walkable by day, with things to find) | |
+| **The Deep Corn**: all of it | ch. 12 (and one nightmare in ch. 4) | as above | Harvest Night | |
 | The county line | after the good ending | the loop | the name taken back | |
 
 The world map is Everett's map: hand-drawn, with his doodles over the places you haven't been. They are erased as you
@@ -598,11 +640,14 @@ as the places, so they come first.
    story). The window is on the side facing the hill.
 2. **The Acre's post can be seen from the farm lane** where it meets Route 9, so the scarecrow can face the road and then
    turn.
-3. **The rim line is on the skyline** from the farm and from the town square: the No. 9's lit windows pass at 2 a.m.,
-   and a viaduct is visible by day.
-4. **The church bell tower can be seen from the farm** (the 3 a.m. bell).
-5. **From the Old Marrow lookout** the whole valley lies below, with the Acre near the middle: the roads should read as
-   a wheel round it if the layout allows.
+3. **The No. 9 from the farm** (as approved with the map): heard every night at 2 a.m.; its lit windows seen from the
+   farm's north slope, where the ring passes over the Birches' ravine viaduct. Its whole line is seen only in the drive-in
+   pull-back.
+4. **The church bell from the farm** (as approved): heard, not seen. The 3 a.m. bell scene cuts to Main Street instead.
+5. **From the Old Marrow lookout** (as approved): a camera pull-back to a painted wide shot of the whole valley, with the
+   Acre near the middle and the roads reading as a wheel round it.
+
+The farm does not move (as approved). Sightlines 1, 2, 6 and 7 hold on one screen in the approved map.
 6. **From Coyle's back window** you can see toward the corn.
 7. **Black Lake's drowned spire** shows above the water from the shore, at least when the level is low.
 
@@ -610,17 +655,17 @@ as the places, so they come first.
 
 | Id | Place | District, biome | Must have | Chapters | Inside | Must / want |
 |---|---|---|---|---|---|---|
-| `farmhouse` | Grandpa's farmhouse | the farm | Front porch for 3-4 standing; the lamp window facing the Acre; stove; table; coat hook; bed; a loose floorboard | all | yes | must |
+| `farmhouse` | Grandpa's farmhouse | the farm | Front porch for 3-4 standing; the lamp window facing the Acre; stove; table; coat hook; bed; a loose floorboard. For the ch. 10 siege: windows on more than one side, each with shutters, and room for two people and a crate of oil | all, 10 | yes | must |
 | `farm_yard` | yard, shed, barn, well | the farm | Tool shed; hen barn with room for a dog; well; shipping box by the gate; mailbox at the lane end | 1 on | barn | must |
 | `farm_field` | your field | the farm | Tillable, big | all | | must |
 | `the_acre` | the Hollow's hill field | the farm, behind the house | A low rise, never ploughed; the post on its crown; a flat **share stone** at the foot of the post; 8 **boundary stones** round it; room for the town to stand round it with lamps | 2, 3, 12 | | must |
 | `bounds_path` | the boundary walk | round the Acre | A path linking the 8 stones; the lane alongside for watching townsfolk | 2 | | must |
-| `deep_corn` | the Deep Corn | beyond the Acre | Corn nobody plants: vast, tall, maze-like, touching the Acre on one side; lamp hooks along its edge in ch. 12 | 12 | | must |
+| `deep_corn` | the Deep Corn | wrapping the Acre's east side | Corn nobody plants: vast, tall, maze-like. Its **edges walkable** from ch. 3 (a few paces in, it turns you round), with finds: Grandpa's coat on the edge fence, a row of rusted lamp hooks, the old crop-watch platform. All of it on Harvest Night | 3, 4, 12 | | must |
 | `farm_lane` | the lane, sign and gate | the farm | The HOLLOW ACRE sign; your gate, where the loop ends | 1 | | must |
 | `church` | the church on Church Hill | town | Pews for the whole town; altar rail; organ; bell tower; a **vestry** with a locked cabinet | 1, 4, 11 | yes | must |
 | `churchyard` | the churchyard | town | Grandpa's grave with room for about 25 mourners; a stone wall for crows; Silas's shed; graves dug ahead | 1, 4 | shed | must |
-| `coyle_store` | Coyle's General Store | town, main street | Counter and till; shelves; the **corkboard** by the door; a **back window** toward the corn; a porch with a light; many windows and lamps (the ch. 10 siege); room for about 12 at the wake | 1, 4, 10 | yes | must |
-| `coyle_home` | the Coyles' rooms | above or behind the store | Where Caitlyn, Tobias and Everett live; part of the siege | 10 | yes | must |
+| `coyle_store` | Coyle's General Store | town, main street | Counter and till; shelves; the **corkboard** by the door; a **back window** toward the corn; a porch with a light; room for about 12 at the wake; a counter Everett can stand on (ch. 10) | 1, 4, 10, 12 | yes | must |
+| `coyle_home` | the Coyles' rooms | above or behind the store | Where Caitlyn, Tobias and Everett live; a stair for Tobias to sit on | 10 | yes | must |
 | `square` | the town square | town | Long tables for the whole town (the Supper); a chalk seating board; strings of lamps; the festivals | 2 | | must |
 | `garage` | Pruitt's Garage | town, Route 9 | Pump, workbench, car bay, tow truck | 1, 2 | yes | must |
 | `agnes_house` | Agnes's house | town, west end | A porch with a light always on; through the door, a child's room kept as it was | 1, 3 | yes | must |
@@ -635,20 +680,24 @@ as the places, so they come first.
 | `route9_w` | Route 9 West | the west road | The Pine Rest Motel's sign; the county-line sign; the place the road turns back on itself | 1 | | must |
 | `bridge` | the Wickham bridge | the river | Broken at first, then rebuilt (two states) | 4, 5 | | must |
 | `wickham` | Wickham Crossing | across the river | The Lantern Inn (a room for you); Dr Ashby's surgery; Wickham Chapel with its bell; lamps lit on every post all night; a noticeboard | 5 | inn, surgery, chapel | must |
-| `greyfield` | Greyfield Rest | past Wickham, in the fen edge | The Company's rest home for "travellers" (adults only): a chained gate, an office with a register, a way out through the cellar | 5 | yes (an escape) | must |
-| `black_lake` | Black Lake and the dam | the reservoir | The Company dam; the north shore (the Lantern Dance); Nan's ferry house with a loft; the ferry | 2, 6 | ferry house | must |
+| `fen` | the Fen | east of the river, past Wickham | The boardwalk out to Greyfield (one stretch broken), the cutter's hut | 5 | | must (the way to Greyfield) |
+| `greyfield` | Greyfield Rest | east of the river, at the Fen's edge | The Company's rest home for "travellers" (adults only): a chained gate, an office with a register, a way out through the cellar | 5 | yes (an escape) | must |
+| `black_lake` | Black Lake and the dam (one place with the drowned village, as approved) | the reservoir | The Company dam; the north shore (the Lantern Dance); Nan's ferry house with a loft; the ferry | 2, 6 | ferry house | must |
 | `drowned` | the drowned village | under the lake | The street and church under water, seen from above; the spire above the surface | 6 | | must |
 | `falls_stair` | the falls stair | the escarpment | The river falling off the plateau; a stair beside it, blocked by rockfall at first | 7 | | must |
 | `quarry` | Thorne's quarry | below the plateau | Maud's hut; the mining | 3, 7 | hut | must |
 | `old_marrow` | Old Marrow | the plateau | Nine house footings; Josiah Hollow's hearthstone; **the Covenant stone**; fog banks; the **lookout** | 7 | | must |
 | `rim_road` | the rim road | up to the rim | The Company gate | 8 | | must |
 | `marrow_halt` | Marrow Halt | the rim | Station house, platform, signal box; the rim woods round it | 8, 9, Last Train ending | yes | must |
-| `rim_line` | the rim line | round the valley | The rails round the rim; a viaduct visible from the farm | 1, 8 | | must |
+| `rim_line` | the rim line (the ring) | on top of the rim, all round | The rails round the rim; the viaduct over the Birches' ravine on the farm's north slope, where its lit windows can be seen | 1, 8 | | must |
+| `unlit_halt` | the Unlit Halt | the rim, south-east, on a dead spur | A platform off the ring, one far lamp down the spur | 9, Last Train ending | | must |
 | `orchard` | Quill Orchard | town edge | The Pumpkin Weigh-in, if the fair moves there | | | want |
 | `pine_rest` | the Pine Rest Motel | Route 9 West | A landmark on the loop drive (Room 6 is free for a side story) | 1 | | want |
 
 The far places of the old plan (Charrow, Gloamwater, Ninefathom) are no longer needed. The No. 9 is its own world, as in
-the train plan; the story adds only **the Unlit Halt**: a platform off the ring with a dead spur running into the dark.
+the train plan; the story adds only **the Unlit Halt** (above). The approved map's optional wilds (the Weeping Birches,
+the Pine heights, the Rot and the Sink, the Low Fields) are free for side stories and for the owners of the Hollow's
+gifts.
 
 ---
 
@@ -657,7 +706,10 @@ the train plan; the story adds only **the Unlit Halt**: a platform off the ring 
 - **No child is ever shown hurt, and no child is taken during play.** The children the valley gave were taken in the
   past, offscreen, and are only implied: the posters, Ruth's room, an empty chair. When they come home in the good ending
   they are unhurt, and shown only as homecomings.
-- **Everett and Tobias in ch. 10:** inside, in the light, never touched; the Hollow never gets in. Scared, brave and safe.
+- **Everett is never in danger** (the owner's ruling): never threatened, hurt or touched, never near the Hollow, never
+  outdoors after dark in the story. The same holds for Tobias and every child. In ch. 10 the danger is at the farmhouse;
+  the boys are at the store with Ida, in the light. On Harvest Night every child is indoors, in the light. The Supper's
+  children are walked home before dusk.
 - **No child rides the No. 9; Greyfield held adults only.** Nothing tied to children gets gore, at any gore level.
 - **Gore** (by the gore setting) only on adults: at Greyfield, on the train, in The Burning's aftermath (offscreen).
 - **Nothing sexual.** Romance is as today.
@@ -666,15 +718,19 @@ the train plan; the story adds only **the Unlit Halt**: a platform off the ring 
 
 ---
 
-## 14. Questions for the owner
+## 14. Questions for the owner: ANSWERED (owner, Dec 6)
 
-1. **The new start:** a funeral, you drive in, no crash (the car is fine; the road loops). OK?
-2. **The family name Hollow:** Grandpa Elias Hollow, Grandma Eleanor Hollow, and the creature named after the family. It
-   fits Part 2's Eleanor Hollow and the Hollow Mining Company. OK?
-3. **Everett's big night** (ch. 10): he says his own name to protect Tobias, and the store is besieged until dawn. He is
-   never hurt or touched. OK, or should Everett never be in danger at all?
-4. **The No. 9 as a ring** round the valley with the Unlit Halt, instead of trips to far towns. OK?
-5. **Tuck,** Grandpa's dog, who growls when the Hollow is near. Add him?
-6. **The endless October,** where each Harvest Eve before the end costs the Keeper a little. OK?
-7. **Greyfield** becomes the Company's rest home for adult strangers instead of a children's home. OK?
-8. **Grandpa in the epilogue:** he stays a few days on the porch, then is gone one morning. Or is he gone at once?
+| # | Question | Answer |
+|---|---|---|
+| 1 | The new start: a funeral, you drive in, no crash (the car is fine; the road loops) | **Approved** |
+| 2 | The family name Hollow (Elias, Eleanor, and the creature named after the family) | **Approved** |
+| 3 | Everett's big night in ch. 10 | **Everett is never in danger.** Ch. 10 is rewritten: the Long Night is at the farmhouse, held by you and Caitlyn; Everett works out what will happen, tells you what to do, looks after Tobias at the store with Ida, and tells the grown-ups how to come up the lane with lamps. He also stands first in the church at noon (ch. 11) and is at the store on Harvest Night (ch. 12). Checked through every chapter, scene, ending and rule (§13) |
+| 4 | The No. 9 as a ring round the valley with the Unlit Halt | **Approved** |
+| 5 | Tuck, Grandpa's dog | **Approved** |
+| 6 | The endless October, with a small Keeper's cost each Harvest Eve | **Approved** |
+| 7 | Greyfield as the Company's rest home for adult strangers | **Approved** |
+| 8 | Grandpa in the epilogue | **Approved:** he stays a few days on the porch, then is gone one morning |
+
+**Also approved with the world map (W1 v3):** far views by camera pull-backs and by light and sound (§10, §12.1); the
+farm does not move; the Deep Corn's edges are walkable with finds before ch. 12 (ch. 3, §11, §12.2); the Fen and
+Greyfield are east of the river; Black Lake and the drowned village are one place.

@@ -1,5 +1,16 @@
 # W1 v3: the valley (vast, alive, every district its own)
 
+**APPROVED (owner, Dec 6)** as the layout to build, in its turn (P4 of the approved order), not now. The flags in §6 are
+answered:
+1. Far sightlines by **(a)** camera pull-back moments (the cold open, the drive in, the lookout; the approved story also
+   uses one for Harvest Night's ring and the November epilogue) **and (b)** light and sound (the 3 a.m. bell heard; the
+   No. 9 heard, and its lit windows seen where the ring runs near the farm's north slope). The farm does not move.
+2. The Deep Corn's edges are walkable with things to find before ch. 12; the corn turns you back after a few paces.
+3. The Fen and Greyfield move east of the river.
+4. Black Lake becomes the reservoir over the drowned village (one place).
+
+The story bible it was built round (`docs/STORY_V2.md`) is approved too, and now carries these answers.
+
 **Why v3.** The owner rejected v2: "I think it doesn't really capture the uniqueness, aliveness, terrain and vast open world
 need and beauty as Sun Haven." The brief for v3:
 - vast, not small;
