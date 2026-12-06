@@ -136,8 +136,8 @@ def frames(body):
 def pitch_ref(body):
     """per facing and pitch, the first frame with it (the idle's first for the level head)"""
     fr = frames(body); ref = {}
-    for (c, fac, i), F in fr.items():
-        ref.setdefault((fac, F.pitch), F)
+    for (c, fac, i), F in sorted(fr.items(), key=lambda kv: kv[0][0] == 'hurt'):   # (the hurt's raised brows last: drawn into a
+        ref.setdefault((fac, F.pitch), F)                                          # sprite they marked a fringe on other clips)
     for fac in FACINGS: ref[(fac, 0.0)] = fr[('idle', fac, 0)]
     return ref
 
@@ -198,6 +198,8 @@ def drift(style, body, clips=DRIFT_CLIPS, plant=None):
         if key not in first: first[key] = (a, o); continue
         a0, o0 = first[key]; dx, dy = int(o[0] - o0[0]), int(o[1] - o0[1])
         b = np.roll(np.roll(a0, dy, 0), dx, 1); both = (a[..., 3] > 0) & (b[..., 3] > 0)
+        from scipy import ndimage as ndi   # (over the interior: where a part in front cuts the layer, the lone-pixel clean-up
+        both &= ndi.binary_erosion(both, structure=np.ones((3, 3), bool))   # recolours an edge pixel, and that is the cut, not drift)
         n = int((both & (a[..., :3] != b[..., :3]).any(-1)).sum())
         if n: bad.append(f'{c} {fac}{i}: {n} px'); worst = max(worst, n)
     return worst, bad
@@ -214,6 +216,8 @@ def fit(style, body, clips=DRIFT_CLIPS):
         a = layer(style, body, F)
         G = S.build(body, fac, (c, i), 'base_' + body, None)
         hp = hair_parts(G, style); full = rend(G, [p for p in G.parts if p.name not in S.TOOL_PARTS])
+        st0 = G.stamps; G.stamps = []; bare = rend(G, [p for p in G.parts if p.name not in S.TOOL_PARTS]); G.stamps = st0
+        marks = (full != bare).any(-1)   # (the face's marks: the per-frame drawing paints them over the hair, the game under it)
         top = np.full((H, W), -1)
         for j in sorted(range(len(G.parts)), key=lambda j: G.parts[j].z):
             if G.parts[j].name not in S.TOOL_PARTS: top[G.parts[j].mask] = j
@@ -225,10 +229,167 @@ def fit(style, body, clips=DRIFT_CLIPS):
         lum = lambda q: q[..., 0] * 0.299 + q[..., 1] * 0.587 + q[..., 2] * 0.114
         rim = (lum(full) < 45) & ((comp[..., 3] == 0) | (lum(comp) < 45))   # (the bold outline's doubling follows the pixels beside it)
         inner = (PX > 5) & (PX < W - 5)   # (near the frame's border the outline is the canvas's: see edge())
-        n = int((own & clear & ~rim & inner & ((comp[..., :3] != full[..., :3]).any(-1) | (comp[..., 3] == 0))).sum())
+        n = int((own & clear & ~rim & ~marks & inner & ((comp[..., :3] != full[..., :3]).any(-1) | (comp[..., 3] == 0))).sum())
         worst = max(worst, n)
         if n > FIT_TOL: bad.append(f'{c} {fac}{i}: {n} px')
     return worst, bad
+
+TOOL_CLIPS = ('axe', 'pick', 'hoe', 'can', 'rod', 'strike')
+_TF = {}
+def tool_frames(body):
+    """per tool frame (bald, as the game stacks it): the tool's pixels on top (its front part facing S, W and E; its back part,
+    behind the player, facing N), the player's pixels without the tool, and the bald head and ears"""
+    if body in _TF: return _TF[body]
+    out = {}
+    for c in TOOL_CLIPS:
+        if c == 'strike': S.WEAPON[0] = 'club'
+        for fac in FACINGS:
+            for i in range(pl2x.CLIPS[c]['n']):
+                G = S.build(body, fac, (c, i), 'base_' + body, None); im = np.array(S.draw(body, fac, (c, i), 'base_' + body, None, G))
+                tp = pl2x.tool_pixels(G, im); hd = np.zeros((H, W), bool)
+                for p in G.parts:
+                    if p.name in KIND: hd |= p.mask
+                out[(c, fac, i)] = dict(tool=tp, player=(im[..., 3] > 0) & ~tp, head=hd)
+    _TF[body] = out
+    return out
+
+def hair_mask(sp, F, ends=None):
+    """the pixels of a pasted layer that are hair (not the forehead's shadow on the skin)"""
+    q = dict(sp); rgba = sp['rgba'].copy(); rgba[sp['kind'] != 0] = 0; q['rgba'] = rgba
+    return paste(q, F, F.zk, ends)[..., 3] > 0
+
+def _runs(line):
+    """(start, end) of each run of True in a 1-D bool array"""
+    d = np.diff(np.concatenate([[0], line.astype(int), [0]])); return list(zip(np.nonzero(d == 1)[0], np.nonzero(d == -1)[0] - 1))
+
+def meet_kind(front, back, hidden, win):
+    """how a tool and the hair meet in one place (win: the pixels round it): 'cross' (the part behind shows on two opposite
+    sides of the part in front, on 2+ scanlines), 'behind' (it leaves the front part's edge across it, the front part running
+    2+ px past it on both sides, and it shows 4+ px out from that edge), else 'kiss'"""
+    vis = back & ~front; O = hidden & win
+    if not O.any(): return 'kiss'
+    lab = lambda y, x: 'B' if 0 <= y < H and 0 <= x < W and vis[y, x] else 'F' if 0 <= y < H and 0 <= x < W and front[y, x] else '0'
+    crossed, exits, encl = {'r': 0, 'c': 0}, {'r': 0, 'c': 0}, {'r': [], 'c': []}
+    for ax in ('r', 'c'):
+        idx = sorted(set(np.nonzero(O)[0 if ax == 'r' else 1]))
+        for k in idx:
+            line = O[k] if ax == 'r' else O[:, k]
+            for a, b in _runs(line):
+                pt = (lambda t: (k, t)) if ax == 'r' else (lambda t: (t, k))
+                L, R = lab(*pt(a - 1)), lab(*pt(b + 1))
+                if L == 'B' and R == 'B': crossed[ax] += 1
+                elif 'B' in (L, R):
+                    t, step = (a - 1, -1) if L == 'B' else (b + 1, 1); n = 0
+                    while 0 <= t < (W if ax == 'r' else H) and vis[pt(t)]: n += 1; t += step
+                    if n >= 4: exits[ax] += 1
+                def shut(kk):   # (the line kk: the front 2 px past both ends of the run)
+                    q = (lambda t: (kk, t)) if ax == 'r' else (lambda t: (t, kk))
+                    return all(lab(*q(a - j)) == 'F' for j in (1, 2)) and all(lab(*q(b + j)) == 'F' for j in (1, 2))
+                encl[ax].append(any(shut(k + d) for d in (-2, -1, 0, 1, 2)))   # (a round head's top widens a row or two on)
+    if crossed['r'] >= 2 or crossed['c'] >= 2: return 'cross'
+    for ax, other in (('r', 'c'), ('c', 'r')):   # (leaving across rows needs the columns through it enclosed, and the other way)
+        if exits[ax] >= 2 and sum(encl[other]) >= 2 and np.mean(encl[other]) >= 0.5: return 'behind'   # (the round head's top row
+        # may be narrower than the tool leaving it)
+    return 'kiss'
+
+FEATURE = 4   # px past the bald head's outline from which hair is a crown feature (a crest, spikes, a flick, a knot, a bun, the afro's
+# mass): the tool must cross it or keep 2 px off it. Nearer, it is the head's own volume (every cut's crown), which the tool met as it met
+# the round-1 sample's hair the tool rounds were judged on
+MEET_DBG = None   # (a list: meet_frame adds each place it judged, (mask, kind), for the debug views)
+def meet_frame(fac, tool, player, head, hm):
+    """one frame's meetings of the tool and the hair's crown features (hair FEATURE+ px past the bald outline), as the game stacks
+    them: [(px, kind)]. An overlap is judged as a whole: a crossing (the part behind showing on two opposite sides of the part in
+    front), the part behind leaving the front's broad edge, or wholly hidden; else a kiss. Apart from overlaps, 1 px of
+    anything between the two, or the two touching edge to edge, is a near miss"""
+    from scipy import ndimage as ndi
+    K8 = np.ones((3, 3), bool)
+    ext = tall = hm & ~ndi.binary_dilation(head, structure=K8, iterations=FEATURE)
+    if not ext.any() or not tool.any(): return []
+    if fac == 'N': front, back = hm | player, tool
+    else: front, back = tool, hm
+    hidden = back & front; vis = back & ~front; out = []
+    near = lambda m, k=2: ndi.binary_dilation(m, structure=K8, iterations=k)
+    O = hidden & near(tall, 1)
+    if fac != 'N':   # (the tool in front: the hair under it judged whole, the part of it that stands past the head with the rest)
+        lab0, k0 = ndi.label(hidden, structure=K8); keep = set(np.unique(lab0[O])) - {0}; O = np.isin(lab0, list(keep))
+    lab, k = ndi.label(O, structure=K8); used = np.zeros((H, W), bool)
+    for j in range(1, k + 1):
+        comp = lab == j
+        if comp.sum() < 2: continue
+        kind = meet_kind(front, back, comp, np.ones((H, W), bool)); used |= near(comp, 2)
+        if fac != 'N' and (ndi.binary_dilation(comp, structure=K8) & vis & tall).sum() < 2: kind = 'hidden'   # (the feature wholly behind
+        # the tool: nothing of it meets the tool's edge)
+        if MEET_DBG is not None: MEET_DBG.append((comp, kind))
+        if kind == 'kiss': out.append((int(comp.sum()), 'kiss'))
+    # near misses and tangents, away from any overlap (where the part behind leaves from under the part in front, its corner with
+    # the front's edge is no gap): a 1 px gap of anything but the two between them, or the two touching edge to edge
+    hid = near(hidden, 2); bg = ~front & ~back; n1 = lambda m: ndi.binary_dilation(m, structure=K8)
+    c4 = np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], bool)
+    miss = ((bg & n1(vis) & n1(front)) | (vis & ndi.binary_dilation(front, structure=c4))) & n1(ext) & ~hid
+    lab, k = ndi.label(n1(miss), structure=K8)
+    for j in range(1, k + 1):
+        comp = (lab == j) & miss
+        if comp.sum() >= 2:
+            out.append((int(comp.sum()), 'miss'))
+            if MEET_DBG is not None: MEET_DBG.append((comp, 'miss'))
+    return out
+
+def meet(style, body, clips=TOOL_CLIPS):
+    """the tool and the hair standing past the bald head's outline (a crest, spikes, volume), as the game stacks them, in every
+    frame of the tool clips, all facings: where they overlap it must be a crossing (the part behind showing on two opposite sides
+    of the part in front) or the part behind leaving a broad edge of it, never a kiss (a tool resting on a hair tip, or running
+    along a hair edge with the part behind on one side); where they don't, 2+ px of background between them:
+    (frames checked, [frames with a kiss or a near miss: px])"""
+    fr = frames(body); tf = tool_frames(body); ref = pitch_ref(body); bad = []; n = 0
+    for (c, fac, i), t in tf.items():
+        if c not in clips: continue
+        F = fr[(c, fac, i)]; sp = sprite(style, body, ref[(fac, F.pitch)], F.lag[:2])
+        hm = hair_mask(sp, F, ends_of(style, sp, F, prev_of(body, c, fac, i))); n += 1
+        got = meet_frame(fac, t['tool'], t['player'], t['head'], hm)
+        if got: bad.append(f'{c} {fac}{i}: ' + ', '.join(f'{k} {px} px' for px, k in got))
+    return n, bad
+
+def sil(style, body, fac):
+    """the style's hair at 1x on the idle (each 2x2 block hair where 2+ of its pixels are), the bald head and ears at 1x"""
+    F = pitch_ref(body)[(fac, 0.0)]; sp = sprite(style, body, F)
+    hm = (sp['rgba'][..., 3] > 0) & (sp['kind'] == 0)
+    hd = np.zeros((H, W), bool)
+    G = S.build(body, fac, ('idle', 0), 'base_' + body, None)
+    for p in G.parts:
+        if p.name in KIND: hd |= p.mask
+    one = lambda m: m[:H // 2 * 2, :W // 2 * 2].reshape(H // 2, 2, W // 2, 2).sum((1, 3)) >= 2
+    return one(hm), one(hd)
+
+IOU_MAX = 0.85   # two styles' 1x hair silhouettes in one facing may share at most this much (intersection over union)
+def iou_table(styles, bodies=('m', 'f')):
+    """every pair of styles, in every facing and body: the 1x hair silhouettes' IoU. -> {(a, b): {(body, fac): iou}}"""
+    S1 = {(st, b, f): sil(st, b, f)[0] for st in styles for b in bodies for f in FACINGS}
+    out = {}
+    for x in range(len(styles)):
+        for y in range(x + 1, len(styles)):
+            a, b_ = styles[x], styles[y]; out[(a, b_)] = {}
+            for bd in bodies:
+                for f in FACINGS:
+                    p, q = S1[(a, bd, f)], S1[(b_, bd, f)]; u = (p | q).sum()
+                    out[(a, b_)][(bd, f)] = float((p & q).sum() / u) if u else 1.0
+    return out
+
+def sil_sheet(styles, bodies=('m', 'f'), z=4):
+    """the greyscale 1x silhouettes side by side per facing (the hair dark, the bald head light), each body, with the worst IoU
+    against any other style under each"""
+    t = iou_table(styles, bodies); cw, ch = 34, 34
+    im = Image.new('RGB', ((len(styles) + 1) * cw, len(bodies) * 4 * (ch + 8) + 12), (128, 128, 128)); d = ImageDraw.Draw(im)
+    for bi, bd in enumerate(bodies):
+        for k, f in enumerate(FACINGS):
+            y0 = 12 + (bi * 4 + k) * (ch + 8); d.text((2, y0 + 10), f'{bd}{f}', fill=(255, 255, 255))
+            for j, st in enumerate(styles):
+                hm, hd = sil(st, bd, f); a = np.full(hm.shape + (3,), 128, np.uint8); a[hd] = (205, 205, 205); a[hm] = (40, 40, 40)
+                im.paste(Image.fromarray(a[9:9 + ch, 7:7 + cw], 'RGB'), (cw * (j + 1), y0))
+                w = max(v[(bd, f)] for (a_, b_), v in t.items() if st in (a_, b_))
+                d.text((cw * (j + 1) + 4, y0 + ch - 1), f'{w:.2f}', fill=(255, 220, 120) if w > IOU_MAX else (230, 230, 230))
+    im = im.resize((im.width * z, im.height * z), Image.NEAREST); d = ImageDraw.Draw(im)
+    for j, st in enumerate(styles): d.text((cw * (j + 1) * z + 4, 2), st, fill=(255, 255, 255))
+    return im
 
 def edge(style, body):
     """hair cut by the body frame's sides (96 px wide): the frames whose hair touches the frame's left or right column"""
@@ -259,6 +420,9 @@ def figure(style, body, c, fac, i, outfit=None, dye=None):
     a = paste(sp, G, zmap(G), ends_of(style, sp, F, prev_of(body, c, fac, i)))
     if dye: a = dyed(a, dye)
     out = Image.fromarray(im, 'RGBA'); out.alpha_composite(Image.fromarray(a, 'RGBA'))
+    if fac != 'N' and any(p.name in S.TOOL_PARTS for p in G.parts):   # (as the game stacks them: the tool's back part, the player
+        # with the hair, the tool's front part; facing S, W or E the tool's pixels are its front part, over the hair)
+        tp = pl2x.tool_pixels(G, im); o = np.array(out); o[tp] = im[tp]; out = Image.fromarray(o, 'RGBA')
     return out
 
 def label(im, t, xy, col=(236, 230, 210, 255)): ImageDraw.Draw(im).text(xy, t, fill=col)
@@ -309,12 +473,47 @@ def main(styles, judge=None):
                 lines.append(f'{"PASS" if not eb else "FAIL"} hair-in-frame {st} {body}: ' + (f'{len(eb)} frame(s) with hair on the frame\'s side ({", ".join(eb[:4])})' if eb else 'no frame cuts it at its sides'))
                 wp, _ = drift(st, body, plant=('walk', 'S', 2, 1))   # (LESSONS P1 b1: prove the line can fail)
                 lines.append(f'{"PASS" if wp > 0 else "FAIL"} hair-drift-can-fail {st} {body}: a planted 1 px shift on walk S2 measures {wp} px (want 1+)')
+                nm, bm = meet(st, body)
+                lines.append(f'{"PASS" if not bm else "FAIL"} tool-meets-hair {st} {body}: ' + (f'{len(bm)} of {nm} tool frames with a kiss ({", ".join(bm[:4])})' if bm else
+                             f'{nm} tool frames ({", ".join(TOOL_CLIPS)}), all facings: where a tool meets a crown feature (hair {FEATURE + 1}+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap'))
+        if judge:
+            ok, info = meet_selftest()
+            lines.append(f'{"PASS" if ok else "FAIL"} tool-meets-hair-can-fail: drawn cases read {info} (want kiss, cross, behind, kiss)')
         if judge:
             os.makedirs(judge, exist_ok=True)
             style_sheet(st, lines).save(os.path.join(judge, f'hair_{st}.png'))
             with open(os.path.join(judge, f'hair_{st}_check.txt'), 'w') as f: f.write('\n'.join(lines) + '\n')
         print(st, 'done', lines, flush=True)
 
+def meet_selftest():
+    """the tool-meets-hair reading on four drawn cases: a tool head over a crest as wide as it, resting on its tip (kiss); the crest
+    narrowed so the tool shows either side (cross); the tool leaving a broad round edge (behind); a tool 1 px off a hair edge (kiss)"""
+    def case(cx0, cx1, broad=False, gap=False):
+        tool = np.zeros((H, W), bool); tool[10:30, 40:50] = True   # (behind, facing N: the hair in front)
+        hair = np.zeros((H, W), bool)
+        if broad: hair[26:40, 30:60] = True
+        elif gap: hair[31:40, cx0:cx1] = True
+        else: hair[24:40, cx0:cx1] = True
+        front, back = hair, tool; hidden = back & front
+        win = np.zeros((H, W), bool); win[4:46, 24:66] = True
+        return meet_kind(front, back, hidden, win) if not gap else ('kiss' if not hidden.any() else meet_kind(front, back, hidden, win))
+    got = [case(40, 50), case(43, 47), case(0, 0, broad=True), case(40, 50, gap=True)]
+    return got == ['kiss', 'cross', 'behind', 'kiss'], ', '.join(got)
+
+def iou_report(styles, judge):
+    """the batch's silhouettes: the greyscale sheet and every pair's worst IoU against IOU_MAX"""
+    setup(); t = iou_table(styles); lines = []
+    worst = sorted(((max(v.values()), a, b, max(v, key=v.get)) for (a, b), v in t.items()), reverse=True)
+    bad = [x for x in worst if x[0] > IOU_MAX]
+    lines.append(f'{"PASS" if not bad else "FAIL"} hair-silhouettes: {len(worst)} pairs x 8 (both bodies, S W N E), the 1x hair silhouettes\' IoU at most '
+                 f'{worst[0][0]:.2f} ({worst[0][1]}-{worst[0][2]}, {worst[0][3][0]} {worst[0][3][1]}; want {IOU_MAX} or less)' + (f'; over it: ' + ', '.join(f'{a}-{b} {w:.2f}' for w, a, b, _ in bad[:6]) if bad else ''))
+    lines += [f'  {w:.2f} {a}-{b} ({k[0]} {k[1]})' for w, a, b, k in worst[:12]]
+    os.makedirs(judge, exist_ok=True)
+    sil_sheet(styles).save(os.path.join(judge, 'silhouettes.png'), optimize=True)
+    with open(os.path.join(judge, 'silhouettes.txt'), 'w') as f: f.write('\n'.join(lines) + '\n')
+    print('\n'.join(lines), flush=True)
+
 if __name__ == '__main__':
     a = sys.argv[1]; styles = BATCHES[a] if a in BATCHES else a.split(',')
-    main(styles, sys.argv[3] if len(sys.argv) > 3 and sys.argv[2] == 'judge' else None)
+    if len(sys.argv) > 3 and sys.argv[2] == 'iou': iou_report(styles, sys.argv[3])
+    else: main(styles, sys.argv[3] if len(sys.argv) > 3 and sys.argv[2] == 'judge' else None)

@@ -886,10 +886,19 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
 ### 10.6b The hair layers (P1 step 5)
 
 - **The styles.** Every hairstyle the character maker offers (src/custom.js `LOOK_OPTS.style`, 26 and bald) is a function
-  in `tools/art2x/hairs2.py`, registered in style2x's `HAIRS` and drawn on the style-2 heads with round 1's lock machinery
-  (`HC`, `hmass`; hair2x's locks, tips and the clipped hair's strokes, those locked to the head both ways). Both bodies
-  wear every style (the game's styles are unisex), fitted to each head. They go in batches of 8-10, the simplest first:
-  `hairs2.BATCHES`.
+  in `tools/art2x/hairs2.py`, registered in style2x's `HAIRS` and drawn on the style-2 heads. Both bodies wear every style
+  (the game's styles are unisex), fitted to each head; her close cuts get a softer temple line and nape (`soft`: a wisp in
+  front of each ear, two at the nape). They go in batches of 8-10, the simplest first: `hairs2.BATCHES`.
+- **How a style is drawn** (b1 round 2). Its mass is a silhouette of its own in every facing (each style's back too), cut
+  into a few big clumps along hand-placed seams (`split`), the ends ragged where they hang free (`tips`). Each clump is
+  shaded over the head's volume, and where it lies on the one before it a dark crease runs toward its end, the roots
+  merging (`put`; cut all the way to one point they read as a melon's ribs). The under-layer, the lower ends, is a step
+  darker in every facing. The hair's own light stops at the light step: the highlight step is the shine's alone, one crisp
+  crescent band (`arc`, or `ray` along the comb lines for the slick), a px in from each clump's edges. Clipped sides are
+  short dark strokes; a fade (`fade`) goes two steps darker down the back, dithered (no ring), then into the skin in an
+  ordered dither; shaved skin is the skin with dark specks (`specks`). The shell's thickness is measured in the head's own
+  rows (`HC.shell`), so a tipped head's brow keeps its thin layer, and a fringe's free tips can hang (`hang`). Side on,
+  the hair keeps 2 px off the axe's and pick's lead path past the brow (`KEEP_W`).
 - **Locked to the head** (`tools/art2x/hair2v.py`; LESSONS 1b). Each style is drawn ONCE per body, facing, head pitch and
   follow-through lag, on the head of the first frame with that pitch, with the head and ears under it, so its contour and
   its shadow on the forehead come out right. The sprite is every pixel that differs from the bare head, plus every pixel the
@@ -910,8 +919,17 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   game does it (the bald frame, the layer over it) against the same frame drawn with the style on by itself, over the hair
   where nothing else covers it, at most 4 px (the head's own outline or a brow stamp moving an edge pixel; it caught a fin
   split on the screen's columns); `hair-in-frame`, no hair on the body frame's sides (on the reach's third frame the head
-  comes within 6 px of the side, so a front may jut 4 px at most). The judge sheet per style: both bodies, S W N E, the
-  idle, a walk and a run frame, the axe's wind-up and hit, and sit; then five dyes on the idle.
+  comes within 6 px of the side, so a front may jut 4 px at most); `tool-meets-hair`, in every frame of the tool clips, all
+  facings, as the game stacks them (the tool's front part over the hair facing S, W and E, its back part behind it facing
+  N): where a tool meets a crown feature (hair 5+ px past the bald outline: a crest, spikes, a flick, a knot, a bun), they
+  cross (the part behind shows on two opposite sides of the part in front), the part behind leaves the front's broad edge,
+  or the feature is wholly hidden; never a kiss (a tool resting on a tip, or running along an edge with the part behind on
+  one side) and never a 1 px gap. The tool swings are locked, so the hair makes way: the mohawk's crest is narrow seen
+  front and back, spiky's tufts from behind clear the overhead tools but one tall one they cross. `tool-meets-hair-can-fail`
+  reads four drawn cases. Per batch (`python3 hair2v.py b1 iou DIR`): `hair-silhouettes`, every pair of styles' 1x hair
+  silhouettes in every facing and body, IoU at most 0.85, with the greyscale sheet. The judge sheet per style: both
+  bodies, S W N E, the idle, a walk and a run frame, the axe's wind-up and hit, and sit, stacked as the game stacks them;
+  then five dyes on the idle.
 
 ### 10.7 Checks and judge sheets
 
