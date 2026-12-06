@@ -39,11 +39,20 @@ const measure = () => {
   let n; while ((n = walker.nextNode())) { const t = n.textContent.trim(); if (!t) continue; const el = n.parentElement; const cs = getComputedStyle(el);
     if (cs.visibility === 'hidden' || cs.display === 'none') continue;
     const r = el.getBoundingClientRect(); const bg = bgOf(el); const v = vis(el, r);
-    out.texts.push([t, parseFloat(cs.fontSize), bg ? +ratio(cs.color, bg).toFixed(2) : -1, v, el.closest('.more') ? 1 : 0]);
+    out.texts.push([t, parseFloat(cs.fontSize), bg ? +ratio(cs.color, bg).toFixed(2) : -1, v, el.closest('.more') ? 1 : 0, el.closest('.kbd') ? 1 : 0, el.closest('.lbl,.edge') ? 1 : 0]);
     if (v === 'h' && !el.closest('.scroll')) out.off.push(t.slice(0, 30)); }
   document.querySelectorAll('img').forEach(im => { const r = im.getBoundingClientRect(); if (!im.naturalWidth || !r.width) return;
     out.imgs.push([im.getAttribute('src'), +(r.width / im.naturalWidth).toFixed(3), +(r.height / im.naturalHeight).toFixed(3), vis(im, r)]); });
   const D = out.data;
+  // the icons of the controls (an icon-only button is matched by its picture)
+  D.hitIcons = [...document.querySelectorAll('.hit')].filter(e => { const r = e.getBoundingClientRect(); return r.width && vis(e, r) !== 'h'; })
+    .flatMap(e => [...e.querySelectorAll('img')].map(i => i.getAttribute('src')));
+  D.iconOnly = [...document.querySelectorAll('.btn.hit')].filter(e => !e.innerText.trim()).map(e => { const i = e.querySelector('img'); return i ? i.getAttribute('src') : ''; });
+  const bagEl = document.querySelector('[data-bag]');
+  D.bag = bagEl ? [bagEl.querySelectorAll('.slot:not(.lock)').length, bagEl.querySelectorAll('.slot.lock').length] : null;
+  D.edges = [...document.querySelectorAll('[data-edge]')].map(l => l.dataset.edge);
+  D.moreOk = [...document.querySelectorAll('.more')].filter(m => getComputedStyle(m).display !== 'none').length;
+  D.overflow = [...document.querySelectorAll('.scroll')].filter(e => e.scrollHeight > e.clientHeight + 1).length;
   D.cards = [...document.querySelectorAll('[data-card]')].map(c => [c.dataset.card, c.dataset.state, JSON.parse(c.dataset.have), JSON.parse(c.dataset.need),
     !!c.querySelector('.good'), c.dataset.kind]);
   D.make = [...document.querySelectorAll('[data-make]')].map(b => [+b.dataset.make, b.classList.contains('off'), b.innerText]);
@@ -56,7 +65,7 @@ const measure = () => {
     (document.querySelector('[data-filter].on') || {dataset: {}}).dataset.filter]);
   D.legend = [...document.querySelectorAll('[data-legend]')].map(l => l.dataset.legend);
   D.marks = [...document.querySelectorAll('[data-mark]')].map(l => l.dataset.mark);
-  D.more = [...document.querySelectorAll('.more')].map(m => { const r = m.getBoundingClientRect(); return r.bottom <= H && r.top >= 0; });
+  D.more = [...document.querySelectorAll('.more')].filter(m => getComputedStyle(m).display !== 'none').map(m => { const r = m.getBoundingClientRect(); return r.bottom <= H && r.top >= 0; });
   D.scrolls = document.querySelectorAll('.scroll').length;
   return out;
 };
@@ -74,6 +83,10 @@ const measure = () => {
         document.querySelectorAll('.scroll').forEach(e => { const extra = e.scrollHeight - e.clientHeight; e.style.height = 'auto'; e.style.overflow = 'visible';
           for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (p.style.height) p.style.height = (parseFloat(p.style.height) + extra) + 'px'; });
         document.querySelectorAll('.more').forEach(m => m.style.display = 'none');
+        // a sheet over a list goes below it in the whole capture (never over the list)
+        const others = [...document.querySelectorAll('.panel')].filter(p => !p.classList.contains('sheet') && !p.closest('.sheet') && !p.parentElement.closest('.panel'));
+        let bot = Math.max(...others.map(p => p.getBoundingClientRect().bottom));
+        document.querySelectorAll('.panel.sheet').forEach(sh => { sh.style.top = bot + 'px'; bot += sh.getBoundingClientRect().height; });
         const h = Math.max(...[...document.querySelectorAll('.panel,.paper')].map(p => p.getBoundingClientRect().bottom)) + 8;
         document.body.style.height = h + 'px'; document.querySelectorAll('.world,.scrim').forEach(w => w.style.height = h + 'px'); });
       await pg.screenshot({path: path.join(OUT, f.replace('.html', '_full.png')), fullPage: true});

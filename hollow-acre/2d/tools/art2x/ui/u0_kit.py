@@ -368,33 +368,54 @@ def icon(name, size=32, state=None):
 
 
 def tiny(name):
-    """16 px labels for the meters: fear (an eye), oil (a drop), energy (a bolt), health (a heart)"""
-    S = Sprite(16, 16)
+    """20 px labels for the meters and small marks (r2b: the 16 px ones read as specks): bold, simple glyphs, 2 px strokes,
+    a darkest outline, one light step"""
+    S = Sprite(20, 20)
     x, y = S.grid()
-    if name == 'eye':
-        S.put(ellipse(x, y, 8, 8, 7, 4.5), 'bone', np.where(y < 8, 5, 4))
-        S.put(ellipse(x, y, 8, 8, 2.6, 2.6), 'ink', 1)
-    elif name == 'drop':
-        S.put(ellipse(x, y, 8, 10, 4.5, 4.5) | poly(x, y, [(4, 9), (12, 9), (8, 1)]), 'amber', np.where(x < 7, 5, 4))
-    elif name == 'bolt':
-        S.put(poly(x, y, [(11, 0.5), (2.5, 9.5), (7.5, 9.5), (4.5, 15.5), (13.5, 6), (8.5, 6)]), 'amber', np.where(x < 8, 5, 4))
-    elif name == 'coin':
-        S.put(ellipse(x, y, 8, 8, 6.5, 6.5), 'brass', np.where((x - 8) + (y - 8) < -3, 5, np.where((x - 8) + (y - 8) > 4, 3, 4)))
-        S.put((np.abs(x - 8) < 1) & (np.abs(y - 8) < 3), 'brass', 2)
-    elif name == 'check':
-        S.put(((np.abs((y - 11) - (x - 6)) < 1.6) & (x > 2) & (x <= 6.5)) | ((np.abs((y - 11) + (x - 6) * 1.2) < 1.7) & (x >= 6) & (x < 14)), 'moss', 5)
-    elif name == 'search':
-        S.put(np.abs(np.hypot(x - 7, y - 7) - 4) < 1.4, 'iron', 5)
-        S.put((np.abs((x - 7) - (y - 7)) < 1.4) & (x > 10) & (x < 15), 'iron', 4)
-    elif name == 'hourglass':
-        S.put(poly(x, y, [(3, 1), (13, 1), (9, 8), (13, 15), (3, 15), (7, 8)]), 'brass', np.where(x < 7, 5, 4))
-        S.put(poly(x, y, [(5, 13.5), (11, 13.5), (8, 10)]), 'amber', 5)
-    elif name == 'arrow':
-        S.put(poly(x, y, [(1, 6), (9, 6), (9, 2), (15, 8), (9, 14), (9, 10), (1, 10)]), 'amber', np.where(y < 8, 5, 4))
+    if name == 'eye':                                  # an open eye: a bold almond, a big dark iris
+        S.put(ellipse(x, y, 10, 10, 9, 6), 'bone', np.where(y < 9, 5, 4))
+        S.put(ellipse(x, y, 10, 10, 4, 4), 'ink', 1)
+        S.put(ellipse(x, y, 9, 9, 1.2, 1.2), 'bone', 5)
+    elif name == 'drop':                               # a fat drop of oil
+        S.put(ellipse(x, y, 10, 13, 6, 6) | poly(x, y, [(4.5, 12), (15.5, 12), (10, 1)]), 'amber', np.where(x < 9, 5, 4))
+    elif name == 'bolt':                               # a thick zigzag
+        S.put(poly(x, y, [(13, 0.5), (3, 11), (9, 11), (6, 19.5), (17, 8), (11, 8), (14, 0.5)]), 'amber', np.where(x < 10, 5, 4))
     elif name == 'heart':
-        S.put(ellipse(x, y, 5, 6, 3.6, 3.6) | ellipse(x, y, 11, 6, 3.6, 3.6) | poly(x, y, [(1.5, 7), (14.5, 7), (8, 14.5)]), 'blood', np.where(y < 7, 5, 4))
+        S.put(ellipse(x, y, 6, 7.5, 5, 5) | ellipse(x, y, 14, 7.5, 5, 5) | poly(x, y, [(1.2, 9), (18.8, 9), (10, 18.5)]), 'blood', np.where(y < 8, 5, 4))
+    elif name == 'coin':
+        S.put(ellipse(x, y, 10, 10, 8.5, 8.5), 'brass', np.where((x - 10) + (y - 10) < -4, 5, np.where((x - 10) + (y - 10) > 5, 3, 4)))
+        S.put((np.abs(x - 10) < 1.3) & (np.abs(y - 10) < 4), 'brass', 2)
+    elif name == 'check':
+        S.put(((np.abs((y - 14) - (x - 7)) < 2.2) & (x > 2) & (x <= 7.5)) | ((np.abs((y - 14) + (x - 7) * 1.2) < 2.4) & (x >= 7) & (x < 18)), 'moss', 5)
+    elif name == 'search':
+        S.put(np.abs(np.hypot(x - 8, y - 8) - 5) < 1.8, 'iron', 5)
+        S.put((np.abs((x - 8) - (y - 8)) < 1.9) & (x > 12) & (x < 19), 'iron', 4)
+    elif name == 'hourglass':
+        S.put(poly(x, y, [(3, 1), (17, 1), (11.5, 10), (17, 19), (3, 19), (8.5, 10)]), 'brass', np.where(x < 9, 5, 4))
+        S.put(poly(x, y, [(6, 17), (14, 17), (10, 12.5)]), 'amber', 5)
+    elif name == 'arrow':
+        S.put(poly(x, y, [(1, 7), (11, 7), (11, 2), (19, 10), (11, 18), (11, 13), (1, 13)]), 'amber', np.where(y < 10, 5, 4))
     S.outline(lit_step=None)
     return S.image()
+
+
+def well(seed=4):
+    """the panel's inside (r2b: never a flat void): dark boards running across, a seam every 32 px with its lit lip, faint
+    grain; low enough in contrast that the text on it keeps 4.5:1"""
+    rng = _rng(seed)
+    a = np.zeros((64, 64, 4), np.float32)
+    a[..., 3] = 255
+    base = np.array([29, 21, 16], np.float32)
+    a[..., :3] = base
+    for yy in (0, 32):
+        a[yy, :, :3] = (20, 14, 10)
+        a[yy + 1, :, :3] = (36, 26, 20)
+    for k in range(18):
+        yy = rng.randint(2, 63); xx = rng.randint(0, 64); L = rng.randint(6, 20)
+        if yy % 32 in (0, 1):
+            continue
+        a[yy, xx:xx + L, :3] = (25, 18, 13) if k % 2 else (33, 24, 18)
+    return img(a)
 
 
 def face_crop(look='m_tee_swept'):
@@ -433,6 +454,7 @@ def write(out):
     for kd in ('scuff', 'crack', 'knot', 'nail', 'burn'):
         for sd in range(3):
             decal(kd, sd).save(os.path.join(out, f'w_{kd}{sd}.png'))
+    well().save(os.path.join(out, 'well.png'))
     for t in ('eye', 'drop', 'bolt', 'heart', 'coin', 'check', 'search', 'hourglass', 'arrow'):
         tiny(t).save(os.path.join(out, f't_{t}.png'))
     frame_board(dark=True, seed=3).save(os.path.join(out, 'frame_board_dark.png'))

@@ -109,11 +109,11 @@ NEED = {
     'hud_d_day': ['Day 4', 'am', 'ORDER BOOK', '126', 'Menu', '4/9', '3/8'],
     'hud_p_day': ['Day 4', '126', 'Menu', 'Use', '3/8', 'BOOK', '4/9'],
     'bag_d_day': ['Items', 'Social', 'Skills', 'Map', 'Calendar', 'Journal', 'Together', 'Settings', 'Sort', 'Wardrobe', 'Dye', 'Save and leave', 'Craft', 'Close', 'Toolbar', 'Eat', 'Drop'],
-    'bag_p_day': ['Items', 'Social', 'Skills', 'Map', 'Calendar', 'Journal', 'Together', 'Settings', 'Sort', 'Wardrobe', 'Dye', 'Save, leave', 'Craft', 'Close', 'Toolbar', 'Eat'],
+    'bag_p_day': ['Items', 'Social', 'Skills', 'Map', 'Calendar', 'Journal', 'Together', 'Settings', 'Sort', 'Wardrobe', 'Dye', 'Save and leave', 'Craft', 'Close', 'Toolbar', 'Eat', 'Drop', '24 slots'],
     'storage_d_day': ['Put away', 'Sort', 'rename', 'Your bag', 'kinds'],
     'storage_p_day': ['Put away', 'Sort', 'rename', 'Your bag', 'kinds'],
     'craft_d_day': ['search', 'Can make', 'By hand', 'Need', 'Queue', 'new', 'from Gideon', '3 h', 'makes 1', 'All', 'Tools'],
-    'craft_p_day': ['By hand', 'Need', 'Chest', 'Rod', 'Machete', '3 h', 'All'],
+    'craft_p_day': ['By hand', 'Need', 'Chest', 'Rod', 'Machete', '3 h', 'All', 'search', 'Can make', 'Sort', 'Short of boards', 'Queue', 'Rod: 1 h 20'],
     'talk_d_day': ['Caitlyn Coyle', 'PORTRAIT', "I'll bring nine", 'What was he like', 'Say nothing'],
     'talk_p_night': ['Caitlyn', 'PORTRAIT', "I'll bring nine", 'What was he like', 'Say nothing'],
     'journal_d_night': ["Grandpa's order book", 'Promises', 'Town jobs', "Everett's pages", 'Names', 'Reward', 'Show on the map', 'Pin to the HUD'],
@@ -121,7 +121,7 @@ NEED = {
     'settings_d_day': ['Controls', 'Sound', 'Display', 'Gameplay', 'Access', 'Gore', 'Toned down', 'Text speed', 'Save reminder', 'Reset all', 'Done'],
     'settings_p_day': ['Controls', 'Sound', 'Display', 'Gameplay', 'Access', 'Gore', 'Toned down', 'Text speed', 'Save reminder', 'Reset all', 'Done'],
     'shop_d_day': ['owned', 'Buy', 'Try it', 'Keeper', 'Big can', 'Short'],
-    'shop_p_day': ['owned', 'Buy', 'Keeper', 'Big can', 'Grape cutting', 'Short'],
+    'shop_p_day': ['owned', 'Buy', 'Keeper', 'Big can', 'Grape cutting', 'Short', 'Try it', 'open till 6 pm'],
     'map_d_day': ["Everett's map", 'Centre on me', 'Pin here', 'your goal', 'shops', 'lit porches', 'your pins'],
     'map_p_day': ["Everett's map", 'Centre on me', 'your goal', 'shops', 'lit porches', 'your pins'],
 }
@@ -138,13 +138,55 @@ for pg, words in NEED.items():
             miss.append(f'{pg}: {w_}')
     if scrolled and not any(m['data']['more']):
         miss.append(f'{pg}: a list scrolls with no "more below" cue on screen')
-    if pg.startswith('map'):
+    if pg.startswith('map') and set(m['data']['legend']) != {'goal', 'shop', 'porch', 'pin', 'you'}:
+        miss.append(f'{pg}: legend {m["data"]["legend"]}')
+# the map: every legend entry marked, on the map where it is in view, or as an edge marker where it is not
+for pg in ('map_d_day', 'map_p_day'):
+    m = R.get(pg + '.html')
+    if m:
         need_marks = {'goal', 'shop', 'porch', 'pin'}
-        if not need_marks <= set(m['data']['marks']) or set(m['data']['legend']) != need_marks | {'you'}:
-            miss.append(f'{pg}: legend {m["data"]["legend"]} against the marks on the map {sorted(set(m["data"]["marks"]))}')
+        have = set(m['data']['marks']) | set(m['data']['edges'])
+        if not need_marks <= have:
+            miss.append(f'{pg}: legend marks missing {need_marks - have}')
 nneed = sum(len(v) for v in NEED.values())
 lines.append(f'{ok(not miss)} everything the game needs is REACHABLE on every screen, desktop and phone ({nneed} items on {len(NEED)} screens): on the screen, '
              f'or in a scrolling list with a "more below" cue showing; the map\'s legend all marked on the map' + (f' (missing: {"; ".join(miss[:8])})' if miss else ''))
+# ---- DESKTOP-PHONE PARITY: every text and control of each desktop page exists on its phone page (on screen, or in a
+# scrolling list with its cue). Exempt: keyboard-only hints (.kbd: the keys, Esc) and the map's place labels and edge tabs
+# (the two views show different parts of the valley; the legend and its marks are checked above).
+PAIRS = [('hud_d_day', ['hud_p_day', 'hudopen_p_day']), ('bag_d_day', ['bag_p_day']), ('storage_d_day', ['storage_p_day']),
+         ('craft_d_day', ['craft_p_day']), ('talk_d_night', ['talk_p_night']), ('journal_d_night', ['journal_p_night']),
+         ('settings_d_day', ['settings_p_day']), ('shop_d_day', ['shop_p_day']), ('map_d_day', ['map_p_day'])]
+norm = lambda t: ' '.join(t.split())
+par, ncomp = [], 0
+for d_, ps in PAIRS:
+    D_ = R.get(d_ + '.html')
+    Ps = [R.get(p_ + '.html') for p_ in ps]
+    if not D_ or not all(Ps):
+        par.append(f'{d_}: a page is missing')
+        continue
+    reach = ' | '.join(norm(t[0]) for P_ in Ps for t in P_['texts'] if t[3] in ('v', 's') and not t[4])
+    icons = set(i for P_ in Ps for i in P_['data']['hitIcons'])
+    for t in D_['texts']:
+        if t[4] or t[5] or t[6] or t[3] == 'h':
+            continue
+        ncomp += 1
+        if norm(t[0]) not in reach:
+            par.append(f'{d_}: {t[0][:30]!r}')
+    for src_ in D_['data']['iconOnly']:
+        ncomp += 1
+        if src_ not in icons:
+            par.append(f'{d_}: the control {src_}')
+lines.append(f'{ok(not par)} desktop-phone PARITY: every text and control of each desktop page is on its phone page or reachable by scroll '
+             f'({ncomp} compared on {len(PAIRS)} pairs; keyboard-only hints and the map\'s place labels exempt)' + (f' ({len(par)}: ' + '; '.join(par[:8]) + ')' if par else ''))
+# ---- the bag holds what the game holds: 24 slots and a locked row of 12 (Caitlyn sells a bigger pack), on both sizes
+bg = [(pg, R[pg]['data']['bag']) for pg in ('bag_d_day.html', 'bag_p_day.html') if pg in R]
+lines.append(f'{ok(all(b == [24, 12] for _, b in bg) and len(bg) == 2)} the bag matches the game\'s data: 24 slots and a locked row of 12, desktop and phone '
+             f'({", ".join(f"{pg}: {b}" for pg, b in bg)})')
+# ---- the "more below" cue shows only when there is more below
+mo = [f'{pg}: {m["data"]["moreOk"]} cues, {m["data"]["overflow"]} lists overflowing' for pg, m in sorted(R.items())
+      if (m['data']['moreOk'] > 0) != (m['data']['overflow'] > 0)]
+lines.append(f'{ok(not mo)} a "more below" cue shows when, and only when, a list runs past its box' + (f' ({"; ".join(mo[:5])})' if mo else ''))
 nf = sum(l.startswith('FAIL') for l in lines)
 lines.append(f'{nf} FAIL, {len(lines) - nf} PASS')
 open(os.path.join(OUT, 'check.txt'), 'w').write('\n'.join(lines) + '\n')

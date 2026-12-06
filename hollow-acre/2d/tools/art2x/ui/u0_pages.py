@@ -30,7 +30,7 @@ body{width:%(W)dpx;height:%(H)dpx;overflow:hidden;position:relative;font:20px/26
 img{image-rendering:pixelated;display:block}
 .world{position:absolute;left:0;top:0;width:%(W)dpx;height:%(H)dpx;background:url(%(bg)s) no-repeat 0 0}
 .scrim{position:absolute;left:0;top:0;width:%(W)dpx;height:%(H)dpx;background:rgba(6,4,3,.62)}
-.panel{position:absolute;border:16px solid transparent;border-image:url(frame_board.png) 16 repeat;background-color:%(well)s;padding:4px}
+.panel{position:absolute;border:16px solid transparent;border-image:url(frame_board.png) 16 repeat;background-color:%(well)s;background-image:url(well.png);padding:4px}
 .panel.dk{border-image-source:url(frame_board_dark.png)}
 .chip{position:absolute;border:16px solid transparent;border-image:url(frame_board.png) 16 repeat;background-color:%(well)s;padding:0 2px;display:flex;align-items:center;gap:8px}
 .wear{position:absolute;pointer-events:none}
@@ -45,7 +45,7 @@ img{image-rendering:pixelated;display:block}
 .btn.on{border-image-source:url(btn_on.png);background-color:#a8845a;color:%(prim_text)s}
 .btn.danger{border-image-source:url(btn_danger.png);background-color:#862a1e;color:%(btn_text)s}
 .btn img{width:32px;height:32px}
-.btn img.t{width:16px;height:16px}
+.btn img.t{width:20px;height:20px}
 .slot{position:relative;width:80px;height:80px;border:8px solid transparent;border-image:url(slot.png) 8 fill repeat;background-color:%(well)s;
   display:flex;align-items:center;justify-content:center;flex:none}
 .slot.sel{border-image-source:url(slot_sel.png)}
@@ -73,7 +73,13 @@ img{image-rendering:pixelated;display:block}
 .lbl{position:absolute;background:#1d1510;border:2px solid #0c0806;padding:0 6px;color:%(text)s;white-space:nowrap}
 .lbl.big{color:%(amber)s;border-color:#6a2e0e}
 .mk{position:absolute;border:2px solid #0c0806;background:#1d1510}
+.edge{position:absolute;display:flex;align-items:center;gap:4px;background:#1d1510;border:2px solid #f0b45a;padding:0 4px;color:%(amber)s;white-space:nowrap}
 """
+
+
+MORE_JS = ('<script>for(const m of document.querySelectorAll(".more")){let p=m.parentElement,sc=null;'
+           'for(let e=m.previousElementSibling;e;e=e.previousElementSibling){if(e.classList.contains("scroll")){sc=e;break;}const q=e.querySelector&&e.querySelector(".scroll");if(q){sc=q;}}'
+           'if(!sc)sc=p.querySelector(".scroll");if(!sc||sc.scrollHeight<=sc.clientHeight+1)m.style.display="none";}</script>')
 
 
 def css(size, bg):
@@ -87,7 +93,7 @@ def page(name, size, tod, body, bg=None, scrim=False, extra_css=''):
     bg = bg or (f'bg_{tod}.png' if size == 'd' else f'bg_phone_{tod}.png')
     return (f'<!doctype html><html><head><meta charset="utf-8"><style>{css(size, bg)}{extra_css}</style></head>'
             f'<body class="{size} {tod}" data-screen="{name}" data-coins="{COINS}"><div class="world"></div>' +
-            ('<div class="scrim"></div>' if scrim else '') + body.replace('%%', '%') + '</body></html>')
+            ('<div class="scrim"></div>' if scrim else '') + body.replace('%%', '%') + MORE_JS + '</body></html>')
 
 
 def ic(n, w=32):
@@ -96,7 +102,7 @@ def ic(n, w=32):
 
 def tn(n):
     """a 16 px label icon, at its own size"""
-    return f'<img class="t" src="t_{n}.png" style="width:16px;height:16px" alt="">'
+    return f'<img class="t" src="t_{n}.png" style="width:20px;height:20px" alt="">'
 
 
 def it(n, w=64):
@@ -125,13 +131,15 @@ def wear(w, h, seed, n=9):
         side = rng.choice(['t', 't', 'b', 'b', 'l', 'r'])
         if kd in ('crack', 'scuff', 'burn') and side in ('l', 'r'):
             side = 't' if rng.random() < .5 else 'b'
+        v = rng.randint(0, 2)
         if side in 't b':
             x = rng.randint(24, max(25, w - 44))
-            y = (2 + rng.randint(0, 6)) if side == 't' else (h - 12 - rng.randint(0, 3))
+            pos = f'top:{2 + rng.randint(0, 6) - 16}px' if side == 't' else f'bottom:{3 + rng.randint(0, 4) - 16}px'
+            pos = f'left:{x - 16}px;' + pos
         else:
             y = rng.randint(24, max(25, h - 40))
-            x = (2 + rng.randint(0, 5)) if side == 'l' else (w - 12 - rng.randint(0, 3))
-        out.append(f'<img class="wear" src="w_{kd}{rng.randint(0, 2)}.png" style="left:{x - 16}px;top:{y - 16}px" alt="">')
+            pos = f'top:{y - 16}px;' + (f'left:{2 + rng.randint(0, 5) - 16}px' if side == 'l' else f'right:{3 + rng.randint(0, 3) - 16}px')
+        out.append(f'<img class="wear" src="w_{kd}{v}.png" style="{pos}" alt="">')
     return ''.join(out)
 
 
@@ -157,7 +165,7 @@ def hud(size, tod):
     lamp = 'lamp' if night else 'lamp_off'
     cts = {6: 9, 7: 4, 8: 12}
     if size == 'd':
-        slots = ''.join(f'<div class="col" style="gap:0;align-items:center"><span class="dim" style="line-height:20px;background:#1d1510;padding:0 6px;border:2px solid #0c0806;border-bottom:0">{KEYS_D[i]}</span>'
+        slots = ''.join(f'<div class="col" style="gap:0;align-items:center"><span class="dim kbd" style="line-height:20px;background:#1d1510;padding:0 6px;border:2px solid #0c0806;border-bottom:0">{KEYS_D[i]}</span>'
                         f'{slot(h, cts.get(i), "sel" if i == 0 else "")}</div>' for i, h in enumerate(HOT_D))
         body = (
             chip(10, 10, 96, 108, f'<img src="face.png" style="width:48px;height:48px"><div class="row" style="gap:2px">{tn("eye")}<div class="bar fear {"t2" if night else ""}" style="width:42px"><i style="width:{fear}%%"></i></div></div>',
@@ -173,7 +181,7 @@ def hud(size, tod):
                    'flex-direction:column;align-items:stretch;justify-content:center;gap:6px')
             + f'<div class="row" style="position:absolute;right:10px;top:226px;gap:4px">{btn("", icon="full")}{btn("", icon="sound")}{btn("", icon="display")}</div>'
             + f'<div data-hotbar="{len(HOT_D)}" style="position:absolute;left:206px;bottom:8px;display:flex;gap:4px">{slots}</div>'
-            + f'<div style="position:absolute;left:10px;bottom:10px">{btn("Menu <span class=dim>Esc</span>", icon="menu", style="height:64px")}</div>')
+            + f'<div style="position:absolute;left:10px;bottom:10px">{btn("Menu <span class='dim kbd'>Esc</span>", icon="menu", style="height:64px")}</div>')
     else:
         # r2: the phone HUD slimmed to two rows (118 px, 14% of the screen); the Keeper's three folded into one chip that
         # opens on a tap; every meter labelled with a tiny icon
@@ -195,11 +203,26 @@ def hud(size, tod):
     return page('hud', size, tod, body)
 
 
+def hudopen(size, tod):
+    """the phone HUD with its chips opened by a tap: everything the desktop HUD shows that the slim phone HUD folds away"""
+    base = hud('p', tod)
+    lamp = 'lamp' if tod == 'night' else 'lamp_off'
+    sheet = panel(6, 126, 378, 330, f"""
+  <div class="row" style="justify-content:space-between"><span class="t30 amb">Today</span>{btn('', icon='cross', style='width:52px;height:52px')}</div>
+  <div class="row">{ic('sun')}<span>Day 4 · Mon</span><span class="dim">9:20 am</span></div>
+  <div class="row"><span class="tag">ORDER BOOK</span><span>9 turnips to Caitlyn, Sat</span></div>
+  <div class="row" style="padding-left:4px"><span class="amb">4/9</span>{tn('arrow')}<span class="dim">Coyle's</span></div>
+  <div class="row">{ic(lamp)}{tn('drop')}<div class="bar oil" style="width:60px"><i style="width:70%%"></i></div>{ic('share')}{tn('check')}{ic('bounds')}<span>3/8</span></div>
+  <div class="row" style="gap:4px">{btn('', icon='full')}{btn('', icon='sound')}{btn('', icon='display')}</div>""", 26, style='padding:6px 10px;display:flex;flex-direction:column;gap:6px')
+    return base.replace('</body>', sheet.replace('%%', '%') + '</body>')
+
+
 # ================================================================ 2. THE BAG and STORAGE
 TABS = ['Items', 'Social', 'Skills', 'Map', 'Calendar', 'Journal', 'Together', 'Settings']
 KEYS = {'Items': 'E', 'Map': 'M', 'Journal': 'J'}
-BAG_D = HOT_D + ['pumpkin', 'cabbage', 'corn', 'grapes', 'seed_cabbage', 'seed_corn', 'it_machete', None, None, None, None, None] + [None] * 12
-BAG_P = HOT_P + ['pumpkin', 'cabbage', 'corn', 'grapes', 'seed_cabbage', 'seed_corn', 'it_machete', 'rod', 'it_sickle', 'seed_pumpkin', 'chest'] + [None] * 13
+BAG_N, BAG_LOCK = 24, 12          # the game's bag today: 24 slots, the next row locked until Caitlyn's bigger pack
+BAG_D = HOT_D + ['pumpkin', 'cabbage', 'corn', 'grapes', 'seed_cabbage', 'seed_corn', 'it_machete', None, None, None, None, None]
+BAG_P = HOT_P + ['pumpkin', 'cabbage', 'corn', 'grapes', 'seed_cabbage', 'seed_corn', 'it_machete', 'rod', 'it_sickle', 'seed_pumpkin', 'chest'] + [None] * 7
 CT_D = {6: 9, 7: 4, 8: 12, 12: 3, 13: 2, 14: 7, 15: 5, 16: 6, 17: 2}
 CT_P = {4: 9, 5: 12, 6: 3, 7: 2, 8: 7, 9: 5, 10: 6, 11: 2, 15: 4}
 
@@ -207,21 +230,24 @@ CT_P = {4: 9, 5: 12, 6: 3, 7: 2, 8: 7, 9: 5, 10: 6, 11: 2, 15: 4}
 def tabs(active, size):
     if size == 'd':
         return '<div class="row" style="gap:4px;flex-wrap:wrap">' + ''.join(
-            btn(t + (f' <span class="dim">{KEYS[t]}</span>' if t in KEYS and t != active else ''), 'on' if t == active else '') for t in TABS) + '</div>'
+            btn(t + (f' <span class="dim kbd">{KEYS[t]}</span>' if t in KEYS and t != active else ''), 'on' if t == active else '') for t in TABS) + '</div>'
     return '<div class="grid" style="grid-template-columns:repeat(3,1fr);gap:4px">' + ''.join(
         btn(t, 'on' if t == active else '', style='padding:0 2px') for t in TABS) + '</div>'
 
 
 def bag(size, tod):
+    def grid(items, cts, sel, w=None):
+        return (''.join(slot(items[i], cts.get(i), 'sel' if i == sel else '', w) for i in range(BAG_N))
+                + ''.join(slot(None, None, 'lock', w) for _ in range(BAG_LOCK)))
+    pack = '<span class="dim">24 slots · Caitlyn sells a bigger pack</span>'
     if size == 'd':
         n = len(HOT_D)
-        grid = ''.join(slot(BAG_D[i], CT_D.get(i), 'sel' if i == 8 else '') for i in range(36))
         inner = f"""
   <div class="row" style="justify-content:space-between"><span class="t40 amb">Backpack</span>{btn('', icon='cross')}</div>
   {tabs('Items', 'd')}
-  <div class="row dim" style="gap:8px;margin-top:8px"><span class="amb">Toolbar</span><span>the top row, keys 1 to 0, - and =</span></div>
-  <div class="grid" data-toprow="{n}" style="grid-template-columns:repeat({n},80px)">{grid}</div>
-  <div class="row" style="margin-top:6px">{btn('', icon='trash', cls='danger')}{btn('Sort', icon='sort')}{btn('Wardrobe')}{btn('Dye')}
+  <div class="row dim" style="gap:8px;margin-top:8px"><span class="amb">Toolbar</span><span>the top row</span><span class="kbd">keys 1 to 0, - and =</span></div>
+  <div class="grid" data-bag="1" data-toprow="{n}" style="grid-template-columns:repeat({n},80px)">{grid(BAG_D, CT_D, 8)}</div>
+  <div class="row" style="margin-top:6px">{btn('', icon='trash', cls='danger')}{btn('Sort', icon='sort')}{btn('Wardrobe')}{btn('Dye')}{pack}
     <div class="row" style="margin-left:auto;gap:6px">{tn('coin')}<span>{COINS}</span>{tn('bolt')}<span>82</span>{tn('heart')}<span>100</span></div></div>
   <div class="row" style="position:absolute;left:12px;right:12px;bottom:10px;gap:10px">
     {it('turnip')}<div class="col" style="gap:0;flex:1"><span class="t30">Turnip</span><span class="dim">Sells for 12. Caitlyn wants nine.</span></div>
@@ -229,15 +255,21 @@ def bag(size, tod):
         body = panel(12, 12, 1256, 696, inner, 31, style='padding:6px 12px')
     else:
         n = len(HOT_P)
-        grid = ''.join(slot(BAG_P[i], CT_P.get(i), 'sel' if i == 5 else '', 32) for i in range(30))
         inner = f"""
   <div class="row" style="justify-content:space-between"><span class="t30 amb">Backpack</span>{btn('', icon='cross', style='width:52px;height:52px')}</div>
   {tabs('Items', 'p')}
-  <div class="row dim" style="margin-top:6px"><span class="amb">Toolbar</span><span>the top row, your {n}</span></div>
-  <div class="grid" data-toprow="{n}" style="grid-template-columns:repeat({n},52px);gap:6px;justify-content:center">{grid}</div>
-  <div class="row" style="margin-top:8px;gap:4px">{btn('', icon='trash', cls='danger')}{btn('Sort', icon='sort')}{btn('Wardrobe')}{btn('Dye')}</div>
-  <div class="row" style="margin-top:8px;gap:8px">{it('turnip', 32)}<div class="col" style="gap:0"><span>Turnip</span><span class="dim">Sells for 12.</span></div>{btn('Eat', style='margin-left:auto')}</div>
-  <div class="row" style="position:absolute;left:6px;right:6px;bottom:6px;gap:4px">{btn('Craft', style='flex:1')}{btn('Save, leave', style='flex:1.5')}{btn('Close', 'prim', style='flex:1')}</div>"""
+  <div class="scroll" style="height:468px;margin-top:6px">
+    <div class="row dim"><span class="amb">Toolbar</span><span>the top row</span></div>
+    <div class="grid" data-bag="1" data-toprow="{n}" style="grid-template-columns:repeat({n},52px);gap:6px;justify-content:center">{grid(BAG_P, CT_P, 5, 32)}</div>
+    <div class="row" style="margin-top:8px;gap:4px">{btn('', icon='trash', cls='danger')}{btn('Sort', icon='sort')}{btn('Wardrobe')}{btn('Dye')}</div>
+    <div class="row" style="margin-top:6px;gap:6px">{pack}</div>
+    <div class="row" style="margin-top:6px;gap:6px">{tn('coin')}<span>{COINS}</span>{tn('bolt')}<span>82</span>{tn('heart')}<span>100</span></div>
+    <div class="row" style="margin-top:8px;gap:8px">{it('turnip')}<div class="col" style="gap:0"><span class="t30">Turnip</span><span class="dim">Sells for 12. Caitlyn wants nine.</span></div></div>
+    <div class="row" style="margin-top:6px;gap:6px">{btn('Eat', style='flex:1')}{btn('Drop', style='flex:1')}</div>
+  </div>
+  <span class="more" style="bottom:104px">more below ↓</span>
+  <div class="col" style="position:absolute;left:6px;right:6px;bottom:6px;gap:4px">
+    <div class="row" style="gap:4px">{btn('Craft', style='flex:1')}{btn('Close', 'prim', style='flex:1')}</div>{btn('Save and leave')}</div>"""
         body = panel(0, 0, 390, 844, inner, 32, style='padding:6px')
     return page('bag', size, tod, body, scrim=True)
 
@@ -274,11 +306,12 @@ def storage(size, tod):
         mg = ''.join(slot(mine[i], mcts.get(i), 'sel' if i == 5 else '', 32) for i in range(12))
         inner = f"""
   <div class="row" style="justify-content:space-between"><span class="t30 amb">Storage</span>{btn('', icon='cross', style='width:52px;height:52px')}</div>
-  <div class="row" style="margin-top:4px">{it('chest', 32)}<div class="btn hit" style="flex:1">Seed chest <span class="dim">rename</span></div></div>
-  <div class="row" style="margin:6px 0;gap:6px">{swatch}</div>
+  <div class="row" style="margin-top:4px">{it('chest', 32)}<div class="btn hit" style="flex:1">Seed and roots chest</div></div>
+  <div class="row" style="margin:6px 0;gap:6px">{swatch}{btn('rename', style='margin-left:auto')}</div>
   <div class="grid" style="grid-template-columns:repeat(6,52px);gap:6px;justify-content:center">{cg}</div>{info}
   <div class="row" style="margin:6px 0 4px"><span class="t30">Your bag</span></div>
   <div class="grid" style="grid-template-columns:repeat(6,52px);gap:6px;justify-content:center">{mg}</div>
+  <span class="dim" style="display:block;margin-top:6px">puts everything from your bag that this chest already holds into it</span>
   <div class="row" style="position:absolute;left:6px;right:6px;bottom:6px;gap:6px">{btn('Put away', 'prim', icon='arrow', style='flex:2')}{btn('Sort', icon='sort', style='flex:1')}</div>"""
         body = panel(0, 0, 390, 844, inner, 42, style='padding:6px')
     return page('storage', size, tod, body, scrim=True)
@@ -374,19 +407,25 @@ def craft(size, tod):
         body = panel(30, 16, 1220, 688, inner, 51, style='padding:6px 10px')
     else:
         cards = ''.join(card(x, size) for x in RECIPES)
-        tabsp = ''.join(btn(t, 'on' if t.lower() == filt else '', style='flex:1;padding:0 2px', attrs=f'data-filter="{t.lower()}"') for t in ('All', 'Tools', 'Farm', 'Furn.'))
+        tabsp = ''.join(btn(t, 'on' if t.lower() == filt else '', style='padding:0 2px', attrs=f'data-filter="{t.lower()}"') for t in ('All', 'Tools', 'Farm', 'Furniture'))
+        qp = queue.replace('height:60px', 'height:52px;flex:none')
         inner = f"""
-  <div class="row" style="justify-content:space-between"><div class="row"><img src="portrait_xs.png" style="width:48px;height:48px;border:2px solid #0c0806"><span class="t30 amb">Workbench</span></div>{btn('', icon='cross', style='width:52px;height:52px')}</div>
-  <div class="row" style="gap:4px;margin:4px 0" data-tabs="bench">{tabsp}</div>
-  <div class="col scroll" data-filtered="{filt}" style="gap:4px;height:316px">{cards}</div>"""
+  <div class="row" style="justify-content:space-between;align-items:flex-start"><div class="row"><img src="portrait_xs.png" style="width:48px;height:48px;border:2px solid #0c0806"><span class="t30 amb" style="width:220px">Grandpa's workbench</span></div>{btn('', icon='cross', style='width:52px;height:52px')}</div>
+  <div class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:4px;margin:4px 0" data-tabs="bench">{tabsp}{btn(tn('check') + ' Can make', style='grid-column:span 2')}</div>
+  <div class="row" style="gap:4px;margin-bottom:4px"><div class="btn hit" style="flex:1;justify-content:flex-start">{tn('search')}<span class="dim">search</span></div>{btn('Sort: new')}</div>
+  <div class="col scroll" data-filtered="{filt}" style="gap:4px;height:168px">{cards}</div>
+  <span class="more">more below ↓</span>"""
         sheet = f"""
-  <div style="width:60px;height:6px;background:#523a27;margin:0 auto"></div>
-  <div class="row">{it(r[0])}<div class="col" style="gap:0"><span class="t30">{r[1]}</span><span class="dim">Holds 24 things.</span></div></div>
-  {needs}
-  <div class="row">{ic('hourglass')}<span>3 h</span><div class="row" style="margin-left:auto;gap:4px">{btn('−')}<span class="t30">1</span>{btn('+')}</div></div>
-  <div class="row" style="margin-top:auto;gap:6px">{act}</div>"""
-        body = (panel(0, 0, 390, 844, inner + '<span class="more" style="bottom:432px">more below ↓</span>', 53, style='padding:6px')
-                + panel(0, 412, 390, 432, sheet, 54, style='padding:6px;display:flex;flex-direction:column;gap:6px;box-shadow:0 -8px 0 rgba(0,0,0,.5)'))
+  <div style="width:60px;height:6px;background:#523a27;margin:0 auto 4px"></div>
+  <div class="col scroll" style="gap:6px;height:368px">
+  <div class="row">{it(r[0])}<div class="col" style="gap:0"><span class="t30">{r[1]}</span><span class="dim">Holds 24 things. Name it, pick its colour.</span></div></div>
+  {needs}{where}
+  <div class="row">{ic('hourglass')}<span>3 h</span><span class="dim">makes 1</span><div class="row" style="margin-left:auto;gap:4px">{btn('−')}<span class="t30">1</span>{btn('+')}</div></div>
+  <div class="row" style="gap:6px">{act}</div>
+  <span class="amb">Queue</span><div class="col" style="gap:4px">{qp}</div></div>
+  <span class="more">more below ↓</span>"""
+        body = (panel(0, 0, 390, 470, inner, 53, style='padding:6px')
+                + panel(0, 462, 390, 382, sheet.replace('height:368px', 'height:310px'), 54, cls='sheet', style='padding:6px;box-shadow:0 -8px 0 rgba(0,0,0,.5)'))
     return page('craft', size, tod, body, scrim=True)
 
 
@@ -409,7 +448,7 @@ def talk(size, tod):
   <div class="row" style="align-items:flex-start">
     <div style="position:relative;flex:none"><div class="panel" style="position:relative;left:auto;top:auto;padding:0"><img src="portrait_s.png" style="width:96px;height:96px"></div>
       <span style="position:absolute;left:18px;top:52px;color:#b8a684">PORTRAIT</span></div>
-    <div class="col" style="gap:0"><span class="t30 amb">Caitlyn</span><span class="dim">Coyle's store</span></div></div>
+    <div class="col" style="gap:0"><span class="t30 amb">Caitlyn Coyle</span><span class="dim">the store</span></div></div>
   <p style="margin:8px 0 10px">{line} <span class="amb">↓</span></p>
   <div class="col" style="gap:4px">{chs}</div>"""
         body = panel(4, 340, 382, 500, inner, 62, style='padding:6px 8px')
@@ -477,18 +516,19 @@ def journal(size, tod):
 <div style="position:absolute;left:628px;top:70px;width:14px;height:630px;background:linear-gradient(90deg,#1e140d,#523a27 40%,#1e140d)"></div>
 <div style="position:absolute;right:12px;top:12px">{btn('', icon='cross')}</div>"""
     else:
-        marks = ''.join(f'<div class="btn hit {"on" if i == 0 else ""}" style="padding:0 2px">{b}</div>' for i, b in enumerate(bm))
-        body = f"""
-<div class="grid" style="position:absolute;left:4px;right:62px;top:4px;grid-template-columns:1fr 1fr;gap:2px">{marks}</div>
-<div style="position:absolute;right:4px;top:4px">{btn('', icon='cross', style='width:52px;height:52px')}</div>
-<div class="paper scroll grow" style="position:absolute;left:4px;top:100px;width:382px;height:744px;padding:6px 10px">
-  <div style="position:relative">{stains(91, 340, 1000, (0, 0, 340, 1000))}
-  <div class="t30" style="color:#3a2e22">Grandpa's order book</div><div class="sep" style="background:#a8946c;box-shadow:none"></div>
-  {ent(*entries[0])}
-  <div style="padding:4px 0 6px 12px">{stepsh}<p style="margin-top:6px;color:#1c2a44">Nine, never ten. I want to keep that going.</p>{reward}</div>
-  {''.join(ent(*e) for e in entries[1:])}
-  <div style="margin-top:6px">{struck}</div></div></div>
-<span class="more">more below ↓</span>"""
+        mk = [f'<div class="btn hit {"on" if i == 0 else ""}" style="padding:0 8px">{b}</div>' for i, b in enumerate(bm)]
+        inner = f"""
+  <div class="row" style="gap:4px">{mk[0]}{mk[1]}{btn('', icon='cross', style='width:52px;height:52px;margin-left:auto')}</div>
+  <div class="row" style="gap:4px;margin-top:4px">{mk[2]}{mk[3]}</div>
+  <div class="paper scroll" style="position:relative;margin-top:6px;height:660px;padding:6px 10px">
+    <div style="position:relative">{stains(91, 300, 1200, (0, 0, 300, 1200))}
+    <div class="t30" style="color:#3a2e22">Grandpa's order book</div><div class="sep" style="background:#a8946c;box-shadow:none"></div>
+    {ent(*entries[0])}
+    <div style="padding:4px 0 6px 12px">{stepsh}<p style="margin-top:6px;color:#1c2a44">She said he paid her every Saturday in turnips. Nine, never ten. I want to keep that going.</p>{reward}</div>
+    {''.join(ent(*e) for e in entries[1:])}
+    <div style="margin-top:6px">{struck}</div></div></div>
+  <span class="more">more below ↓</span>"""
+        body = panel(0, 0, 390, 844, inner, 95, style='padding:6px')
     return page('journal', size, tod, body, scrim=True)
 
 
@@ -525,7 +565,7 @@ def settings(size, tod):
   <div class="row" style="justify-content:space-between"><span class="t30 amb">Settings</span>{btn('', icon='cross', style='width:52px;height:52px')}</div>
   <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:4px;margin:4px 0">{''.join(btn(g, 'on' if g == 'Gameplay' else '', style='padding:0 2px') for g in groups)}</div>
   <div class="scroll grow" style="height:600px;padding-bottom:30px">{rh}
-    <div class="row" style="margin-top:10px;gap:6px">{btn('Reset group', style='flex:1')}{btn('Reset all', style='flex:1')}</div>
+    <div class="col" style="margin-top:10px;gap:6px">{btn('Reset this group')}{btn('Reset all')}</div>
     <div class="row" style="margin-top:6px">{btn('Done', 'prim', style='flex:1')}</div></div>
   <span class="more">more below ↓</span>"""
         body = panel(0, 0, 390, 844, inner, 72, style='padding:6px 8px')
@@ -562,14 +602,17 @@ def shop(size, tod):
   <span class="more">more below ↓</span>"""
         body = panel(110, 16, 1060, 688, inner, 81, style='padding:6px 12px')
     else:
-        rows = ''.join(f'<div data-kind="{k}" class="row" style="background:#261b14;border:4px solid #0c0806;padding:2px 6px;min-height:60px">{it(i, 32)}'
-                       f'<div class="col" style="gap:0;flex:1"><span>{n}</span><span class="dim">owned: {o}</span></div>{tn("coin")}<span>{p}</span>{buy(p)}</div>'
-                       for i, n, p, o, k in SHOP)
+        def prow(i, n, p, o, k):
+            acts = (f'<div class="col" style="gap:4px">{buy(p)}{btn("Try it")}</div>' if k == 'furniture' else buy(p))
+            return (f'<div data-kind="{k}" class="row" style="flex:none;background:#261b14;border:4px solid #0c0806;padding:2px 6px;min-height:60px">{it(i, 32)}'
+                    f'<div class="col" style="gap:0;flex:1"><span>{n}</span><span class="dim">owned: {o}</span></div>{tn("coin")}<span>{p}</span>{acts}</div>')
+        rows = ''.join(prow(*x) for x in SHOP)
         inner = f"""
-  <div class="row" style="justify-content:space-between"><div class="row"><img src="portrait_xs.png" style="width:48px;height:48px;border:2px solid #0c0806"><span class="t30 amb">Coyle's</span></div>
-    <div class="row">{tn('coin')}<span>{COINS}</span>{btn('', icon='cross', style='width:52px;height:52px')}</div></div>
+  <div class="row" style="justify-content:space-between;align-items:flex-start"><div class="row"><img src="portrait_xs.png" style="width:48px;height:48px;border:2px solid #0c0806"><span class="t30 amb" style="width:230px">Coyle's General Store</span></div>
+    {btn('', icon='cross', style='width:52px;height:52px')}</div>
+  <div class="row" style="justify-content:space-between"><span class="dim">Caitlyn · open till 6 pm</span><div class="row" style="gap:4px">{tn('coin')}<span>{COINS}</span></div></div>
   <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:4px;margin:4px 0">{''.join(btn(t, 'on' if f == filt else '', style='padding:0 2px', attrs=f'data-filter="{f}"') for t, f in tabs_)}</div>
-  {story}<div class="col scroll grow" data-filtered="{filt}" style="gap:4px;margin-top:6px;height:540px">{rows}</div>
+  {story}<div class="col scroll" data-filtered="{filt}" style="gap:4px;margin-top:6px;height:470px">{rows}</div>
   <span class="more">more below ↓</span>"""
         body = panel(0, 0, 390, 844, inner, 82, style='padding:6px')
     return page('shop', size, tod, body, scrim=True)
@@ -610,20 +653,48 @@ def map_layer(ox, oy, vw, vh, size):
 MK_RECTS = []
 
 
+EDGE_DONE = set()
+MK_ICON = {'goal': 'arrow', 'shop': 'coin', 'porch': 'lamp', 'pin': 'pin'}
+MK_WORD = {'goal': 'goal', 'shop': 'shop', 'porch': 'porch', 'pin': 'pin'}
+
+
 def marker(x, y, kind, vw, vh, size='d'):
-    """a marker on the map, nudged clear of the markers and labels already placed (never a pile at one house)"""
+    """a mark ON the map where the thing is, nudged clear of the marks and labels already placed. A thing outside the view
+    is never pinned to the frame (it would read as being there): it gets an EDGE marker instead, a tab on the frame's edge
+    with an arrow pointing out toward it and a word saying what it is, set apart from the on-map marks by its amber border"""
     sz = (52 if size == 'd' else 28) if kind == 'you' else 36
+    if not (0 <= x < vw and 0 <= y < vh):
+        dx = 1 if x >= vw else (-1 if x < 0 else 0)
+        dy = 1 if y >= vh else (-1 if y < 0 else 0)
+        arrow = '→' if dx > 0 else '←' if dx < 0 else ('↓' if dy > 0 else '↑')
+        if (kind, dx, dy) in EDGE_DONE:          # one tab per kind and direction (two shops that way: one "shop" tab)
+            return ''
+        EDGE_DONE.add((kind, dx, dy))
+        word = MK_WORD[kind]
+        w = 32 + 8 + 12 * (len(word) + 1) + 12
+        h = 40
+        ex = vw - w - 2 if dx > 0 else (2 if dx < 0 else int(min(max(2, x - w / 2), vw - w - 2)))
+        ey = vh - h - 2 if dy > 0 else (2 if dy < 0 else int(min(max(2, y - h / 2), vh - h - 2)))
+        for step in [0, 44, -44, 88, -88, 132, -132, 176, -176, 220, -220]:
+            ny = int(min(max(2, ey + (step if dx else 0)), vh - h - 2))
+            nx = int(min(max(2, ex + (step if not dx else 0)), vw - w - 2))
+            if not any(not (nx + w < a_ or nx > c or ny + h < b_ or ny > d) for (a_, b_, c, d) in MK_RECTS):
+                ex, ey = nx, ny
+                break
+        MK_RECTS.append((ex - 2, ey - 2, ex + w + 2, ey + h + 2))
+        inner = (f'{ic(MK_ICON[kind])}<span>{word} {arrow}</span>' if dx >= 0 else f'<span>{arrow} {word}</span>{ic(MK_ICON[kind])}')
+        return f'<div class="edge" data-edge="{kind}" style="left:{ex}px;top:{ey}px;height:{h}px">{inner}</div>'
     x, y = int(min(max(2, x - sz / 2), vw - sz - 2)), int(min(max(2, y - sz / 2), vh - sz - 2))
     for step in [(0, 0), (0, -40), (40, 0), (-40, 0), (0, 40), (40, -40), (-40, -40), (80, 0), (-80, 0), (0, -80)]:
         nx, ny = int(min(max(2, x + step[0]), vw - sz - 2)), int(min(max(2, y + step[1]), vh - sz - 2))
-        if not any(not (nx + sz < a or nx > c or ny + sz < b or ny > d) for (a, b, c, d) in MK_RECTS):
+        if not any(not (nx + sz < a_ or nx > c or ny + sz < b_ or ny > d) for (a_, b_, c, d) in MK_RECTS):
             x, y = nx, ny
             break
     MK_RECTS.append((x - 2, y - 2, x + sz + 2, y + sz + 2))
     if kind == 'you':
         fw = 48 if size == 'd' else 24
         return f'<div class="mk" style="left:{x}px;top:{y}px;border-color:#f0b45a"><img src="face.png" style="width:{fw}px;height:{fw}px"></div>'
-    return f'<div class="mk" data-mark="{kind}" style="left:{x}px;top:{y}px">{ic({"goal": "arrow", "shop": "coin", "porch": "lamp", "pin": "pin"}[kind])}</div>'
+    return f'<div class="mk" data-mark="{kind}" style="left:{x}px;top:{y}px">{ic(MK_ICON[kind])}</div>'
 
 
 def mapscreen(size, tod):
@@ -631,44 +702,50 @@ def mapscreen(size, tod):
     if size == 'd':
         vw, vh, ox, oy = 868, 668, 300, 300
     else:
-        vw, vh, ox, oy = 358, 812 - 150, 470, 380
+        vw, vh, ox, oy = 358, 470, 470, 470
     labels, rects, bp = map_layer(ox, oy, vw, vh, size)
     MK_RECTS[:] = list(rects)
+    EDGE_DONE.clear()
     fh = bp.get("Grandpa's farmhouse", (vw * .3, vh * .6))
     cs = bp.get("Coyle's store", (vw * .7, vh * .4))
     pr = bp.get("Pruitt's", (cs[0] - 40, cs[1] + 10))
     ag = bp.get("Agnes's", (cs[0] - 30, cs[1] - 20))
     po = bp.get('post office', (cs[0] + 30, cs[1] - 20))
-    marks = (marker(fh[0], fh[1] - 30, 'you', vw, vh, size) + marker(cs[0] + 26, cs[1] - 34, 'goal', vw, vh) + marker(cs[0] - 10, cs[1] - 34, 'shop', vw, vh)
-             + marker(pr[0], pr[1] - 30, 'shop', vw, vh) + marker(ag[0] - 20, ag[1] - 30, 'porch', vw, vh) + marker(po[0] + 12, po[1] - 30, 'porch', vw, vh)
-             + marker(fh[0] + 90, fh[1] - 140, 'pin', vw, vh))
+    marks = (marker(fh[0], fh[1] - 30, 'you', vw, vh, size) + marker(fh[0] + 90, fh[1] - 140, 'pin', vw, vh)
+             + marker(cs[0] + 26, cs[1] - 34, 'goal', vw, vh) + marker(cs[0] - 10, cs[1] - 34, 'shop', vw, vh)
+             + marker(pr[0], pr[1] - 30, 'shop', vw, vh) + marker(ag[0] - 20, ag[1] - 30, 'porch', vw, vh) + marker(po[0] + 12, po[1] - 30, 'porch', vw, vh))
     mapdiv = (f'<div style="position:relative;width:{vw}px;height:{vh}px;overflow:hidden;background:url(map_bare.png) -{ox}px -{oy}px no-repeat">'
               + ''.join(labels) + marks + '</div>')
 
-    def lg(k, t):
-        icon = '<img src="face.png" style="width:48px;height:48px">' if k == 'you' else ic({'goal': 'arrow', 'shop': 'coin', 'porch': 'lamp', 'pin': 'pin'}[k])
-        return f'<div class="row" data-legend="{k}" style="min-height:40px">{icon}<span>{t}</span></div>'
+    def lg(k, t, fw=48):
+        icon = f'<img src="face.png" style="width:{fw}px;height:{fw}px">' if k == 'you' else ic(MK_ICON[k])
+        return f'<div class="row" data-legend="{k}" style="min-height:40px;gap:6px">{icon}<span>{t}</span></div>'
+    quote = '<span class="dim">"It\'s better than the real one."</span>'
     if size == 'd':
         body = (panel(20, 10, 900, 700, mapdiv, 91, style='padding:0')
                 + panel(930, 10, 330, 700, f"""
   <div class="row" style="justify-content:space-between"><span class="t30 amb">Everett's map</span>{btn('', icon='cross')}</div>
-  <span class="dim">"It's better than the real one."</span><div class="sep"></div>{''.join(lg(*l) for l in legend)}<div class="sep"></div>
+  {quote}<div class="sep"></div>{''.join(lg(*l) for l in legend)}<div class="sep"></div>
   <div class="row" style="gap:4px">{btn('+')}{btn('−')}{btn('Centre on me', style='flex:1')}</div>
   <div class="row" style="gap:4px;margin-top:6px">{btn('Pin here', icon='pin', style='flex:1')}</div>
   <div class="row" style="gap:4px;margin-top:6px">{btn('Show people', 'on', style='flex:1')}</div>""", 92, style='padding:8px 10px'))
     else:
-        leg = ''.join(f'<div class="row" data-legend="{k}" style="gap:4px">' + ('<img src="face.png" style="width:24px;height:24px">' if k == 'you' else ic({'goal': 'arrow', 'shop': 'coin', 'porch': 'lamp', 'pin': 'pin'}[k])) + f'<span>{t}</span></div>' for k, t in legend)
-        body = (panel(0, 0, 390, 844, mapdiv + f'<div class="grid" style="grid-template-columns:1fr 1fr;gap:2px 8px;padding:6px 4px">{leg}</div>', 93, style='padding:0')
-                + chip(8, 8, 274, 60, '<span class="t30 amb">Everett\'s map</span>', 94)
-                + f'<div style="position:absolute;right:8px;top:8px">{btn("", icon="cross", style="width:56px;height:56px")}</div>'
-                + f'<div class="row" style="position:absolute;left:8px;right:8px;bottom:8px;gap:6px">{btn("+", style="width:56px;height:56px")}{btn("−", style="width:56px;height:56px")}{btn("Centre on me", style="flex:1;height:56px")}{btn("", icon="pin", style="width:56px;height:56px")}</div>')
+        leg = ''.join(lg(k, t, 24) for k, t in legend)
+        inner = f"""
+  <div class="row" style="justify-content:space-between;padding:4px 4px 6px"><span class="t30 amb">Everett's map</span>{btn('', icon='cross', style='width:52px;height:52px')}</div>
+  {mapdiv}
+  <div style="padding:6px 4px 0">{quote}</div>
+  <div class="grid" style="grid-template-columns:1fr 1fr;gap:0 8px;padding:2px 4px">{leg}</div>
+  <div class="row" style="position:absolute;left:4px;right:4px;bottom:56px;gap:4px">{btn('+', style='width:52px')}{btn('−', style='width:52px')}{btn('Centre on me', style='flex:1')}</div>
+  <div class="row" style="position:absolute;left:4px;right:4px;bottom:4px;gap:4px">{btn('Pin here', icon='pin', style='flex:1')}{btn('Show people', 'on', style='flex:1')}</div>"""
+        body = panel(0, 0, 390, 844, inner, 93, style='padding:0')
     return page('map', size, tod, body, scrim=True)
 
 
-SCREENS = [('hud', ['day', 'night'], ['d', 'p']), ('bag', ['day'], ['d', 'p']), ('storage', ['day'], ['d', 'p']),
+SCREENS = [('hud', ['day', 'night'], ['d', 'p']), ('hudopen', ['day'], ['p']), ('bag', ['day'], ['d', 'p']), ('storage', ['day'], ['d', 'p']),
            ('craft', ['day'], ['d', 'p']), ('talk', ['day', 'night'], ['d', 'p']), ('journal', ['night'], ['d', 'p']),
            ('settings', ['day'], ['d', 'p']), ('shop', ['day'], ['d', 'p']), ('map', ['day'], ['d', 'p'])]
-FN = {'hud': hud, 'bag': bag, 'storage': storage, 'craft': craft, 'talk': talk, 'journal': journal, 'settings': settings,
+FN = {'hud': hud, 'hudopen': hudopen, 'bag': bag, 'storage': storage, 'craft': craft, 'talk': talk, 'journal': journal, 'settings': settings,
       'shop': shop, 'map': mapscreen}
 KITDIR = None
 

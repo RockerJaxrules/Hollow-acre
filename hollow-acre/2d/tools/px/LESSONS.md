@@ -2645,3 +2645,13 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [U0 r2, critic] A palette PNG can shift saturated colours (purple turnips went grey-green at night). Check each quantised image against its full-colour render and keep full colour where a saturated pixel moves more than a step.
 - [U0 r2, critic] A phone HUD of four chip rows covers 30% of the screen. Two slim rows, the secondary meters folded into a chip that opens on a tap, each meter labelled with a tiny icon.
 
+### U0 round 2b (Dec 6: the r2 look locked at 6.5; phone parity blocked installing the bag, shop and bench)
+
+- [U0 r2b, coordinator] A phone page must carry EVERY text and control its desktop page has (on screen, or by scroll with the cue). Check desktop-to-phone parity directly: match the texts, match icon-only controls by their picture, and exempt only keyboard hints, printed as exempt. A "reachable" check per page passed while the phone pages had quietly dropped Drop, Try it, search, the hours and the queue.
+- [U0 r2b, coordinator] Counts shown in the UI must match the game's data (the bag: 24 slots and a locked row), not a nice-looking grid.
+- [U0 r2b, coordinator] A "more below" cue must show only when there is more below: set it from the list's own overflow, and check it both ways.
+- [U0 r2b, coordinator] A whole-scroll capture must lay a sheet below its list, never over it. Anchor edge decals to the edge they sit on (bottom/right), so a panel let out to its full length keeps them on its own edge.
+- [U0 r2b, coordinator] A map marker for a thing outside the view must never be pinned to the frame: it reads as being THERE. Draw an edge tab with an arrow pointing out and a word, styled apart from the on-map marks, one per kind and direction.
+- [U0 r2b, coordinator] Meter labels at 16 px read as specks: 20 px, bold and simple, 2 px strokes.
+- [U0 r2b, production notes for the UI] Panels are handmade wood and paper, not a dark web theme: give the interiors a subtle board texture and inner shading, make wear visible at 1x, give paper worn uneven edges, vary stains per page, and fill big empty areas with useful content or tighter layouts.
+

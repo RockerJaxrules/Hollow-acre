@@ -16,4 +16,6 @@ s0/                  S0, sky, weather, light and effects: the parts that LOCKED 
                      the story fog), rendered with r3's water: the six hours (half size), the light pools, the rim at
                      every hour (half size), the story fog strip; the r1 and r2 briefs and r3's check.txts0/r3_weather_particles/   S0 r3 (weather 6, particles 6.5, locked): the water at every hour, the 3 a.m. pond, frost,
                      puddles (r2 beside r3), and the r3 brief
+u0/                  U0, the UI (locked at r2, 6.5; clearly beats TODAY): the night HUD, the bag, the workbench, the order book,
+                     the phone HUD, TODAY vs NEW for the HUD; the r2 brief and check
 

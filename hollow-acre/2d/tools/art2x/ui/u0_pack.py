@@ -95,10 +95,11 @@ if __name__ == '__main__':
     # round 1 beside round 2, cropped to what the critic named
     OLD = os.environ.get('U0_OLD')
     if OLD:
-        for (f, box, t) in [('craft_d_day.png', (30, 16, 1250, 704), 'the bench: the Chest card and its buttons from its have/need'),
-                            ('map_d_day.png', (20, 10, 920, 710), 'the map: real 20 px labels, markers that match the legend'),
-                            ('hud_p_day.png', None, 'the phone HUD slimmed: two rows, the Keeper folded, the meters labelled'),
-                            ('settings_p_day.png', None, 'settings on the phone: a scrolling list with its cue (all of it in _full)')]:
+        for (f, box, t) in [('bag_p_day.png', None, 'Drop, the coins line, 24 slots and the locked row'),
+                            ('shop_p_day.png', None, 'Try it, the hours, the cue only when there is more'),
+                            ('craft_p_day.png', None, 'search, Can make, Sort, the hint, the queue'),
+                            ('journal_p_night.png', None, 'framed, padded, the full note'),
+                            ('map_p_day.png', None, 'off-screen marks as edge tabs')]:
             a = Image.open(os.path.join(OLD, f)).convert('RGB')
             b = Image.open(os.path.join(FULL, f)).convert('RGB')
             if '_p_' in f:
