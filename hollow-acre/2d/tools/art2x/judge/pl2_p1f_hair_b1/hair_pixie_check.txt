@@ -1,8 +1,0 @@
-PASS hair-drift pixie m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
-PASS hair-fit pixie m: at most 0 px against the per-frame drawing (want 4 or less)
-PASS hair-in-frame pixie m: no frame cuts it at its sides
-PASS hair-drift-can-fail pixie m: a planted 1 px shift on walk S2 measures 119 px (want 1+)
-PASS hair-drift pixie f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
-PASS hair-fit pixie f: at most 0 px against the per-frame drawing (want 4 or less)
-PASS hair-in-frame pixie f: no frame cuts it at its sides
-PASS hair-drift-can-fail pixie f: a planted 1 px shift on walk S2 measures 126 px (want 1+)

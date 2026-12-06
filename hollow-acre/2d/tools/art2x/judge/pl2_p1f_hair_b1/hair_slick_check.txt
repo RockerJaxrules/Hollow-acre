@@ -1,8 +1,0 @@
-PASS hair-drift slick m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
-PASS hair-fit slick m: at most 0 px against the per-frame drawing (want 4 or less)
-PASS hair-in-frame slick m: no frame cuts it at its sides
-PASS hair-drift-can-fail slick m: a planted 1 px shift on walk S2 measures 83 px (want 1+)
-PASS hair-drift slick f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
-PASS hair-fit slick f: at most 0 px against the per-frame drawing (want 4 or less)
-PASS hair-in-frame slick f: no frame cuts it at its sides
-PASS hair-drift-can-fail slick f: a planted 1 px shift on walk S2 measures 79 px (want 1+)

@@ -1,8 +1,0 @@
-PASS hair-drift buzz m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
-PASS hair-fit buzz m: at most 0 px against the per-frame drawing (want 4 or less)
-PASS hair-in-frame buzz m: no frame cuts it at its sides
-PASS hair-drift-can-fail buzz m: a planted 1 px shift on walk S2 measures 91 px (want 1+)
-PASS hair-drift buzz f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
-PASS hair-fit buzz f: at most 0 px against the per-frame drawing (want 4 or less)
-PASS hair-in-frame buzz f: no frame cuts it at its sides
-PASS hair-drift-can-fail buzz f: a planted 1 px shift on walk S2 measures 89 px (want 1+)

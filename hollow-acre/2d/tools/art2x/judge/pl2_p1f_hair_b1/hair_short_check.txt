@@ -1,8 +1,0 @@
-PASS hair-drift short m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
-PASS hair-fit short m: at most 1 px against the per-frame drawing (want 4 or less)
-PASS hair-in-frame short m: no frame cuts it at its sides
-PASS hair-drift-can-fail short m: a planted 1 px shift on walk S2 measures 120 px (want 1+)
-PASS hair-drift short f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
-PASS hair-fit short f: at most 0 px against the per-frame drawing (want 4 or less)
-PASS hair-in-frame short f: no frame cuts it at its sides
-PASS hair-drift-can-fail short f: a planted 1 px shift on walk S2 measures 114 px (want 1+)

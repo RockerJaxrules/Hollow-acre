@@ -1,8 +1,0 @@
-PASS hair-drift crop m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
-PASS hair-fit crop m: at most 0 px against the per-frame drawing (want 4 or less)
-PASS hair-in-frame crop m: no frame cuts it at its sides
-PASS hair-drift-can-fail crop m: a planted 1 px shift on walk S2 measures 86 px (want 1+)
-PASS hair-drift crop f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
-PASS hair-fit crop f: at most 0 px against the per-frame drawing (want 4 or less)
-PASS hair-in-frame crop f: no frame cuts it at its sides
-PASS hair-drift-can-fail crop f: a planted 1 px shift on walk S2 measures 86 px (want 1+)

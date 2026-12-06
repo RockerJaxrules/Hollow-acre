@@ -1,8 +1,0 @@
-PASS hair-drift bangs m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
-PASS hair-fit bangs m: at most 2 px against the per-frame drawing (want 4 or less)
-PASS hair-in-frame bangs m: no frame cuts it at its sides
-PASS hair-drift-can-fail bangs m: a planted 1 px shift on walk S2 measures 187 px (want 1+)
-PASS hair-drift bangs f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
-PASS hair-fit bangs f: at most 1 px against the per-frame drawing (want 4 or less)
-PASS hair-in-frame bangs f: no frame cuts it at its sides
-PASS hair-drift-can-fail bangs f: a planted 1 px shift on walk S2 measures 178 px (want 1+)

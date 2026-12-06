@@ -1,8 +1,0 @@
-C0 round 2b: one fix to the locked C0 r2. The moonlit apple crown read as snow, the palest thing right of the plot.
-
-- The crown now has its own ramp of saturated greens. Its lit step is lum 92, darker than the lit grass blades (99), so
-  under the moon the crown sits below the ground's highlights.
-- By day it is a deeper green, and the apples stand out more against it.
-- The check is now measured on the night field: the crown's brightest 1% against the moonlit grass's brightest 1% in a
-  ring round the tree (lum 7.9 against 21.4). r2's 75%-value check passed while the crown still read as snow.
-- Everything else is as r2. old_vs_new_C0_apple_tree.png and old_vs_new_C0_field_night.png show r2 beside r2b.

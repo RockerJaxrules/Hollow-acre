@@ -20,3 +20,7 @@ hollow-acre/unreal/HollowAcre/Content/HollowAcre/Driver/Built/Driver/BP_Driver.u
 
 # unfinished work kept beside the sources
 hollow-acre/2d/src/*_wip.js
+
+# Art judge sheets: built locally for the critics, never published (the Pages site has a 1 GB limit).
+# Past rounds stay in git history; locked samples are kept in hollow-acre/2d/tools/art2x/locked/.
+hollow-acre/2d/tools/art2x/judge/

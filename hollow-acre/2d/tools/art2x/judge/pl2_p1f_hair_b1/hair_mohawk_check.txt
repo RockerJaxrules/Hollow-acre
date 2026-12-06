@@ -1,8 +1,0 @@
-PASS hair-drift mohawk m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
-PASS hair-fit mohawk m: at most 0 px against the per-frame drawing (want 4 or less)
-PASS hair-in-frame mohawk m: no frame cuts it at its sides
-PASS hair-drift-can-fail mohawk m: a planted 1 px shift on walk S2 measures 166 px (want 1+)
-PASS hair-drift mohawk f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
-PASS hair-fit mohawk f: at most 0 px against the per-frame drawing (want 4 or less)
-PASS hair-in-frame mohawk f: no frame cuts it at its sides
-PASS hair-drift-can-fail mohawk f: a planted 1 px shift on walk S2 measures 164 px (want 1+)
