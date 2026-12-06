@@ -15,8 +15,10 @@ old_vs_new_*.png. The checks are in check.txt: 0 FAIL, 34 PASS.
 3. THE STORE FLOOR.
    - The boards are longer (190 px or more) and wider (22 px), in two close greys.
    - A lane is worn to bare wood, running from the door, round the end of the display tables, to the counter.
-   - The wear breaks off along the grain in long streaks, not in speckles. It is thickest in the middle, and the board
-     joints still show through it.
+   - The worn wood is paler and a warmer grey than the paint, as if the paint has worn off to raw wood. It is not a
+     darker brown: in r2b's first pass it read at night as a red-brown smear, like a trail. Checked by day and under the
+     night grade.
+   - The wear breaks off along the grain in long streaks, not in speckles, and the board joints still show through it.
 4. THE STAIR.
    - The open (left) side has a banister on turned posts, with a stringer.
    - Every riser is darker than its tread, so the steps read as steps.

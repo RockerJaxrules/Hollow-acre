@@ -55,6 +55,7 @@ class Room:
         self.wallpaper = wallpaper
         self.board = board
         self.worn = None
+        self.wornmat = 'floorW'                                     # paler raw wood than the paint
         self.seglen = 90
         self.fbot = self.fy0 + Dt * T
 
@@ -93,7 +94,7 @@ class Room:
             d = self.worn(x, y)                                     # 0 on the lane's line, 1 at its edge
             grain = hash2(((x + off) // 22).astype(int), (y // 2).astype(int), self.seed + 9)   # wear breaks along the grain
             lane = floor & (grain < np.clip(1.35 - d, 0, 1)) & (st > 1)
-            S.put(lane, 'floorF', np.where(d < .5, np.clip(st, 3, 4), np.clip(st, 2, 3)))
+            S.put(lane, self.wornmat, np.clip(st, 2, 4))
         nails = floor & (((x + off) % 90 > 3) & ((x + off) % 90 < 5)) & (by > BH // 2 - 1) & (by < BH // 2 + 1)
         S.put(nails, self.floor, 1)
         # the back wall's face above each column's floor top: wallpaper or boards, a picture rail, the wainscot, skirting

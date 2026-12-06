@@ -1050,6 +1050,7 @@ RAMPS['quiltv'] = [hx(c) for c in ['#140a10', '#2e1622', '#4a2430', '#62343a', '
 RAMPS['quiltm'] = [hx(c) for c in ['#120c0c', '#2c1e1a', '#46302a', '#5e4436', '#765a46', '#90745a']]     # mulberry-brown
 RAMPS['floorF'] = [hx(c) for c in ['#140c08', '#2a1a10', '#4e3622', '#563c26', '#5e432a', '#765836']]     # two close plank tones
 RAMPS['floorS'] = [hx(c) for c in ['#121214', '#26262a', '#45423e', '#524e48', '#5c5850', '#78726a']]     # grey-painted boards, worn
+RAMPS['floorW'] = [hx(c) for c in ['#141210', '#2c2822', '#5a5246', '#6a6254', '#756c5c', '#8e8470']]     # raw wood where the paint wore off: paler, warmer grey
 RAMPS['flannel'] = [hx(c) for c in ['#140808', '#2e1212', '#4e1e1a', '#6e2e24', '#8a4232', '#a45e48']]
 
 
