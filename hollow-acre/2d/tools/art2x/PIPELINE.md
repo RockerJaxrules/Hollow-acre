@@ -883,6 +883,34 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
 - **The age and modesty rules (`STANDARD.md` §2b) and the likeness rule hold for every layer and every frame.** That covers
   the low-cut top's cleavage option, which stays subtle in the world.
 
+### 10.6b The hair layers (P1 step 5)
+
+- **The styles.** Every hairstyle the character maker offers (src/custom.js `LOOK_OPTS.style`, 26 and bald) is a function
+  in `tools/art2x/hairs2.py`, registered in style2x's `HAIRS` and drawn on the style-2 heads with round 1's lock machinery
+  (`HC`, `hmass`; hair2x's locks, tips and the clipped hair's strokes, those locked to the head both ways). Both bodies
+  wear every style (the game's styles are unisex), fitted to each head. They go in batches of 8-10, the simplest first:
+  `hairs2.BATCHES`.
+- **Locked to the head** (`tools/art2x/hair2v.py`; LESSONS 1b). Each style is drawn ONCE per body, facing, head pitch and
+  follow-through lag, on the head of the first frame with that pitch, with the head and ears under it, so its contour and
+  its shadow on the forehead come out right. The sprite is every pixel that differs from the bare head, plus every pixel the
+  hair is on top in. Every frame of every v2 clip pastes it on its head's whole-pixel offset, and cuts it only where the
+  frame has a part of a higher depth in front (a hand at the face, the near arm); the tool is its own layer, so the hair
+  under it is kept. A forehead shadow stays only on the head.
+- **Sheets.** `spr/hd/pl2_hair_<style>[_<group>]_<m|f>.png`, the move group and every tool group, frame for frame on the
+  body's sheets (the layer `pl_hair_<style>` the wardrobe already names).
+- **Colours.** The hair slot's key set (b): the six steps of the v2 ramp of its default colour, the shine one broad band on
+  the crown's upper left on the top step (its own key), so every dye and the two-tone modes work.
+- **Long ends** (`hairs2.SWING`: the head's row below which a style hangs free): they trail the head a frame, staying where
+  it was (up to 2 px) on turns, the walk and run and the swings, moved as one block with the row they leave stretched.
+- **Checks** (`python3 hair2v.py <styles|b1> judge DIR`), in every frame of idle, walk, run, reach, hurt, sit, spellcast,
+  axe, hoe and rod, all facings: `hair-drift` (LESSONS P1 b1), each frame's layer against its clip's first at the same pitch
+  and lag, 0 px, with `hair-drift-can-fail`, a planted 1 px shift that must measure; `hair-fit`, each frame composed as the
+  game does it (the bald frame, the layer over it) against the same frame drawn with the style on by itself, over the hair
+  where nothing else covers it, at most 4 px (the head's own outline or a brow stamp moving an edge pixel; it caught a fin
+  split on the screen's columns); `hair-in-frame`, no hair on the body frame's sides (on the reach's third frame the head
+  comes within 6 px of the side, so a front may jut 4 px at most). The judge sheet per style: both bodies, S W N E, the
+  idle, a walk and a run frame, the axe's wind-up and hit, and sit; then five dyes on the idle.
+
 ### 10.7 Checks and judge sheets
 
 - **The facing check.** `hd_index.py` and `style2x.py check` fail any clip in any v2 sheet that is missing a facing, or

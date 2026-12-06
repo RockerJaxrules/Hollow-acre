@@ -1,0 +1,101 @@
+Judge brief, PLAYER SHEET v2, P1 step 5 (P1f): ALL HAIRSTYLES in style 2, batch 1 of 3, the short cuts:
+buzz, crop, short, sidepart, slick, bangs, pixie, spiky, shaggy, mohawk.
+Judge against STANDARD.md section 6 (hair) and LESSONS (hair: 1b, wardrobe hair, the style-2 rounds). Not in the game yet:
+the layers show only with ?hd=1.
+
+START HERE: hair_<style>.png, one per style. Each has both bodies (the male in the tee, the female in the plaid), S W N E down
+and these frames across: idle, a walk frame, a run frame, the axe's wind-up and hit, and sit. Under them are the five dyes
+(black, blonde, ginger, grey, plum) on the idle in every facing, and the style's drift lines.
+
+HOW THE LAYERS ARE MADE (tools/art2x/hair2v.py; the styles in hairs2.py)
+- Each style is drawn ONCE per body, facing, head pitch and follow-through lag, on the head of the first frame with that
+  pitch, with the head under it, so its contour and its shadow on the forehead come out right. The layer is what differs
+  from the bare head.
+- Every frame of every v2 clip pastes it on the head's whole-pixel offset. It is cut only where the frame has a part of a
+  higher depth in front: a hand at the face, the near arm. The tool is its own layer, so the hair under it is kept.
+- Sheets: spr/hd/pl2_hair_<style>[_<group>]_<m|f>.png, for the move group and every tool group, frame for frame with the
+  body's sheets (PIPELINE 10.6).
+- Colours: the hair slot's key set (b), the six steps of the v2 ramp of its default colour, with the shine on the top step
+  (its own key). Every dye and two-tone mode maps it, as the dye swatches show.
+- The checks run on every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe and rod, in all four facings:
+  - hair-drift: each frame's layer against its clip's first frame at the same pitch and lag, moved by the heads' offsets.
+    0 px. A planted 1 px shift on one frame proves the line can fail.
+  - hair-fit: each frame composed as the game does it (the bald frame with the layer over it) against the same frame drawn
+    with the style on by itself, over the hair where nothing else covers it. At most 4 px: the head's own outline or a
+    brow stamp can move an edge pixel. This check caught the mohawk's fin split on the screen's columns.
+  - hair-in-frame: no hair on the body frame's sides. On the reach's third frame the head comes within 6 px of the
+    frame's side, so fronts that jutted forward were pulled in.
+
+THE STYLES (each its own silhouette at 1x, front, side and back)
+- Buzzed: no volume. The skull's own outline in short dark hair, a level hairline, the strokes in uneven runs; ears clear.
+- Short & neat: close on the skull, a short textured top with small tips at the front, the sides and nape clipped (the
+  same tone, darker strokes); ears clear.
+- Swept: round 1's (the fullest short cut): the top swept from a part on the right, a fringe jutting past the brow side
+  on, the ear tops covered.
+- Side part: a hard part on the wearer's left, the top combed over into a lift above the right brow (side on a lift at
+  the front), the sides and nape clipped.
+- Slicked back: smooth and glossy from a high hairline, no fringe, long locks combed straight back (front: up from the
+  hairline; side: back; behind: down to the nape).
+- Fringe: a full fringe ending 2-3 px over the brows with an uneven edge, the sides over the ears to the cheek (behind
+  the jaw corner), the back to the nape.
+- Pixie: tight sides and nape (ears clear), a longer top swept into a side fringe over the right temple, wisps at the
+  nape.
+- Spiky: a short base with six tufts standing out round the top at uneven heights and widths, jagged against the sky in
+  every facing.
+- Shaggy: choppy layers with lift at the crown, a long fringe swept to one side and kept off the brows, jagged ends over
+  the ears tucking behind the jaw, flicking out at the collar behind.
+- Mohawk: a crest about 9 px tall from the forehead to the nape, its top ragged, the sides shaved to dark stubble.
+
+THE RULES HELD
+- The forehead shows above the brows: every fringe ends 2-3 px over them, its lower edge uneven.
+- Side locks end behind the jaw corner.
+- No bowl cuts.
+- Clipped and shaved hair is short dark hair in uneven runs, never skin.
+- One shine band on the crown's upper left.
+- Nothing stamped: each style draws its own locks.
+- Both bodies wear every style. The game's styles are unisex, and each is fitted to both heads.
+
+CHECKS
+check.txt (80 lines, 0 FAIL; per style: hair-drift, hair-fit, hair-in-frame and the planted shift, both bodies)
+
+HAT-FIT NOTES (for the hats phase)
+- buzz: no volume: a hat sits on the skull itself; nothing shows under the brim but the stubble at the sides and nape
+- crop: close: the hat sits 1 px over the skull; the clipped sides and nape show under the brim
+- short: the swept top is 3-4 px over the skull: a hat crushes it, so the brim sits 3 px higher or the fringe tucks under
+- sidepart: the lift over the right brow (5 px) must be pressed flat under a hat; the clipped sides show
+- slick: smooth and close (2-3 px): a hat sits low; the sleek nape shows behind
+- bangs: the fringe shows under the brim at the front; the sides and back hang below the hat to the jaw and nape
+- pixie: the side fringe shows under the brim over the right temple; the wisps at the nape show behind
+- spiky: the spikes stand 6-9 px over the skull: under a hat they are hidden, only the short sides show (or a hat sits
+  on top of them, raised)
+- shaggy: full (4 px over the skull): the hat sits a step higher; the choppy ends show under it all round
+- mohawk: the crest stands about 9 px over the skull: no hat over it (a cap pushed back, or the crest hidden under a hat)
+
+MY OWN COLD READ (1x and 3x)
+- At 1x the ten styles split into three silhouettes. Close to the skull: buzz, crop, slick and side part. Full: swept,
+  fringe, pixie and shaggy. Standing up: spiky and mohawk. Within each, the front and the side tell them apart.
+- Buzz: a dark close cap with stubble at the hairline, ears and forehead clear. Reads as buzzed in every facing.
+- Crop: a little more volume than the buzz, small tips at the front, the clipped sides the same tone with darker strokes.
+  At 1x from behind it is close to the buzz; the front's tips and the fuller top tell it apart.
+- Swept: the fullest short cut. The fringe juts past the brow side on, and the ear tops are covered.
+- Side part: a part on the wearer's left with the top combed into a lift over the right brow, a small lift at the front
+  side on. From behind the top's locks over the clipped sides show a step in value, which can read as a cap's band.
+- Slick: smooth and glossy, no fringe, a high hairline. From behind the locks run straight down to the nape.
+- Fringe: the forehead covered to 2-3 px over the brows. The edge is uneven and parted a little at the middle, longer
+  toward
+  the temples. The sides hang over the ears to the cheek, behind the jaw. Side on it is a rounded mass to the nape, which
+  could read as a helmet at a glance.
+- Pixie: short tight sides, the top swept into a side fringe over the right temple, wisps at the nape. On the man it reads
+  as a short side-swept cut.
+- Spiky: six tufts at uneven heights; unmistakable at 1x in every facing.
+- Shaggy: choppy medium layers, a side-swept fringe off the brows, ragged ends over the ears and at the collar.
+- Mohawk: a ragged crest about 9 px tall from the forehead to the nape over dark stubble; unmistakable.
+- Dyes: black, blonde, ginger, grey and plum each map the six steps cleanly, the shine staying the top step. The stubble
+  styles keep their strokes in every dye.
+- On the frames: the hair rides the head through the walk, the run, the axe's wind-up and hit, and sit, with no drift. The
+  axe hit's follow-through moves the whole hair a pixel, as the swept and bob already did.
+
+Honest limits: these are the short styles; the long ones (with the ends that trail the head a frame) come in batches 2
+  and 3. The side part's top over its clipped sides shows a value step from behind. The fringe side on and the crop from
+  behind are each close to a neighbour (a helmet, the buzz) at 1x. Both bodies wear each style the same way, fitted to
+  each head: the game's styles are unisex. Hats come later; each style has a hat-fit note.

@@ -1,0 +1,8 @@
+PASS hair-drift shaggy m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit shaggy m: at most 3 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame shaggy m: no frame cuts it at its sides
+PASS hair-drift-can-fail shaggy m: a planted 1 px shift on walk S2 measures 201 px (want 1+)
+PASS hair-drift shaggy f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit shaggy f: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame shaggy f: no frame cuts it at its sides
+PASS hair-drift-can-fail shaggy f: a planted 1 px shift on walk S2 measures 197 px (want 1+)

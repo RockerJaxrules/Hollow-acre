@@ -1,0 +1,8 @@
+PASS hair-drift sidepart m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit sidepart m: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame sidepart m: no frame cuts it at its sides
+PASS hair-drift-can-fail sidepart m: a planted 1 px shift on walk S2 measures 125 px (want 1+)
+PASS hair-drift sidepart f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit sidepart f: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame sidepart f: no frame cuts it at its sides
+PASS hair-drift-can-fail sidepart f: a planted 1 px shift on walk S2 measures 125 px (want 1+)

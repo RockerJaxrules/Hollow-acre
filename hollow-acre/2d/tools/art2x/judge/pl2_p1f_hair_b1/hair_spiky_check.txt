@@ -1,0 +1,8 @@
+PASS hair-drift spiky m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit spiky m: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame spiky m: no frame cuts it at its sides
+PASS hair-drift-can-fail spiky m: a planted 1 px shift on walk S2 measures 148 px (want 1+)
+PASS hair-drift spiky f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit spiky f: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame spiky f: no frame cuts it at its sides
+PASS hair-drift-can-fail spiky f: a planted 1 px shift on walk S2 measures 144 px (want 1+)
