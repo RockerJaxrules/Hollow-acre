@@ -39,8 +39,13 @@ const HX=`const hx=x=>'#'+x.map(v=>v.toString(16).padStart(2,'0')).join('');`;
       JSON.stringify(bk.slice(0,4))===JSON.stringify(WAS['#14100e'].slice(0,4)),[bk,WAS['#14100e']]);
     ok('ginger\'s light and highlight are calmer (saturation under .70 and .65, was .81 and .72), its other steps as they were'+tag,sat(gi[4])<.7&&sat(gi[5])<.65&&
       JSON.stringify(gi.slice(0,4))===JSON.stringify(WAS['#c85a24'].slice(0,4)),[gi,WAS['#c85a24']]);
-    const same=['#6a4224','#d8c27a','#9a9aa0','#5a2a5a'].filter(c=>JSON.stringify(HR[c])!==JSON.stringify(WAS[c]));
-    ok('the default brown, blonde, grey and plum hair ramps unmoved'+tag,same.length===0,same.map(c=>[c,HR[c],WAS[c]]));
+    const same=['#6a4224','#9a9aa0','#5a2a5a'].filter(c=>JSON.stringify(HR[c])!==JSON.stringify(WAS[c]));
+    ok('the default brown, grey and plum hair ramps unmoved'+tag,same.length===0,same.map(c=>[c,HR[c],WAS[c]]));
+    // a blonde's dark steps a warmer brown, not olive (hue under 40 where it was 40-43), its base and light steps as they were
+    const hue=h=>{const [r,g,b]=rgb(h).map(v=>v/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(!d)return 0;let x=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;x*=60;return x<0?x+360:x;};
+    const bl=HR['#d8c27a'];
+    ok('blonde hair\'s dark steps are a warmer brown (hue under 40), its base and light steps as they were'+tag,[1,2].every(i=>hue(bl[i])<40)&&
+      JSON.stringify(bl.slice(3))===JSON.stringify(WAS['#d8c27a'].slice(3)),[bl,WAS['#d8c27a']]);
     const S2=['#2a0e0c','#9c4838','#ca6e56','#eea078','#fac49a','#ffdcb8'];r=JSON.parse(await ev(`(()=>{${HX}return JSON.stringify(wdRamp2('#e8b48c','skin').map(hx));})()`));
     ok('the default skin gives the r4e sample\'s skin ramp (the outline within a unit)'+tag,JSON.stringify(r.slice(1))===JSON.stringify(S2.slice(1))&&r[0]==='#2b0e0c',r);
     // each slot's v2 keys: the same pairs in the game as in hd_index (what pl2x.py draws the v2 layers in)

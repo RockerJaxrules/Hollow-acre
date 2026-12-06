@@ -208,7 +208,11 @@ function rampV2(c,kind){const P=WD_R2[kind]||WD_R2.cloth,cl=x=>Math.max(0,Math.m
   const co=kind==='hair'?cl((.22-v)/.1):0,wa=kind==='hair'&&(h<40||h>350)?cl((s-.68)/.2):0;
   const lit=(p,i)=>{let hh=hueToward(h,55,p[0]),ss=cl(s*p[1]),vv=cl(Math.max(1-Math.pow(1-v,p[2]),v+p[3]));
     if(co){hh=hueToward(hh,215,180*co);ss=ss*(1-co)+co*(i===3?.16:.2);vv=cl(vv+co*(i===3?.03:.08));}if(wa)ss*=1-.22*wa;return hsv2rgb(hh,ss,vv);};
-  const R=P.map((p,i)=>i<3?hsv2rgb(hueToward(h,265,p[0]*f),cl(kind==='skin'?s+(1-s)*p[1]*f:s*p[1]),cl(v*p[2])):lit(p,i));
+  // and its dark steps on a golden hue (35 to 80, not grey) turned toward a warm brown: a blonde's shadow is a darker blonde, not olive
+  const wb=kind==='hair'&&h>=35&&h<=80&&s>.25;
+  const dark=(p,i)=>{let hh=hueToward(h,265,p[0]*f),ss=cl(kind==='skin'?s+(1-s)*p[1]*f:s*p[1]);if(wb){hh=hueToward(hh,30,[16,12,8][i]);ss=cl(ss*1.1);}
+    return hsv2rgb(hh,ss,cl(v*p[2]));};
+  const R=P.map((p,i)=>i<3?dark(p,i):lit(p,i));
   return [R[0],R[1],R[2],[c[0],c[1],c[2]],R[3],R[4]];}
 // readable at every colour, as wdRamp: a near-black lifted until its deep step parts from its base, a near-white lowered until its light shows
 const WD_R2C=new Map();

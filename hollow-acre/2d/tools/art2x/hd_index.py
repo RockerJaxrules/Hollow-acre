@@ -166,8 +166,15 @@ def _ramp2(c, kind):
         if wa:
             ss *= 1 - 0.22 * wa
         return _rgb(hh, ss, vv)
-    R = [_rgb(_toward(h, 265, p[0] * f), cl(s + (1 - s) * p[1] * f if kind == 'skin' else s * p[1]), cl(v * p[2])) if i < 3 else lit(p, i)
-         for i, p in enumerate(P)]
+    # and its dark steps on a golden hue (35 to 80, not grey) turned toward a warm brown: a blonde's shadow is a darker blonde, not olive
+    wb = kind == 'hair' and 35 <= h <= 80 and s > 0.25
+
+    def dark(p, i):
+        hh, ss = _toward(h, 265, p[0] * f), cl(s + (1 - s) * p[1] * f if kind == 'skin' else s * p[1])
+        if wb:
+            hh = _toward(hh, 30, [16, 12, 8][i]); ss = cl(ss * 1.1)
+        return _rgb(hh, ss, cl(v * p[2]))
+    R = [dark(p, i) if i < 3 else lit(p, i) for i, p in enumerate(P)]
     return [R[0], R[1], R[2], tuple(c), R[3], R[4]]
 
 
