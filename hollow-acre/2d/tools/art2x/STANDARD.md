@@ -826,3 +826,43 @@ tests the rules below.
   - Fireflies follow 12.4's spacing. Embers cool along a colour ramp. Tool chips continue the player sheet's CHIP_SIZE
     and CHIP_RGB in the world.
 
+**12.9 The UI (U0, locked Dec 6: round 2 scored 6.5 and clearly beats TODAY; r2b restored phone parity)**
+
+`locked/u0/` is the record. The UI is real HTML and CSS on the pixel kit (`ui/u0_kit.py`: 9-slice frames, buttons, slots,
+icons), the way the game builds its UI. `ui/u0_shots.js` and `ui/u0_check.py` test the rules below from the rendered DOM.
+- **Sizes:** desktop 1280x720 and phone 390x844 css px (the phone rendered at DPR 2).
+  - Touch targets are 44x44 css px or more on the phone, 32 on the desktop; none overlap *(checked)*.
+  - Text is Hollow Pixel at whole-number scales only (20, 30 or 40 px), always on a panel or plate, never straight on the
+    world, at 4.5:1 contrast or more *(checked)*.
+  - Use only glyphs the font draws *(checked)*.
+  - Art at its own size, or exactly half on the phone (1:1 device px) *(checked)*.
+  - No text runs out of its button or card, and NO TAG WRAPS: a tag such as ORDER BOOK is one line, or it is shortened.
+- **States come from DATA, never set by hand** *(checked)*:
+  - a recipe card's dot, and its make buttons, from have/need ("Need 8 boards", greyed, when short);
+  - Buy from the price against your coins;
+  - counts from the game (the bag: 24 slots and a locked row);
+  - the toolbar row from the hotbar;
+  - a filtered list from its lit tab.
+- **The active tab or option is the LIT button** (light wood, dark text), never the darkest one marked only by amber
+  text.
+- **Phone parity:** every text and control of a desktop page exists on its phone page, on screen or reachable by scroll
+  with a "more below" cue *(checked)*. The cue shows only when a list really runs on *(checked)*.
+  - On the phone, a two-panel screen becomes a list that opens a sheet.
+  - The phone bag's item card is a BOTTOM SHEET that rises when an item is tapped, never buried two scrolls down.
+  - The phone HUD is two slim rows: secondary meters fold into a chip that opens on a tap, and every meter has a 20 px
+    icon label.
+- **Handmade wood and paper, not a dark web theme:**
+  - frames are stained boards with a 2 px lit top edge and a dark bottom, iron brackets with a nail;
+  - buttons stand up (lit top, dark 3 px bottom);
+  - panel interiors are never flat voids: a subtle board texture and inner shading, low enough to keep text contrast;
+  - wear is VISIBLE at 1x and differs per panel (seeded decals: scuffs, cracks, knots, nails, scorches), anchored to the
+    edge it sits on;
+  - paper has worn, uneven edges, and its stains (cup rings, foxing, blooms) vary per page and stay off the text;
+  - big empty areas get useful content or a tighter layout.
+- **Icons:** one style (a darkest outline and a lit inner rim on the top and left), warm metal on the warm UI. Meter
+  labels are a 20 px set, bold and simple. The locked tool and crop icons at their own 64 px.
+- **Maps:** labels are real text at 20 px on plates, never baked small into the image; they never collide or get cut
+  by the frame. Every legend entry is marked on the map. A thing outside the view gets an EDGE TAB (its icon, a word, an
+  outward arrow), never a mark pinned to the frame.
+- **Palette PNGs** are checked against the full-colour render (saturated colours must not shift).
+
