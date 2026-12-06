@@ -247,13 +247,26 @@ def carriage(car, night=False, lit_x=(), phase=0.0):
     for (r, c) in zip(*np.nonzero(m)):
         S.px(int(W / 2 - m.shape[1] / 2 + c), int(u(top - 6) + r), 'gold' if lin == 'gold' else 'yline', 4)
     # windows from the near side of its floor plan
-    for wx in car.near_windows:
+    S.put(side & ((np.abs(y - u(FL + 36)) < .6) | (np.abs(y - u(top - 12)) < .6)) & (x > 70) & (x < W - 70), 'livery', 5)  # lining
+    rw = np.random.RandomState(car.number)
+    faces = []
+    for j, wx in enumerate(car.near_windows):
         gw = K['glass_w'] - 6
         w0 = R_(x, y, wx - gw / 2 - 3, u(FL + t0.GTOP + 4), wx + gw / 2 + 3, u(FL + t0.SILL - 4))
         S.put(w0, 'livery', 4)
         g = R_(x, y, wx - gw / 2, u(FL + t0.GTOP), wx + gw / 2, u(FL + t0.SILL))
         on = night and any(abs(wx - lx) < 70 for lx in lit_x)
         S.put(g, 'lit' if on else 'glass', np.where(y < u(FL + t0.GTOP - 10), 5, 4) if on else (1 if night else np.where((x - wx) + (y - u(FL + t0.GTOP)) * .5 < 0, 5, 4)))
+        kind_ = rw.choice(['clear', 'clear', 'blind', 'half', 'face']) if not on else 'clear'
+        if kind_ in ('blind', 'half'):                                 # a blind drawn (all or half way)
+            bl_ = R_(x, y, wx - gw / 2, u(FL + t0.GTOP), wx + gw / 2, u(FL + t0.GTOP - (40 if kind_ == 'blind' else 20)))
+            S.put(bl_, 'buff', np.where((y.astype(int) % 6) == 0, 2, 3 if night else 4))
+            S.put(bl_ & (np.abs(y - u(FL + t0.GTOP - (40 if kind_ == 'blind' else 20))) < 1.2), 'cloth', 2)
+        elif kind_ == 'face' and not night:
+            faces.append((wx, u(FL + t0.SILL + 12)))
+        if night and not on:                                             # rain on the dark glass
+            drops = g & (hash2(x.astype(int), y.astype(int), 31 + j) > .985)
+            S.put(drops, 'glass', 5)
         if car.cls in ('third', 'sleep3', 'mail'):
             S.put(R_(x, y, wx - gw / 2, u(FL + t0.SILL + 27), wx + gw / 2, u(FL + t0.SILL + 25)), 'livery', 3)
     if car.cls == 'mail':                               # the sliding door, the catcher arm, MAIL
@@ -265,8 +278,22 @@ def carriage(car, night=False, lit_x=(), phase=0.0):
         m = t0.text_mask('RAILWAY POST OFFICE', scale=2)
         for (r, c) in zip(*np.nonzero(m)):
             S.px(int(160 + c), int(u(FL + 84) + r), 'yline', 4)
+    for (fx_, fy_) in faces:                                            # a passenger looking out
+        S.put(ellipse(x, y, fx_, fy_, 7, 8) & (y < fy_ + 5), 'skin2', np.where(x < fx_ - 1, 4, 3))
+        S.put(ellipse(x, y, fx_, fy_ - 4, 8, 5) & (y < fy_ - 3), 'hblack', 2)
+        S.put(R_(x, y, fx_ - 9, fy_ + 5, fx_ + 9, u(FL + t0.SILL)), 'iron', 2)
+    # a lettered class panel by each door, handles and grab rails
+    cls_txt = {'third': 'THIRD', 'sleep3': 'THIRD', 'second': 'SECOND', 'first': 'FIRST', 'dining': 'DINING', 'mail': 'MAIL'}[car.cls]
+    m = t0.text_mask(cls_txt, scale=1)
+    for px_ in (t0.T + 12, W - t0.T - 12 - m.shape[1] - 6):
+        S.put(R_(x, y, px_, u(FL + 30), px_ + m.shape[1] + 6, u(FL + 20)), 'livery', 2)
+        for (r, c) in zip(*np.nonzero(m)):
+            S.px(int(px_ + 3 + c), int(u(FL + 28) + r), 'gold' if lin == 'gold' else 'yline', 4)
     # the vestibule doors, the class numeral, the car number at both ends
     for vx in (0, W - t0.T):
+        S.put(R_(x, y, vx + t0.T - 18, u(FL + 70), vx + t0.T - 14, u(FL + 64)), 'brass', 5)           # the handle
+        for gx_ in (vx + 8, vx + t0.T - 9):                                                               # grab rails
+            S.put(R_(x, y, gx_, u(FL + 110), gx_ + 2, u(FL + 20)), 'brass', np.where(x < gx_ + 1, 5, 3))
         d = R_(x, y, vx + 12, u(top - 20), vx + t0.T - 12, u(FL - 4))
         S.put(d, 'livery', np.where(x < vx + 15, 4, 2))
         S.put(R_(x, y, vx + 18, u(FL + 96), vx + t0.T - 18, u(FL + 56)), 'lit' if night and False else 'glass', 4 if not night else 1)
@@ -303,8 +330,10 @@ def viaduct(w, h, seed=0):
     rr = np.random.RandomState(seed)
     S = Sprite(w, h)
     x, y = S.grid()
-    S.put(R_(x, y, 0, 0, w, 44), 'stone', np.where(y < 6, 5, np.where(y > 38, 2, 4)))
-    S.put(R_(x, y, 0, 6, w, 8) | R_(x, y, 0, 30, w, 32), 'stone', 3)
+    S.put(R_(x, y, 0, 0, w, 44), 'stone', np.where(y < 4, 5, np.where(y < 22, 4, 3)))   # the parapet's coping, laid
+    cj = R_(x, y, 0, 0, w, 44) & ((((x + (y > 22) * 31) % 62) < 1) | (np.abs(y - 22) < .6))
+    S.put(cj, 'stone', 2)
+    S.put(R_(x, y, 0, 40, w, 44), 'stone', 1)
     tone = np.full((h, w), 3, np.int8)
     joint = np.zeros((h, w), bool)
     yy = 44
@@ -332,34 +361,47 @@ def viaduct(w, h, seed=0):
         sx_ = rr.randint(w)
         ln = rr.randint(30, 140)
         S.put(R_(x, y, sx_, 44, sx_ + rr.randint(3, 7), 44 + ln) & body & (S.st > 1), 'stone', 2)
-    moss = (y > 40) & (y < 58) & (hash2((x // 3).astype(int), (y // 3).astype(int), 80 + seed) > .62)
-    S.put(moss, 'moss', 3)
+    for k in range(int(w / 140)):                                       # moss in a few clumps under the coping
+        mx_ = rr.randint(w)
+        S.put((((x - mx_) / rr.uniform(8, 18)) ** 2 + ((y - 46) / 4) ** 2 <= 1) & (y >= 44), 'moss', np.where(x < mx_, 4, 3))
     n = 9
     pier = 70
-    spans = rr.uniform(270, 330, n)
-    spans = spans * (w - pier * (n + 1)) / spans.sum()
-    cx_list = []
-    xx = pier
+    sp_ = (w - pier * (n + 1)) / n                                      # real viaducts space their arches evenly
     arch_m = np.zeros(x.shape, bool)
+    xx = pier
+    weather = ['soot', 'stain', 'plain', 'patch', 'fallen', 'ivy', 'soot2', 'stain2', 'moss']
+    rr2 = np.random.RandomState(seed + 5)
     for i in range(n):
-        sp_ = spans[i]
         cx = xx + sp_ / 2
-        cx_list.append(cx)
-        ax_, ay_ = sp_ / 2, h - 120 - rr.uniform(0, 40)
+        ax_, ay_ = sp_ / 2, h - 130
         spring = h + 20
         arch = (((x - cx) / ax_) ** 2 + ((y - spring) / ay_) ** 2) < 1
         ring = ((((x - cx) / (ax_ + 18)) ** 2 + ((y - spring) / (ay_ + 18)) ** 2) < 1) & ~arch & (y > 44)
         vous = ((np.arctan2(y - spring, x - cx) * 13 / np.pi) % 1) < .12
-        key = ring & (np.abs(x - cx) < 9) & (y < spring - ay_ + 2)
-        S.put(ring, 'stone', np.where(vous, 1, np.where(x < cx, 5, 4)))
-        S.put(key, 'stone', 5)
-        if i == 3:                                                     # a patched spandrel in newer, paler stone
-            S.put(body & ~arch & ~ring & (np.abs(x - cx - ax_ - 30) < 26) & (y > 70) & (y < 150) & ~joint[:h, :w], 'stone', 4)
-        if i == 6:                                                     # ivy hanging from the deck
-            for k_ in range(14):
-                vx = cx + rr.uniform(-ax_ - 30, ax_ + 30)
-                ln = rr.randint(40, 140)
-                S.put((np.abs(x - vx - 2 * np.sin(y * .2 + k_)) < 2.2) & (y > 44) & (y < 44 + ln), 'moss', np.where(x < vx, 4, 3))
+        S.put(ring, 'stone', np.where(vous, 2, np.where(x < cx, 4, 3)))            # the voussoirs a step under paper pale
+        kind = weather[i]
+        side = (x - cx) * (1 if rr2.rand() < .5 else -1) > 0
+        if kind.startswith('soot'):                                     # smoke from the engines has blackened it
+            S.put(ring & side, 'stone', np.where(vous, 1, 2))
+            sx_ = cx + rr2.uniform(-ax_ * .5, ax_ * .5)
+            streak = body & ~arch & ~ring & (np.abs(x - sx_ - 3 * np.sin(y * .04)) < 10 + (y - 44) * .05) & (y < spring - ay_ - 4)
+            S.put(streak & ~joint[:h, :w], 'stone', np.maximum(S.st - 1, 1))
+        elif kind.startswith('stain'):                                  # water down the spandrel from the deck drain
+            dx_ = cx + rr2.uniform(-ax_ * .6, ax_ * .6)
+            S.put(body & ~arch & (np.abs(x - dx_ - 2 * np.sin(y * .05)) < 4 + (y - 44) * .02) & (y < spring - ay_ * .4), 'stone', 2)
+        elif kind == 'patch':                                           # rebuilt in newer, paler stone
+            S.put(body & ~arch & ~ring & (np.abs(x - cx - ax_ * .5) < 30) & (y > 70) & (y < 140) & ~joint[:h, :w], 'stone', 4)
+            S.put(ring & side, 'stone', np.where(vous, 2, 4))
+        elif kind == 'fallen':                                          # a voussoir gone, the dark of the hole
+            hole = ring & (np.abs(np.arctan2(y - spring, x - cx) + 1.1) < .1)
+            S.put(hole, 'band', 0)
+        elif kind == 'ivy':
+            for k_ in range(16):
+                vx = cx + rr2.uniform(-ax_ - 30, ax_ + 30)
+                ln = rr2.randint(40, 150)
+                S.put((np.abs(x - vx - 2 * np.sin(y * .2 + k_)) < 2.4) & (y > 44) & (y < 44 + ln) & ~arch, 'moss', np.where(x < vx, 4, 3))
+        elif kind == 'moss':
+            S.put(ring & (y > spring - ay_ * .7) & (hash2((x // 3).astype(int), (y // 3).astype(int), 7) > .6), 'moss', 3)
         arch_m |= arch & (y > 44)
         xx += sp_ + pier
     S.mat[arch_m] = -1
@@ -502,9 +544,20 @@ def scene(night=False, phase=0.0, t=0.0, cache_dir=None):
         k = np.floor(np.clip(1 - d, 0, 1) * 3) / 3 * 1.1                # stepped, not a smooth glow
         out = out + k[..., None] * np.array([1.0, .5, .18]) * (out + .12)
         hx_, hy_ = hl_xy
-        ahead = (xs < hx_) & (np.abs(ys - hy_ - (hx_ - xs) * .18) < 6 + (hx_ - xs) * .2)
-        kb = ahead * np.floor(np.clip(1 - (hx_ - xs) / 420, 0, 1) * 3) / 3 * .35
-        out = out + kb[..., None] * np.array([1.0, .9, .7])
+        dist = hx_ - xs
+        slope = (RAILY + 6 - hy_) / 380                                   # the beam dips to meet the line ahead
+        ahead = (dist > 0) & (np.abs(ys - hy_ - dist * slope) < 4 + dist * .16)
+        kb = ahead * np.ceil(np.clip(1 - dist / 520, 0, 1) * 3) / 3              # three stepped bands, warm
+        warm = np.array([1.0, .78, .46], np.float32)
+        out = out * (1 + kb[..., None] * warm * 1.6) + kb[..., None] * warm * .06
+        # what it reaches on the line gleams: the rails, the coping's lip
+        reach = (dist > 0) & (dist < 520) & (np.abs(ys - hy_ - dist * slope) < 10 + dist * .3)
+        rails_ = (np.abs(ys - (RAILY - 4)) < 1.5) | (np.abs(ys - (RAILY + 6)) < 1.5)
+        lip = (ys >= RAILY + 8) & (ys < RAILY + 12)
+        band_ = np.ceil(np.clip(1 - dist / 520, 0, 1) * 3) / 3
+        pl_ = (xs >= 150 - 48) & (xs < 150 + 48) & (ys >= RAILY + 70 - 121) & (ys < RAILY + 70)     # not over the player
+        out = np.where((rails_ & reach & ~pl_)[..., None], np.maximum(out, warm * (.45 + .5 * band_[..., None])), out)
+        out = np.where((lip & reach)[..., None], out * (1 + warm * band_[..., None]), out)
         mist = P.mist_layer(W, H, [((ys > RAILY + 300), (120, 130, 160), .45)], seed=4, t=t)
         out = P.over(out, mist)
     return dechecker(np.clip(out, 0, 1))

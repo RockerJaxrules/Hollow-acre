@@ -351,6 +351,14 @@ def variant_frame(look, pose, facing, v):
         Rh = np.array(RAMPS[hair_r], np.uint8)
         idx = np.clip(((lumv - .08) / .5 * 5).round().astype(int), 1, 5)
         a[hairm, :3] = Rh[idx[hairm]]
+        # a lit rim along the hair's upper-left edge (the lamp or the window behind): dark hair stands off dark wood
+        opq = a[..., 3] > 0
+        up_ = np.zeros_like(opq); up_[1:] = opq[:-1]
+        lf_ = np.zeros_like(opq); lf_[:, 1:] = opq[:, :-1]
+        edge_ = hairm & ~(up_ & lf_)
+        edge2 = hairm & ~edge_ & (np.roll(edge_, 1, 0) | np.roll(edge_, 1, 1))
+        rim = np.array(RAMPS['hgrey' if hair_r == 'hblack' else hair_r], np.uint8)
+        a[edge2, :3] = rim[4 if hair_r == 'hblack' else 5]
     if skin_t:
         k_ = {'ruddy': (1.02, .88, .84), 'olive': (.86, .78, .62), 'brown': (.66, .52, .42), 'dark': (.5, .38, .32),
               'fair': (1.04, 1.0, .98)}[skin_t]
@@ -388,8 +396,8 @@ def variant_frame(look, pose, facing, v):
         cx = (hx0 + hx1) / 2
         w = (hx1 - hx0) / 2
         dark_ = (htone == 'dark') if htone else hair_r in ('hblack', None)
-        ramp = {'cap': 'iron' if dark_ else 'buff', 'bowler': 'iron' if dark_ else 'buff', 'brim': 'iron' if dark_ else 'letter',
-                'straw': 'straw'}[hat]
+        ramp = {'cap': 'iron' if dark_ else 'buff', 'bowler': 'iron' if dark_ else 'buff',
+                'brim': (['claret', 'quiltb'][sum(map(ord, str(v))) % 2] if dark_ else 'letter'), 'straw': 'straw'}[hat]
         Rr = np.array(RAMPS[ramp], np.uint8)
         yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]].astype(np.float32)
         lo_, hi_, sh_ = (1, 2, -1) if ramp == 'iron' and hat != 'bowler' else ((3, 5, 1) if ramp in ('buff', 'letter', 'straw') else (0, 5, 0))
@@ -820,7 +828,7 @@ def flipx(V):
     return V
 
 
-def bench3(zlen, facing='E', seed=0, worn=True):
+def bench3(zlen, facing='E', seed=0, worn=True, back_top=46):
     """THIRD: the slatted bench across the car, seen from its aisle end, by the owner's bench rule: ONE bright seat plane
     (the palest wood, its slats only hairlines, never gaps), a separate darker back with a gap under it and a dark seam
     between it and the seat, a solid shadow under the seat lip on the floor (Piece.lips), the iron end frame (two legs, the
@@ -839,9 +847,9 @@ def bench3(zlen, facing='E', seed=0, worn=True):
     V.box(29, 31, 3, zlen - 3, 16, 22, wood, 1, 1)                      # the dark band under the front lip
     # the back: one raked board pair a step darker, its foot clear of the seat (a gap under it)
     lean = np.clip((h - 30) / 16, 0, 1) * 4
-    back = (x >= 4 - lean + 2) & (x < 9 - lean + 2) & (z >= 3) & (z < zlen - 3) & (h >= 30) & (h < 46)
-    V.put(back, wood, np.where(np.abs(h - 38) < .6, 2, 3), 2)
-    V.put(back & (h >= 44), wood, 4, 3)                                 # the back's top rail catches the light
+    back = (x >= 4 - lean + 2) & (x < 9 - lean + 2) & (z >= 3) & (z < zlen - 3) & (h >= 30) & (h < back_top)
+    V.put(back, wood, np.where(np.abs(h - (30 + back_top) / 2) < .6, 2, 3), 2)
+    V.put(back & (h >= back_top - 2), wood, 4, 3)                       # the back's top rail catches the light
     # the end frames: iron, at both ends and one in the middle of a long bench
     ends = [(0, 3, 0), (zlen - 3, zlen, 1)]
     if zlen > 70:
@@ -852,7 +860,7 @@ def bench3(zlen, facing='E', seed=0, worn=True):
         leg_r = (x >= 7) & (x < 11) & (h < 22)
         rail = (x >= 7) & (x < 31) & (h >= 18) & (h < 22)
         lean_ = np.clip((h - 22) / 24, 0, 1) * 5
-        stand = (x >= 6 - lean_) & (x < 10 - lean_) & (h >= 18) & (h < 47)
+        stand = (x >= 6 - lean_) & (x < 10 - lean_) & (h >= 18) & (h < back_top + 1)
         foot = (h < 2) & (((x >= 5) & (x < 13)) | ((x >= 24) & (x < 32)))
         V.put(fr & (leg_f | leg_r | rail | stand | foot), 'castiron', 3, 2, part)
         V.put(fr & (x >= 27) & (x < 29) & (h >= 2) & (h < 16), 'castiron', 3, 3, part)
@@ -1134,9 +1142,10 @@ def unique(car, look, v, facing):
 
 
 def against(car, v, X, Y, w=24, h=12):
-    """dress a passenger's head against what is behind it (the owner's rule: every head stands apart from the panels in
-    greyscale, no brown hair on brown wood): before dark wood, light hair or a light cap, hat or headscarf over any
-    hair; before a light panel or a window, dark hair or a dark hat"""
+    """dress a passenger's head against what is behind it (every head stands apart from the panels in greyscale, no
+    brown hair on brown wood) without greying the train: before dark wood, dark hair with a lit rim (the lamp or the
+    window behind), flax or gold hair, or a light cap, hat or headscarf; before a light panel or a window, dark hair or
+    a dark hat. White and grey heads are capped at about one in five"""
     if v is None or len(v) < 5:
         return v
     if not hasattr(car, '_shell_lum'):
@@ -1145,35 +1154,87 @@ def against(car, v, X, Y, w=24, h=12):
     Y0, X0 = max(0, int(Y)), max(0, int(X - w / 2))
     bg = float(car._shell_lum[Y0:Y0 + h, X0:X0 + w].mean())
     coat, trou, grey, hat, hair, skin, beard, ht = (tuple(v) + (None,) * 8)[:8]
-    rr = np.random.RandomState(abs(hash((coat, hair, skin, X))) % 2 ** 31)
-    light_hair = ('hflax', 'hwhite', 'hgrey')
+    rr = np.random.RandomState(abs(hash((coat, hair, skin, int(X)))) % 2 ** 31)
+    cnt = car.__dict__.setdefault('_hair_count', [0, 0])                 # (heads, white or grey)
+    wg_ok = (cnt[1] + 1) <= max(1, (cnt[0] + 1) // 5)
     if bg <= .3:                                                        # dark wood
-        if hair in light_hair or rr.rand() < .45:
-            hair = hair if hair in light_hair else light_hair[rr.randint(3)]
-            hat = None if hat == 'bowler' else hat
-            ht = 'light'
-        else:                                                           # any hair, under a light hat or scarf
+        r_ = rr.rand()
+        if r_ < .4:
+            hair, hat, ht = 'hblack', (hat if hat in ('cap', 'scarf', 'brim', 'straw') and rr.rand() < .3 else None), 'light'
+        elif r_ < .65:
+            hair, hat, ht = ['hflax', 'hgold'][rr.randint(2)], None if hat == 'bowler' else hat, 'light'
+        elif r_ < .9 or not wg_ok:
             hat = hat if hat in ('cap', 'straw', 'scarf', 'brim') else ('cap' if beard is not None or rr.rand() < .5 else 'scarf')
+            hair = hair if hair not in ('hwhite', 'hgrey') else 'hblack'
             ht = 'light'
+        else:
+            hair, hat, ht = ['hwhite', 'hgrey'][rr.randint(2)], None, 'light'
     else:                                                               # a light panel or a window
-        if hair == 'hblack' or rr.rand() < .5:
-            hair = 'hblack'
-            ht = 'dark'
+        r_ = rr.rand()
+        if r_ < .35:
+            hair, hat, ht = 'hblack', None, 'dark'
+        elif r_ < .65:
+            hair, hat, ht = 'hauburn', None, 'dark'
         else:
             hat = hat if hat in ('cap', 'bowler', 'brim', 'scarf') else 'bowler'
+            hair = hair if hair not in ('hwhite', 'hgrey') or wg_ok else 'hblack'
             ht = 'dark'
     grey = hair in ('hgrey', 'hwhite')
+    cnt[0] += 1
+    cnt[1] += int(grey)
     return (coat, trou, grey, hat, hair, skin, beard, ht)
 
 
-def person_sit(car, look, v, facing, x, z, h_seat, sort=None, name='passenger', seat=True, _redo=None):
+def slumped(im, facing):
+    """a passenger dozing upright: the eyes shut, the head dropped forward over the chest"""
+    a = np.asarray(im).copy()
+    ys_, xs_ = np.nonzero(a[..., 3])
+    top = ys_.min()
+    # the eyes shut: the whites and the iris under the brow filled with the skin beside them, one dark lid line
+    rgb = a[..., :3].astype(int)
+    lum = rgb.sum(-1)
+    band = slice(top + 10, top + 32)
+    wh = np.zeros(a.shape[:2], bool)
+    wh[band] = (lum[band] > 600) & (a[band][..., 3] > 0)
+    if wh.any():
+        wy, wx = np.nonzero(wh)
+        y0e, y1e, x0e, x1e = wy.min() - 1, wy.max() + 2, wx.min() - 2, wx.max() + 3
+        skin_c = None
+        for yy in range(y1e, y1e + 4):
+            for xx in range(x0e, x1e):
+                c = rgb[yy, xx]
+                if a[yy, xx, 3] and c[0] > 150 and c[0] > c[2] + 40:
+                    skin_c = c
+                    break
+            if skin_c is not None:
+                break
+        if skin_c is not None:
+            for yy in range(y0e, y1e):
+                for xx in range(x0e, x1e):
+                    c = rgb[yy, xx]
+                    if a[yy, xx, 3] and not (c[0] > 150 and c[0] > c[2] + 40) and (lum[yy, xx] > 600 or abs(int(c[2]) - int(c[0])) > 10):
+                        a[yy, xx, :3] = skin_c
+            a[(y0e + y1e) // 2, x0e + 1:x1e - 1, :3] = (60, 28, 22)
+    head = a[top:top + 44].copy()
+    a[top:top + 44] = 0
+    sg = 1 if facing == 'E' else (-1 if facing == 'W' else 0)
+    sh = np.roll(head, 3 * sg, axis=1)
+    y0 = top + 4
+    reg = a[y0:y0 + 44]
+    a[y0:y0 + 44] = np.where(sh[:reg.shape[0], ..., 3:4] > 0, sh[:reg.shape[0]], reg)
+    return Image.fromarray(a, 'RGBA')
+
+
+def person_sit(car, look, v, facing, x, z, h_seat, sort=None, name='passenger', seat=True, _redo=None, slump=False):
     if _redo is None:
         v = against(car, v, sx(x), sy(z) - h_seat - 70)
         v = unique(car, look, v, facing)
-        car.__dict__.setdefault('_pargs', []).append(('sit', look, v, facing, x, z, h_seat, sort, name))
+        car.__dict__.setdefault('_pargs', []).append(('sit', look, v, facing, x, z, h_seat, sort, name, slump))
     else:
         v = _redo
     im, (dx, dy) = sit_img(look, v, facing, h_seat)
+    if slump:
+        im = slumped(im, facing)
     fx = {'E': 17, 'W': -17, 'S': 0, 'N': 0}[facing]                   # the feet's contact shadow on the floor
     fz = {'S': 6, 'N': -4}.get(facing, 0)
     sh = Image.fromarray(soft_ellipse(30, 12, 15, 6, 11, 3.5, a=.78), 'RGBA')
@@ -1198,6 +1259,7 @@ def person_stand(car, look, v, facing, x, z, name='player', pose='idle', n=None,
 def refine_heads(car, night=False, thr=.09, passes=4, scen=None, grime=0.0):
     for k in range(passes):
         car._used2 = set()
+        car._seen_v = set()
         _refine(car, night, thr, scen, k, grime)
     return car
 
@@ -1231,17 +1293,19 @@ def _refine(car, night=False, thr=.09, scen=None, k_pass=0, grime=0.0):
     newargs = []
     for args in car._pargs:
         kind, look, v = args[0], args[1], args[2]
-        if args[-3 if kind == 'stand' else -1] == 'player' or v is None:
+        if args[6 if kind == 'stand' else 8] == 'player' or v is None:
             continue
         if kind == 'sit':
-            _, look, v, facing, x, z, h_seat, sort, name = args
+            _, look, v, facing, x, z, h_seat, sort, name, slump = args
             im, (dx, dy) = sit_img(look, v, facing, h_seat)
+            if slump:
+                im = slumped(im, facing)
             X0, Y0 = sx(x) + dx, sy(z) + dy
         else:
             _, look, v, facing, x, z, name, pose, n = args
             im = stand_img(look, v, facing, pose, n)
             X0, Y0 = sx(x) - im.width // 2, sy(z) - i0.FEET
-        idx = [i for i, it in enumerate(car.items) if it[4] == args[-1 if kind == 'sit' else 6] and it[1] == X0 and it[2] == Y0]
+        idx = [i for i, it in enumerate(car.items) if it[4] == args[8 if kind == 'sit' else 6] and it[1] == X0 and it[2] == Y0]
         al = np.asarray(im)[..., 3] > 0
         ys_, xs_ = np.nonzero(al)
         hm = al & (np.arange(al.shape[0])[:, None] < ys_.min() + 12)
@@ -1260,7 +1324,7 @@ def _refine(car, night=False, thr=.09, scen=None, k_pass=0, grime=0.0):
             c = list((tuple(v) + (None,) * 8)[:8])
             if k_pass >= 2:                                           # still lost: bare-headed, white or black
                 c[3] = None
-                c[4], c[2], c[7] = ('hwhite', True, 'light') if bgv < .42 else ('hblack', False, 'dark')
+                c[4], c[2], c[7] = ('hflax', False, 'light') if bgv < .42 else ('hblack', False, 'dark')
             elif (abs(bgv - .14) > abs(bgv - .6)) if k_pass == 0 else (hv > bgv - .02 and c[7] != 'dark'):
                 c[4], c[3], c[2], c[7] = 'hblack', ('bowler' if look == 'm_tee_swept' else None), False, 'dark'
             else:
@@ -1273,13 +1337,17 @@ def _refine(car, night=False, thr=.09, scen=None, k_pass=0, grime=0.0):
                 v = (order[(order.index(v[0]) + 1) % len(order)] if v[0] in order else order[j],) + tuple(v[1:])
                 j += 1
         car.__dict__.setdefault('_used2', set()).add((look, v, facing))
+        while (look, v, facing) in car.__dict__.setdefault('_seen_v', set()):
+            order = ['cloth', 'blank3', 'iron', 'cur3b', 'bgreen', 'livery', 'buff', 'quiltb', 'claret', 'matchb', 'moq2']
+            v = (order[(order.index(v[0]) + 1) % len(order)] if v[0] in order else 'cloth',) + tuple(v[1:])
+        car._seen_v.add((look, v, facing))
         if kind == 'sit':
-            person_sit(car, look, v, facing, x, z, h_seat, sort, name, _redo=v)
-            newargs.append(('sit', look, v, facing, x, z, h_seat, sort, name))
+            person_sit(car, look, v, facing, x, z, h_seat, sort, name, _redo=v, slump=slump)
+            newargs.append(('sit', look, v, facing, x, z, h_seat, sort, name, slump))
         else:
             person_stand(car, look, v, facing, x, z, name, pose, n, _redo=v)
             newargs.append(('stand', look, v, facing, x, z, name, pose, n))
-    car._pargs = [a for a in car._pargs if a[2] is None or (a[-3 if a[0] == 'stand' else -1] == 'player')] + newargs
+    car._pargs = [a for a in car._pargs if a[2] is None or (a[6 if a[0] == 'stand' else 8] == 'player')] + newargs
     return car
 
 
@@ -1704,76 +1772,60 @@ def light(car, a, mode, scen=None, t=0.0, grime=0.0, glass=True):
         back = (ys < FY0) & (ys > FY0 - WALL)                      # the window wall is against the light: a step down
         out = np.where(back[..., None] & ~car.glass[..., None], out * .9, out)
     else:
-        # the night (r2): each lamp's pool is a set of FLAT bands across the car (never rings round the lamp): its own
-        # bay full, the next steps down, the wall above the windows and the floor's near strip a band dimmer, so the
-        # pool has a shape; the partitions cost a band; the open door's spill lies on the corridor floor; a narrow piece
-        # or a person takes ONE band by where it stands, so the edges follow the furniture
+        # the night (r3): each lamp's pool is ONE rough ellipse round the lamp, falling off along the W0 curve in four
+        # flat bands across the wall, the floor and everything on them alike (never cut at furniture, partitions or the
+        # ceiling); its top stays under the cornice, so no pool is a floor-to-ceiling column; the open door's spill lies
+        # on the corridor floor in the same bands
         amb = np.array([.2, .2, .3], np.float32)
         Lt = np.zeros((CH, CW, 3), np.float32)
         lvl = np.zeros((CH, CW), np.float32)
         ids = car.idmap
+        isit = ids >= 0
         Zp = ys - FY0
         Hh = FY0 - ys
-        ax_ = np.array([it[5][0] for it in car.items] + [0], np.float32)
-        az_ = np.array([it[5][1] for it in car.items] + [0], np.float32)
-        wide = np.array([it[6] for it in car.items] + [False])
-        isit = ids >= 0
-        narrow = isit & ~wide[ids]
-        Xi = np.where(narrow, ax_[ids], Xc)
-        Zi = np.where(isit, az_[ids], Zp)
-        room = car.floor_mask | ((ys < FY0) & (Hh < WALL + 12) & (Xc >= 0) & (Xc < L))     # floor, wall, deck: never the bands
-        LEV = np.array([1.0, .6, .32, 0, 0, 0], np.float32)
+        Zi = np.where(isit, np.array([it[5][1] for it in car.items] + [0], np.float32)[ids], Zp)
+        room = car.floor_mask | ((ys < FY0) & (Hh < WALL) & (Xc >= 0) & (Xc < L)) | isit
+        EDGE = np.array([.38, .62, .82, 1.0], np.float32)
+        LEV = np.array([1.0, .66, .4, .2, 0.0], np.float32)
         focal_x = None
-        for lp in car.lamps:
+        for li, lp in enumerate(car.lamps):
             if not lp['lit']:
                 continue
-            xa, xb = lp['bay']
-            if lp.get('walls'):
-                cx = (xa + xb) / 2
-                R = (xb - xa) / 2 / .42 * 1.3
-            else:
-                cx = lp['x']
-                R = lp.get('R', 140)
-            zp = lp['zp']
+            lx_ = sx(lp['x'])
+            lh = lp['h']
             if lp['focal']:
-                focal_x = cx
-            # the floor and the pieces: a pool round (cx, zp), three broad bands, the edge wavering slowly (never rings
-            # round the lamp: the bands lie on the floor below it, and a piece takes one band where it stands)
-            Xu = np.where(narrow, Xi, Xc)
-            ang = np.arctan2((Zi - zp) / 70, (Xu - cx) / R)
-            wob = .07 * np.sin(ang * 3 + car.seed) + .05 * np.sin(ang * 7 + 2 * car.seed)
-            dfl = np.sqrt(((Xu - cx) / R) ** 2 + ((Zi - zp) / 78) ** 2) + np.where(narrow, 0, wob)
-            bfl = np.where(dfl < .45, 0, np.where(dfl < .75, 1, np.where(dfl < 1.05, 2, 3)))
-            # the wall: bands by distance along the car only, a band dimmer above the windows and on the deck
-            dwl = np.abs(Xc - cx) / R
-            bwl = np.where(dwl < .42, 0, np.where(dwl < .72, 1, np.where(dwl < 1.0, 2, 3))) + (Hh > GTOP + 4) + (Hh >= WALL)
-            wallp = ~isit & (ys < FY0)
-            band = np.where(wallp, bwl, bfl)
-            if lp.get('walls'):
-                band = band + ((Xu < xa) | (Xu >= xb)) * (Zi < 100)
-            if lp['spill']:                                         # out through the open door onto the corridor floor
-                sx0, sx1, sz0 = lp['spill']
-                v = Zi - sz0
-                wd = (sx1 - sx0) / 2 + v * .45
-                cxs = (sx0 + sx1) / 2 + v * .15
-                sp = (v > 0) & (np.abs(Xu - cxs) < wd) & (car.floor_mask | isit)
-                band = np.where(sp, np.minimum(band, np.where(v < 30, 1, 2)), band)
-            band = np.where(room | isit, band, 5)
-            lv = LEV[np.clip(band, 0, 5)] * lp['s']
+                focal_x = lp['x']
+            rx = lp.get('R', 140) * 1.35 if not lp.get('walls') else max(170, (lp['bay'][1] - lp['bay'][0]) * 1.6)
+            top_y = FY0 - (WALL * .85 - 4)                                # the pool's top: under the cornice
+            cy = FY0 - lh                                                # centred on the lamp: it falls off from there
+            ry_up = max(8, cy - top_y)
+            ry_dn = lp.get('ry_dn', 215)
+            dx = (xs - lx_) / rx
+            dy = (ys - cy) / np.where(ys < cy, ry_up, ry_dn)
+            ang = np.arctan2(dy, dx)
+            rough = 1 + .06 * np.sin(ang * 3 + car.seed + li) + .04 * np.sin(ang * 5 + 2 * car.seed) \
+                + .025 * np.sin(ang * 9 + 3 * car.seed)
+            d = np.sqrt(dx ** 2 + dy ** 2) * rough
+            band = np.searchsorted(EDGE, d)
+            band = np.where(room, band, 4)
+            band = np.where((ys < FY0) & (Hh > WALL * .85) & ~isit, 4, band)     # never the top of the wall
+            lv = LEV[np.clip(band, 0, 4)] * lp['s']
             Lt += lv[..., None] * (np.array(lp['col'], np.float32) / 255)
             lvl = np.maximum(lvl, lv)
         # far from the focal light the car sinks darker (fear), but floors and the near benches stay a step off black
         far = np.clip((np.abs(Xc - focal_x) - 260) / 360, 0, 1) if focal_x is not None else 0
-        near = np.clip((np.where(isit, Zi, Zp) - 60) / 100, 0, 1)
+        near = np.clip((Zi - 60) / 100, 0, 1)
         ambm = amb * ((1 - .3 * far) * (1 + .22 * near))[..., None]
         lum_ = (a @ np.array([.299, .587, .114], np.float32))[..., None]
-        ag = a * .62 + lum_ * .38                                   # lit things are warmed: green goes olive, not mint
-        out = a * ambm + ag * Lt * 1.3
+        ag = a * .45 + lum_ * .55                                   # lit things are warmed: green goes olive, not mint
+        litk = np.clip(lvl / .4, 0, 1)[..., None]                    # in the light, the blue ambient gives way
+        out = a * ambm * (1 - .7 * litk) + ag * Lt * 1.4
         pale = (lvl == 0) & (lum_[..., 0] > .6)                      # cloths and linen out of the light: dim grey-lilac
         out = np.where(pale[..., None], lum_ * np.array([.21, .2, .27], np.float32), out)
         mx = out.max(-1, keepdims=True)                              # the lamp glass stays the brightest pixel
         out = np.where(mx > .84, out * (.84 / np.maximum(mx, 1e-6)), out)
         car.light_map = lvl
+        car.room_mask = room
         for (X0, Y0, X1, Y1) in car.win_rects:                      # the moon, cool and faint, through the glass
             v = ys - FY0
             u = xs - (X0 + v * .3)
@@ -1945,11 +1997,15 @@ def compartment(car, x0, w, k, cls, night, seed, fill, comp_d=96, bench_fn=None,
             seats.append((hipx, zc, sit_h, facing, i))
         if not night:
             pat = pats[rr.randint(len(pats))] if rr.rand() < fill else ()
+            room_left = (3 if k % 3 == 0 else 2) - car.__dict__.setdefault('_comp_count', {}).get(k, 0)
+            pat = tuple(pat[:max(0, min(len(pat), room_left, 2 if side == 0 else 1))])
             for (hx_, zc, hs_, fc, i) in seats:
                 if i in pat:
                     look, v = passenger(int(rr.randint(10 ** 5)), cls)
-                    person_sit(car, look, v, fc, hx_, zc, hs_, sort=sy(zc) + .3)
-                elif props and rr.rand() < .4:
+                    slump = (k % 3 == 1) and i == pat[0]                    # one dozing, slumped, in every few
+                    person_sit(car, look, v, fc, hx_, zc, hs_, sort=sy(zc) + .3, slump=slump)
+                    car._comp_count[k] = car._comp_count.get(k, 0) + 1
+                elif props and rr.rand() < .55:
                     seat_prop(V, (seat_x0 + seat_x1) / 2, zc, sit_h, ['bundle', 'basket', 'coat', 'paper'][rr.randint(4)], rr)
         P_ = place(car, V, bx, 0, f'bench_{k}_{side}', layers=((0,), (1,)), sorts=[sy(0) + .2, sy(comp_d) - .5])
         for (hx_, zc, hs_, fc, i) in seats:
@@ -2020,8 +2076,8 @@ def car_third(night=False, look='m_tee_swept'):
         if k % 2 == 0:
             lit = night and k == 4
             S_, fl = oil_lamp3(lit=lit)
-            wall_decal(car, S_, x0 + 6, 120, f'lamp_{k}', emit=fl if lit else None)
-            lamp(car, x0 + 17, 2, 104, walls=True, lit=lit, focal=lit, bay=(x0, x0 + 96), rw=40, rx=56, ry=70, zp=60,
+            wall_decal(car, S_, x0 + 6, 100, f'lamp_{k}', emit=fl if lit else None)
+            lamp(car, x0 + 17, 2, 84, walls=True, lit=lit, focal=lit, bay=(x0, x0 + 96), rw=40, rx=56, ry=70, zp=60,
                  spill=(x0 - 64 + 30 + 62, x0 - 64 + 66 + 62, 104) if lit else None)
     # the corridor wall, its doors and plates
     doors = [(x0 - 64 + 30, x0 - 64 + 66) for x0 in comps]
@@ -2409,8 +2465,8 @@ def car_second(night=False, look='m_tee_swept'):
         wall_decal(car, mirror_frame(22, 30, 'teak'), x0 + 8, 92, 'mirror')
         lit = night and k == focal
         S_, em = gas_lamp(1, lit)
-        wall_decal(car, S_, x0 + 101, 100, f'lamp_{k}', emit=em if lit else None)
-        lamp(car, x0 + 112, 2, 96, walls=True, lit=lit, focal=lit, bay=(x0, x0 + 128), rw=46, rx=70, ry=72, zp=60, col=(255, 222, 170),
+        wall_decal(car, S_, x0 + 4, 92, f'lamp_{k}', emit=em if lit else None)
+        lamp(car, x0 + 15, 2, 80, walls=True, lit=lit, focal=lit, bay=(x0, x0 + 128), rw=46, rx=70, ry=72, zp=60, col=(255, 206, 138),
              spill=(x0 + 40 + 62 - 64, x0 + 80 + 62 - 64, 104) if lit else None)
         if night and k != focal:
             wall_decal(car, blind(58, down=True), x0 + 64 - 32, GTOP + 2, 'blind')
@@ -2514,10 +2570,11 @@ def car_first(night=False, look='m_tee_swept'):
         wall_decal(car, mirror_frame(26, 34, 'mahog', gilt=True), x0 + 123, 100, 'mirror')
         lit = night and k == focal
         S_, em = gas_lamp(2, lit, etched=True)
-        wall_decal(car, S_, x0 + 28, 122, f'lamp_{k}', emit=em if lit else None)
-        lamp(car, x0 + 48, 2, 108, walls=True, lit=lit, focal=lit, bay=(x0, x0 + 160), rw=56, rx=90, ry=80, zp=58, col=(255, 226, 176), s=1.1,
+        lamp_decal = (S_, x0 + 4, 104, f'lamp_{k}', em if lit else None)
+        lamp(car, x0 + 24, 2, 90, walls=True, lit=lit, focal=lit, bay=(x0, x0 + 160), rw=56, rx=90, ry=80, zp=58, col=(255, 226, 176), s=1.1,
              spill=(x0 + 62, x0 + 98, 104) if lit else None)
         wall_decal(car, velvet_curtains(66, drawn=night and k != focal), x0 + 84 - 45, GTOP + 12, 'curtains')
+        wall_decal(car, lamp_decal[0], lamp_decal[1], lamp_decal[2], lamp_decal[3], emit=lamp_decal[4])
         if not night:
             if k in (0, 3):
                 lk, v = passenger(5000 + k, 'first')
@@ -2608,6 +2665,44 @@ def curtain3(xlen, hb=122, state='shut', seed=0, sway=0.0, cut=None, gap=None):
     return V
 
 
+def made_berth(w=76, d=40, seed=0, state='folded', h0=26, hair='hblack', coat='cloth'):
+    """a lower berth made up: the ticking mattress, a squared pillow with the dent of a head, and either the blanket
+    folded at the foot (made, waiting) or a sleeper under it: the blanket turned down at the shoulder in a fold, an
+    arm in its sleeve lying over it, the hair on the pillow, a boot sticking out at the foot"""
+    rr = np.random.RandomState(seed)
+    V = Vox(w, d, h0 + 18)
+    x, z, h = V.x, V.z, V.h
+    tick = (x.astype(int) % 5) == 0
+    V.put((x >= 0) & (x < w) & (z >= 2) & (z < d - 2) & (h >= h0) & (h < h0 + 4), 'cur3a', np.where(tick, 3, 4), 3)
+    V.put((x >= 0) & (x < w) & (z >= d - 3) & (z < d - 2) & (h >= h0) & (h < h0 + 4), 'cur3b', 2, 2)
+    pil = (x >= 3) & (x < 19) & (z >= 5) & (z < d - 6) & (h >= h0 + 4) & (h < h0 + 8)
+    V.put(pil, 'buff', np.where(x < 7, 5, 4), np.where(z > d - 9, 3, 4))
+    V.put(pil & (np.abs(x - 11) < 3) & (np.abs(z - d / 2 + 1) < 5) & (h >= h0 + 7), 'buff', 3, 3)          # the dent
+    if state == 'folded':
+        V.box(w - 26, w - 3, 6, d - 6, h0 + 4, h0 + 9, 'blank3', np.where(V.z < 10, 5, 4), 3)
+        V.box(w - 26, w - 3, 6, d - 6, h0 + 6, h0 + 7, 'blank3', 2, 2)                # the fold line
+        V.box(w - 26, w - 3, d - 7, d - 6, h0 + 4, h0 + 9, 'blank3', 3, 3)
+        return V
+    # a sleeper on the side, toward the wall: the blanket's long shape, its turned-down edge, an arm, a boot
+    u_ = (x - 20) / (w - 26)
+    prof = 6 + 3 * np.exp(-((u_ - .15) / .14) ** 2) + 2 * np.exp(-((u_ - .6) / .12) ** 2)
+    nz_ = (z - d / 2) / (d / 2 - 5)
+    body = (u_ >= 0) & (u_ < 1) & (np.abs(nz_) < 1) & (h >= h0 + 4) & (h < h0 + 4 + prof * np.sqrt(np.clip(1 - nz_ ** 2, 0, 1)))
+    V.put(body, 'blank3', np.where(nz_ < -.3, 5, np.where(nz_ < .35, 4, 3)), 3)
+    V.put(body & (np.abs(x - 22) < 1.5), 'buff', 5, 4)                     # the sheet turned down at the shoulder
+    V.put(body & (np.abs(x - (36 + 14 * nz_)) < .7), 'blank3', 2, 2)      # a fold across it
+    hairm = (((x - 13) / 5) ** 2 + ((z - d / 2 + 1) / 6) ** 2 + ((h - h0 - 9) / 3) ** 2 <= 1) & (h >= h0 + 7)
+    V.put(hairm, hair, 3, 2)
+    if rr.rand() < .7:                                                     # an arm in its sleeve over the blanket
+        arm = (np.abs(z - (d / 2 + 6 - (x - 24) * .25)) < 2) & (x >= 24) & (x < 44) & (h >= h0 + 9) & (h < h0 + 12)
+        V.put(arm, coat, 4, 3)
+        V.put((np.abs(z - (d / 2 + 1)) < 2) & (x >= 43) & (x < 47) & (h >= h0 + 9) & (h < h0 + 12), 'skin2', 4, 3)
+    if state == 'boot' or rr.rand() < .4:                                  # a boot out from under at the foot
+        V.box(w - 6, w, d / 2 + 2, d / 2 + 8, h0 + 4, h0 + 10, 'cloth', 3, 2)
+        V.box(w - 3, w, d / 2 + 2, d / 2 + 8, h0 + 4, h0 + 7, 'iron', 2, 1)
+    return V
+
+
 def bedroll(w=30, seed=0):
     """a rolled berth: the grey blanket and the ticking mattress rolled and strapped"""
     rr = np.random.RandomState(seed)
@@ -2664,9 +2759,19 @@ def section3(x0, w=96, k=0, night=False, open_=False, seed=0, d=62, berth_no=Non
         V.put((x >= 8) & (x < w - 8) & (z >= 4) & (z < 5) & (h >= 102) & (h < 122) & ((x.astype(int) % 9) < 1), 'slat3', 2, 2)
         for cx_ in (8, w - 9):
             V.box(cx_, cx_ + 1, 4, 6, 92, 100, 'iron', 4, 4)
-        for sx_ in (w * .3, w * .7):                                       # its leather straps, buckled
-            V.box(sx_, sx_ + 3, 5, 6, 88, 102, 'cloth', 3, 2)
-            V.box(sx_, sx_ + 3, 5, 7, 92, 94, 'brass', 5, 4)
+        for sx_ in (w * .28, w * .7):                                      # its leather straps, buckled, hanging
+            V.box(sx_, sx_ + 4, 5, 7, 80, 104, 'buff', 4, 3)
+            V.box(sx_, sx_ + 4, 5, 8, 90, 93, 'brass', 5, 5)
+        if open_:                                                          # left made up from the night: a lower berth
+            V.cut((x >= w / 2 - 15) & (x < w / 2 + 15) & (z < 18) & (h >= 30) & (h < 34))
+            MB = made_berth(w - 14, d - 6, seed=seed, state='folded')
+            V.m[7:7 + MB.W, 3:3 + MB.D, :MB.H] = np.where(MB.m >= 0, MB.m + 1000, V.m[7:7 + MB.W, 3:3 + MB.D, :MB.H])
+            for mi, mname in enumerate(MB.mats):
+                sel = V.m == mi + 1000
+                V.m[sel] = V.mid(mname)
+            sub = MB.m >= 0
+            for a_ in ('tp', 'fr', 'pt'):
+                getattr(V, a_)[7:7 + MB.W, 3:3 + MB.D, :MB.H][sub] = getattr(MB, a_)[sub]
     else:
         V.box(8, w - 8, 3, d - 3, 26, 30, 'buff', np.where(((x.astype(int)) % 6) < 1, 3, 4), 3)     # the mattress, ticking
         V.box(5, w - 5, 2, d - 2, 78, 82, 'slat3', 4, 3)                         # the upper, let down
@@ -2696,7 +2801,7 @@ def car_sleeper(night=False, look='m_tee_swept'):
     k197 = 4
     for k, x0 in enumerate(secs):
         n0 = 185 + 3 * k
-        V = section3(x0, k=k, night=night, seed=700 + k)
+        V = section3(x0, k=k, night=night, seed=700 + k, open_=(not night and k in (1, 3, 6)))
         if night:
             if k != k197:
                 if rr.rand() < .85:
@@ -2710,58 +2815,36 @@ def car_sleeper(night=False, look='m_tee_swept'):
                 car.seats.append((bx_, zc, 26, fc, P.name))
         car.lies.append((x0 + 48, 30, 30, P.name))
         car.lies.append((x0 + 48, 30, 82, P.name))
-        # the near bay: two short benches facing, a lower berth by night
+        # the near bay: two short benches facing (backs lower: the near half stays low), a lower berth by night
+        made_day = (not night) and k in (0, 3, 5)
         for side, facing in ((0, 'E'), (1, 'W')):
-            B = bench3(46, facing, 800 + k * 2 + side)
+            B = bench3(46, facing, 800 + k * 2 + side, back_top=38)
             bx = x0 + 2 if side == 0 else x0 + 96 - B.W - 2
-            if night:
-                B2 = Vox(B.W, 46, B.H)
-                B2.m, B2.tp, B2.fr, B2.pt, B2.mats = B.m, B.tp, B.fr, B.pt, B.mats
-                B = B2
             PB = place(car, B, bx, 114, f'bay_{k}_{side}', layers=((0,), (1,)), sorts=[sy(114) + .2, sy(160) - .5])
             for zc in (126, 148):
                 car.seats.append((bx + (B.W - 14 if facing == 'W' else 14), zc, 26, facing, PB.name))
+        car.lies.append((x0 + 48, 136, 30, f'bay_berth_{k}'))
+        if made_day:                                                       # left made up: pillow, folded blanket
+            place(car, wear(made_berth(84, 40, seed=950 + k, state='folded'), 990 + k, ['blank3', 'cur3a', 'buff'], n=3, r=3, d=0),
+                  x0 + 6, 116, f'bay_berth_{k}', sorts=[sy(156)])
         if night:
-            mat = Vox(76, 40, 44)
-            tick = ((mat.x.astype(int) % 5) == 0)
-            mat.put((mat.x >= 0) & (mat.x < 76) & (mat.z >= 2) & (mat.z < 38) & (mat.h >= 26) & (mat.h < 30), 'cur3a',
-                    np.where(tick, 3, 4), 3)                               # the ticking mattress, striped
-            # the blanket thrown over it, falling over the near edge in two folds
-            mat.put((mat.x >= 26) & (mat.x < 74) & (mat.z >= 30) & (mat.z < 40) & (mat.h >= 14) & (mat.h < 31), 'blank3',
-                    4, np.where(((mat.x.astype(int) + 3) % 9) < 2, 3, 4))
-            near_state = ['shut', 'half', 'shut', 'open', 'shut', 'shut', 'half', 'shut'][k]
-            if near_state != 'open':
-                u_ = (mat.x - 22) / 50
-                prof = 7 + 2 * np.exp(-((u_ - .08) / .12) ** 2) + 3 * np.exp(-((u_ - .95) / .06) ** 2)
-                nz_ = (mat.z - 20) / 13
-                bodym = (u_ >= 0) & (u_ < 1) & (np.abs(nz_) < 1) & (mat.h >= 30) & (mat.h < 30 + prof * np.sqrt(np.clip(1 - nz_ ** 2, 0, 1)))
-                mat.put(bodym, 'blank3', np.where(nz_ < -.35, 5, np.where(nz_ < .4, 4, 3)), 3)
-                mat.put(bodym & ((((mat.x.astype(int) * 2 + mat.z.astype(int)) % 11) == 0)), 'blank3', 3, 3)
-                pil = (((mat.x - 12) / 9) ** 2 + ((mat.z - 20) / 14) ** 2 + ((mat.h - 30) / 5) ** 2 <= 1) & (mat.h >= 30)
-                mat.put(pil, 'buff', 5, 4)
-                tuft = (((mat.x - 16) / 5) ** 2 + ((mat.z - 19) / 7) ** 2 + ((mat.h - 34) / 4) ** 2 <= 1) & (mat.h >= 33)
-                mat.put(tuft, ['hblack', 'hwhite', 'hflax', 'hauburn'][k % 4], 3, 2)
-            else:                                                          # an empty berth, its blanket folded
-                mat.box(46, 70, 6, 34, 30, 34, 'blank3', 4, 3)
-                mat.box(46, 70, 6, 34, 33, 34, 'blank3', 5, 4)
-                mat.box(6, 22, 8, 32, 30, 34, 'buff', 5, 4)
-            wear(mat, 900 + k, ['buff', 'blank3'], n=3, r=3, d=0)
-            place(car, mat, x0 + 10, 114, f'bay_berth_{k}', sorts=[sy(152)])
-            car.lies.append((x0 + 48, 136, 30, f'bay_berth_{k}'))
+            near_state = ['shut', 'half', 'shut', 'open', 'shut', 'half', 'half', 'shut'][k]
+            hair_ = ['hblack', 'hflax', 'hwhite', 'hblack', 'hgold', 'hflax', 'hblack', 'hgrey'][k]
+            st_ = 'folded' if near_state == 'open' else ('boot' if k in (1, 6) else 'sleeper')
+            MB = made_berth(84, 40, seed=960 + k, state=st_, hair=hair_, coat=['cloth', 'quiltb', 'iron', 'buff'][k % 4])
+            wear(MB, 970 + k, ['blank3', 'cur3a'], n=3, r=3, d=0)
+            place(car, MB, x0 + 6, 116, f'bay_berth_{k}', sorts=[sy(156)])
             # the near bay's curtain, seen through the cut-away wall: in folds to the floor, each its own
             place(car, curtain3(92, 0, near_state, seed=40 + k * 3, cut=44, sway=(.6 if k % 3 == 2 else 0)), x0 + 2, 152,
                   f'near_curtain_{k}', sorts=[sy(160) + .1], shadow=False)
-            if k in (1, 4):                                                # boots left out under the berth
-                place(car, boots(k), x0 + (60 if k == 1 else 20), 146, f'boots_{k}', sorts=[sy(160) + .2])
+            if k in (2, 4):                                                # boots left out under the berth
+                place(car, boots(k), x0 + (60 if k == 2 else 20), 146, f'boots_{k}', sorts=[sy(160) + .2])
             if k == 5:                                                     # a coat hung on the rod's end
                 CV = Vox(14, 8, 46)
                 cm = (np.abs(CV.x - 7) < 3 + (46 - CV.h) * .12) & (CV.z >= 1) & (CV.z < 6) & (CV.h > 6) & (CV.h < 44)
                 CV.put(cm, 'cloth', 3, np.where(CV.x < 6, 3, 2))
                 CV.put(cm & (np.abs(CV.x - 7) < .6) & (CV.h < 36), 'cloth', 1, 1)
                 place(car, CV, x0 + 88, 151, f'coat_{k}', sorts=[sy(160) + .3])
-        else:
-            place(car, curtain3(92, 0, 'open', seed=40 + k * 3, cut=44), x0 + 2, 152, f'near_curtain_{k}',
-                  sorts=[sy(160) + .1], shadow=False)
         # the section's curtain on the aisle edge: shut at night (197 open, one drawn half back), tied back by day
         if night:
             st = 'open' if k == k197 else ('half' if k == 6 else 'shut')
@@ -2769,13 +2852,14 @@ def car_sleeper(night=False, look='m_tee_swept'):
             st = 'open'
         place(car, curtain3(96, 122, st, seed=k * 7 + (3 if night else 1), sway=(.8 if k % 3 == 1 else 0)), x0, 58,
               f'curtain_{k}', sorts=[sy(64)], shadow=False)
-        if night and k == 2:                                               # the upper's ladder, hooked on
+        if (night and k == 2) or (not night and k in (2, 5)):            # the upper's ladder, hooked on
             LV = Vox(14, 8, 84)
             for lx_ in (1, 11):
-                LV.box(lx_, lx_ + 2, 2, 4, 0, 82, 'slat3', 4, 3)
+                LV.box(lx_, lx_ + 2, 2, 4, 0, 82, 'slat3', 5, np.where(LV.x < lx_ + 1, 5, 4))
             for rh in range(10, 80, 12):
-                LV.box(1, 13, 2, 4, rh, rh + 2, 'slat3', 5, 4)
+                LV.box(1, 13, 2, 4, rh, rh + 2, 'slat3', 5, 5)
             LV.box(0, 14, 0, 3, 80, 84, 'iron', 4, 3)
+            wear(LV, 60 + k, ['slat3'], n=2, r=2, d=-1)
             place(car, LV, x0 + 70, 56, 'ladder', sorts=[sy(65)])
         if not night and k in (0, 2, 4, 7):                                 # the bedding rolled at the window end
             BR = wear(bedroll(30, seed=k), 70 + k, ['blank3'], n=3, r=3, d=0)
@@ -2852,24 +2936,46 @@ def dining_chair(facing='E', seed=0, cls='first'):
     return V
 
 
-def dining_table(seats=4, night=False, laid=True, seed=0, lamp_lit=False, tray=False):
-    """a dining table hinged under the window on its pedestal: a white cloth (its fall on the front a step down, the
-    pressed fold lines), silver: knives and forks at each place, a cruet, a bud vase, a little shaded table lamp.
+def dining_table(seats=4, night=False, laid=True, seed=0, lamp_lit=False, tray=False, state=None):
+    """a dining table hinged under the window on its pedestal. state: 'laid' (a white cloth a step down from paper
+    white, its fall and pressed folds, silver at each place, a cruet, a bud vase), 'bare' (the mahogany top with its
+    fiddle rail, the cloths folded in a stack on it), 'used' (a crumpled cloth with a stain and a napkin thrown down).
     A table of four runs 64 px into the car, a table of two 40"""
+    state = state or ('laid' if laid else 'bare')
     D = 60 if seats == 4 else 40
     V = Vox(40, D + 2, 48)
     x, z, h = V.x, V.z, V.h
+    rr = np.random.RandomState(seed)
     V.box(17, 23, D / 2 - 3, D / 2 + 3, 0, 30, 'mahog', 3, np.where(V.x < 19, 4, 2))
     V.box(10, 30, D / 2 - 8, D / 2 + 8, 0, 3, 'mahog', 3, 2)
-    V.box(2, 38, 1, D, 30, 32, 'tlinen', 5, 4)
-    V.box(2, 38, D - 1, D, 22, 32, 'tlinen', 4, np.where(((V.x.astype(int)) % 9) < 1, 3, 4))
-    V.put((x >= 2) & (x < 38) & (z >= 1) & (z < D) & (h >= 31) & (h < 32) & ((np.abs(x - 20) < .6) | (np.abs(z - D / 2) < .6)), 'tlinen', 4, 4)
-    rr = np.random.RandomState(seed)
-    if laid:
+    if state == 'bare':
+        V.box(2, 38, 1, D, 30, 32, 'mahog', 4, 3)
+        V.box(2, 38, 1, D, 32, 33, 'mahog', 3, 3)
+        V.box(3, 37, 2, D - 1, 32, 33, 'mahog', 4, 3)
+        V.box(2, 38, D - 1, D, 32, 34, 'brass', 4, 4)                                  # the fiddle rail
+        if rr.rand() < .7:                                                              # the cloths folded in a stack
+            for k in range(rr.randint(2, 5)):
+                V.box(10 + k, 30 - k, 8 + k * .5, 24 - k * .5, 33 + k * 2, 35 + k * 2, 'tlinen', 4, np.where(V.z > 22, 2, 3))
+        wear(V, seed + 400, ['mahog'], n=3, r=3, d=0)
+        return V
+    V.box(2, 38, 1, D, 30, 32, 'tlinen', 4, 3)
+    V.box(2, 38, D - 1, D, 22, 32, 'tlinen', 3, np.where(((V.x.astype(int)) % 9) < 1, 2, 3))
+    V.put((x >= 2) & (x < 38) & (z >= 1) & (z < D) & (h >= 31) & (h < 32) & ((np.abs(x - 20) < .6) | (np.abs(z - D / 2) < .6)), 'tlinen', 3, 3)
+    if rr.rand() < .5:                                                                  # a stain, its own shape
+        cx_, cz_ = rr.uniform(8, 32), rr.uniform(6, D - 6)
+        V.put((((x - cx_) / rr.uniform(2, 4)) ** 2 + ((z - cz_) / rr.uniform(2, 3)) ** 2 <= 1) & (h >= 31) & (h < 32), 'tlinen', 2, 2)
+    if state == 'used':                                                                 # crumpled, a napkin thrown down
+        bump = (hash2((x // 4).astype(int), (z // 4).astype(int), seed) > .5) & (h >= 31) & (h < 33) & (x >= 3) & (x < 37) & (z >= 2) & (z < D - 1)
+        V.put(bump, 'tlinen', 4, 3)
+        V.put(bump & (hash2((x // 4).astype(int), (z // 4).astype(int), seed + 1) > .6) & (h >= 32), 'tlinen', 2, 2)
+        V.box(22, 30, D * .3, D * .3 + 7, 32, 35, 'tlinen', 4, 3)
+        V.box(8, 13, D * .6, D * .6 + 5, 32, 36, 'enamel', 4, 3)                          # a cup left
+        laid = False
+    if state == 'laid':
         places = [(9, D * .25), (31, D * .25), (9, D * .75), (31, D * .75)] if seats == 4 else [(9, D / 2), (31, D / 2)]
         for (px_, pz) in places:
-            V.put((np.hypot(x - px_, (z - pz) * 1.1) < 5) & (h >= 32) & (h < 33), 'tlinen', 5, 5)          # the plate
-            V.put((np.hypot(x - px_, (z - pz) * 1.1) < 3) & (h >= 32) & (h < 33.5), 'tlinen', 4, 4)
+            V.put((np.hypot(x - px_, (z - pz) * 1.1) < 5) & (h >= 32) & (h < 33), 'tlinen', 4, 4)          # the plate
+            V.put((np.hypot(x - px_, (z - pz) * 1.1) < 3) & (h >= 32) & (h < 33.5), 'tlinen', 3, 3)
             for dz in (-7, 7):
                 V.box(px_ - 3, px_ + 3, pz + dz, pz + dz + 1, 32, 33, 'silver', 5, 4)                   # knife, fork
             V.box(px_ + (5 if px_ < 20 else -7), px_ + (7 if px_ < 20 else -5), pz - 2, pz, 32, 37, 'etched', 5, 4)   # glass
@@ -3020,10 +3126,9 @@ def car_dining(night=False, look='m_tee_swept'):
     place(car, icebox(40), 68, 58, 'icebox', sorts=[sy(92)])
     place(car, urn(night), 236, 2, 'urn', sorts=[sy(32)])
     place(car, desk(48, 'mahog'), 290, 62, 'steward_desk', sorts=[sy(96)])
-    if night:                                                          # the steward's lamp, turned low
-        S_, fl = oil_lamp3(lit=True)
-        wall_decal(car, S_, 303, 70, 'steward_lamp', emit=fl)
-        lamp(car, 314, 2, 60, lit=True, focal=False, s=.4, R=110)
+    if night:                                                          # the steward's lamp, out
+        S_, fl = oil_lamp3(lit=False)
+        wall_decal(car, S_, 303, 70, 'steward_lamp')
     wall_decal(car, glass_rack(70), 264, 112, 'glass_rack')
     for xp, d in ((228, 104), (346, 104)):
         place(car, partition(d, mat='mahog'), xp, 0, f'partition_{xp}', sorts=[sy(0) + .1])
@@ -3035,7 +3140,11 @@ def car_dining(night=False, look='m_tee_swept'):
     for b, x0 in enumerate(bays):
         for (tz, seats_, dz) in ((0, 4, 62), (116, 2, 42)):
             tray = night and b == focal_bay and tz == 0
-            T_ = dining_table(seats_, night, True, seed=b * 2 + (tz > 0), tray=tray)
+            if night:
+                st_ = 'laid' if tray else ('used' if (b, tz) == (1, 0) else 'bare')
+            else:
+                st_ = {(0, 0): 'laid', (2, 0): 'laid', (4, 0): 'laid', (5, 0): 'used', (1, 116): 'laid', (3, 116): 'laid'}.get((b, tz), 'bare')
+            T_ = dining_table(seats_, night, True, seed=b * 2 + (tz > 0), tray=tray, state=st_)
             place(car, T_, x0 + 28, tz, f'table_{b}_{seats_}', sorts=[sy(tz + T_.D)])
             zs_ = (4, 32) if seats_ == 4 else (tz + 7,)
             for zc in zs_:
@@ -3081,7 +3190,7 @@ def car_dining(night=False, look='m_tee_swept'):
     if night:
         person_stand(car, look, None, 'N', bays[focal_bay] + 48, 92)
     else:
-        diners = [(0, 'E', 4), (0, 'W', 32), (2, 'E', 32), (2, 'W', 4), (2, 'W', 32), (4, 'E', 4), (5, 'W', 123)]
+        diners = [(0, 'E', 4), (2, 'W', 32), (4, 'E', 32), (3, 'W', 123)]
         for i, (b, fc, zc) in enumerate(diners):
             x0 = bays[b]
             lk, v = passenger(7000 + i, 'first')
@@ -3237,13 +3346,12 @@ def car_mail(night=False, look='m_tee_swept'):
     C = turn(dining_chair('E', cls='second'), 'N') if False else dining_chair('E', cls='second')
     PC = place(car, C, 1030, 36, 'clerk_chair', sorts=[sy(36) + .1])
     car.seats.append((1044, 49, 28, 'E', PC.name))
-    for (lx, lit) in ((200, False), (420, night), (1064, night)):
+    for (lx, lit) in ((200, False), (420, False), (1064, night)):
         S_, fl = oil_lamp3(lit=lit)
         wall_decal(car, S_, lx - 11, 124 if lx < 900 else 66, f'lamp_{lx}', emit=fl if lit else None)
-        if lit and lx == 420:                                        # a second lamp turned low over the sorting table
-            lamp(car, lx, 2, 110, lit=True, focal=False, s=.42, R=120)
+        pass
         if lit and lx == 1064:
-            lamp(car, lx, 2, 50, lit=True, focal=True, bay=(900, 1088), rw=50, rx=80, ry=80, zp=40)
+            lamp(car, lx, 2, 50, lit=True, focal=True, bay=(900, 1088), rw=50, rx=80, ry=80, zp=40, R=210)
     wall_decal(car, notice('NO ADMITTANCE'), 1000, 116, 'notice1')
     wall_decal(car, notice('PULL CORD', 'TO STOP'), 760, 128 - 4, 'notice2') if False else None
     wall_decal(car, plate_board('DEAD LETTER OFFICE', 'enamel', 'quiltb'), 100, 26, 'dlo') if False else None

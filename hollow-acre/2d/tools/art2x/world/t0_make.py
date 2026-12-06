@@ -322,26 +322,49 @@ def checks(cars):
         inside2 = np.zeros(lum.shape, bool)
         inside2[t0.FY0 - t0.WALL:t0.FY0 + t0.DEPTH, t0.FX0:t0.FX0 + t0.L] = True
         r['pool_area'] = float((car_n.light_map > 0)[inside2].mean())
-        # r2: no concentric rings round a lamp: on circles round each lit lamp the level must not be constant while it
-        # steps between radii
-        rings = 0
+        # r3: no lit band reaches the top 15% of the wall (no stage-lit columns)
+        Hh_ = t0.FY0 - np.arange(t0.CH)[:, None].repeat(t0.CW, 1)
+        top_wall = (Hh_ > t0.WALL * .85) & (Hh_ < t0.WALL) & (car_n.idmap < 0)
+        top_wall[:, :t0.FX0] = False
+        top_wall[:, t0.FX0 + t0.L:] = False
+        r['top_wall_lit'] = int((car_n.light_map[top_wall] > 0).sum())
+        # r3: rings and rays: along 24 radii from each lamp the level steps at most six times with no band under 4 px;
+        # along circles round it the level changes only where the pool's edge crosses (no rays)
+        rings = rays = 0
         Lm = car_n.light_map
         for lp in car_n.lamps:
             if not lp['lit']:
                 continue
             cx_, cy_ = t0.sx(lp['x']), t0.sy(lp['z'], lp['h'])
-            prev = None
-            for rad in range(12, 160, 6):
-                th = np.linspace(0, 2 * np.pi, 72, endpoint=False)
+            for th in np.linspace(0, 2 * np.pi, 24, endpoint=False):
+                rr_ = np.arange(4, 260)
+                px_ = (cx_ + rr_ * np.cos(th)).astype(int)
+                py_ = (cy_ + rr_ * np.sin(th)).astype(int)
+                ok = (px_ >= 0) & (px_ < t0.CW) & (py_ >= 0) & (py_ < t0.CH)
+                inr = car_n.room_mask[py_[ok], px_[ok]]
+                vals = Lm[py_[ok], px_[ok]][inr]                         # (the room's own surfaces only)
+                if len(vals) < 3:
+                    continue
+                run_max = np.minimum.accumulate(vals)
+                if (vals - run_max > .05).sum() > 3:                      # the light comes back up: a ring
+                    rings += 1
+                ch = np.nonzero(np.abs(np.diff(vals)) > .01)[0]
+                if len(ch) > 6:
+                    rings += 1
+            for rad in range(20, 200, 10):
+                th = np.linspace(0, 2 * np.pi, 180, endpoint=False)
                 px_ = (cx_ + rad * np.cos(th)).astype(int)
                 py_ = (cy_ + rad * np.sin(th)).astype(int)
                 ok = (px_ >= 0) & (px_ < t0.CW) & (py_ >= 0) & (py_ < t0.CH)
-                vals = Lm[py_[ok], px_[ok]]
-                m_ = float(vals.mean()) if len(vals) else 0
-                if prev is not None and vals.std() < .02 and abs(m_ - prev) > .05 and m_ > 0:
-                    rings += 1
-                prev = m_
-        r['rings'] = rings
+                inr = car_n.room_mask[py_[ok], px_[ok]]
+                vals = Lm[py_[ok], px_[ok]][inr]
+                if (np.abs(np.diff(vals)) > .01).sum() > 12:
+                    rays += 1
+        r['rings'], r['rays'] = rings, rays
+        # r3: white and grey heads at about one in five
+        wg = [p for p in getattr(car_d, '_pargs', []) if p[2] is not None and len(p[2]) > 4 and p[2][4] in ('hwhite', 'hgrey')]
+        nheads = [p for p in getattr(car_d, '_pargs', []) if p[2] is not None]
+        r['white_grey'] = (len(wg), len(nheads))
         # r2: no checker dither (a 3 x 3 checkerboard of two colours) in either picture
         def checker(img):
             A = (np.clip(img, 0, 1) * 255).astype(np.int32)
@@ -389,8 +412,11 @@ def checks(cars):
         out.append(f'  r2 sitters with a contact shadow: {r["sit_shadows_on_floor"]}/{r["sitters"]} on the floor '
                    f'{"PASS" if r["sit_shadows_on_floor"] == r["sitters"] else "FAIL"}')
         out.append(f'  r2 lit pool {r["pool_area"] * 100:.1f}% of the car (15% or more) {"PASS" if r["pool_area"] >= .15 else "FAIL"}; '
-                   f'rings round a lamp {r["rings"]} {"PASS" if r["rings"] == 0 else "FAIL"}; checker windows {r["checker"]} '
-                   f'{"PASS" if r["checker"] == 0 else "FAIL"}')
+                   f'checker windows {r["checker"]} {"PASS" if r["checker"] == 0 else "FAIL"}')
+        out.append(f'  r3 lit px in the top 15% of the wall {r["top_wall_lit"]} {"PASS" if r["top_wall_lit"] == 0 else "FAIL"}; '
+                   f'rings {r["rings"]} rays {r["rays"]} {"PASS" if r["rings"] == 0 and r["rays"] == 0 else "FAIL"}; '
+                   f'white or grey heads {r["white_grey"][0]}/{r["white_grey"][1]} (one in five or fewer) '
+                   f'{"PASS" if r["white_grey"][0] <= max(1, round(r["white_grey"][1] / 5)) else "FAIL"}')
         r['head_share_ok'] = float(np.mean([c >= .08 for c in cons])) if cons else 1.0
         hok = r['head_contrast_min'] >= .05 and r['head_share_ok'] >= .85
         out.append(f'  r2 hair and hats against the panels behind (greyscale, day): {r["head_share_ok"] * 100:.0f}% of heads 0.08 '

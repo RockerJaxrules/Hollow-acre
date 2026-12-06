@@ -23,6 +23,8 @@ from PIL import Image, ImageDraw
 
 FULL, TODAY, OUT = sys.argv[1:4]
 OLD = sys.argv[4] if len(sys.argv) > 4 else None
+OLD_TAG = os.environ.get('T0_OLD_TAG', 'round 2')
+NEW_TAG = os.environ.get('T0_NEW_TAG', 'round 3')
 os.makedirs(OUT, exist_ok=True)
 PALETTE_LOG = []
 
@@ -129,11 +131,13 @@ if OLD and os.path.isdir(OLD):
         for k_, c in enumerate(cells):
             cx, cy = (k_ % 2) * (w + 12), (k_ // 2) * (h + 18 + 6)
             sh_.paste(c, (cx, cy + 18))
-            lab(sh_, f'{"T0 (round 1)" if k_ % 2 == 0 else "round 2"}: {n}, {"day" if k_ < 2 else "night"}', (cx, cy))
+            lab(sh_, f'{OLD_TAG if k_ % 2 == 0 else NEW_TAG}: {n}, {"day" if k_ < 2 else "night"}', (cx, cy))
         save(sh_, f'oldnew_{i + 1}_{n}.png')
-    eo = Image.open(os.path.join(OLD, 'exterior_day.png')).crop((380, 150, 1720, 520))
-    en_ = Image.open(os.path.join(FULL, 'exterior_day.png')).crop((380, 60, 1720, 430))
-    save(stack([eo, en_], ['T0 (round 1): the engine, tender and mail car', 'round 2']), 'oldnew_7_exterior.png')
+    ob = lambda im: im.crop((380, 150, 1720, 520) if im.height > 900 else (380, 60, 1720, 430))
+    for m in ('day', 'night'):
+        eo = ob(Image.open(os.path.join(OLD, f'exterior_{m}.png')))
+        en_ = ob(Image.open(os.path.join(FULL, f'exterior_{m}.png')))
+        save(stack([eo, en_], [f'{OLD_TAG}: the engine, tender and mail car, {m}', f'{NEW_TAG}, {m}']), f'oldnew_7_exterior_{m}.png')
 # the nights in greyscale, half size: what reads in value alone
 gs = []
 for n, title in CARS:
