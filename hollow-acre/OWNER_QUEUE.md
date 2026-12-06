@@ -155,3 +155,11 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   curving roads, vistas and dense decoration, in our horror mood. All our places, people, story and quests are kept,
   but they may move. Old saves may be abandoned: a save version bump, a title notice offering a fresh start, and a
   multiplayer version gate. W1 v2 goes to the owner for approval before building.
+- Map layout v2 rejected (owner, Dec 6): "I think it doesn't really capture the uniqueness, aliveness, terrain and vast
+  open world need and beauty as Sun Haven." W1 v3 brief:
+  - first, a written study of what makes that world unique, alive, vast and beautiful;
+  - a VAST valley (at least today's footprint), kept from feeling empty by density of interest, not by shrinking;
+  - each district a distinct biome you'd recognise from one screenshot;
+  - real terrain drama;
+  - planned ambient life, the horror life included;
+  - judged on in-game "postcards" at real game scale, not only a schematic overview.
