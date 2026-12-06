@@ -1,0 +1,39 @@
+Judge brief, PLAYER SHEET v2, rollout phase P1d, the PICK polish 2b (round 2 scored 6/10 and ships), in S W N E, both
+bodies. Old/new against judge/pl2_p1d_pick2. The constant roll stays at 24 degrees, as you decided. Judge against
+STANDARD.md section 8 and PIPELINE.md 10.3 (pick).
+
+START HERE: old_new_* (pick2 against now, per facing), then the look GIFs.
+
+1. The S/N head is redrawn as a pick, not a wedge. It is a straighter, thinner bar, 2.2 times across (PICK_VS), with
+   steel on both sides of the haft. Each arm is thick at the haft and tapers to a 1 px point. A dark collar marks where
+   the haft passes through the middle, and the leading point has a lit tip. The roll is still one constant 24 degrees.
+2. S0/S7: the hands are lower, the haft steeper, and the head drawn smaller (hs 0.7). The head hangs over the rock with
+   5 px of background between it and the shins and shoes (want 2+).
+3. N3: the lead's hands are set so a stub of haft shows under the head (no nub on the crown).
+4. S4: the head is drawn small (hs 0.7) for its 50 ms, edge on and compact.
+5. N4: from behind, the pick's head sweep is dropped; the arms' sweep alone remains (no puff on the crown).
+6. N2 leans back further (hinge -12) with the head drawn 1.3 times larger; N5 squashes 2 px more. The body-only check
+   is now S 165-176, W 1060-1074, N 177-185, E 1060-1074 (want 110+) (it was 123-143).
+7. The spark shows on the hit and the frame after, a step brighter. The judge's rock is a faceted boulder, with a lit
+   top facet, two shaded sides with a dark crease, and moss on its top left.
+
+MY OWN COLD READ (the look sheets at 1x and 3x; per facing and key frame, what a stranger would think it is)
+- S0/S7: holding a long pick down in front, its small head hanging over the rock with ground showing between it and
+  the shins and shoes. At 1x it is a stick with a small hook, and it no longer runs along the shin.
+- S1: lifting it, the head across her chin.
+- S2-3: a pickaxe raised over her head: a thin bar with points on both sides of the haft and a lit point, the haft up
+  over the face, as the approved axe's. A pick, not a wedge or a hammer.
+- S4: the head small along the legs with the smear, a quick flash.
+- S5-6: the point in the faceted rock, stone chips and a spark (now on 5 and 6). Mining a rock. At 1x the head going
+  into the rock can still be taken for a spade.
+- W/E 0-7: a clear pickaxe swing at a rock.
+- N2-3: a pick head over the crown, slanted, with a stub of haft under it (no nub, no topknot).
+- N4: no puff on the crown; the arms' sweep at the shoulders.
+- N5-6: bent and squashed, chips beside the rock beyond.
+- The rock: a grey boulder with facets and moss, not a stump.
+
+Checks (check.txt: 3859 lines, 0 FAIL; style2x.py check PASS; hd_index.py 0 errors): head-roll pick S largest change 0.3 px; pick N largest change 1.0 px (want 3
+or less; front and back only, exempt side on by reason: the head is drawn in profile there, so its roll cannot show);
+windup-load, swing-lead, hit-sink and hit-chips in every facing; the silhouette and body-only checks in every facing.
+
+Files: base_ and look_ sheets and GIFs, old_new_*, parts, arms, skeleton, pick_path_3x.png, check.txt

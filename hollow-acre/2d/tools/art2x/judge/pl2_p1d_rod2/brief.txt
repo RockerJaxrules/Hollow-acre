@@ -1,0 +1,40 @@
+Judge brief, PLAYER SHEET v2, rollout phase P1d, the ROD round 2, in S W N E, both bodies. Front and back it is off the
+centre line, per the owner's yes. Old/new against judge/pl2_p1d_rod. Style 2 (STANDARD.md 2b). Judge against STANDARD.md
+section 8 and PIPELINE.md 10.4 (the rod's phases). Not in the game yet.
+
+START HERE: old_new_* (round 1 against now, per facing), then the look GIFs.
+
+The clip is unchanged in its phases (style2x.ROD, 9 frames; the engine maps the fishing states onto them): 0 ready
+(unused); 1-3 power (3 held while the bar fills); 4 cast, with the smear; 5 release (the line leaves from tip); 6 wait;
+7 bite; 8 reel.
+
+What changed (the coordinator's conditions):
+- Front and back the rod leaves the centre line. Both hands stay together on the grip at the butt, by the body's right
+  side (the grip 3-4.5 px across, about as far as the left hand reaches), and both arms visibly go to that one grip.
+- The rod leans out to the right along its length (ROD_LZ). It rises from the grip past the right side of the head on
+  the back-cast (1-3), whips forward on the cast (4-5), and points out and forward to the right on the wait, bite and
+  reel (6-8).
+- The judge sheets draw the line, as a stand-in for the engine's, from the tip toward the water square ahead (a pond
+  patch and a float) on 5-8.
+- The reel: side on, the upper hand turns the crank on the reel frame (8); front and back the reel is under the rod,
+  out of sight.
+- The bite (7) tugs the tip down, and the body leans back against it.
+- Side on stays as it was.
+
+NEW CHECK rod-side (front and back): the grip is 2+ px to the body's right of the centre line, and the rod is 8+ px out
+to that side on average. Today: the grip 3.0-4.5 px to the right, the rod 11.6-18.8 px out on average, in every front and back frame. It is exempt side on, with the reason: side on the rod is in the swing plane,
+and the axe's midline check covers it there.
+
+MY OWN COLD READ (the look sheets at 1x and 3x; per facing and key frame, what a stranger would think it is)
+- S1-3: a fishing rod raised past the right side of her head, both hands at the grip by her right hip and chest:
+  drawing back to cast.
+- S4: whipped forward with a smear by her right shoulder: casting.
+- S5-6: the rod out and down to her right, the line running from the tip to a float on the water square ahead: fishing.
+- S7: the tip dipped, the body leaning back. S8: the rod raised up to the right, the line hanging to the water: reeling.
+- W/E: a clear cast, wait, bite and reel side on, the reel hand turning on 8. The line runs from the tip to the float.
+- N1-3: the rod rising past the right side of the head. N4: it whips forward over the right shoulder.
+- N5-8: the rod out to the right and forward, the line running toward the water beyond him.
+
+Checks (check.txt: 3859 lines, 0 FAIL; style2x.py check PASS; hd_index.py 0 errors); the body-only check S 408-417, W 838-847, N 410-421, E 838-847 (want 110+).
+
+Files: base_ and look_ sheets and GIFs, old_new_*, parts, arms, skeleton, rod_path_3x.png, check.txt
