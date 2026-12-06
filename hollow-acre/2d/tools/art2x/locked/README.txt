@@ -1,0 +1,14 @@
+The locked world-art samples: the record kept in the repo.
+
+The judge folders (art2x/judge/) are built locally for the critics and are not tracked (.gitignore). Every past round
+can still be recovered from git history. When a sample locks, its 2-4 key sheets (3 MB or under), its brief(s) and its
+check.txt are copied here. The PNGs are the judge renders, losslessly re-compressed, at 1:1 unless noted.
+
+w0_r3b/              W0, the world style at 2x (STANDARD 12): the farm by day and night, and the four lights
+i0_r2b/              I0, interiors: Grandpa's farmhouse and Coyle's store, furniture
+b0_r2/               B0, building exteriors (STANDARD 12.5): every building by day and night, TODAY vs NEW, details
+c0_r2b/              C0, crops (STANDARD 12.6): the field by day and night, stages, icons
+a0_r2b/              A0, animals and creatures (STANDARD 12.7): the plates, the Hollow, the horror sheet (both gore
+                     levels), TODAY vs NEW
+w1v3_r4_postcards/   W1 v3 round 4, the valley postcards as DIRECTION DRAFTS (not a lock): farm, rim, square, lake;
+                     half size (every second art pixel) to stay under 3 MB

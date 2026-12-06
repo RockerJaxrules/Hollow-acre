@@ -1,0 +1,90 @@
+W1 v3, postcards round 4: a light round on VAST, the rim first, then the queued items from the r3 critic. The six cards
+were all re-rendered, because one change (the roof ridges) touches every card that has a building. Old beside new:
+old_vs_new_*.png (r3 left, r4 right).
+
+THE RIM (VAST), the far valley
+1. Fields: no ruled rectangles. The fields are irregular patches that follow the land: a warped Voronoi of field seeds.
+   - Each field has its own crop tone. About four in ten are ploughed or drilled, shown as broad soft furrows that bend
+     with the land.
+   - Every field border is a hedgerow: a line of bushes in three greens, broken here and there, with a hedge tree now
+     and then.
+2. Reds: drained toward a grey-brown of the same value, never pink.
+   - 80% of any red is pulled toward grey-brown.
+   - The far woods are mostly olive and pine, with only the odd russet.
+   - A dark canopy is laid under each stand, so a wood reads as one mass, not as dots on the grass.
+3. The far corn is gold rows at the same scale factor as everything else. Near rows are 46 px apart, so these are 9 px
+   apart.
+   - Each row is one ridge of plants touching: scalloped lit tops, a dark foot, and a line of soil between rows.
+   - The rows curve with the land, and wind runs over them in bands.
+   - The field is an irregular shape with its own hedge.
+4. Distance: the land lightens, cools and loses contrast down the frame, in four soft bands (up to a third of the way
+   to the sky's grey-blue).
+   - The far water holds the sky: a mid blue-grey with lanes of wind, darker than the haze.
+5. The viaduct: dressed courses with each block its own tone, voussoirs fanned round each arch, stains running down from
+   the deck, and moss. The gorge seen through the arches is now smooth:
+   - no facet blocks and no vertical bands;
+   - the gorge's back wall fades down into the deep, with no hard foot.
+6. The rim stair: Route 9's ramp is cut into the face, between dark cheeks, with a lit lip.
+   - The haze falls off over 260 px, and the mist lies only in the band at the cliff's foot.
+   - The crows over the drop fly with their wings spread. The wings-down pose read as bugs.
+
+FALLS
+- The quarry has real depth.
+  - The benches have tall faces (64 px).
+  - Each bench's floor is darker and cooler than the one above it, and the lower faces are in shade.
+  - The near rims show only as a lit lip with shade inside.
+  - Rainwater stands on the lowest bench: a dark green pond with a sheen and a pale rim.
+- The meadow's blotches are gone. The big tonal patches are taken out with a high-pass, so every blade is kept. One slow
+  drift is left.
+
+LAKE
+- The lantern dots: there are no longer 25 even dots. Twelve paper lanterns drift out from beside the dock in a loose,
+  uneven trail. Each has its own size and brightness, and a short streak of light below it in the water.
+- The watcher no longer reads as a lamp. It stands out on the open water over the drowned village, up to its shins and
+  quite still: a too-tall dark shape against the lit water. Its reflection is under it, and one ring spreads from its
+  legs.
+
+FARM
+- The watcher can now be found. It stands just inside the corn's edge with the stalks up to its waist, dark against the
+  gold, east of the scarecrow, where the eye goes.
+
+SQUARE
+- The setts are bigger and calmer (a cell of 18 x 13, tones pulled 45% toward the base, joints softened), so the
+  villagers read over them.
+- The tables are laid where they fit: four different lengths, staggered. There is no 2x2 grid. The young olive has moved
+  off the bench.
+- No ruled ridges: every roof ridge dips toward its middle, where the timbers have given, and tips a little to one end.
+  This holds for every building on every card.
+- Shadows: everything that stands throws one down and to the right (the light is top left). The shadow is the thing's
+  silhouette, flipped under its foot, squashed, sheared away from the light and softened. This covers the buildings, the
+  church and tower, the fountain, the tables, the board, the lamps, the stall, the benches, the planters, the fences and
+  the watcher.
+
+FEN
+- The fog is no longer an even veil. It lies in long flat banks with clear water between (its noise is stretched along
+  the ground). It is thick toward the far side, thin where you stand, and still lies across Greyfield Rest's wall.
+- No cookie-cutter rims. In places the peat shelves into the water as mud instead of dropping at a dark bank, sedge
+  darkens the edges in patches, and the bank comes and goes.
+
+OVERVIEW AND MAP
+- No polka dots:
+  - a crown standing alone in the open is dropped unless it has company (about one lone tree in eight stays);
+  - each wood is a canopy mass, with the gaps between its crowns filled with canopy shade, closed with a round brush;
+  - the Birches' crowns are bigger, so the wood reads as one pale-gold mass.
+- The rim's rock band is 6 paces wide (it was 3.4), darker where it falls away, so the rim reads as rock, not a hairline.
+- The map screen and the sightlines are re-rendered from the new overview.
+
+MY COLD READ (before sending)
+- rim: the far valley now reads as land seen from a height. There are hedged fields, woods in masses, and the gold corn
+  in curved rows beside the town. It goes paler and cooler toward the bottom. The arches hold a smooth dark drop into
+  the haze. The lake at the bottom right is still a large flat shape.
+- falls: the quarry now reads as a pit going down to standing water. The meadow is calm, perhaps a touch empty.
+- lake: the watcher is the first strange thing you find: a tall still figure standing on the water with its reflection.
+  The lanterns read as a trail drifting out.
+- farm: the watcher is at the corn's edge, findable once you look past the scarecrow.
+- square: the people read over the setts now, and the tables no longer sit in a grid. The shadows are soft at dusk;
+  they ground things rather than show.
+- fen: the fog now has banks and clear holes. The banks may read a little cloud-like; the next step would be lit tops
+  on them.
+- overview: the lone dots in the meadows are gone, and the woods are masses. The Birches still read as many small crowns,
+  though now as one wood.

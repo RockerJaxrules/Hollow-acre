@@ -1,0 +1,68 @@
+C0, round 2. The critic's r1 list, fixed in its order. Old beside new: old_vs_new_*.png (r1 left, r2 right) for the field
+by day and night, the stages, the icons, the apple tree and the TODAY vs NEW stages. check.txt: 0 FAIL, 43 PASS. The
+checks are tightened; see the end.
+
+BLOCKING: THE BLIGHT IS NO LONGER STAMPED
+- The blight is generated per square. corn() draws every random number in a fixed order, so the blighted plant on a
+  square is built from the same numbers as the corn that grew there: its height, lean, leaf count, leaf lengths and
+  widths. Then it is blackened and swung.
+- Every blade swings the same way. Each arcs up and out to its own reach, then hangs limp to its own depth: a few are
+  short and broken, a few long enough to trail near the ground. The stalk stands to one side of its square so the blades
+  can cross it, and bows back from them.
+- The ears sit on the bare side, black with a lit violet rim, their silk gone white.
+- C0_blight_morning.png: the same plot the evening before and the ch. 11 morning. All five corn squares are black, and
+  no two are alike.
+- C0_blight_per_square.png: each corn square, healthy beside blighted.
+- Checks:
+  - the five blighted plants' silhouettes overlap 52% at most (the limit is 80%);
+  - each blighted plant's height matches the healthy plant on its square exactly.
+- For the build: the blight is per-square generated (`blight_corn(seed, stage)` from the square's seed), never one
+  sprite.
+
+WORTH FIXING
+1. Ripe corn is a reward.
+   - The ears are about 1.5x and angled out from the stalk, with the husk parted down both sides and peeled at the tip.
+     The old-gold kernels sit in 2x2 blocks with dark seams, and the silk shows at the tip.
+   - The tassel is gold and full (green and small at stage 2).
+   - There are fewer, longer leaves (five to seven) at uneven spacing. Each side is chosen at random, not alternated, and
+     the long blades arc over and hang. The lowest leaf is drying.
+   - The check: 418 px of ear and tassel, and ripe is only 58% like stage 2 in silhouette.
+2. Icons.
+   - Ghost corn is cold blue-white (its mean colour 134, 139, 146), on a pale cold husk.
+   - Blackened corn has a lit violet rim along its upper side and a tuft of white silk at its tip.
+   - Its kernels, and the corn icon's, are in rows with dark seams, not a checker.
+3. Grapes. A bunch is now berries of different sizes, overlapping, in a loose cone wide at the shoulders and narrowing to
+   one or two at the tip. There is a dark line where one berry lies over another, and ONE highlight per cluster, on its
+   upper left. The same bunch is used in the field and in the icon. The sprout has its first true leaf on a curved stem.
+4. Cabbage.
+   - Each ripe rosette has two or three back leaves (bigger and a step darker) and one to four side leaves.
+   - The side leaves spread as wide as that plant does, and the head is its own size and a little off centre.
+   - Young cabbages are a little bigger.
+5. Apple tree. The crown's lit steps are capped under 75% value (the check: 72%), so the moon can't turn them white
+   (STANDARD 12.3).
+6. Variation shows in the OUTLINE. A new check compares the silhouettes of every pair of ripe plants of a kind: the most
+   alike pair overlaps 47-81%, against a limit of 85%.
+   - Turnips: five to eight leaves in a fan of their own width, each leaf its own length, the bulb 10-14.5 px.
+   - Pumpkins: the fruit's size, squat and place vary, with one to three leaves behind it and sometimes one in front.
+   - Cabbages: as in item 4.
+7. Earlier stages: one step more saturated (a bolder young-leaf ramp for stages 0-1 of the turnip, pumpkin, corn and
+   grapes) and about 20% bigger.
+8. Notes.
+   - The seed is now a short dibbled slot with the seeds lying in and beside it. The round hole with a pale seed read as
+     an eye.
+   - Ripe pumpkin grooves are three to five, unevenly spaced, and some stop short.
+   - The packets' crease and stain are drawn under the crop picture, and the torn corner is outside it.
+   - The plot is re-laid so nothing hides the corn's feet. Corn and grapes share the back row, with cabbages, pumpkins and
+     turnips in front.
+
+CHECKS ADDED: ripe silhouettes differ; the blight is not stamped and is built from its square's corn; ripe corn reads as
+ripe; ghost corn is cold; the apple crown under 75% value. The stage-growth check now accepts taller OR bigger, because
+ripe corn has fewer, longer leaves.
+
+MY COLD READ (before sending)
+- Blight morning: a row of black, limp stalks, every blade hanging the same way. It reads as corn that died wrong
+  overnight, and no two are alike.
+- Ripe corn: the big parted ears make the harvest obvious at 1:1, and stage 2 beside it is plainly unripe.
+- Turnips, pumpkins and cabbages now differ in outline, not just inside.
+- The grape bunches read as grapes. The icon's overlap lines make the berries a little faceted.
+- The apple crown at night is dimmer, no longer white.
