@@ -899,7 +899,9 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
 - **Sheets.** `spr/hd/pl2_hair_<style>[_<group>]_<m|f>.png`, the move group and every tool group, frame for frame on the
   body's sheets (the layer `pl_hair_<style>` the wardrobe already names).
 - **Colours.** The hair slot's key set (b): the six steps of the v2 ramp of its default colour, the shine one broad band on
-  the crown's upper left on the top step (its own key), so every dye and the two-tone modes work.
+  the crown's upper left on the top step (its own key), so every dye and the two-tone modes work. The hair ramp's light
+  and highlight steps go cool blue-grey on a near-black, so black hair keeps a visible sheen, and are a little less
+  saturated on a hot red, so ginger is calmer (`rampV2` and `ramp2`, the hair kind only; today's ramps are unchanged).
 - **Long ends** (`hairs2.SWING`: the head's row below which a style hangs free): they trail the head a frame, staying where
   it was (up to 2 px) on turns, the walk and run and the swings, moved as one block with the row they leave stretched.
 - **Checks** (`python3 hair2v.py <styles|b1> judge DIR`), in every frame of idle, walk, run, reach, hurt, sit, spellcast,

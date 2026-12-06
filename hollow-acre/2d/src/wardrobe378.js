@@ -203,8 +203,12 @@ const WD_R2={skin:[[16,.432,.18],[11,.288,.655],[8,.155,.85],[6,.775,1.45,.04],[
   cloth:[[21,.975,.21],[6.5,1,.49],[3,1.01,.745],[3,.94,1.47,.05],[5.5,.82,2.06,.12]]};
 function rampV2(c,kind){const P=WD_R2[kind]||WD_R2.cloth,cl=x=>Math.max(0,Math.min(1,x));let [h,s,v]=rgb2hsv(c),f=1;
   if(kind==='skin'){f=.35+.65*cl((v-.3)/.6);c=hsv2rgb(hueToward(h,0,6*f),cl(s+.41*s*(1-s)*f),cl(v*(1+.025*f)));[h,s,v]=rgb2hsv(c);}
-  const R=P.map((p,i)=>i<3?hsv2rgb(hueToward(h,265,p[0]*f),cl(kind==='skin'?s+(1-s)*p[1]*f:s*p[1]),cl(v*p[2]))
-    :hsv2rgb(hueToward(h,55,p[0]),cl(s*p[1]),cl(Math.max(1-Math.pow(1-v,p[2]),v+p[3]))));
+  // the hair's light steps: a near-black's sheen cool, blue-grey instead of a warm brown (all of it at value .12 and under, none from
+  // .22), and a hot red's a little calmer (hue under 40 or over 350: up to 22% less saturated from saturation .68 to .88)
+  const co=kind==='hair'?cl((.22-v)/.1):0,wa=kind==='hair'&&(h<40||h>350)?cl((s-.68)/.2):0;
+  const lit=(p,i)=>{let hh=hueToward(h,55,p[0]),ss=cl(s*p[1]),vv=cl(Math.max(1-Math.pow(1-v,p[2]),v+p[3]));
+    if(co){hh=hueToward(hh,215,180*co);ss=ss*(1-co)+co*(i===3?.16:.2);vv=cl(vv+co*(i===3?.03:.08));}if(wa)ss*=1-.22*wa;return hsv2rgb(hh,ss,vv);};
+  const R=P.map((p,i)=>i<3?hsv2rgb(hueToward(h,265,p[0]*f),cl(kind==='skin'?s+(1-s)*p[1]*f:s*p[1]),cl(v*p[2])):lit(p,i));
   return [R[0],R[1],R[2],[c[0],c[1],c[2]],R[3],R[4]];}
 // readable at every colour, as wdRamp: a near-black lifted until its deep step parts from its base, a near-white lowered until its light shows
 const WD_R2C=new Map();

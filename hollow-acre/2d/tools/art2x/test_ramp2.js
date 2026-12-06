@@ -26,6 +26,21 @@ const HX=`const hx=x=>'#'+x.map(v=>v.toString(16).padStart(2,'0')).join('');`;
     let r=JSON.parse(await ev(`(()=>{${HX}return JSON.stringify(Object.fromEntries(${JSON.stringify(Object.keys(exp))}.map(k=>{const [c,kind]=k.split('|');return [k,wdRamp2(c,kind).map(hx)];})));})()`));
     let bad=Object.keys(exp).filter(k=>JSON.stringify(exp[k])!==JSON.stringify(r[k]));
     ok('wdRamp2 and hd_index.ramp2 agree on every slot base and swatch ('+Object.keys(exp).length+' ramps)'+tag,bad.length===0,bad.slice(0,3).map(k=>[k,exp[k],r[k]]));
+    // the hair's light steps: black's sheen cool (blue over red in its light and highlight), ginger's calmer (less saturated), only the
+    // light steps of either moved, and the default brown, blonde, grey and plum as they were
+    const hx6=a=>a.map(c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join(''));
+    const WAS={'#14100e':hx6([[5,4,4],[13,10,9],[20,15,13],[28,22,19],[46,37,31],[79,67,57]]),'#c85a24':hx6([[36,13,10],[90,33,18],[142,57,26],[200,90,36],[231,118,44],[251,152,70]]),
+      '#6a4224':hx6([[19,10,8],[48,27,17],[75,44,26],[106,66,36],[144,96,50],[193,143,81]]),'#d8c27a':hx6([[39,32,24],[97,83,56],[153,134,87],[216,194,122],[241,224,138],[255,244,157]]),
+      '#9a9aa0':hx6([[28,28,29],[70,69,72],[110,109,114],[154,154,160],[192,192,199],[229,228,236]]),'#5a2a5a':hx6([[14,9,16],[38,19,41],[62,30,64],[90,42,90],[125,59,120],[174,92,164]])};
+    const HR=JSON.parse(await ev(`(()=>{${HX}return JSON.stringify(Object.fromEntries(${JSON.stringify(Object.keys(WAS))}.map(c=>[c,wdRamp2(c,'hair').map(hx)])));})()`));
+    const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),sat=h=>{const c=rgb(h);return (Math.max(...c)-Math.min(...c))/Math.max(...c);};
+    const bk=HR['#14100e'],gi=HR['#c85a24'];
+    ok('black hair\'s light and highlight are cool (blue over red), its other steps as they were'+tag,rgb(bk[4])[2]>rgb(bk[4])[0]&&rgb(bk[5])[2]>rgb(bk[5])[0]&&
+      JSON.stringify(bk.slice(0,4))===JSON.stringify(WAS['#14100e'].slice(0,4)),[bk,WAS['#14100e']]);
+    ok('ginger\'s light and highlight are calmer (saturation under .70 and .65, was .81 and .72), its other steps as they were'+tag,sat(gi[4])<.7&&sat(gi[5])<.65&&
+      JSON.stringify(gi.slice(0,4))===JSON.stringify(WAS['#c85a24'].slice(0,4)),[gi,WAS['#c85a24']]);
+    const same=['#6a4224','#d8c27a','#9a9aa0','#5a2a5a'].filter(c=>JSON.stringify(HR[c])!==JSON.stringify(WAS[c]));
+    ok('the default brown, blonde, grey and plum hair ramps unmoved'+tag,same.length===0,same.map(c=>[c,HR[c],WAS[c]]));
     const S2=['#2a0e0c','#9c4838','#ca6e56','#eea078','#fac49a','#ffdcb8'];r=JSON.parse(await ev(`(()=>{${HX}return JSON.stringify(wdRamp2('#e8b48c','skin').map(hx));})()`));
     ok('the default skin gives the r4e sample\'s skin ramp (the outline within a unit)'+tag,JSON.stringify(r.slice(1))===JSON.stringify(S2.slice(1))&&r[0]==='#2b0e0c',r);
     // each slot's v2 keys: the same pairs in the game as in hd_index (what pl2x.py draws the v2 layers in)

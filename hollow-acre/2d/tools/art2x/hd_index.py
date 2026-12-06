@@ -154,8 +154,20 @@ def _ramp2(c, kind):
         f = .35 + .65 * cl((v - .3) / .6)
         c = _rgb(_toward(h, 0, 6 * f), cl(s + .41 * s * (1 - s) * f), cl(v * (1 + .025 * f)))
         h, s, v = _hsv(c)
-    R = [_rgb(_toward(h, 265, p[0] * f), cl(s + (1 - s) * p[1] * f if kind == 'skin' else s * p[1]), cl(v * p[2])) if i < 3 else
-         _rgb(_toward(h, 55, p[0]), cl(s * p[1]), cl(max(1 - (1 - v) ** p[2], v + p[3]))) for i, p in enumerate(P)]
+    # the hair's light steps: a near-black's sheen cool, blue-grey instead of a warm brown (all of it at value .12 and under, none
+    # from .22), and a hot red's a little calmer (hue under 40 or over 350: up to 22% less saturated from saturation .68 to .88)
+    co = cl((0.22 - v) / 0.1) if kind == 'hair' else 0
+    wa = cl((s - 0.68) / 0.2) if kind == 'hair' and (h < 40 or h > 350) else 0
+
+    def lit(p, i):
+        hh, ss, vv = _toward(h, 55, p[0]), cl(s * p[1]), cl(max(1 - (1 - v) ** p[2], v + p[3]))
+        if co:
+            hh = _toward(hh, 215, 180 * co); ss = ss * (1 - co) + co * (0.16 if i == 3 else 0.2); vv = cl(vv + co * (0.03 if i == 3 else 0.08))
+        if wa:
+            ss *= 1 - 0.22 * wa
+        return _rgb(hh, ss, vv)
+    R = [_rgb(_toward(h, 265, p[0] * f), cl(s + (1 - s) * p[1] * f if kind == 'skin' else s * p[1]), cl(v * p[2])) if i < 3 else lit(p, i)
+         for i, p in enumerate(P)]
     return [R[0], R[1], R[2], tuple(c), R[3], R[4]]
 
 
