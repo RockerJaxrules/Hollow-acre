@@ -19,3 +19,6 @@ s0/                  S0, sky, weather, light and effects: the parts that LOCKED 
 u0/                  U0, the UI (locked at r2, 6.5; clearly beats TODAY): the night HUD, the bag, the workbench, the order book,
                      the phone HUD, TODAY vs NEW for the HUD; the r2 brief and check
 
+hair_b1/             P1f hair batch 1 round 2, the six styles that LOCKED (buzz, slick, fringe, pixie, spiky, shaggy): idle S W N E
+                     and the axe's wind-up and hit, both bodies, at 1.5x the art; the batch's 1x silhouettes; the r2 brief and check
+                     (crop, swept, side part and mohawk went on to round 3)
