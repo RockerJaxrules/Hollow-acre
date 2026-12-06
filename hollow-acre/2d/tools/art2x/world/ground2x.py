@@ -30,10 +30,10 @@ def rampa(name):
 # Ground palettes: close tones (a ground is quieter than what stands on it, so the sprites pop). Index meanings:
 # 0 deep (edge shadows only), 1 mark, 2 dark zone, 3 base, 4 light zone, 5 lit tip.
 GPAL = {
-    'grass':  ['#26321c', '#435729', '#4c612d', '#546832', '#5e6f34', '#74803c'],
-    'dirt':   ['#2c1c14', '#5a3b24', '#634228', '#6c4a2d', '#755131', '#88623b'],
-    'path':   ['#3a2619', '#64462a', '#6e4e2e', '#755431', '#7c5a35', '#8c6a40'],
-    'forest': ['#120e0a', '#1e1810', '#241c13', '#2a2116', '#30261a', '#3a2e1e'],
+    'grass':  ['#26321c', '#445829', '#526630', '#546832', '#566b33', '#74803c'],
+    'dirt':   ['#2c1c14', '#6c4a2e', '#845e3b', '#8a643f', '#906942', '#a27a4e'],
+    'path':   ['#3a2619', '#7c5c38', '#93704a', '#98754c', '#9e7a50', '#b08c5e'],
+    'forest': ['#1a140e', '#2c2218', '#33281c', '#3a2e20', '#413424', '#4c3e2a'],
     'water':  ['#0a1820', '#10283a', '#163442', '#1c3e4c', '#28545e', '#7ea4a0'],
 }
 GPAL = {k: np.array([[int(c[i:i + 2], 16) for i in (1, 3, 5)] for c in v], np.uint8) for k, v in GPAL.items()}
@@ -88,27 +88,60 @@ def zone_field(W, H, seed):
 
 
 # ---------------------------------------------------------------- tilled soil tiles (64 x 64), by neighbour and wetness
-def soil_tile(n, s, e, w, wet, tx=0, ty=0):
+_RIDGES = None
+
+
+def _ridges():
+    global _RIDGES
+    if _RIDGES is None:
+        rng = np.random.RandomState(13)
+        y, out = -40.0, []
+        while y < 4000:
+            out.append(y)
+            y += 17 + rng.rand() * 8
+        _RIDGES = np.array(out)
+    return _RIDGES
+
+
+def furrow_steps(wy, xs):
+    """the furrows' steps at world rows wy and square columns xs: ridges at world rows of varied spacing, the wobble along
+    them periodic in a square across (squares side by side join) and changing smoothly with the world row (squares above
+    and below join)"""
+    T = TILE
+    YR = _ridges()
+    wy = np.asarray(wy, float)
+    amp = 1.2 + .8 * (1 + np.sin(wy * .011))
+    ph0 = wy * .013
+    yw = wy + amp * np.sin(xs * 2 * math.pi / T + ph0) + .8 * np.sin(xs * 4 * math.pi / T + 1 + ph0 * .7)
+    k = np.clip(np.searchsorted(YR, yw, side='right') - 1, 0, len(YR) - 2)
+    ph = yw - YR[k]
+    st = np.where(ph < 2, 4, np.where(ph < 6, 3, np.where(ph < 10, 2, 3)))
+    return np.where((ph >= 10) & (ph < 11.5), 2, st).astype(np.int8)
+
+
+def soil_tile(n, s, e, w, wet, tx=0, ty=0, steps=False):
     """n,s,e,w: whether that neighbour is tilled. tx,ty: the tile's world position (only for the clods' hash). The furrows'
     wobble is periodic in the tile, so ridges run on across tilled neighbours."""
     name = 'wet' if wet else 'soil'
     R = rampa(name)
     T = TILE
     ys, xs = np.mgrid[0:T, 0:T]
-    st = np.full((T, T), 3, np.int8)
-    # three ridges across the tile: a lit crest thrown up, its slope, the open furrow in shade
-    ph = (ys + 2 * np.sin(xs * 2 * math.pi / T) + 1.0 * np.sin(xs * 4 * math.pi / T + 1)) % (T / 3)
-    st = np.where(ph < 2, 4, np.where(ph < 6, 3, np.where(ph < 10, 2, 3)))
-    st = np.where((ph >= 10) & (ph < 11.5), 2, st)
-    # clods on the crests: small lumps lit top left with a shade pixel below right, kept off the tile's edges
+    # ridges at world rows: their spacing varies (17-25 px) from one to the next and runs on across every square; the wobble
+    # along a ridge is periodic in a square (so squares side by side join) with its size set by the row
+    YR = _ridges()
+    st = furrow_steps(ty * T + ys, xs)
     rng = np.random.RandomState(int(hash2(tx, ty, 9) * 1e6))
-    for k in range(7):
-        cx, cy = 5 + rng.rand() * (T - 10), 4 + rng.rand() * (T - 10)
-        cy = cy - ((cy + 2 * math.sin(cx * 2 * math.pi / T)) % (T / 3)) + 1
-        cx, cy = int(cx), int(cy) % T
-        if cy < 3 or cy > T - 6:
-            continue
-        for (dx, dy, v) in [(0, 0, 4), (1, 0, 4), (2, 0, 3), (0, 1, 3), (1, 1, 3), (2, 1, 2), (1, 2, 2), (2, 2, 1)]:
+    # clods on the crests: lumps of two sizes lit top left, a shade under them, kept off the square's edges
+    crest_rows = [int(r - ty * T) for r in YR if 3 <= r - ty * T < T - 6]
+    for kk in range(12):
+        if not crest_rows:
+            break
+        cy = crest_rows[int(rng.rand() * len(crest_rows))] - 1 + int(rng.rand() * 2)
+        cx = int(4 + rng.rand() * (T - 10))
+        big = rng.rand() < .4
+        shape = [(0, 0, 4), (1, 0, 4), (2, 0, 3), (0, 1, 3), (1, 1, 3), (2, 1, 2), (1, 2, 2), (2, 2, 1)] if not big else \
+            [(1, 0, 4), (2, 0, 4), (0, 1, 4), (1, 1, 4), (2, 1, 3), (3, 1, 3), (0, 2, 3), (1, 2, 3), (2, 2, 2), (3, 2, 2), (1, 3, 1), (2, 3, 1)]
+        for (dx, dy, v) in shape:
             if 0 <= cy + dy < T and 0 <= cx + dx < T:
                 st[cy + dy, cx + dx] = v
     if wet:
@@ -143,59 +176,69 @@ def soil_tile(n, s, e, w, wet, tx=0, ty=0):
     m = st >= 0
     out[m, :3] = R[np.clip(st[m], 0, 5)]
     out[m, 3] = 255
-    return out
+    return (out, st) if steps else out
 
 
 # ---------------------------------------------------------------- decals: small sprites placed by world position
-RAMPS['gtuft'] = [tuple(int(c) for c in GPAL['grass'][0])] + [tuple(int(c) for c in v) for v in GPAL['grass'][1:]]
+# a raised clump: darker root and shaded side, its lit side and tips lighter than the ground under it (#546832)
+RAMPS['gtuft'] = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in ['#22301a', '#34472a', '#465a2c', '#5a6e34', '#6c7e3a', '#86923e']]
 
 
 def tuft(kind=0, seed=0):
-    """a filled grass clump: a dome of blades with a spiky top, a dark root row, lit upper left, a short shadow"""
-    w, h = [(14, 10), (18, 12), (10, 8)][kind % 3]
+    """a filled grass clump (LESSONS ground: filled clumps read as grass, thin V tufts as speckle): a solid body of blades
+    with a spiky top of blade tips, lit on its upper left, shaded on its right, a dark root row"""
+    w, h = [(18, 12), (24, 15), (13, 9)][kind % 3]
     S = Sprite(w + 2, h + 2)
     x, y = S.grid()
     rng = np.random.RandomState(seed)
     cx, base = (w + 2) / 2, h
     m = np.zeros((S.h, S.w), bool)
-    nbl = [5, 7, 4][kind % 3]
+    # the body: a low dome
+    m |= ((x - cx) / (w / 2)) ** 2 + ((y - base) / (h * .55)) ** 2 <= 1
+    # the blades over it: 7-12 tips, taller in the middle, leaning out
+    nbl = [9, 12, 7][kind % 3]
     for i in range(nbl):
         t = (i + .5) / nbl
-        bx = 1 + t * w + (rng.rand() - .5)
-        top = base - h * (.55 + .45 * math.sin(t * math.pi)) - rng.rand() * 2
-        lean = (t - .5) * 3 + (rng.rand() - .5)
+        bx = 1 + t * w + (rng.rand() - .5) * 1.2
+        top = base - h * (.6 + .4 * math.sin(t * math.pi)) - rng.rand() * 2
+        lean = (t - .5) * 4 + (rng.rand() - .5) * 1.5
         for yy in range(int(top), base + 1):
             k = (yy - top) / max(1, base - top)
             xx = bx + lean * (1 - k)
-            hw = .5 + k * 1.3
+            hw = .45 + k * 1.1
             m |= (np.abs(x - xx) <= hw) & (np.abs(y - yy - .5) <= .5)
-    st = np.where(x < cx, 5, 4)
-    st = np.where(x > cx + w * .25, 3, st)
-    st = np.where(y >= base - 1, 1, np.where(y >= base - 3, 2, st))
+    st = np.where(x < cx - w * .15, 5, 4)
+    st = np.where(x > cx + w * .2, 3, st)
+    st = np.where((y > base - h * .35) & (st >= 4), 3, st)
+    st = np.where(y >= base - 1, 1, np.where(y >= base - 2, 2, st))
     S.put(m, 'gtuft', st)
     S.melt(2)
     return S
 
 
 def flower(kind=0):
-    """a small cluster of autumn wildflowers: old-cream yarrow heads or dusty purple asters, each head 5 px or more with a shaded
-    underside, on dark stems in the ground's own green"""
-    S = Sprite(16, 16)
-    x, y = S.grid()
-    S.put((np.abs(x - 8) < .9) & (y > 7) & (y < 15), 'gtuft', 2)
-    S.put((np.abs(x - 4.5) < .9) & (y > 9) & (y < 15), 'gtuft', 2)
-    S.put((np.abs(x - 11.5) < .9) & (y > 10) & (y < 15), 'gtuft', 2)
-    heads = [(8, 6, 3.4, 2.4), (4.5, 9, 3.0, 2.2), (11.5, 10, 2.8, 2.0)]
-    for (hx_, hy_, rx, ry) in heads:
-        m = ellipse(x, y, hx_, hy_, rx, ry)
-        if kind == 0:
-            S.put(m, 'root', np.where(y < hy_ - .3, 5, np.where(y < hy_ + .8, 4, 2)))
-        else:
-            S.put(m, 'turnip', np.where((x - hx_) + (y - hy_) < -.5, 5, np.where(y < hy_ + .8, 4, 2)))
-            S.px(int(hx_), int(hy_ - .5), 'straw', 5)
-    fl = S.alpha() & (S.mat != S.mid('gtuft'))
-    S.outline(only=fl)
-    return S
+    """a wildflower clump: a leafy grass clump with a spray of five to seven small star heads on stems rising out of it
+    (old-cream yarrow or dusty purple asters), heads at different heights so no three make a paw print"""
+    S = tuft(0, seed=9 + kind)
+    T = Sprite(S.w + 6, S.h + 14)
+    T.mat[14:, 3:3 + S.w] = -1
+    for m_ in S.mats:
+        T.mid(m_)
+    sub = S.mat >= 0
+    T.mat[14:14 + S.h, 3:3 + S.w][sub] = np.array([T.mid(S.mats[v]) for v in S.mat[sub]])
+    T.st[14:14 + S.h, 3:3 + S.w][sub] = S.st[sub]
+    rng = np.random.RandomState(kind + 5)
+    heads = [(5, 4), (9, 1), (13, 6), (17, 3), (8, 9), (15, 10), (11, 5)][:6 if kind else 7]
+    for (hx_, hy_) in heads:
+        hx_ += int(rng.rand() * 2)
+        for yy in range(hy_ + 2, 18):
+            T.px(hx_, yy, 'gtuft', 2, lock=False)
+        mat = 'root' if kind == 0 else 'turnip'
+        for (dx, dy, s_) in [(0, -1, 5), (-1, 0, 4), (0, 0, 5), (1, 0, 4), (0, 1, 3)]:
+            T.px(hx_ + dx, hy_ + dy, mat, s_)
+        if kind == 1:
+            T.px(hx_, hy_, 'straw', 5)
+    return T
 
 
 def leaf_decal(kind=0, mat='russet'):
@@ -260,17 +303,17 @@ def reeds(seed=0):
 
 
 def mushrooms(seed=0):
-    """a small cluster of pale toadstools by the roots (autumn; a little off): domed caps lit top left, pale stalks"""
-    S = Sprite(26, 20)
+    """two pale toadstools by the roots, big enough to read at play scale: a domed cap 12-15 px across, lit top left, a dark
+    gill line under it, a pale stalk"""
+    S = Sprite(30, 24)
     x, y = S.grid()
-    for (cx, cy, r, hgt) in [(7, 10, 5.5, 7), (15, 7, 6.5, 10), (21, 13, 3.8, 5)]:
-        S.put((np.abs(x - cx) <= 1.6) & (y >= cy) & (y < cy + hgt), 'root', np.where(x < cx, 4, 3))
-        cap = ellipse(x, y, cx, cy, r, r * .66) & (y <= cy + 1)
-        n, _ = ell_normal(x, y, cx - 1, cy - 1, r, r * .8)
-        S.put(cap, 'clay', np.clip(step_of(bright(n) + .25), 3, 5))
-        S.put(cap & (y > cy), 'clay', 2)
-        for (dx, dy) in [(-.35, -.2), (.3, -.35)]:
-            S.px(int(cx + dx * r), int(cy + dy * r), 'root', 5)
+    for (cx, cy, r, hgt, lean) in [(10, 9, 7.5, 12, -1), (21, 14, 6.0, 8, 1)]:
+        st_ = (np.abs(x - cx - lean * (y - cy) / hgt) <= 2.2) & (y >= cy) & (y < cy + hgt)
+        S.put(st_, 'root', np.where(x < cx - .5, 5, np.where(x > cx + 1, 3, 4)))
+        cap = ellipse(x, y, cx, cy, r, r * .62) & (y <= cy + 1)
+        n, _ = ell_normal(x, y, cx - 1.5, cy - 2, r, r * .75)
+        S.put(cap, 'clay', np.clip(step_of(bright(n) + .3), 3, 5))
+        S.put(cap & (y > cy), 'clay', 1)
     S.melt(2)
     S.outline()
     return S
@@ -304,16 +347,22 @@ class Ground:
         ST = np.zeros((H, W), np.int8)
         ty, tx_ = self.ys % TEX, self.xs % TEX
         zones = zone_field(W, H, 11)
+        self.drift = .65 * vnoise(W, H, 150, 77, wrap=False) + .35 * vnoise(W, H, 46, 78, wrap=False)
         dryf = vnoise(W, H, 220, 41, wrap=False)
         for code, name in [(0, 'grass'), (1, 'forest'), (2, 'dirt'), (3, 'path'), (4, 'water')]:
             m = L == code
             st = zones.copy() if name != 'water' else np.full((H, W), 3, np.int8)
             mk = marks[name][ty, tx_]
+            if name == 'grass':
+                mk = np.where(self.drift > .5, mk, -1)
             st = np.where(mk >= 0, np.where(mk == 1, np.minimum(st - 1, 2) if name != 'grass' else 1, mk), st)
             img[m] = GPAL[name][st[m]]
             if name == 'grass':
+                img[m & (st == 1)] = (76, 96, 46)
+                img[m & (st == 5)] = (94, 112, 54)
+            if name == 'grass':
                 dry = m & (st == 4) & (dryf > .5)
-                img[dry] = (100, 108, 54)
+                img[dry] = (90, 106, 52)
             ST[m] = st[m]
         self.img, self.ST = img, ST
         self._edges()
@@ -434,13 +483,48 @@ class Ground:
             self.img[nb2] = GPAL['water'][4]
         landlip = land & (self.L == 0) & (np.roll(water, 1, axis=0) | np.roll(water, 1, axis=1) | np.roll(water, -1, axis=1))
         self.img[landlip & ~lipn] = GPAL['grass'][1]
+        # glints gathered in a few wind lanes (short pale dashes, varied length and lean), on open water only
+        rng = np.random.RandomState(8)
+        ys_, xs_ = np.where(water & (dist > 16))
+        if len(xs_):
+            x_lo, x_hi, y_lo, y_hi = xs_.min(), xs_.max(), ys_.min(), ys_.max()
+            for lane in range(5):
+                ly = y_lo + (lane + .5) / 5 * (y_hi - y_lo) + (rng.rand() - .5) * 20
+                lean = (rng.rand() - .5) * .12
+                for k in range(9):
+                    gx = int(x_lo + rng.rand() * (x_hi - x_lo))
+                    gy = int(ly + (gx - x_lo) * lean + (rng.rand() - .5) * 8)
+                    ln = 3 + int(rng.rand() * 6)
+                    for d in range(ln):
+                        if 0 <= gy < H and 0 <= gx + d < W and water[gy, gx + d] and dist[gy, gx + d] > 12:
+                            self.img[gy, gx + d] = GPAL['water'][5] if d < ln - 1 else GPAL['water'][4]
+        # the near (south and east) shore: a lit line at the water's edge, broken where the reeds stand
+        near = water & ((dn <= 2) | np.roll(land, -1, axis=1) | np.roll(land, -2, axis=1)) & (up > face_h + 14)
+        self.img[near] = GPAL['water'][4]
+        self.img[near & (np.sin(self.xs * .3 + self.ys * .2) > .55)] = GPAL['water'][5]
         self.water, self.wdist = water, dist
 
     def _soil(self):
+        WR = rampa('wet')
         for (i, j) in self.tilled:
             nb = lambda di, dj: (i + di, j + dj) in self.tilled
-            t = soil_tile(nb(0, -1), nb(0, 1), nb(1, 0), nb(-1, 0), (i, j) in self.wet, i, j)
+            t, st = soil_tile(nb(0, -1), nb(0, 1), nb(1, 0), nb(-1, 0), (i, j) in self.wet, i, j, steps=True)
             x0, y0 = i * TILE, j * TILE
             a = t[..., 3] > 0
-            self.img[y0:y0 + TILE, x0:x0 + TILE][a] = t[..., :3][a]
+            img = t[..., :3].copy()
+            if (i, j) not in self.wet:
+                # a ragged band where the water soaked across from a watered neighbour (left or right), 3-14 px deep
+                ys, xs = np.mgrid[0:TILE, 0:TILE]
+                wy = (y0 + ys).astype(float)
+                depth = 8 + 4 * np.sin(wy * .19 + i) + 2.5 * np.sin(wy * .53 + 2) + 1.5 * np.sin(wy * 1.3)
+                soak = np.zeros((TILE, TILE), bool)
+                if (i - 1, j) in self.wet:
+                    soak |= xs < depth
+                if (i + 1, j) in self.wet:
+                    soak |= (TILE - 1 - xs) < depth
+                if (i, j - 1) in self.wet:
+                    soak |= ys < depth
+                soak &= a
+                img[soak] = WR[np.clip(st[soak], 0, 5)]
+            self.img[y0:y0 + TILE, x0:x0 + TILE][a] = img[a]
             self.L[y0:y0 + TILE, x0:x0 + TILE][a] = 5

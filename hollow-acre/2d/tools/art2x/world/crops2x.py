@@ -111,10 +111,11 @@ def turnip(stage):
     S = Sprite(W, H)
     x, y = S.grid()
     if stage == 0:
-        shadow(S, 7, 2.5)
-        stem(S, [(AX, AY), (AX, AY - 7)], .7, step=3)
-        spoon(S, AX, AY - 6, -2.5, 9, 3.2, crinkle=False)
-        spoon(S, AX, AY - 6, -.55, 9, 3.2, crinkle=False)
+        shadow(S, 9, 3)
+        S.put(ellipse(x, y, AX, AY, 7, 2.6), 'soil', np.where(y < AY - .5, 4, 2))      # a little mound where it came up
+        stem(S, [(AX, AY - 1), (AX, AY - 10)], 1.0, step=4)
+        spoon(S, AX, AY - 9, -2.6, 12, 4.4, crinkle=False)
+        spoon(S, AX, AY - 9, -.5, 12, 4.4, crinkle=False)
     elif stage == 1:
         shadow(S, 11, 3)
         for (a, l, w, b) in [(-2.0, 16, 4.0, True), (-1.15, 18, 4.2, True), (-2.7, 13, 3.8, False), (-.4, 14, 4.0, False)]:
@@ -151,11 +152,13 @@ def pumpkin(stage):
     S = Sprite(W, H)
     x, y = S.grid()
     if stage == 0:
-        shadow(S, 7, 2.5)
-        stem(S, [(AX, AY), (AX, AY - 6)], .8, step=3)
-        for a in (-2.6, -.5):
-            m = ellipse(x, y, AX + math.cos(a) * 5, AY - 7 + math.sin(a) * 3, 4.6, 3.2, rot=a)
-            S.put(m, 'leaf', np.where(a < -1.5, 4, 3))
+        shadow(S, 9, 3)
+        S.put(ellipse(x, y, AX, AY, 7, 2.6), 'soil', np.where(y < AY - .5, 4, 2))
+        stem(S, [(AX, AY - 1), (AX, AY - 8)], 1.0, step=4)
+        for a in (-2.7, -.45):
+            m = ellipse(x, y, AX + math.cos(a) * 6.5, AY - 10 + math.sin(a) * 3, 6.2, 4.2, rot=a)
+            S.put(m, 'leaf', np.where(a < -1.5, 5, 4))
+            S.put(m & (y > AY - 10 + math.sin(a) * 3 + 1.5), 'leaf', 3)
     elif stage == 1:
         shadow(S, 14, 3.5)
         stem(S, [(AX - 2, AY), (AX - 6, AY - 3), (AX - 14, AY - 2)], .8, step=3)
@@ -189,7 +192,7 @@ def pumpkin(stage):
         lobed(S, AX - 12, AY - 22, 11, -2.3, back=True)
         lobed(S, AX + 11, AY - 24, 10.5, -.9, back=True)
         # the ripe pumpkin: a squat lit ball, grooves two steps darker bowing with the form, one highlight mass
-        cx, cy, rx, ry = AX + 1, AY - 12, 18, 13
+        cx, cy, rx, ry = AX + 1, AY - 13, 22, 15
         fr = ellipse(x, y, cx, cy, rx, ry)
         # dip only the middle joins, by one pixel, at the top
         fr &= ~((y < cy - ry + 1.5) & (np.abs(x - cx) < 2.5))

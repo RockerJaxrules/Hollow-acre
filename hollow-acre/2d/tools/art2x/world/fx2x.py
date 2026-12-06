@@ -72,14 +72,17 @@ def fireflies(img, spots, n=34, t=0.0, seed=5):
     glow = Image.fromarray(glow, 'RGBA')
     core = Image.new('RGBA', (2, 2), (246, 250, 176, 255))
     halo = Image.new('RGBA', (4, 4), (200, 220, 96, 150))
+    placed = []
     for k in range(n):
         cx, cy, rx, ry = spots[k % len(spots)]
         ph = (rng.rand() + t * (.3 + .3 * rng.rand())) % 1.0
         on = ph < .6
-        if not on:
-            continue
         x = int(cx + (rng.rand() - .5) * 2 * rx + 10 * math.sin(t * 2 + k))
         y = int(cy + (rng.rand() - .5) * 2 * ry + 6 * math.cos(t * 1.7 + k * 1.3))
+        # never two side by side (a pair reads as eyes): keep 26 px across and 12 down from every other
+        if not on or any(abs(x - px) < 26 and abs(y - py) < 12 for (px, py) in placed):
+            continue
+        placed.append((x, y))
         if 12 <= x < W - 13 and 12 <= y < H - 13:
             img.alpha_composite(glow, (x - 12, y - 12))
             img.alpha_composite(halo, (x - 1, y - 1))

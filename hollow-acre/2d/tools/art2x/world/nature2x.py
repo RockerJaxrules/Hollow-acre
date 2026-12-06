@@ -195,16 +195,28 @@ def oak(mat='russet', seed=0):
     tm = trunk(S, AX, AY - 2, 140, 16, 24, seed=3, lean=-.03, flare=1.8)
     bark_texture(S, tm, seed=4)
     # the hollow: a dark hole in the trunk, its lower lip lit
-    if seed % 3 == 0:
-        hy = 196 + (seed % 5) * 3
-        hol = ellipse(x, y, AX + 7 - (seed % 4) * 4, hy, 5.2, 8.5)
-        lip = ellipse(x, y, AX + 7 - (seed % 4) * 4, hy + 1.5, 6.5, 9.5) & ~hol
+    if seed == 0 or jr.rand() < .45:
+        hy = 196 if seed == 0 else 180 + jr.rand() * 30
+        hx_ = AX + 7 if seed == 0 else AX + (jr.rand() - .5) * 18
+        hs = 1 if seed == 0 else .6 + jr.rand() * .5
+        hol = ellipse(x, y, hx_, hy, 5.2 * hs, 8.5 * hs)
+        lip = ellipse(x, y, hx_, hy + 1.5, 6.5 * hs, 9.5 * hs) & ~hol
         S.put(lip & tm, 'bark', np.where(y > hy + 3, 4, 1))
         S.put(hol & tm, 'bark', 0)
     # limbs up into the crown (they show in its lower gaps)
-    for pts, w0, w1 in [([(AX - 6, 168), (AX - 26, 140), (AX - 52, 122)], 8, 4),
-                        ([(AX + 8, 166), (AX + 30, 142), (AX + 56, 128)], 7, 3.5),
-                        ([(AX + 1, 150), (AX + 4, 120), (AX + 10, 96)], 8, 4)]:
+    if seed == 0:
+        limbs = [([(AX - 6, 168), (AX - 26, 140), (AX - 52, 122)], 8, 4), ([(AX + 8, 166), (AX + 30, 142), (AX + 56, 128)], 7, 3.5),
+                 ([(AX + 1, 150), (AX + 4, 120), (AX + 10, 96)], 8, 4)]
+    else:   # its own limbs: two to four, their angles and lengths by the seed
+        limbs = []
+        for k in range(2 + jr.randint(3)):
+            side = -1 if k % 2 == 0 else 1
+            a = math.radians(-90 + side * (18 + jr.rand() * 42))
+            L = 40 + jr.rand() * 34
+            x0_, y0_ = AX + side * (2 + jr.rand() * 6), 150 + jr.rand() * 20
+            xm, ym = x0_ + math.cos(a) * L * .5 + side * jr.rand() * 8, y0_ + math.sin(a) * L * .5
+            limbs.append(([(x0_, y0_), (xm, ym), (x0_ + math.cos(a) * L, y0_ + math.sin(a) * L)], 7 + jr.rand() * 2, 3 + jr.rand()))
+    for pts, w0, w1 in limbs:
         limb(S, pts, w0, w1)
     C = [  # cx, cy, rx, ry, bias, seed: the back row, the shoulders, the middle, the hanging front, the caps
         (96, 62, 50, 38, -.28, 11), (166, 46, 54, 38, -.22, 12), (230, 70, 48, 38, -.30, 13),
@@ -221,6 +233,8 @@ def oak(mat='russet', seed=0):
         C = [(146 + (cx - 146) * sx_ + (jr.rand() - .5) * 30, 150 - (150 - cy) * sy_ + (jr.rand() - .5) * 22,
               rx * (.8 + jr.rand() * .4), ry * (.8 + jr.rand() * .4), b, sd + seed * 31)
              for i, (cx, cy, rx, ry, b, sd) in enumerate(C) if i not in drop]
+        # every clump stays inside the frame (a clump cut by the frame's edge reads as a flat wall of leaves)
+        C = [(min(max(cx, rx + 10), W - rx - 10), max(cy, ry + 6), rx, ry, b, sd) for (cx, cy, rx, ry, b, sd) in C]
     # the crown: a flat dark mass behind (the clumps' own outline, so it follows any silhouette), then clumps back to front
     back = np.zeros((H, W), bool)
     for (cx, cy, rx, ry, b, sd) in C:
@@ -260,30 +274,30 @@ def fill_holes(S, mat, step):
 
 
 # ---------------------------------------------------------------- the bush (autumn red), 126 x 110, anchor 62,74
-def bush():
+def bush(seed=0):
+    """an autumn bush: a tall dome of leaf clumps (taller than wide at its middle), berries in two clusters a value above the
+    leaves, no stray twigs"""
     W, H, AX, AY = 126, 110, 62, 74
     S = Sprite(W, H)
     x, y = S.grid()
     blob_shadow(S, AX + 8, AY + 1, 50, 11, a=.5)
-    back = ellipse(x, y, 62, 52, 54, 26) | ellipse(x, y, 62, 64, 46, 14)
+    back = ellipse(x, y, 62, 44, 50, 34) | ellipse(x, y, 62, 64, 46, 14)
     S.put(back, 'bushred', 1)
-    C = [(36, 46, 26, 20, -.24, 31), (72, 36, 30, 22, -.16, 32), (98, 50, 22, 18, -.30, 33),
-         (50, 58, 28, 18, -.04, 34), (86, 62, 26, 15, -.14, 35), (58, 32, 22, 16, .06, 36)]
-    crown_clumps(S, C, 'bushred', crown=(62, 50, 56, 30), bias=.18, leaf=(5.0, 3.6), gap=5.6)
+    C = [(38, 46, 24, 22, -.24, 31), (70, 30, 28, 22, -.16, 32), (96, 48, 22, 20, -.30, 33), (52, 18, 20, 14, .04, 36),
+         (48, 58, 26, 18, -.04, 34), (84, 62, 26, 15, -.14, 35), (64, 46, 22, 16, .0, 37)]
+    crown_clumps(S, C, 'bushred', crown=(62, 42, 54, 38), bias=.18, leaf=(5.0, 3.6), gap=5.6)
     fill_holes(S, 'bushred', 1)
     m = S.is_mat('bushred')
     below = np.zeros_like(m); below[:-2] = m[2:]
     S.st[m & ~below] = np.minimum(S.st[m & ~below], 1)
-    # three dead twigs poking out of the top and side (the farm is run down)
-    limb(S, [(30, 34), (22, 22), (19, 15)], 1.6, .8, clip=~m)
-    limb(S, [(24, 24), (16, 23)], 1.1, .7, clip=~m)
-    limb(S, [(104, 44), (114, 34), (117, 28)], 1.5, .8, clip=~m)
-    # a few berries in clusters of two or three, lit top left, on the lit side only
-    for (bx, by) in [(44, 41), (50, 44), (45, 47), (78, 31), (84, 33), (80, 37)]:
-        r = 3.1
+    for (bx, by) in [(40, 38), (46, 41), (41, 45), (76, 26), (82, 29), (78, 33), (62, 50), (67, 53)]:
+        r = 3.2
         bm = ellipse(x, y, bx, by, r, r)
         n = np.stack([(x - bx) / r, (y - by) / r, np.sqrt(np.clip(1 - ((x - bx) / r) ** 2 - ((y - by) / r) ** 2, 0, 1))], -1)
-        S.put(bm, 'berry', np.where(((x - bx + .8) ** 2 + (y - by + .8) ** 2) < 1.1, 5, step_of(n @ LIGHT + .1)))
+        S.put(bm, 'berry', np.clip(step_of(n @ LIGHT + .25), 2, 4))
+        S.px(int(bx - 1), int(by - 1), 'berry', 5)
+        e = bm & ~nd.binary_erosion(bm)
+        S.st[e & (y > by)] = 1
     S.melt(6, mats=['bushred'])
     S.outline(lit_step=1)
     return S, (W, H, AX, AY)
@@ -352,15 +366,21 @@ def ore():
     ]
     facets(S, faces, 'stone')
     x, y = S.grid()
-    for (cx, cy, rx, ry) in [(19, 23, 4.6, 3.8), (33, 18, 4.0, 3.2), (39, 32, 4.4, 3.6), (14, 35, 3.2, 2.8), (28, 33, 2.8, 2.4)]:
-        m = ellipse(x, y, cx, cy, rx, ry)
-        n, _ = ell_normal(x, y, cx, cy, rx, ry)
-        st = step_of(bright(n) + .05)
-        S.put(m, 'copper', st)
-        e = m & ~nd.binary_erosion(m)
-        S.st[e & (y > cy)] = 1
-        S.px(int(cx - rx * .35), int(cy - ry * .45), 'copper', 5)
-        S.px(int(cx - rx * .35) + 1, int(cy - ry * .45), 'copper', 5)
+    # copper set in the rock as angular chunks: a lit top facet, a mid face, a dark lower face, one hard glint each
+    # a vein first: a crooked dark seam the chunks sit along
+    for (x0_, y0_, x1_, y1_) in [(10, 36, 20, 26), (20, 26, 32, 22), (32, 22, 41, 31)]:
+        n_ = int(max(abs(x1_ - x0_), abs(y1_ - y0_)))
+        for k_ in range(n_ + 1):
+            S.px(int(x0_ + (x1_ - x0_) * k_ / n_), int(y0_ + (y1_ - y0_) * k_ / n_), 'copper', 1)
+    for (cx, cy, s) in [(18, 27, 7.6), (33, 21, 6.4), (40, 32, 7.0)]:
+        top = poly(x, y, [(cx - s, cy - s * .2), (cx - s * .3, cy - s * .8), (cx + s * .6, cy - s * .6), (cx + s * .2, cy)])
+        front = poly(x, y, [(cx - s, cy - s * .2), (cx + s * .2, cy), (cx + s * .1, cy + s * .7), (cx - s * .8, cy + s * .5)])
+        side = poly(x, y, [(cx + s * .2, cy), (cx + s * .6, cy - s * .6), (cx + s, cy + s * .1), (cx + s * .1, cy + s * .7)])
+        S.put(front, 'copper', 3)
+        S.put(side, 'copper', 2)
+        S.put(top, 'copper', 4)
+        S.put((front | side | top) & ~nd.binary_erosion(front | side | top), 'copper', 1)
+        S.px(int(cx - s * .3), int(cy - s * .5), 'copper', 5)
     crack(S, [(30, 26), (31, 31), (29, 36)], 'stone')
     S.melt(3, mats=['stone'])
     S.outline()
@@ -368,50 +388,58 @@ def ore():
 
 
 # ---------------------------------------------------------------- a pine for the woods' edge (dark, tiered), 150 x 290
-def pine(seed=0, H=226, W=170, mat='pine', AY=184):
-    """steep tiers (height about 1.25 x radius) with drooping tip blobs round each hem; each skirt darkens the one below
-    (LESSONS pines); widest at the base"""
+PINE_VARIANTS = [dict(n=6, R=74, lean=.0, asym=.10, top=8), dict(n=5, R=66, lean=-.06, asym=.18, top=18),
+                 dict(n=7, R=78, lean=.05, asym=.12, top=4)]
+
+
+def pine(seed=0, H=226, W=170, mat='pine', AY=184, variant=None):
+    """a pine of layered tiers (pine_0 at 2x: 170x226, anchor 86,184). Each tier is a skirt of needle clumps (the clump
+    method with long drooping needles), so its edge is broken by the needles and its light follows the cone; tiers are
+    drawn from the bottom up, each one's hem darkening the tier under it (LESSONS pines); three outline variants"""
+    v = PINE_VARIANTS[(seed if variant is None else variant) % 3]
     AX = W // 2
     S = Sprite(W, H)
     x, y = S.grid()
     rng = np.random.RandomState(seed)
-    blob_shadow(S, AX + 12, AY + 2, 50, 12, a=.5)
-    tm = trunk(S, AX, AY, AY - 34, 7, 10, seed=seed + 2, flare=1.4)
-    tiers = 6
-    top, bot = 6, AY - 26
-    prev_hem = top + 4
-    for k in range(tiers):
-        t = k / (tiers - 1)
-        hem = top + 34 + (bot - top - 34) * t ** .92
-        r = 15 + (W / 2 - 10 - 15) * t ** .9
-        rl, rr = r * (.9 + rng.rand() * .2), r * (.9 + rng.rand() * .2)
-        apex = top if k == 0 else prev_hem - 16 - 4 * t
-        # the skirt: a triangle whose hem is a row of pointed, drooping needle tips
-        sk = poly(x, y, [(AX, apex), (AX - rl, hem - 5), (AX + rr, hem - 5)])
-        nt = int((rl + rr) / 9) + 2
-        for i in range(nt):
-            tx_ = AX - rl + (rl + rr) * (i + .5) / nt + (rng.rand() - .5) * 3
-            dy = 3 + rng.rand() * 4
-            sk |= poly(x, y, [(tx_ - 6, hem - 7), (tx_ + 5, hem - 7), (tx_ + 1.5 * np.sign(tx_ - AX), hem - 4 + dy)])
-        sk &= y >= apex
-        u = np.where(x < AX, (x - AX) / max(rl, 1), (x - AX) / max(rr, 1))
-        n = np.stack([u * .9, np.full_like(u, -.35) + (y - hem) / (hem - apex + 1) * .9, np.full_like(u, .7)], -1)
-        n /= np.linalg.norm(n, axis=-1, keepdims=True)
-        b = n @ LIGHT - .02 - .55 * np.clip((y - (hem - 12)) / 12, 0, 1)
-        st = step_of(b)
-        # needle tufts along the borders between light and shade: short down-slanting strokes of the lighter step
-        for j in range(int((hem - apex) * (rl + rr) / 60)):
-            px_ = AX + (rng.rand() - .5) * (rl + rr) * .9
-            py_ = apex + (hem - apex) * (.3 + rng.rand() * .6)
-            xi, yi = int(px_), int(py_)
-            if 0 <= xi < W - 3 and 0 <= yi < H - 3 and sk[yi, xi]:
-                s0 = st[yi, xi]
-                for d in range(3):
-                    if sk[yi + d, xi + (d if px_ > AX else -d)]:
-                        st[yi + d, xi + (d if px_ > AX else -d)] = max(1, s0 - 1)
-        S.put(sk, mat, st)
-        prev_hem = hem
-    S.melt(6, mats=[mat])
+    blob_shadow(S, AX + 14, AY + 2, 56, 12, a=.5)
+    tm = trunk(S, AX, AY, AY - 40, 7, 11, seed=seed + 2, flare=1.5)
+    bark_texture(S, tm, seed=seed)
+    n, Rmax, top = v['n'], v['R'], v['top']
+    bot = AY - 16
+    crown = (AX, (top + bot) / 2 + 10, Rmax * .9, (bot - top) / 2 + 10)
+    painted = np.zeros((H, W), bool)
+    tiers = []
+    for k in range(n):
+        t = k / (n - 1)
+        hem = top + 30 + (bot - top - 30) * t ** .95
+        r = 15 + (Rmax - 15) * t ** .85 * (.92 + .16 * rng.rand())
+        cx = AX + v['lean'] * (hem - top) * .5 + (rng.rand() - .5) * 4
+        rl, rr = r * (1 - v['asym'] * (rng.rand() - .3)), r * (1 + v['asym'] * (rng.rand() - .7))
+        tiers.append((hem, cx, rl, rr))
+    for k in range(n - 1, -1, -1):          # bottom first, the top tier last (each hem hangs over the tier below)
+        hem, cx, rl, rr = tiers[k]
+        r = (rl + rr) / 2
+        apex = (tiers[k - 1][0] - 20) if k else top
+        ry = max(6, r * .22)
+        rx = np.where(x < cx, rl, rr)
+        u = (x - cx) / rx
+        hemline = hem + ry * np.sqrt(np.clip(1 - u * u, 0, 1)) - ry * .4
+        cone = (y >= apex + (hem - apex) * np.abs(u) ** 1.15 * .95) & (np.abs(u) <= 1.05)
+        tier = cone & (y <= hemline + 2)
+        tier = nd.binary_dilation(tier, iterations=4)          # the needle clumps, not the cone, make the silhouette
+        before = painted.copy()
+        M = clump(S, cx, (apex + hem) / 2 + ry * .3, r * 1.02, (hem - apex) / 2 + ry * .8, mat, bias=.24 - .05 * (n - 1 - k) / n,
+                  seed=seed * 13 + k, leaf=(8.5, 4.2), gap=6.4, tilt=.35, under=.46, crown=crown, wc=.5, amp=.30, clip=tier)
+        painted |= M
+        # the hem's shadow on the tier below: the rows just under this tier's edge, a step down
+        below = np.zeros_like(M)
+        for d_ in range(1, 8):
+            below[d_:] |= M[:-d_]
+        sh = below & ~M & before & S.is_mat(mat)
+        S.st[sh] = np.maximum(1, S.st[sh] - 1)
+    fill_holes(S, mat, 1)
+    S.melt(12, mats=[mat], passes=3)
+    S.melt(3, mats=['bark'])
     S.outline(lit_step=1)
     return S, (W, H, AX, AY)
 

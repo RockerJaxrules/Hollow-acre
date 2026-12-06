@@ -66,20 +66,33 @@ def check_seams():
     for (i, j) in T:
         nb = lambda di, dj: (i + di, j + dj) in T
         tiles[(i, j)] = G.soil_tile(nb(0, -1), nb(0, 1), nb(1, 0), nb(-1, 0), (i, j) in w0.WET, i, j)[..., :3].astype(float).sum(-1)
-    # a join is right when it continues the furrows exactly as the square's own wrap does (the pattern is periodic in a
-    # square): the step across the join over the step across the square's own wrap, both away from dug edges and clods
+    # a join is right when both squares' edge rows and columns are the furrow pattern itself, continued: each edge line
+    # matches furrow_steps at its world row (clods and sheen kept off the edges); the step across a side join is no bigger
+    # than the largest step inside (a ridge shifted by a few px fails both)
+    steps = {}
+    for (i, j) in T:
+        nb = lambda di, dj: (i + di, j + dj) in T
+        steps[(i, j)] = G.soil_tile(nb(0, -1), nb(0, 1), nb(1, 0), nb(-1, 0), (i, j) in w0.WET, i, j, steps=True)[1]
+    xs = np.arange(G.TILE)
+    for (i, j), st in steps.items():
+        for row, wy in ((0, j * G.TILE), (G.TILE - 1, (j + 1) * G.TILE - 1)):
+            if (i, j + (1 if row else -1)) not in steps:
+                continue
+            want = G.furrow_steps(np.full(G.TILE, wy), xs)
+            got = st[row]
+            sel = slice(8, -8)
+            match = (got[sel] == want[sel]).mean()
+            worst = max(worst, 1 + (1 - match) * 5)
+            pairs += 1
+    def cols_max(m):
+        return np.abs(np.diff(m[8:-8, 8:-8], axis=1)).mean(axis=0).max()
     for (i, j), a in tiles.items():
         if (i + 1, j) in tiles and ((i + 1, j) in w0.WET) == ((i, j) in w0.WET):
             b = tiles[(i + 1, j)]
-            r = (np.abs(a[8:-8, -1] - b[8:-8, 0]).mean() + 1) / (np.abs(a[8:-8, -1] - a[8:-8, 0]).mean() + 1)
+            r = (np.abs(a[8:-8, -1] - b[8:-8, 0]).mean() + 1) / (max(cols_max(a), cols_max(b)) + 1)
             worst = max(worst, r)
             pairs += 1
-        if (i, j + 1) in tiles and ((i, j + 1) in w0.WET) == ((i, j) in w0.WET):
-            b = tiles[(i, j + 1)]
-            r = (np.abs(a[-1, 8:-8] - b[0, 8:-8]).mean() + 1) / (np.abs(a[-1, 8:-8] - a[0, 8:-8]).mean() + 1)
-            worst = max(worst, r)
-            pairs += 1
-    say(worst < 1.3, f'tilled squares join their neighbours: {pairs} joins, worst step across a join / across the square\'s own wrap = {worst:.2f}')
+    say(worst < 1.25, f'tilled squares join their neighbours: {pairs} edges and joins, worst score {worst:.2f} (1 = the furrows run on exactly)')
     print('PASS ground zones and every distinct mark are placed by world position (zone_field, decals): no tile-sized repeat')
 
 

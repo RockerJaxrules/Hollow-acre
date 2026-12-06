@@ -100,8 +100,10 @@ def build_today(g, night=False):
         im, ax, ay = spr(f'{kind}_{stg}')
         sc.add_img(im, i * 64 + 32, j * 64 + 46, ax, ay, 'crop')
     pl = Image.open(os.path.join(w0.REPO2D, 'spr', 'lpc', 'farmer.png')).convert('RGBA').crop((0, 10 * 64, 48, 11 * 64))
-    sc.add_img(pl.resize((96, 128), Image.NEAREST), w0.PLAYER[0], w0.PLAYER[1], 48, 120, 'player')
-    sc.shadows.append((w0.PLAYER[0] - 18, w0.PLAYER[1] - 4, Image.fromarray(w0.soft_ellipse(36, 9, 18, 4.5, 15, 3.6, a=.5), 'RGBA')))
+    pp = w0.PLAYER_NIGHT if night else w0.PLAYER
+    sc.player = pp
+    sc.add_img(pl.resize((96, 128), Image.NEAREST), pp[0], pp[1], 48, 120, 'player')
+    sc.shadows.append((pp[0] - 18, pp[1] - 4, Image.fromarray(w0.soft_ellipse(36, 9, 18, 4.5, 15, 3.6, a=.5), 'RGBA')))
     # today's tufts ('decor' strip, 16 px cells) where the new version has tufts, and its leaf litter under the oak
     dec = Image.open(os.path.join(OBJ, 'decor.png')).convert('RGBA')
     cells = [dec.crop((k * 16, 0, k * 16 + 16, 16)).resize((32, 32), Image.NEAREST) for k in range(8)]

@@ -2320,3 +2320,25 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - Owner (Nov 28, verbatim): "None of the interior has proper lighting or shadows."
 - Each piece in the house cabin has four things the car pieces lacked in round 4: a contact shadow at each foot; a cast shadow on the floor or wall behind it; light from the windows on its tops and fronts; depth on its sides (a darker side face). The room adds window light patches on the floor, a shadow band at the foot of the walls and under the furniture, and light that falls away from the windows.
 - The round 4 set scored 4.5 against pass 4's 4 with the furniture changes in place, and the owner still found the room unlit: the room needs the same light and shadow as its pieces, not only the furniture.
+
+## The world at 2x: ground, trees and the farm (W0 world sample, Dec 5-6: round 1 6/10, narrowly over TODAY)
+- [W0 r1, the critic's FIRST FIX] Big soft zone patches on grass read as camouflage or cloud shadows. Keep zone tones a hair apart (2-4 lum) so they are nearly invisible; the ground's life comes from drifts, not from zones.
+- [W0 r1] Thin tufts at one density everywhere read as even speckle. Gather filled clumps into drifts by a world-position field, with bare stretches between, and grade them by it: big clumps at a drift's core, small ones at its rim.
+- [W0 r1] A tuft drawn in the ground's own tones vanishes except for its tips (they read as thin ticks or dashes). A raised clump needs its own ramp: the root and shaded side darker than the ground, the lit side and the tips lighter.
+- [W0 r1] Three small round heads in a triangle read as a paw print. A flower clump is a leafy base with five or more star heads on stems at different heights.
+- [W0 r1] A pine as a smooth cone with a regular sawtooth hem reads stiff and thin, and lost to TODAY's clumpy pine. Build each tier from drooping needle clumps (the clump method), let the clumps rather than the cone make the silhouette, draw the tiers bottom up with each hem darkening the tier under it, and melt islands under 12 px so the needles read as clumps, not hatching.
+- [W0 r1] One tree sprite spaced in rows reads as a plantation. Space woods with a Poisson disc (clumps and gaps), give each type three outline variants, and vary an oak's limbs and knothole by its seed.
+- [W0 r1] A crown clump jittered past the frame's edge is cut flat and reads as a wall of leaves. Clamp every clump inside the frame.
+- [W0 r1] A path at the grass's own grey value reads only by its edge line. Keep lanes and bare yards a value step (15-25 lum) off the grass.
+- [W0 r1] Furrows at one spacing read as ruled lines. Vary the spacing by world row (still continuous across tiles), add clods in two sizes, and soak the watered/dry boundary across in a ragged band.
+- [W0 r1] A roof hole drawn as a smooth lobed shape reads as a heart. Jag its edge with shingle-sized notches.
+- [W0 r1] Under the game's moon wash (night362.js: colour to a cold blue at its own brightness, squared), a crown's highlight above about 85% value turns snowy lavender. Cap foliage highlights at 85%.
+- [W0 r1] At night crops far from the lantern vanish. Stage the night with the player beside what must read, and keep the crop leaves' light steps high.
+- [W0 r1] Two glowing dots side by side read as eyes. Keep fireflies 26 px apart across and 12 down.
+- [W0 r1] Round orange dots on a rock read as toadstools. Ore is a few angular faceted chunks along a dark vein.
+- [W0 r1, repeated from "New land"] Red leaves scattered on grass read as spatter. Fallen leaves go in ochre and brown, in drifts.
+- [W0 r1] A dark woods floor between columns of trees reads as a ravine. Lift the floor a step and cover it with more trees.
+- [W0 r1] Rain at the day's grade looks like a filter on a sunny day. Darken and cool it, and thicken a haze toward the far edge.
+- [W0 r1, what won: keep it] The oak (clumps lit by the crown's volume, leaf texture only where the light changes step, dark gaps with limbs showing, a hollow), the shack's story props (the quest note, claw marks, the boarded window), the turnip, the dug-in soil, the mood, and the night's lantern, lit windows and red eyes.
+- [W0 process] A seam check must test continuity directly (an edge row equals the pattern's own formula at that world row). A ratio-of-steps test passed a tile shifted 5 rows.
+- [W0 process] Read the game's real start state before redrawing a building: the farm starts with cabin_s0 (Grandpa's shack); 'cabin' is only a fallback.

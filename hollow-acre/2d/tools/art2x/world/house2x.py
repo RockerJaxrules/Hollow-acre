@@ -461,7 +461,9 @@ class Shack(House):
         S, x, y = self.S, self.x, self.y
         EY, RY = 184, 78
         X0, X1 = 20, 360
-        sag = np.round(3.0 * np.exp(-((x - 200) / 70.0) ** 2) * np.clip((EY - y) / (EY - RY), 0, 1))   # the ridge dips in the middle
+        # the right end sags 3 px (the whole plane, eave and ridge), and the eave is uneven (+-1 px along its length)
+        sag = np.round(3.0 * np.clip((x - 220) / 140, 0, 1) ** 1.4 * (.55 + .45 * np.clip((y - RY) / (EY - RY), 0, 1))
+                       + np.where(np.abs(y - EY) < 12, np.round(np.sin(x * .09) * .7 + np.sin(x * .23 + 1) * .5), 0))
         yy = y - sag
         main = rect(x, yy, X0, RY, X1, EY)
         S.put(main, 'slate', 3)
@@ -495,7 +497,7 @@ class Shack(House):
         S.put(rect(x, y, 294, RY + 2, X1, RY + 6), 'slate', 3)
         for (ra, rb) in [(X0 - 2, X0 + 4), (X1 - 4, X1 + 2)]:
             S.put(rect(x, yy, ra, RY - 4, rb, EY + 6), 'slate', np.where(x < ra + 2, 4, 1))
-        S.put(rect(x, y, X0 - 2, EY, X1 + 2, EY + 6), 'wood', np.where(y >= EY + 4, 2, 1))
+        S.put(rect(x, yy, X0 - 2, EY, X1 + 2, EY + 6), 'wood', np.where(yy >= EY + 4, 2, 1))
         S.put(rect(x, y, 294, EY + 4, X1 + 2, EY + 10), 'wood', np.where(y >= EY + 8, 2, 1))
         # the eave's shadow on the wall
         for k in range(8):
@@ -507,8 +509,9 @@ class Shack(House):
 
     def roof_damage(self):
         S, x, y = self.S, self.x, self.y
-        hole = poly(x, y, [(232, 108), (244, 103), (252, 107), (266, 101), (276, 110), (272, 122), (262, 130), (246, 133),
-                           (238, 126), (234, 118)])
+        hole = poly(x, y, [(230, 110), (238, 104), (241, 109), (249, 100), (254, 107), (262, 103), (264, 109), (275, 106),
+                           (271, 115), (278, 121), (268, 124), (270, 132), (258, 128), (252, 135), (247, 127), (236, 131),
+                           (238, 122), (229, 118)])
         S.put(hole, 'slate', 0)
         for (bty, bx0, bx1) in [(113, 236, 274), (125, 240, 268)]:
             S.put(hole & (np.abs(y - bty) < 1.5) & (x > bx0) & (x < bx1), 'wood', np.where(y < bty, 4, 2))
@@ -598,6 +601,12 @@ class Shack(House):
         S.put(hole, 'glass', 0 if not self.night else 1)
         self.door_porch()
         S.under.append((soft_ellipse(self.W, self.H, self.AX + 12, 318, 186, 11, a=.45, hard=.8), 0, 0))
+        # the cast shadow, down and to the right (the light is top left): off the right wall and under the foundation
+        sh = np.zeros((self.H, self.W, 4), np.uint8)
+        sh[..., :3] = (0x32, 0x21, 0x25)
+        m = poly(x, y, [(338, 188), (360, 186), (381, 214), (381, 326), (40, 326), (36, 318), (340, 318)])
+        sh[m, 3] = 105
+        S.under.append((sh, 0, 0))
         S.melt(3, mats=['moss', 'board', 'wood', 'slate'])
         S.outline()
         return S

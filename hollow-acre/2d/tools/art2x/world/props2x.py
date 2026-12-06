@@ -13,24 +13,24 @@ from scipy import ndimage as nd
 FW, FH, FAX, FAY = 144, 48, 0, 44
 
 
-def post(S, x0, top, bottom, w=10):
+def post(S, x0, top, bottom, w=12):
     x, y = S.grid()
     m = (x >= x0) & (x < x0 + w) & (y >= top) & (y < bottom)
     st = np.where(x < x0 + 2, 4, np.where(x >= x0 + w - 3, 2, 3))
-    S.put(m, 'wood', st)
+    S.put(m, 'fence', st)
     # the sawn top: a flat cap 3 px tall, the palest thing on it, darker rim on the shadow side
     cap = (x >= x0) & (x < x0 + w) & (y >= top) & (y < top + 3)
-    S.put(cap, 'wood', np.where(x >= x0 + w - 2, 3, 5))
+    S.put(cap, 'fence', np.where(x >= x0 + w - 2, 3, 5))
     # one grain streak down the lit face, a knot
-    S.put((x == x0 + 4) & (y > top + 6) & (y < bottom - 8), 'wood', 2)
-    S.px(x0 + 6, top + 16, 'wood', 1)
+    S.put((x == x0 + 4) & (y > top + 6) & (y < bottom - 8), 'fence', 2)
+    S.px(x0 + 6, top + 16, 'fence', 1)
     # turned earth at its foot
     foot = ellipse(x, y, x0 + w / 2, bottom - 1, w * .8, 2.4) & (y >= bottom - 2)
     S.put(foot & ~m, 'dirt', np.where(x < x0 + w / 2 - 2, 4, 2))
     return m
 
 
-def rail(S, x0, x1, ycen, th=6, sag=0.0, drop=None):
+def rail(S, x0, x1, ycen, th=8, sag=0.0, drop=None):
     """a split rail from x0 to x1: lit top face, base front, shade underside; sag bows it; drop=(x_from, dy) tips the end down"""
     x, y = S.grid()
     t = np.clip((x - x0) / max(1, x1 - x0), 0, 1)
@@ -44,7 +44,7 @@ def rail(S, x0, x1, ycen, th=6, sag=0.0, drop=None):
     # a worn break in the lit edge, a long grain streak
     st = np.where((rel < 2) & (np.abs(x - (x0 + (x1 - x0) * .63)) < 5), 3, st)
     st = np.where((np.abs(rel - th * .55) < .5) & (np.abs(x - (x0 + x1) / 2) < (x1 - x0) * .22), 2, st)
-    S.put(m, 'wood', st)
+    S.put(m, 'fence', st)
     return m, yc
 
 
@@ -55,8 +55,9 @@ def fence_h(variant=0):
     # contact shadow: soft, broken runs under each rail and a short oval at the post's foot
     sh = np.zeros((FH, FW, 4), np.uint8)
     sh[..., :3] = (0x32, 0x21, 0x25)
-    for (xa, xb) in [(8, 60), (68, 140)]:
-        sh[FAY - 1:FAY + 2, xa:xb, 3] = 90
+    for (xa, xb) in [(12, 34), (40, 58), (66, 92), (100, 126), (132, 143)]:
+        sh[FAY - 1:FAY + 2, xa:xb, 3] = 120
+        sh[FAY - 13:FAY - 11, xa + 4:xb - 2, 3] = 70
     S.under.append((sh, 0, 0))
     S.under.append((soft_ellipse(FW, FH, 9, FAY, 9, 3, a=.55), 0, 0))
     if variant == 1:

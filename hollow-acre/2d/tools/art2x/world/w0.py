@@ -8,7 +8,7 @@ The scene is 40 x 24 paces (2560 x 1536 art px at 2x): two desktop screens acros
 screens). The farm is a clearing in the woods: Grandpa's shack (cabin_s0) with its oak, the yard, the lane, the plot with
 its fence, the pond, a rocky patch with an ore node, the woods closing in on the top and the right.
 """
-import sys, os, math, json
+import sys, os, math, json, copy
 import numpy as np
 from PIL import Image
 from wk import RAMPS, hx, vnoise, hash2, poisson, soft_ellipse
@@ -42,6 +42,7 @@ BUSH = [(1030, 724), (1150, 560), (1800, 560), (110, 980)]
 ROCK = [(1960, 1200), (2060, 1262), (1090, 1190)]
 ORE = [(2010, 1150)]
 PLAYER = (1010, 940)
+PLAYER_NIGHT = (1480, 866)      # at night the player has walked up to the plot with the lantern
 PATH_MAIN = [(720, 712), (722, 820), (760, 890), (860, 930), (1300, 948), (1700, 940), (2100, 952), (2600, 944)]
 PATH_SOUTH = [(1210, 948), (1236, 1120), (1210, 1300), (1228, 1600)]
 TILLED = {(i, j) for i in range(19, 27) for j in range(9, 13)}
@@ -60,21 +61,32 @@ EYES = [(2420, 905), (1505, 196)]
 
 
 def trees():
-    """the woods round the clearing and the trees in it: (kind, x, y, seed, dimmed); kinds pine, olive, russet"""
+    """the woods round the clearing and the trees in it: (kind, x, y, seed, dimmed). Spacing comes from a Poisson disc (clumps
+    and gaps, never a row), and each type has three outline variants (oaks by seed, pines by variant)"""
     rng = np.random.RandomState(21)
     out = []
-    back = [(x, 120 + int(rng.rand() * 50)) for x in range(20, 2600, 150)]
-    front = [(x + int(rng.rand() * 60), 236 + int(rng.rand() * 40)) for x in range(60, 2300, 210)]
-    right = [(2330 + int(rng.rand() * 60) + (k % 2) * 110, y) for k, y in enumerate(range(330, 1560, 95)) if abs(y - 944) > 90]
-    right += [(2500 + int(rng.rand() * 40), y + 40) for y in range(300, 1560, 130) if abs(y + 40 - 944) > 110]
-    kinds = ['pine', 'olive', 'pine', 'russet', 'pine', 'olive']
-    for i, (x, y) in enumerate(back):
-        out.append((kinds[i % 6], x + rng.randint(-20, 20), y, (40 if kinds[i % 6] == 'pine' else 50) + i, True))
-    for i, (x, y) in enumerate(front + right):
-        k = kinds[(i * 5 + 1) % 6]
-        out.append((k, x, y, (70 if k == 'pine' else 80) + i, False))
-    out.append(('olive', 1010, 1400, 7, False))
-    out.append(('russet', 1990, 840, 9, False))
+    OAKS = [7, 11, 15]
+    def kind_at(i):
+        return ['pine', 'olive', 'pine', 'russet', 'olive', 'pine', 'olive'][int(rng.rand() * 7)]
+    back = sorted(poisson(2620, 70, 84, seed=3), key=lambda p: p[0])
+    front = [p for p in sorted(poisson(2300, 54, 118, seed=4), key=lambda p: p[0])]
+    right = [p for p in poisson(300, 1300, 96, seed=5)]
+    for i, (x, yy) in enumerate(back):
+        k = kind_at(i)
+        out.append((k, int(x) - 20, int(112 + yy), (i % 3) if k == 'pine' else OAKS[i % 3], True))
+    for i, (x, yy) in enumerate(front):
+        if rng.rand() < .10:
+            continue                                     # a gap in the edge
+        k = kind_at(i)
+        out.append((k, int(x) + 40, int(228 + yy), (i + 1) % 3 if k == 'pine' else OAKS[(i + 1) % 3], False))
+    for i, (xx, y) in enumerate(right):
+        y = int(y + 300)
+        if abs(y - 944) < 100:
+            continue                                     # the lane's mouth into the woods stays open
+        k = kind_at(i)
+        out.append((k, int(2310 + xx * .9), y, (i + 2) % 3 if k == 'pine' else OAKS[(i + 2) % 3], False))
+    out.append(('olive', 1010, 1400, 11, False))
+    out.append(('russet', 1990, 840, 15, False))
     return out
 
 
@@ -139,7 +151,8 @@ def build_new(night=False):
     import nature2x as N, house2x as Hs, crops2x as C, props2x as Pp
     sc = Scene()
     for (kind, x, y, seed, dm) in trees():
-        S, meta = N.pine(seed=seed) if kind == 'pine' else N.oak(kind, seed=seed)
+        S, meta = cached(('t', kind, seed), lambda: N.pine(seed=seed) if kind == 'pine' else N.oak(kind, seed=seed))
+        S = copy.deepcopy(S)
         sc.add(dim(S, 1) if dm else S, meta, x, y, 'woods' if (dm or y < 300 or x > 2280) else 'tree')
     S, meta, glow = Hs.shack(night=night)
     hx0, hy0 = sc.add(S, meta, *HOUSE, 'farmhouse')
@@ -164,8 +177,10 @@ def build_new(night=False):
         S = C.turnip(stg) if kind == 'turnip' else C.pumpkin(stg)
         sc.add(S, (C.W, C.H, C.AX, C.AY), i * TILE + 32, j * TILE + 46, 'crop')
     pl = Image.open(os.path.join(STYLE2, 'm_tee_swept_idle_S.png')).convert('RGBA')
-    sc.add_img(pl, PLAYER[0], PLAYER[1], 48, 120, 'player')
-    sc.shadows.append((PLAYER[0] - 18, PLAYER[1] - 4, Image.fromarray(soft_ellipse(36, 9, 18, 4.5, 15, 3.6, a=.5), 'RGBA')))
+    pp = PLAYER_NIGHT if night else PLAYER
+    sc.player = pp
+    sc.add_img(pl, pp[0], pp[1], 48, 120, 'player')
+    sc.shadows.append((pp[0] - 18, pp[1] - 4, Image.fromarray(soft_ellipse(36, 9, 18, 4.5, 15, 3.6, a=.5), 'RGBA')))
     return sc
 
 
@@ -179,21 +194,23 @@ def scatter_decals(sc, g):
     for (_, x0, y0, im, name) in sc.items:
         if name in ('farmhouse',):
             occupied[max(0, y0 + 160):y0 + im.height, max(0, x0):x0 + im.width] = True
-    tufts = [G.tuft(k, seed=k * 7 + s) for k in range(3) for s in range(4)]
+    tufts = {k: [G.tuft(k, seed=k * 7 + s) for s in range(4)] for k in range(3)}
     for (x, y) in poisson(W, H, 14, seed=5, dens=lambda x, y: max(0, (clump[int(y), int(x)] - .45) * 2.0) ** 1.4):
         xi, yi = int(x), int(y)
         if L[yi, xi] != 0 or occupied[yi, xi] or yi < 240:
             continue
-        S = tufts[int(hash2(xi, yi, 3) * len(tufts))]
+        # graded by the drift: big clumps at its core, middling round them, small ones at its rim
+        c = clump[yi, xi]
+        S = tufts[1 if c > .68 else (0 if c > .56 else 2)][int(hash2(xi, yi, 3) * 4)]
         sc.decal(S, x - S.w / 2, y - S.h + 2)
     fl = [G.flower(0), G.flower(1)]
     for (cx, cy, kind) in [(1500, 1120, 0), (1580, 1160, 0), (1920, 1380, 1), (1990, 1350, 1), (150, 900, 0), (2200, 760, 1),
                            (1050, 1450, 0), (1700, 380, 1), (480, 470, 0), (980, 640, 1)]:
-        for k in range(4):
-            x, y = cx + (hash2(cx, k, 1) - .5) * 60, cy + (hash2(cy, k, 2) - .5) * 34
+        for k in range(3):
+            x, y = cx + (hash2(cx, k, 1) - .5) * 70, cy + (hash2(cy, k, 2) - .5) * 40
             if L[int(y), int(x)] == 0:
-                sc.decal(fl[kind], x - 8, y - 14)
-    lv = [G.leaf_decal(k, m) for k in range(4) for m in ('straw', 'bark', 'russet', 'straw', 'bark')]
+                sc.decal(fl[kind], x - 10, y - 26)
+    lv = [G.leaf_decal(k, m) for k in range(4) for m in ('straw', 'bark', 'straw', 'bark', 'paint')]
     ox, oy = OAK
     drift = lambda x, y: max(0, 1 - math.hypot((x - ox - 30) / 130, (y - oy - 6) / 44)) + .7 * max(0, 1 - math.hypot((x - ox + 90) / 60, (y - oy + 2) / 24))
     for (x, y) in poisson(W, H, 5, seed=9, dens=lambda x, y: min(1, drift(x, y) * 2.2) ** 1.2):
@@ -219,7 +236,7 @@ def scatter_decals(sc, g):
 
 
 # ---------------------------------------------------------------- light (the engine's rules: main.js, night362.js)
-AMBS = {'day': (255, 252, 244), 'dusk': (219, 161, 135), 'rain': (186, 192, 204), 'night': (0, 0, 0)}
+AMBS = {'day': (255, 252, 244), 'dusk': (219, 161, 135), 'rain': (150, 160, 182), 'night': (0, 0, 0)}
 
 
 def light_map(sc, mode, W, H):
@@ -242,7 +259,8 @@ def light_map(sc, mode, W, H):
             u = np.sqrt((xs - cx) ** 2 + (ys - cy) ** 2) / r
             f = np.interp(u, [0, .45, 1], [a, a * .45, 0])
             Lm[:] += f[..., None] * (np.array(col) / 255)
-        pool(PLAYER[0] + 8, PLAYER[1] - 10, 10 * TILE, 1.15, LCOL)        # the lantern at the hip, 10 paces, a flame's fall
+        pp = getattr(sc, 'player', PLAYER)
+        pool(pp[0] + 8, pp[1] - 10, 10 * TILE, 1.15, LCOL)        # the lantern at the hip, 10 paces, a flame's fall
         for gl in sc.glows:
             if gl[0] == 'window':
                 _, cx, cy, w, h = gl
@@ -288,6 +306,11 @@ def light(sc, base, mode, after=None):
     out = a * light_map(sc, mode, SW, SH)
     if mode == 'night':
         out = out + moon_wash((a * 255).astype(np.uint8))
+    if mode == 'rain':
+        # a grey-blue haze, thicker toward the far (top) edge and the woods: the distance goes soft in the rain
+        ys = np.arange(SH, dtype=np.float32)[:, None, None]
+        k = .10 + .22 * np.clip(1 - ys / 700, 0, 1)
+        out = out * (1 - k) + np.array([.44, .48, .56], np.float32) * k
     img = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).convert('RGBA')
     if after:
         after(img)

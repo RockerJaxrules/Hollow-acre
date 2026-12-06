@@ -12,6 +12,7 @@ from PIL import Image, ImageDraw
 import w0
 
 SCREEN = (180, 380, 1460, 1100)          # one desktop screen at 2x (1280 x 720 art px), on the shack, the oak and the lane
+SCREEN_N = (640, 420, 1920, 1140)        # at night the screen follows the player to the plot with his lantern
 
 
 def label(im, text, xy=(6, 4)):
@@ -115,18 +116,28 @@ def main(out):
     g, day, night, res = w0.main(out)
     side([label(res['today_day'].crop(SCREEN), 'TODAY (the game now): one desktop screen, 1:1'),
           label(res['day'].crop(SCREEN), 'NEW 2x: the same screen, 1:1')]).save(os.path.join(out, 'screen_today_vs_new_day.png'))
-    side([label(res['today_night'].crop(SCREEN), 'TODAY at night'), label(res['night'].crop(SCREEN), 'NEW at night (the same night rules)')]
+    side([label(res['today_night'].crop(SCREEN_N), 'TODAY at night'), label(res['night'].crop(SCREEN_N), 'NEW at night (the same night rules)')]
          ).save(os.path.join(out, 'screen_today_vs_new_night.png'))
-    tl = [label(res[m].crop(SCREEN), f'NEW {m.upper()}') for m in ('day', 'dusk', 'night', 'rain')]
+    tl = [label(res[m].crop(SCREEN_N if m == 'night' else SCREEN), f'NEW {m.upper()}' + (' (by the plot)' if m == 'night' else '')) for m in ('day', 'dusk', 'night', 'rain')]
     stack([side(tl[:2]), side(tl[2:])]).save(os.path.join(out, 'screen_four_lights.png'))
     a = np.asarray(res['night'].convert('RGB')).astype(np.float32) / 255
     lift = Image.fromarray((np.clip(a ** .45 * 1.1, 0, 1) * 255).astype(np.uint8))
     label(lift, 'NIGHT lifted (gamma .45) for inspection only: the game shows NEW_night.png').save(os.path.join(out, 'NEW_night_lifted.png'))
     details(res, out)
     sprite_sheet(out)
+    r1 = os.path.join(out, '..', 'world_w0_r1', 'NEW_day.png')
+    if os.path.exists(r1):
+        a1 = Image.open(r1)
+        boxes = [('grass and lane', (700, 860, 1180, 1140)), ('the shack', (520, 380, 930, 740)), ('the woods edge', (60, 60, 700, 330)),
+                 ('plot, fence, bush', (1100, 480, 1600, 860)), ('rocks and ore', (1880, 1100, 2120, 1290)), ('the pond', (180, 1040, 760, 1300))]
+        rows = [side([label(zoom(a1.crop(b), 2), f'r1: {n} (2x)'), label(zoom(res['day'].crop(b), 2), f'r2: {n} (2x)')]) for n, b in boxes]
+        stack(rows).save(os.path.join(out, 'r1_vs_r2_2x.png'))
+        n1 = os.path.join(out, '..', 'world_w0_r1', 'NEW_night.png')
+        if os.path.exists(n1):
+            side([label(Image.open(n1).crop(SCREEN_N), 'r1 NIGHT'), label(res['night'].crop(SCREEN_N), 'r2 NIGHT')]).save(os.path.join(out, 'r1_vs_r2_night.png'))
     gifs(day, g, out)
     return g, day, night, res
 
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(w0.HERE, '..', 'judge', 'world_w0_r1'))
+    main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(w0.HERE, '..', 'judge', 'world_w0_r2'))
