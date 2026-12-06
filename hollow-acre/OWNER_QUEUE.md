@@ -179,3 +179,7 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   Sun Haven furniture, use it all for reference." Reference only. An interiors study, then an I0 sample: Grandpa's
   farmhouse, Coyle's store, and a furniture sheet with real sitting and lying poses, in day and night, against TODAY.
   The same reference applies to the No. 9's train furniture.
+- House customization and crafting (owner, Dec 6): "Same with house customization and crafting, use their crafting
+  and stuff for reference." Reference only. The story lead studies Sun Haven's crafting, house customization and the
+  systems closely tied to them, then writes SYSTEMS_V2.md (crafting and house customization fitted to the new story,
+  world and train) for owner approval. The UI art follows in the UI step.
