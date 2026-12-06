@@ -72,6 +72,13 @@ for k, v in {
     'yline': ['#2a2008', '#5a4410', '#8c6c1c', '#b89430', '#d8b84c', '#f0d878'],
     'flame': ['#4a1c06', '#9a4a10', '#e08a24', '#ffc050', '#ffe49a', '#fffbe8'],
     'skin2': ['#2a140e', '#5a2e20', '#8a4c34', '#b46e4c', '#d89470', '#f0b894'],
+    # hair, chosen to stand apart from the panels behind in greyscale
+    'hblack': ['#060506', '#0e0c0e', '#181418', '#221e22', '#2e2a30', '#403a42'],
+    'hflax': ['#2a2010', '#5c4a26', '#8e7644', '#b89e62', '#d6be82', '#ecdcaa'],
+    'hauburn': ['#1c0806', '#401408', '#6c240e', '#94381a', '#b85428', '#d0743c'],
+    'hwhite': ['#3a3a40', '#6c6c72', '#9c9c9e', '#c2c0bc', '#dedcd6', '#f2f0e8'],
+    'hgrey': ['#1c1c1e', '#3c3c40', '#626266', '#8a8a8c', '#acacaa', '#cac8c2'],
+    'hgold': ['#2a1806', '#5a3810', '#8c5c1c', '#b8822e', '#d8a646', '#eec874'],
 }.items():
     RAMPS[k] = [hx(c) for c in v]
 
@@ -182,6 +189,17 @@ class Vox:
         PART[Y[o], xs[o]] = self.pt[xs, zs, hs][o]
         TOP = np.zeros((D + H, W), bool)
         TOP[Y[o], xs[o]] = above[o]
+        for _ in range(2):                         # no dither: a steep curve's top/front alternation is flattened
+            st_ = S.st.astype(np.int16)
+            m_ = S.mat
+            up, dn = np.roll(st_, 1, 0), np.roll(st_, -1, 0)
+            lf, rt = np.roll(st_, 1, 1), np.roll(st_, -1, 1)
+            same = (np.roll(m_, 1, 0) == m_) & (np.roll(m_, -1, 0) == m_) & (np.roll(m_, 1, 1) == m_) & (np.roll(m_, -1, 1) == m_)
+            iso = same & (m_ >= 0) & (up == dn) & (lf == rt) & (up == lf) & (up != st_)
+            S.st[iso] = up[iso]
+            iso2 = same & (m_ >= 0) & (((up == dn) & (up != st_) & (lf == st_) & (rt == st_)) == False) & \
+                   (((up == dn) & (lf == rt) & (up != lf)))                  # a true 1-px checker: take the larger tone
+            S.st[iso2] = np.maximum(up, lf)[iso2]
         if contour:
             # where a nearer surface overlaps a farther one by more than a few px of depth: a dark line on the near edge
             A = KEY >= 0
@@ -223,6 +241,7 @@ class Piece:
         self.shadow = shadow
         self.seats = []          # (x, z, h_seat, facing) in car coords
         self.lies = []
+        self.lips = [(x + xe, z + z0, z + z1, sg) for (xe, z0, z1, sg) in getattr(V, 'lip', [])]
 
 
 def vox_piece(V, x, z, name, layers=((0,),), sorts=None, **kw):
@@ -302,12 +321,16 @@ def variant_frame(look, pose, facing, v):
     if v is None:
         return im
     a = np.asarray(im).copy()
-    coat, trou, grey, hat = v
+    coat, trou, grey, hat = v[:4]
+    hair_r = v[4] if len(v) > 4 else None
+    skin_t = v[5] if len(v) > 5 else None
+    beard = v[6] if len(v) > 6 else None
+    htone = v[7] if len(v) > 7 else None                               # the hat's tone, set against the panel behind
     op = a[..., 3] > 0
     hh, ss, vv = _hsv(a)
     lumv = (a[..., :3].astype(np.float32) @ np.array([.3, .55, .15])) / 255
     rows = np.arange(a.shape[0])[:, None].repeat(a.shape[1], 1)
-    skin = (hh > 5) & (hh < 40) & (ss > .2) & (ss < .66) & (vv > .4)
+    skin = (hh > 5) & (hh < 40) & (ss > .2) & (ss < .66) & (vv > .74)
     dark = lumv < .09
     eye = (a[..., 2].astype(int) > a[..., 0].astype(int) + 15) & (rows > 44) & (rows < 62)
 
@@ -322,14 +345,37 @@ def variant_frame(look, pose, facing, v):
     if trou:
         blue = (hh > 180) & (hh < 260) & (ss > .15)
         remap(op & (rows >= 98) & (rows < 122) & blue, trou, shift=-1)
+    hairm = op & (rows < 72) & ~skin & ~eye & (lumv >= .09) & ~((rows > 44) & (rows < 62) & (lumv > .7)) & (rows < 74)
+    hairm &= ~((rows >= 70) & (hh > 90))                      # (the collar, not the hair)
+    if hair_r:
+        Rh = np.array(RAMPS[hair_r], np.uint8)
+        idx = np.clip(((lumv - .08) / .5 * 5).round().astype(int), 1, 5)
+        a[hairm, :3] = Rh[idx[hairm]]
+    if skin_t:
+        k_ = {'ruddy': (1.02, .88, .84), 'olive': (.86, .78, .62), 'brown': (.66, .52, .42), 'dark': (.5, .38, .32),
+              'fair': (1.04, 1.0, .98)}[skin_t]
+        sk = op & skin
+        a[sk, :3] = np.clip(a[sk, :3].astype(np.float32) * np.array(k_), 0, 255).astype(np.uint8)
+    if beard and hair_r:
+        Rh = np.array(RAMPS[hair_r], np.uint8)
+        sk = op & skin
+        ys_s, xs_s = np.nonzero(sk & (rows < 80))
+        if len(ys_s):
+            chin = int(np.percentile(ys_s[ys_s < 78], 98)) if (ys_s < 78).any() else 74
+            bm = sk & (rows >= chin - (7 if beard == 'full' else 2)) & (rows <= chin)
+            if facing in ('E', 'W'):
+                cxh = xs_s.mean()
+                bm &= ((np.arange(a.shape[1])[None, :] - cxh) * (1 if facing == 'E' else -1)) > -6
+            a[bm, :3] = Rh[np.where(rows[bm] % 2 == 0, 2, 3)]
     if hat == 'scarf':                      # a Third woman's headscarf over the hair
         hair = op & (rows < 70) & ~skin & ~dark & ~eye & ~((rows > 44) & (rows < 60) & (lumv > .7))
-        Rs = np.array(RAMPS[['buff', 'cur3b', 'blank3', 'cloth'][hash(str(v)) % 4]], np.uint8)
-        idx = np.clip((lumv * 7).round().astype(int), 1, 4)
+        sc_ = 'iron' if ((htone == 'dark') if htone else (len(v) > 4 and v[4] == 'hblack')) else ['buff', 'letter'][sum(map(ord, str(v))) % 2]
+        Rs = np.array(RAMPS[sc_], np.uint8)
+        idx = np.clip((lumv * 7).round().astype(int) + 2, 3, 5) if sc_ != 'iron' else np.clip((lumv * 4).round().astype(int), 1, 2)
         a[hair, :3] = Rs[idx[hair]]
         hat = None
         grey = False
-    if grey:
+    if grey and not hair_r:
         hair = op & (rows < 66) & ~skin & ~dark & ~eye
         Rg = np.array(RAMPS['letter'], np.uint8)
         idx = np.clip((lumv * 6.5).round().astype(int), 1, 5)
@@ -341,11 +387,16 @@ def variant_frame(look, pose, facing, v):
         hx0, hx1 = int(cols.min()), int(cols.max())
         cx = (hx0 + hx1) / 2
         w = (hx1 - hx0) / 2
-        ramp = {'cap': 'cloth', 'bowler': 'iron', 'brim': 'claret' if coat in ('iron', 'quiltb') else 'cur3b', 'straw': 'straw'}[hat]
+        dark_ = (htone == 'dark') if htone else hair_r in ('hblack', None)
+        ramp = {'cap': 'iron' if dark_ else 'buff', 'bowler': 'iron' if dark_ else 'buff', 'brim': 'iron' if dark_ else 'letter',
+                'straw': 'straw'}[hat]
         Rr = np.array(RAMPS[ramp], np.uint8)
         yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]].astype(np.float32)
+        lo_, hi_, sh_ = (1, 2, -1) if ramp == 'iron' and hat != 'bowler' else ((3, 5, 1) if ramp in ('buff', 'letter', 'straw') else (0, 5, 0))
+
         def put(m, st):
-            a[m, :3] = Rr[st[m] if np.ndim(st) else st]
+            st = np.clip((st[m] if np.ndim(st) else np.full(int(m.sum()), st)) + sh_, lo_, hi_)
+            a[m, :3] = Rr[st]
             a[m, 3] = 255
         if hat == 'cap':                    # a flat cap: a soft crown over the top of the head, the peak to the front
             crown = (((xx - cx) / (w + 1.5)) ** 2 + ((yy - ty - 6) / 7) ** 2 <= 1) & (yy < ty + 8)
@@ -387,6 +438,15 @@ def _frame(look, pose, facing):
 
 
 i0.frame = _frame
+_orig_jeans = i0.jeans_colours
+
+
+def _jeans(im):
+    base, shoe = _orig_jeans(im)
+    return base, np.array([46, 30, 24], np.float32)
+
+
+i0.jeans_colours = _jeans
 LOOKS = ['m_tee_swept', 'f_crop_bob', 'f_plaid_bob']
 
 
@@ -407,8 +467,13 @@ def passenger(k, cls='third'):
         coat = ['iron', 'claret', 'quiltb', 'livery'][r.randint(4)]
         trou = ['iron', 'iron', 'blank3'][r.randint(3)]
         hat = (['bowler', None] if look == 'm_tee_swept' else ['brim', None])[r.randint(2)]
-    grey = r.rand() < .3
-    return look, (coat, trou, bool(grey), hat)
+    hairs = {'third': ['hblack', 'hflax', 'hwhite', 'hgrey', 'hgold', 'hblack'],
+             'second': ['hblack', 'hflax', 'hgrey', 'hwhite', 'hgold'],
+             'first': ['hflax', 'hauburn', 'hwhite', 'hgrey', 'hgold', 'hflax']}[cls if cls in ('second', 'first') else 'third']
+    hair = hairs[r.randint(len(hairs))]
+    skin = ['fair', None, 'ruddy', 'olive', 'brown', 'dark', None, 'ruddy'][r.randint(8)]
+    beard = (['full', 'mous', None, None][r.randint(4)]) if look == 'm_tee_swept' else None
+    return look, (coat, trou, hair in ('hgrey', 'hwhite'), hat, hair, skin, beard)
 
 
 class Crowd:
@@ -551,7 +616,8 @@ class Car:
         if K['runner'] and self.wornlane is not None:
             z0, z1 = self.wornlane
             rn = floor & body & (Z >= z0 + 4) & (Z < z1 - 4)
-            S.put(rn, K['runner'], np.where((Z < z0 + 6) | (Z >= z1 - 6), 4, np.where(((X // 6 + Z // 6) % 2) == 0, 3, 2)))
+            motif = (((X + 24) % 48) < 2) & (np.abs(Z - (z0 + z1) / 2) < 2)
+            S.put(rn, K['runner'], np.where((Z < z0 + 6) | (Z >= z1 - 6), 4, np.where(motif, 4, 3)))
             S.put(floor & body & ((np.abs(Z - (z0 + 7)) < .6) | (np.abs(Z - (z1 - 8)) < .6)), 'gold' if K['lining'] == 'gold' else 'brass', 3)
         # the vestibules' floors: iron chequer plate
         vf = floor & vest
@@ -755,25 +821,27 @@ def flipx(V):
 
 
 def bench3(zlen, facing='E', seed=0, worn=True):
-    """THIRD: the slatted bench across the car, seen from its aisle end: an iron end frame (two legs, the seat rail, the
-    raked back standard, two bolts) at each end; the seat of five slats (the seat plane the lightest wood), a dark band
-    under its front lip; the back of three rails a step darker, raked; worn pale where people sit. Seat top 26 px, back
-    44 px (the plan's 22 px at 1x), 24 px a person. Parts: 0 the body, 1 the near end frame."""
+    """THIRD: the slatted bench across the car, seen from its aisle end, by the owner's bench rule: ONE bright seat plane
+    (the palest wood, its slats only hairlines, never gaps), a separate darker back with a gap under it and a dark seam
+    between it and the seat, a solid shadow under the seat lip on the floor (Piece.lips), the iron end frame (two legs, the
+    seat rail, the raked back standard, two bolts). Seat top 26 px, back 46 px (the plan's 22 at 1x), 24 px a person.
+    Parts: 0 the body, 1 the near end frame."""
     W, H = 32, 48
     V = Vox(W, zlen, H)
     x, z, h = V.x, V.z, V.h
     wood = 'slat3'
     rr = np.random.RandomState(seed)
-    # the seat: five slats along the bench, gaps between them, the front lip's dark band
-    for i in range(5):
-        a = 8 + i * 4.6
-        V.box(a, a + 3.6, 3, zlen - 3, 22, 26, wood, 5 if i < 4 else 4, 3)
-    V.box(8, 31, 3, zlen - 3, 20, 22, wood, 1, 1)                       # the seat's bearer, in shadow under the slats
-    V.box(29, 31, 3, zlen - 3, 17, 22, wood, 2, 1)                      # the dark band under the front lip
-    # the back: three rails, raked back 4 px from the seat to the top
-    for j, (h0, h1) in enumerate(((29, 33), (35, 39), (41, 45))):
-        lean = (h0 - 26) / 18 * 4
-        V.box(4 - lean + 3, 7.5 - lean + 3, 3, zlen - 3, h0, h1, wood, 4, 3)
+    # the seat: one bright plane, slat hairlines a step down, the bearer dark under it
+    seat = (x >= 11) & (x < 31) & (z >= 3) & (z < zlen - 3) & (h >= 22) & (h < 26)
+    hair = (np.abs(((x - 11) % 5) - 4.5) < .5) & (x < 30)
+    V.put(seat, wood, np.where(hair, 4, 5), np.where(h >= 25, 3, 2))
+    V.box(11, 31, 3, zlen - 3, 18, 22, wood, 1, 1)                      # the bearer, in shadow under the seat
+    V.box(29, 31, 3, zlen - 3, 16, 22, wood, 1, 1)                      # the dark band under the front lip
+    # the back: one raked board pair a step darker, its foot clear of the seat (a gap under it)
+    lean = np.clip((h - 30) / 16, 0, 1) * 4
+    back = (x >= 4 - lean + 2) & (x < 9 - lean + 2) & (z >= 3) & (z < zlen - 3) & (h >= 30) & (h < 46)
+    V.put(back, wood, np.where(np.abs(h - 38) < .6, 2, 3), 2)
+    V.put(back & (h >= 44), wood, 4, 3)                                 # the back's top rail catches the light
     # the end frames: iron, at both ends and one in the middle of a long bench
     ends = [(0, 3, 0), (zlen - 3, zlen, 1)]
     if zlen > 70:
@@ -781,24 +849,24 @@ def bench3(zlen, facing='E', seed=0, worn=True):
     for (z0, z1, part) in ends:
         fr = (z >= z0) & (z < z1)
         leg_f = (x >= 26) & (x < 30) & (h < 22)
-        leg_r = (x >= 6) & (x < 10) & (h < 22)
-        rail = (x >= 6) & (x < 31) & (h >= 17) & (h < 22)
-        lean = np.clip((h - 22) / 24, 0, 1) * 5
-        stand = (x >= 5 - lean) & (x < 9 - lean) & (h >= 17) & (h < 46)
-        foot = (h < 2) & (((x >= 4) & (x < 12)) | ((x >= 24) & (x < 32)))
+        leg_r = (x >= 7) & (x < 11) & (h < 22)
+        rail = (x >= 7) & (x < 31) & (h >= 18) & (h < 22)
+        lean_ = np.clip((h - 22) / 24, 0, 1) * 5
+        stand = (x >= 6 - lean_) & (x < 10 - lean_) & (h >= 18) & (h < 47)
+        foot = (h < 2) & (((x >= 5) & (x < 13)) | ((x >= 24) & (x < 32)))
         V.put(fr & (leg_f | leg_r | rail | stand | foot), 'castiron', 3, 2, part)
-        V.put(fr & (x >= 27) & (x < 29) & (h >= 2) & (h < 16), 'castiron', 3, 3, part)   # the lit edge of the front leg
-        if part == 1:                                                   # two bolts showing on the near frame
-            for bx in (12, 22):
+        V.put(fr & (x >= 27) & (x < 29) & (h >= 2) & (h < 16), 'castiron', 3, 3, part)
+        if part == 1:
+            for bx in (14, 23):
                 V.box(bx, bx + 2, z1 - 1, z1, 19, 21, 'iron', 5, 5, part)
-    if worn:                                                            # pale wear where people sit, a split slat
-        for zc in np.arange(12, zlen, 24):
-            V.put((x >= 10) & (x < 26) & (np.abs(z - zc) < 6) & (h >= 25) & (h < 26) & (V.m >= 0), wood, 5, 4)
-        zz = rr.randint(10, zlen - 20)
-        V.cut((x >= 17) & (x < 18) & (z >= zz) & (z < zz + 14) & (h >= 22) & (h < 26))
-        wear(V, seed, [wood], n=4, r=2.5, d=0)
+    if worn:                                                            # worn paler where people sit; a knot, a split
+        wear(V, seed, [wood], n=4, r=2.5, d=-1)
+        zz = rr.randint(10, max(11, zlen - 20))
+        V.put(seat & (h >= 25) & (np.abs(x - 20) < 1) & (z >= zz) & (z < zz + 10), wood, 3, 3)
+    V.lip = [(31, 3, zlen - 3, 1)]                                       # the shadow under the lip, on the floor
     if facing == 'W':
         flipx(V)
+        V.lip = [(W - 31, 3, zlen - 3, -1)]
     return V
 
 
@@ -915,8 +983,8 @@ def rack(xlen, h0=106, depth=18, kind='slat', seed=0, load=True):
                 V.box(cx, cx + w, 3, depth - 2, top, top + 10, 'paper', 4, 3)
                 V.box(cx + w // 2, cx + w // 2 + 2, 3, depth - 2, top, top + 10.5, 'cloth', 3, 2)
             elif kind_ == 3:    # a basket with a lid
-                V.box(cx, cx + w, 4, depth - 3, top, top + 9, 'straw', np.where(((x.astype(int) + h.astype(int)) % 3) == 0, 3, 4),
-                      np.where(((x.astype(int) + h.astype(int)) % 3) == 0, 2, 3))
+                V.box(cx, cx + w, 4, depth - 3, top, top + 9, 'straw', np.where((z.astype(int) % 4) == 0, 3, 4),
+                      np.where((h.astype(int) % 3) == 0, 2, 3))
                 V.box(cx - 1, cx + w + 1, 3, depth - 2, top + 9, top + 11, 'straw', 4, 3)
             else:               # a small trunk
                 V.box(cx, cx + w, 3, depth - 2, top, top + 11, ['wood', 'cloth', 'iron'][rr.randint(3)], 3, 2)
@@ -1059,24 +1127,160 @@ def unique(car, look, v, facing):
     k = 0
     while v is not None and (look, v, facing) in used and k < 30:
         c = order[(order.index(v[0]) + 1) % len(order)] if v[0] in order else order[k % len(order)]
-        v = (c, v[1], v[2] if k < 12 else not v[2], v[3])
+        v = (c, v[1], v[2], v[3]) + tuple(v[4:])
         k += 1
     used.add((look, v, facing))
     return v
 
 
-def person_sit(car, look, v, facing, x, z, h_seat, sort=None, name='passenger', seat=True):
-    v = unique(car, look, v, facing)
+def against(car, v, X, Y, w=24, h=12):
+    """dress a passenger's head against what is behind it (the owner's rule: every head stands apart from the panels in
+    greyscale, no brown hair on brown wood): before dark wood, light hair or a light cap, hat or headscarf over any
+    hair; before a light panel or a window, dark hair or a dark hat"""
+    if v is None or len(v) < 5:
+        return v
+    if not hasattr(car, '_shell_lum'):
+        sh = np.asarray(car.shell(False).image().convert('RGB')).astype(np.float32) / 255
+        car._shell_lum = sh @ np.array([.3, .55, .15], np.float32)
+    Y0, X0 = max(0, int(Y)), max(0, int(X - w / 2))
+    bg = float(car._shell_lum[Y0:Y0 + h, X0:X0 + w].mean())
+    coat, trou, grey, hat, hair, skin, beard, ht = (tuple(v) + (None,) * 8)[:8]
+    rr = np.random.RandomState(abs(hash((coat, hair, skin, X))) % 2 ** 31)
+    light_hair = ('hflax', 'hwhite', 'hgrey')
+    if bg <= .3:                                                        # dark wood
+        if hair in light_hair or rr.rand() < .45:
+            hair = hair if hair in light_hair else light_hair[rr.randint(3)]
+            hat = None if hat == 'bowler' else hat
+            ht = 'light'
+        else:                                                           # any hair, under a light hat or scarf
+            hat = hat if hat in ('cap', 'straw', 'scarf', 'brim') else ('cap' if beard is not None or rr.rand() < .5 else 'scarf')
+            ht = 'light'
+    else:                                                               # a light panel or a window
+        if hair == 'hblack' or rr.rand() < .5:
+            hair = 'hblack'
+            ht = 'dark'
+        else:
+            hat = hat if hat in ('cap', 'bowler', 'brim', 'scarf') else 'bowler'
+            ht = 'dark'
+    grey = hair in ('hgrey', 'hwhite')
+    return (coat, trou, grey, hat, hair, skin, beard, ht)
+
+
+def person_sit(car, look, v, facing, x, z, h_seat, sort=None, name='passenger', seat=True, _redo=None):
+    if _redo is None:
+        v = against(car, v, sx(x), sy(z) - h_seat - 70)
+        v = unique(car, look, v, facing)
+        car.__dict__.setdefault('_pargs', []).append(('sit', look, v, facing, x, z, h_seat, sort, name))
+    else:
+        v = _redo
     im, (dx, dy) = sit_img(look, v, facing, h_seat)
+    fx = {'E': 17, 'W': -17, 'S': 0, 'N': 0}[facing]                   # the feet's contact shadow on the floor
+    fz = {'S': 6, 'N': -4}.get(facing, 0)
+    sh = Image.fromarray(soft_ellipse(30, 12, 15, 6, 11, 3.5, a=.78), 'RGBA')
+    car.decals.append((sh, sx(x + fx) - 15, sy(z + fz) - 6))
+    car.__dict__.setdefault('sit_shadows', []).append((x + fx, z + fz))
     X0, Y0 = sx(x) + dx, sy(z) + dy
     car.people.append((im, X0, Y0, sy(z) + .3 if sort is None else sort, name, (x, z)))
 
 
-def person_stand(car, look, v, facing, x, z, name='player', pose='idle', n=None):
-    v = unique(car, look, v, facing)
+def person_stand(car, look, v, facing, x, z, name='player', pose='idle', n=None, _redo=None):
+    if _redo is None:
+        v = against(car, v, sx(x), sy(z) - 88)
+        v = unique(car, look, v, facing)
+        car.__dict__.setdefault('_pargs', []).append(('stand', look, v, facing, x, z, name, pose, n))
+    else:
+        v = _redo
     im = stand_img(look, v, facing, pose, n)
     car.people.append((im, sx(x) - im.width // 2, sy(z) - i0.FEET, sy(z) + .5, name, (x, z)))
     car.decals.append((Image.fromarray(soft_ellipse(40, 12, 20, 6, 15, 4, a=.45), 'RGBA'), sx(x) - 20, sy(z) - 6))
+
+
+def refine_heads(car, night=False, thr=.09, passes=4, scen=None, grime=0.0):
+    for k in range(passes):
+        car._used2 = set()
+        _refine(car, night, thr, scen, k, grime)
+    return car
+
+
+def _refine(car, night=False, thr=.09, scen=None, k_pass=0, grime=0.0):
+    """after a first composition, any passenger whose hair or hat sinks into what is actually behind it (a bench, a
+    partition, a window, not only the wall) is dressed the other way (dark for light) and the car's people rebuilt"""
+    if night or not getattr(car, '_pargs', None):
+        return car
+    a = compose(car, False)
+    lit = light(car, a, 'day', scen, grime=grime) if scen is not None else a
+    lumd = lit @ np.array([.3, .55, .15], np.float32)
+    lumb = car.bg_nopeople @ np.array([.3, .55, .15], np.float32)
+    if scen is not None:                                               # the panels behind, lit the same way
+        ida, car_idmap = car.idmap, car.idmap
+        gs_ = car.glass_seen
+        car.glass_seen = car.glass_bg
+        bl = light(car, car.bg_nopeople, 'day', scen, grime=grime)
+        car.glass_seen = gs_
+        lumb = bl @ np.array([.3, .55, .15], np.float32)
+        car.idmap = car_idmap
+    keep = [p for p in car.people if p[4] not in ('passenger', 'waiter', 'clerk')]
+    sit_sh = list(getattr(car, 'sit_shadows', []))
+    car.people = keep
+    car.decals = [d for d in car.decals if d[0].size not in ((30, 12), (40, 12))]
+    for p_ in keep:                                                    # the kept (the player, the sleepers) keep shadows
+        if p_[4] == 'player':
+            x_, z_ = p_[5]
+            car.decals.append((Image.fromarray(soft_ellipse(40, 12, 20, 6, 15, 4, a=.45), 'RGBA'), sx(x_) - 20, sy(z_) - 6))
+    car.sit_shadows = []
+    newargs = []
+    for args in car._pargs:
+        kind, look, v = args[0], args[1], args[2]
+        if args[-3 if kind == 'stand' else -1] == 'player' or v is None:
+            continue
+        if kind == 'sit':
+            _, look, v, facing, x, z, h_seat, sort, name = args
+            im, (dx, dy) = sit_img(look, v, facing, h_seat)
+            X0, Y0 = sx(x) + dx, sy(z) + dy
+        else:
+            _, look, v, facing, x, z, name, pose, n = args
+            im = stand_img(look, v, facing, pose, n)
+            X0, Y0 = sx(x) - im.width // 2, sy(z) - i0.FEET
+        idx = [i for i, it in enumerate(car.items) if it[4] == args[-1 if kind == 'sit' else 6] and it[1] == X0 and it[2] == Y0]
+        al = np.asarray(im)[..., 3] > 0
+        ys_, xs_ = np.nonzero(al)
+        hm = al & (np.arange(al.shape[0])[:, None] < ys_.min() + 12)
+        hy, hx_ = np.nonzero(hm)
+        Y, X = hy + int(Y0), hx_ + int(X0)
+        ok = (Y >= 0) & (Y < CH) & (X >= 0) & (X < CW)
+        Y, X = Y[ok], X[ok]
+        if idx:                                                        # only where this head is seen, not under another
+            vis = car.idmap[Y, X] == idx[0]
+            Y, X = Y[vis], X[vis]
+        if len(Y) < 12:
+            pass
+        elif abs(float(lumd[Y, X].mean()) - float(lumb[Y, X].mean())) < thr:
+            bgv = float(lumb[Y, X].mean())
+            hv = float(lumd[Y, X].mean())
+            c = list((tuple(v) + (None,) * 8)[:8])
+            if k_pass >= 2:                                           # still lost: bare-headed, white or black
+                c[3] = None
+                c[4], c[2], c[7] = ('hwhite', True, 'light') if bgv < .42 else ('hblack', False, 'dark')
+            elif (abs(bgv - .14) > abs(bgv - .6)) if k_pass == 0 else (hv > bgv - .02 and c[7] != 'dark'):
+                c[4], c[3], c[2], c[7] = 'hblack', ('bowler' if look == 'm_tee_swept' else None), False, 'dark'
+            else:
+                c[3], c[2], c[7] = ('cap' if look == 'm_tee_swept' else 'scarf'), False, 'light'
+            v = tuple(c)
+            used = car.__dict__.setdefault('_used2', set())
+            order = ['cloth', 'blank3', 'iron', 'cur3b', 'bgreen', 'livery', 'buff', 'quiltb', 'claret', 'matchb', 'moq2']
+            j = 0
+            while (look, v, facing) in used and j < 11:
+                v = (order[(order.index(v[0]) + 1) % len(order)] if v[0] in order else order[j],) + tuple(v[1:])
+                j += 1
+        car.__dict__.setdefault('_used2', set()).add((look, v, facing))
+        if kind == 'sit':
+            person_sit(car, look, v, facing, x, z, h_seat, sort, name, _redo=v)
+            newargs.append(('sit', look, v, facing, x, z, h_seat, sort, name))
+        else:
+            person_stand(car, look, v, facing, x, z, name, pose, n, _redo=v)
+            newargs.append(('stand', look, v, facing, x, z, name, pose, n))
+    car._pargs = [a for a in car._pargs if a[2] is None or (a[-3 if a[0] == 'stand' else -1] == 'player')] + newargs
+    return car
 
 
 def compose(car, night=False):
@@ -1099,12 +1303,27 @@ def compose(car, night=False):
         sh[y0:y1, x0:x1] = np.maximum(sh[y0:y1, x0:x1], fp[:y1 - y0, :x1 - x0])
     sh = nd.gaussian_filter(sh, 2.2)
     a = np.where(car.floor_mask[..., None], a * (1 - .42 * sh[..., None]), a)
+    sh = np.zeros((CH, CW), np.float32)
+    for P in car.pieces:                                               # the shadow under each seat's lip
+        for (xe, z0, z1, sg) in P.lips:
+            for k in range(10):
+                X = int(sx(xe + sg * k))
+                if 0 <= X < CW:
+                    y0, y1 = int(sy(z0)), int(sy(z1))
+                    sh[y0:y1, X] = np.maximum(sh[y0:y1, X], .62 * (1 - k / 10) ** .7)
+    a = np.where(car.floor_mask[..., None], a * (1 - sh[..., None]), a)
     img = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).convert('RGBA')
     for (im, X0, Y0) in car.decals:
         img.alpha_composite(im, (int(X0), int(Y0)))
     emit = np.zeros((CH, CW), bool)
+    cover = np.zeros((CH, CW), bool)                                   # what stands in front of the glass
     for (im, X0, Y0, name, em) in car.walls:
         img.alpha_composite(im, (int(X0), int(Y0)))
+        al_ = np.asarray(im)[..., 3] > 0
+        x0_, y0_ = int(X0), int(Y0)
+        ys_, xs_ = np.nonzero(al_)
+        ok_ = (ys_ + y0_ >= 0) & (ys_ + y0_ < CH) & (xs_ + x0_ >= 0) & (xs_ + x0_ < CW)
+        cover[ys_[ok_] + y0_, xs_[ok_] + x0_] = True
         if em:                                                     # every pixel of the lamp's lit glass is emissive
             fl = np.array(RAMPS['flame'], np.int16)[3:]
             arr = np.asarray(im).astype(np.int16)
@@ -1128,6 +1347,18 @@ def compose(car, night=False):
         idmap[cy0:cy0 + al.shape[0], cx0:cx0 + al.shape[1]][al] = i
     car.items = items
     car.idmap = idmap
+    car.glass_seen = car.glass & ~cover & (idmap < 0)
+    car.glass_bg = car.glass & ~cover
+    # the same picture without its people: the panels behind every head, for the value-contrast check
+    bgi = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).convert('RGBA')
+    for (im, X0, Y0, name, em) in car.walls:
+        bgi.alpha_composite(im, (int(X0), int(Y0)))
+    for (s_, X0, Y0, im, name, anc, wide) in items:
+        if any(name == p[4] and im is p[0] for p in car.people):
+            continue
+        cx0, cy0 = max(0, int(X0)), max(0, int(Y0))
+        bgi.alpha_composite(im.crop((cx0 - int(X0), cy0 - int(Y0), min(im.width, CW - int(X0)), min(im.height, CH - int(Y0)))), (cx0, cy0))
+    car.bg_nopeople = np.asarray(bgi.convert('RGB')).astype(np.float32) / 255
     car.emit = emit
     return np.asarray(img.convert('RGB')).astype(np.float32) / 255
 
@@ -1380,12 +1611,12 @@ STEPS = np.array([0, .22, .5, 1.0])
 
 
 def lamp(car, x, z, h, lit=False, focal=False, bay=None, rw=34, rx=70, ry=60, zp=60, col=(255, 196, 120), s=1.0, kind='oil',
-         spill=None):
+         spill=None, walls=False, R=140):
     """a lamp: where it hangs, its bay (the light stops at the partitions), its floor pool, and where its light spills
     out through an open door onto the corridor (x0, x1, z0)"""
     bay = bay or (x - 60, x + 60)
     car.lamps.append(dict(x=x, z=z, h=h, lit=lit, focal=focal, bay=bay, rw=rw, rx=max(rx, (bay[1] - bay[0]) * .62), ry=max(ry, 80),
-                          zp=zp, col=col, s=s, kind=kind, spill=spill))
+                          zp=zp, col=col, s=s, kind=kind, spill=spill, walls=walls, R=R))
 
 
 
@@ -1396,7 +1627,7 @@ def glass_pass(car, out, a, mode, scen, t=0.0, t_far=None, grime=0.0):
         return out
     ys, xs = np.mgrid[0:CH, 0:CW].astype(np.float32)
     sc = scen.frame(t, t_far=t_far)
-    g = car.glass.copy()
+    g = getattr(car, 'glass_seen', car.glass).copy()                 # only the glass nothing stands in front of
     if mode == 'day':
         dull = sc * .9 + .03
         if grime:
@@ -1437,6 +1668,15 @@ def glass_pass(car, out, a, mode, scen, t=0.0, t_far=None, grime=0.0):
     return out
 
 
+def light_bg(car, mode, scen, grime=0.0):
+    """the car without its people, lit, its windows showing the world (what stands behind every head)"""
+    gs_ = car.glass_seen
+    car.glass_seen = car.glass_bg
+    out = light(car, car.bg_nopeople, mode, scen, grime=grime)
+    car.glass_seen = gs_
+    return out
+
+
 def light(car, a, mode, scen=None, t=0.0, grime=0.0, glass=True):
     """day: the sun through the back windows lying on the floor and the seats in slanted pools with the glazing bars'
     shadows, the near windows' light along the corridor; night (the plan's night-horror state: lamps out but one): a dark
@@ -1464,8 +1704,13 @@ def light(car, a, mode, scen=None, t=0.0, grime=0.0, glass=True):
         back = (ys < FY0) & (ys > FY0 - WALL)                      # the window wall is against the light: a step down
         out = np.where(back[..., None] & ~car.glass[..., None], out * .9, out)
     else:
-        amb = np.array([.19, .2, .31], np.float32)
+        # the night (r2): each lamp's pool is a set of FLAT bands across the car (never rings round the lamp): its own
+        # bay full, the next steps down, the wall above the windows and the floor's near strip a band dimmer, so the
+        # pool has a shape; the partitions cost a band; the open door's spill lies on the corridor floor; a narrow piece
+        # or a person takes ONE band by where it stands, so the edges follow the furniture
+        amb = np.array([.2, .2, .3], np.float32)
         Lt = np.zeros((CH, CW, 3), np.float32)
+        lvl = np.zeros((CH, CW), np.float32)
         ids = car.idmap
         Zp = ys - FY0
         Hh = FY0 - ys
@@ -1473,43 +1718,62 @@ def light(car, a, mode, scen=None, t=0.0, grime=0.0, glass=True):
         az_ = np.array([it[5][1] for it in car.items] + [0], np.float32)
         wide = np.array([it[6] for it in car.items] + [False])
         isit = ids >= 0
-        Xi = np.where(isit & ~wide[ids], ax_[ids], Xc)               # a narrow piece or a person takes one shade
-        Zi = az_[ids]
-        fx = [p[0] for p in FALL]
-        fy = [p[1] for p in FALL]
+        narrow = isit & ~wide[ids]
+        Xi = np.where(narrow, ax_[ids], Xc)
+        Zi = np.where(isit, az_[ids], Zp)
+        room = car.floor_mask | ((ys < FY0) & (Hh < WALL + 12) & (Xc >= 0) & (Xc < L))     # floor, wall, deck: never the bands
+        LEV = np.array([1.0, .6, .32, 0, 0, 0], np.float32)
+        focal_x = None
         for lp in car.lamps:
             if not lp['lit']:
                 continue
-            # the floor's pool under the lamp, the wall round it, and each piece by its distance (the plan's rule:
-            # a lamp lifts only its own wall and floor, the pieces take darker shades by distance)
-            df = np.sqrt(((Xc - lp['x']) / lp['rx']) ** 2 + ((Zp - lp['zp']) / lp['ry']) ** 2)
-            dw = np.sqrt(((Xc - lp['x']) / lp['rw']) ** 2 + ((Hh - lp['h']) / (lp['rw'] * 1.5)) ** 2)
-            di = np.sqrt(((Xi - lp['x']) / (lp['rx'] * 1.1)) ** 2 + ((Zi - lp['zp']) / (lp['ry'] * 1.2)) ** 2)
-            f = np.where(isit, np.interp(di, fx, fy) * .95,
-                         np.where((ys < FY0) & (Hh < WALL), np.interp(dw, fx, fy),
-                                  np.where(car.floor_mask, np.interp(df, fx, fy), 0)))
+            xa, xb = lp['bay']
+            if lp.get('walls'):
+                cx = (xa + xb) / 2
+                R = (xb - xa) / 2 / .42 * 1.3
+            else:
+                cx = lp['x']
+                R = lp.get('R', 140)
+            zp = lp['zp']
+            if lp['focal']:
+                focal_x = cx
+            # the floor and the pieces: a pool round (cx, zp), three broad bands, the edge wavering slowly (never rings
+            # round the lamp: the bands lie on the floor below it, and a piece takes one band where it stands)
+            Xu = np.where(narrow, Xi, Xc)
+            ang = np.arctan2((Zi - zp) / 70, (Xu - cx) / R)
+            wob = .07 * np.sin(ang * 3 + car.seed) + .05 * np.sin(ang * 7 + 2 * car.seed)
+            dfl = np.sqrt(((Xu - cx) / R) ** 2 + ((Zi - zp) / 78) ** 2) + np.where(narrow, 0, wob)
+            bfl = np.where(dfl < .45, 0, np.where(dfl < .75, 1, np.where(dfl < 1.05, 2, 3)))
+            # the wall: bands by distance along the car only, a band dimmer above the windows and on the deck
+            dwl = np.abs(Xc - cx) / R
+            bwl = np.where(dwl < .42, 0, np.where(dwl < .72, 1, np.where(dwl < 1.0, 2, 3))) + (Hh > GTOP + 4) + (Hh >= WALL)
+            wallp = ~isit & (ys < FY0)
+            band = np.where(wallp, bwl, bfl)
+            if lp.get('walls'):
+                band = band + ((Xu < xa) | (Xu >= xb)) * (Zi < 100)
             if lp['spill']:                                         # out through the open door onto the corridor floor
                 sx0, sx1, sz0 = lp['spill']
-                v = Zp - sz0
+                v = Zi - sz0
                 wd = (sx1 - sx0) / 2 + v * .45
                 cxs = (sx0 + sx1) / 2 + v * .15
-                sp = (v > 0) & (np.abs(Xc - cxs) < wd) & car.floor_mask
-                fs = np.clip(1 - v / 70, 0, 1) * .75
-                f = np.maximum(f, np.where(sp & ~isit, fs, 0))
-                f = np.maximum(f, np.where(isit & (Zi > sz0) & (np.abs(Xi - cxs) < wd + 6), np.clip(1 - (Zi - sz0) / 80, 0, 1) * .7, 0))
-                lp_bay = (min(lp['bay'][0], sx0 - 40), max(lp['bay'][1], sx1 + 40))
-            else:
-                lp_bay = lp['bay']
-            f = f * lp['s'] * (1.25 if lp['focal'] else 1)
-            xa, xb = lp_bay
-            od = np.maximum(np.maximum(xa - np.where(isit & ~wide[ids], Xi, Xc), np.where(isit & ~wide[ids], Xi, Xc) - xb), 0)
-            f = f * np.exp(-od / 5)
-            q = STEPS[np.clip(np.searchsorted(STEPS, f, side='right') - 1, 0, len(STEPS) - 1)]
-            q = np.where(f > .04, np.maximum(q, .08), 0)
-            Lt += q[..., None] * (np.array(lp['col'], np.float32) / 255)
-        out = a * (amb + Lt * 1.35)
+                sp = (v > 0) & (np.abs(Xu - cxs) < wd) & (car.floor_mask | isit)
+                band = np.where(sp, np.minimum(band, np.where(v < 30, 1, 2)), band)
+            band = np.where(room | isit, band, 5)
+            lv = LEV[np.clip(band, 0, 5)] * lp['s']
+            Lt += lv[..., None] * (np.array(lp['col'], np.float32) / 255)
+            lvl = np.maximum(lvl, lv)
+        # far from the focal light the car sinks darker (fear), but floors and the near benches stay a step off black
+        far = np.clip((np.abs(Xc - focal_x) - 260) / 360, 0, 1) if focal_x is not None else 0
+        near = np.clip((np.where(isit, Zi, Zp) - 60) / 100, 0, 1)
+        ambm = amb * ((1 - .3 * far) * (1 + .22 * near))[..., None]
+        lum_ = (a @ np.array([.299, .587, .114], np.float32))[..., None]
+        ag = a * .62 + lum_ * .38                                   # lit things are warmed: green goes olive, not mint
+        out = a * ambm + ag * Lt * 1.3
+        pale = (lvl == 0) & (lum_[..., 0] > .6)                      # cloths and linen out of the light: dim grey-lilac
+        out = np.where(pale[..., None], lum_ * np.array([.21, .2, .27], np.float32), out)
         mx = out.max(-1, keepdims=True)                              # the lamp glass stays the brightest pixel
         out = np.where(mx > .84, out * (.84 / np.maximum(mx, 1e-6)), out)
+        car.light_map = lvl
         for (X0, Y0, X1, Y1) in car.win_rects:                      # the moon, cool and faint, through the glass
             v = ys - FY0
             u = xs - (X0 + v * .3)
@@ -1547,8 +1811,9 @@ def body_under(V, x0, x1, z0, z1, h0, mat='blank3', part=0, pillow=None, sheet=N
     V.put(edge, sheet or mat, 5, 4, part)
     if pillow:
         pz0, pz1, pm = pillow
-        pm_ = (((x - cx) / (rx * .95)) ** 2 + ((z - (pz0 + pz1) / 2) / ((pz1 - pz0) / 2)) ** 2 + ((h - h0) / 6) ** 2 <= 1) & (h >= h0)
-        V.put(pm_, pm, np.where(nx < -.2, 5, 4), 3, part)
+        pm_ = (((x - cx) / (rx + 3)) ** 2 + ((z - (pz0 + pz1) / 2) / ((pz1 - pz0) / 2)) ** 2 + ((h - h0) / 6) ** 2 <= 1) & (h >= h0)
+        V.put(pm_, pm, np.where((x - cx) / (rx + 3) < -.2, 5, 4), 3, part)
+        V.put(pm_ & (np.abs(z - pz1 + 1.5) < 1), pm, 3, 2, part)          # the pillow's dent under the head
     return m
 
 
@@ -1561,7 +1826,7 @@ def seat_prop(V, cx, zc, h0, kind, rr, part=0):
         V.put(m & (np.abs(z - zc) < .7), 'cur3b', 2, 2, part)
     elif kind == 'basket':
         V.put((np.abs(x - cx) < 7) & (np.abs(z - zc) < 8) & (h >= h0) & (h < h0 + 9), 'straw',
-              np.where(((x.astype(int) + z.astype(int)) % 3) == 0, 3, 4), np.where(((x.astype(int) + h.astype(int)) % 3) == 0, 2, 3), part)
+              np.where((z.astype(int) % 4) == 0, 3, 4), np.where((h.astype(int) % 3) == 0, 2, 3), part)
         V.put((np.abs(x - cx) < 1) & (np.abs(z - zc) < 8) & (h >= h0 + 9) & (h < h0 + 14), 'straw', 4, 3, part)
         V.put((np.abs(x - cx) < 6) & (np.abs(z - zc) < 7) & (h >= h0 + 8) & (h < h0 + 9), 'cloth', 4, 3, part)
     elif kind == 'coat':
@@ -1613,7 +1878,7 @@ def shut_eyes(im):
 def head_img(look, v):
     """the sleeper's head and neck, eyes shut, cropped from the idle frame (hats off in bed)"""
     if v is not None:
-        v = (v[0], v[1], v[2], 'scarf' if v[3] == 'scarf' else None)
+        v = (v[0], v[1], v[2], 'scarf' if v[3] == 'scarf' else None) + tuple(v[4:])
     _CUR['v'] = v
     im = i0.frame(look, 'idle', 'S')
     _CUR['v'] = None
@@ -1661,7 +1926,7 @@ def compartment(car, x0, w, k, cls, night, seed, fill, comp_d=96, bench_fn=None,
             pill = 'buff' if cls == 'third' else 'linen'
             sheet = None if cls == 'third' else 'linen'
             if rr.rand() < .9:
-                body_under(V, seat_x0 + 1, seat_x1 - 1, 4, comp_d - 6, sit_h, blank, 0, pillow=(4, 18, pill), sheet=sheet)
+                body_under(V, seat_x0 + 4, seat_x1 - 4, 4, comp_d - 6, sit_h, blank, 0, pillow=(3, 19, pill), sheet=sheet)
                 if not up_here:
                     car._heads.append((passenger(int(rr.randint(10 ** 5)), cls), bx + (seat_x0 + seat_x1) / 2, 10, sit_h + 7, sy(comp_d) - .4))
             if up_here:
@@ -1756,7 +2021,7 @@ def car_third(night=False, look='m_tee_swept'):
             lit = night and k == 4
             S_, fl = oil_lamp3(lit=lit)
             wall_decal(car, S_, x0 + 6, 120, f'lamp_{k}', emit=fl if lit else None)
-            lamp(car, x0 + 17, 2, 104, lit=lit, focal=lit, bay=(x0, x0 + 96), rw=40, rx=56, ry=70, zp=60,
+            lamp(car, x0 + 17, 2, 104, walls=True, lit=lit, focal=lit, bay=(x0, x0 + 96), rw=40, rx=56, ry=70, zp=60,
                  spill=(x0 - 64 + 30 + 62, x0 - 64 + 66 + 62, 104) if lit else None)
     # the corridor wall, its doors and plates
     doors = [(x0 - 64 + 30, x0 - 64 + 66) for x0 in comps]
@@ -1797,37 +2062,46 @@ def plush(V, m, mat, cx, cz, ch, rx, rz, rh, part=0, base=0.0):
 
 
 def bench2(zlen, facing='E', seed=0):
-    """SECOND: the padded bench of three: a teak frame and end panel (no iron), the seat cushion in green moquette, piped
-    along its front edge, the back padded in buttoned panels up to a head roll at 52 px, an arm at the aisle end, a
-    brass footrest bar. Seat top 28 px, 28 px a person. Parts: 0 the body, 1 the near end panel and arm"""
+    """SECOND: the padded bench of three: a teak base and end panel (no iron), three seat cushions each its own soft dome
+    with a dark seam between them, the back padded and buttoned in a diamond under a thick lit top roll, an arm at the aisle
+    end, a brass footrest bar. Seat top 28 px, 28 px a person. Parts: 0 the body, 1 the near end panel and arm"""
     W, H = 34, 60
     V = Vox(W, zlen, H)
     x, z, h = V.x, V.z, V.h
-    V.box(8, 33, 2, zlen - 2, 0, 20, 'teak', 3, 2)                            # the base, panelled
-    V.put((x >= 8) & (x < 33) & (z >= zlen - 3) & (z < zlen - 2) & (h >= 4) & (h < 16) & ((x.astype(int) % 8) < 1), 'teak', 1, 1)
-    seat = (x >= 8) & (x < 33) & (z >= 3) & (z < zlen - 3) & (h >= 20) & (h < 28 - 2 * np.clip((x - 29) / 4, 0, 1))
-    plush(V, seat, 'moq2', 18, zlen / 2, 28, 14, zlen / 2, 6, base=.1)
-    for zc in np.arange(28 / 2 + 2, zlen - 3, 28):                            # each place's cushion a slight dome
-        V.put(seat & (np.abs(z - zc - 14) < .6), 'moq2', 2, 2)
-    V.put((x >= 31) & (x < 33) & (z >= 3) & (z < zlen - 3) & (h >= 24) & (h < 27), 'moq2', 5, 4)   # piping
-    lean = np.clip((h - 28) / 26, 0, 1) * 5
-    back = (x >= 3 - lean + 2) & (x < 10 - lean + 2) & (z >= 3) & (z < zlen - 3) & (h >= 26) & (h < 50)
-    plush(V, back, 'moq2', 6, zlen / 2, 40, 5, zlen / 2, 14, base=-.05)
-    for zc in np.arange(9, zlen - 3, 14):
-        for hc in (34, 43):
-            V.put((np.abs(z - zc) < 1) & (np.abs(h - hc) < 1) & back, 'moq2', 1, 1)
-    roll = (np.hypot(x - 4, h - 52) < 4) & (z >= 3) & (z < zlen - 3)
-    plush(V, roll, 'moq2', 3, zlen / 2, 55, 4, zlen / 2, 4, base=.2)
-    V.box(0, 4, 0, zlen, 0, 56, 'teak', 3, 2)                                 # the frame against the partition
-    # the near end: a teak end panel up to an arm, the arm padded
+    V.box(10, 33, 2, zlen - 2, 0, 20, 'teak', 3, 2)
+    n = 3
+    cl = (zlen - 6) / n
+    for i in range(n):
+        z0, z1 = 3 + i * cl + .5, 3 + (i + 1) * cl - .5
+        cz = (z0 + z1) / 2
+        cush = (x >= 10) & (x < 33) & (z >= z0) & (z < z1) & (h >= 20) & \
+               (h < 25 + 3 * np.sqrt(np.clip(1 - ((z - cz) / (cl / 2)) ** 2, 0, 1)) * np.sqrt(np.clip(1 - ((x - 21) / 12) ** 2, 0, 1)))
+        plush(V, cush, 'moq2', 18, cz - cl * .2, 28, 13, cl / 2, 6, base=.15)
+        V.put(cush & (x >= 31), 'moq2', 4, 3)                            # the piped front edge
+    lean = np.clip((h - 28) / 22, 0, 1) * 5
+    back = (x >= 4 - lean + 2) & (x < 10 - lean + 2) & (z >= 3) & (z < zlen - 3) & (h >= 27) & (h < 50)
+    V.put(back, 'moq2', 3, 2)
+    for zc in np.arange(10, zlen - 6, 13):                               # buttons in a diamond, each its own tuft
+        for j, hc in enumerate((33, 41)):
+            zz_ = zc + (6 if j else 0)
+            V.put((np.abs(z - zz_) < 1) & (np.abs(h - hc) < 1) & back, 'moq2', 1, 1)
+            V.put((np.abs(z - zz_) < 3) & (np.abs(z - zz_) >= 1) & (np.abs(h - hc) < 1) & back, 'moq2', 4, 3)
+    roll = (np.hypot(x - 4.5, h - 52) < 5) & (z >= 3) & (z < zlen - 3)
+    V.put(roll, 'moq2', np.where((x < 5) & (h > 54), 5, 4), np.where(h > 52, 3, 2))
+    V.put(roll & (np.abs(x - 3.5) < 1) & (h > 55), 'moq2', 5, 4)        # the roll's lit crest
+    V.box(0, 3, 0, zlen, 0, 58, 'teak', 3, 2)
+    V.cut((x >= 10) & (x < 12) & (h >= 20) & (h < 27) & (z >= 3) & (z < zlen - 3))      # the gap under the back
+    # the near end: a teak end panel up to a padded arm
     V.box(4, 33, zlen - 3, zlen, 0, 34, 'teak', 4, 3, part=1)
     V.put((x >= 6) & (x < 31) & (z >= zlen - 3) & (h >= 6) & (h < 28) & ~((x >= 8) & (x < 29) & (h >= 8) & (h < 26)), 'teak', 4, 4, part=1)
     arm = (x >= 6) & (x < 33) & (z >= zlen - 7) & (z < zlen) & (h >= 34) & (h < 38)
-    plush(V, arm, 'moq2', 14, zlen - 4, 37, 14, 4, 2, part=1, base=.2)
-    V.box(26, 34, 2, zlen - 2, 3, 5, 'brass', 4, 4)                           # the footrest bar
+    plush(V, arm, 'moq2', 14, zlen - 4, 37, 14, 4, 2, part=1, base=.25)
+    V.box(26, 34, 2, zlen - 2, 3, 5, 'brass', 4, 4)
     wear(V, seed, ['moq2'], n=3, r=4, d=-1)
+    V.lip = [(33, 3, zlen - 3, 1)]
     if facing == 'W':
         flipx(V)
+        V.lip = [(W - 33, 3, zlen - 3, -1)]
     return V
 
 
@@ -1877,8 +2151,10 @@ def sofa1(zlen=96, facing='E', seed=0, made=False):
         pil = (((x - 24) / 13) ** 2 + ((z - 14) / 7) ** 2 + ((h - 33) / 5) ** 2 <= 1) & (h >= 33)
         plush(V, pil, 'linen', 22, 13, 35, 13, 7, 4, base=.3)
     wear(V, seed, ['claret'], n=3, r=4, d=-1)
+    V.lip = [(39, 3, zlen - 9, 1)]
     if facing == 'W':
         flipx(V)
+        V.lip = [(W - 39, 3, zlen - 9, -1)]
     return V
 
 
@@ -2134,7 +2410,7 @@ def car_second(night=False, look='m_tee_swept'):
         lit = night and k == focal
         S_, em = gas_lamp(1, lit)
         wall_decal(car, S_, x0 + 101, 100, f'lamp_{k}', emit=em if lit else None)
-        lamp(car, x0 + 112, 2, 96, lit=lit, focal=lit, bay=(x0, x0 + 128), rw=46, rx=70, ry=72, zp=60, col=(255, 222, 170),
+        lamp(car, x0 + 112, 2, 96, walls=True, lit=lit, focal=lit, bay=(x0, x0 + 128), rw=46, rx=70, ry=72, zp=60, col=(255, 222, 170),
              spill=(x0 + 40 + 62 - 64, x0 + 80 + 62 - 64, 104) if lit else None)
         if night and k != focal:
             wall_decal(car, blind(58, down=True), x0 + 64 - 32, GTOP + 2, 'blind')
@@ -2239,7 +2515,7 @@ def car_first(night=False, look='m_tee_swept'):
         lit = night and k == focal
         S_, em = gas_lamp(2, lit, etched=True)
         wall_decal(car, S_, x0 + 28, 122, f'lamp_{k}', emit=em if lit else None)
-        lamp(car, x0 + 48, 2, 108, lit=lit, focal=lit, bay=(x0, x0 + 160), rw=56, rx=90, ry=80, zp=58, col=(255, 226, 176), s=1.1,
+        lamp(car, x0 + 48, 2, 108, walls=True, lit=lit, focal=lit, bay=(x0, x0 + 160), rw=56, rx=90, ry=80, zp=58, col=(255, 226, 176), s=1.1,
              spill=(x0 + 62, x0 + 98, 104) if lit else None)
         wall_decal(car, velvet_curtains(66, drawn=night and k != focal), x0 + 84 - 45, GTOP + 12, 'curtains')
         if not night:
@@ -2274,37 +2550,93 @@ def car_first(night=False, look='m_tee_swept'):
 
 
 # ---------------------------------------------------------------- car 13: THIRD, the open-section sleeper (berth 197)
-def curtain3(xlen, hb=122, state='shut', seed=0, sway=0.0, cut=None):
-    """THIRD's striped cotton berth curtain on its rod along the aisle edge: shut (hanging in folds, the stripes running
-    down, the hem a step dark), open (bunched at both ends and tied) or swaying (the folds' hem swung by the train).
-    A vertical plane along x, facing the camera. cut: the cut-away height for a near bay's curtain"""
+def curtain3(xlen, hb=122, state='shut', seed=0, sway=0.0, cut=None, gap=None):
+    """THIRD's striped cotton berth curtain on its rod: shut (hanging in folds to the floor, the stripes running down,
+    the hem a step dark), half (one side drawn back and tied, the berth showing), open (bunched at both ends and tied
+    with a cord, flaring to the floor). Each its own: the fold spacing, the droop of the hem, the stripes' phase and the
+    sway come from its seed. A vertical plane along x, facing the camera. cut: a near bay's cut-away height"""
     rr = np.random.RandomState(seed)
     top = hb if cut is None else cut
-    V = Vox(xlen, 6, top + 3)
+    V = Vox(xlen, 7, top + 3)
     x, z, h = V.x, V.z, V.h
     V.box(0, xlen, 1, 3, top - 1, top + 1, 'iron', 4, 3)                   # the rod
-    for rx_ in range(2, xlen, 10):
+    ring = rr.randint(8, 12)
+    for rx_ in range(2 + rr.randint(4), xlen, ring):
         V.box(rx_, rx_ + 2, 1, 3, top - 3, top - 1, 'brass', 4, 4)         # the rings
-    if state == 'open':
-        for (a_, b_) in ((0, 8), (xlen - 8, xlen)):
-            waist = np.abs(h - 62) < 6
-            m = (x >= a_ + waist * 2) & (x < b_ - waist * 2) & (z >= 1) & (z < 5) & (h < top - 3) & (h > 8)
-            fold = ((x.astype(int) - a_) % 4)
-            V.put(m, 'cur3a', np.where(fold < 1, 2, np.where(fold < 2, 4, 3)), np.where(fold < 1, 2, np.where(fold < 2, 4, 3)))
-            V.put(m & (((x.astype(int) // 2) % 3) == 0), 'cur3b', 3, 3)
-            V.put(m & (np.abs(h - 60) < 2), 'rope', 4, 4)
+    period = rr.uniform(7, 11)
+    phase = rr.rand() * 6
+    sph = rr.randint(0, 5)
+    droop = rr.uniform(1, 5)
+    tie_h = rr.uniform(52, 70) if cut is None else top * .55
+
+    def cloth(m, ph, fl=1.0):
+        shade = np.where(np.cos(ph) > .5, 4, np.where(np.cos(ph) > -.4, 3, 2))
+        stripe = (((x.astype(int) + sph) // 5) % 3) == 0
+        V.put(m & ~stripe, 'cur3a', shade, shade)
+        V.put(m & stripe, 'cur3b', shade, shade)
+        V.put(m & (h < 3 + droop * .4), 'cur3b', 1, 1)                     # the hem
+
+    if state == 'open' or state == 'half':
+        ends = ((0, 9, 1), (xlen - 9, xlen, -1)) if state == 'open' else (((0, 10, 1),) if seed % 2 else ((xlen - 10, xlen, -1),))
+        for (a_, b_, sg) in ends:
+            w_ = b_ - a_
+            cx = (a_ + b_) / 2
+            # bunched: narrow at the tie, flaring above and to the floor below; deep folds
+            half = np.where(h > tie_h, w_ / 2 * (.55 + .45 * np.clip((h - tie_h) / 30, 0, 1)),
+                            w_ / 2 * (.5 + .7 * np.clip((tie_h - h) / tie_h, 0, 1)))
+            m = (np.abs(x - cx) < half) & (z >= 1) & (z < 6) & (h < top - 3)
+            cloth(m, (x - a_) * 2 * np.pi / 4 + phase)
+            V.put(m & (np.abs(h - tie_h) < 1.6), 'rope', 4, 4)              # the tie
+        if state == 'half':                                                 # the rest still hangs, drawn to one side
+            a2, b2 = (10, xlen) if seed % 2 else (0, xlen - 10)
+            ph = x * 2 * np.pi / period + phase
+            zf = 2.5 + 1.3 * np.sin(ph)
+            hem = 3 + droop * (1 - np.abs((x - (a2 + b2) / 2) / ((b2 - a2) / 2))) * .8
+            m = (x >= a2 + (b2 - a2) * .55) & (x < b2) & (np.abs(z - zf) < 1.2) & (h >= hem) & (h < top - 3) if seed % 2 else \
+                (x >= a2) & (x < a2 + (b2 - a2) * .45) & (np.abs(z - zf) < 1.2) & (h >= hem) & (h < top - 3)
+            cloth(m, ph)
         return V
-    # folds: the hem swings with the train; each fold a lit edge, a mid and a dark trough
-    ph = x * 2 * np.pi / 9 + rr.rand() * 6
-    zf = 2 + 1.2 * np.sin(ph) + sway * (1 - h / top) * 2
-    m = (np.abs(z - zf) < 1.1) & (h >= 3 + sway * (1 - x / xlen)) & (h < top - 3)
-    shade = np.where(np.cos(ph) > .5, 4, np.where(np.cos(ph) > -.4, 3, 2))
-    stripe = ((x.astype(int) // 5) % 3) == 0
-    V.put(m & ~stripe, 'cur3a', shade, shade)
-    V.put(m & stripe, 'cur3b', shade, shade)
-    V.put(m & (h < 7), 'cur3b', 1, 1)
+    ph = x * 2 * np.pi / period + phase
+    zf = 2.5 + 1.3 * np.sin(ph) + sway * (1 - h / top) * 2
+    hem = 2 + droop * np.abs(np.sin(x * np.pi / xlen * rr.uniform(.8, 1.6) + rr.rand())) + sway * (1 - x / xlen)
+    m = (np.abs(z - zf) < 1.2) & (h >= hem) & (h < top - 3)
+    if gap:
+        m &= ~((x >= gap[0]) & (x < gap[1]))
+    cloth(m, ph)
     if cut is not None:
         V.put(m & (h >= top - 5), 'cur3a', 5, 4)
+    return V
+
+
+def bedroll(w=30, seed=0):
+    """a rolled berth: the grey blanket and the ticking mattress rolled and strapped"""
+    rr = np.random.RandomState(seed)
+    V = Vox(w, 16, 16)
+    x, z, h = V.x, V.z, V.h
+    r = np.hypot(z - 8, h - 7)
+    m = (r < 7) & (x >= 1) & (x < w - 1)
+    V.put(m, 'blank3', np.where(z < 6, 4, 3), np.where(r < 3, 2, np.where(z < 7, 3, 2)))
+    V.put(m & (x < 3), 'buff', 4, np.where(np.abs(r - 4) < 1, 2, 4))
+    for sx_ in (w * .3, w * .7):
+        V.put((r < 7.6) & (np.abs(x - sx_) < 1.2), 'cloth', 3, 2)
+    return V
+
+
+def step_stool():
+    V = Vox(16, 18, 22)
+    V.box(1, 15, 1, 17, 18, 21, 'slat3', 5, 4)
+    V.box(2, 4, 2, 16, 0, 18, 'slat3', 3, 2)
+    V.box(12, 14, 2, 16, 0, 18, 'slat3', 3, 2)
+    V.box(2, 14, 8, 10, 8, 10, 'slat3', 4, 3)
+    return V
+
+
+def boots(seed=0):
+    V = Vox(18, 14, 12)
+    x, z, h = V.x, V.z, V.h
+    for (bx, bz, lean) in ((2, 2, 0), (9, 5, 1)):
+        V.box(bx, bx + 6, bz, bz + 5, 0, 10 - lean * 3, 'cloth', 3, np.where(V.x < bx + 2, 3, 2))
+        V.box(bx, bx + 6, bz + 3, bz + 8, 0, 3, 'cloth', 3, 2)
     return V
 
 
@@ -2332,6 +2664,9 @@ def section3(x0, w=96, k=0, night=False, open_=False, seed=0, d=62, berth_no=Non
         V.put((x >= 8) & (x < w - 8) & (z >= 4) & (z < 5) & (h >= 102) & (h < 122) & ((x.astype(int) % 9) < 1), 'slat3', 2, 2)
         for cx_ in (8, w - 9):
             V.box(cx_, cx_ + 1, 4, 6, 92, 100, 'iron', 4, 4)
+        for sx_ in (w * .3, w * .7):                                       # its leather straps, buckled
+            V.box(sx_, sx_ + 3, 5, 6, 88, 102, 'cloth', 3, 2)
+            V.box(sx_, sx_ + 3, 5, 7, 92, 94, 'brass', 5, 4)
     else:
         V.box(8, w - 8, 3, d - 3, 26, 30, 'buff', np.where(((x.astype(int)) % 6) < 1, 3, 4), 3)     # the mattress, ticking
         V.box(5, w - 5, 2, d - 2, 78, 82, 'slat3', 4, 3)                         # the upper, let down
@@ -2387,28 +2722,69 @@ def car_sleeper(night=False, look='m_tee_swept'):
             for zc in (126, 148):
                 car.seats.append((bx + (B.W - 14 if facing == 'W' else 14), zc, 26, facing, PB.name))
         if night:
-            mat = Vox(76, 44, 40)
-            mat.box(0, 76, 2, 40, 26, 30, 'buff', 4, 3)
-            if k != k197 and rr.rand() < .7:
-                body_under(mat, 4, 72, 4, 40, 30, 'blank3', 0) if False else None
-                mx_ = mat.x
-                u_ = (mat.x - 24) / 48
+            mat = Vox(76, 40, 44)
+            tick = ((mat.x.astype(int) % 5) == 0)
+            mat.put((mat.x >= 0) & (mat.x < 76) & (mat.z >= 2) & (mat.z < 38) & (mat.h >= 26) & (mat.h < 30), 'cur3a',
+                    np.where(tick, 3, 4), 3)                               # the ticking mattress, striped
+            # the blanket thrown over it, falling over the near edge in two folds
+            mat.put((mat.x >= 26) & (mat.x < 74) & (mat.z >= 30) & (mat.z < 40) & (mat.h >= 14) & (mat.h < 31), 'blank3',
+                    4, np.where(((mat.x.astype(int) + 3) % 9) < 2, 3, 4))
+            near_state = ['shut', 'half', 'shut', 'open', 'shut', 'shut', 'half', 'shut'][k]
+            if near_state != 'open':
+                u_ = (mat.x - 22) / 50
                 prof = 7 + 2 * np.exp(-((u_ - .08) / .12) ** 2) + 3 * np.exp(-((u_ - .95) / .06) ** 2)
-                nz_ = (mat.z - 22) / 15
+                nz_ = (mat.z - 20) / 13
                 bodym = (u_ >= 0) & (u_ < 1) & (np.abs(nz_) < 1) & (mat.h >= 30) & (mat.h < 30 + prof * np.sqrt(np.clip(1 - nz_ ** 2, 0, 1)))
-                mat.put(bodym, 'blank3', np.where(nz_ < -.35, 4, np.where(nz_ < .4, 3, 2)), 2)
-                mat.put(bodym & (mat.x >= 24) & (mat.x < 27), 'blank3', 5, 4)
-                pil = (((mat.x - 13) / 9) ** 2 + ((mat.z - 22) / 13) ** 2 + ((mat.h - 30) / 5) ** 2 <= 1) & (mat.h >= 30)
+                mat.put(bodym, 'blank3', np.where(nz_ < -.35, 5, np.where(nz_ < .4, 4, 3)), 3)
+                mat.put(bodym & ((((mat.x.astype(int) * 2 + mat.z.astype(int)) % 11) == 0)), 'blank3', 3, 3)
+                pil = (((mat.x - 12) / 9) ** 2 + ((mat.z - 20) / 14) ** 2 + ((mat.h - 30) / 5) ** 2 <= 1) & (mat.h >= 30)
                 mat.put(pil, 'buff', 5, 4)
-                # the blanket pulled up over the head against the cold: only a tuft of hair shows on the pillow
-                tuft = (((mat.x - 17) / 5) ** 2 + ((mat.z - 21) / 7) ** 2 + ((mat.h - 34) / 4) ** 2 <= 1) & (mat.h >= 33)
-                mat.put(tuft, ['cloth', 'letter', 'iron', 'matchb'][rr.randint(4)], 3, 2)
-                mat.put(bodym & (mat.x < 30) & (mat.h > 35), 'blank3', 4, 3)
-            place(car, mat, x0 + 10, 114, f'bay_berth_{k}', sorts=[sy(156)])
+                tuft = (((mat.x - 16) / 5) ** 2 + ((mat.z - 19) / 7) ** 2 + ((mat.h - 34) / 4) ** 2 <= 1) & (mat.h >= 33)
+                mat.put(tuft, ['hblack', 'hwhite', 'hflax', 'hauburn'][k % 4], 3, 2)
+            else:                                                          # an empty berth, its blanket folded
+                mat.box(46, 70, 6, 34, 30, 34, 'blank3', 4, 3)
+                mat.box(46, 70, 6, 34, 33, 34, 'blank3', 5, 4)
+                mat.box(6, 22, 8, 32, 30, 34, 'buff', 5, 4)
+            wear(mat, 900 + k, ['buff', 'blank3'], n=3, r=3, d=0)
+            place(car, mat, x0 + 10, 114, f'bay_berth_{k}', sorts=[sy(152)])
             car.lies.append((x0 + 48, 136, 30, f'bay_berth_{k}'))
-        # the curtain on the aisle edge of the section: shut at night (the berth 197 open), tied back by day
-        st = 'open' if (not night or k == k197) else 'shut'
-        place(car, curtain3(96, 122, st, seed=k, sway=(.8 if k % 3 == 1 else 0)), x0, 60, f'curtain_{k}', sorts=[sy(64)], shadow=False)
+            # the near bay's curtain, seen through the cut-away wall: in folds to the floor, each its own
+            place(car, curtain3(92, 0, near_state, seed=40 + k * 3, cut=44, sway=(.6 if k % 3 == 2 else 0)), x0 + 2, 152,
+                  f'near_curtain_{k}', sorts=[sy(160) + .1], shadow=False)
+            if k in (1, 4):                                                # boots left out under the berth
+                place(car, boots(k), x0 + (60 if k == 1 else 20), 146, f'boots_{k}', sorts=[sy(160) + .2])
+            if k == 5:                                                     # a coat hung on the rod's end
+                CV = Vox(14, 8, 46)
+                cm = (np.abs(CV.x - 7) < 3 + (46 - CV.h) * .12) & (CV.z >= 1) & (CV.z < 6) & (CV.h > 6) & (CV.h < 44)
+                CV.put(cm, 'cloth', 3, np.where(CV.x < 6, 3, 2))
+                CV.put(cm & (np.abs(CV.x - 7) < .6) & (CV.h < 36), 'cloth', 1, 1)
+                place(car, CV, x0 + 88, 151, f'coat_{k}', sorts=[sy(160) + .3])
+        else:
+            place(car, curtain3(92, 0, 'open', seed=40 + k * 3, cut=44), x0 + 2, 152, f'near_curtain_{k}',
+                  sorts=[sy(160) + .1], shadow=False)
+        # the section's curtain on the aisle edge: shut at night (197 open, one drawn half back), tied back by day
+        if night:
+            st = 'open' if k == k197 else ('half' if k == 6 else 'shut')
+        else:
+            st = 'open'
+        place(car, curtain3(96, 122, st, seed=k * 7 + (3 if night else 1), sway=(.8 if k % 3 == 1 else 0)), x0, 58,
+              f'curtain_{k}', sorts=[sy(64)], shadow=False)
+        if night and k == 2:                                               # the upper's ladder, hooked on
+            LV = Vox(14, 8, 84)
+            for lx_ in (1, 11):
+                LV.box(lx_, lx_ + 2, 2, 4, 0, 82, 'slat3', 4, 3)
+            for rh in range(10, 80, 12):
+                LV.box(1, 13, 2, 4, rh, rh + 2, 'slat3', 5, 4)
+            LV.box(0, 14, 0, 3, 80, 84, 'iron', 4, 3)
+            place(car, LV, x0 + 70, 56, 'ladder', sorts=[sy(65)])
+        if not night and k in (0, 2, 4, 7):                                 # the bedding rolled at the window end
+            BR = wear(bedroll(30, seed=k), 70 + k, ['blank3'], n=3, r=3, d=0)
+            RV = Vox(30, 16, 44)
+            RV.m[:, :, 26:42] = BR.m[:, :, :16]
+            RV.tp[:, :, 26:42] = BR.tp[:, :, :16]
+            RV.fr[:, :, 26:42] = BR.fr[:, :, :16]
+            RV.mats = list(BR.mats)
+            place(car, RV, x0 + (12 if k % 4 == 0 else 54), 3, f'bedroll_{k}', sorts=[sy(18)])
         # the berth plates over each section: back lower and upper
         wall_decal(car, plate_board(f'{n0}', 'brass'), x0 + 8, 98 + 0, 'plate')
         wall_decal(car, plate_board(f'{n0 + 1}', 'brass'), x0 + 70, 98 + 0, 'plate')
@@ -2644,6 +3020,10 @@ def car_dining(night=False, look='m_tee_swept'):
     place(car, icebox(40), 68, 58, 'icebox', sorts=[sy(92)])
     place(car, urn(night), 236, 2, 'urn', sorts=[sy(32)])
     place(car, desk(48, 'mahog'), 290, 62, 'steward_desk', sorts=[sy(96)])
+    if night:                                                          # the steward's lamp, turned low
+        S_, fl = oil_lamp3(lit=True)
+        wall_decal(car, S_, 303, 70, 'steward_lamp', emit=fl)
+        lamp(car, 314, 2, 60, lit=True, focal=False, s=.4, R=110)
     wall_decal(car, glass_rack(70), 264, 112, 'glass_rack')
     for xp, d in ((228, 104), (346, 104)):
         place(car, partition(d, mat='mahog'), xp, 0, f'partition_{xp}', sorts=[sy(0) + .1])
@@ -2671,7 +3051,7 @@ def car_dining(night=False, look='m_tee_swept'):
                 wall_decal(car, S_, x0 + 43, 52, f'tlamp_{b}', emit=em if lit else None)
                 if lit:
                     lamp(car, x0 + 48, 30, 40, lit=True, focal=True, bay=(x0 - 40, x0 + 136), rw=40, rx=70, ry=70, zp=60,
-                         col=(255, 210, 150), s=1.15)
+                         col=(255, 210, 150), s=1.15, R=150)
         if b % 2 == 1:
             S_, em = gas_lamp(2, False, etched=True)
             wall_decal(car, S_, x0 - 20, 122, f'gas_{b}')
@@ -2708,7 +3088,7 @@ def car_dining(night=False, look='m_tee_swept'):
             v = (v[0], v[1], v[2], None)                              # hats off at table
             person_sit(car, lk, v, fc, x0 + (16 if fc == 'E' else 80), zc + 13, 28, sort=sy(zc + 13) + .3)
         lk, v = passenger(7100, 'second')
-        person_stand(car, lk, ('tlinen', 'iron', False, None), 'W', 560, 96, name='waiter')
+        person_stand(car, lk, ('tlinen', 'iron', False, None, 'hblack', 'olive', None), 'W', 560, 96, name='waiter')
         person_stand(car, look, None, 'S', 820, 100)
     return car
 
@@ -2765,17 +3145,27 @@ def pouch_rack(w, n=5, seed=0, h_top=72, d=40):
     V.box(0, w, d / 2 - 2, d / 2 + 2, h_top - 3, h_top, 'castiron', 3, 2)
     for px_ in (1, w - 4):
         V.box(px_, px_ + 3, d / 2 - 2, d / 2 + 2, 0, h_top, 'castiron', 3, 2)
+    xs_ = np.cumsum(rr.uniform(.75, 1.25, n))
+    xs_ = (xs_ - xs_[0] * .5) / (xs_[-1] + xs_[0] * .5) * w                  # uneven spacing along the rail
     for k in range(n):
-        cx_ = (k + .5) * w / n
-        full = rr.uniform(.4, 1)
+        cx_ = xs_[k]
+        full = rr.uniform(.3, 1)
         top = h_top - 4
-        bot = 4 + (1 - full) * 26
-        r_ = w / n / 2 - 2
+        bot = 4 + (1 - full) * 30
+        r_ = w / n / 2 - 2 + rr.uniform(-2, 2)
+        lean = rr.uniform(-.35, .35)                                    # each slumps its own way
         hh_ = (h - bot) / (top - bot)
-        rad = r_ * (.55 + .45 * np.sin(np.clip(hh_, 0, 1) * np.pi * .9 + .2) * full)
-        m = (np.hypot(x - cx_, (z - d / 2) * 1.2) < rad) & (h >= bot) & (h < top)
-        V.put(m, 'sack', np.where(x < cx_ - r_ * .3, 4, 3), np.where(x < cx_ - r_ * .3, 4, np.where(x > cx_ + r_ * .4, 2, 3)))
-        V.put(m & (np.abs(h - top + 4) < 1.2), 'rope', 3, 3)
+        cxh = cx_ + lean * (top - h) * .35
+        rad = r_ * (.5 + .5 * np.sin(np.clip(hh_, 0, 1) * np.pi * .9 + .2) * full)
+        m = (np.hypot(x - cxh, (z - d / 2) * 1.2) < rad) & (h >= bot) & (h < top)
+        V.put(m, 'sack', np.where(x < cxh - r_ * .3, 4, 3), np.where(x < cxh - r_ * .3, 4, np.where(x > cxh + r_ * .4, 2, 3)))
+        state = rr.randint(3)
+        if state == 0:                                                   # open: the dark mouth under the hook
+            V.put(m & (h >= top - 3), 'band', 1, 1)
+        elif state == 1:                                                 # tied with a cord
+            V.put(m & (np.abs(h - top + 5) < 1.2), 'rope', 3, 3)
+        else:                                                            # a brass-tagged pouch
+            V.put(m & (np.abs(h - top + 9) < 2.5) & (np.abs(x - cxh) < 2.5), 'brass', 4, 4)
     return V
 
 
@@ -2847,10 +3237,12 @@ def car_mail(night=False, look='m_tee_swept'):
     C = turn(dining_chair('E', cls='second'), 'N') if False else dining_chair('E', cls='second')
     PC = place(car, C, 1030, 36, 'clerk_chair', sorts=[sy(36) + .1])
     car.seats.append((1044, 49, 28, 'E', PC.name))
-    for (lx, lit) in ((200, False), (420, False), (1064, night)):
+    for (lx, lit) in ((200, False), (420, night), (1064, night)):
         S_, fl = oil_lamp3(lit=lit)
         wall_decal(car, S_, lx - 11, 124 if lx < 900 else 66, f'lamp_{lx}', emit=fl if lit else None)
-        if lit:
+        if lit and lx == 420:                                        # a second lamp turned low over the sorting table
+            lamp(car, lx, 2, 110, lit=True, focal=False, s=.42, R=120)
+        if lit and lx == 1064:
             lamp(car, lx, 2, 50, lit=True, focal=True, bay=(900, 1088), rw=50, rx=80, ry=80, zp=40)
     wall_decal(car, notice('NO ADMITTANCE'), 1000, 116, 'notice1')
     wall_decal(car, notice('PULL CORD', 'TO STOP'), 760, 128 - 4, 'notice2') if False else None
@@ -2861,8 +3253,8 @@ def car_mail(night=False, look='m_tee_swept'):
         person_stand(car, look, None, 'W', 1000, 120)
     else:
         lk, v = passenger(8000, 'second')
-        person_stand(car, lk, ('rpo', 'iron', True, 'cap'), 'N', 300, 72, name='clerk')
+        person_stand(car, lk, ('rpo', 'iron', True, 'cap', 'hwhite', 'ruddy', 'full'), 'N', 300, 72, name='clerk')
         lk, v = passenger(8001, 'second')
-        person_stand(car, lk, ('rpo', 'iron', False, None), 'N', 470, 72, name='clerk')
+        person_stand(car, lk, ('rpo', 'iron', False, None, 'hblack', 'brown', None), 'N', 470, 72, name='clerk')
         person_stand(car, look, None, 'S', 240, 108)
     return car

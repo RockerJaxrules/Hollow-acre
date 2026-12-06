@@ -26,20 +26,57 @@ RAIL = 4                                   # px from a sprite's bottom to the ra
 
 
 def rodwheel(S, x, y, cx, cy, r, mat='castiron', spokes=12, ang=0.0, counter=True, rim='iron'):
-    """a spoked wheel side on: the tyre lit at the top left, the spokes, the hub, a counterweight on a driver"""
+    """a spoked wheel side on: the tyre lit along its upper-left arc and dark under, the rim, the spokes each with a lit
+    edge, the dark between them, the hub with its brass cap, a counterweight on a driver"""
     d = np.hypot(x - cx, y - cy)
     a = np.arctan2(y - cy, x - cx)
+    lit = np.cos(a + 2.3)                                         # +1 toward the upper left
     tyre = (d < r) & (d >= r - 4)
-    S.put(tyre, rim, np.where((x - cx) + (y - cy) < -r * .5, 4, np.where((x - cx) + (y - cy) > r * .6, 1, 2)))
-    S.put((d < r - 4) & (d >= r - 7), mat, 2)
-    sp = (d < r - 6) & (d > 6) & (np.abs(((a - ang) * spokes / (2 * np.pi)) % 1 - .5) > .38)
-    S.put(sp, mat, 3)
-    S.put((d < r - 7) & ~sp & (d > 6), 'band', 0)
+    S.put(tyre, rim, np.where(lit > .55, 5, np.where(lit > 0, 4, np.where(lit > -.6, 2, 1))))
+    S.put((d < r - 4) & (d >= r - 6), mat, np.where(lit > .3, 3, 2))
+    k = ((a - ang) * spokes / (2 * np.pi)) % 1
+    sp = (d < r - 6) & (d > 6) & (np.abs(k - .5) > .36)
+    S.put((d < r - 6) & (d > 6) & ~sp, 'band', 0)
+    S.put(sp, mat, np.where(k < .14, 4, 3))
     if counter:
-        cw = (d < r - 7) & (d > r * .42) & (np.cos(a - ang - np.pi) > .72)
-        S.put(cw, mat, 2)
-    S.put(d <= 6, mat, 4)
-    S.put(d <= 2.5, 'brass', 4)
+        cw = (d < r - 6) & (d > r * .4) & (np.cos(a - ang - np.pi) > .7)
+        S.put(cw, mat, np.where(lit > 0, 3, 2))
+    S.put(d <= 7, mat, np.where(lit > 0, 4, 3))
+    S.put(d <= 3, 'brass', np.where(lit > 0, 5, 3))
+
+
+def smoke_column(out, x0, y0, n=16, seed=0, scale=1.6, drift=1.0, col_lit=(.86, .84, .84), col_mid=(.68, .67, .7),
+                 col_sh=(.5, .5, .55), alpha=.9, t=0.0, W=None, H=None):
+    """S0's smoke (STANDARD 12.5 and 12.8): solid lumpy puffs, never a blur, each overlapping the next so the smoke is
+    one column, lit on the upper left and shaded on the lower right, leaning back off the stack as the train runs"""
+    H, W = out.shape[:2]
+    rng = np.random.RandomState(seed)
+    params = []
+    for _ in range(n):
+        lobes = [(0.0, 0.0, 1.0)] + [((rng.rand() - .5) * 1.3, (rng.rand() - .6) * 1.0, .45 + rng.rand() * .35) for _ in range(2 + rng.randint(2))]
+        params.append((rng.rand() * 2 * math.pi, .85 + rng.rand() * .3, lobes, (rng.rand() - .5) * .5 / n))
+    order = sorted(range(n), key=lambda i: -((t + i / n + params[i][3]) % 1.0))
+    for i in order:
+        wob, sz, lobes, jit = params[i]
+        f = ((t + i / n + jit) % 1.0)
+        r = (7 + 26 * f ** .8) * sz * scale
+        cx = x0 + (40 + 520 * drift) * f ** 1.25 + 10 * math.sin(f * 4.2 + 1.0) * f + 3 * math.sin(wob + f * 6)
+        cy = y0 - 130 * f ** .7 * scale - 2
+        a = alpha * (1 - f) ** 1.1
+        for (lx, ly, lr) in lobes:
+            ccx, ccy, rr_ = cx + lx * r, cy + ly * r, r * lr
+            xx0, xx1 = max(0, int(ccx - rr_ - 1)), min(W, int(ccx + rr_ + 2))
+            yy0, yy1 = max(0, int(ccy - rr_ - 1)), min(H, int(ccy + rr_ + 2))
+            if xx0 >= xx1 or yy0 >= yy1:
+                continue
+            YY, XX = np.mgrid[yy0:yy1, xx0:xx1].astype(np.float32) + .5
+            m = ((XX - ccx) / rr_) ** 2 + ((YY - ccy) / rr_) ** 2 <= 1
+            gu, gv = (XX - cx) / (r * 1.2), (YY - cy) / (r * 1.2)
+            c = np.where(((gu * -.6 + gv * -.8) > .2)[..., None], np.array(col_lit),
+                         np.where(((gu * .6 + gv * .8) > .3)[..., None], np.array(col_sh), np.array(col_mid)))
+            reg = out[yy0:yy1, xx0:xx1]
+            out[yy0:yy1, xx0:xx1] = np.where(m[..., None], reg * (1 - a) + c * a, reg)
+    return out
 
 
 def engine(night=False, phase=0.0):
@@ -68,11 +105,16 @@ def engine(night=False, phase=0.0):
     bc, br = 136, 40
     boiler = R_(x, y, 160, u(bc + br), 440, u(bc - br))
     tb = (y - u(bc)) / br
-    S.put(boiler, 'slate', np.where(tb < -.55, 5, np.where(tb < -.1, 4, np.where(tb < .5, 3, 2))))
+    # a cylinder lit from above-left: a bright line a third of the way down, the jacket rolling into shade below
+    S.put(boiler, 'slate', np.where(tb < -.8, 3, np.where(tb < -.55, 4, np.where(tb < -.38, 5, np.where(tb < .05, 4,
+                                    np.where(tb < .45, 3, np.where(tb < .8, 2, 1)))))))
+    soot = boiler & (hash2((x // 3).astype(int), np.zeros_like(x, dtype=int), 41) > .7) & (tb < -.2) & (x < 260)
+    S.put(soot & (hash2((x // 3).astype(int), (y // 9).astype(int), 42) > .4), 'slate', 2)
     for bx in (210, 280, 350, 420):
         S.put(R_(x, y, bx, u(bc + br), bx + 3, u(bc - br)) & boiler, 'brass', np.where(tb < -.3, 5, 3))
     sbox = R_(x, y, 96, u(bc + br + 4), 172, u(bc - br - 2))
-    S.put(sbox, blk, np.where(tb < -.5, 4, np.where(tb < .3, 3, 2)))
+    S.put(sbox, blk, np.where(tb < -.7, 3, np.where(tb < -.4, 4, np.where(tb < .2, 3, np.where(tb < .7, 2, 1)))))
+    S.put(sbox & (hash2((x // 2).astype(int), np.ones_like(x, dtype=int), 43) > .75) & (tb < .3), blk, 1)      # soot runs
     S.put(R_(x, y, 92, u(bc + br + 2), 98, u(bc - br)), blk, 4)
     S.put(ellipse(x, y, 132, u(bc), 10, 10) & sbox, 'brass', 3)                           # the number plate boss
     t0.stamp_text(S, '9', 131, u(bc) - 3, 'iron', 1)
@@ -119,12 +161,15 @@ def engine(night=False, phase=0.0):
     cr = 22
     p1 = (268 + cr * math.cos(phase), u(45) + cr * math.sin(phase))
     p2 = (382 + cr * math.cos(phase), u(45) + cr * math.sin(phase))
-    S.put((np.abs(y - (p1[1])) < 3) & (x >= p1[0] - 3) & (x < p2[0] + 3), 'iron', 4)          # the side rod
+    srod = (np.abs(y - (p1[1])) < 3) & (x >= p1[0] - 3) & (x < p2[0] + 3)
+    S.put(srod, 'iron', np.where(y < p1[1] - 1.5, 5, np.where(y > p1[1] + 1.5, 2, 4)))      # the side rod, lit on top
+    S.put(R_(x, y, 184, u(60), 238, u(57)) | R_(x, y, 184, u(47), 238, u(44)), 'iron', 4)   # the crosshead guides
     xh = 186 + 24 * (1 + math.cos(phase)) / 2
     yy0 = u(52)
     mr = poly(x, y, [(xh, yy0 - 3), (p2[0], p2[1] - 3), (p2[0], p2[1] + 3), (xh, yy0 + 3)])
     S.put(mr, 'iron', 3)
-    S.put(R_(x, y, xh - 6, yy0 - 6, xh + 6, yy0 + 6), 'iron', 4)                             # the crosshead
+    S.put(mr & (np.abs(y - (yy0 + (p2[1] - yy0) * (x - xh) / max(1, p2[0] - xh)) + 1.5) < .8), 'iron', 5)   # its lit edge
+    S.put(R_(x, y, xh - 7, yy0 - 7, xh + 7, yy0 + 7), 'iron', np.where((x < xh - 4) | (y < yy0 - 4), 5, 3))   # the crosshead
     S.put(R_(x, y, 184, yy0 - 1, xh, yy0 + 1), 'iron', 5)                                    # the piston rod
     S.outline(lit_step=None)
     fire = (480, u(56))
@@ -139,6 +184,9 @@ def tender(night=False, phase=0.0):
     u = lambda hh: Rl - hh
     body = R_(x, y, 10, u(160), 370, u(60))
     S.put(body, 'livery', np.where(x < 16, 4, np.where(y > u(66), 2, 3)))
+    for k_ in range(9):                                                # rust and grime run down from the rivet seams
+        rx_ = 30 + k_ * 38 + (k_ * 13) % 17
+        S.put(body & (np.abs(x - rx_) < 1) & (y > u(150)) & (y < u(150) + 10 + (k_ * 7) % 22), 'livery', 1)
     S.put(body & ((np.abs(y - u(152)) < 1) | (np.abs(y - u(70)) < 1) | (np.abs(x - 18) < 1) | (np.abs(x - 362) < 1)), 'gold', 4)
     S.put(R_(x, y, 4, u(166), 376, u(158)), 'castiron', np.where(y < u(164), 4, 2))
     coal = (y < u(160)) & (y > u(160) - 22 + 14 * ((x - 190) / 180) ** 2) & (x > 14) & (x < 366)
@@ -248,52 +296,88 @@ def carriage(car, night=False, lit_x=(), phase=0.0):
     return S, (W + 12, H, 0, Rl)
 
 
-def viaduct(w, h, span=300, pier=80, seed=0):
-    """the rim postcard's viaduct, longer: dressed courses each block its own tone, voussoirs fanned round each arch,
-    the lit parapet, moss and water stains under the deck, the piers darker toward their feet; the gorge shows through
-    the arches"""
+def viaduct(w, h, seed=0):
+    """the rim postcard's viaduct, laid by hand: courses of their own heights, every stone its own length and tone with a
+    lit top edge and a dark mortar joint, quoins at the piers, the voussoirs fanned round each arch; nine arches, each
+    its own span and rise, one patched, one with ivy, the stains and moss under the deck; the gorge shows through"""
+    rr = np.random.RandomState(seed)
     S = Sprite(w, h)
     x, y = S.grid()
     S.put(R_(x, y, 0, 0, w, 44), 'stone', np.where(y < 6, 5, np.where(y > 38, 2, 4)))
     S.put(R_(x, y, 0, 6, w, 8) | R_(x, y, 0, 30, w, 32), 'stone', 3)
-    bh = ((y - 44) % 18).astype(int)
-    row = ((y - 44) // 18).astype(int)
-    col = ((x + (row % 2) * 14) // 28).astype(int)
-    tone = hash2(col, row, 77 + seed)
-    st = np.where(tone > .88, 4, np.where(tone < .1, 2, 3))
-    st = np.where(y > h * .6, np.maximum(st - 1, 1), st)
-    S.put(R_(x, y, 0, 44, w, h), 'stone', st)
-    S.put(R_(x, y, 0, 44, w, h) & ((bh == 17) | (((x + (row % 2) * 14) % 28) < 1)), 'stone', 1)
-    stain = (hash2((x // 6).astype(int), np.zeros_like(x, dtype=int), 78) > .86) & (y > 44) & (y < 44 + 150 * hash2((x // 6).astype(int), np.ones_like(x, dtype=int), 79))
-    S.put(stain, 'stone', 1)
-    moss = (y > 40) & (y < 56) & (hash2((x // 3).astype(int), (y // 3).astype(int), 80) > .55)
+    tone = np.full((h, w), 3, np.int8)
+    joint = np.zeros((h, w), bool)
+    yy = 44
+    while yy < h:
+        ch = int(rr.choice([14, 16, 18, 18, 20, 22]))
+        xx = -int(rr.randint(0, 30))
+        while xx < w:
+            L_ = int(rr.choice([20, 24, 28, 32, 36, 40, 48]))
+            t_ = int(rr.choice([3, 3, 3, 3, 3, 4, 2, 3]))
+            x0_, x1_ = max(0, xx), min(w, xx + L_)
+            if x0_ < x1_:
+                tone[yy:yy + ch, x0_:x1_] = t_
+                if rr.rand() < .4:
+                    tone[yy:yy + 1, x0_:x1_] = min(5, t_ + 1)           # a weathered top edge catches the light
+                joint[yy + ch - 1:yy + ch, x0_:x1_] = True
+                joint[yy:yy + ch, max(0, x1_ - 1):x1_] = True
+            xx += L_
+        yy += ch
+    body = R_(x, y, 0, 44, w, h)
+    st = np.where(joint, 2, tone)
+    deep = y > h * .62
+    st = np.where(deep & (st > 1), st - 1, st)
+    S.put(body, 'stone', st)
+    for k in range(int(w / 60)):                                       # water stains run down from the deck's drains
+        sx_ = rr.randint(w)
+        ln = rr.randint(30, 140)
+        S.put(R_(x, y, sx_, 44, sx_ + rr.randint(3, 7), 44 + ln) & body & (S.st > 1), 'stone', 2)
+    moss = (y > 40) & (y < 58) & (hash2((x // 3).astype(int), (y // 3).astype(int), 80 + seed) > .62)
     S.put(moss, 'moss', 3)
-    n = int(w // (span + pier)) + 2
+    n = 9
+    pier = 70
+    spans = rr.uniform(270, 330, n)
+    spans = spans * (w - pier * (n + 1)) / spans.sum()
+    cx_list = []
+    xx = pier
     arch_m = np.zeros(x.shape, bool)
-    for i in range(-1, n):
-        cx = pier / 2 + i * (span + pier) + span / 2 + pier / 2
-        ax_, ay_ = span / 2, h - 110
-        spring = h
+    for i in range(n):
+        sp_ = spans[i]
+        cx = xx + sp_ / 2
+        cx_list.append(cx)
+        ax_, ay_ = sp_ / 2, h - 120 - rr.uniform(0, 40)
+        spring = h + 20
         arch = (((x - cx) / ax_) ** 2 + ((y - spring) / ay_) ** 2) < 1
-        ring = ((((x - cx) / (ax_ + 16)) ** 2 + ((y - spring) / (ay_ + 16)) ** 2) < 1) & ~arch & (y > 44)
-        vous = ((np.arctan2(y - spring, x - cx) * 11 / np.pi) % 1) < .12
-        S.put(ring, 'stone', np.where(vous, 2, np.where(x < cx, 5, 4)))
+        ring = ((((x - cx) / (ax_ + 18)) ** 2 + ((y - spring) / (ay_ + 18)) ** 2) < 1) & ~arch & (y > 44)
+        vous = ((np.arctan2(y - spring, x - cx) * 13 / np.pi) % 1) < .12
+        key = ring & (np.abs(x - cx) < 9) & (y < spring - ay_ + 2)
+        S.put(ring, 'stone', np.where(vous, 1, np.where(x < cx, 5, 4)))
+        S.put(key, 'stone', 5)
+        if i == 3:                                                     # a patched spandrel in newer, paler stone
+            S.put(body & ~arch & ~ring & (np.abs(x - cx - ax_ - 30) < 26) & (y > 70) & (y < 150) & ~joint[:h, :w], 'stone', 4)
+        if i == 6:                                                     # ivy hanging from the deck
+            for k_ in range(14):
+                vx = cx + rr.uniform(-ax_ - 30, ax_ + 30)
+                ln = rr.randint(40, 140)
+                S.put((np.abs(x - vx - 2 * np.sin(y * .2 + k_)) < 2.2) & (y > 44) & (y < 44 + ln), 'moss', np.where(x < vx, 4, 3))
         arch_m |= arch & (y > 44)
+        xx += sp_ + pier
     S.mat[arch_m] = -1
     S.outline(lit_step=None)
     return S, arch_m
 
 
 def scene(night=False, phase=0.0, t=0.0, cache_dir=None):
-    """the frame: the far bank behind the line (grass, pines and the russet oaks), the line on the viaduct over the gorge,
-    the valley far below in its haze, the bank at the left with the player by a mile post"""
+    """the frame, cropped to the train: the far bank behind the line (grass in soft patches, no speckle; a few pines and
+    russet oaks set back so the train holds the frame), the line on the viaduct over the gorge, the valley far below in
+    stepped bands of haze, the bank at the left (its rock in facets) with the player by a mile post"""
     import nature2x as N
     import pcsprites as SP
-    W, H = 3720, 1060
-    RAILY = 430
+    from scipy.spatial import cKDTree
+    W, H = 3720, 700
+    RAILY = 360
     img = np.zeros((H, W, 3), np.float32)
     ys, xs = np.mgrid[0:H, 0:W].astype(np.float32)
-    # the valley below (the rim postcard's own drawing) under its haze
     cdir = cache_dir or os.path.join(t0.OUT, 'cache')
     f = os.path.join(cdir, 'far_valley_full.npy')
     if os.path.exists(f):
@@ -304,46 +388,60 @@ def scene(night=False, phase=0.0, t=0.0, cache_dir=None):
         fv = fv / 255 if fv.max() > 1.5 else fv
         os.makedirs(cdir, exist_ok=True)
         np.save(f, fv)
-    # far below: the valley at the rim postcard's own scale and smaller (the gorge is deep), tiled with a mirror
+    # far below: the valley at the rim postcard's own drawing, small (the gorge is deep), under stepped bands of haze
     fvi = Image.fromarray((np.clip(fv, 0, 1) * 255).astype(np.uint8)).resize((1536, 384), Image.BOX)
     fvv = np.asarray(fvi).astype(np.float32) / 255
     tile = np.concatenate([fvv, fvv[:, ::-1], fvv, fvv[:, ::-1]], axis=1)[:, :W]
-    vt = RAILY + 300
+    vt = RAILY + 230
     hh = min(H - vt, tile.shape[0])
     img[vt:vt + hh] = tile[:hh]
-    hz = np.clip(1 - (ys - vt) / 600, 0, 1) ** 1.1 * .55 + .25
-    img = np.where((ys >= vt)[..., None], img * (1 - hz[..., None]) + np.array([.66, .72, .82]) * hz[..., None], img)
-    gz = (ys > RAILY) & (ys < vt)                               # the gorge's depth above the valley floor: haze
-    gk = np.clip((ys - RAILY) / (vt - RAILY), 0, 1)[..., None]
-    img = np.where(gz[..., None], np.array([.16, .18, .22]) * (1 - gk) + np.array([.62, .68, .78]) * gk, img)
-    # the far bank behind the line: grass falling to the rim, its trees
-    import ground2x as G
+    gk = np.clip((ys - RAILY) / (vt + 80 - RAILY), 0, 1)
+    band = np.floor(gk * 4) / 4                                        # flat stepped bands, never a smooth ramp
+    hazec = np.array([.62, .68, .78])
+    deepc = np.array([.16, .18, .22])
+    gcol = deepc * (1 - band[..., None]) + hazec * band[..., None]
+    img = np.where(((ys > RAILY) & (ys < vt))[..., None], gcol, img)
+    hz = np.where(ys >= vt, .55 - .1 * np.floor(np.clip((ys - vt) / 40, 0, 3)), 0)[..., None]
+    img = np.where((ys >= vt)[..., None], img * (1 - hz) + hazec * hz, img)
+    # the far bank behind the line: grass in soft patches (no single-pixel speckle), a few blade tufts
     bank = ys < RAILY - 6
     gr = np.array([hx(c) for c in ['#141e18', '#2a3c2c', '#344834', '#384c36', '#3e523a', '#5a6c4c']], np.float32) / 255
-    n_ = vnoise(W, H, 90, 11, wrap=False)
-    gi = np.clip((2 + (n_ > .55) + (n_ > .75) - (n_ < .3)).astype(int), 1, 5)
+    n_ = nd.gaussian_filter(vnoise(W, H, 120, 11, wrap=False), 2)
+    gi = np.clip((2 + (n_ > .56) + (n_ > .74) - (n_ < .3)).astype(int), 1, 5)
     img = np.where(bank[..., None], gr[gi], img)
-    tufts = bank & (hash2((xs // 3).astype(int), (ys // 4).astype(int), 4) > .93)
-    img = np.where(tufts[..., None], gr[5] * 1.05, img)
     card = P.Card(W, H)
-    for (px_, py_) in poisson(W, 300, 150, seed=21):
-        if py_ < 250:
-            kind = 'pine' if hash2(int(px_), int(py_), 3) < .65 else 'russet'
-            if kind == 'pine':
-                S_, meta = N.pine(seed=int(px_ * 7 + py_) % 997 + 11)
-            else:
-                S_, meta = N.oak_variant('russet', seed=int(px_) % 5)
-            card.add(S_, meta, px_, py_ + 60, 'tree')
-    # the bank at the left: the line comes off it onto the viaduct; a mile post; the player
-    left = (xs < 330) & (ys >= RAILY - 6) & (ys < RAILY + 120 + 30 * np.sin(xs * .02))
-    img = np.where(left[..., None], gr[np.clip(gi + 0, 1, 5)], img)
-    face = (xs < 330) & (ys >= RAILY + 120 + 30 * np.sin(xs * .02)) & (ys < RAILY + 520)
-    cl = np.array(RAMPS['cliff'] if 'cliff' in RAMPS else RAMPS['stone'], np.float32) / 255
-    fct = nd.gaussian_filter(hash2((xs // 10).astype(int), (ys // 16).astype(int), 21).astype(np.float32), 1.2)
-    rock = cl[np.clip((3 + (fct > .6) - (fct < .25)).astype(int), 0, 5)]
-    fadek = np.clip((ys - RAILY - 150) / 260, 0, 1)[..., None]
-    rock = rock * (1 - fadek) + np.array([.62, .68, .78]) * fadek
-    img = np.where(face[..., None], rock, img)
+    for (px_, py_) in poisson(W, 120, 260, seed=21):
+        if abs(px_ - 2100) < 200:
+            continue
+        kind = 'pine' if hash2(int(px_), int(py_), 3) < .7 else 'russet'
+        if kind == 'pine':
+            S_, meta = N.pine(seed=int(px_ * 7 + py_) % 997 + 11)
+        else:
+            S_, meta = N.oak_variant('russet', seed=int(px_) % 5)
+        card.add(S_, meta, px_, py_ + 40, 'tree')
+    for (px_, py_) in poisson(W, RAILY - 150, 90, seed=31):            # blade tufts: small strokes, not specks
+        X, Y = int(px_), int(py_ + 140)
+        for k in range(5):
+            hb = 3 + (k % 3)
+            img[max(0, Y - hb):Y, min(W - 1, X + k - 2)] = gr[5] if k % 2 else gr[4]
+    # the bank at the left: grass to a lip, then the rock in facets falling into the haze
+    lipy = RAILY + 110 + 20 * np.sin(xs * .02)
+    left = (xs < 330) & (ys >= RAILY - 6) & (ys < lipy)
+    img = np.where(left[..., None], gr[np.clip(gi, 2, 4)], img)
+    face = (xs < 330) & (ys >= lipy)
+    pts = np.array(poisson(330, H, 34, seed=5))
+    tree = cKDTree(pts)
+    _, cell = tree.query(np.stack([xs[:, :330].ravel(), ys[:, :330].ravel()], 1))
+    cell = cell.reshape(H, 330)
+    d2 = tree.query(np.stack([xs[:, :330].ravel(), ys[:, :330].ravel()], 1), k=2)[0]
+    edge = ((d2[:, 1] - d2[:, 0]).reshape(H, 330) < 1.4) & (hash2(cell, np.full_like(cell, 2), 9) > .35)
+    cl = np.array(RAMPS['cliff'], np.float32) / 255
+    ctone = np.clip((2 + (hash2(cell, np.zeros_like(cell), 7) > .55) + (hash2(cell, np.ones_like(cell), 8) > .8)), 1, 5).astype(int)
+    rock = cl[np.where(edge, 1, ctone)]
+    fadek = np.floor(np.clip((ys[:, :330] - lipy[:, :330]) / 200, 0, 1) * 3)[..., None] / 3
+    rock = rock * (1 - fadek * .8) + hazec * fadek * .8
+    sub = img[:, :330]
+    img[:, :330] = np.where(face[:, :330, None], rock, sub)
     base = card.compose((np.clip(img, 0, 1) * 255).astype(np.uint8))
     out = base
     # the viaduct
@@ -360,7 +458,6 @@ def scene(night=False, phase=0.0, t=0.0, cache_dir=None):
     for ry in (RAILY - 4, RAILY + 6):
         out = np.where(((ys >= ry) & (ys < ry + 2))[..., None], np.array([.5, .5, .54]), out)
     # the train
-    tr = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).convert('RGBA')
     ex = 420
     E, emeta, fire, hl, stk = engine(night, phase)
     Tn, tmeta = tender(night, phase)
@@ -371,40 +468,57 @@ def scene(night=False, phase=0.0, t=0.0, cache_dir=None):
     C1, c1meta = carriage(mail, night, lit_x=(1040,) if night else (), phase=phase)
     C2, c2meta = carriage(sl3, night, lit_x=(128 + 96 * 4 + 48,) if night else (), phase=phase)
     parts = [(E, emeta, ex), (Tn, tmeta, ex + 580), (C1, c1meta, ex + 580 + 372), (C2, c2meta, ex + 580 + 372 + C1.w)]
+    # the train's shadow on the deck and the parapet below it (the light from the upper left)
+    trx0, trx1 = ex + 30, ex + 580 + 372 + C1.w + C2.w - 10
+    shd = (xs >= trx0 + 10) & (xs < trx1 + 10) & (ys >= RAILY + 4) & (ys < RAILY + 30)
+    out = np.where(shd[..., None], out * np.where((ys < RAILY + 14)[..., None], .45, .7), out)
+    tr = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).convert('RGBA')
     for (S_, meta, px_) in parts:
         im = S_.image()
         tr.alpha_composite(im, (int(px_), int(RAILY + 4 - meta[3])))
     person = Image.open(os.path.join(t0.i0.STYLE2, 'm_tee_swept_idle_E.png')).convert('RGBA')
+    tr.alpha_composite(Image.fromarray(soft_ellipse(40, 12, 20, 6, 15, 4, a=.5), 'RGBA'), (150 - 20, RAILY + 64))
     tr.alpha_composite(person, (150 - 48, RAILY + 70 - 121))
-    S_, meta = SP.post_sprite(3, h=46) if hasattr(SP, 'post_sprite') else (None, None)
-    if S_ is not None:
-        tr.alpha_composite(S_.image(), (230 - meta[2], RAILY + 66 - meta[3]))
+    S_, meta = SP.post_sprite(3, h=46)
+    tr.alpha_composite(S_.image(), (230 - meta[2], RAILY + 66 - meta[3]))
     out = np.asarray(tr.convert('RGB')).astype(np.float32) / 255
     fire_xy = (ex + fire[0], RAILY + 4 - emeta[3] + fire[1])
     hl_xy = (ex + hl[0], RAILY + 4 - emeta[3] + hl[1])
     stk_xy = (ex + stk[0], RAILY + 4 - emeta[3] + stk[1])
     if not night:
         out = P.split_grade(out, (276, 246, 200), (168, 170, 204), .1, .6) * 1.05
-        sm = P.smoke(W, H, stk_xy[0], stk_xy[1], n=18, seed=5, t=t, col=(232, 228, 224), rise=220, drift=560)
-        out = P.over(out, sm)
-        mist = P.mist_layer(W, H, [((ys > RAILY + 420), (226, 230, 238), .5)], seed=4, t=t)
+        out = smoke_column(out, stk_xy[0], stk_xy[1], n=16, seed=5, t=t, scale=1.5, drift=1.0)
+        mist = P.mist_layer(W, H, [((ys > RAILY + 300), (226, 230, 238), .5)], seed=4, t=t)
         out = P.over(out, mist)
     else:
         import w0
         a8 = (np.clip(out, 0, 1) * 255).astype(np.uint8)
         out = out * np.array([.2, .22, .34], np.float32) + w0.moon_wash(a8)          # W0's night: dark ambient + moon
-        sm = P.smoke(W, H, stk_xy[0], stk_xy[1], n=18, seed=5, t=t, col=(96, 90, 98), rise=220, drift=560)
-        out = P.over(out, sm)
-        # the fire lights the steam and the ground under the cab; the headlamp throws its beam ahead
+        # the smoke lit from below by the firebox, then the fire's glow under the cab and the headlamp's beam ahead
+        out = smoke_column(out, stk_xy[0], stk_xy[1], n=16, seed=5, t=t, scale=1.5, drift=1.0,
+                           col_lit=(.36, .34, .4), col_mid=(.24, .23, .28), col_sh=(.5, .3, .18), alpha=.85)
         fx, fy = fire_xy
         d = np.hypot((xs - fx) / 90, (ys - fy) / 40)
-        k = np.clip(1 - d, 0, 1) ** 1.5 * 1.2
+        k = np.floor(np.clip(1 - d, 0, 1) * 3) / 3 * 1.1                # stepped, not a smooth glow
         out = out + k[..., None] * np.array([1.0, .5, .18]) * (out + .12)
         hx_, hy_ = hl_xy
         ahead = (xs < hx_) & (np.abs(ys - hy_ - (hx_ - xs) * .18) < 6 + (hx_ - xs) * .2)
-        kb = ahead * np.clip(1 - (hx_ - xs) / 420, 0, 1) * .35
-        kb = nd.gaussian_filter(kb.astype(np.float32), 3)
+        kb = ahead * np.floor(np.clip(1 - (hx_ - xs) / 420, 0, 1) * 3) / 3 * .35
         out = out + kb[..., None] * np.array([1.0, .9, .7])
-        mist = P.mist_layer(W, H, [((ys > RAILY + 420), (120, 130, 160), .45)], seed=4, t=t)
+        mist = P.mist_layer(W, H, [((ys > RAILY + 300), (120, 130, 160), .45)], seed=4, t=t)
         out = P.over(out, mist)
-    return np.clip(out, 0, 1)
+    return dechecker(np.clip(out, 0, 1))
+
+
+def dechecker(img):
+    """no dither (STANDARD 12.5): any 3 x 3 two-colour checkerboard left by a kit sprite has its centre filled flat"""
+    A8 = (img * 255).round().astype(np.int32)
+    A = A8[..., 0] * 65536 + A8[..., 1] * 256 + A8[..., 2]
+    c = A[1:-1, 1:-1]
+    corners = (A[:-2, :-2] == c) & (A[2:, 2:] == c) & (A[:-2, 2:] == c) & (A[2:, :-2] == c)
+    e = A[:-2, 1:-1]
+    edges = (A[2:, 1:-1] == e) & (A[1:-1, :-2] == e) & (A[1:-1, 2:] == e) & (e != c)
+    ys, xs = np.nonzero(corners & edges)
+    out = img.copy()
+    out[ys + 1, xs + 1] = img[ys, xs + 1]
+    return out

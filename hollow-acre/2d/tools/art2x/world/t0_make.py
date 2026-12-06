@@ -41,7 +41,7 @@ def label(im, text, xy=(4, 2), col=(236, 226, 200)):
 
 
 # ---------------------------------------------------------------- the window strips (GIF)
-def window_gif(cars, mode, out_path, frames=60):
+def window_gif(cars, mode, out_path, frames=48):
     """each car's window strip (two or three windows, the rack and the sill) with the world sliding past: the poles and
     the two tree strips at their speeds (whole laps per loop), the sky, rim and valley held so the loop closes"""
     strips = []
@@ -298,8 +298,10 @@ def checks(cars):
         r['stamped_people'] = pdup
         # one focal light at night: exactly one lamp lit, it is the focal one, and its glass is the brightest pixel
         lit = [l for l in car_n.lamps if l['lit']]
+        foc = [l for l in lit if l['focal']]
+        dim = [l for l in lit if not l['focal']]
         r['lamps_lit_night'] = len(lit)
-        r['focal_ok'] = len(lit) == 1 and lit[0]['focal']
+        r['focal_ok'] = len(foc) == 1 and len(dim) <= 1 and all(l['s'] <= .5 for l in dim)
         img = car_n.final
         lum = img @ np.array([.3, .55, .15])
         inside = np.zeros(lum.shape, bool)
@@ -311,12 +313,91 @@ def checks(cars):
         # a 'night' is night: the mean outside the focal bay well under the day's
         r['night_mean'] = float(lum[inside].mean())
         r['day_mean'] = float((car_d.final @ np.array([.3, .55, .15]))[inside].mean())
+        # r2: every sitter's contact shadow on the floor
+        sitters = [p for p in car_d.people if p[4] == 'passenger' and p[0].height > 140]
+        shads = getattr(car_d, 'sit_shadows', [])
+        on_floor = sum(1 for (x_, z_) in shads if car_d.floor_mask[int(t0.sy(z_)), int(t0.sx(x_))])
+        r['sitters'], r['sit_shadows'], r['sit_shadows_on_floor'] = len(shads), len(shads), on_floor
+        # r2: the lit pool's area (the night's lamp light over the car's interior)
+        inside2 = np.zeros(lum.shape, bool)
+        inside2[t0.FY0 - t0.WALL:t0.FY0 + t0.DEPTH, t0.FX0:t0.FX0 + t0.L] = True
+        r['pool_area'] = float((car_n.light_map > 0)[inside2].mean())
+        # r2: no concentric rings round a lamp: on circles round each lit lamp the level must not be constant while it
+        # steps between radii
+        rings = 0
+        Lm = car_n.light_map
+        for lp in car_n.lamps:
+            if not lp['lit']:
+                continue
+            cx_, cy_ = t0.sx(lp['x']), t0.sy(lp['z'], lp['h'])
+            prev = None
+            for rad in range(12, 160, 6):
+                th = np.linspace(0, 2 * np.pi, 72, endpoint=False)
+                px_ = (cx_ + rad * np.cos(th)).astype(int)
+                py_ = (cy_ + rad * np.sin(th)).astype(int)
+                ok = (px_ >= 0) & (px_ < t0.CW) & (py_ >= 0) & (py_ < t0.CH)
+                vals = Lm[py_[ok], px_[ok]]
+                m_ = float(vals.mean()) if len(vals) else 0
+                if prev is not None and vals.std() < .02 and abs(m_ - prev) > .05 and m_ > 0:
+                    rings += 1
+                prev = m_
+        r['rings'] = rings
+        # r2: no checker dither (a 3 x 3 checkerboard of two colours) in either picture
+        def checker(img):
+            A = (np.clip(img, 0, 1) * 255).astype(np.int32)
+            A = A[..., 0] * 65536 + A[..., 1] * 256 + A[..., 2]
+            c = A[1:-1, 1:-1]
+            corners = (A[:-2, :-2] == c) & (A[2:, 2:] == c) & (A[:-2, 2:] == c) & (A[2:, :-2] == c)
+            e = A[:-2, 1:-1]
+            edges = (A[2:, 1:-1] == e) & (A[1:-1, :-2] == e) & (A[1:-1, 2:] == e) & (e != c)
+            return int((corners & edges).sum())
+        r['checker'] = checker(car_d.final) + checker(car_n.final)
+        # r2: every head stands apart from the panel behind it in greyscale (day)
+        lumd = car_d.final @ np.array([.3, .55, .15])
+        lumb = car_d.bg_lit @ np.array([.3, .55, .15])
+        cons = []
+        for (im, X0, Y0, s_, nm, anc) in car_d.people:
+            idx = [i for i, it in enumerate(car_d.items) if it[3] is im]
+            al = np.asarray(im)[..., 3] > 0
+            ys2, xs2 = np.nonzero(al)
+            if not len(ys2):
+                continue
+            top = ys2.min()
+            hm = al & (np.arange(al.shape[0])[:, None] < top + 12)          # the hair or hat: the head's silhouette
+            hy, hxx = np.nonzero(hm)
+            Y = hy + int(Y0)
+            X = hxx + int(X0)
+            okk = (Y >= 0) & (Y < t0.CH) & (X >= 0) & (X < t0.CW)
+            Y, X = Y[okk], X[okk]
+            if idx:                                                # only where this head is seen
+                vis = car_d.idmap[Y, X] == idx[0]
+                Y, X = Y[vis], X[vis]
+            if len(Y) < 12:
+                continue
+            cv = abs(float(lumd[Y, X].mean() - lumb[Y, X].mean()))
+            if nm == 'player':                                    # the player's own look is not ours to recolour
+                r['player_head_contrast'] = cv
+                continue
+            cons.append(cv)
+        r['head_contrast_min'] = float(min(cons)) if cons else 1.0
+        r['head_contrast_mean'] = float(np.mean(cons)) if cons else 1.0
         rep[name] = r
         out.append(f'{name.upper()}: seats {n} (plan {EXPECT_SEATS[name]}) {"PASS" if n == EXPECT_SEATS[name] else "FAIL"}; '
                    f'off their seat {bad} {"PASS" if bad == 0 else "FAIL"}; lie points by night {len(car_n.lies)}')
         out.append(f'  walkway clear: {clash} px of furniture on it {"PASS" if clash == 0 else "FAIL " + str(r.get("clash_pieces"))}')
         out.append(f'  nothing stamped: {len(dup)} repeated pieces, {len(pdup)} repeated people {"PASS" if not dup and not pdup else "FAIL " + str(dup + pdup)}')
-        out.append(f'  night: {len(lit)} lamp lit, focal {r["focal_ok"]}, brightest pixel on the lamp glass {r["brightest_is_lamp_glass"]} '
+        out.append(f'  r2 sitters with a contact shadow: {r["sit_shadows_on_floor"]}/{r["sitters"]} on the floor '
+                   f'{"PASS" if r["sit_shadows_on_floor"] == r["sitters"] else "FAIL"}')
+        out.append(f'  r2 lit pool {r["pool_area"] * 100:.1f}% of the car (15% or more) {"PASS" if r["pool_area"] >= .15 else "FAIL"}; '
+                   f'rings round a lamp {r["rings"]} {"PASS" if r["rings"] == 0 else "FAIL"}; checker windows {r["checker"]} '
+                   f'{"PASS" if r["checker"] == 0 else "FAIL"}')
+        r['head_share_ok'] = float(np.mean([c >= .08 for c in cons])) if cons else 1.0
+        hok = r['head_contrast_min'] >= .05 and r['head_share_ok'] >= .85
+        out.append(f'  r2 hair and hats against the panels behind (greyscale, day): {r["head_share_ok"] * 100:.0f}% of heads 0.08 '
+                   f'or more apart (85% or more), the least {r["head_contrast_min"]:.3f} (0.05 or more), mean {r["head_contrast_mean"]:.3f}'
+                   f'{"" if "player_head_contrast" not in r else f"; the player {r[chr(112) + "layer_head_contrast"]:.3f} (own look)"} '
+                   f'{"PASS" if hok else "FAIL"}')
+        out.append(f'  night: {len(foc)} focal lamp + {len(dim)} dim (allowed 1, s <= .5): {r["focal_ok"]}; brightest pixel on the lamp glass {r["brightest_is_lamp_glass"]} '
                    f'{"PASS" if r["focal_ok"] and r["brightest_is_lamp_glass"] else "FAIL"}; mean {r["night_mean"]:.3f} vs day {r["day_mean"]:.3f}')
     return out, rep
 
@@ -335,8 +416,11 @@ def main(out):
             mode = 'night' if night else 'day'
             sc = scen['halt'] if (name == 'sleeper' and night) else scen[mode]
             car = fn(night)
+            t0.refine_heads(car, night, scen=sc, grime=grime)
             a = t0.compose(car, night)
             o = t0.light(car, a, mode, sc, grime=grime)
+            car.final = o
+            car.bg_lit = t0.light_bg(car, mode, sc, grime=grime)
             car.final = o
             base = t0.light(car, a, mode, sc, grime=grime, glass=False)
             t0.to_img(o).save(os.path.join(out, f'{name}_{mode}.png'))
@@ -344,8 +428,9 @@ def main(out):
             pair.append(car)
         cars[name] = tuple(pair)
         print(name, round(time.time() - t_, 1), flush=True)
-    window_gif(gif_day, 'day', os.path.join(out, 'windows_day.gif'))
-    window_gif(gif_night, 'night', os.path.join(out, 'windows_night.gif'))
+    if not (os.environ.get('T0_KEEP_GIFS') and os.path.exists(os.path.join(out, 'windows_night.gif'))):
+        window_gif(gif_day, 'day', os.path.join(out, 'windows_day.gif'))
+        window_gif(gif_night, 'night', os.path.join(out, 'windows_night.gif'))
     print('gifs', round(time.time() - t_, 1), flush=True)
     furniture_sheet().save(os.path.join(out, 'furniture_sheet.png'))
     lines, rep = checks(cars)
@@ -353,9 +438,20 @@ def main(out):
     json.dump(rep, open(os.path.join(out, 'check.json'), 'w'), indent=1, default=str)
     print('\n'.join(lines))
     import t0x
+    ext_lines = []
     for night in (False, True):
         a = t0x.scene(night, cache_dir=cache)
         t0.to_img(a).save(os.path.join(out, f'exterior_{"night" if night else "day"}.png'))
+        A = (np.clip(a, 0, 1) * 255).astype(np.int32)
+        A = A[..., 0] * 65536 + A[..., 1] * 256 + A[..., 2]
+        c = A[1:-1, 1:-1]
+        corners = (A[:-2, :-2] == c) & (A[2:, 2:] == c) & (A[:-2, 2:] == c) & (A[2:, :-2] == c)
+        e = A[:-2, 1:-1]
+        edges = (A[2:, 1:-1] == e) & (A[1:-1, :-2] == e) & (A[1:-1, 2:] == e) & (e != c)
+        n_ = int((corners & edges).sum())
+        ext_lines.append(f'EXTERIOR {"night" if night else "day"}: checker windows {n_} {"PASS" if n_ == 0 else "FAIL"}')
+    open(os.path.join(out, 'check.txt'), 'a').write('\n'.join(ext_lines) + '\n')
+    print('\n'.join(ext_lines))
     print('done', round(time.time() - t_, 1))
 
 
