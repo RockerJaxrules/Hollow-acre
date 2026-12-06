@@ -60,8 +60,8 @@ R = {
     'glow': ['#3a1806', '#7a3a10', '#c07028', '#eeb050', '#fcd888', '#fcecb0'],
     'stick': ['#120c08', '#261a12', '#3a2a1c', '#4e3a26', '#664e34', '#806646'],
     'bone': ['#16141a', '#3e3a44', '#6a6470', '#948c98', '#b8b0b8', '#d8d0d4'],
-    'gskin': ['#1a1418', '#3a2e34', '#5e4c52', '#8a7476', '#b09896', '#d0bcb0'],
-    'gshirt': ['#0c0c12', '#1e1c28', '#2e2a3a', '#433d55', '#574a68', '#706488'],
+    'gskin': ['#14130f', '#2e2b24', '#4c473c', '#6e6857', '#938b75', '#b5ad95'],      # sallow, dead grey (r2b: its own)
+    'gshirt': ['#08090b', '#14161a', '#202429', '#2e343a', '#40484f', '#576169'],     # black slate, never the Hollow's violet
     'gtrous': ['#0c0a0a', '#1e1816', '#2e2624', '#3b3230', '#4e4440', '#665a52'],
     'blood': ['#1a0406', '#3c0a10', '#5e0c1a', '#8a1820', '#c63d33', '#e8665a'],          # today's ghoul's reds (full gore)
     'stain': ['#0c0406', '#22080c', '#360c12', '#4a1018', '#5e141c', '#702024'],
@@ -379,6 +379,8 @@ def quad(sp, facing='E', t=0.0, clip='walk', pose='stand', seed=0):
             muz = ellipse(x, y, mz_x, mz_y, hrx * .7, hry * .62)
             face, _ = tube_mask(S, [(hcx, hcy), (mz_x, mz_y)], hry * 1.6, hry * 1.2)
             headm = cran | muz | face
+            if jersey:          # the Jersey's DISHED face: the bridge dips between the brow and the muzzle
+                headm &= ~ellipse(x, y, (hcx + mz_x) / 2 + d * hrx * .1, hcy - hry * 1.02, hrx * .42, hry * .42)
         else:
             mz_x, mz_y = hcx + d * hrx * .85, hcy + hry * (.4 if pose != 'graze' else .62)
             muz = ellipse(x, y, mz_x, mz_y, sp['muzzle'][0], sp['muzzle'][1])
@@ -389,10 +391,15 @@ def quad(sp, facing='E', t=0.0, clip='walk', pose='stand', seed=0):
                 pz = (vnoise(sp['W'], sp['H'], 7, seed + 11, wrap=False) > .62) & cran
                 S.put(pz, patch, 3)
             tip = muz & (((x - mz_x) * d) > -hrx * .15)
-            if jersey:                                  # the black nose at the tip, and the pale ring of hair behind it
-                dx_ = (x - mz_x) * d
-                S.put(muz & (dx_ > -hrx * .05) & (dx_ <= hrx * .2), 'cream', 4)
-                S.put(muz & (dx_ > hrx * .2), 'hoof', np.where(y < mz_y - hry * .15, 4, 3))
+            if jersey:
+                # a Jersey's face: a dark, rounded muzzle with a soft pale ring of hair wrapping round it (above it and
+                # under the chin: a crescent, never a stroke), and a darker shading round its big dark eyes
+                mzc = (mz_x + d * hrx * .28, mz_y + hry * .05)
+                dark_m = ellipse(x, y, mzc[0], mzc[1], hrx * .52, hry * .5) & headm
+                ring = ellipse(x, y, mzc[0] - d * hrx * .06, mzc[1], hrx * .66, hry * .7) & ~dark_m & headm & (((x - mzc[0]) * d) > -hrx * .55)
+                S.put(ring, 'cream', np.where(y < mzc[1] - hry * .1, 3, 2))           # soft: a value step, not a stroke
+                S.put(dark_m, 'jerseyd', np.where(y < mzc[1] - hry * .15, 3, 1))
+                S.put(ellipse(x, y, hcx + d * hrx * .15, hcy - hry * .25, 4.2, 3.6) & headm, 'jerseyd', 3)
             else:
                 part(S, tip, sp['snout'], np.where(y < mz_y - 1, 4, 3))
             S.put(ellipse(x, y, mz_x + d * hrx * .5, mz_y - .5, 1.3, 1.5), 'hoof', 1)
@@ -405,7 +412,7 @@ def quad(sp, facing='E', t=0.0, clip='walk', pose='stand', seed=0):
             S.put(ellipse(x, y, mz_x + d * sp['muzzle'][0] * .7, mz_y - .5, 2.0, 1.6), 'hoof', 1)
             S.put(ellipse(x, y, hcx + d * hrx * .1, hcy + hry * .55, 3, 2) & headm, 'cream', 4)      # the pale throat
         ex_, ey_ = hcx + d * hrx * (.15 if kind == 'cow' else .25), hcy - hry * .25
-        eye(ex_, ey_, d, shut=(lie and kind == 'dog'), droop=(kind == 'dog'), big=(kind == 'deer'))
+        eye(ex_, ey_, d, shut=(lie and kind == 'dog'), droop=(kind == 'dog'), big=(kind == 'deer' or jersey))
         outside = ~headm
         for far_ in (True, False):
             sgn = -1 if far_ else 1
@@ -556,15 +563,22 @@ def quad(sp, facing='E', t=0.0, clip='walk', pose='stand', seed=0):
             if patch:
                 S.put((vnoise(sp['W'], sp['H'], 7, seed + 13, wrap=False) > .62) & cran, patch, 3)
             tip = muz & (y > mz_y - hry * .15)
-            if jersey:                                  # a pale band of hair over a broad black nose
-                S.put(muz & (y > mz_y - hry * .5) & (y <= mz_y - hry * .2), 'cream', 4)
-                S.put(muz & (y > mz_y - hry * .2), 'hoof', np.where(y < mz_y + hry * .05, 4, 3))
+            if jersey:
+                # a Jersey's face, from the front: the dished brow paler down its middle, darker round the big eyes; a
+                # dark rounded muzzle with the pale ring arching over and round it (never a bar)
+                S.put(headm & (np.abs(x - hx_) < hrx * .28) & (y > hcy - hry * .7) & (y < mz_y - hry * .6), coat, 4)
+                dark_m = ellipse(x, y, hx_, mz_y + hry * .12, hrx * .6, hry * .42) & headm
+                ring = ellipse(x, y, hx_, mz_y - hry * .02, hrx * .8, hry * .62) & ~dark_m & headm
+                S.put(ring, 'cream', np.where(y < mz_y, 4, 3))
+                S.put(dark_m, 'jerseyd', np.where(y < mz_y, 3, 1))
+                for sgn in (-1, 1):
+                    S.put(ellipse(x, y, hx_ + sgn * hrx * .58, hcy - hry * .3, 4.2, 3.8) & headm, 'jerseyd', 3)
             else:
                 part(S, tip, sp['snout'], np.where(y < mz_y + 1, 4, 3))
             for sx_ in (-hrx * .3, hrx * .3):
                 S.put(ellipse(x, y, hx_ + sx_, mz_y + hry * .15, 1.2, 1.4), 'hoof', 1)
             for sgn in (-1, 1):
-                eye(hx_ + sgn * hrx * .58, hcy - hry * .35, sgn)
+                eye(hx_ + sgn * hrx * .58, hcy - hry * .35, sgn, big=jersey)
         elif kind == 'dog':
             part(S, muz, 'doggrey', np.where(y < mz_y, 4, 3))
             S.put(ellipse(x, y, hx_, mz_y - 1.5, 2.4, 1.8), 'hoof', 1)
@@ -649,9 +663,16 @@ def hen(facing='E', t=0.0, clip='walk', seed=0, peck=False):
             limb(S, [(AX - d * 6, by - 2), (AX - d * (6 + math.cos(a_) * ln * .5), by - 2 + math.sin(a_) * ln * .9)], 5, 2.5, coat, dark=1)
         body = ellipse(x, y, AX, by, 10, 8)
         vol(S, body, AX, by, 10, 8, coat, .16)
+        # the folded wing: one mass with a lit shoulder, and the primaries fanned at its back end as separate tips
+        # (r2b: never parallel stripes along it)
+        for k in range(3):
+            a_ = -d * (.15 + k * .28)
+            tx, ty = AX - d * 7.5, by + 2.6 + k * .5
+            tip = poly(x, y, [(tx + d * 3, ty - 1.6), (tx - d * 4.2 * math.cos(a_), ty + 4.2 * math.sin(abs(a_)) * .6 + k * .4), (tx + d * 3, ty + 1.4)])
+            part(S, tip, coat, 2)
         wing = ellipse(x, y, AX - d * 1.5, by + 1, 6.5, 4.5, rot=-d * .25)
-        part(S, wing, coat, np.where(y > by + 3, 2, 3))
-        S.put(wing & (np.abs(y - (by + 1.5)) < .6), coat, 2)
+        part(S, wing, coat, 3)
+        S.put(wing & ellipse(x, y, AX - d * .2, by - .6, 4.6, 2.4, rot=-d * .25), coat, 4)
         # the head: on a short neck, the bob
         hx_, hy_ = AX + d * 7 + d * hoff, by - 8 + bob * .5
         if peck:
@@ -674,21 +695,27 @@ def hen(facing='E', t=0.0, clip='walk', seed=0, peck=False):
             lx = cx + (k - .5) * 6
             limb(S, [(lx, by + 5), (lx, AY - 1 - lift * 3)], 2.2, 1.6, 'beak')
             limb(S, [(lx - 2, AY - lift * 3), (lx + 2, AY - lift * 3)], 1.4, 1.2, 'beak')
-        if not front:
-            for (dx_, ln) in ((-3, 10), (0, 12), (3, 10)):
-                limb(S, [(cx + dx_ * .5, by - 1), (cx + dx_, by - ln)], 5, 3, coat, dark=1)
-        body = ellipse(x, y, cx, by, 9, 8.5)
-        vol(S, body, cx, by, 9, 8.5, coat, .16)
-        hy_ = by - 8 + (hoff * .3 if walking else 0)
-        head = ellipse(x, y, cx, hy_, 4.6, 4.4)
+        # r2b: never a ball on a ball. The body is a pear, broad and low at the hips; the neck's hackles run up into the
+        # head in one shape; the wings fold at the sides; from behind the tail fans up as the nearest thing
+        hy_ = by - 9.5 + (hoff * .3 if walking else 0)
+        body = ellipse(x, y, cx, by + 1, 9.5, 7.8) | ellipse(x, y, cx, by - 4, 6.8, 6)
+        neck = poly(x, y, [(cx - 6, by - 3), (cx + 6, by - 3), (cx + 3.6, hy_ + 1), (cx - 3.6, hy_ + 1)])
+        vol(S, body | neck, cx, by - 2, 9.5, 11, coat, .16)
+        for sgn in (-1, 1):                                    # the folded wings on the sides
+            part(S, ellipse(x, y, cx + sgn * 7.2, by + 1.5, 3.2, 5.6, rot=sgn * .2), coat, 3 if sgn < 0 else 2)
+        head = ellipse(x, y, cx, hy_, 4.4, 4.2)
         for k in range(3):
-            part(S, ellipse(x, y, cx - 1.8 + k * 1.8, hy_ - 4.6 - (k == 1) * .6, 1.3, 2.0), 'comb', 4)
-        vol(S, head, cx, hy_, 4.6, 4.4, coat, .18)
+            part(S, ellipse(x, y, cx - 1.8 + k * 1.8, hy_ - 4.4 - (k == 1) * .6, 1.3, 2.0), 'comb', 4)
+        vol(S, head, cx, hy_, 4.4, 4.2, coat, .18)
         if front:
             part(S, poly(x, y, [(cx - 1.8, hy_ + .5), (cx + 1.8, hy_ + .5), (cx, hy_ + 4)]), 'beak', 4)
             part(S, ellipse(x, y, cx, hy_ + 4.8, 1.3, 1.8), 'comb', 3)
-            for ex_ in (-2.3, 2.3):
-                S.put(ellipse(x, y, cx + ex_, hy_ - .8, .9, 1.0), 'eye', 1)
+            for ex_ in (-2.4, 2.4):
+                S.put(ellipse(x, y, cx + ex_, hy_ - .8, 1.0, 1.1), 'eye', 1)
+        else:
+            for k, (a_, ln) in enumerate(((-.62, 10), (-.3, 12.5), (0, 13.5), (.3, 12.5), (.62, 10))):   # the tail, fanned up
+                tip = (cx + math.sin(a_) * ln, by + 3 - math.cos(a_) * ln)
+                limb(S, [(cx + a_ * 2, by + 3), ((cx + tip[0]) / 2, (by + 3 + tip[1]) / 2 - 1), tip], [4.2, 4.6, 2.2], None, coat, dark=1 if k in (0, 4) else 0)
     return finish(S)
 
 
@@ -783,15 +810,20 @@ def crow(pose='perch', t=0.0, facing='E', seed=0):
             tipx = AX - d * 3
             tipy = cy + sgn * span * math.cos(a) - span * math.sin(a) * .65
             wrx, wry = AX + d * 4, cy + sgn * span * .48 * math.cos(a) - span * .48 * math.sin(a) * .65
-            inner = poly(x, y, [(AX + d * 4, cy + sgn * 2), (wrx, wry), (tipx + d * 2, tipy), (AX - d * 6, (wry + tipy) / 2), (AX - d * 8, cy + sgn * 2.5)])
+            # r2b: a BROAD blade, the arm a wide plank of secondaries (its trailing edge scalloped), the hand fingered
+            hb = tipy - sgn * 6 * math.cos(a)                                  # where the hand's fingers begin
+            inner = poly(x, y, [(AX + d * 5, cy + sgn * 2), (wrx + d * 2, wry), (AX + d * 4, hb), (AX - d * 9, hb + sgn * .5),
+                                (AX - d * 11, wry), (AX - d * 10, cy + sgn * 3)])
+            for k in range(3):                           # the secondaries' scalloped trailing edge
+                sy = cy + sgn * 3 + (wry - cy - sgn * 3) * (k + .5) / 3
+                inner |= ellipse(x, y, AX - d * 11, sy, 2.2, abs(wry - cy) / 6 + .8)
             st_w = 2 if far_ else 3
             part(S, inner, fl, st_w)
-            for f_ in range(5):                          # the fingered primaries, fanned
-                fa = (f_ - 2) * .16
-                fx2 = tipx - d * (f_ * 2.2) + d * 1
-                fy2 = tipy + (wry - tipy) * f_ * .09 + sgn * fa * 3
-                limb(S, [(wrx - d * 2, wry + (tipy - wry) * .35), (fx2, fy2)], 2.8, 1.4, fl, dark=1 if far_ else 0)
-            lead = (np.abs((x - wrx) * (tipy - wry) - (y - wry) * (tipx - wrx)) / max(math.hypot(tipx - wrx, tipy - wry), 1) < .8) & inner
+            for f_ in range(5):                          # the primaries spread like fingers, the leading one longest
+                fx0 = AX + d * (3 - f_ * 2.7)
+                ln_ = (tipy - hb) * (1.15 - f_ * .1)
+                limb(S, [(fx0, hb - sgn * 1), (fx0 + d * (1.2 - f_ * .5), hb + ln_)], [3.2, 1.6], None, fl, dark=1 if far_ else 0)
+            lead = inner & (((x - (AX + d * 5)) * d) > -2.2) & (((y - cy) * sgn) > 1)
             S.put(lead, fl, st_w + 1)                    # the leading edge catches the light
         body = ellipse(x, y, AX, cy, 10.5, 4.3)
         vol(S, body, AX, cy, 10.5, 4.3, fl, .2)
@@ -989,8 +1021,13 @@ def pumpkin_head(S, cx, cy, rx, ry, facing, night, seed=0, tilt=0.0):
     up at its ends, with teeth hanging into it. The cut's thickness shows on its lower right. N: the back and the stem"""
     x, y = S.grid()
     head = ellipse(x, y, cx, cy, rx, ry)
-    n, _ = ell_normal(x, y, cx - rx * .15, cy - ry * .2, rx * 1.1, ry * 1.1)
-    st = np.clip(step_of(bright(n) + .1), 1, 5)
+    # TODAY's values (A0 r2b): a brown-orange rind in masses: base step 2, a lit shape (3) at the upper left, one small
+    # highlight (4: #b06a34, value .69, never over .70), a shade crescent (1) on the lower right. The carved cuts are
+    # the brightest thing on it.
+    st = np.full(head.shape, 2, np.int8)
+    st[ellipse(x, y, cx - rx * .3, cy - ry * .3, rx * .55, ry * .45)] = 3
+    st[ellipse(x, y, cx - rx * .45, cy - ry * .48, rx * .18, ry * .12)] = 4
+    st[~ellipse(x, y, cx - rx * .15, cy - ry * .15, rx * .9, ry * .82) & (((x - cx) * .5 + (y - cy)) > -ry * .2)] = 1
     mot = vnoise(S.w, S.h, 5, seed + 31, wrap=False)                 # an old, mottled rind (blotches, never a dither)
     st = np.where((mot > .68) & (st > 1), st - 1, st)
     part(S, head, 'hpump', st)
@@ -1030,7 +1067,7 @@ def pumpkin_head(S, cx, cy, rx, ry, facing, night, seed=0, tilt=0.0):
         allf |= fm & head
     # the candle shows through the thin rind round the cuts: a warm halo below and beside them
     halo = nd.binary_dilation(allf, iterations=3) & ~allf & head & (y > cy - ry * .4)
-    S.st[halo] = np.minimum(5, np.maximum(S.st[halo], 3) + (1 if night else 0))
+    S.st[halo] = np.maximum(S.st[halo], 4 if night else 3)            # the candle through the rind, never over step 4
     for fm in faces:
         fm &= head
         core = nd.binary_erosion(fm)
@@ -1057,7 +1094,7 @@ def hollow(facing='S', t=0.0, clip='idle', night=False, seed=0):
     shadow(S, AX + 4, AY + 1, 36, 6, a=.5)
     side = facing in ('E', 'W')
     d = 1 if facing in ('E', 'S') else -1
-    rng = np.random.RandomState(seed + 5)
+    rng = np.random.RandomState(seed + (5 if facing != 'N' else 16))       # from behind, its own rags
     coat_l = shifted_ramp('hcoat', 3, hue=3, val=.03, sat=.03)
     cxo = AX + sway
     neck_y = 128 + bob                  # where the shroud hangs from the stick neck
@@ -1113,7 +1150,7 @@ def hollow(facing='S', t=0.0, clip='idle', night=False, seed=0):
             tongues |= poly(x, y, [(cuff[0] + dx_ - 4, cuff[1] - 2), (cuff[0] + dx_ + 4, cuff[1] - 2), (cuff[0] + dx_ + sgn * 1, cuff[1] + ln + 2 * math.sin(ph + j))])
         sl = sleeve | tongues
         xn_ = (x - mid_[0]) * (1 if not side else 1)
-        st_ = np.where(xn_ < -4, 4, np.where(xn_ > 5, 2, 3)) - dark
+        st_ = np.where(xn_ < -4, 3, np.where(xn_ > 4, 1, 2)) - dark
         part(S, sl, coat_l, np.clip(st_, 1, 5))
         # the claws: four long pale fingers, curled a little, the knuckles lit
         part(S, ellipse(x, y, hd[0], hd[1] + 1, 5.5, 5), 'bone', 3 - dark)
@@ -1161,22 +1198,35 @@ def hollow(facing='S', t=0.0, clip='idle', night=False, seed=0):
         hem_m |= sel & (y > hem_y) & (y <= hem_y + 2 + ln * prof ** 1.6 + wig * prof)      # a broad rag to a ragged point
     shroud = (body & (y <= hem_y)) | (hem_m & (np.abs(xl) <= hw + 2))
     # soft curved folds: darker tapering shapes that rise from the notches of the hem to varied heights, bowing with the lag
-    st = np.full(shroud.shape, 3, np.int8)
-    st[xsn < -.62] = 4
-    st[(xsn < -.82) & (yy > 20)] = 5
-    st[xsn > .55] = 2
-    for i, (fx_, top_) in enumerate(((-.45, .35), (-.08, .55), (.3, .2), (.62, .5), (-.7, .7))):
+    # TODAY's values (A0 r2b): near-black indigo (base step 2, #221e29), the shade side 1; violet ONLY on the lit rim
+    st = np.full(shroud.shape, 2, np.int8)
+    st[xsn < -.3] = 3
+    st[xsn > .45] = 1
+    rim_ = shroud & ~nd.binary_erosion(shroud, iterations=2) & (xsn < -.5) & (yy > 6)
+    back = facing == 'N'
+    folds = ((-.45, .35), (-.08, .55), (.3, .2), (.62, .5), (-.7, .7)) if not back else ((-.55, .5), (-.25, .25), (.2, .4), (.5, .6), (.05, .75))
+    for i, (fx_, top_) in enumerate(folds):
         ft = np.clip((yy / (hem_y - neck_y) - top_) / (1 - top_), 0, 1)
         cxf = fx_ + .05 * math.sin(ph + i) * ft + .04 * np.sin(yy / 30 + i)
         fold = (np.abs(xsn - cxf) < .015 + .05 * ft) & (ft > 0)
-        st[fold] = np.minimum(st[fold], 2)
-        st[fold & (np.abs(xsn - cxf) < .015 + .02 * ft) & (ft > .5)] = 1
+        st[fold] = np.minimum(st[fold], 1)
+        st[fold & (np.abs(xsn - cxf) < .015 + .02 * ft) & (ft > .5)] = 0
     if facing == 'S':
-        st[(np.abs(xl - 1.5 * np.sin(yy / 40)) < .8) & (yy > 10)] = 1                  # the parting down the front
+        st[(np.abs(xl - 1.5 * np.sin(yy / 40)) < .8) & (yy > 10)] = 0                  # the parting down the front
+    if back:
+        # its own back: the stick spine presses a ridge down from the neck, and the cloth hangs off the shoulder
+        # blades in two sagging drapes toward the middle
+        sp_ = (np.abs(xl - 1.2 * np.sin(yy / 30)) < 1.2) & (yy > 6) & (yy < 104)
+        st[sp_] = 3
+        st[(np.abs(xl - 1.2 * np.sin(yy / 30) - 1.8) < .7) & (yy > 6) & (yy < 104)] = 1
+        for sgn in (-1, 1):
+            dr = np.abs((yy - 40) - .018 * (xl - sgn * 18) ** 2) < 1.0
+            st[dr & (np.abs(xl - sgn * 14) < 16) & (yy > 24)] = 1
     part(S, shroud, coat_l, st)
-    S.put(shroud & (st == 5), 'hcoatl', 5)                    # today's violet catch-light on the lit edge
+    S.put(rim_, 'hcoatl', np.where(xsn < -.85, 5, 4))          # today's violet catch-light, on the lit rim only
     # tears: a few irregular slits with the dark beyond, and one rip climbing from the hem; no round holes
-    for (tx_, ty_, ln_, ang_) in ((-.42, .62, 22, .25), (.38, .4, 14, -.3), (.1, .78, 30, .1)):
+    tears = ((-.42, .62, 22, .25), (.38, .4, 14, -.3), (.1, .78, 30, .1)) if facing != 'N' else ((.45, .66, 26, -.2), (-.2, .45, 12, .35), (-.6, .82, 20, .05), (.15, .9, 14, -.1))
+    for (tx_, ty_, ln_, ang_) in tears:
         t0 = (tx_, ty_)
         ccx = cxo + t0[0] * np.interp(t0[1] * (hem_y - neck_y), prof_y, prof_w) + lag * t0[1] ** 1.6
         ccy = neck_y + t0[1] * (hem_y - neck_y)
@@ -1185,7 +1235,7 @@ def hollow(facing='S', t=0.0, clip='idle', night=False, seed=0):
         wv = 2.0 * np.clip(1 - (v / (ln_ / 2)) ** 2, 0, 1) ** .7 * (1 + .25 * np.sin(v * .5 + tx_ * 9))
         slit = shroud & (np.abs(u) < wv) & (np.abs(v) < ln_ / 2)
         S.put(slit, coat_l, 0)
-        S.put(shroud & (np.abs(u - wv - .8) < .8) & (np.abs(v) < ln_ / 2 - 1), coat_l, 4)   # the torn edge catches the light
+        S.put(shroud & (np.abs(u - wv - .8) < .8) & (np.abs(v) < ln_ / 2 - 1), coat_l, 3)   # the torn edge catches the light
     if side:
         arm(1, False)
     else:
@@ -1195,45 +1245,59 @@ def hollow(facing='S', t=0.0, clip='idle', night=False, seed=0):
     hx_ = AX + (d * 3 if side else 0) + sway * .6
     hy_ = 54 + bob
     limb(S, [(cxo, neck_y + 8), (hx_, hy_ + 26)], [11, 10], None, 'stick')
-    part(S, poly(x, y, [(cxo - 12, neck_y), (cxo + 12, neck_y), (cxo + 9, neck_y + 8), (cxo - 9, neck_y + 8)]), coat_l, 3)  # the gathered neck of the shroud
+    if facing != 'N':                                          # the clasp gathering the shroud at the neck (front only)
+        part(S, poly(x, y, [(cxo - 12, neck_y), (cxo + 12, neck_y), (cxo + 9, neck_y + 8), (cxo - 9, neck_y + 8)]), coat_l, 2)
+    else:                                                      # from behind: the cloth bunched round the stick, creases fanning
+        for a_ in (-.9, -.35, .35, .9):
+            S.put(shroud & (np.abs((x - cxo) - a_ * (y - neck_y) * .9) < .7) & (y > neck_y + 2) & (y < neck_y + 16), coat_l, 0)
     pumpkin_head(S, hx_, hy_, 39, 29, facing, night, seed, tilt=(.25 if clip == 'idle' else 0) * math.sin(ph))
     return finish(S)
 
 
 # ================================================================ THE GHOUL (the No. 9's keeper): its locked look, at 2x
-GW, GH, GAX, GAY = 108, 128, 54, 122            # today's 54x64 cells, anchor 27,61, doubled
+GAX0, GAY0 = 54, 122                             # the rig's own space: today's 54x64 cell, anchor 27,61, doubled
+GHOUL_K = 1.3                                    # r2b: drawn 1.3x finer, a brute of TODAY's stature (1.42 of the player)
+GW, GH, GAX, GAY = 140, 166, 70, 159             # the frame it is rasterised into
 
 
 def ghoul(facing='S', t=0.0, clip='idle', seed=0, gore='low'):
     """the ghoul keeps its look: a man gone wrong, hunched, the neck long and pushed forward, the jaw hanging too low,
-    lank black hair, grey skin, a torn blue-grey shirt, dark trousers, bare feet, arms too long with long dark claws.
+    lank black hair, sallow grey skin, a torn black shirt, dark trousers, bare feet, arms too long with long claws. Its
+    own palette (r2b): black, sallow grey and red, never the Hollow's violet.
+    It THREATENS (r2b): it leans in toward you and reaches, the elbows out, the forearms raised, the hands open at chest
+    height with the claws spread and flexing; the head hangs forward, off to one side and cocked.
     Two gore levels (the owner's ruling: gore is allowed on adult creatures; the game has gore levels):
-      gore='full' (the FULL gore setting) is its LOCKED look: the shirt torn off an open chest, the ribs and breastbone
-        showing in the wet dark, blood run down the shirt in drips, a red mouth and red-tipped claws.
-      gore='low' (the LOW gore setting) implies it: the shirt torn and stained dark, the mouth a dark hollow, no open
-        wound, no bright blood.
-    The hunch holds facing S and N too: the head dropped forward into high, rounded shoulders (S), the back a hump with
-    only the crown of the head over it (N). Walking it lurches: the step drags (a short stance push, a long low swing),
-    the body rolls over the planted leg, the arms hang and swing late, the head bobs a beat behind the body"""
+      gore='full' (the FULL gore setting) is its LOCKED look: a D-shaped hole torn in the chest beside the breastbone, its
+        edge ragged, the shirt's torn teeth hanging over it, ribs curving out in the wet dark, blood run down the shirt in
+        drips; a red mouth and red-tipped claws.
+      gore='low' (the LOW gore setting) implies it: the shirt torn in the same D and soaked dark, a grey glimpse of skin,
+        the mouth a dark hollow, no wound, no bright blood.
+    Facing S and N the hunch holds: the head dropped forward into high rounded shoulders; from behind a hump, the elbows
+    out. Walking it lurches: a short stance push and a long low swing, the body rolling over the planted leg, the reach
+    held, the head a beat behind the body"""
     S = Sprite(GW, GH)
+    gx_, gy_ = Sprite.grid(S)
+    X0, Y0 = (gx_ - GAX) / GHOUL_K + GAX0, (gy_ - GAY) / GHOUL_K + GAY0
+    S.grid = lambda: (X0, Y0)                     # draw in the rig's own space, rasterised GHOUL_K finer
     x, y = S.grid()
-    AX, AY = GAX, GAY
+    AX, AY = GAX0, GAY0
+    to_px = lambda xo, yo: (GAX + (xo - GAX0) * GHOUL_K, GAY + (yo - GAY0) * GHOUL_K)
+    S_px = lambda xo, yo, m_, st_: S.px(int(to_px(xo, yo)[0]), int(to_px(xo, yo)[1]), m_, st_)
     walking = clip == 'walk'
     ph = 2 * math.pi * t
-    bob = -1.6 * abs(math.cos(ph)) if walking else -.8 * math.sin(ph)
+    bob = -1.6 * abs(math.cos(ph)) if walking else -.9 * math.sin(ph)
     side = facing in ('E', 'W')
     d = 1 if facing in ('E', 'S') else -1
-    sway = (math.sin(ph) * 2.0 if walking else math.sin(ph) * .4) if not side else 0     # the roll over the planted leg
-    shadow(S, AX + 2, AY + 1, 18, 4, a=.5)
+    sway = (math.sin(ph) * 2.0 if walking else math.sin(ph) * .5) if not side else 0
+    shadow(S, GAX + 2 * GHOUL_K, GAY + GHOUL_K, 19 * GHOUL_K, 4 * GHOUL_K, a=.5)
     hip_y = AY - 44 + bob
-    sh_y = AY - 82 + bob + (0 if side else 4)
-    lean = 12 if side else 0                      # the hunch: the shoulders pushed forward of the hips
-    bx = AX + sway                                # the body's centre, S/N
+    sh_y = AY - 82 + bob + (0 if side else 8)       # facing you it leans in: the torso shortens toward the camera
+    lean = 16 if side else 0
+    bx = AX + sway
     shx = AX + d * lean if side else bx + sway * .5
-    # legs: in S/N a value step apart (the right leg in the body's shade); the swing leg lifts clear and bends
     legs = []
     for (k, phs) in ((0, 0.0), (1, .5)):
-        fo, lift = gait(t + phs, stance=.5) if walking else ((.15 if k else -.15), 0)
+        fo, lift = gait(t + phs, stance=.5) if walking else ((.2 if k else -.2), 0)
         if side:
             hx_ = AX + (k - .5) * 3
             fx_ = hx_ + d * fo * 14
@@ -1241,132 +1305,154 @@ def ghoul(facing='S', t=0.0, clip='idle', seed=0, gore='low'):
             kx_, ky_ = ik(hx_, hip_y, fx_, fy_ - 3, 23, 23, d)
         else:
             hx_ = bx + (k - .5) * 16
-            fx_ = AX + (k - .5) * 18
+            fx_ = AX + (k - .5) * 20
             fy_ = AY - lift * 7
             kx_, ky_ = (hx_ + fx_) / 2 + (k - .5) * 3 * (1 + lift), (hip_y + fy_) / 2 - lift * 3
         legs.append(((hx_, hip_y), (kx_, ky_), (fx_, fy_), k))
-    S.feet = [(l_[2][0], l_[2][1]) for l_ in legs]
+    S.feet = [to_px(l_[2][0], l_[2][1]) for l_ in legs]
     for (hp_, kn_, ft_, k) in legs:
         dark = 1 if (k == 0 if side else k == 1) else 0
         limb(S, [hp_, kn_, (ft_[0], ft_[1] - 3)], [11, 9, 7], None, 'gtrous', dark=dark)
         part(S, ellipse(x, y, ft_[0] + (d * 3 if side else 0), ft_[1] - 2, 5 if side else 3.8, 2.6), 'gskin', 3 - dark)
-    # the torso, hunched: a lit mass from the hips up and forward to the shoulders
+    claw = 'blood' if gore == 'full' else 'hair'
+
+    def arm(sgn, far_):
+        # the reach: the elbow out, the forearm raised toward its prey, the hand open, the claws spread and flexing
+        flex = math.sin(ph * (1 if walking else 2) + sgn) * .12
+        sw = -gait(t + (0 if sgn > 0 else .5) - .1, stance=.5)[0] * 3 if walking else math.sin(ph + sgn) * 1.0
+        dark = 1 if far_ else 0
+        if side:
+            s0 = (shx - d * 2 + (2 if far_ else -2), sh_y + 6)
+            el = (shx + d * (4 if far_ else 7), sh_y + 21 + sw * .3)
+            hd = (shx + d * (20 + sw - (4 if far_ else 0)), sh_y + 13 + (3 if far_ else 0) - sw * .4)
+            base_a = 0.0 if d > 0 else math.pi
+            fan = [(base_a + d * (.15 + i * .28 + flex), 12 + (i == 1) * 3) for i in range(4)]
+        elif facing == 'S':
+            s0 = (shx + sgn * 17, sh_y + 6)
+            el = (bx + sgn * 29, sh_y + 25 + sw * .5)                   # the elbows low and out,
+            hd = (bx + sgn * 23 + sw * .3, sh_y + 13 - sw * .6)          # the forearms up: the hands raised at its chest
+            base_a = math.pi / 2 + sgn * .7
+            fan = [(base_a + (i - 1.5) * (.36 + flex), 13 + (i in (1, 2)) * 3) for i in range(4)]
+        else:                                                              # from behind, reaching away: the elbows out
+            s0 = (shx + sgn * 17, sh_y + 6)
+            el = (bx + sgn * 28, sh_y + 21)
+            hd = (bx + sgn * 12, sh_y + 14)
+            base_a = -math.pi / 2 + sgn * .4
+            fan = [(base_a + (i - 1.5) * .3, 9) for i in range(4)]
+        limb(S, [s0, el], [8.5, 6.5], None, 'gshirt', dark=dark)
+        limb(S, [el, hd], [6.5, 5], None, 'gskin', dark=dark)
+        part(S, ellipse(x, y, hd[0], hd[1], 4.2, 3.6), 'gskin', 3 - dark)
+        for (a_, ln) in fan:
+            p1 = (hd[0] + math.cos(a_) * ln * .55, hd[1] + math.sin(a_) * ln * .55)
+            tip = (hd[0] + math.cos(a_ + .25 * (1 if math.cos(a_) >= 0 else -1)) * ln, hd[1] + math.sin(a_ + .25) * ln)
+            limb(S, [hd, p1, tip], [3.0, 2.2, 1.2], None, 'gskin', dark=dark)
+            S.put(ellipse(x, y, tip[0], tip[1], 1.1, 1.6), claw, 2)                                 # the claws
+    if facing == 'N':                       # from behind the forearms reach away, under the body's hump
+        arm(-1, False)
+        arm(1, False)
+    # the torso, hunched
     if side:
-        torso, _ = tube_mask(S, [(AX, hip_y), ((AX + shx) / 2, (hip_y + sh_y) / 2), (shx, sh_y + 4)], 16, 20)
-        torso |= ellipse(x, y, shx - d * 6, sh_y + 2, 11, 9)                               # the hump of the back
+        torso, _ = tube_mask(S, [(AX, hip_y), ((AX + shx) / 2, (hip_y + sh_y) / 2), (shx, sh_y + 4)], 16, 21)
+        torso |= ellipse(x, y, shx - d * 7, sh_y + 2, 12, 9)                               # the hump of the back
         tst = np.where((x - AX) * d < -2, 2, 3)
     else:
-        torso, _ = tube_mask(S, [(bx, hip_y), (bx + sway * .3, (hip_y + sh_y) / 2), (shx, sh_y + 4)], 18, 27)
-        for sgn in (-1, 1):                       # high, rounded shoulders the head is dropped down between
-            torso |= ellipse(x, y, shx + sgn * 11, sh_y + 3, 9, 8)
+        torso, _ = tube_mask(S, [(bx, hip_y), (bx + sway * .3, (hip_y + sh_y) / 2), (shx, sh_y + 4)], 18, 28)
+        for sgn in (-1, 1):
+            torso |= ellipse(x, y, shx + sgn * 11, sh_y + 3, 9.5, 8)
         if facing == 'N':
-            torso |= ellipse(x, y, shx, sh_y - 1, 13, 10)                                  # the back's hump
+            torso |= ellipse(x, y, shx, sh_y - 1, 13, 10)
         tst = np.where(x - bx < -4, 4, np.where(x - bx > 6, 2, 3))
     part(S, torso, 'gshirt', tst)
     if facing != 'N':
-        cxs, cys = ((AX + shx) / 2 + d * 2, (hip_y + sh_y) / 2 + 2) if side else (bx, (hip_y + sh_y) / 2 + 3)
         nz = vnoise(GW, GH, 4, seed + 21, wrap=False)
-        ang = np.arctan2(y - cys, x - cxs)
-        rag = 1 + .22 * np.sin(ang * 5 + seed) + .12 * np.sin(ang * 11 + 2)                # the torn edge of the shirt
-        rx_, ry_ = (5.5, 10) if side else (7.5, 11)
-        hole = torso & (((x - cxs) / rx_) ** 2 + ((y - cys) / ry_) ** 2 <= rag ** 2)
-        stain = torso & ellipse(x, y, cxs, cys + 4, rx_ + 4, ry_ + 5) & (nz > .38) & ~hole
+        if side:                # side on, the D's straight edge is the chest's front, its curve back over the ribs
+            x_e, cys, wd, hh, sg = (AX + shx) / 2 + d * 6, (hip_y + sh_y) / 2 + 1, 6.5, 10, -d
+        else:                   # facing you, the straight edge down the breastbone, the curve out over its left ribs
+            x_e, cys, wd, hh, sg = bx + 1, (hip_y + sh_y) / 2 + 3, 9.5, 11.5, 1
+        u = (x - x_e) * sg
+        ang = np.arctan2((y - cys) / hh, u / wd)
+        rag = 1 + .13 * np.sin(ang * 7 + seed * 1.3 + 1) + .07 * np.sin(ang * 15 + 2)
+        hole = torso & (u >= .8 * np.sin(y * 1.7 + seed)) & ((u / wd) ** 2 + ((y - cys) / hh) ** 2 <= rag ** 2)
+        soak = torso & ~hole & (((u - wd * .4) / (wd + 2.5)) ** 2 + ((y - cys - 5) / (hh + 5)) ** 2 <= 1) & (nz > .45)
         if gore == 'full':
-            # FULL GORE (the locked look): the open chest under the torn shirt
-            S.put(stain, 'blood', 2)                                                        # one soaked mass, no speckle
+            # FULL GORE (the locked look)
+            S.put(soak, 'blood', 2)                                                         # one soaked mass, no speckle
             S.put(hole, 'blood', 1)                                                         # the wet dark inside
-            S.put(hole & (y < cys - ry_ * .3) & (x < cxs), 'blood', 2)
-            # the ribs: arcs that leave the breastbone and sweep down and out, a shade line under each
-            for i in range(4):
-                yr = cys - ry_ * .62 + i * ry_ * .36 + np.abs(x - cxs) * .42
-                rib = hole & (np.abs(y - yr) < .75) & (np.abs(x - cxs) > 1.2)
-                S.put(rib, 'bone', np.where(x < cxs, 4, 3))
-                S.put(hole & (np.abs(y - yr - 1.2) < .5) & (np.abs(x - cxs) > 1.2), 'blood', 1)
-            stern = hole & (np.abs(x - cxs) < 1.3) & (y < cys + ry_ * .45)
-            S.put(stern, 'bone', 4)                                                         # the breastbone
-            S.put(hole & ~nd.binary_erosion(hole), 'blood', 2)
-            for (wx, wy) in ((-3, -6), (2, -2), (-4, 2)):                                   # wet glints
-                S.px(int(cxs + wx), int(cys + wy), 'blood', 5)
-            # blood run down the shirt: drips of different lengths from the wound's lower edge, a drop at each end
-            for j, (dx_, ln) in enumerate(((-4, 10), (-1, 16), (3, 7), (5, 13))):
-                x0 = cxs + dx_
-                y0 = cys + ry_ * .8
+            S.put(hole & (u < wd * .45) & (y < cys), 'blood', 3)                            # wet red catching the light
+            for i in range(3):                                                              # ribs curving out and down
+                yr = cys + (-.5 + i * .45) * hh + (np.clip(u, 0, None) / wd) ** 1.5 * hh * .3
+                rib = hole & (np.abs(y - yr) < .8) & (u > 1.5) & (u < wd * (.95 - .1 * i))
+                S.put(rib, 'bone', np.where(u < wd * .4, 4, 3))
+                S.put(hole & (np.abs(y - yr - 1.3) < .5) & (u > 1.5) & (u < wd * .9), 'blood', 0)
+            for (wx, wy) in ((1.5, -6), (3, 1)):
+                S_px(x_e + sg * wx, cys + wy, 'blood', 5)
+            # the shirt's torn teeth hang over the curved edge
+            for a_ in (-1.1, -.4, .3, 1.0):
+                ex, ey = x_e + sg * wd * math.cos(a_) * 1.05, cys + hh * math.sin(a_) * 1.05
+                tooth = poly(x, y, [(ex - 2.2, ey - 1.5), (ex + 2.2, ey - 1.5), (ex - sg * wd * .25 * math.cos(a_), ey + 2.5)])
+                S.put(tooth & torso, 'gshirt', 2)
+            for j, (dx_, ln) in enumerate(((1, 14), (4, 8), (6.5, 17))):                   # drips down the shirt
+                x0 = x_e + sg * dx_
+                y0 = cys + hh * .85
                 drip = torso & (np.abs(x - x0 - .3 * np.sin((y - y0) / 3)) < (1.1 if j % 2 else .8)) & (y > y0) & (y < y0 + ln)
                 S.put(drip, 'blood', 2)
                 S.put(torso & ellipse(x, y, x0, y0 + ln, 1.3, 1.6), 'blood', 3)
         else:
-            # LOW GORE: implied: the shirt torn and soaked dark, a grey glimpse of skin in the tear, no wound, no red
-            S.put(stain, 'stain', np.where(nz > .62, 1, 2))
-            tear = torso & poly(x, y, [(cxs - 2, cys - 9), (cxs + 3, cys - 4), (cxs + 1, cys + 2), (cxs + 4, cys + 8), (cxs - 1, cys + 6), (cxs - 3, cys)])
-            S.put(tear, 'gskin', 1)
-            S.put(tear & ~nd.binary_erosion(tear), 'gshirt', 0)
+            # LOW GORE: the shirt torn in the same D and soaked dark; a grey glimpse of skin; no wound, no red
+            S.put(soak, 'stain', np.where(nz > .62, 1, 2))
+            S.put(hole, 'gskin', 1)
+            S.put(hole & (u < wd * .5) & (y < cys), 'gskin', 2)
+            S.put(hole & ~nd.binary_erosion(hole), 'gshirt', 0)
     wx0 = AX if side else bx
     part(S, (x > wx0 - 15) & (x < wx0 + 15) & (np.abs(y - hip_y) < 3) & torso, 'gtrous', 2)      # the waistband
-
-    # the arms: too long, hanging forward of the body, swinging late; long dark claws
-    def arm(sgn, far_):
-        sw = -gait(t + (0 if sgn > 0 else .5) - .1, stance=.5)[0] * 8 if walking else math.sin(ph + sgn) * 1.2
-        if side:
-            s0 = (shx - d * 2 + (2 if far_ else -2), sh_y + 6)
-            hd = (shx + d * (8 + sw), AY - 30)
-        else:
-            s0 = (shx + sgn * 17, sh_y + 6)
-            hd = (bx + sgn * 21 + sw * .4, AY - 30 + sw * .6)
-        el = ((s0[0] + hd[0]) / 2 + (-d * 3 if side else sgn * 3), (s0[1] + hd[1]) / 2)
-        dark = 1 if far_ else 0
-        limb(S, [s0, el], 8, 6, 'gshirt', dark=dark)
-        limb(S, [el, hd], 6, 4.5, 'gskin', dark=dark)
-        for f_ in range(3):
-            ang = math.pi / 2 + (f_ - 1) * .3 - (d * .25 if side else 0)
-            ln = 13 + (f_ == 1) * 3
-            tip = (hd[0] + math.cos(ang) * ln, hd[1] + math.sin(ang) * ln)
-            limb(S, [hd, ((hd[0] + tip[0]) / 2, (hd[1] + tip[1]) / 2), tip], 2.6, 1.2, 'gskin', dark=dark)
-            S.put(ellipse(x, y, tip[0], tip[1], 1.2, 2), 'blood' if gore == 'full' else 'hair', 2)   # the claws
     if side:
         arm(1, True)
-    # the neck pushed forward, the head hanging from it; S/N the head dropped down into the shoulders
-    nodb = math.sin(ph - 1.0) * 1.5 if walking else 0        # the head a beat behind the body
+    # the neck pushed forward, the head hanging from it, cocked, off to one side
+    nodb = math.sin(ph - 1.0) * 1.5 if walking else math.sin(ph - .6) * .6
     if side:
-        hx_, hy_ = shx + d * 14, sh_y - 8 + nodb
+        hx_, hy_ = shx + d * 16, sh_y - 5 + nodb
         limb(S, [(shx, sh_y + 2), (hx_ - d * 4, hy_ + 4)], 9, 7, 'gskin')
     else:
-        hx_, hy_ = shx + sway * .4, sh_y - 3 + nodb
+        hx_, hy_ = shx - 4 + sway * .4, sh_y - 2 + nodb
+        if facing == 'S':
+            limb(S, [(shx + 3, sh_y + 3), (hx_ + 1, hy_ + 5)], 9, 7, 'gskin')
     head = ellipse(x, y, hx_, hy_, 9, 10)
     if facing == 'N':
-        # only the crown over the hump, the lank hair hanging from it onto the back in one mass with a ragged end
         hang = poly(x, y, [(hx_ - 9, hy_ - 4), (hx_ + 9, hy_ - 4), (hx_ + 10, hy_ + 7), (hx_ + 6, hy_ + 12), (hx_ + 3, hy_ + 8),
                            (hx_ + 1, hy_ + 14), (hx_ - 3, hy_ + 9), (hx_ - 6, hy_ + 12), (hx_ - 10, hy_ + 6)])
         hm = (head & (y < sh_y - 3)) | hang
         part(S, hm, 'hair', np.where(x < hx_ - 3, 4, np.where(x > hx_ + 5, 2, 3)))
-        for sx_ in (-3.5, 2.5):                              # two partings between the locks
+        for sx_ in (-3.5, 2.5):
             S.put(hm & (np.abs(x - (hx_ + sx_ + (y - hy_) * .08)) < .6) & (y > hy_ - 2), 'hair', 1)
     else:
         vol(S, head, hx_, hy_, 9, 10, 'gskin', .12)
-        # the jaw, hanging far too low: a long dark mouth, the lower jaw a narrow lit plate
-        mx_ = hx_ + (d * 3 if side else 0)
-        mouth = ellipse(x, y, mx_, hy_ + 9, 4.2 if not side else 3.4, 9)
+        tilt_ = .12 if not side else 0                                      # the head cocked
+        mx_ = hx_ + (d * 3 if side else 1)
+        mouth = ellipse(x, y, mx_, hy_ + 9, 4.2 if not side else 3.4, 9, rot=tilt_)
         part(S, mouth, 'stain' if gore != 'full' else 'blood', 1)
         S.put(mouth & (y > hy_ + 14), 'stain', 0)
         if gore == 'full':
             S.put(mouth & (y < hy_ + 7), 'blood', 3)
-        part(S, ellipse(x, y, mx_, hy_ + 18, 4.4 if not side else 3.6, 2.2), 'gskin', 3)
+        for k in range(3):                                                  # broken teeth on the upper jaw
+            S_px(mx_ - 2 + k * 2, hy_ + 2 + (k % 2), 'bone', 4)
+        part(S, ellipse(x, y, mx_ + tilt_ * 9, hy_ + 18, 4.4 if not side else 3.6, 2.2), 'gskin', 3)
         for ex_ in ((-3.6, 3.6) if not side else (d * 3.5,)):
-            S.put(ellipse(x, y, hx_ + ex_, hy_ - 2, 1.8, 1.5), 'eye', 1)
-            S.px(int(hx_ + ex_), int(hy_ - 3), 'eye', 5)                                       # a pale point in each
-            S.put((np.abs(y - (hy_ - 4.6 + (ex_ * .25 if not side else 0))) < .6) & (np.abs(x - (hx_ + ex_)) < 2.6), 'gskin', 1)   # a heavy brow
-        # lank black hair: a cap over the crown, hanging in two curtains beside the face (one behind it, side on)
+            ey_ = hy_ - 2 + (ex_ * tilt_ if not side else 0)
+            S.put(ellipse(x, y, hx_ + ex_, ey_, 1.9, 1.6), 'eye', 1)
+            S_px(hx_ + ex_, ey_ - 1, 'eye', 5)                                                 # a pale point in each
+            S.put((np.abs(y - (ey_ - 2.6 + (ex_ * .25 if not side else 0))) < .6) & (np.abs(x - (hx_ + ex_)) < 2.6), 'gskin', 1)   # a heavy brow
         hair = ellipse(x, y, hx_ - (d * 2 if side else 0), hy_ - 5, 10.5, 7) & (y < hy_ - 2)
         if side:
             hair |= poly(x, y, [(hx_ - d * 2, hy_ - 8), (hx_ - d * 11, hy_ - 4), (hx_ - d * 12, hy_ + 14), (hx_ - d * 6, hy_ + 10), (hx_ - d * 3, hy_ + 2)])
         else:
             for sgn in (-1, 1):
-                hair |= poly(x, y, [(hx_ + sgn * 5, hy_ - 7), (hx_ + sgn * 11, hy_ - 4), (hx_ + sgn * 12, hy_ + 15), (hx_ + sgn * 8, hy_ + 12), (hx_ + sgn * 6, hy_ + 2)])
+                hair |= poly(x, y, [(hx_ + sgn * 5, hy_ - 7), (hx_ + sgn * 11, hy_ - 4), (hx_ + sgn * 12, hy_ + 15 + sgn * 2), (hx_ + sgn * 8, hy_ + 12), (hx_ + sgn * 6, hy_ + 2)])
         part(S, hair, 'hair', np.where(x < hx_ - 3, 4, 3))
-        strand = hair & (((x.astype(int) * 3 + y.astype(int) // 3) % 7) == 0) & (y > hy_ - 2)
-        S.put(strand, 'hair', 2)
+        for sx_ in (-5, -1.5, 3, 6.5):                                      # strands as a few partings, never a pattern
+            S.put(hair & (np.abs(x - (hx_ + sx_ + (y - hy_) * .1)) < .55) & (y > hy_ - 1), 'hair', 1)
     if side:
         arm(1, False)
-    else:
+    elif facing == 'S':
         arm(-1, False)
         arm(1, False)
     return finish(S)
@@ -1582,14 +1668,22 @@ def wildlife_sheet(out):
 def horror_sheet(out):
     pl = Image.open(PL).convert('RGBA')
     wt, mt = SP.watcher(5, h=236)
-    day_ = row([pl, hollow('S', 0, 'idle').image(), hollow('E', 0, 'idle').image(), wt.image(), ghoul('S', 0, 'idle').image(), ghoul('E', 0, 'idle').image()], gap=10)
+    sprs = [hollow('S', 0, 'idle'), hollow('E', 0, 'idle'), wt, ghoul('S', 0, 'idle'), ghoul('E', 0, 'idle')]
+    day_ = row([pl] + [S_.image() for S_ in sprs], gap=10)
     a_ = np.asarray(day_.convert('RGB')).astype(np.float32) / 255
     ng = night_grade(a_, (40, day_.height - 10))
+    # the carved face on the GLOW layer, as the engine must draw it at night (PIPELINE 11): the night grade never dims it
+    def glow_only(S_):
+        im_ = np.array(S_.image())
+        im_[~S_.is_mat('glow')] = 0
+        return Image.fromarray(im_)
+    em_ = np.asarray(row([Image.new('RGBA', pl.size)] + [glow_only(S_) for S_ in sprs], gap=10, bg=(0, 0, 0, 0)))[..., 3] > 0
+    ng[em_] = np.maximum(ng[em_], a_[em_] * .95)
     night_im = Image.fromarray((np.clip(ng, 0, 1) * 255).astype(np.uint8))
     gore_ = row([ghoul(f_, 0, 'idle', gore='low').image() for f_ in ('S', 'E', 'N')] + [Image.new('RGBA', (30, 8))] +
                 [ghoul(f_, 0, 'idle', gore='full').image() for f_ in ('S', 'E', 'N')], gap=10)
     col([label(day_, 'by day: the player, the Hollow (S, E), the watcher, the ghoul (S, E; low gore)'),
-         label(night_im.convert('RGBA'), 'the same at night, by the player\'s lantern (the Hollow\'s face stays lit on the plates)'),
+         label(night_im.convert('RGBA'), 'the same at night, by the player\'s lantern; the Hollow\'s carved face on the glow layer (PIPELINE 11)'),
          label(zoom(gore_, 2), 'the ghoul at both gore settings: LOW (left: the shirt torn and stained dark, no wound)  |  FULL (right: the locked look, the open chest)')]).save(os.path.join(out, 'A0_horror.png'))
 
 
@@ -1607,7 +1701,8 @@ def today_vs_new(out):
         ('wild_doe', today_cell('spr/lpc/obj/wild_doe.png', 54, 50, 3, 0), quad(DEER, 'E', 0, 'idle', pose='alert', seed=5).image()),
         ('wild_rabbit', today_cell('spr/lpc/obj/wild_rabbit.png', 20, 20, 0, 0), rabbit('E', 0, 'sit').image()),
         ('hollow', today_cell('spr/lpc/hollow.png', 96, 176, 6, 0), hollow('S', 0, 'idle').image()),
-        ('ghoul', today_cell('spr/lpc/obj/n9n/ghoul.png', 54, 64, 2, 0), ghoul('S', 0, 'idle').image()),
+        ('ghoul, LOW gore', today_cell('spr/lpc/obj/n9n/ghoul.png', 54, 64, 2, 0), ghoul('S', 0, 'idle', gore='low').image()),
+        ('ghoul, FULL gore (its locked look)', today_cell('spr/lpc/obj/n9n/ghoul.png', 54, 64, 2, 0), ghoul('S', 0, 'idle', gore='full').image()),
     ]
     rows_ = []
     for (n_, old, new) in pairs:
@@ -1622,7 +1717,7 @@ def checks(out, night_meta=None):
         rows_ = np.nonzero(S.alpha().any(1))[0]
         return rows_.max() - rows_.min() + 1
     want = {'cow': (.75, 1.0), 'jersey': (.75, 1.0), 'tuck': (.4, .7), 'deer': (.9, 1.25), 'hen_brown': (.25, .45), 'rabbit': (.25, .5),
-            'hollow': (3.4, 3.9), 'ghoul': (1.1, 1.4)}
+            'hollow': (3.4, 3.9), 'ghoul': (1.25, 1.6)}
     for name, (lo, hi) in want.items():
         fn, _ = RIGS[name]
         h_ = height(fn('E', 0, 'idle'))
@@ -1763,6 +1858,22 @@ def checks(out, night_meta=None):
     lines.append(f'{ok(abs(tny - nny) <= 6 and dmax <= 8)} the Hollow\'s shoulder line as TODAY\'s: the shroud hangs from y {nny} (today {tny}); '
                  f'half-widths down from there {", ".join(f"{w_:.0f}" for w_ in nws)} (today {", ".join(f"{w_:.0f}" for w_ in tws)}; worst {dmax:.0f} px)')
     lines.append(f'{ok(iou >= .6)} the Hollow\'s silhouette over TODAY\'s doubled: IoU {iou:.2f}')
+    # the Hollow's VALUES against TODAY's (r2b: the hue matched but the values did not): the shroud near-black with
+    # violet only on the rim, the rind brown-orange with its highlight under 70% value, the cuts the brightest thing
+    lum = lambda a_: a_[..., :3] @ np.array([.299, .587, .114])
+    tcoat = (T_[..., 2] > T_[..., 0]) & At & (yy_ > 130) & (yy_ < 270)
+    ncoat = (N_[..., 2] > N_[..., 0]) & An & (yy_ > 130) & (yy_ < 270)
+    tq, nq = np.percentile(lum(T_)[tcoat], [25, 50, 75]), np.percentile(lum(N_)[ncoat], [25, 50, 75])
+    lines.append(f'{ok(np.abs(tq - nq).max() <= 10)} the Hollow\'s shroud has TODAY\'s values: lum quartiles {", ".join(f"{v_:.0f}" for v_ in nq)} '
+                 f'(today {", ".join(f"{v_:.0f}" for v_ in tq)})')
+    rind = Sn.is_mat('hpump')
+    vmax = (N_[..., :3][rind].max(1) / 255).max()
+    trind = tpump & ~tlit
+    tmed, nmed = np.median(lum(T_)[trind]), np.median(lum(N_)[rind])
+    cut_lo = np.percentile(lum(N_)[nglow & nd.binary_erosion(nglow)], 10)
+    rind_hi = lum(N_)[rind].max()
+    lines.append(f'{ok(vmax <= .70 and abs(tmed - nmed) <= 15 and cut_lo > rind_hi)} the Hollow\'s rind has TODAY\'s values: brightest value {vmax:.2f} '
+                 f'(under .70), median lum {nmed:.0f} (today {tmed:.0f}); the cuts are the brightest thing (their dimmest tenth {cut_lo:.0f} over the rind\'s brightest {rind_hi:.0f})')
     # the crows sit ON the fence: feet on the rail or a post cap, or down in the grass; each its own pose, height, facing
     Sf, _ = Pp.fence_h(variant=0)
     Af = Sf.alpha()
@@ -1811,4 +1922,4 @@ def main(out):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', 'judge', 'animals_a0_r2'))
+    main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', 'judge', 'animals_a0_r2b'))

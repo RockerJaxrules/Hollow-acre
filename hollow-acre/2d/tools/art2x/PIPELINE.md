@@ -900,3 +900,21 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   4. the rest.
 
   Each batch is committed once it is tested.
+
+## 11. Glowing parts at night (A0 r2b: the Hollow's carved face)
+
+- **What glows.** The Hollow's carved face glows: its eyes and its grin. That is every pixel of the `glow` material in
+  every frame of `hollow.png` at 2x, in all facings and clips (facing N there is none). It is the candle inside it. The
+  rind's warm halo round the cuts does not glow: it is lit art and takes the night grade like the rest of the body.
+- **How the build draws it.** At night the renderer draws the face on the GLOW layer, after the night grade and the moon
+  wash, at about 95% of its unlit colour, so the dark never dims it. It adds one soft warm glow point at the face's centre.
+  The A0 plates use (255, 200, 120), strength .55 and a radius of 18 art px at 2x.
+- **What the sheet ships.** Ship a glow mask per frame: either a second sheet with the same layout and only the glow
+  pixels, or the `glow` palette indices listed in the sheet's JSON. The renderer draws the mask in the light pass. Without
+  it, the face goes dark at night like everything else. A0 r2's horror sheet showed exactly that in its night row, because
+  only the plates applied the glow; r2b's sheet applies it the way the engine must.
+- **Other emissive art follows the same rule,** for example a lit window's panes (B0's `night_light`, which uses an
+  emissive mask with an exclusion mask) and lanterns.
+- **The watcher is NOT emissive.** At night its pale mask is lifted to about 30% of its day value, so a faint shape shows
+  with its eye holes darker than the night. It is never a lamp or a single bright point, which reads as a star.
+

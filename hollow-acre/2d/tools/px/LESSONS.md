@@ -2552,3 +2552,20 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [A0 r2, critic] Something meant to be barely seen at night (the watcher) still needs a shape. Lift its mask to about 30% of its daylight value with the eye holes darker. A single white point reads as a star.
 - [A0 r2, critic] Small creatures need their footing: feet planted under a sitting rabbit, rings round a wading heron, frogs on a pad or the bank (never on open water), a leaping fish whose head leads the arc.
 - [A0 r2, owner ruling] Draw both gore levels when the game has them. FULL is the creature's locked look; LOW implies it. Check each for what it should show: no bright red at LOW, the wound present at FULL.
+
+### A0 round 2b (Dec 6: r2 scored 6, every blocker fixed; it locks once r2b lands)
+
+- [A0 r2b, critic] Matching a creature's SHAPE and hue is not enough: match its VALUES. A Hollow with today's outline but a bright orange rind and a mid-lavender shroud with big pale planes is less scary than TODAY's near-black one. Check the luminance quartiles and the brightest value against TODAY's frame, not only the hue.
+- [A0 r2b, critic] On a lit-from-inside creature, the light source must be the brightest thing. Cap the rind's highlight (under .70 value) and the candle's halo (step 4) so the carved cuts outshine everything on it.
+- [A0 r2b, critic] Dark cloth reads dark: base it on a near-black step, the shade side and folds darker, and put the colour (violet) only on the lit rim. Big lit planes make it read as a costume.
+- [A0 r2b, critic] Anything that glows at night must be drawn on the glow layer by the engine, and the build must be told (PIPELINE). A sheet that grades the whole sprite shows the creature unlit.
+- [A0 r2b, critic] A back view is its own design. Copying the front's clasp, seam and slits onto the back reads as a cut-out. From behind: the cloth bunched at the neck, the spine's ridge, drapes off the shoulder blades, other tears and rags.
+- [A0 r2b, critic] Threat lives in the pose. A horror creature limp on hanging stick arms facing you is not scary. It leans in and reaches: the elbows out, the hands up at chest height, the claws spread and flexing, the head cocked.
+- [A0 r2b, critic] Each creature needs its own palette. Sharing the Hollow's violet made the ghoul a second costume of the same creature. TODAY's ghoul is a red-and-black brute: black, sallow grey, red.
+- [A0 r2b, critic] Keep a creature's stature. TODAY's ghoul stands 1.42 of today's player; at 1.17 the redraw lost its menace. Measure the ratio against TODAY's.
+- [A0 r2b, critic] A torn chest wound is asymmetric: a D with its straight edge down the breastbone and its curve out over the ribs, the edge ragged, the cloth's torn teeth over it, the ribs curving out from the straight edge. A symmetric oval with chevron ribs reads as a fishbone.
+- [A0 r2b, critic] Breed faces carry the breed. A Jersey is a dished face, a dark muzzle with a SOFT pale ring (a value step, wrapping round as a crescent) and big dark eyes. A hard black bar reads as a muzzle guard; a hard pale stroke side on reads as a halter.
+- [A0 r2b, critic] A hen from the front or back is a pear with its hackles running into the head, never a ball on a ball. A folded wing is one mass with fanned tips, never parallel stripes.
+- [A0 r2b, critic] Broad wings: from above, a flying bird's level frame needs broad blades (a plank of secondaries with a scalloped edge, fingered primaries). Narrow wings read as a thin bar.
+- [A0 r2b, coordinator production notes for §12] Idles bounce and squash, never a held frame; heads side on are bigger and more expressive (style 2 leans chibi).
+

@@ -707,3 +707,66 @@ everything)**
 - **Seed packets:** wear (creases, stains) goes under the crop picture, never through it.
 - **Night:** only what is within two paces of the lantern reads *(checked)*, so stage the player among the crops that
   matter.
+
+**12.7 Animals and creatures (A0: round 2 scored 6, every blocker fixed, and it locks once r2b lands; the cow, deer,
+rabbit and hens clearly beat TODAY)**
+
+`judge/animals_a0_r2b/` is the reference, drawn by `world/a0.py`. Its `check.txt` tests the rules below.
+- **Every moving animal is a rig** (joints, IK legs sized from the standing pose), so every facing and frame is drawn.
+  W is never E flipped *(checked)*: a flipped sprite is lit from the wrong side.
+- **Front and back views are their own key poses, never the side pose turned to the camera:**
+  - Facing S, the head is raised off the chest on its neck. Facing N, the head and ears are at the far end, above the
+    back.
+  - The legs lift 5+ px in pairs, the knees bending out *(checked: every foot of every S/N walk)*.
+  - The body sways and rolls 1-2 px each way *(checked)*.
+- **Walks:**
+  - Four-legged animals use the lateral sequence. Each foot is planted for about 60% of the cycle, and a foot is always on
+    the ground *(checked)*.
+  - A bird's head holds still in space, then thrusts forward.
+  - A walk's cycle closes *(checked)*.
+- **Idles bounce and squash (production note).** An idle breathes: the body rises and settles 1-2 px, and squashes a
+  little on the settle. It is never a held frame.
+- **Heads side on are bigger and more expressive (production note).** Style 2 leans chibi: give the head the room for a
+  face to read at play scale.
+- **Shading is massed (METHOD 5):** one lit shape, one small highlight and one shade crescent per volume. Never shade in
+  bands by the ellipse's normal: that makes parallel diagonal stripes.
+- **A leg is one tapered piece:** a haunch or forearm, through the knee, to a slim cannon and the hoof. No seams at the
+  joints.
+- **Each kind its own shape:**
+  - A cow's face is long, with no nose disc.
+  - A breed is its own shape, not a recolour. The Jersey is smaller, finer and hornless, with a dished face, a dark
+    muzzle in a soft pale ring and big dark eyes.
+  - A hen is a pear with its hackles running up into the head, never a ball on a ball.
+  - A folded wing is one mass with fanned tips, never stripes.
+- **Faces with character are small marks:**
+  - an arched lid reads soft, and a flat brow reads as a scowl;
+  - heavy lids for an old dog;
+  - pale eye rings for a deer or a rabbit;
+  - a cold yellow eye with a stripe for a heron;
+  - a bar pupil for a frog.
+- **Footing:**
+  - Birds sit ON their perch, with their feet on the rail's top row read from its sprite *(checked)*. Each has its own
+    pose, height and facing; four alike in a row at one height read as stamped (12.1).
+  - Wading birds stand in rings of ripple.
+  - Frogs sit on a pad or the bank, never on open water.
+  - A leaping fish leads its arc with its head.
+- **Birds in flight** are drawn from above, as the camera sees them. At the level frame the wings are broad blades, fully
+  spread, with the primaries fingered. Side on, a level wing is edge-on and the bird reads as a torpedo or a bar.
+- **Horror creatures keep TODAY's look, in shape AND value** *(checked against today's frame, doubled, on the same ground
+  line)*:
+  - shape: the face's cuts (the eyes lean the same way), the grin's width, the shoulder line, the silhouette's IoU;
+  - hue;
+  - value: the Hollow's shroud is near-black indigo with violet only on its lit rim (its lum quartiles within 10 of
+    today's); its rind is brown-orange with its highlight under 0.70 in value; the carved cuts are the brightest thing on
+    it.
+  A shape that matches but is lit brighter is less scary than TODAY.
+- **Threat is in the pose.** A horror creature leans in and reaches in its idle (the ghoul's elbows are out, its claws
+  spread and flexing at chest height), never limp on hanging arms.
+- **Each creature has its own palette.** The ghoul is black, sallow grey and red, never the Hollow's violet.
+- **Gore levels.** Where the game has gore levels, draw both. FULL is the creature's locked look; LOW implies it *(checked:
+  no bright red at LOW, the wound present at FULL)*. The owner's limits hold at every level: no children, nothing tied to
+  children, nothing sexual, no real people, and the Tithe offscreen.
+- **Emissive parts at night go on the glow layer (PIPELINE 11).** The Hollow's carved face is never dimmed by the night
+  grade. The watcher is never a lamp: its mask shows at about 30% of its day value, its eye holes darker than the night
+  *(checked)*.
+
