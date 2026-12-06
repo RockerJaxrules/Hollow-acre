@@ -528,12 +528,28 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
 
   | Phase | Frames | ms | The fishing state |
   |---|---|---|---|
-  | ready | 0 | 200 | The rod up in front, both hands. |
+  | (ready) | 0 | 200 | Dropped (P1d): no fishing state drives it. The rod up in front, both hands; in the sheet, unused. |
   | power | 1, 2, 3 | 120, 120, 140 | `fish.power` 0-1 maps to frame 1 + ⌊power × 3⌋, capped at 3: drawn back over the right shoulder as the bar fills. |
   | cast | 4, 5 | 70, 160 | 4 is the fast cast with the smear; on 5 the line leaves from `tip`, forward and low. |
   | wait | 6 | 400 | The rod out, tip low, the line from `tip`. |
   | bite | 7, 6 | 110 | The tip dipped and the arms pulled, alternating. |
   | reel | 8, 7 | 90 | The minigame: the rod raised and leaning back, alternating. |
+
+  As drawn (P1d, `style2x.ROD`): a two-handed rod 34 px long, tapering from 3 px at the grip (its own colour down the
+  middle, the outline either side) to a dark tip, held at the body's middle with the far hand 6 px down its grip (7.5
+  front and back while it is raised), a steel reel under it by the upper hand. 0 the rod up in front
+  at the waist; 1-3 power, raised up the front to the face, leaning back and loaded on 3 (held while the bar fills), the
+  rod a few degrees back of upright (side on, drawn further back it would cross the head); 4 the cast, whipped forward
+  over the head with the smear of the rod's own sweep; 5 the release, pointed out forward, bent 10° into it (the line
+  leaves from `tip`); 6 the wait, the rod out and its tip low; 7 the bite, the tip dipped and the arms pulled back; 8 the
+  reel, the rod raised and the body leaning back. Front and back the rod stays on the centre line (the owner's midline),
+  so the body carries the cast: drawn back the upper body turns to the right with the right shoulder up, on the cast it
+  swings through to the left with the right shoulder let down and the hips following. `tip` is the rod's tip in every
+  frame. There is no target: the engine draws the line and the bobber.
+  - **The ready phase (P1d): dropped.** The engine has no state for it: `fish.state` goes from `off` straight to `power`
+    on the press, so the mapping begins at power 1 (1-3, 3 held while the bar fills); the cast (`power` to `wait`) plays 4
+    then 5; `wait` 6; `bite` 7 and 6; the minigame (`reel`) 8 and 7. Frame 0 (the rod held out at the waist, nothing
+    charging) stays in the sheet, unused, for a later state that holds the rod out before the press.
 
 - **strike** (one-handed, right; each weapon's art drawn on the same frames: the club, sickle, machete and blade, one
   tool sheet each, `pl2_tool_<weapon>_<m|f>`, over the one body layer `pl2_base_strike_<m|f>`):
@@ -573,9 +589,15 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   | 4 | the knee up, the lead foot back |
   | 5 | settle |
 
-  Each facing is its own key pose (STANDARD §8). Facing S, the same half-kneel: the lead foot lands under its knee (one
-  knee up, its cap lit, and one down), the elbows out, the hands on the soil in front between the knees (not at the feet's
-  corners), the head tipped down (more crown); on 1 and 4 the hands on the thighs, apart. Facing N, the lead foot steps out to the side as well as forward
+  Each facing is its own key pose (STANDARD §8). Facing S, the same half-kneel, lopsided (the polish pass): the lead leg
+  steps out to the side as well as forward, its knee up with its cap lit and its shin near upright under it, its shoe
+  tucked under the shin with the toe toward us (a whole shoe below it read as a blob); the kneeling knee down and a
+  little out, its shin hidden behind it; on the way down (2) the hands nearer the middle with the elbows in (bowed out
+  wide the arms framed the knees); on the hit (3) the hands together on the soil in the middle of the gap between the
+  kneeling knee and the lead foot, with 2-3 px of soil on the foot's side; the head tipped down (more crown); on 1 and 4
+  the hands on the thighs, apart. (Front on, a knee stays within 1.5 px of its limb's line, the rig's rule, so the lead
+  shin keeps a slight slant and the kneeling knee goes out only 1.5 px: on the hit the far hand, at its arm's full reach,
+  still touches the kneeling knee's lowest row.) Facing N, the lead foot steps out to the side as well as forward
   (split legs), the elbows bend out past the back with the hands nearer the knees, and the head drops into the shoulders (the
   neck hidden: the back bent away from us). The kneeling foot never slides: from the front and behind, a planted foot sits on
   the ground's own point, not where the shoulders' projection carries it.
@@ -589,25 +611,37 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   | 2 | cower (held): the knees giving 6-9 px, the shoulders up, the head ducked; the eyes open in fear (wide, the brows up, the teeth set), so they do not pop open on the last frame |
   | 3 | release: one hand still at the chest, the other let down (both at the hips read as hands on hips) |
 
-  Facing S, the recoil has one hand at the cheek and the other at the chest, and the cower is a boxer's guard: fists under
-  the chin and at the chest, 7 px apart, elbows out, the head ducked and tipped down into the shoulders. The face's > < and
-  the grimace stay clear. Facing N, the shoulders hunch to the ears and the head ducks between them. The hands are clapped
+  Facing S, the recoil has one hand at the cheek, inside the jaw line (past it the hand framed the face), and the other at
+  the chest, and the cower is a boxer's guard: fists under the chin (its near one inside the jaw line too) and at the
+  chest, 7 px apart, elbows out, the head ducked and tipped down into the shoulders. The face's > < and the grimace stay
+  clear. Facing N, the shoulders hunch to the ears and the head ducks between them, tipped down: 2 px on the recoil, 5 on
+  the cower, with no stretch up (upright, with the hands over the ears, it read as a stretch). The hands are clapped
   over the ears with the elbows out to the sides: from behind, the big head hides anything at its own height. Side on, the
   forearms are up before the chin, clear of the face's profile, and the body bends 8° with the head pulled back.
 
 - **sit** (a loop, 500 ms a frame, the blink on 3): seated with the hips down 8 px, the thighs level forward, the shins
   straight down to the ground (the feet 9.4 px forward), the hands on the thighs (not meeting between them), the idle's 1 px
   breath. From the front and behind (LESSONS sit), the lap is 2 px wider than the hips, with two knees and a 1 px cleft.
-  Facing S the lap ends at the knees' front edge, its top lit as a flat surface and a shadow under its edge, with the shins
-  showing below it; from behind the thighs join across the seat (no seam: it read as a hole in the shorts). The
+  Facing S the lap must read without the bench (the polish pass): the knees 3.6 px below the hips (the thighs seen from
+  above, not the camera's fifth), the lap ending at the knees' front edge, its top lit as a flat surface, a lit cap on each
+  knee, a shadow under the edge on the shins (darkest on its first row), and in shorts the knees bare (the shorts end on
+  the lap's top); from behind the thighs join across the seat (no seam: it read as a hole in the shorts). The
   engine draws the seat, and the sprite is placed as standing. The judge sheets draw a plank under the hips as a stand-in
   (the rig's seat span). The seat is a support for the balance check.
 - **spellcast** (held on 5): 0 ready; 1 the hands gather; 2 the dip (the knees giving 3 px, bent 6°, the hands low): the
   anticipation; 3 they rise to the chin; 4-5 thrust forward, palms out (held). Side on the hands push out ahead at the
   shoulders' height. Facing S and N (each its own key pose): the hands gather apart at the hips' front (meeting before
-  the belly they read as folded arms), rise to the chin with the forearms upright, and thrust forward IN FRONT of the
-  chest, apart and staggered 5-6 px, the elbows bowed out to the sides and the body leant in 6-10° (move3: open past the
-  shoulders, one hand read as beside the head, a wave).
+  the belly they read as folded arms), rise to the chin with the forearms upright (facing S the fists in under the chin, 7 px
+  apart, not at the jaw's outer edge), and thrust forward IN FRONT of the chest, staggered: facing S one hand forward at
+  the chest and the other clearly lower and further out, past the waist and clear of it (drawn in to the waist with the
+  elbow out it read as a hand on the hip); from behind 5-6 px apart, the elbows bowed out to the sides. The body leans
+  into the cast (the onehand2 body check): side on bent 4-7° at the hips, front and back 6-10°, swaying 1-3 px toward the
+  right hand's side with that shoulder let down (move3: open past the shoulders, one hand read as beside the head, a
+  wave).
+- **The base body's shorts** (the polish pass): the fork between the legs drops with the hips in the moves (left at its
+  standing height under a crouch, it turned over into a dark tick up the middle of the hem), and seated the lap closes
+  it. Side on, standing, a far leg's 1 px sliver of shorts behind the near leg joins the near leg's shorts (a garment is
+  one piece; the sliver read as a 1x3 tick at the back of the hem). The walk and run are unchanged.
 - **How the moves are drawn** (`style2x.POSES`): each frame is a pose like an axe frame (the bend, drop, stretch, lean and
   head pitch), with each hand's target and its depth across the body, solved on the axe's bones and turned to the front
   and back cameras the same way. A hand goes toward its target as far as the arm reaches, never stretched. Facing E the
@@ -638,6 +672,11 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   - The metal is drawn in exactly the five iron steps of `TOOL_PAL` (`s b m l e`). The engine swaps those five for the
     grade's `METAL2` ramp by exact colour.
   - The wood (`K D M L`), the smear, the slit and the chips are fixed colours.
+  - **The rod's recolour slot (P1d):** the rod's shaft is drawn in the iron's five steps (`s b m l e`), which the engine
+    already swaps for the rod's level ramp by exact colour (`pl2.js` `pl2Tool`: for the rod, `ROD_RAMP(S.rod)`, bamboo,
+    ash, greenheart or Hollow-glass); its outline is `K`. Its reel is in the fixed steel greys `g h i` (`toolfx.js`
+    `TOOL_PAL`), so it never takes the rod's colour. The judge sheets show the shaft as the game draws the bamboo rod
+    (`pl2x.rod_level`, `ROD_RAMP1`). No engine change is needed.
 - **The clip table:** `spr/hd/pl2.json`, written by the art generator (`tools/art2x`).
   - `hd_index.py` copies it into `index.json` as `pl2`, checks every v2 sheet against it, and lists each sheet under
     `pl2.sheets` with its pack, in §8's format (`pack.src`, and `pack.box[row] = [x,y,w,h,offset]`).
@@ -657,7 +696,7 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
    "axe":   {"group": "axe", "row": 0, "n": 8, "ms": [100, 110, 160, 60, 50, 150, 90, 120],
              "hit": 5, "smear": [4], "fx": [5, 6], "jolt": [5], "tool": true},
    "rod":   {"group": "rod", "row": 0, "n": 9, "ms": [200, 120, 120, 140, 70, 160, 400, 110, 90], "tool": true,
-             "phases": {"ready": [0], "power": [1, 2, 3], "cast": [4, 5], "wait": [6], "bite": [7, 6], "reel": [8, 7]}}},
+             "phases": {"power": [1, 2, 3], "cast": [4, 5], "wait": [6], "bite": [7, 6], "reel": [8, 7]}}},
  "points": {"m": {"axe": {"S": [{"hand": [[52, 96], [44, 96]], "grip": [48, 94], "tip": [48, 120], "depth": "front",
                                   "face": {"c": [48, 59], "eye": [48, 54.5], "eyes": [[39.5, 54.5], [56.5, 54.5]], "mouth": [48.5, 64.5]},
                                   "torso": {"c": [48, 80], "wound": [48, 86]}}]}},

@@ -1,0 +1,33 @@
+Note, PLAYER SHEET v2, the move group's polish pass (one round, after move3, 7/10, LOCKED; move4 added the spellcast's
+lean for the body-only check). The coordinator's list; old_new_* sheets compare move4 with now, each facing side by side.
+
+1. Reach S2-3, a lopsided kneel.
+   - S2: the lead leg steps out to the side as well as forward, its knee up with its cap lit and its shin near upright
+     under it. Its shoe is tucked under the shin with the toe toward us (a whole shoe below it read as a blob). The
+     kneeling knee is down and a little out, its shin hidden behind it. On the way down the hands come nearer the middle
+     with the elbows in (bowed out wide, the arms framed the knees).
+   - S3: both hands together on the soil in the middle of the gap between the kneeling knee and the lead foot, with 2-3 px
+     of soil on the foot's side.
+   - Limit: on the knee's side the far hand still touches the kneeling knee's lowest row. That arm is at its full reach,
+     and the knee can go only 1.5 px out (front on, a knee must stay within 1.5 px of its limb's line, the rig's rule).
+2. Spellcast facing S.
+   - S3: the fists in under the chin, 7 px apart (they were at the jaw's outer edge).
+   - S4-5: one hand forward at the chest and the other clearly lower and further out, past the waist and clear of it.
+     Drawn in to the waist with the elbow out, it read as a hand on the hip.
+3. Sit S, a lap that reads without the bench. The knees are 3.6 px below the hips (the thighs seen from above). The lap's
+   top is lit and each knee has a lit cap. The front edge throws a shadow on the shins, darkest on its first row. In
+   shorts the knees are bare (the shorts end on the lap's top).
+4. The notes.
+   - Hurt S1-2: the hand at the cheek (1) and the fist under the chin (2) are inside the jaw line.
+   - Hurt N1-2: the head is tipped down 2 px on the recoil and 5 on the cower, with no stretch up (the recoil stood tall
+     before). With the hands over the ears it read as a stretch.
+   - The base body's 1x3 tick at the back of the hem: side on, standing, the far leg showed a 1 px sliver of its shorts
+     between the two legs' outlines. That sliver now joins the near leg's shorts (a garment is one piece). This changes the
+     idle's side frames and every tool clip's standing side frames by those few pixels. The walk and run are unchanged.
+   - Found on the way: the shorts' fork was cut at a fixed height. Under a crouch (reach, hurt) it turned over into a dark
+     tick up the middle of the hem. In the moves it now drops with the hips, and seated the lap closes it.
+
+Shape: reach S2-3 change shape (a wider kneel), and so does spellcast S4-5 (one hand out at the waist). The coordinator
+may want the critic to see those two.
+
+Checks: pl2x check 3767 lines, 0 FAIL; style2x check PASS; hd_index 0 errors. The body-only check, ready to the key frame: reach S 507-520, W 1088-1121, N 371-387, E 1056-1090; hurt S 164-189, W 446-461, N 154-171, E 446-461; spellcast S 243-244, W 308-312, N 219-222, E 306-310 (want 110+).

@@ -1,0 +1,65 @@
+Judge brief, PLAYER SHEET v2, rollout phase P1d, the two-handed tools, batch 3: the ROD, in S W N E, both bodies. New
+clip (no old/new). Style 2 (STANDARD.md 2b, the owner's ruling: round 1's shapes are the design; do NOT judge age from
+head size or roundness). Judge against STANDARD.md section 8 (every facing its own key pose; two-handed tools on the
+centre line front and back, the owner's ruling, as the approved axe; the body carries the move, the tool alone never
+does) and PIPELINE.md 10.4 (the rod's phases) and 10.7. Not in the game yet: the engine draws today's art until these
+sheets are wired.
+
+The clip (`style2x.ROD`, 9 frames; the engine maps the fishing states onto them, PIPELINE 10.4):
+
+  | f | Phase | Pose | ms |
+  |---|---|---|---|
+  | 0 | ready | the rod up in front, both hands at the waist | 200 |
+  | 1-3 | power | raised up the front (1), the hands before the face leaning back (2), loaded on 3 (held while the bar fills), the rod a few degrees back of upright | 120, 120, 140 |
+  | 4 | cast | whipped forward over the head, with the smear of the rod's own sweep | 70 |
+  | 5 | release | pointed out forward, bent 10 degrees into it; the line leaves from `tip` | 160 |
+  | 6 | wait | the rod out, its tip low (held) | 400 |
+  | 7 | bite | the tip dipped and the arms pulled back (7 and 6 alternate) | 110 |
+  | 8 | reel | the rod raised, leaning back (8 and 7 alternate) | 90 |
+
+- The rod: 34 px, tapering from 3 px at the grip (its own colour down the middle, the outline either side) to a dark
+  tip, held two-handed at the body's middle, the far hand 6 px down its grip (7.5 front and back while it is raised), a
+  steel reel under it by the upper hand.
+- Its recolour slot: the shaft is drawn in the iron's five steps, which the engine already swaps for the rod's level
+  (bamboo, ash, greenheart, Hollow-glass) by exact colour; the reel is in fixed steel greys, so it never takes the rod's
+  colour. The base sheets here show the shaft as the game draws the bamboo rod (level 1); the look sheets in the sample's
+  own cane.
+- Front and back the rod stays on the centre line (the owner's midline), so the body carries the cast: drawn back (2-3)
+  the upper body turns to the right with the right shoulder up; on the cast (4-5) it swings through to the left with the
+  right shoulder let down and the hips following the other way.
+- No target and no stand-in: the engine draws the line and the bobber from `tip` (in pl2.json for every frame).
+- The ready phase is dropped: the engine has no state for it (fish.state goes from off straight to power on the press), so
+  the mapping begins at power 1. Frame 0 (the rod out at the waist) stays in the sheet, unused; judge it as a pose only.
+
+Files (every sheet and GIF shows S W N E side by side):
+  base_<m|f>_rod.png / .gif        the base body as the game gets it, its layers stacked as the engine stacks them
+  look_<look>_rod.png / .gif       dressed as the approved sample looks
+  base_<m|f>_rod_parts.png         how the frames split into the back part, the body layer and the front part
+  arms_<m|f>_rod_3x.png            every frame, rows S W N E, the arm check per arm
+  skeleton_<m|f>_rod_3x.png        the rig over every frame, rows S W N E, the rig check per row
+  rod_path_3x.png                  the reel's path per facing, both bodies
+  check.txt                        the full check output (python3 pl2x.py check -v), every drawn clip
+
+Checks (check.txt: 3767 lines, 0 FAIL; style2x.py check PASS; hd_index.py 0 errors):
+- The arm check, the tool clearance (2 px from the head and hair, 1 px from the shoes), the tool layers (the parts in
+  TOOL_PAL and the effects, nothing cut off, the layers stacked back to the frame) and the rig (bones, limits, planted
+  feet, balance on every held frame) on every frame, both bodies and the three looks: PASS.
+- The silhouette check (the whole figure, 300): ready to the full power E 807-870 px (shape 1370-1380); ready to the full power N 268-282 px (shape 751-781); ready to the full power S 177-182 px (shape 615-634); ready to the full power W 828-884 px (shape 1363-1374); the full power to the cast E 886-925 px (shape 2082-2103); the full power to the cast N 601-611 px (shape 801-821); the full power to the cast S 525-537 px (shape 769-796); the full power to the cast W 900-936 px (shape 2075-2095) (the ready pose to the full power, and the full power to the cast).
+- The body-only check (the figure without the tool, arms and hands; 110 from the full power to the cast): S 408-417, W 838-847, N 410-421, E 838-847.
+- The hair drift: 0 px in every look and facing.
+
+Honest limits:
+- Front and back a 1 px rod on the centre line is thin against the body; the cast reads by the body's swing and the smear
+  more than by the rod itself.
+- Facing S, held at about 45 degrees (the ready, the release, the reel) the rod points nearly at the camera and shows only
+  as a few px over the hands; the reel's jerk up reads against the bite's dipped tip (7 and 8 alternate). Raised upright
+  instead, it ended in the middle of the face.
+- Facing N, on the wait, bite and reel the rod is in front of the body and hidden; the engine's line comes out from
+  behind him. On the power frames it shows over the crown.
+- Facing S on the power frames the rod runs up over the face (the midline, as the axe's handle).
+- Side on, drawn further back on the full power, the rod would cross the head, so it stops a few degrees back of
+  upright.
+
+FIRST: does it read, cold, as casting a fishing rod (a two-handed overhead cast that whips forward), then waiting, a bite
+and reeling, in all four facings (the base and look GIFs)? Then the cast's front and back views (does the BODY swing?),
+any limb or tool clipping, a cold read of each figure's age, then the checklist.

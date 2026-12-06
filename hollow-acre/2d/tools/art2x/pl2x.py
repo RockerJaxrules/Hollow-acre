@@ -39,16 +39,17 @@ D2 = os.path.normpath(os.path.join(HERE, '..', '..'))
 HD = os.path.join(D2, 'spr', 'hd')
 JUDGE = os.path.join(HERE, 'judge', 'pl2_p1a')     # batch 1: the moves
 JUDGE_T = os.path.join(HERE, 'judge', 'pl2_p1b3')   # batch 2: the axe (b3: the critic's fixes; pl2_p1b, pl2_p1b2 the rounds before)
-JUDGE_M = os.path.join(HERE, 'judge', 'pl2_p1c_move4')   # P1c: the move group (move3 shipped and is locked; move4: the body-only
-# check's lean on the cast, then the polish pass)
-JUDGE_M0 = os.path.join(HERE, 'judge', 'pl2_p1c_move3')   # (the round before, for the old/new sheets)
+JUDGE_M = os.path.join(HERE, 'judge', 'pl2_p1c_move5')   # P1c: the move group (move3 shipped and is locked; move4: the body-only
+# check's lean on the spellcast; move5: the polish pass, one round)
+JUDGE_M0 = os.path.join(HERE, 'judge', 'pl2_p1c_move4')   # (the round before, for the old/new sheets)
 JUDGE_O = os.path.join(HERE, 'judge', 'pl2_p1c_onehand2')   # P1c: the one-handed tools (the can; the strike's club, sickle, machete,
 # blade); onehand2 the critic's fixes
 JUDGE_O0 = os.path.join(HERE, 'judge', 'pl2_p1c_onehand')
 JUDGE_P = os.path.join(HERE, 'judge', 'pl2_p1d_pick')   # P1d: the pick (the two-handed tools after the owner's front-view answer)
 JUDGE_H = os.path.join(HERE, 'judge', 'pl2_p1d_hoe')    # P1d: the hoe
+JUDGE_R = os.path.join(HERE, 'judge', 'pl2_p1d_rod')    # P1d: the rod
 def judge_dir(c):
-    return JUDGE_H if c == 'hoe' else JUDGE_P if c == 'pick' else JUDGE_O if c in ('can', 'strike') else JUDGE_T if CLIPS[c].get('tool') else JUDGE_M if c in ('reach', 'hurt', 'sit', 'spellcast') else JUDGE
+    return JUDGE_R if c == 'rod' else JUDGE_H if c == 'hoe' else JUDGE_P if c == 'pick' else JUDGE_O if c in ('can', 'strike') else JUDGE_T if CLIPS[c].get('tool') else JUDGE_M if c in ('reach', 'hurt', 'sit', 'spellcast') else JUDGE
 FH = 128   # the body's frame (pl2.json frame.fh); H is the render's, taller for the tool cells
 
 # ---------------------------------------------------------------- the clip table (PIPELINE.md 10.2), the one source of truth
@@ -67,15 +68,16 @@ CLIPS = {
     'pick': dict(n=8, ms=[100, 110, 160, 60, 50, 150, 90, 120], hit=5, smear=[4], fx=[5, 6], jolt=[5], tool=True),
     'hoe': dict(n=7, ms=[90, 110, 120, 60, 50, 140, 110], hit=5, smear=[4], fx=[5, 6], tool=True),
     'can': dict(n=5, ms=[120, 160, 160, 160, 120], hit=1, pour=[1, 2, 3], tool=True),
-    'rod': dict(n=9, ms=[200, 120, 120, 140, 70, 160, 400, 110, 90], tool=True,
-                phases={'ready': [0], 'power': [1, 2, 3], 'cast': [4, 5], 'wait': [6], 'bite': [7, 6], 'reel': [8, 7]}),
+    'rod': dict(n=9, ms=[200, 120, 120, 140, 70, 160, 400, 110, 90], smear=[4], tool=True,
+                phases={'power': [1, 2, 3], 'cast': [4, 5], 'wait': [6], 'bite': [7, 6], 'reel': [8, 7]}),   # (P1d: no state drives a
+                # 'ready' phase: fish.state goes from off straight to power on the press; frame 0, the rod held out, stays unused)
     'strike': dict(n=6, ms=[80, 140, 50, 40, 140, 110], hit=4, smear=[3], jolt=[4], tool=True),
 }
 for g, cl in GROUPS.items():
     for i, c in enumerate(cl): CLIPS[c].update(group=g, row=4 * i)
-DRAWN = ['idle', 'walk', 'run', 'reach', 'hurt', 'sit', 'spellcast', 'axe', 'can', 'strike', 'pick', 'hoe']   # the clips drawn (batch 1: the moves; 2: the
+DRAWN = ['idle', 'walk', 'run', 'reach', 'hurt', 'sit', 'spellcast', 'axe', 'can', 'strike', 'pick', 'hoe', 'rod']   # the clips drawn (batch 1: the moves; 2: the
 # axe; P1c: the rest of the moves, then the one-handed tools)
-TOOL_KIND = {'axe': 'axe', 'can': 'can', 'strike': 'club', 'pick': 'pick', 'hoe': 'hoe'}   # a tool clip's tool (its sheet pl2_tool_<kind>); the strike draws each
+TOOL_KIND = {'axe': 'axe', 'can': 'can', 'strike': 'club', 'pick': 'pick', 'hoe': 'hoe', 'rod': 'rod'}   # a tool clip's tool (its sheet pl2_tool_<kind>); the strike draws each
 # of S.WEAPONS on the same frames (pl2_tool_club, _sickle, _machete, _blade over one body layer)
 def kinds(c):
     """the tool sheets of a tool clip"""
@@ -83,7 +85,7 @@ def kinds(c):
 def targets():
     """where each drawn swing lands, per facing (PIPELINE 10.3): side on the stump on the next square; front and back where the
     hit's bite comes down, its sink over it (style2x.axe_target)"""
-    out = {c: {f: list(S.axe_target(f, c)) for f in FACINGS} for c in DRAWN if c in S.SWINGS}
+    out = {c: {f: list(S.axe_target(f, c)) for f in FACINGS} for c in DRAWN if c in S.SWINGS and c != 'rod'}
     out.update({c: {f: list(S.held_target(c, f)) for f in FACINGS} for c in DRAWN if c in ('can', 'strike')})
     return out
 BODIES = ('m', 'f')
@@ -103,13 +105,19 @@ def style_ramp(n):
 # the tool's colours in the game (src/toolfx.js TOOL_PAL; PIPELINE 10.5): the wood K D M L, the iron's five steps s b m l e (the
 # engine swaps those five for the grade's METAL2 ramp by exact colour), the outline K
 TOOL_PAL = {'K': (26, 16, 12), 'D': (84, 52, 28), 'M': (124, 82, 46), 'L': (176, 126, 76),
-            's': (60, 64, 76), 'b': (92, 98, 112), 'm': (150, 156, 170), 'l': (204, 210, 222), 'e': (244, 248, 252)}
+            's': (60, 64, 76), 'b': (92, 98, 112), 'm': (150, 156, 170), 'l': (204, 210, 222), 'e': (244, 248, 252),
+            'g': (70, 73, 83), 'h': (134, 138, 147), 'i': (215, 216, 218)}   # (g h i: toolfx's fixed steel greys, the rod's reel)
+# the rod's level ramp (src/toolfx.js ROD_RAMP(1), bamboo): what the engine swaps the rod's iron five for; the judge sheets show it
+ROD_RAMP1 = [(91, 68, 29), (166, 124, 52), (199, 160, 82), (232, 196, 112), (240, 217, 162)]
 def tool_ramps():
     """style2x's tool materials on TOOL_PAL (STANDARD's 6 steps: outline, deep, shadow, base, light, highlight): the wood's 4
     colours doubled up at the shadow and the highlight (the haft's cap stops at the light), the iron one step each"""
     P = {k: hexc(v) for k, v in TOOL_PAL.items()}
     RAMPS['s2_wood'] = [P['K'], P['D'], P['D'], P['M'], P['L'], P['L']]
     RAMPS['s2_steel'] = [P['K'], P['s'], P['b'], P['m'], P['l'], P['e']]
+    RAMPS['s2_rod'] = [P['K'], P['s'], P['b'], P['m'], P['l'], P['e']]   # (the rod's shaft in the iron's five: the engine's rod slot,
+    # swapped for the rod's level ramp by exact colour, as pl2.js does for kind 'rod')
+    RAMPS['s2_reel'] = [P['K'], P['g'], P['g'], P['h'], P['i'], P['i']]   # (its reel in the fixed steel greys, never swapped)
 
 def setup():
     """switch style2x's materials to the slot colours (this process only; the style sample keeps its own)"""
@@ -507,11 +515,19 @@ def water_layer(tip, target):
     for dx, dy in ((-3, -2), (3, -3), (-1, -4)): d.point((x1 + dx, y1 + dy), fill=WATER[0] + (255,))
     return g
 
+def rod_level(arr, ramp=ROD_RAMP1):
+    a = np.array(arr).copy()
+    for k, c in zip('sbmle', ramp):
+        m = (a[..., 0] == TOOL_PAL[k][0]) & (a[..., 1] == TOOL_PAL[k][1]) & (a[..., 2] == TOOL_PAL[k][2]) & (a[..., 3] > 0); a[m, :3] = c
+    return a
+
 def stage(fac, back, body, front, jolt=0, kind='axe', water=None):
     """a tool frame as the game stacks it over its target (PIPELINE 10.6): back part, body, target, front part (facing S and
     side on the front part lands on the target, drawn after it); facing N the target is on the square beyond, behind it all"""
     st, sz = (stump_layer(fac, jolt) if kind == 'axe' else rock_layer(fac, jolt) if kind == 'pick' else
-              held_target_layer(kind, fac, jolt)), (TW, H)
+              Image.new('RGBA', (W, H), (0, 0, 0, 0)) if kind == 'rod' else held_target_layer(kind, fac, jolt)), (TW, H)
+    if kind == 'rod':   # (the judge sees the rod as the game draws it: its iron five swapped for the bamboo rod's ramp)
+        back, front = rod_level(back), rod_level(front)
     if fac == 'N':   # (from behind the stream falls to the square beyond: behind the body)
         return stack(st, *([water_layer(*water)] if water else []), back, body, front, size=sz)
     out = stack(back, body, st, front, size=sz)
@@ -751,7 +767,8 @@ def check(clips=DRAWN, verbose=False):
                         else: fail(audit(im, f'{body} {c} {fac}{i}'), 'colours')
                     if kind is None or kind == kinds(c)[0]: rep(S.rig_check(Fs, ims, body, c, fac), f'{body} {c} {fac}', always=True)
                     if c in S.GAITS: rep(S.limp_check(body, fac, outfit, None, c), f'{body} {c} {fac}')
-                    if c in S.SWINGS: rep(S.swing_check(body, fac, outfit, None, kind=c) + S.strike_check(body, fac, outfit, None, kind=c) + S.silhouette_check(body, fac, outfit, None, kind=c), f'{body} {c} {fac}')
+                    if c in S.SWINGS: rep(S.swing_check(body, fac, outfit, None, kind=c) + (S.strike_check(body, fac, outfit, None, kind=c) if c != 'rod' else [])
+                                          + S.silhouette_check(body, fac, outfit, None, kind=c), f'{body} {c} {fac}')
                     if c in S.SIL_PAIRS: rep(S.silhouette_check(body, fac, outfit, None, kind=c), f'{body} {tg} {fac}')
                     if (c in S.BODY_PAIRS or c in S.SWINGS) and (kind is None or kind == kinds(c)[0]):
                         rep(S.body_silhouette_check(body, fac, outfit, None, c), f'{body} {c} {fac}')
@@ -788,7 +805,7 @@ def check(clips=DRAWN, verbose=False):
 # ---------------------------------------------------------------- the whole batch
 LOOKS = [('m_tee_swept', 'm', 'tee_m', 'swept'), ('f_plaid_bob', 'f', 'plaid_f', 'bob'), ('f_crop_bob', 'f', 'crop_f', 'bob')]
 def main():
-    for d in (JUDGE, JUDGE_T, JUDGE_M, JUDGE_O, JUDGE_P, JUDGE_H): os.makedirs(d, exist_ok=True)
+    for d in (JUDGE, JUDGE_T, JUDGE_M, JUDGE_O, JUDGE_P, JUDGE_H, JUDGE_R): os.makedirs(d, exist_ok=True)
     tool_ramps()   # (the looks' tools in the game's tool colours too)
     step = {'walk': S.WALK_STEP, 'run': S.RUN_STEP, 'idle': 0.0}
     def judge(fr, c, who, title, lay=None, lab=None):
@@ -798,7 +815,7 @@ def main():
             (x0, x1), rows = content_box(fr); fr = {f: [im.crop((x0, 0, x1, H)) for im in v] for f, v in fr.items()}
             facing_sheet(fr, f'{title} {lab}', names=names).save(os.path.join(D, f'{who}_{lab}.png'))
             facing_gif(fr, os.path.join(D, f'{who}_{lab}.gif'), cl['ms'], rows=rows)
-            picks = [cl['smear'][0], cl['hit']] if cl.get('smear') else [0, cl['hit']]
+            picks = [cl['smear'][0], cl.get('hit', cl['smear'][0] + 2)] if cl.get('smear') else [0, cl['hit']]
             if lay: layer_sheet(lay, f'{title} {lab}: the parts', picks, cols=(x0, x1)).save(os.path.join(D, f'{who}_{lab}_parts.png'))
         else:
             D = judge_dir(c)
