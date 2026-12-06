@@ -246,10 +246,12 @@ def tool_frames(body):
         for fac in FACINGS:
             for i in range(pl2x.CLIPS[c]['n']):
                 G = S.build(body, fac, (c, i), 'base_' + body, None); im = np.array(S.draw(body, fac, (c, i), 'base_' + body, None, G))
-                tp = pl2x.tool_pixels(G, im); hd = np.zeros((H, W), bool)
+                tp = pl2x.tool_pixels(G, im); hd = np.zeros((H, W), bool); th = np.zeros((H, W), bool)
                 for p in G.parts:
                     if p.name in KIND: hd |= p.mask
-                out[(c, fac, i)] = dict(tool=tp, player=(im[..., 3] > 0) & ~tp, head=hd)
+                    if p.name in S.TOOL_PARTS and p.name not in ('haft', 'grip'): th |= p.mask   # (the tool's head: the axe's, pick's and hoe's
+                    # head, the can, a weapon's blade or club)
+                out[(c, fac, i)] = dict(tool=tp, player=(im[..., 3] > 0) & ~tp, head=hd, thead=th & tp)
     _TF[body] = out
     return out
 
@@ -269,7 +271,7 @@ def meet_kind(front, back, hidden, win):
     vis = back & ~front; O = hidden & win
     if not O.any(): return 'kiss'
     lab = lambda y, x: 'B' if 0 <= y < H and 0 <= x < W and vis[y, x] else 'F' if 0 <= y < H and 0 <= x < W and front[y, x] else '0'
-    crossed, exits, encl = {'r': 0, 'c': 0}, {'r': 0, 'c': 0}, {'r': [], 'c': []}
+    crossed, exits, encl, touch = {'r': 0, 'c': 0}, {'r': 0, 'c': 0}, {'r': [], 'c': []}, {'r': 0, 'c': 0}
     for ax in ('r', 'c'):
         idx = sorted(set(np.nonzero(O)[0 if ax == 'r' else 1]))
         for k in idx:
@@ -282,13 +284,29 @@ def meet_kind(front, back, hidden, win):
                     t, step = (a - 1, -1) if L == 'B' else (b + 1, 1); n = 0
                     while 0 <= t < (W if ax == 'r' else H) and vis[pt(t)]: n += 1; t += step
                     if n >= 4: exits[ax] += 1
+                    elif n >= 1: touch[ax] += 1   # (it leaves at a slant: see below)
                 def shut(kk):   # (the line kk: the front 2 px past both ends of the run)
                     q = (lambda t: (kk, t)) if ax == 'r' else (lambda t: (t, kk))
                     return all(lab(*q(a - j)) == 'F' for j in (1, 2)) and all(lab(*q(b + j)) == 'F' for j in (1, 2))
                 encl[ax].append(any(shut(k + d) for d in (-2, -1, 0, 1, 2)))   # (a round head's top widens a row or two on)
     if crossed['r'] >= 2 or crossed['c'] >= 2: return 'cross'
+    # (a diagonal crossing: the part behind shows past the hidden place at both ends along a slant, as a pick's head across a square
+    # corner: two groups of 2+ px of it touching the hidden place, 150+ degrees apart round its middle)
+    from scipy import ndimage as ndi
+    ring = ndi.binary_dilation(O, structure=np.ones((3, 3), bool)) & vis
+    if ring.sum() >= 4:
+        ys, xs = np.nonzero(ring); oy, ox = np.nonzero(O)
+        ang = np.degrees(np.arctan2(ys - oy.mean(), xs - ox.mean()))
+        for a0 in ang:
+            d = np.abs(((ang - a0 + 180) % 360) - 180)
+            if (d <= 30).sum() >= 2 and (d >= 150).sum() >= 2: return 'cross'
+    from scipy import ndimage as ndi
+    lab_v, _ = ndi.label(vis, structure=np.ones((3, 3), bool)); ids = set(np.unique(lab_v[ndi.binary_dilation(O, structure=np.ones((3, 3), bool))])) - {0}
+    big = sum(int((lab_v == j).sum()) for j in ids) >= 12   # (the part behind runs on away from the place: a pick's head leaving at a slant
+    # shows only 1-3 px straight up from the hidden place, then runs off sideways)
     for ax, other in (('r', 'c'), ('c', 'r')):   # (leaving across rows needs the columns through it enclosed, and the other way)
-        if exits[ax] >= 2 and encl[other] and sum(encl[other]) >= min(2, len(encl[other])) and np.mean(encl[other]) >= 0.5: return 'behind'   # (the round head's top row
+        out_ok = exits[ax] >= 2 or (big and exits[ax] + touch[ax] >= 2)
+        if out_ok and encl[other] and sum(encl[other]) >= min(2, len(encl[other])) and np.mean(encl[other]) >= 0.5: return 'behind'   # (the round head's top row
         # may be narrower than the tool leaving it)
     return 'kiss'
 
@@ -354,7 +372,27 @@ def meet_frame(fac, tool, player, head, hm):
             if MEET_DBG is not None: MEET_DBG.append((comp, 'miss'))
     return out
 
-def meet(style, body, clips=TOOL_CLIPS):
+STACK_TOL = 2   # px: a tool head and a crown feature whose middles are this near one column, touching, stack into one shape (b1 r3: the
+# axe head sat dead centre on the mohawk's fan and read as one column)
+STACK_FROM = set(hairs2.BATCHES['b2'] + hairs2.BATCHES['b3'])   # (the rule holds from batch 2 on; the locked batch-1 styles are reported, not changed)
+def stacks(fac, thead, hm, head):
+    """facing N or S: each crown feature (hair FEATURE+ px past the bald outline) that a visible tool head touches, their middles
+    within STACK_TOL px of one column: [px of the feature]"""
+    from scipy import ndimage as ndi
+    if fac not in ('N', 'S') or not thead.any(): return []
+    K8 = np.ones((3, 3), bool)
+    tall = hm & ~ndi.binary_dilation(head, structure=K8, iterations=FEATURE)
+    lab, k = ndi.label(tall, structure=K8); out = []
+    for j in range(1, k + 1):
+        comp = lab == j
+        if comp.sum() < 4: continue
+        near = thead & ndi.binary_dilation(comp, structure=K8, iterations=2)
+        if not near.any(): continue
+        hx = np.nonzero(thead & ndi.binary_dilation(comp, structure=K8, iterations=8))[1].mean(); fx = np.nonzero(comp)[1].mean()
+        if abs(hx - fx) <= STACK_TOL: out.append(int(comp.sum()))
+    return out
+
+def meet(style, body, clips=TOOL_CLIPS, stack=None):
     """the tool and the hair standing past the bald head's outline (a crest, spikes, volume), as the game stacks them, in every
     frame of the tool clips, all facings: where they overlap it must be a crossing (the part behind showing on two opposite sides
     of the part in front) or the part behind leaving a broad edge of it, never a kiss (a tool resting on a hair tip, or running
@@ -366,6 +404,8 @@ def meet(style, body, clips=TOOL_CLIPS):
         F = fr[(c, fac, i)]; sp = sprite(style, body, ref[(fac, F.pitch)], F.lag[:2])
         hm = hair_mask(sp, F, ends_of(style, sp, F, prev_of(body, c, fac, i))); n += 1
         got = meet_frame(fac, t['tool'], t['player'], t['head'], hm)
+        if stack if stack is not None else style in STACK_FROM:
+            got += [(px, 'stack') for px in stacks(fac, t['thead'], hm, t['head'])]
         if got: bad.append(f'{c} {fac}{i}: ' + ', '.join(f'{k} {px} px' for px, k in got))
     return n, bad
 
@@ -380,7 +420,8 @@ def sil(style, body, fac):
     one = lambda m: m[:H // 2 * 2, :W // 2 * 2].reshape(H // 2, 2, W // 2, 2).sum((1, 3)) >= 2
     return one(hm), one(hd)
 
-IOU_TIGHT = {'S': (('crop', 'short', 'sidepart'), 0.75)}   # (b1 r2 critic: front on the three close cuts merged into one dome at 0.82)
+IOU_TIGHT = [('S', ('crop', 'short', 'sidepart'), 0.75),   # (b1 r2 critic: front on the three close cuts merged into one dome at 0.82)
+             ('S', ('curly', 'afro'), 0.75), ('S', ('bob', 'lob'), 0.75), ('S', ('wavy', 'lob'), 0.75)]   # (batch 2's nearest neighbours, from the start)
 IOU_MAX = 0.85   # two styles' 1x hair silhouettes in one facing may share at most this much (intersection over union)
 def iou_table(styles, bodies=('m', 'f')):
     """every pair of styles, in every facing and body: the 1x hair silhouettes' IoU. -> {(a, b): {(body, fac): iou}}"""
@@ -526,7 +567,7 @@ def iou_report(styles, judge):
     setup(); t = iou_table(styles); lines = []
     worst = sorted(((max(v.values()), a, b, max(v, key=v.get)) for (a, b), v in t.items()), reverse=True)
     bad = [x for x in worst if x[0] > IOU_MAX]
-    for fac, (group, lim) in IOU_TIGHT.items():   # (a tighter limit facing one way for a group that read alike there)
+    for fac, group, lim in IOU_TIGHT:   # (a tighter limit facing one way for a group that read alike there)
         for (a, b), v in t.items():
             if a in group and b in group:
                 w = max(x for (bd, f), x in v.items() if f == fac)

@@ -256,7 +256,8 @@ def crop(F):
                                                                (51.4, 63.4), (55, 62.4), (59, 60.4)] if f else [(37, 59.8), (41, 61.8), (44.6, 62.8), (48, 63.2),
                                                                (51.4, 62.8), (55, 61.8), (59, 59.8)]), 1.2, 24) + [(62.6, 57.0), (65.0, 53.0), (68, 50)])
         # (round 4: short dark hair down to the nape, its line uneven, not level, the ears clear; hers rounder)
-        m |= c.poly([(33.6, 41.0), (33.8, 36.0), (35.6, 33.8), (39.0, 32.8), (59.4, 32.4), (62.0, 35.0), (62.4, 41.0), (48, 44)])   # (the top squared: a flat top
+        m |= c.poly([(33.4, 41.0), (33.2, 33.2), (33.8, 32.0), (62.2, 32.0), (62.8, 33.2), (62.6, 41.0), (48, 44)])   # (square on BOTH sides:
+        # level, apart from the side part's one-sided lift; the corners square out past the pick's head, which passes behind the top)   # (the top squared: a flat top
         # with square shoulders from behind, apart from the swept cut's and side part's domes)
         top = m & c.above(54.0)
         lk, r, th = split(c, top, (48, 30), [-90, 40, 76, 104, 140])
@@ -272,11 +273,23 @@ def crop(F):
     side = m & ~top   # (round 4: the sides, temples and back clipped SHORT, a band of short hair two steps darker than the top, inside the skull's
     # own outline, down to an uneven nape line: no bare skin, no dither (STANDARD 7: faded hair is short dark hair; round 3's skin fade read
     # as a beanie on a bald skull from behind); the top's ragged ends lie over it; front and side on it still narrows at the temples)
-    if side.sum() > 4: put(c, [side], z=50.6, R=1.6, bias=0.1, lb=0.0, crease=0, under=None, extra=np.where(strokes(c, side, seed=4, every=3.4) < 0, -1, -2),
-                           dome_with=top)   # (two steps darker, its texture short strokes a step lighter)
-    lk = put(c, lk, dome_with=side)
+    if side.sum() > 4: put(c, [side], z=50.6, R=1.6, bias=0.1, lb=0.0, crease=0, under=None, extra=np.where(crop_strokes(c) & side, -1, -2),
+                           dome_with=top)   # (two steps darker, its texture two or three long strokes a step lighter a side: short ones speckled at 1x)
+    lk = put(c, lk, dome_with=side, bias=0.32)   # (the top a step lighter: on black its cool sheen, so the band still reads two steps under it)
     shine(c, lk, arc(c, 48 if not c.side else 51, 52, 15.0, 3.2, -150, -70))
     done(F, c)
+def crop_strokes(c):
+    """the crop's band: two or three long strokes a side, along the clipped hair's fall (the head's space)"""
+    if c.fac == 'N':
+        lines = [((37.6, 53.0), (36.4, 60.0)), ((42.0, 54.4), (41.4, 62.0)), ((54.0, 54.4), (54.6, 62.0)), ((58.6, 53.0), (59.8, 60.0))]
+    elif c.fac == 'S':
+        lines = [((32.6, 46.0), (32.4, 51.0)), ((63.4, 46.0), (63.6, 51.0))]
+    else:
+        lines = [((51.6, 49.0), (54.6, 57.6)), ((56.4, 48.6), (59.6, 57.6)), ((61.0, 50.6), (63.0, 58.4))]
+    m = np.zeros((H, W), bool)
+    for a, b in lines: m |= S.cap_mask(c.hp(*a), c.hp(*b), 0.75, 0.75)
+    return m
+
 NAPE_F = [(28, 57), (31, 61.4), (35, 64.6), (40, 66.6), (44, 67.8), (48, 69.0), (52, 67.8), (56, 66.6), (61, 64.6), (65, 61.4), (68, 57)]   # (hers a
 # softer nape: lower in the middle, rounded)
 
@@ -620,6 +633,13 @@ def ring(cx, cy, rx, ry, a0, a1, n, rad, jit=0.6, seed=1):
         out.append((cx + rx * math.cos(a) + jit * (rng.rand() - .5), cy + ry * math.sin(a) + jit * (rng.rand() - .5), r))
     return out
 
+def bigput(c, lk, r, r0=7.0, **kw):
+    """batch 2's clumps: two to five BIG locks, each with its own volume (lit on its top left), a dark crease two px wide along most of
+    each seam (from r0 px out from where the locks part, so the roots merge), so each clump reads at 1x (the b1 r3 critique: still a
+    smooth single-volume helmet)"""
+    kw.setdefault('wd', 0.75); kw.setdefault('R', 4.6); kw.setdefault('lb', 0.06)
+    return put(c, lk, crease=-2, crease2=True, cmask=r > r0, **kw)
+
 def bold(c, cx=None, cy=52, r=15.4, w=5.0):
     """batch 2's shine: one BOLD crescent (5 px at its middle, a long arc), the shape Stardew tells a cut by at 1x with its outline (the
     b1 r2 critique: the clumps and shine read too small at 1x)"""
@@ -637,13 +657,13 @@ def swoop(F):
                      (29.4, 45.6), (28.4, 42.4), (30.0, 39.0), (34.0, 35.8), (41.0, 33.0), (50.0, 32.6)])   # (the wave stands out over the right temple)
         m = (c.shell(3.4, 1.6) | sw) & ~hole_front(c, [(29, 56), (31.6, 55.0), (32.6, 50.4), (33.8, 48.4), (36.0, 47.8), (39.0, 47.2), (42.4, 46.8),
                      (46.4, 46.2), (50.4, 45.6), (54.0, 45.2), (57.4, 44.8), (60.2, 46.2), (62.4, 49.0), (63.6, 52.0), (64.4, 55.0), (67, 56)])
-        lk, r, th = split(c, m, (60, 30), [100, 136, 156, 174, 196, 300], swirl=0.55)
+        lk, r, th = split(c, m, (60, 30), [100, 148, 180, 300], swirl=0.55)
         lk = HX.tips(c, lk, r, m, c.above(44), 2.4, 1.4, 111, th)
     elif c.fac == 'N':
         m = (c.shell(3.4, 2.6) | (c.ell(57.6, 36.0, 9.8, 6.6) & c.below(29.4))) & ~hole_front(c, [(28, 58)] + jag([(31, 62.4), (35, 65.8), (40, 68.0),
                      (44, 69.6), (48, 70.4), (52, 69.6), (56, 68.0), (61, 65.8), (65, 62.4)], 0.6, 112) + [(68, 58)])   # (the wave's volume on the
         # right from behind, over the brow it falls to)
-        lk, r, th = split(c, m, (48, 20), [-90, 56, 80, 100, 124])
+        lk, r, th = split(c, m, (48, 20), [-90, 64, 94, 122])
         lk = HX.tips(c, lk, r, m, c.above(60), 1.8, 1.2, 112, th)
     else:
         if c.mir:   # (E: the part's side, the hair combed up and away from it)
@@ -653,14 +673,14 @@ def swoop(F):
             m |= c.poly([(37.4, 44.0), (37.6, 39.0), (40.0, 35.0), (44.4, 31.6), (50.0, 31.0), (52.0, 36.0), (44.0, 40.0), (40.0, 44.6)]) & ~hole_side(c, [(36.4, 46.4),
                            (39.6, 46.2), (42.6, 46.8), (45.0, 48.8), (46.4, 52.2), (47.2, 55.8), (49.0, 56.0), (50.2, 53.2), (53.0, 52.0), (56.6, 52.2),
                            (58.4, 54.4), (59.6, 58.4), (61.2, 61.2), (64.0, 62.6), (67, 63.0)])   # (the swept top lifting away from the part)
-            lk, r, th = split(c, m, (46, 44), [-160, -120, -80, -40, 0, 60])
+            lk, r, th = split(c, m, (46, 44), [-160, -100, -40, 60])
         else:       # (W: the wave over the brow, its tip curling down at the temple)
             wave = c.poly([(36.4, 47.6), (35.0, 44.0), (35.2, 39.0), (37.6, 34.6), (42.6, 32.0), (48.0, 31.6), (46.0, 36.0), (41.6, 39.4), (38.8, 43.6),
                            (38.2, 47.8)])   # (the long fringe curving down over the brow's front to its lowest point: the swept cut's is combed up)
             m = (c.shell(3.4, 2.6) | wave | SWOOP_BACK(c)) & ~hole_side(c, SWOOP_SIDE) | wave
-            lk, r, th = split(c, m, (62, 34), [-120, -50, 20, 140, 162, 184, 204], swirl=-0.45)
+            lk, r, th = split(c, m, (62, 34), [-120, 20, 150, 186], swirl=-0.45)
         lk = HX.tips(c, lk, r, m, c.above(44), 2.4, 1.6, 113, th)
-    lk = put(c, lk)
+    lk = bigput(c, lk, r)
     shine(c, lk, bold(c))
     done(F, c)
 
@@ -679,7 +699,8 @@ def crescents(c, spec, mass, r0=0.55, r1=0.85, a0=10, a1=170):
 def curl_put(c, spec, face, under_y=58.0, seed=1):
     lk = [q & ~face for q in ringlets(c, spec)]; lk = [q for q in lk if q.sum() >= 6]
     mass = HX.union(lk)
-    out = put(c, [mass], R=5.0, wd=0.5, under=c.below(under_y), seed=seed, extra=crescents(c, spec, mass))
+    out = put(c, [mass], R=5.0, wd=0.5, under=c.below(under_y), seed=seed, extra=crescents(c, spec, mass, 0.45, 0.9))   # (each curl's crescent
+    # 2 px wide, so it reads at 1x)
     return out, mass
 
 def curly(F):
@@ -743,21 +764,21 @@ def wavy(F):
                c.poly([(65.6, 50), (67.8, 57), (66.6, 63), (67.4, 68.4), (64.6, 70.6), (61.8, 66.0), (62.4, 58.0), (61.2, 50)])
         m = (c.shell(3.4, 2.4) | side) & ~hole_front(c, [(31.6, 72), (33.8, 64.0), (34.0, 56.0), (34.8, 50.2), (37.2, 46.4), (41.0, 44.6), (45.4, 44.0),
                      (47.6, 43.0), (50.4, 44.0), (54.8, 44.6), (58.6, 46.4), (61.0, 50.2), (61.8, 56.0), (62.0, 64.0), (64.2, 72)])
-        lk, r, th = split(c, m, (48, 26), [-90, 22, 46, 70, 86, 110, 134, 158], swirl=0.9)
+        lk, r, th = split(c, m, (48, 26), [-90, 38, 74, 106, 142], swirl=0.9)
         lk = HX.tips(c, lk, r, m, c.above(56), 2.6, 1.8, 141, th)
     elif c.fac == 'N':
         m = c.shell(3.4, 2.4) | c.poly([(29.4, 52), (66.6, 52), (70.0, 59), (68.0, 65.0), (71.6, 71.0), (69.8, 76.0), (64.6, 74.0), (60.4, 77.2), (55.4, 74.4),
                                         (50.6, 77.6), (46.0, 74.6), (41.4, 77.6), (36.4, 74.4), (31.4, 77.0), (26.2, 76.0), (24.4, 71.0), (28.0, 65.0), (26.0, 59)])   # (to the
         # shoulders, the waves swinging out and in down the sides, a waved hem: the bob's is level at the chin)
-        lk, r, th = split(c, m, (48, 6), [-90, 64, 76, 88, 100, 112, 124], swirl=0.55)
+        lk, r, th = split(c, m, (48, 6), [-90, 72, 90, 108], swirl=0.55)
         lk = HX.tips(c, lk, r, m, c.above(64), 2.4, 1.8, 142, th)
     else:
         m = (c.shell(3.4, 2.4) | c.poly([(48, 44), (64, 40), (71.4, 48.6), (69.0, 55.6), (73.8, 62.0), (70.4, 68.0), (74.4, 74.0), (71.4, 80.0), (65.6, 78.4),
                                           (62.0, 81.0), (58.6, 77.0), (56.6, 72.0), (55.0, 66.0)])) & ~hole_side(c, [(32.8, 46.8), (36.4, 45.8), (39.8, 45.0), (42.8, 46.0), (45.0, 48.6),
                      (46.6, 52.6), (48.6, 56.8), (51.6, 59.8), (54.4, 61.8), (56.2, 64.4), (57.0, 67.0), (57.6, 128)])
-        lk, r, th = split(c, m, (58, 22), [-150, -60, 36, 62, 88, 116, 146, 170], swirl=0.6)
+        lk, r, th = split(c, m, (58, 22), [-150, 40, 90, 140], swirl=0.6)
         lk = HX.tips(c, lk, r, m, c.above(46), 2.6, 1.8, 143, th)
-    lk = put(c, lk, under=c.below(67.0) if c.fac == 'N' else 'auto', extra=waves(c, m, 50.0 if c.fac != 'S' else 54.0), cmask=c.below(44.0))
+    lk = bigput(c, lk, r, under=c.below(67.0) if c.fac == 'N' else 'auto', extra=waves(c, m, 50.0 if c.fac != 'S' else 54.0))
     shine(c, lk, bold(c))
     done(F, c)
 
@@ -770,21 +791,21 @@ def bob(F):
                       (63.4, 69.6), (59.4, 70.4), (58.0, 64)])
         m = ((c.shell(3.2, 2.4) & c.above(58)) | side) & ~(hole_front(c, [(31.8, 58), (32.4, 53.6), (34.0, 49.4), (37.0, 46.4), (41.0, 44.6), (45.4, 44.0),
                      (49.6, 42.6), (53.0, 43.0), (56.8, 45.0), (60.0, 48.6), (62.0, 53.2), (62.4, 58)]) & c.above(58))
-        lk, r, th = split(c, m, (53, 28), [-60, 30, 58, 82, 104, 132, 160], swirl=0.25)
+        lk, r, th = split(c, m, (53, 28), [-60, 44, 92, 140], swirl=0.25)
         lk = HX.tips(c, lk, r, m, c.above(66), 1.4, 0.8, 151, th)
     elif c.fac == 'N':
         m = c.shell(3.2, 2.6) | c.poly([(30.4, 50), (65.6, 50), (70.0, 56.6), (73.2, 62.4), (72.0, 66.4), (67.0, 68.0), (60.0, 67.4), (48, 67.6), (36.0, 67.4),
                                         (29.0, 68.0), (24.0, 66.4), (22.8, 62.4), (26.0, 56.6)])   # (a bell: flaring out at the jaw, the hem level and
         # turned under at its corners)
-        lk, r, th = split(c, m, (46, 6), [-90, 60, 76, 92, 108, 122])
+        lk, r, th = split(c, m, (46, 6), [-90, 68, 92, 114])
         lk = HX.tips(c, lk, r, m, c.above(68), 1.2, 0.6, 152, th)
     else:
         m = (c.shell(3.2, 2.4) | c.poly([(50, 44), (64, 40), (69.0, 49), (71.4, 56), (73.4, 62.0), (72.4, 66.2), (67.6, 68.0), (60.0, 68.2), (54.4, 67.4)])) & \
             ~hole_side(c, [(33.0, 46.8), (36.6, 46.4), (40.0, 45.6), (43.2, 46.8), (45.6, 49.6), (46.8, 53.8), (48.8, 58.4), (52.0, 61.6), (55.4, 64.0),
                            (57.8, 66.4), (59.0, 69.4), (59.8, 128)])
-        lk, r, th = split(c, m, (58, 30), [-140, -50, 40, 72, 104, 150, 175], swirl=-0.2)
+        lk, r, th = split(c, m, (58, 30), [-140, 40, 100, 160], swirl=-0.2)
         lk = HX.tips(c, lk, r, m, c.above(66), 1.4, 0.8, 153, th)
-    lk = put(c, lk, under=c.below(62.0))
+    lk = bigput(c, lk, r, under=c.below(62.0))
     shine(c, lk, bold(c))
     done(F, c)
 
@@ -796,26 +817,26 @@ def lob(F):
                c.poly([(65.4, 50), (67.4, 58), (67.6, 68), (68.0, 76.6), (64.6, 78.2), (62.4, 74.0), (62.6, 64.0), (61.6, 54.0), (61.2, 50)])
         m = (c.shell(3.0, 2.2) | side) & ~hole_front(c, [(32.0, 80), (33.6, 70.0), (33.8, 60.0), (34.6, 51.2), (36.6, 47.0), (40.6, 44.6), (45.0, 43.8),
                      (47.6, 42.6), (50.6, 43.8), (55.0, 44.6), (59.2, 47.0), (61.2, 51.2), (62.0, 60.0), (62.2, 70.0), (64.0, 80)])
-        lk, r, th = split(c, m, (48, 22), [-90, 30, 58, 80, 100, 122, 150], swirl=0.05)
+        lk, r, th = split(c, m, (48, 22), [-90, 52, 90, 128], swirl=0.05)
         lk = HX.tips(c, lk, r, m, c.above(72), 1.2, 0.8, 161, th)
         top = HX.union(lk)
         lo = [q & c.below(66) for q in lk]; lk = [q & c.above(66) for q in lk]   # (below the jaw the curtains hang behind the neck)
-        lk = put(c, [q for q in lk if q.sum() >= 4])
+        lk = bigput(c, [q for q in lk if q.sum() >= 4], r)
         put(c, [q for q in lo if q.sum() >= 4], z=29.0, cmask=np.ones((H, W), bool))
     elif c.fac == 'N':
         m = c.shell(3.0, 1.6) | c.poly([(30.4, 52), (65.6, 52), (65.8, 64), (65.6, 74), (65.2, 82.0), (48, 82.6), (30.8, 82.0), (30.4, 74), (30.2, 64)])   # (sleek
         # and straight: the curtains fall straight from the head to the collarbone, a level hem; the wavy's swing out)
-        lk, r, th = split(c, m, (48, 4), [-90, 70, 80, 90, 100, 110])
+        lk, r, th = split(c, m, (48, 4), [-90, 78, 90, 102])
         lk = HX.tips(c, lk, r, m, c.above(74), 1.0, 0.6, 162, th)
-        lk = put(c, lk, under=c.below(66))
+        lk = bigput(c, lk, r, under=c.below(66))
     else:
         m = (c.shell(3.0, 1.4) | c.poly([(48, 44), (64, 40), (66.8, 50), (66.6, 62), (66.4, 72), (66.6, 82.0), (61.0, 82.6), (57.0, 81.4), (55.4, 68.0)])) & \
             ~hole_side(c, [(32.8, 46.4), (36.4, 45.4), (39.8, 44.6), (42.8, 45.6), (45.0, 48.2), (46.6, 52.4), (48.6, 56.8), (51.6, 60.0), (54.0, 63.0),
                            (55.4, 67.0), (55.8, 72.0), (56.2, 128)])
-        lk, r, th = split(c, m, (60, 8), [-150, -60, 64, 78, 92, 112, 140])
+        lk, r, th = split(c, m, (60, 8), [-150, 66, 88, 120])
         lk = HX.tips(c, lk, r, m, c.above(74), 1.2, 0.8, 163, th)
         lo = [q & c.below(66) for q in lk]; lk = [q & c.above(66) for q in lk]
-        lk = put(c, [q for q in lk if q.sum() >= 4])
+        lk = bigput(c, [q for q in lk if q.sum() >= 4], r)
         put(c, [q for q in lo if q.sum() >= 4], z=44.0, cmask=np.ones((H, W), bool))   # (side on, below the jaw it hangs down the back)
     shine(c, lk, bold(c))
     done(F, c)
@@ -829,26 +850,26 @@ def mullet(F):
         m = c.shell(3.0, 1.0) & ~hole_front(c, [(29, 54), (31.4, 53.2), (32.4, 49.4), (34.2, 46.2), (37.2, 44.6), (40.6, 45.0), (43.6, 44.0), (46.8, 44.8),
                      (50.0, 43.8), (53.2, 44.6), (56.4, 44.2), (59.4, 45.6), (61.8, 48.0), (63.4, 50.8), (64.6, 53.4), (67, 54)])
         top = m & c.above(48.0)
-        lk, r, th = split(c, top, (48, 24), [-90, 44, 74, 100, 130])
+        lk, r, th = split(c, top, (48, 24), [-90, 62, 112])
         lk = HX.tips(c, lk, r, top, c.above(42), 1.8, 1.2, 171, th)
         clip = m & ~HX.union(lk)
         if clip.sum() > 4: put(c, [clip], z=50.6, R=1.6, bias=0.0, lb=0.0, crease=0, under=None, extra=strokes(c, clip, seed=171) - 1)
         put(c, [tail & ~c.skull], z=29.0, under=None, extra=np.full((H, W), -1), cmask=np.ones((H, W), bool))
-        lk = put(c, lk)
+        lk = bigput(c, lk, r)
     elif c.fac == 'N':
         m = (c.shell(2.6, 0.6) & c.above(58)) | c.poly([(38.0, 56), (58.0, 56), (60.6, 62), (62.6, 68), (64.0, 73.4), (60.6, 77.0), (56.4, 75.4), (52.4, 77.8),
                                         (48.0, 75.8), (43.6, 77.8), (39.6, 75.4), (35.4, 77.0), (32.0, 73.4), (33.4, 68), (35.4, 62)])   # (from behind: close
         # over the ears, the long part flaring from the nape: the lob is full from the crown)
-        lk, r, th = split(c, m, (48, 10), [-90, 66, 78, 90, 102, 114])
+        lk, r, th = split(c, m, (48, 10), [-90, 76, 90, 104])
         lk = HX.tips(c, lk, r, m, c.above(70), 2.6, 1.8, 172, th)
-        lk = put(c, lk, under=c.below(68))
+        lk = bigput(c, lk, r, under=c.below(68))
     else:
         m = (c.shell(3.0, 1.0) | c.poly([(56, 52), (64, 46), (67.4, 54), (68.2, 64), (68.0, 72), (70.4, 78.6), (65.0, 80.0), (61.0, 78.0), (58.6, 72.0),
                                           (58.6, 62)])) & ~hole_side(c, [(32.8, 45.0), (35.8, 44.0), (38.8, 44.4), (41.8, 44.0), (44.4, 45.6), (45.8, 49.6),
                      (46.6, 53.6), (48.4, 53.8), (49.6, 51.2), (53.0, 50.2), (56.0, 51.0), (57.4, 55.0), (57.8, 128)])
-        lk, r, th = split(c, m, (58, 26), [-150, -60, 20, 60, 84, 110, 150], swirl=-0.25)
+        lk, r, th = split(c, m, (58, 26), [-150, 30, 84, 140], swirl=-0.25)
         lk = HX.tips(c, lk, r, m, c.above(46), 2.6, 1.8, 173, th)
-        lk = put(c, lk, under=c.below(62) & (PX > c.X(58)) if not c.mir else c.below(62) & (PX < c.X(58)))
+        lk = bigput(c, lk, r, under=c.below(62) & (PX > c.X(58)) if not c.mir else c.below(62) & (PX < c.X(58)))
     shine(c, lk, bold(c))
     done(F, c)
 
