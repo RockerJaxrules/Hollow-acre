@@ -1,0 +1,86 @@
+S0 round 3: WEATHER and PARTICLES. The hours, light, backdrop and story fog LOCKED at r2 and are recorded in
+art2x/locked/s0/. A LEAN folder (2.5 MB, crops): each sheet puts r2 (left) beside r3 (right), cropped to the part
+named; the GIFs are cropped. The full renders are made by world/s0.py, and world/s0_pack.py builds this folder from
+them. check.txt: 0 FAIL, 45 PASS (10 new).
+
+FILES
+- water_r2.png and water_r3.png: the pond at every hour and under fog, r2 then r3.
+- pond_3am.png (2x): the 3 a.m. reflection.
+- light_lightning_strip_half.png: the storm, the flash frame among its neighbours.
+- frost.png, puddles.png, drizzle.png.
+- lamp_night.png and lamp_harvest.png: lamp light on the grass.
+- night_tree_shadows.png (2x).
+- fx_breath.gif, fx_leaves.gif, fx_chimney_smoke.gif, weather_storm.gif, weather_drizzle.gif, weather_rain.gif.
+- S0_frames_half_r3.png: the frame strips.
+
+WHAT CHANGED
+BLOCKING
+1. BREATH is a cool, pale, soft puff out in front of the mouth, never a stick.
+   - Two or three overlapping lobes, each a soft core with a fainter rim.
+   - They swell to about 11 px across each (three times r2's), drifting out and up, and fade.
+   - There is a pause between breaths, and only a faint warm cast from the lantern underneath.
+   - Checked: radius up to 10, nothing over the face.
+2. THE FLASH POND reads as water: a lit sky graded from the far bank to the near one, with the storm's cloud bands
+   dark across it as long thin strips (no camouflage). It is still the brightest surface (checked).
+FIRST FIX, THE WATER (water_r3.png against water_r2.png)
+- The sky's clouds in the water are LONG, THIN, HORIZONTAL BANDS: 3-6 px tall, 40-180 px long, each on its own row,
+  with soft-stepped ends (a row narrower, then a 1 px tail) and a lit top row.
+  - They drift east one lap a loop.
+  - Checked: 33 measured bands, none over 7 px tall, each at least 11 times as long as it is tall.
+- Every hour has a broken pale waterline along the far bank and a few glint lanes, 3 a.m. included (checked: at least
+  60 bright water px at every hour).
+- The pond is one material at every hour: no flagstones, quilt, camouflage or mosaic.
+- 3 A.M. reads as a reflection IN WATER:
+  - the Hollow rises out of the waterline, the feet barely there;
+  - its hem's rags are merged into one soft edge, with no crown of spikes;
+  - uneven thin breaks run across it, and each row is nudged by the ripple;
+  - two faint broken rings stir the water where it stands, though nothing stands there;
+  - its face still burns, the only warm thing on the screen.
+- Under fog the pond shows no squares: the fog's wisps are soft.
+WORTH FIXING
+- Lamp light on grass is WARMED (STANDARD 9), amber-neutral, never mint and never chartreuse: hue 56 at night and 63 on
+  Harvest Night, saturation .39-.42, red over blue x1.7 (checked).
+- Leaves are 8-11 px long and at least 3 px wide however they turn, so they read as leaves at 1x (checked).
+- Puddles have shape: six lobed puddles, each with a broken lit far edge, the grey sky in a band across its far half,
+  and a darker near lip; rain rings in them.
+- Smoke is one column: more puffs, each leaving at its own time (an uneven gap), big enough to merge with the next
+  (checked: every neighbouring pair overlaps).
+- Frost:
+  - the rime is a step up (the lit blade tips whiter, about 70% of them, with the next pixel half rimed; the ridges
+    whiter and denser);
+  - the roof's frost is PATCHY: thick in its shade, thin on the sunned planes, thawed in a ragged ring round the warm
+    chimney, stepped into patches. It is never even zinc (checked: its spread 4x r2's).
+- Drizzle is visible: 560 drops, near ones brighter (checked: 400+ streaks of 4+ px in the still).
+- The tree shadows at night: the crowns' moonlight lift now takes only the crowns' opaque pixels. The soft shadow
+  ovals are no longer lifted, so they stay darker than the ground at night and at 3 a.m. (checked).
+
+ENGINE NOTES (changes to sky_s0/brief.txt and sky_s0_r2/brief.txt)
+- The water's reflection pass draws the clouds as a band list (y, x0, length, thickness, alpha), scrolled east and
+  wrapped across the pond's span, plus the hour's waterline colour on the water's top-edge pixels (broken by a sine
+  mask) and a glint list. It is one quiet reflection at every hour.
+- The 3 a.m. scripted reflection:
+  - fades in over its first 14 rows from the waterline;
+  - takes a closed silhouette (the hem's gaps filled);
+  - draws its rows with a ripple offset;
+  - is ringed by two broken ripple ellipses at its foot.
+- Lamp light on grass: Lg = 0.5 x the light + 0.6 x its luminance x (1, .95, .86), applied to the grass's albedo greyed
+  42% toward its luminance.
+- The moon lift on the canopy uses the sprites' OPAQUE mask; soft shadows baked into a sprite's image never take it.
+- Smoke: about 13 puffs per loop, each with its own time offset (up to half a gap) and 2-4 lobes.
+- Puddles: lobed decals placed by hand in the low spots, drawn dark with a far-edge line and one sky band.
+
+MY COLD READ (every sheet at 1x)
+- water_r3: dawn, day, golden, dusk, night and 3 a.m. are all the same pond, as water: thin cloud strips, a pale
+  waterline, glints. The fog sits soft over it.
+- pond_3am: a dark shape standing up out of the water's edge, broken by the ripples, its face burning upside down at
+  the bottom, and rings where nothing stands. It reads as a reflection now.
+- light_lightning_strip_half: the flash frame is bright sky in the water with dark storm strips and the bolt. Water,
+  not snow.
+- frost: green grass sparkling with rime, a frosted roof with its shade side thick and the chimney's ring bare.
+- puddles: dark lobed puddles on the path and the yard, the sky in a pale band. They are still small at 1x.
+- drizzle: visible streaks.
+- lamp_night and lamp_harvest: the grass under the lamps is a dim warm olive, not mint.
+- night_tree_shadows: no pale ovals; the shadows sit dark under the trees.
+- The GIFs: the breath is a soft puff, the leaves are leaves, and the smoke is one leaning column.
+- Weakest: the puddles at 1x (small, and a little like dark stones in the still frame), and the lamp-lit grass, which
+  is dull (warm, but greyed).

@@ -1,0 +1,69 @@
+Judge brief, PLAYER SHEET v2, P1 step 5 (P1f): hair batch 1 ROUND 3, the four sent back: crop, short (swept), sidepart, mohawk.
+Plus one cheap change to spiky (locked): tufts on its back crown. Round 2 locked buzz, slick, bangs, pixie, spiky and shaggy
+(art2x/locked/hair_b1/). Judge against STANDARD.md sections 6 and 7 (hair; one style, one length in every view; the mohawk
+tallest over the brow) and LESSONS (the P1f rows). Not in the game yet: the layers show only with ?hd=1.
+
+START HERE
+1. silhouettes.png: the batch's greyscale 1x hair silhouettes, every style in every facing and body (the locked six too, so
+   the four are measured against them). silhouettes.txt has the lines, the new front-on limit first.
+2. oldnew_<style>.png: round 2 beside round 3 for idle, a walk frame, the axe's wind-up and hit, S W N E, both bodies.
+3. hair_<style>.png: both bodies, S W N E, idle, walk, run, the axe's wind-up and hit, and sit; the five dyes; the checks.
+
+WHAT CHANGED (the critique's order)
+1. CROP: the skin fade now runs round the front and the sides as well as the back. Its sides above the ears are inside the
+   skull's own outline (0.6 px), fading over 8 rows, two steps darker, then into the skin. Front on and side on, the crop
+   NARROWS at the temples, a squared textured top over faded temples: one length in every view (STANDARD 7). Her crop drops
+   the cheek wisps, which read as scars over a faded temple; hers is softer by the fade's rounder line and nape.
+   New: facing S, crop, swept and side part must differ to IoU 0.75 or less:
+      PASS hair-silhouettes-S crop-short: facing S IoU at most 0.66 (want 0.75 or less)
+   PASS hair-silhouettes-S crop-sidepart: facing S IoU at most 0.72 (want 0.75 or less)
+   PASS hair-silhouettes-S short-sidepart: facing S IoU at most 0.70 (want 0.75 or less)
+   PASS hair-silhouettes: 45 pairs x 8 (both bodies, S W N E), the 1x hair silhouettes' IoU at most 0.85 (slick-pixie, f N; want 0.85 or less)
+2. SWEPT (short): a front of its own. Front on, a lifted quiff swept from a part to the wearer's left, standing out past
+   that temple, the forehead clear. Side on, the wearer's left (E) shows the sweep coming forward over the brow's front to
+   its tip; the right (W) the top combed up and away from the part. The sides stay full (2.2 px, no fade), fuller than the
+   crop's and the side part's.
+3. SIDE PART: the lift is now one smooth rise 4-5 px over the part's side (round 2: 3 px), on the wearer's right front on
+   and from behind. The part is a line of skin: front on, back from the hairline; from behind, its end at the crown; side on
+   (E), along the top.
+4. MOHAWK:
+   - Facing N (and S) the crest's locks now run up and fan out at the top into a row of points, 16 px across. Overhead, the
+     axe and pick heads sit behind its broad top or cross it with the fan showing on both sides; the hoe's bar is hidden
+     behind it. No strip of the crest lies along a haft, and the locks run up (round 2's were banded across, like a handle's
+     wraps). It is drawn a step lighter than a haft's wood.
+   - Side on, the crest is tallest over the brow and falls away in points over the crown to the nape (STANDARD 7).
+   - From behind, the scalp's specks are half as dense.
+   - New check (tool-meets-hair, part of it): a tool and a crown feature may not overlap ALONG each other: an overlap 6+ px
+     long, three times as long as it is wide, within 25 degrees of the tool's own direction there, fails as a kiss.
+5. SPIKY (locked): from behind, three short tufts lie on the back of the crown, pointing down and out at different angles,
+   each a lit point with its shadow under it, inside the outline and clear of the overhead tools.
+
+THE TOOL AND THE HAIR (as round 2): crown features (hair 5+ px past the bald outline) cross a tool or keep 2 px, never kiss
+(resting on a tip, running along an edge, lying along each other). The overhead swings stay as the owner ruled.
+
+CHECKS
+check.txt: 59 lines, 0 FAIL (per style and body: hair-drift, hair-drift-can-fail, hair-fit, hair-in-frame, tool-meets-hair
+  (now with the along-each-other rule); per style tool-meets-hair-can-fail; for the batch the facing-S limit and hair-silhouettes)
+
+HAT-FIT NOTES (for the hats phase)
+- crop: the textured top (3-4 px) is pressed under a hat; the fringe tips may show at the brow; the faded temples, sides and nape show under the brim
+- short: the lifted quiff stands 6-7 px over the brow: a hat crushes it, so the brim sits 3 px higher or the quiff tucks under; the full sides show
+- sidepart: the lift over the right brow (4-5 px over the rest) is pressed flat under a hat; the fade shows at the sides and back
+- mohawk: the crest stands 8-13 px over the brow, fanned at its top: no hat over it (a cap pushed back, or the crest hidden under a hat); the shaved sides show
+- spiky: the tufts stand 6-12 px out: under a hat only the side tufts (behind) and the short base show; or a cap sits raised on them
+
+MY OWN COLD READ (1x and 3x)
+- At 1x the four now part front on: the crop a squared textured top over faded temples (the narrowest of the three), the
+  swept cut a quiff lifted to the wearer's left and standing out past that temple, the side part a smooth rise 4-5 px higher
+  on the wearer's right with its line of skin at the part. Side on the crop's faded side and the swept cut's forward sweep
+  (E) or combed-up top (W) tell them apart; from behind the crop's high fade, the swept cut's full taper, the side part's
+  fade under a broad top.
+- The mohawk reads as a fanned crest on shaved skin in every facing; side on it rises to its height over the brow and falls
+  away in points to the nape. Overhead, the axe and pick heads stand behind its broad top or cross it; it no longer looks
+  like a handle from behind. Its specks from behind are sparse.
+- Spiky from behind: the side tufts and three short lit tufts on the back of the crown; the middle of the crown's top is
+  bare where the overhead tools pass.
+- Weak points: the crop's fade edge from behind is still a fine dither (a zigzag at 3x); the swept quiff side on (E) is close
+  to the side part's lift (W) in shape, though on opposite sides of the head.
+
+Honest limits: the overhead tools stay locked, so the mohawk's front height is set by the axe head facing S (its fan stays behind it there) and spiky's middle top from behind stays bare. The side part's lift from behind is lower than front on (4 px over the skull), so the pick and hoe overhead pass over it; front on it is 4-5 px over the rest. Hair within 4 px of the bald outline is the head's own volume, met by the tools as round 1's sample hair was. Batch 2 comes next with the bolder shine and outline lessons.

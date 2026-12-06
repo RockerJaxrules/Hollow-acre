@@ -1,0 +1,185 @@
+# Owner's queue (newest first)
+
+Kept in the repo so nothing is lost with a working copy. Each item is in the owner's words, then what it means.
+
+## 2026-12-04 (sent while the weekly limit was out)
+1. **Big question:** "there is a game called Sun Haven [with] better pixel art, more detailed... should we switch to that and
+   rebuild the game textures, models from scratch, except with similar character model shape... not what's best for time,
+   what's best for the game overall." Means: decide whether to raise the whole game to a higher-detail pixel-art standard of
+   our own (no copying another game's art). Waiting on the owner's choice.
+2. "Demo build on Game Jolt doesn't auto update." The Game Jolt demo is an uploaded zip. Fix: push the demo build to Game
+   Jolt automatically on each release (Game Jolt's upload tool in the apps workflow, with the game's key as a GitHub secret).
+3. "New accessories don't look good from all angles, like the low hawk goes the wrong way from the sideways view, and lots of
+   flickering on skin and stuff." / "Accessories and a lot of textures need to be designed to be more polished, less
+   flicker, good in all lighting, in all angles, and work well with animations (clothes)." A wardrobe polish pass.
+4. Wardrobe additions: a cleavage option and low-cut tops; crop tops; a very short mini skirt; short shorts; normal-length
+   shorts; female and male body options. (This replaces the earlier rule "nothing more revealing than the existing outfits".
+   Still: adults only, clothed, nothing explicit.)
+5. "Random pixels of colors appearing." A bug to find.
+6. "Arrow is broken for the indicator pointing." The guidance arrow.
+7. "Interacting with" (unfinished; ask the owner).
+8. "For chat sprites make them full, Sun Haven as an example, and make the tits big but still natural. Use reference."
+   Chat portraits at a higher, fuller standard; adult women curvier but natural. Never applies to any child character. No
+   outside art is traced or copied.
+9. "Add a reminder for tasks." (Ask: an in-game reminder for your tasks, or something else.)
+10. "Have an AI play through the game and act like a complete idiot to find flaws for people who make dumb decisions, don't
+    read stuff, try to skip important stuff." A careless-player bot built on the inspector (#163).
+
+## Decisions (2026-12-04)
+- Art: "Rebuild everything now", at a higher detail level (about 2x today's pixel detail), in our own style, keeping a
+  similar character model shape. The rebuild comes first; the player character and outfits are the first area.
+- Reference: "you can use outside art for reference". Rule now: official screenshots, trailers, press kits and wiki images
+  may be studied as reference; never traced, copied or shipped; no ripped game files.
+- The train rebuild (v6) waits for the new art standard, so its cars are drawn once at the new detail level.
+- Reference, widened: "Not just screenshots: download the textures and sprites for side-by-side reference." Rule now:
+  sprite and texture sheets may be downloaded for private side-by-side reference, kept only in the scratchpad (never in
+  the repo, a commit or the game), used to measure and compare; never traced, copied, recoloured or closely imitated.
+  The critic also checks that new art is clearly not a copy.
+- Likeness rule for the rebuild: "Caitlyn still has to look like the Caitlyn photos and Everett still has to look like the
+  Everett photos." Their new art keeps each real person's likeness and true proportions (no exaggeration). The photos are not
+  in the repo (never committed, by rule) and were lost with the old container: ask the owner to re-send them when the rebuild
+  reaches the townsfolk; until then, today's Caitlyn (mae) and Everett art is the likeness guide.
+- Figures: "same cleavage rule but make it more realistic, natural but still very big." Adult fictional women and the
+  player's female body: a large bust drawn realistically (natural shape and shading), clothed, nothing explicit. Caitlyn
+  and Everett follow their photos (the likeness rule): Caitlyn keeps her tank-top cleavage, drawn realistically, not enlarged
+  beyond her photos. Never on any child or teen-looking character.
+- Scope: "rebuild everything, animations to match Sun Haven, better icons, all of it, still with our run-down style that
+  works with our game. Maybe animations can stay the same... you should probably keep them the same." Every sprite, tile,
+  icon and UI piece is rebuilt in our run-down style; animations keep today's motion (frame counts, timing, poses), redrawn
+  at the new detail.
+- Adult read (a hard rule added by the lead): the first sample's critic read the chibi figures as "kids". Every adult must
+  read as an adult at 1x; proportions move toward adult (head about 1/3 of the height) while keeping a similar silhouette;
+  revealing outfits ship only on bodies that read as adult.
+- Network: the environment now allows the Steam store and image servers, the Sun Haven wikis and the sprite archive, for
+  reference downloads (private, scratchpad only).
+- First sample, round 1: 5.5/10 (old art 5/10). Blocking: the crop top read as skin at night; hair and shirt merged at night.
+- Gender setting: "There should probably be some gender setting so people know which gender you are." The game has none
+  today. Plan: a Gender choice in the character creator and wardrobe (woman, man, or "they" for anyone who prefers it),
+  separate from the body option; townsfolk dialogue and letters use the matching words (he/she/they, Mr/Ms), and other
+  players see it on your profile in multiplayer. Old saves ask once on load. Built with the player-character rebuild.
+- Scope, confirmed: "All minigames and gore will also have to be in [the re]design, all furniture, I mean everything. This
+  will be a big job." Proposed order once the standard passes: 1 player body, wardrobe and gender; 2 chat portraits;
+  3 ground, nature and the farm; 4 buildings, interiors and furniture; 5 items, icons and the interface; 6 townsfolk
+  sprites; 7 animals, creatures and gore; 8 all minigames; 9 cutscenes; 10 the No. 9 train (rebuild plan v6 at the new
+  detail). Each area is judged, shown to the owner, and saved to the repo as it goes.
+- Art standard LOCKED at 6.5/10 (round 2b): the women read 21-22, the man 18-19 from the front (25 from the side; his
+  front face is narrowed in phase 1a), no blocking. Engine 2x path done (5e03d485, off unless ?hd=1; check a real phone
+  at night before switching it on). 216 Sun Haven wiki character files kept privately in the scratchpad for reference.
+- Rollout started: 1a player base bodies (female, male) for every player clip at 2x; in parallel, the gender setting,
+  the body option, and a look at the broken guide arrow and the random coloured pixels. Next: 1b hair, 1c clothes
+  (with the new crop tops, shorts, mini skirt, low-cut tops), 1d hats and accessories.
+- "Tools in animations and everything that is visible needs to be redone." Phase 1a-tools added before hair: every held
+  tool (axe, hoe, pickaxe, watering can, rod and the rest) in every upgrade tier, facing and swing frame, plus their icons.
+- Phase 1a bodies, round 2: both read as adults (male 30-45, female 20-30); blocked only by two bugs (fists off the tool
+  grip in overhead frames, a pasted face patch in hurt S frame 2). One fix pass, then lock (plateau 5-5.5).
+- "Everything: remember you're also redoing all buildings, animations, tools, items in inventory, weather, backgrounds,
+  skies, particles, rocks, ores, ground, trees, bushes. When I say everything I mean everything." The rebuild list, in full:
+  player bodies, tools, hair, clothes, hats and accessories; chat portraits; ground, grass, rocks, ores, trees, bushes and
+  crops; buildings, interiors and furniture; items and inventory icons; the interface; weather, skies, backgrounds and
+  particles; townsfolk; animals and creatures; gore; every minigame; cutscenes; the No. 9 train. Every animation is redrawn
+  at the new detail with today's frame counts, timing and poses.
+- On the locked bodies: "Their arms are kind of just nibs" (reopened: adult length, thickness, real hands) and "the tools
+  ... need to be resized to match" (tools sized to the 1.75 m adult in the tools phase, with a size-check sheet).
+- Engine risk found: the 2x art is all decoded at boot (hair alone would be about 1.5 GB in memory). Queued: load 2x layers
+  on demand per look, and measure memory and download on phone and desktop before the 2x art ships.
+- Portraits phase must include the HUD portrait (the face in the top-left corner): today's is the old chibi face and a
+  critic reads it as about 10 years old. It gets the adult rule like everything else.
+- STYLE CHANGE (owner): "redo the sprites and make them more similar to the ones in Sun Haven... I really like the design";
+  "It doesn't matter if they're small... it's a style... they are all adults"; "Sun Haven notoriously gives their
+  characters cleavage." Agreed rules: chibi-leaning Sun Haven-like proportions and finish, in our own designs (never their
+  sprites). Every character must read as an adult WITHIN the style (adult faces, women with waist, hips and bust, adult
+  clothes); anything that reads as a child is blocking, and nothing revealing ships on a sprite that reads as a child.
+  In-world women: a modest bust and a subtle neckline; the big, natural bust with clear cleavage lives in the
+  adult-proportioned chat portraits, as in Sun Haven. Mini skirts and shorts at ordinary mini lengths; no underwear shown.
+  Caitlyn and Everett keep their likeness. Next: a new body sample in this style, shown to the owner before any rollout;
+  the hair already drawn gets refitted to the new head once approved.
+- Correction (owner): "Every character does not need to read as an adult. There will be children, but they won't have
+  cleavage." Rule now: adult characters read as adults within the style; children read as children and never get any
+  bust, cleavage or revealing clothes (and, as always, nothing tied to children gets gore).
+- Map (owner): "rebuild the map and use Sun Haven's map as an example." Planned with the ground, nature and buildings
+  phase, so the world is laid out once with the new tiles. Sun Haven's map and location images (444, scratchpad only) are
+  reference for layout quality: districts, paths, landmark placement, density, how areas connect and invite exploring.
+  Our own layout and story places (Marrow Hollow, Wickham, the farm, the valley's regions and every story location) are
+  kept; their layout is not copied. A layout plan goes to the owner for approval before building.
+- Clarified (owner): "I mean the physical world and also use Sun Haven's map map as reference, so redo both." Two jobs:
+  (1) the physical world rebuilt (layout and art), and (2) the world-map screen redesigned, both with Sun Haven's as
+  reference (its world map's look: an illustrated, readable map with clear regions, icons and labels). Our own places,
+  layout and story kept; nothing copied.
+- Animations (owner): "redo animations, use Sun Haven animations and tools as references as well." Replaces "keep
+  today's motion": every animation and every tool is redesigned with Sun Haven's as reference (timing, bounce,
+  anticipation, how tools are held and swung), our own frames; frame counts may change, and the engine's clip tables, tool
+  timing and hit frames will be updated to match. The style sample now includes the new walk and one new axe swing.
+- People look picked (owner, Dec 5): shown style 2 round 1 and round 2, the owner said of round 2 "This is ugly, this was
+  the good one" (round 1). Round 1's heads and faces are the look: round wide head, full cheeks, big round eyes, the
+  fringe. The adult read for grown characters is carried by the body instead (wider shoulders, longer legs, waist, hips
+  and bust for her, a thicker neck and arms for him), the way Sun Haven puts cute heads on grown bodies. Round 3 is built
+  on round 1's heads.
+- Crops (owner, Dec 5: "Crops too would also get redone"): already in the rebuild. Spelled out so nothing is missed:
+  every crop's growth stages (seed, sprout, growing, ripe); watered and dry soil, tilled ground and trellises; withered or
+  dead crops and the game's blighted or cursed variants; giant crops if any; harvest items and their inventory icons; seed
+  packets and saplings; fruit trees and bushes with fruit. All of these use the new style, with Sun Haven's crops as
+  reference only.
+- Animation rule (owner, Dec 5): "Make sure to use physics and logic with joints so it looks right when making all
+  animations." With "make it realistic, you wouldn't do a whole 360 with the axe". Every animation (player, townsfolk,
+  creatures, animals) is posed from a joint rig. Bone lengths are fixed and joint limits real: knees bend only back,
+  elbows only forward, no hyperextension. Hands stay on the grip and planted feet stay locked. The body balances over its
+  feet and loads before a heavy move. Joints move in arcs with anticipation and follow-through. Tool swings make physical
+  sense: up the front and down the front, never a wrap-around. Automatic checks enforce this on every frame.
+- Two-handed tool swings (owner, Dec 5): "arms are coming from both sides... why is the axe only on one side instead of
+  going over head... how is it being held with both arms." With chibi arms shorter than the head, the hands can't go
+  above the head. Owner picked "raise it in front": both hands come up in front of the chin, the handle goes straight up
+  so the tool head sits over the middle of the head, then it comes forward and down. Never off to one side or behind the
+  neck. Applies to the axe, pickaxe, hoe and every two-handed tool. The body shape is unchanged.
+- APPROVED (owner, Dec 5: "All good"): style 2 round 4e is the look and the animation standard. Rollout order:
+  1. P1, the full player: the sheet v2 spec and engine clip data, the bodies with every clip and facing, tools and
+     icons, all hair, all clothes and accessories (with the new items), the HUD portrait.
+  2. P2, the chat portraits (ask for the Caitlyn and Everett photos again).
+  3. P3, the townsfolk.
+  4. P4, the world: a layout plan first, then ground, crops, trees, buildings, interiors, items, UI, weather, creatures,
+     gore, minigames, cutscenes and the train.
+  All of it stays behind ?hd=1 until the owner signs off in game; then a real-phone test before it is switched on for
+  players.
+- Front view of two-handed tools (Dec 5): the owner wasn't asked to pick and said "continue", so the recommendation
+  stands. The handle stays on the midline and crosses the face for about a third of the chop facing S, as in axe b3.
+  It can still change if the owner asks for over-the-shoulder in S/N only.
+- Co-op "Sell" lesson (idiot bot #11): the lesson completes when the host's crop is shipped by anyone on the farm.
+- Game Jolt auto-update (owner, Dec 5): "Game Jolt is slowing it down, do the Game Jolt stuff at the end after
+  everything." Moved to the very end of the rebuild.
+- Trees (owner, Dec 6): "All trees should not have a hole in them and look identical, you realize that, right."
+  Rule: knotholes are rare (at most about 1 in 6, never neighbours), and no two trees look identical. Each tree is
+  built from parts seeded by its world position (crown, trunk, lean, fork side, limbs, bark, a small hue shift).
+  Checks enforce it. The same no-stamping rule applies to bushes, rocks, crops and grass.
+- Map layout (owner, Dec 6): "I want a full redesign for map layout inspired off the beauty and detail of the layout of
+  Sun Haven. It's fine if it forces everyone to start over." This replaces W1's constrained plan. The physical world is
+  redesigned from scratch with Sun Haven-level beauty and detail as reference: elevation, water, distinct districts,
+  curving roads, vistas and dense decoration, in our horror mood. All our places, people, story and quests are kept,
+  but they may move. Old saves may be abandoned: a save version bump, a title notice offering a fresh start, and a
+  multiplayer version gate. W1 v2 goes to the owner for approval before building.
+- Map layout v2 rejected (owner, Dec 6): "I think it doesn't really capture the uniqueness, aliveness, terrain and vast
+  open world need and beauty as Sun Haven." W1 v3 brief:
+  - first, a written study of what makes that world unique, alive, vast and beautiful;
+  - a VAST valley (at least today's footprint), kept from feeling empty by density of interest, not by shrinking;
+  - each district a distinct biome you'd recognise from one screenshot;
+  - real terrain drama;
+  - planned ambient life, the horror life included;
+  - judged on in-game "postcards" at real game scale, not only a schematic overview.
+- STORY REMAKE (owner, Dec 6), verbatim: "Like remake it from scratch. It can have a different starting point, different
+  start, or the story. Same creature, and Caitlyn and Everett have to stay, but I feel we should probably redo a lot of
+  the story from scratch to match that Sun Haven polish. Use Sun Haven tutorials, story and cutscenes for reference."
+  Owner's answers:
+  - Creature: the Hollow stays (the same creature and look), but its lore, rules and hunting may be reinvented.
+  - Ending: redo the ending too. The rule against editing the ending is LIFTED for this redesign
+    (2d/src/ending_*.js and 2d/tools/ending/** may be changed for the new ending). Part 2 stays separate:
+    PART2_*.md, SEQUEL_NOTES.md, PART2_HANDOFF.md and hollow-acre/unreal/** stay off-limits.
+  - The No. 9 train stays, rebuilt to the new standard.
+  A story lead studies Sun Haven's opening, tutorials, story and cutscenes (reference only), then writes a new story
+  bible for owner approval. Hard limits unchanged: no child shown hurt, nothing tied to children gets gore, a child
+  taken only offscreen and implied, nothing sexual, no real people or places.
+- Interiors and furniture (owner, Dec 6): "Use Sun Haven interiors for reference for our interiors as well, same with
+  Sun Haven furniture, use it all for reference." Reference only. An interiors study, then an I0 sample: Grandpa's
+  farmhouse, Coyle's store, and a furniture sheet with real sitting and lying poses, in day and night, against TODAY.
+  The same reference applies to the No. 9's train furniture.
+- House customization and crafting (owner, Dec 6): "Same with house customization and crafting, use their crafting
+  and stuff for reference." Reference only. The story lead studies Sun Haven's crafting, house customization and the
+  systems closely tied to them, then writes SYSTEMS_V2.md (crafting and house customization fitted to the new story,
+  world and train) for owner approval. The UI art follows in the UI step.
