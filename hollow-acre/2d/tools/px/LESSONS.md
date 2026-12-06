@@ -2529,3 +2529,26 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [A0] Gore implied: a dark stain soaked into torn cloth and a dark mouth carry a creature's horror. A bright red disc reads as a target. Check for bright red pixels.
 - [A0] A horror creature at night reads from what is lit: the Hollow's carved face is emissive, so only the face burns at the edge of the lantern light.
 - [OWNER ruling via the coordinator, Dec 6] Gore is ALLOWED on adult creatures; the game has gore levels. The limits are no children, nothing tied to children, nothing sexual, no real people, and the Tithe offscreen. A creature whose look is locked keeps its full gore as the full-gore version, and an implied version (dark stains, a dark mouth, no open wound) is drawn as the low-gore variant. Note in every brief which gore level each drawing belongs to.
+
+### A0 round 2 (Dec 6: r1 5.5/10, did not ship; the critic's notes, and what fixed them)
+
+- [A0 r2, critic] A four-legged rig needs its OWN front and back key poses. The side pose turned to the camera reads as a brown egg on stilts. Facing S, raise the head off the chest on its neck. Facing N, put the head and ears at the far end above the back. Lift the legs in pairs (5-6 px, the knees bending out), and sway and roll the body 1-2 px. Check it: every foot lifts 5+ px somewhere in the cycle, and the body's centroid sways.
+- [A0 r2, critic] A walk that is "near-static" from the front (1-3 px lifts, no sway) fails the cold read even when the side walk is proper. Give the far legs the same lift as the near ones: a smaller far lift fails the 5 px check.
+- [A0 r2, critic] The same creature means the same look. Measure the redraw against TODAY's frame doubled on the same ground line:
+  - the eye shapes (tall, the base running down to the inner corner);
+  - the grin's width over the pumpkin's;
+  - the shroud's half-widths down from the neck point;
+  - the silhouette IoU.
+  Upright isosceles triangle eyes over a boxy grin read as a friendly "^^"; a scowl needs the inner corners low.
+- [A0 r2, critic] A shroud hangs from a NARROW neck point with the shoulders sagging steeply into it. Sleeves that rise out of the shoulder line make square shoulders. Clip them to the shroud's profile.
+- [A0 r2, critic] Torn cloth: broad rags of varied length and spacing, folds that taper up from the hem's notches, and a few irregular slits. Parallel stripes, an even sawtooth hem and round holes read as a pattern, not as rot.
+- [A0 r2, critic] Do not frame a glowing cut with a bright one-pixel ring. It reads as an outlined cartoon shape. Let the candle warm the rind in a soft halo, and light the cut's wall orange on its lower side.
+- [A0 r2, critic] Seat props and birds ON the thing they stand on: read the rail's top row from its sprite and put the feet there. Vary each one's pose, height and facing (STANDARD 12.1). Four alike at one height hovering above a rail read as stamped.
+- [A0 r2, critic] Draw a flying bird from ABOVE at the game's camera. At the level frame, spread the wings fully with the primaries fanned. Side-on, a level wing is edge-on and the bird reads as a torpedo.
+- [A0 r2, critic] Massed shading (METHOD 5): one lit shape, one small highlight and one shade crescent per volume. Shading by the ellipse normal in bands makes parallel diagonal stripes across a body.
+- [A0 r2, critic] Draw a leg as ONE tapered piece with a width at every joint (a haunch or forearm, then the knee, then the cannon). Separate segments draw seams at the joints and read as stacked boxes.
+- [A0 r2, critic] A cow's face is long: the cranium runs down into a broad muzzle. A disc on the end reads as a pig's snout. A breed needs its own shape (a smaller, hornless, finer Jersey), not a recolour.
+- [A0 r2, critic] Faces with character are small marks: an arched lid (soft) against a flat brow (a scowl), a heavy lid (old Tuck), a pale eye ring (deer, rabbit), a cold yellow eye with a stripe (heron), a bar pupil (frog).
+- [A0 r2, critic] Something meant to be barely seen at night (the watcher) still needs a shape. Lift its mask to about 30% of its daylight value with the eye holes darker. A single white point reads as a star.
+- [A0 r2, critic] Small creatures need their footing: feet planted under a sitting rabbit, rings round a wading heron, frogs on a pad or the bank (never on open water), a leaping fish whose head leads the arc.
+- [A0 r2, owner ruling] Draw both gore levels when the game has them. FULL is the creature's locked look; LOW implies it. Check each for what it should show: no bright red at LOW, the wound present at FULL.
