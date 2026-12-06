@@ -2445,6 +2445,17 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   - the land lightens and cools in bands as it recedes.
 - [W1 v3 r3] Anything repeated evenly reads as a stamp even when tiny: 25 lantern dots at an even spacing, a 2x2 grid of tables, dead-straight roof ridges, polka-dot crowns, cookie-cutter island rims, an even fog veil. Vary the spacing, size and edge of every repeated thing.
 - [W1 v3 r3] A horror figure must not read as a prop: a watcher with a bright head reads as a lamp. Give it a face and a too-tall, too-still body, and put it where the eye goes.
+- [W1 v3 r4] At a far scale factor, every spacing shrinks by the same factor: near corn rows 46 px apart become 9 px at 0.2. Draw each row as one ridge of touching plants (scalloped lit tops, a dark foot, soil between) and curve the rows with the land. Separate round tufts read as bread rolls, and lines 2-3 px apart read as cloth.
+- [W1 v3 r4] A far wood reads as a mass only with a dark canopy laid under its crowns; crowns on bare ground read as polka dots. Drop a crown that stands alone in the open unless it has company, and close the canopy with a ROUND brush (a square one leaves square holes).
+- [W1 v3 r4] A pit seen from above reads as deep only when:
+  - each bench's floor is darker and cooler than the one above it;
+  - the far faces are tall;
+  - the near rims show only as a lit lip with shade just inside.
+
+  Standing water on the lowest bench sells the depth.
+- [W1 v3 r4] A horror figure hidden behind crowns can't be found. Stand it against the lightest thing nearby (lit water, gold corn), with something in front of its lower half (the corn, the water over its shins).
+- [W1 v3 r4] Fog drawn as one blur reads as a veil. Stretch its noise along the ground so it lies in long banks with clear water between, thick far off and thin where you stand.
+- [W1 v3 r4] Remove big tonal blotches with a high-pass (subtract most of a wide blur, add the mean back), not by blurring the image: blurring takes the blades with it.
 
 ## Interiors at 2x (I0, Dec 6: the owner's interiors reference; pending the critic)
 

@@ -1,0 +1,51 @@
+Judge brief, PLAYER SHEET v2, rollout phase P1d, the HOE round 4 (round 3 scored 5.5/10; side on near shipping, the lift
+and drag blockers fixed), in S W N E, both bodies. Old/new against judge/pl2_p1d_hoe3. Judge against STANDARD.md section 8
+and PIPELINE.md 10.4 (hoe).
+
+START HERE: old_new_* (hoe3 against now, per facing), then the look GIFs, then hoe_path_3x.png (the target is now outlined
+over the N panel).
+
+BLOCKING, S2-3 (option 2: tipped toward the soil, centred, under the chin):
+- The arms are uncrossed. The fists are 7.5 px apart along the haft with wood between, the upper at the sternum and the
+  lower at the navel, the elbows swung out.
+- The haft is tipped about 35 degrees toward the camera. Wood shows above the upper fist, and the butt below the lower.
+- The blade is a 12x5 px plate, its sides flaring a little toward the straight cutting edge, its top just under the
+  chin. A dark 2 px neck joins it to the haft and a dark spine runs along its top. The flat is one mid steel tone,
+  with the brightest step ONLY on the bottom edge; the lit top band is gone.
+- The body leans back, the shoulders are up, and the head tips down, with the eyes on the soil.
+- S5-6: the same wide, thin plate, its edge in the soil.
+
+BLOCKING, N: the exemption is withdrawn; the body passes the whole-figure silhouette check from behind with no
+exemption. Today: ready to wind-up: 563-566 px of the outline, the shape 385-390; wind-up to hit: 846-854 px of the outline, the shape 511-514 (want 130+ and 300+).
+- The ready sways to the left with the elbows out at the sides.
+- The wind-up leans back toward the camera, the head tipped back, the shoulders up and the upper body swayed to the
+  right, with the right shoulder up.
+- The bite is a deep bend: the head drops into the shoulders, the hips go back, swayed left.
+- The drag flares the elbows out past the waist.
+- The legs do NOT split apart. Splitting them slid the planted feet 9-10 px (rig-feet) and stretched the hips' bones,
+  so the feet stay planted.
+- The path sheet's N panel outlines the target over the figure, so the bite can be checked against it.
+
+WORTH FIXING
+- The untilled patch is now dry, rough earth (a warm light brown with darker clods and green tufts), distinct from the
+  olive background. The turned strip is the darkest brown and 3 px wide.
+- S6: the furrow is 3-4 px wide below the blade, findable at 1x.
+- N4: the hoe's sweep from behind is dropped (its tufts at the shoulders read as ears or steam).
+
+MY OWN COLD READ (the look sheets at 1x and 3x; per facing and key frame, what a stranger would think it is)
+- S0: a hoe resting on a patch of rough dry earth in front of him.
+- S2-3: the hoe held upright in front of him, its flat blade under the chin, the haft running down through two fists one
+  above the other, the elbows out: a hoe raised toward us, not a box hugged to the chest. At 1x the blade can be taken
+  for a collar or a bow tie.
+- S4: the swing down with the smear. S5-6: the flat blade in the soil with clods; on 6 a dark strip of cut earth
+  under the blade: hoeing.
+- W/E 0-6: a clear hoe stroke: the blade lifted ahead, chopped in with clods, dragged back, leaving a dark cut on the
+  rough patch.
+- N0: standing, from behind, swayed a little left, the elbows out. N2-3: leaning back, the upper body swayed right, the
+  shoulders up: drawing the hoe back. N5: bent deep forward, the head down in the shoulders, clods beside the hips. N6:
+  the elbows flared out at the waist: pulling back.
+
+Checks (check.txt: 3967 lines, 0 FAIL; style2x.py check PASS; hd_index.py 0 errors): hoe-lift and hoe-drag in every
+facing (S 93 against the axe's 116, W 87 against the axe's 108, N 45 against the axe's 69, E 87 against the axe's 108; S 8.0 px, W 5.0 px, N 7.3 px, E 5.0 px; facing S 5.1 px up the screen; the head rises 2+ px); the body-only check S 201-202, W 880-888, N 561-568, E 880-888 (want 110+). head-roll is front and back only, by the written reason.
+
+Files: base_ and look_ sheets and GIFs, old_new_*, parts, arms, skeleton, hoe_path_3x.png, check.txt

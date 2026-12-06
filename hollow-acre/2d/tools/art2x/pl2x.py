@@ -47,10 +47,11 @@ JUDGE_O = os.path.join(HERE, 'judge', 'pl2_p1c_onehand3b')   # P1c: the one-hand
 JUDGE_O0 = os.path.join(HERE, 'judge', 'pl2_p1c_onehand3')
 JUDGE_P = os.path.join(HERE, 'judge', 'pl2_p1d_pick2b')   # P1d: the pick (the two-handed tools after the owner's front-view answer);
 # pick2 the critic's fixes (shipped), pick2b its polish
-JUDGE_H = os.path.join(HERE, 'judge', 'pl2_p1d_hoe3')    # P1d: the hoe; hoe2 and hoe3 the critic's fixes
-JUDGE_P0, JUDGE_H0 = os.path.join(HERE, 'judge', 'pl2_p1d_pick2'), os.path.join(HERE, 'judge', 'pl2_p1d_hoe2')   # (the rounds before)
-JUDGE_R = os.path.join(HERE, 'judge', 'pl2_p1d_rod2')    # P1d: the rod; rod2 front and back off the centre line (the owner's yes)
-JUDGE_R0 = os.path.join(HERE, 'judge', 'pl2_p1d_rod')
+JUDGE_H = os.path.join(HERE, 'judge', 'pl2_p1d_hoe4')    # P1d: the hoe; hoe2, hoe3 and hoe4 the critic's fixes
+JUDGE_P0, JUDGE_H0 = os.path.join(HERE, 'judge', 'pl2_p1d_pick2'), os.path.join(HERE, 'judge', 'pl2_p1d_hoe3')   # (the rounds before)
+JUDGE_R = os.path.join(HERE, 'judge', 'pl2_p1d_rod3')    # P1d: the rod; rod2 front and back off the centre line (the owner's yes), rod3
+# the critic's fixes
+JUDGE_R0 = os.path.join(HERE, 'judge', 'pl2_p1d_rod2')
 def judge_dir(c):
     return JUDGE_R if c == 'rod' else JUDGE_H if c == 'hoe' else JUDGE_P if c == 'pick' else JUDGE_O if c in ('can', 'strike') else JUDGE_T if CLIPS[c].get('tool') else JUDGE_M if c in ('reach', 'hurt', 'sit', 'spellcast') else JUDGE
 FH = 128   # the body's frame (pl2.json frame.fh); H is the render's, taller for the tool cells
@@ -215,8 +216,9 @@ def tool_points(F, depth):
         nx, ny = uy, -ux   # (style2x: the edge's side)
         bu, bv = S.TOOL_HEADS[F.frame[0]]['bite']; L_ = S.TOOL_HEADS[F.frame[0]].get('len', S.AXE_LEN) + bu
         grip, tip = (F.X(gx), gy), (F.X(gx + L_ * ux + bv * nx), gy + L_ * uy + bv * ny)
+        if F.frame[0] == 'rod': tip = (F.X(F.axe['tip'][0]), F.axe['tip'][1])   # (the rod's tip as drawn, bent on the release and bite)
     else:
-        grip, tip = F.afront['P']((gx, gy), 0.0), F.axe['bite']
+        grip, tip = F.axe.get('gs') or F.afront['P']((gx, gy), 0.0), F.axe['bite']   # (the grip where the hands hold it: the rod's off the centre line)
     return {'hand': hands(F), 'grip': q2(grip), 'tip': q2(tip), 'depth': depth}
 
 def anchors(F):
@@ -394,7 +396,7 @@ def build_tool(body, c):
                 if c == 'strike':
                     pts[fac][i].setdefault('tips', {})[kind] = tp['tip']; pts[fac][i].setdefault('depths', {})[kind] = tp['depth']
                 wat = (F.held['tip'], S.held_target(c, fac)) if c == 'can' and i in cl.get('pour', []) else None
-                ln = (tp['tip'], S.held_target('can', fac)) if c == 'rod' and i >= 5 else None   # (the judge's fishing line: from the tip)
+                ln = (tp['tip'], rod_water(fac)) if c == 'rod' and i >= 5 else None   # (the judge's fishing line: from the tip)
                 lay4[fac].append((back, lay, front, stage(fac, back, lay, front, jolt=1 if i in cl.get('jolt', []) else 0, kind=c, water=wat, line=ln)))
                 figs[fac].append((F, im))
         tsheets[kind], lay4s[kind], figss[kind] = tsheet, lay4, figs
@@ -500,16 +502,25 @@ def rock_layer(fac, jolt=0):
         d.point((tx + x, ty + y), fill=MOSS[k] + (255,))
     return g
 
+ROD_WATER_N = (74.0, 99.0)   # from behind, where the float lies: on the water square beyond him, under the rod's tip out at his right
+def rod_water(fac):
+    """where the judge's line meets the water (the float): side on and facing S the can's target square's middle; from behind
+    (rod3 critic: the line ran back into his back in a white V) on the water beyond him, straight under the rod's tip"""
+    return ROD_WATER_N if fac == 'N' else S.held_target('can', fac)
+
 def pond_layer(fac):
-    """the rod's stand-in water square (judging only): a pond patch where the line lands, as the can's soil"""
+    """the rod's stand-in water square (judging only): a pond patch where the line lands, as the can's soil; from behind a
+    wide one beyond him, showing right of his legs"""
     tx, ty = S.held_target('can', fac); g = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(g)
     rx, ry = (13, 3) if fac in 'WE' else (15, 5)
+    if fac == 'N': (tx, ty), rx, ry = (ROD_WATER_N[0] - 12.0, ROD_WATER_N[1]), 26, 6
     d.ellipse((tx - rx, ty - ry, tx + rx, ty + ry), fill=POND[0] + (255,), outline=POND[2] + (255,))
     d.line((tx - rx + 4, ty + 1, tx + rx - 4, ty + 1), fill=POND[1] + (255,))
     return g
 
 SOIL = ((98, 70, 46), (70, 48, 30), (26, 14, 8))   # the watered square, for judging the can: tilled soil, its furrow, its outline
-GROUND = ((104, 96, 58), (72, 80, 40), (40, 34, 20))   # the hoe's square before it is cut, for judging: firm earth, a tuft, its outline
+GROUND = ((138, 118, 76), (86, 112, 54), (40, 34, 20), (104, 86, 56))   # the hoe's square before it is cut, for judging: dry rough
+# earth, a green tuft, its outline, its speckled clods (hoe4 critic: near the background's olive it read as a shadow)
 SACK = ((176, 140, 92), (128, 94, 58), (26, 14, 8))   # a training sack, for judging the strike: burlap, its shade, its outline
 def held_target_layer(kind, fac, jolt=0):
     """the one-handed clips' stand-in targets (judging only, never part of a sprite): the can's square of tilled soil under
@@ -524,6 +535,8 @@ def held_target_layer(kind, fac, jolt=0):
             d.ellipse((tx - rx, ty - ry, tx + rx, ty + ry), fill=GROUND[0] + (255,), outline=GROUND[2] + (255,))
             for dx, dy in ((-7, -1), (-2, 1), (4, -1), (8, 1)):
                 if abs(dx) < rx - 2: d.line((tx + dx, ty + dy - 1, tx + dx, ty + dy), fill=GROUND[1] + (255,))
+            for dx, dy in ((-5, 1), (-9, 0), (1, -1), (6, 1), (2, 2), (-3, -2), (9, -1)):   # (rough: clods of a darker earth)
+                if abs(dx) < rx - 1 and abs(dy) < ry: d.point((tx + dx, ty + dy), fill=GROUND[3] + (255,))
         else:
             d.ellipse((tx - rx, ty - ry, tx + rx, ty + ry), fill=SOIL[0] + (255,), outline=SOIL[2] + (255,))
             d.line((tx - rx + 3, ty, tx + rx - 3, ty), fill=SOIL[1] + (255,))
@@ -736,6 +749,32 @@ def skeleton_sheet(figs, lay4, body, c, title, k=3):
                  'dots: joints; green rings: the grips; red bars: a planted foot', 16)
     return vstack([key] + rows, 8)
 
+def rod_path_sheet(figs_by_body, lays_by_body, k=3):
+    """the rod's path (rod3 critic: it traced the reel under the axe's labels): frame 0 staged with the other frames' rods faint
+    over it, and the rod's TIP per frame (numbered, where the line leaves it) joined in order, in every facing"""
+    S.HEAD[0] = 'rod'; rows = []
+    for body, figs in figs_by_body.items():
+        panels = []
+        for fac in FACINGS:
+            Fs = [f for f, _ in figs[fac]]
+            base = Image.new('RGBA', (TW, H), BG); base.alpha_composite(lays_by_body[body][fac][0][3])
+            for F in Fs[1:]:
+                ax = np.array(S.bolden(X2.render([p for p in F.parts if p.name in S.TOOL_PARTS], [], [], bold=True))); ax[..., 3] = (ax[..., 3] * 0.45).astype(np.uint8)
+                base.alpha_composite(Image.fromarray(ax, 'RGBA'), (TOX, 0))
+            big = base.crop(WIN).resize(((WIN[2] - WIN[0]) * k, (WIN[3] - WIN[1]) * k), Image.NEAREST); d = ImageDraw.Draw(big)
+            tips = [tool_points(F, '')['tip'] for F in Fs]
+            pts = [((x - WIN[0] + TOX) * k, (y - WIN[1]) * k) for x, y in tips]
+            d.line(pts, fill=(255, 196, 40, 255), width=3); placed = []
+            for i, (X0, Y0) in enumerate(pts):
+                X_, Y_ = X0, Y0
+                while any(math.hypot(X_ - a_, Y_ - b_) < 17 for a_, b_ in placed): X_ += 18
+                if X_ != X0: d.line([(X0, Y0), (X_ - 8, Y_)], fill=(255, 196, 40, 255), width=1)
+                placed.append((X_, Y_))
+                d.ellipse((X_ - 8, Y_ - 8, X_ + 8, Y_ + 8), fill=DARK, outline=(255, 196, 40, 255), width=2); d.text((X_ - 3, Y_ - 6), str(i), fill=INK)
+            panels.append(titled(big, f'{fac}: the rod tip, frame by frame', 16))
+        rows.append(titled(hrow(panels, 10), f'base {body} rod: the rod TIP\'s path (where the line leaves it), frame by frame, in every facing', 16))
+    return vstack(rows, 10)
+
 def held_path_sheet(figs_by_body, lays_by_body, c, lab, k=3):
     """a held tool's path over its clip in every facing (onehand3 critic: a tool-path picture per clip, as the axe's): frame 0
     staged with the other frames' tools faint over it, and the tool's tip per frame (numbered) joined in order"""
@@ -794,6 +833,11 @@ def path_sheet(figs_by_body, lays_by_body, c, k=3):
                     x = pa[0] * (1 - f) + pb[0] * f + e0[0] * (1 - f) + e1[0] * f; y = pa[1] * (1 - f) + pb[1] * f + e0[1] * (1 - f) + e1[1] * f
                     curve.append(((x - WIN[0] + TOX) * k, (y - WIN[1]) * k))
             big = base.crop(WIN).resize(((WIN[2] - WIN[0]) * k, (WIN[3] - WIN[1]) * k), Image.NEAREST); d = ImageDraw.Draw(big)
+            if fac == 'N' and c == 'hoe':   # (hoe4 critic: from behind the target is hidden by the body: outlined over it, so the bite
+                # can be checked against it)
+                tx, ty = S.axe_target('N', c); X0, Y0 = (tx - WIN[0] + TOX) * k, (ty - WIN[1]) * k
+                d.ellipse((X0 - 13 * k, Y0 - 5 * k, X0 + 13 * k, Y0 + 5 * k), outline=(120, 220, 255, 255), width=2)
+                d.text((X0 + 13 * k + 4, Y0 - 6), 'target', fill=(120, 220, 255, 255))
             d.line(curve + [curve[0]], fill=(255, 196, 40, 255), width=3)
             placed = []
             for i, (x, y) in enumerate(cen):   # a label that would cover another's is moved aside, with a leader to its point
@@ -970,7 +1014,7 @@ def main():
                         for i in range(cl['n']):
                             F = S.build(body, f, (c, i), outfit, hair)
                             wat = (F.held['tip'], S.held_target(c, f)) if c == 'can' and i in cl.get('pour', []) else None
-                            ln = (tool_points(F, '')['tip'], S.held_target('can', f)) if c == 'rod' and i >= 5 else None
+                            ln = (tool_points(F, '')['tip'], rod_water(f)) if c == 'rod' and i >= 5 else None
                             fr[f].append(stage(f, *tool_layers(F, S.draw(body, f, (c, i), outfit, hair, F), neutral=c == 'strike'), jolt=1 if i in cl.get('jolt', []) else 0, kind=c, water=wat, line=ln))
                     judge(fr, c, 'look_' + name, name, lab=c if c != 'strike' else f'{c}_{kind}')
                 S.WEAPON[0] = 'club'
@@ -1022,7 +1066,9 @@ def main():
                     L = {f: [(None, None, None, room(im)) for _, im in FI[f]] for f in FACINGS}
                     arms_sheet(FI, L, f'base {body} {c}').save(os.path.join(JUDGE_M, f'arms_{body}_{c}_3x.png'))
                     skeleton_sheet(FI, L, body, c, f'base {body} {c}').save(os.path.join(JUDGE_M, f'skeleton_{body}_{c}_3x.png'))
-        if c in S.SWINGS:
+        if c == 'rod':
+            rod_path_sheet({b: figs[b, c][c] for b in BODIES}, {b: lays[b, c][c] for b in BODIES}).save(os.path.join(judge_dir(c), f'{c}_path_3x.png'))
+        elif c in S.SWINGS:
             path_sheet({b: figs[b, c][c] for b in BODIES}, {b: lays[b, c][c] for b in BODIES}, c).save(os.path.join(judge_dir(c), f'{c}_path_3x.png'))
         elif c in ('can', 'strike'):
             for kind in kinds(c):

@@ -536,15 +536,25 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   axe's stump line its whole blade vanished, a bare handle on the soil). Front and back the blade is square to the
   camera (`roll` 0: turned 40 as the axe's its edge lay slanted, a diamond), wider than tall with its straight edge
   across. Facing S and N (`HOE_FACING`, hoe3: round two left them as the axe's chop with the hoe's head on) each is its
-  own hoe key pose, the lift 20+ degrees less than the axe's in that facing: facing S the hoe comes up toward the
-  camera, the hands to the waist and the blade to the top of the chest under the chin, the shoulders up (over the crown
-  it was a T; over the shoulder the haft hid behind the arm and the blade by the cheek read as a phone); from behind the
-  haft held forward near level, so the blade stays hidden behind the head, the hands at the chest and the shoulders
-  raised (the chibi's elbows cannot pass the shoulder line with both hands on a centred haft: about 11 px from the
-  middle, the head 16). The drag (6) is carried by the body in every facing: the hips back, the head and shoulders up 2
+  own hoe key pose, the lift 20+ degrees less than the axe's in that facing. Facing S (hoe4, the critic's option 2:
+  tipped toward the soil, centred, under the chin) the arms are UNCROSSED (crossed forearms said "hugging a box"): the
+  fists 7.5 px apart along the haft, the upper at the sternum and the lower at the navel, the elbows out; the haft
+  tipped 35 degrees toward the camera, wood showing above the upper fist and the butt below the lower; the blade drawn
+  as the plate it is seen as (`plate`): about 12x5 px, its sides flaring a little toward the straight edge, a dark spine
+  along its top and a dark 2 px neck to the haft, the flat one mid tone, the brightest step only on the edge (a lit top
+  band read as a lid or a screen); on the bite and drag the same plate with its edge in the soil; the body leant back,
+  the shoulders up, the head tipped down to the soil. From behind the haft is held forward near level, so the blade
+  stays hidden behind the head; the BODY carries the swing (hoe4: no exemption from the silhouette check): the ready
+  swayed left with the elbows out, the wind-up leant back toward the camera with the head tipped back, the shoulders up
+  and the upper body swayed right, the bite a deep bend with the head dropped into the shoulders and the hips back, the
+  drag's elbows flared past the waist (`sway` and `drop` now apply to the hoe as to the rod; the legs stay planted: split
+  apart they slid the feet and stretched the hips' bones). From behind its sweep is dropped (its tufts at the shoulders
+  read as ears or steam), and the path sheet outlines the target over the N panel. The drag (6) is carried by the body in every facing: the hips back, the head and shoulders up 2
   px, the elbows out; facing S the blade comes 5 px up the screen. The furrow is a 2 px dark cut from where the blade
   bit on the hit to where it is, with a lit lip of turned soil (side on along its far side, front and back on the
-  light's side). The judge's square starts as UNTILLED ground (firm earth with tufts), so the cut is the change. From
+  light's side), the darkest brown, 3 px wide side on and 3-4 front and back (hoe4: at 2 px it was lost at 1x). The
+  judge's square starts as UNTILLED ground (dry rough earth, a warm light brown with darker clods and green tufts: near
+  the olive background it read as a shadow), so the cut is the change. From
   behind the clods flick out past the hips, at shoulder height or lower (thrown up past the head as the axe's chips,
   hoe2).
 
@@ -603,7 +613,16 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   (`ROD_GZ`, the grip's depth, 3-4.5 px across; the left hand reaches no further), and the rod leans out to the right
   along its length (`ROD_LZ`), so it rises past the right side of the head on the back-cast, whips forward on the cast,
   and points out and forward to the right on the wait, bite and reel. Side on: the reel hand turns the crank on the reel
-  frame (8, `crank`), and the bite (7) tugs the tip down with the body leaning back. The body still carries the cast: drawn back the upper body turns to the right with the right shoulder up, on the cast it
+  frame (8, `crank`), and the bite (7) tugs the tip down with the body leaning back. Rod3 (the critic, 5/10): each front
+  and back frame has its own pose (`ROD_FRONT`), its lean fitted to a screen angle, so the rod stays 2+ px clear of the
+  head and hair (from behind it rose out of the crown, an antenna); the right hand high and the left low on the grip (fk
+  +6-7, the elbows out: the left forearm straight across the chest read as folded arms), the grip 4.5-5.5 px to the
+  right. Front and back the rod's reach on the screen is never longer than the rod (the camera's 1:1 depth stretched it up
+  to 30%), and no frame points it at the camera as a stub. On the release and the bite (5, 7) its top third flexes 10
+  degrees (`flex`, `ROD_BEND_AT`), in every facing. From behind the wait points it out forward and to the right at its
+  full length, its tip right of the head, and the judge's line drops from the tip to a float on the water beyond him
+  (`rod_water`; the line ran back into his back in a white V). The path sheet traces the rod's TIP. The body still
+  carries the cast: drawn back the upper body turns to the right with the right shoulder up, on the cast it
   swings through to the left with the right shoulder let down and the hips following. `tip` is the rod's tip in every
   frame. There is no target: the engine draws the line and the bobber.
   - **The ready phase (P1d): dropped.** The engine has no state for it: `fish.state` goes from `off` straight to `power`
@@ -839,6 +858,9 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
     about the haft cannot show.
   - `rod-side` (front and back, rod2): the grip 2+ px to the body's right of the centre line and the rod 8+ px out to
     that side on average (side on the axe's midline check covers it).
+  - `rod-size` (every facing, rod3): the rod's length on the screen, grip to tip, within 85-105% of its own 34 px (never
+    longer; at most 15% shorter, turned toward the camera), and at least 60% of it in sight (from behind the part in
+    front of the body is hidden). `rod-head` (front and back): 2+ px of background between the rod and the head and hair.
   - `hit-chips`: 4-6 whole chips (2 px the axe's, 3 px the pick's and hoe's, `CHIP_SIZE`) in THIS target's own palette
     (the stump's browns, the rock's stone, the soil's browns; it was labelled the wood's for every target and accepted
     any target's colours).
