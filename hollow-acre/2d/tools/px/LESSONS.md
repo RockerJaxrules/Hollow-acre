@@ -173,6 +173,28 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the drawn buildings win on. Organic, soft forms (trees, bushes, rocks) are where the 3D method clearly wins.
 
 ## People (48x64) [owner: "look very bad so far"]
+- [P1g clothes s0] A garment layer cut against the base can add pixels, never take one away. style2x.bolden doubles the base's
+  dark edge into the empty pixel beside it; where a garment moves the silhouette, that base pixel stays, and under the mini skirt it
+  was the base shorts' dark edge (1-2 px in 23 frames; the no-underwear check caught it). Paint each such pixel with the outline it
+  touches in the frame drawn with the garment on.
+- [P1g] The top layer lies over the bottom layer (WD_Z), so the crop top's bared midriff must stop where every bottom's waistband
+  starts: ONE waistline for all bottoms (94.6), rigid with the hips. The hem's follow-through lag on the waist left a 1-2 px band of
+  undershirt between a tucked top and its bottom on every hit, reach and hurt frame.
+- [P1g] The shared tool sheets put every tool pixel that shows facing S, W and E in the FRONT part, even a tool the rig draws behind
+  the body (the strike's club and the can facing W). Anything a layer adds past the body's silhouette there (a hood at the nape, a
+  scarf tail, a skirt's flare) gets the tool drawn over it in the game. Keep additions inside the silhouette on those paths, and
+  check the stack (shared back part, base + layer, shared front part) against the frame the rig draws whole.
+- [P1g] A flared mini side on is wider than the hips: its back hid the far hand on the walk's back swing (the arm check) and its
+  front covered the can held at the far hip. Side on, the skirt is the hips and thighs as drawn plus the cloth spanning between the
+  thighs in a stride; two folds over the near thigh keep it reading as a skirt, not shorts.
+- [P1g] A short sleeve's length decides which pixel of a hand crossing the shoulder keeps its outline (the despeckle pass): round 1's
+  0.18 left one pixel of the far hand unoutlined on the strike; 0.24 passes. Run the arm check with every garment on.
+- [P1g] At night (sheets2x.night, moon only) the default skin sits at 0.31 and the default brown hair at 0.15, and shading drags any
+  cloth's median toward the hair: dark first picks clear the skin by 0.08-0.16, but nothing a player would wear gets 0.08 from that
+  hair (near-black reaches 0.07). Pick first colours by value against the skin; where a piece touches the hair, the outline parts them.
+- [P1g] A cleavage line stamped from a rounded row (82.6 rounds to 83) ran one pixel into the top's cloth, which the step-2 stamp then
+  turned into the cloth's own shadow: floor the scoop's last skin row. And keep the scoop's trim off its lowest point: a dark knot
+  under the line reads as the stem of a "Y".
 - **[OWNER, style 2, Dec 5]** Shown round 2 (narrow long face, pointed chin, heavy-lidded almond eyes) beside round 1 (round wide
   head, full cheeks, big round eyes, the fringe), the owner said verbatim: "This is ugly, this was the good one" (round 1). This
   outranks the critic's age read of round 1 and the r1 lesson below. Keep round 1's heads and faces. Never fix an age read by
