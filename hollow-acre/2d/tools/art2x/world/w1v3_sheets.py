@@ -26,6 +26,11 @@ GATES = [  # (x, y, what is in the way) from STORY_V2 §11
     (572, 270, 'the Company gate'), (362, 240, 'Harvest Night'), (30, 324, 'the road turns back')]
 
 
+def vnoise_(w, h):
+    from wk import vnoise
+    return vnoise(w, h, 140, 5, wrap=False)
+
+
 def pencil(d, pts, col=(60, 44, 34), w=2):
     d.line(pts, fill=col, width=w, joint='curve')
 
@@ -35,8 +40,16 @@ def mapscreen(world):
     g = a.mean(-1, keepdims=True)
     a = a * .74 + g * .26
     a = a * np.array([1.06, 1.0, .86]) + np.array([22, 14, 0])
-    paper = (np.random.RandomState(3).rand(*a.shape[:2]) - .5)[..., None] * 10
-    im = Image.fromarray(np.clip(a + paper, 0, 255).astype(np.uint8)).convert('RGBA')
+    # all of it hand-drawn: the colours flattened to a few washes, every edge inked in his brown pen, the paper's grain
+    flat = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).quantize(colors=40, method=Image.Quantize.MEDIANCUT).convert('RGB')
+    from PIL import ImageFilter
+    flat = flat.filter(ImageFilter.ModeFilter(3))
+    fa = np.asarray(flat).astype(np.float32)
+    lum = fa.mean(-1)
+    ed = (np.abs(np.diff(lum, axis=0, prepend=lum[:1])) + np.abs(np.diff(lum, axis=1, prepend=lum[:, :1]))) > 26
+    fa[ed] = fa[ed] * .45 + np.array([60, 44, 34]) * .55
+    paper = (np.random.RandomState(3).rand(*a.shape[:2]) - .5)[..., None] * 12 + (vnoise_(a.shape[1], a.shape[0]) - .5)[..., None] * 18
+    im = Image.fromarray(np.clip(fa + paper, 0, 255).astype(np.uint8)).convert('RGBA')
     d = ImageDraw.Draw(im)
     Wp, Hp = im.size
     # Everett's doodles over the places you haven't been: hatching and a pencil edge, a few drawings on top
@@ -78,6 +91,8 @@ def mapscreen(world):
         p = L_.take(w, 12 + 4 * k + 8, int(x * S) - 8, int(y * S) - 6)
         if p:
             banner(im, nm, p[0] + 8, p[1] + 6, k)
+    for (gx, gy, why) in GATES:
+        L_.rects.append((int(gx * S) - 9, int(gy * S) - 19, int(gx * S) + 9, int(gy * S) + 2))
     for (k_, bx, by, bw, bd, roof, lab) in W3.B:
         if lab:
             w = text_w(lab, 1) + 6

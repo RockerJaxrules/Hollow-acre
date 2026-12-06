@@ -38,7 +38,7 @@ for k, v in {
     'apple': ['#1c0606', '#4a0e0c', '#7e1a14', '#a8281c', '#c8442a', '#e07a4a'],
     'willow': ['#0e140c', '#1e2a18', '#2e3e22', '#40542c', '#587038', '#748c48'],
     'heron': ['#141618', '#2c3034', '#4a5056', '#6e767c', '#9aa2a6', '#c4cacc'],
-    'bone': ['#16161a', '#3a3a40', '#7a7a7c', '#a8a6a0', '#c8c4ba', '#e2ded2'],
+    'bone': ['#121214', '#2a2a2c', '#4c4c4a', '#686662', '#807e76', '#98948a'],
     'canvas': ['#1a1410', '#3a2e22', '#6a5640', '#94805e', '#b8a47e', '#d6c6a2'],
 }.items():
     RAMPS[k] = [hx(c) for c in v]
@@ -459,3 +459,56 @@ def glow_points(H, W, pts):
 
 def to_img(a):
     return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
+
+
+def dusk2(a, expo=1.42):
+    """dusk as STANDARD 12.4 has it (the split grade), brighter than night, and what no light reaches loses its colour
+    toward a cool grey (STANDARD 9), so the unlit grass is not left a saturated green"""
+    import w0
+    out = w0.dusk_split(np.clip(a * expo, 0, 1))
+    L = (.299 * a[..., 0] + .587 * a[..., 1] + .114 * a[..., 2])[..., None]
+    t = np.clip((L - .1) / .45, 0, 1)
+    g = (.299 * out[..., 0] + .587 * out[..., 1] + .114 * out[..., 2])[..., None]
+    k = .38 * (1 - t)
+    sky = np.array([.05, .03, .06], np.float32)          # the sky's last warmth still in the air
+    return out * (1 - k) + g * np.array([.9, .88, 1.08], np.float32) * k + sky
+
+
+def stones(img, mask, seed=0, cell=(24, 18), ramp='cobble', worn=None, gap=1.3):
+    """irregular laid stones (cobbles, flags): a Voronoi of jittered seeds, each stone its own size, tone and slight dome
+    lit from the top left, dark joints only where the stone's edge turns from the light, moss and weeds in the joints by a
+    slow field, the odd stone sunk or gone; `worn` (a 0-1 field) lightens and flattens where feet go"""
+    from scipy.spatial import cKDTree
+    H, W = mask.shape
+    rng = np.random.RandomState(seed)
+    ys, xs = np.where(mask)
+    if not len(xs):
+        return
+    cw, ch = cell
+    pts = []
+    for gy in range(int(ys.min()) - ch, int(ys.max()) + ch, ch):
+        for gx in range(int(xs.min()) - cw, int(xs.max()) + cw, cw):
+            pts.append((gx + rng.rand() * cw * .9, gy + rng.rand() * ch * .9))
+    pts = np.array(pts)
+    tree = cKDTree(pts)
+    d2, idx = tree.query(np.stack([xs, ys], 1), k=2)
+    own = idx[:, 0]
+    rel = d2[:, 0] / np.maximum(d2[:, 0] + d2[:, 1], 1e-3) * 2         # 0 at the stone's middle, 1 at its edge
+    dx, dy = (xs - pts[own, 0]) / cw, (ys - pts[own, 1]) / ch
+    lit = -(dx * .5 + dy * .8)
+    tone = hash2(own, np.zeros_like(own), seed + 1)
+    R = np.array(RAMPS[ramp], np.float32)
+    st = 3 + np.where(lit > .18, 1, np.where(lit < -.2, -1, 0)) + np.where(tone > .8, 1, np.where(tone < .18, -1, 0))
+    edge = (d2[:, 1] - d2[:, 0]) < gap
+    shade_side = (pts[idx[:, 1], 0] > pts[own, 0]) | (pts[idx[:, 1], 1] > pts[own, 1])
+    st = np.where(edge & shade_side, 0, np.where(edge, np.maximum(st - 1, 1), st))
+    col = R[np.clip(st, 0, 5)]
+    if worn is not None:
+        w = worn[ys, xs][:, None]
+        col = col * (1 - .25 * w) + R[4] * .25 * w
+    nz = smooth_noise(W, H, 90, seed + 3)[ys, xs]
+    weed = edge & (nz > .6)
+    col[weed] = np.array((70, 88, 44), np.float32)
+    gone = hash2(own, np.ones_like(own), seed + 4) < .015
+    col[gone & ~edge] = np.array((74, 60, 46), np.float32)
+    img[ys, xs] = np.clip(col, 0, 255).astype(np.uint8)

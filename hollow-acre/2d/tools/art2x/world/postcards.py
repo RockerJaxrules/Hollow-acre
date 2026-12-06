@@ -66,60 +66,55 @@ def woods_band(card, x0, x1, y0, y1, mix, seed, dens=.55, r=64, dim_back=True):
 
 
 def corn_stalk(seed, h=None):
-    """one plant of autumn corn at 2x, chunky like every 2x sprite: a 4 px stalk lit on its left, six to eight leaves 3 px
-    thick arching out and down (a lit top edge, a dark underside), a tassel, an ear in its husk; its own seed"""
+    """one corn plant at 2x, as broad as the 2x kit: a 5 px stalk lit on its left; 7-9 blades 6-8 px wide at the base,
+    each a polygon arching out and down, lit along its upper edge with a dark underside; the tassel; an ear in its husk.
+    Its own seed sets its height, lean, blade count, lengths and droop."""
+    from PIL import ImageDraw as _D
     rng = np.random.RandomState(seed % (2 ** 31))
-    h = h or int(150 + rng.rand() * 36)
-    Wd = 96
-    a = np.zeros((h + 8, Wd, 4), np.uint8)
-    Lf = np.array([hx(c) for c in ['#3a2810', '#6e5022', '#9c7830', '#c09a40', '#d8b85a', '#ecd48a']], np.uint8)
-    St = np.array(RAMPS['straw'], np.uint8)
+    h = h or int(170 + rng.rand() * 40)
+    Wd = 120
+    im = Image.new('RGBA', (Wd, h + 10), (0, 0, 0, 0))
+    d = _D.Draw(im)
+    Lf = [hx(c) for c in ['#3a2a10', '#6e5022', '#9c7830', '#be9840', '#d6b458', '#ead088']]
+    St = [tuple(c) for c in RAMPS['straw']]
     cx = Wd // 2
-    lean = (rng.rand() - .5) * .06
-
-    def put(x, y, c):
-        if 0 <= x < Wd and 0 <= y < a.shape[0]:
-            a[y, x, :3] = c
-            a[y, x, 3] = 255
-    for yy in range(16, h + 6):
-        x = int(round(cx + lean * (h - yy)))
-        for d, c in ((-2, St[4]), (-1, St[3]), (0, St[2]), (1, St[1])):
-            put(x + d, yy, c)
-    n = 6 + rng.randint(3)
+    lean = (rng.rand() - .5) * .08
+    top = 18
+    d.polygon([(cx - 3 + lean * (h - top), top), (cx + 2 + lean * (h - top), top), (cx + 3, h + 6), (cx - 3, h + 6)], fill=St[2])
+    d.line([(cx - 2 + lean * (h - top), top), (cx - 2, h + 6)], fill=St[4], width=2)
+    blades = []
+    n = 7 + rng.randint(3)
     for k in range(n):
-        y0 = int(30 + k * (h - 60) / n + rng.rand() * 10)
+        y0 = top + 14 + k * (h - 60) / n + rng.rand() * 8
         side = -1 if (k + rng.randint(2)) % 2 else 1
-        L = 24 + rng.rand() * 16
-        lift = 8 + rng.rand() * 10
-        sag = 22 + rng.rand() * 10
+        L = 30 + rng.rand() * 22
+        lift = 10 + rng.rand() * 12
+        sag = 26 + rng.rand() * 16
+        w0 = 6 + rng.rand() * 3
+        blades.append((y0, side, L, lift, sag, w0))
+    for (y0, side, L, lift, sag, w0) in blades:
+        bx = cx + lean * (h - y0)
+        pts_top, pts_bot = [], []
+        for t in np.linspace(0, 1, 14):
+            px = bx + side * t * L
+            py = y0 - lift * t + sag * t * t
+            w = w0 * (1 - t) ** .8 + .6
+            pts_top.append((px, py - w / 2))
+            pts_bot.append((px, py + w / 2))
         dark = y0 > h * .55
-        for t in np.linspace(0, 1, int(L * 1.4)):
-            xx = int(round(cx + lean * (h - y0) + side * t * L))
-            yy = int(round(y0 - lift * t + sag * t * t))
-            th = 3 if t < .7 else 2
-            for d in range(th):
-                c = (Lf[4] if d == 0 else Lf[3]) if not dark else (Lf[3] if d == 0 else Lf[2])
-                if t > .85:
-                    c = Lf[2]
-                put(xx, yy + d, c)
-            put(xx, yy + th, Lf[1])
+        body = Lf[3] if not dark else Lf[2]
+        d.polygon(pts_top + pts_bot[::-1], fill=body, outline=Lf[1])
+        d.line(pts_top[:10], fill=Lf[5] if not dark else Lf[4], width=1)
     for k in range(7):          # the tassel
-        xx = int(cx + lean * h + (k - 3) * 2)
-        top = 4 + abs(k - 3) * 3 + rng.randint(3)
-        for yy in range(top, 18):
-            put(xx, yy, Lf[5] if yy < top + 3 else Lf[4])
-    ey = int(h * .45 + rng.rand() * 16)
-    for yy in range(ey, ey + 20):
-        for d, c in ((2, Lf[4]), (3, Lf[3]), (4, Lf[3]), (5, Lf[2]), (6, Lf[1])):
-            put(cx + d, yy, c)
-    m = a[..., 3] > 0
-    dn = np.zeros_like(m); dn[:-1] = m[1:]
-    e = m & ~dn
-    a[e, :3] = (a[e, :3] * .55).astype(np.uint8)
-    return Image.fromarray(a, 'RGBA')
+        tx = cx + lean * (h - top) + (k - 3) * 2.2
+        d.line([(tx, top), (tx + (k - 3) * .6, top - 10 - abs(3 - k) * -2 - rng.randint(4))], fill=Lf[5] if k % 2 else Lf[4], width=2)
+    ey = int(h * .48 + rng.rand() * 14)
+    d.ellipse((cx + 2, ey, cx + 11, ey + 26), fill=Lf[4], outline=Lf[1])
+    d.line([(cx + 4, ey + 4), (cx + 4, ey + 22)], fill=Lf[5])
+    return im
 
 
-def corn_field(card, region, seed, row=44, col=30):
+def corn_field(card, region, seed, row=46, col=34):
     """the corn: stalks in rows by world position, a little out of line, gaps where a stalk failed"""
     rng = np.random.RandomState(seed)
     x0, y0, x1, y1 = region
@@ -141,18 +136,28 @@ def scarecrow_hollow(seed=0):
     x, y = S.grid()
     S.put(SP._rect(x, y, 72, 20, 80, 318), 'wood', np.where(x < 75, 4, 2))
     S.put(SP._rect(x, y, 14, 96, 136, 104), 'wood', np.where(y < 99, 4, 2))
-    coat = poly(x, y, [(48, 96), (104, 96), (110, 170), (116, 250), (100, 258), (92, 250), (80, 262), (66, 252), (54, 260), (38, 250), (44, 170)])
-    st = np.where(x < 62, 4, np.where(x > 92, 2, 3))
-    st = np.where((np.abs(x - 76) < 2) & (y > 110), 1, st)                       # the coat's front edge
-    S.put(coat, 'cloth', st)
-    for (x0_, d_) in ((18, 1), (106, -1)):                                         # the sleeves, hung along the bar
-        sl = poly(x, y, [(x0_, 98), (x0_ + 30, 98), (x0_ + 30, 116), (x0_ + 16 + 6 * d_, 132), (x0_ + 2, 124)])
-        S.put(sl, 'cloth', np.where(y < 104, 4, 2))
-    for k in range(6):
-        S.put(SP._rect(x, y, 14 + k * 3, 122 + (k % 2) * 4, 16 + k * 3, 134 + (k % 3) * 4), 'straw', 3)
-        S.put(SP._rect(x, y, 116 + k * 3, 122 + (k % 2) * 4, 118 + k * 3, 132 + (k % 3) * 5), 'straw', 3)
-        S.put(SP._rect(x, y, 50 + k * 10, 252, 53 + k * 10, 266 + (k % 3) * 5), 'straw', 2)
-    S.put(SP._rect(x, y, 56, 150, 98, 158), 'rope', 2)                             # a cord for a belt
+    # the coat hangs from its shoulders on the crossbar: it flares, it is open at the front (the pole and straw show
+    # through), its folds run down from the shoulders, one patch, and the hem is torn into uneven tongues
+    hem = [(30, 238), (38, 262), (46, 246), (54, 270), (62, 250), (70, 266), (74, 244)]
+    hem2 = [(80, 244), (86, 268), (94, 250), (100, 272), (108, 252), (114, 264), (122, 238)]
+    left = poly(x, y, [(40, 98), (74, 98), (74, 244)] + hem[::-1] + [(30, 238), (36, 170)])
+    right = poly(x, y, [(80, 98), (114, 98), (118, 170), (122, 238)] + hem2[::-1] + [(80, 244)])
+    for side, m in ((0, left), (1, right)):
+        st = np.where(x < 58, 4, np.where(x > 100, 2, 3)) if side == 0 else np.where(x < 92, 3, 2)
+        S.put(m, 'cloth', st)
+        for fx in ((46, 60, 68) if side == 0 else (88, 100, 110)):          # folds
+            fold = m & (np.abs(x - fx - (y - 100) * (.05 if side == 0 else -.05)) < 1.5) & (y > 112)
+            S.put(fold, 'cloth', 1)
+    S.put(SP._rect(x, y, 74, 98, 80, 250) & ~left & ~right, 'straw', 3)        # the gap: straw stuffing round the pole
+    S.put(SP._rect(x, y, 52, 180, 66, 196), 'rope', 3)                         # a patch
+    S.put(SP._rect(x, y, 52, 180, 66, 182) | SP._rect(x, y, 52, 194, 66, 196), 'rope', 1)
+    for (x0_, d_) in ((10, 1), (114, -1)):                                     # sleeves hung over the bar, empty
+        sl = poly(x, y, [(x0_, 96), (x0_ + 32, 96), (x0_ + 30, 112), (x0_ + 18 + 8 * d_, 136), (x0_ + 4, 128)])
+        S.put(sl, 'cloth', np.where(y < 102, 4, 2))
+    for k in range(5):
+        S.put(SP._rect(x, y, 10 + k * 3 + (0 if k % 2 else 2), 124 + (k % 2) * 6, 12 + k * 3, 140 + (k % 3) * 5), 'straw', 3)
+        S.put(SP._rect(x, y, 128 + k * 3, 124 + (k % 2) * 6, 130 + k * 3, 138 + (k % 3) * 6), 'straw', 3)
+    S.put(SP._rect(x, y, 44, 150, 112, 156), 'rope', 2)                            # a cord tied round as a belt
     head = (((x - 76) / 30) ** 2 + ((y - 64) / 26) ** 2) <= 1
     S.put(head, 'pumpkin', np.where(x < 68, 3, np.where(x > 88, 1, 2)))
     S.put(head & (np.abs(x - 76) < 2), 'pumpkin', 1)
@@ -259,11 +264,12 @@ def farm():
     nz = vnoise(W, H, 18, 61, wrap=False)
     img[acre & (nz > .62)] = np.clip(img[acre & (nz > .62)] * 1.1, 0, 255).astype(np.uint8)
     img[acre & (nz < .3)] = (img[acre & (nz < .3)] * .9).astype(np.uint8)
-    bank = (rr >= 1) & (rr < 1.10) & (ny > .3)
-    img[bank] = (img[bank] * .6).astype(np.uint8)
+    # the Acre's bank: a low earth face under its south rim, lit lip, roots and stones in it, a shadow at its foot
+    La = np.where(acre, 1, 0).astype(np.int16)
+    P.cliffs(img, La, face_px=30, mat='clay', seed=17)
     # the corn's ground: a dark furrowed earth under the stalks
-    card.corn_mask = lambda X, Y: X > 1720 + 60 * math.sin(Y * .006) and Y > 260 and ((X - ACRE[0]) / (ACRE[2] + 70)) ** 2 + ((Y - ACRE[1]) / (ACRE[3] + 60)) ** 2 > 1
-    cm = (xs > 1700 + 60 * np.sin(ys * .006)) & (ys > 250) & (((xs - ACRE[0]) / (ACRE[2] + 50)) ** 2 + ((ys - ACRE[1]) / (ACRE[3] + 40)) ** 2 > 1)
+    card.corn_mask = lambda X, Y: X > 1740 + 60 * math.sin(Y * .006) + (230 if Y < 700 else 0) and Y > 260 and ((X - ACRE[0]) / (ACRE[2] + 70)) ** 2 + ((Y - ACRE[1]) / (ACRE[3] + 60)) ** 2 > 1
+    cm = (xs > 1716 + 60 * np.sin(ys * .006) + 200 * (ys < 556)) & (ys > 250) & (((xs - ACRE[0]) / (ACRE[2] + 50)) ** 2 + ((ys - ACRE[1]) / (ACRE[3] + 40)) ** 2 > 1)
     img[cm] = np.where((((ys[cm] // 30) % 2) == 0)[:, None], np.array((92, 70, 42), np.uint8), np.array((106, 82, 50), np.uint8))
     # the house, the oak, the shed, the barn, the well, the woodpile
     import house2x as Hs
@@ -348,6 +354,15 @@ def farm():
     card.add(S, meta, HOUSE[0] - 70, HOUSE[1] + 6, 'cat')
     person(card, 'm_tee_swept_idle', 'S', 980, 820)
     card.player = (980, 820)
+    S, meta = SP.deer(31, 'graze')
+    card.add(S, meta, 120, 1120, 'deer')
+    S, meta = SP.deer(32, 'alert', flip=True)
+    card.add(S, meta, 250, 1180, 'deer')
+    # the horror's life: something standing in the treeline behind the barn, too still; the crows on the bar all turned to it
+    S, meta = SP.watcher(5, h=250)
+    wx0, wy0 = card.add(S, meta, 46, 770, 'watcher', sort=760)
+    for (ex, ey) in S.eyes:
+        card.glows.append((wx0 + ex, wy0 + ey, (230, 210, 150), .35, 3))
     # decals: grass tufts in drifts, flowers at the Acre's foot (left alone: nobody mows it), leaves under the oak
     sc = card.sc
     tufts = {k: [G.tuft(k, seed=k * 7 + s) for s in range(4)] for k in range(4)}
@@ -373,7 +388,7 @@ def farm():
     # the wind across the corn: long soft bands of light running over the tops
     cz = (xs > 1690 + 60 * np.sin(ys * .006)) & (ys > 150)
     wave = np.sin(xs * .006 + ys * .011 + 2 * np.sin(xs * .002 + 1)) * .5 + .5
-    base[cz] *= (.86 + .3 * wave[cz] ** 2)[:, None]
+    base[cz] *= (.74 + .26 * wave[cz] ** 2)[:, None]
     out = P.golden(base) * 1.1
     sh = P.shafts(W, H, [(200, -80, 70, 1500, .16), (700, -120, 50, 1300, .12), (1300, -60, 60, 1200, .10)])
     out = out + sh[..., None] * np.array([1.0, .78, .45], np.float32) * (~card.occ * .6 + .4)[..., None]
@@ -413,22 +428,23 @@ def falls():
     P.remap(img, (g.L == 2) & top, G.GPAL['dirt'], [hx(c) for c in ['#141214', '#2c2826', '#3e3836', '#46403c', '#504844', '#6a605a']])   # ash
     P.remap(img, (g.L == 0) & top, G.GPAL['grass'], P.BIOME_GRASS['ash'])
     pitm = ((xs - PIT[0]) / (PIT[2] + 30)) ** 2 + ((ys - PIT[1] + 20) / (PIT[3] + 20)) ** 2 < 1
-    P.remap(img, (g.L == 2) & pitm, G.GPAL['dirt'], [hx(c) for c in ['#3a3630', '#7a7266', '#a29a88', '#aaa290', '#b4ac98', '#cec6b0']])   # limestone
+    P.remap(img, (g.L == 2) & pitm, G.GPAL['dirt'], [hx(c) for c in ['#24201c', '#4a443a', '#625a4c', '#6a6252', '#746a5a', '#8c8270']])   # quarry floor: grit, darker than the falls
     # the land's height: the plateau (3) over the valley (0), the quarry stepping down to -2
     L = np.zeros((H, W), np.int16)
     L[top] = 3
-    for lv, (sx, sy) in ((-1, (1.0, 1.0)), (-2, (.66, .62)), (-3, (.34, .3))):
-        L[((xs - PIT[0]) / (PIT[2] * sx)) ** 2 + ((ys - PIT[1] - (1 - sy) * 60) / (PIT[3] * sy)) ** 2 < 1] = lv
+    qn = vnoise(W, H, 70, 51, wrap=False) - .5
+    ang = np.arctan2(ys - PIT[1], xs - PIT[0])
+    for lv, (sx, sy) in ((-1, (1.0, 1.0)), (-2, (.66, .62)), (-3, (.34, .3))):      # benches: uneven, cut where the stone was good
+        wob = 1 + .06 * np.sin(ang * 3 + lv) + .03 * np.sin(ang * 5 + 2 * lv) + .1 * qn
+        L[(((xs - PIT[0]) / (PIT[2] * sx)) ** 2 + ((ys - PIT[1] - (1 - sy) * 60) / (PIT[3] * sy)) ** 2) < wob ** 2] = lv
     f, face, rel = P.cliffs(img, L, face_px=108, mat='cliff', seed=4)
     # the quarry's faces in pale stone instead (recut by hand: the benches' joints are straighter)
     qf = f & pitm
     P.remap(img, qf, RAMPS['cliff'], [hx(c) for c in ['#2c2824', '#5a544a', '#837a6c', '#a39a88', '#c0b6a2', '#dcd2bc']])
-    # cut stone: straight benches with drill lines, pale where freshly cut
-    QR = np.array([hx(c) for c in ['#2c2824', '#5a544a', '#837a6c', '#a39a88', '#c0b6a2', '#dcd2bc']], np.uint8)
-    bench = (face % 26)
-    qst = np.where(bench < 3, 5, np.where(bench > 22, 1, np.where(rel < .4, 4, 3)))
-    qst = np.where((xs.astype(int) % 23 == 0) & (bench > 4) & (bench < 20), 2, qst)
-    img[qf] = QR[qst[qf]]
+    # cut stone: the same broken rock, a step darker and warmer, a few drill lines where blocks were split off
+    img[qf] = np.clip(img[qf].astype(np.float32) * np.array([.92, .86, .74]), 0, 255).astype(np.uint8)   # the same broken rock, warmer
+    drill = qf & (xs.astype(int) % 31 == 0) & (face % 26 > 4) & (face % 26 < 18)
+    img[drill] = (img[drill] * .7).astype(np.uint8)
     # caves in the plateau's face, west of the falls
     P.cave(img, 640, LIP(640) + 300, 110, 150, 2)
     P.cave(img, 2240, LIP(2240) + 280, 80, 110, 3)
@@ -468,8 +484,8 @@ def falls():
     crane.put(SP._rect(x_, y_, 204, 250, 240, 276), 'stone', 4)
     crane.put(SP._rect(x_, y_, 24, 396, 72, 412), 'stone', 3)
     crane.outline(lit_step=None)
-    card.add(crane, (260, 420, 48, 410), 860, 960, 'crane')
-    for k, (bx_, by_) in enumerate([(300, 930), (360, 950), (330, 900), (1100, 1000), (1150, 1010)]):
+    card.add(crane, (260, 420, 48, 410), 250, 920, 'crane')
+    for k, (bx_, by_) in enumerate([(150, 930), (210, 960), (180, 900), (1100, 1000), (1150, 1010)]):
         blk = Sprite(70, 56)
         x_, y_ = blk.grid()
         blk.put(SP._rect(x_, y_, 4, 4, 66, 52), 'stone', np.where(y_ < 14, 5, np.where(x_ > 54, 3, 4)))
@@ -488,13 +504,41 @@ def falls():
     # life: a heron at the pool's edge, a deer drinking downstream, swallows round the spray
     S, meta = SP.heron(1)
     card.add(S, meta, 1080, 860, 'heron')
-    S, meta = SP.deer(2)
+    S, meta = SP.deer(21, 'graze')
     card.add(S, meta, 1900, 1060, 'deer')
-    for k in range(7):
+    S, meta = SP.deer(22, 'alert', flip=True)
+    card.add(S, meta, 2060, 1110, 'deer')
+    for k in range(7):          # swallows over the plateau's lip, away from the falling water
         S, meta = SP.crow(k + 50, 'up' if k % 2 else 'down')
-        card.add(S, meta, 1100 + hash2(k, 1, 9) * 500, 420 + hash2(k, 2, 9) * 260, 'bird', sort=3000)
+        card.add(S, meta, 1720 + hash2(k, 1, 9) * 700, 70 + hash2(k, 2, 9) * 220, 'bird', sort=3000)
     person(card, 'f_crop_bob_idle', 'N', 1560, 1250)
-    grass_decor(card, g.L == 0, ys > LIP(xs) + 340, seed=21)
+    # the small things, in families: rocks, a log, bushes, ferns and flowers, so no screen of the meadow is empty
+    clusters = [(180, 1430, 'rocks'), (420, 1300, 'log'), (760, 1460, 'bush'), (980, 1240, 'rocks'), (1240, 1440, 'flowers'),
+                (1840, 1380, 'log'), (2160, 1300, 'rocks'), (2420, 1440, 'bush'), (2300, 1000, 'flowers'), (1980, 880, 'rocks'),
+                (120, 1180, 'bush'), (700, 1360, 'flowers')]
+    for i, (cx, cy, kind) in enumerate(clusters):
+        if kind == 'rocks':
+            for k in range(2 + i % 3):
+                S_ = P.stone_sprite(900 + i * 7 + k, big=(k == 0))
+                card.add(S_, (S_.w, S_.h, S_.w // 2, S_.h - 4), cx + (k * 30 - 30), cy + (k % 2) * 14, 'rock')
+        elif kind == 'log':
+            S_, meta_ = SP.log(40 + i)
+            card.add(S_, meta_, cx, cy, 'log')
+            card.sc.decal(G.mushrooms(), cx + 40, cy - 22)
+        elif kind == 'bush':
+            for k in range(2):
+                S_, meta_ = N.bush(seed=tree_seed(cx + k * 50, cy))
+                card.add(S_, meta_, cx + k * 70, cy + k * 10, 'bush')
+        else:
+            fl = [G.flower(0), G.flower(1)]
+            for k in range(9):
+                card.sc.decal(fl[k % 2], cx + (hash2(i, k, 1) - .5) * 160, cy + (hash2(i, k, 2) - .5) * 60 - 26)
+    for k, (x, y) in enumerate([(1500, 1180), (1580, 1205), (1660, 1225)]):        # stepping stones across the stream
+        S_ = P.stone_sprite(950 + k, big=True)
+        card.add(S_, (S_.w, S_.h, S_.w // 2, S_.h - 4), x, y, 'step')
+    # the horror's life: eyes in the dark of the west cave
+    cx_, cy_ = 640, LIP(640) + 300 - 70
+    card.glows += [(cx_ - 9, cy_, (240, 220, 160), .6, 3), (cx_ + 9, cy_, (240, 220, 160), .6, 3)]
     # compose, light (a clear morning after rain), the spray, a rainbow in it, shafts down the falls
     base = card.compose(img)
     out = P.split_grade(base, (276, 252, 214), (176, 184, 214), .1, .6) * 1.08
@@ -503,13 +547,18 @@ def falls():
     fog = P.mist_layer(W, H, [(ys < LIP(xs) - 40, (196, 196, 204), .35)], seed=8)
     out = P.over(out, fog)
     # the rainbow: a faint arc in the spray
-    d = np.hypot(xs - 1310, (ys - 980) * 1.0)
-    arc = np.clip(1 - np.abs(d - 300) / 24, 0, 1) * (ys < 900) * np.clip((260 - np.abs(xs - 1310)) / 260, 0, 1)
-    hue = np.clip((d - 276) / 48, 0, 1)
-    rb = np.stack([np.interp(hue, [0, .5, 1], [.9, .2, .3]), np.interp(hue, [0, .5, 1], [.3, .8, .4]), np.interp(hue, [0, .5, 1], [.2, .3, .9])], -1)
-    out = out + rb * arc[..., None] * .22
+    d = np.hypot(xs - 1310, (ys - 900) * 1.0)
+    band = np.clip(1 - np.abs(d - 250) / 30, 0, 1) * np.clip((870 - ys) / 120, 0, 1) * np.clip((250 - np.abs(xs - 1310)) / 250, 0, 1) ** .5
+    hue = np.clip((d - 220) / 60, 0, 1)                      # violet inside to red outside
+    stops = np.array([[.55, .35, .85], [.3, .5, 1.0], [.4, .85, .5], [1.0, .95, .45], [1.0, .6, .3], [.95, .3, .3]])
+    t6 = hue * 5
+    i0 = np.clip(t6.astype(int), 0, 4)
+    fr = (t6 - i0)[..., None]
+    rb = stops[i0] * (1 - fr) + stops[i0 + 1] * fr
+    out = out * (1 - band[..., None] * .18) + rb * band[..., None] * .3
     sh = P.shafts(W, H, [(1100, 0, 60, 1000, .14), (1400, 60, 40, 800, .1)])
     out = out + sh[..., None] * np.array([1.0, .95, .8], np.float32)
+    out = out + P.glow_points(H, W, card.glows)
     return P.to_img(out)
 
 
@@ -542,20 +591,23 @@ def cobbles(img, mask, seed=0, scale=1.0):
 
 
 def lamp_string(out, pts, sag=60, n=18, col=(255, 206, 140), glows=None):
-    """a string of lamps between two poles: a dark wire hanging in a curve, bulbs along it"""
+    """a string of lamps between two poles: a dark wire in a curve; bulbs unevenly spaced, of two sizes, warm white to
+    amber, a few dead"""
     im = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8))
     d = ImageDraw.Draw(im)
     (x0, y0), (x1, y1) = pts
-    line = []
-    for t in np.linspace(0, 1, 60):
-        line.append((x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + sag * 4 * t * (1 - t)))
+    line = [(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + sag * 4 * t * (1 - t)) for t in np.linspace(0, 1, 60)]
     d.line(line, fill=(26, 20, 18), width=2)
+    rng = np.random.RandomState(int(x0 + y1))
     for k in range(1, n):
-        t = k / n
+        t = (k + (rng.rand() - .5) * .5) / n
         bx, by = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + sag * 4 * t * (1 - t) + 6
-        d.rectangle((bx - 3, by - 2, bx + 3, by + 5), fill=(255, 226, 170), outline=(60, 40, 20))
-        if glows is not None:
-            glows.append((bx, by + 2, col, .55, 16))
+        r = 2 if rng.rand() < .6 else 3
+        dead = rng.rand() < .12
+        c = (90, 70, 50) if dead else [(255, 236, 190), (255, 214, 150), (250, 190, 120)][rng.randint(3)]
+        d.rectangle((bx - r, by - r + 1, bx + r, by + r + 3), fill=c, outline=(60, 40, 20))
+        if glows is not None and not dead:
+            glows.append((bx, by + 2, c, .3 + .2 * rng.rand(), 12 + 6 * rng.rand()))
     return np.asarray(im).astype(np.float32) / 255
 
 
@@ -620,62 +672,72 @@ def square():
     card = P.Card()
     ys, xs = np.mgrid[0:H, 0:W].astype(np.float32)
     STREET_Y = 600
-    SQ = (300, 700, 2260, 1420)
+    SQ = (430, 760, 2130, 1370)
     layers = [
         ('path', lambda x, y: np.maximum(48 - np.abs(y - STREET_Y - 10 * np.sin(x * .002)),
-                                         120 - np.sqrt(np.maximum(0, np.maximum(SQ[0] + 120 - x, x - SQ[2] + 120)) ** 2 +
-                                                       np.maximum(0, np.maximum(SQ[1] + 60 - y, y - SQ[3] + 120)) ** 2)), 5),
-        ('dirt', lambda x, y: P.ell_f(x, y, 2330, 300, 200, 90), 8),
+                                         110 - np.sqrt(np.maximum(0, np.maximum(SQ[0] + 110 - x, x - SQ[2] + 110)) ** 2 +
+                                                       np.maximum(0, np.maximum(SQ[1] + 60 - y, y - SQ[3] + 110)) ** 2)), 5),
     ]
     g = G.Ground(W, H, layers, set(), set(), seed=44)
     g.render()
     img = g.img
     P.remap(img, g.L == 0, G.GPAL['grass'], P.BIOME_GRASS['town'])
     cob = g.L == 3
-    cobbles(img, cob, seed=7)
+    # the walking lines across the square and down the street are worn smooth
+    worn = np.clip(1 - np.minimum.reduce([np.abs(ys - STREET_Y) / 40, np.abs(xs - 1280) / 90, np.abs(ys - 1080) / 80]), 0, 1)
+    P.stones(img, cob, seed=7, cell=(20, 15), worn=worn)
     kerb = cob & ~nd.binary_erosion(cob, iterations=6)
     img[kerb] = np.array((104, 96, 90), np.uint8)
     img[kerb & ~nd.binary_erosion(cob, iterations=2)] = np.array((60, 54, 52), np.uint8)
-    # Church Hill behind the street on the right: a terrace with its face
+    # Church Hill behind the street on the right: a terrace with its face and a stair
     L = np.zeros((H, W), np.int16)
-    hill = (xs > 1930 + 40 * np.sin(ys * .01)) & (ys < 420 + 24 * np.sin(xs * .01))
+    hill = (xs > 1930) & (ys < 420 + 24 * np.sin(xs * .01))
     L[hill] = 1
     f, face, rel = P.cliffs(img, L, face_px=96, mat='cliff', seed=9)
     stair = (np.abs(xs - 2000) < 40) & f
     img[stair] = np.where((((ys[stair].astype(int)) // 12) % 2 == 0)[:, None], np.array((150, 140, 124), np.uint8), np.array((118, 108, 96), np.uint8))
-    # Main Street: Agnes's, Coyle's store (the Coyles' rooms over it), the post office, Dunn's office, the hall
-    B = [(150, 'agnes', dict(w=300, wall_h=150, roof_h=140, paint='paint', roof='roof', windows=2, porch=True)),
-         (560, 'coyle', dict(w=480, wall_h=210, roof_h=150, paint='paint', roof='slate', windows=3, sign=True, awning='curtain', shop=True, chimney=True)),
-         (960, 'post', dict(w=300, wall_h=160, roof_h=120, wall='brick', roof='slate', windows=2, sign=True)),
-         (1310, 'dunn', dict(w=320, wall_h=150, roof_h=120, paint='paint', roof='roof', windows=2, sign=True)),
-         (1680, 'hall', dict(w=380, wall_h=220, roof_h=150, wall='stone', roof='slate', windows=3, gable='front'))]
-    for i, (bx, name, kw) in enumerate(B):
+    # Main Street: Agnes's, Coyle's store (the Coyles' rooms over it), the post office, Dunn's office, the hall; set back
+    # by different depths (no common baseline), the set-back ones with a front yard and a low fence
+    import props2x as Pp
+    B = [(150, 'agnes', -40, dict(w=300, wall_h=150, roof_h=140, paint='paint', roof='roof', windows=2, porch=True)),
+         (560, 'coyle', 0, dict(w=480, wall_h=210, roof_h=150, paint='paint', roof='slate', windows=3, sign=True, awning='curtain', shop=True, chimney=True)),
+         (960, 'post', -60, dict(w=300, wall_h=160, roof_h=120, wall='brick', roof='slate', windows=2, sign=True)),
+         (1310, 'dunn', -14, dict(w=320, wall_h=150, roof_h=120, paint='paint', roof='roof', windows=2, sign=True)),
+         (1690, 'hall', -50, dict(w=380, wall_h=220, roof_h=150, wall='stone', roof='slate', windows=3, gable='front'))]
+    for i, (bx, name, dy, kw) in enumerate(B):
         S, meta = SP.building(200 + i * 31, night=True, damage=.25, **kw)
-        x0, y0 = card.add(S, meta, bx, STREET_Y - 70, name)
+        x0, y0 = card.add(S, meta, bx, STREET_Y - 70 + dy, name)
         for (lx, ly) in getattr(S, 'lights', []):
             card.glows.append((x0 + lx, y0 + ly, (255, 196, 120), .8, 30))
             card.lamps.append((x0 + lx, STREET_Y - 30, 220, .45, (255, 180, 110)))
-        if hasattr(S, 'chimney'):
-            card.smoke = getattr(card, 'smoke', []) + [(x0 + S.chimney[0], y0 + S.chimney[1])]
-    # the church on the hill, its bell tower
+        if dy < -30:
+            for k in range(2):
+                Sf, mf = Pp.fence_h(variant=k % 2)
+                card.add(Sf, mf, bx - 150 + k * 150, STREET_Y - 56 + Pp.FAY, 'fence')
+    # the church on the hill and its bell tower
     S, meta = SP.building(611, w=360, wall_h=200, roof_h=170, wall='stone', roof='slate', windows=2, gable='front', night=True, damage=.2)
     card.add(S, meta, 2330, 400, 'church')
     S, meta = SP.steeple(2, stain=False)
     card.add(S, meta, 2090, 404, 'tower', sort=406)
-    # the square: the dry fountain, the long tables, benches, the seating board, planters with trees, lamp posts
-    S, meta = SP.fountain(1)
+    for k in range(4):                                  # crows along the church's ridge, every one turned the same way
+        S, meta = SP.crow(300 + k, 'perch')
+        card.add(S, meta, 2240 + k * 44, 236 + (k % 2) * 4, 'crow', sort=3000)
+    # the square: the dry fountain, the long tables, the seating board, benches, planters, two young trees in tubs
+    S, meta = SP.fountain(1, dry=True)
     card.add(S, meta, 1280, 1080, 'fountain')
-    for (cx, cy, w_) in [(720, 900, 700), (1840, 900, 700), (720, 1260, 640), (1840, 1260, 640)]:
+    for (cx, cy, w_) in [(800, 900, 560), (1760, 900, 560), (800, 1250, 520), (1760, 1250, 520)]:
         S, meta = long_table(int(cx + cy), w_)
         card.add(S, meta, cx, cy, 'table')
     S, meta = chalkboard()
     card.add(S, meta, 1290, 800, 'board')
-    for (x, y) in [(380, 760), (2200, 760), (380, 1400), (2200, 1400)]:
+    for (x, y) in [(470, 770), (2090, 770), (470, 1390), (2090, 1390)]:
         S, meta = SP.lamp(int(x), lit=True)
         card.add(S, meta, x, y, 'lamp')
         card.lamps.append((x, y - 10, 300, .6, (255, 186, 110)))
         card.glows.append((x, y - 140, (255, 210, 150), 1.0, 22))
-    for (x, y) in [(150, 1300), (2420, 1250), (150, 900)]:
+    for (x, y) in [(1120, 1440), (1440, 1440)]:
+        add_tree(card, 'russet', x, y)
+    for (x, y) in [(150, 1300), (2420, 1300)]:
         add_tree(card, 'russet' if x < 1000 else 'olive', x, y)
     for (bx, by, kw) in [(150, 1180, dict(w=280, wall_h=150, roof_h=120, paint='paint', roof='roof', windows=2)),
                          (2420, 1110, dict(w=280, wall_h=150, roof_h=120, wall='brick', roof='slate', windows=2))]:
@@ -683,35 +745,31 @@ def square():
         x0, y0 = card.add(S, meta, bx, by, 'house')
         for (lx, ly) in getattr(S, 'lights', []):
             card.glows.append((x0 + lx, y0 + ly, (255, 196, 120), .8, 30))
-    for (x, y) in [(520, 1440), (2040, 1440), (1000, 1440), (1560, 1440)]:
+    for (x, y) in [(620, 1460), (1940, 1460)]:
         S, meta = SP.bench(int(x))
         card.add(S, meta, x, y, 'bench')
-    for (x, y) in [(470, 700), (2090, 700)]:
+    for (x, y) in [(500, 700), (2060, 700), (520, 1330), (2040, 1330)]:
         for k in range(3):
             S, meta = planter(int(x) + k)
             card.add(S, meta, x + k * 46 - 46, y + (k % 2) * 8, 'planter')
     S, meta = SP.stall(3, 'curtain')
     card.add(S, meta, 2390, 760, 'stall')
-    # people: setting the tables, talking, a cat under a bench
-    for (look, pose, x, y) in [('f_plaid_bob_idle', 'S', 560, 1010), ('m_tee_swept_idle', 'E', 980, 1000), ('f_crop_bob_idle', 'W', 1560, 1000),
-                               ('m_tee_swept_idle', 'N', 1900, 1080), ('f_plaid_bob_idle', 'S', 1320, 760), ('f_crop_bob_idle', 'S', 820, 660)]:
+    for (look, pose, x, y) in [('f_plaid_bob_idle', 'S', 640, 1010), ('m_tee_swept_idle', 'E', 980, 1000), ('f_crop_bob_idle', 'W', 1560, 1000),
+                               ('m_tee_swept_idle', 'N', 1900, 1080), ('f_plaid_bob_idle', 'S', 1340, 770), ('f_crop_bob_idle', 'S', 820, 660)]:
         person(card, look, pose, x, y)
     S, meta = SP.cat(2)
-    card.add(S, meta, 640, 1290, 'cat')
-    for (x, y) in [(1100, 1380), (1180, 1400), (1460, 1390)]:
-        S, meta = SP.crow(int(x), 'perch')
-        card.add(S, meta, x, y, 'pigeon')
+    card.add(S, meta, 660, 1300, 'cat')
+    # the horror's life: in the dark gap between Agnes's and Coyle's, something stands where the lamps don't reach
+    S, meta = SP.watcher(9, h=230)
+    wx0, wy0 = card.add(S, meta, 330, 520, 'watcher', sort=500)
+    for (ex, ey) in S.eyes:
+        card.glows.append((wx0 + ex, wy0 + ey, (240, 220, 170), .45, 3))
     grass_decor(card, g.L == 0, ys > 0, seed=5, flowers=True)
-    # compose, dusk, the lamps, the strings of lamps over the tables, chimney smoke
     base = card.compose(img)
-    import w0
-    out = w0.dusk_split(base) * 1.05
-    out = out + P.light_pools(out, card.lamps, H, W) * .7
-    for (a_, b_) in [((380, 640), (2200, 640)), ((380, 640), (1280, 820)), ((2200, 640), (1280, 820)), ((380, 1240), (2200, 1240)),
-                     ((380, 760), (2200, 760))]:
-        out = lamp_string(out, (a_, b_), sag=70, n=22, glows=card.glows)
-    for (sx_, sy_) in getattr(card, 'smoke', []):
-        out = P.over(out, P.smoke(W, H, sx_, sy_, n=8, seed=int(sx_), col=(120, 110, 120)))
+    out = P.dusk2(base)
+    out = out + P.light_pools(out, card.lamps, H, W) * .55
+    for (a_, b_, sag) in [((470, 640), (2090, 640), 70), ((470, 1150), (2090, 1150), 60), ((470, 640), (1280, 980), 50)]:
+        out = lamp_string(out, (a_, b_), sag=sag, n=15, glows=card.glows)
     out = out + P.glow_points(H, W, card.glows)
     return P.to_img(out)
 
@@ -759,7 +817,7 @@ def lake():
     ys, xs = np.mgrid[0:H, 0:W].astype(np.float32)
     SHORE = lambda x: 430 + 40 * np.sin(x * .003 + 1) + 16 * np.sin(x * .011)
     layers = [
-        ('water', lambda x, y: np.minimum(y - SHORE(x), -P.ell_f(x, y, 2620, 1500, 420, 300)), 9),
+        ('water', lambda x, y: np.minimum.reduce([y - SHORE(x), -P.ell_f(x, y, 2620, 1500, 420, 300), -P.ell_f(x, y, -60, 1600, 820, 430)]), 9),
         ('path', lambda x, y: np.maximum(22 - P.seg_dist(x, y, [(-20, 260), (500, 300), (900, 330), (1400, 300), (2600, 250)]),
                                          18 - P.seg_dist(x, y, [(900, 330), (920, 420)])), 5),
         ('dirt', lambda x, y: P.ell_f(x, y, 900, 380, 260, 60), 10),
@@ -785,7 +843,24 @@ def lake():
     # the sky's last light lying on the water in a band, and wind lanes
     band = np.exp(-((ys - 760) / 220) ** 2) * water
     img[:] = np.clip(img.astype(np.float32) + band[..., None] * np.array([60, 34, 40]), 0, 255).astype(np.uint8)
-    P.flow_streaks(img, water, (1.0, .05), seed=2, density=.0004, mask=(np.sin(ys * .02) > .6))
+    # glints: rare, in a few wind lanes under the last of the sky (never spread evenly)
+    rng = np.random.RandomState(31)
+    for (ly, lean, n) in [(720, .03, 12), (790, -.02, 9), (1180, .02, 7)]:
+        for k in range(n):
+            gx = int(700 + rng.rand() * 1500)
+            gy = int(ly + (gx - 1200) * lean + (rng.rand() - .5) * 18)
+            ln = 6 + int(rng.rand() * 22)
+            for d_ in range(ln):
+                if 0 <= gy < H and 0 <= gx + d_ < W and water[gy, gx + d_]:
+                    img[gy, gx + d_] = (200, 190, 200) if d_ < ln - 3 else (150, 150, 176)
+    # something long and pale under the surface, beside the ferry's line: only its outline shows
+    nz_ = vnoise(W, H, 40, 77, wrap=False) - .5
+    blobf = ((xs - 1500) / 200) ** 2 + ((ys - 1190 - 14 * np.sin(xs * .02)) / 34) ** 2 + nz_ * .9
+    sub = water & (blobf < 1)
+    k_ = np.clip(1 - blobf, 0, 1) ** .6
+    img[sub] = (img[sub].astype(np.float32) * (1 - .35 * k_[sub][:, None])).astype(np.uint8)
+    for (bx_, by_, r_) in [(1420, 1170, 8), (1560, 1200, 6), (1610, 1180, 4)]:
+        P.ripple_ring(img, bx_, by_, r_, col=(130, 150, 160))
     # the spire in the water, with its reflection; the roof ridges that break the surface
     S, meta = SP.steeple(1)
     card.add(S, meta, 1640, 1000, 'spire')
@@ -849,8 +924,29 @@ def lake():
             yy = int(y + 6 + d)
             if yy < H:
                 img[yy, int(x) - 2:int(x) + 2] = np.clip(img[yy, int(x) - 2:int(x) + 2].astype(np.float32) + 70 * (1 - d / 50), 0, 255).astype(np.uint8)
-    for (x, y) in [(2380, 1350), (2480, 1260), (2300, 1460)]:
+    for (x, y) in [(2380, 1350), (2480, 1260), (2300, 1460), (180, 1460), (420, 1500)]:
         add_tree(card, 'willow', x, y)
+    # the near shore, bottom left: reeds in clumps, rock families, a log run into the water, a boat pulled up, lilies off it
+    for k, (x, y) in enumerate([(560, 1240), (620, 1268), (760, 1300), (300, 1200), (880, 1380), (980, 1440)]):
+        S_ = G.reeds(seed=20 + k)
+        card.add(S_, (S_.w, S_.h, 10, 33), x, y, 'reeds')
+    for i, (cx, cy) in enumerate([(120, 1300), (700, 1420), (360, 1380)]):
+        for k in range(2 + i % 2):
+            S_ = P.stone_sprite(1200 + i * 5 + k, big=(k == 0))
+            card.add(S_, (S_.w, S_.h, S_.w // 2, S_.h - 4), cx + k * 34 - 20, cy + (k % 2) * 12, 'rock')
+    S_, meta_ = SP.log(77, L=220)
+    card.add(S_, meta_, 820, 1260, 'log')
+    S_, meta_ = boat(11)
+    card.add(S_, meta_, 470, 1290, 'boat')
+    lil2 = [G.lily(k) for k in range(3)]
+    for (x, y) in poisson(W, H, 26, seed=17, dens=lambda x, y: .9 if (water[int(y), int(x)] and ((x - 900) / 360) ** 2 + ((y - 1200) / 120) ** 2 < 1) else 0):
+        card.sc.decal(lil2[int(hash2(int(x), int(y), 8) * 3)], x - 7, y - 4)
+    # the horror's life: something in the far treeline, too still; a pair of eyes further along
+    S_, meta_ = SP.watcher(12, h=220)
+    wx0, wy0 = card.add(S_, meta_, 1800, 300, 'watcher', sort=290)
+    for (ex, ey) in S_.eyes:
+        card.glows.append((wx0 + ex, wy0 + ey, (240, 220, 170), .45, 3))
+    card.glows += [(352, 236, (230, 200, 150), .4, 3), (366, 236, (230, 200, 150), .4, 3)]
     # willows and reeds on the shore, a heron, fish rising
     for (x, y) in [(120, 380), (380, 300), (1500, 330), (1900, 290), (2300, 330), (2480, 420)]:
         add_tree(card, 'willow' if x % 2 == 0 else 'olive', x, y)
@@ -869,8 +965,7 @@ def lake():
         card.add(S, meta, 1500 + k * 120, 120 + (k % 3) * 60, 'bird', sort=3000)
     # compose; dusk; lamps; the mist low on the water
     base = card.compose(img)
-    import w0
-    out = w0.dusk_split(base) * 1.08
+    out = P.dusk2(base)
     out = out + P.light_pools(out, card.lamps, H, W) * .6
     mist = P.mist_layer(W, H, [(water & (np.abs(ys - 1150) < 260), (186, 176, 206), .3)], seed=5)
     out = P.over(out, mist)
@@ -895,7 +990,7 @@ def fen():
     img = g.img
     P.remap(img, g.L == 0, G.GPAL['grass'], P.BIOME_GRASS['marsh'])
     water = g.L == 4
-    P.remap(img, water, G.GPAL['water'], [hx(c) for c in ['#060a0a', '#0c1614', '#122020', '#182826', '#22362e', '#5a7066']])
+    P.remap(img, water, G.GPAL['water'], [hx(c) for c in ['#081010', '#121e1c', '#1a2a28', '#223430', '#2e4440', '#6a8078']])
     # the boardwalk on its posts, a stretch of it broken and gone
     bw, posts = SP.boardwalk_decal(WALK, width=70, seed=3, W=W, H=H)
     gap = P.seg_dist(xs, ys, [(1180, 470), (1320, 482)]) < 40
@@ -929,22 +1024,36 @@ def fen():
         S2, meta2 = SP.post_sprite(k, h=70)
         card.add(S2, meta2, 2140 + k * 66, 320, 'stilt')
     for (lx, ly) in getattr(S, 'lights', []):
-        card.glows.append((hx0 + lx, hy0 + ly, (220, 200, 140), .5, 24))
+        card.glows.append((hx0 + lx, hy0 + ly, (255, 210, 140), 1.1, 26))
     # white dead trees standing in the water and on the peat, reeds in clumps, lilies, a heron, frogs
     rng = np.random.RandomState(4)
-    for (x, y) in poisson(W, H - 300, 230, seed=8, dens=lambda x, y: .55):
+    for (x, y) in poisson(W, H - 300, 290, seed=8, dens=lambda x, y: .6):
         X, Y = x, y + 300
         if P.seg_dist(np.array([X]), np.array([Y]), WALK)[0] < 90:
             continue
         sd = tree_seed(X, Y)
         S, meta = SP.dead_tree(sd, bone=True)
         card.add(S, meta, X, Y, 'tree')
+        if water[min(H - 1, int(Y) + 8), int(X)]:
+            reflect(card, S, meta, X, Y, water, alpha=.35)
     for k, (x, y) in enumerate(poisson(W, H, 110, seed=9, dens=lambda x, y: .45)):
         if y > 260 and (water[int(y), int(x)] or g.wdist[int(y), int(x)] < 30 if False else True):
             S = G.reeds(seed=k)
             card.add(S, (S.w, S.h, 10, 33), x, y, 'reeds')
+    # water cues: a pale sheen of sky on the open water in patches, the far banks' waterline lit, logs and stumps
+    shn = vnoise(W, H, 120, 88, wrap=False)
+    sheen = water & (shn > .55)
+    k_ = np.clip((shn - .55) * 4, 0, 1)[sheen][:, None] * .4
+    img[sheen] = (img[sheen].astype(np.float32) * (1 - k_) + np.array([84, 104, 104]) * k_).astype(np.uint8)
+    up1 = np.zeros_like(water); up1[2:] = ~water[:-2]
+    wl = water & up1 & (vnoise(W, H, 14, 89, wrap=False) > .35)
+    img[wl] = np.array((96, 118, 112), np.uint8)
+    vnoise_l = vnoise(W, H, 90, 91, wrap=False)
+    for i, (x, y) in enumerate([(1380, 1260), (560, 560), (2040, 1050)]):
+        S_, m_ = SP.log(60 + i)
+        card.add(S_, m_, x, y, 'log')
     lil = [G.lily(k) for k in range(3)]
-    for (x, y) in poisson(W, H, 36, seed=16, dens=lambda x, y: .5 if water[int(y), int(x)] else 0):
+    for (x, y) in poisson(W, H, 22, seed=16, dens=lambda x, y: .85 if (water[int(y), int(x)] and g.wdist[int(y), int(x)] < 70 and vnoise_l[int(y), int(x)] > .5) else 0):
         card.sc.decal(lil[int(hash2(int(x), int(y), 8) * 3)], x - 7, y - 4)
     S, meta = SP.heron(5)
     card.add(S, meta, 1560, 980, 'heron')
@@ -958,6 +1067,10 @@ def fen():
     mist = P.mist_layer(W, H, [(ys > 0, (176, 192, 188), .62), (ys < 700, (196, 206, 204), .45)], seed=11)
     out = P.over(out, mist)
     wisps = [(x, y, (190, 255, 214), .9, 10) for (x, y) in [(980, 700), (1240, 860), (1520, 640), (1900, 1120), (2280, 900), (700, 1300), (1700, 1360)]]
+    for (ex, ey) in [(1120, 1020), (2300, 640)]:        # eyes low among the dead trees, and the same eyes in the water
+        for dy in (0, 46):
+            a_ = .55 if dy == 0 else .25
+            wisps += [(ex - 8, ey + dy, (230, 230, 170), a_, 3), (ex + 8, ey + dy, (230, 230, 170), a_, 3)]
     out = out + P.glow_points(H, W, card.glows + wisps)
     return P.to_img(out)
 
@@ -1021,6 +1134,113 @@ def viaduct(w=480, h=430):
     return S, (w, h, w // 2, h - 2)
 
 
+def far_valley(Wf, Hf, k=.5, seed=3):
+    """the valley seen from the rim: composed at the real 2x scale with the 2x kit (oaks, pines, the buildings, the
+    steeple, the scarecrow) and then shrunk by k, so the far view is the same world drawn smaller, not a map's icons"""
+    VW, VH = int(Wf / k), int(Hf / k)
+    ys, xs = np.mgrid[0:VH, 0:VW].astype(np.float32)
+    img = np.zeros((VH, VW, 3), np.float32)
+    G0 = np.array(P.BIOME_GRASS['vista'], np.float32)
+    z = vnoise(VW, VH, 420, seed, wrap=False)
+    img[:] = G0[3]
+    img[z > .58] = G0[4]
+    img[z < .35] = G0[2]
+    dots = hash2((xs // 6).astype(np.int64), (ys // 6).astype(np.int64), seed + 1)
+    img[dots > .93] = G0[1]
+    img[dots < .03] = G0[5]
+    # fields round the farm, the corn, the Acre's bare rise
+    for (x0, y0, x1, y1, a_, b_) in [(700, 260, 1300, 560, (150, 120, 60), (126, 98, 48)), (700, 620, 1200, 900, (96, 70, 46), (82, 58, 38)),
+                                     (3900, 900, 4500, 1200, (150, 132, 70), (128, 110, 58)), (300, 1300, 900, 1650, (110, 126, 60), (96, 110, 52))]:
+        m = (xs > x0) & (xs < x1) & (ys > y0) & (ys < y1)
+        img[m] = np.where(((ys[m] // 16) % 2 == 0)[:, None], np.array(a_, np.float32), np.array(b_, np.float32))
+    corn = (xs > 1800 + 80 * np.sin(ys * .004)) & (xs < 2700 + 60 * np.sin(ys * .005)) & (ys > 350) & (ys < 1300)
+    cw_ = vnoise(VW, VH, 160, seed + 5, wrap=False)
+    rows_ = ((ys + 6 * np.sin(xs * .02)) // 14) % 2 == 0
+    cc = np.where(rows_[..., None], np.array((196, 160, 76), np.float32), np.array((160, 126, 58), np.float32)) * (.85 + .3 * cw_)[..., None]
+    img[corn] = cc[corn]
+    acre = ((xs - 1560) / 260) ** 2 + ((ys - 820) / 150) ** 2 < 1
+    img[acre] = np.array((150, 142, 88), np.float32) * (1.05 - .15 * ((ys[acre] - 820) / 150))[:, None]
+    # the river and the lake, the roads
+    RIV = [(4200, -20), (4060, 300), (3850, 560), (3700, 900), (3480, 1200), (3300, 1500), (3100, 2000)]
+    d = P.seg_dist(xs, ys, RIV)
+    river = d < 44 + 8 * np.sin(ys * .01)
+    lake = ((xs - 4900) / 700) ** 2 + ((ys - 1780) / 420) ** 2 < 1
+    water = river | lake
+    WR = np.array(RAMPS['water'], np.float32)
+    img[water] = WR[3]
+    dist = nd.distance_transform_edt(water)
+    img[water & (dist > 22)] = WR[2]
+    img[water & (dist > 90)] = WR[1]
+    bank = nd.binary_dilation(water, iterations=8) & ~water
+    img[bank] = img[bank] * .7
+    gl = water & (hash2((xs // 40).astype(np.int64), (ys // 6).astype(np.int64), seed + 2) > .985) & (dist > 30)
+    img[gl] = WR[4]
+    for pts, w in [([(-20, 1900), (500, 1700), (1000, 1200), (1250, 980)], 26), ([(1250, 980), (2000, 1380), (2900, 1380), (3400, 1100), (3600, 820)], 26),
+                   ([(1250, 980), (1300, 560)], 18), ([(3600, 820), (4200, 600), (5200, 560)], 22)]:
+        dd = P.seg_dist(xs, ys, pts)
+        img[(dd < w) & ~water] = np.array((150, 118, 76), np.float32)
+        img[(dd < w) & (dd > w - 5) & ~water] = np.array((104, 80, 52), np.float32)
+    bridge = (P.seg_dist(xs, ys, [(3400, 1100), (3600, 820)]) < 30) & river
+    img[bridge] = np.array((120, 86, 56), np.float32)
+    # the square
+    sq = ((xs - 3550) / 280) ** 2 + ((ys - 760) / 150) ** 2 < 1
+    img[sq & ~water] = np.array((124, 116, 104), np.float32)
+    base = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).convert('RGBA')
+    items = []
+
+    SC = .66                                     # the things stand smaller than the land they are on: the view is far
+
+    def put(S, meta, x, y):
+        Wd, Ht, AX, AY = meta
+        im = Image.fromarray(S.rgba(), 'RGBA') if hasattr(S, 'rgba') else S
+        im = im.resize((max(1, int(im.width * SC)), max(1, int(im.height * SC))), Image.LANCZOS)
+        items.append((y, im, int(x - AX * SC), int(y - AY * SC)))
+    cache = {}
+
+    def tree(kind, x, y):
+        key = (kind, int(hash2(int(x), int(y), 5) * 18))
+        if key not in cache:
+            sd = 5000 + key[1] * 977 + len(kind)
+            cache[key] = N.pine(seed=sd, variant=sd % 3) if kind == 'pine' else N.oak(kind, seed=sd)
+        S, meta = cache[key]
+        put(S, meta, x, y)
+    # woods on the left, groves, the woods behind the farm, the far bank
+    for (x, y) in poisson(VW, VH, 150, seed=seed + 4, dens=lambda x, y: .9 if (x < 650 or (x < 1100 and y > 1500) or (y < 260 and x < 3000) or (x > 4500 and y < 1300)) else (.18 if not (corn[int(y), int(x)] or water[int(y), int(x)] or acre[int(y), int(x)] or sq[int(y), int(x)]) else 0)):
+        if water[int(y), int(x)]:
+            continue
+        kind = 'pine' if hash2(int(x), int(y), 6) < .3 else ('russet' if hash2(int(x), int(y), 7) < .55 else 'olive')
+        tree(kind, x, y)
+    # the farm: the farmhouse with its lamp, the barn; the Acre's post
+    import house2x as Hs
+    S, meta, _ = Hs.farmhouse(night=True)
+    put(S, meta, 1250, 760)
+    S, meta = SP.building(77, w=330, wall_h=150, roof_h=130, wall='board', paint='board', roof='roof', windows=1, door=True, chimney=False, damage=.5)
+    put(S, meta, 900, 700)
+    S, meta = scarecrow_hollow()
+    put(S, meta, 1560, 800)
+    # the town round its square, the church and its steeple, Wickham's chapel beyond the bridge
+    rng = np.random.RandomState(seed + 9)
+    for i, (x, y) in enumerate([(3150, 560), (3330, 540), (3520, 520), (3720, 530), (3900, 560), (3120, 980), (3300, 1000), (3820, 980),
+                                (4000, 940), (3050, 760), (4080, 760), (4250, 700)]):
+        kw = dict(w=int(260 + rng.rand() * 160), wall_h=int(140 + rng.rand() * 60), roof_h=int(110 + rng.rand() * 40),
+                  wall=['clap', 'brick', 'clap', 'stone'][i % 4], roof=['slate', 'roof', 'slate', 'roof'][i % 4], windows=2, night=True, damage=.2)
+        S, meta = SP.building(400 + i * 13, **kw)
+        put(S, meta, x, y)
+    S, meta = SP.steeple(4, stain=False)
+    put(S, meta, 3620, 420)
+    S, meta = SP.building(611, w=360, wall_h=200, roof_h=170, wall='stone', roof='slate', windows=2, gable='front', night=True, damage=.2)
+    put(S, meta, 3800, 410)
+    S, meta = SP.steeple(1)
+    put(S, meta, 4900, 1800)
+    for (y, im, x, yy) in sorted(items, key=lambda t: t[0]):
+        if x < VW and yy < VH and x + im.width > 0 and yy + im.height > 0:
+            cx0, cy0 = max(0, x), max(0, yy)
+            crop = im.crop((cx0 - x, cy0 - yy, min(im.width, VW - x), min(im.height, VH - yy)))
+            base.alpha_composite(crop, (cx0, cy0))
+    small = base.convert('RGB').resize((Wf, Hf), Image.LANCZOS)
+    return np.asarray(small).astype(np.float32)
+
+
 # ---------------------------------------------------------------- 6. the drive in: over the rim, the valley below, the No. 9 on its viaduct
 def rim():
     card = P.Card()
@@ -1028,7 +1248,7 @@ def rim():
     EDGE = lambda x: 560 + 40 * np.sin(x * .004 + 2) + 18 * np.sin(x * .017)
     NOTCH = [(1760, 1600), (1800, 300), (1860, 210), (2140, 210), (2200, 300), (2230, 1600)]
     ROAD = [(-40, 300), (400, 330), (800, 420), (1060, 470), (1180, 500)]
-    RAMP = [(1180, 500), (1000, 700), (700, 900), (500, 1100), (300, 1300), (100, 1560)]
+    RAMP = [(1180, 500), (1060, 640), (900, 800), (780, 900)]
     layers = [
         ('path', lambda x, y: np.maximum(30 - P.seg_dist(x, y, ROAD), P.ell_f(x, y, 1200, 520, 150, 46)), 5),
         ('dirt', lambda x, y: P.ell_f(x, y, 1180, 520, 220, 70) - 6, 8),
@@ -1038,22 +1258,24 @@ def rim():
     img = g.img
     P.remap(img, g.L == 0, G.GPAL['grass'], [hx(c) for c in ['#141e18', '#2a3c2c', '#344834', '#384c36', '#3e523a', '#5a6c4c']])
     # the valley far below: the overview painted at 6 px a pace, the farm, the Acre, the corn, the town, the river
-    import w1v3_render as V
-    if not hasattr(V.W3, '_TP'):
-        pass
-    vb, _ = V.render3(6, (150, 190, 150 + W / 6, 190 + H / 6), overview=True)
-    vb = np.asarray(vb.convert('RGB')).astype(np.float32)
-    vb = vb * .78 + np.array([150, 160, 176]) * .22                        # the haze of the drop
+    VT = 520                                                           # the far valley fills the frame below this row
+    fv = far_valley(W, H - VT, k=.5)
+    vb = np.zeros((H, W, 3), np.float32)
+    vb[VT:] = fv
+    # the drop's haze: the cliff's foot sinks into a thick cool band, so the near and the far never touch; the valley
+    # itself is shaded toward that haze, thinning with distance down the frame
+    vb = vb * .85 + np.array([170, 184, 206], np.float32) * .15         # the air between you and the valley
     low = (ys > EDGE(xs)) | poly(xs, ys, NOTCH)
-    img[low] = vb[low].astype(np.uint8)
+    img[low] = np.clip(vb[low], 0, 255).astype(np.uint8)
     L = np.where(low, 0, 1).astype(np.int16)
     f, face, rel = P.cliffs(img, L, face_px=250, mat='cliff', seed=12)
     # Route 9 down the face: a ramp cut into it, between dark cheeks
     sd = P.seg_dist(xs, ys, RAMP)
-    rm = (sd < 30) & (f | (ys < EDGE(xs) + 260)) & ~(ys < EDGE(xs) - 4)
+    rm = (sd < 30) & f & ~(ys < EDGE(xs) - 4)
     img[rm & f] = np.array((124, 96, 64), np.uint8)
     img[rm & f & ((ys.astype(int) // 10) % 3 == 0)] = np.array((104, 80, 54), np.uint8)
     img[(sd >= 30) & (sd < 40) & f] = np.array(RAMPS['cliff'][0], np.uint8)
+
     # the viaduct over the notch, the No. 9 on it, its smoke
     S, meta = viaduct(520, 470)
     card.add(S, meta, 1995, 690, 'viaduct')
@@ -1091,7 +1313,14 @@ def rim():
     # compose; a clear morning after rain; mist lying in the valley; shafts; the train's smoke
     base = card.compose(img)
     out = P.split_grade(base, (276, 246, 200), (168, 170, 204), .1, .6) * 1.05
-    mist = P.mist_layer(W, H, [(low & ~f, (226, 228, 234), .5)], seed=4)
+    # the haze of the drop, laid after the light so it stays cool: thickest at the cliff's foot (its lower half and the
+    # ramp's end go down into it), thinning down the valley; soft banks of mist moving in it
+    foot_y = EDGE(xs) + 250
+    hz = np.clip(1 - np.abs(ys - foot_y) / np.where(ys < foot_y, 150, 560), 0, 1) ** 1.2 * .8
+    hz = np.where(ys > foot_y, np.maximum(hz, .16), hz) * (low | f)
+    hz = nd.gaussian_filter(hz, 10) * (.85 + .3 * vnoise(W, H, 180, 41, wrap=False))
+    out = out * (1 - hz[..., None]) + np.array([.66, .72, .82], np.float32) * hz[..., None]
+    mist = P.mist_layer(W, H, [((ys > foot_y - 60) & low, (220, 226, 236), .35)], seed=4)
     out = P.over(out, mist)
     sh = P.shafts(W, H, [(300, -100, 80, 1700, .14), (900, -60, 60, 1600, .12), (1500, 0, 70, 1500, .1)])
     out = out + sh[..., None] * np.array([1.0, .9, .7], np.float32)

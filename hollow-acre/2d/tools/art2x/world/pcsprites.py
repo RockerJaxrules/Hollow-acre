@@ -19,6 +19,10 @@ def _rect(x, y, x0, y0, x1, y1):
     return (x >= x0) & (x < x1) & (y >= y0) & (y < y1)
 
 
+def SP_rect(x, y, x0, y0, x1, y1):
+    return (x >= x0) & (x < x1) & (y >= y0) & (y < y1)
+
+
 def finish(S, lit=4):
     S.outline(lit_step=None)
     return S
@@ -78,13 +82,16 @@ def dead_tree(seed, burnt=False, H=300, bone=False):
     x, y = S.grid()
     mat = 'char' if burnt else (shifted_ramp('bone', seed, hue=4, val=.08) if bone else shifted_ramp('bark', seed, hue=4, val=.1))
     N.blob_shadow(S, AX + 18, AY + 1, 56, 12, a=.45)
-    top = 60 + rng.rand() * 70
-    if burnt and rng.rand() < .4:
-        top += 60 + rng.rand() * 50          # snapped off
-    lean = (rng.rand() - .5) * .14
-    tm = N.trunk(S, AX, AY - 2, top, 7 + rng.rand() * 3, 13 + rng.rand() * 4, mat=mat, seed=seed, lean=lean, flare=1.5)
+    top = 40 + rng.rand() * 110
+    if (burnt or bone) and rng.rand() < .4:
+        top += 50 + rng.rand() * 70          # snapped off
+    lean = (rng.rand() - .5) * (.3 if bone else .14)
+    tm = N.trunk(S, AX, AY - 2, top, 5 + rng.rand() * 4, 11 + rng.rand() * 6, mat=mat, seed=seed, lean=lean, flare=1.5)
+    if bone and rng.rand() < .35:            # a second trunk forking from the foot
+        side = -1 if rng.rand() < .5 else 1
+        N.limb(S, [(AX + side * 4, AY - 20), (AX + side * (20 + rng.rand() * 20), AY - 90), (AX + side * (26 + rng.rand() * 30), top + 40 + rng.rand() * 60)], 6, 2, mat=mat)
     N.bark_texture(S, tm, seed=seed + 1)
-    for k in range(3 + rng.randint(4)):
+    for k in range(1 + rng.randint(6)):
         side = -1 if (k + rng.randint(2)) % 2 else 1
         y0 = top + 10 + rng.rand() * (AY - top) * .45
         cx = AX + lean * (AY - y0)
@@ -391,7 +398,7 @@ def lamp(seed=0, lit=False):
     return S, (W, H, 20, 162)
 
 
-def fountain(seed=0):
+def fountain(seed=0, dry=True):
     """the square's fountain, long dry: a round stone basin with a skin of rainwater, a broken figure on a column"""
     W, H = 300, 260
     S = Sprite(W, H)
@@ -402,9 +409,18 @@ def fountain(seed=0):
     inner = ellipse(x, y, cx, cy - 12, 112, 42)
     S.put(outer & (y > cy - 10), 'stone', np.where(x < cx - 80, 3, 2))
     S.put(rimtop, 'stone', np.where((y < cy - 40) | (x < cx - 100), 4, 3))
-    S.put(inner, 'water', 2)
-    S.put(inner & (y < cy - 36), 'water', 1)
-    S.put(inner & (hash2((x // 4).astype(int), (y // 3).astype(int), 7) > .86), 'moss', 3)
+    if dry:      # long dry: a cracked stone floor, drifts of dead leaves, one puddle of rain in its lowest corner
+        S.put(inner, 'stone', np.where(y < cy - 34, 1, 2))
+        S.put(inner & (np.abs(((x - cx) * .7 + (y - cy) * 2) % 37) < 1.2), 'stone', 0)
+        lv = inner & (hash2((x // 3).astype(int), (y // 2).astype(int), 7) > .8) & (y > cy - 30)
+        S.put(lv & ((x // 3) % 3 == 0), 'pumpkin', 2)
+        S.put(lv & ((x // 3) % 3 == 1), 'straw', 3)
+        S.put(lv & ((x // 3) % 3 == 2), 'cloth', 3)
+        S.put(ellipse(x, y, cx + 50, cy - 6, 22, 7) & inner, 'water', 2)
+    else:
+        S.put(inner, 'water', 2)
+        S.put(inner & (y < cy - 36), 'water', 1)
+    S.put(inner & (hash2((x // 4).astype(int), (y // 3).astype(int), 7) > .9), 'moss', 3)
     col = _rect(x, y, cx - 16, 70, cx + 16, cy - 20)
     S.put(col, 'stone', np.where(x < cx - 8, 4, np.where(x > cx + 8, 2, 3)))
     S.put(_rect(x, y, cx - 24, 62, cx + 24, 76), 'stone', 4)
@@ -542,25 +558,85 @@ def rabbit(seed=0):
     return S, (W, H, 26, 40)
 
 
-def deer(seed=0):
-    W, H = 140, 150
+def deer(seed=0, pose='stand', flip=False):
+    """a deer, three poses (standing alert, grazing with its head down, walking), each from its own seed: its size and coat
+    tone vary. Seen from the side; never flipped by mirroring the light: a deer facing right is drawn facing right"""
+    rng = np.random.RandomState(seed)
+    W, H = 150, 150
     S = Sprite(W, H)
     x, y = S.grid()
-    body = ellipse(x, y, 74, 70, 40, 20)
-    S.put(body, 'deer', np.where(y < 62, 4, np.where(y > 80, 2, 3)))
-    neck = poly(x, y, [(36, 66), (30, 30), (44, 28), (52, 62)])
-    S.put(neck, 'deer', 3)
-    S.put(ellipse(x, y, 34, 26, 12, 9), 'deer', 4)
-    S.put(poly(x, y, [(24, 28), (12, 34), (24, 34)]), 'deer', 2)
-    S.put(ellipse(x, y, 40, 16, 4, 7), 'deer', 2)
-    for lx in (48, 58, 92, 102):
-        S.put(_rect(x, y, lx, 84, lx + 5, 138), 'deer', 2 if lx in (58, 102) else 3)
-        S.put(_rect(x, y, lx, 134, lx + 5, 140), 'iron', 1)
-    S.put(ellipse(x, y, 112, 66, 6, 6), 'paper', 5)
-    S.px(28, 24, 'iron', 0)
+    if flip:
+        x = W - x
+    k = .92 + .16 * rng.rand()
+    mat = shifted_ramp('deer', seed, hue=6, val=.1)
+    body = poly(x, y, [(42, 64), (70, 58), (104, 60), (118, 68), (116, 84), (104, 92), (74, 92), (48, 92), (36, 80)])
+    S.put(body, mat, np.where(y < 66, 4, np.where(y > 84, 2, 3)))
+    S.put(body & (y > 86), 'paper', 3)                              # the pale belly
+    if pose == 'graze':
+        S.put(poly(x, y, [(38, 70), (52, 66), (40, 104), (30, 116), (22, 110), (30, 96)]), mat, 3)
+        S.put(poly(x, y, [(22, 106), (32, 108), (28, 126), (18, 128), (14, 120)]), mat, 4)    # the head, muzzle to the grass
+        S.put(ellipse(x, y, 36, 104, 3, 6) | ellipse(x, y, 30, 100, 3, 6), mat, 2)          # ears
+        S.px(int(W - 25 if flip else 25), 112, 'iron', 0)
+        legs = [(46, 0), (58, 0)]
+    else:
+        lift = -6 if pose == 'alert' else 0
+        S.put(poly(x, y, [(40, 72), (34, 40 + lift), (46, 34 + lift), (58, 68)]), mat, 3)    # the neck, thick at the chest
+        S.put(ellipse(x, y, 38, 34 + lift, 10, 8), mat, 4)                                   # the skull
+        S.put(poly(x, y, [(32, 30 + lift), (14, 36 + lift), (16, 42 + lift), (34, 42 + lift)]), mat, 4)   # the muzzle
+        S.put(ellipse(x, y, 15, 38 + lift, 2, 2), 'iron', 0)                                 # the nose
+        S.put(poly(x, y, [(42, 28 + lift), (50, 14 + lift), (52, 26 + lift)]) | poly(x, y, [(36, 26 + lift), (40, 12 + lift), (44, 24 + lift)]), mat, 2)
+        S.px(int(W - 30 if flip else 30), int(32 + lift), 'iron', 0)
+        legs = [(44, 0), (56, 0)]
+    for i, (lx, _) in enumerate(legs):                                     # forelegs: straight, a knee, a slim cannon
+        dx = (5 if i else -5) if pose == 'walk' else 0
+        S.put(poly(x, y, [(lx - 2, 86), (lx + 7, 86), (lx + 5, 112), (lx + 4 + dx, 136), (lx + 1 + dx, 136), (lx, 112)]), mat, 2 if i else 3)
+        S.put(SP_rect(x, y, lx + dx, 134, lx + 5 + dx, 140), 'iron', 1)
+    for i, hx_ in enumerate((96, 106)):                                  # hind legs: a wide thigh, the hock bent back
+        dx = (-5 if i else 5) if pose == 'walk' else 0
+        S.put(poly(x, y, [(hx_ - 6, 78), (hx_ + 10, 78), (hx_ + 8, 100), (hx_ + 6, 112), (hx_ + 2 + dx, 136), (hx_ - 1 + dx, 136), (hx_ + 1, 112), (hx_ - 4, 96)]), mat, 2 if i else 3)
+        S.put(SP_rect(x, y, hx_ - 1 + dx, 134, hx_ + 4 + dx, 140), 'iron', 1)
+    S.put(ellipse(x, y, 118, 68, 5, 6), 'paper', 5)              # the white tail
     S.outline(lit_step=None)
-    S.under.append((soft_ellipse(150, 30, 82, 14, 52, 8, a=.4), -4, 126))
-    return S, (W, H, 74, 138)
+    S.under.append((soft_ellipse(160, 30, 84, 14, 52, 8, a=.4), -6, 126))
+    return S, (W, H, 76, 138)
+
+
+def heron(seed=0, pose='stand'):
+    """a grey heron standing in the shallows: long legs, a body like a tilted teardrop, the neck folded in an S, a dagger
+    beak, the black crest and the dark wing edge"""
+    W, H = 110, 200
+    S = Sprite(W, H)
+    x, y = S.grid()
+    S.put(poly(x, y, [(40, 92), (66, 82), (92, 104), (88, 124), (60, 132), (42, 116)]), 'heron', np.where(y < 100, 4, 3))   # body
+    S.put(poly(x, y, [(56, 96), (94, 108), (100, 132), (80, 128)]), 'heron', 2)                                             # the wing
+    S.put(poly(x, y, [(84, 120), (104, 136), (98, 140), (80, 128)]), 'feather', 2)                                         # its dark edge
+    neck = poly(x, y, [(46, 96), (34, 76), (44, 58), (40, 44), (48, 40), (54, 58), (44, 76), (54, 92)])
+    S.put(neck, 'heron', 5)
+    S.put(ellipse(x, y, 44, 38, 8, 6), 'heron', 5)
+    S.put(poly(x, y, [(38, 36), (6, 42), (38, 41)]), 'straw', 3)                                                            # the beak
+    S.put(poly(x, y, [(46, 34), (66, 30), (50, 38)]), 'feather', 1)                                                         # the crest
+    S.px(40, 37, 'iron', 0)
+    S.put(SP_rect(x, y, 56, 130, 59, 190) | SP_rect(x, y, 66, 130, 69, 188), 'straw', 1)
+    S.outline(lit_step=None)
+    return S, (W, H, 62, 190)
+
+
+def watcher(seed=0, h=260):
+    """something standing in the treeline: a tall thin dark shape, too still, half hidden; two pale points for eyes.
+    It is not the Hollow (that is on its post): it is whatever stands where you are not looking"""
+    rng = np.random.RandomState(seed)
+    W = 70
+    S = Sprite(W, h + 10)
+    x, y = S.grid()
+    lean = (rng.rand() - .5) * .06
+    xx = x - (h - y) * lean
+    body = poly(xx, y, [(30, 40), (40, 40), (44, 120), (42, h), (28, h), (26, 120)])
+    S.put(body, 'feather', 1)
+    S.put(ellipse(xx, y, 35, 26, 11, 15), 'feather', 1)
+    S.put(poly(xx, y, [(27, 44), (31, 46), (25, 150), (21, 150)]) | poly(xx, y, [(39, 46), (43, 44), (49, 154), (45, 154)]), 'feather', 0)   # arms hanging too long
+    S.outline(lit_step=None)
+    S.eyes = [(30 + int(-26 * lean), 24), (40 + int(-26 * lean), 24)]
+    return S, (W, h + 10, 35, h + 2)
 
 
 def frog(seed=0):
@@ -575,7 +651,7 @@ def frog(seed=0):
     return S, (W, H, 15, 20)
 
 
-def heron(seed=0):
+def _heron_old(seed=0):
     W, H = 90, 160
     S = Sprite(W, H)
     x, y = S.grid()
@@ -614,3 +690,31 @@ def sign(seed=0):
     S.put(_rect(x, y, 22, 61, 84, 66) & (((x - 22) // 6 % 3) != 2), 'paper', 3)
     S.outline(lit_step=None)
     return S, (W, H, 55, 112)
+
+
+def log(seed=0, L=None):
+    """a fallen log lying across the view: bark in rough vertical plates lit on top, a pale cut end with rings, moss on
+    the top, a broken stub of a branch; its own length and girth"""
+    rng = np.random.RandomState(seed)
+    L = L or int(120 + rng.rand() * 120)
+    r = int(14 + rng.rand() * 8)
+    W, H = L + 30, 2 * r + 20
+    S = Sprite(W, H)
+    x, y = S.grid()
+    cy = H - r - 8
+    body = (np.abs(y - cy) <= r) & (x > 8) & (x < L + 8)
+    v = (y - cy) / r
+    st = np.where(v < -.55, 4, np.where(v < .1, 3, np.where(v < .6, 2, 1)))
+    plates = (((x + (hash2(np.floor(y / 5).astype(int), np.zeros_like(y, dtype=int), seed) * 9)) % 11) < 1.4)
+    st = np.where(plates & (v > -.6), np.maximum(st - 1, 1), st)
+    bark = shifted_ramp('bark', seed, hue=5, val=.1)
+    S.put(body, bark, st)
+    end = ((x - L - 8) / (r * .45)) ** 2 + ((y - cy) / r) ** 2 <= 1
+    S.put(end, 'wood', np.where(np.hypot((x - L - 8) / .45, y - cy) % 6 < 1.5, 3, 4))
+    moss = body & (v < -.4) & (hash2((x // 4).astype(int), (y // 3).astype(int), seed + 1) > .45) & (x > 20 + rng.rand() * 40) & (x < L * .7)
+    S.put(moss, 'moss', 4)
+    bx = int(20 + rng.rand() * (L - 60))
+    S.put(poly(x, y, [(bx, cy - r + 2), (bx + 8, cy - r - 12), (bx + 14, cy - r - 10), (bx + 10, cy - r + 2)]), bark, 3)
+    S.outline(lit_step=None)
+    S.under.append((soft_ellipse(W + 10, 30, W / 2 + 8, 14, L * .55, 9, a=.45), -5, H - 22))
+    return S, (W, H, W // 2, H - 6)

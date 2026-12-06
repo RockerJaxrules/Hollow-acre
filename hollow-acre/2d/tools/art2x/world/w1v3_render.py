@@ -438,7 +438,7 @@ def canopy(w, pts, img, illus=0, size=1.0):
     Y = np.array([p[1] for p in P])
     K = [p[2] for p in P]
     hs = hash2((X * 10).astype(np.int64), (Y * 10).astype(np.int64), 530)
-    rbase = np.array([{'pine': .82, 'bush': .62, 'birch': .95, 'birchgold': .95, 'willow': 1.25}.get(k, 1.12) for k in K])
+    rbase = np.array([{'pine': .82, 'bush': .62, 'birch': .62, 'birchgold': .66, 'willow': 1.25}.get(k, 1.12) for k in K])
     Rad = rbase * s * size * (.85 + .4 * hs)
     blobs = []            # (tree, cx, cy, rx, ry)
     for j, (ox, oy, rr) in enumerate([(0, -1.05, 1.0), (-.42, -.8, .72), (.44, -.86, .7)]):
@@ -642,7 +642,11 @@ def render3(scale, box=(0, 0, W3.W, W3.H), trees=True, overview=True):
     paint_passes(w)
     allpts = w.tree_points()
     if overview:
+        before = w.img.copy()
         canopy(w, allpts, w.img, illus=3.4, size=1.9)
+        # the land's faces show through the crowns that overhang them, so the rim reads as a wall of rock, not a wreath
+        fc = w.face & (w.level >= 1)
+        w.img[fc] = before[fc]
     p = R.Painter(w)
     if overview:
         p.LMS = LANDMARKS
