@@ -2606,3 +2606,15 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [S0 r2, critic] Far things lose contrast, not detail alone: far crop rows run together into furrows (never brickwork), haze lies in banks (never a flat tint), and no two far houses are alike (12.1). In the dark, keep a faint silhouette and a few dying lights, never pure black.
 - [HOUSEKEEPING, coordinator, Dec 6] art2x/judge/ is no longer tracked (GitHub Pages publishes the branch's whole tree and has a 1 GB site limit). Never commit under it. Build judge folders locally and keep each round lean (5 MB or under): optimise the PNGs, no duplicate GIF and PNG copies, old/new sheets as crops. When a sample locks, copy 2-4 key sheets (3 MB or under) with its brief and check.txt into art2x/locked/<name>/ and commit that as the record. Halve a big plate by taking every second pixel (NEAREST), not LANCZOS: smoothing adds colours and makes the PNG larger.
 
+### S0 round 3 (Dec 6: r2 locked the hours 6, light 6, backdrop 6, story fog 7; weather and particles 5.5)
+
+- [S0 r3, critic] Water must be ONE material at every hour. Reflect the sky's clouds as long, thin, horizontal bands (3-6 px tall, soft-stepped ends), never big round hard-edged lobes: lobes read as flagstones, a quilt, camouflage or a mosaic depending on the grade. Give the water a broken pale waterline and a few glints at EVERY hour, 3 a.m. and the flash included. (Stardew's lesson: one quiet reflection that reads as water everywhere.)
+- [S0 r3, critic] A reflection reads as IN water when it rises out of the waterline (fading in at the feet), is broken by uneven thin ripples, is nudged row by row, and has the water's own marks (waterline, glints, rings) round it. Close the silhouette's gaps first: a flipped hem's rags read as a crown.
+- [S0 r3, critic] Breath is a soft, cool, pale puff about three times the size you think, in front of the mouth, swelling and fading. A small warm elongated puff at the jaw reads as a cigarette.
+- [S0 r3, critic] "Lit things are warmed" (STANDARD 9) also holds on grass: warm amber-neutral light on part-greyed green. A cool, luminance-only light reads as mint.
+- [S0 r3, critic] Size particles for 1x: a leaf must be 5-7 px on screen whichever way it turns (length 8-11, width at least 3 when edge-on), or it is a fleck.
+- [S0 r3, critic] Smoke is one column: overlap every puff with the next and vary the gaps in time, or it reads as a string of beads.
+- [S0 r3, critic] Frost on a roof is patchy: thick in the shade, thin on the sunned planes, thawed round the chimney. An even silvering reads as zinc.
+- [S0 r3, critic] Any lift applied to a sprite's mask (moonlight on crowns) must use its OPAQUE pixels. A soft shadow baked into the sprite's image takes the lift too, and the shadows come out lighter than the ground (inverted).
+- [S0 r3, coordinator] Lean judge folders: build the full renders in the scratchpad and pack the round as cropped old/new sheets and cropped GIFs (world/s0_pack.py). S0 r3 is 2.5 MB against r2's 34.
+

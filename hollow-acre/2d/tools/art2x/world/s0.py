@@ -32,7 +32,7 @@ import a0
 
 W, H = 1280, 720
 TILE = 64
-OUT = os.path.join(HERE, '..', 'judge', 'sky_s0_r2')
+OUT = os.path.join(HERE, '..', 'judge', 'sky_s0_r3')
 
 # ---------------------------------------------------------------- the stage's layout (art px)
 HOUSE = (330, 404)                 # the farmhouse's foot
@@ -248,15 +248,19 @@ class Stage:
         for e in extra:
             items.append(e)
         self.boxes = {}
+        opq = np.zeros((H, W), bool)
         self.items_last = sorted(items, key=lambda t: t[0])
         for (sy, x, y, im, name) in self.items_last:
             r = paste(im, x, y)
             if r:
                 crop, cx0, cy0 = r
-                a_ = np.asarray(crop)[..., 3] > 0
+                al_ = np.asarray(crop)[..., 3]
+                a_ = al_ > 0
                 occ[cy0:cy0 + a_.shape[0], cx0:cx0 + a_.shape[1]] |= a_
+                opq[cy0:cy0 + a_.shape[0], cx0:cx0 + a_.shape[1]] |= al_ >= 250
                 self.boxes.setdefault(name, []).append((cx0, cy0, crop.width, crop.height))
         self.occ = occ
+        self.opq = opq
         return np.asarray(base.convert('RGB')).astype(np.float32) / 255
 
 
@@ -308,7 +312,7 @@ SKY = {'dawn': ((238, 176, 150), (150, 170, 206), (250, 214, 196)),
        'rain': ((138, 148, 160), (96, 108, 124), (160, 166, 174)),
        'drizzle': ((170, 178, 188), (124, 136, 152), (196, 200, 206)),
        'frost': ((236, 214, 206), (150, 176, 214), (246, 236, 232)),
-       '3am': ((96, 108, 98), (58, 68, 60), (34, 40, 36))}
+       '3am': ((78, 88, 80), (40, 48, 42), (96, 106, 96))}
 SKY_K = {'dawn': .42, 'day': .36, 'golden': .5, 'dusk': .46, 'night': .5, 'storm': .4, 'rain': .4, 'drizzle': .4, '3am': .42, 'frost': .4}
 
 
@@ -430,17 +434,17 @@ def light_pass(st, base, mode, lamp=1.0, wins=True, player=True, extra_lamps=(),
     grass = ((st.g.L == 0) | (st.g.L == 1)) & ~st.occ
     # lamp light on grass (STANDARD 12.4): the grass's own green half greyed under it, the light a warm neutral, so a pool
     # reads as dim warm-olive grass, never chartreuse or neon green, however many lamps overlap
-    Lg = Lm * .5 + (lum(Lm)[..., None] * np.array([.9, 1.0, 1.06], np.float32)) * .62
+    Lg = Lm * .5 + (lum(Lm)[..., None] * np.array([1.0, .95, .86], np.float32)) * .6
     bare = ((st.g.L == 2) | (st.g.L == 3)) & ~st.occ
     Lb = Lm * .72 + lum(Lm)[..., None] * .2
     Lm = np.where(grass[..., None], Lg, np.where(bare[..., None], Lb, Lm))
-    bg_ = np.where(grass[..., None], base * .66 + lum(base)[..., None] * np.array([.95, 1.0, 1.05], np.float32) * .34, base)
+    bg_ = np.where(grass[..., None], base * .58 + lum(base)[..., None] * np.array([.95, 1.0, 1.05], np.float32) * .42, base)
     out = bg_ * Lm + moon(base, **(moon_kw or {}))
     # the crowns under the moon: their tops catch it a step (the woods read as trees, never a black band)
     crowns = np.zeros((H, W), bool)
     for (bx, by, bw, bh) in st.boxes.get('tree', []):
         crowns[by:by + int(bh * .72), bx:bx + bw] = True
-    crowns &= st.occ
+    crowns &= st.opq                                   # the crowns only: never the soft shadow ovals under them
     out = np.where(crowns[..., None], out + moon(base, **(moon_kw or {})) * 1.4 + base * np.array([.05, .06, .1], np.float32), out)
     em = (card.em | getattr(st, 'em_extra', False))[..., None]
     if lamp >= .99:
@@ -451,25 +455,62 @@ def light_pass(st, base, mode, lamp=1.0, wins=True, player=True, extra_lamps=(),
 
 
 # ---------------------------------------------------------------- the sky, where the camera sees it: in the pond
+BANDS = {'dawn': 9, 'day': 9, 'golden': 10, 'dusk': 8, 'rain': 6, 'storm': 7, 'drizzle': 6, 'frost': 8, 'night': 4, '3am': 4,
+         'flash': 13}
+
+
+def cloud_bands(mode, t=0.0, seed=3):
+    """the clouds as the still water mirrors them: LONG, THIN, HORIZONTAL bands, 3-6 px tall, each its own length,
+    thickness and place, their ends soft-stepped (a row narrower, then a 1 px tail); they drift east one whole lap of
+    the pond a loop. Returns (cover 0..1, top-row mask) over the frame"""
+    rng = np.random.RandomState(seed + {'dawn': 1, 'day': 2, 'golden': 3, 'dusk': 4, 'rain': 5, 'storm': 6, 'drizzle': 7,
+                                        'frost': 8, 'night': 9, '3am': 10, 'flash': 6}[mode])
+    cov = np.zeros((H, W), np.float32)
+    top = np.zeros((H, W), bool)
+    xa, xb = POND[0] - POND[2] - 60, POND[0] + POND[2] + 60
+    span = xb - xa
+    nb = BANDS[mode]
+    order = rng.permutation(nb)
+    for i in range(nb):
+        # each band on its own row (stratified, jittered): bands never stack into a lobe
+        y = int(POND[1] - POND[3] + 8 + (order[i] + .5) * (POND[3] * 2 - 16) / nb + (rng.rand() - .5) * 3)
+        L = int(40 + rng.rand() * 140)
+        th = int(rng.randint(3, 7)) + (2 if mode == 'flash' else 0)
+        a_ = .55 + .4 * rng.rand()
+        x0 = xa + rng.rand() * span + t * span                       # one lap a loop: the loop closes
+        tail1, tail2 = int(4 + rng.rand() * 8), int(3 + rng.rand() * 6)
+        for d in range(-tail1 - tail2, L + tail1 + tail2):
+            X = int(xa + ((x0 + d - xa) % span))
+            if not (0 <= X < W):
+                continue
+            if 0 <= d < L:
+                h_, al = th, a_
+            elif -tail1 <= d < 0 or L <= d < L + tail1:
+                h_, al = max(1, th - 2), a_ * .8
+            else:
+                h_, al = 1, a_ * .55
+            y0_ = y - h_ // 2
+            for r in range(h_):
+                Y = y0_ + r
+                if 0 <= Y < H:
+                    cov[Y, X] = max(cov[Y, X], al)
+                    if r == 0:
+                        top[Y, X] = True
+    return cov, top
+
+
 def sky_field(mode, t=0.0, seed=3):
-    """the sky reflected: a gradient from the horizon (the pond's far edge) to the zenith (its near edge), and clouds as
-    stepped shapes in three tones (never a blur) drifting east; at night the moon and a few stars; at 3 a.m. none"""
+    """the sky reflected: a gradient from the horizon (the pond's far edge) to the zenith (its near edge), and the clouds as
+    long thin horizontal bands (cloud_bands), their top row lit; at night the moon and a few stars"""
     hor, zen, cl = (np.array(c, np.float32) / 255 for c in SKY[mode])
     ys, xs = grid()
     y0, y1 = POND[1] - POND[3] - 30, POND[1] + POND[3]
     v = np.clip((ys - y0) / (y1 - y0), 0, 1)[..., None]
     sky = hor * (1 - v) + zen * v
-    if mode in ('dawn', 'day', 'golden', 'dusk', 'rain', 'storm', 'drizzle', 'frost'):
-        cov = {'dawn': .58, 'day': .6, 'golden': .62, 'dusk': .58, 'rain': .3, 'storm': .2, 'drizzle': .35, 'frost': .64}[mode]
-        n = vnoise(W, H, 40, seed, wrap=True) * .78 + vnoise(W, H, 20, seed + 1, wrap=True) * .22
-        sh = int(round(t * W)) % W                          # one whole lap per loop: the clouds' loop closes
-        n = np.roll(n, sh, axis=1)
-        sq = np.roll(np.roll(n, 2, axis=0), 2, axis=1)       # the cloud's shade side, lower right
-        c1 = n > cov
-        c2 = n > cov + .07
-        sky = np.where(c1[..., None], sky * .72 + cl * .28, sky)
-        sky = np.where(c2[..., None], sky * .45 + cl * .55, sky)
-        sky = np.where((c1 & ~(sq > cov + .02))[..., None] & c2[..., None], cl * .5 + zen * .5, sky)
+    cov, top = cloud_bands(mode, t, seed)
+    c_ = cov[..., None]
+    sky = sky * (1 - c_) + cl * c_
+    sky = np.where(top[..., None], sky * .6 + np.minimum(cl * 1.12, 1) * .4, sky)
     if mode == 'night':
         # the moon and a few stars in the water (never a grid: Poisson, two sizes, their own brightness)
         mx, my = POND[0] + 56, POND[1] + 22
@@ -486,9 +527,17 @@ def sky_field(mode, t=0.0, seed=3):
     return sky
 
 
+GLINT = {'night': ((.78, .84, .95), .7, 9, 40), 'golden': ((1.0, .86, .55), .95, 13, -60), 'dawn': ((1.0, .86, .8), .6, 9, 90),
+         'day': ((.95, .97, 1.0), .5, 9, -10), 'dusk': ((.95, .7, .62), .55, 7, -70), 'rain': ((.78, .8, .84), .35, 5, 0),
+         'drizzle': ((.82, .84, .88), .4, 6, 10), 'storm': ((.7, .74, .8), .3, 4, 20), 'frost': ((1.0, .94, .9), .6, 9, 80),
+         '3am': ((.62, .68, .6), .5, 6, 30)}
+WATERLINE = {'night': (.32, .38, .52), '3am': (.42, .48, .42), 'storm': (.5, .54, .6), 'rain': (.62, .66, .72),
+             'dusk': (.82, .62, .6)}
+
+
 def water_pass(st, out, mode, t=0.0, k=None):
-    """the pond and the stream take the sky's colour (a reflection over the water's own dark), the near bank's things
-    reflected; the glints of the sun or moon in lanes of different lengths"""
+    """the pond and the stream take the sky's colour (a reflection over the water's own dark); a broken pale waterline
+    along the far bank and a few glint lanes at EVERY hour (3 a.m. included), so the water reads as water"""
     g = st.g
     wm = (g.L == 4) & ~st.occ
     k = SKY_K.get(mode, .45) if k is None else k
@@ -496,22 +545,28 @@ def water_pass(st, out, mode, t=0.0, k=None):
     depth = np.clip(g.wdist / 30.0, 0, 1)[..., None] if hasattr(g, 'wdist') else 1.0
     refl = out * (1 - k) + sky * k * (.75 + .25 * depth)
     out = np.where(wm[..., None], refl, out)
+    # the waterline: the far bank's edge mirrored as a broken pale line (gaps where reeds and stones break it)
+    wl = wm & ~np.roll(g.L == 4, 1, axis=0)
+    ys, xs = grid()
+    brk = (np.sin(xs * .37 + 1.3) + np.sin(xs * .13)) > -.6
+    wl &= brk
+    wc = np.array(WATERLINE.get(mode, (.82, .86, .9)), np.float32)
+    out = np.where(wl[..., None], out * .35 + wc * .65, out)
+    wl2 = np.roll(wl, 1, axis=0) & wm & (np.sin(xs * .71) > .3)
+    out = np.where(wl2[..., None], out * .7 + wc * .3, out)
     rng = np.random.RandomState(17)
-    if mode in ('night', 'golden', 'dawn', 'day'):
-        # glint lanes under the moon or sun: a few, of different lengths, broken
-        gx = {'night': POND[0] + 40, 'golden': POND[0] - 60, 'dawn': POND[0] + 90, 'day': POND[0] - 10}[mode]
-        col = {'night': (.78, .84, .95), 'golden': (1.0, .86, .55), 'dawn': (1.0, .86, .8), 'day': (.95, .97, 1.0)}[mode]
-        a_ = {'night': .7, 'golden': .95, 'dawn': .6, 'day': .5}[mode]
-        for i in range(9 if mode != 'golden' else 13):
-            yy = int(POND[1] - POND[3] * .7 + i * POND[3] * .17 + rng.randint(-3, 3))
-            ln = int(6 + rng.rand() * 22 * (1 - abs(i - 4) / 6))
-            xx = int(gx + (rng.rand() - .5) * 26 + math.sin(t * 2 * math.pi + i) * 3)
-            for d in range(ln):
-                if rng.rand() < .18:
-                    continue
-                X, Y = xx - ln // 2 + d, yy
-                if 0 <= X < W and 0 <= Y < H and wm[Y, X]:
-                    out[Y, X] = out[Y, X] * (1 - a_) + np.array(col) * a_
+    col, a_, n, off = GLINT.get(mode, ((.9, .92, .95), .5, 7, 0))
+    gx = POND[0] + off
+    for i in range(n):
+        yy = int(POND[1] - POND[3] * .7 + i * POND[3] * 1.4 / max(n, 1) + rng.randint(-3, 3))
+        ln = int(6 + rng.rand() * 22 * (1 - abs(i - n / 2) / (n * .7)))
+        xx = int(gx + (rng.rand() - .5) * 26 + math.sin(t * 2 * math.pi + i) * 3)
+        for d in range(ln):
+            if rng.rand() < .18:
+                continue
+            X, Y = xx - ln // 2 + d, yy
+            if 0 <= X < W and 0 <= Y < H and wm[Y, X]:
+                out[Y, X] = out[Y, X] * (1 - a_) + np.array(col) * a_
     return out
 
 
@@ -622,6 +677,11 @@ def reflect_over(out, st, Sx, anchor, foot):
     a = np.asarray(Image.fromarray(a.astype(np.uint8)).resize((im.width, h0), Image.NEAREST)).astype(np.float32)
     g = np.asarray(Image.fromarray((gm * 255).astype(np.uint8)).resize((im.width, h0), Image.NEAREST)) > 0
     a, g = a[::-1], g[::-1]
+    # in water the hem's rags merge into one soft edge (no crown of spikes): the silhouette closed across the gaps, then
+    # each row's ends shifted a little by the ripple
+    sil = a[..., 3] > 0
+    sil = nd.binary_closing(sil, structure=np.ones((9, 11)), iterations=1) | sil
+    sil = nd.binary_opening(sil, structure=np.ones((3, 3))) | g
     ayq = int(ay * sq)
     x0, y0 = int(foot[0] - ax), int(foot[1] + 2)
     wm = (st.g.L == 4)
@@ -632,21 +692,34 @@ def reflect_over(out, st, Sx, anchor, foot):
         Y = y0 + r
         if not (0 <= Y < H):
             continue
-        brk = (r % 9 == 8)                                      # a thin break of the water's surface
+        brk = (math.sin(r * .9) + math.sin(r * .37 + 1)) > 1.2  # the water's surface breaks it in uneven thin bands
+        sh = int(round(1.6 * math.sin(r * .55) + .8 * math.sin(r * 1.7)))   # each row nudged by the ripple
+        fade = min(1.0, (r + 1) / 14.0)                        # it rises out of the waterline: the feet barely there
         for c in range(a.shape[1]):
-            X = x0 + c
-            if a[rr, c, 3] <= 0 or not (0 <= X < W) or not wm[Y, X]:
+            X = x0 + c + sh
+            if not sil[rr, c] or not (0 <= X < W) or not wm[Y, X]:
                 continue
             if g[rr, c]:
-                col = a[rr, c, :3] / 255 * (.8 if brk else .95)
+                col = a[rr, c, :3] / 255 * (.75 if brk else .95)
                 out[Y, X] = col
                 pts.append((X, Y))
             else:
-                out[Y, X] = out[Y, X] * (.55 if brk else .22) + np.array([.01, .015, .02]) * (.45 if brk else .78)
+                k_ = (.72 if brk else .42)
+                k_ = 1 - (1 - k_) * fade
+                out[Y, X] = out[Y, X] * k_ + np.array([.0, .01, .01]) * (1 - k_)
     if pts:
         cx = float(np.mean([p_[0] for p_ in pts]))
         cy = float(np.mean([p_[1] for p_ in pts]))
         out = out + P.glow_points(H, W, [(cx, cy, (255, 170, 90), .34, 16)])
+    # the water stirs where it stands, though nothing stands there: two faint broken rings round its feet
+    for r_ in (9, 17):
+        for k in range(int(r_ * 6)):
+            an = k / (r_ * 6) * 2 * math.pi
+            if math.sin(an * 3 + r_) < -.3:
+                continue
+            X, Y = int(foot[0] + math.cos(an) * r_), int(foot[1] + 6 + math.sin(an) * r_ * .4)
+            if 0 <= X < W and 0 <= Y < H and wm[Y, X]:
+                out[Y, X] = out[Y, X] * .5 + np.array([.42, .48, .44]) * .5
     return out
 
 
@@ -668,22 +741,34 @@ def disc(out, cx, cy, r, col, a, squash=1.0):
                 out[Y, X] = out[Y, X] * (1 - a) + np.asarray(col, np.float32) * a
 
 
-RAIN = {'drizzle': dict(n=380, L=(6, 10), slant=.14, fall=300, cyc=(1, 2), seed=11, near=.3, a=(.6, .42)),
+RAIN = {'drizzle': dict(n=560, L=(7, 11), slant=.14, fall=300, cyc=(1, 2), seed=11, near=.35, a=(.8, .58)),
         'rain': dict(n=1100, L=(11, 19), slant=.24, fall=420, cyc=(2, 3), seed=12, near=.35, a=(.72, .4)),
         'storm': dict(n=1400, L=(13, 24), slant=.42, fall=460, cyc=(2, 3), seed=13, near=.4, a=(.78, .44))}
 
 
+PUDDLES = [(470, 580, 34, 11), (432, 488, 26, 9), (720, 438, 38, 11), (905, 420, 30, 9), (1130, 416, 44, 12), (300, 452, 32, 10)]
+
+
 def puddles(st):
+    """puddles in the low spots of the path and the yard: each its own flat, lobed shape (an ellipse warped by noise,
+    with a smaller lobe off one end), wider than tall, on bare ground only"""
     if not hasattr(st, '_pud'):
         g = st.g
-        n = vnoise(W, H, 22, 77, wrap=False) * .7 + vnoise(W, H, 7, 78, wrap=False) * .3
-        m = (g.L == 3) & (n > .64) & ~st.occ
-        m = nd.binary_opening(m, iterations=2)
-        lab, k = nd.label(m)
-        for i, sl in enumerate(nd.find_objects(lab)):
+        ys, xs = grid()
+        n = vnoise(W, H, 9, 77, wrap=False) - .5
+        m = np.zeros((H, W), bool)
+        for k, (cx, cy, rx, ry) in enumerate(PUDDLES):
+            m |= ((xs - cx) / rx) ** 2 + ((ys - cy) / ry) ** 2 + n * .5 < 1
+            lx = cx + (rx * .8 if k % 2 else -rx * .8)
+            m |= ((xs - lx) / (rx * .45)) ** 2 + ((ys - cy - ry * .3) / (ry * .7)) ** 2 + n * .5 < 1
+        m &= ((g.L == 2) | (g.L == 3)) & ~st.occ
+        m = nd.binary_opening(m, iterations=1)
+        lab, k_ = nd.label(m)
+        for i, sl in enumerate(nd.find_objects(lab)):              # no crumbs, nothing taller than wide
+            comp = lab == i + 1
             hh, ww = sl[0].stop - sl[0].start, sl[1].stop - sl[1].start
-            if hh > ww * .7:                                  # a puddle lies flat: never a tall slab
-                m[lab == i + 1] = False
+            if comp.sum() < 60 or hh > ww * .7:
+                m[comp] = False
         st._pud = m
     return st._pud
 
@@ -755,11 +840,19 @@ def wet(out, st, base, kind):
     out = np.where(((g.L == 0) & ~st.occ)[..., None], out * k[1], out)
     if kind != 'drizzle':
         pud = puddles(st) & ~st.occ
-        sky = sky_field('rain', 0.0)
-        out = np.where(pud[..., None], out * .3 + sky * .08, out)               # DARK water
-        far = pud & ~np.roll(pud, 1, axis=0)                                     # only the far edge takes the sky
-        far |= np.roll(far, 1, axis=0) & pud & (vnoise(W, H, 4, 79, wrap=False) > .45)
-        out = np.where(far[..., None], out * .4 + np.array([.6, .64, .7], np.float32) * .6, out)
+        ys, xs = grid()
+        out = np.where(pud[..., None], out * .3 + np.array([.05, .06, .08], np.float32), out)      # DARK water
+        # each puddle mirrors: the grey sky in a pale band across its far part, and the far bank's edge as a lit line
+        far = pud & ~np.roll(pud, 1, axis=0) & ((np.sin(xs * .5) + np.sin(xs * .19)) > -.5)   # broken, never a stone's rim
+        out = np.where(far[..., None], out * .5 + np.array([.62, .66, .72], np.float32) * .5, out)
+        band = np.zeros((H, W), bool)
+        for (cx, cy, rx, ry) in PUDDLES:                 # the grey sky mirrored: a wide pale band across its far half
+            band |= (np.abs(ys - (cy - ry * .2)) < 1.6) & (np.abs(xs - cx - rx * .1) < rx * .7)
+            band |= (np.abs(ys - (cy + ry * .25)) < .6) & (np.abs(xs - cx + rx * .2) < rx * .35)
+        band &= pud & ~far
+        out = np.where(band[..., None], out * .4 + np.array([.46, .5, .56], np.float32) * .6, out)
+        near = pud & ~np.roll(pud, -1, axis=0)                                   # the near lip a step darker
+        out = np.where(near[..., None], out * .7, out)
     return out
 
 
@@ -786,9 +879,12 @@ def weather_frame(stages, kind, t=0.0, recs=None):
             fl = np.clip((base * .3 + L_ * .7) ** 1.3 * np.array([1.55, 1.65, 1.95], np.float32), 0, 1)   # cold, hard: the darks stay dark
             out = out * (1 - flash) + fl * flash
             wm_ = (st.g.L == 4) & ~st.occ                    # the water mirrors the lit sky: the brightest surface
-            cl_ = np.roll(vnoise(W, H, 40, 5, wrap=True), int(t * W), axis=1)
-            skyf = np.where((cl_ > .55)[..., None], np.array([.5, .54, .66], np.float32), np.array([.88, .92, 1.0], np.float32))
-            skyf = np.where(((cl_ > .5) & (cl_ <= .55))[..., None], np.array([.7, .74, .86], np.float32), skyf)
+            covf, topf = cloud_bands('flash', t)
+            ys_, xs_ = grid()
+            vv = np.clip((ys_ - (POND[1] - POND[3])) / (POND[3] * 2), 0, 1)[..., None]
+            lit_sky = np.array([.92, .95, 1.0], np.float32) * (1 - vv) + np.array([.66, .72, .86], np.float32) * vv
+            skyf = lit_sky * (1 - covf[..., None]) + np.array([.4, .44, .56], np.float32) * covf[..., None]
+            skyf = np.where(topf[..., None], np.array([.95, .97, 1.0], np.float32), skyf)
             out = np.where(wm_[..., None], out * (1 - flash) + skyf * flash, out)
             if flash > .5:
                 out = bolt_in_pond(out, st, t)
@@ -852,7 +948,7 @@ def fog_alpha(t, seed=3, speed=260, thick=.62, low=None):
     if low is not None:
         al = al * (.55 + .45 * low)
     if not hasattr(fog_alpha, 'wisp'):
-        fog_alpha.wisp = vnoise(W, H, 12, seed + 40, wrap=False)
+        fog_alpha.wisp = nd.gaussian_filter(vnoise(W, H, 16, seed + 40, wrap=False), 4)   # soft wisps: never a grid of squares
     return np.clip(al * (.82 + .36 * fog_alpha.wisp), 0, 1)          # wisps at a bank's edge, never a hard contour
 
 
@@ -913,11 +1009,11 @@ def leaf_img(ramp, L, ang, tumble):
     |tumble| as it turns over; the upper face lit (its top-left half a step lighter), the underside a step darker; a dark
     edge"""
     R = [np.array([int(c[i:i + 2], 16) for i in (1, 3, 5)], np.float32) / 255 for c in ramp]
-    n = 13
+    n = 17
     a = np.zeros((n, n, 4), np.float32)
     c = n / 2
     ca, sa = math.cos(ang), math.sin(ang)
-    w = max(1.8, L * .8 * abs(tumble))
+    w = max(3.0, L * .7 * abs(tumble))
     face_up = tumble >= 0
     inside = np.zeros((n, n), bool)
     for yy in range(n):
@@ -955,7 +1051,7 @@ def leaves(out, st, t, n=46, mode='fall', seed=3, recs=None):
     for i in range(n):
         cyc = int(rng.randint(1, 3))
         ph = rng.rand()
-        L = int(rng.choice([5, 6, 6, 7]))
+        L = int(rng.choice([8, 9, 10, 11]))
         ramp = LEAF_RAMPS[rng.randint(len(LEAF_RAMPS))]
         spin = int(rng.choice([-2, -1, 1, 2]))
         flip = int(rng.choice([1, 2, 3]))
@@ -979,7 +1075,7 @@ def leaves(out, st, t, n=46, mode='fall', seed=3, recs=None):
             ang = a0_ + 2 * math.pi * spin * f * 2
             tumble = math.cos(2 * math.pi * flip * f * 2 + i)
         im = leaf_img(ramp, L, ang, tumble)
-        X0, Y0 = int(fx_) - 6, int(fy) - 6
+        X0, Y0 = int(fx_) - 8, int(fy) - 8
         if mode == 'fall' and f <= .8:                      # its shadow on the ground, under where it will land
             disc(out, X0 + 8, sy + drop + 3, 2.2, (0, 0, 0), .14)
         for yy in range(im.shape[0]):
@@ -1008,10 +1104,13 @@ def frost(out, st, base):
     stroke = grass & (((gi[..., 0] == 88) & (gi[..., 1] == 112)) | ((gi[..., 0] == 70) & (gi[..., 1] == 96)) |
                       ((gi[..., 0] == 70) & (gi[..., 1] == 92)) | ((gi[..., 0] == 86) & (gi[..., 1] == 112)))
     tip = stroke & ~np.roll(stroke, 1, axis=0) & ~nd.binary_dilation(st.occ, iterations=2)   # never along an edge
-    keep = np.asarray(rng.rand(H, W) < .55)
+    keep = np.asarray(rng.rand(H, W) < .7)
     tip &= keep
-    b = (.78 + .2 * rng.rand(H, W)).astype(np.float32)[..., None]
-    out = np.where(tip[..., None], out * .25 + np.array([.86, .9, .95], np.float32) * .75 * b, out)
+    b = (.86 + .14 * rng.rand(H, W)).astype(np.float32)[..., None]
+    rime = np.array([.9, .94, .98], np.float32)
+    out = np.where(tip[..., None], out * .12 + rime * .88 * b, out)                   # a step brighter than r2
+    under = np.roll(tip, 1, axis=0) & stroke & (rng.rand(H, W) < .5)             # the blade's next pixel half rimed
+    out = np.where(under[..., None], out * .55 + rime * .45, out)
     # the tufts: a few of each tuft's blade tips, never the whole tuft
     for (Stt, tx, ty) in st.tufts:
         al = Stt.alpha()
@@ -1023,15 +1122,23 @@ def frost(out, st, base):
                 out[y_, x_] = out[y_, x_] * .3 + np.array([.86, .9, .95]) * .7 * (.8 + .2 * rng.rand())
     # the field's ridges: the lit tops of the furrows, sparsely
     soil = field_soil(st)
-    sl = soil & (lum(base) > np.percentile(lum(base)[soil], 70)) & (rng.rand(H, W) < .35) if soil.any() else soil
-    out = np.where(sl[..., None], out * .4 + np.array([.8, .84, .9], np.float32) * .6, out)
+    sl = soil & (lum(base) > np.percentile(lum(base)[soil], 68)) & (rng.rand(H, W) < .45) if soil.any() else soil
+    out = np.where(sl[..., None], out * .22 + np.array([.86, .9, .95], np.float32) * .78, out)
     # the roof silvered, its courses still reading, bare over the warm chimney
     k = st.house[2]
     chim = stages()['night'].card.chim[0][:2]
     warm = np.hypot(xs - chim[0], (ys - chim[1] - 30) / .55) < 52
     edge_ = st.occ & ~nd.binary_erosion(st.occ, iterations=2)          # the roof's outline stays dark: no white eave line
-    roof = st.roof & ~warm & ~edge_
-    out = np.where(roof[..., None], out * .62 + np.array([.74, .78, .84], np.float32) * .38, out)
+    # the roof's frost is PATCHY, never even zinc: thick in its shade (the darker planes and the courses' undersides),
+    # thin on the sunned planes, thawed in a ragged ring round the warm chimney and in a few bare patches
+    L0r = lum(base)
+    shade_r = np.clip((np.percentile(L0r[st.roof], 60) - L0r) * 8, 0, 1) if st.roof.any() else L0r * 0
+    pn = vnoise(W, H, 14, 33, wrap=False) * .65 + vnoise(W, H, 5, 34, wrap=False) * .35
+    thaw = np.hypot(xs - chim[0], (ys - chim[1] - 30) / .55) < (46 + 22 * pn)
+    amt = np.clip(.3 + .5 * shade_r + .22 * (pn - .5), 0, .85) * ~thaw
+    amt = np.round(amt * 4) / 4                                          # stepped: patches with edges, not a gradient
+    roof = st.roof & ~edge_
+    out = np.where(roof[..., None], out * (1 - amt[..., None]) + np.array([.82, .86, .92], np.float32) * amt[..., None], out)
     # ice: a thin pale skin a few px in from the bank, broken, with cracks; no outline
     wm = g.L == 4
     d = nd.distance_transform_edt(wm)
@@ -1050,7 +1157,7 @@ def field_soil(st):
 
 
 # ---------------------------------------------------------------- smoke, embers, breath, mist
-def puffs_layer(out, x0, y0, t, n=9, seed=0, wind=1.0, col_lit=(.82, .8, .8), col_mid=(.66, .65, .67), col_sh=(.5, .5, .54),
+def puffs_layer(out, x0, y0, t, n=13, seed=0, wind=1.0, col_lit=(.82, .8, .8), col_mid=(.66, .65, .67), col_sh=(.5, .5, .54),
                 alpha=.85, recs=None):
     """chimney smoke in the W0 style (solid shapes, never a blur), moving: a new puff leaves the chimney every 1/n of the
     loop, close enough to overlap the last. Each puff is LUMPY (a main lobe and two or three smaller ones of its own sizes
@@ -1060,13 +1167,15 @@ def puffs_layer(out, x0, y0, t, n=9, seed=0, wind=1.0, col_lit=(.82, .8, .8), co
     params = []
     for _ in range(n):
         lobes = [(0.0, 0.0, 1.0)] + [((rng.rand() - .5) * 1.3, (rng.rand() - .6) * 1.0, .45 + rng.rand() * .35) for _ in range(2 + rng.randint(2))]
-        params.append((rng.rand() * 2 * math.pi, .85 + rng.rand() * .3, lobes))
-    order = sorted(range(n), key=lambda i: -((t + i / n) % 1.0))           # the oldest (highest) first, the new over them
+        params.append((rng.rand() * 2 * math.pi, .85 + rng.rand() * .3, lobes, (rng.rand() - .5) * .5 / n))
+    # each puff leaves at its own time (an uneven gap), big enough to merge with the next: one column, never beads
+    order = sorted(range(n), key=lambda i: -((t + i / n + params[i][3]) % 1.0))
     for i in order:
-        f = ((t + i / n) % 1.0)
-        wob, sz, lobes = params[i]
-        r = (4 + 18 * f ** .9) * sz
+        wob, sz, lobes, jit = params[i]
+        f = ((t + i / n + jit) % 1.0)
+        r = (6 + 20 * f ** .85) * sz
         cx = x0 + (14 + 56 * wind) * f ** 1.4 + 9 * math.sin(f * 4.2 + 1.0) * f + 3 * math.sin(wob + f * 6)
+        cx += (rng.rand() - .5) * 0                    # (the path stays one curve; the jitter is in time and size)
         cy = y0 - 150 * f / (.6 + .4 * wind) - 2
         a = alpha * (1 - f) ** 1.1
         for (lx, ly, lr) in lobes:
@@ -1118,22 +1227,26 @@ def embers(out, x0, y0, t, n=14, seed=0, rise=90, spread=10, recs=None, sizes=(1
 
 
 def breath(out, mx, my, t, d=1, warm=0.0, seed=0, recs=None):
-    """breath on a cold night: a small puff out of the mouth every breath (twice a loop), drifting up and away and
-    thinning; two or three round lobes of its own size each time; lit warm on its lower side by the lantern"""
+    """breath on a cold night: a soft, cool, pale puff out in front of the mouth at each breath (twice a loop, a pause
+    between): two or three overlapping round lobes that SWELL (from 3 to about 11 px across each) as they drift out and up,
+    and fade; each lobe a soft core with a fainter rim (never a hard disc, never a stick); a faint warm cast from the
+    lantern on its underside"""
     rng = np.random.RandomState(seed)
+    cool = np.array([.84, .9, .97])
     for b in range(2):
-        f = (t * 2 + b * .5 - .5 * b) % 1.0 if False else ((t + b * .5) % 1.0)
-        if f > .42:
+        f = (t + b * .5) % 1.0
+        if f > .4:
             continue                                    # the pause between breaths
-        q = f / .42
+        q = f / .4
         lobes = 2 + (b % 2)
         for l in range(lobes):
-            r = 1.6 + q * (3.5 + l) + rng.rand() * .6
-            cx = mx + d * (3 + q * 10 + l * 3)
-            cy = my - q * 8 - l * 1.5
-            a = .62 * (1 - q) ** 1.3
-            col = np.array([.88, .9, .94]) * (1 - warm) + np.array([1.0, .86, .7]) * warm
-            disc(out, cx, cy, r, col, a)
+            r = 2.2 + q * (6.5 + 1.5 * l) + rng.rand() * .8
+            cx = mx + d * (4 + q * 16 + l * 4.5)
+            cy = my + 2 - q * 10 - l * 2.5
+            a = .5 * (1 - q) ** 1.2 * (1 if l == 0 else .8)
+            col = cool * (1 - warm * .25) + np.array([1.0, .9, .78]) * warm * .25
+            disc(out, cx, cy, r, col * .97, a * .45)                 # the soft rim
+            disc(out, cx - .6, cy - .6, r * .7, col, a * .8)         # the core
             if recs is not None:
                 recs.append((b, l, r, cx, cy, a))
     return out
@@ -1445,7 +1558,7 @@ def make_all(out):
     a = grade(b_, 'frost')
     a = water_pass(day, a, 'frost', 0)
     a = frost(a, day, b_)
-    a = breath(a, PLAYER_DAY[0] + 16, PLAYER_DAY[1] - 46, .1, d=1, seed=1)
+    a = breath(a, PLAYER_DAY[0] + 17, PLAYER_DAY[1] - 54, .1, d=1, seed=1)
     label(to_img(a), 'THE FIRST FROST (October): rime on the grass tips and the tufts, the roof white but bare over the warm chimney, ice at the pond\'s edge, breath').save(os.path.join(out, 'weather_frost.png'))
     R['frost'] = a
     # the story's fog: it hides the Hollow (rule 7), and when it thins, it is nearer
@@ -1630,7 +1743,7 @@ def make_all(out):
         rr = []
         a = night_a.copy()
         px_, py_ = night.player_at
-        a = breath(a, px_ + 16, py_ - 46, k / NF, d=1, warm=.35, seed=1, recs=rr)
+        a = breath(a, px_ + 17, py_ - 54, k / NF, d=1, warm=.35, seed=1, recs=rr)
         bf.append(crop(a, (px_ - 60, py_ - 140, px_ + 60, py_ - 20)))
         brecs.append(rr)
     save_gif(bf, os.path.join(out, 'fx_breath.gif'), k=3, ms=110)
@@ -1957,6 +2070,9 @@ def checks(R, out):
     hsv_ = np.array([colorsys.rgb_to_hsv(*c) for c in sub[::7]])
     hn_, sn_ = np.median(hsv_[:, 0]) * 360, np.median(hsv_[:, 1])
     hb_ = R['harvest']['grass_hsv']
+    warm_n = float(np.median(sub[:, 0] / np.maximum(sub[:, 2], 1e-3)))
+    lines.append(f"{ok(sn_ < .42 and hn_ < 75 and warm_n > 1.25 and hb_[1] < .42 and hb_[0] < 75)} the lamps' light on the grass is WARMED (STANDARD 9), amber-neutral: "
+                 f"never mint (hue under 75: night {hn_:.0f}, Harvest Night {hb_[0]:.0f}), never chartreuse (saturation under .42: {sn_:.2f}, {hb_[1]:.2f}), red over blue x{warm_n:.2f}")
     lines.append(f"{ok((hn_ >= 92 or sn_ < .42) and (hb_[0] >= 92 or hb_[1] < .42))} the lamps' light on the grass is never chartreuse or neon (STANDARD 12.4): "
                  f"the lit grass at night hue {hn_:.0f} deg, saturation {sn_:.2f}; inside the Harvest Night ring hue {hb_[0]:.0f}, saturation {hb_[1]:.2f} (chartreuse: under 90 deg and over .42)")
     tr = np.zeros((H, W), bool)
@@ -2109,6 +2225,64 @@ def checks(R, out):
     hg = R['hglow']
     lines.append(f"{ok(hg['mask'].sum() > 100)} the Hollow's glow layer: {int(hg['mask'].sum())} px of carved face on its own layer (PIPELINE 11), drawn over the night grade, "
                  f"hidden by the fog")
+    # ---- r3: the water, breath, leaves, puddles, smoke, frost, drizzle, the tree shadows at night
+    shapes = []
+    for m in ('dawn', 'day', 'golden', 'dusk', 'storm', 'flash'):
+        cov, top = cloud_bands(m, .3)
+        xa, xb = max(0, POND[0] - POND[2] - 60), POND[0] + POND[2] + 60
+        lab, n_ = nd.label(cov > 0)
+        for sl in nd.find_objects(lab):
+            if sl[1].start <= xa + 1 or sl[1].stop >= xb - 1:
+                continue                         # a band cut where it wraps round the pond's span: measured whole elsewhere
+            shapes.append((sl[0].stop - sl[0].start, sl[1].stop - sl[1].start))
+    maxh = max(h_ for h_, w_ in shapes)
+    minr = min(w_ / max(h_, 1) for h_, w_ in shapes)
+    lines.append(f"{ok(maxh <= 8 and minr >= 5)} the clouds in the water are long thin horizontal bands, never lobes: {len(shapes)} bands, at most {maxh} px tall "
+                 f"(3-6, the flash's up to 8), each at least {minr:.0f}x as long as it is tall")
+    wl_ok = []
+    wmask = (day.g.L == 4) & ~day.occ
+    for m in TIMES:
+        a_ = pl[m]
+        Lw = lum(a_)[wmask]
+        bright = int((Lw > np.median(Lw) + .07).sum())
+        wl_ok.append((m, bright))
+    lines.append(f"{ok(all(b_ > 60 for m, b_ in wl_ok))} the pond reads as water at EVERY hour, 3 a.m. included: a broken pale waterline and glints "
+                 f"(" + ', '.join(f'{m} {b_} px' for m, b_ in wl_ok) + ")")
+    br_ = R['breath']
+    rmax = max(r[2] for fr_ in br_ for r in fr_)
+    lines.append(f"{ok(rmax >= 8)} breath is a soft puff about three times r2's: its lobes swell to {rmax:.1f} px radius (r2: about 5), cool pale (never a tan stick)")
+    lr = R['leaves']
+    lsz = sorted({r[1] for fr_ in lr for r in fr_})
+    lines.append(f"{ok(min(lsz) >= 8)} leaves are 5-7+ px at 1x: lengths {lsz} px, at least 3 px wide however they turn")
+    pud = puddles(day)
+    lab, npud = nd.label(pud)
+    areas = nd.sum(pud, lab, range(1, npud + 1)) if npud else []
+    rf = R['rain']['still']
+    lines.append(f"{ok(npud >= 4 and min(areas) >= 60)} puddles have shape: {npud} lobed puddles of {int(min(areas))}-{int(max(areas))} px, a broken lit far edge and the sky in a band")
+    sm = R['smoke'][4]
+    sm = sorted(sm, key=lambda r: -r[3])
+    ov = sum(1 for a_, b_ in zip(sm, sm[1:]) if math.hypot(a_[2] - b_[2], a_[3] - b_[3]) < (a_[1] + b_[1]) * .9)
+    lines.append(f"{ok(ov >= len(sm) - 2)} the smoke is one column: {ov} of {len(sm) - 1} neighbouring puffs overlap (never a string of beads)")
+    fr = R['frost']
+    roof = day.roof
+    lr_ = lum(fr)[roof]
+    lines.append(f"{ok(float(lr_.std()) > .07)} the roof's frost is patchy (thick in the shade, thawed by the chimney), never even zinc: its lum spread {float(lr_.std()) * 255:.0f}")
+    dd = R['drizzle']['recs'][3]
+    nd_ = sum(1 for r in dd if r[0] == 'drop' and r[3] >= 4)
+    lines.append(f"{ok(nd_ > 380)} the drizzle shows in the still: {nd_} streaks of 4+ px (r2: 288)")
+    # the tree shadows at night: darker than the ground round them (never inverted)
+    sh_ok = []
+    for m in ('night', '3am'):
+        a_ = lum(pl[m])
+        shm = night.occ & ~night.opq
+        trm = np.zeros((H, W), bool)
+        for (bx, by, bw, bh) in night.boxes.get('tree', []):
+            trm[by:by + bh, bx:bx + bw] = True
+        shm &= trm & (np.arange(H)[:, None] < 230)
+        ring = nd.binary_dilation(shm, iterations=4) & ~night.occ
+        sh_ok.append((m, float(a_[shm].mean()), float(a_[ring].mean())))
+    lines.append(f"{ok(all(s_ < r_ for m, s_, r_ in sh_ok))} the tree shadows stay darker than the ground at night: " +
+                 ', '.join(f'{m} shadow {s_ * 255:.1f} against the ground {r_ * 255:.1f}' for m, s_, r_ in sh_ok))
     nf = sum(l.startswith('FAIL') for l in lines)
     lines.append(f'{nf} FAIL, {len(lines) - nf} PASS')
     open(os.path.join(out, 'check.txt'), 'w').write('\n'.join(lines) + '\n')

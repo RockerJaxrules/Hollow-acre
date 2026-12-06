@@ -12,3 +12,7 @@ a0_r2b/              A0, animals and creatures (STANDARD 12.7): the plates, the 
                      levels), TODAY vs NEW
 w1v3_r4_postcards/   W1 v3 round 4, the valley postcards as DIRECTION DRAFTS (not a lock): farm, rim, square, lake;
                      half size (every second art pixel) to stay under 3 MB
+s0/                  S0, sky, weather, light and effects: the parts that LOCKED at r2 (the hours, light, the rim backdrop,
+                     the story fog), rendered with r3's water: the six hours (half size), the light pools, the rim at
+                     every hour (half size), the story fog strip; the r1 and r2 briefs and r3's check.txt
+
