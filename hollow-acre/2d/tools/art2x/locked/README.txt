@@ -22,4 +22,7 @@ u0/                  U0, the UI (locked at r2, 6.5; clearly beats TODAY): the ni
 hair_b1/             P1f hair batch 1 round 2, the six styles that LOCKED (buzz, slick, fringe, pixie, spiky, shaggy): idle S W N E
                      and the axe's wind-up and hit, both bodies, at 1.5x the art; the batch's 1x silhouettes; the r2 brief and check
                      (crop, swept, side part and mohawk went on to round 3); round 3 locked swept, side part and mohawk, and spiky's
-                     back tufts: hair_b1r3_* (idle, the axe's wind-up and hit), the r3 brief and check (check_r3.txt); crop goes on
+                     back tufts: hair_b1r3_* (idle, the axe's wind-up and hit), the r3 brief and check (check_r3.txt); crop went on
+                     to round 4 and LOCKED there (6/10) with its polish (the back square at both corners, the black top a step lighter,
+                     the blonde's dark steps a warm brown, long band strokes): hair_b1_crop_r4_* (idle, the axe's wind-up and hit),
+                     the r4 brief and check (check_r4.txt). All ten batch-1 styles are locked
