@@ -47,6 +47,8 @@ TREE = {   # crown ramps: deep, shade, base, light, highlight (foliage highlight
     'birchgold': [(60, 44, 16), (118, 90, 32), (156, 124, 44), (186, 152, 60), (190, 172, 90)],
     'willow': [(26, 34, 24), (58, 70, 44), (82, 94, 58), (106, 116, 72), (130, 136, 86)],
     'bush': [(26, 22, 14), (58, 54, 26), (84, 76, 34), (108, 98, 44), (128, 116, 56)],
+    'apple': [(30, 18, 16), (70, 50, 30), (96, 72, 38), (122, 96, 48), (146, 118, 62)],
+    'rot': [(26, 10, 10), (64, 24, 18), (92, 38, 24), (116, 58, 30), (134, 78, 40)],
 }
 
 
@@ -121,7 +123,7 @@ class World:
             water |= self.inside(pts)
         # the Fen's black pools, scattered by world position
         fen = self.inside(dict(Wd.DISTRICTS)['fen'])
-        pools = (wnoise(self.X, self.Y, 5, 31) > .66) & fen
+        pools = (wnoise(self.X, self.Y, getattr(self, 'POOL_CELL', 5), 31) > getattr(self, 'POOL_T', .66)) & fen
         water |= pools
         self.water = water
         self.pools = pools
@@ -139,7 +141,7 @@ class World:
             # quiet marks by world position: short strokes one tone off, gathered by a slow field
             f = wnoise(self.X, self.Y, 9, 40 + i)
             g = hash2((self.X * 3).astype(np.int64), (self.Y * 3).astype(np.int64), 41 + i)
-            if self.s < 8:
+            if self.s < 8 and not getattr(self, 'NOSPECK', False):
                 img[m & (g > .86) & (f > .45)] = dark
                 img[m & (g < .06) & (f > .55)] = light
             if k == 'corn':
@@ -182,7 +184,7 @@ class World:
     def cliffs(self):
         """a stone face under every drop (1.2 tiles a level), a lit rim on every top edge, a shadow at every foot"""
         s, L = self.s, self.level
-        fh = max(3, int(round(1.7 * s)))       # a level is a tall drop: the face reads at every scale
+        fh = max(3, int(round(getattr(self, 'FACE', 1.7) * s)))       # a level is a tall drop: the face reads at every scale
         face = np.zeros(L.shape, np.int16)      # rows down the face from its top edge
         up = np.full(L.shape, -9, np.int8)
         for k in range(1, fh * 3 + 1):
@@ -334,11 +336,12 @@ class World:
                     self.img[rail] = np.array((46, 32, 22), np.float32)
         for pts in self.roads.get('rail', []):
             d = seg_dist(self.X, self.Y, pts)
-            bed = d < .7
-            self.img[bed & ~self.water] = np.array((84, 76, 70), np.float32)
+            bw_ = getattr(self, 'RAILW', .7)
+            bed = d < bw_
+            self.img[bed & ~self.water] = np.array(getattr(self, 'RAILC', (84, 76, 70)), np.float32)
             ties = bed & (d < .55) & (np.floor((self.X + self.Y) * 2.4) % 2 == 0)
             self.img[ties] = np.array((70, 48, 34), np.float32)
-            rails = bed & (np.abs(d - .32) < max(.06, .7 / s))
+            rails = bed & (np.abs(d - .32 * bw_ / .7) < max(.06, .7 / s))
             self.img[rails] = np.array((40, 40, 46), np.float32)
             on_face = bed & self.face & ~self.water
             self.img[on_face] = self.img[on_face] * (.92 - .16 * self.face_rel[on_face])[:, None]
@@ -422,7 +425,7 @@ def tree_icon(kind, scale, seed):
     m = np.zeros((Ht, Wt), bool)
     st = np.zeros((Ht, Wt), np.int8)
     hue = .92 + .16 * rng.rand()
-    if kind == 'dead':
+    if kind in ('dead', 'burnt'):
         trunk = (np.abs(xx - cx) < max(.6, r * .14)) & (yy > base - r * 2.6) & (yy <= base)
         m |= trunk
         for k in range(4):
@@ -435,6 +438,8 @@ def tree_icon(kind, scale, seed):
         st[m] = 2
         st[m & (xx < cx)] = 3
         ramp = [(28, 20, 18), (58, 44, 36), (84, 66, 52), (108, 88, 70), (130, 110, 88)]
+        if kind == 'burnt':
+            ramp = [(12, 10, 10), (26, 22, 22), (40, 34, 32), (58, 50, 46), (74, 64, 58)]
     elif kind == 'pine':
         tiers = 3 + rng.randint(2)
         top = base - r * (2.9 + .5 * rng.rand())
@@ -476,8 +481,11 @@ def tree_icon(kind, scale, seed):
     R = np.array(ramp, np.float32) * hue
     out = np.zeros((Ht, Wt, 4), np.uint8)
     rgb = R[np.clip(st, 0, 4)]
-    if kind not in ('dead', 'pine'):
+    if kind not in ('dead', 'burnt', 'pine'):
         rgb[trunk] = tc[np.clip(st[trunk] + (xx[trunk] < cx).astype(np.int8), 0, 3)]
+    if kind == 'apple':      # the orchard gone feral: a few red apples left in the crown, some gone brown
+        fr = m & ~trunk & (rng.rand(*m.shape) < .05) & (st >= 2)
+        rgb[fr] = np.where((rng.rand(int(fr.sum())) < .7)[:, None], np.array((176, 40, 30), np.float32), np.array((112, 60, 30), np.float32))
     # the outline: the silhouette's edge in the deepest step
     e = m & ~nd.binary_erosion(m)
     rgb[e] = np.array(OUT, np.float32) * .8 + R[0] * .2
@@ -997,7 +1005,7 @@ class Painter:
 
     def extra(self, k, bx, by, bw, bd, sd):
         """the special things: towers, the steeple, the mill wheel, the chimneys, the hollow tree, the lookout..."""
-        s = self.w.s
+        s = self.w.s * getattr(self, 'LMS', {}).get(k, 1)     # landmarks may be drawn larger on an overview
         rng = np.random.RandomState(sd)
 
         def draw(cells, x, y, ax, ay, sort=None):

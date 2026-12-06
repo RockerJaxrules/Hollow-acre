@@ -2410,3 +2410,16 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [W1 v2] Burnt ground in one flat grey reads as a concrete slab. Put soot where the fire sat longest, green coming back in drifts, and foundations round the standing chimneys.
 - [W1 v2] Map labels collide. Place the banners first, then the tags; each tries a few nearby spots and is dropped only when none is free. Keep the legend off the places (here, on the unwalked parchment).
 - [W1 v2 process] Read the story's own words for a place before naming or moving it. The festivals are held on "the square". The Lantern Float is "along the north shore, either side of the dock".
+
+## The valley, third design (W1 v3, Dec 6: v2 rejected by the owner; v3 pending the critic and the owner)
+
+- [OWNER, Dec 6, verbatim, on W1 v2] "I think it doesn't really capture the uniqueness, aliveness, terrain and vast open world need and beauty as Sun Haven." What it taught:
+  - [W1 v3] Show beauty in the game's own view first. A schematic overview at 4 px a pace was judged as the world's look and lost. Lead with postcards at the real 2x scale in the approved style: one or two screens of each set piece. Then the overview.
+  - [W1 v3] Shrinking the world to avoid empty runs makes it feel small. Keep it vast (at least today's footprint) and fill it by density of interest: something on every screen, small things in clusters, a landmark at each road's end.
+  - [W1 v3] Districts that differ only by ground colour don't read as unique. The reference's own areas share one season's palette (hue histograms only 0.07-0.23 apart) and differ by structures and silhouettes. Give every district one signature silhouette AND its own hue key.
+- [W1 v3] A top-down camera has no skyline. A desktop screen holds 20 x 11 paces (a phone 12 x 26), so "A can see B" means both on one screen. Check sightlines by data. A far sightline is a camera move (a scripted pull-back to a painted wide shot) or a sound, never a wish.
+- [W1 v3] A cliff face drawn as courses of rectangular blocks reads as a brick wall. Natural rock is facets: a Voronoi of seeds stretched tall, each facet a plane turned to or from the light, its lit top edge, dark cracks only on the shaded side. Add broken ledges, moss on the upper facets, a ragged grass lip, boulders at the foot.
+- [W1 v3] Thin 1 px corn leaves in dense rows read as hatching (a carpet of lines). At 2x a plant is chunky: a 4 px stalk lit on its left, leaves 3 px thick with a lit top edge and a dark underside, rows far enough apart for the soil to show. Run the wind as long soft bands of light over the tops.
+- [W1 v3] A rival object stacked on a figure's silhouette steals it. The scarecrow's coat was striped like a cardboard tube. Hang it: sleeves along the crossbar, a ragged hem, straw at the cuffs, a cord belt.
+- [W1 v3] A lake's far shore must be shore, not the frame's diagonal cut. Shape every body of water by its own outline, and keep wind glints rare and in lanes (dense glints read as static).
+- [W1 v3] An illustrated overview's woods should be big crowns drawn as a canopy (one per few paces, lit, outlined, overlapping front over back), not every tree. Keep the crowns off the roads and the rail, so the ways read through the woods.
