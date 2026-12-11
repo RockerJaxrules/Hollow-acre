@@ -343,8 +343,9 @@ def waist_fixed(F):
     tor = part(F, 'torso')[0]; Y = F.PYl if F.side else PY
     remat(tor, [(Y >= WAIST + F.dy, 'c2_bot')])
 
-def shorts_dress(F):
-    shorts_legs(F, SHORT_INSEAM); waist_fixed(F)
+SHORTS_INSEAM = 7.4   # the normal-length shorts (the wardrobe's 'shorts'): about four fifths down the thigh (9.4), above the knee
+def shorts_dress(F, inseam=SHORT_INSEAM):
+    shorts_legs(F, inseam); waist_fixed(F)
     tor = part(F, 'torso')[0]; Y = F.PYl if F.side else PY; dy = F.dy
     # the waistband: two rows a step darker under the waist, its fly on the front
     addpat(tor, np.where(tor.mask & (Y >= WAIST + dy) & (Y < WAIST + dy + 1.6), -1, 0))
@@ -690,6 +691,7 @@ GARMENTS = {
     'lowcut_cl': dict(slot='top', label='Low-cut top, cleavage on', outfit=lowcut_outfit, dress=lambda F: lowcut_dress(F, True), mats=('c2_top',), keys=('top_phase0',)),
     'miniskirt': dict(slot='bottom', label='Mini skirt', outfit=skirt_outfit, dress=skirt_dress, mats=('c2_bot',), keys=('pants',)),
     'shortshorts': dict(slot='bottom', label='Short shorts', outfit=shorts_outfit, dress=shorts_dress, mats=('c2_bot',), keys=('pants',)),
+    'shorts': dict(slot='bottom', label='Shorts', outfit=shorts_outfit, dress=lambda F: shorts_dress(F, SHORTS_INSEAM), mats=('c2_bot',), keys=('pants',)),
     'scarf': dict(slot='neck', label='Scarf', outfit=scarf_outfit, dress=scarf_dress, mats=('c2_acc', 'c2_acc2'), keys=('acc', 'acc2')),
 }
 GARMENTS['shoes'] = dict(slot='shoes', label='Shoes (stand-in, not judged)', outfit=lambda b: dict(shoes='c2_shoe', sole='c2_shoe2', bare=False),
@@ -1088,20 +1090,21 @@ def preview(out, gids=None, frames=(('idle', 0), ('walk', 2), ('run', 1), ('axe'
 # ---------------------------------------------------------------- the style sample: run, layers, looks
 RUN = os.environ.get('CLOTHES_RUN') or os.path.join(HERE, 'judge', '_c2run')   # (cache and staged layers: local, gitignored)
 JUDGE = os.path.join(HERE, 'judge', 'pl2_p1g_clothes_s1')
-SAMPLE = ['hoodie', 'crop', 'lowcut', 'lowcut_cl', 'miniskirt', 'shortshorts', 'scarf', 'shoes']
+SAMPLE = ['hoodie', 'crop', 'lowcut', 'lowcut_cl', 'miniskirt', 'shortshorts', 'shorts', 'scarf', 'shoes']
 SAMPLE_HATS = ['cowboy']
 BODIES = ('f', 'm')
 HAIR = {'f': 'pixie', 'm': 'short'}   # locked batch-1 styles (installed in spr/hd), worn by the looks
 # the first-pick colours each new item is shown in (its wardrobe entry's def), chosen by value first (LESSONS: a top two steps
 # under the skin it borders; never the hair's value where they touch)
 DEF = {'hoodie': {'top_phase0': '#2e3a52', 'top2': '#d8ccb0'}, 'crop': {'top_phase0': '#3c5a36'}, 'lowcut': {'top_phase0': '#6e2434'},
-       'lowcut_cl': {'top_phase0': '#6e2434'}, 'miniskirt': {'pants': '#3e1c34'}, 'shortshorts': {'pants': '#363c22'},
+       'lowcut_cl': {'top_phase0': '#6e2434'}, 'miniskirt': {'pants': '#3e1c34'}, 'shortshorts': {'pants': '#363c22'}, 'shorts': {'pants': '#30364a'},
        'scarf': {'acc': '#6a2222', 'acc2': '#d8ccb0'}, 'shoes': {'shoes': '#4a3020', 'shoes2': '#2a1c14'},
        'cowboy': {'hatColor': '#3a2416', 'hat2': '#d8ccb0'}}
 # each piece's look: the pieces worn with it (the critic judges the piece; the rest is context)
 LOOKS = {'hoodie': {'f': ['shortshorts'], 'm': ['shortshorts']}, 'crop': {'f': ['miniskirt'], 'm': ['shortshorts']},
          'lowcut': {'f': ['miniskirt'], 'm': ['shortshorts']}, 'lowcut_cl': {'f': ['miniskirt'], 'm': ['shortshorts']},
          'miniskirt': {'f': ['crop'], 'm': ['lowcut']}, 'shortshorts': {'f': ['lowcut'], 'm': ['hoodie']},
+         'shorts': {'f': ['crop'], 'm': ['hoodie']},
          'scarf': {'f': ['crop', 'miniskirt'], 'm': ['hoodie', 'shortshorts']},
          'cowboy': {'f': ['crop', 'miniskirt'], 'm': ['hoodie', 'shortshorts']}}
 WD_ORDER = {'base': 10, 'shoes': 20, 'bottom': 30, 'top': 40, 'hair': 65, 'neck': 70, 'hat': 80}   # wardrobe378.js WD_Z
@@ -1725,7 +1728,7 @@ def strip_1x(pieces=None):
     for r_, row in enumerate(rows): im.alpha_composite(row, (0, 16 + r_ * 106))
     return im
 
-TODAY = {'hoodie': 'pl_top_hoodie', 'miniskirt': 'pl_bottom_skirt', 'shortshorts': 'pl_bottom_shorts', 'cowboy': 'pl_hat_cowboy', 'scarf': 'pl_acc_scarf'}
+TODAY = {'hoodie': 'pl_top_hoodie', 'miniskirt': 'pl_bottom_skirt', 'shortshorts': 'pl_bottom_shorts', 'shorts': 'pl_bottom_shorts', 'cowboy': 'pl_hat_cowboy', 'scarf': 'pl_acc_scarf'}
 ROW1 = {'idle': {'N': 8, 'W': 9, 'S': 10, 'E': 11}, 'walk': {'N': 0, 'W': 1, 'S': 2, 'E': 3}}
 def today_frame(name, b, c, fac, i):
     D = os.path.join(pl2x.D2, 'spr', 'lpc', 'pl'); out = Image.new('RGBA', (48, 64), (0, 0, 0, 0))

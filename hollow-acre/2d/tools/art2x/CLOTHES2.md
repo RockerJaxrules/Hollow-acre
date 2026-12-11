@@ -252,3 +252,23 @@ items, in the coordinator's order, and what was done (judge folder judge/pl2_p1g
 the night plate a mid value sits right on the skin's value (the moonlight darkens warm skin to about cloth's mid); pick each
 first colour by testing it on the night plate (`nightpick`: the night check with a candidate), not by eye. With the tool split
 in, a garment may stand past the body's outline; what it adds must still yield to a tool the rig draws in front of the torso.
+
+## Installed behind ?hd=1 (Dec 11, after round 2's 6.0: the style approved for the rollout)
+
+- **Sheets** (spr/hd, indexed by hd_index): `pl2_top_hoodie`, `pl2_top_crop`, `pl2_top_lowcut`, `pl2_top_lowcut_cl`,
+  `pl2_bottom_miniskirt`, `pl2_bottom_shortshorts`, `pl2_bottom_shorts` (the normal-length shorts: the short shorts' cut with
+  `SHORTS_INSEAM` 7.4, four fifths down the 9.4 px thigh), `pl2_acc_scarf`; each body, every group. `clothes2.py layers` stages
+  them in judge/_c2run/layers; they were copied in only after the checks passed (judge/pl2_p1g_install/check.txt, 141 PASS).
+  The cowboy hat is not installed (5.5, see the hat rule).
+- **Engine** (`src/clothes2.js`, in build_release.py's LATE369 after pl2.js; it returns at once without ?hd=1):
+  - the new wardrobe items, pushed onto `WARDROBE_ART` (so `wdArt` keeps them): `crop`, `lowcut`, `lowcut_cl` (tops),
+    `miniskirt`, `shortshorts` (bottoms), with the first picks as their `def`; the normal shorts' `def` becomes `#30364a`
+    (their old two-tone default fell under the night gap);
+  - today's path has no art of the new items, so each new layer name points at the nearest of today's sheets (every body and
+    tool): the tank top for the crop and the low-cut tops, the skirt for the mini, the shorts for the short shorts. It draws only
+    while the v2 sheets load or where a look can't be drawn from v2;
+  - the maker: the Top grid leaves the cleavage option out (`notag: 'clv'`), and a "Low-cut neckline" row under it, shown only
+    while a low-cut top is worn, offers the plain and the cleavage versions (the toggle);
+  - no per-clip hide lists: every layer is drawn whole in every frame.
+- **Shoes.** A look is drawn from v2 only when every layer it wears has v2 art, and every look wears shoes, which are not
+  redrawn yet. Until they are, the clothed v2 player shows with `?hd=1&pl2=1` (v2, the layers without art left out: barefoot).

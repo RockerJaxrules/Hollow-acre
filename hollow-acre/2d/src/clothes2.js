@@ -1,0 +1,29 @@
+/* ================= P1g clothes on the player sheet v2 (tools/art2x/CLOTHES2.md), only with ?hd=1. The new wardrobe items, which exist
+   only as v2 art (spr/hd/pl2_<layer>[_<group>]_<m|f>, drawn by pl2.js): the crop top, the low-cut top and its cleavage option, the
+   mini skirt and the short shorts; and the normal shorts' first pick, redrawn with them. The maker offers them in Tops and Bottoms;
+   on the Tops tab a "Low-cut neckline" row toggles the cleavage (the option is its own layer, pl2_top_lowcut_cl). Today's path
+   has no art of the new items, so while their v2 sheets load (or wherever a look can't be drawn from v2) the nearest of today's
+   pieces stands in for each: the tank top, the skirt, the shorts. Without ?hd=1 none of this runs and the wardrobe and the maker
+   are exactly as they were. ================= */
+(function(){if(typeof HD==='undefined'||!HD.on||typeof wdAdd!=='function')return;
+  // today's stand-ins: every sheet of the stand-in (each body, each tool) under the new layer's name
+  const STAND={pl_top_crop:'pl_top_tank',pl_top_lowcut:'pl_top_tank',pl_top_lowcut_cl:'pl_top_tank',pl_bottom_miniskirt:'pl_bottom_skirt',pl_bottom_shortshorts:'pl_bottom_shorts'};
+  for(const n in STAND){const s=STAND[n];for(const k of Object.keys(SPR))if((k===s||k.startsWith(s+'_'))&&!SPR[n+k.slice(s.length)])SPR[n+k.slice(s.length)]=SPR[k];}
+  // the items, first picks as judged (CLOTHES2.md: each chosen on the night plate). The cleavage option is tagged 'clv', so the Top
+  // grid shows the plain low-cut top only; both show in the neckline row
+  const A=window.WARDROBE_ART=(window.WARDROBE_ART||[]);
+  A.push({id:'crop',cat:'top',label:'Crop top',slots:['top'],v:'body',tags:['summer'],def:{top:'#3c5a36'}},
+    {id:'lowcut',cat:'top',label:'Low-cut top',slots:['top'],v:'body',tags:['summer','lowcut'],def:{top:'#6e2434'}},
+    {id:'lowcut_cl',cat:'top',label:'Low-cut cleavage',slots:['top'],v:'body',tags:['summer','lowcut','clv'],def:{top:'#6e2434'}},
+    {id:'miniskirt',cat:'bottom',label:'Mini skirt',slots:['bottom'],v:'body',tags:['skirt','summer'],def:{bottom:'#3e1c34'}},
+    {id:'shortshorts',cat:'bottom',label:'Short shorts',slots:['bottom'],v:'body',tags:['summer'],def:{bottom:'#363c22'}});
+  // the normal shorts' first pick: their v2 art is drawn in one colour (its old two-tone default fell under the night plate's gap)
+  for(const r of A)if(r&&r.id==='shorts'&&r.cat==='bottom')r.def=Object.assign({},r.def,{bottom:'#30364a'});
+  if(typeof wdArt==='function')wdArt();
+  // the maker: the Top grid leaves the cleavage option out; a neckline row under it toggles it while a low-cut top is worn
+  if(typeof WDU_TABS!=='undefined'){const T=WDU_TABS.find(t=>t[0]==='tops');
+    if(T){const top=T[2].find(s=>s.pos==='top');if(top&&!top.notag)top.notag='clv';
+      if(!T[2].some(s=>s.tag==='lowcut'))T[2].splice(T[2].indexOf(top)+1,0,{pos:'top',tag:'lowcut',t:'Low-cut neckline',cols:[],when:'lowcut'});}}
+  // (the neckline row is empty, so not drawn, unless a low-cut top is worn)
+  if(typeof wduItems==='function'){const wi=wduItems;wduItems=sec=>{if(sec&&sec.when==='lowcut'){const t=S.look&&S.look.w&&S.look.w.it.top;if(t!=='lowcut'&&t!=='lowcut_cl')return [];}return wi(sec);};}
+})();
