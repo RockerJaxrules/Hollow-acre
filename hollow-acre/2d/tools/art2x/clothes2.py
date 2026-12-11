@@ -695,8 +695,53 @@ GARMENTS = {
     'shorts': dict(slot='bottom', label='Shorts', outfit=shorts_outfit, dress=lambda F: shorts_dress(F, SHORTS_INSEAM), mats=('c2_bot',), keys=('pants',)),
     'scarf': dict(slot='neck', label='Scarf', outfit=scarf_outfit, dress=scarf_dress, mats=('c2_acc', 'c2_acc2'), keys=('acc', 'acc2')),
 }
-GARMENTS['shoes'] = dict(slot='shoes', label='Shoes (stand-in, not judged)', outfit=lambda b: dict(shoes='c2_shoe', sole='c2_shoe2', bare=False),
-                         dress=lambda F: None, mats=('c2_shoe', 'c2_shoe2'), keys=('shoes', 'shoes2'))
+# ---- the shoes (rollout batch 1): today's four kinds on the base's bare feet, every facing and clip. The rig's own shoe (style2x:
+# the foot's pose, heel strike, push-off, the planted foot on its ground point) in the shoe's colour, a sole, a lit top; boots carry
+# the shoe up the shin (the leg's own outline: a boot hugs it) to a rim
+SHOE_KINDS = {'shoes': dict(label='Shoes', sole='deep'),
+              'wellies': dict(label='Wellies', sole='deep', shaft=0.22),                 # (rubber, to a hand under the knee)
+              'sneakers': dict(label='Sneakers', sole='shoes2'),                         # (a pale sole and a lit lace line)
+              'ridingboots': dict(label='Riding boots', sole='deep', shaft=0.12, cuff=True)}   # (to under the knee, a turned cuff)
+def bottom_rows(m, n):
+    return m & ~shift(m, 0, -n)
+
+def shoe_dress(kind):
+    k = SHOE_KINDS[kind]
+    def f(F):
+        for p in F.parts:
+            if not p.name.startswith('shoe'): continue
+            m = p.mask; pat = np.zeros((H, W), int); sole = bottom_rows(m, 2)
+            if k['sole'] == 'deep': pat[sole] = -2   # (the sole, the leather's deep step)
+            pat[lit_top(m) & ~sole] = 1                # (the lit instep: on sneakers the lace line)
+            addpat(p, pat)
+        if 'shaft' not in k: return
+        for p, h0, k0, a0, w in legs_of(F):
+            s_, L1 = leg_s(h0, k0, a0); top = L1 + k['shaft'] * math.dist(k0, a0)
+            shaft = p.mask & (s_ > top); band = shaft & (s_ <= top + 1.8)
+            remat(p, [(shaft, 'c2_shoe')] + ([(band, 'c2_shoe2')] if k.get('cuff') else []))
+            p.pattern = np.where(shaft, np.where(band, 1, 0), 0 if p.pattern is None else p.pattern)   # (the rim lit; the shin's own skin marks gone)
+    return f
+
+for _k, _v in SHOE_KINDS.items():
+    GARMENTS[_k] = dict(slot='shoes', label=_v['label'], outfit=(lambda sole: (lambda b: dict(shoes='c2_shoe', sole=sole, bare=False)))('c2_shoe2' if _v['sole'] == 'shoes2' else 'c2_shoe'),
+                        dress=shoe_dress(_k), mats=('c2_shoe', 'c2_shoe2'), keys=('shoes', 'shoes2'))
+SHOES = list(SHOE_KINDS)
+def shoe_plant(gid, b, plant=None):
+    """(frames, [faults]): each frame's lowest opaque row with the shoes on against the bare base's"""
+    n, bad = 0, []
+    for c in ('idle', 'walk', 'run', 'sit'):
+        for fac in FACINGS:
+            for i in range(pl2x.CLIPS[c]['n']):
+                A = base_of(b, c, fac, i)['A'][:FH]; L = layer_of(gid, b, c, fac, i)
+                if plant == (c, fac, i): L = shift(L, 0, -2)
+                low = lambda a: int(np.nonzero(a[..., 3].any(1))[0].max())
+                d = low(L) - low(A); n += 1   # (the shoe's own lowest row against the bare foot's)
+                if d not in (0, 1): bad.append(f'{c} {fac}{i}: {d:+d} px')
+    return n, bad
+
+def shod(pieces):
+    """a look's pieces with shoes on (the plain shoes, unless one of the shoe kinds is the piece)"""
+    return list(pieces) + ([] if any(g in SHOE_KINDS for g in pieces) else ['shoes'])
 HATS = {'cowboy': dict(slot='hat', label='Cowboy hat', parts=cowboy_parts, keys=('hatColor', 'hat2'))}
 
 def outfit_name(gid, b):
@@ -1157,13 +1202,15 @@ HAIR = {'f': 'pixie', 'm': 'short'}   # locked batch-1 styles (installed in spr/
 # under the skin it borders; never the hair's value where they touch)
 DEF = {'hoodie': {'top_phase0': '#2e3a52', 'top2': '#d8ccb0'}, 'crop': {'top_phase0': '#3c5a36'}, 'lowcut': {'top_phase0': '#6e2434'},
        'lowcut_cl': {'top_phase0': '#6e2434'}, 'miniskirt': {'pants': '#3e1c34'}, 'shortshorts': {'pants': '#363c22'}, 'shorts': {'pants': '#30364a'},
-       'scarf': {'acc': '#6a2222', 'acc2': '#d8ccb0'}, 'shoes': {'shoes': '#4a3020', 'shoes2': '#2a1c14'},
+       'scarf': {'acc': '#6a2222', 'acc2': '#d8ccb0'}, 'shoes': {'shoes': '#2e1e14'}, 'wellies': {'shoes': '#1a2a1c'},
+       'sneakers': {'shoes': '#3a1e24', 'shoes2': '#c8bca0'}, 'ridingboots': {'shoes': '#2a2220', 'shoes2': '#8a6a4a'},
        'cowboy': {'hatColor': '#3a2416', 'hat2': '#d8ccb0'}}
 # each piece's look: the pieces worn with it (the critic judges the piece; the rest is context)
 LOOKS = {'hoodie': {'f': ['shortshorts'], 'm': ['shortshorts']}, 'crop': {'f': ['miniskirt'], 'm': ['shortshorts']},
          'lowcut': {'f': ['miniskirt'], 'm': ['shortshorts']}, 'lowcut_cl': {'f': ['miniskirt'], 'm': ['shortshorts']},
          'miniskirt': {'f': ['crop'], 'm': ['lowcut']}, 'shortshorts': {'f': ['lowcut'], 'm': ['hoodie']},
          'shorts': {'f': ['crop'], 'm': ['hoodie']},
+         **{k: {'f': ['crop', 'miniskirt'], 'm': ['hoodie', 'shortshorts']} for k in ('shoes', 'wellies', 'sneakers', 'ridingboots')},
          'scarf': {'f': ['crop', 'miniskirt'], 'm': ['hoodie', 'shortshorts']},
          'cowboy': {'f': ['crop', 'miniskirt'], 'm': ['hoodie', 'shortshorts']}}
 WD_ORDER = {'base': 10, 'shoes': 20, 'bottom': 30, 'top': 40, 'hair': 65, 'neck': 70, 'hat': 80}   # wardrobe378.js WD_Z
@@ -1635,6 +1682,8 @@ def selftests():
         tm = base_of(b, 'axe', 'W', 3)['tool'][:FH]
         n = int((ndi.binary_dilation(tm, structure=np.ones((3, 3), bool), iterations=2) & hm2).sum())
         out.append(('hat-clears-can-fail', n > 0, f'the {hid} hat pushed 7 px forward on the axe\'s lead W3 meets the tool over {n} px'))
+        n_, got_ = shoe_plant('shoes', b, plant=('walk', 'E', 3)) if 'shoes' in GARMENTS and os.path.exists(pkl('g', 'shoes', b)) else (0, [])
+        out.append(('shoe-plant-can-fail', bool(got_), f'the shoes lifted 2 px on the walk E3 read: {got_[0] if got_ else "passed"}'))
         ov = overhead(hid, b, plant=('axe', 2)); got = [k for c, i, k, h in ov if (c, i) == ('axe', 2)]
         out.append(('hat-rule-can-fail', bool(got), f'the {hid} hat drawn whole (no yield) at the axe\'s wind-up facing N reads: {got[0] if got else "passed"}'))
     ok, info = meet_lib().meet_selftest(); out.append(('tool-meets-can-fail', ok, f'hair2v\'s drawn cases read {info} (want kiss, cross, behind, kiss)'))
@@ -1654,11 +1703,15 @@ def report(gids=SAMPLE, hats=SAMPLE_HATS):
             w, fr, left, kept = check_fit(gid, b)
             L.append(f'{P(w == 0)} cloth-fit {gid} {b}: base + layer against the frame drawn with it on, {NFR} frames: at most {w} px apart'
                      f' (left to the base: {left} px of its own greys only re-shaded, under any top or bottom; {kept} px of its bold outline beside the garment\'s, which a layer cannot take away)' + J(fr))
-            if gid != 'shoes':
+            if True:   # (round 1's stand-in shoes skipped these; the shoe kinds are judged now)
                 w, bad, n = drift(gid, b)
                 L.append(f'{P(w == 0)} cloth-drift {gid} {b}: {w} px over {n} comparisons (each frame\'s rigid part against its clip\'s first with the same body shape, moved by its whole-pixel offset)' + J(bad))
                 w, bad = speckle(gid, b)
                 L.append(f'{P(w == 0)} speckle {gid} {b}: {w} lone fill pixels in a frame at most (no pixel of the garment or the bared skin without a same-colour neighbour)' + J(bad))
+            if gid in SHOE_KINDS:
+                n, bad = shoe_plant(gid, b)
+                L.append(f'{P(not bad)} shoe-plant {gid} {b}: {n} frames (idle, walk, run, sit, every facing): the shoe\'s lowest row is the bare '
+                         f'foot\'s or one under it (the sole), never above it (a float) nor lower (a sink), and so every planted foot keeps its ground point' + J(bad))
             if gid in FEATS:
                 bad, n = turned(gid, b)
                 L.append(f'{P(not bad)} turned {gid} {b}: {n} readings on every idle, walk and run frame (' + ', '.join(f'{f}: ' + ' '.join(f'{k} {v}' for k, v in RULES[f].items()) for f in FEATS[gid]) + ')' + J(bad))
@@ -1683,7 +1736,7 @@ def report(gids=SAMPLE, hats=SAMPLE_HATS):
          'Every piece 0.08+ from the skin over the figure (medians, outlines left out; round 1: the crop top read as skin). Against the hair, where a piece touches it, the '
          'contact passes 0.08 apart, or (round 2, the coordinator\'s ruling) with a lit edge along it: a rim, a lining or a lit top plane, 1 px or more, '
          f'0.08+ from both the hair and the piece, along {int(LIT_SHARE * 100)}% or more of the contact')
-    for gid in [g for g in gids if g != 'shoes'] + list(hats):
+    for gid in list(gids) + list(hats):
         w, bad = night_check(gid)
         L.append(f'{P(not bad)} night {gid} ({DEF.get(gid)}): against the skin over the figure {w.get("skin", 0):.3f} (want {NIGHT_GAP} or more)' + J(bad))
         if 'touch_hair' in w:
@@ -1729,8 +1782,9 @@ def cell(pieces, b, c, fac, i, cols=True, hair=True, cw=112, ch=150, mode=None):
 PICKS = [('idle', 0, 'idle'), ('walk', 2, 'walk'), ('run', 1, 'run'), ('axe', 2, 'axe wind-up'), ('axe', 5, 'axe hit'), ('sit', 0, 'sit'),
          ('idle', 0, 'night (moon)'), ('idle', 0, 'night, a lantern')]
 DYES = {'top': ['#3e6a9a', '#7a4a8a', '#c89a3a', '#e8e0d0', '#2a2a30'], 'bottom': ['#4a3e2e', '#7a3a2e', '#8a8a90', '#5a6a3e', '#1e1e24'],
-        'neck': ['#e86a8a', '#3a5a8a', '#4f7a3e', '#e8e8f0', '#2a2a30'], 'hat': ['#b83a2a', '#2a4a7a', '#3a6a3a', '#e0d8c8', '#2a2a2e']}
-DYE_SLOT = {'top': 'top_phase0', 'bottom': 'pants', 'neck': 'acc', 'hat': 'hatColor'}
+        'neck': ['#e86a8a', '#3a5a8a', '#4f7a3e', '#e8e8f0', '#2a2a30'], 'hat': ['#b83a2a', '#2a4a7a', '#3a6a3a', '#e0d8c8', '#2a2a2e'],
+        'shoes': ['#7a4a2a', '#8a2a2a', '#2a3a5a', '#d8d0c0', '#1a1a1e']}
+DYE_SLOT = {'top': 'top_phase0', 'bottom': 'pants', 'neck': 'acc', 'hat': 'hatColor', 'shoes': 'shoes'}
 def label_of(g): return (GARMENTS.get(g) or HATS[g])['label']
 
 def piece_sheet(piece):
@@ -1744,7 +1798,7 @@ def piece_sheet(piece):
             label(blk, nm, (30 + j * cw + 4, 15))
             for k, fac in enumerate(FACINGS):
                 mode = 'night' if 'moon' in nm else 'lamp' if 'lantern' in nm else None
-                blk.alpha_composite(cell(pieces + ['shoes'], b, c, fac, i, mode=mode), (30 + j * cw, 30 + k * ch))
+                blk.alpha_composite(cell(shod(pieces), b, c, fac, i, mode=mode), (30 + j * cw, 30 + k * ch))
                 if j == 0: label(blk, fac, (10, 30 + k * ch + 66))
         blocks.append(blk)
     # five dyes on the idle, S W N E
@@ -1755,7 +1809,7 @@ def piece_sheet(piece):
             cols = dict(DEF.get(piece, {})); cols[DYE_SLOT[sl]] = hx_
             for k, fac in enumerate(FACINGS):
                 a = comp(*[(recolour(l, n, cols) if n == piece else recolour(l, n) if n in DEF else l)
-                           for n, l in look_layers([piece] + LOOKS[piece][b] + ['shoes'], b, 'idle', fac, 0, cols=False)])
+                           for n, l in look_layers(shod([piece] + LOOKS[piece][b]), b, 'idle', fac, 0, cols=False)])
                 f = Image.fromarray(a).crop((18, 22, 78, 112)); c_ = Image.new('RGBA', f.size, BG); c_.alpha_composite(f)
                 dy.alpha_composite(c_, (20 + (d * 4 + k) * 60, 16 + bi * 92))
     out = Image.new('RGBA', (max(x.width for x in blocks + [dy]), sum(x.height + 8 for x in blocks) + dy.height + 4), DARK); y = 0
@@ -1768,7 +1822,7 @@ def closeup(piece, k=3):
     for b in BODIES:
         row = Image.new('RGBA', (len(picks) * cw, ch), BG)
         for j, (c, i, fac) in enumerate(picks):
-            a = look_frame([piece] + LOOKS[piece][b] + ['shoes'], b, c, fac, i)
+            a = look_frame(shod([piece] + LOOKS[piece][b]), b, c, fac, i)
             if a.shape[1] == W: f = Image.fromarray(a).crop((13, 14, 13 + cw, 14 + ch))
             else: f = Image.fromarray(a).crop((pl2x.TOX + 13, 14 - 8, pl2x.TOX + 13 + cw, 14 - 8 + ch))
             c_ = Image.new('RGBA', (cw, ch), BG); c_.alpha_composite(f); row.alpha_composite(c_, (j * cw, 0))
@@ -1785,7 +1839,7 @@ def strip_1x(pieces=None):
         row = Image.new('RGBA', (len(pieces) * 4 * 64, 104), BG)
         for j, g in enumerate(pieces):
             for k, fac in enumerate(FACINGS):
-                a = look_frame([g] + LOOKS[g][b] + ['shoes'], b, 'idle', fac, 0)
+                a = look_frame(shod([g] + LOOKS[g][b]), b, 'idle', fac, 0)
                 row.alpha_composite(Image.fromarray(a).crop((16, 22, 80, 126)), ((j * 4 + k) * 64, 0))
         rows.append(row)
     im = Image.new('RGBA', (rows[0].width, 2 * 104 + 30), DARK)
@@ -1793,7 +1847,7 @@ def strip_1x(pieces=None):
     for r_, row in enumerate(rows): im.alpha_composite(row, (0, 16 + r_ * 106))
     return im
 
-TODAY = {'hoodie': 'pl_top_hoodie', 'miniskirt': 'pl_bottom_skirt', 'shortshorts': 'pl_bottom_shorts', 'shorts': 'pl_bottom_shorts', 'cowboy': 'pl_hat_cowboy', 'scarf': 'pl_acc_scarf'}
+TODAY = {'shoes': 'pl_shoes_shoes', 'wellies': 'pl_shoes_wellies', 'sneakers': 'pl_shoes_sneakers', 'ridingboots': 'pl_shoes_ridingboots', 'hoodie': 'pl_top_hoodie', 'miniskirt': 'pl_bottom_skirt', 'shortshorts': 'pl_bottom_shorts', 'shorts': 'pl_bottom_shorts', 'cowboy': 'pl_hat_cowboy', 'scarf': 'pl_acc_scarf'}
 ROW1 = {'idle': {'N': 8, 'W': 9, 'S': 10, 'E': 11}, 'walk': {'N': 0, 'W': 1, 'S': 2, 'E': 3}}
 def today_frame(name, b, c, fac, i):
     D = os.path.join(pl2x.D2, 'spr', 'lpc', 'pl'); out = Image.new('RGBA', (48, 64), (0, 0, 0, 0))
@@ -1821,6 +1875,21 @@ def today_new():
     out = Image.new('RGBA', (max(x.width for x in blocks), sum(x.height + 6 for x in blocks)), DARK); y = 0
     for x in blocks: out.alpha_composite(x, (0, y)); y += x.height + 6
     return out
+
+def motion_strip(rows, frames, box, k=3, title=''):
+    """a strip of looks through frames (the shoes' foot plant, the scarf's tails): rows [(label, pieces, body)], frames
+    [(clip, facing, i)], each frame cropped to box (x0, y0, x1, y1 in the 96 x 128 frame), at k x"""
+    cw, ch = box[2] - box[0], box[3] - box[1]
+    im = Image.new('RGBA', (110 + len(frames) * (cw * k + 4), 22 + len(rows) * (ch * k + 4)), BG); d = ImageDraw.Draw(im)
+    d.text((4, 4), title, fill=(240, 236, 228, 255))
+    for r, (lab, pieces, b) in enumerate(rows):
+        d.text((4, 22 + r * (ch * k + 4) + ch * k // 2), lab, fill=(240, 236, 228, 255))
+        for j, (c, fac, i) in enumerate(frames):
+            a = look_frame(pieces, b, c, fac, i, stage=False)
+            if a.shape[1] != W: a = a[:FH, pl2x.TOX:pl2x.TOX + W]
+            fr = Image.new('RGBA', (W, FH), BG); fr.alpha_composite(Image.fromarray(np.ascontiguousarray(a[:FH])))
+            im.paste(fr.crop(box).resize((cw * k, ch * k), Image.NEAREST), (110 + j * (cw * k + 4), 22 + r * (ch * k + 4)))
+    return im
 
 def sheets(judge=JUDGE, pieces=None):
     os.makedirs(judge, exist_ok=True)

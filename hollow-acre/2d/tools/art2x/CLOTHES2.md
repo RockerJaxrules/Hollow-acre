@@ -310,3 +310,34 @@ the pale and white dyes of every top tested at night on pale skin (never read as
 7. **Patterns and dyes**: the 4 old patterns and the tile patterns on the v2 tops, bottoms and outers, and the dyes. Each
    top's pale and white dyes are tested on the night plate on pale skin.
 8. **Today's 14 one-piece outfits**: as v2 splits (`WARDROBE_OUTFIT_MAP`), once their pieces exist.
+
+## Hat batch, first item (the cowboy hat parked at 5.5 after three rounds; not installed)
+
+The round-3 blind check: the brim's top surface is fixed and S/N read as cowboy, but the hat rule's fix doesn't hold. At the N
+axe wind-up the blade drops in front of the crown and ENDS inside the hat's outline, with no handle under the band: an axe sunk
+into the hat. And the depths contradict: the head is in front of the crown while the handle is behind the hair, yet the hands show
+at the nape. At the pick wind-up the handle runs down into the crown and stops: partly in the crown. The checker passed both: its
+crossing test is too loose. At the start of batch 5 (the fix serves all 29 hats):
+1. **The crossing test**: the tool must show past the hat's outline on two OPPOSITE sides along the tool's OWN AXIS (above the crown
+   AND below the band or the brim's edge). The crown on both sides of the blade is not a crossing. Fix `overhead()` and add a
+   can-fail built from the r3 axe wind-up frame (judge/pl2_p1g_hat_r3/hat_rule_N.png).
+2. **One depth for the tool at the N wind-ups** (the critic's suggestion): the tool in front, its handle running from the head down
+   over the band and the brim. Work out whether it should also run over the hair to the visible hands, and stay consistent with the
+   no-hat look (today: the handle hidden behind the head). Without a hat it must look exactly as today's locked swing. Choose what
+   reads as physically true and write down why.
+3. **The cream binding** is the brightest value on the head and pulls the eye from the face: a step darker, the night edge still
+   0.08 or more.
+4. **Side on, a real brim is longer front to back than side to side**: 50 against the front's 64 is the wrong way round. Get the
+   side-on length as close as the tool limits allow, or reshape (a tighter side curl) so the front view needs less width.
+
+## Batch 1: shoes, round 1 (Dec 11)
+
+- `SHOE_KINDS` in clothes2.py: shoes, wellies, sneakers and riding boots, on the rig's own shoe (style2x's foot by its pose). The
+  sole is the leather's deep step, or the second colour (sneakers). The instep is lit. Boots carry the shoe up the shin to a
+  rim: wellies at 0.22 of the shin, riding boots at 0.12 with a turned cuff in the second colour.
+- First picks, each tested on the night plate (`nightpick`): shoes `#2e1e14`, wellies `#1a2a1c`, sneakers `#3a1e24` with
+  `#c8bca0`, riding boots `#2a2220` with `#8a6a4a`. At install, src/clothes2.js sets these as the items' `def` (flag on only).
+- New check: `shoe-plant` (the shoe's lowest row is the bare foot's or one under), with a can-fail.
+- New helper: `motion_strip()` (the shoes' foot-plant strips; it will also give the scarf's motion strip).
+- Every look in the sheets is shod (`shod`). Lean folder: judge/pl2_p1g_shoes_r1/ (81 checks, all PASS).
+- Install on approval. Then `?hd=1` alone draws the v2 player, because every look wears shoes.
