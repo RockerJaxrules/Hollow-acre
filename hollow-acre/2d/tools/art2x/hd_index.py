@@ -173,7 +173,8 @@ def _ramp2(c, kind):
         hh, ss = _toward(h, 265, p[0] * f), cl(s + (1 - s) * p[1] * f if kind == 'skin' else s * p[1])
         if wb:
             hh = _toward(hh, 30, [16, 12, 8][i]); ss = cl(ss * 1.1)
-        return _rgb(hh, ss, cl(v * p[2]))
+        return _rgb(hh, ss, cl(v * (p[2] + (0.1 if wb and i == 2 else 0))))   # (a blonde's first dark step a notch lighter: on the long
+        # styles' lower lengths it dropped so far it read as an ombre dye)
     R = [dark(p, i) if i < 3 else lit(p, i) for i, p in enumerate(P)]
     return [R[0], R[1], R[2], tuple(c), R[3], R[4]]
 

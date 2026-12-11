@@ -46,6 +46,10 @@ const HX=`const hx=x=>'#'+x.map(v=>v.toString(16).padStart(2,'0')).join('');`;
     const bl=HR['#d8c27a'];
     ok('blonde hair\'s dark steps are a warmer brown (hue under 40), its base and light steps as they were'+tag,[1,2].every(i=>hue(bl[i])<40)&&
       JSON.stringify(bl.slice(3))===JSON.stringify(WAS['#d8c27a'].slice(3)),[bl,WAS['#d8c27a']]);
+    // its first dark step (the long styles' lower lengths) a notch lighter than the plain ramp's, still a warm brown (b2 r2: an ombre)
+    const val=h=>Math.max(...rgb(h))/255;
+    ok('blonde hair\'s first dark step is a notch lighter (value .64 or more, hue under 40), its darker steps as they were'+tag,val(bl[2])>=.64&&hue(bl[2])<40&&
+      val(bl[1])<.45,[bl[2],val(bl[2]).toFixed(3),hue(bl[2]).toFixed(1)]);
     const S2=['#2a0e0c','#9c4838','#ca6e56','#eea078','#fac49a','#ffdcb8'];r=JSON.parse(await ev(`(()=>{${HX}return JSON.stringify(wdRamp2('#e8b48c','skin').map(hx));})()`));
     ok('the default skin gives the r4e sample\'s skin ramp (the outline within a unit)'+tag,JSON.stringify(r.slice(1))===JSON.stringify(S2.slice(1))&&r[0]==='#2b0e0c',r);
     // each slot's v2 keys: the same pairs in the game as in hd_index (what pl2x.py draws the v2 layers in)

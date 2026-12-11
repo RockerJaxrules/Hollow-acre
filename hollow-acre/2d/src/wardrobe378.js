@@ -211,7 +211,7 @@ function rampV2(c,kind){const P=WD_R2[kind]||WD_R2.cloth,cl=x=>Math.max(0,Math.m
   // and its dark steps on a golden hue (35 to 80, not grey) turned toward a warm brown: a blonde's shadow is a darker blonde, not olive
   const wb=kind==='hair'&&h>=35&&h<=80&&s>.25;
   const dark=(p,i)=>{let hh=hueToward(h,265,p[0]*f),ss=cl(kind==='skin'?s+(1-s)*p[1]*f:s*p[1]);if(wb){hh=hueToward(hh,30,[16,12,8][i]);ss=cl(ss*1.1);}
-    return hsv2rgb(hh,ss,cl(v*p[2]));};
+    return hsv2rgb(hh,ss,cl(v*(p[2]+(wb&&i===2?.1:0))));};
   const R=P.map((p,i)=>i<3?dark(p,i):lit(p,i));
   return [R[0],R[1],R[2],[c[0],c[1],c[2]],R[3],R[4]];}
 // readable at every colour, as wdRamp: a near-black lifted until its deep step parts from its base, a near-white lowered until its light shows
