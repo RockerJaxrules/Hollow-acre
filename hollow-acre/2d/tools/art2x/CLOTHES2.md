@@ -341,3 +341,31 @@ crossing test is too loose. At the start of batch 5 (the fix serves all 29 hats)
 - New helper: `motion_strip()` (the shoes' foot-plant strips; it will also give the scarf's motion strip).
 - Every look in the sheets is shod (`shod`). Lean folder: judge/pl2_p1g_shoes_r1/ (81 checks, all PASS).
 - Install on approval. Then `?hd=1` alone draws the v2 player, because every look wears shoes.
+
+## Next: batch 2, everyday tops (not started; for the next session)
+
+- **Where things stand.** Shoes round 1 is waiting for the judgement, and the coordinator was asked whether to install it before
+  the judgement (it unblocks `?hd=1` alone). On install: copy `write_layers(SHOES)` into spr/hd as `pl2_shoes_<kind>`, rebuild
+  hd_index (only when `git diff` on index.json shows none of the hair worker's hunks), add the shoes' first picks as their `def`
+  in src/clothes2.js (`SHOE_DEF`, see batch 1), then run smoke (flag off and on), test_hd and test_pl2, and send a `?hd=1`
+  in-game shot (scratchpad `c2/shot_c2.js`, without `pl2=1`).
+- **The pieces**: tee, long tee, shirt, sweater, turtleneck, tank, polo, raglan, blouse, western, uniform. Each is a GARMENTS
+  entry like the hoodie's: an outfit (style2x `kind` tee/shirt/crop, `hem`, `sleeve`) and a dress function for its features:
+  - tee: the sleeve at 0.36;
+  - long tee: sleeve 1.0, cuffs;
+  - shirt: kind shirt, a collar, a placket with buttons;
+  - sweater: knit rib at the hem and cuffs, a soft crew neck;
+  - turtleneck: a rolled collar up the neck;
+  - tank: no sleeve, a scoop, straps;
+  - polo: a collar and a short placket;
+  - raglan: the sleeves in `top2` on a diagonal seam;
+  - blouse: a `top2` collar and soft gathers;
+  - western: a `top2` yoke and `metal` snaps;
+  - uniform: a `top2` collar and belt, `metal` buttons.
+  The wardrobe ids are already in wardrobe_body378.js, so the sheets are `pl2_top_<id>` and no maker entries are needed.
+- **Carry the critic's notes** (see the batches above). Cloth has form: a lit plane, a mid, a shade and one or two folds, as
+  the low-cut top now has. First picks are tested with `nightpick` and aimed at 0.10 or more, contrasting with the bottoms. The
+  pale and white dyes of every top are tested on the night plate on pale skin. Add a scarf motion strip with `motion_strip`
+  (the tails across walk, run and the hit), as the critic asked.
+- **Lean folder** judge/pl2_p1g_tops_r1/: brief, check (report(gids=TOPS)), one piece sheet per top (pass `judge=` to
+  `sheets`: its default is the s1 folder), strip_1x.
