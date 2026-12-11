@@ -4,7 +4,7 @@
    on the Tops tab a "Low-cut neckline" row toggles the cleavage (the option is its own layer, pl2_top_lowcut_cl). Today's path
    has no art of the new items, so while their v2 sheets load (or wherever a look can't be drawn from v2) the nearest of today's
    pieces stands in for each: the tank top, the skirt, the shorts. Without ?hd=1 none of this runs and the wardrobe and the maker
-   are exactly as they were. ================= */
+   are exactly as they were. The shoes get their first picks here as their v2 art is installed (SHOE_DEF). ================= */
 (function(){if(typeof HD==='undefined'||!HD.on||typeof wdAdd!=='function')return;
   // today's stand-ins: every sheet of the stand-in (each body, each tool) under the new layer's name
   const STAND={pl_top_crop:'pl_top_tank',pl_top_lowcut:'pl_top_tank',pl_top_lowcut_cl:'pl_top_tank',pl_bottom_miniskirt:'pl_bottom_skirt',pl_bottom_shortshorts:'pl_bottom_shorts'};
@@ -19,6 +19,9 @@
     {id:'shortshorts',cat:'bottom',label:'Short shorts',slots:['bottom'],v:'body',tags:['summer'],def:{bottom:'#363c22'}});
   // the normal shorts' first pick: their v2 art is drawn in one colour (its old two-tone default fell under the night plate's gap)
   for(const r of A)if(r&&r.id==='shorts'&&r.cat==='bottom')r.def=Object.assign({},r.def,{bottom:'#30364a'});
+  // the shoes' first picks (rollout batch 1, each tested on the night plate against bare legs): only the kinds with v2 art installed
+  const SHOE_DEF={shoes:{shoes:'#2e1e14'}};
+  for(const r of A)if(r&&r.cat==='shoes'&&SHOE_DEF[r.id])r.def=Object.assign({},r.def,SHOE_DEF[r.id]);
   if(typeof wdArt==='function')wdArt();
   // the maker: the Top grid leaves the cleavage option out; a neckline row under it toggles it while a low-cut top is worn
   if(typeof WDU_TABS!=='undefined'){const T=WDU_TABS.find(t=>t[0]==='tops');

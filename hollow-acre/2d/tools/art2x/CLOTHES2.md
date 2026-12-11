@@ -340,7 +340,14 @@ crossing test is too loose. At the start of batch 5 (the fix serves all 29 hats)
 - New check: `shoe-plant` (the shoe's lowest row is the bare foot's or one under), with a can-fail.
 - New helper: `motion_strip()` (the shoes' foot-plant strips; it will also give the scarf's motion strip).
 - Every look in the sheets is shod (`shod`). Lean folder: judge/pl2_p1g_shoes_r1/ (81 checks, all PASS).
-- Install on approval. Then `?hd=1` alone draws the v2 player, because every look wears shoes.
+- The critic's 5/10: the plain shoes 6, APPROVED; sneakers 5, wellies 5, riding boots 4 (round 2 below).
+
+**The plain shoes installed (Dec 11).** `write_layers(['shoes'])` copied into spr/hd as `pl2_shoes_shoes[_<group>]_<m|f>`
+(14 sheets), hd_index rebuilt (its index diff: those 14 entries only), and `SHOE_DEF` in src/clothes2.js gives the item its
+first pick (`#2e1e14`, flag on only). Smoke (flag off and on), test_hd, test_pl2 and hd_index pass. With `?hd=1` alone, a look
+whose every piece has v2 art now draws from v2 (in game: the hoodie, the shorts, the shoes and short hair, walking). The
+DEFAULT look does not yet: it wears a shirt and trousers (`it: hair short, top shirt, bottom trousers, shoes shoes`), which have
+no v2 art. The shirt comes in batch 2 and the trousers in batch 3; the default player draws from v2 once both are installed.
 
 ## Next: batch 2, everyday tops (not started; for the next session)
 
