@@ -599,8 +599,8 @@ def scarf_dress(F):
 HAT_Z = 52
 HAT_R = {'f': 32.0, 'm': 32.6}   # the brim's half-width front and back (round 2: the curled tip at 30 near-missed the rod's back-cast
 # at N2 by 1 px; at 32 it crosses the rod)
-CROWN_TOP = {'S': (6.4, 9.0, 6.4), 'N': (6.0, 8.2, 6.8)}   # facing S and N: the humps' x and height over the brim's top, and the crease's dent (from behind a shallower dent: the deep one near-missed the pick's head at its back wind-up)
-HAT_SIDE = dict(xc=52.0, front=17.0, back=31.0)   # side on (W's design x): the brim's middle and its reach front and back (48 long: the front reach stops 2 px short of the axe's and the pick's haft at the wind-up side on)
+CROWN_TOP = {'S': (6.4, 9.0, 6.4), 'N': (6.0, 7.2, 6.2)}   # facing S and N: the humps' x and height over the brim's top, and the crease's dent (from behind a shallower dent: the deep one near-missed the pick's head at its back wind-up)
+HAT_SIDE = dict(xc=52.0, front=17.0, back=33.0)   # side on (W's design x): the brim's middle and its reach front and back (48 long: the front reach stops 2 px short of the axe's and the pick's haft at the wind-up side on)
 def cowboy_parts(F):
     """the hat as parts on F's head (W's design coordinates side on, carried by the head's offset and pitch through F.hpt; facing
     S and N on the head's own middle and drop). The crown covers the skull down to a band just over the brows, as wide as the
@@ -642,8 +642,9 @@ def cowboy_parts(F):
         # the brim seen a little from above: its top surface an ellipse, lit, the sides curled up, the front dipping over the
         # brows (its lowest edge still above them); the crown hides the far half
         xs = np.linspace(-R_, R_, 61)
-        cl = lambda x: yt + 4.6 - 4.8 * (abs(x) / R_) ** 2.4
-        hb = lambda x: 0.3 + 2.6 * math.sqrt(max(0.0, 1.0 - (x / R_) ** 2))
+        # (round 3: the near half's top surface 4-5 rows deep across the brow, its foot where it was; round 2's read as a line)
+        cl = lambda x: yt + 3.4 - 4.6 * (abs(x) / R_) ** 2.4
+        hb = lambda x: 0.3 + 3.8 * math.sqrt(max(0.0, 1.0 - (x / R_) ** 2))
         brim = poly_mask([(cx + x, cl(x) - hb(x)) for x in xs] + [(cx + x, cl(x) + hb(x) + 1.0) for x in xs[::-1]])
         # a cattleman crown: tapering sides, two humps either side of the crease's dent (the dent leaves the axe's head clear
         # above it at the back wind-up)
@@ -653,7 +654,7 @@ def cowboy_parts(F):
                            (cx + 10.4, yt - 7.6), (cx + 12.8, yt - 4.4), (cx + 14.2, yt + 0.6), (cx + 14.6, yt + 5.0)])
         cly = np.interp(PX - cx, xs, np.array([cl(x) for x in xs]))
         brim_v = brim & ((PY >= cly - 0.2) | ~crown)
-        band = crown & (PY >= yt + 1.0) & (PY < yt + 3.6) & ~brim_v
+        band = crown & (PY >= yt + 0.2) & (PY < yt + 2.8) & ~brim_v
         pat = np.zeros((H, W), int)
         if not back:   # the two front pinches, shaded dents either side of the crease
             for sg in (-1, 1): pat[cap_mask((cx + sg * 4.2, yt - 6.2), (cx + sg * 6.6, yt - 1.0), 0.8) & crown] = -1
@@ -1033,8 +1034,66 @@ def hat_task(args):
         clear = ~ndi.binary_dilation(~own & (top > HAT_Z + 1), iterations=1)
         fitpx = int((own & clear & ((cmp_[..., :3] != whole[..., :3]).any(-1))).sum())
         hands = parts_mask(G, lambda n: n.startswith(('hand', 'arm')) and not n.startswith('armside'))
-        out[(c, fac, i)] = dict(L=L[:FH].copy(), off=head_off(F), pitch=F.pitch, fit=fitpx, hands=np.packbits(hands))
+        Y = crown_yield(body, c, fac, i, G, hatm, F)
+        L = L.copy(); L[Y] = CUT_RGBA
+        out[(c, fac, i)] = dict(L=L[:FH].copy(), off=head_off(F), pitch=F.pitch, fit=fitpx, hands=np.packbits(hands), yld=np.packbits(Y))
     return hid, body, out
+
+# ---- the hat rule (the coordinator's, after round 2: the axe's head sat in the crown's dent facing N with no handle showing, so
+# it read as resting on the hat). Facing N an overhead tool must clear the hat by 2 px or more, cross it (what is behind showing on
+# two opposite sides of what is in front), or be wholly hidden; never sit partly in the crown, never touch it. The locked swing
+# puts the axe's head at the wind-up 4 px down into the skull's top (the chibi limit, STANDARD 8): no crown can clear it, and one
+# that hid it would stand 25 px tall. The head is tipped 4 degrees back, nearer the camera than the crown's top, so the crown
+# yields: where a tool lies above the skull (behind the head in the rig, in the tool's back part) over the crown, the hat is cut
+# there, as it cuts the hair, and the tool shows in front of the crown with the crown on both sides of it: a crossing
+def crown_yield(body, c, fac, i, G, hatm, F):
+    Y = np.zeros((H, W), bool)
+    if fac != 'N' or c not in TOOLC: return Y
+    tb = base_of(body, c, fac, i)['back'][:, pl2x.TOX:pl2x.TOX + W, 3] == 255
+    T = np.zeros((H, W), bool); T[:min(H, tb.shape[0])] = tb[:H]
+    head = part(G, 'head')[0].mask
+    top = int(np.nonzero(head.any(1))[0].min()) if head.any() else 0
+    cx = 48.0 + F.hox
+    return hatm & T & (PY < top) & (np.abs(PX - cx) <= 15.5)
+
+HELD_MS = 140   # a frame shown this long or longer is a held frame (the wind-ups, the hits, the can's pour, the rod's wait)
+def overhead(hid, b, plant=None, held_only=False):
+    """the hat rule facing N on every tool frame: [(clip, i, kind)] for each frame that breaks it (kind: 'in the crown',
+    'touch')"""
+    r = load('h', hid, b); tab = json.load(open(os.path.join(pl2x.HD, 'pl2.json'))); bad = []; K8 = np.ones((3, 3), bool)
+    for c in TOOLC:
+        ms = tab['clips'][c]['ms']
+        for i in range(pl2x.CLIPS[c]['n']):
+            if held_only and ms[i] < HELD_MS: continue
+            rec = r[(c, 'N', i)]; L = rec['L'].copy()
+            Y = np.unpackbits(rec['yld'])[:H * W].reshape(H, W).astype(bool)[:FH] if 'yld' in rec else np.zeros((FH, W), bool)
+            if plant == (c, i): L[Y] = (0, 0, 0, 0); Y = np.zeros_like(Y)   # (the yield undone: the hat drawn whole)
+            hat = (L[..., 3] > 0) & ~is_cut(L)
+            if plant == (c, i): hat |= np.unpackbits(rec['yld'])[:H * W].reshape(H, W).astype(bool)[:FH]
+            rb = base_of(b, c, 'N', i); A = rb['A'][:FH, :, 3] > 0
+            T = rb['back'][:FH, pl2x.TOX:pl2x.TOX + W, 3] == 255
+            hr = hair_layer(HAIR[b], b, c, 'N', i); hair = (hr[..., 3] > 0) & ~is_cut(L)
+            vis = T & ~hat & ~A & ~hair                     # the tool as seen
+            full = hat | Y                                  # the hat's own silhouette
+            if not (ndi.binary_dilation(vis, K8, iterations=2) & full).any(): continue   # clear by 2 px, or hidden
+            kind = None
+            if (vis & Y).any():   # in front of the crown: the crown must show on both sides of it, row by row
+                O = vis & Y; rows = [y for y in range(FH) if O[y].any()]; ok = 0
+                for y in rows:
+                    xs = np.nonzero(O[y])[0]
+                    if hat[y, max(0, xs.min() - 3):xs.min()].any() and hat[y, xs.max() + 1:xs.max() + 4].any(): ok += 1
+                kind = None if ok >= 0.6 * len(rows) else 'in front of the crown on one side only'
+                rest = vis & ~ndi.binary_dilation(Y, K8, iterations=1)   # (and nowhere else touching the hat)
+                if kind is None and (ndi.binary_dilation(rest, K8, iterations=2) & hat & ~ndi.binary_dilation(Y, K8, iterations=3)).any(): kind = 'touch beside the crossing'
+            elif (T & hat & ~A).any():   # behind the hat: it must show on two opposite sides of it
+                Hd = T & hat & ~A
+                cols = [x for x in range(W) if Hd[:, x].any()]; rows = [y for y in range(FH) if Hd[y].any()]
+                up = sum(1 for x in cols if vis[:max(0, np.nonzero(Hd[:, x])[0].min()), x][-3:].any() and vis[np.nonzero(Hd[:, x])[0].max() + 1:, x][:3].any())
+                lr = sum(1 for y in rows if vis[y, :np.nonzero(Hd[y])[0].min()][-3:].any() and vis[y, np.nonzero(Hd[y])[0].max() + 1:][:3].any())
+                kind = None if (cols and up >= 0.6 * len(cols)) or (rows and lr >= 0.6 * len(rows)) else 'in the crown (partly hidden, on one side)'
+            else: kind = 'touch'
+            if kind: bad.append((c, i, kind, ms[i] >= HELD_MS))
+    return bad
 
 def meet_lib():
     import hair2v   # (read only: the hair's tool-meets-hair reading, reused for hats and garments)
@@ -1440,8 +1499,8 @@ def hat_checks(hid, b, plant=None):
                 n1 = int((ndi.binary_dilation(tm, structure=K8, iterations=2) & hm).sum())
                 n2 = int((ndi.binary_dilation(hands, structure=K8, iterations=1) & hm).sum())
                 if n1 or n2: meets.append(f'{c} {fac}{i}: ' + (f'tool within 2 px {n1} px' if n1 else '') + (f' hands {n2} px' if n2 else ''))
-            else:
-                tool = (rb['front'] if fac == 'S' else rb['back'])[:FH, pl2x.TOX:pl2x.TOX + W, 3] == 255   # (the smear is no solid tool)
+            elif fac == 'S':   # (facing N: the hat rule, overhead(), below)
+                tool = rb['front'][:FH, pl2x.TOX:pl2x.TOX + W, 3] == 255   # (the smear is no solid tool)
                 got = meet_front(fac, tool, hm, rb['A'][:FH, :, 3] > 0)
                 if got: meets.append(f'{c} {fac}{i}: ' + ', '.join(f'{k} {px} px' for px, k in got))
     # the brim turned: side on, its short front reach toward the facing (beyond the head, measured on the idle at the brim's rows)
@@ -1453,7 +1512,8 @@ def hat_checks(hid, b, plant=None):
         hi = max(np.nonzero(hm[y])[0].max() - np.nonzero(A[y, :, 3])[0].max() for y in rows)
         want = {'W': lo < hi, 'E': hi < lo, 'S': abs(lo - hi) <= 1, 'N': abs(lo - hi) <= 1}[fac]
         if not want: tb.append(f'{fac}: past the head {lo} px left, {hi} px right')
-    return dict(drift=(worst, bad), fit=(fitw, fitb), edge=edge, meet=meets, turned=tb)
+    ov = overhead(hid, b, plant=plant if isinstance(plant, tuple) and len(plant) == 2 else None)
+    return dict(drift=(worst, bad), fit=(fitw, fitb), edge=edge, meet=meets, turned=tb, overhead=ov)
 
 # ---- the night plate: every garment against the skin and the hair, in value
 _STEP = {}
@@ -1575,6 +1635,8 @@ def selftests():
         tm = base_of(b, 'axe', 'W', 3)['tool'][:FH]
         n = int((ndi.binary_dilation(tm, structure=np.ones((3, 3), bool), iterations=2) & hm2).sum())
         out.append(('hat-clears-can-fail', n > 0, f'the {hid} hat pushed 7 px forward on the axe\'s lead W3 meets the tool over {n} px'))
+        ov = overhead(hid, b, plant=('axe', 2)); got = [k for c, i, k, h in ov if (c, i) == ('axe', 2)]
+        out.append(('hat-rule-can-fail', bool(got), f'the {hid} hat drawn whole (no yield) at the axe\'s wind-up facing N reads: {got[0] if got else "passed"}'))
     ok, info = meet_lib().meet_selftest(); out.append(('tool-meets-can-fail', ok, f'hair2v\'s drawn cases read {info} (want kiss, cross, behind, kiss)'))
     return out
 
@@ -1636,6 +1698,9 @@ def report(gids=SAMPLE, hats=SAMPLE_HATS):
             L.append(f'{P(not hc["edge"])} hat-in-frame {hid} {b}' + J(hc['edge']))
             L.append(f'{P(not hc["meet"])} tool-meets-hat {hid} {b}: {sum(pl2x.CLIPS[c]["n"] for c in TOOLC) * 4} tool frames (axe, pick, hoe, can, rod, strike), side on the tool and the hands 2 px clear of it; '
                      f'front and back a crossing, behind a broad edge or hidden, never a kiss or a 1 px gap' + J(hc['meet']))
+            L.append(f'{P(not hc["overhead"])} hat-rule {hid} {b}: facing N, every tool frame (held or not), an overhead tool clears the hat by 2 px, '
+                     f'crosses it (what is behind showing on two opposite sides of what is in front) or is hidden; never partly in the crown, '
+                     f'never touching (the crown yields to a tool above the skull: the tool in front of it)' + J([f'{c} N{i}: {k}' + (' (held)' if h else '') for c, i, k, h in hc['overhead']]))
             L.append(f'{P(not hc["turned"])} turned {hid} {b}: side on its short front brim toward the facing, front and back even' + J(hc['turned']))
             bad = []
             for c, fac, i in frames_all():

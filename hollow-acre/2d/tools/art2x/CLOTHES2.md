@@ -272,3 +272,41 @@ in, a garment may stand past the body's outline; what it adds must still yield t
   - no per-clip hide lists: every layer is drawn whole in every frame.
 - **Shoes.** A look is drawn from v2 only when every layer it wears has v2 art, and every look wears shoes, which are not
   redrawn yet. Until they are, the clothed v2 player shows with `?hd=1&pl2=1` (v2, the layers without art left out: barefoot).
+
+## The hat rule and the cowboy hat, round 3 (Dec 11)
+
+- **The rule** (the coordinator's, after round 2): facing N, an overhead tool on any tool frame (held or not) clears the hat by
+  2 px or more, crosses it (whatever is behind shows on two opposite sides of whatever is in front), or is wholly hidden.
+  Never partly in the crown, never touching. `overhead()` checks it, and it replaces `meet_front` for hats facing N. The
+  can-fail draws the hat whole at the axe's wind-up.
+- **The crown yields** (`crown_yield`): the locked swing puts the axe's head 4 px down into the skull's top at the wind-up, so
+  no crown clears it, and one that hid it would stand about 25 px. The axe is tipped 4 degrees back, nearer the camera than the
+  crown's top. So wherever a tool in the tool's back part lies above the skull, within 15.5 px of the head's middle, the hat
+  is cut there (`#ff00ff`, as it cuts the hair). The tool then shows in front of the crown with the crown on both sides of it.
+  Every hat in the rollout gets this for free; the rule's check still runs on each.
+- **Cowboy, round 3**: the brim's near half is 4-5 rows deep across the brow (its top surface, lit) with the cream binding
+  under it; from behind the crown's humps are lower (CROWN_TOP N 7.2), so the pick's head clears them by 2 px. Side on
+  the brim is 50 px (front 17, back 33; back 35 reached the frame's edge on the axe, pick and rod), against the front's 64.
+  Lean folder: judge/pl2_p1g_hat_r3/, 35 checks, all PASS.
+
+## The rollout batches (proposed Dec 11; shoes first, the coordinator's order)
+
+Each batch gets a lean judge folder and is locked at 6+, or after about two rounds or a plateau. Carried into every batch, from
+the critic: cloth has form (a lit plane, a mid, a shade and one or two folds); first picks that contrast top against bottom;
+the pale and white dyes of every top tested at night on pale skin (never read as unclothed); skin gaps aimed at 0.10+.
+
+1. **Shoes**: shoes, wellies, sneakers, riding boots. Every facing and clip, the walk's and the run's foot plant, sit, and the
+   night plate. They unblock `?hd=1` alone, since every look wears shoes.
+2. **Everyday tops**: tee, long tee, shirt, sweater, turtleneck, tank, polo, raglan, blouse, western, uniform. Patterns follow
+   in batch 7.
+3. **Bottoms and socks**: trousers, skirt, work trousers, long skirt, pleated skirt, and the socks' recolour bands. The mini
+   skirt's 1x note is carried here: a slight flare or 2-3 clear folds.
+4. **One-pieces and outers**: dress, nightgown, robe, pinafore; jacket, cardigan, long coat, vest, open shirt, overalls, barn coat,
+   puffer, trench, apron, peacoat, shawl, raincoat. The tool split lets their hems and tails stand past the body.
+5. **Hats**: today's 9 and the 20 art hats, each under the hat rule (`crown_yield`, `overhead`), the cowboy's brim as the model.
+6. **Glasses and accessories**: today's 4 glasses and the 8 art glasses; the 8 accessories (bandana, bow, choker, earrings,
+   flower, headband, necklace, scarf done), the 8 wardrobe_acc pieces (hoops, flower crown, antlers, plague mask, porcelain,
+   cloth mask, satchel, backpack), and the gloves and cuff recolours.
+7. **Patterns and dyes**: the 4 old patterns and the tile patterns on the v2 tops, bottoms and outers, and the dyes. Each
+   top's pale and white dyes are tested on the night plate on pale skin.
+8. **Today's 14 one-piece outfits**: as v2 splits (`WARDROBE_OUTFIT_MAP`), once their pieces exist.
