@@ -46,7 +46,9 @@ MATS = {'c2_shoe': 'shoes', 'c2_shoe2': 'shoes2', 'c2_shoeg': 'shoes', 'c2_shoel
         'c2_patch': 'bottom2', 'c2_patchl': 'bottom2', 'c2_botg': 'pants', 'c2_botl': 'pants', 'c2_sock': 'ankle', 'c2_sockl': 'ankle', 'c2_sockr': 'ankle', 'c2_sockb': 'ankle',
         'c2_botd': 'pants', 'c2_sockk': 'ankle',
         'c2_topg': 'top_phase0', 'c2_top2g': 'top2', 'c2_topl1': 'top_phase0', 'c2_out': 'extra', 'c2_out2': 'outer2', 'c2_outd': 'extra', 'c2_out2d': 'outer2', 'c2_outl': 'extra',
-        'c2_outl1': 'extra', 'c2_out2l': 'outer2', 'c2_outm': 'extra', 'c2_outb': 'extra', 'c2_outr': 'extra', 'c2_outg': 'extra'}
+        'c2_outl1': 'extra', 'c2_out2l': 'outer2', 'c2_outm': 'extra', 'c2_outb': 'extra', 'c2_outr': 'extra', 'c2_outg': 'extra',
+        'c2_accl': 'acc', 'c2_accd': 'acc', 'c2_acc2l': 'acc2', 'c2_acc2d': 'acc2', 'c2_gem': 'gem', 'c2_gemg': 'gem', 'c2_metg': 'metal',
+        'c2_accg': 'acc', 'c2_accb': 'acc'}   # (batch 6: the neck and back pieces)
 SKIN_SLOTS = ('skin', 'hand', 'wrist', 'knee', 'shin', 'ankle')
 _SET = []
 def setup():
@@ -122,8 +124,11 @@ def setup():
     for m_ in ('c2_outd', 'c2_out2d'): CAP[m_] = 1; X2.FLOOR[m_] = 1; X2.MINCL[m_] = 1
     for m_ in ('c2_outl', 'c2_out2l'): CAP[m_] = 4; X2.FLOOR[m_] = 4; X2.MINCL[m_] = 2
     X2.FLOOR['c2_outm'] = 2; CAP['c2_outb'] = 3; X2.FLOOR['c2_outb'] = 3; X2.MINCL['c2_outr'] = 2; X2.FLOOR['c2_outr'] = 1
+    # (batch 6) the neck and back pieces' held lines: a chain, a strap's lit edge, a gem and its glint, a buckle's glint (one px a row, never melted)
+    for m_, st_ in (('c2_accl', 4), ('c2_accd', 1), ('c2_acc2l', 4), ('c2_acc2d', 1), ('c2_gem', 3), ('c2_gemg', 5), ('c2_metg', 5), ('c2_accg', 5), ('c2_accb', 3)): CAP[m_] = st_; X2.FLOOR[m_] = st_; X2.MINCL[m_] = 1
+    # (round 1's fixes: c2_accg, the choker's satin sheen, its acc highlight held; c2_accb its band held at the base step)
     S.OUTLINE_COLS.update(X2.hx(RAMPS[m][0]) for m in MATS)
-    S.BODY_OCC = tuple(S.BODY_OCC) + ('sash', 'apron', 'skirt', 'hood', 'scarf_wrap', 'scarf_knot', 'scarf_front', 'scarf_back', 'scarf_end', 'scarf_over', 'shawl_cap', 'shawl_fringe', 'boot', 'shirt_collar', 'trouser_hem', 'neck_roll', 'tank_skin', 'trouser_patch', 'sock')   # (this process:
+    S.BODY_OCC = tuple(S.BODY_OCC) + ('neckband', 'necktri', 'necklace', 'pendant', 'bagstrap', 'bag', 'pack', 'packstrap', 'sash', 'apron', 'skirt', 'hood', 'scarf_wrap', 'scarf_knot', 'scarf_front', 'scarf_back', 'scarf_end', 'scarf_over', 'shawl_cap', 'shawl_fringe', 'boot', 'shirt_collar', 'trouser_hem', 'neck_roll', 'tank_skin', 'trouser_patch', 'sock')   # (this process:
     # the arm check counts what lies on the body as body, as the torso)
     _SET.append(1)
 
@@ -2830,6 +2835,191 @@ def remap_one(p, mapping):
         return res
     p.mat = f
 
+# ---- batch 6: the neck pieces (slot neck: the acc keys, the item's neck colour; the necklace's gem) and the back pieces (slot back: acc the
+# bag, acc2 its strap and trim, metal the buckles), drawn as rig parts like the scarf, so they move with the neck and the chest and sort
+# against the arms and the tools frame by frame. The wearer's sides as STANDARD 7: the satchel's strap over the LEFT shoulder, its bag at
+# the RIGHT hip (facing S the wearer's right is the screen's left; facing N its right; facing W the left side faces the camera)
+NECK_ROWS = (72.2, 2.4)   # the bandana's band: its top row on the neck (the chest's rows) and its height
+CHOKER_ROWS = (71.8, 3.0)   # (round 1's fixes) the choker's three rows on the neck's visible part (her rows 71-74, his 72-74 at rest)
+K8_ = np.ones((3, 3), bool)
+def pieces_ge(m, n):
+    """m less its 8-connected pieces under n px (a strap, a chain or a bag cut by an arm leaves no 1-2 px stub to flicker)"""
+    lab, k = ndi.label(m, structure=K8_)
+    if not k: return m
+    sz = ndi.sum(m, lab, range(1, k + 1)); keep = np.isin(lab, np.nonzero(sz >= n)[0] + 1)
+    return m & keep
+
+def no_sliver(m, n=4):
+    """m without its 1 px slivers (a column or a row the arm's cut leaves at a box's edge) and its pieces under n px"""
+    if not m.any(): return m
+    m = ndi.binary_opening(m, structure=np.ones((1, 2), bool)) & ndi.binary_opening(m, structure=np.ones((2, 1), bool))
+    return pieces_ge(m, n)
+
+def tool_behind(F, z, grow=2):
+    """(batch 6) the tool parts deeper than z (behind a piece at z) grown `grow` px: where the piece yields. A tool in front of the piece is
+    drawn over it by the depth sort in the rig and in the game alike, so the piece never yields to it (a satchel's bag yielding to the axe's
+    haft in front of it at the ready pose changed its edge frame to frame: drift)"""
+    m = np.zeros((H, W), bool)
+    for p in F.parts:
+        if p.name in S.TOOL_PARTS and p.z < z: m |= p.mask
+    return ndi.binary_dilation(m, structure=np.ones((3, 3), bool), iterations=grow) if m.any() else m
+
+def neck_band(F, y0, h, grow=0.6, z=31.0, name='neckband', mat='c2_acc', rules=None, contour=2):
+    """a band round the neck: the neck's own rows from y0, `grow` px proud of it each side; rules(m) its material (default: lit along
+    its top, the bandana's); outlined against what lies behind when contour"""
+    nk = part(F, 'neck')
+    if not nk: return None
+    nm = nk[0].mask; dy = F.dy if F.side else _front_geo(F)[1]; Y = PY
+    rows = (Y >= y0 + dy) & (Y < y0 + dy + h)
+    it = int(round(grow)); m = (ndi.binary_dilation(nm & rows, structure=np.array([[1, 1, 1]], bool), iterations=it) if it > 0 else (nm & rows)) & rows   # (iterations=0 dilates until nothing changes)
+    body = nm | parts_mask(F, lambda n: n in ('torso', 'bust'))
+    m &= ~(tool_behind(F, z) & ~body)   # (round 1's fixes: the band grown past the neck covered part of the axe head beside it from behind, axe N0,
+    # and the renderer's cluster melt re-stepped the tool's own pixels: what it adds past the body yields to a tool there)
+    if m.sum() < 3: return None
+    mt = rules(m) if rules else mat_split([(lit_top(m), 'c2_accl')], mat)
+    return F.add(name, m, mt, n_ell(*((np.nonzero(m)[1].mean() - 1.0, y0 + dy)), 8, 3, 0.6), z, contour=contour)
+
+def choker_dress(F):   # (round 1's fixes) a snug satin band on the neck, three rows held: a sheen along its top (the highlight on its lit
+    # left, the light step on the rest), the base, a deep row along its foot; no outline of its own (round 1's two rows with contour 2 were
+    # outline top and bottom, a black slab, and the gem's glint was lost to the outline); facing S a 2x2 gem at the throat, its glint pair
+    # over its base pair (each pixel beside one of its own colour: never a speck)
+    cx = F.X(F.rig['J']['neck'][0]) if F.side else F.rig['J']['neck'][0]
+    def rules(m):   # (its own top row: with no outline it is not lit_top's row under an outline. mat_split lets a later rule win, so the
+        # sheen on the lit left goes after the light row. From behind this top row is the one the nape's hair meets: its lit edge by moonlight,
+        # where the band's own value sits on the shaded hair's)
+        t0 = m & ~shift(m, 0, 1); bot = m & ~shift(m, 0, -1) & ~t0
+        return mat_split([(t0, 'c2_accl'), (t0 & (PX < cx + 1.0), 'c2_accg'), (bot, 'c2_accd')], 'c2_accb')
+    p = neck_band(F, CHOKER_ROWS[0], CHOKER_ROWS[1], grow=0.4, rules=rules, contour=0)
+    if p is not None and F.fac == 'S':
+        dy = _front_geo(F)[1]; y = int(CHOKER_ROWS[0] + dy + 1.5); x = int(round(cx - 1.0))
+        g = np.zeros((H, W), bool); g[y:y + 2, x:x + 2] = True
+        if (g & p.mask).sum() == 4: remat(p, [(g, 'c2_gem'), (g & (PY < y + 1), 'c2_gemg')])   # (a later rule wins: the glint pair last)
+
+def necklace_dress(F):   # a fine chain from the neck's sides down onto the chest, a pendant gem at its lowest point; side on the chain down the
+    # chest's front; from behind its arc across the nape (under the hair: underHairN). (round 1's fixes) the pendant a filled 2x3 gem, its
+    # glint pair over its base, no outline (an outlined 2 px gem read as a dark ring: STANDARD 4, small features solid); chain pieces under
+    # 3 px as they show dropped (the neck's edge or a hand cut a 1 px stub off)
+    tor = part(F, 'torso')[0]; body = tor.mask | parts_mask(F, lambda n: n == 'bust') | parts_mask(F, lambda n: n == 'neck')
+    nw = S.DIM[F.body]['nw']
+    if not F.side:
+        cx, cdy, lx, dy = _front_geo(F)
+        if F.fac == 'S':
+            ch = row_line((cx - nw - 0.6, 74.6 + cdy), (cx - 3.0, 80.0 + cdy)) | row_line((cx + nw + 0.6, 74.6 + cdy), (cx + 3.0, 80.0 + cdy)) | hline_(cx - 2.0, cx + 2.0, 80.6 + cdy)
+            px_, py_ = int(round(cx - 1.0)), int(81.6 + cdy)
+        else:
+            ch = hline_(cx - nw - 1.0, cx + nw + 1.0, 75.4 + cdy); px_ = None
+    else:
+        ch = row_line(F.T(46.6, 74.4), F.T(44.6, 80.6)); q = F.T(44.4, 81.4); px_, py_ = int(round(q[0] - 1.0)), int(q[1])
+    fr = front_of(F, 42.8); ch &= body & ~fr; ch = pieces_ge(ch, 3)
+    if ch.sum() >= 3: F.add('necklace', ch, 'c2_accl', n_ell(48, 78, 8, 6, 0.4), 42.8, contour=0)
+    if px_ is not None:
+        pend = np.zeros((H, W), bool); pend[py_:py_ + 3, px_:px_ + 2] = True; pend &= body & ~fr
+        if pend.sum() == 6: F.add('pendant', pend, mat_split([(pend & (PY < py_ + 1), 'c2_gemg')], 'c2_gem'), n_ell(48, 82, 2, 2, 0.6), 42.9, contour=0)
+
+def hline_(x0, x1, y):
+    m = np.zeros((H, W), bool); y = int(y)
+    if 0 <= y < H: m[y, max(0, int(round(x0))):min(W, int(round(x1)) + 1)] = True
+    return m
+
+def bandana_dress(F):   # a kerchief knotted round the neck: front a triangle hanging on the chest, lit along its upper left edge with one fold;
+    # from behind the knot and two short tails at the nape; side on the band, the triangle's edge proud of the chest's front and the knot at the
+    # nape (round 1's fixes: it turns: the point in front, the knot behind; what stands past the body yields to a tool there, grown 2 px)
+    neck_band(F, NECK_ROWS[0], NECK_ROWS[1], grow=1.0, z=43.2, name='neckband')
+    tor = part(F, 'torso')[0]; body = tor.mask | parts_mask(F, lambda n: n == 'bust') | parts_mask(F, lambda n: n == 'neck')
+    past = tool_behind(F, 43.0) & ~body   # (a tool beside the body, behind the kerchief: what it adds past the body never meets it)
+    if F.fac == 'S':
+        cx, cdy, lx, dy = _front_geo(F)
+        tri = poly_mask([(cx - 6.4, 74.2 + cdy), (cx + 6.4, 74.2 + cdy), (cx + 0.6, 83.4 + cdy), (cx - 0.6, 83.4 + cdy)])
+        lit = tri & shift(tri, 1, 1) & ~shift(tri, 2, 2) & (PY > 75.6 + cdy)   # (one px inside the upper left edge: the edge itself is the outline)
+        fold = row_line((cx + 1.6, 75.6 + cdy), (cx + 0.4, 80.4 + cdy)) & ndi.binary_erosion(tri, structure=K8_)
+        tri &= ~front_of(F, 43) & ~past
+        if tri.sum() >= 8: F.add('necktri', tri, mat_split([(pieces_ge(lit & tri, 3), 'c2_accl'), (pieces_ge(fold & tri, 3), 'c2_accd')], 'c2_acc'), n_ell(cx - 2.0, 77.0 + cdy, 8, 7, 0.5), 43, contour=2)
+    elif F.fac == 'N':
+        cx, cdy, lx, dy = _front_geo(F); y = NECK_ROWS[0] + cdy + 1.0
+        kn = ell_mask(cx, y, 1.8, 1.6); tl = cap_mask((cx - 0.6, y + 1.0), (cx - 1.8, y + 5.0), 0.8) | cap_mask((cx + 0.6, y + 1.0), (cx + 2.2, y + 4.4), 0.8)
+        m = (kn | tl) & ~front_of(F, 43) & ~past
+        F.add('necktri', m, mat_split([(lit_top(kn) & m, 'c2_accl')], 'c2_acc'), n_ell(cx - 1.0, y, 3, 3, 0.7), 43, contour=2)
+    else:
+        tri = poly_mask(F.PT([(43.2, 74.0), (47.0, 74.2), (44.4, 80.6), (42.6, 79.0)])) & ~front_of(F, 43) & ~past
+        if tri.sum() >= 5: F.add('necktri', tri, 'c2_acc', n_ell(*F.T(44.0, 76.0), 4, 5, 0.5), 43, contour=2)
+        k0 = F.T(53.6, 73.6); kn = ell_mask(k0[0], k0[1], 1.8, 1.6) | cap_mask(F.T(53.6, 74.4), F.T(54.8, 78.4), 0.8)   # the knot at the nape, a tail
+        kn &= ~front_of(F, 43) & ~past
+        if kn.sum() >= 5: F.add('necktri', kn, mat_split([(lit_top(kn), 'c2_accl')], 'c2_acc'), n_ell(*F.T(53.0, 73.0), 3, 3, 0.7), 43, contour=2)
+
+def bag_strap(F, p0, p1, w=1.2, z=43.0, name='bagstrap'):
+    """a strap from p0 to p1 over the body (acc2, lit along its upper edge, read off the whole strap before anything cuts it), outside the
+    body cut away; pieces under 3 px as it shows dropped"""
+    tor = part(F, 'torso')[0]; body = tor.mask | parts_mask(F, lambda n: n == 'bust')
+    s = cap_mask(p0, p1, w); lit = s & ~shift(s, 0, 1)
+    m = pieces_ge(s & body & ~front_of(F, z), 3)
+    if m.sum() < 4: return None
+    return F.add(name, m, mat_split([(lit & m, 'c2_acc2l')], 'c2_acc2'), n_ell(*p0, 6, 6, 0.4), z, contour=2)
+
+def bag_box(F, x0, y0, w, h, z, name='bag'):
+    """a satchel's body: a rounded box (acc), its flap over the top third lit along its top edge and a deep line under it, a buckle (metal).
+    (round 1's fixes) the marks are read off the whole box, then the parts in front and the tool cut it, leaving no 1 px sliver"""
+    m0 = poly_mask([(x0 + 1, y0), (x0 + w - 1, y0), (x0 + w, y0 + 1), (x0 + w, y0 + h - 1), (x0 + w - 1, y0 + h), (x0 + 1, y0 + h), (x0, y0 + h - 1), (x0, y0 + 1)])
+    fl = m0 & (PY < y0 + h * 0.42); line_ = m0 & shift(fl, 0, 1) & ~fl
+    bk = np.zeros((H, W), bool); bx = int(round(x0 + w / 2.0)); bk[int(y0 + h * 0.42) - 1:int(y0 + h * 0.42) + 1, bx] = True; bk &= m0
+    m = no_sliver(m0 & ~tool_behind(F, z), 6)   # (round 1's fixes: the arm in front hides it by depth, never a cut: cut by the arm, the bag was not
+    # drawn at all on the walk's passing frame facing E, and a cut box changed its marks; the depth sort leaves the arm's outline over it)
+    if m.sum() < 6: return None
+    if (bk & m).sum() < 2: bk = np.zeros((H, W), bool)   # (a buckle whole or not at all)
+    return F.add(name, m, mat_split([(lit_top(m0) & m, 'c2_accl'), (line_ & m, 'c2_accd'), (bk, 'c2_met')], 'c2_acc'), n_ell(x0 + w * 0.4, y0 + h * 0.4, w, h, 0.6), z, contour=2)
+
+def satchel_dress(F):
+    J = F.rig['J']
+    if not F.side:
+        cx, cdy, lx, dy = _front_geo(F); s = 1 if F.fac == 'S' else -1   # (s: the wearer's left on the screen)
+        bx = lx - 11.0 if s > 0 else lx + 2.4   # the bag on the front of the wearer's right hip, between the middle and the hanging arm (under it)
+        bag_strap(F, (cx + s * 8.0, 74.6 + cdy), (bx + 4.3 + s * 2.0, 94.4 + dy), z=43.0)
+        bag_box(F, bx, 93.6 + dy, 8.6, 7.0, 44.6)
+    else:
+        near = F.fac == 'E'   # facing E the right side (the bag's) faces the camera
+        bag_strap(F, F.T(49.0, 74.0), F.T(44.0, 86.0) if F.fac == 'W' else F.T(53.0, 86.0), z=43.0)
+        if near: x_ = F.T(42.6, 93.0)[0]; bag_box(F, x_ if not F.mir else x_ - 7.6, 93.0 + F.dy, 7.6, 7.0, 44.6)   # (over the hip's front, under the near arm)
+
+PACK_Z = 44.9   # (round 1's fixes) from behind the pack lies over the back under the arms (45): an arm reaching round the back (the can facing N)
+# passes over it; at 46.5 it covered that arm, which then came out of it (the arm check)
+def backpack_dress(F):
+    J = F.rig['J']
+    if not F.side:
+        cx, cdy, lx, dy = _front_geo(F)
+        if F.fac == 'S':   # the two straps over the shoulders and down the chest to under the arms; the pack's top peeks over the shoulders
+            for sg in (-1, 1): bag_strap(F, (cx + sg * 6.0, 74.0 + cdy), (cx + sg * 7.6, 89.0 + cdy), w=1.2, z=43.0, name='packstrap')   # (inside the chest, off the sleeves' edge)
+        else:   # from behind: the pack over the back, a top flap (acc2) and a front pocket, buckles
+            m0 = poly_mask([(cx - 8.0, 77.0 + cdy), (cx + 8.0, 77.0 + cdy), (cx + 9.0, 79.0 + cdy), (lx + 9.0, 94.0 + dy), (lx + 7.6, 96.0 + dy), (lx - 7.6, 96.0 + dy), (lx - 9.0, 94.0 + dy), (cx - 9.0, 79.0 + cdy)])
+            flap = m0 & (PY < 82.6 + cdy); pk = poly_mask([(lx - 5.4, 87.0 + dy), (lx + 5.4, 87.0 + dy), (lx + 5.4, 94.0 + dy), (lx - 5.4, 94.0 + dy)]) & m0
+            bk = np.zeros((H, W), bool)
+            for sg in (-1, 1): bk[int(82.6 + cdy):int(84.6 + cdy), int(round(cx + sg * 3.0))] = True
+            m = no_sliver(m0 & ~front_of(F, PACK_Z) & ~tool_behind(F, PACK_Z), 6)
+            for sg in (-1, 1):   # (each buckle whole or not at all)
+                b1 = bk & (np.abs(PX - (cx + sg * 3.0)) < 1.0)
+                if (b1 & m).sum() < 2: bk &= ~b1
+            if m.sum() >= 20:
+                F.add('pack', m, mat_split([(flap & m, 'c2_acc2'), (lit_top(m0) & flap & m, 'c2_acc2l'), (pk & ~shift(pk, 0, 1) & m, 'c2_accl'), (pk & ~shift(pk, 0, -1) & m, 'c2_accd'), (bk & m, 'c2_met')], 'c2_acc'),   # (a later rule wins: the flap's lit edge after the flap)
+                      n_ell(cx - 3.0, 84.0 + cdy, 12, 14, 0.7), PACK_Z, contour=2)
+    else:   # side on: the pack behind the back, a box standing 5 px off it from the shoulder blade to the waist; the strap down the chest's front
+        m0 = poly_mask(F.PT([(52.0, 76.6), (56.6, 77.6), (57.6, 80.0), (57.6, 93.0), (56.0, 95.0), (52.0, 95.0)]))
+        tor = part(F, 'torso')[0]; lit = lit_top(m0 & ~tor.mask)
+        far = parts_mask(F, lambda n: n.startswith(('arm_far', 'hand_far')))   # (round 1's fixes: the far arm swung back on the run, W3, passed
+        # behind the pack and came out of it, the arm check's "hidden part way": the pack yields to it, so the arm reads as one limb)
+        m = no_sliver(m0 & ~tor.mask & ~front_of(F, 30.0) & ~tool_behind(F, 30.0) & ~far, 6)
+        if m.sum() >= 10:
+            fl = m & (F.PYl < 81.0 + F.dy)
+            F.add('pack', m, mat_split([(lit & m, 'c2_accl'), (fl, 'c2_acc2'), (lit & fl, 'c2_acc2l')], 'c2_acc'), n_ell(*F.T(55.0, 84.0), 5, 10, 0.6), 30.0, contour=2)   # (the lit edge in each colour)
+        bag_strap(F, F.T(49.6, 74.2), F.T(46.0, 88.0), w=1.1, z=43.0, name='packstrap')
+
+GARMENTS.update({
+    'bandana': dict(slot='neck', label='Bandana', outfit=scarf_outfit, dress=bandana_dress, noskin=True, keys=('acc',)),
+    'necklace': dict(slot='neck', label='Necklace', outfit=scarf_outfit, dress=necklace_dress, noskin=True, keys=('acc', 'gem')),
+    'choker': dict(slot='neck', label='Choker', outfit=scarf_outfit, dress=choker_dress, noskin=True, keys=('acc', 'gem')),
+    'satchel': dict(slot='back', label='Satchel', outfit=scarf_outfit, dress=satchel_dress, noskin=True, keys=('acc', 'acc2', 'metal')),
+    'backpack': dict(slot='back', label='Backpack', outfit=scarf_outfit, dress=backpack_dress, noskin=True, keys=('acc', 'acc2', 'metal')),
+})
+NECKBACK = ['bandana', 'necklace', 'choker', 'satchel', 'backpack']
+NB_PARTS = ('neckband', 'necktri', 'necklace', 'pendant', 'bagstrap', 'bag', 'pack', 'packstrap')   # (their parts: the drift check's region)
+
 _O = lambda g, lab, outfit, dress, keys=('extra',), **kw: dict(slot='outer', label=lab, outfit=outfit, dress=dress, keys=keys, noskin=True, **kw)
 GARMENTS.update({
     'dress': dict(slot='top', label='Dress', outfit=onepiece_outfit('tee', 0.30), dress=dress_dress, keys=('top_phase0',), onepiece=True),
@@ -3277,6 +3467,16 @@ def lone_fix(B, slots, A=None):
             if o: B[y, x, :3] = max(set(o), key=o.count)
     return B
 
+def nb_lone(A, B, slots):
+    """(batch 6) the neck and back pieces: lone_fix, then a fill pixel of the piece's keys still with no same-colour 8-neighbour (none of its
+    ramp beside it: a chain's or a strap's end a hand cut off) is left to the base, up to three passes"""
+    B = lone_fix(B, slots); fills = keys_of(*slots) - outline_keys(slots)
+    for _ in range(3):
+        m = lone(B, in_set(B, fills) & (B[..., 3] > 0))
+        if not m.any(): break
+        B = B.copy(); B[m] = A[:B.shape[0]][m]
+    return B
+
 def arm_outline_fix(F, B):
     """(batch 4 round 1's fixes) after the render: every pixel of an arm (its sleeve and its hand) that shows over a part behind it
     (style2x.arm_check's edge: 4-beside a deeper part that is neither arm, hand nor tool) is the outline step of its ramp (STANDARD 8:
@@ -3690,6 +3890,22 @@ def rigid_region(gid, F, L):
         if not len(ys): return reg, b'', (0, 0)
         y0, x0 = ys.min(), xs.min(); sh = ref[y0:ys.max() + 1, x0:xs.max() + 1]
         return reg, sh.tobytes() + bytes(str(sh.shape) + str(F.lag) + str(F.blink), 'ascii') + bust_key(F, y0, x0), (int(x0), int(y0))
+    elif gid in NECKBACK:   # (batch 6) the neck and back pieces: their own parts, riding the torso; a neck piece also rides the neck, so the
+        # neck's place against the torso's origin is in the key (round 1 fell through to the scarf's wrap here and compared nothing)
+        reg = parts_mask(F, lambda n: n in NB_PARTS); ref = tor
+        cover = parts_mask(F, lambda n: n.startswith(('arm', 'hand')) or n in ('head', 'ear', 'hood'))
+        reg &= ~ndi.binary_dilation(cover, iterations=3) & ~ndi.binary_dilation(tool_mask(F), iterations=2) & (L[..., 3] > 0)
+        ys, xs = np.nonzero(ref)
+        if not len(ys): return reg, b'', (0, 0)
+        y0, x0 = ys.min(), xs.min(); sh = ref[y0:ys.max() + 1, x0:xs.max() + 1]; nk = b''
+        if G['slot'] == 'neck':
+            nm = parts_mask(F, lambda n: n == 'neck')
+            if nm.any():
+                ny, nx = np.nonzero(nm); nk = bytes(f'|neck {ny.min() - y0},{nx.min() - x0}|', 'ascii') + nm[ny.min():ny.max() + 1, nx.min():nx.max() + 1].tobytes()
+        pv = F.rig['J']['pelvis']; px_ = F.X(pv[0]) if F.side else pv[0]   # (the hips' place against the torso's origin: the satchel's bag rides the
+        # hips, which move against the torso on the axe's lift, the knees giving)
+        nk += bytes(f'|hips {round(px_ - x0, 1)},{round(pv[1] - y0, 1)}|', 'ascii')
+        return reg, sh.tobytes() + bytes(str(sh.shape) + str(F.lag) + str(F.blink), 'ascii') + bust_key(F, y0, x0) + nk, (int(x0), int(y0))
     else:
         wr = parts_mask(F, lambda n: n == 'scarf_wrap'); reg = wr.copy(); ref = wr
     cover = parts_mask(F, lambda n: n.startswith(('arm', 'hand', 'scarf_front', 'scarf_back', 'scarf_end', 'scarf_knot', 'scarf_over')))
@@ -3716,7 +3932,8 @@ def bust_key(F, y0, x0):
     # form too: the rig blends the bust's dome with the torso's normal by the pose, so on the rod's settle the same mask is lit a step apart)
     return bytes(f'|bust {ys.min() - y0},{xs.min() - x0},{ys.max() - y0},{xs.max() - x0}|', 'ascii') + bm[sl].tobytes() + nk
 
-FEATS = {'hoodie': ('hood',), 'scarf': ('scarf_front', 'scarf_back'), 'crop': ('neckline',), 'lowcut': ('neckline',), 'lowcut_cl': ('neckline',)}
+FEATS = {'hoodie': ('hood',), 'scarf': ('scarf_front', 'scarf_back'), 'crop': ('neckline',), 'lowcut': ('neckline',), 'lowcut_cl': ('neckline',),
+         'satchel': ('bag',)}   # (batch 6: the satchel's bag at the wearer's RIGHT hip)
 def features(gid, F, L):
     """where each of the garment's direction features shows (CLOTHES2 turned): {name: (px, centroid x from the neck)}"""
     J = F.rig['J']; nx = F.X(J['neck'][0]) if F.side else J['neck'][0]
@@ -3725,6 +3942,9 @@ def features(gid, F, L):
         if f == 'neckline':
             sk = in_set(L, keys_of(*SKIN_SLOTS))
             m = sk & parts_mask(F, lambda n: n in ('torso', 'bust'), top=True) & (PY < J['neck'][1] + 8.0)
+        elif f == 'bag':   # (batch 6) where the satchel's bag is DRAWN (its side), whether or not the swinging arm passes in front of it: on the
+            # walk's passing frames the hanging arm hides it wholly, which is the arm's occlusion, not a side
+            m = parts_mask(F, lambda n: n == 'bag')
         else:
             m = parts_mask(F, lambda n, f=f: n == f, top=True) & vis
         xs = np.nonzero(m)[1]
@@ -3756,6 +3976,7 @@ def cut_frame(gid, body, fac, clip, i, rb, full=False):
                 B = arm_outline_fix(F, B)
                 if GARMENTS[gid].get('cuff_line'): B = cuff_outline(F, B, GARMENTS[gid]['keys'])
                 B = lone_fix(B, GARMENTS[gid]['keys'], A if gid in ONEPIECES else None)   # (last: it mends only fills, so the outlines stay)
+            if gid in NECKBACK: B = nb_lone(A, B, GARMENTS[gid]['keys'])   # (batch 6: a lone pixel where an arm or a hand cuts a strap, a chain or a band)
             L = extract(A, B, keys); trim = None
             if gid in TALL_BOOTS: L, trim = boot_trim(F, L)
             if gid in OVER_BOOTS: L, trim = skirt_trim(F, A, L, legs_only=gid in ONEPIECES)
@@ -3997,6 +4218,13 @@ DEF = {'hoodie': {'top_phase0': '#2e3a52', 'top2': '#d8ccb0'}, 'crop': {'top_pha
        'barncoat': {'extra': '#6a4a2a', 'outer2': '#2a1e16'}, 'puffer': {'extra': '#a8442e'}, 'trench': {'extra': '#8a7450', 'outer2': '#5a4830', 'metal': '#b89a4a'},
        'apron': {'extra': '#4a3a2e'}, 'peacoat': {'extra': '#3a4258', 'metal': '#b89a4a'}, 'shawl': {'extra': '#5a2a2a', 'outer2': '#d0c0a0'},
        'raincoat': {'extra': '#9a7a24'},
+       # batch 6 (the wardrobe's own defs; the legacy three take the maker's first acc colours)
+       # (round 1's fixes) the bandana a deep oxblood: the wardrobe's #7a2e26 sat 0.063 from his nape from behind (#6a2622 0.083 is inside the 5% band)
+       'bandana': {'acc': '#5e221e'}, 'necklace': {'acc': '#c8a84a', 'gem': '#5ab0c8'}, 'choker': {'acc': '#7a2a44', 'gem': '#e0b84a'},   # (round 1's fixes) a wine velvet band with a gold gem: the black #1e1a1c sat 0.008 from
+       # the nape's shaded hair by moonlight from behind, and no step of a near-black ramp clears it (its highlight 0.118 against the hair's 0.080); on the wine
+       # its sheen row is the lit edge along 82% of the contact (skin 0.091)
+      
+       'satchel': {'acc': '#6a4428', 'acc2': '#4a2e1c', 'metal': '#b89a4a'}, 'backpack': {'acc': '#5a6a3a', 'acc2': '#3a2a1c', 'metal': '#b89a4a'},
        # (the long skirt's lock polish, the critic: #22222e sat near its outline's value, so its creases and outline vanished at 1x and it read
        # as a flat cut-out) a step lighter slate, #2e2e3e (night 0.089; #323244 0.085 and #363648 0.081 come within 5% of the line)
        # the socks (drawn in the ankle slot's keys, which the game maps to the socks' colour): a navy, by sock_night
@@ -4017,13 +4245,15 @@ LOOKS = {'hoodie': {'f': ['shortshorts'], 'm': ['shortshorts']}, 'crop': {'f': [
          **{k: {'f': [], 'm': []} for k in ONEPIECES}, **{k: {'f': ['tee', 'trousers'], 'm': ['tee', 'trousers']} for k in OUTERS},
          'vest': {'f': ['shirt', 'trousers'], 'm': ['shirt', 'trousers']}, 'overalls': {'f': ['longtee', 'trousers'], 'm': ['longtee', 'trousers']},
          # (the cardigan's lock polish: its moss first pick over the moss tee read as one green mass in the V; shown over the long tee)
-         'cardigan': {'f': ['longtee', 'trousers'], 'm': ['longtee', 'trousers']}}
-WD_ORDER = {'base': 10, 'socks': 18, 'shoes': 20, 'bottom': 30, 'top': 40, 'outer': 50, 'hair': 65, 'neck': 70, 'hat': 80}   # wardrobe378.js WD_Z
+         'cardigan': {'f': ['longtee', 'trousers'], 'm': ['longtee', 'trousers']},
+         # batch 6: the neck and back pieces over the tee and trousers (the default shirt's red hid the bandana's)
+         **{k: {'f': ['tee', 'trousers'], 'm': ['tee', 'trousers']} for k in NECKBACK}}
+WD_ORDER = {'base': 10, 'socks': 18, 'shoes': 20, 'bottom': 30, 'top': 40, 'outer': 50, 'back': 55, 'hair': 65, 'neck': 70, 'hat': 80}   # wardrobe378.js WD_Z
 TALL_BOOTS = ('wellies', 'ridingboots')   # drawn over the bottoms, under the top (clothes2.js overBottom: v2's per-item order)
 OVER_BOOTS = ('skirt', 'pleated', 'longskirt', 'nightgown', 'robe', 'pinafore', 'longcoat', 'trench', 'raincoat')   # (batch 3 round 2) the skirts hang OVER tall boots: with one of them worn a tall boot keeps
 # its slot's place under the bottom (clothes2.js overBoots, at their install); the installed mini keeps today's order (its hem never
 # reaches a boot's top)
-LAYER_NAME = {'top': 'top', 'bottom': 'bottom', 'neck': 'acc', 'hat': 'hat', 'shoes': 'shoes', 'socks': 'socks', 'outer': 'outer'}
+LAYER_NAME = {'top': 'top', 'bottom': 'bottom', 'neck': 'acc', 'back': 'acc', 'hat': 'hat', 'shoes': 'shoes', 'socks': 'socks', 'outer': 'outer'}
 
 def slot_of(gid): return (GARMENTS.get(gid) or HATS[gid])['slot']
 def pkl(*a): return os.path.join(RUN, 'cache', '_'.join(a) + '.pkl')
@@ -4225,7 +4455,9 @@ def speckle(gid, b):
 RULES = {'hood': {'S': 'centre', 'N': 'centre', 'W': 'right', 'E': 'left'},
          'neckline': {'S': 'present', 'N': 'absent', 'W': 'left', 'E': 'right'},
          'scarf_front': {'S': 'right', 'N': 'absent', 'W': 'left?', 'E': 'right?'},
-         'scarf_back': {'S': 'absent', 'N': 'left', 'W': 'right?', 'E': 'left?'}}   # (?: on the far side, hidden or on its side)
+         'scarf_back': {'S': 'absent', 'N': 'left', 'W': 'right?', 'E': 'left?'},   # (?: on the far side, hidden or on its side)
+         'bag': {'S': 'left', 'N': 'right', 'W': 'absent', 'E': 'present'}}   # (batch 6) the satchel's bag at the wearer's right hip: facing S the
+# screen's left, facing N its right; side on it shows only facing E (the right side toward the camera)
 def rule_ok(rule, px, dx):
     if rule.endswith('?'): return px <= 2 or rule_ok(rule[:-1], max(px, 4), dx)
     return {'present': px >= 4, 'absent': px <= 2, 'centre': px >= 4 and abs(dx) <= 1.5, 'left': px >= 4 and dx <= -2.0,
@@ -4517,6 +4749,15 @@ def sock_night(g, cols=None, frames=(('idle', 0), ('walk', 2), ('sit', 0))):
                     if edge is None or le < edge[0]: edge = (le, f'{b} {c} {fac}{i}')
     return worst, bad, edge
 
+def is_trim(gid):
+    """(batch 6) no part of the piece 3 px thick (a 3x3 block of its own fill keys) in any idle facing, either body: a trim, not a band"""
+    fills = keys_of(*GARMENTS[gid]['keys']) - outline_keys(GARMENTS[gid]['keys'])
+    for b in BODIES:
+        for fac in FACINGS:
+            L = layer_of(gid, b, 'idle', fac, 0)
+            if ndi.binary_erosion(in_set(L, fills), structure=np.ones((3, 3), bool)).any(): return False
+    return True
+
 LIT_SHARE = 0.6   # of the contact with the hair a lit edge runs along (a rim, a lining, a lit top plane)
 BAND_BORDER = 4   # px: a second colour's band (3+ px thick) bordering the skin along this many or more must clear it at night (the cuff)
 
@@ -4681,6 +4922,9 @@ def selftests():
         ov = overhead(hid, b, plant=('axe', 2)); got = [k for c, i, k, h in ov if (c, i) == ('axe', 2)]
         out.append(('hat-rule-can-fail', bool(got), f'the {hid} hat drawn whole (no yield) at the axe\'s wind-up facing N reads: {got[0] if got else "passed"}'))
     ok, info = meet_lib().meet_selftest(); out.append(('tool-meets-can-fail', ok, f'hair2v\'s drawn cases read {info} (want kiss, cross, behind, kiss)'))
+    if os.path.exists(pkl('g', 'satchel', b)):   # (batch 6) the satchel's bag drawn on the wrong side (its readings mirrored) must fail
+        r_ = load('g', 'satchel', b); bad_ = [f'{fac}{i}' for (fac, i), rec in r_['idle'].items() if 'bag' in rec['feat'] and not rule_ok(RULES['bag'][fac], rec['feat']['bag'][0], -rec['feat']['bag'][1])]
+        out.append(('turned-satchel-can-fail', len(bad_) > 0, f'the satchel with its bag mirrored to the wearer\'s left reads {len(bad_)} idle faults ({", ".join(bad_[:4])})'))
     if os.path.exists(pkl('g', 'cardigan', b)):   # (batch 4) an outer's drift measures: the cardigan's vertical knit shifted 1 px (round 2: the
         # shawl's interior is horizontal knit rows, which a 1 px sideways shift leaves the same inside; its own "no comparison is a FAIL" guards it)
         w, _, n_ = drift('cardigan', 'm', plant=('walk', 'S', 2))
@@ -4786,6 +5030,9 @@ def report(gids=SAMPLE, hats=SAMPLE_HATS):
         L.append(f'NOTE night-cream {gid}: in the slot\'s cream (#e8e0d0) {wc:.3f}' + (f', {len(badc)} readings under {NIGHT_GAP} (the outline at the sock\'s top parts it)' if badc else ''))
     for gid in [g for g in list(gids) if slot_of(g) != 'socks'] + list(hats):
         w, bad = night_check(gid)
+        if gid in NECKBACK and is_trim(gid) and bad:   # (batch 6) a piece with no part 3 px thick (a chain and a 2 px gem) is a trim: the band rule's trims
+            L.append(f'NOTE night {gid} ({DEF.get(gid)}): a trim (no part of it 3 px thick in any idle facing: a 1 px chain and a 2 px gem), so the area gap is a NOTE, as '
+                     f'the band rule\'s trims: against the skin over the figure {w.get("skin", 0):.3f}' + J(bad)); continue
         L.append(f'{P(not bad)} night {gid} ({DEF.get(gid)}): against the skin over the figure {w.get("skin", 0):.3f} (want {NIGHT_GAP} or more)'
                  + (f'; frames measured against the skin\'s mid step (under {SKIN_LOW} px of skin): {w.get("skin_const", 0)}' if w.get('skin_const') else '')
                  + (f'; a band of its second colour (3+ px thick, along the skin {BAND_BORDER}+ px) at the skin {w["band2_skin"]:.3f}' if 'band2_skin' in w else '') + J(bad))
@@ -5072,8 +5319,38 @@ def sheets(judge=JUDGE, pieces=None):
     strip_1x().save(os.path.join(judge, 'strip_1x.png'), optimize=True)
     today_new().save(os.path.join(judge, 'today_vs_new.png'), optimize=True)
 
+# ---- batch 7: the pattern tiles locked to the torso on v2 (CLOTHES2 batch 7's finding). wardrobe378's tile path indexed the 16 px tile by the 1x
+# frame's anchor table, which has no rows for v2 frames: the tile hung at a fixed place in each 1x quarter, fixed to the FRAME (the plaid stood
+# still while the body bobbed) and each tile pixel a 2x2 block. src/clothes2.js now gives the v2 composer each frame's torso origin and the
+# composer indexes the tile at v2's own pixels from it. The origin is the drift check's (rigid_region): the top-left of the rig's torso part,
+# a rigid point that moves with the torso; x is offset to the torso's middle at idle (per body and facing), so the tile is centred there
+JS_TORSO = os.path.join(pl2x.HD, '..', '..', 'src', 'clothes2.js')
+def torso_origins():
+    """{body: {clip: [x, y, ...]}} each v2 frame's torso origin in frame pixels (facings S W N E, frames in order), and {body: {facing: ox}}"""
+    out, ox = {}, {}
+    for b in BODIES:
+        out[b], ox[b] = {}, {}
+        for c in pl2x.DRAWN:
+            if c == 'strike': S.WEAPON[0] = 'club'
+            v = []
+            for fac in FACINGS:
+                for i in range(pl2x.CLIPS[c]['n']):
+                    F = S.build(b, fac, (c, i), 'base_' + b, None); ys, xs = np.nonzero(part(F, 'torso')[0].mask); v += [int(xs.min()), int(ys.min())]
+                    if c == 'idle' and i == 0: ox[b][fac] = int(round((xs.max() + 1 - xs.min()) / 2.0))
+            out[b][c] = v
+    return out, ox
+
+def write_torso_js(path=None):
+    """the table into src/clothes2.js between its /*TORSO*/ markers"""
+    path = path or JS_TORSO; o, ox = torso_origins(); js = open(path).read()
+    i0, i1 = js.index('/*TORSO*/'), js.index('/*/TORSO*/')
+    blob = json.dumps({'o': o, 'ox': ox}, separators=(',', ':'))
+    open(path, 'w').write(js[:i0 + len('/*TORSO*/')] + blob + js[i1:]); return len(blob)
+
 if __name__ == '__main__':
     cmd = sys.argv[1] if len(sys.argv) > 1 else 'preview'
+    if cmd == 'torso':
+        setup(); print('torso table', write_torso_js(), 'chars')
     if cmd == 'report':
         setup(); lines = report(); txt = '\n'.join(lines) + '\n'; print(txt)
         os.makedirs(JUDGE, exist_ok=True); open(os.path.join(JUDGE, 'check.txt'), 'w').write(txt)

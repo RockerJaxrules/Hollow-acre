@@ -1289,6 +1289,45 @@ five at 1x day and night). Round 2's judged caches: judge/_c2run/cache_b4_r2j.
   Then the brief (my cold read, the decisions: speckle a NOTE for the painted head pieces, the satchel's sides, the legacy first picks at
   install) and the report to the coordinator. Batch 7 (patterns) next: see the finding below.
 
+## Batch 6 round 1: the 31 FAILs fixed, the folder sent (Dec 12; judge/pl2_p1g_acc_r1/, local; not installed)
+
+**The coordinator's rulings:** speckle on the painted head pieces is a NOTE (judged by eye); at install src/clothes2.js gives the legacy glasses,
+the earrings and the legacy accessories their first picks as defs (the v2 path never uses WD_FIX).
+- **The 8 anchor FAILs were the paste, not the anchor.** The head's offset plus the face's shift equals pl2.json's eye delta in every frame (the hurt's
+  covered face included). hair2v.paste's clean-up ("where the frame cut it, no hair pixel is left alone") walks EVERY pixel of the sprite once any is
+  cut: on the painted pieces it recoloured the glints and the single steps of diagonal edges 3-19 px from the hand, for that frame only (a flicker
+  in the game). `acc2.paste` now pastes uncut (hair2v's `cut=False`), cuts by depth itself and cleans only the pixels beside the cut. Can-fail
+  `paste-cleanup-can-fail` (the monocle at hurt E2 pasted the old way reads off). check_head.txt 124 PASS, 0 FAIL, 63 NOTE.
+- **The neck and back pieces** (clothes2.py, uncommitted before this round, now committed):
+  - drift: `rigid_region` has a branch for them (`NB_PARTS`: their own parts, covers the arms, hands, head, ear, hood and the tool; keyed by the
+    torso's shape, the neck's place against its origin, the hips' place (the satchel's bag rides the hips, which move against the torso on the
+    axe's lift), lag, blink and the bust);
+  - speckle: marks read off the whole shape before any cut (`lit_top` of the uncut box, strap or pack), `pieces_ge` (pieces under 3 px dropped),
+    `no_sliver` (1 px columns and rows a cut leaves), and `nb_lone` after the render (lone_fix, then a lone fill with none of its ramp beside it
+    left to the base);
+  - tool-depth: `tool_behind(F, z)`: a piece yields only to the tool parts deeper than it (a tool in front covers it in the rig and the game
+    alike: yielding to the axe's haft in front of the satchel's bag changed the bag's edge frame to frame). The bandana's band grown past the neck
+    covered part of the axe head beside it from behind (axe N0) and the renderer's cluster melt re-stepped the tool's own pixels;
+  - the arms: from behind the pack lies under the arms (`PACK_Z` 44.9); side on it yields to the far arm swung back (run W3);
+  - the bag is never cut by the arm in front (the depth sort hides it; cut, it was not drawn at all on the walk's passing frame facing E);
+  - `mat_split` and `remat` let a LATER rule win: the choker's sheen, its gem's glint and the backpack's flap edge had been overwritten.
+- **Redrawn**: the choker (its two rows with contour 2 were outline top and bottom, a black slab, the gem's glint lost to the outline): three held
+  rows with no outline of its own, a sheen along its own top row (highlight on the lit left, `c2_accg`; light elsewhere), the base (`c2_accb`), a
+  deep row; a 2x2 gem facing S (glint pair over base pair). The pendant a filled 2x3 gem with no outline (an outlined 2 px gem read as a dark ring).
+  The bandana a lit edge and one fold (its dots never showed); side on its knot and a tail at the nape, so it turns.
+- **Sides**: `FEATS['satchel'] = ('bag',)`, `RULES['bag']` (S the screen's left, N its right, W absent, E present), measured where the bag is
+  DRAWN (the hanging arm hides it on the walk's passing frames facing E: occlusion, not a side). Can-fail `turned-satchel-can-fail`.
+- **Night**: the bandana `#5e221e` (0.095; the wardrobe's `#7a2e26` 0.063 from his nape from behind). The choker wine `#7a2a44` with a gold gem
+  `#e0b84a` (DECISION: the black sat 0.008 from the nape's shaded hair, and a near-black ramp's highlight reads 0.118 against the hair's 0.080, so no
+  step of it parts them; on the wine its sheen row is the lit edge along 82% of the contact; skin 0.091). The necklace is a trim (`is_trim`: no 3x3
+  block of its fill in any idle facing), so its area gap (0.029) is a NOTE under the band rule's logic (DECISION, for the coordinator).
+- check_nb.txt 95 PASS, 0 FAIL, 12 NOTE. The installed pieces cut byte-identically (70 frames of the scarf, hoodie, shirt, long coat, shawl, dress and
+  trousers against spr/hd). Round 1's caches: judge/_a2run/cache_acc_r1, judge/_c2run/cache_nb_r1. Sheets: scratchpad `b9/acc_judge.py`; report
+  `C.report(gids=C.NECKBACK, hats=[])` and `python3 acc2.py report all <file>`.
+- **At install** (after the critic): `acc2.write_layers` and clothes2 `write_layers(NECKBACK)` into spr/hd (`pl2_glasses_<id>`, `pl2_acc_<id>`), the
+  index HEAD's plus only those; src/clothes2.js the first picks as defs (acc2.DEF; clothes2 DEF for the five), hoops underHairN; the neck slot's
+  pieces under the hair facing N as today.
+
 ## Batch 7 finding (Dec 12, before any art): the pattern tiles are not locked to the torso on v2
 
 wardrobe378's tile path (`D.set(k,['tile',...])`, resolved in `wdComposeRows`) indexes the 16x16 tile by `fx = ax % WD_FW` and

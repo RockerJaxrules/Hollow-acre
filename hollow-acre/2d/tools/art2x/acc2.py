@@ -560,10 +560,33 @@ def sprite(pid, body, F0):
 
 def paste(pid, sp, F):
     """the sprite on frame F at the head's offset (and, worn on the face facing S, the face's own shift), cut where a part with a higher
-    depth is in front (a hand at the face); the tool is the game's own layer over it"""
+    depth is in front (a hand at the face); the tool is the game's own layer over it.
+    (round 1's 8 anchor FAILs) hair2v.paste's clean-up ("where the frame cut it, no hair pixel is left alone") walks EVERY pixel of the
+    sprite once any pixel is cut: on a painted piece it recoloured the glints and the single steps of diagonal edges 3-19 px from the hand
+    (the masks at the hurt's covered face and the axe's wind-up, the monocle's glint at hurt E2), so the piece changed for that frame
+    alone (a flicker), and the anchor check read it as the piece off its eye anchor. The anchor was right (the head's offset plus the
+    face's shift equals pl2.json's eye delta in every frame). Here the clean-up runs only on the pixels beside the cut, where a hand can
+    leave a sliver"""
     if PIECES[pid]['face'] and F.fac == 'S':
         fx, fy = HV.face_shift(F); sp = dict(sp, off=(sp['off'][0] - fx, sp['off'][1] - fy))
-    return HV.paste(sp, F, F.zk, None)
+    out = HV.paste(sp, F, F.zk, None, cut=False)   # (moved, nothing cut: hair2v's clean-up does not run)
+    (x, y), (x0, y0) = HV.off(F, lag=False), sp['off']; dx, dy = int(x - x0), int(y - y0)
+    ys, xs = np.nonzero(sp['rgba'][..., 3]); y2, x2 = ys + dy, xs + dx
+    ok = (y2 >= 0) & (y2 < H) & (x2 >= 0) & (x2 < W); ys, xs, y2, x2 = ys[ok], xs[ok], y2[ok], x2[ok]
+    cutm = np.zeros((H, W), bool); cutm[y2, x2] = sp['z'][ys, xs] <= F.zk[0][y2, x2]   # (every painted pixel is kind 0: hair2v's rule, sz > fz)
+    if not cutm.any(): return out
+    out[cutm] = 0
+    near = ndi.binary_dilation(cutm, structure=K8) & (out[..., 3] > 0) & ~cutm
+    k = out[..., 0].astype(int) << 16 | out[..., 1].astype(int) << 8 | out[..., 2]
+    for yy, xx in zip(*np.nonzero(near)):   # (a lone pixel the cut left: its neighbours' colour where 2+ agree, else gone, as hair2v does)
+        nb = [(yy + j, xx + i) for i in (-1, 0, 1) for j in (-1, 0, 1) if (i or j) and 0 <= yy + j < H and 0 <= xx + i < W and out[yy + j, xx + i, 3]]
+        if any(k[q] == k[yy, xx] for q in nb): continue
+        hn = [k[q] for q in nb]
+        if len(hn) >= 2:
+            kk = max(set(hn), key=hn.count)
+            if hn.count(kk) >= 2: out[yy, xx, :3] = ((kk >> 16) & 255, (kk >> 8) & 255, kk & 255); continue
+        out[yy, xx] = 0
+    return out
 
 def layers(pid, body):
     """{(clip, facing, i): layer (FH x W)} for every frame"""
@@ -718,6 +741,13 @@ def report(pids):
     keep = dict(_LD[('round', 'f')]); k0 = ('walk', 'S', 2); _LD[('round', 'f')][k0] = np.roll(keep[k0], 1, axis=1)
     n, bad = check_anchor('round', 'f'); _LD[('round', 'f')] = keep
     lines.append(('PASS' if bad else 'FAIL') + f' anchor-can-fail: the round glasses shifted 1 px on the walk S2 measure {bad[:1]}')
+    # (round 1's 8 anchor FAILs) the monocle at the hurt's E2 pasted the old way, hair2v's clean-up over the whole sprite once a hand cuts it:
+    # its glint 19 px from the hand recoloured, which the anchor check must read
+    if ('monocle', 'f') in _LD:
+        keepm = dict(_LD[('monocle', 'f')]); km = ('hurt', 'E', 2); Fm = HV.frames('f')[km]
+        _LD[('monocle', 'f')][km] = HV.paste(sprite('monocle', 'f', HV.pitch_ref('f')[('E', Fm.pitch)]), Fm, Fm.zk, None)[:FH].copy()
+        n, bad = check_anchor('monocle', 'f'); _LD[('monocle', 'f')] = keepm
+        lines.append(('PASS' if bad else 'FAIL') + f' paste-cleanup-can-fail: the monocle at the hurt E2 pasted with hair2v\'s whole-sprite clean-up reads off {bad[:1]}')
     keepb = dict(_LD[('bow', 'f')]); kb = ('idle', 'S', 0); _LD[('bow', 'f')][kb] = keepb[kb][:, ::-1].copy()
     tr = check_turn('bow', 'f'); _LD[('bow', 'f')] = keepb
     lines.append(('PASS' if not all(x[2] for x in tr) else 'FAIL') + f' turned-can-fail: the bow mirrored to the wearer\'s right facing S reads {tr[0][1]}')
