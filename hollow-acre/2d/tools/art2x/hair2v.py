@@ -534,8 +534,11 @@ def meet_frame(fac, tool, player, head, hm, detail=False, thead=None, beard=Fals
         kind = meet_kind(front, back, comp, np.ones((H, W), bool)); used |= near(comp, 2)
         if (ndi.binary_dilation(comp, structure=K8) & vis & (tall if fac != 'N' else True)).sum() < 2: kind = 'hidden'   # (the part behind
         # wholly hidden there: a feature behind the tool, or a tool behind the hair, with nothing of it meeting the other's edge)
-        if parallel(comp, tool, tall, run=beard): kind = 'kiss'   # (lying along each other, hidden or not: the crest read as the axe's handle, a club
-        # laid over a lock hides it along its length; b2 r2 critic, the lob's club wind-up)
+        if not (fac == 'N' and kind == 'hidden' and not beard) and parallel(comp, tool, tall, run=beard): kind = 'kiss'   # (lying along each
+        # other, hidden or not: the crest read as the axe's handle, a club laid over a lock hides it along its length; b2 r2 critic, the lob's
+        # club wind-up. The polish: facing N a tool wholly hidden behind the hair there, nothing of it showing beside the overlap, lies along
+        # nothing the eye sees: the hoe's blade seen edge on behind the mohawk's fan. The crest's case keeps failing: the axe's head shows
+        # above the haft hidden along it)
         if MEET_DBG is not None: MEET_DBG.append((comp, kind))
         if kind != 'kiss': okov |= comp
         if kind == 'kiss': out.append((int(comp.sum()), 'kiss', _box(comp), False, 0) if detail else (int(comp.sum()), 'kiss'))
@@ -662,12 +665,20 @@ def crossing_selftest():
     # the same 4-row nub in the axe's held wind-up (frame 2: fails) and in the transitional frame after it (frame 3: reported)
     nb = [(48, 'nub', (16, 41, 19, 52), False, 4)]; kept, rep = held_nubs({('axe', 'N', 2): nb, ('axe', 'N', 3): nb})
     got += ['nub' if kept[('axe', 'N', 2)] else 'ok', 'reported' if (not kept[('axe', 'N', 3)] and rep == [('axe', 'N', 3, 4)]) else 'nub']
-    want = [['kiss'], ['cross'], [], ['miss'], None, [], 'stack', 'ok', 'nub', 'ok', 'ok', 'nub', 'reported']
+    # (the polish) a head wholly hidden behind the knot (no column: nothing of it shows); facing N a bar wholly hidden behind a dome's top
+    # lies along nothing the eye sees (hidden), the same bar poking 6 px out of the dome's side lies along its top (kiss)
+    got += [stack_with(12, 20, 46, 50)]
+    def bar_behind(x1):
+        tl = np.zeros((H, W), bool); tl[22:24, 36:x1] = True
+        g = meet_frame('N', tl, np.zeros((H, W), bool), hd2, dome, detail=True); return sorted(set(x[1] for x in g if x[1] != 'sliver'))
+    got += [bar_behind(60), bar_behind(74)]
+    want = [['kiss'], ['cross'], [], ['miss'], None, [], 'stack', 'ok', 'nub', 'ok', 'ok', 'nub', 'reported', 'ok', [], ['kiss']]
     ok = all(g == w for g, w in zip(got, want) if w is not None) and 'sliver' in got[4]
     return ok, 'haft along it ' + ('/'.join(got[0]) or 'ok') + ', rod across it ' + ('/'.join(got[1]) or 'none') + \
         ', stair 3 px from a crossing ' + ('/'.join(got[2]) or 'ok') + ', 14 px from it ' + ('/'.join(got[3]) or 'ok') + \
         ', a tool tip 3 px over a dome ' + ('/'.join(got[4]) or 'ok') + ', 24 px over it ' + ('/'.join(got[5]) or 'ok') + \
-        f', a head on a knot\'s top {got[6]}, across it {got[7]}, an axe head 4 of 20 rows over a dome {got[8]}, 7 rows {got[9]}, hidden {got[10]}, the 4-row nub held {got[11]}, transitional {got[12]}'
+        f', a head on a knot\'s top {got[6]}, across it {got[7]}, an axe head 4 of 20 rows over a dome {got[8]}, 7 rows {got[9]}, hidden {got[10]}, the 4-row nub held {got[11]}, transitional {got[12]}' + \
+        f', a head wholly hidden in the knot {got[13]}, a bar wholly hidden along a dome\'s top facing N ' + ('/'.join(got[14]) or 'ok') + ', the bar poking out of its side ' + ('/'.join(got[15]) or 'ok')
 
 def held_nubs(det, held_fn=held):
     """a tool head's nub over the hair fails in a held frame (the wind-up key pose, the hit, 140 ms or more); in a transitional
@@ -714,6 +725,8 @@ def stacks(fac, thead, hm, head):
         if not near.any(): continue
         hn = thead & ndi.binary_dilation(comp, structure=K8, iterations=8)
         hv = thead & ~hm if fac == 'N' else thead   # (the head where it shows: behind the hair facing N, over it facing S)
+        if not (hv & ndi.binary_dilation(comp, structure=K8, iterations=2)).any(): continue   # (the polish: a head wholly hidden behind the
+        # feature makes no column with it; the mohawk's fan hides the axe's head at N1)
         both = 0
         for y in np.nonzero(comp.any(1) & hv.any(1))[0]:
             xs = np.nonzero(comp[y])[0]
@@ -1107,7 +1120,7 @@ def main(styles, judge=None):
             ok, info = meet_selftest()
             lines.append(f'{"PASS" if ok else "FAIL"} tool-meets-hair-can-fail: drawn cases read {info} (want kiss, cross, behind, kiss)')
             ok, info = crossing_selftest()
-            lines.append(f'{"PASS" if ok else "FAIL"} crossing-can-fail: drawn cases read {info} (want kiss, cross, ok, miss, sliver, ok, stack, ok, nub, ok, ok, nub, reported)')
+            lines.append(f'{"PASS" if ok else "FAIL"} crossing-can-fail: drawn cases read {info} (want kiss, cross, ok, miss, sliver, ok, stack, ok, nub, ok, ok, nub, reported, ok, ok, kiss)')
             ok, info = haft_line_selftest()
             lines.append(f'{"PASS" if ok else "FAIL"} haft-line-can-fail: a tail under the head on a raised tool\'s column, 8 px off it, the tool held low: '
                          f'{info} (want stack, ok, ok)')

@@ -345,7 +345,9 @@ def short(F):
     c = HC(F)
     if c.fac == 'S':
         quiff = c.poly([(96 - x, y) for x, y in [(37.6, 44.6), (34.0, 46.4), (30.6, 46.6), (28.0, 44.4), (28.8, 40.4), (32.2, 36.0), (37.4, 31.6),
-                        (44.0, 29.4), (50.6, 30.4), (56.0, 33.8), (52.6, 39.6), (45.0, 42.6)]])   # (to the wearer's left: the side part lifts to the right)
+                        (43.2, 29.6), (49.0, 31.6), (56.0, 33.8), (52.6, 39.6), (45.0, 42.6)]])   # (to the wearer's left: the side part lifts to the right;
+        # the polish: its peak 0.8 px and its inner end 1.6 px further toward the wearer's left, so the axe's head raised over the middle at
+        # the wind-up and the frame after no longer sits on the lift's middle, one column with it: the stack check)
         m = ((c.shell(3.6, 2.2) & c.above(56.0)) | quiff) & ~hole_front(c, [(29, 56), (31.6, 55.0), (32.2, 52.2), (33.4, 49.6), (35.6, 47.0), (38.4, 45.4),
                        (42.0, 44.6), (46.0, 44.4), (50.0, 44.8), (54.0, 45.4), (57.4, 46.0), (60.2, 46.8), (62.6, 47.6), (63.4, 50.4), (64.4, 55.0), (67, 56)])
         lk, r, th = split(c, m, (36, 30), [-120, -12, 12, 32, 52, 80], swirl=-0.5)   # (every lock swept from the part to the right)
@@ -583,6 +585,8 @@ def shaggy(F):
         # the fringe's level hem)
         lk, r, th = split(c, m, (48, 12), [-90, 54, 70, 84, 96, 110, 126])
         lk = HX.tips(c, lk, r, m, c.above(58) | (PX < c.X(30)) | (PX > c.X(66)), 2.6, 1.8, 92, th)
+        # (the polish left his hoe's N1 sliver: the blade's end, 3 px beside the neck under a 1 px slit between two ends; the slit closed,
+        # a notch, or that end longer each cut the axe's, pick's or hoe's ends beside the neck in other low frames into new slivers)
     else:
         m = (c.shell(4.2, 3.0) | c.poly([(48, 44), (64, 39), (69.0, 50), (69.4, 56), (69.6, 60.0), (72.6, 62.6), (75.2, 65.0), (70.8, 65.6), (66.6, 64.8),
                                           (62.6, 65.8), (59.6, 64.4), (57.0, 65.2), (55.0, 61.6)])) & \
@@ -607,6 +611,10 @@ def segs(c, m, ys):
 
 FAN = [(43.6, 44.6), (43.0, 38.4), (40.6, 35.6), (39.2, 31.6), (39.6, 27.6), (42.0, 29.4), (43.4, 25.6), (45.4, 28.4), (47.0, 23.8), (48.8, 27.6),
        (50.6, 24.0), (52.2, 28.2), (54.0, 27.4), (55.2, 30.2), (57.0, 29.2), (56.8, 31.8), (55.2, 34.8), (53.0, 38.0), (52.4, 44.6)]
+# (the polish after the beards left it as locked: the hoe's blade seen edge on lies across the fan's middle at its N wind-up and the
+# frame after, its right end poking 3 px out of the fan's side; filling the two left notches hid the 1 px slivers there, but then the
+# blade, hidden along the fan but for its poking end, lay along it (a kiss), and a taller or lower fan breaks the axe's N1 (wholly hidden)
+# and N2 (7+ rows of its head) views. It needs a redrawn fan, not a polish: PIPELINE 10.6b's polish notes)
 # (front and back: the crest's locks fanning out at the top, 16 px across, its top a row of points; an axe, pick or hoe overhead crosses it
 # or sits behind its broad top, never on a tip; locks running UP, not banded across, so it reads as hair, not a handle)
 def mohawk(F):
@@ -1572,7 +1580,8 @@ def spacebuns(F):
         ll, _, _ = split(c, m & ~part & (PX < c.X(48)), (33, 38), [-150, -60, 30, 120])
         rl, _, _ = split(c, m & ~part & (PX >= c.X(48)), (63, 38), [-120, -30, 60, 150])
         lk = put(c, ll + rl, R=4.0, cmask=np.zeros((H, W), bool), crease=-1, under=None, cap=BIG_CAP)
-        buns = [(31.8, 38.6), (64.2, 38.6)]
+        buns = [(31.8, 38.6), (64.2, 38.6)] if c.fac == 'N' else [(32.8, 38.6), (63.2, 38.6)]   # (the polish: front on a px in, so the left
+        # one (the wearer's right) keeps 3+ px off the club raised beside the face at the strike's wind-up, where it passed about 2 px off)
     else:
         m = c.shell(1.6, 1.2) & ~hole_side(c, HL_W)
         lk, r, th = split(c, m, (56, 34), [-180, -100, -20, 60, 140]); lk = put(c, lk, R=4.0, cmask=np.zeros((H, W), bool), crease=-1, under=None, cap=BIG_CAP)

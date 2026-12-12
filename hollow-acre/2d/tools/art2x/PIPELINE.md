@@ -996,18 +996,24 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   (fails) and in the frame after it (reported). On N every raised tool's head and haft cross the crown's
   middle line, so a tall crown feature there (a knot) goes off-centre on the wearer's side, the same side in every facing.
   b1/b2 polish, queued (one pass after the beards; the batch-1 and batch-2 styles are locked, so these are reported, not
-  yet changed): the mohawk stacks at axe N1-N3, hoe N2-N3 and pick S2/S3/N3, and shows 1 px slivers of the pick (N1) and
+  yet changed; the pass's result follows): the mohawk stacks at axe N1-N3, hoe N2-N3 and pick S2/S3/N3, and shows 1 px slivers of the pick (N1) and
   hoe (N2, N3); shaggy shows a 3 px sliver of the hoe at N1 (male); short stacks at axe S2/S3. No held frame of a locked
   style shows a nub. Low priority, the transitional nubs (a 2-5 row peek of the axe head over the hair facing N, the
   frame before or after the wind-up's key pose): crop, swoop, lob, wavy and shaggy at axe N1; curly and the mohawk at
   axe N3. Space buns (locked in b3; the coordinator queued it after round 2): facing S the left bun (the screen's left)
   passes the club raised beside the face at the strike's wind-up only about 2 px from the club's tip (strike S0-S2, both
   bodies; judge/pl2_p1f_hair_b3r2/spot_spacebuns_club.png), so it reads tight: open the gap there.
-  NEXT, FOR A FRESH SESSION: the beards are LOCKED and installed behind ?hd=1 (commit 5d3ba68a; locked/beards; their notes
-  below, after their plan). Left: the polish queue above (the mohawk's stacks and slivers, shaggy's hoe N1 sliver, short's
-  axe S2/S3 stacks, the transitional nubs (low priority), the space buns' tight spot beside the club facing S): fix what is
-  cheap with `python3 hair2v.py <style> judge DIR` staged (HAIR_OUT), note the rest, reinstall, the full test run, report.
-  The previous session stopped here with its context nearly spent; nothing of the queue is begun.
+  The polish pass (done, Dec 12; judge/pl2_p1f_hair_polish, brief.txt; installed behind ?hd=1): short's quiff lift front on
+  0.8-1.6 px further to the wearer's left (no stack at axe S2/S3 or anywhere); the space buns front on a px in (4 px of
+  background to the club at strike S1 and the rod at S2-S3, was 3; from behind unchanged). Two false fails removed from the
+  checks, each with a crossing-can-fail case: a tool head WHOLLY hidden behind a feature makes no `stack` (the mohawk's axe N1);
+  facing N a tool wholly hidden at an overlap, nothing of it showing beside it, is no kiss by lying along (the crest's case,
+  the axe's head showing above the haft hidden along it, still fails). Left as locked, measured (a redrawn fan or crown, not a
+  polish): the mohawk's 1 px slivers (pick N1, hoe N2/N3) and stacks (axe N3, pick S2/S3, hoe N2/N3: the hoe's edge-on blade
+  lies across the fan's middle, its end poking 3 px out; filled notches made the hidden blade lie along the fan, a taller or
+  lower fan breaks the axe's N1 and held N2 views); shaggy's hoe N1 sliver (closing its 1 px slit or a longer end made new
+  slivers of the tools' ends beside the neck at N0, N4, N7); the transitional nubs. With stacking on for every style, 50 of the
+  52 style-body pairs show no fault in any tool frame. The hats (P1h) are drawn next in `hats2.py` (HATS2.md).
   The beards (P1f step 5b; the coordinator's order: stubble, moustache, goatee, full; every facing and clip, with the tool
   checks):
   - The game already has them: src/custom.js `LOOK_OPTS.beard` (stubble, moustache, goatee, full = 'Beard'), each the layer
