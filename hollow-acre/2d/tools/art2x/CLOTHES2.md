@@ -1,7 +1,7 @@
 # P1 clothes and accessories on player sheet v2 (CLOTHES2: pipeline notes, until merged into PIPELINE.md §10)
 
-Status, Dec 12 (latest): batch 7 round 3 sent (judge/pl2_p1g_patterns_r3/; the marks rule, the dots, the buttons and the default's navy plaid
-all behind ?pat2=1, PAT_R2 still false until approved); batch 6 LOCKED and installed; batch 8 done (test_outfit2); the polish pass done.
+Status, Dec 12 (latest): batch 7 round 3 judged 6.0: PLAID and STRIPES approved and SHIPPED behind ?hd=1 (with the critic's polish); the DOTS
+in round 4 (judge/pl2_p1g_patterns_r4/, behind ?pat2=1); batch 6 LOCKED and installed; batch 8 done (test_outfit2); the polish pass done.
 Earlier, Dec 7: round 2 (s1) is built: judge/pl2_p1g_clothes_s1/ (local), 141 checks, all PASS; see "Round 2 (s1)" at the end.
 Earlier, Dec 6 (late): the STYLE SAMPLE (s0) was built and sent to the critic: `clothes2.py`, the judge folder
 judge/pl2_p1g_clothes_s0/ (local). Its layers are staged in judge/_c2run/layers (local), NOT installed in spr/hd until the sample
@@ -304,6 +304,9 @@ against the 200 line (judged OK by eye in r3); the mini skirt's night gap 0.082;
 back 0.012-0.071 from it with no lit edge, the PLAIN shirt as well (0.029-0.071), so no pattern causes it. The contact is where the hair's ends
 fall, below the collar, so no collar edge can reach it: the hair's own ends must part them (a night edge or a lit tip on the hair). Short hair and
 the bob never touch the shirt from behind (11 px apart, the neck between). Readings: judge/pl2_p1g_patterns_r3/readings.txt (`NOTE hair`).
+**Logged after patterns round 3 (the coordinator, Dec 12; not fixed now):** (1) §11.9: the pale and cream PLAIN and DOTTED shirts sit 0.001-0.022
+from the palest skin (#fbe4d4) by moonlight, by area (plaid and stripes 0.048-0.076 through their pattern px); (2) long hair lies on the PLAID
+shirt's back at 0.012 by moonlight (her run N1; the hair note above).
 **The threshold rule** (the coordinator, Dec 12): never tune a piece to sit just under or over a check's line. Any reading within 5%
 of a threshold is FLAGGED in the brief for an eye check by the critic, whose verdict decides it. Flagged so far: the long tee's
 night gap 0.082 and the blouse collar's band 0.082 (line 0.08); the raglan's lit edge at the nape 62% (line 60%); the brick sweater's
@@ -1534,6 +1537,21 @@ restored outline: the cloth's own outline colour):
   (a HEAD archive, rebuilt when HEAD moves) on 8798, gate.sh and mkcheck.sh (the gate and the folder's check.txt), pat_export3.js,
   p3looks.json, p3_folder.py, cmp.py (old beside new), strip1x.py, dbg3.js and dbgview.py (the plan's labels as an overlay), cmp1x.js.
 - At approval: make `PAT_R2` true (or drop the flag) in src/clothes2.js; test_tile2's ?pat2=1 page then tests the shipped path.
+
+## Batch 7 round 3's verdict (6.0): PLAID 6.5 and STRIPES 6.5 APPROVED and SHIPPED behind ?hd=1 (Dec 12)
+
+- **Per pattern** (`SHIP3`, `shipped`): the plaid and the stripes take round 3's plan with ?hd=1 alone (the V2 plaid tile, the default red's navy
+  Auto); every other tile keeps round 2's per-part tile, and the new dots (round 4) stay behind ?pat2=1. PAT_R2 still means ?pat2=1.
+- **The polish, from the critic:**
+  - the default jeans' green Auto dropped (BLOCKING: one band per leg, nothing crossing it, read as a knee patch or a grass stain; t364);
+  - side on (walk E 2-5) the navy band filled the torso's 3 px back strip beside the outline, so the back edge read 4-5 px dark (STANDARD 4): a
+    check's dark band RUNNING ALONG an edge (an 8-connected run of 4+ band px beside the silhouette, the hem or an arm's contour) keeps 1 px off
+    the outline; a band crossing an edge still runs out to it (its end is 3 px). Can-fail `C2_HUG_OFF`;
+  - the crossings their darker step (t364: none could be found at 6x): the bands are laid at the pattern colour's own step ('2', P[k]) instead
+    of a step under it, so a crossing ('4', P[k-2]) lies two steps under its band on the lit cloth and one in the shade. By moonlight a band
+    now sits 0.051-0.083 under the red (lit to shade), a crossing 0.07-0.14.
+- **test_tile2** (the ?hd=1 page): the shipped plaid and stripes go through the plan and the dots do not; no navy band runs 4+ px along the
+  silhouette in idle, walk or run (can-fail: the gap off, 22 runs on the walk side on); a crossing is darker than its band (120 of 120).
 
 ## Batch 8: today's 14 one-piece outfits on v2 (Dec 12)
 

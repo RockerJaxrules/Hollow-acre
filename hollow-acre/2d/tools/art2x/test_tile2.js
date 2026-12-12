@@ -25,6 +25,31 @@ async function open(b,q){const ctx=await b.newContext({viewport:{width:1280,heig
 const BUILD=`async function build(g){const w=S.look.w,t0=performance.now();while(performance.now()-t0<60000){const B=PL2.built.get('farmer|'+g);
     if(B&&B.sig===wdSig(w)+pl2Body(w)){const c=B.c,x=c.getContext('2d').getImageData(0,0,c.width,c.height).data;return {w:c.width,h:c.height,px:x};}
     pl2Get('farmer',w,g);await new Promise(r=>setTimeout(r,150));}return null;}`;
+// (round 3's verdict: plaid and stripes shipped with ?hd=1) in the page with ?hd=1 alone: the default plaid shirt and striped trousers compose
+// through round 3's plan and the dots do not; no navy band runs 4+ px along the silhouette beside its outline (the critic: side on the back
+// strip read 4-5 px dark; can-fail C2_HUG_OFF); and a crossing of the plaid is darker than the band beside it (t364)
+function R3SHIP(hugOff){return (async()=>{
+  async function build(g){const w=S.look.w,t0=performance.now();while(performance.now()-t0<60000){const B=PL2.built.get('farmer|'+g);
+      if(B&&B.sig===wdSig(w)+pl2Body(w)){const c=B.c,x=c.getContext('2d').getImageData(0,0,c.width,c.height).data;return {w:c.width,h:c.height,px:x};}
+      pl2Get('farmer',w,g);await new Promise(r=>setTimeout(r,150));}return null;}
+  const w=S.look.w,d=pl2D(),F=d.frame,fw=F.fw,fh=F.fh,sv={top:w.pat.top,bottom:w.pat.bottom},out={plans:{},runs:0,walkSide:0,longest:0,where:[],cross:[0,0]};
+  const hx=c=>(c[0]<<16)|(c[1]<<8)|c[2],NV=new Set(wdRamp2('#2a3048','cloth').slice(1).map(hx)),OL=hx(wdRamp2(wdColD(w,'top'),'cloth')[0]);
+  window.C2_HUG_OFF=hugOff?1:0;
+  for(const [t,bt] of [['dots',''],['plaid','stripes']]){window.C2_DBG3=[];w.pat.top=t;w.pat.bottom=bt;PL2.built.delete('farmer|move');const D=await build('move');
+    const pl=window.C2_DBG3;window.C2_DBG3=null;out.plans[t+'/'+bt]=[...new Set(pl.map(p=>p.name))];if(t!=='plaid'||!D)continue;
+    for(const cn of ['idle','walk','run']){const C=d.clips[cn];for(let k=0;k<d.facings.length;k++)for(let f=0;f<C.n;f++){
+      const at=(x,y)=>x<0||y<0||x>=fw||y>=fh?-1:(((C.row+k)*fh+y)*D.w+f*fw+x)*4,col=i=>i<0?-1:D.px[i+3]?hx([D.px[i],D.px[i+1],D.px[i+2]]):-2;
+      const edge=(x,y)=>{const i=at(x,y);if(col(i)!==OL)return false;return [[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>col(at(x+a,y+b))===-2);};   // (the shirt's outline beside the background)
+      const hug=new Uint8Array(fw*fh);for(let y=0;y<fh;y++)for(let x=0;x<fw;x++){if(!NV.has(col(at(x,y))))continue;if([[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>edge(x+a,y+b)))hug[y*fw+x]=1;}
+      const seen=new Uint8Array(fw*fh);for(let i=0;i<fw*fh;i++){if(!hug[i]||seen[i])continue;let n=0;const st=[i];seen[i]=1;
+        while(st.length){const j=st.pop();n++;const x=j%fw,y=(j/fw)|0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=fw||yy>=fh)continue;const q=yy*fw+xx;if(hug[q]&&!seen[q]){seen[q]=1;st.push(q);}}}
+        if(n>=4){out.runs++;if(cn==='walk'&&/[EW]/.test(d.facings[k]))out.walkSide++;if(out.where.length<6)out.where.push(`${cn} ${d.facings[k]}${f}: ${n} px`);}out.longest=Math.max(out.longest,n);}}}
+    // the crossings: each '4' of the plan on the torso beside a '2', both shown in the composite, lighter cloth only (the shade's step clamps)
+    for(const P of pl){if(P.kind!=='top'||P.clip!=='idle')continue;const C=d.clips.idle,k=d.facings.indexOf(P.dir);P.frames.forEach((Fr,f)=>{if(!Fr)return;
+      for(let i=0;i<fw*fh;i++){if(Fr.ch[i]!==52||Fr.part[i]!==0)continue;const x=i%fw,y=(i/fw)|0,j=(((C.row+k)*fh+y)*D.w+f*fw+x)*4,L=(D.px[j]*299+D.px[j+1]*587+D.px[j+2]*114)/1000;
+        for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const q=(y+b)*fw+x+a;if(Fr.ch[q]!==50||Fr.part[q]!==0)continue;const jj=(((C.row+k)*fh+y+b)*D.w+f*fw+x+a)*4,LB=(D.px[jj]*299+D.px[jj+1]*587+D.px[jj+2]*114)/1000;
+          if(LB<40)continue;out.cross[1]++;if(L<LB-8)out.cross[0]++;break;}}});}}
+  window.C2_HUG_OFF=0;w.pat.top=sv.top;w.pat.bottom=sv.bottom;PL2.built.delete('farmer|move');return JSON.stringify(out);})();}
 // (round 3, in the page) the marks rule: the diagnostic tile on the default shirt and trousers, the move group composed plain, with the tile, and with
 // the tile under round 2's rule (C2_MARKS_R2: the can-fail); each changed px read against its part's anchor, and the px beside an edge, a detail,
 // skin and the placket counted
@@ -149,6 +174,11 @@ function R3DOTS(r2){return (async()=>{
   ok('each part\'s tile is laid from its own anchor (the torso, each sleeve from its shoulder, each trouser leg from its hip; idle, walk, run, the axe; S W N E): every changed pixel on its part\'s 2',n>=100&&!bad.length&&tot.leg[0]>200&&tot.arm[0]>100,{frames:n,changed:{torso:tot.torso[0],arm:tot.arm[0],leg:tot.leg[0]},bad:bad.slice(0,6)});
   ok('the pattern reaches the cloth: of the cloth px on a 2 whose 4-neighbours are the same cloth, 95%+ changed per part (a px beside an outline, skin or another slot stays plain, so a garment\'s marks show)',recall('torso')>=0.95&&recall('arm')>=0.95&&recall('leg')>=0.95,{torso:recall('torso').toFixed(2),arm:recall('arm').toFixed(2),leg:recall('leg').toFixed(2)});
   ok('can-fail: the trouser legs read against the torso origin alone (round 1, the plaid sliding over the swinging legs) fail on the walk (precision under 0.5 in every walk frame)',can.length===0&&cl[0]>200,{legPx:cl[0],passing:can.slice(0,4)});
+  const sh=JSON.parse(await A.ev(`(${R3SHIP.toString()})(false)`)),sc=JSON.parse(await A.ev(`(${R3SHIP.toString()})(true)`));
+  ok('shipped with ?hd=1 alone: the plaid shirt and the striped trousers compose through round 3\'s plan (the marks rule), the dots do not (round 4 behind ?pat2=1)',(sh.plans['plaid/stripes']||[]).includes('pl_top_shirt')&&(sh.plans['plaid/stripes']||[]).includes('pl_bottom_trousers')&&(sh.plans['dots/']||[]).length===0,sh.plans);
+  ok('shipped plaid: no navy band runs 4+ px along the silhouette beside its outline (idle, walk, run, S W N E: the back edge never reads 4-5 px dark)',sh.runs===0&&sh.longest>=1,{runs:sh.runs,longest:sh.longest,where:sh.where});
+  ok('can-fail: with the 1 px gap off (C2_HUG_OFF) the band runs along the outline (the walk side on)',sc.runs>=3&&sc.walkSide>=1,{runs:sc.runs,walkSideOn:sc.walkSide,where:sc.where});
+  ok('shipped plaid: a crossing is darker than the band beside it, 90%+ (idle S W N E, the lit cloth; t364)',sh.cross[1]>=40&&sh.cross[0]/sh.cross[1]>=0.9,{cross:sh.cross});
   ok('no page errors (?hd=1)',!A.errs.length,A.errs.slice(0,3));await A.ctx.close();
   // (batch 7 round 3, with ?pat2=1: the round 2 tiles, the marks rule and the dots, until the coordinator ships them) read from the game's own
   // composites. Which part a pixel belongs to is the engine's call (src/clothes2.js: the cloth joined to each limb's bone, the debug list
