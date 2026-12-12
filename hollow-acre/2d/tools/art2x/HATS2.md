@@ -108,3 +108,65 @@ flipping up a touch more; from behind the crown is as tall as front on and level
   beret, toque, fur hat; helmets: hardhat, miner's helmet; the head coverings: hood, sack hood, balaclava, earmuffs, deerstalker).
   Each low crown takes `over`; a brim's width is set by the rod (21.4 px half-width or 32+); the hood, sack hood and balaclava cover the
   face and cut the beard too (the composer's cut hides beards), so their mouth and eye openings are drawn on the layer.
+
+## The sample's verdict (the critic, blind: 5.5) and the coordinator's rulings (Dec 12)
+
+TOP HAT 6.5, APPROVED (locked). Cowboy 5, straw 5, witch 5.5. The in-front depth for low hats is kept ("the more physical picture");
+round 3's sunk axe is fixed. Notes, no action: the space buns vanish under the top hat (accepted); the pick's head drawn flat at N2/N3
+is the locked shared tool sheet.
+
+Rulings:
+1. **Pale hats at night** (as the white tops' ruling 2): wherever a pale hat meets skin or hair, a line 0.08+ from BOTH parts them (the
+   brim's under edge, the band, the outline), measured as a boundary test with a can-fail, not an area gap. The straw keeps a straw
+   colour. BUILT in hats2.py (not yet passing for the straw, see the open item): `boundary()` (a hat px 4-beside a skin or hair px is
+   parted when the other's px, or the hat's px or the one in from it, is 0.08+ from both medians, or the pair is 0.08 apart),
+   `flat_edge` (its can-fail: every px within 2 px of the hat's edge painted its own median fill: 12 of 12 skin and 6 of 24 hair
+   contacts unparted, a fault), `night_regions()` (shared with the area measure), `PALE_HAT` #e0d8c8 on the palest skin for every hat
+   (`night-pale` in check_lines), and night-skin falls back to the boundary test where the area gap is under 0.08. Measured on the s0
+   hats: every skin contact parted; hair contacts unparted on the straw (about 19 of 24 a frame, at the brim's under edge) and a few
+   (5-19) on the other three.
+2. **The painted metal: option (a)**. src/hats2.js regrades the TOOL_PAL iron keys (s b m l e) in a low hat's axe, pick and hoe groups
+   to the tool's grade (pl2Grade(kind), as pl2Tool does), on v2 composes only, behind ?hd=1; the composed group sheet's cache key then
+   carries the grade (pl2Get keys it by the look's sig: wrap it for those groups when the hat is a low one). A test (test_pl2 or a new
+   test_hats2.js): with a gold or copper axe, the painted rows of the hat layer in the axe group show the same colours as the tool
+   sheet's metal at the same frame. Install-time work.
+
+FOUND AND FIXED while building ruling 1: no held material held its step in s0. The judge's list of held poses was named `HELD` and
+overwrote, at import, the held materials' table of the same name, so setup() gave none of them a floor: the cowboy's binding, the
+brims' under edges, the top hat's sheen and the held bands rendered across steps 1-4 (s0's sheets were drawn so; at 1x the bindings still
+read). The list is now `HELD_POSES`; checked in a fresh process, `X2.FLOOR` holds h2_hatl 4, h2_hat2b 3, h2_hatg 5 and the straw's under
+edge renders as one lit line. Round 2's sheets are the first drawn right.
+With the floors in place, ruling 1's boundary test on the s0 shapes (both bodies, the eight night frames): top hat 0 of 468 contact px
+unparted, witch 16 of 511, cowboy 29 of 580, straw 198 of 596 (all with the hair; every skin contact parted). The straw's lit under
+edge is its light step (0.376 by moonlight) against its own median (0.26 front on, 0.35 side on) and the hair's (about 0.11-0.15): side
+on it is under 0.08 from the straw, and where the contact is the brim's dark outline over the hair no line lies within a px. Round 2
+(the straw redrawn wide and flat anyway, item 2): measure where the unparted px are (a map of `boundary`'s bad mask), then give the
+straw a line both ways (its under edge in the band's deep step, about 0.08 by moonlight against the straw's 0.26 and the hair's
+0.15+, or a darker notched edge as today's straw has).
+
+## Round 2 (s1), the coordinator's list, into judge/pl2_p1h_hats_s1/ (not begun; a fresh session takes it)
+
+1. BLOCKING (STANDARD 7, 11.7): side on the cowboy's, witch's and straw's brims stop at the brow in front and run about 17 px past the
+   back of the skull (front 15.4, back 33): at 1x a stick through the head, or a cap worn backwards (the owner's "goes the wrong way from
+   the side"). Centre every side-on brim on its crown (front and back reach within 1-2 px of each other). The clearance from the side-on
+   axe's and pick's lead (2 px, `meet`) comes from TILTING the brim's front down (a pulled-low front: the side-on `cl(x)` drops toward the
+   front, the lens rotated about the crown's foot), not from a short front. Rewrite `turned` to fail any side-on brim off its crown's
+   centre by more than 2 px (measure the brim mask's reach either side of the crown's middle column on the idle W and E), with a
+   can-fail from the s0 frame (the s0 cowboy: front 15.4, back 33). The top hat (approved) is front 12, back 16: check it under the new
+   rule too (it may need the same tilt, 2 px either side).
+2. The straw at 1x reads as a tan bowler or boater: flatten and widen its brim and make the weave and the brim edge read at 1x as
+   today's does (today's still beats it: spr/lpc/pl/pl_hat_straw.png, a broad flat brim, a pale lit top and a dark notched edge). The
+   rod fixes 21.4 px half-width or 32+ (cross it): a wide straw means R 32-33 with the rod crossing its tips front on and from behind
+   (measure: rod S2/S3 x 19-23, rod N2/N3 x 73-80 in the head's space); then side on as long (centred, item 1).
+3. Hoe N2/N3: hidden under the cowboy but in front of the straw: one swing, two depths. Make the low hats consistent: either every low
+   hat shows the hoe in front at N2/N3 (lower the cowboy's level back top so the blade at rows 27-28 shows over it and `over_frame`
+   applies), or every low hat hides it (raise the straw's crown top to 26.4 or above across x 42-53). Prefer in front (the axe's and pick's
+   depth on the same frames).
+4. The witch's band nearly vanishes at night: lift it (the band at the second colour's light step, or a lighter hat2) or give the buckle a
+   lit edge; check `night-hair` and the boundary test after.
+5. Re-run `python3 hats2.py judge cowboy,witch,straw judge/pl2_p1h_hats_s1` (the top hat is locked: its sheets as s0), with the fixed
+   held materials and ruling 1's boundary test; then the other 25 in batches after s1 is approved (the plan under "Status").
+
+How the work was run (to save a fresh session the setup): a persistent worker builds hair2v's frames once and runs job files
+(scratchpad hpol/daemon.py and run.sh: `echo '<python>' | run.sh name`; look.py in scratchpad hats/ reloads hats2 and draws quick
+looks). Without it, `python3 hats2.py judge s0 DIR` runs everything in one process (frames take about 2 minutes to build).

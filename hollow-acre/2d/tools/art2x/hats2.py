@@ -74,7 +74,9 @@ def under_edge(m):
     """a shape's lowest row in each column, one pixel in from its outline (the run along its under edge): a brim's binding"""
     ring = m & ~ndi.binary_erosion(m, iterations=1)
     in1 = m & ~ring & ndi.binary_dilation(ring, iterations=1) & ~ndi.binary_erosion(m, iterations=2)
-    return in1 & roll(ring, 0, -1)
+    dn = roll(ring, 0, -1)   # (the outline under it, straight or on the slant: where a brim's tip curls up its under edge runs on a slope,
+    # and only the px straight over the outline left gaps there, where the outline met the hair with no line between: the night's boundary)
+    return in1 & (dn | roll(dn, 1, 0) | roll(dn, -1, 0))
 
 def lit_rows(m, n=1):
     """a shape's top n rows one pixel in from its outline (a lit rim: a lit line on the top row itself is lost to the outline)"""
@@ -664,20 +666,57 @@ def hair_under(hid, body, styles=HAIR_ALL):
 
 # ---- night: the hat against the skin and the hair (moonlight only, sheets2x.night as clothes2.night)
 NIGHT_GAP, LIT_SHARE = 0.08, 0.60
-NIGHT_PICKS = [('idle', 'S', 0), ('idle', 'W', 0), ('idle', 'N', 0), ('idle', 'E', 0), ('walk', 'S', 2), ('axe', 'S', 2), ('axe', 'N', 2), ('sit', 'S', 0)]
-def night_frame(hid, body, c, fac, i, cols=None):
-    """(the hat's median against the skin's over the figure; at the hat's contact with the hair: their gap and the share of the contact
-    along which a lit edge (the hat's own px 0.08+ from both the hair there and the hat's median) runs; the second colour's band against
-    the skin where it is a band (3+ px thick, bordering the skin 4+ px: the band rule), else None)"""
+def night_regions(hid, body, c, fac, i, cols=None, skin=None, plant=None):
+    """a look's frame on the night plate: (the composite, its night luma, the hat layer, the hat's px, the skin's, the hair's, the hat's
+    fill without its outline). skin: another skin tone (the palest, as the white tops' ruling tests); plant(a, hm): a fault painted"""
     a = figure(hid, body, c, fac, i, cols=cols); fr = HV.frames(body); F = fr[(c, fac, i)]
+    if skin: a = C2.skin_to(a, skin)
     L = layer(hid, body, F); hm = hatmask(L) & (a[..., 3] > 0)
+    if plant is not None: a = plant(a, hm)
     st = C2.step_of(); kd = np.zeros((H, W), np.int8)
     for y, x in zip(*np.nonzero(a[..., 3] > 0)):
         v = st.get(tuple(int(q) for q in a[y, x, :3]))
         if v: kd[y, x] = 1 if v[1] == 'skin' and v[0] > 0 else 2 if v[1] == 'hair' and v[0] > 0 else 0
     kd[hm] = 0; SK = kd == 1; HR = (kd == 2) & ~hm
-    nl = C2.lum(C2.night(a)); med = lambda m: float(np.median(nl[m])) if m.any() else None
     R = HI.ramp2(pl2x.SLOT['hatColor'], 'cloth'); fill = hm & ~C2.in_set(L, {tuple(R[0])})   # (the outline left out)
+    return a, C2.lum(C2.night(a)), L, hm, SK, HR, fill
+
+def boundary(hid, body, c, fac, i, cols=None, skin=None, plant=None):
+    """the coordinator's ruling for a pale hat at night (as the white tops' ruling 2): wherever the hat meets the skin or the hair (a hat px
+    4-beside one of theirs), a line parts them: the other's px, or the hat's px or the one in from it, 0.08+ on the night plate from BOTH
+    the hat's median and the other's (the outline, the brim's under edge, the band), or the two px themselves 0.08 apart. -> {'skin'|'hair': (contacts, unparted)}"""
+    a, nl, L, hm, SK, HR, fill = night_regions(hid, body, c, fac, i, cols, skin, plant)
+    if not fill.any(): return {}
+    hmed = float(np.median(nl[fill])); out = {}
+    for nm, R in (('skin', SK), ('hair', HR)):
+        if not R.any(): continue
+        rmed = float(np.median(nl[R])); line = (np.abs(nl - hmed) >= NIGHT_GAP) & (np.abs(nl - rmed) >= NIGHT_GAP)
+        # the hat's side of the boundary is its outline and the px in from it: a line there parts them (the brim's under edge lies a px in
+        # from the outline, which by moonlight sits on dark hair's value)
+        hline = hm & (line | (ndi.binary_dilation(line & hm, structure=C4) & hm))
+        touch = np.zeros((H, W), bool); bad = np.zeros((H, W), bool)
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nb = roll(R, dx, dy); touch |= hm & nb
+            bad |= hm & ~hline & roll(R & ~line, dx, dy) & (np.abs(nl - roll(nl, dx, dy)) < NIGHT_GAP)
+        out[nm] = (int(touch.sum()), int(bad.sum()))
+    return out
+
+def flat_edge(a, hm):
+    """the boundary test's can-fail: every hat px within 2 px of its edge painted in the hat's own median fill colour (no outline, no lit
+    or dark under edge, no band at the edge: nothing parts the hat from what it meets)"""
+    a = a.copy(); edge = hm & ~ndi.binary_erosion(hm, iterations=2); inner = hm & ~edge
+    if inner.any():
+        cols_ = a[inner][:, :3]; med = np.median(cols_, axis=0).astype(np.uint8); a[edge, :3] = med
+    return a
+
+PALE_HAT = '#e0d8c8'   # (the maker's palest hat colour, LOOK_OPTS.hatColor: every hat is tested in it on the palest skin too)
+NIGHT_PICKS = [('idle', 'S', 0), ('idle', 'W', 0), ('idle', 'N', 0), ('idle', 'E', 0), ('walk', 'S', 2), ('axe', 'S', 2), ('axe', 'N', 2), ('sit', 'S', 0)]
+def night_frame(hid, body, c, fac, i, cols=None):
+    """(the hat's median against the skin's over the figure; at the hat's contact with the hair: their gap and the share of the contact
+    along which a lit edge (the hat's own px 0.08+ from both the hair there and the hat's median) runs; the second colour's band against
+    the skin where it is a band (3+ px thick, bordering the skin 4+ px: the band rule), else None)"""
+    a, nl, L, hm, SK, HR, fill = night_regions(hid, body, c, fac, i, cols)
+    med = lambda m: float(np.median(nl[m])) if m.any() else None
     sk = med(SK) if SK.sum() >= C2.SKIN_LOW else C2.skin_mid_night()
     out = dict(skin=abs(med(fill) - sk) if fill.any() else None)
     g = fill & ndi.binary_dilation(HR, K8, iterations=3); h = HR & ndi.binary_dilation(hm, K8, iterations=3)
@@ -756,9 +795,10 @@ def rule_sheet(hids, path):
         rows.append(('r3|r4', cs))
     grid(rows, k=2, lw=0, title='the hat rule facing N (male): axe N1 N2 N3, pick N2 N3, hoe N2 N3, rod N3 (power), club N1; last row: the cowboy, round 3 '
          '(axe N1-N3) beside round 4').save(path, optimize=True)
-HELD = [('axe', 2), ('axe', 5), ('pick', 2), ('hoe', 2), ('rod', 3), ('rod', 5), ('can', 2), ('strike', 1)]
+HELD_POSES = [('axe', 2), ('axe', 5), ('pick', 2), ('hoe', 2), ('rod', 3), ('rod', 5), ('can', 2), ('strike', 1)]   # (not HELD: that
+# name is the held materials' table, which this list overwrote at import, so no held line held its step in s0)
 def held_sheet(hids, path):
-    rows = [(f'{hid} {f}', [cell(hid, 'm', c, f, i, box=(0, 0, 96, 104)) for c, i in HELD]) for hid in hids for f in ('S', 'W', 'E')]
+    rows = [(f'{hid} {f}', [cell(hid, 'm', c, f, i, box=(0, 0, 96, 104)) for c, i in HELD_POSES]) for hid in hids for f in ('S', 'W', 'E')]
     grid(rows, k=2, title='the held poses, male, S W E: axe wind-up, axe hit, pick wind-up, hoe wind-up, rod power, rod cast, can pour, club wind-up').save(path, optimize=True)
 HAIR_SHOW = ['short', 'pixie', 'afro', 'long', 'spacebuns', 'ponytail', 'mohawk', 'topknot']
 def hair_sheet(hids, path):
@@ -802,14 +842,34 @@ def check_lines(hids, bodies=('m', 'f')):
             res = [(c, f, i, night_frame(hid, b, c, f, i)) for c, f, i in NIGHT_PICKS]
             sk = min(r['skin'] for *_, r in res if r.get('skin') is not None)
             flag = ' (FLAGGED: within 5% of the line)' if NIGHT_GAP <= sk < NIGHT_GAP * 1.05 else ''
-            L.append(f'{P(sk >= NIGHT_GAP)} night-skin {hid} {b}: the hat against the skin over the figure at least {sk:.3f} (want {NIGHT_GAP}; idle S W N E, walk, axe wind-up S and N, sit){flag}')
+            if sk >= NIGHT_GAP:
+                L.append(f'PASS night-skin {hid} {b}: the hat against the skin over the figure at least {sk:.3f} (want {NIGHT_GAP}; idle S W N E, walk, axe wind-up S and N, sit){flag}')
+            else:   # (the coordinator's ruling: a pale hat is parted from the skin and the hair by a line, measured at the boundary)
+                bb = [(c, f, i, boundary(hid, b, c, f, i)) for c, f, i in NIGHT_PICKS]
+                n_ = sum(v[0] for *_, r in bb for v in r.values()); u_ = [(c, f, i, k, v[1]) for c, f, i, r in bb for k, v in r.items() if v[1]]
+                L.append(f'{P(not u_)} night-skin {hid} {b}: the hat against the skin over the figure {sk:.3f}, under {NIGHT_GAP} (a pale hat by moonlight): '
+                         f'the ruling\'s boundary test instead, {n_} contact px with the skin and the hair in the same frames, '
+                         + (f'unparted: ' + ', '.join(f'{c} {f}{i} {k} {u} px' for c, f, i, k, u in u_[:4]) if u_ else 'every one parted by a line 0.08+ from both (the outline, the brim\'s under edge, the band) or 0.08 apart'))
             hb = [(c, f, i, r) for c, f, i, r in res if 'hair_gap' in r and r['hair_gap'] < NIGHT_GAP and r['lit_share'] < LIT_SHARE]
             ls = [r['lit_share'] for *_, r in res if 'hair_gap' in r and r['hair_gap'] < NIGHT_GAP]
             L.append(f'{P(not hb)} night-hair {hid} {b}: where it meets the hair, 0.08 apart or a lit edge (0.08+ from both) along {LIT_SHARE:.0%}+ of the contact; '
                      + (f'the lit edge along at least {min(ls):.0%} where the gap is under 0.08' if ls else 'every contact 0.08+ apart') + (f'; fails: ' + ', '.join(f'{c} {f}{i} gap {r["hair_gap"]:.3f} lit {r["lit_share"]:.0%}' for c, f, i, r in hb[:4]) if hb else ''))
             bd = [r['band'] for *_, r in res if 'band' in r]
             L.append(f'{P(all(x >= NIGHT_GAP for x in bd))} band-rule {hid} {b}: ' + (f'the second colour where it is a band against the skin at least {min(bd):.3f}' if bd else 'no band of the second colour borders the skin (the band rule does not apply)'))
+    L.append(''); L.append(f'pale hats at night (the coordinator\'s ruling, as the white tops\' ruling 2): each hat in the maker\'s palest colour {PALE_HAT} '
+                           f'on the palest skin {C2.PALE_SKIN}, the boundary test in the night frames, both bodies')
+    for hid in hids:
+        cols = dict(HATS[hid]['defs'], hatColor=PALE_HAT); n_ = 0; u_ = []
+        for b in bodies:
+            for c, f, i in NIGHT_PICKS:
+                for k, v in boundary(hid, b, c, f, i, cols=cols, skin=C2.PALE_SKIN).items():
+                    n_ += v[0]
+                    if v[1]: u_.append(f'{b} {c} {f}{i} {k} {v[1]} px')
+        L.append(f'{P(not u_)} night-pale {hid}: {n_} contact px with the skin and the hair, ' + ('unparted: ' + ', '.join(u_[:4]) if u_ else 'every one parted by a line'))
     L.append(''); L.append('can-fail self-tests')
+    got = boundary('straw', 'm', 'idle', 'S', 0, plant=flat_edge)
+    L.append(f'{"PASS" if any(v[1] for v in got.values()) else "FAIL"} night-boundary-can-fail: the straw with every px within 2 px of its edge painted its own '
+             f'median fill (no outline, no under edge, no band at the edge), idle S: ' + ', '.join(f'{k} {v[1]} of {v[0]} contact px unparted' for k, v in got.items()) + ' (want some)')
     for nm, got in rule_canfail('m'): L.append(f'{"PASS" if got else "FAIL"} hat-rule-can-fail: {nm} at the axe\'s wind-up facing N reads: {got or "passed"} (want a fault)')
     ok, info = HV.meet_selftest(); L.append(f'{"PASS" if ok else "FAIL"} tool-meets-can-fail: hair2v\'s drawn cases read {info}')
     ok, info = HV.crossing_selftest(); L.append(f'{"PASS" if ok else "FAIL"} crossing-can-fail: {info}')
