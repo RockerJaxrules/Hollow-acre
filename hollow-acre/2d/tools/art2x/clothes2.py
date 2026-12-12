@@ -40,7 +40,7 @@ hexc = pl2x.hexc
 
 # ---------------------------------------------------------------- the slot materials (key set b)
 MATS = {'c2_shoe': 'shoes', 'c2_shoe2': 'shoes2', 'c2_shoeg': 'shoes', 'c2_shoel': 'shoes', 'c2_shoeb': 'shoes', 'c2_sole2': 'shoes2', 'c2_sheen': 'shoes2', 'c2_glint2': 'shoes2', 'c2_top': 'top_phase0', 'c2_bot': 'pants', 'c2_bot2': 'bottom2', 'c2_acc': 'acc', 'c2_acc2': 'acc2', 'c2_hat': 'hatColor',
-        'c2_hat2': 'hat2', 'c2_top2': 'top2', 'c2_topd': 'top_phase0', 'c2_top2d': 'top2'}
+        'c2_hat2': 'hat2', 'c2_top2': 'top2', 'c2_topd': 'top_phase0', 'c2_top2d': 'top2', 'c2_shoed': 'shoes'}
 SKIN_SLOTS = ('skin', 'hand', 'wrist', 'knee', 'shin', 'ankle')
 _SET = []
 def setup():
@@ -64,7 +64,7 @@ def setup():
     # leather stops at its base step, so that line is the only light on it and never melts into a lit plane
     CAP['c2_shoeb'] = 3
     # (batch 2, ruling 2) a top's seam where it meets the skin, and its hem's edge over a bottom: its deep step, held in any light
-    for m in ('c2_topd', 'c2_top2d'): CAP[m] = 1; X2.FLOOR[m] = 1; X2.MINCL[m] = 1
+    for m in ('c2_topd', 'c2_top2d', 'c2_shoed'): CAP[m] = 1; X2.FLOOR[m] = 1; X2.MINCL[m] = 1   # (c2_shoed: the riding boot's shadow side)
     S.OUTLINE_COLS.update(X2.hx(RAMPS[m][0]) for m in MATS)
     S.BODY_OCC = tuple(S.BODY_OCC) + ('skirt', 'hood', 'scarf_wrap', 'scarf_knot', 'scarf_front', 'scarf_back', 'scarf_end', 'scarf_over', 'boot', 'shirt_collar', 'trouser_hem')   # (this process:
     # the arm check counts what lies on the body as body, as the torso)
@@ -743,7 +743,7 @@ BOOT = {
     'welly': dict(top=0.24, grow=1.0, grow_side=0.8, flare=0.6, straight=True, open=True, cuff=0, spanish=0.0, shine=1, sheen=True,
                   foot=dict(heel=2.9, toe=2.8, ext=0.5, ank=(3.1, 2.6))),
     'riding': dict(top=0.28, grow=0.5, flare=0.0, straight=False, open=False, cuff=3, spanish=3.2, shine=1, swell=0.8, line=True,
-                   cuff_flare=0.6, fill='c2_shoeb', line_mat='c2_shoeg', foot=dict(heel=2.6, toe=1.8, ext=1.0, ank=(2.7, 2.4))),
+                   cuff_flare=0.6, fill='c2_shoeb', line_mat='c2_shoeg', shade_side=True, sit_rise=2.0, no_toe_glint=True, foot=dict(heel=2.6, toe=1.8, ext=1.0, ank=(2.7, 2.4))),
 }
 SNEAKER_FOOT = dict(heel=2.8, toe=2.9, ext=0.5, ank=(3.0, 2.6))
 LIGHT_DIR = (-0.6, -0.8)   # the light's side on the screen (top left), for the shines
@@ -843,20 +843,27 @@ def boot_shaft(F, kind, cfg, leg, h0, k0, a0, w):
         return m, inside & m, lip & m, cuff, Rtop, tube
     # (round 2: the top under the kneecap, never on it, at least 2.2 px down the shin on the screen where the shin is foreshortened)
     top0 = min(max(cfg['top'] * L, 2.2), L - 3.0)
+    if cfg.get('sit_rise') and F.frame[0] == 'sit' and not F.side:   # (riding boots, at the lock) seated facing us or away, the knee bent,
+        # the boot's top rides up to the kneecap: under the lap's shadow a band of shaded shin between the lap and the cuff had the
+        # cuff's own value at night (male, sit S: 0.048)
+        top0 = max(0.6, top0 - cfg['sit_rise'])
     # (round 2, the critic: a warm 1 px line along the hem at sit N) a hem must never end 2 rows over the boot's top: the one row of
     # skin between two outlines reads as a seam. Where a knee comes toward or away from the camera (sit N, the hurt, the reach's
     # kneel) a hem projects near the boot, so the top moves, by the least it can, against the hems of the bottoms drawn so far (their
     # layers, this frame: a new bottom means cutting the boots again, and boot-gap checks it)
     hems = real_hems(F)
-    cols_ = np.arange(W)
+    cols_ = np.arange(W); occ_all = parts_mask(F, lambda n: True)
     def ok(m):
         # (a tall boot is drawn over the bottoms: its top row shows as it is) no column where the row over the boot's top is skin as
-        # composed and the row over that the bottom's cloth: a 1-row sliver between two outlines
+        # composed and the row over that the bottom's cloth: a 1-row sliver between two outlines. (The top as it shows: style2x.bolden
+        # doubles a dark edge into the empty pixel right of it or under it; a doubled pixel under the skin made the female body's
+        # sliver at hoe N5)
+        m = m | (~occ_all & (shift(m, 1, 0) | shift(m, 0, 1)))
         has = m.any(0); bt = np.argmax(m, axis=0); bad = np.zeros(W, bool)
         y1, y2 = np.clip(bt - 1, 0, H - 1), np.clip(bt - 2, 0, H - 1)
         for cl, skn in hems:
             bad |= has & (bt >= 2) & skn[y1, cols_] & cl[y2, cols_]
-        return int(bad.sum()) <= 1
+        return not bad.any()   # (round 4: one column allowed a boot let two boots' columns add up to 3 px on a held frame)
     best = None
     # (up to 4 px up the shin, under the hems: seated, a boot rides up; at most 2 px down: lower, sit W's welly sank to the ankle.
     # Where a bottom's bared skin is drawn over the boot's top (the base's grey shorts project onto the shin's top in sit N, the hurt
@@ -982,13 +989,15 @@ def shoe_dress2(F, kind, k):
         if cfg['open']: ln &= along > top + 2.0
         hi = ln & (np.abs(across - sx) < 0.5)   # (each material held at one step: no pattern needed)
         line_i = len(brules); brules.append((hi & bm, gl)); foot_i = len(rules); rules.append((hi & sp.mask, gl))
+        U = (bm | sp.mask) & ~ins & ~cuff & ~ucl & (along < L + 1.2) & ~bottom_rows(sp.mask, 2) & ~hi   # (the shadow side's reach)
         bz = min(leg.z + 0.5, sp.z - 0.05)
         bp = F.add('boot', bm, mat_split(brules, cfg.get('fill', 'c2_shoe')), n_cap(k0, a0, Rtop + 0.6, Rtop + 0.4, 0.8), bz, contour=2,
                    shift=getattr(leg, 'shift', 0), pattern=bpat)
-        bp.side = w; boots.append((bp, sp, brules, line_i, rules, foot_i, gl, hi, w, toe_rule))
+        bp.side = w; boots.append((bp, sp, brules, line_i, rules, foot_i, gl, hi, w, toe_rule, U))
         sp.nocontour = tuple(getattr(sp, 'nocontour', ())) + ('boot',)   # (the foot and its shaft are one boot: no seam)
         if F.side: (far_parts if far else near_parts).append(bp)
-    if F.side and near_parts and far_parts:
+    if F.side and near_parts and far_parts and not (cfg or {}).get('shade_side'):   # (the riding boots at the lock: one shine a piece;
+        # their shadow side and the far boot's step down part the pair, and a lit line beside the shadow side melted into a lone pixel)
         # the near boot over the far one: a lit line just inside the outline the renderer draws between them
         nm = np.zeros((H, W), bool); fm = np.zeros((H, W), bool)
         for p in near_parts: nm |= p.mask
@@ -1008,21 +1017,33 @@ def shoe_dress2(F, kind, k):
     # (round 4) ONE streak a boot, as it shows: what the parts in front leave of the line, its largest 8-connected piece if 3 px or more
     # (the cut pieces were lone sheen pixels that flickered on the walk N). Side on the far boot, in the near one's shade, has none; a
     # welly with its streak showing has no toe glint (two pale dashes on one boot read as tape)
+    bm_of = lambda q: q.mask & ~sp_any
+    sp_any = parts_mask(F, lambda n: n.startswith('shoe'))
     def shown(q):
         occ = np.zeros((H, W), bool)
         for p in F.parts:
             if p is not q and p.z > q.z: occ |= p.mask
         return q.mask & ~occ
-    for bp, sp, brules, li, frules, fi, gl, hi, w, toe in boots:
+    for bp, sp, brules, li, frules, fi, gl, hi, w, toe, U in boots:
         far = F.side and w == 'f'; vb, vf = shown(bp), shown(sp)
+        if cfg.get('shade_side'):   # (riding boots, at the lock: the critic's first fix) a 1 px shadow side down the shaft's right edge (away
+            # from the light), just inside the outline as the boot shows, in the leather's deep step: the shaft reads as a round tube, and on a
+            # white dye a stiff boot, never a sock's flat pale column. Pieces under 2 px dropped (a lone deep pixel at the axe's W1)
+            vis = (bp.mask & ~sp.mask & vb) | (sp.mask & vf)
+            sd = U & vis & shift(vis & ~shift(vis, -1, 0), -1, 0)
+            lab, n_ = ndi.label(sd, structure=np.ones((3, 3), bool))
+            for j in range(1, n_ + 1):
+                if (lab == j).sum() < 2: sd[lab == j] = False
+            brules.append((sd & bm_of(bp), 'c2_shoed')); frules.append((sd & sp.mask, 'c2_shoed'))
         vis = hi & ((bp.mask & ~sp.mask & vb) | (sp.mask & vf)); keep = np.zeros((H, W), bool)
         if not far and vis.any():
             lab, n_ = ndi.label(vis, structure=np.ones((3, 3), bool)); sz = ndi.sum(vis, lab, range(1, n_ + 1)); j = int(np.argmax(sz))
             if sz[j] >= 3: keep = lab == j + 1
         brules[li] = (keep & bp.mask, gl); frules[fi] = (keep & sp.mask, gl)
-        # the toe's glint: none on the far boot side on; none where the line shows on a welly (two pale dashes) or front on (beside it)
+        # the toe's glint: none on the far boot side on; none where the line shows (one shine a piece: LESSONS; at the riding boots' lock
+        # the critic dropped its toe glint side on too)
         rl, ti, tpat, tg = toe
-        if far or (keep.any() and (cfg.get('sheen') or not F.side)): rl[ti] = (np.zeros((H, W), bool), rl[ti][1]); tpat[tg] = 0
+        if far or keep.any() or cfg.get('no_toe_glint'): rl[ti] = (np.zeros((H, W), bool), rl[ti][1]); tpat[tg] = 0
 
 def boot_trim(F, L):
     """(shoes round 4) a tall boot is drawn over the bottoms, so its layer must not carry skin outside the boot: the knee's skin
@@ -1540,7 +1561,7 @@ HAIR = {'f': 'pixie', 'm': 'short'}   # locked batch-1 styles (installed in spr/
 DEF = {'hoodie': {'top_phase0': '#2e3a52', 'top2': '#d8ccb0'}, 'crop': {'top_phase0': '#3c5a36'}, 'lowcut': {'top_phase0': '#6e2434'},
        'lowcut_cl': {'top_phase0': '#6e2434'}, 'miniskirt': {'pants': '#3e1c34'}, 'shortshorts': {'pants': '#363c22'}, 'shorts': {'pants': '#30364a'},
        'scarf': {'acc': '#6a2222', 'acc2': '#d8ccb0'}, 'shoes': {'shoes': '#2e1e14'}, 'wellies': {'shoes': '#1c3022', 'shoes2': '#a8b8a8'},
-       'sneakers': {'shoes': '#3a1e24', 'shoes2': '#a89c80'}, 'ridingboots': {'shoes': '#30241e', 'shoes2': '#8a7860'},
+       'sneakers': {'shoes': '#3a1e24', 'shoes2': '#a89c80'}, 'ridingboots': {'shoes': '#30241e', 'shoes2': '#56442f'},
        'cowboy': {'hatColor': '#3a2416', 'hat2': '#d8ccb0'},
        # batch 2, led by the default look: its own colours (the look's top and bottom, custom.js LOOK_BASE shirt and pants)
        'shirt': {'top_phase0': '#b8402c'}, 'trousers': {'pants': '#3a4e7a'}}
@@ -1966,6 +1987,14 @@ def night_measure(piece, pieces, body, c='idle', fac='S', i=0, cols=None, plant_
     sref, const = skin_ref(nl, SK) if SK.any() else (None, False)
     out['skin'] = abs(med(G) - sref) if sref is not None else None
     out['skin_const'] = 1.0 if const else 0.0
+    # (the riding boots' lock: at night, male, idle S, the knee's skin and the taupe cuff came out the same grey) a piece's second
+    # colour where it touches the skin: its pixels within 3 px of the skin against the skin's within 3 px of them, 0.08 apart
+    k2 = (GARMENTS.get(piece) or HATS.get(piece))['keys'][1:]
+    if k2:
+        raw = layer_of(piece, body, c, fac, i)
+        G2 = (kd == 3) & (sp > 0) & in_set(raw, keys_of(*k2))
+        g2 = G2 & ndi.binary_dilation(SK, K, iterations=3); r2 = SK & ndi.binary_dilation(G2, K, iterations=3)
+        if g2.sum() >= 6 and r2.sum() >= 6: out['touch2_skin'] = abs(med(g2) - med(r2))
     out['hair_whole'] = abs(med(G) - med(HR)) if HR.any() else None
     for nm, R in (('skin', SK), ('hair', HR)):
         gl = G & ndi.binary_dilation(R, K, iterations=3); rl = R & ndi.binary_dilation(G, K, iterations=3)
@@ -1993,12 +2022,17 @@ def night_check(piece, cols=None, frames=(('idle', 0), ('walk', 2), ('axe', 2), 
                     if v is None: continue
                     if k == 'skin_const': worst[k] += int(v); continue   # (how many frames measured against the constant)
                     worst[k] = min(worst.get(k, 1.0), v)
+                    if k == 'touch2_skin' and v < NIGHT_GAP and piece not in NIGHT2:
+                        worst.setdefault('touch2_notes', []).append(f'{b} {c} {fac}{i} {v:.3f}'); continue
                     if k == 'skin' and v < NIGHT_GAP: bad.append(f'{b} {c} {fac}{i} {k} {v:.3f}')
+                    if k == 'touch2_skin' and v < NIGHT_GAP: bad.append(f'{b} {c} {fac}{i} its second colour (the cuff) at the skin {v:.3f}')
                     # where it touches the hair: the whole contact 0.08 apart, or a lit edge along most of it
                     if k == 'touch_hair' and v < NIGHT_GAP and m.get('lit_hair', 0.0) < LIT_SHARE:
                         bad.append(f'{b} {c} {fac}{i} hair contact {v:.3f}, lit edge along {m.get("lit_hair", 0.0):.0%}')
     return worst, bad
 LIT_SHARE = 0.6   # of the contact with the hair a lit edge runs along (a rim, a lining, a lit top plane)
+NIGHT2 = ('ridingboots',)   # (the riding boots' lock) the pieces whose second colour is a band against the skin (a cuff): there it must
+# clear the skin by 0.08 at night where they touch. Elsewhere (a sneaker's sole, a hoodie's cords, a scarf's stripes) the report NOTES it
 
 # ---- (batch 2, the critic's note for every batch) a top's pale and white dyes at night on the palest skin the maker offers: the top
 # must never read as unclothed. Each dye against the pale skin (medians on the night plate, outlines left out), idle S W N E
@@ -2055,6 +2089,15 @@ def selftests():
                 'their own reason: ' + '; '.join(got)))
     w, bad = night_check('crop', cols={'top_phase0': '#e8b48c'}, frames=(('idle', 0),))
     out.append(('night-can-fail', len(bad) > 0, f'the crop top dyed the skin\'s own colour: {len(bad)} readings under {NIGHT_GAP} (worst against the skin {w.get("skin", 0):.3f})'))
+    # (the coordinator's ruling 1) under SKIN_LOW px of skin a piece is measured against the skin's mid step: the hoodie dyed that step's
+    # own colour, its frame cut to 40 px of skin, must fail there, against the constant
+    mid = '#%02x%02x%02x' % tuple(HI.ramp2(pl2x.SLOT['skin'], 'skin')[3])
+    w, bad = night_check('hoodie', cols={'top_phase0': mid, 'top2': mid}, frames=(('idle', 0),), facings=('S',), plant_skin=40)
+    out.append(('night-mid-step-can-fail', bool(bad) and w.get('skin_const', 0) == 2, f'the hoodie dyed the skin\'s mid step ({mid}), each frame cut to '
+                f'40 px of skin: measured against the constant in {w.get("skin_const", 0)} frames, {len(bad)} under {NIGHT_GAP} (worst {w.get("skin", 0):.3f})'))
+    if os.path.exists(pkl('g', 'ridingboots', b)):   # (the riding boots' lock) round 4's taupe cuff, seated facing us, at the knee
+        w, bad = night_check('ridingboots', cols={'shoes': DEF['ridingboots']['shoes'], 'shoes2': '#8a7860'}, frames=(('sit', 0),), facings=('S',))
+        out.append(('night-cuff-can-fail', any('cuff' in x for x in bad), f'the riding boots with round 4\'s taupe cuff (#8a7860), sit S: {bad[0] if bad else "passed"}'))
     hc_ = '#%02x%02x%02x' % tuple(pl2x.SLOT['hair'])
     w, bad = night_check('hoodie', cols={'top_phase0': hc_, 'top2': hc_}, frames=(('idle', 0),))
     out.append(('night-lit-edge-can-fail', any('hair contact' in x for x in bad), f'the hoodie and its lining both dyed the hair\'s colour (no lit '
@@ -2144,7 +2187,12 @@ def report(gids=SAMPLE, hats=SAMPLE_HATS):
          f'0.08+ from both the hair and the piece, along {int(LIT_SHARE * 100)}% or more of the contact')
     for gid in list(gids) + list(hats):
         w, bad = night_check(gid)
-        L.append(f'{P(not bad)} night {gid} ({DEF.get(gid)}): against the skin over the figure {w.get("skin", 0):.3f} (want {NIGHT_GAP} or more)' + J(bad))
+        L.append(f'{P(not bad)} night {gid} ({DEF.get(gid)}): against the skin over the figure {w.get("skin", 0):.3f} (want {NIGHT_GAP} or more)'
+                 + (f'; frames measured against the skin\'s mid step (under {SKIN_LOW} px of skin): {w.get("skin_const", 0)}' if w.get('skin_const') else '')
+                 + (f'; its second colour (a cuff) at the skin {w["touch2_skin"]:.3f}' if gid in NIGHT2 and 'touch2_skin' in w else '') + J(bad))
+        if w.get('touch2_notes'):
+            L.append(f'NOTE night-second-colour {gid}: where its second colour touches the skin, under {NIGHT_GAP} in {len(w["touch2_notes"])} readings (not enforced: '
+                     f'a trim, not a band; for a ruling)' + J(w['touch2_notes'], 3))
         if 'touch_hair' in w:
             L.append(f'NOTE night-hair {gid}: at the hair contact {w["touch_hair"]:.3f} apart; its lit edge (0.08+ from both the hair and the piece) runs along at '
                      f'least {w.get("lit_hair", 0):.0%} of the contact in every frame (want {LIT_SHARE:.0%} where the contact is under 0.08)')

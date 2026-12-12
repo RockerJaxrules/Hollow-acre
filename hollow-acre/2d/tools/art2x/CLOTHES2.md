@@ -467,6 +467,23 @@ nothing there.
   held frame: wellies, female, hoe N5 under the short shorts and the shorts, 3 px (approved as is).
 - Round 3's caches are in judge/_c2run/cache_shoes_r3 (old beside new).
 
+## Batch 1: the shoes LOCKED (Dec 12): every kind installed behind ?hd=1
+
+- **Riding boots locked at 6** (the critic: jockey boots with a tan fold cuff, no laces, the garter gone; the coordinator approved the
+  line on the leather's HIGHLIGHT step). Installed with the lock's polish: a 1 px shadow side down each shaft's right edge as the boot
+  shows (`shade_side`, `c2_shoed`, the leather's deep step held; pieces under 2 px dropped), so the shaft reads as a tube and the white
+  dye as a stiff boot; no toe glint and no parting line (one shine a piece: `no_toe_glint`; a lit line beside the shadow side melted
+  into a lone pixel); seated facing S or N the boot's top rides up to the kneecap (`sit_rise` 2 px); the cuff darkened to `#56442f`.
+- **The cuff at night** (the coordinator: male, the knee and the cuff the same grey). `night_measure` now measures a piece's second
+  colour where it touches the skin (`touch2_skin`); enforced for the pieces in `NIGHT2` (a band against the skin: the riding boots'
+  cuff), NOTED for the rest (a sneaker's sole, a hoodie's cords, a scarf's stripes: trims, put to the coordinator). No single mid tan
+  clears both the lit knee standing (0.305) and the knee in the lap's shadow seated (0.17): with the boot ridden up to the kneecap the
+  dark tan `#56442f` clears both (0.092). Can-fail: round 4's `#8a7860`, sit S (0.012).
+- **Wellies re-cut**: the top search is strict (`ok` allows no column; one column a boot let two boots add up to 3 px on a held
+  frame) and reads the top as it shows (style2x.bolden's doubled pixel); the female hoe N5 sliver is gone. boot-gap passes on every
+  held frame for both tall kinds.
+- judge/pl2_p1g_shoes_lock/ (local): check.txt (59 PASS, no FAIL), lock_3x.png. Ruling 1's can-fail (`night-mid-step-can-fail`) is in.
+
 ## Batch 2 state (Dec 12)
 
 - The SHIRT and the TROUSERS (the default look's) are drawn: `shirt_dress` and `trousers_dress`, first picks the default look's
