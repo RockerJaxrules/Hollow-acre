@@ -989,7 +989,9 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   hoe (N2, N3); shaggy shows a 3 px sliver of the hoe at N1 (male); short stacks at axe S2/S3. No held frame of a locked
   style shows a nub. Low priority, the transitional nubs (a 2-5 row peek of the axe head over the hair facing N, the
   frame before or after the wind-up's key pose): crop, swoop, lob, wavy and shaggy at axe N1; curly and the mohawk at
-  axe N3.
+  axe N3. Space buns (locked in b3; the coordinator queued it after round 2): facing S the left bun (the screen's left)
+  passes the club raised beside the face at the strike's wind-up only about 2 px from the club's tip (strike S0-S2, both
+  bodies; judge/pl2_p1f_hair_b3r2/spot_spacebuns_club.png), so it reads tight: open the gap there.
   Batch 3, round 1 (5/10, judge/pl2_p1f_hair_b3; commit 6e14ea8a): long (6) and space buns (6.5) LOCKED (locked/hair_b3).
   Round 2 (judge/pl2_p1f_hair_b3r2, waiting for the verdict) took the critic's points for the other six:
   1. Pigtails and braids (blocking): the per-clip shapes above. Both lengths in front of the shoulders in the moves, the
@@ -1000,12 +1002,12 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
      into ragged tips; braids from under the ears, thin plaits ending in a tie and a tuft; a centre part front on (skin at
      the hairline, a dark seam over the top) and from behind a dark seam low on the back of the head only. One length: the
      pigtails to y 85 front on, side on and from behind (91 down the back facing E, so the club held behind at the strike's
-     lead crosses it); the braids to y 89-90.
+     lead crosses it: accepted by the coordinator, the length hangs differently there); the braids to y 89-90.
   2. Half up: front on the left lengths hang in front of the shoulder from under the drawn-back top (a dark line where the
      top lies over them, long strokes sweeping up and back), and the knot, now OFF the middle on the wearer's left on the
      crown's shoulder, peeks past the crown on the screen's right; from behind the top is combed across to it and the raised
      heads pass clear; side on it stands at the back of the crown facing W and peeks behind facing E. Its length: y 94 front
-     on, 93 from behind, 96 side on.
+     on, 93 from behind, 96 side on (within tolerance, the coordinator).
   3. Ponytail: no line down the crown's middle from behind (the strips converge on the tie from the sides and the crown, the
      two strokes from the temples only); the tail is two smooth locks to a point with a slow S, side on to y 86 as from
      behind (the club at the strike's wind-up crosses it, where r1's tip ended on it).
