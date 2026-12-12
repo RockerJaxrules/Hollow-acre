@@ -382,3 +382,18 @@ the inner px where the bold outline doubles a band's end sideways (`ENDS_FIX`, b
 check.txt: 166 PASS, 7 FAIL, all the pale-hat boundary test (1-9 px a frame on some frames) and the chef's whites 2 px at the band's corner:
 in the maker's palest colour a knit and its cream cuff share one value by moonlight and the window for a parting line is 0.19-0.20 at best,
 moving with every line drawn (brief.txt). For the coordinator: more rounds of line-chasing, or a ruling (a NOTE, as the straw's 1 px).
+
+**The coordinator's ruling on round 2 (Dec 12):** the pale-hat boundary test on the soft hats is a NOTE (`NOTE_PALE`), with its counts per
+hat in check.txt (beanie 11 px in 2 of 16 frames, beret 7 in 4, slouch 2 in 2, watch cap 13 in 2, chef's hat 8 in 4, fur hat 27 in 3); the
+critic's eye decides; do not chase the line window. Regenerated check.txt: 166 PASS, 1 FAIL, 6 NOTE. The one FAIL, not covered by the
+ruling: the chef's whites in their own first pick, 2 px a frame on him facing S at the band's corner (`night-skin toque m`, the boundary
+test). Batch 1 round 2 is with the critic.
+
+**State at the end of this session (for a fresh session):** installed behind ?hd=1: cowboy, witch's hat, top hat, straw (all locked).
+Batch 1 (beanie, beret, slouch, watch cap, chef's hat, fur hat) round 2 drawn and committed, not installed, awaiting the critic's verdict;
+on approval: `hats2.write` each into spr/hd, hd_index, index HEAD's plus those entries, HAT_DEF in src/hats2.js for the two today's hats
+(beanie, beret: they carry hatTop, dropped in a v2 compose already) and the four art hats' first picks (their defs live in WARDROBE_ART:
+set them flag-on only, as clothes2.js does for art items), test_hats2.js extended, the full gate. Then the remaining 19: caps and peaked,
+brimmed (the brim-shadow note above), helmets, the head coverings. Tools: the worker scratchpad hats3/daemon.py (`./run.sh name < job.py`,
+`rl()` reloads hats2), my build in scratchpad h2/bld (serve it on a free port; h2/runs/gate.sh runs the gate), the batch-1 r1 patch
+history in h2/b1r2_patch.py.

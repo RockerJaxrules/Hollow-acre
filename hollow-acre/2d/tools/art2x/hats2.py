@@ -1358,6 +1358,9 @@ def today_vs_new(hids, path):
         rows.append((hid, cs))
     grid(rows, k=3, title='today (1x) S W N E | v2 at the game\'s 1x S W N E').save(path, optimize=True)
 
+NOTE_PALE = ('beanie', 'beret', 'slouch', 'watchcap', 'toque', 'furhat')   # (the coordinator's ruling on batch 1 round 2) a pale soft hat in the
+# maker's palest colour on the palest skin leaving 1-9 px a frame unparted is an edge case of two extremes (a pale knit and its cream cuff
+# share one value by moonlight); the cuff and the outline part it everywhere else: a NOTE with its counts, the critic's eye decides
 NOTE_1PX = ('straw',)   # (the lock round, the coordinator's ruling) the straw's last unparted px at night, 1 a frame facing S (the bold outline's
 # doubled px under the brim's corner over the temple), is a NOTE, not a fault
 def note1(hid, u_):
@@ -1409,7 +1412,10 @@ def check_lines(hids, bodies=('m', 'f')):
                     n_ += v[0]
                     if v[1]: u_.append(f'{b} {c} {f}{i} {k} {v[1]} px')
         st_ = P(not u_) if not note1(hid, [tuple(x.split(' ')[1:3]) + (None, None, int(x.split(' ')[-2])) for x in u_]) else 'NOTE'
-        L.append(f'{st_} night-pale {hid}: {n_} contact px with the skin and the hair, ' + ('unparted: ' + ', '.join(u_[:4]) if u_ else 'every one parted by a line') + (' (the coordinator\'s ruling: a NOTE)' if st_ == 'NOTE' else ''))
+        tot = sum(int(x.split(' ')[-2]) for x in u_)
+        if u_ and hid in NOTE_PALE: st_ = 'NOTE'
+        L.append(f'{st_} night-pale {hid}: {n_} contact px with the skin and the hair, ' + (f'unparted {tot} px in {len(u_)} of {2 * len(NIGHT_PICKS)} frames: ' + ', '.join(u_) if u_ else 'every one parted by a line')
+                 + (' (the coordinator\'s ruling: a NOTE)' if st_ == 'NOTE' else ''))
     L.append(''); L.append('can-fail self-tests')
     got = boundary('straw', 'm', 'idle', 'S', 0, plant=flat_edge)
     L.append(f'{"PASS" if any(v[1] for v in got.values()) else "FAIL"} night-boundary-can-fail: the straw with every px within 2 px of its edge painted its own '
