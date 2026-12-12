@@ -631,3 +631,47 @@ The coordinator's rulings on round 1, as built:
 - Then the remaining 13: brimmed (bucket, boater, fedora, bowler, alpine, tricorn: the side-on hat rule, centred brims crossed or clear,
   the brim-shadow note), helmets (hard hat, miner's helmet), the head coverings (hood, sack hood, balaclava, earmuffs, deerstalker).
   Carry the caps' night lesson: a dark crown needs a lit edge in a second colour where it sits on the hair.
+
+## Batch 2 round 2's verdict (the critic, blind: 6) and the next steps (Dec 12, written at the end of this session's context)
+
+APPROVED: cap 6, trucker 6.5, backward cap 6, peaked 6, flat cap 6. Newsboy 5.5, BLOCKING. NOTHING of batch 2 is installed yet; the code is
+committed (ea3fe41e) and all its checks pass (judge/pl2_p1h_hats_b2_r2/, 170 PASS, 0 FAIL, 6 NOTE). A fresh session does, in order:
+
+1. **Install the five with the coordinator's lock polish (tests only)**, then the full gate:
+   - Cap and trucker facing S: the bill read as a 2-3 px strip no wider than the crown with no shadow on the forehead. Widen it past the
+     crown (`visor_front` x0/x1 a few px past the crown's foot, the trucker passes its own) and build the brim-shadow note (HATS2 "Note for
+     the remaining batches"): one row of see-through dark px (alpha about 60) under the bill's near half on the brow, which the composer
+     blends over skin or fringe (wdComposeRows' "brim's soft shadow"). The checks must treat those px as shade, not hat: `hatmask` counts
+     alpha > 0, so give hatmask (and `sprite`'s `hat`) an alpha floor or a shade mask; check that the paste, drift and night measures skip them.
+   - Peaked cap side on: its peak copies the baseball bill (13.6 px, nearly flat): shorter and steeper. The side-on rule still holds (a front
+     past column 36.2 must be crossed and reach column 23 or less at rows 48+, or stay behind 36.2): measure with `side_clear`/`meet`; a steep
+     peak dropping below row 52 in front of the face may clear the hafts lower down (the survey h4/j14.py gives the tools' furthest-forward
+     column per head row: rod W2 at 33 on every row 26-59).
+   - Flat cap facing N: its brown (#463a2c) sits on the default brown hair and reads as darker hair: a first pick off the hair's hue (a grey
+     or olive tweed), tested with `night_frame` on both bodies (from behind his shaded neck reads 0.177: the median must stay about 0.10 or
+     under, or pass by the parting-edge rule).
+   - Trucker side on: the panel-mesh border is dead vertical (`trucker`: `panel = m & (hx < 50.5 - 0.12 * (hy - 25.0))`): slant it with the
+     crown (a steeper coefficient, or follow the crown's front curve offset back).
+   - The bills' cream outline side on (the top two rows, `visor_parts`'s `hat_visorlit` at the light step of the cap's colour, or the piping
+     colour where it borders) is the brightest line on the head by day: calm it a step, as the piping (`CAP_LINE` base step).
+   - `turned` reads "no brim" for the caps (`brim_reach` needs a 'hat_brim' part): extend it so a visor ('hat_visor' parts) must point toward
+     the facing side on (W: the visor's columns left of the crown's middle; E right; the backcap the other way), with a can-fail (the cap's
+     visor drawn with `back=True` must fail).
+   - Install: `hats2.write` of cap, trucker, backcap, peaked, flatcap; hd_index; index.json HEAD's plus those entries only (the clothes
+     artist's uncommitted sheets get indexed too: merge as this session did, then keep the trailing newline); src/hats2.js HAT_DEF from
+     `HATS[hid]['defs']` (hatColor -> hat), SLOT2 for cap, backcap, flatcap (their items offer no hat2; the trucker and peaked do), LOW gains
+     the five; today's cap and flat cap carry hatTop (dropped in a v2 compose already); test_hats2.js extended (flag off: today's cap and flat
+     cap keep one slot and no def; the art hats their art defs; flag on: sheets, picks, hat2 slots, the regrade; the not-yet hat the newsboy).
+2. **Newsboy round 3** (BLOCKING, the critic's first fix, the cold-read rule, STANDARD 7): side on it reads as a beanie. Swell the crown's front
+   2-3 px at 1x (4-6 at 2x) past the brim's root so it overhangs the lip, high at the front top and sloping back (`NEWSBOY_S`; the crown may
+   not pass column 36.2 side on, so draw the lip lower and further back, or ask whether the overhang may cross the hafts like a bill). Front on
+   it must read apart from the flat cap by more than width and colour: the puffy paneled crown (lobes between the eight seams) and a button on
+   top (off the tools' columns from behind? a button at the top centre lies inside the outline, not on it: check `hat_rule` and `hoe_lid`).
+   Keep night-skin on him at 0.08+ (it is 0.081). Tiny folder judge/pl2_p1h_hats_newsboy_r3/ (`lean_judge(['newsboy'], J, old=<a folder with
+   r2's idle_3x.png and held.png made from HEAD's hats2.py as h5/hats2_r3.py was>, lab=('r2', 'r3'))`).
+3. Then the remaining 13: brimmed (bucket, boater, fedora, bowler, alpine, tricorn), helmets (hard hat, miner's helmet), the head coverings
+   (hood, sack hood, balaclava, earmuffs, deerstalker).
+
+Tools: workers scratchpad h4/daemon.py and h5/daemon.py (may need restarting: `cd h4 && nohup python3 daemon.py <abs>/h4/q > daemon.log 2>&1 &`,
+then `./run.sh name < job.py`; `rl()` reloads hats2), h4/lk.py (`zoomcells`, `pale_strip`, `pale_counts`), the gate h4/runs/gate.sh after
+`python3 build.py` in h2/bld (served on 8793).
