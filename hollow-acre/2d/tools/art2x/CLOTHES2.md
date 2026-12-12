@@ -791,6 +791,22 @@ as noise and it doesn't beat the installed mini, which stays byte-unchanged); th
   bottom_worktrousers, top_shirt, hair; the def reads `#5a5a3a` / `#8a7a50`).
 - Round 1's caches of the four bottoms are kept in judge/_c2run/cache_bottoms_r1 (old beside new).
 
+## Engine fix: tall boots really drawn over the bottoms on v2 (Dec 12)
+
+Found while checking the skirts against tall boots: commit 6e84dc84 reordered only `pl2Layers`' list, but `pl2Compose` composes
+through wardrobe378's `wdComposeRows`, which walks `wdLayers`' order (each item's z, WD_Z: shoes 20 under bottom 30). So in the game
+wellies and riding boots were still composed UNDER the bottoms (trousers over the welly's top, a shorts' bared skin over a boot's top).
+Measured on the in-game composite (scratchpad `b5/boot_order.js` + `order_votes.py`, the look dyed so the boot and the bottom part by
+colour, at every pixel where the two orders differ): before the fix the shorts and wellies at sit N read 46 of 51 as boots-under; after,
+trousers + wellies 11557 to 4, mini + riding boots 1853 to 1, short shorts + wellies 959 to 0 as boots-over.
+- src/clothes2.js: while a v2 compose runs (`wdComposeRows` with `o.v2`), `wdLayers` returns the same order as `pl2Layers` (`tallOrder`).
+  Today's path (no `o.v2`) keeps its order; nothing runs without `?hd=1`.
+- The skirts (`skirt`, `pleated`, `longskirt`) are tagged `overBoots`: with one worn, a tall boot keeps its slot's place under it (a
+  skirt hangs over a boot's top). They have no v2 art yet; their layers will carry no bared skin a boot can lie under (round 2 below).
+- test_pl2 checks the order the composer uses (`c2V2Order`), not only the list, and that a skirt stays over a tall boot.
+- Checks: smoke off and on `state [32,true,true] ERR []`, test_hd ALL PASS, test_pl2 ALL PASS (42).
+- Consequence: every boot-gap reading (shoes rounds 2-4) assumed the boots over the bottoms, which is now what the game draws.
+
 ## Next: batch 2, everyday tops (planned)
 
 - **Where things stand.** Shoes round 1 is waiting for the judgement, and the coordinator was asked whether to install it before

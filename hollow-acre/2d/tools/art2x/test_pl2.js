@@ -180,11 +180,15 @@ const SWING=`async function swing(clip,dur,pre){for(let i=0;i<40;i++){while(P.an
     ok('a weapon\'s own tip and depth on the strike; the club and today\'s tools as before',JSON.stringify(r.club)==='[10,20]'&&JSON.stringify(r.sickle)==='[30,40]'&&r.none===null&&r.pc.back&&r.pc.front&&r.ps.back&&!r.ps.front&&!r.pb.back&&r.pb.front&&!r.pm.back&&!r.pm.front&&r.old.back&&r.old.front,r);
     // tall boots over the bottoms on v2 (clothes2.js, per item): wellies and riding boots after the bottom and under the top; low
     // shoes and sneakers under the bottom; today's order (wdLayers) unchanged
+    // (batch 3 round 2) checked on the order the v2 COMPOSER uses (wdLayers during a v2 wdComposeRows, c2V2Order), not only pl2Layers'
+    // list: reordering the list alone left the boots under the bottoms in the game. A skirt tagged overBoots stays over a tall boot
     r=JSON.parse(await Fc.ev(`(()=>{const w=JSON.parse(JSON.stringify(S.look.w)),out={};w.it.bottom='trousers';w.it.top='shirt';
-      for(const s of ['wellies','ridingboots','shoes','sneakers']){w.it.shoes=s;const v2=pl2Layers(w).map(x=>x.L.kind),x1=wdLayers(w,'').map(x=>x.kind);
-        out[s]={v2:[v2.indexOf('shoes'),v2.indexOf('bottom'),v2.indexOf('top')],x1:[x1.indexOf('shoes'),x1.indexOf('bottom')]};}return JSON.stringify(out);})()`));
-    const tall=s=>r[s].v2[0]>r[s].v2[1]&&r[s].v2[0]<r[s].v2[2],low=s=>r[s].v2[0]<r[s].v2[1],x1=s=>r[s].x1[0]<r[s].x1[1];
-    ok('tall boots are drawn over the bottom and under the top on v2; low shoes and sneakers under the bottom; today\'s order unchanged',
-       tall('wellies')&&tall('ridingboots')&&low('shoes')&&low('sneakers')&&['wellies','ridingboots','shoes','sneakers'].every(x1),r);
+      const pos=(v,k)=>[v.indexOf(k==='shoes'?'shoes':k),v.indexOf('bottom'),v.indexOf('top')];
+      for(const s of ['wellies','ridingboots','shoes','sneakers']){w.it.shoes=s;const v2=pl2Layers(w).map(x=>x.L.kind),cv=typeof c2V2Order==='function'?c2V2Order(w):[],x1=wdLayers(w,'').map(x=>x.kind);
+        out[s]={v2:pos(v2,'shoes'),cv:pos(cv,'shoes'),x1:[x1.indexOf('shoes'),x1.indexOf('bottom')]};}
+      w.it.bottom='skirt';w.it.shoes='wellies';const sk=c2V2Order(w);out.skirt=[sk.indexOf('shoes'),sk.indexOf('bottom')];return JSON.stringify(out);})()`));
+    const tall=s=>['v2','cv'].every(k=>r[s][k][0]>r[s][k][1]&&r[s][k][0]<r[s][k][2]),low=s=>['v2','cv'].every(k=>r[s][k][0]<r[s][k][1]),x1=s=>r[s].x1[0]<r[s].x1[1];
+    ok('tall boots are drawn over the bottom and under the top on v2 (the composer\'s order and the layer list); low shoes and sneakers under the bottom; a skirt over the boots; today\'s order unchanged',
+       tall('wellies')&&tall('ridingboots')&&low('shoes')&&low('sneakers')&&['wellies','ridingboots','shoes','sneakers'].every(x1)&&r.skirt[0]<r.skirt[1],r);
     ok('no page errors (v2 face)',Fc.errs.length===0,Fc.errs.slice(0,3));await Fc.ctx.close();}
   await b.close();fs.rmSync(STUB,{recursive:true,force:true});console.log(fails?`${fails} FAILED`:'ALL PASS');process.exit(fails?1:0);})();

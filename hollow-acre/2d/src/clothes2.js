@@ -31,6 +31,10 @@
   // keeps its order
   const TALL={wellies:1,ridingboots:1};
   for(const r of A)if(r&&r.cat==='shoes'&&TALL[r.id]&&!(r.flags||[]).includes('overBottom'))r.flags=(r.flags||[]).concat('overBottom');
+  // the skirts hang OVER tall boots (batch 3 round 2): with a bottom tagged overBoots worn, a tall boot keeps its slot's place under
+  // it, so the skirt's hem falls over the boot's top. (Their v2 layers, when installed, carry no bared skin a boot's top could lie under)
+  const OVERBOOT={skirt:1,pleated:1,longskirt:1};
+  for(const r of A)if(r&&r.cat==='bottom'&&OVERBOOT[r.id]&&!(r.flags||[]).includes('overBoots'))r.flags=(r.flags||[]).concat('overBoots');
   // the everyday tops' first picks (rollout batch 2: each tested on the night plate against the default skin and hair), only the tops
   // with v2 art installed. Today's tee, long tee, turtleneck, tank and polo had no def (they kept the look's top colour)
   const TOP_DEF={tee:{top:'#3e5230'},longtee:{top:'#eae5da'},turtleneck:{top:'#58585c'},tank:{top:'#222226'},polo:{top:'#24484a'},
@@ -47,9 +51,19 @@
     if(T){const top=T[2].find(s=>s.pos==='top');if(top&&!top.notag)top.notag='clv';
       if(!T[2].some(s=>s.tag==='lowcut'))T[2].splice(T[2].indexOf(top)+1,0,{pos:'top',tag:'lowcut',t:'Low-cut neckline',cols:[],when:'lowcut'});}}
   // (the neckline row is empty, so not drawn, unless a low-cut top is worn)
-  if(typeof pl2Layers==='function'){const pl=pl2Layers;pl2Layers=function(w){const out=pl(w);
-    const i=out.findIndex(x=>x.L&&x.L.kind==='shoes'&&x.L.e&&(x.L.e.flags||[]).includes('overBottom'));if(i<0)return out;
-    let j=-1;out.forEach((x,k)=>{if(x.L&&x.L.kind==='bottom')j=k;});if(j<i)return out;
-    const [t]=out.splice(i,1);out.splice(j,0,t);return out;};}
+  // the order: a list of layers (each L, or {L}) with an overBottom boot moved to right after the bottom, unless the bottom is overBoots
+  const flagged=(x,f)=>{const L=x.L||x;return L&&L.e&&(L.e.flags||[]).includes(f);},kind=x=>(x.L||x).kind;
+  const tallOrder=out=>{const i=out.findIndex(x=>kind(x)==='shoes'&&flagged(x,'overBottom'));if(i<0)return out;
+    let j=-1;out.forEach((x,k)=>{if(kind(x)==='bottom')j=k;});if(j<i||flagged(out[j],'overBoots'))return out;
+    const o=out.slice(),[t]=o.splice(i,1);o.splice(j,0,t);return o;};
+  if(typeof pl2Layers==='function'){const pl=pl2Layers;pl2Layers=function(w){return tallOrder(pl(w));};}
+  // (the fix, batch 3 round 2) the v2 composer (pl2Compose) draws through wardrobe378's wdComposeRows, which walks wdLayers' order
+  // (each item's z), not pl2Layers': reordering pl2Layers alone left tall boots UNDER the bottoms in the game. So while a v2 compose
+  // runs (wdComposeRows with o.v2), wdLayers gives the same order. Today's path (no o.v2) keeps its order
+  let v2c=0;
+  if(typeof wdComposeRows==='function'&&typeof wdLayers==='function'){const wc=wdComposeRows,wl=wdLayers;
+    wdComposeRows=function(w,tool,r0,r1,out,fo,o){if(!(o&&o.v2))return wc.apply(this,arguments);v2c++;try{return wc.apply(this,arguments);}finally{v2c--;}};
+    wdLayers=function(w,tool){const out=wl(w,tool);return v2c?tallOrder(out):out;};
+    window.c2V2Order=w=>{v2c++;try{return wdLayers(w,'').map(L=>L.kind);}finally{v2c--;}};}   // (test_pl2: the order a v2 compose uses)
   if(typeof wduItems==='function'){const wi=wduItems;wduItems=sec=>{if(sec&&sec.when==='lowcut'){const t=S.look&&S.look.w&&S.look.w.it.top;if(t!=='lowcut'&&t!=='lowcut_cl')return [];}return wi(sec);};}
 })();
