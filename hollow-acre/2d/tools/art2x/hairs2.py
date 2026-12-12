@@ -772,30 +772,36 @@ def scallops(c, cx, cy, rx, ry, n, r, a0=0, a1=360):
 def afro(F):
     c = HC(F)
     if c.fac in ('S', 'N'):
-        cx, cy, rx, ry = 50.6, 41.2, 21.0, 21.2   # (front on as big as it is side on, 3-4 px past curly's outline at the sides and 8 over its
-        # top (b2 r2 critic: it read as curly front on); a px more to the right than the left, 2 px clear of the rod held upright on the left)
+        cx, cy, rx, ry = 50.6, 42.2, 21.0, 16.2   # (front on as big as it is side on, well past curly's outline at the sides (b2 r2 critic: it
+        # read as curly front on); its top a shallow crown over the middle, low enough that a raised axe or pick head behind it shows 6
+        # rows and a third of its height, never a nub over the dome (b2 r3 critic): a wide round, its shoulders full)
         face = hole_front(c, [(30.4, 64), (31.6, 58.0), (32.6, 52.0), (34.6, 47.6), (38.0, 45.0), (42.0, 44.2), (48, 43.8), (54.0, 44.2), (58.0, 45.0),
                               (61.4, 47.6), (63.4, 52.0), (64.4, 58.0), (65.6, 64)]) if c.fac == 'S' else c.below(64.0)
-        spec = [(49.8, 27.0, 8.4, 6.4), (36.4, 32.4, 7.2, 6.8), (63.4, 32.4, 7.2, 6.8), (31.6, 45.0, 5.4, 7.0), (68.0, 44.6, 5.8, 7.2),
-                (42.0, 39.0, 7.4, 6.2), (57.6, 39.0, 7.4, 6.2)]
+        spec = [(50.2, 31.0, 8.6, 5.0), (37.0, 35.0, 7.4, 6.0), (63.6, 35.0, 7.4, 6.0), (31.6, 46.0, 5.4, 6.6), (68.4, 45.6, 5.8, 6.8),
+                (43.0, 40.6, 7.4, 5.6), (57.4, 40.6, 7.4, 5.6)]
         spec += [(37.4, 55.4, 6.8, 6.2), (49.8, 53.4, 7.6, 6.4), (62.0, 55.4, 6.8, 6.2)] if c.fac == 'N' else []
-        if c.fac == 'S': face = face | c.poly([(0, 36), (26.0, 36), (26.0, 42.6), (28.4, 44.6), (28.4, 60), (0, 60)])   # (its left edge 2 px clear of
-            # the rod held upright beside the head as it leans toward it (the rod's power, 2-3 px left): the left side can't pass curly's)
+        if c.fac == 'S':   # (front on centred over the face (2 px left of the back's round: r3 sat to the right, lopsided); its left side
+            # cut on a slant 2 px clear of the rod held upright beside the head as it leans toward it (the rod's power, 2-3 px left), the
+            # top of that side reaching out past the rod's line, its lower part 2 px in from the club held there at the strike's wind-up)
+            cx -= 2.0; spec = [(x - 2.0, y, a, b) for x, y, a, b in spec]
+            face = face | c.poly([(0, 30), (21.0, 30), (24.4, 40), (28.4, 44.0), (29.2, 60), (0, 60)])
         else:
-            spec += [(54.2, 22.4, 4.4, 3.6)]   # (from behind a curl at the top's right: the raised pick's point peeked over the dome by a px)
             face = face | c.poly([(96, 28), (72.0, 28), (69.6, 36), (69.6, 64), (96, 64)])   # (and its right edge 2 px clear of the rod held
             # upright there: the rod is on the wearer's right, the same side as front on)
-    else:   # (side on balanced over the skull, not leaning forward)
-        cx, cy, rx, ry = 54.6, 42.4, 16.6, 17.4
+    else:   # (side on round over the crown, as high as front on: it tilted back and sat low, a bouffant)
+        cx, cy, rx, ry = 52.6, 41.4, 17.8, 16.6
         face = hole_side(c, [(36.4, 44.6), (39.0, 44.0), (41.8, 44.8), (44.4, 46.6), (45.8, 50.0), (47.6, 54.0), (50.6, 57.6), (54.0, 60.4), (57.0, 62.4),
                              (59.0, 64.6), (60.0, 128)])
-        spec = [(52.0, 30.4, 7.2, 5.8), (63.4, 34.6, 6.6, 6.2), (42.8, 36.0, 6.0, 5.6), (68.0, 45.6, 5.0, 6.6), (55.4, 42.0, 7.0, 6.0),
-                (63.0, 54.6, 6.4, 5.8), (51.6, 52.6, 5.6, 5.0)]
+        face = face | c.poly([(0, 30), (36.0, 30), (37.4, 36), (37.4, 44.6), (0, 44.6)])   # (the brow's front a px back: 2 px clear of the
+        # raised axe's and pick's heads in the wind-up's last frame)
+        spec = [(51.6, 30.0, 8.4, 5.6), (62.6, 33.6, 7.0, 6.4), (41.8, 34.4, 6.4, 5.8), (68.0, 44.6, 5.2, 7.0), (54.4, 40.6, 7.6, 6.2),
+                (63.0, 53.6, 6.6, 5.8), (51.0, 51.6, 5.8, 5.0), (43.6, 42.6, 5.0, 4.8)]
     big = c.ell(cx, cy, rx, ry)
     edge = HX.union(scallops(c, cx, cy, rx - 0.6, ry - 0.6, 13, 2.6, -30 if c.fac == 'N' else 0, 210 if c.fac == 'N' else 360)) | big   # (the
     # edge a ring of small even scallops on a smooth round; from behind the top left smooth: a raised tool's corner peeked through a notch)
     lk, mass = big_curls(c, spec, face, base=edge & ~face, seed=131)
-    shine_one(c, lk + [mass], bold(c, cx=cx, cy=cy + 1.0, r=16.6 if not c.side else 14.6))
+    shine_one(c, lk + [mass], arc(c, cx - 2.0, cy - 2.0, ry - 6.0, 4.0, -158, -108))   # (one crescent on the dome's upper left: a long band
+    # across the brow read as a pompadour)
     done(F, c)
 
 def waves(c, m, y0=48.0, period=7.0, amp=2.4, k=6.0, phase=0.0):

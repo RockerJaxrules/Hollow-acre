@@ -366,7 +366,8 @@ def parallel(comp, tool, hair=None):
 
 MEET_DBG = None   # (a list: meet_frame adds each place it judged, (mask, kind), for the debug views)
 SLIVER = 3   # px: a piece of a tool this small, cut off by the hair, reads as a speck on it: hide it or show 6+ px of it
-def meet_frame(fac, tool, player, head, hm, detail=False):
+HEAD_ROWS = 6
+def meet_frame(fac, tool, player, head, hm, detail=False, thead=None):
     """one frame's meetings of the tool and the hair's crown features (hair FEATURE+ px past the bald outline), as the game stacks
     them: [(px, kind)]. An overlap is judged as a whole: a crossing (the part behind showing on two opposite sides of the part in
     front), the part behind leaving the front's broad edge, or wholly hidden; else a kiss. Apart from overlaps, 1 px of
@@ -403,6 +404,22 @@ def meet_frame(fac, tool, player, head, hm, detail=False):
         if comp.sum() <= SLIVER and (n1(comp) & hm & ~comp).any():
             out.append((int(comp.sum()), 'sliver', _box(comp), False, 0) if detail else (int(comp.sum()), 'sliver'))
             if MEET_DBG is not None: MEET_DBG.append((comp, 'sliver'))
+    # a tool HEAD behind the hair is hidden, or shows HEAD_ROWS rows and a third of its own height (b2 r3 critic: a 7 x 3 px nub of
+    # the axe head over the afro's dome read as a hair clip; 6 rows of a 20-row axe head read as the axe): less is a sliver, 3 rows
+    # or fewer always, whatever its width (thin parts, the hoe's blade, keep the 2 px-clear-or-hidden rule above)
+    if fac == 'N' and thead is not None and thead.any():
+        hv = thead & ~front; hh = thead & hm
+        if hv.any() and hh.any():
+            rows_all = np.nonzero(thead.any(1))[0]; Ht = rows_all.max() - rows_all.min() + 1
+            lab2, k2 = ndi.label(hv, structure=K8)
+            for j in range(1, k2 + 1 if Ht > HEAD_ROWS else 1):   # (a head under HEAD_ROWS tall, the hoe's blade seen edge on, is a
+                # thin part: the rules above judge it)
+                comp = lab2 == j
+                if not (n1(comp) & hm).any(): continue
+                rr = np.nonzero(comp.any(1))[0]; hgt = rr.max() - rr.min() + 1
+                if hgt <= 3 or hgt < HEAD_ROWS or hgt * 3 < Ht:
+                    out.append((int(comp.sum()), 'sliver', _box(comp), False, 0) if detail else (int(comp.sum()), 'sliver'))
+                    if MEET_DBG is not None: MEET_DBG.append((comp, 'sliver'))
     # near misses and tangents, away from any overlap (where the part behind leaves from under the part in front, its corner with
     # the front's edge is no gap): a 1 px gap of anything but the two between them, or the two touching edge to edge
     hid = near(hidden, 2) | near(okov, 4); bg = ~front & ~back   # (a slanted tool's
@@ -490,12 +507,19 @@ def crossing_selftest():
     def stack_with(r0, r1, c0, c1):
         th = np.zeros((H, W), bool); th[r0:r1, c0:c1] = True; return 'stack' if stacks('N', th, knot, hd2) else 'ok'
     got += [stack_with(2, 10, 44, 52), stack_with(8, 16, 41, 55)]
-    want = [['kiss'], ['cross'], [], ['miss'], None, [], 'stack', 'ok']
+    # the afro's N wind-up: an axe head (rows 16-35, x 41-52) behind a dome: 4 of its 20 rows over the dome (a sliver, whatever its
+    # width), 7 rows over it (6 rows and a third of its height: the tool), or none (hidden)
+    def head_over(top):
+        dm = np.zeros((H, W), bool); dm[top:60, 26:70] = True; hd3 = np.zeros((H, W), bool); hd3[36:60, 30:66] = True
+        th = np.zeros((H, W), bool); th[16:36, 41:53] = True
+        g = meet_frame('N', th, np.zeros((H, W), bool), hd3, dm, detail=True, thead=th); return 'sliver' if any(x[1] == 'sliver' for x in g) else 'ok'
+    got += [head_over(20), head_over(23), head_over(15)]
+    want = [['kiss'], ['cross'], [], ['miss'], None, [], 'stack', 'ok', 'sliver', 'ok', 'ok']
     ok = all(g == w for g, w in zip(got, want) if w is not None) and 'sliver' in got[4]
     return ok, 'haft along it ' + ('/'.join(got[0]) or 'ok') + ', rod across it ' + ('/'.join(got[1]) or 'none') + \
         ', stair 3 px from a crossing ' + ('/'.join(got[2]) or 'ok') + ', 14 px from it ' + ('/'.join(got[3]) or 'ok') + \
         ', a tool tip 3 px over a dome ' + ('/'.join(got[4]) or 'ok') + ', 24 px over it ' + ('/'.join(got[5]) or 'ok') + \
-        f', a head on a knot\'s top {got[6]}, across it {got[7]}'
+        f', a head on a knot\'s top {got[6]}, across it {got[7]}, an axe head 4 of 20 rows over a dome {got[8]}, 7 rows {got[9]}, hidden {got[10]}'
 
 def below_chin_selftest():
     """BELOW_CHIN on drawn cases: a lock hanging under the chin, a tool 1 px off it for 4 px: in one frame it passes; the same in two
@@ -557,7 +581,7 @@ def meet(style, body, clips=TOOL_CLIPS, stack=None):
         if c not in clips: continue
         F = fr[(c, fac, i)]; sp = sprite(style, body, ref[(fac, F.pitch)], F.lag[:2])
         hm = hair_mask(sp, F, ends_of(style, sp, F, prev_of(body, c, fac, i))); n += 1
-        got = meet_frame(fac, t['tool'], t['player'], t['head'], hm, detail=True)
+        got = meet_frame(fac, t['tool'], t['player'], t['head'], hm, detail=True, thead=t['thead'] if fac == 'N' else None)
         if t['tool_back'].any():   # (the tool's back part facing S, W, E: behind the hair, judged as facing N judges a tool)
             got += meet_frame('N', t['tool_back'], t['player'], t['head'], hm, detail=True)
         if stack if stack is not None else style in STACK_FROM:
@@ -706,7 +730,7 @@ def main(styles, judge=None):
             ok, info = meet_selftest()
             lines.append(f'{"PASS" if ok else "FAIL"} tool-meets-hair-can-fail: drawn cases read {info} (want kiss, cross, behind, kiss)')
             ok, info = crossing_selftest()
-            lines.append(f'{"PASS" if ok else "FAIL"} crossing-can-fail: drawn cases read {info} (want kiss, cross, ok, miss, sliver, ok, stack, ok)')
+            lines.append(f'{"PASS" if ok else "FAIL"} crossing-can-fail: drawn cases read {info} (want kiss, cross, ok, miss, sliver, ok, stack, ok, sliver, ok, ok)')
             ok, info = below_chin_selftest()
             lines.append(f'{"PASS" if ok else "FAIL"} below-chin-can-fail: a lock under the chin, a tool 1 px off it: {info} (want one frame pass, '
                          f'two frames running fail, a held pose fail, 0 px contact in one frame fail)')
