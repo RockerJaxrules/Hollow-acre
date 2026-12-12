@@ -1047,7 +1047,10 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   2. Braids, blocking (from behind thin edges, and under the raised heads a plain dome with a part): both plaits drawn over
      the back of the head and the top of the shoulders, so they read from behind in every clip; the part 5 px off the
      middle on the wearer's right (`BR_PART`, front on mirrored); the tied start in the can's clip front on a lit plait stub
-     with its tie and tuft under the ear (2-3 px at 1x); at the strike front on only the part (`CLUB_AT`).
+     with its tie and tuft under the ear (2-3 px at 1x); at the strike front on only the part (`CLUB_AT`). Accepted by the
+     coordinator after round 3: at the strike's wind-up front on the club's handle crosses the jaw's corner under the ear,
+     the one place the tied start can show (moved in clear of it, it sat on the cheek and read as a mark), so there the
+     right braid's root is the off-centre part alone; the wind-up is brief, and the tie shows in the can's clip.
   Where the tools crowd the long styles (found in round 1; check every move with the full tool check, both bodies, as
   they differ by a pixel): front on the chest between the hands (x 50-62 in the head's space, y 66-84) is crossed by the
   axe, pick and hoe heads at their wind-ups and the rod's cast, so a length hangs either over the front of the shoulder
