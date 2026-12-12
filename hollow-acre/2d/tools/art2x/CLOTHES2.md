@@ -765,6 +765,32 @@ mini skirt's 1x note (the critic: a slight flare or 2-3 clear folds) and the soc
   shins; `tool_clear` at the ground), and the socks once ruled.
 - Flagged (the final polish list): the mini's night gap 0.082.
 
+## Batch 3 round 1's result: the work trousers installed (Dec 12)
+
+**The critic: batch 5.5**, modesty clean everywhere. WORK TROUSERS 6, APPROVED. Knee skirt 5.5, pleated 5, miniskirt2 5: none approved.
+Root cause: the near-black first picks that bare legs force at night erase all form; at 1x the knee and pleated skirts are twins, both
+black shapes at night (the grey test colour shows the art underneath is sound). The coordinator: miniskirt2 is DROPPED (its folds read
+as noise and it doesn't beat the installed mini, which stays byte-unchanged); the skirts go to round 2 (below).
+
+**The work trousers' lock polish** (the critic: at 3x the knee patches were dark rings, so at 1x they read as holes or dirt, STANDARD 4
+"a ring reads as a 0"):
+- Each patch is FILLED: its own part with no outline (contour 0), the second colour held at its base step (`c2_patch`), its top edge
+  the second colour's light step held (`c2_patchl`), a rounded square (a superellipse, 6 x 6 px front on), and under it, down and right,
+  the leg a step darker (its small shadow, the light from the top left). A piece of a patch under 4 px as it shows (a hand swung across,
+  the run's tucked shoe) is dropped: the run S0 on him left one lone lit-edge pixel (speckle).
+- DECISION (for the coordinator): the second colour's first pick is a tan duck `#8a7a50`, not the wardrobe's `#3a3a28`. On the dark pick a
+  filled patch read as a dark smudge (dirt again), and its lit edge (the dark colour's light step, (81,79,57), even its highlight
+  (105,103,78)) sat UNDER the olive leg's own light step (121,119,80), so no edge showed. A lighter patch reads as cloth at 1x and its lit
+  edge shows. src/clothes2.js `BOTTOM_DEF` gives it (flag on only). Reverting is one string there and in `DEF`.
+- Night 0.098 (round 1's 0.144: the tan patches lift the median; line 0.08, not within 5%). The patch touches the hand seated facing S
+  (0.023, a trim, a NOTE).
+- **Installed**: `write_layers(['worktrousers'])`, 14 sheets `pl2_bottom_worktrousers[_<group>]_<m|f>` plus packs; index.json is HEAD's plus
+  only those 14 entries (`idxmerge.py`: added 14, nothing else differs). Checks: judge/pl2_p1g_install_worktrousers/check.txt 39 PASS 0 FAIL
+  (lock_3x.png, lock_1x.png: round 1 beside the lock); smoke off and on `state [32,true,true] ERR []`; test_hd ALL PASS; test_pl2 ALL PASS
+  (42); hd_index 0 errors. In game with `?hd=1` alone a look in the shirt and work trousers draws from v2 (layers base, shoes_shoes,
+  bottom_worktrousers, top_shirt, hair; the def reads `#5a5a3a` / `#8a7a50`).
+- Round 1's caches of the four bottoms are kept in judge/_c2run/cache_bottoms_r1 (old beside new).
+
 ## Next: batch 2, everyday tops (planned)
 
 - **Where things stand.** Shoes round 1 is waiting for the judgement, and the coordinator was asked whether to install it before

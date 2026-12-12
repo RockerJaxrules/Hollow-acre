@@ -42,7 +42,8 @@ hexc = pl2x.hexc
 MATS = {'c2_shoe': 'shoes', 'c2_shoe2': 'shoes2', 'c2_shoeg': 'shoes', 'c2_shoel': 'shoes', 'c2_shoeb': 'shoes', 'c2_sole2': 'shoes2', 'c2_sheen': 'shoes2', 'c2_glint2': 'shoes2', 'c2_top': 'top_phase0', 'c2_bot': 'pants', 'c2_bot2': 'bottom2', 'c2_acc': 'acc', 'c2_acc2': 'acc2', 'c2_hat': 'hatColor',
         'c2_hat2': 'hat2', 'c2_top2': 'top2', 'c2_topd': 'top_phase0', 'c2_top2d': 'top2', 'c2_shoed': 'shoes',
         'c2_topm': 'top_phase0', 'c2_topp': 'top_phase0', 'c2_topl': 'top_phase0', 'c2_topf': 'top_phase0', 'c2_met': 'metal',
-        'c2_belt': 'top2', 'c2_beltl': 'top2', 'c2_rsl': 'top2', 'c2_topb': 'top_phase0', 'c2_rib': 'top_phase0', 'c2_seam2': 'top2', 'c2_pearl': 'metal', 'c2_yokel': 'top2'}
+        'c2_belt': 'top2', 'c2_beltl': 'top2', 'c2_rsl': 'top2', 'c2_topb': 'top_phase0', 'c2_rib': 'top_phase0', 'c2_seam2': 'top2', 'c2_pearl': 'metal', 'c2_yokel': 'top2',
+        'c2_patch': 'bottom2', 'c2_patchl': 'bottom2'}
 SKIN_SLOTS = ('skin', 'hand', 'wrist', 'knee', 'shin', 'ankle')
 _SET = []
 def setup():
@@ -91,6 +92,9 @@ def setup():
     # base step: no lit stripe down the tube
     CAP['c2_rsl'] = 3
     CAP['c2_topb'] = 3; X2.FLOOR['c2_topb'] = 3   # (the raglan's hem roll side on, the body's base step held: no lit belt line)
+    # (batch 3, the work trousers' lock polish) the knee patch filled in the second colour at its base step, its top edge lit, each held
+    CAP['c2_patch'] = 3; X2.FLOOR['c2_patch'] = 3
+    CAP['c2_patchl'] = 4; X2.FLOOR['c2_patchl'] = 4; X2.MINCL['c2_patchl'] = 2
     S.OUTLINE_COLS.update(X2.hx(RAMPS[m][0]) for m in MATS)
     S.BODY_OCC = tuple(S.BODY_OCC) + ('skirt', 'hood', 'scarf_wrap', 'scarf_knot', 'scarf_front', 'scarf_back', 'scarf_end', 'scarf_over', 'boot', 'shirt_collar', 'trouser_hem', 'neck_roll', 'tank_skin', 'trouser_patch')   # (this process:
     # the arm check counts what lies on the body as body, as the torso)
@@ -1016,9 +1020,10 @@ def trousers_dress(F, crease=True):
               shift=getattr(leg, 'shift', 0), pattern=pat).nocontour = (leg.name,)
 
 # (batch 3) the work trousers: the trousers' make (the waistband, the fly, the front pockets, the break and the hem band) in a fuller,
-# straight cut (each leg 1 px wider each side: the outline change), knee patches in the second colour as their own outlined part (lit
-# along the top) facing S and side on, a cargo pocket's flap on each outer thigh (a lit edge over a dark line), and from behind two
-# back pockets; no pressed crease (a work cut)
+# straight cut (each leg 1 px wider each side: the outline change), knee patches in the second colour as their own part (filled, lit
+# along the top: the lock polish) facing S and side on, a cargo pocket's flap on each outer thigh (a lit edge over a dark line), and
+# from behind two back pockets; no pressed crease (a work cut)
+PATCH_FILL, PATCH_EDGE = 'c2_patch', 'c2_patchl'   # (the lock polish: the knee patch's fill and its lit top edge, each held at one step)
 def worktrousers_dress(F):
     trousers_dress(F, crease=False)
     yl = tool_clear(F); hands = parts_mask(F, lambda n: n.startswith(('hand', 'arm')))
@@ -1032,10 +1037,25 @@ def worktrousers_dress(F):
             continue
         if F.side and w != 'n': continue   # (side on only the near leg's knee and pocket show)
         fx = (-1.0 if not F.mir else 1.0) if F.side else 0.0   # (side on the knee's front: toward the facing)
-        pm = ell_mask(k0[0] + fx, k0[1] - 0.4, 2.8 if not F.side else 2.2, 2.6) & inner & ~yl
-        if pm.sum() >= 6:
-            pat = np.where(lit_top(pm), 1, 0)
-            F.add('trouser_patch', pm, 'c2_bot2', leg.normal, leg.z + 0.2, contour=2, shift=getattr(leg, 'shift', 0), pattern=pat)
+        rx, ry = (3.0 if not F.side else 2.4), 2.8   # (lock polish: a rounded square, as a sewn patch is cut, not round round 1's oval)
+        pm = ((np.abs(PX - (k0[0] + fx)) / rx) ** 4 + (np.abs(PY - (k0[1] - 0.4)) / ry) ** 4 <= 1.0) & inner & ~yl
+        # (a part in front, a hand swung across or the run's tucked shoe, leaves only a sliver of the patch: a piece under 4 px as it shows
+        # is dropped, never a lone pixel)
+        front = np.zeros((H, W), bool)
+        for q in F.parts:
+            if q.z > leg.z + 0.2: front |= q.mask
+        lab, n_ = ndi.label(pm & ~front, structure=np.ones((3, 3), bool))
+        for k_ in range(1, n_ + 1):
+            if (lab == k_).sum() < 4: pm &= ~(lab == k_)
+        if pm.sum() >= 6 and (pm & ~front).sum() >= 4:
+            # (the lock polish, the critic: at 3x round 1's outlined patches were dark rings, so at 1x they read as holes or dirt, "a ring
+            # reads as a 0", STANDARD 4) a FILLED patch: the second colour held at its base step, no outline of its own, its top edge lit
+            # (the patch's thickness catching the light), each held at one step; under it, down and right, the leg a step darker (its
+            # small shadow: the light is from the top left), so it sits ON the leg
+            pp = F.add('trouser_patch', pm, PATCH_FILL, leg.normal, leg.z + 0.2, contour=0, shift=getattr(leg, 'shift', 0))
+            remat(pp, [(pm & ~shift(pm, 0, 1), PATCH_EDGE)])
+            if leg.pattern is None: leg.pattern = np.zeros((H, W), int)
+            leg.pattern = leg.pattern + np.where(shift(pm, 1, 1) & ~pm & leg.mask, -1, 0)
         # the cargo pocket's flap on the thigh's outer side, under the hip: a dark line with its lit edge over it
         sg = (1 if h0[0] > F.rig['J']['pelvis'][0] else -1) if not F.side else (1 if not F.mir else -1)
         y0 = h0[1] + 4.2; x_out = h0[0] + sg * (S.DIM[F.body]['thigh'] - 1.4) if not F.side else h0[0] + sg * 1.4
@@ -2618,8 +2638,11 @@ DEF = {'hoodie': {'top_phase0': '#2e3a52', 'top2': '#d8ccb0'}, 'crop': {'top_pha
        'raglan': {'top_phase0': '#4a1a1e', 'top2': '#726a60'}, 'blouse': {'top_phase0': '#7a4a5a', 'top2': '#eae5da'},
        'western': {'top_phase0': '#8a4a2a', 'top2': '#a8865a', 'metal': '#d8d0c0'}, 'uniform': {'top_phase0': '#5a6440', 'top2': '#2a2018', 'metal': '#b89a4a'},
        # batch 3, the bottoms: with bare legs every mid value sits on the skin's value at night (from behind on the male, the legs' backs
-       # are the reference: #3a4e7a 0.026, #5a4a6a 0.017), so the skirts are dark: a dark wine and an aubergine (0.088, 0.089)
-       'skirt': {'pants': '#2e2228'}, 'pleated': {'pants': '#2a2030'}, 'worktrousers': {'pants': '#5a5a3a', 'bottom2': '#3a3a28'}, 'miniskirt2': {'pants': '#3e1c34'}}
+       # are the reference: #3a4e7a 0.026, #5a4a6a 0.017), so the skirts are dark: a dark wine and an aubergine (0.088, 0.089).
+       # (the work trousers' lock polish) the knee patches a tan duck, #8a7a50, over the wardrobe's #3a3a28: on the dark pick a filled patch
+       # read as a dark smudge (dirt, the critic's note), and its lit edge, the second colour's light step, sat under the olive leg's own
+       # light step, so no edge showed
+       'skirt': {'pants': '#2e2228'}, 'pleated': {'pants': '#2a2030'}, 'worktrousers': {'pants': '#5a5a3a', 'bottom2': '#8a7a50'}, 'miniskirt2': {'pants': '#3e1c34'}}
 # each piece's look: the pieces worn with it (the critic judges the piece; the rest is context)
 LOOKS = {'hoodie': {'f': ['shortshorts'], 'm': ['shortshorts']}, 'crop': {'f': ['miniskirt'], 'm': ['shortshorts']},
          'lowcut': {'f': ['miniskirt'], 'm': ['shortshorts']}, 'lowcut_cl': {'f': ['miniskirt'], 'm': ['shortshorts']},
