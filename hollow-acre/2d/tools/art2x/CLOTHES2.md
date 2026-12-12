@@ -895,7 +895,10 @@ is dropped (its code, DEF and LOOKS entries removed); the installed mini cuts by
 
 ## Batch 4 (next: one-pieces and outers), the state at handover (Dec 12)
 
-Not started. Batch 3's bottoms r2 folder waits for the critic (judge/pl2_p1g_bottoms_r2/). Batch 4's pieces, notes and the coordinator's
+Not started. Batch 3's bottoms r2 folder is with the critic (judge/pl2_p1g_bottoms_r2/). The coordinator APPROVED three decisions (Dec 12):
+the skirts drawn over tall boots with no bared skin and the hem dropping a row where a boot's top would leave a 1-row sliver; the socks'
+lit edge on the highlight step; the skirts' and socks' first picks going into src/clothes2.js at install, not before. A fresh session
+takes the install (after the critic's verdict) and batch 4. Batch 4's pieces, notes and the coordinator's
 boots ruling are in "The rollout batches" item 4 above (overBoots for any hem that reaches the boot tops; `tallOrder` must test a one-piece
 as it tests the bottom). Start from the skirt machinery for the dress, nightgown and pinafore hems (`skirt_cfg` kinds, the cover and
 `boot_hem`, the long skirt's chain hem for long ones) and from the tops' helpers for the bodices; the outers are a top layer over the top
