@@ -583,14 +583,7 @@ nothing dark under it, STANDARD 2b). Both versions reinstalled as EVEN: 28 sheet
 judge/pl2_p1g_install_lowcut/check.txt 58 PASS, 0 FAIL (cleavage-line f: one line in 77 frames, 1 px, 3-5 px, the skin's mid step, no
 fork; night-pale passes with the lowest point left out); smoke off and on, test_hd and test_pl2 ALL PASS, hd_index 0 errors.
 
-**Lessons** (for LESSONS.md once its other hunks are committed):
-- [P1g batch 2, the shirt 6.5] "Quiet the front": a shirt reads by its placket, buttons, collar and two drape folds; every other mark
-  (short hem creases, a pocket's dark stitching, the bust's deep-step blots) turns the chest to noise at 1x. Buttons read as dots only on
-  a plain band; a pocket reads in the cloth's own colour as a lit top edge over a mid flap line, never as a dark outline.
-- [P1g batch 2] A material floor does not hold a cast shadow: player2x applies casts after the floor. To keep a cast at the mid step,
-  draw it as a pattern step on the floored material.
-- [P1g batch 2] The renderer's despeckle compares material as well as step: a mark in its own material next to an arm's outline (or the
-  silhouette) can leave that outline pixel alone of its kind, and it melts into the sleeve. Keep such marks 2 px inside the part.
+**Lessons**: moved to LESSONS.md (People, the P1g batch 2 rows).
 
 ## Next: batch 2, everyday tops (planned)
 

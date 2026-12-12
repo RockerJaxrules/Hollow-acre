@@ -173,6 +173,21 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the drawn buildings win on. Organic, soft forms (trees, bushes, rocks) are where the 3D method clearly wins.
 
 ## People (48x64) [owner: "look very bad so far"]
+- [P1g batch 2, the shirt 6.5, "quiet the front"] A shirt reads by its placket, buttons, collar and two drape folds; every other mark
+  (short hem creases, a pocket's dark stitching, the bust's deep-step blots) turns the chest to noise at 1x. Buttons read as dots only
+  on a plain band; a pocket reads in the cloth's own colour (a lit top edge over a mid flap line), never as a dark outline. For every
+  top: marks only where they name the garment, otherwise the armpit pulls and the hem.
+- [P1g batch 2] A material floor does not hold a cast shadow (player2x applies casts after the floor): to keep a cast at the mid step,
+  draw it as a pattern step on the floored material. And the despeckle compares material as well as step: a mark in its own material
+  beside an arm's outline (or the silhouette, or a cuff band crossing a sleeve's edge) can leave that outline pixel alone of its kind,
+  and it melts into the cloth (the arm check). Keep such marks 2 px inside the part; a button or snap whole or not at all.
+- [P1g batch 2, the low-cut, the coordinator] A pass after the render can undo a keep-out the pass before it honoured: skin_seams left
+  the scoop's lowest point even, seam_fix painted it deep again, and a dark bar sat under the cleavage line (an inverted T at night).
+  Give every pass the same keep-out, and look at the neckline at 3x in white at night.
+- [P1g batch 2, first picks at night] Long-sleeved crew necks fail mid values twice: from behind the reference is the shaded nape (dim),
+  and at the wind-up from behind the raised sleeves meet the hair (dark). Light picks (white, oatmeal) or a red's wide ramp pass both;
+  near-black passes only without sleeves. No colour gets a white panel 0.08 from lit skin at night (0.078 at most): ring it in the body's
+  colour (a ringer's cuffs and neck rib) so it is a panel, not a band at the skin.
 - [P1g batch 2, pale dyes at night] A white top by moonlight has pale skin's own value, so no area gap can part them; what reads is
   a LINE wherever the cloth meets the skin (the cloth's deep step, 0.08+ from both on the night plate) and a fold shadow on the torso.
   Draw the seam where the renderer draws no outline (the same part's cloth and skin, the hand at a cuff, the neck under a collar
