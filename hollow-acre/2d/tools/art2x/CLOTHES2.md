@@ -884,19 +884,7 @@ is dropped (its code, DEF and LOOKS entries removed); the installed mini cuts by
   plus only those; src/clothes2.js `BOTTOM_DEF` skirt `#2e2228`, pleated `#2a2030`, longskirt `#22222e`, and the sock items' def `#1e2434`
   (flag on only); then smoke, test_hd, test_pl2, hd_index, and an in-game check of a skirt over wellies and of each sock (`b5/boot_order.js`).
 
-**Lessons from batch 3** (for LESSONS.md, People, once its other hunks are committed):
-- [P1g b3, the engine] A test of a list the renderer does not read passed while the game drew tall boots under the bottoms for a day: test
-  the order the composer itself uses, and confirm once on the in-game composite (dye the two pieces apart, count the pixels where the two
-  orders differ).
-- [P1g b3, the knee patches] A small outlined patch reads as a ring, and filled in a darker second colour it reads as a smudge: a patch
-  reads as cloth when it is filled, lit along its top edge and lighter than the cloth under it (or its lit edge cannot rise above that
-  cloth's own light step).
-- [P1g b3 r1, 5.5] Night-forced near-black skirts lose all form and two lengths 1 px apart read as twins at 1x: carry the form in held
-  highlight lines (one pixel a row, never melted), and step the outlines (hem rows 2+ apart, widths 2+ apart).
-- [P1g b3, socks] A layer is cut from what differs from the base; where the engine remaps the base's own pixels under it (the leg bands
-  turned skin under a sock layer), the layer must carry every one of its pixels, even those equal to the base's.
-- [P1g b3, skirts over boots] Tested against a whole boot, a "one row over the boot" rule ran the hem down the boot's side: test against
-  its top row only. A skirt over a boot must carry no bared skin: cover the base's shorts with cloth instead.
+**Lessons from batch 3**: moved to LESSONS.md (People, the P1g b3 rows, Dec 12), with the lock's and round 3's.
 
 ## Batch 3 round 2's result: four pieces installed behind ?hd=1 (Dec 12)
 

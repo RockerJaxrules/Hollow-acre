@@ -173,6 +173,31 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the drawn buildings win on. Organic, soft forms (trees, bushes, rocks) are where the 3D method clearly wins.
 
 ## People (48x64) [owner: "look very bad so far"]
+- [P1g b3 r3, the long skirt 5.5] Two skirts that share one hem treatment and one lit plane read as one skirt at two lengths: give each its
+  own hem (a lit row; a faced band under a seam line) and its own light (a mid-row plane; an edge plane), and change the side-on outline
+  (the long one an A to 23 px against the knee's 18). A plane down the middle of a narrow side view reads as the gap between trouser legs.
+- [P1g b3 r3] A hull from the waist to the hem covers whatever hangs beside the hips (the can at the far hand): keep what a flare adds
+  past the body 2 px off every tool, and read a "tool-parts" note: 20 px moving between the tool's parts was the garment covering the tool.
+- [P1g b3 r3, the ankle sock] A layer whose edge lies under one of the base's own key bands (the ankle sock's top under the ankle band)
+  picks up the band's re-shaded pixels in its own keys, and the game paints them its colour (a fringe): trim them, and test the trim on
+  every frame of the installed pieces before keeping it (a part's mask does not hold every pixel the render gives the part).
+- [P1g b3 lock] Four evenly spaced lit lines on a dark cloth read as pinstripes: give each lit line its dark crease (the deep step, held)
+  and let the lines fan from the waist. A skirt hem built from per-leg points leaves an acute outer corner in a stride (a torn flap): keep
+  the lowest point over the forward leg and never let the hem drop toward the outside.
+- [P1g b3 lock] Two near-black pieces meeting (a navy knee sock into a dark shoe) read as one piece (a boot) at 1x: put a held lit row at
+  the junction. An A-line that hides its slope under the hanging hands and steps out below them reads as a bell: fit it over the hips
+  under the hands, then one straight line to the hem.
+- [P1g b3, the engine] A test of a list the renderer does not read passed while the game drew tall boots under the bottoms for a day: test
+  the order the composer itself uses, and confirm once on the in-game composite (dye the two pieces apart, count the pixels where the two
+  orders differ).
+- [P1g b3, the knee patches] A small outlined patch reads as a ring, and filled in a darker second colour it reads as a smudge: a patch
+  reads as cloth when it is filled, lit along its top edge and lighter than the cloth under it.
+- [P1g b3 r1, 5.5] Night-forced near-black skirts lose all form and two lengths 1 px apart read as twins at 1x: carry the form in held
+  highlight lines (one pixel a row, never melted), and step the outlines (hem rows 2+ apart, widths 2+ apart).
+- [P1g b3, socks] A layer is cut from what differs from the base; where the engine remaps the base's own pixels under it (the leg bands
+  turned skin under a sock layer), the layer must carry every one of its pixels, even those equal to the base's.
+- [P1g b3, skirts over boots] Tested against a whole boot, a "one row over the boot" rule ran the hem down the boot's side: test against
+  its top row only. A skirt over a boot must carry no bared skin: cover the base's shorts with cloth instead.
 - [P1g batch 2, the shirt 6.5, "quiet the front"] A shirt reads by its placket, buttons, collar and two drape folds; every other mark
   (short hem creases, a pocket's dark stitching, the bust's deep-step blots) turns the chest to noise at 1x. Buttons read as dots only
   on a plain band; a pocket reads in the cloth's own colour (a lit top edge over a mid flap line), never as a dark outline. For every
