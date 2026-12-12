@@ -173,6 +173,16 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the drawn buildings win on. Organic, soft forms (trees, bushes, rocks) are where the 3D method clearly wins.
 
 ## People (48x64) [owner: "look very bad so far"]
+- [P1h hats b1 r2, 5.5, the cuffs] [repeated: P1g shoes r3, a cuff is a fold] A knit's cuff drawn as a dead-straight flat strip at the
+  light step reads as a separate sweatband, brighter than the face: draw it as a fold of the hat (its edges sagging 1-2 px at the middle
+  front and back, lit on the left and darker on the right, its fill a step down, tinted toward the knit) with the night line under it.
+- [P1h hats b1 r2, the slouch 5, STANDARD 7] A slack that rises into a peak front and back but hangs behind side on is two hats: a
+  direction item hangs the SAME way in every facing (behind and to the wearer's left, slumping with gravity), never rising over the dome.
+- [P1h hats b1 r2, the fur hat 5, the cold read] Straight sides and horizontal streaks read as a drum or wood: break the outline into
+  tufts and put the texture on the borders (METHOD step 4), never in rows.
+- [P1h hats b1 lock, a tool and a crown feature] A 3 px stalk standing right over a tool's head at its wind-up props the head on the hat
+  (the beret's pick N3 "resting on the top"): measure every crown feature against every overhead head's frames, 2 px clear with its
+  outline. And one depth across a wind-up: a tool drawn in front at N2 must be in front at N3, or it passes through the head.
 - [P1h hats lock, night-pale] A line that parts a pale hat from shaded hair by moonlight must sit 0.08+ from BOTH medians, and the window
   between them can be empty: the pale witch's hat (0.27) over the shaded fringe (0.11) wants 0.03 or under (pure black reads 0.032) or
   0.35 and over, so only a LIT line works there; the pale cowboy (0.28-0.35) takes his felt's deep step (0.197). Measure the window

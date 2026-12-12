@@ -397,3 +397,43 @@ set them flag-on only, as clothes2.js does for art items), test_hats2.js extende
 brimmed (the brim-shadow note above), helmets, the head coverings. Tools: the worker scratchpad hats3/daemon.py (`./run.sh name < job.py`,
 `rl()` reloads hats2), my build in scratchpad h2/bld (serve it on a free port; h2/runs/gate.sh runs the gate), the batch-1 r1 patch
 history in h2/b1r2_patch.py.
+
+## Batch 1 round 2's verdict (the critic, blind: 5.5): BERET 6.5 and CHEF'S HAT 6 APPROVED; watch cap 5.5, beanie 5, slouch 5, fur hat 5
+
+### The beret and the chef's hat LOCKED and installed behind ?hd=1 (Dec 12), with the lock polish (tests only)
+
+- **Chef's hat, the framed label**: the lit line round the band made a box whose corners stuck out past the band. The puff's lit lower
+  edge (`low`) now lies only on its row straight over the band (round 2 ran it round the puff's overhanging corners), and in `sprite()`
+  (`CORNER_FIX`) a line px on or under the near-black bottom line's row is that line (the bold outline doubled at the band's lower corners
+  side on and line_fix lit those px). The band's four corners in its outline columns take the line (front and back only), which also
+  clears round 2's last FAIL (night-skin on the whites' own pick, 2 px a frame facing S at the band's corner).
+- **Chef's hat, one depth across the wind-up** (`over_of`, `WINDUP` 2 and 3): on a hat outside the locked sample, where a tool is drawn in
+  front at one wind-up frame facing N it is drawn in front at the other too (round 2: the pick in front at N2, hidden at N3: it passed
+  through the head). The pick's head at N3 then lies over the puff; its tip reached the dip between the third and fourth lobes (1 px under
+  the outline), so the dips are 2.0 (round 2: 2.4) and the outer lobes 1.4 px higher (`TOQUE_LOBES`; the four lobes still read at 1x; a
+  dip of 1.0 flattened them). The hat rule gains a state, `wholly_front`: the tool wholly in front where it overlaps the hat, running on
+  past the outline at one end (the haft to the hands), its other end 2+ rows inside the outline (`FRONT_DEPTH` 3) except where it leaves
+  the hat. Can-fail `wholly-front-can-fail`: round 2's lobes (`toque_r2`) read "one side only". The installed sample is unchanged (0 px
+  over its 56 sheets: `over_of` skips SAMPLE).
+- **Beret (and fur hat) at the pick's N3, the head "resting on the top edge"**, measured. From behind the overhead heads sweep head
+  columns 36-55 over rows 13-32 (axe N2 top rows 17-20, axe N3 22-25, pick N2 13-31 on a slant, pick N3 20-32, its underside flat at
+  rows 27-29 over columns 43-50), and the hoe's edge-on blade lies at rows 27-28, columns 42-53. A low hat's top must cover the blade
+  (row 26 or higher there) or clear it by 2 (row 31), and must leave the axe's head at N3 showing over it: row 26 is the only top that
+  does both (the beret's, the fur hat's, the beanie's in round 3), and there the pick's N3 underside lies 1-3 rows inside it. A scan of
+  every top row per column against all four heads (3 rows inside, 2 clear, or crossing by 3 each way) leaves only tops at rows 8-15 over
+  columns 41-55: no low hat can meet it. What propped the head on the beret was its STALK: round 2's upright stalk (column 38 from behind,
+  rows 24-27) stood on the head's left end at N3 and poked 1-2 px over it at N2. `BERET_STALK` (34.5, 2.5, 3.6): on the disc's high
+  shoulder, bent out toward the wearer's left, 2 px off the pick's head with its outline at N2 and N3; front on a small bent tail on the
+  high side; side on its base set into the disc (round 2's floated a px over the top: a dot). The disc itself is unchanged. FOR THE
+  COORDINATOR: the pick's head at N3 still crosses the disc's top edge at a slant (in front, the haft crossing the disc); a cleaner
+  picture needs the beret's droop on the wearer's LEFT (its top then rises under the head's rising right end), a change to the approved hat.
+- check (scratchpad h3/lock_check.txt): beret and chef's hat 65 PASS, 0 FAIL, 1 NOTE (the beret's pale-dye boundary test, the ruling's
+  NOTE: 7 px in 4 of 16 frames).
+- **Installed**: `hats2.write` of beret and toque into spr/hd (28 sheets and their packs); hd_index 0 errors; index.json is HEAD's plus
+  those 28 entries only. src/hats2.js: HAT_DEF beret #2a2a3a / #e8e2d4, toque #cfc8b8 (an art hat: its entry is in WD.cats via wdArt, the
+  def set there, flag on only); the beret (today's, hatTop dropped in a v2 compose already) offers the second colour slot flag on
+  (`SLOT2`: its band is drawn in hat2); LOW gains beret and toque (their axe, pick and hoe layers paint the tool's iron, regraded).
+  test_hats2.js: flag off the beret keeps its one slot and no def, the chef's hat its art def; flag on both have v2 sheets, their picks,
+  hatTop only on today's hats, the beret's hat2 slot, each worn drawn from v2 with no #ff00ff left; the grade test also on the beret's
+  axe layer (copper: every painted iron px the tool sheet's own metal); the regrade for the beret and the chef's hat. Gate: smoke flag off
+  and on, test_hd, test_pl2, test_ramp2, test_hats2 ALL PASS; hd_index 0 errors.

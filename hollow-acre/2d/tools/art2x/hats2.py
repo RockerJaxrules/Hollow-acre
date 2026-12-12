@@ -41,8 +41,10 @@ K8 = np.ones((3, 3), bool); C4 = np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], boo
 
 # ---------------------------------------------------------------- the materials (key set b: each slot's six v2 steps)
 MATS = {'h2_hat': 'hatColor', 'h2_hatl': 'hatColor', 'h2_hatg': 'hatColor', 'h2_hatd': 'hatColor', 'h2_hatb': 'hatColor', 'h2_hatm': 'hatColor',
-        'h2_hat2': 'hat2', 'h2_hat2l': 'hat2', 'h2_hat2g': 'hat2', 'h2_hat2b': 'hat2', 'h2_hat2d': 'hat2', 'h2_met': 'metal', 'h2_metg': 'metal'}
-HELD = {'h2_hatl': 4, 'h2_hatg': 5, 'h2_hatd': 1, 'h2_hatb': 3, 'h2_hat2l': 4, 'h2_hat2g': 5, 'h2_hat2b': 3, 'h2_hat2d': 1, 'h2_met': 4, 'h2_metg': 5}
+        'h2_hat2': 'hat2', 'h2_hat2l': 'hat2', 'h2_hat2g': 'hat2', 'h2_hat2b': 'hat2', 'h2_hat2d': 'hat2', 'h2_met': 'metal', 'h2_metg': 'metal',
+        'h2_hat2m': 'hat2', 'h2_hatn': 'hatColor'}
+HELD = {'h2_hatl': 4, 'h2_hatg': 5, 'h2_hatd': 1, 'h2_hatb': 3, 'h2_hat2l': 4, 'h2_hat2g': 5, 'h2_hat2b': 3, 'h2_hat2d': 1, 'h2_met': 4, 'h2_metg': 5,
+        'h2_hat2m': 2, 'h2_hatn': 2}   # (batch 1 round 3: a fold's shaded third, the second colour's mid step; a knit's held mid step)
 _SET = []
 def setup():
     if _SET: return
@@ -164,6 +166,7 @@ LINE_MAT = {'cowboy': 'h2_hatd', 'witch': 'h2_hatl'}   # the under-edge line's m
 # and his felt's deep step (0.197) parts them
 
 ENDS_FIX = {'beanie', 'beret', 'slouch', 'watchcap', 'toque', 'furhat'}   # (batch 1 round 2) the sideways rule below: the installed hats keep theirs
+CORNER_FIX = {'toque'}   # (the chef's hat's lock polish) sprite(): no lit line px past the band's lower corners
 def line_fix(rgba, hat, brim, line_rgb, ends=False):
     """after the render, on the brim's bottom edge (brim: its parts' px, 2 px round): the hat's own outline px there (a curled tip's
     lower end, the bold outline's doubled px) turn the near-black bottom line, so it follows the tip round (ruling 3); then where that
@@ -625,6 +628,13 @@ def slouch(c):
     return [part('hat_crown', body, 'h2_hat', light(c, 50.0 if c.side or c.fac == 'S' else 46.0, 37.0, 18, 12), HAT_Z, pat)] + \
         cuff_parts(c, band, light(c, 48.0, 43.0, 18, 6, 0.6))
 
+BERET_STALK = (34.5, 2.5, 3.6)   # (the lock polish: the stalk's base column from behind, its lean out, its height) the critic: at the pick's
+# N3 the flat head looked as if it rested on the beret's top. From behind the pick's head at N2/N3 spans head columns 36-55, rows 13-32, and
+# round 2's upright stalk (column 38, rows 24-27) stood on the head's left end at N3 and poked 1-2 px over it at N2, propping the head on the
+# disc. On the disc's high shoulder, bent out toward the wearer's left, it keeps 2 px off the head with its outline (a base at 35.5 kept 1,
+# at 37 it touched); front on, mirrored, a small bent tail on the high side.
+# The disc's top itself cannot move: from behind it stays at row 26, which hides the hoe's edge-on blade (rows 27-28) and leaves the axe's
+# head at N3 (top rows 22-25) showing over it; the pick's head at N3 lies 1-3 rows over that same top (HATS2.md, the lock polish)
 def beret(c):
     """a beret: a soft disc, full on top, flatter under, wider than the head and set off toward the wearer's right, where it droops (front
     on the screen's left, from behind the right, side on down to the back); a narrow band hugging the head under it; a short stalk"""
@@ -634,7 +644,9 @@ def beret(c):
         xs = np.linspace(xf, xb, 41)
         lower = [(x, cl(x) + 0.6 + 2.6 * hb(x)) for x in xs]
         disc = c.poly([(x, cl(x) - 0.4 - 4.8 * hb(x)) for x in xs] + lower[::-1])
-        hx0, hx1 = 36.0, 64.0; stalk = c.poly([(50.0, 28.0), (50.2, 24.8), (52.2, 24.6), (52.6, 27.8)]); lc = (50.0, 31.0)
+        sx = 51.0; sy = cl(sx) - 0.4 - 4.8 * hb(sx) + 1.4   # (the lock polish: round 2's stalk stood at rows 24.6-28 over a top at 29.2, a
+        # floating dot side on) its base set into the disc's top, leaning back a touch
+        hx0, hx1 = 36.0, 64.0; stalk = c.poly([(sx - 1.3, sy), (sx - 0.8, sy - 3.0), (sx + 0.6, sy - BERET_STALK[2]), (sx + 1.6, sy - BERET_STALK[2] + 1.0), (sx + 1.3, sy)]); lc = (50.0, 31.0)
     else:
         sg = -1 if c.fac == 'S' else 1   # the drooping side on the screen
         t = np.linspace(0, 2 * math.pi, 61); rx = 18.2; cx = 48 + sg * 2.2
@@ -642,9 +654,11 @@ def beret(c):
             x = cx + rx * math.cos(a); ry = 7.9 if math.sin(a) < 0 else 3.8   # (round 2: fuller, its top over the hoe's blade from behind)
             return (x, 33.8 + ry * math.sin(a) + 0.13 * sg * (x - cx))
         disc = c.poly([pt(a) for a in t]); lower = [pt(a) for a in np.linspace(0.05, math.pi - 0.05, 31)][::-1]
-        sx = free_x(c, 38.0)   # (round 2) the stalk on the wearer's left, on the disc's high side (off the hoe's blade, 42-53 from behind)
-        sy = 33.8 - 7.9 * math.sqrt(max(0.0, 1 - ((sx - cx) / rx) ** 2)) + 0.13 * sg * (sx - cx) + 1.2
-        hx0, hx1 = 35.0, 61.0; stalk = c.poly([(sx - 1.2, sy), (sx - 0.8, sy - 3.2), (sx + 1.0, sy - 3.4), (sx + 1.4, sy)]); lc = (cx - 2.0, 31.0)
+        sx = free_x(c, BERET_STALK[0])   # (round 2) the stalk on the wearer's left, on the disc's high side (off the hoe's blade, 42-53 from behind)
+        sy = 33.8 - 7.9 * math.sqrt(max(0.0, 1 - ((sx - cx) / rx) ** 2)) + 0.13 * sg * (sx - cx) + 1.4
+        o = -1.0 if c.fac == 'N' else 1.0; ln_, h_ = BERET_STALK[1], BERET_STALK[2]   # (the lock polish) bent OUT toward the wearer's left
+        hx0, hx1 = 35.0, 61.0; lc = (cx - 2.0, 31.0)
+        stalk = c.poly([(sx - 1.3, sy), (sx - 1.0 + o * ln_ * 0.7, sy - h_ * 0.7), (sx + o * ln_, sy - h_), (sx + 1.0 + o * ln_ * 0.9, sy - h_ + 1.0), (sx + 1.3, sy)])
     low = [(x, y) for x, y in lower if hx0 <= x <= hx1]
     band = c.poly([(x, y - 1.6) for x, y in low] + [(x, y + 2.4) for x, y in low[::-1]]) & ~disc   # (closed up under the disc: no scalp between)
     disc &= soft_clip(c); band &= soft_clip(c)
@@ -657,18 +671,25 @@ def beret(c):
             part('hat_bind_out', dbot, 'h2_ink', light(c, lc[0], lc[1], 20, 8, 0.6), HAT_Z + 0.21),
             ] + cuff_parts(c, band, light(c, 48.0, 39.0, 14, 4, 0.5), HAT_Z)
 
-def toque(c):
+TOQUE_DIP = 2.0   # px the puff's top dips between its lobes (round 2: 2.4), and the outer lobes 1.4 px higher (round 2: 17.8 and 17.6 front
+# on). The lock polish: with the pick in front at N3 too (one depth across the wind-up), its head lies over the puff and its tip reached the
+# dip between the third and fourth lobes from behind (row 20, 1 px under the outline: resting on the top); now 2+ rows of puff lie over it
+# (`wholly_front`), and the four lobes still read at 1x (a dip of 1.0 flattened them)
+TOQUE_LOBES = {'side': [(39.4, 16.2), (47.0, 15.6), (55.0, 15.4), (62.6, 16.0)], 'front': [(35.6, 16.4), (43.2, 15.6), (51.6, 15.4), (59.6, 16.2)]}
+TOQUE_R2 = {'side': [(39.4, 17.6), (47.0, 15.6), (55.0, 15.4), (62.6, 17.4)], 'front': [(35.6, 17.8), (43.2, 15.6), (51.6, 15.4), (59.6, 17.6)]}   # (round 2's: the can-fail)
+def toque_r2(c): return toque(c, TOQUE_R2)
+def toque(c, lobes=None):
     """a chef's hat: a tall pleated puff, wider than its band, its top in four lobes, pleats running down from the dips between them; a
     plain band over the forehead, lit along its top; its lower edge a near-black line with the band's deep step over it (a pale hat)"""
     if c.side:
         band_pts = [(36.2, 45.0), (36.4, 36.2), (66.6, 36.2), (66.8, 45.0)]   # (round 1b: centred on the puff side on, turned)
-        lob = [(39.4, 17.6), (47.0, 15.6), (55.0, 15.4), (62.6, 17.4)]; x0, x1 = 36.4, 68.4
+        lob = (lobes or TOQUE_LOBES)['side']; x0, x1 = 36.4, 68.4
     else:
         band_pts = [(32.6, 45.0), (33.0, 36.2), (63.0, 36.2), (63.4, 45.0)]
-        lob = [(35.6, 17.8), (43.2, 15.6), (51.6, 15.4), (59.6, 17.6)]; x0, x1 = 29.8, 66.2
+        lob = (lobes or TOQUE_LOBES)['front']; x0, x1 = 29.8, 66.2
     top = [(x0 + 1.4, 37.4), (x0, 32.4), (x0 - 0.2, 26.6), (x0 + 1.0, 21.8)]
     for k, (lx, ly) in enumerate(lob):
-        top += [(lx - 3.4, ly + 2.4), (lx - 1.8, ly + 0.4), (lx, ly), (lx + 1.8, ly + 0.4), (lx + 3.4, ly + 2.4)]
+        top += [(lx - 3.4, ly + TOQUE_DIP), (lx - 1.8, ly + 0.4), (lx, ly), (lx + 1.8, ly + 0.4), (lx + 3.4, ly + TOQUE_DIP)]
     top += [(x1 - 1.0, 21.8), (x1 + 0.2, 26.6), (x1, 32.4), (x1 - 1.4, 37.4)]
     puff = c.poly(bow_lean(c, top, 37.4)) & soft_clip(c); band = c.poly(band_pts) & soft_clip(c); puff &= ~band
     pat = np.zeros((H, W), int)
@@ -677,7 +698,11 @@ def toque(c):
     pat[lit_rows(puff, 1)] = np.where(pat[lit_rows(puff, 1)] == 0, 1, pat[lit_rows(puff, 1)])
     bot = band & ~roll(band, 0, -1); line = band & roll(bot, 0, -1) & ~bot
     whole = puff | band; ring = whole & ~ndi.binary_erosion(whole, iterations=1); ring1 = whole & ~ring & ndi.binary_dilation(ring, iterations=1)
+    bc = np.nonzero(band.any(0))[0]
     low = ring1 & ~bot & (PY >= c.hp(48.0, 34.0)[1])   # (round 2, the chef's whites at night: wherever its lower silhouette meets the hair)
+    if len(bc): low &= (PX > bc.min()) & (PX < bc.max()) & roll(band, 0, -1)   # (the lock polish, the critic: the lit line round the puff's overhanging lower
+    # corners and down the band made a box whose corners stuck out past the band, a framed label: the puff's lit lower edge only on its row
+    # straight over the band)
     inner = band & ~bot & ~ndi.binary_erosion(band, iterations=1) & ~lit_rows(band, 1)
     line = line | (band & ~bot & ndi.binary_dilation(inner, iterations=1) & ~ndi.binary_erosion(band, iterations=2) & ~lit_rows(band, 1)) | low   # the ends
     puff &= ~low
@@ -772,7 +797,31 @@ def sprite(hid, body, F0, bow=False):
         brim = np.zeros((H, W), bool)
         for p in hp:
             if p.name in BRIM_PARTS: brim |= p.mask
-        B = line_fix(B.copy(), hat, brim, X2.hx(RAMPS[ln[0].mat][X2.FLOOR.get(ln[0].mat, 1)]), ends=hid in ENDS_FIX)
+        lrgb = X2.hx(RAMPS[ln[0].mat][X2.FLOOR.get(ln[0].mat, 1)])
+        B = line_fix(B.copy(), hat, brim, lrgb, ends=hid in ENDS_FIX)
+        if hid in CORNER_FIX:   # (the chef's hat's lock polish) the bold outline doubles at the band's lower corners and line_fix lit those
+            # px, so the lit line's corner stuck out 1-2 px past the band (the critic's framed label): a line px on or under the near-black
+            # bottom line's row (per column; past its ends, its end column's) is that line
+            bm = np.zeros((H, W), bool)
+            for p in hp:
+                if p.name == 'hat_bind_out': bm |= p.mask
+            bcols = np.nonzero(bm.any(0))[0]
+            if len(bcols):
+                top_ = np.full(W, H, int)
+                for x in bcols: top_[x] = int(np.nonzero(bm[:, x])[0].min())
+                top_[:bcols.min()] = top_[bcols.min()]; top_[bcols.max() + 1:] = top_[bcols.max()]
+                B[(B[..., :3] == np.array(lrgb, np.uint8)).all(-1) & hat & (PY >= top_[None, :]), :3] = BRIM_INK
+                # the band's four corners in its outline columns take the line (inside the band's silhouette, no corner past it): the pale
+                # whites at night (night-skin on the first pick, the boundary test): the outline px at the corner sat 0.05-0.06 from the
+                # shaded hair under the puff's overhang, with no line within a px (round 2's last FAIL, 2 px a frame facing S)
+                bnd = [p.mask for p in hp if p.name == 'hat_band']
+                yb_ = int(top_[bcols].min()) - 1; xs_ = np.nonzero(hat[yb_])[0]   # the lit bottom line's row: to the band's outline at both ends
+                for x in ((xs_.min(), xs_.max()) if len(xs_) else ()): B[yb_, x, :3] = lrgb
+                if bnd and bnd[0].any() and len(xs_) and not F.side:   # the band's top row in the same outline columns (front and back: side on
+                    # the puff meets the band flush, and a lit px there stood out past the puff's edge)
+                    yt_ = int(np.nonzero(bnd[0].any(1))[0].min())
+                    for x in (xs_.min(), xs_.max()):
+                        if hat[yt_, x] and hat[yt_ + 1, x]: B[yt_, x, :3] = lrgb
     z = np.where(hat & (z < -1e8), HAT_Z + 0.6, z)   # (the bold outline's doubled pixels lie outside every part: the hat's depth, or the
     # paste dropped them and the hair showed through where the cut had left them to the hat)
     rgba = np.where(hat[..., None], B, 0).astype(np.uint8); kind = np.where(hat, 0, -1).astype(np.int8)
@@ -842,7 +891,18 @@ def tool_back(body, c, i):
     return _TB[k]
 
 WOOD = {tuple(pl2x.TOOL_PAL[k]) for k in 'KDML'}
-def over_frame(hid, body, c, i, F, L):
+WINDUP = (2, 3)   # the overhead tools' wind-up frames facing N (the tool leant back over the crown, nearest the camera from behind)
+def over_of(hid, body, c, i, F, L):
+    """over_frame with ONE DEPTH across the wind-up (the chef's hat's lock polish, the critic: the pick was drawn in front at N2 and hidden
+    at N3, so between the frames it passed through the head): on a hat outside the locked sample, where the tool is drawn in front on one
+    wind-up frame of a clip, it is drawn in front on the other too, even where the hat would hide it wholly there"""
+    ov = over_frame(hid, body, c, i, F, L)
+    if ov or hid in SAMPLE or c not in OVER_CLIPS or i not in WINDUP or F.fac != 'N' or not HATS[hid].get('over'): return ov
+    j = WINDUP[1] if i == WINDUP[0] else WINDUP[0]; G = HV.frames(body)[(c, 'N', j)]
+    Lj = paste(sprite(hid, body, HV.pitch_ref(body)[('N', G.pitch)], bow_of(G, hid, body)), G, G.zk)
+    return over_frame(hid, body, c, i, F, L, force=True) if over_frame(hid, body, c, j, G, Lj) else None
+
+def over_frame(hid, body, c, i, F, L, force=False):
     """a low hat's frame facing N with an overhead tool: the tool in front of it (HATS2.md). Where the tool's head stands over the skull's
     top the hat is cut (#ff00ff: the game's own tool, its grade's metal, shows through, the hair cut too); below the skull's top, where the
     base's head lies over the tool, the layer paints the tool's haft (the wood: the metal is regraded by the engine, the wood is not)
@@ -855,7 +915,7 @@ def over_frame(hid, body, c, i, F, L):
     top = int(np.nonzero(HV.tool_frames(body)[(c, 'N', i)]['head'].any(1))[0].min())
     if not (ndi.binary_dilation(T, K8, iterations=2) & hat).any(): return None   # (clear of the hat: nothing to do)
     seen = T & ~HV.tool_frames(body)[(c, 'N', i)]['player'] & ~hat
-    if not (ndi.binary_dilation(seen, K8, iterations=2) & hat).any(): return None   # (wholly hidden by the hat as the rig has it, behind the
+    if not force and not (ndi.binary_dilation(seen, K8, iterations=2) & hat).any(): return None   # (wholly hidden by the hat as the rig has it, behind the
     # head: the axe's head at its lift under the crown's top, the haft's end as it swings down in front)
     if not (T & (PY < top)).any(): return None   # (the tool held low, under the skull's top: behind the head, the hat over it)
     L = L.copy(); t = HV.tool_frames(body)[(c, 'N', i)]; body_ = t['player']
@@ -876,7 +936,7 @@ def layer(hid, body, F):
     ref = HV.pitch_ref(body)[(F.fac, F.pitch)]; sp = sprite(hid, body, ref, bow_of(F, hid, body))
     L = paste(sp, F, F.zk)
     c, i = F.frame
-    ov = over_frame(hid, body, c, i, F, L)
+    ov = over_of(hid, body, c, i, F, L)
     return ov[0] if ov else L
 
 def sheets(hid, body):
@@ -1057,6 +1117,18 @@ def axis_of(m):
     if len(ys) < 3: return np.array([0.0, 1.0])
     w, v = np.linalg.eigh(np.cov(np.vstack([xs, ys]).astype(float))); return v[:, 1]
 
+FRONT_DEPTH = 3   # px: a tool's end lying over a hat in front of it keeps this far inside the hat's outline (2+ rows of hat round it)
+def wholly_front(sil, inside, front, behind, shown, out_n):
+    """(the chef's hat's lock polish: one depth across the wind-up) the tool wholly IN FRONT of the hat where it overlaps it (none of it
+    behind), running on past the hat's outline at one end (3+ px: the haft to the hands), its other end lying over the hat well inside the
+    outline: every tool px inside the silhouette within FRONT_DEPTH - 1 px of the outline is where the tool leaves the hat (a shown tool px
+    outside the hat within 3 px). A tip resting at the outline is no such end (the head's tip in a dip of the puff's top)"""
+    if behind.sum() >= 3 or front.sum() < 3 or out_n < 3: return False
+    d = ndi.distance_transform_cdt(sil, metric='chessboard')
+    shallow = inside & (d < FRONT_DEPTH)
+    exit_ = ndi.binary_dilation(shown & ~sil, K8, iterations=3)
+    return not (shallow & ~exit_).any()
+
 def rule_frame(L0, L, tool, player, painted=None):
     """one frame facing N. L0: the hat as pasted (its own silhouette); L: the layer as the game gets it (a low hat's cut and painted tool);
     tool: the tool's whole (the shared sheet's back part); player: the frame's player under the hat (base and hair); painted: the tool's
@@ -1077,7 +1149,8 @@ def rule_frame(L0, L, tool, player, painted=None):
     out_ = shown & ~sil & ndi.binary_dilation(inside, K8, iterations=8)
     oy, ox = np.nonzero(out_); po = ox * v[0] + oy * v[1]
     lo, hi = int((po < a).sum()), int((po > b).sum())
-    if lo < 3 or hi < 3: return f'shows past the hat on one side only along its own axis ({lo} and {hi} px)'
+    if (lo < 3 or hi < 3) and not wholly_front(sil, inside, front, behind, shown, max(lo, hi)):
+        return f'shows past the hat on one side only along its own axis ({lo} and {hi} px)'
     # never touching beside the crossing: every piece of the tool as seen within 2 px of the hat is part of the crossing
     lab, k = ndi.label(shown, structure=K8); near = ndi.binary_dilation(sil, K8, iterations=2)
     for j in range(1, k + 1):
@@ -1108,7 +1181,7 @@ def hat_rule(hid, body):
     for c in TOOLC:
         for i in range(pl2x.CLIPS[c]['n']):
             F = fr[(c, 'N', i)]; t = tf[(c, 'N', i)]
-            L0 = paste(sprite(hid, body, ref[('N', F.pitch)]), F, F.zk); ov = over_frame(hid, body, c, i, F, L0)
+            L0 = paste(sprite(hid, body, ref[('N', F.pitch)]), F, F.zk); ov = over_of(hid, body, c, i, F, L0)
             L, painted = (ov[0], ov[1]) if ov else (L0, None)
             tool = tool_back(body, c, i)[0][..., 3] > 0
             player = t['player'] | hair_on(body, c, 'N', i, L)
@@ -1435,6 +1508,10 @@ def check_lines(hids, bodies=('m', 'f')):
     keep = COWBOY_BACK_TOP; globals()['COWBOY_BACK_TOP'] = 8.0; _SPR.clear(); _BK.clear(); lb = hoe_lid('cowboy', 'm'); globals()['COWBOY_BACK_TOP'] = keep; _SPR.clear(); _BK.clear()
     L.append(f'{"PASS" if lb else "FAIL"} hoe-lid-can-fail: the cowboy with round 4\'s crown (8.0 from behind) reads ' + ('; '.join(lb) if lb else 'clear') + ' (want a fault)')
     for nm, got in rule_canfail('m'): L.append(f'{"PASS" if got else "FAIL"} hat-rule-can-fail: {nm} at the axe\'s wind-up facing N reads: {got or "passed"} (want a fault)')
+    keep = (TOQUE_DIP, HATS['toque']['fn']); globals()['TOQUE_DIP'] = 2.4; _SPR.clear()
+    HATS['toque']['fn'] = toque_r2; got = [k for c_, i_, k, _ in hat_rule('toque', 'm')[1] if c_ == 'pick' and i_ == 3]
+    globals()['TOQUE_DIP'], HATS['toque']['fn'] = keep; _SPR.clear()
+    L.append(f'{"PASS" if got else "FAIL"} wholly-front-can-fail: the chef\'s hat with round 2\'s lobes, the pick in front at N3 (its tip 1 px under the puff\'s top) reads: {got[0] if got else "passed"} (want a fault)')
     ok, info = HV.meet_selftest(); L.append(f'{"PASS" if ok else "FAIL"} tool-meets-can-fail: hair2v\'s drawn cases read {info}')
     ok, info = HV.crossing_selftest(); L.append(f'{"PASS" if ok else "FAIL"} crossing-can-fail: {info}')
     return L
