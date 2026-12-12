@@ -173,6 +173,12 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the drawn buildings win on. Organic, soft forms (trees, bushes, rocks) are where the 3D method clearly wins.
 
 ## People (48x64) [owner: "look very bad so far"]
+- [P1h hats fur lock, a top edge of tufts] An edge that rises to each tuft's tip reads as spikes standing up; tufts LYING down put the hump
+  near the root and slope to the tip, which stands over the next tuft's lower root. Teeth evenly spaced and sized read as a saw: vary the gap
+  (3-6 px) and the length (1-3 px), and give every clipped side its own teeth (a clipped side reads as a wall, worst in shade).
+- [P1h hats b2, caps at night] From behind his shaded neck reads 0.177 by moonlight, so a dark cap must sit under about 0.10, where its own
+  light step can't clear the hair: plan the lit edge in a second colour (a piping, a lining edge, gold) from the first draft, a step under
+  its lightest so it is not the brightest line by day, and carry it to the bill's ends at the temples.
 - [P1h hats fur r3 5.5, one mass] Each fur clump lit on its own (its crescent, its deep crease) reads as a pile of stones: light the crown
   ONCE from the top left (crescents only on the top-left clumps, a lit rim one px in where the outline faces the light, the right and lower
   clumps a step darker with their creases melted into their shade, a deep crease only where it meets the outline), and put the fur on the

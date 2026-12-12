@@ -1,6 +1,6 @@
 /* The v2 hats' test (tools/art2x/HATS2.md, src/hats2.js), with the installed sheets in spr/hd. Opens a readable build and checks:
    - without ?hd=1: nothing changes (today's hats keep the flag hatTop and their first picks; src/hats2.js does not run);
-   - with ?hd=1: the installed hats (the sample's four, batch 1's beret, chef's hat, beanie, watch cap and slouch beanie) have v2 sheets
+   - with ?hd=1: the installed hats (the sample's four, batch 1's beret, chef's hat, beanie, watch cap, slouch beanie and fur hat) have v2 sheets
      for both bodies and their first picks (the beret offers its band's second colour, the knits their cuffs'); worn on the default look,
      each is drawn from
      v2 (the move group composed), with no #ff00ff pixel left in the composed sheet (the hat's own cut is read, not painted: hatTop
@@ -14,9 +14,9 @@
 const {chromium}=require('playwright');
 const url=process.argv[2]||'http://localhost:8766/test2d_rel367.html';
 let fails=0;const ok=(name,c,info)=>{if(!c)fails++;console.log((c?'PASS ':'FAIL ')+name+(info!==undefined?'  '+JSON.stringify(info):''));};
-const HATS=['cowboy','witch','top','straw','beret','toque','beanie','watchcap','slouch'],DEF={cowboy:{hat:'#3a2416',hat2:'#d8ccb0'},witch:{hat:'#2a2236',hat2:'#7a4a98'},top:{hat:'#1c1a20',hat2:'#a83030'},straw:{hat:'#e8cc76',hat2:'#7a3a2a'},
-  beret:{hat:'#2a2a3a',hat2:'#e8e2d4'},toque:{hat:'#cfc8b8'},beanie:{hat:'#381418',hat2:'#9a5a58'},watchcap:{hat:'#1c2638',hat2:'#5a7088'},slouch:{hat:'#2c2440',hat2:'#5e4a82'}},
-  TODAY={cowboy:1,witch:1,top:1,straw:1,beret:1,beanie:1},SLOT2=['beret','beanie','watchcap','slouch'],ART_OFF={toque:{hat:'#cfc8b8'},watchcap:{hat:'#3a5a7a'},slouch:{hat:'#6a5a8a'}};   // (TODAY: today's 9 carry hatTop; the chef's hat, the watch cap and the slouch are art hats: ART_OFF their art defs, flag off)
+const HATS=['cowboy','witch','top','straw','beret','toque','beanie','watchcap','slouch','furhat'],DEF={cowboy:{hat:'#3a2416',hat2:'#d8ccb0'},witch:{hat:'#2a2236',hat2:'#7a4a98'},top:{hat:'#1c1a20',hat2:'#a83030'},straw:{hat:'#e8cc76',hat2:'#7a3a2a'},
+  beret:{hat:'#2a2a3a',hat2:'#e8e2d4'},toque:{hat:'#cfc8b8'},beanie:{hat:'#381418',hat2:'#9a5a58'},watchcap:{hat:'#1c2638',hat2:'#5a7088'},slouch:{hat:'#2c2440',hat2:'#5e4a82'},furhat:{hat:'#363230',hat2:'#7a6e60'}},
+  TODAY={cowboy:1,witch:1,top:1,straw:1,beret:1,beanie:1},SLOT2=['beret','beanie','watchcap','slouch','furhat'],ART_OFF={toque:{hat:'#cfc8b8'},watchcap:{hat:'#3a5a7a'},slouch:{hat:'#6a5a8a'},furhat:{hat:'#3a2e28',hat2:'#5a4030'}};   // (TODAY: today's 9 carry hatTop; the chef's hat, the watch cap and the slouch are art hats: ART_OFF their art defs, flag off)
 async function open(b,q){const ctx=await b.newContext({viewport:{width:1280,height:720},deviceScaleFactor:1});
   await ctx.route(/fonts\.googleapis|nostr|relay|degmods|peerjs|trystero|version\.json/,r=>r.abort());
   const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(String(e.message).slice(0,200)));
@@ -34,14 +34,14 @@ const until=(ev,cond,ms)=>ev(`(async()=>{const t0=performance.now();while(perfor
     ok('flag off: src/hats2.js does not run',r.h2==='undefined',r.h2);
     ok('flag off: today\'s hats keep hatTop and their first picks',r.hats.length===6&&r.hats.every(h=>h.top)&&JSON.stringify(r.hats.find(h=>h.id==='witch').def)===JSON.stringify({hat:'#2a2236',hat2:'#602e78'})&&r.hats.find(h=>h.id==='cowboy').def===null,r.hats);
     ok('flag off: the beret keeps its one slot and no first pick; the chef\'s hat its art def',JSON.stringify(r.hats.find(h=>h.id==='beret').slots)===JSON.stringify(['hat'])&&r.hats.find(h=>h.id==='beret').def===null&&r.toque&&JSON.stringify(r.toque.def)===JSON.stringify({hat:'#cfc8b8'})&&!r.toque.flags.includes('hatTop'),r);
-    ok('flag off: the beanie keeps its one slot and no first pick; the watch cap and the slouch their art defs and one slot, no hatTop',JSON.stringify(r.hats.find(h=>h.id==='beanie').slots)===JSON.stringify(['hat'])&&r.hats.find(h=>h.id==='beanie').def===null&&
+    ok('flag off: the beanie keeps its one slot and no first pick; the watch cap, the slouch and the fur hat their art defs and one slot, no hatTop',JSON.stringify(r.hats.find(h=>h.id==='beanie').slots)===JSON.stringify(['hat'])&&r.hats.find(h=>h.id==='beanie').def===null&&
       r.art.every(a=>a.def&&JSON.stringify(a.def)===JSON.stringify(ART_OFF[a.id])&&JSON.stringify(a.slots)===JSON.stringify(['hat'])&&!(a.flags||[]).includes('hatTop')),r.art);
     ok('flag off: no page errors',A.errs.length===0,A.errs);await A.ctx.close();}
   // ---- the flag on
   const V=await open(b,'hd=1');
   ok('v2 data read from the index (?hd=1)',await until(V.ev,`!!(window.__pl2&&__pl2.on())`));
-  let r=JSON.parse(await V.ev(`JSON.stringify(${JSON.stringify(HATS.concat('furhat'))}.map(id=>({id,m:__h2.v2Of(id,'m'),f:__h2.v2Of(id,'f'),def:(WD.by['hat:'+id]||{}).def||null,top:((WD.by['hat:'+id]||{}).flags||[]).includes('hatTop'),slots:(WD.by['hat:'+id]||{}).slots})))`));
-  ok('the installed hats have v2 sheets for both bodies (the sample\'s four, the beret, the chef\'s hat, the beanie, the watch cap, the slouch; the fur hat not yet)',r.filter(h=>h.id!=='furhat').every(h=>h.m&&h.f)&&!r.find(h=>h.id==='furhat').m,r);
+  let r=JSON.parse(await V.ev(`JSON.stringify(${JSON.stringify(HATS.concat('trucker'))}.map(id=>({id,m:__h2.v2Of(id,'m'),f:__h2.v2Of(id,'f'),def:(WD.by['hat:'+id]||{}).def||null,top:((WD.by['hat:'+id]||{}).flags||[]).includes('hatTop'),slots:(WD.by['hat:'+id]||{}).slots})))`));
+  ok('the installed hats have v2 sheets for both bodies (the sample\'s four and batch 1\'s six; the trucker cap not yet)',r.filter(h=>h.id!=='trucker').every(h=>h.m&&h.f)&&!r.find(h=>h.id==='trucker').m,r);
   ok('their first picks (flag on); today\'s hats keep hatTop on the item (dropped only inside a v2 compose), the chef\'s hat has none',HATS.every(id=>{const h=r.find(x=>x.id===id);return h&&h.top===!!TODAY[id]&&JSON.stringify(h.def)===JSON.stringify(DEF[id]);}),r);
   ok('flag on: the beret offers its band\'s second colour, the knits their cuffs\'',SLOT2.every(id=>(r.find(h=>h.id===id).slots||[]).includes('hat2')),r.filter(h=>SLOT2.includes(h.id)));
   for(const id of HATS){
@@ -79,8 +79,8 @@ const until=(ev,cond,ms)=>ev(`(async()=>{const t0=performance.now();while(perfor
   ok('the beret (batch 1, a low hat): with a copper axe every painted iron px of its axe layer shows the grade\'s metal, the tool sheet\'s own colour',bg.n>0&&bg.same===bg.n&&bg.tool===bg.n&&bg.plain===0,bg);
   await V.ev(`(()=>{const w=S.look.w;w.it.hat='cowboy';Object.assign(w.c,${JSON.stringify(DEF.cowboy)});applyLook();return 1;})()`);
   r=JSON.parse(await V.ev(`(()=>{const w=JSON.parse(JSON.stringify(S.look.w));w.it.hat='top';const a=__h2.low(w,'axe');w.it.hat='beret';const be=__h2.low(w,'pick');w.it.hat='toque';const tq=__h2.low(w,'hoe');
-    w.it.hat='beanie';const bn=__h2.low(w,'axe');w.it.hat='watchcap';const wc=__h2.low(w,'pick');w.it.hat='slouch';const sl=__h2.low(w,'hoe');w.it.hat='cowboy';return JSON.stringify({top:a,beret:be,toque:tq,beanie:bn,watchcap:wc,slouch:sl,cowboy:__h2.low(w,'axe'),move:__h2.low(w,'move')});})()`));
-  ok('the regrade only for a low hat on the axe, pick and hoe groups (the cowboy, the beret, the chef\'s hat, the knits; the top hat none, the move group none)',r.top===null&&r.cowboy==='axe'&&r.beret==='pick'&&r.toque==='hoe'&&r.beanie==='axe'&&r.watchcap==='pick'&&r.slouch==='hoe'&&r.move===null,r);
+    w.it.hat='beanie';const bn=__h2.low(w,'axe');w.it.hat='watchcap';const wc=__h2.low(w,'pick');w.it.hat='slouch';const sl=__h2.low(w,'hoe');w.it.hat='furhat';const fu=__h2.low(w,'axe');w.it.hat='cowboy';return JSON.stringify({top:a,beret:be,toque:tq,beanie:bn,watchcap:wc,slouch:sl,furhat:fu,cowboy:__h2.low(w,'axe'),move:__h2.low(w,'move')});})()`));
+  ok('the regrade only for a low hat on the axe, pick and hoe groups (the cowboy, the beret, the chef\'s hat, the knits; the top hat none, the move group none)',r.top===null&&r.cowboy==='axe'&&r.beret==='pick'&&r.toque==='hoe'&&r.beanie==='axe'&&r.watchcap==='pick'&&r.slouch==='hoe'&&r.furhat==='axe'&&r.move===null,r);
   ok('flag on: no page errors',V.errs.length===0,V.errs);
   await V.ctx.close();await b.close();
   console.log(fails?`${fails} FAIL`:'ALL PASS');process.exit(fails?1:0);})().catch(e=>{console.error(e);process.exit(1);});

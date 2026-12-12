@@ -854,6 +854,8 @@ FUR_MASS = {'front': (30.6, 65.4), 'side': (36.4, 68.2)}   # the mass under the 
 FUR_FOOT = 46.4
 FUR_ROLL = 6.4    # the roll's height at its ends; it sags CUFF_SAG at the middle
 FUR_ROLL_N = 6    # its clumps across
+FUR_ROLL_V = ((0.9, 0.0, 0.2), (1.15, 0.7, -0.3), (0.82, -0.5, 0.4), (1.1, 0.4, -0.2), (0.88, -0.6, 0.3), (1.05, 0.0, -0.1))   # (the lock polish:
+# even scallops read as a saw edge) each roll clump's width share, its shift along the foot, its extra height
 FUR_TUFT = (1.7, 0.8, 0.7)   # (round 4, the critic: the lumps on the outline read as lumps) each clump a TUFT: its tip this many radii from
 # its centre, pointing down and out (out: away from the crown's middle, at least this share of the way; down this much)
 FUR_LIT, FUR_DARK = 0.62, 0.95   # (round 4, the critic's first fix: light the crown as ONE mass, STANDARD 5) a clump's place on the screen (0 the
@@ -865,17 +867,42 @@ def tuft(c, x, y, r, xm, hw):
     dx = sx * max(FUR_TUFT[1], min(1.0, abs(ox))); dy = FUR_TUFT[2]; n_ = math.hypot(dx, dy); dx /= n_; dy /= n_; th = math.atan2(dy, dx)
     pts = [(x + r * math.cos(a), y + r * 0.92 * math.sin(a)) for a in np.linspace(th + 0.95, th + 2 * math.pi - 0.95, 23)]
     return c.poly(pts + [(x + r * FUR_TUFT[0] * dx, y + r * FUR_TUFT[0] * 0.92 * dy)])
+FUR_WALL = 2.6   # (the lock polish) px a clipped side is cut further in, for its teeth
 FUR_ROD = 26.5   # front on no fur px left of this head column (from behind right of 96 - it): the rod at its power and cast stands at 19-23
-FUR_TEETH = (4, 2)   # (round 4) the fur's edge down the sides: a tooth every 4 px along the outline, 2 px long, pointing down and out
-def fur_teeth(m, xmid, y0, y1, per=FUR_TEETH[0], ln=FUR_TEETH[1]):
+FUR_TEETH = ((3, 5, 4, 6, 3, 5, 4, 6), (2, 1, 3, 2, 3, 1, 2, 3), (0, 2))   # (the lock polish, the critic: round 4's teeth, one every 4 px and
+# 2 long, read as a saw edge) the gaps along the outline (3-6 px), each tooth's length (1-3 px), and each side's phase (the two sides differ)
+def fur_teeth(m, xmid, y0, y1, gaps=FUR_TEETH[0], lens=FUR_TEETH[1], phase=FUR_TEETH[2]):
     """short teeth on a mass's two sides (screen rows y0-y1), each starting where the px up and inward of it is the mass and running down and
-    outward, a tooth every `per` px along the outline: fur lying down, texture on the border (METHOD step 4)"""
+    outward, spaced and sized unevenly: fur lying down, texture on the border (METHOD step 4)"""
     out = np.zeros_like(m)
-    for sd in (-1, 1):
+    for k_, sd in enumerate((-1, 1)):
         half = (PX < xmid) if sd < 0 else (PX >= xmid)
-        t = ~m & roll(m, sd, 1) & half & (PY >= y0) & (PY <= y1) & (((PX - sd * PY) % per) == 0)
-        for _ in range(ln - 1): t = t | (roll(t, sd, 1) & ~m & (PY <= y1 + 1))
-        out |= t | (roll(t, 0, 1) & ~m & roll(m, sd, 1))
+        cand = ~m & roll(m, sd, 1) & half & (PY >= y0) & (PY <= y1)
+        if not cand.any(): continue
+        d = PX - sd * PY; ds = d[cand]; p_ = int(ds.min()) + phase[k_]; j = k_ * 3
+        while p_ <= int(ds.max()):
+            t = cand & (d == p_)
+            for _ in range(lens[j % len(lens)] - 1): t = t | (roll(t, sd, 1) & ~m & (PY <= y1 + 1))
+            out |= t | (roll(t, 0, 1) & ~m & roll(m, sd, 1) & (d == p_ - sd))
+            p_ += gaps[j % len(gaps)]; j += 1
+    return out
+FUR_TOP = {1: ((6.5, 2.0), (5.5, 2.6), (7.0, 2.2), (5.0, 2.4)), -1: ((6.0, 2.2), (7.0, 2.6), (5.0, 2.0), (6.5, 2.4))}   # (the lock polish, the
+# critic's first fix: the top edge's rounded humps) from the top centre outward on each side, each tuft's width and the drop under its tip
+def fur_top(m, xmid, ymax, tops=FUR_TOP):
+    """the crown's top edge redrawn as tufts lying back and down from the top centre: each tuft's root `drop` + 1 px under the old edge (under
+    the tip of the tuft before it), its hump near the old edge a third of the way out, then lying down to its tip at the outer end, which stands
+    over the next tuft's root. Only where the old edge is over screen row ymax (the top, not the sides)"""
+    out = m.copy(); has = m.any(0); top = np.where(has, np.argmax(m, axis=0), H)
+    for sd, tl in tops.items():
+        a = float(xmid); k = 0
+        while 0 <= a < W and k < 12:
+            w_, dr = tl[k % len(tl)]; b = a + sd * w_
+            for xx in range(int(round(a)), int(round(b)) + sd, sd):
+                if not (0 <= xx < W) or top[xx] >= ymax: continue
+                u = (xx - a) / (b - a)   # the root low (under the tuft before's tip), the hump near the old edge, then down to the tip
+                dep = (dr + 1.0) * (1.0 - u / 0.3) + 0.3 * (u / 0.3) if u < 0.3 else 0.3 + 0.9 * (u - 0.3) / 0.7
+                out[:int(round(top[xx] + dep)), xx] = False
+            a = b + sd; k += 1
     return out
 def furhat(c):
     """a fur hat (round 4): big fur tufts in two rows over a mass, lit as ONE mass from the top left (the top-left tufts and the outline lit,
@@ -887,17 +914,23 @@ def furhat(c):
     mass = sag_poly(c, bow_lean(c, [(x0, FUR_FOOT), (x0 - 0.2, 38.0), (x0 + 2.2, 32.6), (xm, 30.0), (x1 - 2.2, 32.6), (x1 + 0.2, 38.0), (x1, FUR_FOOT)], FUR_FOOT))
     m = mass.copy()
     for d in discs: m |= d
-    m &= soft_clip(c)
-    m |= fur_teeth(m, c.hp(xm, 38.0)[0], c.hp(xm, 31.0)[1], c.hp(xm, FUR_FOOT - FUR_ROLL - 0.5)[1]) & soft_clip(c)
-    if not c.side:   # (round 4) the tufts keep 4 px off the rod raised on the wearer's right (front on head columns 19-23, from behind 73-76)
-        m &= c.poly([(FUR_ROD, 0.0), (96.0, 0.0), (96.0, 96.0), (FUR_ROD, 96.0)]) if c.fac == 'S' else c.poly([(0.0, 0.0), (96.0 - FUR_ROD, 0.0), (96.0 - FUR_ROD, 96.0), (0.0, 96.0)])
+    # (round 4) the tufts keep 4 px off the rod raised on the wearer's right (front on head columns 19-23, from behind 73-76); side on behind
+    # column 36.2 (soft_clip). (The lock polish, the critic: a clipped side read as a wall, side on worst facing E, its shaded front) each
+    # clipped side is first cut FUR_WALL px further in and given its teeth, which reach out to the clip
+    if c.side: lim = lambda d_: c.poly([(SOFT_FRONT + d_, 8.0), (96.0, 8.0), (96.0, 96.0), (SOFT_FRONT + d_, 96.0)])
+    elif c.fac == 'S': lim = lambda d_: c.poly([(FUR_ROD + d_, 0.0), (96.0, 0.0), (96.0, 96.0), (FUR_ROD + d_, 96.0)])
+    else: lim = lambda d_: c.poly([(0.0, 0.0), (96.0 - FUR_ROD - d_, 0.0), (96.0 - FUR_ROD - d_, 96.0), (0.0, 96.0)])
+    m &= lim(FUR_WALL)
+    m = fur_top(m, c.hp(xm, 38.0)[0], c.hp(xm, 30.4)[1])
+    m |= fur_teeth(m, c.hp(xm, 38.0)[0], c.hp(xm, 31.0)[1], c.hp(xm, FUR_FOOT - FUR_ROLL - 0.5)[1])
+    m &= lim(0.0)
     # the roll: clumps along the sagging foot, proud of the mass by a px, scalloped below and above
     s_ = 0.0 if c.side else CUFF_SAG; rr = (x1 - x0) / (FUR_ROLL_N - 1) * 0.62
     roll_ = np.zeros((H, W), bool); rolls = []
     for j in range(FUR_ROLL_N):
-        u = j / (FUR_ROLL_N - 1.0); x = x0 + 0.6 + (x1 - x0 - 1.2) * u; yb = FUR_FOOT + s_ * (1 - (2 * u - 1) ** 2)
-        ry = FUR_ROLL / 2.0 + 0.4
-        dj = c.poly([(x + rr * math.cos(a), yb - ry + 0.6 + ry * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 21)])
+        u = j / (FUR_ROLL_N - 1.0); x = x0 + 0.6 + (x1 - x0 - 1.2) * u + FUR_ROLL_V[j][1]; yb = FUR_FOOT + s_ * (1 - (2 * u - 1) ** 2)
+        ry = FUR_ROLL / 2.0 + 0.4 + FUR_ROLL_V[j][2]; rj = rr * FUR_ROLL_V[j][0]
+        dj = c.poly([(x + rj * math.cos(a), yb - ry + 0.6 + ry * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 21)])
         rolls.append(dj); roll_ |= dj
     core = sag_band(c, (x0, FUR_FOOT - 1.4), (x1, FUR_FOOT - 1.4), FUR_ROLL - 3.2) & ndi.binary_dilation(m, iterations=1)   # (its middle, so the
     # clumps' scallops show on its top and bottom edges only)
@@ -932,6 +965,13 @@ def furhat(c):
     crease |= ndi.binary_dilation(roll_, iterations=1) & body & ~roll_   # over the roll
     crease &= ~lit_rows(m, 1) & ~rim
     soft = crease & (dark | ~ndi.binary_dilation(~m, iterations=3)); crease = crease & ~soft   # (round 4) in the shaded tufts the creases soften
+    litc = np.zeros((H, W), bool)   # (the lock polish, the critic: the even flecks inside the crown) a soft crease is kept only on the lit
+    for j in range(len(cl)):        # top-left tufts, placed by the light; elsewhere it melts into the tuft; and no crease piece under 3 px
+        if place[j] < FUR_LIT: litc |= own[j]
+    def big(m_, n=3):
+        lab_, k_ = ndi.label(m_, structure=K8)
+        return np.isin(lab_, [j + 1 for j, v in enumerate(ndi.sum(m_, lab_, range(1, k_ + 1))) if v >= n]) if k_ else m_
+    soft = big(soft & litc); crease = big(crease)
     # to their shade (the held mid step), and in the lit ones too away from the outline (deep creases joined across the lit side read as
     # cracks in stone): a deep crease only where it meets the outline, a crease's end
     ln = light(c, xm, 33.0, 19, 15, 0.8)
@@ -968,7 +1008,7 @@ def visor_front(c, x0=30.6, x1=65.4, yt=44.6, sag=0.8, depth=6.0, back=False):
     top = [(x, yt + sag * (1 - (2 * (x - x0) / (x1 - x0) - 1) ** 2)) for x in xs]
     bot = [(x, yt + 1.0 + depth * math.sqrt(max(0.0, 1 - (2 * (x - x0) / (x1 - x0) - 1) ** 2))) for x in xs]
     return c.poly(top + bot[::-1])
-def visor_parts(c, vm, mat='h2_hat', z=HAT_Z + 0.3, gloss=False):
+def visor_parts(c, vm, mat='h2_hat', z=HAT_Z + 0.3, gloss=False, edge_mat=None):
     """a visor's parts: its top surface lit (a held light row along its top edge one px in: the night's lit plane), the body, the bottom row
     near-black (BRIM_INK, ruling 3); gloss: a crisp sheen streak a step over (the peaked cap's lacquered peak)"""
     bot = vm & ~roll(vm, 0, -1); top1 = lit_rows(vm, 1) & ~bot
@@ -978,7 +1018,7 @@ def visor_parts(c, vm, mat='h2_hat', z=HAT_Z + 0.3, gloss=False):
         # the crown's front (no contour between: the value parts them), its front edge (the bill's thickness, a row) a step down over the
         # near-black bottom row
         edge = vm & ~bot & roll(bot, 0, -1)
-        dm = 'h2_hat2d' if mat.startswith('h2_hat2') else 'h2_hatd'   # (the bill's front edge in the deep step held: in the maker's palest
+        dm = edge_mat or ('h2_hat2d' if mat.startswith('h2_hat2') else 'h2_hatd')   # (the bill's front edge in the deep step held: in the maker's palest
         # colour by moonlight it is 0.20, a line between the pale bill and the shaded fringe, the cowboy's under-line)
         out = [part('hat_visor', vm & ~bot & ~edge, lm, ln, z, None, contour=0), part('hat_visoredge', edge, dm, ln, z + 0.005, None, contour=0),
                part('hat_bind_out', bot, 'h2_ink', ln, z + 0.01)]
@@ -1016,10 +1056,12 @@ TRUCK_F = [(31.0, 46.2), (30.4, 40.6), (31.2, 34.8), (33.6, 30.0), (37.8, 26.8),
 # at N3, top rows 22-25, shows over it)
 TRUCK_S = [(35.6, 47.6), (34.6, 41.0), (34.8, 34.0), (36.8, 29.0), (41.0, 26.2), (47.0, 25.2), (53.6, 25.8), (59.6, 28.6), (63.8, 33.0),
            (66.2, 38.6), (67.0, 44.2), (66.6, 49.6)]
-CAP_LINE = {'cap': 'h2_hat2l', 'trucker': 'h2_hat2l', 'backcap': 'h2_hat2l', 'peaked': 'h2_metg', 'newsboy': 'h2_hat2l', 'flatcap': 'h2_hat2l'}   # the
+CAP_LINE = {'cap': 'h2_hat2b', 'trucker': 'h2_hat2b', 'backcap': 'h2_hat2b', 'peaked': 'h2_metg', 'newsboy': 'h2_hat2l', 'flatcap': 'h2_hat2l'}   # the
 # crown's foot edge where it sits on the hair (the night's lit edge, the knits' way): from behind his shaded neck reads 0.177 by moonlight, so a
 # cap's median must be about 0.10 or under, and a dark cap's own light step cannot clear the hair (0.147) by 0.08: a piping (the sporty caps)
-# or a lining edge (the newsboy, the flat cap) in a light second colour, the peaked cap's gold piping on its band
+# or a lining edge (the newsboy, the flat cap) in a light second colour, the peaked cap's gold piping on its band. (Round 1's ruling 4: the
+# sporty caps' cream piping held a step down, at its base step, as the cowboy's binding was: by day it was the brightest line on them; by
+# moonlight the cream's base step still reads 0.35 against hair at 0.15 and the dark caps under 0.10)
 def cap_crown(c, pts, tip, nseam=2):
     m = c.poly(pts) & soft_clip(c)   # (side on the crown behind column 36.2: the trucker's tall front came within 2 px of the axe's and pick's
     # heads at their leads; the visor alone reaches forward)
@@ -1074,12 +1116,17 @@ def trucker(c):
         strap = c.poly([(42.6, 46.8), (42.6, 45.0), (53.4, 45.0), (53.4, 46.8)])
         mesh = mesh & ~(opening & ~strap); m = m & ~(opening & ~strap)
         snaps = strap & (np.floor(hx).astype(int) % 3 == 0) & ~lit_rows(strap, 1)
-        out += [part('hat_strap', strap & ~snaps, 'h2_hat', ln, HAT_Z + 0.05, None), part('hat_snap', snaps, 'h2_met', ln, HAT_Z + 0.06, None, contour=0)]
+        hole = opening & ~strap; seam = m & ndi.binary_dilation(hole, iterations=1) & ~snaps   # (round 1's ruling 2, the parting-edge rule) a
+        # near-black seam round the opening where the cream mesh meets the skin through it: by moonlight the mesh (0.19) sits on his shaded
+        # neck's value from behind (0.18), and the seam (0.03) parts them; the mesh keeps its value
+        mesh = mesh & ~seam
+        out += [part('hat_strap', strap & ~snaps & ~seam, 'h2_hat', ln, HAT_Z + 0.05, None), part('hat_snap', snaps, 'h2_met', ln, HAT_Z + 0.06, None, contour=0),
+                part('hat_seam', seam, 'h2_ink', ln, HAT_Z + 0.07, None, contour=0)]
     fl = foot_line(c, m, skip=vm)
     out = [part('hat_crown', panel & ~fl, 'h2_hat', ln, HAT_Z, np.where(panel, pat, 0)),
            part('hat_mesh', mesh & ~fl, 'h2_hat2', ln, HAT_Z + 0.001, np.where(mesh, np.minimum(pat, mp), 0), contour=0),
            part('hat_line', fl & ~mesh, CAP_LINE['trucker'], ln, HAT_Z + 0.02, None, contour=0),
-           part('hat_line2', fl & mesh, 'h2_hat2l', ln, HAT_Z + 0.02, None, contour=0)] + out
+           part('hat_line2', fl & mesh, CAP_LINE['trucker'], ln, HAT_Z + 0.02, None, contour=0)] + out
     if vm is not None: out += visor_parts(c, vm & ~(m if not c.side else np.zeros((H, W), bool)))
     return out
 PEAKED = dict(plate=(27.6, 68.4, 28.0, 2.8), band=(41.0, 45.8), side_plate=(37.2, 69.4, 28.2, 2.4))   # the top plate (x0, x1, middle row,
@@ -1111,6 +1158,11 @@ def peaked(c):
         bd = c.poly([(bx - (1.0 if c.side else 2.2), by - 1.6), (bx + (1.0 if c.side else 2.2), by - 1.6), (bx + (1.0 if c.side else 2.2), by + 1.6), (bx - (1.0 if c.side else 2.2), by + 1.6)]) & body
         out += [part('hat_badge', bd & ~lit_rows(bd, 1), 'h2_met', ln, HAT_Z + 0.05, None, contour=0), part('hat_badgeg', bd & lit_rows(bd, 1), 'h2_metg', ln, HAT_Z + 0.06, None, contour=0)]
     if vm is not None: out += visor_parts(c, vm & ~(m if not c.side else np.zeros((H, W), bool)), mat='h2_hat2', gloss=True)
+    if c.fac == 'S':   # (round 1's ruling 3) the chin cord's two gold buttons at the peak's ends, over the temples: the night's lit edge where
+        # the black peak's ends meet the fringe (front on the cord alone stopped short of them, lit 0%)
+        for bx in (33.6, 62.4):
+            bt = c.poly([(bx - 1.2, 44.6), (bx + 1.2, 44.6), (bx + 1.2, 46.8), (bx - 1.2, 46.8)])
+            out += [part('hat_button', bt & ~lit_rows(bt, 1), 'h2_met', ln, HAT_Z + 0.4, None, contour=0), part('hat_buttong', bt & lit_rows(bt, 1), 'h2_metg', ln, HAT_Z + 0.41, None, contour=0)]
     return out
 NEWSBOY_F = [(31.4, 46.0), (29.0, 42.6), (27.4, 38.6), (28.4, 35.0), (32.0, 32.6), (38.0, 31.4), (44.0, 31.2), (52.0, 31.2), (58.0, 31.4),
              (64.0, 32.6), (67.6, 35.0), (68.6, 38.6), (67.0, 42.6), (64.6, 46.0)]   # (from behind its top at 31.2: 2+ px over the hoe's blade)
@@ -1132,7 +1184,8 @@ def newsboy(c):
     if vm is not None and not c.side: m = m & ~vm
     fl = foot_line(c, m, skip=vm, skip_n=1)
     out = [part('hat_crown', m & ~fl, 'h2_hat', ln, HAT_Z, np.where(m, pat, 0)), part('hat_line', fl, CAP_LINE['newsboy'], ln, HAT_Z + 0.02, None, contour=0)]
-    if vm is not None: out += visor_parts(c, vm & (~m if not c.side else np.ones((H, W), bool)), z=HAT_Z + (0.3 if not c.side else -0.1))
+    if vm is not None: out += visor_parts(c, vm & (~m if not c.side else np.ones((H, W), bool)), z=HAT_Z + (0.3 if not c.side else -0.1), edge_mat=CAP_LINE['newsboy'])
+    # (round 1's ruling 3) the brim's lining shows along its front edge: the night's lit edge where the fringe meets the brim at the temples
     return out
 FLAT_F = [(31.0, 46.0), (30.4, 42.4), (31.4, 39.0), (34.0, 36.4), (38.6, 34.8), (44.0, 34.2), (52.0, 34.2), (57.4, 34.8), (62.0, 36.4),
           (64.6, 39.0), (65.6, 42.4), (65.0, 46.0)]
@@ -1159,7 +1212,7 @@ def flatcap(c):
     if c.side: pat[c.poly([(37.0, 41.0), (60.0, 33.6), (60.4, 34.6), (37.4, 42.2)]) & m] = -1   # the fold where the top meets the brim's seam
     fl = foot_line(c, m, skip=vm, skip_n=1)
     out = [part('hat_crown', m & ~fl, 'h2_hat', ln, HAT_Z, np.where(m, pat, 0)), part('hat_line', fl, CAP_LINE['flatcap'], ln, HAT_Z + 0.02, None, contour=0)]
-    if vm is not None: out += visor_parts(c, vm & (~m if not c.side else np.ones((H, W), bool)), z=HAT_Z + (0.3 if not c.side else -0.1))
+    if vm is not None: out += visor_parts(c, vm & (~m if not c.side else np.ones((H, W), bool)), z=HAT_Z + (0.3 if not c.side else -0.1), edge_mat=CAP_LINE['flatcap'])
     return out
 HATS = {'cowboy': dict(label='Cowboy hat', fn=cowboy, keys=('hatColor', 'hat2'), over=True, defs={'hatColor': '#3a2416', 'hat2': '#d8ccb0'}),
         'witch': dict(label='Witch\u2019s hat', fn=witch, keys=('hatColor', 'hat2', 'metal'), over=False, defs={'hatColor': '#2a2236', 'hat2': '#7a4a98', 'metal': '#e6be46'}),
@@ -1773,6 +1826,30 @@ def boundary(hid, body, c, fac, i, cols=None, skin=None, plant=None):
         out[nm] = (int(touch.sum()), int(bad.sum()))
     return out
 
+NIGHT_SKIN_EDGE = ('trucker',)   # (batch 2 round 1, the coordinator's ruling 2) the trucker's cream mesh from behind sits on his shaded neck's
+# value (0.012 apart); the mesh keeps its value and is parted from the skin where they meet by a line 0.08+ from both along 60%+ of the contact
+def skin_part_share(hid, body, c, fac, i, plant=None):
+    """the parting edge along the hat's contact with the skin (a hat px 4-beside a skin px): parted where the hat px, or a px 4-beside it in the
+    hat, is 0.08+ on the night plate from both the hat's fill median and the skin's (a seam, a lit rim), or the pair is 0.08 apart. -> (contact
+    px, parted px)"""
+    a, nl, L, hm, SK, HR, fill = night_regions(hid, body, c, fac, i, plant=plant)
+    if not fill.any() or not SK.any(): return 0, 0
+    hmed = float(np.median(nl[fill])); smed = float(np.median(nl[SK])) if SK.sum() >= C2.SKIN_LOW else C2.skin_mid_night()
+    line = (np.abs(nl - hmed) >= NIGHT_GAP) & (np.abs(nl - smed) >= NIGHT_GAP)
+    hline = hm & (line | (ndi.binary_dilation(line & hm, structure=C4) & hm))
+    touch = np.zeros((H, W), bool); ok = np.zeros((H, W), bool)
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        nb = roll(SK, dx, dy) & hm; touch |= nb; ok |= nb & (hline | (np.abs(nl - roll(nl, dx, dy)) >= NIGHT_GAP))
+    return int(touch.sum()), int(ok.sum())
+def skin_flat(a, hm):
+    """the parting-edge rule's can-fail: the hat's px within 2 px of its edge and the skin's px within 2 px of the hat all painted the frame's
+    commonest skin colour (the hat meets the skin in the skin's own value: no seam, no rim, no contrast across the contact)"""
+    st = C2.step_of(); a = a.copy()
+    sk = np.array([[(lambda v: v[1] == 'skin' and v[0] > 0)(st.get(tuple(int(q) for q in a[y, x, :3]), (0, ''))) for x in range(W)] for y in range(H)]) & (a[..., 3] > 0) & ~hm
+    if not sk.any(): return a
+    cols_, cnt = np.unique(a[sk][:, :3], axis=0, return_counts=True); mode = cols_[np.argmax(cnt)]   # (a lit skin step: the outline step is not skin)
+    edge = hm & ~ndi.binary_erosion(hm, iterations=2); near = sk & ndi.binary_dilation(hm, iterations=2)
+    a[edge | near, :3] = mode; return a
 def flat_edge(a, hm):
     """the boundary test's can-fail: every hat px within 2 px of its edge painted in the hat's own median fill colour (no outline, no lit
     or dark under edge, no band at the edge: nothing parts the hat from what it meets)"""
@@ -1901,7 +1978,8 @@ def today_vs_new(hids, path):
         rows.append((hid, cs))
     grid(rows, k=3, title='today (1x) S W N E | v2 at the game\'s 1x S W N E').save(path, optimize=True)
 
-NOTE_PALE = ('beanie', 'beret', 'slouch', 'watchcap', 'toque', 'furhat')   # (the coordinator's ruling on batch 1 round 2) a pale soft hat in the
+NOTE_PALE = ('beanie', 'beret', 'slouch', 'watchcap', 'toque', 'furhat', 'cap', 'trucker', 'backcap', 'peaked', 'newsboy', 'flatcap')   # (the caps:
+# the coordinator's ruling 1 on batch 2 round 1, the knits' ruling)   # (the coordinator's ruling on batch 1 round 2) a pale soft hat in the
 # maker's palest colour on the palest skin leaving 1-9 px a frame unparted is an edge case of two extremes (a pale knit and its cream cuff
 # share one value by moonlight); the cuff and the outline part it everywhere else: a NOTE with its counts, the critic's eye decides
 NOTE_1PX = ('straw',)   # (the lock round, the coordinator's ruling) the straw's last unparted px at night, 1 a frame facing S (the bold outline's
@@ -1933,6 +2011,13 @@ def check_lines(hids, bodies=('m', 'f')):
             flag = ' (FLAGGED: within 5% of the line)' if NIGHT_GAP <= sk < NIGHT_GAP * 1.05 else ''
             if sk >= NIGHT_GAP:
                 L.append(f'PASS night-skin {hid} {b}: the hat against the skin over the figure at least {sk:.3f} (want {NIGHT_GAP}; idle S W N E, walk, axe wind-up S and N, sit){flag}')
+            elif hid in NIGHT_SKIN_EDGE:   # (batch 2 round 1's ruling 2) where the area gap fails, the parting edge along the skin contact
+                fails_ = [(c, f, i) for c, f, i, r in res if r.get('skin') is not None and r['skin'] < NIGHT_GAP]
+                sh = [(c, f, i) + skin_part_share(hid, b, c, f, i) for c, f, i in fails_]
+                bad_ = [x for x in sh if x[3] and x[4] / x[3] < LIT_SHARE]
+                L.append(f'{P(not bad_)} night-skin {hid} {b}: the hat against the skin over the figure {sk:.3f}, under {NIGHT_GAP}: the parting-edge rule '
+                         f'(the coordinator\'s ruling) where the gap fails: a line 0.08+ from both along {LIT_SHARE:.0%}+ of the skin contact: '
+                         + ', '.join(f'{c} {f}{i} {pa} of {n_} px ({pa / max(1, n_):.0%})' for c, f, i, n_, pa in sh))
             else:   # (the coordinator's ruling: a pale hat is parted from the skin and the hair by a line, measured at the boundary)
                 bb = [(c, f, i, boundary(hid, b, c, f, i)) for c, f, i in NIGHT_PICKS]
                 n_ = sum(v[0] for *_, r in bb for v in r.values()); u_ = [(c, f, i, k, v[1]) for c, f, i, r in bb for k, v in r.items() if v[1]]
@@ -1987,6 +2072,9 @@ def check_lines(hids, bodies=('m', 'f')):
     n_, bad_ = cleanup_reach(hid_, b_, clean='whole', only=[k_], plant=True); n2, bad2 = cleanup_reach(hid_, b_, only=[k_], plant=True)
     L.append(f'{"PASS" if bad_ and not bad2 else "FAIL"} paste-clean-can-fail: the {hid_} ({b_}) at {k_} with a lone speck planted over its top, pasted the old way '
              f'(every small piece of the whole sprite dropped once a hand cuts it), reads {bad_[0] if bad_ else "clean"} (want a fault); pasted now, {bad2[0] if bad2 else "clean"}')
+    n_, pa = skin_part_share('trucker', 'm', 'idle', 'N', 0, plant=skin_flat)
+    L.append(f'{"PASS" if n_ and pa / n_ < LIT_SHARE else "FAIL"} skin-edge-can-fail: the trucker from behind with every px within 2 px of its edge and the skin '
+             f'beside it painted the skin\'s commonest colour (no seam, nothing parting them) reads {pa} of {n_} skin contact px parted (want under {LIT_SHARE:.0%})')
     ok, info = HV.meet_selftest(); L.append(f'{"PASS" if ok else "FAIL"} tool-meets-can-fail: hair2v\'s drawn cases read {info}')
     ok, info = HV.crossing_selftest(); L.append(f'{"PASS" if ok else "FAIL"} crossing-can-fail: {info}')
     return L

@@ -591,12 +591,43 @@ slouch, straw written to a scratch folder).
   behind against his shaded neck; a lighter mesh fails the band rule against his face, a dark one loses the night edge). Open for round 2:
   night-hair front on (peaked 0%, newsboy 44-58%, flat cap 24-27% at axe S2: the foot edge stops short of the bill's ends at the temples).
 
+## The fur hat LOCKED (the critic's blind r4: 6) and installed behind ?hd=1 (Dec 12): batch 1 complete
+
+The lock polish (tests only), as built in `furhat`:
+- The critic's first fix (METHOD 4): the crown's top edge redrawn (`fur_top`, `FUR_TOP`): from the top centre outward each tuft's root lies
+  under the tip of the tuft before it, its hump near the old edge a third of the way out, then it lies down to its tip at the outer end,
+  which stands over the next root (round 4's tips rose to a point and read as spikes).
+- The side teeth uneven (`FUR_TEETH`: gaps 3-6 px, lengths 1-3, each side its own phase) and the roll's scallops too (`FUR_ROLL_V`: each
+  clump's width, shift and height).
+- Every clipped side gets its teeth (`FUR_WALL` 2.6: the side is cut that far further in, the teeth reach out to the clip): side on the
+  front behind column 36.2 (facing E the shaded front read as a wall), front on and from behind the rod's side.
+- The flecks quieted: a soft crease only on the lit top-left tufts, none under 3 px; elsewhere it melts into the tuft.
+- check: 42 PASS, 0 FAIL, 1 NOTE (the pale-dye NOTE, 123 px in 9 of 16 frames). Installed: 14 sheets and their packs; index.json is HEAD's
+  plus those 14 entries (hd_index also indexed the clothes artist's uncommitted accessory sheets: left out). src/hats2.js: HAT_DEF furhat
+  #363230 / #7a6e60, SLOT2 and LOW gain it. test_hats2.js: flag off its art def and one slot; flag on its sheets, pick, hat2 slot and the
+  regrade; the not-yet hat is now the trucker. Gate: see the commit.
+
+## Batch 2 round 2, the caps (Dec 12): judge/pl2_p1h_hats_b2_r2/ (local), NOT installed, sent for the critic at 0 FAIL
+
+The coordinator's rulings on round 1, as built:
+1. The pale dye on the caps a NOTE (`NOTE_PALE` gains the six).
+2. The trucker from behind: the parting-edge rule (`NIGHT_SKIN_EDGE`, `skin_part_share`: where night-skin's area gap fails, a line 0.08+
+   from both along 60%+ of the skin contact; can-fail `skin-edge-can-fail`, `skin_flat`: the edge and the skin beside it in the skin's
+   commonest lit colour, 0 of 20). A near-black seam (`hat_seam`, h2_ink) round the strap's opening where the mesh meets the skin; the mesh
+   keeps its value. (Measured: the scalp seen through the opening is lit, so the contact was already parted locally, 20 of 20.)
+3. The night edge at the temples front on: the peaked cap's chin-cord buttons in gold at its peak's ends (`hat_button`); the newsboy's and
+   flat cap's lining along the brim's front edge (`visor_parts(edge_mat=)`).
+4. The sporty caps' cream piping held at its base step (`CAP_LINE` h2_hat2b), as the cowboy's binding.
+- check.txt: 170 PASS, 0 FAIL, 6 NOTE.
+
 ## State at the end of this session (Dec 12, for a fresh session)
 
 - Installed behind ?hd=1 (locked): cowboy, witch's hat, top hat, straw, beret (reinstalled, drooping to the wearer's left), chef's hat,
-  beanie, watch cap, slouch beanie (commit 27cc67dd).
-- With the coordinator: the fur hat round 4 (judge/pl2_p1h_hats_fur_r4/, 41 PASS, 0 FAIL, 1 NOTE) and batch 2 round 1, the caps
-  (judge/pl2_p1h_hats_b2_r1/, 162 PASS, 13 FAIL, two rulings asked).
+  beanie, watch cap, slouch beanie, fur hat: the sample and batch 1, ten hats.
+- With the critic: batch 2 round 2, the caps (judge/pl2_p1h_hats_b2_r2/, 170 PASS, 0 FAIL, 6 NOTE). On approval install as batch 1's:
+  HAT_DEF from HATS[hid]['defs'] (the art hats' entries come from wdArt; today's cap and flat cap carry hatTop, dropped in a v2 compose
+  already), SLOT2 for the cap, backward cap, newsboy and flat cap (their items offer no hat2), LOW gains all six (the painted iron
+  regraded), test_hats2.js extended, the full gate. Unkeyed colours on their layers: BRIM_INK (the bills' bottom rows, the trucker's seam).
 - Then the remaining 13: brimmed (bucket, boater, fedora, bowler, alpine, tricorn: the side-on hat rule, centred brims crossed or clear,
   the brim-shadow note), helmets (hard hat, miner's helmet), the head coverings (hood, sack hood, balaclava, earmuffs, deerstalker).
   Carry the caps' night lesson: a dark crown needs a lit edge in a second colour where it sits on the hair.
