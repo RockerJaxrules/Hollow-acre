@@ -68,6 +68,18 @@ def soft_alpha(parts, rgba):
     for j, p in enumerate(parts):
         a = getattr(p, 'alpha', None)
         if a is not None: out[(top == j) & (out[..., 3] > 0), 3] = a
+    return beard_keys(parts, out, top)
+
+def beard_keys(parts, rgba, top=None):
+    """a part drawn in another step of the hair key set than the render's (hairs2 stubble: the outline step, which the render's steps
+    never reach inside a part): rgba with each such part's top pixels in that step's colour"""
+    if top is None:
+        top = np.full((H, W), -1)
+        for j in sorted(range(len(parts)), key=lambda j: parts[j].z): top[parts[j].mask] = j
+    out = rgba.copy()
+    for j, p in enumerate(parts):
+        st = getattr(p, 'step', None)
+        if st is not None: out[(top == j) & (out[..., 3] > 0), :3] = X2.hx(RAMPS[HAIR_MAT][st])
     return out
 
 def face_shift(F):
@@ -139,7 +151,7 @@ def paste(sp, F, zk=None, ends=None, cut=True, inside=True):
     if inside and sp.get('inside'):   # (the stubble: a shade on the skin, never on the head's outline, wherever the face's marks move it)
         from scipy import ndimage as ndi
         hd = (fk == 1) | (fz > 50.0)   # (the head and whatever lies in front of it, a hand or the ear: no ring of skin beside a hand)
-        keep &= ndi.binary_erosion(hd, structure=np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], bool))[y2, x2]
+        keep &= ndi.binary_erosion(hd, structure=np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], bool))[y2, x2] | (sp['rgba'][ys, xs, 3] == 255)
     out[y2[keep], x2[keep]] = sp['rgba'][ys[keep], xs[keep]]
     tm = getattr(F, 'toolm', None) if sp.get('beard') else None
     if sp.get('beard') and tm is None and F.parts: tm = toolm_of(F)
@@ -298,6 +310,7 @@ def fit(style, body, clips=DRIFT_CLIPS):
         a = layer(style, body, F)
         G = S.build(body, fac, (c, i), 'base_' + body, None); G.hclip = c   # (its clip's shape: hairs2.VARIANT)
         hp = hair_parts(G, style); bd = is_beard(style); full = rend(G, [p for p in G.parts if p.name not in S.TOOL_PARTS], beard=bd)
+        if bd: full = beard_keys([p for p in G.parts if p.name not in S.TOOL_PARTS], full)
         st0 = G.stamps; G.stamps = []; bare = rend(G, [p for p in G.parts if p.name not in S.TOOL_PARTS], beard=bd); G.stamps = st0
         marks = (full != bare).any(-1)   # (the face's marks: the per-frame drawing paints them over the hair, the game under it)
         top = np.full((H, W), -1)

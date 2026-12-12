@@ -1711,6 +1711,14 @@ def beard_clumps(c, lk, z=BEARD_Z, R=2.6, under=None, cmask=None, seed=1, bias=0
     return put(c, [q for q in lk if q.sum() >= 4], z=z, R=R, under=under if under is not None else np.zeros((H, W), bool),
                cmask=cmask if cmask is not None else np.ones((H, W), bool), seed=seed, bias=bias, lb=0.0, glob=beard_glob(c))
 
+def lit_top(c, n0):
+    """the parts drawn since n0 as one small mass: its top row a step lit, its underside two steps down, its ends a step down, no
+    dark rim over the skin on top (one flat value read as a smudge)"""
+    ps = c.parts[n0:]; m = HX.union([p.mask for p in ps])
+    up = m & ~np.roll(m, 1, 0); dn = m & ~np.roll(m, -1, 0); sd = m & (~np.roll(m, 1, 1) | ~np.roll(m, -1, 1)) & ~up & ~dn
+    for p in ps:
+        p.contour = 0; p.pattern = (p.pattern if p.pattern is not None else 0) + np.where(up, 1, 0) + np.where(dn & ~up, -2, 0) + np.where(sd, -1, 0)
+
 def beard_done(F, c):
     if c.fac == 'N': c.parts = []   # (from behind the head hides every beard: the full beard's corners past the jaw showed as 1-3 px
     # specks beside the neck and the raised shoulders, cut by them and the tools behind; hd_index lets a beard's N frames be empty)
@@ -1718,9 +1726,10 @@ def beard_done(F, c):
 
 # ---- the full beard: from the sideburns (under a style's temples, so no gap opens between them) down the cheeks to a hem 4-5 px under
 # the chin, a px or two past the jaw's outline below the ears (the ears stay clear); the moustache over the lip, the mouth open in it
-FB_CHEEK_S = [(31.0, 51.6), (34.2, 51.6), (35.6, 55.0), (37.0, 58.2), (39.0, 60.4), (41.8, 61.2), (44.6, 60.8), (47.0, 60.8), (48.0, 61.4),
-              (49.0, 61.4), (50.0, 60.8), (52.4, 60.8), (55.2, 61.2), (58.0, 60.4), (60.0, 58.2), (61.4, 55.0), (62.8, 51.6), (66.0, 51.6), (66.0, 80.0),
-              (31.0, 80.0)]   # (the beard below this line: the sideburn's top at the brow's corner, the cheek line to the moustache's ends)
+FB_CHEEK_S = [(31.0, 51.6), (35.2, 51.6), (37.6, 54.8), (39.2, 57.6), (40.6, 59.8), (42.2, 61.2), (44.6, 60.8), (47.0, 60.8), (48.0, 61.4),
+              (49.0, 61.4), (50.0, 60.8), (52.4, 60.8), (54.8, 61.2), (56.4, 59.8), (57.8, 57.6), (59.4, 54.8), (61.8, 51.6), (66.0, 51.6), (66.0, 80.0),
+              (31.0, 80.0)]   # (r2: the sideburns a wedge 3-4 px wide narrowing upward, inward of the 2 px kept for the club: a thin
+# stroke in front of the ear read as a helmet's chin strap)   # 
 FB_HEM_S = {'m': [(35.4, 65.4), (35.8, 68.0), (37.4, 70.4), (39.8, 72.2), (42.2, 73.4), (44.2, 73.6), (45.8, 74.0), (47.2, 73.6), (48.6, 74.2),
                   (50.0, 73.6), (51.4, 74.0), (53.0, 73.6), (55.0, 73.4), (57.4, 72.2), (59.8, 70.4), (61.4, 68.0), (61.8, 65.4)],
             'f': [(39.0, 66.2), (38.8, 67.6), (39.8, 69.8), (41.0, 71.6), (43.2, 72.6), (44.8, 72.8), (46.2, 73.0), (47.4, 72.8), (48.6, 73.0),
@@ -1754,6 +1763,9 @@ def beard_full(F):
         lk = sorted(lk, key=lambda q: -abs(np.nonzero(q)[1].mean() - X(48.5)))   # (the outer ones first: the middle lock lies over them)
         lk = beard_clumps(c, lk, under=c.below(72.0), cmask=c.below(68.0), seed=301)
         beard_clumps(c, [mo & (PX < X(48.5)), mo & (PX >= X(48.5))], z=BEARD_Z + 0.01, cmask=c.below(62.0), seed=304)
+        top = c.sk & (c.din > 3.0) & ~m & ~c.poly(FB_CHEEK_S) & c.below(47.6) & c.above(51.6) & ((PX < X(38.0)) | (PX >= X(59.0)))
+        stubble_part(c, top & c.below(49.6), STUBBLE_A[1], BEARD_Z - 0.01); stubble_part(c, top & c.above(49.6), STUBBLE_A[0], BEARD_Z - 0.01)
+        # (the sideburns' tops end in the stubble's faint shade, no hard edge: under a style's temples it is hidden)
     elif c.fac != 'N':
         X = lambda x: c.X(x)
         front = (PX < X(43.0)) if not c.mir else (PX > X(43.0))
@@ -1774,46 +1786,51 @@ MO_W = [(35.2, 62.9), (35.6, 61.6), (37.0, 60.9), (40.0, 60.9), (42.4, 61.2), (4
 def beard_moustache(F):
     c = BC(F)
     if c.fac == 'N': beard_done(F, c); return
+    n0 = len(c.parts)
     if c.fac == 'S':
         m = c.poly(MO_S[F_(c)]) & ~keep_out(c)
         lk = beard_clumps(c, [m & (PX < c.hp(48.5, 0)[0]), m & (PX >= c.hp(48.5, 0)[0])], cmask=c.below(62.0), seed=311)
     else:
         m = c.poly(MO_W) & ~keep_out(c)
         lk = beard_clumps(c, [m], seed=312)
+    lit_top(c, n0)
     beard_done(F, c)
 
 # ---- the goatee: a pointed tuft on the chin under a bare lower lip, hanging 3 px past the chin (side on forward and down)
 GT_S = {'m': [(44.2, 68.0), (52.8, 68.0), (54.6, 69.4), (54.6, 71.0), (53.0, 72.4), (51.0, 73.4), (49.4, 74.0), (48.5, 74.4), (47.6, 74.0),
               (46.0, 73.4), (44.0, 72.4), (42.4, 71.0), (42.4, 69.4)],
-        'f': [(44.4, 68.0), (52.6, 68.0), (54.2, 69.4), (54.2, 70.8), (52.6, 72.2), (50.8, 73.2), (49.4, 73.8), (48.5, 74.2), (47.6, 73.8),
+        'f': [(44.4, 69.0), (52.6, 69.0), (54.2, 70.0), (54.2, 70.8), (52.6, 72.2), (50.8, 73.2), (49.4, 73.8), (48.5, 74.2), (47.6, 73.8),
               (46.2, 73.2), (44.4, 72.2), (42.8, 70.8), (42.8, 69.4)]}   # (on the chin under a bare lower lip, from row 68: at the axe's and
 # pick's lift front on the tool's head lies over the chin from there, so the tuft is wholly behind it; its point 2-3 px under the chin,
 # clear of the haft's top at the axe's recover and the hoe's lead)
 GT_W = {'m': [(38.4, 68.0), (43.2, 68.0), (45.0, 69.8), (45.2, 72.0), (43.8, 73.4), (41.8, 74.2), (40.4, 74.2), (39.2, 73.0), (38.6, 71.4), (38.4, 69.4)],
-        'f': [(38.6, 68.0), (43.0, 68.0), (44.6, 69.8), (44.8, 71.6), (43.4, 73.0), (41.6, 73.8), (40.6, 73.8), (39.4, 72.6), (38.8, 71.2), (38.6, 69.4)]}
+        'f': [(38.6, 69.0), (43.0, 69.0), (44.6, 69.8), (44.8, 71.6), (43.4, 73.0), (41.6, 73.8), (40.6, 73.8), (39.4, 72.6), (38.8, 71.2), (38.6, 69.4)]}
 def beard_goatee(F):
     c = BC(F)
     if c.fac == 'N': beard_done(F, c); return
-    m = c.poly((GT_S if c.fac == 'S' else GT_W)[F_(c)]) & ~keep_out(c)
+    m = c.poly((GT_S if c.fac == 'S' else GT_W)[F_(c)]) & ~keep_out(c); n0 = len(c.parts)
     if c.fac == 'S': lk = [m & (PX < c.hp(48.5, 0)[0]), m & (PX >= c.hp(48.5, 0)[0])]
     else: lk = [m & c.above(71.0), m & c.below(71.0)]
-    beard_clumps(c, lk, under=c.below(72.0), cmask=c.below(69.0), seed=321)
+    beard_clumps(c, lk, under=c.below(73.0), cmask=c.below(70.0), seed=321)
+    lit_top(c, n0)
     beard_done(F, c)
 
-# ---- stubble (STANDARD 10b): its own layer, a SOFT SHADE, never specks: the hair slot's deep step laid see-through over the skin
-# (the dyes reach it, and on the skin it reads as hair under it), in two densities: a faint shade over the beard's area below the cheek
-# line, and over it a denser 2 px band along the jaw from under the ear round the chin, and the upper lip (a band alone read as a
-# chinstrap at 2x). Side on the band keeps off the cheek's shadow along the back of the jaw (merged with it, it read as a muzzle)
-STUBBLE_A = (70, 128)   # its opacity (of 255): the area, the band and the lip
+# ---- stubble (STANDARD 10b): its own layer, a SOFT SHADE, never specks, laid see-through over the skin in the hair's darkest step (r2:
+# its deep step turned plum to a bruise and ginger and blonde to nothing; the outline step is near-black in every dye, a little of its
+# hue, so each reads as stubble). A dense 2 px band along the jaw and the chin's outline, rising in front of the ear to the temple (under
+# a style's temples, no bare gap), a faint shade over the whole chin to its outline and the upper lip, and above the band only 3-4 rows
+# of shade fading out in two steps, no hard top edge (r1 filled the beard's area side on: one see-through patch read as dirt)
+STUBBLE_A = (34, 62, 104)   # its opacity (of 255): the fade's top, the faint shade, the band
+STUBBLE_STEP = 0            # the hair slot's step it is drawn in (the outline)
 ST_LIP_S = [(42.4, 61.0), (47.6, 61.0), (48.0, 61.4), (49.0, 61.4), (49.4, 61.0), (54.6, 61.0), (54.6, 63.0), (42.4, 63.0)]
 ST_LIP_W = [(36.4, 61.0), (42.6, 61.0), (43.2, 63.0), (36.4, 63.0)]
-ST_CHIN_GAP = [(43.0, 66.0), (54.0, 66.0), (54.0, 72.0), (43.0, 72.0)]   # (front on bare under the lower lip down the chin: the pick's head at
-# its lift lies across the chin there, and a strip of stubble under it lay along it; the jaw's band stops at the chin's corners. The jaw
-# band and the cheeks keep a px in from the face's outline down to row 66: the club raised beside the face at the strike passes it)
+ST_CHIN_S = [(36.0, 66.0), (61.0, 66.0), (61.0, 76.0), (36.0, 76.0)]
+ST_SIDE_W = [(49.4, 47.0), (51.6, 47.0), (51.8, 59.6), (55.0, 61.4), (59.6, 63.6), (60.8, 65.8), (58.6, 66.4), (54.4, 63.6), (50.8, 62.0),
+             (49.2, 59.8)]   # side on a 2 px band from the temple down in front of the ear and back under it to the jaw's corner
 def stubble_part(c, m, a, z):
     p = Part('hair', m, MAT, np.stack([np.zeros((H, W)), np.zeros((H, W)), np.ones((H, W))]), z, contour=0, mincl=1,
-             pattern=np.full((H, W), -2), cap=HAIR_CAP)   # (flat: one step, the deep, everywhere)
-    p.nocontour = ('hair',); p.alpha = int(a); p.inside = True; c.parts.append(p)
+             pattern=np.full((H, W), -2), cap=HAIR_CAP)   # (flat: one step everywhere; hair2v draws it in STUBBLE_STEP's key)
+    p.nocontour = ('hair',); p.alpha = int(a); p.inside = True; p.step = STUBBLE_STEP; c.parts.append(p)
 
 def beard_stubble(F):
     c = BC(F)
@@ -1822,14 +1839,24 @@ def beard_stubble(F):
     # the head is: hair2v's paste clips it to the frame's own head the same way)
     ko = keep_out(c)
     if c.fac == 'S':
-        area = inner & (c.din > np.where(c.above(66.0), 3.0, 2.0)) & c.poly(FB_CHEEK_S) & c.below(57.0) & ~ko & ~c.poly(ST_CHIN_GAP)
-        band = area & ((c.din <= np.where(c.above(66.0), 5.0, 4.0)) | c.poly(ST_LIP_S))
+        X = lambda x: c.hp(x, 0)[0]
+        ein = np.where(c.above(66.0), 3.0, np.where((PX < X(41.0)) | (PX >= X(56.0)), 2.0, 1.0))   # (2 px in from the outline down the
+        # cheeks, a px at the jaw's corners, where the club raised beside the face passes; on the chin's outline, where the pick's and
+        # axe's heads at their lift cross a broad shade)
+        temple = inner & c.below(47.6) & c.above(51.6) & (c.din > 3.0) & (c.din <= 5.0) & ((PX < X(38.0)) | (PX >= X(59.0)))   # (up to the
+        # temple, under a style's sideburn: no bare skin between them)
+        reg = (inner & (c.din > ein) & c.poly(FB_CHEEK_S) & ~ko) | temple
+        band = reg & ((c.din <= ein + 2.0) | temple)
+        faint = reg & ~band & (c.poly(ST_CHIN_S) | c.poly(ST_LIP_S))   # (the whole chin to its outline, and the upper lip)
     else:
-        sh = lit_steps(F) <= 2; sh = np.roll(np.roll(sh, c.fy, 0), c.fx, 1)
-        area = inner & c.poly(FB_SIDE[F_(c)]) & ~ko & ~ndi.binary_dilation(sh, structure=CROSS)
-        band = area & ((c.din <= 3.2) | c.poly(ST_LIP_W))
-    stubble_part(c, area & ~band, STUBBLE_A[0], BEARD_Z)
-    stubble_part(c, band, STUBBLE_A[1], BEARD_Z + 0.01)
+        reg = inner & (c.poly(FB_SIDE[F_(c)]) | c.poly(ST_SIDE_W)) & ~ko
+        band = reg & (((c.din <= 3.2) & ~c.above(60.0)) | c.poly(ST_SIDE_W)) & ~c.above(50.0)
+        faint = reg & ~band & (c.poly(ST_LIP_W) | (c.poly(ST_SIDE_W) & c.above(50.0)))   # (the sideburn's top fades into the temple)
+    d = ndi.distance_transform_edt(~band)
+    fade = reg & ~band & ~faint & (d <= 4.2)
+    stubble_part(c, (faint | (fade & (d <= 2.2))) & ~band, STUBBLE_A[1], BEARD_Z)
+    stubble_part(c, fade & (d > 2.2), STUBBLE_A[0], BEARD_Z)
+    stubble_part(c, band, STUBBLE_A[2], BEARD_Z + 0.01)
     beard_done(F, c)
 
 BEARDS = {'stubble': beard_stubble, 'moustache': beard_moustache, 'goatee': beard_goatee, 'full': beard_full}   # LOOK_OPTS.beard's ids

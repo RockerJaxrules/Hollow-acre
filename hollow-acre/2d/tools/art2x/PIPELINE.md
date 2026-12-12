@@ -1070,6 +1070,20 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   - Round 1's checks: 79 PASS, 2 FAIL, both the stubble's tool check in three transitional frames (pick S1 both bodies,
     axe S1 hers: the tool's head across the lower jaw meets the jaw band's ends at the chin's corners). Ending the stubble
     at row 64 front on passes but reads as a mask across the cheeks (judge/.../stubble_alt.png): the coordinator rules.
+  Round 1's verdict (blind): moustache (7), full beard (7) and goatee (6) APPROVED; stubble 5. The ruling: keep the band down to
+  the chin (higher it read as mutton chops). Round 2 (judge/pl2_p1f_beards_r2), the critic's points:
+  - Stubble: a dense 2 px band along the jaw and the chin's outline, rising in front of the ear to the temple (front on up to
+    the temple under a style's sideburn, no bare gap; side on down in front of the ear and back under it to the jaw's corner);
+    above it only 3-4 rows of shade fading in two steps (no hard top edge); front on a faint shade over the whole chin to its
+    outline and the upper lip (the pick's and axe's heads at the lift cross a broad shade: their near misses cleared). Drawn in
+    the hair slot's OUTLINE step (`STUBBLE_STEP`, hair2v `beard_keys`): the deep step turned plum to a bruise and ginger and
+    blonde to nothing; near-black in every dye with a little of its hue, each reads as stubble. Opacities `STUBBLE_A` (34, 62,
+    104): the fade's top, the faint shade, the band; one even value each. Off the outline: 2 px down the cheeks, a px at the
+    jaw's corners (the club), on the chin's outline.
+  - Lock polish: the moustache and goatee a lit top row and a darker underside (`lit_top`); her goatee from row 69 and his
+    from 68, 3 px of skin under the lower lip (at 1x it merged with the mouth); the full beard's sideburns a wedge 3-4 px wide
+    narrowing upward (inward of the 2 px kept for the club; a thin stroke read as a helmet's chin strap), their tops ending
+    in the stubble's faint shade (paste clips only see-through px to the head's inside).
   Batch 3, round 1 (5/10, judge/pl2_p1f_hair_b3; commit 6e14ea8a): long (6) and space buns (6.5) LOCKED (locked/hair_b3).
   Round 2 (5.5, judge/pl2_p1f_hair_b3r2; commit 5e32d3e4) took the critic's points for the other six:
   1. Pigtails and braids (blocking): the per-clip shapes above. Both lengths in front of the shoulders in the moves, the
