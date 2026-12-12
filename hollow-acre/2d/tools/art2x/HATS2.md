@@ -313,3 +313,26 @@ fur hat (art hats: they already carry `hairCut`, the #ff00ff cut, no hatTop). To
 dome with a knit tip; the beret's tilted disc with a stalk, past the head's sides; the slouch's ribbed bag; the watch cap's short dome
 over a thick folded cuff; the chef's hat's puff over a band; the fur hat's fur cylinder. Then caps and peaked, brimmed, helmets, the
 head coverings (HATS2 "Status" above).
+
+## Batch 1, round 1: the soft hats (Dec 12): judge/pl2_p1h_hats_b1_r1/ (local), NOT installed, sent to the coordinator
+
+Beanie, beret, slouch beanie, watch cap, chef's hat (`toque`), fur hat (hats2.py `BATCH1`; `python3 hats2.py lean b1 DIR` draws them
+with `lean_judge(BATCH1, J, old='/nonexistent', lab=('today', 'r1'))`). Shared: `hspace` (textures locked to the head), `light` (the
+normals' centre toward the screen's top left in every facing), `band_of_edge`, `radial_ribs` (knit ribs fanning from a point),
+`col_ribs`, `soft_clip` (side on nothing in front of x 36.2: the axe's and pick's hafts at W3/E3 stand at 33), `bow_lean` (in the
+reach's two deepest frames a tall soft hat leans back on its foot, 0.22 a px of height, to stay in the cell), `night_edge` (a lit row
+one px in from a cuff's bottom). First picks: beanie #4a1e22, beret #2a2a3a, slouch #3e3452, watch cap #2a3e56, chef's #cfc8b8, fur
+#3e3026. All six are low hats (`over`) and in `CLEAR_SIDE`.
+
+New check `hoe-lid` (its can-fail: the cowboy at round 4's 8.0 from behind): facing N at the hoe's wind-up the edge-on blade wholly hidden
+or 2+ px over the hat's top. check.txt after round 1b: 139 PASS, 34 FAIL. Fixed in 1b: side-clear and tool-meets (the fronts pulled
+back), hat-in-frame (the lean), turned (the chef's band centred). Open (brief.txt): the lid on the beanie, beret and slouch (a ruling
+asked: tops under row 31 there, or the blade crossing a narrow point); the hat rule facing N (axe N1 over the beanie and slouch tops,
+hoe N2 into the beret, axe N3 at the fur hat's top: "one side only"); night-hair on the one-colour knits (a dark knit's light step
+cannot reach 0.08 from the hair: a lighter pick or a second colour on the cuff) and night-skin 0.055-0.078 on him; the chef's whites
+need the pale line along the band. Today's art hats carry `hairCut`, not hatTop, so at install hats2.js needs only their first picks
+(their defs live in WARDROBE_ART).
+
+State at the end of this session: the lock round committed and pushed (172a4daf); batch 1's code and lessons committed after it (not
+installed). Next: the coordinator's verdict on the straw r3 and batch 1 r1, then batch 1 round 2, then caps and peaked, brimmed,
+helmets, the head coverings. The worker (scratchpad hats3/daemon.py) was used throughout; my builds and test runs are in scratchpad h2/.

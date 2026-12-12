@@ -173,6 +173,17 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the drawn buildings win on. Organic, soft forms (trees, bushes, rocks) are where the 3D method clearly wins.
 
 ## People (48x64) [owner: "look very bad so far"]
+- [P1h hats lock, night-pale] A line that parts a pale hat from shaded hair by moonlight must sit 0.08+ from BOTH medians, and the window
+  between them can be empty: the pale witch's hat (0.27) over the shaded fringe (0.11) wants 0.03 or under (pure black reads 0.032) or
+  0.35 and over, so only a LIT line works there; the pale cowboy (0.28-0.35) takes his felt's deep step (0.197). Measure the window
+  per hat before choosing a dark or a lit edge, and put the line where it touches the px that meets the hair (a near-black outline two
+  px deep at a slanted end needs the line beside its outer px, not over the inner one).
+- [P1h hats lock, the cowboy] A shorter brim with a late side curl (the curl starting near the tips) leaves two tabs: start the curl
+  early on a short brim so it sweeps up as one U. And a crown's foot drawn under the brim line pokes out under curled tips: keep the
+  crown inside the brim's lowest row in every column.
+- [P1h hats, the hoe's lid] Facing N, the hoe's edge-on blade at its wind-up lies at head rows 26-28, exactly where any head-hugging
+  hat's top falls (the skull's top is 36): a blade 0-2 px over a broad top reads as a lid, even drawn in front. Each low hat must hide
+  it wholly (a crown to row 26 or higher there) or clear it by 2+ px (a top at row 31 or lower in its columns); `hoe-lid` measures it.
 - [P1g b4 lock, the judge sheets' composer] [repeated: the b3 engine lesson, the other way round] The judge sheets kept a tall boot under the
   jeans whenever any worn piece was tagged overBoots, while the game's composer tests only the bottom's tag: the critic judged boots that
   read as ankle shoes under a coat, which the game never drew. The sheets' composer copies the game's rule, and a test checks the rule the
