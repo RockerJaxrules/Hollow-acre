@@ -1008,12 +1008,13 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   background to the club at strike S1 and the rod at S2-S3, was 3; from behind unchanged). Two false fails removed from the
   checks, each with a crossing-can-fail case: a tool head WHOLLY hidden behind a feature makes no `stack` (the mohawk's axe N1);
   facing N a tool wholly hidden at an overlap, nothing of it showing beside it, is no kiss by lying along (the crest's case,
-  the axe's head showing above the haft hidden along it, still fails). Left as locked, measured (a redrawn fan or crown, not a
-  polish): the mohawk's 1 px slivers (pick N1, hoe N2/N3) and stacks (axe N3, pick S2/S3, hoe N2/N3: the hoe's edge-on blade
+  the axe's head showing above the haft hidden along it, still fails; both approved by the coordinator). KNOWN, ACCEPTED AT
+  LOCK (the coordinator, Dec 12: measured to need a new round, not a polish): the mohawk's 1 px slivers (pick N1, hoe N2/N3) and stacks (axe N3, pick S2/S3, hoe N2/N3: the hoe's edge-on blade
   lies across the fan's middle, its end poking 3 px out; filled notches made the hidden blade lie along the fan, a taller or
   lower fan breaks the axe's N1 and held N2 views); shaggy's hoe N1 sliver (closing its 1 px slit or a longer end made new
-  slivers of the tools' ends beside the neck at N0, N4, N7); the transitional nubs. With stacking on for every style, 50 of the
-  52 style-body pairs show no fault in any tool frame. The hats (P1h) are drawn next in `hats2.py` (HATS2.md).
+  slivers of the tools' ends beside the neck at N0, N4, N7); the transitional nubs; and the batch-1 silhouette pair crop-sidepart
+  facing N, male, 0.86 (0.87 at the crop's round 4). With stacking on for every style, 50 of the 52 style-body pairs show no
+  fault in any tool frame. The hats (P1h) are drawn next in `hats2.py` (HATS2.md).
   The beards (P1f step 5b; the coordinator's order: stubble, moustache, goatee, full; every facing and clip, with the tool
   checks):
   - The game already has them: src/custom.js `LOOK_OPTS.beard` (stubble, moustache, goatee, full = 'Beard'), each the layer
