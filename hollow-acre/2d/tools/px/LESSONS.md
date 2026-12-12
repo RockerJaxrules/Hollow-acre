@@ -173,6 +173,15 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the drawn buildings win on. Organic, soft forms (trees, bushes, rocks) are where the 3D method clearly wins.
 
 ## People (48x64) [owner: "look very bad so far"]
+- [P1h hats deer r4b, a median on the base step] A fill held at the base step puts the hat's moonlight median there (0.247), and its light
+  step (0.302) is then within 0.08 of it: no light-step edge parts anything. Against dark hair only the highlight (0.327+) or a pair 0.08 apart
+  works, against skin the near-black. Print the fill's histogram per frame before choosing an edge's step, and where the hair under an edge is
+  lit in one place and dark in another, an edge px two steps over the cloth (or a line) clears both; the near-black and the base each fail one.
+- [P1h hats deer r4b, a shape laid in hspace] A tip disc laid in `hspace` (the head's offset only) came off the peak in the pitched frames (a
+  detached plus behind the bowed head) and ignored the reach's bowed share (off the cell): build every outline part through c.poly / c.ell
+  (pitch, mirror, bow) and keep hspace for textures. Look at the bowed-over frames (axe hit, rod cast, can pour), not only the idle.
+- [P1h hats deer r4b, a fleck between two parts] A peak whose ends droop below the crown's foot leaves 1-2 px of skin between them (a pink
+  speck by day, unparted by night): fill from the crown's lowest row to the peak's top in every column they share.
 - [P1h hats b4 r3, earmuffs against headphones] A pale band and two smooth cups read as headphones whatever their colour; what reads as
   earmuffs is the PUFF: a cloud of round lumps (discs standing out of a core, 6-7 round it, soft notches between) bigger than the ear, lit as one
   mass in held steps (the light step, the top-left crests a step up, a shade crescent a step down), the band thin with edges a step under it.

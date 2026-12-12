@@ -1217,3 +1217,35 @@ file: round 3 is what draws, 0 FAIL; set 4 to draw round 4), round 3 kept whole 
   lit as round 3's (`root` over its near-black bottom, in the light step), the flap's outline px by the temple; then the folder, a cold read,
   and send. If round 4 does not reach 6 the coordinator locks the better of rounds 3 and 4 (install as the three: HAT_DEF {#9a8a68, #5a4a38},
   LOW, test_hats2's not-yet hat none, the full gate; then the hats summary at the top of this file: all 29 in).
+
+### The deerstalker, round 4b (Dec 12): round 4 with the night fixes: judge/pl2_p1h_hats_deer_r4/ (local), sent to the coordinator at 0 FAIL
+
+A new session (the previous hats artist's context ran out) took over here. Round 4 as committed failed the night boundary test by 75 px over the
+16 night frames. Its fill sits on the base step by moonlight (0.247: front on 48% of the fill, side on 30% with 42% lit), so its light-step edges
+(0.302) were within 0.08 of the median and parted nothing. A line against the hair (median 0.109-0.147) must be 0.327+ (only the highlight,
+0.348) or the pair 0.08 apart. Against skin (0.307 lit, 0.177 from behind) it must be the near-black. Measured per px (scratchpad h10/dq.py
+`unparted`, `pxinfo`, `markd`). Built in `deerstalker_r4` (round 3 untouched, `DEER_ROUND` stays 3):
+- `DEER4_BRIDGE`, `bridge()`: front on and from behind the peak's top edge reaches up to the crown's foot in the crown's columns. The drooped
+  ends had left the temple's or the ear's skin as a 1-2 px fleck between crown and peak (5-8 px a frame from behind; by day a pink speck).
+- The tweed off the crown's and the front/back peaks' outline ring (`binary_erosion(m, 1)`). A tweed px (contour 0) on the ring broke the
+  near-black outline over the hair, and a mid px sat on the hair's value.
+- Side on: `DEER4_FOOT` the crown's foot line in the highlight (round 3's DEER_LINE value). The back peak's inner side lit in the highlight over
+  its near-black bottom (`hat_peakroot`, round 3's `root`). Facing E the front peak's root near-black (`hat_visorroot`, force_ink, round 3's).
+- From behind: `DEER4_NBOT` 'light', the back peak's bottom row in the cloth's light step, no near-black. The hair under it is lit at the
+  top (0.19) and dark lower down (0.08): the near-black failed on the dark hair and the base on the lit hair; the light step clears both by
+  0.11+. 'inkhi' (the highlight over the near-black, round 3's way) passes too but draws a cream-on-black stripe across the back (a hatband
+  from behind): offered in brief.txt, not taken. `DEER4_SEAM_END` 2: the seam row stops short of the peak's ends.
+- Front on: `DEER4_SEND` 'hi', 3 columns: the highlight over the near-black at the front peak's ends (her temple's hair, 1 px a frame). The
+  brow between stays free of any pale line.
+- Round 4's own faults, found while checking: the blunt tip's disc was not foreshortened at the reach's bowed share (hat-in-frame FAILED:
+  reach W2 3 px, E2 1 px), and it was laid in the unpitched head space (`hspace`), so in the bowed-over frames (axe hit, rod cast, can pour)
+  it came off the peak as a detached plus behind the head. Now `L_` takes `bow_share` and the disc is `c.ell` (through the head's pitch).
+- check (judge folder check.txt): round 4 47 PASS, 0 FAIL, 1 NOTE (night-pale 8 px in 5 of 16 frames); round 3's own lines 26 PASS, 0 FAIL,
+  1 NOTE (4 px in 3), as at b4 r3. Installed sheets unchanged (cowboy, earmuffs, hood re-written to a scratch folder: 0 px over 42).
+- The folder: old_new_idle_3x.png, side_held.png, reach_deep_3x.png, hat_rule_N.png, strip_1x.png (day and night), today_vs_new.png (each
+  r3 over r4), check.txt, brief.txt (the cold read; my pick round 4). Built by a worker job (scratchpad h10/j16.py and j18.py): round 3's rows
+  drawn with DEER_ROUND 3 into scratchpad h10/r3_old, then `lean_judge(['deerstalker'], J, old=<that>, lab=('r3', 'r4'), reach=True)` at
+  DEER_ROUND 4, the three single sheets stacked r3 over r4.
+- Next: the coordinator runs the critic and chooses. Then set DEER_ROUND, `hats2.write('deerstalker')`, hd_index, index.json HEAD's plus
+  the deerstalker's entries only, src/hats2.js HAT_DEF deerstalker {#9a8a68, #5a4a38} (an art hat: its WD.cats entry from wdArt), LOW gains it,
+  test_hats2.js (in the installed list, flag-off art def, no not-yet hat), the full gate; then the HATS SUMMARY at the top of this file.
