@@ -680,6 +680,28 @@ to a cuff or to the sleeve's end), `blouson`, `rib_hem`, `crew_neck`, `shirttail
 - At install, src/clothes2.js `TOP_DEF` gets sweater `{top:'#9a4434'}`, raglan `{top:'#4a1a1e',top2:'#6a6a6c'}`, western
   `{top:'#8a4a2a',top2:'#a8865a',metal:'#d8d0c0'}`.
 
+## Batch 3: bottoms and socks (planned Dec 12; the coordinator: go on after tops r3)
+
+**The pieces** (wardrobe_body378.js ids, so the sheets are `pl2_bottom_<id>`): `skirt` (knee length; no def today, it keeps the look's
+bottom colour), `pleated` (def `#3a4a3a`), `longskirt` (def `#4a3a4a`), `worktrousers` (bottom `#5a5a3a`, bottom2 `#3a3a28`), plus the
+mini skirt's 1x note (the critic: a slight flare or 2-3 clear folds) and the socks.
+- **Skirt and pleated**: the mini skirt's machinery (`skirt_shape_front`, `skirt_side`, `skirt_drape`, `lit_hem`, `hem_shadow`) with a
+  length (to about the knee: the thigh is 9.4 px from the hip, so a hem near SKIRT_LEN 12-13) and its own OUTLINE (the batch note):
+  the knee skirt an A-line flare that stands off the knees; the pleated skirt a straighter fall with the pleats as 3-4 vertical
+  folds that fan with the stride, and a hem that zigzags 1 px at each pleat. Modesty as the mini's: the legs under it skin to the
+  hips, no-underwear in every frame.
+- **Long skirt**: to mid-calf. The front shape extrapolates the thigh past the knee, which is wrong when the knee bends (sit, the
+  reach's kneel, the run): it needs the shin as well, a hull of the hips, knees and the hem over each shin, and seated the cloth over
+  the lap and down the shins. Tool clips: what it adds past the legs yields to the hoe's and the pick's heads at the ground
+  (`tool_clear`). The hardest piece; do it last.
+- **Work trousers**: `trousers_dress` plus bottom2 patches on the knees (their own outlined part, lit top edge), a cargo pocket on the
+  thigh's side, a double seam down the outside, and a fuller cut than the jeans (the outline).
+- **Socks** (no layer: today's recolour of the base's leg slots, `wdPut2` in wardrobe378.js: ankle socks the ankle keys, crew the
+  ankle and shin keys, knee socks those and the knee keys). On the v2 base the slots lie as bands: knee rows 105-109, shin 110-121
+  (the lower leg and foot), ankle 113-115 (idle S; side on knee 105-111, shin 106-121). So socks already draw on v2; the batch checks
+  them: a sock sheet (the base's keys recoloured as wdPut2 does, with each shoe kind and with the shorts, mini and short shorts), drift
+  (the bands are the base's, so 0), the night read against the skin, and the crew band's top edge against a shoe's top.
+
 ## Next: batch 2, everyday tops (planned)
 
 - **Where things stand.** Shoes round 1 is waiting for the judgement, and the coordinator was asked whether to install it before
