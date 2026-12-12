@@ -397,7 +397,7 @@ round 1 (re-cut, 0 px from the installed sheets).
   at 3x. `shoes_judge()` builds the lean folder; `old_new_shoes()` sets round 1 over round 2 (round 1's caches kept in
   judge/_c2run/cache_shoes_r1).
 
-**Lessons from shoes round 1** (for LESSONS.md, People, once its other hunks are committed):
+**Lessons from shoes round 1** (moved to LESSONS.md, People, Dec 12):
 - [P1g shoes r1, 5/10] Four kinds drawn as colour changes on one rig shoe read as one shoe. Give each kind the part of the outline
   that names it: a welly's straight tube past the shin to an open lit rim; a riding boot's calf-hugging shaft under the kneecap, a
   Spanish top, a cuff under a dark line, a long toe and a heel block; a sneaker's chunky toe, its lit cream sole a step wider than
@@ -445,6 +445,28 @@ nothing there.
 - The judged round 2 was regenerated from commit 3a936425 (judge/_c2r2run) and kept in judge/_c2run/cache_shoes_r2j for old
   beside new: `shoes_judge(J, old='cache_shoes_r2j', old_label='ROUND 2')`.
 
+## Batch 1: shoes, round 4 (Dec 12; the critic's round 3: wellies APPROVED at 6, riding boots 5, blocking on the cold read)
+
+- **Wellies installed** (14 sheets `pl2_shoes_wellies[_<group>]_<m|f>`, the index HEAD's plus only those entries; src/clothes2.js
+  gives them their first pick `#1c3022` / `#a8b8a8` and the second colour's slot `shoes2`, so the sheen follows a dye; flag on only).
+  Their polish: ONE streak a boot as it shows (the line's largest 8-connected piece left by the parts in front, 3 px or more: the cut
+  pieces were the lone sheen pixels that flickered on the walk N), no toe glint where the streak shows, none on the far boot side on
+  (it is in the near one's shade), and the line parting the pair in the welly's own green highlight (in the sheen beside the
+  streak, idle W and run E2 read as 2-3 parallel dashes of tape). Speckle passes.
+- **Riding boots, round 4** (judge/pl2_p1g_riding_r4/, local; not installed): the tan dashes are off the shaft and the second colour
+  is on the cuff only; ONE unbroken line down the shin's lit front from under the cuff to the ankle, carried over the foot's upper
+  (front on the foot is drawn over the shaft's lower half, which hid it), the shaft held at its base step (`c2_shoeb`) so the line
+  is its only light. The line is the leather's HIGHLIGHT step (`line_mat`): its light step is 0.06-0.09 luma over a dark fill and
+  did not show (a deviation from the critic's "light step", put to the coordinator). The cuff is a fold: 0.6 px proud of the shaft
+  (`cuff_flare`), lit under its top outline, a dark line under it on the shaft. First pick a dark brown `#30241e` (the line shows;
+  night 0.085; `#4a362c` read better by day but fell to 0.054 from the shaded backs of his legs at night).
+- **The garter** (the male body, mini skirt, sit S, held): the tall boot's own layer painted a row of skin (the knee, re-shaded
+  beside the boot's top) over the skirt's hem, since tall boots are drawn over the bottoms. `boot_trim`: a tall boot's layer keeps
+  skin only inside the boot; cloth-fit and tool-depth count the trimmed skin as left to the base. The top search (`real_hems`, `ok`)
+  now tests the rows themselves, as boot-gap does (the hem's outline under the boot read as the hem). boot-gap still FAILS on one
+  held frame: wellies, female, hoe N5 under the short shorts and the shorts, 3 px (approved as is).
+- Round 3's caches are in judge/_c2run/cache_shoes_r3 (old beside new).
+
 ## Batch 2 state (Dec 12)
 
 - The SHIRT and the TROUSERS (the default look's) are drawn: `shirt_dress` and `trousers_dress`, first picks the default look's
@@ -458,6 +480,16 @@ nothing there.
   low-cut) measure 0.005-0.037 from the skin, far under 0.08: by moonlight a white top on pale skin is the skin's own value.
   The value gap can't be met for those dyes. The coordinator should rule on what "never reads as unclothed" means there (the
   outline and the folds part them; or a dye floor, a darker pale for the maker's whites).
+- **The coordinator's rulings (Dec 12), being built in the working copy (not committed until batch 2's checks pass):**
+  1. *The default look's night gap from behind is a measuring artifact.* Where a frame shows under `SKIN_LOW` (60) px of skin fill,
+     a piece is measured against the skin tone's mid step on the night plate, a constant (`skin_mid_night`: the middle of STANDARD
+     5's five lit steps, the base, v2 step 3). COMMITTED (night_measure, night_check), its can-fail with batch 2. LOOK_BASE is kept.
+  2. *Pale dyes on pale skin*: the maker's whites stay. For every dye under 0.08 by area, wherever the top meets skin a 1 px seam or
+     edge line 0.08+ from both the cloth and the skin on the night plate, and at least one fold shadow (a 1-2 px line) on the torso
+     (`pale_check`, `pale_edges`; the seam is drawn by `skin_seams`, the cloth's deep step held in any light, `c2_topd`). Applies to
+     every installed top and every new one. Working copy.
+  3. The shirt's tool-depth fault (axe N0/N7, female): the collar band facing N changed the axe head's own edge; the collar yields to
+     a tool there, grown 1 px. Working copy.
 - **Their first checks** (judge/pl2_p1g_tops_r1/check.txt, local: 46 PASS; the code is in the working copy of clothes2.py, NOT
   committed, since these fail):
   - night: the DEFAULT LOOK's own colours fail from behind. The red shirt `#b8402c` is 0.004-0.059 from the skin (f axe N2

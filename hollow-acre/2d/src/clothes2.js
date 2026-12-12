@@ -20,8 +20,10 @@
   // the normal shorts' first pick: their v2 art is drawn in one colour (its old two-tone default fell under the night plate's gap)
   for(const r of A)if(r&&r.id==='shorts'&&r.cat==='bottom')r.def=Object.assign({},r.def,{bottom:'#30364a'});
   // the shoes' first picks (rollout batch 1, each tested on the night plate against bare legs): only the kinds with v2 art installed
-  const SHOE_DEF={shoes:{shoes:'#2e1e14'},sneakers:{shoes:'#3a1e24',shoes2:'#a89c80'}};
+  const SHOE_DEF={shoes:{shoes:'#2e1e14'},sneakers:{shoes:'#3a1e24',shoes2:'#a89c80'},wellies:{shoes:'#1c3022',shoes2:'#a8b8a8'}};
   for(const r of A)if(r&&r.cat==='shoes'&&SHOE_DEF[r.id])r.def=Object.assign({},r.def,SHOE_DEF[r.id]);
+  // the welly's rubber sheen is drawn in the second colour (its v2 art), so the maker offers that slot on wellies (only with ?hd=1)
+  for(const r of A)if(r&&r.cat==='shoes'&&r.id==='wellies'&&!(r.slots||[]).includes('shoes2'))r.slots=(r.slots||[]).concat('shoes2');
   // tall boots over the bottoms (CLOTHES2.md, shoes round 2; the coordinator's ruling): per item, tagged overBottom. On the player
   // sheet v2 such a boot is composed right after the bottom (trousers tuck into it, and a shorts' bared skin never paints over its
   // top), still under the top, a one-piece and the outerwear. Low shoes and sneakers stay under the bottoms. Today's path (wdLayers)

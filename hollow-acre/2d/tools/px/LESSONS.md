@@ -173,6 +173,29 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the drawn buildings win on. Organic, soft forms (trees, bushes, rocks) are where the 3D method clearly wins.
 
 ## People (48x64) [owner: "look very bad so far"]
+- [P1g shoes r3, riding boots 5, blocking] Short glint dashes in a second colour across a boot's shaft read as LACES (a V/X under a
+  slanted cuff), and a pale band flush with the shaft front on reads as a sock's cuff. One shine a piece: ONE unbroken 1 px line down
+  the lit front in the piece's own ramp, the fill held under it so the line is the only light; a cuff is a fold, proud of the shaft
+  with a dark line under it. On a dark leather the v2 light step is 0.06-0.09 luma over the fill and does not show: use the
+  highlight step, or a mid-dark first pick whose steps spread (and re-test the night gap: a lighter brown fell to 0.054 from behind).
+- [P1g shoes r3, wellies polish] A shine computed on a part and then cut by the parts in front leaves 1-2 px pieces that flicker
+  from frame to frame: keep the line's largest visible piece (3 px or more) and drop the rest; one shine per boot (no toe glint
+  beside the streak), none on the far boot side on; a parting line between two boots in the boot's own highlight, never the
+  shine's colour (beside the streak it read as parallel dashes of tape).
+- [P1g shoes r3, the garter] A layer drawn OVER another (tall boots over the bottoms) must not carry pixels it only re-shaded: the
+  boot frame's knee skin beside its top painted a 1-row skin line over the mini skirt's hem (held while seated, it read as a
+  garter). Keep such a layer's skin only inside its own shape; and test a placement on the rows as composed, never on a "last
+  cloth row" (the hem's outline the boot covers read as the hem).
+- [P1g shoes r1, 5/10] Four kinds drawn as colour changes on one rig shoe read as one shoe. Give each kind the part of the outline
+  that names it: a welly's straight tube to an open lit rim; a riding boot's calf-hugging shaft, a Spanish top, a long toe and a heel
+  block; a sneaker's chunky toe, its lit cream sole a step wider than the upper, and laces.
+- [P1g shoes r1] A garment painted onto the leg as a material has no outline against the skin (a cuff in a skin-near value read as
+  the knee): draw a boot as its own part over the leg, so the renderer outlines its top. A lit line on a part's top row is lost (that
+  row becomes the outline): a rim or lip light goes on the row under it. A thin lit line shaded with the form breaks into specks: hold
+  it at one step in its own material.
+- [P1g shoes r1] A check that compared nothing ("0 px over 0 comparisons") passed. Print the count, and fail on zero.
+- [P1g shoes r2] A 1-row sliver of skin between two outlines reads as a seam (or a garter). Find the cause in the composite (which
+  layer drew the pixel) before moving shapes: four rounds of moving a boot's top could not clear what the layer order could.
 - [P1g clothes s0] A garment layer cut against the base can add pixels, never take one away. style2x.bolden doubles the base's
   dark edge into the empty pixel beside it; where a garment moves the silhouette, that base pixel stays, and under the mini skirt it
   was the base shorts' dark edge (1-2 px in 23 frames; the no-underwear check caught it). Paint each such pixel with the outline it
@@ -337,6 +360,7 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1f hair b1 polish, queued] Checked against the later rules (stacking, slivers), three locked batch-1 styles fall short and wait for one polish pass after the beards: the mohawk (stacks at axe N1-N3, hoe N2-N3, pick S2/S3/N3; 1 px slivers of the pick at N1 and the hoe at N2/N3), shaggy (a 3 px hoe sliver at N1, male) and short (stacks at axe S2/S3). A 2 px lean of the mohawk's fan cleared the axe but not the hoe and added a pick kiss: offset the fan's top more, or narrow its top under the hoe's blade.
 - [P1f hair b2 r3, a big style and a tool held beside it] An afro must be as big front on as side on, well past curly's outline, but the rod held upright beside the head (the cast's power, the head leaning 2-3 px toward it) and the club raised at the wind-up fix how far the wearer's right side may go, front on and from behind alike: grow the top and the wearer's left, keep the right 2 px off the rod, and keep that side the same in every facing. A long curtain where a club is raised beside the face reads as the club laid along the lock even when the club hides it: tuck that side behind the ear.
 - [P1f hair b2 r4, a dome behind the raised tools] From behind, every raised tool head passes over the crown's middle at its own height (the axe and pick wind-ups, the hoe's blade), so a big round's top over the middle can only be high enough to hide them all or low enough that each head shows 6 rows and a third of itself: anything between leaves a 3-4 row nub that reads as a clip on the hair. Taller than the heads and capped beside the rod, a round becomes a beehive; take the low, slightly flat crown and spend the size on full shoulders and sides. Cut the side by the rod on a slant along the rod's lean, not straight down: the top of that side can still reach out past the rod's line.
+- [P1f hair b2, the afro at the lock] A big round's outline reads even only when its clumps shade inside it: clip them to a smooth round ringed with small even scallops, or they poke out lumpy (curly's outline) and leave a dip at the top. Two or three lit clump tops read as shines at 1x: drop the clumps' own light a step and lift the mass under them a step, so the one crescent is the only light. Side on, the brow's front stays where the tools raised before the face allow (2 px clear); round the mass forward above them and pull the back in to centre it over the skull. From behind, end the hem in scallops at the nape: a high, level edge over a band of shadowed nape reads as a cap.
 - [P1d pick2 and hoe2, play scale] Against the big heads the tool heads were too thin and the impact effects (2 px specks, a 2 px spark) vanished at play scale: thicken a head a step, chips 3 px, a spark a 4 px flash on the hit frame only, and every effect a step brighter than the ground it lands on. A steel point on a grey rock is grey on grey: separate the values.
 - [P1c polish, a lap from the front] Seated facing the camera, the thighs' foreshortening must still show: drop the knees a few px below the hips (as if seen from above), light the lap's top and each knee cap, shade the shins' top under the front edge, and in shorts bare the knees. A lap drawn as one thin band read as standing on short legs without the bench.
 - [P1c polish, a low hand] A hand low at the side with the elbow bent out reads as a hand on the hip, in any clip: a low hand in a gesture goes clearly clear of the waist (2+ px of background), the arm nearer straight.
