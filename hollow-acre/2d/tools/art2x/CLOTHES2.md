@@ -417,7 +417,53 @@ round 1 (re-cut, 0 px from the installed sheets).
   (seated from behind) a bottom paints a row of skin over the boot below. Find the cause in the composite (which layer drew the
   pixel) before moving shapes: four rounds of moving the boot's top could not clear it; the layer order can.
 
-## Next: batch 2, everyday tops (not started; for the next session)
+## Batch 1: shoes, round 2's result and round 3 (Dec 12)
+
+**The critic, round 2: 5.** SNEAKERS APPROVED at 6 (polish: sitting W and E the pale sole ran past the heel and toe as a slab).
+Wellies 5 and riding boots 5: better shapes than round 1, but near-black lumps. Foot plant clean (no float, slide or sink).
+
+**The coordinator's rulings.**
+- *Tall boots over the bottoms* (commit 6e84dc84). src/clothes2.js tags wellies and riding boots `overBottom`. On v2 (pl2Layers)
+  such a boot is composed right after the bottom: trousers tuck in, and a bottom's bared skin no longer paints over the boot's
+  top. It stays under the top, one-pieces and outers. Low shoes and sneakers stay under the bottoms; today's wdLayers order is
+  unchanged. test_pl2 checks it. In clothes2.py: `TALL_BOOTS`, `look_layers` and `boot_gap` compose the same order, and the
+  top search counts only the boot's own top (`real_hems`).
+- *The welly keeps its night-safe base* (`#1c3022`). Its shine moves 1-2 steps brighter in its own colour, since the shoes
+  ramp's highlight is already its top step.
+
+**Round 3** (the last for these two; the coordinator then locks the better version). The critic's first fix: the shine, the rim
+and the parting line each get their OWN colour, well over the dark fill. The night gap is measured on medians, so this costs
+nothing there.
+- Wellies: the shine streak and the toe glint in the second colour, a pale grey-green sheen (`c2_sheen`, shoes2 `#a8b8a8`,
+  held at its base step). The rim stays on the boot's own highlight (in the sheen it read as piping). The top goes back up to a
+  hand under the knee (0.24). The line parting the pair (walk E) is the sheen, along the shaft only. INSTALL NOTE: the maker
+  must offer shoes2 on wellies (its slots are `shoes` only today), or the sheen won't follow a dye.
+- Riding boots: a lit plane down the shaft's light side, a warm glint (`c2_glint2`: the second colour's highlight step), the
+  calf's swell (`swell`), a Spanish top cut 3.2 px higher at the knee's front. The cuff is a taupe-tan `#8a7860`, desaturated so
+  it never reads as skin (the wine read as a sock top; on the white dye, as tube socks), under the dark top line.
+- Sneakers: side on, the sole lies only under the foot's full height. They install once rerun.
+- The judged round 2 was regenerated from commit 3a936425 (judge/_c2r2run) and kept in judge/_c2run/cache_shoes_r2j for old
+  beside new: `shoes_judge(J, old='cache_shoes_r2j', old_label='ROUND 2')`.
+
+## Batch 2 state (Dec 12)
+
+- The SHIRT and the TROUSERS (the default look's) are drawn: `shirt_dress` and `trousers_dress`, first picks the default look's
+  `#b8402c` and `#3a4e7a`, each worn with the other (LOOKS). Their layers are cut (`run shirt,trousers`); not yet judged.
+  - Shirt: style2x's shirt kind (the collar's wings, the placket), cuffs, a stitched hem, light 2 px buttons beside the
+    placket; from behind, a collar band and a yoke with a box pleat; side on, a standing collar and the placket.
+  - Trousers: the long bottom (fly, pockets, knee folds), a waistband with belt loops, a pressed crease, and a hem band over
+    the shoe's top.
+- **Finding, the pale-dye night test** (`night_pale`; the report's `night-pale` line for every top): a top dyed white
+  `#f4f0e8`, cream `#e8e0d0` or pale `#d8ccb0`, on the palest skin `#fbe4d4`, at night. The INSTALLED tops (hoodie, crop,
+  low-cut) measure 0.005-0.037 from the skin, far under 0.08: by moonlight a white top on pale skin is the skin's own value.
+  The value gap can't be met for those dyes. The coordinator should rule on what "never reads as unclothed" means there (the
+  outline and the folds part them; or a dye floor, a darker pale for the maker's whites).
+- Next: the lean folder judge/pl2_p1g_tops_r1/ for the shirt and trousers. `report(gids=['shirt', 'trousers'], hats=[])`,
+  then `sheets(judge=..., pieces=['shirt', 'trousers'])` (its default folder is s1's), strip_1x, the scarf motion strip
+  (`motion_strip` over walk, run and the axe hit), and the night-pale line. Then the other ten tops, one GARMENTS entry each,
+  as planned below.
+
+## Next: batch 2, everyday tops (planned)
 
 - **Where things stand.** Shoes round 1 is waiting for the judgement, and the coordinator was asked whether to install it before
   the judgement (it unblocks `?hd=1` alone). On install: copy `write_layers(SHOES)` into spr/hd as `pl2_shoes_<kind>`, rebuild

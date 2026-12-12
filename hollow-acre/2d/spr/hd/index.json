@@ -54129,6 +54129,970 @@
     },
     "src": "spr/hd/pl2_shoes_shoes_strike_m.png"
    },
+   "pl2_shoes_sneakers_axe_f": {
+    "body": "f",
+    "clips": [
+     "axe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "axe",
+    "layer": "shoes_sneakers",
+    "pack": {
+     "box": {
+      "0": [
+       38,
+       114,
+       22,
+       8,
+       0
+      ],
+      "1": [
+       35,
+       113,
+       26,
+       9,
+       8
+      ],
+      "2": [
+       37,
+       113,
+       23,
+       9,
+       17
+      ],
+      "3": [
+       36,
+       114,
+       26,
+       8,
+       26
+      ]
+     },
+     "src": "spr/hd/pack/pl2_shoes_sneakers_axe_f.png"
+    },
+    "src": "spr/hd/pl2_shoes_sneakers_axe_f.png"
+   },
+   "pl2_shoes_sneakers_axe_m": {
+    "body": "m",
+    "clips": [
+     "axe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "axe",
+    "layer": "shoes_sneakers",
+    "pack": {
+     "box": {
+      "0": [
+       37,
+       112,
+       24,
+       10,
+       0
+      ],
+      "1": [
+       35,
+       115,
+       26,
+       7,
+       10
+      ],
+      "2": [
+       36,
+       113,
+       25,
+       9,
+       17
+      ],
+      "3": [
+       36,
+       114,
+       26,
+       8,
+       26
+      ]
+     },
+     "src": "spr/hd/pack/pl2_shoes_sneakers_axe_m.png"
+    },
+    "src": "spr/hd/pl2_shoes_sneakers_axe_m.png"
+   },
+   "pl2_shoes_sneakers_can_f": {
+    "body": "f",
+    "clips": [
+     "can"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "can",
+    "layer": "shoes_sneakers",
+    "pack": {
+     "box": {
+      "0": [
+       37,
+       114,
+       23,
+       8,
+       0
+      ],
+      "1": [
+       35,
+       113,
+       24,
+       9,
+       8
+      ],
+      "2": [
+       37,
+       114,
+       23,
+       8,
+       17
+      ],
+      "3": [
+       39,
+       115,
+       21,
+       7,
+       25
+      ]
+     },
+     "src": "spr/hd/pack/pl2_shoes_sneakers_can_f.png"
+    },
+    "src": "spr/hd/pl2_shoes_sneakers_can_f.png"
+   },
+   "pl2_shoes_sneakers_can_m": {
+    "body": "m",
+    "clips": [
+     "can"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "can",
+    "layer": "shoes_sneakers",
+    "pack": {
+     "box": {
+      "0": [
+       36,
+       114,
+       25,
+       8,
+       0
+      ],
+      "1": [
+       35,
+       115,
+       24,
+       7,
+       8
+      ],
+      "2": [
+       36,
+       113,
+       25,
+       9,
+       15
+      ],
+      "3": [
+       39,
+       114,
+       21,
+       8,
+       24
+      ]
+     },
+     "src": "spr/hd/pack/pl2_shoes_sneakers_can_m.png"
+    },
+    "src": "spr/hd/pl2_shoes_sneakers_can_m.png"
+   },
+   "pl2_shoes_sneakers_f": {
+    "body": "f",
+    "clips": [
+     "idle",
+     "walk",
+     "run",
+     "reach",
+     "hurt",
+     "sit",
+     "spellcast"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "move",
+    "layer": "shoes_sneakers",
+    "pack": {
+     "box": {
+      "0": [
+       37,
+       114,
+       23,
+       8,
+       0
+      ],
+      "1": [
+       40,
+       115,
+       17,
+       7,
+       8
+      ],
+      "10": [
+       37,
+       106,
+       23,
+       16,
+       125
+      ],
+      "11": [
+       32,
+       105,
+       30,
+       17,
+       141
+      ],
+      "12": [
+       37,
+       112,
+       30,
+       12,
+       158
+      ],
+      "13": [
+       25,
+       112,
+       32,
+       10,
+       170
+      ],
+      "14": [
+       31,
+       110,
+       29,
+       12,
+       180
+      ],
+      "15": [
+       40,
+       112,
+       32,
+       10,
+       192
+      ],
+      "16": [
+       37,
+       114,
+       23,
+       8,
+       202
+      ],
+      "17": [
+       40,
+       115,
+       17,
+       7,
+       210
+      ],
+      "18": [
+       37,
+       114,
+       23,
+       8,
+       217
+      ],
+      "19": [
+       40,
+       115,
+       17,
+       7,
+       225
+      ],
+      "2": [
+       37,
+       114,
+       23,
+       8,
+       15
+      ],
+      "20": [
+       37,
+       116,
+       23,
+       7,
+       232
+      ],
+      "21": [
+       31,
+       113,
+       17,
+       9,
+       239
+      ],
+      "22": [
+       38,
+       111,
+       21,
+       10,
+       248
+      ],
+      "23": [
+       49,
+       113,
+       17,
+       9,
+       258
+      ],
+      "24": [
+       37,
+       114,
+       23,
+       8,
+       267
+      ],
+      "25": [
+       40,
+       115,
+       17,
+       7,
+       275
+      ],
+      "26": [
+       37,
+       114,
+       23,
+       8,
+       282
+      ],
+      "27": [
+       40,
+       114,
+       17,
+       8,
+       290
+      ],
+      "3": [
+       40,
+       115,
+       17,
+       7,
+       23
+      ],
+      "4": [
+       37,
+       108,
+       23,
+       15,
+       30
+      ],
+      "5": [
+       33,
+       108,
+       32,
+       14,
+       45
+      ],
+      "6": [
+       37,
+       105,
+       23,
+       18,
+       59
+      ],
+      "7": [
+       32,
+       110,
+       32,
+       12,
+       77
+      ],
+      "8": [
+       37,
+       104,
+       23,
+       19,
+       89
+      ],
+      "9": [
+       35,
+       105,
+       30,
+       17,
+       108
+      ]
+     },
+     "src": "spr/hd/pack/pl2_shoes_sneakers_f.png"
+    },
+    "src": "spr/hd/pl2_shoes_sneakers_f.png"
+   },
+   "pl2_shoes_sneakers_hoe_f": {
+    "body": "f",
+    "clips": [
+     "hoe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "hoe",
+    "layer": "shoes_sneakers",
+    "pack": {
+     "box": {
+      "0": [
+       38,
+       114,
+       22,
+       8,
+       0
+      ],
+      "1": [
+       35,
+       113,
+       26,
+       9,
+       8
+      ],
+      "2": [
+       34,
+       113,
+       29,
+       9,
+       17
+      ],
+      "3": [
+       36,
+       114,
+       26,
+       8,
+       26
+      ]
+     },
+     "src": "spr/hd/pack/pl2_shoes_sneakers_hoe_f.png"
+    },
+    "src": "spr/hd/pl2_shoes_sneakers_hoe_f.png"
+   },
+   "pl2_shoes_sneakers_hoe_m": {
+    "body": "m",
+    "clips": [
+     "hoe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "hoe",
+    "layer": "shoes_sneakers",
+    "pack": {
+     "box": {
+      "0": [
+       37,
+       112,
+       24,
+       10,
+       0
+      ],
+      "1": [
+       35,
+       114,
+       26,
+       8,
+       10
+      ],
+      "2": [
+       34,
+       113,
+       29,
+       9,
+       18
+      ],
+      "3": [
+       36,
+       114,
+       26,
+       8,
+       27
+      ]
+     },
+     "src": "spr/hd/pack/pl2_shoes_sneakers_hoe_m.png"
+    },
+    "src": "spr/hd/pl2_shoes_sneakers_hoe_m.png"
+   },
+   "pl2_shoes_sneakers_m": {
+    "body": "m",
+    "clips": [
+     "idle",
+     "walk",
+     "run",
+     "reach",
+     "hurt",
+     "sit",
+     "spellcast"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "move",
+    "layer": "shoes_sneakers",
+    "pack": {
+     "box": {
+      "0": [
+       36,
+       114,
+       25,
+       8,
+       0
+      ],
+      "1": [
+       40,
+       115,
+       17,
+       7,
+       8
+      ],
+      "10": [
+       36,
+       105,
+       25,
+       17,
+       121
+      ],
+      "11": [
+       32,
+       106,
+       30,
+       16,
+       138
+      ],
+      "12": [
+       36,
+       111,
+       32,
+       13,
+       154
+      ],
+      "13": [
+       25,
+       112,
+       32,
+       10,
+       167
+      ],
+      "14": [
+       30,
+       108,
+       31,
+       14,
+       177
+      ],
+      "15": [
+       40,
+       111,
+       32,
+       11,
+       191
+      ],
+      "16": [
+       36,
+       114,
+       25,
+       8,
+       202
+      ],
+      "17": [
+       40,
+       115,
+       17,
+       7,
+       210
+      ],
+      "18": [
+       36,
+       113,
+       25,
+       9,
+       217
+      ],
+      "19": [
+       40,
+       115,
+       17,
+       7,
+       226
+      ],
+      "2": [
+       36,
+       114,
+       25,
+       8,
+       15
+      ],
+      "20": [
+       37,
+       116,
+       23,
+       7,
+       233
+      ],
+      "21": [
+       31,
+       115,
+       17,
+       7,
+       240
+      ],
+      "22": [
+       38,
+       111,
+       21,
+       10,
+       247
+      ],
+      "23": [
+       49,
+       113,
+       17,
+       9,
+       257
+      ],
+      "24": [
+       36,
+       113,
+       25,
+       9,
+       266
+      ],
+      "25": [
+       40,
+       115,
+       17,
+       7,
+       275
+      ],
+      "26": [
+       36,
+       113,
+       25,
+       9,
+       282
+      ],
+      "27": [
+       40,
+       115,
+       17,
+       7,
+       291
+      ],
+      "3": [
+       40,
+       115,
+       17,
+       7,
+       23
+      ],
+      "4": [
+       36,
+       110,
+       25,
+       13,
+       30
+      ],
+      "5": [
+       33,
+       108,
+       32,
+       14,
+       43
+      ],
+      "6": [
+       36,
+       107,
+       25,
+       16,
+       57
+      ],
+      "7": [
+       32,
+       110,
+       32,
+       12,
+       73
+      ],
+      "8": [
+       36,
+       103,
+       25,
+       20,
+       85
+      ],
+      "9": [
+       35,
+       106,
+       30,
+       16,
+       105
+      ]
+     },
+     "src": "spr/hd/pack/pl2_shoes_sneakers_m.png"
+    },
+    "src": "spr/hd/pl2_shoes_sneakers_m.png"
+   },
+   "pl2_shoes_sneakers_pick_f": {
+    "body": "f",
+    "clips": [
+     "pick"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "pick",
+    "layer": "shoes_sneakers",
+    "pack": {
+     "box": {
+      "0": [
+       38,
+       114,
+       22,
+       8,
+       0
+      ],
+      "1": [
+       35,
+       113,
+       26,
+       9,
+       8
+      ],
+      "2": [
+       37,
+       113,
+       23,
+       9,
+       17
+      ],
+      "3": [
+       36,
+       114,
+       26,
+       8,
+       26
+      ]
+     },
+     "src": "spr/hd/pack/pl2_shoes_sneakers_pick_f.png"
+    },
+    "src": "spr/hd/pl2_shoes_sneakers_pick_f.png"
+   },
+   "pl2_shoes_sneakers_pick_m": {
+    "body": "m",
+    "clips": [
+     "pick"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "pick",
+    "layer": "shoes_sneakers",
+    "pack": {
+     "box": {
+      "0": [
+       37,
+       112,
+       24,
+       10,
+       0
+      ],
+      "1": [
+       35,
+       115,
+       26,
+       7,
+       10
+      ],
+      "2": [
+       36,
+       113,
+       25,
+       9,
+       17
+      ],
+      "3": [
+       36,
+       114,
+       26,
+       8,
+       26
+      ]
+     },
+     "src": "spr/hd/pack/pl2_shoes_sneakers_pick_m.png"
+    },
+    "src": "spr/hd/pl2_shoes_sneakers_pick_m.png"
+   },
+   "pl2_shoes_sneakers_rod_f": {
+    "body": "f",
+    "clips": [
+     "rod"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "rod",
+    "layer": "shoes_sneakers",
+    "pack": {
+     "box": {
+      "0": [
+       38,
+       114,
+       22,
+       8,
+       0
+      ],
+      "1": [
+       35,
+       113,
+       26,
+       9,
+       8
+      ],
+      "2": [
+       37,
+       113,
+       23,
+       9,
+       17
+      ],
+      "3": [
+       36,
+       114,
+       26,
+       8,
+       26
+      ]
+     },
+     "src": "spr/hd/pack/pl2_shoes_sneakers_rod_f.png"
+    },
+    "src": "spr/hd/pl2_shoes_sneakers_rod_f.png"
+   },
+   "pl2_shoes_sneakers_rod_m": {
+    "body": "m",
+    "clips": [
+     "rod"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "rod",
+    "layer": "shoes_sneakers",
+    "pack": {
+     "box": {
+      "0": [
+       37,
+       112,
+       24,
+       10,
+       0
+      ],
+      "1": [
+       35,
+       115,
+       26,
+       7,
+       10
+      ],
+      "2": [
+       36,
+       113,
+       25,
+       9,
+       17
+      ],
+      "3": [
+       36,
+       114,
+       26,
+       8,
+       26
+      ]
+     },
+     "src": "spr/hd/pack/pl2_shoes_sneakers_rod_m.png"
+    },
+    "src": "spr/hd/pl2_shoes_sneakers_rod_m.png"
+   },
+   "pl2_shoes_sneakers_strike_f": {
+    "body": "f",
+    "clips": [
+     "strike"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "strike",
+    "layer": "shoes_sneakers",
+    "pack": {
+     "box": {
+      "0": [
+       37,
+       114,
+       23,
+       8,
+       0
+      ],
+      "1": [
+       36,
+       114,
+       23,
+       8,
+       8
+      ],
+      "2": [
+       37,
+       114,
+       23,
+       8,
+       16
+      ],
+      "3": [
+       39,
+       113,
+       20,
+       9,
+       24
+      ]
+     },
+     "src": "spr/hd/pack/pl2_shoes_sneakers_strike_f.png"
+    },
+    "src": "spr/hd/pl2_shoes_sneakers_strike_f.png"
+   },
+   "pl2_shoes_sneakers_strike_m": {
+    "body": "m",
+    "clips": [
+     "strike"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "strike",
+    "layer": "shoes_sneakers",
+    "pack": {
+     "box": {
+      "0": [
+       36,
+       113,
+       25,
+       9,
+       0
+      ],
+      "1": [
+       36,
+       115,
+       23,
+       7,
+       9
+      ],
+      "2": [
+       36,
+       113,
+       25,
+       9,
+       16
+      ],
+      "3": [
+       39,
+       114,
+       20,
+       8,
+       25
+      ]
+     },
+     "src": "spr/hd/pack/pl2_shoes_sneakers_strike_m.png"
+    },
+    "src": "spr/hd/pl2_shoes_sneakers_strike_m.png"
+   },
    "pl2_tool_axe_f": {
     "body": "f",
     "clip": "axe",
