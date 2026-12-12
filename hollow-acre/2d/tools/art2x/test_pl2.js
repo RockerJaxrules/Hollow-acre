@@ -178,5 +178,13 @@ const SWING=`async function swing(clip,dur,pre){for(let i=0;i<40;i++){while(P.an
     r=JSON.parse(await Fc.ev(`(()=>{const pt={tip:[10,20],depth:'both',tips:{sickle:[30,40],blade:[50,60]},depths:{sickle:'back',blade:'front',machete:''}};
       return JSON.stringify({club:pl2TipOf(pt,'club'),sickle:pl2TipOf(pt,'sickle'),none:pl2TipOf(null,'club'),pc:pl2Parts(pt,'club'),ps:pl2Parts(pt,'sickle'),pb:pl2Parts(pt,'blade'),pm:pl2Parts(pt,'machete'),old:pl2Parts({tip:[1,1],depth:'back'},'axe')});})()`));
     ok('a weapon\'s own tip and depth on the strike; the club and today\'s tools as before',JSON.stringify(r.club)==='[10,20]'&&JSON.stringify(r.sickle)==='[30,40]'&&r.none===null&&r.pc.back&&r.pc.front&&r.ps.back&&!r.ps.front&&!r.pb.back&&r.pb.front&&!r.pm.back&&!r.pm.front&&r.old.back&&r.old.front,r);
+    // tall boots over the bottoms on v2 (clothes2.js, per item): wellies and riding boots after the bottom and under the top; low
+    // shoes and sneakers under the bottom; today's order (wdLayers) unchanged
+    r=JSON.parse(await Fc.ev(`(()=>{const w=JSON.parse(JSON.stringify(S.look.w)),out={};w.it.bottom='trousers';w.it.top='shirt';
+      for(const s of ['wellies','ridingboots','shoes','sneakers']){w.it.shoes=s;const v2=pl2Layers(w).map(x=>x.L.kind),x1=wdLayers(w,'').map(x=>x.kind);
+        out[s]={v2:[v2.indexOf('shoes'),v2.indexOf('bottom'),v2.indexOf('top')],x1:[x1.indexOf('shoes'),x1.indexOf('bottom')]};}return JSON.stringify(out);})()`));
+    const tall=s=>r[s].v2[0]>r[s].v2[1]&&r[s].v2[0]<r[s].v2[2],low=s=>r[s].v2[0]<r[s].v2[1],x1=s=>r[s].x1[0]<r[s].x1[1];
+    ok('tall boots are drawn over the bottom and under the top on v2; low shoes and sneakers under the bottom; today\'s order unchanged',
+       tall('wellies')&&tall('ridingboots')&&low('shoes')&&low('sneakers')&&['wellies','ridingboots','shoes','sneakers'].every(x1),r);
     ok('no page errors (v2 face)',Fc.errs.length===0,Fc.errs.slice(0,3));await Fc.ctx.close();}
   await b.close();fs.rmSync(STUB,{recursive:true,force:true});console.log(fails?`${fails} FAILED`:'ALL PASS');process.exit(fails?1:0);})();

@@ -22,11 +22,21 @@
   // the shoes' first picks (rollout batch 1, each tested on the night plate against bare legs): only the kinds with v2 art installed
   const SHOE_DEF={shoes:{shoes:'#2e1e14'}};
   for(const r of A)if(r&&r.cat==='shoes'&&SHOE_DEF[r.id])r.def=Object.assign({},r.def,SHOE_DEF[r.id]);
+  // tall boots over the bottoms (CLOTHES2.md, shoes round 2; the coordinator's ruling): per item, tagged overBottom. On the player
+  // sheet v2 such a boot is composed right after the bottom (trousers tuck into it, and a shorts' bared skin never paints over its
+  // top), still under the top, a one-piece and the outerwear. Low shoes and sneakers stay under the bottoms. Today's path (wdLayers)
+  // keeps its order
+  const TALL={wellies:1,ridingboots:1};
+  for(const r of A)if(r&&r.cat==='shoes'&&TALL[r.id]&&!(r.flags||[]).includes('overBottom'))r.flags=(r.flags||[]).concat('overBottom');
   if(typeof wdArt==='function')wdArt();
   // the maker: the Top grid leaves the cleavage option out; a neckline row under it toggles it while a low-cut top is worn
   if(typeof WDU_TABS!=='undefined'){const T=WDU_TABS.find(t=>t[0]==='tops');
     if(T){const top=T[2].find(s=>s.pos==='top');if(top&&!top.notag)top.notag='clv';
       if(!T[2].some(s=>s.tag==='lowcut'))T[2].splice(T[2].indexOf(top)+1,0,{pos:'top',tag:'lowcut',t:'Low-cut neckline',cols:[],when:'lowcut'});}}
   // (the neckline row is empty, so not drawn, unless a low-cut top is worn)
+  if(typeof pl2Layers==='function'){const pl=pl2Layers;pl2Layers=function(w){const out=pl(w);
+    const i=out.findIndex(x=>x.L&&x.L.kind==='shoes'&&x.L.e&&(x.L.e.flags||[]).includes('overBottom'));if(i<0)return out;
+    let j=-1;out.forEach((x,k)=>{if(x.L&&x.L.kind==='bottom')j=k;});if(j<i)return out;
+    const [t]=out.splice(i,1);out.splice(j,0,t);return out;};}
   if(typeof wduItems==='function'){const wi=wduItems;wduItems=sec=>{if(sec&&sec.when==='lowcut'){const t=S.look&&S.look.w&&S.look.w.it.top;if(t!=='lowcut'&&t!=='lowcut_cl')return [];}return wi(sec);};}
 })();
