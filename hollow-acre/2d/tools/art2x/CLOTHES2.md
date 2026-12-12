@@ -297,7 +297,7 @@ the pale and white dyes of every top tested at night on pale skin (never read as
 **Clothes final polish list** (the coordinator, Dec 12: one eye pass over it at the end of the rollout; every reading within 5% of a
 line goes here): the raglan's nape lit edge 62% (line 60%; judged by eye in r3 and r4, "passes, but only just"); the long tee's night
 gap 0.082 and the blouse collar's band 0.082 (line 0.08); the brick sweater's back view in ruling 1's constant regime, 185 skin px
-against the 200 line (judged OK by eye in r3); the mini skirt's night gap 0.082.
+against the 200 line (judged OK by eye in r3); the mini skirt's night gap 0.082; the open shirt's night gap 0.082 (its off-white `#eae5da`, b4 lock).
 **The threshold rule** (the coordinator, Dec 12): never tune a piece to sit just under or over a check's line. Any reading within 5%
 of a threshold is FLAGGED in the brief for an eye check by the critic, whose verdict decides it. Flagged so far: the long tee's
 night gap 0.082 and the blouse collar's band 0.082 (line 0.08); the raglan's lit edge at the nape 62% (line 60%); the brick sweater's
@@ -1178,6 +1178,43 @@ wellies reads 4504 to 0 as the boot over the trousers. Commit 06454cef.
   approves (the routine above: write_layers, spr/hd, idxmerge.py with the pieces' prefixes, OUTER_DEF and the long coat's overBoots in
   src/clothes2.js, smoke off and on, test_hd, test_pl2, hd_index), then batch 6, 7 and 8 and the final polish list (add: the open shirt's
   white as the brightest mass, if the critic flags it). The live-probe helpers are in the scratchpad's b7/h.py (lost if it is cleared).
+
+## Batch 4 round 2 LOCKED (Dec 12): the shawl, long coat, cardigan, open shirt and apron installed behind ?hd=1
+
+**The blind critic on round 2: all five APPROVED at 6.** Installed with the coordinator's lock polish (tests only, no new round;
+judge/pl2_p1g_install_b4r2/: check.txt 132 PASS, 0 FAIL, 18 NOTE; lock_<id>_3x.png sets round 2 as judged over the lock, lock_1x_2x.png the
+five at 1x day and night). Round 2's judged caches: judge/_c2run/cache_b4_r2j.
+- *Long coat* (the critic's first fix: drawn almost to the shoe top though the spec says mid-calf). `LONGCOAT` len 15.4 (was 19.4): the
+  trousers' fill shows 6 rows front and back, 4 (median) side on, over the shoes; at the legs the hem is 3+ rows over the robe's, the trench's
+  and the raincoat's at idle (2 seated). Side on it is `straight` (`straight_coat_line`, `coat_front_fill`): the front hangs straight down from
+  the chest's front-most point (her bust), the torso grown forward under the bust (no waist pinch), the back straight from the seat; no drop
+  and no back-row kick (`skirt_drape` skips it for `straight`); at a stride the line runs out to the forward leg's hem, leaving an arm behind
+  the body to show past it (it covered the far hand at walk W0: the arm check). The stride's split front on and the vent from behind are
+  rounded (`wedge_round`: a lone low tooth raised, the hem never dropping toward the opening, the corner beside it a row shorter: the
+  torn-flap lesson), and `boot_hem` runs again on what is left (the split reopened the 1-row sliver over a welly's top at the hoe's hit).
+- *Cardigan* (from behind and side on it matched the bomber: width, blousing over a hip rib, nearly its red). Its own outline: hip length
+  (`CARD_HEM` 103.0, past the seat: `torso_down` carries the torso past its foot at 100.4), hanging straight to a flush 4-row rib (no
+  blouson), and front on a deep V-neck (`CARD_V`) whose fronts meet at its point and button down the middle (a lit 2 px band, its right
+  edge a deep line, three buttons). First pick a moss `#5e6232` (night 0.134, the hair 0.190); oatmeal fails the night gap (0.012-0.037),
+  navy sat on the jeans by day. Shown over the long tee in the judge sheets (`LOOKS`): over the moss tee the V read as one green mass.
+- *Open shirt*: first pick the off-white limit `#eae5da` (night 0.082: FLAGGED, within 5% of the line). The readings asked for: `#e4ddd0`
+  0.069, `#dcd4c4` 0.054, stone `#c8c0b0` 0.024 and `#b8b0a0` 0.001, pale chambray `#a8b8c8` 0.007, `#b0bccc` 0.015, `#98a8bc` 0.017; mid and
+  dark values fail him from behind (idle N, walk N2), where the bared forearms are the skin: `#6a7a8a` 0.040, `#4a5a6a` 0.009, `#2e3a4a`
+  0.058. The cut is byte-identical (its colour only).
+- *Shawl*: the knit rows are two woven stripes at uneven spacing (`SHAWL_ROWS` 5 and 12 rows down), on the back only (on the ends in front
+  the arm's swing cut them to stubs that came and went: drift), 2 px inside its edges, none on the caps, in the second colour's deep step
+  held (the second colour's one place now). At a wind-up a raised arm leaves the cap draped down the body's side from the shoulder
+  (`SHAWL_DRAPE` 6.5 px), front and back, so the band never reads ruler-straight. Seated facing S the rig draws the arms at 54, over the
+  caps: where the arms come that far forward (50+, front and back only) the caps lie just over them. The tassels are the shawl's own colour,
+  its light step held (the cream sat 0.019 from the forearm's skin by moonlight); the night-second-colour note is gone.
+- *Apron*: a lit edge one px inside the panel's outline down both sides and along the hem (the highlight held, not its top under the tie),
+  and a step lighter leather `#4a3a2e` (night 0.095).
+- **Installed**: `write_layers` of the five (70 sheets `pl2_outer_<id>*` plus packs; staged equal to a live cut), index.json HEAD's plus only
+  those 70 entries (`idxmerge.py`); src/clothes2.js `OUTER_DEF` shawl `#5a2a2a`/`#d0c0a0`, longcoat `#4a3a30`, cardigan `#5e6232`, openshirt
+  `#eae5da`, apron `#4a3a2e`, and the long coat tagged `overBoots` (`OVERBOOT_LONG.outer`), flag on only. Smoke off and on `state
+  [32,true,true] ERR []`, test_hd ALL PASS (12), test_pl2 ALL PASS (44), hd_index 0 errors; in game the long coat over trousers and wellies
+  composes base, trousers, wellies, tee, coat (the boot over the trousers 11557 to 4).
+- FLAGGED (threshold rule, for the final polish list): the open shirt's night gap 0.082.
 
 ## Next: batch 2, everyday tops (planned)
 

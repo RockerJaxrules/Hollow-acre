@@ -39,7 +39,7 @@
   // order needs nothing more: tallOrder tests only the BOTTOM's tag, so over trousers a tall boot goes right after them (the trousers tuck
   // in) and the coat is drawn over the boot; with a one-piece (no bottom) the boot keeps its place under it. Tested so on a top or outer,
   // the boot would sit under the trousers and show as an ankle shoe below the hem (the batch 4 critic, on the judge sheets)
-  const OVERBOOT_LONG={top:{nightgown:1,robe:1,pinafore:1},outer:{trench:1,raincoat:1}};
+  const OVERBOOT_LONG={top:{nightgown:1,robe:1,pinafore:1},outer:{trench:1,raincoat:1,longcoat:1}};
   for(const r of A)if(r&&OVERBOOT_LONG[r.cat]&&OVERBOOT_LONG[r.cat][r.id]&&!(r.flags||[]).includes('overBoots'))r.flags=(r.flags||[]).concat('overBoots');
   // the everyday tops' first picks (rollout batch 2: each tested on the night plate against the default skin and hair), only the tops
   // with v2 art installed. Today's tee, long tee, turtleneck, tank and polo had no def (they kept the look's top colour)
@@ -54,7 +54,11 @@
   // The wardrobe's pale defaults (the trench's, the raincoat's) fell under the night gap; the puffer a step lighter red clears the hair
   // by value from behind, the peacoat a mid navy (its near-black back sat on the hair's value)
   const OUTER_DEF={jacket:{outer:'#5a2626'},vest:{outer:'#4a3a2a'},overalls:{outer:'#28324e'},barncoat:{outer:'#6a4a2a',outer2:'#2a1e16'},
-    puffer:{outer:'#a8442e'},trench:{outer:'#8a7450',outer2:'#5a4830',metal:'#b89a4a'},peacoat:{outer:'#3a4258',metal:'#b89a4a'},raincoat:{outer:'#9a7a24'}};
+    puffer:{outer:'#a8442e'},trench:{outer:'#8a7450',outer2:'#5a4830',metal:'#b89a4a'},peacoat:{outer:'#3a4258',metal:'#b89a4a'},raincoat:{outer:'#9a7a24'},
+    // batch 4 round 2 (locked): the shawl a deep brick wine with tan stripes (its tassels are its own colour), the long coat a dark brown, the
+    // cardigan a moss (round 2's dusty red matched the bomber), the open shirt the off-white limit (#e8eaec was the brightest mass on screen),
+    // the apron a step lighter leather with a lit edge
+    shawl:{outer:'#5a2a2a',outer2:'#d0c0a0'},longcoat:{outer:'#4a3a30'},cardigan:{outer:'#5e6232'},openshirt:{outer:'#eae5da'},apron:{outer:'#4a3a2e'}};
   for(const r of A)if(r&&r.cat==='outer'&&OUTER_DEF[r.id])r.def=Object.assign({},r.def,OUTER_DEF[r.id]);
   // the bottoms' first picks (rollout batch 3), only those with v2 art installed: the work trousers' knee patches a tan duck (their v2
   // patches are filled with a lit top edge; on today's dark #3a3a28 they read as a dark smudge)
