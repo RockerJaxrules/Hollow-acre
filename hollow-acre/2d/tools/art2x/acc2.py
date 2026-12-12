@@ -74,6 +74,34 @@ def ring(cx, cy, rx, ry, t=1.0):
     o = ell_mask(cx, cy, rx, ry); i = ell_mask(cx, cy, max(0.1, rx - t), max(0.1, ry - t))
     return o & ~i
 
+def bone(m, lit=4, base=3, shade=2):
+    """(batch 6 round 2) a chunky shape's steps with a SELECTIVE outline (STANDARD 4): its edge open to the bottom or the right the outline
+    (0), its edge open only to the top or the left the deep step (1), so it is not cut out against the light; inside, the top-left pixels
+    lit, the bottom-right shaded"""
+    st = np.full(m.shape, -1, np.int8)
+    if not m.any(): return st
+    inner = ndi.binary_erosion(m, structure=K4); edge = m & ~inner
+    dark = edge & (~sh(m, 0, -1) | ~sh(m, -1, 0))   # (the pixel under it or right of it is outside)
+    st[edge] = 1; st[dark] = 0; st[inner] = base
+    top = inner & ~sh(inner, 0, 1); left = inner & ~sh(inner, 1, 0); bot = inner & ~sh(inner, 0, -1); right = inner & ~sh(inner, -1, 0)
+    st[inner & (bot | right)] = shade; st[inner & (top | left)] = lit
+    # where the shape is 1-2 px thin (a tine's end, a tip) there is no inside to light: its lit-side pixel takes the light step and a 1 px wide
+    # pixel the base, so a tip ends in bone, not in a dark spike
+    thin = edge & ~ndi.binary_dilation(inner, structure=K8)
+    lo = ~sh(m, 1, 0) | ~sh(m, 0, 1); ro = ~sh(m, -1, 0) | ~sh(m, 0, -1)
+    st[thin & lo & ~ro] = lit; st[thin & lo & ro] = base
+    return st
+
+def taper(pts, r0, r1):
+    """a tube along the polyline pts, its radius tapering from r0 at the first point to r1 at the last (a beam, a tine, a beak)"""
+    L = [0.0]
+    for a, b in zip(pts, pts[1:]): L.append(L[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+    m = np.zeros((H, W), bool)
+    for k, (a, b) in enumerate(zip(pts, pts[1:])):
+        ra, rb = r0 + (r1 - r0) * L[k] / L[-1], r0 + (r1 - r0) * L[k + 1] / L[-1]
+        m |= cap_mask(a, b, ra, rb)
+    return m
+
 def hline(x0, x1, y):
     m = np.zeros((H, W), bool); y = int(round(y))
     if 0 <= y < H: m[y, max(0, int(round(min(x0, x1)))):min(W, int(round(max(x0, x1))) + 1)] = True
@@ -148,11 +176,21 @@ def glasses_front(cv, G, kind):
     """facing S: two lenses round the eyes (the eyes' own anchors), a bridge, the temples to the head's edge"""
     (lx, ly), (rx_, ry_) = G.eyes[0], G.eyes[1]; cy = (ly + ry_) / 2.0
     if kind == 'monocle':   # the wearer's right eye: the screen's left facing S
-        ex, ey = lx, ly
-        cv.put(ring(ex, ey, 4.4, 4.0), 'metal', 3, Z_FACE); cv.put(ring(ex, ey, 4.4, 4.0) & (PY < ey - 1.5) & (PX < ex + 1), 'metal', 4, Z_FACE + 0.1)
-        ch = line((ex - 2.6, ey + 3.4), (ex - 4.2, ey + 8.0)) | line((ex - 4.2, ey + 8.0), (ex - 4.8, G.bot + 3.0))   # the chain to the collar
-        cv.put(ch & ~ring(ex, ey, 4.4, 4.0), 'metal', 2, Z_FACE - 0.1)
-        g = np.zeros((H, W), bool); g[int(ey - 2), int(ex - 2)] = g[int(ey - 1), int(ex - 2)] = True; cv.put(g, 'lens', 5, Z_FACE + 0.2); return
+        # (round 2, the critic's 5: a 1 px ring vanished into the skin by moonlight, 0.003) a 2 px rim: a dark outer ring (the metal's outline
+        # step, the night edge all round) and a gold inner ring lit along its top-left arc, shaded bottom-right; the glass a pale crescent on its
+        # upper left with a 3 px diagonal glint (the eye shows through the rest); the chain from the rim's outer foot down to the collar
+        ex, ey = lx, ly + 0.2; RX, RY = 4.9, 4.5
+        outer = ring(ex, ey, RX, RY); inner = ring(ex, ey, RX - 1.0, RY - 1.0)
+        st = np.where(inner, 3, -1).astype(np.int8); st[inner & (PY < ey - 0.8) & (PX < ex + 1.2)] = 4; st[inner & (PY > ey + 1.0) & (PX > ex - 0.8)] = 2
+        st[outer] = 0; cv.put(st, 'metal', None, Z_FACE + 0.1)
+        glass = ell_mask(ex, ey, RX - 2.0, RY - 2.0)
+        cres = glass & ~ell_mask(ex + 1.2, ey + 1.2, RX - 2.0, RY - 2.0)   # (the lit crescent of the glass, upper left)
+        cv.put(cres, 'lens', 4, Z_FACE + 0.15)
+        g = np.zeros((H, W), bool)
+        for k in range(3): g[int(round(ey - 2.0 + k)), int(round(ex - 1.0 - k))] = True
+        cv.put(g & glass, 'lens', 5, Z_FACE + 0.2)
+        ch = line((ex - 3.4, ey + 3.8), (ex - 4.6, ey + 8.0)) | line((ex - 4.6, ey + 8.0), (ex - 5.0, G.bot + 3.0))   # the chain to the collar
+        cv.put(ch & ~ell_mask(ex, ey, RX, RY), 'metal', 1, Z_FACE - 0.1); return
     P = dict(round=(4.4, 4.0, 1.0), square=(4.6, 3.6, 1.0), shades=(4.6, 3.8, 1.0), cateye=(4.6, 3.6, 1.0), owl=(5.2, 4.8, 2.0),
              goggles=(5.0, 4.6, 2.0), welding=(4.6, 4.2, 1.0), thickframe=(4.8, 3.8, 2.0), mirror=(4.8, 3.8, 1.0))[kind]
     rxx, ryy, t = P
@@ -160,11 +198,14 @@ def glasses_front(cv, G, kind):
         if kind in ('square', 'thickframe', 'shades', 'mirror'):
             o = poly_mask([(ex - rxx, ey - ryy), (ex + rxx, ey - ryy), (ex + rxx, ey + ryy - 0.6), (ex + rxx - 1.2, ey + ryy), (ex - rxx + 1.2, ey + ryy), (ex - rxx, ey + ryy - 0.6)])
             inn = poly_mask([(ex - rxx + t, ey - ryy + (2 if kind == 'thickframe' else t)), (ex + rxx - t, ey - ryy + (2 if kind == 'thickframe' else t)), (ex + rxx - t, ey + ryy - t), (ex - rxx + t, ey + ryy - t)])
-        elif kind == 'cateye':   # the outer top corners swept up and out
-            ox = sd * (rxx + 1.6)
-            o = poly_mask([(ex - sd * rxx, ey - ryy + 1.0), (ex + sd * 1.0, ey - ryy), (ex + ox, ey - ryy - 1.6), (ex + sd * rxx, ey + 0.4), (ex + sd * (rxx - 1.4), ey + ryy), (ex - sd * (rxx - 1.6), ey + ryy), (ex - sd * rxx, ey + 1.0)])
-            inn = ndi.binary_erosion(o, structure=K8)
-            inn &= ~((PY < ey - ryy + 2.0))   # (the top bar 2 px: the swept wing reads)
+        elif kind == 'cateye':   # (round 2, the critic's 5.5: "the square's twin at 1x") the outer top corner swept UP and OUT into a
+            # pointed wing 3 px past the lens and 3 rows over its top; the top bar slants up toward it and is 2 px thick; the lens's bottom rounded
+            # and narrower, so the frame is a tilted almond, never a box
+            o = poly_mask([(ex - sd * (rxx - 0.2), ey - ryy + 1.6), (ex - sd * 1.0, ey - ryy + 0.6), (ex + sd * (rxx - 0.6), ey - ryy - 0.8),
+                           (ex + sd * (rxx + 3.0), ey - ryy - 3.0), (ex + sd * (rxx + 1.4), ey - 0.4), (ex + sd * (rxx - 0.8), ey + ryy - 0.8),
+                           (ex + sd * 0.6, ey + ryy + 0.2), (ex - sd * (rxx - 1.6), ey + ryy - 0.6), (ex - sd * rxx, ey + 0.6)])
+            inn = ell_mask(ex - sd * 0.2, ey + 0.4, rxx - 1.1, ryy - 1.0) & o
+            inn &= ~sh(o & ~ndi.binary_erosion(o, structure=K4), 0, 1)   # (the top bar 2 px)
         else:
             o = ell_mask(ex, ey, rxx, ryy); inn = ell_mask(ex, ey, rxx - t, ryy - t)
         rim = o & ~inn
@@ -211,8 +252,12 @@ def glasses_side(cv, G, kind):
     eb = G.ear_box(); ear_x = (eb[0] if sg < 0 else eb[1]) if eb else G.back(ey); ear_y = (eb[2] + 1) if eb else ey
     if kind == 'monocle':   # the monocle is on the wearer's right eye: the camera sees it facing E (the right side)
         if G.fac != 'E': return
-        cx = ex + sg * 1.6; cv.put(ring(cx, ey, 1.8, 4.0), 'metal', 3, Z_FACE); g = np.zeros((H, W), bool); g[int(ey - 2), int(round(cx))] = True; cv.put(g, 'lens', 5, Z_FACE + 0.1)
-        cv.put(line((cx - sg * 0.6, ey + 3.6), (cx - sg * 2.4, G.bot + 3.0)), 'metal', 2, Z_FACE - 0.1); return
+        # (round 2) edge on: a 3 px wide oval, its outer ring the dark outline step, the gold inside it lit at the top, a glint on the glass
+        cx = ex + sg * 1.6; o = ell_mask(cx, ey, 1.9, 4.6); inn = ndi.binary_erosion(o, structure=K4)
+        st = np.where(o, 0, -1).astype(np.int8); st[inn] = 3; st[inn & (PY < ey - 1.0)] = 4; st[inn & (PY > ey + 1.5)] = 2
+        cv.put(st, 'metal', None, Z_FACE + 0.1)
+        g = np.zeros((H, W), bool); g[int(ey - 2), int(round(cx))] = g[int(ey - 1), int(round(cx))] = True; cv.put(g & inn, 'lens', 5, Z_FACE + 0.2)
+        cv.put(line((cx - sg * 0.6, ey + 4.6), (cx - sg * 2.4, G.bot + 3.0)) & ~o, 'metal', 1, Z_FACE - 0.1); return
     w = dict(owl=2.4, goggles=2.6, thickframe=2.2, welding=2.0).get(kind, 1.8); hh = dict(owl=4.8, goggles=4.6, square=3.6, thickframe=3.8, cateye=3.6).get(kind, 4.0)
     cx = fx + sg * (w - 0.6)   # (the lens stands just in front of the face's edge at the eye row)
     o = ell_mask(cx, ey, w, hh) if kind not in ('square', 'thickframe', 'shades', 'mirror') else poly_mask([(cx - w, ey - hh), (cx + w, ey - hh), (cx + w, ey + hh - 0.6), (cx - w, ey + hh - 0.6)])
@@ -225,8 +270,10 @@ def glasses_side(cv, G, kind):
     cv.put(st, 'metal' if kind == 'welding' else 'frame', None, Z_FACE + 0.1)
     if kind not in ('shades', 'mirror', 'welding'):
         g = np.zeros((H, W), bool); g[int(round(ey - hh * 0.4)), int(round(cx))] = True; cv.put(g & inn, 'lens', 5, Z_FACE + 0.2)
-    if kind == 'cateye':   # the wing swept up at the lens's back top
-        cv.put(line((cx - sg * w, ey - hh + 0.5), (cx - sg * (w + 1.4), ey - hh - 1.0)), 'frame', 3, Z_FACE + 0.1)
+    if kind == 'cateye':   # (round 2) the wing swept up and back at the lens's back top: a filled point 3 rows over the lens, lit on top
+        wg = poly_mask([(cx - sg * (w - 0.4), ey - hh + 0.2), (cx - sg * (w + 2.8), ey - hh - 2.6), (cx - sg * (w + 1.0), ey - hh + 2.0)]) & ~inn
+        stw = np.where(wg, 3, -1).astype(np.int8); stw[wg & ~sh(wg, 0, 1)] = 4; stw[wg & ~sh(wg, 0, -1)] = 1
+        cv.put(stw, 'frame', None, Z_FACE + 0.1)
     yt = ey - (1.0 if kind != 'goggles' else 0.0)
     xs = cx - sg * w; tm = hline(xs, ear_x, yt)
     if kind == 'goggles':   # the strap round to the back of the head, 2 rows
@@ -333,12 +380,19 @@ def earrings(G):
 def hoops(G):
     """a metal hoop hanging from each earlobe the camera sees: a 1 px ring, its top-left arc lit, a glint"""
     cv = Canvas()
+    # (round 2, the critic's 5.5: "boxy", and 0.019 from the skin by moonlight) a ROUND hoop, 7 px across, hung from the lobe: the gold ring 1 px,
+    # lit along its top-left arc with a glint, shaded bottom-right, and a dark edge (the metal's outline step) hugging its outer side from the
+    # left round the bottom to the right (by moonlight gold sits on the skin's own value; only a dark step parts them). Its top, where it goes
+    # through the lobe, has no dark edge
     for (x0, x1, y0, y1), sd in near_ears(G):
         cx = (x0 + x1 + 1) / 2.0 if not G.side else (x0 + 1.5 if G.sg < 0 else x1 - 0.5)
-        r = ring(cx, y1 + 2.6, 2.0, 2.8); st = np.where(r, 3, -1).astype(np.int8)
-        st[r & (PY < y1 + 2.4) & (PX < cx + 0.5)] = 4; st[r & (PY > y1 + 3.4) & (PX > cx - 0.5)] = 2
-        g = r & (PY < y1 + 2.0) & (PX < cx) & (PX > cx - 1.6)
-        if g.any(): ys, xs = np.nonzero(g); st[ys[0], xs[0]] = 5
+        cy = y1 + 3.6; R = 3.1
+        r = ring(cx, cy, R, R); st = np.where(r, 3, -1).astype(np.int8)
+        st[r & (PY < cy - 0.6) & (PX < cx + 0.6)] = 4; st[r & (PY > cy + 0.6) & (PX > cx - 0.6)] = 2
+        g = r & (PY < cy - 1.0) & (PX < cx - 0.4)
+        if g.any(): ys, xs = np.nonzero(g); k = int(np.argmin(ys + xs)); st[ys[k], xs[k]] = 5
+        edge = ring(cx, cy, R + 1.0, R + 1.0) & ~ell_mask(cx, cy, R, R) & (PY > cy - 1.6)
+        st[edge] = 0
         cv.put(st, 'metal', None, Z_EAR)
     return cv
 
@@ -378,12 +432,24 @@ def flower(G):
         if (G.fac in LEFT and sd == LEFT[G.fac]) or (G.fac == 'W'): eb = (x0, x1, y0, y1)
     if eb is None:
         return cv
-    fx = (eb[0] + eb[1] + 1) / 2.0 + (0 if G.side else LEFT.get(G.fac, 0) * 0.5); fy = eb[2] - 1.0
-    pet = np.zeros((H, W), bool)
+    # (round 2, the critic's 5.5: the petals did not read facing S) a bigger bloom, 9 px across, turned to the camera: five round petals, the
+    # notch between each two cut into the outline and a deep line from it toward the middle, so each petal is its own lobe; each petal lit on
+    # its top-left; a 2x2 pale heart (the highlight) ringed by the deep step
+    fx = (eb[0] + eb[1] + 1) / 2.0 + (0 if G.side else LEFT.get(G.fac, 0) * 1.0); fy = eb[2] - 2.0
+    if G.side: fx += -G.sg * 0.5
+    pet = np.zeros((H, W), bool); RP, DP = 1.9, 2.7
     for k in range(5):
-        a = -math.pi / 2 + k * 2 * math.pi / 5; pet |= ell_mask(fx + 2.0 * math.cos(a), fy + 2.0 * math.sin(a), 1.6, 1.6)
-    cv.put(solid(pet, base=3), 'acc', None, Z_HEAD)
-    c = np.zeros((H, W), bool); c[int(fy), int(fx)] = True; cv.put(c, 'acc', 5, Z_HEAD + 0.1)
+        a = -math.pi / 2 + k * 2 * math.pi / 5; pet |= ell_mask(fx + DP * math.cos(a), fy + DP * math.sin(a), RP, RP)
+    pet |= ell_mask(fx, fy, 2.2, 2.2)
+    st = bone(pet)
+    for k in range(5):   # the notches: a deep line from between two petals toward the heart
+        a = -math.pi / 2 + (k + 0.5) * 2 * math.pi / 5
+        nl = line((fx + 1.6 * math.cos(a), fy + 1.6 * math.sin(a)), (fx + 3.6 * math.cos(a), fy + 3.6 * math.sin(a))) & pet
+        st[nl & (st > 0)] = 1
+    hx, hy = int(round(fx - 0.5)), int(round(fy - 0.5)); hm = np.zeros((H, W), bool); hm[hy:hy + 2, hx:hx + 2] = True
+    st[ndi.binary_dilation(hm, structure=K8) & pet & ~hm] = np.minimum(st[ndi.binary_dilation(hm, structure=K8) & pet & ~hm], 2)
+    st[hm] = 5
+    cv.put(st, 'acc', None, Z_HEAD)
     return cv
 
 def arc_band(G, depth=3, inset=2, grow=3):
@@ -403,12 +469,35 @@ def arc_band(G, depth=3, inset=2, grow=3):
         m = ndi.binary_dilation(ln, structure=np.ones((1, depth), bool)) & env
     return m
 
+HB_INSET = {'S': 2, 'N': 1}   # (round 2) rows the band lies under the skull's top: front on a little behind the hairline, from behind near the top
+def skull_band(G, depth=3, inset=2):
+    """(round 2) a band lying ON the head, following the skull: front and back the skull's own outline moved `inset` rows down at the crown
+    (its sides stay the skull's sides), `depth` px thick, from the crown down to the ears' top; side on a meridian from the skull's top a
+    little in front of the crown's middle down to the top of the ear, inside the skull. It never stands past the skull, so on every hair
+    (1-7 px thick over the skull, 0 the buzz) it lies on the hair, and a hair's 1 px follow-through drop leaves no gap over it"""
+    sk = G.head; eb = G.ear_box(); ytop = (eb[2] if eb else G.ey) + 0.5
+    if not G.side:
+        M = sk & sh(sk, 0, inset)
+        m = M & ~ndi.binary_erosion(M, structure=K8, iterations=depth) & (PY < ytop)
+    else:
+        xt = G.cx + G.sg * 1.0; ex = ((eb[0] + eb[1]) / 2.0 - G.sg * 0.5) if eb else G.cx - G.sg * 3.0
+        ln = line((xt, G.top + 1.0), (ex, ytop))
+        m = ndi.binary_dilation(ln, structure=np.ones((1, depth), bool)) & ndi.binary_erosion(sk, structure=K4) & (PY < ytop)
+    return m
+
 def headband(G):
-    """a cloth band over the crown from ear to ear, a little behind the hairline, lit along its top"""
-    cv = Canvas(); m = arc_band(G, depth=3, inset=3)
-    st = np.where(m, 3, -1).astype(np.int8); st[m & ~sh(m, 0, 1)] = 4; cv.put(st, 'acc', None, Z_HEAD)
-    edge = m & ~ndi.binary_erosion(m, structure=K8) & ~sh(m, 0, -1)   # (its lower edge the outline: it lies on the hair)
-    cv.put(edge, 'acc', 0, Z_HEAD + 0.05); return cv
+    """a cloth band over the crown from ear to ear, a little behind the hairline: (round 2, the critic's 5: a halo standing 1 px over her crown
+    and past the head's sides) it lies on the skull's own outline, never past it: a lit top row (the light step), the base, its lower edge the
+    outline where it lies on the hair"""
+    cv = Canvas(); m = skull_band(G, depth=3, inset=HB_INSET.get(G.fac, 2))
+    st = np.where(m, 3, -1).astype(np.int8)
+    if not G.side:
+        st[m & ~sh(m, 0, 1)] = 4; st[m & ~sh(m, 0, -1)] = 0   # (the lit top, the dark foot)
+        st[m & ~sh(m, 1, 0) & (PX < G.cx) & (st == 3)] = 4; st[m & ~sh(m, -1, 0) & (PX > G.cx)] = 0   # (down the sides: the left edge lit, the right dark)
+    else:
+        st[m & ~sh(m, 1, 0)] = 4; st[m & ~sh(m, -1, 0)] = 0   # (its left edge lit, its right edge dark: one light from the top left)
+        st[m & ~sh(m, 0, 1)] = 4
+    cv.put(st, 'acc', None, Z_HEAD); return cv
 
 def crown_line(G, drop=6.0):
     """a ring worn round the head over the hair (a crown): front and back a gentle arch across the hair `drop` rows under its top, from one
@@ -445,65 +534,123 @@ def flowercrown(G):
     cv.put(line_, 'acc2', 2, Z_HEAD - 0.2)   # (the stems between them)
     return cv
 
+# (round 2, the critic's 4, blocking: "insect antennae") deer antlers: each a bone beam 4 px wide at the burr tapering to 2 at the tip, lit along
+# its top-left with a selective outline (the deep step where the light meets it, the outline under and right), a burr (a knobbly ring a step
+# darker) where it meets the hair, and two tines rising off the beam's top and curving back. Front on and from behind the beams leave the
+# skull's top sides and sweep OUT and up, so the tools raised over the crown pass between them 2+ px clear (CLEAR_TOOLS measures it: the axe's
+# and the pick's heads lie over the crown from cx-12 to cx+13 at the wind-ups; facing S the rod's tip and facing N the rod's butt lie past
+# cx+-25, so the antler lies between 16.5 and 22 px off the middle over the crown); side on they rise from the crown and sweep back, the far one behind it, three px further back. In (out, up) units from the burr's
+# place: x = cx + side * out, y = skull top - up
+ANT_BEAM = [(12.4, -3.2), (16.2, -1.4), (19.8, 2.6), (21.4, 8.0), (21.7, 13.4), (21.5, 18.6)]   # front on: the beam, out and up from the skull's top side
+ANT_TINES = [[(19.4, 2.6), (17.9, 7.6), (18.0, 11.6)], [(21.4, 13.0), (19.6, 15.8), (18.8, 18.2)]]   # (above the burr's rows nothing nearer the middle than 16.5: the pick's bar, S2 and N2-3)
+ANT_SIDE_BEAM = [(1.0, -1.6), (-0.4, 3.4), (-3.2, 7.8), (-6.6, 11.4), (-8.0, 15.2)]   # side on: (forward, up) from the crown's middle
+ANT_SIDE_TINES = [[(-0.6, 3.0), (1.2, 7.6), (0.4, 10.6)], [(-3.4, 8.0), (-2.2, 12.4), (-3.2, 15.0)]]
 def antlers(G):
-    """two antlers rising from the top of the head: a beam up and out, two tines; side on the near one whole and the far one behind it"""
-    cv = Canvas()
-    def antler(bx, by, sd, z, dark=False):
-        m = cap_mask((bx, by), (bx + sd * 2.6, by - 6.0), 1.7, 1.3) | cap_mask((bx + sd * 2.6, by - 6.0), (bx + sd * 3.6, by - 11.5), 1.3, 0.9)
-        m |= cap_mask((bx + sd * 2.0, by - 4.0), (bx + sd * 5.8, by - 6.8), 1.0, 0.7) | cap_mask((bx + sd * 3.0, by - 7.6), (bx + sd * 1.2, by - 11.0), 1.0, 0.7)
-        cv.put(solid(m, base=2 if dark else 3, outline=True, lit=3 if dark else 4, shade=1 if dark else 2), 'acc', None, z)
+    """two antlers rising from the top of the head (see ANT_BEAM)"""
+    cv = Canvas(); top = G.top
+    def antler(P, xy, z, dark=False):
+        beam = taper([xy(*p) for p in P[0]], 2.4, 0.95)
+        tines = np.zeros((H, W), bool)
+        for t in P[1]: tines |= taper([xy(*p) for p in t], 1.25, 0.7)
+        m = beam | tines
+        st = bone(m, lit=3 if dark else 4, base=2 if dark else 3, shade=1 if dark else 2)
+        bx, by = xy(*P[0][0]); burr = ell_mask(bx, by - 0.4, 2.7, 1.8)
+        for k in (-1.6, 0.0, 1.6): burr |= ell_mask(bx + k, by - 1.6, 0.7, 0.7)   # (its knobs along the top)
+        sb = bone(burr, lit=3, base=2, shade=1)
+        st[burr] = sb[burr]
+        cv.put(st, 'acc', None, z)
     if not G.side:
-        for sd in (-1, 1): bx = G.cx + sd * 6.5; antler(bx, hair_top(G, bx) + 2.0, sd, Z_HEAD)
+        for sd in (-1, 1): antler((ANT_BEAM, ANT_TINES), lambda o, u, sd=sd: (G.cx + sd * o, top - u), Z_HEAD)
     else:
-        bx = G.cx - G.sg * 0.5; by = hair_top(G, bx) + 2.0
-        antler(bx + G.sg * 2.0, by, -G.sg * 0.6, Z_FAR, dark=True); cv.clear(G.env(3) & (cv.z <= Z_FAR))   # (the far one: only what stands past the hair)
-        antler(bx, by, G.sg * 0.8, Z_HEAD)
+        f = lambda o, u, back=0.0: (G.cx + G.sg * (o - back), top - u)
+        antler((ANT_SIDE_BEAM, ANT_SIDE_TINES), lambda o, u: (f(o, u, 1.0)[0], f(o, u)[1] - 2.0), Z_FAR, dark=True); cv.clear(G.env(2) & (cv.z <= Z_FAR))   # (the far one: only what stands past the hair)
+        antler((ANT_SIDE_BEAM, ANT_SIDE_TINES), f, Z_HEAD)
     return cv
 
+def face_plate(G, y0, back=None):
+    """(round 2) the plate a mask lays over the face: front on the head from row y0 down, one px inside the head's outline at the sides (the
+    outline stays the head's), its top following the brow; side on from the face's front edge back to `back` px in front of the ear"""
+    m = G.head & (PY >= y0) & ndi.binary_erosion(G.head, structure=K4)
+    if G.side:
+        eb = G.ear_box(); ex0 = (eb[0] if G.sg < 0 else eb[1]) if eb else G.cx
+        lim = ex0 + G.sg * (back if back is not None else 1.0)
+        m &= (PX * G.sg >= lim * G.sg)
+        # its back edge an arc (the cheek's curve: furthest back at the cheekbone, coming forward to the temple and the chin), so it reads as a
+        # mask wrapped round the face's side, never a box on it
+        fx = G.front(G.ey); ry = max(6.0, (G.bot - y0) / 2.0 + 1.0)
+        m &= ell_mask(fx, y0 + ry - 0.5, abs(fx - lim) + 0.6, ry + 1.5)
+    return m
+
+def rim_steps(m, skin_side, base=3, lit=4, shade=2, rim=0):
+    """a plate's steps: lit top-left, shaded bottom-right, and its edge where it meets the face (skin_side: the pixels outside it that are
+    face) in the outline step: by moonlight a pale or mid plate sits on the skin's value, and this dark rim parts them (the night rule)"""
+    st = solid(m, base=base, outline=False, lit=lit, shade=shade)
+    edge = m & ndi.binary_dilation(skin_side & ~m, structure=K4)
+    st[edge] = rim
+    return st
+
 def plaguemask(G):
-    """a leather plague mask: the face's plate from the brows to the chin, round glass eyepieces over the eyes (gem, rimmed in acc2), a long
-    beak over the nose and mouth (foreshortened front on; side on it reaches forward and curves down), a strap round the head (acc2)"""
+    """a leather plague mask: the face's plate from the brows to the chin, round glass eyepieces over the eyes (gem, rimmed in acc2), a beak over
+    the nose and mouth, a strap round the head (acc2). (round 2, the critic's 5.5: side on the beak was an 8 px stub where it should be longest,
+    front on it ran past the chin; night 0.069 side on) Side on the beak is the longest thing on the head: 12 px from the face, curving down to
+    its point, lit along its ridge, two nostril slits; front on it points at the camera, so it foreshortens to a short cone ending above the
+    chin, its tip lit (nearest the light and the eye) with a cast shadow under it. The plate's edge against the face is the outline step"""
     cv = Canvas()
     if G.fac == 'S':
         (lx, ly), (rx_, ry_) = G.eyes; cx = (lx + rx_) / 2.0; ey = (ly + ry_) / 2.0
-        plate = G.head & (PY >= ey - 5.0)
-        st = solid(plate, base=3, outline=False, lit=4, shade=2); st[plate & ~sh(plate, 0, 1)] = 1
+        plate = face_plate(G, ey - 5.0)
+        st = rim_steps(plate, G.head)
+        st[plate & ~sh(plate, 0, 1)] = 0   # (its top edge across the brow: the outline)
         cv.put(st, 'acc', None, Z_FACE)
         for ex, eyy in G.eyes:
             cv.put(ring(ex, eyy, 3.6, 3.4), 'acc2', 1, Z_FACE + 0.1)
             gl = ell_mask(ex, eyy, 2.6, 2.4); st = np.where(gl, 2, -1).astype(np.int8); st[gl & (PY < eyy) & (PX < ex)] = 4
             st[int(eyy - 1), int(ex - 1)] = 5; cv.put(st, 'gem', None, Z_FACE + 0.1)
-        beak = poly_mask([(cx - 4.2, ey + 0.6), (cx + 4.2, ey + 0.6), (cx + 1.4, G.bot + 5.0), (cx - 1.0, G.bot + 6.0)])
-        st = solid(beak, base=3); st[(st > 0) & (PX > cx + 0.5)] = 2; st[(st > 0) & (PX < cx - 1.5)] = 4   # (a cone lit on its left)
+        tip = G.mouth[1] + 1.5 if G.mouth else ey + 11.0
+        beak = poly_mask([(cx - 4.0, ey + 1.2), (cx + 4.0, ey + 1.2), (cx + 2.2, tip - 2.0), (cx + 0.8, tip), (cx - 0.8, tip), (cx - 2.2, tip - 2.0)])
+        st = bone(beak); st[(st >= 3) & (PX > cx + 0.6)] = 2; st[(st >= 2) & (PX < cx - 1.4) & (PY < tip - 2.5)] = 4
+        st[beak & (PY > tip - 2.2) & (PX < cx + 0.6) & (st > 1)] = 4   # (the tip, nearest the camera, lit)
+        for k in (-1, 1): st[int(round(ey + 3.0)), int(round(cx + k * 1.4 - 0.5))] = 1   # (the nostril slits)
         cv.put(st, 'acc', None, Z_FACE + 0.3)
-        cv.put(hline(G.span(ey - 5)[0], G.span(ey - 5)[1], ey - 5.0) | hline(G.span(ey - 4)[0], G.span(ey - 4)[1], ey - 4.0), 'acc2', 2, Z_FACE + 0.05)
+        shd = sh(beak, 1, 2) & ~beak & plate; cv.put(shd & (PY > ey + 3.0), 'acc', 1, Z_FACE + 0.2)   # (its cast shadow on the plate, down and right)
+        y5 = ey - 5.0; cv.put(hline(G.span(y5)[0], G.span(y5)[1], y5 - 1.0) | hline(G.span(y5 - 1)[0], G.span(y5 - 1)[1], y5 - 2.0), 'acc2', 2, Z_FACE + 0.05)
     elif G.side:
         (ex, ey) = G.eyes[0]; sg = G.sg; fx = G.front(ey)
-        plate = G.head & (PY >= ey - 5.0) & (PX * sg > (G.cx - sg * 2.0) * sg)
-        cv.put(solid(plate, base=3, outline=False, lit=4, shade=2), 'acc', None, Z_FACE)
+        plate = face_plate(G, ey - 5.0, back=1.5)
+        st = rim_steps(plate, G.head); st[plate & ~sh(plate, 0, 1)] = 0
+        cv.put(st, 'acc', None, Z_FACE)
         cv.put(ring(ex - sg * 0.6, ey, 2.4, 3.2), 'acc2', 1, Z_FACE + 0.1)
-        gl = ell_mask(ex - sg * 0.6, ey, 1.4, 2.2); cv.put(np.where(gl, 3, -1).astype(np.int8), 'gem', None, Z_FACE + 0.1)
-        bfx = G.front(ey + 3.0)
-        beak = poly_mask([(bfx - sg * 1.0, ey + 1.0), (bfx + sg * 4.4, ey + 4.6), (bfx + sg * 5.0, ey + 8.6), (bfx + sg * 2.4, ey + 8.0), (bfx - sg * 1.0, ey + 10.0)])
-        cv.put(solid(beak, base=3), 'acc', None, Z_FACE + 0.3)
-        cv.put(line((ex - sg * 3.0, ey - 4.0), (G.back(ey - 2.0), ey - 2.0)), 'acc2', 2, Z_FACE + 0.05)
+        gl = ell_mask(ex - sg * 0.6, ey, 1.4, 2.2); stg = np.where(gl, 3, -1).astype(np.int8); stg[gl & (PY < ey - 0.5)] = 4; cv.put(stg, 'gem', None, Z_FACE + 0.1)
+        bfx = G.front(ey + 2.0)
+        X = lambda f: bfx + sg * f
+        beak = taper([(X(-1.0), ey + 4.6), (X(3.0), ey + 4.8), (X(7.0), ey + 5.8), (X(10.0), ey + 7.6), (X(12.0), ey + 10.0)], 3.4, 0.7)
+        beak &= ~(PY < ey + 1.0)
+        st = bone(beak)
+        st[beak & ~sh(beak, 0, 1)] = 1; st[sh(beak & ~sh(beak, 0, 1), 0, 1) & beak & (st >= 2)] = 4   # (the ridge's lit row under its top edge)
+        for k in (2.0, 3.4): st[int(round(ey + 5.6)), int(round(X(k)))] = 1   # (the nostril slits)
+        cv.put(st, 'acc', None, Z_FACE + 0.3)
+        cv.put(line((ex - sg * 3.0, ey - 5.0), (G.back(ey - 3.0), ey - 3.0)) | line((ex - sg * 3.0, ey - 4.0), (G.back(ey - 2.0), ey - 2.0)), 'acc2', 2, Z_FACE + 0.05)
     else:
         y = G.ey - 3.0; env = G.env(3); xs = np.nonzero(env[int(y)])[0]
         if len(xs): cv.put(hline(xs.min(), xs.max(), y) | hline(xs.min(), xs.max(), y + 1), 'acc2', 2, Z_FACE)
     return cv
 
 def porcelain(G):
-    """a porcelain mask over the face: a pale plate from the brows to the chin with almond eye holes (the eyes show), painted lips and a
-    tear under the wearer's left eye (acc2); side on its profile over the face's front and a ribbon to the back; from behind the ribbon"""
+    """a porcelain mask over the face: a pale plate from the brows to the chin with almond eye holes (the eyes show), painted lips and a tear
+    under the wearer's left eye (acc2); from behind the ribbon. (round 2, the critic's 5: it read as pale skin at 1x, night 0.027; side on a
+    strip at the front) A cooler white plate with a dark rim (the outline step) wherever it meets the face, the eye holes shadowed (a deep
+    ring, its upper lid a row thicker: the plate stands off the face); side on it WRAPS the face's side, from the profile back across the cheek
+    to just before the ear, its back edge the rim, the ribbon from there round the head"""
     cv = Canvas()
     if G.fac == 'S':
         (lx, ly), (rx_, ry_) = G.eyes; cx = (lx + rx_) / 2.0; ey = (ly + ry_) / 2.0
-        plate = G.head & (PY >= ey - 6.0) & ~ndi.binary_erosion(~G.head, structure=K4, iterations=0)
-        plate &= ndi.binary_erosion(G.head, structure=K4, iterations=1)
+        plate = face_plate(G, ey - 6.0)
         holes = np.zeros((H, W), bool)
         for ex, eyy in G.eyes: holes |= ell_mask(ex, eyy, 3.4, 2.4)
-        st = solid(plate, base=3, outline=False, lit=4, shade=2); st[plate & ~sh(plate, 0, 1)] = 1; st[holes] = -1
-        st[ndi.binary_dilation(holes, structure=K4) & plate & ~holes] = 1
+        plate &= ~holes
+        st = rim_steps(plate, G.head | holes); st[plate & ~sh(plate, 0, 1)] = 0
+        lid = plate & ndi.binary_dilation(holes, structure=K4) & ~(st == 0)
+        st[lid] = 1; st[plate & sh(holes & ~sh(holes, 0, 1), 0, -1) & ~holes] = 1   # (the shadowed rims; the upper lid a row thicker)
         cv.put(st, 'acc', None, Z_FACE)
         mo = G.mouth or (cx, ey + 10.0); lips = hline(mo[0] - 1.5, mo[0] + 1.5, mo[1]) | hline(mo[0] - 0.5, mo[0] + 0.5, mo[1] + 1)
         cv.put(lips, 'acc2', 3, Z_FACE + 0.1)
@@ -511,11 +658,14 @@ def porcelain(G):
         cv.put(tear, 'acc2', 3, Z_FACE + 0.1)
     elif G.side:
         (ex, ey) = G.eyes[0]; sg = G.sg
-        plate = G.head & (PY >= ey - 6.0) & (PX * sg > (ex - sg * 4.0) * sg)
-        hole = ell_mask(ex, ey, 1.6, 2.2)
-        st = solid(plate, base=3, outline=False, lit=4, shade=2); st[hole] = -1; st[ndi.binary_dilation(hole, structure=K4) & plate & ~hole] = 1
+        plate = face_plate(G, ey - 6.0, back=1.0)
+        hole = ell_mask(ex, ey, 1.8, 2.3); plate &= ~hole
+        st = rim_steps(plate, G.head | hole); st[plate & ~sh(plate, 0, 1)] = 0
+        st[plate & ndi.binary_dilation(hole, structure=K4) & (st != 0)] = 1
         cv.put(st, 'acc', None, Z_FACE)
-        cv.put(line((ex - sg * 4.0, ey - 3.0), (G.back(ey - 2.0), ey - 2.0)), 'acc2', 2, Z_FACE)
+        if G.mouth: cv.put(hline(G.mouth[0] - sg * 0.5, G.mouth[0] + sg * 1.0, G.mouth[1]) & plate, 'acc2', 3, Z_FACE + 0.1)
+        eb = G.ear_box(); bx = ((eb[0] if sg < 0 else eb[1]) + sg * 1.0) if eb else G.cx   # (the plate's back edge, in front of the ear)
+        cv.put(line((bx, ey - 3.0), (G.back(ey - 2.0), ey - 2.0)), 'acc2', 2, Z_FACE)
     else:
         y = G.ey - 2.0; env = G.env(3); xs = np.nonzero(env[int(y)])[0]
         if len(xs): cv.put(hline(xs.min(), xs.max(), y), 'acc2', 2, Z_FACE); cv.put(ell_mask(G.cx, y + 0.5, 1.6, 1.4), 'acc2', 3, Z_FACE + 0.1)
@@ -597,6 +747,13 @@ def paste(pid, sp, F, near_only=True):
         out[yy, xx] = 0
     return out
 
+def paste_old(pid, sp, F):
+    """(the can-fail's reference) the piece pasted the old way: hair2v's own paste with its whole-sprite clean-up (clean='whole'; its default is
+    now the clean-up beside the cut, hats commit 1d85a1dd), cut by depth as acc2.paste cuts"""
+    if PIECES[pid]['face'] and F.fac == 'S':
+        fx, fy = HV.face_shift(F); sp = dict(sp, off=(sp['off'][0] - fx, sp['off'][1] - fy))
+    return HV.paste(sp, F, F.zk, None, cut=True, clean='whole')
+
 def layers(pid, body):
     """{(clip, facing, i): layer (FH x W)} for every frame"""
     setup(); ref = HV.pitch_ref(body); out = {}
@@ -637,7 +794,7 @@ DEF = {'round': {'frame': '#403a46', 'lens': '#c4d4e0'}, 'square': {'frame': '#4
        'thickframe': {'frame': '#1e1c22', 'lens': '#8a9aa4'}, 'mirror': {'frame': '#26262a', 'lens': '#5a5e66'}, 'blindfold': {'frame': '#3a3438'},
        'earrings': {'acc': '#e6be46'}, 'hoops': {'metal': '#c8a84a'}, 'bow': {'acc': '#c83a5a'}, 'flower': {'acc': '#e86a8a'}, 'headband': {'acc': '#3a5a8a'},
        'flowercrown': {'acc': '#e07a90', 'acc2': '#4a7a3a', 'gem': '#f0d060'}, 'antlers': {'acc': '#c8b89a'},
-       'plaguemask': {'acc': '#a87e54', 'acc2': '#2a2018', 'gem': '#8ab0b0'}, 'porcelain': {'acc': '#cdc3a6', 'acc2': '#5a2a2a'}, 'clothmask': {'acc': '#5e6e7e'}}
+       'plaguemask': {'acc': '#a87e54', 'acc2': '#2a2018', 'gem': '#8ab0b0'}, 'porcelain': {'acc': '#d6dad8', 'acc2': '#7a2a32'}, 'clothmask': {'acc': '#5e6e7e'}}
 
 def recolour(a, cols):
     """a layer in its first picks, as the game maps each slot's keys step for step onto the colour's v2 ramp"""
@@ -763,6 +920,51 @@ def is_trim(pid):
             if ndi.binary_erosion(C.in_set(layer_of(pid, b, 'idle', fac, 0), fills), structure=np.ones((3, 3), bool)).any(): return False
     return True
 
+CLEAR_PIECES = ('antlers',)   # (round 2) the pieces that stand off the head where a raised tool passes
+CLEAR_GAP = 2
+def check_clear(pid, body, layer=None):
+    """(round 2, the antlers: "2 px clear of the axe wind-up") every tool clip, frame and facing: the piece's pixels against the tool's opaque
+    pixels (its back and front parts as the game stacks them; the smear is translucent and left out), the empty pixels between them (the
+    chessboard distance less 1). Returns (frames, [(frame, gap)] under CLEAR_GAP)"""
+    import clothes2 as C
+    n = 0; bad = []
+    for c in pl2x.GROUPS:
+        if c == 'move': continue
+        for cl in pl2x.GROUPS[c]:
+            for fac in FACINGS:
+                for i in range(pl2x.CLIPS[cl]['n']):
+                    L = (layer or layer_of)(pid, body, cl, fac, i); a = L[..., 3] > 0
+                    if not a.any(): continue
+                    rb = C.base_of(body, cl, fac, i); t = np.zeros((FH, W), bool)
+                    for part in ('back', 'front'):
+                        p = np.asarray(rb[part]); t |= p[:FH, pl2x.TOX:pl2x.TOX + W, 3] == 255
+                    n += 1
+                    if not t.any(): continue
+                    d = ndi.distance_transform_cdt(~t, metric='chessboard')
+                    g = int(d[a].min()) - 1
+                    if g < CLEAR_GAP: bad.append((f'{cl} {fac}{i}', g))
+    return n, bad
+
+ON_HAIR = ('headband',)   # (round 2) the pieces that lie ON the hair
+def check_on_hair(pid, body):
+    """(round 2, the headband: "a halo") the piece's pixels standing past the figure (no base and no hair pixel under them), over every installed
+    hair style, idle S W N E and the scare (hurt S2, where the hair's follow-through drops it a pixel). Returns (styles, [(style, frame, px)])"""
+    import glob
+    base = np.array(Image.open(os.path.join(pl2x.HD, f'pl2_base_{body}.png')).convert('RGBA'))[..., 3] > 0
+    styles = sorted(os.path.basename(f)[9:-6] for f in glob.glob(os.path.join(pl2x.HD, f'pl2_hair_*_{body}.png')))
+    styles = [s for s in styles if '_' not in s]   # (the move group's sheets)
+    frames = [('idle', f, 0) for f in FACINGS] + [('hurt', 'S', 2)]
+    bad = []
+    for s in styles:
+        hair = np.array(Image.open(os.path.join(pl2x.HD, f'pl2_hair_{s}_{body}.png')).convert('RGBA'))[..., 3] > 0
+        for c, fac, i in frames:
+            r = (pl2x.CLIPS[c]['row'] + FACINGS.index(fac)) * FH; x = i * W
+            fig = base[r:r + FH, x:x + W] | hair[r:r + FH, x:x + W]
+            L = layer_of(pid, body, c, fac, i)[..., 3] > 0
+            k = int((L & ~fig).sum())
+            if k: bad.append((s, f'{c} {fac}{i}', k))
+    return len(styles), bad
+
 def report(pids):
     lines = []
     for pid in pids:
@@ -774,6 +976,14 @@ def report(pids):
             t, bs = check_speckle(pid, b); lines.append(('PASS' if not t else 'NOTE') + f' speckle {pid} {b}: {t} lone px (glints left out; hand-placed and pasted whole, so they cannot flicker: a NOTE) {bs[:3]}')
             if pid in SIDE:
                 tr = check_turn(pid, b); lines.append(('PASS' if all(x[2] for x in tr) else 'FAIL') + f' turned {pid} {b} (the wearer\'s {SIDE[pid]}): ' + '; '.join(f'{f} {w}' for f, w, _ in tr))
+            if pid in CLEAR_PIECES:
+                n, bc = check_clear(pid, b); worst = min([g for _, g in bc], default=None)
+                lines.append(('PASS' if n and not bc else 'FAIL') + f' tool-clear {pid} {b}: {n} tool frames (every tool clip, frame and facing), the tool\'s opaque px '
+                             f'{CLEAR_GAP}+ px clear of the piece; under it in {len(bc)} {bc[:4]}' + (f' (worst {worst})' if bc else ''))
+            if pid in ON_HAIR:
+                ns, bh = check_on_hair(pid, b)
+                lines.append(('PASS' if ns and not bh else 'FAIL') + f' on-hair {pid} {b}: {ns} hair styles x idle S W N E and hurt S2, no pixel of it past the head and '
+                             f'the hair (a halo); past it in {len(bh)} {bh[:4]}')
             nh = night_head(pid, b); badn = [f'{f} {g:.3f} edge {sh:.0%}' for f, g, sh in nh if g < 0.08 and sh < 0.6]
             trim = pid not in NIGHT_SMALL and is_trim(pid)
             lines.append(('PASS' if not badn else ('NOTE' if trim else 'FAIL')) + f' night {pid} {b}: {len(nh)} frames where it meets the skin (idle, walk 2, axe 2, sit; S W N E): '
@@ -781,16 +991,38 @@ def report(pids):
                          + (' (a trim, no part 3 px thick: a NOTE under the band rule)' if trim and badn else '') + (f' ({"; ".join(badn[:4])})' if badn else ''))
         print(pid, flush=True)
     # can-fails: a 1 px shift must measure; a piece moved to the wrong side must fail
+    for p_ in ('round', 'bow'): layer_of(p_, 'f', 'idle', 'S', 0)   # (the can-fails' pieces loaded, whatever the report covers)
     keep = dict(_LD[('round', 'f')]); k0 = ('walk', 'S', 2); _LD[('round', 'f')][k0] = np.roll(keep[k0], 1, axis=1)
     n, bad = check_anchor('round', 'f'); _LD[('round', 'f')] = keep
     lines.append(('PASS' if bad else 'FAIL') + f' anchor-can-fail: the round glasses shifted 1 px on the walk S2 measure {bad[:1]}')
-    # (round 1's 8 anchor FAILs) the monocle at the hurt's E2 pasted the old way, hair2v's clean-up over the whole sprite once a hand cuts it:
-    # its glint 19 px from the hand recoloured, which the anchor check must read
-    if ('monocle', 'f') in _LD:
-        keepm = dict(_LD[('monocle', 'f')]); km = ('hurt', 'E', 2); Fm = HV.frames('f')[km]
-        _LD[('monocle', 'f')][km] = paste('monocle', sprite('monocle', 'f', HV.pitch_ref('f')[('E', Fm.pitch)]), Fm, near_only=False)[:FH].copy()   # (the old whole-sprite clean-up, modelled here: hair2v's own is being fixed)
-        n, bad = check_anchor('monocle', 'f'); _LD[('monocle', 'f')] = keepm
-        lines.append(('PASS' if bad else 'FAIL') + f' paste-cleanup-can-fail: the monocle at the hurt E2 pasted with hair2v\'s whole-sprite clean-up reads off {bad[:1]}')
+    # (round 1's 8 anchor FAILs) a face piece at the scare pasted the old way, hair2v's clean-up over the whole sprite once a hand cuts it
+    # (clean='whole'): pixels away from the hand recoloured, which the anchor check must read. (Round 2: the redrawn monocle has no lone pixel
+    # for it to change, so the can-fail uses the installed cloth mask at the hurt S2, where it changes 4 px)
+    layer_of('clothmask', 'f', 'idle', 'S', 0)
+    keepm = dict(_LD[('clothmask', 'f')]); km = ('hurt', 'S', 2); Fm = HV.frames('f')[km]
+    _LD[('clothmask', 'f')][km] = paste_old('clothmask', sprite('clothmask', 'f', HV.pitch_ref('f')[('S', Fm.pitch)]), Fm)[:FH].copy()
+    n, bad = check_anchor('clothmask', 'f'); _LD[('clothmask', 'f')] = keepm
+    lines.append(('PASS' if bad else 'FAIL') + f' paste-cleanup-can-fail: the cloth mask at the hurt S2 pasted with hair2v\'s whole-sprite clean-up (clean=\'whole\') reads off {bad[:1]}')
+    if ('antlers', 'f') in _LD:   # (round 2) the clearance can-fail: round 1's antlers (beams 6.5 px off the middle) under the axe S2
+        F2 = HV.frames('f')[('axe', 'S', 2)]; sp1 = {'rgba': np.zeros((H, W, 4), np.uint8), 'z': np.full((H, W), -1e9, np.float32), 'kind': np.full((H, W), -1, np.int8)}
+        G2 = Geo(S.build('f', 'S', HV.pitch_ref('f')[('S', F2.pitch)].frame, 'base_f', None)); cv1 = Canvas()
+        for sd in (-1, 1):
+            bx = G2.cx + sd * 6.5; by = hair_top(G2, bx) + 2.0
+            m1 = cap_mask((bx, by), (bx + sd * 2.6, by - 6.0), 1.7, 1.3) | cap_mask((bx + sd * 2.6, by - 6.0), (bx + sd * 3.6, by - 11.5), 1.3, 0.9)
+            cv1.put(solid(m1), 'acc', None, Z_HEAD)
+        sp1 = dict(rgba=cv1.rgba, z=np.where(cv1.rgba[..., 3] > 0, cv1.z, -1e9).astype(np.float32), kind=np.where(cv1.rgba[..., 3] > 0, 0, -1).astype(np.int8), off=HV.off(G2.F, lag=False))
+        L1 = paste('antlers', sp1, F2)[:FH]
+        n1, b1 = check_clear('antlers', 'f', layer=lambda p, b, c, f, i: L1 if (c, f, i) == ('axe', 'S', 2) else np.zeros((FH, W, 4), np.uint8))
+        lines.append(('PASS' if b1 else 'FAIL') + f' tool-clear-can-fail: round 1\'s antler beams (6.5 px off the middle) at the axe S2 read under the gap {b1[:1]}')
+    if ('headband', 'f') in _LD:   # (round 2) the halo can-fail: round 1's band (the skull grown 3 px) must stand past the figure
+        keeph = dict(_LD[('headband', 'f')])
+        for fac in FACINGS:
+            Fh = HV.frames('f')[('idle', fac, 0)]; Gh = Geo(S.build('f', fac, HV.pitch_ref('f')[(fac, Fh.pitch)].frame, 'base_f', None))
+            cvh = Canvas(); mh = arc_band(Gh, depth=3, inset=3); cvh.put(mh, 'acc', 3, Z_HEAD)
+            sph = dict(rgba=cvh.rgba, z=np.where(cvh.rgba[..., 3] > 0, cvh.z, -1e9).astype(np.float32), kind=np.where(cvh.rgba[..., 3] > 0, 0, -1).astype(np.int8), off=HV.off(Gh.F, lag=False))
+            _LD[('headband', 'f')][('idle', fac, 0)] = paste('headband', sph, Fh)[:FH].copy()
+        ns, bh = check_on_hair('headband', 'f'); _LD[('headband', 'f')] = keeph
+        lines.append(('PASS' if bh else 'FAIL') + f' on-hair-can-fail: round 1\'s headband (on the skull grown 3 px) stands past the figure in {len(bh)} style frames {bh[:2]}')
     keepb = dict(_LD[('bow', 'f')]); kb = ('idle', 'S', 0); _LD[('bow', 'f')][kb] = keepb[kb][:, ::-1].copy()
     tr = check_turn('bow', 'f'); _LD[('bow', 'f')] = keepb
     lines.append(('PASS' if not all(x[2] for x in tr) else 'FAIL') + f' turned-can-fail: the bow mirrored to the wearer\'s right facing S reads {tr[0][1]}')

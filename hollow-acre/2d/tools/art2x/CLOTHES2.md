@@ -1,6 +1,7 @@
 # P1 clothes and accessories on player sheet v2 (CLOTHES2: pipeline notes, until merged into PIPELINE.md §10)
 
-Status, Dec 7: round 2 (s1) is built: judge/pl2_p1g_clothes_s1/ (local), 141 checks, all PASS; see "Round 2 (s1)" at the end.
+Status, Dec 12 (latest): batch 6 round 2 is built and sent (see "Batch 6 round 2"); batch 7 round 2 (patterns) and batch 8 are next.
+Earlier, Dec 7: round 2 (s1) is built: judge/pl2_p1g_clothes_s1/ (local), 141 checks, all PASS; see "Round 2 (s1)" at the end.
 Earlier, Dec 6 (late): the STYLE SAMPLE (s0) was built and sent to the critic: `clothes2.py`, the judge folder
 judge/pl2_p1g_clothes_s0/ (local). Its layers are staged in judge/_c2run/layers (local), NOT installed in spr/hd until the sample
 is approved. All 140 checks pass (judge/pl2_p1g_clothes_s0/check.txt). The plan and survey below still hold; "The style sample
@@ -1373,6 +1374,48 @@ flower, satchel, backpack.
   petals facing S. SATCHEL (5.5): the strap shows side on, crossing the near shoulder facing W. BACKPACK (5.5): facing S 3 px straps and the pack's
   top over the shoulders (LESSONS wardrobe accessories r1-r2); the olive merges with the green tee: a new first pick.
 - Batch-level: materials read (glass glints, lit metal rims, leather); features 2-3 px where the lessons ask.
+
+## Batch 6 round 2: the 10 pieces redrawn (Dec 12; judge/pl2_p1g_acc_r2/, local; not installed)
+
+The critic's notes (above) built in acc2.py (the eight head pieces) and clothes2.py (the satchel, the backpack). Round 1's judged caches are
+kept for old beside new: judge/_a2run/cache_acc_r1j and judge/_c2run/cache_nb_r1j. Sheets: scratchpad `c10/r2_judge.py` (live views:
+`c10/hv.py`, `c10/nb.py`). check_head.txt 63 PASS, 2 FAIL (the plague mask's in-frame, below), 12 NOTE; check_nb.txt 57 PASS, 0 FAIL.
+- New helpers in acc2: `bone` (a selective outline: the deep step where the light meets the shape, the outline under and right of it, bone at
+  a thin end), `taper` (a tube along a polyline with a tapering radius), `skull_band`, `face_plate` (a mask's plate; side on its back edge
+  is an arc along the cheek), `rim_steps` (the plate's edge against the face in the outline step: the night edge).
+- **Antlers**: deer antlers (`ANT_BEAM`, `ANT_TINES`, side on `ANT_SIDE_*`): a beam 4-5 px at the burr tapering to 2, lit top-left, a knobbly
+  burr a step darker, an inner tine and a forked top. New check `tool-clear` (`CLEAR_PIECES`, `CLEAR_GAP` 2): every tool clip, frame
+  and facing, the tool's opaque pixels 2+ px from the piece. It passes for the pick's wide head too. The axe's and the pick's heads lie
+  over the crown from cx-12 to cx+13, and the rods about 25 px out, so above the burr the antler lies 16.5-22 px off the middle.
+  Can-fail: round 1's beams at the axe S2.
+- **Headband**: on the skull's own outline (inset 2 rows front on, 1 from behind; side on a meridian inside the skull), never past it.
+  Every hair is 0-7 px over the skull. New check `on-hair` (`ON_HAIR`): over the 26 installed hairs, idle S W N E and the scare, no pixel
+  past the head and the hair. Can-fail: round 1's band.
+- **Monocle**: a 2 px rim (a dark outer ring, gold lit inside), a glass crescent and a 3 px glint; side on (E) a 3 px edge-on oval.
+- **Porcelain**: a cooler white `#d6dad8` (lips `#7a2a32`), the rim in the outline step, the eye holes ringed deep. Side on it wraps the
+  cheek to just before the ear.
+- **Plague mask**: side on a 12 px beak curving down (the longest thing on the head); front on a short cone ending above the chin, its tip
+  lit, its cast shadow on the plate; the plate's edge the outline step (side on night was 0.069).
+  **FOR A RULING**: at the reach's kneel (W2, W3, E2) the face's front lies 6-7 px from the frame's edge, so the beak's tip is cut by the
+  frame (`in-frame` FAIL, both bodies). The options are in the brief: accept the cut, a per-clip shorter beak, or more room.
+- **Cat-eye**: the outer top corner swept up and out into a point 3 px past and 3 rows over the lens, a 2 px slanted top bar, a rounded
+  narrower bottom; side on a filled wing.
+- **Hoops**: round, 7 px across, a 1 px gold ring lit top-left with a glint, a dark edge hugging its outer side from the left round the bottom.
+- **Flower**: a 9 px bloom facing the camera: five lobes parted by notches and deep lines, a 2x2 pale heart.
+- **Satchel**: facing W the strap crosses the near shoulder (`shoulder_strap`: over the arm's top only while the upper arm hangs; raised,
+  it lies on the torso under the arm, or the arm check reads the arm cut part way, spellcast W4); facing E two straps from the bag's top
+  front and back.
+- **Backpack**: facing S 3 px straps and the pack's rounded top over the shoulders (a part behind the neck and the torso, z 29); first pick
+  rust `#7a3a22` (night 0.128; the olive merged with the green tee).
+- Night (the head-piece FAIL rule): all pass. By value: headband 0.097, cat-eye 0.219, flower 0.107. By the edge: antlers, monocle and
+  plague mask 100%, porcelain 91%+, hoops 88%+. Nothing within 5% of a line.
+- The paste can-fail now pastes with hair2v's own old clean-up (`acc2.paste_old`: `HV.paste(..., clean='whole')`, as the hats artist
+  asked after their fix in 1d85a1dd). The redrawn monocle has no lone pixel for it to change, so it runs on the installed cloth mask at
+  the hurt S2 (4 px).
+- The installed pieces cut byte-identically (168 head-piece frames, 18 neck and top frames against spr/hd).
+- At install: acc2 `write_layers` and clothes2 `write_layers(['satchel','backpack'])` for the approved, index HEAD's plus only those;
+  src/clothes2.js ACC_DEF the monocle `{metal:'#d6b052', lens:'#c8d6e2'}` (legacy), the porcelain `{headacc:...}` / the backpack
+  `{back:...}` picks (check the wardrobe item's slot names), hoops underHairN.
 
 ## Batch 7 round 1: the patterns judged (Dec 12; judge/pl2_p1g_patterns_r1/, local)
 

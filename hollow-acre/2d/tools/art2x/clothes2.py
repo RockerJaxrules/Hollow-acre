@@ -2976,8 +2976,32 @@ def satchel_dress(F):
         bag_box(F, bx, 93.6 + dy, 8.6, 7.0, 44.6)
     else:
         near = F.fac == 'E'   # facing E the right side (the bag's) faces the camera
-        bag_strap(F, F.T(49.0, 74.0), F.T(44.0, 86.0) if F.fac == 'W' else F.T(53.0, 86.0), z=43.0)
+        if F.fac == 'W':   # (round 2, the critic's 5.5: the strap must show side on) the strap crosses the NEAR (left) shoulder: up the chest's
+            # front from the far hip, OVER the top of the shoulder (over the arm's top, so it reads as lying on the shoulder), and down the back
+            bag_strap(F, F.T(48.6, 74.6), F.T(40.8, 87.4), w=1.3, z=43.0)
+            shoulder_strap(F, [F.T(44.8, 76.6), F.T(48.4, 74.0), F.T(52.2, 75.6)], w=1.3)
+            bag_strap(F, F.T(52.2, 75.6), F.T(54.6, 85.0), w=1.3, z=43.0, name='bagstrap')
+        else:   # facing E the bag's side: the strap leaves the bag's top front and back and runs up the chest and the back to the far shoulder
+            bag_strap(F, F.T(46.2, 75.2), F.T(43.6, 92.6), w=1.3, z=43.0)
+            bag_strap(F, F.T(52.8, 75.6), F.T(50.6, 92.6), w=1.3, z=43.0, name='bagstrap')
         if near: x_ = F.T(42.6, 93.0)[0]; bag_box(F, x_ if not F.mir else x_ - 7.6, 93.0 + F.dy, 7.6, 7.0, 44.6)   # (over the hip's front, under the near arm)
+
+def shoulder_strap(F, pts, w=1.3, z=46.4, name='bagstrap'):
+    """(round 2) a strap over the top of the near shoulder, side on: over the torso and the arm's top (within 5 px of the near shoulder joint),
+    drawn over the arm there (z over arm_near's 46), lit along its upper edge, pieces under 3 px dropped"""
+    s = np.zeros((H, W), bool)
+    for a, b in zip(pts, pts[1:]): s |= cap_mask(a, b, w)
+    lit = s & ~shift(s, 0, 1)
+    sj = F.T(*F.rig['J']['sho_n']); ej = F.T(*F.rig['J']['elb_n'])
+    hang = (ej[1] - sj[1]) > 0.8 * math.hypot(ej[0] - sj[0], ej[1] - sj[1])   # (the upper arm within about 37 degrees of hanging straight)
+    arm = parts_mask(F, lambda n: n == 'arm_near') & (np.hypot(PX - sj[0], PY - sj[1]) < 5.0)
+    if not hang:   # a raised or swung arm leaves the shoulder's top: the strap lies on the torso under it (over the raised arm it hid the arm
+        # part way, spellcast W4: the arm check)
+        arm = np.zeros((H, W), bool); z = 43.0
+    body = part(F, 'torso')[0].mask | parts_mask(F, lambda n: n == 'bust') | arm
+    m = pieces_ge(s & body & ~front_of(F, z), 3)
+    if m.sum() < 4: return None
+    return F.add(name, m, mat_split([(lit & m, 'c2_acc2l')], 'c2_acc2'), n_ell(*pts[1], 6, 6, 0.4), z, contour=2)
 
 PACK_Z = 44.9   # (round 1's fixes) from behind the pack lies over the back under the arms (45): an arm reaching round the back (the can facing N)
 # passes over it; at 46.5 it covered that arm, which then came out of it (the arm check)
@@ -2986,7 +3010,14 @@ def backpack_dress(F):
     if not F.side:
         cx, cdy, lx, dy = _front_geo(F)
         if F.fac == 'S':   # the two straps over the shoulders and down the chest to under the arms; the pack's top peeks over the shoulders
-            for sg in (-1, 1): bag_strap(F, (cx + sg * 6.0, 74.0 + cdy), (cx + sg * 7.6, 89.0 + cdy), w=1.2, z=43.0, name='packstrap')   # (inside the chest, off the sleeves' edge)
+            # (round 2, the critic's 5.5, LESSONS wardrobe accessories: straps need 3 px and the pack's top showing over the shoulders) each strap
+            # 3 px wide, lit along its upper edge; the pack's top behind the neck and shoulders (z under the neck and the torso), so only its
+            # rounded top edge shows over each shoulder, lit along the top
+            for sg in (-1, 1): bag_strap(F, (cx + sg * 6.2, 73.6 + cdy), (cx + sg * 7.4, 89.0 + cdy), w=1.55, z=43.0, name='packstrap')   # (inside the chest, off the sleeves' edge)
+            top = poly_mask([(cx - 10.4, 77.0 + cdy), (cx - 10.0, 72.4 + cdy), (cx - 8.6, 71.0 + cdy), (cx + 8.6, 71.0 + cdy), (cx + 10.0, 72.4 + cdy), (cx + 10.4, 77.0 + cdy)])
+            m = no_sliver(top & ~front_of(F, 29.0) & ~tool_behind(F, 29.0), 4)
+            if m.sum() >= 6:
+                F.add('pack', m, mat_split([(lit_top(top) & m, 'c2_accl')], 'c2_acc'), n_ell(cx - 3.0, 72.0 + cdy, 12, 4, 0.7), 29.0, contour=2)
         else:   # from behind: the pack over the back, a top flap (acc2) and a front pocket, buckles
             m0 = poly_mask([(cx - 8.0, 77.0 + cdy), (cx + 8.0, 77.0 + cdy), (cx + 9.0, 79.0 + cdy), (lx + 9.0, 94.0 + dy), (lx + 7.6, 96.0 + dy), (lx - 7.6, 96.0 + dy), (lx - 9.0, 94.0 + dy), (cx - 9.0, 79.0 + cdy)])
             flap = m0 & (PY < 82.6 + cdy); pk = poly_mask([(lx - 5.4, 87.0 + dy), (lx + 5.4, 87.0 + dy), (lx + 5.4, 94.0 + dy), (lx - 5.4, 94.0 + dy)]) & m0
@@ -4224,7 +4255,7 @@ DEF = {'hoodie': {'top_phase0': '#2e3a52', 'top2': '#d8ccb0'}, 'crop': {'top_pha
        # the nape's shaded hair by moonlight from behind, and no step of a near-black ramp clears it (its highlight 0.118 against the hair's 0.080); on the wine
        # its sheen row is the lit edge along 82% of the contact (skin 0.091)
       
-       'satchel': {'acc': '#6a4428', 'acc2': '#4a2e1c', 'metal': '#b89a4a'}, 'backpack': {'acc': '#5a6a3a', 'acc2': '#3a2a1c', 'metal': '#b89a4a'},
+       'satchel': {'acc': '#6a4428', 'acc2': '#4a2e1c', 'metal': '#b89a4a'}, 'backpack': {'acc': '#7a3a22', 'acc2': '#3a2a1c', 'metal': '#b89a4a'},
        # (the long skirt's lock polish, the critic: #22222e sat near its outline's value, so its creases and outline vanished at 1x and it read
        # as a flat cut-out) a step lighter slate, #2e2e3e (night 0.089; #323244 0.085 and #363648 0.081 come within 5% of the line)
        # the socks (drawn in the ankle slot's keys, which the game maps to the socks' colour): a navy, by sock_night
