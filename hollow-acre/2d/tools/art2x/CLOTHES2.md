@@ -578,7 +578,10 @@ are the default look's own colours. The hoodie and crop layers are the approved 
 **The low-cut's neckline** (judge/pl2_p1g_lowcut_neck/, local; not reinstalled): 3x crops facing S, INSTALLED | R1 (the judged re-cut)
 | EVEN, each version, body, day and white at night. R1 has a 6 px dark bar across the scoop's lowest point right under the cleavage line:
 skin_seams kept it even, but `seam_fix` (after the render) painted it deep again. EVEN: `seam_fix(A, B, keep=scoop_knot(F))` for the two
-low-cut tops (the working copy only, with the re-cut in the cache; committed with the coordinator's decision).
+low-cut tops. **The coordinator approved EVEN** (R1's bar showed plainly at night in white; EVEN keeps the single mid-step line with
+nothing dark under it, STANDARD 2b). Both versions reinstalled as EVEN: 28 sheets (the index unchanged: same boxes);
+judge/pl2_p1g_install_lowcut/check.txt 58 PASS, 0 FAIL (cleavage-line f: one line in 77 frames, 1 px, 3-5 px, the skin's mid step, no
+fork; night-pale passes with the lowest point left out); smoke off and on, test_hd and test_pl2 ALL PASS, hd_index 0 errors.
 
 **Lessons** (for LESSONS.md once its other hunks are committed):
 - [P1g batch 2, the shirt 6.5] "Quiet the front": a shirt reads by its placket, buttons, collar and two drape folds; every other mark

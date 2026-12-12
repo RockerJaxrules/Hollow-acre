@@ -1298,11 +1298,14 @@ def shoe_dress2(F, kind, k):
         rl, ti, tpat, tg = toe
         if far or keep.any() or cfg.get('no_toe_glint'): rl[ti] = (np.zeros((H, W), bool), rl[ti][1]); tpat[tg] = 0
 
-def seam_fix(A, B):
+def seam_fix(A, B, keep=None):
     """(batch 2, ruling 2) after the render and its clean pass: a top's fill pixel (its shadow step or lighter) 4-beside a skin fill pixel
     is painted the top's deep step (the renderer's despeckle and the clean pass melted lone seam pixels and a lone contour pixel back
-    into the cloth); a seam pixel left alone gets one more beside it along the skin, so no lone pixel flickers"""
+    into the cloth); a seam pixel left alone gets one more beside it along the skin, so no lone pixel flickers. keep: pixels no seam
+    goes on (the low-cut's scoop at its lowest point, scoop_knot: skin_seams kept it even, and this pass painted it deep again, a dark
+    bar right under the cleavage line)"""
     B = B.copy(); st = step_of(); topk = {}
+    keep = np.zeros((H, W), bool) if keep is None else keep
     for sl in ('top_phase0', 'top2'):
         R = [tuple(c) for c in HI.ramp2(pl2x.SLOT[sl], HI.kind2(sl))]
         for c in R[2:]: topk[c] = R[1]
@@ -1313,14 +1316,14 @@ def seam_fix(A, B):
         if k in topk: cl[y, x] = True
         elif v and v[1] == 'skin' and v[0] >= 2: sk[y, x] = True   # (skin's deep step is a line already)
     K4 = np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], bool)
-    fix = cl & ndi.binary_dilation(sk, structure=K4) & ~sk
+    fix = cl & ndi.binary_dilation(sk, structure=K4) & ~sk & ~keep[:B.shape[0]]
     near_sk = ndi.binary_dilation(sk, structure=np.ones((3, 3), bool))
     lab, n_ = ndi.label(fix, structure=np.ones((3, 3), bool))
     for j in range(1, n_ + 1):
         cm = lab == j
         if cm.sum() >= 2: continue
         y, x = [int(v[0]) for v in np.nonzero(cm)]
-        cand = [(y + dy, x + dx) for dy, dx in ((0, -1), (0, 1), (-1, 0), (1, 0)) if 0 <= y + dy < H and 0 <= x + dx < W and cl[y + dy, x + dx] and not fix[y + dy, x + dx]]
+        cand = [(y + dy, x + dx) for dy, dx in ((0, -1), (0, 1), (-1, 0), (1, 0)) if 0 <= y + dy < H and 0 <= x + dx < W and cl[y + dy, x + dx] and not fix[y + dy, x + dx] and not keep[y + dy, x + dx]]
         cand.sort(key=lambda q: not near_sk[q])
         if cand: fix[cand[0]] = True
     for y, x in zip(*np.nonzero(fix)): B[y, x, :3] = topk[key(B[y, x])]
@@ -1338,7 +1341,7 @@ def seam_fix(A, B):
             R = rof[key(B[y, x])]; nb = [(y + j, x + i) for j, i in ((0, -1), (0, 1), (-1, 0), (1, 0)) if 0 <= y + j < H and 0 <= x + i < W]
             same = [q for q in nb if tm[q] and rof.get(key(B[q])) == R]
             if key(B[y, x]) == R[1]:
-                fill = [q for q in same if key(B[q]) in R[2:]]
+                fill = [q for q in same if key(B[q]) in R[2:] and not keep[q]]
                 if fill: fill.sort(key=lambda q: not near_sk[q]); B[fill[0]][:3] = R[1]
                 else: B[y, x, :3] = R[0]
             elif any(key(B[q]) == R[1] for q in same): B[y, x, :3] = R[1]
@@ -1672,7 +1675,7 @@ def garment_task(args):
             if tool: back, B, front = pl2x.tool_layers(F, im, neutral=clip == 'strike')
             else: B = np.array(im)
             B = clean(A, B, keys)
-            if GARMENTS.get(gid, {}).get('slot') == 'top': B = seam_fix(A, B)
+            if GARMENTS.get(gid, {}).get('slot') == 'top': B = seam_fix(A, B, keep=scoop_knot(F) if gid in ('lowcut', 'lowcut_cl') else None)
             L = extract(A, B, keys); trim = None
             if gid in TALL_BOOTS: L, trim = boot_trim(F, L)
             rec = dict(L=L[:FH].copy())
