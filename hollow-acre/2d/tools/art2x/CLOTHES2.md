@@ -297,7 +297,7 @@ the pale and white dyes of every top tested at night on pale skin (never read as
 **Clothes final polish list** (the coordinator, Dec 12: one eye pass over it at the end of the rollout; every reading within 5% of a
 line goes here): the raglan's nape lit edge 62% (line 60%; judged by eye in r3 and r4, "passes, but only just"); the long tee's night
 gap 0.082 and the blouse collar's band 0.082 (line 0.08); the brick sweater's back view in ruling 1's constant regime, 185 skin px
-against the 200 line (judged OK by eye in r3).
+against the 200 line (judged OK by eye in r3); the mini skirt's night gap 0.082.
 **The threshold rule** (the coordinator, Dec 12): never tune a piece to sit just under or over a check's line. Any reading within 5%
 of a threshold is FLAGGED in the brief for an eye check by the critic, whose verdict decides it. Flagged so far: the long tee's
 night gap 0.082 and the blouse collar's band 0.082 (line 0.08); the raglan's lit edge at the nape 62% (line 60%); the brick sweater's
@@ -745,6 +745,25 @@ mini skirt's 1x note (the critic: a slight flare or 2-3 clear folds) and the soc
   (the lower leg and foot), ankle 113-115 (idle S; side on knee 105-111, shin 106-121). So socks already draw on v2; the batch checks
   them: a sock sheet (the base's keys recoloured as wdPut2 does, with each shoe kind and with the shorts, mini and short shorts), drift
   (the bands are the base's, so 0), the night read against the skin, and the crew band's top edge against a shoe's top.
+
+## Batch 3 round 1 (Dec 12; judge/pl2_p1g_bottoms_r1/, local; not installed)
+
+- **Code**: the mini's machinery takes a cut (`skirt_cfg`: len, flare, flare_side, drop, flare_front, kind; the defaults are the
+  installed mini's, which cuts byte-identically). `KNEE_SKIRT`, `PLEATED` (four knife pleats, each notching the hem), `MINI2` (the mini's
+  1x note: three folds with lit ridges, flare +0.4; gid `miniskirt2`, for judging only). A non-mini hem sits at its share of the TRUE
+  thigh (`THIGH_LEN` 9.4) plus a fall past a foreshortened knee (`KNEE_FALL`): seated facing S the knee skirt had run down the shins.
+  `worktrousers_dress` (the trousers' make with `crease=False`, legs grown 1 px each side, knee patches `trouser_patch` in bottom2,
+  cargo flaps, back-pocket flaps).
+- **First picks**: bare legs make every mid value fail from behind on the male (the legs' backs are the skin reference), so the skirts
+  are dark: `#2e2228` (0.088) and `#2a2030` (0.089). Work trousers `#5a5a3a` / `#3a3a28` (0.144).
+- **Socks** (a finding, sent for a ruling): the recolour of the base's slots gives a few-pixel ankle band and a ragged knee top, and no
+  line parts a sock from the skin at night (0.056-0.075). Proposed: socks as their own v2 layers (a part on the shin, a ribbed top,
+  outlined against the leg), which needs the socks' wardrobe entries to get a layer (they are `v:'none'`, `layer:null` today).
+- check.txt 104 PASS, 0 FAIL. Sheets: scratchpad `b4/b3_judge.py`, `b4/socks.py`; report `b4/rep3.py` / `rep3b.py` (BOTTOMS +=
+  the new ones, so no-underwear runs every top over them).
+- **Still to do in batch 3**: the long skirt (a hull of hips, knees and the hem over each shin; seated over the lap and down the
+  shins; `tool_clear` at the ground), and the socks once ruled.
+- Flagged (the final polish list): the mini's night gap 0.082.
 
 ## Next: batch 2, everyday tops (planned)
 
