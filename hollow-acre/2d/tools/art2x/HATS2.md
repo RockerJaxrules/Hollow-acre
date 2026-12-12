@@ -960,7 +960,7 @@ today_vs_new.png, check.txt: 107 PASS, 0 FAIL, 2 NOTE, the night-pale NOTE: buck
   h7/bld, port 8799; the clothes artist's uncommitted clothes2.js and test_tile2.js left out): smoke flag off and on (`state [32,true,true]
   ERR []`), test_hd, test_pl2, test_ramp2, test_hats2 (87 PASS), test_tile2, test_outfit2 ALL PASS; hd_index 0 errors.
 
-## The coordinator's rulings on batch 4 round 1 (Dec 12), NOT yet built: the next session starts here
+## The coordinator's rulings on batch 4 round 1 (Dec 12), built in round 2 (below)
 
 1. The hair-under rule for the coverings CONFIRMED: the hood, sack hood and balaclava hide all hair and beards (`COVER`, `cover-all`).
 2. A covering's px on the face's own outline count as the face in the tool checks CONFIRMED (`on_face`).
@@ -983,3 +983,35 @@ today_vs_new.png, check.txt: 107 PASS, 0 FAIL, 2 NOTE, the night-pale NOTE: buck
    - the deerstalker's hair-under from behind (1-2 px on buzz, crop, short, sidepart N): the hair above the back peak's lowest row beside it
      (raise CUT_SIDE_OF['deerstalker'] or CUT_REACH_OF, or extend the crown's foot over the peak's ends from behind).
    The checks for every hat are in check.txt; `qc(hid)` runs the tool checks in ~5 s a body.
+
+## Batch 4 round 2 (Dec 12): IN PROGRESS, NOT sent, NOT installed (state at the end of this session's context)
+
+The round 1 check.txt printed only each line's first 4 faults: the real scope was larger (front-on kisses on all three coverings, the club side
+on behind the nape on the sack and balaclava, the club and rod from behind on every covering, every overhead tool from behind on the
+earmuffs). Built in hats2.py (the installed hats' sheets unchanged: 0 px over 84 re-written):
+- **DECISION for the coordinator, ruling 2 carried round the figure**: `fig_of`, `on_fig`, `bare_fig`, `ON_FIG` (the coverings and the
+  earmuffs). A covering's px on the bare figure's own silhouette (the frame drawn with no tool, a px round: the face, the neck, the
+  shoulders) are the figure's in every tool check and, from behind, in the hat rule (round 1's `on_face` took the head only, facing S W E).
+  A tool passing behind a covering where it lies on the body passes behind the body, as with no hat. Alone it cleared the axe's lift N1 on
+  all three coverings and most of the rod and club frames. Can-fail `cover-fig-can-fail` (the hood at axe N1 with it off).
+- **Per-clip shapes (STANDARD 7)**: `CLIP_VAR` (side on), `CLIP_VAR_S`, `CLIP_VAR_N` (front on, from behind), `var_of`, `hug_keep`: 'auto'
+  draws the covering in off the tool through a clip, keeping only px on the bare figure or 3+ px off every frame's tool of that facing and
+  pitch (the rendered px too: the bold outline's doubling); 'auto60' only under head row 60 (the pick held under the chin, the sack and
+  balaclava). The hood (rod, strike), sack (strike, pick; side on strike; from behind rod, strike), balaclava (likewise), earmuffs (strike
+  from behind: the right muff's rim). The hood's strike side on is the coordinator's ruling 3, drawn by hand (`HOOD_S_HUG`: the back hugging
+  the skull, the hem drawn up from the shoulder, where the club rests behind the neck at the wind-up). Can-fail `clip-shape-can-fail`.
+  `hat_rule` now pastes `spr()` (the clip's shape). New check line `clip-clear` for CLIP_VAR hats.
+- **Earmuffs**: a low hat from behind (`over` True: the overhead tools drawn in front at the wind-ups; `muffs_on` counts only the hat's own
+  cut); the muffs seen edge on front and back (`MUFF_X` 18.4, `MUFF_RX` 3.4); the whole outline in the near-black (`INK_LINE`, the fill
+  measure leaves it out), the band's edges contour 2 so they take it: night-hair 100% lit, the boundary test parts every contact.
+- **Hood**: the dark inside over the forehead no longer on the brows (`HOOD_INNER_Y` 45.4): night-hair passes.
+- **Miner's helmet**: the rim's under edge in the lamp's metal (`MINER_BIND` h2_met, an empty 'hat_line', ENDS_FIX): night-hair 100% lit,
+  the boundary test parts every contact.
+- **Deerstalker**: `ZFIX` (its outline px over the head kept the head's depth and the paste dropped them: hair-under from behind now
+  passes), `INK_LINE`, the peaks' front edge lit (`DEER_EDGE`).
+- `side_root` guarded (a hat lying on the figure can leave no px over the head's rows).
+- Last full run (before the last three items; judge/pl2_p1h_hats_b4_r2/, local, r1 over r2): 200 PASS, 6 FAIL, 3 NOTE. Open after it: the
+  hard hat's night-skin by the boundary test (3 px at the rim's tips facing W, 1 px at axe S2: `HARD_LINE` tried, it moved them to axe S2,
+  9 px) and the deerstalker's (1-5 px a frame at the temples and under the back peak). Next: fix those two, re-run `lean_judge(BATCH4, J,
+  old=<scratchpad h8/b4r1_old>, lab=('r1', 'r2'))`, write brief.txt, a cold read, and send to the coordinator. The coverings' new shapes
+  should be looked at by eye (scratchpad h8/out/cov_auto.png, muffs9.png).
