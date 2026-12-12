@@ -946,7 +946,11 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   wind-up, the hit, the rod's power, cast and wait, the can's pour; on screen 140 ms or more). Everything else holds there
   too: an overlap crosses the hair or sits behind it in the right depth order, never a kiss, and a haft or club lying along a
   lock or braid 6+ px fails wherever it is. Above the chin the rule is as strict as ever. `below-chin-can-fail` draws a 4 px
-  near miss under the chin: in one frame it passes, in two frames running it fails, in a held pose it fails. Only crown
+  near miss under the chin: in one frame it passes, in two frames running it fails, in a held pose it fails, and 0 px contact
+  (a tool and the hair edge to edge) fails in one frame: touching is a kiss wherever it is, the allowance is for a 1 px gap
+  only. Facing N a tool behind must keep off the hair, not the body (contact and gaps are read against the hair). Lying along
+  each other fails even where the tool hides the lock along its length (a club laid over a curtain), and with the hair's own
+  run checked an overlap twice as long as it is wide, lying along both, is enough. Only crown
   features stack (the ends under the chin hang beside the body). Lying along each other also needs the hair there to run
   along the tool (a thin rod crossing a narrow lock at an angle overlaps it in a long strip only because the rod is thin:
   that is a crossing), and a slanted tool's few px stepping along an edge just before it crosses it are the crossing's
