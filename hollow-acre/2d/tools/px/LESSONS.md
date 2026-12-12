@@ -173,6 +173,14 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the drawn buildings win on. Organic, soft forms (trees, bushes, rocks) are where the 3D method clearly wins.
 
 ## People (48x64) [owner: "look very bad so far"]
+- [P1h hats b3 lock, a pale canvas at night] Raising a crown to its brim's value raises the hat's moonlight median: a binding dropped a step
+  then sits within 0.08 of it and parts nothing. Keep the brim at its own lighting so the median stays a step down, and light a side-on hat
+  from the same SCREEN place facing W and E (one head column mirrored put E's light 5 px right: a third more lit, the median a step up).
+- [P1h hats b3 lock, a bitten brim edge] A lens whose dip cancels its own curve lays its bottom on a row boundary, and the near-black row and
+  the lit line over it step down and up (a bite); a 2-1-2 stair at a tip reads the same. Keep the curve clear of the boundary and rebuild the
+  bottom edge after the render as one arc: runs sorted shortest at the tip, the line one px over the near-black px, no line on the silhouette.
+- [P1h hats b3 lock, a thin feature] A feature 2 px wide on the silhouette is all outline (a feather read as the band's near-black): draw it
+  3-4 px wide so its own step shows, two steps apart from what it tucks into.
 - [P1h hats b3 r2, the bucket] A brim whose front dip equals its side droop draws a LEVEL band and reads as a pork-pie: a bucket's brim is a
   frustum, its outer edge lower than its root in every facing (a skirt: the near half and the frustum's slanted sides only).
 - [P1h hats b3 r2, the boater] Where the tools cap a brim's side reach, sit the crown further back and narrow it, and keep the crown SHALLOW:

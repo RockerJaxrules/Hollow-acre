@@ -923,6 +923,43 @@ Drawn in hats2.py (`BATCH4`; `lean_judge(BATCH4, J, old='/nonexistent', lab=('to
   h7/qc.py (`qc`, `look`, `nightq`, `bnd`, `mark`), the clean gate scratchpad h7/runs/gate.sh against h7/bld on port 8799 (HEAD's src
   exported to h7/src_head: re-export after a commit, then `python3 build.py` in h7/bld).
 
+## Batch 3 round 2's verdict (the critic, blind: bucket 6, boater 6, alpine 6.5, all APPROVED) and the lock: INSTALLED behind ?hd=1 (Dec 12)
+
+The coordinator's lock polish (tests only), as built in hats2.py (judge/pl2_p1h_hats_b3_lock/, local: old_new_idle_3x.png r2 over the lock,
+side_held.png, reach_deep_3x.png, hat_rule_N.png, strip_1x.png with the fedora and the bowler in the night rows beside the bucket,
+today_vs_new.png, check.txt: 107 PASS, 0 FAIL, 2 NOTE, the night-pale NOTE: bucket 61 px in 15 of 16 frames, alpine 39 in 3):
+- **Bucket, the critic's first fix (STANDARD 9)**: the crown lit at the skirt's value (`BUCKET_CROWN_PAT` +2: steps 3-4, round 2's 1-3), one
+  pale canvas by day and a pale lampshade by moonlight (the night strip: apart from the fedora's and the bowler's dark domes). The skirt at its
+  own lighting (`BUCKET_SKIRT_PAT` 0: lit on its left, the base step elsewhere; round 2 +1, all at the light step), and side on both light
+  centres at one place on the screen facing W and E (`BUCKET_LX_S`: at round 2's 48/50 in both, E's mirror put them 5 px further right and E
+  showed a third more lit canvas). Both were needed for the night: with the whole hat at the light step its median by moonlight rose to 0.265,
+  and the binding a step down (0.324) no longer parted it from the hair (15 frames unparted); now the median is 0.21 in every night frame and
+  the boundary test parts every contact. The binding a step down (`BUCKET_BIND` h2_hat2b, its base step held; round 2's light step was the
+  brightest line on the head). The crown's top centre no longer stands a px over its shoulders (the profile as shares of its height, `yf`).
+- **Bucket, the axe's lift N1**: from behind the crown's top lower (`BUCKET_BACK_TOP` 33.6, front on and side on 31.4): the axe's head now
+  crosses it by 3-5 rows (round 2: 1-3, laid on it). The fedora's and the newsboy's tops differ by 1.4-1.6 px from behind the same way.
+- **Boater, the brim edge (METHOD step 5)**: `EDGE_CLEAN`, `edge_clean`, `clean_profile` (sprite(), after line_fix): the brim's bottom edge
+  as its parts draw it (the bold outline's doubling under it dropped), its profile made one clean arc (a notch up between deeper rows filled,
+  each side's one-row runs sorted shortest at the tip: front on round 2's 2-1-2 stair at each tip was the bite), the near-black px, the lit
+  line straight over it, a line px on the silhouette's side its outline. Side on `BOATER_SIDE_DIP` (0.4, 0.4) (round 2's 0.8 in front
+  cancelled the lens's own curve and laid its bottom on a row boundary: the line stepped down and up for 8 px): one unbroken row.
+- **Boater, the crown's back corner in the reach**: side on the lit top one row deeper (`BOATER_TOP_S` 2.8: at 1.8 the top's lit row was the
+  inner contour, so only in the pitched frames did a lit block show, at the back corner), and a crisper back corner (`BOATER_BACK_CORNER`):
+  the reach's deepest frame steps 7, 7, 6 px to the back (round 2: 7, 7, 5); a rounder corner left a 2 px bump.
+- **Alpine, the ring**: front on the turned-up far half's edge in the felt's own light step (`ALPINE_UPBIND` h2_hatl), the cord colour only
+  on the near edge (the night's lit edge at the hair). **The feather**: at the second colour's light step (`ALPINE_FEATHER_MAT`) and widened
+  (`ALPINE_FEATHER_W` 1.5, `widen`: 2 px wide it was all outline, the near-black red), the band's twist calmed (`ALPINE_TWIST_LIT` 0): two
+  steps apart where it tucks in, a rib from its foot to its tip in every facing. wearer-side and every tool check pass.
+- `reach_sheet` reads an old folder's rows per hat (`reach_<hid>_<b>.png`). The old rows were drawn by a worker holding HEAD's hats2.py.
+- **Installed**: `hats2.write` of bucket, boater, alpine (42 sheets and their packs; cowboy, fedora, straw and trucker re-written to a scratch
+  folder: 0 px changed over 56 sheets). hd_index 0 errors; index.json is HEAD's plus those 42 entries only (checked: no other entry differs).
+  src/hats2.js: HAT_DEF bucket #7a7458 / #c8bc9c, boater #c8a860 / #2a2a3a, alpine #2c3824 / #9a4430; SLOT2 gains the bucket (today's: one
+  slot, its binding drawn in the second colour); LOW gains the three. test_hats2.js: flag off the bucket keeps hatTop, one slot and no def,
+  the boater and the alpine their art defs and slots; flag on all 22 installed hats have sheets and picks, the bucket's hat2 slot, the regrade
+  for batch 3, the bucket's grade test (139 iron px); the hard hat the not-yet hat. Gate on a build of HEAD's src plus src/hats2.js (scratchpad
+  h7/bld, port 8799; the clothes artist's uncommitted clothes2.js and test_tile2.js left out): smoke flag off and on (`state [32,true,true]
+  ERR []`), test_hd, test_pl2, test_ramp2, test_hats2 (87 PASS), test_tile2, test_outfit2 ALL PASS; hd_index 0 errors.
+
 ## The coordinator's rulings on batch 4 round 1 (Dec 12), NOT yet built: the next session starts here
 
 1. The hair-under rule for the coverings CONFIRMED: the hood, sack hood and balaclava hide all hair and beards (`COVER`, `cover-all`).

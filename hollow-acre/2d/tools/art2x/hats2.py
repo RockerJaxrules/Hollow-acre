@@ -1348,7 +1348,18 @@ BUCKET2_S = dict(x0=39.8, x1=63.4, yr=42.4, L=17.0, h=5.2, er=1.6, eo=2.2, th=1.
 BUCKET_LIT = 'h2_hat'   # (round 2, the coordinator's night note: the bucket, fedora and bowler read alike by moonlight; the bucket a mid canvas
 # with its WHOLE sloped brim lit: the brim's top surface a step up, facing the light, its near edge and stitching a step down)
 BUCKET_CROWN_LY = 36.0
-BUCKET_BIND = 'h2_hat2l'
+BUCKET_BIND = 'h2_hat2b'   # (batch 3's lock polish, the critic: the cream binding at its light step was the brightest line on the head: a step down,
+# its base step held; round 2's h2_hat2l)
+BUCKET_CROWN_PAT = 2   # (the lock polish, the critic's first fix: the crown lit at the skirt's value, one pale canvas by day and a pale lampshade by
+# moonlight; round 2's crown sat two steps under the skirt, a darker dome over a light rim) the crown's steps raised, the seam a step under it
+BUCKET_SKIRT_PAT = 0   # the skirt's steps over its lighting (round 2: +1, its whole sloped top at the light step; the lock polish: 0, so lit on its left at
+# the light step and the base step elsewhere, as the crown is lit, one canvas; with the crown raised and the skirt all at the light step the hat's median
+# by moonlight rose to the light step (0.265) and the binding at its base step (0.324) no longer parted it from the hair)
+BUCKET_LX_S = {'W': (48.0, 50.0), 'E': (53.0, 51.0)}   # side on the crown's and the skirt's light centres (head columns): the same place on the
+# screen facing W and E, toward the screen's left (STANDARD 7: E is W mirrored and lit again from the top left; at round 2's 48 and 50 in both, the
+# mirror put E's centres 5 px further right, so E showed a third more lit canvas and its median by moonlight rose to the light step)
+BUCKET_BACK_TOP = 33.6   # (the lock polish, the critic: from behind the axe's head at its lift (N1) cleared the crown's top by 1-3 rows and looked
+# laid on it) from behind the crown's top lower, so the head crosses it clearly; front on and side on 31.4
 def skirt(c, xc, rw, R, yr, h, er, eo, th, n=49):
     """a brim sloping down all round (a frustum) seen a little from above: its root ellipse (half-width rw at row yr, near arc er deep), its
     outer edge R either side and h lower, its near arc eo deep, th thick at the edge; the near half and the slanted sides, as the screen shows
@@ -1371,14 +1382,15 @@ def bucket(c):
                         (x1 - 3.0, t + 0.9), (x1 - 1.4, 34.2), (x1 - 0.4, 37.2), (x1, K['yr'] + K['er'] + 0.6)]) & ~bv
         sy = K['yr'] - 1.4
     else:
-        K = BUCKET2; rw, t = K['rw'], K['top']
+        K = BUCKET2; rw, t = K['rw'], (K['top'] if c.fac != 'N' else BUCKET_BACK_TOP)
         bv, bot = skirt(c, 48.0, rw, K['R'], K['yr'], K['h'], K['er'], K['eo'], K['th'])
-        crown = c.poly([(48 - rw, K['yr'] + K['er'] + 0.6), (48 - rw + 0.5, 36.6), (48 - rw + 1.7, 33.8), (48 - rw + 3.5, 32.2), (48 - rw + 6.4, t + 0.3), (48, t),
-                        (48 + rw - 6.4, t + 0.3), (48 + rw - 3.5, 32.2), (48 + rw - 1.7, 33.8), (48 + rw - 0.5, 36.6), (48 + rw, K['yr'] + K['er'] + 0.6)]) & ~bv
+        ft = K['yr'] + K['er'] + 0.6; yf = lambda f: ft - (ft - t) * f   # (the profile's rows as shares of the crown's height: from behind, lower)
+        crown = c.poly([(48 - rw, ft), (48 - rw + 0.5, yf(0.574)), (48 - rw + 1.7, yf(0.803)), (48 - rw + 3.5, yf(0.934)), (48 - rw + 6.4, yf(0.975)), (48, yf(0.975)),
+                        (48 + rw - 6.4, yf(0.975)), (48 + rw - 3.5, yf(0.934)), (48 + rw - 1.7, yf(0.803)), (48 + rw - 0.5, yf(0.574)), (48 + rw, ft)]) & ~bv
         sy = K['yr'] - 1.4
     stitch = crown & (np.abs(hy - sy) < 0.5) & ((np.floor(hx).astype(int) % 3) != 0)   # the seam round the foot, in dashes
-    pat = np.zeros((H, W), int); pat[stitch] = -1
-    ln = light(c, 44.0 if not c.side else 48.0, BUCKET_CROWN_LY, 15, 12, 0.7)   # (the crown's upper half at the canvas's own value, its foot shaded by the brim)
+    pat = np.full((H, W), BUCKET_CROWN_PAT, int); pat[stitch] = BUCKET_CROWN_PAT - 1
+    ln = light(c, 44.0 if not c.side else BUCKET_LX_S[c.fac][0], BUCKET_CROWN_LY, 15, 12, 0.7)   # (the crown's upper half at the canvas's own value, its foot shaded by the brim)
     out.append(part('hat_crown', crown, 'h2_hat', ln, HAT_Z, pat))
     bind = under_edge(bv); line = np.zeros((H, W), bool)   # (round 2: the binding LIT, straight over the near-black bottom row, no dark line between:
     # by moonlight the canvas sits at the skin's value, and the bottom row (0.05) beside the dark hair (0.08-0.12) needs the lit binding in from it)
@@ -1388,8 +1400,8 @@ def bucket(c):
     edge = bv & ~roll(bv, 0, -2) & ~bind & ~line   # the near edge (the brim's thickness toward us)
     bys = np.broadcast_to(np.array([bot(float(x)) for x in np.clip(hx[0], -100, 200)])[None, :], (H, W))
     ring = bv & ~edge & ~bind & ~line & ((np.abs(hy - (bys - K['th'] - 1.6)) < 0.5) | (np.abs(hy - (bys - K['th'] - 3.6)) < 0.5)) & ((np.floor(hx).astype(int) % 3) != 1)
-    bpat = np.where(bv, 1, 0); bpat[ring] = 0; bpat[edge] = -1   # (the sloped top lit a step up; the stitching and the near edge under it)
-    bx, by = c.hp(44.0 if not c.side else 50.0, 52.0)
+    bpat = np.where(bv, BUCKET_SKIRT_PAT, 0); bpat[ring] = BUCKET_SKIRT_PAT - 1; bpat[edge] = BUCKET_SKIRT_PAT - 2   # (the sloped top lit a step up; the stitching and the near edge under it)
+    bx, by = c.hp(44.0 if not c.side else BUCKET_LX_S[c.fac][1], 52.0)
     nm = n_ell(bx, by, 30, 16, 0.5)   # (the sloped top faces up, toward the light: its normals from a centre under the brim)
     out += [part('hat_brim', bv & ~bind, BUCKET_LIT, nm, HAT_Z + 0.5, bpat), part('hat_bind', bind, BUCKET_BIND, nm, HAT_Z + 0.51, None, contour=0),
             part('hat_line', np.zeros((H, W), bool), BUCKET_BIND, nm, HAT_Z + 0.51, None, contour=0)]   # (an empty line in the binding's
@@ -1428,6 +1440,15 @@ BOATER_SIDE_L = 17.2   # (round 1's scan: the flat brim at rows ~41 sits beside 
 BOATER_SIDE_X = (42.2, 63.4)   # side on the crown's front and back columns (round 2, the critic: side on round 1 read as a box, 30 long against 39
 # front on. Its front tip can come no further than column 35.6 (the axe's and pick's heads at their leads fill to 33 on the brim's rows), so the
 # crown sits 2 px further back on the head and 3.4 px narrower, and the brim reaches 17.2 either side of it: 34 long against the front's 33)
+BOATER_SIDE_DIP = (0.4, 0.4)   # side on the brim's front and back dips (the lock polish, the critic's ragged, bitten edge: round 2's 0.8 in front
+# against the lens's own curve laid its bottom on a row boundary, so the near-black bottom and the lit line over it stepped down and up again
+# for 8 px; even, the bottom is one row and the line one unbroken row over it)
+BOATER_TOP_S = 2.8   # side on the lit top's depth under the crown's top (the lock polish, the critic: in the reach the crown's back corner stood a
+# pixel proud: at round 2's 1.8 the top's lit row was the inner contour side on, so only in the pitched frames did a lit block show, at the back
+# corner; at 2.8 one lit row runs along the whole top, as front on)
+BOATER_BACK_CORNER = (0.2, 0.0, 0.3)   # side on the crown's back top corner: in from the back, down from the top; the back's top (the lock polish:
+# a crisper corner, so in the reach's deepest frame the slanted top steps 7, 7, 6 px to the back (round 2's 0.6/1.0: 7, 7, 5, the short run at
+# the corner standing up); a rounder corner left a 2 px bump there)
 BOATER_FRONT = dict(depth=4.6, curl=1.0, dip=1.4, curl_p=2.0, thick=1.3)   # front and back: the brim's top surface (round 2: R 16.4, 33 across,
 # its top surface deeper so the front lip reads; the crown 2 px narrower each side)
 def boater(c):
@@ -1436,10 +1457,10 @@ def boater(c):
     T = BOATER; out = []
     if c.side:
         x0, x1 = BOATER_SIDE_X; xc = (x0 + x1) / 2.0; L = BOATER_SIDE_L; yc0 = T['yb'] + 1.8
-        brim, cl = brim_side(c, xc, L, yc0, lambda u: 0.8 * u ** 2.0, lambda u: 0.4 * u ** 2.0, depth=1.5, thick=1.3,
+        brim, cl = brim_side(c, xc, L, yc0, lambda u: BOATER_SIDE_DIP[0] * u ** 2.0, lambda u: BOATER_SIDE_DIP[1] * u ** 2.0, depth=1.5, thick=1.3,
                              bow=(x0, bow_share(c)) if bowed(c) else None)
-        crown = c.poly([(x0, yc0 + 0.6), (x0 - 0.2, T['ytop'] + 1.0), (x0 + 0.6, T['ytop']), (x1 - 0.6, T['ytop']), (x1 + 0.2, T['ytop'] + 1.0), (x1, yc0 + 0.6)])
-        topm = crown & c.above(T['ytop'] + 1.8)
+        bk = BOATER_BACK_CORNER; crown = c.poly([(x0, yc0 + 0.6), (x0 - 0.2, T['ytop'] + 1.0), (x0 + 0.6, T['ytop']), (x1 - bk[0], T['ytop'] + bk[1]), (x1 + 0.2, T['ytop'] + bk[2]), (x1, yc0 + 0.6)])
+        topm = crown & c.above(T['ytop'] + BOATER_TOP_S)
         bv = side_visible(c, brim, cl, crown, xc, L)
     else:
         R = T['R']; yt = T['yb'] + 0.6
@@ -1550,6 +1571,11 @@ ALPINE_CROWN_S = [(40.8, 41.6), (41.0, 37.0), (42.6, 32.2), (44.6, 28.8), (47.4,
 ALPINE_UP = dict(front=7.0, back=5.2)   # (round 2) the brim turned UP at the back: front on its far half rises this much over its flat place at
 # the middle, beside the crown (two wings rising behind its sides); from behind the near half is the turned-up brim, a cuff up the crown's back
 ALPINE_BIND = 'h2_hat2l'
+ALPINE_UPBIND = 'h2_hatl'   # (batch 3's lock polish, the critic: front on the cord-coloured binding ran round the crown like a ring, the near half's
+# under edge and the turned-up far half's top edge) the far half's edge lit in the felt's own light step: the ring broken, the cord colour only
+# at the near edge (the night's lit edge at the hair)
+ALPINE_FEATHER_MAT = 'h2_hat2l'   # (the lock polish, the critic: the dark red feather melted into the band) the feather at the second colour's light
+ALPINE_TWIST_LIT = 0              # step held, the band's twist calmed to its base and deep steps: two steps apart where it tucks in
 ALPINE_F = dict(R=16.8, yt=37.6, depth=3.6, curl=2.0, dip=2.2, curl_p=2.0)   # (round 2: R 16.8, 34 across: side on the longer view)
 ALPINE_SIDE = dict(L=17.2, yc0=41.2, dip=5.6, flip=6.4)   # down in front, flipped up behind (round 2: L 17.2 with the front pulled down 5.6,
 # the cowboy's way, 2+ px clear of every haft side on (scanned: 16.4/4.4, 16.8/5.0, 17.2/5.6 and 6.4 all clear); the back flipped up 6.4, round 1's 3.4)
@@ -1558,6 +1584,15 @@ ALPINE_FEATHER = {'S': [(60.4, 36.2), (62.4, 33.0), (65.4, 27.6), (67.0, 25.6), 
                   'W': [(58.0, 37.4), (60.0, 33.4), (63.6, 27.0), (66.2, 24.0), (65.4, 27.6), (62.2, 33.6), (60.0, 37.8)]}   # (the wearer's left: front on the screen's right,
 # from behind its left (off the raised tools' columns, FREE_X), side on it shows facing W (STANDARD 7: facing W shows the wearer's left; round 1
 # drew it facing E, the critic's blocking side-of-wearer finding); drawn in the band's colour, its rib a step up)
+ALPINE_FEATHER_W = 1.5   # (the lock polish) the feather widened this much: 2 px wide it was all outline (the second colour's near-black red), so no
+# step of its own showed beside the band's; 3-4 px wide its middle shows at the light step, a rib from its foot to its tip (1.0 left the top dark front on)
+def widen(pts, d):
+    """a thin strip's polygon (one edge base to tip, the tip at index 3, the other edge back) widened by d: its second edge moved out, the
+    tip half as far"""
+    if not d: return pts
+    P = [np.array(p, float) for p in pts]; ax = P[3] - P[0]; ax /= np.linalg.norm(ax); nv = np.array([-ax[1], ax[0]])
+    if np.dot(P[5] - P[1], nv) < 0: nv = -nv
+    return [tuple(q + (d * nv if k > 3 else 0.5 * d * nv if k == 3 else 0)) for k, q in enumerate(P)]
 ALPINE_FEATHER_R1 = dict(ALPINE_FEATHER); ALPINE_FEATHER_R1['E'] = ALPINE_FEATHER_R1.pop('W')   # (round 1's, facing E: the wearer-side can-fail)
 def alpine(c, feather=None):
     """an alpine hat: a tapered felt crown with a crease, a twisted cord band in the second colour with a feather tucked in on the wearer's
@@ -1591,16 +1626,16 @@ def alpine(c, feather=None):
             for sg in (-1, 1): pat[c.poly([(48 + sg * 1.2, 26.4), (48 + sg * 2.6, 25.6), (48 + sg * 5.4, 31.8), (48 + sg * 4.0, 32.4)]) & crown] = -1
             pat[c.poly([(48 - 3.4, 25.0), (48 - 4.6, 24.8), (48 - 7.4, 31.0), (48 - 6.2, 31.6)]) & crown & (pat == 0)] = 1
     twist = band & ((np.floor(hx).astype(int) + np.floor(hy).astype(int)) % 3 == 0)   # the cord's twist
-    bpat = np.zeros((H, W), int); bpat[twist] = -1; bpat[band & roll(twist, 1, 0) & ~twist] = 1
+    bpat = np.zeros((H, W), int); bpat[twist] = -1; bpat[band & roll(twist, 1, 0) & ~twist] = ALPINE_TWIST_LIT
     FE = feather or ALPINE_FEATHER; fk = c.fac if c.fac in FE else None
-    fth = (c.poly(FE[fk]) & ~(crown & ~band if fk == 'N' else np.zeros((H, W), bool))) if fk else np.zeros((H, W), bool)
+    fth = (c.poly(widen(FE[fk], ALPINE_FEATHER_W)) & ~(crown & ~band if fk == 'N' else np.zeros((H, W), bool))) if fk else np.zeros((H, W), bool)
     fpat = np.zeros((H, W), int); fpat[fth & roll(fth, -1, 0) & roll(fth, 1, 0)] = 1   # its rib
     ln = light(c, 44.0 if not c.side else 48.0, 31.0, 15, 11)
     out += [part('hat_crown', crown & ~band & ~bv, 'h2_hat', ln, HAT_Z, pat), part('hat_band', band, 'h2_hat2', ln, HAT_Z + 0.1, bpat, contour=0)]
-    if fth.any(): out.append(part('hat_feather', fth, 'h2_hat2', light(c, 60.0, 26.0, 8, 10, 0.6), HAT_Z + (0.2 if fk != 'N' else -0.3), fpat, contour=2))
+    if fth.any(): out.append(part('hat_feather', fth, ALPINE_FEATHER_MAT, light(c, 60.0, 26.0, 8, 10, 0.6), HAT_Z + (0.2 if fk != 'N' else -0.3), fpat, contour=2))
     if up.any():   # (round 2) front on the turned-up back brim beside the crown, a step into the crown's shade, its outer edge bound
         out += [part('hat_brimup', up & ~upedge, 'h2_hat', light(c, 48.0, 36.0, 20, 8, 0.5), HAT_Z - 0.2, None),
-                part('hat_upbind', upedge & up, ALPINE_BIND, light(c, 48.0, 36.0, 20, 8, 0.5), HAT_Z - 0.19, None, contour=0)]
+                part('hat_upbind', upedge & up, ALPINE_UPBIND, light(c, 48.0, 36.0, 20, 8, 0.5), HAT_Z - 0.19, None, contour=0)]
     bp = brim_parts(c, bv, HAT_Z + 0.5, ALPINE_BIND, 'h2_hatd', ly=32.0)
     if c.fac == 'N' and not c.side:   # from behind the cuff's outer edge on top takes the binding too
         bp[1].mask = bp[1].mask | (upedge & bv); bp[0].mask = bp[0].mask & ~upedge
@@ -2056,6 +2091,7 @@ def sprite(hid, body, F0, bow=False, var=None):
                     yt_ = int(np.nonzero(bnd[0].any(1))[0].min())
                     for x in (xs_.min(), xs_.max()):
                         if hat[yt_, x] and hat[yt_ + 1, x]: B[yt_, x, :3] = lrgb
+    if hid in EDGE_CLEAN and ln: B, hat = edge_clean(B, hat, hp, lrgb)
     if hid in ZFIX: z = np.where(hat & ~own & (z > -1e8), HAT_Z + 0.6, z)   # (batch 3) a hat px over the head part (the hat's outline drawn on
     # the head) kept the head's depth, so the paste dropped it and the hair showed through (the bucket's brim side on, 1 px)
     z = np.where(hat & (z < -1e8), HAT_Z + 0.6, z)   # (the bold outline's doubled pixels lie outside every part: the hat's depth, or the
@@ -2076,6 +2112,56 @@ def sprite(hid, body, F0, bow=False, var=None):
     out = dict(rgba=rgba, z=zz, kind=kind, off=off(F), hat=hat)
     _SPR[key] = out
     return out
+
+EDGE_CLEAN = ('boater',)   # (batch 3's lock polish, the critic: the boater's brim edge ragged and bitten, METHOD step 5) the brim's bottom edge
+# rebuilt after the render as one clean stair: the near-black bottom row, the lit line one px over it, nothing under it
+BRIM_GEO = ('hat_brim', 'hat_bind', 'hat_line', 'hat_bind_out')
+def clean_profile(yb):
+    """{column: the brim's lowest row} over its columns -> the same as one clean arc: unimodal (from each tip inward a notch up between
+    deeper rows is filled, the middle at the lowest row) and on each side the runs that step one row apart sorted shortest at the tip
+    (a 2-1-2 stair read as a bite)"""
+    xs = sorted(yb); v = [yb[x] for x in xs]; M = max(v)
+    i0 = v.index(M); i1 = len(v) - 1 - v[::-1].index(M)
+    def side(s):
+        cur = -10 ** 6; o = []
+        for y in s: cur = max(cur, y); o.append(cur)
+        runs = []
+        for y in o:
+            if runs and runs[-1][0] == y: runs[-1][1] += 1
+            else: runs.append([y, 1])
+        seg = [0]
+        for k in range(1, len(runs)):
+            if runs[k][0] - runs[k - 1][0] != 1: seg.append(k)
+        seg.append(len(runs))
+        for a_, b_ in zip(seg[:-1], seg[1:]):
+            ls = sorted(r[1] for r in runs[a_:b_])
+            for r, l in zip(runs[a_:b_], ls): r[1] = l
+        return [y for y, l in runs for _ in range(l)]
+    out = side(v[:i0]) + [M] * (i1 - i0 + 1) + side(v[i1 + 1:][::-1])[::-1]
+    return dict(zip(xs, out))
+def edge_clean(B, hat, hp, lrgb):
+    """(EDGE_CLEAN) the brim's bottom edge as drawn by its parts (no bold-outline doubling under it), its profile made one clean arc
+    (clean_profile); per column the near-black bottom px, the lit line straight over it, the binding over that where the line or the
+    near-black had doubled; what the brim had under the clean bottom dropped; a line px on the silhouette's side is its outline"""
+    geo = np.zeros((H, W), bool)
+    for p in hp:
+        if p.name in BRIM_GEO: geo |= p.mask
+    cols = np.nonzero(geo.any(0))[0]
+    if not len(cols): return B, hat
+    B = B.copy(); hat = hat.copy(); ink = np.array(BRIM_INK, np.uint8); ln = np.array(lrgb, np.uint8)
+    bm = [p for p in hp if p.name == 'hat_bind']; brgb = np.array(X2.hx(RAMPS[bm[0].mat][X2.FLOOR.get(bm[0].mat, 3)]), np.uint8) if bm else ln
+    out_c = np.array(X2.hx(RAMPS['h2_hat'][0]), np.uint8)
+    yc = clean_profile({int(x): int(np.nonzero(geo[:, x])[0].max()) for x in cols})
+    for x, y in yc.items():
+        for yy in range(y + 1, min(H, y + 4)):
+            if hat[yy, x]: hat[yy, x] = False; B[yy, x] = 0
+        hat[y, x] = True; B[y, x, :3] = ink; B[y, x, 3] = 255
+        if y - 1 >= 0 and hat[y - 1, x]: B[y - 1, x, :3] = ln
+        if y - 2 >= 0 and hat[y - 2, x] and ((B[y - 2, x, :3] == ink).all() or (B[y - 2, x, :3] == ln).all()): B[y - 2, x, :3] = brgb
+    zone = np.zeros((H, W), bool); zone[:, cols.min():cols.max() + 1] = True; zone &= PY >= int(np.nonzero(geo.any(1))[0].min())
+    side_ = hat & zone & (~roll(hat, 1, 0) | ~roll(hat, -1, 0)) & (B[..., :3] == ln).all(-1)
+    B[side_, :3] = out_c
+    return B, hat
 
 def brow_shade(hid, F, hp, hat, hd):
     """(the caps' lock polish) facing S, the brim's soft shadow on the brow: in each column of the bill, the px straight under the hat's
@@ -3037,11 +3123,12 @@ def reach_sheet(hids, path, old=None, lab=('old', 'new')):
     rows = []
     for hid in hids:
         for b in 'mf':
-            if old and os.path.exists(os.path.join(old, f'reach_{b}.png')): rows.append((f'{lab[0]} {b}', Image.open(os.path.join(old, f'reach_{b}.png')).convert('RGBA')))
+            op = [q for q in (os.path.join(old, f'reach_{hid}_{b}.png'), os.path.join(old, f'reach_{b}.png')) if old and os.path.exists(q)]   # (per hat, else the one hat's)
+            if op: rows.append((f'{lab[0]} {hid} {b}' if len(hids) > 1 else f'{lab[0]} {b}', Image.open(op[0]).convert('RGBA')))
             cs = [cell(hid, b, 'reach', f, i, box=(0, 0, 96, 96)) for f in 'WE' for i in (2, 3)]
             o = Image.new('RGBA', (sum(c.width + 2 for c in cs), 96)); x = 0
             for c in cs: o.paste(c, (x, 0)); x += c.width + 2
-            rows.append((f'{lab[1]} {b}', o))
+            rows.append((f'{lab[1]} {hid} {b}' if len(hids) > 1 else f'{lab[1]} {b}', o))
     g = _stack(rows, 'the reach side on, its two deepest frames (the bowed brim): W2 W3 E2 E3; ' + f'{lab[0]} over {lab[1]}, each body', k=1)
     g.resize((g.width * 3, g.height * 3), Image.NEAREST).save(path, optimize=True)
 
