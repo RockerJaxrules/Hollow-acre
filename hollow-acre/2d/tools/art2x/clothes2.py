@@ -39,7 +39,7 @@ FACINGS, FH = pl2x.FACINGS, pl2x.FH
 hexc = pl2x.hexc
 
 # ---------------------------------------------------------------- the slot materials (key set b)
-MATS = {'c2_shoe': 'shoes', 'c2_shoe2': 'shoes2', 'c2_top': 'top_phase0', 'c2_bot': 'pants', 'c2_bot2': 'bottom2', 'c2_acc': 'acc', 'c2_acc2': 'acc2', 'c2_hat': 'hatColor',
+MATS = {'c2_shoe': 'shoes', 'c2_shoe2': 'shoes2', 'c2_shoeg': 'shoes', 'c2_shoel': 'shoes', 'c2_sole2': 'shoes2', 'c2_top': 'top_phase0', 'c2_bot': 'pants', 'c2_bot2': 'bottom2', 'c2_acc': 'acc', 'c2_acc2': 'acc2', 'c2_hat': 'hatColor',
         'c2_hat2': 'hat2', 'c2_top2': 'top2'}
 SKIN_SLOTS = ('skin', 'hand', 'wrist', 'knee', 'shin', 'ankle')
 _SET = []
@@ -51,8 +51,13 @@ def setup():
         if m not in MAT_ID: MAT_ID[m] = len(MAT_NAME); MAT_NAME.append(m)
         CAP[m] = 4          # cloth stops at the light step (STANDARD 3); the highlight key is left to hair, metal and glass
         X2.MINCL[m] = 5     # big clean shapes (no speckle that would flicker frame to frame)
+    # (shoes round 2) the shine and the rim at the highlight, the lit line parting the near boot from the far one at the light step:
+    # each its own material held at one step (shaded, a line broke into 1-3 px pieces that the cluster rule melted into specks)
+    CAP['c2_shoeg'] = 5; X2.FLOOR['c2_shoeg'] = 5; X2.MINCL['c2_shoeg'] = 2
+    CAP['c2_shoel'] = 4; X2.FLOOR['c2_shoel'] = 4; X2.MINCL['c2_shoel'] = 2
+    X2.FLOOR['c2_sole2'] = 3   # (a sneaker's cream sole never shades under the cream's base: facing down it went grey-mauve)
     S.OUTLINE_COLS.update(X2.hx(RAMPS[m][0]) for m in MATS)
-    S.BODY_OCC = tuple(S.BODY_OCC) + ('skirt', 'hood', 'scarf_wrap', 'scarf_knot', 'scarf_front', 'scarf_back', 'scarf_end', 'scarf_over')   # (this process:
+    S.BODY_OCC = tuple(S.BODY_OCC) + ('skirt', 'hood', 'scarf_wrap', 'scarf_knot', 'scarf_front', 'scarf_back', 'scarf_end', 'scarf_over', 'boot')   # (this process:
     # the arm check counts what lies on the body as body, as the torso)
     _SET.append(1)
 
@@ -210,7 +215,7 @@ def front_tools(F, grow=1):
     for p in F.parts:
         if p.name in S.TOOL_PARTS: out |= p.mask & ((p.z >= tz) | body)
     return ndi.binary_dilation(out, iterations=grow) if grow and out.any() else out
-GARMENT_PARTS = ('skirt', 'hood', 'scarf_wrap', 'scarf_knot', 'scarf_front', 'scarf_back', 'scarf_end', 'scarf_over')
+GARMENT_PARTS = ('skirt', 'hood', 'scarf_wrap', 'scarf_knot', 'scarf_front', 'scarf_back', 'scarf_end', 'scarf_over', 'boot')
 
 def lit_top(m):
     """the row just under a shape's top outline (the outline drawn on its own top row): its lit edge"""
@@ -698,34 +703,282 @@ GARMENTS = {
 # ---- the shoes (rollout batch 1): today's four kinds on the base's bare feet, every facing and clip. The rig's own shoe (style2x:
 # the foot's pose, heel strike, push-off, the planted foot on its ground point) in the shoe's colour, a sole, a lit top; boots carry
 # the shoe up the shin (the leg's own outline: a boot hugs it) to a rim
+# Round 2 (the critic's 5/10: "colour changes on one rig shoe; nothing in the outline tells them apart"): each kind has its own
+# outline. The plain shoes (approved, installed) are drawn exactly as in round 1. The others:
+#  - wellies: a rubber tube 1 px wider than the shin each side, straight (a cylinder, not the calf's taper), to a hand under the
+#    knee, flaring at the top to an open rim seen a little from above (the dark inside beside the leg, the front lip lit to the
+#    highlight); a broad rounded toe; a soft rubber shine down the shaft (a highlight streak beside a light one) and on the toe;
+#  - riding boots: slim leather following the calf to just under the knee, its top cut higher at the knee's front side on (a
+#    Spanish top); a 2-row cuff in the second colour with the outline along its top (the boot is its own part over the leg, so
+#    the renderer draws that line, so the cuff is 3 rows: the line and two of colour); a crisp 1 px leather shine; a long narrow toe, a thin sole and a heel block with the arch
+#    cut out under the instep side on;
+#  - sneakers: a chunky toe (taller, the sole's line kept), a cream sole whose side edge is lit (its own material, floored at the
+#    cream's base step: facing down it was shaded grey-mauve and lost at 1x) and a step wider than the upper from the front, a
+#    cream toe bumper, cream laces across the tongue (front) and along the instep (side), a cream heel tab from behind.
+# Side on, the near boot over the far one gets a lit line inside its outline (LESSONS, shoes stacking: the walk's passing frames
+# merged two near-black boots into one block), and the far boot is a step darker with its leg.
 SHOE_KINDS = {'shoes': dict(label='Shoes', sole='deep'),
-              'wellies': dict(label='Wellies', sole='deep', shaft=0.22),                 # (rubber, to a hand under the knee)
-              'sneakers': dict(label='Sneakers', sole='shoes2'),                         # (a pale sole and a lit lace line)
-              'ridingboots': dict(label='Riding boots', sole='deep', shaft=0.12, cuff=True)}   # (to under the knee, a turned cuff)
+              'wellies': dict(label='Wellies', sole='deep', boot='welly'),
+              'sneakers': dict(label='Sneakers', sole='shoes2', sneaker=True),
+              'ridingboots': dict(label='Riding boots', sole='deep', boot='riding')}
+BOOT = {
+    # top: the rim's place down the shin (a share of its length from the knee); grow: px past the shin each side; flare: px more at
+    # the rim; straight: a tube (the top's width all the way down) or the calf's taper; spanish: px the top rises at the leg's front
+    # side on; cuff: rows of the second colour under the top
+    'welly': dict(top=0.42, grow=1.0, grow_side=0.8, flare=0.6, straight=True, open=True, cuff=0, spanish=0.0, shine=2,
+                  foot=dict(heel=2.9, toe=2.8, ext=0.5, ank=(3.1, 2.6))),
+    'riding': dict(top=0.28, grow=0.5, flare=0.0, straight=False, open=False, cuff=3, spanish=1.8, shine=1,
+                   foot=dict(heel=2.6, toe=1.8, ext=1.0, ank=(2.7, 2.4))),
+}
+SNEAKER_FOOT = dict(heel=2.8, toe=2.9, ext=0.5, ank=(3.0, 2.6))
+LIGHT_DIR = (-0.6, -0.8)   # the light's side on the screen (top left), for the shines
 def bottom_rows(m, n):
     return m & ~shift(m, 0, -n)
+
+def shin_axis(k0, a0):
+    """per pixel: along the shin from the knee (px, unclipped), across it (px, + toward the light's side), and its length"""
+    L = max(1e-6, math.dist(k0, a0)); ux, uy = (a0[0] - k0[0]) / L, (a0[1] - k0[1]) / L
+    nx, ny = -uy, ux
+    if nx * LIGHT_DIR[0] + ny * LIGHT_DIR[1] < 0: nx, ny = -nx, -ny
+    along = (PX - k0[0]) * ux + (PY - k0[1]) * uy; across = (PX - k0[0]) * nx + (PY - k0[1]) * ny
+    return along, across, L
+
+def shoe_of(F, w):
+    """the shoe part of leg w ('L'/'R' front and back, 'n'/'f' side on)"""
+    if F.side: return part(F, 'shoe_' + {'n': 'near', 'f': 'far'}[w])[0]
+    return [p for p in F.parts if p.name == 'shoe' and getattr(p, 'side', None) == w][0]
+
+def side_foot(F, w, cfg):
+    """side on: the foot drawn again from the rig's heel, toe and ankle with the kind's own radii; the toe and heel grow upward, so
+    the sole keeps its line on the ground (the shoe-plant check)"""
+    J = F.rig['J']; h = (F.X(J['heel_' + w][0]), J['heel_' + w][1]); t = (F.X(J['toe_' + w][0]), J['toe_' + w][1])
+    a = (F.X(J['ank_' + w][0]), J['ank_' + w][1])
+    L = max(1e-6, math.dist(h, t)); u = ((t[0] - h[0]) / L, (t[1] - h[1]) / L)
+    t2 = (t[0] + u[0] * cfg['ext'], t[1] + u[1] * cfg['ext'])
+    h2 = (h[0], h[1] - (cfg['heel'] - 2.7)); t2 = (t2[0], t2[1] - (cfg['toe'] - 2.3))
+    m = cap_mask(h2, t2, cfg['heel'], cfg['toe']) | ell_mask(a[0], a[1] + 0.8, *cfg['ank'])
+    return m, h, t2, a
+
+def front_foot(p, kind):
+    """facing S and N: the rig's foot reshaped by rows (its bottom row kept): wider and rounder (wellies), a sole a step wider
+    than the upper (sneakers), a narrow toe (riding boots)"""
+    m = p.mask; ys = np.nonzero(m.any(1))[0]
+    if not len(ys): return m
+    y0, y1 = ys.min(), ys.max(); Y = np.arange(H)[:, None]
+    wide = m | shift(m, 1, 0) | shift(m, -1, 0)
+    if kind == 'wellies': return np.where(Y < y1, wide, m)
+    if kind == 'sneakers': return np.where(Y >= y1 - 1, wide, m)
+    narrow = m & shift(m, 1, 0) & shift(m, -1, 0)
+    return np.where(Y >= (y0 + y1) / 2.0 + 0.5, narrow, m)
+
+BOOT_HEMS = ('shortshorts', 'shorts', 'miniskirt')   # the bottoms with v2 art whose hems a boot's top must keep clear of
+def real_hems(F):
+    """per bottom in BOOT_HEMS with a cached layer: per column, the last row of its cloth on the legs (-1 where none), this frame"""
+    c, i = F.frame; out = []; sk = keys_of(*SKIN_SLOTS)
+    for g in BOOT_HEMS:
+        if not os.path.exists(pkl('g', g, F.body)): continue
+        L = layer_of(g, F.body, c, F.fac, i); al = L[..., 3] > 0; cl = al & ~in_set(L, sk); cl[:90] = False; al[:90] = False
+        last = lambda m: np.where(m.any(0), m.shape[0] - 1 - np.argmax(m[::-1], axis=0), -1)
+        out.append((last(cl), last(al)))   # (its cloth's last row; its last row of any kind: a bottom bares the skin under the base's
+        # grey shorts, and that skin is drawn over a boot, so the boot shows only under it)
+    return out
+
+def boot_shaft(F, kind, cfg, leg, h0, k0, a0, w):
+    """the shaft as its own part over its leg: (mask, the inside of an open rim, the lip, the cuff, along, across, the shaft's
+    length, the top, the top's half-width, the tube)"""
+    d = S.DIM[F.body]
+    along, across, L = shin_axis(k0, a0)
+    rk, ra = (d['shin'], d['shin'] - 0.6) if F.side else (d['shin'] + 0.2, d['shin'] - 0.6)
+    r = lambda a_: rk + (ra - rk) * np.clip(a_ / L, 0, 1)
+    grow = cfg.get('grow_side', cfg['grow']) if F.side else cfg['grow']
+    def shape(top):
+        Rtop = r(top) + grow
+        R = (Rtop if cfg['straight'] else r(along) + grow) + cfg['flare'] * np.clip(1.0 - (along - top) / 1.6, 0, 1)
+        cut = np.full((H, W), top)
+        if F.side and cfg['spanish']:   # (the top rises toward the leg's front: the toes' side, the facing)
+            front = across if F.fac == 'W' else -across
+            if abs(a0[1] - k0[1]) < 0.5 * L: front = np.zeros((H, W))   # (a shin lying near level, the kneel's: a straight top)
+            cut = top - cfg['spanish'] * np.clip(front / Rtop, 0, 1)
+        tube = (along >= cut) & (along <= L + 1.5) & (np.abs(across) <= R)
+        inside = lip = np.zeros((H, W), bool)
+        if cfg['open']:   # the opening seen a little from above: an ellipse round the top, the inside dark
+            Rr = Rtop + cfg['flare']; ry = 1.5 if not F.side else 1.2
+            E = (across / Rr) ** 2 + ((along - top) / ry) ** 2 <= 1.0
+            Eup = (across / Rr) ** 2 + ((along - top + 1.0) / ry) ** 2 <= 1.0
+            inside = E & ~(E & ~Eup & (along >= top - 0.3))
+            tube |= E
+        # (round 2) the leg's own pixels under the top line are the boot's too: the knee's rounded end is wider than the shaft, and its
+        # skin peeked out beside the boot's top (sit N's warm line)
+        tube |= leg.mask & (along >= cut) & (along <= L + 1.5)
+        # the leg shows through the opening (it comes out of the boot), but never as a single row (a foreshortened knee): there the rim
+        # stays closed
+        show = inside & leg.mask; one = show & ~shift(show, 0, 1) & ~shift(show, 0, -1)
+        m = tube & ~(show & ~one)
+        if cfg['open']:   # the front lip: the row under the top edge (that edge is the outline the renderer draws against the leg)
+            lip = lit_top(m) & (along < top + 2.6) & ~inside
+        cuff = m & (along < cut + cfg['cuff']) if cfg['cuff'] else np.zeros((H, W), bool)
+        return m, inside & m, lip & m, cuff, Rtop, tube
+    # (round 2: the top under the kneecap, never on it, at least 2.2 px down the shin on the screen where the shin is foreshortened)
+    top0 = min(max(cfg['top'] * L, 2.2), L - 3.0)
+    # (round 2, the critic: a warm 1 px line along the hem at sit N) a hem must never end 2 rows over the boot's top: the one row of
+    # skin between two outlines reads as a seam. Where a knee comes toward or away from the camera (sit N, the hurt, the reach's
+    # kneel) a hem projects near the boot, so the top moves, by the least it can, against the hems of the bottoms drawn so far (their
+    # layers, this frame: a new bottom means cutting the boots again, and boot-gap checks it)
+    hems = real_hems(F)
+    def ok(m):
+        has = m.any(0); bt = np.argmax(m, axis=0); bad = np.zeros(W, bool)
+        for cb, eb in hems:
+            vb = np.where(bt > eb, bt, eb + 1)   # (the boot's top as it shows, under the bottom's layer)
+            bad |= has & (cb >= 0) & (vb == cb + 2)
+        return int(bad.sum()) <= 1
+    best = None
+    # (up to 4 px up the shin, under the hems: seated, a boot rides up; at most 2 px down: lower, sit W's welly sank to the ankle.
+    # Where a bottom's bared skin is drawn over the boot's top (the base's grey shorts project onto the shin's top in sit N, the hurt
+    # and the reach's kneel) no top clears it: the boots would have to be drawn over the bottoms; boot-gap lists those frames)
+    for dt in sorted(np.arange(-4.0, 2.01, 0.5), key=lambda v: (abs(v), v > 0)):
+        t = top0 + dt
+        if t < 0.6 or t > L - 2.5: continue
+        res = shape(t)
+        if ok(res[0]): best = (t, res); break
+    t, res = best if best else (top0, shape(top0))
+    m, ins, lip, cuff, Rtop, tube = res
+    return m, ins, lip, cuff, along, across, L, t, Rtop, tube
 
 def shoe_dress(kind):
     k = SHOE_KINDS[kind]
     def f(F):
+        if k.get('boot') or k.get('sneaker'): return shoe_dress2(F, kind, k)
         for p in F.parts:
             if not p.name.startswith('shoe'): continue
             m = p.mask; pat = np.zeros((H, W), int); sole = bottom_rows(m, 2)
             if k['sole'] == 'deep': pat[sole] = -2   # (the sole, the leather's deep step)
-            pat[lit_top(m) & ~sole] = 1                # (the lit instep: on sneakers the lace line)
+            pat[lit_top(m) & ~sole] = 1                # (the lit instep)
             addpat(p, pat)
-        if 'shaft' not in k: return
-        for p, h0, k0, a0, w in legs_of(F):
-            s_, L1 = leg_s(h0, k0, a0); top = L1 + k['shaft'] * math.dist(k0, a0)
-            shaft = p.mask & (s_ > top); band = shaft & (s_ <= top + 1.8)
-            remat(p, [(shaft, 'c2_shoe')] + ([(band, 'c2_shoe2')] if k.get('cuff') else []))
-            p.pattern = np.where(shaft, np.where(band, 1, 0), 0 if p.pattern is None else p.pattern)   # (the rim lit; the shin's own skin marks gone)
     return f
+
+def shoe_dress2(F, kind, k):
+    cfg = BOOT.get(k.get('boot')); back = F.fac == 'N'
+    near_parts, far_parts = [], []
+    Fb = S.build(F.body, F.fac, F.frame, 'base_' + F.body, None)   # (the bare feet: every shoe covers its own, whatever its shape, since a
+    # layer cannot take away a pixel of the bare foot the base draws)
+    bare = {(getattr(p, 'side', None) if not F.side else {'shoe_near': 'n', 'shoe_far': 'f'}.get(p.name)): p.mask for p in Fb.parts if p.name.startswith('shoe')}
+    tl = ndi.binary_dilation(tool_mask(F), iterations=1)   # (what a boot adds past the leg and the bare foot yields to a tool there, grown
+    # 1 px, as the skirt's drape: the game stacks the tool's front part over the layer; the can held at the far hip met a shaft W0)
+    for leg, h0, k0, a0, w in legs_of(F):
+        sp = shoe_of(F, w); far = F.side and w == 'f'
+        # the foot
+        m0 = sp.mask.copy()
+        if F.side:
+            fcfg = cfg['foot'] if cfg else SNEAKER_FOOT
+            m, heel, toe, ank = side_foot(F, w, fcfg); sp.mask = m
+        else:
+            sp.mask = front_foot(sp, kind); heel = toe = ank = None
+        sp.mask = sp.mask & ~(tl & ~m0)
+        m = sp.mask; pat = np.zeros((H, W), int); rules = []
+        ys = np.nonzero(m.any(1))[0]; y1 = ys.max() if len(ys) else 0
+        if kind == 'sneakers':
+            sole = bottom_rows(m, 2); rules.append((sole, 'c2_sole2'))
+            pat[sole & ~shift(sole, 0, 1)] = 1                     # (its side edge lit, the top row of the sole)
+            if F.side:   # the toe bumper: the toe's end over the sole, cream; the laces: dots along the instep
+                along_f = ((PX - heel[0]) * (toe[0] - heel[0]) + (PY - heel[1]) * (toe[1] - heel[1])) / max(1e-6, math.dist(heel, toe)) ** 2
+                bump = m & ~sole & (along_f > 0.86) & (PY > toe[1] - 1.6)
+                rules.append((bump, 'c2_sole2'))
+                inst = lit_top(m) & ~sole & (along_f > 0.30) & (along_f < 0.78)
+                xs = np.nonzero(inst.any(0))[0]
+                dots = np.zeros((H, W), bool)
+                for x in xs:
+                    if (x - xs.min()) % 2 == 0: dots[:, x] = inst[:, x]
+                rules.append((dots, 'c2_sole2')); pat[dots] += 1
+            elif not back:   # facing S: two lace bars across the tongue
+                ax = J_ank(F, w)[0]; ay = int(math.floor(J_ank(F, w)[1]))
+                lace = np.zeros((H, W), bool)
+                for yy in (ay - 1, ay + 1):
+                    if 0 <= yy < H: lace[yy] = np.abs(PX[yy] - ax) <= 1.6
+                lace &= m & ~sole; rules.append((lace, 'c2_sole2')); pat[lace] += 1
+            else:   # from behind: a cream heel tab at the collar's middle
+                ax = J_ank(F, w)[0]; top_ = ys.min() if len(ys) else 0
+                tab = m & (np.abs(PX - ax) <= 1.1) & (PY >= top_ + 1) & (PY < top_ + 3.5)
+                rules.append((tab, 'c2_sole2'))
+        else:
+            # boots: the sole the leather's deep step (wellies: 2 rows of tread; riding boots: a thin sole and a heel block)
+            if kind == 'wellies': pat[bottom_rows(m, 2)] = -2
+            else:
+                pat[bottom_rows(m, 1)] = -2
+                if F.side:   # the heel block 2 rows at the back, and the arch cut out under the instep
+                    along_f = ((PX - heel[0]) * (toe[0] - heel[0]) + (PY - heel[1]) * (toe[1] - heel[1])) / max(1e-6, math.dist(heel, toe)) ** 2
+                    pat[bottom_rows(m, 2) & (along_f < 0.22)] = -2
+                    arch = bottom_rows(m, 1) & (along_f > 0.30) & (along_f < 0.52)
+                    if F.rig['contact'].get(w): pat[arch] = -4   # (painted dark, not cut away: a layer cannot remove the bare foot under it)
+            # the toe's glint (the shine's end): two pixels on the toe's lit top
+            if F.side:   # (inside the toe, never on its edge: on the edge it read as spikes)
+                inner = m & shift(m, 1, 0) & shift(m, -1, 0) & shift(m, 0, -1) & shift(m, 0, 1)
+                tg = shift(lit_top(m), 0, 1) & inner & (np.hypot(PX - toe[0], PY - toe[1]) < 3.4)
+                ys_, xs_ = np.nonzero(tg); o_ = np.argsort(np.hypot(xs_ + 0.5 - toe[0], ys_ + 0.5 - toe[1]))[2:]
+                tg[ys_[o_], xs_[o_]] = False
+            else:
+                tg = np.zeros((H, W), bool)
+                if len(ys) and not back:
+                    yy = y1 - 3; xs = np.nonzero(m[yy])[0] if 0 <= yy < H else []
+                    if len(xs): tg[yy, xs.min() + 1:xs.min() + 3] = True
+            rules.append((tg, 'c2_shoeg')); pat[tg] = 3
+        sp.mat = (lambda base, rules: (lambda mm: _apply(base(mm), mm, rules)))(sp.mat, rules)
+        sp.pattern = pat
+        if F.side: (far_parts if far else near_parts).append(sp)
+        if not cfg: continue
+        # the shaft
+        bm, ins, lip, cuff, along, across, L, top, Rtop, tube = boot_shaft(F, kind, cfg, leg, h0, k0, a0, w)
+        bm = bm & ~(tl & ~leg.mask)
+        # one boot: inside the shaft's tube the foot gives way to the shaft (its shading carries down to the sole; the foot's own lit
+        # instep across it read as a seam), so the foot shows as the toe forward of it and the sole under it
+        keep = bottom_rows(sp.mask, 2)   # (the sole's two rows stay the foot's: the planted-shoe drift check compares them)
+        sp.mask = sp.mask & ~(tube & (along <= L + 1.5) & ~keep)
+        if not sp.mask.any(): sp.mask = keep
+        sp.mask = sp.mask | bare.get(w, np.zeros((H, W), bool))
+        bpat = np.zeros((H, W), int); brules = []
+        bpat[ins] = -4
+        if cfg['open']: brules.append((lip, 'c2_shoeg')); bpat[lip] = 3
+        if cfg['cuff']:
+            brules.append((cuff, 'c2_shoe2'))
+            bpat[cuff & ~shift(cuff, 0, 1)] = 1   # (its top row, just under the outline, lit)
+        # the shine: a line down the shaft on the light's side (rubber: a highlight beside a light step; leather: a crisp line)
+        sx = 0.42 * Rtop
+        ln = bm & ~ins & ~lip & ~cuff & (along > top + (2.0 if cfg['open'] else cfg['cuff'] + 1.0)) & (along < L + 1.2)
+        hi = ln & (np.abs(across - sx) < 0.5)
+        brules.append((hi, 'c2_shoeg')); bpat[hi] = 3
+        if cfg['shine'] > 1: brules.append((ln & ~hi & (np.abs(across - sx + 1.0) < 0.5), 'c2_shoel'))
+        bz = min(leg.z + 0.5, sp.z - 0.05)
+        bp = F.add('boot', bm, mat_split(brules, 'c2_shoe'), n_cap(k0, a0, Rtop + 0.6, Rtop + 0.4, 0.8), bz, contour=2,
+                   shift=getattr(leg, 'shift', 0), pattern=bpat)
+        bp.side = w
+        sp.nocontour = tuple(getattr(sp, 'nocontour', ())) + ('boot',)   # (the foot and its shaft are one boot: no seam)
+        if F.side: (far_parts if far else near_parts).append(bp)
+    if F.side and near_parts and far_parts:
+        # the near boot over the far one: a lit line just inside the outline the renderer draws between them
+        nm = np.zeros((H, W), bool); fm = np.zeros((H, W), bool)
+        for p in near_parts: nm |= p.mask
+        for p in far_parts: fm |= p.mask
+        K4 = np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], bool)
+        edge = nm & ndi.binary_dilation(fm & ~nm, structure=K4)
+        ring = nm & ndi.binary_dilation(edge, structure=K4) & ~edge & ~ndi.binary_dilation(~nm & ~fm, structure=K4)
+        lab, k_ = ndi.label(ring, structure=np.ones((3, 3), bool))
+        for j in range(1, k_ + 1):
+            if (lab == j).sum() < 2: ring[lab == j] = False   # (no lone pixel: the speckle check)
+        for p in near_parts:
+            r_ = ring & p.mask
+            if r_.any(): p.mat = (lambda base, r_: (lambda mm: _apply(base(mm) if callable(base) else np.where(mm, MAT_ID[base], -1), mm, [(r_, 'c2_shoel')])))(p.mat, r_)
+
+def J_ank(F, w):
+    a = F.rig['J']['ank_' + w]; return (F.X(a[0]) if F.side else a[0], a[1])
+
+def _apply(out, m, rules):
+    for mk, mt in rules: out = np.where(m & mk & (out >= 0), MAT_ID[mt], out)
+    return out
 
 for _k, _v in SHOE_KINDS.items():
     GARMENTS[_k] = dict(slot='shoes', label=_v['label'], outfit=(lambda sole: (lambda b: dict(shoes='c2_shoe', sole=sole, bare=False)))('c2_shoe2' if _v['sole'] == 'shoes2' else 'c2_shoe'),
                         dress=shoe_dress(_k), mats=('c2_shoe', 'c2_shoe2'), keys=('shoes', 'shoes2'))
 SHOES = list(SHOE_KINDS)
+SHOE_DRIFT = ('idle', 'sit', 'axe', 'pick', 'hoe', 'can', 'rod', 'strike')   # the clips whose feet stay planted (the drift check)
 def shoe_plant(gid, b, plant=None):
     """(frames, [faults]): each frame's lowest opaque row with the shoes on against the bare base's"""
     n, bad = 0, []
@@ -971,6 +1224,20 @@ def rigid_region(gid, F, L):
     elif G['slot'] == 'bottom':
         Y = F.PYl if F.side else PY; reg = tor & (Y >= WAIST + F.dy) & (Y < WAIST + F.dy + 2.2); ref = tor   # (the waistband; the skirt's
         # folds start under it and follow the knees)
+    elif G['slot'] == 'shoes':
+        # (shoes round 2: round 1 fell through to the scarf's wrap here and compared nothing) a planted foot holds its spot on the
+        # ground: its sole, the bottom 2 rows of each shoe whose foot is planted, on every frame of the clips that keep the
+        # feet planted (idle, sit, every tool swing), against the clip's first frame in that facing, where it lies (no offset)
+        if F.frame[0] not in SHOE_DRIFT: return np.zeros((H, W), bool), b'', (0, 0)
+        reg = np.zeros((H, W), bool)
+        for p in F.parts:
+            if p.name.startswith('shoe'):
+                w = getattr(p, 'side', None) if not F.side else {'shoe_near': 'n', 'shoe_far': 'f'}.get(p.name)
+                if F.rig['contact'].get(w): reg |= bottom_rows(p.mask, 2)   # (the sole: the boots' tube trims the foot above it as the shin tilts)
+        ref = reg
+        cover = parts_mask(F, lambda n: n.startswith(('arm', 'hand')))
+        reg &= ~ndi.binary_dilation(cover, iterations=2) & ~ndi.binary_dilation(tool_mask(F), iterations=2) & (L[..., 3] > 0)
+        return reg, (b'planted' if reg.any() else b''), (0, 0)
     else:
         wr = parts_mask(F, lambda n: n == 'scarf_wrap'); reg = wr.copy(); ref = wr
     cover = parts_mask(F, lambda n: n.startswith(('arm', 'hand', 'scarf_front', 'scarf_back', 'scarf_end', 'scarf_knot', 'scarf_over')))
@@ -1202,8 +1469,8 @@ HAIR = {'f': 'pixie', 'm': 'short'}   # locked batch-1 styles (installed in spr/
 # under the skin it borders; never the hair's value where they touch)
 DEF = {'hoodie': {'top_phase0': '#2e3a52', 'top2': '#d8ccb0'}, 'crop': {'top_phase0': '#3c5a36'}, 'lowcut': {'top_phase0': '#6e2434'},
        'lowcut_cl': {'top_phase0': '#6e2434'}, 'miniskirt': {'pants': '#3e1c34'}, 'shortshorts': {'pants': '#363c22'}, 'shorts': {'pants': '#30364a'},
-       'scarf': {'acc': '#6a2222', 'acc2': '#d8ccb0'}, 'shoes': {'shoes': '#2e1e14'}, 'wellies': {'shoes': '#1a2a1c'},
-       'sneakers': {'shoes': '#3a1e24', 'shoes2': '#c8bca0'}, 'ridingboots': {'shoes': '#2a2220', 'shoes2': '#8a6a4a'},
+       'scarf': {'acc': '#6a2222', 'acc2': '#d8ccb0'}, 'shoes': {'shoes': '#2e1e14'}, 'wellies': {'shoes': '#1c3022'},
+       'sneakers': {'shoes': '#3a1e24', 'shoes2': '#a89c80'}, 'ridingboots': {'shoes': '#2a2428', 'shoes2': '#5a1f2e'},
        'cowboy': {'hatColor': '#3a2416', 'hat2': '#d8ccb0'}}
 # each piece's look: the pieces worn with it (the critic judges the piece; the rest is context)
 LOOKS = {'hoodie': {'f': ['shortshorts'], 'm': ['shortshorts']}, 'crop': {'f': ['miniskirt'], 'm': ['shortshorts']},
@@ -1376,7 +1643,8 @@ def drift(gid, b, plant=None):
                 L0, r0, o0 = first[k]; dx, dy = org[0] - o0[0], org[1] - o0[1]
                 if plant == (c, fac, i): dx, dy = dx, dy
                 L0s, r0s = shift(L0, dx, dy), shift(r0, dx, dy)
-                both = ndi.binary_erosion(reg & r0s, structure=np.ones((3, 3), bool)); n_cmp += 1
+                both = (reg & r0s) if gid in SHOE_KINDS else ndi.binary_erosion(reg & r0s, structure=np.ones((3, 3), bool)); n_cmp += 1   # (a planted
+                # shoe is compared exactly: eroded, its 3-row region kept only the sole's even middle row, and a 1 px slide measured 0)
                 n = int((both & (L[..., :3] != L0s[..., :3]).any(-1)).sum())
                 if n: bad.append(f'{c} {fac}{i}: {n} px'); worst = max(worst, n)
     return worst, bad, n_cmp
@@ -1645,6 +1913,11 @@ def selftests():
     B = comp(A, L); L2 = L.copy(); ys, xs = np.nonzero(in_set(L, keys_of('top_phase0'))); L2[ys[:3], xs[:3]] = 0
     n = fit_count(A, L2, B)[0]; out.append(('cloth-fit-can-fail', n >= 1, f'3 garment pixels dropped from the crop top\'s layer measure {n} px'))
     w, _, _ = drift('hoodie', b, plant=('walk', 'S', 2)); out.append(('cloth-drift-can-fail', w > 0, f'a planted 1 px shift on the hoodie\'s walk S2 measures {w} px'))
+    if os.path.isdir(os.path.join(RUN, 'cache_shoes_r1')):   # (shoes round 2: round 1's riding boots showed the sliver the critic saw)
+        bad_, n_ = with_cache('cache_shoes_r1', ['ridingboots'], lambda: boot_gap('ridingboots', 'm'))
+        out.append(('boot-gap-can-fail', bool(bad_), f'round 1\'s riding boots on him read {len(bad_)} frames with a 1-row sliver ({bad_[0] if bad_ else "passed"})'))
+    for sk in [g for g in SHOES if os.path.exists(pkl('g', g, b))][:1]:   # (shoes round 2: the planted-shoe drift can fail)
+        w, _, n_ = drift(sk, b, plant=('axe', 'W', 3)); out.append(('cloth-drift-shoes-can-fail', w > 0 and n_ > 0, f'the {sk} shifted 1 px on the axe\'s W3 (a planted foot) measure {w} px over {n_} comparisons'))
     bad, _ = turned('scarf', b, mirror=True); out.append(('turned-can-fail', len(bad) > 0, f'the scarf with its side-on features mirrored reads {len(bad)} faults'))
     bad, _ = no_underwear(b, bottoms=['crop'], tops=[]); out.append(('no-underwear-can-fail', len(bad) > 0, f'the crop top over the bare base (no bottom) shows the base\'s shorts in {len(bad)} frames'))
     sh, dp = list(SKIN_MID) + [255], list(HI.ramp2(pl2x.SLOT['skin'], 'skin')[1]) + [255]
@@ -1705,13 +1978,22 @@ def report(gids=SAMPLE, hats=SAMPLE_HATS):
                      f' (left to the base: {left} px of its own greys only re-shaded, under any top or bottom; {kept} px of its bold outline beside the garment\'s, which a layer cannot take away)' + J(fr))
             if True:   # (round 1's stand-in shoes skipped these; the shoe kinds are judged now)
                 w, bad, n = drift(gid, b)
-                L.append(f'{P(w == 0)} cloth-drift {gid} {b}: {w} px over {n} comparisons (each frame\'s rigid part against its clip\'s first with the same body shape, moved by its whole-pixel offset)' + J(bad))
+                L.append(f'{P(w == 0 and n > 0)} cloth-drift {gid} {b}: {w} px over {n} comparisons (' + ("each planted shoe's sole and toe on idle, sit and every tool clip against the clip's first frame in that facing" if gid in SHOE_KINDS else "each frame\'s rigid part against its clip\'s first with the same body shape, moved by its whole-pixel offset") + '; no comparison is a FAIL)' + J(bad))
                 w, bad = speckle(gid, b)
                 L.append(f'{P(w == 0)} speckle {gid} {b}: {w} lone fill pixels in a frame at most (no pixel of the garment or the bared skin without a same-colour neighbour)' + J(bad))
             if gid in SHOE_KINDS:
                 n, bad = shoe_plant(gid, b)
                 L.append(f'{P(not bad)} shoe-plant {gid} {b}: {n} frames (idle, walk, run, sit, every facing): the shoe\'s lowest row is the bare '
                          f'foot\'s or one under it (the sole), never above it (a float) nor lower (a sink), and so every planted foot keeps its ground point' + J(bad))
+                if SHOE_KINDS[gid].get('boot'):
+                    bad, n = boot_gap(gid, b); tab_ = json.load(open(os.path.join(pl2x.HD, 'pl2.json')))
+                    held = [x for x in bad if tab_['clips'][x.split()[1]]['ms'][int(x.split()[2][1:].rstrip(':'))] >= HELD_MS]
+                    fast = [x for x in bad if x not in held]
+                    L.append(f'{P(not held)} boot-gap {gid} {b}: {n} frames (every clip and facing, under the short shorts, the shorts and the mini skirt): on the held '
+                             f'frames ({HELD_MS} ms or longer: idle, sit, the holds and hits) no 1-row sliver of skin between a hem and the boot\'s top (more than 2 px in a '
+                             f'frame; round 1: the line along the hem at sit N)' + J(held))
+                    L.append(f'NOTE boot-gap-fast {gid} {b}: {len(fast)} of the fast frames (under {HELD_MS} ms: the walk\'s and run\'s passing and flight frames, the reach) keep '
+                             f'a 1-row line where a knee comes toward or away from the camera and the hem projects onto the boot\'s top' + J(fast, 6))
             if gid in FEATS:
                 bad, n = turned(gid, b)
                 L.append(f'{P(not bad)} turned {gid} {b}: {n} readings on every idle, walk and run frame (' + ', '.join(f'{f}: ' + ' '.join(f'{k} {v}' for k, v in RULES[f].items()) for f in FEATS[gid]) + ')' + J(bad))
@@ -1793,7 +2075,7 @@ def piece_sheet(piece):
         pieces = [piece] + LOOKS[piece][b]
         blk = Image.new('RGBA', (len(PICKS) * cw + 30, 4 * ch + 30), DARK)
         label(blk, f'{label_of(piece)}, {"female" if b == "f" else "male"} body; worn with ' + ', '.join(label_of(g).lower() for g in LOOKS[piece][b]) +
-              f', {HAIR[b]} hair, stand-in shoes', (4, 1))
+              f', {HAIR[b]} hair' + ('' if piece in SHOE_KINDS else ', the plain shoes'), (4, 1))   # (round 1 said "stand-in shoes" on the shoes' own sheets)
         for j, (c, i, nm) in enumerate(PICKS):
             label(blk, nm, (30 + j * cw + 4, 15))
             for k, fac in enumerate(FACINGS):
@@ -1803,15 +2085,20 @@ def piece_sheet(piece):
         blocks.append(blk)
     # five dyes on the idle, S W N E
     sl = GARMENTS.get(piece, HATS.get(piece))['slot']; dyes = DYES[sl]
-    dy = Image.new('RGBA', (len(dyes) * 4 * 60 + 40, 2 * 92 + 30), DARK); label(dy, 'five dyes (key set b, as the game maps them), idle S W N E', (4, 2))
+    # (shoes round 2: the feet were too small to judge in the dye strip; for footwear it shows the legs and feet at 3x)
+    crop, zk = ((28, 98, 68, 124), 3) if sl == 'shoes' else ((18, 22, 78, 112), 1)
+    cw_, ch_ = (crop[2] - crop[0]) * zk, (crop[3] - crop[1]) * zk
+    dy = Image.new('RGBA', (len(dyes) * (4 * cw_ + 6) + 40, 2 * (ch_ + 2) + 30), DARK)
+    label(dy, 'five dyes (key set b, as the game maps them), idle S W N E' + (', the legs and feet at 3x' if zk > 1 else ''), (4, 2))
     for bi, b in enumerate(BODIES):
         for d, hx_ in enumerate(dyes):
             cols = dict(DEF.get(piece, {})); cols[DYE_SLOT[sl]] = hx_
             for k, fac in enumerate(FACINGS):
                 a = comp(*[(recolour(l, n, cols) if n == piece else recolour(l, n) if n in DEF else l)
                            for n, l in look_layers(shod([piece] + LOOKS[piece][b]), b, 'idle', fac, 0, cols=False)])
-                f = Image.fromarray(a).crop((18, 22, 78, 112)); c_ = Image.new('RGBA', f.size, BG); c_.alpha_composite(f)
-                dy.alpha_composite(c_, (20 + (d * 4 + k) * 60, 16 + bi * 92))
+                f = Image.fromarray(a).crop(crop); c_ = Image.new('RGBA', f.size, BG); c_.alpha_composite(f)
+                if zk > 1: c_ = c_.resize((cw_, ch_), Image.NEAREST)
+                dy.alpha_composite(c_, (20 + (d * 4 + k) * cw_ + d * 6, 16 + bi * (ch_ + 2)))   # (a gap between the dyes)
     out = Image.new('RGBA', (max(x.width for x in blocks + [dy]), sum(x.height + 8 for x in blocks) + dy.height + 4), DARK); y = 0
     for x in blocks + [dy]: out.alpha_composite(x, (0, y)); y += x.height + 8
     return out
@@ -1876,20 +2163,111 @@ def today_new():
     for x in blocks: out.alpha_composite(x, (0, y)); y += x.height + 6
     return out
 
-def motion_strip(rows, frames, box, k=3, title=''):
+GROUND_INK, PLANT_INK = (40, 32, 20, 255), (236, 196, 72, 255)
+def ground(fr, b, c, fac, i):
+    """the ground under a frame, as style2x's in-place walk draws it (shoes round 2: the critic could not judge slide by eye): the
+    line under the soles, with ticks every 8 px that scroll by the planted foot's travel (the walk's WALK_STEP, the run's RUN_STEP
+    a frame side on; a fifth of it front and back, where the step is depth), and a yellow mark under each planted foot's ground
+    point. A foot that holds keeps its place against the ticks"""
+    d = ImageDraw.Draw(fr); side = fac in 'WE'
+    step = {'walk': S.WALK_STEP, 'run': S.RUN_STEP}.get(c, 0.0) * (1.0 if side else S.FRONT_K)
+    off = {'W': 1, 'E': -1, 'S': -1, 'N': 1}[fac] * step * i
+    if side:
+        d.line((0, 121, W, 121), fill=GROUND_INK)
+        for x0 in range(-16, W + 16, 8):
+            xx = int(round(x0 + off % 8)); d.line((xx, 122, xx + 1, 122), fill=GROUND_INK)
+    else:
+        for x0 in range(4, W, 12):
+            for y0 in range(100, 128, 7):
+                yy = 100 + int(round(y0 - 100 + off + (x0 % 5))) % 28; d.line((x0, yy, x0 + 1, yy), fill=GROUND_INK)
+    F = S.build(b, fac, (c, i), 'base_' + b, None); J = F.rig['J']
+    for w, pose in F.rig['contact'].items():
+        if not pose: continue
+        if side: x = F.X((J['heel_' + w][0] + J['toe_' + w][0]) / 2.0); y = 123
+        else: x, y = J['gnd_' + w][0], min(126, int(J['gnd_' + w][1]) + 6)
+        d.line((int(round(x)) - 1, y, int(round(x)) + 1, y), fill=PLANT_INK)
+    return fr
+
+def motion_strip(rows, frames, box, k=3, title='', grounds=False, layers_of=None):
     """a strip of looks through frames (the shoes' foot plant, the scarf's tails): rows [(label, pieces, body)], frames
-    [(clip, facing, i)], each frame cropped to box (x0, y0, x1, y1 in the 96 x 128 frame), at k x"""
+    [(clip, facing, i)], each frame cropped to box (x0, y0, x1, y1 in the 96 x 128 frame), at k x; grounds: the ground drawn under
+    each (ground()); layers_of: a frame maker in place of look_frame (old against new)"""
     cw, ch = box[2] - box[0], box[3] - box[1]
     im = Image.new('RGBA', (110 + len(frames) * (cw * k + 4), 22 + len(rows) * (ch * k + 4)), BG); d = ImageDraw.Draw(im)
     d.text((4, 4), title, fill=(240, 236, 228, 255))
     for r, (lab, pieces, b) in enumerate(rows):
-        d.text((4, 22 + r * (ch * k + 4) + ch * k // 2), lab, fill=(240, 236, 228, 255))
+        for q, t in enumerate(lab.split('\n')): d.text((4, 22 + r * (ch * k + 4) + ch * k // 2 - 6 + 12 * q), t, fill=(240, 236, 228, 255))
         for j, (c, fac, i) in enumerate(frames):
-            a = look_frame(pieces, b, c, fac, i, stage=False)
+            a = (layers_of or (lambda pieces, b, c, fac, i: look_frame(pieces, b, c, fac, i, stage=False)))(pieces, b, c, fac, i)
             if a.shape[1] != W: a = a[:FH, pl2x.TOX:pl2x.TOX + W]
-            fr = Image.new('RGBA', (W, FH), BG); fr.alpha_composite(Image.fromarray(np.ascontiguousarray(a[:FH])))
+            fr = Image.new('RGBA', (W, FH), BG)
+            if grounds: ground(fr, b, c, fac, i)
+            fr.alpha_composite(Image.fromarray(np.ascontiguousarray(a[:FH])))
             im.paste(fr.crop(box).resize((cw * k, ch * k), Image.NEAREST), (110 + j * (cw * k + 4), 22 + r * (ch * k + 4)))
     return im
+
+def boot_gap(kind, b, bottoms=('shortshorts', 'shorts', 'miniskirt')):
+    """(shoes round 2; the critic, r1: in the male sit facing N a warm 1 px line ran along the hem in the welly and riding-boot rows:
+    the back of the knee between the short shorts and the boot, a sliver that reads as a seam) no 1-row run of skin between a
+    bottom's hem and a boot's top: [(frame, px)] where a skin pixel has the bottom's cloth right above it and the boot right under
+    it, more than 2 px in a frame; every frame, each bottom"""
+    skin = keys_of(*SKIN_SLOTS); bad = []; n = 0
+    for g in bottoms:
+        if not os.path.exists(pkl('g', g, b)): continue
+        for c, fac, i in frames_all():
+            A = base_of(b, c, fac, i)['A'][:FH]; Lb = layer_of(kind, b, c, fac, i); Lg = layer_of(g, b, c, fac, i)
+            a = comp(A, Lb, Lg); n += 1
+            boot = (Lb[..., 3] > 0) & ~in_set(Lb, skin) & ~(Lg[..., 3] > 0)
+            cloth = (Lg[..., 3] > 0) & ~in_set(Lg, skin)
+            sl = in_set(a, skin) & shift(cloth, 0, 1) & shift(boot, 0, -1)
+            if int(sl.sum()) > 2: bad.append(f'{g} {c} {fac}{i}: {int(sl.sum())} px')
+    return bad, n
+
+def with_cache(cdir, gids, fn):
+    """fn() with these pieces' layers read from another cache folder (round 1's, for old against new)"""
+    import pickle
+    keep = {}
+    for g in gids:
+        for b in BODIES:
+            k = ('g', g, b); keep[k] = _LD.get(k); _LD[k] = pickle.load(open(os.path.join(RUN, cdir, f'g_{g}_{b}.pkl'), 'rb'))
+    try: return fn()
+    finally:
+        for k, v in keep.items():
+            if v is None: _LD.pop(k, None)
+            else: _LD[k] = v
+
+FEET = (24, 92, 72, 126)   # the legs and feet in a 96 x 128 frame
+def old_new_shoes(kinds, cdir='cache_shoes_r1', frames=(('idle', 'S', 0), ('idle', 'W', 0), ('idle', 'N', 0), ('idle', 'E', 0), ('walk', 'E', 2),
+                                                      ('walk', 'E', 6), ('run', 'E', 1), ('sit', 'N', 0), ('sit', 'W', 0))):
+    """each kind's round 1 above its round 2, both bodies, in its look, at 3x: idle S W N E, the walk's passing frames E2 and E6,
+    the run's flight E1, sit N and W"""
+    blocks = []
+    for g in kinds:
+        for b in BODIES:
+            rows = [(f'{label_of(g)} {b}\nROUND 1', shod([g] + LOOKS[g][b]), b)]
+            blocks.append(with_cache(cdir, [g], lambda: motion_strip(rows, list(frames), FEET, 3)))
+            blocks.append(motion_strip([(f'{label_of(g)} {b}\nround 2 (new)', shod([g] + LOOKS[g][b]), b)], list(frames), FEET, 3))
+    head = Image.new('RGBA', (blocks[0].width, 20), DARK)
+    label(head, 'OLD beside NEW: each kind\'s round 1 (above) and round 2 (below), both bodies, in their looks, at 3x. Frames: ' +
+          ', '.join(f'{c} {f}{i}' for c, f, i in frames), (4, 4))
+    out = Image.new('RGBA', (blocks[0].width, 20 + sum(x.height - 18 for x in blocks)), DARK); out.alpha_composite(head); y = 20
+    for x in blocks: out.alpha_composite(x.crop((0, 18, x.width, x.height)), (0, y)); y += x.height - 18
+    return out
+
+def shoes_judge(judge, kinds=None):
+    """the shoes' lean judge folder: a piece sheet per kind, the walk and the run side on with the ground (8 and 6 frames), the walk
+    facing S and sit, old beside new, the strip at 1x, the checks"""
+    kinds = kinds or SHOES; os.makedirs(judge, exist_ok=True)
+    for g in kinds: piece_sheet(g).save(os.path.join(judge, f'piece_{g}.png'), optimize=True); print('sheet', g, flush=True)
+    rows = [(f'{label_of(g)} {b}', shod([g] + LOOKS[g][b]), b) for g in kinds for b in BODIES]
+    t = '. Under each frame the ground: the line, ticks every 8 px that scroll with the planted foot, a yellow mark under each planted foot'
+    motion_strip(rows, [('walk', 'E', i) for i in range(8)], FEET, 3, 'The walk, facing E, every frame (the foot plant)' + t, grounds=True).save(os.path.join(judge, 'feet_walk_E.png'), optimize=True)
+    motion_strip(rows, [('run', 'E', i) for i in range(6)], FEET, 3, 'The run, facing E, every frame' + t, grounds=True).save(os.path.join(judge, 'feet_run_E.png'), optimize=True)
+    motion_strip(rows, [('walk', 'S', i) for i in range(8)] + [('sit', f, 0) for f in FACINGS], FEET, 3,
+                 'The walk facing S (the ticks scroll up the screen a fifth of the stride), then sit S W N E' + t, grounds=True).save(os.path.join(judge, 'feet_walk_S_sit.png'), optimize=True)
+    if os.path.isdir(os.path.join(RUN, 'cache_shoes_r1')):
+        old_new_shoes([g for g in kinds if g != 'shoes']).save(os.path.join(judge, 'old_vs_new.png'), optimize=True)
+    strip_1x(kinds).save(os.path.join(judge, 'strip_1x.png'), optimize=True)
 
 def sheets(judge=JUDGE, pieces=None):
     os.makedirs(judge, exist_ok=True)

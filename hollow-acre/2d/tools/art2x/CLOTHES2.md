@@ -297,9 +297,10 @@ the pale and white dyes of every top tested at night on pale skin (never read as
 
 1. **Shoes**: shoes, wellies, sneakers, riding boots. Every facing and clip, the walk's and the run's foot plant, sit, and the
    night plate. They unblock `?hd=1` alone, since every look wears shoes.
-2. **Everyday tops**: tee, long tee, shirt, sweater, turtleneck, tank, polo, raglan, blouse, western, uniform. Patterns follow
-   in batch 7.
-3. **Bottoms and socks**: trousers, skirt, work trousers, long skirt, pleated skirt, and the socks' recolour bands. The mini
+2. **Everyday tops, led by the default look** (the coordinator, Dec 11): the SHIRT and the TROUSERS first (the default look
+   wears them, so with both installed `?hd=1` alone draws the default player from v2), then tee, long tee, sweater,
+   turtleneck, tank, polo, raglan, blouse, western, uniform. Patterns follow in batch 7.
+3. **Bottoms and socks**: skirt, work trousers, long skirt, pleated skirt (the trousers moved to batch 2), and the socks' recolour bands. The mini
    skirt's 1x note is carried here: a slight flare or 2-3 clear folds.
 4. **One-pieces and outers**: dress, nightgown, robe, pinafore; jacket, cardigan, long coat, vest, open shirt, overalls, barn coat,
    puffer, trench, apron, peacoat, shawl, raincoat. The tool split lets their hems and tails stand past the body.
@@ -348,6 +349,73 @@ first pick (`#2e1e14`, flag on only). Smoke (flag off and on), test_hd, test_pl2
 whose every piece has v2 art now draws from v2 (in game: the hoodie, the shorts, the shoes and short hair, walking). The
 DEFAULT look does not yet: it wears a shirt and trousers (`it: hair short, top shirt, bottom trousers, shoes shoes`), which have
 no v2 art. The shirt comes in batch 2 and the trousers in batch 3; the default player draws from v2 once both are installed.
+
+## Batch 1: shoes, round 2 (Dec 12; the critic's round 1: 5/10, the plain shoes 6 and approved)
+
+The blocking note: the four kinds were colour changes on one rig shoe, nothing in the outline telling them apart. Round 2 gives
+each kind the part of its outline that names it (`SHOE_KINDS`, `BOOT`, `shoe_dress2`). The plain shoes are drawn exactly as in
+round 1 (re-cut, 0 px from the installed sheets).
+- **Wellies**: the shaft is its own part (`boot`) over the leg: a straight rubber tube 1 px wider than the shin each side (0.8 side
+  on), to a hand under the knee (0.42 of the shin), flaring 0.6 px to an open rim seen a little from above: the dark inside beside
+  the leg, the front lip on the row under the top edge at the highlight. A broad rounded toe (the foot rebuilt side on with the
+  heel and toe grown UP, so the sole keeps its line). A rubber shine down the shaft: a highlight streak beside a light one.
+- **Riding boots**: slim leather following the calf (0.5 px past the shin) to just under the kneecap (0.28), the top cut higher at
+  the knee's front side on (a Spanish top), a 3-row cuff in the second colour whose top row is the outline the renderer draws
+  against the leg (round 1 painted the cuff onto the leg as a material: no outline, so it read as the knee). A crisp 1 px leather
+  shine, a long narrow toe, a thin sole and a heel block, the arch under the instep shaded dark side on (cut away, it left the bare foot showing: a layer cannot remove a pixel).
+- **Sneakers**: a chunky toe (taller, the sole's line kept), a cream sole in its own material held at the cream's base step and its
+  top row (the side edge) lit (facing down, round 1's sole shaded grey-mauve and vanished at 1x), a step wider than the upper from
+  the front; two cream lace bars across the tongue (S), lace dots along the instep and a cream toe bumper (side on), a cream heel tab
+  (N).
+- **First picks** (`DEF`, each by `nightpick`): wellies `#1c3022`, a dark green a notch over round 1's (a hunter green `#2e5a36`
+  showed the rubber's shine by day but sat 0.033 from the skin at night on him from behind, where the visible skin is the shaded
+  backs of the legs, median 0.18; `#1c3022` clears it by 0.085). The shine and rim are held at the ramp's highlight, so they stay
+  the brightest the ramp has. Riding boots `#2a2428` with a wine cuff `#5a1f2e` (hue and value away from the skin: round 1's tan
+  `#8a6a4a` sat on the skin's shadow step). Sneakers `#3a1e24` with a sole `#a89c80`, a step under round 1's cream (the lit
+  cream sole from behind, walk N2, set the piece's median 0.06 from the skin).
+- **The walk's stacked boots** (E2-3, E6-7): side on the near boot over the far one gets a light-step line inside the outline the
+  renderer draws between them; the far boot is a step darker with its leg. The shine, the rim and this line are each their own
+  material held at one step (`c2_shoeg`, `c2_shoel`): shaded, a line broke into short pieces that the cluster rule melted into
+  specks.
+- **Sit N's warm line** is skin, and its cause is the layer order. From behind, seated, the base's grey shorts project down onto the
+  top of the shin; every bottom bares that skin in its own layer (it must, or the grey shows as underwear), and the bottom layer
+  is drawn over the shoes, so one row of the bottom's skin lies over the boot's top under its hem. No boot top can clear it, since
+  the bottom's skin covers whatever the boot does there. Round 2 does what a boot can do. Its top is placed per frame against the
+  hems of the bottoms drawn so far (`real_hems`: their cached layers), up to 4 px up the shin or 2 px down, and the leg's own
+  pixels under the top line belong to the boot (the knee's rounded end peeked out beside it). New check `boot-gap` (every frame
+  and facing, under the short shorts, the shorts and the mini skirt; can-fail: round 1's riding boots): PASS/FAIL on the held
+  frames, a NOTE for the fast ones. It still FAILS on sit N, the hurt's hold, the reach's kneel and a hoe frame, where the bottom's
+  skin covers the boot. **The fix is the engine's** (the coordinator's call): draw boots OVER the bottoms, a per-item order
+  (wardrobe378.js `WD_Z` is per slot; pl2.js composes in that order). Then a boot's top lies over a shorts' hem or a skirt's
+  edge, as it does on a body, and trousers go into tall boots, which is right for riding boots and wellies. Until then the line
+  shows in those frames.
+- **The checks**: `cloth-drift` compared nothing in round 1 (the shoes fell through to the scarf's region): now each planted shoe's
+  sole (its bottom 2 rows, exactly) on idle, sit and every tool clip against the clip's first frame in that facing, 172 comparisons
+  per kind and body, with a can-fail (1 px shift on the axe's W3); zero comparisons is a FAIL. The foot strips have the ground: the
+  line under the soles, ticks every 8 px that scroll with the planted foot (`WALK_STEP`, `RUN_STEP`; a fifth front and back) and a
+  yellow mark under each planted foot. The piece sheets' titles no longer say "stand-in shoes"; the dye strip shows the legs and feet
+  at 3x. `shoes_judge()` builds the lean folder; `old_new_shoes()` sets round 1 over round 2 (round 1's caches kept in
+  judge/_c2run/cache_shoes_r1).
+
+**Lessons from shoes round 1** (for LESSONS.md, People, once its other hunks are committed):
+- [P1g shoes r1, 5/10] Four kinds drawn as colour changes on one rig shoe read as one shoe. Give each kind the part of the outline
+  that names it: a welly's straight tube past the shin to an open lit rim; a riding boot's calf-hugging shaft under the kneecap, a
+  Spanish top, a cuff under a dark line, a long toe and a heel block; a sneaker's chunky toe, its lit cream sole a step wider than
+  the upper, and laces.
+- [P1g shoes r1] A garment painted onto the leg as a material has no outline against the skin: a cuff in a skin-near value read as
+  the knee. Draw a boot as its own part over the leg, so the renderer outlines its top, and keep a second colour away from the skin
+  in value and hue.
+- [P1g shoes r1] A lit line on a part's top row is lost: the renderer turns that edge into the outline against the part behind. A
+  rim or lip light goes on the row under it.
+- [P1g shoes r1] On a near-black first pick the v2 ramp's light and highlight steps barely rise over the fill, so no shine or rim
+  reads. Pick a mid-dark base whose highlight shows; the night gap is measured on medians, so a small bright shine costs nothing.
+- [P1g shoes r1] A thin lit line (a shine, a rim, a line parting two overlapping shapes) shaded with the form breaks into short
+  pieces that the cluster rule melts into specks: hold it at one step in its own material.
+- [P1g shoes r1] A check that compared nothing ("0 px over 0 comparisons") passed. Print the count, and fail on zero.
+- [P1g shoes r2] A 1-row sliver of skin between two outlines (a hem over a boot's top) reads as a seam. And a layer carries the skin
+  it bares over everything under it: the bottoms bare the skin under the base's grey shorts, so where those project onto the shin
+  (seated from behind) a bottom paints a row of skin over the boot below. Find the cause in the composite (which layer drew the
+  pixel) before moving shapes: four rounds of moving the boot's top could not clear it; the layer order can.
 
 ## Next: batch 2, everyday tops (not started; for the next session)
 
