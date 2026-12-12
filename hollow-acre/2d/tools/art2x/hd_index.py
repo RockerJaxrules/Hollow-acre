@@ -20,7 +20,8 @@ the game makes at runtime (no 1x file), it must give "fw" and "fh" (the 2x frame
 
 The player sheet v2 (PIPELINE.md §10): spr/hd/pl2.json is the clip table, copied into the index as "pl2", with each v2 sheet
 (pl2_<layer>[_<group>]_<m|f>, pl2_tool_<kind>_<m|f>) listed under pl2.sheets with its packed copy. Each is checked against the
-table: its size, and every frame of every clip in every facing drawn (a tool frame in the part its depth names)."""
+table: its size, and every frame of every clip in every facing drawn (a tool frame in the part its depth names); a beard
+(pl2_beard_*) may leave a frame facing N empty, as the head hides it from behind (UNSEEN)."""
 import json, os, sys
 import numpy as np
 from PIL import Image
@@ -248,6 +249,10 @@ def pack(n, a, FW, FH, rows, row0, write=True, cols=None):
 
 
 # ---- the player sheet v2 (PIPELINE.md §10)
+UNSEEN = {'N': ('beard_',)}   # facing -> layers that may leave a frame empty there: from behind the head hides a beard (P1f; only a full
+# beard's sides could show past the jaw, and the raised shoulders and the hands hide even those in some frames)
+
+
 def pl2_name(n, tab):
     """('layer', layer, group, body) or ('tool', kind, clip, body) for a v2 sheet's name, or a reason it is not one."""
     if n[-2:] not in ('_m', '_f'):
@@ -324,7 +329,7 @@ def pl2_index(errs, warns, check):
                     if what == 'layer':
                         if cell(C['row'] + i):
                             any_ = True
-                        else:
+                        elif not x.startswith(UNSEEN.get(f_, ())):
                             bad.append(f'{f_} {f}')
                         continue
                     d = (P[f].get('depths', {}).get(x, P[f].get('depth', '')) if what == 'tool' else P[f].get('depth', '')) if P and f < len(P) else None   # (the strike: each weapon's own depth)

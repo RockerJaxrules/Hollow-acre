@@ -1003,7 +1003,8 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   axe N3. Space buns (locked in b3; the coordinator queued it after round 2): facing S the left bun (the screen's left)
   passes the club raised beside the face at the strike's wind-up only about 2 px from the club's tip (strike S0-S2, both
   bodies; judge/pl2_p1f_hair_b3r2/spot_spacebuns_club.png), so it reads tight: open the gap there.
-  NEXT, FOR A FRESH SESSION: the beards, then the polish queue above (b1, b2 and space buns), then report to the coordinator.
+  NEXT: the beards are in round 1 (below, after their plan: judge/pl2_p1f_beards_r1, staged, not installed); once the
+  coordinator judges and locks them, install them and run the polish queue above (b1, b2 and space buns), then report.
   The beards (P1f step 5b; the coordinator's order: stubble, moustache, goatee, full; every facing and clip, with the tool
   checks):
   - The game already has them: src/custom.js `LOOK_OPTS.beard` (stubble, moustache, goatee, full = 'Beard'), each the layer
@@ -1037,6 +1038,38 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
     wind-up and hit, sit, both bodies, five dyes, the checks) with a short hairstyle on and bald, since the beard meets the
     hair's sideburns at the temples (hair over beard in the composer: no gap and no step between them), tools_<beard>.png
     for every held pose, the four at the game's 1x, their silhouettes, check.txt and brief.txt; under 3 MB, local only.
+  Beards, round 1 (judge/pl2_p1f_beards_r1; staged, NOT installed: the sheets go into spr/hd only once the coordinator approves).
+  - Built as planned: `hairs2.BEARDS` (beard_stubble, beard_moustache, beard_goatee, beard_full), each registered as
+    S.HAIRS['beard_<id>'], drawn in the hair key set by hair2v's own machinery (`python3 hair2v.py beards judge DIR`, then
+    `hair2v.py beards sheets DIR` for the 1x strips, night, every held pose and the silhouettes; HAIR_OUT stages the
+    sheets `pl2_beard_<id>[_<group>]_<m|f>.png`). What a beard changes in hair2v: no follow-through (lag 0); facing S it
+    rides the face's marks where they move on the head (`face_shift`: ftilt, fturn: the reach, the strike, the hurt), so
+    the drift check measures it against the face's offset, on its whole drawing as pasted before the frame's parts cut it
+    (every px and its opacity: a one-colour see-through shade eroded to its inside kept nothing to measure); the face's marks never paint over it and it casts no shadow
+    (`rend(beard=True)`: in the game they are under the layer); a part may be see-through (`soft_alpha`: the stubble) and
+    kept to the frame's own head inside its outline (`inside`); a beard piece of SLIVER px or less cut off by a hand or the
+    drawn tool's front part is dropped (`paste`, with each frame's `toolm`). From behind no beard shows (the full beard's
+    corners past the jaw were 1-3 px specks beside the neck and the raised shoulders): hd_index's `UNSEEN` lets a beard's
+    frames facing N, and only those, be empty.
+  - The mouth (`hairs2.mouth_zone`): every mouth the face draws, where this frame's face puts it (the plain one and her
+    lower lip, the hurt's grimace and O: head rows 63-66 front on), and a px of skin beside its corners, are kept out of
+    every beard in every clip. So the moustache is a bar under the nose (rows 61-62) with its ends drooping past the
+    corners, a skin row over the mouth; the full beard's mouth is open; the goatee starts under a bare lower lip.
+  - Checks added: `beard-mouth` (no mouth px under the layer in any frame facing S W E; its can-fail moves the layer 2-3
+    px), `beard-cells` (no empty frame facing S W E), and the tool check for a beard (`beard_meet`, the tool's front part
+    facing S W E; facing N the tool is behind and `meet_frame(beard=True)` judges every beard px as a feature): an overlap
+    is judged on the beard as it carries on under the hands (`paste(cut=False)`); a hand holding the tool is no gap; a
+    tool lies along a beard only where the beard there is a strip across the tool's line (no wider than the tool and
+    `RUN_PAD` 3 px: a broad shade or mass it lies over is no strip); `speck` for a beard piece of 3 px or less.
+  - Where the tools fixed a shape (measured): front on the club raised beside the face at the strike passes the face's
+    outline a px off it, so the full beard's cheeks keep inside the outline and its sideburns 2 px in down to the jaw's
+    corner (row 66; hers, a narrower jaw, a px in on to row 70), and the stubble a px in; at the axe's and pick's lift front on the tool's head lies across the chin
+    from head row 68 (67 at its tilt), so the goatee starts at row 68 and is wholly behind it; at their wind-up the fists
+    cover the chin's middle; the goatee's point and the full beard's middle lock end 2+ px over the haft's top at the
+    axe's recover and the hoe's lead; side on the rod's cast passes the chin's front-bottom corner, rounded off for it.
+  - Round 1's checks: 79 PASS, 2 FAIL, both the stubble's tool check in three transitional frames (pick S1 both bodies,
+    axe S1 hers: the tool's head across the lower jaw meets the jaw band's ends at the chin's corners). Ending the stubble
+    at row 64 front on passes but reads as a mask across the cheeks (judge/.../stubble_alt.png): the coordinator rules.
   Batch 3, round 1 (5/10, judge/pl2_p1f_hair_b3; commit 6e14ea8a): long (6) and space buns (6.5) LOCKED (locked/hair_b3).
   Round 2 (5.5, judge/pl2_p1f_hair_b3r2; commit 5e32d3e4) took the critic's points for the other six:
   1. Pigtails and braids (blocking): the per-clip shapes above. Both lengths in front of the shoulders in the moves, the

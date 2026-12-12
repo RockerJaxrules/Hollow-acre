@@ -17,6 +17,8 @@ against the same frame drawn with the style on by itself, at most FIT_TOL px (th
 edge pixel); hair-in-frame, no hair on the body frame's sides.
 
   python3 hair2v.py <style,...|b1|b2|b3> [judge DIR]   -> the layers, and the judge sheets and checks in DIR
+  python3 hair2v.py beards [judge DIR]                 -> the beards (hairs2.BEARDS: spr/hd/pl2_beard_<id>[_<group>]_<m|f>.png) and their checks
+  python3 hair2v.py beards sheets DIR                  -> the beards' other judge sheets (the 1x strips, night, every held pose, silhouettes)
 """
 import os, sys, math, json
 os.environ.setdefault('ART2X_H', '168')
@@ -47,10 +49,31 @@ def hair_parts(F, style):
         if p.mat.startswith('s2_hair'): p.mat = HAIR_MAT
     return F.parts[n0:]
 
-def rend(F, parts, hair=True):
+def is_beard(style): return style.startswith('beard_')   # (the beards: hairs2.BEARDS, the layers pl_beard_<id>)
+
+def rend(F, parts, hair=True, beard=False):
+    """beard: the face's marks never paint over it (the game stamps them on the base, under the layer: a moustache or beard that met
+    the mouth would hide it, and the mouth check says so), and it casts no shadow (under a moustache it darkened the lip)"""
     st = [(t[1], t[2], t[3], t[4]) + tuple(t[5:6]) for t in F.stamps]
-    ca = [(('hair',), 1 if not F.mir else -1, 2, ('head', 'ear'), 1)] if hair else []
-    return np.array(S.bolden(X2.render(parts, st, ca, bold=True, stamp_skip=S.stamp_skip(F))))
+    ca = [(('hair',), 1 if not F.mir else -1, 2, ('head', 'ear'), 1)] if hair and not beard else []
+    skip = tuple(S.stamp_skip(F)) + (('hair',) if beard else ())
+    return np.array(S.bolden(X2.render(parts, st, ca, bold=True, stamp_skip=skip)))
+
+def soft_alpha(parts, rgba):
+    """a part's own opacity (hairs2's stubble: a soft shade over the skin, its colour the hair slot's key, so the dyes reach it; the
+    game lays a see-through pixel over the base, wardrobe378's composer): rgba with the alpha of each such part's top pixels"""
+    top = np.full((H, W), -1)
+    for j in sorted(range(len(parts)), key=lambda j: parts[j].z): top[parts[j].mask] = j
+    out = rgba.copy()
+    for j, p in enumerate(parts):
+        a = getattr(p, 'alpha', None)
+        if a is not None: out[(top == j) & (out[..., 3] > 0), 3] = a
+    return out
+
+def face_shift(F):
+    """facing S the face's marks may move on the head (a head tipped down: ftilt; turned: fturn, the strike); a beard is a face
+    feature, so it rides them: (dx, dy) on the screen"""
+    return (int(getattr(F, 'fturn', 0) or 0), int(getattr(F, 'ftilt', 0) or 0)) if F.fac == 'S' else (0, 0)
 
 def off(F, lag=True):
     sx = -1 if F.mir else 1; lx, ly = (int(F.lag[0]), int(F.lag[1])) if lag else (0, 0)
@@ -62,17 +85,23 @@ def sprite(style, body, F0, lag=(0, 0), clip='idle'):
     off the head, so its edge and its shadow on the forehead are right): {rgba, z, kind, off}. clip: the clip it is pasted on (F0
     may be another clip's frame with the same pitch); a style with per-clip shapes (hairs2.VARIANT) draws that clip's, and the
     key keeps one sprite per shape"""
+    bd = is_beard(style)
+    if bd: lag = (0, 0)   # (a beard is on the jaw: no follow-through)
     lag = (int(lag[0]), int(lag[1])); var = hairs2.variant(style, clip, F0.fac); key = (style, body, F0.fac, F0.pitch, lag, var)
     if key in _SPR: return _SPR[key]
     F = S.build(body, F0.fac, F0.frame, 'base_' + body, None); F.lag = (lag[0], lag[1], 0); F.hclip = clip
+    if bd: F.ftilt = F.fturn = 0   # (drawn on the face as it sits on the head; paste moves it with each frame's face: face_shift)
     head = [p for p in F.parts if p.name in KIND]
     hp = hair_parts(F, style)
-    A = rend(F, head, hair=False); B = rend(F, head + hp)
+    A = rend(F, head, hair=False, beard=bd); B = rend(F, head + hp, beard=bd)
     z = np.full((H, W), -1e9, np.float32); kind = np.zeros((H, W), np.int8); own = np.zeros((H, W), bool)
     for p in sorted(head + hp, key=lambda q: q.z): z[p.mask] = p.z; kind[p.mask] = KIND.get(p.name, 0); own = np.where(p.mask, p.name == 'hair', own)
     diff = ((A != B).any(-1) | own) & (B[..., 3] > 0)   # (and every pixel the hair is on top in: its edge where it meets the head's
     # outline in the same colour would be left to the bald frame, whose outline is not always there)
-    out = dict(rgba=np.where(diff[..., None], B, 0).astype(np.uint8), z=np.where(diff, z, -1e9), kind=np.where(diff, kind, -1), off=off(F, lag=False))
+    if bd: B = soft_alpha(head + hp, B); diff &= kind == 0   # (a beard casts nothing: its own pixels and its bold outline, never a head
+    # pixel the render's clean-up stepped differently beside it, which pasted as stray skin)
+    out = dict(rgba=np.where(diff[..., None], B, 0).astype(np.uint8), z=np.where(diff, z, -1e9), kind=np.where(diff, kind, -1), off=off(F, lag=False),
+               beard=bd, inside=bd and any(getattr(p, 'inside', False) for p in hp))
     _SPR[key] = out
     return out
 
@@ -84,12 +113,13 @@ def zmap(F):
         z[p.mask] = p.z; kind[p.mask] = KIND.get(p.name, 0)
     return z, kind
 
-def paste(sp, F, zk=None, ends=None):
+def paste(sp, F, zk=None, ends=None, cut=True, inside=True):
     """the sprite on frame F: moved by the head's offset and the follow-through, cut where the frame has a part in front.
     ends: (row, ex, ey): the sprite's rows from `row` down (the long ends) moved ex, ey more, as one block, the row they leave
     stretched so no gap opens (hair2x.swing)"""
     fz, fk = zk if zk is not None else zmap(F)
     (x, y), (x0, y0) = off(F, lag=False), sp['off']; dx, dy = int(x - x0), int(y - y0)
+    if sp.get('beard'): fx, fy = face_shift(F); dx += fx; dy += fy   # (a beard rides the face's marks)
     out = np.zeros((H, W, 4), np.uint8)
     ys, xs = np.nonzero(sp['rgba'][..., 3])
     if ends and (ends[1] or ends[2]):
@@ -105,8 +135,24 @@ def paste(sp, F, zk=None, ends=None):
     else: y2, x2 = ys + dy, xs + dx
     ok = (y2 >= 0) & (y2 < H) & (x2 >= 0) & (x2 < W); ys, xs, y2, x2 = ys[ok], xs[ok], y2[ok], x2[ok]
     sz, sk = sp['z'][ys, xs], sp['kind'][ys, xs]
-    keep = np.where(sk == 0, sz > fz[y2, x2], fk[y2, x2] == sk)
+    keep = np.where(sk == 0, sz > fz[y2, x2], fk[y2, x2] == sk) if cut else np.ones(len(ys), bool)
+    if inside and sp.get('inside'):   # (the stubble: a shade on the skin, never on the head's outline, wherever the face's marks move it)
+        from scipy import ndimage as ndi
+        hd = (fk == 1) | (fz > 50.0)   # (the head and whatever lies in front of it, a hand or the ear: no ring of skin beside a hand)
+        keep &= ndi.binary_erosion(hd, structure=np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], bool))[y2, x2]
     out[y2[keep], x2[keep]] = sp['rgba'][ys[keep], xs[keep]]
+    tm = getattr(F, 'toolm', None) if sp.get('beard') else None
+    if sp.get('beard') and tm is None and F.parts: tm = toolm_of(F)
+    if cut and tm is not None and ((~keep).any() or tm.any()):   # (a beard cut by a hand, and by the tool over it, to a piece of SLIVER px or less:
+        # that piece reads as a speck on the face, not as the beard, so the hand or the tool hides it too)
+        from scipy import ndimage as ndi
+        vis = (out[..., 3] > 0) & ~tm; lab, k = ndi.label(vis, structure=np.ones((3, 3), bool))
+        if k:
+            sz = ndi.sum(vis, lab, range(1, k + 1)); cutm = np.zeros((H, W), bool); cutm[y2[~keep], x2[~keep]] = True
+            near = ndi.binary_dilation(cutm | tm, structure=np.ones((3, 3), bool))
+            for j in np.nonzero(sz <= SLIVER)[0] + 1:
+                comp = lab == j
+                if (comp & near).any(): out[comp] = 0
     if (~keep).any():   # where the frame cut it, no hair pixel is left alone (it would flicker against the hand)
         hair = np.zeros((H, W), bool); hair[y2[keep & (sk == 0)], x2[keep & (sk == 0)]] = True
         key = out[..., 0].astype(int) << 16 | out[..., 1].astype(int) << 8 | out[..., 2]
@@ -128,12 +174,31 @@ def frames(body):
         if c == 'strike': S.WEAPON[0] = 'club'
         for fac in FACINGS:
             for i in range(cl['n']):
-                F = S.build(body, fac, (c, i), 'base_' + body, None); F.zk = zmap(F)
+                F = S.build(body, fac, (c, i), 'base_' + body, None); F.zk = zmap(F); F.mouth = mouth_of(F); F.toolm = toolm_of(F)
                 F.parts = []; F.stamps = []; F.casts = []; F.smear = None; F.headmask = None; F.afront = None   # (only the head's
                 # offsets, pitch and lag and the depth map are kept: a frame's parts with their normals ran to gigabytes)
                 out[(c, fac, i)] = F
     _FR[body] = out
     return out
+
+def toolm_of(F, im=None):
+    """the frame's tool as the game draws it over the layers (its front part facing S, W and E; none facing N, where it is behind
+    the player): a beard's piece cut off by it and a hand reads as a speck, and paste drops it"""
+    if F.fac == 'N' or not any(p.name in S.TOOL_PARTS for p in F.parts): return np.zeros((H, W), bool)
+    if im is None: im = np.array(S.draw(F.body, F.fac, F.frame, F.oname, None, F))
+    tp = pl2x.tool_pixels(F, im); return tp & ~tool_back_part(F, tp)
+
+def mouth_of(F):
+    """the frame's mouth as the base draws it (the face's stamp with the lips' tokens, where the head shows): a beard leaves it clear"""
+    m = np.zeros((H, W), bool)
+    for st in F.stamps:
+        x, y, rows, mir = st[1], st[2], st[3], st[4]
+        if not any(ch in ('r', 'R') for row in rows for ch in row): continue
+        for r, row in enumerate(rows):
+            row = row[::-1] if mir else row
+            for k, ch in enumerate(row):
+                if ch not in ' .' and 0 <= y + r < H and 0 <= x + k < W: m[y + r, x + k] = True
+    return m & (F.zk[1] == 1)
 
 def pitch_ref(body):
     """per facing and pitch, the first frame with it (the idle's first for the level head)"""
@@ -178,11 +243,19 @@ def sheets(style, body):
     return out
 
 OUT = os.environ.get('HAIR_OUT') or pl2x.HD   # (HAIR_OUT: stage the sheets elsewhere)
+def sheet_name(style, g, body):
+    """the layer's sheet: pl2_hair_<style>[_<group>]_<m|f>, a beard's pl2_beard_<id>[_<group>]_<m|f> (the layer pl_beard_<id>)"""
+    return (f'pl2_beard_{style[6:]}' if is_beard(style) else f'pl2_hair_{style}') + ('' if g == 'move' else '_' + g) + f'_{body}.png'
 def write(style, body):
     os.makedirs(OUT, exist_ok=True)
     for g, im in sheets(style, body).items():
-        n = f'pl2_hair_{style}' + ('' if g == 'move' else '_' + g) + f'_{body}.png'
-        im.save(os.path.join(OUT, n), optimize=True)
+        im.save(os.path.join(OUT, sheet_name(style, g, body)), optimize=True)
+
+def night(a):
+    """the night plate, moonlight only (the game's night362.js as sheets2x.night has it), per pixel: colour mostly gone, shifted blue"""
+    a = a.astype(float); l = 0.3 * a[..., 0] + 0.59 * a[..., 1] + 0.11 * a[..., 2]; out = a.copy()
+    for k, (f, o) in enumerate(((0.34, 6), (0.40, 8), (0.56, 14))): out[..., k] = np.minimum(255, (l * 0.75 + a[..., k] * 0.25) * f + o)
+    return out.astype(np.uint8)
 
 # ---------------------------------------------------------------- the checks
 DRIFT_CLIPS = ('idle', 'walk', 'run', 'reach', 'hurt', 'sit', 'spellcast', 'axe', 'hoe', 'rod')
@@ -194,15 +267,22 @@ def drift(style, body, clips=DRIFT_CLIPS, plant=None):
     fr = frames(body); bad = []; worst = 0; first = {}
     for (c, fac, i), F in sorted(fr.items(), key=lambda kv: (kv[0][0], kv[0][1], kv[0][2])):
         if c not in clips: continue
-        a = layer(style, body, F)
+        bd = is_beard(style)
+        a = layer(style, body, F) if not bd else paste(sprite(style, body, pitch_ref(body)[(F.fac, F.pitch)], (0, 0), c), F, F.zk, cut=False, inside=False)
+        # (a beard: its whole drawing as pasted, before the frame's parts cut it and its head's outline clips the stubble where a
+        # tipped face moves it there, every px and its opacity: a see-through shade of one colour, eroded to its inside as the
+        # hair's is, kept no edge to measure)
         if plant and plant[:3] == (c, fac, i): a = np.roll(a, plant[3], 1)
-        key = (c, fac, F.pitch, int(F.lag[0]), int(F.lag[1])); o = off(F, lag=False)
+        o = off(F, lag=False)
+        key = (c, fac, F.pitch) + ((0, 0) if bd else (int(F.lag[0]), int(F.lag[1])))   # (a beard has no follow-through; it rides the face)
+        if bd: o = (o[0] + face_shift(F)[0], o[1] + face_shift(F)[1])
         if key not in first: first[key] = (a, o); continue
         a0, o0 = first[key]; dx, dy = int(o[0] - o0[0]), int(o[1] - o0[1])
         b = np.roll(np.roll(a0, dy, 0), dx, 1); both = (a[..., 3] > 0) & (b[..., 3] > 0)
         from scipy import ndimage as ndi   # (over the interior: where a part in front cuts the layer, the lone-pixel clean-up
-        both &= ndi.binary_erosion(both, structure=np.ones((3, 3), bool))   # recolours an edge pixel, and that is the cut, not drift)
-        n = int((both & (a[..., :3] != b[..., :3]).any(-1)).sum())
+        if bd: both = (a[..., 3] > 0) | (b[..., 3] > 0)   # (uncut: every px either shows)
+        else: both &= ndi.binary_erosion(both, structure=np.ones((3, 3), bool))   # recolours an edge pixel, and that is the cut, not drift)
+        n = int((both & (a != b).any(-1)).sum())   # (the alpha too: a see-through beard's one colour shifted reads only in its opacity)
         if n: bad.append(f'{c} {fac}{i}: {n} px'); worst = max(worst, n)
     return worst, bad
 
@@ -217,8 +297,8 @@ def fit(style, body, clips=DRIFT_CLIPS):
         if c not in clips: continue
         a = layer(style, body, F)
         G = S.build(body, fac, (c, i), 'base_' + body, None); G.hclip = c   # (its clip's shape: hairs2.VARIANT)
-        hp = hair_parts(G, style); full = rend(G, [p for p in G.parts if p.name not in S.TOOL_PARTS])
-        st0 = G.stamps; G.stamps = []; bare = rend(G, [p for p in G.parts if p.name not in S.TOOL_PARTS]); G.stamps = st0
+        hp = hair_parts(G, style); bd = is_beard(style); full = rend(G, [p for p in G.parts if p.name not in S.TOOL_PARTS], beard=bd)
+        st0 = G.stamps; G.stamps = []; bare = rend(G, [p for p in G.parts if p.name not in S.TOOL_PARTS], beard=bd); G.stamps = st0
         marks = (full != bare).any(-1)   # (the face's marks: the per-frame drawing paints them over the hair, the game under it)
         top = np.full((H, W), -1)
         for j in sorted(range(len(G.parts)), key=lambda j: G.parts[j].z):
@@ -235,6 +315,23 @@ def fit(style, body, clips=DRIFT_CLIPS):
         worst = max(worst, n)
         if n > FIT_TOL: bad.append(f'{c} {fac}{i}: {n} px')
     return worst, bad
+
+def mouth_clear(style, body, plant=None):
+    """every frame of every clip facing S, W and E: the mouth's px the layer covers (the face's marks are on the base, under the
+    layer: a moustache or a beard over the mouth hides it). plant: (clip, facing, i, dy) moves that frame's layer, to prove the line
+    can fail. -> (worst px, [frames])"""
+    fr = frames(body); bad = []; worst = 0
+    for (c, fac, i), F in fr.items():
+        if fac == 'N' or not F.mouth.any(): continue
+        a = layer(style, body, F, prev_of(body, c, fac, i))
+        if plant and plant[:3] == (c, fac, i): a = np.roll(a, plant[3], 0)
+        n = int((F.mouth & (a[..., 3] > 0)).sum())
+        if n: bad.append(f'{c} {fac}{i}: {n} px'); worst = max(worst, n)
+    return worst, bad
+
+def empty_cells(style, body):
+    """the frames facing S, W or E where the layer has nothing (hd_index fails a layer's empty frame, but facing N for a beard)"""
+    return [f'{c} {fac}{i}' for (c, fac, i), F in frames(body).items() if fac != 'N' and not layer(style, body, F, prev_of(body, c, fac, i))[:FH, :, 3].any()]
 
 def clip_shape(style, body):
     """a style with per-clip shapes (hairs2.VARIANT): the px where its idle-pitch sprite front on for the moves and for a right-hand
@@ -281,20 +378,22 @@ def tool_frames(body):
         for fac in FACINGS:
             for i in range(pl2x.CLIPS[c]['n']):
                 G = S.build(body, fac, (c, i), 'base_' + body, None); im = np.array(S.draw(body, fac, (c, i), 'base_' + body, None, G))
-                tp = pl2x.tool_pixels(G, im); hd = np.zeros((H, W), bool); th = np.zeros((H, W), bool)
+                tp = pl2x.tool_pixels(G, im); hd = np.zeros((H, W), bool); th = np.zeros((H, W), bool); arms = np.zeros((H, W), bool)
                 for p in G.parts:
                     if p.name in KIND: hd |= p.mask
+                    if p.name.startswith(('arm', 'hand')): arms |= p.mask
                     if p.name in S.TOOL_PARTS and p.name not in ('haft', 'grip'): th |= p.mask   # (the tool's head: the axe's, pick's and hoe's
                     # head, the can, a weapon's blade or club)
                 bk = tool_back_part(G, tp)   # (facing S, W, E: the tool's pixels in its back part, behind the hair)
-                out[(c, fac, i)] = dict(tool=tp & ~bk, tool_back=bk, player=(im[..., 3] > 0) & ~tp, head=hd, thead=th & tp & ~bk)
+                out[(c, fac, i)] = dict(tool=tp & ~bk, tool_back=bk, player=(im[..., 3] > 0) & ~tp, head=hd, thead=th & tp & ~bk,
+                                        arms=arms & (im[..., 3] > 0) & ~tp)
     _TF[body] = out
     return out
 
-def hair_mask(sp, F, ends=None):
+def hair_mask(sp, F, ends=None, cut=True):
     """the pixels of a pasted layer that are hair (not the forehead's shadow on the skin)"""
     q = dict(sp); rgba = sp['rgba'].copy(); rgba[sp['kind'] != 0] = 0; q['rgba'] = rgba
-    return paste(q, F, F.zk, ends)[..., 3] > 0
+    return paste(q, F, F.zk, ends, cut=cut)[..., 3] > 0
 
 def _runs(line):
     """(start, end) of each run of True in a 1-D bool array"""
@@ -351,7 +450,7 @@ FEATURE = 4   # px past the bald head's outline from which hair is a crown featu
 # the round-1 sample's hair the tool rounds were judged on
 PAR_N, PAR_DEG = 6, 25   # a tool and a crown feature overlapping along each other: at most PAR_N px within PAR_DEG degrees (b1 r2
 # critic: from behind the axe's haft stood along the mohawk's crest, so the crest read as its handle)
-def parallel(comp, tool, hair=None):
+def parallel(comp, tool, hair=None, run=False):
     """the overlap is a strip PAR_N+ px long, three times as long as it is wide, lying within PAR_DEG of the tool's own long axis;
     and, given the hair, the hair round it (8 px) runs that way too where it is long and narrow (a haft along a crest, a club along a
     lock), not a thin tool crossing a lock at an angle, whose overlap is long only because the tool is thin"""
@@ -377,19 +476,36 @@ def parallel(comp, tool, hair=None):
             wh, vh = axis(hy, hx)
             if wh[0] > 0 and math.sqrt(wh[1] / wh[0]) >= 2.0 and math.degrees(math.acos(min(1.0, abs(vh[0] * vt[0] + vh[1] * vt[1])))) >= PAR_DEG:
                 return False   # (the hair there is a lock running across the tool: a crossing)
+            if run and not (wh[0] > 0 and math.sqrt(wh[1] / wh[0]) >= 2.0):
+                return False   # (a beard: a round mass the haft crosses, showing on both sides, is no lock it lies along)
+    if run and hair is not None:   # (a beard lies along a tool only where it is a strip there: across the tool's line, through the overlap,
+        # the beard runs no further than the tool's own width and RUN_PAD px more; a broad shade or mass the tool lies over is no strip)
+        nx, ny = -vt[1], vt[0]
+        def across(m, y, x):
+            n = 0
+            for sgn in (1, -1):
+                for k in range(1 if sgn > 0 else 1, 12):
+                    yy, xx = int(round(y + sgn * k * ny)), int(round(x + sgn * k * nx))
+                    if not (0 <= yy < H and 0 <= xx < W) or not m[yy, xx]: break
+                    n += 1
+            return n + 1
+        th = np.median([across(hair, y, x) for y, x in zip(ys, xs)]); tw = np.median([across(tool, y, x) for y, x in zip(ys, xs)])
+        if th > tw + RUN_PAD: return False
     return True
+RUN_PAD = 3
 
 MEET_DBG = None   # (a list: meet_frame adds each place it judged, (mask, kind), for the debug views)
 SLIVER = 3   # px: a piece of a tool this small, cut off by the hair, reads as a speck on it: hide it or show 6+ px of it
 HEAD_ROWS = 6
-def meet_frame(fac, tool, player, head, hm, detail=False, thead=None):
+def meet_frame(fac, tool, player, head, hm, detail=False, thead=None, beard=False):
     """one frame's meetings of the tool and the hair's crown features (hair FEATURE+ px past the bald outline), as the game stacks
     them: [(px, kind)]. An overlap is judged as a whole: a crossing (the part behind showing on two opposite sides of the part in
     front), the part behind leaving the front's broad edge, or wholly hidden; else a kiss. Apart from overlaps, 1 px of
     anything between the two, or the two touching edge to edge, is a near miss"""
     from scipy import ndimage as ndi
     K8 = np.ones((3, 3), bool)
-    ext = tall = hm & ~ndi.binary_dilation(head, structure=K8, iterations=FEATURE)
+    ext = tall = hm & ~ndi.binary_dilation(head, structure=K8, iterations=FEATURE) if not beard else hm   # (a beard: all of it lies on the
+    # face or under it, and a tool meets it there: every px of it counts)
     if not ext.any() or not tool.any(): return []
     if fac == 'N': front, back = hm | player, tool
     else: front, back = tool, hm
@@ -405,7 +521,7 @@ def meet_frame(fac, tool, player, head, hm, detail=False, thead=None):
         kind = meet_kind(front, back, comp, np.ones((H, W), bool)); used |= near(comp, 2)
         if (ndi.binary_dilation(comp, structure=K8) & vis & (tall if fac != 'N' else True)).sum() < 2: kind = 'hidden'   # (the part behind
         # wholly hidden there: a feature behind the tool, or a tool behind the hair, with nothing of it meeting the other's edge)
-        if parallel(comp, tool, tall): kind = 'kiss'   # (lying along each other, hidden or not: the crest read as the axe's handle, a club
+        if parallel(comp, tool, tall, run=beard): kind = 'kiss'   # (lying along each other, hidden or not: the crest read as the axe's handle, a club
         # laid over a lock hides it along its length; b2 r2 critic, the lob's club wind-up)
         if MEET_DBG is not None: MEET_DBG.append((comp, kind))
         if kind != 'kiss': okov |= comp
@@ -641,10 +757,14 @@ def meet(style, body, clips=TOOL_CLIPS, stack=None):
         if c not in clips: continue
         F = fr[(c, fac, i)]; sp = sprite(style, body, ref[(fac, F.pitch)], F.lag[:2], c)
         hm = hair_mask(sp, F, ends_of(style, sp, F, prev_of(body, c, fac, i))); n += 1
-        got = meet_frame(fac, t['tool'], t['player'], t['head'], hm, detail=True, thead=t['thead'] if fac == 'N' else None)
+        bd = is_beard(style)
+        BEARD_CHIN[0] = np.nonzero(t['head'].any(1))[0].max() if t['head'].any() else H
+        if bd and fac != 'N': got = beard_meet(t['tool'], hm, hair_mask(sp, F, cut=False), t['arms'])
+        else: got = meet_frame(fac, t['tool'], t['player'], t['head'], hm, detail=True, thead=t['thead'] if fac == 'N' else None, beard=bd)
         if t['tool_back'].any():   # (the tool's back part facing S, W, E: behind the hair, judged as facing N judges a tool)
-            got += meet_frame('N', t['tool_back'], t['player'], t['head'], hm, detail=True)
-        if stack if stack is not None else style in STACK_FROM:
+            got += meet_frame('N', t['tool_back'], t['player'], t['head'], hm, detail=True, beard=bd)
+        if bd: got += [(px, 'speck', b, False, 0) for px, b in specks_of(fac, t, hm)]
+        if not bd and (stack if stack is not None else style in STACK_FROM):
             got += [(px, 'stack', None, False, 0) for px in stacks(fac, t['thead'], hm, t['head'])]
             got += [(px, 'haftline', None, False, 0) for px in haft_line(fac, t['thead'], t['tool'], hm, t['head'])]
         det[(c, fac, i)] = got
@@ -653,6 +773,60 @@ def meet(style, body, clips=TOOL_CLIPS, stack=None):
     bad = [f'{c} {fac}{i}: ' + ', '.join(f'{k} {px} px' for px, k, *_ in got) for (c, fac, i), got in det.items() if got]
     return n, bad
 MEET_CLEARED = {}
+
+def beard_meet(tool, B, B0, cover):
+    """a tool's front part (facing S, W, E) over a beard: B the beard as it shows, B0 the same carrying on under the hands (the fists at
+    the chin cut the layer, and the beard is still there). Where they overlap: a crossing (the beard showing on two opposite sides of
+    the tool), the beard leaving the tool's broad edge, or wholly hidden; never lying along each other (a haft along a narrow beard)
+    and never resting on its edge; where they don't, 2+ px between them, the hands that hold the tool no gap (they lie on the beard).
+    -> [(px, kind, box, below the chin, length)] as meet_frame's"""
+    from scipy import ndimage as ndi
+    K8 = np.ones((3, 3), bool); c4 = np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], bool)
+    n1 = lambda m: ndi.binary_dilation(m, structure=K8); near = lambda m, k=2: ndi.binary_dilation(m, structure=K8, iterations=k)
+    out = []
+    if not tool.any() or not B0.any(): return out
+    O = tool & B0; lab, k = ndi.label(O, structure=K8); okov = np.zeros((H, W), bool)
+    for j in range(1, k + 1):
+        comp = lab == j
+        if comp.sum() < 2: continue
+        kind = meet_kind(tool, B0, comp, np.ones((H, W), bool))
+        if (n1(comp) & B & ~tool).sum() < 2: kind = 'hidden'   # (nothing of the beard that shows meets it: under the tool and the hands)
+        if parallel(comp, tool, B0, run=True): kind = 'kiss'
+        if MEET_DBG is not None: MEET_DBG.append((comp, kind))
+        if kind != 'kiss': okov |= comp
+        else: out.append((int(comp.sum()), 'kiss', _box(comp), False, 0))
+    hid = near(O, 2) | near(okov, 4); vis = B & ~tool
+    touch = vis & ndi.binary_dilation(tool, structure=c4) & ~hid
+    gap = ~tool & ~B0 & ~cover
+    miss = gap & n1(vis) & n1(tool) & ~hid & ~n1(touch)
+    lab, k = ndi.label(n1(touch), structure=K8)
+    for j in range(1, k + 1):
+        comp = (lab == j) & touch
+        if comp.sum() >= 2:
+            out.append((int(comp.sum()), 'kiss', _box(comp), False, 0))
+            if MEET_DBG is not None: MEET_DBG.append((comp, 'kiss'))
+    lab, k = ndi.label(n1(miss), structure=K8); chin = BEARD_CHIN[0]
+    for j in range(1, k + 1):
+        comp = (lab == j) & miss
+        if comp.sum() >= 2:
+            b = _box(comp); c4n = lambda m: ndi.binary_dilation(m, structure=c4)
+            out.append((int(comp.sum()), 'miss', b, b[0] >= chin, int((comp & c4n(vis) & c4n(tool)).sum())))
+            if MEET_DBG is not None: MEET_DBG.append((comp, 'miss'))
+    return out
+BEARD_CHIN = [H]   # (the bald head's lowest row in the frame being checked: meet sets it, for BELOW_CHIN)
+
+def specks_of(fac, t, hm):
+    """a beard cut by the tool or a hand to a piece of SLIVER px or less (beside a fist, between a haft and a hand): it reads as a
+    speck on the face, not as the beard. -> [(px, box)]"""
+    from scipy import ndimage as ndi
+    K8 = np.ones((3, 3), bool)
+    vis = hm & ~t['tool'] if fac != 'N' else hm & ~t['tool_back']
+    cut = t['tool'] | t['tool_back'] | (t['player'] & ~t['head'] & ~hm)
+    lab, k = ndi.label(vis, structure=K8); out = []
+    for j in range(1, k + 1):
+        comp = lab == j
+        if comp.sum() <= SLIVER and (ndi.binary_dilation(comp, structure=K8) & cut).any(): out.append((int(comp.sum()), _box(comp)))
+    return out
 MEET_NUBS = {}   # (style, body) -> [(clip, facing, frame, rows showing)]: a tool head's short peek over the hair in a transitional frame, reported
 
 def sil(style, body, fac):
@@ -682,7 +856,7 @@ def iou_table(styles, bodies=('m', 'f')):
             for bd in bodies:
                 for f in FACINGS:
                     p, q = S1[(a, bd, f)], S1[(b_, bd, f)]; u = (p | q).sum()
-                    out[(a, b_)][(bd, f)] = float((p & q).sum() / u) if u else 1.0
+                    out[(a, b_)][(bd, f)] = float((p & q).sum() / u) if u else 0.0   # (both empty: a beard from behind, nothing to tell apart)
     return out
 
 def sil_sheet(styles, bodies=('m', 'f'), z=4):
@@ -723,14 +897,17 @@ def dyed(a, hexc):
 LOOK = {'m': 'tee_m', 'f': 'plaid_f'}
 PICKS = [('idle', 0, 'idle'), ('walk', 2, 'walk'), ('run', 1, 'run'), ('axe', 2, 'axe wind-up'), ('axe', 5, 'axe hit'), ('sit', 0, 'sit')]
 def figure(style, body, c, fac, i, outfit=None, dye=None):
-    """a frame with the style on: the look drawn bald, the hair layer over it (cut against that frame)"""
+    """a frame with the style on: the look drawn bald, the hair layer over it (cut against that frame). style: one, or a list of
+    layers stacked as the game stacks them (a beard, then the hair over it: wardrobe378 WD_Z); 'bald' or None draws none"""
     fr = frames(body); F = fr[(c, fac, i)]
     G = S.build(body, fac, (c, i), outfit or LOOK[body], None)
     im = np.array(S.draw(body, fac, (c, i), outfit or LOOK[body], None, G))
-    sp = sprite(style, body, pitch_ref(body)[(fac, F.pitch)], F.lag[:2], c)
-    a = paste(sp, G, zmap(G), ends_of(style, sp, F, prev_of(body, c, fac, i)))
-    if dye: a = dyed(a, dye)
-    out = Image.fromarray(im, 'RGBA'); out.alpha_composite(Image.fromarray(a, 'RGBA'))
+    out = Image.fromarray(im, 'RGBA'); zk = zmap(G); G.toolm = toolm_of(G, im)
+    for st in sorted([s for s in ([style] if isinstance(style, str) else style) if s and s != 'bald'], key=lambda s: not is_beard(s)):
+        sp = sprite(st, body, pitch_ref(body)[(fac, F.pitch)], F.lag[:2], c)
+        a = paste(sp, G, zk, ends_of(st, sp, F, prev_of(body, c, fac, i)))
+        if dye: a = dyed(a, dye)
+        out.alpha_composite(Image.fromarray(a, 'RGBA'))
     if fac != 'N' and any(p.name in S.TOOL_PARTS for p in G.parts):   # (as the game stacks them: the tool's back part, the player
         # with the hair, the tool's front part; facing S, W or E the tool's pixels are its front part, over the hair, apart from a tool
         # drawn behind the torso where no body lies under it: its back part, under the hair)
@@ -767,13 +944,85 @@ def style_sheet(style, drift_lines):
     for t in drift_lines: label(out, t, (4, y)); y += 12
     return out
 
+# ---------------------------------------------------------------- the beards' judge sheets (PIPELINE 10.6b: each beard on a short style
+# and bald, since a beard meets the hair's sideburns at the temples; both bodies, S W N E)
+BEARD_HAIR = 'short'   # (the default look's style)
+BEARD_PICKS = [('idle', 0, 'idle'), ('walk', 2, 'walk'), ('axe', 2, 'axe wind-up'), ('axe', 5, 'axe hit'), ('sit', 0, 'sit')]
+BEARD_BOX = (16, 6, 80, 92)
+HELD_POSES = [('rod', 3, 'rod power'), ('rod', 5, 'rod cast'), ('rod', 6, 'rod wait'), ('hoe', 2, 'hoe wind-up'), ('hoe', 5, 'hoe hit'),
+              ('can', 2, 'can pour'), ('axe', 2, 'axe wind-up'), ('axe', 5, 'axe hit'), ('pick', 2, 'pick wind-up'), ('pick', 5, 'pick hit'),
+              ('strike', 1, 'club wind-up'), ('strike', 4, 'club hit')]
+INK = (24, 22, 20, 255); BG = (78, 74, 52, 255)
+def bcell(layers, body, c, fac, i, box=BEARD_BOX, dye=None, moon=False):
+    if c == 'strike': S.WEAPON[0] = 'club'
+    f = figure(layers, body, c, fac, i, dye=dye)
+    if c == 'sit' and hasattr(pl2x, 'seated'): f = pl2x.seated(frames(body)[(c, fac, i)], f)
+    o = Image.new('RGBA', f.size, BG); o.alpha_composite(f)
+    if moon: o = Image.fromarray(night(np.array(o)), 'RGBA')
+    return o.crop(box)
+
+def strip(cells, every=4, gap=6, lw=0, lab=None):
+    w = sum(q.width for q in cells) + gap * ((len(cells) - 1) // every) + lw; o = Image.new('RGBA', (w, max(q.height for q in cells)), INK); x = lw
+    for k, q in enumerate(cells):
+        if k and k % every == 0: x += gap
+        o.alpha_composite(q, (x, 0)); x += q.width
+    if lab: label(o, lab, (2, 4))
+    return o
+
+def stack(rows, heads=(), top=14, gap=2):
+    o = Image.new('RGBA', (max(r.width for r in rows), top + sum(r.height + gap for r in rows)), INK); y = top
+    for x, t in heads: label(o, t, (x, 1))
+    for r in rows: o.alpha_composite(r, (0, y)); y += r.height + gap
+    return o
+
+def beard_sheet(style, lines):
+    """rows S W N E; per body the picked frames with the short style, then bald; then the five dyes (the beard slot follows the hair's
+    colour by default: both dyed); the check lines under it"""
+    w = BEARD_BOX[2] - BEARD_BOX[0]; rows = []
+    for fac in FACINGS:
+        cs = [bcell([style, h], b, c, fac, i) for b in 'mf' for h in (BEARD_HAIR, 'bald') for c, i, _ in BEARD_PICKS]
+        rows.append(strip(cs, every=5, gap=6, lw=22, lab=fac))
+    heads = [(22 + k * (5 * w + 6), f'{"male" if k < 2 else "female"}, {BEARD_HAIR if k % 2 == 0 else "bald"}: ' + ', '.join(n for *_, n in BEARD_PICKS)) for k in range(4)]
+    top = stack(rows, heads=[(2, style)] + [(x, '\n' + t) for x, t in heads], top=28)
+    dc = [bcell([style, BEARD_HAIR], b, 'idle', f, 0, (18, 30, 78, 96), dye=d) for d in DYES for b, f in (('m', 'S'), ('m', 'W'), ('f', 'S'))]
+    dy = stack([strip(dc, every=3, gap=6, lw=22)], heads=[(22 + k * (3 * 60 + 6), n + ' (m S, m W, f S)') for k, n in enumerate(['black', 'blonde', 'ginger', 'grey', 'plum'])])
+    out = Image.new('RGBA', (max(top.width, dy.width), top.height + dy.height + 12 * len(lines) + 12), INK)
+    out.alpha_composite(top, (0, 0)); out.alpha_composite(dy, (0, top.height + 4)); y = top.height + dy.height + 8
+    for t in lines: label(out, t[:230], (4, y)); y += 12
+    return out
+
+def beard_judge(beards, judge):
+    """the folder's other sheets: the four at the game's 1x, the night plate, every held pose per beard, the silhouettes"""
+    os.makedirs(judge, exist_ok=True); bx = (14, 24, 82, 100)
+    for hair in (BEARD_HAIR, 'bald'):   # (at the game's 1x: the 2x art halved, shown at 2x)
+        rows = [strip([bcell([b_, hair] if b_ else [hair], bd, 'idle', f, 0, bx) for bd in 'mf' for f in FACINGS], lw=70, lab=(b_ or 'none')[6:] or 'none')
+                for b_ in [None] + list(beards)]
+        im = stack(rows, heads=[(70, f'idle S W N E, male | female, with {hair}')])
+        one = im.resize((im.width // 2, im.height // 2), Image.LANCZOS); one = one.resize((one.width * 2, one.height * 2), Image.NEAREST)
+        one.save(os.path.join(judge, f'beards_1x_{hair}.png'), optimize=True)
+    rows = []
+    for moon in (False, True):   # (moonlight only, as the game's night grades it; and the same brightened, to see the values apart)
+        for b_ in [None] + list(beards):
+            cs = [bcell([b_, BEARD_HAIR] if b_ else [BEARD_HAIR], bd, c, f, i, (18, 22, 78, 100), moon=moon) for bd in 'mf' for c, i, f in
+                  (('idle', 0, 'S'), ('idle', 0, 'W'), ('idle', 0, 'E'), ('axe', 2, 'S'))]
+            rows.append(strip(cs, lw=70, lab=('night ' if moon else 'day ') + ((b_ or '')[6:] or 'none')))
+    im = stack(rows, heads=[(70, f'with {BEARD_HAIR}: idle S W E and the axe wind-up S, male | female; day, then moonlight only (night362 as sheets2x.night)')])
+    a = np.array(im); hb = 14 + (len(rows) // 2) * (rows[0].height + 2)   # (the night half's first row)
+    from PIL import ImageOps
+    Image.fromarray(a, 'RGBA').save(os.path.join(judge, 'night.png'), optimize=True)
+    ImageOps.autocontrast(Image.fromarray(a[hb:], 'RGBA').convert('RGB'), cutoff=1).save(os.path.join(judge, 'night_bright.png'), optimize=True)
+    for b_ in beards:
+        rows = [strip([bcell([b_, BEARD_HAIR], bd, c, f, i, (4, 0, 92, 116)) for bd in 'mf' for f in FACINGS], lw=70, lab=nm) for c, i, nm in HELD_POSES]
+        stack(rows, heads=[(70, f'{b_[6:]} with {BEARD_HAIR}: every held pose, male S W N E | female S W N E')]).save(os.path.join(judge, f'tools_{b_[6:]}.png'), optimize=True)
+    iou_report(list(beards), judge)
+
 def main(styles, judge=None):
     setup()
     for st in styles:
         lines = []
         if os.environ.get('HAIR_SHEET_ONLY') and judge:   # (the judge sheet again, the layers and drift lines as they are)
             lines = open(os.path.join(judge, f'hair_{st}_check.txt')).read().strip().split('\n')
-            style_sheet(st, lines).save(os.path.join(judge, f'hair_{st}.png')); print(st, 'sheet', flush=True); continue
+            (beard_sheet(st, lines) if is_beard(st) else style_sheet(st, lines)).save(os.path.join(judge, f'hair_{st}.png'), optimize=True); print(st, 'sheet', flush=True); continue
         for body in ('m', 'f'):
             write(st, body)
             if judge:
@@ -792,9 +1041,19 @@ def main(styles, judge=None):
                     n, groups = clip_shape(st, body)
                     lines.append(f'{"PASS" if n > 0 else "FAIL"} hair-clip-shape {st} {body}: one shape per clip and facing ({groups}); the two shapes '
                                  f'differ by {n} px front on (want 1+: the key reaches the drawing)')
+                if is_beard(st):
+                    wm, bm_ = mouth_clear(st, body)
+                    lines.append(f'{"PASS" if wm == 0 else "FAIL"} beard-mouth {st} {body}: {wm} px of the mouth covered (every frame of every clip, S W E: the plain '
+                                 f'mouth, her lower lip, the hurt\'s grimace and O, where the face puts them; want 0)' + (f' ({", ".join(bm_[:4])})' if bm_ else ''))
+                    wp2 = max(mouth_clear(st, body, plant=('idle', 'S', 0, d))[0] for d in (4, -4, 3, -3, 2, -2))
+                    lines.append(f'{"PASS" if wp2 > 0 else "FAIL"} beard-mouth-can-fail {st} {body}: the layer moved 2-4 px up or down on idle S0 covers {wp2} px of the mouth (want 1+)')
+                    ec = empty_cells(st, body)
+                    lines.append(f'{"PASS" if not ec else "FAIL"} beard-cells {st} {body}: ' + (f'{len(ec)} frame(s) facing S, W or E with nothing of it ({", ".join(ec[:4])})' if ec else
+                                 'every frame facing S, W and E has it (hd_index lets only facing N be empty: the head hides a beard from behind)'))
                 nm, bm = meet(st, body)
+                what = (BEARD_MEET if is_beard(st) else f'where a tool meets a crown feature (hair {FEATURE + 1}+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap')
                 lines.append(f'{"PASS" if not bm else "FAIL"} tool-meets-hair {st} {body}: ' + (f'{len(bm)} of {nm} tool frames with a kiss ({", ".join(bm[:4])})' if bm else
-                             f'{nm} tool frames ({", ".join(TOOL_CLIPS)}), all facings: where a tool meets a crown feature (hair {FEATURE + 1}+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap')
+                             f'{nm} tool frames ({", ".join(TOOL_CLIPS)}), all facings: {what}')
                              + (f'; {len(MEET_CLEARED[(st, body)])} near miss(es) under the chin let pass by BELOW_CHIN (one frame, {BELOW_CHIN} px or less, not held): '
                                 + ', '.join(f'{c} {fac}{i} {L} px held {"yes" if hd else "no"}' for c, fac, i, L, hd in MEET_CLEARED[(st, body)]) if MEET_CLEARED.get((st, body)) else '')
                              + (f'; reported, not failed: a tool head peeking under {HEAD_ROWS} rows (or a third of itself) over the hair in a transitional frame: '
@@ -813,7 +1072,7 @@ def main(styles, judge=None):
                          f'two frames running fail, a held pose fail, 0 px contact in one frame fail)')
         if judge:
             os.makedirs(judge, exist_ok=True)
-            style_sheet(st, lines).save(os.path.join(judge, f'hair_{st}.png'))
+            (beard_sheet(st, lines) if is_beard(st) else style_sheet(st, lines)).save(os.path.join(judge, f'hair_{st}.png'), optimize=True)
             with open(os.path.join(judge, f'hair_{st}_check.txt'), 'w') as f: f.write('\n'.join(lines) + '\n')
         print(st, 'done', lines, flush=True)
 
@@ -850,7 +1109,11 @@ def iou_report(styles, judge):
     with open(os.path.join(judge, 'silhouettes.txt'), 'w') as f: f.write('\n'.join(lines) + '\n')
     print('\n'.join(lines), flush=True)
 
+BEARD_IDS = ['beard_' + k for k in hairs2.BEARDS]
+BEARD_MEET = ('where a tool meets the beard (every px of it), a crossing, the beard leaving its broad edge, or hidden; never lying along a strip of '
+              'it nor resting on its edge; elsewhere 2+ px apart (the hands holding it no gap); no beard piece of 3 px or less')
 if __name__ == '__main__':
-    a = sys.argv[1]; styles = BATCHES[a] if a in BATCHES else a.split(',')
+    a = sys.argv[1]; styles = BATCHES[a] if a in BATCHES else BEARD_IDS if a == 'beards' else a.split(',')
+    if a == 'beards' and len(sys.argv) > 3 and sys.argv[2] == 'sheets': setup(); beard_judge(styles, sys.argv[3]); raise SystemExit
     if len(sys.argv) > 3 and sys.argv[2] == 'iou': iou_report(styles, sys.argv[3])
     else: main(styles, sys.argv[3] if len(sys.argv) > 3 and sys.argv[2] == 'judge' else None)
