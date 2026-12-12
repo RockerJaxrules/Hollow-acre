@@ -975,7 +975,9 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   axe N3.
   Per batch (`python3 hair2v.py b1 iou DIR`): `hair-silhouettes`, every pair of styles' 1x hair silhouettes
   in every facing and body, IoU at most 0.85, and tighter where a group read alike one way (`IOU_TIGHT`: crop, swept and
-  side part facing S, 0.75; curly and afro, bob and lob, wavy and lob, wavy and bob, the same), with the greyscale sheet. The judge sheet per style: both
+  side part facing S, 0.75; curly and afro, bob and lob, wavy and lob, wavy and bob, the same; batch 3's long and long
+  curls, long and lob, ponytail and half up, bun and top knot, pigtails and braids, space buns and pigtails, the same), with
+  the greyscale sheet. The judge sheet per style: both
   bodies, S W N E, the idle, a walk and a run frame, the axe's wind-up and hit, and sit, stacked as the game stacks them;
   then five dyes on the idle.
 

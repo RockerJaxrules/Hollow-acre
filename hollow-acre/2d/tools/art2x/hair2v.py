@@ -617,7 +617,9 @@ def sil(style, body, fac):
 
 IOU_TIGHT = [('S', ('crop', 'short', 'sidepart'), 0.75),   # (b1 r2 critic: front on the three close cuts merged into one dome at 0.82)
              ('S', ('curly', 'afro'), 0.75), ('S', ('bob', 'lob'), 0.75), ('S', ('wavy', 'lob'), 0.75),   # (batch 2's nearest neighbours, from the start)
-             ('S', ('wavy', 'bob'), 0.75)]   # (b2 r1 critic: wavy and bob the closest pair front on)
+             ('S', ('wavy', 'bob'), 0.75),   # (b2 r1 critic: wavy and bob the closest pair front on)
+             ('S', ('long', 'curlylong'), 0.75), ('S', ('long', 'lob'), 0.75), ('S', ('ponytail', 'halfup'), 0.75), ('S', ('bun', 'topknot'), 0.75),
+             ('S', ('pigtails', 'braids'), 0.75), ('S', ('spacebuns', 'pigtails'), 0.75)]   # (batch 3's nearest neighbours, from the start)
 IOU_MAX = 0.85   # two styles' 1x hair silhouettes in one facing may share at most this much (intersection over union)
 def iou_table(styles, bodies=('m', 'f')):
     """every pair of styles, in every facing and body: the 1x hair silhouettes' IoU. -> {(a, b): {(body, fac): iou}}"""
