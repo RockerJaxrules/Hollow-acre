@@ -202,6 +202,46 @@ Next, once s1 is approved: install behind ?hd=1 per the install notes (`python3 
 metal's regrade, ruling 2), then the other 25 in batches. The side-on limits above apply to every brimmed hat in batch 2 (bucket, boater,
 fedora, bowler, alpine, tricorn): front reach about 16 px and clear, or 25+ and crossed.
 
+## The side-on hat rule (the coordinator's ruling 1 on s1, for EVERY brimmed hat)
+
+Side on, the axe's, pick's and rod's hafts stand 29-33 px out from the crown, down to the chin. A brim reaching past the brow is CROSSED:
+the haft is drawn in front, from above the brim to below it, with no kiss, no 1 px gap and no sliver (`side_meet` past the brow,
+hair2v's reading with `plus_cross`). Over the head itself the tool keeps 2 px off the hat (`side_root`). The brim is centred on its crown
+within 2 px (`turned`). Every frame keeps every hat px off the cell's two edge columns (`hat-in-frame`; the reach's bow below).
+
+## s1's verdict and the lock round (Dec 12): STYLE APPROVED at 6.0; cowboy 6, witch 6, top hat 6.5 approved, straw 5.5
+
+The coordinator's rulings, BUILT (hats2.py, tested: the checks below):
+- **Ruling 2, the reach's bow**: in the reach's two deepest frames side on (`BOW_FRAMES`: reach 2 and 3, W and E), the brim in front of
+  the crown's front foot turns down 40 degrees (`BOW_DEG`) and is drawn a share of its length (`BOW`: cowboy 0.7, witch 0.6, straw 0.4;
+  each the most that keeps a px clear of the cell's edge columns). The back stays full. A per-frame shape: `sprite(..., bow)` keys it,
+  `bow_of(F)` picks it, drift compares within it (0 px over 192 comparisons). Pivoted on the crown's middle, the turned brim ran across
+  the face, so it pivots on the crown's front foot. hat-in-frame now PASSES on all four, both bodies.
+- **Ruling 3, the near-black brim line**: every brim's bottom outline row is in `BRIM_INK`, the shared tool sheet's outline (26,16,12),
+  which no dye moves (`h2_ink`, `dark_bottom`: cowboy, witch, top; the straw's `hat_bind_out`). INSTALL NOTE: it is an unkeyed colour
+  on the hat layers, like the painted haft's wood. night-pale results: top hat PASS. Cowboy PASS on him, but on her facing S 8-16 px are
+  unparted (the pixie's shaded fringe under the cream band). Witch: 8 px a frame facing S (the brim front over the fringe in shadow,
+  hair median 0.109 by moonlight: a line there must be 0.19-0.20 or 0.36+, and the band's highlight under edge is 0.27 against the pale
+  fill's 0.28). Straw: 1 px a frame facing S. Tried and reverted: leaving out the bold outline's doubled row under the brims made the
+  straw worse (5 px).
+- check run after these (scratchpad hats3/s1b_check.txt): 96 PASS, 5 FAIL (the straw's night-skin x2, night-pale cowboy, witch, straw).
+
+The lock polish (the coordinator's list): NOT DONE, only measured:
+- **Cowboy, the axe's wind-up E (and W)**: the brim's tip ends UNDER the wind-up haft. hair2v reads it as "behind a broad edge", so
+  meet passes, but the critic is right: 0 brim px show past the haft. The wind-up haft stands at x 25-27 (head space), the lead's
+  at 30-33 and the lift's at 24. So the tip is a clean plus only at L 30+ (and even at 31-32 only 1-3 px show past it, because the
+  dipped tip is thin there), and 2 px clear only at L 19 or less (L 19: one 1 px gap at rod E2; side on 38 against front on 43). A
+  strict "every overlap a full plus" rule added to side_meet failed every length 20-34 (plus_cross's axis test with the blade in the
+  window, not debugged) and was reverted. Next session: debug plus_cross at axe W2 L 30, or take L 19 and fix rod E2.
+- Cowboy hoe N2/N3, the blade lying on the level crown top: not begun (hide it, or show it 2+ px clear: COWBOY_BACK_TOP).
+- Cowboy front-on crown, a clearer dent and pinch: not begun.
+- Witch cone, the even horizontal ribs (`for yy in (16.0, 21.5)` in witch()): break them up; not begun.
+- **INSTALL** of the cowboy, witch and top hat behind ?hd=1 (src/hats2.js, build_release.py's LATE list, the hatTop drop, the
+  straw's hatColor map, the first-pick defs, the painted-metal regrade and its grade test, smoke flag off and on, test_hd, test_pl2,
+  test_ramp2, hd_index with 0 errors): not begun.
+- Straw last pass (uneven weave clusters, plain last 5-6 px of each tip, a taller dome, the reach's two frames at 3x in
+  judge/pl2_p1h_hats_straw_r3/): not begun.
+
 How the work was run (to save a fresh session the setup): a persistent worker builds hair2v's frames once and runs job files
 (round 2: scratchpad hats3/daemon.py and run.sh, `cat job.py | run.sh name`, `rl()` reloads hats2; lk.py draws quick looks; s0's were
 hpol/ and hats/). Without it, `python3 hats2.py judge s0 DIR` runs everything in one process (frames take about 2 minutes to build).

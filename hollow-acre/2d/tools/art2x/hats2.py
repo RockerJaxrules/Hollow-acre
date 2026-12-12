@@ -53,6 +53,9 @@ def setup():
         CAP[m] = 4; X2.MINCL[m] = 4   # (felt and straw stop at the light step; a held line or a shine is its own material)
         if m in HELD: CAP[m] = HELD[m]; X2.FLOOR[m] = HELD[m]; X2.MINCL[m] = 1 if HELD[m] in (1, 5) else 2
     X2.FLOOR['h2_hatm'] = 2   # (a crown's shaded side never under the mid step: no deep blot inside the felt)
+    RAMPS['h2_ink'] = ['#%02x%02x%02x' % BRIM_INK] * 6
+    if 'h2_ink' not in MAT_ID: MAT_ID['h2_ink'] = len(MAT_NAME); MAT_NAME.append('h2_ink')
+    CAP['h2_ink'] = 5; X2.MINCL['h2_ink'] = 1; S.OUTLINE_COLS.add(BRIM_INK)
     S.OUTLINE_COLS.update(X2.hx(RAMPS[m][0]) for m in MATS)
     _SET.append(1)
 
@@ -61,6 +64,9 @@ def keys_of(*slots):
     for s in slots: out |= {tuple(c) for c in HI.ramp2(pl2x.SLOT[s], HI.kind2(s))}
     return out
 
+BRIM_INK = tuple(int(v) for v in pl2x.TOOL_PAL['K'][:3])   # (the coordinator's ruling 3 on s1: every brim's bottom outline row in a near-black no dye moves (the shared
+# tool sheet's outline, which the painted haft already brings into a low hat's layer): the band's own dark was near-black only for dark
+# bands, and the cowboy's cream band gave none)
 HAT_Z = 53.0   # over the head (50) and the ear (49 front on, 51 side on); the frame's hands raised in front of the face cut it
 
 def part(name, m, mat, nrm, z, pat=None, contour=2, mincl=None, nocontour=()):
@@ -103,7 +109,16 @@ def near_half(c, m, cl, cx=48.0, R=30.0):
     lx, ly = np.array([p[0] for p in pts]), np.array([p[1] for p in pts]); o = np.argsort(lx)
     return m & (PY >= np.interp(PX, lx[o], ly[o]) - 0.2)
 
-def brim_side(c, xc, L, yc0, front, back, depth=1.8, thick=1.1, n=61):
+BOW_FRAMES = {('reach', 2), ('reach', 3)}   # (the coordinator's ruling 2 on s1: side on, the reach's two deepest frames carry the head 25-28 px
+# forward and bow it 8-10 degrees, and a brim reaching past the brow ran off the 96 px cell. In those two frames only the brim's FRONT is
+# drawn foreshortened, tilted toward the ground with the bow, so the whole hat fits the cell; the back stays full. A per-frame shape, as the
+# hair's per-clip ones: the sprite is keyed by it)
+BOW = {'cowboy': 0.7, 'witch': 0.6, 'straw': 0.4}   # in those frames the brim in front of the crown's front foot turns down BOW_DEG and is
+# drawn this share of its length (foreshortened): each the most that keeps every hat px off the cell's two edge columns (a px to spare).
+# Pivoted on the crown's middle instead, the turned brim ran across the face
+BOW_DEG = 40.0
+def bowed(c): return getattr(c.F, 'bow', False)
+def brim_side(c, xc, L, yc0, front, back, depth=1.8, thick=1.1, n=61, bow=None):
     """side on (W's design, E mirrors it): the brim a lens CENTRED on the crown's middle column xc, L px either side, the same reach in
     front and behind (round 2, STANDARD 7: s0's brims stopped at the brow and ran 17 px past the back of the skull, a stick through the
     head). Its centre line cl(x) = yc0 + front(u) in front of the crown (u = (xc - x) / L, 0 to 1) and yc0 + back(u) behind it, so a
@@ -113,7 +128,16 @@ def brim_side(c, xc, L, yc0, front, back, depth=1.8, thick=1.1, n=61):
         return yc0 + (front(min(u, 1.05)) if u >= 0 else back(min(-u, 1.05)))
     def hb(x): u = (x - xc) / L; return 0.3 + depth * math.sqrt(max(0.0, 1.0 - u * u))
     xs = np.linspace(xc - L, xc + L, n)
-    return c.poly([(x, cl(x) - hb(x)) for x in xs] + [(x, cl(x) + hb(x) + thick) for x in xs[::-1]]), cl
+    if not bow: return c.poly([(x, cl(x) - hb(x)) for x in xs] + [(x, cl(x) + hb(x) + thick) for x in xs[::-1]]), cl
+    xf, k = bow; ca, sa = k * math.cos(math.radians(BOW_DEG)), k * math.sin(math.radians(BOW_DEG))
+    def tw(x, y):   # (ruling 2) the brim in front of the crown's front foot xf turned down and foreshortened: d px out lands d*ca out, d*sa lower
+        d = xf - x
+        return (x, y) if d <= 0 else (xf - d * ca, y + d * sa)
+    def cl2(x):     # the turned centre line, in the screen's columns
+        d = xf - x
+        if d <= 0: return cl(x)
+        d0 = d / ca; return cl(xf - d0) + d0 * sa
+    return c.poly([tw(x, cl(x) - hb(x)) for x in xs] + [tw(x, cl(x) + hb(x) + thick) for x in xs[::-1]]), cl2
 
 def side_visible(c, brim, cl, crown, xc, L):
     """side on, what shows of the brim: its near half (under the crown's foot line, in front of the crown) and whatever lies outside
@@ -130,7 +154,7 @@ def dark_bottom(out):
     bv = bm.mask | (bnd[0].mask if bnd else False); bot = bv & ~roll(bv, 0, -1)
     bm.mask = bm.mask & ~bot
     if bnd: bnd[0].mask = bnd[0].mask & ~bot
-    out.append(part('hat_bind_out', bot, 'h2_hat2d', bm.normal, bm.z + 0.01)); return out
+    out.append(part('hat_bind_out', bot, 'h2_ink', bm.normal, bm.z + 0.01)); return out
 
 # ---------------------------------------------------------------- the hats
 # Each: hat(c) -> [Part]; c is hairs2.HC on the frame's head. Front on (S) and from behind (N) share a shape where the hat is round;
@@ -173,7 +197,7 @@ def cowboy(c):
     F = c.F; out = []
     if c.side:
         crown = c.poly(COWBOY_CROWN_W); xc = crown_mid(COWBOY_CROWN_W); yc0 = 40.8; K = COWBOY_SIDE; L = K['L']
-        brim, cl = brim_side(c, xc, L, yc0, lambda u: K['dip'] * u ** 1.7, lambda u: -K['flip'] * u ** 2.2)
+        brim, cl = brim_side(c, xc, L, yc0, lambda u: K['dip'] * u ** 1.7, lambda u: -K['flip'] * u ** 2.2, bow=(min(p[0] for p in COWBOY_CROWN_W), BOW['cowboy']) if bowed(c) else None)
         bv = side_visible(c, brim, cl, crown, xc, L)
         band = c.poly([(39.4, 41.0), (39.8, 37.6), (64.2, 37.6), (64.2, 41.0)]) & crown & ~bv
         pinch = c.poly([(41.6, 34.0), (43.6, 30.8), (45.8, 31.8), (43.6, 35.6)]) & crown
@@ -210,7 +234,7 @@ def cowboy(c):
     bx, by = c.hp(44.0 if not c.side else 51.0, 30.0)
     out.append(part('hat_brim', bv & ~bind, 'h2_hat', n_ell(bx, by + 6, 26, 7, 0.6), bz, pat))
     out.append(part('hat_bind', bind, 'h2_hat2b', n_ell(bx, by + 6, 26, 7, 0.6), bz + 0.01, None, contour=0))
-    return out
+    return dark_bottom(out)
 
 
 # ---- the witch's hat: a tall cone with a crooked tip and a wide soft brim (43 px across: the rod, as the cowboy's), a band in the second colour with a small buckle. The tip bends
@@ -231,7 +255,7 @@ def witch(c):
     F = c.F; out = []; Wt = WITCH
     if c.side:
         xc, yc0, K = 52.0, 41.0, WITCH_SIDE; L = K['L']   # (round 2: centred on the cone's foot, 26.5 either side as the cowboy's)
-        brim, cl = brim_side(c, xc, L, yc0, lambda u: K['droop_f'] * u ** 1.6, lambda u: K['droop_b'] * u ** 2.0, depth=1.7)   # (a soft brim:
+        brim, cl = brim_side(c, xc, L, yc0, lambda u: K['droop_f'] * u ** 1.6, lambda u: K['droop_b'] * u ** 2.0, depth=1.7, bow=(xc - Wt['hw'] + 1.0, BOW['witch']) if bowed(c) else None)   # (a soft brim:
         # both ends droop, the front pulled low to the brow)
         cone = c.poly(cone_pts(c, Wt['yb'] + 3.0, Wt['ytip'] + 1.0, Wt['hw'] - 1.0, Wt['p'], Wt['bend'][1], cx=xc, lean=1.0))   # (its foot down into the
         # brim: centred, the brim's top met the cone's foot on a fraction and left a 1 px row of holes where the hair showed)
@@ -337,7 +361,7 @@ def straw(c):
     F = c.F; out = []; R = STRAW_R[F.body]
     if c.side:
         K = STRAW_SIDE; crown = c.poly(K['crown']); xc = crown_mid(K['crown']); yc0 = 41.2   # (round 2: centred, as long side on as across)
-        brim, cl = brim_side(c, xc, R, yc0, lambda u: K['dip'] * u ** 1.5, lambda u: K['droop'] * u ** 2.0, depth=K['depth'], thick=STRAW_THICK)
+        brim, cl = brim_side(c, xc, R, yc0, lambda u: K['dip'] * u ** 1.5, lambda u: K['droop'] * u ** 2.0, depth=K['depth'], thick=STRAW_THICK, bow=(min(p[0] for p in K['crown']), BOW['straw']) if bowed(c) else None)
         bv = side_visible(c, brim, cl, crown, xc, R)
         band = crown & c.below(37.6) & ~bv
         lc = (46.0, 31.0)
@@ -368,7 +392,7 @@ def straw(c):
     out.append(part('hat_rim', face & ~nt, 'h2_hatl', n_ell(bx_, by_ + 6, 26, 7, 0.6), HAT_Z + 0.5))
     out.append(part('hat_notch', nt, 'h2_hatm', n_ell(bx_, by_ + 6, 26, 7, 0.6), HAT_Z + 0.5, np.full((H, W), -3)))
     out.append(part('hat_bind', bind, BIND['straw'], n_ell(bx_, by_ + 6, 26, 7, 0.6), HAT_Z + 0.51, None, contour=0))
-    out.append(part('hat_bind_out', bot, 'h2_hat2d', n_ell(bx_, by_ + 6, 26, 7, 0.6), HAT_Z + 0.51))
+    out.append(part('hat_bind_out', bot, 'h2_ink', n_ell(bx_, by_ + 6, 26, 7, 0.6), HAT_Z + 0.51))
     return out
 
 HATS = {'cowboy': dict(label='Cowboy hat', fn=cowboy, keys=('hatColor', 'hat2'), over=True, defs={'hatColor': '#3a2416', 'hat2': '#d8ccb0'}),
@@ -391,11 +415,16 @@ def rend(parts):
 def off(F): return (-1 if F.mir else 1) * F.hox, F.hy
 
 _SPR = {}
-def sprite(hid, body, F0):
-    """the hat on F0's head (its facing and pitch), drawn on the bald head: {rgba, z, kind (0 the hat, 3 the hair's cut), off, hat}"""
-    key = (hid, body, F0.fac, F0.pitch)
+def bow_of(F):
+    """the frame takes the bowed brim (ruling 2): side on, the reach's two deepest frames"""
+    return bool(F.side and tuple(F.frame) in BOW_FRAMES)
+
+def sprite(hid, body, F0, bow=False):
+    """the hat on F0's head (its facing and pitch; bow: the reach's bowed brim), drawn on the bald head: {rgba, z, kind (0 the hat, 3 the
+    hair's cut), off, hat}"""
+    key = (hid, body, F0.fac, F0.pitch, bow)
     if key in _SPR: return _SPR[key]
-    F = S.build(body, F0.fac, F0.frame, 'base_' + body, None); F.lag = (0, 0, 0)
+    F = S.build(body, F0.fac, F0.frame, 'base_' + body, None); F.lag = (0, 0, 0); F.bow = bow
     head = [p for p in F.parts if p.name in KIND]; hp = hat_parts(F, hid)
     A = rend(head); B = rend(head + hp)
     z = np.full((H, W), -1e9, np.float32); own = np.zeros((H, W), bool)
@@ -501,7 +530,7 @@ def X2_lum(a): return a[..., 0] * 0.299 + a[..., 1] * 0.587 + a[..., 2] * 0.114
 
 # ---------------------------------------------------------------- the layers
 def layer(hid, body, F):
-    ref = HV.pitch_ref(body)[(F.fac, F.pitch)]; sp = sprite(hid, body, ref)
+    ref = HV.pitch_ref(body)[(F.fac, F.pitch)]; sp = sprite(hid, body, ref, bow_of(F))
     L = paste(sp, F, F.zk)
     c, i = F.frame
     ov = over_frame(hid, body, c, i, F, L)
@@ -577,9 +606,9 @@ def drift(hid, body, plant=None):
     fr = HV.frames(body); ref = HV.pitch_ref(body); first = {}; bad = []; worst = 0; n = 0
     for (c, fac, i), F in sorted(fr.items()):
         if c == 'strike': S.WEAPON[0] = 'club'
-        L = paste(sprite(hid, body, ref[(fac, F.pitch)]), F, F.zk)
+        L = paste(sprite(hid, body, ref[(fac, F.pitch)], bow_of(F)), F, F.zk)
         if plant == (c, fac, i): L = np.roll(L, 1, 1)
-        o = off(F); k = (c, fac, F.pitch)
+        o = off(F); k = (c, fac, F.pitch, bow_of(F))
         if k not in first: first[k] = (L, o); continue
         L0, o0 = first[k]; dx, dy = int(o[0] - o0[0]), int(o[1] - o0[1]); B = np.roll(np.roll(L0, dy, 0), dx, 1)
         both = ndi.binary_erosion(hatmask(L) & hatmask(B), structure=K8); n += 1
