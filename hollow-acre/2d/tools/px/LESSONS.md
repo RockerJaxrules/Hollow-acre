@@ -173,6 +173,26 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the drawn buildings win on. Organic, soft forms (trees, bushes, rocks) are where the 3D method clearly wins.
 
 ## People (48x64) [owner: "look very bad so far"]
+- [P1h hats b4 r3, earmuffs against headphones] A pale band and two smooth cups read as headphones whatever their colour; what reads as
+  earmuffs is the PUFF: a cloud of round lumps (discs standing out of a core, 6-7 round it, soft notches between) bigger than the ear, lit as one
+  mass in held steps (the light step, the top-left crests a step up, a shade crescent a step down), the band thin with edges a step under it.
+- [P1h hats b4 r3, a median held on purpose] A hat whose value comes from the renderer's light lands its moonlight median on a different step
+  per facing (the band's many edge px pulled it to the mid step facing S, the light step side on), and a line that parts at one median fails at
+  the other: draw the fill in HELD steps so the median sits on one step in every facing, then pick each edge from that median (a pale fluff at
+  0.35: a mid-step edge, 0.235, parts it from the hair; only the near-black parts it from skin).
+- [P1h hats b4 r3, which edge where] By moonlight a pale hat beside the hair wants a pale or mid edge (the pair 0.08 apart), beside the skin a
+  dark one; break the near-black ring only where the hat cannot lie on skin (past the bald head's silhouette, or over the scalp in every style).
+- [P1h hats b4 r3, folds on a dark cloth] 1 px lit lines a step over a near-black drape halve to faint streaks at 1x, and short ones fanning from
+  one point read as claw marks: draw each fold as a tapered RIDGE (2 px wide at its widest, lit toward the light, two steps over the drape) with a
+  valley a step down on its shadow side, from the nape's gathered crease to the hem.
+- [P1h hats b4 r3, a check's reach moves with the hat] side_root's head columns run over the rows down to the hat's LOWEST row: a back peak
+  dropped 2 px lower took in the nose's rows, the zone ran forward to the face and the rod's power failed 4 px away. A shape change far from a
+  tool can move a check's zone: re-run the tool checks after every outline change, not only near the tools.
+- [P1h hats b4 r3, line_fix] A near-black part stacked two px deep is not left near-black: line_fix gives the upper px the line's colour (a dark
+  root on the deerstalker's peak came out highlight). Paint such a px after line_fix (force_ink), and print the px's part before blaming the measure.
+- [P1h hats b4 r3, a lamp side on] A lamp read at 1x as a dot or a tab until it stood 6-7 px forward as a metal barrel with a lit top, a narrow
+  bezel ellipse at its front (the face turned a touch toward the 3/4 camera) and a warm pale glass in a fixed ramp no dye moves (lit glass, not a
+  light); side on its tip keeps 2 px off the rod's power at column 33.
 - [P1h hats b4 r2, a median on a step boundary] [repeated: the b3 lock's W/E light] A hat whose moonlight median sits 2 px from the
   next step flips with any 5 px change, and a line that parts at one median fails at the other (the hard hat W: 0.134 against E's 0.192;
   the near-black tips 0.074 from it). Print the fill's histogram per frame and keep the median mid-step; light a side-on hat from one

@@ -1101,30 +1101,70 @@ critic; next, the verdict, then the install of the approved hats with the full g
   8799): smoke flag off and on (`state [32,true,true] ERR []`), test_hd, test_pl2, test_ramp2, test_hats2, test_tile2 (HEAD's), test_outfit2
   ALL PASS; hd_index 0 errors. The round-3 code (below) leaves every installed sheet as written (70 re-written to a scratch folder: 0 px).
 
-### Batch 4 round 3: IN PROGRESS, NOT sent, NOT installed (state at the end of this session's context)
+## RULE (the coordinator's ruling, batch 4 round 3): the hood's drape below the chin, side on, follows the hair's BELOW_CHIN rule
 
-The coordinator's list (Dec 12) and where each stands:
-- **Hood (the critic's first fix, STANDARD 7 and 8: the side-on strike shape popped, a fifth of the hood gone at the clip's first frame and
-  back at its end)**: BUILT. `HOOD_S_HUG` is no longer used. `DRAPE` {'hood': 62.0}, `DRAPE_Z` 44: in `sprite()` the hood's px off the head
-  (not over the head part) from head row 62 down take depth 44, over the torso's 40 and under the near arm's 46 and hand's 47, so the paste
-  cuts the cloth where the near arm and hand come in front, the way it cuts hair (facing E the near hand on the shoulder reads over the drape;
-  facing W the club's hand is the far one, behind). The side-on strike is `CLIP_VAR` 'auto': 0 px off the everyday hood at the clip's first
-  frame and at its end, 9-13 px off the drape's back edge on the two wind-up frames (each its own head pitch). **DECISION, for the
-  coordinator**: `side_root(..., to_head=True)` for DRAPE hats: side on, the "2 px off the crown" zone stops at the head's own lowest row (the
-  drape below the chin lies on the shoulders, not over the head; there hair2v's reading applies, as to hair on the shoulders). `qc('hood')`:
-  in-frame, tool-meets, hoe-lid, hat-rule, turned all pass on both bodies. From behind `HOOD_FOLDS_N` (a crease across the nape either side
-  of the seam, three folds below): drawn, but they barely show on the dark first pick. Next: their lit side two steps up or a held mid step.
-- **Earmuffs (BLOCKING side on at 1x: headphones)**: PARTLY BUILT. The band in the fluff's colour (`MUFF_BAND` h2_hat, fluffed like the muffs),
-  bigger lumps (`MUFF_LUMPS` (6, 2.0): 2 px at 1x; side on one more), the muffs a touch smaller inside. `MUFF_SOFT` (a contour-1 outline, no
-  near-black ring) FAILS night's boundary test at 5-9 px a frame, so it is False: the inked outline passes night. Open: the bigger lumps read
-  spiky (round them: the lump profile's power 0.6 up to about 1.5, or fewer and wider), and side on the band's near-black edges still read as
-  a dark stroke (draw it side on as a fluff strip with lit edges, or let the lumps break the ring at their crests with lit px over hair only).
-  Not yet checked with the tool checks.
-- **Miner's helmet**: not begun (side on a lamp barrel standing 6-8 px forward at 2x with warm pale glass; front on a bigger lamp face).
-- **Deerstalker**: not begun (shorter, thicker peaks; the ear flaps tied up on top with a small bow; the check quiet inside, textured at the
-  edges; its night parting a step lighter).
-- Note, not begun: from behind the hoe's edge-on blade stands on the coverings like a T-pin (it passes); hide it fully with a crown shape where
-  one can.
-- Judge folder judge/pl2_p1h_hats_b4_r3/: not built. Old rows: round 2's (commit 63e88f51's hats2.py loaded as its own module, as b4r1_old was
-  drawn), `lean_judge(['minerhat', 'hood', 'earmuffs', 'deerstalker'], J, old=<that folder>, lab=('r2', 'r3'))`. The installed sheets are
-  unchanged by the round-3 code (hood and earmuffs only; `to_head` only for DRAPE hats).
+For a DRAPE hat (the hood), side on, below the head's own lowest row (the chin; the cloth there lies on the shoulders):
+- a tool may pass BEHIND the drape (hair2v's "behind a broad edge");
+- a touch (0 px, a kiss) always fails;
+- a 1 px near miss passes only if it is BELOW_CHIN (5) px long or less AND lasts one frame (the same near miss in the frame before or after fails
+  both);
+- in a held frame (`held_pose`: hair2v's held key poses and the rod's power, cast and wait) it is strict: the near miss fails.
+Over the head and above the chin the strict 2 px zone stays (`side_root(..., to_head=True)`: every hat px in the head's columns down to the
+head's lowest row keeps 2+ px off the tool).
+Built: `side_meet_det` (the strict zone's px and hair2v's readings with their detail), `drape_chin` (BELOW_CHIN with `held_pose`), `meet()`
+calls them side on for DRAPE hats. Can-fail `drape-chin-can-fail` (`drape_canfail`, drawn cases: a head, the hood round it, its drape 22 px under
+the chin, a tool beside it): 1 px off for 4 px in one transitional frame passes; the same in two frames running fails; held fails; 7 px long
+fails; edge to edge (0 px) fails; 1 px over the hood on the head (above the chin) fails. Measured on the round-3 hood: no frame needs the
+leniency (side on, no kiss or near miss on either body).
+
+## Batch 4 round 3, finished (Dec 12): judge/pl2_p1h_hats_b4_r3/ (local), NOT installed, sent to the coordinator at 0 FAIL
+
+Built in hats2.py (brief.txt in the folder says it all for the critic; my cold read is in it). check.txt: **132 PASS, 0 FAIL, 2 NOTE**
+(night-pale, the ruling's NOTE: the miner's helmet 1 px in 1 of 16 frames, the deerstalker 4 px in 3). Every installed hat's sheets are unchanged
+by the round's code (cowboy, hard hat, sack hood, balaclava, fedora, cap, straw, beret, boater, fur hat: 140 sheets re-written to a scratch folder, 0 px).
+Old rows: round 2's hats2.py (commit 63e88f51) loaded as its own module in a worker, scratchpad h9/b4r2_old; `lean_judge(['minerhat', 'hood',
+'earmuffs', 'deerstalker'], J, old=<that folder>, lab=('r2', 'r3'))`.
+- **Hood, the folds from behind** (`HOOD_RIDGES_N`, `HOOD_NAPE_N`, `HOOD_FOLD_LIT` h2_hatb held, `HOOD_VALLEY`): tapered ridges fanning from a
+  shallow U crease at the nape to the hem, each lit toward the light (two steps over the drape's deep and shadow steps), a valley in the deep
+  step on its shadow side, 2 px wide at its widest (1 px at 1x). Round 3's 1 px creases a step down vanished on the dark first colour, and
+  1 px lit lines read as claw marks. The first colour is kept (#4a4458); a step lighter (#5c5470) passes night too (0.136 from the skin),
+  offered, not taken. **The T-pin**: `HOOD_LIFT` 6.0 (`lift()`): the dome's top raised to head row 25.4 in every facing (a roomier hood), so
+  from behind the hoe's edge-on blade at its wind-up is wholly hidden; the axe's head at N3 still shows over it. `cover-fig-can-fail` moved
+  to the pick's wind-up N2 (the taller hood hides the axe's lift N1 wholly, the round-2 case).
+- **Earmuffs** (`muff_cloud`, `MUFF_PUFF`, `MUFF_FLAT`, `MUFF_BAND_TH`, `MUFF_BAND_EDGE` h2_hatn, `MUFF_BAND_UP`, `MUFF_BAND_INK`,
+  `MUFF_SCALP`, `MUFF_BREAK`; `MUFF_X` 17.4): each muff a cloud, a core and round lumps (discs) standing out of it with soft notches between
+  (front on 7 lumps on a narrow edge-on core, side on 6 on a round one, about 18 px across), lit as one mass in HELD steps: the fluff at the
+  light step, the top-left crests at the highlight, a shade crescent and the lower lumps a step down, a few 2 px tufts at the mid step. The
+  band a thin strip in the fluff's colour (the light step held), its edges the mid step held: a step under it, never the near-black (sprite()
+  gives the bold outline's near-black on it the same colour). Night: held steps put the hat's moonlight median on the light step (0.35) in
+  every facing (lit by the renderer, the band's many edge px pulled it to the mid step facing S and the light step side on, and every line
+  failed at one of them). There the band's mid-step edge (0.235) parts it from the hair; the near-black stays only where a muff or the band
+  can lie on skin (the cheek, the jaw, the neck, the ear, the temples: the band's rows from 43/44 down, the muff's ring under MUFF_SCALP and
+  inside the bald head's silhouette), and is broken at the lumps' crests (the outline px take the fluff's colour beside them) wherever the
+  muff lies on the background or the scalp. The front-on arc lowered a px onto the skull's top (its inner edge lay on the skull outline's
+  skin px there). Tool checks: the bigger front muff came 1 px off the rod's lift front on and the club at strike S1: front on a narrower
+  core, the lumps turned so a notch faces the rod; from behind the rod clip's own shape too (`CLIP_VAR_N['earmuffs']['rod']` 'auto', 17-23 px
+  off the right muff's lower lump, the approved rule; clip_start.png).
+- **Miner's helmet** (`MINER_LAMP`, `MINER_GLASS_R`, `GLASS_RAMP`, material `h2_glass`): front on the lamp's face 10 px across, its metal rim lit
+  on its top-left arc, a warm pale glass with a catch light and its lower-right edge a step down, the bracket to the band. Side on a metal
+  barrel from inside the dome to column 36.2 (the rod's power stands at 33 on every row: the tip keeps 2 px off it), its middle at head row
+  30, 5.2 px tall, standing 6-7 px forward of the dome's upper front, lit along its top, a narrow bezel ellipse at its front (the face turned
+  a touch toward the camera), the glass inside it. INSTALL NOTE: `h2_glass` is an unkeyed fixed warm ramp (as BRIM_INK): no dye moves it.
+- **Deerstalker** (`DEER_PEAK_S`, `DEER_BOW`, `DEER_CHK_EDGE`, `DEER_LIFT` 0, `force_ink`): the back peak 6.4 long (round 2: 9.4), 5.0 thick at its
+  root, drooping; the front a wedge 5.6 thick at its root tapering to 2.2. Its reach stays 13.0 (FOR THE COORDINATOR: side on the hafts stand at
+  head columns 24-33 on every row to the chin, so a front past the brow must reach column 23 to be crossed; a scan of shorter, thicker and
+  steeper fronts kissed the pick's lift and the rod's lift, or came 1 px off the rod's wait; a short front needs a ruling). The back peak's tip
+  no lower than head row 55: lower, side_root's head columns ran down to the nose's rows and forward to the face (the rod's power at 33 then
+  failed 4 px away). The ear flaps' cords run up to a small outlined bow on the crown's top surface (two loops lit, their holes deep, a knot,
+  two tails; inside the outline, off the tools' path). The check only within 5 px of the outline (quiet inside). The night parting a step
+  lighter: `DEER_EDGE` and `DEER_LINE` the highlight held (round 2: the light step). Side on the foot line stops 2.6 px short of the crown's
+  front foot (it lay on the brow's lit skin), the back peak's inner side lit in the highlight over its near-black bottom (over the pixie's
+  dark nape), and facing E the front peak's inner end in the near-black (his sideburn's dark hair, her temple's skin), painted after line_fix
+  (`force_ink`: line_fix gives the upper of two stacked near-black px the line's colour). The T-pin: tried (crown +5.2: the blade's ends 1 px
+  past its shoulders; +6.2: a tall hat), kept as round 2 (the blade 2+ px over it, the rule's clear case).
+- The earmuffs have no crown to hide the hoe's blade; it stands on the hair (hair2v's case), as round 2.
+
+On approval, install them as the hard hat, sack hood and balaclava were: `hats2.write` each, hd_index, index.json HEAD's plus those entries only, src/hats2.js HAT_DEF from
+`HATS[hid]['defs']` (all four are art hats; the earmuffs' def differs from the wardrobe's), none needs SLOT2, LOW gains all four; test_hats2.js:
+flag off their art defs and slots; flag on their sheets and picks, no #ff00ff left (the earmuffs carry none), the regrade on the axe, pick and
+hoe groups, the hood's beard test as the sack hood's; the not-yet hat none (all 29 in). The full gate.
