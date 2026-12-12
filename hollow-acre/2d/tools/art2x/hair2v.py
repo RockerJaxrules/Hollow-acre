@@ -57,12 +57,14 @@ def off(F, lag=True):
     return sx * (F.hox + lx), F.hy + ly
 
 _SPR = {}
-def sprite(style, body, F0, lag=(0, 0)):
+def sprite(style, body, F0, lag=(0, 0), clip='idle'):
     """the style's sprite on F0's head (its facing and pitch), with the hair's follow-through lag drawn in (the hair a whole pixel
-    off the head, so its edge and its shadow on the forehead are right): {rgba, z, kind, off}"""
-    lag = (int(lag[0]), int(lag[1])); key = (style, body, F0.fac, F0.pitch, lag)
+    off the head, so its edge and its shadow on the forehead are right): {rgba, z, kind, off}. clip: the clip it is pasted on (F0
+    may be another clip's frame with the same pitch); a style with per-clip shapes (hairs2.VARIANT) draws that clip's, and the
+    key keeps one sprite per shape"""
+    lag = (int(lag[0]), int(lag[1])); var = hairs2.variant(style, clip); key = (style, body, F0.fac, F0.pitch, lag, var)
     if key in _SPR: return _SPR[key]
-    F = S.build(body, F0.fac, F0.frame, 'base_' + body, None); F.lag = (lag[0], lag[1], 0)
+    F = S.build(body, F0.fac, F0.frame, 'base_' + body, None); F.lag = (lag[0], lag[1], 0); F.hclip = clip
     head = [p for p in F.parts if p.name in KIND]
     hp = hair_parts(F, style)
     A = rend(F, head, hair=False); B = rend(F, head + hp)
@@ -157,7 +159,7 @@ def prev_of(body, c, fac, i):
     return frames(body)[(c, fac, cl['n'] - 1)] if cl.get('loop') else None
 
 def layer(style, body, F, prev=None):
-    ref = pitch_ref(body)[(F.fac, F.pitch)]; sp = sprite(style, body, ref, F.lag[:2])
+    ref = pitch_ref(body)[(F.fac, F.pitch)]; sp = sprite(style, body, ref, F.lag[:2], F.frame[0])
     return paste(sp, F, F.zk, ends_of(style, sp, F, prev))
 
 def sheets(style, body):
@@ -214,7 +216,7 @@ def fit(style, body, clips=DRIFT_CLIPS):
     for (c, fac, i), F in fr.items():
         if c not in clips: continue
         a = layer(style, body, F)
-        G = S.build(body, fac, (c, i), 'base_' + body, None)
+        G = S.build(body, fac, (c, i), 'base_' + body, None); G.hclip = c   # (its clip's shape: hairs2.VARIANT)
         hp = hair_parts(G, style); full = rend(G, [p for p in G.parts if p.name not in S.TOOL_PARTS])
         st0 = G.stamps; G.stamps = []; bare = rend(G, [p for p in G.parts if p.name not in S.TOOL_PARTS]); G.stamps = st0
         marks = (full != bare).any(-1)   # (the face's marks: the per-frame drawing paints them over the hair, the game under it)
@@ -233,6 +235,15 @@ def fit(style, body, clips=DRIFT_CLIPS):
         worst = max(worst, n)
         if n > FIT_TOL: bad.append(f'{c} {fac}{i}: {n} px')
     return worst, bad
+
+def clip_shape(style, body):
+    """a style with per-clip shapes (hairs2.VARIANT): the px where its idle-pitch sprite front on for the moves and for a right-hand
+    tool clip differ (0 would mean the clip's key never reached the drawing), and which clips take which shape"""
+    ref = pitch_ref(body)[('S', 0.0)]
+    a = sprite(style, body, ref, (0, 0), 'idle')['rgba'][..., 3] > 0; b = sprite(style, body, ref, (0, 0), 'rod')['rgba'][..., 3] > 0
+    keys = {}
+    for c in pl2x.DRAWN: keys.setdefault(hairs2.variant(style, c), []).append(c)
+    return int((a != b).sum()), '; '.join(f'{k}: {", ".join(v)}' for k, v in keys.items())
 
 TOOL_CLIPS = ('axe', 'pick', 'hoe', 'can', 'rod', 'strike')
 _TF = {}
@@ -589,7 +600,7 @@ def meet(style, body, clips=TOOL_CLIPS, stack=None):
     fr = frames(body); tf = tool_frames(body); ref = pitch_ref(body); det = {}; n = 0
     for (c, fac, i), t in tf.items():
         if c not in clips: continue
-        F = fr[(c, fac, i)]; sp = sprite(style, body, ref[(fac, F.pitch)], F.lag[:2])
+        F = fr[(c, fac, i)]; sp = sprite(style, body, ref[(fac, F.pitch)], F.lag[:2], c)
         hm = hair_mask(sp, F, ends_of(style, sp, F, prev_of(body, c, fac, i))); n += 1
         got = meet_frame(fac, t['tool'], t['player'], t['head'], hm, detail=True, thead=t['thead'] if fac == 'N' else None)
         if t['tool_back'].any():   # (the tool's back part facing S, W, E: behind the hair, judged as facing N judges a tool)
@@ -676,7 +687,7 @@ def figure(style, body, c, fac, i, outfit=None, dye=None):
     fr = frames(body); F = fr[(c, fac, i)]
     G = S.build(body, fac, (c, i), outfit or LOOK[body], None)
     im = np.array(S.draw(body, fac, (c, i), outfit or LOOK[body], None, G))
-    sp = sprite(style, body, pitch_ref(body)[(fac, F.pitch)], F.lag[:2])
+    sp = sprite(style, body, pitch_ref(body)[(fac, F.pitch)], F.lag[:2], c)
     a = paste(sp, G, zmap(G), ends_of(style, sp, F, prev_of(body, c, fac, i)))
     if dye: a = dyed(a, dye)
     out = Image.fromarray(im, 'RGBA'); out.alpha_composite(Image.fromarray(a, 'RGBA'))
@@ -734,6 +745,13 @@ def main(styles, judge=None):
                 lines.append(f'{"PASS" if not eb else "FAIL"} hair-in-frame {st} {body}: ' + (f'{len(eb)} frame(s) with hair on the frame\'s side ({", ".join(eb[:4])})' if eb else 'no frame cuts it at its sides'))
                 wp, _ = drift(st, body, plant=('walk', 'S', 2, 1))   # (LESSONS P1 b1: prove the line can fail)
                 lines.append(f'{"PASS" if wp > 0 else "FAIL"} hair-drift-can-fail {st} {body}: a planted 1 px shift on walk S2 measures {wp} px (want 1+)')
+                if hairs2.VARIANT.get(st):   # (per-clip shapes, the b3 r2 ruling: one block per clip, the shape changing only where a clip starts)
+                    wa, bada = drift(st, body, clips=tuple(pl2x.DRAWN))
+                    lines.append(f'{"PASS" if wa == 0 else "FAIL"} hair-drift-per-clip {st} {body}: {wa} px over every frame of every clip ({", ".join(pl2x.DRAWN)}), '
+                                 f'all facings, against its clip\'s first' + (f' ({", ".join(bada[:4])})' if bada else ''))
+                    n, groups = clip_shape(st, body)
+                    lines.append(f'{"PASS" if n > 0 else "FAIL"} hair-clip-shape {st} {body}: one shape per clip ({groups}); the right-hand clips\' differs '
+                                 f'from the moves\' by {n} px front on (want 1+: the key reaches the drawing)')
                 nm, bm = meet(st, body)
                 lines.append(f'{"PASS" if not bm else "FAIL"} tool-meets-hair {st} {body}: ' + (f'{len(bm)} of {nm} tool frames with a kiss ({", ".join(bm[:4])})' if bm else
                              f'{nm} tool frames ({", ".join(TOOL_CLIPS)}), all facings: where a tool meets a crown feature (hair {FEATURE + 1}+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap')

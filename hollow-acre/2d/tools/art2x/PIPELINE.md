@@ -913,6 +913,23 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   hair is on top in. Every frame of every v2 clip pastes it on its head's whole-pixel offset, and cuts it only where the
   frame has a part of a higher depth in front (a hand at the face, the near arm); the tool is its own layer, so the hair
   under it is kept. A forehead shadow stays only on the head.
+- **Per-clip shapes** (b3 r2, the owner's ruling; STANDARD 7's note). A raised arm pushes the hair on its side back, so a
+  style may hang a length differently per clip, never within one. `hairs2.VARIANT[style](clip)` gives a clip its shape's key
+  (pigtails and braids: `right_back`, 'back' in the can, rod and strike clips, 'front' in every other); a style function
+  asks `hairs2.clip_of(F)` which clip it draws for (hair2v sets `F.hclip`: a sprite is drawn on the head of the first
+  frame with its pitch, which may be another clip's). hair2v keys its sprites on the facing, pitch, lag AND that key, and
+  `layer`, `meet`, `figure` and `fit` pass the clip. The engine needs nothing: it loads one layer sheet per group already,
+  and the move group's clips all take one shape. Checks: `hair-drift-per-clip` (every frame of every drawn clip, the can,
+  pick and strike too, against its clip's first: 0 px) and `hair-clip-shape` (the moves' and the right-hand clips' sprites
+  differ front on, so the key reaches the drawing; it lists which clip takes which shape).
+- **Segments** (b3 r2: one bubble chain stamped on the ponytail, the pigtails and the ringlets read alike). A length is drawn
+  along a hand-placed path in the head's space (`path_field`: per px the distance along and across it on the screen;
+  `ribbon`: a width profile along it): the pigtails' `bunch` (lengthwise locks fanning from the tie, swelling and flaring
+  into ragged tips), the ponytail's `tail_locks` (two smooth locks to one point), the braids' `plait` (lobes from each
+  side in turn, a herringbone of creases, a tie and a tuft), the ringlets' `corkscrew` (a spring: lobes bulging on
+  alternate sides, twists slanting across, lit on the light step so they keep apart on the near-black dye). A long back's
+  hanging part is `back_locks`: the locked outline cut into four or five big lengthwise clumps by the nearest of
+  hand-placed paths from the crown, each lit on its top left, its own end darker (staggered, no band across), creases 2 px.
 - **Sheets.** `spr/hd/pl2_hair_<style>[_<group>]_<m|f>.png`, the move group and every tool group, frame for frame on the
   body's sheets (the layer `pl_hair_<style>` the wardrobe already names).
 - **Colours.** The hair slot's key set (b): the six steps of the v2 ramp of its default colour, the shine one broad band on
@@ -973,30 +990,37 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   style shows a nub. Low priority, the transitional nubs (a 2-5 row peek of the axe head over the hair facing N, the
   frame before or after the wind-up's key pose): crop, swoop, lob, wavy and shaggy at axe N1; curly and the mohawk at
   axe N3.
-  Batch 3, state after round 1 (5/10, judge/pl2_p1f_hair_b3; commit 6e14ea8a): long (6) and space buns (6.5) LOCKED
-  (locked/hair_b3). Round 2 for the other six goes to judge/pl2_p1f_hair_b3r2, before the beards:
-  1. Pigtails and braids (blocking: front on and from behind they read as one side ponytail and one side braid). In every
-     clip the wearer's right shows a visible second ROOT front on: for pigtails a tie bump at the left one's height, for
-     braids a centre part with the right tie peeking out, both inside the rod's 2 px limit. Per-clip shape, allowed because
-     a raised arm pushes hair back: in the clips with nothing raised on the right (idle, walk, run, sit, hurt, and the axe,
-     pick and hoe if their checks pass) BOTH lengths hang in front; in the right-hand tool clips (can, rod, strike) the
-     right one hangs behind the shoulder, its root still showing. The swap falls on the frame the action starts (the whole
-     pose changes there); hair-drift stays 0 px within each clip; note the rule in STANDARD 7's notes too. The engine
-     already loads a layer sheet per tool group (pl2x.GROUPS: base, axe, pick, hoe, can, rod, strike), but hair2v builds
-     one sprite per facing and pitch (pitch_ref): the variant needs a clip-group key passed into the style function (and
-     into drift and fit). The same length in every facing (the pigtail is chest length front on but was a short high bunch
-     facing W). Pigtails against braids: soft bunches with flared ends against segmented plaits with tied ends.
-  2. Half up: front on it read as a short cut. Show the left lengths hanging in front and a glimpse of the drawn-back top;
-     move the knot OFF the middle line (from behind the raised heads rest on it: the top knot's lesson).
-  3. Ponytail from behind: the 1 px light seam down the middle of the crown sits under every raised head and reads as the
-     tool's handle (lesson b1 r3). Move the part off-centre or drop it.
-  4. Bun: from behind and side on it sat at the crown's corner and read as the top knot (0.84). Move it down to a real
-     temple-height side bun; facing E the ear's pale disc touched it and read as a hole in it: keep them apart.
-  5. Long curls: the held axe and pick wind-ups facing N show a 1-4 row grey nub over the crown (fix under the nub rule);
-     the back's dozen equal lit clumps become 5-7 big ones (lesson b2 r2); on the black dye the back clumps vanish.
-  6. Batch-wide: one bubble segment is stamped on the ponytail, the pigtails and the ringlets (give each its own segment
-     shape); the long and half-up backs are flat sheets with one value step (draw clumps, not a band; long too, as lock
-     polish); blonde drifts khaki on the long and half-up backs (measure it and fix it under the blonde ramp rule).
+  Batch 3, round 1 (5/10, judge/pl2_p1f_hair_b3; commit 6e14ea8a): long (6) and space buns (6.5) LOCKED (locked/hair_b3).
+  Round 2 (judge/pl2_p1f_hair_b3r2, waiting for the verdict) took the critic's points for the other six:
+  1. Pigtails and braids (blocking): the per-clip shapes above. Both lengths in front of the shoulders in the moves, the
+     axe, the pick and the hoe (their checks pass); in the can, rod and strike clips the right one behind the shoulder (front
+     on its root still shows: the pigtail's knob and tie, the braid's tied start under the ear; from behind it crosses the
+     back of the head to the spine; facing E it hangs down the back). Pigtails tied HIGH just under the crown's shoulders
+     (at ear height the rod's line left no room for a bump), each bunch springing out from its tie, swelling and flaring
+     into ragged tips; braids from under the ears, thin plaits ending in a tie and a tuft; a centre part front on (skin at
+     the hairline, a dark seam over the top) and from behind a dark seam low on the back of the head only. One length: the
+     pigtails to y 85 front on, side on and from behind (91 down the back facing E, so the club held behind at the strike's
+     lead crosses it); the braids to y 89-90.
+  2. Half up: front on the left lengths hang in front of the shoulder from under the drawn-back top (a dark line where the
+     top lies over them, long strokes sweeping up and back), and the knot, now OFF the middle on the wearer's left on the
+     crown's shoulder, peeks past the crown on the screen's right; from behind the top is combed across to it and the raised
+     heads pass clear; side on it stands at the back of the crown facing W and peeks behind facing E. Its length: y 94 front
+     on, 93 from behind, 96 side on.
+  3. Ponytail: no line down the crown's middle from behind (the strips converge on the tie from the sides and the crown, the
+     two strokes from the temples only); the tail is two smooth locks to a point with a slow S, side on to y 86 as from
+     behind (the club at the strike's wind-up crosses it, where r1's tip ended on it).
+  4. Bun: low at temple height on the wearer's left (from behind over the left ear, side on behind the ear facing W, past the
+     back of the head facing E); where it lies behind the head the shell is kept whole (the pale disc facing E was the bare
+     skull showing where the shell had been cut away for it).
+  5. Long curls: from behind a low crown (the axe and pick heads now show 12+ rows) over three big ringlets fanning out to the
+     wearer's left (the right stays close, where the rod's hand and the club pass), six shapes in all; each ringlet a corkscrew
+     whose twists are lit on the light step (they read on the black dye).
+  6. Batch-wide: each length its own segment (above); the long and half-up backs in big clumps (`back_locks`; long's S and
+     side views unchanged); blonde measured on the backs (the r1 long back: 58% of its px in the three darkest steps, the
+     blonde mean hue 41, sat 0.28, light 0.46, khaki; r2: 37%, 44, 0.36, 0.56; the half up's 37%, 43, 0.35, 0.55): the khaki
+     was the area in the dark steps, the ramp is unchanged. The two spots the critic asked about: the ponytail's tip at the
+     club wind-up W/E now crosses the club; the left space bun beside the raised club facing S passes the tool check (2 px
+     clear, see the tools sheet).
   Where the tools crowd the long styles (found in round 1; check every move with the full tool check, both bodies, as
   they differ by a pixel): front on the chest between the hands (x 50-62 in the head's space, y 66-84) is crossed by the
   axe, pick and hoe heads at their wind-ups and the rod's cast, so a length hangs either over the front of the shoulder
@@ -1004,6 +1028,11 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   the nape shows the hoe's haft through a 1 px slit of neck (gather the nape hair into it); the rod's butt below the hand
   (x 58-64, y 82-88) and the club hanging at the side (x 60-66, y 91-101) bound the wearer's right of a long hem; side on
   the club held behind the back at the strike's wind-up passes under a front length's end at about y 75 (W).
+  Found in round 2: front on the club at the strike's settle (S5) lies across y 88-92, so a front length ends 2+ px above it or
+  hangs past it (the half up's to y 94); side on the club held behind at the strike's lead (W2, E2) lies across y 80-85, so a
+  length in front of the shoulder keeps x 52 or less there and one down the back hangs past it; from behind the rod's hand
+  (x 58-74, y 63-80) bounds a length on the wearer's right (cross the back of the head to the spine), and the pick's and hoe's
+  hafts at their hits peek 1 px beside a tail whose edge slants in at the collar (keep it straight until under the collar).
   Per batch (`python3 hair2v.py b1 iou DIR`): `hair-silhouettes`, every pair of styles' 1x hair silhouettes
   in every facing and body, IoU at most 0.85, and tighter where a group read alike one way (`IOU_TIGHT`: crop, swept and
   side part facing S, 0.75; curly and afro, bob and lob, wavy and lob, wavy and bob, the same; batch 3's long and long
