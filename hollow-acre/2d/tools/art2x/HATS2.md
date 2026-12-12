@@ -1070,3 +1070,10 @@ Built in hats2.py on top of the first half (above); the installed hats' sheets u
   where the item offers no hat2 (none of the seven: the hard hat, hood and balaclava have one colour and keep it), LOW gains every `over`
   hat (all seven); the coverings carry `hairCut` (no hatTop), the earmuffs nothing (NO_CUT: no #ff00ff in their sheets): test_hats2.js with
   a beard on for a covering (no beard px drawn), the earmuffs drawn over the hair, the full gate.
+
+**The coordinator on round 2's three decisions (Dec 12): all APPROVED.** (1) The night measure's readings: the game's tool drawn over a hat
+is not the hat, the hat's median is over its own px including those under the tool, and skin the hat's render re-shades is skin
+(`night-front-can-fail`; the 22 installed hats' night results unchanged). (2) The earmuffs redrawn as fluffy puffs, dusty rose #d0a8a0 with
+a dark band #4a3a40. (3) The hood keeps its hand-drawn side-on strike shape (`HOOD_S_HUG`): the everyday hood would draw its cloth over the
+hand gripping the club; the critic judges whether its 198 px change at the clip's first frame reads as a pop. Batch 4 round 2 is with the
+critic; next, the verdict, then the install of the approved hats with the full gate.
