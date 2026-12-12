@@ -860,6 +860,25 @@ is dropped (its code, DEF and LOOKS entries removed); the installed mini cuts by
   shoe on the planted clips (172 comparisons). judge/pl2_p1g_bottoms_r2/check_socks.txt 65 PASS, 0 FAIL; socks_3x.png (round 1's band
   recolour above the layer, same colour), socks_1x.png (under the short shorts, the mini, the pleated and the knee skirt).
 
+## Batch 3: the long skirt (Dec 12; same folder; not installed)
+
+- `LONG_SKIRT` (len 22.0, `hem_out` 2.0, kind 'long'; GARMENTS `longskirt`, first pick `#22222e`, a cool dark slate apart from the two wines:
+  night 0.093; the wardrobe's `#4a3a4a` was 0.045 from behind): front on, past the thigh the hem point follows the SHIN (a share of its
+  true 9.0, `SHIN_LEN`), and the polygon takes each knee's outer point too, so a bent knee never pokes out; side on the hull takes the
+  knee points and each hem point down the shin, unclipped to the legs (the cloth spans between the shins in a stride; seated it drapes
+  over the lap and down the shins). The knee skirt's lit hem and cone plane. What it adds past the legs and torso yields to a tool grown
+  4 px front and back (3 left a 1 px gap at the hoe's hit from behind); `hem_out` 2.6 came 1 px from the hoe's clods from behind.
+  `OVER_BOOTS` (cover, `skirt_trim`, `boot_hem`): boot-under and boot-gap pass under both tall boots.
+- Outlines (outline.txt): hem rows front on 117 (side on 119) against the knee skirt's 111 (113); knee/long 90-137 px apart.
+- The installed mini and the knee and pleated skirts cut unchanged by the long skirt's code (0 px). Round 2's skirt caches:
+  judge/_c2run/cache_bottoms_r2.
+- **The folder is complete**: judge/pl2_p1g_bottoms_r2/ (1.6 MB): brief.txt, check.txt (all six pieces: 122 PASS, 0 FAIL), strip, old/new,
+  pieces, over_boots, socks, outline. Built by scratchpad `b5/b5_judge.py`; report `b5/rep5.py JUDGE skirt,pleated,longskirt,socks_ankle,
+  socks_crew,socks_knee`.
+- **At install** (after the critic): `write_layers` of the approved pieces (the socks' sheets are named `pl2_socks_<kind>`), the index HEAD's
+  plus only those; src/clothes2.js `BOTTOM_DEF` skirt `#2e2228`, pleated `#2a2030`, longskirt `#22222e`, and the sock items' def `#1e2434`
+  (flag on only); then smoke, test_hd, test_pl2, hd_index, and an in-game check of a skirt over wellies and of each sock (`b5/boot_order.js`).
+
 ## Next: batch 2, everyday tops (planned)
 
 - **Where things stand.** Shoes round 1 is waiting for the judgement, and the coordinator was asked whether to install it before
