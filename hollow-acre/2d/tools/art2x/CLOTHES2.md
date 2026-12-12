@@ -1146,7 +1146,32 @@ z 44.5: under the arms the tee's sleeves covered its ends and it read as a vest 
 168 entries). src/clothes2.js: `TOP_DEF` dress `#3a1a2a`, nightgown `#4a5a6a`, robe `#2e1e26`/`#c8a860`, pinafore `#2a3a5a`/`#2a2228`;
 `OUTER_DEF` jacket `#5a2626`, vest `#4a3a2a`, overalls `#28324e`, barn coat `#6a4a2a`/`#2a1e16`, puffer `#a8442e`, trench
 `#8a7450`/`#5a4830`/brass, peacoat `#3a4258`/brass, raincoat `#9a7a24`; `overBoots` on the nightgown, robe, pinafore, trench and raincoat
-(flag on only). Checks: judge/pl2_p1g_install_b4/check.txt 282 PASS, 0 FAIL.
+(flag on only). Checks: judge/pl2_p1g_install_b4/check.txt 282 PASS, 0 FAIL; smoke off and on `state [32,true,true] ERR []`, test_hd
+ALL PASS, test_pl2 ALL PASS (44, with the new coat-and-one-piece order case), hd_index 0 errors; in game a trench over trousers with
+wellies reads 4504 to 0 as the boot over the trousers. Commit 06454cef.
+
+## Batch 4 round 2: the shawl, long coat, cardigan, open shirt and apron (Dec 12; judge/pl2_p1g_outers_r2/, local; not installed)
+
+- **Shawl** (`shawl_dress`): over the shoulders and upper arms. Two parts: `scarf_over` on the torso (the ends, the back's triangle) at
+  `SHAWL_TORSO_Z` 44.5, under the arms (an arm crossing the chest passes in front), and `shawl_cap` over each upper arm (`SHAWL_ARM`: 55% of
+  the upper arm, 1.3 px off it) at `SHAWL_Z` 45.3, over the arm and under the club (45.5: over the club it yielded round it and left 1 px
+  windows onto the arm). Each cap lies over its own arm only and yields to every forearm (the strike's wind-up folds one back over its
+  shoulder) and to a tool deeper than it. Its own name, as the arm check groups parts by name. A fringe of 2 px tassels (`shawl_fringe`,
+  contour 0, `c2_yokel` held) hangs from the lower edges, never a level run (round 1's checkered row). First pick `#5a2a2a` / `#d0c0a0` (0.120;
+  mid knits fail him from behind, 0.061-0.079). `arm_outline_fix` now also mends the base undershirt's sleeve pixels under an outer (the
+  top's own layer draws that edge in the game; never in an outer's layer).
+- **Long coat** (`longcoat_dress`, `lapels`): straight (`LONGCOAT` hem_out 1.2), notched lapels over an open V, one row of buttons, the
+  front opening line (lit edge), the hem split at the stride (a wedge `to_under`, width from the knees' and ankles' height difference) and a
+  back vent; straight sleeves, lit turned-back cuffs.
+- **Cardigan**: blouson over a 4-row rib (`CARD_RIB`), baggy sleeves into rib cuffs, vertical knit ribs 1 px every 3 in `c2_rib` (as pattern
+  steps on the shaded cloth the cluster melt flipped them as the arm's shadow moved: drift), a lit 2 px button band, buttons.
+- **Open shirt**: hem 98.6 with two curved tails (`OPEN_TAIL`), sleeves to 0.62 with a lit roll, collar points. First pick `#e8eaec`.
+- **Apron**: a cone-lit plane on the bib and panel, two held folds, a lit front edge side on, a bigger bow with lit loops. `#3a2e26`.
+- Can-fail `cloth-drift-outer-can-fail` moved to the cardigan (the shawl's horizontal knit hides a sideways shift inside it).
+- check.txt 132 PASS, 0 FAIL, 19 NOTE. Round 1's judged caches of the five: judge/_c2run/cache_b4_r1j. Sheets: scratchpad `b7/r2_judge.py`;
+  report `b7/rep_r2.py a longcoat,cardigan,shawl` and `b ... openshirt,apron`.
+- At install: `OUTER_DEF` shawl `#5a2a2a`/`#d0c0a0`, longcoat `#4a3a30`, cardigan `#6a3a3a`, openshirt `#e8eaec`, apron `#3a2e26`; the long
+  coat tagged `overBoots` (OVERBOOT_LONG.outer).
 
 ## Next: batch 2, everyday tops (planned)
 
