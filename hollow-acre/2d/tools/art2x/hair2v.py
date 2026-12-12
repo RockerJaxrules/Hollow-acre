@@ -125,11 +125,19 @@ def zmap(F):
         z[p.mask] = p.z; kind[p.mask] = KIND.get(p.name, 0)
     return z, kind
 
-def paste(sp, F, zk=None, ends=None, cut=True, inside=True):
+PASTE_CLEAN = 'near'   # (Dec 12, the coordinator's order after the clothes artist's finding in acc2.py) where a frame cuts a sprite (a hand
+# at the face), the clean-up below recolours or drops the lone pixels the cut leaves. Until now it walked EVERY pixel of the sprite once any
+# pixel was cut ('whole'), so the glints and the diagonal edges' single steps 3-19 px from the hand changed on that frame alone: a one-frame
+# flicker. 'near' cleans only the pixels beside the cut (8-neighbours of a dropped pixel), where a hand can leave a sliver; 'whole' is kept
+# for the can-fail (`paste_cleanup_selftest`)
+CLEAN_CANFAIL = ('buzz', 'f', ('axe', 'S', 5))   # the can-fail: there the old clean-up recoloured 2 lone px 4 px from the hand (measured Dec 12)
+PASTE_CUT = [None]   # the last paste's cut (the pixels a part in front dropped), for `cleanup_reach`
+def paste(sp, F, zk=None, ends=None, cut=True, inside=True, clean=None):
     """the sprite on frame F: moved by the head's offset and the follow-through, cut where the frame has a part in front.
     ends: (row, ex, ey): the sprite's rows from `row` down (the long ends) moved ex, ey more, as one block, the row they leave
     stretched so no gap opens (hair2x.swing)"""
     fz, fk = zk if zk is not None else zmap(F)
+    PASTE_CUT[0] = None
     (x, y), (x0, y0) = off(F, lag=False), sp['off']; dx, dy = int(x - x0), int(y - y0)
     if sp.get('beard'): fx, fy = face_shift(F); dx += fx; dy += fy   # (a beard rides the face's marks)
     out = np.zeros((H, W, 4), np.uint8)
@@ -167,6 +175,12 @@ def paste(sp, F, zk=None, ends=None, cut=True, inside=True):
                 if (comp & near).any(): out[comp] = 0
     if (~keep).any():   # where the frame cut it, no hair pixel is left alone (it would flicker against the hand)
         hair = np.zeros((H, W), bool); hair[y2[keep & (sk == 0)], x2[keep & (sk == 0)]] = True
+        cutm = np.zeros((H, W), bool); cutm[y2[~keep], x2[~keep]] = True; PASTE_CUT[0] = cutm
+        mode = clean or PASTE_CLEAN
+        if mode == 'none': return out   # (the check's reference: the paste with no clean-up)
+        if mode != 'whole':   # only beside the cut (PASTE_CLEAN)
+            from scipy import ndimage as ndi
+            hair &= ndi.binary_dilation(cutm, structure=np.ones((3, 3), bool)) & ~cutm
         key = out[..., 0].astype(int) << 16 | out[..., 1].astype(int) << 8 | out[..., 2]
         for yy, xx in zip(*np.nonzero(hair)):
             nb = [(yy + j, xx + i) for i in (-1, 0, 1) for j in (-1, 0, 1) if (i or j) and 0 <= yy + j < H and 0 <= xx + i < W and out[yy + j, xx + i, 3]]
@@ -175,6 +189,25 @@ def paste(sp, F, zk=None, ends=None, cut=True, inside=True):
             if len(hn) >= 2: k = max(set(hn), key=hn.count); out[yy, xx, :3] = ((k >> 16) & 255, (k >> 8) & 255, k & 255)
             else: out[yy, xx] = 0
     return out
+
+def cleanup_reach(style, body, clean=None, only=None):
+    """(the paste's clean-up, Dec 12) every pixel the clean-up changes lies beside the cut: on each frame where a part in front drops some
+    of the sprite, the layer against the same paste with no clean-up ('none'), the changed pixels' chessboard distance to the dropped ones
+    1 at most. clean: the mode under test ('whole' is the can-fail); only: a list of frames. -> (frames with a cut, [faults])"""
+    from scipy import ndimage as ndi
+    fr = frames(body); bad = []; n = 0
+    for k in (only or sorted(fr)):
+        c, fac, i = k; F = fr[k]; prev = prev_of(body, c, fac, i)
+        ref = pitch_ref(body)[(F.fac, F.pitch)]; sp = sprite(style, body, ref, F.lag[:2], c); ends = ends_of(style, sp, F, prev)
+        a = paste(sp, F, F.zk, ends, clean=clean); cutm = PASTE_CUT[0]
+        if cutm is None or not cutm.any(): continue
+        a0 = paste(sp, F, F.zk, ends, clean='none'); n += 1
+        d = (a != a0).any(-1)
+        if not d.any(): continue
+        dist = ndi.distance_transform_cdt(~cutm, metric='chessboard')
+        far = d & (dist > 1)
+        if far.any(): bad.append(f'{c} {fac}{i}: {int(far.sum())} px changed {int(dist[far].max())} px from the cut')
+    return n, bad
 
 _FR = {}
 def frames(body):
@@ -1087,6 +1120,9 @@ def main(styles, judge=None):
                 lines.append(f'{"PASS" if not bad2 else "FAIL"} hair-fit {st} {body}: at most {w2} px against the per-frame drawing (want {FIT_TOL} or less)' + (f' ({", ".join(bad2[:4])})' if bad2 else ''))
                 eb = edge(st, body)
                 lines.append(f'{"PASS" if not eb else "FAIL"} hair-in-frame {st} {body}: ' + (f'{len(eb)} frame(s) with hair on the frame\'s side ({", ".join(eb[:4])})' if eb else 'no frame cuts it at its sides'))
+                nC, bC = cleanup_reach(st, body)
+                lines.append(f'{"PASS" if not bC else "FAIL"} paste-clean {st} {body}: {nC} frames where a part in front cuts it; every pixel the clean-up changes lies beside the cut'
+                             + (f': {"; ".join(bC[:4])}' if bC else ' (Dec 12: the clean-up walked the whole sprite, a one-frame flicker)'))
                 wp, _ = drift(st, body, plant=('walk', 'S', 2, 1))   # (LESSONS P1 b1: prove the line can fail)
                 lines.append(f'{"PASS" if wp > 0 else "FAIL"} hair-drift-can-fail {st} {body}: a planted 1 px shift on walk S2 measures {wp} px (want 1+)')
                 if hairs2.VARIANT.get(st):   # (per-clip shapes, the b3 r2 ruling: one block per clip, the shape changing only where a clip starts)
@@ -1129,6 +1165,9 @@ def main(styles, judge=None):
                 lines.append(f'{"PASS" if ok else "FAIL"} soft-contact-can-fail: drawn cases read {info} (want a shade kissed in a transitional frame '
                              f'reported, in a held frame fail, an opaque beard kissed in a transitional frame fail, a shade\'s speck fail; the shade soft, '
                              f'one opaque px opaque)')
+            n_, bad_ = cleanup_reach(*CLEAN_CANFAIL[:2], clean='whole', only=[CLEAN_CANFAIL[2]])
+            lines.append(f'{"PASS" if bad_ else "FAIL"} paste-clean-can-fail: {CLEAN_CANFAIL[0]} ({CLEAN_CANFAIL[1]}) at {CLEAN_CANFAIL[2]} pasted the old way (the clean-up '
+                         f'over the whole sprite) reads {bad_[0] if bad_ else "clean"} (want a fault)')
             ok, info = below_chin_selftest()
             lines.append(f'{"PASS" if ok else "FAIL"} below-chin-can-fail: a lock under the chin, a tool 1 px off it: {info} (want one frame pass, '
                          f'two frames running fail, a held pose fail, 0 px contact in one frame fail)')

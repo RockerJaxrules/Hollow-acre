@@ -173,6 +173,9 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the drawn buildings win on. Organic, soft forms (trees, bushes, rocks) are where the 3D method clearly wins.
 
 ## People (48x64) [owner: "look very bad so far"]
+- [P1h/P1f paste, a one-frame flicker] A clean-up that runs over the whole layer whenever any pixel is cut recolours lone glints and edge
+  steps far from the cut on that frame alone: clean only beside the cut (the cut's 8-neighbours), check that every pixel the clean-up changes
+  lies beside it, and keep the old pass as the can-fail (measured on the installed hair: 1683 px over 1288 frames, all lone px).
 - [P1h hats b1 r2, 5.5, the cuffs] [repeated: P1g shoes r3, a cuff is a fold] A knit's cuff drawn as a dead-straight flat strip at the
   light step reads as a separate sweatband, brighter than the face: draw it as a fold of the hat (its edges sagging 1-2 px at the middle
   front and back, lit on the left and darker on the right, its fill a step down, tinted toward the knit) with the night line under it.

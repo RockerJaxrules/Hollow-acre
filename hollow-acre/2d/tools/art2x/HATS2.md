@@ -457,3 +457,37 @@ Built in hats2.py (brief.txt in the folder says it for the critic):
   step held), the roll (`FUR_ROLL` 6.4, `FUR_ROLL_N` 6 clumps, its middle a band so the scallops show on its edges).
 - `lean_judge` takes any old batch (the old folder's hids.txt names its rows); round 2's renders are in scratchpad h3/r2.
 - check.txt: 116 PASS, 0 FAIL, 4 NOTE (the pale-dye NOTE; its counts rose on the beanie, slouch and fur hat: a pale knit over a mid fold).
+
+## The paste's clean-up fixed (Dec 12, the coordinator's order; the clothes artist's finding in acc2.py): hair2v.py is now mine
+
+hair2v.paste (hair and beards) and hats2.paste (hats) cleaned up after a cut over the WHOLE sprite: once a part in front (a hand at the
+face) dropped any pixel, hair2v recoloured or dropped every lone pixel of the sprite (a glint, a diagonal edge's single step) and hats2
+dropped every 1-2 px piece, so those pixels changed on that frame alone, 2-20+ px from the hand: a one-frame flicker in the game. A part
+in front cuts some pixel on nearly every frame (buzz: 319 of 324 on him), so the clean-up ran almost everywhere.
+- **Fixed**: `hair2v.PASTE_CLEAN` 'near' (the default): the clean-up only on the 8-neighbours of a dropped pixel; 'whole' is the old
+  pass (for the can-fails), 'none' the paste with no clean-up (the check's reference). `PASTE_CUT` keeps the last paste's cut. hats2.paste
+  takes the same modes (a 1-2 px piece is dropped only where it touches the cut; `CUT_LAST`).
+- **Checks**: `paste-clean` per style, beard and hat and body (`hair2v.cleanup_reach`, `hats2.cleanup_reach`: every pixel the clean-up
+  changes lies beside the cut); can-fails: buzz (f) at axe S5 pasted the old way (2 lone px recoloured, measured 4 px from the hand;
+  `CLEAN_CANFAIL`), and for the hats the cowboy (m) at axe W5 with a lone speck planted over its top (`plant_speck`; no installed hat
+  has a 1-2 px piece away from a cut).
+- **For the clothes artist (acc2.py, not mine)**: its `paste-cleanup-can-fail` calls `HV.paste(...)` with the default to get "the old
+  way"; the default is now the fixed pass, so that call must pass `clean='whole'` (or its can-fail reads clean). acc2's own `paste` calls
+  HV.paste with `cut=False` and is unchanged.
+
+**Batch 2's side-on visors, measured (for the next session)**: side on (W, head space) on head rows 38-52 the hafts stand at x 26-30 (axe,
+pick and rod at W3) and 30-33 (the rod's power, W2), and the axe's head at its lead (W3) fills x 19-32 on rows 38-46. A cap's visor that
+reaches past the brow is crossed by those hafts: it lies at rows 48+ (2 px under the axe's head), reaches x 23 or less (3+ px past the
+hafts in front), and the check is `side_meet` with `plus_cross`; otherwise it stops behind x 36 (`SOFT_FRONT`), no visor at all.
+
+**Measured (old 'whole' against the fixed 'near', every frame of every installed layer, both bodies)**: 34 of the 72 layer-bodies
+change: 30 hair (bangs, bob m, braids, buzz f, curlylong, halfup, lob, long, mohawk, mullet, pigtails, pixie f, ponytail, shaggy, slick f,
+swoop, wavy), 4 beard (full and goatee, each body, 1 frame each), no hat. 1288 frames, 1683 px. EVERY changed px is a lone px (no
+same-colour neighbour in the paste before the clean-up): 1483 of them 2-20+ px from the cut (the flicker), 200 beside it (0-1 px: the
+old pass's chained changes, a lone px it dropped further out altering what a px beside the cut saw). In the sheets: 176 of the 420 hair
+and beard sheets change (1678 px; 5 px of the measure lie under the sheet's cell, rows past FH), exactly the measured ones.
+**Checks with the fix**: every hair and beard check (hair2v.main on the 26 styles and 4 beards): 543 PASS, 3 FAIL, the 3 the known queued
+polish (LESSONS P1f hair b1 polish: the mohawk's 1 px slivers at pick N1 and hoe N2/N3, shaggy's 3 px hoe sliver at N1), identical with
+the old clean-up; paste-clean 60 of 60 and its can-fail PASS; drift 0 px everywhere. Silhouettes (sprite-based, the paste not involved):
+the known crop-sidepart 0.86 facing N (b2r2's). The six installed hats: 182 PASS, 0 FAIL, 1 NOTE (the beret's pale-dye NOTE); their
+sheets unchanged (0 px). Reinstalled: the 176 sheets and their packs; index.json unchanged (no entry changes: the boxes are the same).

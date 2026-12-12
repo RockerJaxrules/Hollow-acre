@@ -957,8 +957,36 @@ def seat_line(hat):
         if xs.max() + k < W: out[int(xs.max() + k)] = out[int(xs.max())]
     return out
 
-def paste(sp, F, zk=None):
-    """the sprite on frame F at the head's whole-pixel offset, cut where the frame has a part of a higher depth in front (the cut kept)"""
+HAT_CLEAN_CANFAIL = ('cowboy', 'm', ('axe', 'W', 5))   # (the can-fail's frame, a hand cutting the hat; none of the installed hats has a 1-2 px piece
+# away from a cut, so round 2's clean-up changed none of their sheets (measured Dec 12): the can-fail plants one, `plant_speck`)
+CUT_LAST = [None]   # the last paste's cut (the hat's pixels a part in front dropped), for `cleanup_reach`
+def plant_speck(sp):
+    """the can-fail's sprite: a lone hat px 3 rows over the hat's top, over its middle (a speck no cut is near)"""
+    sp = dict(sp); a = sp['rgba'].copy(); z = sp['z'].copy(); kd = sp['kind'].copy(); hm = sp['hat']
+    ys, xs = np.nonzero(hm); y, x = int(ys.min()) - 3, int(np.median(xs))
+    a[y, x] = a[ys.min(), xs[np.argmin(ys)]]; z[y, x] = HAT_Z + 1.0; kd[y, x] = 0
+    sp.update(rgba=a, z=z, kind=kd); return sp
+def cleanup_reach(hid, body, clean=None, only=None, plant=False):
+    """(the paste's clean-up, Dec 12; hair2v.cleanup_reach for a hat) on each frame a part in front cuts, the pixels the clean-up drops lie
+    beside the cut (a piece of 1-2 px is dropped only where it touches the cut's 8-neighbours). -> (frames with a cut, [faults])"""
+    fr = HV.frames(body); bad = []; n = 0
+    for k in (only or sorted(fr)):
+        F = fr[k]; sp = sprite(hid, body, HV.pitch_ref(body)[(F.fac, F.pitch)], bow_of(F, hid, body))
+        if plant: sp = plant_speck(sp)
+        a = paste(sp, F, F.zk, clean=clean); cutm = CUT_LAST[0]
+        if cutm is None: continue
+        a0 = paste(sp, F, F.zk, clean='none'); n += 1
+        d = (a != a0).any(-1)
+        if not d.any(): continue
+        dist = ndi.distance_transform_cdt(~cutm, metric='chessboard'); lab, _ = ndi.label(d, structure=K8)
+        far = [j for j in range(1, lab.max() + 1) if dist[lab == j].min() > 1]   # a dropped piece none of whose px is beside the cut
+        if far: bad.append(f'{k[0]} {k[1]}{k[2]}: {len(far)} piece(s) dropped {int(max(dist[lab == j].min() for j in far))} px from the cut')
+    return n, bad
+
+def paste(sp, F, zk=None, clean=None):
+    """the sprite on frame F at the head's whole-pixel offset, cut where the frame has a part of a higher depth in front (the cut kept).
+    clean: hair2v.PASTE_CLEAN's modes ('near', the default: the clean-up only beside the cut; 'whole': round 2's, every small piece of the
+    whole sprite on a frame a hand cuts, a one-frame flicker)"""
     fz = (zk if zk is not None else HV.zmap(F))[0]
     (x, y), (x0, y0) = off(F), sp['off']; dx, dy = int(x - x0), int(y - y0)
     out = np.zeros((H, W, 4), np.uint8)
@@ -966,11 +994,17 @@ def paste(sp, F, zk=None):
     ok = (y2 >= 0) & (y2 < H) & (x2 >= 0) & (x2 < W); ys, xs, y2, x2 = ys[ok], xs[ok], y2[ok], x2[ok]
     sk = sp['kind'][ys, xs]; keep = (sk == 3) | (sp['z'][ys, xs] > fz[y2, x2])
     out[y2[keep], x2[keep]] = sp['rgba'][ys[keep], xs[keep]]
-    if (~keep & (sk == 0)).any():   # (where a hand cuts it, no hat pixel is left alone: hair2v.paste's rule)
+    CUT_LAST[0] = None
+    if (~keep & (sk == 0)).any():   # (where a hand cuts it, no hat pixel is left alone: hair2v.paste's rule, only beside the cut)
+        cutm = np.zeros((H, W), bool); cutm[y2[~keep & (sk == 0)], x2[~keep & (sk == 0)]] = True; CUT_LAST[0] = cutm
+        mode = clean or HV.PASTE_CLEAN
+        if mode == 'none': return out
         hat = (out[..., 3] > 0) & ~is_cut(out); lab, n = ndi.label(hat, structure=K8)
         if n:
             sz = ndi.sum(hat, lab, range(1, n + 1))
-            for j in np.nonzero(sz <= 2)[0] + 1: out[lab == j] = 0
+            near = None if mode == 'whole' else ndi.binary_dilation(cutm, structure=K8)
+            for j in np.nonzero(sz <= 2)[0] + 1:
+                if near is None or (near & (lab == j)).any(): out[lab == j] = 0
     return out
 
 def is_cut(a): return (a[..., 0] == 255) & (a[..., 1] == 0) & (a[..., 2] == 255) & (a[..., 3] > 0)
@@ -1557,6 +1591,7 @@ def check_lines(hids, bodies=('m', 'f')):
             w, n, bad = drift(hid, b); L.append(f'{P(w == 0 and n > 0)} hat-drift {hid} {b}: {w} px over {n} comparisons (every frame of every clip against its clip\'s first with that facing and pitch, moved by the head\'s offset; none compared is a FAIL)' + (f' ({", ".join(bad[:4])})' if bad else ''))
             wp = drift(hid, b, plant=('walk', 'S', 2))[0]; L.append(f'{P(wp > 0)} hat-drift-can-fail {hid} {b}: a planted 1 px shift on walk S2 measures {wp} px')
             e = in_frame(hid, b); L.append(f'{P(not e)} hat-in-frame {hid} {b}' + (f': {", ".join(e[:4])} (FOR A RULING: the reach\'s deepest frames carry the head 25-28 px forward and bow it 8-10 degrees, so a brim reaching past the brow side on runs off the cell; HATS2.md round 2)' if e else ': no frame cuts it at its sides'))
+            nC, bC = cleanup_reach(hid, b); L.append(f'{P(not bC)} paste-clean {hid} {b}: {nC} frames where a part in front cuts it; every piece the clean-up drops touches the cut' + (f': {"; ".join(bC[:4])}' if bC else ''))
             em = empty(hid, b); L.append(f'{P(not em)} hat-shown {hid} {b}: ' + (f'empty in {", ".join(em[:4])}' if em else f'drawn in all {len(HV.frames(b))} frames (no hide list)'))
             n, bad = meet(hid, b); L.append(f'{P(not bad)} tool-meets-hat {hid} {b}: {n} tool frames facing S, W and E (side on 2+ px off the hat over the head, and past the brow a crossing of the brim; front on a crossing, behind a broad edge or hidden; never a kiss, a 1 px gap or a sliver)' + (f': {"; ".join(bad[:4])}' if bad else ''))
             if hid in CLEAR_SIDE:
@@ -1621,6 +1656,10 @@ def check_lines(hids, bodies=('m', 'f')):
     HATS['toque']['fn'] = toque_r2; got = [k for c_, i_, k, _ in hat_rule('toque', 'm')[1] if c_ == 'pick' and i_ == 3]
     globals()['TOQUE_DIP'], HATS['toque']['fn'] = keep; _SPR.clear()
     L.append(f'{"PASS" if got else "FAIL"} wholly-front-can-fail: the chef\'s hat with round 2\'s lobes, the pick in front at N3 (its tip 1 px under the puff\'s top) reads: {got[0] if got else "passed"} (want a fault)')
+    hid_, b_, k_ = HAT_CLEAN_CANFAIL
+    n_, bad_ = cleanup_reach(hid_, b_, clean='whole', only=[k_], plant=True); n2, bad2 = cleanup_reach(hid_, b_, only=[k_], plant=True)
+    L.append(f'{"PASS" if bad_ and not bad2 else "FAIL"} paste-clean-can-fail: the {hid_} ({b_}) at {k_} with a lone speck planted over its top, pasted the old way '
+             f'(every small piece of the whole sprite dropped once a hand cuts it), reads {bad_[0] if bad_ else "clean"} (want a fault); pasted now, {bad2[0] if bad2 else "clean"}')
     ok, info = HV.meet_selftest(); L.append(f'{"PASS" if ok else "FAIL"} tool-meets-can-fail: hair2v\'s drawn cases read {info}')
     ok, info = HV.crossing_selftest(); L.append(f'{"PASS" if ok else "FAIL"} crossing-can-fail: {info}')
     return L
