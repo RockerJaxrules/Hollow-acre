@@ -437,3 +437,23 @@ history in h2/b1r2_patch.py.
   hatTop only on today's hats, the beret's hat2 slot, each worn drawn from v2 with no #ff00ff left; the grade test also on the beret's
   axe layer (copper: every painted iron px the tool sheet's own metal); the regrade for the beret and the chef's hat. Gate: smoke flag off
   and on, test_hd, test_pl2, test_ramp2, test_hats2 ALL PASS; hd_index 0 errors.
+
+### Batch 1 round 3 (Dec 12): beanie, watch cap, slouch, fur hat: judge/pl2_p1h_hats_b1_r3/ (local), NOT installed, sent to the coordinator
+
+Built in hats2.py (brief.txt in the folder says it for the critic):
+- **The cuffs as a fold** (`sag_poly`, `sag_band`, `proud`, `fold_parts`, `CUFF_SAG` 1.6): the foot and the cuff's top edge sag at the
+  middle front and back, the cuff a px proud at its sides, its fill at the second colour's base step (`h2_hat2b`), the screen's left
+  third at the light step, the right third at the new held mid step (`h2_hat2m`), the crest lit, ribs a step down; the line and the
+  near-black row under it. Tinted picks `KNIT2_OF` (beanie #9a5a58, watch cap #5a7088, slouch #7a6890, fur #8a7258), darker than the
+  face by day. DEVIATION (for the coordinator): not the cream's moonlight value (0.41): dropped to its base step the cream reads 0.385,
+  under the skin's 0.307 + 0.08; the tints read 0.20-0.21, 0.10 under the skin. `CUFF_LINE`: the light step, the watch cap's the
+  highlight step (its deep cuff pulls the hat's median to 0.20, and the light step's 0.25 sat within 0.08 of it at axe S2).
+- **Beanie**: `BEANIE_TALL` 5.8 (the dome over round 1's; from behind it covers the hoe's blade and the axe's lift), ribs up the dome,
+  the knot dropped. **Watch cap**: `WATCH_CUFF` 8.0 under its short dome.
+- **Slouch**: `SLOUCH_DOME_F`, `SLOUCH_BAG_F` (front on, z 48.5: under the head and the ear), `SLOUCH_BAG_N` (from behind, one part with
+  the dome, its own normals, over the band), `SLOUCH_S` (side on behind the head), `SLOUCH_FOLDS`.
+- **Fur hat**: `FUR_CLUMPS` (two staggered rows of clumps, each its own size; from behind those over head columns 41-51 top out at row
+  23.4-23.8: one at 22.4 swallowed the axe's head at N3, "one side only"), the clumps' lit crescents and creases (`hat_furd`, the deep
+  step held), the roll (`FUR_ROLL` 6.4, `FUR_ROLL_N` 6 clumps, its middle a band so the scallops show on its edges).
+- `lean_judge` takes any old batch (the old folder's hids.txt names its rows); round 2's renders are in scratchpad h3/r2.
+- check.txt: 116 PASS, 0 FAIL, 4 NOTE (the pale-dye NOTE; its counts rose on the beanie, slouch and fur hat: a pale knit over a mid fold).
