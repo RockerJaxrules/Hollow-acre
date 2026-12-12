@@ -146,12 +146,51 @@ def side_visible(c, brim, cl, crown, xc, L):
     lx, ly = np.array([p[0] for p in pts]), np.array([p[1] for p in pts]); o = np.argsort(lx)
     return brim & ((PY >= np.interp(PX, lx[o], ly[o]) - 0.2) | ~crown)
 
+UNDER_LINE = ('cowboy', 'witch')   # (the lock round, the coordinator's ruling on night-pale: the hats whose binding gets a dark under-edge line)
+def under_line(bv):
+    """(the lock round) a brim's binding and, under it, its dark under-edge line: the line on the row the binding had (one px in from
+    the bottom outline), the binding moved up a row. In the maker's palest hat colour by moonlight the binding (cream 0.35, the witch's
+    purple 0.27) sat on the hat's own median and the near-black bottom line (0.06) on the shaded fringe's dark step (0.08), so nothing
+    parted the hat from the hair (night-pale: the boundary test wants a px 0.08+ from both medians, 0.19-0.27 here); the felt's deep
+    step in the pale dye is 0.197. -> (binding, line)"""
+    bot = bv & ~roll(bv, 0, -1); line = under_edge(bv) & ~bot
+    return roll(line, 0, -1) & bv & ~line & ~bot, line
+
+LINE_MAT = {'cowboy': 'h2_hatd', 'witch': 'h2_hatl'}   # the under-edge line's material. The witch's is LIT (the hat colour's light step held):
+# in the pale dye her hat's median is 0.27 by moonlight and the shaded fringe under the brim 0.11, so a parting line must be 0.03 or under
+# (even pure black is 0.032) or 0.35 and over; the pale light step is 0.40. The cowboy's pale median is 0.28-0.35 against hair at 0.11-0.15,
+# and his felt's deep step (0.197) parts them
+
+def line_fix(rgba, hat, brim, line_rgb):
+    """after the render, on the brim's bottom edge (brim: its parts' px, 2 px round): the hat's own outline px there (a curled tip's
+    lower end, the bold outline's doubled px) turn the near-black bottom line, so it follows the tip round (ruling 3); then where that
+    line is two px deep the upper px takes the under-edge line's colour, so every near-black px meeting the hair has the line beside it"""
+    ink_c = np.array(BRIM_INK, np.uint8); out_c = np.array(X2.hx(RAMPS['h2_hat'][0]), np.uint8)
+    zone = ndi.binary_dilation(brim, iterations=2)
+    for _ in range(3):
+        ink = hat & (rgba[..., :3] == ink_c).all(-1)
+        out = hat & zone & (rgba[..., :3] == out_c).all(-1) & ~ndi.binary_dilation(~zone, iterations=1)
+        conv = out & ((hat & ~roll(hat, 0, -1)) | roll(ink, 0, 1))   # on the hat's bottom edge, or under a near-black px
+        if not conv.any(): break
+        rgba[conv, :3] = ink_c
+    ink = hat & (rgba[..., :3] == ink_c).all(-1)
+    up = ink & roll(ink, 0, -1)   # a near-black px with another under it
+    rgba[up, :3] = line_rgb; return rgba
+
+def over_bottom(m):
+    """every px at or over m's lowest row in its column (the columns m does not reach: all of them): a crown's foot kept inside its brim"""
+    rows = np.where(m.any(0), H - 1 - np.argmax(m[::-1], axis=0), H)
+    return PY <= rows[None, :]
+
 def dark_bottom(out):
     """the brim's bottom outline row drawn in the second colour's dark (its outline step: the band's near-black, 0.05 by moonlight), the
     rest of the brim as drawn: in the maker's palest hat colour the hat's own outline (0.10 by moonlight) sits 0.05 from brown hair (0.15)
     and nothing parts them (the coordinator's ruling 1, `night-pale`); the band's dark does, and by day it is the same near-black line"""
     bm = [p for p in out if p.name == 'hat_brim'][0]; bnd = [p for p in out if p.name == 'hat_bind']
-    bv = bm.mask | (bnd[0].mask if bnd else False); bot = bv & ~roll(bv, 0, -1)
+    bv = bm.mask | (bnd[0].mask if bnd else False)
+    for p in out:
+        if p.name == 'hat_line': bv = bv | p.mask   # (the under-edge line lies over the bottom row: without it the binding read as the bottom)
+    bot = bv & ~roll(bv, 0, -1)
     bm.mask = bm.mask & ~bot
     if bnd: bnd[0].mask = bnd[0].mask & ~bot
     out.append(part('hat_bind_out', bot, 'h2_ink', bm.normal, bm.z + 0.01)); return out
@@ -162,22 +201,22 @@ def dark_bottom(out):
 
 BIND = {'cowboy': 'h2_hat2b', 'witch': 'h2_hat2g', 'top': 'h2_hat2g', 'straw': 'h2_hatl'}   # each brim's under edge (the night's lit edge)
 
-COWBOY_R = {'m': 21.4, 'f': 21.4}   # (round 4, the critic's point 4: front on a tighter side curl, 43 px across, so the side-on brim (50 px,
-# front 17 and back 33: the tools' limits side on) is the longer one, as a real brim's; round 3's was 64 across. The rod fixes the width:
-# raised beside the head at its power and back-cast (front on x 19-23, from behind x 73-76 in the head's space) a tip at 24-29 px out ends
-# on it, so a brim keeps 3 px clear of it (21.4) or crosses it (32))
+COWBOY_R = {'m': 19.0, 'f': 19.0}   # (the lock round, the coordinator's ruling: the brim as long across front on as front to back side on,
+# a real brim's; 38 px across against side on 35. Round 4 had 43 against 49: side on the brim's front tip ended under the axe's wind-up haft,
+# a junction, not a crossing. A smaller hat is fine: its crown's notch, its pinches and the curled sides carry the read)
 COWBOY_CROWN_W = [(40.4, 41.0), (40.8, 37.0), (42.2, 33.0), (44.6, 31.0), (47.0, 30.8), (49.6, 31.8), (52.4, 30.6), (56.0, 29.0), (59.6, 28.6),
                   (62.4, 30.2), (63.6, 34.8), (63.8, 41.0)]   # (round 4) the cattleman's profile side on: the pinched front lower, a dip
 # along the top where the crease runs, the back the tallest
-COWBOY_BACK_TOP = 8.0   # (round 2 of the sample, the coordinator's point 3: from behind the crown's level top 8 px over the crown's foot (s0: 9.0),
-# the side view's tallest point (the back), so the hoe's blade at its wind-up (N2, N3) shows over it and the hoe is drawn in front as the axe
-# and pick are: one depth for every low hat, as the straw's)
-COWBOY_SIDE = dict(L=25.0, dip=8.0, flip=2.6)   # (round 2 of the sample: the brim centred on the crown, 25 px either side (50 long
-# against the front's 43, a real brim's oval), the front pulled low to the brow, the back flipped up a touch. Side on the axe's, pick's and
-# rod's hafts stand 29-33 px out from the crown to the chin (rows 27-63 in the head's space) so no brim reaching past the brow clears them
-# by tilting: it crosses them instead, the haft in front from above the brim to below it (`side_meet`), its blade clear above the brim's
-# dropped front. A scan of the length: 22 leaves a 1 px gap at pick E3, 23-24 a kiss or a gap at the W2 wind-ups, 25 with a dip of 7-9 is
-# clean. The reach's deepest frames cut 3-6 px of its front at the cell's edge: HATS2.md, for a ruling)
+COWBOY_FRONT = dict(depth=5.0, curl=5.4, dip=3.4, curl_p=1.6)   # front and back: the brim's top surface, its sides' curl and its front's dip
+# (the lock round: on the shorter brim the curl starts early, a taco's U sweep; round 4's late curl (2.4) left two tabs at the tips)
+COWBOY_BACK_TOP = 9.5   # (the lock round, the critic's lid: from behind at 8.0 the hoe's edge-on blade at its wind-up (N2, N3) lay on the
+# crown's level top, rows 26-28 on its top row; the ruling: hide it wholly or show it 2+ px over. 9.5 covers the blade with the crown (the hoe
+# behind, hidden, the rule's third case), as the axe's lift N1 is; showing it 2 px over needed a crown 5.5 px tall from behind)
+COWBOY_SIDE = dict(L=17.5, dip=6.0, flip=2.0)   # (the lock round, the coordinator's ruling: the brim CLEAR of the hafts side on.
+# Centred on its crown, 17.5 px either side (35 long against the front's 37): every side-on tool frame keeps 2+ px (`side_clear`); a scan of
+# the length: 19 left a 1 px gap at axe E3 and rod E2 and touched the rod's power frame W2 (the rod stands upright there, so the dip does
+# not help), 18 still a 1 px gap at rod W2; 17.5 is clear with any dip. Round 2 crossed the hafts at 25 (the tip ended under the axe's
+# wind-up haft, which read as a junction). The front pulled low to the brow, the back flipped up a touch, both scaled to the length)
 def cowboy_side_s0(c):
     """s0's side-on brim (front 15.4, back 33: off its crown's middle by 8.8 px), kept only as `turned`'s can-fail"""
     xc, Lf, Lb, yc0 = 52.0, 15.4, 33.0, 40.8
@@ -209,19 +248,29 @@ def cowboy(c):
         bz = HAT_Z + 0.5
     else:
         back = c.fac == 'N'; R = COWBOY_R[F.body]; yt = 36.0
-        brim, cl = brim_front(c, R, yt, depth=4.4, curl=4.4, dip=3.0, curl_p=2.4)
-        hx_, hy_, dy_ = (6.2, COWBOY_BACK_TOP, COWBOY_BACK_TOP + 0.3) if back else (6.4, 9.0, 6.4)   # (round 4: from behind as tall as front on, its top level (the crease's
-        # dent drawn, not cut): the raised axe and pick pass in front of it now (the hat rule), and the axe's head at its lift (N1) and the
-        # hoe's blade at its wind-up (N2, N3), under the crown's top, are wholly hidden behind it)
-        crown = c.poly([(48 - 14.6, yt + 5.0), (48 - 14.2, yt + 0.6), (48 - 12.8, yt - 4.4), (48 - 10.4, yt - 7.6), (48 - hx_, yt - hy_),
-                        (48 - 3.6, yt - hy_ + (0.6 if not back else -0.3)), (48 - 1.2, yt - dy_), (48 + 1.2, yt - dy_), (48 + 3.6, yt - hy_ + (0.6 if not back else -0.3)), (48 + hx_, yt - hy_),
-                        (48 + 10.4, yt - 7.6), (48 + 12.8, yt - 4.4), (48 + 14.2, yt + 0.6), (48 + 14.6, yt + 5.0)])
+        brim, cl = brim_front(c, R, yt, **COWBOY_FRONT)
+        if back:   # (round 4: from behind its top level (the crease's dent drawn, not cut): the raised axe and pick pass in front of it,
+            # and the axe's head at its lift (N1) and the hoe's blade at its wind-up (N2, N3), under the crown's top, are wholly hidden)
+            hx_, hy_ = 6.2, COWBOY_BACK_TOP
+            crown = c.poly([(48 - 14.6, yt + 5.0), (48 - 14.2, yt + 0.6), (48 - 12.8, yt - 4.4), (48 - 10.4, yt - 7.6), (48 - hx_, yt - hy_),
+                            (48 - 3.6, yt - hy_ - 0.3), (48 - 1.2, yt - hy_ - 0.3), (48 + 1.2, yt - hy_ - 0.3), (48 + 3.6, yt - hy_ - 0.3), (48 + hx_, yt - hy_),
+                            (48 + 10.4, yt - 7.6), (48 + 12.8, yt - 4.4), (48 + 14.2, yt + 0.6), (48 + 14.6, yt + 5.0)])
+        else:   # (the lock round, the critic: the front crown read as a lump) the cattleman's front: a V notch where the crease ends (3.4 px
+            # deep), a rounded lobe either side, the sides drawn in toward the top where the front is pinched
+            crown = c.poly([(48 - 14.6, yt + 5.0), (48 - 14.2, yt + 0.6), (48 - 13.0, yt - 4.0), (48 - 10.8, yt - 7.2), (48 - 8.4, yt - 8.8), (48 - 6.0, yt - 9.4),
+                            (48 - 3.8, yt - 9.0), (48 - 1.8, yt - 7.6), (48, yt - 6.0), (48 + 1.8, yt - 7.6), (48 + 3.8, yt - 9.0), (48 + 6.0, yt - 9.4),
+                            (48 + 8.4, yt - 8.8), (48 + 10.8, yt - 7.2), (48 + 13.0, yt - 4.0), (48 + 14.2, yt + 0.6), (48 + 14.6, yt + 5.0)])
+        crown &= over_bottom(brim)   # (the lock round: the short brim's curled tips left the crown's foot showing under them, 3 rows of outline)
         bv = near_half(c, brim, cl, R=R) | (brim & ~crown)
         band = crown & c.below(yt + 0.2) & c.above(yt + 2.8) & ~bv
         pat = np.zeros((H, W), int)
-        if not back:   # the two front pinches, shaded dents either side of the crease
-            for sg in (-1, 1): pat[c.poly([(48 + sg * 3.6, yt - 6.8), (48 + sg * 5.0, yt - 7.0), (48 + sg * 7.0, yt - 1.4), (48 + sg * 5.6, yt - 1.0)]) & crown] = -1
-        pat[c.poly([(46.6, yt - 6.4), (49.4, yt - 6.4), (49.0, yt - 5.0), (47.0, yt - 5.0)]) & crown] = -1   # the crease's dent
+        if not back:   # the pinches: two dents from the notch down and out (an inverted V, the teardrop's sides), each a dark stroke with
+            # a lit ridge on its outer side, where the felt between the pinch and the side turns to the light; the left lobe's top lit
+            for sg in (-1, 1):
+                pat[c.poly([(48 + sg * 1.0, yt - 6.4), (48 + sg * 2.4, yt - 6.8), (48 + sg * 6.2, yt - 1.2), (48 + sg * 4.8, yt - 0.8)]) & crown] = -1
+            ridge = c.poly([(48 - 2.6, yt - 7.6), (48 - 3.6, yt - 8.0), (48 - 7.4, yt - 2.6), (48 - 6.4, yt - 2.0)]) & crown & (pat == 0)
+            pat[ridge | (lit_rows(crown, 2) & (PX < c.X(46.0)) & (pat == 0))] = 1
+        else: pat[c.poly([(46.6, yt - hy_ + 1.6), (49.4, yt - hy_ + 1.6), (49.0, yt - hy_ + 3.0), (47.0, yt - hy_ + 3.0)]) & crown] = -1   # the crease's dent
         hx, hy = c.hp(44.0, yt - 3.0)
         out.append(part('hat_crown', crown & ~band, 'h2_hat', n_ell(hx, hy, 15, 11, 0.8), HAT_Z, pat))
         out.append(part('hat_band', band, 'h2_hatd', n_ell(hx, hy, 15, 6, 0.6), HAT_Z + 0.1, None, contour=0))
@@ -229,11 +278,13 @@ def cowboy(c):
     # the brim: its top surface lit, its near edge (the thickness, toward us) a step darker, a binding along its under edge in the
     # second colour (round 4, the critic's point 3: held at the second colour's base step, a step under round 3's lit cream, so it is
     # no longer the brightest value on the head; it still parts the brim from the hair under it at night)
-    edge = bv & ~roll(bv, 0, -2); bind = under_edge(bv)
+    edge = bv & ~roll(bv, 0, -2); bind, line = under_line(bv)
     pat = np.where(bv, 1, 0); pat[edge] = -1
     bx, by = c.hp(44.0 if not c.side else 51.0, 30.0)
-    out.append(part('hat_brim', bv & ~bind, 'h2_hat', n_ell(bx, by + 6, 26, 7, 0.6), bz, pat))
+    out.append(part('hat_brim', bv & ~bind & ~line, 'h2_hat', n_ell(bx, by + 6, 26, 7, 0.6), bz, pat))
     out.append(part('hat_bind', bind, 'h2_hat2b', n_ell(bx, by + 6, 26, 7, 0.6), bz + 0.01, None, contour=0))
+    out.append(part('hat_line', line, LINE_MAT['cowboy'], n_ell(bx, by + 6, 26, 7, 0.6), bz + 0.01, None, contour=0))   # (the lock round: the binding's
+    # dark under-edge line, the felt's deep step held, under_line)
     return dark_bottom(out)
 
 
@@ -251,13 +302,33 @@ def cone_pts(c, yb, ytip, hw, p, bend_x, n=24, cx=48.0, lean=0.0):
         t = k / n; y = yb + (ytip - yb) * t; w = hw * (1.0 - t) ** p; b = bend_x * t ** 2.2 + lean * t
         L.append((cx + b - w, y)); R.append((cx + b + w, y))
     return L + R[::-1]
+WITCH_CREASES = ((15.4, 0.62, 1.6), (21.0, 0.38, 0.9))   # (y at the inner edge, the share of the cone's width it runs, how far it drops)
+def witch_creases(c, pts):
+    """the witch's folds under the crook: per crease a 1 px stroke from just outside the cone's inner edge (the side the tip bends toward)
+    curving down toward the middle, its last third thinning to nothing (the head's space)"""
+    n = len(pts) // 2; L, R = pts[:n], pts[n:][::-1]
+    def edge(side, y):
+        ys = np.array([p[1] for p in side]); xs = np.array([p[0] for p in side]); o = np.argsort(ys); return float(np.interp(y, ys[o], xs[o]))
+    bend = (L[-1][0] + R[-1][0]) / 2.0 - (L[0][0] + R[0][0]) / 2.0   # the tip's lean: the inner side is the side it leans to
+    out = np.zeros((H, W), bool)
+    for y0, share, drop in WITCH_CREASES:
+        xl, xr = edge(L, y0), edge(R, y0); w = xr - xl
+        x0, sgn = (xl - 1.0, 1.0) if bend < 0 else (xr + 1.0, -1.0)
+        k = 9; top = []; bot = []
+        for j in range(k + 1):
+            t = j / k; x = x0 + sgn * t * (share * w + 1.0); y = y0 + drop * t ** 1.6
+            th = 1.05 if t < 0.66 else 1.05 * (1.0 - (t - 0.66) / 0.34) + 0.35
+            top.append((x, y)); bot.append((x, y + th))
+        out |= c.poly(top + bot[::-1])
+    return out
+
 def witch(c):
     F = c.F; out = []; Wt = WITCH
     if c.side:
         xc, yc0, K = 52.0, 41.0, WITCH_SIDE; L = K['L']   # (round 2: centred on the cone's foot, 26.5 either side as the cowboy's)
         brim, cl = brim_side(c, xc, L, yc0, lambda u: K['droop_f'] * u ** 1.6, lambda u: K['droop_b'] * u ** 2.0, depth=1.7, bow=(xc - Wt['hw'] + 1.0, BOW['witch']) if bowed(c) else None)   # (a soft brim:
         # both ends droop, the front pulled low to the brow)
-        cone = c.poly(cone_pts(c, Wt['yb'] + 3.0, Wt['ytip'] + 1.0, Wt['hw'] - 1.0, Wt['p'], Wt['bend'][1], cx=xc, lean=1.0))   # (its foot down into the
+        cpts = cone_pts(c, Wt['yb'] + 3.0, Wt['ytip'] + 1.0, Wt['hw'] - 1.0, Wt['p'], Wt['bend'][1], cx=xc, lean=1.0); cone = c.poly(cpts)   # (its foot down into the
         # brim: centred, the brim's top met the cone's foot on a fraction and left a 1 px row of holes where the hair showed)
         bv = side_visible(c, brim, cl, cone, xc, L)
         band = cone & c.below(Wt['yb'] - 2.6) & ~bv
@@ -267,7 +338,7 @@ def witch(c):
         back = c.fac == 'N'; R = Wt['R']; yt = 38.6
         brim, cl = brim_front(c, R, yt, depth=4.2, curl=-0.6, dip=0.8, curl_p=2.0, thick=1.2)   # (a soft brim: its sides droop a touch, curl < 0; more and its tip came within 1 px of the club raised beside the face at the strike's wind-up)
         bx = Wt['bend'][0] * (1 if back else -1)
-        cone = c.poly(cone_pts(c, Wt['yb'], Wt['ytip'], Wt['hw'], Wt['p'], bx))
+        cpts = cone_pts(c, Wt['yb'], Wt['ytip'], Wt['hw'], Wt['p'], bx); cone = c.poly(cpts)
         bv = near_half(c, brim, cl, R=R) | (brim & ~cone)
         band = cone & c.below(Wt['yb'] - 3.4) & ~bv
         buckle = (c.poly([(44.4, Wt['yb'] - 3.6), (51.6, Wt['yb'] - 3.6), (51.6, Wt['yb'] + 0.4), (44.4, Wt['yb'] + 0.4)]) & band) if not back else np.zeros((H, W), bool)
@@ -275,9 +346,10 @@ def witch(c):
     hx, hy = c.hp(*lc)
     cm = cone & ~band
     pat = np.zeros((H, W), int)
-    # a crease where the bend folds (two short dark lines across the cone under the crook)
-    for yy in (16.0, 21.5):
-        pat[cm & c.below(yy) & c.above(yy + 1.0)] = -1
+    # (the lock round, the critic: two even rows across the whole cone read as ribs, METHOD step 5) the folds where the bend crooks,
+    # on its INNER side only (front on the screen's left, from behind the right, side on the back): two short creases of different
+    # lengths and heights, each starting at the cone's edge and curving down as it wraps round toward the middle, thinning out
+    pat[witch_creases(c, cpts) & cm] = -1
     out.append(part('hat_cone', cm, 'h2_hat', n_ell(hx, hy + 6, 9, 22, 0.75), HAT_Z, pat))
     out.append(part('hat_band', band & ~buckle, 'h2_hat2l', n_ell(hx, hy + 18, 12, 6, 0.6), HAT_Z + 0.1, None, contour=0))   # (round 2, the
     # coordinator's point 4: the band at the second colour's light step (s0's base step nearly vanished on the night plate)
@@ -287,12 +359,14 @@ def witch(c):
         out.append(part('hat_buckle', buckle & ~hole & ~lit_b, 'h2_met', n_ell(hx, hy, 6, 6, 0.5), HAT_Z + 0.2, None, contour=0))
         out.append(part('hat_buckle_lit', lit_b, 'h2_metg', n_ell(hx, hy, 6, 6, 0.5), HAT_Z + 0.21, None, contour=0))
         out.append(part('hat_buckle_in', hole, 'h2_hat2d', n_ell(hx, hy, 6, 6, 0.5), HAT_Z + 0.2, None, contour=0))
-    edge = bv & ~roll(bv, 0, -2); bind = under_edge(bv)
+    edge = bv & ~roll(bv, 0, -2); bind, line = under_line(bv)
     pat = np.where(bv, 1, 0); pat[edge] = -1
     bx_, by_ = c.hp(44.0 if not c.side else 51.0, 32.0)
-    out.append(part('hat_brim', bv & ~bind, 'h2_hat', n_ell(bx_, by_ + 6, 26, 7, 0.6), HAT_Z + 0.5, pat))
+    out.append(part('hat_brim', bv & ~bind & ~line, 'h2_hat', n_ell(bx_, by_ + 6, 26, 7, 0.6), HAT_Z + 0.5, pat))
     out.append(part('hat_bind', bind, BIND['witch'], n_ell(bx_, by_ + 6, 26, 7, 0.6), HAT_Z + 0.51, None, contour=0))   # (its lit edge: the
-    # brim's under edge in the band's colour, its light step held: the line that parts it from the hair at night)
+    # brim's under edge in the band's colour, its highlight held: the line that parts it from the hair at night)
+    out.append(part('hat_line', line, LINE_MAT['witch'], n_ell(bx_, by_ + 6, 26, 7, 0.6), HAT_Z + 0.51, None, contour=0))   # (the lock round: its
+    # under-edge line for the pale dyes, LIT: under_line, LINE_MAT)
     return dark_bottom(out)
 
 # ---- the top hat: a tall silk cylinder flaring a little to its top, its top seen a little from above, a band in the second colour and
@@ -354,13 +428,34 @@ def weave(c, m, rings, step=3.0, dash=(3, 2), seed=1):
     on = ((yy % int(step)) == 0) & (((hx + yy * 2 + seed) % (dash[0] + dash[1])) < dash[0])
     return m & on
 def notches(c, m, w=2):
-    """the rim's weave: blocks w px wide along it, every other one, locked to the head's columns"""
+    """(round 2) the rim's weave: blocks w px wide along it, every other one, locked to the head's columns (kept for comparison)"""
     hx = ((W - PX) - c.ox if c.mir else PX - c.ox).astype(int)
     return m & ((hx // w) % 2 == 0)
+STRAW_RUNS = (3, 1, 2, 2, 4, 1, 2, 1, 3, 2, 1, 1, 2, 2, 3, 1, 1, 2)   # (the lock round, the critic: the even notch row read as a dashed line)
+# the rim's weave as uneven clusters: run lengths along the rim, on and off in turn, the lower row the same run shifted 3 px (a stagger,
+# so the clusters are one row here and two rows there, as plaited straw shows)
+STRAW_TIP = 6   # px at each tip of the brim left plain (no weave): the plaits end before the edge
+STRAW_DOME = 2.2   # px the dome is raised at its top (the lock round, the critic: side on it read as a saucer); from behind it now covers the
+# hoe's edge-on blade at its wind-up (N2, N3), as the cowboy's crown does
+def weave_clusters(c, face):
+    hx = ((W - PX) - c.ox if c.mir else PX - c.ox).astype(int)
+    seq = []
+    for k, n in enumerate(STRAW_RUNS): seq += [k % 2 == 0] * n
+    seq = np.array(seq, bool); lower = face & ~roll(face, 0, -1)
+    on = np.where(lower, seq[(hx + 3) % len(seq)], seq[hx % len(seq)])
+    return face & on
+def tips_of(bv, n=STRAW_TIP):
+    """the last n px of the brim at each end (its screen columns)"""
+    cols = np.nonzero(bv.any(0))[0]
+    return (PX < cols.min() + n) | (PX > cols.max() - n) if len(cols) else np.zeros((H, W), bool)
+def raised(pts, d):
+    """a dome's outline raised d px at its top, its foot kept (each point's height over the foot scaled)"""
+    foot = max(y for _, y in pts); top = min(y for _, y in pts); k = (foot - top + d) / (foot - top)
+    return [(x, foot - (foot - y) * k) for x, y in pts]
 def straw(c):
     F = c.F; out = []; R = STRAW_R[F.body]
     if c.side:
-        K = STRAW_SIDE; crown = c.poly(K['crown']); xc = crown_mid(K['crown']); yc0 = 41.2   # (round 2: centred, as long side on as across)
+        K = STRAW_SIDE; crown = c.poly(raised(K['crown'], STRAW_DOME)); xc = crown_mid(K['crown']); yc0 = 41.2   # (round 2: centred, as long side on as across)
         brim, cl = brim_side(c, xc, R, yc0, lambda u: K['dip'] * u ** 1.5, lambda u: K['droop'] * u ** 2.0, depth=K['depth'], thick=STRAW_THICK, bow=(min(p[0] for p in K['crown']), BOW['straw']) if bowed(c) else None)
         bv = side_visible(c, brim, cl, crown, xc, R)
         band = crown & c.below(37.6) & ~bv
@@ -368,7 +463,7 @@ def straw(c):
     else:
         yt = 37.6
         brim, cl = brim_front(c, R, yt, depth=4.0, curl=STRAW_CURL, dip=1.2, curl_p=2.2, thick=STRAW_THICK)
-        crown = c.poly([(x, y + 0.6) for x, y in STRAW_CROWN])
+        crown = c.poly(raised([(x, y + 0.6) for x, y in STRAW_CROWN], STRAW_DOME))
         bv = near_half(c, brim, cl, R=R) | (brim & ~crown)
         band = crown & c.below(yt - 1.4) & ~bv
         lc = (42.0, 29.0)
@@ -384,9 +479,10 @@ def straw(c):
     bot = bv & ~roll(bv, 0, -1)                             # the brim's bottom outline row
     bind = under_edge(bv) & ~bot                            # the lit under edge
     face = bv & ~roll(bv, 0, -4) & ~bind & ~bot             # the rim's front face: the two rows over the under edge
-    nt = notches(c, face)
+    tip = tips_of(bv)
+    nt = weave_clusters(c, face) & ~tip
     top_ = bv & ~face & ~bind & ~bot
-    pat = np.where(weave(c, top_, None, 4.0, (6, 3), 2), 0, 1)
+    pat = np.where(weave(c, top_, None, 4.0, (6, 3), 2) & ~tip, 0, 1)
     bx_, by_ = c.hp(44.0 if not c.side else 51.0, 32.0)
     out.append(part('hat_brim', top_, 'h2_hat', n_ell(bx_, by_ + 6, 26, 7, 0.6), HAT_Z + 0.5, pat))
     out.append(part('hat_rim', face & ~nt, 'h2_hatl', n_ell(bx_, by_ + 6, 26, 7, 0.6), HAT_Z + 0.5))
@@ -430,6 +526,12 @@ def sprite(hid, body, F0, bow=False):
     z = np.full((H, W), -1e9, np.float32); own = np.zeros((H, W), bool)
     for p in sorted(head + hp, key=lambda q: q.z): z[p.mask] = p.z; own = np.where(p.mask, p.name.startswith('hat'), own)
     hat = ((A != B).any(-1) | own) & (B[..., 3] > 0)
+    ln = [p for p in hp if p.name == 'hat_line']
+    if ln:
+        brim = np.zeros((H, W), bool)
+        for p in hp:
+            if p.name in BRIM_PARTS: brim |= p.mask
+        B = line_fix(B.copy(), hat, brim, X2.hx(RAMPS[ln[0].mat][X2.FLOOR.get(ln[0].mat, 1)]))
     z = np.where(hat & (z < -1e8), HAT_Z + 0.6, z)   # (the bold outline's doubled pixels lie outside every part: the hat's depth, or the
     # paste dropped them and the hair showed through where the cut had left them to the hat)
     rgba = np.where(hat[..., None], B, 0).astype(np.uint8); kind = np.where(hat, 0, -1).astype(np.int8)
@@ -674,6 +776,21 @@ def side_meet(t, hm, plant=None):
     if t['tool_back'].any(): out += [(px, kd) for px, kd, *_ in HV.meet_frame('N', t['tool_back'], t['player'], t['head'], hm, detail=True)]
     return out
 
+CLEAR_SIDE = ('cowboy', 'top')   # (the lock round, the coordinator's ruling) the brims that CLEAR the hafts side on instead of crossing them
+def side_clear(hid, body):
+    """side on, every tool frame: every hat px 2+ px off the tool (its front and back parts: a chessboard distance of 3 or more). The
+    coordinator's ruling for the cowboy (round 2 crossed the hafts at 25 px and the tip ended under the axe's wind-up haft, a junction): a
+    brim either crosses a haft cleanly or keeps 2 px off it; the short brims keep off. -> (frames, [faults])"""
+    tf = HV.tool_frames(body); fr = HV.frames(body); bad = []; n = 0
+    for k in sorted(tf):
+        if k[1] not in 'WE': continue
+        tl = tf[k]['tool'] | tf[k]['tool_back']
+        if not tl.any(): continue
+        n += 1; hm = hatmask(layer(hid, body, fr[k]))
+        d = ndi.distance_transform_cdt(~tl, metric='chessboard'); m = int(d[hm].min()) if hm.any() else 99
+        if m < 3: bad.append(f'{k[0]} {k[1]}{k[2]}: {m - 1} px')
+    return n, bad
+
 def meet(hid, body):
     """facing S, W and E, the tool as the game stacks it over the hat (its front part; a part drawn behind the torso under it): side on
     `side_meet`; front on hair2v's tool-meets-hair reading on the hat (a crossing, behind a broad edge, or hidden; never a kiss, a 1 px gap
@@ -769,7 +886,7 @@ def rule_canfail(body='m'):
     return out
 
 # ---- turned: side on each hat's own direction item
-BRIM_PARTS = ('hat_brim', 'hat_bind', 'hat_rim', 'hat_notch', 'hat_bind_out')
+BRIM_PARTS = ('hat_brim', 'hat_bind', 'hat_rim', 'hat_notch', 'hat_bind_out', 'hat_line')   # (a hat without a brim part: turned skips it)
 CENTRE_TOL = 2   # px: a brim's reach either side of its crown's middle column may differ by this much (round 2, the coordinator's)
 def brim_reach(parts):
     """(the crown's middle column, the brim's reach to the screen's left of it, to the right): the crown's middle measured over its lower
@@ -981,6 +1098,12 @@ def today_vs_new(hids, path):
         rows.append((hid, cs))
     grid(rows, k=3, title='today (1x) S W N E | v2 at the game\'s 1x S W N E').save(path, optimize=True)
 
+NOTE_1PX = ('straw',)   # (the lock round, the coordinator's ruling) the straw's last unparted px at night, 1 a frame facing S (the bold outline's
+# doubled px under the brim's corner over the temple), is a NOTE, not a fault
+def note1(hid, u_):
+    """the unparted contacts (clip, facing+frame, ..., px) are a NOTE: a NOTE_1PX hat, every one facing S, 1 px a frame"""
+    return hid in NOTE_1PX and bool(u_) and all(str(f).startswith('S') and int(px) <= 1 for _, f, *_m, px in u_)
+
 def check_lines(hids, bodies=('m', 'f')):
     L = []; P = lambda ok: 'PASS' if ok else 'FAIL'
     for hid in hids:
@@ -991,9 +1114,11 @@ def check_lines(hids, bodies=('m', 'f')):
             e = in_frame(hid, b); L.append(f'{P(not e)} hat-in-frame {hid} {b}' + (f': {", ".join(e[:4])} (FOR A RULING: the reach\'s deepest frames carry the head 25-28 px forward and bow it 8-10 degrees, so a brim reaching past the brow side on runs off the cell; HATS2.md round 2)' if e else ': no frame cuts it at its sides'))
             em = empty(hid, b); L.append(f'{P(not em)} hat-shown {hid} {b}: ' + (f'empty in {", ".join(em[:4])}' if em else f'drawn in all {len(HV.frames(b))} frames (no hide list)'))
             n, bad = meet(hid, b); L.append(f'{P(not bad)} tool-meets-hat {hid} {b}: {n} tool frames facing S, W and E (side on 2+ px off the hat over the head, and past the brow a crossing of the brim; front on a crossing, behind a broad edge or hidden; never a kiss, a 1 px gap or a sliver)' + (f': {"; ".join(bad[:4])}' if bad else ''))
+            if hid in CLEAR_SIDE:
+                n, bad = side_clear(hid, b); L.append(f'{P(not bad)} side-clear {hid} {b}: {n} tool frames side on, every hat px 2+ px off the tool (the brim clears the hafts, the coordinator\'s ruling)' + (f': {"; ".join(bad[:4])} clear' if bad else ''))
             n, bad = hat_rule(hid, b); L.append(f'{P(not bad)} hat-rule {hid} {b}: {n} tool frames facing N, held or not (the tool clears the hat by 2+ px, is wholly hidden, or crosses it: past its outline on two opposite ends along the tool\'s own axis, in front of it or behind it, never both)' + (f': {"; ".join(f"{c} N{i} {k}" + (" (held)" if hd else "") for c, i, k, hd in bad[:4])}' if bad else ''))
             t = turned(hid, b); rr = {f: brim_reach(HATS[hid]['fn'](hairs2.HC(S.build(b, f, ('idle', 0), 'base_' + b, None)))) for f in 'WS'}
-            L.append(f'{P(not t)} turned {hid} {b}: ' + ('; '.join(t) if t else f'the brim centred on its crown within {CENTRE_TOL} px in every facing (side on {rr["W"][1]:.1f} px in front, {rr["W"][2]:.1f} behind; front on {rr["S"][1]:.1f} and {rr["S"][2]:.1f})' + ('; the tip bent back and to the wearer\'s right in every facing' if hid == 'witch' else '')))
+            L.append(f'{P(not t)} turned {hid} {b}: ' + ('; '.join(t) if t else (f'the brim centred on its crown within {CENTRE_TOL} px in every facing (side on {rr["W"][1]:.1f} px in front, {rr["W"][2]:.1f} behind; front on {rr["S"][1]:.1f} and {rr["S"][2]:.1f})' if rr['W'] and rr['S'] else 'no brim (nothing to centre)') + ('; the tip bent back and to the wearer\'s right in every facing' if hid == 'witch' else '')))
             hu = hair_under(hid, b); L.append(f'{P(not hu)} hair-under {hid} {b}: every style ({len(HAIR_ALL)}) on the idle, S W N E: no hair above the hat\'s lowest row in its columns outside it' + (f': {"; ".join(hu[:4])}' if hu else ''))
             res = [(c, f, i, night_frame(hid, b, c, f, i)) for c, f, i in NIGHT_PICKS]
             sk = min(r['skin'] for *_, r in res if r.get('skin') is not None)
@@ -1003,7 +1128,8 @@ def check_lines(hids, bodies=('m', 'f')):
             else:   # (the coordinator's ruling: a pale hat is parted from the skin and the hair by a line, measured at the boundary)
                 bb = [(c, f, i, boundary(hid, b, c, f, i)) for c, f, i in NIGHT_PICKS]
                 n_ = sum(v[0] for *_, r in bb for v in r.values()); u_ = [(c, f, i, k, v[1]) for c, f, i, r in bb for k, v in r.items() if v[1]]
-                L.append(f'{P(not u_)} night-skin {hid} {b}: the hat against the skin over the figure {sk:.3f}, under {NIGHT_GAP} (a pale hat by moonlight): '
+                st_ = P(not u_) if not note1(hid, u_) else 'NOTE'
+                L.append(f'{st_} night-skin {hid} {b}: the hat against the skin over the figure {sk:.3f}, under {NIGHT_GAP} (a pale hat by moonlight): '
                          f'the ruling\'s boundary test instead, {n_} contact px with the skin and the hair in the same frames, '
                          + (f'unparted: ' + ', '.join(f'{c} {f}{i} {k} {u} px' for c, f, i, k, u in u_[:4]) if u_ else 'every one parted by a line 0.08+ from both (the outline, the brim\'s under edge, the band) or 0.08 apart'))
             hb = [(c, f, i, r) for c, f, i, r in res if 'hair_gap' in r and r['hair_gap'] < NIGHT_GAP and r['lit_share'] < LIT_SHARE]
@@ -1021,7 +1147,8 @@ def check_lines(hids, bodies=('m', 'f')):
                 for k, v in boundary(hid, b, c, f, i, cols=cols, skin=C2.PALE_SKIN).items():
                     n_ += v[0]
                     if v[1]: u_.append(f'{b} {c} {f}{i} {k} {v[1]} px')
-        L.append(f'{P(not u_)} night-pale {hid}: {n_} contact px with the skin and the hair, ' + ('unparted: ' + ', '.join(u_[:4]) if u_ else 'every one parted by a line'))
+        st_ = P(not u_) if not note1(hid, [tuple(x.split(' ')[1:3]) + (None, None, int(x.split(' ')[-2])) for x in u_]) else 'NOTE'
+        L.append(f'{st_} night-pale {hid}: {n_} contact px with the skin and the hair, ' + ('unparted: ' + ', '.join(u_[:4]) if u_ else 'every one parted by a line') + (' (the coordinator\'s ruling: a NOTE)' if st_ == 'NOTE' else ''))
     L.append(''); L.append('can-fail self-tests')
     got = boundary('straw', 'm', 'idle', 'S', 0, plant=flat_edge)
     L.append(f'{"PASS" if any(v[1] for v in got.values()) else "FAIL"} night-boundary-can-fail: the straw with every px within 2 px of its edge painted its own '
@@ -1033,6 +1160,8 @@ def check_lines(hids, bodies=('m', 'f')):
         if got: bad.append(f'{k[0]} {k[1]}{k[2]} ' + ', '.join(f'{kd} {px} px' for px, kd in got))
     COWBOY_SIDE.update(keep); _SPR.clear()
     L.append(f'{"PASS" if len(bad) == 3 else "FAIL"} side-meet-can-fail: the cowboy\'s side-on brim at 21 px (its tip on the haft) reads ' + ('; '.join(bad) if bad else 'clean') + ' (want a fault on all three)')
+    keep = dict(COWBOY_SIDE); COWBOY_SIDE['L'] = 19.0; _SPR.clear(); n, bad = side_clear('cowboy', 'm'); COWBOY_SIDE.update(keep); _SPR.clear()
+    L.append(f'{"PASS" if bad else "FAIL"} side-clear-can-fail: the cowboy\'s side-on brim at 19 px reads ' + ('; '.join(bad[:4]) if bad else 'clear') + ' (want a fault: the rod\'s power frame)')
     for b in bodies:
         t = turned('cowboy', b, fn=cowboy_side_s0, facings='WE')
         L.append(f'{"PASS" if len(t) == 2 else "FAIL"} turned-can-fail {b}: s0\'s cowboy brim (front 15.4, back 33) reads ' + ('; '.join(t) if t else 'centred') + ' (want a fault facing W and E)')
@@ -1050,7 +1179,21 @@ def _stack(rows, title, k=1):
     for lab, r in rows:
         o.paste(r, (0, y)); ImageDraw.Draw(o).rectangle((0, y, 52, y + 11), fill=INK); label(o, lab, (2, y)); y += r.height + 4 * k
     return o
-def lean_judge(hids, J, old=S0_DIR):
+def reach_sheet(hids, path, old=None, lab=('old', 'new')):
+    """the reach's two deepest frames side on (the bowed brim, ruling 2), W2 W3 E2 E3, each body, at 3x: the old rows (old/reach_<b>.png)
+    over the new"""
+    rows = []
+    for hid in hids:
+        for b in 'mf':
+            if old and os.path.exists(os.path.join(old, f'reach_{b}.png')): rows.append((f'{lab[0]} {b}', Image.open(os.path.join(old, f'reach_{b}.png')).convert('RGBA')))
+            cs = [cell(hid, b, 'reach', f, i, box=(0, 0, 96, 96)) for f in 'WE' for i in (2, 3)]
+            o = Image.new('RGBA', (sum(c.width + 2 for c in cs), 96)); x = 0
+            for c in cs: o.paste(c, (x, 0)); x += c.width + 2
+            rows.append((f'{lab[1]} {b}', o))
+    g = _stack(rows, 'the reach side on, its two deepest frames (the bowed brim): W2 W3 E2 E3; ' + f'{lab[0]} over {lab[1]}, each body', k=1)
+    g.resize((g.width * 3, g.height * 3), Image.NEAREST).save(path, optimize=True)
+
+def lean_judge(hids, J, old=S0_DIR, lab=('s0', 's1'), reach=False):
     """the round's lean folder: old_new_idle_3x.png (s0's row over s1's for each hat), side_held.png (side on, the held poses: s0's W row
     over s1's W and E rows), hat_rule_N.png, strip_1x.png, today_vs_new.png, check.txt"""
     setup(); os.makedirs(J, exist_ok=True)
@@ -1058,20 +1201,21 @@ def lean_judge(hids, J, old=S0_DIR):
     oldr = _rows_of(os.path.join(old, 'idle_3x.png'), 42, 228, len(SAMPLE)) if os.path.exists(os.path.join(old, 'idle_3x.png')) else None
     rows = []
     for k, hid in enumerate(hids):
-        if oldr and hid in SAMPLE: rows.append((f's0 {hid}', oldr[SAMPLE.index(hid)]))
-        rows.append((f's1 {hid}', new[k]))
-    _stack(rows, 'idle S W N E, male | female, at 3x: s0 (old) over s1 (new) for each hat').save(os.path.join(J, 'old_new_idle_3x.png'), optimize=True)
+        if oldr and hid in SAMPLE: rows.append((f'{lab[0]} {hid}', oldr[SAMPLE.index(hid)]))
+        rows.append((f'{lab[1]} {hid}', new[k]))
+    _stack(rows, f'idle S W N E, male | female, at 3x: {lab[0]} (old) over {lab[1]} (new) for each hat').save(os.path.join(J, 'old_new_idle_3x.png'), optimize=True)
     os.remove(os.path.join(J, '_new_idle.png'))
     held_sheet(hids, os.path.join(J, '_new_held.png')); newh = _rows_of(os.path.join(J, '_new_held.png'), 28, 212, 3 * len(hids))
     oldh = _rows_of(os.path.join(old, 'held.png'), 28, 212, 3 * len(SAMPLE)) if os.path.exists(os.path.join(old, 'held.png')) else None
     rows = []
     for k, hid in enumerate(hids):
-        if oldh and hid in SAMPLE: rows.append((f's0 {hid} W', oldh[3 * SAMPLE.index(hid) + 1]))
-        rows += [(f's1 {hid} W', newh[3 * k + 1]), (f's1 {hid} E', newh[3 * k + 2])]
+        if oldh and hid in SAMPLE: rows.append((f'{lab[0]} {hid} W', oldh[3 * SAMPLE.index(hid) + 1]))
+        rows += [(f'{lab[1]} {hid} W', newh[3 * k + 1]), (f'{lab[1]} {hid} E', newh[3 * k + 2])]
     _stack(rows, 'side on, the held poses (male): axe wind-up, axe hit, pick wind-up, hoe wind-up, rod power, rod cast, can pour, club wind-up; '
-           's0 W over s1 W and E').save(os.path.join(J, 'side_held.png'), optimize=True)
+           f'{lab[0]} W over {lab[1]} W and E').save(os.path.join(J, 'side_held.png'), optimize=True)
     os.remove(os.path.join(J, '_new_held.png'))
     rule_sheet(hids, os.path.join(J, 'hat_rule_N.png'), r3=False); strip_1x(hids, os.path.join(J, 'strip_1x.png')); today_vs_new(hids, os.path.join(J, 'today_vs_new.png'))
+    if reach: reach_sheet(hids, os.path.join(J, 'reach_deep_3x.png'), old, lab)
     L = check_lines(hids)
     open(os.path.join(J, 'check.txt'), 'w').write('\n'.join(L) + '\n')
     return L

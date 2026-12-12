@@ -226,7 +226,7 @@ The coordinator's rulings, BUILT (hats2.py, tested: the checks below):
   straw worse (5 px).
 - check run after these (scratchpad hats3/s1b_check.txt): 96 PASS, 5 FAIL (the straw's night-skin x2, night-pale cowboy, witch, straw).
 
-The lock polish (the coordinator's list): NOT DONE, only measured:
+The lock polish (the coordinator's list), as measured before it was built (DONE: "The lock round, built and installed" below):
 - **Cowboy, the axe's wind-up E (and W)**: the brim's tip ends UNDER the wind-up haft. hair2v reads it as "behind a broad edge", so
   meet passes, but the critic is right: 0 brim px show past the haft. The wind-up haft stands at x 25-27 (head space), the lead's
   at 30-33 and the lift's at 24. So the tip is a clean plus only at L 30+ (and even at 31-32 only 1-3 px show past it, because the
@@ -245,3 +245,71 @@ The lock polish (the coordinator's list): NOT DONE, only measured:
 How the work was run (to save a fresh session the setup): a persistent worker builds hair2v's frames once and runs job files
 (round 2: scratchpad hats3/daemon.py and run.sh, `cat job.py | run.sh name`, `rl()` reloads hats2; lk.py draws quick looks; s0's were
 hpol/ and hats/). Without it, `python3 hats2.py judge s0 DIR` runs everything in one process (frames take about 2 minutes to build).
+
+## The lock round, built and installed (Dec 12): cowboy, witch and top hat behind ?hd=1
+
+The coordinator's rulings for the lock, as built (hats2.py; tests only, no critic round):
+- **Cowboy, side on: the brim CLEARS the hafts.** Centred, `COWBOY_SIDE` L 17.5 (35 long), dip 6, flip 2. The ruling's 19 was measured
+  again with a 2 px clearance (a chessboard distance of 3 from every tool px, both bodies, all 172 side-on tool frames): 19 left a 1 px
+  gap at axe E3 and rod E2 and TOUCHED the rod's power frame W2 (the rod stands upright there, so no dip helps); 18 still a 1 px gap at
+  rod W2; 17.5 is clear at any dip. New check `side-clear` (`CLEAR_SIDE`: cowboy, top) with its can-fail (the brim at 19 reads axe E3,
+  axe W3, rod E2, rod W2). The strict "full plus" check was not revived. Front on `COWBOY_R` 19 (38 across, against side on 35), its
+  curl starting early (`COWBOY_FRONT`: depth 5, curl 5.4, dip 3.4, curl_p 1.6), a taco's U sweep: at round 4's late curl the short brim
+  left two tabs at the tips. The crown's foot is kept inside the brim (`over_bottom`: the curled tips had shown 3 rows of it).
+- **Cowboy, hoe N2/N3, the lid**: the edge-on blade lay on the level top (rows 26-28, the top's own row). `COWBOY_BACK_TOP` 9.5 (was 8):
+  the crown covers the blade, the hoe stays behind, hidden (the rule's third case), as the axe's lift N1. Showing it 2 px over needed a
+  crown 5.5 px tall from behind. The crease's dent from behind is redrawn under the new top.
+- **Cowboy, the front crown**: a V notch where the crease ends (3.4 px deep) between two rounded lobes, the sides drawn in toward the top;
+  the pinches two dark strokes from the notch down and out (an inverted V), a lit ridge outside the left one and the left lobe's top lit
+  (round 4's pinches were blots and the crown read as a lump).
+- **Witch, the ribs**: `witch_creases` replaces the two even rows across the cone: two creases on the bend's INNER side only (front on
+  the screen's left, from behind the right, side on the back), from the cone's edge, 62% and 38% of its width, curving down as they wrap
+  round, their last third thinning (`WITCH_CREASES`).
+- **Pale dyes at night (night-pale)**: under the binding a dark under-edge line (`under_line`: the line on the binding's old row, the
+  binding a row up; `line_fix` after the render carries the near-black bottom round the curled tips and, where it is two px deep, gives
+  the upper px the line's colour). Measured by moonlight in the pale dye: the cowboy's felt deep step 0.197 against his hat's 0.28-0.35
+  and the hair's 0.11-0.15. DEVIATION, for the coordinator: **the witch's line is LIT** (`LINE_MAT`: the hat colour's light step held,
+  0.40), because in the pale dye her hat's median is 0.27 and the shaded fringe 0.11: a parting line must be 0.03 or under (even pure
+  black reads 0.032 by moonlight) or 0.35 and over, so no dark line can pass. By day her brim's edge reads purple binding, a lighter lip,
+  the black line. night-pale now PASSES on the cowboy (459 contacts) and the witch (408); the top hat as before.
+- **The straw's 1 px facing S** prints as a NOTE (`NOTE_1PX`, `note1`), the coordinator's ruling.
+- Check run (scratchpad h2/lock_check2.txt): cowboy, witch, top: 83 PASS, 0 FAIL (the cowboy's night gap on him 0.084 still FLAGGED).
+
+**Installed** (`hats2.write` of cowboy, witch, top into spr/hd: 42 sheets `pl2_hat_<id>[_<group>]_<m|f>` and their packs; hd_index 0
+errors; index.json is HEAD's plus those 42 entries only). `src/hats2.js` (build_release.py's LATE369, after clothes2.js; returns at once
+without ?hd=1):
+- while a v2 compose runs (wdComposeRows with o.v2), a hat with a v2 sheet for the body drops `hatTop` (its own #ff00ff cut is read; with
+  the flag the composer would cut by the top row and paint the cut), and a v2 straw gets `bk.hatColor 'hat'` (inert until the straw is in);
+- the first picks (`HAT_DEF`, flag on only): cowboy #3a2416 / #d8ccb0, witch #2a2236 / #7a4a98, top #1c1a20 / #a83030. The witch's
+  buckle keeps the look's metal (#c8a040 by default; hats2.py judged #e6be46): her item offers no metal slot, and an item def sets the
+  look's shared slot;
+- **the painted metal (ruling 2 on s0)**: for a low hat (cowboy, straw) on the axe, pick and hoe groups, `pl2Get` composes under the key
+  `who|h2<grade>|group` with a copy of the look carrying the grade, and `wdMaps2` maps TOOL_PAL's iron keys (s b m l e) in the hat layer
+  to that grade's metal (METAL_V2, as pl2Tool). The hat layer's wood and the near-black brim line stay unkeyed.
+- `tools/art2x/test_hats2.js`: flag off unchanged (today's hats keep hatTop and their picks; hats2.js does not run); flag on the three
+  hats have v2 sheets for both bodies and their picks, each worn on the default look is drawn from v2 with no #ff00ff px left and its
+  pick showing; **the grade test**: with a copper and with a steel axe, every painted iron px of the cowboy's axe layer (40 at N1-N3)
+  shows in the composed sheet the grade's metal and the same colour as the tool sheet's own regraded metal at the same frame and place,
+  the two grades composed apart; no regrade for the top hat or the move group; no page errors. ALL PASS.
+- Gate: smoke flag off and on (`state [32,true,true] ERR []`), test_hd, test_pl2, test_ramp2, test_hats2 ALL PASS; hd_index 0 errors.
+
+## The straw, round 3 (Dec 12): judge/pl2_p1h_hats_straw_r3/ (local), NOT installed, sent to the coordinator
+
+- The rim's weave as uneven clusters (`weave_clusters`, `STRAW_RUNS`): runs of 1-4 px on and off along the rim, the lower row the same
+  runs shifted 3 px, so the clusters are one row here and two there (round 2's 2 px blocks every other one read as a dashed line).
+- The last 6 px of each tip plain (`STRAW_TIP`, `tips_of`): no clusters and no dashes on the top surface there.
+- The dome raised 2.2 px at its top (`STRAW_DOME`, `raised`), front and side; side on it reads as a crown, not a saucer. From behind it
+  now covers the hoe's edge-on blade at N2/N3 (hidden, as the cowboy's), the axe and pick still crossing in front.
+- Folder: old_new_idle_3x.png (r2 over r3), side_held.png, reach_deep_3x.png (the reach's two deepest frames side on, W2 W3 E2 E3, each
+  body, r2 over r3, at 3x), hat_rule_N.png, strip_1x.png, today_vs_new.png, check.txt (30 PASS, 0 FAIL, 3 NOTE: the 1 px facing S).
+  `lean_judge(['straw'], J, old=..., lab=('r2', 'r3'), reach=True)`; r2's renders are kept in scratchpad h2/straw_r2.
+- For the coordinator's eye: in the reach's deep frames the bowed front (0.4 of its length, ruling 2) leaves the 32 px back full and
+  flat, so the brim sits mostly behind the head there.
+
+## Next: the other 25 in batches
+
+Batch 1, the soft hats: beanie and beret (today's 9: `hatTop` like the sample's), slouch beanie, watch cap, chef's hat (`toque`) and
+fur hat (art hats: they already carry `hairCut`, the #ff00ff cut, no hatTop). Today's reads to keep (spr/lpc/pl): the beanie's ribbed
+dome with a knit tip; the beret's tilted disc with a stalk, past the head's sides; the slouch's ribbed bag; the watch cap's short dome
+over a thick folded cuff; the chef's hat's puff over a band; the fur hat's fur cylinder. Then caps and peaked, brimmed, helmets, the
+head coverings (HATS2 "Status" above).

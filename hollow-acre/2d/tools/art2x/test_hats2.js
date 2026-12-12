@@ -1,0 +1,70 @@
+/* The v2 hats' test (tools/art2x/HATS2.md, src/hats2.js), with the installed sheets in spr/hd. Opens a readable build and checks:
+   - without ?hd=1: nothing changes (today's hats keep the flag hatTop and their first picks; src/hats2.js does not run);
+   - with ?hd=1: the installed hats have v2 sheets for both bodies and their first picks; worn on the default look, each is drawn from
+     v2 (the move group composed), with no #ff00ff pixel left in the composed sheet (the hat's own cut is read, not painted: hatTop
+     dropped while a v2 compose runs) and the hat's first pick showing;
+   - the painted tool's grade (HATS2.md ruling 2): a low hat (the cowboy's) paints the axe in front of it at the wind-ups facing N,
+     its iron in TOOL_PAL's keys. With a copper axe and with a steel axe, every painted iron pixel of the hat layer in the axe group
+     shows, in the composed sheet, the same colour as the tool sheet's own metal (regraded by pl2Tool) at the same frame and place;
+     the two grades are composed apart; a hat that is not low (the top hat) gets no regrade;
+   - no page errors.
+   Usage: node test_hats2.js <url of the build>      PASS/FAIL per check; exit code 1 on any FAIL. */
+const {chromium}=require('playwright');
+const url=process.argv[2]||'http://localhost:8766/test2d_rel367.html';
+let fails=0;const ok=(name,c,info)=>{if(!c)fails++;console.log((c?'PASS ':'FAIL ')+name+(info!==undefined?'  '+JSON.stringify(info):''));};
+const HATS=['cowboy','witch','top'],DEF={cowboy:{hat:'#3a2416',hat2:'#d8ccb0'},witch:{hat:'#2a2236',hat2:'#7a4a98'},top:{hat:'#1c1a20',hat2:'#a83030'}};
+async function open(b,q){const ctx=await b.newContext({viewport:{width:1280,height:720},deviceScaleFactor:1});
+  await ctx.route(/fonts\.googleapis|nostr|relay|degmods|peerjs|trystero|version\.json/,r=>r.abort());
+  const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(String(e.message).slice(0,200)));
+  await pg.goto(url+(q?(url.includes('?')?'&':'?')+q:''),{timeout:120000});
+  await pg.waitForFunction(()=>window.__game&&__game.S&&__game.S.mode==='title'&&!document.getElementById('loadScr'),null,{timeout:150000});
+  await pg.click('#begin');await pg.waitForTimeout(700);await pg.click('#cGo');await pg.waitForTimeout(900);await pg.evaluate(()=>{try{__game.skip();}catch(e){}});
+  await pg.waitForTimeout(800);const ev=c=>pg.evaluate(c=>__game.ev(c),c);await ev(`S.hour=11;1`);return {ctx,pg,errs,ev};}
+const until=(ev,cond,ms)=>ev(`(async()=>{const t0=performance.now();while(performance.now()-t0<${ms||30000}){if(${cond})return true;await new Promise(r=>setTimeout(r,100));}return false;})()`);
+(async()=>{const b=await chromium.launch();
+  // ---- the flag off: today's hats
+  {const A=await open(b,'');
+    const r=JSON.parse(await A.ev(`JSON.stringify({h2:typeof window.__h2,hats:(WD.cats.hat||[]).filter(e=>['cowboy','witch','top','straw'].includes(e.id)).map(e=>({id:e.id,top:(e.flags||[]).includes('hatTop'),def:e.def||null}))})`));
+    ok('flag off: src/hats2.js does not run',r.h2==='undefined',r.h2);
+    ok('flag off: today\'s hats keep hatTop and their first picks',r.hats.length===4&&r.hats.every(h=>h.top)&&JSON.stringify(r.hats.find(h=>h.id==='witch').def)===JSON.stringify({hat:'#2a2236',hat2:'#602e78'})&&r.hats.find(h=>h.id==='cowboy').def===null,r.hats);
+    ok('flag off: no page errors',A.errs.length===0,A.errs);await A.ctx.close();}
+  // ---- the flag on
+  const V=await open(b,'hd=1');
+  ok('v2 data read from the index (?hd=1)',await until(V.ev,`!!(window.__pl2&&__pl2.on())`));
+  let r=JSON.parse(await V.ev(`JSON.stringify(${JSON.stringify(HATS.concat('straw'))}.map(id=>({id,m:__h2.v2Of(id,'m'),f:__h2.v2Of(id,'f'),def:(WD.by['hat:'+id]||{}).def||null,top:((WD.by['hat:'+id]||{}).flags||[]).includes('hatTop')})))`));
+  ok('the installed hats have v2 sheets for both bodies (the straw not yet)',r.filter(h=>h.id!=='straw').every(h=>h.m&&h.f)&&!r.find(h=>h.id==='straw').m,r);
+  ok('their first picks (flag on), the item itself keeps hatTop (dropped only inside a v2 compose)',HATS.every(id=>{const h=r.find(x=>x.id===id);return h&&h.top&&JSON.stringify(h.def)===JSON.stringify(DEF[id]);}),r);
+  for(const id of HATS){
+    await V.ev(`(()=>{const w=S.look.w;w.it.hat=${JSON.stringify(id)};Object.assign(w.c=w.c||{},${JSON.stringify(DEF[id])});applyLook();return 1;})()`);
+    const drawn=await until(V.ev,`__pl2.ok('idle')&&!!pl2Get('farmer',S.look.w,'move')&&(B=>B&&B.sig===wdSig(S.look.w)+pl2Body(S.look.w))(PL2.built.get('farmer|move'))`,60000);   // (pl2Get keeps the look before while the new one composes)
+    r=JSON.parse(await V.ev(`(()=>{const c=pl2Get('farmer',S.look.w,'move');if(!c)return JSON.stringify({c:false});const d=pl2D(),F=d.frame,C=d.clips.idle,fi=d.facings.indexOf('S');
+      const px=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let mag=0;for(let i=0;i<px.length;i+=4)if(px[i+3]&&px[i]===255&&px[i+1]===0&&px[i+2]===255)mag++;
+      const R=new Set(wdRamp2(${JSON.stringify(DEF[id].hat)},'cloth').slice(1).map(q=>wdKey(q)));const fr=c.getContext('2d').getImageData(0,(C.row+fi)*F.fh,F.fw,F.fh).data;let hat=0;
+      for(let i=0;i<fr.length;i+=4)if(fr[i+3]&&R.has((fr[i]<<16)|(fr[i+1]<<8)|fr[i+2]))hat++;
+      return JSON.stringify({c:true,w:c.width,h:c.height,mag,hat,ok:__pl2.ok('idle'),layers:pl2Layers(S.look.w).map(x=>x.id)});})()`));
+    ok(id+': worn on the default look, drawn from v2 (the move group composed)',drawn&&r.c&&r.ok&&r.layers.includes('hat_'+id),r);
+    ok(id+': no #ff00ff pixel in the composed sheet (the hat\'s own cut read, hatTop dropped in the v2 compose)',r.c&&r.mag===0,r.mag);
+    ok(id+': its first pick shows (the idle frame facing S)',r.c&&r.hat>=40,r.hat);}
+  // ---- the painted tool's grade (the cowboy, a low hat): the axe group, facing N
+  const GRADE=async(gr)=>JSON.parse(await V.ev(`(async()=>{if(!window.__tg0)window.__tg0=toolGrade;toolGrade=k=>k==='axe'?${JSON.stringify(gr)}:window.__tg0(k);
+    const w=S.look.w,bd=pl2Body(w),d=pl2D(),F=d.frame,TF=d.tool,C=d.clips.axe,fi=d.facings.indexOf('N');let c=null,T=null;
+    for(let i=0;i<300&&!(c&&T);i++){c=pl2Get('farmer',w,'axe');T=pl2Tool('axe',bd,pl2Grade('axe'));if(!(c&&T))await new Promise(r=>setTimeout(r,100));}
+    if(!c||!T)return JSON.stringify({c:!!c,T:!!T});
+    const e=d.sheets['pl2_hat_cowboy_axe_'+bd],src=pl2Src(e);await hdNeed([src]);const im=HD.img[src];
+    const s=document.createElement('canvas');s.width=C.n*F.fw;s.height=F.fh;const g=s.getContext('2d',{willReadFrequently:true});pl2Row(g,im,e,C.row+fi,C.n,F.fw,F.fh,0,0);
+    const L=g.getImageData(0,0,s.width,s.height).data,CP=c.getContext('2d').getImageData(0,(C.row+fi)*F.fh,C.n*F.fw,F.fh).data,TP=T.getContext('2d').getImageData(0,fi*TF.fh,C.n*TF.fw,TF.fh).data;
+    const iron=['s','b','m','l','e'].map(k=>wdKey(TOOL_PAL[k])),to=__h2.metal(pl2Grade('axe')),dx=TF.ax-F.ax,dy=TF.ay-F.ay;let n=0,same=0,tool=0,plain=0;const bad=[];
+    for(let f=0;f<C.n;f++)for(let y=0;y<F.fh;y++)for(let x=0;x<F.fw;x++){const i=(y*s.width+f*F.fw+x)*4;if(L[i+3]!==255)continue;const k=iron.indexOf((L[i]<<16)|(L[i+1]<<8)|L[i+2]);if(k<0)continue;n++;
+      const cv=[CP[i],CP[i+1],CP[i+2]],tx=f*TF.fw+x+dx,ty=y+dy,j=(ty*C.n*TF.fw+tx)*4,tv=[TP[j],TP[j+1],TP[j+2]];
+      if(cv+''===to[k]+'')same++;if(cv+''===tv+'')tool++;else if(bad.length<4)bad.push({f,x,y,cv,tv,want:to[k]});if(wdKey(cv)===iron[k])plain++;}
+    return JSON.stringify({grade:pl2Grade('axe'),n,same,tool,plain,bad,keys:__pl2.built().map(x=>x.k).filter(k=>k.includes('axe'))});})()`));
+  await V.ev(`(()=>{const w=S.look.w;w.it.hat='cowboy';Object.assign(w.c,${JSON.stringify(DEF.cowboy)});applyLook();return 1;})()`);
+  const cu=await GRADE('copper'),st=await GRADE('steel');
+  ok('copper axe: every painted iron px of the cowboy\'s axe layer shows the grade\'s metal in the composed sheet',cu.n>0&&cu.same===cu.n&&cu.plain===0,cu);
+  ok('copper axe: the same colour as the tool sheet\'s own metal at the same frame and place',cu.n>0&&cu.tool===cu.n,cu.bad);
+  ok('steel axe: the same, in steel (the two grades composed apart)',st.n>0&&st.same===st.n&&st.tool===st.n&&st.keys.some(k=>k.includes('h2steel'))&&st.keys.some(k=>k.includes('h2copper')),st);
+  r=JSON.parse(await V.ev(`(()=>{const w=JSON.parse(JSON.stringify(S.look.w));w.it.hat='top';const a=__h2.low(w,'axe');w.it.hat='cowboy';return JSON.stringify({top:a,cowboy:__h2.low(w,'axe'),move:__h2.low(w,'move')});})()`));
+  ok('the regrade only for a low hat on the axe, pick and hoe groups (the top hat none, the move group none)',r.top===null&&r.cowboy==='axe'&&r.move===null,r);
+  ok('flag on: no page errors',V.errs.length===0,V.errs);
+  await V.ctx.close();await b.close();
+  console.log(fails?`${fails} FAIL`:'ALL PASS');process.exit(fails?1:0);})().catch(e=>{console.error(e);process.exit(1);});

@@ -1,0 +1,35 @@
+/* ================= P1h hats on the player sheet v2 (tools/art2x/HATS2.md), only with ?hd=1. A hat whose v2 sheets are installed
+   (spr/hd/pl2_hat_<id>[_<group>]_<m|f>, drawn by tools/art2x/hats2.py) is drawn from them by pl2.js like any other layer. Here:
+   - while a v2 compose runs, such a hat drops today's flag hatTop: with it the composer cuts the hair by the hat's top row and would
+     paint the v2 sheet's own cut (#ff00ff) as colour; without it the composer reads that cut. A v2 straw's felt is drawn in the hat
+     colour's keys (today's straw art is drawn in the band's, so the composer maps it from hat2): it gets bk.hatColor 'hat';
+   - the first picks of the hats with v2 art installed (HAT_DEF), each chosen on the night plate;
+   - a low hat (the cowboy's, the straw's) carries the axe, the pick and the hoe IN FRONT of it at their wind-ups facing N (HATS2.md),
+     painted from the shared tool sheet with its iron in TOOL_PAL's keys. On those groups the composer regrades them to the tool's grade
+     (as pl2Tool does with the tool's own sheet), and the composed group sheet is kept per grade.
+   Without ?hd=1 none of this runs, and today's hats and the maker are exactly as they were. ================= */
+(function(){if(typeof HD==='undefined'||!HD.on||typeof wdAdd!=='function')return;
+  // the first picks (only the hats with v2 art installed); the witch's buckle keeps the look's metal (her hat offers no metal slot)
+  const HAT_DEF={cowboy:{hat:'#3a2416',hat2:'#d8ccb0'},witch:{hat:'#2a2236',hat2:'#7a4a98'},top:{hat:'#1c1a20',hat2:'#a83030'}};
+  if(typeof WD!=='undefined'&&WD.cats)for(const e of (WD.cats.hat||[]))if(e&&HAT_DEF[e.id])e.def=Object.assign({},e.def,HAT_DEF[e.id]);
+  const LOW={cowboy:1,straw:1},TOOLG={axe:1,pick:1,hoe:1};
+  const v2Of=(e,bd)=>{if(!e||typeof pl2D!=='function')return false;const d=pl2D();return !!(d&&d.sheets&&d.sheets['pl2_hat_'+e.id+'_'+bd]);};
+  // ---- the v2 compose: the hat's own cut, and the straw's keys
+  let h2c=0;const E2=new WeakMap();
+  const e2Of=e=>{let x=E2.get(e);if(!x){x=Object.assign({},e,{flags:(e.flags||[]).filter(f=>f!=='hatTop')},e.id==='straw'?{bk:Object.assign({},e.bk,{hatColor:'hat'})}:{});E2.set(e,x);}return x;};
+  if(typeof wdComposeRows==='function'&&typeof wdLayers==='function'){const wc=wdComposeRows,wl=wdLayers;
+    wdComposeRows=function(w,tool,r0,r1,out,fo,o){if(!(o&&o.v2))return wc.apply(this,arguments);h2c++;try{return wc.apply(this,arguments);}finally{h2c--;}};
+    wdLayers=function(w,tool){const out=wl.apply(this,arguments);if(!h2c)return out;const bd=(typeof wdBodyOf==='function'&&wdBodyOf(w))||'m';
+      return out.map(L=>L&&L.kind==='hat'&&L.e&&v2Of(L.e,bd)?Object.assign({},L,{e:e2Of(L.e)}):L);};}
+  // ---- a low hat's painted tool: the iron keys regraded on the axe, pick and hoe groups, the composed sheet kept per grade
+  const lowTool=(w,g)=>{if(!TOOLG[g]||!w||!w.it||typeof wdGet!=='function'||typeof pl2Body!=='function')return null;const e=wdGet(w,'hat');return e&&LOW[e.id]&&v2Of(e,pl2Body(w))?g:null;};
+  const metalOf=gr=>{const M=(typeof METAL_V2!=='undefined'&&METAL_V2[gr])||Object.assign({},(typeof METAL!=='undefined'&&METAL[gr])||{},(typeof METAL2!=='undefined'&&METAL2[gr])||{});return M.s?[M.s,M.b,M.m,M.l,M.e]:null;};
+  if(typeof pl2Get==='function'&&typeof pl2Grade==='function'){const pg=pl2Get;
+    pl2Get=function(who,w,g){const k=lowTool(w,g);if(!k)return pg.apply(this,arguments);const gr=pl2Grade(k);
+      return pg.call(this,who+'|h2'+gr,Object.assign({},w,{h2g:gr}),g);};}   // (the key 'who|h2<grade>|group'; the look's copy carries the grade to the compose)
+  if(typeof wdMaps2==='function'&&typeof TOOL_PAL!=='undefined'){const wm=wdMaps2,RG=new WeakMap();
+    wdMaps2=function(w,L){const r=wm.apply(this,arguments),gr=w&&w.h2g;if(!gr||!r||!L||L.kind!=='hat')return r;
+      let by=RG.get(r);if(!by){by={};RG.set(r,by);}if(by[gr])return by[gr];const to=metalOf(gr);if(!to)return r;
+      const M=new Map(r.M);['s','b','m','l','e'].forEach((k,i)=>M.set(wdKey(TOOL_PAL[k]),to[i]));return by[gr]={M,D:r.D};};}
+  window.__h2={v2Of:(id,bd)=>v2Of({id},bd||'m'),low:(w,g)=>lowTool(w,g),metal:metalOf};   // (test_hats2.js)
+})();
