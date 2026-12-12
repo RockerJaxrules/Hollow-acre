@@ -378,7 +378,8 @@ function wdComposeRows(w,tool,r0,r1,out,fo,o){o=o||{};const W=o.w||432,X0=o.x0||
           c=wdDye(dyeMode,d[1],ffx,ffy,A,dir,ext[j],ext[j+1],up4,!!o.anc2)?d[3]:d[2];}   // (two: on 2x hair the fringe is the hair over the adult forehead, down to the eyes: the longer hair beside the face falls inside its columns)
         else if(d[0]==='eye2'){const A2=A||[23,30,0];c=(dir==='S'&&ffx>A2[0])||dir==='W'?d[2]:d[1];}
         else if(d[0]==='collar'){c=A&&fy>A[1]+9?d[1]:d[2];}
-        else if(d[0]==='tile'){const ux=A?A[0]:23,tp=A?A[3]:39,ch=d[4][((fy-tp)%16+16)%16][((fx-ux)%16+16)%16],k=d[1],R=d[2],P=d[3];
+        else if(d[0]==='tile'){const T2=o.tile2&&o.q?o.tile2(row,col):null;   // (v2: the tile at the 2x frame's own pixels from the frame's torso origin, src/clothes2.js)
+          const ux=A?A[0]:23,tp=A?A[3]:39,ch=T2?d[4][((fy*2+o.q[1]-T2[1])%16+16)%16][((fx*2+o.q[0]-T2[0])%16+16)%16]:d[4][((fy-tp)%16+16)%16][((fx-ux)%16+16)%16],k=d[1],R=d[2],P=d[3];
           const lo=R.length-5;c=ch==='+'?R[Math.min(R.length-1,k+1)]:ch==='-'?R[Math.max(lo,k-1)]:ch==='2'?P[k]:ch==='3'?P[Math.max(lo,k-1)]:R[k];}}   // (lo: a v2 ramp's shade never steps down into its outline)
       else c=M.size?M.get(key):null;
       const r=c?c[0]:a[i],gg=c?c[1]:a[i+1],bb=c?c[2]:a[i+2],sa=a[i+3];

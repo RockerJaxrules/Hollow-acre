@@ -1328,6 +1328,27 @@ the earrings and the legacy accessories their first picks as defs (the v2 path n
   index HEAD's plus only those; src/clothes2.js the first picks as defs (acc2.DEF; clothes2 DEF for the five), hoops underHairN; the neck slot's
   pieces under the hair facing N as today.
 
+**The coordinator's decisions on batch 6 (Dec 12):** the choker's wine `#7a2a44` with a gold gem `#e0b84a` APPROVED; the necklace's night reading a
+NOTE (a thin trim under the band rule) APPROVED. The folder is with the blind critic. The hair2v.paste clean-up finding may touch the installed hair,
+beards and hats: the coordinator sent it to the hats artist (who works in that code); hair2v.py is not edited here.
+
+## Batch 7 engine fix: the pattern tiles locked to the torso at v2's own pixels (Dec 12; behind ?hd=1)
+
+- **pl2.js**: each of pl2Compose's quarter composes (`wdComposeRows` with `v2:true`) also passes its 2x pixel phase `q:[q&1,q>>1]` and the clip.
+- **wardrobe378.js**, the tile path: with `o.tile2` (only a v2 compose gets it) the 16 px tile is indexed at the 2x frame's own pixels,
+  `tile[(2fy+q1-oy) mod 16][(2fx+q0-ox) mod 16]`, from the frame's torso origin `(ox, oy)`; without it the old expression, unchanged.
+- **src/clothes2.js**: the wdComposeRows wrapper gives every v2 compose `o.tile2 = torsoAt(body, clip, facing, frame)` from `C2_TORSO`, a table
+  between its `/*TORSO*/` markers written by `python3 clothes2.py torso` (`torso_origins`: the top-left of the rig's torso part in every v2 frame,
+  the drift check's own origin, so the pattern moves exactly with the torso; x offset to the torso's middle at idle per body and facing).
+- **test_tile2.js** (new): a diagnostic tile (sparse single pixels, `(3x+5y) mod 7`) on the default shirt; in 104 frames (idle, walk, run, the axe;
+  S W N E) every changed pixel lies on a tile pixel laid from that frame's torso origin at v2's pixels, and 95%+ of the shirt's tile pixels changed
+  (counted on the steps whose pattern colour differs: the pattern ramp clamps at its ends); can-fail: the origin moved 1 px fails every frame;
+  without ?hd=1 the hook is absent. ALL PASS.
+- **Today's path unchanged**: today's 1x composites (wdSheets: base, axe, can) hash identical to HEAD's build with the flag off and on; the v2
+  composites of a plain shirt, its axe group and a tee identical; only a patterned v2 composite changes. Smoke off and on `state [32,true,true]
+  ERR []`, test_hd ALL PASS (12), test_pl2 ALL PASS (44), test_hats2 ALL PASS (32), hd_index 0 errors, index.json unchanged.
+- In game: the default player's plaid shirt walks with the plaid riding the body (b7 folder).
+
 ## Batch 7 finding (Dec 12, before any art): the pattern tiles are not locked to the torso on v2
 
 wardrobe378's tile path (`D.set(k,['tile',...])`, resolved in `wdComposeRows`) indexes the 16x16 tile by `fx = ax % WD_FW` and
