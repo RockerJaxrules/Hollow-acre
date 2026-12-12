@@ -43,3 +43,8 @@ hair_b3/             P1f hair batch 3, all eight styles LOCKED: long (6) and spa
                      (hair_b3_idle_3x) and the axe's wind-up and hit (hair_b3_axe_windup_hit_3x), both bodies, at 1.5x the art,
                      the eight at the game's 1x (shown at 2x), all 26 styles' 1x silhouettes; the r2 and r3 briefs and checks
                      and the polished pair's check at the lock (check_lock.txt). All 26 hairstyles are locked
+
+beards/              P1f beards, all four LOCKED: moustache (7), full beard (7) and goatee (6) at round 1; stubble (6) at round 2,
+                     with the lock polish (its side band tapering up from the jaw, the chin's shade darker by moonlight). The four at
+                     the game's 1x (r2), the full beard's sheet (r2), the default player in the game with ?hd=1 (none, stubble, full
+                     beard: the stubble's see-through blend checked there); the r1 and r2 briefs and the checks at the lock
