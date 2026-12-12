@@ -973,6 +973,37 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   style shows a nub. Low priority, the transitional nubs (a 2-5 row peek of the axe head over the hair facing N, the
   frame before or after the wind-up's key pose): crop, swoop, lob, wavy and shaggy at axe N1; curly and the mohawk at
   axe N3.
+  Batch 3, state after round 1 (5/10, judge/pl2_p1f_hair_b3; commit 6e14ea8a): long (6) and space buns (6.5) LOCKED
+  (locked/hair_b3). Round 2 for the other six goes to judge/pl2_p1f_hair_b3r2, before the beards:
+  1. Pigtails and braids (blocking: front on and from behind they read as one side ponytail and one side braid). In every
+     clip the wearer's right shows a visible second ROOT front on: for pigtails a tie bump at the left one's height, for
+     braids a centre part with the right tie peeking out, both inside the rod's 2 px limit. Per-clip shape, allowed because
+     a raised arm pushes hair back: in the clips with nothing raised on the right (idle, walk, run, sit, hurt, and the axe,
+     pick and hoe if their checks pass) BOTH lengths hang in front; in the right-hand tool clips (can, rod, strike) the
+     right one hangs behind the shoulder, its root still showing. The swap falls on the frame the action starts (the whole
+     pose changes there); hair-drift stays 0 px within each clip; note the rule in STANDARD 7's notes too. The engine
+     already loads a layer sheet per tool group (pl2x.GROUPS: base, axe, pick, hoe, can, rod, strike), but hair2v builds
+     one sprite per facing and pitch (pitch_ref): the variant needs a clip-group key passed into the style function (and
+     into drift and fit). The same length in every facing (the pigtail is chest length front on but was a short high bunch
+     facing W). Pigtails against braids: soft bunches with flared ends against segmented plaits with tied ends.
+  2. Half up: front on it read as a short cut. Show the left lengths hanging in front and a glimpse of the drawn-back top;
+     move the knot OFF the middle line (from behind the raised heads rest on it: the top knot's lesson).
+  3. Ponytail from behind: the 1 px light seam down the middle of the crown sits under every raised head and reads as the
+     tool's handle (lesson b1 r3). Move the part off-centre or drop it.
+  4. Bun: from behind and side on it sat at the crown's corner and read as the top knot (0.84). Move it down to a real
+     temple-height side bun; facing E the ear's pale disc touched it and read as a hole in it: keep them apart.
+  5. Long curls: the held axe and pick wind-ups facing N show a 1-4 row grey nub over the crown (fix under the nub rule);
+     the back's dozen equal lit clumps become 5-7 big ones (lesson b2 r2); on the black dye the back clumps vanish.
+  6. Batch-wide: one bubble segment is stamped on the ponytail, the pigtails and the ringlets (give each its own segment
+     shape); the long and half-up backs are flat sheets with one value step (draw clumps, not a band; long too, as lock
+     polish); blonde drifts khaki on the long and half-up backs (measure it and fix it under the blonde ramp rule).
+  Where the tools crowd the long styles (found in round 1; check every move with the full tool check, both bodies, as
+  they differ by a pixel): front on the chest between the hands (x 50-62 in the head's space, y 66-84) is crossed by the
+  axe, pick and hoe heads at their wind-ups and the rod's cast, so a length hangs either over the front of the shoulder
+  (the braid at x 64-65 passed everything) or under those heads; from behind, a length within about 3 px of the spine at
+  the nape shows the hoe's haft through a 1 px slit of neck (gather the nape hair into it); the rod's butt below the hand
+  (x 58-64, y 82-88) and the club hanging at the side (x 60-66, y 91-101) bound the wearer's right of a long hem; side on
+  the club held behind the back at the strike's wind-up passes under a front length's end at about y 75 (W).
   Per batch (`python3 hair2v.py b1 iou DIR`): `hair-silhouettes`, every pair of styles' 1x hair silhouettes
   in every facing and body, IoU at most 0.85, and tighter where a group read alike one way (`IOU_TIGHT`: crop, swept and
   side part facing S, 0.75; curly and afro, bob and lob, wavy and lob, wavy and bob, the same; batch 3's long and long

@@ -33,3 +33,7 @@ hair_b2/             P1f hair batch 2, all eight styles LOCKED: swoop, wavy, lob
                      The final sheets: idle S W N E and the axe's wind-up and hit, both bodies, at 1.5x the art (later polish of
                      lob, wavy, mullet and the top knot included); the afro over curly at the game's 1x (shown at 2x); batches 1
                      and 2's 1x silhouettes; the r1, r2 and afro r4 briefs and checks, and the afro's check at the lock
+
+hair_b3/             P1f hair batch 3 round 1 (5/10): long (6) and space buns (6.5) LOCKED. Their sheets (both bodies, S W N E rows;
+                     idle, walk, run, the axe's wind-up and hit, sit; the five dyes; the checks), the batch at the game's 1x
+                     (shown at 2x), the r1 brief and their check lines. The other six went on to round 2
