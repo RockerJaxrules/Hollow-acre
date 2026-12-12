@@ -741,13 +741,41 @@ folder's old rows drawn from HEAD's file, scratchpad h6/hats2_r2.py and h6/newsb
 - Installed behind ?hd=1 (locked): the sample (cowboy, witch's hat, top hat, straw), batch 1 (beret, chef's hat, beanie, watch cap, slouch
   beanie, fur hat), batch 2's cap, trucker cap, backward cap, peaked cap and flat cap: fifteen hats.
 - With the coordinator: the newsboy round 3 (above) and its overhang question.
-- Next: the remaining 13 in batches, none begun: brimmed (bucket, boater, fedora, bowler, alpine, tricorn: the side-on hat rule, centred
-  brims crossed (reaching column 23 or less at rows 48+) or clear (behind 36.2 by 3 px); the brim shade now exists, `BROW_SHADE`, for any
-  brim front on), helmets (hard hat, miner's helmet), the head coverings (hood, sack hood, balaclava, earmuffs, deerstalker). Carry the caps'
-  night lesson (a dark crown needs a lit edge in a second colour where it sits on the hair) and the newsboy's: nothing past the brow on rows
-  34-47 side on can be crossed (the axe's and pick's heads at their leads fill columns 19-33 there).
+- With the coordinator: batch 3 round 1, the brimmed hats (below), 187 PASS, 5 FAIL (night-pale, for a ruling).
+- Next: on the verdicts, the newsboy's and batch 3's next rounds or installs; then the remaining 7: helmets (hard hat, miner's helmet), the
+  head coverings (hood, sack hood, balaclava, earmuffs, deerstalker). Carry the caps' night lesson (a dark crown needs a lit edge in a second
+  colour where it sits on the hair) and the newsboy's: nothing past the brow on rows 34-47 side on can be crossed (the axe's and pick's
+  heads at their leads fill columns 19-33 there). The hood, sack hood and balaclava cover the face and cut the beard (their openings drawn on
+  the layer). On install a batch-3 hat needs SLOT2 where its item offers no hat2 (the bucket is today's: one slot) and LOW (all six).
 - The gate is now: smoke flag off and on, test_hd, test_pl2, test_ramp2, test_hats2, test_tile2, test_outfit2, hd_index 0 errors
   (scratchpad h6/runs/gate.sh; the build scratchpad h2/bld on port 8793, `python3 build.py` there after a src change).
 - Tools: workers scratchpad h4/daemon.py and h5/daemon.py (`./run.sh name < job.py`, `rl()` reloads hats2), quick looks h4/lk.py
   (`zoomcells`, `pale_strip`), `side_scan(hid)` (defined in the h4 worker's namespace by h4/j31.py: every side-on tool frame's side_meet,
   about 7 s a hat), the side-on tool survey h4/j38.py (per head row and frame, the tool's columns).
+
+## Batch 3 round 1, the brimmed hats (Dec 12): judge/pl2_p1h_hats_b3_r1/ (local), NOT installed, sent to the coordinator
+
+bucket, boater, fedora, bowler, alpine, tricorn (hats2.py `BATCH3`; `lean_judge(BATCH3, J, old='/nonexistent', lab=('today', 'r1'))`;
+brief.txt in the folder). Shared: `brim_parts` (a brim's lit top, its near edge a step down, the binding and the dark under-line, as the
+cowboy's), `CLEAR_SIDE` gains all six, `TODAY_HATS` gains them, `ZFIX` (sprite(): a hat px over the head part, the hat's outline drawn on
+the head, takes the hat's depth; it kept the head's 50 and the paste dropped it, a 1 px hole on the bucket side on; the installed hats keep
+theirs), `CROWN_SKIP` (turned: a feather, bow or cockade is no part of the crown's middle), `CUT_REACH_OF['bucket']`.
+- Bucket (`BUCKET_F` R 18.6, droop 3.0: from behind at 19.6 or droop 3.8 the tip touched the club's end at strike N3; `BUCKET_CROWN_F/S`,
+  `BUCKET_SIDE` L 17), the brim's two stitched rings, the foot's stitched seam; low (from behind its top at 31.4).
+- Boater (`BOATER`, `BOATER_BAND`, `BOATER_SIDE_L` 15.4: the flat brim at rows ~41 sits beside the axe's and pick's heads at their leads, 17
+  and 16 left 0-1 px), the top 25.4 (covering the hoe's blade), `BOATER_LINE` (the under-line LIT, the straw highlight: the pale straw's
+  window for a dark line is empty by moonlight; with the dark line its own pick failed night-skin's boundary test, 6-12 px a frame).
+- Fedora (`FEDORA_CROWN_S`, `FEDORA_SIDE` dip 6: at 4.6 the tip came 1 px off the axe's lead W3, `FEDORA_F`, `FEDORA_BACK_TOP`, `FEDORA_BOW`,
+  `FEDORA_BIND` the ribbon's light step), first pick #342e2a / #8a7a62 (the wardrobe's #4a4038 / #1e1a18: the felt 0.070 from his skin by
+  moonlight and its dark ribbon no lit edge, night-hair 0%).
+- Bowler (`BOWLER`, `BOWLER_SIDE_L` 14.4), the binding the band's highlight, first pick #1e1c22 / #6a6070 (the wardrobe's dark band gave no lit
+  edge: night-hair 0%).
+- Alpine (`ALPINE_CROWN_F/N/S`, `ALPINE_F`, `ALPINE_SIDE`, `ALPINE_FEATHER` on the wearer's left, `ALPINE_BIND` the cord's light step), first
+  pick #2c3824 / #9a4430 (the wardrobe's green 0.052 from his skin by moonlight: green reads light; #26321e 0.096).
+- Tricorn (`TRICORN_F/N/S`, walls round a low crown, the braid in metal on the walls' top edge (the top edge's row is the outline: the braid
+  on the row under it), `TRICORN_LINE` the walls' foot line in the braid's metal, the cockade on the wearer's left), first pick #1e1c22.
+- The night measures (`night_regions`) no longer count the tool a low hat's layer paints in front at the N wind-ups as hat (L0's hatmask):
+  the boater's last unparted px at axe N2 were the painted haft.
+- check.txt: 187 PASS, 5 FAIL: night-pale on the bucket (65 px in 13 of 16 frames), fedora (60 in 8), bowler (5 in 1), alpine (47 in 4),
+  tricorn (161 in 16), put to the coordinator (the knits' and caps' NOTE?). The tricorn's: the felt's deep step at the walls' foot parted
+  nothing in the pale dye (237), its light step cut it to 41 but broke night-hair in its own black; the metal passes night-hair (161).
