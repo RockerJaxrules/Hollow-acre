@@ -249,8 +249,9 @@ def pack(n, a, FW, FH, rows, row0, write=True, cols=None):
 
 
 # ---- the player sheet v2 (PIPELINE.md §10)
-UNSEEN = {'N': ('beard_', 'glasses_', 'acc_clothmask'), '*': ('acc_choker', 'acc_necklace')}   # facing -> layers that may leave a frame empty there: from behind the head hides a beard (P1f; only a full
-# beard's sides could show past the jaw, and the raised shoulders and the hands hide even those in some frames)
+UNSEEN = {'N': ('beard_', 'glasses_', 'acc_clothmask'), 'W': ('glasses_monocle',), 'E': ('acc_flower',), '*': ('acc_choker', 'acc_necklace')}   # facing -> layers that may leave a frame empty there: from behind the head hides a beard (P1f; only a full
+# beard's sides could show past the jaw, and the raised shoulders and the hands hide even those in some frames; side on the monocle, on the right eye,
+# shows only facing E, and the flower, over the left ear, only facing W)
 # (P1g batch 6) from behind the head hides a face piece with no strap (most glasses, the cloth mask); '*', any facing: the small neck pieces, which
 # the bowed head, the hands at the face or the swinging near arm (side on, the chain on the chest's front) hide wholly in some frames; clothes2's
 # cloth-fit and acc2's anchor check prove every frame is the rig's own cut

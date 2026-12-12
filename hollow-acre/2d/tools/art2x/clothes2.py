@@ -48,7 +48,7 @@ MATS = {'c2_shoe': 'shoes', 'c2_shoe2': 'shoes2', 'c2_shoeg': 'shoes', 'c2_shoel
         'c2_topg': 'top_phase0', 'c2_top2g': 'top2', 'c2_topl1': 'top_phase0', 'c2_out': 'extra', 'c2_out2': 'outer2', 'c2_outd': 'extra', 'c2_out2d': 'outer2', 'c2_outl': 'extra',
         'c2_outl1': 'extra', 'c2_out2l': 'outer2', 'c2_outm': 'extra', 'c2_outb': 'extra', 'c2_outr': 'extra', 'c2_outg': 'extra',
         'c2_accl': 'acc', 'c2_accd': 'acc', 'c2_acc2l': 'acc2', 'c2_acc2d': 'acc2', 'c2_gem': 'gem', 'c2_gemg': 'gem', 'c2_metg': 'metal',
-        'c2_accg': 'acc', 'c2_accb': 'acc'}   # (batch 6: the neck and back pieces)
+        'c2_accg': 'acc', 'c2_accb': 'acc', 'c2_acc2g': 'acc2'}   # (batch 6: the neck and back pieces; c2_acc2g a strap's lit edge, the lock)
 SKIN_SLOTS = ('skin', 'hand', 'wrist', 'knee', 'shin', 'ankle')
 _SET = []
 def setup():
@@ -125,7 +125,7 @@ def setup():
     for m_ in ('c2_outl', 'c2_out2l'): CAP[m_] = 4; X2.FLOOR[m_] = 4; X2.MINCL[m_] = 2
     X2.FLOOR['c2_outm'] = 2; CAP['c2_outb'] = 3; X2.FLOOR['c2_outb'] = 3; X2.MINCL['c2_outr'] = 2; X2.FLOOR['c2_outr'] = 1
     # (batch 6) the neck and back pieces' held lines: a chain, a strap's lit edge, a gem and its glint, a buckle's glint (one px a row, never melted)
-    for m_, st_ in (('c2_accl', 4), ('c2_accd', 1), ('c2_acc2l', 4), ('c2_acc2d', 1), ('c2_gem', 3), ('c2_gemg', 5), ('c2_metg', 5), ('c2_accg', 5), ('c2_accb', 3)): CAP[m_] = st_; X2.FLOOR[m_] = st_; X2.MINCL[m_] = 1
+    for m_, st_ in (('c2_accl', 4), ('c2_accd', 1), ('c2_acc2l', 4), ('c2_acc2d', 1), ('c2_gem', 3), ('c2_gemg', 5), ('c2_metg', 5), ('c2_accg', 5), ('c2_accb', 3), ('c2_acc2g', 5)): CAP[m_] = st_; X2.FLOOR[m_] = st_; X2.MINCL[m_] = 1
     # (round 1's fixes: c2_accg, the choker's satin sheen, its acc highlight held; c2_accb its band held at the base step)
     S.OUTLINE_COLS.update(X2.hx(RAMPS[m][0]) for m in MATS)
     S.BODY_OCC = tuple(S.BODY_OCC) + ('neckband', 'necktri', 'necklace', 'pendant', 'bagstrap', 'bag', 'pack', 'packstrap', 'sash', 'apron', 'skirt', 'hood', 'scarf_wrap', 'scarf_knot', 'scarf_front', 'scarf_back', 'scarf_end', 'scarf_over', 'shawl_cap', 'shawl_fringe', 'boot', 'shirt_collar', 'trouser_hem', 'neck_roll', 'tank_skin', 'trouser_patch', 'sock')   # (this process:
@@ -2950,10 +2950,44 @@ def bag_strap(F, p0, p1, w=1.2, z=43.0, name='bagstrap'):
     """a strap from p0 to p1 over the body (acc2, lit along its upper edge, read off the whole strap before anything cuts it), outside the
     body cut away; pieces under 3 px as it shows dropped"""
     tor = part(F, 'torso')[0]; body = tor.mask | parts_mask(F, lambda n: n == 'bust')
-    s = cap_mask(p0, p1, w); lit = s & ~shift(s, 0, 1)
+    s = cap_mask(p0, p1, w)
+    lit = (s & shift(s, 0, 1) & ~shift(s, 0, 2)) | (s & shift(s, 1, 0) & ~shift(s, 2, 0))   # (the lock) the lit line one px INSIDE its top-left
+    # edge: the edge itself is the outline the renderer draws against the shirt (LESSONS shoes r1), which ate round 1's lit row
     m = pieces_ge(s & body & ~front_of(F, z), 3)
     if m.sum() < 4: return None
-    return F.add(name, m, mat_split([(lit & m, 'c2_acc2l')], 'c2_acc2'), n_ell(*p0, 6, 6, 0.4), z, contour=2)
+    return F.add(name, m, mat_split([(lit & m, STRAP_LIT)], 'c2_acc2'), n_ell(*p0, 6, 6, 0.4), z, contour=2)
+
+STRAP_LIT = 'c2_accg'   # (the lock: the straps vanished into a dark tee by moonlight) a strap's lit edge in the BAG's colour's highlight, held
+# (the strap's own dark acc2 tops out at 0.17-0.19 by moonlight, under the tee's 0.14 + 0.08; the bag's highlight reads 0.24)
+STRAP_PIECES = ('satchel', 'backpack')
+STRAP_FRAMES = (('idle', 0), ('walk', 2), ('axe', 2), ('sit', 0))
+def strap_night(gid, body, cols=None, layer=None):
+    """(the lock) a strap against the top it lies on, on the night plate: the strap's pixels (its acc2 keys: the fill, the deep, the lit edge)
+    within 3 px of the top's against the top's within 3 px of the strap (medians); a frame passes 0.08 apart, or with a lit edge (a strap px
+    0.08+ from both) within 1 px of 60%+ of the strap's contact with the top (its px 4-beside a top px). Facing S, W and E (from behind the pack
+    covers the straps). Returns [(frame, gap, share)]"""
+    out = []; K = np.ones((3, 3), bool); K4 = np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], bool)
+    import hd_index as HI
+    sk2 = keys_of('acc2') | {tuple(int(v) for v in HI.ramp2(pl2x.SLOT['acc'], HI.kind2('acc'))[5])}; ol = outline_keys(('acc2',))   # (the strap: its acc2 keys
+    # and its lit edge, the acc highlight, which no other part of these two pieces uses)
+    for c, i in STRAP_FRAMES:
+        for fac in ('S', 'W', 'E'):
+            ls = look_layers([gid] + LOOKS[gid][body], body, c, fac, i)
+            P = comp(*[l for _, l in ls]); nl = lum(night(P))
+            L = dict(ls)[gid] if gid in dict(ls) else None
+            raw = (layer or layer_of)(gid, body, c, fac, i)
+            st = in_set(raw, sk2) & (raw[..., 3] > 0)
+            tops = [l for g_, l in ls if g_ in GARMENTS and GARMENTS[g_]['slot'] == 'top']
+            if not tops or st.sum() < 4: continue
+            tp = (tops[0][..., 3] > 0) & ~(raw[..., 3] > 0)
+            fill = st & ~in_set(raw, ol)
+            g = fill & ndi.binary_dilation(tp, K, iterations=3); r = tp & ndi.binary_dilation(st, K, iterations=3)
+            if g.sum() < 4 or r.sum() < 4: continue
+            fm, tm = float(np.median(nl[g])), float(np.median(nl[r]))
+            contact = st & ndi.binary_dilation(tp, K4); edge = st & (np.abs(nl - fm) >= 0.08) & (np.abs(nl - tm) >= 0.08)
+            share = float((contact & ndi.binary_dilation(edge, K)).sum() / max(1, contact.sum()))
+            out.append((f'{c} {fac}{i}', abs(fm - tm), share))
+    return out
 
 def bag_box(F, x0, y0, w, h, z, name='bag'):
     """a satchel's body: a rounded box (acc), its flap over the top third lit along its top edge and a deep line under it, a buckle (metal).
@@ -2978,12 +3012,14 @@ def satchel_dress(F):
         near = F.fac == 'E'   # facing E the right side (the bag's) faces the camera
         if F.fac == 'W':   # (round 2, the critic's 5.5: the strap must show side on) the strap crosses the NEAR (left) shoulder: up the chest's
             # front from the far hip, OVER the top of the shoulder (over the arm's top, so it reads as lying on the shoulder), and down the back
-            bag_strap(F, F.T(48.6, 74.6), F.T(40.8, 87.4), w=1.3, z=43.0)
-            shoulder_strap(F, [F.T(44.8, 76.6), F.T(48.4, 74.0), F.T(52.2, 75.6)], w=1.3)
-            bag_strap(F, F.T(52.2, 75.6), F.T(54.6, 85.0), w=1.3, z=43.0, name='bagstrap')
+            # (the lock: at 1x it was a short dark tick) a 3 px strap with a lit edge, the whole way: down the chest's front to the waist's
+            # front, over the shoulder's top, and down the back to the waist
+            bag_strap(F, F.T(48.8, 74.2), F.T(40.4, 88.8), w=1.6, z=43.0)
+            shoulder_strap(F, [F.T(44.4, 77.0), F.T(48.6, 73.6), F.T(52.8, 75.4)], w=1.6)
+            bag_strap(F, F.T(52.6, 75.4), F.T(55.4, 89.0), w=1.6, z=43.0, name='bagstrap')
         else:   # facing E the bag's side: the strap leaves the bag's top front and back and runs up the chest and the back to the far shoulder
-            bag_strap(F, F.T(46.2, 75.2), F.T(43.6, 92.6), w=1.3, z=43.0)
-            bag_strap(F, F.T(52.8, 75.6), F.T(50.6, 92.6), w=1.3, z=43.0, name='bagstrap')
+            bag_strap(F, F.T(46.2, 75.2), F.T(43.6, 92.6), w=1.6, z=43.0)
+            bag_strap(F, F.T(52.8, 75.6), F.T(50.6, 92.6), w=1.6, z=43.0, name='bagstrap')
         if near: x_ = F.T(42.6, 93.0)[0]; bag_box(F, x_ if not F.mir else x_ - 7.6, 93.0 + F.dy, 7.6, 7.0, 44.6)   # (over the hip's front, under the near arm)
 
 def shoulder_strap(F, pts, w=1.3, z=46.4, name='bagstrap'):
@@ -2991,7 +3027,7 @@ def shoulder_strap(F, pts, w=1.3, z=46.4, name='bagstrap'):
     drawn over the arm there (z over arm_near's 46), lit along its upper edge, pieces under 3 px dropped"""
     s = np.zeros((H, W), bool)
     for a, b in zip(pts, pts[1:]): s |= cap_mask(a, b, w)
-    lit = s & ~shift(s, 0, 1)
+    lit = (s & shift(s, 0, 1) & ~shift(s, 0, 2)) | (s & shift(s, 1, 0) & ~shift(s, 2, 0))
     sj = F.T(*F.rig['J']['sho_n']); ej = F.T(*F.rig['J']['elb_n'])
     hang = (ej[1] - sj[1]) > 0.8 * math.hypot(ej[0] - sj[0], ej[1] - sj[1])   # (the upper arm within about 37 degrees of hanging straight)
     arm = parts_mask(F, lambda n: n == 'arm_near') & (np.hypot(PX - sj[0], PY - sj[1]) < 5.0)
@@ -3001,7 +3037,7 @@ def shoulder_strap(F, pts, w=1.3, z=46.4, name='bagstrap'):
     body = part(F, 'torso')[0].mask | parts_mask(F, lambda n: n == 'bust') | arm
     m = pieces_ge(s & body & ~front_of(F, z), 3)
     if m.sum() < 4: return None
-    return F.add(name, m, mat_split([(lit & m, 'c2_acc2l')], 'c2_acc2'), n_ell(*pts[1], 6, 6, 0.4), z, contour=2)
+    return F.add(name, m, mat_split([(lit & m, STRAP_LIT)], 'c2_acc2'), n_ell(*pts[1], 6, 6, 0.4), z, contour=2)
 
 PACK_Z = 44.9   # (round 1's fixes) from behind the pack lies over the back under the arms (45): an arm reaching round the back (the can facing N)
 # passes over it; at 46.5 it covered that arm, which then came out of it (the arm check)
@@ -3021,11 +3057,13 @@ def backpack_dress(F):
         else:   # from behind: the pack over the back, a top flap (acc2) and a front pocket, buckles
             m0 = poly_mask([(cx - 8.0, 77.0 + cdy), (cx + 8.0, 77.0 + cdy), (cx + 9.0, 79.0 + cdy), (lx + 9.0, 94.0 + dy), (lx + 7.6, 96.0 + dy), (lx - 7.6, 96.0 + dy), (lx - 9.0, 94.0 + dy), (cx - 9.0, 79.0 + cdy)])
             flap = m0 & (PY < 82.6 + cdy); pk = poly_mask([(lx - 5.4, 87.0 + dy), (lx + 5.4, 87.0 + dy), (lx + 5.4, 94.0 + dy), (lx - 5.4, 94.0 + dy)]) & m0
-            bk = np.zeros((H, W), bool)
-            for sg in (-1, 1): bk[int(82.6 + cdy):int(84.6 + cdy), int(round(cx + sg * 3.0))] = True
+            bk = np.zeros((H, W), bool)   # (the lock: two matching pale buckles on the flap read as eyes on a dark square by moonlight) the buckles
+            # sit LOW, on the straps' ends at the pack's two bottom corners, outside the pocket
+            BKX = (lx - 6.6, lx + 6.6)
+            for bx_ in BKX: bk[int(91.4 + dy):int(93.4 + dy), int(round(bx_))] = True
             m = no_sliver(m0 & ~front_of(F, PACK_Z) & ~tool_behind(F, PACK_Z), 6)
-            for sg in (-1, 1):   # (each buckle whole or not at all)
-                b1 = bk & (np.abs(PX - (cx + sg * 3.0)) < 1.0)
+            for bx_ in BKX:   # (each buckle whole or not at all)
+                b1 = bk & (np.abs(PX - round(bx_)) < 1.0)
                 if (b1 & m).sum() < 2: bk &= ~b1
             if m.sum() >= 20:
                 F.add('pack', m, mat_split([(flap & m, 'c2_acc2'), (lit_top(m0) & flap & m, 'c2_acc2l'), (pk & ~shift(pk, 0, 1) & m, 'c2_accl'), (pk & ~shift(pk, 0, -1) & m, 'c2_accd'), (bk & m, 'c2_met')], 'c2_acc'),   # (a later rule wins: the flap's lit edge after the flap)
@@ -3039,7 +3077,11 @@ def backpack_dress(F):
         if m.sum() >= 10:
             fl = m & (F.PYl < 81.0 + F.dy)
             F.add('pack', m, mat_split([(lit & m, 'c2_accl'), (fl, 'c2_acc2'), (lit & fl, 'c2_acc2l')], 'c2_acc'), n_ell(*F.T(55.0, 84.0), 5, 10, 0.6), 30.0, contour=2)   # (the lit edge in each colour)
-        bag_strap(F, F.T(49.6, 74.2), F.T(46.0, 88.0), w=1.1, z=43.0, name='packstrap')
+        # (the lock: 3 px, so its lit line sits inside it; under the hanging arm it hid, so it runs down the chest's FRONT, in front of the arm,
+        # and crosses the shoulder's top over the arm as the satchel's does)
+        bag_strap(F, F.T(49.2, 74.2), F.T(44.0, 79.4), w=1.55, z=43.0, name='packstrap')
+        bag_strap(F, F.T(44.0, 79.4), F.T(44.8, 89.0), w=1.55, z=43.0, name='packstrap')
+        shoulder_strap(F, [F.T(46.6, 76.0), F.T(49.4, 73.6), F.T(52.6, 75.8)], w=1.55, name='packstrap')
 
 GARMENTS.update({
     'bandana': dict(slot='neck', label='Bandana', outfit=scarf_outfit, dress=bandana_dress, noskin=True, keys=('acc',)),
@@ -4694,6 +4736,10 @@ def night_measure(piece, pieces, body, c='idle', fac='S', i=0, cols=None, plant_
     plant_skin: a number of skin pixels to keep (the can-fail: a frame made to show under SKIN_LOW)"""
     a, kd, sp = regions(piece, pieces, body, c, fac, i, cols); nl = lum(night(a))
     G = (kd == 3) & (sp > 0); SK = (kd == 1) & (sp > 0); HR = (kd == 2)
+    if piece in STRAP_PIECES:   # (batch 6 lock, a DECISION for the coordinator) a strap's 1 px lit line (the bag's highlight, held) is left out of
+        # the area median like a glint: a 3 px strap is outline, lit line, outline, so in a frame showing only straps (the satchel facing W) its
+        # lit line WAS the piece's median and sat on the skin's value. The strap's own night line is night-strap's; such a frame reads as a trim
+        G &= ~in_set(layer_of(piece, body, c, fac, i), {tuple(int(v) for v in HI.ramp2(pl2x.SLOT['acc'], HI.kind2('acc'))[5])})
     if plant_skin is not None:
         ys, xs = np.nonzero(SK); SK = np.zeros_like(SK); SK[ys[:plant_skin], xs[:plant_skin]] = True
     HR &= ~in_set(a, outline_keys(('hair',)) | {(0, 0, 0)})
@@ -5075,6 +5121,13 @@ def report(gids=SAMPLE, hats=SAMPLE_HATS):
         if 'touch_hair' in w:
             L.append(f'NOTE night-hair {gid}: at the hair contact {w["touch_hair"]:.3f} apart; its lit edge (0.08+ from both the hair and the piece) runs along at '
                      f'least {w.get("lit_hair", 1.0):.0%} of the contact in every frame where the contact is under 0.08 (want {LIT_SHARE:.0%}; the others pass by value)')
+        if gid in STRAP_PIECES:   # (batch 6 lock) the straps against the top they lie on
+            r_ = []
+            for b_ in BODIES: r_ += [(b_,) + x for x in strap_night(gid, b_)]
+            bs_ = [f'{b_} {f_} {g_:.3f} lit {s_:.0%}' for b_, f_, g_, s_ in r_ if g_ < NIGHT_GAP and s_ < LIT_SHARE]
+            L.append(f'{P(r_ and not bs_)} night-strap {gid}: its straps against the top under them ({LOOKS[gid]["f"][0]}), {len(r_)} frames (idle, walk 2, axe 2, sit; S W E; '
+                     f'both bodies): {NIGHT_GAP} apart, or a lit edge (0.08+ from both) along {LIT_SHARE:.0%}+ of the contact; worst gap {min([x[2] for x in r_], default=0):.3f}, '
+                     f'lowest lit share where under {NIGHT_GAP} {min([x[3] for x in r_ if x[2] < NIGHT_GAP], default=1):.0%}' + J(bs_))
     tops_ = [g for g in gids if g in GARMENTS and GARMENTS[g]['slot'] in ('top', 'outer')]
     if tops_:
         head(f'pale and white dyes at night on the palest skin ({PALE_SKIN}): each top dyed {", ".join(PALE_DYES)}, both bodies (the coordinator\'s '
@@ -5373,6 +5426,51 @@ def torso_origins():
             out[b][c] = v
     return out, ox
 
+def bone_table():
+    """(batch 7 round 2, the critic's blocking fault: every part used the one torso anchor) {body: {clip: [33 ints per frame]}}, each v2 frame's
+    limbs and torso, every value doubled (half-pixel steps): for each arm (front views the screen's left then right, side on the near then the
+    far) its shoulder, elbow and wrist (x, y) and whether the rig draws it over the torso (1) or under it (0); the same for each leg (hip,
+    knee, ankle); the torso's box (x0, y0, x1, y1, as the torso part's mask bounds); the bust's lowest row (her; -1 him). src/clothes2.js
+    lays each pattern tile per part from it: the torso from the torso's origin, each sleeve from its shoulder along the arm, each trouser leg
+    from its hip along the leg"""
+    out = {}
+    for b in BODIES:
+        out[b] = {}
+        for c in pl2x.DRAWN:
+            if c == 'strike': S.WEAPON[0] = 'club'
+            v = []
+            for fac in FACINGS:
+                for i in range(pl2x.CLIPS[c]['n']):
+                    F = S.build(b, fac, (c, i), 'base_' + b, None); J = F.rig['J']; tor = part(F, 'torso')[0]
+                    P = lambda k: (F.T(*J[k][:2]) if F.side else (float(J[k][0]), float(J[k][1])))
+                    def zfront(names, ref):   # the part among `names` nearest to the joint ref: drawn over the torso?
+                        best = None
+                        for p in F.parts:
+                            if p.name in names and p.mask.any():
+                                ys, xs = np.nonzero(p.mask); d = abs(xs.mean() - ref[0]) + abs(ys.mean() - ref[1]) * 0.2
+                                if best is None or d < best[0]: best = (d, p.z)
+                        return 1 if best and best[1] > tor.z else 0
+                    sides = (('n', 'arm_near', 'leg_near'), ('f', 'arm_far', 'leg_far')) if F.side else (('L', 'arm', 'leg'), ('R', 'arm', 'leg'))
+                    row = []
+                    for sd, an, ln in sides:
+                        sh, el, wr = P('sho_' + sd), P('elb_' + sd), P('wri_' + sd)
+                        row += [sh[0], sh[1], el[0], el[1], wr[0], wr[1]]; row.append(zfront((an,), el) * 0.5)
+                    for sd, an, ln in sides:
+                        hp, kn, ak = P('hip_' + sd), P('knee_' + sd), P('ank_' + sd)
+                        row += [hp[0], hp[1], kn[0], kn[1], ak[0], ak[1]]; row.append(zfront((ln,), kn) * 0.5)
+                    ys, xs = np.nonzero(tor.mask); row += [xs.min(), ys.min(), xs.max(), ys.max()]
+                    bu = parts_mask(F, lambda n: n == 'bust'); row.append(np.nonzero(bu)[0].max() if bu.any() else -0.5)
+                    v += [int(round(float(x) * 2)) for x in row]
+            out[b][c] = v
+    return out
+
+def write_bones_js(path=None):
+    """the bone table into src/clothes2.js between its /*BONES*/ markers"""
+    path = path or JS_TORSO; js = open(path).read()
+    i0, i1 = js.index('/*BONES*/'), js.index('/*/BONES*/')
+    blob = json.dumps(bone_table(), separators=(',', ':'))
+    open(path, 'w').write(js[:i0 + len('/*BONES*/')] + blob + js[i1:]); return len(blob)
+
 def write_torso_js(path=None):
     """the table into src/clothes2.js between its /*TORSO*/ markers"""
     path = path or JS_TORSO; o, ox = torso_origins(); js = open(path).read()
@@ -5384,6 +5482,8 @@ if __name__ == '__main__':
     cmd = sys.argv[1] if len(sys.argv) > 1 else 'preview'
     if cmd == 'torso':
         setup(); print('torso table', write_torso_js(), 'chars')
+    if cmd == 'bones':
+        setup(); print('bone table', write_bones_js(), 'chars')
     if cmd == 'report':
         setup(); lines = report(); txt = '\n'.join(lines) + '\n'; print(txt)
         os.makedirs(JUDGE, exist_ok=True); open(os.path.join(JUDGE, 'check.txt'), 'w').write(txt)

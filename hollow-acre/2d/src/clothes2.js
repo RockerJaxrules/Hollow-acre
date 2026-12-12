@@ -74,8 +74,14 @@
   // today's colours as their first picks (the coordinator's ruling); the bandana a deep oxblood and the choker a wine velvet with a gold
   // gem, each chosen on the night plate. The art glasses, the flower crown and the cloth mask keep the wardrobe's own defs
   const ACC_DEF={round:{frame:'#403a46',lens:'#c4d4e0'},square:{frame:'#403a46',lens:'#c4d4e0'},shades:{frame:'#221e26',lens:'#141016'},
-    earrings:{ear:'#e6be46'},bandana:{neck:'#5e221e'},necklace:{neck:'#c8a84a',gem:'#5ab0c8'},choker:{neck:'#7a2a44',gem:'#e0b84a'},bow:{headacc:'#c83a5a'}};
+    earrings:{ear:'#e6be46'},bandana:{neck:'#5e221e'},necklace:{neck:'#c8a84a',gem:'#5ab0c8'},choker:{neck:'#7a2a44',gem:'#e0b84a'},bow:{headacc:'#c83a5a'},
+    // batch 6 round 2 (locked): the legacy monocle today's fixed colours; the porcelain a cooler white with deeper lips (the warm cream read as
+    // pale skin); the backpack a rust canvas (the olive merged with the green tee). The rest keep the wardrobe's defs
+    monocle:{metal:'#d6b052',lens:'#c8d6e2'}};
   if(typeof WD!=='undefined'&&WD.cats)for(const c of ['glasses','neck','ear','headacc'])for(const e of (WD.cats[c]||[]))if(e&&ACC_DEF[e.id])e.def=Object.assign({},e.def,ACC_DEF[e.id]);
+  // the art's own accessories (wardrobe_acc378.js) take theirs on the art entries, in the art's slot names, before wdArt registers them
+  const ART_ACC_DEF={porcelain:{acc:'#d6dad8',acc2:'#7a2a32'},backpack:{acc:'#7a3a22'}};
+  for(const r of A)if(r&&r.cat==='acc'&&ART_ACC_DEF[r.id])r.def=Object.assign({},r.def,ART_ACC_DEF[r.id]);
   if(typeof wdArt==='function')wdArt();
   // the maker: the Top grid leaves the cleavage option out; a neckline row under it toggles it while a low-cut top is worn
   if(typeof WDU_TABS!=='undefined'){const T=WDU_TABS.find(t=>t[0]==='tops');

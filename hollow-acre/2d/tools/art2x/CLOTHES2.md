@@ -1,6 +1,6 @@
 # P1 clothes and accessories on player sheet v2 (CLOTHES2: pipeline notes, until merged into PIPELINE.md §10)
 
-Status, Dec 12 (latest): batch 6 round 2 is built and sent (see "Batch 6 round 2"); batch 7 round 2 (patterns) and batch 8 are next.
+Status, Dec 12 (latest): batch 6 is LOCKED and installed (see "Batch 6 LOCKED"); batch 7 round 2 (patterns) and batch 8 are next.
 Earlier, Dec 7: round 2 (s1) is built: judge/pl2_p1g_clothes_s1/ (local), 141 checks, all PASS; see "Round 2 (s1)" at the end.
 Earlier, Dec 6 (late): the STYLE SAMPLE (s0) was built and sent to the critic: `clothes2.py`, the judge folder
 judge/pl2_p1g_clothes_s0/ (local). Its layers are staged in judge/_c2run/layers (local), NOT installed in spr/hd until the sample
@@ -1416,6 +1416,35 @@ kept for old beside new: judge/_a2run/cache_acc_r1j and judge/_c2run/cache_nb_r1
 - At install: acc2 `write_layers` and clothes2 `write_layers(['satchel','backpack'])` for the approved, index HEAD's plus only those;
   src/clothes2.js ACC_DEF the monocle `{metal:'#d6b052', lens:'#c8d6e2'}` (legacy), the porcelain `{headacc:...}` / the backpack
   `{back:...}` picks (check the wardrobe item's slot names), hoops underHairN.
+
+## Batch 6 LOCKED (Dec 12): all 10 of round 2 approved and installed behind ?hd=1
+
+**The critic, round 2: all 10 APPROVED** (porcelain 7; antlers, headband, monocle, flower 6.5; plague, cat-eye, hoops, satchel, backpack 6).
+Installed with the lock polish (tests only; the checks judge/pl2_p1g_acc_r2/check_lock_head.txt 65 PASS 0 FAIL, check_lock_nb.txt 59 PASS 0 FAIL):
+- *Plague beak at the reach* (the coordinator's ruling, then the critic's fix amending it): the beak turns with the head's pitch in every
+  frame (rigid on the head), and for the WHOLE reach clip side on, from its first frame, the full 12 px beak is tilted a further fixed angle
+  down, the least that keeps every px off the cell's two edge columns at the kneel (`beak_tilt`: her 28 degrees, his 34; STANDARD 7, a shape
+  changes only on a clip's first frame). New check `edge-col` (no mask px in the cell's edge columns, any frame).
+- *Antlers*: every tine and point ends 2 px wide (1 px read as a twig fork); the wearer's left antler's inner tine sits 1.5 px higher (the
+  two were exact mirrors). tool-clear still passes every tool frame.
+- *Hoops*: front and back EDGE ON, a thin vertical oval 3 px across, the dark edge on its face side and under it; side on a 1 px ring with
+  the skin through it, the dark edge along its lower arc (a full rim read as a gold disc on the cheek); a 2 px lit glint. Night 87%+ edge.
+- *Cat-eye*: the wing's point 2 px.
+- *Straps* (satchel, backpack): 3 px with a lit line ONE px inside the top-left edge (the edge itself is the outline the renderer draws
+  against the shirt, which ate round 1's lit row), in the BAG's highlight held (`STRAP_LIT` c2_accg: the strap's own dark acc2 tops out at
+  0.17-0.19 by moonlight, under the tee's 0.14 + 0.08). New check `night-strap` (`strap_night`, `STRAP_PIECES`): the straps against the
+  top under them, 0.08 apart or a lit edge along 60%+ (both pass, 0.100 / 0.098, lit 100%). The satchel facing W: the strap runs the
+  whole way, down the chest's front, over the shoulder's top, down the back. The backpack side on: down the chest's FRONT (under the
+  hanging arm it hid) and over the shoulder.
+  DECISION (for the coordinator): `night_measure` leaves a strap's 1 px lit line out of the area median, like a glint: a 3 px strap is
+  outline, lit line, outline, so in a frame showing only straps (the satchel facing W) the lit line WAS the median and sat on the skin's
+  value (0.045). With it left out the area gaps are round 2's (0.091, 0.128); the strap's own night line is night-strap's.
+- *Backpack from behind*: the buckles sit low, on the straps' ends at the pack's bottom corners (on the flap they read as eyes).
+- **Installed**: acc2 `write_layers` of the 8 head pieces and clothes2 `write_layers(['satchel','backpack'])`, 140 sheets plus packs (staged,
+  equal to a live cut); index.json HEAD's plus only those 140 entries; hd_index `UNSEEN` gains W `glasses_monocle` (the right eye shows
+  only facing E) and E `acc_flower` (the left ear only facing W). src/clothes2.js: `ACC_DEF` the monocle `{metal:'#d6b052', lens:'#c8d6e2'}`;
+  `ART_ACC_DEF` (on the art's own entries, before wdArt) porcelain `{acc:'#d6dad8', acc2:'#7a2a32'}`, backpack `{acc:'#7a3a22'}`; the rest
+  keep the wardrobe's defs. Batch 6 is complete.
 
 ## Batch 7 round 1: the patterns judged (Dec 12; judge/pl2_p1g_patterns_r1/, local)
 

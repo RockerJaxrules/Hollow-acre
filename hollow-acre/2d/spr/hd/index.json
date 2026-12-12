@@ -30993,6 +30993,1934 @@
    }
   },
   "sheets": {
+   "pl2_acc_antlers_axe_f": {
+    "body": "f",
+    "clips": [
+     "axe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "axe",
+    "layer": "acc_antlers",
+    "pack": {
+     "box": {
+      "0": [
+       25,
+       15,
+       46,
+       35,
+       0
+      ],
+      "1": [
+       39,
+       17,
+       29,
+       27,
+       35
+      ],
+      "2": [
+       25,
+       15,
+       46,
+       33,
+       62
+      ],
+      "3": [
+       28,
+       17,
+       29,
+       27,
+       95
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_antlers_axe_f.png"
+    },
+    "src": "spr/hd/pl2_acc_antlers_axe_f.png"
+   },
+   "pl2_acc_antlers_axe_m": {
+    "body": "m",
+    "clips": [
+     "axe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "axe",
+    "layer": "acc_antlers",
+    "pack": {
+     "box": {
+      "0": [
+       25,
+       15,
+       46,
+       35,
+       0
+      ],
+      "1": [
+       38,
+       17,
+       29,
+       27,
+       35
+      ],
+      "2": [
+       25,
+       15,
+       46,
+       33,
+       62
+      ],
+      "3": [
+       29,
+       17,
+       29,
+       27,
+       95
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_antlers_axe_m.png"
+    },
+    "src": "spr/hd/pl2_acc_antlers_axe_m.png"
+   },
+   "pl2_acc_antlers_can_f": {
+    "body": "f",
+    "clips": [
+     "can"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "can",
+    "layer": "acc_antlers",
+    "pack": {
+     "box": {
+      "0": [
+       23,
+       16,
+       48,
+       28,
+       0
+      ],
+      "1": [
+       38,
+       18,
+       22,
+       24,
+       28
+      ],
+      "2": [
+       25,
+       16,
+       48,
+       27,
+       52
+      ],
+      "3": [
+       36,
+       18,
+       22,
+       24,
+       79
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_antlers_can_f.png"
+    },
+    "src": "spr/hd/pl2_acc_antlers_can_f.png"
+   },
+   "pl2_acc_antlers_can_m": {
+    "body": "m",
+    "clips": [
+     "can"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "can",
+    "layer": "acc_antlers",
+    "pack": {
+     "box": {
+      "0": [
+       23,
+       16,
+       48,
+       28,
+       0
+      ],
+      "1": [
+       37,
+       18,
+       22,
+       24,
+       28
+      ],
+      "2": [
+       25,
+       16,
+       48,
+       27,
+       52
+      ],
+      "3": [
+       37,
+       18,
+       22,
+       24,
+       79
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_antlers_can_m.png"
+    },
+    "src": "spr/hd/pl2_acc_antlers_can_m.png"
+   },
+   "pl2_acc_antlers_f": {
+    "body": "f",
+    "clips": [
+     "idle",
+     "walk",
+     "run",
+     "reach",
+     "hurt",
+     "sit",
+     "spellcast"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "move",
+    "layer": "acc_antlers",
+    "pack": {
+     "box": {
+      "0": [
+       25,
+       15,
+       46,
+       27,
+       0
+      ],
+      "1": [
+       47,
+       17,
+       14,
+       23,
+       27
+      ],
+      "10": [
+       24,
+       16,
+       48,
+       29,
+       262
+      ],
+      "11": [
+       41,
+       18,
+       14,
+       25,
+       291
+      ],
+      "12": [
+       25,
+       17,
+       46,
+       48,
+       316
+      ],
+      "13": [
+       17,
+       19,
+       41,
+       43,
+       364
+      ],
+      "14": [
+       25,
+       17,
+       46,
+       43,
+       407
+      ],
+      "15": [
+       38,
+       19,
+       42,
+       43,
+       450
+      ],
+      "16": [
+       25,
+       15,
+       46,
+       39,
+       493
+      ],
+      "17": [
+       43,
+       17,
+       22,
+       29,
+       532
+      ],
+      "18": [
+       25,
+       15,
+       46,
+       39,
+       561
+      ],
+      "19": [
+       31,
+       17,
+       22,
+       29,
+       600
+      ],
+      "2": [
+       25,
+       15,
+       46,
+       27,
+       50
+      ],
+      "20": [
+       25,
+       23,
+       46,
+       27,
+       629
+      ],
+      "21": [
+       47,
+       25,
+       14,
+       23,
+       656
+      ],
+      "22": [
+       25,
+       23,
+       46,
+       27,
+       679
+      ],
+      "23": [
+       35,
+       25,
+       14,
+       23,
+       706
+      ],
+      "24": [
+       22,
+       15,
+       49,
+       31,
+       729
+      ],
+      "25": [
+       41,
+       17,
+       21,
+       26,
+       760
+      ],
+      "26": [
+       25,
+       15,
+       49,
+       30,
+       786
+      ],
+      "27": [
+       34,
+       17,
+       21,
+       26,
+       816
+      ],
+      "3": [
+       35,
+       17,
+       14,
+       23,
+       77
+      ],
+      "4": [
+       24,
+       15,
+       48,
+       29,
+       100
+      ],
+      "5": [
+       47,
+       17,
+       14,
+       25,
+       129
+      ],
+      "6": [
+       24,
+       15,
+       48,
+       29,
+       154
+      ],
+      "7": [
+       35,
+       17,
+       14,
+       25,
+       183
+      ],
+      "8": [
+       24,
+       16,
+       48,
+       29,
+       208
+      ],
+      "9": [
+       41,
+       18,
+       14,
+       25,
+       237
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_antlers_f.png"
+    },
+    "src": "spr/hd/pl2_acc_antlers_f.png"
+   },
+   "pl2_acc_antlers_hoe_f": {
+    "body": "f",
+    "clips": [
+     "hoe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "hoe",
+    "layer": "acc_antlers",
+    "pack": {
+     "box": {
+      "0": [
+       25,
+       15,
+       46,
+       35,
+       0
+      ],
+      "1": [
+       35,
+       17,
+       28,
+       30,
+       35
+      ],
+      "2": [
+       21,
+       15,
+       54,
+       38,
+       65
+      ],
+      "3": [
+       33,
+       17,
+       28,
+       30,
+       103
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_antlers_hoe_f.png"
+    },
+    "src": "spr/hd/pl2_acc_antlers_hoe_f.png"
+   },
+   "pl2_acc_antlers_hoe_m": {
+    "body": "m",
+    "clips": [
+     "hoe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "hoe",
+    "layer": "acc_antlers",
+    "pack": {
+     "box": {
+      "0": [
+       25,
+       15,
+       46,
+       35,
+       0
+      ],
+      "1": [
+       35,
+       17,
+       28,
+       30,
+       35
+      ],
+      "2": [
+       21,
+       15,
+       54,
+       38,
+       65
+      ],
+      "3": [
+       33,
+       17,
+       28,
+       30,
+       103
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_antlers_hoe_m.png"
+    },
+    "src": "spr/hd/pl2_acc_antlers_hoe_m.png"
+   },
+   "pl2_acc_antlers_m": {
+    "body": "m",
+    "clips": [
+     "idle",
+     "walk",
+     "run",
+     "reach",
+     "hurt",
+     "sit",
+     "spellcast"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "move",
+    "layer": "acc_antlers",
+    "pack": {
+     "box": {
+      "0": [
+       25,
+       15,
+       46,
+       27,
+       0
+      ],
+      "1": [
+       46,
+       17,
+       14,
+       23,
+       27
+      ],
+      "10": [
+       24,
+       16,
+       48,
+       29,
+       262
+      ],
+      "11": [
+       41,
+       18,
+       14,
+       25,
+       291
+      ],
+      "12": [
+       25,
+       17,
+       46,
+       48,
+       316
+      ],
+      "13": [
+       17,
+       19,
+       41,
+       43,
+       364
+      ],
+      "14": [
+       25,
+       17,
+       46,
+       43,
+       407
+      ],
+      "15": [
+       38,
+       19,
+       42,
+       43,
+       450
+      ],
+      "16": [
+       25,
+       15,
+       46,
+       39,
+       493
+      ],
+      "17": [
+       43,
+       17,
+       21,
+       29,
+       532
+      ],
+      "18": [
+       25,
+       15,
+       46,
+       39,
+       561
+      ],
+      "19": [
+       32,
+       17,
+       21,
+       29,
+       600
+      ],
+      "2": [
+       25,
+       15,
+       46,
+       27,
+       50
+      ],
+      "20": [
+       25,
+       23,
+       46,
+       27,
+       629
+      ],
+      "21": [
+       46,
+       25,
+       14,
+       23,
+       656
+      ],
+      "22": [
+       25,
+       23,
+       46,
+       27,
+       679
+      ],
+      "23": [
+       36,
+       25,
+       14,
+       23,
+       706
+      ],
+      "24": [
+       22,
+       15,
+       49,
+       31,
+       729
+      ],
+      "25": [
+       41,
+       17,
+       21,
+       26,
+       760
+      ],
+      "26": [
+       25,
+       15,
+       49,
+       30,
+       786
+      ],
+      "27": [
+       34,
+       17,
+       21,
+       26,
+       816
+      ],
+      "3": [
+       36,
+       17,
+       14,
+       23,
+       77
+      ],
+      "4": [
+       24,
+       15,
+       48,
+       29,
+       100
+      ],
+      "5": [
+       46,
+       17,
+       14,
+       25,
+       129
+      ],
+      "6": [
+       24,
+       15,
+       48,
+       29,
+       154
+      ],
+      "7": [
+       36,
+       17,
+       14,
+       25,
+       183
+      ],
+      "8": [
+       24,
+       16,
+       48,
+       29,
+       208
+      ],
+      "9": [
+       41,
+       18,
+       14,
+       25,
+       237
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_antlers_m.png"
+    },
+    "src": "spr/hd/pl2_acc_antlers_m.png"
+   },
+   "pl2_acc_antlers_pick_f": {
+    "body": "f",
+    "clips": [
+     "pick"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "pick",
+    "layer": "acc_antlers",
+    "pack": {
+     "box": {
+      "0": [
+       25,
+       15,
+       46,
+       35,
+       0
+      ],
+      "1": [
+       39,
+       17,
+       29,
+       27,
+       35
+      ],
+      "2": [
+       25,
+       15,
+       46,
+       34,
+       62
+      ],
+      "3": [
+       28,
+       17,
+       29,
+       27,
+       96
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_antlers_pick_f.png"
+    },
+    "src": "spr/hd/pl2_acc_antlers_pick_f.png"
+   },
+   "pl2_acc_antlers_pick_m": {
+    "body": "m",
+    "clips": [
+     "pick"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "pick",
+    "layer": "acc_antlers",
+    "pack": {
+     "box": {
+      "0": [
+       25,
+       15,
+       46,
+       35,
+       0
+      ],
+      "1": [
+       38,
+       17,
+       29,
+       27,
+       35
+      ],
+      "2": [
+       25,
+       15,
+       46,
+       34,
+       62
+      ],
+      "3": [
+       29,
+       17,
+       29,
+       27,
+       96
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_antlers_pick_m.png"
+    },
+    "src": "spr/hd/pl2_acc_antlers_pick_m.png"
+   },
+   "pl2_acc_antlers_rod_f": {
+    "body": "f",
+    "clips": [
+     "rod"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "rod",
+    "layer": "acc_antlers",
+    "pack": {
+     "box": {
+      "0": [
+       22,
+       16,
+       52,
+       28,
+       0
+      ],
+      "1": [
+       41,
+       17,
+       27,
+       26,
+       28
+      ],
+      "2": [
+       22,
+       16,
+       52,
+       28,
+       54
+      ],
+      "3": [
+       28,
+       17,
+       27,
+       26,
+       82
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_antlers_rod_f.png"
+    },
+    "src": "spr/hd/pl2_acc_antlers_rod_f.png"
+   },
+   "pl2_acc_antlers_rod_m": {
+    "body": "m",
+    "clips": [
+     "rod"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "rod",
+    "layer": "acc_antlers",
+    "pack": {
+     "box": {
+      "0": [
+       22,
+       16,
+       52,
+       28,
+       0
+      ],
+      "1": [
+       40,
+       17,
+       27,
+       26,
+       28
+      ],
+      "2": [
+       22,
+       16,
+       52,
+       28,
+       54
+      ],
+      "3": [
+       29,
+       17,
+       27,
+       26,
+       82
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_antlers_rod_m.png"
+    },
+    "src": "spr/hd/pl2_acc_antlers_rod_m.png"
+   },
+   "pl2_acc_antlers_strike_f": {
+    "body": "f",
+    "clips": [
+     "strike"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "strike",
+    "layer": "acc_antlers",
+    "pack": {
+     "box": {
+      "0": [
+       23,
+       16,
+       51,
+       31,
+       0
+      ],
+      "1": [
+       39,
+       17,
+       23,
+       27,
+       31
+      ],
+      "2": [
+       23,
+       16,
+       50,
+       29,
+       58
+      ],
+      "3": [
+       34,
+       17,
+       23,
+       27,
+       87
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_antlers_strike_f.png"
+    },
+    "src": "spr/hd/pl2_acc_antlers_strike_f.png"
+   },
+   "pl2_acc_antlers_strike_m": {
+    "body": "m",
+    "clips": [
+     "strike"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "strike",
+    "layer": "acc_antlers",
+    "pack": {
+     "box": {
+      "0": [
+       23,
+       16,
+       51,
+       31,
+       0
+      ],
+      "1": [
+       39,
+       17,
+       23,
+       27,
+       31
+      ],
+      "2": [
+       23,
+       16,
+       50,
+       29,
+       58
+      ],
+      "3": [
+       34,
+       17,
+       23,
+       27,
+       87
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_antlers_strike_m.png"
+    },
+    "src": "spr/hd/pl2_acc_antlers_strike_m.png"
+   },
+   "pl2_acc_backpack_axe_f": {
+    "body": "f",
+    "clips": [
+     "axe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "axe",
+    "layer": "acc_backpack",
+    "pack": {
+     "box": {
+      "0": [
+       38,
+       71,
+       21,
+       28,
+       0
+      ],
+      "1": [
+       41,
+       74,
+       20,
+       24,
+       28
+      ],
+      "2": [
+       39,
+       76,
+       19,
+       23,
+       52
+      ],
+      "3": [
+       36,
+       74,
+       20,
+       24,
+       75
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_backpack_axe_f.png"
+    },
+    "src": "spr/hd/pl2_acc_backpack_axe_f.png"
+   },
+   "pl2_acc_backpack_axe_m": {
+    "body": "m",
+    "clips": [
+     "axe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "axe",
+    "layer": "acc_backpack",
+    "pack": {
+     "box": {
+      "0": [
+       37,
+       71,
+       22,
+       28,
+       0
+      ],
+      "1": [
+       41,
+       74,
+       20,
+       24,
+       28
+      ],
+      "2": [
+       39,
+       76,
+       18,
+       23,
+       52
+      ],
+      "3": [
+       36,
+       74,
+       19,
+       24,
+       75
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_backpack_axe_m.png"
+    },
+    "src": "spr/hd/pl2_acc_backpack_axe_m.png"
+   },
+   "pl2_acc_backpack_can_f": {
+    "body": "f",
+    "clips": [
+     "can"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "can",
+    "layer": "acc_backpack",
+    "pack": {
+     "box": {
+      "0": [
+       36,
+       70,
+       23,
+       23,
+       0
+      ],
+      "1": [
+       38,
+       74,
+       21,
+       21,
+       23
+      ],
+      "2": [
+       39,
+       77,
+       20,
+       20,
+       44
+      ],
+      "3": [
+       38,
+       74,
+       20,
+       21,
+       64
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_backpack_can_f.png"
+    },
+    "src": "spr/hd/pl2_acc_backpack_can_f.png"
+   },
+   "pl2_acc_backpack_can_m": {
+    "body": "m",
+    "clips": [
+     "can"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "can",
+    "layer": "acc_backpack",
+    "pack": {
+     "box": {
+      "0": [
+       35,
+       70,
+       24,
+       23,
+       0
+      ],
+      "1": [
+       38,
+       74,
+       21,
+       21,
+       23
+      ],
+      "2": [
+       39,
+       77,
+       20,
+       20,
+       44
+      ],
+      "3": [
+       38,
+       74,
+       20,
+       21,
+       64
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_backpack_can_m.png"
+    },
+    "src": "spr/hd/pl2_acc_backpack_can_m.png"
+   },
+   "pl2_acc_backpack_f": {
+    "body": "f",
+    "clips": [
+     "idle",
+     "walk",
+     "run",
+     "reach",
+     "hurt",
+     "sit",
+     "spellcast"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "move",
+    "layer": "acc_backpack",
+    "pack": {
+     "box": {
+      "0": [
+       38,
+       69,
+       21,
+       22,
+       0
+      ],
+      "1": [
+       42,
+       73,
+       17,
+       22,
+       22
+      ],
+      "10": [
+       38,
+       77,
+       21,
+       22,
+       226
+      ],
+      "11": [
+       39,
+       75,
+       18,
+       22,
+       248
+      ],
+      "12": [
+       38,
+       71,
+       21,
+       40,
+       270
+      ],
+      "13": [
+       27,
+       75,
+       31,
+       34,
+       310
+      ],
+      "14": [
+       39,
+       78,
+       19,
+       29,
+       344
+      ],
+      "15": [
+       39,
+       75,
+       32,
+       34,
+       373
+      ],
+      "16": [
+       38,
+       69,
+       21,
+       31,
+       407
+      ],
+      "17": [
+       40,
+       75,
+       21,
+       26,
+       438
+      ],
+      "18": [
+       39,
+       76,
+       19,
+       27,
+       464
+      ],
+      "19": [
+       36,
+       75,
+       20,
+       26,
+       491
+      ],
+      "2": [
+       38,
+       76,
+       20,
+       20,
+       44
+      ],
+      "20": [
+       38,
+       77,
+       21,
+       22,
+       517
+      ],
+      "21": [
+       42,
+       82,
+       17,
+       21,
+       539
+      ],
+      "22": [
+       39,
+       84,
+       18,
+       20,
+       560
+      ],
+      "23": [
+       38,
+       82,
+       16,
+       21,
+       580
+      ],
+      "24": [
+       35,
+       69,
+       24,
+       26,
+       601
+      ],
+      "25": [
+       39,
+       74,
+       20,
+       23,
+       627
+      ],
+      "26": [
+       37,
+       76,
+       23,
+       23,
+       650
+      ],
+      "27": [
+       38,
+       74,
+       18,
+       24,
+       673
+      ],
+      "3": [
+       38,
+       73,
+       16,
+       22,
+       64
+      ],
+      "4": [
+       37,
+       69,
+       23,
+       24,
+       86
+      ],
+      "5": [
+       42,
+       73,
+       17,
+       24,
+       110
+      ],
+      "6": [
+       38,
+       76,
+       20,
+       22,
+       134
+      ],
+      "7": [
+       38,
+       73,
+       16,
+       24,
+       156
+      ],
+      "8": [
+       37,
+       70,
+       23,
+       24,
+       180
+      ],
+      "9": [
+       39,
+       75,
+       18,
+       22,
+       204
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_backpack_f.png"
+    },
+    "src": "spr/hd/pl2_acc_backpack_f.png"
+   },
+   "pl2_acc_backpack_hoe_f": {
+    "body": "f",
+    "clips": [
+     "hoe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "hoe",
+    "layer": "acc_backpack",
+    "pack": {
+     "box": {
+      "0": [
+       38,
+       69,
+       21,
+       30,
+       0
+      ],
+      "1": [
+       41,
+       74,
+       21,
+       25,
+       30
+      ],
+      "2": [
+       35,
+       76,
+       26,
+       26,
+       55
+      ],
+      "3": [
+       35,
+       74,
+       21,
+       24,
+       81
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_backpack_hoe_f.png"
+    },
+    "src": "spr/hd/pl2_acc_backpack_hoe_f.png"
+   },
+   "pl2_acc_backpack_hoe_m": {
+    "body": "m",
+    "clips": [
+     "hoe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "hoe",
+    "layer": "acc_backpack",
+    "pack": {
+     "box": {
+      "0": [
+       37,
+       69,
+       22,
+       30,
+       0
+      ],
+      "1": [
+       41,
+       74,
+       21,
+       24,
+       30
+      ],
+      "2": [
+       35,
+       76,
+       26,
+       26,
+       54
+      ],
+      "3": [
+       35,
+       74,
+       20,
+       24,
+       80
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_backpack_hoe_m.png"
+    },
+    "src": "spr/hd/pl2_acc_backpack_hoe_m.png"
+   },
+   "pl2_acc_backpack_m": {
+    "body": "m",
+    "clips": [
+     "idle",
+     "walk",
+     "run",
+     "reach",
+     "hurt",
+     "sit",
+     "spellcast"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "move",
+    "layer": "acc_backpack",
+    "pack": {
+     "box": {
+      "0": [
+       37,
+       69,
+       22,
+       22,
+       0
+      ],
+      "1": [
+       42,
+       73,
+       17,
+       22,
+       22
+      ],
+      "10": [
+       38,
+       77,
+       20,
+       22,
+       226
+      ],
+      "11": [
+       39,
+       75,
+       18,
+       22,
+       248
+      ],
+      "12": [
+       37,
+       71,
+       22,
+       40,
+       270
+      ],
+      "13": [
+       27,
+       75,
+       31,
+       34,
+       310
+      ],
+      "14": [
+       39,
+       78,
+       18,
+       29,
+       344
+      ],
+      "15": [
+       39,
+       75,
+       32,
+       34,
+       373
+      ],
+      "16": [
+       37,
+       69,
+       22,
+       31,
+       407
+      ],
+      "17": [
+       40,
+       74,
+       21,
+       27,
+       438
+      ],
+      "18": [
+       39,
+       76,
+       18,
+       27,
+       465
+      ],
+      "19": [
+       36,
+       75,
+       20,
+       26,
+       492
+      ],
+      "2": [
+       39,
+       76,
+       18,
+       20,
+       44
+      ],
+      "20": [
+       37,
+       77,
+       22,
+       22,
+       518
+      ],
+      "21": [
+       42,
+       82,
+       17,
+       21,
+       540
+      ],
+      "22": [
+       39,
+       84,
+       18,
+       20,
+       561
+      ],
+      "23": [
+       38,
+       82,
+       16,
+       21,
+       581
+      ],
+      "24": [
+       35,
+       69,
+       24,
+       26,
+       602
+      ],
+      "25": [
+       40,
+       74,
+       19,
+       24,
+       628
+      ],
+      "26": [
+       37,
+       76,
+       23,
+       23,
+       652
+      ],
+      "27": [
+       38,
+       74,
+       18,
+       24,
+       675
+      ],
+      "3": [
+       38,
+       73,
+       16,
+       22,
+       64
+      ],
+      "4": [
+       36,
+       69,
+       24,
+       24,
+       86
+      ],
+      "5": [
+       42,
+       73,
+       17,
+       24,
+       110
+      ],
+      "6": [
+       38,
+       76,
+       20,
+       22,
+       134
+      ],
+      "7": [
+       38,
+       73,
+       16,
+       24,
+       156
+      ],
+      "8": [
+       36,
+       70,
+       24,
+       24,
+       180
+      ],
+      "9": [
+       39,
+       75,
+       18,
+       22,
+       204
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_backpack_m.png"
+    },
+    "src": "spr/hd/pl2_acc_backpack_m.png"
+   },
+   "pl2_acc_backpack_pick_f": {
+    "body": "f",
+    "clips": [
+     "pick"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "pick",
+    "layer": "acc_backpack",
+    "pack": {
+     "box": {
+      "0": [
+       38,
+       71,
+       21,
+       28,
+       0
+      ],
+      "1": [
+       41,
+       74,
+       20,
+       24,
+       28
+      ],
+      "2": [
+       39,
+       76,
+       19,
+       24,
+       52
+      ],
+      "3": [
+       36,
+       74,
+       20,
+       24,
+       76
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_backpack_pick_f.png"
+    },
+    "src": "spr/hd/pl2_acc_backpack_pick_f.png"
+   },
+   "pl2_acc_backpack_pick_m": {
+    "body": "m",
+    "clips": [
+     "pick"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "pick",
+    "layer": "acc_backpack",
+    "pack": {
+     "box": {
+      "0": [
+       37,
+       71,
+       22,
+       28,
+       0
+      ],
+      "1": [
+       41,
+       74,
+       20,
+       24,
+       28
+      ],
+      "2": [
+       39,
+       76,
+       18,
+       24,
+       52
+      ],
+      "3": [
+       36,
+       74,
+       19,
+       24,
+       76
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_backpack_pick_m.png"
+    },
+    "src": "spr/hd/pl2_acc_backpack_pick_m.png"
+   },
+   "pl2_acc_backpack_rod_f": {
+    "body": "f",
+    "clips": [
+     "rod"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "rod",
+    "layer": "acc_backpack",
+    "pack": {
+     "box": {
+      "0": [
+       36,
+       70,
+       26,
+       23,
+       0
+      ],
+      "1": [
+       40,
+       74,
+       22,
+       23,
+       23
+      ],
+      "2": [
+       38,
+       77,
+       22,
+       21,
+       46
+      ],
+      "3": [
+       35,
+       74,
+       22,
+       23,
+       67
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_backpack_rod_f.png"
+    },
+    "src": "spr/hd/pl2_acc_backpack_rod_f.png"
+   },
+   "pl2_acc_backpack_rod_m": {
+    "body": "m",
+    "clips": [
+     "rod"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "rod",
+    "layer": "acc_backpack",
+    "pack": {
+     "box": {
+      "0": [
+       36,
+       70,
+       26,
+       24,
+       0
+      ],
+      "1": [
+       40,
+       74,
+       22,
+       23,
+       24
+      ],
+      "2": [
+       38,
+       77,
+       22,
+       21,
+       47
+      ],
+      "3": [
+       35,
+       74,
+       21,
+       23,
+       68
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_backpack_rod_m.png"
+    },
+    "src": "spr/hd/pl2_acc_backpack_rod_m.png"
+   },
+   "pl2_acc_backpack_strike_f": {
+    "body": "f",
+    "clips": [
+     "strike"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "strike",
+    "layer": "acc_backpack",
+    "pack": {
+     "box": {
+      "0": [
+       37,
+       70,
+       25,
+       27,
+       0
+      ],
+      "1": [
+       39,
+       72,
+       21,
+       25,
+       27
+      ],
+      "2": [
+       38,
+       77,
+       21,
+       22,
+       52
+      ],
+      "3": [
+       37,
+       72,
+       20,
+       25,
+       74
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_backpack_strike_f.png"
+    },
+    "src": "spr/hd/pl2_acc_backpack_strike_f.png"
+   },
+   "pl2_acc_backpack_strike_m": {
+    "body": "m",
+    "clips": [
+     "strike"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "strike",
+    "layer": "acc_backpack",
+    "pack": {
+     "box": {
+      "0": [
+       36,
+       70,
+       26,
+       27,
+       0
+      ],
+      "1": [
+       39,
+       72,
+       21,
+       26,
+       27
+      ],
+      "2": [
+       37,
+       77,
+       22,
+       22,
+       53
+      ],
+      "3": [
+       37,
+       72,
+       20,
+       26,
+       75
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_backpack_strike_m.png"
+    },
+    "src": "spr/hd/pl2_acc_backpack_strike_m.png"
+   },
    "pl2_acc_bandana_axe_f": {
     "body": "f",
     "clips": [
@@ -35631,6 +37559,788 @@
     },
     "src": "spr/hd/pl2_acc_earrings_strike_m.png"
    },
+   "pl2_acc_flower_axe_f": {
+    "body": "f",
+    "clips": [
+     "axe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "axe",
+    "layer": "acc_flower",
+    "pack": {
+     "box": {
+      "0": [
+       61,
+       44,
+       9,
+       18,
+       0
+      ],
+      "1": [
+       43,
+       45,
+       23,
+       13,
+       18
+      ],
+      "2": [
+       26,
+       44,
+       9,
+       16,
+       31
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_flower_axe_f.png"
+    },
+    "src": "spr/hd/pl2_acc_flower_axe_f.png"
+   },
+   "pl2_acc_flower_axe_m": {
+    "body": "m",
+    "clips": [
+     "axe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "axe",
+    "layer": "acc_flower",
+    "pack": {
+     "box": {
+      "0": [
+       62,
+       44,
+       9,
+       18,
+       0
+      ],
+      "1": [
+       43,
+       45,
+       23,
+       13,
+       18
+      ],
+      "2": [
+       25,
+       44,
+       9,
+       16,
+       31
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_flower_axe_m.png"
+    },
+    "src": "spr/hd/pl2_acc_flower_axe_m.png"
+   },
+   "pl2_acc_flower_can_f": {
+    "body": "f",
+    "clips": [
+     "can"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "can",
+    "layer": "acc_flower",
+    "pack": {
+     "box": {
+      "0": [
+       59,
+       45,
+       11,
+       11,
+       0
+      ],
+      "1": [
+       42,
+       45,
+       16,
+       11,
+       11
+      ],
+      "2": [
+       26,
+       45,
+       11,
+       10,
+       22
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_flower_can_f.png"
+    },
+    "src": "spr/hd/pl2_acc_flower_can_f.png"
+   },
+   "pl2_acc_flower_can_m": {
+    "body": "m",
+    "clips": [
+     "can"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "can",
+    "layer": "acc_flower",
+    "pack": {
+     "box": {
+      "0": [
+       60,
+       45,
+       11,
+       11,
+       0
+      ],
+      "1": [
+       42,
+       45,
+       16,
+       11,
+       11
+      ],
+      "2": [
+       25,
+       45,
+       11,
+       10,
+       22
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_flower_can_m.png"
+    },
+    "src": "spr/hd/pl2_acc_flower_can_m.png"
+   },
+   "pl2_acc_flower_f": {
+    "body": "f",
+    "clips": [
+     "idle",
+     "walk",
+     "run",
+     "reach",
+     "hurt",
+     "sit",
+     "spellcast"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "move",
+    "layer": "acc_flower",
+    "pack": {
+     "box": {
+      "0": [
+       61,
+       44,
+       9,
+       10,
+       0
+      ],
+      "1": [
+       51,
+       45,
+       8,
+       10,
+       10
+      ],
+      "10": [
+       25,
+       45,
+       11,
+       12,
+       90
+      ],
+      "12": [
+       61,
+       46,
+       9,
+       31,
+       102
+      ],
+      "13": [
+       21,
+       46,
+       36,
+       30,
+       133
+      ],
+      "14": [
+       26,
+       46,
+       9,
+       26,
+       163
+      ],
+      "16": [
+       61,
+       44,
+       9,
+       22,
+       189
+      ],
+      "17": [
+       47,
+       46,
+       16,
+       14,
+       211
+      ],
+      "18": [
+       26,
+       44,
+       9,
+       22,
+       225
+      ],
+      "2": [
+       26,
+       44,
+       9,
+       10,
+       20
+      ],
+      "20": [
+       61,
+       52,
+       9,
+       10,
+       247
+      ],
+      "21": [
+       51,
+       53,
+       8,
+       10,
+       257
+      ],
+      "22": [
+       26,
+       52,
+       9,
+       10,
+       267
+      ],
+      "24": [
+       58,
+       44,
+       12,
+       14,
+       277
+      ],
+      "25": [
+       45,
+       45,
+       15,
+       12,
+       291
+      ],
+      "26": [
+       26,
+       44,
+       12,
+       13,
+       303
+      ],
+      "4": [
+       60,
+       44,
+       11,
+       12,
+       30
+      ],
+      "5": [
+       51,
+       45,
+       8,
+       12,
+       42
+      ],
+      "6": [
+       25,
+       44,
+       11,
+       12,
+       54
+      ],
+      "8": [
+       60,
+       45,
+       11,
+       12,
+       66
+      ],
+      "9": [
+       45,
+       46,
+       8,
+       12,
+       78
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_flower_f.png"
+    },
+    "src": "spr/hd/pl2_acc_flower_f.png"
+   },
+   "pl2_acc_flower_hoe_f": {
+    "body": "f",
+    "clips": [
+     "hoe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "hoe",
+    "layer": "acc_flower",
+    "pack": {
+     "box": {
+      "0": [
+       61,
+       44,
+       9,
+       18,
+       0
+      ],
+      "1": [
+       39,
+       45,
+       23,
+       16,
+       18
+      ],
+      "2": [
+       22,
+       44,
+       17,
+       21,
+       34
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_flower_hoe_f.png"
+    },
+    "src": "spr/hd/pl2_acc_flower_hoe_f.png"
+   },
+   "pl2_acc_flower_hoe_m": {
+    "body": "m",
+    "clips": [
+     "hoe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "hoe",
+    "layer": "acc_flower",
+    "pack": {
+     "box": {
+      "0": [
+       62,
+       44,
+       9,
+       18,
+       0
+      ],
+      "1": [
+       39,
+       45,
+       23,
+       16,
+       18
+      ],
+      "2": [
+       21,
+       44,
+       17,
+       21,
+       34
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_flower_hoe_m.png"
+    },
+    "src": "spr/hd/pl2_acc_flower_hoe_m.png"
+   },
+   "pl2_acc_flower_m": {
+    "body": "m",
+    "clips": [
+     "idle",
+     "walk",
+     "run",
+     "reach",
+     "hurt",
+     "sit",
+     "spellcast"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "move",
+    "layer": "acc_flower",
+    "pack": {
+     "box": {
+      "0": [
+       62,
+       44,
+       9,
+       10,
+       0
+      ],
+      "1": [
+       51,
+       45,
+       8,
+       10,
+       10
+      ],
+      "10": [
+       24,
+       45,
+       11,
+       12,
+       90
+      ],
+      "12": [
+       62,
+       46,
+       9,
+       31,
+       102
+      ],
+      "13": [
+       21,
+       46,
+       36,
+       30,
+       133
+      ],
+      "14": [
+       25,
+       46,
+       9,
+       26,
+       163
+      ],
+      "16": [
+       62,
+       44,
+       9,
+       22,
+       189
+      ],
+      "17": [
+       47,
+       46,
+       16,
+       14,
+       211
+      ],
+      "18": [
+       25,
+       44,
+       9,
+       22,
+       225
+      ],
+      "2": [
+       25,
+       44,
+       9,
+       10,
+       20
+      ],
+      "20": [
+       62,
+       52,
+       9,
+       10,
+       247
+      ],
+      "21": [
+       51,
+       53,
+       8,
+       10,
+       257
+      ],
+      "22": [
+       25,
+       52,
+       9,
+       10,
+       267
+      ],
+      "24": [
+       59,
+       44,
+       12,
+       14,
+       277
+      ],
+      "25": [
+       45,
+       45,
+       15,
+       12,
+       291
+      ],
+      "26": [
+       25,
+       44,
+       12,
+       13,
+       303
+      ],
+      "4": [
+       61,
+       44,
+       11,
+       12,
+       30
+      ],
+      "5": [
+       51,
+       45,
+       8,
+       12,
+       42
+      ],
+      "6": [
+       24,
+       44,
+       11,
+       12,
+       54
+      ],
+      "8": [
+       61,
+       45,
+       11,
+       12,
+       66
+      ],
+      "9": [
+       45,
+       46,
+       8,
+       12,
+       78
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_flower_m.png"
+    },
+    "src": "spr/hd/pl2_acc_flower_m.png"
+   },
+   "pl2_acc_flower_pick_f": {
+    "body": "f",
+    "clips": [
+     "pick"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "pick",
+    "layer": "acc_flower",
+    "pack": {
+     "box": {
+      "0": [
+       61,
+       44,
+       9,
+       18,
+       0
+      ],
+      "1": [
+       43,
+       45,
+       23,
+       13,
+       18
+      ],
+      "2": [
+       26,
+       44,
+       9,
+       17,
+       31
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_flower_pick_f.png"
+    },
+    "src": "spr/hd/pl2_acc_flower_pick_f.png"
+   },
+   "pl2_acc_flower_pick_m": {
+    "body": "m",
+    "clips": [
+     "pick"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "pick",
+    "layer": "acc_flower",
+    "pack": {
+     "box": {
+      "0": [
+       62,
+       44,
+       9,
+       18,
+       0
+      ],
+      "1": [
+       43,
+       45,
+       23,
+       13,
+       18
+      ],
+      "2": [
+       25,
+       44,
+       9,
+       17,
+       31
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_flower_pick_m.png"
+    },
+    "src": "spr/hd/pl2_acc_flower_pick_m.png"
+   },
+   "pl2_acc_flower_rod_f": {
+    "body": "f",
+    "clips": [
+     "rod"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "rod",
+    "layer": "acc_flower",
+    "pack": {
+     "box": {
+      "0": [
+       58,
+       45,
+       15,
+       11,
+       0
+      ],
+      "1": [
+       45,
+       45,
+       21,
+       12,
+       11
+      ],
+      "2": [
+       23,
+       45,
+       15,
+       11,
+       23
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_flower_rod_f.png"
+    },
+    "src": "spr/hd/pl2_acc_flower_rod_f.png"
+   },
+   "pl2_acc_flower_rod_m": {
+    "body": "m",
+    "clips": [
+     "rod"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "rod",
+    "layer": "acc_flower",
+    "pack": {
+     "box": {
+      "0": [
+       59,
+       45,
+       15,
+       11,
+       0
+      ],
+      "1": [
+       45,
+       45,
+       21,
+       12,
+       11
+      ],
+      "2": [
+       22,
+       45,
+       15,
+       11,
+       23
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_flower_rod_m.png"
+    },
+    "src": "spr/hd/pl2_acc_flower_rod_m.png"
+   },
+   "pl2_acc_flower_strike_f": {
+    "body": "f",
+    "clips": [
+     "strike"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "strike",
+    "layer": "acc_flower",
+    "pack": {
+     "box": {
+      "0": [
+       59,
+       45,
+       14,
+       14,
+       0
+      ],
+      "1": [
+       43,
+       45,
+       17,
+       13,
+       14
+      ],
+      "2": [
+       24,
+       45,
+       13,
+       12,
+       27
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_flower_strike_f.png"
+    },
+    "src": "spr/hd/pl2_acc_flower_strike_f.png"
+   },
+   "pl2_acc_flower_strike_m": {
+    "body": "m",
+    "clips": [
+     "strike"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "strike",
+    "layer": "acc_flower",
+    "pack": {
+     "box": {
+      "0": [
+       60,
+       45,
+       14,
+       14,
+       0
+      ],
+      "1": [
+       43,
+       45,
+       17,
+       13,
+       14
+      ],
+      "2": [
+       23,
+       45,
+       13,
+       12,
+       27
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_flower_strike_m.png"
+    },
+    "src": "spr/hd/pl2_acc_flower_strike_m.png"
+   },
    "pl2_acc_flowercrown_axe_f": {
     "body": "f",
     "clips": [
@@ -36595,6 +39305,1934 @@
     },
     "src": "spr/hd/pl2_acc_flowercrown_strike_m.png"
    },
+   "pl2_acc_headband_axe_f": {
+    "body": "f",
+    "clips": [
+     "axe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "axe",
+    "layer": "acc_headband",
+    "pack": {
+     "box": {
+      "0": [
+       32,
+       37,
+       32,
+       23,
+       0
+      ],
+      "1": [
+       41,
+       36,
+       21,
+       20,
+       23
+      ],
+      "2": [
+       32,
+       36,
+       32,
+       22,
+       43
+      ],
+      "3": [
+       34,
+       36,
+       22,
+       20,
+       65
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_headband_axe_f.png"
+    },
+    "src": "spr/hd/pl2_acc_headband_axe_f.png"
+   },
+   "pl2_acc_headband_axe_m": {
+    "body": "m",
+    "clips": [
+     "axe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "axe",
+    "layer": "acc_headband",
+    "pack": {
+     "box": {
+      "0": [
+       32,
+       37,
+       32,
+       23,
+       0
+      ],
+      "1": [
+       40,
+       36,
+       22,
+       20,
+       23
+      ],
+      "2": [
+       32,
+       36,
+       32,
+       22,
+       43
+      ],
+      "3": [
+       34,
+       36,
+       23,
+       20,
+       65
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_headband_axe_m.png"
+    },
+    "src": "spr/hd/pl2_acc_headband_axe_m.png"
+   },
+   "pl2_acc_headband_can_f": {
+    "body": "f",
+    "clips": [
+     "can"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "can",
+    "layer": "acc_headband",
+    "pack": {
+     "box": {
+      "0": [
+       30,
+       38,
+       34,
+       16,
+       0
+      ],
+      "1": [
+       39,
+       37,
+       16,
+       17,
+       16
+      ],
+      "2": [
+       32,
+       37,
+       34,
+       16,
+       33
+      ],
+      "3": [
+       41,
+       37,
+       16,
+       17,
+       49
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_headband_can_f.png"
+    },
+    "src": "spr/hd/pl2_acc_headband_can_f.png"
+   },
+   "pl2_acc_headband_can_m": {
+    "body": "m",
+    "clips": [
+     "can"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "can",
+    "layer": "acc_headband",
+    "pack": {
+     "box": {
+      "0": [
+       30,
+       38,
+       34,
+       16,
+       0
+      ],
+      "1": [
+       39,
+       37,
+       16,
+       17,
+       16
+      ],
+      "2": [
+       32,
+       37,
+       34,
+       16,
+       33
+      ],
+      "3": [
+       41,
+       37,
+       17,
+       17,
+       49
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_headband_can_m.png"
+    },
+    "src": "spr/hd/pl2_acc_headband_can_m.png"
+   },
+   "pl2_acc_headband_f": {
+    "body": "f",
+    "clips": [
+     "idle",
+     "walk",
+     "run",
+     "reach",
+     "hurt",
+     "sit",
+     "spellcast"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "move",
+    "layer": "acc_headband",
+    "pack": {
+     "box": {
+      "0": [
+       32,
+       37,
+       32,
+       15,
+       0
+      ],
+      "1": [
+       49,
+       36,
+       7,
+       17,
+       15
+      ],
+      "10": [
+       31,
+       37,
+       34,
+       18,
+       174
+      ],
+      "11": [
+       46,
+       37,
+       8,
+       19,
+       192
+      ],
+      "12": [
+       32,
+       39,
+       32,
+       36,
+       211
+      ],
+      "13": [
+       19,
+       38,
+       34,
+       36,
+       247
+      ],
+      "14": [
+       32,
+       38,
+       32,
+       32,
+       283
+      ],
+      "15": [
+       43,
+       38,
+       36,
+       36,
+       315
+      ],
+      "16": [
+       32,
+       37,
+       32,
+       27,
+       351
+      ],
+      "17": [
+       45,
+       37,
+       14,
+       21,
+       378
+      ],
+      "18": [
+       32,
+       36,
+       32,
+       28,
+       399
+      ],
+      "19": [
+       37,
+       37,
+       15,
+       21,
+       427
+      ],
+      "2": [
+       32,
+       36,
+       32,
+       16,
+       32
+      ],
+      "20": [
+       32,
+       45,
+       32,
+       15,
+       448
+      ],
+      "21": [
+       49,
+       44,
+       7,
+       17,
+       463
+      ],
+      "22": [
+       32,
+       44,
+       32,
+       16,
+       480
+      ],
+      "23": [
+       40,
+       44,
+       8,
+       17,
+       496
+      ],
+      "24": [
+       29,
+       37,
+       35,
+       19,
+       513
+      ],
+      "25": [
+       43,
+       36,
+       14,
+       19,
+       532
+      ],
+      "26": [
+       32,
+       36,
+       35,
+       19,
+       551
+      ],
+      "27": [
+       39,
+       36,
+       15,
+       19,
+       570
+      ],
+      "3": [
+       40,
+       36,
+       8,
+       17,
+       48
+      ],
+      "4": [
+       31,
+       37,
+       34,
+       17,
+       65
+      ],
+      "5": [
+       49,
+       36,
+       7,
+       19,
+       82
+      ],
+      "6": [
+       31,
+       36,
+       34,
+       18,
+       101
+      ],
+      "7": [
+       40,
+       36,
+       8,
+       19,
+       119
+      ],
+      "8": [
+       31,
+       38,
+       34,
+       17,
+       138
+      ],
+      "9": [
+       43,
+       37,
+       7,
+       19,
+       155
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_headband_f.png"
+    },
+    "src": "spr/hd/pl2_acc_headband_f.png"
+   },
+   "pl2_acc_headband_hoe_f": {
+    "body": "f",
+    "clips": [
+     "hoe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "hoe",
+    "layer": "acc_headband",
+    "pack": {
+     "box": {
+      "0": [
+       32,
+       37,
+       32,
+       23,
+       0
+      ],
+      "1": [
+       37,
+       36,
+       21,
+       23,
+       23
+      ],
+      "2": [
+       28,
+       36,
+       40,
+       27,
+       46
+      ],
+      "3": [
+       38,
+       36,
+       22,
+       23,
+       73
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_headband_hoe_f.png"
+    },
+    "src": "spr/hd/pl2_acc_headband_hoe_f.png"
+   },
+   "pl2_acc_headband_hoe_m": {
+    "body": "m",
+    "clips": [
+     "hoe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "hoe",
+    "layer": "acc_headband",
+    "pack": {
+     "box": {
+      "0": [
+       32,
+       37,
+       32,
+       23,
+       0
+      ],
+      "1": [
+       37,
+       36,
+       21,
+       23,
+       23
+      ],
+      "2": [
+       28,
+       36,
+       40,
+       27,
+       46
+      ],
+      "3": [
+       38,
+       36,
+       22,
+       23,
+       73
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_headband_hoe_m.png"
+    },
+    "src": "spr/hd/pl2_acc_headband_hoe_m.png"
+   },
+   "pl2_acc_headband_m": {
+    "body": "m",
+    "clips": [
+     "idle",
+     "walk",
+     "run",
+     "reach",
+     "hurt",
+     "sit",
+     "spellcast"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "move",
+    "layer": "acc_headband",
+    "pack": {
+     "box": {
+      "0": [
+       32,
+       37,
+       32,
+       15,
+       0
+      ],
+      "1": [
+       48,
+       36,
+       8,
+       17,
+       15
+      ],
+      "10": [
+       31,
+       37,
+       34,
+       18,
+       174
+      ],
+      "11": [
+       46,
+       37,
+       8,
+       19,
+       192
+      ],
+      "12": [
+       32,
+       39,
+       32,
+       36,
+       211
+      ],
+      "13": [
+       19,
+       38,
+       34,
+       36,
+       247
+      ],
+      "14": [
+       32,
+       38,
+       32,
+       32,
+       283
+      ],
+      "15": [
+       43,
+       38,
+       36,
+       36,
+       315
+      ],
+      "16": [
+       32,
+       37,
+       32,
+       27,
+       351
+      ],
+      "17": [
+       45,
+       37,
+       14,
+       21,
+       378
+      ],
+      "18": [
+       32,
+       36,
+       32,
+       28,
+       399
+      ],
+      "19": [
+       37,
+       37,
+       15,
+       21,
+       427
+      ],
+      "2": [
+       32,
+       36,
+       32,
+       16,
+       32
+      ],
+      "20": [
+       32,
+       45,
+       32,
+       15,
+       448
+      ],
+      "21": [
+       48,
+       44,
+       8,
+       17,
+       463
+      ],
+      "22": [
+       32,
+       44,
+       32,
+       16,
+       480
+      ],
+      "23": [
+       40,
+       44,
+       9,
+       17,
+       496
+      ],
+      "24": [
+       29,
+       37,
+       35,
+       19,
+       513
+      ],
+      "25": [
+       43,
+       36,
+       14,
+       19,
+       532
+      ],
+      "26": [
+       32,
+       36,
+       35,
+       19,
+       551
+      ],
+      "27": [
+       39,
+       36,
+       15,
+       19,
+       570
+      ],
+      "3": [
+       40,
+       36,
+       9,
+       17,
+       48
+      ],
+      "4": [
+       31,
+       37,
+       34,
+       17,
+       65
+      ],
+      "5": [
+       48,
+       36,
+       8,
+       19,
+       82
+      ],
+      "6": [
+       31,
+       36,
+       34,
+       18,
+       101
+      ],
+      "7": [
+       40,
+       36,
+       9,
+       19,
+       119
+      ],
+      "8": [
+       31,
+       38,
+       34,
+       17,
+       138
+      ],
+      "9": [
+       43,
+       37,
+       7,
+       19,
+       155
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_headband_m.png"
+    },
+    "src": "spr/hd/pl2_acc_headband_m.png"
+   },
+   "pl2_acc_headband_pick_f": {
+    "body": "f",
+    "clips": [
+     "pick"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "pick",
+    "layer": "acc_headband",
+    "pack": {
+     "box": {
+      "0": [
+       32,
+       37,
+       32,
+       23,
+       0
+      ],
+      "1": [
+       41,
+       36,
+       21,
+       20,
+       23
+      ],
+      "2": [
+       32,
+       36,
+       32,
+       23,
+       43
+      ],
+      "3": [
+       34,
+       36,
+       22,
+       20,
+       66
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_headband_pick_f.png"
+    },
+    "src": "spr/hd/pl2_acc_headband_pick_f.png"
+   },
+   "pl2_acc_headband_pick_m": {
+    "body": "m",
+    "clips": [
+     "pick"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "pick",
+    "layer": "acc_headband",
+    "pack": {
+     "box": {
+      "0": [
+       32,
+       37,
+       32,
+       23,
+       0
+      ],
+      "1": [
+       40,
+       36,
+       22,
+       20,
+       23
+      ],
+      "2": [
+       32,
+       36,
+       32,
+       23,
+       43
+      ],
+      "3": [
+       34,
+       36,
+       23,
+       20,
+       66
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_headband_pick_m.png"
+    },
+    "src": "spr/hd/pl2_acc_headband_pick_m.png"
+   },
+   "pl2_acc_headband_rod_f": {
+    "body": "f",
+    "clips": [
+     "rod"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "rod",
+    "layer": "acc_headband",
+    "pack": {
+     "box": {
+      "0": [
+       29,
+       38,
+       38,
+       16,
+       0
+      ],
+      "1": [
+       42,
+       37,
+       20,
+       18,
+       16
+      ],
+      "2": [
+       29,
+       37,
+       38,
+       17,
+       34
+      ],
+      "3": [
+       34,
+       37,
+       21,
+       18,
+       51
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_headband_rod_f.png"
+    },
+    "src": "spr/hd/pl2_acc_headband_rod_f.png"
+   },
+   "pl2_acc_headband_rod_m": {
+    "body": "m",
+    "clips": [
+     "rod"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "rod",
+    "layer": "acc_headband",
+    "pack": {
+     "box": {
+      "0": [
+       29,
+       38,
+       38,
+       16,
+       0
+      ],
+      "1": [
+       42,
+       37,
+       20,
+       18,
+       16
+      ],
+      "2": [
+       29,
+       37,
+       38,
+       17,
+       34
+      ],
+      "3": [
+       34,
+       37,
+       21,
+       18,
+       51
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_headband_rod_m.png"
+    },
+    "src": "spr/hd/pl2_acc_headband_rod_m.png"
+   },
+   "pl2_acc_headband_strike_f": {
+    "body": "f",
+    "clips": [
+     "strike"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "strike",
+    "layer": "acc_headband",
+    "pack": {
+     "box": {
+      "0": [
+       30,
+       38,
+       37,
+       19,
+       0
+      ],
+      "1": [
+       41,
+       36,
+       16,
+       20,
+       19
+      ],
+      "2": [
+       30,
+       37,
+       36,
+       18,
+       39
+      ],
+      "3": [
+       39,
+       36,
+       17,
+       20,
+       57
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_headband_strike_f.png"
+    },
+    "src": "spr/hd/pl2_acc_headband_strike_f.png"
+   },
+   "pl2_acc_headband_strike_m": {
+    "body": "m",
+    "clips": [
+     "strike"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "strike",
+    "layer": "acc_headband",
+    "pack": {
+     "box": {
+      "0": [
+       30,
+       38,
+       37,
+       19,
+       0
+      ],
+      "1": [
+       41,
+       36,
+       16,
+       20,
+       19
+      ],
+      "2": [
+       30,
+       37,
+       36,
+       18,
+       39
+      ],
+      "3": [
+       39,
+       36,
+       17,
+       20,
+       57
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_headband_strike_m.png"
+    },
+    "src": "spr/hd/pl2_acc_headband_strike_m.png"
+   },
+   "pl2_acc_hoops_axe_f": {
+    "body": "f",
+    "clips": [
+     "axe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "axe",
+    "layer": "acc_hoops",
+    "pack": {
+     "box": {
+      "0": [
+       29,
+       57,
+       38,
+       18,
+       0
+      ],
+      "1": [
+       42,
+       59,
+       21,
+       10,
+       18
+      ],
+      "2": [
+       29,
+       57,
+       38,
+       16,
+       28
+      ],
+      "3": [
+       33,
+       59,
+       21,
+       10,
+       44
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_hoops_axe_f.png"
+    },
+    "src": "spr/hd/pl2_acc_hoops_axe_f.png"
+   },
+   "pl2_acc_hoops_axe_m": {
+    "body": "m",
+    "clips": [
+     "axe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "axe",
+    "layer": "acc_hoops",
+    "pack": {
+     "box": {
+      "0": [
+       28,
+       57,
+       40,
+       18,
+       0
+      ],
+      "1": [
+       42,
+       59,
+       21,
+       10,
+       18
+      ],
+      "2": [
+       28,
+       57,
+       40,
+       16,
+       28
+      ],
+      "3": [
+       33,
+       59,
+       21,
+       10,
+       44
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_hoops_axe_m.png"
+    },
+    "src": "spr/hd/pl2_acc_hoops_axe_m.png"
+   },
+   "pl2_acc_hoops_can_f": {
+    "body": "f",
+    "clips": [
+     "can"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "can",
+    "layer": "acc_hoops",
+    "pack": {
+     "box": {
+      "0": [
+       27,
+       58,
+       40,
+       11,
+       0
+      ],
+      "1": [
+       41,
+       60,
+       15,
+       7,
+       11
+      ],
+      "2": [
+       29,
+       58,
+       40,
+       10,
+       18
+      ],
+      "3": [
+       40,
+       60,
+       15,
+       7,
+       28
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_hoops_can_f.png"
+    },
+    "src": "spr/hd/pl2_acc_hoops_can_f.png"
+   },
+   "pl2_acc_hoops_can_m": {
+    "body": "m",
+    "clips": [
+     "can"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "can",
+    "layer": "acc_hoops",
+    "pack": {
+     "box": {
+      "0": [
+       26,
+       58,
+       42,
+       11,
+       0
+      ],
+      "1": [
+       41,
+       60,
+       15,
+       7,
+       11
+      ],
+      "2": [
+       28,
+       58,
+       42,
+       10,
+       18
+      ],
+      "3": [
+       40,
+       60,
+       15,
+       7,
+       28
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_hoops_can_m.png"
+    },
+    "src": "spr/hd/pl2_acc_hoops_can_m.png"
+   },
+   "pl2_acc_hoops_f": {
+    "body": "f",
+    "clips": [
+     "idle",
+     "walk",
+     "run",
+     "reach",
+     "hurt",
+     "sit",
+     "spellcast"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "move",
+    "layer": "acc_hoops",
+    "pack": {
+     "box": {
+      "0": [
+       29,
+       57,
+       38,
+       10,
+       0
+      ],
+      "1": [
+       50,
+       59,
+       7,
+       7,
+       10
+      ],
+      "10": [
+       28,
+       58,
+       40,
+       12,
+       97
+      ],
+      "11": [
+       45,
+       60,
+       7,
+       9,
+       109
+      ],
+      "12": [
+       29,
+       59,
+       38,
+       31,
+       118
+      ],
+      "13": [
+       20,
+       61,
+       34,
+       27,
+       149
+      ],
+      "14": [
+       29,
+       59,
+       38,
+       26,
+       176
+      ],
+      "15": [
+       42,
+       61,
+       35,
+       27,
+       202
+      ],
+      "16": [
+       29,
+       57,
+       38,
+       22,
+       229
+      ],
+      "17": [
+       46,
+       60,
+       14,
+       11,
+       251
+      ],
+      "18": [
+       29,
+       57,
+       38,
+       22,
+       262
+      ],
+      "19": [
+       36,
+       60,
+       14,
+       11,
+       284
+      ],
+      "2": [
+       29,
+       57,
+       38,
+       10,
+       17
+      ],
+      "20": [
+       29,
+       65,
+       38,
+       10,
+       295
+      ],
+      "21": [
+       50,
+       67,
+       7,
+       7,
+       305
+      ],
+      "22": [
+       29,
+       65,
+       38,
+       10,
+       312
+      ],
+      "23": [
+       39,
+       67,
+       7,
+       7,
+       322
+      ],
+      "24": [
+       26,
+       57,
+       41,
+       14,
+       329
+      ],
+      "25": [
+       44,
+       60,
+       14,
+       9,
+       343
+      ],
+      "26": [
+       29,
+       57,
+       41,
+       13,
+       352
+      ],
+      "27": [
+       38,
+       60,
+       14,
+       9,
+       365
+      ],
+      "3": [
+       39,
+       59,
+       7,
+       7,
+       27
+      ],
+      "4": [
+       28,
+       57,
+       40,
+       12,
+       34
+      ],
+      "5": [
+       50,
+       59,
+       7,
+       9,
+       46
+      ],
+      "6": [
+       28,
+       57,
+       40,
+       12,
+       55
+      ],
+      "7": [
+       39,
+       59,
+       7,
+       9,
+       67
+      ],
+      "8": [
+       28,
+       58,
+       40,
+       12,
+       76
+      ],
+      "9": [
+       44,
+       60,
+       7,
+       9,
+       88
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_hoops_f.png"
+    },
+    "src": "spr/hd/pl2_acc_hoops_f.png"
+   },
+   "pl2_acc_hoops_hoe_f": {
+    "body": "f",
+    "clips": [
+     "hoe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "hoe",
+    "layer": "acc_hoops",
+    "pack": {
+     "box": {
+      "0": [
+       29,
+       57,
+       38,
+       18,
+       0
+      ],
+      "1": [
+       38,
+       59,
+       21,
+       13,
+       18
+      ],
+      "2": [
+       25,
+       57,
+       46,
+       21,
+       31
+      ],
+      "3": [
+       37,
+       59,
+       21,
+       13,
+       52
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_hoops_hoe_f.png"
+    },
+    "src": "spr/hd/pl2_acc_hoops_hoe_f.png"
+   },
+   "pl2_acc_hoops_hoe_m": {
+    "body": "m",
+    "clips": [
+     "hoe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "hoe",
+    "layer": "acc_hoops",
+    "pack": {
+     "box": {
+      "0": [
+       28,
+       57,
+       40,
+       18,
+       0
+      ],
+      "1": [
+       38,
+       59,
+       21,
+       13,
+       18
+      ],
+      "2": [
+       24,
+       57,
+       48,
+       21,
+       31
+      ],
+      "3": [
+       37,
+       59,
+       21,
+       13,
+       52
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_hoops_hoe_m.png"
+    },
+    "src": "spr/hd/pl2_acc_hoops_hoe_m.png"
+   },
+   "pl2_acc_hoops_m": {
+    "body": "m",
+    "clips": [
+     "idle",
+     "walk",
+     "run",
+     "reach",
+     "hurt",
+     "sit",
+     "spellcast"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "move",
+    "layer": "acc_hoops",
+    "pack": {
+     "box": {
+      "0": [
+       28,
+       57,
+       40,
+       10,
+       0
+      ],
+      "1": [
+       50,
+       59,
+       7,
+       7,
+       10
+      ],
+      "10": [
+       27,
+       58,
+       42,
+       12,
+       97
+      ],
+      "11": [
+       45,
+       60,
+       7,
+       9,
+       109
+      ],
+      "12": [
+       28,
+       59,
+       40,
+       31,
+       118
+      ],
+      "13": [
+       20,
+       61,
+       34,
+       27,
+       149
+      ],
+      "14": [
+       28,
+       59,
+       40,
+       26,
+       176
+      ],
+      "15": [
+       42,
+       61,
+       35,
+       27,
+       202
+      ],
+      "16": [
+       28,
+       57,
+       40,
+       22,
+       229
+      ],
+      "17": [
+       46,
+       60,
+       14,
+       11,
+       251
+      ],
+      "18": [
+       28,
+       57,
+       40,
+       22,
+       262
+      ],
+      "19": [
+       36,
+       60,
+       14,
+       11,
+       284
+      ],
+      "2": [
+       28,
+       57,
+       40,
+       10,
+       17
+      ],
+      "20": [
+       28,
+       65,
+       40,
+       10,
+       295
+      ],
+      "21": [
+       50,
+       67,
+       7,
+       7,
+       305
+      ],
+      "22": [
+       28,
+       65,
+       40,
+       10,
+       312
+      ],
+      "23": [
+       39,
+       67,
+       7,
+       7,
+       322
+      ],
+      "24": [
+       25,
+       57,
+       43,
+       14,
+       329
+      ],
+      "25": [
+       44,
+       60,
+       14,
+       9,
+       343
+      ],
+      "26": [
+       28,
+       57,
+       43,
+       13,
+       352
+      ],
+      "27": [
+       38,
+       60,
+       14,
+       9,
+       365
+      ],
+      "3": [
+       39,
+       59,
+       7,
+       7,
+       27
+      ],
+      "4": [
+       27,
+       57,
+       42,
+       12,
+       34
+      ],
+      "5": [
+       50,
+       59,
+       7,
+       9,
+       46
+      ],
+      "6": [
+       27,
+       57,
+       42,
+       12,
+       55
+      ],
+      "7": [
+       39,
+       59,
+       7,
+       9,
+       67
+      ],
+      "8": [
+       27,
+       58,
+       42,
+       12,
+       76
+      ],
+      "9": [
+       44,
+       60,
+       7,
+       9,
+       88
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_hoops_m.png"
+    },
+    "src": "spr/hd/pl2_acc_hoops_m.png"
+   },
+   "pl2_acc_hoops_pick_f": {
+    "body": "f",
+    "clips": [
+     "pick"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "pick",
+    "layer": "acc_hoops",
+    "pack": {
+     "box": {
+      "0": [
+       29,
+       57,
+       38,
+       18,
+       0
+      ],
+      "1": [
+       42,
+       59,
+       21,
+       10,
+       18
+      ],
+      "2": [
+       29,
+       57,
+       38,
+       17,
+       28
+      ],
+      "3": [
+       33,
+       59,
+       21,
+       10,
+       45
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_hoops_pick_f.png"
+    },
+    "src": "spr/hd/pl2_acc_hoops_pick_f.png"
+   },
+   "pl2_acc_hoops_pick_m": {
+    "body": "m",
+    "clips": [
+     "pick"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "pick",
+    "layer": "acc_hoops",
+    "pack": {
+     "box": {
+      "0": [
+       28,
+       57,
+       40,
+       18,
+       0
+      ],
+      "1": [
+       42,
+       59,
+       21,
+       10,
+       18
+      ],
+      "2": [
+       28,
+       57,
+       40,
+       17,
+       28
+      ],
+      "3": [
+       33,
+       59,
+       21,
+       10,
+       45
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_hoops_pick_m.png"
+    },
+    "src": "spr/hd/pl2_acc_hoops_pick_m.png"
+   },
+   "pl2_acc_hoops_rod_f": {
+    "body": "f",
+    "clips": [
+     "rod"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "rod",
+    "layer": "acc_hoops",
+    "pack": {
+     "box": {
+      "0": [
+       26,
+       58,
+       44,
+       11,
+       0
+      ],
+      "1": [
+       44,
+       60,
+       19,
+       9,
+       11
+      ],
+      "2": [
+       26,
+       58,
+       44,
+       11,
+       20
+      ],
+      "3": [
+       33,
+       60,
+       19,
+       9,
+       31
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_hoops_rod_f.png"
+    },
+    "src": "spr/hd/pl2_acc_hoops_rod_f.png"
+   },
+   "pl2_acc_hoops_rod_m": {
+    "body": "m",
+    "clips": [
+     "rod"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "rod",
+    "layer": "acc_hoops",
+    "pack": {
+     "box": {
+      "0": [
+       25,
+       58,
+       46,
+       11,
+       0
+      ],
+      "1": [
+       44,
+       60,
+       19,
+       9,
+       11
+      ],
+      "2": [
+       25,
+       58,
+       46,
+       11,
+       20
+      ],
+      "3": [
+       33,
+       60,
+       19,
+       9,
+       31
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_hoops_rod_m.png"
+    },
+    "src": "spr/hd/pl2_acc_hoops_rod_m.png"
+   },
+   "pl2_acc_hoops_strike_f": {
+    "body": "f",
+    "clips": [
+     "strike"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "strike",
+    "layer": "acc_hoops",
+    "pack": {
+     "box": {
+      "0": [
+       27,
+       58,
+       43,
+       14,
+       0
+      ],
+      "1": [
+       42,
+       59,
+       16,
+       11,
+       14
+      ],
+      "2": [
+       27,
+       58,
+       42,
+       12,
+       25
+      ],
+      "3": [
+       38,
+       59,
+       16,
+       11,
+       37
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_hoops_strike_f.png"
+    },
+    "src": "spr/hd/pl2_acc_hoops_strike_f.png"
+   },
+   "pl2_acc_hoops_strike_m": {
+    "body": "m",
+    "clips": [
+     "strike"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "strike",
+    "layer": "acc_hoops",
+    "pack": {
+     "box": {
+      "0": [
+       26,
+       58,
+       45,
+       14,
+       0
+      ],
+      "1": [
+       42,
+       59,
+       16,
+       11,
+       14
+      ],
+      "2": [
+       26,
+       58,
+       44,
+       12,
+       25
+      ],
+      "3": [
+       38,
+       59,
+       16,
+       11,
+       37
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_hoops_strike_m.png"
+    },
+    "src": "spr/hd/pl2_acc_hoops_strike_m.png"
+   },
    "pl2_acc_necklace_axe_f": {
     "body": "f",
     "clips": [
@@ -37558,6 +42196,2898 @@
      "src": "spr/hd/pack/pl2_acc_necklace_strike_m.png"
     },
     "src": "spr/hd/pl2_acc_necklace_strike_m.png"
+   },
+   "pl2_acc_plaguemask_axe_f": {
+    "body": "f",
+    "clips": [
+     "axe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "axe",
+    "layer": "acc_plaguemask",
+    "pack": {
+     "box": {
+      "0": [
+       32,
+       47,
+       32,
+       31,
+       0
+      ],
+      "1": [
+       20,
+       47,
+       54,
+       31,
+       31
+      ],
+      "2": [
+       29,
+       51,
+       38,
+       8,
+       62
+      ],
+      "3": [
+       22,
+       47,
+       53,
+       31,
+       70
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_plaguemask_axe_f.png"
+    },
+    "src": "spr/hd/pl2_acc_plaguemask_axe_f.png"
+   },
+   "pl2_acc_plaguemask_axe_m": {
+    "body": "m",
+    "clips": [
+     "axe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "axe",
+    "layer": "acc_plaguemask",
+    "pack": {
+     "box": {
+      "0": [
+       32,
+       47,
+       32,
+       32,
+       0
+      ],
+      "1": [
+       19,
+       47,
+       55,
+       31,
+       32
+      ],
+      "2": [
+       29,
+       51,
+       38,
+       8,
+       63
+      ],
+      "3": [
+       22,
+       47,
+       54,
+       31,
+       71
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_plaguemask_axe_m.png"
+    },
+    "src": "spr/hd/pl2_acc_plaguemask_axe_m.png"
+   },
+   "pl2_acc_plaguemask_can_f": {
+    "body": "f",
+    "clips": [
+     "can"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "can",
+    "layer": "acc_plaguemask",
+    "pack": {
+     "box": {
+      "0": [
+       30,
+       48,
+       34,
+       24,
+       0
+      ],
+      "1": [
+       17,
+       51,
+       47,
+       23,
+       24
+      ],
+      "2": [
+       29,
+       52,
+       40,
+       2,
+       47
+      ],
+      "3": [
+       32,
+       51,
+       46,
+       23,
+       49
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_plaguemask_can_f.png"
+    },
+    "src": "spr/hd/pl2_acc_plaguemask_can_f.png"
+   },
+   "pl2_acc_plaguemask_can_m": {
+    "body": "m",
+    "clips": [
+     "can"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "can",
+    "layer": "acc_plaguemask",
+    "pack": {
+     "box": {
+      "0": [
+       30,
+       48,
+       34,
+       25,
+       0
+      ],
+      "1": [
+       17,
+       51,
+       47,
+       24,
+       25
+      ],
+      "2": [
+       29,
+       52,
+       40,
+       2,
+       49
+      ],
+      "3": [
+       32,
+       51,
+       46,
+       24,
+       51
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_plaguemask_can_m.png"
+    },
+    "src": "spr/hd/pl2_acc_plaguemask_can_m.png"
+   },
+   "pl2_acc_plaguemask_f": {
+    "body": "f",
+    "clips": [
+     "idle",
+     "walk",
+     "run",
+     "reach",
+     "hurt",
+     "sit",
+     "spellcast"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "move",
+    "layer": "acc_plaguemask",
+    "pack": {
+     "box": {
+      "0": [
+       32,
+       47,
+       32,
+       23,
+       0
+      ],
+      "1": [
+       23,
+       49,
+       43,
+       21,
+       23
+      ],
+      "10": [
+       28,
+       52,
+       40,
+       4,
+       190
+      ],
+      "11": [
+       36,
+       50,
+       41,
+       23,
+       194
+      ],
+      "12": [
+       32,
+       49,
+       32,
+       47,
+       217
+      ],
+      "13": [
+       1,
+       52,
+       62,
+       45,
+       264
+      ],
+      "14": [
+       29,
+       53,
+       38,
+       18,
+       309
+      ],
+      "15": [
+       33,
+       52,
+       62,
+       45,
+       327
+      ],
+      "16": [
+       32,
+       46,
+       32,
+       37,
+       372
+      ],
+      "17": [
+       22,
+       47,
+       49,
+       31,
+       409
+      ],
+      "18": [
+       29,
+       51,
+       38,
+       14,
+       440
+      ],
+      "19": [
+       25,
+       47,
+       48,
+       31,
+       454
+      ],
+      "2": [
+       29,
+       51,
+       38,
+       2,
+       44
+      ],
+      "20": [
+       32,
+       55,
+       32,
+       23,
+       485
+      ],
+      "21": [
+       23,
+       57,
+       43,
+       21,
+       508
+      ],
+      "22": [
+       29,
+       59,
+       38,
+       2,
+       529
+      ],
+      "23": [
+       30,
+       57,
+       42,
+       21,
+       531
+      ],
+      "24": [
+       29,
+       47,
+       35,
+       27,
+       552
+      ],
+      "25": [
+       20,
+       48,
+       48,
+       26,
+       579
+      ],
+      "26": [
+       29,
+       51,
+       41,
+       5,
+       605
+      ],
+      "27": [
+       28,
+       48,
+       47,
+       26,
+       610
+      ],
+      "3": [
+       30,
+       49,
+       42,
+       21,
+       46
+      ],
+      "4": [
+       31,
+       47,
+       34,
+       25,
+       67
+      ],
+      "5": [
+       23,
+       49,
+       43,
+       23,
+       92
+      ],
+      "6": [
+       28,
+       51,
+       40,
+       4,
+       115
+      ],
+      "7": [
+       30,
+       49,
+       42,
+       23,
+       119
+      ],
+      "8": [
+       31,
+       48,
+       34,
+       25,
+       142
+      ],
+      "9": [
+       18,
+       50,
+       42,
+       23,
+       167
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_plaguemask_f.png"
+    },
+    "src": "spr/hd/pl2_acc_plaguemask_f.png"
+   },
+   "pl2_acc_plaguemask_hoe_f": {
+    "body": "f",
+    "clips": [
+     "hoe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "hoe",
+    "layer": "acc_plaguemask",
+    "pack": {
+     "box": {
+      "0": [
+       32,
+       47,
+       32,
+       31,
+       0
+      ],
+      "1": [
+       15,
+       48,
+       54,
+       31,
+       31
+      ],
+      "2": [
+       25,
+       51,
+       46,
+       13,
+       62
+      ],
+      "3": [
+       27,
+       48,
+       53,
+       31,
+       75
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_plaguemask_hoe_f.png"
+    },
+    "src": "spr/hd/pl2_acc_plaguemask_hoe_f.png"
+   },
+   "pl2_acc_plaguemask_hoe_m": {
+    "body": "m",
+    "clips": [
+     "hoe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "hoe",
+    "layer": "acc_plaguemask",
+    "pack": {
+     "box": {
+      "0": [
+       32,
+       47,
+       32,
+       32,
+       0
+      ],
+      "1": [
+       15,
+       48,
+       54,
+       32,
+       32
+      ],
+      "2": [
+       25,
+       51,
+       46,
+       13,
+       64
+      ],
+      "3": [
+       27,
+       48,
+       53,
+       32,
+       77
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_plaguemask_hoe_m.png"
+    },
+    "src": "spr/hd/pl2_acc_plaguemask_hoe_m.png"
+   },
+   "pl2_acc_plaguemask_m": {
+    "body": "m",
+    "clips": [
+     "idle",
+     "walk",
+     "run",
+     "reach",
+     "hurt",
+     "sit",
+     "spellcast"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "move",
+    "layer": "acc_plaguemask",
+    "pack": {
+     "box": {
+      "0": [
+       32,
+       47,
+       32,
+       24,
+       0
+      ],
+      "1": [
+       23,
+       49,
+       43,
+       22,
+       24
+      ],
+      "10": [
+       28,
+       52,
+       40,
+       4,
+       198
+      ],
+      "11": [
+       36,
+       50,
+       41,
+       24,
+       202
+      ],
+      "12": [
+       32,
+       49,
+       32,
+       48,
+       226
+      ],
+      "13": [
+       1,
+       52,
+       62,
+       45,
+       274
+      ],
+      "14": [
+       29,
+       53,
+       38,
+       18,
+       319
+      ],
+      "15": [
+       33,
+       52,
+       62,
+       45,
+       337
+      ],
+      "16": [
+       32,
+       46,
+       32,
+       38,
+       382
+      ],
+      "17": [
+       22,
+       47,
+       49,
+       32,
+       420
+      ],
+      "18": [
+       29,
+       51,
+       38,
+       14,
+       452
+      ],
+      "19": [
+       25,
+       47,
+       48,
+       32,
+       466
+      ],
+      "2": [
+       29,
+       51,
+       38,
+       2,
+       46
+      ],
+      "20": [
+       32,
+       55,
+       32,
+       24,
+       498
+      ],
+      "21": [
+       23,
+       57,
+       43,
+       22,
+       522
+      ],
+      "22": [
+       29,
+       59,
+       38,
+       2,
+       544
+      ],
+      "23": [
+       30,
+       57,
+       42,
+       22,
+       546
+      ],
+      "24": [
+       29,
+       47,
+       35,
+       28,
+       568
+      ],
+      "25": [
+       19,
+       48,
+       49,
+       27,
+       596
+      ],
+      "26": [
+       29,
+       51,
+       41,
+       5,
+       623
+      ],
+      "27": [
+       28,
+       48,
+       48,
+       27,
+       628
+      ],
+      "3": [
+       30,
+       49,
+       42,
+       22,
+       48
+      ],
+      "4": [
+       31,
+       47,
+       34,
+       26,
+       70
+      ],
+      "5": [
+       23,
+       49,
+       43,
+       24,
+       96
+      ],
+      "6": [
+       28,
+       51,
+       40,
+       4,
+       120
+      ],
+      "7": [
+       30,
+       49,
+       42,
+       24,
+       124
+      ],
+      "8": [
+       31,
+       48,
+       34,
+       26,
+       148
+      ],
+      "9": [
+       18,
+       50,
+       42,
+       24,
+       174
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_plaguemask_m.png"
+    },
+    "src": "spr/hd/pl2_acc_plaguemask_m.png"
+   },
+   "pl2_acc_plaguemask_pick_f": {
+    "body": "f",
+    "clips": [
+     "pick"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "pick",
+    "layer": "acc_plaguemask",
+    "pack": {
+     "box": {
+      "0": [
+       32,
+       47,
+       32,
+       31,
+       0
+      ],
+      "1": [
+       20,
+       47,
+       54,
+       31,
+       31
+      ],
+      "2": [
+       29,
+       51,
+       38,
+       9,
+       62
+      ],
+      "3": [
+       22,
+       47,
+       53,
+       31,
+       71
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_plaguemask_pick_f.png"
+    },
+    "src": "spr/hd/pl2_acc_plaguemask_pick_f.png"
+   },
+   "pl2_acc_plaguemask_pick_m": {
+    "body": "m",
+    "clips": [
+     "pick"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "pick",
+    "layer": "acc_plaguemask",
+    "pack": {
+     "box": {
+      "0": [
+       32,
+       47,
+       32,
+       32,
+       0
+      ],
+      "1": [
+       19,
+       47,
+       55,
+       31,
+       32
+      ],
+      "2": [
+       29,
+       51,
+       38,
+       9,
+       63
+      ],
+      "3": [
+       22,
+       47,
+       54,
+       31,
+       72
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_plaguemask_pick_m.png"
+    },
+    "src": "spr/hd/pl2_acc_plaguemask_pick_m.png"
+   },
+   "pl2_acc_plaguemask_rod_f": {
+    "body": "f",
+    "clips": [
+     "rod"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "rod",
+    "layer": "acc_plaguemask",
+    "pack": {
+     "box": {
+      "0": [
+       29,
+       48,
+       38,
+       24,
+       0
+      ],
+      "1": [
+       19,
+       47,
+       55,
+       27,
+       24
+      ],
+      "2": [
+       26,
+       52,
+       44,
+       3,
+       51
+      ],
+      "3": [
+       22,
+       47,
+       54,
+       27,
+       54
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_plaguemask_rod_f.png"
+    },
+    "src": "spr/hd/pl2_acc_plaguemask_rod_f.png"
+   },
+   "pl2_acc_plaguemask_rod_m": {
+    "body": "m",
+    "clips": [
+     "rod"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "rod",
+    "layer": "acc_plaguemask",
+    "pack": {
+     "box": {
+      "0": [
+       29,
+       48,
+       38,
+       25,
+       0
+      ],
+      "1": [
+       18,
+       47,
+       56,
+       28,
+       25
+      ],
+      "2": [
+       26,
+       52,
+       44,
+       3,
+       53
+      ],
+      "3": [
+       22,
+       47,
+       55,
+       28,
+       56
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_plaguemask_rod_m.png"
+    },
+    "src": "spr/hd/pl2_acc_plaguemask_rod_m.png"
+   },
+   "pl2_acc_plaguemask_strike_f": {
+    "body": "f",
+    "clips": [
+     "strike"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "strike",
+    "layer": "acc_plaguemask",
+    "pack": {
+     "box": {
+      "0": [
+       30,
+       48,
+       39,
+       27,
+       0
+      ],
+      "1": [
+       18,
+       49,
+       49,
+       26,
+       27
+      ],
+      "2": [
+       27,
+       52,
+       42,
+       4,
+       53
+      ],
+      "3": [
+       29,
+       49,
+       48,
+       26,
+       57
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_plaguemask_strike_f.png"
+    },
+    "src": "spr/hd/pl2_acc_plaguemask_strike_f.png"
+   },
+   "pl2_acc_plaguemask_strike_m": {
+    "body": "m",
+    "clips": [
+     "strike"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "strike",
+    "layer": "acc_plaguemask",
+    "pack": {
+     "box": {
+      "0": [
+       30,
+       48,
+       39,
+       28,
+       0
+      ],
+      "1": [
+       17,
+       49,
+       50,
+       27,
+       28
+      ],
+      "2": [
+       27,
+       52,
+       42,
+       4,
+       55
+      ],
+      "3": [
+       29,
+       49,
+       49,
+       27,
+       59
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_plaguemask_strike_m.png"
+    },
+    "src": "spr/hd/pl2_acc_plaguemask_strike_m.png"
+   },
+   "pl2_acc_porcelain_axe_f": {
+    "body": "f",
+    "clips": [
+     "axe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "axe",
+    "layer": "acc_porcelain",
+    "pack": {
+     "box": {
+      "0": [
+       33,
+       47,
+       30,
+       31,
+       0
+      ],
+      "1": [
+       29,
+       46,
+       45,
+       30,
+       31
+      ],
+      "2": [
+       29,
+       51,
+       38,
+       9,
+       61
+      ],
+      "3": [
+       22,
+       46,
+       45,
+       30,
+       70
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_porcelain_axe_f.png"
+    },
+    "src": "spr/hd/pl2_acc_porcelain_axe_f.png"
+   },
+   "pl2_acc_porcelain_axe_m": {
+    "body": "m",
+    "clips": [
+     "axe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "axe",
+    "layer": "acc_porcelain",
+    "pack": {
+     "box": {
+      "0": [
+       33,
+       48,
+       30,
+       31,
+       0
+      ],
+      "1": [
+       28,
+       46,
+       46,
+       31,
+       31
+      ],
+      "2": [
+       29,
+       51,
+       38,
+       9,
+       62
+      ],
+      "3": [
+       22,
+       46,
+       46,
+       31,
+       71
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_porcelain_axe_m.png"
+    },
+    "src": "spr/hd/pl2_acc_porcelain_axe_m.png"
+   },
+   "pl2_acc_porcelain_can_f": {
+    "body": "f",
+    "clips": [
+     "can"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "can",
+    "layer": "acc_porcelain",
+    "pack": {
+     "box": {
+      "0": [
+       31,
+       48,
+       32,
+       24,
+       0
+      ],
+      "1": [
+       28,
+       50,
+       36,
+       24,
+       24
+      ],
+      "2": [
+       29,
+       52,
+       40,
+       3,
+       48
+      ],
+      "3": [
+       32,
+       50,
+       36,
+       24,
+       51
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_porcelain_can_f.png"
+    },
+    "src": "spr/hd/pl2_acc_porcelain_can_f.png"
+   },
+   "pl2_acc_porcelain_can_m": {
+    "body": "m",
+    "clips": [
+     "can"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "can",
+    "layer": "acc_porcelain",
+    "pack": {
+     "box": {
+      "0": [
+       31,
+       49,
+       32,
+       24,
+       0
+      ],
+      "1": [
+       27,
+       50,
+       37,
+       25,
+       24
+      ],
+      "2": [
+       29,
+       52,
+       40,
+       3,
+       49
+      ],
+      "3": [
+       32,
+       50,
+       37,
+       25,
+       52
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_porcelain_can_m.png"
+    },
+    "src": "spr/hd/pl2_acc_porcelain_can_m.png"
+   },
+   "pl2_acc_porcelain_f": {
+    "body": "f",
+    "clips": [
+     "idle",
+     "walk",
+     "run",
+     "reach",
+     "hurt",
+     "sit",
+     "spellcast"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "move",
+    "layer": "acc_porcelain",
+    "pack": {
+     "box": {
+      "0": [
+       33,
+       47,
+       30,
+       23,
+       0
+      ],
+      "1": [
+       36,
+       48,
+       30,
+       22,
+       23
+      ],
+      "10": [
+       28,
+       52,
+       40,
+       5,
+       197
+      ],
+      "11": [
+       36,
+       49,
+       30,
+       24,
+       202
+      ],
+      "12": [
+       33,
+       49,
+       30,
+       47,
+       226
+      ],
+      "13": [
+       7,
+       51,
+       56,
+       42,
+       273
+      ],
+      "14": [
+       29,
+       53,
+       38,
+       19,
+       315
+      ],
+      "15": [
+       33,
+       51,
+       57,
+       42,
+       334
+      ],
+      "16": [
+       33,
+       46,
+       30,
+       37,
+       376
+      ],
+      "17": [
+       33,
+       46,
+       38,
+       32,
+       413
+      ],
+      "18": [
+       29,
+       51,
+       38,
+       15,
+       445
+      ],
+      "19": [
+       25,
+       46,
+       38,
+       32,
+       460
+      ],
+      "2": [
+       29,
+       51,
+       38,
+       3,
+       45
+      ],
+      "20": [
+       33,
+       55,
+       30,
+       23,
+       492
+      ],
+      "21": [
+       36,
+       56,
+       30,
+       22,
+       515
+      ],
+      "22": [
+       29,
+       59,
+       38,
+       3,
+       537
+      ],
+      "23": [
+       30,
+       56,
+       30,
+       22,
+       540
+      ],
+      "24": [
+       30,
+       47,
+       33,
+       27,
+       562
+      ],
+      "25": [
+       31,
+       47,
+       36,
+       27,
+       589
+      ],
+      "26": [
+       29,
+       51,
+       41,
+       6,
+       616
+      ],
+      "27": [
+       29,
+       47,
+       36,
+       27,
+       622
+      ],
+      "3": [
+       30,
+       48,
+       30,
+       22,
+       48
+      ],
+      "4": [
+       32,
+       47,
+       32,
+       25,
+       70
+      ],
+      "5": [
+       36,
+       48,
+       30,
+       24,
+       95
+      ],
+      "6": [
+       28,
+       51,
+       40,
+       5,
+       119
+      ],
+      "7": [
+       30,
+       48,
+       30,
+       24,
+       124
+      ],
+      "8": [
+       32,
+       48,
+       32,
+       25,
+       148
+      ],
+      "9": [
+       30,
+       49,
+       30,
+       24,
+       173
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_porcelain_f.png"
+    },
+    "src": "spr/hd/pl2_acc_porcelain_f.png"
+   },
+   "pl2_acc_porcelain_hoe_f": {
+    "body": "f",
+    "clips": [
+     "hoe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "hoe",
+    "layer": "acc_porcelain",
+    "pack": {
+     "box": {
+      "0": [
+       33,
+       47,
+       30,
+       31,
+       0
+      ],
+      "1": [
+       25,
+       47,
+       44,
+       32,
+       31
+      ],
+      "2": [
+       25,
+       51,
+       46,
+       14,
+       63
+      ],
+      "3": [
+       27,
+       47,
+       44,
+       32,
+       77
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_porcelain_hoe_f.png"
+    },
+    "src": "spr/hd/pl2_acc_porcelain_hoe_f.png"
+   },
+   "pl2_acc_porcelain_hoe_m": {
+    "body": "m",
+    "clips": [
+     "hoe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "hoe",
+    "layer": "acc_porcelain",
+    "pack": {
+     "box": {
+      "0": [
+       33,
+       48,
+       30,
+       31,
+       0
+      ],
+      "1": [
+       25,
+       47,
+       44,
+       33,
+       31
+      ],
+      "2": [
+       25,
+       51,
+       46,
+       14,
+       64
+      ],
+      "3": [
+       27,
+       47,
+       44,
+       33,
+       78
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_porcelain_hoe_m.png"
+    },
+    "src": "spr/hd/pl2_acc_porcelain_hoe_m.png"
+   },
+   "pl2_acc_porcelain_m": {
+    "body": "m",
+    "clips": [
+     "idle",
+     "walk",
+     "run",
+     "reach",
+     "hurt",
+     "sit",
+     "spellcast"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "move",
+    "layer": "acc_porcelain",
+    "pack": {
+     "box": {
+      "0": [
+       33,
+       48,
+       30,
+       23,
+       0
+      ],
+      "1": [
+       35,
+       48,
+       31,
+       23,
+       23
+      ],
+      "10": [
+       28,
+       52,
+       40,
+       5,
+       202
+      ],
+      "11": [
+       36,
+       49,
+       30,
+       25,
+       207
+      ],
+      "12": [
+       33,
+       50,
+       30,
+       47,
+       232
+      ],
+      "13": [
+       7,
+       51,
+       56,
+       43,
+       279
+      ],
+      "14": [
+       29,
+       53,
+       38,
+       19,
+       322
+      ],
+      "15": [
+       33,
+       51,
+       57,
+       43,
+       341
+      ],
+      "16": [
+       33,
+       47,
+       30,
+       37,
+       384
+      ],
+      "17": [
+       33,
+       46,
+       38,
+       33,
+       421
+      ],
+      "18": [
+       29,
+       51,
+       38,
+       15,
+       454
+      ],
+      "19": [
+       25,
+       46,
+       38,
+       33,
+       469
+      ],
+      "2": [
+       29,
+       51,
+       38,
+       3,
+       46
+      ],
+      "20": [
+       33,
+       56,
+       30,
+       23,
+       502
+      ],
+      "21": [
+       35,
+       56,
+       31,
+       23,
+       525
+      ],
+      "22": [
+       29,
+       59,
+       38,
+       3,
+       548
+      ],
+      "23": [
+       30,
+       56,
+       31,
+       23,
+       551
+      ],
+      "24": [
+       30,
+       48,
+       33,
+       27,
+       574
+      ],
+      "25": [
+       30,
+       47,
+       37,
+       28,
+       601
+      ],
+      "26": [
+       29,
+       51,
+       41,
+       6,
+       629
+      ],
+      "27": [
+       29,
+       47,
+       37,
+       28,
+       635
+      ],
+      "3": [
+       30,
+       48,
+       31,
+       23,
+       49
+      ],
+      "4": [
+       32,
+       48,
+       32,
+       25,
+       72
+      ],
+      "5": [
+       35,
+       48,
+       31,
+       25,
+       97
+      ],
+      "6": [
+       28,
+       51,
+       40,
+       5,
+       122
+      ],
+      "7": [
+       30,
+       48,
+       31,
+       25,
+       127
+      ],
+      "8": [
+       32,
+       49,
+       32,
+       25,
+       152
+      ],
+      "9": [
+       30,
+       49,
+       30,
+       25,
+       177
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_porcelain_m.png"
+    },
+    "src": "spr/hd/pl2_acc_porcelain_m.png"
+   },
+   "pl2_acc_porcelain_pick_f": {
+    "body": "f",
+    "clips": [
+     "pick"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "pick",
+    "layer": "acc_porcelain",
+    "pack": {
+     "box": {
+      "0": [
+       33,
+       47,
+       30,
+       31,
+       0
+      ],
+      "1": [
+       29,
+       46,
+       45,
+       30,
+       31
+      ],
+      "2": [
+       29,
+       51,
+       38,
+       10,
+       61
+      ],
+      "3": [
+       22,
+       46,
+       45,
+       30,
+       71
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_porcelain_pick_f.png"
+    },
+    "src": "spr/hd/pl2_acc_porcelain_pick_f.png"
+   },
+   "pl2_acc_porcelain_pick_m": {
+    "body": "m",
+    "clips": [
+     "pick"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "pick",
+    "layer": "acc_porcelain",
+    "pack": {
+     "box": {
+      "0": [
+       33,
+       48,
+       30,
+       31,
+       0
+      ],
+      "1": [
+       28,
+       46,
+       46,
+       31,
+       31
+      ],
+      "2": [
+       29,
+       51,
+       38,
+       10,
+       62
+      ],
+      "3": [
+       22,
+       46,
+       46,
+       31,
+       72
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_porcelain_pick_m.png"
+    },
+    "src": "spr/hd/pl2_acc_porcelain_pick_m.png"
+   },
+   "pl2_acc_porcelain_rod_f": {
+    "body": "f",
+    "clips": [
+     "rod"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "rod",
+    "layer": "acc_porcelain",
+    "pack": {
+     "box": {
+      "0": [
+       30,
+       48,
+       36,
+       24,
+       0
+      ],
+      "1": [
+       31,
+       46,
+       43,
+       28,
+       24
+      ],
+      "2": [
+       26,
+       52,
+       44,
+       4,
+       52
+      ],
+      "3": [
+       22,
+       46,
+       43,
+       28,
+       56
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_porcelain_rod_f.png"
+    },
+    "src": "spr/hd/pl2_acc_porcelain_rod_f.png"
+   },
+   "pl2_acc_porcelain_rod_m": {
+    "body": "m",
+    "clips": [
+     "rod"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "rod",
+    "layer": "acc_porcelain",
+    "pack": {
+     "box": {
+      "0": [
+       30,
+       49,
+       36,
+       24,
+       0
+      ],
+      "1": [
+       30,
+       46,
+       44,
+       29,
+       24
+      ],
+      "2": [
+       26,
+       52,
+       44,
+       4,
+       53
+      ],
+      "3": [
+       22,
+       46,
+       44,
+       29,
+       57
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_porcelain_rod_m.png"
+    },
+    "src": "spr/hd/pl2_acc_porcelain_rod_m.png"
+   },
+   "pl2_acc_porcelain_strike_f": {
+    "body": "f",
+    "clips": [
+     "strike"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "strike",
+    "layer": "acc_porcelain",
+    "pack": {
+     "box": {
+      "0": [
+       31,
+       48,
+       37,
+       27,
+       0
+      ],
+      "1": [
+       29,
+       48,
+       38,
+       27,
+       27
+      ],
+      "2": [
+       27,
+       52,
+       42,
+       5,
+       54
+      ],
+      "3": [
+       29,
+       48,
+       38,
+       27,
+       59
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_porcelain_strike_f.png"
+    },
+    "src": "spr/hd/pl2_acc_porcelain_strike_f.png"
+   },
+   "pl2_acc_porcelain_strike_m": {
+    "body": "m",
+    "clips": [
+     "strike"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "strike",
+    "layer": "acc_porcelain",
+    "pack": {
+     "box": {
+      "0": [
+       31,
+       49,
+       37,
+       27,
+       0
+      ],
+      "1": [
+       29,
+       48,
+       38,
+       28,
+       27
+      ],
+      "2": [
+       27,
+       52,
+       42,
+       5,
+       55
+      ],
+      "3": [
+       29,
+       48,
+       38,
+       28,
+       60
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_porcelain_strike_m.png"
+    },
+    "src": "spr/hd/pl2_acc_porcelain_strike_m.png"
+   },
+   "pl2_acc_satchel_axe_f": {
+    "body": "f",
+    "clips": [
+     "axe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "axe",
+    "layer": "acc_satchel",
+    "pack": {
+     "box": {
+      "0": [
+       37,
+       74,
+       20,
+       30,
+       0
+      ],
+      "1": [
+       40,
+       74,
+       19,
+       21,
+       30
+      ],
+      "2": [
+       39,
+       73,
+       21,
+       31,
+       51
+      ],
+      "3": [
+       38,
+       74,
+       18,
+       29,
+       82
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_satchel_axe_f.png"
+    },
+    "src": "spr/hd/pl2_acc_satchel_axe_f.png"
+   },
+   "pl2_acc_satchel_axe_m": {
+    "body": "m",
+    "clips": [
+     "axe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "axe",
+    "layer": "acc_satchel",
+    "pack": {
+     "box": {
+      "0": [
+       37,
+       74,
+       20,
+       30,
+       0
+      ],
+      "1": [
+       41,
+       74,
+       18,
+       21,
+       30
+      ],
+      "2": [
+       39,
+       73,
+       20,
+       31,
+       51
+      ],
+      "3": [
+       38,
+       74,
+       19,
+       29,
+       82
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_satchel_axe_m.png"
+    },
+    "src": "spr/hd/pl2_acc_satchel_axe_m.png"
+   },
+   "pl2_acc_satchel_can_f": {
+    "body": "f",
+    "clips": [
+     "can"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "can",
+    "layer": "acc_satchel",
+    "pack": {
+     "box": {
+      "0": [
+       37,
+       75,
+       20,
+       27,
+       0
+      ],
+      "1": [
+       37,
+       74,
+       19,
+       18,
+       27
+      ],
+      "2": [
+       39,
+       75,
+       20,
+       27,
+       45
+      ],
+      "3": [
+       42,
+       75,
+       15,
+       26,
+       72
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_satchel_can_f.png"
+    },
+    "src": "spr/hd/pl2_acc_satchel_can_f.png"
+   },
+   "pl2_acc_satchel_can_m": {
+    "body": "m",
+    "clips": [
+     "can"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "can",
+    "layer": "acc_satchel",
+    "pack": {
+     "box": {
+      "0": [
+       37,
+       75,
+       20,
+       27,
+       0
+      ],
+      "1": [
+       38,
+       74,
+       17,
+       19,
+       27
+      ],
+      "2": [
+       39,
+       75,
+       20,
+       27,
+       46
+      ],
+      "3": [
+       42,
+       75,
+       15,
+       26,
+       73
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_satchel_can_m.png"
+    },
+    "src": "spr/hd/pl2_acc_satchel_can_m.png"
+   },
+   "pl2_acc_satchel_f": {
+    "body": "f",
+    "clips": [
+     "idle",
+     "walk",
+     "run",
+     "reach",
+     "hurt",
+     "sit",
+     "spellcast"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "move",
+    "layer": "acc_satchel",
+    "pack": {
+     "box": {
+      "0": [
+       37,
+       74,
+       20,
+       27,
+       0
+      ],
+      "1": [
+       40,
+       73,
+       16,
+       16,
+       27
+      ],
+      "10": [
+       38,
+       75,
+       22,
+       30,
+       247
+      ],
+      "11": [
+       45,
+       75,
+       11,
+       28,
+       277
+      ],
+      "12": [
+       38,
+       76,
+       19,
+       36,
+       305
+      ],
+      "13": [
+       26,
+       75,
+       29,
+       31,
+       341
+      ],
+      "14": [
+       39,
+       76,
+       21,
+       36,
+       372
+      ],
+      "15": [
+       43,
+       76,
+       28,
+       36,
+       408
+      ],
+      "16": [
+       37,
+       73,
+       20,
+       37,
+       444
+      ],
+      "17": [
+       38,
+       74,
+       20,
+       22,
+       481
+      ],
+      "18": [
+       39,
+       73,
+       21,
+       35,
+       503
+      ],
+      "19": [
+       40,
+       74,
+       16,
+       32,
+       538
+      ],
+      "2": [
+       39,
+       74,
+       20,
+       27,
+       43
+      ],
+      "20": [
+       37,
+       82,
+       20,
+       27,
+       570
+      ],
+      "21": [
+       40,
+       82,
+       16,
+       15,
+       597
+      ],
+      "22": [
+       39,
+       82,
+       20,
+       27,
+       612
+      ],
+      "23": [
+       42,
+       82,
+       12,
+       26,
+       639
+      ],
+      "24": [
+       37,
+       73,
+       20,
+       31,
+       665
+      ],
+      "25": [
+       38,
+       74,
+       18,
+       17,
+       696
+      ],
+      "26": [
+       39,
+       73,
+       21,
+       31,
+       713
+      ],
+      "27": [
+       42,
+       74,
+       15,
+       29,
+       744
+      ],
+      "3": [
+       42,
+       74,
+       12,
+       26,
+       70
+      ],
+      "4": [
+       37,
+       74,
+       21,
+       29,
+       96
+      ],
+      "5": [
+       40,
+       73,
+       16,
+       18,
+       125
+      ],
+      "6": [
+       38,
+       74,
+       22,
+       29,
+       143
+      ],
+      "7": [
+       42,
+       74,
+       12,
+       28,
+       172
+      ],
+      "8": [
+       36,
+       75,
+       22,
+       29,
+       200
+      ],
+      "9": [
+       38,
+       75,
+       15,
+       18,
+       229
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_satchel_f.png"
+    },
+    "src": "spr/hd/pl2_acc_satchel_f.png"
+   },
+   "pl2_acc_satchel_hoe_f": {
+    "body": "f",
+    "clips": [
+     "hoe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "hoe",
+    "layer": "acc_satchel",
+    "pack": {
+     "box": {
+      "0": [
+       37,
+       75,
+       20,
+       31,
+       0
+      ],
+      "1": [
+       38,
+       74,
+       20,
+       24,
+       31
+      ],
+      "2": [
+       35,
+       73,
+       25,
+       31,
+       55
+      ],
+      "3": [
+       40,
+       74,
+       16,
+       31,
+       86
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_satchel_hoe_f.png"
+    },
+    "src": "spr/hd/pl2_acc_satchel_hoe_f.png"
+   },
+   "pl2_acc_satchel_hoe_m": {
+    "body": "m",
+    "clips": [
+     "hoe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "hoe",
+    "layer": "acc_satchel",
+    "pack": {
+     "box": {
+      "0": [
+       37,
+       73,
+       20,
+       33,
+       0
+      ],
+      "1": [
+       38,
+       74,
+       20,
+       24,
+       33
+      ],
+      "2": [
+       35,
+       73,
+       24,
+       31,
+       57
+      ],
+      "3": [
+       40,
+       74,
+       17,
+       31,
+       88
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_satchel_hoe_m.png"
+    },
+    "src": "spr/hd/pl2_acc_satchel_hoe_m.png"
+   },
+   "pl2_acc_satchel_m": {
+    "body": "m",
+    "clips": [
+     "idle",
+     "walk",
+     "run",
+     "reach",
+     "hurt",
+     "sit",
+     "spellcast"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "move",
+    "layer": "acc_satchel",
+    "pack": {
+     "box": {
+      "0": [
+       37,
+       74,
+       20,
+       27,
+       0
+      ],
+      "1": [
+       41,
+       73,
+       16,
+       17,
+       27
+      ],
+      "10": [
+       38,
+       75,
+       22,
+       29,
+       248
+      ],
+      "11": [
+       45,
+       75,
+       11,
+       28,
+       277
+      ],
+      "12": [
+       37,
+       76,
+       20,
+       36,
+       305
+      ],
+      "13": [
+       26,
+       75,
+       30,
+       29,
+       341
+      ],
+      "14": [
+       39,
+       76,
+       20,
+       36,
+       370
+      ],
+      "15": [
+       43,
+       76,
+       28,
+       36,
+       406
+      ],
+      "16": [
+       37,
+       73,
+       20,
+       37,
+       442
+      ],
+      "17": [
+       39,
+       74,
+       20,
+       24,
+       479
+      ],
+      "18": [
+       39,
+       73,
+       20,
+       35,
+       503
+      ],
+      "19": [
+       40,
+       74,
+       16,
+       32,
+       538
+      ],
+      "2": [
+       39,
+       74,
+       20,
+       27,
+       44
+      ],
+      "20": [
+       37,
+       82,
+       20,
+       27,
+       570
+      ],
+      "21": [
+       41,
+       82,
+       16,
+       16,
+       597
+      ],
+      "22": [
+       39,
+       82,
+       20,
+       27,
+       613
+      ],
+      "23": [
+       42,
+       82,
+       13,
+       26,
+       640
+      ],
+      "24": [
+       37,
+       73,
+       20,
+       31,
+       666
+      ],
+      "25": [
+       38,
+       74,
+       19,
+       19,
+       697
+      ],
+      "26": [
+       39,
+       73,
+       20,
+       31,
+       716
+      ],
+      "27": [
+       42,
+       74,
+       15,
+       29,
+       747
+      ],
+      "3": [
+       42,
+       74,
+       13,
+       26,
+       71
+      ],
+      "4": [
+       36,
+       74,
+       22,
+       29,
+       97
+      ],
+      "5": [
+       41,
+       73,
+       16,
+       19,
+       126
+      ],
+      "6": [
+       38,
+       74,
+       22,
+       29,
+       145
+      ],
+      "7": [
+       42,
+       74,
+       13,
+       28,
+       174
+      ],
+      "8": [
+       36,
+       75,
+       22,
+       29,
+       202
+      ],
+      "9": [
+       39,
+       75,
+       15,
+       17,
+       231
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_satchel_m.png"
+    },
+    "src": "spr/hd/pl2_acc_satchel_m.png"
+   },
+   "pl2_acc_satchel_pick_f": {
+    "body": "f",
+    "clips": [
+     "pick"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "pick",
+    "layer": "acc_satchel",
+    "pack": {
+     "box": {
+      "0": [
+       37,
+       74,
+       20,
+       30,
+       0
+      ],
+      "1": [
+       40,
+       74,
+       19,
+       21,
+       30
+      ],
+      "2": [
+       39,
+       73,
+       21,
+       32,
+       51
+      ],
+      "3": [
+       38,
+       74,
+       18,
+       29,
+       83
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_satchel_pick_f.png"
+    },
+    "src": "spr/hd/pl2_acc_satchel_pick_f.png"
+   },
+   "pl2_acc_satchel_pick_m": {
+    "body": "m",
+    "clips": [
+     "pick"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "pick",
+    "layer": "acc_satchel",
+    "pack": {
+     "box": {
+      "0": [
+       37,
+       74,
+       20,
+       30,
+       0
+      ],
+      "1": [
+       41,
+       74,
+       18,
+       21,
+       30
+      ],
+      "2": [
+       39,
+       73,
+       20,
+       32,
+       51
+      ],
+      "3": [
+       38,
+       74,
+       19,
+       29,
+       83
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_satchel_pick_m.png"
+    },
+    "src": "spr/hd/pl2_acc_satchel_pick_m.png"
+   },
+   "pl2_acc_satchel_rod_f": {
+    "body": "f",
+    "clips": [
+     "rod"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "rod",
+    "layer": "acc_satchel",
+    "pack": {
+     "box": {
+      "0": [
+       35,
+       75,
+       25,
+       28,
+       0
+      ],
+      "1": [
+       40,
+       74,
+       19,
+       16,
+       28
+      ],
+      "2": [
+       36,
+       74,
+       26,
+       29,
+       44
+      ],
+      "3": [
+       38,
+       74,
+       19,
+       28,
+       73
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_satchel_rod_f.png"
+    },
+    "src": "spr/hd/pl2_acc_satchel_rod_f.png"
+   },
+   "pl2_acc_satchel_rod_m": {
+    "body": "m",
+    "clips": [
+     "rod"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "rod",
+    "layer": "acc_satchel",
+    "pack": {
+     "box": {
+      "0": [
+       35,
+       74,
+       25,
+       29,
+       0
+      ],
+      "1": [
+       41,
+       74,
+       19,
+       18,
+       29
+      ],
+      "2": [
+       36,
+       74,
+       25,
+       29,
+       47
+      ],
+      "3": [
+       38,
+       74,
+       20,
+       28,
+       76
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_satchel_rod_m.png"
+    },
+    "src": "spr/hd/pl2_acc_satchel_rod_m.png"
+   },
+   "pl2_acc_satchel_strike_f": {
+    "body": "f",
+    "clips": [
+     "strike"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "strike",
+    "layer": "acc_satchel",
+    "pack": {
+     "box": {
+      "0": [
+       35,
+       74,
+       25,
+       31,
+       0
+      ],
+      "1": [
+       37,
+       72,
+       19,
+       22,
+       31
+      ],
+      "2": [
+       37,
+       74,
+       24,
+       30,
+       53
+      ],
+      "3": [
+       42,
+       74,
+       14,
+       29,
+       83
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_satchel_strike_f.png"
+    },
+    "src": "spr/hd/pl2_acc_satchel_strike_f.png"
+   },
+   "pl2_acc_satchel_strike_m": {
+    "body": "m",
+    "clips": [
+     "strike"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "strike",
+    "layer": "acc_satchel",
+    "pack": {
+     "box": {
+      "0": [
+       35,
+       74,
+       25,
+       31,
+       0
+      ],
+      "1": [
+       38,
+       72,
+       19,
+       22,
+       31
+      ],
+      "2": [
+       37,
+       74,
+       23,
+       30,
+       53
+      ],
+      "3": [
+       42,
+       74,
+       15,
+       29,
+       83
+      ]
+     },
+     "src": "spr/hd/pack/pl2_acc_satchel_strike_m.png"
+    },
+    "src": "spr/hd/pl2_acc_satchel_strike_m.png"
    },
    "pl2_acc_scarf_axe_f": {
     "body": "f",
@@ -51291,6 +58821,788 @@
     },
     "src": "spr/hd/pl2_glasses_blindfold_strike_m.png"
    },
+   "pl2_glasses_cateye_axe_f": {
+    "body": "f",
+    "clips": [
+     "axe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "axe",
+    "layer": "glasses_cateye",
+    "pack": {
+     "box": {
+      "0": [
+       32,
+       47,
+       32,
+       19,
+       0
+      ],
+      "1": [
+       27,
+       47,
+       32,
+       20,
+       19
+      ],
+      "3": [
+       37,
+       47,
+       31,
+       20,
+       39
+      ]
+     },
+     "src": "spr/hd/pack/pl2_glasses_cateye_axe_f.png"
+    },
+    "src": "spr/hd/pl2_glasses_cateye_axe_f.png"
+   },
+   "pl2_glasses_cateye_axe_m": {
+    "body": "m",
+    "clips": [
+     "axe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "axe",
+    "layer": "glasses_cateye",
+    "pack": {
+     "box": {
+      "0": [
+       32,
+       48,
+       32,
+       19,
+       0
+      ],
+      "1": [
+       26,
+       47,
+       33,
+       20,
+       19
+      ],
+      "3": [
+       37,
+       47,
+       32,
+       20,
+       39
+      ]
+     },
+     "src": "spr/hd/pack/pl2_glasses_cateye_axe_m.png"
+    },
+    "src": "spr/hd/pl2_glasses_cateye_axe_m.png"
+   },
+   "pl2_glasses_cateye_can_f": {
+    "body": "f",
+    "clips": [
+     "can"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "can",
+    "layer": "glasses_cateye",
+    "pack": {
+     "box": {
+      "0": [
+       30,
+       48,
+       34,
+       12,
+       0
+      ],
+      "1": [
+       25,
+       51,
+       27,
+       13,
+       12
+      ],
+      "3": [
+       44,
+       51,
+       26,
+       13,
+       25
+      ]
+     },
+     "src": "spr/hd/pack/pl2_glasses_cateye_can_f.png"
+    },
+    "src": "spr/hd/pl2_glasses_cateye_can_f.png"
+   },
+   "pl2_glasses_cateye_can_m": {
+    "body": "m",
+    "clips": [
+     "can"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "can",
+    "layer": "glasses_cateye",
+    "pack": {
+     "box": {
+      "0": [
+       30,
+       49,
+       34,
+       12,
+       0
+      ],
+      "1": [
+       25,
+       51,
+       27,
+       13,
+       12
+      ],
+      "3": [
+       44,
+       51,
+       26,
+       13,
+       25
+      ]
+     },
+     "src": "spr/hd/pack/pl2_glasses_cateye_can_m.png"
+    },
+    "src": "spr/hd/pl2_glasses_cateye_can_m.png"
+   },
+   "pl2_glasses_cateye_f": {
+    "body": "f",
+    "clips": [
+     "idle",
+     "walk",
+     "run",
+     "reach",
+     "hurt",
+     "sit",
+     "spellcast"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "move",
+    "layer": "glasses_cateye",
+    "pack": {
+     "box": {
+      "0": [
+       32,
+       47,
+       32,
+       11,
+       0
+      ],
+      "1": [
+       34,
+       49,
+       19,
+       10,
+       11
+      ],
+      "11": [
+       49,
+       50,
+       17,
+       12,
+       93
+      ],
+      "12": [
+       32,
+       49,
+       32,
+       35,
+       105
+      ],
+      "13": [
+       5,
+       52,
+       45,
+       31,
+       140
+      ],
+      "15": [
+       46,
+       52,
+       45,
+       31,
+       171
+      ],
+      "16": [
+       32,
+       46,
+       32,
+       25,
+       202
+      ],
+      "17": [
+       31,
+       47,
+       25,
+       20,
+       227
+      ],
+      "19": [
+       40,
+       47,
+       24,
+       20,
+       247
+      ],
+      "20": [
+       32,
+       55,
+       32,
+       11,
+       267
+      ],
+      "21": [
+       34,
+       57,
+       19,
+       10,
+       278
+      ],
+      "23": [
+       43,
+       57,
+       18,
+       10,
+       288
+      ],
+      "24": [
+       29,
+       47,
+       35,
+       15,
+       298
+      ],
+      "25": [
+       29,
+       48,
+       25,
+       16,
+       313
+      ],
+      "27": [
+       42,
+       48,
+       24,
+       16,
+       329
+      ],
+      "3": [
+       43,
+       49,
+       18,
+       10,
+       21
+      ],
+      "4": [
+       31,
+       47,
+       34,
+       13,
+       31
+      ],
+      "5": [
+       34,
+       49,
+       19,
+       12,
+       44
+      ],
+      "7": [
+       43,
+       49,
+       18,
+       12,
+       56
+      ],
+      "8": [
+       31,
+       48,
+       34,
+       13,
+       68
+      ],
+      "9": [
+       29,
+       50,
+       18,
+       12,
+       81
+      ]
+     },
+     "src": "spr/hd/pack/pl2_glasses_cateye_f.png"
+    },
+    "src": "spr/hd/pl2_glasses_cateye_f.png"
+   },
+   "pl2_glasses_cateye_hoe_f": {
+    "body": "f",
+    "clips": [
+     "hoe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "hoe",
+    "layer": "glasses_cateye",
+    "pack": {
+     "box": {
+      "0": [
+       32,
+       47,
+       32,
+       19,
+       0
+      ],
+      "1": [
+       23,
+       48,
+       32,
+       21,
+       19
+      ],
+      "3": [
+       41,
+       48,
+       31,
+       21,
+       40
+      ]
+     },
+     "src": "spr/hd/pack/pl2_glasses_cateye_hoe_f.png"
+    },
+    "src": "spr/hd/pl2_glasses_cateye_hoe_f.png"
+   },
+   "pl2_glasses_cateye_hoe_m": {
+    "body": "m",
+    "clips": [
+     "hoe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "hoe",
+    "layer": "glasses_cateye",
+    "pack": {
+     "box": {
+      "0": [
+       32,
+       48,
+       32,
+       19,
+       0
+      ],
+      "1": [
+       23,
+       48,
+       32,
+       21,
+       19
+      ],
+      "3": [
+       41,
+       48,
+       31,
+       21,
+       40
+      ]
+     },
+     "src": "spr/hd/pack/pl2_glasses_cateye_hoe_m.png"
+    },
+    "src": "spr/hd/pl2_glasses_cateye_hoe_m.png"
+   },
+   "pl2_glasses_cateye_m": {
+    "body": "m",
+    "clips": [
+     "idle",
+     "walk",
+     "run",
+     "reach",
+     "hurt",
+     "sit",
+     "spellcast"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "move",
+    "layer": "glasses_cateye",
+    "pack": {
+     "box": {
+      "0": [
+       32,
+       48,
+       32,
+       11,
+       0
+      ],
+      "1": [
+       34,
+       49,
+       19,
+       10,
+       11
+      ],
+      "11": [
+       49,
+       50,
+       18,
+       12,
+       93
+      ],
+      "12": [
+       32,
+       50,
+       32,
+       35,
+       105
+      ],
+      "13": [
+       5,
+       52,
+       45,
+       31,
+       140
+      ],
+      "15": [
+       46,
+       52,
+       45,
+       31,
+       171
+      ],
+      "16": [
+       32,
+       47,
+       32,
+       25,
+       202
+      ],
+      "17": [
+       30,
+       47,
+       26,
+       20,
+       227
+      ],
+      "19": [
+       40,
+       47,
+       25,
+       20,
+       247
+      ],
+      "20": [
+       32,
+       56,
+       32,
+       11,
+       267
+      ],
+      "21": [
+       34,
+       57,
+       19,
+       10,
+       278
+      ],
+      "23": [
+       43,
+       57,
+       18,
+       10,
+       288
+      ],
+      "24": [
+       29,
+       48,
+       35,
+       15,
+       298
+      ],
+      "25": [
+       29,
+       48,
+       25,
+       16,
+       313
+      ],
+      "27": [
+       42,
+       48,
+       24,
+       16,
+       329
+      ],
+      "3": [
+       43,
+       49,
+       18,
+       10,
+       21
+      ],
+      "4": [
+       31,
+       48,
+       34,
+       13,
+       31
+      ],
+      "5": [
+       34,
+       49,
+       19,
+       12,
+       44
+      ],
+      "7": [
+       43,
+       49,
+       18,
+       12,
+       56
+      ],
+      "8": [
+       31,
+       49,
+       34,
+       13,
+       68
+      ],
+      "9": [
+       28,
+       50,
+       19,
+       12,
+       81
+      ]
+     },
+     "src": "spr/hd/pack/pl2_glasses_cateye_m.png"
+    },
+    "src": "spr/hd/pl2_glasses_cateye_m.png"
+   },
+   "pl2_glasses_cateye_pick_f": {
+    "body": "f",
+    "clips": [
+     "pick"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "pick",
+    "layer": "glasses_cateye",
+    "pack": {
+     "box": {
+      "0": [
+       32,
+       47,
+       32,
+       19,
+       0
+      ],
+      "1": [
+       27,
+       47,
+       32,
+       20,
+       19
+      ],
+      "3": [
+       37,
+       47,
+       31,
+       20,
+       39
+      ]
+     },
+     "src": "spr/hd/pack/pl2_glasses_cateye_pick_f.png"
+    },
+    "src": "spr/hd/pl2_glasses_cateye_pick_f.png"
+   },
+   "pl2_glasses_cateye_pick_m": {
+    "body": "m",
+    "clips": [
+     "pick"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "pick",
+    "layer": "glasses_cateye",
+    "pack": {
+     "box": {
+      "0": [
+       32,
+       48,
+       32,
+       19,
+       0
+      ],
+      "1": [
+       26,
+       47,
+       33,
+       20,
+       19
+      ],
+      "3": [
+       37,
+       47,
+       32,
+       20,
+       39
+      ]
+     },
+     "src": "spr/hd/pack/pl2_glasses_cateye_pick_m.png"
+    },
+    "src": "spr/hd/pl2_glasses_cateye_pick_m.png"
+   },
+   "pl2_glasses_cateye_rod_f": {
+    "body": "f",
+    "clips": [
+     "rod"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "rod",
+    "layer": "glasses_cateye",
+    "pack": {
+     "box": {
+      "0": [
+       29,
+       48,
+       38,
+       12,
+       0
+      ],
+      "1": [
+       28,
+       47,
+       31,
+       17,
+       12
+      ],
+      "3": [
+       37,
+       47,
+       30,
+       17,
+       29
+      ]
+     },
+     "src": "spr/hd/pack/pl2_glasses_cateye_rod_f.png"
+    },
+    "src": "spr/hd/pl2_glasses_cateye_rod_f.png"
+   },
+   "pl2_glasses_cateye_rod_m": {
+    "body": "m",
+    "clips": [
+     "rod"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "rod",
+    "layer": "glasses_cateye",
+    "pack": {
+     "box": {
+      "0": [
+       29,
+       49,
+       38,
+       12,
+       0
+      ],
+      "1": [
+       28,
+       47,
+       31,
+       17,
+       12
+      ],
+      "3": [
+       37,
+       47,
+       30,
+       17,
+       29
+      ]
+     },
+     "src": "spr/hd/pack/pl2_glasses_cateye_rod_m.png"
+    },
+    "src": "spr/hd/pl2_glasses_cateye_rod_m.png"
+   },
+   "pl2_glasses_cateye_strike_f": {
+    "body": "f",
+    "clips": [
+     "strike"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "strike",
+    "layer": "glasses_cateye",
+    "pack": {
+     "box": {
+      "0": [
+       30,
+       48,
+       39,
+       15,
+       0
+      ],
+      "1": [
+       27,
+       49,
+       27,
+       16,
+       15
+      ],
+      "3": [
+       42,
+       49,
+       26,
+       16,
+       31
+      ]
+     },
+     "src": "spr/hd/pack/pl2_glasses_cateye_strike_f.png"
+    },
+    "src": "spr/hd/pl2_glasses_cateye_strike_f.png"
+   },
+   "pl2_glasses_cateye_strike_m": {
+    "body": "m",
+    "clips": [
+     "strike"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "strike",
+    "layer": "glasses_cateye",
+    "pack": {
+     "box": {
+      "0": [
+       30,
+       49,
+       39,
+       15,
+       0
+      ],
+      "1": [
+       27,
+       49,
+       27,
+       16,
+       15
+      ],
+      "3": [
+       42,
+       49,
+       26,
+       16,
+       31
+      ]
+     },
+     "src": "spr/hd/pack/pl2_glasses_cateye_strike_m.png"
+    },
+    "src": "spr/hd/pl2_glasses_cateye_strike_m.png"
+   },
    "pl2_glasses_eyepatch_axe_f": {
     "body": "f",
     "clips": [
@@ -54000,6 +62312,606 @@
      "src": "spr/hd/pack/pl2_glasses_mirror_strike_m.png"
     },
     "src": "spr/hd/pl2_glasses_mirror_strike_m.png"
+   },
+   "pl2_glasses_monocle_axe_f": {
+    "body": "f",
+    "clips": [
+     "axe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "axe",
+    "layer": "glasses_monocle",
+    "pack": {
+     "box": {
+      "0": [
+       34,
+       49,
+       10,
+       31,
+       0
+      ],
+      "3": [
+       49,
+       48,
+       19,
+       32,
+       31
+      ]
+     },
+     "src": "spr/hd/pack/pl2_glasses_monocle_axe_f.png"
+    },
+    "src": "spr/hd/pl2_glasses_monocle_axe_f.png"
+   },
+   "pl2_glasses_monocle_axe_m": {
+    "body": "m",
+    "clips": [
+     "axe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "axe",
+    "layer": "glasses_monocle",
+    "pack": {
+     "box": {
+      "0": [
+       35,
+       50,
+       9,
+       28,
+       0
+      ],
+      "3": [
+       49,
+       48,
+       19,
+       33,
+       28
+      ]
+     },
+     "src": "spr/hd/pack/pl2_glasses_monocle_axe_m.png"
+    },
+    "src": "spr/hd/pl2_glasses_monocle_axe_m.png"
+   },
+   "pl2_glasses_monocle_can_f": {
+    "body": "f",
+    "clips": [
+     "can"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "can",
+    "layer": "glasses_monocle",
+    "pack": {
+     "box": {
+      "0": [
+       32,
+       50,
+       12,
+       26,
+       0
+      ],
+      "3": [
+       57,
+       52,
+       12,
+       26,
+       26
+      ]
+     },
+     "src": "spr/hd/pack/pl2_glasses_monocle_can_f.png"
+    },
+    "src": "spr/hd/pl2_glasses_monocle_can_f.png"
+   },
+   "pl2_glasses_monocle_can_m": {
+    "body": "m",
+    "clips": [
+     "can"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "can",
+    "layer": "glasses_monocle",
+    "pack": {
+     "box": {
+      "0": [
+       32,
+       51,
+       12,
+       26,
+       0
+      ],
+      "3": [
+       57,
+       52,
+       12,
+       27,
+       26
+      ]
+     },
+     "src": "spr/hd/pack/pl2_glasses_monocle_can_m.png"
+    },
+    "src": "spr/hd/pl2_glasses_monocle_can_m.png"
+   },
+   "pl2_glasses_monocle_f": {
+    "body": "f",
+    "clips": [
+     "idle",
+     "walk",
+     "run",
+     "reach",
+     "hurt",
+     "sit",
+     "spellcast"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "move",
+    "layer": "glasses_monocle",
+    "pack": {
+     "box": {
+      "0": [
+       34,
+       49,
+       10,
+       25,
+       0
+      ],
+      "11": [
+       62,
+       51,
+       4,
+       26,
+       129
+      ],
+      "12": [
+       34,
+       51,
+       10,
+       49,
+       155
+      ],
+      "15": [
+       58,
+       53,
+       33,
+       44,
+       204
+      ],
+      "16": [
+       34,
+       48,
+       10,
+       32,
+       248
+      ],
+      "19": [
+       52,
+       48,
+       12,
+       32,
+       280
+      ],
+      "20": [
+       34,
+       57,
+       10,
+       25,
+       312
+      ],
+      "23": [
+       56,
+       58,
+       5,
+       24,
+       337
+      ],
+      "24": [
+       31,
+       49,
+       13,
+       29,
+       361
+      ],
+      "27": [
+       55,
+       49,
+       11,
+       29,
+       390
+      ],
+      "3": [
+       56,
+       50,
+       5,
+       24,
+       25
+      ],
+      "4": [
+       33,
+       49,
+       12,
+       27,
+       49
+      ],
+      "7": [
+       56,
+       50,
+       5,
+       26,
+       76
+      ],
+      "8": [
+       33,
+       50,
+       12,
+       27,
+       102
+      ]
+     },
+     "src": "spr/hd/pack/pl2_glasses_monocle_f.png"
+    },
+    "src": "spr/hd/pl2_glasses_monocle_f.png"
+   },
+   "pl2_glasses_monocle_hoe_f": {
+    "body": "f",
+    "clips": [
+     "hoe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "hoe",
+    "layer": "glasses_monocle",
+    "pack": {
+     "box": {
+      "0": [
+       34,
+       49,
+       10,
+       33,
+       0
+      ],
+      "3": [
+       53,
+       49,
+       19,
+       34,
+       33
+      ]
+     },
+     "src": "spr/hd/pack/pl2_glasses_monocle_hoe_f.png"
+    },
+    "src": "spr/hd/pl2_glasses_monocle_hoe_f.png"
+   },
+   "pl2_glasses_monocle_hoe_m": {
+    "body": "m",
+    "clips": [
+     "hoe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "hoe",
+    "layer": "glasses_monocle",
+    "pack": {
+     "box": {
+      "0": [
+       35,
+       50,
+       9,
+       29,
+       0
+      ],
+      "3": [
+       53,
+       49,
+       19,
+       35,
+       29
+      ]
+     },
+     "src": "spr/hd/pack/pl2_glasses_monocle_hoe_m.png"
+    },
+    "src": "spr/hd/pl2_glasses_monocle_hoe_m.png"
+   },
+   "pl2_glasses_monocle_m": {
+    "body": "m",
+    "clips": [
+     "idle",
+     "walk",
+     "run",
+     "reach",
+     "hurt",
+     "sit",
+     "spellcast"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "move",
+    "layer": "glasses_monocle",
+    "pack": {
+     "box": {
+      "0": [
+       34,
+       50,
+       10,
+       25,
+       0
+      ],
+      "11": [
+       62,
+       51,
+       4,
+       27,
+       131
+      ],
+      "12": [
+       34,
+       52,
+       10,
+       46,
+       158
+      ],
+      "15": [
+       58,
+       53,
+       33,
+       45,
+       204
+      ],
+      "16": [
+       34,
+       49,
+       10,
+       29,
+       249
+      ],
+      "19": [
+       52,
+       48,
+       12,
+       31,
+       278
+      ],
+      "20": [
+       35,
+       58,
+       9,
+       24,
+       309
+      ],
+      "23": [
+       56,
+       58,
+       5,
+       25,
+       333
+      ],
+      "24": [
+       31,
+       50,
+       13,
+       28,
+       358
+      ],
+      "27": [
+       55,
+       49,
+       11,
+       30,
+       386
+      ],
+      "3": [
+       56,
+       50,
+       5,
+       25,
+       25
+      ],
+      "4": [
+       33,
+       50,
+       12,
+       27,
+       50
+      ],
+      "7": [
+       56,
+       50,
+       5,
+       27,
+       77
+      ],
+      "8": [
+       33,
+       51,
+       12,
+       27,
+       104
+      ]
+     },
+     "src": "spr/hd/pack/pl2_glasses_monocle_m.png"
+    },
+    "src": "spr/hd/pl2_glasses_monocle_m.png"
+   },
+   "pl2_glasses_monocle_pick_f": {
+    "body": "f",
+    "clips": [
+     "pick"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "pick",
+    "layer": "glasses_monocle",
+    "pack": {
+     "box": {
+      "0": [
+       34,
+       49,
+       10,
+       31,
+       0
+      ],
+      "3": [
+       49,
+       48,
+       19,
+       32,
+       31
+      ]
+     },
+     "src": "spr/hd/pack/pl2_glasses_monocle_pick_f.png"
+    },
+    "src": "spr/hd/pl2_glasses_monocle_pick_f.png"
+   },
+   "pl2_glasses_monocle_pick_m": {
+    "body": "m",
+    "clips": [
+     "pick"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "pick",
+    "layer": "glasses_monocle",
+    "pack": {
+     "box": {
+      "0": [
+       35,
+       50,
+       9,
+       28,
+       0
+      ],
+      "3": [
+       49,
+       48,
+       19,
+       33,
+       28
+      ]
+     },
+     "src": "spr/hd/pack/pl2_glasses_monocle_pick_m.png"
+    },
+    "src": "spr/hd/pl2_glasses_monocle_pick_m.png"
+   },
+   "pl2_glasses_monocle_rod_f": {
+    "body": "f",
+    "clips": [
+     "rod"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "rod",
+    "layer": "glasses_monocle",
+    "pack": {
+     "box": {
+      "0": [
+       32,
+       50,
+       15,
+       26,
+       0
+      ],
+      "3": [
+       49,
+       48,
+       18,
+       30,
+       26
+      ]
+     },
+     "src": "spr/hd/pack/pl2_glasses_monocle_rod_f.png"
+    },
+    "src": "spr/hd/pl2_glasses_monocle_rod_f.png"
+   },
+   "pl2_glasses_monocle_rod_m": {
+    "body": "m",
+    "clips": [
+     "rod"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "rod",
+    "layer": "glasses_monocle",
+    "pack": {
+     "box": {
+      "0": [
+       32,
+       51,
+       15,
+       25,
+       0
+      ],
+      "3": [
+       49,
+       48,
+       18,
+       31,
+       25
+      ]
+     },
+     "src": "spr/hd/pack/pl2_glasses_monocle_rod_m.png"
+    },
+    "src": "spr/hd/pl2_glasses_monocle_rod_m.png"
+   },
+   "pl2_glasses_monocle_strike_f": {
+    "body": "f",
+    "clips": [
+     "strike"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "strike",
+    "layer": "glasses_monocle",
+    "pack": {
+     "box": {
+      "0": [
+       32,
+       50,
+       17,
+       29,
+       0
+      ],
+      "3": [
+       55,
+       50,
+       13,
+       29,
+       29
+      ]
+     },
+     "src": "spr/hd/pack/pl2_glasses_monocle_strike_f.png"
+    },
+    "src": "spr/hd/pl2_glasses_monocle_strike_f.png"
+   },
+   "pl2_glasses_monocle_strike_m": {
+    "body": "m",
+    "clips": [
+     "strike"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "strike",
+    "layer": "glasses_monocle",
+    "pack": {
+     "box": {
+      "0": [
+       32,
+       51,
+       17,
+       29,
+       0
+      ],
+      "3": [
+       55,
+       50,
+       13,
+       30,
+       29
+      ]
+     },
+     "src": "spr/hd/pack/pl2_glasses_monocle_strike_m.png"
+    },
+    "src": "spr/hd/pl2_glasses_monocle_strike_m.png"
    },
    "pl2_glasses_owl_axe_f": {
     "body": "f",

@@ -199,10 +199,10 @@ def glasses_front(cv, G, kind):
             o = poly_mask([(ex - rxx, ey - ryy), (ex + rxx, ey - ryy), (ex + rxx, ey + ryy - 0.6), (ex + rxx - 1.2, ey + ryy), (ex - rxx + 1.2, ey + ryy), (ex - rxx, ey + ryy - 0.6)])
             inn = poly_mask([(ex - rxx + t, ey - ryy + (2 if kind == 'thickframe' else t)), (ex + rxx - t, ey - ryy + (2 if kind == 'thickframe' else t)), (ex + rxx - t, ey + ryy - t), (ex - rxx + t, ey + ryy - t)])
         elif kind == 'cateye':   # (round 2, the critic's 5.5: "the square's twin at 1x") the outer top corner swept UP and OUT into a
-            # pointed wing 3 px past the lens and 3 rows over its top; the top bar slants up toward it and is 2 px thick; the lens's bottom rounded
+            # pointed wing 3 px past the lens and 3 rows over its top (the lock: its point 2 px, not a 1 px sliver); the top bar slants up toward it and is 2 px thick; the lens's bottom rounded
             # and narrower, so the frame is a tilted almond, never a box
             o = poly_mask([(ex - sd * (rxx - 0.2), ey - ryy + 1.6), (ex - sd * 1.0, ey - ryy + 0.6), (ex + sd * (rxx - 0.6), ey - ryy - 0.8),
-                           (ex + sd * (rxx + 3.0), ey - ryy - 3.0), (ex + sd * (rxx + 1.4), ey - 0.4), (ex + sd * (rxx - 0.8), ey + ryy - 0.8),
+                           (ex + sd * (rxx + 3.0), ey - ryy - 3.0), (ex + sd * (rxx + 3.2), ey - ryy - 1.4), (ex + sd * (rxx + 1.4), ey - 0.4), (ex + sd * (rxx - 0.8), ey + ryy - 0.8),
                            (ex + sd * 0.6, ey + ryy + 0.2), (ex - sd * (rxx - 1.6), ey + ryy - 0.6), (ex - sd * rxx, ey + 0.6)])
             inn = ell_mask(ex - sd * 0.2, ey + 0.4, rxx - 1.1, ryy - 1.0) & o
             inn &= ~sh(o & ~ndi.binary_erosion(o, structure=K4), 0, 1)   # (the top bar 2 px)
@@ -378,20 +378,33 @@ def earrings(G):
     return cv
 
 def hoops(G):
-    """a metal hoop hanging from each earlobe the camera sees: a 1 px ring, its top-left arc lit, a glint"""
+    """a metal hoop hanging from each earlobe the camera sees"""
     cv = Canvas()
-    # (round 2, the critic's 5.5: "boxy", and 0.019 from the skin by moonlight) a ROUND hoop, 7 px across, hung from the lobe: the gold ring 1 px,
-    # lit along its top-left arc with a glint, shaded bottom-right, and a dark edge (the metal's outline step) hugging its outer side from the
-    # left round the bottom to the right (by moonlight gold sits on the skin's own value; only a dark step parts them). Its top, where it goes
-    # through the lobe, has no dark edge
+    # (round 2, the critic's 5.5: "boxy", night 0.019) round, hung from the lobe; by moonlight gold sits on the skin's own value, so a dark edge
+    # (the metal's outline step) hugs its outer side from the left round the bottom. (The lock) A lobe hoop hangs in the plane of the head's
+    # side: front and back it is EDGE ON, a thin vertical oval 3 px across; side on it faces the camera, a 1 px ring with the skin through it
+    # (a full dark rim made it a gold disc on the cheek: the dark edge now only along its lower arc). A lit glint (the highlight, 2 px) on its
+    # upper left, for the night as well as the day
     for (x0, x1, y0, y1), sd in near_ears(G):
         cx = (x0 + x1 + 1) / 2.0 if not G.side else (x0 + 1.5 if G.sg < 0 else x1 - 0.5)
-        cy = y1 + 3.6; R = 3.1
-        r = ring(cx, cy, R, R); st = np.where(r, 3, -1).astype(np.int8)
-        st[r & (PY < cy - 0.6) & (PX < cx + 0.6)] = 4; st[r & (PY > cy + 0.6) & (PX > cx - 0.6)] = 2
-        g = r & (PY < cy - 1.0) & (PX < cx - 0.4)
-        if g.any(): ys, xs = np.nonzero(g); k = int(np.argmin(ys + xs)); st[ys[k], xs[k]] = 5
-        edge = ring(cx, cy, R + 1.0, R + 1.0) & ~ell_mask(cx, cy, R, R) & (PY > cy - 1.6)
+        cy = y1 + 3.6
+        if not G.side:
+            RX, RY = 1.45, 3.2
+            r = ring(cx, cy, RX, RY); st = np.where(r, 3, -1).astype(np.int8)
+            st[r & (PX < cx - 0.2)] = 4; st[r & (PX > cx + 0.2) & (PY > cy - 0.5)] = 2
+            edge = ring(cx, cy, RX + 1.0, RY + 1.0) & ~ell_mask(cx, cy, RX, RY) & (((PX - cx) * -sd > -0.6) | (PY > cy + 1.0))   # (on its face side and under it:
+            # where it meets the jaw's skin)
+        else:
+            RX = RY = 2.7
+            r = ring(cx, cy, RX, RY); st = np.where(r, 3, -1).astype(np.int8)
+            st[r & (PY < cy - 0.6) & (PX < cx + 0.6)] = 4; st[r & (PY > cy + 0.6) & (PX > cx - 0.6)] = 2
+            edge = ring(cx, cy, RX + 1.0, RY + 1.0) & ~ell_mask(cx, cy, RX, RY) & (PY > cy - 0.4)
+        g = r & (PY < cy - 0.4) & (PX < cx)
+        if g.any():   # (the glint: the ring's upper-left pixel and the one under it on the ring)
+            ys, xs = np.nonzero(g); k = int(np.argmin(ys * 2 + xs)); st[ys[k], xs[k]] = 5
+            nb = [(ys[k] + 1, xs[k]), (ys[k], xs[k] + 1), (ys[k] + 1, xs[k] + 1)]
+            for (yy, xx) in nb:
+                if r[yy, xx]: st[yy, xx] = 5; break
         st[edge] = 0
         cv.put(st, 'metal', None, Z_EAR)
     return cv
@@ -549,9 +562,9 @@ def antlers(G):
     """two antlers rising from the top of the head (see ANT_BEAM)"""
     cv = Canvas(); top = G.top
     def antler(P, xy, z, dark=False):
-        beam = taper([xy(*p) for p in P[0]], 2.4, 0.95)
+        beam = taper([xy(*p) for p in P[0]], 2.4, 1.1)   # (the lock: every tine and point ends 2 px wide; 1 px ends read as a twig fork at 1x)
         tines = np.zeros((H, W), bool)
-        for t in P[1]: tines |= taper([xy(*p) for p in t], 1.25, 0.7)
+        for t in P[1]: tines |= taper([xy(*p) for p in t], 1.3, 1.05)
         m = beam | tines
         st = bone(m, lit=3 if dark else 4, base=2 if dark else 3, shade=1 if dark else 2)
         bx, by = xy(*P[0][0]); burr = ell_mask(bx, by - 0.4, 2.7, 1.8)
@@ -560,7 +573,9 @@ def antlers(G):
         st[burr] = sb[burr]
         cv.put(st, 'acc', None, z)
     if not G.side:
-        for sd in (-1, 1): antler((ANT_BEAM, ANT_TINES), lambda o, u, sd=sd: (G.cx + sd * o, top - u), Z_HEAD)
+        for sd in (-1, 1):   # (the lock: the two were exact mirrors) the wearer's LEFT antler's inner tine rises 1.5 px higher up its beam
+            tn = ANT_TINES if sd != LEFT[G.fac] else [[(o, u + (1.5 if j else 0.0)) for j, (o, u) in enumerate(ANT_TINES[0])]] + ANT_TINES[1:]
+            antler((ANT_BEAM, tn), lambda o, u, sd=sd: (G.cx + sd * o, top - u), Z_HEAD)
     else:
         f = lambda o, u, back=0.0: (G.cx + G.sg * (o - back), top - u)
         antler((ANT_SIDE_BEAM, ANT_SIDE_TINES), lambda o, u: (f(o, u, 1.0)[0], f(o, u)[1] - 2.0), Z_FAR, dark=True); cv.clear(G.env(2) & (cv.z <= Z_FAR))   # (the far one: only what stands past the hair)
@@ -622,12 +637,21 @@ def plaguemask(G):
         cv.put(ring(ex - sg * 0.6, ey, 2.4, 3.2), 'acc2', 1, Z_FACE + 0.1)
         gl = ell_mask(ex - sg * 0.6, ey, 1.4, 2.2); stg = np.where(gl, 3, -1).astype(np.int8); stg[gl & (PY < ey - 0.5)] = 4; cv.put(stg, 'gem', None, Z_FACE + 0.1)
         bfx = G.front(ey + 2.0)
-        X = lambda f: bfx + sg * f
-        beak = taper([(X(-1.0), ey + 4.6), (X(3.0), ey + 4.8), (X(7.0), ey + 5.8), (X(10.0), ey + 7.6), (X(12.0), ey + 10.0)], 3.4, 0.7)
+        # (the coordinator's ruling and the critic's lock fix) the beak turns with the head: tilted by the head's pitch about its root (a bowed
+        # head points it down, a lifted one up). In the reach (side on) it is the full 12 px beak tilted a further G.beak_tilt down, ONE angle
+        # for the whole clip from its first frame (STANDARD 7: a shape changes only on a clip's first frame), the least that keeps every px off
+        # the cell's edge columns at the kneel (`beak_tilt`); never cropped by the cell's edge
+        a = math.radians(getattr(G, 'pitch', 0.0) + getattr(G, 'beak_tilt', 0.0)); kk = 1.0; r0 = (-1.0, 4.6)
+        def P(f, v):   # (forward f, down v) from the eye row, scaled about the root by kk, then turned forward-to-down by the pitch
+            u, w = r0[0] + (f - r0[0]) * kk, r0[1] + (v - r0[1]) * kk; du, dv = u - r0[0], w - r0[1]
+            u2, w2 = r0[0] + du * math.cos(a) - dv * math.sin(a), r0[1] + du * math.sin(a) + dv * math.cos(a)
+            return (bfx + sg * u2, ey + w2)
+        beak = taper([P(-1.0, 4.6), P(3.0, 4.8), P(7.0, 5.8), P(10.0, 7.6), P(12.0, 10.0)], 3.4, 0.7)
         beak &= ~(PY < ey + 1.0)
         st = bone(beak)
         st[beak & ~sh(beak, 0, 1)] = 1; st[sh(beak & ~sh(beak, 0, 1), 0, 1) & beak & (st >= 2)] = 4   # (the ridge's lit row under its top edge)
-        for k in (2.0, 3.4): st[int(round(ey + 5.6)), int(round(X(k)))] = 1   # (the nostril slits)
+        for k in (2.0, 3.4):   # (the nostril slits)
+            q = P(k, 5.6); st[int(round(q[1])), int(round(q[0]))] = 1 if beak[int(round(q[1])), int(round(q[0]))] else st[int(round(q[1])), int(round(q[0]))]
         cv.put(st, 'acc', None, Z_FACE + 0.3)
         cv.put(line((ex - sg * 3.0, ey - 5.0), (G.back(ey - 3.0), ey - 3.0)) | line((ex - sg * 3.0, ey - 4.0), (G.back(ey - 2.0), ey - 2.0)), 'acc2', 2, Z_FACE + 0.05)
     else:
@@ -706,10 +730,10 @@ HEAD_ACC = [k for k in PIECES if k not in GLASSES]
 
 # ---------------------------------------------------------------- the sprite, the paste, the layers
 _SPR = {}
-def sprite(pid, body, F0):
-    k = (pid, body, F0.fac, F0.pitch)
+def sprite(pid, body, F0, beak=0.0):
+    k = (pid, body, F0.fac, F0.pitch) + ((beak,) if beak else ())
     if k in _SPR: return _SPR[k]
-    F = S.build(body, F0.fac, F0.frame, 'base_' + body, None); G = Geo(F)
+    F = S.build(body, F0.fac, F0.frame, 'base_' + body, None); G = Geo(F); G.pitch = float(F0.pitch); G.beak_tilt = beak
     cv = PIECES[pid]['draw'](G)
     out = dict(rgba=cv.rgba, z=np.where(cv.rgba[..., 3] > 0, cv.z, -1e9).astype(np.float32), kind=np.where(cv.rgba[..., 3] > 0, 0, -1).astype(np.int8),
                off=HV.off(F, lag=False))
@@ -754,11 +778,34 @@ def paste_old(pid, sp, F):
         fx, fy = HV.face_shift(F); sp = dict(sp, off=(sp['off'][0] - fx, sp['off'][1] - fy))
     return HV.paste(sp, F, F.zk, None, cut=True, clean='whole')
 
+BEAK_PIECES = ('plaguemask',)   # (the coordinator's ruling) the pieces that reach far past the face side on
+BEAK_TILTS = list(range(0, 82, 2))   # the reach's extra tilts tried, degrees down, least first
+_BK = {}
+def beak_tilt(pid, body):
+    """(the critic's lock fix, amending the easing) the one extra tilt of the beak for the WHOLE reach clip side on, from its first frame: the
+    least (by 2 degrees) that keeps every px off the cell's two edge columns in every reach frame, W and E. -> degrees"""
+    key = (pid, body)
+    if key in _BK: return _BK[key]
+    ref = HV.pitch_ref(body); fr = HV.frames(body); got = BEAK_TILTS[-1]
+    for t in BEAK_TILTS:
+        ok = True
+        for fac in ('W', 'E'):
+            for i in range(pl2x.CLIPS['reach']['n']):
+                F = fr[('reach', fac, i)]; a = paste(pid, sprite(pid, body, ref[(fac, F.pitch)], t), F)[:FH, :, 3] > 0
+                if a[:, 0].any() or a[:, -1].any(): ok = False; break
+            if not ok: break
+        if ok: got = t; break
+    _BK[key] = got
+    return got
+
+def beak_of(pid, body, c, fac, i):
+    return beak_tilt(pid, body) if (pid in BEAK_PIECES and c == 'reach' and fac in ('W', 'E')) else 0.0
+
 def layers(pid, body):
     """{(clip, facing, i): layer (FH x W)} for every frame"""
     setup(); ref = HV.pitch_ref(body); out = {}
     for (c, fac, i), F in HV.frames(body).items():
-        sp = sprite(pid, body, ref[(fac, F.pitch)]); out[(c, fac, i)] = paste(pid, sp, F)[:FH].copy()
+        sp = sprite(pid, body, ref[(fac, F.pitch)], beak_of(pid, body, c, fac, i)); out[(c, fac, i)] = paste(pid, sp, F)[:FH].copy()
     return out
 
 def pkl(pid, body): return os.path.join(RUN, 'cache', f'a_{pid}_{body}.pkl')
@@ -819,7 +866,7 @@ def check_anchor(pid, body):
     frames with a pixel off, the worst)"""
     ref = HV.pitch_ref(body); fr = HV.frames(body); P = points()[body]; n = 0; bad = []
     for (c, fac, i), F in fr.items():
-        F0 = ref[(fac, F.pitch)]; sp = sprite(pid, body, F0); L = layer_of(pid, body, c, fac, i)
+        F0 = ref[(fac, F.pitch)]; sp = sprite(pid, body, F0, beak_of(pid, body, c, fac, i)); L = layer_of(pid, body, c, fac, i)
         c0, i0 = F0.frame
         if PIECES[pid]['face'] and fac != 'N':
             e1 = P[c][fac][i]['face']['eye']; e0 = P[c0][fac][i0]['face']['eye']
@@ -973,6 +1020,10 @@ def report(pids):
             lines.append(('PASS' if n and not bad else 'FAIL') + f' anchor {pid} {b}: {n} frames, the layer against its reference moved by '
                          + ('the eye anchors (pl2.json face.eye)' if PIECES[pid]['face'] else "the head's offset") + f'; off in {len(bad)} {bad[:3]}')
             bf = check_inframe(pid, b); lines.append(('PASS' if not bf else 'FAIL') + f' in-frame {pid} {b}: {len(bf)} frames touch the edge {bf[:3]}')
+            if pid in BEAK_PIECES:
+                ec = [f'{c} {fac}{i}' for (c, fac, i) in HV.frames(b) if (lambda a: a[:, 0].any() or a[:, -1].any())(layer_of(pid, b, c, fac, i)[..., 3] > 0)]
+                lines.append(('PASS' if not ec else 'FAIL') + f' edge-col {pid} {b}: no px in the cell\'s two edge columns in any frame ({len(HV.frames(b))}); the beak turns with the head\'s pitch '
+                             f'and in the whole reach clip (from its first frame) the full beak is tilted a further {beak_tilt(pid, b)} degrees down, the least the cell needs; touching in {len(ec)} {ec[:3]}')
             t, bs = check_speckle(pid, b); lines.append(('PASS' if not t else 'NOTE') + f' speckle {pid} {b}: {t} lone px (glints left out; hand-placed and pasted whole, so they cannot flicker: a NOTE) {bs[:3]}')
             if pid in SIDE:
                 tr = check_turn(pid, b); lines.append(('PASS' if all(x[2] for x in tr) else 'FAIL') + f' turned {pid} {b} (the wearer\'s {SIDE[pid]}): ' + '; '.join(f'{f} {w}' for f, w, _ in tr))
