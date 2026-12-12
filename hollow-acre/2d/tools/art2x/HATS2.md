@@ -508,3 +508,63 @@ sheets unchanged (0 px). Reinstalled: the 176 sheets and their packs; index.json
 - Tools: the worker scratchpad hats3/daemon.py (`./run.sh name < job.py`; `rl()` reloads hats2; it holds hair2v as patched in this
   session: a fresh worker loads the committed hair2v), quick looks scratchpad h3/zc.py (`zoomcells`), my build scratchpad h2/bld served
   on port 8793 (8791 is another worker's), the gate scratchpad h3/runs/gate.sh (`ONLY=hats` runs test_hats2 alone).
+
+## Batch 1 round 3's verdict (the critic, blind): BEANIE 6, WATCH CAP 6, SLOUCH 6 APPROVED; fur hat 5.5
+
+### The beanie, the watch cap and the slouch LOCKED and installed behind ?hd=1 (Dec 12), with the lock polish; the beret reinstalled
+
+The coordinator's lock polish (tests only), as built in hats2.py:
+- **The pale dye, looked at** (scratchpad h4/out/pale_p1.png, pale_p2.png: the maker's palest #e0d8c8 on the palest skin, by moonlight, at
+  4x, the boundary test's unparted px marked). The jump in the counts (round 2 to 3) is the cuff's bottom edge, a whole edge: round 3's
+  tinted folds put their lit line at the tint's light step (0.25), within 0.08 of the PALE knit's median (0.30), so the test counts every
+  px along it; by eye the tinted fold (0.20) stands over the shaded fringe (0.11) and does not merge with it on the beanie or the watch
+  cap. The slouch's pale slack lay straight on the hair from behind and side on: it now has a dark under-edge (`slack_edge`, the felt's
+  deep step held, `hat_sline`), one px in from the outline along the slack's lower half wherever the outline lies under it, outward of it
+  or diagonally (round 3's under edge alone missed the steep outer side from behind). By day in the pale dye it reads as the slack's
+  shadowed edge. MEASURED, for the coordinator: from behind the pale slouch's median is 0.21 by moonlight, so its deep step (0.20) cannot
+  part it numerically (a dark line wants 0.13 or under and 0.19 or over at once); the slack's fill (0.20-0.26) stands two steps over the
+  hair (0.11). night-pale counts after the polish: beanie 175 px in 15 of 16 frames, watch cap 9 in 2, slouch 207 in 14 (the NOTE).
+- **Watch cap, the panels**: `fold_parts` lets the borders between the fold's lit, base and shaded thirds wander row by row
+  (`FOLD_WANDER`: two runs of steps of -1 to +2 px in the head's rows, so the two borders interlock and never run parallel). The same fold
+  is drawn on the beanie, the slouch and the fur hat's roll.
+- **Slouch, the band**: thickened from 4.6 to 6.2 px (`SLOUCH_BAND`, the beanie's) and tinted toward its knit (`KNIT2_OF` #5e4a82, round
+  3's pale lavender #7a6890); its line the highlight step (0.256 by moonlight, 0.11 over the hair).
+- **Slouch facing E** (STANDARD 7): the wearer's left, where the slack hangs, is the far side: `SLOUCH_S_FAR`, the slack 3.2 px less
+  behind the head and 4.8 px shorter than facing W, its own folds (`SLOUCH_FOLDS['E']`).
+- **Beanie, the knit tip** (`BEANIE_TIP`, `beanie_tip`): on the wearer's left shoulder (from behind head column 34.6, off the tools'
+  columns 36-55, front on mirrored), 5.2 px across at its base, 3.4 px over the outline, leaning out 1.6; side on it shows facing W on the
+  top a touch behind the middle, and facing E the dome hides it.
+- **Beret, the coordinator's ruling: the droop to the wearer's LEFT** (`BERET_DROOP` 1): front on the disc droops to the screen's right,
+  from behind to the left, so from behind its top rises to the right under the pick's head at N3, which rises the same way (round 2 and
+  its lock drooped to the wearer's right, and the head slanted across the top edge). The stalk stays where it was measured clear (from
+  behind head column 34.5, bent out), now on the drooping side. hat-rule and hoe-lid pass.
+- check (scratchpad h4/out/check_p1.txt and check_slouch.txt): the four hats 125 PASS, 0 FAIL, 4 NOTE (the pale-dye NOTE; the beret's 7 px).
+- **Installed**: `hats2.write` of beanie, watchcap, slouch and beret into spr/hd (56 sheets and their packs; the chef's hat written to a
+  scratch folder for the diff: 0 px, the other installed hats untouched). hd_index 0 errors; index.json is HEAD's plus those 56 entries
+  only (checked equal to hd_index's own output). src/hats2.js: HAT_DEF beanie #381418 / #9a5a58, watchcap #1c2638 / #5a7088, slouch
+  #2c2440 / #5e4a82; SLOT2 gains the three (their folds are hat2: the beanie is today's, the watch cap and the slouch art hats with one
+  slot); LOW gains the three (their axe, pick and hoe layers paint the tool's iron, regraded). test_hats2.js: flag off the beanie keeps its
+  one slot and no def, the watch cap and the slouch their art defs and one slot, no hatTop; flag on all nine installed hats have v2 sheets,
+  their picks, hatTop only on today's, the hat2 slot on the beret and the knits, each worn drawn from v2 with no #ff00ff left; the regrade
+  for the knits on the axe, pick and hoe; the fur hat not yet installed. Gate: smoke flag off and on, test_hd, test_pl2, test_ramp2,
+  test_hats2 ALL PASS.
+
+### The fur hat, round 4 (Dec 12): judge/pl2_p1h_hats_fur_r4/ (local), NOT installed, sent to the coordinator
+
+The critic's first fix (METHOD step 3, STANDARD 5): light the crown as ONE mass. Built (`furhat`):
+- Each clump's place in the one light (`FUR_LIT` 0.62, `FUR_DARK` 0.95: its centre on the screen against the mass, 0 the top left):
+  a lit crescent only on the top-left tufts; the outline lit one px in where it faces the light (top and left, the left 72%); the right
+  and lower tufts a step darker (`hat_furdk`, h2_hatm, never under the mid step), no crescent. Creases softened to the held mid step
+  (`hat_furs`, h2_hatn) everywhere except where a crease meets the outline (deep creases joined across the lit side read as cracks).
+- Tufts (`tuft`, `FUR_TUFT` (1.7, 0.8, 0.7)): each clump drawn out to a tip pointing down and away from the crown's middle; down both
+  sides short teeth (`fur_teeth`, `FUR_TEETH`: 2 px, one every 4 px along the outline) point down and out. Front on and from behind no
+  fur px past head column 26.5 on the wearer's right (`FUR_ROD`: the rod at its power and cast stands at 19-23; the tufts came within 2 px).
+- First pick #363230 (a dark charcoal) with a taupe roll #7a6e60: a mid grey #5c5650 sat 0.046 from his skin by moonlight and #4e4a46
+  0.059 from behind (his shaded neck reads 0.177); #363230 clears it by 0.086, her 0.217.
+- check.txt: 41 PASS, 0 FAIL, 1 NOTE (pale dye 49 px in 9 of 16 frames; round 3: 99). r3's renders: scratchpad h5/r3_fur (HEAD's
+  hats2.py loaded as its own module, `hats2_r3.py`).
+- On approval: install as the knits (HAT_DEF furhat {#363230, #7a6e60}, SLOT2 and LOW gain it, test_hats2's not-yet hat moves on).
+
+Tools this session: workers scratchpad h4/daemon.py and h5/daemon.py (`./run.sh name < job.py`, `rl()` reloads hats2), quick looks
+h4/lk.py (`zoomcells`, `pale_strip` with the unparted px marked, `pale_counts`), the gate h4/runs/gate.sh (the build h2/bld on 8793:
+`python3 build.py` there after a src change).

@@ -576,6 +576,7 @@ def cuff_parts(c, cuff, ln, z=HAT_Z + 0.1, lm='h2_hat2l'):
     return [part('hat_cuff', fill, 'h2_hat2l', ln, z, None, contour=0), part('hat_cuffrib', rib, 'h2_hat2b', ln, z + 0.001, None, contour=0),
             part('hat_line', line, lm, ln, z + 0.002, None, contour=0), part('hat_bind_out', bot, 'h2_ink', ln, z + 0.002)]
 
+BERET_DROOP = 1   # front on the screen side the disc droops to (+1 the right: the wearer's left; round 2 and its lock: -1, the wearer's right)
 BERET_STALK = (34.5, 2.5, 3.6)   # (the lock polish: the stalk's base column from behind, its lean out, its height) the critic: at the pick's
 # N3 the flat head looked as if it rested on the beret's top. From behind the pick's head at N2/N3 spans head columns 36-55, rows 13-32, and
 # round 2's upright stalk (column 38, rows 24-27) stood on the head's left end at N3 and poked 1-2 px over it at N2, propping the head on the
@@ -596,7 +597,9 @@ def beret(c):
         # floating dot side on) its base set into the disc's top, leaning back a touch
         hx0, hx1 = 36.0, 64.0; stalk = c.poly([(sx - 1.3, sy), (sx - 0.8, sy - 3.0), (sx + 0.6, sy - BERET_STALK[2]), (sx + 1.6, sy - BERET_STALK[2] + 1.0), (sx + 1.3, sy)]); lc = (50.0, 31.0)
     else:
-        sg = -1 if c.fac == 'S' else 1   # the drooping side on the screen
+        sg = BERET_DROOP if c.fac == 'S' else -BERET_DROOP   # the drooping side on the screen (the lock polish, the coordinator's ruling: to the
+        # wearer's LEFT, the way berets are worn: front on the screen's right, from behind the left, so from behind the top rises to the right
+        # under the pick's head at N3, which rises the same way; round 2 drooped to the wearer's right)
         t = np.linspace(0, 2 * math.pi, 61); rx = 18.2; cx = 48 + sg * 2.2
         def pt(a):
             x = cx + rx * math.cos(a); ry = 7.9 if math.sin(a) < 0 else 3.8   # (round 2: fuller, its top over the hoe's blade from behind)
@@ -681,17 +684,25 @@ def proud(m, zone):
     """a cuff standing 1 px proud of the knit at its sides (the fold's thickness): the zone within the hat and a px round it"""
     return (m | (zone & ndi.binary_dilation(m, iterations=1))) & zone
 
-def fold_parts(c, cuff, ln, z=HAT_Z + 0.1, lm='h2_hat2l', rib_period=4):
+FOLD_WANDER = ((0, 1, 2, 2, 1, 0, -1, -1), (0, -1, -1, 1, 2, 1, 0, 1))   # (the knits' lock polish, the coordinator: the watch cap's cuff shifted
+# shade in three blocks with hard vertical edges and read as panels; METHOD step 5, borders wander) per row of the head, the columns the lit
+# third's border and the shaded third's border step out (+) or in, each its own run, so the two borders interlock and never run parallel
+def fold_parts(c, cuff, ln, z=HAT_Z + 0.1, lm='h2_hat2l', rib_period=4, wander=True):
     """(round 3) a cuff as a fold of the hat: its fill at the second colour's BASE step (round 2 held its light step, the brightest value on
     the head; as the cowboy's binding was dropped), the screen's left third at the light step and the right third at the mid step (the
     light's top left: lit on the left, darker on the right, in every facing), the fold's crest lit under its top outline on the lit two
-    thirds, ribs a step down every rib_period columns (none in the shade), then the under-edge line and the near-black bottom row (the night)"""
+    thirds, ribs a step down every rib_period columns (none in the shade), then the under-edge line and the near-black bottom row (the night).
+    wander: the two borders between the thirds step in and out row by row (FOLD_WANDER, in the head's rows: locked to the head)"""
     bot = cuff & ~roll(cuff, 0, -1); line = under_edge(cuff) & ~bot; body = cuff & ~bot & ~line
     cols = np.nonzero(body.any(0))[0]
     out = []
     if len(cols):
         a, b_ = cols.min(), cols.max(); w = b_ - a + 1.0
-        litz = PX < a + w * 0.34; shz = PX > b_ - w * 0.30
+        if wander:
+            r8 = np.floor(PY - c.hy).astype(int) % len(FOLD_WANDER[0])
+            wl = np.array(FOLD_WANDER[0])[r8]; ws = np.array(FOLD_WANDER[1])[r8]
+        else: wl = ws = 0
+        litz = PX < a + w * 0.34 + wl; shz = PX > b_ - w * 0.30 + ws
         crest = lit_rows(cuff, 1) & body & ~shz
         rib = col_ribs(c, body, rib_period) & ~crest & ~shz & ~roll(line, 0, -1) & ~lit_rows(cuff, 2)
         lit = (body & litz & ~rib) | crest; shade = body & shz & ~crest; base = body & ~lit & ~shade & ~rib
@@ -701,8 +712,10 @@ def fold_parts(c, cuff, ln, z=HAT_Z + 0.1, lm='h2_hat2l', rib_period=4):
     return out + [part('hat_line', line, lm, ln, z + 0.002, None, contour=0), part('hat_bind_out', bot, 'h2_ink', ln, z + 0.002)]
 
 # KNIT2 picks (round 3): each cuff's second colour tinted toward its knit (round 2: one cream for all)
-KNIT2_OF = {'beanie': '#9a5a58', 'watchcap': '#5a7088', 'slouch': '#7a6890', 'furhat': '#8a7258'}
-CUFF_LINE = {'beanie': 'h2_hat2l', 'watchcap': 'h2_hat2g', 'slouch': 'h2_hat2l', 'furhat': 'h2_hat2l'}   # the under-edge line (the night's lit edge over the hair): the
+KNIT2_OF = {'beanie': '#9a5a58', 'watchcap': '#5a7088', 'slouch': '#5e4a82', 'furhat': '#7a6e60'}   # (the lock polish: the slouch's
+# fold from round 3's pale lavender #7a6890 to a mid purple nearer its knit, its line the highlight step: 0.256 by moonlight, 0.11 over the hair;
+# the fur hat's roll from #8a7258 to a taupe under its round 4 grey)
+CUFF_LINE = {'beanie': 'h2_hat2l', 'watchcap': 'h2_hat2g', 'slouch': 'h2_hat2g', 'furhat': 'h2_hat2l'}   # the under-edge line (the night's lit edge over the hair): the
 # watch cap's deep cuff pulls the hat's median by moonlight to its own value (0.20), so its line is the highlight step (0.30; the light step's
 # 0.25 sat within 0.08 of it at the axe's wind-up S)
 
@@ -714,10 +727,25 @@ BEANIE_TALL = 5.8   # (round 3, the critic: the beanie and the watch cap looked 
 # stands over round 1's (round 2 had it 2 px lower for the hoe's lid). From behind its top now covers the hoe's edge-on blade at the wind-up
 # (rows 27-28) and the axe's lift, as the fur hat's and the beret's do; the knot is dropped (a 1-2 px knot read as a stray bump)
 BEANIE_CUFF = 5.6
+BEANIE_TIP = (34.6, 2.6, 3.4, 1.6)   # (the lock polish, the coordinator: today's knit tip back, if cheap) its base column from behind (the
+# wearer's left, off the overhead tools' columns 36-55: FREE_X), its half-width at the base, its height over the dome's outline, its lean
+# OUT; front on mirrored; side on it shows facing W (the wearer's left is the near side) on the top a touch behind the middle, and facing E
+# the dome hides it (the far shoulder, lower than the top)
+def beanie_tip(c, pts):
+    if c.side:
+        if c.mir: return np.zeros((H, W), bool)
+        x0 = 51.0; lean = 0.8
+    else:
+        x0 = free_x(c, BEANIE_TIP[0]); lean = BEANIE_TIP[3] * (-1.0 if c.fac == 'N' else 1.0)
+    top = sorted(pts[2:-1], key=lambda p: p[0]); y0 = float(np.interp(x0, [p[0] for p in top], [p[1] for p in top]))
+    hw, h = BEANIE_TIP[1], BEANIE_TIP[2] * (0.8 if c.side else 1.0)
+    return c.poly([(x0 - hw, y0 + 1.8), (x0 - hw * 0.5 + lean * 0.5, y0 - h * 0.6), (x0 + lean, y0 - h), (x0 + hw * 0.5 + lean * 0.8, y0 - h * 0.55),
+                   (x0 + hw, y0 + 1.8)])
 def beanie(c):
-    """a tall ribbed knit dome over a folded cuff (round 3): the ribs run up the dome toward its crown"""
+    """a tall ribbed knit dome over a folded cuff (round 3): the ribs run up the dome toward its crown; a small knit tip on the wearer's left"""
     pts = raised(BEANIE_S if c.side else BEANIE_F, BEANIE_TALL)
     m = sag_poly(c, pts) & soft_clip(c); cuff = proud(m, sag_band(c, pts[0], pts[-1], BEANIE_CUFF)) & soft_clip(c)
+    m = m | (beanie_tip(c, pts) & soft_clip(c) & ~cuff)
     dome = m & ~cuff
     top = min(y for _, y in pts); tip = (50.0 if c.side else 48.0, top - 8.0)
     pat = np.zeros((H, W), int); pat[radial_ribs(c, dome, tip, n=34, w=0.28) & ~lit_rows(dome, 2)] = -1
@@ -751,19 +779,40 @@ SLOUCH_BAG_N = [(36.6, 33.4), (33.0, 34.8), (29.8, 37.2), (27.4, 40.6), (26.2, 4
                 (38.0, 52.0), (39.6, 48.6), (39.8, 44.0), (39.4, 39.0), (38.4, 35.4)]   # from behind: down the back of the head on the screen's left
 SLOUCH_S = [(34.6, 45.6), (34.2, 41.0), (35.6, 36.8), (38.8, 33.4), (43.4, 31.4), (49.2, 30.8), (55.6, 31.2), (61.0, 32.6), (65.8, 35.2),
             (69.8, 38.6), (72.4, 42.6), (73.2, 47.2), (72.2, 51.4), (69.8, 54.2), (66.8, 54.6), (66.6, 51.4), (67.0, 47.6)]   # side on: behind the head
+SLOUCH_S_FAR = [(34.6, 45.6), (34.2, 41.0), (35.6, 36.8), (38.8, 33.4), (43.4, 31.4), (49.2, 30.8), (55.6, 31.2), (61.0, 32.6), (65.4, 35.0),
+                (68.4, 38.0), (69.8, 41.8), (70.0, 45.4), (68.8, 48.6), (67.0, 49.8), (66.4, 48.4), (66.8, 46.4)]   # (the lock polish, the
+# coordinator, STANDARD 7) facing E the wearer's left, where the slack hangs, is the FAR side: only the part of it that hangs behind the head
+# shows past the skull, smaller than facing W (3.2 px less behind, 4.8 px shorter)
 SLOUCH_FOLDS = {'S': [[(60.4, 35.2), (64.6, 38.6), (67.4, 43.6), (67.6, 47.8)], [(63.0, 34.8), (66.6, 37.6), (68.8, 41.4)]],
                 'N': [[(36.2, 36.0), (32.0, 39.6), (29.6, 44.4), (30.2, 49.4)], [(33.8, 35.4), (29.8, 38.4), (27.8, 42.2)]],
-                'W': [[(59.0, 33.6), (64.4, 37.8), (68.4, 43.6), (69.8, 49.4)], [(62.6, 33.4), (67.6, 36.6), (71.0, 41.6)]]}
+                'W': [[(59.0, 33.6), (64.4, 37.8), (68.4, 43.6), (69.8, 49.4)], [(62.6, 33.4), (67.6, 36.6), (71.0, 41.6)]],
+                'E': [[(59.0, 33.6), (63.6, 37.2), (66.8, 42.2), (67.6, 46.4)], [(62.4, 33.4), (66.4, 36.4), (68.6, 40.4)]]}
+SLOUCH_BAND = 6.2   # (the lock polish, the coordinator: round 3's band, 4.6 px of pale lavender on the near-black knit, read as a headband) the
+# fold thickened to the beanie's and tinted toward the knit (KNIT2_OF['slouch'])
+SLACK_ZONE = {'W': 64.6, 'E': 64.6}   # side on, the slack: the hat behind this column (head space, W's design), past the band's end
+def slack_edge(whole, slack, sx):
+    """the slack's edge where it lies on the hair: the px one in from the hat's outline on the slack's lower half, wherever the outline lies
+    under it, outward of it (sx: the screen side the slack hangs to) or diagonally under it (round 3's under edge alone missed the slack's
+    steep outer side from behind)"""
+    if not slack.any(): return slack
+    ring = whole & ~ndi.binary_erosion(whole, iterations=1); in1 = whole & ~ring & ndi.binary_dilation(ring, iterations=1)
+    nb = roll(ring, 0, -1) | roll(ring, -sx, 0) | roll(ring, -sx, -1) | roll(ring, sx, -1)
+    ys = np.nonzero(slack.any(1))[0]
+    return in1 & slack & nb & (PY >= (ys.min() + ys.max()) / 2.0)
 def slouch(c):
     """a slouch beanie: a moderate knit dome, its slack hanging behind the head and to the wearer's left (round 3), two soft folds where
-    it slumps (one dark crease, its ridge lit over it), a narrow ribbed band as a fold"""
-    fac = 'W' if c.side else c.fac
+    it slumps (one dark crease, its ridge lit over it), a ribbed band as a fold; the slack's under edge a dark line where it lies on the
+    hair (the lock polish: the pale slack lay straight on the hair by moonlight, nothing between), as the cowboy's binding has one"""
+    fac = ('E' if c.mir else 'W') if c.side else c.fac
     if c.side:   # side on one outline, the slack behind the head; the band runs from the brow to the back of the skull
-        dome = c.poly(SLOUCH_S) & soft_clip(c); bag = None; e0, e1 = SLOUCH_S[0], (66.8, 47.0)
-        band = proud(dome, sag_band(c, e0, e1, 4.6)) & soft_clip(c) & ~c.poly([(66.4, 30.0), (80.0, 30.0), (80.0, 60.0), (66.4, 60.0)])
+        pts = SLOUCH_S_FAR if fac == 'E' else SLOUCH_S
+        dome = c.poly(pts) & soft_clip(c); bag = None; e0, e1 = pts[0], (66.8, 47.0)
+        band = proud(dome, sag_band(c, e0, e1, SLOUCH_BAND)) & soft_clip(c) & ~c.poly([(66.4, 30.0), (80.0, 30.0), (80.0, 60.0), (66.4, 60.0)])
+        slack = dome & c.poly([(SLACK_ZONE[fac], 30.0), (80.0, 30.0), (80.0, 60.0), (SLACK_ZONE[fac], 60.0)])
     else:
         dome = sag_poly(c, SLOUCH_DOME_F) & soft_clip(c); bag = c.poly(SLOUCH_BAG_F if fac == 'S' else SLOUCH_BAG_N)
-        band = proud(dome, sag_band(c, SLOUCH_DOME_F[0], SLOUCH_DOME_F[-1], 4.6)) & soft_clip(c)
+        band = proud(dome, sag_band(c, SLOUCH_DOME_F[0], SLOUCH_DOME_F[-1], SLOUCH_BAND)) & soft_clip(c)
+        slack = None
     body = dome & ~band
     tip = (50.0, 22.0) if c.side else (48.0, 22.0)
     out = []
@@ -776,12 +825,17 @@ def slouch(c):
         bag &= soft_clip(c) & ~body
         bp = pat.copy(); bp[rib & (bp == 0)] = -1
         if fac == 'S':   # front on behind the head: drawn under the head and the ear (they cover it where they lie over it)
-            out.append(part('hat_bag', bag & ~band, 'h2_hat', light(c, 64.0, 38.0, 10, 10), 48.5, np.where(bag, bp, 0)))
+            bm = bag & ~band; sl = slack_edge(bm, bm, 1); bn = light(c, 64.0, 38.0, 10, 10)
+            out.append(part('hat_bag', bm & ~sl, 'h2_hat', bn, 48.5, np.where(bag, bp, 0)))
+            out.append(part('hat_sline', sl, 'h2_hatd', bn, 48.51, None, contour=0))
     pat[rib & (pat == 0) & body] = -1
     nrm = light(c, 50.0 if c.side else 48.0, 37.0, 18, 12)
     if bag is not None and fac == 'N':   # from behind the slack hangs over the back of the head and over the band there, ONE piece with
         # the dome (as a separate part its outline cut it off as a lump), its own roundness where it hangs
-        nrm = np.where(bag[None], light(c, 34.0, 42.0, 10, 13), nrm); body = body | bag; pat = np.where(bag, bp, pat)
+        nrm = np.where(bag[None], light(c, 34.0, 42.0, 10, 13), nrm); body = body | bag; pat = np.where(bag, bp, pat); slack = bag
+    if slack is not None:   # the slack's under edge where it lies on the hair: the felt's deep step held, one px in from the outline
+        whole = body | band; sl = slack_edge(whole, slack & ~band, -1 if (fac == 'N' or fac == 'E') else 1)
+        body = body & ~sl; out.append(part('hat_sline', sl, 'h2_hatd', nrm, HAT_Z + 0.05, None, contour=0))
     out.insert(0, part('hat_crown', body, 'h2_hat', nrm, HAT_Z, np.where(body, pat, 0)))
     return out + fold_parts(c, band & ~(bag if (bag is not None and fac == 'N') else np.zeros((H, W), bool)), light(c, 48.0, 43.0, 18, 6, 0.6), lm=CUFF_LINE['slouch'])
 
@@ -800,17 +854,43 @@ FUR_MASS = {'front': (30.6, 65.4), 'side': (36.4, 68.2)}   # the mass under the 
 FUR_FOOT = 46.4
 FUR_ROLL = 6.4    # the roll's height at its ends; it sags CUFF_SAG at the middle
 FUR_ROLL_N = 6    # its clumps across
+FUR_TUFT = (1.7, 0.8, 0.7)   # (round 4, the critic: the lumps on the outline read as lumps) each clump a TUFT: its tip this many radii from
+# its centre, pointing down and out (out: away from the crown's middle, at least this share of the way; down this much)
+FUR_LIT, FUR_DARK = 0.62, 0.95   # (round 4, the critic's first fix: light the crown as ONE mass, STANDARD 5) a clump's place on the screen (0 the
+# mass's top left, about 1.6 its bottom right): under FUR_LIT its lit crescent and deep creases; over FUR_DARK a step darker, its creases softened
+# to its own shade; between, the base with no highlight
+def tuft(c, x, y, r, xm, hw):
+    """a fur tuft: a clump rounded on its top and back, drawn out to a tip pointing down and away from the crown's middle"""
+    ox = (x - xm) / hw; sx = 1.0 if ox >= 0 else -1.0
+    dx = sx * max(FUR_TUFT[1], min(1.0, abs(ox))); dy = FUR_TUFT[2]; n_ = math.hypot(dx, dy); dx /= n_; dy /= n_; th = math.atan2(dy, dx)
+    pts = [(x + r * math.cos(a), y + r * 0.92 * math.sin(a)) for a in np.linspace(th + 0.95, th + 2 * math.pi - 0.95, 23)]
+    return c.poly(pts + [(x + r * FUR_TUFT[0] * dx, y + r * FUR_TUFT[0] * 0.92 * dy)])
+FUR_ROD = 26.5   # front on no fur px left of this head column (from behind right of 96 - it): the rod at its power and cast stands at 19-23
+FUR_TEETH = (4, 2)   # (round 4) the fur's edge down the sides: a tooth every 4 px along the outline, 2 px long, pointing down and out
+def fur_teeth(m, xmid, y0, y1, per=FUR_TEETH[0], ln=FUR_TEETH[1]):
+    """short teeth on a mass's two sides (screen rows y0-y1), each starting where the px up and inward of it is the mass and running down and
+    outward, a tooth every `per` px along the outline: fur lying down, texture on the border (METHOD step 4)"""
+    out = np.zeros_like(m)
+    for sd in (-1, 1):
+        half = (PX < xmid) if sd < 0 else (PX >= xmid)
+        t = ~m & roll(m, sd, 1) & half & (PY >= y0) & (PY <= y1) & (((PX - sd * PY) % per) == 0)
+        for _ in range(ln - 1): t = t | (roll(t, sd, 1) & ~m & (PY <= y1 + 1))
+        out |= t | (roll(t, 0, 1) & ~m & roll(m, sd, 1))
+    return out
 def furhat(c):
-    """a fur hat (round 3): big fur clumps in two rows over a mass, a roll of smaller clumps at its foot in the second colour"""
+    """a fur hat (round 4): big fur tufts in two rows over a mass, lit as ONE mass from the top left (the top-left tufts and the outline lit,
+    the right and lower tufts a step darker, their creases soft), a roll of smaller clumps at its foot in the second colour"""
     k = 'side' if c.side else 'front'; x0, x1 = FUR_MASS[k]; xm = (x0 + x1) / 2
     cl = FUR_CLUMPS[k]
     if bowed(c): cl = [(x + SOFT_BOW * max(0.0, FUR_FOOT - y), y, r) for x, y, r in cl]
-    discs = [c.poly([(x + r * math.cos(a), y + r * 0.92 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 25)]) for x, y, r in cl]   # (round,
-    # a touch flat: fur lies down)
+    discs = [tuft(c, x, y, r, xm, (x1 - x0) / 2) for x, y, r in cl]
     mass = sag_poly(c, bow_lean(c, [(x0, FUR_FOOT), (x0 - 0.2, 38.0), (x0 + 2.2, 32.6), (xm, 30.0), (x1 - 2.2, 32.6), (x1 + 0.2, 38.0), (x1, FUR_FOOT)], FUR_FOOT))
     m = mass.copy()
     for d in discs: m |= d
     m &= soft_clip(c)
+    m |= fur_teeth(m, c.hp(xm, 38.0)[0], c.hp(xm, 31.0)[1], c.hp(xm, FUR_FOOT - FUR_ROLL - 0.5)[1]) & soft_clip(c)
+    if not c.side:   # (round 4) the tufts keep 4 px off the rod raised on the wearer's right (front on head columns 19-23, from behind 73-76)
+        m &= c.poly([(FUR_ROD, 0.0), (96.0, 0.0), (96.0, 96.0), (FUR_ROD, 96.0)]) if c.fac == 'S' else c.poly([(0.0, 0.0), (96.0 - FUR_ROD, 0.0), (96.0 - FUR_ROD, 96.0), (0.0, 96.0)])
     # the roll: clumps along the sagging foot, proud of the mass by a px, scalloped below and above
     s_ = 0.0 if c.side else CUFF_SAG; rr = (x1 - x0) / (FUR_ROLL_N - 1) * 0.62
     roll_ = np.zeros((H, W), bool); rolls = []
@@ -827,12 +907,22 @@ def furhat(c):
     # or the roll (the clumps of the top row are drawn behind the row under them: the lower row's rim over them)
     pat = np.zeros((H, W), int); hs, vs = hspace(c)
     order = sorted(range(len(cl)), key=lambda j: cl[j][1])   # back (top) first
-    seen = np.zeros((H, W), bool)
+    # each clump's place in the one light: its centre on the screen against the mass's (the light from the screen's top left in every facing)
+    sxa, sxb = sorted((c.hp(x0, 38.0)[0], c.hp(x1, 38.0)[0])); sy0 = c.hp(xm, 26.0)[1]
+    place = [(c.hp(x, y)[0] - sxa) / max(1.0, sxb - sxa) + (c.hp(x, y)[1] - sy0) / 14.0 for x, y, r in cl]
+    seen = np.zeros((H, W), bool); own = [None] * len(cl)
     for j in order[::-1]:   # front (lower) clumps first: what they cover of the clumps behind is theirs
-        x, y, r = cl[j]; d = discs[j] & body & ~seen
+        x, y, r = cl[j]; d = discs[j] & body & ~seen; own[j] = d
         sx, sy = c.hp(x, y); lit_c = d & (((PX - (sx - 1.4)) ** 2 + ((PY - (sy - 1.6)) / 0.92) ** 2) < (r - 1.6) ** 2) & ~(((PX - (sx + 0.6)) ** 2 + ((PY - (sy + 0.6)) / 0.92) ** 2) < (r - 1.0) ** 2)
-        pat[lit_c] = 1
+        if place[j] < FUR_LIT: pat[lit_c] = 1   # (round 4) a crescent only on the top-left tufts
         seen |= d
+    dark = np.zeros((H, W), bool)
+    for j in range(len(cl)):
+        if place[j] > FUR_DARK: dark |= own[j]
+    # the outline lit where it faces the light: the px one in from the outline with the outline over it or to its left, on the top and the left
+    ring = m & ~ndi.binary_erosion(m, iterations=1); in1 = m & ~ring & ndi.binary_dilation(ring, iterations=1)
+    rim = in1 & (roll(ring, 0, 1) | roll(ring, 1, 0) | roll(ring, 1, 1)) & (PX < sxa + 0.72 * (sxb - sxa)) & (PY < c.hp(xm, 37.0)[1]) & body & ~dark
+    pat[rim] = 1
     crease = np.zeros((H, W), bool)
     for j in order:   # a clump's lower rim over the clump behind it: a dark crease 1 px wide just outside the front clump
         x, y, r = cl[j]
@@ -840,9 +930,14 @@ def furhat(c):
             if cl[jj][1] <= y: continue
             front = discs[jj]; crease |= (ndi.binary_dilation(front, iterations=1) & ~front & discs[j] & body & (PY < c.hp(cl[jj][0], cl[jj][1])[1]))
     crease |= ndi.binary_dilation(roll_, iterations=1) & body & ~roll_   # over the roll
-    crease &= ~lit_rows(m, 1)
+    crease &= ~lit_rows(m, 1) & ~rim
+    soft = crease & (dark | ~ndi.binary_dilation(~m, iterations=3)); crease = crease & ~soft   # (round 4) in the shaded tufts the creases soften
+    # to their shade (the held mid step), and in the lit ones too away from the outline (deep creases joined across the lit side read as
+    # cracks in stone): a deep crease only where it meets the outline, a crease's end
     ln = light(c, xm, 33.0, 19, 15, 0.8)
-    out = [part('hat_crown', body & ~crease, 'h2_hat', ln, HAT_Z, np.where(body, pat, 0)),
+    out = [part('hat_crown', body & ~crease & ~soft & ~dark, 'h2_hat', ln, HAT_Z, np.where(body, pat, 0)),
+           part('hat_furdk', dark & ~soft & ~crease, 'h2_hatm', ln, HAT_Z + 0.01, np.where(dark, -1, 0), contour=0),
+           part('hat_furs', soft, 'h2_hatn', ln, HAT_Z + 0.04, None, contour=0),
            part('hat_furd', crease, 'h2_hatd', ln, HAT_Z + 0.05, None, contour=0)]
     return out + fold_parts(c, roll_, light(c, xm, 43.0, 19, 6, 0.6), lm=CUFF_LINE['furhat'], rib_period=99)
 
@@ -856,7 +951,8 @@ HATS.update({
     'slouch': dict(label='Slouch beanie', fn=slouch, keys=('hatColor', 'hat2'), over=True, defs={'hatColor': '#2c2440', 'hat2': KNIT2_OF['slouch']}),
     'watchcap': dict(label='Watch cap', fn=watchcap, keys=('hatColor', 'hat2'), over=True, defs={'hatColor': '#1c2638', 'hat2': KNIT2_OF['watchcap']}),
     'toque': dict(label='Chef\u2019s hat', fn=toque, keys=('hatColor',), over=True, defs={'hatColor': '#cfc8b8'}),
-    'furhat': dict(label='Fur hat', fn=furhat, keys=('hatColor', 'hat2'), over=True, defs={'hatColor': '#3e3026', 'hat2': KNIT2_OF['furhat']})})
+    'furhat': dict(label='Fur hat', fn=furhat, keys=('hatColor', 'hat2'), over=True, defs={'hatColor': '#363230', 'hat2': KNIT2_OF['furhat']})})   # (round 4:
+# a dark charcoal grey (#5c5650 sat 0.046 from his skin by moonlight, #4e4a46 0.059 from behind: his shaded neck reads 0.177), the critic: round 3's dark brown #3e3026 read as the default brown hair's own curls; the roll a taupe #7a6e60, round 3's tan)
 SAMPLE = ['cowboy', 'witch', 'top', 'straw']
 BATCH1 = ['beanie', 'beret', 'slouch', 'watchcap', 'toque', 'furhat']
 

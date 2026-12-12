@@ -173,6 +173,18 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the drawn buildings win on. Organic, soft forms (trees, bushes, rocks) are where the 3D method clearly wins.
 
 ## People (48x64) [owner: "look very bad so far"]
+- [P1h hats fur r3 5.5, one mass] Each fur clump lit on its own (its crescent, its deep crease) reads as a pile of stones: light the crown
+  ONCE from the top left (crescents only on the top-left clumps, a lit rim one px in where the outline faces the light, the right and lower
+  clumps a step darker with their creases melted into their shade, a deep crease only where it meets the outline), and put the fur on the
+  BORDER (tufts drawn out to a tip pointing down and out, short teeth down the sides).
+- [P1h hats fur r4, a first pick] A dark brown fur over the default brown hair reads as the hair's own curls; a grey reads apart by day, but
+  from behind his shaded neck reads 0.177 by moonlight and a mid grey (0.12) sat on it: try each pick on the night plate, both bodies,
+  every facing, before choosing by eye (charcoal #363230 cleared it by 0.086).
+- [P1h hats b1 lock, a fold's shade] A fold shaded in thirds split at fixed columns reads as panels (three blocks with hard vertical edges):
+  let each border step in and out row by row in the head's rows, the two borders on their own runs so they interlock (METHOD step 5).
+- [P1h hats b1 lock, the pale-dye count] A boundary test against the WHOLE hat's median counts a whole edge once a mid fold sits under a
+  pale knit (its line within 0.08 of the pale median): map the unparted px and look before chasing a line; and a slack lying straight on
+  the hair needs its own dark under-edge along its lower and OUTER side (an under-edge test alone misses a steep side).
 - [P1h/P1f paste, a one-frame flicker] A clean-up that runs over the whole layer whenever any pixel is cut recolours lone glints and edge
   steps far from the cut on that frame alone: clean only beside the cut (the cut's 8-neighbours), check that every pixel the clean-up changes
   lies beside it, and keep the old pass as the can-fail (measured on the installed hair: 1683 px over 1288 frames, all lone px).
