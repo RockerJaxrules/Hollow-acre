@@ -1112,6 +1112,42 @@ check.txt is the three concatenated); sheets `b7/b4_judge.py` and `b7/t_flags.py
   under the arms, CONFIRMED; the install notes as written (the long pieces tagged `overBoots`, each piece its first pick as its def).
   Waiting for the verdict; nothing installed.
 
+## Batch 4's verdict and the install of 12 (Dec 12)
+
+**The critic: batch 5.5.** Ship: dress 6.5, pinafore 6.5, nightgown 6, robe 6; jacket 6, vest 6.5, overalls 7, barn coat 6.5, puffer 6,
+trench 6.5, peacoat 6, raincoat 6.5. Round 2: the cardigan, long coat, open shirt, apron and shawl (the coordinator reversed the shawl's
+z 44.5: under the arms the tee's sleeves covered its ends and it read as a vest or bib; it goes OVER the shoulders and upper arms).
+
+**The install checks, as asked:**
+- *Jeans between the hem and the welly (long coat, trench, raincoat).* The judge composer (`look_layers`) kept a tall boot under the jeans
+  whenever ANY worn piece was overBoots; the game's `tallOrder` (src/clothes2.js) tests only the BOTTOM's tag, so in the game the welly is
+  over the trousers and under the coat. `look_layers` now follows the game. test_pl2 checks the composer's order with a trench and a robe.
+  The tag on the long tops and outers changes no order (written in clothes2.js); `tallOrder` must never test a top or outer as it tests a
+  bottom, or the boot would go under the trousers in the game too.
+- *Puffer at the hair from behind (0.053, resting on the lit edge).* By eye at 3x by moonlight the raised sleeves' rim barely read. Its
+  first pick a step lighter red, `#a8442e`: the contact now passes by value, 0.097 (skin 0.130; the lit edge 63% as before).
+- *Peacoat and robe on the hair's value from behind.* Robe: the collar band's top in the gold's own highlight (`c2_top2g`, held; the
+  hair rim had overwritten it with the near-black's), ringed off the nape's skin (`ring_second` takes it too). Peacoat: a step lighter mid
+  navy `#3a4258` (skin 0.173, hair 0.140; the near-black had room) and its collar from behind held at the light step under the lit top.
+- *The 77 px of the axe moving between its layers (puffer, him, the strike from behind).* Not a stale cache this time (re-rendered: 0 px).
+  It is the strike's translucent smear in the axe's BACK part, above the shoulders: STANDARD 8 spreads the smear's fade over the part of
+  the sweep that shows, and the puffer's stand collar and bloused shoulders change that part. The game draws the shared (bare body's)
+  smear under the player: hidden where the puffer is wider (28 px), a fade step apart in the gap beside the neck (49 px). Over all 12, every
+  moved pixel is the smear's fade, the tool's doubled outline beside the garment, or 1-3 px of the hidden back part where it widens; the
+  stack against the rig (tool-depth) passes everywhere. No fix.
+- *The robe's wide sleeves.* `fuller_sleeves(bell=, over=)`: from the elbow the sleeve widens to an open bell 2.4 px wider each side, 1.2 px
+  past the wrist (`ROBE_SLEEVE`), the whole arm part sleeve; the gold cuff spans it (`cuff_band(reach=)`). The hand has no contour against
+  its own arm, so where it comes out of the bell the sleeve's cloth takes its ramp's outline step (`cuff_outline`, cfg `cuff_line`; in
+  white by moonlight the deep seam had the shaded hand's value). The one-pieces' boots trim (`skirt_trim(legs_only)`) now keeps the upper
+  body's skin except where a tall boot's own cached layer draws the boot (shape rules cut half a hand's sliver past the bell).
+- Can-fail `arm-outline-can-fail` moved to the pinafore on him, axe S0 (the robe's run S2 no longer fails raw with the bells).
+
+**Installed** (`write_layers` of the 12 into spr/hd: 168 sheets plus packs, staged equal to a live cut; index.json HEAD's plus only those
+168 entries). src/clothes2.js: `TOP_DEF` dress `#3a1a2a`, nightgown `#4a5a6a`, robe `#2e1e26`/`#c8a860`, pinafore `#2a3a5a`/`#2a2228`;
+`OUTER_DEF` jacket `#5a2626`, vest `#4a3a2a`, overalls `#28324e`, barn coat `#6a4a2a`/`#2a1e16`, puffer `#a8442e`, trench
+`#8a7450`/`#5a4830`/brass, peacoat `#3a4258`/brass, raincoat `#9a7a24`; `overBoots` on the nightgown, robe, pinafore, trench and raincoat
+(flag on only). Checks: judge/pl2_p1g_install_b4/check.txt 282 PASS, 0 FAIL.
+
 ## Next: batch 2, everyday tops (planned)
 
 - **Where things stand.** Shoes round 1 is waiting for the judgement, and the coordinator was asked whether to install it before

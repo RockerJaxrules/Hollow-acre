@@ -173,6 +173,16 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the drawn buildings win on. Organic, soft forms (trees, bushes, rocks) are where the 3D method clearly wins.
 
 ## People (48x64) [owner: "look very bad so far"]
+- [P1g b4 lock, the judge sheets' composer] [repeated: the b3 engine lesson, the other way round] The judge sheets kept a tall boot under the
+  jeans whenever any worn piece was tagged overBoots, while the game's composer tests only the bottom's tag: the critic judged boots that
+  read as ankle shoes under a coat, which the game never drew. The sheets' composer copies the game's rule, and a test checks the rule the
+  composer uses with every new kind of piece that carries the tag.
+- [P1g b4 lock, a part grown past a joint] A sleeve widened past the wrist kept the forearm's material there and drew skin round the hand
+  (oversized hands), and the wrist's rounded end sat inside the opening with no outline. A part grown past where its material changes
+  needs its material set for the new pixels; a hand has no contour against its own arm, so a wide opening against it takes the outline.
+- [P1g b4 lock] A "tool moves between its layers" count on a strike frame was the translucent smear's fade, which STANDARD 8 spreads over
+  the part of the sweep that shows, so a wider garment changes it while the game draws the shared smear under the player. Split such a
+  count into opaque tool pixels and smear before chasing it.
 - [P1g b4 r1, side on] In clothes2 side on, `local_xy`'s Y is the screen's row with the bob in it: a mask edge at `Y >= 82` sits on a
   fixed screen row while the body bobs, and moves 1 px against the torso on the walk (drift). Every side-on row rides F.dy; every pattern
   (a knit's rows, a fringe's parity) and every normal map's centre is placed from the torso or the neck, never from the screen's grid.

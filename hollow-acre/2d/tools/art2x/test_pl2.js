@@ -190,6 +190,14 @@ const SWING=`async function swing(clip,dur,pre){for(let i=0;i<40;i++){while(P.an
     const tall=s=>['v2','cv'].every(k=>r[s][k][0]>r[s][k][1]&&r[s][k][0]<r[s][k][2]),low=s=>['v2','cv'].every(k=>r[s][k][0]<r[s][k][1]),x1=s=>r[s].x1[0]<r[s].x1[1];
     ok('tall boots are drawn over the bottom and under the top on v2 (the composer\'s order and the layer list); low shoes and sneakers under the bottom; a skirt over the boots; today\'s order unchanged',
        tall('wellies')&&tall('ridingboots')&&low('shoes')&&low('sneakers')&&['wellies','ridingboots','shoes','sneakers'].every(x1)&&r.skirt[0]<r.skirt[1],r);
+    // (batch 4) a long coat and a one-piece tagged overBoots: tallOrder tests only the bottom's tag, so over trousers the tall boot goes
+    // over them and under the coat (the judge sheets kept it under the trousers and the boots read as ankle shoes); with a one-piece the
+    // boot stays under it
+    r=JSON.parse(await Fc.ev(`(()=>{const w=JSON.parse(JSON.stringify(S.look.w));w.it.bottom='trousers';w.it.top='tee';w.it.shoes='wellies';w.it.outer='trench';
+      const c=c2V2Order(w),out={coat:[c.indexOf('bottom'),c.indexOf('shoes'),c.indexOf('outer')],flags:(wdItem('outer','trench')||{}).flags||[],rflags:(wdItem('top','robe')||{}).flags||[]};
+      const w2=JSON.parse(JSON.stringify(w));delete w2.it.bottom;delete w2.it.outer;w2.it.top='robe';const c2=c2V2Order(w2);out.one=[c2.indexOf('shoes'),c2.indexOf('top')];return JSON.stringify(out);})()`));
+    ok('a long coat tagged overBoots over trousers: the tall boot over the trousers and under the coat; with a one-piece the boot under it',
+       r.coat[0]>=0&&r.coat[0]<r.coat[1]&&r.coat[1]<r.coat[2]&&r.one[0]>=0&&r.one[0]<r.one[1]&&r.flags.includes('overBoots')&&r.rflags.includes('overBoots'),r);
     // the socks as their own v2 layers (batch 3): without a sock sheet nothing changes; with one (a stand-in entry here) the v2 compose
     // draws a sock layer under the shoes, and the base keeps its knee band as skin while the sock layer maps it to the socks' colour
     r=JSON.parse(await Fc.ev(`(()=>{const w=JSON.parse(JSON.stringify(S.look.w));w.it.bottom='shortshorts';w.it.shoes='shoes';w.it.socks='knee';

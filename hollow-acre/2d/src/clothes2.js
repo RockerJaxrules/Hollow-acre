@@ -5,7 +5,7 @@
    has no art of the new items, so while their v2 sheets load (or wherever a look can't be drawn from v2) the nearest of today's
    pieces stands in for each: the tank top, the skirt, the shorts. Without ?hd=1 none of this runs and the wardrobe and the maker
    are exactly as they were. The shoes, the everyday tops and the bottoms get their first picks here as their v2 art is installed (SHOE_DEF,
-   TOP_DEF, BOTTOM_DEF). ================= */
+   TOP_DEF, BOTTOM_DEF, OUTER_DEF). ================= */
 (function(){if(typeof HD==='undefined'||!HD.on||typeof wdAdd!=='function')return;
   // today's stand-ins: every sheet of the stand-in (each body, each tool) under the new layer's name
   const STAND={pl_top_crop:'pl_top_tank',pl_top_lowcut:'pl_top_tank',pl_top_lowcut_cl:'pl_top_tank',pl_bottom_miniskirt:'pl_bottom_skirt',pl_bottom_shortshorts:'pl_bottom_shorts'};
@@ -35,12 +35,27 @@
   // it, so the skirt's hem falls over the boot's top. (Their v2 layers, when installed, carry no bared skin a boot's top could lie under)
   const OVERBOOT={skirt:1,pleated:1,longskirt:1};
   for(const r of A)if(r&&r.cat==='bottom'&&OVERBOOT[r.id]&&!(r.flags||[]).includes('overBoots'))r.flags=(r.flags||[]).concat('overBoots');
+  // the long one-pieces and coats (batch 4) are tagged overBoots too: their layers carry no bared skin a boot's top could lie under. The
+  // order needs nothing more: tallOrder tests only the BOTTOM's tag, so over trousers a tall boot goes right after them (the trousers tuck
+  // in) and the coat is drawn over the boot; with a one-piece (no bottom) the boot keeps its place under it. Tested so on a top or outer,
+  // the boot would sit under the trousers and show as an ankle shoe below the hem (the batch 4 critic, on the judge sheets)
+  const OVERBOOT_LONG={top:{nightgown:1,robe:1,pinafore:1},outer:{trench:1,raincoat:1}};
+  for(const r of A)if(r&&OVERBOOT_LONG[r.cat]&&OVERBOOT_LONG[r.cat][r.id]&&!(r.flags||[]).includes('overBoots'))r.flags=(r.flags||[]).concat('overBoots');
   // the everyday tops' first picks (rollout batch 2: each tested on the night plate against the default skin and hair), only the tops
   // with v2 art installed. Today's tee, long tee, turtleneck, tank and polo had no def (they kept the look's top colour)
   const TOP_DEF={tee:{top:'#3e5230'},longtee:{top:'#eae5da'},turtleneck:{top:'#58585c'},tank:{top:'#222226'},polo:{top:'#24484a'},
     blouse:{top:'#7a4a5a',top2:'#eae5da'},uniform:{top:'#5a6440',top2:'#2a2018',metal:'#b89a4a'},
-    sweater:{top:'#9a4434'},western:{top:'#8a4a2a',top2:'#a8865a',metal:'#d8d0c0'},raglan:{top:'#4a1a1e',top2:'#726a60'}};
+    sweater:{top:'#9a4434'},western:{top:'#8a4a2a',top2:'#a8865a',metal:'#d8d0c0'},raglan:{top:'#4a1a1e',top2:'#726a60'},
+    // the one-pieces (batch 4): the dress a deep wine (its held highlight lines read on it), the robe near-black with gold, the pinafore
+    // over a dark blouse (the area of a pale blouse sat on the skin's value at night)
+    dress:{top:'#3a1a2a'},nightgown:{top:'#4a5a6a'},robe:{top:'#2e1e26',top2:'#c8a860'},pinafore:{top:'#2a3a5a',top2:'#2a2228'}};
   for(const r of A)if(r&&r.cat==='top'&&TOP_DEF[r.id])r.def=Object.assign({},r.def,TOP_DEF[r.id]);
+  // the outers' first picks (batch 4, each tested on the night plate over the default top and trousers), only those with v2 art installed.
+  // The wardrobe's pale defaults (the trench's, the raincoat's) fell under the night gap; the puffer a step lighter red clears the hair
+  // by value from behind, the peacoat a mid navy (its near-black back sat on the hair's value)
+  const OUTER_DEF={jacket:{outer:'#5a2626'},vest:{outer:'#4a3a2a'},overalls:{outer:'#28324e'},barncoat:{outer:'#6a4a2a',outer2:'#2a1e16'},
+    puffer:{outer:'#a8442e'},trench:{outer:'#8a7450',outer2:'#5a4830',metal:'#b89a4a'},peacoat:{outer:'#3a4258',metal:'#b89a4a'},raincoat:{outer:'#9a7a24'}};
+  for(const r of A)if(r&&r.cat==='outer'&&OUTER_DEF[r.id])r.def=Object.assign({},r.def,OUTER_DEF[r.id]);
   // the bottoms' first picks (rollout batch 3), only those with v2 art installed: the work trousers' knee patches a tan duck (their v2
   // patches are filled with a lit top edge; on today's dark #3a3a28 they read as a dark smudge)
   // the knee, pleated and long skirts are dark (bare legs at night put every mid value on the skin's value)
