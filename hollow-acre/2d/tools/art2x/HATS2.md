@@ -491,3 +491,20 @@ polish (LESSONS P1f hair b1 polish: the mohawk's 1 px slivers at pick N1 and hoe
 the old clean-up; paste-clean 60 of 60 and its can-fail PASS; drift 0 px everywhere. Silhouettes (sprite-based, the paste not involved):
 the known crop-sidepart 0.86 facing N (b2r2's). The six installed hats: 182 PASS, 0 FAIL, 1 NOTE (the beret's pale-dye NOTE); their
 sheets unchanged (0 px). Reinstalled: the 176 sheets and their packs; index.json unchanged (no entry changes: the boxes are the same).
+
+## State at the end of this session (Dec 12, for a fresh session)
+
+- Installed behind ?hd=1 (locked): cowboy, witch's hat, top hat, straw, beret, chef's hat.
+- Batch 1 round 3 (beanie, watch cap, slouch, fur hat) is with the critic: judge/pl2_p1h_hats_b1_r3/ (local; brief.txt, 116 PASS,
+  0 FAIL, 4 NOTE). On approval: `hats2.write` each into spr/hd, hd_index, index HEAD's plus those entries only, src/hats2.js HAT_DEF
+  (beanie {hat #381418, hat2 #9a5a58}; the art hats watch cap {#1c2638, #5a7088}, slouch {#2c2440, #7a6890}, fur hat {#3e3026,
+  #8a7258}: their WD.cats entries come from wdArt, the defs set there as the beret's), SLOT2 for the beanie (today's: its fold is hat2)
+  and for the art hats whose items offer no hat2 slot (watch cap, slouch, fur hat), LOW gains all four, test_hats2.js extended, the gate.
+- Then the remaining 19 in batches, none begun: caps and peaked (trucker, backcap, peaked, newsboy, flat cap, cap: the visor survey
+  above), brimmed (bucket, boater, fedora, bowler, alpine, tricorn: the side-on hat rule, the brim-shadow note), helmets (hard hat,
+  miner's helmet), the head coverings (hood, sack hood, balaclava, earmuffs, deerstalker). Carry the cuff lesson: any band or cuff a
+  fold of the hat. Every low hat's crown from behind: row 26 or higher over head columns 42-53 (the hoe's blade), and its top over
+  columns 41-51 no higher than about row 23.5 (the axe's head at N3 must show over it); `over_of` gives one depth across the wind-up.
+- Tools: the worker scratchpad hats3/daemon.py (`./run.sh name < job.py`; `rl()` reloads hats2; it holds hair2v as patched in this
+  session: a fresh worker loads the committed hair2v), quick looks scratchpad h3/zc.py (`zoomcells`), my build scratchpad h2/bld served
+  on port 8793 (8791 is another worker's), the gate scratchpad h3/runs/gate.sh (`ONLY=hats` runs test_hats2 alone).
