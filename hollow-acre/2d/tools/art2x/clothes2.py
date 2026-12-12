@@ -4714,6 +4714,8 @@ def night_check(piece, cols=None, frames=(('idle', 0), ('walk', 2), ('axe', 2), 
                 for k, v in m.items():
                     if v is None: continue
                     if k == 'skin_const': worst[k] += int(v); continue   # (how many frames measured against the constant)
+                    if k == 'lit_hair' and m.get('touch_hair', 1.0) >= NIGHT_GAP: continue   # (batch 6 verdict: the share is read only where the contact needs
+                    # it, under 0.08; a frame that passes by value (the choker's axe N2, 0.136 apart, 0% lit) printed "at least 0%" beside the 82% it has)
                     worst[k] = min(worst.get(k, 1.0), v)
                     if k == 'touch2_skin' and v < NIGHT_GAP:
                         worst.setdefault('touch2_notes', []).append(f'{b} {c} {fac}{i} {v:.3f}'); continue
@@ -5041,7 +5043,7 @@ def report(gids=SAMPLE, hats=SAMPLE_HATS):
                      f'{len(w["touch2_notes"])} readings (a trim, not enforced: the coordinator\'s ruling)' + J(w['touch2_notes'], 3))
         if 'touch_hair' in w:
             L.append(f'NOTE night-hair {gid}: at the hair contact {w["touch_hair"]:.3f} apart; its lit edge (0.08+ from both the hair and the piece) runs along at '
-                     f'least {w.get("lit_hair", 0):.0%} of the contact in every frame (want {LIT_SHARE:.0%} where the contact is under 0.08)')
+                     f'least {w.get("lit_hair", 1.0):.0%} of the contact in every frame where the contact is under 0.08 (want {LIT_SHARE:.0%}; the others pass by value)')
     tops_ = [g for g in gids if g in GARMENTS and GARMENTS[g]['slot'] in ('top', 'outer')]
     if tops_:
         head(f'pale and white dyes at night on the palest skin ({PALE_SKIN}): each top dyed {", ".join(PALE_DYES)}, both bodies (the coordinator\'s '

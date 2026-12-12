@@ -244,7 +244,7 @@ def glasses_side(cv, G, kind):
 def glasses_back(cv, G, kind):
     """facing N: only a strap shows (the goggles' band round the back of the head, over the hair's envelope)"""
     if kind != 'goggles': return
-    y = G.top + 18.5; env = G.env(2)
+    y = G.top + 18.5; env = G.env(1)   # (batch 6 polish: at 2 px past the skull the strap ran 1-2 px past a short cut from behind)
     for k, st in ((0, 4), (1, 3)):
         m = np.zeros((H, W), bool); yy = int(round(y + k)); xs = np.nonzero(env[yy])[0]
         if len(xs): m[yy, xs.min():xs.max() + 1] = True
@@ -290,6 +290,10 @@ def blindfold(cv, G):
         bx = int(np.nonzero(env[int(ey)])[0].max() if G.sg < 0 else np.nonzero(env[int(ey)])[0].min()); d = -G.sg
         band |= ell_mask(bx + d * 0.6, ey - 0.5, 1.8, 2.0)
         for k in (0.0, 1.6): band |= ndi.binary_dilation(line((bx + d * (0.4 + k), ey + 1.5), (bx + d * (1.4 + 1.4 * k), ey + 6.0 - k)), structure=np.array([[1, 1]], bool))
+    if not G.side:   # (batch 6 polish: bands follow the skull) a ring round the head seen a little from above: its nearest part, the middle front
+        # (or the middle back facing N), lies a px lower on the screen than at the sides; a dead-straight strip read as pasted on
+        xs_ = np.nonzero(band.any(0))[0]; hw = (xs_.max() - xs_.min()) / 2.0 if len(xs_) else 1.0; mid = band & (np.abs(PX - G.cx) < 0.55 * hw)
+        band = (band & ~mid) | sh(mid, 0, 1)
     if G.fac == 'N':
         kx = G.cx; band |= ell_mask(kx, ey - 0.5, 2.2, 2.0)
         for d in (-1, 1): band |= ndi.binary_dilation(line((kx + d * 0.8, ey + 1.5), (kx + d * 2.4, ey + 6.5)), structure=np.array([[1, 1]], bool))
@@ -321,6 +325,8 @@ def earrings(G):
         cx = int(round((x0 + x1) / 2.0)) if not G.side else (x0 + 1 if G.sg < 0 else x1 - 1)
         st = np.full((H, W), -1, np.int8)
         st[y1 - 1, cx] = 4; st[y1 - 1, cx + 1] = 3; st[y1, cx] = 3; st[y1, cx + 1] = 2; st[y1 + 1, cx] = 2; st[y1 + 2, cx] = 5   # (a stud, a drop and its glint)
+        for yy, xx in ((y1 - 1, cx + 2), (y1, cx + 2), (y1 + 1, cx + 1), (y1 + 2, cx + 1), (y1 + 3, cx), (y1 + 1, cx - 1), (y1 + 2, cx - 1), (y1 - 2, cx), (y1 - 2, cx + 1), (y1 - 1, cx - 1), (y1, cx - 1)): st[yy, xx] = 0   # (batch 6 verdict) a dark edge down
+        # its shade side and round the drop: by moonlight gold's steps sit on the skin's own (base 0.323 against 0.307, the highlight 0.074 over it), so only a dark step parts them
         cv.put(st, 'acc', None, Z_EAR)
     return cv
 
@@ -407,12 +413,14 @@ def headband(G):
 def crown_line(G, drop=6.0):
     """a ring worn round the head over the hair (a crown): front and back a gentle arch across the hair `drop` rows under its top, from one
     side of the hair to the other; side on a near-level line from over the brow back to the back of the head, a little lower at the back"""
-    env = G.env(3); m = np.zeros((H, W), bool); yt = hair_top(G, G.cx) + drop
+    env = G.env(2); m = np.zeros((H, W), bool); yt = hair_top(G, G.cx) + drop   # (batch 6 polish: on the hair, the skull grown 2 px, not 3)
     if not G.side:
         xs = np.nonzero(env[int(yt)])[0]
         if len(xs):
             hw = (xs.max() - xs.min()) / 2.0; cx = (xs.max() + xs.min()) / 2.0
-            for x in range(xs.min(), xs.max() + 1): m[int(round(yt - 2.0 * (1 - ((x - cx) / max(1.0, hw)) ** 2))), x] = True
+            # (batch 6 polish: bands follow the skull) a ring seen a little from above dips toward its nearest part, the middle (round 1 arched up:
+            # the far half of a ring seen from below)
+            for x in range(xs.min(), xs.max() + 1): m[int(round(yt - 1.0 + 2.0 * (1 - ((x - cx) / max(1.0, hw)) ** 2))), x] = True
     else:
         xs = np.nonzero(env[int(yt)])[0]
         if len(xs):
@@ -558,7 +566,7 @@ def sprite(pid, body, F0):
     _SPR[k] = out
     return out
 
-def paste(pid, sp, F):
+def paste(pid, sp, F, near_only=True):
     """the sprite on frame F at the head's offset (and, worn on the face facing S, the face's own shift), cut where a part with a higher
     depth is in front (a hand at the face); the tool is the game's own layer over it.
     (round 1's 8 anchor FAILs) hair2v.paste's clean-up ("where the frame cut it, no hair pixel is left alone") walks EVERY pixel of the
@@ -577,6 +585,7 @@ def paste(pid, sp, F):
     if not cutm.any(): return out
     out[cutm] = 0
     near = ndi.binary_dilation(cutm, structure=K8) & (out[..., 3] > 0) & ~cutm
+    if not near_only: near = (out[..., 3] > 0) & ~cutm   # (the can-fail: hair2v's old clean-up over the whole sprite once anything is cut)
     k = out[..., 0].astype(int) << 16 | out[..., 1].astype(int) << 8 | out[..., 2]
     for yy, xx in zip(*np.nonzero(near)):   # (a lone pixel the cut left: its neighbours' colour where 2+ agree, else gone, as hair2v does)
         nb = [(yy + j, xx + i) for i in (-1, 0, 1) for j in (-1, 0, 1) if (i or j) and 0 <= yy + j < H and 0 <= xx + i < W and out[yy + j, xx + i, 3]]
@@ -723,6 +732,37 @@ def night_read(pid, body, frames=(('idle', 0), ('walk', 2))):
             if g.sum() >= 6 and r.sum() >= 6: out.append((f'{c} {fac}{i}', abs(float(np.median(nl[g])) - float(np.median(nl[r])))))
     return out
 
+NIGHT_SMALL = ('earrings', 'hoops', 'monocle')   # (the coordinator, batch 6 verdict) small metal pieces: never a trim's NOTE; a dark edge or a glint parts them
+NIGHT_FRAMES = (('idle', 0), ('walk', 2), ('axe', 2), ('sit', 0))
+def night_head(pid, body, cols=None):
+    """(batch 6 verdict: night-skin is a FAIL for head pieces) per frame, on the night plate: the piece's fill within 3 px of the skin against that
+    skin (medians, the outline left out), and the share of its contact with the skin (its pixels 4-beside a skin pixel, the outline counted) that
+    has a parting pixel within 1 px: a pixel of the piece 0.08+ from both the skin's and the fill's medians (a dark edge, a lit glint).
+    A frame passes at 0.08 apart or with that edge along 60%+. Returns [(frame, gap, share)] for the frames where it touches the skin"""
+    import clothes2 as C
+    out = []; K = np.ones((3, 3), bool); K4_ = np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], bool)
+    for c, i in NIGHT_FRAMES:
+        for fac in FACINGS:
+            L = recolour(layer_of(pid, body, c, fac, i), cols or DEF[pid]); A = C.base_of(body, c, fac, i)['A'][:FH]; a = C.comp(A, L)
+            nl = C.lum(C.night(a)); pa = L[..., 3] > 0; pm = pa & ~C.in_set(layer_of(pid, body, c, fac, i), {key(sl, 0) for sl in PIECES[pid]['slots']})
+            sk = C.in_set(A, C.keys_of(*C.SKIN_SLOTS)) & ~pa & ~C.in_set(A, C.outline_keys(C.SKIN_SLOTS))
+            g = pm & ndi.binary_dilation(sk, K, iterations=3); r = sk & ndi.binary_dilation(pm, K, iterations=3)
+            if g.sum() < 6 or r.sum() < 6: continue
+            fm, sm = float(np.median(nl[g])), float(np.median(nl[r])); gap = abs(fm - sm)
+            contact = pa & ndi.binary_dilation(sk, K4_); edge = pa & (np.abs(nl - sm) >= 0.08) & (np.abs(nl - fm) >= 0.08)
+            share = float((contact & ndi.binary_dilation(edge, K)).sum() / max(1, contact.sum()))
+            out.append((f'{c} {fac}{i}', gap, share))
+    return out
+
+def is_trim(pid):
+    """no 3x3 block of the piece's fill (its non-outline keys) in any idle facing, either body: a trim under the band rule"""
+    import clothes2 as C
+    fills = {key(sl, k) for sl in PIECES[pid]['slots'] for k in range(1, 6)}
+    for b in ('f', 'm'):
+        for fac in FACINGS:
+            if ndi.binary_erosion(C.in_set(layer_of(pid, b, 'idle', fac, 0), fills), structure=np.ones((3, 3), bool)).any(): return False
+    return True
+
 def report(pids):
     lines = []
     for pid in pids:
@@ -734,8 +774,11 @@ def report(pids):
             t, bs = check_speckle(pid, b); lines.append(('PASS' if not t else 'NOTE') + f' speckle {pid} {b}: {t} lone px (glints left out; hand-placed and pasted whole, so they cannot flicker: a NOTE) {bs[:3]}')
             if pid in SIDE:
                 tr = check_turn(pid, b); lines.append(('PASS' if all(x[2] for x in tr) else 'FAIL') + f' turned {pid} {b} (the wearer\'s {SIDE[pid]}): ' + '; '.join(f'{f} {w}' for f, w, _ in tr))
-            nr = night_read(pid, b)
-            if nr: lines.append(f'NOTE night {pid} {b}: against the skin beside it {min(v for _, v in nr):.3f} at least (median {np.median([v for _, v in nr]):.3f}) over {len(nr)} frames')
+            nh = night_head(pid, b); badn = [f'{f} {g:.3f} edge {sh:.0%}' for f, g, sh in nh if g < 0.08 and sh < 0.6]
+            trim = pid not in NIGHT_SMALL and is_trim(pid)
+            lines.append(('PASS' if not badn else ('NOTE' if trim else 'FAIL')) + f' night {pid} {b}: {len(nh)} frames where it meets the skin (idle, walk 2, axe 2, sit; S W N E): '
+                         f'0.08 apart, or a parting edge (0.08+ from both) along 60%+ of the contact; worst gap {min([g for _, g, _ in nh], default=0):.3f}'
+                         + (' (a trim, no part 3 px thick: a NOTE under the band rule)' if trim and badn else '') + (f' ({"; ".join(badn[:4])})' if badn else ''))
         print(pid, flush=True)
     # can-fails: a 1 px shift must measure; a piece moved to the wrong side must fail
     keep = dict(_LD[('round', 'f')]); k0 = ('walk', 'S', 2); _LD[('round', 'f')][k0] = np.roll(keep[k0], 1, axis=1)
@@ -745,7 +788,7 @@ def report(pids):
     # its glint 19 px from the hand recoloured, which the anchor check must read
     if ('monocle', 'f') in _LD:
         keepm = dict(_LD[('monocle', 'f')]); km = ('hurt', 'E', 2); Fm = HV.frames('f')[km]
-        _LD[('monocle', 'f')][km] = HV.paste(sprite('monocle', 'f', HV.pitch_ref('f')[('E', Fm.pitch)]), Fm, Fm.zk, None)[:FH].copy()
+        _LD[('monocle', 'f')][km] = paste('monocle', sprite('monocle', 'f', HV.pitch_ref('f')[('E', Fm.pitch)]), Fm, near_only=False)[:FH].copy()   # (the old whole-sprite clean-up, modelled here: hair2v's own is being fixed)
         n, bad = check_anchor('monocle', 'f'); _LD[('monocle', 'f')] = keepm
         lines.append(('PASS' if bad else 'FAIL') + f' paste-cleanup-can-fail: the monocle at the hurt E2 pasted with hair2v\'s whole-sprite clean-up reads off {bad[:1]}')
     keepb = dict(_LD[('bow', 'f')]); kb = ('idle', 'S', 0); _LD[('bow', 'f')][kb] = keepb[kb][:, ::-1].copy()

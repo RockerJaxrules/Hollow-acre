@@ -69,6 +69,13 @@
   // The sock items are the wardrobe's own (wardrobe378.js), not the art's
   const SOCK_DEF={ankle:{socks:'#1e2434'},crew:{socks:'#1e2434'},knee:{socks:'#1e2434'}};
   if(typeof WD!=='undefined'&&WD.cats)for(const e of (WD.cats.socks||[]))if(e&&SOCK_DEF[e.id])e.def=Object.assign({},e.def,SOCK_DEF[e.id]);
+  // the glasses and accessories (batch 6: the 17 approved, installed with their v2 sheets). The v2 path maps their frame, lens, ear, neck,
+  // headacc and gem keys to the look's colours or the slot's default, never to today's fixed colours (WD_FIX), so the legacy pieces get
+  // today's colours as their first picks (the coordinator's ruling); the bandana a deep oxblood and the choker a wine velvet with a gold
+  // gem, each chosen on the night plate. The art glasses, the flower crown and the cloth mask keep the wardrobe's own defs
+  const ACC_DEF={round:{frame:'#403a46',lens:'#c4d4e0'},square:{frame:'#403a46',lens:'#c4d4e0'},shades:{frame:'#221e26',lens:'#141016'},
+    earrings:{ear:'#e6be46'},bandana:{neck:'#5e221e'},necklace:{neck:'#c8a84a',gem:'#5ab0c8'},choker:{neck:'#7a2a44',gem:'#e0b84a'},bow:{headacc:'#c83a5a'}};
+  if(typeof WD!=='undefined'&&WD.cats)for(const c of ['glasses','neck','ear','headacc'])for(const e of (WD.cats[c]||[]))if(e&&ACC_DEF[e.id])e.def=Object.assign({},e.def,ACC_DEF[e.id]);
   if(typeof wdArt==='function')wdArt();
   // the maker: the Top grid leaves the cleavage option out; a neckline row under it toggles it while a low-cut top is worn
   if(typeof WDU_TABS!=='undefined'){const T=WDU_TABS.find(t=>t[0]==='tops');

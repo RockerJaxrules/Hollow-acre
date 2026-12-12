@@ -1332,6 +1332,62 @@ the earrings and the legacy accessories their first picks as defs (the v2 path n
 NOTE (a thin trim under the band rule) APPROVED. The folder is with the blind critic. The hair2v.paste clean-up finding may touch the installed hair,
 beards and hats: the coordinator sent it to the hats artist (who works in that code); hair2v.py is not edited here.
 
+## Batch 6's verdict (5.5) and the install of 17 (Dec 12)
+
+**The critic: batch 5.5.** APPROVED (17): round, square, shades, eyepatch, thick frames, mirror shades, owl, goggles, welding specs, blindfold, bow,
+cloth mask, necklace, earrings, flower crown, bandana, choker. Round 2 (10): antlers, headband, monocle, porcelain, plague mask, cat-eye, hoops,
+flower, satchel, backpack.
+- **Night is a FAIL for head pieces now** (the coordinator: four pieces vanished into the skin, porcelain 0.027, monocle 0.003, earrings 0.015,
+  hoops 0.019, while night was a NOTE). `acc2.night_head`: per frame (idle, walk 2, axe 2, sit; S W N E) the fill within 3 px of the skin against that
+  skin, 0.08 apart, OR a parting pixel (0.08+ from both the skin's and the fill's medians: a dark edge or a lit glint) within 1 px of 60%+ of the
+  contact (the piece's pixels 4-beside skin). True trims (`acc2.is_trim`: no 3x3 block of fill) stay NOTEs, except `NIGHT_SMALL` (earrings, hoops,
+  monocle), which must pass. Measured: gold and brass ramps track the skin step for step by moonlight (base 0.32 against the skin's 0.31, the
+  highlight only 0.074 over it), so only a dark step parts them: the earrings got a dark edge round the stud and drop (passes, both bodies).
+  Still failing, all round 2: monocle, hoops, plague mask (0.069 side on). check_head2.txt (judge/pl2_p1g_acc_r1/): 163 PASS, 6 FAIL (those).
+- **The choker's "0.055, lit at least 0%" against the brief's 82%**: both true. night_check's NOTE took the lowest lit share over every frame,
+  including axe N2 where the contact passes by value (0.136 apart, 0% lit); in the frames under 0.08 (idle N0, walk N2, sit N0: 0.055) the lit
+  edge runs along 82%. The share is now read only where the contact is under 0.08, and the NOTE says so.
+- **Polish on the approved** (the critic's notes): the goggles' strap from behind on the hair's nearest px (`env(1)`); bands follow the skull: the
+  blindfold front and back dips a px at its middle (a ring seen a little from above), the flower crown's ring dips toward its nearest part (round 1
+  arched up: the far half of a ring seen from below) on the skull grown 2 px. The paste can-fail models the old whole-sprite clean-up itself
+  (`paste(..., near_only=False)`): the hats artist is fixing hair2v.paste.
+- **hd_index** (`UNSEEN`): from behind the head hides a face piece with no strap (`glasses_`, `acc_clothmask` facing N, like the beards), and
+  `'*'` (any facing) for `acc_choker` and `acc_necklace`, which the bowed head, the hands at the face or the swinging near arm (side on, the chain
+  on the chest's front) hide wholly in some frames. Without it hd_index failed 238 sheets as "missing frames".
+- **Installed**: `acc2.write_layers` of the 14 head pieces and clothes2 `write_layers(['bandana','necklace','choker'])` into spr/hd (238 sheets
+  `pl2_glasses_<id>*`, `pl2_acc_<id>*` plus packs); index.json HEAD's plus only those 238 entries (checked as JSON). src/clothes2.js `ACC_DEF`: the
+  legacy round/square `#403a46`/`#c4d4e0`, shades `#221e26`/`#141016`, earrings `{ear:#e6be46}`, bow `{headacc:#c83a5a}`, bandana `{neck:#5e221e}`,
+  necklace `{neck:#c8a84a, gem:#5ab0c8}`, choker `{neck:#7a2a44, gem:#e0b84a}` (the art glasses, the crown and the cloth mask keep the wardrobe's
+  defs, which are acc2.DEF). In game ten looks with the 17 draw from v2 with their defs (scratchpad `b9/acc_game.js`).
+
+**Round 2 (judge/pl2_p1g_acc_r2/, NOT STARTED at handover)**, the critic's notes as the coordinator sent them:
+- ANTLERS (4, blocking: insect antennae): tapering bone beams 2-3 px wide, lit tops, a burr where they meet the hair, 2-3 tines curving up and
+  back; 2 px clear of the axe wind-up (S2 puts the axe head among the tines).
+- HEADBAND (5): a halo, 1 px above her crown and past the head's sides (worst at hurt S2), side on its stripe pokes above the hair. It must sit ON
+  the hair and follow the skull (`arc_band` uses the skull grown 3 px: use the real hair's top, or env(1-2), per column).
+- MONOCLE (5): a 2-3 px rim (a dark outer ring for the night rule) with a glass glint.
+- PORCELAIN (5): reads as pale skin at 1x: a dark rim and shadowed eye holes (night 0.027: the edge rule), a cooler white; side on it wraps the
+  face's side (STANDARD 7), not a strip at the front.
+- PLAGUE (5.5): side on the beak is an 8 px stub where it should be longest; front on foreshorten, not past the chin; night 0.069 side on.
+- CAT-EYE (5.5): upswept outer corners (not the square's twin at 1x). HOOPS (5.5): round, not boxy; night 0.019 (a dark edge). FLOWER (5.5): the
+  petals facing S. SATCHEL (5.5): the strap shows side on, crossing the near shoulder facing W. BACKPACK (5.5): facing S 3 px straps and the pack's
+  top over the shoulders (LESSONS wardrobe accessories r1-r2); the olive merges with the green tee: a new first pick.
+- Batch-level: materials read (glass glints, lit metal rims, leather); features 2-3 px where the lessons ask.
+
+## Batch 7 round 1: the patterns judged (Dec 12; judge/pl2_p1g_patterns_r1/, local)
+
+- The judge source is the GAME's own v2 composite (playwright, scratchpad `b9/pat_export.js`: the move group per look, tiles injected under new ids),
+  so the judged tile path is the engine's. Every v2 top, bottom and outer carries the pattern flag (16, 6, 13); the maker's patterns are the old
+  4 px phase tiles (WD_PAT -> WD_TILE).
+- Picks: plaid and stripes at v2's pixels as the fix lays them (crisp at game scale; 8 px alternatives darkened the shirt). DOTS: today's 1 px light
+  dot every 4 px reads as speckle, and a light-step dot all but vanishes (a v2 cloth ramp stops at the light step). PROPOSED, not installed: half-drop
+  2x2 dots every 8 px in the pattern colour (`'2'`, two steps darker), a v2-only tile swapped inside the v2 compose (patch: scratchpad
+  `b9/v2tile_patch.js`, for src/clothes2.js's wdMaps2 wrapper: `V2_TILE`, `v2Tiles`). DECISION for the coordinator: today's dots are light.
+- Pale and white dyes on pale skin at night (check_pale.txt, NOTEs on the game composite): plaid and stripes put 28-70% of the shirt's pixels 0.08+
+  from the skin; dots and plain read alike on pale dyes (the light dot clamps); by area the white plaid is 0.076 (ruling 2: no area gap for pale dyes).
+- Finding: on the trousers a torso-anchored tile cannot follow the swinging legs (today's 1x has the same one anchor for every layer).
+- The folder is complete (brief.txt, check.txt). Not yet sent at handover.
+
 ## Batch 7 engine fix: the pattern tiles locked to the torso at v2's own pixels (Dec 12; behind ?hd=1)
 
 - **pl2.js**: each of pl2Compose's quarter composes (`wdComposeRows` with `v2:true`) also passes its 2x pixel phase `q:[q&1,q>>1]` and the clip.
