@@ -1172,6 +1172,12 @@ wellies reads 4504 to 0 as the boot over the trousers. Commit 06454cef.
   report `b7/rep_r2.py a longcoat,cardigan,shawl` and `b ... openshirt,apron`.
 - At install: `OUTER_DEF` shawl `#5a2a2a`/`#d0c0a0`, longcoat `#4a3a30`, cardigan `#6a3a3a`, openshirt `#e8eaec`, apron `#3a2e26`; the long
   coat tagged `overBoots` (OVERBOOT_LONG.outer).
+- **STATE (Dec 12, the clothes worker's context ran low after round 2):** round 2's folder is with the coordinator for the blind critic
+  (commit 56a6aa86); nothing of round 2 is installed. Batch 6 (glasses and accessories: today's 4 glasses and the 8 art glasses, the 8
+  accessories, the 8 wardrobe_acc pieces, the gloves and cuff recolours) has NOT been started. Next worker: install what round 2's verdict
+  approves (the routine above: write_layers, spr/hd, idxmerge.py with the pieces' prefixes, OUTER_DEF and the long coat's overBoots in
+  src/clothes2.js, smoke off and on, test_hd, test_pl2, hd_index), then batch 6, 7 and 8 and the final polish list (add: the open shirt's
+  white as the brightest mass, if the critic flags it). The live-probe helpers are in the scratchpad's b7/h.py (lost if it is cleared).
 
 ## Next: batch 2, everyday tops (planned)
 
