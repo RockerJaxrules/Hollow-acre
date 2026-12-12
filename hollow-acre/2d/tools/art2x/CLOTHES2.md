@@ -1216,6 +1216,91 @@ five at 1x day and night). Round 2's judged caches: judge/_c2run/cache_b4_r2j.
   composes base, trousers, wellies, tee, coat (the boot over the trousers 11557 to 4).
 - FLAGGED (threshold rule, for the final polish list): the open shirt's night gap 0.082.
 
+## Batch 6 round 1: the glasses and accessories (Dec 12; judge/pl2_p1g_acc_r1/, local; not installed)
+
+**Two machineries, by what a piece is fixed to.**
+- *On the head* (`acc2.py`, a new module of this worker's, like hats2.py; imports hair2v and clothes2 read-only): the 12 glasses
+  (`GLASSES`: round, square, shades, monocle, cateye, owl, goggles, welding, eyepatch, thickframe, mirror, blindfold) and the 10 head and
+  ear pieces (`HEAD_ACC`: earrings, hoops, bow, flower, headband, flowercrown, antlers, plaguemask, porcelain, clothmask). Each is drawn
+  once per body, facing and head pitch on hair2v's reference frame and pasted on every frame at the head's whole-pixel offset (hair2v's
+  `paste`: cut only by a part of a higher depth in front, a hand at the face); the pieces worn on the face (the glasses, the masks) ride
+  the face's own shift facing S (`face_shift`, as the beards). They are PAINTED, not rendered: solid pixels in each slot's six v2 keys from
+  the reference frame's own anchors (each eye's middle, the mouth, the head's and the ear's masks; E laid out from E's anchors and lit
+  from the top left, never a flipped W), thin lines held at one step (no cluster rule to melt them), the hair's envelope (the skull grown
+  3-4 px) for what lies on or behind the hair. Keys: glasses `frame`/`lens` (the monocle `metal`, the welding specs `metal` rims);
+  accessories `acc`/`acc2`/`gem`/`metal`, which wdMaps2 maps to the item's depth colours (ear, headacc). Sheets `pl2_glasses_<id>` and
+  `pl2_acc_<id>` (`acc2.write_layers`, staged in judge/_a2run/layers). Run: `python3 acc2.py run all`, `report all <file>`.
+- *On the neck and the back* (clothes2.py, `NECKBACK`: bandana, necklace, choker; satchel, backpack): rig parts like the scarf, cut by
+  the garment pipeline, so they ride the neck and chest and sort against the arms and tools frame by frame. Slots `neck` and `back`
+  (`LAYER_NAME` both 'acc', `WD_ORDER` back 55), `noskin` (a choker's re-shaded neck must never paint skin over a turtleneck). New held
+  materials `c2_accl`, `c2_accd`, `c2_acc2l`, `c2_acc2d`, `c2_gem`, `c2_gemg`, `c2_metg`. The installed pieces cut byte-identically.
+- **Sides** (STANDARD 7; `acc2.SIDE`, check `turned`): the monocle on the wearer's RIGHT eye (facing S the screen's left; side on only
+  facing E), the eyepatch, bow and flower on the LEFT (facing S the screen's right, facing N its left; side on shown facing W, facing E
+  only what stands past the head: the eyepatch's strap, the bow's top), the satchel's strap over the LEFT shoulder and its bag at the
+  RIGHT hip.
+- **The pieces**: glasses round lenses round the eyes with a bridge and temples to the head's edge, side on the near lens edge-on just in
+  front of the eye and the temple back to the ear, from behind nothing (the goggles' strap, the eyepatch's strap and the blindfold's knot
+  and tails show there); shades and mirror shades filled (a glint streak; the mirror lighter to the top); goggles thick rims round filled
+  glass with a 2-row strap round the head; welding specs dark lenses in metal rims with side shields; cat-eye a swept outer top corner;
+  owl big round thick rims. Earrings a stud and a drop at each lobe the camera sees; hoops a 1 px ring (under the hair facing N, the
+  wardrobe's underHairN). Bow two loops, a knot, two tails on the hair's top; flower five petals over the left ear; headband an arc over the
+  crown from ear to ear; flower crown flowers (acc), leaves (acc2) and light centres (gem) along a ring round the head; antlers two
+  beams with two tines from the head's top (side on the far one only past the hair); plague mask a leather plate from the brows to the
+  chin, glass eyepieces, a beak (front on a foreshortened cone below the chin, side on reaching forward and down), a strap; porcelain mask
+  a pale plate with eye holes (the eyes show), painted lips and a tear; cloth mask over the nose and mouth with two folds and ear loops
+  (the masks' top edge a deep line against the skin above). Bandana a band and a triangle on the chest with light dots, the knot and
+  tails at the nape; necklace a fine chain (the light step held) to a pendant gem; choker a snug band with a gem at the throat; satchel a
+  strap across the chest to a bag on the front of the right hip under the hanging arm (a flap, a buckle); backpack straps down the chest,
+  the pack over the back from behind (a flap in acc2, a pocket, buckles), a box behind the back side on.
+- **First picks** (`acc2.DEF`, clothes2 `DEF`): the wardrobe's own defs (the art glasses' frames, the wardrobe_acc pieces) and today's
+  fixed colours for the legacy four glasses (WD_FIX: frame `#403a46`, lens `#c4d4e0`; shades `#221e26`/`#141016`; monocle `#d6b052`/
+  `#c8d6e2`), earrings gold `#e6be46`. AT INSTALL: the v2 path maps `frame`/`lens`/`acc` keys to the item's colours or the slot's own
+  default, never to WD_FIX, so src/clothes2.js must give the legacy glasses, the earrings and the legacy accessories these first picks as
+  `def` (flag on only), and hoops their underHairN as today.
+- **Checks** (`acc2.report`, judge/pl2_p1g_acc_r1/check_head.txt; the neck and back pieces by clothes2's report, check_nb.txt):
+  `anchor` (every frame's layer against its reference sprite moved by pl2.json's eye line for a face piece, by the head's offset for the
+  rest, where nothing lies in front within 2 px; can-fail a 1 px shift), `in-frame`, `turned` (front on the middle on the wearer's side,
+  side on the near side's piece at least twice the far side's; can-fail the bow mirrored), `speckle` and `night` as NOTEs. DECISION for
+  the coordinator: speckle is a NOTE for the painted head pieces (hand-placed and pasted whole, so a lone pixel cannot flicker: drift
+  0; STANDARD 6.3 lets hand-placed face pixels stand); the critic judges the noise by eye.
+- **The gloves and the cuff**: no layer (recolours of the base's hand and wrist keys, wardrobe378's wdMaps2), so they already draw on v2:
+  gloves_cuff_3x.png shows them day and night (a glove is the whole hand and its wrist band; the cuff the wrist band). Not judged yet.
+- **STATE AT HANDOVER (Dec 12, the clothes worker's context ran low).** COMMITTED: acc2.py (the 22 head pieces, their checks; staged
+  only, nothing installed) and this file. The folder judge/pl2_p1g_acc_r1/ (local) has check_head.txt, strip_1x_<group>_2x.png,
+  pieces_<group>_3x.png, turn_4x.png, gloves_cuff_3x.png and check_nb.txt; NO brief yet and NOT sent to the critic. The goggles' and the
+  eyepatch's straps were clipped to the hair's nearest 2 px after the sheets were first built (they stood out past a short cut like a rod
+  through the head): re-cut, re-reported and the sheets rebuilt by scratchpad `b8/acc_judge.py` (if that run did not finish, rerun
+  `python3 acc2.py run goggles,eyepatch`, `report all judge/pl2_p1g_acc_r1/check_head.txt`, `b8/acc_judge.py`).
+  check_head.txt: 115 PASS, 8 FAIL, 63 NOTE. The 8 FAILs are `anchor` on the face pieces at the hurt's covered face (S1, S2, W2) and the
+  axe's wind-up (S2, S3): the plague, porcelain and cloth masks 1-7 px and the monocle 1 px (hurt E2) off their reference moved by
+  pl2.json's eye anchor, beside the hands. Find the cause before fixing (the hands' depth there against Z_FACE 52, hair2v.paste's clean-up
+  beside a cut, or the covered face's anchor in pl2.json).
+  NOT COMMITTED (in the working tree's clothes2.py, uncommitted; the installed pieces cut byte-identically with it, checked on the scarf,
+  hoodie, long coat and shawl): the five neck and back pieces (`NECKBACK`, the materials, `LAYER_NAME`/`WD_ORDER` back, their DEF and LOOKS
+  over the tee). Cut (judge/_c2run/cache) and reported: check_nb.txt 70 PASS, 23 FAIL. To fix before the folder goes out:
+  1. cloth-drift "0 comparisons" on all five: `rigid_region` has no branch for their parts (neckband, necktri, necklace, pendant, bagstrap,
+     bag, pack, packstrap): give the neck pieces the neck/chest's rigid key and the back pieces the torso's, as the scarf's wrap has.
+  2. speckle 1-2 px: strap and chain ends cut by an arm (keep_shown, 3 px), the bandana's dots near the arm at axe/pick S3.
+  3. tool-depth bandana 1 px (axe): what it adds past the body must yield to the tool (tool_clear), as the scarf's tails do.
+  4. no-clip backpack f, can N0-N2: the pack at z 46.5 covers the arm reaching round the back; it must yield to an arm in front of the
+     torso from behind (or lie under the arms, 44.9, where an arm crosses the back).
+  5. night: the bandana's red `#7a2e26` 0.063 from his nape from behind (a darker pick or a lit edge on the knot); the necklace 0.029 is a 1 px
+     chain and a small gem (the area gap does not apply to a trim: rule it a NOTE, as the band rule's trims).
+  Then the brief (my cold read, the decisions: speckle a NOTE for the painted head pieces, the satchel's sides, the legacy first picks at
+  install) and the report to the coordinator. Batch 7 (patterns) next: see the finding below.
+
+## Batch 7 finding (Dec 12, before any art): the pattern tiles are not locked to the torso on v2
+
+wardrobe378's tile path (`D.set(k,['tile',...])`, resolved in `wdComposeRows`) indexes the 16x16 tile by `fx = ax % WD_FW` and
+`fy = y % WD_FH` (the 1x frame, 48 x 64) from `A = wdAnchor(tool,row,col)`, the 1x sheets' anchor table. pl2.js composes a v2 frame as
+four 1x-sized quarters (the 2x pixel phases, `weave`) at rows from `PL2_R0` (200), where `WD_ANCD` has no rows: `A` is null and the tile
+hangs at the fixed (23, 39) of each quarter. So on v2 (the default look's plaid shirt included) the tile is fixed to the FRAME, not the
+torso: the body bobs 2 px on the walk and the plaid stays (STANDARD 6.2: "patterns are locked to the torso's own origin and move with
+it"), and each tile pixel is a 2x2 block (1x density). The fix is an anchor for the v2 rows: src/clothes2.js can wrap `wdAnchor` while a
+v2 compose runs (`v2c`) to return each frame's torso origin in quarter units from pl2.json (`torso.c` is a centroid at the half pixel; a
+rigid point is better: the torso's top-left from the rig, written per frame), then the batch judges the plaid, stripes and dots and the
+tile patterns on the v2 tops, bottoms and outers (the judge composer needs the same tile path), and each top's pale dyes at night.
+
 ## Next: batch 2, everyday tops (planned)
 
 - **Where things stand.** Shoes round 1 is waiting for the judgement, and the coordinator was asked whether to install it before
