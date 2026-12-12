@@ -1386,7 +1386,14 @@ flower, satchel, backpack.
 - Pale and white dyes on pale skin at night (check_pale.txt, NOTEs on the game composite): plaid and stripes put 28-70% of the shirt's pixels 0.08+
   from the skin; dots and plain read alike on pale dyes (the light dot clamps); by area the white plaid is 0.076 (ruling 2: no area gap for pale dyes).
 - Finding: on the trousers a torso-anchored tile cannot follow the swinging legs (today's 1x has the same one anchor for every layer).
-- The folder is complete (brief.txt, check.txt). Not yet sent at handover.
+- The folder is complete (brief.txt, check.txt) and reported to the coordinator for the blind critic (Dec 12).
+
+**STATE AT HANDOVER (Dec 12, the clothes worker's context ran low).** Committed and pushed: batch 6 round 1's fixes (532172e7), the batch 7
+engine fix (6af502d2), the 17 approved batch 6 pieces installed (f06f44f4). NOT STARTED: batch 6 round 2 (the 10 pieces, list above, folder
+judge/pl2_p1g_acc_r2/; the night rule already fails the monocle, hoops and plague mask); batch 7's dots tile waits for the coordinator's
+decision and the critic (patch described above); batch 8 (today's 14 one-piece outfits as v2 splits, `WARDROBE_OUTFIT_MAP`); job 4 (one eye
+pass over the final polish list). Tools: scratchpad `b9/` (h.py live cuts, pat_export.js the game's own v2 composites, acc_game.js the
+in-game accessory check, cmp1x.js today's path against HEAD's build, bld/ and bldh/ scratch builds served on 8795 and 8796; lost if cleared).
 
 ## Batch 7 engine fix: the pattern tiles locked to the torso at v2's own pixels (Dec 12; behind ?hd=1)
 
