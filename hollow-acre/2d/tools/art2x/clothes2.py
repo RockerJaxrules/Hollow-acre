@@ -43,7 +43,7 @@ MATS = {'c2_shoe': 'shoes', 'c2_shoe2': 'shoes2', 'c2_shoeg': 'shoes', 'c2_shoel
         'c2_hat2': 'hat2', 'c2_top2': 'top2', 'c2_topd': 'top_phase0', 'c2_top2d': 'top2', 'c2_shoed': 'shoes',
         'c2_topm': 'top_phase0', 'c2_topp': 'top_phase0', 'c2_topl': 'top_phase0', 'c2_topf': 'top_phase0', 'c2_met': 'metal',
         'c2_belt': 'top2', 'c2_beltl': 'top2', 'c2_rsl': 'top2', 'c2_topb': 'top_phase0', 'c2_rib': 'top_phase0', 'c2_seam2': 'top2', 'c2_pearl': 'metal', 'c2_yokel': 'top2',
-        'c2_patch': 'bottom2', 'c2_patchl': 'bottom2', 'c2_botg': 'pants', 'c2_botl': 'pants'}
+        'c2_patch': 'bottom2', 'c2_patchl': 'bottom2', 'c2_botg': 'pants', 'c2_botl': 'pants', 'c2_sock': 'ankle', 'c2_sockl': 'ankle', 'c2_sockr': 'ankle', 'c2_sockb': 'ankle'}
 SKIN_SLOTS = ('skin', 'hand', 'wrist', 'knee', 'shin', 'ankle')
 _SET = []
 def setup():
@@ -100,8 +100,15 @@ def setup():
     # the hem's lit edge, the lit side's rim), c2_botl its light step held (the lit side plane beside the rim). One pixel a row, so
     # 8-connected only: never melted (MINCL 1); a piece a part in front cuts under 3 px is dropped where it is drawn (skirt_lines)
     for m_, st_ in (('c2_botg', 5), ('c2_botl', 4)): CAP[m_] = st_; X2.FLOOR[m_] = st_; X2.MINCL[m_] = 1
+    # (batch 3, the socks as their own layers: the coordinator's ruling) drawn in the ankle slot's v2 keys, which the game maps to the
+    # socks' colour (wardrobe378 wdMaps2: the ankle band is the sock's); the sock's lit top edge (its highlight step held) and the rib row
+    # under the band (its shadow step held)
+    CAP['c2_sockl'] = 5; X2.FLOOR['c2_sockl'] = 5; X2.MINCL['c2_sockl'] = 2   # (its highlight: on a dark sock the light step sat 0.03 over the fill by moonlight)
+    CAP['c2_sockr'] = 2; X2.FLOOR['c2_sockr'] = 2; X2.MINCL['c2_sockr'] = 2
+    CAP['c2_sockb'] = 3; X2.FLOOR['c2_sockb'] = 3; X2.MINCL['c2_sockb'] = 2   # (the band held at the base step: lit by the shin's normal it took
+    # the light step and sat on the shaded skin's value by moonlight, seated facing S, where the band is all that shows)
     S.OUTLINE_COLS.update(X2.hx(RAMPS[m][0]) for m in MATS)
-    S.BODY_OCC = tuple(S.BODY_OCC) + ('skirt', 'hood', 'scarf_wrap', 'scarf_knot', 'scarf_front', 'scarf_back', 'scarf_end', 'scarf_over', 'boot', 'shirt_collar', 'trouser_hem', 'neck_roll', 'tank_skin', 'trouser_patch')   # (this process:
+    S.BODY_OCC = tuple(S.BODY_OCC) + ('skirt', 'hood', 'scarf_wrap', 'scarf_knot', 'scarf_front', 'scarf_back', 'scarf_end', 'scarf_over', 'boot', 'shirt_collar', 'trouser_hem', 'neck_roll', 'tank_skin', 'trouser_patch', 'sock')   # (this process:
     # the arm check counts what lies on the body as body, as the torso)
     _SET.append(1)
 
@@ -260,7 +267,7 @@ def front_tools(F, grow=1):
     for p in F.parts:
         if p.name in S.TOOL_PARTS: out |= p.mask & ((p.z >= tz) | body)
     return ndi.binary_dilation(out, iterations=grow) if grow and out.any() else out
-GARMENT_PARTS = ('skirt', 'hood', 'scarf_wrap', 'scarf_knot', 'scarf_front', 'scarf_back', 'scarf_end', 'scarf_over', 'boot', 'shirt_collar', 'trouser_hem', 'neck_roll', 'tank_skin', 'trouser_patch')
+GARMENT_PARTS = ('skirt', 'hood', 'scarf_wrap', 'scarf_knot', 'scarf_front', 'scarf_back', 'scarf_end', 'scarf_over', 'boot', 'shirt_collar', 'trouser_hem', 'neck_roll', 'tank_skin', 'trouser_patch', 'sock')
 
 def lit_top(m):
     """the row just under a shape's top outline (the outline drawn on its own top row): its lit edge"""
@@ -1806,6 +1813,26 @@ def uniform_dress(F):
 
 TOPS10 = ['tee', 'longtee', 'sweater', 'turtleneck', 'tank', 'polo', 'raglan', 'blouse', 'western', 'uniform']
 
+# ---- the socks (batch 3, the coordinator's ruling: their own v2 layers, not a recolour of the base's leg slots, which gave a few-pixel
+# ankle band, a ragged knee top and no line parting sock from skin at night). Each sock is its own part over the leg, from its top down
+# over the foot (the shoe covers the foot): the leg's own outline (a sock hugs the leg), the top a clean straight line across the shin
+# that the renderer outlines against the leg, the row under it lit, a 2-row band and a rib row under it. Tops as a share of the shin
+# from the knee: ankle socks just over the ankle bone, crew socks at mid-shin, knee socks under the kneecap
+SOCK_TOP = {'ankle': 0.50, 'crew': 0.33, 'knee': 0.11}   # (the chibi shin shows 6.4 rows over the plain shoe: tops 1.5-2 rows apart)
+def sock_outfit(b): return dict(base_outfit(b))
+def sock_dress(F, kind):
+    for leg, h0, k0, a0, w in legs_of(F):
+        along, across, L = shin_axis(k0, a0)
+        top = min(max(SOCK_TOP[kind] * L, 1.0), L - 2.0)
+        m = leg.mask & (along >= top)
+        if m.sum() < 6: continue
+        lit = lit_top(m)
+        band = m & (along < top + 2.6) & ~lit; rib = m & (along >= top + 2.6) & (along < top + 3.6)
+        p = F.add('sock', m, 'c2_sock', leg.normal, leg.z + 0.1, contour=2, shift=getattr(leg, 'shift', 0))
+        p.nocontour = tuple(q.name for q in F.parts if q.name.startswith('shoe'))
+        remat(p, [(lit, 'c2_sockl'), (band, 'c2_sockb'), (rib & ~band, 'c2_sockr')])
+SOCK_KINDS = ('ankle', 'crew', 'knee')
+
 GARMENTS = {
     'hoodie': dict(slot='top', label='Hoodie', outfit=hoodie_outfit, dress=hoodie_dress, mats=('c2_top', 'c2_top2'), keys=('top_phase0', 'top2')),
     'crop': dict(slot='top', label='Crop top', outfit=crop_outfit, dress=lambda F: (crop_dress(F), skin_seams(F)), mats=('c2_top',), keys=('top_phase0',)),
@@ -1821,6 +1848,8 @@ GARMENTS = {
     'skirt': dict(slot='bottom', label='Skirt', outfit=skirt_outfit, dress=lambda F: skirt_dress(F, KNEE_SKIRT), mats=('c2_bot',), keys=('pants',)),
     'pleated': dict(slot='bottom', label='Pleated skirt', outfit=skirt_outfit, dress=lambda F: skirt_dress(F, PLEATED), mats=('c2_bot',), keys=('pants',)),
     'worktrousers': dict(slot='bottom', label='Work trousers', outfit=trousers_outfit, dress=worktrousers_dress, mats=('c2_bot', 'c2_bot2'), keys=('pants', 'bottom2')),
+    # batch 3, the socks (sheets pl2_socks_<kind>: the layer id without the prefix)
+    **{f'socks_{k}': dict(slot='socks', label=f'{k.capitalize()} socks', outfit=sock_outfit, dress=(lambda F, k=k: sock_dress(F, k)), keys=('ankle',), layer_id=k) for k in SOCK_KINDS},
     # batch 2, the ten everyday tops
     'tee': dict(slot='top', label='T-shirt', outfit=tee_outfit, dress=tee_dress, keys=('top_phase0',)),
     'longtee': dict(slot='top', label='Long tee', outfit=longtee_outfit, dress=longtee_dress, keys=('top_phase0',)),
@@ -2260,6 +2289,22 @@ def skirt_trim(F, A, L):
     L = L.copy(); L[trim] = 0
     return L, trim
 
+def sock_fill(F, B, L):
+    """(batch 3) a sock layer carries every pixel of the sock as it shows, even one the base's own ankle band has in the same colour
+    (a layer is cut from what differs, and the game draws the base's bands as skin under a sock layer, clothes2.js wdMaps2: those would
+    be holes)"""
+    vis = (pl2x.top_names(F)[:B.shape[0]] == 'sock') & (B[..., 3] > 0) & in_set(B, keys_of('ankle'))
+    L = L.copy(); L[vis] = B[vis]
+    return L
+
+def sock_trim(L):
+    """(batch 3) a sock layer keeps only its own pixels (the ankle band's keys it is drawn in): the leg's skin it only re-shaded beside
+    it (the knee's or the shin's keys) is left to the base, since the game maps those bands to the socks' colour for a crew or knee sock
+    and they would show above its clean top. (layer, trimmed)"""
+    trim = (L[..., 3] > 0) & ~in_set(L, keys_of('ankle'))
+    L = L.copy(); L[trim] = 0
+    return L, trim
+
 def J_ank(F, w):
     a = F.rig['J']['ank_' + w]; return (F.X(a[0]) if F.side else a[0], a[1])
 
@@ -2532,6 +2577,18 @@ def rigid_region(gid, F, L):
         cover = parts_mask(F, lambda n: n.startswith(('arm', 'hand')))
         reg &= ~ndi.binary_dilation(cover, iterations=2) & ~ndi.binary_dilation(tool_mask(F), iterations=2) & (L[..., 3] > 0)
         return reg, (b'planted' if reg.any() else b''), (0, 0)
+    elif G['slot'] == 'socks':
+        # (batch 3) as the shoes: on the clips whose feet stay planted, the sock's 2 rows just over each planted shoe's top (the ankle
+        # holds its spot), against the clip's first frame in that facing, where it lies
+        if F.frame[0] not in SHOE_DRIFT: return np.zeros((H, W), bool), b'', (0, 0)
+        reg = np.zeros((H, W), bool)
+        for p in F.parts:
+            if p.name.startswith('shoe'):
+                w = getattr(p, 'side', None) if not F.side else {'shoe_near': 'n', 'shoe_far': 'f'}.get(p.name)
+                if F.rig['contact'].get(w): reg |= (shift(p.mask, 0, -1) | shift(p.mask, 0, -2)) & ~p.mask
+        cover = parts_mask(F, lambda n: n.startswith(('arm', 'hand')))
+        reg &= ~ndi.binary_dilation(cover, iterations=2) & ~ndi.binary_dilation(tool_mask(F), iterations=2) & (L[..., 3] > 0)
+        return reg, (b'planted' if reg.any() else b''), (0, 0)
     else:
         wr = parts_mask(F, lambda n: n == 'scarf_wrap'); reg = wr.copy(); ref = wr
     cover = parts_mask(F, lambda n: n.startswith(('arm', 'hand', 'scarf_front', 'scarf_back', 'scarf_end', 'scarf_knot', 'scarf_over')))
@@ -2579,6 +2636,7 @@ def garment_task(args):
             L = extract(A, B, keys); trim = None
             if gid in TALL_BOOTS: L, trim = boot_trim(F, L)
             if gid in OVER_BOOTS: L, trim = skirt_trim(F, A, L)
+            if GARMENTS.get(gid, {}).get('slot') == 'socks': L, trim = sock_trim(sock_fill(F, B, L))
             rec = dict(L=L[:FH].copy())
             rec['fit'] = fit_count(A[:FH], L[:FH], B[:FH], None if trim is None else trim[:FH])
             reg, key, org = rigid_region(gid, F, L); rec['rigid'] = (np.packbits(reg[:FH]), key, org)
@@ -2773,6 +2831,8 @@ BODIES = ('f', 'm')
 HAIR = {'f': 'pixie', 'm': 'short'}   # locked batch-1 styles (installed in spr/hd), worn by the looks
 # the first-pick colours each new item is shown in (its wardrobe entry's def), chosen by value first (LESSONS: a top two steps
 # under the skin it borders; never the hair's value where they touch)
+SOCK_DEF = '#1e2434'   # (a dark navy: by sock_night 0.086 ankle and crew, 0.146 knee; navy #262c40 fell to 0.073 seated facing S, where the
+# shin above the sock lies in the lap's shadow and the band is all that shows)
 DEF = {'hoodie': {'top_phase0': '#2e3a52', 'top2': '#d8ccb0'}, 'crop': {'top_phase0': '#3c5a36'}, 'lowcut': {'top_phase0': '#6e2434'},
        'lowcut_cl': {'top_phase0': '#6e2434'}, 'miniskirt': {'pants': '#3e1c34'}, 'shortshorts': {'pants': '#363c22'}, 'shorts': {'pants': '#30364a'},
        'scarf': {'acc': '#6a2222', 'acc2': '#d8ccb0'}, 'shoes': {'shoes': '#2e1e14'}, 'wellies': {'shoes': '#1c3022', 'shoes2': '#a8b8a8'},
@@ -2798,7 +2858,9 @@ DEF = {'hoodie': {'top_phase0': '#2e3a52', 'top2': '#d8ccb0'}, 'crop': {'top_pha
        # (the work trousers' lock polish) the knee patches a tan duck, #8a7a50, over the wardrobe's #3a3a28: on the dark pick a filled patch
        # read as a dark smudge (dirt, the critic's note), and its lit edge, the second colour's light step, sat under the olive leg's own
        # light step, so no edge showed
-       'skirt': {'pants': '#2e2228'}, 'pleated': {'pants': '#2a2030'}, 'worktrousers': {'pants': '#5a5a3a', 'bottom2': '#8a7a50'}}
+       'skirt': {'pants': '#2e2228'}, 'pleated': {'pants': '#2a2030'}, 'worktrousers': {'pants': '#5a5a3a', 'bottom2': '#8a7a50'},
+       # the socks (drawn in the ankle slot's keys, which the game maps to the socks' colour): a navy, by sock_night
+       **{f'socks_{k}': {'ankle': SOCK_DEF} for k in SOCK_KINDS}}
 # each piece's look: the pieces worn with it (the critic judges the piece; the rest is context)
 LOOKS = {'hoodie': {'f': ['shortshorts'], 'm': ['shortshorts']}, 'crop': {'f': ['miniskirt'], 'm': ['shortshorts']},
          'lowcut': {'f': ['miniskirt'], 'm': ['shortshorts']}, 'lowcut_cl': {'f': ['miniskirt'], 'm': ['shortshorts']},
@@ -2809,13 +2871,14 @@ LOOKS = {'hoodie': {'f': ['shortshorts'], 'm': ['shortshorts']}, 'crop': {'f': [
          'cowboy': {'f': ['crop', 'miniskirt'], 'm': ['hoodie', 'shortshorts']},
          'shirt': {'f': ['trousers'], 'm': ['trousers']}, 'trousers': {'f': ['shirt'], 'm': ['shirt']},
          **{k: {'f': ['trousers'], 'm': ['trousers']} for k in TOPS10},
-         **{k: {'f': ['shirt'], 'm': ['shirt']} for k in ('skirt', 'pleated', 'longskirt', 'worktrousers')}}
-WD_ORDER = {'base': 10, 'shoes': 20, 'bottom': 30, 'top': 40, 'hair': 65, 'neck': 70, 'hat': 80}   # wardrobe378.js WD_Z
+         **{k: {'f': ['shirt'], 'm': ['shirt']} for k in ('skirt', 'pleated', 'longskirt', 'worktrousers')},
+         **{f'socks_{k}': {'f': ['shirt', 'shortshorts'], 'm': ['shirt', 'shortshorts']} for k in SOCK_KINDS}}
+WD_ORDER = {'base': 10, 'socks': 18, 'shoes': 20, 'bottom': 30, 'top': 40, 'hair': 65, 'neck': 70, 'hat': 80}   # wardrobe378.js WD_Z
 TALL_BOOTS = ('wellies', 'ridingboots')   # drawn over the bottoms, under the top (clothes2.js overBottom: v2's per-item order)
 OVER_BOOTS = ('skirt', 'pleated', 'longskirt')   # (batch 3 round 2) the skirts hang OVER tall boots: with one of them worn a tall boot keeps
 # its slot's place under the bottom (clothes2.js overBoots, at their install); the installed mini keeps today's order (its hem never
 # reaches a boot's top)
-LAYER_NAME = {'top': 'top', 'bottom': 'bottom', 'neck': 'acc', 'hat': 'hat', 'shoes': 'shoes'}
+LAYER_NAME = {'top': 'top', 'bottom': 'bottom', 'neck': 'acc', 'hat': 'hat', 'shoes': 'shoes', 'socks': 'socks'}
 
 def slot_of(gid): return (GARMENTS.get(gid) or HATS[gid])['slot']
 def pkl(*a): return os.path.join(RUN, 'cache', '_'.join(a) + '.pkl')
@@ -2859,7 +2922,7 @@ def write_layers(gids, out=None):
                     cl = pl2x.CLIPS[c]
                     for k, fac in enumerate(FACINGS):
                         for i in range(cl['n']): sh.alpha_composite(Image.fromarray(layer_of(gid, b, c, fac, i)), (i * W, (cl['row'] + k) * FH))
-                n = f'pl2_{LAYER_NAME[slot_of(gid)]}_{gid}' + ('' if g == 'move' else '_' + g) + f'_{b}.png'
+                n = f'pl2_{LAYER_NAME[slot_of(gid)]}_{GARMENTS.get(gid, {}).get("layer_id", gid)}' + ('' if g == 'move' else '_' + g) + f'_{b}.png'
                 sh.save(os.path.join(out, n), optimize=True)
     return out
 
@@ -2867,7 +2930,7 @@ def recolour(a, gid, cols=None):
     """a layer in other colours, as the game maps its slot keys (key set b: step for step to the chosen colour's v2 ramp)"""
     cols = DEF.get(gid, {}) if cols is None else cols; out = a.copy()
     for slot, hx_ in cols.items():
-        base = HI.ramp2(pl2x.SLOT[slot], HI.kind2(slot)); to = HI.ramp2(X2.hx(hx_), HI.kind2(slot))
+        base = HI.ramp2(pl2x.SLOT[slot], HI.kind2(slot)); to = HI.ramp2(X2.hx(hx_), 'cloth' if slot == 'ankle' else HI.kind2(slot))
         for f, t in zip(base, to):
             m = (a[..., 0] == f[0]) & (a[..., 1] == f[1]) & (a[..., 2] == f[2]) & (a[..., 3] > 0); out[m, :3] = t
     return out
@@ -3277,6 +3340,32 @@ def night_check(piece, cols=None, frames=(('idle', 0), ('walk', 2), ('axe', 2), 
                     if k == 'touch_hair' and v < NIGHT_GAP and m.get('lit_hair', 0.0) < LIT_SHARE:
                         bad.append(f'{b} {c} {fac}{i} hair contact {v:.3f}, lit edge along {m.get("lit_hair", 0.0):.0%}')
     return worst, bad
+def sock_night(g, cols=None, frames=(('idle', 0), ('walk', 2), ('sit', 0))):
+    """(batch 3) a sock is drawn in the ankle slot's keys (skin keys to the classifier), so night_check can't tell it from the skin: here
+    the sock is its own layer's pixels as they show; against the skin within 3 px of them (medians on the night plate), every frame given,
+    S W N E, both bodies; its fill only (its held lit top edge and its outline are lines, left out as night_check leaves outlines out):
+    (worst gap, [(frame, gap)] under NIGHT_GAP, (the lit edge's least gap to the fill, its frame))"""
+    cols = cols or DEF[g]; worst, bad, edge = 9.0, [], None; sk = keys_of(*SKIN_SLOTS)
+    for b in BODIES:
+        for c, i in frames:
+            for fac in FACINGS:
+                ls = look_layers(LOOKS[g][b] + [g, 'shoes'], b, c, fac, i, cols=True)
+                ls = [(n, recolour(layer_of(g, b, c, fac, i), g, cols) if n == g else l) for n, l in ls]
+                a = comp(*[l for _, l in ls]); nl = lum(night(a))
+                Lg = dict(ls)[g]; raw = layer_of(g, b, c, fac, i); sock = (Lg[..., 3] > 0) & (a == Lg).all(-1)
+                R = [tuple(q) for q in HI.ramp2(pl2x.SLOT['ankle'], HI.kind2('ankle'))]
+                lit = sock & in_set(raw, {R[5]}); line = sock & in_set(raw, {R[0]})   # (its held lit top edge, its outline: lines, left out)
+                fill = sock & ~lit & ~line
+                skin = in_set(a, sk) & ~sock
+                gs = fill & ndi.binary_dilation(skin, iterations=3); rs = skin & ndi.binary_dilation(sock, iterations=3)
+                if gs.sum() < 4 or rs.sum() < 4: continue
+                gap = abs(float(np.median(nl[gs])) - float(np.median(nl[rs]))); worst = min(worst, gap)
+                if gap < NIGHT_GAP: bad.append(f'{b} {c} {fac}{i} {gap:.3f}')
+                if lit.sum() >= 3 and fill.any():
+                    le = abs(float(np.median(nl[lit])) - float(np.median(nl[fill])))
+                    if edge is None or le < edge[0]: edge = (le, f'{b} {c} {fac}{i}')
+    return worst, bad, edge
+
 LIT_SHARE = 0.6   # of the contact with the hair a lit edge runs along (a rim, a lining, a lit top plane)
 BAND_BORDER = 4   # px: a second colour's band (3+ px thick) bordering the skin along this many or more must clear it at night (the cuff)
 
@@ -3516,7 +3605,13 @@ def report(gids=SAMPLE, hats=SAMPLE_HATS):
          'Every piece 0.08+ from the skin over the figure (medians, outlines left out; round 1: the crop top read as skin). Against the hair, where a piece touches it, the '
          'contact passes 0.08 apart, or (round 2, the coordinator\'s ruling) with a lit edge along it: a rim, a lining or a lit top plane, 1 px or more, '
          f'0.08+ from both the hair and the piece, along {int(LIT_SHARE * 100)}% or more of the contact')
-    for gid in list(gids) + list(hats):
+    for gid in [g for g in gids if slot_of(g) == 'socks']:
+        w, bad, edge = sock_night(gid); wc, badc, _ = sock_night(gid, cols={'ankle': '#e8e0d0'})
+        L.append(f'{P(not bad)} night {gid} ({DEF.get(gid)}): the sock\'s fill against the skin within 3 px of it {w:.3f} (want {NIGHT_GAP} or more; idle, walk 2, sit, '
+                 f'S W N E, both bodies; its own layer\'s pixels as they show, its lit top edge and outline left out)' + J(bad))
+        if edge: L.append(f'NOTE night-lit-edge {gid}: its lit top edge (the highlight, held) over its fill at least {edge[0]:.3f} by moonlight ({edge[1]})')
+        L.append(f'NOTE night-cream {gid}: in the slot\'s cream (#e8e0d0) {wc:.3f}' + (f', {len(badc)} readings under {NIGHT_GAP} (the outline at the sock\'s top parts it)' if badc else ''))
+    for gid in [g for g in list(gids) if slot_of(g) != 'socks'] + list(hats):
         w, bad = night_check(gid)
         L.append(f'{P(not bad)} night {gid} ({DEF.get(gid)}): against the skin over the figure {w.get("skin", 0):.3f} (want {NIGHT_GAP} or more)'
                  + (f'; frames measured against the skin\'s mid step (under {SKIN_LOW} px of skin): {w.get("skin_const", 0)}' if w.get('skin_const') else '')

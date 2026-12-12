@@ -56,14 +56,29 @@
   const tallOrder=out=>{const i=out.findIndex(x=>kind(x)==='shoes'&&flagged(x,'overBottom'));if(i<0)return out;
     let j=-1;out.forEach((x,k)=>{if(kind(x)==='bottom')j=k;});if(j<i||flagged(out[j],'overBoots'))return out;
     const o=out.slice(),[t]=o.splice(i,1);o.splice(j,0,t);return o;};
-  if(typeof pl2Layers==='function'){const pl=pl2Layers;pl2Layers=function(w){return tallOrder(pl(w));};}
+  // the socks as their own v2 layers (batch 3, the coordinator's ruling). Today a sock is no layer (v:'none'): wardrobe378 recolours
+  // the base's ankle, shin and knee bands, which on the v2 base are a few-pixel ankle band and a ragged knee top. Where a sock item's
+  // v2 sheet exists (pl2_socks_<id>_<m|f>), the v2 path draws it as a layer at the socks' depth (WD_Z.socks, under the shoes), drawn in
+  // the ankle band's keys (which wdMaps2 maps to the socks' colour), and the base keeps its leg bands as skin under it. Without the
+  // sheet nothing changes
+  const sockOf=w=>{const s=w&&w.it&&w.it.socks&&typeof wdGet==='function'?wdGet(w,'socks'):null;if(!s||typeof pl2D!=='function')return null;
+    const d=pl2D(),bd=typeof pl2Body==='function'?pl2Body(w):'m';if(!d||!d.sheets||!d.sheets['pl2_socks_'+s.id+'_'+bd])return null;
+    return {e:s,name:'pl_socks_'+s.id,z:(typeof WD_Z!=='undefined'&&WD_Z.socks)||18,kind:'socks',m:{src:'pl2_socks_'+s.id}};};
+  const withSock=(out,w,wrap)=>{const L=sockOf(w);if(!L||out.some(x=>(x.L||x).kind==='socks'))return out;const o=out.slice(),e=wrap?{L,id:'socks_'+L.e.id}:L;
+    let k=o.findIndex(x=>((x.L||x).z||0)>L.z);if(k<0)k=o.length;o.splice(k,0,e);return o;};
+  if(typeof pl2Layers==='function'){const pl=pl2Layers;pl2Layers=function(w){return tallOrder(withSock(pl(w),w,true));};}
   // (the fix, batch 3 round 2) the v2 composer (pl2Compose) draws through wardrobe378's wdComposeRows, which walks wdLayers' order
   // (each item's z), not pl2Layers': reordering pl2Layers alone left tall boots UNDER the bottoms in the game. So while a v2 compose
   // runs (wdComposeRows with o.v2), wdLayers gives the same order. Today's path (no o.v2) keeps its order
   let v2c=0;
   if(typeof wdComposeRows==='function'&&typeof wdLayers==='function'){const wc=wdComposeRows,wl=wdLayers;
     wdComposeRows=function(w,tool,r0,r1,out,fo,o){if(!(o&&o.v2))return wc.apply(this,arguments);v2c++;try{return wc.apply(this,arguments);}finally{v2c--;}};
-    wdLayers=function(w,tool){const out=wl(w,tool);return v2c?tallOrder(out):out;};
+    wdLayers=function(w,tool){const out=wl(w,tool);return v2c?tallOrder(withSock(out,w,false)):out;};
     window.c2V2Order=w=>{v2c++;try{return wdLayers(w,'').map(L=>L.kind);}finally{v2c--;}};}   // (test_pl2: the order a v2 compose uses)
+  // (the socks) while a v2 compose draws a sock layer, every other layer is mapped as if no sock were worn: the base's leg bands stay
+  // skin under the sock (the sock layer's own map keeps them, so its ankle keys take the socks' colour)
+  if(typeof wdMaps2==='function'){const wm=wdMaps2;wdMaps2=function(w,L){if(!v2c||!L||L.kind==='socks'||!sockOf(w))return wm(w,L);
+    const w2=Object.assign({},w,{it:Object.assign({},w.it)});delete w2.it.socks;return wm(w2,L);};
+    window.c2SockOf=w=>{const L=sockOf(w);return L?L.name:null;};window.c2V2Map=(w,L)=>{v2c++;try{return wdMaps2(w,L);}finally{v2c--;}};}   // (test_pl2)
   if(typeof wduItems==='function'){const wi=wduItems;wduItems=sec=>{if(sec&&sec.when==='lowcut'){const t=S.look&&S.look.w&&S.look.w.it.top;if(t!=='lowcut'&&t!=='lowcut_cl')return [];}return wi(sec);};}
 })();

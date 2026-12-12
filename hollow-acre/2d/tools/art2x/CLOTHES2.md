@@ -837,6 +837,29 @@ is dropped (its code, DEF and LOOKS entries removed); the installed mini cuts by
 - **Checks**: check.txt 64 PASS, 0 FAIL (no-underwear every top over every bottom; night: knee 0.088, pleated 0.089, unchanged by the lines).
   Sheets: scratchpad `b5/b5_judge.py`; report `b5/rep5.py`; boot readings `b5/gaps.py`. Round 1's caches: judge/_c2run/cache_bottoms_r1.
 
+## Batch 3: the socks as their own v2 layers (Dec 12; the coordinator's ruling; same folder; not installed)
+
+- **Art** (`sock_dress`, GARMENTS `socks_ankle`, `socks_crew`, `socks_knee`, slot `socks`, sheets `pl2_socks_<ankle|crew|knee>`): each sock its
+  own part over the leg from its top down over the foot (the shoe covers it), the leg's own outline; the top a straight line across the
+  shin that the renderer outlines against the leg; under it the lit edge (the highlight held, `c2_sockl`: on a dark sock the light step
+  sat 0.03 over the fill by moonlight), a 2-row band held at the base step (`c2_sockb`: lit by the shin's normal, seated facing S where the
+  band is all that shows, it sat on the shaded skin's value) and a rib row (`c2_sockr`). Tops (`SOCK_TOP`, a share of the screen shin from
+  the knee): ankle 0.50, crew 0.33, knee 0.11 (min 1 px): the chibi shin shows 6.4 rows over the plain shoe, so the tops step 1.5-2 rows.
+  Seated facing S the knee comes toward the camera and the shin shortens on screen: all three show as the band alone there.
+- **Keys**: drawn in the ankle band's v2 keys (`MATS` 'ankle'), which wardrobe378's wdMaps2 already maps to the socks' colour (any sock
+  worn); `recolour` maps the ankle slot onto the colour's CLOTH ramp, as the game does. `sock_fill`: the layer carries every pixel of the
+  sock as it shows (a layer is cut from what differs, and pixels equal to the base's own ankle band went missing); `sock_trim`: it keeps
+  only its ankle-key pixels (the knee or shin skin it re-shaded beside the top would turn sock-coloured in the game for a knee or crew sock).
+- **Engine** (src/clothes2.js, ?hd=1 only): where a worn sock item's sheet `pl2_socks_<id>_<m|f>` exists, `pl2Layers` and a v2 compose's
+  `wdLayers` add the sock layer at WD_Z.socks (under the shoes), and `wdMaps2` maps every other layer as if no sock were worn, so the
+  base's leg bands stay skin under the sock. Without the sheet nothing changes (today the bands are recoloured, as before). test_pl2 checks
+  both (a stand-in sheet entry). At install: `SOCK_DEF` `#1e2434` as the sock items' def (flag on only), then an in-game check.
+- **First pick** `#1e2434`, a dark navy (`sock_night`: the sock's fill, its lit edge and outline left out, against the skin within 3 px;
+  0.086 ankle and crew, worst seated facing S, 0.146 knee); navy `#262c40` fell to 0.073 there (the shin above lies in the lap's shadow).
+  The slot's cream `#e8e0d0` is 0.013-0.014 (a NOTE: the outline at the top parts it). Cloth-drift: the sock's 2 rows over each planted
+  shoe on the planted clips (172 comparisons). judge/pl2_p1g_bottoms_r2/check_socks.txt 65 PASS, 0 FAIL; socks_3x.png (round 1's band
+  recolour above the layer, same colour), socks_1x.png (under the short shorts, the mini, the pleated and the knee skirt).
+
 ## Next: batch 2, everyday tops (planned)
 
 - **Where things stand.** Shoes round 1 is waiting for the judgement, and the coordinator was asked whether to install it before

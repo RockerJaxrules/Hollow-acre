@@ -190,5 +190,14 @@ const SWING=`async function swing(clip,dur,pre){for(let i=0;i<40;i++){while(P.an
     const tall=s=>['v2','cv'].every(k=>r[s][k][0]>r[s][k][1]&&r[s][k][0]<r[s][k][2]),low=s=>['v2','cv'].every(k=>r[s][k][0]<r[s][k][1]),x1=s=>r[s].x1[0]<r[s].x1[1];
     ok('tall boots are drawn over the bottom and under the top on v2 (the composer\'s order and the layer list); low shoes and sneakers under the bottom; a skirt over the boots; today\'s order unchanged',
        tall('wellies')&&tall('ridingboots')&&low('shoes')&&low('sneakers')&&['wellies','ridingboots','shoes','sneakers'].every(x1)&&r.skirt[0]<r.skirt[1],r);
+    // the socks as their own v2 layers (batch 3): without a sock sheet nothing changes; with one (a stand-in entry here) the v2 compose
+    // draws a sock layer under the shoes, and the base keeps its knee band as skin while the sock layer maps it to the socks' colour
+    r=JSON.parse(await Fc.ev(`(()=>{const w=JSON.parse(JSON.stringify(S.look.w));w.it.bottom='shortshorts';w.it.shoes='shoes';w.it.socks='knee';
+      const out={none:c2SockOf(w),ord0:c2V2Order(w)};const d=pl2D(),bd=pl2Body(w),n='pl2_socks_knee_'+bd,had=d.sheets[n];
+      try{d.sheets[n]={group:'move',clips:[],stand:1};out.name=c2SockOf(w);out.ord=c2V2Order(w);out.list=pl2Layers(w).map(x=>x.id);
+        const key=[...wdKeys2(WD_BASE.knee,'skin')][3][0];out.base=c2V2Map(w,{kind:'base',e:wdItem('base','base')}).M.get(key);out.sock=c2V2Map(w,{kind:'socks',e:wdGet(w,'socks')}).M.get(key);}
+      finally{if(had)d.sheets[n]=had;else delete d.sheets[n];PL2.grp.clear();}return JSON.stringify(out);})()`));
+    ok('socks: no layer without a v2 sock sheet; with one, a sock layer under the shoes, the base\'s knee band skin and the sock\'s the sock colour',
+       r.none===null&&!r.ord0.includes('socks')&&r.name==='pl_socks_knee'&&r.ord.indexOf('socks')>0&&r.ord.indexOf('socks')<r.ord.indexOf('shoes')&&r.list.includes('socks_knee')&&JSON.stringify(r.base)!==JSON.stringify(r.sock),r);
     ok('no page errors (v2 face)',Fc.errs.length===0,Fc.errs.slice(0,3));await Fc.ctx.close();}
   await b.close();fs.rmSync(STUB,{recursive:true,force:true});console.log(fails?`${fails} FAILED`:'ALL PASS');process.exit(fails?1:0);})();
