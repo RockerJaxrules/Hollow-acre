@@ -336,3 +336,35 @@ need the pale line along the band. Today's art hats carry `hairCut`, not hatTop,
 State at the end of this session: the lock round committed and pushed (172a4daf); batch 1's code and lessons committed after it (not
 installed). Next: the coordinator's verdict on the straw r3 and batch 1 r1, then batch 1 round 2, then caps and peaked, brimmed,
 helmets, the head coverings. The worker (scratchpad hats3/daemon.py) was used throughout; my builds and test runs are in scratchpad h2/.
+
+## The coordinator's rulings after the lock round (Dec 12), and the straw LOCKED (the critic's blind r3: 6)
+
+- The witch's LIT parting line in the pale dye: APPROVED (no dark line can pass there).
+- The four sample hats are approved; the straw installed with its lock polish (tests only, below).
+- For batch 1: the hoe's lid is solved the topknot's way, a crown feature moved OFF the locked tools' columns (the beret's stalk off
+  centre, the beanie's point toward the wearer's free side, the slouch's peak slanted to one side, the same side of the head in every
+  facing); a blade lying on a top is never a crossing. The one-colour knits at night get a second-colour cuff or band with a lit edge
+  (the band rule's way), or a lighter first pick where it passes; the chef's whites the pale line along the band. And the hat rule from
+  behind fixed (axe N1 on the beanie and slouch, hoe N2 on the beret, axe N3 on the fur hat).
+
+**The straw's lock polish, as built:**
+1. The rim's weave (the critic: the lower row as the upper shifted 3 px read as a sewn zig-zag trim): each row its OWN uneven runs
+   (`STRAW_RUNS`, periods 26 and 36 px, no run of 1 px), and each cluster kept or dropped whole by its place (`STRAW_DENSE`): one in ten
+   on the lit left past the crown, most under the crown, all in the shade on the right.
+2. With the dark clusters thinned the straw's median by moonlight rose to 0.35, and its lit under edge (0.38) no longer parted it from the
+   shaded fringe (0.08): the under edge is now a DARK line front and back (the straw's deep step, 0.18; a part `hat_line`, so `line_fix`
+   carries it round the slanted ends) and stays LIT side on, where her straw's median is 0.26 against hair at 0.11 (no dark line has a
+   window there). Side on the rim's lower row is in the mid step (`hat_rimlow`), which holds that median off the step boundary (without it
+   every line drawn flipped the median the other way). check: 36 PASS, 0 FAIL, 0 NOTE (the old 1 px facing S is parted too).
+
+**The reach's two deep frames, for every brimmed hat** (the critic: the hat looked slid back with its front flopped down): the head's own
+pitch there (8-10 degrees about the top of the neck, style2x HC.rot through `hpt`) already turns the whole hat with it, front down and back
+up, rigid on the head; round 2's extra 40 degree turn of the front on top of it was the flop. `BOW_DEG` is 0, and the front is only
+foreshortened by the least the cell needs in that frame (`bow_k`: the longest share, from 1.0 down by 0.05, that keeps every hat px a px
+off the cell's two edge columns): the cowboy needs none (1.0), the witch 0.75-0.4, the straw 0.5-0.3. hat-in-frame still checks it.
+The cowboy and witch are re-cut (their move groups only: the reach frames), the top hat unchanged (0 px).
+
+**Note for the remaining batches (the coordinator, note only):** a brim casts no shadow on the forehead or the fringe. A 1-row shade under
+the front brim on the face would help every brimmed hat. Cheapest route: a row of see-through dark px (alpha about 60) under the brim's near
+half, which the composer already blends over whatever is beneath (wdComposeRows: "a brim's soft shadow"), so it darkens skin or any fringe
+alike without knowing the hairstyle. The checks would need to treat such px as shade, not hat (hatmask counts alpha > 0). Not built.

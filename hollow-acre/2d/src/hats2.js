@@ -2,7 +2,8 @@
    (spr/hd/pl2_hat_<id>[_<group>]_<m|f>, drawn by tools/art2x/hats2.py) is drawn from them by pl2.js like any other layer. Here:
    - while a v2 compose runs, such a hat drops today's flag hatTop: with it the composer cuts the hair by the hat's top row and would
      paint the v2 sheet's own cut (#ff00ff) as colour; without it the composer reads that cut. A v2 straw's felt is drawn in the hat
-     colour's keys (today's straw art is drawn in the band's, so the composer maps it from hat2): it gets bk.hatColor 'hat';
+     colour's keys (today's straw art is drawn in the band's, so the composer maps it from hat2): it gets bk.hatColor 'hat' (the straw
+     installed with the lock, Dec 12);
    - the first picks of the hats with v2 art installed (HAT_DEF), each chosen on the night plate;
    - a low hat (the cowboy's, the straw's) carries the axe, the pick and the hoe IN FRONT of it at their wind-ups facing N (HATS2.md),
      painted from the shared tool sheet with its iron in TOOL_PAL's keys. On those groups the composer regrades them to the tool's grade
@@ -10,7 +11,7 @@
    Without ?hd=1 none of this runs, and today's hats and the maker are exactly as they were. ================= */
 (function(){if(typeof HD==='undefined'||!HD.on||typeof wdAdd!=='function')return;
   // the first picks (only the hats with v2 art installed); the witch's buckle keeps the look's metal (her hat offers no metal slot)
-  const HAT_DEF={cowboy:{hat:'#3a2416',hat2:'#d8ccb0'},witch:{hat:'#2a2236',hat2:'#7a4a98'},top:{hat:'#1c1a20',hat2:'#a83030'}};
+  const HAT_DEF={cowboy:{hat:'#3a2416',hat2:'#d8ccb0'},witch:{hat:'#2a2236',hat2:'#7a4a98'},top:{hat:'#1c1a20',hat2:'#a83030'},straw:{hat:'#e8cc76',hat2:'#7a3a2a'}};
   if(typeof WD!=='undefined'&&WD.cats)for(const e of (WD.cats.hat||[]))if(e&&HAT_DEF[e.id])e.def=Object.assign({},e.def,HAT_DEF[e.id]);
   const LOW={cowboy:1,straw:1},TOOLG={axe:1,pick:1,hoe:1};
   const v2Of=(e,bd)=>{if(!e||typeof pl2D!=='function')return false;const d=pl2D();return !!(d&&d.sheets&&d.sheets['pl2_hat_'+e.id+'_'+bd]);};

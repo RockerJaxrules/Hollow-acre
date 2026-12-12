@@ -1,8 +1,9 @@
 /* The v2 hats' test (tools/art2x/HATS2.md, src/hats2.js), with the installed sheets in spr/hd. Opens a readable build and checks:
    - without ?hd=1: nothing changes (today's hats keep the flag hatTop and their first picks; src/hats2.js does not run);
-   - with ?hd=1: the installed hats have v2 sheets for both bodies and their first picks; worn on the default look, each is drawn from
+   - with ?hd=1: the installed hats (the sample's four) have v2 sheets for both bodies and their first picks; worn on the default look,
+     each is drawn from
      v2 (the move group composed), with no #ff00ff pixel left in the composed sheet (the hat's own cut is read, not painted: hatTop
-     dropped while a v2 compose runs) and the hat's first pick showing;
+     dropped while a v2 compose runs) and the hat's first pick showing (the straw's felt in the hat colour: bk.hatColor 'hat');
    - the painted tool's grade (HATS2.md ruling 2): a low hat (the cowboy's) paints the axe in front of it at the wind-ups facing N,
      its iron in TOOL_PAL's keys. With a copper axe and with a steel axe, every painted iron pixel of the hat layer in the axe group
      shows, in the composed sheet, the same colour as the tool sheet's own metal (regraded by pl2Tool) at the same frame and place;
@@ -12,7 +13,7 @@
 const {chromium}=require('playwright');
 const url=process.argv[2]||'http://localhost:8766/test2d_rel367.html';
 let fails=0;const ok=(name,c,info)=>{if(!c)fails++;console.log((c?'PASS ':'FAIL ')+name+(info!==undefined?'  '+JSON.stringify(info):''));};
-const HATS=['cowboy','witch','top'],DEF={cowboy:{hat:'#3a2416',hat2:'#d8ccb0'},witch:{hat:'#2a2236',hat2:'#7a4a98'},top:{hat:'#1c1a20',hat2:'#a83030'}};
+const HATS=['cowboy','witch','top','straw'],DEF={cowboy:{hat:'#3a2416',hat2:'#d8ccb0'},witch:{hat:'#2a2236',hat2:'#7a4a98'},top:{hat:'#1c1a20',hat2:'#a83030'},straw:{hat:'#e8cc76',hat2:'#7a3a2a'}};
 async function open(b,q){const ctx=await b.newContext({viewport:{width:1280,height:720},deviceScaleFactor:1});
   await ctx.route(/fonts\.googleapis|nostr|relay|degmods|peerjs|trystero|version\.json/,r=>r.abort());
   const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(String(e.message).slice(0,200)));
@@ -31,8 +32,8 @@ const until=(ev,cond,ms)=>ev(`(async()=>{const t0=performance.now();while(perfor
   // ---- the flag on
   const V=await open(b,'hd=1');
   ok('v2 data read from the index (?hd=1)',await until(V.ev,`!!(window.__pl2&&__pl2.on())`));
-  let r=JSON.parse(await V.ev(`JSON.stringify(${JSON.stringify(HATS.concat('straw'))}.map(id=>({id,m:__h2.v2Of(id,'m'),f:__h2.v2Of(id,'f'),def:(WD.by['hat:'+id]||{}).def||null,top:((WD.by['hat:'+id]||{}).flags||[]).includes('hatTop')})))`));
-  ok('the installed hats have v2 sheets for both bodies (the straw not yet)',r.filter(h=>h.id!=='straw').every(h=>h.m&&h.f)&&!r.find(h=>h.id==='straw').m,r);
+  let r=JSON.parse(await V.ev(`JSON.stringify(${JSON.stringify(HATS.concat('beanie'))}.map(id=>({id,m:__h2.v2Of(id,'m'),f:__h2.v2Of(id,'f'),def:(WD.by['hat:'+id]||{}).def||null,top:((WD.by['hat:'+id]||{}).flags||[]).includes('hatTop')})))`));
+  ok('the installed hats have v2 sheets for both bodies (the sample\'s four; the beanie not yet)',r.filter(h=>h.id!=='beanie').every(h=>h.m&&h.f)&&!r.find(h=>h.id==='beanie').m,r);
   ok('their first picks (flag on), the item itself keeps hatTop (dropped only inside a v2 compose)',HATS.every(id=>{const h=r.find(x=>x.id===id);return h&&h.top&&JSON.stringify(h.def)===JSON.stringify(DEF[id]);}),r);
   for(const id of HATS){
     await V.ev(`(()=>{const w=S.look.w;w.it.hat=${JSON.stringify(id)};Object.assign(w.c=w.c||{},${JSON.stringify(DEF[id])});applyLook();return 1;})()`);
