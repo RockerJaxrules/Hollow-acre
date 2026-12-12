@@ -2190,13 +2190,23 @@ def deerstalker_r3(c):
         out += bp
     return out
 
-DEER_ROUND = 3   # (round 4 drawn below and passing with the night fixes, round 4b: HATS2.md "The deerstalker, round 4b"; 4 draws it; the
-# coordinator chooses between rounds 3 and 4 after the critic)
+DEER_ROUND = 4   # (LOCKED: the critic's blind round 4 scored 6.0, round 3 5.5; the coordinator locked round 4 with the lock polish, HATS2.md "The
+# deerstalker LOCKED"; 3 draws round 3, kept whole for the record)
 DEER4_LIFT, DEER4_LIFT_Y = 0.0, 40.0   # (round 4, the T-pin) the crown 5.8 px taller at its top, easing to nothing at row 40 (its shoulders rise too): from
 # behind it wholly hides the hoe's edge-on blade (rows 26-28 over columns 42-53); its top at row 25.0, the axe's head at N3 still over it
-DEER4_PEAK = dict(front=dict(L=13.0, dip=3.6, th=4.6, p=1.2, taper=0.3), back=dict(L=6.4, dip=3.6, th=4.6, p=1.0, taper=0.25))   # (round 4, the critic: a
-# point flat at the brow edged in the highlight read as a brim) side on BLUNT peaks: 3.2-3.4 thick at the tip, a rounded end, drooping 3.6
-DEER4_PEAK_F = dict(x0=31.6, x1=64.4, yt=45.2, sag=0.8, depth=4.4, droop=2.6, end_th=3.0)   # front on the front peak (its ends bent down, 3 px thick)
+DEER4_PEAK = dict(front=dict(L=13.0, dip=3.6, th=4.6, p=1.2, taper=0.3), back=dict(L=10.6, dip=3.4, th=4.6, p=1.2, taper=0.3))   # (round 4, the critic: a
+# point flat at the brow edged in the highlight read as a brim) side on BLUNT peaks: 3.2-3.4 thick at the tip, a rounded end, drooping 3.4-3.6.
+# (the lock polish, the critic's first fix: round 4's back peak, 6.4 long dropping 3.6 in a straight slope, read as a neck flap behind a long bill)
+# the back peak nearly the front's: 10.6 long, dropping 3.4 as the front does (p 1.2), its tip's lowest px over head row 55
+DEER4_PEAK_F = dict(x0=31.6, x1=64.4, yt=45.2, sag=0.8, depth=4.6, droop=0.0, end_th=1.6)   # front on the front peak (the lock polish: round 4's ends
+# bent down 2.6 and 3 px thick made a level band under the crown, a cap's band; now a crescent: its front edge curves down toward the camera at the
+# middle, 4 rows lower than at its thin ends, which rise to the crown's foot, its middle no lower than round 4's (the eyes stay clear), and its top
+# surface is lit: DEER4_FTOP)
+DEER4_FTOP = True   # (the lock polish) front on the front peak's top surface lit (the cloth's light step, plain: warp lines read as a ribbed band), its front edge
+# (the bill's thickness) the base step over the near-black bottom; no seam row (round 4's deep row under the crown read as part of a dark band)
+DEER4_SHADE_X, DEER4_SHADE_JIT = 8.0, (0, 1, 1, 0, -1, -1)   # (the lock polish, the critic: the tweed at one contrast edge to edge read as graph paper
+# and flattened the dome; LESSONS "ring or weave texture at the same contrast edge to edge") the crown's shaded right a step down (the cloth's mid
+# step), past this many px right of its middle (less toward its foot), the border stepping in and out row by row; the tweed there half as dense
 DEER4_PEAK_N = dict(x0=33.4, x1=62.6, yt=45.4, sag=0.8, depth=3.8, droop=2.4, end_th=3.0)   # from behind the back peak
 DEER4_TWEED = 4   # px: the tweed's period in the head's space (1 px lines each way, a step under the cloth): small, regular, quiet, two values
 DEER4_FLAP_F = [(33.8, 46.4), (42.4, 46.2), (38.4, 33.6)]   # front on the left flap, a triangle up the crown's side (base on the foot, apex up)
@@ -2206,12 +2216,15 @@ DEER4_BRIDGE = True   # (round 4b, the night fixes) front on and from behind the
 # ends droop below the foot, and the temple's or the ear's skin showed between the two as a 1-2 px fleck (5-8 px a frame unparted from behind)
 DEER4_FOOT = 'h2_hatg'   # (round 4b) side on the crown's foot line (one px in from the foot, over the hair) in the highlight held: the cloth's light step
 # (0.302 by moonlight) sits within 0.08 of the hat's median (its base step, 0.247), so it parted nothing; front on and from behind no foot line shows
+# (the peaks cover the foot), but line_fix paints its colour where the bold outline doubles at the front peak's rising ends over the temples (the
+# lock polish: the highlight in every facing, 1 px a frame unparted there in the light step)
 DEER4_NBOT = 'light'   # (round 4b) from behind the back peak's bottom row in the cloth's light step, no near-black ('ink': round 4's; 'inkhi': the ink with
 # the highlight over it, round 3's). The hair under it is lit at its top (0.19 by moonlight) and dark lower down (0.08): the near-black sat on the dark
 # hair's value and the base on the lit hair's; the light step clears both by 0.11+, and draws no pale line over a dark one (a hatband from behind)
 DEER4_SEAM_END = 2   # (round 4b) from behind the seam row stops this many columns short of the peak's ends (its deep px sat beside the hair there)
-DEER4_SEND, DEER4_SEND_N = 'hi', 3   # (round 4b) front on the front peak's last 3 columns each end: the highlight over the near-black bottom (a tick where the
-# end lies on the temple's hair; the brow between stays free of any pale line)
+DEER4_SEND, DEER4_SEND_N = 'hi', 5   # (round 4b) front on the front peak's last columns each end: the highlight over the near-black bottom (a tick where the
+# end lies on the temple's hair; the brow between stays free of any pale line). (the lock polish: 5, round 4b's 3: the crescent's ends rise over
+# the temple's hair for 5 columns)
 def bridge(v, m):
     """(round 4b) the px between the crown's lowest row and a peak's top in every column where both are drawn"""
     out = np.zeros_like(v)
@@ -2229,8 +2242,14 @@ def deerstalker_r4(c):
     ix, iy = np.floor(hx).astype(int), np.floor(hy).astype(int)
     tweed = (((ix % DEER4_TWEED) == 0) | ((iy % DEER4_TWEED) == 2)) & ndi.binary_erosion(m, iterations=1)   # (the night fixes: kept off the
     # crown's outline ring: a tweed px on the ring broke the near-black outline over the hair, a mid px beside the dark hair)
-    cxm = hx[m].mean() if m.any() else 48.0; top_ = hy[m].min() if m.any() else 30.0
-    lit = m & ((hx - cxm) + 0.8 * (hy - top_) < -1.5)   # the top-left of the crown toward the light, a step up (form, not texture)
+    sx_, sy_ = PX.astype(float), PY.astype(float)   # (the lock polish: the light and the shade placed on the SCREEN, toward its top left in every
+    # facing; round 4 placed them in the head's space, which is mirrored facing E: its lit patch sat on the screen's right there)
+    cxs = sx_[m].mean() if m.any() else 48.0; tys = sy_[m].min() if m.any() else 30.0
+    lit = m & ((sx_ - cxs) + 0.8 * (sy_ - tys) < -1.5)   # the top-left of the crown toward the light, a step up (form, not texture)
+    jit_ = np.array(DEER4_SHADE_JIT)[iy % len(DEER4_SHADE_JIT)]
+    shade = m & ~lit & ((sx_ - cxs) + 0.35 * (sy_ - tys) + jit_ > DEER4_SHADE_X) & ndi.binary_erosion(m, iterations=1)   # the shaded right, a step
+    # down (off the outline ring: there a contour-0 part replaced the crown's near-black over the forehead, 6 px a frame unparted facing E)
+    tweed &= ~shade | ((ix % (2 * DEER4_TWEED)) == 0) | ((iy % (2 * DEER4_TWEED)) == 2)   # (the tweed there half as dense: quieter in the shade)
     if c.side: fl_ = DEER4_FLAP_S; flap = c.poly(fl_) & m
     else: fl_ = DEER4_FLAP_F; flap = (c.poly(fl_) | c.poly([(96.0 - x, y) for x, y in fl_])) & m
     bx, by = DEER4_BOW[c.side]; inside_ = m & ndi.binary_erosion(m, iterations=1)
@@ -2252,10 +2271,14 @@ def deerstalker_r4(c):
     vf_ = visor_front(c, **(DEER4_PEAK_F if c.fac == 'S' else DEER4_PEAK_N)) if not c.side else None
     fl = foot_line(c, m, skip=vf_) & ~bowm
     body = m & ~bowm & ~fl
-    out = [part('hat_line', fl, DEER4_FOOT if c.side else 'h2_hatl', ln, HAT_Z + 0.02, None, contour=0), part('hat_crown', body & ~lit & ~tweed, 'h2_hatb', ln, HAT_Z), part('hat_crownlit', body & lit & ~tweed, 'h2_hatl', ln, HAT_Z + 0.01, None, contour=0),
-           part('hat_tweed', body & tweed & ~lit, 'h2_hatn', ln, HAT_Z + 0.01, None, contour=0), part('hat_tweedlit', body & tweed & lit, 'h2_hatb', ln, HAT_Z + 0.01, None, contour=0)]
+    out = [part('hat_line', fl, DEER4_FOOT, ln, HAT_Z + 0.02, None, contour=0), part('hat_crown', body & ~lit & ~tweed, 'h2_hatb', ln, HAT_Z), part('hat_crownlit', body & lit & ~tweed, 'h2_hatl', ln, HAT_Z + 0.01, None, contour=0),
+           part('hat_tweed', body & tweed & ~lit & ~shade, 'h2_hatn', ln, HAT_Z + 0.01, None, contour=0), part('hat_tweedlit', body & tweed & lit, 'h2_hatb', ln, HAT_Z + 0.01, None, contour=0),
+           part('hat_crownsh', body & shade & ~tweed, 'h2_hatn', ln, HAT_Z + 0.01, None, contour=0), part('hat_tweedsh', body & shade & tweed, 'h2_hatd', ln, HAT_Z + 0.01, None, contour=0)]
     fe = flap & ~ndi.binary_erosion(flap, iterations=1)
     fl_lit = flap & ((hx < 48.0) if not c.side else np.ones((H, W), bool))
+    if c.side and flap.any():   # (the lock polish) side on the near flap lit on its upper left only, the rest the cloth's base: the whole flap at the
+        # light step put 44% of the hat's fill on it by moonlight, the median 5% off the light step (a highlight line then parts nothing)
+        fcx = sx_[flap].mean(); fty = sy_[flap].min(); fl_lit &= (sx_ - fcx) + 0.7 * (sy_ - fty) < 3.0
     out += [part('hat_flap', flap & ~bowm, 'h2_hatb', ln, HAT_Z + 0.05, None, contour=2), part('hat_flaplit', fl_lit & ~fe & ~bowm, 'h2_hatl', ln, HAT_Z + 0.06, None, contour=0)]
     out += [part('hat_knot', cord | tails, 'h2_hat2b', ln, HAT_Z + 0.1, None, contour=0),
             part('hat_bow', loops | knot, 'h2_hat2l', ln, HAT_Z + 0.11, None, contour=2), part('hat_bowrim', loops & ~roll(loops, 0, -1) & ~holes, 'h2_hat2b', ln, HAT_Z + 0.115, None, contour=0),
@@ -2278,6 +2301,9 @@ def deerstalker_r4(c):
                 # hair: lit in the highlight over its near-black bottom (the cloth's light step sits within 0.08 of the hat's median, 0.247)
                 dx_ = -1 if mir else 1
                 root = (v & ~bot & roll(bot, 0, -1) & ~(roll(v, 1, 0) & roll(v, -1, 0))) | (v & ~bot & ~roll(v, dx_, 0) & ~m & ~roll(bot, 0, 1))
+                vcs = np.nonzero(v.any(0))[0]   # (the lock polish: the longer back peak's underside lies over the nape's hair for 2 more columns
+                # from its inner side: the row over its near-black bottom lit there too)
+                if len(vcs): ix0 = vcs.max() if mir else vcs.min(); root |= v & ~bot & roll(bot, 0, -1) & (np.abs(PX - ix0) <= 2)
             out += [part(nm, v & ~bot & ~top2 & ~vt & ~root, 'h2_hatb', ln, HAT_Z + 0.3, None, contour=0), part(nm + 'lit', top2 & ~root, 'h2_hatl', ln, HAT_Z + 0.31, None, contour=0),
                     part(nm + 'tw', vt & ~root, 'h2_hatn', ln, HAT_Z + 0.31, None, contour=0), part('hat_bind_out' if nm == 'hat_visor' else 'hat_peakbout', bot, 'h2_ink', ln, HAT_Z + 0.31)]
             if root.any(): out.append(part('hat_peakroot', root, 'h2_hatg', ln, HAT_Z + 0.315, None, contour=0))
@@ -2301,8 +2327,14 @@ def deerstalker_r4(c):
             hi = v & roll(bot, 0, -1) & ~bot & ((PX < vc.min() + DEER4_SEND_N) | (PX > vc.max() - DEER4_SEND_N))
         vt &= ~hi & ~roll(bot, 0, -1) if (c.fac == 'N' and DEER4_NBOT == 'light') else ~hi   # (no tweed on the row over a light bottom: a mid px there sat
         # beside the lit row and broke it)
-        out += [part('hat_visor', v & ~bot & ~seam & ~vt & ~hi, 'h2_hatb', ln, HAT_Z + 0.3, None, contour=0), part('hat_visortw', vt, 'h2_hatn', ln, HAT_Z + 0.3, None, contour=0),
-                part('hat_visorseam', seam, 'h2_hatd', ln, HAT_Z + 0.305, None, contour=0), part('hat_bind_out', bot, bm, ln, HAT_Z + 0.31, None, contour=bcont)]
+        if c.fac == 'S' and DEER4_FTOP:   # (the lock polish) the lit top surface (plain), the base-step front edge over the near-black bottom (the
+            # ends' highlight ticks in place of the edge there)
+            edge = v & ~bot & roll(bot, 0, -1) & ~hi; topp = v & ~bot & ~edge & ~hi
+            out += [part('hat_visor', topp, 'h2_hatl', ln, HAT_Z + 0.3, None, contour=0),
+                    part('hat_visoredge', edge, 'h2_hatb', ln, HAT_Z + 0.305, None, contour=0), part('hat_bind_out', bot, bm, ln, HAT_Z + 0.31, None, contour=bcont)]
+        else:
+            out += [part('hat_visor', v & ~bot & ~seam & ~vt & ~hi, 'h2_hatb', ln, HAT_Z + 0.3, None, contour=0), part('hat_visortw', vt, 'h2_hatn', ln, HAT_Z + 0.3, None, contour=0),
+                    part('hat_visorseam', seam, 'h2_hatd', ln, HAT_Z + 0.305, None, contour=0), part('hat_bind_out', bot, bm, ln, HAT_Z + 0.31, None, contour=bcont)]
         if hi.any(): out.append(part('hat_visorhi', hi, 'h2_hatg', ln, HAT_Z + 0.307, None, contour=0))
     return out
 

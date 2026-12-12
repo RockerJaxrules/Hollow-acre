@@ -173,6 +173,11 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the drawn buildings win on. Organic, soft forms (trees, bushes, rocks) are where the 3D method clearly wins.
 
 ## People (48x64) [owner: "look very bad so far"]
+- [P1h hats deer lock, the critic's 6.0] A peak drawn front on as a level band under the crown reads as a cap's band, and a back peak half
+  the front's length side on reads as a neck flap: a deerstalker's signature is two near-equal peaks side on, and front on a lit crescent (thin
+  ends rising to the crown's foot, thickest at the middle) that curves down toward the camera.
+- [P1h hats deer lock, light in hspace] A lit patch placed in `hspace` lands on the screen's RIGHT facing E (hspace is mirrored there):
+  place light and shade on the screen (PX, PY), and give the shaded side a step down with its texture half as dense so the form leads.
 - [P1h hats deer r4b, a median on the base step] A fill held at the base step puts the hat's moonlight median there (0.247), and its light
   step (0.302) is then within 0.08 of it: no light-step edge parts anything. Against dark hair only the highlight (0.327+) or a pair 0.08 apart
   works, against skin the near-black. Print the fill's histogram per frame before choosing an edge's step, and where the hair under an edge is

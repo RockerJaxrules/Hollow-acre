@@ -1,5 +1,98 @@
 # P1h hats on player sheet v2 (HATS2: the hat artist's notes, beside CLOTHES2.md, until merged into PIPELINE.md §10)
 
+## HATS SUMMARY (Dec 12): all 29 hats LOCKED and installed behind ?hd=1; today's game unchanged without it
+
+Every hat the character maker offers (today's 9 in src/custom.js `LOOK_OPTS.hat`, marked *, and the 20 art hats in src/wardrobe_art378.js) has
+v2 sheets for both bodies in spr/hd (`pl2_hat_<id>[_<group>]_<m|f>`, 14 a hat, drawn by `hats2.py`; 406 sheets and their packs), each locked
+at the critic's blind 6+ and installed with the coordinator's lock polish and the full gate. test_hats2.js checks that every hat in
+`WD.cats.hat` (29) has them.
+
+| Batch | Hat (id) | Critic (blind), round locked | First pick: hatColor / hat2 / metal |
+|---|---|---|---|
+| sample | cowboy* (cowboy) | 6 (s1; lock round, then the final polish: side on at least as long as front on) | #3a2416 / #d8ccb0 |
+| sample | witch's hat* (witch) | 6 (s1) | #2a2236 / #7a4a98 (the buckle the look's metal) |
+| sample | top hat* (top) | 6.5 (s0) | #1c1a20 / #a83030 |
+| sample | straw hat* (straw) | 6 (r3) | #e8cc76 / #7a3a2a |
+| 1 soft | beret* (beret) | 6.5 (r2) | #2a2a3a / #e8e2d4 |
+| 1 soft | chef's hat (toque) | 6 (r2) | #cfc8b8 |
+| 1 soft | beanie* (beanie) | 6 (r3) | #381418 / #9a5a58 |
+| 1 soft | watch cap (watchcap) | 6 (r3) | #1c2638 / #5a7088 |
+| 1 soft | slouch beanie (slouch) | 6 (r3) | #2c2440 / #5e4a82 |
+| 1 soft | fur hat (furhat) | 6 (r4) | #363230 / #7a6e60 |
+| 2 caps | cap* (cap) | 6 (r2) | #4a1c1c / #d8d0c0 |
+| 2 caps | trucker cap (trucker) | 6.5 (r2) | #1c2636 / #d8d0c0 / #9a9aa2 |
+| 2 caps | cap, backward (backcap) | 6 (r2) | #22382a / #d8d0c0 / #9a9aa2 |
+| 2 caps | peaked cap (peaked) | 6 (r2) | #2e3448 / #1e1c22 / #c8a040 |
+| 2 caps | flat cap* (flatcap) | 6 (r2) | #3a3e38 / #9a8e78 |
+| 2 caps | newsboy cap (newsboy) | 6 (r3) | #3a3838 / #9a8e78 |
+| 3 brimmed | fedora (fedora) | 6 (r1) | #342e2a / #8a7a62 |
+| 3 brimmed | bowler (bowler) | 6.5 (r1) | #1e1c22 / #6a6070 |
+| 3 brimmed | tricorn (tricorn) | 6 (r1) | #1e1c22 / metal #c8a040 |
+| 3 brimmed | bucket hat* (bucket) | 6 (r2) | #7a7458 / #c8bc9c |
+| 3 brimmed | straw boater (boater) | 6 (r2) | #c8a860 / #2a2a3a |
+| 3 brimmed | alpine hat (alpine) | 6.5 (r2) | #2c3824 / #9a4430 |
+| 4 helmets, coverings | hard hat (hardhat) | 6 (r2) | #b8902c |
+| 4 | sack hood (sackhood) | 6 (r2) | #a08a60 / #5a4028 |
+| 4 | balaclava (balaclava) | 6 (r2) | #2a2a2e |
+| 4 | miner's helmet (minerhat) | 6 (r3) | #3e4a3a / #2a2a2e / #8a8a90 (the lamp's glass a fixed warm ramp) |
+| 4 | hood (hood) | 6 (r3) | #4a4458 |
+| 4 | earmuffs (earmuffs) | 6 (r3) | #d0a8a0 / #4a3a40 (the wardrobe's grey read as headphones) |
+| 4 | deerstalker (deerstalker) | 6.0 (r4; round 3 5.5, blocked) | #9a8a68 / #5a4a38 |
+
+**The rules every hat follows** (the sections below give the measures, the checks and their can-fails; `check_lines` runs them all):
+- Drawn like the hair (LESSONS P1f "locked to the head"): rendered once per body, facing and head pitch on the bald head and pasted at the
+  head's whole-pixel offset, rigid, no follow-through; hat-drift 0 px. The paste's clean-up only beside a cut (no one-frame flicker).
+- The hair under the hat: the layer's #ff00ff cut (in its columns above its lowest row, and `CUT_SIDE` past its sides), read by the composer;
+  hair-under checks all 26 styles. The coverings (hood, sack hood, balaclava) gather ALL the hair and beards in (`COVER`, cover-all); the
+  earmuffs carry no cut (`NO_CUT`, muffs-on-ears). The bold outline's doubled px take the hat's depth (`ZFIX`).
+- Materials keyed (key set (b)): every dye works through hatColor, hat2 and metal. Fixed by design: the near-black brim line (`BRIM_INK`),
+  the painted haft's wood, the miner's lamp glass (`h2_glass`).
+- Facing N, the hat rule: a tool clears the hat by 2+ px, is wholly hidden, or crosses it (3+ px past both ends along its own axis, wholly in
+  front or wholly behind); one depth across a wind-up (`over_of`). A low hat (`over`, 27 of 29) carries the axe, pick and hoe IN FRONT at
+  their wind-ups, painted from the shared tool sheet; src/hats2.js regrades that iron to the tool's grade (`LOW`, the grade test). The hoe's
+  edge-on blade at its wind-up is wholly hidden or 2+ px over the crown (hoe-lid); crown features stand off the tools' columns (`FREE_X`).
+- Side on: the hafts stand at head columns 24-33 to the chin, so a brim or peak past the brow is CROSSED by them (`side_meet` with
+  `plus_cross`) or clears them by 2+ px (`side-clear`); over the head every hat px keeps 2 px off the tool (`side_root`). Brims and visors are
+  centred on their crown and point the facing's way (`turned`); every frame keeps the hat off the cell's two edge columns (`hat-in-frame`; in
+  the reach's two deep frames the front is foreshortened by the least the cell needs, `bow_k`).
+- One-sided features on the wearer's left: facing W shows it (`wearer-side`). A brim reads as seen a little from above; side on at least as
+  long as front on.
+- Per-clip shapes (STANDARD 7) set from the clip's first frame and fixed through it (`CLIP_VAR*`); a covering's px on the bare figure count
+  as the body (`ON_FIG`); the hood and earmuffs give way only where that frame's tool passes (`TOOL_CUT`); the hood's drape below the chin
+  side on follows the hair's BELOW_CHIN rule.
+- Night (CLOTHES2 night rulings): against the skin 0.08 by area, or the boundary test (a line 0.08+ from both medians, or the pair 0.08
+  apart, at every contact px); against the hair 0.08 apart or a lit edge along 60%+ of the contact; the band rule on a second colour 3+ px
+  thick bordering the skin; the maker's palest dye #e0d8c8 on the palest skin by the boundary test (a NOTE, the coordinator's ruling). First
+  picks are chosen on the night plate.
+- A cold read at 1x and 3x (brief.txt) before any folder goes to the critic; locked at 6+; installed only on the coordinator's approval, with
+  the gate (smoke off and on, test_hd, test_pl2, test_ramp2, test_hats2, test_tile2, test_outfit2, test_face2x, test_hud2, hd_index 0 errors)
+  and index.json HEAD's plus the hat's own entries only.
+- src/hats2.js runs only with ?hd=1: it drops today's `hatTop` inside a v2 compose (the composer reads the sheet's own cut), gives the v2 straw
+  `bk.hatColor 'hat'`, sets the first picks (`HAT_DEF`), offers a second colour where the art adds one the item lacks (`SLOT2`: beret, beanie,
+  watch cap, slouch, fur hat, cap, backward cap, flat cap, newsboy, bucket), and regrades the low hats' painted iron. Without the flag the
+  maker, today's hats and their picks are exactly as before (test_hats2's flag-off checks).
+
+**Known accepted leftovers:**
+- Facing N at the hoe's wind-up the edge-on blade stands exactly 2 px over the crown (the rule's minimum) on the slouch, the cap, the
+  backward cap, the newsboy, the boater and the deerstalker, and 3-5 px over the flat cap, watch cap, sack hood, bucket, balaclava and
+  earmuffs (no crown: it stands over the band). Every other hat hides it.
+- The night-pale NOTE (the coordinator's ruling: the maker's palest #e0d8c8 on the palest skin, a pale hat and the shaded fringe sharing one
+  value by moonlight): unparted px over the 16 night frames (both bodies), measured at the end: beanie 132 in 15, slouch 164 in 14, tricorn 164
+  in 16, fur hat 123 in 9, flat cap 114 in 10, newsboy 101 in 11, backward cap 86 in 14, bucket 61 in 15, miner's helmet 53 in 9, peaked 48 in
+  8, trucker 41 in 16, alpine 39 in 3, deerstalker 35 in 9, fedora 28 in 4, cap 26 in 12, beret 7 in 4, bowler 3 in 3; the other 12 parted
+  everywhere. In each hat's first pick every night check passes.
+- The cowboy's night gap on him 0.084, FLAGGED (within 5% of 0.08). The witch's parting line in the pale dye is LIT (approved: no dark line
+  can pass there).
+- The space buns vanish under the top hat; the pick's head drawn flat at N2/N3 is the locked shared tool sheet; the beret's disc is crossed at
+  a slant by the pick's head at N3 (a cleaner picture needs its droop on the other side).
+- Per-clip shapes change at a clip's first frame, by the approved rule: the hood side on through the strike, the sack hood and balaclava
+  (strike, pick, rod), the newsboy's puff through the rod clip.
+- The reach's two deep frames foreshorten long fronts to stay in the cell (the witch's brim 0.75-0.4 of its length, the straw's 0.5-0.3, the
+  deerstalker's front peak to a stub).
+- The deerstalker's front peak is 13 px side on (the side-on tool rule: a peak past the brow must reach head column 23 to be crossed).
+- hd_index warns of colours in no slot's ramp on the hat sheets: the near-black line, the #ff00ff cut, the painted tool and the lamp glass,
+  all by design.
+
 The job (the coordinator, Dec 12): all 29 hats the maker offers, taken off the clothes artist so the player finishes sooner. Today's 9
 (src/custom.js `LOOK_OPTS.hat`: cap, straw, bucket, beanie, cowboy, flat cap, beret, top hat, witch's hat) and the 20 art hats
 (src/wardrobe_art378.js: trucker, backcap, hardhat, boater, newsboy, deerstalker, slouch, watchcap, earmuffs, hood, sackhood, fedora,
@@ -1249,3 +1342,31 @@ A new session (the previous hats artist's context ran out) took over here. Round
 - Next: the coordinator runs the critic and chooses. Then set DEER_ROUND, `hats2.write('deerstalker')`, hd_index, index.json HEAD's plus
   the deerstalker's entries only, src/hats2.js HAT_DEF deerstalker {#9a8a68, #5a4a38} (an art hat: its WD.cats entry from wdArt), LOW gains it,
   test_hats2.js (in the installed list, flag-off art def, no not-yet hat), the full gate; then the HATS SUMMARY at the top of this file.
+
+### The deerstalker LOCKED (the critic's blind round 4: 6.0; round 3 5.5) and installed behind ?hd=1 (Dec 12), with the lock polish: all 29 done
+
+`DEER_ROUND` 4 (round 3 kept whole behind it). The coordinator's lock polish (tests only, a quick look in judge/pl2_p1h_hats_deer_lock/, local:
+round 4b over the lock), as built in `deerstalker_r4`:
+1. **The critic's first fix (cold read, STANDARD 7, 11.7): side on the back peak read as a neck flap behind a long bill.** `DEER4_PEAK['back']`
+   10.6 long (6.4), dropping 3.4 as the front does (p 1.2; round 4's straight 3.6 over 6.4), its tip's lowest px over head row 55: the two
+   peaks nearly equal side on. From behind its depth (3.8) already matches that length against the front's (4.6 for 13).
+2. **Front on the peak read as a cap's level dark band.** `DEER4_PEAK_F` a crescent (ends 1.6 thick and not drooped, rising to the crown's
+   foot; the middle no lower than round 4's, the eyes clear): `DEER4_FTOP`, its top surface the cloth's light step (plain: warp lines read as a
+   ribbed band), its front edge the base step over the near-black, no seam row; the end ticks 5 columns (`DEER4_SEND_N`).
+3. **The tweed at one contrast edge to edge (graph paper, a flat dome).** The crown's light and shade placed on the SCREEN (round 4 placed them
+   in the head's space, mirrored facing E: its lit patch sat on the screen's right there): the top-left lit, the shaded right a step down
+   (`DEER4_SHADE_X`, the border stepping in and out row by row, `DEER4_SHADE_JIT`) with the tweed half as dense there; the shade kept off the
+   outline ring (a contour-0 part there replaced the crown's near-black over the forehead facing E). Side on the near flap lit on its upper
+   left only: the whole flap lit put the night median 5% off the light step (now 12% clear either side).
+- Night: `DEER4_FOOT` (the highlight) in every facing (line_fix paints it where the bold outline doubles at the crescent's rising ends); the
+  back peak's underside lit 2 more columns from its root. Boundary test 0 unparted on the first pick.
+- check (judge/pl2_p1h_hats_deer_lock/check.txt): 47 PASS, 0 FAIL, 1 NOTE (night-pale 35 px in 9 of 16 frames: the lit crescent in the palest
+  dye over the shaded fringe).
+- **Installed**: `hats2.write('deerstalker')` into spr/hd (14 sheets), hd_index (0 errors; its packs), index.json HEAD's plus those 14 entries
+  only (an insert-only diff). src/hats2.js: HAT_DEF deerstalker #9a8a68 / #5a4a38 (an art hat; its item's def is the same pick), LOW gains it.
+  test_hats2.js: the deerstalker in the installed list with its flag-off art def and slots, its regrade on the axe group, no not-yet hat, and
+  a new check that every hat the maker offers (WD.cats.hat: 29) has v2 sheets for both bodies and is in the test's list.
+- Gate on a build of HEAD's src plus src/hats2.js (scratchpad h7/bld, port 8799; HEAD's build_release.py and test_tile2.js; scratchpad
+  h10/runs/gate.sh): smoke flag off and on (`state [32,true,true] ERR []`), test_hd, test_pl2, test_ramp2, test_hats2 (113 PASS), test_tile2,
+  test_outfit2, test_face2x, test_hud2 ALL PASS; hd_index --check 0 errors. The installed sheets re-written after the last code change (the
+  deerstalker and the cowboy, 28 sheets): 0 px.
