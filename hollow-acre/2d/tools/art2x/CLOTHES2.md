@@ -585,6 +585,44 @@ fork; night-pale passes with the lowest point left out); smoke off and on, test_
 
 **Lessons**: moved to LESSONS.md (People, the P1g batch 2 rows).
 
+## Batch 2 round 2: the ten everyday tops (Dec 12; judge/pl2_p1g_tops_r2/, local; not installed)
+
+The shirt's lesson from the start (quiet interiors; marks only where they name the garment; one or two folds). `TOPS10` in clothes2.py,
+one GARMENTS entry each, worn with the default trousers (LOOKS). Common helpers:
+- `quiet_top`: `quiet_front_folds` (style2x's tee_folds swapped for the two armpit pulls alone, each ridge one step up: the tee kind's
+  chest line and hem creases gone), the hem band (or `rib_band`), `side_hem` (side on: the hem creases undone, one fold down the back
+  from the shoulder blade, the lit roll over the deep hem line), `hem_edge`; `quiet_bust` facing S; `skin_seams(cloth=QUIET_CLOTH)`.
+- `collar_points` (the shirt's, scaled, or rounded), `nape_band`, `side_collar`, `col_stamp` (a placket or button only where 2+ px
+  of it show), `stud`/`stud_mask` (a metal snap or button, `c2_met`: the metal slot's light step held, whole or not at all),
+  `sleeves_to`, `cuff_band` and `rib_cuffs` (off the sleeve's edge: a cuff's outline pixel of its own material alone among the sleeve's
+  melted into the cuff, the arm check).
+- The pieces: tee (crew rib, short sleeves); long tee (long sleeves, narrow cuffs, the elbows at the mid step); sweater (3-row knit rib
+  at the hem, rib cuffs, a two-row crew rib); turtleneck (`neck_roll`, a tube up the neck to under the jaw, the roll's edge a line);
+  tank (the crop kind tucked at the waist, straps, armholes cut to above the bust's side; from behind the back up to the nape); polo
+  (soft collar points, a short placket with two buttons, the throat's small V); raglan (a ringer: the 3/4 sleeves in top2 carried up to
+  the neckline on the armpit-to-neck diagonal, its cuffs and the crew rib in the body's colour); blouse (a rounded flat collar in top2,
+  two soft gathers, cuffs); western (the shirt's collar and placket, a top2 yoke with a point over each side of the chest and one at the
+  back, three metal snaps); uniform (a top2 standing band collar and belt, a brass buckle and three buttons, top2 cuffs, the hem over the
+  hips).
+- First picks (`DEF`, each by `nightpick` on the night plate): tee moss `#3e5230` (0.097), long tee white `#f4f0e8` (0.101), sweater
+  oatmeal `#ece6da` (0.084), turtleneck khaki `#6a5a3a` (0.087), tank near-black `#222226` (0.094), polo dark teal `#24484a` (0.113),
+  raglan `#24242a` with white sleeves `#f4f0e8` (0.089), blouse mauve `#7a4a5a` with a white collar (0.093), western rust `#8a4a2a` with
+  a dark brown yoke `#3a2a20` and brass snaps (0.091), uniform olive `#5a6440` with `#2a2018` and brass (0.133). Long-sleeved crew necks
+  fail every mid value twice (from behind the reference is the shaded nape; at the axe wind-up from behind the raised sleeves meet the
+  hair), so the long tee and the sweater are light; no colour gets a white panel 0.08 from lit skin by moonlight (0.078 at most), so the
+  raglan is a ringer (its cuffs and the crew rib in the body's colour: the white never borders the skin). At install, src/clothes2.js
+  gives these as each item's `def` (flag on only).
+- Fixes the checks forced, kept for the rollout: side on a fold across the chest (hers level along the bust's shaded side, one row,
+  6 px: a diagonal 1 px line broke into clusters the renderer's cluster rule melted, and on the lit side a white's light and base steps
+  share one value at night) so a pale dye shows a fold (ruling 2); `sliver_fix` (a collar or yoke pixel boxed in by outlines where an
+  arm crosses takes its ramp's outline step: the speckle check); the uniform's belt held at its base step (`c2_belt`, its top row
+  `c2_beltl`: shaded with the torso it moved 1 px on the breath); the tank's bared shoulder its own part over the torso (`tank_skin`,
+  outlined against the cloth only: seated from behind in the arms' shadow the cloth's deep seam sat on the shaded skin's value at night
+  in white).
+- Lean folder judge/pl2_p1g_tops_r2/ (2.7 MB): brief.txt, check.txt (192 PASS, 0 FAIL), strip_1x.png, old_new_2x.png, piece_<top>.png
+  and _3x, pale_whites_night.png. Built by the scratchpad's `tops_r2_judge.py` and `tops_report.py` (report in two halves).
+  Not installed: the tops wait for the critic's round.
+
 ## Next: batch 2, everyday tops (planned)
 
 - **Where things stand.** Shoes round 1 is waiting for the judgement, and the coordinator was asked whether to install it before
