@@ -319,6 +319,11 @@ against the 200 line, 7.5% under; the critic judges its night read from behind b
    Today a top or an outer is already composed over a tall boot (the boot goes right after the bottom); the tag keeps that true if a
    one-piece is worn with a bottom, and `tallOrder` must test the one-piece as it tests the bottom.
 5. **Hats**: today's 9 and the 20 art hats, each under the hat rule (`crown_yield`, `overhead`), the cowboy's brim as the model.
+   **HANDED OFF (the coordinator, Dec 12)**: a separate hair-and-hats artist owns batch 5, all 29 hats including the parked cowboy
+   hat, in tools/art2x/hats2.py and src/hats2.js, with notes in HATS2.md. That code imports from clothes2.py and does not edit it, so
+   keep what it imports stable (the hat rule's checks `overhead`, `crown_yield`, `hat_checks`, `meet_front`; the hat machinery
+   `HATS`, `hat_task`, `hat_sprite`, `hat_paste`; the material helpers `setup`, `MATS`, `keys_of`, `slot_step`, `remat`, `part`).
+   The clothes worker keeps clothes2.py, src/clothes2.js and this file, and batches 3, 4, 6, 7 and 8; never draw hats here.
 6. **Glasses and accessories**: today's 4 glasses and the 8 art glasses; the 8 accessories (bandana, bow, choker, earrings,
    flower, headband, necklace, scarf done), the 8 wardrobe_acc pieces (hoops, flower crown, antlers, plague mask, porcelain,
    cloth mask, satchel, backpack), and the gloves and cuff recolours.
@@ -892,6 +897,40 @@ is dropped (its code, DEF and LOOKS entries removed); the installed mini cuts by
   turned skin under a sock layer), the layer must carry every one of its pixels, even those equal to the base's.
 - [P1g b3, skirts over boots] Tested against a whole boot, a "one row over the boot" rule ran the hem down the boot's side: test against
   its top row only. A skirt over a boot must carry no bared skin: cover the base's shorts with cloth instead.
+
+## Batch 3 round 2's result: four pieces installed behind ?hd=1 (Dec 12)
+
+**The critic: batch 5.5**, modesty clean (36,288 frames), the long skirt drapes cleanly over boots and shins. APPROVED: pleated 6, knee
+skirt 6, crew sock 6, knee sock 6. NOT approved: long skirt 5.5, ankle sock 5.5 (round 3 below).
+
+**The lock polish** (tests only; judge/pl2_p1g_install_bottoms/lock_3x.png sets round 2 over the lock):
+- *Pleated, side on* (four evenly spaced parallel lit lines read as pinstripes): the pleats fan from the waist (`PLEAT_FAN` 0.7: their
+  tops drawn in toward the middle) and each fold beside its lit edge is the deep step held (`c2_botd`, new: the bottom's deep step, CAP
+  and FLOOR 1, MINCL 1). Front and back unchanged (0 px).
+- *Knee skirt* (one tone plus a side shade, STANDARD 10b): two held folds from the hips down to the flare (`flare_folds`, `KNEE_FOLDS`
+  front and back, `KNEE_FOLDS_SIDE` side on, one either side of the hanging arm): a lit ridge in the light step held (`c2_botl`) with its
+  crease right of it in the deep step held. The flare gathered in the last rows (a bell): front on the polygon now runs fitted over the
+  hips to the torso's foot (`KNEE_HIP`, under the hands) and then one straight line out to the hem, so what shows under the hands is
+  one slope.
+- *Knee and long skirts, walk S2 and run S* (a pointed corner at the hem's lower left, a torn flap): `hem_round`: from each leg's column
+  at the hem outward the hem's lowest row stays level or rises (a stride's slanted hem keeps its lowest point over the forward leg), and
+  a corner it cut is rounded (its outer column a row shorter). The legs' hem columns come from `skirt_shape_front` (`F._hem_tx`).
+- *Knee sock* (at 1x a knee sock and a shoe read as a boot): one straight lit row across the sock just over the plain shoe's top
+  (`over_shoe`: the row over the median of the shoe's top under the leg, from its cached layer; where the shoe stands higher, its tongue
+  covers the row; following each column's top it broke into a two-row staircase), the sock's highlight held (`c2_sockk`; the light step
+  sat among the sock's own lit pixels and did not show). Knee socks only (`SOCK_ANKLE`): the approved crew sock cuts byte-identically.
+
+**Installed**: `write_layers(['skirt', 'pleated', 'socks_crew', 'socks_knee'])` into spr/hd (56 sheets `pl2_bottom_skirt*`,
+`pl2_bottom_pleated*`, `pl2_socks_crew*`, `pl2_socks_knee*`, plus their packs); the staged sheets equal a live cut (0 px); index.json is
+HEAD's plus only those 56 entries (`idxmerge.py`; the hair worker's beard entries in the working index left out). src/clothes2.js:
+`BOTTOM_DEF` skirt `#2e2228`, pleated `#2a2030`; `SOCK_DEF` crew and knee `#1e2434`, set on the wardrobe's own sock items (`WD.cats.socks`,
+wardrobe378.js: they are not art items), flag on only. test_pl2's sock check now takes the knee sock's sheet out while it measures "no
+sheet" (it assumed none was installed). Checks: judge/pl2_p1g_install_bottoms/check.txt 90 PASS 0 FAIL (no-underwear every top over every
+bottom 31,104 frames a body; boot-under and boot-gap under both tall boots; night knee 0.088, pleated 0.089, socks 0.086 / 0.146); smoke
+off and on `state [32,true,true] ERR []`; test_hd ALL PASS; test_pl2 ALL PASS (43); hd_index 0 errors. In game (`?hd=1`, the bottom dyed
+apart, scratchpad `b6/votes2.py`): the knee skirt over wellies reads 3671 to 0 as the skirt over the boot; knee and crew socks draw as
+their own layers under the shoes and the items carry the navy def. The judged round 2 caches of all six pieces are in
+judge/_c2run/cache_bottoms_r2j.
 
 ## Batch 4 (next: one-pieces and outers), the state at handover (Dec 12)
 

@@ -193,8 +193,8 @@ const SWING=`async function swing(clip,dur,pre){for(let i=0;i<40;i++){while(P.an
     // the socks as their own v2 layers (batch 3): without a sock sheet nothing changes; with one (a stand-in entry here) the v2 compose
     // draws a sock layer under the shoes, and the base keeps its knee band as skin while the sock layer maps it to the socks' colour
     r=JSON.parse(await Fc.ev(`(()=>{const w=JSON.parse(JSON.stringify(S.look.w));w.it.bottom='shortshorts';w.it.shoes='shoes';w.it.socks='knee';
-      const out={none:c2SockOf(w),ord0:c2V2Order(w)};const d=pl2D(),bd=pl2Body(w),n='pl2_socks_knee_'+bd,had=d.sheets[n];
-      try{d.sheets[n]={group:'move',clips:[],stand:1};out.name=c2SockOf(w);out.ord=c2V2Order(w);out.list=pl2Layers(w).map(x=>x.id);
+      const out={};const d=pl2D(),bd=pl2Body(w),n='pl2_socks_knee_'+bd,had=d.sheets[n];out.real=!!had;
+      try{delete d.sheets[n];PL2.grp.clear();out.none=c2SockOf(w);out.ord0=c2V2Order(w);d.sheets[n]={group:'move',clips:[],stand:1};out.name=c2SockOf(w);out.ord=c2V2Order(w);out.list=pl2Layers(w).map(x=>x.id);
         const key=[...wdKeys2(WD_BASE.knee,'skin')][3][0];out.base=c2V2Map(w,{kind:'base',e:wdItem('base','base')}).M.get(key);out.sock=c2V2Map(w,{kind:'socks',e:wdGet(w,'socks')}).M.get(key);}
       finally{if(had)d.sheets[n]=had;else delete d.sheets[n];PL2.grp.clear();}return JSON.stringify(out);})()`));
     ok('socks: no layer without a v2 sock sheet; with one, a sock layer under the shoes, the base\'s knee band skin and the sock\'s the sock colour',
