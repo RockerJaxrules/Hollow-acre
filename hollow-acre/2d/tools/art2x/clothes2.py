@@ -43,7 +43,7 @@ MATS = {'c2_shoe': 'shoes', 'c2_shoe2': 'shoes2', 'c2_shoeg': 'shoes', 'c2_shoel
         'c2_hat2': 'hat2', 'c2_top2': 'top2', 'c2_topd': 'top_phase0', 'c2_top2d': 'top2', 'c2_shoed': 'shoes',
         'c2_topm': 'top_phase0', 'c2_topp': 'top_phase0', 'c2_topl': 'top_phase0', 'c2_topf': 'top_phase0', 'c2_met': 'metal',
         'c2_belt': 'top2', 'c2_beltl': 'top2', 'c2_rsl': 'top2', 'c2_topb': 'top_phase0', 'c2_rib': 'top_phase0', 'c2_seam2': 'top2', 'c2_pearl': 'metal', 'c2_yokel': 'top2',
-        'c2_patch': 'bottom2', 'c2_patchl': 'bottom2'}
+        'c2_patch': 'bottom2', 'c2_patchl': 'bottom2', 'c2_botg': 'pants', 'c2_botl': 'pants'}
 SKIN_SLOTS = ('skin', 'hand', 'wrist', 'knee', 'shin', 'ankle')
 _SET = []
 def setup():
@@ -95,6 +95,11 @@ def setup():
     # (batch 3, the work trousers' lock polish) the knee patch filled in the second colour at its base step, its top edge lit, each held
     CAP['c2_patch'] = 3; X2.FLOOR['c2_patch'] = 3
     CAP['c2_patchl'] = 4; X2.FLOOR['c2_patchl'] = 4; X2.MINCL['c2_patchl'] = 2
+    # (batch 3 round 2, the skirts: the coordinator, "carry form with HELD lines in the highlight step" on the dark night-safe base, as
+    # the riding boot's shin line and the welly's sheen) a skirt's lit lines: c2_botg the bottom's highlight held (a pleat's lit edge,
+    # the hem's lit edge, the lit side's rim), c2_botl its light step held (the lit side plane beside the rim). One pixel a row, so
+    # 8-connected only: never melted (MINCL 1); a piece a part in front cuts under 3 px is dropped where it is drawn (skirt_lines)
+    for m_, st_ in (('c2_botg', 5), ('c2_botl', 4)): CAP[m_] = st_; X2.FLOOR[m_] = st_; X2.MINCL[m_] = 1
     S.OUTLINE_COLS.update(X2.hx(RAMPS[m][0]) for m in MATS)
     S.BODY_OCC = tuple(S.BODY_OCC) + ('skirt', 'hood', 'scarf_wrap', 'scarf_knot', 'scarf_front', 'scarf_back', 'scarf_end', 'scarf_over', 'boot', 'shirt_collar', 'trouser_hem', 'neck_roll', 'tank_skin', 'trouser_patch')   # (this process:
     # the arm check counts what lies on the body as body, as the torso)
@@ -447,45 +452,142 @@ def skirt_shape_front(F, cfg=None):
             # little over it
             fr = float(np.clip(reach / THIGH_LEN, 0.0, 1.0))
             tx, ty = h0[0] + (k0[0] - h0[0]) * fr, h0[1] + (k0[1] - h0[1]) * fr + (1.0 - min(1.0, L / THIGH_LEN)) * KNEE_FALL
+            ty += max(0.0, reach - THIGH_LEN)   # (round 2: a length past the thigh hangs straight down from the knee, the cloth's weight)
         xo = (tx + sg * (S.DIM[b]['thigh'] + cfg['flare']))   # (a hair past the thigh: a club or a can hangs just past it)
+        if cfg['kind'] != 'mini' and cfg.get('hem_out') is not None:
+            # (round 2, the batch note: an OUTLINE of its own) the hem stands `hem_out` px past the hips' half-width at the least: the knee
+            # skirt's A-line front on (narrow at the waist, wider at the hem), the pleated skirt's straight box fall from the hips
+            xo = sg * max(sg * xo, sg * (lx + sg * (hw + cfg['hem_out'])))
         (pts_l if sg < 0 else pts_r).append((xo, ty + 0.4))
     ytop = wy - 0.4
     pts = [(lx - hw + 1.6, ytop), (lx + hw - 1.6, ytop), pts_r[0], (lx, min(pts_l[0][1], pts_r[0][1]) + 0.6), pts_l[0]]
     m = poly_mask(pts) | (tor & (PY >= wy))
     return m, (pts_l[0], pts_r[0])
 
-def skirt_front(F, cfg=None):
+def row_line(p0, p1):
+    """a 1 px line from p0 down to p1, one pixel a row (so 8-connected and unbroken whatever its slant)"""
+    out = np.zeros((H, W), bool); y0, y1 = int(round(p0[1])), int(round(p1[1]))
+    for y in range(min(y0, y1), max(y0, y1) + 1):
+        t = 0.0 if y1 == y0 else (y - y0) / float(y1 - y0); x = int(round(p0[0] + (p1[0] - p0[0]) * t))
+        if 0 <= y < H and 0 <= x < W: out[y, x] = True
+    return out
+
+def front_of(F, z):
+    """what the parts drawn over depth z cover (an arm, a hand, a tool in front)"""
+    m = np.zeros((H, W), bool)
+    for q in F.parts:
+        if q.z > z: m |= q.mask
+    return m
+
+def keep_shown(m, front, minpx=3):
+    """m less the pieces that show under `minpx` px past what lies in front (a line cut by a hand leaves no 1-2 px stub to flicker)"""
+    lab, n = ndi.label(m & ~front, structure=np.ones((3, 3), bool)); out = m.copy()
+    for k in range(1, n + 1):
+        if (lab == k).sum() < minpx: out &= ~(lab == k)
+    return out
+
+def flare_slope(m, core):
+    """a hem flares at most 1 px a row past the row above (outside the thighs' own cut): a stride's foreshortened thigh lifts one hem
+    corner, and the polygon's acute corner stood out as a 1-2 row spike"""
+    out = m.copy(); pl = pr = None
+    for y in range(H):
+        xs = np.nonzero(out[y])[0]
+        if not len(xs): pl = pr = None; continue
+        if pl is not None:
+            cut = np.zeros(W, bool); cut[:max(0, pl - 1)] = True; cut[pr + 2:] = True
+            out[y] &= ~(cut & ~core[y]); xs = np.nonzero(out[y])[0]
+            if not len(xs): pl = pr = None; continue
+        pl, pr = xs.min(), xs.max()
+    return out
+
+def boot_hem(F, m):
+    """(batch 3 round 2) a skirt drawn over tall boots closes a 1-row sliver of leg between its hem and a boot's top (a garter, the
+    boot-gap rule): where a tall boot's top (its cached layer, as the game draws it) lies two rows under the hem with one row of leg
+    between, the hem drops a row in that column and meets it. Each tall boot in turn, until none leaves such a row"""
+    c, i = F.frame; legs = parts_mask(F, lambda n: n.startswith('leg')); tops = []
+    for k in TALL_BOOTS:
+        if not os.path.exists(pkl('g', k, F.body)): continue
+        L = layer_of(k, F.body, c, F.fac, i); bm = np.zeros((H, W), bool); bm[:FH] = (L[..., 3] > 0) & ~in_set(L, keys_of(*SKIN_SLOTS))
+        tops.append(bm & ~shift(bm, 0, 1))   # (its TOP only: tested against the whole boot the hem ran on down a boot's side)
+    for _ in range(4):
+        gap = np.zeros((H, W), bool)
+        for bm in tops: gap |= ~m & legs & shift(m, 0, 1) & shift(bm, 0, -1)
+        if not gap.any(): break
+        m = m | gap
+    return m
+
+def cone_plane(m, y0, y1, a=0.14, b=0.36):
+    """the lit plane of a flared skirt seen as a cone lit from the top left (the light's side, the left on the screen in every facing):
+    per row, the band from a to b of the row's width from its left edge, so it widens with the flare (round 2: a rim along the left
+    outline was hidden behind the hanging hand)"""
+    out = np.zeros_like(m)
+    for y in range(max(0, int(math.ceil(y0))), min(H, int(y1) + 1)):
+        xs = np.nonzero(m[y])[0]
+        if len(xs) < 6: continue
+        x0, w = xs.min(), xs.max() - xs.min()
+        out[y, int(round(x0 + a * w)):int(round(x0 + b * w)) + 1] = True
+    return out & m
+
+def skirt_front2(F, cfg, cover=None):
+    """(batch 3 round 2) the knee skirt and the pleated skirt, front and back: the dark night-safe cloth, its form carried by HELD lines
+    in the highlight step (the coordinator; LESSONS shoes r3: on a dark cloth the light step does not show).
+      knee: an A-line (narrow at the waist, the hem `hem_out` px past the hips), one lit hem edge and a lit side plane (the light's
+            side: a highlight rim inside the outline and a light-step plane beside it, hips to hem);
+      pleated: a straight box fall from the hips, a little shorter; four knife pleats, each one unbroken 1 px lit edge (the highlight,
+            held) from under the waistband to the hem beside its dark fold, each notching the hem `notch` rows deep"""
+    cx, cdy, lx, dy = _front_geo(F); wy = WAIST + dy
+    m, (hl, hr) = skirt_shape_front(F, cfg)
+    # what the hem's stand-off adds past the thighs' own cut yields to a tool, grown 3 px (the strike's weapon hangs at the hip from
+    # behind: the A-line's flare kissed it; grown 2, the tool's doubled outline left a 1 px gap), as the drape does side on
+    core, _ = skirt_shape_front(F, dict(cfg, hem_out=None)); tm = tool_mask(F)
+    if tm.any(): m &= ~(m & ~core & ndi.binary_dilation(tm, structure=np.ones((3, 3), bool), iterations=3))
+    m = flare_slope(m, core)
+    if cover is not None: m |= cover   # (OVER_BOOTS: the cloth over everything the base's shorts drew, so the layer bares no skin)
+    pat = np.zeros((H, W), int)
+    pat[m & (PY >= wy) & (PY < wy + 1.8)] = -1   # the waistband
+    ys = np.nonzero(m.any(1))[0]; ybot = int(ys.max())
+    lines = []
+    if cfg['kind'] == 'pleated':
+        hw = (13.0 if F.body == 'f' else 12.6) - 1.6
+        for k in range(1, 5):
+            f = k / 5.0; xt = lx - hw + 2 * hw * f; xb = hl[0] + (hr[0] - hl[0]) * f
+            col = np.nonzero(m[:, int(round(xb))])[0]; yb = int(col.max()) if len(col) else ybot
+            fold = row_line((xt, wy + 2.2), (xb, yb)) & m
+            lit = shift(fold, -1, 0) & m & ~fold
+            pat[fold] = -1; lines.append(lit)
+            # the notch: the fold's foot cut `notch` rows up from the hem, so the hem reads pleated at 1x
+            xs_ = np.nonzero(fold[yb])[0] if fold[yb].any() else [int(round(xb))]
+            for x in xs_:   # (never through the cloth that covers the base's shorts)
+                c_ = np.nonzero(m[:, x])[0]
+                if len(c_): m[max(c_.max() - cfg['notch'] + 1, 0):c_.max() + 1, x] &= (cover[max(c_.max() - cfg['notch'] + 1, 0):c_.max() + 1, x] if cover is not None else False)
+    m = boot_hem(F, m)
+    hem = ndi.binary_erosion(m, iterations=1)
+    pat[m & ~hem & (PY > wy + 4)] = 0   # (the silhouette's own outline there)
+    dn1 = np.zeros_like(m); dn1[:-1] = m[1:]; dn2 = np.zeros_like(m); dn2[:-2] = m[2:]
+    hemrow = m & dn1 & ~dn2 & (PY > wy + 5.0)
+    rules = []
+    fr = front_of(F, 41)
+    if cfg['kind'] == 'knee':
+        plane = cone_plane(m, wy + 2.4, ybot - 2) & ~hemrow
+        rules += [(keep_shown(hemrow, fr), 'c2_botg'), (keep_shown(plane, fr), 'c2_botl')]
+    else:
+        pat[hemrow] = 1
+        rules += [(keep_shown(np.any(lines, axis=0) & ~hemrow, fr), 'c2_botg')]
+    hem_shadow(F, m, thigh_only=True)
+    p = F.add('skirt', m, 'c2_bot', n_ell(lx - 4.0, wy + 4.0, 16, 14, 0.8), 41, contour=2, pattern=pat)
+    remat(p, rules)
+
+def skirt_front(F, cfg=None, cover=None):
     cfg = skirt_cfg(cfg); back = F.fac == 'N'; cx, cdy, lx, dy = _front_geo(F)
+    if cfg['kind'] != 'mini': return skirt_front2(F, cfg, cover)
     m, (hl, hr) = skirt_shape_front(F, cfg)
     wy = WAIST + dy
     pat = np.zeros((H, W), int)
     pat[m & (PY >= wy) & (PY < wy + 1.8)] = -1   # the waistband
     hy = min(hl[1], hr[1]) - 1.0
-    if cfg['kind'] == 'pleated':
-        # (batch 3) the pleats: four knife pleats from under the waistband to the hem, each its inner fold a step down with its lit
-        # edge beside it on the light's side, fanning with the hem (the top on the hips, the foot between the thighs' hem points);
-        # at the hem each fold notches the edge a row up, so the hem reads pleated at 1x
-        hw = (13.0 if F.body == 'f' else 12.6) - 1.6
-        for k in range(1, 5):
-            f = k / 5.0; xt = lx - hw + 2 * hw * f; xb = hl[0] + (hr[0] - hl[0]) * f
-            fold = cap_mask((xt, wy + 2.2), (xb, hy + 0.6), 0.5) & m
-            pat[fold] = -1; pat[shift(fold, -1, 0) & m & ~fold & (PY > wy + 2.0)] = 1
-            ys = np.nonzero(fold.any(1))[0]
-            if len(ys):
-                yb = ys.max(); xs = np.nonzero(fold[yb])[0]
-                for x in xs:
-                    col = np.nonzero(m[:, x])[0]
-                    if len(col) and col.max() <= yb + 2: m[col.max(), x] = False   # (the notch: the hem's last row at the fold)
-    elif cfg.get('folds2'):
-        # (batch 3, the critic's 1x note on the mini: "a slight flare or 2-3 clear folds") three folds fanning from the hips to the hem,
-        # each a dark line with its lit ridge beside it on the light's side, so each reads at 1x as a fold, not a smudge
-        for x0, x1 in ((lx - 4.2, hl[0] + 3.4), (lx + 0.4, (hl[0] + hr[0]) / 2.0 + 0.4), (lx + 4.2, hr[0] - 3.0)):
-            fold = cap_mask((x0, wy + 2.4), (x1, hy), 0.5) & m
-            pat[fold] = -1; pat[shift(fold, -1, 0) & m & ~fold & (PY > wy + 2.0)] = 1
-    else:
-        # folds from the hips to the hem: two shaded, one lit, fanning out
-        for x0, x1, v in ((lx - 4.0, hl[0] + 4.4, -1), (lx + 3.2, hr[0] - 3.6, -1), (lx - 8.0, hl[0] + 1.6, 1)):
-            pat[cap_mask((x0, wy + 2.6), (x1, hy), 0.5) & m] += v
+    # folds from the hips to the hem: two shaded, one lit, fanning out
+    for x0, x1, v in ((lx - 4.0, hl[0] + 4.4, -1), (lx + 3.2, hr[0] - 3.6, -1), (lx - 8.0, hl[0] + 1.6, 1)):
+        pat[cap_mask((x0, wy + 2.6), (x1, hy), 0.5) & m] += v
     hem = ndi.binary_erosion(m, iterations=1)
     pat[m & ~hem & (PY > wy + 4)] = 0   # (the silhouette's own outline there)
     lit_hem(m, pat, PY > wy + 5.0); hem_shadow(F, m)
@@ -494,7 +596,7 @@ def skirt_front(F, cfg=None):
 def nmix_dome(m, x, y):
     return S.nmix((0.6, n_ell(x, y, 16, 14, 0.8)), (0.4, n_dome(m, R=5, f=0.6)))
 
-def skirt_side(F, cfg=None):
+def skirt_side(F, cfg=None, cover=None):
     """side on: the skirt's waist on the torso, its hem pushed by each thigh: the hull of the hips and both thighs down to the
     hem's length, flared"""
     cfg = skirt_cfg(cfg); b = F.body; J = F.rig['J']; dy = F.dy
@@ -521,23 +623,51 @@ def skirt_side(F, cfg=None):
     m &= ~(F.PYl < WAIST + dy - 0.4) if not (F.hinge or F.hb) else ~(poly_mask(F.PT([(30, 40), (70, 40), (70, WAIST - 0.4), (30, WAIST - 0.4)])))
     m |= tor.mask & (F.PYl >= WAIST + dy)
     m = skirt_drape(F, m, cfg)
+    if cover is not None: m |= cover   # (OVER_BOOTS: as front on)
     pat = np.zeros((H, W), int)
     band = poly_mask(F.PT([(30, WAIST - 0.4), (70, WAIST - 0.4), (70, WAIST + 1.6), (30, WAIST + 1.6)]))
     pat[m & band] = -1
     # two folds fanning from the hips to the hem over the near thigh, the front one lit: the cloth hangs as one piece across both
     # legs (without them, side on it read as shorts)
     J_ = F.rig['J']; hn = J_['hip_n']; hs = (F.X(hn[0]), hn[1])
-    folds = ((-3.2, -1), (-0.8, -1), (1.6, -1)) if cfg['kind'] == 'pleated' else ((-2.4, -1), (1.6, -1)) if cfg.get('folds2') else ((-2.4, 1), (1.6, -1))
-    for k_, (ux, v) in enumerate(folds):
-        top = F.T(48.0 + ux * 0.6, WAIST + 2.4); e_ = hems[0]
-        ln = cap_mask(top, (e_[0] + (ux if not F.mir else -ux), e_[1] - 0.6), 0.5) & m & ~band
-        pat[ln] += v
-        if cfg['kind'] == 'pleated' or cfg.get('folds2'): pat[shift(ln, -1 if not F.mir else 1, 0) & m & ~ln & ~band] += 1   # (each fold's lit edge)
+    lines = []
+    if cfg['kind'] == 'pleated':
+        # (round 2) four knife pleats spread across the skirt's width (the hanging arm hides the middle side on: round 1's three over the
+        # near thigh hardly showed), each one unbroken 1 px lit edge (the highlight, held) on the light's side of its dark fold
+        yt = int(round(F.T(48.0, WAIST + 2.6)[1])); ys_ = np.nonzero(m.any(1))[0]; yq = int(ys_.max()) - 2
+        xt_ = np.nonzero(m[yt] & ~band[yt])[0]; xq_ = np.nonzero(m[yq])[0]
+        for f in ((0.14, 0.38, 0.62, 0.86) if len(xt_) and len(xq_) else ()):
+            top = (xt_.min() + f * (xt_.max() - xt_.min()), yt); xb = xq_.min() + f * (xq_.max() - xq_.min())
+            col = np.nonzero(m[:, int(round(xb))])[0]
+            yb = int(col.max()) if len(col) else yq
+            fold = row_line(top, (xb, yb)) & m & ~band
+            pat[fold] -= 1; lines.append(shift(fold, -1, 0) & m & ~fold & ~band)
+            # (no notch side on: four 2-row notches across the narrow side view read as a fringe, and a 1-row notch bared a single
+            # pixel of the far leg, a speck; the lit lines carry the pleats there)
+    else:
+        for k_, (ux, v) in enumerate(((-2.4, 1), (1.6, -1))):
+            top = F.T(48.0 + ux * 0.6, WAIST + 2.4); e_ = hems[0]
+            ln = cap_mask(top, (e_[0] + (ux if not F.mir else -ux), e_[1] - 0.6), 0.5) & m & ~band
+            pat[ln] += v
+    if cfg['kind'] != 'mini': m = boot_hem(F, m)
     c = F.T(47.0, WAIST + 4.0)
     # (lit as one volume riding the hips, so its waist keeps its shading whatever the legs do; the hem's own edge a step darker)
     pat[m & ~ndi.binary_erosion(m, iterations=1) & (F.PYl > WAIST + F.dy + 5.0)] -= 1
-    lit_hem(m, pat, F.PYl > WAIST + F.dy + 5.0); hem_shadow(F, m)
-    F.add('skirt', m, 'c2_bot', n_ell(c[0] - (2.0 if not F.mir else -2.0), c[1], 10, 12, 0.8), 41, contour=2, pattern=pat)
+    rules = []
+    if cfg['kind'] == 'mini':
+        lit_hem(m, pat, F.PYl > WAIST + F.dy + 5.0)
+    else:   # (round 2) the lit lines held: the knee skirt's hem edge and its lit side (rim and plane), the pleats' edges
+        dn1 = np.zeros_like(m); dn1[:-1] = m[1:]; dn2 = np.zeros_like(m); dn2[:-2] = m[2:]
+        hemrow = m & dn1 & ~dn2 & (F.PYl > WAIST + F.dy + 5.0); fr = front_of(F, 41)
+        if cfg['kind'] == 'knee':
+            ys = np.nonzero(m.any(1))[0]
+            plane = cone_plane(m & ~band, WAIST + F.dy + 2.4, int(ys.max()) - 2) & ~hemrow
+            rules += [(keep_shown(hemrow, fr), 'c2_botg'), (keep_shown(plane, fr), 'c2_botl')]
+        else:
+            pat[hemrow] = 1; rules += [(keep_shown(np.any(lines, axis=0) & ~hemrow, fr), 'c2_botg')]
+    hem_shadow(F, m, thigh_only=cfg['kind'] != 'mini')
+    p = F.add('skirt', m, 'c2_bot', n_ell(c[0] - (2.0 if not F.mir else -2.0), c[1], 10, 12, 0.8), 41, contour=2, pattern=pat)
+    if rules: remat(p, rules)
 
 SKIRT_DROP = 2.0   # px the back hem stands off the body at the hem, side on: the cloth hangs straight down from the seat
 SKIRT_FLARE_FRONT = 1.0   # and the front, past the front thigh
@@ -570,14 +700,21 @@ def skirt_drape(F, m, cfg=None):
         if p.name in S.TOOL_PARTS: out &= ~(ndi.binary_dilation(p.mask, iterations=1) & ~m)
     return out
 
-def hem_shadow(F, m):
-    """the skin just under the hem a step darker, the skirt's own shadow on the thighs: it stands off the legs"""
+def hem_shadow(F, m, thigh_only=False):
+    """the skin just under the hem a step darker, the skirt's own shadow on the thighs: it stands off the legs. thigh_only (the skirts
+    drawn over tall boots, OVER_BOOTS): on the thighs alone, so the skirt's layer carries no skin on a shin, where a boot's top lies"""
     dn = np.zeros_like(m); dn[1:] = m[:-1]; dn2 = np.zeros_like(m); dn2[2:] = m[:-2]
     sh = (dn | dn2) & ~m
+    thighs = None
+    if thigh_only:
+        thighs = np.zeros((H, W), bool)
+        for p, h0, k0, a0, w in legs_of(F):
+            t1, dx1, dy1 = seg_param(h0, k0); t2, dx2, dy2 = seg_param(k0, a0)
+            thighs |= p.mask & (np.hypot(dx1, dy1) < np.hypot(dx2, dy2)) & (t1 < 0.999)
     for p in F.parts:
         if p.name.startswith('leg'):
             if p.pattern is None: p.pattern = np.zeros((H, W), int)
-            p.pattern[sh & p.mask] = -1
+            p.pattern[sh & p.mask & (True if thighs is None else thighs)] = -1
 
 def lit_hem(m, pat, where):
     """one lit line along the hem, the row above its bottom outline, right across: the hanging arm doesn't split it in two"""
@@ -587,18 +724,26 @@ def lit_hem(m, pat, where):
 
 def skirt_dress(F, cfg=None):
     waist_fixed(F)
+    # (batch 3 round 2) a skirt drawn over tall boots (OVER_BOOTS: the knee, pleated and long skirts) covers with its cloth every pixel
+    # the base's shorts drew, so its layer needs no bared skin at all (seated from behind the shorts project down onto the shin's top,
+    # where a boot's top lies: that skin over the boot was why boots went over the bottoms); the rest is trimmed (skirt_trim)
+    cover = None
+    if skirt_cfg(cfg)['kind'] != 'mini':
+        cover = np.zeros((H, W), bool)
+        for p, h0, k0, a0, w in legs_of(F):
+            mm = p.mat(p.mask) if callable(p.mat) else np.where(p.mask, MAT_ID[p.mat], -1)
+            cover |= p.mask & (mm == MAT_ID['c2_bot'])
     for p, h0, k0, a0, w in legs_of(F):   # the legs skin to the hips
         remat(p, [(np.ones((H, W), bool), 's2_skin')]); p.pattern = None
-    (skirt_side if F.side else skirt_front)(F, cfg)
+    (skirt_side if F.side else skirt_front)(F, cfg, cover)
 
 # (batch 3) the knee skirt: an A-line to just over the knee, its flare standing off the knees front and back and a little side on, the
 # back hanging further off the seat; and the pleated skirt: a straighter fall a little shorter, four knife pleats that fan with the
 # stride and notch the hem. Both are the mini's machinery with their own cut (the modesty, the drape and the yield to tools as the mini's)
 THIGH_LEN = 9.4   # the thigh's true length (STANDARD 8: the legs 9.4 and 9.0 at 2x)
 KNEE_FALL = 2.0   # px the cloth falls past a knee turned fully toward the camera
-KNEE_SKIRT = dict(len=12.6, flare=2.2, flare_side=0.8, drop=2.6, flare_front=1.6, kind='knee')
-MINI2 = dict(flare=SKIRT_FLARE + 0.4, folds2=True)   # (the mini's 1x note, for the critic; the installed mini stays as approved)
-PLEATED = dict(len=11.6, flare=1.2, flare_side=0.4, drop=1.8, flare_front=1.0, kind='pleated')
+KNEE_SKIRT = dict(len=16.4, flare=2.2, flare_side=1.4, drop=3.0, flare_front=2.0, kind='knee', hem_out=3.0)
+PLEATED = dict(len=12.0, flare=1.0, flare_side=0.8, drop=1.8, flare_front=1.0, kind='pleated', hem_out=1.4, notch=2)
 
 # ---- the scarf: a thick wrap round the neck, knotted on the wearer's left; one short tail hangs at the left collarbone, the
 # other thrown over the left shoulder down the back. The tails hang from their roots by their own weight (straight down the
@@ -1675,7 +1820,6 @@ GARMENTS = {
     # batch 3, the bottoms
     'skirt': dict(slot='bottom', label='Skirt', outfit=skirt_outfit, dress=lambda F: skirt_dress(F, KNEE_SKIRT), mats=('c2_bot',), keys=('pants',)),
     'pleated': dict(slot='bottom', label='Pleated skirt', outfit=skirt_outfit, dress=lambda F: skirt_dress(F, PLEATED), mats=('c2_bot',), keys=('pants',)),
-    'miniskirt2': dict(slot='bottom', label='Mini skirt (1x folds)', outfit=skirt_outfit, dress=lambda F: skirt_dress(F, MINI2), mats=('c2_bot',), keys=('pants',)),
     'worktrousers': dict(slot='bottom', label='Work trousers', outfit=trousers_outfit, dress=worktrousers_dress, mats=('c2_bot', 'c2_bot2'), keys=('pants', 'bottom2')),
     # batch 2, the ten everyday tops
     'tee': dict(slot='top', label='T-shirt', outfit=tee_outfit, dress=tee_dress, keys=('top_phase0',)),
@@ -2105,6 +2249,17 @@ def boot_trim(F, L):
     L = L.copy(); L[trim] = 0
     return L, trim
 
+def skirt_trim(F, A, L):
+    """(batch 3 round 2) a skirt drawn over tall boots (OVER_BOOTS) must not carry skin a boot's top can lie under. Its cloth covers
+    everything the base's shorts drew (skirt_dress), so it needs no bared skin: the skin it only re-shaded (the hem's shadow, a leg's
+    outline turned skin under the hem, the legs drawn without their patterns) is left to the base, as boot_trim does; no-underwear and
+    cloth-fit prove it. (layer, trimmed)"""
+    hide = in_set(A, {X2.hx(c) for c in RAMPS['undl2']} | {X2.hx(c) for c in RAMPS['undl']})   # (a pixel that hides the base's own
+    # shorts stays: style2x.bolden's doubled outline beside the leg, which extract paints)
+    trim = (L[..., 3] > 0) & in_set(L, keys_of(*SKIN_SLOTS)) & ~hide
+    L = L.copy(); L[trim] = 0
+    return L, trim
+
 def J_ank(F, w):
     a = F.rig['J']['ank_' + w]; return (F.X(a[0]) if F.side else a[0], a[1])
 
@@ -2423,6 +2578,7 @@ def garment_task(args):
             if gid in TOPS10: B = sliver_fix(B, GARMENTS[gid]['keys'])
             L = extract(A, B, keys); trim = None
             if gid in TALL_BOOTS: L, trim = boot_trim(F, L)
+            if gid in OVER_BOOTS: L, trim = skirt_trim(F, A, L)
             rec = dict(L=L[:FH].copy())
             rec['fit'] = fit_count(A[:FH], L[:FH], B[:FH], None if trim is None else trim[:FH])
             reg, key, org = rigid_region(gid, F, L); rec['rigid'] = (np.packbits(reg[:FH]), key, org)
@@ -2642,7 +2798,7 @@ DEF = {'hoodie': {'top_phase0': '#2e3a52', 'top2': '#d8ccb0'}, 'crop': {'top_pha
        # (the work trousers' lock polish) the knee patches a tan duck, #8a7a50, over the wardrobe's #3a3a28: on the dark pick a filled patch
        # read as a dark smudge (dirt, the critic's note), and its lit edge, the second colour's light step, sat under the olive leg's own
        # light step, so no edge showed
-       'skirt': {'pants': '#2e2228'}, 'pleated': {'pants': '#2a2030'}, 'worktrousers': {'pants': '#5a5a3a', 'bottom2': '#8a7a50'}, 'miniskirt2': {'pants': '#3e1c34'}}
+       'skirt': {'pants': '#2e2228'}, 'pleated': {'pants': '#2a2030'}, 'worktrousers': {'pants': '#5a5a3a', 'bottom2': '#8a7a50'}}
 # each piece's look: the pieces worn with it (the critic judges the piece; the rest is context)
 LOOKS = {'hoodie': {'f': ['shortshorts'], 'm': ['shortshorts']}, 'crop': {'f': ['miniskirt'], 'm': ['shortshorts']},
          'lowcut': {'f': ['miniskirt'], 'm': ['shortshorts']}, 'lowcut_cl': {'f': ['miniskirt'], 'm': ['shortshorts']},
@@ -2653,10 +2809,12 @@ LOOKS = {'hoodie': {'f': ['shortshorts'], 'm': ['shortshorts']}, 'crop': {'f': [
          'cowboy': {'f': ['crop', 'miniskirt'], 'm': ['hoodie', 'shortshorts']},
          'shirt': {'f': ['trousers'], 'm': ['trousers']}, 'trousers': {'f': ['shirt'], 'm': ['shirt']},
          **{k: {'f': ['trousers'], 'm': ['trousers']} for k in TOPS10},
-         **{k: {'f': ['shirt'], 'm': ['shirt']} for k in ('skirt', 'pleated', 'longskirt', 'worktrousers')},
-         'miniskirt2': {'f': ['crop'], 'm': ['lowcut']}}
+         **{k: {'f': ['shirt'], 'm': ['shirt']} for k in ('skirt', 'pleated', 'longskirt', 'worktrousers')}}
 WD_ORDER = {'base': 10, 'shoes': 20, 'bottom': 30, 'top': 40, 'hair': 65, 'neck': 70, 'hat': 80}   # wardrobe378.js WD_Z
 TALL_BOOTS = ('wellies', 'ridingboots')   # drawn over the bottoms, under the top (clothes2.js overBottom: v2's per-item order)
+OVER_BOOTS = ('skirt', 'pleated', 'longskirt')   # (batch 3 round 2) the skirts hang OVER tall boots: with one of them worn a tall boot keeps
+# its slot's place under the bottom (clothes2.js overBoots, at their install); the installed mini keeps today's order (its hem never
+# reaches a boot's top)
 LAYER_NAME = {'top': 'top', 'bottom': 'bottom', 'neck': 'acc', 'hat': 'hat', 'shoes': 'shoes'}
 
 def slot_of(gid): return (GARMENTS.get(gid) or HATS[gid])['slot']
@@ -2732,7 +2890,7 @@ def look_layers(pieces, body, c, fac, i, cols=True, hair=True):
     zs = []
     for g in pieces:
         z = WD_ORDER[slot_of(g)]
-        if g in TALL_BOOTS: z = WD_ORDER['bottom'] + 5
+        if g in TALL_BOOTS and not any(q in OVER_BOOTS for q in pieces): z = WD_ORDER['bottom'] + 5
         if slot_of(g) == 'neck' and fac == 'N': z = WD_ORDER['hair'] - 1
         zs.append((z, g))
     if hair: zs.append((WD_ORDER['hair'], '_hair'))
@@ -3323,6 +3481,17 @@ def report(gids=SAMPLE, hats=SAMPLE_HATS):
                              f'frame; round 1: the line along the hem at sit N)' + J(held))
                     L.append(f'NOTE boot-gap-fast {gid} {b}: {len(fast)} of the fast frames (under {HELD_MS} ms: the walk\'s and run\'s passing and flight frames, the reach) keep '
                              f'a 1-row line where a knee comes toward or away from the camera and the hem projects onto the boot\'s top' + J(fast, 6))
+            if gid in OVER_BOOTS:   # (batch 3 round 2) a skirt drawn over tall boots
+                tab_ = json.load(open(os.path.join(pl2x.HD, 'pl2.json')))
+                hold = lambda x: tab_['clips'][x.split()[1]]['ms'][int(x.split()[2][1:].rstrip(':'))] >= HELD_MS
+                bad, n = boot_under(gid, b); held = [x for x in bad if hold(x)]
+                L.append(f'{P(n > 0 and not held)} boot-under {gid} {b}: {n} frames (every clip and facing, each tall boot drawn under it): on the held frames '
+                         f'no skin of its layer on a boot\'s own pixels (a skirt is drawn over the boots; its cloth covers what the base\'s shorts drew)' + J(held)
+                         + (f'; NOTE fast frames: {len(bad) - len(held)}' + J([x for x in bad if not hold(x)], 3) if len(bad) > len(held) else ''))
+                for k in TALL_BOOTS:
+                    bad, n = boot_gap(k, b, bottoms=(gid,)); held = [x for x in bad if hold(x)]
+                    L.append(f'{P(n > 0 and not held)} boot-gap {gid} over {k} {b}: {n} frames: on the held frames no 1-row sliver of leg between the hem and the '
+                             f'boot\'s top (more than 2 px in a frame)' + J(held) + (f'; NOTE fast frames: {len(bad) - len(held)}' + J([x for x in bad if not hold(x)], 3) if len(bad) > len(held) else ''))
             if gid in FEATS:
                 bad, n = turned(gid, b)
                 L.append(f'{P(not bad)} turned {gid} {b}: {n} readings on every idle, walk and run frame (' + ', '.join(f'{f}: ' + ' '.join(f'{k} {v}' for k, v in RULES[f].items()) for f in FEATS[gid]) + ')' + J(bad))
@@ -3560,12 +3729,24 @@ def boot_gap(kind, b, bottoms=('shortshorts', 'shorts', 'miniskirt')):
         if not os.path.exists(pkl('g', g, b)): continue
         for c, fac, i in frames_all():
             A = base_of(b, c, fac, i)['A'][:FH]; Lb = layer_of(kind, b, c, fac, i); Lg = layer_of(g, b, c, fac, i)
-            over = kind in TALL_BOOTS   # (a tall boot is drawn over the bottom)
+            over = kind in TALL_BOOTS and g not in OVER_BOOTS   # (a tall boot is drawn over the bottom, but under a skirt)
             a = comp(A, Lg, Lb) if over else comp(A, Lb, Lg); n += 1
             boot = (Lb[..., 3] > 0) & ~in_set(Lb, skin) & (True if over else ~(Lg[..., 3] > 0))
             cloth = (Lg[..., 3] > 0) & ~in_set(Lg, skin) & (~(Lb[..., 3] > 0) if over else True)
             sl = in_set(a, skin) & shift(cloth, 0, 1) & shift(boot, 0, -1)
             if int(sl.sum()) > 2: bad.append(f'{g} {c} {fac}{i}: {int(sl.sum())} px')
+    return bad, n
+
+def boot_under(g, b):
+    """(batch 3 round 2) a skirt drawn over a tall boot (OVER_BOOTS) carries no skin onto the boot: [(frame, px)] where the skirt's layer
+    has a skin pixel on the boot's own pixels, every frame, each tall boot; and its count of frames"""
+    skin = keys_of(*SKIN_SLOTS); bad = []; n = 0
+    for kind in TALL_BOOTS:
+        if not os.path.exists(pkl('g', kind, b)): continue
+        for c, fac, i in frames_all():
+            Lb = layer_of(kind, b, c, fac, i); Lg = layer_of(g, b, c, fac, i); n += 1
+            k = int(((Lg[..., 3] > 0) & in_set(Lg, skin) & (Lb[..., 3] > 0) & ~in_set(Lb, skin)).sum())
+            if k: bad.append(f'{kind} {c} {fac}{i}: {k} px')
     return bad, n
 
 def with_cache(cdir, gids, fn):

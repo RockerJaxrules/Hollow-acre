@@ -313,6 +313,11 @@ against the 200 line, 7.5% under; the critic judges its night read from behind b
    skirt's 1x note is carried here: a slight flare or 2-3 clear folds.
 4. **One-pieces and outers**: dress, nightgown, robe, pinafore; jacket, cardigan, long coat, vest, open shirt, overalls, barn coat,
    puffer, trench, apron, peacoat, shawl, raincoat. The tool split lets their hems and tails stand past the body.
+   **Boots** (the coordinator, Dec 12): dresses, long coats and any one-piece or outer whose hem reaches the boot tops are tagged
+   `overBoots` too (src/clothes2.js; `OVER_BOOTS` in clothes2.py), and like the skirts their layers carry no bared skin a boot's top
+   can lie under (the cloth covers what the base's shorts drew; `skirt_trim`'s rule). Check them with `boot_under` and `boot_gap`.
+   Today a top or an outer is already composed over a tall boot (the boot goes right after the bottom); the tag keeps that true if a
+   one-piece is worn with a bottom, and `tallOrder` must test the one-piece as it tests the bottom.
 5. **Hats**: today's 9 and the 20 art hats, each under the hat rule (`crown_yield`, `overhead`), the cowboy's brim as the model.
 6. **Glasses and accessories**: today's 4 glasses and the 8 art glasses; the 8 accessories (bandana, bow, choker, earrings,
    flower, headband, necklace, scarf done), the 8 wardrobe_acc pieces (hoops, flower crown, antlers, plague mask, porcelain,
@@ -806,6 +811,31 @@ trousers + wellies 11557 to 4, mini + riding boots 1853 to 1, short shorts + wel
 - test_pl2 checks the order the composer uses (`c2V2Order`), not only the list, and that a skirt stays over a tall boot.
 - Checks: smoke off and on `state [32,true,true] ERR []`, test_hd ALL PASS, test_pl2 ALL PASS (42).
 - Consequence: every boot-gap reading (shoes rounds 2-4) assumed the boots over the bottoms, which is now what the game draws.
+
+## Batch 3 round 2: the skirts (Dec 12; judge/pl2_p1g_bottoms_r2/, local; not installed)
+
+The coordinator's approach: keep the dark night-safe base (`#2e2228`, `#2a2030`), carry form with HELD lines (LESSONS shoes r3). miniskirt2
+is dropped (its code, DEF and LOOKS entries removed); the installed mini cuts byte-identically (checked against spr/hd after every change).
+- **New materials**: `c2_botg` (the bottom's highlight step held) and `c2_botl` (its light step held), MINCL 1 (each line one pixel a row,
+  `row_line`, so 8-connected and never melted); a line piece a part in front cuts to under 3 px is dropped (`keep_shown`, `front_of`).
+- **Pleated** (`PLEATED`: len 12.0, a straight box fall, the hem `hem_out` 1.4 px past the hips): four knife pleats, each ONE unbroken
+  1 px lit edge in the highlight beside its dark fold, from under the waistband to the hem; the notches 2 rows deep front and back (never
+  through the cloth that covers the base's shorts). Side on four pleats spread across the width (the hanging arm hid round 1's three over
+  the near thigh) and no notches (four 2-row notches across the narrow side read as a fringe; a 1-row one bared a single leg pixel).
+- **Knee skirt** (`KNEE_SKIRT`: len 16.4, `hem_out` 3.0: the A-line front on, narrow at the waist, the hem 3 px past the hips): one lit hem
+  edge (the highlight held) and a lit side plane (`cone_plane`: the cone lit from the top left, a light-step band from 14% to 36% of each
+  row's width, widening with the flare; a rim along the left outline hid behind the hanging hand). A length past the thigh hangs straight
+  down from the knee (front on the hem had been clipped at the knee). The flare yields to a tool grown 3 px (the strike's weapon at the hip
+  from behind kissed it); a hem flares at most 1 px a row (`flare_slope`: a stride's foreshortened thigh made a 1-2 row spike).
+- **Lengths and outlines at rest** (outline.txt): hem rows front on mini 105, pleated 107, knee 111 (side on 106-107, 109, 113); widths
+  24, 29, 31; pixels of one silhouette more than 1 px from the other's: mini/pleated 24-42, pleated/knee 58-105, mini/knee 101-183.
+- **Over tall boots** (the skirts are `OVER_BOOTS`; the engine fix above): the skirt's cloth covers everything the base's shorts drew
+  (`skirt_dress` cover), so its layer needs no bared skin and `skirt_trim` leaves the skin it only re-shaded to the base (a skin pixel
+  hiding the base's shorts stays); the hem shadow falls on the thighs only. `boot_hem`: where a tall boot's TOP (its cached layer) lies two
+  rows under the hem with one row of leg between, the hem drops a row there (a garter otherwise). New report lines `boot-under` (no skin
+  of the skirt's layer on a boot) and `boot-gap ... over` (no 1-row sliver), held frames PASS/FAIL, fast frames NOTE.
+- **Checks**: check.txt 64 PASS, 0 FAIL (no-underwear every top over every bottom; night: knee 0.088, pleated 0.089, unchanged by the lines).
+  Sheets: scratchpad `b5/b5_judge.py`; report `b5/rep5.py`; boot readings `b5/gaps.py`. Round 1's caches: judge/_c2run/cache_bottoms_r1.
 
 ## Next: batch 2, everyday tops (planned)
 
