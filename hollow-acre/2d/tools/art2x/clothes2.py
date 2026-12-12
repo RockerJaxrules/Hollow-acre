@@ -42,7 +42,7 @@ hexc = pl2x.hexc
 MATS = {'c2_shoe': 'shoes', 'c2_shoe2': 'shoes2', 'c2_shoeg': 'shoes', 'c2_shoel': 'shoes', 'c2_shoeb': 'shoes', 'c2_sole2': 'shoes2', 'c2_sheen': 'shoes2', 'c2_glint2': 'shoes2', 'c2_top': 'top_phase0', 'c2_bot': 'pants', 'c2_bot2': 'bottom2', 'c2_acc': 'acc', 'c2_acc2': 'acc2', 'c2_hat': 'hatColor',
         'c2_hat2': 'hat2', 'c2_top2': 'top2', 'c2_topd': 'top_phase0', 'c2_top2d': 'top2', 'c2_shoed': 'shoes',
         'c2_topm': 'top_phase0', 'c2_topp': 'top_phase0', 'c2_topl': 'top_phase0', 'c2_topf': 'top_phase0', 'c2_met': 'metal',
-        'c2_belt': 'top2', 'c2_beltl': 'top2'}
+        'c2_belt': 'top2', 'c2_beltl': 'top2', 'c2_rib': 'top_phase0', 'c2_seam2': 'top2', 'c2_pearl': 'metal', 'c2_yokel': 'top2'}
 SKIN_SLOTS = ('skin', 'hand', 'wrist', 'knee', 'shin', 'ankle')
 _SET = []
 def setup():
@@ -79,6 +79,14 @@ def setup():
     # (batch 2, the uniform's belt) a band of the second colour held at its base step, its top row at the light step: shaded with the
     # torso, whose light sits on the hips while the belt rides the chest, its steps moved 1 px against the torso on the breath (drift)
     CAP['c2_belt'] = 3; X2.FLOOR['c2_belt'] = 3; CAP['c2_beltl'] = 4; X2.FLOOR['c2_beltl'] = 4; X2.MINCL['c2_beltl'] = 2
+    # (batch 2 round 3) a knit rib in its own material: its 1 px columns (or rows round a cuff) are 3-4 px clusters, which the cluster rule
+    # (MINCL 5) melted, so round 2's rib read as one grey row at 1x; never under the deep step's neighbour, the shadow step (floor 2)
+    X2.MINCL['c2_rib'] = 2; X2.FLOOR['c2_rib'] = 1
+    # a seam line in the second colour's deep step, held (the raglan's diagonal from the neck to the armpit); the western's pearl snaps,
+    # the metal slot's highlight held (lit dots); a yoke's lit seam edge, the second colour's light step held
+    CAP['c2_seam2'] = 1; X2.FLOOR['c2_seam2'] = 1; X2.MINCL['c2_seam2'] = 2
+    CAP['c2_pearl'] = 5; X2.FLOOR['c2_pearl'] = 5; X2.MINCL['c2_pearl'] = 2
+    CAP['c2_yokel'] = 4; X2.FLOOR['c2_yokel'] = 4; X2.MINCL['c2_yokel'] = 2
     S.OUTLINE_COLS.update(X2.hx(RAMPS[m][0]) for m in MATS)
     S.BODY_OCC = tuple(S.BODY_OCC) + ('skirt', 'hood', 'scarf_wrap', 'scarf_knot', 'scarf_front', 'scarf_back', 'scarf_end', 'scarf_over', 'boot', 'shirt_collar', 'trouser_hem', 'neck_roll', 'tank_skin')   # (this process:
     # the arm check counts what lies on the body as body, as the torso)
@@ -727,7 +735,8 @@ def brim_line(F, parts):
     return out
 
 # ---- (batch 2, the coordinator's ruling 2) the seam where a top meets skin
-SEAM_OF = {'c2_top': 'c2_topd', 'c2_top2': 'c2_top2d', 'c2_topm': 'c2_topd', 'c2_topp': 'c2_topd', 'c2_topl': 'c2_topd', 'c2_belt': 'c2_top2d', 'c2_beltl': 'c2_top2d'}
+SEAM_OF = {'c2_top': 'c2_topd', 'c2_top2': 'c2_top2d', 'c2_topm': 'c2_topd', 'c2_topp': 'c2_topd', 'c2_topl': 'c2_topd', 'c2_belt': 'c2_top2d', 'c2_beltl': 'c2_top2d',
+           'c2_rib': 'c2_topd', 'c2_yokel': 'c2_top2d'}
 QUIET_CLOTH = ('c2_top', 'c2_top2', 'c2_topm', 'c2_topp', 'c2_topl')   # (the top's cloth and its quiet marks: all of it gets the seams)
 def skin_seams(F, cloth=('c2_top', 'c2_top2'), keep_out=None):
     """wherever a top's cloth meets the skin with no outline between (the same part's cloth and skin: a neckline, a sleeve's end,
@@ -968,9 +977,9 @@ def quiet_front_folds(F):
     old = S.tee_folds(cx, cdy, tor.mask, hem, F.o['kind'], F.body); new = S.tee_folds(cx, cdy, tor.mask, hem, 'back', F.body)
     addpat(tor, new - old)
 
-def side_hem(F):
+def side_hem(F, roll=True):
     """side on: style2x's two short creases at the hem undone, and the hem's roll, one lit row right across over the deep line (the
-    shirt's night fix: side on the top's and the trousers' backs sit in one shadow)"""
+    shirt's night fix: side on the top's and the trousers' backs sit in one shadow). roll False: no lit roll (the sweater's rib is there)"""
     if not F.side: return
     tor = part(F, 'torso')[0]; hem = F.o['hem'] + F.dy + F.lag[2]; inside = tor.mask & (F.PYl < hem); u = np.zeros((H, W), int)
     if F.o['kind'] != 'crop':
@@ -988,7 +997,7 @@ def side_hem(F):
     addpat(tor, np.where(fd & (tor.pattern == 0), -1, 0))
     ch = cap_mask(F.T(*p0), F.T(*p1), 0.5) & tor.mask & (F.PYl < hem - 2.0) & ndi.binary_erosion(tor.mask, structure=np.ones((3, 3), bool))
     tor.pattern = np.where(ch, -1, tor.pattern)   # (set, not added: the front pull's lit ridge crossing it split it under 5 px)
-    remat(tor, [(tor.mask & (F.PYl >= hem - 2.0) & (F.PYl < hem - 1.0) & (mat_map(tor) == MAT_ID['c2_top']), 'c2_topl')])
+    if roll: remat(tor, [(tor.mask & (F.PYl >= hem - 2.0) & (F.PYl < hem - 1.0) & (mat_map(tor) == MAT_ID['c2_top']), 'c2_topl')])
 
 def quiet_top(F, rib=None):
     """the common quiet: the folds, the hem (a band, its last row deep over the bottoms; side on the roll), her bust. rib: rows of a
@@ -1107,18 +1116,129 @@ def longtee_dress(F):
     if F.fac == 'S': quiet_bust(F)
     hem_edge(F); skin_seams(F, cloth=QUIET_CLOTH)
 
-# the sweater: a knit rib at the hem (3 rows) and the cuffs, a soft crew neck (a two-row rib round it), one fold each side
-def sweater_outfit(b): return dict(top='c2_top', kind='tee', hem=97.8, sleeve=1.0, bust_w=0.5)
+# ---- (batch 2 round 3, the critic: "all ten share one outline and differ mainly by colour; Stardew changes the outline per garment")
+# the outline changes where the garment does: bagginess, cuffs, collars, the hem's shape. Helpers for the sweater, the raglan, the western
+def local_xy(F):
+    """each pixel's place on the cloth before the bend at the hips: front and back the screen's; side on W's design coordinates
+    (unmirrored), as style2x's PYl"""
+    if not F.side: return PX, PY
+    xw = (W - PX) if F.mir else PX
+    if not F.hinge: return xw, PY
+    a = math.radians(F.hinge); px, py = 49.6 + F.hb, S.HIP_Y + F.dy
+    return px + (xw - px) * math.cos(a) - (PY - py) * math.sin(a), F.PYl
+
+def tool_clear(F):
+    """the tools grown 2 px (8-neighbours): what an outline change adds past the base's arm or body keeps 1 px clear of a tool side on
+    (tool-meets-cloth) and never changes a pixel the shared tool sheets' outline sits on (tool-depth)"""
+    m = tool_mask(F)
+    return ndi.binary_dilation(m, structure=np.ones((3, 3), bool), iterations=2) if m.any() else m
+
+def grow_part(p, new):
+    """a part grown by the pixels `new`: each takes the normal of the part's nearest old pixel (the edge's turn), no pattern step"""
+    if not new.any(): return
+    _, (iy, ix) = ndi.distance_transform_edt(~p.mask, return_indices=True)
+    n = np.array(p.normal, dtype=float)
+    if n.ndim == 3 and n.shape[0] == 3: p.normal = np.where(new[None], n[:, iy, ix], n)
+    p.mask = p.mask | new
+    if p.pattern is not None: p.pattern = np.where(new, 0, p.pattern)
+
+def fuller_sleeves(F, grow=0.8, cuff=None, upto=None):
+    """the sleeves fuller than the arm, grown `grow` px across: down to `cuff` px short of the wrist (a rib cuff gathered under the
+    baggy sleeve at the arm's own width: the sweater), or to the sleeve's end at t `upto` (a 3/4 sleeve standing off the bare forearm:
+    the raglan). What it adds yields to every tool (grown 1 px: the shared tool sheets were cut against the base's arm), keeps 2 px off
+    the face, and never covers a hand"""
+    yl = tool_clear(F); face = ndi.binary_dilation(parts_mask(F, lambda n: n in ('head', 'ear')), iterations=2)
+    hands = parts_mask(F, lambda n: n.startswith('hand'))
+    d = S.DIM[F.body]; r0, r1 = d['arm_r']
+    for p in F.parts:
+        if not (p.name.startswith('arm') and hasattr(p, 'bones')) or p.name.startswith('armside'): continue
+        S0, E0, W0, hc = p.bones; L2 = math.dist(E0, W0)
+        if cuff is not None:
+            k = max(0.0, (L2 - cuff) / max(1e-6, L2)); Wc = (E0[0] + (W0[0] - E0[0]) * k, E0[1] + (W0[1] - E0[1]) * k)
+            add = cap_mask(S0, E0, r0 + 0.3 + grow * 0.5, r0 + grow) | cap_mask(E0, Wc, r0 + grow, r1 + grow)
+        else:
+            t = seg_param(S0, W0)[0]
+            add = (cap_mask(S0, E0, r0 + 0.3 + grow, r0 + grow) | cap_mask(E0, W0, r0 - 0.2 + grow, r1 + grow)) & (t <= upto)
+        old = p.mask.copy(); new = add & ~old & ~yl & ~face & ~hands
+        grow_part(p, new)
+        if p.name.startswith('arm_') and p.z > 40 and p.pattern is not None:   # (arm_part's lit edge inside the outline, moved out with it)
+            p.pattern = p.pattern - np.where(S.lit_edge(old), 1, 0) + np.where(S.lit_edge(p.mask), 1, 0)
+
+def blouson(F, rib, g=2, rows_over=1, top=86.0):
+    """the body bloused over a hem rib: from under the armpits (chest row `top`) the torso stands out `g` px each side (1 px for its first
+    two rows), down to `rows_over` rows over the rib's top, so the body hangs over the rib and the rib, at the torso's own width, reads
+    pulled in. What it adds never covers an arm or a hand (behind the body, a forearm passing the waist would be cut in two: the arm
+    check) and yields to every tool"""
+    tor = part(F, 'torso')[0]; X, Y = local_xy(F); hem = F.o['hem'] + F.dy + F.lag[2]
+    y0 = top + (F.dy if F.side else _front_geo(F)[1])
+    band = tor.mask & (Y >= y0) & (Y < hem - rib + rows_over)
+    k = np.array([[1, 1, 1]], bool)
+    one = ndi.binary_dilation(band, structure=k, iterations=1)
+    two = ndi.binary_dilation(band & (Y >= y0 + 2.0), structure=k, iterations=g)
+    behind = np.zeros((H, W), bool)   # (an arm in front of the body covers what grows under it: front and back the hanging arms lie over
+    # the torso's sides, so the blouson shows where they leave it, side on at the back, at the wind-ups, on the swings)
+    for q in F.parts:
+        if (q.name.startswith('arm') or q.name.startswith('hand')) and q.z <= tor.z: behind |= q.mask
+    new = (one | two) & ~tor.mask & ~behind & ~tool_clear(F) & (Y >= y0) & (Y < hem - rib + rows_over)
+    grow_part(tor, new)
+    return new
+
+def rib_hem(F, rows, over=None):
+    """the sweater's hem rib, under the bloused body: `rows` rows a step down with every other column a further step (the knit's ribs,
+    locked to the torso's middle), its top row in the overhang's shadow; the blouson's last row (over the rib) turns under, a step down"""
+    tor = part(F, 'torso')[0]; X, Y = local_xy(F); hem = F.o['hem'] + F.dy + F.lag[2]
+    ox = int(round(F.rig['J']['neck'][0])) if not F.side else int(round(F.T(49.0, 90.0)[0]))
+    band = tor.mask & (Y >= hem - rows) & (Y < hem)
+    rib = band & ((PX.astype(int) - ox) % 2 == 0)
+    pat = np.where(band, -1, 0) + np.where(rib, -1, 0)
+    turn = tor.mask & (Y >= hem - rows - 1.0) & (Y < hem - rows) & ~band
+    if over is not None: turn = turn | (over & (Y >= hem - rows - 1.0))
+    addpat(tor, pat + np.where(turn, -1, 0))
+    remat(tor, [(band & quiet_zone(F, 1) & (mat_map(tor) == MAT_ID['c2_top']), 'c2_rib')])   # (its own material, off the arms' outlines)
+
+# the sweater (round 3, the critic's 4.5: "the long tee's outline and almost its value; at 1x its rib is one grey hem row"): the body
+# bloused 2 px each side over a 3-row hem rib at the torso's own width (the body hangs a row over it), baggy sleeves gathered into rib
+# cuffs at the wrist, a thick crew neck standing proud (its own part, outlined), and a first pick in a red's ramp (brick)
+SWEATER_RIB = 4.0
+def sweater_outfit(b): return dict(top='c2_top', kind='tee', hem=98.6, sleeve=1.0, bust_w=0.5)   # (round 3: a hip-length knit)
+def crew_neck(F, yld):
+    """a thick crew neck: a band round the neckline standing proud of the body (its own part, so the renderer outlines it), lit along
+    its top; from behind a band over the nape, side on a band round the neck's base"""
+    if F.side:
+        m = poly_mask(F.PT([(43.8, 74.0), (53.2, 73.6), (54.8, 74.8), (54.8, 77.6), (44.0, 78.0)]))
+        nrm = n_ell(*F.T(48.0, 74.6), 6.0, 3.0, 0.7)
+    else:
+        cx, cdy, lx, dy = _front_geo(F); tor = part(F, 'torso')[0]
+        if F.fac == 'S':
+            neck = poly_mask([(cx - 4.6, 74.4 + cdy), (cx + 4.6, 74.4 + cdy), (cx + 2.6, 77.4 + cdy), (cx - 2.6, 77.4 + cdy)])
+            m = ndi.binary_dilation(neck, iterations=3) & ~neck & tor.mask
+        else:
+            nw = S.DIM[F.body]['nw']; m = ell_mask(cx, 74.8 + cdy, nw + 3.0, 2.8) & (PY >= 72.8 + cdy)
+        nrm = n_ell(cx - 2.0, 74.6 + cdy, 9.0, 4.0, 0.6)
+    m &= ~yld
+    F.add('shirt_collar', m, 'c2_top', nrm, 42.5, contour=2, pattern=np.where(lit_top(m), 1, 0))
+def rib_cuff_mat(F, ln=3.6):
+    """the cuffs' rib in its own material (its stripes along the arm are 3-4 px clusters), off the sleeve's edge over another part"""
+    for p in F.parts:
+        if not (p.name.startswith('arm') and hasattr(p, 'bones')) or p.name.startswith('armside'): continue
+        S0, E0, W0, hc = p.bones; L = max(1e-6, math.dist(E0, W0)); t2, _, _ = seg_param(E0, W0)
+        near = p.mask & (t2 * L > L - ln) & (np.hypot(*seg_param(E0, W0)[1:]) < 4.0) & ndi.binary_erosion(p.mask, structure=np.ones((3, 3), bool))
+        remat(p, [(near & (mat_map(p) == MAT_ID['c2_top']), 'c2_rib')])
 def sweater_dress(F):
-    quiet_top(F, rib=3.0); rib_cuffs(F, 3.6)
-    tor = part(F, 'torso')[0]
-    if F.fac == 'S':
-        cx, cdy, lx, dy = _front_geo(F)
-        neck = poly_mask([(cx - 4.6, 74.4 + cdy), (cx + 4.6, 74.4 + cdy), (cx + 2.6, 77.4 + cdy), (cx - 2.6, 77.4 + cdy)])
-        ring2 = ndi.binary_dilation(neck, iterations=2) & ~ndi.binary_dilation(neck, iterations=1) & tor.mask
-        addpat(tor, np.where(ring2, -1, 0))   # (the tee kind draws the first ring; the second makes the neck's rib a band)
-        quiet_bust(F)
-    hem_edge(F); skin_seams(F, cloth=QUIET_CLOTH)
+    fuller_sleeves(F, grow=1.2, cuff=3.6)
+    over = blouson(F, SWEATER_RIB)
+    quiet_front_folds(F); side_hem(F, roll=False)
+    rib_hem(F, SWEATER_RIB, over); rib_cuffs(F, 3.6); rib_cuff_mat(F, 3.6)
+    crew_neck(F, tool_yield(F))
+    if F.fac == 'N':   # two soft folds from the shoulder blades down to the rib, the left lit (in white by moonlight from behind the back
+        # showed no fold: ruling 2), on the chest's own place so they move with the torso
+        tor = part(F, 'torso')[0]; cx, cdy, lx, dy = _front_geo(F); hem = F.o['hem'] + F.dy + F.lag[2]; yk = np.zeros((H, W), int)
+        inside = tor.mask & (PY < hem - SWEATER_RIB - 1.0) & quiet_zone(F, 1)
+        for sg in (-1, 1): yk[cap_mask((cx + sg * 5.6, 81.0 + cdy), (cx + sg * 4.4, 89.6 + cdy), 0.5) & inside] = -1
+        yk[cap_mask((cx - 7.2, 82.0 + cdy), (cx - 6.0, 89.6 + cdy), 0.5) & inside & (yk == 0)] = 1
+        addpat(tor, yk)
+    if F.fac == 'S': quiet_bust(F)
+    hem_edge(F); hem_edge(F, 'c2_rib'); skin_seams(F, cloth=QUIET_CLOTH + ('c2_rib',))
 
 # the turtleneck: a rolled collar up the neck to under the jaw, its roll's lower edge a line across; long sleeves with cuffs
 def turtleneck_outfit(b): return dict(top='c2_top', kind='tee', hem=97.2, sleeve=1.0, bust_w=0.6)
@@ -1195,36 +1315,75 @@ def polo_dress(F):
         addpat(tor, pk)
     hem_edge(F); skin_seams(F, cloth=QUIET_CLOTH)
 
-# the raglan: the sleeves (3/4, a band at the end) in the second colour, carried up to the neck on a diagonal seam from the armpit
+# the raglan (round 3, the critic's 5: "a waistcoat over a white shirt: the seam is 2-3 px; at night the white sleeves sit at the skin's
+# value, a vest with bare arms"): the sleeves' colour carried up to the neckline on a long diagonal from the armpit, the seam a bold dark
+# line its whole length (the second colour's deep step, held); two mid colours a clear value step apart, both off the skin at night (no
+# white); the 3/4 sleeves fuller than a tee's, standing off the bare forearm; a ringer's cuffs and crew rib in the body's colour
+RAGLAN_PIT = {'m': (8.6, 85.0), 'f': (8.0, 84.2)}   # the seam's turn at the armpit (x from the middle, the row: the hanging arm's inner
+# edge, so its whole diagonal shows at rest); from there it runs on under the arm to the side seam, 2.5 rows lower. Locked to the torso:
+# placed by the arm's edge frame by frame, it moved 1 px against the rigid torso on the swings (cloth-drift)
+RAGLAN_SIDE = 14.0
+RAGLAN_NECK = (4.8, 74.8)
 def raglan_outfit(b): return dict(top='c2_top', kind='tee', hem=96.8, sleeve=0.78, bust_w=0.6)
 def raglan_dress(F):
+    # (front and back only: side on the fuller arm covered the torso's 3-4 px strip in front of it, where a white body's only fold shows
+    # by moonlight (ruling 2; facing E that strip is on the shaded side, and one lit column fewer left no fold at all); side on a 3/4
+    # sleeve's fullness lies toward and away from the camera, so it barely shows there anyway)
+    if not F.side: fuller_sleeves(F, grow=0.8, upto=F.o['sleeve'] - 0.02)
     quiet_top(F); sleeves_to(F, 'c2_top2'); tor = part(F, 'torso')[0]
     for p in F.parts:   # a ringer's cuff: the sleeve's last 2 px in the body's colour (no dark hem line on it), and the crew neck's rib in
-        # the body's colour too, so the sleeves' colour never borders the skin: a white sleeve by moonlight sits 0.078 from lit skin, the
-        # most any colour gets, under the band rule; ringed in the body's colour it is a panel, not a band at the skin
+        # the body's colour too, so the sleeves' colour never borders the skin
         if p.name.startswith('arm') and hasattr(p, 'bones') and not p.name.startswith('armside'):
             S0, E0, W0, hc = p.bones; sl = F.o['sleeve']; t = seg_param(S0, W0)[0]; L = math.dist(S0, E0) + math.dist(E0, W0)
             end = p.mask & (t > sl - 2.2 / L) & (t <= sl) & ~ndi.binary_dilation(parts_mask(F, lambda n, q=p.name: n != q and not n.startswith('hand')) & ~p.mask, structure=np.ones((3, 3), bool))
             # (not on the sleeve's edge over another part: there an outline pixel of the cuff's own material alone among the sleeve's
-            # melted, the arm check; on the silhouette and at the forearm it stays, or the white touches the skin there)
+            # melted, the arm check; on the silhouette and at the forearm it stays, or the sleeve's colour touches the skin there)
             addpat(p, np.where(p.mask & (t > sl - 0.09) & (t <= sl), 1, 0))
             remat(p, [(end & (mat_map(p) == MAT_ID['c2_top2']), 'c2_top')])
-    if F.side:
-        m = poly_mask(F.PT([(45.0, 73.8), (52.4, 73.6), (55.0, 76.2), (55.4, 80.2), (52.8, 80.6), (49.4, 76.8), (46.4, 78.6), (43.6, 79.6), (43.4, 76.0)]))
-    else:
-        cx, cdy, lx, dy = _front_geo(F); b = F.body
-        pit = (12.6, 83.4) if b == 'm' else (11.2, 82.6); nk = (4.6, 74.4)
-        m = np.zeros((H, W), bool)
-        for sg in (-1, 1):   # above the line from the armpit to the neckline's side
-            x0, y0 = cx + sg * pit[0], pit[1] + cdy; x1, y1 = cx + sg * nk[0], nk[1] + cdy
-            above = (PY - y0) * (x1 - x0) - (PX - x0) * (y1 - y0)
-            m |= (sg * (PX - cx) > nk[0] - 0.4) & ((above * sg) < 0) & (PY < y0 + 1.0)
-    m &= tor.mask
+    # (round 3) wherever a sleeve meets skin as the frame shows it (the neck at the shoulder side on, the neck and ears beside the raised
+    # sleeves at the wind-ups from behind, a forearm or a hand against the cuff), its pixel beside the skin is the body's colour, so the
+    # sleeves' colour never borders the skin (the band rule: a mid sleeve sits on a shaded skin's value at night)
+    nm = pl2x.top_names(F); vis = np.zeros((H, W), bool)
+    for q in F.parts:   # (not the hands: a sleeve's pixel beside a hand gripping in front of it is the arm's outline over the body, and in
+        # the body's colour it was alone of its kind and melted, the arm check; a 3/4 sleeve never ends at the hand)
+        if not q.name.startswith('hand'): vis |= (nm == q.name) & (mat_map(q) == MAT_ID['s2_skin'])
+    near = ndi.binary_dilation(vis, structure=np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], bool))
+    for q in F.parts:
+        if q.name.startswith('arm') and hasattr(q, 'bones'):
+            ring = near & (nm == q.name) & (mat_map(q) == MAT_ID['c2_top2'])
+            # (a ring piece under 3 px on the sleeve's edge over another part is an outline pixel alone of its material: the despeckle
+            # melted it and the arm check lost the outline over the body. A run along the neck stays)
+            edge = ndi.binary_dilation(parts_mask(F, lambda n, qn=q.name: n != qn) & ~q.mask, structure=np.ones((3, 3), bool))
+            lab, n_ = ndi.label(ring, structure=np.ones((3, 3), bool))
+            for j in range(1, n_ + 1):
+                cm = lab == j
+                if cm.sum() < 3 and (cm & edge).any(): ring &= ~cm
+            remat(q, [(ring, 'c2_top')])
     sk_ = parts_mask(F, lambda n: n in ('neck', 'head', 'ear')) | (tor.mask & (mat_map(tor) == MAT_ID['s2_skin']))
-    m &= ~ndi.binary_dilation(sk_, structure=np.ones((3, 3), bool), iterations=1)   # (the neck's rib, as the cuffs)
+    off = ndi.binary_dilation(sk_, structure=np.ones((3, 3), bool), iterations=1)   # (the neck's rib, as the cuffs)
+    seam = np.zeros((H, W), bool)
+    if F.side:
+        m = poly_mask(F.PT([(45.0, 73.8), (52.4, 73.6), (55.0, 76.2), (55.4, 81.0), (52.6, 81.6), (49.4, 77.2), (46.4, 79.4), (43.6, 80.4), (43.4, 76.0)]))
+        for a_, b_ in (((43.6, 80.0), (46.4, 79.0)), ((46.4, 79.0), (49.4, 76.8)), ((49.4, 76.8), (52.6, 81.2))):
+            seam |= cap_mask(F.T(*a_), F.T(*b_), 0.6)
+    else:
+        cx, cdy, lx, dy = _front_geo(F); pit = RAGLAN_PIT[F.body]; nk = RAGLAN_NECK
+        m = np.zeros((H, W), bool)
+        for sg in (-1, 1):
+            x0, y0 = cx + sg * pit[0], pit[1] + cdy; x1, y1 = cx + sg * nk[0], nk[1] + cdy; x2, y2 = cx + sg * RAGLAN_SIDE, y0 + 2.5
+            # the sleeve's panel lies OUTSIDE the seam (toward the shoulder and the arm), from the neckline to the armpit; the body
+            # narrows up to the neck between the two seams (round 2's panel, between the seam and the neck, read as a waistcoat)
+            xl = np.where(PY <= y0, x1 + (x0 - x1) * np.clip((PY - y1) / max(1e-6, y0 - y1), 0, 1), x0 + (x2 - x0) * np.clip((PY - y0) / (y2 - y0), 0, 1))
+            m |= (sg * (PX - xl) >= 0) & (PY < y2 + 0.5)
+            seam |= cap_mask((x1, y1), (x0, y0), 0.6) | cap_mask((x0, y0), (x2, y2), 0.6)
+    m &= tor.mask & ~off; seam &= tor.mask & ~off & quiet_zone(F, 1)
     remat(tor, [(m & (mat_map(tor) == MAT_ID['c2_top']), 'c2_top2')])
     for p in part(F, 'bust'): remat(p, [(m & p.mask & (mat_map(p) == MAT_ID['c2_top']), 'c2_top2')])
     if F.fac == 'S': quiet_bust(F)
+    # the seam last, over the bust's quiet marks: a bold line from the neck to the armpit
+    for p in part(F, 'torso') + part(F, 'bust'):
+        sel = seam & p.mask & np.isin(mat_map(p), [MAT_ID[c] for c in ('c2_top', 'c2_top2', 'c2_topm')])
+        if sel.any(): remat(p, [(sel, 'c2_seam2')])
     hem_edge(F); skin_seams(F, cloth=QUIET_CLOTH)
 
 # the blouse: a rounded flat collar in the second colour (it alone names it), long sleeves with cuffs
@@ -1246,11 +1405,52 @@ def blouse_dress(F):
         side_collar(F, mat='c2_top2', yld=yld, low=True)
     hem_edge(F); skin_seams(F, cloth=QUIET_CLOTH)
 
-# the western: the shirt's collar and placket, a yoke in the second colour (a point on each side of the chest, one at the back), snaps
-# in the metal slot down the placket; long sleeves with cuffs
-def western_outfit(b): return dict(top='c2_top', kind='shirt', hem=96.4, sleeve=1.0, bust_w=0.6)
+# the western (round 3, the critic's 5.5: "the dark front yoke on rust reads as shoulder shadow, not a pointed yoke; from behind it merges
+# with the hair's shaded nape"): a lighter yoke (buckskin) with a clear point over each side of the chest and one at the back, its seam
+# edge lit (the yoke's light step, held) over a dark seam line (its deep step, held); pearl snaps as lit dots (the metal slot's highlight,
+# held); and the outline's own change, a curved shirttail: the hem dips at the middle front and back and rises at the side seams
+WEST_TAIL = (1.6, 0.4)   # px the hem dips under its plain line at the middle, and rises over it at the side seams (every bottom covers
+# the torso from WAIST down, so the side seams' 96.0 stays well over it)
+TAIL_HALF = {'f': (11.5, 5.5), 'm': (12.0, 6.0)}   # the hem's half-width front and side on (the idle's)
+TAIL_SIDE = {'f': 49.0, 'm': 48.5}                 # side on, the hem's middle (W's design x)
+def western_outfit(b): return dict(top='c2_top', kind='shirt', hem=96.4, sleeve=1.0, bust_w=0.6)   # (round 2's: at 97.0 the rigid
+# torso reached row 94 side on, where the run's swinging arm shades the back edge: cloth-drift)
+def shirttail(F):
+    """the curved shirttail: the torso's hem line per column (front and back low at the middle, side on low at the front and back and high
+    at the side seam); returns that line, after moving the cloth to it"""
+    tor = part(F, 'torso')[0]; X, Y = local_xy(F); hem = F.o['hem'] + F.dy + F.lag[2]; low, high = WEST_TAIL
+    # (the middle and the half-width at the hem, from the rig: front and back the hips' middle; side on the torso's own middle, measured on
+    # the idle, moved with the hips pushed back. Measured per frame, the run's lean moved the curve 1 px: cloth-drift)
+    if F.side: xm, half = TAIL_SIDE[F.body] + F.hb, TAIL_HALF[F.body][1]
+    else: xm, half = F.rig['J']['pelvis'][0], TAIL_HALF[F.body][0]
+    u = np.clip(np.abs(X - xm) / half, 0, 1)
+    hc = (hem + low - (low + high) * u ** 2) if not F.side else (hem - high + (low + high) * u ** 2)
+    mm = mat_map(tor)
+    remat(tor, [(tor.mask & (Y >= hc) & (Y < hem) & (mm == MAT_ID['c2_top']), F.o['bottom']),
+                (tor.mask & (Y < hc) & (Y >= hem) & (Y < hem + low + 0.5) & (mm == MAT_ID[F.o['bottom']]), 'c2_top')])
+    return hc
+def tail_hem(F, hc):
+    """the shirttail's hem band along the curve: two rows a step down (front and back) or the lit roll (side on), the last row deep"""
+    tor = part(F, 'torso')[0]; X, Y = local_xy(F); mm = mat_map(tor); own = tor.mask & (mm == MAT_ID['c2_top'])
+    if F.side: remat(tor, [(own & (Y >= hc - 2.0) & (Y < hc - 1.0), 'c2_topl')])
+    else: addpat(tor, np.where(own & (Y >= hc - 3.0) & (Y < hc - 1.0), -1, 0))
+    remat(tor, [(own & (Y >= hc - 1.0) & (Y < hc), 'c2_topd')])
+def yoke_edge(F, m):
+    """the yoke's seam: its lower edge row lit (the second colour's light step, held), the body's row under it dark (the second colour's
+    deep step, held), each only inside quiet_zone (off the arms' outlines)"""
+    tor = part(F, 'torso')[0]; z = quiet_zone(F, 1); body = tor.mask & ~m
+    edge = m & (shift(body, 0, -1) | ((shift(body, 1, -1) | shift(body, -1, -1)) & ~shift(m, 0, 1)))
+    under = body & (shift(edge, 0, 1)) & ~m
+    for p in part(F, 'torso') + part(F, 'bust'):
+        mm = mat_map(p)
+        remat(p, [(edge & z & p.mask & (mm == MAT_ID['c2_top2']), 'c2_yokel'), (under & z & p.mask & np.isin(mm, [MAT_ID['c2_top'], MAT_ID['c2_topm']]), 'c2_seam2')])
+def pearl(F, x, y):
+    m = np.zeros((H, W), bool)
+    if 0 <= x < W: m[int(y):int(y) + 2, int(x)] = True
+    stud_mask(F, m, 'c2_pearl')
 def western_dress(F):
-    quiet_top(F); cuffs(F); elbow_creases(F, mid=True)
+    quiet_front_folds(F); side_hem(F, roll=False); cuffs(F); elbow_creases(F, mid=True)
+    hc = shirttail(F); tail_hem(F, hc)
     tor = part(F, 'torso')[0]; yld = tool_yield(F); hem = F.o['hem'] + F.dy + F.lag[2]
     if F.side:
         m = tor.mask & (F.PYl < 80.4 + F.dy)
@@ -1259,10 +1459,10 @@ def western_dress(F):
         addpat(tor, pk)
     else:
         cx, cdy, lx, dy = _front_geo(F); dx = np.abs(PX - cx)
-        if F.fac == 'S':   # the yoke's edge: from the armhole down to a point over each side of the chest, up to the placket
-            line = np.where(dx < 7.6, 80.2 + (dx - 2.6).clip(0) / 5.0 * 2.8, 83.0 - (dx - 7.6) / 8.4 * 3.8) + cdy
+        if F.fac == 'S':   # the yoke's edge: from the placket down to a clear point over each side of the chest, up to the armhole
+            line = np.where(dx < 6.2, 80.4 + (dx - 1.6).clip(0) / 4.6 * 4.2, 84.6 - (dx - 6.2) / 8.8 * 5.2) + cdy
         else:              # from behind one point at the middle of the back
-            line = 83.4 - dx / 16.0 * 4.0 + cdy
+            line = 84.6 - np.minimum(dx, 14.0) / 14.0 * 5.0 + cdy
         m = tor.mask & (PY < line)
         if F.fac == 'S': collar_points(F, cx, cdy, yld=yld)
         else: nape_band(F, cx, cdy, yld=yld)
@@ -1270,10 +1470,13 @@ def western_dress(F):
     for p in part(F, 'bust'): remat(p, [(m & p.mask & (mat_map(p) == MAT_ID['c2_top']), 'c2_top2')])
     if F.fac == 'S':
         quiet_bust(F); px = int(round(cx)); placket_band(F, px, 80 + cdy, hem - 2.0)
-        for y0 in (81.4, 85.4, 89.4): stud(F, px + 1, int(round(y0 + cdy)))
+        for y0 in (81.6, 85.4, 89.2): pearl(F, px + 1, int(round(y0 + cdy)))
     elif F.side:
-        for y0 in (81.0, 85.0, 89.0): stud_mask(F, cap_mask(F.T(44.4, y0), F.T(44.5, y0 + 1.0), 0.5) & tor.mask)
-    hem_edge(F); skin_seams(F, cloth=QUIET_CLOTH)
+        for y0 in (81.0, 85.0, 89.0):
+            mk = cap_mask(F.T(44.4, y0), F.T(44.5, y0 + 1.0), 0.5) & tor.mask
+            if mk.sum() >= 2: stud_mask(F, mk, 'c2_pearl')
+    yoke_edge(F, m & tor.mask)
+    skin_seams(F, cloth=QUIET_CLOTH + ('c2_yokel',))
 
 # the uniform tunic: a standing band collar and a belt in the second colour, a brass buckle and four buttons in the metal slot, long
 # sleeves with cuffs in the second colour, the hem over the hips
@@ -2085,6 +2288,12 @@ def garment_task(args):
                 # doubled outline, one pixel either side of its edge: it follows what the garment puts beside it)
                 rim |= ((rb['front'][..., 3] > 0) & (rb['front'][..., 3] < 255)) | ((rb['back'][..., 3] > 0) & (rb['back'][..., 3] < 255))   # (under
                 # the translucent smear the tint follows what lies beneath)
+                # (batch 2 round 3) and a translucent smear pixel the garment frame draws in EMPTY space, where neither the base + layer nor
+                # the garment frame has a body pixel: the rig clips the smear round the figure's silhouette (style2x.bolden's doubled
+                # edge), so a fuller sleeve moves the clip by a pixel; the game draws the shared smear, and no garment pixel is involved
+                emp = np.zeros((H, pl2x.TW), bool); emp[:, pl2x.TOX:pl2x.TOX + W] = (c_[..., 3] == 0) & (B[..., 3] == 0)
+                emp[:, :pl2x.TOX] = True; emp[:, pl2x.TOX + W:] = True
+                rim |= emp & (((front[..., 3] > 0) & (front[..., 3] < 255)) | ((back[..., 3] > 0) & (back[..., 3] < 255)))
                 rec['depth'] = int(((np.abs(got - want).max(-1) > 3) & ~wl & ~rim).sum())
                 # the garment's own silhouette past the base's (a skirt's flare, the hood, the tails) and the tool
                 add = (L[..., 3] > 0) & (A[..., 3] == 0) & (pl2x.top_names(F) != ''); tm = rb['tool']   # (the garment's parts; its bold outline
@@ -2264,10 +2473,10 @@ DEF = {'hoodie': {'top_phase0': '#2e3a52', 'top2': '#d8ccb0'}, 'crop': {'top_pha
        # next step, #e8e3d8, fell to 0.078). The turtleneck's khaki sat on the ground's value (the soil 0.34-0.37, the grass 0.33-0.36 by
        # day); the night gap pins a crew-necked long sleeve to a day median of about 0.33-0.37 (lighter: male sit E 0.057; darker: the nape
        # contact from behind 0.069), so it leaves the ground by chroma instead: a charcoal grey, #58585c (0.091, the nape 0.090)
-       'tee': {'top_phase0': '#3e5230'}, 'longtee': {'top_phase0': '#eae5da'}, 'sweater': {'top_phase0': '#ece6da'},
+       'tee': {'top_phase0': '#3e5230'}, 'longtee': {'top_phase0': '#eae5da'}, 'sweater': {'top_phase0': '#9a4434'},
        'turtleneck': {'top_phase0': '#58585c'}, 'tank': {'top_phase0': '#222226'}, 'polo': {'top_phase0': '#24484a'},
-       'raglan': {'top_phase0': '#24242a', 'top2': '#f4f0e8'}, 'blouse': {'top_phase0': '#7a4a5a', 'top2': '#eae5da'},
-       'western': {'top_phase0': '#8a4a2a', 'top2': '#3a2a20', 'metal': '#b89a4a'}, 'uniform': {'top_phase0': '#5a6440', 'top2': '#2a2018', 'metal': '#b89a4a'}}
+       'raglan': {'top_phase0': '#4a1a1e', 'top2': '#6a6a6c'}, 'blouse': {'top_phase0': '#7a4a5a', 'top2': '#eae5da'},
+       'western': {'top_phase0': '#8a4a2a', 'top2': '#a8865a', 'metal': '#d8d0c0'}, 'uniform': {'top_phase0': '#5a6440', 'top2': '#2a2018', 'metal': '#b89a4a'}}
 # each piece's look: the pieces worn with it (the critic judges the piece; the rest is context)
 LOOKS = {'hoodie': {'f': ['shortshorts'], 'm': ['shortshorts']}, 'crop': {'f': ['miniskirt'], 'm': ['shortshorts']},
          'lowcut': {'f': ['miniskirt'], 'm': ['shortshorts']}, 'lowcut_cl': {'f': ['miniskirt'], 'm': ['shortshorts']},
@@ -2808,6 +3017,10 @@ def pale_edges(piece, cols, b, c, fac, i, skin=PALE_SKIN, plant=None):
     nl = lum(night(a)); G = kd == 3; SKo = kd == 1
     if not G.any() or not SKo.any(): return 0, 0, 0
     gmed = float(np.median(nl[G & (sp > 0)])); smed = skin_ref(nl, SKo & (sp > 0), skin)[0]
+    # (round 3) the dyed cloth's own median: a two-tone top's second colour (the raglan's grey sleeves, half the piece) pulled the whole
+    # piece's median down onto a white body's deep seam, which then read as no line. For a one-colour top it is the same median
+    raw = layer_of(piece, b, c, fac, i); own = G & (sp > 0) & in_set(raw, keys_of('top_phase0'))
+    if own.sum() >= 20: gmed = float(np.median(nl[own]))
     line = (np.abs(nl - gmed) >= NIGHT_GAP) & (np.abs(nl - smed) >= NIGHT_GAP)
     touch = np.zeros_like(G); bad = np.zeros_like(G)
     for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
@@ -2815,7 +3028,7 @@ def pale_edges(piece, cols, b, c, fac, i, skin=PALE_SKIN, plant=None):
         bad |= G & ~line & shift(SKo & ~line, dx, dy) & (np.abs(nl - shift(nl, dx, dy)) < NIGHT_GAP)   # (or the two pixels are 0.08 apart there)
     if piece in ('lowcut', 'lowcut_cl'): bad &= ~scoop_knot(build(piece, b, fac, c, i))[:FH]   # (the scoop's lowest point: STANDARD 2b)
     # a fold shadow is a LINE (1-2 px wide): the dark pixels a 3x3 opening removes; the torso's shaded plane is a shade, not a fold
-    fold = 0; dark = torso_area(piece, b, c, fac, i) & G & (sp > 0) & (nl <= gmed - NIGHT_GAP)
+    fold = 0; dark = torso_area(piece, b, c, fac, i) & G & (sp > 0) & (nl <= gmed - NIGHT_GAP)   # (the dyed cloth's median, as above)
     dark &= ~ndi.binary_opening(dark, structure=np.ones((3, 3), bool))
     if dark.any():
         lab, n_ = ndi.label(dark, structure=np.ones((3, 3), bool)); fold = int(max(ndi.sum(dark, lab, range(1, n_ + 1))))

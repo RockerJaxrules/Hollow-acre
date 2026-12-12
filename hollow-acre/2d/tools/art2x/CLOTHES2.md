@@ -649,6 +649,32 @@ tee, long tee, turtleneck, tank and polo had no def before, so today they kept t
 judge/pl2_p1g_install_tops7/check.txt (150 PASS, 0 FAIL), smoke flag off and on (`state [32,true,true] ERR []`), test_hd ALL PASS,
 test_pl2 ALL PASS (42), in game with `?hd=1` alone a look in each top draws from v2 with its first pick.
 
+## Batch 2 round 3: the sweater, raglan and western (Dec 12; judge/pl2_p1g_tops_r3/, local; not installed)
+
+The batch note ("change the OUTLINE per garment") carried into each. New helpers: `local_xy` (the cloth's coordinates before the bend
+at the hips), `grow_part` (a part grown by pixels that take the nearest old pixel's normal), `fuller_sleeves` (sleeves grown across,
+to a cuff or to the sleeve's end), `blouson`, `rib_hem`, `crew_neck`, `shirttail`/`tail_hem`, `yoke_edge`, `pearl`, `tool_clear`
+(tools grown 2 px: what an outline change adds keeps 1 px clear of a tool side on). New materials: `c2_rib` (a knit rib, MINCL 2),
+`c2_seam2` (the second colour's deep step, held), `c2_pearl` (metal highlight, held), `c2_yokel` (the second colour's light step, held).
+- **Sweater** (`sweater_dress`): brick `#9a4434` (night 0.135, hair 0.092); baggy sleeves (+1.2 px) gathered into rib cuffs; the body
+  bloused 2 px each side over a 4-row hem rib at the torso's own width (it grows under arms in FRONT of the body, never over one
+  behind it); hip length (hem 98.6); a thick crew neck as its own outlined part; two back folds. Round 2's rib had melted: its 1 px
+  columns were clusters under MINCL 5, so it read as one grey row.
+- **Raglan** (`raglan_dress`): oxblood `#4a1a1e` with heather-grey sleeves `#6a6a6c` (skin 0.085, sleeve band 0.110, nape lit edge
+  62%). Round 2's panel lay between the seam and the neck (the waistcoat read); the sleeve colour now lies OUTSIDE the seam. The seam
+  is a dark line from the neckline's side to the hanging arm's inner edge, then under the arm to the side seam, locked to the torso
+  (placed by the arm frame by frame it drifted 1 px). A body-colour ring wherever a sleeve meets visible skin (not hands: lone ring
+  pixels on an edge melted the arm's outline). Fuller sleeves front and back only (side on they covered the only fold strip).
+- **Western** (`western_dress`): rust `#8a4a2a`, a buckskin yoke `#a8865a` with clear points, its edge lit over a dark seam line,
+  pearl snaps `#d8d0c0` (2 px lit dots), a curved shirttail (`WEST_TAIL` 1.6/0.4 px; centre and width from the rig, `TAIL_HALF`,
+  `TAIL_SIDE`); hem kept at 96.4.
+- **Measuring changes** (narrower, to what each check describes; the installed tops still pass): night-pale's seam and fold lines
+  use the dyed colour's own median (a two-tone piece's second colour pulled the piece median onto the white's deep seam); tool-depth
+  leaves out a translucent smear pixel the garment frame draws in empty space (the rig's smear clip follows the silhouette).
+- check.txt 68 PASS, 0 FAIL. Old caches: judge/_c2run/cache_tops_r2. Sheets: scratchpad `b4/r3_judge.py`; report: `b4/rep.py`.
+- At install, src/clothes2.js `TOP_DEF` gets sweater `{top:'#9a4434'}`, raglan `{top:'#4a1a1e',top2:'#6a6a6c'}`, western
+  `{top:'#8a4a2a',top2:'#a8865a',metal:'#d8d0c0'}`.
+
 ## Next: batch 2, everyday tops (planned)
 
 - **Where things stand.** Shoes round 1 is waiting for the judgement, and the coordinator was asked whether to install it before
