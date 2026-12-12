@@ -623,6 +623,32 @@ one GARMENTS entry each, worn with the default trousers (LOOKS). Common helpers:
   and _3x, pale_whites_night.png. Built by the scratchpad's `tops_r2_judge.py` and `tops_report.py` (report in two halves).
   Not installed: the tops wait for the critic's round.
 
+## Batch 2 round 2's result: seven tops installed behind ?hd=1 (Dec 12)
+
+**The critic: batch 5.5.** The shirt lesson landed, the fronts are quiet. APPROVED: tee 6.5, polo 6.5, uniform 6.5, long tee 6,
+turtleneck 6, tank 6, blouse 6. NOT approved: sweater 4.5, raglan 5, western 5.5 (round 3 below). The batch-level gap to Stardew:
+all ten share one outline and differ mainly by colour; Stardew changes the OUTLINE per garment (bagginess, cuffs, collars, hem
+shape). Carried into every later batch.
+
+**The lock polish** (tests only, no new round):
+- *White too bright* (the brightest mass on screen, the eye on the shirt before the face): the long tee's and the blouse collar's first
+  pick one step down to an off-white `#eae5da`. That is the darkest light value the night gap allows: the long tee 0.082 and the
+  collar's band 0.082 (the next step, `#e8e3d8`, 0.078; cream `#e8e2d4` 0.077). Day median 0.94 to 0.90.
+- *The blouse's gathers* (they did not show at 1x): tried as two and three 5 px folds with lit ridges; at 1x they were two faint dashes
+  on him and nothing on her bust (its mid-step floor). DROPPED: the collar alone names the blouse. The blouse is re-cut.
+- *The turtleneck's khaki on the ground's value* (in game the soil measures 0.34-0.37 by day, the grass 0.33-0.36; the khaki 0.357,
+  and its hue sits between them). DECISION, for the coordinator: the night gap pins a crew-necked long sleeve to a day median of about
+  0.33-0.37 (lighter fails male sit E against the skin, 0.057 at `#7e6a44`; darker fails the nape contact from behind, 0.069 at
+  `#5a4a30`), which IS the ground's value, so no value nudge passes. It leaves the ground by chroma instead: a charcoal grey `#58585c`
+  (night 0.091, the nape 0.090; slate `#525a66` and plum `#5e4e6a` also pass). In game on the soil it now reads apart. Reverting is one
+  string in DEF and TOP_DEF.
+
+**Installed** (`write_layers` of tee, longtee, turtleneck, tank, polo, blouse, uniform into spr/hd: 98 sheets and their packs; hd_index
+0 errors; index.json is HEAD's plus only those 98 entries). `TOP_DEF` in src/clothes2.js gives each its first pick (flag on only; the
+tee, long tee, turtleneck, tank and polo had no def before, so today they kept the look's top colour). Checks:
+judge/pl2_p1g_install_tops7/check.txt (150 PASS, 0 FAIL), smoke flag off and on (`state [32,true,true] ERR []`), test_hd ALL PASS,
+test_pl2 ALL PASS (42), in game with `?hd=1` alone a look in each top draws from v2 with its first pick.
+
 ## Next: batch 2, everyday tops (planned)
 
 - **Where things stand.** Shoes round 1 is waiting for the judgement, and the coordinator was asked whether to install it before

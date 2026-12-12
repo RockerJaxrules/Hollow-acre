@@ -1227,7 +1227,7 @@ def raglan_dress(F):
     if F.fac == 'S': quiet_bust(F)
     hem_edge(F); skin_seams(F, cloth=QUIET_CLOTH)
 
-# the blouse: a rounded flat collar in the second colour, soft gathers under it, long sleeves with cuffs
+# the blouse: a rounded flat collar in the second colour (it alone names it), long sleeves with cuffs
 def blouse_outfit(b): return dict(top='c2_top', kind='tee', hem=96.4, sleeve=1.0, bust_w=0.6)
 def blouse_dress(F):
     quiet_top(F); cuffs(F); tor = part(F, 'torso')[0]; yld = tool_yield(F)   # (cuffs in the body's colour: the collar alone names it)
@@ -1236,11 +1236,9 @@ def blouse_dress(F):
         neck = poly_mask([(cx - 4.6, 74.4 + cdy), (cx + 4.6, 74.4 + cdy), (cx + 2.6, 77.4 + cdy), (cx - 2.6, 77.4 + cdy)])
         addpat(tor, np.where(ndi.binary_dilation(neck, iterations=1) & ~neck & tor.mask, 1, 0))
         collar_points(F, cx, cdy, mat='c2_top2', yld=yld, rnd=True)
-        g = np.zeros((H, W), int)
-        for xo in (-2.4, 2.6):   # soft gathers from under the collar
-            g[cap_mask((cx + xo, 80.8 + cdy), (cx + xo * 1.15, 83.4 + cdy), 0.5)] = -1
-        addpat(tor, np.where(tor.mask, g, 0))
-        for p in part(F, 'bust'): addpat(p, np.where(p.mask, g, 0))
+        # (lock polish, the critic's round 2: "the gathers don't show at 1x") the two soft gathers are gone: tried as two and three 5 px
+        # folds with lit ridges, at 1x they were two faint dashes on him and nothing on her bust (its mid-step floor); the collar alone
+        # names the blouse and the front stays quiet
         quiet_bust(F)
     elif F.fac == 'N':
         cx, cdy, lx, dy = _front_geo(F); nape_band(F, cx, cdy, mat='c2_top2', yld=yld, h=2.6)
@@ -2261,9 +2259,14 @@ DEF = {'hoodie': {'top_phase0': '#2e3a52', 'top2': '#d8ccb0'}, 'crop': {'top_pha
        # skin over the figure, the hair contact 0.08 apart or lit, a second colour's band 0.08 from the skin). Mid values fail from behind
        # with long sleeves (the shaded nape and hands are the reference) and dark ones beside the hair at the wind-up, so the long tee and
        # the sweater are light, the tank near-black, the raglan a ringer (white sleeves ringed in the body's colour)
-       'tee': {'top_phase0': '#3e5230'}, 'longtee': {'top_phase0': '#f4f0e8'}, 'sweater': {'top_phase0': '#ece6da'},
-       'turtleneck': {'top_phase0': '#6a5a3a'}, 'tank': {'top_phase0': '#222226'}, 'polo': {'top_phase0': '#24484a'},
-       'raglan': {'top_phase0': '#24242a', 'top2': '#f4f0e8'}, 'blouse': {'top_phase0': '#7a4a5a', 'top2': '#f4f0e8'},
+       # (lock polish, the critic's round 2) white was the brightest mass on screen, ahead of the face: the long tee and the blouse's collar
+       # one step down to an off-white, #eae5da, the darkest light value that keeps the night gap (0.082 and the collar's band 0.082; the
+       # next step, #e8e3d8, fell to 0.078). The turtleneck's khaki sat on the ground's value (the soil 0.34-0.37, the grass 0.33-0.36 by
+       # day); the night gap pins a crew-necked long sleeve to a day median of about 0.33-0.37 (lighter: male sit E 0.057; darker: the nape
+       # contact from behind 0.069), so it leaves the ground by chroma instead: a charcoal grey, #58585c (0.091, the nape 0.090)
+       'tee': {'top_phase0': '#3e5230'}, 'longtee': {'top_phase0': '#eae5da'}, 'sweater': {'top_phase0': '#ece6da'},
+       'turtleneck': {'top_phase0': '#58585c'}, 'tank': {'top_phase0': '#222226'}, 'polo': {'top_phase0': '#24484a'},
+       'raglan': {'top_phase0': '#24242a', 'top2': '#f4f0e8'}, 'blouse': {'top_phase0': '#7a4a5a', 'top2': '#eae5da'},
        'western': {'top_phase0': '#8a4a2a', 'top2': '#3a2a20', 'metal': '#b89a4a'}, 'uniform': {'top_phase0': '#5a6440', 'top2': '#2a2018', 'metal': '#b89a4a'}}
 # each piece's look: the pieces worn with it (the critic judges the piece; the rest is context)
 LOOKS = {'hoodie': {'f': ['shortshorts'], 'm': ['shortshorts']}, 'crop': {'f': ['miniskirt'], 'm': ['shortshorts']},

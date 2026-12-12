@@ -4,7 +4,7 @@
    on the Tops tab a "Low-cut neckline" row toggles the cleavage (the option is its own layer, pl2_top_lowcut_cl). Today's path
    has no art of the new items, so while their v2 sheets load (or wherever a look can't be drawn from v2) the nearest of today's
    pieces stands in for each: the tank top, the skirt, the shorts. Without ?hd=1 none of this runs and the wardrobe and the maker
-   are exactly as they were. The shoes get their first picks here as their v2 art is installed (SHOE_DEF). ================= */
+   are exactly as they were. The shoes and the everyday tops get their first picks here as their v2 art is installed (SHOE_DEF, TOP_DEF). ================= */
 (function(){if(typeof HD==='undefined'||!HD.on||typeof wdAdd!=='function')return;
   // today's stand-ins: every sheet of the stand-in (each body, each tool) under the new layer's name
   const STAND={pl_top_crop:'pl_top_tank',pl_top_lowcut:'pl_top_tank',pl_top_lowcut_cl:'pl_top_tank',pl_bottom_miniskirt:'pl_bottom_skirt',pl_bottom_shortshorts:'pl_bottom_shorts'};
@@ -30,6 +30,11 @@
   // keeps its order
   const TALL={wellies:1,ridingboots:1};
   for(const r of A)if(r&&r.cat==='shoes'&&TALL[r.id]&&!(r.flags||[]).includes('overBottom'))r.flags=(r.flags||[]).concat('overBottom');
+  // the everyday tops' first picks (rollout batch 2: each tested on the night plate against the default skin and hair), only the tops
+  // with v2 art installed. Today's tee, long tee, turtleneck, tank and polo had no def (they kept the look's top colour)
+  const TOP_DEF={tee:{top:'#3e5230'},longtee:{top:'#eae5da'},turtleneck:{top:'#58585c'},tank:{top:'#222226'},polo:{top:'#24484a'},
+    blouse:{top:'#7a4a5a',top2:'#eae5da'},uniform:{top:'#5a6440',top2:'#2a2018',metal:'#b89a4a'}};
+  for(const r of A)if(r&&r.cat==='top'&&TOP_DEF[r.id])r.def=Object.assign({},r.def,TOP_DEF[r.id]);
   if(typeof wdArt==='function')wdArt();
   // the maker: the Top grid leaves the cleavage option out; a neckline row under it toggles it while a low-cut top is worn
   if(typeof WDU_TABS!=='undefined'){const T=WDU_TABS.find(t=>t[0]==='tops');
