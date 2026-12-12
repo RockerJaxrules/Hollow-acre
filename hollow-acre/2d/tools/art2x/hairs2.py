@@ -44,8 +44,9 @@ RIGHT_UP = ('can', 'rod', 'strike')   # the right-hand tools: the can, the rod a
 # (b3 r3: the right length goes behind only in the clips and facings where the tool check needs it; with a can hanging low and
 # no raised arm the change had no reason to it): measured with both in front, the frames that failed
 BACK_AT = {'pigtails': {('rod', 'S'), ('rod', 'N'), ('strike', 'S'), ('strike', 'N'), ('strike', 'E')},   # (the can passes in every facing)
-           'braids': {('can', 'S'), ('rod', 'N'), ('strike', 'S'), ('strike', 'N')}}   # (the can held out to pour meets the right braid's end
-# front on; in front, the club raised beside the face at the strike lay along the right braid's start under the ear, wherever it hung)
+           'braids': {('can', 'S'), ('rod', 'S'), ('rod', 'N'), ('strike', 'S'), ('strike', 'N')}}   # (the can held out to pour meets the right braid's end
+# front on; in front, the club raised beside the face at the strike lay along the right braid's start under the ear, wherever it hung;
+# b3 r3 polish: at the rod's power front on the right braid hung parallel to the rod 1-2 px outside it, so it goes behind there too)
 CLUB_AT = {'braids': {('strike', 'S')}}   # (and there the club's handle crosses the jaw's corner under the ear at the wind-up and lead, where the
 # tied start shows in the can's clip: moved in clear of it, it sat on the cheek; so at the strike front on the right braid's root is the
 # off-centre part alone)
@@ -1185,11 +1186,12 @@ def plait(c, pts, r, z=51.6, seed=1, sec=4.2, lean=0.9, tie_at=None, tuft=2.6, z
         for kk in np.unique(k[m & (side == sd)]):
             q = m & (side == sd) & (k == kk)
             if q.sum() < 2: continue
-            pat = np.where(fr > 1.0 - 1.15 / sec, -2, 0)   # (its lower edge: the crease)
+            pat = np.where(fr > 1.0 - 1.15 / sec, -2, 0)   # (its lower edge: the crease, two steps down)
             pat = np.where(np.abs(d) < 0.55, np.minimum(pat, -1), pat)   # (the middle seam, where the lobes meet)
-            pat = np.where((fr < 0.42) & (np.abs(d) > 0.5) & (pat == 0), 1, pat)   # (its lit top)
+            pat = np.where((fr < 0.46) & (d < 0.35 * r) & (np.abs(d) > 0.4) & (pat == 0), 9, pat)   # (b3 r3 polish: its own lit top left, on the
+            # light step, so every lobe reads on the near-black and blonde dyes)
             lpart(c, q, z + n * 0.0005, pat, n_dome(q, R=1.6, f=0.9) * 0.5 + n_dome(m, R=r, f=0.9), bias=0.10 if not sd else 0.0,
-                  cap=BIG_CAP + 1, mincl=2)
+                  cap=BIG_CAP + 1, mincl=2, nocontour=())   # (each lobe outlined: on blonde the plait melted into the hair behind it)
             n += 1
     if tie_at is None: return m
     (x1, y1) = pts[-1]; (x0, y0) = pts[-2]; L2 = math.hypot(x1 - x0, y1 - y0); ux, uy = (x1 - x0) / L2, (y1 - y0) / L2
@@ -1353,10 +1355,14 @@ def curlylong(F):
                              (56.6, 61.6), (58.0, 64.0), (58.6, 128)])
         rings = [(pts, 4.4) for pts in CL_W_RING]
     lk, mass = big_curls(c, spec, face, base=c.shell(2.6, 2.0) & ~face, seed=203)
+    if c.fac == 'N':   # (b3 r3 polish: the middle crown curl's top lit like the others' (dark all over it read as a bun on the crown))
+        x0, y0, rx0, ry0 = spec[-1]; top = c.ell(x0 - 0.8, y0 - 1.4, rx0 * 0.72, ry0 * 0.62) & ndi.binary_erosion(lk[-1], structure=CROSS) & c.above(y0 + 0.4)
+        lpart(c, top, 51.07, np.full((H, W), 9), n_dome(top, R=2.0, f=0.6), cap=BIG_CAP)
     for k, (pts, r) in enumerate(rings):   # (each ringlet a corkscrew over the mass, the outer ones first; from behind under the crown's curls,
         # which they start inside; its creases one step down, not two: on blonde the deep step beside the lit twists read olive)
         corkscrew(c, pts, r, z=(51.045 if c.fac == 'N' else 51.065) + k * 0.002, seed=205 + k, crease=-1, bias=0.12)
-    shine_one(c, lk, bold(c, cy=50, r=16.0) if c.fac != 'N' else arc(c, 42, 46, 11.0, 2.6, -160, -95))   # (from behind one thin crescent)
+    shine_one(c, lk, {'N': lambda: arc(c, 42, 46, 11.0, 2.6, -160, -95), 'S': lambda: arc(c, 48, 50, 16.0, 2.8, -158, -62)}.get(c.fac, lambda: bold(c, cy=50, r=16.0))())
+    # (from behind one thin crescent; front on one crisp crescent 3 px at its middle: the bold 5 px band read as a headband)
     done(F, c)
 
 # ---- 21 Half up (b3 r2): the long cut's top half drawn back off the face to a small knot OFF the middle line, on the WEARER'S LEFT on
@@ -1602,7 +1608,8 @@ def braids(F):
         plait(c, BR_S, 2.6, z=52.6, seed=262, tie_at=True)
         if not back: plait(c, mx(BR_S), 2.6, z=52.6, seed=263, tie_at=True)
         else:   # (the right one behind the shoulder: its tied start shows under the ear, a bump of 2-3 px at 1x, lit on top)
-            if vk == 'back': plait(c, [(33.2, 58.8), (31.8, 63.6)], 2.9, z=52.6, seed=263, tie_at=True, tuft=1.4)
+            if vk == 'back': plait(c, [(34.0, 58.8), (32.8, 63.4)], 2.8, z=52.6, seed=263, tie_at=True, tuft=1.2)   # (2 px off the rod's grip at
+            # its power and the can's arm)
     elif c.fac == 'N':
         m = c.shell(2.0, 1.4) & ~hole_front(c, NAPE)
         if back: m = m | (c.poly([(49.0, 60.0), (60.8, 57.6), (58.0, 64.6), (52.6, 66.8), (49.6, 64.0)]) & ~c.below(67.0))   # (the right side's hair

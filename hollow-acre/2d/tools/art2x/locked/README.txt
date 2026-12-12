@@ -34,6 +34,12 @@ hair_b2/             P1f hair batch 2, all eight styles LOCKED: swoop, wavy, lob
                      lob, wavy, mullet and the top knot included); the afro over curly at the game's 1x (shown at 2x); batches 1
                      and 2's 1x silhouettes; the r1, r2 and afro r4 briefs and checks, and the afro's check at the lock
 
-hair_b3/             P1f hair batch 3 round 1 (5/10): long (6) and space buns (6.5) LOCKED. Their sheets (both bodies, S W N E rows;
-                     idle, walk, run, the axe's wind-up and hit, sit; the five dyes; the checks), the batch at the game's 1x
-                     (shown at 2x), the r1 brief and their check lines. The other six went on to round 2
+hair_b3/             P1f hair batch 3, all eight styles LOCKED: long (6) and space buns (6.5) at round 1 (5/10); ponytail (6.5),
+                     pigtails (6), bun (6) and half up (6) at round 2 (5.5), the pigtails and braids drawn per clip and facing (the
+                     owner's ruling); long curls (6.5) and braids (6) at round 3 (6.5), with the lock polish of all six (the
+                     ponytail's tail off the tools' column and the haft-line check, the pigtails' lit knobs, the half up's top
+                     gathered to its knot, the plaits' lit and outlined lobes, the curls' lit middle crown curl and crisp crescent).
+                     Round 1's long and space buns sheets, its 1x and r1 brief and check; the final sheets: idle S W N E
+                     (hair_b3_idle_3x) and the axe's wind-up and hit (hair_b3_axe_windup_hit_3x), both bodies, at 1.5x the art,
+                     the eight at the game's 1x (shown at 2x), all 26 styles' 1x silhouettes; the r2 and r3 briefs and checks
+                     and the polished pair's check at the lock (check_lock.txt). All 26 hairstyles are locked

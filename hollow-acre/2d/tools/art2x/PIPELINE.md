@@ -1003,6 +1003,40 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   axe N3. Space buns (locked in b3; the coordinator queued it after round 2): facing S the left bun (the screen's left)
   passes the club raised beside the face at the strike's wind-up only about 2 px from the club's tip (strike S0-S2, both
   bodies; judge/pl2_p1f_hair_b3r2/spot_spacebuns_club.png), so it reads tight: open the gap there.
+  NEXT, FOR A FRESH SESSION: the beards, then the polish queue above (b1, b2 and space buns), then report to the coordinator.
+  The beards (P1f step 5b; the coordinator's order: stubble, moustache, goatee, full; every facing and clip, with the tool
+  checks):
+  - The game already has them: src/custom.js `LOOK_OPTS.beard` (stubble, moustache, goatee, full = 'Beard'), each the layer
+    `pl_beard_<id>`; its v2 sheets are `spr/hd/pl2_beard_<id>[_<group>]_<m|f>.png` (10.5's names; every group, both
+    bodies: the maker offers every option to both, as it does the hair). wardrobe378.js draws the beard UNDER the hair
+    (`WD_Z` beard 60, hair 65) and colours a v2 beard as it does the hair (`wdMaps2`: the hair keys map to the `beard`
+    slot's colour, which defaults to the hair's), so draw the beards in the hair slot's key set (b) exactly as hair2v does
+    (its `HAIR_MAT`, `setup()`); no engine change is expected (check the build with ?hd=1: a look with a beard and no v2
+    sheet falls back to today's art, test_pl2's fallback rule).
+  - Build them with hair2v's machinery, not a new pipeline: each beard a function like a hairstyle (hairs2's style, e.g. a
+    `BEARDS` table registered beside `S.HAIRS`), drawn ONCE per body, facing, pitch and lag on the head and pasted on every
+    frame (`sprite`, `paste`, `layer`, `sheets`, `write`), so drift is 0 by construction; then `drift`, `fit`, `edge`
+    (in-frame), `meet` (tool-meets-hair with stacking and haft-line) and the IoU sheet run on them unchanged (give them a
+    `HAIR_OUT` stage and a judge folder). Facing N only what shows past the jaw and cheeks (a full beard's sides); the face
+    marks are stamps the game draws on the base UNDER the layer, so a moustache or full beard must leave the mouth's pixels
+    out (the mouth reads; a beard painted over it read as a muzzle). Hands in front of the face (the axe's lift and wind-up
+    front on, hurt's covered face) cut the layer already (`paste`: parts of a higher depth in front).
+  - The rules that apply: STANDARD 10b (stubble is its own layer, a 2 px band along the jaw; side on it must not merge with
+    the cheek's shadow into one patch, read as a muzzle or a bruise), STANDARD 7 (each item in S W N E, its own shape per
+    facing, E lit again), LESSONS P1f b1 r2 (clipped or shaved hair is short dark hair in uneven vertical runs, never skin
+    and never a grille: hairs2 `stubble()`, `strokes()`; shaved skin with sparse dark specks: `specks()`), b2 (two to five
+    big clumps, one crescent shine on the top step, the clumps' own light capped a step under), and b3 r2 (measure the dark
+    steps on blonde: a beard mostly in the deep step reads khaki). Adults only: a beard is an adult's (the maker's people
+    are adults).
+  - Where the tools meet a beard: front on the axe's, pick's and hoe's hands rise under the chin and the hafts run up the
+    middle in front of the face (tool front part over the layer), so a full beard's chin is crossed there (a crossing, not
+    a kiss: BELOW_CHIN rules under the chin row); the club and the rod raised on the wearer's right pass the right cheek
+    front on (keep a full beard's right side inside the jaw's outline there, the lob's lesson); side on the axe's and pick's
+    lead path passes the brow and the chin (`KEEP_W`, 2 px clear).
+  - Judge folder per round: the beard sheets as the hair's (`style_sheet`: S W N E rows, idle, walk, run, the axe's
+    wind-up and hit, sit, both bodies, five dyes, the checks) with a short hairstyle on and bald, since the beard meets the
+    hair's sideburns at the temples (hair over beard in the composer: no gap and no step between them), tools_<beard>.png
+    for every held pose, the four at the game's 1x, their silhouettes, check.txt and brief.txt; under 3 MB, local only.
   Batch 3, round 1 (5/10, judge/pl2_p1f_hair_b3; commit 6e14ea8a): long (6) and space buns (6.5) LOCKED (locked/hair_b3).
   Round 2 (5.5, judge/pl2_p1f_hair_b3r2; commit 5e32d3e4) took the critic's points for the other six:
   1. Pigtails and braids (blocking): the per-clip shapes above. Both lengths in front of the shoulders in the moves, the
@@ -1039,7 +1073,7 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   check, which round 2's ponytail failed in 8 frames); the pigtails' knobs a px higher and in, each a lit bump of 2-3 px at 1x,
   3 px off the club's tip at the strike's wind-up front on; the half up from behind gathers its top to the knot (one smooth
   mass, its lower edge rising to the knot, thin strokes curving in to it, no bands across); the swaps only where measured
-  (`BACK_AT`). Round 3, the last (judge/pl2_p1f_hair_b3r3, waiting for the verdict), for long curls (5.5) and braids (5.5):
+  (`BACK_AT`). Round 3, the last (6.5, judge/pl2_p1f_hair_b3r3; commit cf0d8c8e), for long curls (5.5) and braids (5.5):
   1. Long curls, blocking (from behind a pale slab lit to the top step over a level seam, read as a hat): three darker curl
      clumps under one thin crescent, the middle one over the two, the ringlets starting inside the crown under them; the
      outline stays low (the raised heads show 12+ rows). On blonde the ringlets' creases one step, not two, and the twists a
@@ -1051,6 +1085,12 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
      coordinator after round 3: at the strike's wind-up front on the club's handle crosses the jaw's corner under the ear,
      the one place the tied start can show (moved in clear of it, it sat on the cheek and read as a mark), so there the
      right braid's root is the off-centre part alone; the wind-up is brief, and the tie shows in the can's clip.
+  Round 3's verdict: long curls (6.5) and braids (6) LOCKED: ALL 26 HAIRSTYLES ARE LOCKED (locked/hair_b3; the owner sheet
+  judge/hair_b3_owner). Their lock polish (tests only): each plait lobe its own lit top left (the light step) and its own
+  outline, its lower edge two steps down, so the plaits read on the near-black and blonde dyes; the braids swap at the rod
+  S too (front on the right plait hung parallel to the rod 1-2 px outside it), their tied start a px in (2+ px off the
+  rod's grip); long curls from behind the middle crown curl's top lit (dark all over, it read as a bun), front on one crisp
+  crescent 3 px at its middle (the bold 5 px band read as a headband).
   Where the tools crowd the long styles (found in round 1; check every move with the full tool check, both bodies, as
   they differ by a pixel): front on the chest between the hands (x 50-62 in the head's space, y 66-84) is crossed by the
   axe, pick and hoe heads at their wind-ups and the rod's cast, so a length hangs either over the front of the shoulder
