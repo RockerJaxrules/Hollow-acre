@@ -932,6 +932,29 @@ apart, scratchpad `b6/votes2.py`): the knee skirt over wellies reads 3671 to 0 a
 their own layers under the shoes and the items carry the navy def. The judged round 2 caches of all six pieces are in
 judge/_c2run/cache_bottoms_r2j.
 
+## Batch 3 round 3: the long skirt and the ankle sock (Dec 12; judge/pl2_p1g_bottoms_r3/, local; not installed)
+
+- **Long skirt** (the critic's first fix, blocking): side on one straight A from the waist to a hem `hem_flare` (2.6) px further off each
+  shin, front and back (`LONG_SKIRT`; the hull's hem points), 23 px across against the knee skirt's 18-19 (round 2: 18). What it adds past
+  the body keeps 2 px off every tool side on (the meet check). Its own hem and light (`long_marks`): a faced hem (two rows in the deep step,
+  `c2_botd`, under a lit seam line in the light step), the lit plane along the lit side's edge (`LONG_PLANE`: 5-19% of the row front on,
+  3-16% side on; centred it read as the gap between two trouser legs), long creases from the thighs to the band (`LONG_CREASES`: three front
+  and back, two side on).
+- **The watering-can note was real**: at round 2 the hull's straight edge from the waist covered the can's body held at the far hip, so the
+  tool split moved 19-20 px of it (can W0 and W4). With the tool yield the note reads 1-2 px (the outline doubling every skirt shows). The
+  can's body is behind the legs at W0 and W4 in every look, bare legs included (tools_2x.png).
+- **Ankle sock**: `SOCK_TOP` ankle 0.62 (was 0.50): its top 1-1.5 rows over the plain shoe's, 2.5 rows under the crew's. Its fill under the
+  lit edge is held at the shadow step (`c2_sockr`): seated facing S the few lit-side pixels beside the shoe sat 0.058 from the shaded shin
+  by moonlight; now 0.199. Found on the way: the lowered top lies under the base's own ankle band, and the band's pixels the frame
+  re-shaded over it took the sock's colour in the game (a 3-4 px fringe over its top, sit S): `sock_trim(L, F, A)` leaves those to the base
+  (ankle keys in the base too, outside the sock parts, not its outline), for the socks in `SOCK_LOW` only (the ankle sock). Tried on all
+  three, it also took legitimate pixels of the crew and knee socks in a few run and reach frames (the parts' masks don't hold every pixel
+  the render gives the sock): the installed crew and knee socks cut byte-identically.
+- check.txt 58 PASS, 0 FAIL (night long 0.106, ankle 0.199). Sheets: scratchpad `b6/r3_judge.py`; report `b5/rep5.py pl2_p1g_bottoms_r3
+  longskirt,socks_ankle`. The judged round 2 caches: judge/_c2run/cache_bottoms_r2j.
+- At install (after the critic): `write_layers(['longskirt', 'socks_ankle'])`, index HEAD's plus only those; src/clothes2.js `BOTTOM_DEF`
+  longskirt `#22222e`, `SOCK_DEF` ankle `#1e2434`.
+
 ## Batch 4 (next: one-pieces and outers), the state at handover (Dec 12)
 
 Not started. Batch 3's bottoms r2 folder is with the critic (judge/pl2_p1g_bottoms_r2/). The coordinator APPROVED three decisions (Dec 12):

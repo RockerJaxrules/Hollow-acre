@@ -600,6 +600,20 @@ def flare_folds(m, tops, y0, y1, side_front=None):
         ridge |= ln; crease |= shift(ln, 1, 0) & m & ~ln
     return ridge, crease & ~ridge
 
+LONG_PLANE = ((0.05, 0.19), (0.03, 0.16))   # (round 3) the long skirt's lit plane, front and side on: along the lit side's edge
+LONG_CREASES = (((-5.5, 0.24), (0.5, 0.52), (6.0, 0.80)), ((45.6, 0.30), (50.4, 0.70)))   # its creases, front (px off the middle, a share of
+# the hem's width from the left) and side on (W's design x, a share from the front edge), from the thighs to the hem band
+def long_marks(m, hemrow, fr, plane, tops, y0, side_front=None):
+    """(round 3, the critic: the long skirt must not share the knee skirt's lit hem and side plane) a faced hem: a 2-row band in the deep
+    step under a lit seam line (the light step); the lit plane along the light side's edge; long creases (the deep step) falling from the
+    thighs to the band. Rules for remat"""
+    band2 = hemrow | (shift(hemrow, 0, -1) & m)
+    seam = shift(hemrow, 0, -2) & m & ~band2
+    ys = np.nonzero(seam.any(1))[0]
+    crease = flare_folds(m & ~band2 & ~seam, tops, y0, int(np.median(ys)) - 1 if len(ys) else y0, side_front)[0] if len(ys) else np.zeros_like(m)
+    plane = plane & ~band2 & ~seam & ~crease
+    return [(keep_shown(plane, fr), 'c2_botl'), (keep_shown(crease, fr), 'c2_botd'), (keep_shown(band2, fr), 'c2_botd'), (keep_shown(seam, fr), 'c2_botl')]
+
 def skirt_front2(F, cfg, cover=None):
     """(batch 3 round 2) the knee skirt and the pleated skirt, front and back: the dark night-safe cloth, its form carried by HELD lines
     in the highlight step (the coordinator; LESSONS shoes r3: on a dark cloth the light step does not show).
@@ -643,7 +657,9 @@ def skirt_front2(F, cfg, cover=None):
     hemrow = m & dn1 & ~dn2 & (PY > wy + 5.0)
     rules = []
     fr = front_of(F, 41)
-    if cfg['kind'] in ('knee', 'long'):
+    if cfg['kind'] == 'long':   # (round 3) its own hem and light, never the knee skirt's
+        rules += long_marks(m, hemrow, fr, cone_plane(m, wy + 2.4, ybot - 4, *LONG_PLANE[0]), [(lx + dx, f) for dx, f in LONG_CREASES[0]], wy + 8.0)
+    elif cfg['kind'] == 'knee':
         plane = cone_plane(m, wy + 2.4, ybot - 2) & ~hemrow
         rules += [(keep_shown(hemrow, fr), 'c2_botg'), (keep_shown(plane, fr), 'c2_botl')]
         if cfg['kind'] == 'knee':   # (the lock polish) two held folds from the hips down to the flare
@@ -692,9 +708,10 @@ def skirt_side(F, cfg=None, cover=None):
             a0 = J['ank_' + w]; a0s = (F.X(a0[0]), a0[1]); L2 = max(1e-6, math.dist(k0s, a0s))
             v = ((a0s[0] - k0s[0]) / L2, (a0s[1] - k0s[1]) / L2); ex = min(L2, (sl - L) * L2 / SHIN_LEN)
             rk = S.DIM[b]['thigh'] - 0.8 + cfg['flare_side']
-            pts += [(k0s[0] + nrm[0] * rk, k0s[1] + nrm[1] * rk), (k0s[0] - nrm[0] * rk, k0s[1] - nrm[1] * rk)]
-            e = (k0s[0] + v[0] * ex, k0s[1] + v[1] * ex); nv = (-v[1], v[0]); r = S.DIM[b]['shin'] + cfg['flare_side'] + 0.6
-            pts += [(e[0] + nv[0] * r, e[1] + nv[1] * r), (e[0] - nv[0] * r, e[1] - nv[1] * r)]; hems.append(e); continue
+            kp = [(k0s[0] + nrm[0] * rk, k0s[1] + nrm[1] * rk), (k0s[0] - nrm[0] * rk, k0s[1] - nrm[1] * rk)]
+            e = (k0s[0] + v[0] * ex, k0s[1] + v[1] * ex); nv = (-v[1], v[0]); r = S.DIM[b]['shin'] + cfg['flare_side'] + 0.6 + cfg.get('hem_flare', 0.0)
+            hp = [(e[0] + nv[0] * r, e[1] + nv[1] * r), (e[0] - nv[0] * r, e[1] - nv[1] * r)]
+            pts += kp + hp; hems.append(e); continue
         pts += [(e[0] + nrm[0] * r, e[1] + nrm[1] * r), (e[0] - nrm[0] * r, e[1] - nrm[1] * r)]; hems.append(e)
     # the hull, so the cloth spans between the thighs in a stride
     from scipy.spatial import ConvexHull
@@ -706,6 +723,13 @@ def skirt_side(F, cfg=None, cover=None):
     legs = parts_mask(F, lambda n: n.startswith('leg'))
     span = poly_mask([F.T(48.4, WAIST + 3.0), hems[0], hems[1]]) | poly_mask([F.T(47.0, WAIST + 6.0), F.T(51.0, WAIST + 6.0), hems[0], hems[1]])
     if cfg['kind'] != 'long': m &= tor.mask | legs | span
+    elif cfg.get('hem_flare'):
+        # (round 3, the critic's first fix: side on the long skirt was a narrow column, the knee skirt's width) one straight A from the
+        # waist to a hem `hem_flare` px further off each shin, front and back (22 px across against the knee skirt's 18). What it adds
+        # past the body keeps 2 px off any tool (side on a tool lies in the body's middle plane: the meet check); the can held at the
+        # far hip shows in front of it (at round 2 the hull hid its body, 19-20 px at can W0 and W4)
+        tm_ = tool_mask(F)
+        if tm_.any(): m &= ~(ndi.binary_dilation(tm_, structure=np.ones((3, 3), bool), iterations=2) & ~(tor.mask | legs))
     m &= ~(F.PYl < WAIST + dy - 0.4) if not (F.hinge or F.hb) else ~(poly_mask(F.PT([(30, 40), (70, 40), (70, WAIST - 0.4), (30, WAIST - 0.4)])))
     m |= tor.mask & (F.PYl >= WAIST + dy)
     m = skirt_drape(F, m, cfg)
@@ -748,7 +772,12 @@ def skirt_side(F, cfg=None, cover=None):
     else:   # (round 2) the lit lines held: the knee skirt's hem edge and its lit side (rim and plane), the pleats' edges
         dn1 = np.zeros_like(m); dn1[:-1] = m[1:]; dn2 = np.zeros_like(m); dn2[:-2] = m[2:]
         hemrow = m & dn1 & ~dn2 & (F.PYl > WAIST + F.dy + 5.0); fr = front_of(F, 41)
-        if cfg['kind'] in ('knee', 'long'):
+        if cfg['kind'] == 'long':   # (round 3: the light on the lit side's edge, off the middle: centred it read as the gap between two
+            # trouser legs) its own hem band and creases
+            ys = np.nonzero(m.any(1))[0]
+            rules += long_marks(m, hemrow, fr, cone_plane(m & ~band, WAIST + F.dy + 2.4, int(ys.max()) - 4, *LONG_PLANE[1]),
+                                [(tuple(F.T(x_, WAIST + 9.0)), f) for x_, f in LONG_CREASES[1]], WAIST + F.dy + 9.0, side_front=1 if F.mir else -1)
+        elif cfg['kind'] == 'knee':
             ys = np.nonzero(m.any(1))[0]
             plane = cone_plane(m & ~band, WAIST + F.dy + 2.4, int(ys.max()) - 2) & ~hemrow
             rules += [(keep_shown(hemrow, fr), 'c2_botg'), (keep_shown(plane, fr), 'c2_botl')]
@@ -838,7 +867,8 @@ THIGH_LEN = 9.4   # the thigh's true length (STANDARD 8: the legs 9.4 and 9.0 at
 KNEE_FALL = 2.0   # px the cloth falls past a knee turned fully toward the camera
 KNEE_SKIRT = dict(len=16.4, flare=2.2, flare_side=1.4, drop=3.0, flare_front=2.0, kind='knee', hem_out=3.0)
 SHIN_LEN = 9.0    # the shin's true length (STANDARD 8)
-LONG_SKIRT = dict(len=22.0, flare=1.6, flare_side=1.0, drop=2.4, flare_front=1.6, kind='long', hem_out=2.0)   # (to the lower calf, over the shoes' tops: 3+ rows past the knee skirt; hem_out 2.6 came 1 px from the hoe's clods from behind)
+LONG_SKIRT = dict(len=22.0, flare=1.6, flare_side=1.0, drop=2.4, flare_front=1.6, kind='long', hem_out=2.0, hem_flare=2.6)   # (round 3: side on
+# a straight A to a hem 22 px across, against the knee skirt's 18: hem_flare px more off each shin)   # (to the lower calf, over the shoes' tops: 3+ rows past the knee skirt; hem_out 2.6 came 1 px from the hoe's clods from behind)
 PLEATED = dict(len=12.0, flare=1.0, flare_side=0.8, drop=1.8, flare_front=1.0, kind='pleated', hem_out=1.4, notch=2)
 
 # ---- the scarf: a thick wrap round the neck, knotted on the wearer's left; one short tail hangs at the left collarbone, the
@@ -1907,7 +1937,9 @@ TOPS10 = ['tee', 'longtee', 'sweater', 'turtleneck', 'tank', 'polo', 'raglan', '
 # over the foot (the shoe covers the foot): the leg's own outline (a sock hugs the leg), the top a clean straight line across the shin
 # that the renderer outlines against the leg, the row under it lit, a 2-row band and a rib row under it. Tops as a share of the shin
 # from the knee: ankle socks just over the ankle bone, crew socks at mid-shin, knee socks under the kneecap
-SOCK_TOP = {'ankle': 0.50, 'crew': 0.33, 'knee': 0.11}   # (the chibi shin shows 6.4 rows over the plain shoe: tops 1.5-2 rows apart)
+SOCK_TOP = {'ankle': 0.62, 'crew': 0.33, 'knee': 0.11}   # (the chibi shin shows 6.4 rows over the plain shoe: tops 1.5-2 rows apart)
+# (round 3, the critic: the ankle sock's top sat about 1 row from the crew's, twins at 1x) the ankle sock's top 1-1.5 rows over the plain
+# shoe's (which lies 0.76-0.78 of the shin down), 2.5 rows under the crew's (0.50 before)
 def sock_outfit(b): return dict(base_outfit(b))
 def sock_dress(F, kind):
     for leg, h0, k0, a0, w in legs_of(F):
@@ -1920,9 +1952,13 @@ def sock_dress(F, kind):
         p = F.add('sock', m, 'c2_sock', leg.normal, leg.z + 0.1, contour=2, shift=getattr(leg, 'shift', 0))
         p.nocontour = tuple(q.name for q in F.parts if q.name.startswith('shoe'))
         rules = [(lit, 'c2_sockl'), (band, 'c2_sockb'), (rib & ~band, 'c2_sockr')]
+        if kind == 'ankle':   # (round 3) the short sock's whole fill under its lit edge held at the shadow step: only 1-2 rows of it show
+            # over the shoe, and seated facing S the few lit-side pixels beside the shoe sat 0.058 from the shaded shin by moonlight
+            rules = [(lit, 'c2_sockl'), (m & ~lit, 'c2_sockr')]
         if kind in SOCK_ANKLE: rules.append((over_shoe(F, m) & ~lit, 'c2_sockk'))
         remat(p, rules)
 SOCK_KINDS = ('ankle', 'crew', 'knee')
+SOCK_LOW = ('socks_ankle',)   # (round 3) the socks whose top lies under the base's ankle band (sock_trim)
 SOCK_ANKLE = ('knee',)   # (the lock polish, the critic: at 1x a knee sock and a shoe read as one boot) the kinds whose row over the shoe is lit
 def over_shoe(F, m):
     """the sock's pixels just over the plain shoe's top as the game draws it (its cached layer): a lit row parts the sock from the shoe"""
@@ -2401,11 +2437,16 @@ def sock_fill(F, B, L):
     L = L.copy(); L[vis] = B[vis]
     return L
 
-def sock_trim(L):
+def sock_trim(L, F=None, A=None):
     """(batch 3) a sock layer keeps only its own pixels (the ankle band's keys it is drawn in): the leg's skin it only re-shaded beside
     it (the knee's or the shin's keys) is left to the base, since the game maps those bands to the socks' colour for a crew or knee sock
-    and they would show above its clean top. (layer, trimmed)"""
+    and they would show above its clean top. (round 3, the ankle sock: F and A given) its top lies under the base's own ankle band, and
+    the band's pixels the frame re-shaded over it (ankle keys in the base too, outside the sock's parts) took the sock's colour in the
+    game, a 3-4 px fringe over its top seated facing S: those are left to the base; its outline stays wherever it lies. (layer, trimmed)"""
     trim = (L[..., 3] > 0) & ~in_set(L, keys_of('ankle'))
+    if F is not None and A is not None:
+        own = parts_mask(F, lambda n: n == 'sock')[:L.shape[0]]; ol = {tuple(HI.ramp2(pl2x.SLOT['ankle'], HI.kind2('ankle'))[0])}
+        trim |= (L[..., 3] > 0) & ~own & ~in_set(L, ol) & in_set(A[:L.shape[0]], keys_of('ankle'))
     L = L.copy(); L[trim] = 0
     return L, trim
 
@@ -2740,7 +2781,7 @@ def garment_task(args):
             L = extract(A, B, keys); trim = None
             if gid in TALL_BOOTS: L, trim = boot_trim(F, L)
             if gid in OVER_BOOTS: L, trim = skirt_trim(F, A, L)
-            if GARMENTS.get(gid, {}).get('slot') == 'socks': L, trim = sock_trim(sock_fill(F, B, L))
+            if GARMENTS.get(gid, {}).get('slot') == 'socks': L, trim = sock_trim(sock_fill(F, B, L), *((F, A) if gid in SOCK_LOW else ()))
             rec = dict(L=L[:FH].copy())
             rec['fit'] = fit_count(A[:FH], L[:FH], B[:FH], None if trim is None else trim[:FH])
             reg, key, org = rigid_region(gid, F, L); rec['rigid'] = (np.packbits(reg[:FH]), key, org)
