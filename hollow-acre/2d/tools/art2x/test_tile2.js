@@ -90,7 +90,7 @@ function R3MARKS(){return (async()=>{
 // (round 3, in the page) the dots: the default shirt and trousers in dots, each body, the move group and the axe; a dot shown in a frame must still
 // show in the next frame of its clip (the looping clips wrap) unless its place there is covered: under another layer, or within its radius of the bone of
 // a part in front of its own (a front arm over the torso; another limb over a limb), its radius as the engine's (the sleeve's widest reach). r2: round 2's rule for the can-fail (C2_DOTS_R2)
-function R3DOTS(r2,r3){return (async()=>{
+function R3DOTS(r2,r3,r4){return (async()=>{
   async function build(g){const w=S.look.w,t0=performance.now();while(performance.now()-t0<60000){const B=PL2.built.get('farmer|'+g);
       if(B&&B.sig===wdSig(w)+pl2Body(w)){const c=B.c,x=c.getContext('2d').getImageData(0,0,c.width,c.height).data;return {w:c.width,h:c.height,px:x};}
       pl2Get('farmer',w,g);await new Promise(r=>setTimeout(r,150));}return null;}
@@ -99,45 +99,63 @@ function R3DOTS(r2,r3){return (async()=>{
   const w=S.look.w,d=pl2D(),F=d.frame,fw=F.fw,fh=F.fh,sv={top:w.pat.top,bottom:w.pat.bottom,body:w.body};
   const keys=k=>new Set(wdRamp2(wdColD(w,k),'cloth').slice(1).map(c=>(c[0]<<16)|(c[1]<<8)|c[2]));const KT=keys('top'),KB=keys('bottom');
   const DOT=["oo......oo......","oo......oo......","................","................","....oo......oo..","....oo......oo..","................","................","oo......oo......","oo......oo......","................","................","....oo......oo..","....oo......oo..","................","................"];
-  const isO=(u,v)=>DOT[((v%16)+16)%16][((u%16)+16)%16]==='o',res={pairs:0,cells:0,fail:[],iso:[],per:{},side:{}};window.C2_DOTS_R2=r2?1:0;window.C2_DOTS_R3=r3?1:0;window.C2_DOTS_ISO1=r3?{clip:'walk',dir:'E',bd:'m',f:4}:null;
-  // (round 4) a sleeve's or a leg's own layout, this test's copy: one column of 2x2 dots on the bone, every 6 px along from 3 px under the joint
-  const LK=(A,t)=>{const a=t[0]-A.sh[0],m=t[1]-A.sh[1]-3;return (a===-1||a===0)&&((m%6)+6)%6<=1?'L|'+Math.floor(m/6):null;};
+  const isO=(u,v)=>DOT[((v%16)+16)%16][((u%16)+16)%16]==='o',res={pairs:0,cells:0,fail:[],iso:[],per:{},side:{},shape:[0,0],shapeBad:[]};window.C2_DOTS_R2=r2?1:0;window.C2_DOTS_R3=r3?1:0;window.C2_DOTS_R4=r4?1:0;window.C2_DOTS_ISO1=r3?{clip:'walk',dir:'E',bd:'m',f:4}:null;
+  // (the lock) a sleeve's or a leg's dots, this test's copy: upright 2x2 stamps on the bone every 5 px from 3.5 px under the joint (a leg: two
+  // half-dropped columns 1.5 px either side, the second from 6.5 px); a dot is the one whose place on the bone lies nearest
+  const bonePt=(A,al)=>{const Lu=Math.hypot(A.e[0]-A.s[0],A.e[1]-A.s[1]),lo=al>Lu,o=lo?A.e:A.s,q=lo?A.w:A.e,L=Math.hypot(q[0]-o[0],q[1]-o[1])||1,ux=(q[0]-o[0])/L,uy=(q[1]-o[1])/L,t=lo?al-Lu:al;return [o[0]+ux*t,o[1]+uy*t,ux,uy];};
+  const alAc=(A,x,y)=>{const Lu=Math.hypot(A.e[0]-A.s[0],A.e[1]-A.s[1]),pr=(o,q)=>{const L=Math.hypot(q[0]-o[0],q[1]-o[1])||1,ux=(q[0]-o[0])/L,uy=(q[1]-o[1])/L;return [(x-o[0])*ux+(y-o[1])*uy,(x-o[0])*uy-(y-o[1])*ux];};
+    const lo=segD(x,y,A.e,A.w)<segD(x,y,A.s,A.e),r=lo?pr(A.e,A.w):pr(A.s,A.e);return [lo?Lu+r[0]:r[0],r[1]];};
+  const LK2=(A,x,y)=>{const [al,ac]=alAc(A,x+0.5,y+0.5),col=A.arm?0:ac<0?0:1,b0=A.arm||!col?3.5:6.5;return 'S|'+col+'|'+Math.round((al-b0)/5);};
   for(const body of ['m','f']){gdSet(body,body);w.body=body;if(typeof applyLook==='function')applyLook();const bd=pl2Body(w);
     for(const g of ['move','axe']){w.pat.top='';w.pat.bottom='';PL2.built.delete('farmer|'+g);const P=await build(g);w.pat.top='dots';w.pat.bottom='dots';PL2.built.delete('farmer|'+g);const D=await build(g);
       if(!P||!D)return JSON.stringify({err:'not built',body,g});
       for(const cn of d.groups[g]){const C=d.clips[cn],loop=/^(idle|walk|run)$/.test(cn);if(!C)continue;
         for(let k=0;k<d.facings.length;k++){const dir=d.facings[k],fr=[];
+          const BB=[...Array(C.n).keys()].map(f=>{const M=c2TileMap(bd,cn,dir,f);return M?M.bones:null;}),cnt=[0,0];BB.forEach(b=>{if(b){if(b[6]>0)cnt[0]++;if(b[13]>0)cnt[1]++;}});
+          const nearA=/[WE]/.test(dir)&&!r4&&!r3&&!r2?(cnt[0]>=cnt[1]?0:1):-1,armOn=[0,1].map(a=>a===nearA||BB.every(b=>!b||b[a?13:6]>0));
           for(let f=0;f<C.n;f++){const T=c2TorsoAt(bd,cn,dir,f),M=c2TileMap(bd,cn,dir,f);if(!T||!M){fr.push(null);continue;}const B=M.bones;
             const lim=(o,sh,arm)=>({s:[B[o],B[o+1]],e:[B[o+2],B[o+3]],w:[B[o+4],B[o+5]],front:B[o+6]>0,sh,arm}),tb=B.slice(28,32);
             const parts={top:{LM:[lim(0,[3,5],1),lim(7,[3,5],1)],tv:y=>y-T[1]-(B[32]>0&&y>B[32]?1:0)},bottom:{LM:[lim(14,[0,3],0),lim(21,[0,3],0)],tv:y=>y-T[1]+1}};
             const at=(x,y)=>(((C.row+k)*fh+y)*D.w+f*fw+x)*4,kind=i=>{const q=(P.px[i]<<16)|(P.px[i+1]<<8)|P.px[i+2];return P.px[i+3]!==255?null:KT.has(q)?'top':KB.has(q)?'bottom':null;};
-            const dots=new Map();   // cell -> px shown
+            const dots=new Map(),sp=new Map();   // cell -> px shown; a limb dot's px
             const cellOf=(kd,x,y)=>{const Pt=parts[kd],ld=Pt.LM.map(A=>Math.min(segD(x,y,A.s,A.e),segD(x,y,A.e,A.w)));
               const inB=x>=tb[0]-0.5&&x<=tb[2]+0.5&&y>=tb[1]-0.5&&y<=tb[3]+0.5,el=A=>A.arm?(A.front||!inB):!inB;   // (a limb only where the engine lets it: a back arm outside the torso's box, a leg under it)
-              const tryL=()=>{let best=-1;Pt.LM.forEach((A,a)=>{if(el(A)&&ld[a]<=(A.arm?4.5:5.5)){const t=limbAt(x,y,A.s,A.e,A.w,segD(x,y,A.e,A.w)<segD(x,y,A.s,A.e),A.sh);if(LK(A,t)&&(best<0||ld[a]<ld[best]))best=a;}});
-                if(best<0)return null;const A=Pt.LM[best],t=limbAt(x,y,A.s,A.e,A.w,segD(x,y,A.e,A.w)<segD(x,y,A.s,A.e),A.sh);return kd+'|'+(best+1)+'|'+LK(A,t);};
+              const tryL=()=>{let best=-1;Pt.LM.forEach((A,a)=>{if((el(A)||A.arm)&&ld[a]<=(A.arm?3:4.5)&&(best<0||ld[a]<ld[best]))best=a;});
+                return best<0?null:kd+'|'+(best+1)+'|'+LK2(Pt.LM[best],x,y);};
               const tryT=()=>{const u=x-T[0],v=Pt.tv(y);return isO(u,v)?kd+'|0|'+Math.floor(u/2)+'|'+Math.floor(v/2):null;};
-              const nearL=Pt.LM.some((A,a)=>el(A)&&ld[a]<=(A.arm?3.5:4.5));return nearL?(tryL()||tryT()):(tryT()||tryL());};
-            for(let y=0;y<fh;y++)for(let x=0;x<fw;x++){const i=at(x,y),kd=kind(i);if(!kd)continue;if(D.px[i]===P.px[i]&&D.px[i+1]===P.px[i+1]&&D.px[i+2]===P.px[i+2])continue;
-              const c=cellOf(kd,x,y);if(c)dots.set(c,(dots.get(c)||0)+1);}
+              const nearL=Pt.LM.some((A,a)=>(el(A)||A.arm)&&ld[a]<=(A.arm?3:4.5));return nearL?(tryL()||tryT()):tryT();};
+            // the dots: clusters of changed px (8-connected); a cluster near the bone of an arm that carries its own dots, or of a leg, is that limb's
+            // dot (its place on the bone names it), any other is the torso's (its tile names it)
+            const chg=new Uint8Array(fw*fh);for(let y=0;y<fh;y++)for(let x=0;x<fw;x++){const i=at(x,y);if(kind(i)&&(D.px[i]!==P.px[i]||D.px[i+1]!==P.px[i+1]||D.px[i+2]!==P.px[i+2]))chg[y*fw+x]=1;}
+            for(let j0=0;j0<fw*fh;j0++){if(chg[j0]!==1)continue;const q=[],st=[j0];chg[j0]=2;while(st.length){const j=st.pop(),x=j%fw,y=(j/fw)|0;q.push([x,y]);
+                for(let b2=-1;b2<=1;b2++)for(let a2=-1;a2<=1;a2++){const xx=x+a2,yy=y+b2;if(xx<0||yy<0||xx>=fw||yy>=fh)continue;const jj=yy*fw+xx;if(chg[jj]===1){chg[jj]=2;st.push(jj);}}}
+              const kd=kind(at(q[0][0],q[0][1])),Pt=parts[kd],cx=q.reduce((t,v)=>t+v[0],0)/q.length,cy=q.reduce((t,v)=>t+v[1],0)/q.length;let best=-1,bdist=1e9;
+              const inB=cx>=tb[0]-0.5&&cx<=tb[2]+0.5&&cy>=tb[1]-0.5&&cy<=tb[3]+0.5;
+              Pt.LM.forEach((A,a)=>{const on=A.arm?armOn[a]:!inB;const dd=Math.min(segD(cx,cy,A.s,A.e),segD(cx,cy,A.e,A.w));if(on&&dd<=(A.arm?3:4.5)&&dd<bdist){bdist=dd;best=a;}});
+              let c=null;if(best>=0&&!r2&&!r3)c=kd+'|'+(best+1)+'|'+LK2(Pt.LM[best],cx-0.5,cy-0.5);
+              else{for(const [x,y] of q){const u=x-T[0],v=Pt.tv(y);if(isO(u,v)){c=kd+'|0|'+Math.floor(u/2)+'|'+Math.floor(v/2);break;}}if(!c&&best>=0)c=kd+'|'+(best+1)+'|'+LK2(Pt.LM[best],cx-0.5,cy-0.5);}
+              if(!c)continue;dots.set(c,(dots.get(c)||0)+q.length);if(c.includes('|S|')){const xs=q.map(v=>v[0]),ys=q.map(v=>v[1]),sq=q.length===4&&Math.max(...xs)-Math.min(...xs)===1&&Math.max(...ys)-Math.min(...ys)===1;
+                if(!(c.startsWith('bottom|')&&q.length<4)){res.shape[sq?0:1]++;if(!sq&&res.shapeBad.length<400)res.shapeBad.push(`${body} ${g} ${cn} ${dir}${f} ${c} (${q.length} px)`);}}}
             // a cell's footprint in this frame, and whether each of its px is open (this garment's cloth, nothing in front of the cell's part)
             const foot=c=>{const [kd,ps,cu,cv]=c.split('|'),p=+ps,Pt=parts[kd],o=[],lc=cu+'|'+cv;
               if(p===0){for(let y=0;y<fh;y++){const v=Pt.tv(y);if(Math.floor(v/2)!==+cv)continue;for(const dx of [0,1]){const x=T[0]+2*+cu+dx;if(x>=0&&x<fw)o.push([x,y]);}}}
-              else{const A=Pt.LM[p-1];for(let y=0;y<fh;y++)for(let x=0;x<fw;x++){const d1=segD(x,y,A.s,A.e),d2=segD(x,y,A.e,A.w);if(Math.min(d1,d2)>(A.arm?4.5:5.5)+3)continue;
-                const t=limbAt(x,y,A.s,A.e,A.w,d2<d1,A.sh);if(LK(A,t)===lc)o.push([x,y]);}}
+              else{const A=Pt.LM[p-1],[,col,nn]=lc.split('|').slice(0),cl=+cv.split('|')[0],n=+c.split('|').pop(),b0=A.arm||!cl?3.5:6.5,ac=A.arm?0:cl?1.5:-1.5;
+                const [bx,by,ux,uy]=bonePt(A,b0+5*n),cx=Math.round(bx+uy*ac),cy=Math.round(by-ux*ac);   // (its place on the bone, a 5x5 box round it: the stamp and its pixel of give)
+                for(let y=cy-2;y<=cy+2;y++)for(let x=cx-2;x<=cx+2;x++)if(x>=0&&y>=0&&x<fw&&y<fh)o.push([x,y]);}
               return o.map(([x,y])=>{const i=at(x,y),shown=kind(i)===kd&&(D.px[i]!==P.px[i]||D.px[i+1]!==P.px[i+1]||D.px[i+2]!==P.px[i+2]);
                 let open=kind(i)===kd;if(open){const ld=Pt.LM.map(A=>Math.min(segD(x,y,A.s,A.e),segD(x,y,A.e,A.w)));
                   if(p===0)open=!Pt.LM.some((A,a)=>A.arm&&A.front&&ld[a]<=4.5);
                   else{const me=Pt.LM[p-1];open=!Pt.LM.some((A,a)=>a!==p-1&&ld[a]<=(A.arm?4.5:5.5))&&!(me.arm&&!me.front&&x>=tb[0]&&x<=tb[2]&&y>=tb[1]&&y<=tb[3]&&ld[p-1]>3.5);}}
                 return {shown,open};});};
             fr.push({dots,foot});}
+          const has=(F2,c)=>F2&&(F2.dots.has(c)||c.includes('|S|')&&F2.foot(c).some(q=>q.shown));   // (a limb's dot: shown anywhere in the box at its place)
           for(let f=0;f<C.n;f++){const A=fr[f];if(!A)continue;const pr=f>0?f-1:loop?C.n-1:-1,nx=f<C.n-1?f+1:loop?0:-1;
-            for(const c of A.dots.keys())if(!(pr>=0&&pr!==f&&fr[pr]&&fr[pr].dots.has(c))&&!(nx>=0&&nx!==f&&fr[nx]&&fr[nx].dots.has(c)))res.iso.push(`${body} ${g} ${cn} ${dir}${f} ${c}`);
-            if(cn==='idle'&&/[WE]/.test(dir)){const k2=body+' '+dir,cnt=[...A.dots.keys()].filter(c=>c.startsWith('top|')).length;res.side[k2]=Math.min(res.side[k2]===undefined?99:res.side[k2],cnt);}}
+            for(const c of A.dots.keys())if(!(pr>=0&&pr!==f&&has(fr[pr],c))&&!(nx>=0&&nx!==f&&has(fr[nx],c)))res.iso.push(`${body} ${g} ${cn} ${dir}${f} ${c}`);
+            if(/^(idle|walk|run)$/.test(cn)&&/[WE]/.test(dir)){const k2=body+' '+cn+' '+dir,cnt=[...A.dots.keys()].filter(c=>c.startsWith('top|')).length;res.side[k2]=Math.min(res.side[k2]===undefined?99:res.side[k2],cnt);}}
           let shown=0;for(let f=0;f<C.n;f++){const A=fr[f];if(!A)continue;shown+=A.dots.size;const g2=f+1<C.n?f+1:loop?0:-1;if(g2<0||g2===f||!fr[g2])continue;
             for(const c of A.dots.keys()){res.pairs++;const ft=fr[g2].foot(c);if(ft.some(q=>q.shown))continue;if(ft.filter(q=>q.open).length>=2)res.fail.push(`${body} ${g} ${cn} ${dir}${f}->${g2} ${c}`);}}
           res.cells+=shown;res.per[dir]=(res.per[dir]||0)+shown;}}}}
-  window.C2_DOTS_R2=0;window.C2_DOTS_R3=0;window.C2_DOTS_ISO1=null;gdSet(sv.body,sv.body);w.body=sv.body;w.pat.top=sv.top;w.pat.bottom=sv.bottom;if(typeof applyLook==='function')applyLook();
+  window.C2_DOTS_R2=0;window.C2_DOTS_R3=0;window.C2_DOTS_R4=0;window.C2_DOTS_ISO1=null;gdSet(sv.body,sv.body);w.body=sv.body;w.pat.top=sv.top;w.pat.bottom=sv.bottom;if(typeof applyLook==='function')applyLook();
   return JSON.stringify(res);})();}
 (async()=>{const b=await chromium.launch();
   const A=await open(b,'hd=1');
@@ -181,7 +199,7 @@ function R3DOTS(r2,r3){return (async()=>{
   ok('the pattern reaches the cloth: of the cloth px on a 2 whose 4-neighbours are the same cloth, 95%+ changed per part (a px beside an outline, skin or another slot stays plain, so a garment\'s marks show)',recall('torso')>=0.95&&recall('arm')>=0.95&&recall('leg')>=0.95,{torso:recall('torso').toFixed(2),arm:recall('arm').toFixed(2),leg:recall('leg').toFixed(2)});
   ok('can-fail: the trouser legs read against the torso origin alone (round 1, the plaid sliding over the swinging legs) fail on the walk (precision under 0.5 in every walk frame)',can.length===0&&cl[0]>200,{legPx:cl[0],passing:can.slice(0,4)});
   const sh=JSON.parse(await A.ev(`(${R3SHIP.toString()})(false)`)),sc=JSON.parse(await A.ev(`(${R3SHIP.toString()})(true)`));
-  ok('shipped with ?hd=1 alone: the plaid shirt and the striped trousers compose through round 3\'s plan (the marks rule), the dots do not (round 4 behind ?pat2=1)',(sh.plans['plaid/stripes']||[]).includes('pl_top_shirt')&&(sh.plans['plaid/stripes']||[]).includes('pl_bottom_trousers')&&(sh.plans['dots/']||[]).length===0,sh.plans);
+  ok('shipped with ?hd=1 alone: the plaid shirt, the striped trousers and the dotted shirt compose through round 3\'s plan (the marks rule; the dots locked at 6)',(sh.plans['plaid/stripes']||[]).includes('pl_top_shirt')&&(sh.plans['plaid/stripes']||[]).includes('pl_bottom_trousers')&&(sh.plans['dots/']||[]).includes('pl_top_shirt'),sh.plans);
   ok('shipped plaid: no navy band runs 4+ px along the silhouette beside its outline (idle, walk, run, S W N E: the back edge never reads 4-5 px dark)',sh.runs===0&&sh.longest>=1,{runs:sh.runs,longest:sh.longest,where:sh.where});
   ok('can-fail: with the 1 px gap off (C2_HUG_OFF) the band runs along the outline (the walk side on)',sc.runs>=3&&sc.walkSide>=1,{runs:sc.runs,walkSideOn:sc.walkSide,where:sc.where});
   ok('shipped plaid: a crossing is darker than the band beside it, 90%+ (idle S W N E, the lit cloth; t364)',sh.cross[1]>=40&&sh.cross[0]/sh.cross[1]>=0.9,{cross:sh.cross});
@@ -196,14 +214,17 @@ function R3DOTS(r2,r3){return (async()=>{
     ok('round 3 marks: the bands run out to the outline: of the cloth px beside the silhouette, the hem or an arm\'s contour that the tile marks, 95%+ changed (round 2 left them all plain: the rim)',m.edge[1]>=300&&m.edge[0]/m.edge[1]>=0.95,{edge:m.edge,share:(m.edge[0]/Math.max(1,m.edge[1])).toFixed(3)});
     ok('round 3 marks: plain beside skin and another slot, and in the placket band facing S (the buttons read); a restored outline never at the shoulder',m.det[0]===0&&m.det[1]>=200&&m.pk[0]===0&&m.pk[1]>=200&&m.restShoulder===0,{besideSkinOrSlot:m.det,placket:m.pk,restShoulder:m.restShoulder});
     ok('round 3 marks can-fail: round 2\'s rule (every px beside an outline plain) fails the outline share (under 0.5)',m.edgeR2[1]>=300&&m.edgeR2[0]/m.edgeR2[1]<0.5,{edgeR2:m.edgeR2});}
-  const dt=JSON.parse(await Q.ev(`(${R3DOTS.toString()})(false,false)`));
+  const dt=JSON.parse(await Q.ev(`(${R3DOTS.toString()})(false,false,false)`));
   if(dt.err)ok('round 3: the dots composites built',false,dt);else{
     ok('round 3 dots: no dot comes and goes: a dot shown in a frame of a clip still shows in the next unless what lies in front covers it (shirt and trousers, both bodies, the move group and the axe, S W N E)',dt.pairs>=500&&dt.fail.length===0&&dt.cells>=500,{pairs:dt.pairs,dotsShown:dt.cells,perFacing:dt.per,fail:dt.fail.slice(0,6)});
     ok('round 4 dots: no dot shows in one isolated frame (neither frame beside it shows it; the walk, run and idle wrap), though nothing covers it',dt.iso.length===0,{isolated:dt.iso.length,first:dt.iso.slice(0,6)});
-    ok('round 4 dots: side on at idle every frame shows 2 or more dots on the shirt (the near sleeve\'s own column), both bodies, W and E',Object.keys(dt.side).length===4&&Object.values(dt.side).every(v=>v>=2),dt.side);
-    const d3=JSON.parse(await Q.ev(`(${R3DOTS.toString()})(false,true)`));
+    ok('dots (the lock): side on every frame of the idle, the walk and the run shows 2 or more dots on the shirt (the near sleeve\'s own), both bodies, W and E',Object.keys(dt.side).length===12&&Object.values(dt.side).every(v=>v>=2),dt.side);
+    ok('dots (the lock): every sleeve dot (and every whole trouser-leg dot) is an upright 2x2 in every frame: its shape never changes as the limb swings',dt.shape[0]>=300&&dt.shape[1]===0,{square:dt.shape[0],other:dt.shape[1],first:dt.shapeBad.slice(0,4)});
+    const d4=JSON.parse(await Q.ev(`(${R3DOTS.toString()})(false,false,true)`));
+    ok('dots (the lock) can-fail: round 4\'s dots, laid through the rotated sleeve, change shape (his walk E 3-5: a slash)',d4.shapeBad.some(x=>/^m move walk E[345] /.test(x)),{other:d4.shape[1],walkE:d4.shapeBad.filter(x=>/^m move walk E[345] /.test(x)).slice(0,4)});
+    const d3=JSON.parse(await Q.ev(`(${R3DOTS.toString()})(false,true,false)`));
     ok('round 4 dots can-fail: round 3\'s dots with his walk E frame 4\'s dots hidden in frames 3 and 5 (the critic\'s flicker, shown in that frame only) count as isolated',d3.iso.some(x=>/^m move walk E4 /.test(x)),{isolated:d3.iso.length,walkE4:d3.iso.filter(x=>/^m move walk E4 /.test(x)),side:d3.side});
-    const dc=JSON.parse(await Q.ev(`(${R3DOTS.toString()})(true,false)`));
+    const dc=JSON.parse(await Q.ev(`(${R3DOTS.toString()})(true,false,false)`));
     ok('round 3 dots can-fail: round 2\'s rule (each frame decided alone, the arm an edge in the 2 px margin) blinks (walk E: the hip dot)',dc.fail.length>=3&&dc.fail.some(x=>/ walk [EW]/.test(x)),{fail:dc.fail.length,walkSideOn:dc.fail.filter(x=>/ walk [EW]/.test(x)).slice(0,4),first:dc.fail.slice(0,3)});}
   ok('no page errors (?hd=1&pat2=1)',!Q.errs.length,Q.errs.slice(0,3));await Q.ctx.close();
   const O=await open(b,'');

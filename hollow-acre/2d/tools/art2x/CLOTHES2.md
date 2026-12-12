@@ -1,7 +1,33 @@
 # P1 clothes and accessories on player sheet v2 (CLOTHES2: pipeline notes, until merged into PIPELINE.md §10)
 
-Status, Dec 12 (latest): batch 7 round 3 judged 6.0: PLAID and STRIPES approved and SHIPPED behind ?hd=1 (with the critic's polish); the DOTS
-round 4 sent (judge/pl2_p1g_patterns_r4/, behind ?pat2=1); batch 6 LOCKED and installed; batch 8 done (test_outfit2); the polish pass done.
+## CLOTHES SUMMARY (Dec 12): every clothing batch DONE, everything behind ?hd=1, today's game unchanged without it
+
+| Batch | What | Status |
+|---|---|---|
+| s0/s1 style sample | hoodie, crop top, low-cut top (+ cleavage option), mini skirt, short shorts, shorts, scarf | approved 6.0, installed (the cowboy hat went to the hats artist) |
+| 1 shoes | shoes, sneakers, wellies, riding boots | LOCKED, installed (tall boots drawn over the bottoms) |
+| 2 everyday tops | shirt, tee, long tee, sweater, turtleneck, tank, polo, raglan, blouse, western, uniform | LOCKED, installed |
+| 3 bottoms and socks | trousers, work trousers, skirt, pleated, long skirt; ankle, crew and knee socks | LOCKED, installed |
+| 4 one-pieces and outers | dress, nightgown, robe, pinafore; jacket, cardigan, long coat, vest, open shirt, overalls, barn coat, puffer, trench, apron, peacoat, shawl, raincoat | LOCKED, installed |
+| 5 hats | all 29 | HANDED OFF to the hats artist (hats2.py, src/hats2.js, HATS2.md) |
+| 6 glasses and accessories | the 4 + 8 glasses, the 8 accessories, the 8 wardrobe_acc pieces, gloves and cuff | LOCKED, installed |
+| 7 patterns | plaid 6.5, stripes 6.5 (round 3), dots 6 (round 4, with the lock polish) | LOCKED, SHIPPED with ?hd=1 (`SHIP3` in src/clothes2.js); other tiles keep round 2's per-part tile (?pat2=1 shows round 3's rule on them) |
+| 8 today's 14 one-piece outfits | split into v2 parts on load (`WARDROBE_OUTFIT_MAP`) | done, test_outfit2 |
+
+**Final polish list** (one eye pass at the end; details in "The rollout batches" and "The final polish list" below): the raglan's nape lit edge
+62% (line 60%); the long tee's night gap 0.082 and the blouse collar's band 0.082; the brick sweater's back view, 185 skin px against 200; the
+mini skirt's and the open shirt's night gaps 0.082; the HAIR note (long hair's ends on the shirt's back 0.012-0.071 by moonlight, the plain shirt
+as well: a hair-side fix); the pale and cream plain and dotted shirts 0.001-0.022 from the palest skin by moonlight (§11.9); long hair on the plaid
+back at 0.012.
+
+**Known accepted leftovers:** boot-gap fails on one held frame (wellies, her hoe N5, 3 px under the short shorts and shorts; approved as is). The
+patterns: only the default shirt red takes the dark navy Auto plaid colour (every other dye keeps Auto, two steps down); the dotted trousers'
+leg columns fit standing but mostly not on the front-on walk (steady per clip, plain while walking); a short sleeve carries one dot side on, and
+the run side on two; the round 3 rule is not shipped for the 19 other tiles (pinstripe, tartan, the art tiles); the dots' trouser colour is the
+cream a step down.
+
+Status, Dec 12 (latest): batch 7 LOCKED and SHIPPED (plaid and stripes approved in round 3, the dots locked at 6 in round 4 and shipped with the
+lock polish); every clothing batch done.
 Earlier, Dec 7: round 2 (s1) is built: judge/pl2_p1g_clothes_s1/ (local), 141 checks, all PASS; see "Round 2 (s1)" at the end.
 Earlier, Dec 6 (late): the STYLE SAMPLE (s0) was built and sent to the critic: `clothes2.py`, the judge folder
 judge/pl2_p1g_clothes_s0/ (local). Its layers are staged in judge/_c2run/layers (local), NOT installed in spr/hd until the sample
@@ -1572,6 +1598,22 @@ The critic's dots at 5.5 (round 3). All in src/clothes2.js `dots3`:
   dot at 3 px after hiding under the arm in 2-3): it read as a pop-in, gone in round 4 with the side-on torso dots.
 - If the dots can't reach 6: lock round 4 (the better: no fleck, no flicker, dotted sleeves). Tools: c11/p4looks.json, p4_folder.py,
   dots_r4_patch.py, test_r4_patch.py, why.py (a cell's failing frames from a dbg3 dump).
+
+## Batch 7 LOCKED: the dots at 6 (round 4), shipped with the lock polish (Dec 12)
+
+- **Shipped** (`SHIP3.dots`): the round 4 dots with ?hd=1 alone; the trousers' dot the cream a step down (white on navy was the loudest mark).
+- **Upright stamps** (`stamps3`, the critic's first fix, STANDARD 6.2): a sleeve's or a trouser leg's dot is an upright 2x2 stamped at its point
+  on the bone (round 4 laid it through the rotated sleeve: a 2x2 in walk E 0-2 and 6-7, a 1 px slash in 3-5). Every 5 px along (LDOT [5, 3]:
+  at 6 her bent running arm kept one); a sleeve's dots zigzag a pixel either side of the bone (three in a row read as buttons), a leg's run in
+  two half-dropped columns 1.5 px either side; each keeps 1 px of its limb's cloth from the silhouette (her walk S nicked it) and may meet the
+  arm's contour over the torso. Each dot leads with the offset that fits the most frames and lets a neighbour offset (a pixel across or along)
+  stand in a frame it misses; a frame none fits drops it for the clip. Side on the trouser legs overlap: a leg dot that meets another dot gives way
+  for the clip (no 8 px blob).
+- **Side on the near arm is in front in every frame** (the dots' plan only; plaid and stripes keep the rig's flag): its column shows all clip
+  long; the default shirt shows 3-4 dots at idle, 3 on the walk, 2 on the run, both bodies.
+- **test_tile2**: the dot check groups dots into clusters and names a limb's by its place on the bone; every sleeve dot is an upright 2x2 in every
+  frame (can-fail `C2_DOTS_R4`: round 4's slash in his walk E 3-5); 2+ shirt dots side on in every idle, walk and run frame; the steadiness and
+  isolated-frame checks as round 4.
 
 ## Batch 8: today's 14 one-piece outfits on v2 (Dec 12)
 
