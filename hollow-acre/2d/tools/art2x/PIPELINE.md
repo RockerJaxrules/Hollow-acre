@@ -161,6 +161,9 @@ The player isn't one sheet. The game builds it from layers (`pl_base`, `pl_top_s
   white below it at tier 3, pallor, sweat, tears, the mouth stretched over the teeth (tier 3) and dropped open in a gasp
   (tier 4). A drawn 2x fear face can replace it with the same tiers.
   - The painted face goes on the base and under everything drawn after it (hair, collars, glasses), as at 1x.
+- **The HUD portrait** (the face beside the clock, fear378.js) is drawn from the player sheet v2 with `?hd=1` (src/hudface2.js,
+  `HUD2.md`): the idle frame facing you composed again in two passes (under the body's layers, over the rest), so it is the sprite's
+  own head, with hand-placed fear faces on the under pass. A look the world still draws from today's path keeps today's face.
 - **Patterns** (plaid, stripes, dots on tops and bottoms) come from the game's 16-pixel tiles, laid on the garment's
   pattern-phase colours. At 2x they come out as 2x2 blocks. Finer patterns need 2x tiles (engine work).
 - **Hats.**

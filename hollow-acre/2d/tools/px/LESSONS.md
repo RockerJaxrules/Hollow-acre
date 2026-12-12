@@ -2556,6 +2556,24 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - A knot or a mark on a fence tile repeats on every tile: keep it one or two pixels. Lean the shade steps toward violet.
 - Speckled dark dots as wood texture read as grit: a few long grain streaks and a worn break in the lit edge do it.
 
+## The HUD portrait v2 (P1i, Dec 12: s0 blind 6.5, the style approved; r2 the polish)
+- [P1i s0] A HUD portrait cut from the sprite's own composed frame never drifts from the player: compose the idle frame facing you in
+  two passes with the sprite composer's own options (under: the body and its face items; over: everything after the body) and check
+  under + over equals the world's frame, 0 px, on looks with every kind of layer (hats, beards, glasses, face items, a second eye colour).
+- [P1i s0] Frame a HUD head at one art pixel per css pixel (exact at device pixel ratio 1, 2 and 3), the whole head in the box: the hat,
+  the afro, the beard and glasses read at once. 1.5 css px per art px fills the box with the face but cuts them off and makes the two
+  eyes different widths at ratio 1.
+- [P1i s0 critic, first fix] At 1x a fringe or a brim hides the brows on 6 looks of 8, and then uneasy and scared read as calm (the
+  v2 hairline sits 1-2 rows over the brows). In the portrait (not the sprite) a tier's brows go OVER the fringe or brim in the hair's
+  outline colour, so each tier moves the brows 2-4 px that no hair hides; test each tier against every other at 1x (40+ px apart).
+- [P1i s0 critic] A toothy bar with level corners reads as a grin: a fear grimace drops its corners 2 px, 5 px of teeth.
+- [P1i s0 critic] Pallor mixed toward a cool grey turns dark skin grey-taupe, read as another skin tone: keep the skin's hue, drain its
+  saturation (x 1-1.1k) and lift its value less the darker it is.
+- [P1i r2] The over pass carries skin (the hair's shadow cast on the brow, skin between fringe locks): a skin-wide effect such as the
+  pallor runs on it too, or an unpaled band stays under the fringe.
+- [P1i s0 critic] A plain shut blink over a fear tier reads as calm: from scared on the blink is a squeezed wince ("> <" lids, a crease
+  under each eye).
+
 ## Faces and makeup on a 48x64 walker (wardrobe #378, Nov 28: r1 5/10, r2 4.5/10, the survivors shipped)
 - A mark on a face must keep about 2 value steps of contrast on BOTH light and dark skin. A fixed colour that reads on pale skin vanishes on dark skin (brows, shadow, ink) and a pale one vanishes on light skin (scars, metal). Push each pixel's brightness away from the skin pixel it lands on: dark marks always darker, scars always lighter, never flip a dark mark to grey.
 - Blush on dark skin as a red pixel reads as a cut. Mix the blush half into the skin's own colour so it warms the cheek.
