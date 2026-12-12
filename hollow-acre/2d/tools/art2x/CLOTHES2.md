@@ -943,6 +943,27 @@ judge/_c2run/cache_bottoms_r2j.
 - At install (after the critic): `write_layers(['longskirt', 'socks_ankle'])`, index HEAD's plus only those; src/clothes2.js `BOTTOM_DEF`
   longskirt `#22222e`, `SOCK_DEF` ankle `#1e2434`.
 
+## Batch 3 LOCKED (Dec 12): the long skirt (6.5) and the ankle sock (6) installed behind ?hd=1
+
+The critic's round 3: LONG SKIRT 6.5 and ANKLE SOCK 6, both APPROVED; with the knee skirt, pleated skirt, crew and knee socks installed
+earlier, batch 3 is complete. The lock polish (tests only; judge/pl2_p1g_install_bottoms2/lock_3x.png sets round 3 over the lock):
+- *Ankle sock* (the critic's first fix: at the shadow step its band read as the shoe a row taller and vanished at night): the band under
+  the lit edge held at the base step (`c2_sockb`), and its top up to 0.55 of the shin (`SOCK_TOP`; 0.62 left no row between the lit edge
+  and the shoe), so one row of mid navy shows over the shoe: the outline, the lit edge, a navy row, the shoe. Its top is about 2 rows under
+  the crew's. Night 0.087 (the margin spent, not within 5% of the line).
+- *Long skirt*: a step lighter first pick, `#2e2e3e` (`#22222e` sat near its outline's value, so its creases and outline vanished at 1x:
+  a flat cut-out); night 0.089 (`#323244` 0.085 and `#363648` 0.081 come within 5% of the line). Front and back its hem wider than the
+  knee skirt's (`hem_out` 4.6; 31 px was under the knee's 33), the side line straight from the hips (`KNEE_HIP`) to the hem, the knee
+  points kept only where they stand outside it (with the wider hem they bent the line in: a bell). Side on, straight lines from the
+  waist's front and back to the hem's, the hem at least `hem_min` (19) px across about its middle, and the cloth over the legs where the
+  hull reaches them kept: the run's flight keeps its A (the hull followed the legs and read as trousers) and the walk's forward shin no
+  longer makes a lump at the hem's front.
+- Installed: `write_layers(['longskirt', 'socks_ankle'])`, 28 sheets plus packs (`pl2_bottom_longskirt*`, `pl2_socks_ankle*`), the staged
+  sheets equal a live cut; index.json HEAD's plus only those 28; src/clothes2.js `BOTTOM_DEF` longskirt `#2e2e3e`, `SOCK_DEF` ankle
+  `#1e2434`. Checks: judge/pl2_p1g_install_bottoms2/check.txt 58 PASS 0 FAIL; smoke off and on; test_hd; test_pl2; hd_index 0 errors; in
+  game the long skirt over wellies reads 12021 to 0 as the skirt over the boot, and the ankle sock draws as its own layer under the shoe.
+  The judged round 3 caches: judge/_c2run/cache_bottoms_r3j.
+
 ## Batch 4 (next: one-pieces and outers), the state at handover (Dec 12)
 
 Not started. Batch 3's bottoms r2 folder is with the critic (judge/pl2_p1g_bottoms_r2/). The coordinator APPROVED three decisions (Dec 12):

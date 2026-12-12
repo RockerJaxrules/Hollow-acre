@@ -43,12 +43,12 @@
   for(const r of A)if(r&&r.cat==='top'&&TOP_DEF[r.id])r.def=Object.assign({},r.def,TOP_DEF[r.id]);
   // the bottoms' first picks (rollout batch 3), only those with v2 art installed: the work trousers' knee patches a tan duck (their v2
   // patches are filled with a lit top edge; on today's dark #3a3a28 they read as a dark smudge)
-  // the knee skirt and the pleated skirt are dark (bare legs at night put every mid value on the skin's value)
-  const BOTTOM_DEF={worktrousers:{bottom:'#5a5a3a',bottom2:'#8a7a50'},skirt:{bottom:'#2e2228'},pleated:{bottom:'#2a2030'}};
+  // the knee, pleated and long skirts are dark (bare legs at night put every mid value on the skin's value)
+  const BOTTOM_DEF={worktrousers:{bottom:'#5a5a3a',bottom2:'#8a7a50'},skirt:{bottom:'#2e2228'},pleated:{bottom:'#2a2030'},longskirt:{bottom:'#2e2e3e'}};
   for(const r of A)if(r&&r.cat==='bottom'&&BOTTOM_DEF[r.id])r.def=Object.assign({},r.def,BOTTOM_DEF[r.id]);
   // the socks' first pick, a dark navy (the slot's cream is the pale skin's value by moonlight), only the kinds with v2 sheets installed.
   // The sock items are the wardrobe's own (wardrobe378.js), not the art's
-  const SOCK_DEF={crew:{socks:'#1e2434'},knee:{socks:'#1e2434'}};
+  const SOCK_DEF={ankle:{socks:'#1e2434'},crew:{socks:'#1e2434'},knee:{socks:'#1e2434'}};
   if(typeof WD!=='undefined'&&WD.cats)for(const e of (WD.cats.socks||[]))if(e&&SOCK_DEF[e.id])e.def=Object.assign({},e.def,SOCK_DEF[e.id]);
   if(typeof wdArt==='function')wdArt();
   // the maker: the Top grid leaves the cleavage option out; a neckline row under it toggles it while a low-cut top is worn

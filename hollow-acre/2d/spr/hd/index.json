@@ -36049,6 +36049,970 @@
     },
     "src": "spr/hd/pl2_beard_stubble_strike_m.png"
    },
+   "pl2_bottom_longskirt_axe_f": {
+    "body": "f",
+    "clips": [
+     "axe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "axe",
+    "layer": "bottom_longskirt",
+    "pack": {
+     "box": {
+      "0": [
+       30,
+       94,
+       37,
+       24,
+       0
+      ],
+      "1": [
+       35,
+       94,
+       28,
+       28,
+       24
+      ],
+      "2": [
+       30,
+       94,
+       37,
+       24,
+       52
+      ],
+      "3": [
+       34,
+       94,
+       27,
+       28,
+       76
+      ]
+     },
+     "src": "spr/hd/pack/pl2_bottom_longskirt_axe_f.png"
+    },
+    "src": "spr/hd/pl2_bottom_longskirt_axe_f.png"
+   },
+   "pl2_bottom_longskirt_axe_m": {
+    "body": "m",
+    "clips": [
+     "axe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "axe",
+    "layer": "bottom_longskirt",
+    "pack": {
+     "box": {
+      "0": [
+       31,
+       94,
+       35,
+       24,
+       0
+      ],
+      "1": [
+       35,
+       94,
+       28,
+       28,
+       24
+      ],
+      "2": [
+       31,
+       94,
+       35,
+       24,
+       52
+      ],
+      "3": [
+       34,
+       94,
+       27,
+       28,
+       76
+      ]
+     },
+     "src": "spr/hd/pack/pl2_bottom_longskirt_axe_m.png"
+    },
+    "src": "spr/hd/pl2_bottom_longskirt_axe_m.png"
+   },
+   "pl2_bottom_longskirt_can_f": {
+    "body": "f",
+    "clips": [
+     "can"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "can",
+    "layer": "bottom_longskirt",
+    "pack": {
+     "box": {
+      "0": [
+       31,
+       94,
+       37,
+       24,
+       0
+      ],
+      "1": [
+       34,
+       94,
+       25,
+       28,
+       24
+      ],
+      "2": [
+       29,
+       94,
+       37,
+       24,
+       52
+      ],
+      "3": [
+       37,
+       94,
+       26,
+       28,
+       76
+      ]
+     },
+     "src": "spr/hd/pack/pl2_bottom_longskirt_can_f.png"
+    },
+    "src": "spr/hd/pl2_bottom_longskirt_can_f.png"
+   },
+   "pl2_bottom_longskirt_can_m": {
+    "body": "m",
+    "clips": [
+     "can"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "can",
+    "layer": "bottom_longskirt",
+    "pack": {
+     "box": {
+      "0": [
+       32,
+       94,
+       35,
+       24,
+       0
+      ],
+      "1": [
+       34,
+       94,
+       25,
+       28,
+       24
+      ],
+      "2": [
+       30,
+       94,
+       35,
+       24,
+       52
+      ],
+      "3": [
+       37,
+       94,
+       26,
+       28,
+       76
+      ]
+     },
+     "src": "spr/hd/pack/pl2_bottom_longskirt_can_m.png"
+    },
+    "src": "spr/hd/pl2_bottom_longskirt_can_m.png"
+   },
+   "pl2_bottom_longskirt_f": {
+    "body": "f",
+    "clips": [
+     "idle",
+     "walk",
+     "run",
+     "reach",
+     "hurt",
+     "sit",
+     "spellcast"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "move",
+    "layer": "bottom_longskirt",
+    "pack": {
+     "box": {
+      "0": [
+       30,
+       94,
+       37,
+       24,
+       0
+      ],
+      "1": [
+       33,
+       95,
+       25,
+       24,
+       24
+      ],
+      "10": [
+       29,
+       94,
+       39,
+       20,
+       247
+      ],
+      "11": [
+       33,
+       94,
+       30,
+       28,
+       267
+      ],
+      "12": [
+       30,
+       95,
+       39,
+       25,
+       295
+      ],
+      "13": [
+       30,
+       95,
+       32,
+       27,
+       320
+      ],
+      "14": [
+       30,
+       95,
+       37,
+       23,
+       347
+      ],
+      "15": [
+       37,
+       95,
+       30,
+       27,
+       370
+      ],
+      "16": [
+       30,
+       94,
+       37,
+       24,
+       397
+      ],
+      "17": [
+       33,
+       95,
+       27,
+       28,
+       421
+      ],
+      "18": [
+       30,
+       94,
+       37,
+       24,
+       449
+      ],
+      "19": [
+       37,
+       95,
+       26,
+       28,
+       473
+      ],
+      "2": [
+       30,
+       94,
+       37,
+       24,
+       48
+      ],
+      "20": [
+       30,
+       100,
+       37,
+       20,
+       501
+      ],
+      "21": [
+       31,
+       103,
+       27,
+       16,
+       521
+      ],
+      "22": [
+       30,
+       100,
+       37,
+       16,
+       537
+      ],
+      "23": [
+       39,
+       103,
+       27,
+       16,
+       553
+      ],
+      "24": [
+       30,
+       94,
+       39,
+       24,
+       569
+      ],
+      "25": [
+       33,
+       95,
+       25,
+       27,
+       593
+      ],
+      "26": [
+       28,
+       94,
+       39,
+       24,
+       620
+      ],
+      "27": [
+       39,
+       95,
+       24,
+       27,
+       644
+      ],
+      "3": [
+       39,
+       95,
+       24,
+       25,
+       72
+      ],
+      "4": [
+       29,
+       93,
+       39,
+       23,
+       97
+      ],
+      "5": [
+       32,
+       94,
+       32,
+       28,
+       120
+      ],
+      "6": [
+       29,
+       93,
+       39,
+       24,
+       148
+      ],
+      "7": [
+       32,
+       94,
+       32,
+       28,
+       172
+      ],
+      "8": [
+       29,
+       94,
+       39,
+       19,
+       200
+      ],
+      "9": [
+       33,
+       94,
+       30,
+       28,
+       219
+      ]
+     },
+     "src": "spr/hd/pack/pl2_bottom_longskirt_f.png"
+    },
+    "src": "spr/hd/pl2_bottom_longskirt_f.png"
+   },
+   "pl2_bottom_longskirt_hoe_f": {
+    "body": "f",
+    "clips": [
+     "hoe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "hoe",
+    "layer": "bottom_longskirt",
+    "pack": {
+     "box": {
+      "0": [
+       30,
+       94,
+       37,
+       24,
+       0
+      ],
+      "1": [
+       35,
+       94,
+       29,
+       29,
+       24
+      ],
+      "2": [
+       30,
+       94,
+       37,
+       23,
+       53
+      ],
+      "3": [
+       33,
+       94,
+       28,
+       29,
+       76
+      ]
+     },
+     "src": "spr/hd/pack/pl2_bottom_longskirt_hoe_f.png"
+    },
+    "src": "spr/hd/pl2_bottom_longskirt_hoe_f.png"
+   },
+   "pl2_bottom_longskirt_hoe_m": {
+    "body": "m",
+    "clips": [
+     "hoe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "hoe",
+    "layer": "bottom_longskirt",
+    "pack": {
+     "box": {
+      "0": [
+       31,
+       94,
+       35,
+       24,
+       0
+      ],
+      "1": [
+       35,
+       94,
+       29,
+       29,
+       24
+      ],
+      "2": [
+       31,
+       94,
+       35,
+       23,
+       53
+      ],
+      "3": [
+       33,
+       94,
+       28,
+       29,
+       76
+      ]
+     },
+     "src": "spr/hd/pack/pl2_bottom_longskirt_hoe_m.png"
+    },
+    "src": "spr/hd/pl2_bottom_longskirt_hoe_m.png"
+   },
+   "pl2_bottom_longskirt_m": {
+    "body": "m",
+    "clips": [
+     "idle",
+     "walk",
+     "run",
+     "reach",
+     "hurt",
+     "sit",
+     "spellcast"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "move",
+    "layer": "bottom_longskirt",
+    "pack": {
+     "box": {
+      "0": [
+       31,
+       94,
+       35,
+       24,
+       0
+      ],
+      "1": [
+       33,
+       95,
+       25,
+       24,
+       24
+      ],
+      "10": [
+       30,
+       94,
+       37,
+       20,
+       249
+      ],
+      "11": [
+       32,
+       94,
+       31,
+       28,
+       269
+      ],
+      "12": [
+       31,
+       95,
+       39,
+       25,
+       297
+      ],
+      "13": [
+       30,
+       95,
+       31,
+       27,
+       322
+      ],
+      "14": [
+       29,
+       95,
+       37,
+       23,
+       349
+      ],
+      "15": [
+       37,
+       95,
+       30,
+       27,
+       372
+      ],
+      "16": [
+       31,
+       94,
+       35,
+       24,
+       399
+      ],
+      "17": [
+       33,
+       94,
+       27,
+       29,
+       423
+      ],
+      "18": [
+       31,
+       94,
+       35,
+       24,
+       452
+      ],
+      "19": [
+       37,
+       95,
+       26,
+       28,
+       476
+      ],
+      "2": [
+       31,
+       94,
+       35,
+       24,
+       48
+      ],
+      "20": [
+       31,
+       100,
+       35,
+       20,
+       504
+      ],
+      "21": [
+       31,
+       102,
+       27,
+       17,
+       524
+      ],
+      "22": [
+       31,
+       100,
+       35,
+       16,
+       541
+      ],
+      "23": [
+       39,
+       102,
+       27,
+       17,
+       557
+      ],
+      "24": [
+       31,
+       94,
+       37,
+       24,
+       574
+      ],
+      "25": [
+       33,
+       94,
+       25,
+       28,
+       598
+      ],
+      "26": [
+       29,
+       94,
+       37,
+       24,
+       626
+      ],
+      "27": [
+       39,
+       94,
+       24,
+       28,
+       650
+      ],
+      "3": [
+       39,
+       95,
+       24,
+       25,
+       72
+      ],
+      "4": [
+       30,
+       93,
+       37,
+       23,
+       97
+      ],
+      "5": [
+       32,
+       93,
+       33,
+       29,
+       120
+      ],
+      "6": [
+       30,
+       93,
+       37,
+       24,
+       149
+      ],
+      "7": [
+       31,
+       93,
+       33,
+       29,
+       173
+      ],
+      "8": [
+       30,
+       94,
+       37,
+       19,
+       202
+      ],
+      "9": [
+       33,
+       94,
+       32,
+       28,
+       221
+      ]
+     },
+     "src": "spr/hd/pack/pl2_bottom_longskirt_m.png"
+    },
+    "src": "spr/hd/pl2_bottom_longskirt_m.png"
+   },
+   "pl2_bottom_longskirt_pick_f": {
+    "body": "f",
+    "clips": [
+     "pick"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "pick",
+    "layer": "bottom_longskirt",
+    "pack": {
+     "box": {
+      "0": [
+       30,
+       94,
+       37,
+       24,
+       0
+      ],
+      "1": [
+       35,
+       94,
+       28,
+       28,
+       24
+      ],
+      "2": [
+       30,
+       94,
+       37,
+       24,
+       52
+      ],
+      "3": [
+       34,
+       94,
+       27,
+       28,
+       76
+      ]
+     },
+     "src": "spr/hd/pack/pl2_bottom_longskirt_pick_f.png"
+    },
+    "src": "spr/hd/pl2_bottom_longskirt_pick_f.png"
+   },
+   "pl2_bottom_longskirt_pick_m": {
+    "body": "m",
+    "clips": [
+     "pick"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "pick",
+    "layer": "bottom_longskirt",
+    "pack": {
+     "box": {
+      "0": [
+       31,
+       94,
+       35,
+       24,
+       0
+      ],
+      "1": [
+       35,
+       94,
+       28,
+       28,
+       24
+      ],
+      "2": [
+       31,
+       94,
+       35,
+       24,
+       52
+      ],
+      "3": [
+       34,
+       94,
+       27,
+       28,
+       76
+      ]
+     },
+     "src": "spr/hd/pack/pl2_bottom_longskirt_pick_m.png"
+    },
+    "src": "spr/hd/pl2_bottom_longskirt_pick_m.png"
+   },
+   "pl2_bottom_longskirt_rod_f": {
+    "body": "f",
+    "clips": [
+     "rod"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "rod",
+    "layer": "bottom_longskirt",
+    "pack": {
+     "box": {
+      "0": [
+       28,
+       94,
+       40,
+       24,
+       0
+      ],
+      "1": [
+       35,
+       94,
+       25,
+       28,
+       24
+      ],
+      "2": [
+       29,
+       94,
+       40,
+       24,
+       52
+      ],
+      "3": [
+       36,
+       94,
+       25,
+       28,
+       76
+      ]
+     },
+     "src": "spr/hd/pack/pl2_bottom_longskirt_rod_f.png"
+    },
+    "src": "spr/hd/pl2_bottom_longskirt_rod_f.png"
+   },
+   "pl2_bottom_longskirt_rod_m": {
+    "body": "m",
+    "clips": [
+     "rod"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "rod",
+    "layer": "bottom_longskirt",
+    "pack": {
+     "box": {
+      "0": [
+       29,
+       94,
+       38,
+       24,
+       0
+      ],
+      "1": [
+       35,
+       94,
+       26,
+       28,
+       24
+      ],
+      "2": [
+       30,
+       94,
+       38,
+       24,
+       52
+      ],
+      "3": [
+       36,
+       94,
+       25,
+       28,
+       76
+      ]
+     },
+     "src": "spr/hd/pack/pl2_bottom_longskirt_rod_m.png"
+    },
+    "src": "spr/hd/pl2_bottom_longskirt_rod_m.png"
+   },
+   "pl2_bottom_longskirt_strike_f": {
+    "body": "f",
+    "clips": [
+     "strike"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "strike",
+    "layer": "bottom_longskirt",
+    "pack": {
+     "box": {
+      "0": [
+       28,
+       94,
+       40,
+       24,
+       0
+      ],
+      "1": [
+       34,
+       95,
+       25,
+       27,
+       24
+      ],
+      "2": [
+       29,
+       94,
+       39,
+       24,
+       51
+      ],
+      "3": [
+       38,
+       95,
+       25,
+       27,
+       75
+      ]
+     },
+     "src": "spr/hd/pack/pl2_bottom_longskirt_strike_f.png"
+    },
+    "src": "spr/hd/pl2_bottom_longskirt_strike_f.png"
+   },
+   "pl2_bottom_longskirt_strike_m": {
+    "body": "m",
+    "clips": [
+     "strike"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "strike",
+    "layer": "bottom_longskirt",
+    "pack": {
+     "box": {
+      "0": [
+       29,
+       94,
+       38,
+       24,
+       0
+      ],
+      "1": [
+       34,
+       95,
+       25,
+       27,
+       24
+      ],
+      "2": [
+       30,
+       94,
+       37,
+       24,
+       51
+      ],
+      "3": [
+       38,
+       94,
+       25,
+       28,
+       75
+      ]
+     },
+     "src": "spr/hd/pack/pl2_bottom_longskirt_strike_m.png"
+    },
+    "src": "spr/hd/pl2_bottom_longskirt_strike_m.png"
+   },
    "pl2_bottom_miniskirt_axe_f": {
     "body": "f",
     "clips": [
@@ -71716,6 +72680,970 @@
      "src": "spr/hd/pack/pl2_shoes_wellies_strike_m.png"
     },
     "src": "spr/hd/pl2_shoes_wellies_strike_m.png"
+   },
+   "pl2_socks_ankle_axe_f": {
+    "body": "f",
+    "clips": [
+     "axe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "axe",
+    "layer": "socks_ankle",
+    "pack": {
+     "box": {
+      "0": [
+       39,
+       112,
+       19,
+       5,
+       0
+      ],
+      "1": [
+       40,
+       112,
+       19,
+       5,
+       5
+      ],
+      "2": [
+       39,
+       112,
+       19,
+       5,
+       10
+      ],
+      "3": [
+       38,
+       112,
+       19,
+       5,
+       15
+      ]
+     },
+     "src": "spr/hd/pack/pl2_socks_ankle_axe_f.png"
+    },
+    "src": "spr/hd/pl2_socks_ankle_axe_f.png"
+   },
+   "pl2_socks_ankle_axe_m": {
+    "body": "m",
+    "clips": [
+     "axe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "axe",
+    "layer": "socks_ankle",
+    "pack": {
+     "box": {
+      "0": [
+       38,
+       112,
+       21,
+       5,
+       0
+      ],
+      "1": [
+       40,
+       110,
+       19,
+       7,
+       5
+      ],
+      "2": [
+       38,
+       112,
+       21,
+       5,
+       12
+      ],
+      "3": [
+       38,
+       111,
+       19,
+       6,
+       17
+      ]
+     },
+     "src": "spr/hd/pack/pl2_socks_ankle_axe_m.png"
+    },
+    "src": "spr/hd/pl2_socks_ankle_axe_m.png"
+   },
+   "pl2_socks_ankle_can_f": {
+    "body": "f",
+    "clips": [
+     "can"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "can",
+    "layer": "socks_ankle",
+    "pack": {
+     "box": {
+      "0": [
+       39,
+       112,
+       19,
+       4,
+       0
+      ],
+      "1": [
+       40,
+       112,
+       17,
+       5,
+       4
+      ],
+      "2": [
+       39,
+       112,
+       19,
+       4,
+       9
+      ],
+      "3": [
+       41,
+       112,
+       14,
+       5,
+       13
+      ]
+     },
+     "src": "spr/hd/pack/pl2_socks_ankle_can_f.png"
+    },
+    "src": "spr/hd/pl2_socks_ankle_can_f.png"
+   },
+   "pl2_socks_ankle_can_m": {
+    "body": "m",
+    "clips": [
+     "can"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "can",
+    "layer": "socks_ankle",
+    "pack": {
+     "box": {
+      "0": [
+       38,
+       112,
+       21,
+       5,
+       0
+      ],
+      "1": [
+       40,
+       112,
+       18,
+       5,
+       5
+      ],
+      "2": [
+       38,
+       112,
+       21,
+       5,
+       10
+      ],
+      "3": [
+       41,
+       111,
+       14,
+       6,
+       15
+      ]
+     },
+     "src": "spr/hd/pack/pl2_socks_ankle_can_m.png"
+    },
+    "src": "spr/hd/pl2_socks_ankle_can_m.png"
+   },
+   "pl2_socks_ankle_f": {
+    "body": "f",
+    "clips": [
+     "idle",
+     "walk",
+     "run",
+     "reach",
+     "hurt",
+     "sit",
+     "spellcast"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "move",
+    "layer": "socks_ankle",
+    "pack": {
+     "box": {
+      "0": [
+       39,
+       112,
+       19,
+       4,
+       0
+      ],
+      "1": [
+       45,
+       112,
+       10,
+       5,
+       4
+      ],
+      "10": [
+       39,
+       103,
+       19,
+       13,
+       91
+      ],
+      "11": [
+       34,
+       103,
+       23,
+       14,
+       104
+      ],
+      "12": [
+       39,
+       110,
+       27,
+       12,
+       118
+      ],
+      "13": [
+       30,
+       106,
+       25,
+       11,
+       130
+      ],
+      "14": [
+       34,
+       108,
+       24,
+       9,
+       141
+      ],
+      "15": [
+       41,
+       108,
+       25,
+       9,
+       150
+      ],
+      "16": [
+       39,
+       112,
+       19,
+       4,
+       159
+      ],
+      "17": [
+       44,
+       106,
+       12,
+       11,
+       163
+      ],
+      "18": [
+       39,
+       112,
+       19,
+       4,
+       174
+      ],
+      "19": [
+       41,
+       106,
+       11,
+       11,
+       178
+      ],
+      "2": [
+       39,
+       112,
+       19,
+       4,
+       9
+      ],
+      "20": [
+       39,
+       114,
+       18,
+       4,
+       189
+      ],
+      "21": [
+       36,
+       112,
+       9,
+       5,
+       193
+      ],
+      "22": [
+       37,
+       110,
+       23,
+       4,
+       198
+      ],
+      "23": [
+       51,
+       112,
+       10,
+       5,
+       202
+      ],
+      "24": [
+       39,
+       112,
+       19,
+       4,
+       207
+      ],
+      "25": [
+       44,
+       112,
+       11,
+       5,
+       211
+      ],
+      "26": [
+       39,
+       112,
+       19,
+       4,
+       216
+      ],
+      "27": [
+       41,
+       112,
+       11,
+       5,
+       220
+      ],
+      "3": [
+       41,
+       112,
+       10,
+       5,
+       13
+      ],
+      "4": [
+       39,
+       107,
+       19,
+       10,
+       18
+      ],
+      "5": [
+       38,
+       108,
+       24,
+       9,
+       28
+      ],
+      "6": [
+       39,
+       105,
+       19,
+       13,
+       37
+      ],
+      "7": [
+       34,
+       108,
+       25,
+       9,
+       50
+      ],
+      "8": [
+       38,
+       100,
+       20,
+       18,
+       59
+      ],
+      "9": [
+       39,
+       103,
+       23,
+       14,
+       77
+      ]
+     },
+     "src": "spr/hd/pack/pl2_socks_ankle_f.png"
+    },
+    "src": "spr/hd/pl2_socks_ankle_f.png"
+   },
+   "pl2_socks_ankle_hoe_f": {
+    "body": "f",
+    "clips": [
+     "hoe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "hoe",
+    "layer": "socks_ankle",
+    "pack": {
+     "box": {
+      "0": [
+       39,
+       112,
+       19,
+       5,
+       0
+      ],
+      "1": [
+       40,
+       112,
+       19,
+       5,
+       5
+      ],
+      "2": [
+       37,
+       111,
+       23,
+       6,
+       10
+      ],
+      "3": [
+       38,
+       112,
+       19,
+       5,
+       16
+      ]
+     },
+     "src": "spr/hd/pack/pl2_socks_ankle_hoe_f.png"
+    },
+    "src": "spr/hd/pl2_socks_ankle_hoe_f.png"
+   },
+   "pl2_socks_ankle_hoe_m": {
+    "body": "m",
+    "clips": [
+     "hoe"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "hoe",
+    "layer": "socks_ankle",
+    "pack": {
+     "box": {
+      "0": [
+       38,
+       112,
+       21,
+       5,
+       0
+      ],
+      "1": [
+       40,
+       110,
+       19,
+       8,
+       5
+      ],
+      "2": [
+       36,
+       111,
+       25,
+       7,
+       13
+      ],
+      "3": [
+       38,
+       111,
+       19,
+       7,
+       20
+      ]
+     },
+     "src": "spr/hd/pack/pl2_socks_ankle_hoe_m.png"
+    },
+    "src": "spr/hd/pl2_socks_ankle_hoe_m.png"
+   },
+   "pl2_socks_ankle_m": {
+    "body": "m",
+    "clips": [
+     "idle",
+     "walk",
+     "run",
+     "reach",
+     "hurt",
+     "sit",
+     "spellcast"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "move",
+    "layer": "socks_ankle",
+    "pack": {
+     "box": {
+      "0": [
+       38,
+       112,
+       21,
+       4,
+       0
+      ],
+      "1": [
+       44,
+       112,
+       11,
+       5,
+       4
+      ],
+      "10": [
+       38,
+       103,
+       21,
+       14,
+       96
+      ],
+      "11": [
+       34,
+       99,
+       24,
+       18,
+       110
+      ],
+      "12": [
+       38,
+       110,
+       29,
+       13,
+       128
+      ],
+      "13": [
+       30,
+       106,
+       26,
+       12,
+       141
+      ],
+      "14": [
+       32,
+       108,
+       27,
+       9,
+       153
+      ],
+      "15": [
+       41,
+       108,
+       25,
+       9,
+       162
+      ],
+      "16": [
+       38,
+       112,
+       21,
+       4,
+       171
+      ],
+      "17": [
+       44,
+       106,
+       12,
+       12,
+       175
+      ],
+      "18": [
+       38,
+       112,
+       21,
+       4,
+       187
+      ],
+      "19": [
+       41,
+       106,
+       12,
+       12,
+       191
+      ],
+      "2": [
+       38,
+       112,
+       21,
+       4,
+       9
+      ],
+      "20": [
+       39,
+       114,
+       19,
+       4,
+       203
+      ],
+      "21": [
+       36,
+       111,
+       16,
+       6,
+       207
+      ],
+      "22": [
+       36,
+       110,
+       24,
+       4,
+       213
+      ],
+      "23": [
+       45,
+       111,
+       16,
+       6,
+       217
+      ],
+      "24": [
+       38,
+       112,
+       21,
+       5,
+       223
+      ],
+      "25": [
+       44,
+       110,
+       12,
+       7,
+       228
+      ],
+      "26": [
+       38,
+       112,
+       21,
+       5,
+       235
+      ],
+      "27": [
+       41,
+       111,
+       12,
+       6,
+       240
+      ],
+      "3": [
+       41,
+       112,
+       11,
+       5,
+       13
+      ],
+      "4": [
+       38,
+       107,
+       21,
+       11,
+       18
+      ],
+      "5": [
+       37,
+       107,
+       26,
+       10,
+       29
+      ],
+      "6": [
+       38,
+       105,
+       21,
+       12,
+       39
+      ],
+      "7": [
+       33,
+       107,
+       26,
+       10,
+       51
+      ],
+      "8": [
+       37,
+       101,
+       23,
+       17,
+       61
+      ],
+      "9": [
+       39,
+       99,
+       23,
+       18,
+       78
+      ]
+     },
+     "src": "spr/hd/pack/pl2_socks_ankle_m.png"
+    },
+    "src": "spr/hd/pl2_socks_ankle_m.png"
+   },
+   "pl2_socks_ankle_pick_f": {
+    "body": "f",
+    "clips": [
+     "pick"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "pick",
+    "layer": "socks_ankle",
+    "pack": {
+     "box": {
+      "0": [
+       39,
+       112,
+       19,
+       5,
+       0
+      ],
+      "1": [
+       40,
+       112,
+       19,
+       5,
+       5
+      ],
+      "2": [
+       39,
+       112,
+       19,
+       5,
+       10
+      ],
+      "3": [
+       38,
+       112,
+       19,
+       5,
+       15
+      ]
+     },
+     "src": "spr/hd/pack/pl2_socks_ankle_pick_f.png"
+    },
+    "src": "spr/hd/pl2_socks_ankle_pick_f.png"
+   },
+   "pl2_socks_ankle_pick_m": {
+    "body": "m",
+    "clips": [
+     "pick"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "pick",
+    "layer": "socks_ankle",
+    "pack": {
+     "box": {
+      "0": [
+       38,
+       112,
+       21,
+       5,
+       0
+      ],
+      "1": [
+       40,
+       110,
+       19,
+       7,
+       5
+      ],
+      "2": [
+       38,
+       112,
+       21,
+       5,
+       12
+      ],
+      "3": [
+       38,
+       111,
+       19,
+       6,
+       17
+      ]
+     },
+     "src": "spr/hd/pack/pl2_socks_ankle_pick_m.png"
+    },
+    "src": "spr/hd/pl2_socks_ankle_pick_m.png"
+   },
+   "pl2_socks_ankle_rod_f": {
+    "body": "f",
+    "clips": [
+     "rod"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "rod",
+    "layer": "socks_ankle",
+    "pack": {
+     "box": {
+      "0": [
+       39,
+       111,
+       19,
+       6,
+       0
+      ],
+      "1": [
+       40,
+       112,
+       19,
+       5,
+       6
+      ],
+      "2": [
+       39,
+       112,
+       19,
+       5,
+       11
+      ],
+      "3": [
+       38,
+       112,
+       18,
+       5,
+       16
+      ]
+     },
+     "src": "spr/hd/pack/pl2_socks_ankle_rod_f.png"
+    },
+    "src": "spr/hd/pl2_socks_ankle_rod_f.png"
+   },
+   "pl2_socks_ankle_rod_m": {
+    "body": "m",
+    "clips": [
+     "rod"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "rod",
+    "layer": "socks_ankle",
+    "pack": {
+     "box": {
+      "0": [
+       38,
+       111,
+       21,
+       6,
+       0
+      ],
+      "1": [
+       40,
+       112,
+       19,
+       5,
+       6
+      ],
+      "2": [
+       38,
+       112,
+       21,
+       6,
+       11
+      ],
+      "3": [
+       38,
+       112,
+       19,
+       5,
+       17
+      ]
+     },
+     "src": "spr/hd/pack/pl2_socks_ankle_rod_m.png"
+    },
+    "src": "spr/hd/pl2_socks_ankle_rod_m.png"
+   },
+   "pl2_socks_ankle_strike_f": {
+    "body": "f",
+    "clips": [
+     "strike"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "strike",
+    "layer": "socks_ankle",
+    "pack": {
+     "box": {
+      "0": [
+       39,
+       112,
+       19,
+       4,
+       0
+      ],
+      "1": [
+       41,
+       112,
+       16,
+       5,
+       4
+      ],
+      "2": [
+       39,
+       112,
+       19,
+       4,
+       9
+      ],
+      "3": [
+       41,
+       111,
+       14,
+       6,
+       13
+      ]
+     },
+     "src": "spr/hd/pack/pl2_socks_ankle_strike_f.png"
+    },
+    "src": "spr/hd/pl2_socks_ankle_strike_f.png"
+   },
+   "pl2_socks_ankle_strike_m": {
+    "body": "m",
+    "clips": [
+     "strike"
+    ],
+    "fh": 128,
+    "fw": 96,
+    "group": "strike",
+    "layer": "socks_ankle",
+    "pack": {
+     "box": {
+      "0": [
+       38,
+       112,
+       21,
+       5,
+       0
+      ],
+      "1": [
+       40,
+       111,
+       18,
+       7,
+       5
+      ],
+      "2": [
+       38,
+       112,
+       21,
+       5,
+       12
+      ],
+      "3": [
+       41,
+       111,
+       14,
+       6,
+       17
+      ]
+     },
+     "src": "spr/hd/pack/pl2_socks_ankle_strike_m.png"
+    },
+    "src": "spr/hd/pl2_socks_ankle_strike_m.png"
    },
    "pl2_socks_crew_axe_f": {
     "body": "f",
