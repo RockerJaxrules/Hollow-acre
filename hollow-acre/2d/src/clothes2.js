@@ -34,7 +34,7 @@
   // with v2 art installed. Today's tee, long tee, turtleneck, tank and polo had no def (they kept the look's top colour)
   const TOP_DEF={tee:{top:'#3e5230'},longtee:{top:'#eae5da'},turtleneck:{top:'#58585c'},tank:{top:'#222226'},polo:{top:'#24484a'},
     blouse:{top:'#7a4a5a',top2:'#eae5da'},uniform:{top:'#5a6440',top2:'#2a2018',metal:'#b89a4a'},
-    sweater:{top:'#9a4434'},western:{top:'#8a4a2a',top2:'#a8865a',metal:'#d8d0c0'}};
+    sweater:{top:'#9a4434'},western:{top:'#8a4a2a',top2:'#a8865a',metal:'#d8d0c0'},raglan:{top:'#4a1a1e',top2:'#726a60'}};
   for(const r of A)if(r&&r.cat==='top'&&TOP_DEF[r.id])r.def=Object.assign({},r.def,TOP_DEF[r.id]);
   if(typeof wdArt==='function')wdArt();
   // the maker: the Top grid leaves the cleavage option out; a neckline row under it toggles it while a low-cut top is worn

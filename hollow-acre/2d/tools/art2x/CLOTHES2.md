@@ -708,6 +708,18 @@ pixels, which none did: nothing installed is affected. The base cache's tool par
 pickles kept in judge/_c2run/cache_base_dec6); the notes are gone from the r4 report. Installed pieces' cached notes refresh when
 next re-cut.
 
+## The raglan LOCKED at 6 and installed: all ten everyday tops done (Dec 12)
+
+Lock polish (tests only, the critic's first fix and the coordinator's notes): each sleeve a broken light-step plane on its top-left side
+and one armpit pull, off the middle of the tube (`sleeve_form`: the plane 60-90% of the way from the bone to the edge, broken at the
+elbow, in `c2_yokel`, the second colour's light step held; the pull a step down from the armpit up onto the sleeve); the crew rib back in
+the body's colour (round 4's grey rib touched the skin at 0.042 by night and made three parallel lines by the neck), its dark seam
+against the skin; the male's shoulder eased 1 px (`fuller_sleeves(ease=1.0)`). The nape's contact is again lit along 62% (passes the
+60% line; FLAGGED under the threshold rule): a lit edge in the body's colour cannot count there, since oxblood's highlight by moonlight
+is 0.156 against the hair's 0.08 (0.076 apart). Installed: `write_layers(['raglan'])`, 14 sheets plus packs, index HEAD's plus only
+those; `TOP_DEF` raglan `#4a1a1e` / `#726a60`. Checks: judge/pl2_p1g_install_raglan/check.txt 40 PASS 0 FAIL; smoke off and on,
+test_hd, test_pl2 ALL PASS (42), hd_index 0 errors; in game it draws from v2 with its first pick.
+
 ## Batch 3: bottoms and socks (planned Dec 12; the coordinator: go on after tops r3)
 
 **The pieces** (wardrobe_body378.js ids, so the sheets are `pl2_bottom_<id>`): `skirt` (knee length; no def today, it keeps the look's

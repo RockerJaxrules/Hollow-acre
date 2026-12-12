@@ -1146,7 +1146,7 @@ def grow_part(p, new):
     p.mask = p.mask | new
     if p.pattern is not None: p.pattern = np.where(new, 0, p.pattern)
 
-def fuller_sleeves(F, grow=0.8, cuff=None, upto=None):
+def fuller_sleeves(F, grow=0.8, cuff=None, upto=None, ease=0.0):
     """the sleeves fuller than the arm, grown `grow` px across: down to `cuff` px short of the wrist (a rib cuff gathered under the
     baggy sleeve at the arm's own width: the sweater), or to the sleeve's end at t `upto` (a 3/4 sleeve standing off the bare forearm:
     the raglan). What it adds yields to every tool (grown 1 px: the shared tool sheets were cut against the base's arm), keeps 2 px off
@@ -1162,7 +1162,8 @@ def fuller_sleeves(F, grow=0.8, cuff=None, upto=None):
             add = cap_mask(S0, E0, r0 + 0.3 + grow * 0.5, r0 + grow) | cap_mask(E0, Wc, r0 + grow, r1 + grow)
         else:
             t = seg_param(S0, W0)[0]
-            add = (cap_mask(S0, E0, r0 + 0.3 + grow, r0 + grow) | cap_mask(E0, W0, r0 - 0.2 + grow, r1 + grow)) & (t <= upto)
+            add = (cap_mask(S0, E0, r0 + 0.3 + grow - ease, r0 + grow) | cap_mask(E0, W0, r0 - 0.2 + grow, r1 + grow)) & (t <= upto)   # (ease:
+            # the fullness taken off at the shoulder's end, so the shoulder line stays the body's)
         old = p.mask.copy(); new = add & ~old & ~yl & ~face & ~hands
         grow_part(p, new)
         if p.name.startswith('arm_') and p.z > 40 and p.pattern is not None:   # (arm_part's lit edge inside the outline, moved out with it)
@@ -1328,6 +1329,30 @@ def polo_dress(F):
 # value, a vest with bare arms"): the sleeves' colour carried up to the neckline on a long diagonal from the armpit, the seam a bold dark
 # line its whole length (the second colour's deep step, held); two mid colours a clear value step apart, both off the skin at night (no
 # white); the 3/4 sleeves fuller than a tee's, standing off the bare forearm; a ringer's cuffs and crew rib in the body's colour
+def sleeve_form(F):
+    """(the raglan's lock, the critic's first fix) each sleeve's form without a metal stripe: a light-step plane on its top-left side
+    (the light's side), broken at the elbow, kept off the middle of the tube (60-90% of the way from the bone to the edge) and inside the
+    outline; and one pull from the armpit up onto the sleeve, a step down on its shaded side"""
+    lx_, ly_ = LIGHT_DIR; sl = F.o['sleeve']
+    for p in F.parts:
+        if not (p.name.startswith('arm') and hasattr(p, 'bones')) or p.name.startswith('armside'): continue
+        S0, E0, W0, hc = p.bones; d = S.DIM[F.body]; r0 = d['arm_r'][0] + 0.8
+        inner = ndi.binary_erosion(p.mask, structure=np.ones((3, 3), bool)); t = seg_param(S0, W0)[0]
+        plane = np.zeros((H, W), bool)
+        for A_, B_, t0 in ((S0, E0, 0.0), (E0, W0, 1.0)):
+            L = max(1e-6, math.dist(A_, B_)); u = ((B_[0] - A_[0]) / L, (B_[1] - A_[1]) / L); n = (-u[1], u[0])
+            if n[0] * lx_ + n[1] * ly_ < 0: n = (-n[0], -n[1])   # (the normal toward the light)
+            ts, _, _ = seg_param(A_, B_); off = (PX - A_[0]) * n[0] + (PY - A_[1]) * n[1]
+            seg = (ts > (0.12 if t0 == 0.0 else 0.22)) & (ts < (0.80 if t0 == 0.0 else 0.95))   # (broken at the elbow)
+            plane |= seg & (off > 0.6 * r0) & (off < 0.9 * r0 + 0.5)
+            if t0 == 0.0:   # the armpit pull: from the arm's shaded side near the shoulder, up and out onto the sleeve
+                a = (A_[0] + u[0] * L * 0.45 - n[0] * r0 * 0.55, A_[1] + u[1] * L * 0.45 - n[1] * r0 * 0.55)
+                b = (A_[0] + u[0] * L * 0.18 - n[0] * r0 * 0.05, A_[1] + u[1] * L * 0.18 - n[1] * r0 * 0.05)
+                pull = cap_mask(a, b, 0.5) & inner & (mat_map(p) == MAT_ID['c2_rsl'])
+                addpat(p, np.where(pull, -1, 0))
+        plane &= inner & (t <= sl - 0.05) & (mat_map(p) == MAT_ID['c2_rsl'])
+        remat(p, [(plane, 'c2_yokel')])   # (the second colour's light step, held: one plane, not a highlight)
+
 RAGLAN_PIT = {'m': (8.6, 85.0), 'f': (8.0, 84.2)}   # the seam's turn at the armpit (x from the middle, the row: the hanging arm's inner
 # edge, so its whole diagonal shows at rest); from there it runs on under the arm to the side seam, 2.5 rows lower. Locked to the torso:
 # placed by the arm's edge frame by frame, it moved 1 px against the rigid torso on the swings (cloth-drift)
@@ -1338,10 +1363,12 @@ def raglan_dress(F):
     # (front and back only: side on the fuller arm covered the torso's 3-4 px strip in front of it, where a white body's only fold shows
     # by moonlight (ruling 2; facing E that strip is on the shaded side, and one lit column fewer left no fold at all); side on a 3/4
     # sleeve's fullness lies toward and away from the camera, so it barely shows there anyway)
-    if not F.side: fuller_sleeves(F, grow=0.8, upto=F.o['sleeve'] - 0.02)
+    # (the lock polish, the critic's note: front on the male's fuller sleeves made a boxy shoulder; eased 1 px at the shoulder)
+    if not F.side: fuller_sleeves(F, grow=0.8, upto=F.o['sleeve'] - 0.02, ease=1.0 if F.body == 'm' else 0.0)
     # (round 4: side on no lit roll at the hem: on the oxblood the thin lit row read as a belt)
     quiet_front_folds(F); hem_band(F, F.side, 2.0); side_hem(F, roll=False)
     sleeves_to(F, 'c2_rsl'); tor = part(F, 'torso')[0]
+    sleeve_form(F)
     if F.side:   # the hem's roll at the body's base step, held: the hem merges with the body (no lit line), and a white body seated side
         # on, whose visible strip is otherwise all in deep shade, keeps a lit row for its fold line to read against (ruling 2)
         hm_ = F.o['hem'] + F.dy + F.lag[2]
@@ -1398,17 +1425,8 @@ def raglan_dress(F):
             m |= (sg * (PX - xl) >= 0) & (PY < y2 + 0.5)
             seam |= cap_mask((x1, y1), (x0, y0), 0.6) | cap_mask((x0, y0), (x2, y2), 0.6)
     m &= tor.mask & ~off; seam &= tor.mask & ~off & quiet_zone(F, 1)
-    # (round 4) the crew rib in the sleeves' colour, as a baseball tee's: 2 px round the neckline (its inner row becomes the dark seam
-    # against the skin, skin_seams; the outer row the lit grey), parted from the shoulder panels by a pixel of the body's colour, so it
-    # stays a thin trim and never joins them into a band at the skin. From behind its grey is the lit edge under the hair's nape (the
-    # contact at the wind-up: 62% lit along the dark ringer rib)
-    nkv = np.zeros((H, W), bool)
-    for q in F.parts:
-        if q.name in ('neck', 'head', 'ear') or q.name == 'torso': nkv |= (nm == q.name) & (mat_map(q) == MAT_ID['s2_skin'])
-    if not F.side:
-        rib = ndi.binary_dilation(nkv, structure=np.ones((3, 3), bool), iterations=2) & tor.mask & (PY < 80.0 + _front_geo(F)[1])
-        rib &= ~ndi.binary_dilation(m | seam, structure=np.ones((3, 3), bool))   # (the seam is in the sleeves' keys too)
-        remat(tor, [(rib & (mat_map(tor) == MAT_ID['c2_top']), 'c2_rsl')])
+    # (the lock: round 4's grey rib touched the skin at 0.042 by night and made three parallel lines beside the neck; the spec puts a
+    # ringer's rib in the body's colour) the rib is the 1 px keep-out round the skin, in the body's colour, its dark seam against the skin
     if F.side:   # (side on the gap between the shoulder panel and the neck is a pixel of the body's colour, which the cluster rule melted
         # into the grey, so the grey touched the neck: held at the body's deep step, a seam that cannot melt, in the body's keys)
         gap = off & tor.mask & ndi.binary_dilation(m, structure=np.ones((3, 3), bool)) & ~m
