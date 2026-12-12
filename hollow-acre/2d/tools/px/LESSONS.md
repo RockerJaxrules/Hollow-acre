@@ -173,6 +173,24 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the drawn buildings win on. Organic, soft forms (trees, bushes, rocks) are where the 3D method clearly wins.
 
 ## People (48x64) [owner: "look very bad so far"]
+- [P1g b4 r1, side on] In clothes2 side on, `local_xy`'s Y is the screen's row with the bob in it: a mask edge at `Y >= 82` sits on a
+  fixed screen row while the body bobs, and moves 1 px against the torso on the walk (drift). Every side-on row rides F.dy; every pattern
+  (a knit's rows, a fringe's parity) and every normal map's centre is placed from the torso or the neck, never from the screen's grid.
+- [P1g b4 r1] A garment's mask cut round the hands or the head changes the size of its step clusters, and the renderer's cluster melt then
+  flips pixels far from them (drift 1-6 px where no hand was near). Where a part in front covers the garment by depth, let it: cut only
+  what the depth sort cannot do (and a cut round the whole tool showed the axe's hidden haft as a column down the back).
+- [P1g b4 r1] A collar yields only to a tool DEEPER than it (one the rig can draw under it while the game stacks it over the layer); a tool
+  in front covers it in both, and yielding cut the lapel's tip differently frame to frame.
+- [P1g b4 r1] A check whose cover list held the garment's own part compared nothing (the shawl, "0 comparisons"), and once fixed it found
+  three real faults. A check that never ran is a check to distrust: fix it first, then expect work.
+- [P1g b4 r1] A trim written for skirts over boots (drop every re-shaded skin pixel) took the arm's skin on a one-piece and left a lone
+  shadow pixel under a puffed sleeve: scope a trim to where its reason holds (the legs, where a boot's top can lie).
+- [P1g b4 r1] The renderer's despeckle melts an arm's outline pixel whose outline neighbours lie in another material (a cuff, a blouse
+  sleeve): restore the arm's outline over the body after the render, and run the arm check on the frame that ships.
+- [P1g b4 r1, night rims] A night rim drawn wherever a sleeve is high read as two shoulder arcs from behind (the robe's gold): put a rim
+  only where the contact is (a raised sleeve beside the head) and measure that the hanging pose never touches the hair.
+- [P1g b4 r1, the dress] On a near-black first pick even the highlight step barely lifts at 1x, so held lines vanish with it: a deep
+  saturated colour at the same night value (a wine, 0.089 against near-black's 0.100) carries them.
 - [P1g b3 r3, the long skirt 5.5] Two skirts that share one hem treatment and one lit plane read as one skirt at two lengths: give each its
   own hem (a lit row; a faced band under a seam line) and its own light (a mid-row plane; an edge plane), and change the side-on outline
   (the long one an A to 23 px against the knee's 18). A plane down the middle of a narrow side view reads as the gap between trouser legs.

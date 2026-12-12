@@ -1027,7 +1027,7 @@ shawl `#262030` / `#8a7a6a` (0.154), raincoat `#9a7a24` (0.089). What forced the
 - FLAGGED (within 5% of a line, the threshold rule): the puffer's lit edge at the hair contact from behind, 63% (line 60%); the
   nightgown's 63% (it also passes by value, 0.088).
 
-**STATE AT HANDOVER (Dec 12, context ran low): NOT SENT to the critic.** judge/pl2_p1g_outers_r1/ is built (1.5 MB: strip_1x_* and _2x,
+**STATE AT HANDOVER (Dec 12, context ran low; RESOLVED by the fixes below, the folder rebuilt and sent).** judge/pl2_p1g_outers_r1/ is built (1.5 MB: strip_1x_* and _2x,
 piece_<id>_3x.png for all 17, motion_*_2x.png, over_boots_3x.png, pale_whites_night.png, check.txt). check.txt is 331 PASS, 21 FAIL; fix
 these first, then rerun and write brief.txt. Scratchpad: cut with `C.run(C.ONEPIECES + C.OUTERS)` (11 min); report in three parts with
 `b6/rep_b4.py a|b|c ...` (merge check_a/b/c into check.txt); sheets with `b6/b4_judge.py`. The failures:
@@ -1046,6 +1046,68 @@ these first, then rerun and write brief.txt. Scratchpad: cut with `C.run(C.ONEPI
   as unclothed, and outer-keys proves they carry no skin.
 - At install (later): src/clothes2.js tags the long one-pieces and coats `overBoots` (the OVERBOOT loop covers only bottoms today), and
   `tallOrder` tests an overBoots top or outer as it tests the bottom; test_pl2 covers it. Each piece gets its first pick as its def.
+
+## Batch 4 round 1: the 21 FAILs fixed, the folder sent (Dec 12; judge/pl2_p1g_outers_r1/, local; not installed)
+
+**The coordinator's ruling (the open question):** for the outers the pale-dye rule (ruling 2) is a NOTE (an outer is always worn over a
+top and carries no skin, which outer-keys proves); ruling 2 applies in full to the four one-pieces. The report already printed it so.
+
+**What each FAIL was and the fix** (every cause found in the composite first; the installed pieces cut byte-identically, 1,248 frames
+checked, rigid keys unchanged):
+- *Tooling.* `garment_task` is split into `cut_frame(gid, body, fac, clip, i, rb, full=False)` (byte-identical): one frame cut exactly as
+  the run cuts it, for live probes (scratchpad `b7/h.py`: live cuts, drift, speckle, pale, night and look views).
+- *Speckle (robe, pinafore).* Not cloth: bared skin. `skirt_trim` (the OVER_BOOTS rule) dropped every re-shaded skin pixel, the arm's too,
+  so a puffed sleeve's 2 px cast on the arm lost its lower pixel. `skirt_trim(legs_only=True)` for the one-pieces keeps the skin where an
+  upper-body part (arm, hand, neck, head, torso, bust) is on top; the legs and an outline `extract` paints into empty space are trimmed as
+  before (keeping only the legs' trim put that outline over a boot: boot-under, 1 px). `lone_fix(B, keys, A)` also mends a lone skin
+  pixel the garment changed (its own ramp's neighbours, then any skin slot's: a 'skin' key the shorter sleeve bared inside the base's
+  wrist band, which the game maps to a cuff's colour, so it is a real speck; else the outline its 4-neighbours have).
+- *Arms, outline over the body under 90% (robe, pinafore, puffer).* The renderer's despeckle melts an arm's outline pixel whose outline
+  neighbours lie in another material (a cuff, the blouse's sleeve, the hand out of a wide cuff). `arm_outline_fix(F, B)` after the render
+  paints every arm pixel over a deeper body part its ramp's outline step (STANDARD 8), and for batch 4 the arm check reads the frame that
+  ships (B), not the raw render. Can-fail `arm-outline-can-fail`: the robe on him, run S2, raw 17/20, shipped passes.
+- *Arms (shawl).* It lay at z 45.5, OVER the arms (45), hid most of the arm's edge from behind, and the base's own single unlined corner
+  pixel read as 1 of 3. `SHAWL_Z` 44.5: under the arms, over the torso and bust, as its comment always said.
+- *Cloth-drift, shawl 0 comparisons.* `rigid_region`'s outer branch has its own cover (arms, hands, head, ear, hood, skirt): its own parts
+  are its region, never a cover. It then measured real drift, all fixed: the knit rows and the fringe on the screen's rows and columns
+  (now locked to the torso: rows from 72 + cdy, the fringe's parity from the neck); its normal map on the screen's row 80 (rides the
+  torso); its mask cut 1 px round the head, the hands and the whole tool (the head's tilt moved its lit top; the hands changed its step
+  clusters, which the renderer's cluster melt flipped far from them; the tool cut showed the axe's hidden haft as a column of the top down
+  the back). The shawl lies inside the torso, so none of those cuts is needed. Can-fail `cloth-drift-outer-can-fail`.
+- *Cloth-drift, side on (pinafore W7/E7, apron W2-W7).* `local_xy`'s Y is the screen's row WITH the bob, so `Y >= 82.0` sat on a fixed
+  screen row while the body bobbed. Every batch 4 side-on row now rides F.dy (pinafore bib, robe front edge, overalls bib, apron strip,
+  shawl, barn coat box), and the raincoat's shine starts on the torso's row.
+- *Cloth-drift, trench and peacoat rod S7.* The lapels yielded to the rod (`tool_yield`), which at z 53 is drawn over every collar in the
+  rig and stacked over the layer in the game: the cut moved the lapel's tip, and the bust's visible clusters with it. `tool_yield(F,
+  below=YIELD_Z)` (46; every collar part is 42-45) yields only to a tool deeper than the collar; batch 4 uses it, the installed tops keep
+  the old call. Also the drift key for the one-pieces and outers takes the bust's mask and normals (`bust_key`): the bust is a soft part
+  the rig poses on its own, so a frame is compared with the first that has the same torso AND bust. (Added while chasing these, before the
+  yield was found to be the cause; kept because it is what "the same body shape" means. It can only make fewer comparisons on her body.)
+- *Boot-gap (pinafore over wellies, the reach's half-kneel).* The cloth over the sliver was the bodice bent over the thigh, not the skirt
+  part `boot_hem` extends. `boot_hem(F, m, above=...)`: for the one-pieces (cfg `hem_torso`) the whole torso is hem too, and the outline
+  bolden doubles under it; the hem drops over the sliver. His reach W3 keeps 1 px (the base's own doubled outline over the far leg, the
+  same with no pinafore; the line is 2).
+- *Night-pale, the one-pieces.* `onepiece_folds(F)`, called after the sleeves: facing N two creases from the shoulder blades in the deep
+  step held, the left with a lit ridge; side on one crease a px inside the chest's front edge from under the bust to the waist (the full
+  sleeves cover the side's middle and facing W the back strip lies in the arm's cast). The pinafore's back is the dark blouse, so its
+  back panel rises `PIN_BACK` 8.6 rows with a dart under each strap's end (at 3 rows its only main cloth there was the straps).
+- *The robe's gold rim from behind (the coordinator: shoulder arcs).* The hair contact happens only at the wind-ups (her axe N2); hanging
+  sleeves never touch the hair. `hair_rim` now rims only a RAISED sleeve (elbow over the shoulder, `RIM_RAISED`). Every batch 4 piece's
+  night reading is unchanged by it.
+- *The dress's form at 1x (the coordinator).* Held highlight lines, as the skirts' lock: the flare folds' ridges (cfg `ridge_mat`), the
+  waist seam's lit lip, each puff's lit top, and facing S a lit drape down the bodice's lit side (`dress_lines`). On `#221a24` even the
+  highlight barely lifted, so the first pick is a deep wine `#3a1a2a` (night 0.089; `#2a1e2c` 0.092 read near-black).
+
+**The folder** judge/pl2_p1g_outers_r1/ (1.6 MB): brief.txt, check.txt (358 PASS, 0 FAIL, 61 NOTE), the strips, piece sheets, motion,
+over_boots, pale_whites_night.png, pale_flags_night_4x.png. Run: scratchpad `b7/run_b4.py` (12 min); report `b7/rep_b4.py a|b|c` (parts:
+dress,nightgown,robe,pinafore,vest,overalls | jacket,cardigan,longcoat,openshirt,barncoat,puffer | trench,apron,peacoat,shawl,raincoat;
+check.txt is the three concatenated); sheets `b7/b4_judge.py` and `b7/t_flags.py`. Round 1's handover caches: judge/_c2run/cache_b4_r1.
+- FLAGGED (threshold rule): the puffer's and the nightgown's lit edge at the hair 63% (line 60%, as before); the pinafore in white 0.076 by
+  area (line 0.08; the edge and fold rule then applies and passes); side on a 3 px fold (line 3) where full sleeves leave a sliver
+  (nightgown her idle, walk 2 and sit E; robe her sit E; pinafore his idle W).
+- The tool-parts notes are all smear frames (axe and pick 4, hoe 4, strike 3: the shared smear clipped round a wider figure, up to 77 px);
+  tool-depth passes everywhere.
+- At install (after the critic): as listed above, plus DEF dress `#3a1a2a`.
 
 ## Next: batch 2, everyday tops (planned)
 
