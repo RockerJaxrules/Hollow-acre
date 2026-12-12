@@ -1,6 +1,7 @@
 # P1 clothes and accessories on player sheet v2 (CLOTHES2: pipeline notes, until merged into PIPELINE.md §10)
 
-Status, Dec 12 (latest): batch 6 LOCKED and installed; batch 7 round 2 sent (anchors live, tiles behind ?pat2=1); batch 8 done (test_outfit2); the polish pass done.
+Status, Dec 12 (latest): batch 7 round 3 sent (judge/pl2_p1g_patterns_r3/; the marks rule, the dots, the buttons and the default's navy plaid
+all behind ?pat2=1, PAT_R2 still false until approved); batch 6 LOCKED and installed; batch 8 done (test_outfit2); the polish pass done.
 Earlier, Dec 7: round 2 (s1) is built: judge/pl2_p1g_clothes_s1/ (local), 141 checks, all PASS; see "Round 2 (s1)" at the end.
 Earlier, Dec 6 (late): the STYLE SAMPLE (s0) was built and sent to the critic: `clothes2.py`, the judge folder
 judge/pl2_p1g_clothes_s0/ (local). Its layers are staged in judge/_c2run/layers (local), NOT installed in spr/hd until the sample
@@ -299,6 +300,10 @@ the pale and white dyes of every top tested at night on pale skin (never read as
 line goes here): the raglan's nape lit edge 62% (line 60%; judged by eye in r3 and r4, "passes, but only just"); the long tee's night
 gap 0.082 and the blouse collar's band 0.082 (line 0.08); the brick sweater's back view in ruling 1's constant regime, 185 skin px
 against the 200 line (judged OK by eye in r3); the mini skirt's night gap 0.082; the open shirt's night gap 0.082 (its off-white `#eae5da`, b4 lock).
+**HAIR NOTE (batch 7 round 3, the coordinator: a hair-side issue, not changed by the clothes):** by moonlight LONG hair's ends lie on the shirt's
+back 0.012-0.071 from it with no lit edge, the PLAIN shirt as well (0.029-0.071), so no pattern causes it. The contact is where the hair's ends
+fall, below the collar, so no collar edge can reach it: the hair's own ends must part them (a night edge or a lit tip on the hair). Short hair and
+the bob never touch the shirt from behind (11 px apart, the neck between). Readings: judge/pl2_p1g_patterns_r3/readings.txt (`NOTE hair`).
 **The threshold rule** (the coordinator, Dec 12): never tune a piece to sit just under or over a check's line. Any reading within 5%
 of a threshold is FLAGGED in the brief for an eye check by the critic, whose verdict decides it. Flagged so far: the long tee's
 night gap 0.082 and the blouse collar's band 0.082 (line 0.08); the raglan's lit edge at the nape 62% (line 60%); the brick sweater's
@@ -1481,6 +1486,54 @@ The critic's round 1: plaid 6 and stripes 6 pass on looks, dots 3 (the dots patc
   PLAIN shirt as well: an existing condition (for the coordinator; the hair's ends would have to part them).
 - Sheets: scratchpad `c10/p2_folder.py` from the game's own composites (`c10/pat_export2.js`, `p2looks_full.json`, `p2looks_hair.json`,
   url `?pat2=1`), `c10/hairc.py`. At approval: make `PAT_R2` true (or drop the flag) in src/clothes2.js.
+
+## Batch 7 round 3: the patterns (Dec 12; judge/pl2_p1g_patterns_r3/, local; all of it behind ?pat2=1, NOT shipped: PAT_R2 stays false)
+
+The critic's round 2: 5.5. PLAID 6 APPROVED; STRIPES 5.5 and DOTS 5.5, one blocking fault each; the per-part motion fixed. Round 3, all in
+src/clothes2.js (`plan3`, `facePlan3`, `dots3`, `v2Tiles`), with a 3-line hook in wardrobe378's tile path (`T2.map.plan`, and the char '0' for a
+restored outline: the cloth's own outline colour):
+1. **The marks rule (the critic's first fix).** Decided ONCE per layer and facing at v2's own pixels (shared by the four quarter composes). The
+   bands run out to the outline: the silhouette, the hem and an arm's contour. A pixel stays plain only beside a DETAIL (an outline in one part
+   with this cloth on two opposite sides of it: a collar's edge, a pocket; an outline at skin: a neckline, a sleeve's end; another slot: a metal
+   button, the western's yoke), beside skin (a bared pixel, or a hole the base's skin shows through), at a SEAM (where a limb's tile meets the
+   torso's in one cloth: the shoulder side on, the top of a trouser leg), and in the named zones below. **Limb parts by connection:** a limb is the
+   cloth within its radius nearest its bone AND joined to the bone's core (1.5 px) without crossing an outline, so the torso's column beside a
+   sleeve keeps the torso's tile (by distance alone it took the sleeve's: a misregistered column once the rim was gone). **The arm's outline drawn
+   back** (LESSONS P1g b4 r1): where a front arm's cloth meets the torso's with no outline between, more than R_ARM + 1.5 px from the shoulder,
+   the arm's pixel takes the outline (char '0'); 4-72 px a clip, side on only; never at the shoulder (checked). Stripes: the ladders on the
+   sleeves and side views are whole rings again; plaid: the 1 px rim is gone.
+2. **DOTS, the blocking blink (STANDARD 6, 11.1).** Each dot is decided per part over the whole clip and facing (`dots3`), from its own part
+   alone: its footprint (the pixels its part's tile formula lays on the 2x2 cell) lies whole on the part's cloth, 2 px inside the part's edges,
+   zones and seams, in every frame it shows in; a front arm (its cloth, its outline, a bare forearm within its radius) is COVER, never an edge,
+   so the margin is never tested against the arm. A dot is drawn only if it was whole in some frame (no permanent half dot where a sleeve
+   overlaps the torso at idle), and in a frame only where 2+ of its pixels show (a 1 px fleck would be a speckle; under 2 it counts as covered).
+   The step test of round 2 (never on a line or a highlight) is dropped: a front arm's moving cast shadow made it blink. Front views gain dots
+   (the placket's plain side columns no longer block a dot's margin, only its line and buttons do).
+3. **Buttons and the shirt against the sweater.** The placket band facing S is plain (`PLACKET3`: shirt and western from the V down, the polo's
+   short placket; its line and button columns block dots, the side columns do not). A knit's rib is plain (`RIB3`): the sweater's hem (4 rows)
+   and cuffs (3.6 px), the cardigan's, the bomber's, the hoodie's, the nightgown's cuffs. A split bottom's own torso part (the waistband and
+   seat) is plain: a band there read as a belt.
+4. **The default look's pattern colour** (`PAT_AUTO3`, only inside a v2 compose with ?pat2=1): on the default shirt red `#b8402c` with the
+   pattern colour on Auto, the plaid's pattern colour is a navy `#2a3048` (Auto was two steps down: the bands inside the red's own shading). Any
+   colour the player sets wins; every other dye keeps Auto. By moonlight a band px sits about two steps under the cloth (median 0.082 luma), as
+   round 2's did on the lit side, but the bands now cover a third of the shirt against round 2's 9-24% and no longer sit in the shade's own steps
+   (darker navies gained under 0.01 at night and merged the crossings into the outlines by day). The plaid tile is moved 12 rows down and 8
+   columns across: from the torso's origin its broad bands had fallen on the hem (a navy belt) and under the placket, and 8 rows down its dark
+   crossings sat on her bust; now the cross band runs under her bust and across his chest, two bands frame the placket.
+5. **The trousers' plaid (note):** on the default trousers' navy, Auto plaid is a dark green `#2e5a3a` (a black watch), so at 1x the legs show
+   a band and the crossings apart from the jeans' own folds. Tried and dropped: the legs' tile moved so a band ran down each leg (read as racing
+   stripes); a near-black, a red-brown and a pale blue-grey (the green reads most like a tartan).
+6. **The hair note** went into the final polish list (above).
+- **Checks** (test_tile2, a third page with ?hd=1&pat2=1; in the gate from now on): the marks (each changed px on its labelled part's 2 from the
+  test's own anchor math, the bands reaching the silhouette, the hem and the arm's contour 95%+, nothing changed beside skin or another slot or in
+  the placket band, no restored outline at the shoulder; can-fail: round 2's rule, `C2_MARKS_R2`, scores 0 at the outline), and the dots (a dot
+  shown in a frame still shows in the next unless its place is covered: under another layer, or within the radius of a front arm's bone or
+  another limb's; shirt and trousers, both bodies, the move group and the axe; can-fail: round 2's per-frame rule, `C2_DOTS_R2`, blinks, walk
+  side on included). The part labels are the engine's (`C2_DBG3`), each pixel's place in its part's tile the test's own.
+- **Tools** (scratchpad c11/, lost if cleared): bld (the working tree; its g2d links src file by file, so link a new src file in) on 8797, bldh
+  (a HEAD archive, rebuilt when HEAD moves) on 8798, gate.sh and mkcheck.sh (the gate and the folder's check.txt), pat_export3.js,
+  p3looks.json, p3_folder.py, cmp.py (old beside new), strip1x.py, dbg3.js and dbgview.py (the plan's labels as an overlay), cmp1x.js.
+- At approval: make `PAT_R2` true (or drop the flag) in src/clothes2.js; test_tile2's ?pat2=1 page then tests the shipped path.
 
 ## Batch 8: today's 14 one-piece outfits on v2 (Dec 12)
 

@@ -383,13 +383,14 @@ function wdComposeRows(w,tool,r0,r1,out,fo,o){o=o||{};const W=o.w||432,X0=o.x0||
           if(T2&&T2.map){   // (v2, batch 7 round 2) the tile laid per part (T2.map: the pixel's place in its part's own tile, src/clothes2.js); the garment's
             // naming marks show through (no pattern on a pixel beside a line, an edge or another slot: the placket, the buttons, the collar, the
             // ribs); a dot ('o', a fixed contrasting colour d[5]) only whole and 2 px inside every edge and line
-            const X=fx*2+o.q[0],Y=fy*2+o.q[1],t=T2.map(X,Y,L);ch=d[4][((t[1]%16)+16)%16][((t[0]%16)+16)%16];
-            const F2=o.full&&o.full[L.name],W2=W*2,j2=(((p/W)|0)*2+o.q[1])*W2+x*2+o.q[0];   // (the pixel at v2's own resolution: the quarter holds every other one)
-            if(F2&&T2.map.marks){if(ch!=='.'&&!wdTileOk(F2,j2*4,W2,D,ch==='o'?2:1))ch='.';
+            const X=fx*2+o.q[0],Y=fy*2+o.q[1],F2=o.full&&o.full[L.name],W2=W*2,j2=(((p/W)|0)*2+o.q[1])*W2+x*2+o.q[0];   // (the pixel at v2's own resolution: the quarter holds every other one)
+            if(F2&&T2.map.plan)ch=T2.map.plan(F2,W2,D,L,d,(y/WD_FH)|0,o,layers,X,Y);   // (round 3: the marks decided once per layer and facing, src/clothes2.js)
+            else{const t=T2.map(X,Y,L);ch=d[4][((t[1]%16)+16)%16][((t[0]%16)+16)%16];}
+            if(F2&&T2.map.marks&&!T2.map.plan){if(ch!=='.'&&!wdTileOk(F2,j2*4,W2,D,ch==='o'?2:1))ch='.';
               if(ch==='o'&&(k<2||k>4))ch='.';   // (a dot never sits on a line or a highlight)
               if(ch==='o'){for(const [ex,ey] of [[1,0],[-1,0],[0,1],[0,-1]]){const t2=T2.map(X+ex,Y+ey,L);if(d[4][((t2[1]%16)+16)%16][((t2[0]%16)+16)%16]==='o'&&!(wdTileOk(F2,(j2+ey*W2+ex)*4,W2,D,2)&&wdMidStep(F2,(j2+ey*W2+ex)*4,D))){ch='.';break;}}}}}
           else ch=T2?d[4][((fy*2+o.q[1]-T2[1])%16+16)%16][((fx*2+o.q[0]-T2[0])%16+16)%16]:d[4][((fy-tp)%16+16)%16][((fx-ux)%16+16)%16];
-          const lo=R.length-5;c=ch==='+'?R[Math.min(R.length-1,k+1)]:ch==='-'?R[Math.max(lo,k-1)]:ch==='2'?P[k]:ch==='3'?P[Math.max(lo,k-1)]:ch==='4'?P[Math.max(lo,k-2)]:ch==='o'?(d[5]||P[k]):R[k];}}   // (lo: a v2 ramp's shade never steps down into its outline)
+          const lo=R.length-5;c=ch==='0'?R[0]:ch==='+'?R[Math.min(R.length-1,k+1)]:ch==='-'?R[Math.max(lo,k-1)]:ch==='2'?P[k]:ch==='3'?P[Math.max(lo,k-1)]:ch==='4'?P[Math.max(lo,k-2)]:ch==='o'?(d[5]||P[k]):R[k];}}   // (lo: a v2 ramp's shade never steps down into its outline)
       else c=M.size?M.get(key):null;
       const r=c?c[0]:a[i],gg=c?c[1]:a[i+1],bb=c?c[2]:a[i+2],sa=a[i+3];
       if(sa===255){dst[i]=r;dst[i+1]=gg;dst[i+2]=bb;dst[i+3]=255;}
