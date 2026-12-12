@@ -294,6 +294,11 @@ in, a garment may stand past the body's outline; what it adds must still yield t
 Each batch gets a lean judge folder and is locked at 6+, or after about two rounds or a plateau. Carried into every batch, from
 the critic: cloth has form (a lit plane, a mid, a shade and one or two folds); first picks that contrast top against bottom;
 the pale and white dyes of every top tested at night on pale skin (never read as unclothed); skin gaps aimed at 0.10+.
+**The threshold rule** (the coordinator, Dec 12): never tune a piece to sit just under or over a check's line. Any reading within 5%
+of a threshold is FLAGGED in the brief for an eye check by the critic, whose verdict decides it. Flagged so far: the long tee's
+night gap 0.082 and the blouse collar's band 0.082 (line 0.08); the raglan's lit edge at the nape 62% (line 60%); the brick sweater's
+back view, which passes because its thick crew covers the nape and so sits in ruling 1's constant regime (185 skin px from behind
+against the 200 line, 7.5% under; the critic judges its night read from behind by eye).
 
 1. **Shoes**: shoes, wellies, sneakers, riding boots. Every facing and clip, the walk's and the run's foot plant, sit, and the
    night plate. They unblock `?hd=1` alone, since every look wears shoes.
