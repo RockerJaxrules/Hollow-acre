@@ -680,6 +680,34 @@ to a cuff or to the sleeve's end), `blouson`, `rib_hem`, `crew_neck`, `shirttail
 - At install, src/clothes2.js `TOP_DEF` gets sweater `{top:'#9a4434'}`, raglan `{top:'#4a1a1e',top2:'#6a6a6c'}`, western
   `{top:'#8a4a2a',top2:'#a8865a',metal:'#d8d0c0'}`.
 
+## Tops r3's result: the sweater and western installed, the raglan's last pass (Dec 12)
+
+**The critic (r3 blind check):** SWEATER 6 and WESTERN 6, APPROVED (the sweater's night read from behind judged OK by eye); RAGLAN 5.5,
+one last targeted pass, then lock its better version.
+
+**Installed** (lock polish, tests only): the sweater's crew neck from behind is a rib roll with no outline of its own (at the male
+axe wind-up N the outlined band read as a hood or a patch: `crew_neck` facing N, contour 0, a lit top row and a shaded underside); the
+western's shirttail dips 3.2 px (`WEST_TAIL`, was 1.6; it shows at 1x and the rigid-torso check passes). `write_layers(['sweater',
+'western'])` into spr/hd, 28 sheets plus packs; index.json HEAD's plus only those entries; `TOP_DEF` gets sweater `#9a4434` and
+western `#8a4a2a` / `#a8865a` / `#d8d0c0`. Checks: judge/pl2_p1g_install_tops2/check.txt 54 PASS 0 FAIL; smoke off and on, test_hd,
+test_pl2 ALL PASS (42), hd_index 0 errors; staged sheets equal a live cut (0 px).
+
+**Raglan round 4** (judge/pl2_p1g_raglan_r4/, 40 PASS 0 FAIL; round 3's caches in judge/_c2run/cache_raglan_r3): the crew rib grown
+from the visible skin (1 px), so the grey covers the whole shoulder top at rest and the seam starts at the rib; warm grey `#726a60`
+sleeves in their own material `c2_rsl` (CAP 3: no lit stripe, the critic's "metal pauldrons"); side on no lit hem roll (it read as a
+belt), the row held at base (`c2_topb`); the crew rib in the sleeves' grey, 2 px, parted from the panels and the seam by a body pixel
+(a trim, not a band) so the nape's contact is lit along 100%; side on the panel-to-neck gap held at the body's deep step.
+Not installed: the coordinator locks the better of rounds 3 and 4.
+
+**The watering-can notes** (the coordinator asked): check.txt's `tool-parts` NOTE listed can W0-W2 (194-474 px) and strike W frames
+on EVERY garment, the same counts whatever the garment. Cause: the base cache (judge/_c2run/cache/base_*.pkl, Dec 6 18:40) predated
+the tool split by depth (91980c6b): its tool parts had the can and the club facing W in the FRONT part, where the installed shared
+sheets and the current code put them in the BACK part. 474 = 237 px moved, counted in each part. No layer depends on it (a layer is
+cut against the body layer A, unchanged), and tool-depth could only have shown a fault where a garment's pixels lay on those moved
+pixels, which none did: nothing installed is affected. The base cache's tool parts are refreshed (A asserted unchanged; the old
+pickles kept in judge/_c2run/cache_base_dec6); the notes are gone from the r4 report. Installed pieces' cached notes refresh when
+next re-cut.
+
 ## Batch 3: bottoms and socks (planned Dec 12; the coordinator: go on after tops r3)
 
 **The pieces** (wardrobe_body378.js ids, so the sheets are `pl2_bottom_<id>`): `skirt` (knee length; no def today, it keeps the look's
