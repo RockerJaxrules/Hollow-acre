@@ -568,3 +568,35 @@ The critic's first fix (METHOD step 3, STANDARD 5): light the crown as ONE mass.
 Tools this session: workers scratchpad h4/daemon.py and h5/daemon.py (`./run.sh name < job.py`, `rl()` reloads hats2), quick looks
 h4/lk.py (`zoomcells`, `pale_strip` with the unparted px marked, `pale_counts`), the gate h4/runs/gate.sh (the build h2/bld on 8793:
 `python3 build.py` there after a src change).
+
+## Batch 2 round 1, the caps (Dec 12): judge/pl2_p1h_hats_b2_r1/ (local), NOT installed, sent to the coordinator
+
+cap, trucker, backcap, peaked, newsboy, flat cap (hats2.py `BATCH2`; `python3 hats2.py lean b2 DIR` or `lean_judge(BATCH2, J,
+old='/nonexistent', lab=('today', 'r1'))`; brief.txt in the folder says it all for the critic). Shared: `visor_side` (`VISOR_SIDE`: root
+column 36, row 47.4, 13.6 long, a 2 px drop, 3.6 thick; `back` for the backward cap), `visor_front` (a lens under the crown's foot, its top
+plane held at the light step, its front edge a row in the deep step, the near-black bottom row), `visor_parts`, `foot_line` (the lit edge
+one px in from the crown's foot, `CAP_LINE`: a second colour's light step, the peaked cap's gold), `seams`, `cap_crown` (side on clipped
+behind column 36.2: `soft_clip`), `tweed`. Per hat: `cap(c, hid, back)`, `backcap`, `trucker` (front panel and mesh), `peaked` (`PEAKED`:
+the plate, the band, side on the plate behind column 37.2), `newsboy`, `flatcap` (`FLAT_F`, `FLAT_N` from behind higher, `FLAT_S` the wedge).
+Also: `seat_line(hat, hid)` with `CUT_SIDE_OF` and `CUT_REACH_OF` (the flat cap and the newsboy: the mohawk's crest, tallest over the brow
+side on, stood 14+ px over their low fronts); `TODAY_HATS` gains the six. The installed hats' sheets are unchanged (0 px over 42: cowboy,
+slouch, straw written to a scratch folder).
+- The side-on survey (scratchpad h4/j14.py): the male rod's power frame (W2) stands at head column 33 on every row 26-59, so a brim either
+  stays behind 36.2 or is crossed reaching column 23 or less at rows 48+. Every bill crosses (tool-meets-hat passes); the newsboy's and the
+  flat cap's short brims are lips over the brow side on.
+- Night: from behind his shaded neck reads 0.177, so a cap's median must be about 0.10 or under, and no dark cap's own light step clears the
+  hair by 0.08: every cap has a lit edge in a second colour along the crown's foot (a cream piping, a taupe lining edge, the peaked cap's
+  gold piping running on as its chin cord). The cap, backcap, newsboy and flat cap gain a hat2 slot at install (SLOT2).
+- check.txt: 162 PASS, 13 FAIL. FOR RULINGS: night-pale on all six (as the knits' NOTE?); night-skin trucker m 0.012 (its cream mesh from
+  behind against his shaded neck; a lighter mesh fails the band rule against his face, a dark one loses the night edge). Open for round 2:
+  night-hair front on (peaked 0%, newsboy 44-58%, flat cap 24-27% at axe S2: the foot edge stops short of the bill's ends at the temples).
+
+## State at the end of this session (Dec 12, for a fresh session)
+
+- Installed behind ?hd=1 (locked): cowboy, witch's hat, top hat, straw, beret (reinstalled, drooping to the wearer's left), chef's hat,
+  beanie, watch cap, slouch beanie (commit 27cc67dd).
+- With the coordinator: the fur hat round 4 (judge/pl2_p1h_hats_fur_r4/, 41 PASS, 0 FAIL, 1 NOTE) and batch 2 round 1, the caps
+  (judge/pl2_p1h_hats_b2_r1/, 162 PASS, 13 FAIL, two rulings asked).
+- Then the remaining 13: brimmed (bucket, boater, fedora, bowler, alpine, tricorn: the side-on hat rule, centred brims crossed or clear,
+  the brim-shadow note), helmets (hard hat, miner's helmet), the head coverings (hood, sack hood, balaclava, earmuffs, deerstalker).
+  Carry the caps' night lesson: a dark crown needs a lit edge in a second colour where it sits on the hair.
