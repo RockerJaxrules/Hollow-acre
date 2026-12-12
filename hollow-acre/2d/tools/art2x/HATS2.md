@@ -984,7 +984,7 @@ today_vs_new.png, check.txt: 107 PASS, 0 FAIL, 2 NOTE, the night-pale NOTE: buck
      (raise CUT_SIDE_OF['deerstalker'] or CUT_REACH_OF, or extend the crown's foot over the peak's ends from behind).
    The checks for every hat are in check.txt; `qc(hid)` runs the tool checks in ~5 s a body.
 
-## Batch 4 round 2 (Dec 12): IN PROGRESS, NOT sent, NOT installed (state at the end of this session's context)
+## Batch 4 round 2 (Dec 12), the first half (the previous session's notes; finished below in "Batch 4 round 2, finished")
 
 The round 1 check.txt printed only each line's first 4 faults: the real scope was larger (front-on kisses on all three coverings, the club side
 on behind the nape on the sack and balaclava, the club and rod from behind on every covering, every overhead tool from behind on the
@@ -1015,3 +1015,58 @@ earmuffs). Built in hats2.py (the installed hats' sheets unchanged: 0 px over 84
   9 px) and the deerstalker's (1-5 px a frame at the temples and under the back peak). Next: fix those two, re-run `lean_judge(BATCH4, J,
   old=<scratchpad h8/b4r1_old>, lab=('r1', 'r2'))`, write brief.txt, a cold read, and send to the coordinator. The coverings' new shapes
   should be looked at by eye (scratchpad h8/out/cov_auto.png, muffs9.png).
+
+## The coordinator's rulings on batch 4 round 2's two questions (Dec 12): both APPROVED, now rules
+
+1. **RULE: a covering's px on the bare figure are the body (the coverings and the earmuffs only).** For the hood, sack hood, balaclava
+   and earmuffs (`ON_FIG`), a covering px that lies on the bare figure's own outline (the head, the neck, the shoulders: the frame drawn
+   with no tool, a px round: `bare_fig`, `fig_of`, `on_fig`) counts as the body in every tool check, in every facing, and in the hat rule
+   from behind (`COVER_FIG`). A tool passing behind it passes behind the body, as it would with no hat. Can-fail `cover-fig-can-fail`
+   (the hood at the axe's lift N1 with the reading off: "partly in the crown").
+2. **RULE: per-clip shapes that pull a covering in off the tool** (STANDARD 7's per-clip rule): `CLIP_VAR` (side on), `CLIP_VAR_S`
+   (front on), `CLIP_VAR_N` (from behind); 'auto' (`hug_keep`) is computed from every frame of the clip with that facing and pitch (the
+   covering keeps only px on the bare figure or 3+ px off every frame's tool), set from the clip's first frame and fixed through it
+   (drift 0). The hood's side-on strike is the hand-drawn `HOOD_S_HUG` (the coordinator's ruling 3 on round 1). The critic judges by eye
+   that the change at a clip's first frame does not read as a pop: `clip_start.png` in the judge folder (`clip_sheet`).
+
+## Batch 4 round 2, finished (Dec 12): judge/pl2_p1h_hats_b4_r2/ (local), NOT installed, sent to the coordinator at 0 FAIL
+
+Built in hats2.py on top of the first half (above); the installed hats' sheets unchanged (re-written to a scratch folder, 0 px):
+- **check.txt prints EVERY fault** (`check_lines`: no line cuts its list; round 1's printed each line's first four and hid its scope).
+- **Hard hat, the brim tips facing W**: side on W and E were lit from mirrored places (`light` at head column 48 in both: W's centre sat
+  5 px further toward the front), so facing W the dome showed a third less lit plastic and its moonlight median sat on the step boundary
+  (0.134, 2 px from 0.192): the near-black tips (0.06) were 0.074 from it and parted nothing. `HARD_LX_S` {'W': 53, 'E': 48} (the
+  bucket's lesson: one place on the screen): W's median 0.192 with 55 px of margin. **The axe's wind-up S2**: the blade's lower corner lay
+  over the rim's lit row at its middle and left the near-black px under it beside the shaded fringe: `HARD_BRIM` dip 2.6 (2.2), the lit
+  row shows under the corner.
+- **Deerstalker, the temples and under the back peak**: its lit edges were in the second colour's light step (`h2_hat2l`), which in the
+  first pick reads 0.19 by moonlight, the hat's own median: nothing parted. `DEER_EDGE` and `DEER_LINE` (the peaks' front edge and the
+  crown's foot line) in the hat's own light step (0.30); `ENDS_FIX` gains it. The front peak a touch past the crown's foot each side and
+  its ends thicker (`DEER_PEAK_F` 31.8-64.2, end 2.0; 33.6-62.4, 1.6): the ear flaps' doubled outline now ends on the peak, not on the
+  hair, and the drooped tip no longer doubles into a 2x2 near-black end. Side on the back peak's root column lit over its bottom row
+  (lit_rows leaves a shape's side columns out).
+- **The night measure, two readings (DECISION, for the coordinator)**: in `night_regions` (1) the game's tool drawn over the hat is not the
+  hat (`FIG_LAST['front']`): facing S at the axe's wind-up the blade over the crown was counted as the hat and lifted the median a step
+  (0.19 to 0.25), so the hat's own lit edge stopped reading as a line: the contacts and lines are read where the hat shows, and the hat's median over its OWN px, under the tool too (the composite before the tool's front part, `FIG_LAST['pre']`; the shown part alone moved with how much the blade covered, the installed boater's 40% at axe S2: 0.223 to 0.294, and broke its lit line); (2) a px of the head's skin that the hat's render re-shades (the
+  head's outline turned skin where the hat's outline now lies outside it, ZFIX's depth) is skin, not the hat (the deerstalker facing W, 3 px
+  at the forehead read as "hat against skin" at the skin's own value). Can-fail `night-front-can-fail` (the hard hat at axe S2 with its
+  edge painted flat: unparted px found). The installed hats' night lines re-run with both readings: all 22, both bodies, as recorded (night-skin, night-hair, band; the sample four 0 px in the palest dye, the bucket 61 px in 15 frames as at its lock).
+- **Earmuffs, round 2b (my cold read: round 2's grey edge-on discs and thick dark band read as HEADPHONES at 1x)**: fluffy puffs
+  (`MUFF_LUMPS` (9, 0.9): rounded lumps all round, flat between; side on 3 more), lit clumps and shade tufts through the puff instead of a
+  plastic gradient, a fuller puff (`MUFF_RX` 4.0, 3.4), and a warm pale first pick, dusty rose `#d0a8a0` with a dark band `#4a3a40` (the
+  wardrobe's `#b8b0a0` / `#4a4a52` was the headphones' grey). A dark red read best by day but sat on the hair's value by moonlight
+  (night-hair 0% lit); the pale picks pass (cream `#ded2be` too). Every tool check, muffs-on-ears and night pass.
+- **The coverings' shapes, looked at** (`clip_start.png`): the hood's side-on strike hug drops the back drape (198 px) at the clip's first
+  frame. Measured: with rule 1 the everyday hood passes every tool check through that clip (clip-clear 12 frames, tool-meets), but then
+  its drape is drawn over the hand gripping the club at the shoulder (physically the hand lies over the cloth): the hug stays. Front on the
+  strike's and the rod's 'auto' shapes take a clean scoop off the wearer's right side (hood 92 and 43 px, the sack and balaclava a notch at
+  the lower left); from behind a notch at the right shoulder (40-68 px); the earmuffs' right muff thins from behind through the strike
+  (32 px). These are the approved rule; the critic's eye decides whether any reads as a pop.
+- check.txt: **216 PASS, 0 FAIL, 2 NOTE** (night-pale, the ruling's NOTE: miner's helmet 1 px in 1 of 16 frames, deerstalker 2 px in 2).
+  Folder: brief.txt, check.txt, old_new_idle_3x.png (r1 over r2), side_held.png, hat_rule_N.png, strip_1x.png, today_vs_new.png,
+  clip_start.png. `lean_judge(BATCH4, J, old=<scratchpad h8/b4r1_old>, lab=('r1', 'r2'))` (about 5 minutes in the worker).
+- On approval, install as batch 3's: `hats2.write` each, hd_index, index.json HEAD's plus those entries only, src/hats2.js HAT_DEF from
+  `HATS[hid]['defs']` (all seven are art hats: their WD.cats entries come from wdArt; the earmuffs' def differs from the wardrobe's), SLOT2
+  where the item offers no hat2 (none of the seven: the hard hat, hood and balaclava have one colour and keep it), LOW gains every `over`
+  hat (all seven); the coverings carry `hairCut` (no hatTop), the earmuffs nothing (NO_CUT: no #ff00ff in their sheets): test_hats2.js with
+  a beard on for a covering (no beard px drawn), the earmuffs drawn over the hair, the full gate.

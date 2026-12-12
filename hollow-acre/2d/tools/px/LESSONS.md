@@ -173,6 +173,18 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the drawn buildings win on. Organic, soft forms (trees, bushes, rocks) are where the 3D method clearly wins.
 
 ## People (48x64) [owner: "look very bad so far"]
+- [P1h hats b4 r2, a median on a step boundary] [repeated: the b3 lock's W/E light] A hat whose moonlight median sits 2 px from the
+  next step flips with any 5 px change, and a line that parts at one median fails at the other (the hard hat W: 0.134 against E's 0.192;
+  the near-black tips 0.074 from it). Print the fill's histogram per frame and keep the median mid-step; light a side-on hat from one
+  SCREEN place facing W and E.
+- [P1h hats b4 r2, a dark second colour's lit step] A dark second colour at its light step reads at the hat's OWN median by moonlight
+  (the deerstalker's brown 0.19 against its 0.189): it parts nothing. Measure a "lit edge" against both medians; the hat's own light step
+  (0.30) parted every contact.
+- [P1h hats b4 r2, the cold read] Smooth grey edge-on discs joined by a thick dark band read as HEADPHONES at 1x: earmuffs need a lumpy
+  outline (rounded lumps all round, flat between), fluff clumps instead of a plastic gradient, and a warm pale fluff colour.
+- [P1h hats b4 r2, a measure] A tool drawn over the hat, counted as the hat, lifts its night median a step (the axe's grey blade, 0.19 to
+  0.25) and the hat's own lit edge stops reading as a line: a measure reads only the hat as it shows. A check line that prints its first
+  four faults hides the scope: print every fault.
 - [P1h hats b3 lock, a pale canvas at night] Raising a crown to its brim's value raises the hat's moonlight median: a binding dropped a step
   then sits within 0.08 of it and parts nothing. Keep the brim at its own lighting so the median stays a step down, and light a side-on hat
   from the same SCREEN place facing W and E (one head column mirrored put E's light 5 px right: a third more lit, the median a step up).
