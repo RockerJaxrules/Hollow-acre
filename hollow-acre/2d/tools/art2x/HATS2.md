@@ -144,29 +144,64 @@ on it is under 0.08 from the straw, and where the contact is the brim's dark out
 straw a line both ways (its under edge in the band's deep step, about 0.08 by moonlight against the straw's 0.26 and the hair's
 0.15+, or a darker notched edge as today's straw has).
 
-## Round 2 (s1), the coordinator's list, into judge/pl2_p1h_hats_s1/ (not begun; a fresh session takes it)
+## Round 2 (s1): built Dec 12, judge/pl2_p1h_hats_s1/ (local), NOT installed, sent to the coordinator
 
-1. BLOCKING (STANDARD 7, 11.7): side on the cowboy's, witch's and straw's brims stop at the brow in front and run about 17 px past the
-   back of the skull (front 15.4, back 33): at 1x a stick through the head, or a cap worn backwards (the owner's "goes the wrong way from
-   the side"). Centre every side-on brim on its crown (front and back reach within 1-2 px of each other). The clearance from the side-on
-   axe's and pick's lead (2 px, `meet`) comes from TILTING the brim's front down (a pulled-low front: the side-on `cl(x)` drops toward the
-   front, the lens rotated about the crown's foot), not from a short front. Rewrite `turned` to fail any side-on brim off its crown's
-   centre by more than 2 px (measure the brim mask's reach either side of the crown's middle column on the idle W and E), with a
-   can-fail from the s0 frame (the s0 cowboy: front 15.4, back 33). The top hat (approved) is front 12, back 16: check it under the new
-   rule too (it may need the same tilt, 2 px either side).
-2. The straw at 1x reads as a tan bowler or boater: flatten and widen its brim and make the weave and the brim edge read at 1x as
-   today's does (today's still beats it: spr/lpc/pl/pl_hat_straw.png, a broad flat brim, a pale lit top and a dark notched edge). The
-   rod fixes 21.4 px half-width or 32+ (cross it): a wide straw means R 32-33 with the rod crossing its tips front on and from behind
-   (measure: rod S2/S3 x 19-23, rod N2/N3 x 73-80 in the head's space); then side on as long (centred, item 1).
-3. Hoe N2/N3: hidden under the cowboy but in front of the straw: one swing, two depths. Make the low hats consistent: either every low
-   hat shows the hoe in front at N2/N3 (lower the cowboy's level back top so the blade at rows 27-28 shows over it and `over_frame`
-   applies), or every low hat hides it (raise the straw's crown top to 26.4 or above across x 42-53). Prefer in front (the axe's and pick's
-   depth on the same frames).
-4. The witch's band nearly vanishes at night: lift it (the band at the second colour's light step, or a lighter hat2) or give the buckle a
-   lit edge; check `night-hair` and the boundary test after.
-5. Re-run `python3 hats2.py judge cowboy,witch,straw judge/pl2_p1h_hats_s1` (the top hat is locked: its sheets as s0), with the fixed
-   held materials and ruling 1's boundary test; then the other 25 in batches after s1 is approved (the plan under "Status").
+The coordinator's list was: (1) BLOCKING, side-on brims centred on their crowns; (2) the straw wide and flat; (3) one depth for the hoe at
+N2/N3; (4) the witch's band at night. The top hat (approved) was re-checked under the new `turned`. Run with `python3 hats2.py lean s1
+DIR` (the lean folder: old_new_idle_3x.png with s0's own rows over s1's, side_held.png with s0's W over s1's W and E, hat_rule_N.png,
+strip_1x.png, today_vs_new.png, check.txt; brief.txt is written by hand). check.txt: 90 PASS, 11 FAIL, every FAIL put to the coordinator
+(below).
+
+1. **Side on, centred** (`brim_side`, `side_visible`): the brim is a lens centred on the crown's middle column, the same reach in front
+   and behind. Cowboy and witch 25 (24.5 as drawn), straw 32 (as across front on), top hat 14 (13.5; s0's was 12 in front, 16 behind).
+   The fronts are pulled low: cowboy dip 8 at the tip (`COWBOY_SIDE`), witch droop 6 (`WITCH_SIDE`), straw 4 (`STRAW_SIDE`).
+   `turned` is rewritten (`brim_reach`, `CENTRE_TOL` 2): the reach either side of the crown's middle (taken over the crown's lower half,
+   since the witch's tip bends) is compared, side on front against back and front on left against right. `turned-can-fail`
+   (`cowboy_side_s0`, s0's own side-on brim kept only for this) reads 14.5 in front and 32.5 behind: a fault.
+   **The tilt does not give the clearance (measured).** Side on, the axe's, pick's and rod's hafts stand at x 29-33 in the head's space on
+   every row from 27 (the crown) to 63 (the chin): axe W3 and pick W3 at 33 on rows 37-40, the axe and pick at 29-30 from the brow down,
+   and the rod at 31-33 throughout. No front that reaches past x 35 clears them at any height, so a front tilted down still meets the
+   haft. Two choices remained: a short front (about 16 px, which the coordinator ruled out) or a front the haft CROSSES. s1 takes the
+   crossing. The game stacks the tool's front part over the hat side on, so the haft is drawn in front from above the brim to below it.
+   The side-on check (`side_meet`): within the head's own columns (`side_root`) the tool keeps 2 px off the hat (it would pass through
+   the head or the crown). Past the brow it uses hair2v's tool-meets-hair reading (`meet_hat`), plus `plus_cross`. hair2v's `parallel`
+   read a thick brim near its tip, as tall as the haft is long across it, as a lock the rod lies along. A plus-shaped overlap is kept as
+   a crossing: the tool 3+ px past the hat at both ends along its own axis, the hat 3+ px past the tool on both sides, and meet_kind's
+   crossing. `side-meet-can-fail`: the cowboy's brim at 21 px (its tip on the haft) reads kiss or miss at axe W3, pick W3 and axe E3.
+   The lengths are the clean windows of a scan (the hafts at W1 24, W2 27, W3 30-33, E3 pick 30 leave narrow gaps): cowboy L 22 leaves a
+   1 px gap at pick E3, L 23-24 a kiss or a gap at the W2 wind-ups, and 25 with a dip of 7-9 is clean. The witch is clean at 25 with a
+   droop of 6; the straw at 32 with a dip of 4. The top hat's 14 clears everything.
+2. **Straw** (`straw`, `STRAW_R` 32, `STRAW_CROWN`, `STRAW_THICK` 3.4, `STRAW_CURL` -0.4): 64 px across, with the rod crossing its tips
+   front on and from behind. A low dome crown a step lighter than s0's (its weave every 4th row: s0's sat in the two darker steps and
+   read khaki). The brim's top surface is lit, with sparse weave dashes. The rim has two rows of `notches` (2 px blocks every other one,
+   h2_hatl and h2_hatm at step 2: today's 1 px checker doubled so it survives the halving). The under edge is lit (h2_hatl) and the
+   bottom outline row is drawn in the band's dark (`hat_bind_out`, h2_hat2d). The tips droop 0.4: lifted, the club's top at the
+   strike's wind-up kissed the under edge. Night lumas of the straw ramp by moonlight: 0.088, 0.181, 0.262, 0.347, 0.376, 0.396. The
+   light end is compressed, so no lit line clears a median of 0.347, which is why the fill is kept mostly at step 2 (0.262) under a lit
+   edge, with a dark band line for the hair. Boundary test: every contact parted but 1 px a frame facing S.
+3. **One depth** (`COWBOY_BACK_TOP` 8.0; s0: 9.0): from behind, the cowboy's level top is the side view's tallest point. Both low hats
+   now draw the tool in front at axe N2/N3, pick N2/N3 and hoe N2/N3 (over_frame), and both hide the axe's lift N1 behind the crown.
+4. **Witch**: the band at h2_hat2l (the light step) and the buckle with a lit top and left edge (`hat_buckle_lit`, h2_metg). Side on,
+   the cone's foot goes down into the brim (yb + 3.0): centred, the brim met it on a fraction and left a row of holes (hair-under failed
+   on buzz and crop W/E).
+5. `dark_bottom` (witch, top): the brim's bottom outline row in the band's dark. By day it looks the same; at night it parts a pale dye
+   from the hair. `night-pale` on the top hat: 0 unparted (s0: 15-24 a frame); on the witch: 8 px a frame facing S.
+
+**For the coordinator (s1's rulings asked)**
+- **The reach and long brims.** The reach's two deepest frames (W2, W3, E2, E3) carry the head 25-28 px forward and bow it 8-10
+  degrees, so any brim whose front reaches past the brow runs off the 96 px cell (hat-in-frame: cowboy 3-6 px, witch 3-5, straw 7-9).
+  Combined with the hafts, the only side-on brims that both fit the reach and clear the tools are about 16 px either side: 32 px long,
+  the head's own width. Either accept the cut on those frames, or use short brims everywhere side on. Short brims would make the straw
+  twice as wide front on as it is long side on.
+- The straw's last unparted px: 1 a frame facing S. It is the bold outline's doubled pixel below the brim's corner over the temple,
+  dark (0.05) beside the shaded hair (0.11).
+- night-pale on the cowboy: 15-22 px a frame, as at s0. Its cream band's ramp gives no dark line, so `dark_bottom` does not help it.
+  It needs either its own dark key on the brim's bottom row, or a ruling.
+
+Next, once s1 is approved: install behind ?hd=1 per the install notes (`python3 hats2.py layers s0 DIR` stages all four; the painted
+metal's regrade, ruling 2), then the other 25 in batches. The side-on limits above apply to every brimmed hat in batch 2 (bucket, boater,
+fedora, bowler, alpine, tricorn): front reach about 16 px and clear, or 25+ and crossed.
 
 How the work was run (to save a fresh session the setup): a persistent worker builds hair2v's frames once and runs job files
-(scratchpad hpol/daemon.py and run.sh: `echo '<python>' | run.sh name`; look.py in scratchpad hats/ reloads hats2 and draws quick
-looks). Without it, `python3 hats2.py judge s0 DIR` runs everything in one process (frames take about 2 minutes to build).
+(round 2: scratchpad hats3/daemon.py and run.sh, `cat job.py | run.sh name`, `rl()` reloads hats2; lk.py draws quick looks; s0's were
+hpol/ and hats/). Without it, `python3 hats2.py judge s0 DIR` runs everything in one process (frames take about 2 minutes to build).
