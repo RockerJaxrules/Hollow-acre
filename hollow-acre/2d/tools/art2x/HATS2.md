@@ -741,8 +741,8 @@ folder's old rows drawn from HEAD's file, scratchpad h6/hats2_r2.py and h6/newsb
 - Installed behind ?hd=1 (locked): the sample (cowboy, witch's hat, top hat, straw), batch 1 (beret, chef's hat, beanie, watch cap, slouch
   beanie, fur hat), batch 2's cap, trucker cap, backward cap, peaked cap and flat cap: fifteen hats.
 - With the coordinator: the newsboy round 3 (above) and its overhang question.
-- With the coordinator: batch 3 round 1, the brimmed hats (below), 187 PASS, 5 FAIL (night-pale, for a ruling).
-- Next: on the verdicts, the newsboy's and batch 3's next rounds or installs; then the remaining 7: helmets (hard hat, miner's helmet), the
+- (Superseded: see "The critic's verdicts on the newsboy r3 and batch 3 r1" at the end.)
+- Next (then): the remaining 7: helmets (hard hat, miner's helmet), the
   head coverings (hood, sack hood, balaclava, earmuffs, deerstalker). Carry the caps' night lesson (a dark crown needs a lit edge in a second
   colour where it sits on the hair) and the newsboy's: nothing past the brow on rows 34-47 side on can be crossed (the axe's and pick's
   heads at their leads fill columns 19-33 there). The hood, sack hood and balaclava cover the face and cut the beard (their openings drawn on
@@ -779,3 +779,68 @@ theirs), `CROWN_SKIP` (turned: a feather, bow or cockade is no part of the crown
 - check.txt: 187 PASS, 5 FAIL: night-pale on the bucket (65 px in 13 of 16 frames), fedora (60 in 8), bowler (5 in 1), alpine (47 in 4),
   tricorn (161 in 16), put to the coordinator (the knits' and caps' NOTE?). The tricorn's: the felt's deep step at the walls' foot parted
   nothing in the pale dye (237), its light step cut it to 41 but broke night-hair in its own black; the metal passes night-hair (161).
+
+## The critic's verdicts on the newsboy r3 (6.0) and batch 3 r1 (5.5), the coordinator's rulings, and the four installed (Dec 12)
+
+APPROVED: newsboy 6, fedora 6, bowler 6.5, tricorn 6. NOT YET: bucket 5.5, boater 5.5, alpine 5.
+
+The coordinator's rulings, as built (hats2.py; tests only for the four):
+1. **Night-pale is a NOTE on batch 3 and every remaining hat** (`NOTE_PALE` gains bucket, boater, fedora, bowler, alpine, tricorn and batch 4's
+   seven), the counts kept in check.txt (judge/pl2_p1h_hats_b3_r1/check.txt rewritten: 187 PASS, 0 FAIL, 5 NOTE; the sheets unchanged).
+2. **The newsboy's hidden tip, split by held and transitional frames** (`cross_show` returns held, `held_pose`: hair2v's `held` plus the
+   rod's power, cast and wait): a tip under the tool in a transitional frame is reported (the axe's and pick's leads, frame 3, 60 ms), in a
+   held one it fails. **The rod clip's own shape** (STANDARD 7's per-clip rule, `CLIP_VAR` {'newsboy': {'rod': 'clear'}}, `var_of`, `spr`,
+   the sprite keyed by it): side on, for the whole rod clip from its first frame, the puff's front rounded at `NEWSBOY_ROD_FX` 37.4 behind
+   36.2 (in front of 36.2 nothing keeps 2 px off the rod's power, which stands at 31-33 on every row; at 36.6 the clip cut it flat), fixed
+   through the clip (drift 0 over 192). Checks `overhang-cross` (now PASS/FAIL: held frames none; transitional axe W3/E3, pick W3/E3
+   reported) and `clip-clear` (every rod frame side on 2+ px off the tool, 18 a body). Applies to any batch-4 hat in the same case.
+3. **SIDE-OF-WEARER BUG (blocking, STANDARD 7): facing W shows the wearer's LEFT, facing E the RIGHT.** Round 1 drew the alpine's feather, the
+   fedora's bow and the tricorn's cockade (all on the wearer's left) facing E: now facing W (`ALPINE_FEATHER['W']`, the bow and cockade
+   `c.fac == 'W'`). New check `wearer-side` (`SIDE_FEATURE`, `wearer_side`): front on the feature on the screen's right of the head's middle,
+   from behind on its left, and more of it facing W than E. Can-fail `wearer-side-can-fail`: the alpine with round 1's feather
+   (`ALPINE_FEATHER_R1`) reads 0 px facing W, 26 facing E. **The installed hats audited**: none has a one-sided part drawn the wrong way;
+   their one-sided shapes are in their crowns, as recorded: the beanie's tip shows facing W (the dome hides it facing E), the beret droops
+   to the screen's right front on and its left from behind, the slouch's slack is the far side facing E (`SLOUCH_S_FAR`); the witch's tip
+   bends to the wearer's right (front on the screen's left, from behind its right); the cowboy's, straw's, top hat's and caps' bands and
+   badges are symmetric. Nothing flipped.
+4. **The side-on brim the LONGER view** (LESSONS P1h s0): bowler `BOWLER['R']` 14.2 (curl 3.0) and `BOWLER_SIDE_L` 15.4: side 29 against front
+   27 (round 1: 27 against 33; 15.8 side on comes 1 px off the axe's and pick's leads); fedora `FEDORA_F['R']` 16.6: side 34 against 33
+   (round 1: 37). FOR THE COORDINATOR, not changed (approved, installed): the cowboy is 34 side on against 37 front on, the top hat 27 against
+   37 (measured with brim_reach).
+5. **The tricorn's walls in `turned`** (`WALL_PARTS`, `brim_reach(parts, mid=)`, `HEAD_MID_SIDE` 50.5): walls are centred on the head's middle
+   (its crown is hidden by them); side on round 1's back corner reached 3.6 px further than the front point: `TRICORN_S['back']` 66.6 (from
+   69.0), now within 2 px. **The tricorn in the palest dye** (161 px in 16 of 16 frames, a NOTE): a dark parting line at the walls' foot was
+   tried in round 1 and is not cheap: the felt's deep step parted nothing (237 px), its light step cut it to 41 but broke night-hair in the
+   black; the line stays in the braid's metal (passes night-hair).
+- Check (scratchpad h6/check_lock_b3.txt): newsboy, fedora, bowler, tricorn 138 PASS, 0 FAIL, 4 NOTE (night-pale).
+- **Installed**: `hats2.write` of newsboy, fedora, bowler, tricorn (56 sheets and their packs; the trucker re-written to a scratch folder:
+  0 px changed). hd_index 0 errors; index.json is HEAD's plus those 56 entries only. src/hats2.js: HAT_DEF newsboy #3a3838 / #9a8e78,
+  fedora #342e2a / #8a7a62, bowler #1e1c22 / #6a6070, tricorn #1e1c22 / metal #c8a040; SLOT2 gains the newsboy (its item offers no hat2);
+  LOW gains the four. test_hats2.js: the four's flag-off art defs and slots, flag-on sheets, picks, the newsboy's hat2 slot, the regrade; the
+  alpine the not-yet hat. Gate: smoke flag off and on (`state [32,true,true] ERR []`), test_hd, test_pl2, test_ramp2, test_hats2, test_tile2,
+  test_outfit2 ALL PASS; hd_index 0 errors.
+
+## For a fresh session: batch 3 round 2, then batch 4
+
+**Batch 3 round 2 into judge/pl2_p1h_hats_b3_r2/** (the critic's and the coordinator's points; old rows from batch 3 r1: draw them from
+HEAD's file of commit a6014ce3 as h6/hats2_r2.py was for the newsboy, or with `lean_judge(..., old=judge/pl2_p1h_hats_b3_r1)` after writing
+hids.txt `bucket,boater,fedora,bowler,alpine,tricorn` and an idle_3x.png/held.png there with zoom_sheet/held_sheet from that file):
+- **Boater**: side on it reads as a box (30 against 39 front on, the worst ratio). Make the side the longer view: front on the brim narrower
+  (`BOATER['R']` 19.6 down, the curl up a touch) and side on as long as the tools allow (`BOATER_SIDE_L` 15.4 is the most that clears the
+  axe's and pick's heads at their leads at its rows ~41: a front lowered (dip) below row 47 could reach further, the cowboy's way).
+- **Bucket**: reads as a pork-pie or derby in olive and is close to the fedora. Its brim must droop down ALL ROUND (the bucket's signature)
+  so it reads apart at 1x: a deeper, steeper sloped brim (`BUCKET_F` depth, curl more negative, dip; `BUCKET_SIDE` dips) within the club at
+  strike N3 from behind (R 18.6 / droop 3.0 was the limit found) and side-clear; a softer, rounder crown than the fedora's.
+- **Alpine**: the feather side is fixed (facing W). Give it an outline apart from the fedora: a tapered, PINCHED crown (narrower top, a
+  deeper front pinch), the cord band, and the brim turned UP at the back (more flip, `ALPINE_SIDE['flip']`; front on the back brim showing
+  over the crown's sides).
+- **Night**: the bucket, fedora and bowler look alike by moonlight (dark domes with a light rim). Give them distinct outlines and values: the
+  bucket a mid canvas (its whole sloped brim lit), the fedora's tan band (installed), the bowler's dome sheen; test each with night_frame.
+- Then install the approved ones as the four were (HAT_DEF; the bucket is today's: one slot, SLOT2; LOW).
+
+**Batch 4** (hard hat, miner's helmet, hood, sack hood, balaclava, earmuffs, deerstalker): none begun. The rules as batch 3, plus: the
+held/transitional split and the per-clip shape (CLIP_VAR) for anything that ends under a tool in a held frame; the wearer-side check for any
+one-sided feature (the deerstalker's ear flaps tied on top are symmetric; the miner's lamp is centred); night-pale a NOTE. The hood, sack
+hood and balaclava cover the face and cut the beard (the composer's cut hides beards): their eye and mouth openings drawn on the layer;
+their sides side on reach the shoulders (the tools' hafts at 24-33 on every row to the chin: clear or crossed). Today's art in
+spr/lpc/pl/pl_hat_<id>.png for the reads to keep.

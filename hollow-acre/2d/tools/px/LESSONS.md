@@ -173,6 +173,11 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the drawn buildings win on. Organic, soft forms (trees, bushes, rocks) are where the 3D method clearly wins.
 
 ## People (48x64) [owner: "look very bad so far"]
+- [P1h hats b3 r1, the critic's blocking side-of-wearer finding] Facing W shows the wearer's LEFT side (turned to the screen's left, the
+  figure's left faces the camera), facing E the right: a feather, bow or cockade on the wearer's left is drawn facing W and hidden facing E,
+  on the screen's right front on and its left from behind. Check every one-sided feature per facing (`wearer_side`) with a can-fail.
+- [P1h hats newsboy r3, held and transitional] A hat edge ending under a tool is reported in a transitional frame (under 140 ms, no key
+  pose) and fails in a held one; for a held clip draw the clip's own shape from its first frame, clear of the tool, fixed through the clip.
 - [P1h hats newsboy r3, an overhang side on] Side on the hafts stand at head columns 24-33 on every row to the chin and the axe's and pick's
   heads at their leads fill 19-33 on rows 34-47: anything past the brow on those rows either ends under a tool or must reach past column 19.
   tool-meets reads a tip hidden under a haft as fine, so measure the hat px IN FRONT of the tool (`cross_show`) before calling it a crossing.
