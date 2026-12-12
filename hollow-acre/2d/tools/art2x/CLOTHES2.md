@@ -540,6 +540,55 @@ nothing there.
 - **Next**: the other ten tops (tee, long tee, sweater, turtleneck, tank, polo, raglan, blouse, western, uniform), one GARMENTS
   entry each with `skin_seams` at the end of its dress and `seam_fix` running for every top; each judged on the pale rule.
 
+## Batch 2 round 1's result: the shirt and trousers installed, the hoodie and crop top reinstalled (Dec 12)
+
+**The critic: batch 6/10.** SHIRT 6.5 and TROUSERS 6, both APPROVED; the 200 px threshold of ruling 1 accepted; the hoodie and crop
+top re-cuts (the seams of ruling 2) approved to reinstall; both low-cut versions ON HOLD until the coordinator sees a 3x crop of the
+neckline. The first fix: quiet the shirt's front (METHOD step 4, STANDARD 10b and 11.1).
+
+**The shirt's polish** (tests only, no new round; `shirt_dress`):
+- Kept: the two armpit drape folds and the hem line. Gone: the shirt kind's two short creases at the hem (style2x's tee_folds; undone
+  front and side on).
+- The elbow creases and her bust's form never under the MID step (v2 step 2): own materials in the top's keys, `c2_topm` (floor 2).
+  The bust's cast on the ribs is drawn as a pattern step on `c2_topm` pixels (`quiet_bust`): the renderer's casts run after a material's
+  floor, so on the shaded side they reached the deep step.
+- The placket a plain band (`placket_band`, `c2_topp`, floor at the base step, columns px-1..px+2, no fold in it): the three buttons
+  read as dots at 1x.
+- His chest pocket in the shirt's own red: a lit top edge (`c2_topl`, the light step held), a flap line (`c2_topf`, the mid step held)
+  and the pocket's cloth at the base step at least, so on the chest's shaded side it shows as a patch; the armpit's pull passes under it.
+  Round 1's dark opening and stitching read as a black mark at 1x.
+- Side on, the hem's roll: one lit row right across over the deep hem line (at night side on the shirt's and the jeans' backs sat in one
+  shadow, one dark column).
+- `quiet_zone`: a quiet mark changes a pixel's material only 2 px inside the torso and bust (8-neighbours) from anything else. The
+  renderer's despeckle reads its neighbours' material: the placket band beside an arm's outline (female axe S1) left that outline pixel
+  with no neighbour of its kind and it melted into the sleeve (the arm check, 12/14). A crease's material stays off the sleeve's edge.
+
+**Installed** (`write_layers(['shirt', 'trousers', 'hoodie', 'crop'])` into spr/hd, 56 sheets; hd_index 0 errors; the index HEAD's plus
+the 28 new shirt and trousers entries: the hoodie's and crop's entries are unchanged, same boxes). No JS change: the shirt and trousers
+are the default look's own colours. The hoodie and crop layers are the approved re-cuts (cache_b2r1, byte-identical).
+- `?hd=1` ALONE now draws the default player from v2 (in game: layers base, shoes_shoes, bottom_trousers, top_shirt, hair_short;
+  pl2Ok true, PL2.force false, the walk drawn from v2). The default look carries `pat.top = 'plaid'`, so the engine lays its plaid tile
+  on the v2 shirt (wdMaps2's tile path): in game the default player's shirt is plaid. Patterns are batch 7; the plaid on v2 is not judged.
+- `test_hd.js`: its checks of today's 2x path (a frame laid pixel for pixel, finer than a game pixel, the 1x fallback) set the v2 table
+  aside while they draw (`HD.pl2 = null`, restored after): with the default look on v2, drawSpr handed the farmer to pl2.js and three
+  checks compared v2 art with the old path's sheet.
+- Checks: judge/pl2_p1g_install_b2/check.txt (shirt, trousers, hoodie, crop: 85 PASS, 0 FAIL), smoke flag off and on
+  (`state [32,true,true] ERR []`), test_hd ALL PASS, test_pl2 ALL PASS (43), hd_index 0 errors.
+
+**The low-cut's neckline** (judge/pl2_p1g_lowcut_neck/, local; not reinstalled): 3x crops facing S, INSTALLED | R1 (the judged re-cut)
+| EVEN, each version, body, day and white at night. R1 has a 6 px dark bar across the scoop's lowest point right under the cleavage line:
+skin_seams kept it even, but `seam_fix` (after the render) painted it deep again. EVEN: `seam_fix(A, B, keep=scoop_knot(F))` for the two
+low-cut tops (the working copy only, with the re-cut in the cache; committed with the coordinator's decision).
+
+**Lessons** (for LESSONS.md once its other hunks are committed):
+- [P1g batch 2, the shirt 6.5] "Quiet the front": a shirt reads by its placket, buttons, collar and two drape folds; every other mark
+  (short hem creases, a pocket's dark stitching, the bust's deep-step blots) turns the chest to noise at 1x. Buttons read as dots only on
+  a plain band; a pocket reads in the cloth's own colour as a lit top edge over a mid flap line, never as a dark outline.
+- [P1g batch 2] A material floor does not hold a cast shadow: player2x applies casts after the floor. To keep a cast at the mid step,
+  draw it as a pattern step on the floored material.
+- [P1g batch 2] The renderer's despeckle compares material as well as step: a mark in its own material next to an arm's outline (or the
+  silhouette) can leave that outline pixel alone of its kind, and it melts into the sleeve. Keep such marks 2 px inside the part.
+
 ## Next: batch 2, everyday tops (planned)
 
 - **Where things stand.** Shoes round 1 is waiting for the judgement, and the coordinator was asked whether to install it before

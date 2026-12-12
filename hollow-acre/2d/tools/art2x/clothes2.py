@@ -40,7 +40,8 @@ hexc = pl2x.hexc
 
 # ---------------------------------------------------------------- the slot materials (key set b)
 MATS = {'c2_shoe': 'shoes', 'c2_shoe2': 'shoes2', 'c2_shoeg': 'shoes', 'c2_shoel': 'shoes', 'c2_shoeb': 'shoes', 'c2_sole2': 'shoes2', 'c2_sheen': 'shoes2', 'c2_glint2': 'shoes2', 'c2_top': 'top_phase0', 'c2_bot': 'pants', 'c2_bot2': 'bottom2', 'c2_acc': 'acc', 'c2_acc2': 'acc2', 'c2_hat': 'hatColor',
-        'c2_hat2': 'hat2', 'c2_top2': 'top2', 'c2_topd': 'top_phase0', 'c2_top2d': 'top2', 'c2_shoed': 'shoes'}
+        'c2_hat2': 'hat2', 'c2_top2': 'top2', 'c2_topd': 'top_phase0', 'c2_top2d': 'top2', 'c2_shoed': 'shoes',
+        'c2_topm': 'top_phase0', 'c2_topp': 'top_phase0', 'c2_topl': 'top_phase0', 'c2_topf': 'top_phase0'}
 SKIN_SLOTS = ('skin', 'hand', 'wrist', 'knee', 'shin', 'ankle')
 _SET = []
 def setup():
@@ -65,6 +66,14 @@ def setup():
     CAP['c2_shoeb'] = 3
     # (batch 2, ruling 2) a top's seam where it meets the skin, and its hem's edge over a bottom: its deep step, held in any light
     for m in ('c2_topd', 'c2_top2d', 'c2_shoed'): CAP[m] = 1; X2.FLOOR[m] = 1; X2.MINCL[m] = 1   # (c2_shoed: the riding boot's shadow side)
+    # (batch 2, the critic's round 1 on the shirt: "quiet the front", METHOD step 4) the cloth's quiet marks, each its own material in the
+    # top's keys: c2_topm never under the MID step (v2 step 2: the bust's form and its shadow, the elbow creases: no deep blots inside the
+    # cloth), c2_topp never under the base step (the plain band either side of a placket, so its buttons read as dots at 1x), c2_topl
+    # the light step held (a lit edge: a pocket's top, the hem's roll side on), c2_topf the mid step held (a flap's line)
+    X2.FLOOR['c2_topm'] = 2
+    X2.FLOOR['c2_topp'] = 3
+    CAP['c2_topl'] = 4; X2.FLOOR['c2_topl'] = 4; X2.MINCL['c2_topl'] = 2
+    CAP['c2_topf'] = 2; X2.FLOOR['c2_topf'] = 2; X2.MINCL['c2_topf'] = 2
     S.OUTLINE_COLS.update(X2.hx(RAMPS[m][0]) for m in MATS)
     S.BODY_OCC = tuple(S.BODY_OCC) + ('skirt', 'hood', 'scarf_wrap', 'scarf_knot', 'scarf_front', 'scarf_back', 'scarf_end', 'scarf_over', 'boot', 'shirt_collar', 'trouser_hem')   # (this process:
     # the arm check counts what lies on the body as body, as the torso)
@@ -713,7 +722,8 @@ def brim_line(F, parts):
     return out
 
 # ---- (batch 2, the coordinator's ruling 2) the seam where a top meets skin
-SEAM_OF = {'c2_top': 'c2_topd', 'c2_top2': 'c2_top2d'}
+SEAM_OF = {'c2_top': 'c2_topd', 'c2_top2': 'c2_top2d', 'c2_topm': 'c2_topd', 'c2_topp': 'c2_topd', 'c2_topl': 'c2_topd'}
+QUIET_CLOTH = ('c2_top', 'c2_top2', 'c2_topm', 'c2_topp', 'c2_topl')   # (the top's cloth and its quiet marks: all of it gets the seams)
 def skin_seams(F, cloth=('c2_top', 'c2_top2'), keep_out=None):
     """wherever a top's cloth meets the skin with no outline between (the same part's cloth and skin: a neckline, a sleeve's end,
     a crop's midriff; or a part the renderer draws no contour against: the hand at the cuff (its nocontour), the neck under the
@@ -765,9 +775,14 @@ def hem_edge(F, mat='c2_top'):
     mm = tor.mat(tor.mask) if callable(tor.mat) else np.where(tor.mask, MAT_ID[tor.mat], -1)
     remat(tor, [(tor.mask & (Y >= hem - 1.0) & (Y < hem) & (mm == MAT_ID[mat]), SEAM_OF[mat])])
 
-def elbow_creases(F):
+def mat_map(p):
+    """a part's material id per pixel (-1 off it)"""
+    return p.mat(p.mask) if callable(p.mat) else np.where(p.mask, MAT_ID[p.mat], -1)
+
+def elbow_creases(F, mid=False):
     """the sleeve gathers at the inside of the elbow: a short crease across it with a lit ridge over it (the arm's own place, so it
-    swings with the arm); none from behind, where the elbow's point shows"""
+    swings with the arm); none from behind, where the elbow's point shows. mid: (batch 2, the critic on the shirt) the crease never
+    under the mid step (c2_topm): on the shaded sleeve it went to the deep step, a dark blot at 1x"""
     if F.fac == 'N': return
     for p in F.parts:
         if not (p.name.startswith('arm') and hasattr(p, 'bones')) or p.name.startswith('armside'): continue
@@ -776,6 +791,47 @@ def elbow_creases(F):
         cr = cap_mask((c0[0] - n[0] * 1.4, c0[1] - n[1] * 1.4), (c0[0] + n[0] * 1.4 + u[0] * 0.8, c0[1] + n[1] * 1.4 + u[1] * 0.8), 0.5) & p.mask
         rg = shift(cr, 0, -1) & p.mask & ~cr
         addpat(p, np.where(cr, -1, 0) + np.where(rg, 1, 0))
+        if mid: remat(p, [(cr & ndi.binary_erosion(p.mask, structure=np.ones((3, 3), bool), iterations=2) & (mat_map(p) == MAT_ID['c2_top']), 'c2_topm')])   # (not on
+            # the sleeve's edge: an outline pixel in its own material there had no neighbour of its kind and melted into the crease)
+
+def quiet_zone(F, grow=2):
+    """where a quiet mark may change the torso's or the bust's material: the pixels where one of them is on top, `grow` px inside
+    (8-neighbours) from anything else and from the silhouette. The renderer's despeckle reads its neighbours' material: a mark beside an
+    arm's outline (or on the figure's edge) in its own material left that outline pixel with no neighbour of its kind, and it melted
+    into the sleeve (the arm check: the shirt's band down the placket, female axe S1, 12/14)"""
+    nm = pl2x.top_names(F); own = (nm == 'torso') | (nm == 'bust')
+    return ndi.binary_erosion(own, structure=np.ones((3, 3), bool), iterations=grow)
+
+def quiet_bust(F):
+    """(batch 2, the critic on the shirt: "take the bust marks up to the mid step") her bust's form, and its cast shadow on the ribs
+    (STANDARD 5: one step), never under the mid step: the bust's cloth in c2_topm, and the cast drawn as a step down on c2_topm pixels
+    of the torso instead of by the renderer (its casts run after a material's floor, so on the shaded side they reached the deep step).
+    Within 2 px of an arm, a hand, a tool or the silhouette the bust and the cast stay as the renderer draws them (quiet_zone)"""
+    busts = part(F, 'bust')
+    if not busts: return
+    nm = pl2x.top_names(F); vis = nm == 'bust'; zone = quiet_zone(F)
+    tor = part(F, 'torso')[0]
+    cast = shift(vis, 0, 1) & ~vis & tor.mask & (nm == 'torso')
+    for p in busts: remat(p, [((mat_map(p) == MAT_ID['c2_top']) & zone, 'c2_topm')])
+    F.casts = [c for c in F.casts if tuple(c[0]) != ('bust',)]
+    band = cast & (mat_map(tor) == MAT_ID['c2_top'])
+    remat(tor, [(band & zone, 'c2_topm')]); addpat(tor, np.where(band, -1, 0))   # (the cast as the renderer threw it: one step; where the
+    # zone leaves the torso's own material, a plain step down, as before)
+
+def placket_band(F, px, y0, y1, xs=(-1, 0, 1, 2)):
+    """(batch 2, the critic on the shirt: "clear fold pixels away from the placket so the three buttons read as dots at 1x") a plain
+    band down the placket, its columns px+xs from row y0 to y1, never under the base step (c2_topp) and with no fold or crease in it
+    (only inside quiet_zone: where an arm crosses the chest it is left as drawn)"""
+    band = np.zeros((H, W), bool)
+    for dx in xs:
+        if 0 <= px + dx < W: band[max(0, int(y0)):int(y1), px + dx] = True
+    band &= quiet_zone(F)
+    for p in part(F, 'torso') + part(F, 'bust'):
+        sel = band & p.mask & np.isin(mat_map(p), [MAT_ID['c2_top'], MAT_ID['c2_topm']])
+        if not sel.any(): continue
+        remat(p, [(sel, 'c2_topp')])
+        if p.pattern is not None: p.pattern = np.where(sel, 0, p.pattern)
+    return band
 
 def shirt_dress(F):
     """(batch 2, round 1 for the critic) the default look's shirt: cloth with form (STANDARD 10b: a lit plane, a mid, a shade, folds).
@@ -784,18 +840,28 @@ def shirt_dress(F):
     behind: the collar's band, the yoke's seam lit over its shadow, two folds from the shoulder blades to the hem. Side on: the collar
     standing, the placket and its buttons, a fold down the back. The hem's edge held deep over the trousers, and a seam wherever the
     cloth meets skin (skin_seams: the coordinator's ruling 2)"""
-    cuffs(F); hem_band(F, F.side, 2.0); elbow_creases(F)
+    # (batch 2 polish, the critic's round 1: SHIRT 6.5, "quiet the shirt front", METHOD step 4, STANDARD 10b and 11.1) the two armpit
+    # drape folds and the hem line stay; the elbow creases and her bust's form never under the mid step; the placket a plain band, so
+    # the three buttons read as dots at 1x; his pocket a lit top edge over a flap line, in the shirt's own red; the tee kind's short
+    # creases at the hem gone; side on the hem's deep line and a lit roll over it run right across (at night side on the shirt and the
+    # jeans closed into one dark column)
+    cuffs(F); hem_band(F, F.side, 2.0); elbow_creases(F, mid=True)
     tor = part(F, 'torso')[0]; cx, cdy, lx, dy = _front_geo(F) if not F.side else (0, 0, 0, F.dy)
     hem = F.o['hem'] + F.dy + F.lag[2]
     yld = ndi.binary_dilation(tool_mask(F), structure=np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], bool))   # (the collar yields to a tool
     # there, grown 1 px: facing N at the axe's ready pose its band changed the axe head's own edge, 4 px from the shared sheets)
     if F.fac == 'S':
+        inside = tor.mask & (PY < hem)
+        for x0 in (-6.4, 5.0):   # (style2x's tee_folds gives the shirt kind two short creases at the hem: undone, the front stays quiet)
+            addpat(tor, np.where(cap_mask((cx + x0, hem - 3.6), (cx + x0 + 0.5, hem - 1.0), 0.5) & inside, 1, 0))
         for sg in (-1, 1):   # the collar points, lying on the chest either side of the V, their top surface lit
             m = poly_mask([(cx + sg * 0.6, 79.6 + cdy), (cx + sg * 3.6, 74.2 + cdy), (cx + sg * 5.0, 73.2 + cdy), (cx + sg * 7.4, 74.6 + cdy),
                            (cx + sg * 6.4, 79.6 + cdy), (cx + sg * 2.0, 80.6 + cdy)]) & ~yld
             pat = np.where(lit_top(m), 1, 0) + np.where(m & ~shift(m, 0, -1) & ~lit_top(m), -1, 0)   # (its lower edge turns under)
             F.add('shirt_collar', m, 'c2_top', n_ell(cx + sg * 4.0 - 1.0, 75.6 + cdy, 5.0, 5.0, 0.5), 42.5, contour=2, pattern=pat)
-        x = int(round(cx)) + 1
+        quiet_bust(F)
+        px = int(round(cx)); x = px + 1
+        placket_band(F, px, 80 + cdy, hem - 2.0)
         for y0 in (82, 86, 90):   # three buttons beside the placket's line (2 px, so no lone pixel), the top step: a button is not cloth
             # (in the light step they vanished into the lit chest)
             for only in ('torso', 'bust'): F.stamps.append(('tok', x, int(round(y0 + cdy)), [['5'], ['5']], False, only))
@@ -803,11 +869,18 @@ def shirt_dress(F):
         for sg in (-1, 1):   # the pulls from the armpits run on down to the hem: the shirt hangs from the chest
             fd[cap_mask((cx + sg * 6.6, 86.0 + cdy), (cx + sg * 7.4, hem - 2.4), 0.5)] = -1
         fd[cap_mask((cx - 5.4, 86.8 + cdy), (cx - 6.2, hem - 2.6), 0.5) & (fd == 0)] = 1   # its lit ridge on the left
-        if F.body == 'm':   # a chest pocket on his left: its opening a dark line, stitched sides and bottom a step down
-            fd[cap_mask((cx + 3.8, 81.4 + cdy), (cx + 7.8, 81.4 + cdy), 0.5)] = -2
-            for a_, b_ in (((cx + 3.8, 81.6), (cx + 4.0, 85.6)), ((cx + 7.8, 81.6), (cx + 7.6, 85.6)), ((cx + 4.0, 85.8), (cx + 7.6, 85.8))):
-                fd[cap_mask((a_[0], a_[1] + cdy), (b_[0], b_[1] + cdy), 0.45) & (fd == 0)] = -1
         addpat(tor, np.where(tor.mask & (PY < hem - 2.0), fd, 0))
+        if F.body == 'm':   # a chest pocket on his left, in the shirt's own red: its top edge lit, the flap's line a mid step under it
+            # (round 1's dark opening and stitching read as a black mark at 1x); the armpit's pull passes under it
+            p0 = px + 4; p1 = p0 + 4; y0 = int(round(82.0 + cdy))   # (a row under the collar points' outline, inside quiet_zone)
+            box = np.zeros((H, W), bool); box[y0 - 1:y0 + 5, p0 - 1:p1 + 2] = True
+            tor.pattern = np.where(box & tor.mask, 0, tor.pattern)
+            top_ = np.zeros((H, W), bool); top_[y0, p0:p1 + 1] = True
+            flap = np.zeros((H, W), bool); flap[y0 + 2, p0:p1 + 1] = True
+            body = np.zeros((H, W), bool); body[y0 + 1:y0 + 5, p0:p1 + 1] = True; body &= ~flap   # (the pocket stands proud: never under
+            # the base step, so on the chest's shaded side it shows as a patch of cloth with its flap)
+            zone = quiet_zone(F)   # (where an arm crosses the chest, it is left as drawn)
+            remat(tor, [(top_ & tor.mask & zone, 'c2_topl'), (flap & tor.mask & zone, 'c2_topf'), (body & tor.mask & zone, 'c2_topp')])
     elif F.fac == 'N':
         nw = S.DIM[F.body]['nw']
         band = ell_mask(cx, 74.6 + cdy, nw + 2.6, 2.2) & (PY >= 73.0 + cdy) & ~yld
@@ -828,8 +901,15 @@ def shirt_dress(F):
         for y0 in (81.0, 85.0, 89.0):
             pk[cap_mask(F.T(44.4, y0), F.T(44.5, y0 + 1.0), 0.5) & tor.mask & (pk == 0)] = 2
         pk[cap_mask(F.T(53.2, 81.0), F.T(52.0, F.o['hem'] - 2.4), 0.5) & tor.mask & (pk == 0)] = -1   # a fold down the back
+        # (polish) style2x's two short creases at the hem side on, undone; and the hem's roll: one lit row right across over the deep
+        # line (at night side on the red and the blue sit 0.03 apart, the back of both in shadow: the lit row over the deep one parts them)
+        inside = tor.mask & (F.PYl < hem)
+        for p0, p1 in (((46.0, F.o['hem'] - 4.0), (46.4, F.o['hem'] - 1.0)), ((51.4, F.o['hem'] - 3.6), (51.6, F.o['hem'] - 1.0))):
+            pk[cap_mask(F.T(*p0), F.T(*p1), 0.5) & inside] += 1
         addpat(tor, pk)
-    hem_edge(F); skin_seams(F)
+        roll = tor.mask & (F.PYl >= hem - 2.0) & (F.PYl < hem - 1.0) & (mat_map(tor) == MAT_ID['c2_top'])
+        remat(tor, [(roll, 'c2_topl')])
+    hem_edge(F); skin_seams(F, cloth=QUIET_CLOTH)
 
 # the trousers: style2x's long bottom (the fly and the front pockets under the waistband, the folds at the knees), a waistband with
 # belt loops, a pressed crease down each leg's front, and a hem band a little wider than the shin that sits over the shoe's top (the
