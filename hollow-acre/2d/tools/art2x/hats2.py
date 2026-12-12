@@ -163,7 +163,8 @@ LINE_MAT = {'cowboy': 'h2_hatd', 'witch': 'h2_hatl'}   # the under-edge line's m
 # (even pure black is 0.032) or 0.35 and over; the pale light step is 0.40. The cowboy's pale median is 0.28-0.35 against hair at 0.11-0.15,
 # and his felt's deep step (0.197) parts them
 
-def line_fix(rgba, hat, brim, line_rgb):
+ENDS_FIX = {'beanie', 'beret', 'slouch', 'watchcap', 'toque', 'furhat'}   # (batch 1 round 2) the sideways rule below: the installed hats keep theirs
+def line_fix(rgba, hat, brim, line_rgb, ends=False):
     """after the render, on the brim's bottom edge (brim: its parts' px, 2 px round): the hat's own outline px there (a curled tip's
     lower end, the bold outline's doubled px) turn the near-black bottom line, so it follows the tip round (ruling 3); then where that
     line is two px deep the upper px takes the under-edge line's colour, so every near-black px meeting the hair has the line beside it"""
@@ -177,7 +178,12 @@ def line_fix(rgba, hat, brim, line_rgb):
         rgba[conv, :3] = ink_c
     ink = hat & (rgba[..., :3] == ink_c).all(-1)
     up = ink & roll(ink, 0, -1)   # a near-black px with another under it
-    rgba[up, :3] = line_rgb; return rgba
+    rgba[up, :3] = line_rgb
+    dark = hat & zone & ((rgba[..., :3] == ink_c).all(-1) | (rgba[..., :3] == out_c).all(-1))   # (batch 1 round 2) a band's END where the bold
+    for d in ((1, -1) if ends else ()):   # outline doubles it sideways: the inner of the two dark px takes the line, so the line lies beside the px at the hair
+        inner = dark & roll(dark, -d, 0) & ~roll(hat, -2 * d, 0) & ~roll(dark, d, 0)
+        rgba[inner & ~lit_rows(hat, 1), :3] = line_rgb
+    return rgba
 
 def over_bottom(m):
     """every px at or over m's lowest row in its column (the columns m does not reach: all of them): a crown's foot kept inside its brim"""
@@ -549,20 +555,41 @@ def night_edge(m):
     hair under it (a dark knit sits on the hair's value by moonlight), as the cowboy's binding and the straw's under edge"""
     return under_edge(m)
 
+KNIT2 = '#e8e2d4'   # (round 2, the coordinator's ruling 3) the knits' cuffs and bands in the second colour, a cream: by moonlight its light step
+# is 0.41, 0.10 over the default skin (the band rule) and 0.26 over the hair, where the one-colour dark knits sat on the hair's value
+FREE_X = 33.0   # (round 2, the topknot's lesson) from behind the raised tools' heads fill head columns 36-55 (the pick widest, the axe 41-51,
+# the hoe's blade 42-53): a crown feature stands at or left of this column from behind, on the wearer's LEFT (front on the screen's right,
+# 96 - x), which the rod and the club raised on the wearer's right leave free front on too; the same side of the head in every facing
+def free_x(c, x_behind):
+    """a head column on the wearer's left: from behind as given, front on mirrored (96 - x); side on not used"""
+    return x_behind if c.fac == 'N' else 96.0 - x_behind
+CUFF_LINE = {'beanie': 'h2_hatd', 'watchcap': 'h2_hatd'}   # (round 2) the cuff's line where the pale knit's median sits on the cream's value
+# (0.36-0.41 by moonlight with the cuff): the felt's deep step (0.197); elsewhere the cream itself parts it
+def cuff_parts(c, cuff, ln, z=HAT_Z + 0.1, lm='h2_hat2l'):
+    """a cuff or band in the second colour: its fill at the light step held, ribs a step down every third column, a dark under-edge line
+    row over the near-black bottom row (ruling 3) in the cream itself (round 2: the cream's deep step there, 0.20 by moonlight, sat within
+    0.08 of a pale knit's median, 0.20-0.28; the cream at 0.41 parts it from both the knit and the hair), named hat_line so line_fix
+    carries the cream round the slanted ends"""
+    bot = cuff & ~roll(cuff, 0, -1); line = under_edge(cuff) & ~bot; rib = col_ribs(c, cuff, 4) & ~bot & ~line & ~lit_rows(cuff, 1) & ~roll(line, 0, -1)
+    fill = cuff & ~bot & ~line & ~rib
+    return [part('hat_cuff', fill, 'h2_hat2l', ln, z, None, contour=0), part('hat_cuffrib', rib, 'h2_hat2b', ln, z + 0.001, None, contour=0),
+            part('hat_line', line, lm, ln, z + 0.002, None, contour=0), part('hat_bind_out', bot, 'h2_ink', ln, z + 0.002)]
+
 BEANIE_F = [(30.6, 46.8), (30.2, 42.6), (31.2, 38.8), (33.6, 35.4), (37.4, 32.8), (42.4, 31.2), (48.0, 30.6), (53.6, 31.2), (58.6, 32.8),
             (62.4, 35.4), (64.8, 38.8), (65.8, 42.6), (65.4, 46.8)]
 BEANIE_S = [(34.6, 45.6), (34.2, 41.0), (35.6, 37.0), (38.6, 33.6), (43.0, 31.4), (48.6, 30.4), (54.2, 31.0), (59.6, 33.2), (63.8, 36.8),
             (66.6, 41.6), (67.6, 46.6), (67.4, 52.6)]
 def beanie(c):
     """a ribbed knit dome over a folded cuff (5 px), a small knit point on top (today's beanie): the ribs fan down from the point"""
-    pts = BEANIE_S if c.side else BEANIE_F; tip = (48.8, 30.6) if c.side else (48.0, 30.8)
-    m = c.poly(pts) & soft_clip(c); cuff = m & band_of_edge(c, pts[0], pts[-1], 5.2); dome = ((m | c.poly([(tip[0] - 2.4, tip[1] + 1.0), (tip[0] - 1.2, tip[1] - 1.8),
-        (tip[0], tip[1] - 2.8), (tip[0] + 1.2, tip[1] - 1.8), (tip[0] + 2.4, tip[1] + 1.0)])) & ~cuff) & soft_clip(c)
-    pat = np.zeros((H, W), int); pat[radial_ribs(c, dome, tip)] = -1
-    ne = night_edge(cuff); cp = np.zeros((H, W), int); cp[col_ribs(c, cuff, 3)] = -1; cp[lit_rows(cuff, 1) & (cp == 0)] = 1
-    return [part('hat_crown', dome, 'h2_hat', light(c, 48.0, 38.0, 16, 12), HAT_Z, pat),
-            part('hat_cuff', cuff & ~ne, 'h2_hat', light(c, 48.0, 42.0, 18, 8, 0.6), HAT_Z + 0.1, cp),
-            part('hat_edge', ne, 'h2_hatl', light(c, 48.0, 42.0, 18, 8, 0.6), HAT_Z + 0.11, None, contour=0)]
+    pts = raised(BEANIE_S if c.side else BEANIE_F, -2.0)   # (round 2: from behind its top under the axe's lift and 3+ px under the hoe's blade)
+    if c.side: tip, lean = (50.0, 33.0), 0.0
+    else: tip, lean = (free_x(c, 31.6), 35.2), (1.0 if c.fac == 'S' else -1.0)   # the point on the wearer's left shoulder, leaning out
+    m = c.poly(pts) & soft_clip(c); cuff = m & band_of_edge(c, pts[0], pts[-1], 6.4)   # (round 2: 6.4, the cream fold reads past its two edge lines)
+    pt = c.poly([(tip[0] - 2.2, tip[1] + 1.8), (tip[0] - 1.4 + lean, tip[1] - 1.2), (tip[0] + 1.4 * lean, tip[1] - 2.6), (tip[0] + 1.4 + lean, tip[1] - 1.0),
+                 (tip[0] + 2.2, tip[1] + 2.0)]) if not c.side else c.poly([(tip[0] - 1.8, tip[1] + 1.4), (tip[0] - 0.6, tip[1] - 1.4), (tip[0] + 0.8, tip[1] - 1.6), (tip[0] + 1.8, tip[1] + 1.4)])
+    dome = ((m | pt) & ~cuff) & soft_clip(c)
+    pat = np.zeros((H, W), int); pat[radial_ribs(c, dome, (48.0 if not c.side else 50.0, 31.0))] = -1
+    return [part('hat_crown', dome, 'h2_hat', light(c, 48.0, 38.0, 16, 12), HAT_Z, pat)] + cuff_parts(c, cuff, light(c, 48.0, 42.0, 18, 8, 0.6), lm=CUFF_LINE['beanie'])
 
 WATCH_F = [(30.8, 45.0), (30.6, 41.0), (31.6, 37.8), (34.2, 35.4), (38.6, 33.8), (43.4, 33.0), (48.0, 32.8), (52.6, 33.0), (57.4, 33.8),
            (61.8, 35.4), (64.4, 37.8), (65.4, 41.0), (65.2, 45.0)]
@@ -574,13 +601,11 @@ def watchcap(c):
     m = c.poly(pts); cuffz = band_of_edge(c, pts[0], pts[-1], 7.2); cuff = (m | (cuffz & ndi.binary_dilation(m, iterations=1))) & cuffz & soft_clip(c)
     dome = m & ~cuff & soft_clip(c)
     pat = np.zeros((H, W), int); pat[col_ribs(c, dome, 4, 1)] = -1
-    ne = night_edge(cuff); cp = np.zeros((H, W), int); cp[col_ribs(c, cuff, 2)] = -1; cp[lit_rows(cuff, 1)] = 1
-    return [part('hat_crown', dome, 'h2_hat', light(c, 48.0, 38.0, 16, 10), HAT_Z, pat),
-            part('hat_cuff', cuff & ~ne, 'h2_hat', light(c, 48.0, 41.0, 18, 8, 0.6), HAT_Z + 0.1, cp),
-            part('hat_edge', ne, 'h2_hatl', light(c, 48.0, 41.0, 18, 8, 0.6), HAT_Z + 0.11, None, contour=0)]
+    return [part('hat_crown', dome, 'h2_hat', light(c, 48.0, 38.0, 16, 10), HAT_Z, pat)] + cuff_parts(c, cuff, light(c, 48.0, 41.0, 18, 8, 0.6), lm=CUFF_LINE['watchcap'])
 
-SLOUCH_F = [(30.8, 46.4), (30.4, 41.8), (31.6, 37.6), (34.6, 33.6), (39.0, 30.8), (44.6, 29.4), (50.6, 29.4), (56.6, 30.6), (62.0, 32.8),
-            (66.2, 35.8), (68.8, 39.2), (69.8, 43.0), (69.0, 46.4), (67.0, 48.0), (65.4, 46.4)]   # front on: the slack sags to the wearer's left (screen right)
+SLOUCH_F = [(30.8, 46.4), (30.4, 41.8), (31.6, 37.6), (34.8, 34.6), (39.6, 33.0), (45.0, 32.8), (51.0, 32.8), (56.4, 32.2), (60.6, 30.0),
+            (64.4, 28.4), (67.6, 30.0), (69.8, 34.0), (70.4, 39.4), (69.6, 44.4), (67.2, 47.6), (65.4, 46.4)]   # (round 2) front on: the peak and
+# the slack to the wearer's left (screen right); over the middle its top at row 32 (from behind, mirrored, under the tools' heads)
 SLOUCH_S = [(34.6, 45.6), (34.2, 41.0), (35.6, 36.8), (38.8, 33.2), (43.4, 30.8), (49.2, 29.6), (55.6, 29.8), (61.6, 31.4), (66.8, 34.4),
             (70.8, 38.4), (73.0, 43.2), (73.6, 48.4), (72.2, 53.2), (69.4, 55.8), (66.6, 55.4), (66.8, 52.4)]   # side on: the slack hangs behind the head
 def slouch(c):
@@ -589,18 +614,16 @@ def slouch(c):
     if c.side: pts = SLOUCH_S; folds = [[(56.0, 31.4), (62.4, 36.6), (66.4, 43.4)], [(60.6, 31.6), (66.6, 36.0), (70.0, 41.6)]]
     else:
         pts = SLOUCH_F if c.fac == 'S' else [(96.0 - x, y) for x, y in SLOUCH_F][::-1]
-        sg = 1 if c.fac == 'S' else -1
-        folds = [[(48 + sg * 6.0, 31.0), (48 + sg * 12.4, 34.4), (48 + sg * 17.0, 40.4)], [(48 + sg * 10.4, 30.8), (48 + sg * 16.0, 33.8), (48 + sg * 19.4, 38.4)]]
-    m = c.poly(pts) & soft_clip(c); band = m & band_of_edge(c, pts[0], pts[-1], 3.4); body = m & ~band
+        fl = [[(59.6, 31.6), (64.6, 35.2), (67.4, 41.2)], [(62.8, 30.4), (67.2, 33.8), (69.2, 38.8)]]
+        folds = fl if c.fac == 'S' else [[(96.0 - x, y) for x, y in f] for f in fl]
+    m = c.poly(pts) & soft_clip(c); band = m & band_of_edge(c, pts[0], pts[-1], 4.6); body = m & ~band
     pat = np.zeros((H, W), int)
     for f in folds[:1]: pat[c.poly(f + [(x + 0.2, y + 1.2) for x, y in f[::-1]]) & body] = -1   # one fold dark
     for f in folds[1:]: pat[c.poly(f + [(x + 0.2, y + 1.0) for x, y in f[::-1]]) & body & (pat == 0)] = 1   # its ridge lit above it
-    tip = (50.0, 30.0) if c.side else (48.0 + (2.0 if c.fac == 'S' else -2.0), 29.6)
+    tip = (50.0, 30.0) if c.side else (free_x(c, 31.6), 28.6)   # (round 2: the knit fans from the slanted peak)
     pat[radial_ribs(c, body, tip, n=28, w=0.36) & (pat == 0)] = -1   # (the knit, fanning from the crown)
-    ne = night_edge(m) & ~ndi.binary_dilation(body & ~band_of_edge(c, pts[0], pts[-1], 5.0), iterations=1); bp = np.zeros((H, W), int); bp[col_ribs(c, band, 2)] = -1
-    return [part('hat_crown', body & ~ne, 'h2_hat', light(c, 50.0 if c.side or c.fac == 'S' else 46.0, 37.0, 18, 12), HAT_Z, pat),
-            part('hat_cuff', band & ~ne, 'h2_hat', light(c, 48.0, 43.0, 18, 6, 0.6), HAT_Z + 0.1, bp),
-            part('hat_edge', ne, 'h2_hatl', light(c, 48.0, 43.0, 18, 6, 0.6), HAT_Z + 0.11, None, contour=0)]
+    return [part('hat_crown', body, 'h2_hat', light(c, 50.0 if c.side or c.fac == 'S' else 46.0, 37.0, 18, 12), HAT_Z, pat)] + \
+        cuff_parts(c, band, light(c, 48.0, 43.0, 18, 6, 0.6))
 
 def beret(c):
     """a beret: a soft disc, full on top, flatter under, wider than the head and set off toward the wearer's right, where it droops (front
@@ -616,18 +639,23 @@ def beret(c):
         sg = -1 if c.fac == 'S' else 1   # the drooping side on the screen
         t = np.linspace(0, 2 * math.pi, 61); rx = 18.2; cx = 48 + sg * 2.2
         def pt(a):
-            x = cx + rx * math.cos(a); ry = 6.2 if math.sin(a) < 0 else 3.8
+            x = cx + rx * math.cos(a); ry = 7.9 if math.sin(a) < 0 else 3.8   # (round 2: fuller, its top over the hoe's blade from behind)
             return (x, 33.8 + ry * math.sin(a) + 0.13 * sg * (x - cx))
         disc = c.poly([pt(a) for a in t]); lower = [pt(a) for a in np.linspace(0.05, math.pi - 0.05, 31)][::-1]
-        hx0, hx1 = 35.0, 61.0; stalk = c.poly([(cx - 1.0, 29.0), (cx - 0.6, 25.6), (cx + 1.2, 25.4), (cx + 1.4, 29.0)]); lc = (cx - 2.0, 31.0)
+        sx = free_x(c, 38.0)   # (round 2) the stalk on the wearer's left, on the disc's high side (off the hoe's blade, 42-53 from behind)
+        sy = 33.8 - 7.9 * math.sqrt(max(0.0, 1 - ((sx - cx) / rx) ** 2)) + 0.13 * sg * (sx - cx) + 1.2
+        hx0, hx1 = 35.0, 61.0; stalk = c.poly([(sx - 1.2, sy), (sx - 0.8, sy - 3.2), (sx + 1.0, sy - 3.4), (sx + 1.4, sy)]); lc = (cx - 2.0, 31.0)
     low = [(x, y) for x, y in lower if hx0 <= x <= hx1]
     band = c.poly([(x, y - 1.6) for x, y in low] + [(x, y + 2.4) for x, y in low[::-1]]) & ~disc   # (closed up under the disc: no scalp between)
     disc &= soft_clip(c); band &= soft_clip(c)
     under = disc & ~roll(disc, 0, -2) & ~lit_rows(disc, 3)   # the overhang's lower edge, in shade
+    dbot = disc & ~roll(disc, 0, -1) & ~lit_rows(disc, 3); dline = under_edge(disc) & ~dbot & ~lit_rows(disc, 3)   # (round 2, night-pale) its
+    # bottom row near-black and the row over it the felt's deep step held: the pale beret's shaded underside sat on the hair's value
     pat = np.zeros((H, W), int); pat[under] = -1; pat[lit_rows(disc, 2) & ~under] = 1
-    return [part('hat_crown', disc | stalk, 'h2_hat', light(c, lc[0], lc[1], 20, 8, 0.6), HAT_Z + 0.2, pat),
-            part('hat_band', band & ~night_edge(band), 'h2_hatd', light(c, 48.0, 39.0, 14, 4, 0.5), HAT_Z, None),
-            part('hat_edge', night_edge(band), 'h2_hatl', light(c, 48.0, 39.0, 14, 4, 0.5), HAT_Z + 0.01, None, contour=0)]
+    return [part('hat_crown', (disc | stalk) & ~dbot & ~dline, 'h2_hat', light(c, lc[0], lc[1], 20, 8, 0.6), HAT_Z + 0.2, pat),
+            part('hat_line', dline, 'h2_hatd', light(c, lc[0], lc[1], 20, 8, 0.6), HAT_Z + 0.21, None, contour=0),
+            part('hat_bind_out', dbot, 'h2_ink', light(c, lc[0], lc[1], 20, 8, 0.6), HAT_Z + 0.21),
+            ] + cuff_parts(c, band, light(c, 48.0, 39.0, 14, 4, 0.5), HAT_Z)
 
 def toque(c):
     """a chef's hat: a tall pleated puff, wider than its band, its top in four lobes, pleats running down from the dips between them; a
@@ -648,19 +676,25 @@ def toque(c):
         xm = (a[0] + b2[0]) / 2; pat[c.poly([(xm - 0.5, (a[1] + b2[1]) / 2 + 2.6), (xm + 0.6, (a[1] + b2[1]) / 2 + 2.6), (xm + 1.2, 36.0), (xm + 0.1, 36.0)]) & puff] = -1
     pat[lit_rows(puff, 1)] = np.where(pat[lit_rows(puff, 1)] == 0, 1, pat[lit_rows(puff, 1)])
     bot = band & ~roll(band, 0, -1); line = band & roll(bot, 0, -1) & ~bot
+    whole = puff | band; ring = whole & ~ndi.binary_erosion(whole, iterations=1); ring1 = whole & ~ring & ndi.binary_dilation(ring, iterations=1)
+    low = ring1 & ~bot & (PY >= c.hp(48.0, 34.0)[1])   # (round 2, the chef's whites at night: wherever its lower silhouette meets the hair)
+    inner = band & ~bot & ~ndi.binary_erosion(band, iterations=1) & ~lit_rows(band, 1)
+    line = line | (band & ~bot & ndi.binary_dilation(inner, iterations=1) & ~ndi.binary_erosion(band, iterations=2) & ~lit_rows(band, 1)) | low   # the ends
+    puff &= ~low
     bp = np.zeros((H, W), int); bp[lit_rows(band, 1)] = 1
     return [part('hat_crown', puff, 'h2_hat', light(c, 46.0, 26.0, 18, 14, 0.75), HAT_Z, pat),
             part('hat_band', band & ~bot & ~line, 'h2_hat', light(c, 46.0, 40.0, 18, 6, 0.6), HAT_Z + 0.1, bp),
-            part('hat_line', line, 'h2_hatd', light(c, 46.0, 40.0, 18, 6, 0.6), HAT_Z + 0.11, None, contour=0),
+            part('hat_line', line, 'h2_hatl', light(c, 46.0, 40.0, 18, 6, 0.6), HAT_Z + 0.11, None, contour=0),
             part('hat_bind_out', bot, 'h2_ink', light(c, 46.0, 40.0, 18, 6, 0.6), HAT_Z + 0.11)]
 
-FUR_BUMPS = (0.0, -1.2, -0.4, -1.6, -0.6, -1.4, -0.2, -1.0, -1.8, -0.6, -1.2, 0.0)
+FUR_BUMPS = (0.0, -1.2, -0.4, -0.2, -0.2, -0.2, -0.2, -0.2, -1.8, -0.6, -1.2, 0.0)   # (round 2: level, -0.2, over head columns 40-54)
+FUR_BAND = 4.8   # its foot a band in the second colour (round 2, ruling 3)
 def furhat(c):
     """a fur hat: a cylinder of fur a little wider than the head, its top seen from above (lit), its outline ruffled in tufts, the fur
     drawn as staggered clumps, each lit on top with a dark parting under it"""
     if c.side: x0, x1, yb = 36.6, 68.0, 45.6
     else: x0, x1, yb = 30.6, 65.4, 45.4
-    yt = 25.0; n = len(FUR_BUMPS); xs = np.linspace(x0 + 1.0, x1 - 1.0, n)
+    yt = 26.0; n = len(FUR_BUMPS); xs = np.linspace(x0 + 1.0, x1 - 1.0, n)
     side = lambda xe, sgn: [(xe + sgn * (0.9 if k % 2 else -0.3), yb - 1.0 - k * 2.6) for k in range(8)]   # the sides ruffled in tufts
     pts = [(x0 + 0.4, yb)] + side(x0, -1) + [(x0 - 0.2, yt + 2.4)] + [(x, yt + bmp) for x, bmp in zip(xs, FUR_BUMPS)] + \
           [(x1 + 0.2, yt + 2.4)] + side(x1, 1)[::-1] + [(x1 - 0.4, yb)]
@@ -674,9 +708,8 @@ def furhat(c):
     clump_dark = m & ~topm & (v >= 3.0) & (u > ox) & (u < ox + ln) & (hy > yt + 5)
     clump_lit = m & ~topm & (v < 1.0) & (u > ox + 0.4) & (u < ox + ln - 0.4) & (hy > yt + 5)
     pat[clump_dark] = -2; pat[clump_lit] = 2   # (two steps: one step vanished in a dark fur)
-    tp = np.zeros((H, W), int); tp[lit_rows(topm, 1)] = 1; ne = night_edge(m)
-    return [part('hat_crown', m & ~topm & ~ne, 'h2_hat', light(c, xm, 36.0, 19, 14, 0.75), HAT_Z, pat),
-            part('hat_edge', ne, 'h2_hatl', light(c, xm, 36.0, 19, 14, 0.75), HAT_Z + 0.01, None, contour=0),
+    tp = np.zeros((H, W), int); tp[lit_rows(topm, 1)] = 1; band = m & band_of_edge(c, (x0, yb), (x1, yb), FUR_BAND)
+    return [part('hat_crown', m & ~topm & ~band, 'h2_hat', light(c, xm, 36.0, 19, 14, 0.75), HAT_Z, pat)] + cuff_parts(c, band, light(c, xm, 43.0, 19, 6, 0.6)) + [
             part('hat_top', topm, 'h2_hat', light(c, xm - 2, 27.0, 16, 4, 0.5), HAT_Z + 0.05, tp)]
 
 HATS = {'cowboy': dict(label='Cowboy hat', fn=cowboy, keys=('hatColor', 'hat2'), over=True, defs={'hatColor': '#3a2416', 'hat2': '#d8ccb0'}),
@@ -684,12 +717,12 @@ HATS = {'cowboy': dict(label='Cowboy hat', fn=cowboy, keys=('hatColor', 'hat2'),
         'top': dict(label='Top hat', fn=top, keys=('hatColor', 'hat2'), over=False, defs={'hatColor': '#1c1a20', 'hat2': '#a83030'}),
         'straw': dict(label='Straw hat', fn=straw, keys=('hatColor', 'hat2'), over=True, defs={'hatColor': '#e8cc76', 'hat2': '#7a3a2a'})}
 HATS.update({
-    'beanie': dict(label='Beanie', fn=beanie, keys=('hatColor',), over=True, defs={'hatColor': '#4a1e22'}),
-    'beret': dict(label='Beret', fn=beret, keys=('hatColor',), over=True, defs={'hatColor': '#2a2a3a'}),
-    'slouch': dict(label='Slouch beanie', fn=slouch, keys=('hatColor',), over=True, defs={'hatColor': '#3e3452'}),
-    'watchcap': dict(label='Watch cap', fn=watchcap, keys=('hatColor',), over=True, defs={'hatColor': '#2a3e56'}),
+    'beanie': dict(label='Beanie', fn=beanie, keys=('hatColor', 'hat2'), over=True, defs={'hatColor': '#381418', 'hat2': KNIT2}),
+    'beret': dict(label='Beret', fn=beret, keys=('hatColor', 'hat2'), over=True, defs={'hatColor': '#2a2a3a', 'hat2': KNIT2}),
+    'slouch': dict(label='Slouch beanie', fn=slouch, keys=('hatColor', 'hat2'), over=True, defs={'hatColor': '#2c2440', 'hat2': KNIT2}),
+    'watchcap': dict(label='Watch cap', fn=watchcap, keys=('hatColor', 'hat2'), over=True, defs={'hatColor': '#1c2638', 'hat2': KNIT2}),
     'toque': dict(label='Chef\u2019s hat', fn=toque, keys=('hatColor',), over=True, defs={'hatColor': '#cfc8b8'}),
-    'furhat': dict(label='Fur hat', fn=furhat, keys=('hatColor',), over=True, defs={'hatColor': '#3e3026'})})
+    'furhat': dict(label='Fur hat', fn=furhat, keys=('hatColor', 'hat2'), over=True, defs={'hatColor': '#3e3026', 'hat2': KNIT2})})
 SAMPLE = ['cowboy', 'witch', 'top', 'straw']
 BATCH1 = ['beanie', 'beret', 'slouch', 'watchcap', 'toque', 'furhat']
 
@@ -739,7 +772,7 @@ def sprite(hid, body, F0, bow=False):
         brim = np.zeros((H, W), bool)
         for p in hp:
             if p.name in BRIM_PARTS: brim |= p.mask
-        B = line_fix(B.copy(), hat, brim, X2.hx(RAMPS[ln[0].mat][X2.FLOOR.get(ln[0].mat, 1)]))
+        B = line_fix(B.copy(), hat, brim, X2.hx(RAMPS[ln[0].mat][X2.FLOOR.get(ln[0].mat, 1)]), ends=hid in ENDS_FIX)
     z = np.where(hat & (z < -1e8), HAT_Z + 0.6, z)   # (the bold outline's doubled pixels lie outside every part: the hat's depth, or the
     # paste dropped them and the hair showed through where the cut had left them to the hat)
     rgba = np.where(hat[..., None], B, 0).astype(np.uint8); kind = np.where(hat, 0, -1).astype(np.int8)
@@ -1116,6 +1149,7 @@ def brim_reach(parts):
     """(the crown's middle column, the brim's reach to the screen's left of it, to the right): the crown's middle measured over its lower
     half (a witch's tip bends off it), the brim the brim's parts as drawn (its outline adds the same px on both ends)"""
     crown = np.zeros((H, W), bool); brim = np.zeros((H, W), bool)
+    if not any(p.name == 'hat_brim' for p in parts): return None   # (round 2: a cuff's or band's edge lines are no brim: nothing to centre)
     for p in parts:
         if p.name in BRIM_PARTS: brim |= p.mask
         elif p.name.startswith('hat'): crown |= p.mask
@@ -1213,7 +1247,9 @@ def night_frame(hid, body, c, fac, i, cols=None):
     a, nl, L, hm, SK, HR, fill = night_regions(hid, body, c, fac, i, cols)
     med = lambda m: float(np.median(nl[m])) if m.any() else None
     sk = med(SK) if SK.sum() >= C2.SKIN_LOW else C2.skin_mid_night()
-    out = dict(skin=abs(med(fill) - sk) if fill.any() else None)
+    main = fill & C2.in_set(L, keys_of('hatColor'))   # (batch 1 round 2) the hat's own colour: a second colour has its own test, the band
+    # rule (a knit's 6-7 px cream cuff pulled the whole hat's median onto the skin's value by moonlight while the dark knit stood clear)
+    out = dict(skin=abs(med(main if main.sum() >= 20 else fill) - sk) if fill.any() else None)
     g = fill & ndi.binary_dilation(HR, K8, iterations=3); h = HR & ndi.binary_dilation(hm, K8, iterations=3)
     if g.sum() >= 6 and h.sum() >= 6:
         out['hair_gap'] = abs(med(g) - med(h)); hmed = med(h); pmed = med(fill)

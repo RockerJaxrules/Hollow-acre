@@ -368,3 +368,17 @@ The cowboy and witch are re-cut (their move groups only: the reach frames), the 
 the front brim on the face would help every brimmed hat. Cheapest route: a row of see-through dark px (alpha about 60) under the brim's near
 half, which the composer already blends over whatever is beneath (wdComposeRows: "a brim's soft shadow"), so it darkens skin or any fringe
 alike without knowing the hairstyle. The checks would need to treat such px as shade, not hat (hatmask counts alpha > 0). Not built.
+
+## Batch 1, round 2 (Dec 12): judge/pl2_p1h_hats_b1_r2/ (local), NOT installed, sent to the coordinator
+
+Under the coordinator's rulings (above): crown features on the wearer's left, off the tools' columns from behind (`FREE_X` 33, `free_x`:
+the beanie's point with its dome 2 px lower, the slouch's slanted peak, the beret's stalk with a fuller disc that hides the hoe, the fur
+hat's level top); second-colour cuffs and bands in cream (`KNIT2` #e8e2d4, `cuff_parts`: the fill at the light step held, ribs every fourth
+column a step down, the near-black bottom row, a line over it: the cream itself, or the felt's deep step on the beanie and watch cap,
+`CUFF_LINE`); the beret's disc with the cowboy's under line; the chef's whites with a LIT line and a lit row one px in along the lower
+silhouette; darker first picks (beanie #381418, slouch #2c2440, watch cap #1c2638). Checks changed for all hats: `turned` only where
+there is a brim part; night-skin measured on the hat's own colour (a second colour has the band rule); `line_fix` also gives the line to
+the inner px where the bold outline doubles a band's end sideways (`ENDS_FIX`, batch 1 only: the installed hats' sheets are unchanged, 0 px).
+check.txt: 166 PASS, 7 FAIL, all the pale-hat boundary test (1-9 px a frame on some frames) and the chef's whites 2 px at the band's corner:
+in the maker's palest colour a knit and its cream cuff share one value by moonlight and the window for a parting line is 0.19-0.20 at best,
+moving with every line drawn (brief.txt). For the coordinator: more rounds of line-chasing, or a ruling (a NOTE, as the straw's 1 px).
