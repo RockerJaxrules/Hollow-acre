@@ -1,7 +1,7 @@
 # P1 clothes and accessories on player sheet v2 (CLOTHES2: pipeline notes, until merged into PIPELINE.md §10)
 
 Status, Dec 12 (latest): batch 7 round 3 judged 6.0: PLAID and STRIPES approved and SHIPPED behind ?hd=1 (with the critic's polish); the DOTS
-in round 4 (judge/pl2_p1g_patterns_r4/, behind ?pat2=1); batch 6 LOCKED and installed; batch 8 done (test_outfit2); the polish pass done.
+round 4 sent (judge/pl2_p1g_patterns_r4/, behind ?pat2=1); batch 6 LOCKED and installed; batch 8 done (test_outfit2); the polish pass done.
 Earlier, Dec 7: round 2 (s1) is built: judge/pl2_p1g_clothes_s1/ (local), 141 checks, all PASS; see "Round 2 (s1)" at the end.
 Earlier, Dec 6 (late): the STYLE SAMPLE (s0) was built and sent to the critic: `clothes2.py`, the judge folder
 judge/pl2_p1g_clothes_s0/ (local). Its layers are staged in judge/_c2run/layers (local), NOT installed in spr/hd until the sample
@@ -1552,6 +1552,26 @@ restored outline: the cloth's own outline colour):
     now sits 0.051-0.083 under the red (lit to shade), a crossing 0.07-0.14.
 - **test_tile2** (the ?hd=1 page): the shipped plaid and stripes go through the plan and the dots do not; no navy band runs 4+ px along the
   silhouette in idle, walk or run (can-fail: the gap off, 22 runs on the walk side on); a crossing is darker than its band (120 of 120).
+
+## Batch 7 round 4: the DOTS (Dec 12; judge/pl2_p1g_patterns_r4/, local; behind ?pat2=1, not shipped)
+
+The critic's dots at 5.5 (round 3). All in src/clothes2.js `dots3`:
+- **Each sleeve and trouser leg its own layout** (`LDOT` [6, 3], `limbKey`): one column of 2x2 dots on the bone, every 6 px along from 3 px under
+  the shoulder or hip; a 1 px margin ALONG the bone only (off the seam and the cuff), and across the dot may touch the sleeve's outline (a
+  sleeve is 4-6 px of cloth; hers gave the walk no dot with a margin all round) but lies whole on its cloth. An arm has its own column only
+  where it is in front in EVERY frame of the clip and facing (`fa`): from behind the sleeves lie in the torso's box and wear its layout; in the
+  run an arm swinging behind switched its dots off and on.
+- **Side on (W, E) no torso dots**: the strips beside the arm are 2-3 px and the one hip dot read as a stray button (LESSONS: a near-white 2 px
+  row at the hip). The near sleeve carries 3 at idle, 1-3 on the walk; the run side on carries none (the bent arm fails its column).
+- **No one-frame dot**: a cell shown in one frame with neither neighbour showing it (idle, walk and run wrap: `LOOP3`) is left out.
+- **Stricter**: a cell whose place falls on another part's cloth with nothing covering it fails the clip (her reach N: a leg's dot slid onto the
+  plain seat).
+- **test_tile2** (?pat2=1 page): the steadiness check reads the limbs' own layout (its own copy) and the engine's limb eligibility; new:
+  no dot in one isolated frame (can-fail `C2_DOTS_R3` + `C2_DOTS_ISO1`: round 3's dots with his walk E frame 4's dots hidden in frames 3 and 5,
+  both flagged); side on at idle 2+ shirt dots a frame (3 each). Round 3's walk E frame 4, tracked cell by cell, carried on into frame 5 (the hip
+  dot at 3 px after hiding under the arm in 2-3): it read as a pop-in, gone in round 4 with the side-on torso dots.
+- If the dots can't reach 6: lock round 4 (the better: no fleck, no flicker, dotted sleeves). Tools: c11/p4looks.json, p4_folder.py,
+  dots_r4_patch.py, test_r4_patch.py, why.py (a cell's failing frames from a dbg3 dump).
 
 ## Batch 8: today's 14 one-piece outfits on v2 (Dec 12)
 

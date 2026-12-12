@@ -161,7 +161,7 @@
   const PLACKET3={shirt:[4,99],western:[4,99],polo:[4,11]},RIB3={sweater:[4,3.6],cardigan:[4,3.4],jacket:[3,3],hoodie:[2.2,2.6],nightgown:[0,3]};
   const N4=[[1,0],[-1,0],[0,1],[0,-1]],OUT3=new WeakMap(),PLAN3=new WeakMap(),CH3=[];for(let i=0;i<128;i++)CH3.push(String.fromCharCode(i));let SK3=null;
   const skin3=()=>{if(SK3)return SK3;SK3=new Set();for(const b of [LOOK_BASE.skin,WD_BASE.hand,WD_BASE.wrist,WD_BASE.ankle,WD_BASE.shin,WD_BASE.knee])if(b)for(const [k] of wdKeys2(b,'skin'))SK3.add(k);return SK3;};
-  const DOTS_R2=()=>!!window.C2_DOTS_R2;   // (test_tile2's can-fails: C2_DOTS_R2, round 2's dot rule, each frame alone with the arm as an edge;
+  const DOTS_R2=()=>!!window.C2_DOTS_R2,LOOP3={idle:1,walk:1,run:1};   // (test_tile2's can-fails: C2_DOTS_R2, round 2's dot rule, each frame alone with the arm as an edge;
   // C2_MARKS_R2, round 2's marks, every pixel beside an outline plain)
   const plan3=(F2,W2,D,L,d,band,o,layers,bd,clip,dir,col,X,Y)=>{let M=PLAN3.get(F2);if(!M)PLAN3.set(F2,M=new Map());let P=M.get(band);
     if(P===undefined){P=facePlan3(F2,W2,D,L,d,band,o,layers,bd,clip,dir);M.set(band,P);}
@@ -226,37 +226,62 @@
           while(st.length){const j=st.pop();comp.push(j);const x=j%FW,y=(j/FW)|0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const k=at(x+dx,y+dy);if(k>=0&&hg[k]&&!seen[k]){seen[k]=1;st.push(k);}}}
           if(comp.length>=4)for(const j of comp)ch[j]=46;}}
       frames.push({ch,cls,part,U,V,zone,mark,rest,T,B,LM,tv});}
-    if(hasDot)dots3(frames,rows,DOTS_R2());
+    if(hasDot)dots3(frames,rows,DOTS_R2(),dir,!!LOOP3[clip],clip,bd);
     if(Array.isArray(window.C2_DBG3))window.C2_DBG3.push({name:L.name,kind,id,clip,dir,band,frames});   // (test_tile2 and the judge sheets read the part labels)
     return {frames};};
   // the dots of one facing of a clip: every part's dot cells over all its frames; a cell is drawn (on the pixels its own part shows) only when in
   // every frame it shows in, its 2x2 lies whole on its part's cloth and 2 px inside its part's edges, the zones and the seams, anything in front
   // of the part counting as cover. r2: round 2's rule for the can-fail (each frame decided alone, a front arm an edge)
-  const dots3=(frames,rows,r2)=>{const FW=96,FH=128,isO=(u,v)=>rows[((v%16)+16)%16][((u%16)+16)%16]==='o',cells=new Map(),foot=[];
-    // each frame's footprints: the pixels each part's own tile formula lays on a dot cell (a cell: the part, and its 2x2 in the part's tile)
+  // (batch 7 round 4, the critic's dots at 5.5) each SLEEVE and trouser LEG has its own layout from its own anchor: one column of 2x2 dots on the
+  // bone, every LDOT[0] px along it from LDOT[1] px under the shoulder or hip, with a 1 px margin along the bone (a sleeve is 4-6 px of cloth: a 2 px margin
+  // left no sleeve a dot, and the shirt read as a dotted bib). Side on (W, E) the torso carries none: its strips beside the arm are 2-3 px, and the one
+  // dot that fit, at the hip, read as a stray button (LESSONS); the near sleeve carries 2-3. A dot shown in one frame only (neither frame beside it
+  // shows it; the walk, run and idle wrap) is left out: at game speed it flickers though nothing covers it. r3 (C2_DOTS_R3): round 3's dots, for
+  // test_tile2's can-fail
+  const LDOT=[6,3],OFF2=[];for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(dx||dy)OFF2.push([dx,dy]);
+  const dots3=(frames,rows,r2,dir,loop,clip,bd)=>{const FW=96,FH=128,r3=!!window.C2_DOTS_R3,side=dir==='W'||dir==='E',isO=(u,v)=>rows[((v%16)+16)%16][((u%16)+16)%16]==='o',cells=new Map(),foot=[];
+    const limbKey=(p,t,A)=>{if(r2||r3)return isO(t[0],t[1])?p+'|'+Math.floor(t[0]/2)+'|'+Math.floor(t[1]/2):null;const a=t[0]-A.sh[0],m=t[1]-A.sh[1]-LDOT[1];
+      return (a===-1||a===0)&&((m%LDOT[0])+LDOT[0])%LDOT[0]<=1?p+'|L|'+Math.floor(m/LDOT[0]):null;};
+    // each frame's footprints: the pixels each part's own layout lays on a dot cell (the torso: its 2x2 in the torso's tile; a limb: its dot on the bone)
+    const fa=[0,1,2,3].map(a=>frames.every(F=>!F||!F.LM[a]||F.LM[a].front));
     frames.forEach(F=>{const ft=new Map();foot.push(ft);if(!F)return;
-      const add=(p,u,v,i)=>{if(!isO(u,v))return;const k=p+'|'+Math.floor(u/2)+'|'+Math.floor(v/2);let a=ft.get(k);if(!a)ft.set(k,a=[]);a.push(i);};
-      for(let y=0;y<FH;y++){const tv=F.tv(y);for(let x=0;x<FW;x++)add(0,x-F.T[0],tv,y*FW+x);}
-      F.LM.forEach((A,a)=>{for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){const d1=segD(x,y,A.s,A.e),d2=segD(x,y,A.e,A.w);if(Math.min(d1,d2)>A.R+3)continue;
-        const t=limbAt(x,y,A.s,A.e,A.w,d2<d1,A.sh);add(a+1,t[0],t[1],y*FW+x);}});});
+      const put=(k,i)=>{if(!k)return;let a=ft.get(k);if(!a)ft.set(k,a=[]);a.push(i);};
+      if(!side||r2||r3)for(let y=0;y<FH;y++){const tv=F.tv(y);for(let x=0;x<FW;x++){const u=x-F.T[0];if(isO(u,tv))put('0|'+Math.floor(u/2)+'|'+Math.floor(tv/2),y*FW+x);}}
+      F.LM.forEach((A,a)=>{if(A.arm&&!fa[a]&&!r2&&!r3)return;   // (an arm has a layout of its own only where it is in front in every frame: from behind the sleeves lie
+        // in the torso's box and wear its; in the run an arm swinging behind would switch its dots off and on)
+        for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){const d1=segD(x,y,A.s,A.e),d2=segD(x,y,A.e,A.w);if(Math.min(d1,d2)>A.R+3)continue;
+        put(limbKey(a+1,limbAt(x,y,A.s,A.e,A.w,d2<d1,A.sh),A),y*FW+x);}});});
     // cover: what lies in front of part p at pixel i. The torso: a front arm's cloth, or its outline or a bare forearm within its radius. A back
     // arm: the torso's cloth. A leg or a back arm: another limb's cloth
     const front=(F,i,p)=>{const q=F.part[i],c=F.cls[i];if(p===0){if(q>0&&F.LM[q-1].arm&&F.LM[q-1].front)return true;if(c!==2&&c!==3)return false;
         const x=i%FW,y=(i/FW)|0;for(const A of F.LM)if(A.arm&&A.front&&Math.min(segD(x,y,A.s,A.e),segD(x,y,A.e,A.w))<=A.R+0.5)return true;return false;}
       const A=F.LM[p-1];if(c!==1)return false;if(A.arm&&!A.front&&q===0)return true;return q>0&&q!==p&&!(A.arm&&A.front);};
     const mine=(F,i,p)=>F.cls[i]===1&&F.part[i]===p&&!F.zone[i]&&!F.rest[i],near=(F,i,p)=>F.cls[i]===1&&F.part[i]===p&&F.zone[i]!==2&&!F.rest[i];
-    frames.forEach((F,f)=>{if(!F)return;for(const [key,px] of foot[f]){const p=+key.split('|')[0];let s=cells.get(key);if(!s)cells.set(key,s={ok:true,seen:0,whole:0,fr:new Set()});
+    frames.forEach((F,f)=>{if(!F)return;for(const [key,px] of foot[f]){const p=+key.split('|')[0],mg=p>0&&!r2&&!r3?1:2;let s=cells.get(key);if(!s)cells.set(key,s={ok:true,seen:0,whole:0,fr:new Set()});
       let n=0,bad=px.length<(p>0?3:4)?1:0;const fp=new Set(px);
       for(const i of px){if(mine(F,i,p))n++;else if(r2||!front(F,i,p))bad=1;}   // (every px counted: a cut frame fails its cell, never skips it)
-      for(const i of px){if(bad)break;const x=i%FW,y=(i/FW)|0;   // (the margin: 2 px of the part's own cloth, or of what lies in front of it)
-        for(let dy=-2;dy<=2&&!bad;dy++)for(let dx=-2;dx<=2;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=FW||yy>=FH){bad=1;break;}const k=yy*FW+xx;
+      // (the margin: 2 px of the part's own cloth, or of what lies in front of it, all round; on a limb 1 px ALONG its bone only, clear of the
+      // shoulder's seam and the cuff: across, a sleeve is 4-6 px of cloth, and her narrower one gave the walk side on no dot. A limb's dot still lies
+      // whole on its own cloth, so it may touch the sleeve's outline but is never cut by it)
+      let off=null;if(mg===1){const A=F.LM[p-1];let cx=0,cy=0;for(const i of px){cx+=i%FW;cy+=(i/FW)|0;}cx/=px.length;cy/=px.length;
+        const lo=segD(cx,cy,A.e,A.w)<segD(cx,cy,A.s,A.e),o=lo?A.e:A.s,q=lo?A.w:A.e,L=Math.hypot(q[0]-o[0],q[1]-o[1])||1,ux=Math.round((q[0]-o[0])/L),uy=Math.round((q[1]-o[1])/L);
+        off=[[ux,uy],[-ux,-uy]];}
+      for(const i of px){if(bad)break;const x=i%FW,y=(i/FW)|0;
+        for(const [dx,dy] of off||OFF2){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=FW||yy>=FH){bad=1;break;}const k=yy*FW+xx;
           if(fp.has(k)||near(F,k,p)||(!r2&&front(F,k,p)))continue;bad=1;break;}}
       if(r2){if(!bad&&n===px.length)s.fr.add(f);continue;}
-      if(!n)continue;if(bad)s.ok=false;else{s.seen++;if(n===px.length)s.whole++;}}});
+      if(!n){if(px.some(i=>(F.cls[i]===1||F.cls[i]===2)&&F.part[i]!==p&&!front(F,i,p)))s.ok=false;continue;}   // (its place on another part's cloth, nothing covering it: it would vanish)
+      if(bad)s.ok=false;else{s.seen++;if(n===px.length)s.whole++;}}});
     // drawn where its own part shows it, when it was whole in some frame and never cut by an edge; a dot with under 2 px showing is left out
-    // (it is covered: a 1 px fleck would be a speckle)
+    // (it is covered: a 1 px fleck would be a speckle); then a dot shown in one isolated frame is left out (round 4)
+    const show=new Map();
     frames.forEach((F,f)=>{if(!F)return;for(const [key,px] of foot[f]){const s=cells.get(key);if(!s||!(r2?s.fr.has(f):s.ok&&s.whole>0))continue;
-      const p=+key.split('|')[0],show=px.filter(i=>mine(F,i,p));if(show.length<2)continue;for(const i of show)F.ch[i]=111;}});frames.cells=cells;};
+      const p=+key.split('|')[0],sh=px.filter(i=>mine(F,i,p));if(sh.length<2)continue;let m=show.get(key);if(!m)show.set(key,m=new Map());m.set(f,sh);}});
+    const n=frames.length,iso=window.C2_DOTS_ISO1;   // (test_tile2's can-fail: round 3's dots with the dots of one frame hidden in the frames beside it)
+    if(iso&&r3&&iso.clip===clip&&iso.dir===dir&&iso.bd===bd)for(const m of show.values())if(m.has(iso.f)){m.delete(iso.f-1);m.delete(iso.f+1);}
+    if(!r2&&!r3)for(const m of show.values())for(const f of [...m.keys()]){const pr=f>0?f-1:loop?n-1:-1,nx=f<n-1?f+1:loop?0:-1;if(!(pr>=0&&pr!==f&&m.has(pr))&&!(nx>=0&&nx!==f&&m.has(nx)))m.delete(f);}
+    for(const m of show.values())for(const [f,sh] of m)for(const i of sh)frames[f].ch[i]=111;
+    frames.cells=cells;};
   // (batch 7 round 2) v2's own tiles, swapped in only inside a v2 compose (today's path keeps the old 4 px phase tiles): the PLAID a flannel (3 px
   // bands a step under the pattern colour, two under where they cross, a pale overcheck and a thin dark line; round 1's even thin grid read as graph paper);
   // the DOTS whole 2x2 dots in an even half-drop every 4 rows, in a FIXED contrasting colour (d[5]: cream on a dark cloth, a deep plum on a pale
