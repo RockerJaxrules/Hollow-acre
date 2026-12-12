@@ -844,3 +844,77 @@ one-sided feature (the deerstalker's ear flaps tied on top are symmetric; the mi
 hood and balaclava cover the face and cut the beard (the composer's cut hides beards): their eye and mouth openings drawn on the layer;
 their sides side on reach the shoulders (the tools' hafts at 24-33 on every row to the chin: clear or crossed). Today's art in
 spr/lpc/pl/pl_hat_<id>.png for the reads to keep.
+
+## Batch 3 round 2 (Dec 12): bucket, boater, alpine: judge/pl2_p1h_hats_b3_r2/ (local), NOT installed, sent to the coordinator
+
+The critic's and the coordinator's points on round 1, as built in hats2.py (brief.txt in the folder; old rows drawn from the r1 shapes):
+- **Bucket** (`bucket`, round 1 kept as `bucket_r1`): the brim a SKIRT (`skirt`: a frustum sloping down all round from the crown's foot, its
+  outer edge `h` lower than its root in every facing, only its near half and the slanted sides showing; round 1's dip cancelled its droop, a
+  level band). `BUCKET2` (front: root half-width 13.4, outer 16.6, drop 5.6), `BUCKET2_S` (side: 17.0 either side, drop 5.2): side 33 against
+  front 33. The crown a softer dome (`BUCKET_CROWN_LY` 36: lit at its own value), the sloped top lit (`BUCKET_LIT` h2_hat, pattern +1), two
+  stitched rings, the binding LIT (`BUCKET_BIND` h2_hat2l) straight over the near-black row with NO dark line between (by moonlight the mid
+  canvas sits near the skin, and the bottom row beside dark hair needs the lit px in from it); `ENDS_FIX` gains the bucket and an empty
+  'hat_line' in the binding's material makes line_fix carry the lit binding round the tips. First pick `#7a7458` / `#c8bc9c` (round 1:
+  olive #4a4a34). Night-skin passes by the ruling's boundary test (area gap 0.033: every contact parted).
+- **Boater**: `BOATER` R 16.4 (round 1: 19.6), crown 2 px narrower, SHALLOW (top 31.4, round 1 25.4: a 13 px crown over a short brim was the
+  box; 31.4 keeps 2+ px over the hoe's blade, the tools in front at the wind-ups), `BOATER_BAND` 3.2, `BOATER_FRONT` depth 4.6. Side on the
+  front tip cannot pass column 35.6 (the axe's and pick's heads at their leads, rows ~41), so `BOATER_SIDE_X` (42.2, 63.4) sits the crown 2 px
+  further back and `BOATER_SIDE_L` 17.2 (scanned: 16.4-17.2 clear there; at the old place 15.4 was the most): side 34 against front 33.
+- **Alpine**: `ALPINE_CROWN_F/N/S` tapered and pinched (front on a 7 px top between two pinched corners, the crease's V notch, a dent either
+  side); `ALPINE_UP` the brim turned up at the back (front on the far half rises beside the crown as two bound wings, 'hat_brimup' and
+  'hat_upbind'; from behind the near half is the turned-up cuff with its bound edge on top); `ALPINE_SIDE` L 17.2 with the front pulled down
+  5.6 (scanned clear) and the back flipped 6.4; `ALPINE_F` R 16.8: side 34 against front 33.
+- check.txt: 107 PASS, 0 FAIL, 2 NOTE (night-pale: bucket 47 px in 11 of 16 frames, alpine 39 in 3).
+
+## The final polish (the coordinator's ruling): the cowboy and the top hat, side on at least as long as front on: INSTALLED behind ?hd=1
+
+- Cowboy: `COWBOY_R` 17.2 (the lock's 19), `COWBOY_FRONT` curl 4.6 (5.4 rose as steep tabs on the shorter brim): front 33, side 34 (unchanged:
+  17.5 is the most that clears the hafts).
+- Top hat: `TOP['R']` 15.6 (the lock's 18.6), side on the crown 1.2 px further back (`TOP_SIDE_XC` 51.8, the lock's 50.6) and `TOP_SIDE_L` 16.2
+  (the lock's 14.0; scanned: at the old place 14.8 was the most, 15.2 met the axe's and pick's heads at their leads): front 31, side 31.
+- judge/pl2_p1h_hats_polish/ (local): lock over polish, check.txt 78 PASS, 0 FAIL. The renders with the lock's values equal the installed
+  sheets (0 px over 28): the code changes nothing else.
+- Installed: `hats2.write` of cowboy and top (28 sheets and their packs); hd_index 0 errors; index.json is HEAD's plus only those 28 entries'
+  boxes. Gate on a build of HEAD's src (scratchpad h7/bld, port 8799; the clothes artist's uncommitted clothes2.js left out, HEAD's
+  test_tile2.js): smoke flag off and on (`state [32,true,true] ERR []`), test_hd, test_pl2, test_ramp2, test_hats2, test_tile2, test_outfit2
+  ALL PASS.
+
+## Batch 4 round 1 (Dec 12): hard hat, miner's helmet, hood, sack hood, balaclava, earmuffs, deerstalker: judge/pl2_p1h_hats_b4_r1/ (local), NOT installed
+
+Drawn in hats2.py (`BATCH4`; `lean_judge(BATCH4, J, old='/nonexistent', lab=('today', 'r1'))`):
+- **The hair-under rule for the coverings (DECISION)**: `COVER` (hood, sack hood, balaclava) gathers ALL the hair in, today's art's rule
+  (today's layers are #ff00ff over the whole cell): `sprite()` cuts every px it does not draw and `layer()` fills the rest of the cell with
+  the cut, so no hair and no beard shows anywhere (nothing past the edge, through an opening or below it); the openings show the base's
+  face through the cut. Check `cover-all` (every style and beard on ten frames: 0 px). `head_cover` adds the bare head's own silhouette and
+  the ears under the brow to a covering's mask (the nose, lips and chin side on, the ears front on, never show past its edge). `on_face`:
+  in the tool checks a covering's px on the bare head's own outline are the face's (the rod's power W2 passes the face itself 1 px off).
+- **Earmuffs** (`NO_CUT`): no cut at all (its item has no hairCut flag; the composer cuts by any #ff00ff), the band and muffs over the hair;
+  check `muffs-on-ears` (every ear that shows 90%+ under a muff; no cut px). Symmetric: side on the near muff only (wearer-side holds).
+- **Hard hat** (`HARD_F/S`, `HARD_BRIM`, `HARD_SIDE`, `helmet_shell`): a dome flattened on top (from behind it covers the hoe's blade, the axe's
+  head at N3 over it), a ridge front to back, a narrow rim with a short front peak, its under edge lit; first pick #b8902c.
+- **Miner's helmet** (`MINER_*`): a rounder dome, a band in hat2 holding a lamp (metal rim, a pale glass: lit glass, not a light), from behind
+  the cable's clip; side on the lamp's front at column 37.6.
+- **Hood** (`HOOD_*`): round over the head (top 31.4), over the ears, closed under the chin, resting on the shoulders' tops; the turned edge round
+  the face lit, its inside in shadow over the forehead; a seam from behind.
+- **Sack hood** (`SACK_*`, `ragged`): lumpy burlap (crossed threads in runs the cluster melt keeps, `mincl` 2), two ragged eye holes with frayed
+  dark rims (the eyes show through), tied at the neck with a rope (hat2), frayed below; no corners on top (two read as a cat's ears).
+- **Balaclava** (`BALA_*`): ribbed knit over the head and neck, an eye slit with a lit turned edge.
+- **Deerstalker** (`DEER_*`): a soft check crown, the ear flaps folded up and tied over the top (a flat knot inside the outline), a front peak that
+  crosses the hafts side on (the cap's way) and a back peak ('hat_peakb' parts, so `turned` reads the front one).
+- Over the coverings from behind the tool is painted in front down to the covering's lowest row (`over_frame`: past the nape).
+- OPEN for round 2 (check.txt lists them): the hood side on at the strike's wind-up (the club raised behind the head meets the hood's back:
+  a per-clip shape, CLIP_VAR, hugging the head for the strike clip); the sack hood and balaclava side on at the axe's lift and recover (1-5 px
+  at the chin's front: pull the neck in); facing N the axe's lift N1 over the coverings, and the rod held beside the head from behind against
+  the coverings' sides; the earmuffs facing N at the strike N3/N4 (the club over the muff); night picks per hat (night_frame) not yet tuned.
+
+## State at the end of this session (Dec 12, for a fresh session)
+
+- Installed behind ?hd=1 (locked): the sample, batch 1, the five caps, the newsboy, fedora, bowler, tricorn (19), the cowboy and top hat
+  reinstalled with the final polish.
+- With the coordinator: batch 3 round 2 (bucket, boater, alpine: 0 FAIL) and batch 4 round 1 (seven, with open items). On approval install as
+  batch 3's four: HAT_DEF from HATS[hid]['defs'], SLOT2 where the item offers no hat2 (the bucket is today's: one slot; the hard hat, hood and
+  balaclava keep one colour), LOW gains each low hat; the coverings and the earmuffs need hats2.js and test_hats2.js changes (no hatTop: their
+  items carry hairCut or nothing; check the composer cuts beards by the cut in a v2 compose, test with a beard on).
+- Tools: workers scratchpad h4/daemon.py and h5/daemon.py (`./run.sh name < job.py`, `rl()` reloads hats2), quick checks scratchpad
+  h7/qc.py (`qc`, `look`, `nightq`, `bnd`, `mark`), the clean gate scratchpad h7/runs/gate.sh against h7/bld on port 8799 (HEAD's src
+  exported to h7/src_head: re-export after a commit, then `python3 build.py` in h7/bld).

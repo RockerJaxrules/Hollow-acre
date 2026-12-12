@@ -173,6 +173,17 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the drawn buildings win on. Organic, soft forms (trees, bushes, rocks) are where the 3D method clearly wins.
 
 ## People (48x64) [owner: "look very bad so far"]
+- [P1h hats b3 r2, the bucket] A brim whose front dip equals its side droop draws a LEVEL band and reads as a pork-pie: a bucket's brim is a
+  frustum, its outer edge lower than its root in every facing (a skirt: the near half and the frustum's slanted sides only).
+- [P1h hats b3 r2, the boater] Where the tools cap a brim's side reach, sit the crown further back and narrow it, and keep the crown SHALLOW:
+  a tall crown over a short brim reads as a box. Then narrow the front so the side stays the longer view.
+- [P1h hats b3 r2, a mid canvas at night] By moonlight a mid canvas sits at the skin's value: part it at the edge with a LIT binding straight
+  over the near-black row, no dark line between (a dark line beside dark hair parts nothing); light a crown at its own value (normals
+  centred on its middle, not above it, or it renders in shade).
+- [P1h hats b4, coverings] A hood, sack or balaclava gathers ALL the hair in: cut every px it does not draw (the whole cell), add the bare
+  head's own silhouette and the ears to its mask (the nose, lips and ears never poke past it), and let the tool checks read its px on the
+  face's own outline as the face's. Two corners poking up on a sack read as a cat's ears; a 1 px weave vanishes in the cluster melt: draw
+  threads in runs of 3-4 px.
 - [P1h hats b3 r1, the critic's blocking side-of-wearer finding] Facing W shows the wearer's LEFT side (turned to the screen's left, the
   figure's left faces the camera), facing E the right: a feather, bow or cockade on the wearer's left is drawn facing W and hidden facing E,
   on the screen's right front on and its left from behind. Check every one-sided feature per facing (`wearer_side`) with a can-fail.
