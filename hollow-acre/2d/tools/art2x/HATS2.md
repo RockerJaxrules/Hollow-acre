@@ -901,7 +901,11 @@ Drawn in hats2.py (`BATCH4`; `lean_judge(BATCH4, J, old='/nonexistent', lab=('to
 - **Balaclava** (`BALA_*`): ribbed knit over the head and neck, an eye slit with a lit turned edge.
 - **Deerstalker** (`DEER_*`): a soft check crown, the ear flaps folded up and tied over the top (a flat knot inside the outline), a front peak that
   crosses the hafts side on (the cap's way) and a back peak ('hat_peakb' parts, so `turned` reads the front one).
-- Over the coverings from behind the tool is painted in front down to the covering's lowest row (`over_frame`: past the nape).
+- Over the coverings from behind the tool is painted in front down to the covering's lowest row (`over_frame`: past the nape). The earmuffs
+  are not a low hat (`over` False: no tool painted or cut over them).
+- check.txt: 177 PASS, 28 FAIL, 4 NOTE (night-pale). The FAILs: the open items below, plus night-skin by the boundary test (hard hat, miner's
+  helmet, earmuffs, deerstalker), night-hair (miner's helmet, hood, earmuffs: a lit edge in a second colour, the caps' lesson), the
+  deerstalker's hair-under from behind (1-2 px under the back peak).
 - OPEN for round 2 (check.txt lists them): the hood side on at the strike's wind-up (the club raised behind the head meets the hood's back:
   a per-clip shape, CLIP_VAR, hugging the head for the strike clip); the sack hood and balaclava side on at the axe's lift and recover (1-5 px
   at the chin's front: pull the neck in); facing N the axe's lift N1 over the coverings, and the rod held beside the head from behind against

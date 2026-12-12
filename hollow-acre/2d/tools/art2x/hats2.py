@@ -1962,7 +1962,7 @@ HATS.update({
     'hood': dict(label='Hood', fn=hood, keys=('hatColor',), over=True, defs={'hatColor': '#4a4458'}),
     'sackhood': dict(label='Sack hood', fn=sackhood, keys=('hatColor', 'hat2'), over=True, defs={'hatColor': '#a08a60', 'hat2': '#5a4028'}),
     'balaclava': dict(label='Balaclava', fn=balaclava, keys=('hatColor',), over=True, defs={'hatColor': '#2a2a2e'}),
-    'earmuffs': dict(label='Earmuffs', fn=earmuffs, keys=('hatColor', 'hat2'), over=True, defs={'hatColor': '#b8b0a0', 'hat2': '#4a4a52'}),
+    'earmuffs': dict(label='Earmuffs', fn=earmuffs, keys=('hatColor', 'hat2'), over=False, defs={'hatColor': '#b8b0a0', 'hat2': '#4a4a52'}),
     'deerstalker': dict(label='Deerstalker', fn=deerstalker, keys=('hatColor', 'hat2'), over=True, defs={'hatColor': '#9a8a68', 'hat2': '#5a4a38'})})
 SAMPLE = ['cowboy', 'witch', 'top', 'straw']
 BATCH1 = ['beanie', 'beret', 'slouch', 'watchcap', 'toque', 'furhat']
@@ -2875,7 +2875,8 @@ def strip_1x(hids, path):
     o = grid(rows, k=1, title='')
     o = o.resize((o.width // 2, o.height // 2), Image.LANCZOS); o.resize((o.width * 2, o.height * 2), Image.NEAREST).save(path, optimize=True)
 TODAY_HATS = {h: h for h in ('cowboy', 'witch', 'top', 'straw', 'beanie', 'beret', 'slouch', 'watchcap', 'toque', 'furhat', 'cap', 'trucker', 'backcap', 'peaked', 'newsboy', 'flatcap',
-                               'bucket', 'boater', 'fedora', 'bowler', 'alpine', 'tricorn')}
+                               'bucket', 'boater', 'fedora', 'bowler', 'alpine', 'tricorn', 'hardhat', 'minerhat', 'hood', 'sackhood', 'balaclava',
+                               'earmuffs', 'deerstalker')}
 def today_vs_new(hids, path):
     D2 = os.path.normpath(os.path.join(HERE, '..', '..')); rows = []
     base = Image.open(os.path.join(D2, 'spr', 'lpc', 'pl', 'pl_body_shirt.png')).convert('RGBA'); R1 = {'S': 10, 'W': 9, 'N': 8, 'E': 11}
