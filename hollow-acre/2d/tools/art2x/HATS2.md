@@ -1077,3 +1077,54 @@ is not the hat, the hat's median is over its own px including those under the to
 a dark band #4a3a40. (3) The hood keeps its hand-drawn side-on strike shape (`HOOD_S_HUG`): the everyday hood would draw its cloth over the
 hand gripping the club; the critic judges whether its 198 px change at the clip's first frame reads as a pop. Batch 4 round 2 is with the
 critic; next, the verdict, then the install of the approved hats with the full gate.
+
+## Batch 4 round 2's verdict (the critic, blind: 5.5): HARD HAT 6, SACK HOOD 6, BALACLAVA 6 APPROVED; miner's helmet, hood, earmuffs, deerstalker 5.5
+
+### The hard hat, sack hood and balaclava LOCKED and installed behind ?hd=1 (Dec 12), with the coordinator's lock polish (tests only)
+
+- **Sack hood** (the critic: even dashes over the whole surface read as brick or a pinecone, METHOD step 4): the weave only within `SACK_EDGE`
+  6 px of the outline and 2 px round two soft folds gathered up from the tie (`SACK_FOLDS` per facing, each a crease a step down with its lit
+  side toward the light); on the shaded side the threads are a step UP (a step down clamps at the ramp's foot and vanished); the inside quiet
+  with its lit lump.
+- **Balaclava** (a smooth shell with one shade): `BALA_FOLDS`, two sagging folds where the knit bunches under the jaw and at the neck.
+- **Hard hat** (at night it sits at the skin's value): the brim's dark under-line (`HARD_UNDER`, the cowboy's) was tried and is NOT cheap: a
+  dark line beside dark hair parts nothing, 5-15 px a frame unparted at the temples and the fringe. Left out; the rim stays the lit binding over
+  the near-black row (night-skin passes by the boundary test).
+- Check (scratchpad h8/lock_check.txt): the three 108 PASS, 0 FAIL, 0 NOTE.
+- **Installed**: `hats2.write` of hardhat, sackhood, balaclava (42 sheets and their packs; cowboy, fedora and fur hat re-written to a scratch
+  folder: 0 px changed). hd_index 0 errors; index.json is HEAD's plus those 42 entries only (checked: no other entry differs). src/hats2.js:
+  HAT_DEF hardhat #b8902c, sackhood #a08a60 / #5a4028, balaclava #2a2a2e (art hats, their WD.cats entries from wdArt; none needs SLOT2); LOW
+  gains the three. test_hats2.js: flag off their art defs and slots, no hatTop; flag on their sheets and picks, no #ff00ff left, the regrade on
+  the axe, pick and hoe groups; **the coverings' beard test**: worn with a full beard the composed move sheet equals the one without it (the
+  sack hood and the balaclava), and its can-fail (a beard shows without a hat); the miner's helmet the not-yet hat.
+- Gate on a build of HEAD's src (re-exported after the HUD artist's commit) plus src/hats2.js, HEAD's build_release.py (scratchpad h7/bld, port
+  8799): smoke flag off and on (`state [32,true,true] ERR []`), test_hd, test_pl2, test_ramp2, test_hats2, test_tile2 (HEAD's), test_outfit2
+  ALL PASS; hd_index 0 errors. The round-3 code (below) leaves every installed sheet as written (70 re-written to a scratch folder: 0 px).
+
+### Batch 4 round 3: IN PROGRESS, NOT sent, NOT installed (state at the end of this session's context)
+
+The coordinator's list (Dec 12) and where each stands:
+- **Hood (the critic's first fix, STANDARD 7 and 8: the side-on strike shape popped, a fifth of the hood gone at the clip's first frame and
+  back at its end)**: BUILT. `HOOD_S_HUG` is no longer used. `DRAPE` {'hood': 62.0}, `DRAPE_Z` 44: in `sprite()` the hood's px off the head
+  (not over the head part) from head row 62 down take depth 44, over the torso's 40 and under the near arm's 46 and hand's 47, so the paste
+  cuts the cloth where the near arm and hand come in front, the way it cuts hair (facing E the near hand on the shoulder reads over the drape;
+  facing W the club's hand is the far one, behind). The side-on strike is `CLIP_VAR` 'auto': 0 px off the everyday hood at the clip's first
+  frame and at its end, 9-13 px off the drape's back edge on the two wind-up frames (each its own head pitch). **DECISION, for the
+  coordinator**: `side_root(..., to_head=True)` for DRAPE hats: side on, the "2 px off the crown" zone stops at the head's own lowest row (the
+  drape below the chin lies on the shoulders, not over the head; there hair2v's reading applies, as to hair on the shoulders). `qc('hood')`:
+  in-frame, tool-meets, hoe-lid, hat-rule, turned all pass on both bodies. From behind `HOOD_FOLDS_N` (a crease across the nape either side
+  of the seam, three folds below): drawn, but they barely show on the dark first pick. Next: their lit side two steps up or a held mid step.
+- **Earmuffs (BLOCKING side on at 1x: headphones)**: PARTLY BUILT. The band in the fluff's colour (`MUFF_BAND` h2_hat, fluffed like the muffs),
+  bigger lumps (`MUFF_LUMPS` (6, 2.0): 2 px at 1x; side on one more), the muffs a touch smaller inside. `MUFF_SOFT` (a contour-1 outline, no
+  near-black ring) FAILS night's boundary test at 5-9 px a frame, so it is False: the inked outline passes night. Open: the bigger lumps read
+  spiky (round them: the lump profile's power 0.6 up to about 1.5, or fewer and wider), and side on the band's near-black edges still read as
+  a dark stroke (draw it side on as a fluff strip with lit edges, or let the lumps break the ring at their crests with lit px over hair only).
+  Not yet checked with the tool checks.
+- **Miner's helmet**: not begun (side on a lamp barrel standing 6-8 px forward at 2x with warm pale glass; front on a bigger lamp face).
+- **Deerstalker**: not begun (shorter, thicker peaks; the ear flaps tied up on top with a small bow; the check quiet inside, textured at the
+  edges; its night parting a step lighter).
+- Note, not begun: from behind the hoe's edge-on blade stands on the coverings like a T-pin (it passes); hide it fully with a crown shape where
+  one can.
+- Judge folder judge/pl2_p1h_hats_b4_r3/: not built. Old rows: round 2's (commit 63e88f51's hats2.py loaded as its own module, as b4r1_old was
+  drawn), `lean_judge(['minerhat', 'hood', 'earmuffs', 'deerstalker'], J, old=<that folder>, lab=('r2', 'r3'))`. The installed sheets are
+  unchanged by the round-3 code (hood and earmuffs only; `to_head` only for DRAPE hats).
