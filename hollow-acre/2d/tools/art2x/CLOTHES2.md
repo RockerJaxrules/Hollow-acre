@@ -475,10 +475,14 @@ nothing there.
   dye as a stiff boot; no toe glint and no parting line (one shine a piece: `no_toe_glint`; a lit line beside the shadow side melted
   into a lone pixel); seated facing S or N the boot's top rides up to the kneecap (`sit_rise` 2 px); the cuff darkened to `#56442f`.
 - **The cuff at night** (the coordinator: male, the knee and the cuff the same grey). `night_measure` now measures a piece's second
-  colour where it touches the skin (`touch2_skin`); enforced for the pieces in `NIGHT2` (a band against the skin: the riding boots'
-  cuff), NOTED for the rest (a sneaker's sole, a hoodie's cords, a scarf's stripes: trims, put to the coordinator). No single mid tan
+  colour where it touches the skin. **The band rule** (the coordinator's ruling, after the lock): it is enforced only on a BAND of the
+  second colour, a piece of it 3+ px thick (a 3x3 block fits in it, its outline counted) that borders the skin along 4+ px
+  (`BAND_BORDER`), as the cuff did (`band2_skin`: the band's fill within 3 px of the skin against that skin, 0.08 apart); thinner
+  trims (a sneaker's sole edge, a hoodie's cords, a scarf's stripe) are NOTE lines (`touch2_skin`). Measured: the riding cuff 0.092
+  (a band, passes); the hoodie's cream lining at the hood's opening IS a band (3+ px against the neck and jaw) and clears the skin by
+  0.090, so it stays; the sneakers' sole 0.021, the hoodie's cords 0.028, the scarf's stripes 0.020 are trims (notes). No single mid tan
   clears both the lit knee standing (0.305) and the knee in the lap's shadow seated (0.17): with the boot ridden up to the kneecap the
-  dark tan `#56442f` clears both (0.092). Can-fail: round 4's `#8a7860`, sit S (0.012).
+  dark tan `#56442f` clears both (0.092). Can-fail: round 4's `#8a7860`, sit S, read as a band (0.012).
 - **Wellies re-cut**: the top search is strict (`ok` allows no column; one column a boot let two boots add up to 3 px on a held
   frame) and reads the top as it shows (style2x.bolden's doubled pixel); the female hoe N5 sliver is gone. boot-gap passes on every
   held frame for both tall kinds.
@@ -497,32 +501,44 @@ nothing there.
   low-cut) measure 0.005-0.037 from the skin, far under 0.08: by moonlight a white top on pale skin is the skin's own value.
   The value gap can't be met for those dyes. The coordinator should rule on what "never reads as unclothed" means there (the
   outline and the folds part them; or a dye floor, a darker pale for the maker's whites).
-- **The coordinator's rulings (Dec 12), being built in the working copy (not committed until batch 2's checks pass):**
-  1. *The default look's night gap from behind is a measuring artifact.* Where a frame shows under `SKIN_LOW` (60) px of skin fill,
-     a piece is measured against the skin tone's mid step on the night plate, a constant (`skin_mid_night`: the middle of STANDARD
-     5's five lit steps, the base, v2 step 3). COMMITTED (night_measure, night_check), its can-fail with batch 2. LOOK_BASE is kept.
-  2. *Pale dyes on pale skin*: the maker's whites stay. For every dye under 0.08 by area, wherever the top meets skin a 1 px seam or
-     edge line 0.08+ from both the cloth and the skin on the night plate, and at least one fold shadow (a 1-2 px line) on the torso
-     (`pale_check`, `pale_edges`; the seam is drawn by `skin_seams`, the cloth's deep step held in any light, `c2_topd`). Applies to
-     every installed top and every new one. Working copy.
-  3. The shirt's tool-depth fault (axe N0/N7, female): the collar band facing N changed the axe head's own edge; the collar yields to
-     a tool there, grown 1 px. Working copy.
-- **Their first checks** (judge/pl2_p1g_tops_r1/check.txt, local: 46 PASS; the code is in the working copy of clothes2.py, NOT
-  committed, since these fail):
-  - night: the DEFAULT LOOK's own colours fail from behind. The red shirt `#b8402c` is 0.004-0.059 from the skin (f axe N2
-    0.004), the blue trousers `#3a4e7a` 0.026. Fully clothed, only the shaded neck and hands show from behind, so the skin's
-    median drops to the cloth's. A ruling is needed: the default look's colours (custom.js LOOK_BASE) vs the night rule, or
-    the rule's minimum skin area before the median counts.
-  - tool-depth, shirt f: 2 px (a tool frame where the shirt's cuff or collar sits past where the shared tool sheets stack it).
-    Find the frame (`tool_checks('shirt', 'f')`) and let that part yield to the tool, grown 1 px, as the boots now do.
-  - night-pale, shirt: the same as every installed top (above).
-- **Shoes round 3 left** (judge/pl2_p1g_shoes_r3: 81 PASS, 6 FAIL): the welly sheen's streak is cut to one lone pixel in some
-  frames (speckle; drop sheen pieces under 2 px in `shoe_dress2`). boot-gap keeps a few 3-6 px lines on held frames (the axe
-  and pick hits side on, the hurt, the mini skirt's sit S) where a hem lands two rows over the boot's top.
-- Next: the lean folder judge/pl2_p1g_tops_r1/ for the shirt and trousers. `report(gids=['shirt', 'trousers'], hats=[])`,
-  then `sheets(judge=..., pieces=['shirt', 'trousers'])` (its default folder is s1's), strip_1x, the scarf motion strip
-  (`motion_strip` over walk, run and the axe hit), and the night-pale line. Then the other ten tops, one GARMENTS entry each,
-  as planned below.
+- **The coordinator's rulings (Dec 12), as built:**
+  1. *The default look's night gap from behind is a measuring artifact.* Where a frame shows under `SKIN_LOW` px of skin fill, a piece
+     is measured against the skin tone's mid step on the night plate, a constant (`skin_mid_night`: the middle of STANDARD 5's five lit
+     steps, the base, v2 step 3, 0.307 on the default skin: what that skin measures facing S). DEVIATION, for a ruling: the ruling said
+     60 px; fully clothed from behind the shaded neck, ears and hands come to 123-185 px (facing S, W, E 400-611), so 60 never
+     triggered and the default look still failed; `SKIN_LOW` is 200. With it the default shirt (0.127 facing S) and trousers pass in
+     every frame: LOOK_BASE kept, no colour changed. Can-fail `night-mid-step-can-fail`.
+  2. *Pale dyes on pale skin* (`pale_check`, `pale_edges`): the maker's whites stay. For every dye under 0.08 by area, every frame
+     (idle, walk 2, sit; S W N E; both bodies): wherever the top meets skin (4-beside), a line parts them, a pixel 0.08+ on the night plate
+     from BOTH the cloth's and the skin's medians (an outline, a seam, a shadow), or the two pixels themselves 0.08 apart; and at least
+     one fold shadow on the torso: a LINE (1-2 px wide: what a 3x3 opening removes, so the torso's shaded plane is not a fold) of 3+ px,
+     0.08+ under the cloth's median, off the frame's cast shadows (`torso_area`). Can-fail `night-pale-can-fail`: the shirt in white
+     painted flat. The seam is drawn twice: `skin_seams` (the cloth's pixel beside the skin re-materialled to its deep step held,
+     `c2_topd`, where the renderer draws no outline between: the same part's cloth and skin, the hand at the cuff, the neck under the
+     collar line) and `seam_fix` after the render (the despeckle and the clean pass melted lone seam pixels and lone contour pixels
+     back into the cloth; a lone seam pixel gets a second along the skin). The low-cut's scoop keeps its lowest point even (no dark
+     knot under the cleavage line: STANDARD 2b, `scoop_knot`), and the check leaves those 3 px out.
+     Applied to every installed top: the hoodie, the crop top and the low-cut top (both versions) are re-cut with the seams (and the
+     low-cut a fold down the back side on, its middle tuck fold longer), so they need re-approval and reinstalling; the old caches are in
+     judge/_c2run/cache_tops_installed.
+  3. The shirt's tool-depth fault (axe N0/N7, female): the collar band facing N changed the axe head's own edge; the collar yields to a
+     tool there, grown 1 px.
+- **The shirt, batch 2 round 1** (`shirt_dress`): collar points lying on the chest, lit on top; the placket's line with three
+  buttons on the top step (2 px each; in the light step they vanished); on him a chest pocket; the armpit pulls run on as drape folds to
+  the hem, the left lit; elbow creases; ribbed cuffs; the hem's last row held deep over the trousers (`hem_edge`: at night the red and
+  the blue sit 0.03 apart; this line parts them). From behind: the collar band, the yoke's seam, two folds from the shoulder blades (the
+  box pleat read as a tag). Side on: the standing collar, the placket and buttons, a fold down the back.
+- **The trousers** (`trousers_dress`): as drawn, plus the pull from the crotch across each thigh's top and the break over the shoe (a
+  fold across the shin over the hem band, lit above it).
+- **Round 1 judge folder** judge/pl2_p1g_tops_r1/ (local, 0.9 MB): brief.txt, check.txt (117 PASS, no FAIL: the shirt, the trousers
+  and the four installed tops re-cut), default_look_old_new.png (today's 1x beside v2, S W N E and the walk, day and night),
+  piece_shirt/trousers (+ _3x), pale_whites_night.png, installed_tops_seams.png, scarf_motion_W/S.png, strip_1x.png. Sheets:
+  `python3 <scratch>/tops_judge.py default pieces pale scarf installed`; check: `report(gids=['shirt', 'trousers', 'hoodie', 'crop',
+  'lowcut', 'lowcut_cl'], hats=[])` with `BOTTOMS += ['trousers']`, `TOPS += ['shirt']`. Not installed: the shirt and trousers, and
+  the re-cut hoodie, crop and low-cut tops, wait for the coordinator's approval (then `write_layers`, spr/hd, hd_index, and in
+  src/clothes2.js the shirt and trousers need no def: they are the default look's own colours).
+- **Next**: the other ten tops (tee, long tee, sweater, turtleneck, tank, polo, raglan, blouse, western, uniform), one GARMENTS
+  entry each with `skin_seams` at the end of its dress and `seam_fix` running for every top; each judged on the pale rule.
 
 ## Next: batch 2, everyday tops (planned)
 

@@ -214,6 +214,7 @@ def hoodie_dress(F):
         cords = cap_mask(F.T(43.8, 76.4), F.T(43.0 if F.body == 'm' else 42.2, 82.6), 0.5)
         tips = cap_mask(F.T(43.1 if F.body == 'm' else 42.3, 81.6), F.T(43.0 if F.body == 'm' else 42.2, 82.6), 0.5)
         put_cords(F, cords, tips)
+    skin_seams(F)   # (batch 2, ruling 2: the cuffs and the neckline parted from the skin in any dye)
 
 def front_tools(F, grow=1):
     """the tool pixels the game may stack over a layer: a tool part the rig draws in front of the torso, or lying over the body
@@ -275,6 +276,7 @@ def lowcut_dress(F, cleavage=False):
         fd = np.zeros((H, W), int)
         fd[cap_mask(F.T(48.4, 83.6), F.T(47.2, 93.6), 0.5)] = -1
         fd[cap_mask(F.T(45.8, 86.4), F.T(45.0, 93.4), 0.5)] = 1
+        fd[cap_mask(F.T(53.0, 81.6), F.T(51.8, 93.0), 0.5)] = -1   # (batch 2, ruling 2) a fold down the back: the hanging arm hides the front ones
         addpat(tor, np.where(tor.mask & ~nk & ~trim, fd, 0))
     elif F.fac == 'S':
         nk = lowcut_neck_front(F)
@@ -295,7 +297,8 @@ def lowcut_dress(F, cleavage=False):
         y0 = 88.2 if F.body == 'f' else 83.0; x0 = 8.6 if F.body == 'f' else 10.4
         for sg in (-1, 1): fd[cap_mask((cx + sg * x0, y0 + cdy), (cx + sg * 3.8, wy - 1.6), 0.5)] = -1
         fd[cap_mask((cx - x0 + 1.6, y0 + 0.8 + cdy), (cx - 2.4, wy - 1.8), 0.5) & (fd == 0)] = 1
-        for xo, ln in ((-5.6, 2.6), (0.6, 2.2), (5.2, 2.8)): fd[cap_mask((cx + xo, wy - ln - 0.4), (cx + xo + 0.3, wy - 0.4), 0.5)] = -1
+        for xo, ln in ((-5.6, 2.6), (0.6, 4.8), (5.2, 2.8)): fd[cap_mask((cx + xo, wy - ln - 0.4), (cx + xo + 0.3, wy - 0.4), 0.5)] = -1   # (batch 2: the
+        # middle tuck fold runs up 4.8 px: seated, the arms' shadows hid the drape folds and no fold showed on the torso)
         if F.body == 'f':
             for sg in (-1, 1): fd[cap_mask((cx + sg * 8.6, 86.4 + cdy), (cx + sg * 1.0, 87.2 + cdy), 0.55)] = -1   # the empire seam
         addpat(tor, np.where(tor.mask & ~nk & ~trim & ~knot, fd, 0))
@@ -316,6 +319,16 @@ def lowcut_dress(F, cleavage=False):
         for sg in (-1, 1): fd[cap_mask((cx + sg * 6.4, 82.6 + cdy), (cx + sg * 3.4, wy - 1.6), 0.5)] = -1
         fd[cap_mask((cx - 8.2, 84.0 + cdy), (cx - 5.0, wy - 1.8), 0.5) & (fd == 0)] = 1
         addpat(tor, np.where(tor.mask, fd, 0))
+    # (batch 2, ruling 2) the seams where the cloth meets the skin, but never at the scoop's lowest point (a dark knot under the cleavage
+    # line reads as the stem of a "Y", STANDARD 2b): that point is left even, and the pale check leaves it out (scoop_knot)
+    kn = scoop_knot(F)
+    seam = skin_seams(F, keep_out=kn)
+
+def scoop_knot(F):
+    """the low-cut's scoop's lowest point (facing S), where no seam goes"""
+    if F.fac != 'S': return np.zeros((H, W), bool)
+    cx, cdy, lx, dy = _front_geo(F); lo = LOW[F.body][1] + cdy
+    return ell_mask(cx - 0.5, lo + 1.0, 3.2, 2.6)
 
 # ---- the bottoms. Every bottom covers the torso from WAIST down; the legs under a skirt are skin to the hips, so a lifted
 # thigh shows thigh and never anything under it
@@ -699,15 +712,175 @@ def brim_line(F, parts):
     for x in np.nonzero(brim.any(0))[0]: out[int(x)] = int(np.nonzero(brim[:, x])[0].max())
     return out
 
+# ---- (batch 2, the coordinator's ruling 2) the seam where a top meets skin
+SEAM_OF = {'c2_top': 'c2_topd', 'c2_top2': 'c2_top2d'}
+def skin_seams(F, cloth=('c2_top', 'c2_top2'), keep_out=None):
+    """wherever a top's cloth meets the skin with no outline between (the same part's cloth and skin: a neckline, a sleeve's end,
+    a crop's midriff; or a part the renderer draws no contour against: the hand at the cuff (its nocontour), the neck under the
+    collar line (the torso's contour is 1)), the cloth's pixel beside the skin is a seam in the cloth's DEEP step, held there in any
+    light (c2_topd): by moonlight a white top on pale skin has the skin's own value, and this line is what parts them. Where the
+    renderer outlines one of the two (a contour-2 part over the other), it is parted already"""
+    order = sorted(F.parts, key=lambda p: p.z)
+    pid = np.zeros((H, W), int); mat = np.full((H, W), -1)
+    for k, p in enumerate(order):
+        m = p.mask
+        if not m.any(): continue
+        mm = p.mat(m) if callable(p.mat) else np.where(m, MAT_ID[p.mat], -1)
+        sel = m & (mm >= 0); pid[sel] = k + 1; mat[sel] = mm[sel]
+    cl = np.isin(mat, [MAT_ID[c] for c in cloth]); sk = mat == MAT_ID['s2_skin']
+    seam = np.zeros((H, W), bool)
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        qp = shift(pid, dx, dy); qs = shift(sk, dx, dy)
+        for y, x in zip(*np.nonzero(cl & qs & ~seam)):
+            pc, pq = order[pid[y, x] - 1], order[qp[y, x] - 1]
+            if pc is not pq:
+                up, lo = (pc, pq) if pc.z > pq.z else (pq, pc)
+                if up.contour == 2 and lo.name not in getattr(up, 'nocontour', ()): continue   # (outlined already)
+            # (never on a pixel the renderer outlines: the silhouette, or a contour-2 part's edge over a part behind it. A seam there
+            # despeckled that outline pixel into the seam's step, and the arm check lost the sleeve's outline over the body)
+            nb = [(y + j, x + i) for j, i in ((0, 1), (0, -1), (1, 0), (-1, 0)) if 0 <= y + j < H and 0 <= x + i < W]
+            if any(pid[q] == 0 for q in nb): continue
+            if pc.contour == 2 and any(pid[q] != pid[y, x] and order[pid[q] - 1].z < pc.z and order[pid[q] - 1].name not in getattr(pc, 'nocontour', ()) for q in nb): continue
+            seam[y, x] = True
+    if keep_out is not None: seam &= ~keep_out
+    for k, p in enumerate(order):
+        own = seam & (pid == k + 1)
+        if own.any():
+            mm = p.mat(p.mask) if callable(p.mat) else np.where(p.mask, MAT_ID[p.mat], -1)
+            remat(p, [(own & (mm == MAT_ID[c]), SEAM_OF[c]) for c in cloth])
+    return seam
+
+# ---- batch 2, led by the default look (the coordinator, Dec 11): the shirt and the trousers first
+# the shirt: style2x's shirt kind (the collar's two wings and the placket's line facing S), long sleeves with cuffs, untucked over
+# the waist with a stitched hem; buttons as light 2 px dashes beside the placket (a 1 px button is a lone pixel); from behind the
+# collar's band at the nape and a yoke seam with a lit edge over the shoulder blades; side on the collar standing at the neck and the
+# placket down the chest's front
+def shirt_outfit(b):
+    return dict(top='c2_top', kind='shirt', hem=96.4, sleeve=1.0, bust_w=0.6)
+
+def hem_edge(F, mat='c2_top'):
+    """the top's last row over the bottom held in its deep step: the hem's edge (at night the default red shirt and blue trousers sit
+    0.03 apart in value; this line parts them, as an untucked hem's shadow does)"""
+    tor = part(F, 'torso')[0]; hem = F.o['hem'] + F.dy + F.lag[2]; Y = F.PYl if F.side else PY
+    mm = tor.mat(tor.mask) if callable(tor.mat) else np.where(tor.mask, MAT_ID[tor.mat], -1)
+    remat(tor, [(tor.mask & (Y >= hem - 1.0) & (Y < hem) & (mm == MAT_ID[mat]), SEAM_OF[mat])])
+
+def elbow_creases(F):
+    """the sleeve gathers at the inside of the elbow: a short crease across it with a lit ridge over it (the arm's own place, so it
+    swings with the arm); none from behind, where the elbow's point shows"""
+    if F.fac == 'N': return
+    for p in F.parts:
+        if not (p.name.startswith('arm') and hasattr(p, 'bones')) or p.name.startswith('armside'): continue
+        S0, E0, W0, hc = p.bones; L = max(1e-6, math.dist(E0, W0)); u = ((W0[0] - E0[0]) / L, (W0[1] - E0[1]) / L); n = (-u[1], u[0])
+        c0 = (E0[0] + u[0] * 1.2, E0[1] + u[1] * 1.2)
+        cr = cap_mask((c0[0] - n[0] * 1.4, c0[1] - n[1] * 1.4), (c0[0] + n[0] * 1.4 + u[0] * 0.8, c0[1] + n[1] * 1.4 + u[1] * 0.8), 0.5) & p.mask
+        rg = shift(cr, 0, -1) & p.mask & ~cr
+        addpat(p, np.where(cr, -1, 0) + np.where(rg, 1, 0))
+
+def shirt_dress(F):
+    """(batch 2, round 1 for the critic) the default look's shirt: cloth with form (STANDARD 10b: a lit plane, a mid, a shade, folds).
+    Facing S: collar points lying on the chest, lit on top; the placket's line with three buttons; on him a chest pocket on his left;
+    the pulls from the armpits running on down as drape folds to the hem, the left one lit; creases at the elbows; ribbed cuffs. From
+    behind: the collar's band, the yoke's seam lit over its shadow, two folds from the shoulder blades to the hem. Side on: the collar
+    standing, the placket and its buttons, a fold down the back. The hem's edge held deep over the trousers, and a seam wherever the
+    cloth meets skin (skin_seams: the coordinator's ruling 2)"""
+    cuffs(F); hem_band(F, F.side, 2.0); elbow_creases(F)
+    tor = part(F, 'torso')[0]; cx, cdy, lx, dy = _front_geo(F) if not F.side else (0, 0, 0, F.dy)
+    hem = F.o['hem'] + F.dy + F.lag[2]
+    yld = ndi.binary_dilation(tool_mask(F), structure=np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], bool))   # (the collar yields to a tool
+    # there, grown 1 px: facing N at the axe's ready pose its band changed the axe head's own edge, 4 px from the shared sheets)
+    if F.fac == 'S':
+        for sg in (-1, 1):   # the collar points, lying on the chest either side of the V, their top surface lit
+            m = poly_mask([(cx + sg * 0.6, 79.6 + cdy), (cx + sg * 3.6, 74.2 + cdy), (cx + sg * 5.0, 73.2 + cdy), (cx + sg * 7.4, 74.6 + cdy),
+                           (cx + sg * 6.4, 79.6 + cdy), (cx + sg * 2.0, 80.6 + cdy)]) & ~yld
+            pat = np.where(lit_top(m), 1, 0) + np.where(m & ~shift(m, 0, -1) & ~lit_top(m), -1, 0)   # (its lower edge turns under)
+            F.add('shirt_collar', m, 'c2_top', n_ell(cx + sg * 4.0 - 1.0, 75.6 + cdy, 5.0, 5.0, 0.5), 42.5, contour=2, pattern=pat)
+        x = int(round(cx)) + 1
+        for y0 in (82, 86, 90):   # three buttons beside the placket's line (2 px, so no lone pixel), the top step: a button is not cloth
+            # (in the light step they vanished into the lit chest)
+            for only in ('torso', 'bust'): F.stamps.append(('tok', x, int(round(y0 + cdy)), [['5'], ['5']], False, only))
+        fd = np.zeros((H, W), int)
+        for sg in (-1, 1):   # the pulls from the armpits run on down to the hem: the shirt hangs from the chest
+            fd[cap_mask((cx + sg * 6.6, 86.0 + cdy), (cx + sg * 7.4, hem - 2.4), 0.5)] = -1
+        fd[cap_mask((cx - 5.4, 86.8 + cdy), (cx - 6.2, hem - 2.6), 0.5) & (fd == 0)] = 1   # its lit ridge on the left
+        if F.body == 'm':   # a chest pocket on his left: its opening a dark line, stitched sides and bottom a step down
+            fd[cap_mask((cx + 3.8, 81.4 + cdy), (cx + 7.8, 81.4 + cdy), 0.5)] = -2
+            for a_, b_ in (((cx + 3.8, 81.6), (cx + 4.0, 85.6)), ((cx + 7.8, 81.6), (cx + 7.6, 85.6)), ((cx + 4.0, 85.8), (cx + 7.6, 85.8))):
+                fd[cap_mask((a_[0], a_[1] + cdy), (b_[0], b_[1] + cdy), 0.45) & (fd == 0)] = -1
+        addpat(tor, np.where(tor.mask & (PY < hem - 2.0), fd, 0))
+    elif F.fac == 'N':
+        nw = S.DIM[F.body]['nw']
+        band = ell_mask(cx, 74.6 + cdy, nw + 2.6, 2.2) & (PY >= 73.0 + cdy) & ~yld
+        pat = np.where(lit_top(band), 1, 0)
+        F.add('shirt_collar', band, 'c2_top', n_ell(cx - 2.0, 73.6 + cdy, nw + 4, 3.0, 0.7), 42, contour=2, pattern=pat)
+        y = 79.6 + cdy; yk = np.zeros((H, W), int)
+        yk[(np.abs(PY - y) < 0.5) & tor.mask & (np.abs(PX - cx) < 11.0)] = -1
+        yk[(np.abs(PY - (y - 1.0)) < 0.5) & tor.mask & (np.abs(PX - cx) < 11.0)] = 1
+        # (round 1: the box pleat's 3 px under the yoke read as a tag) two folds from the shoulder blades down to the hem, the left lit
+        for sg in (-1, 1): yk[cap_mask((cx + sg * 6.2, 82.0 + cdy), (cx + sg * 4.2, hem - 2.6), 0.5) & tor.mask & (yk == 0)] = -1
+        yk[cap_mask((cx - 7.8, 83.2 + cdy), (cx - 5.8, hem - 2.8), 0.5) & tor.mask & (yk == 0)] = 1
+        addpat(tor, yk)
+    else:
+        col = poly_mask(F.PT([(43.4, 73.6), (47.6, 72.4), (52.6, 72.2), (54.6, 73.2), (54.6, 75.4), (49.6, 75.8), (46.0, 77.2), (43.2, 76.4)])) & ~yld
+        F.add('shirt_collar', col, 'c2_top', n_ell(*F.T(47.0, 73.0), 6, 3, 0.7), 44, contour=2, pattern=np.where(lit_top(col), 1, 0))
+        pk = np.zeros((H, W), int)
+        pk[cap_mask(F.T(43.4, 77.6), F.T(44.6, F.o['hem'] - 1.0), 0.5) & tor.mask] = -1
+        for y0 in (81.0, 85.0, 89.0):
+            pk[cap_mask(F.T(44.4, y0), F.T(44.5, y0 + 1.0), 0.5) & tor.mask & (pk == 0)] = 2
+        pk[cap_mask(F.T(53.2, 81.0), F.T(52.0, F.o['hem'] - 2.4), 0.5) & tor.mask & (pk == 0)] = -1   # a fold down the back
+        addpat(tor, pk)
+    hem_edge(F); skin_seams(F)
+
+# the trousers: style2x's long bottom (the fly and the front pockets under the waistband, the folds at the knees), a waistband with
+# belt loops, a pressed crease down each leg's front, and a hem band a little wider than the shin that sits over the shoe's top (the
+# bottom layer is drawn over the shoes, so the trousers fall over them, never into them)
+def trousers_outfit(b):
+    return dict(top='undl', kind='tee', hem=WAIST, sleeve=0.36, bottom='c2_bot', bot='long')
+
+def trousers_dress(F):
+    waist_fixed(F)
+    tor = part(F, 'torso')[0]; Y = F.PYl if F.side else PY; dy = F.dy
+    addpat(tor, np.where(tor.mask & (Y >= WAIST + dy) & (Y < WAIST + dy + 1.6), -1, 0))   # the waistband
+    if not F.side:
+        cx, cdy, lx, dy_ = _front_geo(F); lp = np.zeros((H, W), int)
+        for sg in ((-1, 1) if F.fac == 'S' else (-1, 0, 1)):
+            lp[cap_mask((lx + sg * 5.6, WAIST + dy + 0.4), (lx + sg * 5.6, WAIST + dy + 1.4), 0.5) & tor.mask] = 1   # belt loops
+        addpat(tor, lp)
+    d = S.DIM[F.body]
+    for leg, h0, k0, a0, w in legs_of(F):
+        s_, L1 = leg_s(h0, k0, a0); L2 = math.dist(k0, a0)
+        if leg.pattern is None: leg.pattern = np.zeros((H, W), int)
+        if not F.side and F.fac == 'S':   # the pressed crease: a lit line down the middle of each leg's front, a step up
+            cr = (cap_mask((h0[0], h0[1] + 3.0), k0, 0.5) | cap_mask(k0, (a0[0], a0[1] - 1.5), 0.5)) & leg.mask
+            leg.pattern = leg.pattern + np.where(cr, 1, 0)
+            # (batch 2, cloth has form) the pull from the crotch out across the top of each thigh
+            sg = 1 if h0[0] > (F.rig['J']['pelvis'][0]) else -1; py_ = F.rig['J']['pelvis'][1]
+            pl = cap_mask((F.rig['J']['pelvis'][0] + sg * 0.8, py_ + 3.4), (F.rig['J']['pelvis'][0] + sg * 3.6, py_ + 5.6), 0.5) & leg.mask
+            leg.pattern = leg.pattern + np.where(pl & (leg.pattern == 0), -1, 0)
+        # the hem: a band round the ankle, over the shoe's top, its last row a step darker
+        along, across, L = shin_axis(k0, a0)
+        r_ = (d['shin'] - 0.6 + 0.6) if F.side else (d['shin'] - 0.6 + 0.8)
+        # (batch 2) the break: the cloth bunches over the shoe, a fold across the shin over the hem band, lit above it
+        brk = (along >= L - 4.4) & (along < L - 3.4) & (np.abs(across) <= r_) & leg.mask
+        leg.pattern = leg.pattern + np.where(brk, -1, 0) + np.where(shift(brk, 0, -1) & leg.mask & ~brk, 1, 0)
+        hm = (along >= L - 2.2) & (along <= L + 0.9) & (np.abs(across) <= r_)
+        sp = shoe_of(F, w)
+        if not hm.any(): continue
+        pat = np.where(hm & ~shift(hm, 0, -1), -1, 0)
+        F.add('trouser_hem', hm, 'c2_bot', n_cap(k0, a0, r_ + 0.4, r_ + 0.4, 0.8), sp.z + 0.3, contour=2,
+              shift=getattr(leg, 'shift', 0), pattern=pat).nocontour = (leg.name,)
+
 GARMENTS = {
     'hoodie': dict(slot='top', label='Hoodie', outfit=hoodie_outfit, dress=hoodie_dress, mats=('c2_top', 'c2_top2'), keys=('top_phase0', 'top2')),
-    'crop': dict(slot='top', label='Crop top', outfit=crop_outfit, dress=crop_dress, mats=('c2_top',), keys=('top_phase0',)),
+    'crop': dict(slot='top', label='Crop top', outfit=crop_outfit, dress=lambda F: (crop_dress(F), skin_seams(F)), mats=('c2_top',), keys=('top_phase0',)),
     'lowcut': dict(slot='top', label='Low-cut top', outfit=lowcut_outfit, dress=lambda F: lowcut_dress(F, False), mats=('c2_top',), keys=('top_phase0',)),
     'lowcut_cl': dict(slot='top', label='Low-cut top, cleavage on', outfit=lowcut_outfit, dress=lambda F: lowcut_dress(F, True), mats=('c2_top',), keys=('top_phase0',)),
     'miniskirt': dict(slot='bottom', label='Mini skirt', outfit=skirt_outfit, dress=skirt_dress, mats=('c2_bot',), keys=('pants',)),
     'shortshorts': dict(slot='bottom', label='Short shorts', outfit=shorts_outfit, dress=shorts_dress, mats=('c2_bot',), keys=('pants',)),
     'shorts': dict(slot='bottom', label='Shorts', outfit=shorts_outfit, dress=lambda F: shorts_dress(F, SHORTS_INSEAM), mats=('c2_bot',), keys=('pants',)),
     'scarf': dict(slot='neck', label='Scarf', outfit=scarf_outfit, dress=scarf_dress, mats=('c2_acc', 'c2_acc2'), keys=('acc', 'acc2')),
+    'shirt': dict(slot='top', label='Shirt', outfit=shirt_outfit, dress=shirt_dress, mats=('c2_top',), keys=('top_phase0',)),
+    'trousers': dict(slot='bottom', label='Trousers', outfit=trousers_outfit, dress=trousers_dress, mats=('c2_bot',), keys=('pants',)),
 }
 # ---- the shoes (rollout batch 1): today's four kinds on the base's bare feet, every facing and clip. The rig's own shoe (style2x:
 # the foot's pose, heel strike, push-off, the planted foot on its ground point) in the shoe's colour, a sole, a lit top; boots carry
@@ -1045,6 +1218,57 @@ def shoe_dress2(F, kind, k):
         rl, ti, tpat, tg = toe
         if far or keep.any() or cfg.get('no_toe_glint'): rl[ti] = (np.zeros((H, W), bool), rl[ti][1]); tpat[tg] = 0
 
+def seam_fix(A, B):
+    """(batch 2, ruling 2) after the render and its clean pass: a top's fill pixel (its shadow step or lighter) 4-beside a skin fill pixel
+    is painted the top's deep step (the renderer's despeckle and the clean pass melted lone seam pixels and a lone contour pixel back
+    into the cloth); a seam pixel left alone gets one more beside it along the skin, so no lone pixel flickers"""
+    B = B.copy(); st = step_of(); topk = {}
+    for sl in ('top_phase0', 'top2'):
+        R = [tuple(c) for c in HI.ramp2(pl2x.SLOT[sl], HI.kind2(sl))]
+        for c in R[2:]: topk[c] = R[1]
+    key = lambda q: tuple(int(v) for v in q[:3])
+    cl = np.zeros((H, W), bool); sk = np.zeros((H, W), bool)
+    for y, x in zip(*np.nonzero(B[..., 3] > 0)):
+        k = key(B[y, x]); v = st.get(k)
+        if k in topk: cl[y, x] = True
+        elif v and v[1] == 'skin' and v[0] >= 2: sk[y, x] = True   # (skin's deep step is a line already)
+    K4 = np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], bool)
+    fix = cl & ndi.binary_dilation(sk, structure=K4) & ~sk
+    near_sk = ndi.binary_dilation(sk, structure=np.ones((3, 3), bool))
+    lab, n_ = ndi.label(fix, structure=np.ones((3, 3), bool))
+    for j in range(1, n_ + 1):
+        cm = lab == j
+        if cm.sum() >= 2: continue
+        y, x = [int(v[0]) for v in np.nonzero(cm)]
+        cand = [(y + dy, x + dx) for dy, dx in ((0, -1), (0, 1), (-1, 0), (1, 0)) if 0 <= y + dy < H and 0 <= x + dx < W and cl[y + dy, x + dx] and not fix[y + dy, x + dx]]
+        cand.sort(key=lambda q: not near_sk[q])
+        if cand: fix[cand[0]] = True
+    for y, x in zip(*np.nonzero(fix)): B[y, x, :3] = topk[key(B[y, x])]
+    # no lone pixel left by the seams (the speckle check): a lone seam pixel takes a cloth neighbour into the seam, or with none (a
+    # sliver between outlines) turns the outline step; a lone cloth pixel the seams boxed in joins the seam
+    rof = {}
+    for sl in ('top_phase0', 'top2'):
+        R = [tuple(c) for c in HI.ramp2(pl2x.SLOT[sl], HI.kind2(sl))]
+        for c in R[1:]: rof[c] = R
+    for _ in range(2):
+        tm = np.zeros((H, W), bool)
+        for y, x in zip(*np.nonzero(B[..., 3] > 0)):
+            if key(B[y, x]) in rof: tm[y, x] = True
+        for y, x in zip(*np.nonzero(lone(B, tm))):
+            R = rof[key(B[y, x])]; nb = [(y + j, x + i) for j, i in ((0, -1), (0, 1), (-1, 0), (1, 0)) if 0 <= y + j < H and 0 <= x + i < W]
+            same = [q for q in nb if tm[q] and rof.get(key(B[q])) == R]
+            if key(B[y, x]) == R[1]:
+                fill = [q for q in same if key(B[q]) in R[2:]]
+                if fill: fill.sort(key=lambda q: not near_sk[q]); B[fill[0]][:3] = R[1]
+                else: B[y, x, :3] = R[0]
+            elif any(key(B[q]) == R[1] for q in same): B[y, x, :3] = R[1]
+            elif same:   # (else the cloth round it, as the clean pass does)
+                ks = [key(B[q]) for q in same]; B[y, x, :3] = max(set(ks), key=ks.count)
+            else:   # (no neighbour in its own colour's ramp: a trim's pixel boxed in; the top's cloth beside it takes it)
+                ks = [key(B[q]) for q in nb if tm[q]]
+                if ks: B[y, x, :3] = max(set(ks), key=ks.count)
+    return B
+
 def boot_trim(F, L):
     """(shoes round 4) a tall boot is drawn over the bottoms, so its layer must not carry skin outside the boot: the knee's skin
     the boot frame only re-shaded beside its top (its outline next to it) painted a row of skin over the mini skirt's hem at the male
@@ -1368,6 +1592,7 @@ def garment_task(args):
             if tool: back, B, front = pl2x.tool_layers(F, im, neutral=clip == 'strike')
             else: B = np.array(im)
             B = clean(A, B, keys)
+            if GARMENTS.get(gid, {}).get('slot') == 'top': B = seam_fix(A, B)
             L = extract(A, B, keys); trim = None
             if gid in TALL_BOOTS: L, trim = boot_trim(F, L)
             rec = dict(L=L[:FH].copy())
@@ -1962,7 +2187,7 @@ NIGHT_GAP = 0.08
 # the skin's median there drops to the cloth's (the default look's red shirt read 0.004 from the skin at axe N2). Where a frame shows
 # under SKIN_LOW px of skin fill, the piece is measured against the skin tone's mid step on the night plate, a constant: the middle of
 # STANDARD 5's five lit steps (deep, shadow, base, light, highlight), the base (v2 step 3), the value that skin measures where it shows
-SKIN_LOW = 60
+SKIN_LOW = 200   # (the ruling said 60; fully clothed from behind the shaded neck, ears and hands come to 123-185 px, facing S, W, E 400-611)
 def skin_mid_night(hexs=None):
     """the skin tone's mid step (v2 step 3) as the night plate shows it"""
     R = HI.ramp2(X2.hx(hexs) if hexs else tuple(pl2x.SLOT['skin']), 'skin')
@@ -1989,12 +2214,20 @@ def night_measure(piece, pieces, body, c='idle', fac='S', i=0, cols=None, plant_
     out['skin_const'] = 1.0 if const else 0.0
     # (the riding boots' lock: at night, male, idle S, the knee's skin and the taupe cuff came out the same grey) a piece's second
     # colour where it touches the skin: its pixels within 3 px of the skin against the skin's within 3 px of them, 0.08 apart
+    # (the coordinator, after the lock) enforced only where the second colour is a BAND against the skin: a piece of it 3+ px thick (a 3x3
+    # block fits in it, its outline counted) that borders the skin along 4+ px, as the cuff did; a thinner trim (a sneaker's sole edge, a
+    # hoodie's cords, a scarf's stripe) is a NOTE (touch2_skin). band2_skin: the bands' fill within 3 px of the skin against that skin
     k2 = (GARMENTS.get(piece) or HATS.get(piece))['keys'][1:]
     if k2:
         raw = layer_of(piece, body, c, fac, i)
-        G2 = (kd == 3) & (sp > 0) & in_set(raw, keys_of(*k2))
-        g2 = G2 & ndi.binary_dilation(SK, K, iterations=3); r2 = SK & ndi.binary_dilation(G2, K, iterations=3)
-        if g2.sum() >= 6 and r2.sum() >= 6: out['touch2_skin'] = abs(med(g2) - med(r2))
+        A2 = (kd == 3) & in_set(raw, keys_of(*k2)); G2 = A2 & (sp > 0); band = np.zeros_like(A2)
+        lab, n_ = ndi.label(A2, structure=K); SKA = kd == 1; K4 = np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], bool)
+        for j in range(1, n_ + 1):
+            cm = lab == j
+            if ndi.binary_erosion(cm, structure=K).any() and int((cm & ndi.binary_dilation(SKA, K4)).sum()) >= BAND_BORDER: band |= cm
+        for nm_, R2 in (('band2_skin', G2 & band), ('touch2_skin', G2 & ~band)):
+            g2 = R2 & ndi.binary_dilation(SK, K, iterations=3); r2 = SK & ndi.binary_dilation(R2, K, iterations=3)
+            if g2.sum() >= 6 and r2.sum() >= 6: out[nm_] = abs(med(g2) - med(r2))
     out['hair_whole'] = abs(med(G) - med(HR)) if HR.any() else None
     for nm, R in (('skin', SK), ('hair', HR)):
         gl = G & ndi.binary_dilation(R, K, iterations=3); rl = R & ndi.binary_dilation(G, K, iterations=3)
@@ -2022,17 +2255,16 @@ def night_check(piece, cols=None, frames=(('idle', 0), ('walk', 2), ('axe', 2), 
                     if v is None: continue
                     if k == 'skin_const': worst[k] += int(v); continue   # (how many frames measured against the constant)
                     worst[k] = min(worst.get(k, 1.0), v)
-                    if k == 'touch2_skin' and v < NIGHT_GAP and piece not in NIGHT2:
+                    if k == 'touch2_skin' and v < NIGHT_GAP:
                         worst.setdefault('touch2_notes', []).append(f'{b} {c} {fac}{i} {v:.3f}'); continue
                     if k == 'skin' and v < NIGHT_GAP: bad.append(f'{b} {c} {fac}{i} {k} {v:.3f}')
-                    if k == 'touch2_skin' and v < NIGHT_GAP: bad.append(f'{b} {c} {fac}{i} its second colour (the cuff) at the skin {v:.3f}')
+                    if k == 'band2_skin' and v < NIGHT_GAP: bad.append(f'{b} {c} {fac}{i} a band of its second colour at the skin {v:.3f}')
                     # where it touches the hair: the whole contact 0.08 apart, or a lit edge along most of it
                     if k == 'touch_hair' and v < NIGHT_GAP and m.get('lit_hair', 0.0) < LIT_SHARE:
                         bad.append(f'{b} {c} {fac}{i} hair contact {v:.3f}, lit edge along {m.get("lit_hair", 0.0):.0%}')
     return worst, bad
 LIT_SHARE = 0.6   # of the contact with the hair a lit edge runs along (a rim, a lining, a lit top plane)
-NIGHT2 = ('ridingboots',)   # (the riding boots' lock) the pieces whose second colour is a band against the skin (a cuff): there it must
-# clear the skin by 0.08 at night where they touch. Elsewhere (a sneaker's sole, a hoodie's cords, a scarf's stripes) the report NOTES it
+BAND_BORDER = 4   # px: a second colour's band (3+ px thick) bordering the skin along this many or more must clear it at night (the cuff)
 
 # ---- (batch 2, the critic's note for every batch) a top's pale and white dyes at night on the palest skin the maker offers: the top
 # must never read as unclothed. Each dye against the pale skin (medians on the night plate, outlines left out), idle S W N E
@@ -2061,6 +2293,70 @@ def night_pale(piece, slot='top_phase0', dyes=PALE_DYES, skin=PALE_SKIN, frames=
                         g = abs(float(np.median(nl[G])) - skin_ref(nl, SK, skin)[0])
                         if g < worst[0]: worst = (g, f'{b} {c} {fac}{i}')
         out.append((hx_, worst[0], worst[1]))
+    return out
+
+# ---- (batch 2, the coordinator's ruling 2) a white top by moonlight has the skin's own value, so no whole-area gap is possible and
+# the maker's whites stay. "Never reads as unclothed" (STANDARD 3) means: wherever a pale piece meets skin (the neckline, the sleeve
+# ends, the hem, the midriff's edge) a 1 px seam or edge line parts them, 0.08+ from BOTH the cloth and the skin on the night plate,
+# AND at least one fold shadow shows on the torso. Run for every dye whose area gap is under 0.08, on every top
+PALE_FRAMES = (('idle', 0), ('walk', 2), ('sit', 0))
+FOLD_MIN = 3   # px: a fold shadow on the torso, one connected run this long or longer
+_TORSO = {}
+def torso_area(piece, b, c, fac, i):
+    """the piece's torso as the frame shows it (its torso and bust parts on top), less the cast shadows of the arms, the hands and
+    the head (they are shadows, not folds) and the hem's band (its last 3 rows)"""
+    k = (piece, b, c, fac, i)
+    if k not in _TORSO:
+        F = build(piece, b, fac, c, i); nm = pl2x.top_names(F)
+        t = np.isin(nm, ['torso', 'bust'])[:FH]
+        # (the frame's own cast shadows, exactly as the renderer throws them, and 1 px round each caster: its outline)
+        cast = np.zeros((H, W), bool); near = np.zeros((H, W), bool)
+        for cname, dx, dy, recv, steps in F.casts:
+            cm = parts_mask(F, lambda n, cname=cname: n in cname); cast |= shift(cm, dx, dy) | shift(cm, dx, 0) | shift(cm, 0, dy); near |= cm
+        t &= ~(ndi.binary_dilation(cast, iterations=1) | ndi.binary_dilation(near, iterations=1))[:FH]
+        ys = np.nonzero(t.any(1))[0]
+        if len(ys): t[max(0, ys.max() - 2):] = False
+        _TORSO[k] = t
+    return _TORSO[k]
+
+def pale_edges(piece, cols, b, c, fac, i, skin=PALE_SKIN, plant=None):
+    """one frame: (the piece's pixels touching skin, of them unparted, the longest fold shadow on the torso in px). A contact is
+    a piece pixel 4-beside a skin pixel; it is parted when either is a line: 0.08+ on the night plate from both the cloth's median
+    and the skin's (an outline, a seam or trim, a cloth or skin shadow). plant(a, kd): a fault painted on the composite"""
+    a, kd, sp = regions(piece, [piece] + LOOKS[piece][b], b, c, fac, i, cols)
+    a = skin_to(a, skin)
+    if plant is not None: a = plant(a, kd)
+    nl = lum(night(a)); G = kd == 3; SKo = kd == 1
+    if not G.any() or not SKo.any(): return 0, 0, 0
+    gmed = float(np.median(nl[G & (sp > 0)])); smed = skin_ref(nl, SKo & (sp > 0), skin)[0]
+    line = (np.abs(nl - gmed) >= NIGHT_GAP) & (np.abs(nl - smed) >= NIGHT_GAP)
+    touch = np.zeros_like(G); bad = np.zeros_like(G)
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        nb = shift(SKo, dx, dy); touch |= G & nb
+        bad |= G & ~line & shift(SKo & ~line, dx, dy) & (np.abs(nl - shift(nl, dx, dy)) < NIGHT_GAP)   # (or the two pixels are 0.08 apart there)
+    if piece in ('lowcut', 'lowcut_cl'): bad &= ~scoop_knot(build(piece, b, fac, c, i))[:FH]   # (the scoop's lowest point: STANDARD 2b)
+    # a fold shadow is a LINE (1-2 px wide): the dark pixels a 3x3 opening removes; the torso's shaded plane is a shade, not a fold
+    fold = 0; dark = torso_area(piece, b, c, fac, i) & G & (sp > 0) & (nl <= gmed - NIGHT_GAP)
+    dark &= ~ndi.binary_opening(dark, structure=np.ones((3, 3), bool))
+    if dark.any():
+        lab, n_ = ndi.label(dark, structure=np.ones((3, 3), bool)); fold = int(max(ndi.sum(dark, lab, range(1, n_ + 1))))
+    return int(touch.sum()), int(bad.sum()), fold
+
+def pale_check(piece, slot='top_phase0', dyes=PALE_DYES, skin=PALE_SKIN, frames=PALE_FRAMES, plant=None):
+    """[(dye, area gap, its frame, [faults])]: for each dye under NIGHT_GAP by area, the edge and fold rule in every frame and facing,
+    both bodies"""
+    out = []
+    for hx_, g, wh in night_pale(piece, slot, dyes, skin):
+        bad = []
+        if g < NIGHT_GAP:
+            cols = dict(DEF.get(piece, {})); cols[slot] = hx_
+            for b in BODIES:
+                for c, i in frames:
+                    for fac in FACINGS:
+                        t, u, fold = pale_edges(piece, cols, b, c, fac, i, skin, plant)
+                        why = ([f'{u} of {t} px at the skin unparted'] if u else []) + ([f'no fold shadow on the torso (longest {fold} px)'] if fold < FOLD_MIN else [])
+                        if why: bad.append(f'{b} {c} {fac}{i}: ' + ', '.join(why))
+        out.append((hx_, g, wh, bad))
     return out
 
 # ---- the can-fail self-tests: each new check fails on a planted fault
@@ -2097,7 +2393,7 @@ def selftests():
                 f'40 px of skin: measured against the constant in {w.get("skin_const", 0)} frames, {len(bad)} under {NIGHT_GAP} (worst {w.get("skin", 0):.3f})'))
     if os.path.exists(pkl('g', 'ridingboots', b)):   # (the riding boots' lock) round 4's taupe cuff, seated facing us, at the knee
         w, bad = night_check('ridingboots', cols={'shoes': DEF['ridingboots']['shoes'], 'shoes2': '#8a7860'}, frames=(('sit', 0),), facings=('S',))
-        out.append(('night-cuff-can-fail', any('cuff' in x for x in bad), f'the riding boots with round 4\'s taupe cuff (#8a7860), sit S: {bad[0] if bad else "passed"}'))
+        out.append(('night-cuff-can-fail', any('band' in x for x in bad), f'the riding boots with round 4\'s taupe cuff (#8a7860), sit S, a band: {bad[0] if bad else "passed"}'))
     hc_ = '#%02x%02x%02x' % tuple(pl2x.SLOT['hair'])
     w, bad = night_check('hoodie', cols={'top_phase0': hc_, 'top2': hc_}, frames=(('idle', 0),))
     out.append(('night-lit-edge-can-fail', any('hair contact' in x for x in bad), f'the hoodie and its lining both dyed the hair\'s colour (no lit '
@@ -2127,6 +2423,12 @@ def selftests():
         ov = overhead(hid, b, plant=('axe', 2)); got = [k for c, i, k, h in ov if (c, i) == ('axe', 2)]
         out.append(('hat-rule-can-fail', bool(got), f'the {hid} hat drawn whole (no yield) at the axe\'s wind-up facing N reads: {got[0] if got else "passed"}'))
     ok, info = meet_lib().meet_selftest(); out.append(('tool-meets-can-fail', ok, f'hair2v\'s drawn cases read {info} (want kiss, cross, behind, kiss)'))
+    if 'shirt' in GARMENTS and os.path.exists(pkl('g', 'shirt', b)):   # (ruling 2) the shirt in white, painted flat (no seam, no outline, no fold)
+        flat_c = tuple(HI.ramp2(X2.hx(PALE_DYES[0]), 'cloth')[3])
+        def flat(a, kd): a = a.copy(); a[kd == 3, :3] = flat_c; return a
+        res = pale_check('shirt', dyes=PALE_DYES[:1], frames=(('idle', 0),), plant=flat)[0][3]
+        out.append(('night-pale-can-fail', any('unparted' in x for x in res) and any('no fold' in x for x in res),
+                    f'the shirt dyed {PALE_DYES[0]} and painted flat: {len(res)} of 8 frames fail ({res[0] if res else "passed"})'))
     return out
 
 # ---------------------------------------------------------------- the report and the judge sheets
@@ -2189,20 +2491,23 @@ def report(gids=SAMPLE, hats=SAMPLE_HATS):
         w, bad = night_check(gid)
         L.append(f'{P(not bad)} night {gid} ({DEF.get(gid)}): against the skin over the figure {w.get("skin", 0):.3f} (want {NIGHT_GAP} or more)'
                  + (f'; frames measured against the skin\'s mid step (under {SKIN_LOW} px of skin): {w.get("skin_const", 0)}' if w.get('skin_const') else '')
-                 + (f'; its second colour (a cuff) at the skin {w["touch2_skin"]:.3f}' if gid in NIGHT2 and 'touch2_skin' in w else '') + J(bad))
+                 + (f'; a band of its second colour (3+ px thick, along the skin {BAND_BORDER}+ px) at the skin {w["band2_skin"]:.3f}' if 'band2_skin' in w else '') + J(bad))
         if w.get('touch2_notes'):
-            L.append(f'NOTE night-second-colour {gid}: where its second colour touches the skin, under {NIGHT_GAP} in {len(w["touch2_notes"])} readings (not enforced: '
-                     f'a trim, not a band; for a ruling)' + J(w['touch2_notes'], 3))
+            L.append(f'NOTE night-second-colour {gid}: where a trim of its second colour (thinner than a band) touches the skin, under {NIGHT_GAP} in '
+                     f'{len(w["touch2_notes"])} readings (a trim, not enforced: the coordinator\'s ruling)' + J(w['touch2_notes'], 3))
         if 'touch_hair' in w:
             L.append(f'NOTE night-hair {gid}: at the hair contact {w["touch_hair"]:.3f} apart; its lit edge (0.08+ from both the hair and the piece) runs along at '
                      f'least {w.get("lit_hair", 0):.0%} of the contact in every frame (want {LIT_SHARE:.0%} where the contact is under 0.08)')
     tops_ = [g for g in gids if g in GARMENTS and GARMENTS[g]['slot'] == 'top']
     if tops_:
-        head(f'pale and white dyes at night on the palest skin ({PALE_SKIN}): each top dyed {", ".join(PALE_DYES)}, idle S W N E, both bodies; '
-             f'the top 0.08+ from the skin (medians), so it never reads as unclothed (the critic\'s note for every batch)')
+        head(f'pale and white dyes at night on the palest skin ({PALE_SKIN}): each top dyed {", ".join(PALE_DYES)}, both bodies (the coordinator\'s '
+             f'ruling 2: a white top by moonlight has the skin\'s own value, so no area gap; "never reads as unclothed" means): for each dye under '
+             f'{NIGHT_GAP} by area, wherever the top meets skin a 1 px seam or edge line {NIGHT_GAP}+ from BOTH the cloth and the skin, and at least one '
+             f'fold shadow (a line of {FOLD_MIN}+ px, 1-2 px wide) on the torso; idle, walk 2 and sit, S W N E')
         for g in tops_:
-            res = night_pale(g); bad = [f'{d} {w:.3f} at {wh}' for d, w, wh in res if w < NIGHT_GAP]
-            L.append(f'{P(not bad)} night-pale {g}: ' + '; '.join(f'{d} {w:.3f}' for d, w, wh in res) + J(bad))
+            res = pale_check(g); bad = [f'{d}: {x}' for d, w, wh, bb in res for x in bb]
+            L.append(f'{P(not bad)} night-pale {g}: area gaps ' + '; '.join(f'{d} {w:.3f}' for d, w, wh, bb in res) + ' (the edge and fold rule for those under '
+                     f'{NIGHT_GAP}): ' + (f'{len(bad)} frames fail' if bad else 'every frame parted at the skin, a fold on the torso') + J(bad))
     for hid in hats:
         head(f'{HATS[hid]["label"]} ({hid})')
         for b in BODIES:

@@ -173,6 +173,15 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the drawn buildings win on. Organic, soft forms (trees, bushes, rocks) are where the 3D method clearly wins.
 
 ## People (48x64) [owner: "look very bad so far"]
+- [P1g batch 2, pale dyes at night] A white top by moonlight has pale skin's own value, so no area gap can part them; what reads is
+  a LINE wherever the cloth meets the skin (the cloth's deep step, 0.08+ from both on the night plate) and a fold shadow on the torso.
+  Draw the seam where the renderer draws no outline (the same part's cloth and skin, the hand at a cuff, the neck under a collar
+  line), never on a pixel it outlines (the despeckle melted that outline into the seam's step and the arm check lost the sleeve),
+  and repair it after the render: the despeckle and the clean pass melt lone seam pixels back into the cloth.
+- [P1g batch 2, a check's threshold] A number in a ruling is a guess at a picture: "under 60 px of skin" meant "only the shaded neck and
+  hands show", which measured 123-185 px. Measure what the rule describes before coding its number, and say when it differs.
+- [P1g batch 2, a fold test] Counting every pixel darker than the cloth calls the torso's shaded plane a fold. A fold is a LINE: keep
+  what a 3x3 opening removes, and leave out the frame's own cast shadows exactly as the renderer throws them.
 - [P1g shoes r3, riding boots 5, blocking] Short glint dashes in a second colour across a boot's shaft read as LACES (a V/X under a
   slanted cuff), and a pale band flush with the shaft front on reads as a sock's cuff. One shine a piece: ONE unbroken 1 px line down
   the lit front in the piece's own ramp, the fill held under it so the line is the only light; a cuff is a fold, proud of the shaft
