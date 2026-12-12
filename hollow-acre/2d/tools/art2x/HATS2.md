@@ -1168,3 +1168,52 @@ On approval, install them as the hard hat, sack hood and balaclava were: `hats2.
 `HATS[hid]['defs']` (all four are art hats; the earmuffs' def differs from the wardrobe's), none needs SLOT2, LOW gains all four; test_hats2.js:
 flag off their art defs and slots; flag on their sheets and picks, no #ff00ff left (the earmuffs carry none), the regrade on the axe, pick and
 hoe groups, the hood's beard test as the sack hood's; the not-yet hat none (all 29 in). The full gate.
+
+## Batch 4 round 3's verdict (the critic, blind): MINER'S HELMET 6, HOOD 6, EARMUFFS 6 APPROVED; deerstalker 5.5 (blocking: never reads as a deerstalker)
+
+### The miner's helmet, the hood and the earmuffs LOCKED and installed behind ?hd=1 (Dec 12), with the coordinator's lock polish (tests only)
+
+- **The frame's own cut, not a per-clip scoop** (`TOOL_CUT`, `tool_cut`; called by `layer()` and by `hat_rule` on the pasted hat): front on and
+  from behind the hood's strike and rod scoops (92 px at the strike's first frame front on, before the club rose; a 68 px notch at the right
+  shoulder from behind) and the earmuffs' from behind (37 px of the right muff at the strike's first frame) are gone. In each frame, the hat's px
+  off the bare figure within 2 px of THAT frame's tool as it shows give way (the cloth or the fluff pushed aside where the club and the rod
+  pass); the arm and hand cut the drape by the paste's depth (DRAPE). Nothing changes before the tool arrives. `CLIP_VAR_S` and `CLIP_VAR_N`
+  lose the hood and the earmuffs (the sack hood and the balaclava, locked, keep theirs). Every tool check passes on both bodies.
+- **Earmuffs side on, the band** (`MUFF_BAND_CURVE` 2.4, `MUFF_BAND_WOB` 0.45): it curves back over the skull as it rises, its edges wobbling
+  softly (a fur-covered band), no longer a straight bar. At a 3.6 px curve its back edge lay on the skull outline's skin px (2 a frame unparted).
+- **Miner's lamp** (`MINER_LAMP`, `MINER_TILT` 1.6): lowered to the brow front on (its face's centre at head row 35) and side on (the barrel's
+  middle at row 37.6, along the dome's lower front), tilted forward and down, the warm glass in the bezel at its tip, the bracket dropped (it
+  sits on the band). Its tip stays at column 36.2: 2 px clear of the rod's power at 33. NOTE: the pale-dye night-pale count rose to 53 px in 9 of
+  16 frames (the lamp face over the brow's rim in the palest dye; the ruling's NOTE).
+- Check (scratchpad h9/lock_check.txt): the three 106 PASS, 0 FAIL, 1 NOTE.
+- **Installed**: `hats2.write` of minerhat, hood, earmuffs into spr/hd (42 sheets and their packs; minerhat, hood, earmuffs, sack hood and cowboy
+  re-written to a scratch folder after: 0 px over 70 sheets). hd_index 0 errors; index.json is HEAD's plus those 42 entries only (an
+  insert-only diff). src/hats2.js: HAT_DEF minerhat #3e4a3a / #2a2a2e / metal #8a8a90, hood #4a4458, earmuffs #d0a8a0 / #4a3a40 (all art hats; none
+  needs SLOT2); LOW gains the three. The lamp's glass (`h2_glass`) is unkeyed, a fixed warm ramp, as BRIM_INK. test_hats2.js: the three in the
+  installed list with their flag-off art defs and slots and flag-on picks, the regrade for them, the hood in the beard test; the deerstalker the
+  not-yet hat. Gate on a build of HEAD's src plus src/hats2.js (scratchpad h7/bld, port 8799; HEAD's build_release.py and test_tile2.js;
+  scratchpad h9/runs/gate.sh): smoke flag off and on (`state [32,true,true] ERR []`), test_hd, test_pl2, test_ramp2, test_hats2, test_tile2,
+  test_outfit2, test_face2x, test_hud2 ALL PASS; hd_index 0 errors.
+
+### The deerstalker, round 4 (the last pass): DRAWN, NOT PASSING, NOT sent (state at the end of this session's context)
+
+The critic: the 13 px length is not the cause; a point flat at the brow edged in the highlight, a pale level line across the brow (a hatband),
+flaps, bow and check that do not show at 1x (the check read as camo at 3x). Built as `deerstalker_r4` behind `DEER_ROUND` (3 in the committed
+file: round 3 is what draws, 0 FAIL; set 4 to draw round 4), round 3 kept whole as `deerstalker_r3` so the better can be locked:
+- side on BLUNT peaks (`DEER4_PEAK`): front L 13.0, dip 3.6, th 4.6, taper 0.3 (3.2 at the tip), the back L 6.4 as thick, each with a rounded end
+  (a disc at the tip, inside the reach); the peaks' top two rows the cloth's light step, the body the base with the tweed;
+- front on and from behind no pale line: the peak's top plane in the cloth's tweed, a deep-step seam row under the crown's foot, the near-black
+  bottom (`DEER4_PEAK_F`, `DEER4_PEAK_N`: the ends bent down 2.4-2.6, 3 px thick);
+- the flaps as plain outlined triangles up the crown's sides (`DEER4_FLAP_F`, `DEER4_FLAP_S`; the left/near one lit), cords from their apexes to
+  a bow on the top surface 16 px wide in the second colour (`DEER4_BOW`: lit outlined loops, deep holes, a knot, tails);
+- a two-value tweed in HELD steps (`DEER4_TWEED` 4: 1 px lines each way a step under the cloth: base and mid, light and base on the lit
+  top-left), the crown's foot line in the light step (skipped over the front peak);
+- the T-pin bonus: tried (`DEER4_LIFT` 5.8 and 6.6): the blade's ends still show 3-4 px, and at 6.6 the reach's deep frames cut the crown at the
+  cell's edge; left at 0 (the blade 2+ px over the crown, the rule's clear case).
+- OPEN (round 4 at DEER_ROUND 4, last run): night-skin's boundary test 1-8 px a frame (from behind along the back peak's seam row and its ends,
+  side on at the back peak's root and the crown's foot behind the ear, front on 1 px at a flap's outline by the temple); tool-meets passed once
+  the rounded end was kept inside the reach. No judge folder yet (judge/pl2_p1h_hats_deer_r4/: `lean_judge(['deerstalker'], J, old=<round 3's
+  rows drawn with DEER_ROUND 3>, lab=('r3', 'r4'))`). Next: the seam from behind only inside the peak (not at its ends), the back peak's root
+  lit as round 3's (`root` over its near-black bottom, in the light step), the flap's outline px by the temple; then the folder, a cold read,
+  and send. If round 4 does not reach 6 the coordinator locks the better of rounds 3 and 4 (install as the three: HAT_DEF {#9a8a68, #5a4a38},
+  LOW, test_hats2's not-yet hat none, the full gate; then the hats summary at the top of this file: all 29 in).

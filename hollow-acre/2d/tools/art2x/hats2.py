@@ -1768,7 +1768,10 @@ MINER_S = [(38.6, 42.6), (38.8, 38.0), (40.2, 33.0), (42.8, 29.2), (46.4, 26.8),
            (64.6, 42.6)]
 MINER_BRIM = dict(R=15.4, yt=41.2, depth=2.6, curl=0.8, dip=1.6, curl_p=2.2, thick=1.1)
 MINER_SIDE = dict(L=15.4, yc0=42.6, dip=1.2, flip=1.0)
-MINER_LAMP = dict(front=(48.0, 32.2, 5.0, 4.8), side=(36.2, 44.0, 30.0, 2.6))   # (round 3b, the coordinator: at 1x the lamp read as a grey dot or a
+MINER_LAMP = dict(front=(48.0, 35.0, 5.0, 4.6), side=(36.2, 44.6, 37.6, 2.6))   # (the lock polish, the coordinator: side on at 1x a grey spike at
+# the dome's top) lowered to the brow, front on and side on; side on the barrel lies along the dome's lower front, tilted forward and down
+# (MINER_TILT: its back end higher), its tip at 36.2 (the rod's power at 33: 2 px clear), the warm glass at the tip
+MINER_TILT = 1.6   # (round 3b, the coordinator: at 1x the lamp read as a grey dot or a
 # badge, side on a 1-2 px tab) front on the lamp's face: centre and radii (10 px across, 5 at 1x); side on a BARREL: its front face's column
 # (36.2: the rod's power stands at 33 on every row, so its tip keeps 2 px off), its back (inside the dome), its middle row and half-height: on
 # the dome's upper front, it stands 6-7 px forward of the dome (3 at 1x)
@@ -1796,15 +1799,16 @@ def minerhat(c):
                 part('hat_glasslo', gl_lo, 'h2_glass', light(c, x, y, gr, gr, 0.3), HAT_Z + 0.33, np.full((H, W), -1), contour=0),
                 part('hat_glasshi', gl_hi, 'h2_glass', light(c, x, y, gr, gr, 0.3), HAT_Z + 0.33, np.full((H, W), 3), contour=0)]
     elif c.side:
-        x0, x1, yc, hh = MINER_LAMP['side']
-        bar = c.poly([(x0 + 2.2, yc - hh), (x1, yc - hh + 0.6), (x1, yc + hh - 0.6), (x0 + 2.2, yc + hh)])   # the barrel: metal, lit along its top
-        bz = c.poly([(x0 + 1.4 + 1.4 * math.cos(a), yc + (hh + 0.9) * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 25)])   # the bezel: the front face
+        x0, x1, yc, hh = MINER_LAMP['side']; tl = MINER_TILT
+        bar = c.poly([(x0 + 2.2, yc - hh), (x1, yc - hh + 0.6 - tl), (x1, yc + hh - 0.6 - tl), (x0 + 2.2, yc + hh)])   # the barrel: metal, lit along its
+        # top, tilted forward and down (its back end tl higher)
+        bz = c.poly([(x0 + 1.5 + 1.5 * math.cos(a), yc + (hh + 1.0) * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 25)])   # the bezel: the front face
         # a narrow ellipse (the face turned a touch toward the camera in the 3/4 view), a ring round the glass
-        glass = c.poly([(x0 + 1.2 + 0.8 * math.cos(a), yc - 0.2 + (hh - 0.5) * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 21)])
+        glass = c.poly([(x0 + 1.3 + 0.9 * math.cos(a), yc - 0.1 + (hh - 0.3) * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 21)])
         body = bar & ~bz; top = body & lit_rows(body, 1); under = body & ~roll(body, 0, -1)
         ring = bz & ~glass; ring_lit = ring & (hy < yc + 0.6)
-        brk = c.poly([(x0 + 3.2, yc + hh - 0.4), (x0 + 5.6, yc + hh - 0.4), (x0 + 6.4, 38.6), (x0 + 4.0, 38.6)]) & ~bar & ~bz
-        out += [part('hat_lampbrk', brk, 'h2_hat2', ln, HAT_Z + 0.25, np.where(lit_rows(brk, 1), 1, 0), contour=2),
+        brk = np.zeros((H, W), bool)   # (the lock polish: the lamp sits on the band at the brow, no bracket)
+        out += [
                 part('hat_lamp', bar | bz, 'h2_met', light(c, x0 + 3.0, yc - 1.0, 5, 3, 0.6), HAT_Z + 0.3, np.where(under, -1, 0), contour=2),
                 part('hat_lamplit', (top | ring_lit) & ~glass, 'h2_metg', ln, HAT_Z + 0.31, None, contour=0),
                 part('hat_glass', glass, 'h2_glass', ln, HAT_Z + 0.32, np.where(hy < yc, 2, 1), contour=0)]
@@ -2015,6 +2019,7 @@ MUFF_PUFF = dict(front=(2.8, 5.8, 7, 2.2, 1.7, 0.0), side=(6.0, 6.4, 6, 3.4, 2.8
 MUFF_FLAT = 0.3   # the muffs' normals' depth (light()'s f): a soft puff lit nearly evenly, its form carried by the lumps' crests and the shade crescent
 MUFF_BAND_EDGE = 'h2_hatn'   # the band's edges: the fluff's mid step held, a step under the band (by moonlight 0.235: 0.08+ from the hair's median
 # 0.147 and the hat's 0.35, so it parts them where the band lies on the hair; the near-black is 0.05)
+MUFF_BAND_CURVE, MUFF_BAND_WOB = 2.4, 0.45   # (the lock polish) side on the band's curve back over the skull (px at its top; at 3.6 its back edge lay on the skull outline's skin px, 2 a frame by moonlight) and its edges' wobble
 MUFF_BAND_UP = -1.0   # px: front on and from behind the band's arc lifted over (or, negative, lowered onto) the skull's top
 MUFF_BAND_INK = (43.0, 44.0)   # head row (front and back, side on): the band's edges under it a step under the fluff, its lowest rows near-black
 MUFF_SCALP = (44.0, 50.5)   # head row (front and back, side on): above it the muff's top lies on the scalp's hair in every style (front on over the
@@ -2042,7 +2047,14 @@ def earmuffs(c):
     if c.side:
         cx, cy, rx, ry = MUFF['side']; muffs, crest, core, llit = muff_cloud(c, cx, cy, MUFF_PUFF['side'])
         th = MUFF_BAND_TH['side']; top = cy - MUFF_PUFF['side'][1] + 0.6
-        band = c.poly([(cx - th / 2 - 0.4, top), (cx - th / 2 - 0.2, 42.0), (cx - th / 2 + 0.6, 34.6), (cx + th / 2 + 1.0, 34.4), (cx + th / 2 + 0.6, 42.0), (cx + th / 2 + 0.4, top)]) & ~muffs
+        # (the lock polish, the coordinator: side on a straight pale bar hinted at headphones) the band curves back over the skull as it rises,
+        # its edges wobbling softly (a fur-covered band): a centre line from the muff's top to the crown, the edges th/2 off it plus a wobble
+        n_ = 14; L_, R_ = [], []
+        for k in range(n_ + 1):
+            u = k / n_; y = top + (34.4 - top) * u; x = cx - 0.4 + MUFF_BAND_CURVE * u ** 2
+            w = th / 2 + MUFF_BAND_WOB * math.sin(u * math.pi * 5.0 + 0.6)
+            L_.append((x - w, y)); R_.append((x + w + 0.3 * u, y))
+        band = c.poly(L_ + R_[::-1]) & ~muffs
         lc = (cx - 1.6, cy - 1.8)
     else:
         cx, cy, rx, ry = MUFF['front']; sp = MUFF_PUFF['front']
@@ -2106,7 +2118,10 @@ DEER_FLAP_F = [(48 - 15.4, 46.2), (48 - 15.6, 40.4), (48 - 13.6, 36.2), (48 - 10
 # ear flap folded up against the crown's side (the right mirrored), its tie running up to the top
 DEER_FLAP_S = [(46.6, 47.6), (45.8, 41.0), (48.0, 36.4), (54.0, 35.8), (58.4, 37.8), (59.4, 43.0), (57.6, 47.8)]   # side on the near flap, tied up
 def deerstalker(c):
-    """a deerstalker: a soft six-panel crown in a check (the second colour's lines a step down), a short peak in front AND behind, the ear
+    """the deerstalker of round DEER_ROUND (4: the last pass; 3: round 3's, kept so the better can be locked)"""
+    return deerstalker_r4(c) if DEER_ROUND == 4 else deerstalker_r3(c)
+def deerstalker_r3(c):
+    """(round 3) a deerstalker: a soft six-panel crown in a check (the second colour's lines a step down), a short peak in front AND behind, the ear
     flaps folded up the sides and tied over the top (the tie a flat knot inside the crown's outline: off the tools' path)"""
     hx, hy = hspace(c); out = []
     pts = lift(DEER_S if c.side else DEER_F, DEER_LIFT, 47.0)
@@ -2173,6 +2188,79 @@ def deerstalker(c):
         for q in bp: q.name = q.name.replace('hat_visor', 'hat_peakb').replace('hat_bind_out', 'hat_peakbout')   # (side on the back peak: no part of
         # the front visor, so `turned` reads the front one pointing the facing's way)
         out += bp
+    return out
+
+DEER_ROUND = 3   # (round 4 drawn below, NOT passing yet: HATS2.md "The deerstalker, round 4"; 4 draws it)
+DEER4_LIFT, DEER4_LIFT_Y = 0.0, 40.0   # (round 4, the T-pin) the crown 5.8 px taller at its top, easing to nothing at row 40 (its shoulders rise too): from
+# behind it wholly hides the hoe's edge-on blade (rows 26-28 over columns 42-53); its top at row 25.0, the axe's head at N3 still over it
+DEER4_PEAK = dict(front=dict(L=13.0, dip=3.6, th=4.6, p=1.2, taper=0.3), back=dict(L=6.4, dip=3.6, th=4.6, p=1.0, taper=0.25))   # (round 4, the critic: a
+# point flat at the brow edged in the highlight read as a brim) side on BLUNT peaks: 3.2-3.4 thick at the tip, a rounded end, drooping 3.6
+DEER4_PEAK_F = dict(x0=31.6, x1=64.4, yt=45.2, sag=0.8, depth=4.4, droop=2.6, end_th=3.0)   # front on the front peak (its ends bent down, 3 px thick)
+DEER4_PEAK_N = dict(x0=33.4, x1=62.6, yt=45.4, sag=0.8, depth=3.8, droop=2.4, end_th=3.0)   # from behind the back peak
+DEER4_TWEED = 4   # px: the tweed's period in the head's space (1 px lines each way, a step under the cloth): small, regular, quiet, two values
+DEER4_FLAP_F = [(33.8, 46.4), (42.4, 46.2), (38.4, 33.6)]   # front on the left flap, a triangle up the crown's side (base on the foot, apex up)
+DEER4_FLAP_S = [(45.6, 47.4), (60.4, 47.6), (53.2, 35.2)]   # side on the near flap
+DEER4_BOW = {False: (48.0, 34.4), True: (50.8, 34.2)}   # the bow's knot on the crown's top surface (head space): front and back, side on
+def deerstalker_r4(c):
+    """(round 4, the last pass) a deerstalker: a taller rounded crown in a quiet two-value tweed, BLUNT peaks front and back (a rounded tip 3+ px
+    thick drooping 3.6, edged in the cloth's light step), the ear flaps as triangular panels up the crown's sides, their cords tied in a bow on
+    the top big enough to read at 1x; no pale line across the brow"""
+    hx, hy = hspace(c); out = []
+    m = (c.poly(lift(DEER_S, DEER4_LIFT, DEER4_LIFT_Y)) if c.side else dome(c, lift(DEER_F, DEER4_LIFT, DEER4_LIFT_Y))) & soft_clip(c)
+    ln = light(c, 48.0 if not c.side else 50.0, 34.0, 17, 12)
+    ix, iy = np.floor(hx).astype(int), np.floor(hy).astype(int)
+    tweed = ((ix % DEER4_TWEED) == 0) | ((iy % DEER4_TWEED) == 2)
+    cxm = hx[m].mean() if m.any() else 48.0; top_ = hy[m].min() if m.any() else 30.0
+    lit = m & ((hx - cxm) + 0.8 * (hy - top_) < -1.5)   # the top-left of the crown toward the light, a step up (form, not texture)
+    if c.side: fl_ = DEER4_FLAP_S; flap = c.poly(fl_) & m
+    else: fl_ = DEER4_FLAP_F; flap = (c.poly(fl_) | c.poly([(96.0 - x, y) for x, y in fl_])) & m
+    bx, by = DEER4_BOW[c.side]; inside_ = m & ndi.binary_erosion(m, iterations=1)
+    knot = (np.abs(hx - bx) < 1.3) & (np.abs(hy - by) < 1.3)
+    loops = np.zeros((H, W), bool); holes = np.zeros((H, W), bool); tails = np.zeros((H, W), bool)
+    for sg in (-1, 1):
+        lx = bx + sg * 4.0; loops |= ((hx - lx) / 3.2) ** 2 + ((hy - (by - 0.2)) / 2.3) ** 2 < 1.0
+        holes |= (np.abs(hx - (lx + sg * 0.5)) < 0.9) & (np.abs(hy - (by - 0.2)) < 0.7)
+        tails |= c.poly([(bx + sg * 0.6, by + 0.8), (bx + sg * 2.0, by + 0.8), (bx + sg * 3.2, by + 3.8), (bx + sg * 1.8, by + 3.8)])
+    knot &= inside_; loops &= inside_ & ~knot; holes &= loops; tails &= inside_ & ~knot & ~loops
+    cord = np.zeros((H, W), bool)   # each flap's apex up to the bow
+    apexes = [fl_[2]] if c.side else [fl_[2], (96.0 - fl_[2][0], fl_[2][1])]
+    for ax_, ay_ in apexes:
+        ex_ = bx + (3.0 if (ax_ > bx or c.side) else -3.0); ey_ = by + 0.8
+        t_ = np.clip(((hx - ax_) * (ex_ - ax_) + (hy - ay_) * (ey_ - ay_)) / ((ex_ - ax_) ** 2 + (ey_ - ay_) ** 2), 0, 1)
+        cord |= np.hypot(hx - (ax_ + t_ * (ex_ - ax_)), hy - (ay_ + t_ * (ey_ - ay_))) < 0.75
+    cord &= inside_ & ~loops & ~knot
+    bowm = loops | knot | tails | cord
+    vf_ = visor_front(c, **(DEER4_PEAK_F if c.fac == 'S' else DEER4_PEAK_N)) if not c.side else None
+    fl = foot_line(c, m, skip=vf_) & ~bowm   # (the night's lit edge one px in from the crown's foot where it sits on the hair, the cloth's light step;
+    # front on and from behind skipped over the peak: no pale line across the brow)
+    body = m & ~bowm & ~fl
+    out = [part('hat_line', fl, 'h2_hatl', ln, HAT_Z + 0.02, None, contour=0), part('hat_crown', body & ~lit & ~tweed, 'h2_hatb', ln, HAT_Z), part('hat_crownlit', body & lit & ~tweed, 'h2_hatl', ln, HAT_Z + 0.01, None, contour=0),
+           part('hat_tweed', body & tweed & ~lit, 'h2_hatn', ln, HAT_Z + 0.01, None, contour=0), part('hat_tweedlit', body & tweed & lit, 'h2_hatb', ln, HAT_Z + 0.01, None, contour=0)]
+    fe = flap & ~ndi.binary_erosion(flap, iterations=1)
+    fl_lit = flap & ((hx < 48.0) if not c.side else np.ones((H, W), bool))   # (the flaps plain, no tweed: the left one (side on the near one) lit,
+    # the right one at the cloth's base; each outlined, a panel folded up the crown)
+    out += [part('hat_flap', flap & ~bowm, 'h2_hatb', ln, HAT_Z + 0.05, None, contour=2), part('hat_flaplit', fl_lit & ~fe & ~bowm, 'h2_hatl', ln, HAT_Z + 0.06, None, contour=0)]
+    out += [part('hat_knot', cord | tails, 'h2_hat2b', ln, HAT_Z + 0.1, None, contour=0),
+            part('hat_bow', loops | knot, 'h2_hat2l', ln, HAT_Z + 0.11, None, contour=2), part('hat_bowrim', loops & ~roll(loops, 0, -1) & ~holes, 'h2_hat2b', ln, HAT_Z + 0.115, None, contour=0),
+            part('hat_bowhole', holes | knot, 'h2_hat2d', ln, HAT_Z + 0.12, None, contour=0)]
+    def blunt(v, spec, back):   # the visor with a rounded end: a disc at its tip as thick as the tip
+        r_ = spec['th'] * (1 - spec['taper']) / 2 + 0.15   # (its centre r_ in from the tip: the rounded end stays within the peak's reach)
+        tx = (66.0 + spec['L'] - r_) if back else (VISOR_SIDE['x0'] - spec['L'] + r_); ty = VISOR_SIDE['y0'] + spec['dip'] + spec['th'] * (1 - spec['taper']) / 2
+        return v | (((hx - tx) ** 2 + (hy - ty) ** 2) < r_ ** 2)
+    if c.side:
+        vm = blunt(visor_side(c, **DEER4_PEAK['front']), DEER4_PEAK['front'], False); vb = blunt(visor_side(c, back=True, **DEER4_PEAK['back']), DEER4_PEAK['back'], True)
+        for v, nm in ((vm, 'hat_visor'), (vb, 'hat_peakb')):
+            bot = v & ~roll(v, 0, -1); top2 = lit_rows(v, 2) & ~bot
+            vt = ((ix % DEER4_TWEED) == 0) & v & ~bot & ~top2
+            out += [part(nm, v & ~bot & ~top2 & ~vt, 'h2_hatb', ln, HAT_Z + 0.3, None, contour=0), part(nm + 'lit', top2, 'h2_hatl', ln, HAT_Z + 0.31, None, contour=0),
+                    part(nm + 'tw', vt, 'h2_hatn', ln, HAT_Z + 0.31, None, contour=0), part('hat_bind_out' if nm == 'hat_visor' else 'hat_peakbout', bot, 'h2_ink', ln, HAT_Z + 0.31)]
+    else:
+        v = visor_front(c, **(DEER4_PEAK_F if c.fac == 'S' else DEER4_PEAK_N)) & ~m
+        bot = v & ~roll(v, 0, -1); seam = v & roll(m, 0, 1) & ~bot   # the crown's foot shading the peak's top: a row in the deep step (the peak
+        # reads apart from the crown); the peak's top plane in the cloth's tweed, its front edge at the cloth's own value (no pale line across the brow)
+        vt = (((ix % DEER4_TWEED) == 0) | ((iy % DEER4_TWEED) == 2)) & v & ~bot & ~seam
+        out += [part('hat_visor', v & ~bot & ~seam & ~vt, 'h2_hatb', ln, HAT_Z + 0.3, None, contour=0), part('hat_visortw', vt, 'h2_hatn', ln, HAT_Z + 0.3, None, contour=0),
+                part('hat_visorseam', seam, 'h2_hatd', ln, HAT_Z + 0.305, None, contour=0), part('hat_bind_out', bot, 'h2_ink', ln, HAT_Z + 0.31)]
     return out
 
 HATS = {'cowboy': dict(label='Cowboy hat', fn=cowboy, keys=('hatColor', 'hat2'), over=True, defs={'hatColor': '#3a2416', 'hat2': '#d8ccb0'}),
@@ -2262,12 +2350,12 @@ CLIP_VAR = {'newsboy': {'rod': 'clear'}, 'hood': {'strike': 'auto'}, 'sackhood':
 # a clip holds from its first frame to its last: the newsboy's puff 2 px clear of the rod through the whole rod clip (the rod's power is a held pose);
 # (batch 4, the coordinator's ruling 3) the hood's back drawn up off the club through the strike clip (side on the club rests on the shoulder
 # behind the neck at the wind-up: HOOD_S_HUG)
-CLIP_VAR_S = {'hood': {'rod': 'auto', 'strike': 'auto'}, 'sackhood': {'strike': 'auto', 'pick': 'auto60'}, 'balaclava': {'strike': 'auto', 'pick': 'auto60'}}
+CLIP_VAR_S = {'sackhood': {'strike': 'auto', 'pick': 'auto60'}, 'balaclava': {'strike': 'auto', 'pick': 'auto60'}}
 # (batch 4 round 2) front on the clips where the rod or the club is raised beside the face on the wearer's right, or the pick is held up
 # under the chin: the covering's cloth drawn in off the tool (hug_keep); 'auto60' only under head row 60 (the pick's head under the chin at
 # its lift; over the crown the raised pick crosses the dome in front, and drawn in there the dome lost a corner)
-CLIP_VAR_N = {'hood': {'rod': 'auto', 'strike': 'auto'}, 'sackhood': {'rod': 'auto', 'strike': 'auto'}, 'balaclava': {'rod': 'auto', 'strike': 'auto'},
-              'earmuffs': {'strike': 'auto', 'rod': 'auto'}}   # (the earmuffs: from behind the club raised beside the head passes the right muff's rim; (round 3b)
+CLIP_VAR_N = {'sackhood': {'rod': 'auto', 'strike': 'auto'}, 'balaclava': {'rod': 'auto', 'strike': 'auto'},
+              }   # (the lock polish: the hood's and the earmuffs' entries replaced by TOOL_CUT, the frame's own cut) (the earmuffs: from behind the club raised beside the head passes the right muff's rim; (round 3b)
 # the bigger cloud muff's lower lump the rod's too, 2 px a frame at N2 and N8)
 # (batch 4 round 2) from behind, through the clips where the right hand holds the rod or the club raised beside the head: the covering's side on
 # the wearer's right (the screen's right from behind) drawn in to the head and the neck, as the raised arm gathers the cloth there (hug_keep)
@@ -2618,9 +2706,25 @@ def over_frame(hid, body, c, i, F, L, force=False):
 def X2_lum(a): return a[..., 0] * 0.299 + a[..., 1] * 0.587 + a[..., 2] * 0.114
 
 # ---------------------------------------------------------------- the layers
+TOOL_CUT = {'hood': {'S': ('rod', 'strike'), 'N': ('rod', 'strike')}, 'earmuffs': {'N': ('rod', 'strike')}}   # (the lock polish, the coordinator:
+# the per-clip scoops front on and from behind took a fifth of the hood at the strike's first frame, before the club rose, and a notch at the
+# right shoulder from behind: a pop, STANDARD 7) frame by frame instead: where THIS frame's tool (as it shows) comes within 2 px of the hat's
+# px off the bare figure, those px give way (the cloth pushed aside by the club and the arm raising it); the arm and hand cut it by the paste's
+# depth (DRAPE). Nothing changes before the tool arrives
+def tool_cut(hid, body, F, L):
+    """the frame's own cut (TOOL_CUT): the hat px off the bare figure within 2 px (chessboard) of the frame's tool as shown, dropped -> L"""
+    c, i = F.frame
+    if c not in TOOL_CUT.get(hid, {}).get(F.fac, ()): return L
+    t = HV.tool_frames(body)[(c, F.fac, i)]; bf = bare_fig(body, c, F.fac, i)
+    shown = (tool_back(body, c, i)[0][..., 3] > 0) & ~t['player'] if F.fac == 'N' else t['tool'] | (t['tool_back'] & ~bf)
+    if not shown.any(): return L
+    drop = hatmask(L) & ~ndi.binary_dilation(bf, K8, iterations=1) & (ndi.distance_transform_cdt(~shown, metric='chessboard') < 3)
+    if not drop.any(): return L
+    L = L.copy(); L[drop] = CUT_RGBA if hid in COVER else 0
+    return L
 def layer(hid, body, F):
     sp = spr(hid, body, F)
-    L = paste(sp, F, F.zk)
+    L = tool_cut(hid, body, F, paste(sp, F, F.zk))
     c, i = F.frame
     ov = over_of(hid, body, c, i, F, L)
     L = ov[0] if ov else L
@@ -2986,7 +3090,7 @@ def hat_rule(hid, body):
     for c in TOOLC:
         for i in range(pl2x.CLIPS[c]['n']):
             F = fr[(c, 'N', i)]; t = tf[(c, 'N', i)]
-            L0 = paste(spr(hid, body, F), F, F.zk); ov = over_of(hid, body, c, i, F, L0)   # (batch 4 round 2: the clip's own shape, CLIP_VAR_N)
+            L0 = tool_cut(hid, body, F, paste(spr(hid, body, F), F, F.zk)); ov = over_of(hid, body, c, i, F, L0)   # (batch 4 round 2: the clip's own shape, CLIP_VAR_N; the lock: the frame's own cut, TOOL_CUT)
             L, painted = (ov[0], ov[1]) if ov else (L0, None)
             tool = tool_back(body, c, i)[0][..., 3] > 0
             player = t['player'] | hair_on(body, c, 'N', i, L)

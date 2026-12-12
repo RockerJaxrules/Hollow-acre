@@ -11,8 +11,8 @@
      items have none (the sporty caps' piping, the flat cap's lining); facing S the cap's and the trucker's bills lay a see-through row of
      shade on the brow, which the composer blends over whatever is beneath (wdComposeRows: "a brim's soft shadow");
    - the bucket hat (today's, one colour) offers a second colour for its brim's binding (only with ?hd=1);
-   - the sack hood and the balaclava cover the head: their sheets cut every px of the cell they do not draw, so no hair and no beard shows;
-   - a low hat (the cowboy's, the straw's, the beret's, the chef's hat's, the beanie's, the watch cap's, the slouch beanie's, the fur hat's, the caps', the newsboy's, the fedora's, the bowler's, the tricorn's, the bucket's, the boater's, the alpine hat's, the hard hat's, the sack hood's, the balaclava's) carries the axe, the pick and the hoe IN FRONT of it at their wind-ups facing N (HATS2.md),
+   - the sack hood, the balaclava and the hood cover the head: their sheets cut every px of the cell they do not draw, so no hair and no beard shows;
+   - a low hat (the cowboy's, the straw's, the beret's, the chef's hat's, the beanie's, the watch cap's, the slouch beanie's, the fur hat's, the caps', the newsboy's, the fedora's, the bowler's, the tricorn's, the bucket's, the boater's, the alpine hat's, the hard hat's, the sack hood's, the balaclava's, the miner's helmet's, the hood's, the earmuffs') carries the axe, the pick and the hoe IN FRONT of it at their wind-ups facing N (HATS2.md),
      painted from the shared tool sheet with its iron in TOOL_PAL's keys. On those groups the composer regrades them to the tool's grade
      (as pl2Tool does with the tool's own sheet), and the composed group sheet is kept per grade.
    Without ?hd=1 none of this runs, and today's hats and the maker are exactly as they were. ================= */
@@ -26,7 +26,10 @@
     cap:{hat:'#4a1c1c',hat2:'#d8d0c0'},trucker:{hat:'#1c2636',hat2:'#d8d0c0',metal:'#9a9aa2'},backcap:{hat:'#22382a',hat2:'#d8d0c0',metal:'#9a9aa2'},peaked:{hat:'#2e3448',hat2:'#1e1c22',metal:'#c8a040'},flatcap:{hat:'#3a3e38',hat2:'#9a8e78'},
     newsboy:{hat:'#3a3838',hat2:'#9a8e78'},fedora:{hat:'#342e2a',hat2:'#8a7a62'},bowler:{hat:'#1e1c22',hat2:'#6a6070'},tricorn:{hat:'#1e1c22',metal:'#c8a040'},
     bucket:{hat:'#7a7458',hat2:'#c8bc9c'},boater:{hat:'#c8a860',hat2:'#2a2a3a'},alpine:{hat:'#2c3824',hat2:'#9a4430'},
-    hardhat:{hat:'#b8902c'},sackhood:{hat:'#a08a60',hat2:'#5a4028'},balaclava:{hat:'#2a2a2e'}};
+    hardhat:{hat:'#b8902c'},sackhood:{hat:'#a08a60',hat2:'#5a4028'},balaclava:{hat:'#2a2a2e'},
+    minerhat:{hat:'#3e4a3a',hat2:'#2a2a2e',metal:'#8a8a90'},hood:{hat:'#4a4458'},earmuffs:{hat:'#d0a8a0',hat2:'#4a3a40'}};
+  // (batch 4 round 3 locked, Dec 12: the miner's helmet, the hood and the earmuffs, art hats; the hood covers the head as the sack hood does; the
+  // earmuffs carry no cut at all (no #ff00ff in their sheets: the band and the muffs lie over the hair), their first pick a dusty rose fluff)
   // (batch 4, Dec 12: the hard hat, the sack hood and the balaclava, art hats; the two coverings' sheets cut the whole cell (#ff00ff) but the
   // covering, so the composer hides every hair and beard px under them; their items carry hairCut, no hatTop)
   // (batch 3 locked, Dec 12: the bucket hat is today's, its brim's binding drawn in the second colour; the boater and the alpine hat are art hats)
@@ -36,7 +39,7 @@
   const SLOT2={beret:1,beanie:1,watchcap:1,slouch:1,furhat:1,cap:1,backcap:1,flatcap:1,newsboy:1,bucket:1};   // the hats whose v2 art adds a second colour their items do not offer (the beret's band, the knits' cuffs, the caps' piping and lining, the bucket's binding)
   if(typeof WD!=='undefined'&&WD.cats)for(const e of (WD.cats.hat||[])){if(!e)continue;if(HAT_DEF[e.id])e.def=Object.assign({},e.def,HAT_DEF[e.id]);
     if(SLOT2[e.id]&&!(e.slots||[]).includes('hat2'))e.slots=(e.slots||[]).concat('hat2');}
-  const LOW={cowboy:1,straw:1,beret:1,toque:1,beanie:1,watchcap:1,slouch:1,furhat:1,cap:1,trucker:1,backcap:1,peaked:1,flatcap:1,newsboy:1,fedora:1,bowler:1,tricorn:1,bucket:1,boater:1,alpine:1,hardhat:1,sackhood:1,balaclava:1},TOOLG={axe:1,pick:1,hoe:1};
+  const LOW={cowboy:1,straw:1,beret:1,toque:1,beanie:1,watchcap:1,slouch:1,furhat:1,cap:1,trucker:1,backcap:1,peaked:1,flatcap:1,newsboy:1,fedora:1,bowler:1,tricorn:1,bucket:1,boater:1,alpine:1,hardhat:1,sackhood:1,balaclava:1,minerhat:1,hood:1,earmuffs:1},TOOLG={axe:1,pick:1,hoe:1};
   const v2Of=(e,bd)=>{if(!e||typeof pl2D!=='function')return false;const d=pl2D();return !!(d&&d.sheets&&d.sheets['pl2_hat_'+e.id+'_'+bd]);};
   // ---- the v2 compose: the hat's own cut, and the straw's keys
   let h2c=0;const E2=new WeakMap();
