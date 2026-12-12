@@ -783,9 +783,38 @@ def meet(style, body, clips=TOOL_CLIPS, stack=None):
         det[(c, fac, i)] = got
     det, MEET_CLEARED[(style, body)] = below_chin(det)
     det, MEET_NUBS[(style, body)] = held_nubs(det)
+    soft = is_beard(style) and soft_layer(sprite(style, body, ref[('S', 0.0)], (0, 0), 'idle'))
+    det, MEET_SOFT[(style, body)] = soft_contacts(det, soft)
     bad = [f'{c} {fac}{i}: ' + ', '.join(f'{k} {px} px' for px, k, *_ in got) for (c, fac, i), got in det.items() if got]
     return n, bad
 MEET_CLEARED = {}
+MEET_SOFT = {}   # (style, body) -> [(clip, facing, frame, kind, px)]: a see-through shade's contact with a tool in a transitional frame, reported
+
+def soft_layer(sp):
+    """a see-through shade layer: every px of it see-through, no outline (the stubble)"""
+    a = sp['rgba'][..., 3]; return bool((a > 0).any() and (a[a > 0] < 255).all())
+
+def soft_contacts(det, soft, held_fn=held):
+    """the coordinator's exception (P1f beards r2): for a see-through shade layer only, a tool's contact with it (a kiss or a near
+    miss) in a TRANSITIONAL frame is reported, not failed (a shade with no outline touched for one short frame does not read as a
+    tool kissing an outlined lock); in a held frame (the wind-up, the hit, 140 ms or more) it fails as ever. Specks still fail.
+    -> (det without those, [(clip, facing, frame, kind, px)])"""
+    if not soft: return det, []
+    rep = [(c, fac, i, g[1], g[0]) for (c, fac, i), got in det.items() if not held_fn(c, i) for g in got if g[1] in ('kiss', 'miss')]
+    return {k: [g for g in got if g[1] not in ('kiss', 'miss') or held_fn(k[0], k[2])] for k, got in det.items()}, rep
+
+def soft_contact_selftest():
+    """the exception on drawn cases: a see-through shade kissed by a tool in the axe's lead (frame 3, transitional: reported) and in
+    its held wind-up (frame 2: fails); an opaque beard kissed in the lead (fails); a shade's speck in the lead (fails)"""
+    k = [(2, 'kiss', (0, 0, 1, 1), False, 0)]; sp = [(2, 'speck', (0, 0, 1, 1), False, 0)]
+    d1, r1 = soft_contacts({('axe', 'S', 3): k, ('axe', 'S', 2): k}, True)
+    d2, _ = soft_contacts({('axe', 'S', 3): k}, False)
+    d3, _ = soft_contacts({('axe', 'S', 3): sp}, True)
+    got = ['reported' if not d1[('axe', 'S', 3)] and r1 else 'fail', 'fail' if d1[('axe', 'S', 2)] else 'pass',
+           'fail' if d2[('axe', 'S', 3)] else 'pass', 'fail' if d3[('axe', 'S', 3)] else 'pass']
+    a = np.zeros((4, 4, 4), np.uint8); a[1:3, 1:3, 3] = 104; b = a.copy(); b[1, 1, 3] = 255
+    got += ['soft' if soft_layer({'rgba': a}) else 'opaque', 'soft' if soft_layer({'rgba': b}) else 'opaque']
+    return got == ['reported', 'fail', 'fail', 'fail', 'soft', 'opaque'], ', '.join(got)
 
 def beard_meet(tool, B, B0, cover):
     """a tool's front part (facing S, W, E) over a beard: B the beard as it shows, B0 the same carrying on under the hands (the fists at
@@ -1071,6 +1100,8 @@ def main(styles, judge=None):
                                 + ', '.join(f'{c} {fac}{i} {L} px held {"yes" if hd else "no"}' for c, fac, i, L, hd in MEET_CLEARED[(st, body)]) if MEET_CLEARED.get((st, body)) else '')
                              + (f'; reported, not failed: a tool head peeking under {HEAD_ROWS} rows (or a third of itself) over the hair in a transitional frame: '
                                 + ', '.join(f'{c} {fac}{i} {r} rows' for c, fac, i, r in MEET_NUBS[(st, body)]) if MEET_NUBS.get((st, body)) else '')
+                             + (f'; reported, not failed (a see-through shade touched by a tool in a transitional frame): '
+                                + ', '.join(f'{c} {fac}{i} {k} {px} px' for c, fac, i, k, px in MEET_SOFT[(st, body)]) if MEET_SOFT.get((st, body)) else '')
                              + (f'; stacking (STACK_W {STACK_W} px) and haft lines (a length under the head within {HAFT_TOL} px of a raised tool\'s column facing N) checked' if st in STACK_FROM else ''))
         if judge:
             ok, info = meet_selftest()
@@ -1080,6 +1111,11 @@ def main(styles, judge=None):
             ok, info = haft_line_selftest()
             lines.append(f'{"PASS" if ok else "FAIL"} haft-line-can-fail: a tail under the head on a raised tool\'s column, 8 px off it, the tool held low: '
                          f'{info} (want stack, ok, ok)')
+            if any(is_beard(x) for x in styles):
+                ok, info = soft_contact_selftest()
+                lines.append(f'{"PASS" if ok else "FAIL"} soft-contact-can-fail: drawn cases read {info} (want a shade kissed in a transitional frame '
+                             f'reported, in a held frame fail, an opaque beard kissed in a transitional frame fail, a shade\'s speck fail; the shade soft, '
+                             f'one opaque px opaque)')
             ok, info = below_chin_selftest()
             lines.append(f'{"PASS" if ok else "FAIL"} below-chin-can-fail: a lock under the chin, a tool 1 px off it: {info} (want one frame pass, '
                          f'two frames running fail, a held pose fail, 0 px contact in one frame fail)')

@@ -1084,6 +1084,15 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
     from 68, 3 px of skin under the lower lip (at 1x it merged with the mouth); the full beard's sideburns a wedge 3-4 px wide
     narrowing upward (inward of the 2 px kept for the club; a thin stroke read as a helmet's chin strap), their tops ending
     in the stubble's faint shade (paste clips only see-through px to the head's inside).
+  Round 2's verdict: stubble 6, LOCKED: all four beards approved. The coordinator's exception for the one fail (her axe and
+  pick lead S3, a 2 px haft tip on the chin's band): for a see-through shade layer only (`soft_layer`: every px see-through,
+  the stubble), a tool's kiss or near miss in a TRANSITIONAL frame is reported, not failed (`soft_contacts`, `MEET_SOFT`: a
+  shade with no outline touched for one short frame does not read as a tool kissing an outlined lock); held frames stay
+  strict and specks always fail; `soft-contact-can-fail` reads the drawn cases. The stubble's lock polish: side on its band
+  gathers at the jaw and tapers up in front of the ear, 2 px to row 56, 1 px to row 53, then the faint shade to the ear's top
+  and the fade above (an even 2 px strap up to the temple read as a strap); front on the chin's shade at `STUBBLE_CHIN_A` 92
+  (at night her chin at the faint value read paler than the band round it, a pale muzzle: measured by moonlight, chin 63 to
+  55 against the band's 51 and the bare skin's 78-79). The broken fringe at the cheek (optional) was not done.
   Batch 3, round 1 (5/10, judge/pl2_p1f_hair_b3; commit 6e14ea8a): long (6) and space buns (6.5) LOCKED (locked/hair_b3).
   Round 2 (5.5, judge/pl2_p1f_hair_b3r2; commit 5e32d3e4) took the critic's points for the other six:
   1. Pigtails and braids (blocking): the per-clip shapes above. Both lengths in front of the shoulders in the moves, the

@@ -1825,8 +1825,15 @@ STUBBLE_STEP = 0            # the hair slot's step it is drawn in (the outline)
 ST_LIP_S = [(42.4, 61.0), (47.6, 61.0), (48.0, 61.4), (49.0, 61.4), (49.4, 61.0), (54.6, 61.0), (54.6, 63.0), (42.4, 63.0)]
 ST_LIP_W = [(36.4, 61.0), (42.6, 61.0), (43.2, 63.0), (36.4, 63.0)]
 ST_CHIN_S = [(36.0, 66.0), (61.0, 66.0), (61.0, 76.0), (36.0, 76.0)]
-ST_SIDE_W = [(49.4, 47.0), (51.6, 47.0), (51.8, 59.6), (55.0, 61.4), (59.6, 63.6), (60.8, 65.8), (58.6, 66.4), (54.4, 63.6), (50.8, 62.0),
-             (49.2, 59.8)]   # side on a 2 px band from the temple down in front of the ear and back under it to the jaw's corner
+ST_SIDE_W = [(49.6, 56.0), (51.6, 56.0), (51.8, 59.6), (55.0, 61.4), (59.6, 63.6), (60.8, 65.8), (58.6, 66.4), (54.4, 63.6), (50.8, 62.0),
+             (49.4, 59.8)]   # side on the band in front of the ear and back under it to the jaw's corner, 2 px wide (the lock polish: it
+# gathers at the jaw and tapers up: 1 px from row 56 (ST_SIDE_1), then the faint shade to the ear's top and the fade above, never a strap
+# of even width up to the temple)
+ST_SIDE_1 = [(50.6, 53.0), (51.6, 53.0), (51.6, 56.0), (50.6, 56.0)]
+ST_SIDE_F = [(50.2, 50.4), (51.6, 50.4), (51.6, 53.0), (50.2, 53.0)]
+ST_SIDE_T = [(50.2, 48.0), (51.6, 48.0), (51.6, 50.4), (50.2, 50.4)]
+STUBBLE_CHIN_A = 92   # front on the chin's shade (the lock polish: at night her chin at the faint value read paler than the band round it,
+# a pale muzzle; measured at night, the chin now sits within a few levels of the band and well under the bare skin)
 def stubble_part(c, m, a, z):
     p = Part('hair', m, MAT, np.stack([np.zeros((H, W)), np.zeros((H, W)), np.ones((H, W))]), z, contour=0, mincl=1,
              pattern=np.full((H, W), -2), cap=HAIR_CAP)   # (flat: one step everywhere; hair2v draws it in STUBBLE_STEP's key)
@@ -1848,12 +1855,19 @@ def beard_stubble(F):
         reg = (inner & (c.din > ein) & c.poly(FB_CHEEK_S) & ~ko) | temple
         band = reg & ((c.din <= ein + 2.0) | temple)
         faint = reg & ~band & (c.poly(ST_CHIN_S) | c.poly(ST_LIP_S))   # (the whole chin to its outline, and the upper lip)
+        chin = faint & c.below(66.0)
+        stubble_part(c, chin, STUBBLE_CHIN_A, BEARD_Z + 0.005); faint &= ~chin
+        top = np.zeros((H, W), bool)
     else:
-        reg = inner & (c.poly(FB_SIDE[F_(c)]) | c.poly(ST_SIDE_W)) & ~ko
-        band = reg & (((c.din <= 3.2) & ~c.above(60.0)) | c.poly(ST_SIDE_W)) & ~c.above(50.0)
-        faint = reg & ~band & (c.poly(ST_LIP_W) | (c.poly(ST_SIDE_W) & c.above(50.0)))   # (the sideburn's top fades into the temple)
+        side = c.poly(ST_SIDE_W) | c.poly(ST_SIDE_1)
+        reg = inner & (c.poly(FB_SIDE[F_(c)]) | side | c.poly(ST_SIDE_F) | c.poly(ST_SIDE_T)) & ~ko
+        band = reg & (((c.din <= 3.2) & ~c.above(60.0)) | side)
+        faint = reg & ~band & (c.poly(ST_LIP_W) | c.poly(ST_SIDE_F))   # (the sideburn's top: the faint shade to the ear's top)
+        top = reg & c.poly(ST_SIDE_T) & ~band   # (and its fade above)
     d = ndi.distance_transform_edt(~band)
-    fade = reg & ~band & ~faint & (d <= 4.2)
+    fade = reg & ~band & ~faint & ~top & (d <= 4.2) & ~(c.poly(ST_CHIN_S) & c.below(66.0) if c.fac == 'S' else np.zeros((H, W), bool))
+    if c.fac != 'S': fade &= ~c.above(56.0)   # (side on no shade beside the 1 px strip: it tapers alone into the faint)
+    stubble_part(c, top, STUBBLE_A[0], BEARD_Z)
     stubble_part(c, (faint | (fade & (d <= 2.2))) & ~band, STUBBLE_A[1], BEARD_Z)
     stubble_part(c, fade & (d > 2.2), STUBBLE_A[0], BEARD_Z)
     stubble_part(c, band, STUBBLE_A[2], BEARD_Z + 0.01)
