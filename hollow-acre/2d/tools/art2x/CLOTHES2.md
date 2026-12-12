@@ -1108,6 +1108,9 @@ check.txt is the three concatenated); sheets `b7/b4_judge.py` and `b7/t_flags.py
 - The tool-parts notes are all smear frames (axe and pick 4, hoe 4, strike 3: the shared smear clipped round a wider figure, up to 77 px);
   tool-depth passes everywhere.
 - At install (after the critic): as listed above, plus DEF dress `#3a1a2a`.
+- **The coordinator's decisions (Dec 12, the folder with the critic):** the dress's first pick `#3a1a2a` APPROVED; the shawl at z 44.5,
+  under the arms, CONFIRMED; the install notes as written (the long pieces tagged `overBoots`, each piece its first pick as its def).
+  Waiting for the verdict; nothing installed.
 
 ## Next: batch 2, everyday tops (planned)
 
