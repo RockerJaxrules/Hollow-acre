@@ -83,10 +83,10 @@ function pl2Compose(w,g,hl){const d=pl2D(),F=d.frame,nF=d.facings.length,CL=d.gr
   WDH.ctx={w};const bd=pl2Body(w),items=WDF_ORDER.some(p=>w.it[p]&&WDF[p+':'+w.it[p]]),bi=wdLayers(w,'').findIndex(L=>L.kind==='base');
   const weave=(A,O,q)=>{const dx=q&1,dy=q>>1;for(let y=0;y<H;y++)for(let X=0;X<W;X++){const i=(y*W+X)*4,j=((y*2+dy)*W2+X*2+dx)*4;O[j]=A[i];O[j+1]=A[i+1];O[j+2]=A[i+2];O[j+3]=A[i+3];}};
   const unweave=(O,A,q)=>{const dx=q&1,dy=q>>1;for(let y=0;y<H;y++)for(let X=0;X<W;X++){const i=(y*W+X)*4,j=((y*2+dy)*W2+X*2+dx)*4;A[i]=O[j];A[i+1]=O[j+1];A[i+2]=O[j+2];A[i+3]=O[j+3];}};
-  try{for(const cn of d.groups[g]){const C=d.clips[cn];if(!C)continue;const src=[{},{},{},{}];let base=null;
+  try{for(const cn of d.groups[g]){const C=d.clips[cn];if(!C)continue;const src=[{},{},{},{}],full={};let base=null;   // (full: each layer's clip at v2's own pixels, for the v2 tile path's neighbour tests, batch 7 round 2)
       for(const x of hl){if(!x.e.clips.includes(cn))continue;const im=HD.img[pl2Src(x.e)];if(!im||!im.width)continue;
         sg.clearRect(0,0,W2,H2);for(let i=0;i<nF;i++)pl2Row(sg,im,x.e,C.row+i,C.n,F.fw,F.fh,0,i*F.fh);
-        const s=sg.getImageData(0,0,W2,H2).data;if(x.base)base=s.slice();
+        const s=sg.getImageData(0,0,W2,H2).data;if(x.base)base=s.slice();full[x.name]=s;
         for(let q=0;q<4;q++){const dx=q&1,dy=q>>1,o=new Uint8ClampedArray(W*H*4);
           for(let y=0;y<H;y++)for(let X=0;X<W;X++){const i=((y*2+dy)*W2+X*2+dx)*4,j=(y*W+X)*4;o[j]=s[i];o[j+1]=s[i+1];o[j+2]=s[i+2];o[j+3]=s[i+3];}
           src[q][x.name]={im:{width:W,height:H,__px:o},sx:0,sy:0};}}
@@ -99,12 +99,12 @@ function pl2Compose(w,g,hl){const d=pl2D(),F=d.frame,nF=d.facings.length,CL=d.gr
       if(items&&base&&bi>=0){
         // the body and what lies under it; the face painted on it at 2x on its v2 anchors; then the rest over it
         const A4=[0,1,2,3].map(()=>new Uint8ClampedArray(W*H*4));
-        for(let q=0;q<4;q++){wdComposeRows(w,'',PL2_R0,PL2_R0+nF,A4[q],null,{w:W,src:src[q],noFace:true,v2:true,q:[q&1,q>>1],clip:cn,lay:(L,li)=>li<=bi});weave(A4[q],out.data,q);}
+        for(let q=0;q<4;q++){wdComposeRows(w,'',PL2_R0,PL2_R0+nF,A4[q],null,{w:W,src:src[q],full,noFace:true,v2:true,q:[q&1,q>>1],clip:cn,lay:(L,li)=>li<=bi});weave(A4[q],out.data,q);}
         const sc=PL2.scale[bd]||[2,2],at=(row,col)=>{const dir=d.facings[row-PL2_R0],Fe=col<C.n&&PL2.face.get(pl2FaceKey(bd,cn,dir,col)),R=Fe&&pl2Ref(bd,dir);return Fe&&R?{Fe,R}:null;};
         WD.facePass(w,'',PL2_R0,PL2_R0+nF,base,out.data,W2,0,{k:2,v2:true,a1:(row,col)=>{const q=at(row,col);return q?[q.R.B[0],q.R.B[1],q.Fe.e2?0:1,q.R.B[3]]:null;},
           anc:(row,col)=>{const q=at(row,col);return q?pl2Anc(q.Fe,q.R,sc):null;}});
-        for(let q=0;q<4;q++){unweave(out.data,A4[q],q);wdComposeRows(w,'',PL2_R0,PL2_R0+nF,A4[q],null,{w:W,src:src[q],noFace:true,v2:true,q:[q&1,q>>1],clip:cn,lay:(L,li)=>li>bi});weave(A4[q],out.data,q);}}
-      else for(let q=0;q<4;q++){const A=new Uint8ClampedArray(W*H*4);wdComposeRows(w,'',PL2_R0,PL2_R0+nF,A,null,{w:W,src:src[q],noFace:true,v2:true,q:[q&1,q>>1],clip:cn});weave(A,out.data,q);}
+        for(let q=0;q<4;q++){unweave(out.data,A4[q],q);wdComposeRows(w,'',PL2_R0,PL2_R0+nF,A4[q],null,{w:W,src:src[q],full,noFace:true,v2:true,q:[q&1,q>>1],clip:cn,lay:(L,li)=>li>bi});weave(A4[q],out.data,q);}}
+      else for(let q=0;q<4;q++){const A=new Uint8ClampedArray(W*H*4);wdComposeRows(w,'',PL2_R0,PL2_R0+nF,A,null,{w:W,src:src[q],full,noFace:true,v2:true,q:[q&1,q>>1],clip:cn});weave(A,out.data,q);}
       cg.putImageData(out,0,C.row*F.fh);}}
   finally{WDH.ctx=null;}
   return c;}

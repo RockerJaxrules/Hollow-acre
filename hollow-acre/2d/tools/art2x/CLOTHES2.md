@@ -1,6 +1,6 @@
 # P1 clothes and accessories on player sheet v2 (CLOTHES2: pipeline notes, until merged into PIPELINE.md §10)
 
-Status, Dec 12 (latest): batch 6 is LOCKED and installed (see "Batch 6 LOCKED"); batch 7 round 2 (patterns) and batch 8 are next.
+Status, Dec 12 (latest): batch 6 LOCKED and installed; batch 7 round 2 sent (anchors live, tiles behind ?pat2=1); batch 8 done (test_outfit2); the polish pass done.
 Earlier, Dec 7: round 2 (s1) is built: judge/pl2_p1g_clothes_s1/ (local), 141 checks, all PASS; see "Round 2 (s1)" at the end.
 Earlier, Dec 6 (late): the STYLE SAMPLE (s0) was built and sent to the critic: `clothes2.py`, the judge folder
 judge/pl2_p1g_clothes_s0/ (local). Its layers are staged in judge/_c2run/layers (local), NOT installed in spr/hd until the sample
@@ -1445,6 +1445,74 @@ Installed with the lock polish (tests only; the checks judge/pl2_p1g_acc_r2/chec
   only facing E) and E `acc_flower` (the left ear only facing W). src/clothes2.js: `ACC_DEF` the monocle `{metal:'#d6b052', lens:'#c8d6e2'}`;
   `ART_ACC_DEF` (on the art's own entries, before wdArt) porcelain `{acc:'#d6dad8', acc2:'#7a2a32'}`, backpack `{acc:'#7a3a22'}`; the rest
   keep the wardrobe's defs. Batch 6 is complete.
+
+## Batch 7 round 2: the patterns (Dec 12; judge/pl2_p1g_patterns_r2/, local; the anchors live behind ?hd=1, the new tiles behind ?pat2=1)
+
+The critic's round 1: plaid 6 and stripes 6 pass on looks, dots 3 (the dots patch NOT applied). One engine fault blocked all three.
+- **Engine, the blocking fault (STANDARD 6.2): the tile is laid PER PART.** The table `C2_BONES` in src/clothes2.js (between its /*BONES*/
+  markers, written by `python3 clothes2.py bones`, `bone_table`) has each v2 frame's shoulders, elbows, wrists, hips, knees and ankles at v2's
+  pixels (doubled), whether each limb is drawn over the torso, the torso's box and her bust's lowest row. `partMap` (clothes2.js) gives each
+  pixel its place in its part's own tile:
+  - the torso from the torso's origin;
+  - each sleeve from its shoulder along the upper arm and on along the forearm (`R_ARM` 4.5 px about the bone; a limb behind the torso only
+    outside the torso's box);
+  - each trouser leg from its hip along the thigh and the shin (`R_LEG` 5.5, below the torso's box; bottoms other than the skirts, and the
+    overalls);
+  - a skirt, a dress's or a coat's skirt from the torso's origin.
+  The tile shifts at the seams: the sleeve (3, 5), the waist (the bottom a row down) and her bust (a row down under it). The wdComposeRows
+  wrapper memoises the origin per frame with its `.map`; wardrobe378's tile path uses `T2.map` when present (v2 only). Today's path is
+  byte-identical (b9/cmp1x.js against HEAD's build, flag off and on: the 1x composites and the plain v2 composites SAME).
+- **pl2.js** passes each layer's clip at v2's own pixels (`o.full`) to the compose: the quarter compose holds every other v2 pixel, so a
+  neighbour test there measured 2-4 px.
+- **test_tile2** (extended): the diagnostic tile on the shirt AND the trousers. Every changed pixel is read against its part's own anchor,
+  recomputed in the test from the bone table: 104 frames, torso 3,251, sleeves 1,098, legs 1,535 changed px, all on their part's 2. Recall on
+  the cloth whose 4-neighbours are the same cloth is 100%. The can-fail reads the legs against the torso origin alone (round 1's sliding)
+  and fails in every walk frame.
+- **The round 2 tiles, NOT yet approved: shown only with ?pat2=1 (`PAT_R2`)**; `v2Tiles` swaps them in inside a v2 compose only:
+  - PLAID: a flannel (`V2_TILE.plaid`): 3 px bands one step under the pattern colour, crossings two under (a new tile char '4'), a pale
+    overcheck and a thin dark line;
+  - DOTS: whole 2x2 dots in an even half-drop (`V2_TILE.dots`, char 'o') in a FIXED contrasting colour (d[5]: cream on a dark cloth, a deep
+    plum on a pale one, or the look's pattern colour), drawn only whole, 2 px inside every edge, line and the placket, never on a line or a
+    highlight (`wdTileOk`, `wdMidStep`);
+  - the marks show through (`f.marks`): no pattern on a cloth pixel whose 4-neighbours are not the same cloth (an outline, skin, another
+    slot). Testing the cloth's own deep step too erased most of the pattern.
+- check_pale re-run on the new dots. The hair from behind: with short hair or a bob the hair never touches the shirt (the collar is 11 px
+  under it, the neck between), so no collar lit edge is needed. With LONG hair its ends lie on the back at 0.012-0.071 with no lit edge, the
+  PLAIN shirt as well: an existing condition (for the coordinator; the hair's ends would have to part them).
+- Sheets: scratchpad `c10/p2_folder.py` from the game's own composites (`c10/pat_export2.js`, `p2looks_full.json`, `p2looks_hair.json`,
+  url `?pat2=1`), `c10/hairc.py`. At approval: make `PAT_R2` true (or drop the flag) in src/clothes2.js.
+
+## Batch 8: today's 14 one-piece outfits on v2 (Dec 12)
+
+Found: the split already exists. wardrobe_body378.js's `WARDROBE_OUTFIT_MAP` maps each legacy outfit to its parts, and wardrobe378's
+`wdMigrate`/`wdSplit` apply it on load:
+- shirt, tee, tank, sweater, turtleneck, hoodie: their own top over the trousers;
+- open shirt, cardigan, jacket, long coat: a tee under the outer (the open shirt's colours swapped);
+- vest: the shirt under the vest;
+- overalls: the long tee under the overalls, in the trousers' colour;
+- skirt: a tee over the skirt;
+- dress: the one-piece dress;
+- each with the shoes.
+Every part now has v2 art, so an old save draws from v2. New test `tools/art2x/test_outfit2.js` (with ?hd=1, the real sheets):
+- every outfit, from an old save's look, migrates and splits as on load;
+- every layer it wears has a v2 sheet in every group, both bodies;
+- no legacy body is left;
+- the old colours live where the parts are (jacket, the open shirt's swap, the overalls, the skirt);
+- the move group composes from v2 for the overalls, the dress and the skirt;
+- can-fail: the jacket's sheet taken out of the table is reported missing;
+- flag off, v2 is off.
+ALL PASS. No map change was needed.
+
+## The final polish list: one eye pass (Dec 12; judge/pl2_p1g_polish/polish_3x.png, local)
+
+Day and night at 3x, each in the frames its reading came from. Nothing reads wrong, so nothing was changed:
+- the raglan from behind (the nape's lit edge 62%): the neck's skin parts the hair from the dark body;
+- the long tee (0.082): pale blue against the skin by moonlight, the outlines part them;
+- the blouse collar (0.082): reads as a pale ring at the neck;
+- the brick sweater from behind (185 skin px): the crew roll and the body read;
+- the mini skirt (0.082): dark against the legs;
+- the open shirt (0.082, #eae5da): reads at night. By day it is the brightest mass in the look, but no critic has flagged it.
+All stay on the list as flagged readings (the threshold rule).
 
 ## Batch 7 round 1: the patterns judged (Dec 12; judge/pl2_p1g_patterns_r1/, local)
 

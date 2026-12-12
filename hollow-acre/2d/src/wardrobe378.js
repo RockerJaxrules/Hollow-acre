@@ -379,8 +379,17 @@ function wdComposeRows(w,tool,r0,r1,out,fo,o){o=o||{};const W=o.w||432,X0=o.x0||
         else if(d[0]==='eye2'){const A2=A||[23,30,0];c=(dir==='S'&&ffx>A2[0])||dir==='W'?d[2]:d[1];}
         else if(d[0]==='collar'){c=A&&fy>A[1]+9?d[1]:d[2];}
         else if(d[0]==='tile'){const T2=o.tile2&&o.q?o.tile2(row,col):null;   // (v2: the tile at the 2x frame's own pixels from the frame's torso origin, src/clothes2.js)
-          const ux=A?A[0]:23,tp=A?A[3]:39,ch=T2?d[4][((fy*2+o.q[1]-T2[1])%16+16)%16][((fx*2+o.q[0]-T2[0])%16+16)%16]:d[4][((fy-tp)%16+16)%16][((fx-ux)%16+16)%16],k=d[1],R=d[2],P=d[3];
-          const lo=R.length-5;c=ch==='+'?R[Math.min(R.length-1,k+1)]:ch==='-'?R[Math.max(lo,k-1)]:ch==='2'?P[k]:ch==='3'?P[Math.max(lo,k-1)]:R[k];}}   // (lo: a v2 ramp's shade never steps down into its outline)
+          const ux=A?A[0]:23,tp=A?A[3]:39,k=d[1],R=d[2],P=d[3];let ch;
+          if(T2&&T2.map){   // (v2, batch 7 round 2) the tile laid per part (T2.map: the pixel's place in its part's own tile, src/clothes2.js); the garment's
+            // naming marks show through (no pattern on a pixel beside a line, an edge or another slot: the placket, the buttons, the collar, the
+            // ribs); a dot ('o', a fixed contrasting colour d[5]) only whole and 2 px inside every edge and line
+            const X=fx*2+o.q[0],Y=fy*2+o.q[1],t=T2.map(X,Y,L);ch=d[4][((t[1]%16)+16)%16][((t[0]%16)+16)%16];
+            const F2=o.full&&o.full[L.name],W2=W*2,j2=(((p/W)|0)*2+o.q[1])*W2+x*2+o.q[0];   // (the pixel at v2's own resolution: the quarter holds every other one)
+            if(F2&&T2.map.marks){if(ch!=='.'&&!wdTileOk(F2,j2*4,W2,D,ch==='o'?2:1))ch='.';
+              if(ch==='o'&&(k<2||k>4))ch='.';   // (a dot never sits on a line or a highlight)
+              if(ch==='o'){for(const [ex,ey] of [[1,0],[-1,0],[0,1],[0,-1]]){const t2=T2.map(X+ex,Y+ey,L);if(d[4][((t2[1]%16)+16)%16][((t2[0]%16)+16)%16]==='o'&&!(wdTileOk(F2,(j2+ey*W2+ex)*4,W2,D,2)&&wdMidStep(F2,(j2+ey*W2+ex)*4,D))){ch='.';break;}}}}}
+          else ch=T2?d[4][((fy*2+o.q[1]-T2[1])%16+16)%16][((fx*2+o.q[0]-T2[0])%16+16)%16]:d[4][((fy-tp)%16+16)%16][((fx-ux)%16+16)%16];
+          const lo=R.length-5;c=ch==='+'?R[Math.min(R.length-1,k+1)]:ch==='-'?R[Math.max(lo,k-1)]:ch==='2'?P[k]:ch==='3'?P[Math.max(lo,k-1)]:ch==='4'?P[Math.max(lo,k-2)]:ch==='o'?(d[5]||P[k]):R[k];}}   // (lo: a v2 ramp's shade never steps down into its outline)
       else c=M.size?M.get(key):null;
       const r=c?c[0]:a[i],gg=c?c[1]:a[i+1],bb=c?c[2]:a[i+2],sa=a[i+3];
       if(sa===255){dst[i]=r;dst[i+1]=gg;dst[i+2]=bb;dst[i+3]=255;}
@@ -388,6 +397,12 @@ function wdComposeRows(w,tool,r0,r1,out,fo,o){o=o||{};const W=o.w||432,X0=o.x0||
       else{const da=dst[i+3],k=da*(255-sa)/255,oa=sa+k;dst[i]=Math.round((r*sa+dst[i]*k)/oa);dst[i+1]=Math.round((gg*sa+dst[i+1]*k)/oa);dst[i+2]=Math.round((bb*sa+dst[i+2]*k)/oa);dst[i+3]=Math.round(oa);}}
     if(L.kind==='base'){if(L.e&&L.e.flags.includes('legacyBody'))wdSocksLegacy(w,a,dst,W,H);if(WD.facePass&&!o.noFace)WD.facePass(w,tool,r0,r1,a,dst,W,X0);}}
   WD.stat.ms+=performance.now()-t0;WD.stat.n++;}
+// (v2 tile path, batch 7 round 2) a cloth pixel the pattern may change: its 4-neighbours (m 1) or every pixel within m (chessboard) are this
+// layer's tiled cloth, so an outline (a collar's, a cuff's, the hem's), a bared skin pixel or another slot's mark (a metal button or snap)
+// beside it leaves it plain. (Testing the cloth's own deep step as well erased most of the pattern: the v2 shading puts it everywhere)
+function wdMidStep(a,j,D){const d=D.get((a[j]<<16)|(a[j+1]<<8)|a[j+2]);return !!d&&d[1]>=2&&d[1]<=4;}   // (a dot's own pixels: never a line or a highlight)
+function wdTileOk(a,i,W,D,m){const n=a.length;for(let dy=-m;dy<=m;dy++)for(let dx=-m;dx<=m;dx++){if(m===1&&dx&&dy)continue;const j=i+(dy*W+dx)*4;if(j<0||j>=n||!a[j+3])return false;
+  const d=D.get((a[j]<<16)|(a[j+1]<<8)|a[j+2]);if(!d||d[0]!=='tile')return false;}return true;}
 // socks on the old bare-legged outfits: the skin straight above each shoe, one to three bands of two rows
 function wdSocksLegacy(w,a,dst,W,H){const s=wdGet(w,'socks');if(!s)return;const n=s.flags.includes('bands3')?6:s.flags.includes('bands2')?4:2;
   const SKB=lookRamp(LOOK_BASE.skin).map(wdKey),SHB=new Set(lookRamp(LOOK_BASE.shoes).map(wdKey)),R=wdRamp(wdColD(w,'socks'));
