@@ -40,14 +40,23 @@ SWING = {'lob': 62, 'mullet': 62, 'wavy': 60, 'long': 62, 'curlylong': 62, 'half
 # hang a length differently per clip. The key is the clip's: VARIANT[style](clip) -> a key (no entry: one shape for every clip).
 # hair2v draws one sprite per facing, pitch, lag AND key, so within a clip the layer is still one block (drift 0 px); the shape
 # changes only where a clip starts, the frame the whole pose changes.
-RIGHT_UP = ('can', 'rod', 'strike')   # the right-hand tools: the can, the rod and the club are held up on the wearer's right
-def right_back(clip):
-    """pigtails and braids: both lengths hang in front of the shoulders where nothing is raised on the right (the moves, the
-    two-handed axe, pick and hoe); in the right-hand tool clips the right one hangs behind the shoulder, its root still showing"""
-    return 'back' if clip in RIGHT_UP else 'front'
-VARIANT = {'pigtails': right_back, 'braids': right_back}
-def variant(style, clip):
-    f = VARIANT.get(style); return f(clip) if f and clip else None
+RIGHT_UP = ('can', 'rod', 'strike')   # the right-hand tools: the can, the rod and the club are held on the wearer's right
+# (b3 r3: the right length goes behind only in the clips and facings where the tool check needs it; with a can hanging low and
+# no raised arm the change had no reason to it): measured with both in front, the frames that failed
+BACK_AT = {'pigtails': {('rod', 'S'), ('rod', 'N'), ('strike', 'S'), ('strike', 'N'), ('strike', 'E')},   # (the can passes in every facing)
+           'braids': {('can', 'S'), ('rod', 'N'), ('strike', 'S'), ('strike', 'N')}}   # (the can held out to pour meets the right braid's end
+# front on; in front, the club raised beside the face at the strike lay along the right braid's start under the ear, wherever it hung)
+CLUB_AT = {'braids': {('strike', 'S')}}   # (and there the club's handle crosses the jaw's corner under the ear at the wind-up and lead, where the
+# tied start shows in the can's clip: moved in clear of it, it sat on the cheek; so at the strike front on the right braid's root is the
+# off-centre part alone)
+def right_back(style):
+    """pigtails and braids: both lengths hang in front of the shoulders where nothing raised on the right needs the room; in the
+    clips and facings where the right-hand tool would meet it (BACK_AT) the right one hangs behind the shoulder, its root
+    still showing"""
+    return lambda clip, fac=None: ('back_club' if (clip, fac) in CLUB_AT.get(style, ()) else 'back') if (clip, fac) in BACK_AT[style] else 'front'
+VARIANT = {'pigtails': right_back('pigtails'), 'braids': right_back('braids')}
+def variant(style, clip, fac=None):
+    f = VARIANT.get(style); return f(clip, fac) if f and clip else None
 def clip_of(F):
     """the clip whose shape a drawing is for: hair2v sets F.hclip (its sprite is drawn on the head of the first frame with that
     pitch, which may be another clip's); else the frame's own"""
@@ -1191,7 +1200,7 @@ def plait(c, pts, r, z=51.6, seed=1, sec=4.2, lean=0.9, tie_at=None, tuft=2.6, z
                seed=seed + 5, nl=1, ntips=2, notch=0.9, crease_from=2, under_from=2, lit=False)
     return m | tm | tf
 
-def corkscrew(c, pts, r, z=51.06, seed=1, period=6.4, slant=0.7, amp=0.22, under=0):
+def corkscrew(c, pts, r, z=51.06, seed=1, period=6.4, slant=0.7, amp=0.22, under=0, crease=-2, bias=0.04):
     """a ringlet: a spring of curl seen from the side, its lobes bulging out on alternate sides down the column (a wavy, lumpy
     outline), each twist a band slanting across it from one lobe to the next, lit on its upper part (on the light step: it keeps
     the twists on the near-black dye), its lower edge a dark crease; its end a rounded curl. -> (mask, [twists])"""
@@ -1204,8 +1213,8 @@ def corkscrew(c, pts, r, z=51.06, seed=1, period=6.4, slant=0.7, amp=0.22, under
     for kk in np.unique(k[m]):
         q = m & (k == kk)
         if q.sum() < 2: continue
-        pat = np.where(fr > 0.78, -2, np.where((fr < 0.30) & (d < 0.6 * r), 1, 0)) + under
-        tw.append(lpart(c, q, z + len(tw) * 0.0005, pat, n_dome(q, R=2.2, f=0.9) * 0.5 + n_dome(m, R=r, f=0.9), bias=0.04, cap=BIG_CAP + 1, mincl=2))
+        pat = np.where(fr > 0.78, crease, np.where((fr < 0.30) & (d < 0.6 * r), 1, 0)) + under
+        tw.append(lpart(c, q, z + len(tw) * 0.0005, pat, n_dome(q, R=2.2, f=0.9) * 0.5 + n_dome(m, R=r, f=0.9), bias=bias, cap=BIG_CAP + 1, mincl=2))
     return m, tw
 
 def curtains_S(c, y_end, x_out, x_in=34.4, z_low=43.0):
@@ -1244,7 +1253,7 @@ def back_locks(c, m, paths, y_top, seed=1, under=0.86, bias=(0.18, 0.02, 0.12, -
     value from its neighbours, its own lower end a step darker (the ends staggered, never a level band across the back), a dark
     crease 2 px wide down each seam from crease_from of the way down (the roots merging); lit: clumps whose upper left side gets a
     short band on the light step (so they keep apart on the near-black dye). -> the clumps"""
-    low = m & c.below(y_top)
+    low = m & (c.below(y_top) if not isinstance(y_top, np.ndarray) else ~y_top)   # (y_top: a row, or the mask of the part above)
     best = np.full((H, W), 1e9); idx = np.full((H, W), -1); SS = []; DD = []; LL = []
     for k, (pts, hw) in enumerate(paths):
         s_, d_, L_ = path_field(c, pts, 8.0, 0.0); q = np.abs(d_) / hw
@@ -1272,7 +1281,8 @@ LONG_N_LOCKS = [([(48.4, 36.0), (48.6, 52.0), (48.4, 70.0), (48.2, 88.0), (48.0,
                 # club and the rod's butt pass)
                 ([(44.0, 37.0), (41.6, 50.0), (41.8, 66.0), (42.2, 82.0), (42.6, 104.0)], 4.0),
                 ([(52.8, 37.0), (55.0, 50.0), (54.8, 66.0), (54.2, 82.0), (53.6, 102.0)], 3.8)]
-def long_N(c, y_end, seed, crown=3.0, v=1.6, flare=0.0, narrow=0.0, flare_r=None, locks=None, y_top=43.0, lit=(1, 3), top_org=(48, 30), top_seams=(-90, 60, 120)):
+def long_N(c, y_end, seed, crown=3.0, v=1.6, flare=0.0, narrow=0.0, flare_r=None, locks=None, y_top=43.0, lit=(1, 3), top_org=(48, 30), top_seams=(-90, 60, 120),
+           top_poly=None):
     """from behind: straight curtains close behind the jaw (clear of the club held down at the side), down the back to y_end, a
     soft V at the hem; the crown in two clumps, the hanging part in big lengthwise clumps (back_locks); -> clumps, the mask, r"""
     f, n = flare, narrow; fr = flare if flare_r is None else flare_r   # (the wearer's right side, the screen's right: the club held down
@@ -1284,10 +1294,10 @@ def long_N(c, y_end, seed, crown=3.0, v=1.6, flare=0.0, narrow=0.0, flare_r=None
     lk, r, th = split(c, m, (48, 4), [-90, 79, 90, 101])
     lk = HX.tips(c, lk, r, m, c.above(y_end - 4), 1.0, 0.6, seed, th)
     m = HX.union(lk)   # (the locked outline, its ragged hem)
-    top = m & c.above(y_top)
+    top = m & (c.above(y_top) if top_poly is None else c.poly(top_poly))   # (top_poly: the half up's drawn-back top, its lower edge rising to the knot)
     tl, r2, _ = split(c, top, top_org, list(top_seams))   # (the crown: two clumps parting from the crown's back)
     tl = bigput(c, [q for q in tl if q.sum() >= 4], r2, under=None)
-    back_locks(c, m, locks or LONG_N_LOCKS, y_top, seed=seed, lit=lit)
+    back_locks(c, m, locks or LONG_N_LOCKS, y_top if top_poly is None else top, seed=seed, lit=lit)
     return tl, m, r
 
 def long_side(c, y_end, seed, back=66.6):
@@ -1318,9 +1328,9 @@ def long(F):
 #      clearly) over four big ringlets with an uneven hem, 5-7 big shapes in all (r1: a dozen equal lit clumps), each ringlet's
 #      twists lit on the light step so the back keeps its clumps on the near-black dye
 CL_S_RING = [[(66.4, 49.0), (68.0, 60.0), (68.0, 72.0), (67.0, 89.0)]]
-CL_N_RING = [([(38.0, 52.0), (34.4, 62.0), (32.6, 72.0), (33.0, 81.0)], 4.6), ([(44.0, 54.0), (42.8, 66.0), (43.0, 77.0), (43.8, 87.0)], 4.6),
-             ([(52.0, 54.0), (52.6, 65.0), (52.2, 75.0), (51.6, 83.0)], 4.6)]
-# (three ringlets fanning out to the wearer's left from the nape, the outer one over the shoulder, the hem uneven and short of the
+CL_N_RING = [([(40.6, 42.0), (38.0, 52.0), (34.4, 62.0), (32.6, 72.0), (33.0, 81.0)], 4.6), ([(45.4, 44.0), (44.0, 54.0), (42.8, 66.0), (43.0, 77.0), (43.8, 87.0)], 4.6),
+             ([(52.4, 45.0), (52.0, 54.0), (52.6, 65.0), (52.2, 75.0), (51.6, 83.0)], 4.6)]
+# (three ringlets fanning out to the wearer's left from inside the crown, the outer one over the shoulder, the hem uneven and short of the
 # half up's straight lengths; the wearer's right side close, where the rod and the club pass)
 CL_W_RING = [[(64.4, 56.0), (66.2, 66.0), (66.4, 77.0), (66.0, 90.0)]]
 def curlylong(F):
@@ -1332,7 +1342,9 @@ def curlylong(F):
         rings = [(pts, 4.6) for pts in CL_S_RING]   # (the wearer's right side's ringlets tucked behind the ear and the shoulder: the can,
         # the rod and the club are held up on that side)
     elif c.fac == 'N':
-        spec = [(41.0, 40.0, 7.8, 6.4), (55.6, 40.0, 7.6, 6.4), (48.4, 39.0, 6.2, 5.4), (48.0, 50.0, 12.0, 7.0)]   # (the crown low and broad)
+        spec = [(41.4, 40.6, 7.6, 7.0), (55.2, 40.6, 7.4, 7.0), (48.4, 39.2, 6.0, 6.2)]   # (b3 r3: the crown low and broad, three dark curl
+        # clumps under one thin crescent; the ringlets start under them, so no level seam where they begin (r2 read as a hat: a pale slab
+        # lit to the top step over a level row of ringlet tops))
         face = np.zeros((H, W), bool); rings = CL_N_RING
     else:
         spec = [(41.6, 38.6, 5.8, 4.8), (50.0, 33.4, 7.8, 6.0), (60.6, 36.6, 7.4, 6.8), (54.4, 48.2, 6.8, 6.4), (66.0, 46.6, 5.8, 7.0),
@@ -1341,9 +1353,10 @@ def curlylong(F):
                              (56.6, 61.6), (58.0, 64.0), (58.6, 128)])
         rings = [(pts, 4.4) for pts in CL_W_RING]
     lk, mass = big_curls(c, spec, face, base=c.shell(2.6, 2.0) & ~face, seed=203)
-    for k, (pts, r) in enumerate(rings):   # (each ringlet a corkscrew, over the mass, the outer ones first)
-        corkscrew(c, pts, r, z=51.065 + k * 0.002, seed=205 + k)
-    shine_one(c, lk, bold(c, cy=50, r=16.0))
+    for k, (pts, r) in enumerate(rings):   # (each ringlet a corkscrew over the mass, the outer ones first; from behind under the crown's curls,
+        # which they start inside; its creases one step down, not two: on blonde the deep step beside the lit twists read olive)
+        corkscrew(c, pts, r, z=(51.045 if c.fac == 'N' else 51.065) + k * 0.002, seed=205 + k, crease=-1, bias=0.12)
+    shine_one(c, lk, bold(c, cy=50, r=16.0) if c.fac != 'N' else arc(c, 42, 46, 11.0, 2.6, -160, -95))   # (from behind one thin crescent)
     done(F, c)
 
 # ---- 21 Half up (b3 r2): the long cut's top half drawn back off the face to a small knot OFF the middle line, on the WEARER'S LEFT on
@@ -1376,13 +1389,18 @@ def halfup(F):
         # lengths in the dark steps read khaki)
         knot_ball(c, 96 - HU_N[0], HU_N[1], 4.8, 4.4, 49.0, org=(96 - HU_N[0] - 1.5, HU_N[1] + 3.0))   # (behind the head: it peeks past the crown)
         lk = tl
-    elif c.fac == 'N':
+    elif c.fac == 'N':   # (b3 r3: the drawn-back top one smooth mass gathered to the knot, its lower edge rising to it, thin strokes converging
+        # on it; r2's two long strokes and the wedges between seams across the back of the head read as the bands of a wrap)
+        top_poly = [(18, 18), (78, 18), (78, 55.0), (64.0, 55.4), (56.0, 53.6), (48.0, 51.0), (41.6, 48.4), (37.0, 46.6), (18, 46.0)]
         lk, m, r = long_N(c, 93.0, 212, crown=2.2, narrow=0.7, flare=0.0, flare_r=-1.2, locks=HU_N_LOCKS, y_top=51.0, lit=(1, 3),
-                          top_org=(HU_N[0] + 2.0, HU_N[1] + 2.0), top_seams=(-40, -10, 18, 40, 70))   # (the top combed across to the knot)
+                          top_org=(HU_N[0] + 2.0, HU_N[1] + 2.0), top_seams=(-30, 60), top_poly=top_poly)
         knot_ball(c, HU_N[0], HU_N[1], 4.8, 4.4, 52.2, wrap=c.ell(HU_N[0] + 3.6, HU_N[1] + 1.2, 1.0, 3.0), org=(HU_N[0] + 2.0, HU_N[1] + 2.0))
-        sweep = np.zeros((H, W), bool)   # (two long strokes from the far temple and the crown to the knot)
-        for a_, b_ in (((63.6, 50.0), (40.4, 44.0)), ((52.0, 36.4), (39.6, 40.4))): sweep |= S.cap_mask(c.hp(*a_), c.hp(*b_), 0.7, 0.6)
-        p = Part('hair', sweep & m & c.above(51), MAT, n_dome(sweep, R=1.0, f=0.5), 51.3, contour=0, mincl=2, pattern=np.where(sweep, -9, 0), cap=2)
+        sweep = np.zeros((H, W), bool)   # (thin strokes from round the top's edge, curving in to the knot, each thinning toward it)
+        for a_, b_, d_ in (((52.0, 35.8), (44.6, 37.0), (39.4, 39.6)), ((60.4, 39.6), (50.0, 40.6), (40.2, 42.0)), ((64.0, 47.6), (53.0, 45.4), (40.4, 43.8)),
+                           ((58.6, 53.2), (49.6, 48.6), (40.0, 45.4))):
+            sweep |= S.cap_mask(c.hp(*a_), c.hp(*b_), 0.6, 0.55) | S.cap_mask(c.hp(*b_), c.hp(*d_), 0.55, 0.3)
+        p = Part('hair', sweep & c.poly(top_poly) & m & ~c.ell(HU_N[0], HU_N[1], 5.2, 4.8), MAT, n_dome(sweep, R=1.0, f=0.5), 51.3, contour=0, mincl=2,
+                 pattern=np.where(sweep, -1, 0), cap=BIG_CAP)
         p.nocontour = ('hair',); c.parts.append(p)
     else:
         lk = long_side(c, 96.0, 214, back=66.0)
@@ -1396,7 +1414,10 @@ def halfup(F):
 #      clumps hanging to the shoulder blades; front on it shows only beside the neck
 PT_S = [(29, 56), (31.6, 55.0), (32.4, 50.4), (34.2, 46.6), (37.0, 44.6), (40.6, 44.0), (44, 43.4), (48, 43.0), (52, 43.4), (55.6, 44.0), (58.8, 45.4),
         (61.2, 47.8), (63.2, 51.2), (64.4, 55.0), (67, 56)]
-PT_N = [(48.0, 47.6), (49.6, 55.0), (51.2, 63.0), (52.0, 71.0), (52.0, 79.0), (50.0, 86.4)]   # from behind: full at the nape, a slow S
+PT_N = [(43.0, 47.6), (41.6, 55.0), (40.6, 63.0), (40.6, 71.0), (41.4, 79.0), (42.8, 86.4)]   # from behind: full at the nape, a slow S
+PT_TIE = (43.0, 46.6)   # b3 r3: from behind the tie and the tail sit off the middle on the wearer's left (on the middle line the raised tool's
+# head, the tie and the tail stacked on one vertical and the tail read as the handle: the haft-line check); side on the offset across
+# the head is only depth, the tail hangs from the back of the head as before
 PT_W = [(67.6, 44.4), (70.6, 49.0), (72.2, 57.0), (72.0, 65.0), (70.8, 74.0), (69.0, 86.0)]   # (to the shoulder blades as from behind:
 # the club held behind the back at the strike's wind-up crosses it, where r1's shorter tip ended on it)   # side on: from the tie at the back of the head
 def ponytail(F):
@@ -1413,15 +1434,15 @@ def ponytail(F):
     elif c.fac == 'N':
         m = c.shell(1.8, 1.2) & ~hole_front(c, [(28, 54), (31, 58.0), (35, 61.6), (39.6, 63.8), (43.6, 64.6), (46.4, 66.2), (48, 67.0), (49.6, 66.2),
                                                 (52.4, 64.6), (56.4, 63.8), (61, 61.6), (65, 58.0), (68, 54)])
-        base, r, th = split(c, m, (48, 46), [-180, -138, -42, 0, 50, 130])   # (combed to the tie: strips converging on it from the
+        base, r, th = split(c, m, (PT_TIE[0], 46), [-180, -132, -40, 0, 50, 130])   # (combed to the tie: strips converging on it from the
         # sides and the crown, no seam on the middle line)
         sweep = np.zeros((H, W), bool)
-        for a_, b_ in (((35.0, 58.0), (45.4, 47.4)), ((61.0, 58.0), (50.6, 47.4))):
+        for a_, b_ in (((33.6, 57.0), (40.6, 47.6)), ((60.0, 59.0), (45.6, 47.6))):
             sweep |= S.cap_mask(c.hp(*a_), c.hp(*b_), 0.7, 0.6)
         lk = put(c, base, R=4.0, cmask=np.zeros((H, W), bool), crease=-1, under=None, extra=np.where(sweep, -2, 0), cap=BIG_CAP)
         tl = tail_locks(c, PT_N, [(0, 3.6), (0.18, 4.6), (0.55, 4.4), (0.78, 3.7), (0.92, 2.0), (1.0, 0.7)], z=52.2, seed=224)   # (full at the nape: a haft
         # behind the back peeked 1-3 px through the notch between a thinner tail, the neck and the collar)
-        tie(c, 48, 46.6, 2.8, 1.6)
+        tie(c, PT_TIE[0], 46.6, 2.8, 1.6)
     else:
         m = c.shell(1.8, 1.2) & ~hole_side(c, HL_W)
         base, r, th = split(c, m, (65, 44), [-180, -120, -60, 0, 60, 120])
@@ -1438,23 +1459,24 @@ def ponytail(F):
 #      the pick, the hoe) both hang in front of the shoulders, so the pair reads at once; in the right-hand tool clips (the can, the
 #      rod, the club) the right one hangs behind the shoulder, its gathered root and tie still showing front on, 2 px inside the
 #      rod's line. One length in every facing: to the chest front on, side on and down the back
-PIG_ROOT = (65.4, 43.0)   # front on the wearer's left (the screen's right): the gathered root's middle; the right one mirrors it
+PIG_ROOT = (63.4, 39.6)   # (b3 r3: a px higher and in, so the club raised beside the face keeps 2+ px off the right one front on)   # front on the wearer's left (the screen's right): the gathered root's middle; the right one mirrors it
 PIG_HW = [(0, 2.0), (0.14, 3.2), (0.45, 3.7), (0.8, 4.1), (1.0, 4.7)]
-PIG_S = [(66.6, 46.4), (69.4, 52.0), (71.0, 60.0), (71.0, 68.0), (70.2, 76.0), (69.4, 85.0)]   # (springing out from the tie, then falling)
-PIG_W = [(60.8, 46.4), (61.6, 52.0), (61.0, 60.0), (58.4, 68.0), (54.8, 76.0), (52.0, 85.0)]   # side on, the near one, over the front
+PIG_S = [(64.6, 42.4), (68.2, 48.0), (70.6, 56.0), (71.0, 66.0), (70.2, 76.0), (69.4, 85.0)]   # (springing out from the tie, then falling)
+PIG_W = [(60.4, 42.6), (61.4, 49.0), (61.2, 58.0), (58.4, 68.0), (54.8, 76.0), (52.0, 85.0)]   # side on, the near one, over the front
 # of the shoulder
-PIG_W_BACK = [(60.8, 46.4), (62.6, 52.0), (63.6, 60.0), (63.4, 68.0), (62.4, 77.0), (61.8, 91.0)]   # (a little longer, hanging free: the
+PIG_W_BACK = [(60.4, 42.6), (62.4, 49.0), (63.6, 58.0), (63.4, 68.0), (62.4, 77.0), (61.8, 91.0)]   # (a little longer, hanging free: the
 # club held behind the back at the strike's lead crosses it instead of meeting its end)   # side on, the near one down the back
-PIG_N_BACK = [(66.6, 46.4), (65.0, 52.0), (61.2, 58.0), (57.0, 64.0), (54.2, 72.0), (53.0, 85.0)]   # (across the back of the head's lower
+PIG_N_BACK = [(64.6, 42.4), (64.6, 50.0), (61.2, 57.0), (57.0, 64.0), (54.2, 72.0), (53.0, 85.0)]   # (across the back of the head's lower
 # right to the nape, then down beside the spine: clear of the rod raised on that side and the club)   # from behind, the right one down the
 # back toward the spine
 mx = lambda pts: [(96 - x, y) for x, y in pts]
 
 def pig_root(c, x, y, z=52.8, tie_dx=0.0):
     """the gathered root: a knob of hair standing out of the head (the bump in the outline), the tie a dark band under it"""
-    kn = c.ell(x, y, 2.8, 2.9)
-    lpart(c, kn, z, np.where(c.below(y + 1.6), -1, 0), n_dome(kn, R=2.2, f=0.9) + c.nell(x, y - 2, 6, 6, 0.6), bias=0.16, nocontour=())
-    tm = c.ell(x + tie_dx, y + 3.0, 2.2, 1.1)
+    kn = c.ell(x, y, 3.0, 2.6)   # (b3 r3: a bump of 2-3 px at 1x, its top on the light step, so the root reads where the length is behind)
+    lpart(c, kn, z, np.where(c.above(y - 0.2), 1, np.where(c.below(y + 1.2), -1, 0)), n_dome(kn, R=2.2, f=0.9) + c.nell(x, y - 2, 6, 6, 0.6), bias=0.16,
+          nocontour=(), cap=BIG_CAP + 1)
+    tm = c.ell(x + tie_dx, y + 1.7, 2.3, 0.9)   # (the tie across the knob's foot, inside its outline)
     p = Part('hair', tm, MAT, n_dome(tm, R=1.2, f=0.6), z + 0.1, contour=1, mincl=2, pattern=np.where(tm, -2, 0)); p.nocontour = (); c.parts.append(p)
 
 def split_z(c, n0, y, z):
@@ -1466,7 +1488,7 @@ def split_z(c, n0, y, z):
             q.nocontour = p.nocontour; c.parts.append(q); p.mask = p.mask & ~lo
 
 def pigtails(F):
-    c = HC(F); back = variant('pigtails', clip_of(F)) == 'back'
+    c = HC(F); back = variant('pigtails', clip_of(F), c.fac) == 'back'
     if c.fac == 'S':
         m = c.shell(2.0, 1.4) & ~hole_front(c, [(29, 56), (31.6, 55.0), (32.4, 50.4), (34.2, 46.6), (37.0, 44.6), (40.6, 44.0), (44, 43.6), (47.4, 42.6),
                                                 (48.6, 42.6), (52, 43.8), (55.6, 44.4), (58.8, 45.6), (61.2, 48.0), (63.2, 51.2), (64.4, 55.0), (67, 56)])
@@ -1494,7 +1516,7 @@ def pigtails(F):
     else:
         m = c.shell(2.0, 1.4) & ~hole_side(c, HL_W)
         lk, r, th = split(c, m, (61, 47), [-180, -120, -60, 0, 60]); lk = put(c, lk, R=4.0, cmask=np.zeros((H, W), bool), crease=-1, under=None, cap=BIG_CAP)
-        rx, ry = 60.4, 43.0
+        rx, ry = 60.0, 39.6
         if c.mir and back:   # (E, the wearer's right in the right-hand clips: down the back, behind the shoulder; under the nape it goes
             # behind the neck and body)
             n0 = len(c.parts); bunch(c, PIG_W_BACK, PIG_HW, z=52.2, seed=239); split_z(c, n0, 60.0, 29.0)
@@ -1562,31 +1584,35 @@ BR_S = [(62.6, 60.2), (64.0, 66.0), (64.8, 72.0), (64.9, 78.0), (64.6, 84.0), (6
 BR_W = [(59.4, 58.4), (57.6, 63.6), (54.2, 69.0), (50.6, 74.6), (48.8, 80.6), (48.2, 87.6)]   # side on, the near one over the front of
 # the shoulder
 BR_E_BACK = [(61.0, 58.0), (62.4, 64.0), (63.2, 70.0), (63.4, 76.0), (63.2, 82.0), (63.0, 88.0)]
+BR_PART = 53.0   # b3 r3: the part from behind, 5 px off the middle on the wearer's right (on the middle line it ran on under the raised
+# tools' heads like the haft: LESSONS b1 r3); front on it mirrors to 43
+BR_N_L = [(37.4, 53.6), (34.6, 59.0), (32.6, 65.0), (32.0, 71.0), (32.6, 76.6)]   # from behind the wearer's left: from the nape's side over the
+# top of the shoulder (it goes on down the front), drawn over the back of the head and the shoulder so it shows in every clip
 def braids(F):
-    c = HC(F); back = variant('braids', clip_of(F)) == 'back'
+    c = HC(F); vk = variant('braids', clip_of(F), c.fac); back = vk in ('back', 'back_club')
     if c.fac == 'S':
-        m = c.shell(2.0, 1.4) & ~hole_front(c, [(29, 56), (31.6, 55.0), (32.4, 50.4), (34.2, 46.6), (37.0, 44.6), (40.6, 44.0), (44, 43.6), (47.4, 42.6),
-                                                (48.6, 42.6), (52, 43.8), (55.6, 44.4), (58.8, 45.6), (61.2, 48.0), (63.2, 51.2), (64.4, 55.0), (67, 56)])
-        part = c.poly([(47.5, 39.0), (48.5, 39.0), (48.6, 43.4), (47.4, 43.4)])   # (the centre part: skin at the hairline, a dark seam over the top)
-        ll, _, _ = split(c, m & ~part & (PX < c.X(48)), (36, 62), [-150, -100, -60, -20, 60])
-        rl, _, _ = split(c, m & ~part & (PX >= c.X(48)), (60, 62), [-180, -120, -80, -30, 30])
+        pf = 96 - BR_PART   # (front on the part on the screen's left: the wearer's right, as from behind)
+        m = c.shell(2.0, 1.4) & ~hole_front(c, [(29, 56), (31.6, 55.0), (32.4, 50.4), (34.2, 46.6), (37.0, 44.6), (pf - 0.6, 43.0), (pf + 0.6, 43.0),
+                                                (48, 43.4), (52, 43.8), (55.6, 44.4), (58.8, 45.6), (61.2, 48.0), (63.2, 51.2), (64.4, 55.0), (67, 56)])
+        part = c.poly([(pf - 0.5, 39.4), (pf + 0.5, 39.4), (pf + 0.6, 43.8), (pf - 0.4, 43.8)])   # (skin at the hairline, a dark seam over the top)
+        ll, _, _ = split(c, m & ~part & (PX < c.X(pf)), (36, 62), [-150, -100, -60, -20, 60])
+        rl, _, _ = split(c, m & ~part & (PX >= c.X(pf)), (60, 62), [-180, -130, -95, -60, -30, 30])
         lk = put(c, ll + rl, R=4.0, cmask=np.zeros((H, W), bool), crease=-1, under=None, cap=BIG_CAP,
-                 extra=np.where(c.poly([(47.0, 36.0), (49.0, 36.0), (49.0, 43.0), (47.0, 43.0)]), -1, 0))
+                 extra=np.where(c.poly([(pf - 1, 36.0), (pf + 1, 36.0), (pf + 1, 43.0), (pf - 1, 43.0)]), -1, 0))
         plait(c, BR_S, 2.6, z=52.6, seed=262, tie_at=True)
         if not back: plait(c, mx(BR_S), 2.6, z=52.6, seed=263, tie_at=True)
-        else:   # (the right one behind the shoulder: its root under the ear and a tie on it peek out, then it goes back)
-            plait(c, [(33.4, 60.2), (32.6, 63.2)], 2.6, z=52.6, seed=263, tie_at=True, tuft=0.0)
+        else:   # (the right one behind the shoulder: its tied start shows under the ear, a bump of 2-3 px at 1x, lit on top)
+            if vk == 'back': plait(c, [(33.2, 58.8), (31.8, 63.6)], 2.9, z=52.6, seed=263, tie_at=True, tuft=1.4)
     elif c.fac == 'N':
         m = c.shell(2.0, 1.4) & ~hole_front(c, NAPE)
         if back: m = m | (c.poly([(49.0, 60.0), (60.8, 57.6), (58.0, 64.6), (52.6, 66.8), (49.6, 64.0)]) & ~c.below(67.0))   # (the right side's hair
         # gathered down into the braid at the nape: a slit of neck between them showed the hoe's haft behind)
-        ll, _, _ = split(c, m & (PX < c.X(48)), (36, 58), [-150, -112, -76, -42, 40])   # (no seam straight across the back of the head)
-        rl, _, _ = split(c, m & (PX >= c.X(48)), (60, 58), [-30, -68, -104, -138, 140])
+        ll, _, _ = split(c, m & (PX < c.X(BR_PART)), (37, 56), [-150, -114, -80, -48, -18, 40])   # (each half combed down to its braid)
+        rl, _, _ = split(c, m & (PX >= c.X(BR_PART)), (60, 56), [-30, -70, -110, 140])
         lk = put(c, ll + rl, R=4.0, cmask=np.zeros((H, W), bool), crease=-1, under=None, cap=BIG_CAP,
-                 extra=np.where(c.poly([(47.4, 52.0), (48.6, 52.0), (48.6, 66.0), (47.4, 66.0)]), -2, 0))   # (the part low on the back only)
-        plait(c, [(33.4, 58.4), (31.8, 64.0), (31.0, 70.0), (31.2, 76.0)], 2.6, z=29.0, seed=264)   # (the wearer's left over the front of the
-        # shoulder: its start beside the neck)
-        if not back: plait(c, [(62.6, 58.4), (64.2, 64.0), (65.0, 70.0), (64.8, 76.0)], 2.6, z=29.0, seed=265)
+                 extra=np.where(c.poly([(BR_PART - 0.6, 44.0), (BR_PART + 0.6, 44.0), (BR_PART + 0.6, 66.0), (BR_PART - 0.6, 66.0)]), -2, 0))
+        plait(c, BR_N_L, 2.6, z=52.4, seed=264)   # (the wearer's left, over the shoulder: visible in every clip)
+        if not back: plait(c, mx(BR_N_L), 2.6, z=52.4, seed=265)
         else:
             bp = [(60.4, 59.6), (57.2, 65), (55.0, 70), (54.0, 76), (53.4, 82), (53.0, 87)] if F.body == 'f' else \
                  [(60.4, 59.6), (57.6, 65), (56.0, 70), (54.8, 76), (53.6, 82), (53.0, 87)]   # (in to the spine and down it, hers a px in)

@@ -255,11 +255,12 @@ Owner: "the low hawk goes the wrong way from the sideways view".
 - Faded or shaved hair is short dark hair, never bare skin.
 - Hair, hats and hair accessories move with the head on the same frame.
 - **Per-clip shape (owner ruling, P1f b3 r2).** A raised arm pushes the hair on its side back, so a length may hang
-  differently per clip, never within one. Pigtails and braids hang BOTH in front of the shoulders where nothing is raised on
-  the wearer's right (the moves, the axe, the pick, the hoe); in the right-hand tool clips (the can, the rod, the club) the
-  right one hangs behind the shoulder and its root still shows front on (the pigtail's tie, the braid's tied start). The
-  change falls on a clip's first frame, where the whole pose changes; within a clip the hair is one block (drift 0 px). Every
-  shape keeps the style's one length and its sides in every facing (PIPELINE 10.6b: `hairs2.VARIANT`).
+  differently per clip, never within one. Pigtails and braids hang BOTH in front of the shoulders wherever the tools leave
+  room; only in the clips and facings where a right-hand tool raised on that side needs it (measured, b3 r3: never the can
+  hanging low) does the right one hang behind the shoulder, and its root still shows front on (the pigtail's tied knob, a
+  lit bump of 2-3 px at 1x; the braid's tied start). The change falls on a clip's first frame, where the whole pose
+  changes; within a clip the hair is one block (drift 0 px). Every shape keeps the style's one length and its sides in every
+  facing (PIPELINE 10.6b: `hairs2.VARIANT`).
 
 ## 8. Animation: redesigned (owner, Dec 5: "redo animations, use Sun Haven animations and tools as references as well")
 

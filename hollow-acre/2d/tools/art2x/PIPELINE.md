@@ -913,15 +913,20 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   hair is on top in. Every frame of every v2 clip pastes it on its head's whole-pixel offset, and cuts it only where the
   frame has a part of a higher depth in front (a hand at the face, the near arm); the tool is its own layer, so the hair
   under it is kept. A forehead shadow stays only on the head.
-- **Per-clip shapes** (b3 r2, the owner's ruling; STANDARD 7's note). A raised arm pushes the hair on its side back, so a
-  style may hang a length differently per clip, never within one. `hairs2.VARIANT[style](clip)` gives a clip its shape's key
-  (pigtails and braids: `right_back`, 'back' in the can, rod and strike clips, 'front' in every other); a style function
-  asks `hairs2.clip_of(F)` which clip it draws for (hair2v sets `F.hclip`: a sprite is drawn on the head of the first
-  frame with its pitch, which may be another clip's). hair2v keys its sprites on the facing, pitch, lag AND that key, and
-  `layer`, `meet`, `figure` and `fit` pass the clip. The engine needs nothing: it loads one layer sheet per group already,
-  and the move group's clips all take one shape. Checks: `hair-drift-per-clip` (every frame of every drawn clip, the can,
-  pick and strike too, against its clip's first: 0 px) and `hair-clip-shape` (the moves' and the right-hand clips' sprites
-  differ front on, so the key reaches the drawing; it lists which clip takes which shape).
+- **Per-clip shapes** (b3 r2, the owner's ruling; STANDARD 7's note; b3 r3: per clip AND facing). A raised arm pushes the
+  hair on its side back, so a style may hang a length differently per clip, never within one. `hairs2.VARIANT[style](clip,
+  facing)` gives a clip's facing its shape's key. Pigtails and braids (`right_back`) hang both lengths in front everywhere
+  except where the tool check needs the room (`BACK_AT`, measured with both in front: the pigtails' rod S and N and strike
+  S, N and E; the braids' can S, rod N and strike S and N), where the right one hangs behind the shoulder, its root still
+  showing (b3 r2 critic: the can hanging low gave the swap no reason; the pigtails pass the can in every facing, so it keeps
+  both in front). `CLUB_AT` (the braids' strike S, key 'back_club'): there the club's handle crosses the jaw's corner
+  where the braid's tied start shows in the can's clip, and moved in clear of it the start sat on the cheek, so the root
+  there is the off-centre part alone. A style function asks `hairs2.clip_of(F)` which clip it draws for (hair2v sets
+  `F.hclip`: a sprite is drawn on the head of the first frame with its pitch, which may be another clip's). hair2v keys its
+  sprites on the facing, pitch, lag AND that key, and `layer`, `meet`, `figure` and `fit` pass the clip. The engine needs
+  nothing: it loads one layer sheet per group, frame for frame and facing for facing. Checks: `hair-drift-per-clip` (every
+  frame of every drawn clip, the can, pick and strike too, against its clip's first: 0 px) and `hair-clip-shape` (the two
+  shapes differ front on, so the key reaches the drawing; it lists which clip and facing takes which shape).
 - **Segments** (b3 r2: one bubble chain stamped on the ponytail, the pigtails and the ringlets read alike). A length is drawn
   along a hand-placed path in the head's space (`path_field`: per px the distance along and across it on the screen;
   `ribbon`: a width profile along it): the pigtails' `bunch` (lengthwise locks fanning from the tie, swelling and flaring
@@ -957,6 +962,12 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   drawn cases. From batch 2 on (`STACK_FROM`), facing N or S a tool head and a crown feature 20 px wide or narrower
   (`STACK_W`: an afro's dome or a lob's curtain is a mass, not a column) whose middles lie within 2 px of one column,
   touching, also fail (`stack`: they read as one shape); the locked batch-1 styles are reported, not changed.
+  `haft-line` (b3 r3, from STACK_FROM on): facing N, a tool raised over the crown (its head showing above the hair) and a
+  narrow length hanging under the head (a tail or braid, 14 px wide or less) whose middle lies within `HAFT_TOL` (3) px of
+  the tool's column (its haft where it goes behind the hair, or its head) fail: the head, the tie and the tail stack on one
+  line and the tail reads as the handle (the b3 r2 critic, the ponytail's N wind-ups; LESSONS b1 r3). The stack check
+  missed it because a tie and a tail lie inside the head's outline or under the chin, so they are no crown feature;
+  `haft-line-can-fail` draws a tail on the column (fails), 8 px off it (passes) and the tool held low (nothing).
   `BELOW_CHIN`: under the chin row (the bald head's lowest; a lob's curtains, wavy's ends, a mullet's tail, and batch 3's
   long hair, tails and braids, which swing and trail a frame) a 1 px near miss passes only when it is 5 px long or less, in
   one frame (the same near miss in the frame before or after it fails both), and not in a held key pose (`held`: the
@@ -993,7 +1004,7 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   passes the club raised beside the face at the strike's wind-up only about 2 px from the club's tip (strike S0-S2, both
   bodies; judge/pl2_p1f_hair_b3r2/spot_spacebuns_club.png), so it reads tight: open the gap there.
   Batch 3, round 1 (5/10, judge/pl2_p1f_hair_b3; commit 6e14ea8a): long (6) and space buns (6.5) LOCKED (locked/hair_b3).
-  Round 2 (judge/pl2_p1f_hair_b3r2, waiting for the verdict) took the critic's points for the other six:
+  Round 2 (5.5, judge/pl2_p1f_hair_b3r2; commit 5e32d3e4) took the critic's points for the other six:
   1. Pigtails and braids (blocking): the per-clip shapes above. Both lengths in front of the shoulders in the moves, the
      axe, the pick and the hoe (their checks pass); in the can, rod and strike clips the right one behind the shoulder (front
      on its root still shows: the pigtail's knob and tie, the braid's tied start under the ear; from behind it crosses the
@@ -1023,6 +1034,20 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
      was the area in the dark steps, the ramp is unchanged. The two spots the critic asked about: the ponytail's tip at the
      club wind-up W/E now crosses the club; the left space bun beside the raised club facing S passes the tool check (2 px
      clear, see the tools sheet).
+  Round 2's verdict: ponytail (6.5), pigtails (6), bun (6) and half up (6) LOCKED, 24 of 26. Their lock polish (b3 r3, tests
+  only): the ponytail from behind sets its tie and tail on the wearer's left, off the raised tools' column (the new haft-line
+  check, which round 2's ponytail failed in 8 frames); the pigtails' knobs a px higher and in, each a lit bump of 2-3 px at 1x,
+  3 px off the club's tip at the strike's wind-up front on; the half up from behind gathers its top to the knot (one smooth
+  mass, its lower edge rising to the knot, thin strokes curving in to it, no bands across); the swaps only where measured
+  (`BACK_AT`). Round 3, the last (judge/pl2_p1f_hair_b3r3, waiting for the verdict), for long curls (5.5) and braids (5.5):
+  1. Long curls, blocking (from behind a pale slab lit to the top step over a level seam, read as a hat): three darker curl
+     clumps under one thin crescent, the middle one over the two, the ringlets starting inside the crown under them; the
+     outline stays low (the raised heads show 12+ rows). On blonde the ringlets' creases one step, not two, and the twists a
+     touch lighter: the deep step from 34% of their px to 17% (it read olive beside the lit twists).
+  2. Braids, blocking (from behind thin edges, and under the raised heads a plain dome with a part): both plaits drawn over
+     the back of the head and the top of the shoulders, so they read from behind in every clip; the part 5 px off the
+     middle on the wearer's right (`BR_PART`, front on mirrored); the tied start in the can's clip front on a lit plait stub
+     with its tie and tuft under the ear (2-3 px at 1x); at the strike front on only the part (`CLUB_AT`).
   Where the tools crowd the long styles (found in round 1; check every move with the full tool check, both bodies, as
   they differ by a pixel): front on the chest between the hands (x 50-62 in the head's space, y 66-84) is crossed by the
   axe, pick and hoe heads at their wind-ups and the rod's cast, so a length hangs either over the front of the shoulder

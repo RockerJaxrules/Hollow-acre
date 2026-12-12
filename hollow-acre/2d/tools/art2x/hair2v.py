@@ -62,7 +62,7 @@ def sprite(style, body, F0, lag=(0, 0), clip='idle'):
     off the head, so its edge and its shadow on the forehead are right): {rgba, z, kind, off}. clip: the clip it is pasted on (F0
     may be another clip's frame with the same pitch); a style with per-clip shapes (hairs2.VARIANT) draws that clip's, and the
     key keeps one sprite per shape"""
-    lag = (int(lag[0]), int(lag[1])); var = hairs2.variant(style, clip); key = (style, body, F0.fac, F0.pitch, lag, var)
+    lag = (int(lag[0]), int(lag[1])); var = hairs2.variant(style, clip, F0.fac); key = (style, body, F0.fac, F0.pitch, lag, var)
     if key in _SPR: return _SPR[key]
     F = S.build(body, F0.fac, F0.frame, 'base_' + body, None); F.lag = (lag[0], lag[1], 0); F.hclip = clip
     head = [p for p in F.parts if p.name in KIND]
@@ -240,10 +240,14 @@ def clip_shape(style, body):
     """a style with per-clip shapes (hairs2.VARIANT): the px where its idle-pitch sprite front on for the moves and for a right-hand
     tool clip differ (0 would mean the clip's key never reached the drawing), and which clips take which shape"""
     ref = pitch_ref(body)[('S', 0.0)]
-    a = sprite(style, body, ref, (0, 0), 'idle')['rgba'][..., 3] > 0; b = sprite(style, body, ref, (0, 0), 'rod')['rgba'][..., 3] > 0
+    back = [c for c in pl2x.DRAWN if hairs2.variant(style, c, 'S') != hairs2.variant(style, 'idle', 'S')]
+    if not back: return 0, 'one shape'
+    a = sprite(style, body, ref, (0, 0), 'idle')['rgba'][..., 3] > 0; b = sprite(style, body, ref, (0, 0), back[0])['rgba'][..., 3] > 0
     keys = {}
-    for c in pl2x.DRAWN: keys.setdefault(hairs2.variant(style, c), []).append(c)
-    return int((a != b).sum()), '; '.join(f'{k}: {", ".join(v)}' for k, v in keys.items())
+    for c in pl2x.DRAWN:
+        for f in FACINGS: keys.setdefault(hairs2.variant(style, c, f), []).append(c + ' ' + f)
+    main = max(keys, key=lambda k: len(keys[k]))
+    return int((a != b).sum()), '; '.join(f'{k}: {", ".join(v)}' for k, v in keys.items() if k != main) + f'; {main}: every other clip and facing'
 
 TOOL_CLIPS = ('axe', 'pick', 'hoe', 'can', 'rod', 'strike')
 _TF = {}
@@ -590,6 +594,41 @@ def stacks(fac, thead, hm, head):
         if abs(hx - fx) <= STACK_TOL: out.append(int(comp.sum()))
     return out
 
+HAFT_TOL = 3   # px: a narrow length hanging under the head this near a raised tool's column reads as its handle
+def haft_line(fac, thead, tool, hm, head):
+    """facing N, a tool raised over the crown (its head showing above the hair) and a narrow length of hair hanging under the head
+    (a tail, a braid: 14 px wide or less, 5+ rows) whose middle lies within HAFT_TOL px of the tool's column (its haft where it goes
+    behind the hair, or its head): the head, the tie and the tail stack on one line and the tail reads as the tool's handle running
+    on under the head (b3 r2 critic, the ponytail's N wind-ups; LESSONS b1 r3). The stack check missed it: the tie and the tail lie
+    inside the head's outline or under the chin, so they are no crown feature. -> [px of each such length]"""
+    from scipy import ndimage as ndi
+    if fac != 'N' or not thead.any() or not hm.any() or not head.any(): return []
+    vis = thead & ~hm; hr = np.nonzero(hm.any(1))[0]
+    if vis.sum() < 4 or np.nonzero(vis)[0].mean() > hr.min() + 4: return []   # (the head raised over the crown, not held low)
+    cols = [np.nonzero(vis)[1].mean()]
+    haft = tool & ~thead; hy = np.nonzero(haft.any(1))[0]
+    if len(hy):
+        band = haft & (np.arange(H)[:, None] >= hy.max() - 6); cols.append(np.nonzero(band)[1].mean())   # (its lowest rows: where it goes behind)
+    chin = np.nonzero(head.any(1))[0].max()
+    low = hm & (np.arange(H)[:, None] > chin); lab, k = ndi.label(low, structure=np.ones((3, 3), bool)); out = []
+    for j in range(1, k + 1):
+        comp = lab == j; ys, xs = np.nonzero(comp)
+        if xs.max() - xs.min() + 1 > 14 or ys.max() - ys.min() + 1 < 5: continue
+        if min(abs(xs.mean() - cx) for cx in cols) <= HAFT_TOL: out.append(int(comp.sum()))
+    return out
+
+def haft_line_selftest():
+    """a tool head raised over a dome (facing N) and a 6 px tail hanging under the head: on the tool's column it stacks (fails); 8 px
+    off it, it passes; held low (the head under the hair's top), nothing"""
+    head = np.zeros((H, W), bool); head[36:70, 32:64] = True
+    tool = np.zeros((H, W), bool); tool[14:34, 40:52] = True; tool[34:60, 45:47] = True; th = tool.copy(); th[34:60] = False
+    def case(x0, raise_=True):
+        hm = head.copy(); hm[33:36, 34:62] = True; hm[70:90, x0:x0 + 6] = True
+        t, h_ = (tool, th) if raise_ else (np.roll(tool, 60, 0), np.roll(th, 60, 0))
+        return 'stack' if haft_line('N', h_, t, hm, head) else 'ok'
+    got = [case(43), case(53), case(43, False)]
+    return got == ['stack', 'ok', 'ok'], ', '.join(got)
+
 def meet(style, body, clips=TOOL_CLIPS, stack=None):
     """the tool and the hair standing past the bald head's outline (a crest, spikes, volume), as the game stacks them, in every
     frame of the tool clips, all facings: where they overlap it must be a crossing (the part behind showing on two opposite sides
@@ -607,6 +646,7 @@ def meet(style, body, clips=TOOL_CLIPS, stack=None):
             got += meet_frame('N', t['tool_back'], t['player'], t['head'], hm, detail=True)
         if stack if stack is not None else style in STACK_FROM:
             got += [(px, 'stack', None, False, 0) for px in stacks(fac, t['thead'], hm, t['head'])]
+            got += [(px, 'haftline', None, False, 0) for px in haft_line(fac, t['thead'], t['tool'], hm, t['head'])]
         det[(c, fac, i)] = got
     det, MEET_CLEARED[(style, body)] = below_chin(det)
     det, MEET_NUBS[(style, body)] = held_nubs(det)
@@ -750,8 +790,8 @@ def main(styles, judge=None):
                     lines.append(f'{"PASS" if wa == 0 else "FAIL"} hair-drift-per-clip {st} {body}: {wa} px over every frame of every clip ({", ".join(pl2x.DRAWN)}), '
                                  f'all facings, against its clip\'s first' + (f' ({", ".join(bada[:4])})' if bada else ''))
                     n, groups = clip_shape(st, body)
-                    lines.append(f'{"PASS" if n > 0 else "FAIL"} hair-clip-shape {st} {body}: one shape per clip ({groups}); the right-hand clips\' differs '
-                                 f'from the moves\' by {n} px front on (want 1+: the key reaches the drawing)')
+                    lines.append(f'{"PASS" if n > 0 else "FAIL"} hair-clip-shape {st} {body}: one shape per clip and facing ({groups}); the two shapes '
+                                 f'differ by {n} px front on (want 1+: the key reaches the drawing)')
                 nm, bm = meet(st, body)
                 lines.append(f'{"PASS" if not bm else "FAIL"} tool-meets-hair {st} {body}: ' + (f'{len(bm)} of {nm} tool frames with a kiss ({", ".join(bm[:4])})' if bm else
                              f'{nm} tool frames ({", ".join(TOOL_CLIPS)}), all facings: where a tool meets a crown feature (hair {FEATURE + 1}+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap')
@@ -759,12 +799,15 @@ def main(styles, judge=None):
                                 + ', '.join(f'{c} {fac}{i} {L} px held {"yes" if hd else "no"}' for c, fac, i, L, hd in MEET_CLEARED[(st, body)]) if MEET_CLEARED.get((st, body)) else '')
                              + (f'; reported, not failed: a tool head peeking under {HEAD_ROWS} rows (or a third of itself) over the hair in a transitional frame: '
                                 + ', '.join(f'{c} {fac}{i} {r} rows' for c, fac, i, r in MEET_NUBS[(st, body)]) if MEET_NUBS.get((st, body)) else '')
-                             + (f'; stacking (STACK_W {STACK_W} px) checked' if st in STACK_FROM else ''))
+                             + (f'; stacking (STACK_W {STACK_W} px) and haft lines (a length under the head within {HAFT_TOL} px of a raised tool\'s column facing N) checked' if st in STACK_FROM else ''))
         if judge:
             ok, info = meet_selftest()
             lines.append(f'{"PASS" if ok else "FAIL"} tool-meets-hair-can-fail: drawn cases read {info} (want kiss, cross, behind, kiss)')
             ok, info = crossing_selftest()
             lines.append(f'{"PASS" if ok else "FAIL"} crossing-can-fail: drawn cases read {info} (want kiss, cross, ok, miss, sliver, ok, stack, ok, nub, ok, ok, nub, reported)')
+            ok, info = haft_line_selftest()
+            lines.append(f'{"PASS" if ok else "FAIL"} haft-line-can-fail: a tail under the head on a raised tool\'s column, 8 px off it, the tool held low: '
+                         f'{info} (want stack, ok, ok)')
             ok, info = below_chin_selftest()
             lines.append(f'{"PASS" if ok else "FAIL"} below-chin-can-fail: a lock under the chin, a tool 1 px off it: {info} (want one frame pass, '
                          f'two frames running fail, a held pose fail, 0 px contact in one frame fail)')
