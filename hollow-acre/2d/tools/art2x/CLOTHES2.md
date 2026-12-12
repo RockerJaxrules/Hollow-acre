@@ -458,6 +458,18 @@ nothing there.
   low-cut) measure 0.005-0.037 from the skin, far under 0.08: by moonlight a white top on pale skin is the skin's own value.
   The value gap can't be met for those dyes. The coordinator should rule on what "never reads as unclothed" means there (the
   outline and the folds part them; or a dye floor, a darker pale for the maker's whites).
+- **Their first checks** (judge/pl2_p1g_tops_r1/check.txt, local: 46 PASS; the code is in the working copy of clothes2.py, NOT
+  committed, since these fail):
+  - night: the DEFAULT LOOK's own colours fail from behind. The red shirt `#b8402c` is 0.004-0.059 from the skin (f axe N2
+    0.004), the blue trousers `#3a4e7a` 0.026. Fully clothed, only the shaded neck and hands show from behind, so the skin's
+    median drops to the cloth's. A ruling is needed: the default look's colours (custom.js LOOK_BASE) vs the night rule, or
+    the rule's minimum skin area before the median counts.
+  - tool-depth, shirt f: 2 px (a tool frame where the shirt's cuff or collar sits past where the shared tool sheets stack it).
+    Find the frame (`tool_checks('shirt', 'f')`) and let that part yield to the tool, grown 1 px, as the boots now do.
+  - night-pale, shirt: the same as every installed top (above).
+- **Shoes round 3 left** (judge/pl2_p1g_shoes_r3: 81 PASS, 6 FAIL): the welly sheen's streak is cut to one lone pixel in some
+  frames (speckle; drop sheen pieces under 2 px in `shoe_dress2`). boot-gap keeps a few 3-6 px lines on held frames (the axe
+  and pick hits side on, the hurt, the mini skirt's sit S) where a hem lands two rows over the boot's top.
 - Next: the lean folder judge/pl2_p1g_tops_r1/ for the shirt and trousers. `report(gids=['shirt', 'trousers'], hats=[])`,
   then `sheets(judge=..., pieces=['shirt', 'trousers'])` (its default folder is s1's), strip_1x, the scarf motion strip
   (`motion_strip` over walk, run and the axe hit), and the night-pale line. Then the other ten tops, one GARMENTS entry each,
