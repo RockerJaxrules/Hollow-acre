@@ -957,17 +957,22 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   corner, not a gap. A tool head showing on both sides of a narrow crown feature crosses it (no column), and a piece of a
   tool 3 px or smaller showing on its own against the hair is a `sliver` (it reads as a speck on the hair: hide the tool there
   or show 6+ px of it). Facing N a tool's head behind the hair is wholly hidden, or shows 6 rows and a third of its own
-  height (`HEAD_ROWS`); less is a `sliver` whatever its width, 3 rows or fewer always (a 7x3 nub of the axe head over the
-  afro's dome read as a hair clip; 7 rows of a 20-row axe head read as the axe). Thin parts (a head 6 rows tall or less,
-  the hoe's blade seen edge on) keep the rules above (2 px clear, crossing, or hidden). `crossing-can-fail` draws the
-  cases: a thick haft along a lock (kiss), a rod across it at 45 degrees
-  (cross), a slanted edge 3 px from a crossing (its corner) and 14 px from one (a near miss), a tool tip 3 px over a dome
-  (sliver), a head on a knot's top (stack) and across it (no stack), and an axe head behind a dome showing 4 of its 20 rows
-  (sliver), 7 rows (passes) and none (passes). On N every raised tool's head and haft cross the crown's
+  height (`HEAD_ROWS`); less is a `nub` whatever its width, 3 rows or fewer always (a 7x3 nub of the axe head over the
+  afro's dome read as a hair clip; 7 rows of a 20-row axe head read as the axe). A nub fails in a held frame (`held`, as
+  for BELOW_CHIN: the wind-up key pose, the hit, 140 ms or more); in a transitional frame it is on screen for one short
+  frame, so check.txt reports it and it passes. Thin parts (a head 6 rows tall or less, the hoe's blade seen edge on) keep
+  the rules above (2 px clear, crossing, or hidden). `crossing-can-fail` draws the cases: a thick haft along a lock (kiss),
+  a rod across it at 45 degrees (cross), a slanted edge 3 px from a crossing (its corner) and 14 px from one (a near
+  miss), a tool tip 3 px over a dome (sliver), a head on a knot's top (stack) and across it (no stack), an axe head behind
+  a dome showing 4 of its 20 rows (nub), 7 rows (passes) and none (passes), and the 4-row nub in the axe's held wind-up
+  (fails) and in the frame after it (reported). On N every raised tool's head and haft cross the crown's
   middle line, so a tall crown feature there (a knot) goes off-centre on the wearer's side, the same side in every facing.
-  b1 polish, queued (one pass after the beards; the batch-1 styles are locked, so these are reported, not yet changed): the
-  mohawk stacks at axe N1-N3, hoe N2-N3 and pick S2/S3/N3, and shows 1 px slivers of the pick (N1) and hoe (N2, N3); shaggy
-  shows a 3 px sliver of the hoe at N1 (male); short stacks at axe S2/S3.
+  b1/b2 polish, queued (one pass after the beards; the batch-1 and batch-2 styles are locked, so these are reported, not
+  yet changed): the mohawk stacks at axe N1-N3, hoe N2-N3 and pick S2/S3/N3, and shows 1 px slivers of the pick (N1) and
+  hoe (N2, N3); shaggy shows a 3 px sliver of the hoe at N1 (male); short stacks at axe S2/S3. No held frame of a locked
+  style shows a nub. Low priority, the transitional nubs (a 2-5 row peek of the axe head over the hair facing N, the
+  frame before or after the wind-up's key pose): crop, swoop, lob, wavy and shaggy at axe N1; curly and the mohawk at
+  axe N3.
   Per batch (`python3 hair2v.py b1 iou DIR`): `hair-silhouettes`, every pair of styles' 1x hair silhouettes
   in every facing and body, IoU at most 0.85, and tighter where a group read alike one way (`IOU_TIGHT`: crop, swept and
   side part facing S, 0.75; curly and afro, bob and lob, wavy and lob, wavy and bob, the same), with the greyscale sheet. The judge sheet per style: both

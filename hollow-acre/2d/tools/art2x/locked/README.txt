@@ -26,3 +26,10 @@ hair_b1/             P1f hair batch 1 round 2, the six styles that LOCKED (buzz,
                      to round 4 and LOCKED there (6/10) with its polish (the back square at both corners, the black top a step lighter,
                      the blonde's dark steps a warm brown, long band strokes): hair_b1_crop_r4_* (idle, the axe's wind-up and hit),
                      the r4 brief and check (check_r4.txt). All ten batch-1 styles are locked
+
+hair_b2/             P1f hair batch 2, all eight styles LOCKED: swoop, wavy, lob and mullet at round 1 (5.5); top knot, curly and bob
+                     at round 2 (6.0); the afro at round 4 (6) with its lock polish (side on rounded over the brow and its back in,
+                     the back's hem scalloped down to curly's nape height, front on an even scalloped round, one crescent at 1x).
+                     The final sheets: idle S W N E and the axe's wind-up and hit, both bodies, at 1.5x the art (later polish of
+                     lob, wavy, mullet and the top knot included); the afro over curly at the game's 1x (shown at 2x); batches 1
+                     and 2's 1x silhouettes; the r1, r2 and afro r4 briefs and checks, and the afro's check at the lock

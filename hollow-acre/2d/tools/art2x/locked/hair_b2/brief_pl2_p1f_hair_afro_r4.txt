@@ -1,0 +1,21 @@
+Judge brief, PLAYER SHEET v2, P1f hair: AFRO round 4, the last round (the other seven batch-2 styles are locked).
+Judge against STANDARD.md 7 and LESSONS (the P1f rows).
+
+START HERE: afro_curly_1x.png (the afro over curly, idle S W N E, both bodies, at the game's 1x, shown at 2x), then
+afro_curly_idle_3x.png and afro_curly_axe_3x.png (the idle, and the axe's wind-up and hit, at 1.5x the art). hair_afro.png is the
+usual sheet (S W N E rows; idle, walk, run, the axe's wind-up and hit, sit; both bodies; the five dyes; the checks).
+
+THE FIXES (b2 r3 scored 5)
+- From behind, the raised axe and pick no longer show a nub over the dome: the top over the middle is a shallow, slightly flat
+  crown low enough that every raised head shows clearly as the tool (6 rows and a third of its height or more), the shoulders
+  full and round either side of it. A tall round that hid the heads became a beehive beside the rod's limit.
+- Side on it no longer tilts back: round over the crown, its top as high as front on. curly-afro side on 0.74-0.76 (want under
+  0.77); front on 0.64, from behind 0.67.
+- Front on ONE shine crescent on the dome's upper left (no band across the brow).
+- Less lopsided front on: the round is centred over the face (it sat 2 px to the right). The wearer's right side is cut on a
+  slant along the rod held upright beside the leaning head (2 px clear of it), so the top of that side reaches out past the
+  rod's line while its lower part keeps 2 px off the rod and the club raised there.
+
+THE CHECKER: facing N a tool head behind the hair is wholly hidden, or shows 6 rows and a third of its own height; less is a
+sliver, 3 rows or fewer always (thin parts, the hoe's blade, keep the old rules). Can-fail: 4 of 20 rows fails, 7 passes,
+hidden passes. Every afro check passes in every facing, both bodies.

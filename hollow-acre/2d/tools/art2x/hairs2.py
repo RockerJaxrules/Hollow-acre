@@ -724,21 +724,21 @@ def curl_put(c, spec, face, under_y=58.0, seed=1):
     # 2 px wide, so it reads at 1x)
     return out, mass
 
-def big_curls(c, spec, face, base=None, seed=1):
+def big_curls(c, spec, face, base=None, seed=1, clip=None, cap=BIG_CAP, under_mass=-1):
     """b2 r2 curls (the r1 critique: mottled noise under a soft broken light): a few BIG round clumps, listed back to front, each its
     own volume, lit on its top and a step darker on its underside (the lower rim), creased where it lies on the one behind; under them
     the mass they make, holes and slits closed, a step darker (the shadow between curls). -> (clumps, the mass)"""
-    lk = [c.ell(x, y, rx, ry) & ~face for x, y, rx, ry in spec]; lk = [q for q in lk if q.sum() >= 8]
+    lk = [c.ell(x, y, rx, ry) & ~face & (clip if clip is not None else True) for x, y, rx, ry in spec]; lk = [q for q in lk if q.sum() >= 8]
     u = HX.union(lk) | (base if base is not None else np.zeros((H, W), bool))
     mass = ndi.binary_fill_holes(u | ndi.binary_closing(u, structure=np.ones((3, 3), bool))) & ~face
-    put(c, [mass], z=51.03, R=4.0, wd=0.5, under=None, crease=0, bias=0.0, lb=0.0, extra=np.full((H, W), -1), cap=BIG_CAP)   # (over the
+    put(c, [mass], z=51.03, R=4.0, wd=0.5, under=None, crease=0, bias=0.0, lb=0.0, extra=np.full((H, W), under_mass), cap=BIG_CAP)   # (over the
     # ear's 51: at 51.0 the paste's depth cut gave it to the ear)
     under = np.zeros((H, W), int)
     for (x, y, rx, ry), q in zip(spec, lk):
         cx, cy = c.hp(x, y); rr = np.hypot((PX - cx) / rx, (PY - cy) / ry)
         under = np.where(q & (rr > 0.62) & (PY > cy + 0.25 * ry), -1, under)   # (its underside: the lower rim a step down)
     out = put(c, lk, z=51.06, R=3.6, wd=0.9, under=None, crease=-2, crease2=True, cmask=np.ones((H, W), bool), extra=under, seed=seed, lb=0.08,
-              cap=BIG_CAP)
+              cap=cap)
     return out, mass
 
 def curly(F):
@@ -771,37 +771,48 @@ def scallops(c, cx, cy, rx, ry, n, r, a0=0, a1=360):
 
 def afro(F):
     c = HC(F)
+    clip = None
     if c.fac in ('S', 'N'):
         cx, cy, rx, ry = 50.6, 42.2, 21.0, 16.2   # (front on as big as it is side on, well past curly's outline at the sides (b2 r2 critic: it
         # read as curly front on); its top a shallow crown over the middle, low enough that a raised axe or pick head behind it shows 6
         # rows and a third of its height, never a nub over the dome (b2 r3 critic): a wide round, its shoulders full)
         face = hole_front(c, [(30.4, 64), (31.6, 58.0), (32.6, 52.0), (34.6, 47.6), (38.0, 45.0), (42.0, 44.2), (48, 43.8), (54.0, 44.2), (58.0, 45.0),
-                              (61.4, 47.6), (63.4, 52.0), (64.4, 58.0), (65.6, 64)]) if c.fac == 'S' else c.below(64.0)
+                              (61.4, 47.6), (63.4, 52.0), (64.4, 58.0), (65.6, 64)]) if c.fac == 'S' else c.below(71.0)
         spec = [(50.2, 31.0, 8.6, 5.0), (37.0, 35.0, 7.4, 6.0), (63.6, 35.0, 7.4, 6.0), (31.6, 46.0, 5.4, 6.6), (68.4, 45.6, 5.8, 6.8),
                 (43.0, 40.6, 7.4, 5.6), (57.4, 40.6, 7.4, 5.6)]
-        spec += [(37.4, 55.4, 6.8, 6.2), (49.8, 53.4, 7.6, 6.4), (62.0, 55.4, 6.8, 6.2)] if c.fac == 'N' else []
+        spec += [(37.4, 55.4, 6.8, 6.2), (49.8, 53.4, 7.6, 6.4), (62.0, 55.4, 6.8, 6.2),
+                 (40.0, 63.4, 5.8, 5.4), (49.6, 64.4, 6.2, 5.2), (59.2, 63.4, 5.8, 5.4)] if c.fac == 'N' else []   # (from behind the hem down
+        # to curly's nape height in a row of scallops: a level dark band at the nape read as a cap; b2 r4 critic)
         if c.fac == 'S':   # (front on centred over the face (2 px left of the back's round: r3 sat to the right, lopsided); its left side
             # cut on a slant 2 px clear of the rod held upright beside the head as it leans toward it (the rod's power, 2-3 px left), the
             # top of that side reaching out past the rod's line, its lower part 2 px in from the club held there at the strike's wind-up)
             cx -= 2.0; spec = [(x - 2.0, y, a, b) for x, y, a, b in spec]
             face = face | c.poly([(0, 30), (21.0, 30), (24.4, 40), (28.4, 44.0), (29.2, 60), (0, 60)])
         else:
-            face = face | c.poly([(96, 28), (72.0, 28), (69.6, 36), (69.6, 64), (96, 64)])   # (and its right edge 2 px clear of the rod held
+            face = face | c.poly([(96, 28), (72.0, 28), (69.6, 36), (69.6, 70), (96, 70)])   # (and its right edge 2 px clear of the rod held
             # upright there: the rod is on the wearer's right, the same side as front on)
-    else:   # (side on round over the crown, as high as front on: it tilted back and sat low, a bouffant)
-        cx, cy, rx, ry = 52.6, 41.4, 17.8, 16.6
+    else:   # (side on round over the crown and the brow, centred over the skull: it tilted back and sat low, a bouffant (r3), then
+        # sat swept back with 10 px clear before the raised axe (r4))
+        cx, cy, rx, ry = 50.6, 41.4, 17.8, 16.6
         face = hole_side(c, [(36.4, 44.6), (39.0, 44.0), (41.8, 44.8), (44.4, 46.6), (45.8, 50.0), (47.6, 54.0), (50.6, 57.6), (54.0, 60.4), (57.0, 62.4),
                              (59.0, 64.6), (60.0, 128)])
-        face = face | c.poly([(0, 30), (36.0, 30), (37.4, 36), (37.4, 44.6), (0, 44.6)])   # (the brow's front a px back: 2 px clear of the
-        # raised axe's and pick's heads in the wind-up's last frame)
-        spec = [(51.6, 30.0, 8.4, 5.6), (62.6, 33.6, 7.0, 6.4), (41.8, 34.4, 6.4, 5.8), (68.0, 44.6, 5.2, 7.0), (54.4, 40.6, 7.6, 6.2),
-                (63.0, 53.6, 6.6, 5.8), (51.0, 51.6, 5.8, 5.0), (43.6, 42.6, 5.0, 4.8)]
+        spec = [(49.6, 30.0, 8.4, 5.6), (60.6, 33.6, 7.0, 6.4), (39.8, 34.4, 6.4, 5.8), (66.0, 44.6, 5.2, 7.0), (52.4, 40.6, 7.6, 6.2),
+                (61.0, 53.6, 6.6, 5.8), (49.0, 51.6, 5.8, 5.0), (41.6, 42.6, 5.0, 4.8)]
+        face = face | c.poly([(0, 30), (36.0, 30), (37.4, 36), (37.4, 44.6), (0, 44.6)])   # (the brow's front where it was: the raised
+        # axe's and pick's heads in the wind-up's last frame and the rod held up before the face pass 2 px in front of it)
     big = c.ell(cx, cy, rx, ry)
-    edge = HX.union(scallops(c, cx, cy, rx - 0.6, ry - 0.6, 13, 2.6, -30 if c.fac == 'N' else 0, 210 if c.fac == 'N' else 360)) | big   # (the
-    # edge a ring of small even scallops on a smooth round; from behind the top left smooth: a raised tool's corner peeked through a notch)
-    lk, mass = big_curls(c, spec, face, base=edge & ~face, seed=131)
-    shine_one(c, lk + [mass], arc(c, cx - 2.0, cy - 2.0, ry - 6.0, 4.0, -158, -108))   # (one crescent on the dome's upper left: a long band
-    # across the brow read as a pompadour)
+    if c.fac == 'S':   # (front on the outline a smooth round ringed with small even scallops, the clumps inside it: they poked out
+        # unevenly, lumpy, curly's outline, with a dip at the top's middle; b2 r4 critic)
+        edge = HX.union(scallops(c, cx, cy, rx - 0.5, ry - 0.5, 16, 2.3)) | big; clip = edge
+    else:
+        edge = HX.union(scallops(c, cx, cy, rx - 0.6, ry - 0.6, 13 if c.fac == 'N' else 8, 2.6, -30 if c.fac == 'N' else -105,
+                                 210 if c.fac == 'N' else 105)) | big   # (the edge a ring of small even scallops on a smooth round;
+        # from behind the top left smooth: a raised tool's corner peeked through a notch; side on the front over the brow smooth, 2 px
+        # clear of the raised axe, pick and rod: a scallop there came 1 px off them)
+    lk, mass = big_curls(c, spec, face, base=edge & ~face, seed=131, clip=clip, cap=BIG_CAP - 1, under_mass=0)   # (the curls' own light a step lower:
+    # at 1x two or three lit curl tops read as shines; b2 r4 critic)
+    shine_one(c, lk + [mass], arc(c, cx - 1.6, cy - 0.6, ry - 4.0, 5.0, -162, -100))   # (ONE bold crescent on the dome's upper left, reading at
+    # 1x: a long band across the brow read as a pompadour)
     done(F, c)
 
 def waves(c, m, y0=48.0, period=7.0, amp=2.4, k=6.0, phase=0.0):

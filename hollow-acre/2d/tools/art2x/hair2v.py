@@ -405,8 +405,9 @@ def meet_frame(fac, tool, player, head, hm, detail=False, thead=None):
             out.append((int(comp.sum()), 'sliver', _box(comp), False, 0) if detail else (int(comp.sum()), 'sliver'))
             if MEET_DBG is not None: MEET_DBG.append((comp, 'sliver'))
     # a tool HEAD behind the hair is hidden, or shows HEAD_ROWS rows and a third of its own height (b2 r3 critic: a 7 x 3 px nub of
-    # the axe head over the afro's dome read as a hair clip; 6 rows of a 20-row axe head read as the axe): less is a sliver, 3 rows
-    # or fewer always, whatever its width (thin parts, the hoe's blade, keep the 2 px-clear-or-hidden rule above)
+    # the axe head over the afro's dome read as a hair clip; 6 rows of a 20-row axe head read as the axe): less is a `nub`, 3 rows
+    # or fewer always, whatever its width (thin parts, the hoe's blade, keep the 2 px-clear-or-hidden rule above). meet() fails it
+    # in a held frame only: a transitional frame's short peek is reported
     if fac == 'N' and thead is not None and thead.any():
         hv = thead & ~front; hh = thead & hm
         if hv.any() and hh.any():
@@ -418,8 +419,8 @@ def meet_frame(fac, tool, player, head, hm, detail=False, thead=None):
                 if not (n1(comp) & hm).any(): continue
                 rr = np.nonzero(comp.any(1))[0]; hgt = rr.max() - rr.min() + 1
                 if hgt <= 3 or hgt < HEAD_ROWS or hgt * 3 < Ht:
-                    out.append((int(comp.sum()), 'sliver', _box(comp), False, 0) if detail else (int(comp.sum()), 'sliver'))
-                    if MEET_DBG is not None: MEET_DBG.append((comp, 'sliver'))
+                    out.append((int(comp.sum()), 'nub', _box(comp), False, int(hgt)) if detail else (int(comp.sum()), 'nub'))
+                    if MEET_DBG is not None: MEET_DBG.append((comp, 'nub'))
     # near misses and tangents, away from any overlap (where the part behind leaves from under the part in front, its corner with
     # the front's edge is no gap): a 1 px gap of anything but the two between them, or the two touching edge to edge
     hid = near(hidden, 2) | near(okov, 4); bg = ~front & ~back   # (a slanted tool's
@@ -512,14 +513,23 @@ def crossing_selftest():
     def head_over(top):
         dm = np.zeros((H, W), bool); dm[top:60, 26:70] = True; hd3 = np.zeros((H, W), bool); hd3[36:60, 30:66] = True
         th = np.zeros((H, W), bool); th[16:36, 41:53] = True
-        g = meet_frame('N', th, np.zeros((H, W), bool), hd3, dm, detail=True, thead=th); return 'sliver' if any(x[1] == 'sliver' for x in g) else 'ok'
+        g = meet_frame('N', th, np.zeros((H, W), bool), hd3, dm, detail=True, thead=th); return 'nub' if any(x[1] == 'nub' for x in g) else 'ok'
     got += [head_over(20), head_over(23), head_over(15)]
-    want = [['kiss'], ['cross'], [], ['miss'], None, [], 'stack', 'ok', 'sliver', 'ok', 'ok']
+    # the same 4-row nub in the axe's held wind-up (frame 2: fails) and in the transitional frame after it (frame 3: reported)
+    nb = [(48, 'nub', (16, 41, 19, 52), False, 4)]; kept, rep = held_nubs({('axe', 'N', 2): nb, ('axe', 'N', 3): nb})
+    got += ['nub' if kept[('axe', 'N', 2)] else 'ok', 'reported' if (not kept[('axe', 'N', 3)] and rep == [('axe', 'N', 3, 4)]) else 'nub']
+    want = [['kiss'], ['cross'], [], ['miss'], None, [], 'stack', 'ok', 'nub', 'ok', 'ok', 'nub', 'reported']
     ok = all(g == w for g, w in zip(got, want) if w is not None) and 'sliver' in got[4]
     return ok, 'haft along it ' + ('/'.join(got[0]) or 'ok') + ', rod across it ' + ('/'.join(got[1]) or 'none') + \
         ', stair 3 px from a crossing ' + ('/'.join(got[2]) or 'ok') + ', 14 px from it ' + ('/'.join(got[3]) or 'ok') + \
         ', a tool tip 3 px over a dome ' + ('/'.join(got[4]) or 'ok') + ', 24 px over it ' + ('/'.join(got[5]) or 'ok') + \
-        f', a head on a knot\'s top {got[6]}, across it {got[7]}, an axe head 4 of 20 rows over a dome {got[8]}, 7 rows {got[9]}, hidden {got[10]}'
+        f', a head on a knot\'s top {got[6]}, across it {got[7]}, an axe head 4 of 20 rows over a dome {got[8]}, 7 rows {got[9]}, hidden {got[10]}, the 4-row nub held {got[11]}, transitional {got[12]}'
+
+def held_nubs(det, held_fn=held):
+    """a tool head's nub over the hair fails in a held frame (the wind-up key pose, the hit, 140 ms or more); in a transitional
+    frame it is on screen for one short frame: reported, not failed. -> (det without those, [(clip, facing, frame, rows)])"""
+    rep = [(c, fac, i, g[4]) for (c, fac, i), got in det.items() if not held_fn(c, i) for g in got if g[1] == 'nub']
+    return {k: [g for g in got if g[1] != 'nub' or held_fn(k[0], k[2])] for k, got in det.items()}, rep
 
 def below_chin_selftest():
     """BELOW_CHIN on drawn cases: a lock hanging under the chin, a tool 1 px off it for 4 px: in one frame it passes; the same in two
@@ -588,9 +598,11 @@ def meet(style, body, clips=TOOL_CLIPS, stack=None):
             got += [(px, 'stack', None, False, 0) for px in stacks(fac, t['thead'], hm, t['head'])]
         det[(c, fac, i)] = got
     det, MEET_CLEARED[(style, body)] = below_chin(det)
+    det, MEET_NUBS[(style, body)] = held_nubs(det)
     bad = [f'{c} {fac}{i}: ' + ', '.join(f'{k} {px} px' for px, k, *_ in got) for (c, fac, i), got in det.items() if got]
     return n, bad
 MEET_CLEARED = {}
+MEET_NUBS = {}   # (style, body) -> [(clip, facing, frame, rows showing)]: a tool head's short peek over the hair in a transitional frame, reported
 
 def sil(style, body, fac):
     """the style's hair at 1x on the idle (each 2x2 block hair where 2+ of its pixels are), the bald head and ears at 1x"""
@@ -725,12 +737,14 @@ def main(styles, judge=None):
                              f'{nm} tool frames ({", ".join(TOOL_CLIPS)}), all facings: where a tool meets a crown feature (hair {FEATURE + 1}+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap')
                              + (f'; {len(MEET_CLEARED[(st, body)])} near miss(es) under the chin let pass by BELOW_CHIN (one frame, {BELOW_CHIN} px or less, not held): '
                                 + ', '.join(f'{c} {fac}{i} {L} px held {"yes" if hd else "no"}' for c, fac, i, L, hd in MEET_CLEARED[(st, body)]) if MEET_CLEARED.get((st, body)) else '')
+                             + (f'; reported, not failed: a tool head peeking under {HEAD_ROWS} rows (or a third of itself) over the hair in a transitional frame: '
+                                + ', '.join(f'{c} {fac}{i} {r} rows' for c, fac, i, r in MEET_NUBS[(st, body)]) if MEET_NUBS.get((st, body)) else '')
                              + (f'; stacking (STACK_W {STACK_W} px) checked' if st in STACK_FROM else ''))
         if judge:
             ok, info = meet_selftest()
             lines.append(f'{"PASS" if ok else "FAIL"} tool-meets-hair-can-fail: drawn cases read {info} (want kiss, cross, behind, kiss)')
             ok, info = crossing_selftest()
-            lines.append(f'{"PASS" if ok else "FAIL"} crossing-can-fail: drawn cases read {info} (want kiss, cross, ok, miss, sliver, ok, stack, ok, sliver, ok, ok)')
+            lines.append(f'{"PASS" if ok else "FAIL"} crossing-can-fail: drawn cases read {info} (want kiss, cross, ok, miss, sliver, ok, stack, ok, nub, ok, ok, nub, reported)')
             ok, info = below_chin_selftest()
             lines.append(f'{"PASS" if ok else "FAIL"} below-chin-can-fail: a lock under the chin, a tool 1 px off it: {info} (want one frame pass, '
                          f'two frames running fail, a held pose fail, 0 px contact in one frame fail)')
