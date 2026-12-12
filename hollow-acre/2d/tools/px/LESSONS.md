@@ -173,6 +173,15 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the drawn buildings win on. Organic, soft forms (trees, bushes, rocks) are where the 3D method clearly wins.
 
 ## People (48x64) [owner: "look very bad so far"]
+- [P1h hats newsboy r3, an overhang side on] Side on the hafts stand at head columns 24-33 on every row to the chin and the axe's and pick's
+  heads at their leads fill 19-33 on rows 34-47: anything past the brow on those rows either ends under a tool or must reach past column 19.
+  tool-meets reads a tip hidden under a haft as fine, so measure the hat px IN FRONT of the tool (`cross_show`) before calling it a crossing.
+- [P1h hats b2 lock, a bill's bright line] The "cream outline" on the side-on bills was not the visor's lit top but line_fix's line (the
+  piping's colour given to the upper px where the near-black bottom is two px deep): print the pixels and find which pass painted a line
+  before calming it.
+- [P1h hats b2 lock, a brim's shade] A see-through shade row under a bill is drawn only over the bald head (never in the air past it), kept
+  apart from the hat in every check's mask, read by the night measures as what lies beneath, and tested in the game's composer (blended, not
+  painted solid). A wider bill can cover the lit piping at the temples: re-run night-hair after any change to a bill's width.
 - [P1h hats fur lock, a top edge of tufts] An edge that rises to each tuft's tip reads as spikes standing up; tufts LYING down put the hump
   near the root and slope to the tip, which stands over the next tuft's lower root. Teeth evenly spaced and sized read as a saw: vary the gap
   (3-6 px) and the length (1-3 px), and give every clipped side its own teeth (a clipped side reads as a wall, worst in shade).
