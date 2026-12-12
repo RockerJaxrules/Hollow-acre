@@ -294,6 +294,10 @@ in, a garment may stand past the body's outline; what it adds must still yield t
 Each batch gets a lean judge folder and is locked at 6+, or after about two rounds or a plateau. Carried into every batch, from
 the critic: cloth has form (a lit plane, a mid, a shade and one or two folds); first picks that contrast top against bottom;
 the pale and white dyes of every top tested at night on pale skin (never read as unclothed); skin gaps aimed at 0.10+.
+**Clothes final polish list** (the coordinator, Dec 12: one eye pass over it at the end of the rollout; every reading within 5% of a
+line goes here): the raglan's nape lit edge 62% (line 60%; judged by eye in r3 and r4, "passes, but only just"); the long tee's night
+gap 0.082 and the blouse collar's band 0.082 (line 0.08); the brick sweater's back view in ruling 1's constant regime, 185 skin px
+against the 200 line (judged OK by eye in r3).
 **The threshold rule** (the coordinator, Dec 12): never tune a piece to sit just under or over a check's line. Any reading within 5%
 of a threshold is FLAGGED in the brief for an eye check by the critic, whose verdict decides it. Flagged so far: the long tee's
 night gap 0.082 and the blouse collar's band 0.082 (line 0.08); the raglan's lit edge at the nape 62% (line 60%); the brick sweater's
