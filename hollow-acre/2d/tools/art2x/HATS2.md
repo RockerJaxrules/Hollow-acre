@@ -922,3 +922,27 @@ Drawn in hats2.py (`BATCH4`; `lean_judge(BATCH4, J, old='/nonexistent', lab=('to
 - Tools: workers scratchpad h4/daemon.py and h5/daemon.py (`./run.sh name < job.py`, `rl()` reloads hats2), quick checks scratchpad
   h7/qc.py (`qc`, `look`, `nightq`, `bnd`, `mark`), the clean gate scratchpad h7/runs/gate.sh against h7/bld on port 8799 (HEAD's src
   exported to h7/src_head: re-export after a commit, then `python3 build.py` in h7/bld).
+
+## The coordinator's rulings on batch 4 round 1 (Dec 12), NOT yet built: the next session starts here
+
+1. The hair-under rule for the coverings CONFIRMED: the hood, sack hood and balaclava hide all hair and beards (`COVER`, `cover-all`).
+2. A covering's px on the face's own outline count as the face in the tool checks CONFIRMED (`on_face`).
+3. The hood's back against the club at the strike's wind-up: APPROVED, a per-clip shape (STANDARD 7): `CLIP_VAR['hood'] = {'strike': 'hug'}`,
+   in `hood()` read `c.F.var == 'hug'` (sprite() sets F.var) and side on pull the back in to hug the skull (HOOD_S's back points from ~66.8 to
+   ~65.8, its point dropped), from the clip's first frame, fixed through the clip; add `hood` to the `clip-clear` check (check_lines prints it
+   for OVERHANG hats only: give it its own line for CLIP_VAR hats). Measure first which px the club meets (scratchpad h7/qc.py `qc('hood')`).
+4. Bring batch 4 to 0 FAIL, then send the folder (judge/pl2_p1h_hats_b4_r1 rebuilt as b4_r2 with `lean_judge(BATCH4, J, old=<b4_r1 with
+   hids.txt and idle_3x/held from r1>, lab=('r1', 'r2'))`):
+   - the sack hood and balaclava side on at axe W1, W7, E7 and pick W1 (1-5 px at the chin's front): pull the front of the neck in (SACK_S,
+     BALA_S points under the chin: rows 66-76 toward column 44-46), keeping `head_cover` (the face's own outline stays covered);
+   - facing N: axe N1 over the coverings ("partly in the crown" with `over`; with `over` False it read "one side only", worse), the rod N0-N4
+     against the coverings' sides ("touching", "one side only": the rod stands at head columns 73-76 from behind: keep every covering px
+     at column 70 or less there, the hood's lower flare and the balaclava's ear bumps are the likely px), the club at strike N3/N4 over the
+     earmuffs (one side only: shrink or lower the muff from behind, or keep it 2+ px off the club's path);
+   - night-skin (boundary test) on the hard hat, miner's helmet, earmuffs, deerstalker and night-hair on the miner's helmet, hood, earmuffs:
+     tune the first picks with `nightq(hid, cols=...)` and `bnd(hid, cols)` / `mark(hid, name, cols)` (scratchpad h7/qc.py), and where no pick
+     passes give a lit edge in a second colour (the caps' lesson) or a lit binding straight over the near-black row with no dark line between
+     (the bucket's lesson: a dark line beside dark hair parts nothing); band rule where a second colour borders the skin;
+   - the deerstalker's hair-under from behind (1-2 px on buzz, crop, short, sidepart N): the hair above the back peak's lowest row beside it
+     (raise CUT_SIDE_OF['deerstalker'] or CUT_REACH_OF, or extend the crown's foot over the peak's ends from behind).
+   The checks for every hat are in check.txt; `qc(hid)` runs the tool checks in ~5 s a body.
