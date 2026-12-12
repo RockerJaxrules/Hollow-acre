@@ -1,0 +1,771 @@
+# P1 clothes and accessories on player sheet v2 (CLOTHES2: pipeline notes, until merged into PIPELINE.md §10)
+
+Status, Dec 7: round 2 (s1) is built: judge/pl2_p1g_clothes_s1/ (local), 141 checks, all PASS; see "Round 2 (s1)" at the end.
+Earlier, Dec 6 (late): the STYLE SAMPLE (s0) was built and sent to the critic: `clothes2.py`, the judge folder
+judge/pl2_p1g_clothes_s0/ (local). Its layers are staged in judge/_c2run/layers (local), NOT installed in spr/hd until the sample
+is approved. All 140 checks pass (judge/pl2_p1g_clothes_s0/check.txt). The plan and survey below still hold; "The style sample
+(s0)" at the end records what was built and decided.
+
+## The job (from the coordinator, Dec 6)
+
+**Scope.**
+- Every outfit, pattern, hat, pair of glasses and accessory the maker offers:
+  - src/custom.js `LOOK_OPTS`: 14 one-piece outfits, 4 patterns, 9 hats, 4 glasses, 8 accessories;
+  - the v2 split in src/wardrobe_body378.js:
+    - base;
+    - 16 tops: tee longtee shirt sweater turtleneck hoodie tank polo dress blouse raglan western uniform nightgown robe pinafore;
+    - 13 outers: jacket cardigan longcoat vest openshirt overalls barncoat puffer trench apron peacoat shawl raincoat;
+    - 6 bottoms: trousers skirt worktrousers shorts longskirt pleated;
+    - 4 shoes: shoes wellies sneakers ridingboots;
+  - src/wardrobe_art378.js: 20 more hats and 8 more glasses;
+  - src/wardrobe_acc378.js: hoops, flowercrown, antlers, plaguemask, porcelain, clothmask, satchel, backpack;
+  - the gloves, cuff and socks recolours.
+- PLUS the owner's new items (OWNER_QUEUE 2026-12-04 #4): crop tops, a low-cut top with a cleavage option, a very short mini
+  skirt, short shorts and normal shorts, on both bodies.
+- Every facing (S W N E), every clip and frame of the body (PIPELINE §10.6), and key set (b) v2 ramps, so the dyes work.
+- Beards stay with the hair worker.
+
+**The owner's complaints are the checks** (OWNER_QUEUE 2026-12-04 #3):
+- Every item turned right in all four facings (STANDARD §7).
+- No drift or flicker frame to frame: 0 px, as the hair's drift check.
+- Every garment read on the night plate. In round 1 the crop top read as skin at night, and hair and shirt merged at night.
+- Garments move with the joints, sleeves and hems follow the physics, and nothing clips in any tool swing (STANDARD §8).
+
+**Hard rules** (STANDARD §2b):
+- The cleavage option is one gentle 1 px line, about 4 px long, in the skin's mid step. Never a hard dark Y.
+- The mini skirt and the shorts are ordinary mini lengths, and no underwear shows in any frame (sit and the swings
+  included).
+- Never on a child.
+- Nothing copied from outside art.
+
+**Process.**
+1. A STYLE SAMPLE comes first, judged blind, at judge/pl2_p1g_clothes_s0/. It shows both bodies, all facings, the full move
+   and the tool clips, in these items:
+   - a shirt or a hoodie;
+   - the crop top;
+   - the low-cut top, with the option on and off;
+   - the mini skirt;
+   - the short shorts;
+   - the cowboy or straw hat (it must clear the axe's wind-up);
+   - the scarf.
+2. Then batches, locked at 6+ or after about 2 rounds or a plateau.
+
+## What the survey found
+
+- **The garments must come from the body generator, not be painted over its frames.**
+  - The v2 body (`style2x.py`, built by `pl2x.py`) is a rig renderer. Each frame is a list of parts (mask, material, normals,
+    depth), with the outfit chosen by an `OUTFITS` dict:
+    - `top` material, `kind` (tee, shirt, crop);
+    - `hem` height, `sleeve` length;
+    - `bottom` material, `bot` (long, short);
+    - shoes, belt and bust weight.
+  - So a garment drawn as parts of the figure moves with the joints, the bend, the lean and the follow-through lag
+    (`F.lag`, which the hem already uses) in every clip and facing, and is depth-sorted against the arms and hands.
+- **The base body wears a grey undershirt and shorts** (`base_f`, `base_m` in `pl2x.setup`: materials `undl` and `undl2`,
+  sleeve .36, short legs). A layer goes OVER it with no masks. So a garment that bares more than the base must paint that
+  skin itself:
+  - the crop top's midriff;
+  - the short shorts' and the mini skirt's thighs;
+  - the low-cut neckline;
+  - the crop top's shorter sleeves.
+  Otherwise the grey shows, and under a skirt it reads as underwear.
+- **The plan for a layer.**
+  - Render each frame with the garment on, and keep the pixels that differ from the base frame AND are in the garment's own
+    slot keys or the skin slots' keys (skin, hand, wrist, knee, shin, ankle, with their outlines).
+  - That brings the bared skin and the garment, and leaves out what lies in front (an arm over the torso is the same as
+    the base's, so it stays a hole and the base shows).
+  - It also drops the shading the garment throws onto the base's own greys.
+  - Check every layer by composing base + layer against the full render: 0 px apart where nothing else covers.
+- **The new kinds to add** (as parts and rules in a new `clothes2.py` that wraps style2x's `front()` and `side()`; do not edit
+  the locked body code):
+  - the low-cut neckline, a deeper scoop, with the cleavage line as a stamp, option on or off;
+  - a skirt part: a flared trapezoid from the waist past the hips. Its hem swings with the legs and lags a frame (`F.lag`).
+    It covers the thighs in every frame, sit and the swings included, with skin, never grey, under any lift;
+  - a shorter `bot`, for the short shorts and the normal shorts;
+  - a hood for the hoodie;
+  - the scarf: a neck wrap with tails that trail a frame on the walk, run and swings.
+- **Hats and head accessories** should be drawn the way the hair is (`hair2v.py`):
+  - drawn once per body, facing, head pitch and lag, and pasted on the head's whole-pixel offset, so they cannot drift;
+  - cut only where a higher-depth part is in front (a hand at the face);
+  - put through the `tool-meets-hair` test (cross or hide, never a kiss), so the brim clears the axe's wind-up, which raises
+    the axe head over the middle of the head.
+  - The hair under a hat: today's new hats mark their cut in `#ff00ff` (PIPELINE §5). The v2 composer needs the same.
+- **Engine work** (behind `?hd=1`, with smoke, test_hd and test_pl2 passing):
+  - `src/pl2.js` does not read per-clip hide lists yet. PIPELINE §10.6 specifies `hide: {clip: "all" | [frames]}` in
+    `index.json`.
+  - The new items (crop top, low-cut top with its option, mini skirt, short shorts, shorts) go into the wardrobe and the
+    maker.
+- **Colours.**
+  - Key set (b): each slot in its six v2 steps of the default colour (`hd_index.ramp2`, `kind2`).
+  - The slots: top (`top_phase0-7` for the patterns), `pants` (bottom), `extra` (outer), `shoes`, `hatColor`/`hat2`,
+    `acc`/`acc2` (neck and head), `metal`, `frame`/`lens` (glasses), `gem`.
+  - `python3 hd_index.py --ramps` lists them.
+- **Order** (`WD_Z`): socks 18, shoes 20, bottom 30, top 40, waist 45, outer 50, back 55, neck 70, glasses 75, hat 80,
+  headacc 85.
+- **Install sheets into spr/hd only when they pass** (the hair worker's index rebuild must never pick up work in progress).
+  Rebuild hd_index right before each commit.
+
+## The checks to build (each runs on both bodies, every clip, every facing)
+
+- `cloth-drift`: each frame's layer against its clip's first frame at the same pose part. Planted parts move 0 px.
+  `cloth-drift-can-fail` is a planted 1 px shift that must measure.
+- `cloth-fit`: base + layer against the full render, 0 px where nothing covers.
+- `no-underwear`: no `undl2` (the base shorts) pixel shows under a skirt or past a hem in any frame, sit and the swings
+  included.
+- `cleavage-line`: the option adds at most a 1 px line of 3-5 px, in the skin's mid step, and no dark Y.
+- `night`: every garment against the skin and the hair on the night plate, with a luma gap of 0.08 or more (round 1's
+  crop top read as skin).
+- `tool-meets-hat`: as `tool-meets-hair`.
+- `in-frame`: nothing past the frame's sides.
+
+## The style sample (s0): what was built (Dec 6)
+
+**The script.** `python3 clothes2.py run [garments|all] [hats]` (4 processes, about 15 minutes for the sample), then
+`python3 clothes2.py report` (check.txt into the judge folder), `sheets`, `layers` (the staged sheets). The run caches the base
+frames and each garment's layers in judge/_c2run/cache.
+
+**Garments as rig parts.** Each garment is the base outfit with its own slot material (`MATS`: key set (b), the slot's six v2
+steps) and a `dress(F)` step that edits the figure's parts after style2x's `front()`/`side()` has built them: re-materials a
+region (`remat`), adds pattern lines (`addpat`), or adds parts with their own depth (the hood 29 behind the neck from the front and
+41.5 on the back, the skirt 41, the scarf 44-45.5). style2x and pl2x are not edited; this process only extends `S.OUTFITS`,
+`S.OUTLINE_COLS` and `S.BODY_OCC` (the arm check counts the skirt, hood and scarf as body, like the torso).
+
+**The layer.** B (the frame with the garment on) against A (the base as the game's sheet has it: the move frame, or a tool clip's
+body layer with the tool split off by `pl2x.tool_layers`), keeping B's pixels that differ and are in the garment's or the skin's
+keys. Two things a layer cannot do, and how they are handled:
+- It cannot take a pixel away. `style2x.bolden` doubles the base's dark edge into the empty pixel beside it; where a garment moves
+  the silhouette, that base pixel stays. Under a skirt it was the base shorts' dark edge (1-2 px in 23 frames: the no-underwear check
+  caught it). `extract` now paints such a pixel with the outline it touches in B (or that ramp's outline step).
+- It cannot shade the base's greys: those pixels are left to the base (they lie under any top or bottom; cloth-fit counts them
+  apart).
+
+**One waistline.** The top layer is drawn over the bottom layer (WD_Z), so every bottom covers the torso from `WAIST` (94.6, the
+crop's midriff end) down, rigid with the hips (no follow-through lag at the waist: the lag left a band of undershirt on hit frames
+when a tucked top met a bottom), and a top that bares the midriff stops its skin there.
+
+**The pieces.** Hoodie (long sleeves, ribbed cuffs and hem, kangaroo pocket, drawstrings in the trim slot top2, the hood down: a roll
+behind the neck from the front, a pouch on the back, a roll at the nape side on). Crop top (round 1's scoop and ribbed hem; cap
+sleeve 0.24: round 1's 0.18 left one pixel of the far hand unoutlined on the strike). Low-cut top (a crop-kind top tucked at the
+waist, cap sleeves, a deep scoop with a narrow trim that stops short of its lowest point; an empire fold on the female body). The
+cleavage option is `lowcut_cl`: ONE 1 px line, 4 px long, the skin's shadow step, from the scoop's last skin row up, female body
+only (the male body is unchanged by it), and left out where the arms or their cast shadow cross the chest (on the spellcast an arm took
+the stamp, and in its shadow the line showed as a lighter streak). Mini skirt (front: straight from the hips to 0.8 px past the thighs; side on: the hips and
+thighs as drawn plus the cloth spanning between the thighs in a stride, two folds; the legs under it skin to the hips, so a lifted
+thigh shows thigh and nothing else). Short shorts (inseam 4.6 px down the thigh from the hip joint, against the base's 5.9: turned-up
+cuffs, a fly, belt loops). Scarf (a two-turn wrap knotted on the wearer's left; the front tail down the chest's side, the back tail
+on the back; both hang between the body's line and straight down and trail a frame, up to 2 px, streaming 1-2 px back on the walk
+and run). Cowboy hat (drawn like the hair: once per body, facing and pitch on the bald head, pasted on the head's whole-pixel
+offset, cut only by parts in front; side on its brim reaches 4.8 px past the brow, inside the axe's lead path; front and back it is
+60 px across (`HAT_R` 30), so the rod raised beside the head on the back-cast crosses its tips (at 24-29 a tip ended 1 px from
+the rod: a near miss); the hair above the brim, round the head and crown, marked #ff00ff). Stand-in shoes (the rig's shoe in the shoes and shoes2 slots) only so the looks
+read dressed; not judged.
+
+**First picks** (`DEF`, each item's wardrobe `def`): navy hoodie with cream cords, green crop top, wine low-cut top, near-black
+plum mini skirt, navy short shorts, oxblood scarf with cream stripes, black cowboy hat with an oxblood band. Each clears the skin
+by 0.08+ on the night plate; lighter or mid colours fell under it (shading pulls a cloth's median down toward the skin's shadows).
+
+**A last clean pass.** `clean` gives a garment fill pixel the frame changed and left with no same-colour neighbour its
+neighbours' colour (a cord or stripe pixel between two forearms, a cloth sliver between outlines), as the renderer does before its
+stamps; the layer is cut from the cleaned frame.
+
+**Decisions to know.**
+- *Not installed.* The sample's layers stay staged until the critic approves the look; then the wardrobe entries (the crop top,
+  the low-cut top with its option, the mini skirt, the short shorts) and the install come together.
+- *No hide list needed.* The hat is drawn in every frame of every clip: it clears every tool frame (tool-meets-hat). pl2.js's
+  per-clip hide lists are left for the first item that needs one.
+- *DONE in round 2: the tool split by depth.* `pl2x.tool_layers` now sends a tool pixel whose part is deeper than the torso to
+  the BACK part wherever no body lies under it, in every facing. `python3 toolsplit2.py check|install` proves the bare composite
+  (back part, body layer, front part) is pixel-identical to the old sheets' for every tool clip, frame, facing, body and weapon
+  (0 px; 950-1,820 px per sheet moved to the back part: the strike's four weapons, the can) before writing the pl2_tool_* sheets
+  and pl2.json's tool points (their `depth` reads 'both' or 'back' where a part moved). The old note follows.
+- *Far-side tools and the shared tool sheets (for the tools' owner).* `pl2x.tool_layers` puts every tool pixel that shows facing
+  S, W and E in the FRONT part, including a tool the rig draws behind the body (the strike's club and the can facing W, depth 15.5).
+  For the bare base that is invisible, but anything a layer adds past the body's silhouette there gets the tool drawn over it in the
+  game, though the rig puts the tool behind it (the hood, the scarf's tails and the skirt did, 1-7 px; the tool-depth check caught
+  each). The sample keeps its garments inside the silhouette on those paths. The lasting fix is in the split: tool pixels whose part
+  is deeper than the torso go to the BACK part (and facing N, a tool the rig draws over the body to the front part). Long hair and
+  back items in the rollout will meet the same thing.
+- *Neck items under the hair facing N* (the composer's `underHairN` flag): the nape's hair falls over the scarf's wrap.
+- *Plain colours only.* The sample draws the top in `top_phase0`; patterns (the phase keys or the tile mapping) come with the rollout.
+- *Night.* On the night plate (sheets2x.night, moonlight only) the default skin and hair are about 0.16 apart, so no third value can
+  sit 0.08 from both. The check asks 0.08 against the skin over the whole figure, and 0.08 at every place a piece touches the skin or
+  the hair (its pixels within 3 px of the other's against the other's within 3 px of it); the gap to the hair over the whole figure
+  is reported. First-pick colours (`DEF`) were chosen by value to pass it.
+
+**The checks** (`report`; each with a planted-fault self-test): base-match, cloth-fit, cloth-drift, speckle, turned, no-clip
+(style2x's arm check with the garment on), tool-depth (the shared tool sheets stacked with base + layer against the rig's whole
+frame), tool-meets-cloth, no-underwear (each bottom; every top over every bottom), cleavage-line, night, and for hats hat-drift,
+hat-fit, hat-in-frame, tool-meets-hat, turned, hat-shown.
+
+## Round 2 (s1): the critic's 5.5 and what changed (Dec 6-7)
+
+Approved in round 1: the crop top, the low-cut top (option off and on), the short shorts, and modesty everywhere. Round 2's
+items, in the coordinator's order, and what was done (judge folder judge/pl2_p1g_clothes_s1/, local):
+
+1. **The tool split** (committed 91980c6b, see above): a tool the rig draws behind the torso goes to the BACK part wherever no
+   body lies under it. `toolsplit2.py` proves the locked tools unchanged (the stacked composite 0 px from today's, every clip,
+   frame, facing and body) before it installs. From here a garment may have shapes past the body's outline.
+2. **Mini skirt.** Side on it read as shorts (its hem followed each thigh in). Now `skirt_drape`: each row reaches back as far as
+   any row above it, so the back hangs straight down from the seat and stands 2 px off the thigh at the hem (SKIRT_DROP), the
+   front 1 px past the front thigh (SKIRT_FLARE_FRONT), the back half of the hem a row longer (it hangs over the seat), and the rows
+   between the thighs fill, so the hem is one line across both legs. `lit_hem`: one lit row along the hem's whole width (front and
+   side), so the hanging arm doesn't split it into two lumps; `hem_shadow`: the skin under the hem a step darker. What the drape
+   adds yields to any tool there, grown 1 px (the can held at the far hip lies over the far leg, so the split stacks it over the
+   layer though the rig draws the skirt over it: 3 px apart at W4 otherwise). Side on the scarf's tails do the same past the body.
+3. **Cowboy hat.** It read gaucho from the front and bowler side on. Now the brim is drawn as seen a little from above: its top
+   surface an ellipse (a lens side on), lit, its near edge (the thickness) a step darker, the crown hiding its far half; facing S
+   and N the sides curl up and the front dips over the brows (the lowest edge still above them); side on only the back flips up a
+   touch and the front dips a touch (both ends hooking up read as a bowler). The crown is a cattleman's: tapering sides, two humps
+   either side of the crease's dent, front pinches; from behind a shallower dent (the deep one near-missed the pick's head at
+   the back wind-up). The brim is bound: a ribbon along its under edge in the hat's second colour (`bound`; all round, the thin brim read as a pale one), lit, cream by
+   default, the lit edge that parts the brim from the hair under it at night (the dark brown's own light step sat on the hair's
+   values). Side on the brim is 48 px long against the front's 64 (HAT_R 32: at 30 its curled tip near-missed the rod's back-cast at N2 by
+   1 px; at 32 it crosses it): its front reach stops 2 px short of the axe's and
+   the pick's haft at the wind-up side on (at 57 px the brim's front ran into the haft, 32 px within 2 px, and reached the
+   frame's edge on the reach). At the back wind-up (N) the axe's head stands 10 rows clear above the crown's humps, the part
+   behind the hat a crossing. First pick a dark brown (#3a2416) with a cream binding (the band the felt's deep step); mid browns fell under 0.08 from
+   the skin on the night plate.
+4. **Hoodie.** The cords are drawn on the bust too (on her the bust is drawn over the torso and hid them) and side on one cord
+   hangs from the neckline down the chest's front. Side on the hood is a full lump bunched behind the neck, standing about 5 px
+   past the back's outline; it yields to the far arm raised behind the back (the strike's wind-up: hidden part way, the arm
+   check read its hand as cut off) and to a tool the game stacks over the layer (`front_tools`). The hood's opening has a cream lining (`top2`) and the hood's top edge a lit row (`lit_top`): facing
+   S along the roll's inner edge, facing N across the pouch's opening, side on at the nape.
+5. **Scarf.** On him it read as a necktie. Now a wider wrap (past the neck onto the collarbones), the knot well off to the
+   wearer's left by the collarbone's end, the knot's two ends short (6 and 3.6 px) and splayed a little; a stripe in the trim
+   colour along the wrap's top edge (`wrap_mat`, the night edge against the hair). Side on the tails hang free past the outline,
+   straight down the screen by their own weight (so on the bent-over hit they hang off the chest, STANDARD 8.5), and on the run
+   each tail's end stays where its root was a frame before (RUN_LAG 3 px) and streams 2 px back.
+6. **Night rule** (the coordinator's ruling): where a piece meets the hair, the contact passes 0.08 apart OR with a lit edge
+   along it: a rim, a lining or a lit top plane, 1 px or more, 0.08+ from both the hair there and the piece over the figure, along
+   60% or more of the contact (LIT_SHARE). A contact is 6 px or more on each side (a hood's 2 px corner 3 px from the hair
+   across the neck read as one). The skin keeps its 0.08 gap over the whole figure. Can-fail: the hoodie and its lining
+   both dyed the hair's colour.
+7. **Small fixes.** First picks moved to mid values that still pass the night plate: the skirt a dark plum (#3e1c34), the shorts
+   olive (#363c22, away from navy and the base's grey undershorts), the hat brown. The low-cut top has more folds (§10b): drape
+   folds from under the bust (under the arms on him) to the waist with a lit ridge, three short tuck folds at the waist, a fold
+   and a lit one side on, two back folds facing N (on the chest's own place, so they move with the torso: placed on the hips,
+   the walk's sway redrew them 1 px). The cleavage line and its check name STANDARD 10b's "skin's mid step": today's
+   skin ramp's mid key (`hd_index.ramp()[2]`) is the step the game's `wdKeys2` maps onto the v2 ramp's step 2, so the line is
+   drawn and checked in that key (`SKIN_MID`); STANDARD 2's older wording ("shadow step") names the same key.
+
+**Lesson for the rollout** (for LESSONS.md once its other hunks are committed): mid-value first picks show their folds, but on
+the night plate a mid value sits right on the skin's value (the moonlight darkens warm skin to about cloth's mid); pick each
+first colour by testing it on the night plate (`nightpick`: the night check with a candidate), not by eye. With the tool split
+in, a garment may stand past the body's outline; what it adds must still yield to a tool the rig draws in front of the torso.
+
+## Installed behind ?hd=1 (Dec 11, after round 2's 6.0: the style approved for the rollout)
+
+- **Sheets** (spr/hd, indexed by hd_index): `pl2_top_hoodie`, `pl2_top_crop`, `pl2_top_lowcut`, `pl2_top_lowcut_cl`,
+  `pl2_bottom_miniskirt`, `pl2_bottom_shortshorts`, `pl2_bottom_shorts` (the normal-length shorts: the short shorts' cut with
+  `SHORTS_INSEAM` 7.4, four fifths down the 9.4 px thigh), `pl2_acc_scarf`; each body, every group. `clothes2.py layers` stages
+  them in judge/_c2run/layers; they were copied in only after the checks passed (judge/pl2_p1g_install/check.txt, 141 PASS).
+  The cowboy hat is not installed (5.5, see the hat rule).
+- **Engine** (`src/clothes2.js`, in build_release.py's LATE369 after pl2.js; it returns at once without ?hd=1):
+  - the new wardrobe items, pushed onto `WARDROBE_ART` (so `wdArt` keeps them): `crop`, `lowcut`, `lowcut_cl` (tops),
+    `miniskirt`, `shortshorts` (bottoms), with the first picks as their `def`; the normal shorts' `def` becomes `#30364a`
+    (their old two-tone default fell under the night gap);
+  - today's path has no art of the new items, so each new layer name points at the nearest of today's sheets (every body and
+    tool): the tank top for the crop and the low-cut tops, the skirt for the mini, the shorts for the short shorts. It draws only
+    while the v2 sheets load or where a look can't be drawn from v2;
+  - the maker: the Top grid leaves the cleavage option out (`notag: 'clv'`), and a "Low-cut neckline" row under it, shown only
+    while a low-cut top is worn, offers the plain and the cleavage versions (the toggle);
+  - no per-clip hide lists: every layer is drawn whole in every frame.
+- **Shoes.** A look is drawn from v2 only when every layer it wears has v2 art, and every look wears shoes, which are not
+  redrawn yet. Until they are, the clothed v2 player shows with `?hd=1&pl2=1` (v2, the layers without art left out: barefoot).
+
+## The hat rule and the cowboy hat, round 3 (Dec 11)
+
+- **The rule** (the coordinator's, after round 2): facing N, an overhead tool on any tool frame (held or not) clears the hat by
+  2 px or more, crosses it (whatever is behind shows on two opposite sides of whatever is in front), or is wholly hidden.
+  Never partly in the crown, never touching. `overhead()` checks it, and it replaces `meet_front` for hats facing N. The
+  can-fail draws the hat whole at the axe's wind-up.
+- **The crown yields** (`crown_yield`): the locked swing puts the axe's head 4 px down into the skull's top at the wind-up, so
+  no crown clears it, and one that hid it would stand about 25 px. The axe is tipped 4 degrees back, nearer the camera than the
+  crown's top. So wherever a tool in the tool's back part lies above the skull, within 15.5 px of the head's middle, the hat
+  is cut there (`#ff00ff`, as it cuts the hair). The tool then shows in front of the crown with the crown on both sides of it.
+  Every hat in the rollout gets this for free; the rule's check still runs on each.
+- **Cowboy, round 3**: the brim's near half is 4-5 rows deep across the brow (its top surface, lit) with the cream binding
+  under it; from behind the crown's humps are lower (CROWN_TOP N 7.2), so the pick's head clears them by 2 px. Side on
+  the brim is 50 px (front 17, back 33; back 35 reached the frame's edge on the axe, pick and rod), against the front's 64.
+  Lean folder: judge/pl2_p1g_hat_r3/, 35 checks, all PASS.
+
+## The rollout batches (proposed Dec 11; shoes first, the coordinator's order)
+
+Each batch gets a lean judge folder and is locked at 6+, or after about two rounds or a plateau. Carried into every batch, from
+the critic: cloth has form (a lit plane, a mid, a shade and one or two folds); first picks that contrast top against bottom;
+the pale and white dyes of every top tested at night on pale skin (never read as unclothed); skin gaps aimed at 0.10+.
+**The threshold rule** (the coordinator, Dec 12): never tune a piece to sit just under or over a check's line. Any reading within 5%
+of a threshold is FLAGGED in the brief for an eye check by the critic, whose verdict decides it. Flagged so far: the long tee's
+night gap 0.082 and the blouse collar's band 0.082 (line 0.08); the raglan's lit edge at the nape 62% (line 60%); the brick sweater's
+back view, which passes because its thick crew covers the nape and so sits in ruling 1's constant regime (185 skin px from behind
+against the 200 line, 7.5% under; the critic judges its night read from behind by eye).
+
+1. **Shoes**: shoes, wellies, sneakers, riding boots. Every facing and clip, the walk's and the run's foot plant, sit, and the
+   night plate. They unblock `?hd=1` alone, since every look wears shoes.
+2. **Everyday tops, led by the default look** (the coordinator, Dec 11): the SHIRT and the TROUSERS first (the default look
+   wears them, so with both installed `?hd=1` alone draws the default player from v2), then tee, long tee, sweater,
+   turtleneck, tank, polo, raglan, blouse, western, uniform. Patterns follow in batch 7.
+3. **Bottoms and socks**: skirt, work trousers, long skirt, pleated skirt (the trousers moved to batch 2), and the socks' recolour bands. The mini
+   skirt's 1x note is carried here: a slight flare or 2-3 clear folds.
+4. **One-pieces and outers**: dress, nightgown, robe, pinafore; jacket, cardigan, long coat, vest, open shirt, overalls, barn coat,
+   puffer, trench, apron, peacoat, shawl, raincoat. The tool split lets their hems and tails stand past the body.
+5. **Hats**: today's 9 and the 20 art hats, each under the hat rule (`crown_yield`, `overhead`), the cowboy's brim as the model.
+6. **Glasses and accessories**: today's 4 glasses and the 8 art glasses; the 8 accessories (bandana, bow, choker, earrings,
+   flower, headband, necklace, scarf done), the 8 wardrobe_acc pieces (hoops, flower crown, antlers, plague mask, porcelain,
+   cloth mask, satchel, backpack), and the gloves and cuff recolours.
+7. **Patterns and dyes**: the 4 old patterns and the tile patterns on the v2 tops, bottoms and outers, and the dyes. Each
+   top's pale and white dyes are tested on the night plate on pale skin.
+8. **Today's 14 one-piece outfits**: as v2 splits (`WARDROBE_OUTFIT_MAP`), once their pieces exist.
+
+## Hat batch, first item (the cowboy hat parked at 5.5 after three rounds; not installed)
+
+The round-3 blind check: the brim's top surface is fixed and S/N read as cowboy, but the hat rule's fix doesn't hold. At the N
+axe wind-up the blade drops in front of the crown and ENDS inside the hat's outline, with no handle under the band: an axe sunk
+into the hat. And the depths contradict: the head is in front of the crown while the handle is behind the hair, yet the hands show
+at the nape. At the pick wind-up the handle runs down into the crown and stops: partly in the crown. The checker passed both: its
+crossing test is too loose. At the start of batch 5 (the fix serves all 29 hats):
+1. **The crossing test**: the tool must show past the hat's outline on two OPPOSITE sides along the tool's OWN AXIS (above the crown
+   AND below the band or the brim's edge). The crown on both sides of the blade is not a crossing. Fix `overhead()` and add a
+   can-fail built from the r3 axe wind-up frame (judge/pl2_p1g_hat_r3/hat_rule_N.png).
+2. **One depth for the tool at the N wind-ups** (the critic's suggestion): the tool in front, its handle running from the head down
+   over the band and the brim. Work out whether it should also run over the hair to the visible hands, and stay consistent with the
+   no-hat look (today: the handle hidden behind the head). Without a hat it must look exactly as today's locked swing. Choose what
+   reads as physically true and write down why.
+3. **The cream binding** is the brightest value on the head and pulls the eye from the face: a step darker, the night edge still
+   0.08 or more.
+4. **Side on, a real brim is longer front to back than side to side**: 50 against the front's 64 is the wrong way round. Get the
+   side-on length as close as the tool limits allow, or reshape (a tighter side curl) so the front view needs less width.
+
+## Batch 1: shoes, round 1 (Dec 11)
+
+- `SHOE_KINDS` in clothes2.py: shoes, wellies, sneakers and riding boots, on the rig's own shoe (style2x's foot by its pose). The
+  sole is the leather's deep step, or the second colour (sneakers). The instep is lit. Boots carry the shoe up the shin to a
+  rim: wellies at 0.22 of the shin, riding boots at 0.12 with a turned cuff in the second colour.
+- First picks, each tested on the night plate (`nightpick`): shoes `#2e1e14`, wellies `#1a2a1c`, sneakers `#3a1e24` with
+  `#c8bca0`, riding boots `#2a2220` with `#8a6a4a`. At install, src/clothes2.js sets these as the items' `def` (flag on only).
+- New check: `shoe-plant` (the shoe's lowest row is the bare foot's or one under), with a can-fail.
+- New helper: `motion_strip()` (the shoes' foot-plant strips; it will also give the scarf's motion strip).
+- Every look in the sheets is shod (`shod`). Lean folder: judge/pl2_p1g_shoes_r1/ (81 checks, all PASS).
+- The critic's 5/10: the plain shoes 6, APPROVED; sneakers 5, wellies 5, riding boots 4 (round 2 below).
+
+**The plain shoes installed (Dec 11).** `write_layers(['shoes'])` copied into spr/hd as `pl2_shoes_shoes[_<group>]_<m|f>`
+(14 sheets), hd_index rebuilt (its index diff: those 14 entries only), and `SHOE_DEF` in src/clothes2.js gives the item its
+first pick (`#2e1e14`, flag on only). Smoke (flag off and on), test_hd, test_pl2 and hd_index pass. With `?hd=1` alone, a look
+whose every piece has v2 art now draws from v2 (in game: the hoodie, the shorts, the shoes and short hair, walking). The
+DEFAULT look does not yet: it wears a shirt and trousers (`it: hair short, top shirt, bottom trousers, shoes shoes`), which have
+no v2 art. The shirt comes in batch 2 and the trousers in batch 3; the default player draws from v2 once both are installed.
+
+## Batch 1: shoes, round 2 (Dec 12; the critic's round 1: 5/10, the plain shoes 6 and approved)
+
+The blocking note: the four kinds were colour changes on one rig shoe, nothing in the outline telling them apart. Round 2 gives
+each kind the part of its outline that names it (`SHOE_KINDS`, `BOOT`, `shoe_dress2`). The plain shoes are drawn exactly as in
+round 1 (re-cut, 0 px from the installed sheets).
+- **Wellies**: the shaft is its own part (`boot`) over the leg: a straight rubber tube 1 px wider than the shin each side (0.8 side
+  on), to a hand under the knee (0.42 of the shin), flaring 0.6 px to an open rim seen a little from above: the dark inside beside
+  the leg, the front lip on the row under the top edge at the highlight. A broad rounded toe (the foot rebuilt side on with the
+  heel and toe grown UP, so the sole keeps its line). A rubber shine down the shaft: a highlight streak beside a light one.
+- **Riding boots**: slim leather following the calf (0.5 px past the shin) to just under the kneecap (0.28), the top cut higher at
+  the knee's front side on (a Spanish top), a 3-row cuff in the second colour whose top row is the outline the renderer draws
+  against the leg (round 1 painted the cuff onto the leg as a material: no outline, so it read as the knee). A crisp 1 px leather
+  shine, a long narrow toe, a thin sole and a heel block, the arch under the instep shaded dark side on (cut away, it left the bare foot showing: a layer cannot remove a pixel).
+- **Sneakers**: a chunky toe (taller, the sole's line kept), a cream sole in its own material held at the cream's base step and its
+  top row (the side edge) lit (facing down, round 1's sole shaded grey-mauve and vanished at 1x), a step wider than the upper from
+  the front; two cream lace bars across the tongue (S), lace dots along the instep and a cream toe bumper (side on), a cream heel tab
+  (N).
+- **First picks** (`DEF`, each by `nightpick`): wellies `#1c3022`, a dark green a notch over round 1's (a hunter green `#2e5a36`
+  showed the rubber's shine by day but sat 0.033 from the skin at night on him from behind, where the visible skin is the shaded
+  backs of the legs, median 0.18; `#1c3022` clears it by 0.085). The shine and rim are held at the ramp's highlight, so they stay
+  the brightest the ramp has. Riding boots `#2a2428` with a wine cuff `#5a1f2e` (hue and value away from the skin: round 1's tan
+  `#8a6a4a` sat on the skin's shadow step). Sneakers `#3a1e24` with a sole `#a89c80`, a step under round 1's cream (the lit
+  cream sole from behind, walk N2, set the piece's median 0.06 from the skin).
+- **The walk's stacked boots** (E2-3, E6-7): side on the near boot over the far one gets a light-step line inside the outline the
+  renderer draws between them; the far boot is a step darker with its leg. The shine, the rim and this line are each their own
+  material held at one step (`c2_shoeg`, `c2_shoel`): shaded, a line broke into short pieces that the cluster rule melted into
+  specks.
+- **Sit N's warm line** is skin, and its cause is the layer order. From behind, seated, the base's grey shorts project down onto the
+  top of the shin; every bottom bares that skin in its own layer (it must, or the grey shows as underwear), and the bottom layer
+  is drawn over the shoes, so one row of the bottom's skin lies over the boot's top under its hem. No boot top can clear it, since
+  the bottom's skin covers whatever the boot does there. Round 2 does what a boot can do. Its top is placed per frame against the
+  hems of the bottoms drawn so far (`real_hems`: their cached layers), up to 4 px up the shin or 2 px down, and the leg's own
+  pixels under the top line belong to the boot (the knee's rounded end peeked out beside it). New check `boot-gap` (every frame
+  and facing, under the short shorts, the shorts and the mini skirt; can-fail: round 1's riding boots): PASS/FAIL on the held
+  frames, a NOTE for the fast ones. It still FAILS on sit N, the hurt's hold, the reach's kneel and a hoe frame, where the bottom's
+  skin covers the boot. **The fix is the engine's** (the coordinator's call): draw boots OVER the bottoms, a per-item order
+  (wardrobe378.js `WD_Z` is per slot; pl2.js composes in that order). Then a boot's top lies over a shorts' hem or a skirt's
+  edge, as it does on a body, and trousers go into tall boots, which is right for riding boots and wellies. Until then the line
+  shows in those frames.
+- **The checks**: `cloth-drift` compared nothing in round 1 (the shoes fell through to the scarf's region): now each planted shoe's
+  sole (its bottom 2 rows, exactly) on idle, sit and every tool clip against the clip's first frame in that facing, 172 comparisons
+  per kind and body, with a can-fail (1 px shift on the axe's W3); zero comparisons is a FAIL. The foot strips have the ground: the
+  line under the soles, ticks every 8 px that scroll with the planted foot (`WALK_STEP`, `RUN_STEP`; a fifth front and back) and a
+  yellow mark under each planted foot. The piece sheets' titles no longer say "stand-in shoes"; the dye strip shows the legs and feet
+  at 3x. `shoes_judge()` builds the lean folder; `old_new_shoes()` sets round 1 over round 2 (round 1's caches kept in
+  judge/_c2run/cache_shoes_r1).
+
+**Lessons from shoes round 1** (moved to LESSONS.md, People, Dec 12):
+- [P1g shoes r1, 5/10] Four kinds drawn as colour changes on one rig shoe read as one shoe. Give each kind the part of the outline
+  that names it: a welly's straight tube past the shin to an open lit rim; a riding boot's calf-hugging shaft under the kneecap, a
+  Spanish top, a cuff under a dark line, a long toe and a heel block; a sneaker's chunky toe, its lit cream sole a step wider than
+  the upper, and laces.
+- [P1g shoes r1] A garment painted onto the leg as a material has no outline against the skin: a cuff in a skin-near value read as
+  the knee. Draw a boot as its own part over the leg, so the renderer outlines its top, and keep a second colour away from the skin
+  in value and hue.
+- [P1g shoes r1] A lit line on a part's top row is lost: the renderer turns that edge into the outline against the part behind. A
+  rim or lip light goes on the row under it.
+- [P1g shoes r1] On a near-black first pick the v2 ramp's light and highlight steps barely rise over the fill, so no shine or rim
+  reads. Pick a mid-dark base whose highlight shows; the night gap is measured on medians, so a small bright shine costs nothing.
+- [P1g shoes r1] A thin lit line (a shine, a rim, a line parting two overlapping shapes) shaded with the form breaks into short
+  pieces that the cluster rule melts into specks: hold it at one step in its own material.
+- [P1g shoes r1] A check that compared nothing ("0 px over 0 comparisons") passed. Print the count, and fail on zero.
+- [P1g shoes r2] A 1-row sliver of skin between two outlines (a hem over a boot's top) reads as a seam. And a layer carries the skin
+  it bares over everything under it: the bottoms bare the skin under the base's grey shorts, so where those project onto the shin
+  (seated from behind) a bottom paints a row of skin over the boot below. Find the cause in the composite (which layer drew the
+  pixel) before moving shapes: four rounds of moving the boot's top could not clear it; the layer order can.
+
+## Batch 1: shoes, round 2's result and round 3 (Dec 12)
+
+**The critic, round 2: 5.** SNEAKERS APPROVED at 6 (polish: sitting W and E the pale sole ran past the heel and toe as a slab).
+Wellies 5 and riding boots 5: better shapes than round 1, but near-black lumps. Foot plant clean (no float, slide or sink).
+
+**The coordinator's rulings.**
+- *Tall boots over the bottoms* (commit 6e84dc84). src/clothes2.js tags wellies and riding boots `overBottom`. On v2 (pl2Layers)
+  such a boot is composed right after the bottom: trousers tuck in, and a bottom's bared skin no longer paints over the boot's
+  top. It stays under the top, one-pieces and outers. Low shoes and sneakers stay under the bottoms; today's wdLayers order is
+  unchanged. test_pl2 checks it. In clothes2.py: `TALL_BOOTS`, `look_layers` and `boot_gap` compose the same order, and the
+  top search counts only the boot's own top (`real_hems`).
+- *The welly keeps its night-safe base* (`#1c3022`). Its shine moves 1-2 steps brighter in its own colour, since the shoes
+  ramp's highlight is already its top step.
+
+**Round 3** (the last for these two; the coordinator then locks the better version). The critic's first fix: the shine, the rim
+and the parting line each get their OWN colour, well over the dark fill. The night gap is measured on medians, so this costs
+nothing there.
+- Wellies: the shine streak and the toe glint in the second colour, a pale grey-green sheen (`c2_sheen`, shoes2 `#a8b8a8`,
+  held at its base step). The rim stays on the boot's own highlight (in the sheen it read as piping). The top goes back up to a
+  hand under the knee (0.24). The line parting the pair (walk E) is the sheen, along the shaft only. INSTALL NOTE: the maker
+  must offer shoes2 on wellies (its slots are `shoes` only today), or the sheen won't follow a dye.
+- Riding boots: a lit plane down the shaft's light side, a warm glint (`c2_glint2`: the second colour's highlight step), the
+  calf's swell (`swell`), a Spanish top cut 3.2 px higher at the knee's front. The cuff is a taupe-tan `#8a7860`, desaturated so
+  it never reads as skin (the wine read as a sock top; on the white dye, as tube socks), under the dark top line.
+- Sneakers: side on, the sole lies only under the foot's full height. They install once rerun.
+- The judged round 2 was regenerated from commit 3a936425 (judge/_c2r2run) and kept in judge/_c2run/cache_shoes_r2j for old
+  beside new: `shoes_judge(J, old='cache_shoes_r2j', old_label='ROUND 2')`.
+
+## Batch 1: shoes, round 4 (Dec 12; the critic's round 3: wellies APPROVED at 6, riding boots 5, blocking on the cold read)
+
+- **Wellies installed** (14 sheets `pl2_shoes_wellies[_<group>]_<m|f>`, the index HEAD's plus only those entries; src/clothes2.js
+  gives them their first pick `#1c3022` / `#a8b8a8` and the second colour's slot `shoes2`, so the sheen follows a dye; flag on only).
+  Their polish: ONE streak a boot as it shows (the line's largest 8-connected piece left by the parts in front, 3 px or more: the cut
+  pieces were the lone sheen pixels that flickered on the walk N), no toe glint where the streak shows, none on the far boot side on
+  (it is in the near one's shade), and the line parting the pair in the welly's own green highlight (in the sheen beside the
+  streak, idle W and run E2 read as 2-3 parallel dashes of tape). Speckle passes.
+- **Riding boots, round 4** (judge/pl2_p1g_riding_r4/, local; not installed): the tan dashes are off the shaft and the second colour
+  is on the cuff only; ONE unbroken line down the shin's lit front from under the cuff to the ankle, carried over the foot's upper
+  (front on the foot is drawn over the shaft's lower half, which hid it), the shaft held at its base step (`c2_shoeb`) so the line
+  is its only light. The line is the leather's HIGHLIGHT step (`line_mat`): its light step is 0.06-0.09 luma over a dark fill and
+  did not show (a deviation from the critic's "light step", put to the coordinator). The cuff is a fold: 0.6 px proud of the shaft
+  (`cuff_flare`), lit under its top outline, a dark line under it on the shaft. First pick a dark brown `#30241e` (the line shows;
+  night 0.085; `#4a362c` read better by day but fell to 0.054 from the shaded backs of his legs at night).
+- **The garter** (the male body, mini skirt, sit S, held): the tall boot's own layer painted a row of skin (the knee, re-shaded
+  beside the boot's top) over the skirt's hem, since tall boots are drawn over the bottoms. `boot_trim`: a tall boot's layer keeps
+  skin only inside the boot; cloth-fit and tool-depth count the trimmed skin as left to the base. The top search (`real_hems`, `ok`)
+  now tests the rows themselves, as boot-gap does (the hem's outline under the boot read as the hem). boot-gap still FAILS on one
+  held frame: wellies, female, hoe N5 under the short shorts and the shorts, 3 px (approved as is).
+- Round 3's caches are in judge/_c2run/cache_shoes_r3 (old beside new).
+
+## Batch 1: the shoes LOCKED (Dec 12): every kind installed behind ?hd=1
+
+- **Riding boots locked at 6** (the critic: jockey boots with a tan fold cuff, no laces, the garter gone; the coordinator approved the
+  line on the leather's HIGHLIGHT step). Installed with the lock's polish: a 1 px shadow side down each shaft's right edge as the boot
+  shows (`shade_side`, `c2_shoed`, the leather's deep step held; pieces under 2 px dropped), so the shaft reads as a tube and the white
+  dye as a stiff boot; no toe glint and no parting line (one shine a piece: `no_toe_glint`; a lit line beside the shadow side melted
+  into a lone pixel); seated facing S or N the boot's top rides up to the kneecap (`sit_rise` 2 px); the cuff darkened to `#56442f`.
+- **The cuff at night** (the coordinator: male, the knee and the cuff the same grey). `night_measure` now measures a piece's second
+  colour where it touches the skin. **The band rule** (the coordinator's ruling, after the lock): it is enforced only on a BAND of the
+  second colour, a piece of it 3+ px thick (a 3x3 block fits in it, its outline counted) that borders the skin along 4+ px
+  (`BAND_BORDER`), as the cuff did (`band2_skin`: the band's fill within 3 px of the skin against that skin, 0.08 apart); thinner
+  trims (a sneaker's sole edge, a hoodie's cords, a scarf's stripe) are NOTE lines (`touch2_skin`). Measured: the riding cuff 0.092
+  (a band, passes); the hoodie's cream lining at the hood's opening IS a band (3+ px against the neck and jaw) and clears the skin by
+  0.090, so it stays; the sneakers' sole 0.021, the hoodie's cords 0.028, the scarf's stripes 0.020 are trims (notes). No single mid tan
+  clears both the lit knee standing (0.305) and the knee in the lap's shadow seated (0.17): with the boot ridden up to the kneecap the
+  dark tan `#56442f` clears both (0.092). Can-fail: round 4's `#8a7860`, sit S, read as a band (0.012).
+- **Wellies re-cut**: the top search is strict (`ok` allows no column; one column a boot let two boots add up to 3 px on a held
+  frame) and reads the top as it shows (style2x.bolden's doubled pixel); the female hoe N5 sliver is gone. boot-gap passes on every
+  held frame for both tall kinds.
+- judge/pl2_p1g_shoes_lock/ (local): check.txt (59 PASS, no FAIL), lock_3x.png. Ruling 1's can-fail (`night-mid-step-can-fail`) is in.
+
+## Batch 2 state (Dec 12)
+
+- The SHIRT and the TROUSERS (the default look's) are drawn: `shirt_dress` and `trousers_dress`, first picks the default look's
+  `#b8402c` and `#3a4e7a`, each worn with the other (LOOKS). Their layers are cut (`run shirt,trousers`); not yet judged.
+  - Shirt: style2x's shirt kind (the collar's wings, the placket), cuffs, a stitched hem, light 2 px buttons beside the
+    placket; from behind, a collar band and a yoke with a box pleat; side on, a standing collar and the placket.
+  - Trousers: the long bottom (fly, pockets, knee folds), a waistband with belt loops, a pressed crease, and a hem band over
+    the shoe's top.
+- **Finding, the pale-dye night test** (`night_pale`; the report's `night-pale` line for every top): a top dyed white
+  `#f4f0e8`, cream `#e8e0d0` or pale `#d8ccb0`, on the palest skin `#fbe4d4`, at night. The INSTALLED tops (hoodie, crop,
+  low-cut) measure 0.005-0.037 from the skin, far under 0.08: by moonlight a white top on pale skin is the skin's own value.
+  The value gap can't be met for those dyes. The coordinator should rule on what "never reads as unclothed" means there (the
+  outline and the folds part them; or a dye floor, a darker pale for the maker's whites).
+- **The coordinator's rulings (Dec 12), as built:**
+  1. *The default look's night gap from behind is a measuring artifact.* Where a frame shows under `SKIN_LOW` px of skin fill, a piece
+     is measured against the skin tone's mid step on the night plate, a constant (`skin_mid_night`: the middle of STANDARD 5's five lit
+     steps, the base, v2 step 3, 0.307 on the default skin: what that skin measures facing S). DEVIATION, for a ruling: the ruling said
+     60 px; fully clothed from behind the shaded neck, ears and hands come to 123-185 px (facing S, W, E 400-611), so 60 never
+     triggered and the default look still failed; `SKIN_LOW` is 200. With it the default shirt (0.127 facing S) and trousers pass in
+     every frame: LOOK_BASE kept, no colour changed. Can-fail `night-mid-step-can-fail`.
+  2. *Pale dyes on pale skin* (`pale_check`, `pale_edges`): the maker's whites stay. For every dye under 0.08 by area, every frame
+     (idle, walk 2, sit; S W N E; both bodies): wherever the top meets skin (4-beside), a line parts them, a pixel 0.08+ on the night plate
+     from BOTH the cloth's and the skin's medians (an outline, a seam, a shadow), or the two pixels themselves 0.08 apart; and at least
+     one fold shadow on the torso: a LINE (1-2 px wide: what a 3x3 opening removes, so the torso's shaded plane is not a fold) of 3+ px,
+     0.08+ under the cloth's median, off the frame's cast shadows (`torso_area`). Can-fail `night-pale-can-fail`: the shirt in white
+     painted flat. The seam is drawn twice: `skin_seams` (the cloth's pixel beside the skin re-materialled to its deep step held,
+     `c2_topd`, where the renderer draws no outline between: the same part's cloth and skin, the hand at the cuff, the neck under the
+     collar line) and `seam_fix` after the render (the despeckle and the clean pass melted lone seam pixels and lone contour pixels
+     back into the cloth; a lone seam pixel gets a second along the skin). The low-cut's scoop keeps its lowest point even (no dark
+     knot under the cleavage line: STANDARD 2b, `scoop_knot`), and the check leaves those 3 px out.
+     Applied to every installed top: the hoodie, the crop top and the low-cut top (both versions) are re-cut with the seams (and the
+     low-cut a fold down the back side on, its middle tuck fold longer), so they need re-approval and reinstalling; the old caches are in
+     judge/_c2run/cache_tops_installed.
+  3. The shirt's tool-depth fault (axe N0/N7, female): the collar band facing N changed the axe head's own edge; the collar yields to a
+     tool there, grown 1 px.
+- **The shirt, batch 2 round 1** (`shirt_dress`): collar points lying on the chest, lit on top; the placket's line with three
+  buttons on the top step (2 px each; in the light step they vanished); on him a chest pocket; the armpit pulls run on as drape folds to
+  the hem, the left lit; elbow creases; ribbed cuffs; the hem's last row held deep over the trousers (`hem_edge`: at night the red and
+  the blue sit 0.03 apart; this line parts them). From behind: the collar band, the yoke's seam, two folds from the shoulder blades (the
+  box pleat read as a tag). Side on: the standing collar, the placket and buttons, a fold down the back.
+- **The trousers** (`trousers_dress`): as drawn, plus the pull from the crotch across each thigh's top and the break over the shoe (a
+  fold across the shin over the hem band, lit above it).
+- **Round 1 judge folder** judge/pl2_p1g_tops_r1/ (local, 0.9 MB): brief.txt, check.txt (117 PASS, no FAIL: the shirt, the trousers
+  and the four installed tops re-cut), default_look_old_new.png (today's 1x beside v2, S W N E and the walk, day and night),
+  piece_shirt/trousers (+ _3x), pale_whites_night.png, installed_tops_seams.png, scarf_motion_W/S.png, strip_1x.png. Sheets:
+  `python3 <scratch>/tops_judge.py default pieces pale scarf installed`; check: `report(gids=['shirt', 'trousers', 'hoodie', 'crop',
+  'lowcut', 'lowcut_cl'], hats=[])` with `BOTTOMS += ['trousers']`, `TOPS += ['shirt']`. Not installed: the shirt and trousers, and
+  the re-cut hoodie, crop and low-cut tops, wait for the coordinator's approval (then `write_layers`, spr/hd, hd_index, and in
+  src/clothes2.js the shirt and trousers need no def: they are the default look's own colours).
+- **Next**: the other ten tops (tee, long tee, sweater, turtleneck, tank, polo, raglan, blouse, western, uniform), one GARMENTS
+  entry each with `skin_seams` at the end of its dress and `seam_fix` running for every top; each judged on the pale rule.
+
+## Batch 2 round 1's result: the shirt and trousers installed, the hoodie and crop top reinstalled (Dec 12)
+
+**The critic: batch 6/10.** SHIRT 6.5 and TROUSERS 6, both APPROVED; the 200 px threshold of ruling 1 accepted; the hoodie and crop
+top re-cuts (the seams of ruling 2) approved to reinstall; both low-cut versions ON HOLD until the coordinator sees a 3x crop of the
+neckline. The first fix: quiet the shirt's front (METHOD step 4, STANDARD 10b and 11.1).
+
+**The shirt's polish** (tests only, no new round; `shirt_dress`):
+- Kept: the two armpit drape folds and the hem line. Gone: the shirt kind's two short creases at the hem (style2x's tee_folds; undone
+  front and side on).
+- The elbow creases and her bust's form never under the MID step (v2 step 2): own materials in the top's keys, `c2_topm` (floor 2).
+  The bust's cast on the ribs is drawn as a pattern step on `c2_topm` pixels (`quiet_bust`): the renderer's casts run after a material's
+  floor, so on the shaded side they reached the deep step.
+- The placket a plain band (`placket_band`, `c2_topp`, floor at the base step, columns px-1..px+2, no fold in it): the three buttons
+  read as dots at 1x.
+- His chest pocket in the shirt's own red: a lit top edge (`c2_topl`, the light step held), a flap line (`c2_topf`, the mid step held)
+  and the pocket's cloth at the base step at least, so on the chest's shaded side it shows as a patch; the armpit's pull passes under it.
+  Round 1's dark opening and stitching read as a black mark at 1x.
+- Side on, the hem's roll: one lit row right across over the deep hem line (at night side on the shirt's and the jeans' backs sat in one
+  shadow, one dark column).
+- `quiet_zone`: a quiet mark changes a pixel's material only 2 px inside the torso and bust (8-neighbours) from anything else. The
+  renderer's despeckle reads its neighbours' material: the placket band beside an arm's outline (female axe S1) left that outline pixel
+  with no neighbour of its kind and it melted into the sleeve (the arm check, 12/14). A crease's material stays off the sleeve's edge.
+
+**Installed** (`write_layers(['shirt', 'trousers', 'hoodie', 'crop'])` into spr/hd, 56 sheets; hd_index 0 errors; the index HEAD's plus
+the 28 new shirt and trousers entries: the hoodie's and crop's entries are unchanged, same boxes). No JS change: the shirt and trousers
+are the default look's own colours. The hoodie and crop layers are the approved re-cuts (cache_b2r1, byte-identical).
+- `?hd=1` ALONE now draws the default player from v2 (in game: layers base, shoes_shoes, bottom_trousers, top_shirt, hair_short;
+  pl2Ok true, PL2.force false, the walk drawn from v2). The default look carries `pat.top = 'plaid'`, so the engine lays its plaid tile
+  on the v2 shirt (wdMaps2's tile path): in game the default player's shirt is plaid. Patterns are batch 7; the plaid on v2 is not judged.
+- `test_hd.js`: its checks of today's 2x path (a frame laid pixel for pixel, finer than a game pixel, the 1x fallback) set the v2 table
+  aside while they draw (`HD.pl2 = null`, restored after): with the default look on v2, drawSpr handed the farmer to pl2.js and three
+  checks compared v2 art with the old path's sheet.
+- Checks: judge/pl2_p1g_install_b2/check.txt (shirt, trousers, hoodie, crop: 85 PASS, 0 FAIL), smoke flag off and on
+  (`state [32,true,true] ERR []`), test_hd ALL PASS, test_pl2 ALL PASS (43), hd_index 0 errors.
+
+**The low-cut's neckline** (judge/pl2_p1g_lowcut_neck/, local; not reinstalled): 3x crops facing S, INSTALLED | R1 (the judged re-cut)
+| EVEN, each version, body, day and white at night. R1 has a 6 px dark bar across the scoop's lowest point right under the cleavage line:
+skin_seams kept it even, but `seam_fix` (after the render) painted it deep again. EVEN: `seam_fix(A, B, keep=scoop_knot(F))` for the two
+low-cut tops. **The coordinator approved EVEN** (R1's bar showed plainly at night in white; EVEN keeps the single mid-step line with
+nothing dark under it, STANDARD 2b). Both versions reinstalled as EVEN: 28 sheets (the index unchanged: same boxes);
+judge/pl2_p1g_install_lowcut/check.txt 58 PASS, 0 FAIL (cleavage-line f: one line in 77 frames, 1 px, 3-5 px, the skin's mid step, no
+fork; night-pale passes with the lowest point left out); smoke off and on, test_hd and test_pl2 ALL PASS, hd_index 0 errors.
+
+**Lessons**: moved to LESSONS.md (People, the P1g batch 2 rows).
+
+## Batch 2 round 2: the ten everyday tops (Dec 12; judge/pl2_p1g_tops_r2/, local; not installed)
+
+The shirt's lesson from the start (quiet interiors; marks only where they name the garment; one or two folds). `TOPS10` in clothes2.py,
+one GARMENTS entry each, worn with the default trousers (LOOKS). Common helpers:
+- `quiet_top`: `quiet_front_folds` (style2x's tee_folds swapped for the two armpit pulls alone, each ridge one step up: the tee kind's
+  chest line and hem creases gone), the hem band (or `rib_band`), `side_hem` (side on: the hem creases undone, one fold down the back
+  from the shoulder blade, the lit roll over the deep hem line), `hem_edge`; `quiet_bust` facing S; `skin_seams(cloth=QUIET_CLOTH)`.
+- `collar_points` (the shirt's, scaled, or rounded), `nape_band`, `side_collar`, `col_stamp` (a placket or button only where 2+ px
+  of it show), `stud`/`stud_mask` (a metal snap or button, `c2_met`: the metal slot's light step held, whole or not at all),
+  `sleeves_to`, `cuff_band` and `rib_cuffs` (off the sleeve's edge: a cuff's outline pixel of its own material alone among the sleeve's
+  melted into the cuff, the arm check).
+- The pieces: tee (crew rib, short sleeves); long tee (long sleeves, narrow cuffs, the elbows at the mid step); sweater (3-row knit rib
+  at the hem, rib cuffs, a two-row crew rib); turtleneck (`neck_roll`, a tube up the neck to under the jaw, the roll's edge a line);
+  tank (the crop kind tucked at the waist, straps, armholes cut to above the bust's side; from behind the back up to the nape); polo
+  (soft collar points, a short placket with two buttons, the throat's small V); raglan (a ringer: the 3/4 sleeves in top2 carried up to
+  the neckline on the armpit-to-neck diagonal, its cuffs and the crew rib in the body's colour); blouse (a rounded flat collar in top2,
+  two soft gathers, cuffs); western (the shirt's collar and placket, a top2 yoke with a point over each side of the chest and one at the
+  back, three metal snaps); uniform (a top2 standing band collar and belt, a brass buckle and three buttons, top2 cuffs, the hem over the
+  hips).
+- First picks (`DEF`, each by `nightpick` on the night plate): tee moss `#3e5230` (0.097), long tee white `#f4f0e8` (0.101), sweater
+  oatmeal `#ece6da` (0.084), turtleneck khaki `#6a5a3a` (0.087), tank near-black `#222226` (0.094), polo dark teal `#24484a` (0.113),
+  raglan `#24242a` with white sleeves `#f4f0e8` (0.089), blouse mauve `#7a4a5a` with a white collar (0.093), western rust `#8a4a2a` with
+  a dark brown yoke `#3a2a20` and brass snaps (0.091), uniform olive `#5a6440` with `#2a2018` and brass (0.133). Long-sleeved crew necks
+  fail every mid value twice (from behind the reference is the shaded nape; at the axe wind-up from behind the raised sleeves meet the
+  hair), so the long tee and the sweater are light; no colour gets a white panel 0.08 from lit skin by moonlight (0.078 at most), so the
+  raglan is a ringer (its cuffs and the crew rib in the body's colour: the white never borders the skin). At install, src/clothes2.js
+  gives these as each item's `def` (flag on only).
+- Fixes the checks forced, kept for the rollout: side on a fold across the chest (hers level along the bust's shaded side, one row,
+  6 px: a diagonal 1 px line broke into clusters the renderer's cluster rule melted, and on the lit side a white's light and base steps
+  share one value at night) so a pale dye shows a fold (ruling 2); `sliver_fix` (a collar or yoke pixel boxed in by outlines where an
+  arm crosses takes its ramp's outline step: the speckle check); the uniform's belt held at its base step (`c2_belt`, its top row
+  `c2_beltl`: shaded with the torso it moved 1 px on the breath); the tank's bared shoulder its own part over the torso (`tank_skin`,
+  outlined against the cloth only: seated from behind in the arms' shadow the cloth's deep seam sat on the shaded skin's value at night
+  in white).
+- Lean folder judge/pl2_p1g_tops_r2/ (2.7 MB): brief.txt, check.txt (192 PASS, 0 FAIL), strip_1x.png, old_new_2x.png, piece_<top>.png
+  and _3x, pale_whites_night.png. Built by the scratchpad's `tops_r2_judge.py` and `tops_report.py` (report in two halves).
+  Not installed: the tops wait for the critic's round.
+
+## Batch 2 round 2's result: seven tops installed behind ?hd=1 (Dec 12)
+
+**The critic: batch 5.5.** The shirt lesson landed, the fronts are quiet. APPROVED: tee 6.5, polo 6.5, uniform 6.5, long tee 6,
+turtleneck 6, tank 6, blouse 6. NOT approved: sweater 4.5, raglan 5, western 5.5 (round 3 below). The batch-level gap to Stardew:
+all ten share one outline and differ mainly by colour; Stardew changes the OUTLINE per garment (bagginess, cuffs, collars, hem
+shape). Carried into every later batch.
+
+**The lock polish** (tests only, no new round):
+- *White too bright* (the brightest mass on screen, the eye on the shirt before the face): the long tee's and the blouse collar's first
+  pick one step down to an off-white `#eae5da`. That is the darkest light value the night gap allows: the long tee 0.082 and the
+  collar's band 0.082 (the next step, `#e8e3d8`, 0.078; cream `#e8e2d4` 0.077). Day median 0.94 to 0.90.
+- *The blouse's gathers* (they did not show at 1x): tried as two and three 5 px folds with lit ridges; at 1x they were two faint dashes
+  on him and nothing on her bust (its mid-step floor). DROPPED: the collar alone names the blouse. The blouse is re-cut.
+- *The turtleneck's khaki on the ground's value* (in game the soil measures 0.34-0.37 by day, the grass 0.33-0.36; the khaki 0.357,
+  and its hue sits between them). DECISION, for the coordinator: the night gap pins a crew-necked long sleeve to a day median of about
+  0.33-0.37 (lighter fails male sit E against the skin, 0.057 at `#7e6a44`; darker fails the nape contact from behind, 0.069 at
+  `#5a4a30`), which IS the ground's value, so no value nudge passes. It leaves the ground by chroma instead: a charcoal grey `#58585c`
+  (night 0.091, the nape 0.090; slate `#525a66` and plum `#5e4e6a` also pass). In game on the soil it now reads apart. Reverting is one
+  string in DEF and TOP_DEF.
+
+**Installed** (`write_layers` of tee, longtee, turtleneck, tank, polo, blouse, uniform into spr/hd: 98 sheets and their packs; hd_index
+0 errors; index.json is HEAD's plus only those 98 entries). `TOP_DEF` in src/clothes2.js gives each its first pick (flag on only; the
+tee, long tee, turtleneck, tank and polo had no def before, so today they kept the look's top colour). Checks:
+judge/pl2_p1g_install_tops7/check.txt (150 PASS, 0 FAIL), smoke flag off and on (`state [32,true,true] ERR []`), test_hd ALL PASS,
+test_pl2 ALL PASS (42), in game with `?hd=1` alone a look in each top draws from v2 with its first pick.
+
+## Batch 2 round 3: the sweater, raglan and western (Dec 12; judge/pl2_p1g_tops_r3/, local; not installed)
+
+The batch note ("change the OUTLINE per garment") carried into each. New helpers: `local_xy` (the cloth's coordinates before the bend
+at the hips), `grow_part` (a part grown by pixels that take the nearest old pixel's normal), `fuller_sleeves` (sleeves grown across,
+to a cuff or to the sleeve's end), `blouson`, `rib_hem`, `crew_neck`, `shirttail`/`tail_hem`, `yoke_edge`, `pearl`, `tool_clear`
+(tools grown 2 px: what an outline change adds keeps 1 px clear of a tool side on). New materials: `c2_rib` (a knit rib, MINCL 2),
+`c2_seam2` (the second colour's deep step, held), `c2_pearl` (metal highlight, held), `c2_yokel` (the second colour's light step, held).
+- **Sweater** (`sweater_dress`): brick `#9a4434` (night 0.135, hair 0.092); baggy sleeves (+1.2 px) gathered into rib cuffs; the body
+  bloused 2 px each side over a 4-row hem rib at the torso's own width (it grows under arms in FRONT of the body, never over one
+  behind it); hip length (hem 98.6); a thick crew neck as its own outlined part; two back folds. Round 2's rib had melted: its 1 px
+  columns were clusters under MINCL 5, so it read as one grey row.
+- **Raglan** (`raglan_dress`): oxblood `#4a1a1e` with heather-grey sleeves `#6a6a6c` (skin 0.085, sleeve band 0.110, nape lit edge
+  62%). Round 2's panel lay between the seam and the neck (the waistcoat read); the sleeve colour now lies OUTSIDE the seam. The seam
+  is a dark line from the neckline's side to the hanging arm's inner edge, then under the arm to the side seam, locked to the torso
+  (placed by the arm frame by frame it drifted 1 px). A body-colour ring wherever a sleeve meets visible skin (not hands: lone ring
+  pixels on an edge melted the arm's outline). Fuller sleeves front and back only (side on they covered the only fold strip).
+- **Western** (`western_dress`): rust `#8a4a2a`, a buckskin yoke `#a8865a` with clear points, its edge lit over a dark seam line,
+  pearl snaps `#d8d0c0` (2 px lit dots), a curved shirttail (`WEST_TAIL` 1.6/0.4 px; centre and width from the rig, `TAIL_HALF`,
+  `TAIL_SIDE`); hem kept at 96.4.
+- **Measuring changes** (narrower, to what each check describes; the installed tops still pass): night-pale's seam and fold lines
+  use the dyed colour's own median (a two-tone piece's second colour pulled the piece median onto the white's deep seam); tool-depth
+  leaves out a translucent smear pixel the garment frame draws in empty space (the rig's smear clip follows the silhouette).
+- check.txt 68 PASS, 0 FAIL. Old caches: judge/_c2run/cache_tops_r2. Sheets: scratchpad `b4/r3_judge.py`; report: `b4/rep.py`.
+- At install, src/clothes2.js `TOP_DEF` gets sweater `{top:'#9a4434'}`, raglan `{top:'#4a1a1e',top2:'#6a6a6c'}`, western
+  `{top:'#8a4a2a',top2:'#a8865a',metal:'#d8d0c0'}`.
+
+## Tops r3's result: the sweater and western installed, the raglan's last pass (Dec 12)
+
+**The critic (r3 blind check):** SWEATER 6 and WESTERN 6, APPROVED (the sweater's night read from behind judged OK by eye); RAGLAN 5.5,
+one last targeted pass, then lock its better version.
+
+**Installed** (lock polish, tests only): the sweater's crew neck from behind is a rib roll with no outline of its own (at the male
+axe wind-up N the outlined band read as a hood or a patch: `crew_neck` facing N, contour 0, a lit top row and a shaded underside); the
+western's shirttail dips 3.2 px (`WEST_TAIL`, was 1.6; it shows at 1x and the rigid-torso check passes). `write_layers(['sweater',
+'western'])` into spr/hd, 28 sheets plus packs; index.json HEAD's plus only those entries; `TOP_DEF` gets sweater `#9a4434` and
+western `#8a4a2a` / `#a8865a` / `#d8d0c0`. Checks: judge/pl2_p1g_install_tops2/check.txt 54 PASS 0 FAIL; smoke off and on, test_hd,
+test_pl2 ALL PASS (42), hd_index 0 errors; staged sheets equal a live cut (0 px).
+
+**Raglan round 4** (judge/pl2_p1g_raglan_r4/, 40 PASS 0 FAIL; round 3's caches in judge/_c2run/cache_raglan_r3): the crew rib grown
+from the visible skin (1 px), so the grey covers the whole shoulder top at rest and the seam starts at the rib; warm grey `#726a60`
+sleeves in their own material `c2_rsl` (CAP 3: no lit stripe, the critic's "metal pauldrons"); side on no lit hem roll (it read as a
+belt), the row held at base (`c2_topb`); the crew rib in the sleeves' grey, 2 px, parted from the panels and the seam by a body pixel
+(a trim, not a band) so the nape's contact is lit along 100%; side on the panel-to-neck gap held at the body's deep step.
+Not installed: the coordinator locks the better of rounds 3 and 4.
+
+**The watering-can notes** (the coordinator asked): check.txt's `tool-parts` NOTE listed can W0-W2 (194-474 px) and strike W frames
+on EVERY garment, the same counts whatever the garment. Cause: the base cache (judge/_c2run/cache/base_*.pkl, Dec 6 18:40) predated
+the tool split by depth (91980c6b): its tool parts had the can and the club facing W in the FRONT part, where the installed shared
+sheets and the current code put them in the BACK part. 474 = 237 px moved, counted in each part. No layer depends on it (a layer is
+cut against the body layer A, unchanged), and tool-depth could only have shown a fault where a garment's pixels lay on those moved
+pixels, which none did: nothing installed is affected. The base cache's tool parts are refreshed (A asserted unchanged; the old
+pickles kept in judge/_c2run/cache_base_dec6); the notes are gone from the r4 report. Installed pieces' cached notes refresh when
+next re-cut.
+
+## The raglan LOCKED at 6 and installed: all ten everyday tops done (Dec 12)
+
+Lock polish (tests only, the critic's first fix and the coordinator's notes): each sleeve a broken light-step plane on its top-left side
+and one armpit pull, off the middle of the tube (`sleeve_form`: the plane 60-90% of the way from the bone to the edge, broken at the
+elbow, in `c2_yokel`, the second colour's light step held; the pull a step down from the armpit up onto the sleeve); the crew rib back in
+the body's colour (round 4's grey rib touched the skin at 0.042 by night and made three parallel lines by the neck), its dark seam
+against the skin; the male's shoulder eased 1 px (`fuller_sleeves(ease=1.0)`). The nape's contact is again lit along 62% (passes the
+60% line; FLAGGED under the threshold rule): a lit edge in the body's colour cannot count there, since oxblood's highlight by moonlight
+is 0.156 against the hair's 0.08 (0.076 apart). Installed: `write_layers(['raglan'])`, 14 sheets plus packs, index HEAD's plus only
+those; `TOP_DEF` raglan `#4a1a1e` / `#726a60`. Checks: judge/pl2_p1g_install_raglan/check.txt 40 PASS 0 FAIL; smoke off and on,
+test_hd, test_pl2 ALL PASS (42), hd_index 0 errors; in game it draws from v2 with its first pick.
+
+## Batch 3: bottoms and socks (planned Dec 12; the coordinator: go on after tops r3)
+
+**The pieces** (wardrobe_body378.js ids, so the sheets are `pl2_bottom_<id>`): `skirt` (knee length; no def today, it keeps the look's
+bottom colour), `pleated` (def `#3a4a3a`), `longskirt` (def `#4a3a4a`), `worktrousers` (bottom `#5a5a3a`, bottom2 `#3a3a28`), plus the
+mini skirt's 1x note (the critic: a slight flare or 2-3 clear folds) and the socks.
+- **Skirt and pleated**: the mini skirt's machinery (`skirt_shape_front`, `skirt_side`, `skirt_drape`, `lit_hem`, `hem_shadow`) with a
+  length (to about the knee: the thigh is 9.4 px from the hip, so a hem near SKIRT_LEN 12-13) and its own OUTLINE (the batch note):
+  the knee skirt an A-line flare that stands off the knees; the pleated skirt a straighter fall with the pleats as 3-4 vertical
+  folds that fan with the stride, and a hem that zigzags 1 px at each pleat. Modesty as the mini's: the legs under it skin to the
+  hips, no-underwear in every frame.
+- **Long skirt**: to mid-calf. The front shape extrapolates the thigh past the knee, which is wrong when the knee bends (sit, the
+  reach's kneel, the run): it needs the shin as well, a hull of the hips, knees and the hem over each shin, and seated the cloth over
+  the lap and down the shins. Tool clips: what it adds past the legs yields to the hoe's and the pick's heads at the ground
+  (`tool_clear`). The hardest piece; do it last.
+- **Work trousers**: `trousers_dress` plus bottom2 patches on the knees (their own outlined part, lit top edge), a cargo pocket on the
+  thigh's side, a double seam down the outside, and a fuller cut than the jeans (the outline).
+- **Socks** (no layer: today's recolour of the base's leg slots, `wdPut2` in wardrobe378.js: ankle socks the ankle keys, crew the
+  ankle and shin keys, knee socks those and the knee keys). On the v2 base the slots lie as bands: knee rows 105-109, shin 110-121
+  (the lower leg and foot), ankle 113-115 (idle S; side on knee 105-111, shin 106-121). So socks already draw on v2; the batch checks
+  them: a sock sheet (the base's keys recoloured as wdPut2 does, with each shoe kind and with the shorts, mini and short shorts), drift
+  (the bands are the base's, so 0), the night read against the skin, and the crew band's top edge against a shoe's top.
+
+## Next: batch 2, everyday tops (planned)
+
+- **Where things stand.** Shoes round 1 is waiting for the judgement, and the coordinator was asked whether to install it before
+  the judgement (it unblocks `?hd=1` alone). On install: copy `write_layers(SHOES)` into spr/hd as `pl2_shoes_<kind>`, rebuild
+  hd_index (only when `git diff` on index.json shows none of the hair worker's hunks), add the shoes' first picks as their `def`
+  in src/clothes2.js (`SHOE_DEF`, see batch 1), then run smoke (flag off and on), test_hd and test_pl2, and send a `?hd=1`
+  in-game shot (scratchpad `c2/shot_c2.js`, without `pl2=1`).
+- **The pieces**: tee, long tee, shirt, sweater, turtleneck, tank, polo, raglan, blouse, western, uniform. Each is a GARMENTS
+  entry like the hoodie's: an outfit (style2x `kind` tee/shirt/crop, `hem`, `sleeve`) and a dress function for its features:
+  - tee: the sleeve at 0.36;
+  - long tee: sleeve 1.0, cuffs;
+  - shirt: kind shirt, a collar, a placket with buttons;
+  - sweater: knit rib at the hem and cuffs, a soft crew neck;
+  - turtleneck: a rolled collar up the neck;
+  - tank: no sleeve, a scoop, straps;
+  - polo: a collar and a short placket;
+  - raglan: the sleeves in `top2` on a diagonal seam;
+  - blouse: a `top2` collar and soft gathers;
+  - western: a `top2` yoke and `metal` snaps;
+  - uniform: a `top2` collar and belt, `metal` buttons.
+  The wardrobe ids are already in wardrobe_body378.js, so the sheets are `pl2_top_<id>` and no maker entries are needed.
+- **Carry the critic's notes** (see the batches above). Cloth has form: a lit plane, a mid, a shade and one or two folds, as
+  the low-cut top now has. First picks are tested with `nightpick` and aimed at 0.10 or more, contrasting with the bottoms. The
+  pale and white dyes of every top are tested on the night plate on pale skin. Add a scarf motion strip with `motion_strip`
+  (the tails across walk, run and the hit), as the critic asked.
+- **Lean folder** judge/pl2_p1g_tops_r1/: brief, check (report(gids=TOPS)), one piece sheet per top (pass `judge=` to
+  `sheets`: its default is the s1 folder), strip_1x.

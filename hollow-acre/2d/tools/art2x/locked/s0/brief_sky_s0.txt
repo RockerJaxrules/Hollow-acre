@@ -1,0 +1,216 @@
+S0: SKY, WEATHER, LIGHT and EFFECTS style sample. At 2x in the approved world style (STANDARD 12), with the style-2
+player for scale, on one stage: a screen of the farm (1280 x 720 art px). The stage has:
+- the woods;
+- Grandpa's farmhouse (B0) with its chimney, windows and porch lamp;
+- the yard and the path;
+- the pond, with a mill-stream cascade falling into it;
+- the planted field (C0) behind its fence, with the post at its middle;
+- a lantern at the field gate;
+- a chopping stump.
+Drawn by world/s0.py (`python3 s0.py`, which writes this folder). check.txt: 0 FAIL, 22 PASS.
+
+The stage is built ONCE, unlit, as layers (the ground, the trees, the sprites, the masks). Every hour, weather and
+effect is a grade, an overlay, a particle system or a glow pass over it, which is how the engine will draw them (ENGINE
+NOTES below). Nothing is stamped: every drop, leaf, mote, firefly, ember, puff and chip has its own size, speed, phase and
+path from a seed. Every loop closes: each particle makes a whole number of its own cycles per loop (checked: frame 16 is
+frame 0).
+
+FILES (every GIF is at play scale, 1x, unless it says 2x or 3x)
+1. TIME OF DAY (1:1 plates; S0_times_overview.png is the six at half size, for the overview only):
+   time_dawn, time_day, time_golden, time_dusk, time_night, time_3am.png
+   - Dawn: the sun low in the east, pink-gold on what faces it, the shade still blue, a pale lilac haze, long shadows
+     thrown WEST, the night's mist still on the pond.
+   - Day: the approved W0 light. The sky and its clouds are in the pond.
+   - Golden hour: warm low light, violet shade, long shadows thrown EAST, a warm bloom.
+   - Dusk: the STANDARD 12.4 split grade. The lamp is lit (STORY_V2 2.3: lit by dusk), and the windows spill their
+     light onto the yard. The Hollow is at its post, its face lit.
+   - Night (STANDARD 9): the moon wash, the lantern's ten paces, the windows, the gate lantern, and the moon in the pond.
+   - 3 A.M., THE WRONG HOUR (STORY_V2 2.4: the bell rings by itself and it walks):
+     - the moon turns a sick grey-green;
+     - the farmhouse lamp has DIED (the window dark);
+     - the lantern gutters low;
+     - the colour drains, and there are no stars in the water;
+     - the pond shows the Hollow standing on its bank where nothing stands (rule 6: reflections don't count).
+2. THE SKY PAST THE RIM: S0_rim_times.png and rim_parallax.gif.
+   - The map's edge: the grass to the rim with its rail, the cliff face falling away, and the far valley below (the rim
+     postcard's own far valley, at its scale) under each hour's haze.
+   - At night the valley's houses show their lit windows; at 3 a.m. they are dark.
+   - The GIF pans the camera: the valley moves at a third of the ground's speed and the haze in the gorge at two thirds
+     (parallax).
+3. WEATHER:
+   - weather_drizzle.png/.gif: fine short drops, sparse and faint; rings on the pond; the ground just darkened.
+   - weather_rain.png/.gif: heavy rain.
+     - Long slanted near drops and short dim far ones, two depths.
+     - Crowns where the drops land on the ground; rings where they land on the water and in the puddles.
+     - Dark puddles in the low spots of the path and the yard, taking the grey sky, their far edge lit.
+     - Wet earth a value darker; a grey-blue haze thickening toward the far edge.
+   - weather_storm.png/.gif and light_lightning_strip.png: a thunderstorm.
+     - Wind-driven rain and a darker ambient.
+     - The strike lights the whole scene for ONE frame, cold and hard (the lights lifted, the darks kept dark), and every
+       drop is caught by it.
+     - Then a dark frame, a second smaller flash, and the fade.
+     - The bolt itself is seen only where the camera sees the sky: in the pond.
+   - weather_fog.png/.gif: rolling fog banks, thick in their cores and thin between, heaviest on the low ground (the
+     pond, the field); wisps at the banks' edges. Never a flat veil.
+   - weather_wind.gif and weather_wind_strip.png: a gust wave crossing east. The tufts bend in turn, the tree crowns sway
+     (the trunks still), the leaves stream, and the chimney smoke is laid flat.
+   - weather_frost.png: the first frost (October), at dawn.
+     - The grass is greyed with rime, its blade marks and the tufts' tips white.
+     - The roof is white, but bare over the warm chimney.
+     - A rime line runs along the rails and the crops' tops.
+     - There is ice at the pond's edge, with cracks; the middle is still open water.
+     - The player's breath shows.
+   - The story's own weather:
+     - story_fog_hollow.gif and story_fog_hollow_strip.png: FOG IS ITS FRIEND (rule 7). The bank rolls over the field
+       and swallows the Hollow, glow and all (the fog is drawn over the glow layer). When it thins, it stands nearer.
+     - weather_harvest_night.png/.gif: HARVEST NIGHT. Every lamp in the valley hangs on its hook round the field
+       (Gideon's hooks, ch. 12), each its own height and lean, flickering on its own rhythm, with a rare spark. The
+       field is a ring of light, and the Hollow is held at its post in the middle.
+4. PARTICLES AND EFFECTS (S0_frames.png has key frames of the moving ones):
+   - fx_leaves.gif: falling leaves. Each has its own shape (four turns of a leaf, three colours), its own size and fall,
+     and comes from its own tree, with a faint shadow under it; they land and lie.
+   - fx_motes.gif (with light_god_rays.png): dust motes drifting in the light shafts, seen only where a shaft lights
+     them.
+   - fx_fireflies.gif: dusk. Each firefly drifts on its own loop and blinks on its own rhythm: a 2x2 core with a soft
+     glow. Never two lit within 90 px across and 12 px down of each other (STANDARD 12.4).
+   - fx_chimney_smoke.gif: day, and night with sparks. The W0 solid puffs (never a blur): each grows, leans with the
+     wind and thins as it rises.
+   - fx_pond_mist.png/.gif: dawn mist lying on the pond, drifting.
+   - fx_embers_stove.gif (2x): Grandpa's farmhouse inside at night (I0). Embers rise from the stove's fire, cooling from
+     white-yellow to orange to red and out; the firelight flickers. The lanterns' sparks are in the Harvest Night GIF and
+     the chimney's in the smoke GIF.
+   - fx_water.gif and fx_water_strip.png: the cascade's white water and its foam, rings from fish rising, and a frog's
+     splash (a crown of droplets, then a ring).
+   - fx_footsteps.gif (2x) and fx_footsteps_strip.png: the player walking.
+     - Dry (top): a puff of dust off each heel strike.
+     - Wet (bottom, in the rain): mud flecks thrown back, and prints left in the mud, fading.
+   - fx_tools.gif (2x) and fx_tools_strip.png: the world side of the locked tools.
+     - The axe's chips off the stump, the pick's spark and stone chips off the rock, the hoe's clods.
+     - They use CHIP_SIZE, CHIP_RGB and the 4 px spark plus from the player sheet (style2x.py), so they match it.
+     - Here they fly on, fall, bounce once, settle and fade.
+   - fx_hollow_glow.gif and fx_hollow_glow_layer.png: the Hollow's GLOW LAYER (PIPELINE 11). The sheet shows the
+     unlit sprite, the glow mask alone, and the night composite. The candle flickers: the warm point pulses on its own
+     rhythm.
+   - fx_breath.gif (3x): breath on a cold night. A puff at each breath and a pause between, its lobes their own sizes,
+     rising and thinning, lit warm by the lantern.
+5. LIGHT:
+   - light_pools.png: crops of the night and dusk plates.
+     - The windows' light is spilled on the yard in THEIR OWN SHAPE (the glazing bars as darker bars across it, fading
+       with distance), never a round blob.
+     - The porch lamp, the gate lantern and the player's lantern each throw a pool (W0's fall curve).
+   - light_god_rays.png: golden hour. Shafts through the gaps in the crowns, cut where a crown stands, with the motes.
+   - light_lightning_strip.png: see the storm.
+
+ENGINE NOTES (for the engine worker: how each one is drawn)
+- THE HOURS are a palette grade, one full-screen pass over the unlit frame, its parameters on the hour's curve:
+  - day: the W0 ambient multiply;
+  - dawn and golden hour: split grades (a LIT and a SHADE colour mixed by the unlit pixel's luminance, like 12.4's
+    dusk) plus a bloom from the sun's edge and a distance haze;
+  - dusk: STANDARD 12.4 exactly (w0.dusk_split), with the unlit greens greyed;
+  - night: the moon wash plus the light map (night362.js);
+  - 3 a.m.: the same night pass with three parameters turned: the moon's tint and level (grey-green, 0.21), the lamps'
+    strength (0.5), and a saturation drain (30%). The dead window is a story state: the lamp is out.
+- LONG SHADOWS at dawn and golden hour are a shadow pass. Each standing sprite's silhouette is flipped under its foot,
+  stretched (0.55-0.62 of its height) and sheared away from the sun (west at dawn, east at golden hour). They are drawn
+  to a shadow layer before the sprites, only on the ground.
+- THE SKY IN THE WATER is a reflection pass on the water tiles:
+  - an hour's sky gradient (the horizon colour at the far bank, the zenith at the near one), blended into the water's
+    own colour at 0.36-0.5;
+  - a cloud texture scrolled east, one lap a loop;
+  - at night, a moon disc and a few stars from a fixed list;
+  - glint lanes as small sprites.
+  Sprite reflections are the sprite flipped, at half height (foreshortened from above), offset row by row for ripples,
+  masked to the water. The 3 a.m. reflection is a scripted sprite in the reflection layer ONLY.
+- THE RIM BACKDROP is three parallax layers:
+  - the far valley, a baked image, at 1/3 of the camera's speed;
+  - the gorge's haze band at 2/3;
+  - the ground at 1.
+  The hour sets their tint and haze colour; the valley's lit windows are a short list of glow points.
+- RAIN is a world-space particle system. Each drop has a landing spot, a height, a fall rate, a length and a depth (near
+  or far). It is drawn as a 1 px slanted line, the head lighter. On landing it spawns a 3-frame crown sprite, or a ring
+  where a mask lookup says water or puddle. Densities on screen: drizzle about 270, heavy rain 920, the storm 1180.
+  - Wet ground is a grade on the bare-earth and grass tiles.
+  - Puddles are a baked mask of the path's and yard's low spots, drawn with the sky reflection.
+- LIGHTNING is a scripted event:
+  - a flash curve over five frames (1.0, 0.15, 0.62, 0.3, 0.12) driving a full-screen flash grade (desaturate, lift
+    the lights cold blue-white, keep the darks);
+  - the rain's colour switched to white on the flash frames;
+  - a bolt sprite drawn only into the water's reflection layer;
+  - the thunder sound delayed after it.
+- FOG is an overlay above the sprites AND above the glow layer (so it hides the Hollow's face):
+  - a two-scale noise texture scrolled across (the loop closes by crossfading the field one lap behind);
+  - multiplied by a low-ground mask, with a fine wisp texture at the banks' edges;
+  - at night, the fog's colour gains the light map x 0.35, so lamps glow in it.
+  - THE STORY FOG uses the same overlay with a scripted thickness curve and a zone over the field. The Hollow's AI may
+    move while the fog's alpha over it is above 0.85.
+- WIND is a sway shader on the sprites flagged to sway (grass tufts, tree crowns). Each row is offset by the gust's
+  amplitude x its height above the root (to the power 1.3-1.6). The gust is a wave travelling east,
+  gust(x - v t), with each tree on its own phase. Streaming leaves are the leaf system in its wind mode, and the smoke
+  system takes the wind as a parameter.
+- FROST is an event (the first in October), fading by mid-morning:
+  - a grade on the grass tiles toward a pale rime, stronger in the shade;
+  - the ground texture's lit marks turned white, and the tufts' and props' top pixels white;
+  - the roof material greyed toward white, except a warm zone round the chimney;
+  - ice as a band along the water's edge (a distance field from the bank), with crack lines.
+- HARVEST NIGHT LAMPS are a sprite per hook plus a light source each in the light map: a glow of radius 60 x s and a
+  ground pool of 2.2 tiles x s on the FALL curve. Each lamp has its own flicker curve (two sines, its own phase), its
+  flame on the glow layer, and a rare spark from the ember system.
+- LEAVES are a particle system emitted from the tree crowns. Each leaf has a shape (four turns x three colours), one of
+  three sizes, its own fall time and sway; it spins by swapping frames and casts a shadow ellipse on the ground. It lands,
+  lies and fades.
+- MOTES are particles spawned inside the god-ray mask, their alpha the shaft's intensity where they are.
+- GOD RAYS are an additive overlay of diagonal bands (the light from the top left), cut by the canopy's crown masks; dawn
+  and golden hour only.
+- FIREFLIES are a particle system (dusk to night, near the water and the field): a 2x2 core and a glow point on the glow
+  layer, a blink curve, and the spacing rule enforced every frame (a firefly that would break it stays dark).
+- CHIMNEY SMOKE is a particle system of solid puffs (three-tone disc sprites in sizes), one emitted every 1/7 of the loop.
+  They rise, grow, drift with the wind and fade; at night they are tinted by the moon and the light map, with embers.
+- MIST is the fog overlay limited to a region (the water), slow; dawn only.
+- EMBERS are spark particles of 1-2 px on the glow layer, with a colour-over-life ramp (white-yellow, orange, red, out)
+  and a wobbling rise. They spawn at the stove's fire, the chimney at night and, rarely, the lantern flames.
+- WATER:
+  - ripples are ring particles (expanding broken ellipses) spawned by fish, frogs and rain;
+  - a splash is a crown sequence, then a ring;
+  - the waterfall is an animated texture scrolled down, plus a foam cluster at its foot.
+- FOOTSTEPS: on each foot-contact frame of the walk (0 and 4), spawn by the ground under the foot:
+  - dry earth or path: a dust puff;
+  - wet: mud flecks and a print decal that fades over about 2 s;
+  - a puddle: a splash ring.
+- TOOLS: the player sheet draws the chips on the hit frames (CHIP_SIZE 3 px, CHIP_RGB, the spark plus). The world
+  continues them as physics particles (velocity, gravity, one bounce, settle, fade) in the same colours. The pick's
+  spark goes on the glow layer at night.
+- THE HOLLOW'S GLOW LAYER: the glow mask per frame (PIPELINE 11), drawn after the grade, plus one warm glow point with a
+  candle-flicker curve. Fog is drawn after it, so fog hides it.
+- BREATH is an emitter at the mouth's anchor in each facing, on cold nights and frost mornings: one puff a breath, two or
+  three lobes, rising and thinning, tinted by the light map.
+- LIGHT POOLS are light-map sources (W0's FALL curve, the lamp and lantern colour ramps).
+  - Window spill is a projected quad per lit window, the window's own shape with the glazing bars as gaps, added to
+    the light map.
+  - The moon wash takes everything else (night362.js).
+
+MY COLD READ (every plate and every GIF, at play scale)
+- The hours:
+  - each reads as its hour at a glance: dawn pale and pink with mist, day clear, golden warm with long shadows east,
+    dusk violet with the lamp lit, night dark with the light around you;
+  - 3 a.m. is visibly WRONG: the lamp dead, the colour drained, and its reflection in the pond on an empty bank;
+  - the pond carries the sky at every hour.
+- The rim: the valley reads as far below, under a haze that changes with the hour; at night its windows glow.
+- Rain: drizzle and heavy rain read differently (weight, length, splash), and the puddles take the sky.
+- The storm's flash is the strongest single frame here. The bolt in the pond sells it.
+- Fog banks read as banks rolling over the low ground. The story fog: the face fades, goes, and the Hollow is nearer
+  when it clears; it is the scariest piece here.
+- Wind: the gust visibly crosses the grass and the crowns; the leaves stream.
+- Frost reads as frost (grey-white grass, white roof, ice), not snow.
+- Harvest Night: a ring of lamps round a lit field with the Hollow in the middle. Strong.
+- Particles: the leaves, fireflies, smoke, embers, ripples, footsteps, chips and breath are all readable at 1x. The motes
+  are small (1-2 px) but readable inside the shafts. The waterfall's foam is a small patch at this scale.
+- Weakest: the motes and the leaves at 1x (small, by design), and the dawn mist on the pond, which is a little thick.
+
+FLAGS
+- In this camera the sky is never seen straight up. It shows where the camera sees it: in the water and past the rim.
+  That is a design call for the owner if a sky band at the map's top is wanted anywhere.
+- The Harvest Night townsfolk with their lamps aren't drawn here (the lamps are on hooks); they are the character
+  artist's.
+- The mill-stream cascade, the gate lantern and the stump are stage props for this sample, not map changes.
+- 3 a.m.'s reflection (rule 6) and the story fog's step closer (rule 7) are drawn from STORY_V2's rules. How often they
+  happen is a design call.

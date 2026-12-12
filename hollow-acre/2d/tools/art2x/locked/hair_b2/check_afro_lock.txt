@@ -1,0 +1,33 @@
+PASS hair-drift afro m: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit afro m: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame afro m: no frame cuts it at its sides
+PASS hair-drift-can-fail afro m: a planted 1 px shift on walk S2 measures 75 px (want 1+)
+PASS tool-meets-hair afro m: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; stacking (STACK_W 20 px) checked
+PASS hair-drift afro f: 0 px (every frame of idle, walk, run, reach, hurt, sit, spellcast, axe, hoe, rod, all facings, against its clip's first at its pitch and lag)
+PASS hair-fit afro f: at most 0 px against the per-frame drawing (want 4 or less)
+PASS hair-in-frame afro f: no frame cuts it at its sides
+PASS hair-drift-can-fail afro f: a planted 1 px shift on walk S2 measures 76 px (want 1+)
+PASS tool-meets-hair afro f: 172 tool frames (axe, pick, hoe, can, rod, strike), all facings: where a tool meets a crown feature (hair 5+ px past the bald outline), a crossing, the one behind leaving a broad edge, or hidden; no kiss, no 1 px gap; stacking (STACK_W 20 px) checked
+PASS tool-meets-hair-can-fail: drawn cases read kiss, cross, behind, kiss (want kiss, cross, behind, kiss)
+PASS crossing-can-fail: drawn cases read haft along it kiss, rod across it cross, stair 3 px from a crossing ok, 14 px from it miss, a tool tip 3 px over a dome kiss/sliver, 24 px over it ok, a head on a knot's top stack, across it ok, an axe head 4 of 20 rows over a dome nub, 7 rows ok, hidden ok, the 4-row nub held nub, transitional reported (want kiss, cross, ok, miss, sliver, ok, stack, ok, nub, ok, ok, nub, reported)
+PASS below-chin-can-fail: a lock under the chin, a tool 1 px off it: a 4 px near miss, pass, fail, fail, fail (want one frame pass, two frames running fail, a held pose fail, 0 px contact in one frame fail)
+PASS hair-silhouettes-S crop-short: facing S IoU at most 0.69 (want 0.75 or less)
+PASS hair-silhouettes-S crop-sidepart: facing S IoU at most 0.71 (want 0.75 or less)
+PASS hair-silhouettes-S short-sidepart: facing S IoU at most 0.70 (want 0.75 or less)
+PASS hair-silhouettes-S curly-afro: facing S IoU at most 0.67 (want 0.75 or less)
+PASS hair-silhouettes-S bob-lob: facing S IoU at most 0.63 (want 0.75 or less)
+PASS hair-silhouettes-S wavy-lob: facing S IoU at most 0.64 (want 0.75 or less)
+PASS hair-silhouettes-S wavy-bob: facing S IoU at most 0.69 (want 0.75 or less)
+FAIL hair-silhouettes: 153 pairs x 8 (both bodies, S W N E), the 1x hair silhouettes' IoU at most 0.86 (crop-sidepart, m N; want 0.85 or less); over it: crop-sidepart 0.86
+  0.86 crop-sidepart (m N)
+  0.85 slick-pixie (f N)
+  0.85 bangs-bob (m W)
+  0.85 short-sidepart (f N)
+  0.85 slick-bangs (f N)
+  0.85 bangs-shaggy (m N)
+  0.84 sidepart-spiky (m W)
+  0.84 short-swoop (f E)
+  0.84 buzz-slick (f N)
+  0.84 wavy-lob (f N)
+  0.83 crop-pixie (f N)
+  0.83 shaggy-wavy (f S)
