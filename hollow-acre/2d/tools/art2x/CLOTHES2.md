@@ -964,16 +964,88 @@ earlier, batch 3 is complete. The lock polish (tests only; judge/pl2_p1g_install
   game the long skirt over wellies reads 12021 to 0 as the skirt over the boot, and the ankle sock draws as its own layer under the shoe.
   The judged round 3 caches: judge/_c2run/cache_bottoms_r3j.
 
-## Batch 4 (next: one-pieces and outers), the state at handover (Dec 12)
+## Batch 4 round 1: the one-pieces and the outers (Dec 12; judge/pl2_p1g_outers_r1/, local; not installed)
 
-Not started. Batch 3's bottoms r2 folder is with the critic (judge/pl2_p1g_bottoms_r2/). The coordinator APPROVED three decisions (Dec 12):
-the skirts drawn over tall boots with no bared skin and the hem dropping a row where a boot's top would leave a 1-row sliver; the socks'
-lit edge on the highlight step; the skirts' and socks' first picks going into src/clothes2.js at install, not before. A fresh session
-takes the install (after the critic's verdict) and batch 4. Batch 4's pieces, notes and the coordinator's
-boots ruling are in "The rollout batches" item 4 above (overBoots for any hem that reaches the boot tops; `tallOrder` must test a one-piece
-as it tests the bottom). Start from the skirt machinery for the dress, nightgown and pinafore hems (`skirt_cfg` kinds, the cover and
-`boot_hem`, the long skirt's chain hem for long ones) and from the tops' helpers for the bodices; the outers are a top layer over the top
-(WD_Z outer 50): their own `slot='outer'`, `LAYER_NAME['outer']`, the `extra`/`outer2` keys, and every top under them in no-underwear.
+**How they are built** (clothes2.py, "batch 4"): each reuses the machinery as it stands and then moves its materials to its slot's keys
+(`remap`).
+- A one-piece (slot top: `ONEPIECES` dress, nightgown, robe, pinafore) is a bodice (the tops' helpers, in c2_top; `bodice`: the armpit
+  pulls, her bust at the mid step, the folds side on, and side on one crease down the back in the deep step held for the pale rule) over a
+  skirt from the waist (the skirt machinery in the bottom's materials, moved to the top's: `BOT2TOP`; new held lines `c2_topg`, `c2_topl1`).
+  It is worn with no bottom (the wardrobe's `onepiece` flag): its skirt covers everything the base's shorts drew (skirt_dress's cover), the
+  legs under it skin. no-underwear now runs each one-piece ALONE on the base (shorts and undershirt), and over every bottom.
+- An outer (slot outer: the wardrobe's `extra`, `outer2` and `metal` keys; sheets `pl2_outer_<id>`; WD_ORDER 50) is drawn as a top over the
+  base and moved to its keys (`TOP2OUT`; a coat's skirt `BOT2OUT`; materials `c2_out*`). Its layer carries NO skin (`noskin`): an outer never
+  bares skin, so it never paints the base's skin over a top's sleeve; what it leaves open (a cardigan's front, a vest's armholes and V, an
+  open shirt's fronts) is left as the base's undershirt, no key of its own: a hole in its layer where the top shows. The skin its frame only
+  re-shaded is left to the base (cloth-fit and tool-depth count it as the trim). A new check `outer-keys`: every pixel of every frame in
+  its own keys, so drawn over any top and bottom an outer can only cover them (modesty follows from the tops' and bottoms' own checks).
+- `hair_rim`: facing N, where a sleeve rises beside the head (the wind-ups) or a collar meets the nape, a lit edge in the highlight held
+  (no mid or dark cloth clears the default hair by 0.08; ruling 1's lit-edge rule). `ring_second`: wherever a second colour meets the skin,
+  its pixel beside the skin turns the main colour (the raglan's lesson; the band rule), so the robe's gold cuffs and collar and the
+  pinafore's blouse never border the skin. `lone_fix`: a lone fill pixel takes its neighbours' colour (the speckle check).
+- The long pieces take the long skirt's lock (`hem_min`: straight lines from the waist to a hem at least that wide side on; front on a
+  straight A from the hips): nightgown, robe, long coat, trench, raincoat. They are `OVER_BOOTS`, with the pinafore (its hem reaches the
+  boot tops); boot-under and boot-gap run on them.
+
+**The pieces and their outlines** (the batch note: the outline changes per garment):
+- dress: a fit-and-flare above the knee (`DRESS`, the knee skirt's kind: its folds and lit hem), puffed short sleeves, a soft scoop.
+- nightgown: ankle length with no waist seam (`no_waistband`), full sleeves gathered into rib cuffs, a high gathered collar (the neck roll).
+- robe: mid-calf, wide sleeves with cuffs, a wrap front edged in the second colour from the left of the neck to the right hip and down, a
+  sash with a knot and tails (`sash`, its own part over the skirt), the collar at the nape.
+- pinafore: a pleated skirt to under the knee and a bib with straps (crossed on the back) over a blouse in the second colour (short puffed
+  sleeves, a rounded collar).
+- jacket: a bomber, the body bloused over a rib waistband, rib cuffs, a big collar, a zip line.
+- cardigan: open down the front (the top shows), a lit button band with three buttons, rib hem and cuffs, hip length.
+- long coat: mid-calf, a wide collar, one row of buttons on a placket line, fuller sleeves with cuffs.
+- vest: sleeveless (the top's sleeves show), a deep V, buttons.
+- open shirt: a shirt worn open over the top, its fronts hanging apart, its collar, sleeves rolled to the forearm.
+- overalls: a bib and straps over the top (crossed on the back), the trousers' legs, a bib pocket, the strap buttons.
+- barn coat: boxy to the hips, a corduroy collar in the second colour, patch pockets with flaps, a placket line, cuffs.
+- puffer: the body 2 px fuller each side and fuller sleeves, baffles every 3.6 rows (a deep seam under a lit row), a stand collar.
+- trench: mid-calf, double-breasted metal buttons, a belt in the second colour with a metal buckle, wide lapels.
+- apron: a bib and a skirt panel down the front with a pocket, a strap round the neck, ties with a bow at the back; side on a strip
+  proud of the front.
+- peacoat: to the upper thigh (the mini's machinery), double-breasted metal buttons, wide lapels.
+- shawl: a knit shawl over the shoulders, its front panels' lower edge a shallow V, open at the neck, a point down the back, a fringe in
+  the second colour, the knit's rows.
+- raincoat: long and full, the hood down at the back, snaps down a placket line, one unbroken highlight line down the lit side (a
+  rubberised cloth's shine).
+
+**First picks** (`DEF`, each by the night check; npick script: scratchpad `b6/npick_all.py`): dress `#221a24` (0.100), nightgown `#4a5a6a`
+(0.140), robe `#2e1e26` / gold `#c8a860` (0.091), pinafore `#2a3a5a` / blouse `#2a2228` (0.088), jacket `#5a2626` (0.195), cardigan `#6a3a3a`
+(0.122), long coat `#4a3a30` (0.180), vest `#4a3a2a` (0.182), open shirt `#4a5a6a` (0.093), overalls `#28324e` (0.090), barn coat `#6a4a2a` /
+`#2a1e16` (0.153), puffer `#7a2e26` (0.174), trench `#8a7450` / `#5a4830` / brass (0.092), apron `#2e2a26` (0.113), peacoat `#2a2e3a` / brass (0.205),
+shawl `#262030` / `#8a7a6a` (0.154), raincoat `#9a7a24` (0.089). What forced them:
+- With bare legs (the dress, the pinafore) or seen from behind on him (the nape and hands the skin), mid values sit on the skin's value, so
+  those are dark. The wardrobe's pale defaults (nightgown `#cfc6b0`, trench `#a08a60`, raincoat `#b08a2a`, shawl `#c8b89a`) fail the night gap.
+- A long sleeve raised beside the head at the wind-up from behind meets the hair: a dark piece passes only with `hair_rim`, and a near-black
+  piece's own highlight is too dim for it (the robe's rim is in its gold trim). A mid red with a collar from behind passes both.
+- The pinafore's blouse was cream (the wardrobe's), and it failed the area gap (0.005) and the band rule. With short puffed sleeves and a
+  ring of the main colour where it meets the skin, it still fails the area gap unless dark. A two-colour one-piece whose second colour
+  covers the arms has to be dark in both colours.
+- The open shirt's rolled sleeves bared the forearms from behind and no colour cleared both the skin and the hair: full sleeves now.
+- FLAGGED (within 5% of a line, the threshold rule): the puffer's lit edge at the hair contact from behind, 63% (line 60%); the
+  nightgown's 63% (it also passes by value, 0.088).
+
+**STATE AT HANDOVER (Dec 12, context ran low): NOT SENT to the critic.** judge/pl2_p1g_outers_r1/ is built (1.5 MB: strip_1x_* and _2x,
+piece_<id>_3x.png for all 17, motion_*_2x.png, over_boots_3x.png, pale_whites_night.png, check.txt). check.txt is 331 PASS, 21 FAIL; fix
+these first, then rerun and write brief.txt. Scratchpad: cut with `C.run(C.ONEPIECES + C.OUTERS)` (11 min); report in three parts with
+`b6/rep_b4.py a|b|c ...` (merge check_a/b/c into check.txt); sheets with `b6/b4_judge.py`. The failures:
+- speckle: the robe (rod W8/E8, 1 px), the pinafore (1-2 px in many frames, idle S included). Find the lone pixel (it may be bared skin,
+  not cloth: lone_fix only looks at the piece's own keys).
+- no-clip (arms), outline over the body under 90% in a few frames: robe m (run S2, S5), pinafore (spellcast S4; m axe/pick/hoe S),
+  puffer m (run S0, S3), shawl (walk N3/N7, can N0, strike N3-N5). The fuller sleeves and the shawl's edge sit against the arm's outline.
+- cloth-drift: pinafore walk W7/E7 1 px; trench rod S7 2 px; peacoat rod S7 3 px; apron walk W2/W3/W6/W7 1 px (the side strip); shawl 0
+  comparisons: `rigid_region`'s cover list counts every `scarf_*` part as a cover, so the shawl's own `scarf_over` part is taken out.
+  Give the outer branch its own cover.
+- boot-gap: the pinafore over wellies, reach E3 (f) and W3 (m), 3 px.
+- night-pale (ruling 2) on the one-pieces: the dress (m idle W0, walk W2), the nightgown, the robe and the pinafore (from behind and side
+  on): no fold shadow on the torso. Facing N add held back creases (the tops' back folds); side on the bodice crease is hidden by full
+  sleeves, so put it where they leave the torso.
+- DECISION (for the coordinator): outers are worn over a top, so the pale rule is reported for them as a NOTE, not ruled. They cannot read
+  as unclothed, and outer-keys proves they carry no skin.
+- At install (later): src/clothes2.js tags the long one-pieces and coats `overBoots` (the OVERBOOT loop covers only bottoms today), and
+  `tallOrder` tests an overBoots top or outer as it tests the bottom; test_pl2 covers it. Each piece gets its first pick as its def.
 
 ## Next: batch 2, everyday tops (planned)
 
