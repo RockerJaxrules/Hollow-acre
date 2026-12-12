@@ -1003,8 +1003,11 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   axe N3. Space buns (locked in b3; the coordinator queued it after round 2): facing S the left bun (the screen's left)
   passes the club raised beside the face at the strike's wind-up only about 2 px from the club's tip (strike S0-S2, both
   bodies; judge/pl2_p1f_hair_b3r2/spot_spacebuns_club.png), so it reads tight: open the gap there.
-  NEXT: the beards are in round 1 (below, after their plan: judge/pl2_p1f_beards_r1, staged, not installed); once the
-  coordinator judges and locks them, install them and run the polish queue above (b1, b2 and space buns), then report.
+  NEXT, FOR A FRESH SESSION: the beards are LOCKED and installed behind ?hd=1 (commit 5d3ba68a; locked/beards; their notes
+  below, after their plan). Left: the polish queue above (the mohawk's stacks and slivers, shaggy's hoe N1 sliver, short's
+  axe S2/S3 stacks, the transitional nubs (low priority), the space buns' tight spot beside the club facing S): fix what is
+  cheap with `python3 hair2v.py <style> judge DIR` staged (HAIR_OUT), note the rest, reinstall, the full test run, report.
+  The previous session stopped here with its context nearly spent; nothing of the queue is begun.
   The beards (P1f step 5b; the coordinator's order: stubble, moustache, goatee, full; every facing and clip, with the tool
   checks):
   - The game already has them: src/custom.js `LOOK_OPTS.beard` (stubble, moustache, goatee, full = 'Beard'), each the layer
