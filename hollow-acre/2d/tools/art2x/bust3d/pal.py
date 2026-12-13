@@ -39,6 +39,12 @@ def seven(r6):
 
 
 # master ramps made by sh/ramps.py make_ramp(base, class) for the busts' own bases (written out: Blender's Python reads this file)
+MASTER7 = {   # hair drill r2: the ramps widened, a violet wedge to near-white cream (seven steps, outline first); skin with a warm red shadow
+    'mae_hair': [(46, 26, 4), (84, 46, 64), (128, 82, 72), (172, 124, 82), (212, 168, 98), (236, 204, 128), (255, 246, 212)],
+    'mae_pink': [(46, 25, 17), (78, 34, 70), (118, 52, 96), (156, 72, 120), (190, 92, 142), (218, 120, 164), (250, 214, 226)],
+    'pip_hair': [(45, 26, 8), (54, 28, 44), (78, 44, 40), (104, 64, 44), (134, 92, 58), (166, 122, 78), (240, 222, 190)],
+    'mae_skin': [(44, 20, 4), (122, 52, 48), (176, 92, 78), (214, 140, 118), (243, 210, 184), (252, 228, 206), (255, 244, 230)],
+}
 MASTER = {
     'mae_hair': [(47, 26, 3), (112, 67, 41), (170, 123, 78), (208, 165, 97), (223, 186, 106), (255, 220, 153)],     # d2a45a hair (dirty blonde, golden)
     'pip_hair': [(45, 26, 8), (63, 33, 28), (86, 52, 39), (104, 69, 45), (130, 96, 63), (214, 180, 141)],      # 6a442a hair

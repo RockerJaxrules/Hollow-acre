@@ -142,14 +142,18 @@ round face `mae_n`, the far hand raised beside the face, the hip elbow out). Ren
 interior dark-line px per hair px, the longest highlight run; the same rule on the Sun Haven crop). Also run `sh/shmeasure.py --cat
 bust` on each cell. `bust3d.py parity` now measures fill as the figure's width over its own height (the natives are trimmed).
 
-| Drill | Round | Ours (a) beside SH | The SH comparison | Notes |
+| Drill | Round | Ours (a) beside SH | The SH comparison (the bar) | The critic's first fix / notes |
 |---|---|---|---|---|
-| 1 hair | r1 | Caitlyn 4.5, Everett 4.5, Gideon 5 (each +1 to +1.5 over round 3b) | 7.0 (1x only: advisory) | first fix: half the clumps, wide; lines only at the biggest overlaps; one crown band. Applied in r2 |
-| 1 hair | r2 | sent, waiting | | jaggedness fell under the gate with the strays gone (1.20 / 1.12 / 1.15) |
-| 2 hands | r1 | sent, waiting | | Caitlyn's hip hand (2D), Gideon's bicep hand (2D; the 3D grip may read better); no hand at rest yet |
+| 1 hair | r1 | Caitlyn 4.5, Everett 4.5, Gideon 5 (each +1 to +1.5 over 3b) | 7.0 (1x only: advisory) | half the clumps, wide; lines only at the biggest overlaps; one crown band |
+| 1 hair | r2 | Everett 5.5, Caitlyn 5.0, Gideon 5.0 (the buzz read as balding) | 8.5 | widen the ramp: a violet WEDGE where each lock tucks under, a near-white crescent per lock; the buzz two steps under the forehead |
+| 1 hair | r3 | sent, waiting (`judge/p2_drill_hair_r3`) | | wedges, crescents, S-waves, crown height, value range .73 (Lucia .73); jaggedness still 1.15-1.18 (gate 1.32) |
+| 2 hands | r1 | Caitlyn 4.5 (better than 3b), Gideon 3.5 (worse: a striped pad) | 8 | cut the fingers INTO THE OUTLINE: tips of different lengths, the outline colour between every finger, a lit ridge each, a warm red shadow; Gideon from 3b's 3D grip |
+| 2 hands | r2 | sent, waiting (`judge/p2_drill_hands_r2`) | | my read: Caitlyn's fingers went too dark and smeared at 1x; Gideon's size and tips over the sleeve need the 3D pose (`fold` params, `hand_s` about 1.1 for ~24 px) |
 | 3 cloth | not started | | | folds where the body bends and presses, seams, belt, apron; no flat facets; line density ~57 |
-| 4 figure | trial | `mae_d4`: fill .74 (SH all-natives median .78), face 48 px at the eyes (gate 40) | | the face kit needs a narrower 3/4 face; the raised hand reads as a wave |
+| 4 figure | trial | `mae_d4`: fill .74 (SH all-natives median .78), face 48 px at the eyes (gate 40) | | the raised hand reads as a wave; the face kit needs a narrower 3/4 face |
 
-Next: the critic's notes on hair r2 and hands r1; the cloth drill; the figure drill (a narrower 3/4 face for all three, Everett's
+Measures for hair (`drills.hair_stats`, the same rule on the Sun Haven crop): value range in grey (gate it against the comparison),
+interior dark-line px per hair px, the longest highlight run. The reference's hair is found by hue, which is rough for warm hair.
+Next: the critic's notes on hair r3 and hands r2 (LESSONS.md has every round's rule, tools/px/PRACTICE_LOG.md the scores); the cloth drill; the figure drill (a narrower 3/4 face for all three, Everett's
 child face too); then rebuild the three busts from the passed kit (`bust3d.py sample`), critic rounds against their comparison.
 Known in passing: Gideon's kerchief knot pattern can read as letters ("KLR") at 3x.

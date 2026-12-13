@@ -104,9 +104,10 @@ def hands_folder(out):
         b = bust3d.bust(cid)
         Image.fromarray(img).save(os.path.join(out, 'cell_%s.png' % cid))
         Image.fromarray(img[box[1]:box[3], box[0]:box[2]]).save(os.path.join(out, 'crop_%s.png' % cid))
-        M[cid] = dict(fingers_drawn=4, finger_px_wide=round(2 * b.C['hands2d'][0]['fw'] * b.C['hands2d'][0]['L'], 1),
-                      hand_len_px=b.C['hands2d'][0]['L'], colours=len({tuple(c) for c in img[img[..., 3] > 0][:, :3]}),
-                      lines=round(float(bust3d.line_density(img)), 1))
+        h2 = b.C.get('hands2d') or []
+        M[cid] = dict(method='2D hand at the 3D wrist' if h2 else '3D grip (round 3b) + outline-colour finger gaps + the beard plane',
+                      fingers_drawn=4, colours=len({tuple(c) for c in img[img[..., 3] > 0][:, :3]}), lines=round(float(bust3d.line_density(img)), 1))
+        if h2: M[cid].update(finger_px_wide=round(2 * h2[0]['fw'] * h2[0]['L'], 1), hand_len_px=h2[0]['L'])
     M['reference'] = 'SH hands at bust scale: about 22-28 px wrist to fingertip, fingers 2-4 px wide, a line between each'
     Image.fromarray(bust3d.sheet(rows, gap=6)).save(os.path.join(out, 'sh_ref.png'))
     with open(os.path.join(out, 'measures.json'), 'w') as f: json.dump(M, f, indent=1)
@@ -123,7 +124,14 @@ def hair_stats(img, rows, hair=None):
     r_, g_, b_ = [im[..., i].astype(int) for i in range(3)]
     L = bust3d.L_of(im)
     skin = (r_ > g_) & (g_ > b_) & (r_ - b_ > 40) & (L > .5) & (r_ > 170)
-    H = (hair[:rows] if hair is not None else (a & ~skin)) & a
+    if hair is None:   # the reference: its hair by hue, the median hue of its top rows (hair), within 28 degrees
+        import colorsys
+        hsv = np.array([colorsys.rgb_to_hsv(*(c / 255.0)) for c in im[..., :3].reshape(-1, 3)]).reshape(im.shape[0], im.shape[1], 3)
+        top = a.copy(); top[min(14, rows):] = False
+        h0 = np.median(hsv[..., 0][top & (hsv[..., 1] > .12)]) if (top & (hsv[..., 1] > .12)).any() else 0
+        dh = np.minimum(np.abs(hsv[..., 0] - h0), 1 - np.abs(hsv[..., 0] - h0))
+        hair = a & ((dh < 28 / 360) | (hsv[..., 1] < .12)) & (~skin | (L > .74))   # (warm highlights look like skin to the skin rule)
+    H = hair[:rows] & a
     inner = ndimage.binary_erosion(H, iterations=1)
     med = ndimage.median_filter(L, size=3)
     ln = inner & (L < med - .12) & (L < .4)
@@ -133,7 +141,10 @@ def hair_stats(img, rows, hair=None):
     run = 0
     for sl in ndimage.find_objects(lab) if n else []:
         run = max(run, sl[0].stop - sl[0].start, sl[1].stop - sl[1].start)
-    return dict(line_per_hair_px=round(float(ln.sum()) / max(int(H.sum()), 1), 3), longest_highlight_px=int(run), hair_px=int(H.sum()))
+    hv2 = L[H & (im[..., 3] > 0) & (L > .12)]   # the hair's own steps, the outline colour left out
+    vr = (np.percentile(hv2, 98) - np.percentile(hv2, 2)) if len(hv2) else 0
+    return dict(line_per_hair_px=round(float(ln.sum()) / max(int(H.sum()), 1), 3), longest_highlight_px=int(run), hair_px=int(H.sum()),
+                value_range=round(float(vr), 3))
 
 
 if __name__ == '__main__':

@@ -2744,6 +2744,20 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   if the line density rose, the polish added noise. A buzz needs a lit top-left area in clusters of 3+ px, not 1-2 px specks.
   The lit top-left edge of hair takes the deep step, not the dark outline. A dyed end fades over a few rows; a hard row reads as dipped.
 
+- [P2 drill hair r2, 5-5.5 beside SH 8.5, first fix] What separates Sun Haven's hair is not the line count (it has lines between almost
+  every lock too) but that its lines THICKEN into shadow wedges where a lock tucks under its neighbour, and that each lock is a fully
+  shaded shape: a lit top, a violet-dark wedge, a near-white crescent. The ramp must run from that wedge to near-white cream (check it
+  in greyscale: if the hair is one grey, the range is squeezed). The shine is one crescent PER LOCK, lock-length, with gaps of 2+ px
+  (a continuous arc reads as one stripe and its 1 px breaks vanish at 1x). Waves are S-shaped light and dark across the lock, not just
+  a wavy outline. A shaved head is dark hair two value steps under the forehead with a slight sheen; lit to the skin's value it reads
+  as balding. A dyed end is darker than, or as dark as, the colour above it and fades gradually.
+
+- [P2 drill hands r1, 4.5 / 3.5 beside SH 8] A hand reads at bust scale when each finger is its own shape cut INTO the outline: rounded
+  tips of different lengths, background between spread fingers, the near-black outline colour between EVERY finger (a 1 px middle
+  skin tone vanishes at 1x), a 1-2 px lit ridge on each, the skin stepping pink, rose, maroon (a warm orange-red shadow), the hand
+  following the form under it. Four tips meeting in a point read as a claw. Lines drawn inside one hand shape read as a striped pad
+  or tendons. A 3D grip with dark gaps and curled tips beats a flat 2D hand laid on the arm: start from it.
+
 ## Faces and makeup on a 48x64 walker (wardrobe #378, Nov 28: r1 5/10, r2 4.5/10, the survivors shipped)
 - A mark on a face must keep about 2 value steps of contrast on BOTH light and dark skin. A fixed colour that reads on pale skin vanishes on dark skin (brows, shadow, ink) and a pale one vanishes on light skin (scars, metal). Push each pixel's brightness away from the skin pixel it lands on: dark marks always darker, scars always lighter, never flip a dark mark to grey.
 - Blush on dark skin as a red pixel reads as a cut. Mix the blush half into the skin's own colour so it warms the cheek.

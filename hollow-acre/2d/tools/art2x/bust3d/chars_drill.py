@@ -16,6 +16,19 @@ def drill2(s):
     elif s.C.get('fingers2d'): kit_clumps.fingers2d(s)
 
 
+def gideon_after(s):
+    """Gideon's hand touches, then (drills 1 and 2) the beard's lit top-left plane in clusters of 3+ px, its flecks melted, and the
+    gaps between the fingers in the outline colour"""
+    import hand_touches as ht, kit_clumps
+    import numpy as np
+    ht.gideon(s)
+    bd = s.where('beard') & s.alpha
+    lit = bd & (s.k > .5) & (s.S >= 2)
+    s.S[lit] = np.minimum(s.S[lit] + 1, 4)
+    kit_clumps.melt_small(s, bd & (s.S > 0), 3)
+    s.finger_lines('armR', step=0); s.finger_lines('armL', step=0)
+
+
 def buzz_paint(s):
     import kit_clumps
     kit_clumps.buzz(s)
@@ -32,6 +45,11 @@ def wave(p0, p1, n=4, amp=.1, ph=0.0):
 
 
 def C(p, w, layer='mid', **k): return dict(p=p, w=w, layer=layer, **k)
+
+
+def CW_(p, w, layer, **k):
+    """a long wavy lock: S-shaped light and dark along it"""
+    return C(p, w, layer, wave_n=2.6, wave_k=.38, **k)
 
 
 def edge_locks(pts, out, n, seed=0, ln=(.22, .4), w=(.08, .13), layer='back'):
@@ -52,33 +70,32 @@ def edge_locks(pts, out, n, seed=0, ln=(.22, .4), w=(.08, .13), layer='back'):
 # dirty blonde turning magenta-pink below the shoulders; tips flick out
 MAE_CLUMPS = [
     # back: three wide clumps behind the head and shoulders
-    C([(.6, -.85), (1.12, -.4), (1.34, .5)] + wave((1.34, .5), (1.24, 3.4), 3, .16)[1:] + [(1.46, 3.9)], .42, 'back', taper=2.2, belly=.4),
-    C([(.7, -.5), (.98, .2)] + wave((.98, .2), (.92, 3.7), 3, -.14)[1:] + [(.78, 4.15)], .34, 'back', taper=2.2, belly=.4, k=.8),
-    C([(-.5, -.6), (-1.06, .3)] + wave((-1.06, .3), (-1.08, 3.3), 3, .14)[1:] + [(-1.3, 3.7)], .38, 'back', taper=2.2, belly=.4, k=.85),
-    # the crown: from the part (near side) back over the skull, above the ear
-    C([(.42, -1.08), (.9, -.95), (1.2, -.5), (1.32, -.02)], .36, root=.5),
-    C([(.5, -.95), (.86, -.6), (1.04, -.18), (1.14, .12)], .26, root=.5, k=.86),
-    # the top sweeping to the far side
-    C([(.32, -1.2), (-.1, -1.3), (-.62, -1.08), (-1.0, -.58), (-1.12, .0)], .38, root=.5),
-    C([(.3, -1.08), (-.2, -1.1), (-.68, -.8), (-1.02, -.3), (-1.08, .4)], .3, root=.5, k=.88),
+    CW_([(.6, -.85), (1.12, -.4), (1.34, .5)] + wave((1.34, .5), (1.24, 3.4), 3, .16)[1:] + [(1.46, 3.9)], .42, 'back', taper=2.2, belly=.4),
+    CW_([(.7, -.5), (.98, .2)] + wave((.98, .2), (.92, 3.7), 3, -.14)[1:] + [(.78, 4.15)], .34, 'back', taper=2.2, belly=.4, k=.8),
+    CW_([(-.5, -.6), (-1.06, .3)] + wave((-1.06, .3), (-1.08, 3.3), 3, .14)[1:] + [(-1.3, 3.7)], .38, 'back', taper=2.2, belly=.4, k=.85),
+    # the crown, with height: from the part (near side) back over the skull, above the ear
+    C([(.42, -1.16), (.92, -1.05), (1.22, -.55), (1.34, -.02)], .38, root=.5),
+    C([(.5, -1.0), (.86, -.66), (1.04, -.2), (1.14, .12)], .26, root=.5, k=.86),
+    # the top sweeping to the far side, risen over the crown
+    C([(.32, -1.3), (-.1, -1.42), (-.62, -1.18), (-1.0, -.62), (-1.12, .0)], .38, root=.5),
+    C([(.3, -1.12), (-.2, -1.16), (-.68, -.84), (-1.02, -.32), (-1.08, .4)], .3, root=.5, k=.88),
     # the far curtain beside the face, down in front of the far shoulder
-    C([(-.86, -.6), (-1.16, .2), (-1.2, 1.0)] + wave((-1.2, 1.0), (-1.1, 3.2), 3, .14)[1:] + [(-1.28, 3.65)], .3, 'front', taper=3.0, belly=.45),
-    # the fringe: two clumps swept from the part across the forehead to the far temple, the tips pointing there
-    C([(.34, -1.04), (-.1, -.86), (-.52, -.6), (-.86, -.36), (-1.04, -.18)], .3, root=.6, taper=1.8),
-    C([(.42, -.96), (.16, -.7), (-.18, -.48), (-.5, -.3)], .24, root=.6, taper=1.6, k=.92),
+    CW_([(-.86, -.6), (-1.16, .2), (-1.2, 1.0)] + wave((-1.2, 1.0), (-1.1, 3.2), 3, .14)[1:] + [(-1.28, 3.65)], .3, 'front', taper=3.0, belly=.45),
+    # the fringe: two clumps swept from the part across the forehead to the far temple; a lock falling across the far side of the face
+    C([(.34, -1.08), (-.1, -.9), (-.52, -.62), (-.86, -.38), (-1.04, -.18)], .3, root=.6, taper=1.8),
+    C([(.42, -1.0), (.16, -.72), (-.18, -.5), (-.5, -.32)], .24, root=.6, taper=1.6, k=.92),
+    C([(.05, -.98), (-.42, -.6), (-.7, -.1), (-.76, .55)], .1, 'front', root=.8, taper=1.4, k=1.04),
     # the near curtain behind the ear, down in front of the near shoulder onto the chest
-    C([(.88, .3), (.8, 1.0)] + wave((.8, 1.0), (.72, 3.3), 3, .14)[1:] + [(.56, 3.8)], .34, 'frontb', taper=3.0, belly=.45, root=.8),
-    # breaks: one cowlick at the crown, two tips flicking out at the back
-    C([(.15, -1.25), (.25, -1.48), (.48, -1.56), (.62, -1.46)], .09, root=.85, taper=1.0, no_shine=True),
+    CW_([(.88, .3), (.8, 1.0)] + wave((.8, 1.0), (.72, 3.3), 3, .14)[1:] + [(.56, 3.8)], .34, 'frontb', taper=3.0, belly=.45, root=.8),
+    # breaks: two tips flicking out at the back, wide pointed locks along the outline
     C([(1.2, -.3), (1.42, .3), (1.5, .8), (1.7, 1.0)], .17, 'back', taper=1.2, k=1.05),
     C([(1.25, .5), (1.44, 1.1), (1.46, 1.55), (1.68, 1.75)], .16, 'back', taper=1.2, k=.9),
-    C([(-1.1, .3), (-1.36, .9), (-1.4, 1.3), (-1.62, 1.5)], .15, 'back', taper=1.2, k=1.0),
-    # wide pointed locks along the outline (a broken edge without stray curls)
     *edge_locks([(1.2, -.75), (1.42, -.1), (1.52, .7), (1.52, 1.7)], 1, 3, seed=13, ln=(.36, .5), w=(.13, .16)),
-    *edge_locks([(-1.05, -.8), (-1.3, -.2), (-1.42, .7)], -1, 2, seed=14, ln=(.34, .46), w=(.12, .15)),
+    C([(.2, -1.36), (.42, -1.56), (.7, -1.5)], .1, root=.85, taper=1.1, no_shine=True),
+    C([(-.3, -1.38), (-.52, -1.56), (-.8, -1.44)], .1, root=.85, taper=1.1, no_shine=True),
 ]
 # the shine: one 2 px band over the upper-left crown, across the clumps it meets
-MAE_BAND = dict(arc=[(-.95, -.38), (-.75, -.72), (-.42, -.98), (-.02, -1.1), (.32, -1.1)], thick=2, taper=2)
+MAE_BAND = dict(arc=[(-1.02, -.3), (-.82, -.72), (-.45, -1.04), (-.02, -1.18), (.42, -1.16), (.86, -.98)], thick=2, taper=2)
 # Everett: short, a full side-swept fringe from a part on the near side over the forehead toward the far brow, a messy top, short sides
 PIP_CLUMPS = [
     # the back and nape, behind the head
@@ -97,17 +114,19 @@ PIP_CLUMPS = [
     # breaks: two tips flicking out at the back
     C([(1.1, -.45), (1.36, -.5), (1.46, -.28)], .1, root=.85, taper=1.0, no_shine=True),
     C([(1.06, .1), (1.3, .14), (1.38, .36)], .1, 'back', root=.85, taper=1.0, no_shine=True),
-    *edge_locks([(.9, -1.0), (1.2, -.55), (1.22, .1)], 1, 3, seed=15, ln=(.3, .42), w=(.12, .15)),
+    C([(.95, -.95), (1.3, -.98), (1.48, -.78)], .15, root=.8, taper=1.2, k=.95),
+    C([(1.15, -.25), (1.46, -.12), (1.56, .12)], .14, 'back', root=.8, taper=1.2, k=1.0),
     *edge_locks([(-.6, -1.12), (.0, -1.32), (.6, -1.15)], 1, 3, seed=16, ln=(.22, .3), w=(.11, .13), layer='mid'),
 ]
 PIP_BAND = dict(arc=[(-.9, -.5), (-.6, -.8), (-.22, -.98), (.18, -1.0), (.45, -.9)], thick=2, taper=2)
 PIP_SHINE = [dict(rho=1.0, w=.14, c=(.05, .05), ax=(1.0, 1.0), xmax=.5, vmin=.25)]
 # Gideon: a matte buzz tight to the skull, an M hairline with the temples receding
 GIDEON_BUZZ = dict(mat='buzz', hairline=[(-1.2, -.25), (-.75, -.42), (-.45, -.62), (-.2, -.5), (.1, -.62), (.35, -.4), (.6, -.1), (1.3, .3)],
-                   ear_x=.62, nape_y=.75, fuzz=.35, strokes=.06, crown=(.15, -.8), lit=.6, minsz=3, tufts=dict(every=2, length=(2, 5)))
+                   ear_x=.62, nape_y=.75, fuzz=.35, strokes=.06, crown=(.15, -.8), lit=.66, minsz=3, cap=2, tufts=dict(every=2, length=(2, 5)))
 HANDS = {'mae': dict(hands=(('handL', 'armL'),), w=1.5), 'gideon': dict(w=1.9), 'pip': dict(w=1.4)}
 # the hip hand: the back of the hand to the viewer, fingers down and forward over the hip, the thumb behind it
-HANDS2D = {'mae': [dict(arm='armL', ang=-34, L=27, curl=8, mirror=-1, dx=-1, dy=-4, palm_w=.25, fw=.07, k=1.18, spread=1.35, fan=4, len=1.08)],
+HANDS2D = {'mae': [dict(arm='armL', ang=-40, L=25, curl=8, mirror=-1, dx=-1, dy=-7, palm_w=.25, fw=.068, k=1.4, thr=(.03, .09, .2, .5), spread=1.5, fan=9, len=1.0,
+                        lens=(.92, 1.06, .98, .74))],
            # the hand on the far bicep (folded arms): its fingers over the sleeve, toward the elbow
            'gideon': [dict(arm='armR', ang=100, L=31, curl=16, curl_side=1, mirror=-1, dx=-4, dy=-1, palm_w=.23, fw=.068, k=1.12, spread=1.15, fan=2, len=1.15)]}
 MAE_SHINE = [dict(rho=1.06, w=.15, c=(.05, .1), ax=(1.0, 1.0), xmax=.55, vmin=.25), dict(t=.6, w=.06, vmin=.25), dict(t=.3, w=.05, vmin=.3)]
@@ -115,17 +134,18 @@ MAE_SHINE = [dict(rho=1.06, w=.15, c=(.05, .1), ax=(1.0, 1.0), xmax=.55, vmin=.2
 
 def add(CHARS):
     m = CHARS['mae']
-    from pal import seven, MASTER
+    from pal import seven, MASTER, MASTER7
     mats = dict(m['mats'])
-    mats['hair'] = dict(mats['hair'], cols=seven(MASTER['mae_hair']))
-    mats['pink'] = dict(mats['pink'], cols=seven(MASTER['mae_pink']))
+    mats['hair'] = dict(mats['hair'], cols=MASTER7['mae_hair'])
+    mats['pink'] = dict(mats['pink'], cols=MASTER7['mae_pink'])
+    mats['skin'] = dict(mats['skin'], cols=MASTER7['mae_skin'])
     d = dict(m, hair_fn=None, pre_lines=clump_paint, mats=mats,
-             clumps=dict(seed=1, gamma=1.8, thr=(.04, .2, .4, .7), deep_n=2, band=MAE_BAND, clumps=MAE_CLUMPS, shine=[dict(t=.6, w=.06, vmin=.3)], mats=('hair', 'pink'), ends=dict(y=2.05, mat='pink', amp=.1)))
+             clumps=dict(seed=1, gamma=1.8, thr=(.04, .2, .4, .7), deep_n=2, band=MAE_BAND, clumps=MAE_CLUMPS, shine=[dict(t=.6, w=.06, vmin=.3)], mats=('hair', 'pink'), ends=dict(y=2.0, mat='pink', amp=.1, fade=9)))
     d.pop('shine', None)
     d['lines'] = dict(d['lines'], lit_outline_hair=1.0)
     CHARS['mae_d1'] = d
     p = CHARS['pip']
-    mats = dict(p['mats']); mats['hair'] = dict(mats['hair'], cols=seven(MASTER['pip_hair']))
+    mats = dict(p['mats']); mats['hair'] = dict(mats['hair'], cols=MASTER7['pip_hair'])
     d = dict(p, hair_fn=None, pre_lines=clump_paint, mats=mats, clumps=dict(seed=2, gamma=1.8, thr=(.04, .2, .4, .7), deep_n=2, band=PIP_BAND, clumps=PIP_CLUMPS, shine=[]))
     d.pop('shine', None)
     d['lines'] = dict(d['lines'], lit_outline_hair=1.0)
@@ -133,11 +153,11 @@ def add(CHARS):
     g = CHARS['gideon']
     mats = dict(g['mats']); mats['buzz'] = dict(mats['buzz'], cols=list(mats['beard']['cols']) if isinstance(mats['beard']['cols'], list) else mats['beard']['cols'])
     lines = dict(g['lines'], rank=dict(g['lines']['rank'], buzz=0), lit_outline_hair=1.0)   # no line where the buzz meets the skin (a crisp edge reads as a cap)
-    d = dict(g, hair=None, pre_lines=buzz_paint, buzz2d=GIDEON_BUZZ, mats=mats, lines=lines)
+    d = dict(g, hair=None, pre_lines=buzz_paint, buzz2d=GIDEON_BUZZ, mats=mats, lines=lines, hand=gideon_after)
     CHARS['gideon_d1'] = d
     # drill 2, the hands: the 3D hand posed as before, its fingers drawn again in 2D
     for c in ('mae', 'pip', 'gideon'):
-        CHARS[c + '_d2'] = dict(CHARS[c + '_d1'], pre_lines=drill2, hands2d=HANDS2D.get(c, []))
+        CHARS[c + '_d2'] = dict(CHARS[c + '_d1'], pre_lines=drill2, hands2d=HANDS2D.get(c, []) if c != 'gideon' else [])
     # drill 4, the figure: a wider stance that fills the frame, the face narrowed by a stronger head turn
     m2 = CHARS['mae_d2']
     import kit

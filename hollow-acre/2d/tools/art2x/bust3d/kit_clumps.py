@@ -109,6 +109,8 @@ def concept(s, spec, frame=None):
         v = v * (1 + rnd.uniform(-1, 1) * spec.get('jit', .08))
         v = v * (c.get('root_k', .5) + (1 - c.get('root_k', .5)) * np.clip(t / c.get('root_len', .22), 0, 1) ** .8)
         v = v * c.get('k', 1.0) * (.72 if lay == 'back' else 1.0)
+        if c.get('wave_n'):   # waves: light and dark run S-shaped across the lock, not only in its outline
+            v = v * (1 + c.get('wave_k', .35) * np.sin(2 * np.pi * c['wave_n'] * t + u * 1.3 + i * 1.7))
         ID[ys, xs] = i; LV[ys, xs] = v; SH[ys, xs] = 0
         # the shine: lens-shaped streaks on the lit half where the clump crosses a band (a ring round the dome), broken per clump
         for b in ([] if c.get('no_shine') else bands):
@@ -143,7 +145,7 @@ def reduce(cc, thr=(.1, .24, .44, .74)):
     return out, st, shn
 
 
-def polish(s, out, st, shn, order, mats, clumps, major_w=.18, deep_n=3, min_run=3, edge_shade=False):
+def polish(s, out, st, shn, order, mats, clumps, major_w=.18, deep_n=3, min_run=3, edge_shade=False, pairs_all=False, line_step=1):
     """step 3, the separate pass: lines where a nearer clump covers a farther one, lone step pixels melted, shine clusters under
     2 px dropped (the band's core kept only inside its band), the skin under the hair's lower edge a step darker"""
     for i in set(out[out >= 0].tolist()):   # slivers: a clump's remnant under 6 px joins the clump it touches most
@@ -173,23 +175,26 @@ def polish(s, out, st, shn, order, mats, clumps, major_w=.18, deep_n=3, min_run=
             if len(nb) >= 3 and all(S[q] != S[y, x] for q in nb):
                 vals = [S[q] for q in nb if S[q] < 5]
                 if vals: S[y, x] = max(set(vals), key=vals.count)
-    # a deep line only at the biggest overlaps (where a nearer clump lies along a farther one for the longest run): lines everywhere
-    # read as ropes, braids or twigs (hair drill r1); elsewhere the clumps meet without a line
+    # where a lock tucks under its neighbour the farther lock takes the nearer one's cast shadow (light from the top left): a WEDGE,
+    # thick where the overlap is deep, the outline colour or the deep step in the first ring, the second shadow in the next (hair
+    # drill r2: the reference's lines thicken into shadow wedges; a thin even 1 px line reads as rope)
     line = np.zeros((CH, CW), bool)
-    pair = {}
-    for dx, dy in N4:
-        q = shift(R, dx, dy, -1); qi = shift(out, dx, dy, -1)
-        e = hair & (q > R) & (q >= 0)
-        for a_, b_ in zip(out[e], qi[e]): pair[(a_, b_)] = pair.get((a_, b_), 0) + 1
-    keep_pairs = sorted(pair, key=lambda k: -pair[k])[:deep_n] if deep_n is not None else list(pair)
-    keep_pairs = {k for k in keep_pairs if pair[k] >= min_run}
-    for dx, dy in N4:
-        q = shift(R, dx, dy, -1); qi = shift(out, dx, dy, -1)
-        e = hair & (q > R) & (q >= 0)
-        ys, xs = np.nonzero(e)
-        for y, x in zip(ys, xs):
-            if (out[y, x], qi[y, x]) in keep_pairs: line[y, x] = True
-    S[line] = 1
+    near_mask = {}
+    for i in set(out[out >= 0].tolist()): near_mask[i] = out == i
+    ring1 = np.zeros((CH, CW), bool); ring2 = np.zeros((CH, CW), bool)
+    for i, mi in near_mask.items():
+        if deep_n == 0: break
+        r1 = np.zeros((CH, CW), bool); r2 = np.zeros((CH, CW), bool)
+        for dx, dy in ((1, 1), (0, 1), (1, 0)): r1 |= shift(mi, dx, dy, False)
+        for dx, dy in ((2, 2), (1, 2), (2, 1), (0, 2), (2, 0), (2, 3), (3, 2)): r2 |= shift(mi, dx, dy, False)
+        farther = hair & (R < rank[i]) & ~mi
+        ring1 |= r1 & farther; ring2 |= r2 & farther & ~r1
+    if pairs_all:   # (hands) every neighbouring pair: the line on the farther shape all along the nearer one's edge
+        for dx, dy in N4:
+            q = shift(R, dx, dy, -1); line |= hair & (q > R) & (q >= 0)
+    line |= ring1
+    S[line] = line_step
+    S[ring2 & ~line & (S > 2)] = 2
     if edge_shade:   # the shaded edge of every clump a step down
         L2 = np.array([-.6, -.8])
         for dx, dy in N4 + ((1, 1),):
@@ -217,12 +222,17 @@ def band(s, spec, frame, out, S):
         for t in range(th):
             if 0 <= y + t < CH and 0 <= x < CW: on[y + t, x] = True
     hair = out >= 0
-    edge = np.zeros((CH, CW), bool)
-    for dx, dy in N4: edge |= hair & (shift(out, dx, dy, -1) != out)
-    on &= hair & ~edge
-    lab, nl = ndimage.label(on)
-    if nl:
-        sz = ndimage.sum(on, lab, range(1, nl + 1)); on &= ~np.isin(lab, np.nonzero(sz < 3)[0] + 1)
+    cres = np.zeros((CH, CW), bool)
+    for i in set(out[hair].tolist()):   # one crescent per lock: the arc inside the lock, 1 px in from each edge (gaps of 2+ px), its ends 1 px
+        mi = ndimage.binary_erosion(out == i)
+        c = on & mi
+        if c.sum() < 4: continue
+        ys, xs = np.nonzero(c); xm, xM = xs.min(), xs.max()
+        tip = (xs <= xm) | (xs >= xM)
+        lowr = np.zeros_like(c); lowr[ys[tip], xs[tip]] = True
+        c &= ~(lowr & shift(c, 0, -1, False))   # the end columns thin to 1 px
+        cres |= c
+    on = cres
     S = S.copy(); S[on] = 6
     below = shift(on, 0, 1, False) & hair & ~on & (S < 5)
     S[below] = 5
@@ -251,7 +261,9 @@ def paint(s):
         s.M[yy[turn], xx[turn]] = s.mid[e['mat']]
         # the colours fade over a few rows (a hard row reads as dipped dye): half the pixels in the two rows above, a quarter above that
         d_ = yl - yy
-        mix_ = ((d_ > 0) & (d_ <= 2) & ((xx + yy) % 2 == 0)) | ((d_ > 2) & (d_ <= 4) & (xx % 2 == 0) & (yy % 2 == 0))
+        bay = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0
+        fl = e.get('fade', 8)
+        mix_ = (d_ > 0) & (d_ <= fl) & (bay[yy % 4, xx % 4] < 1 - d_ / fl)
         s.M[yy[mix_], xx[mix_]] = s.mid[e['mat']]
     caps = np.array([0] + [mt.cap for mt in s.mats[1:]])
     s.S[hair] = np.minimum(S[hair], np.maximum(caps[s.M[hair]], 5) if spec.get('allow_hi', True) else caps[s.M[hair]])
@@ -440,10 +452,18 @@ def hand2d_clumps(h):
 def _stamp(s, cl, mat, idn, dep, lines=True, thr=(.06, .16, .34, .66), gamma=1.2):
     cc = concept(s, dict(clumps=cl, seed=9, shine=[], gamma=gamma), frame=(0.0, 0.0, 1.0))
     out, st, shn = reduce(cc, thr)
-    if lines: S, line = polish(s, out, st, shn, cc['order'], (mat,), cl, major_w=0.0)
+    if lines: S, line = polish(s, out, st, shn, cc['order'], (mat,), cl, major_w=0.0, deep_n=0, pairs_all=True, line_step=0)
     else: S, line = st, np.zeros_like(out, bool)
     m = out >= 0; mt = s.mid[mat]
-    s.M[m] = mt; s.S[m] = np.clip(S[m], 1, s.mats[mt].cap); s.alpha |= m; s.keep[m] = True; s.id[m] = idn; s.dep[m] = dep
+    s.M[m] = mt; s.S[m] = np.clip(S[m], 0 if lines else 1, s.mats[mt].cap); s.alpha |= m; s.keep[m] = True; s.id[m] = idn; s.dep[m] = dep
+    if lines:   # one lit ridge per finger: 1 px off its spine toward the light
+        for i, c in enumerate(cl):
+            P = catmull(c['p'], 24)
+            for k in range(2, len(P) - 3):
+                d = P[k + 1] - P[k - 1]; n = np.array([-d[1], d[0]]); n /= (np.linalg.norm(n) + 1e-9)
+                if n @ np.array([-.6, -.8]) < 0: n = -n
+                x, y = int(P[k][0] + n[0] * .9), int(P[k][1] + n[1] * .9)
+                if 0 <= x < CW and 0 <= y < CH and out[y, x] == i and s.S[y, x] >= 2: s.S[y, x] = s.mats[mt].cap
     return out
 
 
