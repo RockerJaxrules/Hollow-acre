@@ -3542,3 +3542,14 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [reset r14 critic] A flat brim with a red band reads BOATER; droop the brim's ends and band it in dark leather.
 - [reset r14 critic] Cream cloth shadows go cool blue-grey (a warm grey-brown deep under cream showed no hue shift); a
   material too small to show a ramp (a 6 px iron) needs a step of value off its neighbour before any hue shift reads.
+- [reset r15 critic, her 8 (polish held, locked at r15), him 7.5, walk S 7.5, walk E 7.5, crate 7.5; bars 9.0 people
+  (pass 8.5) and 8.5 crate (pass 8.0)] A cool cloth shadow over two-thirds of a sleeve reads as a GREY sleeve: keep it
+  to the under edge (a 1-2 px column), the base on the lit two-thirds.
+- [reset r15 critic] **[repeated: r7 sash]** A swung-back pale sleeve across the torso reads as a SASH: darken it a step
+  and shorten it, the hand hidden behind the hip.
+- [reset r15 critic] **[repeated: r2 bun, r12, r13]** The hair under a hat hugs the skull: a bulge behind the face reads
+  MULLET or BUN, a near-black dome under the brim from behind reads BALL ON A STALK (lift it a step, show ears and nape).
+- [reset r15 critic] Secondary motion needs a part that can move: a scarf tail or a lock, 1-2 px; a 1 px brim-tip dip is
+  invisible at 1x. The 8.5-9 pieces break the outline with ONE big costume shape (a fur collar, a scarf).
+- [reset r15 critic, crate] A hole near the middle of a lid that merges with a seam reads as a handle slot or lock notch
+  (a CHEST): a break sits in an end third with teeth, over an unbroken lit lip.
