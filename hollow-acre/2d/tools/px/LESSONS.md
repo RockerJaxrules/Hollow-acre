@@ -3386,3 +3386,17 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [reset r6 critic, crate] Four irons from one L mirrored look stamped; lid grain as one row of dashes parallel to the
   seams bands; a clean rectangular outline is tidy, not worn; a brace the boards' value vanishes. Sun Haven's crate:
   saturated wood, chipped edges and near-black breaks (a chipped lid corner, a split board with a near-black gap).
+- [reset r7 critic, her 7.5, him 7, walk E 7, walk S 6, crate 7; bars 8.5 and 8.5] A cream top over a near-black
+  bodice and cuffed, bent arms lifted her half a point; the same cream on him did not, because cream sleeves that are the
+  lightest thing on a figure, brighter than the face, read as square shoulder blocks, and a cream sleeve swung back across
+  a vest reads as a SASH: sleeves a step under the face. The largest light shape takes the eye: a pale apron outshines
+  the face; take it a value step down or give it strong folds.
+- [reset r7 critic, walk S] A ground track facing S exposes skating: a front walk whose boots ride the body's frame down
+  every frame slides; the planted boot must climb the frame (hold its ground row) while the body comes forward, and the
+  arms must swing well past 1-2 px (the forward hand lower and over the thigh, the back arm behind and a step darker).
+- [reset r7 critic] A trailing shin drawn as a 1-2 px stroke beside a 4-5 px planted leg reads as a KICKSTAND: keep the
+  free leg's volume. A bob symmetric left and right with every tip level at the chin is a BELL whatever its locks; from
+  behind it needs a nape.
+- [reset r7 critic, crate] Darker, redder wood alone made the front one dull band: Sun Haven's crate keeps a saturated
+  orange lit edge on every board over near-black gaps. A crack parallel to the brace reads as a second brace: a break is
+  jagged. Small notches vanish at 1x; the outline must break by whole corners.
