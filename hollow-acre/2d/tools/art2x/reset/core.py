@@ -69,7 +69,9 @@ TOP_F = garment(T('cloth', 'white', 1), mix(T('cloth', 'white', 2), T('cloth', '
 # deep, shadow, base, light) so the violet is her one saturated shape between the cream and the near-black
 # round 10 (critic: her accent still dusty, the visible bodice mostly its low-chroma deep and shadow steps): deep a mix of
 # purple deep and base, shadow purple base, base purple light, light a mix of purple light and highlight
-BODICE_F = [OUTLINE, mix(T('cloth', 'purple', 1), T('cloth', 'purple', 3), 0.35), T('cloth', 'purple', 3),
+# round 11 (coordinator: push the saturated accents harder against the near-black): the deep step down to purple's own
+# deep (L* 18, a near-black violet) on the seams, the lacing and the shaded edge, so the lit violet sits beside near-black
+BODICE_F = [OUTLINE, T('cloth', 'purple', 1), T('cloth', 'purple', 3),
             T('cloth', 'purple', 4), mix(T('cloth', 'purple', 4), T('cloth', 'purple', 5), 0.35), None]
 APRON_F = [OUTLINE, T('wood', 'dark', 1), T('wood', 'dark', 2), T('wood', 'dark', 3), T('wood', 'dark', 4), None]
 BOT_F = garment(T('cloth', 'brown', 1), T('cloth', 'brown', 2), T('cloth', 'brown', 3), T('cloth', 'brown', 4))   # .33
@@ -82,7 +84,9 @@ TOP_M = garment(mix(T('cloth', 'tan', 1), T('cloth', 'white', 1), 0.5), T('cloth
 # round 9 (critic: the red vest read RUST at 1x; vest and jeans one value at the belt in grey): a true crimson (deep
 # hair.red deep, shadow a mix of hair.red deep and pink light, base a mix of hair.red shadow and pink base, light a mix
 # of pink base and cloth.red base), its base two value steps over the jeans
-VEST_M = [OUTLINE, T('hair', 'red', 1), mix(T('hair', 'red', 1), T('hair', 'pink', 4), 0.25), mix(T('hair', 'red', 2), T('hair', 'pink', 3), 0.35),
+# round 11 (push the accent against the near-black): the deep step to oxblood's deep (L* 17, a near-black crimson) on the
+# vest's edges, the base a mix of hair.red shadow and pink light (chroma 40, was 38)
+VEST_M = [OUTLINE, T('cloth', 'oxblood', 1), mix(T('hair', 'red', 1), T('hair', 'pink', 4), 0.25), mix(T('hair', 'red', 2), T('hair', 'pink', 4), 0.3),
           mix(T('hair', 'pink', 3), T('cloth', 'red', 3), 0.35), None]
 # round 9: the jeans down to navy's darkest steps (deep a mix of the outline and navy deep, then navy deep, shadow, base),
 # two value steps under the crimson vest where they meet at the belt; the lit edge navy light, so the legs keep a lit

@@ -19,7 +19,8 @@ PAL = {
     # round 8 (critic: the front one dark dull band with no lit edge per board; Sun Haven's crate has saturated orange
     # board edges over near-black gaps). Round 10 (critic: the front still one muted brown behind the brace): the boards
     # on the saturated auburn ramp (deep, shadow, base, light), every front board's full top edge and the brace's a
-    # saturated orange (autumn base) over a near-black seam, the lid's front lip autumn light; hard gaps the outline
+    # saturated orange (autumn base) over a near-black seam, the lid's front lip autumn light (round 11: unused, the lip
+    # toned down to autumn base); hard gaps the outline
     'a': R('hair', 'auburn')[1], 'b': R('hair', 'auburn')[2], 'c': R('hair', 'auburn')[3],
     'd': R('hair', 'auburn')[4], 'e': R('leaves', 'autumn')[3], 'E': R('leaves', 'autumn')[4],
     # the lid, the lightest plane: base copper light, light a stated mix of copper light and ochre highlight
@@ -40,33 +41,40 @@ PAL = {
 # splinter; the lit post's foot broken off unevenly; the bite and the bottom chunk gone (fewer, bigger breaks).
 # Round 10 (critic: the break's outer edge a near straight diagonal, a trimmed corner at 1x): its edge cut into teeth
 # (a splinter sticking out, a deep notch under it, a jagged spike of board below).
+# Round 11 (critic: simplify into fewer, bigger features; a split along a board reads as another seam): the corner break
+# and the hole folded into one big smashed-in corner that cuts down across both lid boards and the lip to the front's
+# top edge: the back board's corner knocked off to the background, a near-black hole below it, the darkest wood on its
+# top and left inner edges, its right inner faces lit, a pale splinter from each side and a tooth of board left at the
+# far right; under it the lit edge of the top front board. The bottom split and the post cap removed (two irons). Each
+# front board's lit bevel two rows deep (edge, then light), the grain cut to one short dash a board. The lid all in its
+# two lightest steps and the lip toned down to the boards' edge orange, so the lid is clearly the lightest plane in grey.
 # Columns: 0 and 33 the outline; 1-4 the lit post; 5 and 28 the joints; 6-27 the boards; 29-32 the shaded post.
 BODY = (3, 1, """
-.ooooooooooooooooooooooo...........
-oPppppppppPPppppppppppaPoo.........
-oppddpppppppppddddppaooo...........
-opppppdccpppppppppppaoooooooo......
-oppppdcbcdppppppppppppeeePeeeoooo..
-ooooooooobbbooooooooooooobbooooooo.
-oPpppPPpppppppppPPpppppppppppppddo.
-oppppppddddppppppppppddpppppppdddo.
-oEEEEEEEEEEEEEEEEEEEEEEEeeeeeedddo.
+.ooooooooooooooooooooo.............
+oPPpPPPPPPPPpPPPPPPPao.............
+oPPPPPPpppPPPPPPPaPoo.......oooooo.
+opppPpppppppdpaoooooooooooooePPPpo.
+opppppdppppppppaooooooooooooepppbo.
+oooooooooooooooooooooooooooooooooo.
+oPPPPPPPPPPpPPPPPPPPooooooooePPPpo.
+oppppppppdpppppppppaooooooPeppppdo.
+oeeeeeeeeeeeeeeeeeeeaoooooeeeeeddo.
 oooooooooooooooooooooooooooooooooo.
 ohggfaeeeeeeeeeeeeeeeeeeeeeeaggffo.
-ohggfadcccccccbbcccccccccbbbaggffo.
-ohggfaccdccbbcccccccdddcccbbaggffo.
-ohggfacccccccccbbccccccccbbbaggffo.
-ohggfabbbbbbbbbabbbbbbbbbaaaaggffo.
+ohggfaddddddddddddddddddddddaggffo.
+ohggfaccccccccbbcccccccccccbaggffo.
+ohggfacccccccccccccccccccbbbaggffo.
+ohggfabbbbbbbbbbbbbbbbbbbaaaaggffo.
 ohggfooooooooooooooooooooooooggffo.
 ohggfaeeeeeeeeeeeeeeeeeeeeeeaggffo.
+ohggfaddddddddddddddddddddddaggffo.
+ohggfaccccccccccccccbbbcccccaggffo.
 ohggfacccccccccccccccccccbbbaggffo.
-ohggfacccccbbbbccccccccccbbbaggffo.
-ohggfaccccccccccccdddccccbbbaggffo.
 ohggfabbbbbbbbbbbbbbbbbbbbaaaggffo.
 ohggfooooooooooooooooooooooooggffo.
-ohggfaeeeeeeeeeebbeeeeeeeeeeaggffo.
-ohggfabbbbcbbbbbbbbbbcbbbbbaaggffo.
-.ohgfabbbbbbbbbcbbbbbbbbbbaaaggffo.
+ohggfaddddddddddddddddddddddaggffo.
+ohggfacccbbbbbbbbbbbbbbbbbbaaggffo.
+.ohgfabbbbbbbbbbbbbbbbbbbbaaaggffo.
 ..oofaaaaaaaaaaaaaaaaaaaaaaaafgffo.
 ....oooooooooooooooooooooooooooooo.
 """)
@@ -90,9 +98,9 @@ bbaaoo..................
 aaoo....................
 oo......................
 """)
-# four irons, each its own shape: a long L over the lit post's top and the top board (two rivets on the arm, one on the
-# post); a small square cap on the shaded post's top (one rivet); a band round the lit post's foot running onto the old
-# board (three rivets, its end bent up off the wood); a triangular gusset at the shaded post's foot (no rivet showing)
+# the irons, each its own shape: a long L over the lit post's top and the top board (two rivets on the arm, one on the
+# post); a band round the lit post's foot running onto the old board (three rivets, its end bent up off the wood; unused
+# since round 9); a triangular gusset at the shaded post's foot (no rivet showing). Round 11: two irons, the L and the gusset
 BRACKET_TL = (4, 11, """
 ikkkkkkkki
 ijljjjjlji
@@ -100,11 +108,6 @@ ijji......
 ijji......
 ijli......
 iiii......
-""")
-BRACKET_TR = (32, 11, """
-ikki
-ijli
-iiii
 """)
 BRACKET_BL = (4, 23, """
 iiiiiiiiii.ii.
@@ -120,14 +123,6 @@ BRACKET_BR = (30, 21, """
 ijjjji
 iiiiii
 """)
-# round 10 (critic: the crack in the middle board was lost behind the brace): a wide dark split along the old bottom
-# board, clear of the brace: two rows of near-black, offset so it is jagged, the darkest wood at its left ends and an
-# orange lit lip along its lower edge
-HOLE = (16, 24, """
-.aooooooa....
-...aoooooooe.
-....eeeeeeee.
-""")
 # the contact shadow: a ground layer behind the crate, pushed down and right
 SHADOW = (6, 24, """
 ....ssssssssssssssssssssssssssssss..
@@ -141,7 +136,7 @@ EDGE_OK = set('oabfghi')
 
 
 def compose(shadow=True):
-    layers = [BODY, HOLE, BRACE, BRACKET_TL, BRACKET_TR, BRACKET_BR]   # round 9: the band at the lit post's foot dropped
+    layers = [BODY, BRACE, BRACKET_TL, BRACKET_BR]   # round 9: the band at the lit post's foot dropped; round 11: the split and the post cap dropped
     ch = C.compose([(C.part(r), x, y) for x, y, r in layers], W, H)
     a = C.render(ch, PAL)
     if not shadow:
