@@ -118,10 +118,10 @@ def idle_NW(b, f):
     return out
 
 
-HEM_LAG = [1, 1, 0, 0, 1, 1, 0, 0]     # 1: the hem's tips lifted (they lag the body's rise by a frame)
+HEM_LAG = [0, 0, 1, 1, 0, 0, 1, 1]     # 1: the hem's tips lifted; round 13: frames 3-4 and 7-8 in every facing
 # round 12 (critic: the hair rigid through all 8 walk E frames): facing E the trailing tip (her flick, his nape lock)
 # lifts a px on the two frames after each low point of the bob (BOB +1 on frames 2 and 6)
-HEM_LAG_E = [0, 0, 1, 1, 0, 0, 1, 1]
+HEM_LAG_E = HEM_LAG
 
 
 def head_walk(m, facing, k):

@@ -29,7 +29,10 @@ PAL = {
     # the posts a step darker than the boards: lit edge (copper shadow), base (rust shadow), shadow (copper deep)
     'h': R('metal', 'copper')[2], 'g': R('metal', 'rust')[2], 'f': R('metal', 'copper')[1],
     # dark iron: edge, body, lit top edge, rivet
-    'i': R('metal', 'iron')[0], 'j': R('metal', 'iron')[1], 'k': R('metal', 'iron')[2], 'l': R('metal', 'iron')[4],
+    # round 13 (critic: the brace and irons still lead the eye over the lid): the iron a step down (body a stated mix of
+    # its edge and shadow, the lit edge its shadow, the rivet its base)
+    'i': R('metal', 'iron')[0], 'j': C.mix(R('metal', 'iron')[0], R('metal', 'iron')[1], 0.5), 'k': R('metal', 'iron')[1],
+    'l': R('metal', 'iron')[2],
     # the ground shadow (a separate layer, 60 %)
     's': '#322125',
 }
@@ -54,7 +57,7 @@ PAL = {
 # 5 and 3 rows), the top board's bevel two rows (a saturated autumn-light edge, then autumn base), the middle board's one
 # row of autumn light broken by a dark chip, the shaded bottom board none; grain that wanders down a row and stops at a
 # knot; the lid in its lightest step with the darker step as grain; the outline chipped at the lid's front-left corner
-# and in a bite out of the bottom board's foot.
+# and in a bite out of the bottom board's foot. Round 13: the lid's front lip a step up (autumn light) so the lid leads.
 # Columns: 0 and 33 the outline; 1-4 the lit post; 5 and 28 the joints; 6-27 the boards; 29-32 the shaded post.
 BODY = (3, 1, """
 .ooooooooooooooooooooo.............
@@ -65,7 +68,7 @@ oPPPPPdPPPppPPPaooooooooooooePPpbo.
 oooooooooooooooooooooooooooooooooo.
 oPPPPPPPPPPpPPPPPPPPooooooooePPPpo.
 .oPPpppPPdPPPPPPPPPaooooooPePPPpdo.
-..oeeeeeeeeeeeeeeeeeaoooooeeeeeddo.
+..oEEEEEEEEEEEEEEEEEaoooooEEEEeddo.
 .ooooooooooooooooooooooooooooooooo.
 ohggfaEEEEEEEEEEEEEEEEEEEEEEaggffo.
 ohggfaeeeeeeeeeeeeeeeeeeeeeeaggffo.
@@ -131,12 +134,15 @@ BRACKET_BR = (30, 21, """
 ijjjji
 iiiiii
 """)
-# the contact shadow: a ground layer behind the crate, pushed down and right
-SHADOW = (6, 24, """
-....ssssssssssssssssssssssssssssss..
-..ssssssssssssssssssssssssssssssssss
-..ssssssssssssssssssssssssssssssssss
-.....sssssssssssssssssssssssssss....
+# the contact shadow: a ground layer behind the crate, pushed down and right. Round 13 (critic: it showed only as a small
+# block by the right foot, so the crate floated): a 2 px strip along the whole foot, reaching a little down and right
+SHADOW = (5, 24, """
+................................ss.
+................................sss
+................................sss
+................................sss
+.sssssssssssssssssssssssssssssssss.
+...ssssssssssssssssssssssssssssssss
 """)
 
 W, H = 40, 30

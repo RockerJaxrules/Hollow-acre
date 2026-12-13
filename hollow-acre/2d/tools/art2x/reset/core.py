@@ -134,6 +134,12 @@ def body_palette(skin, hair, top, bottom, boots, iris, tuck, shine, lip_t=0.42, 
 
 
 # the two sample characters (our own designs). Values kept two steps apart where hair, top and skin touch (STANDARD §3).
+# round 13 (critic: his hair read young or anime two rounds running; a hat reads adult farmer): a battered straw farm hat
+# on a muted, darker straw ramp (wood.mid deep, shadow, base, light, and a stated mix of its light and highlight for the
+# one small shine), its band in the belt's dark leather (k)
+HAT_M = {'I': T('wood', 'mid', 1), 'L': T('wood', 'mid', 2), 'O': T('wood', 'mid', 3), 'P': T('wood', 'mid', 4),
+         'S': mix(T('wood', 'mid', 4), T('wood', 'mid', 5), 0.35)}
+
 PAL = {
     'f': body_palette(skin=SKIN_PEACH, hair=('hair', 'red'), top=TOP_F, bottom=BOT_F,
                       boots=BOOT_F, iris=('cloth', 'green'), layer3=BODICE_F, layer4=APRON_F, accent=('metal', 'gold'),
@@ -142,6 +148,7 @@ PAL = {
                       boots=BOOT_M, iris=('cloth', 'denim'), accent=('metal', 'gold'), layer3=VEST_M,
                       tuck=mix(ramp('hair', 'brown')[1], ramp('cloth', 'plum')[1], 0.4), shine=ramp('hair', 'light_brown')[5]),   # round 6: the tuck in the hair's own hue (a plum tuck read as a hole)
 }
+PAL['m'].update(HAT_M)
 
 EDGE_OK = set('oABQGWk1lr')   # what may sit on the silhouette: the outline, or a lit edge in a deep step (STANDARD §4)
 
