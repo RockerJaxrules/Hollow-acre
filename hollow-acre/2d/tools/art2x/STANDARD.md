@@ -34,6 +34,20 @@ exactly that.
     - hair in large clumps with a shine band;
     - clean clusters, so nothing speckles while walking;
     - large, fully rendered chat portraits that show the upper body.
+  - **Measured from the reference library** (owner, Dec 13: "using sun haven for reference for evrything"). The
+    library is kept in the coordinator's scratchpad at `references/sunhaven_full/` (INDEX.md), for study only: never
+    traced, copied, committed or shipped. If the container is lost, rebuild it from the wiki with the scripts in
+    `references/_dl_scripts/`.
+    - Outline: dark warm brown (about #2e1a01), never black.
+    - Palette size: about 15 colours per item icon, about 31 per NPC sprite, about 55 per chat bust.
+    - NPC sprites: a 40x52 canvas with a figure about 48 px tall. Walk cycles are 4 directions x 5 frames.
+    - Chat busts: about 165x214 native (136-245 wide, 193-273 tall). Half figures cut at the hip, turned three-quarter,
+      each in a pose with the hands showing, and no frame.
+      - 6 expressions: default, annoyed, blushing, laughing, sad, smirk. Only the face changes; the pose stays fixed.
+      - The game has no child busts.
+    - Item icons are 24x24, crop stages about 22x24, furniture about 43x46.
+    - Every piece is drawn beside real Sun Haven pictures of the same kind. Every critic folder holds `sh_ref.png`, and
+      the critic also asks "does it belong beside these?".
 - **Contrast: Sea of Stars (Sabotage)** uses the same "hi-bit" approach: more pixels per character, one consistent light,
   and lights in the world that grade the sprites at night instead of repainted night sprites.
 - **Contrast: Eastward (Pixpil)** is dense hand detail: texture only where the eye reads a material, quiet flat interiors,
