@@ -259,3 +259,9 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   control under 8); critic points that go against the owner's rulings or Sun Haven itself; a fresh second critic
   disagreeing by 1+; or a true plateau after a drill. The floor is 6 beside Sun Haven and beating today's art. Every
   such lock is reported to the owner with its reason.
+- NEW RULE, replacing the 7 and the exception (owner, Dec 13): "actually new rule art has to match the same rating as its
+  sun haven comparison", then "same or higher". Asked whether the coordinator keeps an exception, the owner answered
+  "No exceptions". So every piece's score beside Sun Haven must be the same as or higher than the score the critic
+  gives a real Sun Haven piece of the same kind, unlabelled, in the same round, and it must also beat today's art.
+  There is no round limit. A piece still stuck after a drill goes to the owner with an honest side-by-side. For
+  portraits the bar in round 3 would have been 8.5 (ours: 4.5).
