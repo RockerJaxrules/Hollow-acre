@@ -3351,3 +3351,12 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [reset r3 critic, crate] A box must agree with itself: both posts end at the lid's front edge, the lid has a lit front
   lip, all four irons sit on the same face, the lit post is on the light's side (top left). Iron within .05 of the wood
   vanishes in grey and at night: two value steps (iron light as the body). A filled rectangle needs a chipped corner.
+- [reset r4 critic, her 6.5, him 6, walk E 6, walk S 6, crate 6.5; bars 8.5 and 8] Nothing blocking, and the gap is now
+  WIDTH: Sun Haven's figures are 36-40 px wide from hair and costume volume, ours 24-25 standing to attention with straight
+  arms. Short hair from behind or side on as one smooth dome with one shine reads as a HELMET (a fin when the crown juts
+  back): 3-4 locks, each with its own shine break and a violet tuck, the back pulled in so the face is about half the
+  head side on. A heavy dark upper lid over the top of the iris reads sleepy or sullen: a thin lash line, the iris showing
+  under it, a glint.
+- [reset r4 critic, crate] Grain running full width parallel to the seams reads as bands; a front with no lit top bevel
+  per board is one mid value; an even dark outline with no lit inner rim top left is flat; four identical L irons look
+  stamped. Sun Haven's crate: saturated wood, a lit bevel on every board, near-black holes.
