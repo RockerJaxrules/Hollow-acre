@@ -22,7 +22,8 @@ A piece is done only when it passes all four gates.
 
 1. **Numbers.** It meets its category's targets measured from Sun Haven (§3). A script checks this (§4, `shmeasure`).
 2. **The blind critic.** The critic gives two scores:
-   - **(a) "Does it belong beside Sun Haven?"** must be **6 or more**;
+   - **(a) "Does it belong beside Sun Haven?"** must be **6 or more**, and **7 or more for the chat portraits**
+     (owner: "for portaits to pass they need to be 7");
    - **(b) "Does it beat what the game has today?"** must be yes.
 
    Every critic batch also includes one real Sun Haven piece, unlabelled, as a **control**. If the control scores under
@@ -110,7 +111,8 @@ than their median reads flat; more than 1.5x their median reads as noise. Busts 
    grey sheets, `measures.json` and the hidden control. The critic gives scores (a) and (b) and the one fix that matters
    most.
 5. **Rounds.**
-   - Fix and resubmit, with **at most 3 rounds** per piece.
+   - Fix and resubmit, with **at most 3 rounds** per piece. Chat portraits are the exception: they have no round
+     limit. They keep going through drills and rounds until they reach 7, or until the owner decides otherwise.
    - It locks at (a) 6+ and (b) yes, with the critic's first fix applied as lock polish.
    - If round 3 is still under 6:
      1. Name the weak skill, for example faces, folds or foliage.
@@ -315,7 +317,8 @@ Their process is the useful part, and we copy it.
 ## 12. Decisions
 
 - **Made:**
-  - the pass mark is "6 beside Sun Haven and beats today's" (owner: "do this");
+  - the pass mark is "6 beside Sun Haven and beats today's" (owner: "do this"), and **7 for chat portraits** (owner:
+    "for portaits to pass they need to be 7");
   - Sun Haven is the reference for everything;
   - the Blender method for volume;
   - the busts are 176x224, standing beside the talk box.

@@ -246,3 +246,7 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   first: the measuring tools, master ramps, shared rules, kits and drills. Then P1 finishes, followed by P2, P3 and P4
   in order.
   Open questions: Caitlyn's eye colour, and the portrait fallback (only if ever needed).
+- Portrait pass mark (owner, Dec 13): "for portaits to pass they need to be 7". Chat portraits ship only at 7+ beside
+  Sun Haven, and they must also beat today's portraits. They have no round limit: drills and rounds continue until they
+  get there. All other art stays at 6+. Where they stood: round 3 scored 4.5 beside Sun Haven, while the hidden real
+  Sun Haven bust scored 8.5 with the same critic.
