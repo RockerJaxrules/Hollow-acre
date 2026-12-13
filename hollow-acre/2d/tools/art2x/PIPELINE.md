@@ -1240,30 +1240,69 @@ hair2v.py's own machinery unchanged.
 - **The braided beard's tie** (engine, ?hd=1 only): wardrobe378 `wdMaps2` maps a BEARD layer's acc base to `headacc` as a hair layer's (the
   slot the wardrobe offers it as); today's `wdMaps` keeps 'neck', so the 1x braided beard keeps its colours. Test: test_beardtie2.js
   (PASS on this build; against a build without the change it fails, which is how it was first seen).
-- **Batch 5, round 1** (judge/pl2_p1f_hair_b5, local): every per-style check green after these fixes: lank's back strings shortened
-  to y 83-87 (the previous artist's); locs off the eyes (one face-side loc on the wearer's right, outside the eye: the inner one sat on the
-  brow and the eye when the reach and the hurt tip the face 3 px, hair-fit 17 px; the wearer's left ones' inner edge at x 63+ under the
-  chin, clear of the axe's and pick's lift) and from behind the loc right of the middle shorter (to y 66: the pick's haft shows whole
-  through the gap at N6; to y 78 the hoe's blade at N4 met its end); gibson's roll side from behind rounded and lower (its point read as a
-  horn and the pick's head at N3 kissed it); waist side on a heavy straight sheet to the hips with a blunt level hem, lit in lengthwise
-  clumps (`long_side(sheet=)`; the long cut's thin dark strip read as a slab), its inner edge 3 px off the back over y 72-84 (the club held
-  behind at the strike's wind-up came 1 px short of it). Side tail, low tail and plait: r1 drafts, every check green. The owner's rule (Dec
-  13): Sun Haven for reference for everything, so the folder holds sh_ref.png (Lucia, Lynn, Miyeon, Iris at their native 1x, the upscaled
-  sprites' block centres, shown at 2x; never committed) and the brief asks "does it belong beside these?". Own cold read still open: gibson
-  may read as a roll with a top knot; the low tail front on reads as a short cut (the tail hangs behind). NOT SENT YET: the batch's
-  silhouettes FAIL against the locked styles (`HAIR_TAG=b5 python3 hair2v.py b5 batch judge/pl2_p1f_hair_b5`, silhouettes.txt):
-  sidetail-plait 1.00 (m E: both hide their one length on the far side, so facing E they are the same plain top: show each one's own
-  length past the back of the neck facing E, as the cornrows' braid end, in its own place and shape), braids-plait 0.97 (m W), long-waist
-  0.93 (m N), ponytail-lowtail 0.90 (f N), halfup-waist 0.89 (m N), short-gibson 0.88 (f N: give the gibson's back its swept-up roll
-  past the skull and a knot that stands out), spacebuns-sidetail and spacebuns-plait 0.86 (m E). Next: fix those pairs (every pair 0.85 or
-  less; batch 3's IOU_TIGHT pairs 0.75 front on), re-run every per-style check, then the judge folder (b5_1x.png first, sh_ref.png,
-  brief.txt with the cold read, check.txt) to the coordinator. The folder already holds the r1 per-style sheets and checks (all green),
-  sh_ref.png and a brief.txt draft.
-- **Beards 2**: drafts only, not yet checked or judged (mutton's chops with a moustache and a bare chin; walrus a bushy brush over the
-  lip, the mouth kept clear; horseshoe; long to the chest; braided, an 8+ px plait under the chin with the acc tie, now mapped to the head
-  piece colour under ?hd=1; scruffy, ragged patches over a stubble shade). Run `python3 hair2v.py beard_mutton,beard_walrus,beard_horseshoe,
-  beard_long,beard_braided,beard_scruffy judge DIR` with HAIR_OUT staged, then `HAIR_TAG=beards2 HAIR_BASE=short python3 hair2v.py
-  <those> batch DIR`; sh_ref.png from Sun Haven's bearded sprites (Shang:17, and others at their own block size).
+- **Batch 5, round 1 drafts** (judge/pl2_p1f_hair_b5, local): every per-style check green after these fixes: lank's back strings shortened
+  to y 83-87; locs off the eyes (one face-side loc on the wearer's right, outside the eye; the wearer's left ones' inner edge at x 63+ under
+  the chin) and from behind the loc right of the middle shorter (to y 66); gibson's roll side from behind rounded and lower; waist side on a
+  heavy straight sheet (`long_side(sheet=)`), its inner edge 3 px off the back over y 72-84.
+- **Batch 5, round 1 as judged** (judge/pl2_p1f_hair_b5r1b, local; the coordinator's pair rulings applied first; 122 checks PASS, 0 FAIL;
+  all 259 silhouette pairs 0.85 or less, worst 0.849, no far-side exception needed). The plait hangs DOWN THE BACK (`PL_N` from the nape on
+  the wearer's left, its lower half a touch out so it hides the club's handle at strike N5; `PL_W` behind the back, `zdown` under the nape;
+  front on only its top peeks out beside the neck, `PL_S` at z 29): braids-plait 0.97 to 0.73. Waist to the knee (`WAIST_END` 113, a blunt
+  hem `WAIST_TIPS`, from behind 2 px narrower with no flare, `WAIST_NARROW`/`WAIST_FL`; long_N and long_side take `tips_k`, the locked styles'
+  defaults unchanged: 0 px on 80 locked sprites): long-waist 0.93 to 0.85, halfup-waist 0.89 to 0.82; front on its length ends 4 px over the
+  hem behind and the curtain's inner edge goes out past the hips (the club at strike S4). The low tail is tied at the nape on the wearer's
+  RIGHT (`LT_TIE` 55.2; 1.6 px in, the axe's haft at N3 stood on it; 2 px out, the hoe at N4 and the rod at N1 met it), full and short
+  (to y 80.6): ponytail-lowtail 0.90 to about 0.75. Gibson from behind: a bare swept-up nape (`GB_NAPE`), the roll full all round (shell 3.4/3.0),
+  the knot standing out on the crown's left (`GB_KNOT_N` 32.8, 40.2; higher, the pick's point at N2-N3 passed 2 px off it): short-gibson 0.88
+  to 0.83. Side tail facing E: the hair combed round the nape (`ST_E_NAPE`): against plait, slick, space buns 0.74 or less. Locs from behind:
+  the crown flatter (`LOCS_TOP_N` 2.4) and the outer loc 4 px longer (the next two longer met the club's handle at strike N5):
+  curlylong-locs 0.86 to 0.84. sh_ref.png: Lucia, Anne, Catherine, Iris (hand-picked; shref.py's own picks for those names were a cardboard
+  box and hats). shmeasure: the composed frame fails size, outline value and line density (the locked body); the hair layer fails outline
+  value for all seven (the hair ramp's outline step #130a08, value 0.034, shared by every style).
+  **The blind critic** (hidden Sun Haven comparison: 8, the bar under the owner's final rule "same or higher"): waist 4, lank 4.5, side tail
+  5, low tail 4.5, plait 5, locs 3.5 (beats today's: NO), gibson 4.5 (NO). BLOCKING: locs read as straight hair with a blunt fringe; waist
+  turns stiff as a plank in the bent hits side on (axe, hoe, pick hits W and E). Worth fixing: gibson N's bare lower skull reads as a cap;
+  the plait's and low tail's ties in the acc default red merge with the plaid (side tail's pink barely shows); plait and low tail look the
+  same front on. One fix each: waist, in the bent hits W/E hang the back length straight down from the nape (a per-clip shape, `VARIANT`),
+  about 3 tapering locks; lank, 4-5 clumps 3+ px wide tapering to points, one hard wet shine on the flat crown; side tail, the tail twice as
+  wide, flaring into 2-3 pointed locks; low tail, front on the sides swept back behind the ear and the tie's bump under the jaw; plait,
+  front on the drawn-back sides and the braid's root at the neck; locs, no fringe, 6-8 rope locs from a parting, each 3-4 px wide lit as a
+  tube, rounded tips, gaps at the hem; gibson, facing N the hairline down to the nape. The general gap (all 41 styles): volume (Sun Haven's
+  hair stands well off the skull and makes the silhouette; ours is a 1-2 px shell), value range (violet-dark to near-white cream; ours dark
+  brown to tan), locks (a few big pointed locks, each with its own shine crescent, shadow wedges where they tuck under), outline (a dark of
+  the hair's own colour, not near-black).
+- **The coordinator's rulings after b5 r1 (NEXT, in this order):**
+  1. The hair-ramp part of F6 NOW: widen the hair kind's v2 ramp, a violet-dark deep step up to a near-white cream highlight, from the
+     Sun Haven-calibrated hair steps in `tools/art2x/sh/ramps.json` (`ramps.make_ramp(base, 'hair')`: values for brown 0.114 / 0.18 / 0.30 /
+     0.38 / 0.48 / 0.77 of L*), the outline step a dark of the hair's own colour at value about 0.08-0.14 (browns near #2e1a01). Change it
+     where the v2 hair ramp lives: `hd_index._ramp2`/`ramp2` (kind hair, table `R2`), `src/wardrobe378.js` `WD_R2.hair`/`rampV2` (hair only,
+     under ?hd=1), test_ramp2's expectations. The art is drawn in KEYS (key set (b): the v2 ramp of the default #6a4224, `pl2x.style_ramp`,
+     `wdKeys2`), so changing the ramp changes the keys: keep the OLD v2 hair ramp's six colours as a further key set in `wdKeys2` and
+     `hd_index.keys2`/`slot_keys2` (each mapped to its step), so every installed sheet recolours to the new ramp with no re-render (ruling 5),
+     and new sheets drawn in the new keys map too. hair2v's `dyed()` and the judge sheets follow `ramp2`. Flag off stays pixel-identical
+     (v1 uses `wdRamp`). Full gate before the src commit.
+  2. A DRILL before the rollout: side tail (best, 5) and locs (worst, 3.5) in the new ramp, big pointed locks 3-4+ px wide at 1x with a
+     shine crescent each, shadow wedges, 2-4 px of volume off the skull; a folder with idle S W N E both bodies, sh_ref, old vs new, to the
+     coordinator. If it reaches 8 or comes close, apply it to the whole batch.
+  3. Then batch 5 round 2 with every fix above, the waist hanging straight down in the bent hits, the tied styles' default tie a dark that
+     contrasts with the plaid (dark brown or black).
+  4. Beards 2: the tool fixes, drawn in the new ramp and the lock approach from the start.
+  5. Locked hair (batches 1-4) gets the new ramp through the keys; its lock and volume rework is F6, after batch 5: do not redraw it now.
+  The pass mark (owner, final): a style passes when its (a) "belongs beside Sun Haven" is the same or higher than the hidden Sun Haven
+  comparison's (a) in the same round, and (b) it beats today's; no round limit, no exception; a plateau (two rounds under half a point)
+  means a drill of the weak skill until the drill matches its comparison, then back to the style; still stuck goes to the owner.
+- **Beards 2** (drafts in `hairs2.py`, as committed; their first checks ran, judge/pl2_p1f_beards2, local): every check green but the
+  tool contacts and two hair-fits. FAIL: mutton axe S1 (m kiss 20 px; f miss 4); horseshoe axe S1 (kiss 8/11); walrus axe S1-S2, pick S1-S2
+  (2-3 px), hair-fit f reach S2/S3 5 px; long can W1-W3, rod S1, rod W4 (2-5 px), hair-fit f reach S3 5 px; braided can W1-W3 (4-5 px), rod W0,
+  axe/pick W6 (f); scruffy axe S7, hoe S2, rod W4-W5, strike S2. What the frames show (`bdbg`-style ASCII maps: the beard, the tool's front
+  and back parts from `tool_frames`): at axe S1 and pick S1 facing S the tool's head sits right under the chin and the face's marks ride 2 px
+  down (ftilt), so anything under the mouth touches it: the chops and the horseshoe's bars must END by the frame's row 66 (head space about
+  64.6) or run fully under the head; bars that sit beside the axe's left edge (x 43) kiss it, and bars out past x 40 leave the face. Tried and
+  NOT kept (reverted to the drafts): the chops cut at y 67.6, the bars to y 67 or flared out (still a kiss at axe S1); the walrus's top
+  under the nose (axe/pick S1-S2 went from kiss to a 2 px miss, a new rod W2 contact); the long beard's point narrowed and its W front 2 px
+  back (moved the contacts to strike S1-S2, E1 and axe/pick E7); braided's W plait 4 px back and scruffy's whole middle hem (not measured).
+  Next: redraw with the new ramp and big locks (ruling 4), measuring each beard's contacts per frame. sh_ref for the beards: Albert, Harold,
+  Thorian, Wise_Old_Man (npc_static_sprites/*_native.png) are bearded.
 - **Gate build:** a scratchpad folder: g2d -> the repo's src; spr/ a folder of links to each of the repo's spr folders but `out`, and spr/out
   holding a link to cat.png and a sprites.json with the cat's entry (the repo has no spr/out/sprites.json; the entry is the one index.html
   carries); px/out -> spr/portraits; vendor, sw.js (or smoke logs a 404) and the icons/manifest linked; base2.html, lintcomments.py and build_release.py (as build.py)

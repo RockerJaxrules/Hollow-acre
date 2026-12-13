@@ -1235,7 +1235,7 @@ def batch_judge(styles, judge, tag='b4', base=None):
     """the folder's batch sheets: all at the game's 1x, the idle and the axe at 1.5x the art, the legacy style beside each (what the game
     draws in its place today), every held pose per style, the five dyes, the moonlight plate, the silhouettes against every style.
     base: a style worn under each (a beard's hair) or None"""
-    os.makedirs(judge, exist_ok=True); hb = (14, 16, 82, 104)
+    os.makedirs(judge, exist_ok=True); hb = (14, 16, 82, 104) if base or tag in ("b4",) else (14, 16, 82, 122)   # (b5: the long styles past the hips, the figure to its feet)
     lay = lambda st: [st] + ([base] if base else [])
     rows = [strip([cell(lay(st), bd, 'idle', f, 0, hb) for bd in 'mf' for f in FACINGS], lw=74, lab=st[6:] if is_beard(st) else st) for st in styles]
     one_x(stack(rows, heads=[(74, 'idle S W N E, male | female (at the game\'s 1x, shown at 2x)')])).save(os.path.join(judge, f'{tag}_1x.png'), optimize=True)
