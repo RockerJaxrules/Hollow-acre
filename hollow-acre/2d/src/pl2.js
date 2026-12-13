@@ -316,6 +316,16 @@ const PL2_ME=/^(farmer|peer\d+)(_(hoe|can|pick|axe|rod))?$/;
 function pl2Plain(name,fn){const s=HD.spr[name],l=HD.lazy[name],f=HD.fist[name];if(s)delete HD.spr[name];if(l)delete HD.lazy[name];if(f)delete HD.fist[name];
   try{return fn();}finally{if(s)HD.spr[name]=s;if(l)HD.lazy[name]=l;if(f)HD.fist[name]=f;}}
 const pl2Me=name=>HD.k>1&&typeof name==='string'&&PL2_ME.test(name)&&!!pl2D();
+// (follow-up 2) so wardrobe378's 2x hybrid (wdHD: about 12 MB a player, one 1-1.5 s task on a phone slowed 4x at the title, in New game and
+// at every look change) isn't built where the player sheet v2's data is in: it would never be drawn (pl2Me keeps it out of sight wherever v2
+// is, at any HD.k). Without v2's data (an index without pl2) it is built and drawn as before; any built before the index was read is let go
+// once it is
+const pl2Data=()=>{const d=HD.pl2;return !!(d&&d.clips&&d.groups&&d.sheets&&d.facings);};
+if(HD.on&&typeof wdHD==='function'){const _wh=wdHD;wdHD=function(){if(pl2Data())return;return _wh.apply(this,arguments);};}
+if(HD.on){const t=setInterval(()=>{if(HD.pl2===undefined)return;clearInterval(t);if(!pl2Data())return;
+  for(const n of Object.keys(HD.spr))if(PL2_ME.test(n)){const h=HD.spr[n];delete HD.spr[n];if(h&&h.src&&h.src.startsWith('hd:'))delete HD.img[h.src];}
+  for(const n of Object.keys(HD.lazy))if(PL2_ME.test(n))delete HD.lazy[n];for(const n of Object.keys(HD.fist))if(PL2_ME.test(n))delete HD.fist[n];
+  if(typeof WDH!=='undefined'&&WDH.sheets)WDH.sheets.clear();},500);}
 {const _ds=drawSpr;drawSpr=function(name,x,y,clip,dir,frame,o){
   if(PL2.skip&&name===PL2.skip)PL2.skip=null;
   else if(HD.k>1&&HD.pl2&&typeof name==='string'&&(name==='farmer'||name.startsWith('peer')&&PL2.peers[name])&&!(o&&(o.pl2||o.flip||(o.ctx&&o.ctx!==ctx2)||(o.scale&&o.scale!==1)))){
