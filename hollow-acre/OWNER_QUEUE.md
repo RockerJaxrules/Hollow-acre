@@ -334,3 +334,18 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   - The 2x work stays in history only. Its lessons carry over.
   - The reference rule (match the hidden Sun Haven comparison, no exceptions) and all design rules stay.
   - It starts with a sample at the new resolution for the owner before any rollout.
+- RESET SAMPLE STATUS (for the owner, after round 13). Every round hides real Sun Haven pieces of the same kind, and the
+  bar is the best score any of them has had (8.5 for the people and for the crate).
+  - Woman: 8 for six rounds running.
+  - Man: 7-8. A mop read young or anime, so he now wears a farm hat (7.5). The hat still reads as a brown cowboy hat.
+  - Walks: 7.5 for four rounds.
+  - Crate: 7.5 for six rounds.
+  - The round 11 approach change (big outline-breaking shapes, fewer features) did not move the scores, so by the plan
+    these pieces come to the owner. The work continues meanwhile with round 14: a palette change after the critic found
+    that Sun Haven shifts hue inside every cluster and ours is flat.
+  - Owner decision:
+    a) keep going with no round limit (current default);
+    b) accept pieces within 0.5 of the bar (this would be an exception to "No exceptions", so only the owner can say it);
+    c) a human pixel artist or the owner's concept sketches for the characters, as in the portraits question.
+  - Also still open: bolder Sun Haven-like costume shapes (hats, scarves, big hair, collars) or plainer run-down
+    farmers. The default meanwhile is bolder shapes that still fit a horror farm.
