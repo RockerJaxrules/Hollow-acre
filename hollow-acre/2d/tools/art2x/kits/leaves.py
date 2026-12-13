@@ -7,6 +7,7 @@ winter) and the shared rules.
     crown_concept(con, clumps, mat, part, seed)        paint clumps into a 3x concept: each a lumpy sphere (scalloped rim of
                                                        leaf bunches), lit as ONE crown volume blended with its own roundness,
                                                        the back clumps and the underside darker
+    bunches(clumps, seed)                              big clumps broken into leaf bunches (the finer octave)
     border_leaves(pc, mask, seed)                      leaf shapes interlocking across each light/shade border, the only
                                                        leaf texture (the interiors stay quiet)
     leaf_tips(pc, mask, mat, seed)                     a few leaf tips standing proud of the silhouette, at uneven spacing
@@ -36,14 +37,16 @@ def leaf_ramp(season):
     return K.capped(r, K.LIGHT, 0.70 if season == 'autumn' else 0.75)
 
 
-def crown_concept(con, clumps, mat, part, seed=0, vol_w=0.6, amb=0.16, z0=0.0, only=None, zmap=None):
+def crown_concept(con, clumps, mat, part, seed=0, vol_w=0.5, amb=0.16, z0=0.0, only=None, zmap=None, ao=0.42, ao_r=3.0):
     """clumps: [(cx, cy, r, depth)] in final px (depth: bigger = nearer the viewer). Each clump is a sphere whose rim is
     scalloped into leaf bunches (about one bunch per 5 px of rim); the crown's brightness is the whole silhouette's dome
     (rules.dome_light: one volume, top-left light) blended with each clump's own sphere normal (vol_w: the share of the
     crown volume), so clumps read round but the crown reads as one lit mass. Back clumps sit lower in z and darker; the
     crown's lower third darkens toward its underside. only: indices of the clumps to paint now (the crown's light and
     shape are still worked out from all of them, so a crown painted in two passes around a trunk stays one volume);
-    zmap(depth) -> z gives each painted clump's depth in the concept's z-buffer (default z0 + its height).
+    mat may be a dict clump index -> material (variegated bunches). zmap(depth) -> z gives each painted clump's depth in the concept's z-buffer (default z0 + its height). ao: the crevice
+    shade where a clump tucks under a nearer one (how far the crown's height rises within ao_r final px), so each clump
+    is cut out by a dark crease as Sun Haven's are, instead of melting into its neighbours.
     Returns the crown mask (concept resolution)."""
     r_ = K.rng(seed)
     X, Y = con.X, con.Y
@@ -71,19 +74,51 @@ def crown_concept(con, clumps, mat, part, seed=0, vol_w=0.6, amb=0.16, z0=0.0, o
         dep[win] = d
         which[win] = ci
     crown = hgt > -1e8
+    hh = np.where(crown, hgt, 0)
+    k = int(round(ao_r * con.s)) * 2 + 1
+    rise = ndi.maximum_filter(hh, size=k) - hh
+    crease = np.clip(rise / (ao_r * con.s * 1.6), 0, 1)
     vol = K.R.dome_light(crown)
     own = K.lambert(nx, ny, nz, amb=0.0)
     b = vol_w * vol + (1 - vol_w) * own
     dmax = max(1e-6, max(c[3] for c in clumps))
     b = b - 0.16 * (1 - dep / dmax)                                   # back clumps darker
+    b = b - ao * crease                                               # creases where a clump tucks under a nearer one
     ys = np.where(crown, Y, np.nan)
     y0, y1 = np.nanmin(ys), np.nanmax(ys)
     b = b - 0.22 * np.clip((Y - (y0 + 0.62 * (y1 - y0))) / (0.38 * (y1 - y0)), 0, 1)   # the underside
     b = amb + (1 - amb) * np.clip(b, 0, 1)
     sel = crown if only is None else crown & np.isin(which, list(only))
     z = z0 + hgt if zmap is None else zmap(dep)
-    con.paint(sel, mat, part, b, z=z)
+    if isinstance(mat, dict):                       # a material per clump (an autumn crown's bunches turn at their own pace)
+        for m_id in set(mat.values()):
+            ids = [i for i, v in mat.items() if v == m_id]
+            con.paint(sel & np.isin(which, ids), m_id, part, b, z=z)
+    else:
+        con.paint(sel, mat, part, b, z=z)
     return crown
+
+
+def bunches(clumps, seed=0, size=(5.0, 8.0), density=1.0, hole=None):
+    """break big clumps into leaf bunches (the crown's second, finer octave: a crown of a few big balls reads as cotton
+    buds, LESSONS): for each clump (cx, cy, R, depth) bunches of radius `size` are scattered over its front hemisphere
+    (about one per bunch area of its disc, x density), each pushed out along its normal so the clump's rim breaks into
+    bunches; `hole(x, y)` -> True leaves a gap (where the limbs show through). Returns [(x, y, r, depth)], back to front."""
+    r = K.rng(seed)
+    out = []
+    for cx, cy, R, d in clumps:
+        n = int(density * (R / np.mean(size)) ** 2 * 1.3) + 3
+        for _ in range(n):
+            th = r.uniform(0, 2 * np.pi)
+            rho = np.sqrt(r.uniform(0, 1)) * 0.86
+            nx, ny = rho * np.cos(th), rho * np.sin(th)
+            nz = np.sqrt(max(0.0, 1 - rho * rho))
+            x, y = cx + R * nx, cy + R * ny * 0.95
+            if hole is not None and hole(x, y):
+                continue
+            out.append((x, y, r.uniform(*size), d + nz * 0.9))
+    out.sort(key=lambda b: b[3])
+    return out
 
 
 def _boundary(st, mask, lo, hi):

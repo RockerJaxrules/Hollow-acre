@@ -92,8 +92,9 @@ if __name__ == '__main__':
             check('drill_tree passes the tree gates at 2x', ok, info)
         else:
             print(f'(drill_tree in progress: {info})')
-        check('drill_tree colours all from master ramps (+ capped highlights)',
-              colours(img) <= master | {tuple(c) for s in LV.SEASONS for c in LV.leaf_ramp(s)})
+        capped = {tuple(c) for s in LV.SEASONS for r in drill_tree.ramps_for(s).values() for c in r}
+        check('drill_tree colours all from its ramps (master steps, highlights capped by kcore.capped)',
+              colours(img) <= master | capped)
     except ImportError:
         print('(drill_tree not built yet)')
     print('ALL PASS' if not FAILS else f'{len(FAILS)} FAIL: ' + '; '.join(FAILS))

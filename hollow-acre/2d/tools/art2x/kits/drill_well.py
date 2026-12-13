@@ -41,9 +41,9 @@ IRON = RUST
 P_WALL, P_CAPF, P_CAPT, P_INNER, P_WATER, P_POST_L, P_POST_R, P_BEAM, P_ROPE, P_BUCKET, P_HOOP = (
     10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 25)
 P_CRANK, P_DRUM = 26, 27
-WALL_EDGES = [(0.24, K.DEEP), (0.46, K.SHADOW), (0.70, K.BASE), (1.01, K.LIGHT)]
+WALL_EDGES = [(0.30, K.DEEP), (0.48, K.SHADOW), (0.70, K.BASE), (1.01, K.LIGHT)]   # r3: the shade side two steps down
 DRUM_Y, DRUM_R = 30.0, 4.5
-BUCKET = (CX + 1, YR - 15, 18.0, 15.0)  # centre x, top y, width, height
+BUCKET = (CX + 1, YR - 10, 18.0, 15.0)  # centre x, top y, width, height (r3: lowered into the black)
 
 
 def concept(s=3):
@@ -163,8 +163,35 @@ def kit_stage(pc, seed=11, mossy=True):
     wb = getattr(pc, '_wall_b', np.zeros(wall.shape))
     crisp = np.clip((0.70 - wb) / 0.35, 0, 1)                                   # joints faint in the lit band, crisp in shade
     crisp = np.maximum(crisp, np.clip((np.abs(so) - 0.80) / 0.12, 0, 1))        # ... and at the drum's edges
+    # r3: the lit band ended in one straight seam through every course (it read as a corner): each stone takes ONE step
+    # from the cylinder's light at its own centre, jittered a little, so the band's edge steps along the joints
+    rj = K.rng(seed + 41)
+    for i in np.unique(lay['id'][wall]):
+        sel = wall & (lay['id'] == i)
+        bm = float(wb[sel].mean()) + rj.uniform(-0.05, 0.05)
+        pc.step[sel] = int(K.stepify(np.array([bm]), WALL_EDGES)[0])
+    under = wall & (V < 2)                                                      # r3: a 2 px shadow band under the coping
     jw = ST.blocks(pc, wall, STONE, lay, seed=seed, part=P_WALL, chips=0.45, cracks=0.10, lit_left=dx < 0, busy=busy,
                    crisp=crisp, lips=0.25, lo=K.DEEP)
+    pc.step[under] = K.DEEP
+    # the focal flaw (r3: 'no focal flaw for a run-down piece'): one stone fallen out of the second course on the lit
+    # side, a dark recess with the shadow of the stone above along its top and the lit top of the stone below at its foot
+    ids2 = [i for i in np.unique(lay['id'][wall & (lay['course'] == 1)])]
+    cand = [i for i in ids2 if float(np.median(lay['bw'][wall & (lay['id'] == i)])) <= 21]
+    best = min(cand or ids2, key=lambda i: abs(np.median(U[wall & (lay['id'] == i)]) + 0.30 * RO * np.pi / 2))
+    gone = wall & (lay['id'] == best) & (lay['du'] < lay['bw'] - 1) & (lay['dv'] < lay['bh'] - 1)
+    from scipy import ndimage as ndi                                          # a broken edge: the stones round it chipped
+    rim = ndi.binary_dilation(gone, np.ones((3, 3))) & ~gone & wall
+    ry_, rx_ = np.nonzero(rim)
+    for y, x in zip(ry_, rx_):
+        if y < np.nonzero(gone)[0].max() and rj.random() < 0.35:
+            gone[y, x] = True
+    pc.step[gone] = K.OUTLINE
+    pc.step[gone & (lay['dv'] >= lay['bh'] - 3)] = K.DEEP
+    ysg, xsg = np.nonzero(gone)
+    pc.step[ysg.max() + 1, xsg.min():xsg.max() + 1] = K.LIGHT
+    for x in (xsg.min(), xsg.max()):                                            # a chipped, uneven opening
+        pc.step[ysg.min() + 1, x] = K.SHADOW
     # the far inner wall: courses too, darker, no chips (it is in shadow)
     inner = pc.part == P_INNER
     si = np.clip(dx / RI, -1, 1)
@@ -181,13 +208,24 @@ def kit_stage(pc, seed=11, mossy=True):
     if len(xs):
         y0d, y1d = ys.min(), ys.max()
         xc = int(BUCKET[0])
-        for k in range(5):
-            x0 = xc - 9 + 4 * k
+        # r3: five identical pale blocks read as teeth: the turns touch, each lit on its upper left and shaded under, a step
+        # down from before (no highlight), and the fourth turn a px fatter
+        widths = (4, 4, 4, 5, 4)
+        x0 = xc - 10
+        for k, w in enumerate(widths):
             for y in range(y0d + 1, y1d):
-                xx_ = x0 + (y - y0d) // 4                       # a slight slant: the rope winds round
-                for j, st in ((0, K.HI), (1, K.LIGHT), (2, K.LIGHT), (3, K.DEEP)):
-                    if drum[y, xx_ + j]:
-                        pc.step[y, xx_ + j] = st if y > y0d + 1 or st == K.DEEP else K.HI
+                xx_ = x0 + (y - y0d) // 4
+                for j in range(w):
+                    if not drum[y, xx_ + j]:
+                        continue
+                    if j == w - 1:
+                        st = K.SHADOW
+                    elif y >= y1d - 2:
+                        st = K.BASE
+                    else:
+                        st = K.LIGHT if j < 2 else K.BASE
+                    pc.step[y, xx_ + j] = st
+            x0 += w
     # the cap's top face: stones cut radially (joints along the radius), each with a lit inner edge
     capt = pc.part == P_CAPT
     phi = np.arctan2((Y - YR) / KS, dx)
@@ -224,7 +262,7 @@ def kit_stage(pc, seed=11, mossy=True):
         cm = ST.moss(pc, upf, MOSS, seed=seed + 3, amount=0.16, weight=wcap)
         pc.step[cm] = np.minimum(pc.step[cm], K.BASE) - (pc.step[cm] >= K.BASE)   # r2: lost in grey on the lit coping
         # moss in three patches creeping up from the foot and into the joints over them (r1: an even band read as icing)
-        for k, (u0, w) in enumerate(((-0.62, 11), (0.08, 8), (0.70, 7))):
+        for k, (u0, w) in enumerate(((-0.66, 13), (0.12, 7), (0.58, 5))):      # r3: unequal, not mirrored
             uc = u0 * RO * np.pi / 2
             patch = wall & (np.abs(U - uc) < w)
             ST.moss_band(pc, patch, MOSS, U, V, HW, seed=seed + 4 + k, h=(3, 9 + k), cell=6.0)
@@ -252,8 +290,8 @@ def polish(img, pc):
     if len(ys):
         y = int(np.median(ys))
         bx = int(BUCKET[0])
-        # r2: two glints read as eyes; one broken lane off centre, three glints stepping down to the right
-        for x0, L, dy in ((bx - 17, 4, -1), (bx - 11, 2, 0), (bx - 7, 1, 1)):
+        # r2/r3: pairs read as eyes; ONE glint, off centre, three px long
+        for x0, L, dy in ((bx - 14, 3, 0),):
             for x in range(x0, x0 + L):
                 y_ = y + dy
                 if m[y_, x]:
@@ -271,22 +309,35 @@ def polish(img, pc):
                 if mm[y, x + dx]:
                     out[y, x + dx, :3] = iron[5]
                     pc.glint[y, x + dx] = True
-    # the grip's cap: a 4x4 round knob at the grip's end, lit top-left with a glint, its lower right deep
-    px = int(POST_X[1] + POST_W / 2) + 9
-    py = int(DRUM_Y - 2) + 10
+    # the grip's cap (r3: an arrowhead): a round 5x5 disc facing the viewer at the grip's end, ringed in the outline, lit
+    # on its upper left with a glint, shaded lower right
+    px = int(POST_X[1] + POST_W / 2) + 10
+    py = int(DRUM_Y - 2) + 11
     rust = pc.ramps[IRON]
-    cap = ((0, 1, 3), (0, 2, 3), (1, 0, 3), (1, 1, 5), (1, 2, 3), (1, 3, 2), (2, 0, 3), (2, 1, 3), (2, 2, 3), (2, 3, 2),
-           (3, 1, 2), (3, 2, 2))
-    for dy, dx, st in cap:
-        out[py + dy, px + dx, :3] = rust[st]
-        out[py + dy, px + dx, 3] = 255
-        pc.mat[py + dy, px + dx] = IRON
-        pc.glint[py + dy, px + dx] = True
-    for dy, dx in ((-1, 1), (-1, 2), (0, 0), (0, 3), (1, -1), (2, -1), (1, 4), (2, 4), (3, 0), (3, 3), (4, 1), (4, 2)):
-        y_, x_ = py + dy, px + dx
-        if out[y_, x_, 3] == 0:
-            out[y_, x_, :3] = K.R.OUTLINE
+    disc = ['.ooo.',
+            'olhbo',
+            'obbso',
+            'obsso',
+            '.ooo.']
+    col = {'o': tuple(K.R.OUTLINE), 'l': rust[5], 'h': rust[3], 'b': rust[3], 's': rust[2]}
+    for dy, rowc in enumerate(disc):
+        for dx, ch in enumerate(rowc):
+            if ch == '.':
+                continue
+            y_, x_ = py + dy - 2, px + dx - 2
+            out[y_, x_, :3] = col[ch]
             out[y_, x_, 3] = 255
+            pc.mat[y_, x_] = IRON
+            pc.glint[y_, x_] = True
+    # a crisp highlight along the coping's lit upper-left edge (r3): the cap top's outer rim on its left half
+    capt = (pc.part == P_CAPT) & (out[..., 3] > 0)
+    yy, xx = np.nonzero(capt)
+    cap_hi = pc.ramps[CAPM][5]
+    for y, x in zip(yy, xx):
+        if x < CX - 6 and (out[y - 1, x, 3] == 0 or not capt[y - 1, x] and pc.part[y - 1, x] not in (P_CAPT,)) \
+                and y < YR + 4 and pc.part[y - 1, x] != P_INNER:
+            out[y, x, :3] = cap_hi
+            pc.glint[y, x] = True
     return K.R.melt_clusters(out, 3, mat=pc.mat, protect=pc.glint)
 
 
