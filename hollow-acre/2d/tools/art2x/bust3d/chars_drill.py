@@ -138,3 +138,15 @@ def add(CHARS):
     # drill 2, the hands: the 3D hand posed as before, its fingers drawn again in 2D
     for c in ('mae', 'pip', 'gideon'):
         CHARS[c + '_d2'] = dict(CHARS[c + '_d1'], pre_lines=drill2, hands2d=HANDS2D.get(c, []))
+    # drill 4, the figure: a wider stance that fills the frame, the face narrowed by a stronger head turn
+    m2 = CHARS['mae_d2']
+    import kit
+    H = dict(kit.HEADS['mae'])   # a narrower round face: the skull and jaw 14 % narrower, the cheeks kept full
+    def nx(t, k=.86): return (t[0] * k,) + tuple(t[1:])
+    H['cran'] = (H['cran'][0], nx(H['cran'][1])); H['occ'] = (H['occ'][0], nx(H['occ'][1])); H['jaw'] = (H['jaw'][0], nx(H['jaw'][1], .84))
+    H['cheek'] = (nx(H['cheek'][0], .88), H['cheek'][1]); H['ear'] = (nx(H['ear'][0], .87), H['ear'][1])
+    H['eyes'] = tuple(nx(e, .92) for e in H['eyes']); H['brow'] = (H['brow'][0], nx(H['brow'][1], .9))
+    kit.HEADS['mae_n'] = H
+    # the far hand raised to the glasses, in front of the face, its elbow out to the frame's edge
+    hip = dict(m2['hip'], eL=(36, 16, -40), eR=(-36, -30, 18), wR=(36, -26, 22), fR=(.25, -.35, .9), nR=(-.2, -1, .2), curlR=(.25, .35, .25))
+    CHARS['mae_d4'] = dict(m2, hip=hip, head='mae_n', head_turn=6, hands2d=[])

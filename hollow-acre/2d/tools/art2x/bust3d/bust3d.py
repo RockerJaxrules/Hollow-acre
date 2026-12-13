@@ -324,13 +324,15 @@ def parity(cid=None):
         im = sh_native(n)
         if im is None: continue
         a = im[..., 3] > 0; ys, xs = np.nonzero(a)
-        sh.append(dict(lines=line_density(im), fill=(xs.max() - xs.min() + 1) / im.shape[0], jag=jag(a, int(im.shape[0] * .42))))
+        sh.append(dict(lines=line_density(im), fill=(xs.max() - xs.min() + 1) / (ys.max() - ys.min() + 1), jag=jag(a, int(im.shape[0] * .42))))
     T = dict(lines=float(np.median([q['lines'] for q in sh])), fill=float(np.median([q['fill'] for q in sh])),
              jag=float(np.median([q['jag'] for q in sh])), face_w=40)
     out = {'targets (SH medians)': {k: round(v, 3) for k, v in T.items()}}
+    out['all 58 default natives (medians)'] = dict(lines=51.5, fill=.783, jag=1.329)   # p2 drills: the whole library, for reference
     for c in ([cid] if cid else SAMPLE):
         img = cell(c); a = img[..., 3] > 0; ys, xs = np.nonzero(a); hp = head_props(c)
-        m = dict(lines=round(float(line_density(img)), 1), fill=round(float(xs.max() - xs.min() + 1) / kit.CH, 3), jag=jag(a, int(kit.CH * .42)),
+        # the figure's width over its own height (the reference natives are trimmed to the figure, so theirs is the same ratio)
+        m = dict(lines=round(float(line_density(img)), 1), fill=round(float(xs.max() - xs.min() + 1) / float(ys.max() - ys.min() + 1), 3), jag=jag(a, int(kit.CH * .42)),
                  face_w=hp['face_w'])
         m['pass'] = {k: bool(m[k] <= T[k]) if k == 'face_w' else bool(m[k] >= T[k] * .95) for k in ('lines', 'fill', 'jag', 'face_w')}
         out[c] = m

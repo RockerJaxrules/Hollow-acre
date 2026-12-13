@@ -120,3 +120,36 @@ finished as pixel art in code. Nothing outside is loaded: every shape is written
 
 Commands: `BUST3D_BPY=<python with bpy> python3 bust3d.py render` (about 10-40 s a figure, cached in `bust3d/.cache/`, gitignored), then
 `sample <dir>` (the judge sheets and `measures.json`), `check`, `install`.
+
+## 8. The drills (plan F5): where they stand (the hand-off)
+
+The owner's rule: a piece passes only at the same as or higher than its Sun Haven comparison's (a) score in the same critic round,
+and beating TODAY. Round 3 of the busts stood at 4.5 beside Sun Haven (the comparison 8.5), 6 against TODAY, so the weak skills are
+drilled first, each a small piece beside the MATCHING crop of a Sun Haven bust, by the studio's three steps (SH_PARITY_PLAN §11):
+concept at 3x, reduced to the cell, then a separate polish pass that REMOVES noise.
+
+**Kit** (`bust3d/kit_clumps.py`): hair as 2D clumps over the 3D head (tapered strokes on Catmull-Rom spines in head units: x right,
+y down, 1 = the projected cranium radius; layers `back` (behind the figure), `frontb` (over the body, behind the head), `mid` (over
+the head), `front`); cylinder and dome light from the top left; reduced by majority (tips come to points); the polish merges slivers,
+keeps the deep line only at the 2-3 longest overlaps, lays ONE 2 px highlight band along an arc (`band`), fades dyed ends, casts the
+hair's shadow on the skin. `buzz`: a matte buzz from the skull's own light above an M hairline (no shell, no line at the brow), a lit
+top-left area, a few 3 px strokes, a fuzzy 1 px edge; `beard_tufts`. `hands2d`: the back of the hand and four fanning fingers at the
+posed 3D wrist (same three steps). Master ramps: `pal.MASTER` (written out from `sh/ramps.py make_ramp`).
+**Variants** (`bust3d/chars_drill.py`): `<id>_d1` the drilled hair, `<id>_d2` plus the hands, `mae_d4` the figure (a narrower
+round face `mae_n`, the far hand raised beside the face, the hip elbow out). Rendered like any character (`bust3d.py render mae_d1`).
+**Harness** (`bust3d/drills.py`): `preview <id> out.png [grid]` (the head at 1x and 4x with a head-units grid), `hair <judge dir>`,
+`hands <judge dir>`; `measures()` (jaggedness, face width, colours, lines) and `hair_stats()` (the critic's two hair measures:
+interior dark-line px per hair px, the longest highlight run; the same rule on the Sun Haven crop). Also run `sh/shmeasure.py --cat
+bust` on each cell. `bust3d.py parity` now measures fill as the figure's width over its own height (the natives are trimmed).
+
+| Drill | Round | Ours (a) beside SH | The SH comparison | Notes |
+|---|---|---|---|---|
+| 1 hair | r1 | Caitlyn 4.5, Everett 4.5, Gideon 5 (each +1 to +1.5 over round 3b) | 7.0 (1x only: advisory) | first fix: half the clumps, wide; lines only at the biggest overlaps; one crown band. Applied in r2 |
+| 1 hair | r2 | sent, waiting | | jaggedness fell under the gate with the strays gone (1.20 / 1.12 / 1.15) |
+| 2 hands | r1 | sent, waiting | | Caitlyn's hip hand (2D), Gideon's bicep hand (2D; the 3D grip may read better); no hand at rest yet |
+| 3 cloth | not started | | | folds where the body bends and presses, seams, belt, apron; no flat facets; line density ~57 |
+| 4 figure | trial | `mae_d4`: fill .74 (SH all-natives median .78), face 48 px at the eyes (gate 40) | | the face kit needs a narrower 3/4 face; the raised hand reads as a wave |
+
+Next: the critic's notes on hair r2 and hands r1; the cloth drill; the figure drill (a narrower 3/4 face for all three, Everett's
+child face too); then rebuild the three busts from the passed kit (`bust3d.py sample`), critic rounds against their comparison.
+Known in passing: Gideon's kerchief knot pattern can read as letters ("KLR") at 3x.
