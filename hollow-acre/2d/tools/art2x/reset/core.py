@@ -62,11 +62,14 @@ T = lambda f, n, i: ramp(f, n)[i]
 # highlight, light tan's highlight)
 TOP_F = garment(T('cloth', 'white', 1), mix(T('cloth', 'white', 2), T('cloth', 'tan', 3), 0.5), mix(T('cloth', 'tan', 4), T('cloth', 'tan', 5), 0.5),
                 T('cloth', 'tan', 5))
-# round 8 (critic: safe cream, tan and teal; Sun Haven pushes crimson, violet and gold against near-black): her bodice a
-# deep violet (deep a stated mix of the outline and purple's deep, then purple deep, shadow, base), laced in gold; her
-# apron a value step down (brown deep, tan deep, shadow, base), so it is no longer her biggest light shape
-BODICE_F = [OUTLINE, mix(OUTLINE, T('cloth', 'purple', 1), 0.5), T('cloth', 'purple', 1), T('cloth', 'purple', 2), T('cloth', 'purple', 3), None]
-APRON_F = [OUTLINE, T('cloth', 'brown', 1), T('cloth', 'tan', 1), T('cloth', 'tan', 2), T('cloth', 'tan', 3), None]
+# round 8 (critic: safe cream, tan and teal; Sun Haven pushes crimson, violet and gold against near-black): a violet
+# bodice laced in gold. Round 9 (critic: built from purple's deep steps it read NAVY at 1x; with the tan apron she stayed
+# mid-brown): a clear violet on the lit side (deep a mix of purple deep and wood.mid deep, shadow a mix of pink deep
+# and hair.blue shadow, base purple light, light a mix of purple light and highlight), and a dark work apron (wood.dark
+# deep, shadow, base, light) so the violet is her one saturated shape between the cream and the near-black
+BODICE_F = [OUTLINE, mix(T('cloth', 'purple', 1), T('wood', 'mid', 1), 0.25), mix(T('hair', 'pink', 1), T('hair', 'blue', 2), 0.25),
+            T('cloth', 'purple', 4), mix(T('cloth', 'purple', 4), T('cloth', 'purple', 5), 0.35), None]
+APRON_F = [OUTLINE, T('wood', 'dark', 1), T('wood', 'dark', 2), T('wood', 'dark', 3), T('wood', 'dark', 4), None]
 BOT_F = garment(T('cloth', 'brown', 1), T('cloth', 'brown', 2), T('cloth', 'brown', 3), T('cloth', 'brown', 4))   # .33
 BOOT_F = garment(T('cloth', 'black', 1), T('cloth', 'black', 1), T('cloth', 'black', 2), T('cloth', 'black', 3))  # .22
 # round 7: his shirt went to cream. Round 8 (critic: the cream sleeves were square blocks, brighter than his face, and a
@@ -74,8 +77,15 @@ BOOT_F = garment(T('cloth', 'black', 1), T('cloth', 'black', 1), T('cloth', 'bla
 # shadow, base); the vest a bold crimson (deep oxblood's violet deep, red shadow, base, light) and a gold neckerchief
 TOP_M = garment(mix(T('cloth', 'tan', 1), T('cloth', 'white', 1), 0.5), T('cloth', 'tan', 2), mix(T('cloth', 'tan', 3), T('cloth', 'white', 3), 0.25),
                 T('cloth', 'tan', 4))
-VEST_M = [OUTLINE, T('cloth', 'oxblood', 1), T('cloth', 'red', 2), T('cloth', 'red', 3), T('cloth', 'red', 4), None]
-BOT_M = garment(T('cloth', 'navy', 1), T('cloth', 'navy', 2), T('cloth', 'navy', 3), T('cloth', 'navy', 4))   # round 6: fuller range       # .22
+# round 9 (critic: the red vest read RUST at 1x; vest and jeans one value at the belt in grey): a true crimson (deep
+# hair.red deep, shadow a mix of hair.red deep and pink light, base a mix of hair.red shadow and pink base, light a mix
+# of pink base and cloth.red base), its base two value steps over the jeans
+VEST_M = [OUTLINE, T('hair', 'red', 1), mix(T('hair', 'red', 1), T('hair', 'pink', 4), 0.25), mix(T('hair', 'red', 2), T('hair', 'pink', 3), 0.35),
+          mix(T('hair', 'pink', 3), T('cloth', 'red', 3), 0.35), None]
+# round 9: the jeans down to navy's darkest steps (deep a mix of the outline and navy deep, then navy deep, shadow, base),
+# two value steps under the crimson vest where they meet at the belt; the lit edge navy light, so the legs keep a lit
+# edge against their dark seams
+BOT_M = garment(mix(OUTLINE, T('cloth', 'navy', 1), 0.5), T('cloth', 'navy', 1), T('cloth', 'navy', 2), T('cloth', 'navy', 4))
 BOOT_M = garment(T('wood', 'dark', 1), T('wood', 'dark', 2), T('wood', 'dark', 3), T('wood', 'dark', 4))          # .28
 
 

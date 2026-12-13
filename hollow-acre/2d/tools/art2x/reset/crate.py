@@ -34,15 +34,17 @@ PAL = {
 
 # round 7: three top boards, wandering grain with a knot, a seam hard in most places and tight in two; three front
 # boards of different heights, a soft and a hard gap. Round 8 (critic: at 1x the outline still read as a clean
-# rectangle): the outline broken by whole corners: the lid's top-right corner gone in four 2 px steps, the lit post's
-# foot broken off, a bite out of the shaded post's edge, a chunk out of the bottom board.
+# rectangle): the outline broken by whole corners. Round 9 (critic: the corner cut as an even stair read as a bevel; the
+# small breaks were lost at 1x and the front was busy): one big jagged break at the lid's top-right corner, opening onto
+# the crate's near-black inside, the darkest wood on its top and left inner edges, a lit orange lower lip with a pale
+# splinter; the lit post's foot broken off unevenly; the bite and the bottom chunk gone (fewer, bigger breaks).
 # Columns: 0 and 33 the outline; 1-4 the lit post; 5 and 28 the joints; 6-27 the boards; 29-32 the shaded post.
 BODY = (3, 1, """
-.oooooooooooooooooooooooo..........
-oPppppppppPPpppppppppppPPoo........
-oppddppppppppddddppppppppaPoo......
-opppppdccpppppppppppddddpppaPoo....
-oppppdcbcdpppppppppppppddppppaPoo..
+.ooooooooooooooooooooooo...........
+oPppppppppPPppppppppppaPo..........
+oppddpppppppppddddpppaoooooo.......
+opppppdccpppppppppppaoooooooooo....
+oppppdcbcdppppppppppppeeePeeaoooo..
 ooooooooobbbooooooooooooobbooooooo.
 oPpppPPpppppppppPPpppppppppppppddo.
 oppppppddddppppppppppddpppppppdddo.
@@ -54,17 +56,17 @@ ohggfaccdccbbcccccccdddcccbbaggffo.
 ohggfacccccccccbbccccccccbbbaggffo.
 ohggfabbbbbbbbbabbbbbbbbbaaaaggffo.
 ohggfooooooooooooooooooooooooggffo.
-ohggfaeeeeeeeeeeeeeeeeedddddaggfo..
-ohggfacccccccccccccccccccbbbaggfo..
-ohggfacccccbbbbccccccccccbbbaggfo..
+ohggfaeeeeeeeeeeeeeeeeedddddaggffo.
+ohggfacccccccccccccccccccbbbaggffo.
+ohggfacccccbbbbccccccccccbbbaggffo.
 ohggfaccccccccccccdddccccbbbaggffo.
 ohggfabbbbbbbbbbbbbbbbbbbbaaaggffo.
 ohggfaaaaaoaaaaaaaaaoaaaaaaaaggffo.
 ohggfaeeedeeeeebbeeeeeddcbbbaggffo.
 ohggfabbbbcbbbbbbbbbbcbbbbbaaggffo.
 .ohgfabbbbbbbbbcbbbbbbbbbbaaaggffo.
-..ogfaaaaaaaaaaaaoooooaaaaaaafgffo.
-...ooooooooooooooo.....ooooooooooo.
+..oofaaaaaaaaaaaaaaaaaaaaaaaafgffo.
+....oooooooooooooooooooooooooooooo.
 """)
 # the diagonal brace, a step darker than the boards (its body their shadow, its underside their deep), lit along its
 # top edge in the same orange as every board's edge, from the lit post's foot to the shaded post's top
@@ -116,15 +118,16 @@ BRACKET_BR = (30, 21, """
 ijjjji
 iiiiii
 """)
-# round 8 (critic: the crack ran nearly parallel to the brace and read as a second brace): a jagged break through the
-# middle board, clear of the brace: a chunk gone from the board's lit edge with a fresh orange splinter, zigzagging down,
-# its left walls deep, its lower lips lit orange
+# round 8: a jagged break through the middle board, clear of the brace. Round 9 (bigger, to read at 1x): a 4 px chunk
+# gone from the board's lit edge with a pale splinter, a near-black core zigzagging down, its left walls the darkest
+# wood, its lower-right lips lit orange
 HOLE = (26, 17, """
-.oooE
-..oob
-.ooe.
-.oe..
-oo...
+.ooooP
+.aoooe
+..aooe
+.aoooe
+..aoe.
+...o..
 """)
 # the contact shadow: a ground layer behind the crate, pushed down and right
 SHADOW = (6, 24, """
@@ -139,7 +142,7 @@ EDGE_OK = set('oabfghi')
 
 
 def compose(shadow=True):
-    layers = [BODY, HOLE, BRACE, BRACKET_TL, BRACKET_TR, BRACKET_BL, BRACKET_BR]
+    layers = [BODY, HOLE, BRACE, BRACKET_TL, BRACKET_TR, BRACKET_BR]   # round 9: the band at the lit post's foot dropped
     ch = C.compose([(C.part(r), x, y) for x, y, r in layers], W, H)
     a = C.render(ch, PAL)
     if not shadow:

@@ -3,7 +3,7 @@ Frame coords: 48x64, soles on row 61, top of the hair on row 17 (today's player 
 Each grid: (x0, y0, rows). Column 0 of a grid sits at frame x0. Arms and legs are shared parts (grids_shared.py),
 placed at this body's own shoulder columns (ARM_X): his shoulders are two columns wider than hers."""
 
-ARM_X = {'S': (13, 26)}
+ARM_X = {'S': (8, 26)}
 
 # ---- head facing S: x0 14, y0 17 (frame centre x24 = column 10); rows y17-y36. Short side-swept cut, ears showing,
 # straight 4 px brows, a square jaw (a 9 px chin line) -----------------------------------------------------------------
@@ -179,4 +179,4 @@ TORSO_W = (15, 37, """
 # round 5: his left arm easy, his right hand on his hip (from behind the same pose shows mirrored)
 IDLE_ARMS_S = [('ARM_SL_EASY', 12, 37), ('ARM_SR_AKIMBO', 30, 37)]
 IDLE_N = [(17, 48, None), TORSO_N, ('ARM_SL_AKIMBO', 9, 37), ('ARM_SR_EASY', 30, 37), HEAD_N]
-IDLE_W = [(14, 48, None), TORSO_W, ('ARM_WN', 22, 38), HEAD_W]
+IDLE_W = [(14, 48, None), TORSO_W, ('ARM_WN_REST', 21, 38), HEAD_W]

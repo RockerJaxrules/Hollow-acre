@@ -67,9 +67,10 @@ def walk_S(b, k):
 
 def idle_E(b):
     m = BODIES[b]
-    return [layer(G.ARM_EF['mid'], G.ARM_EF_X['mid'], 38), layer(G.LEGS_E_IDLE, 14, 48), P(m.TORSO_E)] + extra(m, 'E') + \
+    # round 9: the relaxed side idle (the near hand on the hip, the weight on the far leg)
+    return [layer(G.ARM_EF['mid'], G.ARM_EF_X['mid'], 38), layer(G.LEGS_E_REST, 14, 48), P(m.TORSO_E)] + extra(m, 'E') + \
         extra(m, 'E_PANEL') + \
-        [layer(G.ARM_EN['mid'], G.ARM_EN_X['mid'], 38), P(m.HEAD_E)]
+        [layer(G.ARM_EN_REST, 17, 38), P(m.HEAD_E)]
 
 
 def walk_E(b, k):

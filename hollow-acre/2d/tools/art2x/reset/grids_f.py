@@ -3,7 +3,7 @@ Frame coords: 48x64, soles on row 61, top of the hair on row 17 (today's player 
 Each grid: (x0, y0, rows). Column 0 of a grid sits at frame x0. Arms and legs are shared parts (grids_shared.py),
 placed at this body's own shoulder columns (ARM_X)."""
 
-ARM_X = {'S': (14, 25)}   # left arm part's x0, right arm part's x0, facing S
+ARM_X = {'S': (9, 25)}   # left arm part's x0, right arm part's x0, facing S
 
 # ---- head facing S: x0 14, y0 17 (frame centre x24 = column 10); rows y17-y40. Round 8 (critic: a symmetric bell,
 # wider than the shoulders, every tip level at the chin): her right side (screen-left) tucked behind the ear, hugging the
@@ -14,24 +14,24 @@ HEAD_S = (9, 17, """
 ......oBEEDCFFEEDDDDDDCCCo.....
 .....oBEFFCDEDDDDDDDEFDCCCo....
 ....oBEFECDDDDDDDDDDDEEDDCCo...
-...oBEFFEDDDDDDCCA3BDCCBCCCo...
-...oBEDEDDDDCCCA234ADCCBCCBCo..
-...oBDDEDCCCA22344332CDBCCBCo..
-...oBDDECCA4DD443DDD32CDCCBCo..
-...oBDDDC3444343333322CDCBBCo..
-....oBDCCooooo333oooooCDCBBDCo.
-....oBCCoowgiw333wgiwoCCBDBDCo.
-....oBo433wijw333wijw2CCBDBDCo.
-....oBo3234jj33333jj32CCBDBCCo.
-......oo2bb433332333bbCCBDBCCo.
-........o33433p33p33322CCBDBCCo
-.........o33333pp3322oCCBDACCBo
-..........oo3343322ooCCCBDoCACo
-............ooooooooBCCCADoCACo
-............o22111o.oBCACoCACBo
-.....................ooCooBCACo
-.......................o..oCBCo
-...........................oBCo
+...oBEFFEDDDDDDCCA3BDCCDDEDo...
+...oBEDEDDDDCCCA234ADCCDDEFDo..
+...oBDDEDCCCA22344332CBDCDFEo..
+...oBDDECCA4DD443DDD32BECDDEo..
+...oBDDDC3444343333322BEDADDo..
+....oBDCCooooo333oooooCDDCADCo.
+....oBCCoowgiw333wgiwoCDDDADCo.
+....oBo433wijw333wijw2CCDDCDDo.
+....oBo3234jj33333jj32CCDADDCo.
+......oo2bb433332333bbCBCADCCo.
+........o33433p33p33322CBCDDCCo
+.........o33333pp3322oCBCCDCCBo
+..........oo3343322ooCCBCoCDCBo
+............ooooooooBCBCoCCDCBo
+............o22111o.oBCo.oCCBCo
+.....................oo...oCBCo
+...........................oCBo
+............................oBo
 ............................oo.
 """)
 
@@ -106,9 +106,9 @@ TORSO_E = (17, 37, """
 # ---- the hem's follow-through on the walk: the tips lag the body's bob by a frame (lifted on the frames after a rise).
 # HEM_S_UP replaces the last five head rows (y36-y40) facing S (round 8: the long lock's tips lifted); HEM_E_UP the last three (y35-y37) facing E -------------
 HEM_S_UP = """
-............o22111o..ooCooBCACo
-.......................o..oCBCo
-...........................oBCo
+............o22111o..ooo.oCCBCo
+..........................ooCBo
+............................oBo
 ............................oo.
 ...............................
 """
@@ -207,7 +207,7 @@ oRRUTTTTTTTRRo..
 # y46 over the bodice's foot) and flares over the hips in folds that fan from the band (a lit fold on the left, a
 # shadow fold right of centre), the pocket's lip a px lighter than the cloth, the hem lit on the left, dark on the right
 APRON_S = (17, 46, """
-.outttttttssro.
+.oouttttttssro.
 .outsttttstsro.
 outtsttttstssro
 outtsttttsttsro
@@ -264,4 +264,4 @@ APRON_N = (17, 46, """
 # round 5: her right hand on her hip, her left arm easy (from behind the same pose shows mirrored)
 IDLE_ARMS_S = [('ARM_SL_AKIMBO', 10, 37), ('ARM_SR_EASY', 29, 37)]
 IDLE_N = [(17, 48, None), TORSO_N, APRON_N, ('ARM_SL_EASY', 13, 37), ('ARM_SR_AKIMBO', 29, 37), HEAD_N]
-IDLE_W = [(14, 48, None), TORSO_W, APRON_W, APRON_W_PANEL, ('ARM_WN', 22, 38), HEAD_W]
+IDLE_W = [(14, 48, None), TORSO_W, APRON_W, APRON_W_PANEL, ('ARM_WN_REST', 21, 38), HEAD_W]
