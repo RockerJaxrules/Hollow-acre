@@ -194,6 +194,11 @@ matches or beats its Sun Haven comparison's score in the same round. Only then i
 - Every locked layer, at 2x, beside Sun Haven world sprites.
 - Fix the gaps that the new gates show: the palette, outline value, hair clumps against even stroke texture, and the
   known silhouette leftovers.
+- Known F6 items, found by `shmeasure`:
+  - the player slots' outline step is darker than Sun Haven's band. The hair slot's #130a08 has value 0.034, where
+    Sun Haven's runs from 0.06, ideal #2e1a01. All 41 hair styles share it, so it changes for all of them at once,
+    with the wardrobe's recolour ramps kept working;
+  - the composed player frame fails size, outline value and line density, all from the locked body.
 - Then the owner signs off P1.
 
 Phase F is built step by step: F1-F3 first, since they're cheap and everything needs them. Each kit is built when its
