@@ -988,6 +988,16 @@ def dyed(a, hexc):
         m = (a[..., 0] == f[0]) & (a[..., 1] == f[1]) & (a[..., 2] == f[2]) & (a[..., 3] > 0); out[m, :3] = to[i]
     return out
 
+TIE_DEF = '#2a1c16'   # (the tied styles' tie: WARDROBE_ART gives them this headacc default (`def`), a dark brown against the red plaid;
+# b5 r1 critic: the acc slot's own red merged with the plaid, the pink barely showed and vanished on plum)
+def tie_def(a):
+    """the judge sheets' tie in its item default (the game sets it when the style is chosen): the s2_tie keys to the v2 ramp of TIE_DEF"""
+    if 's2_tie' not in RAMPS: return a
+    to = HI.ramp2(tuple(int(TIE_DEF[i:i + 2], 16) for i in (1, 3, 5)), 'cloth'); out = a.copy()
+    for f, t in zip([X2.hx(q) for q in RAMPS['s2_tie']], to):
+        m = (a[..., 0] == f[0]) & (a[..., 1] == f[1]) & (a[..., 2] == f[2]) & (a[..., 3] > 0); out[m, :3] = t
+    return out
+
 LOOK = {'m': 'tee_m', 'f': 'plaid_f'}
 PICKS = [('idle', 0, 'idle'), ('walk', 2, 'walk'), ('run', 1, 'run'), ('axe', 2, 'axe wind-up'), ('axe', 5, 'axe hit'), ('sit', 0, 'sit')]
 def figure(style, body, c, fac, i, outfit=None, dye=None):
@@ -1001,6 +1011,7 @@ def figure(style, body, c, fac, i, outfit=None, dye=None):
         sp = sprite(st, body, pitch_ref(body)[(fac, F.pitch)], F.lag[:2], c)
         a = paste(sp, G, zk, ends_of(st, sp, F, prev_of(body, c, fac, i)))
         if dye: a = dyed(a, dye)
+        a = tie_def(a)
         out.alpha_composite(Image.fromarray(a, 'RGBA'))
     if fac != 'N' and any(p.name in S.TOOL_PARTS for p in G.parts):   # (as the game stacks them: the tool's back part, the player
         # with the hair, the tool's front part; facing S, W or E the tool's pixels are its front part, over the hair, apart from a tool

@@ -1313,6 +1313,27 @@ hair2v.py's own machinery unchanged.
   test_hats2, test_tile2, test_outfit2, test_face2x, test_hud2, test_wardui2, test_pl2fix, test_peers2x, test_beardtie2, test_port2 ALL
   PASS, hd_index 0 errors (510 warnings, HEAD's count); flag off against a build of HEAD (runN: 11 looks' composed sheets, the HUD face
   sampled 16 times, wardrobe lists, requests): 0 differences.
+- **Ruling 2, the DRILL (side tail, locs) with the lock kit** (`hairs2.py`, "the lock kit"): `Kit` paints a style step by step (flat
+  normal, pattern = step - 3, so the steps are exactly the ones painted): a dark under-mass (`under`: the deep step, the shadow step on the
+  dome's lit upper left) standing off the skull, big pointed locks over it (`plock`: a ribbon tapering to a point, lit as a tube: the far
+  third the shadow step, the tip a step down), each later lock casting a wedge down and right on the ones under it (`emit`: the contact a
+  deep seam, then a step down; `seam=True` also a step down along its other edges), the shine by the KIT RULE (`lit_mass`, `BANDS`: one
+  band per mass at the crown's upper left, broken a px in from each lock's edges; a lock's lit edge takes the light step only where the
+  head's light reaches, `LIT_ON`), `rope` (a loc: a tube, its lit half in twist dashes on its own phase, its far edge deep, its top dark, a
+  rounded tip at the bottom only), `radial` (a round-1 mass cut into locks along seams fanning from a point and painted the same way),
+  `keep4` (side on, done4's brow zone kept clear at every pitch). Volume: the crown 4 art px off the skull at most where overhead tools pass
+  (5 px made a "crown feature" the axe's and pick's heads stacked on: hair2v FEATURE 4).
+  **Drill 1** (judge/pl2_p1f_hair_drill1): side tail 6 (was 5), locs 4.5 (was 3.5), both beat today's; the hidden comparison 8. The critic's
+  points and the KIT RULE in LESSONS and the practice log. **Drill 2** (judge/pl2_p1f_hair_drill2): the fixes: side tail one band per mass,
+  the tail over the front of the shoulder in W as in S, facing E the far tie's bump and the tail's tip behind the nape, the tie in its
+  dark default (`hair2v.TIE_DEF` #2a1c16 on the judge sheets; WARDROBE_ART's `def` {"acc": ...} for sidetail, lowtail and plait at the
+  install, which the wardrobe sets as `headacc` when the style is chosen); locs from the parting as separate tubes with dark gaps (`pr`
+  profile narrow at the root), dark tops, offset twists, the crown's edge the shell's (ropes clipped to it side on), the under-mass deep.
+  The locs hair-fit (25 px at axe/hoe W3/E3) was the per-lock crescent step flipping with the head's fractional offset: 0 px with the band.
+  **Batch 5 round 2 drafts** in the same kit (`waist_d`, `lank_d`, `lowtail_d`, `plait_d`, `gibson_d`, staged in the scratchpad's
+  hr/kit.py until drill 2's verdict; the waist's side length `hang`s straight down from the nape at any pitch, the plait's root shows front
+  on but tucks as round 1's in the axe's and pick's clips (`VARIANT['plait']`), the low tail's tie bump under the jaw, Gibson's nape a V
+  of hair down to the neck): tool checks clean for waist and Gibson; to recheck after the last moves: lank, low tail, plait.
 - **Beards 2** (drafts in `hairs2.py`, as committed; their first checks ran, judge/pl2_p1f_beards2, local): every check green but the
   tool contacts and two hair-fits. FAIL: mutton axe S1 (m kiss 20 px; f miss 4); horseshoe axe S1 (kiss 8/11); walrus axe S1-S2, pick S1-S2
   (2-3 px), hair-fit f reach S2/S3 5 px; long can W1-W3, rod S1, rod W4 (2-5 px), hair-fit f reach S3 5 px; braided can W1-W3 (4-5 px), rod W0,
@@ -1323,7 +1344,18 @@ hair2v.py's own machinery unchanged.
   NOT kept (reverted to the drafts): the chops cut at y 67.6, the bars to y 67 or flared out (still a kiss at axe S1); the walrus's top
   under the nose (axe/pick S1-S2 went from kiss to a 2 px miss, a new rod W2 contact); the long beard's point narrowed and its W front 2 px
   back (moved the contacts to strike S1-S2, E1 and axe/pick E7); braided's W plait 4 px back and scruffy's whole middle hem (not measured).
-  Next: redraw with the new ramp and big locks (ruling 4), measuring each beard's contacts per frame. sh_ref for the beards: Albert, Harold,
+  Next: redraw with the new ramp and big locks (ruling 4), measuring each beard's contacts per frame.
+  **The axe/pick S1 frame, the choice (ruling 4):** how the locked ones pass it: the full beard is BROAD, so the tool's head crosses it
+  (beard showing on both sides: `beard_meet`'s crossing); the goatee is broad at the chin for the same reason; the moustache ends above the
+  head's row 64.6; the stubble is a see-through shade (the soft-contact exception). The body: the tool's front part is drawn over the
+  chin in that frame (the tool sheets' own split, locked). Of the three ways: a per-frame layer order (the beard over the tool's head in
+  S1) needs the locked tool sheets' front/back split or the compositor changed for one frame, and would show the tool's head sinking
+  behind the chin; a clip (the beard cut under the tool) is already what the stacking does, and the kiss is the geometry, so it changes
+  nothing; a SHORTER BEARD is the least visible, but "in that one frame" breaks the one-block-per-clip rule (hair-drift 0 px within a clip;
+  STANDARD 7's per-clip shape): so the narrow beards (mutton chops, horseshoe bars, the walrus's droop) get a per-clip shape, `VARIANT`
+  for the axe's and pick's clips facing S, their lower ends at the head's row 64.6 (the change falls on the clip's first frame, where the
+  whole pose changes; 2 art px, 1 px at 1x); the broad ones (long, braided, scruffy) are made broad enough at the chin to be crossed.
+  Same pattern as the plait's round-2 root (`VARIANT['plait']`). sh_ref for the beards: Albert, Harold,
   Thorian, Wise_Old_Man (npc_static_sprites/*_native.png) are bearded.
 - **Gate build:** a scratchpad folder: g2d -> the repo's src; spr/ a folder of links to each of the repo's spr folders but `out`, and spr/out
   holding a link to cat.png and a sprites.json with the cat's entry (the repo has no spr/out/sprites.json; the entry is the one index.html

@@ -2853,3 +2853,452 @@ def beard_scruffy(F):
 BEARDS2 = {'mutton': beard_mutton, 'walrus': beard_walrus, 'horseshoe': beard_horseshoe, 'long': beard_long, 'braided': beard_braided, 'scruffy': beard_scruffy}
 for _k, _f in BEARDS2.items(): S.HAIRS['beard_' + _k] = _f
 BATCHES_BEARD2 = ['beard_' + k for k in BEARDS2]
+
+# ================================================================ the lock kit (PIPELINE 10.6c: the coordinator's ruling 2 after b5 r1, the drill,
+# and the KIT RULE after drill 1): a dark under-mass off the skull, a few big pointed locks over it lit as tubes, shadow wedges where one lies
+# over another, each mass lit ONCE (one broken shine band at the crown's upper left); the drill's side tail and locs, and batch 5 round 2
+FLATN = np.stack([np.zeros((H, W)), np.zeros((H, W)), np.ones((H, W))])   # (a flat normal: the renderer's base step, 3)
+
+class Kit:
+    """a style painted step by step (the b5 r1 critic's general gap: a dark under-mass standing off the skull, a few big pointed locks over
+    it, each lit as a tube with its own shine crescent, the locks casting a shadow wedge down and right where one lies over another).
+    Each item: a mask and a step per px (1 deep .. 5 shine), its depth; emit() casts the shadows and adds the parts (flat normal,
+    pattern = step - 3, so the steps are exactly the ones painted)"""
+    def __init__(s, c, seam=False): s.c = c; s.items = []; s.seam = seam
+    def add(s, m, st, z, cast=True, mincl=2, mat=None, contour=1, clip=None, grp=None):
+        if clip is not None: m = m & clip
+        if m.sum() >= 2: s.items.append(dict(m=m.copy(), st=np.where(m, st, 0).astype(int), z=z, cast=cast, mincl=mincl, mat=mat or MAT, contour=contour, grp=grp))
+        return m
+    def emit(s, dx=1, dy=2, wedge=-1):
+        it = sorted(s.items, key=lambda q: q['z'])
+        for i, a in enumerate(it):
+            for b in it[i + 1:]:
+                if not b['cast'] or (a['grp'] is not None and a['grp'] == b['grp']): continue
+                sh1 = np.roll(np.roll(b['m'], 1, 0), 1, 1) & a['m'] & ~b['m']   # (the contact: two steps down, a deep seam)
+                sh = np.roll(np.roll(b['m'], dy, 0), dx, 1) & a['m'] & ~b['m'] & ~sh1
+                a['st'] = np.where(sh1, np.maximum(1, a['st'] - 2), np.where(sh, np.maximum(1, a['st'] + wedge), a['st']))
+                if s.seam:   # (and along every other edge of the lock over it, one step down: the locks part on their lit side too)
+                    ed = ndi.binary_dilation(b['m'], structure=CROSS) & a['m'] & ~b['m'] & ~sh1 & ~sh
+                    a['st'] = np.where(ed, np.maximum(1, np.minimum(a['st'], 2)), a['st'])
+        for a in it:
+            p = Part('hair', a['m'], a['mat'], FLATN, a['z'], contour=a['contour'], mincl=a['mincl'], pattern=np.where(a['m'], a['st'] - 3, 0), bias=0.0, cap=5)
+            p.nocontour = ('hair',); s.c.parts.append(p)
+        return HX.union([a['m'] for a in it]) if it else np.zeros((H, W), bool)
+
+def keep4(c):
+    """side on, in the head's space: where the axe's and pick's heads pass the brow on the lead (done4's KEEP_W4), kept clear at every
+    pitch (done4 clears it only on the level head, so hair drawn there differs between the pasted sprite and the per-frame drawing)"""
+    if not c.side: return np.zeros((H, W), bool)
+    x = (W - PX - c.ox) if c.mir else (PX - c.ox); y = PY - c.hy
+    return (x < KEEP_W4[0]) & (y >= KEEP_W4[1]) & (y < KEEP_W4[2])
+
+BANDS = [None]   # (the current mass's one shine band: the style sets it before its locks)
+LIT_ON = 0.50   # (the head's light over which a lock's lit edge takes the light step: the lower right stays in base and shadow)
+def head_light(c):
+    g = c.nell(48 if not c.side else 51, 44, 22, 26, 0.85); gn = g / np.maximum(1e-6, np.linalg.norm(g, axis=0))
+    return gn[0] * LIGHTN[0] + gn[1] * LIGHTN[1] + gn[2] * LIGHTN[2]
+
+def lit_mass(c, m, st, edge, band):
+    """the drill r1 critic's KIT RULE: light each mass ONCE. A lock's lit edge takes the light step only where the head's one light
+    reaches (LIT_ON); the shine is ONE band at the crown's upper left (band), on each lock it crosses a px in from that lock's edges,
+    so it breaks at every seam; no other crescent (one on every lock read as stripes, a snail shell)"""
+    st = np.where(edge & m & (head_light(c) > LIT_ON), 4, st)
+    if band is not None:
+        st = np.where(band & ndi.binary_erosion(m, structure=CROSS), 5, st)
+    return st
+
+def lit_sign(c, pts):
+    """the side of a path (d's sign, path_field) the light (top left) falls on"""
+    P = [c.hp(x, y) for x, y in pts]; ux, uy = P[-1][0] - P[0][0], P[-1][1] - P[0][1]
+    return 1 if (-0.6 * uy + 0.8 * ux) > 0 else -1
+
+LIGHTN = X2.LIGHT
+SHT = [0.62, -0.20]; DBG = False
+def plock(c, pts, hw, cres=(0.12, 0.55), cpos=0.45, cw=0.28, shade=0.38, tip=0.80, light=0.10, snap=True, lit=None, round_tip=False, glow=None, band=None):
+    """a big pointed lock along pts (root to tip), half widths hw [(fraction, px)]: lit as a tube (the lit edge's band on the light
+    step, the far third on the shadow step, the tip a step down) with ONE shine crescent along its lit side, thickest at its middle
+    and tapering to points at both ends. -> (mask, steps)"""
+    cc = Snap(c) if snap else c
+    m, s, d, L, w = ribbon(cc, pts, hw)
+    m &= (s >= 0) & (s <= L)
+    if round_tip:
+        x1, y1 = cc.hp(*pts[-1]); r1 = hw[-1][1]
+        m |= (PX - x1) ** 2 + (PY - y1) ** 2 <= r1 * r1
+        s = np.where(s > L, L, s)
+    ls = lit if lit is not None else lit_sign(c, pts)
+    a = d * ls / np.maximum(w, 0.6); t = np.clip(s / L, 0, 1)   # (a: +1 at the lit edge, -1 at the shaded one)
+    st = np.full((H, W), 3)
+    st = np.where(a < -shade, 2, st)
+    st = np.where((t > tip) & (a < 0.5), np.minimum(st, 2), st)
+    st = lit_mass(c, m, st, (a > light) & (t > 0.04) & (t < tip + 0.06), band if band is not None else BANDS[0])
+    return m, st
+
+def under(c, m, deep_edge=None, lit=0.55):
+    """the under-mass: the deep (violet-dark) step where it shows between the locks, the shadow step on the dome's lit upper left"""
+    g = c.nell(48 if not c.side else 51, 44, 22, 26, 0.85); gn = g / np.maximum(1e-6, np.linalg.norm(g, axis=0))
+    I = gn[0] * LIGHTN[0] + gn[1] * LIGHTN[1] + gn[2] * LIGHTN[2]
+    st = np.where(I > lit, 2, 1)
+    if deep_edge is not None: st = np.where(deep_edge, 1, st)
+    return st
+
+
+# ---- the drill: side tail
+ST_SHELL = (4.0, 2.6)
+def sidetail_d(F):
+    c = HC(F); K = Kit(c); BANDS[0] = None
+    if c.fac == 'S':
+        face = hole_front(c, [(29, 60), (31.0, 56.0), (31.8, 50.4), (33.6, 46.4), (36.6, 44.0), (40.6, 43.0), (44.6, 43.4), (48.4, 44.0), (52.0, 44.2), (55.6, 44.6),
+                              (58.8, 45.8), (61.4, 48.0), (63.0, 51.0), (64.0, 55.0), (67, 58)])
+        m = c.shell(*ST_SHELL) & ~face
+        K.add(m, under(c, m, ndi.binary_dilation(face, iterations=1) & m), 51.0)
+        BANDS[0] = arc(c, 47, 50, 17.0, 3.6, -165, -100)
+        # (the far side, combed back over the temple from the part)
+        K.add(*plock(c, [(40.0, 29.0), (34.6, 32.6), (31.0, 39.0), (29.8, 46.0), (30.4, 53.0)], [(0, 3.0), (0.3, 4.0), (0.75, 3.0), (1, 0.4)]), 51.10, clip=m)
+        # (the crown's big locks swept from the part over the top to the tie)
+        K.add(*plock(c, [(42.0, 26.6), (50.0, 25.6), (58.0, 28.6), (63.4, 35.0), (66.0, 43.0), (66.2, 50.0)], [(0, 3.4), (0.3, 4.6), (0.75, 4.0), (1, 1.2)]), 51.12, clip=m)
+        K.add(*plock(c, [(44.0, 31.0), (52.0, 32.0), (58.6, 36.0), (62.6, 42.6), (64.0, 49.0)], [(0, 3.0), (0.35, 4.2), (0.8, 3.4), (1, 1.0)]), 51.14, clip=m)
+        # (the side-swept fringe: two pointed locks, the big one ending over the left brow 3 px above it)
+        K.add(*plock(c, [(41.0, 30.0), (45.6, 35.6), (51.0, 40.6), (56.6, 44.0), (60.0, 45.6)], [(0, 3.2), (0.3, 4.6), (0.7, 3.6), (1, 0.3)]), 51.16, clip=c.shell(*ST_SHELL))
+        K.add(*plock(c, [(38.6, 33.0), (40.2, 37.6), (41.6, 42.0), (42.6, 45.4)], [(0, 2.8), (0.4, 3.4), (1, 0.3)]), 51.15, clip=c.shell(*ST_SHELL))
+        BANDS[0] = c.ell(68.4, 60.0, 5.0, 1.6)
+        # (the tail: three locks from the tie over the front of the shoulder, flaring)
+        K.add(*plock(c, [(65.2, 53.0), (67.6, 60.0), (69.2, 69.0), (69.4, 78.0), (68.6, 86.0)], [(0, 3.4), (0.25, 4.6), (0.7, 4.0), (1, 0.4)], cres=(0.08, 0.5), glow=1.3), 51.62)
+        K.add(*plock(c, [(66.0, 53.4), (70.2, 59.0), (73.4, 66.0), (74.6, 74.0), (74.0, 80.0)], [(0, 2.6), (0.3, 3.6), (0.75, 3.0), (1, 0.4)], cres=(0.1, 0.5), glow=0.95), 51.60)
+        K.add(*plock(c, [(64.6, 54.0), (65.0, 60.0), (64.6, 66.0), (63.6, 71.0)], [(0, 2.4), (0.4, 3.0), (1, 0.4)], cres=(0.1, 0.5), glow=0.8), 51.64)
+        K.emit()
+        tie_acc(c, c.ell(65.2, 52.6, 2.4, 2.6))
+    elif c.fac == 'N':
+        m = c.shell(*ST_SHELL) & ~hole_front(c, NAPE)
+        K.add(m, under(c, m), 51.0)
+        BANDS[0] = arc(c, 48, 50, 17.0, 3.6, -165, -105)
+        T = (31.6, 54.0)
+        K.add(*plock(c, [(50.0, 25.0), (42.0, 27.0), (36.0, 33.0), (32.6, 42.0), (31.6, 51.0)], [(0, 3.4), (0.35, 4.8), (0.8, 3.6), (1, 1.4)]), 51.12, clip=m)
+        K.add(*plock(c, [(60.0, 29.0), (52.0, 34.0), (44.0, 41.0), (37.0, 48.0), (32.6, 53.0)], [(0, 3.6), (0.35, 5.0), (0.8, 3.6), (1, 1.4)]), 51.14, clip=m)
+        K.add(*plock(c, [(66.4, 40.0), (60.0, 47.0), (50.0, 53.0), (40.0, 56.0), (33.6, 55.0)], [(0, 3.4), (0.35, 4.6), (0.8, 3.4), (1, 1.4)]), 51.16, clip=m)
+        K.add(*plock(c, [(64.0, 56.0), (56.0, 61.0), (46.0, 63.0), (38.0, 60.6), (34.0, 57.0)], [(0, 3.0), (0.4, 3.6), (1, 1.0)]), 51.13, clip=m)
+        BANDS[0] = c.ell(27.6, 61.0, 4.6, 1.6)
+        K.add(*plock(c, [(31.0, 56.0), (28.2, 62.0), (27.2, 70.0), (27.8, 79.0), (29.4, 87.0)], [(0, 3.4), (0.25, 4.6), (0.7, 4.0), (1, 0.4)], cres=(0.08, 0.5), glow=0.7), 29.02)
+        K.add(*plock(c, [(30.0, 56.4), (25.6, 62.0), (23.0, 69.0), (22.4, 76.0), (23.4, 81.0)], [(0, 2.6), (0.3, 3.6), (0.75, 3.0), (1, 0.4)], cres=(0.1, 0.5), glow=0.4), 29.00)
+        K.add(*plock(c, [(32.4, 56.4), (32.6, 62.0), (33.4, 68.0), (34.6, 73.0)], [(0, 2.4), (0.4, 3.0), (1, 0.4)], cres=(0.1, 0.5), glow=0.3), 29.04)
+        K.emit()
+        tie_acc(c, c.ell(31.4, 54.4, 2.6, 2.4))
+    else:
+        side = hole_side(c, HL_W)
+        m = c.shell(*ST_SHELL) & ~side
+        if c.mir: m |= c.shell(2.6, 2.6) & c.poly(ST_E_NAPE)
+        K.add(m, under(c, m, ndi.binary_dilation(side, iterations=1) & m), 51.0)
+        BANDS[0] = arc(c, 51, 50, 17.0, 3.6, -165, -100)
+        if not c.mir:
+            K.add(*plock(c, [(37.0, 33.0), (44.0, 27.0), (54.0, 26.4), (62.0, 32.0), (64.6, 42.0), (61.6, 52.0)], [(0, 3.0), (0.3, 4.6), (0.8, 3.6), (1, 1.4)]), 51.12, clip=m)
+            K.add(*plock(c, [(35.6, 41.0), (42.0, 36.0), (50.0, 36.0), (56.0, 42.0), (59.0, 51.0)], [(0, 3.0), (0.35, 4.4), (0.8, 3.4), (1, 1.2)]), 51.14, clip=m)
+            K.add(*plock(c, [(36.4, 46.0), (42.0, 45.0), (48.0, 47.0), (54.0, 50.0), (58.0, 53.6)], [(0, 2.4), (0.4, 3.4), (0.8, 2.6), (1, 1.0)]), 51.16, clip=m)
+            K.add(*plock(c, [(66.0, 36.0), (67.6, 44.0), (66.0, 52.0), (61.6, 56.0)], [(0, 2.6), (0.4, 3.6), (1, 1.2)]), 51.10)
+            BANDS[0] = c.ell(55.6, 61.0, 4.4, 1.6)
+            K.add(*plock(c, [(58.8, 56.6), (55.6, 62.0), (50.8, 67.0), (46.4, 72.0), (43.8, 77.6)], [(0, 3.4), (0.25, 4.6), (0.7, 4.0), (1, 0.4)], cres=(0.08, 0.5), glow=1.3), 51.62)
+            K.add(*plock(c, [(59.6, 57.0), (57.6, 63.0), (53.8, 69.0), (49.8, 73.4), (48.0, 76.4)], [(0, 2.6), (0.3, 3.4), (0.75, 2.8), (1, 0.4)], cres=(0.1, 0.5), glow=0.95), 51.60)
+            K.add(*plock(c, [(57.6, 57.0), (53.2, 61.0), (48.4, 64.4), (44.6, 66.6)], [(0, 2.4), (0.4, 3.0), (1, 0.4)], cres=(0.1, 0.5), glow=0.8), 51.64)
+            K.emit()
+            tie_acc(c, c.ell(58.8, 55.0, 2.4, 2.2))
+        else:
+            K.add(*plock(c, [(37.0, 33.0), (44.0, 27.0), (54.0, 26.4), (62.0, 32.0), (65.6, 42.0), (64.0, 54.0)], [(0, 3.0), (0.3, 4.6), (0.8, 3.6), (1, 1.4)]), 51.12, clip=m)
+            K.add(*plock(c, [(35.6, 41.0), (42.0, 36.0), (50.0, 36.0), (57.0, 42.0), (61.0, 52.0), (60.0, 62.0)], [(0, 3.0), (0.35, 4.4), (0.8, 3.4), (1, 1.2)]), 51.14, clip=m)
+            K.add(*plock(c, [(36.4, 46.0), (42.0, 45.0), (48.0, 47.0), (53.0, 52.0), (56.0, 60.0), (57.0, 66.0)], [(0, 2.4), (0.4, 3.4), (0.8, 2.6), (1, 1.0)]), 51.16, clip=m)
+            BANDS[0] = None   # (b5 drill r1 critic: facing E it read as a short crop: the far side's tie and the tail's tip peek out behind the nape)
+            K.add(*plock(c, [(61.4, 57.0), (63.0, 61.0), (63.6, 64.8)], [(0, 2.8), (0.4, 3.0), (1, 0.6)]), 29.0)   # (short: the club held behind at the strike's wind-up passes under it)
+            K.emit()
+            tie_acc(c, c.ell(60.6, 56.6, 2.2, 2.4), z=29.5)
+    done4(F, c)
+S.HAIRS['sidetail_d'] = sidetail_d
+
+# ---- the drill: locs
+ROPE_SNAP = [True]
+def loc_rope(c, pts, hw, z, K, clip=None, cres=(0.04, 0.26), glow=None, tipr=None, twist=5.0, seed=0, snap=None):
+    """a loc: a rope 3-4 px wide at 1x, lit as a tube (the far edge a step down and its last px deep), its lit side broken into short
+    diagonal dashes (the twist: Sun Haven's locs read as a column of small lit segments), the shine on its top only (where it turns over
+    the crown), a rounded tip a step down"""
+    w0 = hw if not isinstance(hw, (int, float)) else [(0, hw * 0.9), (0.15, hw), (0.9, hw), (1, hw * 0.92)]
+    sn = ROPE_SNAP[0] if snap is None else snap
+    m, st = plock(c, pts, w0, cres=cres, cpos=0.45, cw=0.30, shade=0.25, tip=2.0, light=0.0, round_tip=True, glow=glow, snap=sn, band=np.zeros((H, W), bool))
+    cc = Snap(c) if sn else c; s_, d_, L_ = path_field(cc, pts)
+    ls = lit_sign(c, pts); w_ = np.interp(np.clip(s_ / L_, 0, 1), [q for q, _ in w0], [v for _, v in w0])
+    a = d_ * ls / np.maximum(w_, 0.6)
+    ph = (s_ + 0.7 * d_ * ls + seed * 2.9 + 1.3 * (seed % 3)) % twist   # (each rope's twists on their own phase: in step they lined up
+    # across the ropes into rows, a ribbed sheet: drill r1 critic)
+    on = ph < 0.62 * twist; HL = head_light(c)
+    st = np.full((H, W), 3)
+    st = np.where(a < -0.25, 2, st)
+    est = np.where(HL > 0.10, 4, 3)                                     # (the lit half: the light step where the head's light reaches)
+    st = np.where(a > 0.0, np.where(on, est, est - 1), st)              # (in short dashes down the rope: the twist)
+    st = np.where((a <= 0.0) & (a >= -0.25) & ~on, 2, st)               # (each twist's crease across the shaded half)
+    b_ = BANDS[0]
+    if b_ is not None: st = np.where(b_ & on & (a > 0.0) & (st == 4), 5, st)   # (the one shine band, broken on the twists it crosses)
+    st = np.where(m & (a < -0.70), 1, st)                               # (the far edge's last px deep: a tube, not a ribbon)
+    st = np.where(m & (a > 0.80) & (st > 2), 2, st)                     # (and its lit edge's last px a step down: dark between ropes)
+    t_ = np.clip(s_ / L_, 0, 1); st = np.where(m & (t_ < 0.12), np.minimum(st, 2), st)   # (the top dark where it leaves the scalp: a lit
+    # rounded cap on every rope's top read as a crest; rounded tips only at the bottom ends)
+    x1, y1 = cc.hp(*pts[-1]); r = (tipr or w0[-1][1])
+    st = np.where(m & ((PX - x1) ** 2 + (PY - y1) ** 2 <= (r + 0.6) ** 2) & (st >= 3), 3 - (a < 0.2), st)   # (the rounded tip in shade)
+    return K.add(m, st, z, clip=clip)
+
+def locs_d(F):
+    c = HC(F); K = Kit(c, seam=True); BANDS[0] = None
+    if c.fac == 'S':
+        face = hole_front(c, [(29, 64), (31.6, 56.0), (33.0, 50.0), (35.0, 46.0), (38.6, 43.6), (42.6, 43.0), (46.0, 42.0), (48.0, 43.0),
+                              (50.0, 42.0), (53.4, 43.0), (57.4, 43.6), (61.0, 46.0), (63.0, 50.0), (64.4, 56.0), (67, 64)])
+        m = c.shell(4.2, 2.4) & ~face
+        K.add(m, under(c, m, ndi.binary_dilation(face, iterations=1) & m, lit=2.0), 51.0)
+        BANDS[0] = arc(c, 46, 50, 16.0, 6.0, -165, -112)
+        # (drill r1 critic: the ropes start AT the parting and run over the crown as separate tubes, dark gaps between them, the outer
+        # ones behind and longest, the inner ones framing the face; the wearer's right (the screen's left) close, the rod's and club's side)
+        pr = [(0, 2.1), (0.25, 2.6), (0.6, 2.9), (1, 2.7)]
+        loc_rope(c, [(49.0, 27.0), (55.6, 27.6), (62.0, 31.6), (66.6, 39.0), (69.0, 49.0), (70.2, 60.0), (70.8, 72.0), (71.0, 80.0)], pr, 51.10, K, seed=0)
+        loc_rope(c, [(49.0, 32.2), (55.0, 33.2), (60.6, 37.6), (64.4, 44.8), (66.8, 54.0), (68.0, 66.0), (68.4, 76.0)], pr, 51.12, K, seed=1)
+        loc_rope(c, [(49.0, 37.6), (54.0, 39.4), (58.8, 43.4), (62.0, 49.4), (63.8, 56.0), (64.8, 61.0)], pr, 51.14, K, seed=2)
+        loc_rope(c, [(47.0, 27.0), (40.6, 27.6), (34.6, 31.6), (31.4, 38.0), (30.4, 45.0), (30.2, 51.0)], pr, 51.11, K, seed=3)
+        loc_rope(c, [(47.0, 32.2), (41.0, 33.6), (36.2, 37.8), (33.2, 44.0), (32.2, 51.0), (32.0, 58.0), (31.8, 63.0)], pr, 51.13, K, seed=4)
+        K.emit()
+    elif c.fac == 'N':
+        m = c.shell(3.4, 2.8) & ~hole_front(c, NAPE)
+        m |= c.poly([(33.0, 50.0), (62.0, 50.0), (58.0, 56.0), (52.0, 62.0), (50.0, 72.0), (38.0, 72.0), (34.0, 62.0)])   # (the hair behind the ropes at the nape:
+        # the locs hang from one dense mass, so the rope tops never stand alone as a column under a raised tool's head)
+        K.add(m, under(c, m, lit=2.0), 51.0)
+        BANDS[0] = arc(c, 48, 50, 15.0, 7.0, -160, -112)
+        rc = c.shell(3.4, 2.8) | c.below(50.0)
+        roots = [(34.4, 50.0), (40.0, 52.6), (45.6, 53.6), (51.2, 53.6), (56.6, 52.6), (61.6, 50.0)]
+        ends = [(34.0, 86.0), (38.4, 88.0), (44.4, 85.0), (51.0, 66.0), (55.6, 64.0), (61.0, 60.0)]
+        for k, ((x0, y0), (x1, y1)) in enumerate(zip(roots, ends)):
+            top = (48.0 + (x0 - 48.0) * 0.45, 32.0 + abs(x0 - 48) * 0.12)   # (splayed from the crown: drill r1 critic)
+            mid = (x0 + (x0 - 48) * 0.18, 42.0)
+            loc_rope(c, [top, mid, (x0, y0), ((x0 + x1) / 2, (y0 + y1) / 2), (x1, y1)], [(0, 2.0), (0.3, 2.7), (1, 2.9)], 51.10 + 0.01 * (k % 2) + 0.001 * k, K, seed=k, clip=rc)
+        K.emit()
+    else:
+        side = hole_side(c, SIDE_FACE)
+        ko = keep4(c)
+        m = c.shell(4.2, 2.8) & ~side & ~ko
+        BANDS[0] = arc(c, 51, 50, 15.0, 7.0, -165, -105)
+        P = [[(40.0, 30.0), (46.0, 36.0), (47.4, 44.0), (47.0, 54.0), (46.4, 66.0)], [(45.0, 28.0), (51.0, 34.0), (52.4, 44.0), (52.2, 56.0), (52.2, 74.0)],
+             [(50.0, 27.0), (56.6, 32.0), (58.0, 42.0), (57.4, 56.0), (57.4, 76.0)], [(56.0, 28.0), (61.6, 34.0), (63.0, 44.0), (62.4, 58.0), (62.4, 77.0)],
+             [(61.0, 31.0), (65.0, 38.0), (66.6, 48.0), (66.8, 62.0), (67.0, 74.0)]]
+        if c.mir: P = P[1:]
+        rs = [loc_rope(c, pts, [(0, 2.1), (0.3, 2.6), (1, 2.8 if k == 0 and not c.mir else 3.0)], 51.10 + 0.002 * k, K, seed=k, clip=~ko & (c.shell(4.2, 2.8) | c.below(50.0))) for k, pts in enumerate(P[::-1])]
+        # (the under-mass only inside the ropes' own outline and on the skull: its shell edge, drawn on the head's fractional offset, read
+        # a px apart between the pasted sprite and the per-frame drawing all down the back edge (hair-fit 25 px at the axe's lead))
+        m &= ndi.binary_dilation(HX.union(rs), structure=CROSS) | c.skull
+        K.add(m, under(c, m, ndi.binary_dilation(side, iterations=1) & m, lit=2.0), 51.0)
+        K.emit()
+    done4(F, c)
+S.HAIRS['locs_d'] = locs_d
+
+# ---- batch 5 round 2: the kit over each style's own mass (its silhouette, which the tool checks and the silhouette pairs passed in round 1)
+def mass_of(F, fn):
+    """what a round-1 style draws on F, by depth: {z: mask} (the front at 51, a length behind the body at its own depth: 43, 44, 29...),
+    and the parts it draws in another material (a tie), unchanged"""
+    n0 = len(F.parts); saved = list(F.parts); fn(F); new = F.parts[n0:]; F.parts[:] = saved
+    out = {}; other = []
+    for p in new:
+        if p.mat != MAT: other.append(p); continue
+        z = 51.0 if p.z >= 50 else float(math.floor(p.z))
+        out[z] = out.get(z, np.zeros((H, W), bool)) | p.mask
+    if 51.0 in out:
+        for z in out:
+            if z != 51.0: out[z] &= ~out[51.0]
+    return out, other
+
+def radial(c, K, m, origin, seams, z, swirl=0.0, tips=None, keep=None, seed=1, cres=(0.10, 0.50), cpos=0.45, cw=0.30, glow=0.0, tipdark=0.82, lit_all=None, band=None):
+    """a mass cut into big locks along seams fanning from origin (split), each painted as plock paints a lock: lit as a tube across its
+    width, its shine crescent along its lit side (the head's light deciding the step), the far side and the tip a step down; tips:
+    (taper, jitter) cuts the ends into points (hair2x.tips) below `keep`. -> the locks"""
+    lk, r, th = split(c, m, origin, seams, swirl)
+    if tips: lk = HX.tips(c, lk, r, m, keep if keep is not None else np.zeros((H, W), bool), tips[0], tips[1], seed, th)
+    ox, oy = c.hp(*origin); s_ = sorted(seams); out = []
+    g = c.nell(48 if not c.side else 51, 44, 22, 26, 0.85); gn = g / np.maximum(1e-6, np.linalg.norm(g, axis=0))
+    GI = gn[0] * LIGHTN[0] + gn[1] * LIGHTN[1] + gn[2] * LIGHTN[2]
+    for k, q in enumerate(lk):
+        if q.sum() < 4: continue
+        tq = th[q]; t0, t1 = tq.min(), tq.max(); mid = (t0 + t1) / 2; span = max(1e-3, (t1 - t0) / 2)
+        a = (th - mid) / span                                     # (-1 .. 1 across the lock, in its own angle)
+        ang = math.radians(mid); ux, uy = math.cos(ang) * (-1 if c.mir else 1), math.sin(ang)
+        # (th grows clockwise on the screen (y down; mirrored side on); its + side is the direction (-uy, ux) rotated: lit if that side
+        # faces the light from the top left)
+        px_, py_ = -uy, ux
+        if c.mir: px_, py_ = uy, -ux
+        if px_ * -0.6 + py_ * -0.8 < 0: a = -a                    # (a: +1 at the lit edge)
+        rq = r[q]; t = np.clip((r - rq.min()) / max(1e-3, rq.max() - rq.min()), 0, 1)
+        st = np.full((H, W), 3)
+        st = np.where(a < -0.38, 2, st)
+        st = np.where(t > tipdark, np.minimum(st, 2), st)
+        st = lit_mass(c, q, st, (a > 0.1) & (t < tipdark + 0.05), band if band is not None else BANDS[0])
+        K.add(q, st, z + k * 0.001); out.append(q)
+    return out
+
+def under_all(c, K, ms, lit=0.55):
+    for z, m in ms.items(): K.add(m, under(c, m, lit=lit), z - 0.05)
+
+def waist_d(F):
+    c = HC(F); K = Kit(c)
+    BANDS[0] = arc(c, 48 if not c.side else 51, 50, 17.0, 3.6, -165, -100)   # (the KIT RULE: the mass lit once, one broken band)
+    if c.side:
+        e = WAIST_END + 1.0
+        sheet = [(48, 44), (64, 40), (67.2, 50), (67.8, 62), (68.8, 72), (69.4, 90.0), (69.6, e - 1.0), (69.0, e), (60.2, e), (59.4, e - 1.0),
+                 (59.8, 100.0), (60.0, 90.0), (60.8, 80.0), (60.4, 72.0), (57.0, 66.0)]
+        sheet = hang(c, sheet, (62.0, 62.0), g=1.0, L=10.0)   # (b5 r1 critic: in the bent hits the length hangs straight down from the nape)
+        m = (c.shell(3.6, 1.8) | c.poly(sheet)) & ~hole_side(c, SIDE_FACE)
+        fr = c.poly([(34.0, 47.6), (34.0, 42.0), (36.6, 37.6), (42.0, 36.6), (44.0, 47.0), (40.0, 48.4), (36.6, 47.8)]) & ~hole_side(c, SIDE_FACE)
+        hi, lo = m & c.above(66), m & c.below(66)
+        hi |= fr
+        ms = {51.0: hi, 44.0: lo & ~hi}
+        under_all(c, K, ms)
+        radial(c, K, hi, (52, 18), [-60, 30, 58, 76, 92, 108, 124, 150, 250], 51.1)
+        ox, oy = hang(c, [(62.0, 50.0)], (62.0, 62.0), g=1.0, L=10.0)[0]
+        radial(c, K, ms[44.0], (ox, oy), [60, 80, 92, 104, 130], 44.1, tips=(2.6, 1.0), keep=c.above(e - 7), seed=354, glow=0.3)
+    else:
+        ms, other = mass_of(F, waist)
+        under_all(c, K, ms)
+        if c.fac == 'S':
+            radial(c, K, ms[51.0] & c.above(66), (48, 16), [0, 26, 46, 62, 74, 84, 94, 104, 116, 132, 154, 180], 51.1, tips=(1.6, 0.8), keep=c.above(45.6), seed=351)
+            if 51.0 in ms: radial(c, K, ms[51.0] & c.below(66), (66, 50), [60, 84, 100, 130], 51.5, glow=0.4)
+            for z in ms:
+                if z != 51.0: radial(c, K, ms[z], (48, 40), [40, 70, 80, 90, 100, 110, 140], z + 0.1)
+        else:
+            radial(c, K, ms[51.0], (48, 18), [40, 62, 72, 80, 88, 96, 104, 112, 122, 140], 51.1, tips=(2.0, 0.8), keep=c.above(WAIST_END - 6), seed=352, glow=0.2)
+            for z in ms:
+                if z != 51.0: radial(c, K, ms[z], (48, 20), [60, 75, 85, 95, 105, 120], z + 0.1)
+        c.parts += other
+    K.emit()
+    done4(F, c)
+S.HAIRS['waist_d'] = waist_d
+
+def wet(c, lk, band, z=51.2):
+    """lank's hard wet shine: one crisp crescent on the shine step with the row under it on the deep step (a hard edge, no soft light)"""
+    shine_one(c, lk, band, z=z, rim=1)
+
+def lank_d(F):
+    c = HC(F); K = Kit(c)
+    BANDS[0] = arc(c, 48 if not c.side else 51, 50, 17.0, 3.6, -165, -100)   # (the KIT RULE: the mass lit once, one broken band)
+    tipped = [(0, 3.0), (0.55, 3.2), (0.85, 2.0), (1, 0.4)]
+    if c.fac == 'S':
+        m = c.shell(1.6, 1.4) & ~hole_front(c, [(29, 70), (32.4, 60), (34.6, 50.4), (36.6, 46.0), (40.6, 44.2), (44.6, 43.4), (47.4, 42.4), (48.6, 42.4),
+                                                (51.4, 43.4), (55.4, 44.2), (59.4, 46.0), (61.4, 50.4), (63.6, 60), (67, 70)])
+        part = c.poly([(47.5, 37.0), (48.5, 37.0), (48.6, 42.6), (47.4, 42.6)])
+        K.add(m, under(c, m), 51.0)
+        lk = radial(c, K, m & ~part, (48, 30), [-90, 20, 50, 80, 100, 130, 160], 51.1)
+        for k, pts in enumerate(LANK_S_L):
+            mm, st = plock(c, [(x + 2.0, y) for x, y in pts], tipped, cres=(0.08, 0.4), glow=0.3)
+            K.add(mm & c.above(66), st, 51.3 + k * 0.01, grp=('L', k)); K.add(mm & c.below(66), st, 43.0 + k * 0.01, grp=('L', k))
+        for k, pts in enumerate(LANK_S_R): K.add(*plock(c, pts, [(0, 2.4), (0.6, 2.4), (1, 0.4)], cres=(0.08, 0.4)), 51.3 + k * 0.01)
+    elif c.fac == 'N':
+        m = c.shell(1.6, 1.2) | c.poly([(30.4, 52), (65.6, 52), (65.4, 60), (62.4, 66.0), (58.0, 72.0), (56.0, 82.0), (36.0, 84.0), (33.4, 76.0), (31.6, 66.0), (30.6, 60)])
+        m &= ~hole_front(c, [(28, 70), (32, 70)])
+        ps = [[(35.0, 66.0), (34.6, 78.0), (35.0, 84.0)], [(40.4, 68.0), (39.6, 80.0), (39.8, 86.6)], [(46.4, 68.0), (46.6, 80.0), (46.4, 86.0)],
+              [(52.6, 66.0), (52.8, 76.0), (52.6, 83.0)], [(57.0, 58.0), (57.2, 66.0), (57.0, 70.0)]]
+        K.add(m, under(c, m), 51.0)
+        lk = radial(c, K, m, (48, 26), [-90, 60, 72, 84, 96, 108, 120], 51.1)
+        for k, pts in enumerate(ps): K.add(*plock(c, pts, [(0, 3.0), (0.5, 3.0), (1, 0.4)] if k != 2 else [(0, 4.2), (0.5, 4.0), (1, 0.6)], cres=(0.05, 0.3)), 51.2 + k * 0.002)
+    else:
+        m = c.shell(1.6, 1.4) & ~hole_side(c, [(34.4, 46.6), (37.4, 45.6), (40.6, 45.0), (43.6, 46.2), (46.0, 49.0), (47.0, 54.0), (47.6, 60.0), (48.4, 70.0), (48.6, 128)])
+        K.add(m, under(c, m), 51.0)
+        lk = radial(c, K, m, (60, 20), [-150, 30, 60, 90, 120, 150], 51.1)
+        ps = [[(47.0, 52.0), (47.6, 60.0), (48.4, 70.0)], [(52.0, 56.0), (52.4, 66.0), (52.8, 75.0)], [(57.6, 58.0), (58.4, 68.0), (59.4, 80.0), (60.0, 91.0)],
+              [(63.0, 56.0), (64.2, 66.0), (65.2, 78.0), (65.6, 92.0)], [(66.6, 52.0), (67.6, 62.0), (68.4, 70.0), (68.6, 77.0)]]
+        ps = ps[1:] if c.mir else ps
+        for k, pts in enumerate(ps): K.add(*plock(c, pts, [(0, 2.4), (0.55, 2.6), (0.85, 1.6), (1, 0.4)] if pts[0][0] < 57 else [(0, 2.2), (0.6, 2.2), (1, 0.4)], cres=(0.08, 0.4)), 51.3 + k * 0.002)   # (the back one as round 1's: the club held behind at the strike)
+    K.emit()
+    wet(c, lk, arc(c, 48 if not c.side else 52, 52, 15.0, 2.4, -150, -95))
+    done4(F, c)
+S.HAIRS['lank_d'] = lank_d
+
+def lowtail_d(F):
+    c = HC(F); K = Kit(c)
+    BANDS[0] = arc(c, 48 if not c.side else 51, 50, 17.0, 3.6, -165, -100)   # (the KIT RULE: the mass lit once, one broken band)
+    if c.fac == 'S':
+        m = (c.shell(2.6, 2.4) | c.poly([(29.6, 48.0), (28.8, 54.0), (29.6, 60.0), (32.0, 62.0), (34.0, 56.0), (33.6, 48.0)]) |
+             c.poly([(66.4, 48.0), (67.2, 54.0), (66.4, 60.0), (64.0, 62.0), (62.0, 56.0), (62.4, 48.0)])) & ~hole_front(c, [(31.0, 70), (33.4, 62), (34.0, 54.0)] + PT_S[3:-3] + [(62.0, 54.0), (62.6, 62), (65.0, 70)])
+        K.add(m, under(c, m), 51.0)
+        lk = radial(c, K, m, (48, 74), [-178, -150, -128, -108, -90, -72, -52, -30, -2], 51.1)   # (the sides swept back and down over the ears' tops)
+        # (b5 r1 critic: front on the low tail showed nothing: its tie's bump and the tail's end peek out under the jaw on the wearer's right)
+        K.add(*plock(c, [(41.0, 66.6), (40.4, 70.0), (39.8, 72.6)], [(0, 2.6), (0.5, 2.4), (1, 0.6)], cres=(0.1, 0.5), glow=0.5), 29.0)
+        K.emit()
+        tie_acc(c, c.ell(41.2, 66.8, 2.4, 1.7), z=29.5)
+    elif c.fac == 'N':
+        m = c.shell(2.6, 2.0) & ~hole_front(c, [(28, 58), (31, 62.0), (35, 64.6), (39.6, 65.6), (43.6, 66.4), (48, 66.8), (52.4, 66.4), (56.4, 65.6), (61, 64.6),
+                                                (65, 62.0), (68, 58)])
+        K.add(m, under(c, m), 51.0)
+        lk = radial(c, K, m, LT_TIE, [-170, -140, -110, -80, -50, -20, 10], 51.1)
+        K.emit()
+        tail_locks(c, LT_N, [(0, 3.8), (0.16, 5.6), (0.5, 5.8), (0.8, 4.4), (1.0, 1.4)], z=52.2, seed=381, nl=3)
+        tie_acc(c, c.ell(LT_TIE[0], LT_TIE[1] + 0.6, 3.4, 1.9))
+    else:
+        m = (c.shell(2.6, 2.0) | c.poly([(56, 54), (62, 56), (65.0, 62.0), (63.0, 66.0), (58.0, 62.0)])) & ~hole_side(c, [(32.6, 45.6), (36.2, 45.0), (39.6, 44.6),
+                       (42.8, 45.4), (45.2, 47.6), (46.6, 51.6), (47.4, 56.0), (50.0, 57.0), (53.0, 56.6), (56.6, 57.4), (58.4, 60.0), (60.0, 63.0), (62.0, 65.0), (67, 66)])
+        K.add(m, under(c, m), 51.0)
+        lk = radial(c, K, m, (62, 64), [-180, -150, -125, -100, -75, -50, -20], 51.1)
+        K.emit()
+        tail_locks(c, LT_W, [(0, 2.4), (0.2, 3.2), (0.6, 3.0), (0.88, 1.8), (1.0, 0.7)], z=51.6, seed=382)
+        tie_acc(c, c.ell(62.6, 64.4, 1.8, 2.4))
+    done4(F, c)
+S.HAIRS['lowtail_d'] = lowtail_d
+
+def plait_d(F):
+    c = HC(F); K = Kit(c)
+    BANDS[0] = arc(c, 48 if not c.side else 51, 50, 17.0, 3.6, -165, -100)   # (the KIT RULE: the mass lit once, one broken band)
+    if c.fac == 'S':
+        m = c.shell(2.6, 1.8) & ~hole_front(c, [(29, 56), (31.6, 55.0), (32.4, 50.4), (34.2, 46.6), (37.0, 44.6), (40.6, 44.0), (44, 43.6), (47.4, 42.6),
+                                                (48.6, 42.6), (52, 43.8), (55.6, 44.4), (58.8, 45.6), (61.2, 48.0), (63.2, 51.2), (64.4, 55.0), (67, 56)])
+        part = c.poly([(47.0, 36.0), (49.0, 36.0), (49.0, 43.0), (47.0, 43.0)])
+        K.add(m, under(c, m), 51.0)
+        lk = radial(c, K, m & ~part, (48, 20), [-90, 10, 40, 64, 84, 96, 116, 140, 170], 51.1)
+        K.emit()
+        # (b5 r1 critic: the plait's root at the neck on the wearer's left, its first lobes and tie in front of the shoulder line)
+        if variant('plait', clip_of(F), 'S') == 'tuck': plait(c, PL_S, 3.6, z=29.0, seed=391, sec=4.8)
+        else: plait(c, [(57.0, 60.0), (57.6, 66.0), (58.0, 72.0), (58.4, 80.0)], 3.8, z=29.0, seed=391, sec=4.8)
+    elif c.fac == 'N':
+        m = c.shell(2.6, 1.8) & ~hole_front(c, NAPE)
+        K.add(m, under(c, m), 51.0)
+        lk = radial(c, K, m, (PL_N[0][0], 60.0), [-160, -125, -95, -65, -35, -5, 30, 100], 51.1)
+        K.emit()
+        plait(c, PL_N, 3.6, z=52.4, seed=392, sec=4.8, tie_at=True, tuft=3.0)
+    else:
+        m = c.shell(2.6, 1.8) & ~hole_side(c, HL_W)
+        K.add(m, under(c, m), 51.0)
+        lk = radial(c, K, m, (62, 60), [-180, -150, -120, -90, -60, -25, 10, 60], 51.1)
+        K.emit()
+        n0 = len(c.parts); plait(c, PL_W, 3.2, z=51.6, seed=393, sec=4.6, tie_at=True, tuft=2.8)
+        zdown(c, n0, 68.0, 44.0)
+    tie_layer(c)
+    done4(F, c)
+S.HAIRS['plait_d'] = plait_d
+VARIANT['plait_d'] = lambda clip, fac=None: 'tuck' if clip in ('axe', 'pick') and fac == 'S' else 'out'
+
+GB_NAPE_V = [(26, 50), (29.6, 53.6), (33.4, 57.0), (37.4, 60.0), (41.6, 62.8), (45.4, 65.0), (48, 66.4), (50.6, 65.0), (54.4, 62.8), (58.6, 60.0),
+             (62.6, 57.0), (66.4, 53.6), (70, 50)]   # (b5 r1 critic: from behind the hair down to a point at the nape, swept up: a bare nape read as a cap)
+def gibson_d(F):
+    c = HC(F); K = Kit(c)
+    BANDS[0] = arc(c, 48 if not c.side else 51, 50, 17.0, 3.6, -165, -100)   # (the KIT RULE: the mass lit once, one broken band)
+    if c.fac == 'S':
+        roll = c.poly([(30.6, 53.0), (28.8, 47.0), (28.8, 40.4), (31.0, 34.4), (36.4, 30.4), (42.4, 28.4), (48.0, 28.0), (53.6, 28.4), (59.6, 30.4), (64.6, 34.4),
+                       (67.4, 40.0), (67.6, 46.0), (65.4, 52.0), (63.0, 47.4), (59.0, 44.6), (54.0, 43.6), (48.0, 43.4), (42.0, 43.6), (37.0, 44.6), (33.0, 47.4)])
+        K.add(roll, under(c, roll), 51.0)
+        lk = radial(c, K, roll, (48, 50), [-180, -156, -132, -110, -90, -70, -48, -24, 0], 51.1, cres=(0.35, 0.85), tipdark=2.0)
+        K.emit()
+        knot_ball(c, 57.0, 28.6, 5.6, 4.8, 50.2, wrap=c.ell(57.0, 32.8, 3.8, 1.0))
+    elif c.fac == 'N':
+        m = c.shell(3.4, 3.0, y_side=58.0) & ~hole_front(c, GB_NAPE_V)
+        K.add(m, under(c, m), 51.0)
+        lk = radial(c, K, m, GB_KNOT_N, [-30, 0, 25, 50, 75, 100, 125, 150], 51.1, cres=(0.4, 0.85), tipdark=2.0)
+        K.emit()
+        knot_ball(c, GB_KNOT_N[0], GB_KNOT_N[1], 5.4, 5.0, 52.4, wrap=c.ell(GB_KNOT_N[0] + 1.0, GB_KNOT_N[1] + 4.2, 3.6, 1.0))
+    else:
+        roll = c.poly([(35.6, 48.6), (34.6, 44.0), (35.6, 38.6), (38.6, 33.6), (43.6, 30.0), (50.0, 28.6), (56.6, 29.6), (62.0, 32.6), (66.0, 37.6), (68.2, 44.0),
+                       (68.4, 51.0), (66.8, 57.0), (64.0, 61.6), (60.6, 63.0), (58.0, 60.0), (57.4, 54.0), (54.6, 50.4), (50.4, 49.6), (46.6, 48.6), (43.0, 46.6), (39.6, 47.4)])
+        roll &= ~hole_side(c, [(36.0, 49.0), (39.6, 47.6), (43.0, 47.0), (45.6, 49.0), (47.0, 53.0), (49.0, 54.6), (50.6, 52.6), (53.6, 51.6), (56.6, 52.2), (58.0, 55.0), (59.0, 59.0), (61.0, 62.4), (67, 64)])
+        K.add(roll, under(c, roll), 51.0)
+        lk = radial(c, K, roll, (58, 58), [-180, -155, -130, -105, -80, -55, -30, 10], 51.1, cres=(0.35, 0.85), tipdark=2.0)
+        K.emit()
+        if not c.mir: knot_ball(c, 57.0, 28.6, 5.6, 4.8, 52.4, wrap=c.ell(56.6, 32.8, 3.8, 1.0))
+        else: knot_ball(c, 60.6, 29.0, 4.4, 4.0, 50.2)
+    done4(F, c)
+S.HAIRS['gibson_d'] = gibson_d
+
+# the drill's two styles take the names; batch 5 round 2's drafts stay as <style>_d until their full checks pass (round 1's functions
+# stay: round 2's masses start from theirs, mass_of)
+for _k in ('sidetail', 'locs'): S.HAIRS[_k] = globals()[_k + '_d']
