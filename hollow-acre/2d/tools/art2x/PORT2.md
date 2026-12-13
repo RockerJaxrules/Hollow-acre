@@ -123,8 +123,8 @@ Commands: `BUST3D_BPY=<python with bpy> python3 bust3d.py render` (about 10-40 s
 
 ## 8. The drills (plan F5): where they stand (the hand-off)
 
-The owner's rule: a piece passes only at the same as or higher than its Sun Haven comparison's (a) score in the same critic round,
-and beating TODAY. Round 3 of the busts stood at 4.5 beside Sun Haven (the comparison 8.5), 6 against TODAY, so the weak skills are
+The owner's rule: a piece passes at no more than half a point under its Sun Haven comparison's (a) score, and must beat
+TODAY. This replaced "same or higher" when the owner ruled "It can be off my sun have by .5 but no more". Round 3 of the busts stood at 4.5 beside Sun Haven (the comparison 8.5), 6 against TODAY, so the weak skills are
 drilled first, each a small piece beside the MATCHING crop of a Sun Haven bust, by the studio's three steps (SH_PARITY_PLAN §11):
 concept at 3x, reduced to the cell, then a separate polish pass that REMOVES noise.
 

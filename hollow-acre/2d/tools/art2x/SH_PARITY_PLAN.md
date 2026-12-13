@@ -22,8 +22,11 @@ A piece is done only when it passes all four gates.
 
 1. **Numbers.** It meets its category's targets measured from Sun Haven (§3). A script checks this (§4, `shmeasure`).
 2. **The blind critic.** The critic gives two scores:
-   - **(a) "Does it belong beside Sun Haven?"** must be **the same as or higher than the score the critic gives its
-     Sun Haven comparison in the same round**, for every piece of art (owner: "actually new rule art has to match the same rating as its sun haven comparison", then "same or higher");
+   - **(a) "Does it belong beside Sun Haven?"** must be **no more than half a point under the bar**, for every piece
+     of art. The bar is the Sun Haven comparison's score (see below for how it is set). For example, with a bar of 8.5
+     a piece passes at 8.0, and 7.5 fails. The owner's rulings, in order: "actually new rule art has to match the same
+     rating as its sun haven comparison", then "same or higher", and finally **"It can be off my sun have by .5 but no
+     more"**;
    - **(b) "Does it beat what the game has today?"** must be yes.
 
    **The Sun Haven comparison.** Every critic round includes one real Sun Haven piece of the SAME kind (a bust for a
@@ -51,8 +54,10 @@ A piece is done only when it passes all four gates.
 4. **The owner.** Each area ends with one owner sheet. The owner's yes locks the area.
 
 **The pass mark changes.** The old mark was "6 against our own standard and beats today's". The owner raised it step
-by step: to 6 beside Sun Haven, then 7, and now to **"the same as or higher than its Sun Haven comparison, and beats
-today's", with no exceptions**. Pieces locked before this plan are rechecked against it in §6, F6.
+by step: first to 6 beside Sun Haven, then 7, then "the same as or higher than its Sun Haven comparison, and beats
+today's", with no exceptions. The current mark is **within half a point of the Sun Haven bar, and beats today's**
+(owner: "It can be off my sun have by .5 but no more"). Nothing more than 0.5 under the bar passes, and there are no
+other exceptions. Pieces locked before this plan are rechecked against it in §6, F6.
 
 ---
 
@@ -131,16 +136,17 @@ than their median reads flat; more than 1.5x their median reads as noise. Busts 
    most.
 5. **Rounds.**
    - Fix and resubmit. There is **no round limit**: nothing ships below its Sun Haven comparison.
-   - It locks when (a) is the same as or higher than that round's Sun Haven comparison score and (b) is yes, with the
-     critic's first fix applied as lock polish.
+   - It locks when (a) is no more than 0.5 under the bar and (b) is yes. The critic's first fix is applied as lock
+     polish. The polished version keeps its lock only if a check confirms it has not got worse; otherwise the version
+     that passed is the one that locks.
    - If two rounds in a row gain less than half a point (a plateau):
      1. Name the weak skill, for example faces, folds or foliage.
      2. Run that skill's **drill** (§6, F5) until the drill itself matches its Sun Haven comparison.
      3. Return to the piece.
      4. If a piece is still stuck after a drill, tell the owner where it stands, with an honest side-by-side. The owner
         decides; the bar doesn't drop on its own.
-   - **No exceptions** (owner, asked whether the coordinator may pass a piece early: "No exceptions"). The coordinator
-     never locks a piece below its Sun Haven comparison. A critic point that goes against the owner's rulings (the
+   - **No exceptions beyond the half point.** The owner first ruled "No exceptions", then "It can be off my sun have by
+     .5 but no more". The coordinator never locks a piece more than 0.5 under its bar. A critic point that goes against the owner's rulings (the
      approved style 2 proportions, the horror mood, the likeness, the child and modesty rules) is not a reason to pass
      early either: it is answered in the next brief, and the critic re-scores.
 6. **Install** behind `?hd=1`, run the full gate (smoke tests flag off, on and on the phone, every `test_*.js`,
@@ -475,8 +481,10 @@ Their process is the useful part, and we copy it.
 ## 12. Decisions
 
 - **Made:**
-  - the pass mark is **"the same as or higher than its Sun Haven comparison in the same critic round, and beats
-    today's"**, for everything, with no round limit and no exceptions (owner: "actually new rule art has to match the same rating as its sun haven comparison", then "same or higher");
+  - the pass mark is **within half a point of the Sun Haven bar, and beats today's**, for everything, with no round
+    limit and no other exceptions. The owner's rulings, in order: "actually new rule art has to match the same rating
+    as its sun haven comparison", then "same or higher", then "No exceptions", and finally "It can be off my sun have
+    by .5 but no more";
   - Sun Haven is the reference for everything;
   - the Blender method for volume;
   - the busts are 176x224, standing beside the talk box.

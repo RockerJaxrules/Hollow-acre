@@ -83,7 +83,8 @@ scratch with the reference rule so we can try to get it right".
   more is drawn at 2x. What carries over is its LESSONS: one form lit once, a cream band, violet tucks, big clumps,
   rope locs from the parting, 2 px weight where Sun Haven has it, one accent and one flaw, nothing mirrored.
 - **Still in force:**
-  - the reference rule (match the hidden Sun Haven comparison of the same kind, with no exceptions);
+  - the reference rule: a piece passes within half a point of the hidden Sun Haven comparison of the same kind, and
+    never more than that (owner: "It can be off my sun have by .5 but no more");
   - the style 2 proportions the owner approved (chibi-leaning; adults read adult; children read as children);
   - the likeness, child and gore rules;
   - the dark-autumn mood.

@@ -343,9 +343,23 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   - The round 11 approach change (big outline-breaking shapes, fewer features) did not move the scores, so by the plan
     these pieces come to the owner. The work continues meanwhile with round 14: a palette change after the critic found
     that Sun Haven shifts hue inside every cluster and ours is flat.
-  - Owner decision:
+  - Owner decision (ANSWERED, see below):
     a) keep going with no round limit (current default);
     b) accept pieces within 0.5 of the bar (this would be an exception to "No exceptions", so only the owner can say it);
     c) a human pixel artist or the owner's concept sketches for the characters, as in the portraits question.
+- PASS MARK, FINAL (owner, Dec 13): "It can be off my sun have by .5 but no more".
+  - This replaces "same or higher" and "No exceptions".
+  - A piece now passes when its blind score is no more than half a point under its Sun Haven bar, and it beats
+    today's art. With the bar at 8.5, 8.0 passes and 7.5 does not.
+  - There are no other exceptions and still no round limit.
+  - Effect on the reset sample:
+    - The woman's round 13 version (8 against 8.5) passes and locks.
+    - Her round 14 version scored 7.5, because the back view read as a side ponytail, so the round 13 version is the
+      one that locks.
+    - The man, both walks and the crate (7.5 each in round 14) need 8.0, and the work continues on them.
+  - Older work under the new mark:
+    - The portraits are still more than 0.5 short (hair about 6 against 8.5).
+    - The 2x stone kit (7.0 against 7.5) would now pass, but the 2x work is superseded by the RESET, so it is not
+      revived.
   - Also still open: bolder Sun Haven-like costume shapes (hats, scarves, big hair, collars) or plainer run-down
     farmers. The default meanwhile is bolder shapes that still fit a horror farm.
