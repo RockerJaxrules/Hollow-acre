@@ -87,14 +87,18 @@ def layout(U, V, mask, courses=(8, 7), length=(10, 18), seed=0, v0=0.0, min_offs
     return out
 
 
-def blocks(pc, mask, mat, lay, seed=0, mortar=K.OUTLINE, jitter=0.24, chips=0.25, cracks=0.06, lit=True, part=None,
-           lo=K.SHADOW, hi=K.LIGHT, mortar_px=1.0, odd=None, odd_share=0.12, left_lit=0.35, right_dark=0.5):
-    """paint laid blocks over a region whose lighting is already in pc.step (from the concept). Per block: a tone (a few a
-    step darker or lighter; with odd=(material id), odd_share of the blocks are cut from another stone, as Sun Haven's
-    walls mix a few odd bricks in), the top row one step up and the bottom row one step down (the lit top face of a dressed
-    stone over its shaded underside: together with the joint, a 2 px dark band, Sun Haven's 1 native px line at our
-    density), the left column lit on some blocks and the right column shaded on others, the joint (mortar_px wide at the
-    block's bottom and right) in the mortar step (default the outline colour), corner chips and now and then a crack.
+def blocks(pc, mask, mat, lay, seed=0, mortar=K.DEEP, jitter=0.24, chips=0.25, cracks=0.06, lit=True, part=None,
+           lo=K.SHADOW, hi=K.LIGHT, mortar_px=1.0, odd=None, odd_share=0.12, lit_rows=2, lit_left=None, busy=None,
+           bevel=True):
+    """paint laid blocks over a region whose lighting is already in pc.step (from the concept), as BEVELLED blocks
+    (stone round 1, 5.5: 'every block one flat colour between near-black mortar lines reads as a grid, not stones'):
+    - the top `lit_rows` rows one step up (2 px: one Sun Haven pixel is two of ours), and the left column one step up on
+      blocks of the lit half (lit_left: bool per pixel, read at each block's centre; default all);
+    - the bottom row and the right column in the deep step (the bevel turning away from the light);
+    - the joint (mortar_px wide at the block's bottom and right) in `mortar`, by default the deep step, one step lighter
+      than the outline, so with the bevel it reads as a 2 px groove, not a printed line;
+    - variation (a tone a step up or down, chips, cracks, odd stones from material `odd`) gathered where `busy` (0..1 per
+      pixel, read at each block's centre) is high, so the middle of a face stays quiet.
     Returns the joint mask."""
     r = K.rng(seed)
     m = mask & (lay['id'] >= 0)
@@ -104,38 +108,46 @@ def blocks(pc, mask, mat, lay, seed=0, mortar=K.OUTLINE, jitter=0.24, chips=0.25
     du, dv, bw, bh, bid = lay['du'], lay['dv'], lay['bw'], lay['bh'], lay['id']
     joint = m & ((du >= bw - mortar_px) | (dv >= bh - mortar_px))
     ids = np.unique(bid[m])
-    tone, oddset, ll, rd = {}, set(), set(), set()
+    cen = {}
+    for i in ids:
+        ys, xs = np.nonzero(bid == i)
+        cen[i] = (int(np.median(ys)), int(np.median(xs)))
+    wt = {i: (1.0 if busy is None else float(busy[cen[i]])) for i in ids}
+    tone, oddset, ll = {}, set(), set()
     for i in ids:
         x = r.random()
-        tone[i] = -1 if x < jitter * 0.6 else (1 if x > 1 - jitter * 0.4 else 0)
-        if odd is not None and r.random() < odd_share:
+        j = jitter * wt[i]
+        tone[i] = -1 if x < j * 0.6 else (1 if x > 1 - j * 0.4 else 0)
+        if odd is not None and r.random() < odd_share * wt[i]:
             oddset.add(i)
-        if r.random() < left_lit:
+        if lit_left is None or lit_left[cen[i]]:
             ll.add(i)
-        if r.random() < right_dark:
-            rd.add(i)
     lut = lambda d: np.vectorize(lambda i: d(i))(np.where(m, bid, -1)) if m.any() else np.zeros_like(bid)
     T = lut(lambda i: tone.get(i, 0))
     LL = lut(lambda i: i in ll).astype(bool)
-    RD = lut(lambda i: i in rd).astype(bool)
     st = pc.step.copy()
     body = m & ~joint
     st[body] = np.clip(st[body] + T[body], lo, hi)
     if lit:
-        top = body & (dv < 1)
+        top = body & (dv < lit_rows)
         bot = body & (dv >= bh - mortar_px - 1) & ~top
+        right = body & (du >= bw - mortar_px - 1) & ~top
         left = body & (du < 1) & ~top & ~bot & LL
-        right = body & (du >= bw - mortar_px - 1) & ~top & ~left & RD
-        st[bot | right] = np.clip(st[bot | right] - 1, K.DEEP, hi)
+        if bevel:
+            st[bot | right] = K.DEEP
+        else:
+            st[bot | right] = np.clip(st[bot | right] - 1, K.DEEP, hi)
         st[top | left] = np.clip(st[top | left] + 1, lo, K.LIGHT)
     st[joint] = mortar
     pc.step[m] = st[m]
     if oddset:
         om = body & lut(lambda i: i in oddset).astype(bool)
         pc.mat[om] = odd
+    chips_w = {i: chips * wt[i] for i in ids}
+    cracks_w = {i: cracks * wt[i] for i in ids}
     # chips: a 2x1 or 2x2 notch at a block corner, filled with mortar, the stone just under/right of it lit
     for i in ids:
-        if r.random() > chips:
+        if r.random() > chips_w[i]:
             continue
         sel = (bid == i) & body
         ys, xs = np.nonzero(sel)
@@ -157,7 +169,7 @@ def blocks(pc, mask, mat, lay, seed=0, mortar=K.OUTLINE, jitter=0.24, chips=0.25
                 pc.step[yy, xx] = min(K.LIGHT, pc.step[yy, xx] + 1)
     # cracks: a short stepped line of the deep step from a joint into a block
     for i in ids:
-        if r.random() > cracks:
+        if r.random() > cracks_w[i]:
             continue
         sel = (bid == i) & body
         ys, xs = np.nonzero(sel)

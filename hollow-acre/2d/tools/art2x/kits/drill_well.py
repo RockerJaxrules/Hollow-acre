@@ -31,15 +31,17 @@ KS = 0.42                              # ellipse squash (the camera)
 YR = 68.0                              # the rim plane's centre row
 CAP = 5.0                              # the cap course's thickness on the outer face
 HW = 35.0                              # the wall's height under the cap
-DW = 21.0                              # depth of the water under the rim
+DW = 24.0                              # depth of the water under the far rim (r1: 15 px read as a full basin)
 POST_W = 8.0
 POST_X = (CX - RO + 7.5, CX + RO - 7.5)
 POST_TOP = 8.0
 BEAM_Y = (12.0, 20.0)
-STONE, CAPM, INNER, WATER, WOODM, IRON, MOSS, BUCKETM = 0, 1, 2, 3, 4, 5, 6, 7
+STONE, CAPM, INNER, WATER, WOODM, RUST, MOSS, BUCKETM = 0, 1, 2, 3, 4, 5, 6, 7
+IRON = RUST
 P_WALL, P_CAPF, P_CAPT, P_INNER, P_WATER, P_POST_L, P_POST_R, P_BEAM, P_ROPE, P_BUCKET, P_HOOP = (
     10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 25)
-P_CRANK = 26
+P_CRANK, P_DRUM = 26, 27
+DRUM_Y, DRUM_R = 30.0, 4.5
 BUCKET = (CX + 1, YR - 15, 18.0, 15.0)  # centre x, top y, width, height
 
 
@@ -55,7 +57,7 @@ def concept(s=3):
     b = K.lambert(so, -0.05 + 0 * so, co, amb=0.22)
     b = b - 0.20 * np.clip((Y - ytop) / HW - 0.65, 0, 1) / 0.35          # darker toward the foot
     b = b - 0.22 * (Y < ytop + 1.6)                                          # the cap's overhang shadow
-    con.paint(wall, STONE, P_WALL, b * 0.80, z=1)
+    con.paint(wall, STONE, P_WALL, b * 0.68, z=1)                         # r1: paler and flatter than Sun Haven
     # the cap course's outer face (overhangs 1.6 px), its top edge rounded toward the light
     sc = np.clip(dx / RC, -1, 1)
     cc = np.sqrt(1 - sc ** 2)
@@ -77,11 +79,11 @@ def concept(s=3):
     inside = e_in <= 1
     d = np.clip((Y - yback) / DW, 0, 1)
     inner = inside & (Y < yback + DW)
-    bi = K.lambert(-si, -0.1 + 0 * si, ci, amb=0.20) * (1 - 0.75 * d) * 0.85
+    bi = K.lambert(-si, -0.1 + 0 * si, ci, amb=0.20) * (1 - 1.05 * d ** 0.8) * 0.9   # a deep shaft: near-black at the water
     bi = bi - 0.25 * np.clip(-si, 0, 1) * d                                  # the left rim shadows the lower left
     con.paint(inner, INNER, P_INNER, bi, z=0.2)
     water = inside & (Y >= yback + DW)
-    con.paint(water, WATER, P_WATER, 0.18 + 0.0 * X, z=0.1)
+    con.paint(water, WATER, P_WATER, 0.0 + 0.0 * X, z=0.1)                   # dark water, lit only by its glints
     # the frame: two posts (cylinders standing on the cap) and a crossbeam (a log lying across, lit on top)
     for px, part in zip(POST_X, (P_POST_L, P_POST_R)):
         u = np.clip((X - px) / (POST_W / 2), -1, 1)
@@ -90,17 +92,24 @@ def concept(s=3):
     v = np.clip((Y - (BEAM_Y[0] + BEAM_Y[1]) / 2) / ((BEAM_Y[1] - BEAM_Y[0]) / 2), -1, 1)
     beam = (X >= POST_X[0] - POST_W / 2 - 3) & (X < POST_X[1] + POST_W / 2 + 3) & (np.abs(v) < 1)
     con.paint(beam, WOODM, P_BEAM, K.lambert(0 * v, v, np.sqrt(1 - v ** 2), amb=0.2), z=0.8)
-    # the winch crank on the right post (iron): an axle stub, an arm and a grip, so the frame is not a mirror image
+    # the winch (r1: 'a crank that turns nothing'): a log drum between the posts with the rope wound on it, rusty iron bands
+    # at its ends, and the crank on its axle through the right post (rust: the piece's one accent colour)
+    v2 = np.clip((Y - DRUM_Y) / DRUM_R, -1, 1)
+    dxl, dxr = POST_X[0] + POST_W / 2, POST_X[1] - POST_W / 2
+    drum = (X >= dxl) & (X < dxr) & (np.abs(Y - DRUM_Y) < DRUM_R)
+    con.paint(drum, WOODM, P_DRUM, K.lambert(0 * v2, v2, np.sqrt(1 - v2 ** 2), amb=0.2), z=0.75)
+    bands = drum & ((X < dxl + 3) | (X >= dxr - 3))
+    con.paint(bands, RUST, P_HOOP, K.lambert(0 * v2, v2, np.sqrt(1 - v2 ** 2), amb=0.25), z=0.76)
     px = POST_X[1] + POST_W / 2
-    yc = BEAM_Y[0] + 12
+    yc = DRUM_Y - 2
     axle = (X >= px - 1) & (X < px + 4) & (Y >= yc) & (Y < yc + 4)
-    arm = (X >= px + 3) & (X < px + 6) & (Y >= yc) & (Y < yc + 12)
-    grip = (X >= px + 3) & (X < px + 11) & (Y >= yc + 10) & (Y < yc + 13)
+    arm = (X >= px + 2) & (X < px + 6) & (Y >= yc) & (Y < yc + 13)
+    grip = (X >= px + 2) & (X < px + 11) & (Y >= yc + 10) & (Y < yc + 14)
     cr = axle | arm | grip
-    con.paint(cr, IRON, P_CRANK, 0.30 + 0.30 * ((Y < yc + 1.2) | ((Y >= yc + 10) & (Y < yc + 11.2))) + 0 * X, z=0.7)
+    con.paint(cr, RUST, P_CRANK, 0.45 + 0.35 * ((Y < yc + 1.4) | ((Y >= yc + 10) & (Y < yc + 11.4))) + 0 * X, z=0.7)
     # the rope and the bucket, hanging over the opening (in front of the inside, behind the front cap)
     bx, by, bw, bh = BUCKET
-    rope = (np.abs(X - bx) < 1.0) & (Y >= BEAM_Y[1]) & (Y < by)
+    rope = (np.abs(X - bx) < 1.0) & (Y >= DRUM_Y + DRUM_R) & (Y < by)
     con.paint(rope, WOODM, P_ROPE, 0.82 + 0 * X, z=0.9)
     t = (Y - by) / bh
     half = bw / 2 * (1 - 0.18 * t)                                            # a little narrower at the foot
@@ -108,7 +117,7 @@ def concept(s=3):
     bucket = (t >= 0) & (t < 1) & (np.abs(X - bx) < half)
     con.paint(bucket, BUCKETM, P_BUCKET, K.lambert(u, 0 * u, np.sqrt(1 - u ** 2), amb=0.2) * 0.95, z=0.95)
     hoop = bucket & (((t > 0.18) & (t < 0.18 + 1.6 / bh)) | ((t > 0.72) & (t < 0.72 + 1.6 / bh)))
-    con.paint(hoop, IRON, P_HOOP, K.lambert(u, 0 * u, np.sqrt(1 - u ** 2), amb=0.25), z=0.96)
+    con.paint(hoop, RUST, P_HOOP, K.lambert(u, 0 * u, np.sqrt(1 - u ** 2), amb=0.25), z=0.96)
     # the bucket's open top: a dark ellipse with a lit far rim
     top = ((X - bx) / (bw / 2)) ** 2 + ((Y - by) / 2.2) ** 2 <= 1
     con.paint(top & (Y >= by - 2.2), BUCKETM, P_BUCKET, 0.12 + 0.75 * (Y < by - 0.6), z=0.97)
@@ -117,17 +126,20 @@ def concept(s=3):
 
 def ramps_for(mossy=True):
     st = ST.stone_ramp('mossy' if mossy else 'grey')
+    water = [tuple(K.R.OUTLINE)] + K.ramp('water', 'water')[1:]
     return {STONE: st, CAPM: st, INNER: st, BUCKETM: WD.plank_ramp('dark'),       # one wood ramp: palette cap 20
-            WATER: K.ramp('water', 'water'), WOODM: WD.plank_ramp('dark'), IRON: K.ramp('metal', 'iron'),
-            MOSS: K.ramp('leaves', 'summer')}
+            WATER: water, WOODM: WD.plank_ramp('dark'), RUST: K.ramp('metal', 'rust'),
+            MOSS: K.ramp('cloth', 'moss')}                                     # moss a step less saturated (r1)
 
 
 def reduce_stage(con, mossy=True):
     pc = K.Piece(W, H)
     for mid, rmp in ramps_for(mossy).items():
         pc.add(mid, rmp)
-    K.reduce(con, pc, step_range={STONE: (K.SHADOW, K.BASE), CAPM: (K.SHADOW, K.LIGHT), INNER: (K.DEEP, K.BASE),
-                                   WATER: (K.OUTLINE, K.DEEP), WOODM: (K.DEEP, K.LIGHT), BUCKETM: (K.DEEP, K.LIGHT), IRON: (K.DEEP, K.SHADOW)})
+    K.reduce(con, pc, step_range={STONE: (K.SHADOW, K.BASE), CAPM: (K.SHADOW, K.LIGHT), INNER: (K.OUTLINE, K.BASE),
+                                   WATER: (K.OUTLINE, K.OUTLINE), WOODM: (K.DEEP, K.LIGHT), BUCKETM: (K.DEEP, K.LIGHT),
+                                   RUST: (K.SHADOW, K.LIGHT)},
+             edges=[(0.05, K.OUTLINE), (0.12, K.DEEP), (0.40, K.SHADOW), (0.80, K.BASE), (0.95, K.LIGHT)])
     return pc
 
 
@@ -142,7 +154,8 @@ def kit_stage(pc, seed=11, mossy=True):
     U = RO * np.arcsin(so)
     V = Y - (YR + RO * KS * co + CAP)
     lay = ST.layout(U, V, wall, courses=(11, 10, 11), length=(13, 21), seed=seed)
-    jw = ST.blocks(pc, wall, STONE, lay, seed=seed, part=P_WALL, chips=0.3)
+    busy = np.clip(np.abs(U) / (RO * np.pi / 2) * 1.6 - 0.35, 0, 1)            # variation at the drum's edges, a quiet middle
+    jw = ST.blocks(pc, wall, STONE, lay, seed=seed, part=P_WALL, chips=0.45, cracks=0.12, lit_left=dx < 0, busy=busy)
     # the far inner wall: courses too, darker, no chips (it is in shadow)
     inner = pc.part == P_INNER
     si = np.clip(dx / RI, -1, 1)
@@ -150,8 +163,21 @@ def kit_stage(pc, seed=11, mossy=True):
     Ui = RI * np.arcsin(si)
     Vi = Y - (YR - RI * KS * ci)
     layi = ST.layout(Ui, Vi, inner, courses=(8, 8, 9), length=(11, 17), seed=seed + 1)
-    ST.blocks(pc, inner, INNER, layi, seed=seed + 1, part=P_INNER, chips=0.0, cracks=0.0, lo=K.DEEP, hi=K.BASE,
-              mortar=K.DEEP, left_lit=0.0)                                # in shadow: joints a step, not a line
+    ST.blocks(pc, inner, INNER, layi, seed=seed + 1, part=P_INNER, chips=0.0, cracks=0.0, lo=K.OUTLINE, hi=K.BASE,
+              mortar=K.OUTLINE, lit_rows=1, lit_left=np.zeros_like(inner), bevel=False)   # the shaft: dark going down
+    # the rope wound on the drum: coils across its middle, a lit strand with a dark groove beside it
+    drum = pc.part == P_DRUM
+    ys, xs = np.nonzero(drum)
+    if len(xs):
+        mid = (xs > xs.min() + 8) & (xs < xs.max() - 8)
+        for y, x in zip(ys[mid], xs[mid]):
+            k = (x + y) % 4
+            if y in (ys.min(), ys.max()):
+                continue
+            if k == 0:
+                pc.step[y, x] = K.LIGHT
+            elif k == 1:
+                pc.step[y, x] = K.DEEP
     # the cap's top face: stones cut radially (joints along the radius), each with a lit inner edge
     capt = pc.part == P_CAPT
     phi = np.arctan2((Y - YR) / KS, dx)
@@ -186,12 +212,19 @@ def kit_stage(pc, seed=11, mossy=True):
         upf = capt & ~joint
         wcap = np.clip(1 - np.abs(dx + 8) / RC, 0, 1) * (Y > YR - 4)
         ST.moss(pc, upf, MOSS, seed=seed + 3, amount=0.16, weight=wcap)
-        ST.moss_band(pc, wall, MOSS, U, V, HW, seed=seed + 4, h=(1, 11), cell=10.0)
+        # moss in three patches creeping up from the foot and into the joints over them (r1: an even band read as icing)
+        for k, (u0, w) in enumerate(((-0.62, 11), (0.08, 8), (0.70, 7))):
+            uc = u0 * RO * np.pi / 2
+            patch = wall & (np.abs(U - uc) < w)
+            ST.moss_band(pc, patch, MOSS, U, V, HW, seed=seed + 4 + k, h=(3, 9 + k), cell=6.0)
+            climb = jw & (np.abs(U - uc) < w * 0.7) & (V > HW - 9 - 8 - 3 * (k == 0))
+            pc.mat[climb] = MOSS
+            pc.step[climb] = K.SHADOW
         # moss keeps the part of the stone it grows on: it is a skin on the stone, not a raised part with a contour
     return pc
 
 
-Z = {P_WATER: 0, P_INNER: 1, P_POST_L: 3, P_POST_R: 3, P_CRANK: 3.5, P_BEAM: 4, P_ROPE: 5, P_BUCKET: 6, P_HOOP: 7, P_WALL: 8, P_CAPF: 9,
+Z = {P_WATER: 0, P_INNER: 1, P_POST_L: 3, P_POST_R: 3, P_CRANK: 3.5, P_DRUM: 3.2, P_BEAM: 4, P_ROPE: 5, P_BUCKET: 6, P_HOOP: 7, P_WALL: 8, P_CAPF: 9,
      P_CAPT: 9}
 
 
@@ -208,9 +241,14 @@ def polish(img, pc):
     if len(ys):
         y = int(np.median(ys))
         bx = int(BUCKET[0])
-        for x0, L in ((bx - 7, 4), (bx + 3, 3)):
+        for x0, L, dy in ((bx - 9, 5, 0), (bx + 5, 2, 1)):           # two glints of different lengths, a row apart
             for x in range(x0, x0 + L):
-                if m[y, x]:
+                if m[y + dy, x]:
+                    y_ = y + dy
+                    out[y_, x, :3] = wat[4]
+                    pc.glint[y_, x] = True
+                    continue
+                if False:
                     out[y, x, :3] = wat[4]
                     pc.glint[y, x] = True
     iron = pc.ramps[IRON]
