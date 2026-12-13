@@ -29,7 +29,10 @@ A piece is done only when it passes all four gates.
    **The Sun Haven comparison.** Every critic round includes one real Sun Haven piece of the SAME kind (a bust for a
    bust, an NPC sprite's hair for hair, a tree for a tree), unlabelled and not shown in `sh_ref.png`. The critic scores
    it on question (a) exactly like ours. Its score is that round's bar. If it scores under 8, the critic is not seeing
-   Sun Haven's quality: the critic is re-briefed and the round is run again.
+   Sun Haven's quality, or the comparison was a weak Sun Haven piece. Either way the round is run again with a stronger
+   comparison: a pass never comes from beating a weak one. Pick comparisons that show Sun Haven at its best for that
+   kind of art. Keep the same comparison across a drill's rounds while it holds up. (On the first wood drill the
+   comparison, a farm barrel, scored 4.5, under our 5.5. It was replaced, not counted as a pass.)
 3. **In the game.** A screenshot at the game's own camera, by day and at night, sits beside a Sun Haven screenshot at
    the same zoom. Nothing may read worse in motion, and nothing may speckle while walking.
 4. **The owner.** Each area ends with one owner sheet. The owner's yes locks the area.
