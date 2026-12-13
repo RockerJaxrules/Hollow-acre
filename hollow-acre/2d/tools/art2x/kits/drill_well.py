@@ -24,7 +24,7 @@ import wood as WD  # noqa: E402
 
 G = 1.4                                # the well's size against the first draft (35 native px wide read half Sun Haven's
                                        # well at the same game scale; now about 50 native px, a common well's width)
-W, H = 120, 132
+W, H = 120, 138
 CX = 57.0
 RO, RI, RC = 33.0 * G, 24.5 * G, 34.6 * G   # outer wall, inner wall, cap's outer edge
 KS = 0.42                              # ellipse squash (the camera)
@@ -41,7 +41,8 @@ IRON = RUST
 P_WALL, P_CAPF, P_CAPT, P_INNER, P_WATER, P_POST_L, P_POST_R, P_BEAM, P_ROPE, P_BUCKET, P_HOOP = (
     10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 25)
 P_CRANK, P_DRUM = 26, 27
-WALL_EDGES = [(0.30, K.DEEP), (0.48, K.SHADOW), (0.70, K.BASE), (1.01, K.LIGHT)]   # r3: the shade side two steps down
+WALL_EDGES = [(0.36, K.DEEP), (0.50, K.SHADOW), (0.70, K.BASE), (1.01, K.LIGHT)]   # r3/r4: the shade side two steps
+# down, into the violet-grey deep (r4: it still only darkened within the olive)
 DRUM_Y, DRUM_R = 30.0, 4.5
 BUCKET = (CX + 1, YR - 10, 18.0, 15.0)  # centre x, top y, width, height (r3: lowered into the black)
 
@@ -99,8 +100,9 @@ def concept(s=3):
     dxl, dxr = POST_X[0] + POST_W / 2, POST_X[1] - POST_W / 2
     drum = (X >= dxl) & (X < dxr) & (np.abs(Y - DRUM_Y) < DRUM_R)
     con.paint(drum, WOODM, P_DRUM, K.lambert(0 * v2, v2, np.sqrt(1 - v2 ** 2), amb=0.2), z=0.75)
-    bands = drum & ((X < dxl + 3) | (X >= dxr - 3))
-    con.paint(bands, RUST, P_HOOP, K.lambert(0 * v2, v2, np.sqrt(1 - v2 ** 2), amb=0.25), z=0.76)
+    caps = (np.abs(Y - DRUM_Y) < DRUM_R + 1.3) & (((X >= dxl) & (X < dxl + 3)) | ((X >= dxr - 3) & (X < dxr)))
+    v3 = np.clip((Y - DRUM_Y) / (DRUM_R + 1.3), -1, 1)
+    con.paint(caps, RUST, P_HOOP, K.lambert(0 * v3, v3, np.sqrt(1 - v3 ** 2), amb=0.25), z=0.76)   # r4: end caps
     px = POST_X[1] + POST_W / 2
     yc = DRUM_Y - 2
     axle = (X >= px - 1) & (X < px + 4) & (Y >= yc) & (Y < yc + 4)
@@ -113,7 +115,7 @@ def concept(s=3):
     rope = (np.abs(X - bx) < 1.0) & (Y >= DRUM_Y + DRUM_R) & (Y < by)
     con.paint(rope, WOODM, P_ROPE, 0.82 + 0 * X, z=0.9)
     t = (Y - by) / bh
-    half = bw / 2 * (1 - 0.18 * t)                                            # a little narrower at the foot
+    half = bw / 2 * (1 - 0.26 * t)                                            # narrower at the foot (r4: a box)
     u = np.clip((X - bx) / np.maximum(half, 1e-3), -1, 1)
     bucket = (t >= 0) & (t < 1) & (np.abs(X - bx) < half)
     con.paint(bucket, BUCKETM, P_BUCKET, K.lambert(u, 0 * u, np.sqrt(1 - u ** 2), amb=0.2) * 0.95, z=0.95)
@@ -172,7 +174,7 @@ def kit_stage(pc, seed=11, mossy=True):
         pc.step[sel] = int(K.stepify(np.array([bm]), WALL_EDGES)[0])
     under = wall & (V < 2)                                                      # r3: a 2 px shadow band under the coping
     jw = ST.blocks(pc, wall, STONE, lay, seed=seed, part=P_WALL, chips=0.45, cracks=0.10, lit_left=dx < 0, busy=busy,
-                   crisp=crisp, lips=0.25, lo=K.DEEP)
+                   crisp=crisp, lips=0.25, lo=K.DEEP, mortar_px=2.0)               # r4: 2 px joints (the wood KIT RULE)
     pc.step[under] = K.DEEP
     # the focal flaw (r3: 'no focal flaw for a run-down piece'): one stone fallen out of the second course on the lit
     # side, a dark recess with the shadow of the stone above along its top and the lit top of the stone below at its foot
@@ -180,18 +182,33 @@ def kit_stage(pc, seed=11, mossy=True):
     cand = [i for i in ids2 if float(np.median(lay['bw'][wall & (lay['id'] == i)])) <= 21]
     best = min(cand or ids2, key=lambda i: abs(np.median(U[wall & (lay['id'] == i)]) + 0.30 * RO * np.pi / 2))
     gone = wall & (lay['id'] == best) & (lay['du'] < lay['bw'] - 1) & (lay['dv'] < lay['bh'] - 1)
-    from scipy import ndimage as ndi                                          # a broken edge: the stones round it chipped
-    rim = ndi.binary_dilation(gone, np.ones((3, 3))) & ~gone & wall
-    ry_, rx_ = np.nonzero(rim)
-    for y, x in zip(ry_, rx_):
-        if y < np.nonzero(gone)[0].max() and rj.random() < 0.35:
-            gone[y, x] = True
-    pc.step[gone] = K.OUTLINE
-    pc.step[gone & (lay['dv'] >= lay['bh'] - 3)] = K.DEEP
-    ysg, xsg = np.nonzero(gone)
-    pc.step[ysg.max() + 1, xsg.min():xsg.max() + 1] = K.LIGHT
-    for x in (xsg.min(), xsg.max()):                                            # a chipped, uneven opening
-        pc.step[ysg.min() + 1, x] = K.SHADOW
+    gy0, gx0 = np.nonzero(gone)                                               # a broken edge: a stepped notch bitten
+    for dx_ in range(5):                                                      # out of the stone above at the left end
+        for dy in range(1 + (dx_ < 3) + (dx_ < 1)):
+            y_, x_ = gy0.min() - 1 - dy, gx0.min() + dx_
+            if wall[y_, x_]:
+                gone[y_, x_] = True
+    # r4: a clean black rectangle read as a letterbox: the recess's back face takes the SHADOW step (the stone behind it),
+    # the deep step on its top and left inner edges (the opening's own walls shading it), one corner chipped further,
+    # its lower lip lit, and a fragment of the stone lying on the ground below
+    pc.step[gone] = K.SHADOW
+    gy, gx = np.nonzero(gone)
+    top_in = gone & ~np.vstack([np.zeros((1, W), bool), gone[:-1]])
+    left_in = gone & ~np.hstack([np.zeros((H, 1), bool), gone[:, :-1]])
+    for _ in range(2):                                                          # 2 px deep along the top and left
+        pc.step[top_in | left_in] = K.DEEP
+        top_in = np.vstack([np.zeros((1, W), bool), top_in[:-1]]) & gone
+        left_in = np.hstack([np.zeros((H, 1), bool), left_in[:, :-1]]) & gone
+    cy0, cx1 = gy.min(), gx.max()                                               # the top-right corner chipped away
+    for dy in range(3):
+        for dx_ in range(3 - dy):
+            y_, x_ = cy0 - 1 + dy, cx1 + 1 - dx_
+            if wall[y_, x_] and not gone[y_, x_]:
+                pc.step[y_, x_] = K.DEEP
+    lip = np.vstack([np.zeros((1, W), bool), gone[:-1]]) & ~gone & wall
+    pc.step[lip] = K.LIGHT
+    pc.step[np.vstack([np.zeros((1, W), bool), lip[:-1]]) & wall & ~gone] = K.BASE
+    pc._fragment = int(gx.mean())
     # the far inner wall: courses too, darker, no chips (it is in shadow)
     inner = pc.part == P_INNER
     si = np.clip(dx / RI, -1, 1)
@@ -207,13 +224,20 @@ def kit_stage(pc, seed=11, mossy=True):
     ys, xs = np.nonzero(drum)
     if len(xs):
         y0d, y1d = ys.min(), ys.max()
+        # r4: the roller read as a second plank: a round read, a 2 px lit band in its upper third, a 2 px deep underside
+        pc.step[drum] = K.BASE
+        pc.step[drum & (yy >= y0d + 1) & (yy <= y0d + 2)] = K.LIGHT
+        pc.step[drum & (yy == y0d)] = K.SHADOW
+        pc.step[drum & (yy >= y1d - 1)] = K.DEEP
         xc = int(BUCKET[0])
         # r3: five identical pale blocks read as teeth: the turns touch, each lit on its upper left and shaded under, a step
         # down from before (no highlight), and the fourth turn a px fatter
-        widths = (4, 4, 4, 5, 4)
-        x0 = xc - 10
-        for k, w in enumerate(widths):
-            for y in range(y0d + 1, y1d):
+        widths = (3, 5, 4, 6, 3)                                 # r4: even ticks read as a screw thread: varied widths,
+        gaps = (0, 1, 0, 2, 0)                                    # gaps, and the last turn shorter (the rope's end)
+        x0 = xc - 12
+        for k, (w, gp) in enumerate(zip(widths, gaps)):
+            x0 += gp
+            for y in range(y0d + 1 + (3 if k == 4 else 0), y1d):
                 xx_ = x0 + (y - y0d) // 4
                 for j in range(w):
                     if not drum[y, xx_ + j]:
@@ -254,7 +278,12 @@ def kit_stage(pc, seed=11, mossy=True):
         WD.planks(pc, m, WOODM, ax, (n,), part0=p, seed=seed + p, lip=2, seam=K.DEEP, streaks=(1, 2))
         pc.part[m] = p
     bucket = pc.part == P_BUCKET
-    WD.grain(pc, bucket & ~K.ring(bucket) & (pc.step >= K.BASE), 'v', seed + 7, amount=0.8, light=0.3)
+    # r4: a flat red box: staves (a dark line every 4-5 px between the hoops), the hoops in rust, a handle (in polish)
+    bys, bxs = np.nonzero(bucket)
+    for x in range(bxs.min() + 4, bxs.max() - 1, 4 + (1 if seed % 2 else 0)):
+        col = bucket[:, x] & (pc.step[:, x] >= K.SHADOW)
+        col[:bys.min() + 3] = False
+        pc.step[col, x] = K.SHADOW
     # moss: on the cap's top face and the foot of the wall, creeping into the joints
     if mossy:
         upf = capt & ~joint
@@ -329,6 +358,17 @@ def polish(img, pc):
             out[y_, x_, 3] = 255
             pc.mat[y_, x_] = IRON
             pc.glint[y_, x_] = True
+    # the bucket's handle (r4): a 2 px rust bail from rim to rim, rising to the rope
+    bx, by, bw, bh = BUCKET
+    for i in range(int(bw) + 1):
+        x = int(round(bx - bw / 2 + i))
+        f = (x - bx) / (bw / 2)
+        y = int(round(by - 1 - 6 * (1 - f * f)))
+        for dy, st in ((0, 3), (1, 2)):
+            if 0 <= x < out.shape[1] and out[y + dy, x, 3] == 0 or pc.part[y + dy, x] in (P_INNER, P_WATER, P_CAPT):
+                out[y + dy, x, :3] = rust[st]
+                out[y + dy, x, 3] = 255
+                pc.mat[y + dy, x] = IRON
     # a crisp highlight along the coping's lit upper-left edge (r3): the cap top's outer rim on its left half
     capt = (pc.part == P_CAPT) & (out[..., 3] > 0)
     yy, xx = np.nonzero(capt)
@@ -338,7 +378,26 @@ def polish(img, pc):
                 and y < YR + 4 and pc.part[y - 1, x] != P_INNER:
             out[y, x, :3] = cap_hi
             pc.glint[y, x] = True
-    return K.R.melt_clusters(out, 3, mat=pc.mat, protect=pc.glint)
+    # the fallen stone's fragment on the ground below the hole (r4)
+    xm = getattr(pc, '_fragment', None)
+    if xm is not None:
+        col = np.nonzero(out[:, xm, 3] > 0)[0]
+        yb = int(col.max()) + 1
+        st_r = pc.ramps[STONE]
+        frag = ['..oooo..',
+                '.ollbbo.',
+                'olbbbsso',
+                'obbbssso',
+                '.oooooo.']
+        cc = {'o': tuple(K.R.OUTLINE), 'l': st_r[4], 'b': st_r[3], 's': st_r[2]}
+        for dy, rowc in enumerate(frag):
+            for dx, ch in enumerate(rowc):
+                if ch != '.':
+                    y_, x_ = yb + dy, xm - 12 + dx                              # on the ground just in front, left of the hole
+                    out[y_, x_, :3] = cc[ch]
+                    out[y_, x_, 3] = 255
+    out = K.R.melt_clusters(out, 3, mat=pc.mat, protect=pc.glint)
+    return K.heavy_foot(out)                     # r4: the silhouette's shadow sides 2 px heavy (the wood KIT RULE)
 
 
 def build(seed=11, mossy=True):
