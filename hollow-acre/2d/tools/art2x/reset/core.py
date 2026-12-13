@@ -41,13 +41,20 @@ def skin_ramp(deep, shadow, base, light):
 # round 2 (critic: warmer, more saturated faces; the face's light reaches cream; the hands a step under the face).
 # her: deep cloth.red shadow; shadow = mix(cloth.red light, metal.copper highlight); base = mix(metal.copper highlight,
 # cloth.red highlight); light = mix(metal.copper highlight, metal.gold highlight), a cream
-SKIN_PEACH = skin_ramp(ramp('cloth', 'red')[2], mix(ramp('cloth', 'red')[4], ramp('metal', 'copper')[5], 0.30),
+# round 14 (critic: the best pieces shift hue inside every cluster; measured, Sun Haven's skin runs from rosy shadows,
+# hue 13-35, to yellow lights, hue 79-84, the lights keeping their chroma): the shadow pinker (a mix of hair.red light and
+# pink light, hue 35, was 51), the light warmer and more saturated (a mix of gold light and copper highlight, hue 82, C 31,
+# was hue 76, C 18); the deep and the base unchanged
+SKIN_PEACH = skin_ramp(ramp('cloth', 'red')[2], mix(ramp('hair', 'red')[4], ramp('hair', 'pink')[4], 0.45),
                        mix(ramp('metal', 'copper')[5], ramp('cloth', 'red')[5], 0.35),
-                       mix(ramp('metal', 'copper')[5], ramp('metal', 'gold')[5], 0.60))
+                       mix(ramp('metal', 'gold')[4], ramp('metal', 'copper')[5], 0.25))
 # him: deep metal.rust shadow; shadow = mix(cloth.red light, skin.tan base); base = mix(cloth.red highlight, skin.tan light);
 # light metal.copper highlight
-SKIN_TAN = skin_ramp(ramp('metal', 'rust')[2], mix(ramp('cloth', 'red')[4], ramp('skin', 'tan')[3], 0.25),
-                     mix(ramp('cloth', 'red')[5], ramp('skin', 'tan')[4], 0.45), ramp('metal', 'copper')[5])
+# round 14 (the same measure): the shadow redder (a mix of cloth.red base and skin.tan light, hue 42, was 48), the light
+# yellower (a mix of copper highlight and mustard highlight, hue 77, was 68), so the face spans hue 34 -> 77
+SKIN_TAN = skin_ramp(ramp('metal', 'rust')[2], mix(ramp('cloth', 'red')[3], ramp('skin', 'tan')[4], 0.35),
+                     mix(ramp('cloth', 'red')[5], ramp('skin', 'tan')[4], 0.45),
+                     mix(ramp('metal', 'copper')[5], ramp('cloth', 'mustard')[5], 0.5))
 
 
 def garment(deep, shadow, base, light):
@@ -75,24 +82,37 @@ BODICE_F = [OUTLINE, T('cloth', 'purple', 1), T('cloth', 'purple', 3),
             T('cloth', 'purple', 4), mix(T('cloth', 'purple', 4), T('cloth', 'purple', 5), 0.35), None]
 APRON_F = [OUTLINE, T('wood', 'dark', 1), T('wood', 'dark', 2), T('wood', 'dark', 3), T('wood', 'dark', 4), None]
 BOT_F = garment(T('cloth', 'brown', 1), T('cloth', 'brown', 2), T('cloth', 'brown', 3), T('cloth', 'brown', 4))   # .33
-BOOT_F = garment(T('cloth', 'black', 1), T('cloth', 'black', 1), T('cloth', 'black', 2), T('cloth', 'black', 3))  # .22
+# round 14 (a near-black ramp of greys was flat, hue -17 over 14 L*): the deep a violet near-black (plum deep), the lit
+# edge a warm grey (a mix of black base and wood.dark light, hue 58), so the boots shift violet -> warm like Sun Haven's
+BOOT_F = garment(T('cloth', 'plum', 1), T('cloth', 'black', 1), T('cloth', 'black', 2), mix(T('cloth', 'black', 3), T('wood', 'dark', 4), 0.4))
 # round 7: his shirt went to cream. Round 8 (critic: the cream sleeves were square blocks, brighter than his face, and a
 # sash when swung back): an oatmeal shirt a step under his face (deep a mix of tan's and white's deep, then tan deep,
 # shadow, base); the vest a bold crimson (deep oxblood's violet deep, red shadow, base, light) and a gold neckerchief
-TOP_M = garment(mix(T('cloth', 'tan', 1), T('cloth', 'white', 1), 0.5), T('cloth', 'tan', 2), mix(T('cloth', 'tan', 3), T('cloth', 'white', 3), 0.25),
-                T('cloth', 'tan', 4))
+# round 14 (his shirt's base and light were 2 L* apart, flat; the deep a grey): the deep a cool violet (a mix of tan deep
+# and plum shadow, hue 352), the base tan base, the light a mix of tan light and highlight (L* 77, still a step under his
+# face's light), so the cloth spans 27 -> 77 and shifts violet -> straw
+TOP_M = garment(mix(T('cloth', 'tan', 1), T('cloth', 'plum', 2), 0.5), T('cloth', 'tan', 2), T('cloth', 'tan', 3),
+                mix(T('cloth', 'tan', 4), T('cloth', 'tan', 5), 0.25))
 # round 9 (critic: the red vest read RUST at 1x; vest and jeans one value at the belt in grey): a true crimson (deep
 # hair.red deep, shadow a mix of hair.red deep and pink light, base a mix of hair.red shadow and pink base, light a mix
 # of pink base and cloth.red base), its base two value steps over the jeans
 # round 11 (push the accent against the near-black): the deep step to oxblood's deep (L* 17, a near-black crimson) on the
 # vest's edges, the base a mix of hair.red shadow and pink light (chroma 40, was 38)
+# round 14 (lights warmer than the base, as Sun Haven's): the vest's lit plane a warm scarlet (a mix of pink base and
+# cloth.red light, hue 29, was 10, a cooler pink than the base)
 VEST_M = [OUTLINE, T('cloth', 'oxblood', 1), mix(T('hair', 'red', 1), T('hair', 'pink', 4), 0.25), mix(T('hair', 'red', 2), T('hair', 'pink', 4), 0.3),
-          mix(T('hair', 'pink', 3), T('cloth', 'red', 3), 0.35), None]
+          mix(T('hair', 'pink', 3), T('cloth', 'red', 4), 0.6), None]
 # round 9: the jeans down to navy's darkest steps (deep a mix of the outline and navy deep, then navy deep, shadow, base),
 # two value steps under the crimson vest where they meet at the belt; the lit edge navy light, so the legs keep a lit
 # edge against their dark seams
-BOT_M = garment(mix(OUTLINE, T('cloth', 'navy', 1), 0.5), T('cloth', 'navy', 1), T('cloth', 'navy', 2), T('cloth', 'navy', 4))
-BOOT_M = garment(T('wood', 'dark', 1), T('wood', 'dark', 2), T('wood', 'dark', 3), T('wood', 'dark', 4))          # .28
+# round 14: the deep a violet near-black (a mix of the outline and plum deep, hue 352, was a warm brown 21) and the lit
+# edge toward denim (a mix of navy light and denim light, L* 46, hue 269), so the jeans run violet -> blue over 32 L*
+BOT_M = garment(mix(OUTLINE, T('cloth', 'plum', 1), 0.6), T('cloth', 'navy', 1), T('cloth', 'navy', 2),
+                mix(T('cloth', 'navy', 4), T('cloth', 'denim', 4), 0.35))
+# round 14: the deep toward violet (a mix of wood.dark deep and plum deep), the lit edge a warm ochre (a mix of wood.dark
+# light and ochre base, L* 50), as Sun Haven's boots run violet deep -> gold-lit
+BOOT_M = garment(mix(T('wood', 'dark', 1), T('cloth', 'plum', 1), 0.5), T('wood', 'dark', 2), T('wood', 'dark', 3),
+                 mix(T('wood', 'dark', 4), T('cloth', 'ochre', 3), 0.35))
 
 
 def body_palette(skin, hair, top, bottom, boots, iris, tuck, shine, lip_t=0.42, brow=None, accent=('cloth', 'mustard'),
@@ -137,8 +157,13 @@ def body_palette(skin, hair, top, bottom, boots, iris, tuck, shine, lip_t=0.42, 
 # round 13 (critic: his hair read young or anime two rounds running; a hat reads adult farmer): a battered straw farm hat
 # on a muted, darker straw ramp (wood.mid deep, shadow, base, light, and a stated mix of its light and highlight for the
 # one small shine), its band in the belt's dark leather (k)
-HAT_M = {'I': T('wood', 'mid', 1), 'L': T('wood', 'mid', 2), 'O': T('wood', 'mid', 3), 'P': T('wood', 'mid', 4),
-         'S': mix(T('wood', 'mid', 4), T('wood', 'mid', 5), 0.35)}
+# round 14 (critic: it read as a brown felt cowboy hat, one heavy dark slab, near-black at night; straw needs pale ochre
+# lights): a hue-shifted straw ramp on cloth.ochre. Deep a mix of ochre deep and oxblood shadow (L* 27, hue 36, the
+# brim's underside), shadow ochre shadow (L* 47, hue 62), base ochre base (L* 60, luma .56, hue 74), light a mix of ochre
+# light and highlight (L* 75, hue 85), the shine a mix of ochre highlight and white light (L* 87, a pale cream straw)
+HAT_M = {'I': mix(T('cloth', 'ochre', 1), T('cloth', 'oxblood', 2), 0.35), 'L': T('cloth', 'ochre', 2),
+         'O': T('cloth', 'ochre', 3), 'P': mix(T('cloth', 'ochre', 4), T('cloth', 'ochre', 5), 0.45),
+         'S': mix(T('cloth', 'ochre', 5), T('cloth', 'white', 4), 0.3)}
 
 PAL = {
     'f': body_palette(skin=SKIN_PEACH, hair=('hair', 'red'), top=TOP_F, bottom=BOT_F,

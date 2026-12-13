@@ -31,7 +31,7 @@ def layer(rows, x0, y0):
 def idle_S(b):
     m = BODIES[b]
     arms = [layer(getattr(G, n), x, y) for n, x, y in m.IDLE_ARMS_S]      # round 5: the relaxed pose
-    return [layer(G.LEGS_S_EASY, 17, 48), P(m.TORSO_S)] + extra(m, 'S') + arms + [P(m.HEAD_S)]
+    return [layer(G.LEGS_S_EASY, 17, 48), P(m.TORSO_S)] + extra(m, 'S') + arms + [P(m.HEAD_S)] + hat(m, 'S')
 
 
 def extra(m, facing, dx=0, dy=0):
@@ -62,7 +62,13 @@ def walk_S(b, k):
             rows_at(tr, 0, 6, tx + sx, ty + dy), rows_at(tr, 6, 10, tx, ty + dy), rows_at(tr, 10, 12, tx - sx, ty + dy)] + \
         extra(m, 'S', -sx, dy) + \
         [layer(G.ARM_SL[al], xl + G.ARM_SL_DX.get(al, 0) + sx, 37 + dy), layer(G.ARM_SR[ar], xr + G.ARM_SR_DX.get(ar, 0) + sx, 37 + dy),
-         layer(hrows, hx + sx, hy + dy)]
+         layer(hrows, hx + sx, hy + dy)] + hat(m, 'S', sx, dy + HAT_LAG[k])
+
+
+def hat(m, facing, dx=0, dy=0):
+    """round 14: his hat is its own hand-typed part pasted over the head, so the WHOLE hat can lag the head's bob"""
+    g = getattr(m, 'HAT_' + facing, None)
+    return [layer(g[2], g[0] + dx, g[1] + dy)] if g else []
 
 
 def idle_E(b):
@@ -70,7 +76,7 @@ def idle_E(b):
     # round 9: the relaxed side idle (the near hand on the hip, the weight on the far leg)
     return [layer(G.ARM_EF['mid'], G.ARM_EF_X['mid'], 38), layer(G.LEGS_E_REST, 14, 48), P(m.TORSO_E)] + extra(m, 'E') + \
         extra(m, 'E_PANEL') + \
-        [layer(G.ARM_EN_REST, 17, 38), P(m.HEAD_E)]
+        [layer(G.ARM_EN_REST, 17, 38), P(m.HEAD_E)] + hat(m, 'E')
 
 
 def walk_E(b, k):
@@ -83,7 +89,7 @@ def walk_E(b, k):
     # thigh by a frame; the waistband and the bow hold
     apron = extra(m, 'E', 0, dy) + extra(m, 'E_PANEL', APRON_LAG_E[k], dy)
     return [layer(G.ARM_EF[far], G.ARM_EF_X[far], 38 + dy), layer(G.LEGS_E[k], 14, 48), layer(tr, tx, ty + dy)] + \
-        apron + [layer(G.ARM_EN[near], G.ARM_EN_X[near], 38 + dy), layer(hrows, hx, hy + dy)]
+        apron + [layer(G.ARM_EN[near], G.ARM_EN_X[near], 38 + dy), layer(hrows, hx, hy + dy)] + hat(m, 'E', 0, dy + HAT_LAG[k])
 
 
 APRON_LAG_E = [0, 1, 1, 0, 0, -1, -1, 0]
@@ -118,17 +124,20 @@ def idle_NW(b, f):
     return out
 
 
-HEM_LAG = [0, 0, 1, 1, 0, 0, 1, 1]     # 1: the hem's tips lifted; round 13: frames 3-4 and 7-8 in every facing
-# round 12 (critic: the hair rigid through all 8 walk E frames): facing E the trailing tip (her flick, his nape lock)
-# lifts a px on the two frames after each low point of the bob (BOB +1 on frames 2 and 6)
+HEM_LAG = [0, 0, 1, 1, 0, 0, 1, 1]     # 1: the hem's lagging variant; round 13: frames 3-4 and 7-8 in every facing
+# round 12 (critic: the hair rigid through all 8 walk E frames): facing E the trailing tip lags too
 HEM_LAG_E = HEM_LAG
+# round 14 (critic: a 1 px tip lift is lost in the body's bob; it moved WITH the head): on frames 3-4 and 7-8 the head
+# rises (BOB +1 on frame 2, 0 on 3, -1 on 4), so a lag holds the tips and the hat DOWN against it. His whole hat sits a px
+# lower on those frames (HAT_LAG); her flick tips drop 2 px (HEM_*_LAG, the flicks less turned up)
+HAT_LAG = [0, 0, 1, 1, 0, 0, 1, 1]
 
 
 def head_walk(m, facing, k):
     """the head's rows for walk frame k: the body's own head, with the hem's lagging variant where the body has one"""
     x0, y0, rows = getattr(m, 'HEAD_' + facing)
     rows = C.part(rows)
-    hem = getattr(m, 'HEM_%s_UP' % facing, None)
+    hem = getattr(m, 'HEM_%s_LAG' % facing, None)
     if hem and (HEM_LAG_E if facing == 'E' else HEM_LAG)[k]:
         h = C.part(hem)
         rows = rows[:len(rows) - len(h)] + h

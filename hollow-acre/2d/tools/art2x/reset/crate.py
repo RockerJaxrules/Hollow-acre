@@ -22,17 +22,30 @@ PAL = {
     # saturated orange (autumn base) over a near-black seam, the lid's front lip autumn light (round 11: the lip toned
     # down to autumn base; round 12: autumn light on the top two front boards' edges, which must survive the night grade);
     # hard gaps the outline
-    'a': R('hair', 'auburn')[1], 'b': R('hair', 'auburn')[2], 'c': R('hair', 'auburn')[3],
-    'd': R('hair', 'auburn')[4], 'e': R('leaves', 'autumn')[3], 'E': R('leaves', 'autumn')[4],
-    # the lid, the lightest plane: base copper light, light a stated mix of copper light and ochre highlight
+    # round 14 (critic: the best pieces shift hue inside every cluster; measured, Sun Haven's crate wood runs from a dull
+    # red-brown deep, hue 33, to an orange-yellow lit edge, hue 68, over about 25-40 L*): the boards' deep a cooler
+    # red-violet (a mix of auburn deep and plum deep, hue 4), the shadow a mix of auburn and autumn shadow (hue 36), the
+    # base a browner mix of auburn base and copper base (hue 49, was 44), the second bevel row a mix of autumn base and
+    # ochre base (hue 59), every board's lit top edge a mix of autumn light and ochre light (hue 68, was 62): one ramp
+    # from hue 4 to 68 over 48 L*
+    'a': C.mix(R('hair', 'auburn')[1], R('cloth', 'plum')[1], 0.3), 'b': C.mix(R('hair', 'auburn')[2], R('leaves', 'autumn')[2], 0.5),
+    'c': C.mix(R('hair', 'auburn')[3], R('metal', 'copper')[3], 0.5),
+    'd': R('hair', 'auburn')[4], 'e': C.mix(R('leaves', 'autumn')[3], R('cloth', 'ochre')[3], 0.3),
+    'E': C.mix(R('leaves', 'autumn')[4], R('cloth', 'ochre')[4], 0.35),
+    # the lid, the lightest plane, in three steps (round 14: it was 84 % one colour, flat): shadow copper light (the grain,
+    # the far right), base a mix of copper light and ochre highlight, light a mix of that base and ochre highlight (the lit
+    # back edge and front board's top row), hue 62 -> 79
     'p': R('metal', 'copper')[4], 'P': C.mix(R('metal', 'copper')[4], R('cloth', 'ochre')[5], 0.35),
-    # the posts a step darker than the boards: lit edge (copper shadow), base (rust shadow), shadow (copper deep)
-    'h': R('metal', 'copper')[2], 'g': R('metal', 'rust')[2], 'f': R('metal', 'copper')[1],
-    # dark iron: edge, body, lit top edge, rivet
-    # round 13 (critic: the brace and irons still lead the eye over the lid): the iron a step down (body a stated mix of
-    # its edge and shadow, the lit edge its shadow, the rivet its base)
-    'i': R('metal', 'iron')[0], 'j': C.mix(R('metal', 'iron')[0], R('metal', 'iron')[1], 0.5), 'k': R('metal', 'iron')[1],
-    'l': R('metal', 'iron')[2],
+    'Q': C.mix(C.mix(R('metal', 'copper')[4], R('cloth', 'ochre')[5], 0.35), R('cloth', 'ochre')[5], 0.5),
+    # the posts a step darker than the boards: lit edge rust base (hue 46), body rust shadow, deep a violet mix of copper
+    # deep and plum deep (round 14: hue 341 -> 46, was 29 -> 40)
+    'h': R('metal', 'rust')[3], 'g': R('metal', 'rust')[2], 'f': C.mix(R('metal', 'copper')[1], R('cloth', 'plum')[1], 0.4),
+    # iron (round 14, measured: Sun Haven's crate iron is a mid blue-grey body, L* 39, between a violet deep and a warm
+    # light, hue 325 -> 217 -> 118; ours was near-black, L* 11-21, so it led the eye as dark slabs): edge iron deep
+    # (violet), body a mix of iron deep and iron base (L* 39, hue 275), lit top edge iron light (warm, L* 59), the rivet a
+    # mix of iron light and highlight
+    'i': R('metal', 'iron')[1], 'j': C.mix(R('metal', 'iron')[1], R('metal', 'iron')[3], 0.6), 'k': R('metal', 'iron')[4],
+    'l': C.mix(R('metal', 'iron')[4], R('metal', 'iron')[5], 0.5),
     # the ground shadow (a separate layer, 60 %)
     's': '#322125',
 }
@@ -58,16 +71,18 @@ PAL = {
 # row of autumn light broken by a dark chip, the shaded bottom board none; grain that wanders down a row and stops at a
 # knot; the lid in its lightest step with the darker step as grain; the outline chipped at the lid's front-left corner
 # and in a bite out of the bottom board's foot. Round 13: the lid's front lip a step up (autumn light) so the lid leads.
+# Round 14 (critic: scattered dark pixels as wear): the lid's three lone dark pixels gone; its grain one dash wandering
+# down into ONE knot on the back board, the lit back edge and the front board's top row in the lid's new light step.
 # Columns: 0 and 33 the outline; 1-4 the lit post; 5 and 28 the joints; 6-27 the boards; 29-32 the shaded post.
 BODY = (3, 1, """
 .ooooooooooooooooooooo.............
-oPPpPPPPPPPPpPPPPPPPao.............
-oPPPPPPpppPPPPPPPaPoo.......oooooo.
-oPPPPPpppPPPdPaoooooooooooooePPPpo.
-oPPPPPdPPPppPPPaooooooooooooePPpbo.
+oQQQQQQQPPPPPPPPPPPpao.............
+oQQQPPpppPPPPPPPPaPoo.......oooooo.
+oPPPPPPPPppdpPaoooooooooooooePPPpo.
+oPPPPPPPPPppPppaooooooooooooePPpbo.
 oooooooooooooooooooooooooooooooooo.
-oPPPPPPPPPPpPPPPPPPPooooooooePPPpo.
-.oPPpppPPdPPPPPPPPPaooooooPePPPpdo.
+oQQQQQQQQQPPPPPPPPPPooooooooeQPPpo.
+.oPPPPPPpppPPPPPPppaooooooPePPPpdo.
 ..oEEEEEEEEEEEEEEEEEaoooooEEEEeddo.
 .ooooooooooooooooooooooooooooooooo.
 ohggfaEEEEEEEEEEEEEEEEEEEEEEaggffo.
@@ -90,23 +105,24 @@ ohggfaccbbbbbbbbbbbbbbbbbbaaaggffo.
 """)
 # the diagonal brace, a step darker than the boards (its body their shadow, its underside their deep), lit along its
 # top edge in the same orange as every board's edge, from the lit post's foot to the shaded post's top. Round 12 (critic:
-# too close to the boards in value): its body the boards' deep and its underside the posts' deep, two steps under them
+# too close to the boards in value): its body the boards' deep and its underside the posts' deep, two steps under them.
+# Round 14 (critic: its alternating light and dark pixels read as a CHAIN): a solid dark plank, its body all the boards'
+# deep, ONE lit top edge (2 px a row, so the edge is one unbroken stair) and the outline only along its lower edge
 BRACE = (8, 11, """
-......................oo
-....................ooee
-..................ooeaaa
-................ooeaaaff
-..............ooeaaaffoo
-............ooeaaaffoo..
-..........ooeaaaffoo....
-........ooeaaaffoo......
-......ooeaaaffoo........
-....ooeaaaffoo..........
-..ooeaaaffoo............
-ooeaaaffoo..............
-eaaaffoo................
-aaffoo..................
-ffoo....................
+......................ee
+....................eeaa
+..................eeaaaa
+................eeaaaaoo
+..............eeaaaaoo..
+............eeaaaaoo....
+..........eeaaaaoo......
+........eeaaaaoo........
+......eeaaaaoo..........
+....eeaaaaoo............
+..eeaaaaoo..............
+eeaaaaoo................
+aaaaoo..................
+aaoo....................
 oo......................
 """)
 # the irons, each its own shape: a long L over the lit post's top and the top board (two rivets on the arm, one on the
@@ -135,17 +151,16 @@ ijjjji
 iiiiii
 """)
 # the contact shadow: a ground layer behind the crate, pushed down and right. Round 13 (critic: it showed only as a small
-# block by the right foot, so the crate floated): a 2 px strip along the whole foot, reaching a little down and right
-SHADOW = (5, 24, """
-................................ss.
-................................sss
-................................sss
-................................sss
-.sssssssssssssssssssssssssssssssss.
-...ssssssssssssssssssssssssssssssss
+# block by the right foot, so the crate floated): a 2 px strip along the whole foot, reaching a little down and right.
+# Round 14 (critic: it ran up the whole right side like a UI drop shadow): only a band on the ground along the base,
+# reaching 3-4 px out past the right side at ground level, nothing up the side
+SHADOW = (4, 27, """
+.................................sss.
+.ssssssssssssssssssssssssssssssssssss
+...ssssssssssssssssssssssssssssssss..
 """)
 
-W, H = 40, 30
+W, H = 42, 30
 EDGE_OK = set('oabfghi')
 
 
