@@ -3437,7 +3437,7 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [reset r10 critic, crate] A split running along a board, parallel to the seams, reads as another seam: a hole cuts
   across the grain. The lid must stay the lightest plane in grey even with orange edges; simplify to one big jagged
   near-black hole, two irons and chunky lit bevels.
-- [reset r11 critic, her 8, him 7 (down from 8), walk S 7.5, walk E 7.5, crate 7.5; bars 8.5 and 7.5] An outline-breaking
+- [reset r11 critic, her 8, him 7 (down from 8), walk S 7.5, walk E 7.5, crate 7.5; bars 8.5 and 8.5] An outline-breaking
   shape must break SIDEWAYS AND DOWN on a farmer; up-pointing tufts read as horns, fins or a hat: two pale crescent shines
   on top tufts read as HORNS, a temple tuft sweeping up as a FIN, a crown of upward tufts as a TRICORN at 1x. A mop is
   locks falling down and out from the crown, the tallest point no more than 2 px over the skull's dome.
@@ -3461,5 +3461,14 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [reset r11 critic] A trailing leg in the trouser's dark steps over a dark apron hooks back like a TAIL: a lit cuff and a
   lit front edge on the shin separate it.
 - [reset r11, what worked] Her flip bob (both ends flicked out on different rows, one band) held her at 8 with the tie
-  gone; the cuffs, the full frame 7 leg and the smashed-in crate corner drew no complaint; the crate tied both hidden
-  crates (7.5 and 6.5, both under 8: the bar is being confirmed).
+  gone; the cuffs, the full frame 7 leg and the smashed-in crate corner drew no complaint. The crate tied this round's
+  hidden crates (7.5 and 6.5), which is not a pass: the bar counts every round of the drill (8.5, the shipping crate in r10).
+- [reset r11 crate confirmation, 6.5 against 7; bar 8.5] A front of equal boards each with the same two-row bevel reads
+  as one dull dark mass **[repeated: r5]**: unequal board heights, a saturated lit top edge over a near-black seam on every
+  board, the bevels varied by light (top board 2 rows, middle 1 row broken by a chip, the shaded bottom board none).
+- [reset r11 crate confirmation] **[repeated: r4/r6]** Level grain dashes parallel to the seams band: grain wanders and
+  stops at a knot. An outline even everywhere but the break is a rectangle: chip it in 1-2 more places. A brace within a
+  value step of the boards vanishes: a step apart. The front's lit edges must survive the night grade (check the night
+  view: if only the lid, the hole and the irons show, the edges are too dark).
+- [reset r11 crate confirmation, presentation] Every view the critic sees is saved with transparency like the
+  comparisons; an opaque grey background behind the 4x, grey and night views read as a grey border and marked us down.
