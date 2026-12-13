@@ -1248,7 +1248,15 @@ hair2v.py's own machinery unchanged.
   behind at the strike's wind-up came 1 px short of it). Side tail, low tail and plait: r1 drafts, every check green. The owner's rule (Dec
   13): Sun Haven for reference for everything, so the folder holds sh_ref.png (Lucia, Lynn, Miyeon, Iris at their native 1x, the upscaled
   sprites' block centres, shown at 2x; never committed) and the brief asks "does it belong beside these?". Own cold read still open: gibson
-  may read as a roll with a top knot; the low tail front on reads as a short cut (the tail hangs behind).
+  may read as a roll with a top knot; the low tail front on reads as a short cut (the tail hangs behind). NOT SENT YET: the batch's
+  silhouettes FAIL against the locked styles (`HAIR_TAG=b5 python3 hair2v.py b5 batch judge/pl2_p1f_hair_b5`, silhouettes.txt):
+  sidetail-plait 1.00 (m E: both hide their one length on the far side, so facing E they are the same plain top: show each one's own
+  length past the back of the neck facing E, as the cornrows' braid end, in its own place and shape), braids-plait 0.97 (m W), long-waist
+  0.93 (m N), ponytail-lowtail 0.90 (f N), halfup-waist 0.89 (m N), short-gibson 0.88 (f N: give the gibson's back its swept-up roll
+  past the skull and a knot that stands out), spacebuns-sidetail and spacebuns-plait 0.86 (m E). Next: fix those pairs (every pair 0.85 or
+  less; batch 3's IOU_TIGHT pairs 0.75 front on), re-run every per-style check, then the judge folder (b5_1x.png first, sh_ref.png,
+  brief.txt with the cold read, check.txt) to the coordinator. The folder already holds the r1 per-style sheets and checks (all green),
+  sh_ref.png and a brief.txt draft.
 - **Beards 2**: drafts only, not yet checked or judged (mutton's chops with a moustache and a bare chin; walrus a bushy brush over the
   lip, the mouth kept clear; horseshoe; long to the chest; braided, an 8+ px plait under the chin with the acc tie, now mapped to the head
   piece colour under ?hd=1; scruffy, ragged patches over a stubble shade). Run `python3 hair2v.py beard_mutton,beard_walrus,beard_horseshoe,
