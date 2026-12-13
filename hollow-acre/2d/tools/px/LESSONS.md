@@ -3339,3 +3339,15 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   night: a lit top plane 6-8 px deep, unequal planks, grain that wanders and stops at knots and posts, iron at all four
   corners in different shapes. shmeasure's line density counts every pixel at or under .30 below a neighbour .15
   brighter: darken recesses, not board bodies, or the gate and the critic pull opposite ways.
+- [reset r3 critic, her 6, him 5.5, walk E 6, walk S 5.5, crate 6] Locks with tucks, a neckerchief and clean cloth lifted
+  her past today's. Short hair that flares past BOTH temples into matching points reads as a brim however it tapers
+  below: one side hugs the skull, the other carries ONE swept lock tip; from behind follow the skull to a tapered nape,
+  the ears showing (a dome over the ears ending in a flat shelf over a long neck is a MUSHROOM).
+- [reset r3 critic] A 2 px accent bar outlined on both sides along the chest reads as a board held to the body: a strap is
+  1 px, over the shoulder, inside the outline. Five or six equal vertical lines on a shirt (straps, folds, placket) read
+  as an accordion: vary their widths and values, let folds curve and stop.
+- [reset r3 critic] Equal, evenly spaced shine dashes read as a dashed line: one arc per lock, tapering (4-3-2-1 px),
+  curving with the lock. A profile face about 6 px of a 20 px head reads as a helmet: widen the face, pull the back in.
+- [reset r3 critic, crate] A box must agree with itself: both posts end at the lid's front edge, the lid has a lit front
+  lip, all four irons sit on the same face, the lit post is on the light's side (top left). Iron within .05 of the wood
+  vanishes in grey and at night: two value steps (iron light as the body). A filled rectangle needs a chipped corner.

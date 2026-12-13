@@ -14,8 +14,8 @@ oUTQ
 oTTQ
 oTRQ
 oRTo
-oTRo
 oUUo
+oQRo
 o32o
 o32o
 o32o
@@ -30,8 +30,8 @@ oUTQ..
 oTTQ..
 oTRQ..
 oRTo..
-.oTRo.
 .oUUo.
+.oQRo.
 .o332o
 ..o32o
 ..o32o
@@ -47,8 +47,8 @@ oUTQ..
 oTTQ..
 oTRQ..
 oRTo..
-.oTRo.
 .oUUo.
+.oQRo.
 .o332o
 ..o32o
 ..o32o
@@ -95,8 +95,8 @@ QRQo
 QRQo
 QRQo
 oQRo
-oRQo
-oTRo
+oTTo
+oQQo
 o21o
 o21o
 o21o
@@ -111,8 +111,8 @@ o21o
 ..QRQo
 ..QRQo
 ..oQRo
-.oRQo.
-.oTRo.
+.oTTo.
+.oQQo.
 o221o.
 o21o..
 o21o..
@@ -128,8 +128,8 @@ o11o..
 ..QRQo
 ..QRQo
 ..oQRo
-.oRQo.
-.oTRo.
+.oTTo.
+.oQQo.
 o221o.
 o21o..
 o21o..
@@ -190,21 +190,21 @@ LEGS_S_IDLE = """
 # walk S, today's 8 frames (sheet columns 1-8): contact, down, passing, up, then the other leg.
 # a foot stepping toward the camera lands a row lower (y62) and a boot taller; a foot pushing off lifts and shortens.
 LEGS_S = [
-    # 1 contact: L' forward (sole y62), R' back on its toe (sole y60)
+    # 1 contact: L' forward (sole y62), R' back, its boot tucked up behind (sole y58)
     """
 .oNMMMMHHHHHGo.
-.oNMMMMoHHHHGo.
+.oNMMMMoMHHHGo.
 ..oNMMMoMHHHo..
 ..oNMMMoMHHGo..
 ..oNMMHoMHHGo..
-..oNNMHoMHHGo..
-..oNMMHoMHGGo..
-..oNMMHoGHGGo..
-..oMMHHoXYXWo..
-..oZYYXoXYXWo..
-..oZYYXoYXXWo..
-.oYZYYXoXXXWo..
-.oZYYYXoooooo..
+..oNNMHoMHGGo..
+..oNMMHoXYXWo..
+..oNMMHoXYXWo..
+..oMMHHoYXXWo..
+..oZYYXoXXWWo..
+..oZYYXoooooo..
+.oYZYYXo.......
+.oZYYYXo.......
 .oZZYYXo.......
 .ooooooo.......
 """,
@@ -259,21 +259,21 @@ LEGS_S = [
 .oZZYYXooooooo.
 .ooooooo.......
 """,
-    # 5 contact: R' forward (sole y62), L' back on its toe (sole y60)
+    # 5 contact: R' forward (sole y62), L' back, its boot tucked up behind (sole y58)
     """
 .oNMMMMHHHHHGo.
-.oNMMMMoHHHHGo.
+.oNMMMMoMHHHGo.
 ..oNMMMoMHHHo..
 ..oNMMMoMHHGo..
 ..oNMMHoMHHGo..
-..oNMMHoMHGGo..
-..oNMHHoMHHGo..
-..oMMHHoMHGGo..
-..oZYXXoMHGGo..
-..oZYYXoXYXWo..
-..oYYXXoXYXWo..
-..oZYXXoXYXXWo.
-..ooooooXYXXWo.
+..oNMHHoMHGGo..
+..oZYXXoMHHGo..
+..oZYYXoMHGGo..
+..oYYXXoMHGGo..
+..oZYXXoXYXWo..
+..ooooooXYXWo..
+.......oXYXXWo.
+.......oYYXXWo.
 .......oYYXXWo.
 .......ooooooo.
 """,
@@ -345,8 +345,8 @@ QUTTQ
 QUTRQ
 QTTRQ
 QRTRQ
-QTRRQ
-oUUTo
+QUUTQ
+oQRRo
 .o32o
 .o32o
 .o32o
@@ -400,8 +400,8 @@ o21o.....
 ......QUUTQ.
 ......QUTRQ.
 .....QUTRQ..
-....QTRRQ...
-....oUUTo...
+....QUUTQ...
+....oQRRo...
 ...o32o.....
 ..o32o......
 .o32o.......
@@ -599,8 +599,8 @@ QUTRQ
 QUTRQ
 QTTRQ
 QRTRQ
-QTRRQ
-oUTRo
+QUUTQ
+oQRRo
 o32o.
 o32o.
 o32o.

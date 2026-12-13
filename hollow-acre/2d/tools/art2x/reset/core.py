@@ -56,7 +56,7 @@ def garment(deep, shadow, base, light):
 
 
 T = lambda f, n, i: ramp(f, n)[i]
-TOP_F = garment(T('cloth', 'teal', 3), T('cloth', 'teal', 4), mix(T('cloth', 'teal', 4), T('cloth', 'teal', 5), 0.45),
+TOP_F = garment(T('cloth', 'teal', 1), T('cloth', 'teal', 4), mix(T('cloth', 'teal', 4), T('cloth', 'teal', 5), 0.45),
                 mix(T('cloth', 'teal', 4), T('cloth', 'teal', 5), 0.75))          # teal lifted: base value .59
 BOT_F = garment(T('cloth', 'brown', 1), T('cloth', 'brown', 2), T('cloth', 'brown', 3), T('cloth', 'brown', 4))   # .33
 BOOT_F = garment(T('cloth', 'black', 1), T('cloth', 'black', 1), T('cloth', 'black', 2), T('cloth', 'black', 3))  # .22

@@ -23,84 +23,81 @@ PAL = {
     # the frame, a step darker: dark wood deep, shadow, base, and its lit caps
     'f': R('wood', 'dark')[2], 'g': R('wood', 'dark')[3], 'h': R('wood', 'dark')[4], 'q': R('wood', 'dark')[1],
     # iron: deep edge, shadow, base, one glint
-    'i': R('metal', 'iron')[1], 'j': R('metal', 'iron')[2], 'k': R('metal', 'iron')[3], 'l': R('metal', 'iron')[5],
+    'i': R('metal', 'iron')[1], 'j': R('metal', 'iron')[2], 'k': R('metal', 'iron')[3], 'm': R('metal', 'iron')[4], 'l': R('metal', 'iron')[5],
     # the ground shadow (a separate layer, 60 %)
     's': '#322125',
 }
 
-# round 3 (critic, 5.5 against 8: banding; the iron only at two corners; a 3-4 px lid; at night only the iron showed):
-# a lit top plane 7 px deep (three boards seen from above, the lightest values, so it reads at night), four planks of
-# unequal heights (6, 2, 5, 3), grain that wanders a row and stops at the knot and at the post, iron at all four corners
-# in four different shapes (one glint), the posts proud and lit full height, the one flaw.
+# round 4 (critic, 6 against 8: the box disagreed with itself, the iron vanished in grey, a plain rectangle): the lid
+# spans the full width with a lit front lip and a chipped back corner; both posts start under it, the left one lit (the
+# light is top-left), the right one in shade; all four irons on the front corners, lifted two value steps over the wood
+# (iron light as the body); a deep recess (underside and seam) between the unequal planks.
 BODY = (2, 0, """
+.ooooooooooooooooooooooooooooo....
+.oeeeeeeeeeeeeeeeeeeeeddddddddo...
+.oeedddddddcccddddddddddddddccco..
+.occcccbcccccccccccccccccccccbbbo.
+.oeeeeeeeeeeedddddddddddddddcccco.
+.oddddddcddddddddddddddddddccccco.
+.occccccccccbccccccccccccccbbbbbo.
+.oeeeeeeeedddddddddddddddddccccco.
+.oeeeeeeeeeeeeeeeeeeeeeeeeedddddo.
+.occcccccccccccccccccccccccbbbbbo.
 .oooooooooooooooooooooooooooooooo.
-.oeedoeeeeeeeeeeeeeeedddddddoddco.
-.occboeeddddddcccdddddddddccocbbo.
-.occboccccbcccccccccccccccbbocbbo.
-.occboeeeeeeeeedddddddddddccocbbo.
-.occboddddddcdddddddddddccccocbbo.
-.occbocccccccccbcccccccccbbbocbbo.
-.occboeeeeeeeddddddddddddcccocbbo.
-.occbocccccccccccccccccccbbbocbbo.
-.occboooooooooooooooooooooooocbbo.
-.occbobbbbbbbbbbbbbbbaaaaaaabcbbo.
-.occbodddddddddddddddcccccbbbcbbo.
-.occbocccccccccccccccccccccbbcbbo.
-.occbocccbbbbbbbbbaoacccccbbbcbbo.
-.occboccccccccccccdddcccccbbbcbbo.
-.occboccccccccccccccccccccbbbcbbo.
-.occbobbbbbbbbbbbbbbbbbbbbaabcbbo.
-.occboooooooooooooooooooooooocbbo.
-.occbodddddddddddddddddccccbbcbbo.
-.occbobbbbbbbbbbbbbbbbbbbbaabcbbo.
-.occboooooooooooooooooooooooocbbo.
-.occboddddddcccccccccccccccbbcbbo.
-.occbocccccccccccccccccccccbbcbbo.
-.occboccccccccbbbbbcccccccbbbcbbo.
-.occbocccccccccccccbbbbbcccbbcbbo.
-.occbobbbbbbbbbbbbbbbbbbbbaabcbbo.
-.occboooooooooooooooooooooooocbbo.
-.occbodddddddddddddddddddccbbcbbo.
-.occbocccccccccccccccccccbbbbcbbo.
-.obbaobbbbbbbbbbbbbbbbbbbbbbabbao.
+.occbaaaaaaaaaaaaaaaaaaaaaaaabaao.
+.oddcbdddddddddddddddcccccbbbbaao.
+.oddcbcccccccccccccccccccccbbbaao.
+.oddcbcccbbbbbbbbbaoacccccbbbbaao.
+.oddcbccccccccccccdddcccccbbbbaao.
+.oddcbaaaaaaaaaaaaaaaaaaaaaabbaao.
+.oddcoooooooooooooooooooooooobaao.
+.oddcbdddddddddddddddddccccbbbaao.
+.oddcbaaaaaaaaaaaaaaaaaaaaaabbaao.
+.oddcoooooooooooooooooooooooobaao.
+.oddcbddddddcccccccccccccccbbbaao.
+.oddcbcccccccccccccccccccccbbbaao.
+.oddcbccccccccbbbbbcccccccbbbbaao.
+.oddcbcccccccccccccbbbbbcccbbbaao.
+.oddcbaaaaaaaaaaaaaaaaaaaaaabbaao.
+.oddcoooooooooooooooooooooooobaao.
+.oddcbdddddddddddddddddddccbbbaao.
+.oddcbcccccccccccccccccccbbbbbaao.
+.occbabbbbbbbbbbbbbbbbbbbbbbaaaao.
 .oooooooooooooooooooooooooooooooo.
 """)
-# top-left: an L-strap over the left post and along the lid's front edge, the one glint
-BRACKET_TL = (3, 8, """
-iiiiiiio
-ikklkkki
-ijjjjjji
-ikkio...
-ikjio...
-iikio...
-oiio....
+# front top-left: an L-strap along the top of the front and down the lit post, the one glint
+BRACKET_TL = (3, 11, """
+immmlmmi
+ikkkkkki
+imki....
+imji....
+iiii....
 """)
-# top-right: a small plate on the right post's cap, one rivet
-BRACKET_TR = (30, 1, """
-.iiii
-ikiki
-ijjji
-.iii.
+# front top-right: a plate over the shaded post's top, one rivet
+BRACKET_TR = (29, 11, """
+immmmi
+imkiji
+ikjjji
+.iiiii
 """)
-# bottom-left: a band round the left post's foot, its rivet high
-BRACKET_BL = (3, 24, """
-iiiio
-ikjio
-iijio
-ikjio
-ikjio
-iiiio
+# front bottom-left: a band round the lit post's foot, its rivet high
+BRACKET_BL = (3, 25, """
+iiiii
+imiki
+immki
+imkji
+ikkji
+iiiii
 """)
-# bottom-right: an L-strap up the right post and along the foot, in shade, its rivet low
-BRACKET_BR = (28, 23, """
-...ikki
-...ikji
-...ikji
+# front bottom-right: an L-strap up the shaded post and along the foot, its rivet low
+BRACKET_BR = (28, 24, """
+...immi
+...imki
+...imji
 ...iiki
-oiiikji
-ikkkkji
-ikjjjji
-oiiiiio
+iiiimki
+immmmki
+iiiiiii
 """)
 # the focal flaw on the third plank: broken in, dark inside, the lower lip lit, a pale splinter at the top edge
 HOLE = (19, 21, """
