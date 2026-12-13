@@ -292,7 +292,9 @@ function wdMaps(w,L,v2){if(v2)return wdMaps2(w,L);const e=L.e,pos=L.kind,cs=[];c
 // both of its key sets (wdKeys2). The eyes keep today's ramp (the irises are drawn in it); old art's fixed colours don't apply. A shade
 // shift (a pattern) moves the fills and leaves the outline
 const wdShift2=(R,d)=>R.map((c,i)=>i?R[Math.max(1,Math.min(5,i-d))]:c);
-function wdMaps2(w,L){const e=L.e,pos=L.kind;const accK=WD_ACC.includes(pos)?pos:pos==='hair'?'headacc':pos==='hat'?'hat2':'neck';
+// (a beard's acc base is its tie: v2 maps it to the head piece's colour as a hair layer's, the slot the wardrobe offers for it (wdArt's key);
+// today's 1x path, wdMaps, keeps 'neck' so the 1x braided beard keeps its colours)
+function wdMaps2(w,L){const e=L.e,pos=L.kind;const accK=WD_ACC.includes(pos)?pos:pos==='hair'||pos==='beard'?'headacc':pos==='hat'?'hat2':'neck';
   const base=pos==='base'||pos==='under'&&e&&e.cat==='base';
   const hairK=pos==='beard'?'beard':base?'brow':'hair';
   const glove=wdGet(w,'hand'),gl=glove&&glove.flags.includes('recolourHand'),cuff=wdGet(w,'wrist'),cu=cuff&&cuff.flags.includes('recolourWrist');

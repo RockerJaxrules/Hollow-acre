@@ -1,0 +1,36 @@
+Judge brief, PLAYER SHEET v2 (style 2: chibi-leaning, run-down horror mood), P1f hair BATCH 4, ROUND 3 (the last): three wardrobe
+hairstyles (behind ?hd=1 only): quiff, cornrows, side shave. Each must read as that style at the game's 1x, be its own silhouette,
+beat what the game draws for it today (its legacy style's v2 sheet), and match the 31 locked v2 hairstyles' finish (STANDARD.md 7,
+LESSONS P1f rows). Score each out of 10, say which of round 2 and round 3 is better for each, and give the one fix that matters most.
+
+What round 2's critic asked for, and what changed:
+- Quiff (r2 4.5: "a narrow tall knob over the middle of the forehead reads as a top bun"): the base now as wide as the brow, the mass
+  swept up from the wearer's right temple to a crest over the left brow that rolls over to that side (a notch under the roll's end),
+  its lip a px past the hairline there; side on a tall wall rounding over at the top, highest toward the front; from behind the top
+  rises toward the crest's side, the back tapered to the nape.
+- Cornrows (r2 5.5: the part lines across the top front on and along the side facing E; the braid end behind the left ear in every
+  facing): front on seven rows from an arched hairline over the top to the outline; side on four rows from the hairline back over the
+  head and down behind the ear, the scalp between them, in both W and E; the braided end behind the wearer's LEFT ear in every facing
+  (front on past the jaw on the screen's right, facing W over the neck, facing E past the back of the neck, from behind on the screen's
+  left).
+- Side shave (r2 5: the shaved side read as a rash facing E and a wound from behind): the coordinator's ruling, STANDARD 7: the shaved
+  side is short dark hair, the locked buzz cut's own treatment (its darker steps, uneven strokes, a few lighter flecks), no scalp, no
+  pink or maroon, in every facing.
+
+Sheets: b4r3_1x.png (the three, idle S W N E, both bodies, at the game's 1x shown at 2x) first; r2_vs_r3.png and r2_vs_r3_1x.png (round
+2 above round 3 for each); oldnew_<style>.png (the legacy style the game draws today above, the new one below); b4r3_idle_3x.png and
+b4r3_axe_3x.png (1.5x the art); hair_<style>.png (per style: S W N E rows, idle, walk, run, the axe's wind-up and hit, sit, both
+bodies, the five dyes); tools_<style>.png (every held pose of every tool, as the game stacks them); dyes.png; night.png (day, then
+moonlight only); silhouettes.png and .txt (each against every hairstyle at 1x); check.txt.
+
+The artist's own cold read (b4r3_1x.png, each facing at 1x: what a stranger would think it is):
+- quiff S: hair brushed up into a tall wave from a full hairline, rolling over to the wearer's left: a quiff (risk: an Elvis pompadour).
+  W and E: a tall rounded wall over the forehead, highest at the front, short at the back: a quiff. N: short hair, the top rising toward
+  the wearer's left, tapered to the nape: the back of a short cut with height on top.
+- cornrows S: rows running straight back from an arched hairline over the top, dark parting lines between them, a small braid past the
+  jaw on the screen's right: cornrows. W: rows running back along the side over the ear, the braided end hanging behind the ear: cornrows.
+  N: rows with the scalp between them, the braid hanging on the screen's left: cornrows. E: the rows along the side, the braid's end
+  past the back of the neck: cornrows (the braid is small there, on the far side).
+- side shave S: a long top swept from a deep part over to the wearer's left, falling to the jaw on that side, the right temple short and
+  dark: a side-swept cut with one short side (risk: a plain swoop front on). W: the long side over the ear to the jaw. N: long on the
+  wearer's left, the right half short dark clipped hair: a side shave. E: the swept top over a short dark clipped side: a side shave.

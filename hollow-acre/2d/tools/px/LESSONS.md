@@ -3,6 +3,11 @@
 Each line is something an attempt taught. Newest and repeated mistakes go to the top of their section.
 
 ## From the owner (strongest)
+- [OWNER, Dec 13, verbatim] "using sun haven for reference for evrything". Understood (the coordinator's relay): every piece is now drawn
+  beside real Sun Haven pictures of the same kind (studied and measured only, never traced or copied, never committed), and every critic
+  folder holds sh_ref.png, 3-4 Sun Haven world sprites of a similar kind at the same 1x scale, with the brief asking "does it belong beside
+  these?". For hair at sprite scale that means: big locks tapering to points, a shine band breaking across the locks, coloured dark
+  outlines, few clean clusters, no even stroke texture.
 - [TOP RULE, Dec 6, the coordinator after three batches failed on reads no check caught] Before sending ANY batch, do your own
   cold read. Open every look sheet at 1x and 3x and, for each facing and key frame, write one line into brief.txt: what a
   stranger would think this is. If any line is not the intended action (peeing, waving, a sash, a shield, a stake, a topknot,
@@ -173,6 +178,23 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the drawn buildings win on. Organic, soft forms (trees, bushes, rocks) are where the 3D method clearly wins.
 
 ## People (48x64) [owner: "look very bad so far"]
+- [P1f hair b4 r3 critic + confirm, a buzzed side] A clipped side needs an OUTLINE STEP-IN (inside the skull's outline, the long side's edge
+  standing 2+ px proud of it), not value alone: a darker patch that keeps the long hair's volume reads as shade, and a 1-2 px dark sliver at the
+  temple as an ordinary part. A buzzed band also needs a CRISP hairline and a light step where the long hair overlaps it (a lit rim on the
+  long hair's edge, a 1 px shadow on the band): value alone reads as hair combed flat, and uneven strokes at the hairline as loose wisps.
+- [P1f hair b4 r3 critic, texture] Even stroke texture over a whole mass reads as a pattern, not volume: a few hand-placed clumps lit as one
+  volume (the general gap the critic named across the batch; for the end sweep).
+- [P1f hair b4 r3 critic, a quiff side on] A front that rises straight from the brow reads as a cone (Elvis): the crest's top rows come
+  forward past the brow line. Where a tool zone (KEEP_W4) blocks it, measure the tool's real reach with the tool check and give the style
+  its own zone; and turn a forward lip back with the head's pitch (`hang`), or the reach's lean carries it out of the frame.
+- [P1f hair b4 r3 critic, cornrows] Side on, lit scalp gaps as wide as the rows read as a hairnet on a bald head: rows wide, the lines between
+  them 1 px in the skin's own shadow step (drawn in the skin's material, so the game recolours them with the look's skin). From behind equal
+  tubes with equal light tile as ribs: the rows on the shaded side a step down.
+- [P1f hair b4 r3, an IoU against a box] Against a close cut whose back is a box (the crop's square corners), a dome nearly inside it scores
+  high however it is shaped: taper the lower corners (the hair rounding up behind the ears to a narrow nape) and give the top its own lift
+  (within 4 px of the skull where the raised tools pass); measure every pair after each change, as a fix for one pair moves the next.
+- [P1f hair b4 r3, gate] Many builds are served on this machine: a server that fails to bind its port leaves the test talking to someone
+  else's build (the tie test "failed" against an old build). Check the server's log and grep the served page for the change first.
 - [P1f hair b4 r2 critic, a quiff] A narrow tall knob over the middle of the forehead reads as a top bun front on (worst on black): a quiff's
   base is as wide as the brow, swept up and forward to one side, overhanging the forehead.
 - [P1f hair b4 r2 critic, a feature on one side] [repeated: STANDARD 7] A braid end hanging behind one ear must show on its side in every
@@ -574,7 +596,7 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1f hair, measuring drift] Check the layer as the game composes it (the bald frame and the layer over it) against the frame drawn with the hair on; a stroke texture on the screen's columns instead of the head's drifts the moment the head moves sideways.
 - [P1f hair b1 r2, distinctness] Close cuts all hugging the skull read as one silhouette in every facing, from behind most of all. Separate them by silhouette, measured: the 1x hair silhouettes' IoU per facing (0.85 at most). A buzz inside the skull's own outline and two steps darker; a crop with a short textured fringe and a high skin fade; a slick with a ducktail; a side part with a 3 px lift that shows front and back; a pixie with a tapered nape; shaggy with collar flicks; each its own back.
 - [P1f hair b1 r2, the Stardew gap] Many thin locks with a stroke field each read as noise on one shell. Draw two to five big hand-placed clumps, shaded over the head's one volume (a clump's own rounding at half weight, or they read as stripes), a dark crease only toward each clump's end (cut to the crown they read as a melon's ribs), and ONE crisp crescent shine on the top step with the hair's own light capped a step under it (lit to the top step everywhere, the crown was a soft patch).
-- [P1f hair b1 r2, fades and shaved hair] A value step where the top meets the clipped back is a ring round the head: fade it two steps darker over 8-12 rows in a dither, the top's ragged ends lying over it, then dither into the skin. Shaved skin is the skin with sparse dark 2 px specks (a third of the area was dirt); a crest in the same value as its stubble reads as a pompadour.
+- [P1f hair b1 r2, fades and shaved hair] A value step where the top meets the clipped back is a ring round the head: fade it two steps darker over 8-12 rows in a dither, the top's ragged ends lying over it, then dither into the skin. [CORRECTED by the coordinator's ruling, b4 r2: shaved hair is SHORT DARK HAIR, the buzz's treatment, never skin with specks (it read as a rash and a wound).] A crest in the same value as its stubble reads as a pompadour.
 - [P1f hair b1 r2, a tipped head] Measure a style's shell in the head's own rows: in the screen's rows the tipped brow takes the crown's thickness and juts like a cap's brim. A fringe lying on the forehead tips with the head; let only its tips hang a little (gravity at full strength stood the whole fringe off the face).
 - [P1f hair b1 r2, tools and crown features] Judge the tool and hair as the game stacks them (the tool's front part over the hair facing S, W, E). A tool may cross a crown feature (the part behind showing on two opposite sides of the part in front), never kiss it (resting on its tip, running along its edge): a mohawk's crest is narrow seen front and back so an overhead tool shows either side, its scalp strip wide enough that the haft crosses it; spiky's tufts from behind clear the overhead tools but one tall narrow tuft they cross.
 - [P1f hair b1 r3, one length in every view] A fade that shows only from behind is a different cut front on: carry it round the temples and sides too, so the crop narrows there in every facing. Three close cuts that differ only from behind still merge into one dome front on: measure them front on with a tighter limit (IoU 0.75) and give each its own front (the swept cut's lifted quiff to one side, the side part's 4-5 px lift on the other, a line of skin for the part).

@@ -900,7 +900,8 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
   darker in every facing. The hair's own light stops at the light step: the highlight step is the shine's alone, one crisp
   crescent band (`arc`, or `ray` along the comb lines for the slick), a px in from each clump's edges. Clipped sides are
   short dark strokes; a fade (`fade`) goes two steps darker down the back, dithered (no ring), then into the skin in an
-  ordered dither; shaved skin is the skin with dark specks (`specks`). The shell's thickness is measured in the head's own
+  ordered dither; shaved hair is SHORT DARK HAIR, the buzz's treatment (the coordinator's ruling, b4 r2; the old "skin with dark specks",
+  `specks`, read as a rash and a wound). The shell's thickness is measured in the head's own
   rows (`HC.shell`), so a tipped head's brow keeps its thin layer, and a fringe's free tips can hang (`hang`). Side on,
   the hair keeps 2 px off the axe's and pick's lead path past the brow (`KEEP_W`).
 - **Batch 2 and on** (the medium and long cuts). Two to five BIG clumps (`bigput`: a crease 2 px wide along most of each
@@ -1214,20 +1215,51 @@ hair2v.py's own machinery unchanged.
   `state [32,true,true] ERR []`, test_pl2, test_ramp2, test_hats2, test_tile2, test_outfit2, test_hud2 ALL PASS, hd_index 0 errors;
   test_hd (3: the 2x hybrid "never built" twice, "detail finer than a game pixel") and test_face2x (3: brows and lipstick, the fringe dye,
   the fear face) fail the same with HEAD's own index.json, without these sheets: not this install's. Owner sheet: judge/hair_b4_owner.
-- **Round 3 to do** (the critic's points): the quiff first (front on its narrow knob reads as a top bun: widen its base to the brow,
-  sweep it up and forward to one side, overhanging the forehead; then re-run the silhouettes, the faux hawk pair 0.90 side on must
-  clear); cornrows (the part lines across the top front on and along the side facing E, and the braid end behind the left ear in every
-  facing, N and E too); side shave (the shaved side as the buzz: dark short hair, flecks, no scalp, no pink or maroon, in every facing).
-- **Batch 5, round 1** (judge/pl2_p1f_hair_b5, checks only, not yet sent): waist, side tail, low tail and plait pass every check; lank
-  (hoe N5 kiss and strike N5 sliver: its back strings shortened to y 83-87, re-run), locs (hair-fit 13-17 px at reach S1-S4 and idle S3:
-  the face-side locs still near the eyes' rows; axe and pick S1 kisses at x 60-62, y 69-73 front on: keep the left locs' inner edge 63+;
-  pick N6 sliver) and gibson (pick N3 kiss 3 px: the knot from behind at GB_KNOT_N) still fail. Own cold read: waist's side view a dark
-  slab; gibson reads as a roll with a top knot.
-- **Beards 2**: drafts only (mutton's chops with a moustache and a bare chin; walrus a bushy brush over the lip, the mouth kept clear;
-  horseshoe; long to the chest; braided, an 8+ px plait under the chin with the acc tie; scruffy, ragged patches over a stubble shade).
-  Run `python3 hair2v.py beard_mutton,beard_walrus,beard_horseshoe,beard_long,beard_braided,beard_scruffy judge DIR` (HAIR_OUT staged).
-- **Gate build:** a build folder like the scratchpad's `build_c1` (g2d -> src, spr -> the repo's spr, base2.html, lintcomments.py, px/,
-  t339/t341/t352/t360 copied), HEAD's build_release.py as build.py, served over http.
+- **Round 3, the last** (judge/pl2_p1f_hair_b4r3; blind critic: quiff 6, cornrows 6, side shave 5, round 3 beating round 2 for all three).
+  The quiff widened to the brow and swept up and over to the wearer's left (front on a notch under the roll's end; side on a tall wall;
+  from behind the top rising toward that side, the back tapered to a narrow nape: quiff-faux hawk 0.90 to 0.84); cornrows: front on seven
+  rows from an arched hairline over the top, side on four rows (`CR_W`) in W and E, the braid end behind the LEFT ear in all four facings
+  (`CR_BRAID`); side shave: the shaved side as the buzz's short dark hair (`flecks`: a few lighter 2 px runs). **All three LOCKED and
+  INSTALLED** (the coordinator's rulings) with the lock polish: the quiff side on comes forward a third down the wall (`QF_LIP`, turned
+  back with the head's pitch by `hang` g 4 so the reach's lean keeps it in the frame; its own keep zone `QF_KEEP`, x 37 from row 26,
+  measured clear by the tool check), its top at y 22.4 and the crest's front corner rounded back so the hats' cut (CUT_REACH 14 px) still
+  reaches it (at y 20-21 it showed over 12 hats); cornrows side on 1 px scalp lines in the skin's own shadow step (a part in `s2_skin`, so
+  the game gives them the look's skin), from behind the screen-right rows a step down; side shave (confirm 5.5, beats round 3): the part
+  3 px in, a band of buzzed hair inside the skull's outline from it down the temple to the ear (`SS_HOLE_S`), FLAT in the buzz's two
+  dark steps inside a crisp hairline, a 1 px shadow under the long hair and a lit rim on its edge; from behind and facing E the clipped
+  half inside the skull's outline, the long side's edge 2-3 px proud of it; the flecks a third as many. Checks: 51 PASS, 0 FAIL
+  (locked/hair_b4/check_lock_r3.txt); silhouettes at most 0.849 (quiff-faux hawk m W); under all 29 hats no hair shows past a hat's cut
+  and the coverings hide it all (780 checks, 0 faults; the hats judge's own rule: hair-under for the cut hats, cover-all for the
+  coverings, nothing for the earmuffs); in the game with ?hd=1 each draws its own sheet in every group (not the short cut's, the crop's
+  or the swoop's). Owner sheet: judge/hair_b4_owner (all eight). KNOWN LEFTOVERS (for the one full sweep at the end, the coordinator):
+  the side shave's lifted top reads as a knob at 1x and its finish is below the legacy swoop's; the quiff from behind shows little of
+  the crest; the quiff-pompadour pair side on 0.789 (0.786 at round 3); the general gap (even stroke texture over a whole mass instead of
+  a few hand-placed clumps lit as one volume).
+- **The braided beard's tie** (engine, ?hd=1 only): wardrobe378 `wdMaps2` maps a BEARD layer's acc base to `headacc` as a hair layer's (the
+  slot the wardrobe offers it as); today's `wdMaps` keeps 'neck', so the 1x braided beard keeps its colours. Test: test_beardtie2.js
+  (PASS on this build; against a build without the change it fails, which is how it was first seen).
+- **Batch 5, round 1** (judge/pl2_p1f_hair_b5, local): every per-style check green after these fixes: lank's back strings shortened
+  to y 83-87 (the previous artist's); locs off the eyes (one face-side loc on the wearer's right, outside the eye: the inner one sat on the
+  brow and the eye when the reach and the hurt tip the face 3 px, hair-fit 17 px; the wearer's left ones' inner edge at x 63+ under the
+  chin, clear of the axe's and pick's lift) and from behind the loc right of the middle shorter (to y 66: the pick's haft shows whole
+  through the gap at N6; to y 78 the hoe's blade at N4 met its end); gibson's roll side from behind rounded and lower (its point read as a
+  horn and the pick's head at N3 kissed it); waist side on a heavy straight sheet to the hips with a blunt level hem, lit in lengthwise
+  clumps (`long_side(sheet=)`; the long cut's thin dark strip read as a slab), its inner edge 3 px off the back over y 72-84 (the club held
+  behind at the strike's wind-up came 1 px short of it). Side tail, low tail and plait: r1 drafts, every check green. The owner's rule (Dec
+  13): Sun Haven for reference for everything, so the folder holds sh_ref.png (Lucia, Lynn, Miyeon, Iris at their native 1x, the upscaled
+  sprites' block centres, shown at 2x; never committed) and the brief asks "does it belong beside these?". Own cold read still open: gibson
+  may read as a roll with a top knot; the low tail front on reads as a short cut (the tail hangs behind).
+- **Beards 2**: drafts only, not yet checked or judged (mutton's chops with a moustache and a bare chin; walrus a bushy brush over the
+  lip, the mouth kept clear; horseshoe; long to the chest; braided, an 8+ px plait under the chin with the acc tie, now mapped to the head
+  piece colour under ?hd=1; scruffy, ragged patches over a stubble shade). Run `python3 hair2v.py beard_mutton,beard_walrus,beard_horseshoe,
+  beard_long,beard_braided,beard_scruffy judge DIR` with HAIR_OUT staged, then `HAIR_TAG=beards2 HAIR_BASE=short python3 hair2v.py
+  <those> batch DIR`; sh_ref.png from Sun Haven's bearded sprites (Shang:17, and others at their own block size).
+- **Gate build:** a scratchpad folder: g2d -> the repo's src; spr/ a folder of links to each of the repo's spr folders but `out`, and spr/out
+  holding a link to cat.png and a sprites.json with the cat's entry (the repo has no spr/out/sprites.json; the entry is the one index.html
+  carries); px/out -> spr/portraits; vendor, sw.js (or smoke logs a 404) and the icons/manifest linked; base2.html, lintcomments.py and build_release.py (as build.py)
+  copied from tools/; t339/farm339_r7.js, t341/transit341_r10.js, t352/world352_r2.js, t360/story337_x1.js and t360/ui337_x1.js copies of
+  src/farm339.js, transit341.js, world352.js, story337.js and ui337.js. `python3 build.py`, served with http.server on a FREE port (many
+  servers run on this machine: 8799 was someone else's build; check the server's log, and grep the served page for your change).
 
 ### 10.7 Checks and judge sheets
 

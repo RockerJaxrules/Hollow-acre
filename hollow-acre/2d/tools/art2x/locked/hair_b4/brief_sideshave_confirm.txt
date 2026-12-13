@@ -1,0 +1,21 @@
+Confirm brief, PLAYER SHEET v2 (style 2: chibi-leaning, run-down horror mood), P1f hair: the SIDE SHAVE, round 3 plus its lock polish
+(behind ?hd=1 only). Round 3 scored 5: front on it read as the legacy swoop ("a glossy side-swept bob"), the clipped right temple a 1-2 px
+dark sliver that read as an ordinary part; from behind the clipped right half kept the long hair's volume and read as shade; the flecks
+mottled in the silver dye. Say whether the polish now reads as a side shave front on (one side clipped short, the long hair swept over to
+the other), whether it beats round 3, and give a score out of 10.
+
+The polish (the critic's first fix and the coordinator's N fix):
+- front on: the part 3 px toward the middle; under it a band of buzzed hair 3-4 px wide inside the skull's outline from the part down the
+  temple to the ear (the locked buzz cut's short dark hair, uneven strokes), the long hair's edge lying over it;
+- from behind and facing E: the clipped half inside the skull's outline, the long side's edge rounded and standing 2-3 px proud of it, so
+  the outline steps in where the clipped hair starts;
+- the flecks thinner (a third as many), so the silver dye does not mottle.
+
+Sheets: sideshave_1x.png (the legacy swoop above, the side shave below: idle S W N E, both bodies, at the game's 1x shown at 2x) first;
+front_old_new.png (front on, idle S male and female and the axe wind-up S: the legacy swoop, round 3, round 3 + polish); silhouettes.png
+and .txt (against every hairstyle at 1x; worst 0.84, sideshave-curly m W); check.txt (every per-style check).
+
+The artist's own cold read at 1x: S, one side of the head buzzed short and dark from a deep part down to the ear, the long hair swept over
+to the other side and falling to the jaw: a side shave (risk: the buzzed side could read as dark hair combed flat). W: the long side over
+the ear. N: long on the wearer's left, the right half clipped close to the skull under the long side's edge. E: the swept top over a short
+dark clipped side.
