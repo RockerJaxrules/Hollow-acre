@@ -273,8 +273,23 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   Nothing outward-facing or irreversible happens beyond the usual branch commits. Decisions the rules reserve for the
   owner wait in the morning list below.
 - MORNING LIST (decisions and things to look at):
-  1. The P4 Source of Truth slice plan (world/SOT_PLAN.md and judge/p4_sot_owner), if ready: approve or change the
-     slice before any world art is drawn.
+  1. The P4 Source of Truth slice plan is READY (2d/tools/art2x/world/SOT_PLAN.md; pictures in
+     judge/p4_sot_owner/, README first).
+     - The slice is two screens:
+       - A, the farmhouse yard: the house front, yard, shipping crate, well, woodpile, notice board, a big tree, bushes,
+         and the starter plot with turnips and pumpkins at every stage;
+       - B, Main Street at Coyle's: the store and post office fronts, street, lamps, props, and Caitlyn.
+     - 43 pieces in all. Today, 30 of 41 slice sprites fail Sun Haven's measures.
+     - Estimate: about 61-89 critic rounds.
+     - Map v3 is approved but not yet in the game. The plan builds the slice in today's world behind ?hd=1.
+     Questions, with the planner's picks:
+     a) approve the slice;
+     b) build it now in today's world (yes);
+     c) cobbled Main Street, as v3 says;
+     d) a small pond in screen A, so water is in the slice;
+     e) a taller, two-storey Coyle's store (the Coyles live above it, as v3 says);
+     f) the big tree a russet oak;
+     g) optional: download Sun Haven's terrain sheets in your own browser and send them, for real ground numbers.
   2. PORTRAITS NEED YOUR CALL (the trigger was hit overnight). The bar is the hidden Sun Haven piece's score in the same
      round. Hand-placed pixel drills, round by round:
      - Hair (Sun Haven 8.5): Caitlyn 4.5, 5, 5.5, 5.5, 6, 6; Everett 4.5, 5.5, 5.5, 6, 6, 6; Gideon 5, 5, 5, 5, 5.5, 5.5.
