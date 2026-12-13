@@ -6,7 +6,8 @@ chat portrait becomes a bust in the manner of Sun Haven's chat busts (reference 
 with the hands showing, adult proportions (children drawn as children), our own characters, colours and signature clothes. The adult
 rules are STANDARD.md §2 (Caitlyn and Everett: the likeness rule; Everett is a child and always modest).
 
-Status: SAMPLE ONLY (Caitlyn `mae`, Everett `pip`, Gideon `gideon`; neutral, happy, scared; day, night, wet). Not approved. Behind
+Status: SAMPLE ONLY (Caitlyn `mae`, Everett `pip`, Gideon `gideon`; neutral, happy, scared; day, night, wet). Not approved, NOT
+passing: round 3 scored 4.5 beside Sun Haven where the real Sun Haven control scored 8.5 (it must match), 6 against TODAY. Behind
 `?hd=1` only. Nobody else has a v2 portrait; the other 30 keep today's.
 
 ## 1. The cell and the screen
@@ -63,6 +64,10 @@ variants); the full set of 12 faces would be about 60-80 KB each, 2-3 MB for 33 
   by day (the reference busts use about 55, 30-83 measured); at night hair, skin and clothes at least 0.06 apart in grey where they touch.
 - `bust3d.py measure`: tones per material, colours, clusters, outline gaps, inner-line density and outline value, beside the same
   numbers for the reference busts (study only; nothing of theirs is copied or committed).
+- `bust3d.py parity`: the pass gates at the reference's MEDIANS (owner: a portrait passes only when the critic rates it the same as or
+  higher than the real Sun Haven bust scored in the same round, and it beats TODAY): inner lines ~57 per 1000 px, the figure's width
+  ~.83 of the bust height, the head-and-hair silhouette jaggedness ~1.32, the face at most 40 px wide at the eyes. `heads` writes the
+  flat head-and-hair silhouette check and the head proportions.
 - `test_port2.js`: flag off unchanged (today's portrait pixel for pixel, 128x128, no inline size); flag on: the v2 cell pixel for pixel,
   whole device px per art px, faces falling back, the night row, portlive kept off, an id without v2 keeps today's, small canvases;
   phone 390x844: 2 device px per art px, the bust inside the screen and never over the words or buttons, outside the box's scrolling and

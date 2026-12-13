@@ -18,7 +18,7 @@ def night(c, kind, st):
         if kind == 'cloth': k = k * (.74 if (.299 * v[0] + .587 * v[1] + .114 * v[2]) > .3 else 1.0)   # light cloth two steps under the
         # skin the lantern finds; dark leather keeps its value so it stays apart from a black beard
     if kind not in ('face',) and st > 0:
-        return tuple(int(round(x)) for x in np.clip(v * k * .9 + .025, 0, 1) * 255)   # a floor: no black blotches
+        return tuple(int(round(x)) for x in np.clip(v * k * .9 + (.05 if st <= 2 else .025), 0, 1) * 255)   # a floor: no black flecks
     return tuple(int(round(x)) for x in np.clip(v * k, 0, 1) * 255)
 
 
@@ -48,8 +48,8 @@ def wet_overlay(b, img, seed=7):
         if mt is None or mt.kind not in ('skin', 'hair'): continue
         if not (b.alpha[y + 1, x] and b.alpha[y + 2, x] and b.alpha[y + 1, x + 1]): continue
         base = img[y, x, :3].astype(float)                       # a bead: a highlight, its body, a dark rim under it
-        img[y, x, :3] = np.clip(base * .35 + np.array([236, 244, 250]) * .65, 0, 255)
-        img[y + 1, x, :3] = np.clip(base * .7 + np.array([170, 196, 214]) * .3, 0, 255)
+        img[y, x, :3] = np.clip(base * .55 + np.array([226, 236, 246]) * .45, 0, 255)
+        img[y + 1, x, :3] = np.clip(base * .78 + np.array([170, 196, 214]) * .22, 0, 255)
         img[y + 1, x + 1, :3] = np.clip(img[y + 1, x + 1, :3].astype(float) * .8 + 20, 0, 255)
         img[y + 2, x, :3] = np.clip(img[y + 2, x, :3].astype(float) * .72, 0, 255)
     return img

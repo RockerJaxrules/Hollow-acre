@@ -157,6 +157,17 @@ def measure(cid):
     out['line_density'] = round(line_density(img), 1)
     out['outline_L'] = round(outline_dark(img)[0], 3)
     out['locks_3d'] = len(b.fig.get('locks') or [])
+    # material pairs that touch with under .1 between them in grey (two value steps is about .12), day
+    L = L_of(img); tight = {}
+    names = [(i, mt.name) for i, mt in enumerate(b.mats) if mt is not None and (b.M == i).sum() >= 30]
+    for ii, (i, na) in enumerate(names):
+        for j, nb in names[ii + 1:]:
+            A = (b.M == i) & (b.S > 1); Bm = (b.M == j) & (b.S > 1)
+            na_ = A & ndimage.binary_dilation(Bm); nb_ = Bm & ndimage.binary_dilation(A)
+            if na_.sum() > 10 and nb_.sum() > 10:
+                g = abs(float(np.median(L[na_])) - float(np.median(L[nb_])))
+                if g < .1: tight[na + '-' + nb] = round(g, 3)
+    out['tight_pairs'] = tight
     # value steps between touching groups, day and night (grey, 0-1)
     groups = {'hair': [n for n, m in b.C['mats'].items() if m.get('kind') == 'hair'],
               'skin': [n for n, m in b.C['mats'].items() if m.get('kind') == 'skin'],
@@ -224,24 +235,30 @@ def owner_sheet(out, judge, shots=None, note=''):
     import shutil
     os.makedirs(out, exist_ok=True)
     nm = {c: chars.CHARS[c]['name'] for c in SAMPLE}
+    def banner(img):
+        if not note: return img
+        from PIL import ImageDraw
+        im = Image.new('RGB', (img.shape[1], 16), (120, 28, 24)); ImageDraw.Draw(im).text((4, 2), note, fill=(255, 240, 220))
+        return np.concatenate([np.array(im), img[..., :3]], 0)
     tiles = []
     for c in SAMPLE:
         tiles += [label(on_bg(today(c, 'neutral')), 'TODAY %s' % nm[c]), label(on_bg(cell(c)), 'NEW %s' % nm[c])]
-    sh = sheet([tiles]); Image.fromarray(sh).save(os.path.join(out, 'portraits_1x.png')); Image.fromarray(scale(sh, 2)).save(os.path.join(out, 'portraits_2x.png'))
+    sh = banner(sheet([tiles])); Image.fromarray(sh).save(os.path.join(out, 'portraits_1x.png')); Image.fromarray(scale(sh, 2)).save(os.path.join(out, 'portraits_2x.png'))
     rows = [[label(on_bg(cell(c, e, v)), '%s %s %s' % (nm[c], e, v)) for e, v in
              (('neutral', 'day'), ('happy', 'day'), ('scared', 'day'), ('neutral', 'night'))] for c in SAMPLE]
-    Image.fromarray(scale(sheet(rows), 2)).save(os.path.join(out, 'faces_2x.png'))
+    Image.fromarray(banner(scale(sheet(rows), 2))).save(os.path.join(out, 'faces_2x.png'))
     if shots and os.path.isdir(shots):
         parts = []
         for c in SAMPLE:
             d = os.path.join(shots, 'desk_%s.png' % c); p = os.path.join(shots, 'phone_%s.png' % c)
-            if os.path.exists(d): parts.append(label(np.array(Image.open(d).convert('RGB'))[360:720, 480:1280], 'desktop 1280x720, 1 px per art px: %s' % nm[c], h=14))
+            if os.path.exists(d): parts.append(label(np.array(Image.open(d).convert('RGB'))[230:720, 120:1180], 'desktop 1280x720, 1 px per art px: %s' % nm[c], h=14))
             if os.path.exists(p):
                 ph = Image.open(p).convert('RGB'); ph = ph.crop((0, ph.height - 1300, ph.width, ph.height)).resize((ph.width // 3, 1300 // 3), Image.NEAREST)
                 parts.append(label(np.array(ph), 'phone 390x844 (shown at 1 css px), 2 device px per art px: %s' % nm[c], h=14))
         if parts:
-            Image.fromarray(sheet([parts[i:i + 2] for i in range(0, len(parts), 2)], gap=8)).save(os.path.join(out, 'talkbox_phone_and_desktop.png'))
-    if os.path.exists(os.path.join(judge, 'sh_ref.png')): shutil.copy(os.path.join(judge, 'sh_ref.png'), os.path.join(out, 'sh_ref.png'))
+            Image.fromarray(banner(sheet([parts[i:i + 2] for i in range(0, len(parts), 2)], gap=8))).save(os.path.join(out, 'talkbox_phone_and_desktop.png'))
+    if os.path.exists(os.path.join(judge, 'sh_ref.png')):
+        Image.fromarray(banner(np.array(Image.open(os.path.join(judge, 'sh_ref.png')).convert('RGB')))).save(os.path.join(out, 'sh_ref.png'))
     with open(os.path.join(out, 'README.txt'), 'w') as f:
         f.write('P2a chat busts v2 (Sun Haven direction), the owner sheet. ' + note + '\n'
                 'portraits_1x.png  TODAY (the 128 px portrait in the game now) beside NEW, at the size they show on a 1280x720 desktop.\n'
@@ -285,6 +302,39 @@ def head_props(cid):
     H = chin - top
     return dict(hair_top=top, brow=round(brow, 1), chin=round(chin, 1), head_h=round(H, 1), head_share=round(H / kit.CH, 3),
                 brow_up_from_chin=round((chin - brow) / H, 2), face_w=fw, head_w=hw)
+
+
+def jag(alpha, rows):
+    """how broken a silhouette is above the shoulders: its boundary length over its convex hull's perimeter (1.0 = smooth)"""
+    from scipy import ndimage
+    from scipy.spatial import ConvexHull
+    a = alpha[:rows]
+    edge = a & ~ndimage.binary_erosion(a)
+    ys, xs = np.nonzero(a)
+    if len(ys) < 10: return 0.0
+    h = ConvexHull(np.stack([xs, ys], 1))
+    return round(float(edge.sum()) / float(h.area), 3)   # in 2D, ConvexHull.area is the perimeter
+
+
+def parity(cid=None):
+    """the parity gates against the reference's MEDIANS (owner: portraits pass at 7 beside Sun Haven): inner-line density, face width
+    at the eyes, the figure's width as a share of the bust height, and the head-and-hair silhouette's jaggedness"""
+    sh = []
+    for n in ('Thorian', 'Anne', 'Nathaniel', 'Catherine', 'Kitty', 'Kai', 'Lucia', 'Miyeon'):
+        im = sh_native(n)
+        if im is None: continue
+        a = im[..., 3] > 0; ys, xs = np.nonzero(a)
+        sh.append(dict(lines=line_density(im), fill=(xs.max() - xs.min() + 1) / im.shape[0], jag=jag(a, int(im.shape[0] * .42))))
+    T = dict(lines=float(np.median([q['lines'] for q in sh])), fill=float(np.median([q['fill'] for q in sh])),
+             jag=float(np.median([q['jag'] for q in sh])), face_w=40)
+    out = {'targets (SH medians)': {k: round(v, 3) for k, v in T.items()}}
+    for c in ([cid] if cid else SAMPLE):
+        img = cell(c); a = img[..., 3] > 0; ys, xs = np.nonzero(a); hp = head_props(c)
+        m = dict(lines=round(float(line_density(img)), 1), fill=round(float(xs.max() - xs.min() + 1) / kit.CH, 3), jag=jag(a, int(kit.CH * .42)),
+                 face_w=hp['face_w'])
+        m['pass'] = {k: bool(m[k] <= T[k]) if k == 'face_w' else bool(m[k] >= T[k] * .95) for k in ('lines', 'fill', 'jag', 'face_w')}
+        out[c] = m
+    return out
 
 
 def install(ids=None, out=None):
@@ -339,6 +389,10 @@ if __name__ == '__main__':
         print(json.dumps(measure_sh(), indent=1))
     elif cmd == 'install':
         install(sys.argv[2].split(',') if len(sys.argv) > 2 else None)
+    elif cmd == 'parity':
+        r = parity(); print(json.dumps(r, indent=1))
+        if len(sys.argv) > 2:
+            with open(sys.argv[2], 'w') as f: json.dump(r, f, indent=1)
     elif cmd == 'heads':
         print(heads_flat(sys.argv[2])); print(json.dumps({c: head_props(c) for c in SAMPLE}, indent=1))
     elif cmd == 'owner':

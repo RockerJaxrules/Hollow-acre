@@ -43,12 +43,13 @@ from px import N4, shift, line_px, bez_px   # noqa: E402,F401
 CW, CH = kit.CW, kit.CH
 
 
-def fold(s, pts, only, depth=-2, light=1, side=(-1, -1), mind=None):
+def fold(s, pts, only, depth=-2, light=1, side=(-1, -1), mind=None, wedge=True):
     """a fold: a deep line along the pixels and a light line beside it on the lit side (up-left), clipped to the materials"""
     px = bez_px(pts)
     s.put(px, rel=depth, only=only)
-    n = len(px); thick = [(x + 1, y + 1) for (x, y) in px[:max(1, int(n * .45))]]
-    s.put([q for q in thick if q not in px], rel=depth + 1, only=only)
+    if wedge:
+        n = len(px); thick = [(x + 1, y + 1) for (x, y) in px[:max(1, int(n * .45))]]
+        s.put([q for q in thick if q not in px], rel=depth + 1, only=only)
     if light:
         lit = []
         for (x, y) in px:
@@ -59,7 +60,7 @@ def fold(s, pts, only, depth=-2, light=1, side=(-1, -1), mind=None):
 
 
 
-def fan(s, anchor, ends, only, parts=None, bow=2.0, depth=-2, light=1, head=False):
+def fan(s, anchor, ends, only, parts=None, bow=2.0, depth=-2, light=1, head=False, wedge=True):
     """folds radiating from a press point (figure frame) to each end point, bowed a little, on the given materials"""
     a = np.array(s.proj(anchor, head))
     for i, e in enumerate(ends):
@@ -67,7 +68,7 @@ def fan(s, anchor, ends, only, parts=None, bow=2.0, depth=-2, light=1, head=Fals
         if L < 2: continue
         pp = np.array([-d[1], d[0]]) / L
         m = a + d * .5 + pp * bow * (1 if i % 2 else -1)
-        s.fold([a + d * .12, m, b], only=only, depth=depth, light=light)
+        s.fold([a + d * .12, m, b], only=only, depth=depth, light=light, wedge=wedge)
 
 
 

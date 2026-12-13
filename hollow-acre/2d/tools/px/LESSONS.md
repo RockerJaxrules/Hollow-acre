@@ -2720,6 +2720,22 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   shaded edge, saturation a step up, the outline at value .10-.14 (a dark warm brown, never black).
 - [P2a bust r2] A side lantern at night splits a face down the middle (a bruise) when the face uses the day's narrow terminator: let
   the lantern fall off over the face; dark leather keeps its value at night or it blots to black beside a black beard.
+- **[OWNER, P2a bust r3, Dec 13, verbatim]** "for portaits to pass they need to be 7". Chat portraits ship only at 7+ beside Sun Haven
+  (critic score a) and beating TODAY; no round limit. Set the measure gates at the reference's MEDIANS, not the bottom of its range
+  (`bust3d.py parity`): inner lines ~57 per 1000 px, the figure's width ~.83 of the bust height, the head-and-hair silhouette
+  jaggedness ~1.32 (boundary over hull), the face at most 40 px wide at the eyes.
+  Then, final form, verbatim: "make eveyrthign 7" and "the rule is 7 unless you feel the ai is being unfair and it will never reach 7"
+  (exceptions only by the coordinator under SH_PARITY_PLAN.md section 4; the floor is 6 and the owner is always told).
+  Then the FINAL rule, replacing the 7 and any exception, verbatim: "art has to match the same rating as its sun haven comparison",
+  "same or higher", "No exceptions". Each critic round scores a real Sun Haven bust unlabelled; ours pass only at its score or
+  higher (round 3: the bar was 8.5, ours 4.5 / 4 / 5) and beating TODAY; no round limit.
+- [P2a bust r3, 4.5 beside SH (the real SH control 8.5), blocking] A buzz cut drawn as a shell off the skull, in mid grey with a regular
+  dot pattern and a crisp brow edge, reads as a KNIT CAP. Tight to the skull (1-2 px), in the beard's near-black brown, short irregular
+  strokes growing out from the crown, skin showing through a stubble edge at an M-shaped hairline.
+- [P2a bust r3] An earring placed at the ear's position lands on the hair when the hair covers the ear: a stray white pixel in every
+  face. Place small features only where their base shows (skin).
+- [P2a bust r3] A whole figure lit by a side lantern splits every round form (jeans, trousers, a face) down a hard vertical line: at night
+  widen every material's terminator band so the lantern falls off.
 
 ## Faces and makeup on a 48x64 walker (wardrobe #378, Nov 28: r1 5/10, r2 4.5/10, the survivors shipped)
 - A mark on a face must keep about 2 value steps of contrast on BOTH light and dark skin. A fixed colour that reads on pale skin vanishes on dark skin (brows, shadow, ink) and a pale one vanishes on light skin (scars, metal). Push each pixel's brightness away from the skin pixel it lands on: dark marks always darker, scars always lighter, never flip a dark mark to grey.

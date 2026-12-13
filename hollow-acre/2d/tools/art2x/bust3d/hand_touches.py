@@ -100,7 +100,10 @@ def mae(s):
     # the star earring on the near ear
     Hd = s.fig['head']; e = Hd['ear'][0]
     u, v = s.proj((e[0], e[1] - 1, e[2] - 7), head=True)
-    star(s, int(u + .5), int(v + 2.5), (236, 238, 244), (150, 156, 172))
+    x, y = int(u + .5), int(v + 2.5)
+    for dy in range(0, 6):     # only where the lobe shows (skin): under hair it would be a stray white pixel
+        if s.mats[s.M[y + dy, x]] is not None and s.mats[s.M[y + dy, x]].kind == 'skin' and s.mats[s.M[y + dy + 1, x]] is not None:
+            star(s, x, y + dy, (236, 238, 244), (150, 156, 172)); break
     # jeans: the fly seam, the front pocket curves, the belt's loops and buckle
     s.seam(lambda Q: Q[:, 0] - 1.5, ['torso'], only=['jeans'], deep=-2, light=1, rng=lambda Q: Q[:, 2] > 18)
     for sx in (-1, 1):
@@ -125,7 +128,7 @@ def pip(s):
     s.finger_lines('armR'); s.finger_lines('armL')
     # the polo: folds from the armpits, folds pressed above and below the folded arms, wrinkles at the sleeve hems
     for sx in (-1, 1):
-        s.fan(P(sx * 24, -12, 112), [P(sx * 12, -20, 104), P(sx * 9, -21, 114), P(sx * 15, -18, 96)], only=['polo'], bow=3)
+        s.fan(P(sx * 24, -12, 112), [P(sx * 14, -19, 104), P(sx * 15, -18, 96)], only=['polo'], bow=3.5, depth=-1, wedge=False)
         s.fan(P(sx * 20, -20, 74), [P(sx * 6, -22, 70), P(sx * 4, -21, 62), P(sx * 10, -20, 56)], only=['polo'], bow=3)
     s.elbow_folds('armR', 'polo', n=2, spread=(.42, .52)); s.elbow_folds('armL', 'polo', n=2, spread=(.42, .52))
     s.draw_locks(('hair',), far_dim=0)

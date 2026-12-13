@@ -20,12 +20,16 @@ def neck_v(z0=129, v=10, w=11):
 def gideon_hand(s):
     import hand_touches as ht
     ht.gideon(s)
-    # a buzz cut is short hair over the scalp, not a smooth cap: a sparse stipple a step either side
+    # a buzz cut is short hair over the scalp, not a knit cap: short irregular strokes a step lighter, growing out from the crown
     sel = s.where('buzz') & (s.line == 0) & (s.S > 1)
-    for y, x in zip(*np.nonzero(sel)):
-        h = (x * 7 + y * 3) % 6
-        if h == 0: s.S[y, x] = min(s.S[y, x] + 1, 5); s.keep[y, x] = True
-        elif h == 3: s.S[y, x] = max(s.S[y, x] - 1, 1); s.keep[y, x] = True
+    ys, xs = np.nonzero(sel)
+    if len(ys):
+        cx = xs.mean(); rnd = np.random.RandomState(11)
+        for i in rnd.permutation(len(ys))[:max(1, len(ys) // 11)]:
+            y, x = ys[i], xs[i]; dx = 1 if x > cx + rnd.randint(-2, 3) else -1
+            for (X, Y) in ((x, y), (x + dx, y + 1)) if rnd.rand() < .7 else ((x, y), (x, y + 1), (x + dx, y + 2)):
+                if 0 <= X < s.M.shape[1] and 0 <= Y < s.M.shape[0] and sel[Y, X]:
+                    s.S[Y, X] = min(s.S[Y, X] + 1, 5); s.keep[Y, X] = True
 
 
 def mae_hair(Hd):
@@ -126,7 +130,7 @@ CHARS = {
             beard=dict(cols=ramp('#2a201b', sh=(.84, .8, .9), sh2=(.72, .66, .8), dp=(.6, .54, .7), lt=.14, hi=.24, lift=9),
                        kind='hair', thr=(.1, .26, .5, .8, .99), cap=5),
             stubble=dict(cols=ramp('#6e5446', lt=.12, hi=.2), kind='hair', cap=5, minsz=2),
-            buzz=dict(cols=ramp('#55463c', sh=(.84, .8, .9), sh2=(.72, .66, .8), dp=(.6, .54, .7), lt=.12, hi=.2, lift=9),
+            buzz=dict(cols=ramp('#30251f', sh=(.84, .8, .9), sh2=(.72, .66, .8), dp=(.6, .54, .7), lt=.12, hi=.2, lift=9),
                       kind='hair', thr=(.1, .3, .55, .85, .99), cap=5, minsz=4),
             metal=dict(cols=ramp('#9a948c', lt=.4, hi=.7), kind='metal', thr=(.1, .25, .45, .7, .85)),
         ),
@@ -154,7 +158,8 @@ CHARS = {
             skin=dict(cols=ramp('#f3d2b8', sh=(.9, .8, .84), sh2=(.8, .66, .72), dp=(.68, .52, .6), lt=.22, ol=(44, 20, 4), ol_t=.94),
                       kind='skin', thr=(.1, .24, .42, .76, .95), minsz=4, cel=dict(hi=.95, hi_amb=.75)),
             hair=dict(cols=ramp('#c9a062', **HAIR_K), kind='hair', cel=dict(hi=.8, hi2=.95)),
-            pink=dict(cols=ramp('#d2609a', **HAIR_K), kind='hair', cel=dict(hi=.8, hi2=.95)),
+            pink=dict(cols=ramp('#d8689e', sh=(.92, .82, .9), sh2=(.84, .7, .82), dp=(.74, .58, .72), lt=.32, hi=.58), kind='hair',
+                      cel=dict(hi=.8, hi2=.95)),
             tank=dict(cols=['#160e08', '#15121a', '#1d1a24', '#27232f', '#322d3c', '#4a4258', '#625872'], cel=dict(term=.1, band=.4, hi=.9, sh2=.4)),
             jeans=dict(cols=ramp('#56729e', lt=.24, hi=.4)),
             belt=dict(cols=ramp('#7a4e30', lt=.26, hi=.44), cap=5),

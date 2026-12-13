@@ -107,7 +107,9 @@ class Bust:
             if not sel.any(): continue
             fc = dict(CEL_FACE, **s.C.get('face_cel', {}))
             if s.var == 'night': fc.update(term=.08, band=.55, hi=2)
-            for part, c in ((sel & ~s.face, mt.cel), (sel & s.face, fc)):
+            bc = dict(mt.cel)
+            if s.var == 'night': bc.update(band=max(bc['band'], .5), hi=max(bc['hi'], .9))   # the lantern falls off: no hard split
+            for part, c in ((sel & ~s.face, bc), (sel & s.face, fc)):
                 if not part.any(): continue
                 k, a = s.k[part], s.a[part]
                 st = np.full(k.shape, 2)
