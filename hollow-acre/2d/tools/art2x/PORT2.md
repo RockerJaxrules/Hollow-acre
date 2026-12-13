@@ -7,8 +7,10 @@ with the hands showing, adult proportions (children drawn as children), our own 
 rules are STANDARD.md §2 (Caitlyn and Everett: the likeness rule; Everett is a child and always modest).
 
 Status: SAMPLE ONLY (Caitlyn `mae`, Everett `pip`, Gideon `gideon`; neutral, happy, scared; day, night, wet). Not approved, NOT
-passing: round 3 scored 4.5 beside Sun Haven where the real Sun Haven control scored 8.5 (it must match), 6 against TODAY. Behind
-`?hd=1` only. Nobody else has a v2 portrait; the other 30 keep today's.
+passing: round 3 scored 4.5 beside Sun Haven where the real Sun Haven control scored 8.5 (it must match), 6 against TODAY.
+The engine hookup is committed DORMANT: `spr/hd/port2/port2.json` lists no character, so nobody gets a v2 portrait even with
+`?hd=1`; the sample sheets are not committed (the round-3b ones are held in the gitignored `judge/p2_held_r3b/`). `bust3d.py install`
+writes the sheets and the list once the owner approves the art. Everyone keeps today's portrait.
 
 ## 1. The cell and the screen
 
@@ -68,7 +70,9 @@ variants); the full set of 12 faces would be about 60-80 KB each, 2-3 MB for 33 
   higher than the real Sun Haven bust scored in the same round, and it beats TODAY): inner lines ~57 per 1000 px, the figure's width
   ~.83 of the bust height, the head-and-hair silhouette jaggedness ~1.32, the face at most 40 px wide at the eyes. `heads` writes the
   flat head-and-hair silhouette check and the head proportions.
-- `test_port2.js`: flag off unchanged (today's portrait pixel for pixel, 128x128, no inline size); flag on: the v2 cell pixel for pixel,
+- `test_port2.js`: the committed list names no one (flag on: today's portrait pixel for pixel at 128x128). The engine is checked against
+  a FIXTURE: test sheets drawn at run time and a list naming them, served in place of `spr/hd/port2/` by the browser's request routing
+  (nothing of it is in the build or the repo). Flag off unchanged (today's portrait pixel for pixel, 128x128, no inline size); flag on: the v2 cell pixel for pixel,
   whole device px per art px, faces falling back, the night row, portlive kept off, an id without v2 keeps today's, small canvases;
   phone 390x844: 2 device px per art px, the bust inside the screen and never over the words or buttons, outside the box's scrolling and
   hidden with it, the box's text and buttons inside it.

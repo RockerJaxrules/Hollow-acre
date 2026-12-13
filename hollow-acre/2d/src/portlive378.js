@@ -74,7 +74,7 @@ function plvRender(cv,id,expr,blink,mouth){const v=portraitVariant();const pw=PO
 // every portrait drawn into a talking box or a scene is followed; the list, the cards and Caitlyn are not
 const _plvDraw=drawPortrait;
 drawPortrait=function(cv,id,expr){const r=_plvDraw.apply(this,arguments);try{
-    if(r&&PORTHD.ready&&PORTHD.row[id]!==undefined&&PLV_GEO[id]&&!PLV_SKIP.has(id)&&cv&&cv.width>=96&&!(cv.closest&&cv.closest('#maecard'))){const now=performance.now();
+    if(r&&PORTHD.ready&&PORTHD.row[id]!==undefined&&PLV_GEO[id]&&!PLV_SKIP.has(id)&&!(typeof port2Has==='function'&&port2Has(id))&&cv&&cv.width>=96&&!(cv.closest&&cv.closest('#maecard'))){const now=performance.now();
       const box=cv.closest&&cv.closest('#talk,#scene')||cv.parentElement;const tx=(box&&box.textContent||'').trim();const len=Math.min(220,tx.length||60);
       const p=PLV.live.get(cv),e=expr||'neutral';const same=p&&p.id===id&&p.tx===tx;
       const beat=!same&&PLV_BEAT.has(EXPR_FALLBACK[e]||e)&&(!p||p.e!==e)?now+340:0;
@@ -82,7 +82,7 @@ drawPortrait=function(cv,id,expr){const r=_plvDraw.apply(this,arguments);try{
       plvStart();}}catch(e){}return r;};
 function plvStart(){if(PLV.tick)return;PLV.tick=setInterval(plvStep,60);}
 function plvStep(){const now=performance.now();if(!PLV.live.size){clearInterval(PLV.tick);PLV.tick=null;return;}
-  for(const [cv,s] of PLV.live){if(!cv.isConnected||cv.offsetParent===null||(PORTHD.row[s.id]===undefined)){PLV.live.delete(cv);continue;}
+  for(const [cv,s] of PLV.live){if(!cv.isConnected||cv.offsetParent===null||(PORTHD.row[s.id]===undefined)||(typeof port2Has==='function'&&port2Has(s.id))){PLV.live.delete(cv);continue;}   // (a v2 portrait, port2.js: today's lids and mouth are not painted on it)
     if(now>=s.blinkAt){s.blinkTo=now+120;s.blinkAt=now+2200+Math.random()*3800;}
     const blink=now<s.blinkTo,talking=now<s.talkTo,beat=now<s.beatTo;const expr=beat?'surprised':s.e;
     const q=(now/120|0),ph=(q*7+(q>>2))%6;const mouth=talking&&!beat?(ph<2?0:ph<4?1:ph===4?2:1):0;   // shut, half, open, half: two shapes alternate
