@@ -1281,6 +1281,10 @@ hair2v.py's own machinery unchanged.
      `hd_index.keys2`/`slot_keys2` (each mapped to its step), so every installed sheet recolours to the new ramp with no re-render (ruling 5),
      and new sheets drawn in the new keys map too. hair2v's `dyed()` and the judge sheets follow `ramp2`. Flag off stays pixel-identical
      (v1 uses `wdRamp`). Full gate before the src commit.
+     Measured start (`ramps.make_ramp(c, 'hair')` against `hd_index.ramp2(c, 'hair')`, outline to highlight): the default #6a4224 now
+     #130a08 #301b11 #4b2c1a #6a4224 #906032 #c18f51, calibrated #2e1a07 #40201a #563223 #684327 #825f39 #d7b487 (the outline a constant
+     warm brown about #2e1a07 for every dye, the highlight cream); blonde #d8c27a calibrated #2d1a03 #705233 #af9262 #d7c280 #f6d28d #ffe6b9;
+     near-black #14100e: make_ramp lifts the base to #4b4746 (the wardrobe keeps the chosen colour as the base step: decide which wins).
   2. A DRILL before the rollout: side tail (best, 5) and locs (worst, 3.5) in the new ramp, big pointed locks 3-4+ px wide at 1x with a
      shine crescent each, shadow wedges, 2-4 px of volume off the skull; a folder with idle S W N E both bodies, sh_ref, old vs new, to the
      coordinator. If it reaches 8 or comes close, apply it to the whole batch.
