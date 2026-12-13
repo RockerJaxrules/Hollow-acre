@@ -281,7 +281,38 @@ The counts below are today's, as a rough guide. Each area's first step makes the
 
 ---
 
-## 11. Decisions
+## 11. What Sun Haven's own studio does (Pixel Sprout's dev blog), and how we copy it
+
+Pixel Sprout's site was allowed for this on the owner's ask ("find a way to make it so you can use these sites"). The
+blog names no single program. Their job post asks for "24x24 and 32x32 pixel density", the "Ability to mimic Sun
+Haven's pixel style", and "Knowledge of multiple art programs (i.e. Photoshop, Sai, Aseprite, Clip Studio Paint, etc)".
+Their process is the useful part, and we copy it.
+
+- **Concept, then pixelate, then a separate polish pass** (Dev Blog 01): "starting with a basic sketch", then review,
+  then "it gets to be pixelated", then "the 'polish' phase where our artists spruce him up", then the animator.
+  - Ours: every piece gets a **concept stage**. Busts and big pieces are rendered or drawn at 2-3x the final size with
+    full painted shading, then reduced to the final size with the master ramps.
+  - Then a **separate polish pass by a second artist** (a fresh agent with the Sun Haven references and the
+    measurements), before the critic. The artist who drew it doesn't polish it.
+- **Two passes on interiors** (Dev Blog 10): "One of our artists finishing up some of the last interiors ... placing
+  the general layout and 'vibe' ... then it's passed forward to our other artists. They take it up a few
+  quality-notches".
+  - Ours: in P4.5, a layout pass (room shells, furniture placement, mood) and then a quality pass by another artist.
+- **A "Source of Truth" area first** (Dev Blog 09): "we scope out a section of the map and try to get this section as
+  'finished' as possible ... In Withergate, the SOT area was one L-shaped alleyway ... from there, we expand the
+  polished aesthetic outwards into the rest of the map".
+  - Ours: P4 starts with one Source of Truth slice, the farmhouse yard plus one stretch of the town street, drawn to
+    full polish across every kind of art: ground, crops, a tree, a building front, props, a townsperson. The owner
+    approves it before anything else in P4. Every later P4 piece is judged beside it, as well as beside Sun Haven.
+- **Reviewed many times a week, and redone when needed.** Their patch notes show the portraits redone more than once
+  ("Portrait updates for all romanceable characters", "Updated Catherine Bust"). Ours: the owner sheets and the
+  critic rounds already do this. Nothing is final until the owner says so.
+- **Not reachable:** The Spriters Resource answers automated requests with a Cloudflare "are you human" check. We don't
+  get around a site's bot check. If the owner wants its Sun Haven sheets (terrain tilesets, player hair and body
+  sheets, which the wiki lacks), the owner can download them in their own browser and send them here. They then go into
+  the private library like the rest.
+
+## 12. Decisions
 
 - **Made:**
   - the pass mark is "6 beside Sun Haven and beats today's" (owner: "do this");
