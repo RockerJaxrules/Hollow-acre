@@ -3371,3 +3371,18 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [reset r5 critic, crate BLOCKING] A hasp at the top centre and a lid overhanging the box turn a crate into a CHEST:
   identity first (a flush lid, no lock), then craft. The same bevel-then-gap on every plank bands; vary heights,
   bevels and breaks.
+- [reset r6 critic, her 7, him 7, walk S 6.5, walk E 6.5, crate 7; bars 8.5 and 8.5 (Sun Haven's braced crate)] Nothing
+  blocking; the gap is VALUE RANGE and FORM BELOW THE NECK. Sun Haven's figures run near-black to cream with saturated
+  accents and break the outline with locks and clothing in every facing; ours sit in mid values, square under the neck
+  and domed side on. A torso drawn as a flat rectangle with straight tube arms and one flat garment tone is plain however
+  good the face: shoulders, a waist taper, bent arms with elbows, and 3-4 tones with folds per garment.
+- [reset r6 critic] A side-on layer drawn as an outlined box (an apron in front of the thigh, a vest front at the chest)
+  reads as a HOLSTER or a BOOK held to the body: draw it as part of the body's form, following the thigh or the chest's
+  curve, with no outline where it lies on the body. A 2 px dark ear mark reads as a mole; a notch in a profile crown
+  reads as two lumps. A side-on bob as one dome with one crown shine and a level hem is a HELMET until it is 3-4 locks
+  with their own shine breaks and the face is half the head.
+- [reset r6 critic, walk E] On the passing frames the free foot must trail 3-4 px behind the planted leg and lift; hidden
+  behind it the legs make one column and the frame reads as standing. Give every walk facing a ground track.
+- [reset r6 critic, crate] Four irons from one L mirrored look stamped; lid grain as one row of dashes parallel to the
+  seams bands; a clean rectangular outline is tidy, not worn; a brace the boards' value vanishes. Sun Haven's crate:
+  saturated wood, chipped edges and near-black breaks (a chipped lid corner, a split board with a near-black gap).
