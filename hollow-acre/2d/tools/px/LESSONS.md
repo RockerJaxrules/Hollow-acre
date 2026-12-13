@@ -2801,6 +2801,14 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   is: give each finger its own angle (round the form it grips), its own width (3, 4, 3, 2) and its own end, and bump the knuckles. In a
   horror game a near-black pointed gap under a hand reads as a CUT WRIST: shadows on skin stay in the skin's maroon and end blunt. A
   forearm on one near-white step is not a tube: sit the skin on the middle tones with the light step only on the ridge.
+- [P2 drill hair r6, PLATEAU 6 / 6 / 5.5 beside SH 8.5, the drills paused for the owner] The critic's gap, verbatim: "their hair is a few
+  wide ribbons in S-curves, each fully shaded; ours is a filled mass with marks laid on top". Hand placement moved hair from 5 to 6, but
+  marks added to a filled mass (wedges, bands, crescents placed separately) still read as dashes, a ladder or a braid at 1x. Next try:
+  three wide ribbons per curtain drawn whole, each shaded as one form, darks only at 2-3 tucks; for a buzz, matte strokes radiating from
+  the crown instead of a smooth gradient (a gradient dome reads as a leather cap's sheen); a beard needs its own steps and a broken edge.
+- [P2 drill hands r5, 6.5 / 5.5 beside SH 7] The critic's gap, verbatim: "Sun Haven builds a hand from its structure: a thumb, a knuckle
+  ridge, fingers that touch and turn with the form". Fingers fanned at even steps read as a rake: the ring and little fingers close up to
+  the middle, the little finger shorter; tips must not end in one column (stagger them on a curve); a lone dark px on skin reads as a mole.
 
 ## Faces and makeup on a 48x64 walker (wardrobe #378, Nov 28: r1 5/10, r2 4.5/10, the survivors shipped)
 - A mark on a face must keep about 2 value steps of contrast on BOTH light and dark skin. A fixed colour that reads on pale skin vanishes on dark skin (brows, shadow, ink) and a pale one vanishes on light skin (scars, metal). Push each pixel's brightness away from the skin pixel it lands on: dark marks always darker, scars always lighter, never flip a dark mark to grey.

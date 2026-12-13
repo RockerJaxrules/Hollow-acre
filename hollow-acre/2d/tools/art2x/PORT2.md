@@ -163,15 +163,34 @@ bust` on each cell. `bust3d.py parity` now measures fill as the figure's width o
 | 2 hands | r1 | Caitlyn 4.5 (better than 3b), Gideon 3.5 (worse: a striped pad) | 8 | cut the fingers INTO THE OUTLINE: tips of different lengths, the outline colour between every finger, a lit ridge each, a warm red shadow; Gideon from 3b's 3D grip |
 | 2 hands | r2 | Caitlyn 4.0, Gideon 4.0 | 6.0 (a swing: the same crop scored 8 in r1) | BLOCKING: Caitlyn's hand two steps under its forearm (a maroon smear); Gideon's tips 6 px short of the sleeve, a comb of stripes |
 | 1 hair | r5 | Caitlyn 6.0, Everett 6.0, Gideon 5.5 | 8.5 | Gideon's stair-stepped hairline (a cap); Caitlyn's wedges dabs (flecks); Everett's leaf tuft; silhouettes smooth |
-| 1 hair | r6 | sent, waiting (`judge/p2_drill_hair_r6`) | | shade bands into the wedges; Gideon one M in the beard's brown with a stubble edge; Everett's tuft two-pointed |
+| 1 hair | r6 | Caitlyn 6.0, Everett 6.0, Gideon 5.5 | 8.5 | PLATEAU (about 6 for two rounds): Caitlyn's darks evenly spaced dashes (a ladder); Gideon's dome a smooth gradient (a leather cap's sheen), the beard one near-black fill. DRILLS PAUSED for the owner |
 | 2 hands | r4 | Caitlyn 6.0, Gideon 5.0 | 7.0 (Miyeon) | Gideon's fingers level slats, a cut-wrist gap; Caitlyn's forearm near-white, straight sticks |
-| 2 hands | r5 | sent, waiting (`judge/p2_drill_hands_r5`) | | Gideon's fingers at their own angles 3/4/3/2 with knuckle bumps; Caitlyn's arm on the middle tones (`remap`), knuckles, denim shadows |
+| 2 hands | r5 | Caitlyn 6.5, Gideon 5.5 | 7.0 | still climbing ~0.5 a round: Caitlyn's fingers a rake (even fan); Gideon's tips in one column on the fold line, a flat back, a mole px. PAUSED with the hair |
 | 2 hands | r3 METHOD CHANGE | Caitlyn 5.5 (+1.5), Gideon 4.5 (+0.5) | 6.5 (weak: fingers merge at 1x) | Gideon's fingers bars ending on one line, a mitten knuckle. Grids: | hand-placed grids `grids/{mae,gideon}_hand.pxg`: Caitlyn on her forearm's own steps, Gideon ~25 px over the sleeve, tips curling |
 | 3 cloth | not started | | | folds where the body bends and presses, seams, belt, apron; no flat facets; line density ~57 |
 | 4 figure | trial | `mae_d4`: fill .74 (SH all-natives median .78), face 48 px at the eyes (gate 40) | | the raised hand reads as a wave; the face kit needs a narrower 3/4 face |
 
 Measures for hair (`drills.hair_stats`, the same rule on the Sun Haven crop): value range in grey (gate it against the comparison),
 interior dark-line px per hair px, the longest highlight run. The reference's hair is found by hue, which is rough for warm hair.
-Where it stands (the method change): hand-placed grids gained +0.5 a round on most pieces (hair r3 -> r5: Caitlyn 5.5 -> 6.0, Everett 5.5 -> 6.0, Gideon 5.0 -> 5.5; hands r2 -> r4: Caitlyn 4.0 -> 6.0, Gideon 4.0 -> 5.0), still 2.5-3 under the hair bar (8.5) and 1-2 under the hands bar (7.0). Next: the critic's notes on hair r6 / hands r5; the open items: Everett's and Gideon's silhouettes (jaggedness 1.21 / 1.08 vs 1.32), each lock's long 2-3 px crescent and tips breaking the outline everywhere. Earlier notes: the critic's notes on hair r3 and hands r2 (LESSONS.md has every round's rule, tools/px/PRACTICE_LOG.md the scores); the cloth drill; the figure drill (a narrower 3/4 face for all three, Everett's
+**PAUSED (the coordinator's ruling after hair r6 / hands r5): no more rounds until the owner decides.** The hair plateaued at about 6
+against the bar of 8.5 for two rounds, and a bust cannot pass while its hair is stuck, so under the owner's rule the portraits go to
+the owner. The hands were still climbing about 0.5 a round.
+
+Score history (a), beside each round's Sun Haven comparison:
+- Hair (bar 8.5 every round from r2; r1 7.0, advisory): Caitlyn 4.5, 5.0, 5.5, 5.5, 6.0, 6.0; Everett 4.5, 5.5, 5.5, 6.0, 6.0, 6.0;
+  Gideon 5.0, 5.0, 5.0, 5.0, 5.5, 5.5 (r1-r3 the procedural clump kit, r4-r6 hand-placed grids).
+- Hands (bar 8, 6.0, 6.5, 7.0, 7.0): Caitlyn 4.5, 4.0, 5.5, 6.0, 6.5; Gideon 3.5, 4.0, 4.5, 5.0, 5.5 (r1-r2 the 2D kit and the 3D grip,
+  r3-r5 hand-placed grids).
+The critic's gap, hair: "their hair is a few wide ribbons in S-curves, each fully shaded; ours is a filled mass with marks laid on
+top". Hands: "Sun Haven builds a hand from its structure: a thumb, a knuckle ridge, fingers that touch and turn with the form".
+What the next artist would try (from `grids/src/*.src`, re-baked with `bake.py`):
+- Caitlyn: three ribbons per curtain, each drawn whole and shaded as one form (lit band, base, shaded side), darks only at 2-3 tucks;
+  no wedges, bands or crescents laid on separately.
+- Gideon: a matte buzz of short strokes radiating from the crown, not a smooth gradient dome; the beard's own steps and a broken edge.
+- Everett: tips breaking the silhouette (jaggedness 1.21 vs 1.32), each the end of a ribbon 5+ px wide.
+- Hands: a staggered curve of tips (never one column), the ring and little fingers closed up to the middle, the little finger shorter,
+  a thumb, a knuckle ridge.
+Still to come after the owner's decision: the cloth drill, the figure drill, then the three busts rebuilt and critic rounds.
+Earlier notes: the critic's notes on hair r3 and hands r2 (LESSONS.md has every round's rule, tools/px/PRACTICE_LOG.md the scores); the cloth drill; the figure drill (a narrower 3/4 face for all three, Everett's
 child face too); then rebuild the three busts from the passed kit (`bust3d.py sample`), critic rounds against their comparison.
 Known in passing: Gideon's kerchief knot pattern can read as letters ("KLR") at 3x.
