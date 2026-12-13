@@ -2737,6 +2737,13 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P2a bust r3] A whole figure lit by a side lantern splits every round form (jeans, trousers, a face) down a hard vertical line: at night
   widen every material's terminator band so the lantern falls off.
 
+- [P2 drill hair r1, 4.5-5 beside SH (advisory), first fix] Hair as clumps a third the width of the reference's, each ringed by a 1 px
+  dark line, reads as ropes, a braid or twigs, never as Sun Haven's hair. Clumps at least 5 px wide at 1x, half as many; the deep line only
+  at the 2-3 biggest overlaps (the rest a step down at most); ONE crisp 2 px highlight band across 3+ clumps at the upper-left crown,
+  broken at each clump's edge (a band cannot read on 1 px slivers). The polish pass removes noise (slivers, stray curls, interior lines);
+  if the line density rose, the polish added noise. A buzz needs a lit top-left area in clusters of 3+ px, not 1-2 px specks.
+  The lit top-left edge of hair takes the deep step, not the dark outline. A dyed end fades over a few rows; a hard row reads as dipped.
+
 ## Faces and makeup on a 48x64 walker (wardrobe #378, Nov 28: r1 5/10, r2 4.5/10, the survivors shipped)
 - A mark on a face must keep about 2 value steps of contrast on BOTH light and dark skin. A fixed colour that reads on pale skin vanishes on dark skin (brows, shadow, ink) and a pale one vanishes on light skin (scars, metal). Push each pixel's brightness away from the skin pixel it lands on: dark marks always darker, scars always lighter, never flip a dark mark to grey.
 - Blush on dark skin as a red pixel reads as a cut. Mix the blush half into the skin's own colour so it warms the cheek.

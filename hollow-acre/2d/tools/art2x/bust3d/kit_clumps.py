@@ -60,9 +60,10 @@ def width_profile(t, w, root=.75, belly=.3, taper=1.3, tip=0.0):
 LIGHT = np.array([-.52, -.68, .52]); LIGHT = LIGHT / np.linalg.norm(LIGHT)
 
 
-def concept(s, spec):
-    """step 1: the clumps at 3x. Returns per 3x pixel: clump index (-1 none), light 0..1, shine level (0, 1 band, 2 core)"""
-    cu, cv, r = head_frame(s)
+def concept(s, spec, frame=None):
+    """step 1: the clumps at 3x. Returns per 3x pixel: clump index (-1 none), light 0..1, shine level (0, 1 band, 2 core).
+    frame: (u0, v0, unit) of the clumps' coordinates (default the head frame; (0, 0, 1) for cell px)"""
+    cu, cv, r = frame if frame is not None else head_frame(s)
     W, H = CW * K, CH * K
     ID = -np.ones((H, W), int); LV = np.zeros((H, W)); SH = np.zeros((H, W), int)
     fig = np.repeat(np.repeat(s.alpha, K, 0), K, 1)
@@ -142,9 +143,16 @@ def reduce(cc, thr=(.1, .24, .44, .74)):
     return out, st, shn
 
 
-def polish(s, out, st, shn, order, mats, clumps, major_w=.18):
+def polish(s, out, st, shn, order, mats, clumps, major_w=.18, deep_n=3, min_run=3, edge_shade=False):
     """step 3, the separate pass: lines where a nearer clump covers a farther one, lone step pixels melted, shine clusters under
     2 px dropped (the band's core kept only inside its band), the skin under the hair's lower edge a step darker"""
+    for i in set(out[out >= 0].tolist()):   # slivers: a clump's remnant under 6 px joins the clump it touches most
+        m = out == i
+        if m.sum() >= 6: continue
+        nb = []
+        for dx, dy in N4: nb += shift(out, dx, dy, -1)[m].tolist()
+        nb = [q for q in nb if q >= 0 and q != i]
+        if nb: out[m] = max(set(nb), key=nb.count)
     rank = np.full(max(order) + 2, -1); rank[np.array(order)] = np.arange(len(order))
     R = np.where(out >= 0, rank[np.maximum(out, 0)], -1)
     hair = out >= 0
@@ -165,24 +173,60 @@ def polish(s, out, st, shn, order, mats, clumps, major_w=.18):
             if len(nb) >= 3 and all(S[q] != S[y, x] for q in nb):
                 vals = [S[q] for q in nb if S[q] < 5]
                 if vals: S[y, x] = max(set(vals), key=vals.count)
-    # a deep line on the farther clump where a nearer one lies beside it (4-neighbours); none at the very root of the nearer one
-    line = np.zeros((CH, CW), bool); soft = np.zeros((CH, CW), bool)
-    major = np.array([c.get('w', .2) >= major_w for c in clumps] + [False])
+    # a deep line only at the biggest overlaps (where a nearer clump lies along a farther one for the longest run): lines everywhere
+    # read as ropes, braids or twigs (hair drill r1); elsewhere the clumps meet without a line
+    line = np.zeros((CH, CW), bool)
+    pair = {}
     for dx, dy in N4:
         q = shift(R, dx, dy, -1); qi = shift(out, dx, dy, -1)
-        nearer = hair & (q > R) & (q >= 0)
-        line |= nearer & major[np.maximum(qi, 0)]          # under a major clump: the deep line
-        soft |= nearer & ~major[np.maximum(qi, 0)]          # under a small lock: a step down only (lines everywhere make dreadlocks)
+        e = hair & (q > R) & (q >= 0)
+        for a_, b_ in zip(out[e], qi[e]): pair[(a_, b_)] = pair.get((a_, b_), 0) + 1
+    keep_pairs = sorted(pair, key=lambda k: -pair[k])[:deep_n] if deep_n is not None else list(pair)
+    keep_pairs = {k for k in keep_pairs if pair[k] >= min_run}
+    for dx, dy in N4:
+        q = shift(R, dx, dy, -1); qi = shift(out, dx, dy, -1)
+        e = hair & (q > R) & (q >= 0)
+        ys, xs = np.nonzero(e)
+        for y, x in zip(ys, xs):
+            if (out[y, x], qi[y, x]) in keep_pairs: line[y, x] = True
     S[line] = 1
-    S[soft & ~line] = np.maximum(np.minimum(S[soft & ~line] - 1, 3), 2)
-    # the shaded edge of every clump (its border facing away from the light) a step down: each clump reads as a form
-    L2 = np.array([-.6, -.8])
-    for dx, dy in N4 + ((1, 1),):
-        if dx * L2[0] + dy * L2[1] >= 0: continue
-        q = shift(out, dx, dy, -1)
-        e = hair & (q != out) & ~line & (S < 5)
-        S[e] = np.maximum(S[e] - 1, 1)
+    if edge_shade:   # the shaded edge of every clump a step down
+        L2 = np.array([-.6, -.8])
+        for dx, dy in N4 + ((1, 1),):
+            if dx * L2[0] + dy * L2[1] >= 0: continue
+            q = shift(out, dx, dy, -1)
+            e = hair & (q != out) & ~line & (S < 5)
+            S[e] = np.maximum(S[e] - 1, 1)
     return S, line
+
+
+def band(s, spec, frame, out, S):
+    """one crisp highlight band, 2 px, along an arc over the crown (spec['band']: points in head units), across every clump it meets,
+    broken by a 1 px gap at each clump's edge, its ends tapered; a light row under it. Pieces under 3 px go."""
+    b = spec.get('band')
+    if not b: return S
+    cu, cv, r = frame
+    from px import line_px
+    pts = [(cu + x * r, cv + y * r) for x, y in b['arc']]
+    on = np.zeros((CH, CW), bool)
+    path = []
+    for p0, p1 in zip(pts[:-1], pts[1:]): path += line_px((int(round(p0[0])), int(round(p0[1]))), (int(round(p1[0])), int(round(p1[1]))))
+    n = len(path)
+    for k, (x, y) in enumerate(path):
+        th = b.get('thick', 2) if b.get('taper', 3) <= k < n - b.get('taper', 3) else 1
+        for t in range(th):
+            if 0 <= y + t < CH and 0 <= x < CW: on[y + t, x] = True
+    hair = out >= 0
+    edge = np.zeros((CH, CW), bool)
+    for dx, dy in N4: edge |= hair & (shift(out, dx, dy, -1) != out)
+    on &= hair & ~edge
+    lab, nl = ndimage.label(on)
+    if nl:
+        sz = ndimage.sum(on, lab, range(1, nl + 1)); on &= ~np.isin(lab, np.nonzero(sz < 3)[0] + 1)
+    S = S.copy(); S[on] = 6
+    below = shift(on, 0, 1, False) & hair & ~on & (S < 5)
+    S[below] = 5
+    return S
 
 
 def paint(s):
@@ -192,7 +236,8 @@ def paint(s):
     if not spec.get('clumps'): return
     cc = concept(s, spec)
     out, st, shn = reduce(cc, spec.get('thr', (.1, .24, .44, .74)))
-    S, line = polish(s, out, st, shn, cc['order'], mats, spec['clumps'], spec.get('major_w', .18))
+    S, line = polish(s, out, st, shn, cc['order'], mats, spec['clumps'], spec.get('major_w', .18), spec.get('deep_n', 3))
+    S = band(s, spec, cc['frame'], out, S)
     hair = out >= 0
     clumps = spec['clumps']
     matof = np.array([s.mid[c.get('mat', mats[0])] for c in clumps] + [0])
@@ -204,8 +249,9 @@ def paint(s):
         yl = cv + r * (e['y'] + e.get('amp', .08) * np.sin((xx - cu) / r * e.get('freq', 9.0) + out[yy, xx] * 1.7))
         turn = yy > yl
         s.M[yy[turn], xx[turn]] = s.mid[e['mat']]
-        # a mixed row where the colours meet: every other pixel
-        mix_ = (yy > yl - 1.5) & (yy <= yl) & ((xx + yy) % 2 == 0)
+        # the colours fade over a few rows (a hard row reads as dipped dye): half the pixels in the two rows above, a quarter above that
+        d_ = yl - yy
+        mix_ = ((d_ > 0) & (d_ <= 2) & ((xx + yy) % 2 == 0)) | ((d_ > 2) & (d_ <= 4) & (xx % 2 == 0) & (yy % 2 == 0))
         s.M[yy[mix_], xx[mix_]] = s.mid[e['mat']]
     caps = np.array([0] + [mt.cap for mt in s.mats[1:]])
     s.S[hair] = np.minimum(S[hair], np.maximum(caps[s.M[hair]], 5) if spec.get('allow_hi', True) else caps[s.M[hair]])
@@ -264,18 +310,36 @@ def buzz(s):
     # short strokes: 2-3 px dashes a step lighter on the lit half, a step darker on the shaded half, pointing out from the crown
     ys, xs = np.nonzero(m & ~fz)
     crown = np.array([cu + spec.get('crown', (.1, -.75))[0] * r, cv + spec.get('crown', (.1, -.75))[1] * r])
+    lit = spec.get('lit', .62)   # the lit top-left area: one step up where the skull faces the light, as one region
+    vv = np.zeros((CH, CW)); vv[m] = v
+    s.S[m & (vv > lit)] = np.minimum(s.S[m & (vv > lit)] + 1, spec.get('cap', 4) + 1)
     for i in rnd.permutation(len(ys))[:int(len(ys) * spec.get('strokes', .16))]:
         y, x = ys[i], xs[i]; d = np.array([x - crown[0], y - crown[1]]); d = d / (np.linalg.norm(d) + 1e-6)
         up = s.S[y, x] >= 3
-        for k_ in range(rnd.randint(2, 4)):
+        if vv[y, x] > lit: continue   # no strokes across the lit area
+        for k_ in range(3):
             X_, Y_ = int(round(x + d[0] * k_)), int(round(y + d[1] * k_))
             if 0 <= X_ < CW and 0 <= Y_ < CH and m[Y_, X_] and not fz[Y_, X_]:
                 s.S[Y_, X_] = int(np.clip(s.S[Y_, X_] + (1 if up else -1), 1, spec.get('cap', 4) + 1))
                 s.keep[Y_, X_] = True
     s.S[fz] = np.clip(s.S[fz], 1, 2)
+    melt_small(s, m & ~fz, spec.get('minsz', 3))
     s.keep[m] = True
-
     if spec.get('tufts'): beard_tufts(s, **spec['tufts'])
+
+
+def melt_small(s, m, minsz=3):
+    """within mask m, clusters of one step under minsz pixels take the most common step around them"""
+    for _ in range(2):
+        for st_ in np.unique(s.S[m]):
+            c = m & (s.S == st_); lab, n = ndimage.label(c)
+            if not n: continue
+            sz = ndimage.sum(c, lab, range(1, n + 1))
+            for i in np.nonzero(sz < minsz)[0]:
+                cm = lab == i + 1; nb = []
+                for dx, dy in N4: nb += s.S[shift(cm, dx, dy, False) & m & ~cm].tolist()
+                if nb: s.S[cm] = max(set(nb), key=nb.count)
+
 
 
 def beard_tufts(s, mat='beard', every=3, length=(2, 5), seed=5):
@@ -297,6 +361,108 @@ def beard_tufts(s, mat='beard', every=3, length=(2, 5), seed=5):
                 if 0 <= X2 < CW and 0 <= Y < CH:
                     s.M[Y, X2] = b; s.S[Y, X2] = 1 if k == L or X2 != X else 2; s.alpha[Y, X2] = True
                     s.id[Y, X2] = kit.ID['beard']; s.dep[Y, X2] = s.dep[y, x]; s.keep[Y, X2] = True
+
+
+def fingers2d(s):
+    """drill 2, the hands: each finger of the posed 3D hand drawn again in 2D as a tapered cylinder along its projected joints (concept
+    at 3x, reduced, polished), farther fingers first, so every finger reads apart: a deep line where a nearer finger lies over a
+    farther one, the lit top of each finger a step up, the tip rounded, a light pixel on the knuckle"""
+    spec = s.C['fingers2d']
+    skin = spec.get('mat', 'skin'); cl = []; dep = []; arm_of = []
+    for hand, arm in spec.get('hands', (('handL', 'armL'), ('handR', 'armR'))):
+        H = s.fig['sk'].get(hand)
+        if not H: continue
+        for i, pts in enumerate(H['fingers']):
+            if i in spec.get('skip', {}).get(hand, ()): continue
+            P = np.array([s.proj(p) for p in pts]); D = np.mean([kit.project(p, s.turn, s.shift)[2] for p in pts])
+            w = spec.get('w', 1.55) * (1.25 if i == 4 else 1.0) * spec.get('scale', {}).get(hand, 1.0)
+            cl.append(dict(p=[tuple(q) for q in P], w=w, layer='front', mat=skin, root=1.0, belly=.15, taper=.5, tip=.62,
+                           dome=0.0, no_shine=True, root_k=.9, k=spec.get('k', 1.08)))
+            dep.append(D); arm_of.append(arm)
+    if not cl: return
+    order = np.argsort(-np.array(dep))     # farther first
+    cl = [cl[i] for i in order]; arm_of = [arm_of[i] for i in order]
+    fs = dict(clumps=cl, seed=9, shine=[], gamma=spec.get('gamma', 1.2))
+    cc = concept(s, fs, frame=(0.0, 0.0, 1.0))
+    out, st, shn = reduce(cc, spec.get('thr', (.06, .16, .34, .66)))
+    S, line = polish(s, out, st, shn, cc['order'], (skin,), cl, major_w=0.0)
+    hand = out >= 0
+    if not hand.any(): return
+    mt = s.mid[skin]
+    s.M[hand] = mt; s.S[hand] = np.clip(S[hand], 1, s.mats[mt].cap); s.alpha |= hand; s.keep[hand] = True
+    ids = np.array([kit.ID[a] for a in arm_of] + [0])
+    s.id[hand] = ids[out[hand]]
+    hd = s.dep[hand]; s.dep[hand] = np.minimum(hd, np.min(dep) - 2) if np.isfinite(hd).all() else np.min(dep) - 2
+    # the knuckle: the first joint of each finger, a light pixel on its lit edge
+    for i, c in enumerate(cl):
+        if len(c['p']) < 3: continue
+        x, y = int(c['p'][1][0]), int(c['p'][1][1] - 1)
+        if 0 <= x < CW and 0 <= y < CH and out[y, x] == i and s.S[y, x] >= 3: s.S[y, x] = min(s.S[y, x] + 1, s.mats[mt].cap)
+    s.fingers2d = dict(out=out, line=line)
+
+
+FINGERS = ((-.135, .5, -7), (-.045, .56, -2), (.045, .52, 3), (.13, .42, 8))   # index..pinky: knuckle offset, length, fan (deg)
+
+
+def hand2d_clumps(h):
+    """one hand drawn in 2D, in cell px: h = dict(wrist=(u, v), ang (deg; 0 = fingers down, + toward the cell's right), L (px, wrist to
+    the middle fingertip), curl (deg per joint), mirror (1 or -1: which side the index is on), thumb=(x, y, ang, len) or None,
+    hide=(finger indices not drawn)). Returns (palm clumps, finger clumps)"""
+    a = math.radians(h.get('ang', 0)); L = h['L']; m = h.get('mirror', 1)
+    ax = np.array([math.cos(a), -math.sin(a)]); ay = np.array([math.sin(a), math.cos(a)])   # across, along (fingers)
+    W = np.array(h['wrist'], float)
+    def P(x, y): return tuple(W + (ax * x * m + ay * y) * L)
+    pw = h.get('palm_w', .2)
+    palm = [dict(p=[P(0, -.04), P(0, .22), P(0, .44)], w=pw * L, layer='front', root=.8, belly=.6, taper=.4, tip=.92, dome=0.0,
+                 no_shine=True, root_k=1.0, k=h.get('k', 1.05))]
+    fing = []
+    for i, (x, ln, fan) in enumerate(FINGERS):
+        if i in h.get('hide', ()): continue
+        ln = ln * h.get('len', 1.0) * (h.get('lens') or (1, 1, 1, 1))[i]; fan = math.radians(fan * m + h.get('fan', 0) * m * (i - 1.5))
+        x = x * h.get('spread', 1.0)
+        c = math.radians(h.get('curl', 12) * (1 + .15 * i))
+        d = np.array([math.sin(fan), math.cos(fan)])
+        pts = [(x, .42)]; p = np.array([x, .42])
+        for seg in (.45, .32, .23):
+            p = p + d * ln * seg; pts.append(tuple(p))
+            d = np.array([d[0] * math.cos(c) - d[1] * math.sin(c) * -m * h.get('curl_side', 0), d[1] * math.cos(c) + d[0] * math.sin(c) * m * h.get('curl_side', 0)])
+            d = d * (1 - .0) ; d = d / np.linalg.norm(d)
+        fing.append(dict(p=[P(*q) for q in pts], w=h.get('fw', .058) * L * (1.06 - .06 * i), layer='front', root=1.0, belly=.2,
+                         taper=.45, tip=.6, dome=0.0, no_shine=True, root_k=.92, k=h.get('k', 1.05)))
+    if h.get('thumb'):
+        tx, ty, ta, tl = h['thumb']; d = np.array([math.sin(math.radians(ta)), math.cos(math.radians(ta))])
+        q0 = np.array([tx, ty]); pts = [tuple(q0), tuple(q0 + d * tl * .55), tuple(q0 + d * tl)]
+        fing.insert(0, dict(p=[P(*q) for q in pts], w=.075 * L, layer='front', root=1.0, belly=.25, taper=.5, tip=.6, dome=0.0,
+                            no_shine=True, root_k=.9, k=h.get('k', 1.05)))
+    return palm, fing
+
+
+def _stamp(s, cl, mat, idn, dep, lines=True, thr=(.06, .16, .34, .66), gamma=1.2):
+    cc = concept(s, dict(clumps=cl, seed=9, shine=[], gamma=gamma), frame=(0.0, 0.0, 1.0))
+    out, st, shn = reduce(cc, thr)
+    if lines: S, line = polish(s, out, st, shn, cc['order'], (mat,), cl, major_w=0.0)
+    else: S, line = st, np.zeros_like(out, bool)
+    m = out >= 0; mt = s.mid[mat]
+    s.M[m] = mt; s.S[m] = np.clip(S[m], 1, s.mats[mt].cap); s.alpha |= m; s.keep[m] = True; s.id[m] = idn; s.dep[m] = dep
+    return out
+
+
+def hands2d(s):
+    """drill 2, the hands drawn in 2D at the posed 3D wrists (concept at 3x, reduced, polished): the back of the hand, then four
+    fingers fanning from the knuckles, each a tapered cylinder lit from the top left, a deep line where one finger lies beside the
+    next, a light pixel on each knuckle"""
+    for h in s.C['hands2d']:
+        arm = h.get('arm', 'armL'); Wr = s.fig['sk'][arm][2]
+        u, v = s.proj(Wr); h = dict(h, wrist=(u + h.get('dx', 0), v + h.get('dy', 0)))
+        palm, fing = hand2d_clumps(h)
+        D = kit.project(Wr, s.turn, s.shift)[2] - 30
+        mat = h.get('mat', 'skin')
+        thr = h.get('thr', (.04, .12, .3, .62))
+        _stamp(s, palm, mat, kit.ID[arm], D, lines=False, thr=thr)
+        out = _stamp(s, fing, mat, kit.ID[arm], D - 1, thr=thr)
+        for i, c in enumerate(fing):
+            x, y = int(c['p'][0][0]), int(c['p'][0][1])
+            if 0 <= x < CW and 0 <= y < CH and out[y, x] == i and s.S[y, x] >= 3: s.S[y, x] = min(s.S[y, x] + 1, s.mats[s.mid[mat]].cap)
 
 
 METHODS = []

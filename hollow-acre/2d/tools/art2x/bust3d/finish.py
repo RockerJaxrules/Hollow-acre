@@ -235,7 +235,8 @@ class Bust:
             o = s.outside == i
             if o.any():
                 oc = grade(mt.outline, mt.kind, 0) if grade else mt.outline
-                lc = mix(oc, cols[1], s.C.get('lines', {}).get('lit_outline', .45)) if mt.kind != 'skin' else oc
+                lo = s.C.get('lines', {}).get('lit_outline_hair' if mt.kind == 'hair' else 'lit_outline', s.C.get('lines', {}).get('lit_outline', .45))
+                lc = mix(oc, cols[1], lo) if mt.kind != 'skin' else oc
                 img[o & ~s.outside_lit, :3] = oc; img[o & s.outside_lit, :3] = lc; img[o, 3] = 255
         for (y, x), c in s.extra.items():
             img[y, x, :3] = grade(c, 'face', 4) if grade else c; img[y, x, 3] = 255

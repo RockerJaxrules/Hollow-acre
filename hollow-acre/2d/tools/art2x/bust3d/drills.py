@@ -76,6 +76,10 @@ def hair_folder(out, note=''):
         rows.append([tile(sh, sbox, 'SUN HAVEN (reference) %s' % shn), tile(img, box, 'OURS %s' % what), tile(r3, box, 'round 3b (before the drill)')])
         rows1.append([tile(sh, sbox, 'SH %s' % shn, 1), tile(img, box, 'ours', 1)])
         M[cid] = dict(measures(cid), before=measures(old) if old else None)
+        b = bust3d.bust(cid); hm = b.where(*[k for k, m in b.C['mats'].items() if m.get('kind') == 'hair' and k not in ('beard', 'stubble')])
+        ey = int(b.proj(b.fig['head']['eyes'][1], head=True)[1])
+        M[cid]['hair'] = hair_stats(img, ey, hm)
+        M[cid]['hair_sun_haven_' + shn] = hair_stats(sh[:, sbox[0]:sbox[2]], int(sbox[3] * .48))
         Image.fromarray(img).save(os.path.join(out, 'cell_%s.png' % cid))
         Image.fromarray(img[box[1]:box[3], box[0]:box[2]]).save(os.path.join(out, 'crop_%s.png' % cid))
     Image.fromarray(bust3d.sheet(rows, gap=6)).save(os.path.join(out, 'sh_ref.png'))
@@ -85,7 +89,55 @@ def hair_folder(out, note=''):
     print(json.dumps(M, indent=1))
 
 
+HANDS = [('mae_d2', 'mae', 'Caitlyn: a hand on the hip', ('Vaan', 'Spring', (130, 165, 195, 228)), (78, 162, 143, 225)),
+         ('gideon_d2', 'gideon', 'Gideon: a hand on the bicep (arms folded)', ('Wesley', 'Spring', (45, 125, 115, 190)), (55, 112, 125, 177))]
+
+
+def hands_folder(out):
+    os.makedirs(out, exist_ok=True)
+    import kit_clumps   # noqa: F401
+    rows, M = [], {}
+    for cid, old, what, (shn, season, sbox), box in HANDS:
+        img = bust3d.cell(cid); r3 = bust3d.cell(old)
+        rows.append([tile(sh_img(shn, season), sbox, 'SUN HAVEN (reference) %s' % shn, 4), tile(img, box, 'OURS %s' % what, 4),
+                     tile(r3, box, 'round 3b (before the drill)', 4)])
+        b = bust3d.bust(cid)
+        Image.fromarray(img).save(os.path.join(out, 'cell_%s.png' % cid))
+        Image.fromarray(img[box[1]:box[3], box[0]:box[2]]).save(os.path.join(out, 'crop_%s.png' % cid))
+        M[cid] = dict(fingers_drawn=4, finger_px_wide=round(2 * b.C['hands2d'][0]['fw'] * b.C['hands2d'][0]['L'], 1),
+                      hand_len_px=b.C['hands2d'][0]['L'], colours=len({tuple(c) for c in img[img[..., 3] > 0][:, :3]}),
+                      lines=round(float(bust3d.line_density(img)), 1))
+    M['reference'] = 'SH hands at bust scale: about 22-28 px wrist to fingertip, fingers 2-4 px wide, a line between each'
+    Image.fromarray(bust3d.sheet(rows, gap=6)).save(os.path.join(out, 'sh_ref.png'))
+    with open(os.path.join(out, 'measures.json'), 'w') as f: json.dump(M, f, indent=1)
+    print(json.dumps(M, indent=1))
+
+
+def hair_stats(img, rows, hair=None):
+    """the two hair measures the critic asked for (hair drill r1), the same rule for ours and the reference crop:
+    interior dark-line pixels per hair pixel (lower is better), and the longest highlight run (the shine band: the largest
+    8-connected cluster of the hair's top 4 % in value, its longest side in px). rows: the crop's rows (the hair above the eyes);
+    hair: our hair mask, else every non-skin opaque pixel"""
+    from scipy import ndimage
+    im = img[:rows]; a = im[..., 3] > 0
+    r_, g_, b_ = [im[..., i].astype(int) for i in range(3)]
+    L = bust3d.L_of(im)
+    skin = (r_ > g_) & (g_ > b_) & (r_ - b_ > 40) & (L > .5) & (r_ > 170)
+    H = (hair[:rows] if hair is not None else (a & ~skin)) & a
+    inner = ndimage.binary_erosion(H, iterations=1)
+    med = ndimage.median_filter(L, size=3)
+    ln = inner & (L < med - .12) & (L < .4)
+    hv = L[H]; thr = np.percentile(hv, 96) if len(hv) else 1
+    hi = H & (L >= thr)
+    lab, n = ndimage.label(hi, structure=np.ones((3, 3)))
+    run = 0
+    for sl in ndimage.find_objects(lab) if n else []:
+        run = max(run, sl[0].stop - sl[0].start, sl[1].stop - sl[1].start)
+    return dict(line_per_hair_px=round(float(ln.sum()) / max(int(H.sum()), 1), 3), longest_highlight_px=int(run), hair_px=int(H.sum()))
+
+
 if __name__ == '__main__':
     cmd = sys.argv[1]
     if cmd == 'preview': preview(sys.argv[2], sys.argv[3], len(sys.argv) > 4 and sys.argv[4] == 'grid')
     elif cmd == 'hair': hair_folder(sys.argv[2], ' '.join(sys.argv[3:]))
+    elif cmd == 'hands': hands_folder(sys.argv[2])
