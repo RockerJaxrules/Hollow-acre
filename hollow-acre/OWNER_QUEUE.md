@@ -275,8 +275,21 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
 - MORNING LIST (decisions and things to look at):
   1. The P4 Source of Truth slice plan (world/SOT_PLAN.md and judge/p4_sot_owner), if ready: approve or change the
      slice before any world art is drawn.
-  2. The portrait drills: if two rounds of the hand-placed method still gain under half a point, the owner's call on
-     how to go on (keep going, a simpler portrait style, or a human artist for portraits only).
+  2. PORTRAITS NEED YOUR CALL (the trigger was hit overnight). The bar is the hidden Sun Haven piece's score in the same
+     round. Hand-placed pixel drills, round by round:
+     - Hair (Sun Haven 8.5): Caitlyn 4.5, 5, 5.5, 5.5, 6, 6; Everett 4.5, 5.5, 5.5, 6, 6, 6; Gideon 5, 5, 5, 5, 5.5, 5.5.
+       It has plateaued at about 6 for two rounds.
+     - Hands (Sun Haven 7-8): Caitlyn 4.5, 4, 5.5, 6, 6.5; Gideon 3.5, 4, 4.5, 5, 5.5. Still climbing about 0.5 a round.
+     A bust can't pass while its hair is stuck, so the drills are paused (no more spending) until you decide. Options:
+     a) keep drilling: many more rounds, with no sure end, because hair has stalled about 2.5 points short;
+     b) a human pixel artist for the 33 portraits only (the surest way to Sun Haven's level). Our kits, the poses and the
+        likeness notes hand straight over;
+     c) you sketch or approve concept art for each character, which we then pixel. That is how Sun Haven's own studio
+        works: sketch, pixelate, polish;
+     d) park the portraits (today's stay in the game) and put the effort into the areas where code-drawn art can
+        realistically match Sun Haven (icons, crops, furniture, buildings, nature, the world slice). Come back to
+        portraits later with better kits.
+     Coordinator's recommendation: d) now, and b) or c) for the portraits when you're ready.
   3. Caitlyn's eye colour (grey-green from the photos, or blue as today), still open.
   4. The game's night look: the moonlit grade turns everything a saturated blue in brightened previews. Keep it, or
      revisit it in P4.8.
