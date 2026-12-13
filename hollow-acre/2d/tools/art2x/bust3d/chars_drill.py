@@ -170,3 +170,11 @@ def add(CHARS):
     # the far hand raised to the glasses, in front of the face, its elbow out to the frame's edge
     hip = dict(m2['hip'], eL=(36, 16, -40), eR=(-36, -30, 18), wR=(36, -26, 22), fR=(.25, -.35, .9), nR=(-.2, -1, .2), curlR=(.25, .35, .25))
     CHARS['mae_d4'] = dict(m2, hip=hip, head='mae_n', head_turn=6, hands2d=[])
+    # the method change (hair r4, hands r3): the hair and the hands are hand-placed pixel grids (grids.py, bust3d/grids/*.pxg) over the
+    # bald 3D head and the posed 3D hand; the 3D render is only the underlay. <id>_px: the hair; <id>_pxh: plus the hands.
+    mats = dict(CHARS['mae_d1']['mats']); mats['skin'] = dict(mats['skin'], cols=m['mats']['skin']['cols'])   # the face's own skin back
+    CHARS['mae_px'] = dict(CHARS['mae_d1'], pre_lines=None, clumps=None, mats=mats, grids=['mae_hair.pxg'])
+    CHARS['pip_px'] = dict(CHARS['pip_d1'], pre_lines=None, clumps=None, grids=['pip_hair.pxg'])
+    CHARS['gideon_px'] = dict(CHARS['gideon_d1'], pre_lines=None, buzz2d=None, grids=['gideon_hair.pxg'])
+    CHARS['mae_pxh'] = dict(CHARS['mae_px'], hands2d=[], grids=['mae_hair.pxg', 'mae_hand.pxg'])
+    CHARS['gideon_pxh'] = dict(CHARS['gideon_px'], grids=['gideon_hair.pxg', 'gideon_hand.pxg'])

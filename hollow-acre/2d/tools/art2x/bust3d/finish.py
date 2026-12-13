@@ -269,6 +269,9 @@ class Bust:
                 if (x + y) % 2 == 0 and s.line[y, x] == 0: s.M[y, x] = s.mid[b]; s.S[y, x] = min(s.S[y, x] + 1, 3); s.keep[y, x] = True
         hook = s.C.get('hand')
         if hook: hook(s)
+        if s.C.get('grids'):   # the drills' method change: hand-placed pixel grids over the 3D underlay (grids.py)
+            import grids
+            for g in s.C['grids']: grids.apply(s, g)
         s.shine()
         s.melt(1)
         if s.C.get('face'):

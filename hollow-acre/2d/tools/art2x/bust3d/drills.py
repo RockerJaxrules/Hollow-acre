@@ -58,22 +58,28 @@ HAIR = [('mae_d1', 'mae', 'Caitlyn: long, wavy, fading to pink', ('Lucia', 'Spri
         ('gideon_d1', 'gideon', 'Gideon: a matte buzz edge', ('Nathaniel', 'Spring', (50, 0, 182, 118)))]
 
 
+# the method change (hair r4 / hands r3): hand-placed grids (grids.py); "before" is the procedural kit's last round
+HAIR_PX = [('mae_px', 'mae_d1', 'Caitlyn: long, wavy, fading to pink', ('Lucia', 'Spring', (8, 0, 140, 118))),
+           ('pip_px', 'pip_d1', 'Everett: a full side-swept fringe, messy top', ('Liam', 'Spring', (4, 0, 136, 118))),
+           ('gideon_px', 'gideon_d1', 'Gideon: a matte buzz, M hairline', ('Nathaniel', 'Spring', (50, 0, 182, 118)))]
+
+
 def tile(img, box, label_txt, k=3):
     c = bust3d.on_bg(img)[box[1]:box[3], box[0]:box[2]]
     return bust3d.label(bust3d.scale(c, k), label_txt, h=14)
 
 
-def hair_folder(out, note=''):
+def hair_folder(out, note='', items=None):
     """the hair drill folder: each of ours (head crop) beside the matching Sun Haven head crop at the same scale (3x), TODAY (round 3b)
     beside, the 1x crops, and the numbers"""
     os.makedirs(out, exist_ok=True)
     rows, rows1, M = [], [], {}
-    for cid, old, what, (shn, season, sbox) in HAIR:
+    for cid, old, what, (shn, season, sbox) in (items or HAIR):
         img = bust3d.cell(cid); x0, y0, x1, y1, fr = head_box(cid, img)
         box = (x0, 0, x1, min(y1, 118))
         sh = sh_img(shn, season)
         r3 = bust3d.cell(old)
-        rows.append([tile(sh, sbox, 'SUN HAVEN (reference) %s' % shn), tile(img, box, 'OURS %s' % what), tile(r3, box, 'round 3b (before the drill)')])
+        rows.append([tile(sh, sbox, 'SUN HAVEN (reference) %s' % shn), tile(img, box, 'OURS %s' % what), tile(r3, box, 'before (%s)' % old)])
         rows1.append([tile(sh, sbox, 'SH %s' % shn, 1), tile(img, box, 'ours', 1)])
         M[cid] = dict(measures(cid), before=measures(old) if old else None)
         b = bust3d.bust(cid); hm = b.where(*[k for k, m in b.C['mats'].items() if m.get('kind') == 'hair' and k not in ('beard', 'stubble')])
@@ -93,19 +99,24 @@ HANDS = [('mae_d2', 'mae', 'Caitlyn: a hand on the hip', ('Vaan', 'Spring', (130
          ('gideon_d2', 'gideon', 'Gideon: a hand on the bicep (arms folded)', ('Wesley', 'Spring', (45, 125, 115, 190)), (55, 112, 125, 177))]
 
 
-def hands_folder(out):
+HANDS_PX = [('mae_pxh', 'mae_d2', 'Caitlyn: a hand on the hip', ('Vaan', 'Spring', (130, 165, 195, 228)), (78, 162, 143, 225)),
+            ('gideon_pxh', 'gideon_d2', 'Gideon: a hand on the far bicep', ('Wesley', 'Spring', (45, 125, 115, 190)), (55, 112, 125, 177))]
+
+
+def hands_folder(out, items=None):
     os.makedirs(out, exist_ok=True)
     import kit_clumps   # noqa: F401
     rows, M = [], {}
-    for cid, old, what, (shn, season, sbox), box in HANDS:
+    for cid, old, what, (shn, season, sbox), box in (items or HANDS):
         img = bust3d.cell(cid); r3 = bust3d.cell(old)
         rows.append([tile(sh_img(shn, season), sbox, 'SUN HAVEN (reference) %s' % shn, 4), tile(img, box, 'OURS %s' % what, 4),
-                     tile(r3, box, 'round 3b (before the drill)', 4)])
+                     tile(r3, box, 'before (%s)' % old, 4)])
         b = bust3d.bust(cid)
         Image.fromarray(img).save(os.path.join(out, 'cell_%s.png' % cid))
         Image.fromarray(img[box[1]:box[3], box[0]:box[2]]).save(os.path.join(out, 'crop_%s.png' % cid))
         h2 = b.C.get('hands2d') or []
-        M[cid] = dict(method='2D hand at the 3D wrist' if h2 else '3D grip (round 3b) + outline-colour finger gaps + the beard plane',
+        gr = [g for g in (b.C.get('grids') or []) if 'hand' in g]
+        M[cid] = dict(method=('hand-placed pixel grid ' + gr[0]) if gr else '2D hand at the 3D wrist' if h2 else '3D grip (round 3b) + outline-colour finger gaps + the beard plane',
                       fingers_drawn=4, colours=len({tuple(c) for c in img[img[..., 3] > 0][:, :3]}), lines=round(float(bust3d.line_density(img)), 1))
         if h2: M[cid].update(finger_px_wide=round(2 * h2[0]['fw'] * h2[0]['L'], 1), hand_len_px=h2[0]['L'])
     M['reference'] = 'SH hands at bust scale: about 22-28 px wrist to fingertip, fingers 2-4 px wide, a line between each'
@@ -150,5 +161,5 @@ def hair_stats(img, rows, hair=None):
 if __name__ == '__main__':
     cmd = sys.argv[1]
     if cmd == 'preview': preview(sys.argv[2], sys.argv[3], len(sys.argv) > 4 and sys.argv[4] == 'grid')
-    elif cmd == 'hair': hair_folder(sys.argv[2], ' '.join(sys.argv[3:]))
-    elif cmd == 'hands': hands_folder(sys.argv[2])
+    elif cmd == 'hair': hair_folder(sys.argv[2], items=HAIR_PX if sys.argv[3:4] == ['px'] else None)
+    elif cmd == 'hands': hands_folder(sys.argv[2], items=HANDS_PX if sys.argv[3:4] == ['px'] else None)
