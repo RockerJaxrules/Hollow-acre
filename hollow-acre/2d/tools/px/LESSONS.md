@@ -2649,6 +2649,37 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1i s0 critic] A plain shut blink over a fear tier reads as calm: from scared on the blink is a squeezed wince ("> <" lids, a crease
   under each eye).
 
+## Chat portraits v2, bust-up 160x192 (P2a, Dec 13: r1 Caitlyn 5.5, Everett 4, Gideon 5)
+- **[OWNER, P2a, Dec 13, verbatim]** "your not using sun haven for a reference enough look at the sun haven chat sprites they need to look
+  more like those ones" (and Sun Haven is the reference "for evrything"). Understood: a front-on head-and-shoulders portrait polished
+  by our own rules is not the target. Measure the reference's chat busts first (framing to the hips, a three-quarter turn, a pose with
+  the hands showing, adult anime faces, sharp tapered locks, real cloth folds, a rim light) and design toward them in our own
+  characters; put the reference beside ours at the same scale (sh_ref.png) before any critic round.
+
+- [P2a bust r1, 3/10 beside SH] Shapes lit by formulas and stepped into ramps read as "pale flat vector art" beside hand-rendered
+  busts: the reference turns the figure three-quarter, outlines near-black all round, uses 5-6 tones a material and dozens of inner
+  lines (15+ tapered locks with two hard shine bands; coats with lapels, ~20 folds, buttons, cuffs; full hands with fingers). Measure
+  tones and inner lines per material against the reference before sending; a generator's smooth volumes alone will not get there.
+- [P2a bust r1, blocking] Folded arms drawn as two tubes make one flat striped bar with a knuckle nub at each end: pose them in 3D
+  (one hand tucked under the far arm, the other's fingers over the bicep), with an elbow and sleeve crease and an inner contour where
+  each arm crosses the torso; sleeves of the shirt's colour need their own outline or they merge into a coat-hanger shape.
+- [P2a bust r1, blocking, repeated: portraits Nov 9] Two teeth under a lip read as fangs: a full upper row or a closed grin.
+- [P2a bust r1] A 1 px cool rim all round at night reads as a halo; light night from one side (a warm lantern key, cool shadows).
+- [P2a r1, blocking] A child in a bust-up reads 16-20 when he gets the adults' frame: a long thin neck, a pointed chin, adult-sized eyes,
+  square glasses, square shoulders and the crown as high as the adults'. Sit a child about 15 px lower in the frame, with a short neck,
+  a soft round jaw, bigger eyes, rounded frames and narrow sloping shoulders.
+- [P2a r1, blocking] A narrow dark-red point hanging under a beard reads as a tongue or dripping blood, worst under an open mouth. A
+  neckerchief is a WIDE knotted triangle, clear of the beard, in a brighter red with a lit knot.
+- [P2a r1] Hair behind the neck drawn as straight tan locks cut square at a strap reads as straps. Back hair needs the same clumps,
+  ends and colour (the pink ends too) as the front, and darker.
+- [P2a r1] A black top shaded from two bust volumes makes rings of ovals (banding, pillow shading). Shade cloth by one big form and a
+  fold under each breast; the cleavage is one soft 1 px line, never a cluster.
+- [P2a r1] Smooth glossy bands on hair and beard read as plastic or slicked back; a buzz cut is matte. Shine in broken clumps only.
+- [P2a r1] A beard whose top edge is a straight line at nose height reads as a mask: curve the cheek line down toward the moustache.
+- [P2a r1] A wet grade that greys blonde to sage ages the face: soaked hair goes darker and warmer (toward honey), never grey.
+- [P2a r1] Faces with no planes read flat next to today's: a nose needs a lit bridge and a shaded side plane, the cheeks a soft plane.
+- [P2a r1] A side-eye only reads when the brows, lids and mouth move 2-3 px each with the irises to one side.
+
 ## Faces and makeup on a 48x64 walker (wardrobe #378, Nov 28: r1 5/10, r2 4.5/10, the survivors shipped)
 - A mark on a face must keep about 2 value steps of contrast on BOTH light and dark skin. A fixed colour that reads on pale skin vanishes on dark skin (brows, shadow, ink) and a pale one vanishes on light skin (scars, metal). Push each pixel's brightness away from the skin pixel it lands on: dark marks always darker, scars always lighter, never flip a dark mark to grey.
 - Blush on dark skin as a red pixel reads as a cut. Mix the blush half into the skin's own colour so it warms the cheek.
