@@ -1,0 +1,9 @@
+Judge brief, PLAYER SHEET v2 (style 2: chibi-leaning, run-down horror mood), P1f hair BATCH 4, round 1: eight more hairstyles for
+the wardrobe (behind ?hd=1 only): undercut, quiff, pompadour, faux hawk, receding, cornrows, bowl cut, side shave. Each must read
+as that style at the game's 1x, be its own silhouette, beat what the game draws for it today (its legacy style's v2 sheet), and
+match the 26 locked v2 hairstyles' finish (STANDARD.md 7, LESSONS P1f rows).
+
+Sheets: b4_1x.png (all eight, idle S W N E, both bodies, at the game's 1x shown at 2x) first; then oldnew_<style>.png (the legacy
+style above, the new one below), b4_idle_3x.png and b4_axe_3x.png (1.5x the art), hair_<style>.png (per style: S W N E rows, idle,
+walk, run, the axe's wind-up and hit, sit, both bodies), tools_<style>.png (every held pose of every tool, as the
+game stacks them), dyes.png, night.png (day, then moonlight only), silhouettes.png, check.txt.

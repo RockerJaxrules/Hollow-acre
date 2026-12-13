@@ -41,6 +41,9 @@ def setup():
     RAMPS[HAIR_MAT] = pl2x.style_ramp('hair')   # key set (b): the hair slot's six v2 steps
     if HAIR_MAT not in MAT_ID: MAT_ID[HAIR_MAT] = len(MAT_NAME); MAT_NAME.append(HAIR_MAT)
     CAP[HAIR_MAT] = 5
+    RAMPS['s2_tie'] = pl2x.style_ramp('acc')   # (batch 5: the tied styles' tie, in the acc slot's key set (b): wardrobe378 maps it to `headacc`)
+    if 's2_tie' not in MAT_ID: MAT_ID['s2_tie'] = len(MAT_NAME); MAT_NAME.append('s2_tie')
+    CAP['s2_tie'] = 5
 
 def hair_parts(F, style):
     """the style drawn on F (its own head), in the hair slot's colours"""
@@ -740,7 +743,7 @@ STACK_TOL = 2   # px: a tool head and a crown feature whose middles are this nea
 # axe head sat dead centre on the mohawk's fan and read as one column)
 STACK_W = 20   # px: a crown feature this wide or narrower can stack into a column with a tool head (a crest's fan, a knot, a bun);
 # a wider mass (an afro's dome, a lob's curtain) cannot: the head sits on it or crosses it, it does not extend it
-STACK_FROM = set(hairs2.BATCHES['b2'] + hairs2.BATCHES['b3'])   # (the rule holds from batch 2 on; the locked batch-1 styles are reported, not changed)
+STACK_FROM = set(sum((v for k, v in hairs2.BATCHES.items() if k != 'b1'), []))   # (the rule holds from batch 2 on; the locked batch-1 styles are reported, not changed)
 def stacks(fac, thead, hm, head):
     """facing N or S: each crown feature (hair FEATURE+ px past the bald outline) that a visible tool head touches, their middles
     within STACK_TOL px of one column: [px of the feature]"""
@@ -1210,6 +1213,76 @@ def iou_report(styles, judge):
     with open(os.path.join(judge, 'silhouettes.txt'), 'w') as f: f.write('\n'.join(lines) + '\n')
     print('\n'.join(lines), flush=True)
 
+# ---------------------------------------------------------------- batch 4 on: the round's other sheets (one folder per round, local)
+LEGACY = {}   # style -> its legacy style (WARDROBE_ART's `legacy`, what the game draws in its place until its own sheets are in)
+def legacy_of(st):
+    if not LEGACY:
+        import re
+        src = open(os.path.join(pl2x.D2 if hasattr(pl2x, 'D2') else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'),
+                                'src', 'wardrobe_art378.js')).read()
+        for m in re.finditer(r'\{"id":"(\w+)","cat":"(hair|beard)"[^{}]*?"legacy":\{"(style|beard)":"(\w+)"\}', src):
+            LEGACY[('beard_' if m.group(2) == 'beard' else '') + m.group(1)] = ('beard_' if m.group(3) == 'beard' else '') + m.group(4)
+    return LEGACY.get(st)
+
+def cell(layers, body, c, fac, i, box, dye=None, moon=False):
+    return bcell(layers, body, c, fac, i, box, dye=dye, moon=moon)
+
+def one_x(im):
+    """the 2x art at the game's 1x (halved), shown at 2x"""
+    o = im.resize((im.width // 2, im.height // 2), Image.LANCZOS); return o.resize((o.width * 2, o.height * 2), Image.NEAREST)
+
+def batch_judge(styles, judge, tag='b4', base=None):
+    """the folder's batch sheets: all at the game's 1x, the idle and the axe at 1.5x the art, the legacy style beside each (what the game
+    draws in its place today), every held pose per style, the five dyes, the moonlight plate, the silhouettes against every style.
+    base: a style worn under each (a beard's hair) or None"""
+    os.makedirs(judge, exist_ok=True); hb = (14, 16, 82, 104)
+    lay = lambda st: [st] + ([base] if base else [])
+    rows = [strip([cell(lay(st), bd, 'idle', f, 0, hb) for bd in 'mf' for f in FACINGS], lw=74, lab=st[6:] if is_beard(st) else st) for st in styles]
+    one_x(stack(rows, heads=[(74, 'idle S W N E, male | female (at the game\'s 1x, shown at 2x)')])).save(os.path.join(judge, f'{tag}_1x.png'), optimize=True)
+    for nm, picks in (('idle', [('idle', 0)]), ('axe', [('axe', 2), ('axe', 5)])):
+        rows = [strip([cell(lay(st), bd, c, f, i, hb) for bd in 'mf' for c, i in picks for f in FACINGS], every=4, lw=74, lab=st[6:] if is_beard(st) else st) for st in styles]
+        im = stack(rows, heads=[(74, ('idle S W N E' if nm == 'idle' else 'axe wind-up S W N E, hit S W N E') + ', male | female')])
+        im.resize((im.width * 3 // 2, im.height * 3 // 2), Image.NEAREST).save(os.path.join(judge, f'{tag}_{nm}_3x.png'), optimize=True)
+    for st in styles:
+        lg = legacy_of(st)
+        rows = []
+        for who, s_ in ((f'legacy {lg}', lg), ('new ' + st, st)):
+            if not s_: continue
+            ls = [s_] + ([base] if base else [])
+            rows.append(strip([cell(ls, bd, c, f, i, hb) for bd in 'mf' for c, i in (('idle', 0),) for f in FACINGS] +
+                              [cell(ls, bd, 'axe', f, 5, hb) for bd in 'm' for f in ('S', 'N')], every=4, lw=74, lab=who.replace('beard_', '')))
+        im = stack(rows, heads=[(74, 'idle S W N E male | female | axe hit S N male: the legacy style (what the game draws for it until its own sheets are in) above, new below')])
+        im.resize((im.width * 3 // 2, im.height * 3 // 2), Image.NEAREST).save(os.path.join(judge, f'oldnew_{st.replace("beard_", "")}.png'), optimize=True)
+        rows = [strip([cell(lay(st), bd, c, f, i, (4, 0, 92, 116)) for bd in 'mf' for f in FACINGS], lw=70, lab=nm) for c, i, nm in HELD_POSES]
+        stack(rows, heads=[(70, f'{st}: every held pose, male S W N E | female S W N E')]).save(os.path.join(judge, f'tools_{st.replace("beard_", "")}.png'), optimize=True)
+    dc = [cell(lay(st), b, 'idle', f, 0, (18, 22, 78, 100), dye=d) for st in styles for d in DYES for b, f in (('m', 'S'), ('m', 'N'), ('f', 'W'))]
+    per = len(DYES) * 3; drows = [strip(dc[k * per:(k + 1) * per], every=3, gap=6, lw=74, lab=(st[6:] if is_beard(st) else st)) for k, st in enumerate(styles)]
+    stack(drows, heads=[(74 + k * (3 * 60 + 6), n + ' (m S, m N, f W)') for k, n in enumerate(['black', 'blonde', 'ginger', 'grey', 'plum'])]).save(os.path.join(judge, 'dyes.png'), optimize=True)
+    rows = []
+    for moon in (False, True):
+        for st in styles:
+            rows.append(strip([cell(lay(st), bd, c, f, i, (18, 22, 78, 100), moon=moon) for bd in 'mf' for c, i, f in (('idle', 0, 'S'), ('idle', 0, 'W'), ('idle', 0, 'N'), ('axe', 2, 'S'))],
+                              lw=74, lab=('night ' if moon else 'day ') + (st[6:] if is_beard(st) else st)))
+    stack(rows, heads=[(74, 'idle S W N and the axe wind-up S, male | female; day, then moonlight only (as sheets2x.night)')]).save(os.path.join(judge, 'night.png'), optimize=True)
+    if not is_beard(styles[0]):
+        allst = sum(hairs2.BATCHES.values(), [])
+        setup(); t = iou_table(allst); lines = []
+        mine = {(a, b): v for (a, b), v in t.items() if a in styles or b in styles}
+        worst = sorted(((max(v.values()), a, b, max(v, key=v.get)) for (a, b), v in mine.items()), reverse=True)
+        bad = [x for x in worst if x[0] > IOU_MAX]
+        for fac, group, lim in IOU_TIGHT:
+            for (a, b), v in mine.items():
+                if a in group and b in group:
+                    w = max(x for (bd, f), x in v.items() if f == fac); lines.append(f'{"PASS" if w <= lim else "FAIL"} hair-silhouettes-{fac} {a}-{b}: facing {fac} IoU at most {w:.2f} (want {lim} or less)')
+        lines.append(f'{"PASS" if not bad else "FAIL"} hair-silhouettes: {len(worst)} pairs (the batch against every style, both bodies, S W N E), IoU at most '
+                     f'{worst[0][0]:.2f} ({worst[0][1]}-{worst[0][2]}, {worst[0][3][0]} {worst[0][3][1]}; want {IOU_MAX} or less)' + (f'; over it: ' + ', '.join(f'{a}-{b} {w:.2f}' for w, a, b, _ in bad[:8]) if bad else ''))
+        lines += [f'  {w:.2f} {a}-{b} ({k[0]} {k[1]})' for w, a, b, k in worst[:14]]
+        sil_sheet(styles + sorted({legacy_of(x) for x in styles if legacy_of(x)})).save(os.path.join(judge, 'silhouettes.png'), optimize=True)
+        with open(os.path.join(judge, 'silhouettes.txt'), 'w') as f: f.write('\n'.join(lines) + '\n')
+        print('\n'.join(lines), flush=True)
+    else:
+        iou_report(list(styles), judge)
+
 BEARD_IDS = ['beard_' + k for k in hairs2.BEARDS]
 BEARD_MEET = ('where a tool meets the beard (every px of it), a crossing, the beard leaving its broad edge, or hidden; never lying along a strip of '
               'it nor resting on its edge; elsewhere 2+ px apart (the hands holding it no gap); no beard piece of 3 px or less')
@@ -1217,4 +1290,5 @@ if __name__ == '__main__':
     a = sys.argv[1]; styles = BATCHES[a] if a in BATCHES else BEARD_IDS if a == 'beards' else a.split(',')
     if a == 'beards' and len(sys.argv) > 3 and sys.argv[2] == 'sheets': setup(); beard_judge(styles, sys.argv[3]); raise SystemExit
     if len(sys.argv) > 3 and sys.argv[2] == 'iou': iou_report(styles, sys.argv[3])
+    elif len(sys.argv) > 3 and sys.argv[2] == 'batch': setup(); batch_judge(styles, sys.argv[3], tag=os.environ.get('HAIR_TAG', a if a in BATCHES else 'batch'), base=os.environ.get('HAIR_BASE'))
     else: main(styles, sys.argv[3] if len(sys.argv) > 3 and sys.argv[2] == 'judge' else None)

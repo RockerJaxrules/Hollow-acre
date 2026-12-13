@@ -48,3 +48,7 @@ beards/              P1f beards, all four LOCKED: moustache (7), full beard (7) 
                      with the lock polish (its side band tapering up from the jaw, the chin's shade darker by moonlight). The four at
                      the game's 1x (r2), the full beard's sheet (r2), the default player in the game with ?hd=1 (none, stubble, full
                      beard: the stubble's see-through blend checked there); the r1 and r2 briefs and the checks at the lock
+
+hair_b4/             P1f hair batch 4: bowl, faux hawk, receding, undercut and pompadour LOCKED after round 2 (blind 7, 6.5, 6.5, 6, 6),
+                     with the lock polish: the five at 1x and the axe at 1.5x as locked (hair_b4_lock_*), round 2's batch at 1x, the r1 and r2
+                     briefs and checks, the lock checks and silhouettes; quiff, cornrows and side shave go to round 3

@@ -173,6 +173,35 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the drawn buildings win on. Organic, soft forms (trees, bushes, rocks) are where the 3D method clearly wins.
 
 ## People (48x64) [owner: "look very bad so far"]
+- [P1f hair b4 r2 critic, a quiff] A narrow tall knob over the middle of the forehead reads as a top bun front on (worst on black): a quiff's
+  base is as wide as the brow, swept up and forward to one side, overhanging the forehead.
+- [P1f hair b4 r2 critic, a feature on one side] [repeated: STANDARD 7] A braid end hanging behind one ear must show on its side in every
+  facing (S and W showed it, E and N not); and texture that reads from behind (cornrows' part lines) must carry over the top front on and along
+  the side, or those views read as plain hair.
+- [P1f hair b4 r2 critic, profiles] Spikes in profile need deep notches between them (to near the skull) or the fan reads as a quiff's wedge.
+- **[RULING, the coordinator, b4 r2: STANDARD 7 wins]** A shaved side is SHORT DARK HAIR, never bare skin: the locked buzz cut's treatment
+  (the hair's own darker steps, a few lighter flecks), no scalp, no pink or maroon. [CORRECTED: the b4 r1 line "a shaved side is the skin with
+  sparse specks" read as a rash (E) and a wound (N) in round 2; and r1's clipped side read as a maroon wedge because it sat two steps down on a
+  dark ramp beside skin: keep it at the buzz's steps.]
+- [P1f hair b4 r1 critic, cornrows] Rows ending on one level line across the forehead read as a striped fringe (bangs): lay them flat on the
+  skull so the outline scallops over each row, from a natural hairline that follows the temples.
+- [P1f hair b4 r1 critic, backs] From behind a style is judged by its back alone: a level hem under a dark cap reads as a beanie, thin streaks
+  converging to a point as a pinecone. Give every back a crescent, 3-4 big clumps and ragged ends over a fade, and its own nape shape.
+- [P1f hair b4 r1 critic, lifted fronts] Four lifted fronts (undercut, quiff, pompadour, faux hawk) read as one lifted-box family front on
+  (IoU 0.87-0.89): each needs an outline of its own (the undercut's clipped temples stepping in, the quiff's narrow curl, the pompadour's
+  broad roll, the fan's points).
+- [P1f hair b4 r1, a tall top side on] KEEP_W guards only the brow (rows 30-48, x < 34.6): the axe's and pick's heads on the lead (W3, E3) reach
+  x 35 over rows 24-40 too, so a tall top (quiff, pompadour, undercut, bowl) side on keeps x 37+ there (`KEEP_W4`, `done4`); measure the near
+  miss's place (MEET_DBG) before reshaping.
+- [P1f hair b4 r1, a fan and the stack check] A crown feature is only the hair 5+ px past the bald head: a spiky fan whose valleys sit nearer
+  the skull falls apart into narrow tufts there, and the middle one stacks with a raised head. Keep the valleys 5+ px out too, so the part over
+  the crown is one mass wider than STACK_W (24 px); swept to one side, the narrow top only moved onto the axe's column.
+- [P1f hair b4 r1, thin strands] Strands 2-4 px wide drawn on the head's fractional offset take another raster frame to frame, so the per-frame
+  drawing and the pasted sprite differ (hair-fit 21 px on lank strings): snap the points to the head's whole-pixel offset (`Snap`) or hang
+  them behind the shoulders under the jaw, as the long curtains do; and strands over an eye's corner read as a bruise.
+- [P1f hair b4 r1, from behind] Lowering a tall top for the raised tools makes its back the close cuts' back (pompadour against slick 0.94,
+  quiff against swept 0.90, cornrows against receding 0.92): give each back its own outline at the sides and nape (a roll wider than the
+  slick's, a longer ducktail), not only a texture.
 - [P1h hats deer lock, the critic's 6.0] A peak drawn front on as a level band under the crown reads as a cap's band, and a back peak half
   the front's length side on reads as a neck flap: a deerstalker's signature is two near-equal peaks side on, and front on a lit crescent (thin
   ends rising to the crown's foot, thickest at the middle) that curves down toward the camera.

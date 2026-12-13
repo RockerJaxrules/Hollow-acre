@@ -222,12 +222,16 @@ def shine_one(c, lk, band, z=51.2, step=5, rim=None):
             q = Part('hair', lo, MAT, n_dome(lo, R=1.0, f=0.5), z - 0.0002, contour=0, mincl=1, pattern=np.where(lo, 9, 0), cap=rim)
             q.nocontour = ('hair',); c.parts.append(q)
 
-def fade(c, m, y0, y1, seed=1, skin_from=None):
+def fade(c, m, y0, y1, seed=1, skin_from=None, snap=False):
     """a clipper fade down a clipped area: from the top's own step at row y0 to two steps darker at y1, the bands dithered into each
     other (no hard ring: b1 critic, the side part's back); from skin_from the skin comes through in an ordered dither over 4 rows
     (75, 50, 25 % hair), locked to the head, then the skin alone"""
     y = PY - c.hy; t = np.clip((y - y0) / max(1.0, y1 - y0), 0, 1) * 2.0
     hx = ((W - PX) - c.ox if c.mir else PX - c.ox).astype(int); yy = np.floor(y).astype(int)
+    if snap:   # (batch 4: the dither's phase on the head's whole-pixel offset, as the paste moves it: with the fractional offset the per-frame
+        # drawing and the pasted sprite took another phase on a tipped head, 6 px apart; the locked styles keep the old phase)
+        hx = ((W - PX) - round(c.ox) if c.mir else PX - round(c.ox)).astype(int); yy = np.floor(PY - round(c.hy)).astype(int)
+        y = PY - round(c.hy); t = np.clip((y - y0) / max(1.0, y1 - y0), 0, 1) * 2.0
     bay = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) + 0.5) / 16.0
     th = bay[yy % 4, hx % 4]
     step = -(np.floor(t) + ((t - np.floor(t)) > th)).astype(int)
@@ -1898,3 +1902,822 @@ HAT_FIT.update({
     'spiky': 'the tufts stand 6-12 px out: under a hat only the side tufts (behind) and the short base show; or a cap sits raised on them',
     'shaggy': 'full (4 px over the skull): the hat sits a step higher; the choppy ends and the collar flicks show under it',
     'mohawk': 'the crest stands 8-13 px over the brow, fanned at its top: no hat over it (a cap pushed back, or the crest hidden under a hat); the shaved sides show'})
+
+# ================================================================ batch 4 (P1 last: the wardrobe's 15 more styles, WARDROBE_ART in
+# src/wardrobe_art378.js; each its own silhouette apart from its legacy style's, LESSONS P1f). The short and medium cuts first.
+KEEP_W4 = (37.0, 22.0, 40.0)   # side on, in the head's space: batch 4's tall tops keep 2 px off the axe's and pick's head where it passes the
+# FRONT TOP of the head on the lead (W3, E3: the head's top corner reaches x 35 over rows 24-38, above KEEP_W's brow)
+def done4(F, c):
+    if c.side and not (getattr(F, 'pitch', 0.0) or 0.0):
+        x = (W - PX - c.ox) if c.mir else (PX - c.ox); y = PY - c.hy
+        ko = (x < KEEP_W4[0]) & (y >= KEEP_W4[1]) & (y < KEEP_W4[2])
+        for p in c.parts: p.mask = p.mask & ~ko
+    done(F, c)
+
+def clipped(c, m, seed, every=2.6, z=50.6, steps=-2):
+    """clipped or buzzed hair inside the skull's own outline: short dark hair two steps under the top, in uneven vertical strokes a
+    step lighter (LESSONS P1f b1 r4: on a one-step texture two or three long strokes, never many short ones)"""
+    if m.sum() < 4: return []
+    return put(c, [m], z=z, R=1.8, bias=0.0, lb=0.0, crease=0, under=None, extra=strokes(c, m, seed=seed, every=every) + steps + 1)
+
+def shadow_under(c, top, m, z=50.65, step=-3):
+    """the dark row a long top casts on the clipped hair under its edge (the disconnect: an undercut's top overhangs its sides)"""
+    sh = m & ndi.binary_dilation(top, structure=CROSS, iterations=2) & ~top & np.roll(top, 2, 0)
+    if sh.sum() >= 2: lpart(c, sh, z, step, bias=0.0, cap=2, mincl=2)
+
+# ---- 27 Undercut (legacy: swept): a long top swept back and over to the wearer's left in three or four big clumps, its ends lying
+#      over the clipped sides; the sides and back buzzed inside the skull's outline, a dark row under the top's edge (the disconnect)
+UC_CLIP_S = [(29, 55), (31.4, 54.6), (32.0, 50.4), (32.8, 47.4), (34.8, 45.6), (38.4, 44.8), (42.0, 44.4), (45, 44.2), (48, 44.0), (51, 44.2),
+             (54, 44.4), (57.6, 44.8), (61.2, 45.6), (63.2, 47.4), (64.0, 50.4), (64.6, 54.6), (67, 55)]
+UC_NAPE = [(28, 55), (31, 59.4), (34.6, 62.8), (38.6, 64.6), (43, 65.6), (48, 66.2), (53, 65.6), (57.4, 64.6), (61.4, 62.8), (65, 59.4), (68, 55)]
+UC_CLIP_W = [(33.0, 45.4), (36.4, 44.6), (39.8, 44.4), (42.8, 45.0), (44.6, 45.4), (45.2, 48.0), (46.2, 51.0), (46.8, 54.0), (48.6, 54.2),
+             (49.6, 51.0), (53.0, 49.6), (56.8, 49.8), (58.8, 52.4), (59.6, 56.6), (61.4, 59.4), (64.0, 60.4), (67, 60.6)]
+def undercut(F):
+    c = HC(F)
+    if c.fac == 'S':
+        clip = c.shell(0.9, 0.5) & ~hole_front(c, UC_CLIP_S)
+        top = c.poly([(32.6, 40.4), (32.0, 36.6), (34.2, 32.0), (38.6, 28.4), (44.6, 26.2), (50.6, 26.0), (56.6, 27.6), (61.6, 30.8), (65.0, 35.4),
+                      (66.6, 40.4), (66.4, 44.6), (64.4, 44.0), (61.8, 43.4), (58.8, 43.2), (55.4, 43.2), (52.0, 42.4), (48.6, 41.6),
+                      (45.0, 40.8), (41.6, 40.2), (38.4, 39.8), (35.0, 40.0)])   # (b4 r2, the critic: the top overhangs a px at both temples and stops
+        # over them, so the clipped temples show under it on both sides and the outline steps in there, as side on)   # (swept over to the wearer's left, its front edge falling to
+        # that side, its ends lying over the temple; on the part's side the clipped temple shows under it from row 41)
+        lk, r, th = split(c, top, (38, 34), [-160, -40, -8, 20, 52, 90], swirl=0.5)
+        lk = HX.tips(c, lk, r, top, c.above(41), 2.2, 1.2, 271, th)
+    elif c.fac == 'N':
+        clip = c.shell(0.3, 0.1) & ~hole_front(c, UC_NAPE)   # (lock polish: inside the skull's outline, so the outline steps in under the top)
+        top = c.poly([(29.2, 47.0), (29.6, 41.0), (32.6, 35.6), (36.6, 31.4), (42.0, 29.0), (48.0, 28.4), (54.0, 29.0), (59.4, 31.4), (63.4, 35.6),
+                      (66.4, 41.0), (66.8, 47.0), (63.0, 49.6), (60.0, 48.4), (56.6, 50.8), (53.0, 49.4), (49.4, 51.4), (45.6, 49.6), (42.0, 51.0),
+                      (38.6, 49.0), (35.4, 50.2), (32.6, 48.4)])   # (the top's back ends ragged over the buzzed back, well above the nape)
+        lk, r, th = split(c, top, (60, 32), [100, 130, 158, 186, 300], swirl=0.45)
+        lk = HX.tips(c, lk, r, top, c.above(44), 2.4, 1.4, 272, th)
+    else:
+        clip = c.shell(0.9, 0.5) & ~hole_side(c, UC_CLIP_W)
+        if not c.mir:   # (W, the wearer's left: the sweep's ends falling over the temple)
+            top = c.poly([(36.0, 44.4), (35.0, 39.6), (36.0, 34.8), (39.6, 30.6), (45.2, 28.0), (52.0, 28.2), (58.6, 30.8), (63.6, 35.2), (66.4, 40.6),
+                          (66.6, 46.0), (64.0, 47.0), (61.0, 45.4), (58.6, 47.8), (55.6, 46.4), (52.4, 49.6), (49.6, 48.0), (46.4, 50.6), (44.6, 47.0),
+                          (41.6, 45.4), (38.8, 43.4)])
+        else:           # (E, the wearer's right: the part's side, the top combed up and away, the clipped side bare under it)
+            top = c.poly([(36.4, 43.4), (35.6, 38.6), (37.0, 33.8), (40.6, 30.2), (46.0, 28.0), (52.6, 28.2), (59.0, 30.8), (63.8, 35.2), (66.4, 40.6),
+                          (66.4, 45.6), (63.6, 46.6), (60.6, 45.0), (57.4, 46.4), (54.2, 44.8), (50.6, 45.6), (47.2, 43.8), (43.6, 44.0), (40.2, 42.4)])
+        lk, r, th = split(c, top, (40, 40), [-150, -60, -20, 10, 40, 120], swirl=-0.3)
+        lk = HX.tips(c, lk, r, top, c.above(40), 2.2, 1.2, 273, th)
+    top = HX.union(lk); clip &= ~top
+    clipped(c, clip, 274)
+    shadow_under(c, top, clip)
+    lk = bigput(c, lk, r, bias=0.18)
+    shine_one(c, lk, arc(c, 48 if not c.side else 51, 50, 17.0, 3.6, -160, -70))
+    done4(F, c)
+
+# ---- 28 Quiff (legacy: swept): the front brushed UP into a tall rounded quiff over the middle of the forehead, rolling back over the
+#      crown; the sides and back short and tapered two steps darker to the nape (the swept cut's lift is to one side and low)
+def quiff(F):
+    c = HC(F)
+    if c.fac == 'S':
+        q = c.poly([(37.4, 43.6), (36.4, 38.6), (36.8, 33.6), (38.6, 29.4), (41.6, 26.4), (45.4, 24.6), (49.6, 24.6), (53.0, 26.2), (55.2, 29.0),
+                    (54.0, 30.6), (55.8, 31.6), (58.2, 34.6), (59.4, 38.6), (58.8, 42.4), (55.0, 41.6), (50.0, 41.0), (45.0, 41.2), (40.6, 42.4)])
+        # (b4 r2: narrower than the pompadour's broad roll, its crest high over the left brow curling forward to a notch over the middle)
+        m = (c.shell(2.4, 0.5) | q) & ~hole_front(c, [(29, 52), (31.4, 51.4), (32.2, 49.6), (33.4, 46.6), (35.6, 44.4), (39.0, 43.4),
+                       (43.0, 42.8), (48.0, 42.6), (53.0, 42.8), (57.0, 43.4), (60.4, 44.4), (62.6, 46.6), (63.8, 49.6), (64.6, 51.4), (67, 52)])
+        top = m & (q | c.above(38.0))
+        lk, r, th = split(c, top, (48, 50), [-170, -134, -114, -96, -78, -58, -12], swirl=0.12)
+    elif c.fac == 'N':
+        q = c.poly([(36.0, 37.0), (38.6, 34.0), (43.0, 32.6), (48.0, 32.2), (53.0, 32.6), (57.4, 34.0), (60.0, 37.0), (48, 39)])   # (low: no crown feature from behind)
+        m = (c.shell(2.4, 0.4, 44.0, 8.0) | q) & ~hole_front(c, [(28, 52), (31.0, 55.6), (33.6, 59.4)] + jag([(37.4, 61.6), (41.0, 63.2), (44.6, 64.0),
+                       (48.0, 64.4), (51.4, 64.0), (55.0, 63.2), (58.6, 61.6)], 0.7, 281) + [(62.4, 59.4), (65.0, 55.6), (68, 52)])
+        top = m & (c.above(46.0) | c.poly([(34, 46), (38, 51.6), (42, 49.0), (46, 53.0), (50, 49.6), (54, 53.4), (58, 49.4), (62, 51.0), (62, 46)]))
+        lk, r, th = split(c, top, (48, 34), [-90, 50, 82, 112, 144])   # (the top in three big clumps from the crown, ending ragged over the fade)
+    else:
+        q = c.poly([(37.6, 44.4), (37.0, 40.0), (37.0, 34.6), (37.4, 30.4), (39.0, 27.4), (42.6, 25.8), (47.0, 26.0), (51.6, 27.8), (55.6, 30.6),
+                    (58.4, 34.4), (52.0, 37.0), (45.0, 39.6), (40.6, 43.6)])   # (rising from the brow and rolling back; its front 2 px off the
+        # axe's and pick's lead (KEEP_W) under row 30)
+        m = (c.shell(2.4, 0.5, 44.0, 8.0) | q) & ~hole_side(c, [(36.8, 45.6), (39.6, 44.6), (42.8, 45.4), (45.0, 47.4), (46.2, 50.6), (46.8, 54.0),
+                       (48.6, 54.2), (49.8, 51.4), (53.0, 50.0), (56.8, 50.0), (58.8, 52.4), (59.6, 56.4), (61.4, 59.0), (64.0, 60.0), (67, 60.4)])
+        top = m & (q | c.above(36.0))
+        lk, r, th = split(c, top, (56, 46), [-176, -140, -112, -86, -40], swirl=-0.15)
+    lk = HX.tips(c, lk, r, top, ~q if c.fac != 'N' else c.above(40), 1.6, 1.0, 282, th)
+    top = HX.union(lk); side = m & ~top
+    if side.sum() > 4 and c.fac != 'N':   # (b4 r2: a band two steps down, no dither: on the reach's frames the dither took another phase)
+        put(c, [side], z=50.6, R=1.6, bias=0.05, lb=0.0, crease=0, under=None, extra=np.where(crop_strokes(c) & side, -1, -2), dome_with=top)
+    elif side.sum() > 4:   # (b4 r2, the critic: from behind a dark cap with a level hem read as a beanie: the top's ragged ends over a dithered fade)
+        keep, st = fade(c, side, 47.0, 62.0, seed=283, snap=True)
+        put(c, [side], z=50.6, R=1.6, bias=0.1, lb=0.0, crease=0, under=None, extra=np.where(crop_strokes(c) & side, st + 1, st), dome_with=top)
+    roll_under = (c.below(39.0) & c.above(43.6) & c.poly([(36, 30), (60, 30), (60, 46), (36, 46)])) if c.fac == 'S' else (c.poly([(33, 46), (33, 39), (42, 40), (46, 46)]) if c.side else None)
+    lk = bigput(c, lk, r, bias=0.22, under=roll_under)
+    shine_one(c, lk, arc(c, 47 if not c.side else 46, 42, 14.0, 3.4, -170, -60) if c.fac != 'N' else arc(c, 48, 52, 15.0, 3.0, -150, -70))
+    done4(F, c)
+
+# ---- 29 Pompadour (legacy: slicked back): a high smooth roll from a high hairline swept up and BACK over the whole top, glossy comb
+#      lines and one long shine along them; the sides slicked flat, a ducktail at the nape (the slick's top is flat to the skull)
+def pompadour(F):
+    c = HC(F); f = F.body == 'f'
+    if c.fac == 'S':
+        roll = c.poly([(31.8, 46.0), (30.6, 40.0), (31.6, 34.0), (35.0, 29.4), (40.4, 26.6), (46.6, 25.4), (52.6, 25.8), (58.4, 27.8), (62.6, 31.6),
+                       (65.0, 36.6), (65.4, 42.0), (64.4, 46.0), (60.0, 41.4), (53.6, 39.6), (48.0, 39.4), (42.0, 39.8), (36.4, 41.6)])
+        m = (c.shell(2.2, 1.4) | roll) & ~hole_front(c, [(29, 55), (31.6, 54.2), (32.6, 50.0), (34.6, 46.2), (37.6, 43.0), (41.4, 41.6), (45, 41.2),
+                                                         (48, 41.0), (51, 41.2), (54.6, 41.6), (58.4, 43.0), (61.4, 46.2), (63.4, 50.0), (64.4, 54.2), (67, 55)])
+        if f: m |= soft(c)
+        lk, r, th = split(c, m, (48, 70), [-128, -112, -101, -90, -79, -68, -52])
+        band = ray(c, (48, 70), -100.0, 3.2, 34, 44)
+    elif c.fac == 'N':
+        duck = c.poly([(41, 62), (55, 62), (52.6, 70.2), (48, 74.0), (43.4, 70.2)]) if not f else soft(c) | c.poly([(44, 64), (52, 64), (50.2, 70.6), (48, 72.4), (45.8, 70.6)])
+        roll = c.poly([(28.8, 47.0), (29.4, 41.0), (32.6, 36.0), (38.0, 33.2), (48.0, 32.2), (58.0, 33.2), (63.4, 36.0), (66.6, 41.0), (67.2, 47.0), (60, 46), (48, 44), (36, 46)])   # (low from behind:
+        # the hoe's edge-on blade at its wind-up stands clear over it)
+        m = (c.shell(2.2, 1.1) | roll) & ~hole_front(c, [(28, 57.6), (31, 61.4), (35, 64.2), (40, 66.2), (44, 67.4), (48, 68.0), (52, 67.4), (56, 66.2),
+                                                         (61, 64.2), (65, 61.4), (68, 57.6)])   # (lock polish: no ducktail V; the nape broad, its ends ragged)
+        m |= c.poly([(27.8, 50.0), (28.4, 58.0), (30.6, 62.4), (33.6, 60.6), (31.4, 54.0)]) | c.poly([(68.2, 50.0), (67.6, 58.0), (65.4, 62.4), (62.4, 60.6), (64.6, 54.0)])
+        # (b4 r2, the critic: from behind the slick's ducktail, thin streaks reading as a pinecone: the sides swept back full past the ears, a
+        # wider nape, and the back in four big clumps under one crescent)
+        lk, r, th = split(c, m, (48, 26), [-90, 64, 84, 98, 118])   # (four broad clumps falling from the crown, the seams fanning down, never
+        # meeting in a V at the nape: a scallop shell or a pinecone, the r1 backs' lesson)
+        lk = HX.tips(c, lk, r, m, c.above(60), 2.4, 1.4, 296, th)
+        lk = bigput(c, lk, r, r0=8.0, bias=0.14)
+        shine_one(c, lk, arc(c, 48, 50, 15.4, 3.4, -158, -70))
+        done4(F, c); return
+    else:
+        duck = c.poly([(58, 58), (64.6, 57.0), (67.8, 61.6), (68.8, 64.4), (66.2, 64.0), (62.0, 62.6)]) if not f else soft(c)
+        roll = c.poly([(37.0, 44.6), (37.0, 40.0), (37.0, 35.0), (37.4, 30.4), (39.6, 27.2), (43.6, 25.6), (49.0, 25.6), (54.6, 27.4), (59.6, 30.4),
+                       (63.0, 35.0), (56.0, 37.0), (48.0, 38.6), (41.6, 41.6)])
+        m = (c.shell(2.4, 1.4) | roll | duck) & ~hole_side(c, [(36.6, 44.8), (39.6, 43.6), (43.0, 44.0), (45.2, 45.8), (46.4, 49.6), (47.0, 53.4),
+                       (48.8, 53.6), (50.0, 51.0), (53.4, 50.2), (57.0, 50.6), (58.8, 53.2), (59.8, 56.8), (61.6, 59.8), (63.0, 61.0), (66.4, 63.4), (69, 64.6)])
+        lk, r, th = split(c, m, (14, 70), [-50, -38, -29, -21, -13, -5, 8])
+        band = ray(c, (14, 70), -36.0, 3.0, 40, 52)
+    lk = put(c, lk, R=4.4, lb=0.02, bias=0.12)
+    shine(c, lk, band & HX.union(lk))
+    done4(F, c)
+
+# ---- 30 Faux hawk (legacy: mohawk): a ridge of short spiky tufts pinched up along the middle from the brow to the crown, tallest over
+#      the forehead, lower toward the back; the sides short dark clipped hair (not shaved: the mohawk's are skin)
+FH_S = [(38.6, 44.0), (37.2, 40.0), (34.2, 33.6), (35.0, 30.4), (37.8, 31.0), (38.6, 27.4), (41.4, 29.2), (42.8, 25.2), (45.4, 28.0), (47.8, 23.6),
+        (50.4, 28.0), (52.8, 25.2), (54.6, 29.2), (57.4, 27.4), (58.4, 31.0), (61.2, 30.4), (61.8, 33.6), (58.8, 40.0), (57.6, 44.0)]   # (front on a broad fan, its
+# valleys too 5+ px over the skull, so the part over the crown is one mass 24+ px wide: narrower, or swept to one side, it stood on one
+# column with the raised axe's and pick's heads at their wind-ups and the frame after: the stack check)
+def fauxhawk(F):
+    c = HC(F)
+    if c.fac == 'S':
+        clip = c.shell(1.0, 0.6) & ~hole_front(c, UC_CLIP_S)
+        ridge = c.poly(FH_S) | (c.shell(3.2, 1.0, 46.0, 6.0) & c.poly([(39.0, 50), (39.0, 30), (57.0, 30), (57.0, 50)]) & ~hole_front(c, UC_CLIP_S))
+        lk, r, th = split(c, ridge, (48, 50), [-160, -122, -106, -94, -82, -70, -56, -20])
+        band = ray(c, (48, 50), -101.0, 2.6, 12, 24)
+    elif c.fac == 'N':
+        clip = c.shell(0.6, 0.4) & ~hole_front(c, UC_NAPE)
+        ridge = c.poly([(42.4, 60.0), (41.6, 50.0), (41.0, 42.0), (40.4, 36.6), (41.6, 34.6), (43.0, 32.6), (45.0, 33.4), (46.6, 31.6), (48.4, 32.6),
+                        (50.2, 31.6), (52.0, 33.2), (54.0, 32.8), (55.4, 34.8), (55.8, 36.6), (55.2, 42.0), (54.6, 50.0), (53.8, 60.0), (51.0, 63.4), (48.0, 64.0),
+                        (45.0, 63.4)])   # (b4 r2, the critic: from behind a plain dome: a strip 14 px wide over sides faded two steps down, inside the
+        # outline, no crest over the middle where the raised tools pass)   # (low from behind: its tufts within 4 px of the skull, so the raised
+        # heads pass clear over them; the front's height shows front on and side on)   # (a broad tapering strip of tufts down the back: wider at the top
+        # than the overhead tools' heads, so they cross it or sit behind its broad top)
+        lk, r, th = split(c, ridge, (48, 66), [-160, -116, -102, -92, -82, -72, -60, -20])
+        band = ray(c, (48, 66), -100.0, 2.6, 16, 32)
+    else:
+        clip = c.shell(1.0, 0.6) & ~hole_side(c, UC_CLIP_W)
+        fin = [(37.4, 44.6), (36.0, 40.0), (35.0, 35.0), (35.6, 30.4), (37.6, 26.0), (40.2, 32.4), (42.6, 25.6), (45.0, 33.0), (48.0, 27.0), (49.8, 34.0),
+               (53.0, 30.0), (54.4, 36.6), (57.6, 33.6), (58.6, 39.6), (61.6, 38.0), (61.4, 43.0), (64.0, 43.6), (62.0, 46.6), (63.6, 50.0), (61.0, 50.6),
+               (58.0, 45.0), (54.0, 41.4), (48, 40.6), (43, 41.6), (40.4, 44.8)]
+        ridge = c.poly(fin) | (c.shell(1.6, 1.0, 46.0, 6.0) & c.poly([(36, 46), (36, 30), (60, 30), (64, 48), (56, 50)]) & ~hole_side(c, UC_CLIP_W))
+        lk, r, th = split(c, ridge, (56, 52), [-170, -136, -116, -98, -80, -60, -36, 10])
+        band = arc(c, 52, 50, 19.0, 2.6, -150, -84)
+    clip &= ~ridge
+    if c.fac == 'N':   # (b4 r2: from behind the clipped back fades into the skin over the nape, so the strip stands alone: as one dome it read as the buzz)
+        keep, st_ = fade(c, clip, 54.0, 64.0, seed=302, skin_from=57.0, snap=True); clip &= keep
+    clipped(c, clip, 301)
+    lk = put(c, lk, R=2.4, cmask=c.below(0.0), crease=-1, crease2=False, bias=0.16)
+    shine(c, lk, band & HX.union(lk))
+    done4(F, c)
+
+# ---- 31 Receding (legacy: buzzed): the hairline gone far back at both temples (an M) with a thin forelock in the middle, the top thin
+#      and close, the sides and back fuller (2-3 px) and a little unkempt over the ears and at the nape: wider at the ears than on top
+def receding(F):
+    c = HC(F)
+    if c.fac == 'S':
+        m = c.shell(1.4, 2.6, 50.0, 10.0) & ~hole_front(c, [(28.6, 56), (30.6, 55.6), (31.4, 50.6), (32.6, 46.4), (34.4, 43.0), (36.6, 40.6), (39.4, 39.4),
+                       (42.2, 40.6), (44.8, 42.6), (48.0, 44.0), (51.2, 42.6), (53.8, 40.6), (56.6, 39.4), (59.4, 40.6), (61.6, 43.0), (63.4, 46.4),
+                       (64.6, 50.6), (65.4, 55.6), (67.4, 56)])   # (the M: both temples bare to row 39, the forelock's point at 44)
+        m |= c.poly([(29.0, 47.0), (31.0, 44.6), (32.6, 50.0), (31.6, 55.0), (29.2, 54.4)]) | c.poly([(67.0, 47.0), (65.0, 44.6), (63.4, 50.0), (64.4, 55.0), (66.8, 54.4)])
+        lk, r, th = split(c, m, (48, 30), [-90, 30, 72, 108, 150])
+        lk = HX.tips(c, lk, r, m, c.above(50), 1.8, 1.2, 311, th)
+    elif c.fac == 'N':
+        m = c.shell(1.2, 2.6, 48.0, 10.0) & ~hole_front(c, [(27.6, 56), (30.4, 60.6), (34.0, 64.0)] + jag([(38.0, 66.2), (42.0, 67.4), (45.0, 66.6),
+                       (48.0, 68.0), (51.0, 66.6), (54.0, 67.4), (58.0, 66.2)], 1.2, 312) + [(62.0, 64.0), (65.6, 60.6), (68.4, 56)])
+        m |= c.poly([(28.2, 50.0), (27.6, 56.0), (28.8, 62.0), (31.0, 65.6), (33.0, 62.0), (31.6, 56.0)]) | c.poly([(67.8, 50.0), (68.4, 56.0), (67.2, 62.0), (65.0, 65.6), (63.0, 62.0), (64.4, 56.0)])
+        # (lock polish: fuller sides behind the ears straggling past the nape's corners, the horseshoe that's left: its own back, apart from the slick's)
+        thin = c.ell(48.6, 40.0, 8.0, 4.6) & ~S.cap_mask(c.hp(46.0, 36.0), c.hp(47.6, 44.0), 0.7, 0.7)   # (lock polish: a clear patch, one strand
+        # over it: a small one read as a part)
+        m &= ~thin   # (b4 r2, the critic: a thinning crown, the scalp showing through at the top of the head with two strands over it)
+        specks(c, thin & c.skull, seed=315, every=4.0)
+        lk, r, th = split(c, m, (48, 28), [-90, 40, 70, 96, 122, 144])
+        lk = HX.tips(c, lk, r, m, c.above(56), 2.0, 1.4, 313, th)
+    else:
+        m = c.shell(1.2, 2.6, 50.0, 10.0) & ~hole_side(c, [(40.0, 37.0), (43.6, 37.2), (46.6, 40.0), (48.6, 44.0), (49.4, 48.4), (49.0, 52.6), (50.6, 52.6),
+                       (51.6, 49.6), (54.6, 48.6), (58.0, 49.2), (59.6, 52.4), (60.4, 56.6), (62.0, 60.0), (64.4, 61.6), (66.6, 64.0), (69, 64.6)])
+        # (the temple bare well back from the brow: the hairline from the crown's front down past the ear's front)
+        m &= ~c.poly([(20, 20), (40.6, 20), (40.6, 37.4), (36.0, 45.0), (20, 45)])
+        lk, r, th = split(c, m, (56, 30), [-120, -40, 30, 100, 150, 190])
+        lk = HX.tips(c, lk, r, m, c.above(52), 2.0, 1.4, 314, th)
+    lk = put(c, lk, R=2.6, bias=0.04, lb=0.02)
+    shine(c, lk, arc(c, 48 if not c.side else 53, 52, 16.0, 2.6, -150, -100), step=4)
+    done4(F, c)
+
+# ---- 32 Cornrows (legacy: crop): tight braided rows from the hairline straight back over the head to the nape, each row a plait of small
+#      lobes, the scalp showing between the rows; short braided ends at the nape
+CR_S = [[(37.4, 46.6), (38.4, 40.0), (40.0, 35.0), (41.8, 32.0)], [(42.8, 44.4), (43.4, 38.6), (44.4, 33.6), (45.4, 30.6)],
+        [(48.0, 43.4), (48.0, 38.0), (48.0, 33.0), (48.0, 30.0)], [(53.2, 44.4), (52.6, 38.6), (51.6, 33.6), (50.6, 30.6)],
+        [(58.6, 46.6), (57.6, 40.0), (56.0, 35.0), (54.2, 32.0)], [(32.8, 53.4), (32.6, 47.6), (34.0, 42.0), (36.4, 37.4)],
+        [(63.2, 53.4), (63.4, 47.6), (62.0, 42.0), (59.6, 37.4)]]   # (b4 r2: each row's front its own rounded end, on a hairline that follows the
+# temples, the middle highest; the rows' tops inside the crown)
+CR_N = [[(38.0, 34.6), (37.0, 42.0), (37.4, 52.0), (38.8, 61.0), (39.8, 65.4)], [(44.6, 32.6), (44.4, 41.0), (44.6, 52.0), (45.0, 62.0), (45.4, 67.0)],
+        [(51.4, 32.6), (51.6, 41.0), (51.4, 52.0), (51.0, 62.0), (50.6, 67.0)], [(58.0, 34.6), (59.0, 42.0), (58.6, 52.0), (57.2, 61.0), (56.2, 65.4)],
+        [(32.4, 40.0), (31.4, 46.0), (31.8, 53.0), (33.6, 59.0)], [(63.6, 40.0), (64.6, 46.0), (64.2, 53.0), (62.4, 59.0)]]   # (b4 r2: six rows 6-7 px
+# apart, the scalp between them)
+CR_W = [[(36.4, 45.0), (40.0, 39.4), (46.0, 36.2), (53.0, 36.6), (59.6, 40.2), (63.6, 46.0), (65.0, 53.0), (64.4, 60.0)],
+        [(37.2, 38.6), (42.0, 32.6), (49.0, 30.4), (56.0, 32.0), (61.6, 36.4), (65.4, 42.6), (67.4, 50.0), (67.0, 58.0), (65.6, 63.6)],
+        [(45.6, 46.0), (50.0, 42.0), (56.0, 42.6), (60.6, 47.0), (62.0, 53.0), (61.4, 59.0)],
+        [(40.4, 33.4), (46.0, 30.6), (53.0, 29.6), (59.6, 31.6), (64.6, 35.6), (67.6, 41.0)], [(41.0, 42.6), (46.6, 39.2), (53.0, 39.0), (58.6, 41.6), (62.2, 45.4)]]
+# (b4 r2: five rows side on, the scalp only between them: with three the top read as a comb-over)
+CR_LINE = [(29, 55), (31.4, 54.6), (32.0, 50.4), (32.8, 47.4), (34.6, 45.4), (38.0, 44.0), (42.0, 43.4), (45, 43.2), (48, 43.0), (51, 43.2),
+           (54, 43.4), (58.0, 44.0), (61.4, 45.4), (63.2, 47.4), (64.0, 50.4), (64.6, 54.6), (67, 55)]
+def cornrow(c, pts, r, z, seed=1, sec=4.4):
+    """one cornrow: a narrow raised row along the path, lit along its upper left edge, small chevron creases a step down on alternate
+    sides (a plait seen from above, gentler than a hanging braid's herringbone, which read as tassels front on), its front end rounded"""
+    m, s_, d, L, w = ribbon(c, pts, [(0, r * 0.7), (0.12, r), (0.9, r), (1, r * 0.8)])
+    m &= (s_ >= 0) & (s_ <= L)
+    side = d >= 0; ph = (s_ + 0.7 * np.abs(d) + np.where(side, sec / 2, 0.0)) / sec; fr = ph - np.floor(ph)
+    pat = np.where(fr > 1.0 - 1.2 / sec, -1, 0)
+    pat = np.where((d < -0.35 * r) & (pat == 0), 1, pat)   # (its lit edge, toward the light)
+    lpart(c, m, z, pat, n_dome(m, R=r, f=0.9) * 0.6 + c.nell(48 if not c.side else 52, 46, 22, 22, 0.8), bias=0.14, cap=BIG_CAP + 1, mincl=2)
+    return m
+
+def cornrows(F):
+    c = HC(F)
+    rows = CR_S if c.fac == 'S' else CR_N if c.fac == 'N' else CR_W
+    base = c.shell(0.4, 0.2) & ~(hole_front(c, CR_LINE) if c.fac == 'S' else hole_front(c, UC_NAPE) if c.fac == 'N' else hole_side(c, UC_CLIP_W))
+    allm = np.zeros((H, W), bool); n0 = len(c.parts)
+    for k, pts in enumerate(rows):
+        allm |= cornrow(c, pts, 2.3, z=51.2 + k * 0.01, seed=320 + k)
+    env = c.shell(2.4, 1.6) & ~(c.poly([(20, 60), (76, 60), (76, 128), (20, 128)]) if c.fac == 'S' else hole_front(c, UC_NAPE) if c.fac == 'N' else hole_side(c, UC_CLIP_W))
+    # (b4 r2, the critic: rows flush on one level hairline read as a striped fringe, and inside a smooth round as a dome: the rows lie flat on
+    # the skull, each standing a px or two proud so the outline scallops over it, their own rounded ends making the hairline)
+    for p in c.parts[n0:]: p.mask = p.mask & env
+    c.parts = c.parts[:n0] + [p for p in c.parts[n0:] if p.mask.sum() >= 2]; allm &= env
+    if c.fac == 'N': pass   # (from behind no braids hang from the nape: there they made slivers and kisses with the hafts held down)
+    elif c.fac == 'S':   # (front on the left ones peek past the jaw behind the head: the screen's right)
+        allm |= plait(c, [(62.4, 58.0), (63.6, 66.0), (64.0, 73.0)], 2.0, z=29.0, seed=334, sec=3.4, lean=0.6)
+    else:
+        if not c.mir: allm |= plait(c, [(64.0, 60.0), (65.0, 67.0), (65.4, 74.0)], 2.0, z=51.4, seed=335, sec=3.4, lean=0.6)   # (facing W, the wearer's left;
+        # on the right, where the club is raised behind at the strike's wind-up, none)
+    gap = base & ~allm   # (the partings between the rows: the scalp under the clipped roots, two steps darker than the rows)
+    if c.fac != 'S': gap &= np.zeros((H, W), bool)   # (b4 r2: from behind and side on the partings are the scalp itself, the skin between the
+    # rows: dark there, the flat rows made the close cuts' one dome (slick 0.94, receding 0.90))
+    if gap.sum() > 4: put(c, [gap], z=50.6, R=1.6, bias=-0.2, lb=0.0, crease=0, under=None, extra=np.where(gap, -3, 0), dome_with=allm)
+    done4(F, c)
+
+# ---- 33 Bowl cut (legacy: fringe): one smooth round from the crown with a LEVEL rim all round, the fringe 2-3 px over the brows, the rim
+#      at the ears' tops side on and level across the back over a buzzed nape (the fringe's sides hang to the jaw in layers)
+def bowl(F):
+    c = HC(F)
+    if c.fac == 'S':
+        rim = c.poly([(28.4, 54.6), (28.0, 46.0), (29.4, 40.0), (33.0, 34.4), (38.6, 30.6), (44.6, 28.8), (51.4, 28.8), (57.4, 30.6), (63.0, 34.4),
+                      (66.6, 40.0), (68.0, 46.0), (67.6, 54.6), (65.2, 53.8), (64.0, 49.0), (61.6, 47.4), (57.0, 47.0), (52.4, 46.6), (48.0, 46.8),
+                      (43.6, 46.6), (39.0, 47.0), (34.4, 47.4), (32.0, 49.0), (30.8, 53.8)])
+        m = rim
+        lk, r, th = split(c, m, (48, 22), [-90, 50, 66, 82, 98, 114, 130])
+    elif c.fac == 'N':
+        m = c.poly([(27.8, 58.6), (27.6, 47.0), (29.2, 40.0), (33.0, 34.0), (38.6, 30.4), (44.6, 28.6), (51.4, 28.6), (57.4, 30.4), (63.0, 34.0),
+                    (66.8, 40.0), (68.4, 47.0), (68.2, 58.6), (64.4, 58.0), (62.6, 60.6), (60.0, 58.4), (55.0, 58.8), (52.4, 61.0), (50.0, 58.6), (45.0, 58.2), (42.4, 60.8),
+                    (40.0, 58.6), (35.0, 58.8), (32.4, 60.4), (30.6, 58.2)])   # (lock polish: a few ends break the level hem over the nape)
+        nape = c.shell(0.8, 0.4) & ~hole_front(c, UC_NAPE) & ~m
+        clipped(c, nape, 331)
+        lk, r, th = split(c, m, (48, 20), [-90, 58, 74, 90, 106, 122])
+    else:
+        m = c.poly([(34.6, 46.2), (33.6, 41.0), (35.6, 35.4), (40.0, 31.0), (46.0, 28.4), (53.0, 28.2), (59.6, 30.6), (65.0, 35.0), (68.6, 41.0), (69.8, 48.0),
+                    (69.6, 55.4), (66.0, 55.8), (62.0, 55.0), (59.0, 52.6), (56.0, 50.8), (52.6, 50.6), (49.0, 50.4), (45.0, 47.6), (40.6, 46.4), (37.0, 46.4)])
+        m &= ~(c.poly([(20, 30), (34.8, 30), (34.8, 48), (20, 48)]))
+        nape = c.shell(0.8, 0.4) & ~hole_side(c, UC_CLIP_W) & ~m & c.below(54.0)
+        clipped(c, nape, 332)
+        lk, r, th = split(c, m, (58, 22), [-120, 60, 80, 100, 120, 150, 200])
+    lk = bigput(c, lk, r, r0=10.0, bias=0.14)
+    rim_l = HX.union(lk) & ~np.roll(HX.union(lk), -2, 0)   # (the rim's lower edge: the ends turned under, a step darker)
+    shine_one(c, lk, bold(c, cy=50, r=16.6, w=4.4))
+    done4(F, c)
+
+# ---- 34 Side shave (legacy: swoop): long hair from a deep part swept over to the wearer's LEFT and falling to the jaw on that side; the
+#      wearer's right side shaved to the skull (the rod, the can and the club are all on the right: nothing long hangs there)
+def sideshave(F):
+    c = HC(F)
+    if c.fac == 'S':
+        shave = c.shell(0.8, 0.5) & ~hole_front(c, UC_CLIP_S) & c.poly([(20, 20), (45.0, 20), (45.0, 34), (41.4, 60), (20, 60)])
+        sw = c.poly([(44.6, 31.4), (47.4, 28.8), (51.0, 27.6), (56.4, 28.4), (62.0, 31.6), (66.2, 37.0), (68.4, 44.0), (69.0, 52.0), (68.6, 60.0),
+                     (67.6, 66.0), (66.6, 71.0), (64.4, 70.6), (63.2, 65.0), (62.6, 58.0), (61.4, 51.4), (59.0, 46.6), (55.6, 44.0), (51.0, 42.6),
+                     (46.6, 43.0), (44.4, 42.6), (43.6, 38.0)])   # (b4 r2: the part 4 px further over, so front on the shaved temple and the
+        # side of the top above it show as a shave, not a swoop)   # (over the forehead from the part, falling past the left temple
+        # to the jaw, over the front of the shoulder)
+        lk, r, th = split(c, sw, (38, 34), [-120, -6, 22, 48, 74, 160], swirl=0.6)
+        lk = HX.tips(c, lk, r, sw, c.above(64), 2.4, 1.4, 341, th)
+    elif c.fac == 'N':
+        shave = c.shell(0.8, 0.5) & ~hole_front(c, UC_NAPE) & c.poly([(55.0, 20), (80, 20), (80, 70), (57.0, 70)])
+        sw = c.poly([(56.6, 31.0), (51.0, 28.8), (45.0, 28.6), (39.0, 30.4), (33.6, 34.4), (29.6, 40.4), (27.6, 48.0), (27.0, 56.0), (27.4, 64.0),
+                     (28.6, 69.0), (31.0, 72.0), (33.6, 69.4), (36.0, 70.6), (38.0, 67.0), (41.0, 68.0), (43.0, 64.6), (46.6, 64.0), (50.0, 58.0),
+                     (53.4, 50.0), (55.4, 42.0)])   # (the long side from behind on the screen's left, the wearer's left)
+        lk, r, th = split(c, sw, (58, 34), [100, 128, 150, 172, 196, 290], swirl=0.4)
+        lk = HX.tips(c, lk, r, sw, c.above(60), 2.6, 1.6, 342, th)
+    else:
+        if not c.mir:   # (W, the wearer's left: the long side, covering the ear, to the jaw)
+            shave = np.zeros((H, W), bool)
+            sw = c.poly([(36.4, 44.6), (35.4, 39.4), (37.0, 34.0), (41.4, 29.8), (47.6, 27.8), (54.6, 28.4), (61.0, 31.6), (66.0, 37.0), (68.6, 44.0),
+                         (69.6, 52.0), (69.4, 60.0), (68.6, 65.0), (67.0, 69.6), (64.4, 68.4), (61.6, 70.4), (59.0, 68.2), (56.6, 70.2), (55.0, 66.0),
+                         (53.6, 60.0), (51.6, 54.4), (48.6, 50.4), (45.0, 47.6), (40.6, 45.6)])
+            lk, r, th = split(c, sw, (40, 34), [-150, -30, 10, 40, 70, 100, 140], swirl=0.3)
+            lk = HX.tips(c, lk, r, sw, c.above(60), 2.4, 1.4, 343, th)
+        else:           # (E, the wearer's right: the shaved side, the long top swept over and away from it)
+            shave = c.shell(0.8, 0.5) & ~hole_side(c, UC_CLIP_W) & c.below(37.0)
+            sw = c.poly([(37.4, 41.0), (37.6, 35.6), (40.6, 31.2), (46.0, 28.4), (53.0, 28.0), (59.6, 30.0), (64.6, 34.0), (67.6, 39.6), (68.6, 46.0),
+                         (66.0, 45.0), (62.0, 40.4), (56.0, 37.6), (49.0, 36.6), (43.0, 37.6)])
+            sw |= c.poly([(62.0, 44.0), (67.6, 44.0), (69.4, 52.0), (69.0, 60.0), (67.8, 67.0), (65.6, 72.0), (63.4, 68.0), (64.4, 60.0), (63.6, 52.0)])   # (the
+            # long side's lengths from the far side, hanging behind the back of the head to the jaw)
+            lk, r, th = split(c, sw, (40, 40), [-150, -60, -20, 20, 60, 120], swirl=-0.2)
+            lk = HX.tips(c, lk, r, sw, c.above(60), 2.0, 1.2, 344, th)
+    sw = HX.union(lk); shave &= ~sw
+    if shave.sum() > 4:
+        specks(c, shave, seed=345, every=5.0)   # (b4 r2, the critic: clipped hair two steps down read as a maroon wedge, a wound: a SHAVED side is
+        # the skin with sparse 2 px specks)
+    lk = bigput(c, lk, r, bias=0.16)
+    shine_one(c, lk, bold(c, cy=52, r=16.0, w=4.2))
+    done4(F, c)
+
+BATCHES['b4'] = ['undercut', 'quiff', 'pompadour', 'fauxhawk', 'receding', 'cornrows', 'bowl', 'sideshave']
+for _f in (undercut, quiff, pompadour, fauxhawk, receding, cornrows, bowl, sideshave): S.HAIRS[_f.__name__] = _f
+
+# ================================================================ batch 5: the long and tied styles (LESSONS P1f b3: the long-hair rules,
+# BACK_AT, lag; the tied ones carry their tie in the acc slot, WARDROBE_ART's slots ["hair","acc"]: wardrobe378 wdMaps2 maps it to the
+# look's head piece colour, `headacc`)
+TIE_MAT = 's2_tie'   # (hair2v keys it to the acc slot's v2 ramp, key set (b); hair_parts leaves it, as it does not start with s2_hair)
+def tie_acc(c, m, z=52.8):
+    """a hair tie or band in the acc slot: a small solid band, lit on its top left, its outline the slot's own"""
+    if m.sum() < 2: return m
+    p = Part('hair', m, TIE_MAT, n_dome(m, R=1.2, f=0.6), z, contour=1, mincl=2, pattern=np.zeros((H, W), int), bias=0.1)
+    p.nocontour = (); c.parts.append(p); return m
+
+# ---- 35 Waist length (legacy: long): a blunt heavy fringe 2-3 px over the brows and straight lengths past the waist to the hips, a
+#      LEVEL blunt hem, no flare (long: a middle part, flaring to a V at the waist)
+WAIST_FRINGE_S = [(31.6, 52), (33.4, 47.6), (36.0, 46.6), (39.2, 47.2), (42.4, 46.4), (45.4, 47.0), (48.4, 46.2), (51.4, 47.0), (54.6, 46.4), (57.8, 47.2),
+                  (60.4, 46.6), (62.6, 47.6), (64.4, 52)]
+def waist(F):
+    c = HC(F)
+    if c.fac == 'S':
+        fr = c.shell(3.4, 2.2) & ~hole_front(c, [(29.0, 70), (31.0, 60)] + WAIST_FRINGE_S + [(65.0, 60), (67.0, 70)])
+        m = (fr | curtains_S(c, 101.0, 25.0, x_in=33.0)) & ~c.poly(TUCK_S) & ~hole_front(c, [(32.0, 99), (33.6, 70.0), (33.8, 60.0), (34.4, 52.0), (34.6, 48.0),
+                                                                                              (61.4, 48.0), (61.6, 52.0), (62.4, 60.0), (63.6, 70.0), (65.0, 99)])
+        # (the curtain's inner edge 2 px off the pick's and axe's lift, her body too)
+        lk, r, th = split(c, m, (48, 22), [-90, 50, 72, 90, 108, 130], swirl=0.0)
+        lo = [q & c.below(66) for q in lk]; hi = [q & c.above(66) for q in lk]
+        hi = bigput(c, [q for q in hi if q.sum() >= 4], r)
+        bigput(c, [q for q in lo if q.sum() >= 4], r, z=43.0, cmask=np.ones((H, W), bool), bias=0.22)
+        tail_locks(c, [(65.6, 60.0), (67.4, 68.0), (68.2, 80.0), (68.4, 90.0), (68.2, 100.0)], [(0, 2.4), (0.15, 2.8), (0.8, 2.8), (1.0, 2.4)], z=51.5, seed=351,
+                   nl=2, crease_from=0.2, under_from=0.8)   # (the wearer's left length over the front of the shoulder to the waist, outside the
+        # hands, its end blunt: behind the shoulder only its edge showed, a dark strap)
+        lk = hi
+    elif c.fac == 'N': lk, m, r = long_N(c, 103.0, 352, v=0.0, flare=0.0, flare_r=-2.0, narrow=0.6)   # (a blunt level hem, no V, no flare)
+    else:
+        lk = long_side(c, 103.0, 353, back=68.4)
+        fr = c.poly([(34.0, 47.6), (34.0, 42.0), (36.6, 37.6), (42.0, 36.6), (44.0, 47.0), (40.0, 48.4), (36.6, 47.8)]) & ~hole_side(c, SIDE_FACE)   # (the
+        # fringe's blunt front over the brow, 2 px off the axe's lead)
+        lk += bigput(c, [fr], np.full((H, W), 9.0), bias=0.14, z=51.3)
+    shine_one(c, lk, bold(c))
+    done4(F, c)
+
+# ---- 36 Lank (legacy: long; horror): flat, thin and greasy from a middle part, no lift at the crown, hanging straight close round the
+#      face in a few separate strings, over the cheeks to the chest, the ends thin and uneven with gaps between them; the wearer's right
+#      side tucked behind the ear over the cheek only (the rod, the can and the club are raised on that side)
+class Snap:
+    """the head's context with its points snapped to the head's whole-pixel offset: thin strands drawn on the fractional offset took
+    another raster frame to frame (the per-frame drawing against the pasted sprite: hair-fit 21 px on the lank strings)"""
+    def __init__(s, c):
+        s.c = c; x, y = c.hp(48.0, 48.0); s.fx, s.fy = x - round(x), y - round(y)
+    def hp(s, x, y):
+        a, b = s.c.hp(x, y); return a - s.fx, b - s.fy
+def strings(c, paths, hw0, z, seed, pat_end=-1, bias=0.02, low=None):
+    """lank hair's separate strings: each a thin length along its path, tapering to a ragged point, its lower part a step darker, no
+    light of its own (greasy: flat, the one shine above)"""
+    out = np.zeros((H, W), bool); rng = np.random.RandomState(seed)
+    for k, pts in enumerate(paths):
+        w0 = hw0 * (0.85 + 0.3 * rng.rand())
+        m, s_, d, L, w = ribbon(Snap(c), pts, [(0, w0), (0.6, w0 * 0.9), (0.9, w0 * 0.55), (1, 0.6)])
+        m &= (s_ >= 0) & (s_ <= L) & ~out
+        if m.sum() < 3: continue
+        pat = np.where(s_ > 0.55 * L, pat_end, 0); nrm = n_dome(m, R=2.0, f=0.9) * 0.4 + c.nell(48 if not c.side else 52, 60, 24, 30, 0.6); b_ = bias + 0.04 * rng.rand()
+        lo = m & c.below(low) if low else np.zeros((H, W), bool)   # (under the jaw it hangs behind the shoulders and arms, as the long styles' curtains)
+        lpart(c, m & ~lo, z + k * 0.001, pat, nrm, bias=b_, cap=BIG_CAP)
+        if lo.sum() >= 2: lpart(c, lo, 43.0 + k * 0.001, pat, nrm, bias=b_, cap=BIG_CAP)
+        out |= m
+    return out
+LANK_S_L = [[(62.4, 50.0), (63.4, 60.0), (64.4, 70.0), (64.6, 80.0), (64.6, 87.0)], [(65.0, 51.0), (66.0, 60.0), (67.0, 70.0), (67.6, 82.0), (67.8, 90.0)]]
+LANK_S_R = [[(35.6, 50.0), (34.8, 58.0), (34.4, 64.6)], [(33.0, 51.0), (32.2, 58.0), (31.8, 63.0)]]   # (over the cheek outside the eye: over the eye's
+# corner the strings read as a bruise, and the face's marks moved them frame to frame)
+def lank(F):
+    c = HC(F)
+    if c.fac == 'S':
+        m = c.shell(1.6, 1.4) & ~hole_front(c, [(29, 70), (32.4, 60), (34.6, 50.4), (36.6, 46.0), (40.6, 44.2), (44.6, 43.4), (47.4, 42.4), (48.6, 42.4),
+                                                (51.4, 43.4), (55.4, 44.2), (59.4, 46.0), (61.4, 50.4), (63.6, 60), (67, 70)])
+        part = c.poly([(47.5, 37.0), (48.5, 37.0), (48.6, 42.6), (47.4, 42.6)])
+        lk, r, th = split(c, m & ~part, (48, 30), [-90, 40, 70, 110, 140])
+        lk = put(c, lk, R=3.0, under=None, bias=-0.04, cap=BIG_CAP)
+        strings(c, LANK_S_L, 2.0, 51.3, 361, low=66.0)
+        strings(c, LANK_S_R, 1.8, 51.3, 362)
+    elif c.fac == 'N':
+        m = c.shell(1.6, 1.2) | c.poly([(30.4, 52), (65.6, 52), (65.4, 60), (62.4, 66.0), (58.0, 72.0), (56.0, 82.0), (36.0, 84.0), (33.4, 76.0), (31.6, 66.0), (30.6, 60)])
+        # (b5: a sheet to the shoulder blades, the strings only its ends: gaps higher up showed the hafts behind as slivers)   # (solid to row 74: a
+        # haft behind showed in the gaps between the strings as a sliver)
+        m &= ~hole_front(c, [(28, 70), (32, 70)]) 
+        lk, r, th = split(c, m, (48, 26), [-90, 60, 78, 90, 102, 120])
+        lk = put(c, lk, R=3.0, under=None, bias=-0.04, cap=BIG_CAP)
+        ps = [[(35.0, 74.0), (34.6, 80.0), (35.0, 84.0)], [(39.6, 76.0), (39.4, 82.0), (39.8, 86.6)],
+              [(46.4, 76.0), (46.6, 82.0), (46.4, 86.0)], [(52.6, 74.0), (52.8, 79.0), (52.6, 83.0)], [(57.0, 62.0), (57.2, 66.0), (57.0, 70.0)]]   # (their ends 3+ px
+        # over the hoe's blade at its hit and the club at the strike's settle, from behind)
+        strings(c, ps[:2], 2.6, 51.2, 363); strings(c, ps[2:3], 4.4, 51.21, 365); strings(c, ps[3:], 2.4, 51.22, 366)   # (the middle a broad string, no
+        # gap where the hafts held down pass; the wearer's right short, clear of the rod's hand)
+    else:
+        m = c.shell(1.6, 1.4) & ~hole_side(c, [(34.4, 46.6), (37.4, 45.6), (40.6, 45.0), (43.6, 46.2), (46.0, 49.0), (47.0, 54.0), (47.6, 60.0), (48.4, 70.0), (48.6, 128)])
+        lk, r, th = split(c, m, (60, 20), [-150, 40, 80, 120])
+        lk = put(c, lk, R=3.0, under=None, bias=-0.04, cap=BIG_CAP)
+        ps = [[(47.0, 52.0), (47.6, 60.0), (48.4, 70.0)], [(52.0, 56.0), (52.4, 66.0), (52.8, 75.0)], [(57.6, 58.0), (58.4, 68.0), (59.4, 80.0), (60.0, 91.0)],
+              [(63.0, 56.0), (64.2, 66.0), (65.2, 78.0), (65.6, 92.0)], [(66.6, 52.0), (67.6, 62.0), (68.4, 70.0), (68.6, 77.0)]]
+        ps = ps[1:] if c.mir else ps   # (E, the wearer's right: tucked behind the ear, nothing over the cheek's front)
+        strings(c, ps, 2.2, 51.3, 364)
+    shine_one(c, lk, arc(c, 48 if not c.side else 52, 52, 15.0, 2.0, -150, -95))
+    done4(F, c)
+
+# ---- 37 Side ponytail (legacy: ponytail): combed over from the right to ONE tie low on the wearer's left, behind the ear, the tail falling
+#      over the front of the left shoulder to the chest (the right-hand tools never meet it); the tie in the acc slot
+ST_ROOT = (64.4, 51.0)   # front on (the screen's right: the wearer's left)
+ST_S = [(65.8, 53.6), (68.6, 58.0), (69.8, 66.0), (69.4, 75.0), (68.4, 83.6)]
+ST_HW = [(0, 2.6), (0.18, 3.8), (0.5, 4.2), (0.8, 3.8), (1.0, 3.2)]
+ST_W = [(58.6, 56.0), (56.6, 62.0), (52.8, 68.0), (49.6, 73.0), (48.4, 78.0)]   # side on, facing W (the wearer's left): over the front of the shoulder
+ST_N = [(31.0, 55.0), (28.6, 60.0), (28.0, 68.0), (28.8, 77.0), (30.0, 86.0)]   # from behind (the screen's left: the wearer's left), over the shoulder
+def sidetail(F):
+    c = HC(F)
+    if c.fac == 'S':
+        m = c.shell(2.0, 1.4) & ~hole_front(c, PT_S)
+        lk, r, th = split(c, m, ST_ROOT, [-180, -150, -120, -90, -60, 60], swirl=0.0)
+        lk = put(c, lk, R=4.0, cmask=np.zeros((H, W), bool), crease=-1, under=None, cap=BIG_CAP)
+        bunch(c, ST_S, ST_HW, z=51.6, seed=371, nl=2, ntips=3, notch=1.8)
+        tie_acc(c, c.ell(ST_ROOT[0] + 0.6, ST_ROOT[1] + 1.4, 2.0, 2.4))
+    elif c.fac == 'N':
+        m = c.shell(2.0, 1.4) & ~hole_front(c, NAPE)
+        lk, r, th = split(c, m, (31.6, 52.0), [-60, -30, 0, 30, 60, 160])
+        lk = put(c, lk, R=4.0, cmask=np.zeros((H, W), bool), crease=-1, under=None, cap=BIG_CAP)
+        bunch(c, ST_N, ST_HW, z=29.0, seed=372, nl=2, ntips=3, notch=1.8)
+        tie_acc(c, c.ell(31.4, 54.4, 2.2, 2.2))
+    else:
+        m = c.shell(2.0, 1.4) & ~hole_side(c, HL_W)
+        lk, r, th = split(c, m, (58, 54), [-180, -120, -60, 0, 60]); lk = put(c, lk, R=4.0, cmask=np.zeros((H, W), bool), crease=-1, under=None, cap=BIG_CAP)
+        if not c.mir:   # (W: its own side, near us: the tie behind the ear, the tail over the front of the shoulder)
+            bunch(c, ST_W, ST_HW, z=51.6, seed=373, nl=2, ntips=3, notch=1.8)
+            tie_acc(c, c.ell(58.8, 55.0, 2.4, 2.0))
+        # (E: the far side: the head and neck hide it)
+    shine_one(c, lk, arc(c, 48 if not c.side else 51, 52, 15.0, 3.0, -150, -75))
+    done4(F, c)
+
+# ---- 38 Low ponytail (legacy: ponytail): smooth and low, the sides drawn back over the ears' tops to a tie at the NAPE, off the middle on
+#      the wearer's left (the raised tools' column), the tail hanging down the back to the shoulder blades (the ponytail is tied high at
+#      the crown's back, the ears clear); the tie in the acc slot
+LT_TIE = (40.8, 63.6)   # from behind (the screen's left of the middle: the wearer's left)
+LT_N = [(40.8, 65.2), (40.0, 71.0), (39.8, 77.0), (40.2, 83.0), (40.8, 87.0)]   # (7 px off the middle: 4 px off, the raised heads stood on its column)
+LT_W = [(63.0, 64.6), (64.0, 68.0), (64.4, 72.0), (64.2, 75.0), (63.8, 77.0)]   # (b5: to the shoulder blades,
+# over the club held behind the back at the strike's lead, y 80-85: down past it, the club lay along the tail)
+def lowtail(F):
+    c = HC(F)
+    if c.fac == 'S':
+        m = (c.shell(2.2, 2.2) | c.poly([(29.6, 48.0), (28.8, 54.0), (29.6, 60.0), (32.0, 62.0), (34.0, 56.0), (33.6, 48.0)]) |
+             c.poly([(66.4, 48.0), (67.2, 54.0), (66.4, 60.0), (64.0, 62.0), (62.0, 56.0), (62.4, 48.0)])) & ~hole_front(c, [(31.0, 70), (33.4, 62), (34.0, 54.0)] + PT_S[3:-3] + [(62.0, 54.0), (62.6, 62), (65.0, 70)])
+        lk, r, th = split(c, m, (48, 70), [-150, -120, -100, -80, -60, -30])
+        lk = put(c, lk, R=4.0, cmask=np.zeros((H, W), bool), crease=-1, under=None, cap=BIG_CAP)
+    elif c.fac == 'N':
+        m = c.shell(2.2, 1.8) & ~hole_front(c, [(28, 58), (31, 62.0), (35, 64.6), (39.6, 65.6), (43.6, 66.4), (48, 66.8), (52.4, 66.4), (56.4, 65.6), (61, 64.6),
+                                                (65, 62.0), (68, 58)])
+        lk, r, th = split(c, m, LT_TIE, [-170, -140, -110, -80, -50, -20, 10])   # (combed down to the tie from the crown and the sides)
+        lk = put(c, lk, R=4.0, cmask=np.zeros((H, W), bool), crease=-1, under=None, cap=BIG_CAP)
+        tail_locks(c, LT_N, [(0, 3.2), (0.2, 4.2), (0.6, 4.0), (0.86, 2.6), (1.0, 0.8)], z=52.2, seed=381)
+        tie_acc(c, c.ell(LT_TIE[0], LT_TIE[1] + 0.6, 3.0, 1.8))
+    else:
+        m = (c.shell(2.2, 1.8) | c.poly([(56, 54), (62, 56), (65.0, 62.0), (63.0, 66.0), (58.0, 62.0)])) & ~hole_side(c, [(32.6, 45.6), (36.2, 45.0), (39.6, 44.6),
+                       (42.8, 45.4), (45.2, 47.6), (46.6, 51.6), (47.4, 56.0), (50.0, 57.0), (53.0, 56.6), (56.6, 57.4), (58.4, 60.0), (60.0, 63.0), (62.0, 65.0), (67, 66)])
+        # (the hair over the ear's top, drawn back to the nape)
+        lk, r, th = split(c, m, (62, 64), [-180, -150, -120, -90, -60, -20])
+        lk = put(c, lk, R=4.0, cmask=np.zeros((H, W), bool), crease=-1, under=None, cap=BIG_CAP)
+        tail_locks(c, LT_W, [(0, 2.4), (0.2, 3.2), (0.6, 3.0), (0.88, 1.8), (1.0, 0.7)], z=51.6 if not c.mir else 51.6, seed=382)
+        tie_acc(c, c.ell(62.6, 64.4, 1.8, 2.4))
+    shine_one(c, lk, arc(c, 48 if not c.side else 51, 52, 15.0, 3.0, -150, -75))
+    done4(F, c)
+
+# ---- 39 Plait (legacy: braids): one thick plait from the nape behind the LEFT ear, brought over the front of the left shoulder to the
+#      chest, a tie in the acc slot and a tuft at its end; a middle part, the hair drawn back smooth (the braids: two thin plaits)
+PL_S = [(62.0, 60.0), (64.2, 66.0), (65.4, 73.0), (65.6, 80.0), (65.2, 87.0), (64.8, 92.0)]
+PL_W = [(58.6, 58.0), (57.0, 63.6), (54.0, 69.0), (51.0, 74.6), (49.2, 80.6), (48.6, 88.0)]
+PL_N = [(38.2, 52.6), (34.8, 58.6), (32.6, 65.0), (32.0, 72.0), (32.6, 78.0)]
+def plait1(F):
+    c = HC(F)
+    if c.fac == 'S':
+        m = c.shell(2.0, 1.6) & ~hole_front(c, [(29, 56), (31.6, 55.0), (32.4, 50.4), (34.2, 46.6), (37.0, 44.6), (40.6, 44.0), (44, 43.6), (47.4, 42.6),
+                                                (48.6, 42.6), (52, 43.8), (55.6, 44.4), (58.8, 45.6), (61.2, 48.0), (63.2, 51.2), (64.4, 55.0), (67, 56)])
+        lk, r, th = split(c, m, (48, 18), [-90, 60, 90, 120, 270])
+        lk = put(c, lk, R=4.0, cmask=np.zeros((H, W), bool), crease=-1, under=None, cap=BIG_CAP,
+                 extra=np.where(c.poly([(47.0, 36.0), (49.0, 36.0), (49.0, 43.0), (47.0, 43.0)]), -1, 0))
+        plait(c, PL_S, 3.4, z=51.6, seed=391, sec=4.8, tie_at=True, tuft=3.0)
+    elif c.fac == 'N':
+        m = c.shell(2.0, 1.4) & ~hole_front(c, NAPE)
+        lk, r, th = split(c, m, (38.0, 54.0), [-70, -40, -10, 20, 50, 110])
+        lk = put(c, lk, R=4.0, cmask=np.zeros((H, W), bool), crease=-1, under=None, cap=BIG_CAP)
+        plait(c, PL_N, 3.4, z=52.4, seed=392, sec=4.8)
+    else:
+        m = c.shell(2.0, 1.4) & ~hole_side(c, HL_W)
+        lk, r, th = split(c, m, (60, 56), [-180, -120, -60, 0, 60]); lk = put(c, lk, R=4.0, cmask=np.zeros((H, W), bool), crease=-1, under=None, cap=BIG_CAP)
+        if not c.mir: plait(c, PL_W, 2.8, z=51.6, seed=393, sec=4.6, tie_at=True, tuft=2.6)   # (E: the far side, the head and neck hide it)
+    shine_one(c, lk, arc(c, 48 if not c.side else 51, 52, 15.0, 3.0, -150, -75))
+    tie_layer(c)
+    done4(F, c)
+def tie_layer(c):
+    """the plait's tie: plait() draws it in the hair; here it goes into the acc slot (the parts in the tie's colour step -2 small ellipses)"""
+    for p in c.parts:
+        if p.mat == MAT and p.mask.sum() <= 14 and getattr(p, 'pattern', None) is not None and (p.pattern[p.mask] == -2).all() and p.nocontour == ():
+            p.mat = TIE_MAT; p.pattern = np.zeros((H, W), int)
+
+# ---- 40 Locs (legacy: long curls): many rope-like locs from a crown of roots, hanging to the chest, each a round rope lit along its upper
+#      left with faint ridges across it, uneven in length and a touch apart in tone; front on the right side's behind the shoulder
+def locs_set(c, paths, r, z, seed, lit=True):
+    out = np.zeros((H, W), bool); rng = np.random.RandomState(seed)
+    for k, pts in enumerate(paths):
+        rr = r * (0.85 + 0.3 * rng.rand())
+        m, s_, d, L, w = ribbon(Snap(c), pts, [(0, rr), (0.85, rr * 0.95), (1, rr * 0.7)])
+        m &= (s_ >= 0) & (s_ <= L)
+        q = m & ~out
+        if q.sum() < 3: continue
+        rid = ((s_ + 0.6 * d) % 5.2) > 4.2   # (faint ridges across the rope)
+        pat = np.where(rid, -1, 0)
+        if lit: pat = np.where((d < -0.3 * rr) & (pat == 0) & (s_ < 0.7 * L), 1, pat)
+        pat = np.where(s_ > 0.85 * L, -1, pat)
+        lpart(c, q, z + k * 0.001, pat, n_dome(m, R=rr, f=0.9) * 0.7 + c.nell(48 if not c.side else 52, 56, 24, 30, 0.6), bias=(0.10 if k % 2 else -0.02), cap=BIG_CAP + 1)
+        out |= m
+    return out
+LOC_S = [[(59.4, 46.0), (61.0, 56.0), (61.6, 66.0), (62.0, 75.0)], [(62.8, 46.0), (64.6, 56.0), (65.6, 68.0), (66.0, 78.0)],
+         [(65.8, 48.0), (68.0, 58.0), (69.0, 70.0), (69.4, 80.0)], [(36.6, 46.0), (34.6, 54.0), (34.0, 62.0)], [(33.4, 47.0), (31.6, 56.0), (31.2, 64.0)]]
+# (b4 r2: off the eyes' corners: hair over an eye changed with the blink and the reach's tilted face, hair-fit 55 px; the ends 8+ px over the
+# club at the strike's settle)
+LOC_N = [[(33.6, 50.0), (32.0, 60.0), (32.4, 72.0), (33.4, 84.0)], [(38.0, 52.0), (37.2, 62.0), (37.6, 74.0), (38.2, 88.0)],
+         [(42.6, 53.0), (42.2, 64.0), (42.6, 76.0), (42.8, 85.0)], [(47.6, 54.0), (47.6, 66.0), (47.8, 78.0), (48.0, 90.0)],
+         [(52.6, 53.0), (52.8, 62.0), (52.6, 70.0)], [(57.0, 52.0), (57.4, 58.0), (57.2, 64.0)], [(61.0, 50.0), (61.4, 55.0), (61.2, 60.0)]]   # (from behind the
+# wearer's right short, where the rod's hand and the club pass; the left long)
+LOC_W = [[(46.6, 50.0), (47.0, 58.0), (46.4, 66.0)], [(51.4, 54.0), (52.0, 64.0), (52.2, 74.0)], [(56.4, 56.0), (57.0, 66.0), (57.4, 76.0)],
+         [(61.0, 55.0), (62.0, 66.0), (62.4, 77.0)], [(65.4, 52.0), (66.6, 62.0), (67.4, 70.0), (67.6, 76.0)]]   # (side on all over the club held
+# behind the back at the strike's wind-up and lead: down past it, the locs and their gaps let it lie along them)   # (side on the ends clear of
+# the club held behind the back at the strike's lead, y 80-85, or crossing it)
+def locs(F):
+    c = HC(F)
+    if c.fac == 'S':
+        m = c.shell(3.0, 2.0) & ~hole_front(c, [(29, 64), (31.6, 56.0), (33.0, 50.4), (35.0, 46.4), (38.4, 44.6), (42.6, 44.8), (45.6, 43.4), (48.0, 44.6),
+                                                (50.6, 43.4), (53.6, 44.8), (57.6, 44.6), (61.0, 46.4), (63.0, 50.4), (64.4, 56.0), (67, 64)])
+        roots = [[(x0, 30.0 + abs(x0 - 48) * 0.25), (x0 + (x0 - 48) * 0.18, 44.0)] for x0 in (38.0, 43.0, 48.0, 53.0, 58.0)]
+        n0 = len(c.parts); top = locs_set(c, roots, 2.7, 51.2, 401)
+        for p_ in c.parts[n0:]: p_.mask = p_.mask & m
+        top &= m
+        rest = m & ~top
+        if rest.sum() > 4: put(c, [rest], R=3.0, under=None, bias=-0.1, crease=0, extra=np.where(rest, -1, 0), cap=BIG_CAP)
+        locs_set(c, LOC_S, 2.5, 51.4, 402)
+        lk = [top]
+    elif c.fac == 'N':
+        m = c.shell(3.0, 2.0) & ~hole_front(c, NAPE)
+        roots = [[(x0, 31.0 + abs(x0 - 48) * 0.2), (x0 + (x0 - 48) * 0.12, 54.0)] for x0 in (34.6, 39.6, 44.0, 48.4, 52.8, 57.2, 61.6)]
+        n0 = len(c.parts); top = locs_set(c, roots, 2.6, 51.2, 403)
+        for p_ in c.parts[n0:]: p_.mask = p_.mask & m
+        top &= m
+        rest = m & ~top
+        if rest.sum() > 4: put(c, [rest], R=3.0, under=None, bias=-0.1, crease=0, extra=np.where(rest, -1, 0), cap=BIG_CAP)
+        locs_set(c, LOC_N, 2.6, 51.3, 404)
+        lk = [top]
+    else:
+        m = c.shell(3.0, 2.0) & ~hole_side(c, SIDE_FACE)
+        roots = [[(38.0 + k * 5.2, 31.0 + k * 0.6), (40.0 + k * 5.6, 46.0 + k * 1.6)] for k in range(5)]
+        n0 = len(c.parts); top = locs_set(c, roots, 2.6, 51.2, 405)
+        for p_ in c.parts[n0:]: p_.mask = p_.mask & m
+        top &= m
+        rest = m & ~top
+        if rest.sum() > 4: put(c, [rest], R=3.0, under=None, bias=-0.1, crease=0, extra=np.where(rest, -1, 0), cap=BIG_CAP)
+        locs_set(c, LOC_W if not c.mir else LOC_W[1:], 2.5, 51.3, 406)
+        lk = [top]
+    shine_one(c, lk, arc(c, 48 if not c.side else 52, 52, 15.0, 2.4, -150, -90))
+    done4(F, c)
+
+# ---- 41 Gibson updo (legacy: bun): the hair swept UP all round into a big soft roll that frames the face (wide at the temples, full over
+#      the forehead), gathered into a small knot high on the crown's back on the wearer's left; from behind the nape swept up smooth
+GB_KNOT_N = (33.6, 42.0)   # from behind (the screen's left: the wearer's left), on the crown's shoulder, off the raised tools' column
+def gibson(F):
+    c = HC(F)
+    if c.fac == 'S':
+        roll = c.poly([(30.6, 53.0), (28.8, 47.0), (28.8, 40.4), (31.0, 34.4), (36.4, 30.4), (42.4, 28.4), (48.0, 28.0), (53.6, 28.4), (59.6, 30.4), (64.6, 34.4),
+                       (67.4, 40.0), (67.6, 46.0), (65.4, 52.0), (63.0, 47.4), (59.0, 44.6), (54.0, 43.6), (48.0, 43.4), (42.0, 43.6), (37.0, 44.6), (33.0, 47.4)])
+        lk, r, th = split(c, roll, (48, 50), [-180, -150, -120, -96, -72, -40, -10, 30], swirl=0.0)
+        lk = bigput(c, lk, r, r0=4.0, bias=0.16, under=c.below(46.0))
+        knot_ball(c, 57.0, 28.6, 5.6, 4.8, 50.2, wrap=c.ell(57.0, 32.8, 3.8, 1.0))   # (behind the crown, peeking past it on the screen's right)
+    elif c.fac == 'N':
+        m = c.shell(3.0, 1.6) & ~hole_front(c, [(28, 54), (31, 57.0), (35, 60.0), (39.6, 62.0), (43.6, 62.6), (48, 63.0), (52.4, 62.6), (56.4, 62.0), (61, 60.0),
+                                                (65, 57.0), (68, 54)])
+        m |= c.poly([(27.6, 46.0), (28.6, 39.0), (32.0, 34.0), (37.0, 31.0), (32.0, 42.0), (29.6, 50.0)])   # (the roll's side, round past the head)
+        lk, r, th = split(c, m, GB_KNOT_N, [-30, 0, 30, 60, 90, 120, 150])   # (swept up to the knot: strokes rising from the nape)
+        lk = bigput(c, lk, r, r0=6.0, bias=0.1, under=None)
+        knot_ball(c, GB_KNOT_N[0], GB_KNOT_N[1], 5.0, 4.4, 52.4, wrap=c.ell(GB_KNOT_N[0] + 1.0, GB_KNOT_N[1] + 3.8, 3.4, 1.0))
+    else:
+        roll = c.poly([(35.6, 48.6), (34.6, 44.0), (35.6, 38.6), (38.6, 33.6), (43.6, 30.0), (50.0, 28.6), (56.6, 29.6), (62.0, 32.6), (66.0, 37.6), (68.2, 44.0),
+                       (68.4, 51.0), (66.8, 57.0), (64.0, 61.6), (60.6, 63.0), (58.0, 60.0), (57.4, 54.0), (54.6, 50.4), (50.4, 49.6), (46.6, 48.6), (43.0, 46.6), (39.6, 47.4)])
+        roll &= ~hole_side(c, [(36.0, 49.0), (39.6, 47.6), (43.0, 47.0), (45.6, 49.0), (47.0, 53.0), (49.0, 54.6), (50.6, 52.6), (53.6, 51.6), (56.6, 52.2), (58.0, 55.0), (59.0, 59.0), (61.0, 62.4), (67, 64)])
+        lk, r, th = split(c, roll, (58, 58), [-180, -150, -120, -90, -60, -30, 10])
+        lk = bigput(c, lk, r, r0=4.0, bias=0.14, under=None)
+        if not c.mir: knot_ball(c, 57.0, 28.6, 5.6, 4.8, 52.4, wrap=c.ell(56.6, 32.8, 3.8, 1.0))   # (W: the wearer's left, its own side, on top of the crown's back)
+        else: knot_ball(c, 60.6, 29.0, 4.4, 4.0, 50.2)   # (E: the far side, peeking over the crown)
+    shine_one(c, lk, bold(c, cy=52, r=17.0, w=3.6))
+    done4(F, c)
+
+BATCHES['b5'] = ['waist', 'lank', 'sidetail', 'lowtail', 'plait', 'locs', 'gibson']
+for _k, _f in (('waist', waist), ('lank', lank), ('sidetail', sidetail), ('lowtail', lowtail), ('plait', plait1), ('locs', locs), ('gibson', gibson)): S.HAIRS[_k] = _f
+SWING.update({'waist': 62, 'lank': 60, 'sidetail': 58, 'lowtail': 62, 'plait': 60, 'locs': 60})
+
+# ================================================================ beards 2 (P1 last: WARDROBE_ART's six more beards; the layers pl_beard_<id>,
+# drawn as the four locked ones: hair2v's machinery, the mouth kept clear in every clip, nothing from behind)
+CHIN_BARE_S = [(40.6, 60.0), (56.4, 60.0), (57.4, 66.0), (56.6, 72.0), (52.0, 77.0), (45.0, 77.0), (40.4, 72.0), (39.6, 66.0)]
+# ---- mutton chops (legacy: full): broad bushy sideburns from the temples down the cheeks, flaring over the jaw's corners, joined by a
+#      moustache over the lip; the chin bare (the full beard covers the chin to a hem under it)
+def beard_mutton(F):
+    c = BC(F); f = F_(c)
+    if c.fac == 'N': beard_done(F, c); return
+    m = full_mask(c, f) & ~keep_out(c)
+    if c.fac == 'S':
+        X = lambda x: c.hp(x, 0)[0]
+        mo = c.poly(MO_S[f]) & ~keep_out(c)
+        chops = m & ~c.poly([(41.4, 60.4), (55.6, 60.4), (56.6, 64.6), (55.4, 66.6), (56.2, 70.6), (53.0, 76.0), (44.0, 76.0), (40.8, 70.6), (41.6, 66.6), (40.4, 64.6)])
+        chops &= ~(c.below(69.6) & (PX >= X(40.0)) & (PX < X(57.0)))
+        lk, r, th = split(c, chops & ~mo, (48.5, 40.0), [12, 60, 120, 168], wig=(5.0, 9.0))
+        beard_clumps(c, lk, under=c.below(66.0), cmask=c.below(60.0), seed=511)
+        beard_clumps(c, [mo & (PX < X(48.5)), mo & (PX >= X(48.5))], z=BEARD_Z + 0.01, cmask=c.below(62.0), seed=512)
+        top = c.sk & (c.din > 3.0) & ~m & ~c.poly(FB_CHEEK_S) & c.below(47.6) & c.above(51.6) & ((PX < X(38.0)) | (PX >= X(59.0)))
+        stubble_part(c, top & c.below(49.6), STUBBLE_A[1], BEARD_Z - 0.01); stubble_part(c, top & c.above(49.6), STUBBLE_A[0], BEARD_Z - 0.01)
+    else:
+        X = lambda x: c.X(x)
+        chin = (PX < X(46.0)) if not c.mir else (PX > X(46.0))
+        chops = m & ~(chin & c.below(64.6))
+        mo = c.poly(MO_W) & ~keep_out(c)
+        lk, r, th = split(c, chops & ~mo, (54.0, 46.0), [60, 100, 140, 250], wig=(5.0, 9.0))
+        beard_clumps(c, lk, under=c.below(66.0), cmask=c.below(62.0), seed=513)
+        beard_clumps(c, [mo], z=BEARD_Z + 0.01, seed=514)
+    beard_done(F, c)
+
+# ---- walrus (legacy: moustache): a thick bushy brush from under the nose over the whole upper lip, wide past the mouth's corners and
+#      drooping there, its lower edge a ragged comb of tips over the lip (the mouth itself kept clear: a skin row and the corners)
+WA_S = {'m': [(38.6, 66.4), (38.4, 63.0), (39.6, 60.6), (42.0, 59.4), (45.0, 58.8), (48.5, 59.6), (52.0, 58.8), (55.0, 59.4), (57.4, 60.6), (58.6, 63.0),
+              (58.4, 66.4), (57.0, 68.4), (56.0, 65.6), (55.0, 66.6), (54.2, 63.4), (52.6, 63.6), (51.0, 62.8), (49.6, 63.4), (48.5, 62.6), (47.4, 63.4),
+              (46.0, 62.8), (44.4, 63.6), (42.8, 63.4), (42.0, 66.6), (41.0, 65.6), (40.0, 68.4)],
+        'f': [(39.4, 66.0), (39.2, 63.0), (40.4, 60.6), (42.6, 59.6), (45.4, 59.0), (48.5, 59.8), (51.6, 59.0), (54.4, 59.6), (56.6, 60.6), (57.8, 63.0),
+              (57.6, 66.0), (56.4, 67.8), (55.4, 65.2), (54.4, 66.2), (53.8, 63.4), (52.4, 63.6), (51.0, 62.8), (49.6, 63.4), (48.5, 62.6), (47.4, 63.4),
+              (46.0, 62.8), (44.6, 63.6), (43.2, 63.4), (42.6, 66.2), (41.6, 65.2), (40.6, 67.8)]}
+WA_W = [(34.4, 64.6), (34.0, 62.0), (35.4, 59.8), (38.0, 59.0), (41.6, 59.4), (43.8, 60.6), (45.0, 62.4), (44.8, 65.0), (43.6, 67.4), (42.6, 65.0),
+        (41.4, 64.2), (40.0, 63.4), (38.6, 63.6), (37.0, 63.0), (35.6, 64.0)]
+def beard_walrus(F):
+    c = BC(F)
+    if c.fac == 'N': beard_done(F, c); return
+    n0 = len(c.parts)
+    if c.fac == 'S':
+        X = lambda x: c.hp(x, 0)[0]
+        m = c.poly(WA_S[F_(c)]) & ~keep_out(c)
+        lk, r, th = split(c, m, (48.5, 54.0), [10, 50, 75, 95, 105, 130, 170])   # (locks combed out and down from under the nose)
+        beard_clumps(c, lk, cmask=c.below(61.0), seed=521, R=2.2)
+    else:
+        m = c.poly(WA_W) & ~keep_out(c)
+        lk, r, th = split(c, m, (44.0, 56.0), [60, 110, 150, 250])
+        beard_clumps(c, lk, cmask=c.below(61.0), seed=522, R=2.2)
+    lit_top(c, n0)
+    beard_done(F, c)
+
+# ---- horseshoe (legacy: moustache): a moustache over the lip and two straight bars down past the mouth's corners to the jaw's line, an
+#      upturned U round the mouth and the bare chin
+HS_S = {'m': [(40.6, 72.6), (40.4, 63.0), (41.4, 61.2), (44.0, 60.6), (46.6, 60.6), (48.5, 61.2), (50.4, 60.6), (53.0, 60.6), (55.6, 61.2), (56.6, 63.0),
+              (56.4, 72.6), (55.0, 73.2), (53.6, 72.6), (53.4, 63.4), (52.6, 62.8), (48.5, 63.0), (44.4, 62.8), (43.6, 63.4), (43.4, 72.6), (42.0, 73.2)],
+        'f': [(41.2, 71.8), (41.0, 63.0), (42.0, 61.2), (44.4, 60.6), (46.6, 60.6), (48.5, 61.2), (50.4, 60.6), (52.6, 60.6), (55.0, 61.2), (56.0, 63.0),
+              (55.8, 71.8), (54.6, 72.4), (53.4, 71.8), (53.2, 63.4), (52.4, 62.8), (48.5, 63.0), (44.6, 62.8), (43.8, 63.4), (43.6, 71.8), (42.4, 72.4)]}
+HS_W = [(35.2, 62.9), (35.6, 61.6), (37.0, 60.9), (40.0, 60.9), (42.4, 61.2), (43.8, 62.4), (44.0, 66.0), (44.2, 70.4), (43.0, 72.4), (41.6, 71.0),
+        (41.6, 66.0), (41.0, 63.0)]
+def beard_horseshoe(F):
+    c = BC(F)
+    if c.fac == 'N': beard_done(F, c); return
+    n0 = len(c.parts)
+    if c.fac == 'S':
+        X = lambda x: c.hp(x, 0)[0]
+        m = c.poly(HS_S[F_(c)]) & ~keep_out(c)
+        bar = m & c.below(63.4); mo = m & ~bar
+        beard_clumps(c, [mo & (PX < X(48.5)), mo & (PX >= X(48.5)), bar & (PX < X(48.5)), bar & (PX >= X(48.5))], cmask=c.below(62.0), seed=531)
+    else:
+        m = c.poly(HS_W) & ~keep_out(c)
+        beard_clumps(c, [m & c.above(63.0), m & c.below(63.0)], seed=532)
+    lit_top(c, n0)
+    beard_done(F, c)
+
+# ---- long beard (legacy: full): the full beard grown long, from the sideburns over the cheeks and down over the chest to a rounded
+#      point, in long locks combed down (the full beard's hem is 3-4 px under the chin)
+LB_S = [(31.0, 51.6), (35.2, 51.6), (37.6, 54.8), (39.2, 57.6), (40.6, 59.8), (42.2, 61.2), (44.6, 60.8), (48.0, 61.4), (52.4, 60.8), (54.8, 61.2),
+        (56.4, 59.8), (57.8, 57.6), (59.4, 54.8), (61.8, 51.6), (66.0, 51.6), (63.0, 70.0), (60.6, 76.0), (58.0, 81.0), (55.0, 84.6), (51.0, 86.6),
+        (48.5, 87.6), (46.0, 86.6), (42.0, 84.6), (39.0, 81.0), (36.4, 76.0), (34.0, 70.0)]
+LB_W = [(48.6, 52.0), (51.6, 52.0), (52.0, 60.4), (56.0, 61.6), (60.0, 63.2), (60.8, 66.0), (58.6, 70.0), (55.0, 75.0), (51.0, 80.0), (47.0, 84.0),
+        (43.6, 86.6), (41.0, 86.4), (39.4, 82.0), (38.4, 76.0), (37.6, 70.0), (37.4, 66.4), (36.6, 62.6), (35.4, 62.0), (36.0, 60.8), (39.0, 60.8),
+        (42.2, 60.6), (44.2, 59.6), (46.0, 57.4), (47.4, 54.8)]
+def beard_long(F):
+    c = BC(F); f = F_(c)
+    if c.fac == 'N': beard_done(F, c); return
+    if c.fac == 'S':
+        X = lambda x: c.hp(x, 0)[0]
+        m = ((full_mask(c, f) | (c.poly(LB_S) & c.below(66.0))) & c.poly(LB_S)) & ~keep_out(c)
+        mo = m & c.above(66.6) & (PX >= X(41.8)) & (PX < X(55.4))
+        lk, r, th = split(c, m & ~mo, (48.5, 40.0), [20, 64, 80, 92, 104, 116, 160], wig=(4.0, 11.0))
+        lk = sorted(lk, key=lambda q: -abs(np.nonzero(q)[1].mean() - X(48.5)))
+        beard_clumps(c, lk, under=c.below(80.0), cmask=c.below(68.0), seed=541)
+        beard_clumps(c, [mo & (PX < X(48.5)), mo & (PX >= X(48.5))], z=BEARD_Z + 0.01, cmask=c.below(62.0), seed=542)
+        top = c.sk & (c.din > 3.0) & ~m & ~c.poly(FB_CHEEK_S) & c.below(47.6) & c.above(51.6) & ((PX < X(38.0)) | (PX >= X(59.0)))
+        stubble_part(c, top & c.below(49.6), STUBBLE_A[1], BEARD_Z - 0.01); stubble_part(c, top & c.above(49.6), STUBBLE_A[0], BEARD_Z - 0.01)
+    else:
+        X = lambda x: c.X(x)
+        m = c.poly(LB_W) & ~keep_out(c)
+        front = (PX < X(43.0)) if not c.mir else (PX > X(43.0))
+        mo = m & c.above(65.0) & front
+        lk, r, th = split(c, m & ~mo, (56.0, 46.0), [60, 96, 116, 136, 250], wig=(4.0, 11.0))
+        lk = sorted(lk, key=lambda q: -np.nonzero(q)[1].mean() if not c.mir else np.nonzero(q)[1].mean())
+        beard_clumps(c, lk, under=c.below(78.0), cmask=c.below(66.0), seed=543)
+        beard_clumps(c, [mo], z=BEARD_Z + 0.01, seed=544)
+    beard_done(F, c)
+
+# ---- braided beard (legacy: full): a full beard on the jaw gathered under the chin into one thick plait hanging over the chest, a tie in
+#      the acc slot near its end and a tuft under it (8+ px wide: a haft held up the middle crosses it, never lies along a strip)
+def beard_braided(F):
+    c = BC(F); f = F_(c)
+    if c.fac == 'N': beard_done(F, c); return
+    if c.fac == 'S':
+        X = lambda x: c.hp(x, 0)[0]
+        m = full_mask(c, f) & ~keep_out(c)
+        mo = m & c.above(66.6) & (PX >= X(41.8)) & (PX < X(55.4))
+        lk, r, th = split(c, m & ~mo, (48.5, 80.0), [-160, -128, -104, -90, -76, -52, -20])   # (combed in to the braid's root under the chin)
+        lk = sorted(lk, key=lambda q: -abs(np.nonzero(q)[1].mean() - X(48.5)))
+        beard_clumps(c, lk, under=c.below(72.0), cmask=c.below(66.0), seed=551)
+        beard_clumps(c, [mo & (PX < X(48.5)), mo & (PX >= X(48.5))], z=BEARD_Z + 0.01, cmask=c.below(62.0), seed=552)
+        n0 = len(c.parts); plait(c, [(48.5, 72.0), (48.5, 78.0), (48.6, 84.0)], 4.2, z=BEARD_Z + 0.02, seed=553, sec=4.4, tie_at=True, tuft=2.6)
+        tie_layer(c)
+        top = c.sk & (c.din > 3.0) & ~m & ~c.poly(FB_CHEEK_S) & c.below(47.6) & c.above(51.6) & ((PX < X(38.0)) | (PX >= X(59.0)))
+        stubble_part(c, top & c.below(49.6), STUBBLE_A[1], BEARD_Z - 0.01); stubble_part(c, top & c.above(49.6), STUBBLE_A[0], BEARD_Z - 0.01)
+    else:
+        X = lambda x: c.X(x)
+        m = c.poly(FB_SIDE[f]) & ~keep_out(c)
+        front = (PX < X(43.0)) if not c.mir else (PX > X(43.0))
+        mo = m & c.above(65.0) & front
+        lk, r, th = split(c, m & ~mo, (54.0, 46.0), [60, 92, 112, 132, 250], wig=(5.0, 9.0))
+        lk = sorted(lk, key=lambda q: -np.nonzero(q)[1].mean() if not c.mir else np.nonzero(q)[1].mean())
+        beard_clumps(c, lk, under=c.below(71.0), cmask=c.below(66.0), seed=554)
+        beard_clumps(c, [mo], z=BEARD_Z + 0.01, seed=555)
+        plait(c, [(43.0, 73.0), (41.4, 78.0), (40.4, 84.0)], 3.6, z=BEARD_Z + 0.02, seed=556, sec=4.4, tie_at=True, tuft=2.6)
+        tie_layer(c)
+    beard_done(F, c)
+
+# ---- scruffy (legacy: full; horror): an unkempt beard grown out unevenly: patchy clumps over a stubble shade, ragged edges with tips
+#      pointing every way, the hem uneven (longer on one side), thin on the upper cheeks where the stubble shows through
+def ragged(c, m, seed, amp=1.6, n=9):
+    """a mask's lower and outer edge broken into uneven tips (shapes, not specks: each tip 2+ px)"""
+    rng = np.random.RandomState(seed); ys, xs = np.nonzero(m)
+    if not len(xs): return m
+    out = m.copy(); x0, x1 = xs.min(), xs.max()
+    for k in range(n):
+        cx = x0 + (x1 - x0) * (k + 0.5) / n + rng.uniform(-1, 1); col = (np.abs(PX - cx) < 1.2 + 0.6 * rng.rand())
+        bot = np.where(m & col)[0].max() if (m & col).any() else None
+        if bot is None: continue
+        L = int(1 + amp * 2 * rng.rand()); tip = col & (PY > bot) & (PY <= bot + L) & (np.abs(PX - cx) < 1.2 * (1 - (PY - bot) / (L + 1)) + 0.6)
+        if rng.rand() < 0.35: out &= ~(col & (PY > bot - L) & (PY <= bot))   # (a short gap: uneven lengths)
+        else: out |= tip
+    return out
+def beard_scruffy(F):
+    c = BC(F); f = F_(c)
+    if c.fac == 'N': beard_done(F, c); return
+    ko = keep_out(c)
+    if c.fac == 'S':
+        X = lambda x: c.hp(x, 0)[0]
+        m = full_mask(c, f) & ~ko
+        m = ragged(c, m, 561, amp=1.8, n=11) & ~ko & c.poly([(28, 50), (68, 50), (68, 82), (28, 82)])
+        thin = m & c.above(59.0) & ((PX < X(39.0)) | (PX >= X(58.0)))   # (the upper cheeks thin: the stubble shows through)
+        hair = m & ~thin
+        hair &= ~(c.poly([(36.6, 56.0), (39.0, 57.0), (38.6, 60.6), (36.4, 60.0)]) | c.poly([(58.6, 57.6), (60.6, 56.6), (60.8, 60.0), (58.8, 60.8)]))   # (two bare
+        # patches on the cheeks, round: patchy)
+        lk, r, th = split(c, hair, (48.5, 46.0), [14, 52, 70, 86, 98, 110, 126, 166], wig=(9.0, 6.0))
+        lk = sorted(lk, key=lambda q: -abs(np.nonzero(q)[1].mean() - X(48.5)))
+        beard_clumps(c, lk, under=c.below(70.0), cmask=c.below(62.0), seed=562, bias=0.0)
+        stubble_part(c, thin | (full_mask(c, f) & ~m & ~ko & c.above(70.0)), STUBBLE_A[2], BEARD_Z - 0.01)
+    else:
+        m = ragged(c, c.poly(FB_SIDE[f]) & ~ko, 563, amp=1.6, n=8) & ~ko
+        thin = m & c.above(59.0)
+        lk, r, th = split(c, m & ~thin, (54.0, 46.0), [60, 90, 108, 126, 150, 250], wig=(9.0, 6.0))
+        lk = sorted(lk, key=lambda q: -np.nonzero(q)[1].mean() if not c.mir else np.nonzero(q)[1].mean())
+        beard_clumps(c, lk, under=c.below(70.0), cmask=c.below(62.0), seed=564, bias=0.0)
+        stubble_part(c, thin, STUBBLE_A[2], BEARD_Z - 0.01)
+    beard_done(F, c)
+
+BEARDS2 = {'mutton': beard_mutton, 'walrus': beard_walrus, 'horseshoe': beard_horseshoe, 'long': beard_long, 'braided': beard_braided, 'scruffy': beard_scruffy}
+for _k, _f in BEARDS2.items(): S.HAIRS['beard_' + _k] = _f
+BATCHES_BEARD2 = ['beard_' + k for k in BEARDS2]
