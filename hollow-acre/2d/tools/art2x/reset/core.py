@@ -56,21 +56,24 @@ def garment(deep, shadow, base, light):
 
 
 T = lambda f, n, i: ramp(f, n)[i]
-# round 5: her blouse's deep step a stated mix of teal deep and teal shadow (alone, the deep fell into its own hue family
-# and measured as a touching material of the same value)
-TOP_F = garment(mix(T('cloth', 'teal', 1), T('cloth', 'teal', 2), 0.5), T('cloth', 'teal', 4), mix(T('cloth', 'teal', 4), T('cloth', 'teal', 5), 0.45),
-                mix(T('cloth', 'teal', 4), T('cloth', 'teal', 5), 0.75))          # teal lifted: base value .59
+# round 7 (critic: mid-valued and muted; Sun Haven runs near-black to cream with saturated accents): her blouse goes to
+# cream linen (the cream end: deep white's deep, shadow white's lavender shadow, base a stated mix of white base and tan
+# highlight, light white's light), and a dark teal laced bodice (layer 3) shapes the waist (the near-black end)
+TOP_F = garment(T('cloth', 'white', 1), T('cloth', 'white', 2), mix(T('cloth', 'white', 3), T('cloth', 'tan', 5), 0.35),
+                T('cloth', 'white', 4))
 BOT_F = garment(T('cloth', 'brown', 1), T('cloth', 'brown', 2), T('cloth', 'brown', 3), T('cloth', 'brown', 4))   # .33
 BOOT_F = garment(T('cloth', 'black', 1), T('cloth', 'black', 1), T('cloth', 'black', 2), T('cloth', 'black', 3))  # .22
-# round 6 (critic: his vest and sleeves merged in grey and at night): the shirt goes down to oxblood, its lit step the
-# red's light (a fuller range), two value steps under the ochre vest where they touch
-TOP_M = garment(T('cloth', 'oxblood', 1), T('cloth', 'oxblood', 2), T('cloth', 'oxblood', 3), T('cloth', 'red', 4))   # brick: base .40, apart from the skin's shadow
+# round 7 (critic: mid values; no cream end): his shirt goes to unbleached cream (deep a mix of tan's and white's deep,
+# shadow a mix of white's shadow and tan base, base a mix of white base and mustard highlight, light a mix of white light
+# and mustard highlight), two value steps over the ochre vest where they touch; a red neckerchief is his saturated accent
+TOP_M = garment(mix(T('cloth', 'tan', 1), T('cloth', 'white', 1), 0.5), mix(T('cloth', 'white', 2), T('cloth', 'tan', 3), 0.5),
+                mix(T('cloth', 'white', 3), T('cloth', 'mustard', 5), 0.3), mix(T('cloth', 'white', 4), T('cloth', 'mustard', 5), 0.2))
 BOT_M = garment(T('cloth', 'navy', 1), T('cloth', 'navy', 2), T('cloth', 'navy', 3), T('cloth', 'navy', 4))   # round 6: fuller range       # .22
 BOOT_M = garment(T('wood', 'dark', 1), T('wood', 'dark', 2), T('wood', 'dark', 3), T('wood', 'dark', 4))          # .28
 
 
 def body_palette(skin, hair, top, bottom, boots, iris, tuck, shine, lip_t=0.42, brow=None, accent=('cloth', 'mustard'),
-                 layer3=('cloth', 'tan')):
+                 layer3=('cloth', 'tan'), layer4=None):
     """one character's palette: letter -> colour. Letters are shared by both bodies so a part drawn once (legs, arms)
     renders in each body's own ramps, as the game's recolourable slots do."""
     S = skin if isinstance(skin, list) else ramp(*skin)
@@ -100,6 +103,9 @@ def body_palette(skin, hair, top, bottom, boots, iris, tuck, shine, lip_t=0.42, 
         # light), two value steps off the top and the trousers it touches
         'l': ramp(*layer3)[1], 'm': ramp(*layer3)[2], 'n': ramp(*layer3)[3], 'q': ramp(*layer3)[4],
     }
+    if layer4:   # round 7: a fourth layer (her apron over the bodice): deep, shadow, base, light
+        L4 = ramp(*layer4)
+        p.update({'r': L4[1], 's': L4[2], 't': L4[3], 'u': L4[4]})
     if brow:
         p['V'] = brow
     return p
@@ -108,14 +114,14 @@ def body_palette(skin, hair, top, bottom, boots, iris, tuck, shine, lip_t=0.42, 
 # the two sample characters (our own designs). Values kept two steps apart where hair, top and skin touch (STANDARD §3).
 PAL = {
     'f': body_palette(skin=SKIN_PEACH, hair=('hair', 'red'), top=TOP_F, bottom=BOT_F,
-                      boots=BOOT_F, iris=('cloth', 'green'),
+                      boots=BOOT_F, iris=('cloth', 'green'), layer3=('cloth', 'teal'), layer4=('cloth', 'tan'),
                       tuck=ramp('cloth', 'oxblood')[1], shine=ramp('hair', 'blonde')[5]),
     'm': body_palette(skin=SKIN_TAN, hair=('hair', 'brown'), top=TOP_M, bottom=BOT_M,
-                      boots=BOOT_M, iris=('cloth', 'denim'), accent=('cloth', 'moss'), layer3=('cloth', 'ochre'),
+                      boots=BOOT_M, iris=('cloth', 'denim'), accent=('cloth', 'red'), layer3=('cloth', 'ochre'),
                       tuck=mix(ramp('hair', 'brown')[1], ramp('cloth', 'plum')[1], 0.4), shine=ramp('hair', 'light_brown')[5]),   # round 6: the tuck in the hair's own hue (a plum tuck read as a hole)
 }
 
-EDGE_OK = set('oABQGWk1l')   # what may sit on the silhouette: the outline, or a lit edge in a deep step (STANDARD §4)
+EDGE_OK = set('oABQGWk1lr')   # what may sit on the silhouette: the outline, or a lit edge in a deep step (STANDARD §4)
 
 
 def hexrgb(h):

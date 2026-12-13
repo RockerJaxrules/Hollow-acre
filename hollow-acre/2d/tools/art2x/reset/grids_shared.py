@@ -3,171 +3,179 @@ arms in their swing poses and the legs of every walk frame. Every pixel typed by
 Legs facing S: x0 17, y0 48 (hips) - soles on y61 (y62 for a foot stepping toward the camera)."""
 
 # ---- arms facing S. Left = the screen-left arm (her right arm). y0 37 (the shoulder's top line). Round 2 (critic: the
-# walk lives in the arms): swung from the shoulder; toward the camera the hand drops 2 px and comes 2 px in over the thigh,
-# away from it the hand rises 3 px and goes 1 px out, a step darker (hands about 5 px apart between the extremes). The
-# forearm and hand sit a step under the face (base and shadow); an elbow fold on the sleeve.
+# walk lives in the arms): swung from the shoulder; toward the camera the hand drops and comes in over the thigh, away
+# from it the hand rises and the sleeve turns a step darker. Round 7 (critic: straight tube arms): a rounded shoulder cap
+# a px wider than the sleeve below, the sleeve tapering to a rolled cuff at the elbow (a lit roll over its dark
+# underside), the forearm kinking in a px below the elbow, a 3 px hand. 7 columns: on the screen-left arm the inner
+# outline is column 4 (on the torso's edge), on the screen-right arm column 2.
 ARM_SL = {
     'mid': """
-oooo
-oUTQ
-oUTQ
-oTTQ
-oTRQ
-oRTo
-oUUo
-oQRo
-o32o
-o32o
-o32o
-o32o
-o21o
-.oo.
+.ooo...
+oUUTo..
+oUTTo..
+oUTRo..
+oTTRo..
+.oTRo..
+.oUUo..
+.oQRo..
+.o33o..
+.o32o..
+..o32o.
+..o32o.
+.o332o.
+..o21o.
+...oo..
 """,
     'fwd1': """
-oooo..
-oUTQ..
-oUTQ..
-oTTQ..
-oTRQ..
-oRTo..
-.oUUo.
-.oQRo.
-.o332o
-..o32o
-..o32o
-..o32o
-..o32o
-..o21o
-...oo.
+.ooo...
+oUUTo..
+oUTTo..
+oUTRo..
+oTTRo..
+.oTRo..
+.oUUo..
+.oQRo..
+..o33o.
+..o32o.
+..o32o.
+...o32o
+...o32o
+..o332o
+...o21o
+....oo.
 """,
     'fwd2': """
-oooo..
-oUTQ..
-oUTQ..
-oTTQ..
-oTRQ..
-oRTo..
-.oUUo.
-.oQRo.
-.o332o
-..o32o
-..o32o
-..o32o
-..o32o
-..o32o
-..o21o
-...oo.
+.ooo...
+oUUTo..
+oUTTo..
+oUTRo..
+oTTRo..
+.oTRo..
+.oUUo..
+..oQRo.
+..o33o.
+..o32o.
+...o32o
+...o32o
+...o32o
+..o332o
+...o32o
+...o21o
+....oo.
 """,
     'back1': """
-oooo
-oUTQ
-oUTQ
-oTTQ
-oTRQ
-oRTo
-oTRo
-oTTo
-o32o
-o32o
-o21o
-.oo.
+.ooo...
+oUUTo..
+oUTTo..
+oTTRo..
+oTRRo..
+oRRQo..
+.oTRo..
+.oQQo..
+.o32o..
+.o32o..
+.o21o..
+..oo...
 """,
     'back2': """
-oooo
-oUTQ
-oUTQ
-oTTQ
-oTRQ
-oRTo
-oTRo
-oRRo
-o21o
-o11o
-.oo.
+.ooo...
+oUUTo..
+oUTRo..
+oTRRo..
+oRRQo..
+.oRQo..
+.oRRo..
+.oQQo..
+.o21o..
+.o11o..
+..oo...
 """,
 }
 ARM_SL_DX = {}
 ARM_SR = {
     'mid': """
-oooo
-QRRo
-QRQo
-QRQo
-QRQo
-oQRo
-oTTo
-oQQo
-o21o
-o21o
-o21o
-o21o
-o21o
-.oo.
+...ooo.
+..oRRQo
+..oTRQo
+..oRRQo
+..oRQQo
+..oRQo.
+..oTTo.
+..oQQo.
+..o21o.
+..o21o.
+.o21o..
+.o21o..
+.o221o.
+.o11o..
+..oo...
 """,
     'fwd1': """
-..oooo
-..QRRo
-..QRQo
-..QRQo
-..QRQo
-..oQRo
-.oTTo.
-.oQQo.
-o221o.
-o21o..
-o21o..
-o21o..
-o21o..
-o11o..
-.oo...
+...ooo.
+..oRRQo
+..oTRQo
+..oRRQo
+..oRQQo
+..oRQo.
+..oTTo.
+..oQQo.
+.o21o..
+.o21o..
+.o21o..
+o21o...
+o21o...
+o221o..
+o11o...
+.oo....
 """,
     'fwd2': """
-..oooo
-..QRRo
-..QRQo
-..QRQo
-..QRQo
-..oQRo
-.oTTo.
-.oQQo.
-o221o.
-o21o..
-o21o..
-o21o..
-o21o..
-o21o..
-o11o..
-.oo...
+...ooo.
+..oRRQo
+..oTRQo
+..oRRQo
+..oRQQo
+..oRQo.
+..oTTo.
+.oQQo..
+.o21o..
+.o21o..
+o21o...
+o21o...
+o21o...
+o221o..
+o21o...
+o11o...
+.oo....
 """,
     'back1': """
-oooo
-QRRo
-QRQo
-QRQo
-QRQo
-oQRo
-oRQo
-oRRo
-o21o
-o21o
-o11o
-.oo.
+...ooo.
+..oRRQo
+..oRRQo
+..oRQQo
+..oQQQo
+..oRQQo
+..oRRo.
+..oQQo.
+..o21o.
+..o21o.
+..o11o.
+...oo..
 """,
     'back2': """
-oooo
-QRRo
-QRQo
-QRQo
-QRQo
-oQRo
-oRQo
-oRRo
-o11o
-o11o
-.oo.
+...ooo.
+..oRRQo
+..oRQQo
+..oQQQo
+..oRQQo
+..oRQo.
+..oRQo.
+..oQQo.
+..o11o.
+..o11o.
+...oo..
 """,
 }
-ARM_SR_DX = {'fwd1': -2, 'fwd2': -2}
+ARM_SR_DX = {}
 
 # ---- legs facing S: x0 17, y0 48. L' = the screen-left leg (her right leg) ----------------------------------------------
 LEGS_S_IDLE = """
@@ -338,76 +346,80 @@ ARMS_S = [('back2', 'fwd2'), ('back1', 'fwd1'), ('mid', 'mid'), ('fwd1', 'back1'
           ('fwd2', 'back2'), ('fwd1', 'back1'), ('mid', 'mid'), ('back1', 'fwd1')]
 
 # ---- arms facing E. Near arm (over the torso), y0 38, at x0 ARM_EN_X. Round 2: swung from the shoulder, the hand 6-7 px
-# ahead of and behind its hanging place at the extremes (forward: the elbow bending, the forearm reaching; back: straight).
-# Far arm: the same hand-typed poses in the far side's darker steps (FAR), behind the torso, showing past it at the ends.
+# ahead of and behind its hanging place at the extremes. Round 7 (critic: tube arms): a rounded cap, the sleeve tapering
+# to the rolled cuff at the elbow, the forearm bending forward from the elbow (a little at rest, most at the forward
+# extreme), a 3 px hand. Far arm: the same hand-typed poses in the far side's darker steps (FAR), behind the torso.
 ARM_EN = {
     'mid': """
-QUUTQ
-QUTTQ
-QUTRQ
-QTTRQ
-QRTRQ
-QUUTQ
-oQRRo
-.o32o
-.o32o
-.o32o
-.o32o
-.o21o
-..oo.
+.QUTQ.
+QUUTRQ
+QUTTRQ
+QUTRRQ
+.QTRQ.
+.QUUQ.
+.oQRo.
+.o33o.
+..o32o
+..o32o
+..o32o
+.o332o
+..o21o
+...oo.
 """,
     'fwd1': """
-QUUTQ...
-QUTTQ...
-QUTRQ...
+.QUTQ...
+QUUTRQ..
+QUTTRQ..
+.QUTRQ..
 .QTTRQ..
-.QRTRQ..
-.oUUTo..
-..o32o..
-..o332o.
-...o32o.
-...o32o.
-...o21o.
-....oo..
+..QUUQ..
+..oQRRo.
+...o332o
+....o32o
+....o32o
+...o332o
+....o21o
+.....oo.
 """,
     'fwd2': """
-QUUTQ........
-QUTTQ........
+.QUTQ........
+QUUTRQ.......
 .QUTRQ.......
-.QTTRQ.......
-..QRTRQ......
-..oQUUToo....
-...oo332oo...
-.....oo332oo.
-.......oo321o
-.........oooo
+.QUTTRQ......
+..QTTRQ......
+..QUUUQ......
+...oQRRooo...
+....oo3332oo.
+......oo3322o
+........oo21o
+..........oo.
 """,
     'back1': """
-....QUUTQ
-....QUTTQ
+....QUTQ.
+...QUUTRQ
+...QUTTRQ
 ...QUTRQ.
-...QTTRQ.
-..QRTRQ..
-..oUUTo..
-.o32o....
-.o32o....
+..QUTRQ..
+..QUUQ...
+.oQRo....
+.o33o....
 o32o.....
 o32o.....
 o21o.....
 .oo......
 """,
     'back2': """
-.......QUUTQ
-......QUUTQ.
+.......QUTQ.
+......QUUTRQ
 ......QUTRQ.
 .....QUTRQ..
-....QUUTQ...
-....oQRRo...
-...o32o.....
-..o32o......
-.o32o.......
-.o21o.......
-..oo........
+....QUTRQ...
+...QUUQ.....
+..oQRo......
+.o33o.......
+o32o........
+o21o........
+.oo.........
 """,
 }
 ARM_EN_X = {'mid': 22, 'fwd1': 22, 'fwd2': 22, 'back1': 18, 'back2': 15}
@@ -468,22 +480,23 @@ LEGS_E = [
 ..........oZZYYYXo...
 ..........oooooooo...
 """,
-    # 3 passing: near leg planted upright; far leg passing behind it, knee forward, foot lifted
+    # 3 passing: near leg planted upright; round 7 (critic: the free foot hid behind the planted leg, the legs one
+    # column, standing): the far knee bends and its foot trails 3 px behind the planted heel, lifted 2 rows, toe down
     """
 ......oNMMMMMHHHo....
 ......oNMMMMMHHo.....
 ......oNMMMMHHo......
-......oNMMMMHHGo.....
-......oNMMMHHoGo.....
-......oNMMHHoHGo.....
-......oNMMHHoGo......
-......oNMHHo.........
-......oNMHHooo.......
-......oZYYXoWXo......
-......oZYYYXXoo......
-......oZYYYYXXo......
-......oZZYYYXXXo.....
-......oooooooooo.....
+......oNMMMMHHo......
+.....ooNMMMHHo.......
+....oGoNMMHHo........
+...oHGooNMHHo........
+..oHGo.oNMHHo........
+..oHGo.oNMHHo........
+.oXWo..oZYYXoo.......
+oXXWo..oZYYYXXo......
+.ooo...oZYYYYXXo.....
+.......oZZYYYXXXo....
+.......ooooooooooo...
 """,
     # 4 up: near leg behind, pushing off its toe; far leg reaching forward, foot lifted
     """
@@ -536,22 +549,23 @@ LEGS_E = [
 ..........oXXXXXWo...
 ..........oooooooo...
 """,
-    # 7 passing: far leg planted upright; near leg passing in front of it, knee forward, foot lifted
+    # 7 passing: far leg planted upright; round 7: the near knee bends and its shin crosses in front of the far leg,
+    # the near foot trailing 3 px behind the planted heel, lifted 2 rows, toe down
     """
 ......oNMMMMMHHHo....
 ......oNMMMMMHHo.....
 ......oNMMMMHHo......
-......oNMMMMHHHo.....
-......oGNMMMHHo......
-......oGoNMMMHo......
-......oGoNMMHHo......
-......oGHoNMHo.......
-......oGHoZYXo.......
-......oGHoZYYXo......
-......oXWXooooo......
-......oXXXXWo........
-......oXXXXXWo.......
-......oooooooo.......
+......oNMMMMHHo......
+......oNMMMHHo.......
+.....oNMMHHoGo.......
+....oNMMHHoHGo.......
+...oNMHHoooHGo.......
+..oNMHoo.oHHGo.......
+.oZYXo...oHGGo.......
+oZYYXo...oXXWo.......
+.oooo....oXXXXWo.....
+.........oXXXXXWo....
+.........oooooooo....
 """,
     # 8 up: far leg behind, pushing off its toe; near leg reaching forward, foot lifted
     """
@@ -595,19 +609,20 @@ LEGS_N_IDLE = """
 # ---- facing W: drawn for W, lit from the same top-left light (the face toward the light), never a flipped E --------
 # near arm over the torso: x0 22, y0 38
 ARM_WN = """
-QUTRQ
-QUTRQ
-QUTRQ
-QTTRQ
-QRTRQ
-QUUTQ
-oQRRo
-o32o.
-o32o.
-o32o.
-o32o.
-o21o.
-.oo..
+.QUTQ.
+QUUTRQ
+QUTTRQ
+QUTRRQ
+.QTRQ.
+.QUUQ.
+.oQRo.
+.o33o.
+o33o..
+o32o..
+o32o..
+o332o.
+.o21o.
+..oo..
 """
 # legs: x0 14, y0 48; the boot's toe points left
 LEGS_W_IDLE = """
@@ -636,66 +651,68 @@ SWAY_S = [0, -1, -1, 0, 0, 1, 1, 0]
 # sleeve and forearm 1 px out, the hand 2 px clear of the hip). Lit side (screen-left) in the top's light steps, the
 # shaded side in its shadow steps. Each part's grid is placed by the body's IDLE_ARMS (x0 = its own column 0).
 ARM_SL_AKIMBO = """
-.....oooo.
-....oUUTQ.
-....oUTTQ.
-...oUTTQ..
-...oUTRQ..
-..oUTRQ...
-.oUUUQo...
-.oQRRo....
-.o332oo...
-..o3322oo.
+.....ooo..
+....oUUTo.
+...oUUTTo.
+...oUTTRo.
+..oUTTRo..
+..oUTRQo..
+.oTTRQo...
+.oUUUo....
+.oQRRooo..
+..o33322o.
 ...oo3322o
 .....oo21o
 .......oo.
 """
 ARM_SR_AKIMBO = """
-.oooo.....
-.QRRRo....
-.QRRRo....
-..QRRRo...
-..QQRRo...
-...QQRRo..
-...oQTTTo.
-....oQQQo.
-...oo122o.
-.oo1122o..
-o1122oo...
+..ooo.....
+.oRRQo....
+.oTRQQo...
+.oRRQQo...
+..oRRQQo..
+..oRRQQo..
+...oRQQTo.
+....oTTTo.
+...ooRQQo.
+.o12222o..
+o1222oo...
 o11oo.....
 .oo.......
 """
 ARM_SL_EASY = """
-..oooo
-..oUTQ
-..oUTQ
-..oTTQ
-..oTRQ
-..oRTo
-.oUUo.
-.oQRo.
-.o32o.
-.o32o.
-o32o..
-o32o..
-o21o..
-.oo...
+..ooo..
+.oUUTo.
+.oUTTo.
+.oUTRo.
+.oTTRo.
+..oTRo.
+.oUUo..
+.oQRo..
+.o33o..
+.o32o..
+o32o...
+o32o...
+o332o..
+.o21o..
+..oo...
 """
 ARM_SR_EASY = """
-oooo..
-QRRo..
-QRQo..
-QRQo..
-QRQo..
-oQRo..
-.oTTo.
-.oQQo.
-.o21o.
-.o21o.
-..o21o
-..o21o
-..o11o
-...oo.
+..ooo..
+.oRRQo.
+.oTRQo.
+.oRRQo.
+.oRQQo.
+.oRQo..
+..oTTo.
+..oQQo.
+..o21o.
+..o21o.
+...o21o
+...o21o
+..o221o
+...o11o
+....oo.
 """
 # weight on the screen-left leg (straight, the foot planted wide); the other leg easy: the thigh angled in, the knee
 # against the planted knee, a sliver of background between the shins, the boot turned out with its heel lifted a row.

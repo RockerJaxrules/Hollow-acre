@@ -77,6 +77,24 @@ def ground_track(rgba, out, speed=3, scale=4):
             os.path.join(out, '%s_walk_E_groundtrack_4x.png' % b))
 
 
+def ground_track_S(rgba, out, speed=3, scale=4):
+    """round 7 (critic: no S ground track, so planted feet can't be checked facing S): walk S frames 1-8 twice, side by
+    side, each carried down `speed` px a frame (toward the camera) over a fixed ground ruled every 4 px, so a planted
+    sole that slides shows against the rules"""
+    for b in sample.BODIES:
+        fr = [rgba[b]['walk_S_%d' % k] for k in range(1, 9)] * 2
+        cw = 40
+        W, H = cw * len(fr) + 4, 64 + speed * len(fr) + 6
+        im = Image.new('RGBA', (W, H), BG)
+        d = ImageDraw.Draw(im)
+        for y in range(2, H, 4):
+            d.line([(0, y), (W, y)], fill=(78, 75, 80, 255))
+        for i, a in enumerate(fr):
+            im.alpha_composite(Image.fromarray(a[:, 4:44], 'RGBA'), (2 + cw * i, speed * i))
+            d.text((4 + cw * i, H - 11), str(i % 8 + 1), fill=(236, 232, 222, 255))
+        im.resize((W * scale, H * scale), Image.NEAREST).save(os.path.join(out, '%s_walk_S_groundtrack_4x.png' % b))
+
+
 def main(out):
     os.makedirs(out, exist_ok=True)
     fr = os.path.join(out, 'frames')
@@ -101,6 +119,7 @@ def main(out):
                 with open(src, 'rb') as i, open(dst, 'wb') as o:
                     o.write(i.read())
     ground_track(rgba, out)
+    ground_track_S(rgba, out)
     tod = [crop_fig(a) for a in today_frames()]
     tv = [tod, [crop_fig(rgba['f'][n]) for n in ORDER[:4]], [crop_fig(rgba['m'][n]) for n in ORDER[:4]]]
     tl = ['TODAY (the shipped player): idle S W N E', 'NEW her: idle S W N E', 'NEW him: idle S W N E']

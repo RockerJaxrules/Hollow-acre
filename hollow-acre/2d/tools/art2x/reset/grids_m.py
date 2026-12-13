@@ -3,7 +3,7 @@ Frame coords: 48x64, soles on row 61, top of the hair on row 17 (today's player 
 Each grid: (x0, y0, rows). Column 0 of a grid sits at frame x0. Arms and legs are shared parts (grids_shared.py),
 placed at this body's own shoulder columns (ARM_X): his shoulders are two columns wider than hers."""
 
-ARM_X = {'S': (14, 31)}
+ARM_X = {'S': (13, 29)}
 
 # ---- head facing S: x0 14, y0 17 (frame centre x24 = column 10); rows y17-y36. Short side-swept cut, ears showing,
 # straight 4 px brows, a square jaw (a 9 px chin line) -----------------------------------------------------------------
@@ -31,28 +31,30 @@ HEAD_S = (9, 16, """
 ............o21111o...........
 """)
 
-# ---- torso facing S, no arms: x0 17, y0 37; rows y37 (shoulder line) - y48 (hips). A work shirt: collar, placket,
-# a chest pocket on the lit side, tucked into a belt ----------------------------------------------------------------
+# ---- torso facing S, no arms: x0 17, y0 37; rows y37 (shoulder line) - y48 (hips). Round 7 (critic: a flat ochre
+# box, one tone, no folds): the ochre vest in four tones (each panel lit top-left, the right panel a step down), a
+# shadow under the chest, creases running from the sides to the buttons, the waist in a px a side (y42-y45), the cream
+# shirt in the V with its collar points, the red neckerchief knotted at the throat, three brass buttons, a belt
 TORSO_S = (17, 37, """
-ooooqUxyxRmoooo
-lqnnyUxvxRxmmll
-lqnnyUTyxRxmmll
-lqnnnyTxRxmmmll
-lqnnnnyRxnmmmll
-oqnnnnyKxnmmmlo
-oqnnnnnqxnmmmlo
-oqnnmnnKxnmmmlo
-oqnnmnnqxnmmllo
-oqnnnnnqxmmmllo
+oooooUyvxRooooo
+lqqqqUxvxTlmmml
+lqqnqTUxTRlmmml
+lqnnnqTUTlmmmll
+lqnnnnqTlmmmmll
+.lmnnnnKmmmmll.
+.lnmnnnqmmmlml.
+.lnnmnnKmmlmml.
+.lnnnmnqmlmmml.
+olnnnnmKmmmmllo
 okkkkkkKJkkkkko
-.ooxoMMHHHHGo..
+.ooNMMMHHHHGoo.
 """)
 
 # ---- head facing E (profile): x0 14, y0 17; rows y17-y36. The ear shows under the short sides, a sideburn, the brow
 # and nose past the face line, the jaw's corner under the ear ----------------------------------------------------------
 HEAD_E = (12, 16, """
-..........oo.ooo.......
-........ooEFoEFEooooo..
+..........oooooo.......
+........ooEFFEFEooooo..
 ......ooBEFFBEFFEEDDDoo
 .....oBEFFEEBDEEDDDDDDo
 ....oBEFEEDDBDDDEEDDDDo
@@ -63,10 +65,10 @@ HEAD_E = (12, 16, """
 ....BCDDBDDCB2333DD3o..
 ....BCCDADCCB2334333o..
 ....BDDDDCCCB233ooo3o..
-....BDDDCC322333wgi3o..
-.....oCDCC312333wij33o.
-......oACB2233333jj32o.
-.......ooo1233333333o..
+....BDDDCB432333wgi3o..
+.....oCDCB322333wij33o.
+......oACB3233333jj32o.
+.......ooo2233333333o..
 ........o112333333p3o..
 ........o11o23333433o..
 ........o111o222333o...
@@ -74,19 +76,22 @@ HEAD_E = (12, 16, """
 ........o2111o.........
 """)
 
-# ---- torso facing E, no arms: x0 18, y0 37; rows y37-y48 ----------------------------------------------------------
+# ---- torso facing E, no arms: x0 17, y0 37; rows y37-y48. Round 7 (critic: the vest front an outlined ochre panel
+# at the chest, a book held to it): the vest wraps the body from the back to a lit lapel edge at the front, the chest
+# curving out a px and the waist in a px, a shadow under the chest, the cream shirt only a sliver at the front with
+# the red neckerchief knotted at the throat, two buttons on the lapel, no outline between vest and shirt
 TORSO_E = (17, 37, """
-..oT1222Uoooooo.
-..oqnnUTTUxvxRo.
-..oqnnTTTTmxyRo.
-..oqnnTTTTmmxRo.
-..oqnnTTTTmmlRo.
-..oqnnTTTTnmKlo.
-..oqnnTTTTnmmlo.
-..oqnnmTTRnmmlo.
-..oqnnmTRRnmKlo.
-..oqnnnTRRnmmlo.
-..okkkkkkkkkkKo.
+...ooUTTRoooo...
+..oqqnnnyvxTUo..
+..oqnnnnqxyxTUo.
+..oqnnnnmqxTTRo.
+..oqnnnnmmqTRRo.
+..oqnnnmmmmqRo..
+...oqnnnmmmKRo..
+...oqnnnmmmmlo..
+...oqnnnmmmKlo..
+..oqnnnmmmmmlo..
+..okkkkkkkkkKo..
 ..oNMMMMMMHHHo..
 """)
 
@@ -114,17 +119,19 @@ HEAD_N = (9, 16, """
 ............o22321o...........
 ............o22211o...........
 """)
+# round 7: the vest's back in four tones (the lit left shoulder blade, a soft centre seam, the right side a step down),
+# the waist in a px a side, the half-belt across the small of the back with its brass buckle
 TORSO_N = (17, 37, """
-ooooUxyyxRRoooo
-lqnnnyxxnmmmmll
-lqnnnnxnnmmmmll
-lqnnnnnnnmmmmll
-lqnnnnnnmmmmmll
-oqnnmnnnmmmmllo
-oqnnnnnnmmmmllo
-oqnnnnnmmmmmllo
-oqnllllllllllo.
-oqnnnnnmmmKmllo
+ooooUyyyxRooooo
+lqqqnnnnnmmmmll
+lqqnnnnmnmmmmll
+lqnnnnnmnmmmlll
+lqnnnnnmmmmmlll
+.lqnnnnmmmmmll.
+.lqnnnnmmmmmll.
+.lqnnnnmmmmlll.
+.lllllKJllllll.
+olnnnnnmmmmmllo
 okkkkkkkkkkkkko
 ooNMMMMHHHHHGoo
 """)
@@ -153,22 +160,23 @@ oBFEEDDBDDDEEDDDDCCo...
 ....oooooo1111o........
 .........o1112o........
 """)
-TORSO_W = (16, 37, """
-..ooooU2221Tooo.
-.oUxyxqTTTRnmlo.
-.oUyxqnTTTRnmlo.
-.oUxqnnTTTRnmlo.
-.oqnnnnTTRRnmlo.
-.oqKnnnTTRRnmlo.
-.oqnnnnTTRRnmlo.
-.oqnnmnTRRRnmlo.
-.oqKnmnTRRRnmlo.
-.oqnnnnTRRRmmlo.
-.oKkkkkkkkkkkko.
-..oNMMMMMMHHHo..
+# round 7: drawn for W (the front toward the light: the lapel, the shirt sliver and the kerchief lit, the back in shade)
+TORSO_W = (15, 37, """
+...ooooUTTRoo...
+..oUTyvxnnmmlo..
+.oUTyyxqnnnmlo..
+.oRTUxqnnnmmlo..
+.oRRTqnnnnmmlo..
+..oRqnnnnmmmlo..
+..oRKnnnmmmlo...
+..oqnnnmmmmlo...
+..oqKnnnmmmlo...
+..oqnnnnmmmmlo..
+..oKkkkkkkkkko..
+...oNMMMMMMHHo..
 """)
 
 # round 5: his left arm easy, his right hand on his hip (from behind the same pose shows mirrored)
 IDLE_ARMS_S = [('ARM_SL_EASY', 12, 37), ('ARM_SR_AKIMBO', 30, 37)]
-IDLE_N = [(17, 48, None), TORSO_N, ('ARM_SL_AKIMBO', 9, 37), ('ARM_SR_EASY', 31, 37), HEAD_N]
+IDLE_N = [(17, 48, None), TORSO_N, ('ARM_SL_AKIMBO', 9, 37), ('ARM_SR_EASY', 30, 37), HEAD_N]
 IDLE_W = [(14, 48, None), TORSO_W, ('ARM_WN', 22, 38), HEAD_W]

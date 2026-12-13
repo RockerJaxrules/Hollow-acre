@@ -16,123 +16,115 @@ import core as C
 R = C.ramp
 PAL = {
     'o': C.OUTLINE,
-    # round 6 (critic: a little less sunny for the autumn mood): the board body a stated mix of copper base and rust base;
-    # wood.mid deep (the soft gap, the shadow rows' ends), rust shadow (each board's shadow row, the old board, grain),
-    # copper light (the top plane, each board's lit bevel), a mix of copper light and ochre highlight (the top's lit
-    # edges), wood.mid highlight (the rim's corner, the broken faces, the splinter). Hard gaps are the outline itself.
-    'a': R('wood', 'mid')[1], 'b': R('metal', 'rust')[2], 'c': C.mix(R('metal', 'copper')[3], R('metal', 'rust')[3], 0.5),
-    'd': R('metal', 'copper')[4], 'e': C.mix(R('metal', 'copper')[4], R('cloth', 'ochre')[5], 0.25), 'E': R('wood', 'mid')[5],
-    # the posts, a step darker (rust light, base, shadow) and their shaded edge (wood.dark deep)
-    'h': R('metal', 'rust')[4], 'g': R('metal', 'rust')[3], 'f': R('metal', 'rust')[2], 'q': R('wood', 'dark')[1],
-    # round 6 (critic: the irons sat near the wood's value in grey): DARK iron, two value steps under the board body:
-    # its edge (iron's outline step), the body (iron deep), a lit top edge (iron shadow and base), a light rivet
-    'i': R('metal', 'iron')[0], 'j': R('metal', 'iron')[1], 'k': R('metal', 'iron')[2], 'm': R('metal', 'iron')[3], 'l': R('metal', 'iron')[5],
+    # round 7 (critic: Sun Haven's crate has saturated wood, chipped edges and near-black breaks; ours a tidy brown
+    # rectangle): the wood darker and redder, on the copper ramp: deep (copper deep), shadow (rust shadow), base (copper
+    # shadow), light (copper base), the lit bevel (copper light), the brightest edges a stated mix of copper light and
+    # ochre highlight. Hard gaps and breaks are the outline itself (near-black).
+    'a': R('metal', 'copper')[1], 'b': R('metal', 'rust')[2], 'c': R('metal', 'copper')[2],
+    'd': R('metal', 'copper')[3], 'e': R('metal', 'copper')[4], 'E': C.mix(R('metal', 'copper')[4], R('cloth', 'ochre')[5], 0.35),
+    # the posts a step darker than the boards: light (rust base), base (rust shadow), shadow (wood.mid deep)
+    'h': R('metal', 'rust')[3], 'g': R('metal', 'rust')[2], 'f': R('wood', 'mid')[1],
+    # dark iron: edge, body, lit top edge, rivet
+    'i': R('metal', 'iron')[0], 'j': R('metal', 'iron')[1], 'k': R('metal', 'iron')[2], 'l': R('metal', 'iron')[4],
     # the ground shadow (a separate layer, 60 %)
     's': '#322125',
 }
 
-# round 6 (critic, 7 against 8, BLOCKING: the hasp and the overhanging lid made it a CHEST): a plank crate again. The top
-# boards sit flush (their lit front edge, one near-black seam, then the front: no lid face, no underside); no hasp; a
-# diagonal brace from the lit post's foot to the shaded post's top, lit along its top edge, stepping 1 row in 2 columns.
-# The three front boards differ (critic: the same bevel-then-gap banded): the top board with a pale bevel and a hard
-# gap, the middle one wider with a knot and a soft gap, the bottom one an old darker board with a broken bevel. The right
-# third of every board and of the top a step darker (the light is top-left); the right post in shade.
-# Columns: 0 and 33 the outline; 1-4 the lit post; 5-28 the boards; 29-32 the shaded post. Rows: 0-8 the top plane
-# (two boards, the lit front edge), 9 the seam, 10-25 the front, 26 the outline.
-BODY = (2, 1, """
-.ooooooooooooooooooooooooooooo....
-oEeeeeeeeeeeedeeeeeeeeeeddeeeEo...
-oeddeeeddddcccdddddddddeeddcccEo..
-oedddcccddddddddddddddcccddcccbEo.
-oeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaao
-oEeeeeeeedddeeeeeeeeeeeddeeeeeeedo
-oeddddcccdddeeeddddddddddcccdcccco
-oedddddddddddcccdddddddddddddccbco
-oEeeeeeeeeeeeeeeeeeeeeeddeeeeeeedo
+# round 7. The lid: three top boards of different widths (4, 2 and the lit front lip), grain that wanders and stops at a
+# knot, a seam that is a hard near-black gap in most places and tight in two; the lid's top-right corner broken off in a
+# stepped diagonal (a shadowed break face and a fresh lit edge). The front: posts a step darker than the boards, three
+# boards of different heights (the top one with a full lit bevel, the middle one split, the bottom one old and darker
+# with a broken bevel), a soft gap and a hard gap, a chunk missing from the bottom edge.
+# Columns: 0 and 33 the outline; 1-4 the lit post; 5 and 28 the joints; 6-27 the boards; 29-32 the shaded post.
+BODY = (3, 1, """
+.oooooooooooooooooooooooooo.......
+oEeeeeeeeeEEeeeeeeeeeeeeeEEoo.....
+oeedddeeeeeeeedddddeeeeeeeeeEoo...
+oeeeeedcceeeeeeeeeeeddddeeeeeaEoo.
+oeeeedcbcdeeeeeeeeeeeeeeddeeeeeaEo
+oooooooooaaaoooooooooooaaoooooooao
+oEeeeEEeeeeeeeeeEEeeeeeeeeeeeeeddo
+oeeeeeeddddeeeeeeeeeeddeeeeeeedddo
+oEEEEEEEEEEEEEEEEEEEEEEEeeeeeedddo
 oooooooooooooooooooooooooooooooooo
-ohhhgaeeeedddddddddcdddddccccgffqo
-ohggfacccccbbbbcccccccccdcbbbgffqo
-ohggfacccccccccccdddccccccbbbgffqo
-ohgffabbbbbbbbbbbbbbbbbbbbaaagffqo
-ohggfoooooooooooooooooooooooogffqo
-ohggfadddddddcdddddddddddccccgffqo
-ohggfaccccbbbcccccccccbbbcbbbgffqo
-ohggfacccccbbccccccccccbaabbbgffqo
-ohggfacccccccccccccccccdbbdbbgffqo
-ohgffabbbbbbbbbbbbbbbbbbbbaaagffqo
-ohggfaaaaaaaaaaaaaaaaaaaaaaaagffqo
-ohggfaccccdddcccccccccddccbbbgffqo
-ohggfabbbbccccbbbbbbbccccbbaagffqo
-ohggfabbcccbbbbbbccccbbbbbbaagffqo
-ohgffabbbbbbbccccbbbbbbbbbbaagffqo
-offfqaaaaaaaaaaaaaaaaaaaaaaaaffqqo
-oooooooooooooooooooooooooooooooooo
+ohggfaeeeeeeeeeEeeeeeeedddddaggffo
+ohggfadccccccbbbcccccccccbbbaggffo
+ohggfacccbbccccccccdddcccbbbaggffo
+ohggfaccccccccbbcccccccccbbbaggffo
+ohggfabbbbbbabbbbbbbbbbbbaaaaggffo
+ohggfooooooooooooooooooooooooggffo
+ohggfadeeeeeeeeeeeeeeeeedddddggffo
+ohggfaccccccccccccccccccccbbaggffo
+ohggfacccccbbbbcccccccccccbbaggffo
+ohggfaccccccccccccbbbccccbbbaggffo
+ohggfabbbbbbbbbbbbbbbbbbbbbaaggffo
+ohggfaaaaaaoaaaaaaaaaoaaaaaaaggffo
+ohggfadddcdddddbbddddddcbbbbaggffo
+ohggfabbbbcbbbbbbbbbbcbbbbbaaggffo
+ohggfabbbbbbbbbcbbbbbbbbbbaaaggffo
+ohgffaaaaaaaaaaaaoooooaaaaaaafgffo
+oooooooooooooooo.....ooooooooooooo
 """)
-# the diagonal brace over the boards (grid column 0 = board column 5): its top edge outlined, the lit edge, the body, the
-# shadow edge, its lower outline; 2 columns a row, from the lit post's foot to the shaded post's top
-BRACE = (7, 11, """
+# the diagonal brace, a step darker than the boards (its lit top edge the boards' base, its body their shadow, its
+# underside their deep), from the lit post's foot to the shaded post's top
+BRACE = (8, 11, """
 ......................oo
-....................oodd
-..................ooddcc
-................ooddccbb
-..............ooddccbboo
-............ooddccbboo..
-..........ooddccbboo....
-........ooddccbboo......
-......ooddccbboo........
-....ooddccbboo..........
-..ooddccbboo............
-ooddccbboo..............
-ddccbboo................
-ccbboo..................
-bboo....................
+....................oocc
+..................oocbbb
+................oocbbbaa
+..............oocbbbaaoo
+............oocbbbaaoo..
+..........oocbbbaaoo....
+........oocbbbaaoo......
+......oocbbbaaoo........
+....oocbbbaaoo..........
+..oocbbbaaoo............
+oocbbbaaoo..............
+cbbbaaoo................
+bbaaoo..................
+aaoo....................
 oo......................
 """)
-# front top-left: an L-strap along the top board and down the lit post, a lit top edge, one rivet on each arm
-BRACKET_TL = (3, 11, """
-immmmmmi
-ijjljjji
-ijji....
-ijli....
-ijji....
-iiii....
+# four irons, each its own shape: a long L over the lit post's top and the top board (two rivets on the arm, one on the
+# post); a small square cap on the shaded post's top (one rivet); a band round the lit post's foot running onto the old
+# board (three rivets, its end bent up off the wood); a triangular gusset at the shaded post's foot (no rivet showing)
+BRACKET_TL = (4, 11, """
+ikkkkkkkki
+ijljjjjlji
+ijji......
+ijji......
+ijli......
+iiii......
 """)
-# front top-right: a triangular gusset over the shaded post's top, one rivet
-BRACKET_TR = (28, 11, """
-ikkkkki
-.ijjlji
-..ijjji
-...ijji
-....iii
-""")
-# front bottom-left: a band round the lit post's foot, its rivet off centre
-BRACKET_BL = (3, 22, """
-iiiii
-imjli
-ijjji
-iiiii
-""")
-# front bottom-right: a vertical strap down the shaded post, two rivets
-BRACKET_BR = (31, 18, """
-iiii
-ikli
-ijji
-ijji
-ijji
-ikli
-ijji
+BRACKET_TR = (32, 11, """
+ikki
+ijli
 iiii
 """)
-# the focal flaw on the top board (clear of the brace): a diagonal break, deep on its top and left inner edges, the lower
-# lip lit on the board's shadow row, a pale splinter on the bevel
-HOLE = (11, 11, """
-...ooooE
-..ooaab.
-.ooabb..
-..ddd...
+BRACKET_BL = (4, 23, """
+iiiiiiiiii.ii.
+ikkkkkkkkkikki
+ijljjljjjljjji
+iiiiiiiiiiiii.
+""")
+BRACKET_BR = (30, 21, """
+....ii
+...iji
+..ijji
+.ijkji
+ijjjji
+iiiiii
+""")
+# the split in the middle board: a near-black crack along the grain from the lit joint to the middle of the board,
+# wandering a row, the wood above it a deep step, its lower lip lit, a splinter lifting at its tip
+HOLE = (9, 17, """
+oaa.........
+ooooaaa.....
+ddddooooaE..
+....dddddo..
 """)
 # the contact shadow: a ground layer behind the crate, pushed down and right
-SHADOW = (5, 24, """
+SHADOW = (6, 24, """
 ....ssssssssssssssssssssssssssssss..
 ..ssssssssssssssssssssssssssssssssss
 ..ssssssssssssssssssssssssssssssssss
@@ -140,7 +132,7 @@ SHADOW = (5, 24, """
 """)
 
 W, H = 40, 30
-EDGE_OK = set('oabfghiq')
+EDGE_OK = set('oabfghi')
 
 
 def compose(shadow=True):
