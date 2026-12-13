@@ -115,7 +115,7 @@ of the phone numbers (the gate's run: Hair first 2.0 s, Tops first 1.3 s, again 
 
 - **Where the first time goes.** A tab's first open loads each item's sheet (fetch, decode, read its row): about a sheet per tile, through
   several main-thread steps each, while the game itself is busy (the world's generation in idle time, and the engine's old 2x hybrid
-  compose `wdHD` at New game, one 1.8 s task slowed 4x, which isn't this code). After that a tile is a compose of one frame: 5-10 ms slowed
+  compose `wdHD` at New game, one 1-1.5 s task slowed 4x, which isn't this code: gone since follow-up 2, below). After that a tile is a compose of one frame: 5-10 ms slowed
   4x on a kept prefix (hairstyles), 13-35 ms whole (a top with the plaid). Opening a tab again is 30-60 ms.
 - **What was cut on the way** (the first version composed every tile whole, from the sheets): the Hair tab's first open went from 4.9 s to
   2.2-2.7 s (the kept prefix: 58 of 62 tiles reuse it; the plaid shirt's pattern plan was half of each tile), a colour change from
@@ -146,38 +146,62 @@ face hashes swap between runs (the random blink, as the inspector found).
   in every facing walking and standing on both bodies and its tool swings (`17`, `18`), the saved outfits (`19`), the photo maker (`20`),
   the world after Drive and the wardrobe (`21`, `22`), and a 390x844 phone at DPR 3 (`23`-`25`).
 
-## Handoff: follow-up 2, the dead hybrid compose (not finished, Dec 13)
+## Follow-up 2: done, the dead hybrid compose (Dec 13, e66110b2)
 
-The coordinator's follow-up 2: with ?hd=1 stop building wardrobe378's 2x hybrid (`wdHD`, about 12 MB a player, a 1.8 s task on the
-throttled phone at New game and at every look change; never drawn since ae7a5afb's B1 fix, `pl2Me`/`pl2Plain` keep it out of sight), update
-test_hd, test_face2x and test_peers2x to test what the game now draws, re-run the inspector's runN/runN2 flag off, and re-measure the tab
-opens and New game. Done and tested in the scratchpad, NOT committed (the three tests fail with it; the tree was left without it):
+With ?hd=1 and v2's data in, wardrobe378's 2x hybrid (`wdHD`) is no longer built: not at the title, not in New game, not at a look
+change, not for friends. `src/pl2.js`, after `pl2Me`: `wdHD` returns at once while v2's data is in (`pl2Data()`, pl2D's test without
+`HD.k`, since the hybrid was kept out of sight at any `HD.k`), and anything it made before the index was read is let go once it is.
+Without v2's data (an index without pl2) it is built and drawn as before; without ?hd=1 nothing of this runs (both parts check `HD.on`).
 
-- **The change** (src/pl2.js, right after `const pl2Me=...`; flag off untouched, both parts check `HD.on`):
-  ```js
-  if(HD.on&&typeof wdHD==='function'){const _wh=wdHD;wdHD=function(){if(HD.pl2)return;return _wh.apply(this,arguments);};}
-  if(HD.on){const t=setInterval(()=>{if(HD.pl2===undefined)return;clearInterval(t);if(!HD.pl2)return;for(const n of Object.keys(HD.spr))if(PL2_ME.test(n)){const h=HD.spr[n];delete HD.spr[n];if(h&&h.src&&h.src.startsWith('hd:'))delete HD.img[h.src];}
-    for(const n of Object.keys(HD.lazy))if(PL2_ME.test(n))delete HD.lazy[n];for(const n of Object.keys(HD.fist))if(PL2_ME.test(n))delete HD.fist[n];if(typeof WDH!=='undefined'&&WDH.sheets)WDH.sheets.clear();},500);}
-  ```
-  (`HD.pl2` is undefined until hdLoad reads the index, then the v2 data or null: without v2 data the hybrid is built and drawn as before.)
-- **What fails with it** (each test asserts on the hybrid sheets themselves):
-  - test_hd.js lines 16, 21-24, 32, 38-39: waits for `HD.img['hd:farmer']`, checks its rows (one per row a 2x layer has, 864 wide), the
-    idle frame on screen against it pixel for pixel, and a skin change recolouring it (`wdHDReady`). The v2 equivalents: `PL2.built`
-    `farmer|move` with `sig===wdSig(S.look.w)+pl2Body(S.look.w)` (768x3584); the on-screen idle frame against that sheet's idle S frame
-    (one v2 pixel per view pixel at k 2); a skin change recolouring it (`pl2Get('farmer',w,'move',true)` until built).
-  - test_face2x: "a layer's _f sheet is drawn for Female" (hair, fists) and "brows and lipstick land on the 2x face in every facing and
-    clip" read `HD.spr`/`HD.fist`/`hd:farmer`. Equivalents: `pl2Group(w,g).hl` names end `_f` for Female, `_m` for Male (move and each
-    tool group); brows and lips on the v2 frames, in the band above `pl2Pt(bd,clip,dir,f).face.eye` and on `.mouth`, over the composed
-    `PL2.built` sheets (test_hud2 and test_wardui2 already show the face items equal pl2Compose's).
-  - test_peers2x: "first use of a tool: drawn from its 1x sheet at once, its 2x sheet built" and "three friends each composed in 2x" read
-    `WDH.peers`/`HD.spr['peerN...']`. Equivalents: each friend drawn from v2 (`PL2.built` `peerN|move`, their own body); a friend's first
-    tool use shows their v2 idle until the tool group is in, then the tool clip (`pl2DrawPeer`; test_pl2fix covers the stand-in).
-- **Then:** the gate; runN/runN2 flag off against HEAD (the scratchpad script `ui2/js/runN_mine.js` points runN at two local builds);
-  re-measure (`ui2/js/timing.js`: `ONLY=new DEV=phone SETTLE=12000 PAUSE=3000 RUNS=3`) and New game's startup. Measured with the change in
-  the scratchpad, before the tests were done: not yet (the read-ahead numbers above are without it; Hair's 0.5-0.7 s runs are held up by
-  New game's own long tasks, this hybrid compose among them).
+- **Memory.** The hybrid held 12.2 MB for you and 12.2 MB for each friend on screen (48.9 MB with three friends), and fetched and decoded
+  the look's legacy 2x layer sheets at every change (2 for the default look). Now 0 and none. test_peers2x's peak of decoded sheets: 65.6 MB
+  before, 42 MB after.
+- **Time.** Each compose was one long task. Measured on 3a275fe9 (before) and on this (after), interleaved, both on 3a275fe9's spr/hd (390x844 phone, DPR 3, the
+  CPU slowed 4x, 3 runs each; `fu2/js/timing.js`, scratchpad):
+
+  | Phone, CPU 4x | before | after |
+  |---|---|---|
+  | The hybrid's compose at the title, as the index arrives | 0.26-0.28 s at full speed (1.2-1.5 s slowed 4x) | none |
+  | Its compose in New game's startup | 0.94-0.98 s on entering the world (title settled 12 s); New game clicked at once, 1.04-1.27 s, about 3 s after the click while the maker fills Hair (3 runs in 4) or on entering the world | none |
+  | Its compose at every look change | 0.85-1.09 s | none |
+  | New game, title settled 12 s: long tasks from the click through the maker into the world (35 s) | 137, 24.4 s in all, longest 3.3 s | 146, 24.3 s, longest 3.3 s |
+  | the maker's first Hair open (vis / all), title settled 12 s | 317 ms / 751 ms (runs 316-362 / 508-979) | 351 ms / 962 ms (runs 287-390 / 468-1039) |
+  | New game clicked at once: the longest task while the maker opens (the hybrid's compose, where it was recorded) | 1.36-1.58 s | 0.30-0.41 s |
+  | the maker's first Hair open (vis / all), New game clicked at once | 2.51 s / 4.30 s | 2.11 s / 3.64 s |
+
+  The total of New game's long tasks doesn't fall: slowed 4x, the world's generation in idle time fills the window either way and takes
+  the second back. With the title settled the hybrid never ran during Hair's first open (the title had composed that look), so those
+  numbers are the same within the runs' spread (another worker's jobs shared the 4 CPUs). The hybrid's task measured 1-1.5 s here, not
+  the 1.8 s of the earlier run.
+- **Tests.** test_hd, test_face2x and test_peers2x now check what the game draws, v2:
+  - test_hd: the move group composed for the look and body from every layer's v2 sheet; a v2 frame laid in pixel for pixel over the 1x
+    frame's box; a pose v2 has no clip for (today's thrust) is today's 1x art, whole; the skin colour reaching the v2 sheet; the phone drawing
+    from v2. New: **no hybrid is ever built** with v2's data in, from the title through New game and after a change of hair and body
+    (`wdHDBuild` counted from the title on, its files, its sheets, its lazy tool builds and fists; the look would use it, `wdHDPlan` > 0).
+  - test_face2x: every layer from its body's own v2 sheet in every group, the bodies' sheets differing; a tool swing posed with the body's
+    own tool group and tool sheet (`pl2PlayerPose`), every tool; brows and lipstick on the v2 face over every group's composed sheet (442
+    frames); the split and streak dyes beside the face's middle on v2 hair; the v2 fear face (`fearSprFaceV2`) at its tiers.
+  - test_peers2x: three friends composed from v2 with their own bodies and no hybrid; only their move group at first; drawn from their own
+    sheet; a friend's first hoe: their v2 idle at once, then the hoe from their hoe group and the hoe's sheet for their body; let go.
+  - Each was run against two broken builds (the body always male; the face items 6 px low and a friend's idle stand-in removed): the checks
+    on what was broken failed, the others passed. test_hd's new check fails on 3a275fe9 (2 builds at New game, 3 after the look change).
+  - What v2 doesn't draw that the hybrid's checks covered is printed each run as NOTE lines, not counted (below, Left).
+- **Without ?hd=1.** runN and runN2 against 3a275fe9's build, both without the flag, plus runN2's 24 samples on runN's two looks whose HUD
+  faces differed in 6 (the blink): the composed player sheets of 11 looks, the lists, the tabs, the requests and the errors: 0 differences.
+- **Gate**, run twice. On 3a275fe9's tree and this (its spr/hd): smoke off, on and on the phone `state [32,true,true] ERR []`; test_hd 13,
+  test_pl2 44, test_ramp2 22, test_hats2 113, test_tile2 23, test_outfit2 9, test_face2x 6, test_hud2 50, test_wardui2 26, test_pl2fix 31,
+  test_peers2x 6: ALL PASS; hd_index 0 errors. Then on the committed tree, with the hair batch 4 that landed meanwhile
+  (8c0be637): the same, except test_pl2fix 30 of 31. Its B1 check expects the undercut to stand in with the short cut's v2 sheets, and batch
+  4 gave the undercut its own (`"own":"real"`), so that check wants updating for batch 4. It isn't this change.
 
 ## Left
+
+- **v2 gaps the hybrid's checks covered** (follow-up 2 found them; test_face2x prints them as NOTE lines each run): the "Coloured fringe"
+  dye changes no pixel of v2 hair (wardrobe378's `wdDye` places it from the 1x anchor, which v2's rows don't have, so it falls back to fixed
+  places above the v2 fringe); the lipstick isn't painted side on (face378's `put` keeps v2 face pixels on the body, by design: the 1x
+  profile's mouth would land in the air); on the axe's and the pick's wind-up facing you (frames 2-3) the hands pass over the mouth and the
+  lipstick lands on them (4 frames of 8); the v2 fear face's tier 1 shows nothing on the male body (it only lifts brows, and its rule skips a
+  brow with more marks than the eye is wide plus 8: the male's v2 brows are thicker), so he shows fear from tier 2 facing you, tier 3 side on.
 
 - **The first open of a tab** is drawing only once it has been read ahead (above). Read-ahead needs idle time: a tab clicked within a
   second or two of the maker opening (other than Hair and Tops, read at the title) can still be composing; a wardrobe opened from the
