@@ -3277,3 +3277,47 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   dark crease, and the shade side needs a middle step (orange -> rust -> plum) and near-black pockets, not one flat plum.
 - [F1 tools] Line density at a coarser density counts line RUNS (pixels / stroke width), not pixels, and the outline is
   taken as deep as one Sun Haven pixel; check any such measure on Sun Haven's own natives blown up to that density.
+
+## The reset at Sun Haven's own 1x density (reset sample r1: the player and a crate, tools/art2x/reset)
+- [reset r1, method] Parts typed as text grids (a head per facing, a torso per facing, arm poses, leg poses) and pasted at a
+  per-frame bob give 40 frames from about 60 small grids, and the legs and arms are shared by both bodies (the same
+  letters render in each body's ramps). Lint every COMPOSED frame for fill pixels open to the outside: a bob offset or a
+  hem variant exposes edges that each part alone hides.
+- [reset r1, width gate] shmeasure's npc_sprite width (24-61) failed a 45 px style-2 figure 21 px wide: Sun Haven's width
+  is hair volume. Widen the HAIR 2 px a side (the bob flaring at the hem, a swept lock's tip), never the face, the head's
+  proportion or the shoulders.
+- [reset r1] Short hair widened with sides ending level over the ears reads as a brim (a mushroom cap): taper the sides in
+  a column a row so the hair hugs the skull above the ears, and let ONE lock tip stick out.
+- [reset r1, skin] The master skin ramps read grey-pink at 1x beside Sun Haven's warm saturated faces (#fcce86, #ec9c5c,
+  #c45e50): build skin from warmer master steps (copper highlight as the base, a red-copper mix as the shadow).
+- [reset r1, values] A red shirt (cloth red base) and denim (base) measure the same value (separation .015): a red top
+  takes navy or a darker bottom.
+- [reset r1, eyes] A 4 px eye with the iris between two sclera pixels (w g i w, lash row over it) looks forward; the iris
+  against the nose side (w g i i) reads cross-eyed. Brows in the hair's base step, not its shadow, or the face reads stern.
+- [reset r1, wood at 1x] A hole drawn as a dark oval with a pale pixel inside reads as an EYE, a clean dark bar as a slot:
+  a diagonal jagged break, the deep on its top and left inner edges, the back face a step lighter low right, the lower lip
+  lit, the pale splinter attached to the top edge.
+- [reset r1, follow-through] At 1x one lifted-tip hem variant swapped in on the two frames after each rise reads as the
+  hair's lag, with no swimming pixels; shifting a finished head part would move its forehead shadow.
+- [reset r1 critic, 5 / 4.5 against Sun Haven's 9; crate 5 against 8] At TRUE 1:1 Sun Haven's crates score 8 (beside our
+  old 2x art at x2 they scored 4-5): the resolution was the gap, as the owner said. Judge every reset piece at 1:1.
+- [reset r1 critic, BLOCKING walk S 3.5] A front walk where only the boots alternate 1-2 px and the hands stay at the
+  hips reads as BOUNCING IN PLACE: swing the arms from the shoulder (hands about 5 px apart between the extremes), sway
+  the hips and shoulders 1 px against each other, and change the outline between key poses.
+- [reset r1 critic, walk E 5] The walk lives in the arms: a near hand that swings 2-3 px inside the torso's outline reads
+  as no swing; take it 6-8 px clear of the hip at the extremes.
+- [reset r1 critic, BLOCKING] Short hair from behind as a wide fan narrowing to a V at the nape over a dark triangle reads
+  as a SHUTTLECOCK: a short cut from behind is a rounded cap following the skull, the nape level or slightly rounded,
+  the neck showing below.
+- [reset r1 critic] Grey: neighbours in the same mid band merge (teal top / brown trousers, red shirt / navy jeans) and the
+  hands (skin light) outshine the faces. Two value steps between garments; the hands a step under the face.
+- [reset r1 critic] Side views: an 8 px deep torso under 20 px of hair reads as a stick body under a balloon; deepen the
+  torso and keep the hair close to the skull behind (no helmet).
+- [reset r1 critic] Sun Haven's finish: big locks each with its own shine break and violet tucks, warm saturated faces,
+  layered costumes, values near-black to cream, 3-4 tones a garment with folds at the elbow, waist and hem. One flat base
+  plus a collar V and a belt is plain.
+- [reset r1 critic] A dark red-brown pixel cluster beside a mouth reads as a BRUISE: blush is a soft 6 px cluster on the
+  cheek, never a dot near the mouth.
+- [reset r1 critic, crate 5] Five equal planks with the same grain read as banding, and with posts inset while the planks
+  run past them as a chest of drawers: the lid's top is the LIGHTEST plane, each board has a lit top edge over a dark
+  recess, the front a value step down, and the posts carry the planks (the boards butt into them).
