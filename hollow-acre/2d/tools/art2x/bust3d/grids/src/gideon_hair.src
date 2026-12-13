@@ -2,13 +2,17 @@ H name gideon_hair
 H # Gideon's buzz cut, hand-placed (P2 hair drill r4): tight to the skull, an M hairline with a stubble edge (skin through it),
 H # a matte sheen top left, short strokes from the crown, the side stopping above the ear (a break before the beard)
 H pal 0 #24140a
-H pal 1 #2a1a12
-H pal 2 #3a261a
-H pal 3 #503624
-H pal 4 #6c4c32
-H pal 5 #8e6a48
-H pal 6 #b08a62
+H pal 1 #1e1614
+H pal 2 #2a1f1a
+H pal 3 #382a22
+H pal 4 #4a382c
+H pal 5 #64503e
+H pal 6 #806a54
+H pal u #854637
+H pal v #9d5a42
 H ramp buzz 0123456
+H map u skin 2
+H map v skin 3
 box 54 8 110 44
 # ---- pass 1-2: the cap of hair on the skull (1 px proud at the top), value masses: sheen top left, shade to the back
 row 9 76 0000000000000
@@ -85,3 +89,50 @@ row 20 69 4555
 row 21 68 455
 row 17 68 455
 row 16 70 5
+# the hairline: one smooth M (recesses at x 64 and 78, a forelock at 71), the hair dark as the beard, a 2-3 px stubble edge with the
+# shaved skin showing through (its shadow step), a few stubble dots below; the stair-steps and the pale notch gone
+row 25 64 2u 77 u22
+row 26 62 22uu22 75 22u2u2u
+row 27 61 uu2__2u2 74 22u_v_u222
+row 28 60 2uv___v_uu 73 uu_______uu2u
+row 29 59 22________22 72 2uv_______v_2u22
+row 30 58 2u__________u22_____________u22u22
+row 31 58 u___________vu______________v_uu2u2u
+row 32 57 uv_______________________________v_u222
+row 33 56 22____________________________________uu2
+row 34 56 u_____________________________________v_2u
+row 35 56 _________________________________________u2
+row 36 56 __________________________________________u2
+row 37 56 __________________________________________v2
+row 38 56 ____________________________________________
+row 39 56 ____________________________________________
+row 40 56 ____________________________________________
+# the gaps left above the new edge filled with the hair
+px 3 56,29
+px 3 56,30
+px 2 56,31
+px 3 57,29
+px 2 57,30
+px 2 57,31
+px 2 59,28
+px 2 60,27
+px 3 86,22
+px 3 86,23
+px 3 86,24
+px 3 87,22
+px 3 87,23
+px 3 87,24
+px 2 87,28
+px 3 88,27
+px 2 88,28
+px 2 88,29
+px 3 89,26
+px 3 89,27
+px 2 89,28
+px 2 89,29
+px 2 90,28
+px 2 90,29
+px 3 91,27
+px 2 91,29
+px 3 92,28
+px 2 92,30

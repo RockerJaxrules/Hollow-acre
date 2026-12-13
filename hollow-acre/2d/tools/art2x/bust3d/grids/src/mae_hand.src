@@ -19,6 +19,8 @@ H map 5 skin 5
 H map J jeans 1
 H map j jeans 3
 H front 0 0 40 40
+H # her left arm onto the skin's saturated middle tones (it was one near-white fill): highlight 6,5 -> 4,3; base 4 -> 3; shade 3 -> 2
+H remap skin 0123456 0122334 armL
 box 82 178 110 210
 row 181 103 0
 row 182 101 00 103 55 105 4
@@ -46,3 +48,28 @@ row 203 84 0 85 0 86 J 87 jjjj 91 332 94 0 95 jj 97 00 99 J
 row 204 84 JJ 87 jjjj 91 32 93 0 94 j 95 jj 97 JJ
 row 205 91 0 92 0 93 J
 row 206 91 JJ
+# the hand on the same middle tones: the ridges on the light step, the body on the base, the rose underneath
+tr 543 432 82,178,110,210
+# the knuckles: a light on each finger's middle joint and a crease under it (the fingers bend there)
+px 4 85,198
+px 2 86,199
+px 4 91,199
+px 2 92,200
+px 4 96,198
+px 2 97,199
+px 4 100,197
+# each finger's cast shadow on the denim, to its right (the light from the top left)
+px J 90,196
+px J 90,197
+px J 89,198
+px J 89,199
+px J 88,200
+px J 88,201
+px J 87,202
+px J 95,197
+px J 95,198
+px J 95,199
+px J 95,200
+px J 95,201
+px J 95,202
+px J 99,196

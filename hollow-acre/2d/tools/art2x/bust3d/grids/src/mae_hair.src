@@ -1,7 +1,7 @@
 H name mae_hair
 H # Caitlyn's hair, hand-placed (P2 hair drill r4): 12 ribbons over the bald 3D head; light from the top left
 H pal 0 #2e1608
-H pal 1 #4e2422
+H pal 1 #3a1618
 H pal 2 #84482a
 H pal 3 #ba7c3a
 H pal 4 #dea852
@@ -236,51 +236,70 @@ row 51 43 111
 row 52 44 11
 row 53 44 11
 row 54 45 1
-row 74 40 1
-row 75 39 11
+row 74 40 2
+row 75 39 22
 row 76 39 11
 row 77 39 11
 row 78 39 11
 row 79 39 11
-row 80 40 1
-row 75 45 11
+row 80 40 2
+row 75 45 22
 row 76 45 11
 row 77 46 11
 row 78 46 11
 row 79 46 11
-row 80 46 11
-row 81 46 1
-row 110 40 1
-row 111 39 11
+row 80 46 22
+row 81 46 2
+row 110 40 2
+row 111 39 22
 row 112 39 11
 row 113 39 11
 row 114 39 11
-row 115 39 11
-row 116 40 1
-row 110 46 11
-row 111 46 11
+row 115 39 22
+row 116 40 2
+row 110 46 22
+row 111 46 22
 row 112 46 11
 row 113 47 11
 row 114 47 11
-row 115 47 11
-row 116 47 1
-row 59 111 11
+row 115 47 22
+row 116 47 2
+row 59 111 22
 row 60 111 11
 row 61 111 11
-row 62 112 1
-row 74 112 1
-row 75 112 11
+row 62 112 2
+row 74 112 2
+row 75 112 22
 row 76 112 11
 row 77 112 11
 row 78 112 11
 row 79 112 11
-row 80 112 1
-row 110 112 1
-row 111 112 11
+row 80 112 2
+row 110 112 2
+row 111 112 22
 row 112 112 11
 row 113 112 11
 row 114 112 11
-row 115 112 1
+row 115 112 2
+# shade bands: each tuck wedge is the thick end of a diagonal band crossing its ribbon from the lit crest to where it goes under
+trp 543 432 34,68 36,67 40,74 40,80 38,78 34,71
+trp 32 21 38,74 40,74 40,80 38,78
+trp 543 432 40,68 42,67 47,75 47,81 44,78 40,71
+trp 32 21 44,75 47,75 47,81 44,78
+trp 543 432 46,70 48,69 53,80 53,86 50,82 46,73
+trp 543 432 34,104 36,103 40,110 40,116 38,114 34,107
+trp 32 21 38,110 40,110 40,116 38,114
+trp 543 432 40,104 42,103 47,110 47,116 44,114 40,107
+trp 32 21 44,110 47,110 47,116 44,114
+trp 543 432 47,104 49,103 54,112 54,118 51,115 47,107
+trp 543 432 117,68 120,70 114,80 112,80 112,76
+trp 32 21 112,74 114,74 114,80 112,80
+trp 543 432 105,70 107,69 111,77 111,81 109,79 105,73
+trp 543 432 117,104 120,106 114,116 112,116 112,112
+trp 32 21 112,110 114,110 114,116 112,116
+trp 543 432 105,106 107,105 111,113 111,117 109,115 105,109
+# the near temple's hair-over-skin edge as the hair's shadow step, not a long 1 px outline
+tr 0 2 98,18,106,52
 # one long curved crescent per curtain ribbon on its first crest (2 px at the middle), a second on two of them
 row 56 37 6
 row 57 36 66
@@ -312,16 +331,16 @@ row 64 113 6
 row 92 108 6
 row 93 107 66
 row 94 107 6
-# ---- the pink: lighter and warmer than the blonde's shadow, never darker; each ribbon turns at its own height over 4-6 rows
-tr 0123456 abcdefg 30,100,35,150
-tr 0123456 abcdefg 30,104,38,150
-tr 0123456 abcdefg 42,106,45,150
-tr 0123456 abcdefg 39,110,45,150
-tr 0123456 abcdefg 50,94,58,150
-tr 0123456 abcdefg 46,98,58,150
-tr 0123456 abcdefg 104,96,107,150
-tr 0123456 abcdefg 102,100,109,150
-tr 0123456 abcdefg 115,102,124,150
-tr 0123456 abcdefg 110,106,124,150
-# ---- the hair's cast shadow on the skin under the fringe and beside the far curtain
+# ---- the pink: lighter and warmer, never darker; ribbons turn far apart in height (12-20 rows), so it reads as a fade, not dipped ends
+tr 0123456 abcdefg 30,108,35,150
+tr 0123456 abcdefg 30,114,38,150
+tr 0123456 abcdefg 42,100,45,150
+tr 0123456 abcdefg 39,104,45,150
+tr 0123456 abcdefg 50,90,58,150
+tr 0123456 abcdefg 46,95,58,150
+tr 0123456 abcdefg 104,92,107,150
+tr 0123456 abcdefg 102,97,109,150
+tr 0123456 abcdefg 115,108,124,150
+tr 0123456 abcdefg 110,114,124,150
+# ---- the hair's cast shadow on the skin under the fringe
 drop s 01 44,40,100,60

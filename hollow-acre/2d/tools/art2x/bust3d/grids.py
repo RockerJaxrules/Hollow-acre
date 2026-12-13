@@ -11,6 +11,8 @@ Extra lines in a .pxg (grid.py skips them):
                               highlight); the bust's material takes their pal colours, so the grid's palette IS the ramp
     map <ch> <mat> <step>     a char drawn in another material's existing step (skin in a cast shadow, a cloth under a hand)
     erase <ch>                that char clears the pixel (a cut in the underlay's silhouette)
+    remap <mat> <from> <to> <part>   the underlay's own steps of a material moved within one body part (a forearm onto the skin's
+                              middle tones): each step in <from> becomes the step at the same place in <to>
     front x0 y0 x1 y1         (grid coords, inclusive) here the grid paints over the body too; elsewhere the torso, neck, arms
                               and garments (and their outline) stay in front of it: hair hangs BEHIND them by default
     '.'                       leaves the underlay as it is (skin through a stubble edge, the face under a gap)
@@ -34,7 +36,7 @@ BODY = ('torso', 'armR', 'armL', 'apron', 'kerch', 'rollR', 'rollL', 'collar')
 def load(path):
     if not os.path.isabs(path): path = os.path.join(GRIDS, path)
     meta = pxg.parse(path)
-    g = dict(meta=meta, at=(0, 0), ramps={}, maps={}, erase=set(), fronts=[], path=path)
+    g = dict(meta=meta, at=(0, 0), ramps={}, maps={}, erase=set(), fronts=[], remaps=[], path=path)
     for raw in open(path):
         t = raw.split('#', 1)[0].split()
         if not t: continue
@@ -43,6 +45,7 @@ def load(path):
         elif t[0] == 'map': g['maps'][t[1]] = (t[2], int(t[3]))
         elif t[0] == 'erase': g['erase'] |= set(t[1:])
         elif t[0] == 'front': g['fronts'].append(tuple(int(v) for v in t[1:5]))
+        elif t[0] == 'remap': g['remaps'].append((t[1], t[2], t[3], t[4]))
     g['chars'] = compose(meta)
     return g
 
@@ -73,6 +76,9 @@ def apply(s, path):
         mt.cols = [tuple(pal[c][:3]) for c in chs]; mt.outline = mt.cols[0]
         for i, c in enumerate(chs): look[c] = (s.mid[mat], i)
     for c, (mat, st) in g['maps'].items(): look[c] = (s.mid[mat], st)
+    for mat, fr, to, part in g['remaps']:
+        sel = (s.M == s.mid[mat]) & s.ids(part) & s.alpha & ~s.keep; S0 = s.S.copy()
+        for a, b in zip(fr, to): s.S[sel & (S0 == int(a))] = int(b)
     H, W = s.M.shape
     body = s.ids(*BODY) & s.alpha
     near = shift(body, 0, 1, False) | shift(body, 0, -1, False) | shift(body, 1, 0, False) | shift(body, -1, 0, False)
