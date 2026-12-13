@@ -3360,3 +3360,14 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [reset r4 critic, crate] Grain running full width parallel to the seams reads as bands; a front with no lit top bevel
   per board is one mid value; an even dark outline with no lit inner rim top left is flat; four identical L irons look
   stamped. Sun Haven's crate: saturated wood, a lit bevel on every board, near-black holes.
+- [reset r5 critic, her 7, him 6.5, walk S 6.5, walk E 6, crate 7] Width through hair volume, a hand on the hip with
+  the elbow out, weight on one leg and a third garment layer lifted both figures a half point. But a wide bob whose tips
+  all flick at the same row under one unbroken shine arc is a BELL (a helmet from behind): 3-4 locks of different
+  lengths, dark gaps between them, the shine broken per lock. A fringe whose underside runs straight across the brow,
+  with one flare past the skull, is a CAP BRIM. A violet tuck alone in the middle of a nape reads as a hole: tucks at the
+  sides, or in the hair's own darkest hue. A vest and sleeves of the same value merge in grey: two steps where they touch.
+- [reset r5 critic] A garment edge fixed at the same place in all 8 walk frames reads as a HOLSTER: give it
+  follow-through (it lags the hip a frame). A near hand that never clears the torso side on reads as no swing (7-8 px).
+- [reset r5 critic, crate BLOCKING] A hasp at the top centre and a lid overhanging the box turn a crate into a CHEST:
+  identity first (a flush lid, no lock), then craft. The same bevel-then-gap on every plank bands; vary heights,
+  bevels and breaks.
