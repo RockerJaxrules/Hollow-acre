@@ -1184,6 +1184,10 @@ The tool-swing rule of `STANDARD.md` §8 applies, with its five rollout notes. T
 
 ### 10.6c The wardrobe's 15 more hairstyles and 6 more beards (P1 last: batches 4, 5 and beards 2)
 
+**Superseded: the owner reset all art to Sun Haven's pixel density** ("reset all art again from scratch with the reference rule"). The 2x hair
+work below stops here; nothing more is installed. The lessons (LESSONS.md, the P1f hair rows and the KIT RULE) carry over. Left uncommitted:
+hairs2.py's drill-4 edits (untested).
+
 WARDROBE_ART (src/wardrobe_art378.js) offers 15 more hairstyles and 6 more beards; until a style's own v2 sheets are listed in
 spr/hd/index.json the game draws it from its `legacy` style's v2 sheets, group by group (engine-fix worker, ae7a5afb), so each sheet
 installed takes over with no code change. All are functions in `hairs2.py` (registered in S.HAIRS like the 26), drawn and checked by
@@ -1330,10 +1334,21 @@ hair2v.py's own machinery unchanged.
   install, which the wardrobe sets as `headacc` when the style is chosen); locs from the parting as separate tubes with dark gaps (`pr`
   profile narrow at the root), dark tops, offset twists, the crown's edge the shell's (ropes clipped to it side on), the under-mass deep.
   The locs hair-fit (25 px at axe/hoe W3/E3) was the per-lock crescent step flipping with the head's fractional offset: 0 px with the band.
+  **Drill 2 verdict** (bar 7.5): side tail 6, locs 5, both beat today's; BLOCKING the locs' crown-edge ropes lit end to end (a headband);
+  the KIT RULE additions: the full ramp in every style (the violet deep in tucks and shade sides, cream on the band only), 3-4 big clumps
+  per mass. **Drill 3** (judge/pl2_p1f_hair_drill3, committed 5673cd63): the band on the crown and wider (its cream survives at 1x), the
+  deep along each lock's shaded edge (`plock`: a < -0.80); side tail W behind the jaw's corner, N three big clumps, the tie flat in two
+  steps (`tie_acc`); locs' crown-edge ropes `dark=True` (shade end to end), the shine as four short offset dashes (`BAND_DASHES`), a 1 px
+  deep gap along every rope over another (`Kit(seam_step=1)`), no shaded-half creases, widths varied. Both 17 PASS, silhouettes 0.81
+  at most; the side tail's palette 11-13 (hair, tie, the cast shadow on the forehead). Sent to the coordinator; NEXT: its verdict, then
+  batch 5 round 2 in the kit once the drill reaches the bar or stalls (plateau: two rounds under half a point).
   **Batch 5 round 2 drafts** in the same kit (`waist_d`, `lank_d`, `lowtail_d`, `plait_d`, `gibson_d`, staged in the scratchpad's
   hr/kit.py until drill 2's verdict; the waist's side length `hang`s straight down from the nape at any pitch, the plait's root shows front
   on but tucks as round 1's in the axe's and pick's clips (`VARIANT['plait']`), the low tail's tie bump under the jaw, Gibson's nape a V
-  of hair down to the neck): tool checks clean for waist and Gibson; to recheck after the last moves: lank, low tail, plait.
+  of hair down to the neck), now in hairs2.py as `<style>_d` (unregistered under the real names: hair2v's tools map them when
+  checking): full checks waist 17, low tail 17, plait 21 (with `VARIANT['plait'] = PLAIT_TUCK`), Gibson 17 PASS; lank: its cheek strings
+  back to round 1's width (hair-fit 5 px at reach S3 / hurt S0), strike W1 a 1 px sliver side on still open. Their bands sit on the crown as
+  drill 3's.
 - **Beards 2** (drafts in `hairs2.py`, as committed; their first checks ran, judge/pl2_p1f_beards2, local): every check green but the
   tool contacts and two hair-fits. FAIL: mutton axe S1 (m kiss 20 px; f miss 4); horseshoe axe S1 (kiss 8/11); walrus axe S1-S2, pick S1-S2
   (2-3 px), hair-fit f reach S2/S3 5 px; long can W1-W3, rod S1, rod W4 (2-5 px), hair-fit f reach S3 5 px; braided can W1-W3 (4-5 px), rod W0,
