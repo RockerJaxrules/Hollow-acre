@@ -29,9 +29,10 @@ Status: SAMPLE ONLY (Caitlyn `mae`, Everett `pip`, Gideon `gideon`; neutral, hap
 
 | What | Where | Made by |
 |---|---|---|
-| a character's sheet | `spr/hd/port2/<id>.png`: its faces in columns (the order `port2.json` lists), day, night, wet in rows | `portrait2.py install` |
-| the list | `spr/hd/port2/port2.json`: `{v:1, cw, ch, vars, crop_y, ids:{id:{src, expr:[...]}}}` | `portrait2.py install` |
-| the generator | `tools/art2x/portrait2.py` (`sample`, `install`, `check`) | |
+| a character's sheet | `spr/hd/port2/<id>.png`: its faces in columns (the order `port2.json` lists), day, night, wet in rows | `bust3d.py install` |
+| the list | `spr/hd/port2/port2.json`: `{v:1, cw, ch, vars, crop_y, ids:{id:{src, expr:[...]}}}` | `bust3d.py install` |
+| the generator | `tools/art2x/bust3d/bust3d.py` (`render`, `sample`, `install`, `check`, `measure`); section 7 | |
+| the round-1 generator (shapes lit by formula; kept for its `today_cell`) | `tools/art2x/portrait2.py` | |
 | the engine | `src/port2.js` (LATE369 in `tools/build_release.py`), one guard in `src/portlive378.js` | |
 | the test | `tools/art2x/test_port2.js` | |
 
@@ -51,16 +52,17 @@ variants); the full set of 12 faces would be about 60-80 KB each, 2-3 MB for 33 
 ## 4. Faces and variants
 
 - **Faces** are swaps of the face only (brows, lids, irises, mouth, blush); the pose, hair and clothes are one drawing per character.
-- **Night** is a grade of the day palette (every pixel is a palette entry, so a grade cannot make noise): today a split grade (lit steps
-  warmed, shaded steps cooled) and a 1 px cool rim. The critic read that rim as a halo: the next round lights night from one side (a warm
-  lantern key, cool shadows on the other), still a grade, no redraw.
-- **Wet** is a grade (hair soaked darker and warmer toward honey, cloth darker, skin barely) plus an overlay (beads on the lenses and
-  skin, rain streaks on the empty ground of the cell). Clumped wet hair would be a redraw of the hair layer only (a generator setting).
+- **Night** is the same drawing lit by the lantern pass (a warm key from the viewer's right, low) instead of the day key, then graded:
+  what the lantern reaches keeps its colour, warmed; what it misses turns cool and dark. No rim (round 1's 1 px cool rim read as a halo).
+- **Wet** is a grade (hair soaked darker and warmer toward honey, cloth darker, skin barely) plus beads (a bright pixel over a darker one)
+  on skin, hair and cloth. No streaks on the cell's empty ground (they showed the cell's rectangle over the talk box).
 
 ## 5. Checks
 
-- `portrait2.py check`: solid pixels; no skin island under 5 px outside the hand-placed face pixels; at most 40 colours a character by
-  day; at night hair, skin and clothes at least 0.06 apart in grey where they touch.
+- `bust3d.py check`: solid pixels; no outline gaps; no cluster under 3 px outside the hand-placed pixels; at most 72 colours a character
+  by day (the reference busts use about 55, 30-83 measured); at night hair, skin and clothes at least 0.06 apart in grey where they touch.
+- `bust3d.py measure`: tones per material, colours, clusters, outline gaps, inner-line density and outline value, beside the same
+  numbers for the reference busts (study only; nothing of theirs is copied or committed).
 - `test_port2.js`: flag off unchanged (today's portrait pixel for pixel, 128x128, no inline size); flag on: the v2 cell pixel for pixel,
   whole device px per art px, faces falling back, the night row, portlive kept off, an id without v2 keeps today's, small canvases;
   phone 390x844: 2 device px per art px, the bust inside the screen and never over the words or buttons, outside the box's scrolling and
@@ -73,3 +75,39 @@ faces. The sample's critic rounds showed that shapes lit by formula read as "pal
 the bodies moves to the approved 3D blockout + hand finish (METHOD.md): pose library (hand on hip, arms folded, hands behind, holding a
 tool), garment library (shirts, coats, aprons, dresses, overalls, knits), each blocked in 3D, rendered in toon bands, then finished by
 hand (folds, seams, buttons, tapered locks, the face). See the report in the P2a hand-off for the estimate in rounds.
+
+## 7. The method: Blender for form and light, Python for the pixel finish, a kit of parts (`tools/art2x/bust3d/`)
+
+Round 1 showed that shapes lit by formula read as "pale flat vector art" beside the reference. The busts are now blocked out in 3D and
+finished as pixel art in code. Nothing outside is loaded: every shape is written in the kit, no models, meshes, scans or photos.
+
+1. **Kit** (`kit.py`). Body types (`broad`, `woman`, `child`; an adult man is `broad` thinned), poses (`fold`: arms folded with a hand
+   gripping the far bicep; `hip`: a hand on the hip, elbow out, the other arm relaxed), hands with five jointed fingers (curls per
+   joint), heads (cranium, jaw, cheeks, chin, nose, brow, ears), garments in 3D (apron, kerchief, rolled sleeves, polo collar), cloth
+   folds as geometry (ridges at the elbow and down the sleeve, apron folds draped on the body), facial hair (a beard shell below a curved
+   cheek line, clumps, a moustache), and hair (a cap and tapered locks over the skull; `curtain` lays several side by side, blended
+   into one mass with grooves). All of it is signed distance shapes (`sdf.py`), meshed by surface nets.
+2. **Scene** (`scene.py`, Blender 5.x as a Python module, Cycles on the CPU; EEVEE needs EGL). The figure is turned `turn` degrees toward
+   the talk text and zoomed about the cell's top edge (the reference's framing: a big head, cut at the hip), seen by an orthographic
+   camera at one unit per art px. Passes at the cell, each pixel sampled at its centre: part index, figure-frame position, camera
+   normal, depth, the key sun (top left, a little in front), a white sky (fill and occlusion) and the lantern (night).
+3. **Finish** (`finish.py`). Each pixel's material from its part and the garment zones (painted over the form by position, so a tank's
+   neckline or a jeans seam wraps the body); a cel rule on the key and fill gives six steps (a narrow terminator band, one shadow step
+   with a bounce, the deep step only in occlusion: no concentric rings on big forms); clusters under 3-4 px melt; a dark warm outline
+   outside the silhouette (lighter on lit edges), inner lines where one part overlaps another (depth jumps), at garment edges and hard
+   creases, never on hair; a lit rim inside black tops.
+4. **Hand layer** (`hand_touches.py`, the character's own, plus `finish.py` helpers): finger gaps, strand lines between locks, two hard
+   shine bands on the hair, seams that follow the surface (`seam`), decals (pockets, belt loops), buttons, rivets, buckles, the pendant
+   cord, the earring. Then the face (`face.py`): almond eyes with a heavy upper lash flicking out, an iris dark at the top with a light
+   spot, a nose by its side shadow and one lit pixel, lips, blush, the glasses' 2 px rims; the far eye foreshortened with the turn; the
+   12 expressions are overlays (`EXPR`).
+   The kits are modules of their own (plan F4), each with its 3D builders and its finish half: `face.py` (eyes, brows, nose, mouth,
+   blush, glasses; the 12 expressions), `kit_hands.py` (the jointed hand, the arm; the finger gaps), `kit_folds.py` (elbow and drape
+   ridges, ridges laid on a surface; wedge folds, fans from a press point, seams that follow the surface, decals), `kit_hair.py` (the cap,
+   locks, curtains, the buzz cut with its stubble edge, the beard and moustache; the hand-drawn lock ribbons, two shine bands, pointed
+   tips). `px.py` holds the pixel helpers both halves share.
+5. **A character** is one dict in `chars.py` (body, pose, head, hair locks, garments, colours, zones, face) plus its hand touches. A new
+   character from existing parts is about one parameter file and one short touch function; a new pose or garment is a kit function.
+
+Commands: `BUST3D_BPY=<python with bpy> python3 bust3d.py render` (about 10-40 s a figure, cached in `bust3d/.cache/`, gitignored), then
+`sample <dir>` (the judge sheets and `measures.json`), `check`, `install`.

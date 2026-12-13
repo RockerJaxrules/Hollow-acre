@@ -2701,6 +2701,25 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P2a r1] A wet grade that greys blonde to sage ages the face: soaked hair goes darker and warmer (toward honey), never grey.
 - [P2a r1] Faces with no planes read flat next to today's: a nose needs a lit bridge and a shaded side plane, the cheeks a soft plane.
 - [P2a r1] A side-eye only reads when the brows, lids and mouth move 2-3 px each with the irises to one side.
+- **[OWNER, P2a bust r2, Dec 13, verbatim]** "whats with the weird head shapes". A head is a skull, not one egg: a rounded cranium and
+  an occiput blended into cheekbones and a jaw with a chin (broad and square for Gideon, round and soft for Caitlyn, round and childlike
+  for Everett), at the reference's head size (77-80 px with hair on a bust, the brow 42-45% up from the chin, the crown with hair 55-61%
+  of the head), and hair is a VOLUME over it (height at the crown, width at the sides, a fringe over the forehead), never a cap. Check
+  head and hair as flat silhouettes beside two reference heads before shading (heads_flat.png).
+- [P2a bust trial, method] A 3D blockout in Blender (shapes written in code, Cycles passes for part, position, normal, depth, key, sky
+  and lantern) turned folded arms from a flat striped bar into a real crossing with fingers and cast shadows at the first try. Light
+  stepped straight from the render makes concentric rings on big forms: step it by a cel rule (a narrow terminator, one shadow step,
+  the deep step only in occlusion). A line between every hair lock makes dreadlocks: blend the locks into one mass.
+- [P2a bust r2, 3.5 beside SH, first fix] Faces must be at the reference's scale: eyes 8-11 px wide (lash with flick 10-15) on a
+  77-80 px head; at 3-6 px the skin is empty and three expressions look the same at 1x. Brows move 2-3 px between faces.
+- [P2a bust r2] Hair from the render alone is one smooth sheet, and strand lines drawn between nearest locks make letter-like
+  scribbles at the crown: draw each lock as a tapered ribbon (lit half up, shaded half down, an occlusion line under a nearer lock),
+  near locks brighter than far ones, and let a fringe ribbon cross the forehead only where the lock is in front of the face.
+- [P2a bust r2, blocking] A necklace hangs at the base of the neck; a cord running down a V-neck to its bottom hides the cleavage.
+- [P2a bust r2] Render facets read as flat CG next to drawn clusters: folds as wedges thick at the press point, a rim light on the
+  shaded edge, saturation a step up, the outline at value .10-.14 (a dark warm brown, never black).
+- [P2a bust r2] A side lantern at night splits a face down the middle (a bruise) when the face uses the day's narrow terminator: let
+  the lantern fall off over the face; dark leather keeps its value at night or it blots to black beside a black beard.
 
 ## Faces and makeup on a 48x64 walker (wardrobe #378, Nov 28: r1 5/10, r2 4.5/10, the survivors shipped)
 - A mark on a face must keep about 2 value steps of contrast on BOTH light and dark skin. A fixed colour that reads on pale skin vanishes on dark skin (brows, shadow, ink) and a pale one vanishes on light skin (scars, metal). Push each pixel's brightness away from the skin pixel it lands on: dark marks always darker, scars always lighter, never flip a dark mark to grey.
