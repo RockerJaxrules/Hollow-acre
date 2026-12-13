@@ -2764,6 +2764,23 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   following the form under it. Four tips meeting in a point read as a claw. Lines drawn inside one hand shape read as a striped pad
   or tendons. A 3D grip with dark gaps and curled tips beats a flat 2D hand laid on the arm: start from it.
 
+- [P2 drill hair r3, 5-5.5 beside SH 8.5, blocking] Even diagonal strokes inside long lengths read as a BRAID (a herringbone; .058 interior
+  line px per hair px against Lucia's .005); one unbroken 1 px shine across every fringe lock reads as a HEADBAND; tufts ringed by dark lines
+  read as DREADS; a smooth arched hairline over a flat near-black fill running into the beard reads as a HOOD or CAP. No strokes inside a
+  ribbon: dark only as a wedge where it tucks under the next. A crescent per lock, each its own length and shape. The darkest step is
+  near-black in the hair's OWN hue (Lucia's 5c0204 for red), never grey-brown. A dyed end turns per strand (4-5 px clusters, each at its own
+  height), never an ordered checker of lone px.
+- [P2 drill hands r2, 4 beside SH 6, blocking] A hand two or three steps under its own forearm is a maroon smear at 1x ("a glove or a burn"):
+  shade the hand on the forearm's own skin (the back and the finger tops on base and light), maroon only in the 1 px gaps and under the tips.
+  A hand on a bicep must put its tips OVER the sleeve, not 6 px short of it on the apron; four equal stripes under 2 px wide read as a comb:
+  2-4 px tubes, staggered lengths, the tips curling down, the cast shadow kept off the tips.
+- [P2 drill hair r4, METHOD CHANGE, how] Hand-placed grids over the 3D underlay (bust3d/grids.py): block each ribbon in as a polygon in
+  its base step, then its lit and shade bands as polygons, back to front, then TYPE the wedges, crescents, fringe tips and stubble edge
+  row by row, then the 1 px outline (dark below and right, the wedge colour where lit), then the cast shadow on the skin 1 px under the
+  hair. Fringe tips must be typed: a polygon's lower edge stays a smooth diagonal. Thin 2-3 px tips added alone off a smooth outline read
+  as TWIGS: a tip must be the end of a ribbon at least 5 px wide at its root. Hair behind the neck needs a ragged, pointed lower edge, or
+  its flat bottom shows above the shoulders as a box. Jaggedness came from the typed tips (Caitlyn 1.18 to 1.37).
+
 ## Faces and makeup on a 48x64 walker (wardrobe #378, Nov 28: r1 5/10, r2 4.5/10, the survivors shipped)
 - A mark on a face must keep about 2 value steps of contrast on BOTH light and dark skin. A fixed colour that reads on pale skin vanishes on dark skin (brows, shadow, ink) and a pale one vanishes on light skin (scars, metal). Push each pixel's brightness away from the skin pixel it lands on: dark marks always darker, scars always lighter, never flip a dark mark to grey.
 - Blush on dark skin as a red pixel reads as a cut. Mix the blush half into the skin's own colour so it warms the cheek.
