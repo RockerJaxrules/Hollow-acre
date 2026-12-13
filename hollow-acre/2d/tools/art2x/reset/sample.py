@@ -31,7 +31,7 @@ def layer(rows, x0, y0):
 def idle_S(b):
     m = BODIES[b]
     arms = [layer(arm(m, n), x, y) for n, x, y in m.IDLE_ARMS_S]      # round 5: the relaxed pose
-    return [layer(G.LEGS_S_EASY, 17, 48), P(m.TORSO_S)] + extra(m, 'S') + arms + [P(m.HEAD_S)] + hat(m, 'S')
+    return [layer(G.LEGS_S_EASY, 17, 48), P(m.TORSO_S)] + extra(m, 'S') + arms + neck(m) + [P(m.HEAD_S)] + hat(m, 'S')
 
 
 def extra(m, facing, dx=0, dy=0):
@@ -62,8 +62,8 @@ def walk_S(b, k):
             rows_at(tr, 0, 6, tx + sx, ty + dy), rows_at(tr, 6, 10, tx, ty + dy), rows_at(tr, 10, 12, tx - sx, ty + dy)] + \
         extra(m, 'S', -sx, dy) + \
         [layer(arm(m, 'ARM_SL', al), xl + G.ARM_SL_DX.get(al, 0) + sx, 37 + dy),
-         layer(arm(m, 'ARM_SR', ar), xr + G.ARM_SR_DX.get(ar, 0) + sx, 37 + dy),
-         layer(hrows, hx + sx, hy + dy)] + hat(m, 'S', sx, dy, HEM_LAG[k])
+         layer(arm(m, 'ARM_SR', ar), xr + G.ARM_SR_DX.get(ar, 0) + sx, 37 + dy)] + neck(m, sx, dy, HEM_LAG[k]) + \
+        [layer(hrows, hx + sx, hy + dy)] + hat(m, 'S', sx, dy, HEM_LAG[k])
 
 
 def hat(m, facing, dx=0, dy=0, lag=0):
@@ -75,12 +75,18 @@ def hat(m, facing, dx=0, dy=0, lag=0):
     return [layer(g[2], g[0] + dx, g[1] + dy)] if g else []
 
 
+def neck(m, dx=0, dy=0, lag=0):
+    """round 16: his neckerchief (knot and tail) over the shirt facing S, its tail trailing on the lag frames"""
+    g = getattr(m, 'NECK_S_LAG' if lag else 'NECK_S', None)
+    return [layer(g[2], g[0] + dx, g[1] + dy)] if g else []
+
+
 def arm(m, name, pose=None):
     """a shared arm part; round 15 (critic: his sleeves speckled): where the body types its own sleeve rows (SLEEVES,
     keyed by the part's name, or (name, pose) for a walk pose) they replace the part's top rows, the hand unchanged"""
     base = getattr(G, name)
     rows = C.part(base[pose] if pose else base)
-    own = getattr(m, 'SLEEVES', {}).get((name, pose) if pose else name)
+    own = getattr(m, 'SLEEVES', G.SLEEVES).get((name, pose) if pose else name)
     if own:
         top = C.part(own)
         assert len(top[0]) == len(rows[0]), (name, pose)

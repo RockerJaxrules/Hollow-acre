@@ -78,17 +78,21 @@ PAL = {
 # one level (its top edge y3 right across), the smashed break now a jagged hole INSIDE the lid's outline (a shaded strip
 # of the back board over it, a pale splinter hanging from that edge, the lit face of the far side), the lid one lit top
 # plane: its light step an L over both boards' top-left, the base across, the shade at the right end and the break.
+# Round 16 (critic: at 1x the hole near the middle merged with the seam into a handle slot or lock notch, a CHEST; a pale
+# gap in the bottom outline): the hole moved into the lid's right third with two teeth in its edge (a pale splinter
+# hanging from the back board, a tooth of the front board rising), its lower lip lit, the lid's lit front lip unbroken
+# below it; the bite out of the bottom board's foot filled. The lid otherwise as round 15.
 # Columns: 0 and 33 the outline; 1-4 the lit post; 5 and 28 the joints; 6-27 the boards; 29-32 the shaded post.
 BODY = (3, 1, """
 ...................................
 ...................................
 .ooooooooooooooooooooooooooooooooo.
-oQQQQQQQPPpppPPPPPppppppppPPPPPppo.
-oQQQPPPpdpPPPPPPaooQoooooooePPPpbo.
+oQQQQQQQPPpppPPPPPPPPPPppppppppPpo.
+oQQQPPPpdpPPPPPPPPPPPPPaooQoooepbo.
 oooooooooooooooooooooooooooooooooo.
-oQQQQQQQQQPPPPPPPPPPooooooooeQPPpo.
-.oPPPPPPpppPPPPPPppaooooooPePPPpdo.
-..oEEEEEEEEEEEEEEEEEaoooooEEEEeddo.
+oQQQQQQQQQPPPPPPPPPPPPPaoooPooePpo.
+.oPPPPPPpppPPPPPPPPPPPpaooeeePPpdo.
+..oEEEEEEEEEEEEEEEEEEEEEEEEEEEeddo.
 .ooooooooooooooooooooooooooooooooo.
 ohggfaEEEEEEEEEEEEEEEEEEEEEEaggffo.
 ohggfaeeeeeeeeeeeeeeeeeeeeeeaggffo.
@@ -104,9 +108,9 @@ ohggfaccccbbbccccccccccccbbbaggffo.
 ohggfabbbbbbbbbbbbbbbbbbbaaaaggffo.
 ohggfooooooooooooooooooooooooggffo.
 ohggfaccbbbbbbbbbbbbbbbbbbaaaggffo.
-.ohgfabbbbbbbbbooobbbbbbbbaaaggffo.
-..oofaaaaaaaaao...oaaaaaaaaaafgffo.
-....ooooooooooo...oooooooooooooooo.
+.ohgfabbbbbbbbbbbbbbbbbbbbaaaggffo.
+..oofaaaaaaaaaaaaaaaaaaaaaaaafgffo.
+....oooooooooooooooooooooooooooooo.
 """)
 # the diagonal brace, a step darker than the boards (its body their shadow, its underside their deep), lit along its
 # top edge in the same orange as every board's edge, from the lit post's foot to the shaded post's top. Round 12 (critic:

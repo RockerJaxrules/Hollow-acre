@@ -68,8 +68,9 @@ T = lambda f, n, i: ramp(f, n)[i]
 # face, warm linen (deep white's deep, shadow a mix of white's shadow and tan base, base a mix of tan light and
 # highlight, light tan's highlight)
 # round 15 (her lock polish: cool the blouse's shadow toward blue-grey): the shadow a mix of glass base and white shadow
-# (L* 64, hue 244, was a warm grey-brown, hue 66)
-TOP_F = garment(T('cloth', 'white', 1), mix(T('glass', 'glass', 2), T('cloth', 'white', 2), 0.5), mix(T('cloth', 'tan', 4), T('cloth', 'tan', 5), 0.5),
+# (L* 64, hue 244, was a warm grey-brown, hue 66). Round 16 (critic: the sleeves read grey): the shadow a step lighter (a
+# mix of glass light and white shadow) and kept to the sleeves' far edge (grids_shared.SLEEVES)
+TOP_F = garment(T('cloth', 'white', 1), mix(T('glass', 'glass', 3), T('cloth', 'white', 2), 0.5), mix(T('cloth', 'tan', 4), T('cloth', 'tan', 5), 0.5),
                 T('cloth', 'tan', 5))
 # round 8 (critic: safe cream, tan and teal; Sun Haven pushes crimson, violet and gold against near-black): a violet
 # bodice laced in gold. Round 9 (critic: built from purple's deep steps it read NAVY at 1x; with the tan apron she stayed
