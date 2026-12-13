@@ -2780,6 +2780,16 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   hair. Fringe tips must be typed: a polygon's lower edge stays a smooth diagonal. Thin 2-3 px tips added alone off a smooth outline read
   as TWIGS: a tip must be the end of a ribbon at least 5 px wide at its root. Hair behind the neck needs a ragged, pointed lower edge, or
   its flat bottom shows above the shoulders as a box. Jaggedness came from the typed tips (Caitlyn 1.18 to 1.37).
+- [P2 drill hair r4, 5.5 / 6 / 5 beside SH 8.5] A hand-placed lock is still flat when it is a base fill plus one crescent: each lock
+  needs its own lit band, base, a shaded underside thickening into a wedge in the hair's own hue, and one LONG curved crescent. Thin
+  1 px separation lines inside long lengths read stringy and straight, however few: separate ribbons by value (one's shaded side against
+  the next one's lit side) and by 2-3 px wedges at the tucks only. Waves read only as light and dark crossing the ribbons diagonally
+  (crests and troughs), not as a wavy outline. A near-white straight 1 px line by a cheek reads as straw: a crescent is 2 px at its middle
+  and curves. A dyed end goes LIGHTER and warmer than the hair's shadow, never into a darker band (it reads as dipped ends or tassels).
+  Check the underlay's real skull top before typing a buzz: three rows of scalp above it read as a peach rim, a skullcap.
+- [P2 drill hands r3, 5.5 / 4.5 beside SH 6.5] A finger is a round tube: the lit ridge runs to the tip, the underside one rose step, maroon
+  only in the 1 px gaps; a finger that darkens halfway along reads as a bar. Fan the fingers so the surface shows between the tips,
+  dent the cloth they press, and keep a hand's light steps and its rose shadow both present (in grey a hand on one step is a stripe pad).
 
 ## Faces and makeup on a 48x64 walker (wardrobe #378, Nov 28: r1 5/10, r2 4.5/10, the survivors shipped)
 - A mark on a face must keep about 2 value steps of contrast on BOTH light and dark skin. A fixed colour that reads on pale skin vanishes on dark skin (brows, shadow, ink) and a pale one vanishes on light skin (scars, metal). Push each pixel's brightness away from the skin pixel it lands on: dark marks always darker, scars always lighter, never flip a dark mark to grey.

@@ -144,7 +144,7 @@ and garments stay in front, so hair hangs behind them). `finish.run` applies `C[
 night and wet grades still work. `grids.py under <cid> out.png x0,y0,x1,y1` shows the underlay at 4x with the cell's coordinates,
 `view` the result at 1x, 4x and grey. The grids are drawn in passes (ribbon silhouettes and value masses as hand-placed polygons, then
 wedges, crescents, tips and stubble edges typed row by row, then the outline, then the cast shadow on the skin) and baked into plain
-rows; edit the rows directly from here. Variants: `<id>_px` (the hair grid on the bald head), `<id>_pxh` (plus the hand grid);
+rows; edit the rows directly from here (the authoring sources were in the scratchpad: polygons, typed rows, `trp` wave bands). Variants: `<id>_px` (the hair grid on the bald head), `<id>_pxh` (plus the hand grid);
 `drills.py hair <dir> px` / `hands <dir> px` build the folders. Palettes: the master ramp (`pal.MASTER`) plus a near-black wedge step
 in the hair's own hue and the MASTER7 near-white crescent.
 **Variants** (`bust3d/chars_drill.py`): `<id>_d1` the drilled hair, `<id>_d2` plus the hands, `mae_d4` the figure (a narrower
@@ -159,10 +159,12 @@ bust` on each cell. `bust3d.py parity` now measures fill as the figure's width o
 | 1 hair | r1 | Caitlyn 4.5, Everett 4.5, Gideon 5 (each +1 to +1.5 over 3b) | 7.0 (1x only: advisory) | half the clumps, wide; lines only at the biggest overlaps; one crown band |
 | 1 hair | r2 | Everett 5.5, Caitlyn 5.0, Gideon 5.0 (the buzz read as balding) | 8.5 | widen the ramp: a violet WEDGE where each lock tucks under, a near-white crescent per lock; the buzz two steps under the forehead |
 | 1 hair | r3 | Caitlyn 5.5, Everett 5.5, Gideon 5.0 | 8.5 | BLOCKING: Caitlyn's far side a herringbone (a braid), Everett's shine one line (a headband), tufts ringed (dreads), Gideon a hood/cap; jaggedness 1.15-1.18; the procedural kit plateaued (+0.5 a round at best) |
-| 1 hair | r4 METHOD CHANGE | sent, waiting (`judge/p2_drill_hair_r4`, `<id>_px`) | | hand-placed grids `grids/{mae,pip,gideon}_hair.pxg`; jaggedness 1.37 / 1.19 / 1.08; lines .048 / .021 / .001; value range .60 / .44 / .25 |
+| 1 hair | r4 METHOD CHANGE | Caitlyn 5.5, Everett 6.0, Gideon 5.0 | 8.5 | curtains stringy (thin strokes), no S-waves; Gideon a skullcap (peach scalp rim); tufts a crest. Grids: | hand-placed grids `grids/{mae,pip,gideon}_hair.pxg`; jaggedness 1.37 / 1.19 / 1.08; lines .048 / .021 / .001; value range .60 / .44 / .25 |
 | 2 hands | r1 | Caitlyn 4.5 (better than 3b), Gideon 3.5 (worse: a striped pad) | 8 | cut the fingers INTO THE OUTLINE: tips of different lengths, the outline colour between every finger, a lit ridge each, a warm red shadow; Gideon from 3b's 3D grip |
 | 2 hands | r2 | Caitlyn 4.0, Gideon 4.0 | 6.0 (a swing: the same crop scored 8 in r1) | BLOCKING: Caitlyn's hand two steps under its forearm (a maroon smear); Gideon's tips 6 px short of the sleeve, a comb of stripes |
-| 2 hands | r3 METHOD CHANGE | sent, waiting (`judge/p2_drill_hands_r3`, `<id>_pxh`) | | hand-placed grids `grids/{mae,gideon}_hand.pxg`: Caitlyn on her forearm's own steps, Gideon ~25 px over the sleeve, tips curling |
+| 1 hair | r5 | sent, waiting (`judge/p2_drill_hair_r5`) | | S-curved curtains, wedges only at tucks, honey blonde, lighter pink; warm buzz over the skull top; varied tufts |
+| 2 hands | r4 | sent, waiting (`judge/p2_drill_hands_r4`) | | round finger tubes lit to the tip, fanned, a dented sleeve; Caitlyn's rose shadow, denim between the tips |
+| 2 hands | r3 METHOD CHANGE | Caitlyn 5.5 (+1.5), Gideon 4.5 (+0.5) | 6.5 (weak: fingers merge at 1x) | Gideon's fingers bars ending on one line, a mitten knuckle. Grids: | hand-placed grids `grids/{mae,gideon}_hand.pxg`: Caitlyn on her forearm's own steps, Gideon ~25 px over the sleeve, tips curling |
 | 3 cloth | not started | | | folds where the body bends and presses, seams, belt, apron; no flat facets; line density ~57 |
 | 4 figure | trial | `mae_d4`: fill .74 (SH all-natives median .78), face 48 px at the eyes (gate 40) | | the raised hand reads as a wave; the face kit needs a narrower 3/4 face |
 
