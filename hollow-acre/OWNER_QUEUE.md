@@ -239,3 +239,10 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   Every critic round also judges "does it belong in Sun Haven's style family?", as well as "does it beat today's?".
   The reference pictures stay in the scratchpad and the gitignored judge folders. They are studied and measured,
   never traced or copied, never committed and never in the game.
+- Sun Haven parity (owner, Dec 13): "how do we get all art in are game on par or nearly on par with sun haven", then
+  "do this make a heavilty planned plan and bluepirnt so we can do this". The plan is in
+  2d/tools/art2x/SH_PARITY_PLAN.md. The pass mark is now "6+ beside Sun Haven and beats today's", judged by a blind
+  critic with a hidden real Sun Haven piece as a control. Every category gets measured Sun Haven targets. Phase F comes
+  first: the measuring tools, master ramps, shared rules, kits and drills. Then P1 finishes, followed by P2, P3 and P4
+  in order.
+  Open questions: Caitlyn's eye colour, and the portrait fallback (only if ever needed).
