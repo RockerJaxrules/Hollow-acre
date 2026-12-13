@@ -79,13 +79,15 @@ const HOOKS=`(()=>{window.__hyb=[];window.__fl=null;const ME=/^(farmer|peer\\d+)
   ok('B1: ... drawn as today\'s real 1x player (never the hybrid), with today\'s 19x16 HUD face',r.off&&r.off.hybrid===0&&r.off.box===19,r.off);
   ok('B1: once the sheet loads, v2 and the v2 HUD face come back',r.back&&r.back.cur&&r.back.box===57,r.back);
   // ---- B1: the 21 items with no v2 art, drawn from their legacy styles' v2 sheets, then from their own as soon as the index lists them
-  r=JSON.parse(await A.ev(`(async()=>{const w=S.look.w,bd=pl2Body(w),d=pl2D();w.it.hair='undercut';w.it.beard='mutton';applyLook();
+  // the undercut and the mutton chops may have their own sheets by now: hide them for this check, so it always tests an item with no v2 art
+  r=JSON.parse(await A.ev(`(async()=>{const w=S.look.w,bd=pl2Body(w),d=pl2D(),hid={};for(const k of Object.keys(d.sheets))if(/^pl2_(hair_undercut|beard_mutton)_/.test(k)){hid[k]=d.sheets[k];delete d.sheets[k];}PL2.grp.clear();
+    w.it.hair='undercut';w.it.beard='mutton';applyLook();
     for(let i=0;i<200;i++){const B=PL2.built.get('farmer|move');if(B&&B.sig===wdSig(w)+bd)break;await __sleep(50);}await __sleep(200);
     const names=g=>pl2Group(w,g).hl.map(x=>x.n).filter(n=>/hair|beard/.test(n)),clips=Object.keys(d.clips).filter(c=>__pl2.ok(c));
     const out={move:names('move'),axe:names('axe'),clips:clips.length,of:Object.keys(d.clips).length,cur:__pl2.cur(),hud:__h2f.st().live,own:d.sheets['pl2_hair_undercut_'+bd]?'real':'none'};
-    // the hair artist installs the undercut's sheets: the index lists pl2_hair_undercut_*
+    // the hair artist installs the undercut's sheets: the index lists pl2_hair_undercut_* (copies of the short cut's here)
     const add=[];for(const g of Object.keys(d.groups)){const s='pl2_hair_short'+(g==='move'?'':'_'+g)+'_'+bd,n='pl2_hair_undercut'+(g==='move'?'':'_'+g)+'_'+bd;if(d.sheets[s]&&!d.sheets[n]){d.sheets[n]=Object.assign({},d.sheets[s],{layer:'hair_undercut'});add.push(n);}}
-    PL2.grp.clear();out.after={move:names('move'),axe:names('axe')};for(const n of add)delete d.sheets[n];PL2.grp.clear();
+    PL2.grp.clear();out.after={move:names('move'),axe:names('axe')};for(const n of add)delete d.sheets[n];Object.assign(d.sheets,hid);PL2.grp.clear();
     w.it.hair='short';delete w.it.beard;applyLook();return JSON.stringify(out);})()`));
   const bd=r.move&&r.move[0]&&r.move[0].slice(-1);
   ok('B1: the undercut and the mutton chops draw from v2 with the short cut\'s and the full beard\'s sheets, every clip of every group',r.own==='none'&&r.move.includes('pl2_hair_short_'+bd)&&r.move.includes('pl2_beard_full_'+bd)&&r.axe.includes('pl2_hair_short_axe_'+bd)&&r.clips===r.of&&r.cur&&r.hud,r);
