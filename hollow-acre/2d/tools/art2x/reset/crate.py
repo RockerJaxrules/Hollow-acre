@@ -44,7 +44,8 @@ PAL = {
     # light, hue 325 -> 217 -> 118; ours was near-black, L* 11-21, so it led the eye as dark slabs): edge iron deep
     # (violet), body a mix of iron deep and iron base (L* 39, hue 275), lit top edge iron light (warm, L* 59), the rivet a
     # mix of iron light and highlight
-    'i': R('metal', 'iron')[1], 'j': C.mix(R('metal', 'iron')[1], R('metal', 'iron')[3], 0.6), 'k': R('metal', 'iron')[4],
+    # round 15 (critic: in grey the irons sat within a step of the wood): the body a step lighter, iron base (L* 50)
+    'i': R('metal', 'iron')[1], 'j': R('metal', 'iron')[3], 'k': R('metal', 'iron')[4],
     'l': C.mix(R('metal', 'iron')[4], R('metal', 'iron')[5], 0.5),
     # the ground shadow (a separate layer, 60 %)
     's': '#322125',
@@ -73,13 +74,17 @@ PAL = {
 # and in a bite out of the bottom board's foot. Round 13: the lid's front lip a step up (autumn light) so the lid leads.
 # Round 14 (critic: scattered dark pixels as wear): the lid's three lone dark pixels gone; its grain one dash wandering
 # down into ONE knot on the back board, the lit back edge and the front board's top row in the lid's new light step.
+# Round 15 (critic: the brightest shape, the raised top-left plank, read as a loose board lying on top): the lid flush at
+# one level (its top edge y3 right across), the smashed break now a jagged hole INSIDE the lid's outline (a shaded strip
+# of the back board over it, a pale splinter hanging from that edge, the lit face of the far side), the lid one lit top
+# plane: its light step an L over both boards' top-left, the base across, the shade at the right end and the break.
 # Columns: 0 and 33 the outline; 1-4 the lit post; 5 and 28 the joints; 6-27 the boards; 29-32 the shaded post.
 BODY = (3, 1, """
-.ooooooooooooooooooooo.............
-oQQQQQQQPPPPPPPPPPPpao.............
-oQQQPPpppPPPPPPPPaPoo.......oooooo.
-oPPPPPPPPppdpPaoooooooooooooePPPpo.
-oPPPPPPPPPppPppaooooooooooooePPpbo.
+...................................
+...................................
+.ooooooooooooooooooooooooooooooooo.
+oQQQQQQQPPpppPPPPPppppppppPPPPPppo.
+oQQQPPPpdpPPPPPPaooQoooooooePPPpbo.
 oooooooooooooooooooooooooooooooooo.
 oQQQQQQQQQPPPPPPPPPPooooooooeQPPpo.
 .oPPPPPPpppPPPPPPppaooooooPePPPpdo.

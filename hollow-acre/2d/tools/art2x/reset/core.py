@@ -67,7 +67,9 @@ T = lambda f, n, i: ramp(f, n)[i]
 # cream linen. Round 8 (critic: the cream sleeves and the apron take the eye from the face): the blouse a step under her
 # face, warm linen (deep white's deep, shadow a mix of white's shadow and tan base, base a mix of tan light and
 # highlight, light tan's highlight)
-TOP_F = garment(T('cloth', 'white', 1), mix(T('cloth', 'white', 2), T('cloth', 'tan', 3), 0.5), mix(T('cloth', 'tan', 4), T('cloth', 'tan', 5), 0.5),
+# round 15 (her lock polish: cool the blouse's shadow toward blue-grey): the shadow a mix of glass base and white shadow
+# (L* 64, hue 244, was a warm grey-brown, hue 66)
+TOP_F = garment(T('cloth', 'white', 1), mix(T('glass', 'glass', 2), T('cloth', 'white', 2), 0.5), mix(T('cloth', 'tan', 4), T('cloth', 'tan', 5), 0.5),
                 T('cloth', 'tan', 5))
 # round 8 (critic: safe cream, tan and teal; Sun Haven pushes crimson, violet and gold against near-black): a violet
 # bodice laced in gold. Round 9 (critic: built from purple's deep steps it read NAVY at 1x; with the tan apron she stayed
@@ -91,8 +93,11 @@ BOOT_F = garment(T('cloth', 'plum', 1), T('cloth', 'black', 1), T('cloth', 'blac
 # round 14 (his shirt's base and light were 2 L* apart, flat; the deep a grey): the deep a cool violet (a mix of tan deep
 # and plum shadow, hue 352), the base tan base, the light a mix of tan light and highlight (L* 77, still a step under his
 # face's light), so the cloth spans 27 -> 77 and shifts violet -> straw
-TOP_M = garment(mix(T('cloth', 'tan', 1), T('cloth', 'plum', 2), 0.5), T('cloth', 'tan', 2), T('cloth', 'tan', 3),
-                mix(T('cloth', 'tan', 4), T('cloth', 'tan', 5), 0.25))
+# round 15 (critic: no hue shift in the cream cloth; cream shadows go cool blue-grey): the shadow a blue-grey (a mix of
+# stone.grey base and denim base, L* 53, hue 250), the deep a cool slate (a mix of white deep and navy shadow, L* 35, was a
+# near-black violet that dotted the sleeves)
+TOP_M = garment(mix(T('cloth', 'white', 1), T('cloth', 'navy', 2), 0.3), mix(T('stone', 'grey', 3), T('cloth', 'denim', 3), 0.25),
+                T('cloth', 'tan', 3), mix(T('cloth', 'tan', 4), T('cloth', 'tan', 5), 0.25))
 # round 9 (critic: the red vest read RUST at 1x; vest and jeans one value at the belt in grey): a true crimson (deep
 # hair.red deep, shadow a mix of hair.red deep and pink light, base a mix of hair.red shadow and pink base, light a mix
 # of pink base and cloth.red base), its base two value steps over the jeans
