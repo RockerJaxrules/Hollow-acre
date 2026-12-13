@@ -229,3 +229,13 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
 - Portrait timing (owner, Dec 13): asked whether the chat portraits start now or after the player is done: "now". P2 runs
   alongside the last hair items. It starts with a sample (Caitlyn, Everett and one townsman, four faces each, with the
   talk box at phone and desktop size). The owner sees it before the other 30 are drawn.
+- Sun Haven for everything (owner, Dec 13, on seeing the portrait plan): "your not using sun haven for a reference enough
+  look at the sun haven chat sprites they need to look more like those ones" and "your meant to be doing this for
+  everything ... using sun haven for reference for evrything". From now on every piece of the rebuild is drawn beside
+  real Sun Haven pictures of the same kind:
+  - chat portraits beside its "Bust" portraits;
+  - the player, hair, clothes and townsfolk beside its world sprites;
+  - tiles, nature and buildings beside its world art.
+  Every critic round also judges "does it belong in Sun Haven's style family?", as well as "does it beat today's?".
+  The reference pictures stay in the scratchpad and the gitignored judge folders. They are studied and measured,
+  never traced or copied, never committed and never in the game.
