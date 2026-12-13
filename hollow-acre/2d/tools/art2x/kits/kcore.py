@@ -263,6 +263,31 @@ def heavy_foot(img, colour=R.OUTLINE, sides=('bottom', 'right')):
     return out
 
 
+def contact_shadow(img, colour=(0x32, 0x21, 0x25), alpha=0.6, dx=3, dy=2, width=0.95, squash=0.28):
+    """the contact shadow as a ground layer (LESSONS props r3: #322125 at 60 %, offset down and right, never a centred
+    blur): a flat ellipse under the foot, pushed down-right, drawn BEHIND the sprite; the canvas grows to hold it. Measure
+    the sprite WITHOUT it (shmeasure would count a 60 % layer as part of the sprite)."""
+    m = img[..., 3] > 0
+    ys, xs = np.nonzero(m)
+    y1 = ys.max()
+    foot = xs[ys >= y1 - 3]
+    cx = (foot.min() + foot.max()) / 2 + dx
+    rx = width * (xs.max() - xs.min() + 1) / 2
+    ry = max(2.0, rx * squash)
+    pad = int(np.ceil(ry)) + dy + 2
+    H, W = img.shape[:2]
+    out = np.zeros((H + pad, W + dx + 2, 4), np.uint8)
+    yy, xx = np.mgrid[0:out.shape[0], 0:out.shape[1]]
+    e = ((xx + 0.5 - cx) / rx) ** 2 + ((yy + 0.5 - (y1 + dy)) / ry) ** 2 <= 1
+    out[e, :3] = colour
+    out[e, 3] = int(round(alpha * 255))
+    a = img[..., 3:4].astype(float) / 255
+    sub = out[:H, :W]
+    sub[..., :3] = (img[..., :3] * a + sub[..., :3] * (1 - a)).astype(np.uint8)
+    sub[..., 3] = np.maximum(sub[..., 3], img[..., 3])
+    return out
+
+
 def from_rgba(piece, img):
     """write an RGBA result back into the piece's steps (each pixel matched to its material's nearest ramp step), so polish
     edits keep working in steps after the rules have run"""

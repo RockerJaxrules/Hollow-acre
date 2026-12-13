@@ -62,7 +62,7 @@ def concept(s=3):
     b = np.where(Y < LID_Y[0] + 3, 0.34, b)                            # the far edge, a step down
     con.paint(top, LID, P_LID, b, z=1)
     # the lid's lip: the boards' sawn ends, facing us (1 px overhang each side)
-    lip = (Y >= LIP_Y[0]) & (Y < LIP_Y[1]) & (X >= LID_X[0] - 1) & (X < LID_X[1] + 1)
+    lip = (Y >= LIP_Y[0]) & (Y < LIP_Y[1]) & (X >= LID_X[0]) & (X < LID_X[1])     # lock: a lid at most 1 px wider than the body
     con.paint(lip, LIP, P_LIP, 0.70 - 0.10 * (X - LID_X[0]) / 56, z=3)
     # the front: lit from the left, the lip's cast shadow along its top, darker toward the foot
     front = (Y >= yt) & (Y < yb) & (X >= xl) & (X < xr)
@@ -102,7 +102,7 @@ def concept(s=3):
         Lx, Ly = BRK_ARMS[k]
         ax = (sx * (X - cx) >= 0) & (sx * (X - cx) < Lx) & (sy * (Y - cy) >= 0) & (sy * (Y - cy) < 4)
         ay = (sx * (X - cx) >= 0) & (sx * (X - cx) < 4) & (sy * (Y - cy) >= 0) & (sy * (Y - cy) < Ly)
-        slab(front & (ax | ay), P_BRK + k, IRON, 0.05 + 0 * X, bev=1.2, z=3)    # cast iron: near-black, darker than the frame
+        slab(front & (ax | ay), P_BRK + k, IRON, 0.62 + 0 * X, bev=1.2, z=3)    # lock: lit iron mid-tone, a dark edge
     return con
 
 
@@ -132,13 +132,13 @@ def reduce_stage(con):
     for mid, rmp in ramps_for().items():
         pc.add(mid, rmp)
     K.reduce(con, pc, step_range={LID: (K.SHADOW, K.BASE), LIP: (K.SHADOW, K.LIGHT), BOARD: (K.SHADOW, K.BASE),
-                                   FRAME: (K.DEEP, K.LIGHT), BRACE: (K.DEEP, K.LIGHT), IRON: (K.DEEP, K.DEEP)})
+                                   FRAME: (K.DEEP, K.LIGHT), BRACE: (K.DEEP, K.LIGHT), IRON: (K.BASE, K.LIGHT)})
     return pc
 
 
 def rivet(pc, y, x):
-    """a rivet on cast iron: a 2x2 dome, dim (base and shadow over the near-black plate), its lower right in the outline"""
-    for (a, c), st in zip(((y, x), (y, x + 1), (y + 1, x), (y + 1, x + 1)), (K.BASE, K.SHADOW, K.SHADOW, K.OUTLINE)):
+    """a rivet on the iron plate: a 2x2 dome, its top-left lit, its lower right in the deep step"""
+    for (a, c), st in zip(((y, x), (y, x + 1), (y + 1, x), (y + 1, x + 1)), (K.LIGHT, K.SHADOW, K.SHADOW, K.DEEP)):
         pc.set(a, c, st, mat=IRON)
 
 
@@ -152,7 +152,7 @@ def kit_stage(pc, seed=7):
     yt, yb = FR_Y
     # front boards: lit volumes at 2 px weight (warm lip, base, red-violet underside, outline seam), long streaks, a knot
     boards = pc.part == P_BOARDS
-    WD.planks(pc, boards, BOARD, 'h', BOARDS, part0=P_BOARDS, seed=seed, knots=[(0, 0.28)], streaks=(1, 2))
+    WD.planks(pc, boards, BOARD, 'h', BOARDS, part0=P_BOARDS, seed=seed, streaks=(1, 2))     # lock: the knot competed with the hole
     pc.part[boards] = P_BOARDS                                     # one part: the boards meet in seams, not inner lines
     # the frame's cast shadow on the recessed boards: under the top rail and right of the left stile only (top-left light)
     cast = boards & (((yy >= yt + RAIL_T) & (yy < yt + RAIL_T + 1)) | ((xx >= xl + STILE) & (xx < xl + STILE + 2)))
@@ -182,7 +182,7 @@ def kit_stage(pc, seed=7):
     nails = [(mid - 3, xl + 2), (mid + 4, xr - 5), (yb - RAIL_B - 5, xl + STILE + 2), (yt + RAIL_T + 2, xr - STILE - 4)]
     for y, x in nails:
         WD.nail(pc, y, x, IRON)
-    RIV = {0: ((5, 1), (1, 5)), 1: ((4, 1), (9, 1)), 2: ((4, 1), (1, 7)), 3: ((4, 1),)}
+    RIV = {0: ((5, 1),), 1: ((8, 1),), 2: ((1, 6), (4, 2)), 3: ((3, 1),)}     # lock: some dropped, some offset
     for k, (cx, cy, sx, sy) in enumerate(BRACKETS):
         for ox, oy in RIV[k]:
             px = cx + sx * ox - (1 if sx < 0 else 0)
@@ -195,7 +195,7 @@ def kit_stage(pc, seed=7):
     # its lower half caved in (tried first: a sprung lid plank, which read as a slot in the lid at 1x)
     bmid = boards & (yy >= yt + RAIL_T + BOARDS[0]) & (yy < yt + RAIL_T + BOARDS[0] + BOARDS[1])
     ys = np.nonzero(bmid.any(1))[0]
-    WD.split(pc, bmid, BOARD, xr - STILE - 1, xr - STILE - 15, int(ys.min() + 3), seed=seed + 9, open_px=4)
+    WD.split(pc, bmid, BOARD, xr - STILE - 1, xr - STILE - 17, int(ys.min() + 3), seed=seed + 9, open_px=4)
     return pc
 
 
@@ -210,7 +210,7 @@ def polish(img, pc):
     - each cast-iron bracket catches the light in ONE 2 px glint at its top-left corner (round 1: light grey brackets were
       the brightest thing on the front);
     - round 3: the lid's lip no longer gets a lit top row (r2: the yellow trim line competed with the brace);
-    - a soft contact shadow under the foot (rules.drop_shadow; r2 'no contact shadow');
+    - the contact shadow (r2) is a ground layer added by with_shadow(): #322125 at 60 %, offset down-right (lock polish);
     - tried and dropped: a second outline pixel on the shadow sides (kcore.heavy_foot) grounds the crate beside Sun Haven's
       2 px lines at game scale, but pushes the inner-line density over Sun Haven's band (159 against 143);
     - stray 1-2 px runs left by the kit stamps meeting the lines are melted again (the rules' melt, glints kept)."""
@@ -227,8 +227,7 @@ def polish(img, pc):
                 if pc.mat[y0, x0 + dx] == IRON:
                     out[y0, x0 + dx, :3] = iron[5]
                     pc.glint[y0, x0 + dx] = True
-    out = K.R.melt_clusters(out, 3, mat=pc.mat, protect=pc.glint)
-    return K.R.drop_shadow(out)                                # the contact shadow (r2), soft and semi-transparent
+    return K.R.melt_clusters(out, 3, mat=pc.mat, protect=pc.glint)
 
 
 def build(seed=7):
@@ -238,9 +237,13 @@ def build(seed=7):
     kit_stage(pc, seed)
     mid_shadow = tuple(WD.plank_ramp('mid')[K.SHADOW])
     img = K.finish(pc, z=Z, lit_step={LID: mid_shadow, LIP: mid_shadow, BOARD: K.SHADOW, FRAME: K.SHADOW, BRACE: K.SHADOW},
-                   lit_inner={P_STILE_R, P_RAIL_B, P_BRACE, P_LIP}, no_inner={P_BRK + i for i in range(4)})
+                   lit_inner={P_STILE_R, P_RAIL_B, P_BRACE, P_LIP} | {P_BRK + i for i in range(4)})
     img = polish(img, pc)
     return con, reduced, img, pc
+
+
+def with_shadow(img):
+    return K.contact_shadow(img)
 
 
 if __name__ == '__main__':
@@ -252,6 +255,7 @@ if __name__ == '__main__':
     K.save(concept_preview(con, ramps_for()), os.path.join(a.out, 'crate_concept.png'))
     K.save(reduced, os.path.join(a.out, 'crate_reduced.png'))
     K.save(img, os.path.join(a.out, 'crate.png'))
+    K.save(with_shadow(img), os.path.join(a.out, 'crate_shadow.png'))
     K.save(K.row([K.on_bg(reduced, scale=4), K.on_bg(img, scale=4), K.on_bg(img), K.on_bg(K.grey(img))]),
            os.path.join(a.out, 'crate_look.png'))
     print('wrote', a.out)

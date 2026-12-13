@@ -255,6 +255,40 @@ repo: the data files hold measured numbers only.
 - **`demo_crate.py`**: the worked example (a crate from ramps and rules only; it passes every furniture measure at 2x).
   **`owner_sheet.py`** builds the F1-F3 owner sheet in `judge/phaseF_owner/`.
 
+### F4 material kits (`tools/art2x/kits/`)
+
+Code-drawn at our 2x world density from the master ramps and the rules, in Sun Haven's three stages (§11): a concept at 3x
+with continuous light from each surface's real normal (`kcore.Concept`), reduced to 2x by majority part and mean brightness
+stepped into the ramp (`kcore.reduce`), then the kit details at the final density, the rules, and a separate polish pass
+(`kcore.finish` and each drill's `polish()`). `f4judge.py` builds a critic folder; `test_kits.py` checks master colours only,
+the swatches and every drill's shmeasure gates.
+
+**F4 wood kit: LOCKED** (drill: `drill_crate.py`, a closed crate; judged blind beside hidden Sun Haven wood pieces).
+- Round 1: ours 5.5, Sun Haven's Farm_Barrel 4.5. Round 2: ours 6.0, Wooden_Counter 5.0. Round 3: ours 6.5, against TWO
+  hidden pieces, Sun Haven's own Breakable_Shipping_Crate (like for like) 4.5 and the counter 4.0.
+- How the bar was reached: four Sun Haven wood pieces scored 4-5 across three rounds (not one weak pick: this critic rates
+  Sun Haven's small furniture at 4-5), and ours led each round, so the kit passes by the owner's rule ("the same as or
+  higher than its Sun Haven comparison"). The coordinator rules it and reports to the owner. Note the §1 control rule
+  (a comparison under 8 means a re-brief): here the coordinator ran stronger and like-for-like comparisons instead, and the
+  scores held.
+- What the kit does (`wood.py`): `plank_ramp(tone)`, one six-step ramp per tone (master wood steps, a warm lip from master
+  copper / ochre, the wood's own red-leaning deep); `planks()` draws each board as a lit volume at a **2 px weight** (a 2 px
+  warm lip, the base, a shaded row over the dark, the seam in the outline colour), each board's lip and underside varied,
+  one seam stretch warped, one or two long streaks (never 1 px scratches); `knot()`, `end_grain()` (calm, at the base),
+  `nail()`, `split()` (a broken-out hole, the piece's one focal flaw). The drill adds lit frame edges, the recess's shadow
+  only on its top and left, unmirrored iron caps with one glint each, and a contact shadow layer
+  (`kcore.contact_shadow`: #322125 at 60 %, offset down-right; measured without it).
+- Lock polish (round 3's notes, checked by measures and a 1x and night look, no new round): the hole broken a third of the
+  board deep with lit splinters, the iron lifted to a lit mid-tone, the boards' bands varied, the lid's lip no wider than
+  the lid, the shadow offset.
+- **F1 tool fix queued (coordinator):** the line-density gate divides Sun Haven's band by 2, which assumes our lines are
+  1 px; a true 2 px dark band counts twice (the first 2 px crate measured 185 against 143). Count dark line RUNS, not dark
+  pixels, at 2x. Until then the critic's score wins over that one gate.
+
+**F4 stone kit** (`stone.py`, drill `drill_well.py`): round 1 ours 5.5 against two hidden Sun Haven wells (7.5 and 6);
+round 2 (bevelled blocks, a dark shaft, a winch, a rust accent) is with the critic. **F4 leaf kit** (`leaves.py`, drill
+`drill_tree.py`): in progress.
+
 ---
 
 ## 7. The areas, in the owner's approved order

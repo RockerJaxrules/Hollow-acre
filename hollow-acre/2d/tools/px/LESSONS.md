@@ -181,6 +181,9 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - **[RULING, the coordinator after b5 r1, the critic's general gap]** Hair needs volume off the skull (2-4 px, the hair makes the silhouette), a violet-to-cream range (a violet-dark deep step up to a near-white cream highlight; ours ran dark brown to tan, one grey in greyscale), pointed locks with a shine crescent each and shadow wedges where they tuck under (not sheets with blunt hems and even strokes), and an outline in a dark of its own colour (value 0.08-0.14, browns near #2e1a01), not near-black #130a08.
 - [P1f hair ramp, re-keying without a re-render] To change a recolourable slot's ramp under sheets already installed, keep the OLD ramp's colours as one more key set mapped step for step (keys2/wdKeys2: today's, the old v2, the new v2), and check three things: no colour sits at two steps in a slot, no key is another slot's colour, and the old set is present at its steps for every slot of that kind (the brow is hair too). Every check that finds hair by colour must read both sets (hair2v.dyed); a judge sheet's "today" row must show the old colours, or (b) compares the new art with the new ramp twice.
 - [P1f hair ramp, one function in two languages] A ramp the game (JS) and the art tools (Python) both compute must be the same operations in the same order: Python's % and JS's % differ on negatives, (x + 360) % 360 rounds where a plain x + 360 for x < 0 does not, round() is banker's in Python (use int(x + .5) and Math.floor(x + .5)), and x ** (1/3) is not cbrt. Test every swatch on both sides, not a few.
+- **[RULING, the coordinator after hair drill 1: the KIT RULE]** Light each hair mass ONCE: one broken shine band across the locks at the crown's upper left, most of the hair in a saturated base and shadow, crescents only on the locks that band crosses (this replaces "a crescent on every lock", which read as stripes, a snail shell).
+- [P1f hair drill 1 critic, locs] Locs read as locs only when the ropes start AT the parting and run over the crown as separate tubes with dark gaps; a smooth parted cap with ropes from the ears down reads as crimped hair. A lit rounded cap on every rope's top makes the crown's edge a crest; twist highlights in step across neighbouring ropes make a ribbed sheet: offset them rope to rope.
+- [P1f hair drill 1, a check] A lock's step chosen by thresholding the head's light averaged over the lock flips the whole lit band between the pasted sprite and the per-frame drawing when the head's fractional offset moves the average across the line (hair-fit 25 px): decide light per pixel or by fixed geometry, never per lock by a threshold.
 - [P1f hair ramp, black hair] On a near-black the calibrated steps cannot part above an L* 11 outline: lift the base (L* 20 + a quarter of its own; Sun Haven's black hair has its base near 27, its darkest fill at the outline's value in another hue) and soften the shine, or the black reads as grey hair under a cream crescent.
 - [P1f hair b5 r1 critic, locs] Even vertical strokes under a blunt fringe read as straight hair with bangs, not locs (3.5, fails the cold read): locs are 6-8 separate ropes from a parting, each 3-4 px wide at 1x and lit as a tube, with rounded tips and gaps at the hem.
 - [P1f hair b5 r1 critic, long lengths in a bent pose] A length drawn as one sprite tilts with the head's pitch, so in the bent hits side on the whole back length swings out like a plank: in the bent clips hang it straight down from the nape onto the back (a per-clip shape), split into about 3 tapering locks.
@@ -3196,3 +3199,40 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [T0 r4] Never seed art from Python's hash() of strings: it is salted per run, so every render had dressed the passengers' heads anew (the day pictures changed between rounds with no change asked, and the one-in-five white-hair count passed or failed by chance). Seed from zlib.crc32 of the repr.
 - [T0 r4] A new layout can make a new repeat: berths along the car turned the night compartments into a grid of round faces in boxes (portholes in greyscale). Vary each berth: a sleeper turned to the wall (only the back of the head), the head at the other end, a berth made but empty.
 - [T0 r4, critic] Production polish noted for later (not this round): measure hair lightness, not the dye name, for the one-in-five rule (flax reads white at 1x); no 3-4 heads stacked in one compartment; seat backs never paler than the seats; no striped curtain strip along the sleeper's bottom at night; vary the Third car's blinds; the arches still nine pale rings and the fallen stone a black notch; the headlamp beam warm, not grey-green; the firebox one soft glow, not a hard double oval; the bridge stone quieter than the train; carriage windows warm at night, not grey.
+
+## Material kits at 2x (F4: wood, stone, leaves; tools/art2x/kits; wood LOCKED at round 3, 6.5 against Sun Haven's 4.5)
+- [F4 wood r1, 5.5] Planks drawn as flat fields scratched with 1 px grain read as ruled by code. A board is a chunky lit
+  volume: a warm lit lip, the base, a dark underside at the seam, with one or two long streaks at most.
+- [F4 wood r1] Shading that only gets darker (chestnut seams) reads dull: the darkest step leans red-violet. But keep it
+  inside the material's own ramp: a separate plum (hue 320 on wood at 58) ran as violet stripes (r2), and an oxblood still
+  measured as its own hue family; the master wood deep (hue 32-47) leans red-violet enough.
+- [F4 wood r1] Light grey hardware is the brightest thing on a wooden front and four mirrored brackets read as dots.
+  Near-black cast iron vanished on the outline instead (lock polish): iron sits at a lit MID-tone with a dark edge and one
+  glint, in four different shapes, with rivets dropped and offset.
+- [F4 wood r1] A recessed panel's shadow goes on its top and left inner edges only (the frame shading it from the top-left
+  light); the frame's edges facing the light carry no dark contour (kcore lit_inner).
+- [F4 wood r2, KIT RULE] At our 2x density one Sun Haven pixel is two of ours: lips, undersides and seams drawn 1 px are
+  hairlines beside Sun Haven and boards merge into one panel at game scale. Draw them 2 px heavy (wood.planks).
+- [F4 wood r2] A frame or brace is a step DARKER than the boards it holds, with no lit edge; a lit top edge makes it read
+  lighter. A lid's sawn front edge stays at the base: a light saturated end-grain band became a yellow trim line.
+- [F4 wood r2] A bare box has nothing to look at: give a run-down piece ONE focal flaw. A thin crack reads as a scribble and
+  a sprung lid plank read as a slot; a hole broken a third of the board deep, its inside dark, its lower lip lit, reads.
+  Three even splinters along the lip read as TEETH: two, uneven, one pale and one shaded.
+- [F4 wood r3] Boards that repeat the same lip, base, dark row and seam at the same heights read banded: vary each board's
+  lip and underside a px, and warp one stretch of each seam a row.
+- [F4 wood r3] A lid is at most 1 px wider than the body, or it reads as an overhanging tabletop.
+- [F4 wood r3] The contact shadow is a ground layer: #322125 at 60 %, offset down and right (kcore.contact_shadow), never a
+  centred blur; measure the sprite without it (shmeasure counts a 60 % layer as sprite).
+- [F4 tools] shmeasure's line-density band (Sun Haven's / 2) assumes 1 px lines; a true 2 px dark band breaks it. Keep the
+  weight and make only the seam row a drawn line (a shaded row, then the dark, then the seam), and the critic outranks that
+  one gate (coordinator); the F1 fix is to count dark line runs, not pixels.
+- [F4 stone r1, 5.5 against 7.5] Blocks of one flat colour between near-black mortar read as a printed grid. Bevel every
+  block: a 2 px lit top, a lit left edge on the lit half, the deep step along the bottom and right, mortar one step lighter
+  than the outline; keep a face's middle quiet and gather chips, cracks and odd tones at its edges.
+- [F4 stone r1] A well's water 15 px under the rim, mid-teal, reads as a full basin: the shaft falls to near-black and the
+  water sits low and dark with glints of different lengths a row apart (two equal dashes side by side read as EYES).
+- [F4 stone r1] An even moss band with regular bumps reads as piped icing: two or three patches creeping up the joints, a
+  step less saturated (olive). A crank on its own reads as a hook: a winch needs its drum, the rope wound on it.
+- [F4 stone r1] One accent colour gives a muted piece a focal point (rusty iron with its own highlight on a grey well).
+- [F4 critic calibration] Across three wood rounds four Sun Haven small-furniture pieces scored 4-5 with this critic; a
+  well scored 7.5. The bar moves with the comparison: judge against like-for-like pieces, and two of them when a score is low.

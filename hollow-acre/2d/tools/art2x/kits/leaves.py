@@ -36,12 +36,15 @@ def leaf_ramp(season):
     return K.capped(r, K.LIGHT, 0.70 if season == 'autumn' else 0.75)
 
 
-def crown_concept(con, clumps, mat, part, seed=0, vol_w=0.6, amb=0.16, z0=0.0):
+def crown_concept(con, clumps, mat, part, seed=0, vol_w=0.6, amb=0.16, z0=0.0, only=None, zmap=None):
     """clumps: [(cx, cy, r, depth)] in final px (depth: bigger = nearer the viewer). Each clump is a sphere whose rim is
     scalloped into leaf bunches (about one bunch per 5 px of rim); the crown's brightness is the whole silhouette's dome
     (rules.dome_light: one volume, top-left light) blended with each clump's own sphere normal (vol_w: the share of the
     crown volume), so clumps read round but the crown reads as one lit mass. Back clumps sit lower in z and darker; the
-    crown's lower third darkens toward its underside. Returns the crown mask (concept resolution)."""
+    crown's lower third darkens toward its underside. only: indices of the clumps to paint now (the crown's light and
+    shape are still worked out from all of them, so a crown painted in two passes around a trunk stays one volume);
+    zmap(depth) -> z gives each painted clump's depth in the concept's z-buffer (default z0 + its height).
+    Returns the crown mask (concept resolution)."""
     r_ = K.rng(seed)
     X, Y = con.X, con.Y
     H, W = X.shape
@@ -50,7 +53,8 @@ def crown_concept(con, clumps, mat, part, seed=0, vol_w=0.6, amb=0.16, z0=0.0):
     ny = np.zeros((H, W))
     nz = np.zeros((H, W))
     dep = np.zeros((H, W))
-    for cx, cy, rad, d in clumps:
+    which = np.full((H, W), -1)
+    for ci, (cx, cy, rad, d) in enumerate(clumps):
         dx, dy = X - cx, Y - cy
         th = np.arctan2(dy, dx)
         k = max(5, int(2 * np.pi * rad / 5.5))
@@ -65,6 +69,7 @@ def crown_concept(con, clumps, mat, part, seed=0, vol_w=0.6, amb=0.16, z0=0.0):
         nx[win], ny[win] = (dx / rr)[win], (dy / rr)[win]
         nz[win] = np.sqrt(np.clip(1 - nx[win] ** 2 - ny[win] ** 2, 0.02, 1))
         dep[win] = d
+        which[win] = ci
     crown = hgt > -1e8
     vol = K.R.dome_light(crown)
     own = K.lambert(nx, ny, nz, amb=0.0)
@@ -75,7 +80,9 @@ def crown_concept(con, clumps, mat, part, seed=0, vol_w=0.6, amb=0.16, z0=0.0):
     y0, y1 = np.nanmin(ys), np.nanmax(ys)
     b = b - 0.22 * np.clip((Y - (y0 + 0.62 * (y1 - y0))) / (0.38 * (y1 - y0)), 0, 1)   # the underside
     b = amb + (1 - amb) * np.clip(b, 0, 1)
-    con.paint(crown, mat, part, b, z=z0 + hgt)
+    sel = crown if only is None else crown & np.isin(which, list(only))
+    z = z0 + hgt if zmap is None else zmap(dep)
+    con.paint(sel, mat, part, b, z=z)
     return crown
 
 
@@ -122,9 +129,13 @@ def border_leaves(pc, mask, seed=0, spacing=5, steps=((K.SHADOW, K.BASE), (K.BAS
                 taken[y, x] = True
 
 
+TIP = [(1, 0), (1, 1), (1, -1), (2, 0)]                # a small leaf bunch standing out: 3 px across, 2 deep
+
+
 def leaf_tips(pc, mask, mat, seed=0, n=10, spacing=9, part=None, step=None):
-    """a few leaf tips standing proud of the silhouette (2-3 px points, pointing outward), at uneven spacing, in the step of
-    the crown pixel they grow from (or `step`); the outline then wraps them"""
+    """a few leaf bunches standing proud of the silhouette (a 3 px wide, 2 px deep rounded bump pointing outward; thin
+    1 px points read as thorns), at uneven spacing, fewer along the shaded underside, in the step of the crown pixel they
+    grow from (or `step`); the outline then wraps them"""
     r = K.rng(seed)
     edge = K.ring(mask)
     ys, xs = np.nonzero(edge)
@@ -137,21 +148,20 @@ def leaf_tips(pc, mask, mat, seed=0, n=10, spacing=9, part=None, step=None):
         y, x = int(ys[k]), int(xs[k])
         if any(abs(y - a) + abs(x - b) < spacing for a, b in placed):
             continue
-        if y > my + 0.55 * (cy.max() - my) and r.random() < 0.7:     # fewer along the shaded underside
+        if y > my + 0.55 * (cy.max() - my) and r.random() < 0.7:
             continue
         vy, vx = y - my, x - mx
-        L = max(1e-6, np.hypot(vy, vx))
-        uy, ux = vy / L, vx / L
+        horiz = abs(vx) > abs(vy)
+        sy, sx = (0, int(np.sign(vx))) if horiz else (int(np.sign(vy)), 0)
         s = pc.step[y, x] if step is None else step
-        for t, w in ((1, 1), (2, 1), (3, 0)):
-            yy, xx = int(round(y + uy * t)), int(round(x + ux * t))
-            for j in range(-w, w + 1):
-                py, px = (yy + j, xx) if abs(ux) > abs(uy) else (yy, xx + j)
-                if 0 <= py < pc.h and 0 <= px < pc.w and pc.mat[py, px] < 0:
-                    pc.mat[py, px] = mat
-                    pc.step[py, px] = s
-                    if part is not None:
-                        pc.part[py, px] = part
+        for t, w in TIP:
+            py = y + sy * t + (w if horiz else 0)
+            px = x + sx * t + (0 if horiz else w)
+            if 0 <= py < pc.h and 0 <= px < pc.w and pc.mat[py, px] < 0:
+                pc.mat[py, px] = mat
+                pc.step[py, px] = s
+                if part is not None:
+                    pc.part[py, px] = part
         placed.append((y, x))
     return placed
 

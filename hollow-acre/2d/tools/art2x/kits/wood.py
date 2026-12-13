@@ -7,7 +7,7 @@ mid and dark wood, at our 2x world density, from the master palette (ramps.json)
                                                             red-violet underside, the seam in the outline colour
     grain(pc, board, mat, seed, ...)                        streaks along the board: one or two long ones, never scratches
     knot(pc, y, x, mat)                                     a knot: a 4x3 dark oval with a lit lower lip
-    split(pc, board, mat, x_open, x_end, y)                 a split board (the one focal flaw): a jagged open crack
+    split(pc, board, mat, x_open, x_end, y)                 a board broken open (the one focal flaw): a jagged hole
     end_grain(pc, mask, mat, ...)                           a sawn end: light face, growth-ring arcs, a shaded lower edge
     nail(pc, y, x, mat_iron)                                a 2x2 nail head with a glint and its cast shadow
     swatch(tone)                                            the kit's preview board
@@ -33,11 +33,13 @@ import kcore as K  # noqa: E402
 TONES = ('light', 'mid', 'dark')
 # the kit's plank ramps, every colour a master-ramp step: (family, name, step) for deep, shadow, base, light, highlight
 # round 2 (6.0): a separate plum (hue 320 against the wood's 58) ran as violet stripes; the wood's OWN darkest step leans
-# red-violet instead: oxblood / autumn-leaf darks, hue 10-29, one six-step ramp per tone
+# red-violet instead, one six-step ramp per tone
+# round 3 lock polish: the oxblood still measured as its own hue family, so the darkest step is the master wood ramp's own
+# deep (hue 32-47 against the base's 58-69: it leans red-violet within the wood family)
 PLANK = {
-    'light': (('leaves', 'autumn', 1), ('wood', 'mid', 3), ('wood', 'mid', 4), ('cloth', 'ochre', 3), ('wood', 'mid', 5)),
-    'mid': (('cloth', 'oxblood', 2), ('wood', 'mid', 2), ('wood', 'mid', 3), ('metal', 'copper', 4), ('wood', 'mid', 5)),
-    'dark': (('cloth', 'oxblood', 1), ('wood', 'dark', 2), ('wood', 'dark', 3), ('wood', 'dark', 4), ('wood', 'dark', 5)),
+    'light': (('wood', 'light', 1), ('wood', 'mid', 3), ('wood', 'mid', 4), ('cloth', 'ochre', 3), ('wood', 'mid', 5)),
+    'mid': (('wood', 'mid', 1), ('wood', 'mid', 2), ('wood', 'mid', 3), ('metal', 'copper', 4), ('wood', 'mid', 5)),
+    'dark': (('wood', 'dark', 1), ('wood', 'dark', 2), ('wood', 'dark', 3), ('wood', 'dark', 4), ('wood', 'dark', 5)),
 }
 
 
@@ -66,13 +68,15 @@ def board_masks(mask, axis, sizes):
 
 
 def planks(pc, mask, mat, axis='h', sizes=(10, 7, 9), part0=100, tone_jitter=(0,), seed=0, knots=(), streaks=(1, 2),
-           lip=None, under=None, seam=K.OUTLINE, light_streak=0.4, lit=True, gap=True):
+           lip=None, under=None, seam=K.OUTLINE, light_streak=0.4, lit=True, gap=True, vary=True, warp=True):
     """lay boards over a region whose body step is already in pc.step (from the concept). Each board is a lit volume drawn
     at a 2 px weight (KIT RULE for our 2x density: one Sun Haven pixel is two of ours, so 1 px lips and undersides read as
     hairlines beside Sun Haven): a `lip` (default 2 px on boards 7+ px, else 1) one step up, the body, an `under` (default
     2 px, else 1: a row a step down over a row of the ramp's red-violet dark), and the seam (`seam`, the outline colour) at its bottom (or right) edge;
     then one or two long streaks (`streaks`, a light one with chance light_streak) and the knots [(board index, fraction
-    along)]. tone_jitter steps whole boards darker or lighter (one darker plank in a run). Returns the boards."""
+    along)]. tone_jitter steps whole boards darker or lighter (one darker plank in a run). vary: each board's lip and
+    underside a px wider or narrower (round 3: boards that repeat the same bands at the same heights read as ruled); warp:
+    one stretch of each seam, 8-16 px, a row higher (a board is never quite straight). Returns the boards."""
     boards = board_masks(mask, axis, sizes)
     r = K.rng(seed)
     ax = 0 if axis == 'h' else 1
@@ -87,6 +91,16 @@ def planks(pc, mask, mat, axis='h', sizes=(10, 7, 9), part0=100, tone_jitter=(0,
         c = (np.indices(b.shape)[ax] - (ys.min() if axis == 'h' else xs.min()))
         nl = lip if lip is not None else (2 if n >= 7 else 1)
         nu = under if under is not None else (2 if n >= 7 else 1)
+        if vary and n >= 8:
+            nl = int(np.clip(nl + r.choice((-1, 0, 0, 1)), 1, 3))
+            nu = int(np.clip(nu + r.choice((-1, 0, 0)), 1, 2))
+        if warp and gap and n >= 6:
+            lo_, hi_ = (xs.min(), xs.max()) if axis == 'h' else (ys.min(), ys.max())
+            if hi_ - lo_ > 24:
+                a0 = int(r.integers(lo_ + 4, hi_ - 20))
+                L = int(r.integers(8, 17))
+                along = np.indices(b.shape)[1 - ax]
+                c = np.where((along >= a0) & (along < a0 + L), c + 1, c)
         if lit:
             m = b & (c < nl)
             pc.step[m] = np.clip(pc.step[m] + 1, K.BASE, K.LIGHT)
@@ -186,44 +200,53 @@ def knot(pc, y, x, mat, axis='h'):
             pc.step[yy, xx] = K.OUTLINE if ch == 'd' else min(K.LIGHT, base + 1)
 
 
-def split(pc, board, mat, x_open, x_end, y, seed=0, open_px=3, cave=True):
-    """a split board, the run-down piece's one focal flaw: a jagged crack along the grain, open `open_px` px at x_open (an
-    end of the board) narrowing to a hairline at x_end, zig-zagging a row every 3-4 px; inside it the outline's dark (the
-    inside of the crate), its lower lip lit (the broken edge facing up into the light) with two splinter points standing
-    into the gap, its upper lip a step down; with cave=True the half under the split is pushed in a step darker"""
+def split(pc, board, mat, x_open, x_end, y, seed=0, open_px=4, cave=True):
+    """a board broken open, the run-down piece's one focal flaw (lock polish: a thin crack read as a scribble): from x_open
+    (an end of the board, at the frame) to x_end a piece of the board is broken away, `open_px` px tall, its far end jagged
+    (a stepped break, not a straight cut); the inside shows in the outline's dark with the deep step along its upper edge
+    (the board above's shadow); pale splinters stand along the broken lower lip and at the jagged end; with cave=True the
+    board under the hole is pushed in a step darker"""
     r = K.rng(seed)
-    step_x = 1 if x_end > x_open else -1
+    sx = 1 if x_end > x_open else -1
     L = abs(x_end - x_open)
-    yc, run = float(y), int(r.integers(3, 5))
-    top_rows = {}
+    hole = np.zeros_like(board)
     for i in range(L + 1):
-        x = x_open + i * step_x
-        if run == 0:
-            yc += r.choice((-1, 1))
-            run = int(r.integers(3, 5))
-        run -= 1
-        w = max(1, int(round(open_px * (1 - i / L))))
-        y0 = int(round(yc - (w - 1) / 2))
-        for yy in range(y0, y0 + w):
+        x = x_open + i * sx
+        f = i / max(1, L)
+        taper = open_px if f < 0.6 else max(1, int(round(open_px * (1 - (f - 0.6) / 0.4))))   # jagged, narrowing end
+        jag = int(r.integers(0, 2)) if f > 0.4 else 0
+        y0 = y - taper // 2 + jag
+        for yy in range(y0, y0 + taper):
             if board[yy, x]:
-                pc.step[yy, x] = K.OUTLINE
-        top_rows[x] = (y0, y0 + w)
-        if board[y0 - 1, x]:
-            pc.step[y0 - 1, x] = max(K.DEEP, pc.step[y0 - 1, x] - 1)
-        if board[y0 + w, x]:
-            pc.step[y0 + w, x] = K.LIGHT
-        if cave:
-            for yy in range(y0 + w + 1, pc.h):
+                hole[yy, x] = True
+    pc.step[hole] = K.OUTLINE
+    up = hole & ~np.vstack([np.zeros((1, hole.shape[1]), bool), hole[:-1]])
+    pc.step[up] = K.DEEP
+    below = np.vstack([np.zeros((1, hole.shape[1]), bool), hole[:-1]]) & ~hole & board
+    pc.step[below] = K.LIGHT                                      # the broken lower lip catches the light
+    ys, xs = np.nonzero(hole)
+    # two splinters, unevenly placed (three even ones on the lip read as teeth): a pale one rising from the lower lip near
+    # the jagged end, a shaded one hanging from the upper lip
+    x = x_open + int(L * 0.72) * sx
+    col = np.nonzero(hole[:, x])[0]
+    if len(col) >= 3:
+        pc.step[col.max(), x] = K.HI
+        pc.step[col.max(), x + sx] = K.LIGHT
+        pc.step[col.max() - 1, x + sx] = K.LIGHT
+        pc.glint[col.max(), x] = True
+    x = x_open + int(L * 0.3) * sx
+    col = np.nonzero(hole[:, x])[0]
+    if len(col) >= 3:
+        pc.step[col.min() + 1, x] = K.BASE
+        pc.step[col.min() + 1, x + sx] = K.BASE
+    if cave:
+        for x in set(xs):
+            col = np.nonzero(hole[:, x])[0]
+            for yy in range(col.max() + 2, pc.h):
                 if not board[yy, x] or pc.step[yy, x] <= K.DEEP:
                     break
                 pc.step[yy, x] = max(K.SHADOW, pc.step[yy, x] - 1)
-    for f in (0.25, 0.55):                              # splinters: 2 px points rising from the lower lip into the gap
-        x = x_open + int(L * f) * step_x
-        y0, y1 = top_rows[x]
-        if y1 - y0 >= 2:
-            pc.step[y1 - 1, x] = K.LIGHT
-            pc.step[y1 - 1, x + step_x] = K.LIGHT
-            pc.step[y1 - 2, x + step_x] = K.LIGHT
+    return hole
 
 
 def end_grain(pc, mask, mat, part=None, rings=2, seed=0, face=K.BASE):
