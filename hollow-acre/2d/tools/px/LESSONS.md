@@ -3400,3 +3400,18 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [reset r7 critic, crate] Darker, redder wood alone made the front one dull band: Sun Haven's crate keeps a saturated
   orange lit edge on every board over near-black gaps. A crack parallel to the brace reads as a second brace: a break is
   jagged. Small notches vanish at 1x; the outline must break by whole corners.
+- [reset r8 critic, her 8, him 7.5, walk E 7.5, walk S 6.5, crate 7.5; bars 8.5 and 8.5] Asymmetric hair (tucked behind
+  one ear, long on the other side, a nape from behind), outlined side arms and garments a step under the face lifted
+  both figures half a point. But an accent in its ramp's deep steps reads as its neighbour hue at 1x: a purple bodice
+  built from purple's deep and shadow reads NAVY, a red vest on red's shadow and base reads RUST. The accent must show
+  its own hue on the lit side, at base or light, against cream and near-black.
+- [reset r8 critic] Evenly spaced tucks down a long lock read as a ladder or a plait: vary their spacing and length. A
+  side idle with the arm hanging straight stands to attention even when the front idle is relaxed: every facing needs
+  the weight on one leg and a bent arm. A vest and jeans of one value at the belt merge in grey: two steps where garments
+  meet.
+- [reset r8 critic, walk S] A planted boot climbing 2 rows a frame lands and then creeps 1 px a frame (accepted as the
+  frame's limit). A front walk reads by its outline: hands 3-4 px clear of the torso at the extremes and the shoulders
+  and hips swaying 1 px against each other.
+- [reset r8 critic, crate] A broken corner cut as an even stair reads as a BEVEL: one jagged break, near-black inside,
+  the darkest tone on its top and left inner edges, a lit lower lip and a pale splinter. Many small features of equal
+  weight (four irons, brace, crack, seams) make a busy front and vanish at 1x: fewer, bigger breaks, one iron fewer.
