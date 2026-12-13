@@ -19,9 +19,9 @@ HEAD_S = (9, 17, """
 ...oBDDEDCCCA22344332CBDCDFEo..
 ...oBDDECCA4DD443DDD32BECDDEo..
 ...oBDDDC3444343333322BEDADDo..
-....oBDCCooooo333oooooCDDCADCo.
-....oBCCoowgiw333wgiwoCDDDADCo.
-....oBo433wijw333wijw2CCDDCDDo.
+....oBDCCoooo33333ooooCDDCADCo.
+....oBCCoowgjw333wgjwoCDDDADCo.
+....oBo433wiiw333wiiw2CCDDCDDo.
 ....oBo3234jj33333jj32CCDADDCo.
 ......oo2bb433332333bbCBCADCCo.
 ........o33433p33p33322CBCDDCCo
@@ -45,11 +45,11 @@ QUUTxyvxTTRRQ
 QUUUTTxTTTRRQ
 QTUTTRRRTTRRQ
 oRTRRQoQRRRQo
-olqqnnvnnmmlo
-.oqnnlvlnmlo.
+olqqnvlvnnmlo
+.oqqnnvnnmlo.
+.oqnnvlvnmlo.
 .oqnnnvnnmlo.
-.oqnnlvlnmlo.
-oqnnnnvnnmmlo
+oqqnnvlvnmmlo
 olnnnnlnnmllo
 .oNMMMHHHHGo.
 """)
@@ -205,17 +205,20 @@ oRRUTTTTTTTRRo..
 
 # ---- round 5: her third layer, a tan canvas apron tied at the waist. Round 7: it hangs from the waist (its band at
 # y46 over the bodice's foot) and flares over the hips in folds that fan from the band (a lit fold on the left, a
-# shadow fold right of centre), the pocket's lip a px lighter than the cloth, the hem lit on the left, dark on the right
-APRON_S = (17, 46, """
-.oouttttttssro.
-.outsttttstsro.
-outtsttttstssro
-outtsttttsttsro
-outsttttttstsro
-outstttttsttsro
-ouustttttstssro
-oususttttsstsro
-ooooooooooooooo
+# shadow fold right of centre), the pocket's lip a px lighter than the cloth, the hem lit on the left, dark on the right.
+# Round 10 (critic: a dark field with scattered light pixels, speckle): drawn folds only: gathers under the band, two
+# fold valleys fanning outward with a lit ridge between them drifting right, a lit left edge, a lit hem lip; a loose tie
+# hanging from the band's end past the hip (critic: one costume piece breaking the outline)
+APRON_S = (14, 46, """
+..oooouuuuttttsro.
+.ouootsrtuutsrtso.
+ousoutrstuttssrsro
+otooursttutttssrro
+osoourstttuttssrro
+oo.oursttttuttsrro
+...ourstttttutsrro
+...ouuuuuttuuttsso
+...ooooooooooooooo
 """)
 # round 7 (critic: the side apron a tan box outlined all round, a holster): the band round the waist with the bow at
 # the back; the skirt hangs from the band over the front of the thigh as cloth (its back edge and hem the apron's own

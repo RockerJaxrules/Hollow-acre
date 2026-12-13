@@ -67,7 +67,9 @@ TOP_F = garment(T('cloth', 'white', 1), mix(T('cloth', 'white', 2), T('cloth', '
 # mid-brown): a clear violet on the lit side (deep a mix of purple deep and wood.mid deep, shadow a mix of pink deep
 # and hair.blue shadow, base purple light, light a mix of purple light and highlight), and a dark work apron (wood.dark
 # deep, shadow, base, light) so the violet is her one saturated shape between the cream and the near-black
-BODICE_F = [OUTLINE, mix(T('cloth', 'purple', 1), T('wood', 'mid', 1), 0.25), mix(T('hair', 'pink', 1), T('hair', 'blue', 2), 0.25),
+# round 10 (critic: her accent still dusty, the visible bodice mostly its low-chroma deep and shadow steps): deep a mix of
+# purple deep and base, shadow purple base, base purple light, light a mix of purple light and highlight
+BODICE_F = [OUTLINE, mix(T('cloth', 'purple', 1), T('cloth', 'purple', 3), 0.35), T('cloth', 'purple', 3),
             T('cloth', 'purple', 4), mix(T('cloth', 'purple', 4), T('cloth', 'purple', 5), 0.35), None]
 APRON_F = [OUTLINE, T('wood', 'dark', 1), T('wood', 'dark', 2), T('wood', 'dark', 3), T('wood', 'dark', 4), None]
 BOT_F = garment(T('cloth', 'brown', 1), T('cloth', 'brown', 2), T('cloth', 'brown', 3), T('cloth', 'brown', 4))   # .33

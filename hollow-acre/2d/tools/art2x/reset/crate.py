@@ -17,11 +17,11 @@ R = C.ramp
 PAL = {
     'o': C.OUTLINE,
     # round 8 (critic: the front one dark dull band with no lit edge per board; Sun Haven's crate has saturated orange
-    # board edges over near-black gaps): the boards a saturated red-brown (a mix of copper base and rust base; grain
-    # copper base; shadow rust shadow; deep copper deep), every board's top edge and the brace's a saturated orange
-    # (autumn base), the lid's front lip autumn light; hard gaps the outline
-    'a': R('metal', 'copper')[1], 'b': R('metal', 'rust')[2], 'c': C.mix(R('metal', 'copper')[3], R('metal', 'rust')[3], 0.5),
-    'd': R('metal', 'copper')[3], 'e': R('leaves', 'autumn')[3], 'E': R('leaves', 'autumn')[4],
+    # board edges over near-black gaps). Round 10 (critic: the front still one muted brown behind the brace): the boards
+    # on the saturated auburn ramp (deep, shadow, base, light), every front board's full top edge and the brace's a
+    # saturated orange (autumn base) over a near-black seam, the lid's front lip autumn light; hard gaps the outline
+    'a': R('hair', 'auburn')[1], 'b': R('hair', 'auburn')[2], 'c': R('hair', 'auburn')[3],
+    'd': R('hair', 'auburn')[4], 'e': R('leaves', 'autumn')[3], 'E': R('leaves', 'autumn')[4],
     # the lid, the lightest plane: base copper light, light a stated mix of copper light and ochre highlight
     'p': R('metal', 'copper')[4], 'P': C.mix(R('metal', 'copper')[4], R('cloth', 'ochre')[5], 0.35),
     # the posts a step darker than the boards: lit edge (copper shadow), base (rust shadow), shadow (copper deep)
@@ -38,31 +38,33 @@ PAL = {
 # small breaks were lost at 1x and the front was busy): one big jagged break at the lid's top-right corner, opening onto
 # the crate's near-black inside, the darkest wood on its top and left inner edges, a lit orange lower lip with a pale
 # splinter; the lit post's foot broken off unevenly; the bite and the bottom chunk gone (fewer, bigger breaks).
+# Round 10 (critic: the break's outer edge a near straight diagonal, a trimmed corner at 1x): its edge cut into teeth
+# (a splinter sticking out, a deep notch under it, a jagged spike of board below).
 # Columns: 0 and 33 the outline; 1-4 the lit post; 5 and 28 the joints; 6-27 the boards; 29-32 the shaded post.
 BODY = (3, 1, """
 .ooooooooooooooooooooooo...........
-oPppppppppPPppppppppppaPo..........
-oppddpppppppppddddpppaoooooo.......
-opppppdccpppppppppppaoooooooooo....
-oppppdcbcdppppppppppppeeePeeaoooo..
+oPppppppppPPppppppppppaPoo.........
+oppddpppppppppddddppaooo...........
+opppppdccpppppppppppaoooooooo......
+oppppdcbcdppppppppppppeeePeeeoooo..
 ooooooooobbbooooooooooooobbooooooo.
 oPpppPPpppppppppPPpppppppppppppddo.
 oppppppddddppppppppppddpppppppdddo.
 oEEEEEEEEEEEEEEEEEEEEEEEeeeeeedddo.
 oooooooooooooooooooooooooooooooooo.
-ohggfaeeeeeeeeeeeeeeeeedddddaggffo.
+ohggfaeeeeeeeeeeeeeeeeeeeeeeaggffo.
 ohggfadcccccccbbcccccccccbbbaggffo.
 ohggfaccdccbbcccccccdddcccbbaggffo.
 ohggfacccccccccbbccccccccbbbaggffo.
 ohggfabbbbbbbbbabbbbbbbbbaaaaggffo.
 ohggfooooooooooooooooooooooooggffo.
-ohggfaeeeeeeeeeeeeeeeeedddddaggffo.
+ohggfaeeeeeeeeeeeeeeeeeeeeeeaggffo.
 ohggfacccccccccccccccccccbbbaggffo.
 ohggfacccccbbbbccccccccccbbbaggffo.
 ohggfaccccccccccccdddccccbbbaggffo.
 ohggfabbbbbbbbbbbbbbbbbbbbaaaggffo.
-ohggfaaaaaoaaaaaaaaaoaaaaaaaaggffo.
-ohggfaeeedeeeeebbeeeeeddcbbbaggffo.
+ohggfooooooooooooooooooooooooggffo.
+ohggfaeeeeeeeeeebbeeeeeeeeeeaggffo.
 ohggfabbbbcbbbbbbbbbbcbbbbbaaggffo.
 .ohgfabbbbbbbbbcbbbbbbbbbbaaaggffo.
 ..oofaaaaaaaaaaaaaaaaaaaaaaaafgffo.
@@ -118,16 +120,13 @@ BRACKET_BR = (30, 21, """
 ijjjji
 iiiiii
 """)
-# round 8: a jagged break through the middle board, clear of the brace. Round 9 (bigger, to read at 1x): a 4 px chunk
-# gone from the board's lit edge with a pale splinter, a near-black core zigzagging down, its left walls the darkest
-# wood, its lower-right lips lit orange
-HOLE = (26, 17, """
-.ooooP
-.aoooe
-..aooe
-.aoooe
-..aoe.
-...o..
+# round 10 (critic: the crack in the middle board was lost behind the brace): a wide dark split along the old bottom
+# board, clear of the brace: two rows of near-black, offset so it is jagged, the darkest wood at its left ends and an
+# orange lit lip along its lower edge
+HOLE = (16, 24, """
+.aooooooa....
+...aoooooooe.
+....eeeeeeee.
 """)
 # the contact shadow: a ground layer behind the crate, pushed down and right
 SHADOW = (6, 24, """

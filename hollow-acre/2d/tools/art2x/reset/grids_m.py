@@ -19,7 +19,7 @@ HEAD_S = (9, 16, """
 .....oBDCA2334BA443332CBo.....
 ......oBC33DDD443DDD32CBo.....
 ......oBCD444343333D32CBo.....
-.......oC3oooo333oooo3Co......
+.......oC3ooo33333ooo3Co......
 .......o43wgjw333wgjw22o......
 .......o32wiiw333wiiw21o......
 .......o234jj33333jj321o......
@@ -176,7 +176,33 @@ TORSO_W = (15, 37, """
 ...oNMMMMMMHHo..
 """)
 
+# ---- round 10 (critic: nothing in the costume breaks the outline): a gold work rag tucked into his belt, hanging past
+# his left hip (screen-right facing S, at the back pocket side on, screen-left from behind), a fold across it, its lit
+# side toward the light. Placed after the legs and torso, moved with the hips on the walk.
+APRON_S = (30, 47, """
+.ooo.
+oyvxo
+oyxxo
+.oyxo
+.oxyo
+..oo.
+""")
+APRON_E = (16, 47, """
+.ooo
+oyvo
+oyxo
+oxyo
+.oo.
+""")
+RAG_N = (13, 47, """
+.ooo.
+oxyyo
+oxxyo
+oxyo.
+.oo..
+""")
+
 # round 5: his left arm easy, his right hand on his hip (from behind the same pose shows mirrored)
 IDLE_ARMS_S = [('ARM_SL_EASY', 12, 37), ('ARM_SR_AKIMBO', 30, 37)]
-IDLE_N = [(17, 48, None), TORSO_N, ('ARM_SL_AKIMBO', 9, 37), ('ARM_SR_EASY', 30, 37), HEAD_N]
+IDLE_N = [(17, 48, None), TORSO_N, RAG_N, ('ARM_SL_AKIMBO', 9, 37), ('ARM_SR_EASY', 30, 37), HEAD_N]
 IDLE_W = [(14, 48, None), TORSO_W, ('ARM_WN_REST', 21, 38), HEAD_W]
