@@ -3553,3 +3553,14 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   invisible at 1x. The 8.5-9 pieces break the outline with ONE big costume shape (a fur collar, a scarf).
 - [reset r15 critic, crate] A hole near the middle of a lid that merges with a seam reads as a handle slot or lock notch
   (a CHEST): a break sits in an end third with teeth, over an unbroken lit lip.
+- [reset r16 critic, her 8 (polish held, LOCKED at r16), him 7.5, walk S 7.5, walk E 7.5, crate 7.5; hidden people 8.5
+  and 8.0, crates 7.0 and 8.5; pass 8.0 both] Hair under a hat must sit two steps below the skin or it reads SHAVED: a
+  side band in the hair's base step, two steps under the skin base, with a 1 px lit top edge.
+- [reset r16 critic] A scarf tail needs 2 px width and a fold or it reads as a TIE end or a strap: an uneven tip, cloth
+  that turns once.
+- [reset r16 critic] **[repeated: r7, r15 sash]** A back arm cut at the body's edge reads as a MISSING FOREARM at 4x and
+  a sash at 1x: show the hand behind the hip (2-3 px, skin a step darker) or hide the whole arm.
+- [reset r16 critic] Values: an apron over dark trousers needs a two-step gap at the hem, or waist to boots merges into
+  one dark block in grey: lift the apron a step, give it a lit hem lip and one fold.
+- [reset r16 critic] **[repeated: r2, r12]** Arms hanging as straight grey tubes away from the body: the forward arm
+  bent at the elbow, 2 px shorter, the hand over the thigh, shaded as a form (a lit front edge, one shadow side).
