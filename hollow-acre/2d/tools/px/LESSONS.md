@@ -3534,3 +3534,11 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   whose light sat 2 L* over its base, a lid in one colour, and lights cooler than their base (his vest). Fix those by
   ramp, not by more detail: deeps toward violet or rose and richer, lights toward yellow and kept saturated, 50+ L* a
   cluster where the material allows, each step actually used.
+- [reset r14 critic, her 7.5 (down from 8), him 7.5, walk S 7.5, walk E 7.5, crate 7.5; bars 8.5; pass mark now bar minus
+  0.5 (owner: "It can be off my sun have by .5 but no more"); her LOCKED at round 13] A back view must agree with the
+  front; a side cut off at the ear plus one long lock reads as a SIDE PONYTAIL (her front shows that side to the chin).
+- [reset r14 critic] A hat is fixed to the skull: lag goes in the brim tips, never the whole hat (the whole hat dipping
+  over the brows read as a loose hat jumping).
+- [reset r14 critic] A flat brim with a red band reads BOATER; droop the brim's ends and band it in dark leather.
+- [reset r14 critic] Cream cloth shadows go cool blue-grey (a warm grey-brown deep under cream showed no hue shift); a
+  material too small to show a ramp (a 6 px iron) needs a step of value off its neighbour before any hue shift reads.
