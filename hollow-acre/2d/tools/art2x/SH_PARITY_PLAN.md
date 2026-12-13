@@ -49,6 +49,10 @@ A piece is done only when it passes all four gates.
    - Round 10: the same Breakable_Shipping_Crate scored 8.5, so the crate's bar stays 8.5.
    From round 12 the crate's hidden comparisons are Breakable_Shipping_Crate and Crate_of_Apples. Crate_of_Apples was
    the strongest like-for-like piece in the confirmation. The Wooden_Counter reads as a counter and the Chest as a chest.
+   **Animations get animation comparisons.** In rounds 1-16, the reset walks were scored against the standing figures'
+   bar. From round 17, each walk piece is judged against hidden Sun Haven walk strips (Liam's and Anne's, the S and
+   side frames from `npc_animations/*_walk_frames.png`), laid out like ours. A walk's bar is the best hidden walk
+   score, as §4b says for animations.
 3. **In the game.** A screenshot at the game's own camera, by day and at night, sits beside a Sun Haven screenshot at
    the same zoom. Nothing may read worse in motion, and nothing may speckle while walking.
 4. **The owner.** Each area ends with one owner sheet. The owner's yes locks the area.
