@@ -201,6 +201,13 @@ area needs it: the face, hand, fold and hair kits with P2, the material kits wit
 
 ### F1-F3 as built (`tools/art2x/sh/`)
 
+**Coordinator's note on the owner sheet (judge/phaseF_owner):** `grade_night()` turns the demo crate a saturated bright
+blue, which reads as a different object, not as moonlight. Fix it before any P4 art uses it: keep the hue's identity,
+lower the value and saturation, and push only the shadows toward a desaturated blue (STANDARD §3: the mood comes from hue
+and light, values stay readable). The measure bands are Sun Haven's whole range. They are the floor; the pass is always
+the critic's match with the Sun Haven comparison (§1).
+
+
 All tools run with `python3 -I`. Only the ones that study Sun Haven need the library, by `--lib` or
 `SH_LIB=<scratchpad>/references/sunhaven_full`; nothing in the game uses any of this. No Sun Haven pixel is stored in the
 repo: the data files hold measured numbers only.
