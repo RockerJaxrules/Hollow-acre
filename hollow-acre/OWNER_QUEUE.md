@@ -210,10 +210,17 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
     Grandpa's house stays where it is; the weapon and armour benches fold into the forge and the sewing table.
   - Release 1.1.6 waits for the rebuild.
   Still open, needing the owner's words: what "Interacting with" meant; what "Add a reminder for tasks" means; a
-  screenshot of the random coloured pixels if seen again; the Caitlyn and Everett photos at the portrait step.
+  screenshot of the random coloured pixels if seen again. (The Caitlyn and Everett photos arrived Dec 13; see below.)
 - Inspector timing (owner, Dec 13): "then why are you having the agent check for it the inspector dont start that till
   all parts are done". No more inspector sweeps of the rebuild until all four parts (player, portraits, townsfolk,
   world) are drawn; then one full sweep. The one P1 sweep already run (tools/art2x/V2_PLAYER_QA.md, Dec 12) found real
   bugs (invisible players, the female body swapped under hats, broken fallback art); the two workers already fixing them
   finish their fixes, and no new inspection runs. Artists keep their own per-piece critic rounds and tests (that is
   drawing, not inspection).
+- Likeness photos received (owner, Dec 13): "thats caitlyn" (10 photos) and "thats everett" (6 photos). They are kept
+  only in the coordinator's scratchpad, with private likeness notes. They are never in the repo, a commit, the game or
+  any upload. If the container is lost, ask the owner again. Coordinator's rule for the portraits: Caitlyn is a real
+  person, so her portraits stay modest: everyday clothes like her photos, natural proportions, no cleavage option and
+  no fuller-figure treatment. The owner's "full, curvier" portrait direction is for made-up adult characters only.
+  Everett is a child: modest, never in danger, no romance, no gore. Bystanders in the photos are never drawn, and
+  neither are the brand logos on their clothes.
