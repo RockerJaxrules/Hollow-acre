@@ -3484,3 +3484,17 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   crate floats: a contact shadow as a 2 px strip along the whole bottom edge, extending a little down and right. Irons
   and a dark brace lead the eye over a pale lid: the irons a step down or the lid's lip a step up. Unequal lit boards with
   varied bevels fixed "one dull mass" (separate boards at 4x, survives grey and night).
+- [reset r13 critic, her 8, him 7.5, walk S 7.5, walk E 7.5, crate 7.5; bars 8.5 and 8.5] The best pieces shift hue inside
+  every cluster; ours is flat: Sun Haven's lit planes are brighter and warmer, its shadows cooler and more saturated, each
+  cluster spanning more value than ours. Measure every material's ramp (hue from deepest to lightest step, L* span,
+  chroma) and match the direction before drawing; darker overall is fine, flat is not.
+- [reset r13 critic] **[repeated, owner rule: "wear as shapes, not sprinkled pixels"]** Wear is a shape, not sprinkled
+  pixels: scattered dark pixels on the hat and alternating light and dark pixels along the crate's brace (a CHAIN) read as
+  noise. One or two deliberate shapes per piece: a crease, a frayed notch, a chip, a knot.
+- [reset r13 critic] A hat with a pinched crown in brown reads COWBOY (one heavy dark slab, near-black at night); straw
+  needs pale ochre lights, a body around value .55 on a hue-shifted ochre ramp, a rounded crown and a trimmed brim.
+- [reset r13 critic] A 1 px tip lift is lost in the body's bob: move the whole hat 1 px against the head's bob, or move
+  hair tips 2 px, and check with a pixel diff that the tip moves against the head, not with it.
+- [reset r13 critic] Side on, hair under a brim that runs down to the collar merges with the vest in grey: cut it at the
+  nape. A drop shadow running up a crate's side reads as a UI drop shadow: a shadow is a band on the ground along the
+  base, out to the light's far side.
