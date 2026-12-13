@@ -1233,7 +1233,9 @@ hair2v.py's own machinery unchanged.
   coverings, nothing for the earmuffs); in the game with ?hd=1 each draws its own sheet in every group (not the short cut's, the crop's
   or the swoop's). Owner sheet: judge/hair_b4_owner (all eight). KNOWN LEFTOVERS (for the one full sweep at the end, the coordinator):
   the side shave's lifted top reads as a knob at 1x and its finish is below the legacy swoop's; the quiff from behind shows little of
-  the crest; the quiff-pompadour pair side on 0.789 (0.786 at round 3); the general gap (even stroke texture over a whole mass instead of
+  the crest; the quiff-pompadour pair side on 0.789 (0.786 at round 3); pairs among the five round-2 locks measured over 0.85 on their installed lock
+  polish (found at the owner sheet, Dec 13; their sheets unchanged since 8c0be637): undercut-bowl 0.89 (m N), pompadour-bowl 0.87, undercut-faux
+  hawk 0.86, side part-faux hawk 0.86, side part-undercut 0.85; the general gap (even stroke texture over a whole mass instead of
   a few hand-placed clumps lit as one volume).
 - **The braided beard's tie** (engine, ?hd=1 only): wardrobe378 `wdMaps2` maps a BEARD layer's acc base to `headacc` as a hair layer's (the
   slot the wardrobe offers it as); today's `wdMaps` keeps 'neck', so the 1x braided beard keeps its colours. Test: test_beardtie2.js
