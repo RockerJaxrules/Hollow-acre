@@ -22,8 +22,8 @@ A piece is done only when it passes all four gates.
 
 1. **Numbers.** It meets its category's targets measured from Sun Haven (§3). A script checks this (§4, `shmeasure`).
 2. **The blind critic.** The critic gives two scores:
-   - **(a) "Does it belong beside Sun Haven?"** must be **6 or more**, and **7 or more for the chat portraits**
-     (owner: "for portaits to pass they need to be 7");
+   - **(a) "Does it belong beside Sun Haven?"** must be **7 or more, for every piece of art** (owner: "for portaits
+     to pass they need to be 7", then "make eveyrthign 7");
    - **(b) "Does it beat what the game has today?"** must be yes.
 
    Every critic batch also includes one real Sun Haven piece, unlabelled, as a **control**. If the control scores under
@@ -32,9 +32,9 @@ A piece is done only when it passes all four gates.
    the same zoom. Nothing may read worse in motion, and nothing may speckle while walking.
 4. **The owner.** Each area ends with one owner sheet. The owner's yes locks the area.
 
-**The pass mark changes.** The old mark was "6 against our own standard and beats today's". The new mark is
-"6 beside Sun Haven and beats today's" (owner: "do this"). Pieces locked before this plan get one side-by-side check in
-§6, F6.
+**The pass mark changes.** The old mark was "6 against our own standard and beats today's". It was first raised to
+"6 beside Sun Haven and beats today's" (owner: "do this"). It is now **"7 beside Sun Haven and beats today's" for
+everything** (owner: "make eveyrthign 7"). Pieces locked before this plan are rechecked against 7 in §6, F6.
 
 ---
 
@@ -111,14 +111,14 @@ than their median reads flat; more than 1.5x their median reads as noise. Busts 
    grey sheets, `measures.json` and the hidden control. The critic gives scores (a) and (b) and the one fix that matters
    most.
 5. **Rounds.**
-   - Fix and resubmit, with **at most 3 rounds** per piece. Chat portraits are the exception: they have no round
-     limit. They keep going through drills and rounds until they reach 7, or until the owner decides otherwise.
-   - It locks at (a) 6+ and (b) yes, with the critic's first fix applied as lock polish.
-   - If round 3 is still under 6:
+   - Fix and resubmit. There is **no round limit**: nothing ships under 7.
+   - It locks at (a) 7+ and (b) yes, with the critic's first fix applied as lock polish.
+   - If two rounds in a row gain less than half a point (a plateau):
      1. Name the weak skill, for example faces, folds or foliage.
-     2. Run that skill's **drill** (§6, F5).
-     3. Do **one** final round.
-     4. If it is still short, record a known leftover and tell the owner.
+     2. Run that skill's **drill** (§6, F5) until the drill itself reaches 7.
+     3. Return to the piece.
+     4. If a piece is still stuck after a drill, tell the owner where it stands, with an honest side-by-side. The owner
+        decides; the bar doesn't drop on its own.
 6. **Install** behind `?hd=1`, run the full gate (smoke tests flag off, on and on the phone, every `test_*.js`,
    `hd_index` with 0 errors, the flag-off pixel comparison), then commit.
 7. **The area's owner sheet**, then the owner's yes.
@@ -181,7 +181,7 @@ Every generator calls these, so the art stays consistent.
   leaf clumps, bark, water ripples.
 
 **F5. Drills.** Each kit piece is drawn on its own beside the matching Sun Haven piece. It is judged on (a) until it
-reaches 6+. Only then is it used in real art. Logged in PRACTICE_LOG and LESSONS.
+reaches 7+. Only then is it used in real art. Logged in PRACTICE_LOG and LESSONS.
 
 **F6. Retrofit check of the locked player (P1).**
 - Every locked layer, at 2x, beside Sun Haven world sprites.
@@ -269,13 +269,15 @@ The counts below are today's, as a rough guide. Each area's first step makes the
 ## 10. Risks and honest limits
 
 - **Chat portraits are the hardest part.** Sun Haven's busts are hand-painted by professional pixel artists.
-  - If the sample plus the kit drills can't reach 6 beside Sun Haven, the owner chooses one of:
+  - If the sample plus the kit drills can't reach 7 beside Sun Haven, the owner chooses one of:
     1. accept the best we reach, with honest side-by-sides;
     2. a simpler bust style, for example smaller busts;
     3. a human pixel artist for the portraits only.
   - Everything else (icons, crops, tiles, nature, buildings, furniture, sprites) can realistically get near Sun Haven
     with this plan.
-- **Cost and time.** The stricter pass mark means more rounds. Kits, measuring first and the drills keep that down.
+- **Cost and time.** A 7 for everything means many more rounds per piece, and much of the locked player (P1) will
+  need rework at F6: the hair locked at 6 against our own standard. Kits, measuring first and the drills keep that
+  down, but the rebuild will take clearly longer than before.
 - **Drift between streams.** One master ramp file, one rules module, and a critic who sees the neighbours.
 - **The container being lost.** The Sun Haven library can be rebuilt from the wiki with the scripts. The likeness photos
   would have to be sent again by the owner.
@@ -317,8 +319,8 @@ Their process is the useful part, and we copy it.
 ## 12. Decisions
 
 - **Made:**
-  - the pass mark is "6 beside Sun Haven and beats today's" (owner: "do this"), and **7 for chat portraits** (owner:
-    "for portaits to pass they need to be 7");
+  - the pass mark is **"7 beside Sun Haven and beats today's" for everything**, with no round limit (owner: "for
+    portaits to pass they need to be 7", then "make eveyrthign 7");
   - Sun Haven is the reference for everything;
   - the Blender method for volume;
   - the busts are 176x224, standing beside the talk box.

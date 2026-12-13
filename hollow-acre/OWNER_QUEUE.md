@@ -250,3 +250,7 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   Sun Haven, and they must also beat today's portraits. They have no round limit: drills and rounds continue until they
   get there. All other art stays at 6+. Where they stood: round 3 scored 4.5 beside Sun Haven, while the hidden real
   Sun Haven bust scored 8.5 with the same critic.
+- Pass mark for everything (owner, Dec 13, right after the portrait ruling): "make eveyrthign 7". Every piece of art
+  now needs 7+ beside Sun Haven, and must beat today's art. There is no round limit: a plateau sends the piece to a
+  drill of its weak skill, and a piece still stuck after a drill goes to the owner with an honest side-by-side. The
+  locked P1 pieces (hair locked at 6 against our own standard) are rechecked against 7 at F6.
