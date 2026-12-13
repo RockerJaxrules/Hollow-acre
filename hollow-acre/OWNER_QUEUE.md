@@ -325,3 +325,12 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   Animations are judged as frame strips plus looping previews. Frame counts, timing and poses stay today's unless the
   owner agrees a change. F6 is now the player's full rebuild to this bar, and it starts with an audit. P3 townsfolk
   are built this way from the start.
+- RESET (owner, Dec 13, after seeing the failing pieces beside Sun Haven): "ours don't seem to be the same resolution
+  and keep the pixel aspect of Sun Haven reset all art again from scratch with the reference rule so we can try to get
+  it right". This reverses the Dec 4 "about 2x" ruling.
+  - All art is redrawn from scratch at Sun Haven's pixel density, which is today's 1x: characters about 48 px tall, a
+    32 px tile, busts about Sun Haven's native size.
+  - It goes into today's 1x sheet formats.
+  - The 2x work stays in history only. Its lessons carry over.
+  - The reference rule (match the hidden Sun Haven comparison, no exceptions) and all design rules stay.
+  - It starts with a sample at the new resolution for the owner before any rollout.

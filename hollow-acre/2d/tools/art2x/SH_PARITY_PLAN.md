@@ -58,9 +58,10 @@ today's", with no exceptions**. Pieces locked before this plan are rechecked aga
   - The Spriters Resource blocks automated downloads, and we don't get around that.
 - **Our mood.** Dark autumn horror, made with hue and with the game's light grades (night, lantern, storm). Never with
   muddy values (STANDARD §3).
-- **Our scale.** World art is drawn at 2x density (the owner's 2x ruling).
-  - Sun Haven world art is compared at 2x, nearest neighbour.
-  - Chat busts are compared at native size: ours are 176x224, theirs about 165x214.
+- **Our scale (RESET, owner Dec 13: "keep the pixel aspect of Sun Haven reset all art again from scratch").** All
+  art is at Sun Haven's own pixel density: 1 art px = 1 game unit, today's 1x, about 48 px tall characters, a 32 px
+  tile. Sun Haven pieces are compared 1:1, never at x2. The 2x work is superseded (STANDARD §0b). Where this plan
+  says 2x, read Sun Haven's own density. The palette caps are Sun Haven's own medians, not 1.5x.
 - **The flag.** Everything stays behind `?hd=1` until the owner signs it off in the game. Then comes a real-phone test,
   then the switch-on for players.
 - **Standing rules, unchanged:**

@@ -67,6 +67,28 @@ Reference rule (owner): official screenshots, trailers, press kits, wiki images 
 sprite and texture sheets. These are kept in the scratchpad only, never in the repo or a commit. They are for measuring and
 comparing, never for tracing, copying, recolouring or closely imitating a sprite, face, outfit or design.
 
+## 0b. RESET: Sun Haven's own resolution (owner, Dec 13; this replaces the 2x standard below)
+
+The owner: "ours don't seem to be the same resolution and keep the pixel aspect of Sun Haven reset all art again from
+scratch with the reference rule so we can try to get it right".
+
+- **All art is drawn at Sun Haven's pixel density.** One art pixel is one game unit, which is today's 1x. This is not
+  the 2x below. Sun Haven's NPCs stand about 48 px tall on a 40x52 canvas; today's player is 45 px tall in a 48x64
+  frame; the tile is 32 px. Our world sprites match Sun Haven's pixel size, and chat busts stay about Sun Haven's
+  native size (about 165x214; ours 176x224).
+- **Comparisons are 1:1.** Sun Haven pieces sit beside ours at the same zoom, with no x2.
+- **The sheet formats are today's 1x formats:** frames, clips and frame counts. The old 1x path is what the game ships,
+  so new art swaps into it behind a flag. No new 2x engine path.
+- **The 2x work** (the player sheet v2 at 96x128, the 2x hair, clothes, tools and kits) stays in history only. Nothing
+  more is drawn at 2x. What carries over is its LESSONS: one form lit once, a cream band, violet tucks, big clumps,
+  rope locs from the parting, 2 px weight where Sun Haven has it, one accent and one flaw, nothing mirrored.
+- **Still in force:**
+  - the reference rule (match the hidden Sun Haven comparison of the same kind, with no exceptions);
+  - the style 2 proportions the owner approved (chibi-leaning; adults read adult; children read as children);
+  - the likeness, child and gore rules;
+  - the dark-autumn mood.
+- **The restart begins with a sample at this resolution,** which the owner sees before any rollout.
+
 ## 1. The five numbers
 
 | | Today | 2x standard |
