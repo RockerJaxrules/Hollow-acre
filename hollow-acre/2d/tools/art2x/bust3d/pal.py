@@ -29,3 +29,19 @@ def ramp(base, sh=(.82, .74, .86), sh2=(.67, .57, .74), dp=(.52, .42, .6), lt=.2
     d = mul(dp, lift * .6)
     out = [mix(d, ol, ol_t), d, mul(sh2, lift * .8), mul(sh, lift), b, mix(b, warm, lt), mix(b, warm, hi)]
     return [out[0]] + [sat(c, sat_k) for c in out[1:]]   # a step more saturated, toward the reference
+
+
+def seven(r6):
+    """a master ramp (tools/art2x/sh/ramps.json, make_ramp: outline, deep, shadow, base, light, highlight; Sun Haven's value steps,
+    our hues) as the finish's seven steps: a second shadow between deep and shadow"""
+    r = [hexc(c) for c in r6]
+    return [r[0], r[1], mix(r[1], r[2], .5), r[2], r[3], r[4], r[5]]
+
+
+# master ramps made by sh/ramps.py make_ramp(base, class) for the busts' own bases (written out: Blender's Python reads this file)
+MASTER = {
+    'mae_hair': [(47, 26, 3), (112, 67, 41), (170, 123, 78), (208, 165, 97), (223, 186, 106), (255, 220, 153)],     # d2a45a hair (dirty blonde, golden)
+    'pip_hair': [(45, 26, 8), (63, 33, 28), (86, 52, 39), (104, 69, 45), (130, 96, 63), (214, 180, 141)],      # 6a442a hair
+    'gideon_buzz': [(44, 27, 10), (50, 38, 37), (67, 53, 49), (84, 69, 61), (111, 96, 85), (197, 181, 168)],     # 4a3a32 hair
+    'mae_pink': [(46, 25, 17), (93, 50, 93), (157, 86, 134), (211, 108, 157), (242, 121, 161), (252, 199, 209)],     # d8689e hair
+}

@@ -208,3 +208,7 @@ CHARS = {
                   glasses=dict(col='#2a2024', w=18, h=16, t=2, r=7.0, far_k=.74, dx=0, dy=0, bridge_y=4, temple_y=4, glare=True)),
     ),
 }
+
+
+import chars_drill   # noqa: E402  (the drill variants, plan F5)
+chars_drill.add(CHARS)
