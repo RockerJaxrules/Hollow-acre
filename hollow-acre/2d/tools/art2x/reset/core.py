@@ -62,8 +62,10 @@ TOP_F = garment(mix(T('cloth', 'teal', 1), T('cloth', 'teal', 2), 0.5), T('cloth
                 mix(T('cloth', 'teal', 4), T('cloth', 'teal', 5), 0.75))          # teal lifted: base value .59
 BOT_F = garment(T('cloth', 'brown', 1), T('cloth', 'brown', 2), T('cloth', 'brown', 3), T('cloth', 'brown', 4))   # .33
 BOOT_F = garment(T('cloth', 'black', 1), T('cloth', 'black', 1), T('cloth', 'black', 2), T('cloth', 'black', 3))  # .22
-TOP_M = garment(T('cloth', 'red', 1), T('cloth', 'red', 2), T('cloth', 'red', 3), T('cloth', 'red', 4))   # brick: base .40, apart from the skin's shadow
-BOT_M = garment(T('cloth', 'navy', 1), T('cloth', 'navy', 1), T('cloth', 'navy', 2), T('cloth', 'navy', 3))       # .22
+# round 6 (critic: his vest and sleeves merged in grey and at night): the shirt goes down to oxblood, its lit step the
+# red's light (a fuller range), two value steps under the ochre vest where they touch
+TOP_M = garment(T('cloth', 'oxblood', 1), T('cloth', 'oxblood', 2), T('cloth', 'oxblood', 3), T('cloth', 'red', 4))   # brick: base .40, apart from the skin's shadow
+BOT_M = garment(T('cloth', 'navy', 1), T('cloth', 'navy', 2), T('cloth', 'navy', 3), T('cloth', 'navy', 4))   # round 6: fuller range       # .22
 BOOT_M = garment(T('wood', 'dark', 1), T('wood', 'dark', 2), T('wood', 'dark', 3), T('wood', 'dark', 4))          # .28
 
 
@@ -110,7 +112,7 @@ PAL = {
                       tuck=ramp('cloth', 'oxblood')[1], shine=ramp('hair', 'blonde')[5]),
     'm': body_palette(skin=SKIN_TAN, hair=('hair', 'brown'), top=TOP_M, bottom=BOT_M,
                       boots=BOOT_M, iris=('cloth', 'denim'), accent=('cloth', 'moss'), layer3=('cloth', 'ochre'),
-                      tuck=ramp('cloth', 'plum')[1], shine=ramp('hair', 'light_brown')[5]),
+                      tuck=mix(ramp('hair', 'brown')[1], ramp('cloth', 'plum')[1], 0.4), shine=ramp('hair', 'light_brown')[5]),   # round 6: the tuck in the hair's own hue (a plum tuck read as a hole)
 }
 
 EDGE_OK = set('oABQGWk1l')   # what may sit on the silhouette: the outline, or a lit edge in a deep step (STANDARD §4)

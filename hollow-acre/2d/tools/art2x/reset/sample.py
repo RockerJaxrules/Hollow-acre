@@ -68,6 +68,7 @@ def walk_S(b, k):
 def idle_E(b):
     m = BODIES[b]
     return [layer(G.ARM_EF['mid'], G.ARM_EF_X['mid'], 38), layer(G.LEGS_E_IDLE, 14, 48), P(m.TORSO_E)] + extra(m, 'E') + \
+        extra(m, 'E_PANEL') + \
         [layer(G.ARM_EN['mid'], G.ARM_EN_X['mid'], 38), P(m.HEAD_E)]
 
 
@@ -77,8 +78,14 @@ def walk_E(b, k):
     near, far = G.ARMS_E[k]
     tx, ty, tr = m.TORSO_E
     hx, hy, hrows = head_walk(m, 'E', k)
+    # round 6 (critic: a fixed tan box at the hip in all 8 frames read as a holster): the apron's front panel lags the near
+    # thigh by a frame; the waistband and the bow hold
+    apron = extra(m, 'E', 0, dy) + extra(m, 'E_PANEL', APRON_LAG_E[k], dy)
     return [layer(G.ARM_EF[far], G.ARM_EF_X[far], 38 + dy), layer(G.LEGS_E[k], 14, 48), layer(tr, tx, ty + dy)] + \
-        extra(m, 'E', 0, dy) + [layer(G.ARM_EN[near], G.ARM_EN_X[near], 38 + dy), layer(hrows, hx, hy + dy)]
+        apron + [layer(G.ARM_EN[near], G.ARM_EN_X[near], 38 + dy), layer(hrows, hx, hy + dy)]
+
+
+APRON_LAG_E = [0, 1, 1, 0, 0, -1, -1, 0]
 
 
 def frames(b):

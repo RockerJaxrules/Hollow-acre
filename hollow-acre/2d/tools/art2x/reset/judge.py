@@ -54,6 +54,29 @@ def today_frames():
     return [im[r * 64:(r + 1) * 64, 0:48] for r in (10, 9, 8, 11)]
 
 
+def ground_track(rgba, out, speed=3, scale=4):
+    """round 6 (critic: add a ground-track strip): walk E frames 1-8 twice, each carried forward `speed` px a frame over
+    a fixed ground with a tick every 4 px, so a planted foot that slides shows against the ticks"""
+    for b in sample.BODIES:
+        fr = [rgba[b]['walk_E_%d' % k] for k in range(1, 9)] * 2
+        W = 48 + speed * len(fr) + 8
+        rows = []
+        for i, a in enumerate(fr):
+            im = Image.new('RGBA', (W, 66), BG)
+            d = ImageDraw.Draw(im)
+            d.line([(0, 62), (W, 62)], fill=(120, 116, 110, 255))
+            for x in range(0, W, 4):
+                d.point((x, 63), fill=(170, 166, 158, 255))
+            im.alpha_composite(Image.fromarray(a, 'RGBA'), (4 + speed * i, 0))
+            d.text((2, 0), str(i % 8 + 1), fill=(236, 232, 222, 255))
+            rows.append(im)
+        sheet = Image.new('RGBA', (W, 66 * len(rows)), BG)
+        for i, im in enumerate(rows):
+            sheet.alpha_composite(im, (0, 66 * i))
+        sheet.resize((W * scale, sheet.height * scale), Image.NEAREST).save(
+            os.path.join(out, '%s_walk_E_groundtrack_4x.png' % b))
+
+
 def main(out):
     os.makedirs(out, exist_ok=True)
     fr = os.path.join(out, 'frames')
@@ -77,6 +100,7 @@ def main(out):
                 dst = os.path.join(out, os.path.basename(src))
                 with open(src, 'rb') as i, open(dst, 'wb') as o:
                     o.write(i.read())
+    ground_track(rgba, out)
     tod = [crop_fig(a) for a in today_frames()]
     tv = [tod, [crop_fig(rgba['f'][n]) for n in ORDER[:4]], [crop_fig(rgba['m'][n]) for n in ORDER[:4]]]
     tl = ['TODAY (the shipped player): idle S W N E', 'NEW her: idle S W N E', 'NEW him: idle S W N E']

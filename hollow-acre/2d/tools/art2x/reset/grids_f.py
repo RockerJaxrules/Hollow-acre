@@ -9,9 +9,9 @@ ARM_X = {'S': (15, 30)}   # left arm part's x0, right arm part's x0, facing S
 HEAD_S = (9, 17, """
 ..........ooooooooooooo........
 ........oBEEFFFFEDDDDCCoo......
-......oBEFFFEEEDDDDDDDCCCo.....
-.....oBEFFEEDDDDDDDDEEDCCCo....
-....oBEFEEDDDDDDDDDDDEEDDCCo...
+......oBEEDCFFEEDDDDDDCCCo.....
+.....oBEFFCDEDDDDDDDEFDCCCo....
+....oBEFECDDDDDDDDDDDEEDDCCo...
 ...oBEFFEDDDDDDCCA3BDCCBCCCo...
 ...oBEDEDDDDCCCA234ADCCBCCBCo..
 ..oEBDDEDCCCA22344332CDBCCBCo..
@@ -23,11 +23,11 @@ HEAD_S = (9, 17, """
 .oDDBDBDC34jj33333jj32CCBDBCCo.
 .oDDBDBDCbb433332333bbCCBDBCCo.
 oDDCDCBDC33433p33p33322CCBDBCCo
-oDCCDCBDCo33333pp3322oCCBDBCCBo
-oCACDCBDCCoo3343322ooCCCBDBCACo
-oBACCDACCBBoooooooooBCCCADCABCo
-oCBoCDoBBo..o22111o..oBCoDBoCBo
-.oo.ooo.................ooo.oo.
+oDCCACBDCo33333pp3322oCCBDACCBo
+oCACoCBDCCoo3343322ooCCCBDoCACo
+oBACooooooooooooooooBCCCADoCACo
+oCBo........o22111o.oooooooooo.
+.oo............................
 """)
 
 # ---- torso facing S, no arms: x0 18, y0 37; rows y37 (shoulder line) - y48 (hips) ------------------------------------
@@ -91,8 +91,8 @@ TORSO_E = (17, 37, """
 # ---- the hem's follow-through on the walk: the tips lag the body's bob by a frame (lifted on the frames after a rise).
 # HEM_S_UP replaces the last two head rows (y35-y36) facing S; HEM_E_UP the last three (y35-y37) facing E -------------
 HEM_S_UP = """
-oBACCDACCBBoooooooooBCCCADCABCo
-ooooooooooo.o22111o.oooooooooo.
+oBACooooooooooooooooBCCCADoCACo
+oooo........o22111o.oooooooooo.
 ...............................
 """
 HEM_E_UP = """
@@ -105,9 +105,9 @@ HEM_E_UP = """
 HEAD_N = (9, 17, """
 ..........ooooooooooooo........
 ........oBEEFFFFEDDDDCCoo......
-......oBEFFFEEEDDDDDDDCCCo.....
-.....oBEFFEEDDDDDDDDEEDCCCo....
-....oBEFEEDDDDDDDDDDDEEDDCCo...
+......oBEEDCFFEEDDDDDDCCCo.....
+.....oBEFFCDEDDDDDDDEFDCCCo....
+....oBEFECDDDDDDDDDDDEEDDCCo...
 ...oBEFFEDCEEDDDDDEEDDCCDCCo...
 ...oBEEDDDCDEDDDDDDEDDCCDCCCo..
 ..oEDEDDDCBDEDDDCDDEDCBCDCCCo..
@@ -119,11 +119,14 @@ HEAD_N = (9, 17, """
 .oDDDDDCBDDDDDDCBDDDDCCCCCBCCo.
 .oDDCDDCBDDDDDCCBDDDCCCCCCBCCo.
 oDDCDDCCBDDDDDCCCBDDCCCCCCBCCCo
-oDCADCCABDDCCCCCABDCCCCCCABCCCo
-oCACDCAABCCCCCAACBCCCCAACCBCACo
-oBACCAACBBCAACBBCAACBBCAACBACBo
-oCBoCCBoBCoBCCoBoCBBoCBoBCCoCBo
-.oo.ooo.oo.ooo.o.ooo.oo.ooo.oo.
+oDCADCCAoDDCCCCCAoDCCCCCCAoCCCo
+oCACDCAAoCCCCCAACoCCCCAACCoCACo
+oBACCAACoBCAACBBCoACBBCAACoACBo
+oCBCACBCoCBCAACBCoCACBCACBoCABo
+oCACCBAoooooooooooBCACCBACoooo.
+.oCBAoo...........oCACCBoo.....
+..ooo..............oCBoo.......
+....................oo.........
 """)
 TORSO_N = (18, 37, """
 oooxyyyyxoooo
@@ -188,17 +191,24 @@ APRON_S = (17, 48, """
 oqnnllllnnnmllo
 oqnnmnnmnnmmllo
 oqnnmmmmnnmmllo
-oqqnnnnnnnmmllo
+oyyyyyyyyyyxxxo
 .ooooooooooooo.
 """)
 APRON_E = (17, 48, """
 .oo.olllllloooo.
-onmo.......onmo.
-.omo.......onmo.
-..o........onmo.
-...........onmo.
-...........onno.
-...........oooo.
+onmo............
+.omo............
+..o.............
+""")
+# round 6: the front panel on its own, so it alone lags the near thigh on the walk (the waistband and the bow hold)
+APRON_E_PANEL = (28, 48, """
+oooo
+onmo
+onmo
+onmo
+onmo
+onno
+oooo
 """)
 APRON_W = (15, 48, """
 ..ooolllllllooo.
