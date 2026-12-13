@@ -352,6 +352,12 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   - A piece now passes when its blind score is no more than half a point under its Sun Haven bar, and it beats
     today's art. With the bar at 8.5, 8.0 passes and 7.5 does not.
   - There are no other exceptions and still no round limit.
+  - CONFIRMED (owner, Dec 13). The owner asked whether the margin should be a full point instead. The coordinator advised
+    keeping half a point, for three reasons:
+    - half a point is about the critic's own scatter;
+    - the bar is already the best score any Sun Haven piece has had;
+    - at a full point, pieces with named misreads would pass.
+    The owner: "Let's keep it than". The margin stays at 0.5.
   - Effect on the reset sample:
     - The woman's round 13 version (8 against 8.5) passes and locks.
     - Her round 14 version scored 7.5, because the back view read as a side ponytail, so the round 13 version is the
