@@ -219,8 +219,10 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   drawing, not inspection).
 - Likeness photos received (owner, Dec 13): "thats caitlyn" (10 photos) and "thats everett" (6 photos). They are kept
   only in the coordinator's scratchpad, with private likeness notes. They are never in the repo, a commit, the game or
-  any upload. If the container is lost, ask the owner again. Coordinator's rule for the portraits: Caitlyn is a real
-  person, so her portraits stay modest: everyday clothes like her photos, natural proportions, no cleavage option and
-  no fuller-figure treatment. The owner's "full, curvier" portrait direction is for made-up adult characters only.
-  Everett is a child: modest, never in danger, no romance, no gore. Bystanders in the photos are never drawn, and
-  neither are the brand logos on their clothes.
+  any upload. If the container is lost, ask the owner again. Everett is a child: modest, never in danger, no romance, no
+  gore. Bystanders in the photos are never drawn, and neither are the brand logos on their clothes.
+- Caitlyn's portrait (owner, Dec 13, overriding the coordinator's first "modest" rule): "no for caitlnyn since she is an
+  adult she needs cleavage or she will be offended and thinks its an insult we talked about this earlier". Caitlyn is an
+  adult (25 in the story too). Her chat portrait gets a low-cut top with cleavage, like the other adult women. It is
+  drawn at her own natural proportions from her photos, keeping the earlier likeness rule (true proportions, no
+  exaggeration). It stays tasteful and non-explicit: clothed, no suggestive pose.
