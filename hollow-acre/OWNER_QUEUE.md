@@ -254,3 +254,8 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   now needs 7+ beside Sun Haven, and must beat today's art. There is no round limit: a plateau sends the piece to a
   drill of its weak skill, and a piece still stuck after a drill goes to the owner with an honest side-by-side. The
   locked P1 pieces (hair locked at 6 against our own standard) are rechecked against 7 at F6.
+- The exception (owner, Dec 13): "the rule is 7 unless you feel the ai is being unfair and it will never reach 7". The
+  coordinator may lock a piece below 7 only under written conditions (SH_PARITY_PLAN §4): a harsh run (the Sun Haven
+  control under 8); critic points that go against the owner's rulings or Sun Haven itself; a fresh second critic
+  disagreeing by 1+; or a true plateau after a drill. The floor is 6 beside Sun Haven and beating today's art. Every
+  such lock is reported to the owner with its reason.

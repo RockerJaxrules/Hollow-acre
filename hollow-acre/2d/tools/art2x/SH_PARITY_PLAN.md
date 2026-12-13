@@ -119,6 +119,17 @@ than their median reads flat; more than 1.5x their median reads as noise. Busts 
      3. Return to the piece.
      4. If a piece is still stuck after a drill, tell the owner where it stands, with an honest side-by-side. The owner
         decides; the bar doesn't drop on its own.
+   - **The coordinator's exception** (owner: "the rule is 7 unless you feel the ai is being unfair and it will never
+     reach 7"). The coordinator may lock a piece below 7 only when at least one of these holds, and writes down which:
+     1. **The critic is harsh on that run:** the hidden real Sun Haven control scores under 8.
+     2. **The critic's remaining points go against the owner's rulings or against Sun Haven itself.** Examples: it
+        marks down the approved style 2 proportions, the horror mood, the likeness, the child or modesty rules, or
+        something real Sun Haven art does too.
+     3. **A second, fresh blind critic disagrees** with the first by 1 point or more.
+     4. **A true plateau:** after a drill and two more rounds with the critic's fixes applied, the piece gained less than
+        half a point in total, and the critic's own first fix no longer moves it.
+     Even then, the piece must score at least 6 beside Sun Haven and beat today's art. The lock, its score and the
+     reason go into the area's handoff notes and the owner sheet, and the owner is told.
 6. **Install** behind `?hd=1`, run the full gate (smoke tests flag off, on and on the phone, every `test_*.js`,
    `hd_index` with 0 errors, the flag-off pixel comparison), then commit.
 7. **The area's owner sheet**, then the owner's yes.
@@ -320,7 +331,9 @@ Their process is the useful part, and we copy it.
 
 - **Made:**
   - the pass mark is **"7 beside Sun Haven and beats today's" for everything**, with no round limit (owner: "for
-    portaits to pass they need to be 7", then "make eveyrthign 7");
+    portaits to pass they need to be 7", then "make eveyrthign 7"). The one exception is the coordinator's, under the
+    written conditions in §4 (owner: "the rule is 7 unless you feel the ai is being unfair and it will never reach
+    7"), with 6 as the floor;
   - Sun Haven is the reference for everything;
   - the Blender method for volume;
   - the busts are 176x224, standing beside the talk box.
