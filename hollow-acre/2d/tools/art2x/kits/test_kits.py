@@ -34,7 +34,7 @@ def master_colours():
 
 
 def colours(img):
-    m = img[..., 3] > 0
+    m = img[..., 3] >= 128                      # the piece itself; the soft contact shadow (alpha < 128) is not a palette colour
     return {tuple(int(v) for v in c) for c in np.unique(img[m][:, :3], axis=0)}
 
 
