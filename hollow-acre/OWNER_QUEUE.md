@@ -308,3 +308,8 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   3. Caitlyn's eye colour (grey-green from the photos, or blue as today), still open.
   4. The game's night look: the moonlit grade turns everything a saturated blue in brightened previews. Keep it, or
      revisit it in P4.8.
+  5. FOR YOUR INFORMATION: the first material kit passed. The wood kit's test crate went 5.5, 6.0, 6.5. Four different
+     hidden Sun Haven wooden pieces scored 4.0-5.0 with the same critic, so by your rule (the Sun Haven comparison's
+     score or higher) it passes, with the critic's last fixes as polish. The caveat: the critic marks Sun Haven's
+     small furniture down (mirrored parts, flat fronts), so our standard is stricter than Sun Haven's own there. Stone
+     is in round 2 (bar 7.5 from Sun Haven's wishing well; ours 5.5 in round 1), and leaves are next.
