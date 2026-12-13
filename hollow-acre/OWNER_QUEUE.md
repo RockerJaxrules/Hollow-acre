@@ -265,3 +265,18 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   gives a real Sun Haven piece of the same kind, unlabelled, in the same round, and it must also beat today's art.
   There is no round limit. A piece still stuck after a drill goes to the owner with an honest side-by-side. For
   portraits the bar in round 3 would have been 8.5 (ours: 4.5).
+- Overnight (owner, Dec 13, going to bed): "I won't be able to accept or allow any prompts so just take this I allow
+  anything you want to do". This is taken as leave to keep working without waiting, inside every standing rule:
+  - pushes only to the branch, and no pull requests;
+  - the photos stay private;
+  - the Sun Haven match is required, with no exceptions.
+  Nothing outward-facing or irreversible happens beyond the usual branch commits. Decisions the rules reserve for the
+  owner wait in the morning list below.
+- MORNING LIST (decisions and things to look at):
+  1. The P4 Source of Truth slice plan (world/SOT_PLAN.md and judge/p4_sot_owner), if ready: approve or change the
+     slice before any world art is drawn.
+  2. The portrait drills: if two rounds of the hand-placed method still gain under half a point, the owner's call on
+     how to go on (keep going, a simpler portrait style, or a human artist for portraits only).
+  3. Caitlyn's eye colour (grey-green from the photos, or blue as today), still open.
+  4. The game's night look: the moonlit grade turns everything a saturated blue in brightened previews. Keep it, or
+     revisit it in P4.8.
