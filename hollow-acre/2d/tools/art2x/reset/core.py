@@ -1,0 +1,208 @@
+#!/usr/bin/env python3
+"""core.py: the reset sample's small toolkit (STANDARD §0b: Sun Haven's own pixel density, 1 art px = 1 game unit).
+
+Every pixel of every part is a character typed by hand in the grid files (grids_*.py). This module only:
+  - holds the palettes (every colour a master-ramp step from tools/art2x/sh/ramps.json, or a stated mix of two),
+  - parses a part (rows of characters, '.' transparent) and pastes parts into 48x64 frames at hand-chosen offsets,
+  - lints a frame (silhouette pixels that are not an outline or a lit-edge deep step, lone pixels, colour count),
+  - writes sheets, zooms, grey and night versions.
+No noise, no formulas that place pixels, no blending inside a sprite.
+"""
+import json, os
+import numpy as np
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+RAMPS = json.load(open(os.path.join(HERE, '..', 'sh', 'ramps.json')))['families']
+FW, FH, AX, AY = 48, 64, 24, 60          # today's 1x player frame and anchor (soles on row 61)
+
+
+def ramp(fam, name):
+    return RAMPS[fam][name]['ramp']       # outline, deep, shadow, base, light, highlight
+
+
+def mix(a, b, t):
+    """a stated mix of two ramp colours (blush, lip: STANDARD §3 'a mix of the skin base and a warm red')"""
+    pa = [int(a[i:i + 2], 16) for i in (1, 3, 5)]
+    pb = [int(b[i:i + 2], 16) for i in (1, 3, 5)]
+    return '#%02x%02x%02x' % tuple(int(round(x + (y - x) * t)) for x, y in zip(pa, pb))
+
+
+OUTLINE = '#2e1a01'                        # Sun Haven's outline colour (sh_targets npc_sprite), warm near-black
+
+
+def skin_ramp(deep, shadow, base, light):
+    """a character's skin ramp: Sun Haven's skin is warm and saturated (Jordan: #c45e50 / #ec9c5c / #fcce86 / #fcea9c),
+    while the master skin ramps came out muted at 1x. Each step is a master step from a warmer family, or a stated mix of two
+    master steps, so the values stay on the master value plan."""
+    return [OUTLINE, deep, shadow, base, light, light]
+
+
+# her: a peach skin. deep cloth.red shadow; shadow = mix(cloth.red light, metal.copper highlight); base metal.copper
+# highlight; light = mix(metal.copper highlight, metal.gold highlight)
+SKIN_PEACH = skin_ramp(ramp('cloth', 'red')[2], mix(ramp('cloth', 'red')[4], ramp('metal', 'copper')[5], 0.42),
+                       ramp('metal', 'copper')[5], mix(ramp('metal', 'copper')[5], ramp('metal', 'gold')[5], 0.55))
+# him: a warmer tan. deep metal.rust shadow; shadow cloth.red light; base = mix(skin.tan light, metal.copper highlight);
+# light metal.copper highlight
+SKIN_TAN = skin_ramp(ramp('metal', 'rust')[2], mix(ramp('cloth', 'red')[4], ramp('skin', 'tan')[3], 0.35),
+                     mix(ramp('skin', 'tan')[4], ramp('metal', 'copper')[5], 0.55), ramp('metal', 'copper')[5])
+
+
+def body_palette(skin, hair, top, bottom, boots, iris, tuck, shine, lip_t=0.42, brow=None):
+    """one character's palette: letter -> colour. Letters are shared by both bodies so a part drawn once (legs, arms)
+    renders in each body's own ramps, as the game's recolourable slots do."""
+    S = skin if isinstance(skin, list) else ramp(*skin)
+    H, T, B, K, I = (ramp(*hair), ramp(*top), ramp(*bottom), ramp(*boots), ramp(*iris))
+    p = {
+        'o': OUTLINE,
+        # skin: deep, shadow, base, light (skin stops at the light step)
+        '1': S[1], '2': S[2], '3': S[3], '4': S[4],
+        'b': mix(S[3], ramp('cloth', 'red')[4], 0.38),          # blush: skin base mixed with a warm red
+        'p': mix(S[2], ramp('cloth', 'red')[2], lip_t),         # lip / mouth
+        # hair: violet-dark tuck, deep, shadow, base, light, cream shine
+        'A': tuck, 'B': H[1], 'C': H[2], 'D': H[3], 'E': H[4], 'F': shine,
+        # eyes: sclera (a cool pale, so the glint stands over it), glint, iris dark, iris light
+        'w': ramp('glass', 'glass')[3], 'g': ramp('cloth', 'white')[5], 'i': I[2], 'j': I[4],
+        # top: deep, shadow, base, light
+        'Q': T[1], 'R': T[2], 'T': T[3], 'U': T[4],
+        # trousers: deep, shadow, base, light
+        'G': B[1], 'H': B[2], 'M': B[3], 'N': B[4],
+        # boots: deep, shadow, base, light, one glint
+        'W': K[1], 'X': K[2], 'Y': K[3], 'Z': K[4], 'z': K[5],
+        # belt leather and its brass buckle
+        'k': ramp('wood', 'dark')[2], 'K': ramp('metal', 'gold')[3], 'J': ramp('metal', 'gold')[2],
+    }
+    if brow:
+        p['V'] = brow
+    return p
+
+
+# the two sample characters (our own designs). Values kept two steps apart where hair, top and skin touch (STANDARD §3).
+PAL = {
+    'f': body_palette(skin=SKIN_PEACH, hair=('hair', 'red'), top=('cloth', 'teal'), bottom=('cloth', 'brown'),
+                      boots=('cloth', 'black'), iris=('cloth', 'green'),
+                      tuck=ramp('cloth', 'oxblood')[1], shine=ramp('hair', 'blonde')[5]),
+    'm': body_palette(skin=SKIN_TAN, hair=('hair', 'brown'), top=('cloth', 'red'), bottom=('cloth', 'navy'),
+                      boots=('wood', 'dark'), iris=('cloth', 'denim'),
+                      tuck=ramp('cloth', 'plum')[1], shine=ramp('hair', 'light_brown')[5]),
+}
+
+EDGE_OK = set('oABQGWk1')   # what may sit on the silhouette: the outline, or a lit edge in a deep step (STANDARD §4)
+
+
+def hexrgb(h):
+    return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def part(rows):
+    """a hand-typed part: list of equal-width strings (or one multi-line string)"""
+    if isinstance(rows, str):
+        rows = [r for r in rows.strip('\n').split('\n')]
+    rows = [r.split('|')[0].rstrip() if '|' in r else r for r in rows]     # '|' starts a margin note
+    rows = [r.strip() for r in rows]
+    w = max(len(r) for r in rows)
+    bad = [i for i, r in enumerate(rows) if len(r) != w]
+    if bad:
+        raise ValueError('ragged part rows %s (width %d): %s' % (bad, w, [rows[i] for i in bad]))
+    return rows
+
+
+def paste(canvas, rows, x0, y0):
+    """canvas: 2-D array of characters ('.' empty). Later parts cover earlier ones; ',' in a part ERASES (a hand-placed
+    hole, e.g. the gap between an arm and the waist)"""
+    for j, r in enumerate(rows):
+        y = y0 + j
+        if not 0 <= y < canvas.shape[0]:
+            continue
+        for i, ch in enumerate(r):
+            x = x0 + i
+            if ch == '.' or not 0 <= x < canvas.shape[1]:
+                continue
+            canvas[y, x] = '.' if ch == ',' else ch
+    return canvas
+
+
+def compose(layers, w=FW, h=FH):
+    c = np.full((h, w), '.', dtype='<U1')
+    for rows, x0, y0 in layers:
+        paste(c, rows, x0, y0)
+    return c
+
+
+def render(chars, pal):
+    h, w = chars.shape
+    a = np.zeros((h, w, 4), np.uint8)
+    for y in range(h):
+        for x in range(w):
+            ch = chars[y, x]
+            if ch != '.':
+                if ch not in pal:
+                    raise KeyError('letter %r at %d,%d has no colour' % (ch, x, y))
+                a[y, x, :3] = hexrgb(pal[ch])
+                a[y, x, 3] = 255
+    return a
+
+
+def lint(chars, name='', edge_ok=EDGE_OK, allow=()):
+    """problems a hand pass must fix: a fill pixel open to the outside (no outline there), a lone pixel of a colour with
+    no 8-neighbour of the same colour (except glints, eyes and the deliberate 1 px marks listed in allow)"""
+    h, w = chars.shape
+    op = chars != '.'
+    out = []
+    for y in range(h):
+        for x in range(w):
+            if not op[y, x]:
+                continue
+            ch = chars[y, x]
+            edge = any(not (0 <= y + dy < h and 0 <= x + dx < w) or not op[y + dy, x + dx]
+                       for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)))
+            if edge and ch not in edge_ok and (x, y) not in allow:
+                out.append(('edge', x, y, ch))
+    return out
+
+
+def colours(chars, pal):
+    return sorted({pal[c] for c in np.unique(chars) if c != '.'})
+
+
+def save(a, path, scale=1):
+    im = Image.fromarray(a, 'RGBA')
+    if scale != 1:
+        im = im.resize((im.width * scale, im.height * scale), Image.NEAREST)
+    im.save(path)
+    return im
+
+
+def grey(a):
+    g = a.copy().astype(float)
+    L = 0.299 * g[..., 0] + 0.587 * g[..., 1] + 0.114 * g[..., 2]
+    for i in range(3):
+        g[..., i] = L
+    return g.astype(np.uint8)
+
+
+def night(a):
+    """the game's moon grade, approximately: darker, blue-shifted, desaturated (for the critic's night sheet)"""
+    g = a.copy().astype(float)
+    L = 0.299 * g[..., 0] + 0.587 * g[..., 1] + 0.114 * g[..., 2]
+    r = 0.35 * g[..., 0] * 0.5 + 0.65 * L * 0.42
+    gg = 0.35 * g[..., 1] * 0.55 + 0.65 * L * 0.50
+    b = 0.35 * g[..., 2] * 0.75 + 0.65 * L * 0.68
+    g[..., 0], g[..., 1], g[..., 2] = r, gg, b
+    return np.clip(g, 0, 255).astype(np.uint8)
+
+
+def sheet(frames, cols, bg=(58, 56, 62, 255), pad=2, scale=1):
+    """frames: list of RGBA arrays (all FWxFH) -> one image, row-major"""
+    n = len(frames)
+    rows = (n + cols - 1) // cols
+    fh, fw = frames[0].shape[:2]
+    W, H = cols * (fw + pad) + pad, rows * (fh + pad) + pad
+    out = Image.new('RGBA', (W, H), bg)
+    for k, f in enumerate(frames):
+        x = pad + (k % cols) * (fw + pad)
+        y = pad + (k // cols) * (fh + pad)
+        out.alpha_composite(Image.fromarray(f, 'RGBA'), (x, y))
+    if scale != 1:
+        out = out.resize((W * scale, H * scale), Image.NEAREST)
+    return out

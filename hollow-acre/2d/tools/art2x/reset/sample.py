@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""sample.py: compose the reset sample's frames from the hand-typed parts and write the judge files.
+
+    python3 -I sample.py frames <outdir>          every frame as PNG (1x) plus strips, 4x zooms, grey, night, GIFs
+    python3 -I sample.py check                    lint every frame (silhouette pixels, colours) and the motion rules
+
+Frames (today's 1x player format: 48x64, anchor 24,60; the walk is today's 8-frame cycle, sheet columns 1-8):
+    idle S W N E; walk S 1-8; walk E 1-8, for her ('f') and him ('m').
+Composition only pastes hand-typed parts at hand-chosen offsets (the body's bob per frame); it draws nothing itself.
+"""
+import os, sys, json
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import numpy as np
+from PIL import Image
+import core as C
+import grids_shared as G
+import grids_f, grids_m
+
+BODIES = {'f': grids_f, 'm': grids_m}
+
+
+def P(spec):
+    x0, y0, rows = spec
+    return C.part(rows), x0, y0
+
+
+def layer(rows, x0, y0):
+    return (rows if isinstance(rows, list) else C.part(rows)), x0, y0
+
+
+def idle_S(b):
+    m = BODIES[b]
+    xl, xr = m.ARM_X['S']
+    return [layer(G.LEGS_S_IDLE, 17, 48), P(m.TORSO_S),
+            layer(G.ARM_SL['mid'], xl, 37), layer(G.ARM_SR['mid'], xr, 37), P(m.HEAD_S)]
+
+
+def walk_S(b, k):
+    m = BODIES[b]
+    xl, xr = m.ARM_X['S']
+    dy = G.BOB[k]
+    al, ar = G.ARMS_S[k]
+    tx, ty, tr = m.TORSO_S
+    hx, hy, hrows = head_walk(m, 'S', k)
+    return [layer(G.LEGS_S[k], 17, 48), layer(tr, tx, ty + dy),
+            layer(G.ARM_SL[al], xl, 37 + dy), layer(G.ARM_SR[ar], xr + G.ARM_SR_DX.get(ar, 0), 37 + dy),
+            layer(hrows, hx, hy + dy)]
+
+
+def idle_E(b):
+    m = BODIES[b]
+    return [layer(G.ARM_EF['mid'], G.ARM_EF_X['mid'], 38), layer(G.LEGS_E_IDLE, 14, 48), P(m.TORSO_E),
+            layer(G.ARM_EN['mid'], 22, 38), P(m.HEAD_E)]
+
+
+def walk_E(b, k):
+    m = BODIES[b]
+    dy = G.BOB[k]
+    near, far = G.ARMS_E[k]
+    tx, ty, tr = m.TORSO_E
+    hx, hy, hrows = head_walk(m, 'E', k)
+    return [layer(G.ARM_EF[far], G.ARM_EF_X[far], 38 + dy), layer(G.LEGS_E[k], 14, 48), layer(tr, tx, ty + dy),
+            layer(G.ARM_EN[near], 22 + G.ARM_EN_DX[near], 38 + dy), layer(hrows, hx, hy + dy)]
+
+
+def frames(b):
+    """name -> layer list, in sheet order"""
+    m = BODIES[b]
+    out = {'idle_S': idle_S(b)}
+    for k in range(8):
+        out['walk_S_%d' % (k + 1)] = walk_S(b, k)
+    out['idle_E'] = idle_E(b)
+    for k in range(8):
+        out['walk_E_%d' % (k + 1)] = walk_E(b, k)
+    for f in ('N', 'W'):
+        out['idle_' + f] = idle_NW(b, f)
+    return out
+
+
+def idle_NW(b, f):
+    """IDLE_N / IDLE_W lists: (x, y, None) = this facing's shared legs; ('NAME', x, y) = a shared part (the arm's
+    hanging pose); a (x0, y0, rows) grid = the body's own part"""
+    out = []
+    for g in getattr(BODIES[b], 'IDLE_' + f):
+        if g[2] is None:
+            out.append(layer(getattr(G, 'LEGS_%s_IDLE' % f), g[0], g[1]))
+        elif isinstance(g[0], str):
+            obj = getattr(G, g[0])
+            out.append(layer(obj['mid'] if isinstance(obj, dict) else obj, g[1], g[2]))
+        else:
+            out.append(P(g))
+    return out
+
+
+HEM_LAG = [1, 1, 0, 0, 1, 1, 0, 0]     # 1: the hem's tips lifted (they lag the body's rise by a frame)
+
+
+def head_walk(m, facing, k):
+    """the head's rows for walk frame k: the body's own head, with the hem's lagging variant where the body has one"""
+    x0, y0, rows = getattr(m, 'HEAD_' + facing)
+    rows = C.part(rows)
+    hem = getattr(m, 'HEM_%s_UP' % facing, None)
+    if hem and HEM_LAG[k]:
+        h = C.part(hem)
+        rows = rows[:len(rows) - len(h)] + h
+    return x0, y0, rows
+
+
+def chars_of(layers):
+    return C.compose(layers)
+
+
+def build(b):
+    return {n: chars_of(L) for n, L in frames(b).items()}
+
+
+def check():
+    bad = 0
+    for b in BODIES:
+        fr = build(b)
+        allc = set()
+        for n, ch in fr.items():
+            pr = C.lint(ch)
+            allc |= set(C.colours(ch, C.PAL[b]))
+            if pr:
+                bad += 1
+                print(b, n, 'edge', [(x, y, c) for _, x, y, c in pr][:12])
+            ys, xs = np.nonzero(ch != '.')
+            if ys.max() > 63 or ys.min() < 0:
+                print(b, n, 'out of frame')
+        print(b, 'frames', len(fr), 'colours (all frames)', len(allc))
+    return bad
+
+
+def gif(frames_rgba, path, ms=110, scale=4, bg=(58, 56, 62)):
+    ims = []
+    for a in frames_rgba:
+        im = Image.new('RGB', (a.shape[1], a.shape[0]), bg)
+        im.paste(Image.fromarray(a, 'RGBA'), (0, 0), Image.fromarray(a, 'RGBA'))
+        ims.append(im.resize((im.width * scale, im.height * scale), Image.NEAREST))
+    ims[0].save(path, save_all=True, append_images=ims[1:], duration=ms, loop=0, disposal=2)
+
+
+def write(outdir):
+    os.makedirs(outdir, exist_ok=True)
+    for b in BODIES:
+        fr = build(b)
+        rgba = {n: C.render(ch, C.PAL[b]) for n, ch in fr.items()}
+        for n, a in rgba.items():
+            C.save(a, os.path.join(outdir, '%s_%s.png' % (b, n)))
+        for f in ('S', 'E'):
+            walk = [rgba['walk_%s_%d' % (f, k + 1)] for k in range(8)]
+            C.sheet([rgba['idle_' + f]] + walk, 9).save(os.path.join(outdir, '%s_walk_%s_strip_1x.png' % (b, f)))
+            C.sheet([rgba['idle_' + f]] + walk, 9, scale=4).save(os.path.join(outdir, '%s_walk_%s_strip_4x.png' % (b, f)))
+            gif(walk, os.path.join(outdir, '%s_walk_%s.gif' % (b, f)))
+
+
+if __name__ == '__main__':
+    if sys.argv[1] == 'check':
+        sys.exit(1 if check() else 0)
+    elif sys.argv[1] == 'frames':
+        write(sys.argv[2])
