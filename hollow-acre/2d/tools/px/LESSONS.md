@@ -3498,3 +3498,39 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [reset r13 critic] Side on, hair under a brim that runs down to the collar merges with the vest in grey: cut it at the
   nape. A drop shadow running up a crate's side reads as a UI drop shadow: a shadow is a band on the ground along the
   base, out to the light's far side.
+- [reset r14, measured hue shift per material cluster] (CIE L*C*h, deepest step -> lightest step that holds 3+ px; study
+  only, nothing copied). Sun Haven, the drill's best pieces:
+
+  | piece / material | hue path (deg) | shift | L* span | chroma |
+  |---|---|---|---|---|
+  | Liam skin (brown) | 51 > 49 > 65 > 84 | +33 to yellow | 36-68 | 26 > 40, the light keeps it |
+  | Anne skin (pale) | 13 > 23 > 32 > 65 > 79 | +66, rosy shadows to yellow lights | 65-92 | 25 > 12, shadows richer |
+  | Liam hair (brown) | 44 > 45 > 61 | +16 to yellow | 22-52 | 19 > 28 > 23 |
+  | Anne hair (lavender) | 300 > 293 > 275 | -25, lights to blue | 32-85 | 21 > 25 > 12 |
+  | Anne white fur | 249 > 218 > 137 | shadows cool blue-grey | 42-99 | 8-10 |
+  | Anne gold trim | 43 > 71 > 82 | +39 to yellow | 33-77 | 37 > 73 |
+  | Liam purple / crimson cloth | 303 > 315 / 29 > 21 | +12 to magenta / -8 | 39-61 / 23-33 | 43 > 54 / 32 > 42 |
+  | Crate of Apples wood | 33 > 53 > 68 | +35 to yellow | 22-47 | 10 > 24 > 34, dull deep, rich light |
+  | Crate of Apples iron | 325 > 217 > 118 | violet deep, blue-grey body, warm light | 29-57 | 4-10 |
+  | Shipping crate wood | 47-53 shadows > 76 light | +29 to yellow | 19-58 | 24 > 37 > 27 |
+
+  Ours, round 13 -> round 14:
+
+  | material | round 13 | round 14 |
+  |---|---|---|
+  | her skin | 25 > 51 > 62 > 76, light C 18 | 25 > 35 > 62 > 82, light C 31 (rosy shadow, warm light) |
+  | his skin | 34 > 48 > 57 > 68 | 34 > 42 > 57 > 77 |
+  | his hat | felt brown 39 > 75, L* 22-62, 53 % one mid step | straw 36 > 62 > 74 > 85 > 86, L* 27-87, body L* 60 |
+  | her boots | greys 302 > 285, L* 17-31 | violet 308 > warm 58 |
+  | his shirt | base and light 2 L* apart, deep a grey | 352 > 59 > 72 > 83, L* 27-77 |
+  | his vest light | 10 (cooler than its base 21) | 29 (warmer) |
+  | his jeans / boots | deep a warm brown 21 / 32 | violet deeps 352 / 336, lighter warm or blue lit edges |
+  | crate boards | 21 > 32 > 44 > 62, L* 18-64 | 4 > 36 > 49 > 59 > 68, L* 17-65 |
+  | crate lid | 2 steps, 84 % one colour | 3 steps 62 > 72 > 79, 18/65/18 % |
+  | crate iron | near-black, L* 11-40 | violet L* 21 > blue-grey 39 > warm 59 |
+
+  What the numbers said: our skin and hair ramps ALREADY shifted as far as Sun Haven's (her hair +67, her skin +52); the
+  flat clusters were the hat (a felt-brown ramp crowded into one mid step), the near-black greys (boots, iron), a shirt
+  whose light sat 2 L* over its base, a lid in one colour, and lights cooler than their base (his vest). Fix those by
+  ramp, not by more detail: deeps toward violet or rose and richer, lights toward yellow and kept saturated, 50+ L* a
+  cluster where the material allows, each step actually used.
