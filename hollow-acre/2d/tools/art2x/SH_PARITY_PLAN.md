@@ -139,6 +139,9 @@ than their median reads flat; more than 1.5x their median reads as noise. Busts 
    - It locks when (a) is no more than 0.5 under the bar and (b) is yes. The critic's first fix is applied as lock
      polish. The polished version keeps its lock only if a check confirms it has not got worse; otherwise the version
      that passed is the one that locks.
+   - A lock is judged against the bar of the round it passed in. Example: the reset woman passed in round 13 at 8,
+     with a bar of 8.5. In round 15 her polished version again scored 8, while a hidden Sun Haven figure scored 9.
+     She stays locked, because her score did not drop.
    - If two rounds in a row gain less than half a point (a plateau):
      1. Name the weak skill, for example faces, folds or foliage.
      2. Run that skill's **drill** (§6, F5) until the drill itself matches its Sun Haven comparison.
