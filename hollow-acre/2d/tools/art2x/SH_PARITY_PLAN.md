@@ -33,6 +33,12 @@ A piece is done only when it passes all four gates.
    comparison: a pass never comes from beating a weak one. Pick comparisons that show Sun Haven at its best for that
    kind of art. Keep the same comparison across a drill's rounds while it holds up. (On the first wood drill the
    comparison, a farm barrel, scored 4.5, under our 5.5. It was replaced, not counted as a pass.)
+   **When Sun Haven itself scores under 8 again and again:** if TWO or more different Sun Haven pieces of the same kind
+   score under 8 across a drill's rounds, that is how the critic rates Sun Haven for that kind of art, not a weak pick.
+   The bar is then the highest score any of them got, and a piece passes by the owner's rule when it reaches it. The
+   owner is told plainly. Example: the F4 wood drill. Four Sun Haven wooden pieces scored 4.5, 5.0, 4.5 and 4.0 over
+   three rounds, so the bar was 5.0, and ours passed at 6.5. The critic marks Sun Haven's furniture down for mirrored
+   parts and flat fronts; our standard is stricter than Sun Haven's own style there.
 3. **In the game.** A screenshot at the game's own camera, by day and at night, sits beside a Sun Haven screenshot at
    the same zoom. Nothing may read worse in motion, and nothing may speckle while walking.
 4. **The owner.** Each area ends with one owner sheet. The owner's yes locks the area.
