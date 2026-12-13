@@ -40,17 +40,18 @@ def walk_S(b, k):
     xl, xr = m.ARM_X['S']
     dy = G.BOB[k]
     al, ar = G.ARMS_S[k]
+    sx = G.SWAY_S[k]
     tx, ty, tr = m.TORSO_S
     hx, hy, hrows = head_walk(m, 'S', k)
-    return [layer(G.LEGS_S[k], 17, 48), layer(tr, tx, ty + dy),
-            layer(G.ARM_SL[al], xl, 37 + dy), layer(G.ARM_SR[ar], xr + G.ARM_SR_DX.get(ar, 0), 37 + dy),
-            layer(hrows, hx, hy + dy)]
+    return [layer(G.LEGS_S[k], 17, 48), layer(tr, tx + sx, ty + dy),
+            layer(G.ARM_SL[al], xl + G.ARM_SL_DX.get(al, 0) + sx, 37 + dy), layer(G.ARM_SR[ar], xr + G.ARM_SR_DX.get(ar, 0) + sx, 37 + dy),
+            layer(hrows, hx + sx, hy + dy)]
 
 
 def idle_E(b):
     m = BODIES[b]
     return [layer(G.ARM_EF['mid'], G.ARM_EF_X['mid'], 38), layer(G.LEGS_E_IDLE, 14, 48), P(m.TORSO_E),
-            layer(G.ARM_EN['mid'], 22, 38), P(m.HEAD_E)]
+            layer(G.ARM_EN['mid'], G.ARM_EN_X['mid'], 38), P(m.HEAD_E)]
 
 
 def walk_E(b, k):
@@ -60,7 +61,7 @@ def walk_E(b, k):
     tx, ty, tr = m.TORSO_E
     hx, hy, hrows = head_walk(m, 'E', k)
     return [layer(G.ARM_EF[far], G.ARM_EF_X[far], 38 + dy), layer(G.LEGS_E[k], 14, 48), layer(tr, tx, ty + dy),
-            layer(G.ARM_EN[near], 22 + G.ARM_EN_DX[near], 38 + dy), layer(hrows, hx, hy + dy)]
+            layer(G.ARM_EN[near], G.ARM_EN_X[near], 38 + dy), layer(hrows, hx, hy + dy)]
 
 
 def frames(b):

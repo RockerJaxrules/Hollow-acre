@@ -38,21 +38,39 @@ def skin_ramp(deep, shadow, base, light):
     return [OUTLINE, deep, shadow, base, light, light]
 
 
-# her: a peach skin. deep cloth.red shadow; shadow = mix(cloth.red light, metal.copper highlight); base metal.copper
-# highlight; light = mix(metal.copper highlight, metal.gold highlight)
-SKIN_PEACH = skin_ramp(ramp('cloth', 'red')[2], mix(ramp('cloth', 'red')[4], ramp('metal', 'copper')[5], 0.42),
-                       ramp('metal', 'copper')[5], mix(ramp('metal', 'copper')[5], ramp('metal', 'gold')[5], 0.55))
-# him: a warmer tan. deep metal.rust shadow; shadow cloth.red light; base = mix(skin.tan light, metal.copper highlight);
+# round 2 (critic: warmer, more saturated faces; the face's light reaches cream; the hands a step under the face).
+# her: deep cloth.red shadow; shadow = mix(cloth.red light, metal.copper highlight); base = mix(metal.copper highlight,
+# cloth.red highlight); light = mix(metal.copper highlight, metal.gold highlight), a cream
+SKIN_PEACH = skin_ramp(ramp('cloth', 'red')[2], mix(ramp('cloth', 'red')[4], ramp('metal', 'copper')[5], 0.30),
+                       mix(ramp('metal', 'copper')[5], ramp('cloth', 'red')[5], 0.35),
+                       mix(ramp('metal', 'copper')[5], ramp('metal', 'gold')[5], 0.60))
+# him: deep metal.rust shadow; shadow = mix(cloth.red light, skin.tan base); base = mix(cloth.red highlight, skin.tan light);
 # light metal.copper highlight
-SKIN_TAN = skin_ramp(ramp('metal', 'rust')[2], mix(ramp('cloth', 'red')[4], ramp('skin', 'tan')[3], 0.35),
-                     mix(ramp('skin', 'tan')[4], ramp('metal', 'copper')[5], 0.55), ramp('metal', 'copper')[5])
+SKIN_TAN = skin_ramp(ramp('metal', 'rust')[2], mix(ramp('cloth', 'red')[4], ramp('skin', 'tan')[3], 0.25),
+                     mix(ramp('cloth', 'red')[5], ramp('skin', 'tan')[4], 0.45), ramp('metal', 'copper')[5])
+
+
+def garment(deep, shadow, base, light):
+    """a garment's four steps (round 2: 3-4 tones a garment, neighbours two value steps apart in grey)"""
+    return [OUTLINE, deep, shadow, base, light, light]
+
+
+T = lambda f, n, i: ramp(f, n)[i]
+TOP_F = garment(T('cloth', 'teal', 3), T('cloth', 'teal', 4), mix(T('cloth', 'teal', 4), T('cloth', 'teal', 5), 0.45),
+                mix(T('cloth', 'teal', 4), T('cloth', 'teal', 5), 0.75))          # teal lifted: base value .59
+BOT_F = garment(T('cloth', 'brown', 1), T('cloth', 'brown', 2), T('cloth', 'brown', 3), T('cloth', 'brown', 4))   # .33
+BOOT_F = garment(T('cloth', 'black', 1), T('cloth', 'black', 1), T('cloth', 'black', 2), T('cloth', 'black', 3))  # .22
+TOP_M = garment(T('cloth', 'red', 1), T('cloth', 'red', 2), T('cloth', 'red', 3), T('cloth', 'red', 4))   # brick: base .40, apart from the skin's shadow
+BOT_M = garment(T('cloth', 'navy', 1), T('cloth', 'navy', 1), T('cloth', 'navy', 2), T('cloth', 'navy', 3))       # .22
+BOOT_M = garment(T('wood', 'dark', 1), T('wood', 'dark', 2), T('wood', 'dark', 3), T('wood', 'dark', 4))          # .28
 
 
 def body_palette(skin, hair, top, bottom, boots, iris, tuck, shine, lip_t=0.42, brow=None):
     """one character's palette: letter -> colour. Letters are shared by both bodies so a part drawn once (legs, arms)
     renders in each body's own ramps, as the game's recolourable slots do."""
     S = skin if isinstance(skin, list) else ramp(*skin)
-    H, T, B, K, I = (ramp(*hair), ramp(*top), ramp(*bottom), ramp(*boots), ramp(*iris))
+    H, I = ramp(*hair), ramp(*iris)
+    T, B, K = [x if isinstance(x, list) else ramp(*x) for x in (top, bottom, boots)]
     p = {
         'o': OUTLINE,
         # skin: deep, shadow, base, light (skin stops at the light step)
@@ -68,7 +86,7 @@ def body_palette(skin, hair, top, bottom, boots, iris, tuck, shine, lip_t=0.42, 
         # trousers: deep, shadow, base, light
         'G': B[1], 'H': B[2], 'M': B[3], 'N': B[4],
         # boots: deep, shadow, base, light, one glint
-        'W': K[1], 'X': K[2], 'Y': K[3], 'Z': K[4], 'z': K[5],
+        'W': K[1], 'X': K[2], 'Y': K[3], 'Z': K[4], 'z': ramp('cloth', 'white')[4],
         # belt leather and its brass buckle
         'k': ramp('wood', 'dark')[2], 'K': ramp('metal', 'gold')[3], 'J': ramp('metal', 'gold')[2],
     }
@@ -79,11 +97,11 @@ def body_palette(skin, hair, top, bottom, boots, iris, tuck, shine, lip_t=0.42, 
 
 # the two sample characters (our own designs). Values kept two steps apart where hair, top and skin touch (STANDARD §3).
 PAL = {
-    'f': body_palette(skin=SKIN_PEACH, hair=('hair', 'red'), top=('cloth', 'teal'), bottom=('cloth', 'brown'),
-                      boots=('cloth', 'black'), iris=('cloth', 'green'),
+    'f': body_palette(skin=SKIN_PEACH, hair=('hair', 'red'), top=TOP_F, bottom=BOT_F,
+                      boots=BOOT_F, iris=('cloth', 'green'),
                       tuck=ramp('cloth', 'oxblood')[1], shine=ramp('hair', 'blonde')[5]),
-    'm': body_palette(skin=SKIN_TAN, hair=('hair', 'brown'), top=('cloth', 'red'), bottom=('cloth', 'navy'),
-                      boots=('wood', 'dark'), iris=('cloth', 'denim'),
+    'm': body_palette(skin=SKIN_TAN, hair=('hair', 'brown'), top=TOP_M, bottom=BOT_M,
+                      boots=BOOT_M, iris=('cloth', 'denim'),
                       tuck=ramp('cloth', 'plum')[1], shine=ramp('hair', 'light_brown')[5]),
 }
 

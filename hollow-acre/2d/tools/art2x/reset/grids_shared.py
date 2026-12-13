@@ -2,90 +2,91 @@
 arms in their swing poses and the legs of every walk frame. Every pixel typed by hand.
 Legs facing S: x0 17, y0 48 (hips) - soles on y61 (y62 for a foot stepping toward the camera)."""
 
-# ---- arms facing S. Left = the screen-left arm (her right arm). y0 37 (the shoulder's top line) ------------------------
-# poses: mid (hanging), fwd1/fwd2 (swinging toward the camera: the hand lower, at fwd2 also in over the hip),
-#        back1/back2 (swinging away: the hand higher and a step darker)
+# ---- arms facing S. Left = the screen-left arm (her right arm). y0 37 (the shoulder's top line). Round 2 (critic: the
+# walk lives in the arms): swung from the shoulder; toward the camera the hand drops 2 px and comes 2 px in over the thigh,
+# away from it the hand rises 3 px and goes 1 px out, a step darker (hands about 5 px apart between the extremes). The
+# forearm and hand sit a step under the face (base and shadow); an elbow fold on the sleeve.
 ARM_SL = {
     'mid': """
 oooo
 oUTQ
 oUTQ
-oUTQ
 oTTQ
-oTRo
+oTRQ
+oRTo
 oTRo
 oUUo
-o43o
-o43o
-o43o
 o32o
 o32o
-.oo.
-""",
-    'fwd1': """
-oooo
-oUTQ
-oUTQ
-oUTQ
-oTTQ
-oTRo
-oTRo
-oUUo
-o43o
-o43o
-o43o
-o43o
-o32o
-o32o
-.oo.
-""",
-    'fwd2': """
-oooo.
-oUTQ.
-oUTQ.
-oUTQ.
-oTTQ.
-oTRo.
-oTRo.
-oUUo.
-o43o.
-o443o
-.o43o
-.o43o
-.o33o
-.o32o
-..oo.
-""",
-    'back1': """
-oooo
-oUTQ
-oUTQ
-oUTQ
-oTTQ
-oTRo
-oTRo
-oTTo
-o43o
-o43o
-o32o
-o32o
-.oo.
-""",
-    'back2': """
-oooo
-oUTQ
-oUTQ
-oUTQ
-oTTQ
-oTRo
-oTRo
-oTRo
 o32o
 o32o
 o21o
 .oo.
 """,
+    'fwd1': """
+oooo.
+oUTQ.
+oUTQ.
+oTTQ.
+oTRQ.
+oRTo.
+oTRo.
+.oUUo
+.o32o
+.o32o
+.o32o
+.o32o
+.o32o
+.o21o
+..oo.
+""",
+    'fwd2': """
+oooo..
+oUTQ..
+oUTQ..
+oTTQ..
+oTRQ..
+oRTo..
+.oTRo.
+.oUUo.
+.o332o
+..o32o
+..o32o
+..o32o
+..o32o
+..o32o
+..o21o
+...oo.
+""",
+    'back1': """
+oooo
+oUTQ
+oUTQ
+oTTQ
+oTRQ
+oRTo
+oTRo
+oTTo
+o32o
+o32o
+o21o
+.oo.
+""",
+    'back2': """
+.oooo
+.oUTQ
+.oUTQ
+.oTTQ
+oTRQ.
+oRTo.
+oTRo.
+oTTo.
+o21o.
+o21o.
+.oo..
+""",
 }
+ARM_SL_DX = {'back2': -1}
 ARM_SR = {
     'mid': """
 oooo
@@ -93,49 +94,50 @@ QRRo
 QRQo
 QRQo
 QRQo
-oRQo
+oQRo
 oRQo
 oTRo
 o21o
 o21o
 o21o
-o32o
+o21o
 o21o
 .oo.
 """,
     'fwd1': """
-oooo
-QRRo
-QRQo
-QRQo
-QRQo
-oRQo
-oRQo
-oTRo
-o21o
-o21o
-o21o
-o21o
-o32o
-o21o
-.oo.
-""",
-    'fwd2': """
 .oooo
 .QRRo
 .QRQo
 .QRQo
 .QRQo
+.oQRo
 .oRQo
-.oRQo
-.oTRo
-.o21o
-o321o
-o32o.
-o32o.
-o32o.
+oTRo.
 o21o.
+o21o.
+o21o.
+o21o.
+o21o.
+o11o.
 .oo..
+""",
+    'fwd2': """
+..oooo
+..QRRo
+..QRQo
+..QRQo
+..QRQo
+..oQRo
+.oRQo.
+.oTRo.
+o221o.
+o21o..
+o21o..
+o21o..
+o21o..
+o21o..
+o11o..
+.oo...
 """,
     'back1': """
 oooo
@@ -143,31 +145,29 @@ QRRo
 QRQo
 QRQo
 QRQo
+oQRo
 oRQo
-oRQo
-oRQo
+oRRo
 o21o
 o21o
-o21o
-o21o
+o11o
 .oo.
 """,
     'back2': """
-oooo
-QRRo
-QRQo
-QRQo
-QRQo
-oRQo
-oRQo
-oRQo
-o11o
-o21o
-o11o
-.oo.
+oooo.
+QRRo.
+QRQo.
+QRQo.
+.QRQo
+.oQRo
+.oRQo
+.oRRo
+.o11o
+.o11o
+..oo.
 """,
 }
-ARM_SR_DX = {'fwd2': -1}     # parts drawn one column wider to the left
+ARM_SR_DX = {'fwd1': -1, 'fwd2': -2}
 
 # ---- legs facing S: x0 17, y0 48. L' = the screen-left leg (her right leg) ----------------------------------------------
 LEGS_S_IDLE = """
@@ -335,158 +335,84 @@ BOB = [0, 1, 0, -1, 0, 1, 0, -1]
 ARMS_S = [('back2', 'fwd2'), ('back1', 'fwd1'), ('mid', 'mid'), ('fwd1', 'back1'),
           ('fwd2', 'back2'), ('fwd1', 'back1'), ('mid', 'mid'), ('back1', 'fwd1')]
 
-# ---- arms facing E. Near arm (over the torso): x0 22 + ARM_EN_DX, y0 38. Far arm (behind the torso, a step darker,
-# showing only where it swings past the body): x0 from ARM_EF_X, y0 38 -------------------------------------------------
+# ---- arms facing E. Near arm (over the torso), y0 38, at x0 ARM_EN_X. Round 2: swung from the shoulder, the hand 6-7 px
+# ahead of and behind its hanging place at the extremes (forward: the elbow bending, the forearm reaching; back: straight).
+# Far arm: the same hand-typed poses in the far side's darker steps (FAR), behind the torso, showing past it at the ends.
 ARM_EN = {
     'mid': """
 QUUTQ
 QUTTQ
 QUTRQ
-QUTRQ
 QTTRQ
+QRTRQ
 QTRRQ
 oUUTo
-.o43o
-.o43o
-.o43o
-.o33o
 .o32o
+.o32o
+.o32o
+.o32o
+.o21o
 ..oo.
 """,
     'fwd1': """
-QUUTQ.
-QUTTQ.
-QUTRQ.
-QUTRQ.
-.QTTRQ
-.QTRRQ
-.oUUTo
-.o443o
-..o43o
-..o43o
-..o33o
-..o32o
-...oo.
-""",
-    'fwd2': """
-QUUTQ..
-QUTTQ..
-QUTRQ..
-.QUTRQ.
-.QTTRQ.
-.QTRRQ.
-..oUUTo
-..o443o
-...o43o
-...o33o
-...o32o
-....oo.
-""",
-    'back1': """
-.QUUTQ
-.QUTTQ
-.QUTRQ
-QUTRQ.
-QTTRQ.
-QTRRQ.
-oUUTo.
-o43o..
-o43o..
-o43o..
-o33o..
-o32o..
-.oo...
-""",
-    'back2': """
-..QUUTQ
-..QUTTQ
-.QUTRQ.
-.QUTRQ.
-QTTRQ..
-QTRRQ..
-oUUTo..
-o43o...
-o43o...
-o33o...
-o32o...
-.oo....
-""",
-}
-ARM_EN_DX = {'mid': 0, 'fwd1': 0, 'fwd2': 0, 'back1': -1, 'back2': -2}
-ARM_EF = {
-    'mid': """
-QRRRQ
-QRRQQ
-QRRQQ
-QRRQQ
-QRQQQ
-QRQQQ
-oRRQo
-.o21o
-.o21o
-.o21o
-.o21o
-.o11o
-..oo.
-""",
-    'fwd1': """
-QRRQ....
-QRRQ....
-.QRRQ...
-.QRQQ...
-..QRQQ..
-..QRQQ..
-...oRRo.
+QUUTQ...
+QUTTQ...
+QUTRQ...
+.QTTRQ..
+.QRTRQ..
+.oUUTo..
+..o32o..
+..o332o.
+...o32o.
+...o32o.
 ...o21o.
-....o21o
-....o21o
-....o11o
-.....oo.
+....oo..
 """,
     'fwd2': """
-QRRQ.....
-QRRQ.....
-.QRRQ....
-.QRQQ....
-..QRQQ...
-..QRQQ...
-...oRRo..
-....o21o.
-.....o21o
-.....o21o
-.....o11o
-......oo.
+QUUTQ......
+QUTTQ......
+.QUTRQ.....
+.QTTRQ.....
+..QRTRQ....
+..oQUUTo...
+....o332o..
+.....o332o.
+......o332o
+.......o21o
+........oo.
 """,
     'back1': """
-...QRRQ
-...QRRQ
-..QRRQ.
-..QRQQ.
-.QRQQ..
-.QRQQ..
-.oRRo..
-o21o...
-o21o...
-o21o...
-o11o...
-.oo....
+....QUUTQ
+....QUTTQ
+...QUTRQ.
+...QTTRQ.
+..QRTRQ..
+..oUUTo..
+.o32o....
+.o32o....
+o32o.....
+o32o.....
+o21o.....
+.oo......
 """,
     'back2': """
-....QRRQ
-....QRRQ
-...QRRQ.
-...QRQQ.
-..QRQQ..
-..QRQQ..
-.oRRo...
-o21o....
-o21o....
-o21o....
-o11o....
-.oo.....
+.......QUUTQ
+......QUUTQ.
+......QUTRQ.
+.....QUTRQ..
+....QTRRQ...
+....oUUTo...
+...o32o.....
+..o32o......
+.o32o.......
+.o21o.......
+..oo........
 """,
 }
-ARM_EF_X = {'mid': 22, 'fwd1': 23, 'fwd2': 24, 'back1': 19, 'back2': 18}
+ARM_EN_X = {'mid': 22, 'fwd1': 22, 'fwd2': 22, 'back1': 18, 'back2': 15}
+FAR = str.maketrans({'U': 'R', 'T': 'R', 'R': 'Q', '3': '2', '2': '1'})
+ARM_EF = {k: v.translate(FAR) for k, v in ARM_EN.items()}
+ARM_EF_X = dict(ARM_EN_X)
 
 # ---- legs facing E: x0 14, y0 48 (hips) - soles y61. Near leg lit (N M H, boots Z Y X), far leg a step darker (H G,
 # boots X W) and behind. Joint plan per frame (hip, knee, ankle), stride about 25 degrees each way ----------------------
@@ -671,15 +597,15 @@ ARM_WN = """
 QUTRQ
 QUTRQ
 QUTRQ
-QUTRQ
-QUTRQ
+QTTRQ
+QRTRQ
 QTRRQ
 oUTRo
-o43o.
-o43o.
-o43o.
-o43o.
 o32o.
+o32o.
+o32o.
+o32o.
+o21o.
 .oo..
 """
 # legs: x0 14, y0 48; the boot's toe points left
@@ -699,3 +625,6 @@ LEGS_W_IDLE = """
 ......oZzYYYYXXo.....
 ......oooooooooo.....
 """
+# round 2: the upper body (shoulders, arms, head) sways 1 px over the planted leg on the down and passing frames, against
+# the hips, which stay with the legs (L' planted on frames 2-3: toward screen-left; R' on 6-7: toward screen-right)
+SWAY_S = [0, -1, -1, 0, 0, 1, 1, 0]

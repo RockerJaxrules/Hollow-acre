@@ -20,71 +20,75 @@ PAL = {
     # lip; wood.mid highlight, used twice)
     'a': R('wood', 'mid')[1], 'b': R('wood', 'mid')[2], 'c': R('wood', 'mid')[3], 'd': R('metal', 'copper')[4],
     'e': R('wood', 'mid')[5],
-    # the frame, a step darker: dark wood shadow, base
-    'f': R('wood', 'dark')[2], 'g': R('wood', 'dark')[3],
+    # the frame, a step darker: dark wood deep, shadow, base, and its lit caps
+    'f': R('wood', 'dark')[2], 'g': R('wood', 'dark')[3], 'h': R('wood', 'dark')[4], 'q': R('wood', 'dark')[1],
     # iron: deep edge, shadow, base, one glint
     'i': R('metal', 'iron')[1], 'j': R('metal', 'iron')[2], 'k': R('metal', 'iron')[3], 'l': R('metal', 'iron')[5],
     # the ground shadow (a separate layer, 60 %)
     's': '#322125',
 }
 
+# round 2 (critic, 5 against 8: banding, posts inset under planks that ran past them, one mid tone, no lit top): the
+# corner posts run the full height, proud and lit (the front boards a step down between them, a shadow step where each post stands proud), and carry everything (the boards butt into them, the lid sits between their lit
+# caps); the lid's top is the lightest plane; each front board a lit top edge over its body, a red-violet underside and
+# a dark seam, the front a value step down; boards of four different heights, one seam warped each way, one streak, one
+# knot; the brackets of different shapes, one glint; the one flaw.
 BODY = (2, 0, """
-..oooooooooooooooooooooooooooooo..
-.oddeeeddddddddddddddddddcccccbbo.
-.odccccdccccccccccccccccccccccbao.
-.oaaaaaaaaaaaaaaaaaaaccccaaaaaaao.
-.oddddddddddddeddddddaaaacccccbao.
-.odccccccccccccccccccccccccccccbo.
-.obccccccccccccccccccccccccccbbao.
-.occcccccccccccccccccccccccccccbo.
 .oooooooooooooooooooooooooooooooo.
-.oggfoaaaaaaaaaaaaaaaaaaaaaaogffo.
-.oggfoddddeddddddddddddddcccogffo.
-.oggfocccccccccccccccccccbbbogffo.
-.ogffoaaaaaaaaabaaaaaaaaaaaaogffo.
-.ogffoooooooooooooooooooooooogffo.
-.oggfodddddddddddddddddcccccogffo.
-.oggfocccccccccccccccccccbbbogffo.
-.oggfocccccccccccccccccccbbbogffo.
-.ogffoaaaaaaaaaaaaaaaaaaaaaaogffo.
-.ogffoooaaaaooooooooooooooooogffo.
-.oggfoddooooddddddddddddddccogffo.
-.oggfoccccaoaccccccccccccbbbogffo.
-.oggfocccdddccccccccccccbbbbogffo.
-.ogffoaaaaaaaaaaaaaaoooooaaaogffo.
-.ogffoooooooooooooooaaaaaoooogffo.
-.oggfodddddddddddddddddcccccogffo.
-.oggfoccbbbbbbbbbcccccccccbbogffo.
-.ogffocccccccccccccccccccbbbogffo.
-.ogffobbbbbbbbbbbbbbbbbbbbbbogffo.
+.oeedoeeeeedddddddddddddddddoddco.
+.occbodddddddddddddddddddcccacbbo.
+.occbobbbbbbbbbbbbbbbbbbbbbbacbbo.
+.occboeeeeeeedddddddddddddddacbbo.
+.occbodddddddddddddddddddcccacbbo.
+.occboccccccccccccccccccccbbacbbo.
+.occboooooooooooooooooooooooacbbo.
+.occbbbbbbbbbbbbbbbbbbbaaaaabcbbo.
+.occbbddddddddddddddddddcccbbcbbo.
+.occbbcccccccccccccccccccbbabcbbo.
+.occbbcccccccccccccccccccbaabcbbo.
+.occbbbbbbbbbbbbbbbbbbbaaaaabcbbo.
+.occboooooooooaaaaaoooooooooacbbo.
+.occbbddddddddooooodddddcccbbcbbo.
+.occbbcccccccccccccccccccbbabcbbo.
+.occbbcccccccccccccccccccbaabcbbo.
+.occbbbbbbbbbbbbbbbbbbbaaaaabcbbo.
+.occboooooooooooooooooooooooacbbo.
+.occbbddddddddddddddddddcccbbcbbo.
+.occbbccccccccccccccaoaccbbabcbbo.
+.occbbcccaaaaaaacccccccccbaabcbbo.
+.occbbcccccccccccccccccccbaabcbbo.
+.occbbbboooobbbbbbbbbbbaaaaabcbbo.
+.occboooccccooooooooooooooooacbbo.
+.occbbddddddddddddddddddccbbbcbbo.
+.occbbcccccccccccccccccccbbabcbbo.
+.obbabbbbbbbbbbbbbbbbbbaaaaabcbbo.
 .oooooooooooooooooooooooooooooooo.
 """)
-# the top-left bracket: over the lid's front edge and down the left stile; the one glint
-BRACKET_TL = (3, 6, """
-iiiiiiiio
-ikklkkkji
-ijkjjjjji
-ikjio....
-ikjio....
-iijio....
-ikjio....
-ikjio....
-oiio.....
-""")
-# the bottom-right bracket: up the right stile and along the foot, in shade, its rivet lower and to the left
-BRACKET_BR = (27, 21, """
-...ijkio
-...ijkio
-...ijjio
-...iijio
-...ijjio
-oiijjjio
+# the top-left bracket: over the left post and along the lid's front edge; the one glint
+BRACKET_TL = (3, 5, """
+iiiiiiio
+ikklkkki
 ijjjjjji
-oiiiiiio
+ikkio...
+ikjio...
+iikio...
+ikjio...
+oiio....
 """)
-# the focal flaw: a hole broken in the second board, dark inside (the deep on its top and left inner edges), its lower
-# lip lit, one pale splinter hanging in and one shaded one at the lower lip
-HOLE = (19, 14, """
+# the bottom-right bracket: up the right post and along the foot, in shade, its rivet lower and to the left
+BRACKET_BR = (28, 21, """
+...ikki
+...ikji
+...ikki
+...iiki
+...ikji
+oiiikji
+ikkkkji
+oiiiiio
+""")
+# the focal flaw: a board broken in (dark inside, the deep on its top and left inner edges, the lower lip lit, a pale
+# splinter attached at the top edge)
+HOLE = (20, 14, """
 ...ooooe.
 ..ooaabo.
 .ooabbo..
@@ -99,7 +103,7 @@ SHADOW = (5, 26, """
 """)
 
 W, H = 40, 31
-EDGE_OK = set('oabfgi')
+EDGE_OK = set('oabfghiq')
 
 
 def compose(shadow=True):

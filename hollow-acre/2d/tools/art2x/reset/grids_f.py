@@ -35,15 +35,15 @@ TORSO_S = (18, 37, """
 oooT3322RRooo
 QUUTT22TRRRRQ
 QUUUTTRTTRRRQ
-QTUUTTRTTTRRQ
+QUUUTTRTTTRRQ
 QTRRRTRRRRQRQ
-oQTTTTRRRRRQo
-oQTTTRRRRRRQo
-oQTTTRRRRRQQo
-oQTTRRRRRRQQo
-oQTTTRRRRRQQo
+oQUTTTTRRRRQo
+oQUTTTRRRRRQo
+oQUTTRTRRRQQo
+oQTRTTRRQRQQo
+oQRTTRTRQRRQo
 okkkkkKJkkkko
-oNMMMMHHHHHGo
+.oNMMMHHHHGo.
 """)
 
 # ---- head facing E (profile): x0 13, y0 17; rows y17-y36. The bob hangs behind the cheek, the fringe over the brow,
@@ -73,19 +73,19 @@ oCADCACCCCBACBooooo....
 """)
 
 # ---- torso facing E, no arms: x0 18, y0 37; rows y37-y48. The bust a soft step out at the front, the waist in ------
-TORSO_E = (18, 37, """
-..ooUUT2Rooo..
-..oUUUTTTRRQo.
-..oUUTTTTTUTRo
-..oUTTTTTTTTRo
-..oTTTTTTTRRQo
-..oTTTTTTTRQo.
-...oTTTTTTRQo.
-...oTTTTTTRQo.
-...oTTTTTRRQo.
-...oTTTTTRRQo.
-...okkkkkkkKo.
-..oNMMMMMHHHo.
+TORSO_E = (17, 37, """
+..oooUUUT2Rooo..
+..oUUUUTTTTRRQo.
+..oUUUTTTTTTUTRo
+..oUUTTTTTTTTTRo
+..oUTTTTTTTTRRQo
+..oUTTTTTTTRRQo.
+...oTTTTTTTRQo..
+...oUTTTTTRRQo..
+...oTTTRTTRRQo..
+...oTTRTTTRQQo..
+...okkkkkkkkKo..
+..oNMMMMMMHHHo..
 """)
 
 # ---- the hem's follow-through on the walk: the tips lag the body's bob by a frame (lifted on the frames after a rise).
@@ -164,19 +164,19 @@ HEAD_W = (15, 17, """
 .....o2211oBoBBCoBCCBo.
 ...........o.ooo.oooo..
 """)
-TORSO_W = (17, 37, """
-..oooU3TRRoo..
-.oUUTTTTRRRQo.
-oUUUTTTTTRRRQo
-oUTTTTTTTRRRQo
-oQUTTTTTTRRRQo
-.oTTTTTTRRRQo.
-.oTTTTTTRRQo..
-.oTTTTTTRRQo..
-.oTTTTTRRRQo..
-.oTTTTTRRRQo..
-.oKkkkkkkkko..
-.oNMMMMMHHHo..
+TORSO_W = (16, 37, """
+...oooU3TRRooo..
+..oUUUTTTTRRRQo.
+.oUUUUTTTTTRRRQo
+.oUUTTTTTTTRRRQo
+.oQUTTTTTTTRRRQo
+..oUTTTTTTRRRQo.
+..oTTTTTTRRRQo..
+..oTTTTTRRRQQo..
+..oTTRTTTRRRQo..
+..oTTTRTTRRQQo..
+..oKkkkkkkkkko..
+..oNMMMMMMHHHo..
 """)
 
 IDLE_N = [(17, 48, None), TORSO_N, ('ARM_SL', 15, 37), ('ARM_SR', 30, 37), HEAD_N]
