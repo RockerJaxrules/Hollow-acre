@@ -3415,3 +3415,14 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [reset r8 critic, crate] A broken corner cut as an even stair reads as a BEVEL: one jagged break, near-black inside,
   the darkest tone on its top and left inner edges, a lit lower lip and a pale splinter. Many small features of equal
   weight (four irons, brace, crack, seams) make a busy front and vanish at 1x: fewer, bigger breaks, one iron fewer.
+- [reset r9 critic, her 8, him 8, walk E 7.5, walk S 7, crate 7.5; bars 8.5 and 8.5] A true crimson vest (hue about 350,
+  chroma 36) lifted him half a point; her violet from purple's light steps measured chroma 15 and still read dusty:
+  check an accent's chroma, not only its hue. Hands swung clear and a hip sway against the shoulders made walk S read
+  (the outline changes every frame). A back-swung arm whose elbow kicks out and hand folds onto the hip flashes the
+  idle's hand-on-hip pose: a back swing goes straight back, shorter, a step darker, the hand hidden behind the hip.
+- [reset r9 critic] A lacing drawn as a dark upright with two crossbars reads as a CROSS or a dagger: a zigzag. A dark
+  field with scattered light pixels is speckle, not folds: drawn folds (a pull at the waist, a knee crease, a lit hem lip)
+  in 3-4 tones. The gap is now below the waist: flat lower masses, and costumes that never break the outline.
+- [reset r9 critic, crate] A break whose outer edge is a straight diagonal reads as a trimmed corner at 1x: cut one or
+  two deep teeth. A crack placed where the brace crosses is lost: move it clear or make it a wide dark split. The
+  orange lit edge must run along the top of every front board over a near-black seam.
