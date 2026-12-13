@@ -20,7 +20,9 @@ async function open(b,q){const ctx=await b.newContext({viewport:{width:1280,heig
   await pg.goto(url+(q?(url.includes('?')?'&':'?')+q:''),{timeout:120000});
   await pg.waitForFunction(()=>window.__game&&__game.S&&__game.S.mode==='title'&&!document.getElementById('loadScr'),null,{timeout:150000});
   await pg.click('#begin');await pg.waitForTimeout(700);await pg.click('#cGo');await pg.waitForTimeout(900);await pg.evaluate(()=>{try{__game.skip();}catch(e){}});
-  await pg.waitForTimeout(800);const ev=c=>pg.evaluate(c=>__game.ev(c),c);await ev(`S.hour=11;1`);return {ctx,pg,errs,ev};}
+  // (the tool groups made ahead in idle time, V2_PLAYER_QA.md B1, are paused: the checks collect every compose's plan through C2_DBG3 and read
+  // them as the move group's)
+  await pg.waitForTimeout(800);const ev=c=>pg.evaluate(c=>__game.ev(c),c);await ev(`S.hour=11;PL2.noPre=true;1`);return {ctx,pg,errs,ev};}
 // (in the page) build a group with the look's current pattern, and copy its pixels out
 const BUILD=`async function build(g){const w=S.look.w,t0=performance.now();while(performance.now()-t0<60000){const B=PL2.built.get('farmer|'+g);
     if(B&&B.sig===wdSig(w)+pl2Body(w)){const c=B.c,x=c.getContext('2d').getImageData(0,0,c.width,c.height).data;return {w:c.width,h:c.height,px:x};}

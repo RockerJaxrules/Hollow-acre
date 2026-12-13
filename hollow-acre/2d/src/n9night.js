@@ -233,7 +233,10 @@ function n9pPosePrep(){let w;try{w=S.look&&(S.look.w||wdFromLook(S.look));}catch
     N9P_POSE.pfeet=pfeet;N9P_POSE.ring={};
     N9P_POSE.cv=c;N9P_POSE.lifted=lifted;}catch(e){N9P_POSE.cv=null;}};
   if(!names.length){left=1;done();return;}
-  for(const n of names){const im=new Image();im.onload=()=>{ov[n]={im,sx:0,sy:0};done();};im.onerror=()=>done();im.src='spr/lpc/n9pose/n9pose_'+n+'.png';}}
+  // (B6) the pieces that exist only with ?hd=1 have no pose sheets: each takes its stand-in's (clothes2.js STAND), so a crop top and a mini skirt
+  // are held and dragged as a tank top and a skirt, not in underwear. Real v2 held and dragged poses come later, with the train
+  const N9P_STAND={pl_top_crop:'pl_top_tank',pl_top_lowcut:'pl_top_tank',pl_top_lowcut_cl:'pl_top_tank',pl_bottom_miniskirt:'pl_bottom_skirt',pl_bottom_shortshorts:'pl_bottom_shorts'};
+  for(const n of names){const im=new Image();im.onload=()=>{ov[n]={im,sx:0,sy:0};done();};im.onerror=()=>done();im.src='spr/lpc/n9pose/n9pose_'+(N9P_STAND[n]||n)+'.png';}}
 // the ghoul's own pixels drawn again over you (its locked frames are not changed; these are cut from them): holding, its head over
 // your crown and its claw on your shoulder, so its forearm passes behind your head; dragging, its hand over your collar (the pixels
 // beyond its front leg's trouser)

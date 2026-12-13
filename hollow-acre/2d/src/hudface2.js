@@ -149,8 +149,13 @@ function h2fFace(t,o){const blink=!!o.blink,gl=o.glance<0?-1:1,key=[H2F.n,t,blin
 // mouth), so the tallest crowns (the afro, hats) clear the box's top
 function h2fCrop(){const p=pl2Pt(H2F.bd,'idle','S',0),fc=p&&p.face;const ex=fc&&fc.eye?fc.eye[0]:48,my=fc&&fc.mouth?fc.mouth[1]:64.5;
   return [Math.floor(ex)-29,Math.floor(my)+8-(H2F_CROP.h-1)];}
-// the portrait in the box: drawn from v2 while the world draws you from v2, today's face otherwise
-function h2fOn(){const w=S.look&&S.look.w;return !!(w&&H2F.U&&pl2D()&&H2F.sig===wdSig(w)+pl2Body(w)&&pl2Ok(w,'idle'));}
+// the portrait in the box: drawn from v2 while the world draws you from v2, today's face otherwise. The build it is cut from is the one the
+// world draws (while a changed look composes the world keeps the build before, and so does the box); a look whose v2 sheets would not load is
+// today's 1x player in the world and today's face here (pl2Ok)
+function h2fOn(){const w=S.look&&S.look.w,B=typeof PL2!=='undefined'&&PL2.built.get('farmer|move');return !!(w&&H2F.U&&pl2D()&&B&&H2F.sig===B.sig&&pl2Ok(w,'idle'));}
+// (fear378 draws the face again only when its key changes: a blink, the tier, the look) the box changes with the sprite, in the same frame, when
+// the world goes from v2 to today's art or back (the window crossing into SCALE 1 or out of it; a look's v2 build coming in)
+if(typeof fearHud==='function'){const _fh=fearHud;fearHud=function(){try{if(FEAR.cv&&h2fOn()!==H2F.on)FEAR.faceKey='';}catch(e){}return _fh.apply(this,arguments);};}
 {const _fd=fearFaceDraw;fearFaceDraw=function(t,o,key){const cv=FEAR.cv;if(!cv)return _fd.apply(this,arguments);
   if(!h2fOn()){if(H2F.on){H2F.on=false;cv.width=19;cv.height=16;FEAR.faceKey='';}return _fd.apply(this,arguments);}
   if(!H2F.on||cv.width!==H2F_CROP.w){H2F.on=true;cv.width=H2F_CROP.w;cv.height=H2F_CROP.h;}

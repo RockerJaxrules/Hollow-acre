@@ -76,10 +76,11 @@ const until=(ev,cond,ms)=>ev(`(async()=>{const t0=performance.now();while(perfor
     const w=S.look.w,bd=pl2Body(w),d=pl2D(),F=d.frame,TF=d.tool,C=d.clips.axe,fi=d.facings.indexOf('N');let c=null,T=null;
     const fresh=()=>{const B=PL2.built.get('farmer|h2'+pl2Grade('axe')+'|axe');return B&&B.sig===wdSig(w)+pl2Body(w);};   // (pl2Get keeps the look before while a changed one composes)
     for(let i=0;i<300&&!(c&&T&&fresh());i++){c=pl2Get('farmer',w,'axe');T=pl2Tool('axe',bd,pl2Grade('axe'));if(!(c&&T&&fresh()))await new Promise(r=>setTimeout(r,100));}
-    if(!c||!T)return JSON.stringify({c:!!c,T:!!T});
+    c=pl2Get('farmer',w,'axe');T=pl2Tool('axe',bd,pl2Grade('axe'));   // (this look's own build: the c fetched before the last wait can be the one before)
+    if(!c||!T||!fresh())return JSON.stringify({c:!!c,T:!!T,fresh:fresh()});
     const e=d.sheets['pl2_hat_'+${JSON.stringify(hid||'cowboy')}+'_axe_'+bd],src=pl2Src(e);for(let i=0;i<100&&!HD.img[src];i++){await hdNeed([src]);if(!HD.img[src])await new Promise(r=>setTimeout(r,100));}const im=HD.img[src];if(!im)return JSON.stringify({im:false,src});
     const s=document.createElement('canvas');s.width=C.n*F.fw;s.height=F.fh;const g=s.getContext('2d',{willReadFrequently:true});pl2Row(g,im,e,C.row+fi,C.n,F.fw,F.fh,0,0);
-    const L=g.getImageData(0,0,s.width,s.height).data,CP=c.getContext('2d').getImageData(0,(C.row+fi)*F.fh,C.n*F.fw,F.fh).data,TP=T.getContext('2d').getImageData(0,fi*TF.fh,C.n*TF.fw,TF.fh).data;
+    const L=g.getImageData(0,0,s.width,s.height).data,CP=c.getContext('2d').getImageData(0,(C.row+fi)*F.fh,C.n*F.fw,F.fh).data,TP=(T.full?T.full():T).getContext('2d').getImageData(0,fi*TF.fh,C.n*TF.fw,TF.fh).data;
     const iron=['s','b','m','l','e'].map(k=>wdKey(TOOL_PAL[k])),to=__h2.metal(pl2Grade('axe')),dx=TF.ax-F.ax,dy=TF.ay-F.ay;let n=0,same=0,tool=0,plain=0;const bad=[];
     for(let f=0;f<C.n;f++)for(let y=0;y<F.fh;y++)for(let x=0;x<F.fw;x++){const i=(y*s.width+f*F.fw+x)*4;if(L[i+3]!==255)continue;const k=iron.indexOf((L[i]<<16)|(L[i+1]<<8)|L[i+2]);if(k<0)continue;n++;
       const cv=[CP[i],CP[i+1],CP[i+2]],tx=f*TF.fw+x+dx,ty=y+dy,j=(ty*C.n*TF.fw+tx)*4,tv=[TP[j],TP[j+1],TP[j+2]];
@@ -89,7 +90,7 @@ const until=(ev,cond,ms)=>ev(`(async()=>{const t0=performance.now();while(perfor
   const cu=await GRADE('copper'),st=await GRADE('steel');
   ok('copper axe: every painted iron px of the cowboy\'s axe layer shows the grade\'s metal in the composed sheet',cu.n>0&&cu.same===cu.n&&cu.plain===0,cu);
   ok('copper axe: the same colour as the tool sheet\'s own metal at the same frame and place',cu.n>0&&cu.tool===cu.n,cu.bad);
-  ok('steel axe: the same, in steel (the two grades composed apart)',st.n>0&&st.same===st.n&&st.tool===st.n&&st.keys.some(k=>k.includes('h2steel'))&&st.keys.some(k=>k.includes('h2copper')),st);
+  ok('steel axe: the same, in steel (the two grades composed apart)',st.n>0&&st.same===st.n&&st.tool===st.n&&st.keys.some(k=>k.includes('h2steel'))&&cu.keys.some(k=>k.includes('h2copper')),st);
   await V.ev(`(()=>{const w=S.look.w;w.it.hat='beret';Object.assign(w.c,${JSON.stringify(DEF.beret)});applyLook();return 1;})()`);
   const bg=await GRADE('copper','beret');
   ok('the beret (batch 1, a low hat): with a copper axe every painted iron px of its axe layer shows the grade\'s metal, the tool sheet\'s own colour',bg.n>0&&bg.same===bg.n&&bg.tool===bg.n&&bg.plain===0,bg);

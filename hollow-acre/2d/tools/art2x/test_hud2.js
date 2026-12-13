@@ -73,10 +73,16 @@ const open=async(b,q)=>{const ctx=await b.newContext({viewport:{width:1280,heigh
   ok(`the calm face is the world sprite's own frame, pixel for pixel (${matched} of ${cases} looks and bodies)`,matched===cases&&cases===LOOKS.length*2);
   console.log('  closest two tiers:',worst.tier,'px,',worst.pair);
   // ---- a look the world draws from today's path keeps today's face; back to v2 after
+  // (the undercut has no v2 sheets of its own and is drawn from the short cut's, V2_PLAYER_QA.md B1; today's path is now a look one of whose v2 sheets
+  // won't load, HD.bad, which makes the world draw you from today's 1x art, whole)
   await ev(`gdSet('m','m');1`);await apply({it:{hair:'undercut'}});await ready();
-  let r=JSON.parse(await ev(`(()=>{fearFaceDraw(0,{blink:false,glance:0,tear:false,sweat:false,shake:0},'old');return JSON.stringify({ok2:pl2Ok(S.look.w,'idle'),live:__h2f.st().live,cv:[FEAR.cv.width,FEAR.cv.height]});})()`));
-  ok('a look not drawn from v2 (the undercut) keeps today\'s 19x16 face',!r.ok2&&!r.live&&r.cv[0]===19&&r.cv[1]===16,r);
+  let r=JSON.parse(await ev(`(()=>{fearFaceDraw(0,{blink:false,glance:0,tear:false,sweat:false,shake:0},'cut');return JSON.stringify({ok2:pl2Ok(S.look.w,'idle'),live:__h2f.st().live,cv:[FEAR.cv.width,FEAR.cv.height]});})()`));
+  ok('the undercut (drawn from v2 with the short cut\'s sheets) shows the v2 face',r.ok2&&r.live&&r.cv[0]===57&&r.cv[1]===48,r);
   await apply({});await ready();
+  r=JSON.parse(await ev(`(()=>{const w=S.look.w,e=pl2Group(w,'move').hl.find(x=>/hair/.test(x.n)),src=pl2Src(e.e);HD.bad[src]=performance.now();PL2.grp.clear();
+    fearFaceDraw(0,{blink:false,glance:0,tear:false,sweat:false,shake:0},'old');const o={ok2:pl2Ok(w,'idle'),live:__h2f.st().live,cv:[FEAR.cv.width,FEAR.cv.height]};delete HD.bad[src];PL2.grp.clear();return JSON.stringify(o);})()`));
+  ok('a look not drawn from v2 (a v2 sheet that won\'t load) keeps today\'s 19x16 face',!r.ok2&&!r.live&&r.cv[0]===19&&r.cv[1]===16,r);
+  await ready();
   r=JSON.parse(await ev(`(()=>{fearFaceDraw(0,{blink:false,glance:0,tear:false,sweat:false,shake:0},'back');return JSON.stringify({live:__h2f.st().live,cv:[FEAR.cv.width,FEAR.cv.height]});})()`));
   ok('and the box comes back to v2 with a v2 look',r.live&&r.cv[0]===57&&r.cv[1]===48,r);
   // ---- in play: terrified at night

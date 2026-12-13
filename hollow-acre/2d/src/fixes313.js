@@ -33,8 +33,28 @@ function mirClose(){if(!MIR.on)return;MIR.on=false;cancelAnimationFrame(MIR.raf)
   const L=MIR.L;try{if(L>=2&&typeof mindHit==='function')mindHit(3+L);}catch(e){}
   try{if(L>=3&&typeof once==='function'&&once('mirrorSlam')&&typeof faceSlam==='function')setTimeout(()=>faceSlam(.5,false),900);}catch(e){}}
 // the player's own sprite, one frame of a clip, from the composed sheet (hair, clothes, glasses and hat as they look now)
-function mirFrameImg(dir,i){const m=SPR.farmer;if(!m)return null;const im=IMG[m.src];if(!im)return null;const c=m.clips&&m.clips.idle&&m.clips.idle[dir];if(!c)return null;
+// (W3: with ?hd=1, while the world draws you from the player sheet v2, the v2 frame itself, at its own pixels: k 2. Its idle's drawn blink is
+// left out, since the reflection blinks only when the scene says so)
+function mirFrameImg(dir,i){if(typeof pl2Frame==='function'&&typeof HD!=='undefined'&&HD.on){const d=pl2D(),C=d&&d.clips.idle,v=C&&pl2Frame('idle',dir,(i%C.n)===C.blink?0:i%C.n);if(v)return v;}
+  const m=SPR.farmer;if(!m)return null;const im=IMG[m.src];if(!im)return null;const c=m.clips&&m.clips.idle&&m.clips.idle[dir];if(!c)return null;
   const n=c[1]||1;return {im,sx:(i%n)*m.fw,sy:c[0]*m.fh,fw:m.fw,fh:m.fh};}
+// the scene's touches on a v2 face (W3), at v2's own pixels: under each eye, the lids and the smile placed on the frame's own eyes and mouth
+// (PL2.face's eye boxes, read off the frame when it was composed; pl2.json's points otherwise). fx and fy: the flipped picture's pixel places
+function mirFace2(q,F,fx,fy,s,L,t){const pt=typeof pl2Pt==='function'&&pl2Pt(F.bd,F.clip,'S',F.f),fc=pt&&pt.face;if(!fc||!fc.eyes||fc.eyes.length<2)return;
+  const Fe=typeof PL2!=='undefined'&&PL2.face&&PL2.face.get(pl2FaceKey(F.bd,F.clip,'S',F.f)),eb=Fe&&Fe.e2&&Fe.e2.boxes;
+  const bx=eb&&eb.length>=2?eb.slice(0,2):fc.eyes.map(e=>({x0:Math.round(e[0]-3),x1:Math.round(e[0]+2),y0:Math.round(e[1]-3),y1:Math.round(e[1]+2)}));
+  if(MIR.skin===undefined){MIR.skin=null;try{const tc=document.createElement('canvas');tc.width=1;tc.height=1;const tg=tc.getContext('2d');tg.drawImage(F.im,F.sx+Math.round((bx[0].x0+bx[0].x1)/2),F.sy+bx[0].y1+4,1,1,0,0,1,1);const d=tg.getImageData(0,0,1,1).data;if(d[3])MIR.skin=[d[0],d[1],d[2]];}catch(e){}}
+  const sk=MIR.skin,skin=sk&&`rgb(${sk[0]},${sk[1]},${sk[2]})`,shade=sk&&`rgb(${sk[0]*.62|0},${sk[1]*.5|0},${sk[2]*.58|0})`,W=b=>(b.x1-b.x0+1)*s;
+  // tired: the skin under each eye a shade darker
+  if(shade&&L===0)for(const b of bx){q.fillStyle=shade;q.fillRect(fx(b.x1),fy(b.y1+1),W(b),s*2);}
+  // it blinks when you don't, and after the first blink one lid never quite comes back up
+  if(L===1&&skin){const shut=(t>1.5&&t<2.0)||(t>4.4&&t<4.8);for(const [i,b] of bx.entries()){const h=b.y1-b.y0+1,rows=shut?h:(t>=2.0&&i===1?Math.ceil(h/2):0);
+    if(rows){q.fillStyle=skin;q.fillRect(fx(b.x1),fy(b.y0),W(b),rows*s);q.fillStyle=shade;q.fillRect(fx(b.x1),fy(b.y0+rows-1),W(b),s);}}}
+  // and then it smiles, too wide, with every tooth
+  if(L===2&&t>=2.6){if(!MIR.stung){MIR.stung=true;try{SFX.stinger&&SFX.stinger();}catch(e){}}
+    const m=fc.mouth||[(bx[0].x0+bx[1].x1)/2,bx[0].y1+10],cx=m[0],my=Math.round(m[1])-1,xa=Math.min(bx[0].x0,bx[1].x0)-3,xb=Math.max(bx[0].x1,bx[1].x1)+2;
+    for(let x=xa;x<=xb;x++){const c=Math.abs(x+.5-cx),lift=Math.round(Math.max(0,c-7)*.6);q.fillStyle='#1a0808';q.fillRect(fx(x),fy(my-lift),s,s*4);
+      if(c<13){q.fillStyle=(x&3)===0?'#9a8a80':'#e8e0d0';q.fillRect(fx(x),fy(my-lift),s,s*2);}}}}
 // the still parts (the wall, the mirror's shadow on it, the frame, the wire) are drawn once per look; the glass is drawn every frame
 function mirStatic(W,H,dark){const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');const P_=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x|0,y|0,w|0,h|0);};
   // the cabin wall: boards with their seams, a grain line or two, the odd nail head
@@ -89,10 +109,11 @@ function mirFrame(){const g=MIR.g,W=MIR.W,H=MIR.H,t=MIR.t,L=MIR.L;
     if(L===2&&t<2.6){dir='W';still=true;}
     if(L===2&&t>=2.6)still=true;
     if(still)fi=0;const F=mirFrameImg(dir,fi);
-    if(F){const y0=12,y1=54,s=Math.max(2,Math.floor((gh*.8)/(y1-y0)));const dw=F.fw*s,dh=(y1-y0)*s;const dx=Math.round(gw*.34-dw/2),dy=gh-dh+(still?0:(Math.floor(t*1.1)%2));
-      q.save();q.translate(dx+dw,dy);q.scale(-1,1);q.drawImage(F.im,F.sx,F.sy+y0,F.fw,y1-y0,0,0,dw,dh);q.restore();
+    if(F){const k=F.k||1,y0=12,y1=54,s2=k>1?Math.max(1,Math.floor((gh*.8)/((y1-y0)*k))):0,s=k>1?s2*k:Math.max(2,Math.floor((gh*.8)/(y1-y0)));const dw=F.fw*s,dh=(y1-y0)*s;const dx=Math.round(gw*.34-dw/2),dy=gh-dh+(still?0:(Math.floor(t*1.1)%2));
+      q.save();q.translate(dx+dw,dy);q.scale(-1,1);q.drawImage(F.im,F.sx,F.sy+y0*k,F.fw*k,(y1-y0)*k,0,0,dw,dh);q.restore();
       const fx=x=>dx+dw-(x+1)*s,fy=y=>dy+(y-y0)*s;
-      if(dir==='S'){if(MIR.skin===undefined){MIR.skin=null;try{const tc=document.createElement('canvas');tc.width=1;tc.height=1;const tg=tc.getContext('2d');tg.drawImage(F.im,F.sx+24,F.sy+34,1,1,0,0,1,1);const d=tg.getImageData(0,0,1,1).data;if(d[3])MIR.skin=[d[0],d[1],d[2]];}catch(e){}}
+      if(dir==='S'&&k>1)mirFace2(q,F,x=>dx+dw-(x+1)*s2,y=>dy+(y-y0*k)*s2,s2,L,t);   // (a v2 frame: its own face, W3)
+      else if(dir==='S'){if(MIR.skin===undefined){MIR.skin=null;try{const tc=document.createElement('canvas');tc.width=1;tc.height=1;const tg=tc.getContext('2d');tg.drawImage(F.im,F.sx+24,F.sy+34,1,1,0,0,1,1);const d=tg.getImageData(0,0,1,1).data;if(d[3])MIR.skin=[d[0],d[1],d[2]];}catch(e){}}
         const sk=MIR.skin,skin=sk&&`rgb(${sk[0]},${sk[1]},${sk[2]})`,shade=sk&&`rgb(${sk[0]*.62|0},${sk[1]*.5|0},${sk[2]*.58|0})`;
         // tired: the skin under each eye a shade darker
         if(shade&&L===0)for(const ex of [[19,21],[28,30]]){q.fillStyle=shade;q.fillRect(fx(ex[1]),fy(32),(ex[1]-ex[0]+1)*s,s);}

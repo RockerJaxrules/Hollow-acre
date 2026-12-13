@@ -68,7 +68,7 @@ function hdLoad(){if(!HD.on)return Promise.resolve();
 // fetch and decode sheets (each once at a time); resolves when all are in or have failed. Decoded as an ImageBitmap where the browser has
 // it, so hdFree can give the memory back at once
 function hdNeed(srcs){return Promise.all(srcs.map(src=>{if(HD.img[src]||HD.bad[src])return null;if(HD.st[src]&&HD.st[src].then)return HD.st[src];
-  const done=im=>{delete HD.st[src];if(im){HD.img[src]=im;HD.got+=im.width*im.height*4;HD.peak=Math.max(HD.peak||0,HD.got);}else HD.bad[src]=1;};   // (a sheet that won't load is left 1x)
+  const done=im=>{delete HD.st[src];if(im){HD.img[src]=im;HD.got+=im.width*im.height*4;HD.peak=Math.max(HD.peak||0,HD.got);}else HD.bad[src]=performance.now()||1;};   // (a sheet that won't load is left 1x; when: pl2.js asks again later)
   const viaImg=()=>new Promise(res=>{const im=new Image();im.onload=()=>{done(im);res();};im.onerror=()=>{done(null);res();};im.src=src+'?b='+BUILD_ID;});
   // the file itself (a few tens of KB) is kept, so decoding it again for the next look costs no download
   const blob=HD.blob.get(src),get=blob?Promise.resolve(blob):fetch(src+'?b='+BUILD_ID).then(r=>{if(!r.ok)throw 0;return r.blob();}).then(b=>{HD.blob.set(src,b);HD.blobN+=b.size;
@@ -77,7 +77,13 @@ function hdNeed(srcs){return Promise.all(srcs.map(src=>{if(HD.img[src]||HD.bad[s
 // a player layer is loaded as its packed copy (hd_index.py: each row's frames cropped and laid side by side), put back together
 // row by row while composing (wardrobe378.js)
 const hdSrcOf=h=>h.pack?h.pack.src:h.src;
-function hdFree(src){const im=HD.img[src];if(!im)return;delete HD.img[src];HD.got-=im.width*im.height*4;try{if(im.close)im.close();}catch(e){}}
+// a compose holds the sheets it reads until it is done (hdHold, then hdDrop): a count of who still needs each one, so a compose that finishes first
+// can't let go a sheet another is still waiting on (two friends with the same body arriving together; a hat's grade changed while the last one
+// composed). hdFree leaves a held sheet alone; hdDrop lets it go once nobody holds it (keep: leave it decoded)
+HD.ref={};
+function hdHold(srcs){for(const s of srcs)HD.ref[s]=(HD.ref[s]||0)+1;return hdNeed(srcs);}
+function hdDrop(srcs,keep){for(const s of srcs){const n=(HD.ref[s]||1)-1;if(n>0){HD.ref[s]=n;continue;}delete HD.ref[s];if(!keep)hdFree(s);}}
+function hdFree(src){if(HD.ref[src]>0)return;const im=HD.img[src];if(!im)return;delete HD.img[src];HD.got-=im.width*im.height*4;try{if(im.close)im.close();}catch(e){}}
 // a sprite's sheet not drawn for a while is let go (the player's composed sheets are the composer's to keep)
 setInterval(()=>{if(!HD.on)return;const now=performance.now();for(const [n,h] of Object.entries(HD.spr)){if(h.layer||h.src.startsWith('hd:')||!HD.img[h.src]||!HD.use[h.src])continue;if(now-HD.use[h.src]>30000){hdFree(h.src);delete HD.use[h.src];}}},10000);
 // ---------- ground chunks

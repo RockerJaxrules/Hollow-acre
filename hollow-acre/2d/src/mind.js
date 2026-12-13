@@ -170,6 +170,13 @@ function mindReflection(){ // your reflection in the water, a little behind you.
   const T=tierOf(M.v);if(terr(P.x,P.z+.6)!=='water'&&terr(P.x,P.z+1.1)!=='water'&&terr(P.x,P.z+1.6)!=='water')return;
   const lag=T>=1?Math.min(TRAIL.length-1,4+T*5):0;const r=T>=1&&TRAIL.length>lag?TRAIL[TRAIL.length-1-lag]:{x:P.x,z:P.z,dir:P.dir,clip:P.clip,t:P.t};
   const X=Math.round(sx(r.x)),Y=Math.round(sz(P.z))+4;
+  // (W4: with ?hd=1, while the world draws you from the player sheet v2, the reflection is the same v2 figure, drawn on a sheet at the view's
+  // own 2x pixels, the same flip and the same cut to the water: so it is the same person)
+  const p2=HD.k>1&&typeof pl2ReflPose==='function'?pl2ReflPose(T,T>=3?'S':r.dir,r.clip==='walk'&&T<3?frameOf('farmer','walk',r.t):0):null;
+  if(p2){const k=HD.k,pc=DX.pc2||(DX.pc2=document.createElement('canvas'));if(pc.width!==VW*k||pc.height!==VH*k){pc.width=VW*k;pc.height=VH*k;}const g=pc.getContext('2d');
+    g.setTransform(k,0,0,k,0,0);g.imageSmoothingEnabled=false;g.clearRect(0,0,VW,VH);g.save();g.beginPath();g.rect(0,Y,VW,VH);g.clip();g.translate(0,Y*2);g.scale(1,-1);
+    const ok=pl2ReflDraw(g,p2,X,Y);g.restore();if(ok&&dxMask(g)){ctx2.globalAlpha=.32;ctx2.drawImage(pc,0,0,VW,VH);ctx2.globalAlpha=1;if(T>=3){ctx2.fillStyle='rgba(10,4,4,.6)';ctx2.fillRect(X-3,Y+26,6,1);}}
+    if(ok)return;}
   // drawn on its own sheet, then cut to the water, so none of it lies on the grass or the sand
   const pc=DX.pc||(DX.pc=document.createElement('canvas'));if(pc.width!==VW||pc.height!==VH){pc.width=VW;pc.height=VH;}const g=pc.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,VW,VH);
   g.save();g.beginPath();g.rect(0,Y,VW,VH);g.clip();g.translate(0,Y*2);g.scale(1,-1);

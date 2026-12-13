@@ -145,6 +145,7 @@
     f.bones=B;f.marks=PAT_R2;if(!window.C2_MARKS_R2)f.plan=(F2,W2,D,L,d,band,o,layers,X,Y)=>{if(shipped(d[4]))return plan3(F2,W2,D,L,d,band,o,layers,bd,clip,dir,col,X,Y);
       const t=f(X,Y,L);return d[4][((t[1]%16)+16)%16][((t[0]%16)+16)%16];};return f;};
   window.c2TileMap=(bd,clip,dir,col)=>{const T=torsoAt(bd,clip,dir,col);return T?partMap(bd,clip,dir,col,T):null;};   // (test_tile2)
+  window.c2Bones=bonesAt;   // (pl2.js: the gore wound's torso box and the lantern's belt; the 33 numbers per frame, at v2's frame pixels)
   // (batch 7 round 3, with the round 2 tiles behind ?pat2=1; the critic's first fix) the marks rule, decided once per layer and facing at v2's own
   // pixels and shared by the four quarter composes (wardrobe378's tile path asks T2.map.plan). Round 2 left every cloth pixel beside an outline
   // plain: a 1 px rim inside every outline (piping, a sticker) and ladders on the narrow sleeves and the side views. Now the bands run out to the
@@ -361,7 +362,16 @@
   // (the socks) while a v2 compose draws a sock layer, every other layer is mapped as if no sock were worn: the base's leg bands stay
   // skin under the sock (the sock layer's own map keeps them, so its ankle keys take the socks' colour)
   if(typeof wdMaps2==='function'){const wm=wdMaps2;wdMaps2=function(w,L){if(!v2c||!L)return wm(w,L);if(L.kind==='socks'||!sockOf(w))return v2Tiles(wm(w,L),w,L);
-    const w2=Object.assign({},w,{it:Object.assign({},w.it)});delete w2.it.socks;return v2Tiles(wm(w2,L),w,L);};
+    const w2=Object.assign({},w,{it:Object.assign({},w.it),body:wdBodyOf(w)});delete w2.it.socks;return v2Tiles(wm(w2,L),w,L);};   // (the copy keeps the body: B3)
     window.c2SockOf=w=>{const L=sockOf(w);return L?L.name:null;};window.c2V2Map=(w,L)=>{v2c++;try{return wdMaps2(w,L);}finally{v2c--;}};}   // (test_pl2)
+  // (B5) friends: a game without ?hd=1 (or an older build) has none of the new items: it read the crop top as the shirt and dropped the mini
+  // skirt, showing the base's underwear. So the look sent puts each new item's stand-in (STAND's: the tank top, the skirt, the shorts) in the
+  // usual fields, w and the old keys made from it, and the real look in w2, which only a ?hd=1 game reads. Older and flag-off games need no change
+  const STAND_ID={top:{crop:'tank',lowcut:'tank',lowcut_cl:'tank'},bottom:{miniskirt:'skirt',shortshorts:'shorts'}};
+  const standW=w=>{let o=null;for(const p in STAND_ID){const s=w&&w.it&&STAND_ID[p][w.it[p]];if(s){o=o||Object.assign({},w,{it:Object.assign({},w.it)});o.it[p]=s;}}return o;};
+  if(typeof lookMini==='function'&&typeof wdEnc==='function'){const lm=lookMini;lookMini=function(){const o=lm.apply(this,arguments);try{const sw=standW(S.look.w);
+      if(sw&&typeof o.w==='string'){o.w2=o.w;o.w=wdEnc(sw);if(typeof wdLegacy==='function'){const L=wdLegacy(sw);for(const k in L)if(k in o)o[k]=L[k];}}}catch(e){}return o;};}
+  if(typeof wdFromLook==='function'&&typeof wdDec==='function'){const fl=wdFromLook;wdFromLook=function(look){if(look&&typeof look==='object'&&typeof look.w2==='string'){const d=wdDec(look.w2);if(d)return d;}return fl.apply(this,arguments);};}
+  window.c2StandW=standW;   // (test_pl2fix)
   if(typeof wduItems==='function'){const wi=wduItems;wduItems=sec=>{if(sec&&sec.when==='lowcut'){const t=S.look&&S.look.w&&S.look.w.it.top;if(t!=='lowcut'&&t!=='lowcut_cl')return [];}return wi(sec);};}
 })();

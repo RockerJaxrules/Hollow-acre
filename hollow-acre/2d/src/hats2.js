@@ -54,8 +54,8 @@
   const lowTool=(w,g)=>{if(!TOOLG[g]||!w||!w.it||typeof wdGet!=='function'||typeof pl2Body!=='function')return null;const e=wdGet(w,'hat');return e&&LOW[e.id]&&v2Of(e,pl2Body(w))?g:null;};
   const metalOf=gr=>{const M=(typeof METAL_V2!=='undefined'&&METAL_V2[gr])||Object.assign({},(typeof METAL!=='undefined'&&METAL[gr])||{},(typeof METAL2!=='undefined'&&METAL2[gr])||{});return M.s?[M.s,M.b,M.m,M.l,M.e]:null;};
   if(typeof pl2Get==='function'&&typeof pl2Grade==='function'){const pg=pl2Get;
-    pl2Get=function(who,w,g){const k=lowTool(w,g);if(!k)return pg.apply(this,arguments);const gr=pl2Grade(k);
-      return pg.call(this,who+'|h2'+gr,Object.assign({},w,{h2g:gr}),g);};}   // (the key 'who|h2<grade>|group'; the look's copy carries the grade to the compose)
+    pl2Get=function(who,w,g,fresh){const k=lowTool(w,g);if(!k)return pg.apply(this,arguments);const gr=pl2Grade(k);
+      return pg.call(this,who+'|h2'+gr,Object.assign({},w,{h2g:gr,body:wdBodyOf(w)}),g,fresh);};}   // (the key 'who|h2<grade>|group'; the look's copy carries the grade to the compose, and the body: S.look.body is read only off S.look.w itself, so a copy without it composed the male body, B3)
   if(typeof wdMaps2==='function'&&typeof TOOL_PAL!=='undefined'){const wm=wdMaps2,RG=new WeakMap();
     wdMaps2=function(w,L){const r=wm.apply(this,arguments),gr=w&&w.h2g;if(!gr||!r||!L||L.kind!=='hat')return r;
       let by=RG.get(r);if(!by){by={};RG.set(r,by);}if(by[gr])return by[gr];const to=metalOf(gr);if(!to)return r;

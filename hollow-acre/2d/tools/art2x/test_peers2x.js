@@ -19,11 +19,12 @@ const MB=b=>+(b/1048576).toFixed(1);
   const ev=c=>pg.evaluate(c=>__game.ev(c),c);
   const held=`(()=>{let comp=0;const seen=new Set();for(const [k,im] of Object.entries(HD.img))if(k.startsWith('hd:')&&im&&!seen.has(im)){seen.add(im);comp+=im.width*im.height*4;}for(const f of Object.values(HD.fist))if(f&&f.c&&!seen.has(f.c)){seen.add(f.c);comp+=f.c.width*f.c.height*4;}
     let layers=0;for(const h of Object.values(HD.spr))if(h.layer&&HD.img[h.src])layers+=HD.img[h.src].width*HD.img[h.src].height*4;return {comp,layers,peak:HD.peak||0,ph:WDH.phPeak||0};})()`;
-  // ---- tool sheets on first use
-  let r=await ev(`(async()=>{S.hour=11;S.paused=false;const before=['_hoe','_can','_pick','_axe','_rod'].map(t=>!!HD.spr['farmer'+t]);
+  // ---- tool sheets on first use (today's 2x path, PIPELINE.md §8: checked with the player sheet v2 set aside, as test_hd does, since with it on the
+  // player is never drawn from these sheets: V2_PLAYER_QA.md B1)
+  let r=await ev(`(async()=>{S.hour=11;S.paused=false;const P2=HD.pl2;HD.pl2=null;const before=['_hoe','_can','_pick','_axe','_rod'].map(t=>!!HD.spr['farmer'+t]);
     const m=SPR.farmer_hoe;ctx2.fillStyle='#ff00ff';ctx2.fillRect(150,80,60,80);drawSpr('farmer_hoe',180,150,'thrust','S',3);   /* the first draw: the 1x sheet, and the 2x one asked for */
     const first=ctx2.getImageData((180-m.ax)*HD.k,(150-m.ay)*HD.k,m.fw*HD.k,m.fh*HD.k).data;let drawn=0;for(let i=0;i<first.length;i+=4)if(!(first[i]===255&&first[i+1]===0&&first[i+2]===255))drawn++;
-    await wdHDReady();await new Promise(r=>setTimeout(r,300));return {before,drawn,after:!!HD.spr.farmer_hoe,fist:!!HD.fist.farmer_hoe,others:['_can','_pick','_axe','_rod'].map(t=>!!HD.spr['farmer'+t])};})()`);
+    await wdHDReady();await new Promise(r=>setTimeout(r,300));HD.pl2=P2;return {before,drawn,after:!!HD.spr.farmer_hoe,fist:!!HD.fist.farmer_hoe,others:['_can','_pick','_axe','_rod'].map(t=>!!HD.spr['farmer'+t])};})()`);
   ok('a new look builds only its walking sheet in 2x',r.before.every(v=>!v),r.before);
   ok('first use of a tool: drawn from its 1x sheet at once, its 2x sheet built for the next frames',r.drawn>500&&r.after&&r.fist&&r.others.every(v=>!v),r);
   const mine=await ev(held);
