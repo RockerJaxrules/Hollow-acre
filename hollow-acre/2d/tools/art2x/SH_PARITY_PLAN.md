@@ -141,6 +141,47 @@ than their median reads flat; more than 1.5x their median reads as noise. Busts 
 
 ---
 
+## 4b. People, clothes and animations: the same way (owner's ruling)
+
+The owner: "do this with animations and people and clothes as well this new way of making stuff is how we will do
+everything". Every person, every piece of clothing and every animation goes through §1 and §4: Sun Haven references
+beside it, a hidden Sun Haven comparison of the same kind setting the bar, kits, measuring first, drills for weak
+skills, and concept, then pixelate, then a separate polish pass.
+
+- **People** (the player and the townsfolk).
+  - Judged beside Sun Haven's NPC sprites (`world_sprites/npc_static_sprites`, `npc_seasonal_sprites`), with a hidden
+    Sun Haven NPC as the comparison, at the same on-screen size. Our art is 2x density, theirs is compared at x2.
+  - Body proportions stay the owner-approved style 2 (chibi-leaning, adults read adult, children read as children).
+  - The finish has to reach Sun Haven's: a big readable face with a glint, hair in big lit clumps, clean clusters,
+    warm dark outline, full value range.
+  - The face kit is built at sprite scale too.
+- **Clothes** (every wardrobe top, bottom, dress, hat, shoe and accessory, and townsfolk outfits).
+  - Each piece is judged WORN, on both bodies, in all four facings. It sits beside Sun Haven NPC outfits and their
+    worn clothing pieces (`world_sprites/player_clothing_worn_FBLR`) at the same scale.
+  - Sprite-scale kits:
+    - fabric folds (elbow, waist, hem, knee);
+    - materials (knit, denim, cotton, leather, wool, plaid);
+    - trims and buttons.
+  - Recolouring through the wardrobe ramps must keep working.
+- **Animations** (walk, run, idle, sit, every tool swing and every special clip).
+  - Each clip is judged as a frame strip (every frame, all four facings) plus a looping preview. It sits beside Sun
+    Haven's animation strips of the closest action (`world_sprites/npc_animations/*_frames.png`: walk, idle, breathe,
+    blink and special actions), with a hidden Sun Haven animation as the comparison.
+  - The motion rules:
+    - clear key poses;
+    - arcs, not straight-line jumps;
+    - follow-through on hair, clothes and tools;
+    - contact frames that land;
+    - steady volume;
+    - no jitter or "swimming" pixels between frames;
+    - the silhouette changing enough between key frames to read.
+  - Frame counts, timing and poses stay today's (owner, Dec 4: "with today's frame counts, timing and poses"). If
+    reaching Sun Haven's level would need a change there, the change goes to the owner first.
+- **F6 is now the player's full rebuild to this bar:** body, clothes, hats, accessories, tools and every clip. It
+  starts with an audit: every locked piece measured, and a sample of each kind scored beside a hidden Sun Haven
+  comparison. Then drills on the weakest skills, then the fixes.
+- **P3 (townsfolk) is built this way from the start,** reusing the player's rig, kits and face kit.
+
 ## 5. Which method for which art
 
 | Method | Used for |

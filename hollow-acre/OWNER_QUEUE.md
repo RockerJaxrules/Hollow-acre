@@ -313,3 +313,15 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
      score or higher) it passes, with the critic's last fixes as polish. The caveat: the critic marks Sun Haven's
      small furniture down (mirrored parts, flat fronts), so our standard is stricter than Sun Haven's own there. Stone
      is in round 2 (bar 7.5 from Sun Haven's wishing well; ours 5.5 in round 1), and leaves are next.
+
+- Everything the same way (owner, Dec 13): "do this with animations and people and clothes as well this new way of
+  making stuff is how we will do everything". People, clothes and every animation now go through the Sun Haven parity
+  process (SH_PARITY_PLAN §4b):
+  - a hidden Sun Haven comparison of the same kind (NPC sprites, worn clothes, animation strips);
+  - kits;
+  - measuring first;
+  - drills;
+  - concept, then pixelate, then polish.
+  Animations are judged as frame strips plus looping previews. Frame counts, timing and poses stay today's unless the
+  owner agrees a change. F6 is now the player's full rebuild to this bar, and it starts with an audit. P3 townsfolk
+  are built this way from the start.
