@@ -1,6 +1,8 @@
 /* The player sheet v2's ramp (wardrobe378.js rampV2, wdRamp2, wdKeys2): the game and hd_index.py (ramp2, keys2, kind2, which pl2x.py
    keys the v2 layers with) must give the same numbers. Opens a readable build at the title, with and without ?hd=1, and checks:
    - wdRamp2 equals hd_index.ramp2 for every slot base, shirt phase and swatch, as skin, hair and cloth;
+   - the hair's ramp (hairV2, from batch 5 on): the six dyes as calibrated, every swatch's outline a dark of its own colour, the first
+     v2 hair ramp (wdRamp2v1 = hd_index.ramp2_v1) kept as keys of the hair and the brow;
    - the default skin gives the r4e sample's own skin ramp (style2x.py S2 skin; the outline within a unit);
    - wdKeys2 equals hd_index.keys2 for every slot that has a v2 kind (the eye keeps today's ramp);
    - each v2 key is one slot's and one step's: no colour with two steps in a slot, no v2 step another slot's colour (the skin and
@@ -26,30 +28,44 @@ const HX=`const hx=x=>'#'+x.map(v=>v.toString(16).padStart(2,'0')).join('');`;
     let r=JSON.parse(await ev(`(()=>{${HX}return JSON.stringify(Object.fromEntries(${JSON.stringify(Object.keys(exp))}.map(k=>{const [c,kind]=k.split('|');return [k,wdRamp2(c,kind).map(hx)];})));})()`));
     let bad=Object.keys(exp).filter(k=>JSON.stringify(exp[k])!==JSON.stringify(r[k]));
     ok('wdRamp2 and hd_index.ramp2 agree on every slot base and swatch ('+Object.keys(exp).length+' ramps)'+tag,bad.length===0,bad.slice(0,3).map(k=>[k,exp[k],r[k]]));
-    // the hair's light steps: black's sheen cool (blue over red in its light and highlight), ginger's calmer (less saturated), only the
-    // light steps of either moved, and the default brown, blonde, grey and plum as they were
+    // the hair's ramp (PIPELINE 10.6c, after batch 5 round 1: hairV2 = hd_index._hair2): Sun Haven's hair steps, a violet-dark deep step up to
+    // a near-white cream shine, the outline a dark of the hair's own colour (L* .08-.14, not near-black #130a08); black's sheen cool (blue over
+    // red), ginger's light calmer, a blonde's darks a warm brown; the six dyes as calibrated
     const hx6=a=>a.map(c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join(''));
-    const WAS={'#14100e':hx6([[5,4,4],[13,10,9],[20,15,13],[28,22,19],[46,37,31],[79,67,57]]),'#c85a24':hx6([[36,13,10],[90,33,18],[142,57,26],[200,90,36],[231,118,44],[251,152,70]]),
-      '#6a4224':hx6([[19,10,8],[48,27,17],[75,44,26],[106,66,36],[144,96,50],[193,143,81]]),'#d8c27a':hx6([[39,32,24],[97,83,56],[153,134,87],[216,194,122],[241,224,138],[255,244,157]]),
-      '#9a9aa0':hx6([[28,28,29],[70,69,72],[110,109,114],[154,154,160],[192,192,199],[229,228,236]]),'#5a2a5a':hx6([[14,9,16],[38,19,41],[62,30,64],[90,42,90],[125,59,120],[174,92,164]])};
-    const HR=JSON.parse(await ev(`(()=>{${HX}return JSON.stringify(Object.fromEntries(${JSON.stringify(Object.keys(WAS))}.map(c=>[c,wdRamp2(c,'hair').map(hx)])));})()`));
+    const NOW={'#14100e':hx6([[27,23,18],[29,27,33],[39,37,42],[54,50,49],[74,81,86],[121,131,139]]),'#c85a24':hx6([[46,26,2],[114,22,30],[165,62,43],[200,90,36],[201,124,66],[255,192,137]]),
+      '#6a4224':hx6([[43,28,0],[62,28,22],[89,50,33],[106,66,36],[131,94,53],[217,179,131]]),'#d8c27a':hx6([[40,29,0],[114,81,47],[177,145,94],[216,194,122],[248,210,134],[255,235,201]]),
+      '#9a9aa0':hx6([[34,30,25],[73,70,77],[121,119,124],[154,154,160],[177,173,167],[221,217,210]]),'#5a2a5a':hx6([[44,16,33],[36,27,60],[64,39,80],[92,44,92],[134,66,115],[211,133,178]])};
+    // the first v2 hair ramp (wdRamp2v1, the HSV steps), which every hair, beard and brow sheet drawn before batch 5 is keyed in
+    const OLD={'#6a4224':hx6([[19,10,8],[48,27,17],[75,44,26],[106,66,36],[144,96,50],[193,143,81]]),'#66472a':null};
+    const HR=JSON.parse(await ev(`(()=>{${HX}return JSON.stringify(Object.fromEntries(${JSON.stringify(Object.keys(NOW))}.map(c=>[c,wdRamp2(c,'hair').map(hx)])));})()`));
     const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),sat=h=>{const c=rgb(h);return (Math.max(...c)-Math.min(...c))/Math.max(...c);};
+    const moved=Object.keys(NOW).filter(c=>JSON.stringify(HR[c])!==JSON.stringify(NOW[c]));
+    ok('the six dyes\' hair ramps as calibrated (black, ginger, the default brown, blonde, grey, plum)'+tag,moved.length===0,moved.map(c=>[c,HR[c],NOW[c]]));
+    // every hair swatch: the outline at L* 8-14 in the hair's own hue (within 40 degrees of the base's when it has colour), the deep step's
+    // hue turned toward violet (Lab 305) from the base's, the shine over at least .35 of the headroom above the base
+    const sw=JSON.parse(await ev(`JSON.stringify([...new Set([...LOOK_OPTS.hair,WD_BASE.brow].map(c=>c.toLowerCase()))])`));
+    const lc=JSON.parse(await ev(`JSON.stringify(Object.fromEntries(${JSON.stringify(sw)}.map(c=>[c,wdRamp2(c,'hair').map(x=>wdLch(x))])))`));
+    const dh=(a,b)=>Math.abs(((a-b+540)%360)-180);
+    const badO=sw.filter(c=>{const [o,d,,b,,hl]=lc[c];return o[0]<7.9||o[0]>14||(b[1]>=8&&dh(o[2],b[2])>40)||(b[1]>=8&&dh(d[2],305)>=dh(b[2],305))||hl[0]<b[0]+.35*(100-b[0]);});
+    ok('every hair swatch: the outline a dark of its own colour (L* 8-14), the deep step toward violet, a near-white shine ('+sw.length+' swatches)'+tag,badO.length===0,
+      badO.map(c=>[c,lc[c].map(x=>x.map(v=>Math.round(v)))]));
     const bk=HR['#14100e'],gi=HR['#c85a24'];
-    ok('black hair\'s light and highlight are cool (blue over red), its other steps as they were'+tag,rgb(bk[4])[2]>rgb(bk[4])[0]&&rgb(bk[5])[2]>rgb(bk[5])[0]&&
-      JSON.stringify(bk.slice(0,4))===JSON.stringify(WAS['#14100e'].slice(0,4)),[bk,WAS['#14100e']]);
-    ok('ginger\'s light and highlight are calmer (saturation under .70 and .65, was .81 and .72), its other steps as they were'+tag,sat(gi[4])<.7&&sat(gi[5])<.65&&
-      JSON.stringify(gi.slice(0,4))===JSON.stringify(WAS['#c85a24'].slice(0,4)),[gi,WAS['#c85a24']]);
-    const same=['#6a4224','#9a9aa0','#5a2a5a'].filter(c=>JSON.stringify(HR[c])!==JSON.stringify(WAS[c]));
-    ok('the default brown, grey and plum hair ramps unmoved'+tag,same.length===0,same.map(c=>[c,HR[c],WAS[c]]));
-    // a blonde's dark steps a warmer brown, not olive (hue under 40 where it was 40-43), its base and light steps as they were
+    ok('black hair\'s light and highlight are cool (blue over red)'+tag,rgb(bk[4])[2]>rgb(bk[4])[0]&&rgb(bk[5])[2]>rgb(bk[5])[0],bk);
+    ok('ginger\'s light and highlight are calm (saturation under .70 and .65)'+tag,sat(gi[4])<.7&&sat(gi[5])<.65,[gi,sat(gi[4]).toFixed(2),sat(gi[5]).toFixed(2)]);
+    // a blonde's dark steps a warm brown, not olive (hue under 40); its first dark step (the long styles' lower lengths) light (b2 r2: an ombre)
     const hue=h=>{const [r,g,b]=rgb(h).map(v=>v/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(!d)return 0;let x=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;x*=60;return x<0?x+360:x;};
-    const bl=HR['#d8c27a'];
-    ok('blonde hair\'s dark steps are a warmer brown (hue under 40), its base and light steps as they were'+tag,[1,2].every(i=>hue(bl[i])<40)&&
-      JSON.stringify(bl.slice(3))===JSON.stringify(WAS['#d8c27a'].slice(3)),[bl,WAS['#d8c27a']]);
-    // its first dark step (the long styles' lower lengths) a notch lighter than the plain ramp's, still a warm brown (b2 r2: an ombre)
-    const val=h=>Math.max(...rgb(h))/255;
-    ok('blonde hair\'s first dark step is a notch lighter (value .64 or more, hue under 40), its darker steps as they were'+tag,val(bl[2])>=.64&&hue(bl[2])<40&&
-      val(bl[1])<.45,[bl[2],val(bl[2]).toFixed(3),hue(bl[2]).toFixed(1)]);
+    const bl=HR['#d8c27a'],val=h=>Math.max(...rgb(h))/255;
+    ok('blonde hair\'s dark steps are a warm brown (hue under 40), its first dark step light (value .64 or more), its deep step under .45'+tag,[1,2].every(i=>hue(bl[i])<40)&&
+      val(bl[2])>=.64&&val(bl[1])<.45,[bl,val(bl[2]).toFixed(3),val(bl[1]).toFixed(3)]);
+    // the first v2 hair ramp kept as keys: wdRamp2v1 = hd_index.ramp2_v1 on every swatch, the default's as it was, and its six in the hair's
+    // and the brow's wdKeys2 with their steps (so the sheets drawn in them recolour to the new ramp with no re-render)
+    const ev1=py(`cols=json.loads(sys.argv[2]);print(json.dumps({c:['#%02x%02x%02x'%tuple(x) for x in H.ramp2_v1(tuple(int(c[i:i+2],16) for i in (1,3,5)),'hair')] for c in cols}))`,JSON.stringify(sw));
+    const r1=JSON.parse(await ev(`(()=>{${HX}return JSON.stringify(Object.fromEntries(${JSON.stringify(sw)}.map(c=>[c,wdRamp2v1(c,'hair').map(hx)])));})()`));
+    const bad1=sw.filter(c=>JSON.stringify(ev1[c])!==JSON.stringify(r1[c]));
+    ok('the first v2 hair ramp (wdRamp2v1) agrees with hd_index.ramp2_v1, the default\'s as it was'+tag,bad1.length===0&&JSON.stringify(r1['#6a4224'])===JSON.stringify(OLD['#6a4224']),
+      bad1.slice(0,3).map(c=>[c,ev1[c],r1[c]]).concat([r1['#6a4224']]));
+    const kk=JSON.parse(await ev(`(()=>{const o={};for(const b of [LOOK_BASE.hair,WD_BASE.brow]){const K=new Map(wdKeys2(b,'hair'));o[b]=wdRamp2v1(b,'hair').map((c,i)=>K.get(wdKey(c))===i);}return JSON.stringify(o);})()`));
+    ok('the first v2 hair ramp\'s six are keys of the hair and the brow, each at its own step'+tag,Object.values(kk).every(a=>a.every(Boolean)),kk);
     const S2=['#2a0e0c','#9c4838','#ca6e56','#eea078','#fac49a','#ffdcb8'];r=JSON.parse(await ev(`(()=>{${HX}return JSON.stringify(wdRamp2('#e8b48c','skin').map(hx));})()`));
     ok('the default skin gives the r4e sample\'s skin ramp (the outline within a unit)'+tag,JSON.stringify(r.slice(1))===JSON.stringify(S2.slice(1))&&r[0]==='#2b0e0c',r);
     // each slot's v2 keys: the same pairs in the game as in hd_index (what pl2x.py draws the v2 layers in)
@@ -68,7 +84,7 @@ for n,c in S:
     d={}
     for x,i in H.keys2(c,k): d.setdefault(x,set()).add(i)
     out+=[[n,hx(x),sorted(s)] for x,s in d.items() if len(s)>1]
-    for x in H.ramp2(c,k): own.setdefault(x,set()).add((n,'v2'))
+    for x in H.ramp2(c,k)+(H.ramp2_v1(c,k) if k=='hair' else []): own.setdefault(x,set()).add((n,'v2'))
 for x,o in own.items():
   ns=sorted({a for a,_ in o})
   if len(ns)>1 and any(t=='v2' for _,t in o) and ns!=['shin','skin']: out.append([hx(x),sorted(o)])

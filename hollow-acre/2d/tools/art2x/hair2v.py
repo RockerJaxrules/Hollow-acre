@@ -978,11 +978,14 @@ def edge(style, body):
 # ---------------------------------------------------------------- judge sheets
 DYES = ['#14100e', '#d8c27a', '#c85a24', '#9a9aa0', '#5a2a5a']   # black, blonde, ginger, grey, plum (LOOK_OPTS.hair)
 def dyed(a, hexc):
-    """the layer in another hair colour, as the game maps the slot's keys (key set (b): step for step to the dye's v2 ramp)"""
-    base = HI.ramp2(pl2x.SLOT['hair'], 'hair'); to = HI.ramp2(tuple(int(hexc[i:i + 2], 16) for i in (1, 3, 5)), 'hair')
+    """the layer in another hair colour, as the game maps the slot's keys (key set (b): step for step to the dye's v2 ramp; the first
+    v2 hair ramp's keys too, which the sheets drawn before batch 5 are in: hd_index.keys2). hexc None: the default colour; 'v1': the
+    default in the first v2 hair ramp (what the game showed before batch 5's ramp)"""
+    to = (HI.ramp2_v1(pl2x.SLOT['hair'], 'hair') if hexc == 'v1' else   # ('v1': today's colours, the first v2 hair ramp: the old-and-new sheets' legacy row)
+          HI.ramp2(tuple(int(hexc[i:i + 2], 16) for i in (1, 3, 5)) if hexc else pl2x.SLOT['hair'], 'hair'))
     out = a.copy()
-    for f, t in zip(base, to):
-        m = (a[..., 0] == f[0]) & (a[..., 1] == f[1]) & (a[..., 2] == f[2]) & (a[..., 3] > 0); out[m, :3] = t
+    for f, i in HI.keys2(pl2x.SLOT['hair'], 'hair')[6:]:
+        m = (a[..., 0] == f[0]) & (a[..., 1] == f[1]) & (a[..., 2] == f[2]) & (a[..., 3] > 0); out[m, :3] = to[i]
     return out
 
 LOOK = {'m': 'tee_m', 'f': 'plaid_f'}
@@ -1249,8 +1252,9 @@ def batch_judge(styles, judge, tag='b4', base=None):
         for who, s_ in ((f'legacy {lg}', lg), ('new ' + st, st)):
             if not s_: continue
             ls = [s_] + ([base] if base else [])
-            rows.append(strip([cell(ls, bd, c, f, i, hb) for bd in 'mf' for c, i in (('idle', 0),) for f in FACINGS] +
-                              [cell(ls, bd, 'axe', f, 5, hb) for bd in 'm' for f in ('S', 'N')], every=4, lw=74, lab=who.replace('beard_', '')))
+            dy = 'v1' if who.startswith('legacy') else None   # (the legacy as the game draws it today: the first v2 hair ramp)
+            rows.append(strip([cell(ls, bd, c, f, i, hb, dye=dy) for bd in 'mf' for c, i in (('idle', 0),) for f in FACINGS] +
+                              [cell(ls, bd, 'axe', f, 5, hb, dye=dy) for bd in 'm' for f in ('S', 'N')], every=4, lw=74, lab=who.replace('beard_', '')))
         im = stack(rows, heads=[(74, 'idle S W N E male | female | axe hit S N male: the legacy style (what the game draws for it until its own sheets are in) above, new below')])
         im.resize((im.width * 3 // 2, im.height * 3 // 2), Image.NEAREST).save(os.path.join(judge, f'oldnew_{st.replace("beard_", "")}.png'), optimize=True)
         rows = [strip([cell(lay(st), bd, c, f, i, (4, 0, 92, 116)) for bd in 'mf' for f in FACINGS], lw=70, lab=nm) for c, i, nm in HELD_POSES]

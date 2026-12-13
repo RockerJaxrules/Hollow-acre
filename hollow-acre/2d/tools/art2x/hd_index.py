@@ -22,7 +22,7 @@ The player sheet v2 (PIPELINE.md §10): spr/hd/pl2.json is the clip table, copie
 (pl2_<layer>[_<group>]_<m|f>, pl2_tool_<kind>_<m|f>) listed under pl2.sheets with its packed copy. Each is checked against the
 table: its size, and every frame of every clip in every facing drawn (a tool frame in the part its depth names); a beard
 (pl2_beard_*) may leave a frame facing N empty, as the head hides it from behind (UNSEEN)."""
-import json, os, sys
+import json, math, os, sys
 import numpy as np
 from PIL import Image
 
@@ -180,9 +180,100 @@ def _ramp2(c, kind):
     return [R[0], R[1], R[2], tuple(c), R[3], R[4]]
 
 
+# ---- the hair's v2 ramp (PIPELINE 10.6c, the coordinator's ruling 1 after batch 5 round 1; wardrobe378.js hairV2, the same numbers
+# and the same order of operations, so the two agree to the unit): Sun Haven's measured hair steps (sh/ramps.json, ramps.structure
+# ('hair')) on the chosen colour, worked in L* (CIE Lab), from a violet-dark deep step to a near-white cream shine, and the outline a
+# dark of the hair's own colour at L* about 11.5, 8 at least (browns near Sun Haven's #2e1a01), not near-black. Steps under the base: a share of
+# its L* (deep .473, shadow .788), at most 6 and 5 under the step above; over it a share of the headroom (light .161, shine .636);
+# chroma x .689, .827, 1.084, 1.063 of the base's; the darks turn toward violet (Lab hue 305, 24 and 12 degrees at most), the lights
+# toward warm yellow (85, 10 and 16), as ramps.make_ramp. The base is the chosen colour; a near-black is lifted (to 20 + a quarter of
+# its L*: Sun Haven's black hair has its base near L* 27) and its shine softened (a cream crescent on black read as grey hair), a near-
+# white lowered to 88; a grey leans (violet darks, warm lights, a near-black's cool: a blue-grey sheen); a hot red's light is calmer
+# (up to 28% less chroma from C* 40 to 60). A chroma sRGB cannot show is cut back at the same L* and hue.
+HAIR2 = {'rd': .473, 'rs': .788, 'rl': .161, 'rh': .636, 'cd': .689, 'cs': .827, 'cl': 1.084, 'ch': 1.063}
+_WP = (0.95047, 1.0, 1.08883)
+_M = ((0.4124564, 0.3575761, 0.1804375), (0.2126729, 0.7151522, 0.0721750), (0.0193339, 0.1191920, 0.9503041))
+_MI = ((3.2404542, -1.5371385, -0.4985314), (-0.9692660, 1.8760108, 0.0415560), (0.0556434, -0.2040259, 1.0572252))
+_E3, _K3 = 216 / 24389, 24389 / 27
+
+
+def _lch(c):
+    """sRGB 0-255 -> (L*, C*, hue degrees), D65"""
+    li = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in (q / 255 for q in c)]
+    f = []
+    for i in range(3):
+        t = (_M[i][0] * li[0] + _M[i][1] * li[1] + _M[i][2] * li[2]) / _WP[i]
+        f.append(t ** (1 / 3) if t > _E3 else (_K3 * t + 16) / 116)
+    a, b = 500 * (f[0] - f[1]), 200 * (f[1] - f[2])
+    h = math.atan2(b, a) * (180 / math.pi)
+    return 116 * f[1] - 16, math.sqrt(a * a + b * b), h + 360 if h < 0 else h
+
+
+def _lin(L, C, h):
+    r = h * (math.pi / 180)
+    fy = (L + 16) / 116
+    fx, fz = fy + C * math.cos(r) / 500, fy - C * math.sin(r) / 200
+    xyz = [(q * q * q if q * q * q > _E3 else (116 * q - 16) / _K3) * _WP[i] for i, q in enumerate((fx, fy, fz))]
+    return [_MI[i][0] * xyz[0] + _MI[i][1] * xyz[1] + _MI[i][2] * xyz[2] for i in range(3)]
+
+
+def _lch_rgb(L, C, h):
+    q = _lin(L, C, h)
+    if min(q) < 0 or max(q) > 1:
+        lo, hi = 0.0, C
+        for _ in range(20):
+            mid = (lo + hi) / 2
+            q2 = _lin(L, mid, h)
+            if min(q2) < 0 or max(q2) > 1:
+                hi = mid
+            else:
+                lo = mid
+        q = _lin(L, lo, h)
+    out = []
+    for v in q:
+        v = max(0.0, min(1.0, v))
+        v = 12.92 * v if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055
+        out.append(int(v * 255 + 0.5))
+    return tuple(out)
+
+
+def _hair2(c):
+    P, cl = HAIR2, (lambda x: max(0.0, min(1.0, x)))
+    L, C, h = _lch(c)
+    base = tuple(c)
+    L2 = min(max(L, 20 + 0.25 * L), 88.0)
+    if L2 != L:
+        L = L2
+        base = _lch_rgb(L, C, h)
+    Ls = min(L * P['rs'], L - 6)
+    Ld = min(L * P['rd'], Ls - 5)
+    Lo = min(11.5, max(8.0, Ld - 3.5))
+    dk = cl((L - 20) / 12)
+    Ll = max(min(L + (100 - L) * P['rl'], 91.0), L + 7)
+    Lh = min(97.0, max(L + (100 - L) * P['rh'] * (0.62 + 0.38 * dk), Ll + 8))
+    hot = cl((C - 40) / 20) if (h < 70 or h > 340) else 0.0
+    Cd, Cs, Cl, Ch = C * P['cd'], C * P['cs'], C * P['cl'] * (1 - 0.28 * hot), C * P['ch']
+    hd, hs, hl, hh = _toward(h, 305, 24), _toward(h, 305, 12), _toward(h, 85, 10), _toward(h, 85, 16)
+    if C < 8:
+        cool = L < 30
+        Cd, Cs, Cl, Ch = max(Cd, 5.0), max(Cs, 3.5), max(Cl, 4.0 if cool else 3.0), max(Ch, 6.0 if cool else 4.0)
+        hd = hs = 305.0
+        hl = hh = 250.0 if cool else 85.0
+    Co, ho = max(min(C * 0.75, 18.0), 4.0), (_toward(h, 85, 15) if C >= 8 else 70.0)
+    return [_lch_rgb(Lo, Co, ho), _lch_rgb(Ld, Cd, hd), _lch_rgb(Ls, Cs, hs), base, _lch_rgb(Ll, Cl, hl), _lch_rgb(Lh, Ch, hh)]
+
+
 def ramp2(c, kind):
     """the v2 ramp of colour c (an (r, g, b)) for kind 'skin', 'hair' or 'cloth': readable at every colour, as wdRamp (a near-black
-    lifted until its deep step parts from its base, a near-white lowered until its light shows)"""
+    lifted until its deep step parts from its base, a near-white lowered until its light shows). The hair's is _hair2 (above)."""
+    if kind == 'hair':
+        return _hair2(tuple(c))
+    return ramp2_v1(c, kind)
+
+
+def ramp2_v1(c, kind):
+    """the first v2 ramp (the HSV steps of R2): the skin's and the cloth's, and the hair's until batch 5 (every hair sheet drawn
+    before then is in its keys, which keys2 keeps)"""
     lum = lambda q: .299 * q[0] + .587 * q[1] + .114 * q[2]
     R = _ramp2(c, kind)
     h, s, v = _hsv(c)
@@ -201,9 +292,11 @@ def ramp2(c, kind):
 
 def keys2(c, kind):
     """a slot's v2 keys, each (colour, step): today's ramp as pl2x.style_ramp keys it (its base's outline; shadow, mid, base, light;
-    the deep step for the brows) and the slot's own ramp2"""
+    the deep step for the brows), for the hair kind the first v2 hair ramp's six (ramp2_v1: every hair, beard and brow drawn before
+    batch 5 is in them, so it takes the new ramp with no re-render), and the slot's own ramp2"""
     f = ramp(c)
-    return [(outline(f[3]), 0), (f[0], 1), (f[1], 1), (f[2], 2), (f[3], 3), (f[4], 4)] + [(x, i) for i, x in enumerate(ramp2(c, kind))]
+    old = [(x, i) for i, x in enumerate(ramp2_v1(c, kind))] if kind == 'hair' else []
+    return [(outline(f[3]), 0), (f[0], 1), (f[1], 1), (f[2], 2), (f[3], 3), (f[4], 4)] + old + [(x, i) for i, x in enumerate(ramp2(c, kind))]
 
 
 def slot_keys2():

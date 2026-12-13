@@ -214,18 +214,49 @@ function rampV2(c,kind){const P=WD_R2[kind]||WD_R2.cloth,cl=x=>Math.max(0,Math.m
     return hsv2rgb(hh,ss,cl(v*(p[2]+(wb&&i===2?.1:0))));};
   const R=P.map((p,i)=>i<3?dark(p,i):lit(p,i));
   return [R[0],R[1],R[2],[c[0],c[1],c[2]],R[3],R[4]];}
+// ---- the hair's v2 ramp (PIPELINE 10.6c, after batch 5 round 1; tools/art2x/hd_index.py _hair2, the same numbers in the same order):
+// Sun Haven's measured hair steps on the chosen colour, worked in L* (CIE Lab), from a violet-dark deep step to a near-white cream shine,
+// the outline a dark of the hair's own colour at L* about 11.5 (8 at least), not near-black. Under the base a share of its L* (deep .473, shadow .788,
+// at most 6 and 5 under the step above), over it a share of the headroom (light .161, shine .636); chroma x .689 .827 1.084 1.063; darks
+// toward violet (Lab hue 305), lights toward warm yellow (85). A near-black is lifted to 20 + a quarter of its L* and its shine softened,
+// a near-white lowered to 88, a grey leans (a near-black's sheen cool), a hot red's light calmer; out-of-gamut chroma cut back
+const WD_H2={rd:.473,rs:.788,rl:.161,rh:.636,cd:.689,cs:.827,cl:1.084,ch:1.063},WD_WP=[.95047,1,1.08883],
+  WD_LM=[[.4124564,.3575761,.1804375],[.2126729,.7151522,.072175],[.0193339,.119192,.9503041]],
+  WD_LMI=[[3.2404542,-1.5371385,-.4985314],[-.969266,1.8760108,.041556],[.0556434,-.2040259,1.0572252]],WD_E3=216/24389,WD_K3=24389/27;
+function wdLch(c){const li=c.map(q=>{const v=q/255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4);}),f=[];
+  for(let i=0;i<3;i++){const t=(WD_LM[i][0]*li[0]+WD_LM[i][1]*li[1]+WD_LM[i][2]*li[2])/WD_WP[i];f.push(t>WD_E3?Math.pow(t,1/3):(WD_K3*t+16)/116);}
+  const a=500*(f[0]-f[1]),b=200*(f[1]-f[2]),h=Math.atan2(b,a)*(180/Math.PI);return [116*f[1]-16,Math.sqrt(a*a+b*b),h<0?h+360:h];}
+function wdLin(L,C,h){const r=h*(Math.PI/180),fy=(L+16)/116,fx=fy+C*Math.cos(r)/500,fz=fy-C*Math.sin(r)/200;
+  const xyz=[fx,fy,fz].map((q,i)=>(q*q*q>WD_E3?q*q*q:(116*q-16)/WD_K3)*WD_WP[i]);
+  return [0,1,2].map(i=>WD_LMI[i][0]*xyz[0]+WD_LMI[i][1]*xyz[1]+WD_LMI[i][2]*xyz[2]);}
+function wdLchRGB(L,C,h){let q=wdLin(L,C,h);const out_=q=>Math.min(...q)<0||Math.max(...q)>1;
+  if(out_(q)){let lo=0,hi=C;for(let k=0;k<20;k++){const mid=(lo+hi)/2;if(out_(wdLin(L,mid,h)))hi=mid;else lo=mid;}q=wdLin(L,lo,h);}
+  return q.map(v=>{v=Math.max(0,Math.min(1,v));v=v<=.0031308?12.92*v:1.055*Math.pow(v,1/2.4)-.055;return Math.floor(v*255+.5);});}
+function wdTw(h,t,a){const d=((t-h+540)%360)-180;return Math.abs(d)<a?t:(h+(d>0?1:-1)*a+360)%360;}
+function hairV2(c){const P=WD_H2,cl=x=>Math.max(0,Math.min(1,x));let [L,C,h]=wdLch(c),base=[c[0],c[1],c[2]];
+  const L2=Math.min(Math.max(L,20+.25*L),88);if(L2!==L){L=L2;base=wdLchRGB(L,C,h);}
+  const Ls=Math.min(L*P.rs,L-6),Ld=Math.min(L*P.rd,Ls-5),Lo=Math.min(11.5,Math.max(8,Ld-3.5)),dk=cl((L-20)/12);
+  const Ll=Math.max(Math.min(L+(100-L)*P.rl,91),L+7),Lh=Math.min(97,Math.max(L+(100-L)*P.rh*(.62+.38*dk),Ll+8));
+  const hot=h<70||h>340?cl((C-40)/20):0;let Cd=C*P.cd,Cs=C*P.cs,Cl=C*P.cl*(1-.28*hot),Ch=C*P.ch;
+  let hd=wdTw(h,305,24),hs=wdTw(h,305,12),hl=wdTw(h,85,10),hh=wdTw(h,85,16);
+  if(C<8){const cool=L<30;Cd=Math.max(Cd,5);Cs=Math.max(Cs,3.5);Cl=Math.max(Cl,cool?4:3);Ch=Math.max(Ch,cool?6:4);hd=hs=305;hl=hh=cool?250:85;}
+  const Co=Math.max(Math.min(C*.75,18),4),ho=C>=8?wdTw(h,85,15):70;
+  return [wdLchRGB(Lo,Co,ho),wdLchRGB(Ld,Cd,hd),wdLchRGB(Ls,Cs,hs),base,wdLchRGB(Ll,Cl,hl),wdLchRGB(Lh,Ch,hh)];}
 // readable at every colour, as wdRamp: a near-black lifted until its deep step parts from its base, a near-white lowered until its light shows
+// (the hair's is hairV2; wdRamp2v1 is the first v2 ramp, which every hair, beard and brow sheet drawn before batch 5 is keyed in)
 const WD_R2C=new Map();
-function wdRamp2(hex,kind){const k=hex+'|'+kind;let R=WD_R2C.get(k);if(R)return R;const c=hexRGB(hex);R=rampV2(c,kind);
+function wdRamp2(hex,kind){if(kind==='hair'){const k=hex+'|h2';let R=WD_R2C.get(k);if(!R){R=hairV2(hexRGB(hex));WD_R2C.set(k,R);}return R;}return wdRamp2v1(hex,kind);}
+function wdRamp2v1(hex,kind){const k=hex+'|'+kind;let R=WD_R2C.get(k);if(R)return R;const c=hexRGB(hex);R=rampV2(c,kind);
   let [h,s,v]=rgb2hsv(c),g=0;while(g++<60&&v<1&&wdLuma(R[3])-wdLuma(R[1])<12){v=Math.min(1,v+.01);R=rampV2(hsv2rgb(h,s,v),kind);}
   g=0;while(g++<60&&v>0&&wdLuma(R[4])-wdLuma(R[3])<8){v=Math.max(0,v-.01);R=rampV2(hsv2rgb(h,s,v),kind);}
   WD_R2C.set(k,R);return R;}
 // a v2 slot's keys, each with its step: the v2 ramp of the slot's base colour (all six; art drawn in them shows the default look as is), and
 // the steps of today's ramp the first v2 sheets were drawn in (pl2x.style_ramp: the base's outline, then shadow, mid, base and light for
-// deep, shadow, base, light and highlight; the brows in the deep step)
+// deep, shadow, base, light and highlight; the brows in the deep step); for the hair kind also the first v2 hair ramp's six (wdRamp2v1:
+// the sheets drawn before batch 5, so they take hairV2 with no re-render)
 const WD_K2=new Map();
-function wdKeys2(b,kind){const k=b+'|'+kind;let K=WD_K2.get(k);if(K)return K;const f=lookRamp(b),A=wdRamp2(b,kind);
-  K=[[outlineRGB(f[3]),0],[f[0],1],[f[1],1],[f[2],2],[f[3],3],[f[4],4]].concat(A.map((c,i)=>[c,i])).map(([c,i])=>[wdKey(c),i]);WD_K2.set(k,K);return K;}
+function wdKeys2(b,kind){const k=b+'|'+kind;let K=WD_K2.get(k);if(K)return K;const f=lookRamp(b),A=wdRamp2(b,kind),O=kind==='hair'?wdRamp2v1(b,kind):[];
+  K=[[outlineRGB(f[3]),0],[f[0],1],[f[1],1],[f[2],2],[f[3],3],[f[4],4]].concat(O.map((c,i)=>[c,i]),A.map((c,i)=>[c,i])).map(([c,i])=>[wdKey(c),i]);WD_K2.set(k,K);return K;}
 function wdPut2(M,b,to,kind,tkind){const B=wdRamp2(to,tkind||kind);for(const [k,i] of wdKeys2(b,kind))M.set(k,B[i]);}
 // the hair's keys for the two-tone modes: its fills, and its light steps (the 'highlights' mode)
 let wdHK2=null;

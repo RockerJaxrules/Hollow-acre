@@ -1295,6 +1295,24 @@ hair2v.py's own machinery unchanged.
   The pass mark (owner, final): a style passes when its (a) "belongs beside Sun Haven" is the same or higher than the hidden Sun Haven
   comparison's (a) in the same round, and (b) it beats today's; no round limit, no exception; a plateau (two rounds under half a point)
   means a drill of the weak skill until the drill matches its comparison, then back to the style; still stuck goes to the owner.
+- **Ruling 1 DONE: the hair ramp (under ?hd=1 only).** `hd_index._hair2` = wardrobe378.js `hairV2` (one function in both, the same
+  operations in the same order, so they agree to the unit on all 276 test ramps): worked in L* (CIE Lab) on the chosen colour, Sun Haven's
+  hair steps (`HAIR2`: deep .473 and shadow .788 of the base's L*, at most 6 and 5 under the step above; light .161 and shine .636 of the
+  headroom; chroma x .689 .827 1.084 1.063; darks toward Lab hue 305 by 24/12 degrees, lights toward 85 by 10/16), the outline a dark of
+  the hair's own colour at L* 11.5 (8 at least; hue the base's turned 15 degrees warm, chroma .75 of it up to 18). The base stays the
+  chosen colour; a near-black is lifted to L* 20 + a quarter of its own (black #14100e's base #363231, L* 21: Sun Haven's black hair sits
+  near 27) with its shine softened, a near-white lowered to 88, a grey leans (a near-black's sheen cool, blue-grey), a hot red's light 28%
+  calmer. The default #6a4224 is now #2b1c00 #3e1c16 #593221 #6a4224 #835e35 #d9b383 (L* 12 15 25 32 43 75); blonde #281d00 #72512f #b1915e
+  #d8c27a #f8d286 #ffebc9. The OLD ramp is kept as keys: `ramp2_v1` / `wdRamp2v1` (the HSV steps) and `keys2`/`wdKeys2` for the hair kind
+  list today's six, then the old v2 six, then the new six, so every installed hair, beard and brow sheet maps to the new ramp of any dye with
+  no re-render (the brow slot is kind hair too: brows follow). `hair2v.dyed` maps both key sets; its `'v1'` shows a layer in today's
+  colours (the old-and-new sheets' legacy row, so (b) compares against what the game shows). test_ramp2: the six dyes as calibrated, every
+  swatch's outline at L* 8-14 in its own hue, the deep step toward violet, the shine over .35 of the headroom, black's sheen cool, ginger
+  calm, blonde's darks warm, the old ramp agreeing with Python and present at its steps in the hair's and the brow's keys, no key in two
+  steps or two slots. Gate (build of the working tree): smoke off/on/phone `state [32,true,true] ERR []`, test_hd, test_pl2, test_ramp2,
+  test_hats2, test_tile2, test_outfit2, test_face2x, test_hud2, test_wardui2, test_pl2fix, test_peers2x, test_beardtie2, test_port2 ALL
+  PASS, hd_index 0 errors (510 warnings, HEAD's count); flag off against a build of HEAD (runN: 11 looks' composed sheets, the HUD face
+  sampled 16 times, wardrobe lists, requests): 0 differences.
 - **Beards 2** (drafts in `hairs2.py`, as committed; their first checks ran, judge/pl2_p1f_beards2, local): every check green but the
   tool contacts and two hair-fits. FAIL: mutton axe S1 (m kiss 20 px; f miss 4); horseshoe axe S1 (kiss 8/11); walrus axe S1-S2, pick S1-S2
   (2-3 px), hair-fit f reach S2/S3 5 px; long can W1-W3, rod S1, rod W4 (2-5 px), hair-fit f reach S3 5 px; braided can W1-W3 (4-5 px), rod W0,
