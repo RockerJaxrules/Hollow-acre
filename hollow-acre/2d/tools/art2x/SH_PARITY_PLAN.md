@@ -206,11 +206,13 @@ area needs it: the face, hand, fold and hair kits with P2, the material kits wit
 
 ### F1-F3 as built (`tools/art2x/sh/`)
 
-**Coordinator's note on the owner sheet (judge/phaseF_owner):** `grade_night()` turns the demo crate a saturated bright
-blue, which reads as a different object, not as moonlight. Fix it before any P4 art uses it: keep the hue's identity,
-lower the value and saturation, and push only the shadows toward a desaturated blue (STANDARD §3: the mood comes from hue
-and light, values stay readable). The measure bands are Sun Haven's whole range. They are the floor; the pass is always
-the critic's match with the Sun Haven comparison (§1).
+**Coordinator's note on the owner sheet (judge/phaseF_owner), corrected:** `grade_night()` reproduces the game's own
+moonlit grade (src/night362.js: the colour blended mostly to a cold blue at its own brightness, squared, then dimmed to the
+moon's level). The saturated bright-blue crate on the sheet came from the preview's `gain=2.2` brightening, not from the
+rule. Leave the rule as it is, since it must match the engine. Night check sheets show the real level (gain 1) beside a
+greyscale contrast check, and judge readability, not prettiness. Whether the game's night look itself should change is a
+P4.8 (weather, skies, light) question for the owner. The measure bands are the floor; the pass is always the critic's
+match with the Sun Haven comparison (§1).
 
 
 All tools run with `python3 -I`. Only the ones that study Sun Haven need the library, by `--lib` or
