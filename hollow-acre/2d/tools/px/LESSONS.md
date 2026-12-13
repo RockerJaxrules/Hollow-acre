@@ -3426,3 +3426,14 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [reset r9 critic, crate] A break whose outer edge is a straight diagonal reads as a trimmed corner at 1x: cut one or
   two deep teeth. A crack placed where the brace crosses is lost: move it clear or make it a wide dark split. The
   orange lit edge must run along the top of every front board over a near-black seam.
+- [reset r10 critic, her 8, him 8, walk S 7.5, walk E 7.5, crate 7.5; bars 9 and 8.5; PLATEAU] Past 8, the gap is big
+  outline-breaking shapes and fewer, bigger features, not more small detail. Sun Haven breaks the outline with BIG
+  shapes (a mane, an updo, a fur collar, 6+ px) and puts saturated accents against near-black; 2-3 px tags (a rag, a tie)
+  read as misreads: a light hand-sized lump at hand height reads as a held object or a second fist, and one that stays
+  put in every walk frame reads as a holster. Legs need a silhouette (a flare, a taper, a turned-up cuff), not columns.
+- [reset r10 critic] The brightest mark on a torso becomes a badge in grey (gold eyelets read as an "8"): accents in
+  the lacing a step down from the accent shape itself. A hidden back hand next to a dark tie makes one dark lump at the
+  hip. A thin diagonal trailing leg is a kickstand in every frame where it appears.
+- [reset r10 critic, crate] A split running along a board, parallel to the seams, reads as another seam: a hole cuts
+  across the grain. The lid must stay the lightest plane in grey even with orange edges; simplify to one big jagged
+  near-black hole, two irons and chunky lit bevels.
