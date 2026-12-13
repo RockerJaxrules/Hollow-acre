@@ -16,7 +16,7 @@
 (function(){if(typeof HD==='undefined'||!HD.on)return;
   if([typeof pl2Compose,typeof pl2Group,typeof pl2Ok,typeof pl2Row,typeof pl2Feat,typeof pl2Ref,typeof pl2Anc,typeof pl2Tool,typeof wdComposeRows,typeof wduThumb,typeof wduPreview,typeof wduSet,typeof wduSetPat,
     typeof wduSlotDraw,typeof wduIdMark,typeof wduItems,typeof wduRender,typeof wduChanged,typeof wduOpen,typeof wduClose,typeof phDraw,typeof phClose].some(t=>t!=='function')||typeof PH==='undefined'){console.warn&&console.warn('wardui2: missing a function');return;}
-const WU2={req:new Map(),pend:new Set(),gone:new Set(),q:[],qp:0,fly:0,use:new Map(),raw:new Map(),rawN:0,pre:new Map(),preN:0,ord:new Map(),rows:new Map(),th:new Map(),sc:{},wait:new Set(),
+const WU2={req:new Map(),pend:new Set(),gone:new Set(),q:[],qp:0,ql:[],fly:0,flyL:0,plan:null,planSig:'',at:0,title:false,titleDone:false,tbd:'',use:new Map(),raw:new Map(),rawN:0,pre:new Map(),preN:0,ord:new Map(),rows:new Map(),th:new Map(),sc:{},wait:new Set(),
   scr:null,pv:null,bd:'',last:'',id:0,n:0,ms:0,hit:0,shape:'',vary:null,css:null,rule:new Set(),z:1,zt:0};
 // the parts of the v2 frame (96x128, idle facing you) each kind of thumbnail shows, [x, y, w, h]: the head for hair, hats and what's
 // worn on the head; the face close for beards, glasses and the face items; the torso for tops; the legs for bottoms; and so on
@@ -42,15 +42,18 @@ function wu2W(w0,bd){return {v:1,it:Object.assign({},w0.it),pat:Object.assign({}
 const WU2_KEEP=24<<20,WU2_FLY=8;
 // (only through the engine's counts: a sheet is never freed here; without hdHold, as in an older engine, it is asked for and never let go)
 const wu2Hold=L=>typeof hdHold==='function'?hdHold(L):hdNeed(L),wu2Drop=s=>{if(typeof hdDrop==='function')hdDrop([s]);};
-function wu2Have(srcs){let ok=true,pin=null;const now=performance.now();
-  for(const s of srcs){WU2.use.set(s,now);WU2.gone.delete(s);if(HD.img[s]&&HD.img[s].width)continue;ok=false;if(HD.bad[s]||WU2.pend.has(s))continue;
-    WU2.pend.add(s);if(!pin)pin=wu2Pinned();if(pin.has(s))WU2.q.splice(WU2.qp++,0,s);else WU2.q.push(s);}
+// (low: read ahead, below: its own queue, four at a time, only while nothing the screen wants is waiting; asked for by the screen, it moves up)
+function wu2Have(srcs,low){let ok=true,pin=null;const now=performance.now();
+  for(const s of srcs){WU2.use.set(s,now);WU2.gone.delete(s);if(HD.img[s]&&HD.img[s].width)continue;ok=false;if(HD.bad[s])continue;
+    if(WU2.pend.has(s)){const i=low?-1:WU2.ql.indexOf(s);if(i>=0){WU2.ql.splice(i,1);WU2.q.push(s);}continue;}
+    WU2.pend.add(s);if(!pin)pin=wu2Pinned();if(pin.has(s))WU2.q.splice(WU2.qp++,0,s);else if(low)WU2.ql.push(s);else WU2.q.push(s);}
   wu2Pump();return ok;}
-function wu2Pump(){while(WU2.fly<WU2_FLY&&WU2.q.length){const s=WU2.q.shift();WU2.qp=Math.max(0,WU2.qp-1);if(HD.img[s]&&HD.img[s].width){WU2.pend.delete(s);continue;}
-    WU2.fly++;WU2.req.set(s,(WU2.req.get(s)||0)+1);const done=()=>{WU2.fly--;WU2.pend.delete(s);if(WU2.gone.has(s)){WU2.gone.delete(s);wu2Let(s);}wu2Pump();wu2Kick();};wu2Hold([s]).then(done,done);}}
+function wu2Pump(){for(;;){let s,low=false;if(WU2.fly>=WU2_FLY)break;if(WU2.q.length){s=WU2.q.shift();WU2.qp=Math.max(0,WU2.qp-1);}else if(WU2.ql.length&&WU2.flyL<4){s=WU2.ql.shift();low=true;}else break;
+    if(HD.img[s]&&HD.img[s].width){WU2.pend.delete(s);continue;}
+    WU2.fly++;if(low)WU2.flyL++;WU2.req.set(s,(WU2.req.get(s)||0)+1);const done=()=>{WU2.fly--;if(low)WU2.flyL--;WU2.pend.delete(s);if(WU2.gone.has(s)){WU2.gone.delete(s);wu2Let(s);}wu2Pump();wu2Kick();};wu2Hold([s]).then(done,done);}}
 function wu2Let(s){const k=WU2.req.get(s)||0;for(let i=0;i<k;i++)wu2Drop(s);WU2.req.delete(s);WU2.use.delete(s);}
 // what to draw again once sheets are in (each picture still waiting put itself here)
-function wu2Kick(){if(WU2.kt||!WDU.on&&!PH.el)return;WU2.kt=requestAnimationFrame(()=>{WU2.kt=0;if(!WDU.on&&!PH.el)return;wu2Trim();const L=[...WU2.wait];WU2.wait.clear();
+function wu2Kick(){if(WU2.kt||!WDU.on&&!PH.el&&!WU2.title)return;WU2.kt=requestAnimationFrame(()=>{WU2.kt=0;if(!WDU.on&&!PH.el&&!WU2.title)return;wu2Trim();wu2Ahead();const L=[...WU2.wait];WU2.wait.clear();
   for(const f of L)try{f();}catch(e){console.error&&console.error('wu2',e);}});}   // (once a frame, however many sheets came in)
 function wu2Pinned(){const s=new Set();try{const w=S.look&&S.look.w;if(w&&pl2D())for(const g of ['move',WU2.pv&&WU2.pv.g])if(g)for(const x of pl2Group(w,g).hl)s.add(pl2Src(x.e));}catch(e){}return s;}
 // over the budget, the least recently used sheets not used for 3 s go (never the look's own; one that wouldn't load goes at once)
@@ -59,7 +62,9 @@ function wu2Trim(){const pin=wu2Pinned(),now=performance.now(),L=[];let n=0;
   if(n<=WU2_KEEP)return;L.sort((a,b)=>(WU2.use.get(a)||0)-(WU2.use.get(b)||0));
   for(const s of L){if(n<=WU2_KEEP)break;const im=HD.img[s];n-=im.width*im.height*4;wu2Let(s);}}
 // the screen closed: every sheet it holds is let go (one still loading as soon as it is in), and the kept rows and composes with them
-function wu2Release(){for(const s of WU2.q)WU2.pend.delete(s);WU2.q.length=0;WU2.qp=0;for(const s of [...WU2.req.keys()])if(WU2.pend.has(s))WU2.gone.add(s);else wu2Let(s);WU2.rows.clear();WU2.wait.clear();WU2.pv=null;
+function wu2Release(){for(const s of WU2.q.concat(WU2.ql))WU2.pend.delete(s);WU2.q.length=0;WU2.ql.length=0;WU2.qp=0;WU2.plan=null;
+  while(WU2.th.size>200)WU2.th.delete(WU2.th.keys().next().value);   // (the thumbnails stay, a few hundred small canvases: the wardrobe opened again on the same look draws at once)
+  for(const s of [...WU2.req.keys()])if(WU2.pend.has(s))WU2.gone.add(s);else wu2Let(s);WU2.rows.clear();WU2.wait.clear();WU2.pv=null;
   WU2.raw.clear();WU2.rawN=0;WU2.pre.clear();WU2.preN=0;WU2.ord.clear();}
 // ---- a layer's rows: frames [0, n) of one clip in one facing, read from its sheet as pl2Compose reads them (whole, at v2's pixels, and
 // split into the four 1x-sized pixel phases the composer takes), kept by sheet and row (they are the sheet's own pixels, whatever the look)
@@ -85,10 +90,11 @@ function wu2Order(w,R0,W,clip){const k=wdSig(w);let L=WU2.ord.get(k);if(L)return
 const wu2Weave=(A,O,q,W,H)=>{const dx=q&1,dy=q>>1,W2=W*2;for(let y=0;y<H;y++)for(let X=0;X<W;X++){const i=(y*W+X)*4,j=((y*2+dy)*W2+X*2+dx)*4;O[j]=A[i];O[j+1]=A[i+1];O[j+2]=A[i+2];O[j+3]=A[i+3];}};
 const wu2Unweave=(O,A,q,W,H)=>{const dx=q&1,dy=q>>1,W2=W*2;for(let y=0;y<H;y++)for(let X=0;X<W;X++){const i=(y*W+X)*4,j=((y*2+dy)*W2+X*2+dx)*4;A[i]=O[j];A[i+1]=O[j+1];A[i+2]=O[j+2];A[i+3]=O[j+3];}};
 function wu2Hl(w,clip){const d=pl2D(),C=d&&d.clips[clip];if(!C)return null;return pl2Group(w,C.group).hl.filter(x=>x.e.clips.includes(clip));}
-function wu2Rows(w,clip,dir,n,vary){const d=pl2D(),C=d&&d.clips[clip],fi=d?d.facings.indexOf(dir):-1;if(!C||fi<0)return null;n=Math.max(1,Math.min(C.n,n||C.n));
+function wu2Rows(w,clip,dir,n,vary,low){const d=pl2D(),C=d&&d.clips[clip],fi=d?d.facings.indexOf(dir):-1;if(!C||fi<0)return null;n=Math.max(1,Math.min(C.n,n||C.n));
   const F=d.frame;if(F.fw!==WD_FW*2||F.fh!==WD_FH*2)return null;const hl=wu2Hl(w,clip);if(!hl||!hl.length)return null;
   const R={},miss=[];for(const x of hl){const r=wu2Raw(x,C,fi,n,F);if(r)R[x.name]=r;else miss.push(pl2Src(x.e));}
-  if(miss.length){if(!wu2Have([...new Set(miss)]))return null;for(const x of hl)if(!R[x.name]&&!(R[x.name]=wu2Raw(x,C,fi,n,F)))return null;}
+  if(miss.length){if(low===2||!wu2Have([...new Set(miss)],low))return null;   // (2: read ahead with sheets enough on their way: only what needs none)
+    for(const x of hl)if(!R[x.name]&&!(R[x.name]=wu2Raw(x,C,fi,n,F)))return null;}
   const bd=pl2Body(w),items=WDF_ORDER.some(p=>w.it[p]&&WDF[p+':'+w.it[p]]);
   // the face items are laid out by the body's spacing, read from its idle frame facing you (pl2Compose's PL2.scale): read it first
   if(items&&!WU2.sc[bd]&&!PL2.scale[bd]&&!(clip==='idle'&&dir==='S')&&!wu2Rows(w,'idle','S',1))return null;
@@ -142,11 +148,11 @@ function wu2Unsize(cv,w,h){if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=
 function wu2Put(cv,c,bw,bh){if(cv.width!==c.width||cv.height!==c.height){cv.width=c.width;cv.height=c.height;}const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,cv.width,cv.height);g.drawImage(c,0,0);wu2Size(cv,c.width,c.height,bw,bh);}
 // ---- the thumbnails: the idle frame facing you with the item on, its part cropped; kept by signature
 const wu2Dots=w=>['top','bottom','outer'].some(g=>w.pat&&w.pat[g]==='dots');   // (the dots are decided across a clip's frames: clothes2.js dots3)
-function wu2Tile(w,kind,vary){const cr=WU2_CROP[kind]||WU2_CROP.hair,dir=WU2_DIR[kind]||'S',key=wdSig(w)+'|'+dir+cr.join(',');let c=WU2.th.get(key);if(c){WU2.th.delete(key);WU2.th.set(key,c);return c;}
-  const D=wu2Rows(w,'idle',dir,wu2Dots(w)?4:1,vary);if(!D)return null;c=wdCanvas(cr[2],cr[3]);c.getContext('2d').putImageData(D,-cr[0],-cr[1],cr[0],cr[1],cr[2],cr[3]);
+function wu2Tile(w,kind,vary,low){const cr=WU2_CROP[kind]||WU2_CROP.hair,dir=WU2_DIR[kind]||'S',key=wdSig(w)+'|'+dir+cr.join(',');let c=WU2.th.get(key);if(c){WU2.th.delete(key);WU2.th.set(key,c);return c;}
+  const D=wu2Rows(w,'idle',dir,wu2Dots(w)?4:1,vary,low);if(!D)return null;c=wdCanvas(cr[2],cr[3]);c.getContext('2d').putImageData(D,-cr[0],-cr[1],cr[0],cr[1],cr[2],cr[3]);
   WU2.th.set(key,c);if(WU2.th.size>480)WU2.th.delete(WU2.th.keys().next().value);return c;}
 // the look a tile shows: yours with its item (or pattern) on, as wduThumb builds it; vary: what it changes
-function wu2TileW(t){const P=t.split(':'),w=wu2W(S.look.w,S.look.body);let kind,vary;
+function wu2TileW(t){const P=t.split(':'),w=wu2W(S.look.w,S.look.body||WU2.tbd);let kind,vary;
   if(P[0]==='pat'){w.pat[P[1]]=P[2];if(!P[2])delete w.pat[P[1]];kind='pat_'+P[1];vary='pat:'+P[1];}
   else{const pos=P[0],id=P[1],e=id?wdItem(pos,id):null;if(id)w.it[pos]=id;else delete w.it[pos];if(pos==='socks'&&!wdLegacyBody(w)&&wdItem('bottom','shorts'))w.it.bottom='shorts';
     if(e&&e.def)for(const k in e.def)w.c[k]=e.def[k];kind=pos==='headacc'&&e&&e.tags.includes('mask')?'mask':pos;vary=pos;}
@@ -214,16 +220,42 @@ function wu2ToolPart(g,T,r,f){const d=pl2D(),TF=d.tool,F=d.frame,x=F.ax-TF.ax,y=
   const f=wdCanvas(96,128);f.getContext('2d').putImageData(D,0,0,0,0,96,128);const sm=matchMedia('(max-width:520px)').matches;   // (photo381's boxes: 160 and 120x160, on a phone 96 and 72x96)
   const cv=el.querySelector('#phPrev');if(cv){const h=wdCanvas(64,64);h.getContext('2d').drawImage(f,16,20,64,64,0,0,64,64);wu2Put(cv,h,sm?96:160,sm?96:160);}
   const bv=el.querySelector('#phBody');if(bv){const b=wdCanvas(96,128),g=b.getContext('2d');wu2Shadow(g);g.drawImage(f,0,0);wu2Put(bv,b,sm?72:120,sm?96:160);}};}
+// ---- reading ahead: once the screen is open and has drawn what it shows, every other tab's tiles are composed in idle time, their sheets asked
+// for below anything the screen wants (four at a time) and let go as soon as the tile is made (its rows are kept), so a tab's first open is
+// drawing only. At the title the Hair and Tops tabs are read ahead the same way, for the maker New game opens on, with the body it will give you; a saved
+// game continued instead lets all of it go. The tiles are the ones wardui378 will draw (its own section HTML)
+const WU2_AHEAD=['hair','tops','bottoms','head','outer','shoes','face','makeup','eyewear','jewel','acc'];
+function wu2Plan(){const out=[],cur=WU2.title?null:WDU.tab;for(const id of WU2.title?['hair','tops']:WU2_AHEAD){if(id===cur)continue;const t=WDU_TABS.find(x=>x[0]===id);if(!t||!wduTabShown(t))continue;
+    t[2].forEach((sec,i)=>{for(const m of wduSecHtml(sec,i,false).matchAll(/data-th="([^"]+)"/g))out.push([m[1],sec.when==='lowcut']);});}return out;}
+function wu2Ahead(){if(WU2.at||!(WDU.on||WU2.title)||!pl2D())return;const go=dl=>{WU2.at=0;try{wu2AheadRun(dl);}catch(e){console.error&&console.error('wu2',e);}};
+  WU2.at=typeof requestIdleCallback==='function'?requestIdleCallback(go,{timeout:1500}):setTimeout(go,150);}
+// a read-ahead tile's own sheets, once it is made: let go (not the look's own)
+function wu2Lets(w){const pin=wu2Pinned();for(const x of wu2Hl(w,'idle')||[]){const s=pl2Src(x.e);if(!pin.has(s)&&WU2.req.has(s)&&!WU2.pend.has(s))wu2Let(s);}}
+function wu2AheadRun(dl){if(!(WDU.on||WU2.title)||!pl2D()||!S.look||!S.look.w)return;
+  if(WDU.on&&(WDU.q.length||WDU.qt||WU2.q.length||WU2.job)){wu2Ahead();return;}   // (the screen's own tiles and figure first)
+  const sig=wduSig()+'|'+(S.look.body||WU2.tbd)+'|'+(WU2.title?'t':WDU.tab);if(!WU2.plan||WU2.planSig!==sig){WU2.planSig=sig;WU2.plan=wu2Plan();}
+  const t0=performance.now(),left=()=>dl&&dl.timeRemaining?dl.timeRemaining():10-(performance.now()-t0);let tries=WU2.plan.length;
+  while(WU2.plan.length&&tries-->0&&left()>4){const [t,neck]=WU2.plan[0];let {w,kind,vary}=wu2TileW(t);if(neck)kind='neckline';
+    if(!pl2Ok(w,'idle')){WU2.plan.shift();continue;}
+    const busy=WU2.ql.length+WU2.flyL>=6,c=wu2Tile(w,kind,vary,busy?2:true);
+    if(c){WU2.plan.shift();wu2Lets(w);continue;}
+    WU2.plan.push(WU2.plan.shift());}
+  if(WU2.plan.length)wu2Ahead();else if(WU2.title)WU2.titleDone=true;}
+// the title: the Hair and Tops tabs ahead of New game; a game started without the maker lets it go
+setInterval(()=>{try{if(WDU.on||PH.el)return;const t=S.mode==='title';
+  if(t&&!WU2.title&&!WU2.titleDone&&pl2D()&&S.look&&S.look.w&&typeof gdOf==='function'&&typeof bdOf==='function'){const g=gdOf(S.look)||(typeof gdSuggest==='function'?gdSuggest(S.look):'');
+    WU2.tbd=bdOf(S.look)||(g==='w'?'f':'m');WU2.title=true;wu2Ahead();}
+  else if(!t&&(WU2.title||WU2.titleDone)){WU2.title=false;WU2.titleDone=false;WU2.tbd='';wu2Release();WU2.th.clear();}}catch(e){}},1000);
 // ---- W6: a section that comes or goes with what you wear (the neckline row with a low-cut top, a pattern grid with a top that takes one)
 // or with your body appears at once: the tab is drawn again, where it was scrolled to
 function wu2Shape(){const t=wduTab(),w=S.look.w,lb=wdLegacyBody(w);return (S.look.body||'')+'#'+t[2].map(s=>{
   if(s.pos){let it=wduItems(s);if(s.pos==='top'&&!lb)it=it.filter(e=>!e.flags.includes('legacyBody'));return s.pos+(lb&&/^(bottom|outer|shoes)$/.test(s.pos)?'!':':')+it.map(e=>e.id).join(',');}
   if(s.pat){const it=wdGet(w,s.pat);return 'pat:'+(s.pat==='top'&&lb?!!(it&&it.slots.includes('toppat')):!!(it&&!it.flags.includes('legacyBody')&&it.flags.includes('pattern')));}
   return '';}).join('|');}
-{const _r=wduRender;wduRender=function(){const r=_r.apply(this,arguments);try{WU2.shape=wu2Shape();}catch(e){}return r;};}
-{const _ch=wduChanged;wduChanged=function(full){const r=_ch.apply(this,arguments);if(!full&&WDU.on)try{if(wu2Shape()!==WU2.shape)wduRender(true);}catch(e){}return r;};}
+{const _r=wduRender;wduRender=function(){const r=_r.apply(this,arguments);try{WU2.shape=wu2Shape();}catch(e){}wu2Ahead();return r;};}
+{const _ch=wduChanged;wduChanged=function(full){const r=_ch.apply(this,arguments);if(!full&&WDU.on)try{if(wu2Shape()!==WU2.shape)wduRender(true);}catch(e){}wu2Ahead();return r;};}
 // ---- opening and closing: the sheets and kept rows are let go with the screen
-{const _o=wduOpen;wduOpen=function(){const r=_o.apply(this,arguments);WU2.bd=S.look.body;return r;};}
+{const _o=wduOpen;wduOpen=function(){WU2.title=false;WU2.titleDone=false;WU2.tbd='';const r=_o.apply(this,arguments);WU2.bd=S.look.body;WU2.plan=null;wu2Ahead();return r;};}
 {const _c=wduClose;wduClose=function(){const r=_c.apply(this,arguments);if(!PH.el)wu2Release();return r;};}
 {const _pc=phClose;phClose=function(){const r=_pc.apply(this,arguments);if(!WDU.on)wu2Release();return r;};}
 // (a resize can change the interface zoom or leave v2: every picture is drawn again, from its kept copy)
@@ -233,6 +265,6 @@ function wu2Shape(){const t=wduTab(),w=S.look.w,lb=wdLegacyBody(w);return (S.loo
 window.__wu2={rows:(w,clip,dir,n,vary)=>{const D=wu2Rows(w,clip,dir,n,vary);if(!D)return null;const c=wdCanvas(D.width,D.height);c.getContext('2d').putImageData(D,0,0);return c;},
   tileW:t=>wu2TileW(t),toolW:(w,g)=>wu2ToolW(w,g),tile:(w,kind,vary)=>wu2Tile(w,kind,vary),crop:WU2_CROP,w:wu2W,release:wu2Release,shape:()=>wu2Shape(),fit:wu2Fit,
   clear:()=>{WU2.th.clear();WU2.rows.clear();WU2.pre.clear();WU2.preN=0;WU2.raw.clear();WU2.rawN=0;WU2.ord.clear();},
-  st:()=>({n:WU2.n,ms:WU2.ms,hit:WU2.hit,th:WU2.th.size,rows:WU2.rows.size,pre:WU2.pre.size,preMB:WU2.preN/1048576,raw:WU2.raw.size,rawMB:WU2.rawN/1048576,req:WU2.req.size,pend:WU2.pend.size,wait:WU2.wait.size,sc:WU2.sc,
+  st:()=>({plan:WU2.plan?WU2.plan.length:-1,title:WU2.title,titleDone:WU2.titleDone,ql:WU2.ql.length,n:WU2.n,ms:WU2.ms,hit:WU2.hit,th:WU2.th.size,rows:WU2.rows.size,pre:WU2.pre.size,preMB:WU2.preN/1048576,raw:WU2.raw.size,rawMB:WU2.rawN/1048576,req:WU2.req.size,pend:WU2.pend.size,wait:WU2.wait.size,sc:WU2.sc,
     bytes:[...WU2.req.keys()].reduce((a,s)=>a+(HD.img[s]?HD.img[s].width*HD.img[s].height*4:0),0)})};
 })();

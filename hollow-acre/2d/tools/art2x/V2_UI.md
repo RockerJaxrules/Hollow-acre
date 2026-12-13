@@ -69,6 +69,13 @@ hudface2.js). Without the flag the module returns at once and the maker is exact
     whose items bring their own first colours (tops, hats) compose each tile whole.
   - *Every picture* by its look's signature (480 thumbnails, 16 rows).
 - **Drawn lazily**, the tiles on screen first: wardui378's queue (a few per frame) calls `wduThumb`, which wardui2 wraps.
+- **Read ahead (follow-up 1, Dec 13).** Once the maker or wardrobe is open and has drawn what it shows (its queue empty, the figure's row
+  done), every other tab's tiles are composed in idle time (`requestIdleCallback`), in the order wardui378 will lay them out (the plan is
+  its own `wduSecHtml`, parsed for `data-th`). Their sheets go into a second, low queue: four in flight at most, served only while nothing
+  the screen wants is waiting (a sheet the screen asks for moves up); each read-ahead tile's own sheets are let go (`hdDrop`) as soon as it
+  is made, its rows kept. At the title (v2 data in, nothing open) the Hair and Tops tabs are read ahead the same way for the maker New game
+  opens on, with the body it will give (`bdOf`, else from the gender as wduOpen picks it); a game continued without the maker lets all of it
+  go. When the maker closes the sheets and rows go; up to 200 thumbnails stay (a wardrobe opened again on the same look draws at once).
 - **The sheets** are asked for a few at a time (8), the look's own first (every tile needs them), then in the order the tiles want them:
   forty requests at once kept the body's sheets waiting behind the hairstyles'. They are held with the engine's `hdHold` and let go with
   `hdDrop` (ae7a5afb's counts, so a compose of the world's never loses a sheet the maker holds, nor the other way round); the look's own
@@ -93,10 +100,11 @@ Headless Chromium, the CPU slowed 4x (`Emulation.setCPUThrottlingRate`), the tit
 "vis": until every tile on screen is drawn; "all": every tile of the tab. Today's maker is the same build without wardui2 (HEAD), its 1x
 thumbnails.
 
-| Phone 390x844 DPR 3, CPU 4x | v2 (this) vis / all | today's 1x vis / all |
-|---|---|---|
-| New game: the maker opens on Hair (nothing loaded yet) | 2.7 s / 4.9 s | 0.6 s / 2.0 s |
-| Tops, first time | 2.1 s / 4.3 s | 0.2 s / 0.4 s |
+| Phone 390x844 DPR 3, CPU 4x | v2, read ahead (Dec 13) vis / all | v2, 443bba74 vis / all | today's 1x vis / all |
+|---|---|---|---|
+| New game: the maker opens on Hair | 0.39 / 1.1, 0.52 / 1.3, 0.67 / 1.6 s (3 sets) | 2.7 s / 4.9 s | 0.6 s / 2.0 s |
+| Tops, first time, after 3 s on Hair | 55 ms / 0.20 s | 2.1 s / 4.3 s | 0.2 s / 0.4 s |
+| Tops, first time, clicked at once | 94 ms / 0.20 s | | |
 | Hair again | 63 ms / 0.33 s | 0.12 s / 0.7 s |
 | Tops again | 64 ms / 0.22 s | 0.10 s / 0.47 s |
 | Hair after a colour change (every tile again) | 0.67 s / 2.4 s | 0.09 s / 0.7 s |
@@ -138,13 +146,43 @@ face hashes swap between runs (the random blink, as the inspector found).
   in every facing walking and standing on both bodies and its tool swings (`17`, `18`), the saved outfits (`19`), the photo maker (`20`),
   the world after Drive and the wardrobe (`21`, `22`), and a 390x844 phone at DPR 3 (`23`-`25`).
 
+## Handoff: follow-up 2, the dead hybrid compose (not finished, Dec 13)
+
+The coordinator's follow-up 2: with ?hd=1 stop building wardrobe378's 2x hybrid (`wdHD`, about 12 MB a player, a 1.8 s task on the
+throttled phone at New game and at every look change; never drawn since ae7a5afb's B1 fix, `pl2Me`/`pl2Plain` keep it out of sight), update
+test_hd, test_face2x and test_peers2x to test what the game now draws, re-run the inspector's runN/runN2 flag off, and re-measure the tab
+opens and New game. Done and tested in the scratchpad, NOT committed (the three tests fail with it; the tree was left without it):
+
+- **The change** (src/pl2.js, right after `const pl2Me=...`; flag off untouched, both parts check `HD.on`):
+  ```js
+  if(HD.on&&typeof wdHD==='function'){const _wh=wdHD;wdHD=function(){if(HD.pl2)return;return _wh.apply(this,arguments);};}
+  if(HD.on){const t=setInterval(()=>{if(HD.pl2===undefined)return;clearInterval(t);if(!HD.pl2)return;for(const n of Object.keys(HD.spr))if(PL2_ME.test(n)){const h=HD.spr[n];delete HD.spr[n];if(h&&h.src&&h.src.startsWith('hd:'))delete HD.img[h.src];}
+    for(const n of Object.keys(HD.lazy))if(PL2_ME.test(n))delete HD.lazy[n];for(const n of Object.keys(HD.fist))if(PL2_ME.test(n))delete HD.fist[n];if(typeof WDH!=='undefined'&&WDH.sheets)WDH.sheets.clear();},500);}
+  ```
+  (`HD.pl2` is undefined until hdLoad reads the index, then the v2 data or null: without v2 data the hybrid is built and drawn as before.)
+- **What fails with it** (each test asserts on the hybrid sheets themselves):
+  - test_hd.js lines 16, 21-24, 32, 38-39: waits for `HD.img['hd:farmer']`, checks its rows (one per row a 2x layer has, 864 wide), the
+    idle frame on screen against it pixel for pixel, and a skin change recolouring it (`wdHDReady`). The v2 equivalents: `PL2.built`
+    `farmer|move` with `sig===wdSig(S.look.w)+pl2Body(S.look.w)` (768x3584); the on-screen idle frame against that sheet's idle S frame
+    (one v2 pixel per view pixel at k 2); a skin change recolouring it (`pl2Get('farmer',w,'move',true)` until built).
+  - test_face2x: "a layer's _f sheet is drawn for Female" (hair, fists) and "brows and lipstick land on the 2x face in every facing and
+    clip" read `HD.spr`/`HD.fist`/`hd:farmer`. Equivalents: `pl2Group(w,g).hl` names end `_f` for Female, `_m` for Male (move and each
+    tool group); brows and lips on the v2 frames, in the band above `pl2Pt(bd,clip,dir,f).face.eye` and on `.mouth`, over the composed
+    `PL2.built` sheets (test_hud2 and test_wardui2 already show the face items equal pl2Compose's).
+  - test_peers2x: "first use of a tool: drawn from its 1x sheet at once, its 2x sheet built" and "three friends each composed in 2x" read
+    `WDH.peers`/`HD.spr['peerN...']`. Equivalents: each friend drawn from v2 (`PL2.built` `peerN|move`, their own body); a friend's first
+    tool use shows their v2 idle until the tool group is in, then the tool clip (`pl2DrawPeer`; test_pl2fix covers the stand-in).
+- **Then:** the gate; runN/runN2 flag off against HEAD (the scratchpad script `ui2/js/runN_mine.js` points runN at two local builds);
+  re-measure (`ui2/js/timing.js`: `ONLY=new DEV=phone SETTLE=12000 PAUSE=3000 RUNS=3`) and New game's startup. Measured with the change in
+  the scratchpad, before the tests were done: not yet (the read-ahead numbers above are without it; Hair's 0.5-0.7 s runs are held up by
+  New game's own long tasks, this hybrid compose among them).
+
 ## Left
 
-- **The first open of a tab is slower than today's** on a phone slowed 4x (2-3 s against 0.2-0.6 s for the tiles on screen; every later
-  open is quicker than today's). What would close most of it: read the rows of the other tabs' items in idle time once the maker is
-  open (no compose, about 100 KB kept per item, ~120 small sheet downloads), so a tab's first open is compose only (~0.3 s). Not done: the
-  brief asked for tiles made as they scroll in, and it costs a phone the downloads up front. Tops and hats can't share a prefix (every
-  item brings its own first colours, and every colour is in the key); a key of only the colours the layers below read would let them.
+- **The first open of a tab** is drawing only once it has been read ahead (above). Read-ahead needs idle time: a tab clicked within a
+  second or two of the maker opening (other than Hair and Tops, read at the title) can still be composing; a wardrobe opened from the
+  world starts cold on its first tab (its sheets were let go when the maker closed) unless the look is unchanged (the kept thumbnails).
+  Tops and hats can't share a prefix (every item brings its own first colours, and every colour is in the key).
 - **The cleavage option on the male body** draws nothing (the art), so its row is hidden there. A male body wearing `lowcut_cl` (chosen
   on the female body, then switched) shows no tile marked in the Tops grid, as the female body's Tops grid never does (the option is
   out of the grid by clothes2.js's design); the Low-cut top tile puts on the plain one.
