@@ -322,9 +322,14 @@ the swatches and every drill's shmeasure gates.
 - Lock polish (round 3's notes, checked by measures and a 1x and night look, no new round): the hole broken a third of the
   board deep with lit splinters, the iron lifted to a lit mid-tone, the boards' bands varied, the lid's lip no wider than
   the lid, the shadow offset.
-- **F1 tool fix queued (coordinator):** the line-density gate divides Sun Haven's band by 2, which assumes our lines are
-  1 px; a true 2 px dark band counts twice (the first 2 px crate measured 185 against 143). Count dark line RUNS, not dark
-  pixels, at 2x. Until then the critic's score wins over that one gate.
+- **F1 tool fix, done:** at `--scale 2` the line-density gate counts dark line RUNS, not dark pixels
+  (`shmeasure.line_runs`): each line pixel counts 1 / its stroke's width (the shorter of its across and down runs, at most
+  2), so a stroke counts its length and a 1 px and a 2 px line read the same; the outline is taken 2 px deep (a 2 px
+  outline's inner half is not an inner line). Scale 1 and Sun Haven's own natives are unchanged (calibrate.py: 105 of 105
+  measures at 90 % or better on 100 per category, as before). New check, `calibrate.py --upscale 2`: Sun Haven's natives
+  blown up 2x (true 2 px line art) measured at `--scale 2` against the same band / 2 pass 88-99 % per category by runs
+  (100 per category; trees 88 % of 41, UI icons 89 %), against 6-93 % by the old pixel count (`calibration.json`,
+  `upscale_2`). The locked crate reads 112 by runs (128 by pixels), the band 0-143.
 
 **F4 stone kit** (`stone.py`, drill `drill_well.py`), against two hidden Sun Haven wells each round (the bar the higher):
 round 1 ours 5.5 (bar 7.5), round 2 6.0 (bar 8), round 3 6.5 (bar 7.5), round 4 7.0 (bar 7.5), round 5 7.0 (bar 7.5: "with

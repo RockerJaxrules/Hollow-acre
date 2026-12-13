@@ -6,6 +6,10 @@
 Runs shmeasure (as --ref, scale 1) on --n Sun Haven natives per category (a seeded sample spread over different designs; all
 of them when fewer exist) and prints the pass rate of every measure. The aim is about 90 % or better per measure: a target
 Sun Haven itself misses is a wrong target. Writes calibration.json beside this script (names and numbers only, no pixels).
+
+    --upscale 2   the F1 line-run check: each native blown up 2x (nearest, so a 1 px line is a true 2 px line, as at our
+                  density) and measured at --scale 2 against the same band / 2. Only the line density is reported, by runs
+                  (shmeasure.line_runs, the gate) and by raw dark pixels (the old count, which doubles on 2 px lines).
 """
 import argparse, json, os, sys
 
@@ -16,6 +20,34 @@ from derive_targets import spread_sample  # noqa: E402
 
 MEASURES = ['size', 'palette', 'outline value', 'outline colour', 'outline gaps', 'tones (main material)', 'small clusters',
             'line density', 'value separation', 'eye width (approx.)']
+
+
+def calibrate_up(lib, n, seed, cats, k=2):
+    """Sun Haven natives at k x (nearest) measured at scale k: does the line-density band / k still pass them, counted by
+    runs (the F1 fix) and by raw pixels (before it)?"""
+    import numpy as np
+    T = S.load_targets()
+    out = {}
+    for cat in cats:
+        if cat == 'bust':
+            continue                                           # busts are always measured 1:1
+        l0, l1 = (v / k for v in T['categories'][cat]['target']['line_density'])
+        runs, raw = [], []
+        for rel, name in spread_sample(S.pool(lib, cat), 4 * n, seed=seed):
+            a = S.load_piece(lib, rel, cat)
+            if a is None:
+                continue
+            a = np.repeat(np.repeat(a, k, 0), k, 1)
+            res, sc = M.measure(a, cat, k)
+            if res.get('empty'):
+                continue
+            runs.append(l0 <= res['line_density'] <= l1)
+            raw.append(l0 <= 1000.0 * res['line_px_raw'] / res['opaque'] <= l1)
+            if len(runs) >= n:
+                break
+        out[cat] = {'n': len(runs), 'runs_pass': round(sum(runs) / max(1, len(runs)), 3),
+                    'raw_px_pass': round(sum(raw) / max(1, len(raw)), 3)}
+    return out
 
 
 def calibrate(lib, n, seed, cats):
@@ -67,8 +99,25 @@ if __name__ == '__main__':
     ap.add_argument('--cats', nargs='*', default=list(S.CATS))
     ap.add_argument('--confirm', type=int, default=100, help='a second, larger sample (0: none), as 20 pieces wobble by a few %%')
     ap.add_argument('--out', default=os.path.join(S.HERE, 'calibration.json'))
+    ap.add_argument('--upscale', type=int, default=0, help='the F1 line-run check at this scale (2); see the notes above')
     a = ap.parse_args()
     lib = S.lib_path(a.lib)
+    if a.upscale:
+        up = calibrate_up(lib, a.n, a.seed, a.cats, a.upscale)
+        print(f'-- line density of {a.n} Sun Haven natives per category blown up {a.upscale}x, at --scale {a.upscale}')
+        print(f"{'category':15s} {'n':>3s} {'runs':>6s} {'raw px':>7s}")
+        for cat, c in up.items():
+            print(f"{cat:15s} {c['n']:3d} {c['runs_pass']:6.0%} {c['raw_px_pass']:7.0%}")
+        rr = [c['runs_pass'] for c in up.values()]
+        print(f'runs: {sum(x >= 0.9 for x in rr)} of {len(rr)} categories at 90 % or better; lowest {min(rr):.0%}')
+        if os.path.exists(a.out):
+            doc = json.load(open(a.out))
+            doc['upscale_%d' % a.upscale] = {'_about': 'F1 line-run check: natives at %dx (nearest), line density at --scale %d, '
+                                             'by runs (the gate) and raw dark pixels (before the fix); %d per category, seed %d'
+                                             % (a.upscale, a.upscale, a.n, a.seed), 'categories': up}
+            json.dump(doc, open(a.out, 'w'), indent=1)
+            print('added to', a.out)
+        sys.exit(0)
     res = calibrate(lib, a.n, a.seed, a.cats)
     print(f'-- {a.n} Sun Haven natives per category (seed {a.seed})')
     table(res)

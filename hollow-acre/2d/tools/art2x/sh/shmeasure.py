@@ -34,11 +34,59 @@ def prepare(a, cat, ref):
     return S.trim(a)
 
 
+def line_mask(a, depth=1):
+    """shcore.analyse's inner line pixels, again: dark (value <= LINE_V), at least LINE_DROP under the brightest
+    4-neighbour, and not on the silhouette's outline, taken `depth` px deep (at our 2x density Sun Haven's 1 px outline
+    is 2 px, and its inner half is not an inner line)"""
+    from scipy import ndimage as ndi
+    op = a[..., 3] >= 128
+    V = np.where(op, S.srgb_to_lab(a[..., :3].astype(np.int32))[..., 0] / 100, -1.0)
+    vmax = np.full(op.shape, -1.0)
+    for dy, dx in S.N4:
+        vmax = np.maximum(vmax, S._shift(V, dy, dx, -1.0))
+    if op.all():
+        ring = np.zeros_like(op)
+    else:
+        core = ndi.binary_erosion(np.pad(op, depth), iterations=depth)[depth:-depth, depth:-depth]
+        ring = op & ~core
+    return op & ~ring & (V <= S.LINE_V) & (vmax - V >= S.LINE_DROP)
+
+
+def run_len(m, axis):
+    """per pixel of m, the length of the run of m it sits in along `axis` (1: across, 0: down)"""
+    mm = m if axis == 1 else m.T
+    out = np.zeros(mm.shape, int)
+    for i in np.nonzero(mm.any(1))[0]:
+        d = np.diff(np.concatenate([[0], mm[i].astype(int), [0]]))
+        for s0, e0 in zip(np.nonzero(d == 1)[0], np.nonzero(d == -1)[0]):
+            out[i, s0:e0] = e0 - s0
+    return out if axis == 1 else out.T
+
+
+def line_runs(a, width=2):
+    """F1 fix (F4 wood and stone): line density counted as dark line RUNS, not dark pixels. At our 2x density Sun Haven's
+    1 native px line is 2 of our px, so a true 2 px joint or seam counted every pixel twice (the first 2 px crate measured
+    185 against a band of 143). Each line pixel counts 1 / its stroke's width (the shorter of its across and down runs in
+    the line mask, at most `width`): a stroke counts its LENGTH, so a 1 px and a 2 px line of the same length read the
+    same and Sun Haven's band / 2 (its line length per area at 2x) holds for both. The outline is taken 2 px deep (a 2 px
+    outline's inner half is outline, not an inner line). Checked by calibrate.py --upscale 2 (Sun Haven's natives blown up
+    2x, a true 2 px line art, measured at --scale 2). Returns (runs, the line mask)."""
+    m = line_mask(a, depth=width)
+    w = np.minimum(np.minimum(run_len(m, 1), run_len(m, 0)), width)
+    return float((1.0 / np.maximum(w, 1))[m].sum()), m
+
+
 def measure(a, cat, scale=2, ref=False):
     if cat == 'bust' or ref:
         scale = 1
     a = prepare(a, cat, ref)
     res = S.analyse(a, scale=scale, cat=cat)
+    if scale >= 2 and not res.get('empty'):
+        n, _ = line_runs(a)                 # the F1 fix: runs, not pixels (scale 1 and Sun Haven's own natives unchanged)
+        res['line_px_raw'] = res.get('line_px')
+        res['line_px'] = round(n, 1)
+        res['line_density'] = round(1000.0 * n / res['opaque'], 1)
+        res['line_measure'] = 'runs (px / stroke width)'
     if S.CATS[cat].get('tile') and not ref:
         res['seam'] = round(S.seam_ratio(a), 2)
     return res, scale

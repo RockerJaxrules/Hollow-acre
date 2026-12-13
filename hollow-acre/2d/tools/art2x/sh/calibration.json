@@ -1192,5 +1192,65 @@
    },
    "all_pass_share": 0.8
   }
+ },
+ "upscale_2": {
+  "_about": "F1 line-run check: natives at 2x (nearest), line density at --scale 2, by runs (the gate) and raw dark pixels (before the fix); 100 per category, seed 11",
+  "categories": {
+   "npc_sprite": {
+    "n": 100,
+    "runs_pass": 0.94,
+    "raw_px_pass": 0.06
+   },
+   "clothing_piece": {
+    "n": 100,
+    "runs_pass": 0.94,
+    "raw_px_pass": 0.39
+   },
+   "item_icon": {
+    "n": 100,
+    "runs_pass": 0.99,
+    "raw_px_pass": 0.48
+   },
+   "crop_stage": {
+    "n": 100,
+    "runs_pass": 0.98,
+    "raw_px_pass": 0.35
+   },
+   "tree": {
+    "n": 41,
+    "runs_pass": 0.878,
+    "raw_px_pass": 0.293
+   },
+   "rock_ore": {
+    "n": 49,
+    "runs_pass": 0.959,
+    "raw_px_pass": 0.429
+   },
+   "furniture": {
+    "n": 100,
+    "runs_pass": 0.94,
+    "raw_px_pass": 0.49
+   },
+   "house": {
+    "n": 100,
+    "runs_pass": 0.97,
+    "raw_px_pass": 0.44
+   },
+   "floor_wall": {
+    "n": 100,
+    "runs_pass": 0.97,
+    "raw_px_pass": 0.93
+   },
+   "creature": {
+    "n": 100,
+    "runs_pass": 0.97,
+    "raw_px_pass": 0.3
+   },
+   "ui_icon": {
+    "n": 100,
+    "runs_pass": 0.89,
+    "raw_px_pass": 0.42
+   }
+  }
  }
 }
