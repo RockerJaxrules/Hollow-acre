@@ -277,9 +277,10 @@ function phPaint(){const el=PH.el,C=PH.C;if(!el||!C)return;const w=phLook(C,PH.p
   el.querySelectorAll('.phRow').forEach(row=>{const k=row.dataset.k,v=C[k]&&C[k].length?C[k][(PH.pick[k]||0)%C[k].length]:null,val=row.querySelector('.phVal');let h;
     if(v==null)h='<span class="phSmall">kept as it is</span>';else if(k==='skin'||k==='hair'||k==='eye'||k==='top'||k==='bottom')h=`<span class="phSw" style="background:${v}"></span>`;else h=wduEsc(phLabel(k,v));
     if(val.innerHTML!==h)val.innerHTML=h;});
-  // the figure: once its layers have loaded
-  // the head and shoulders, close up (what the photo decides), drawn from the figure's own frame facing you
-  const need=wdNeed(w,['']);const draw=()=>{const cv=el.querySelector('#phPrev');if(!cv||!PH.el)return;const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,32,32);
+  phDraw(el,w);}
+// the figure: once its layers have loaded (with ?hd=1, wardui2.js draws both pictures from the player sheet v2)
+// the head and shoulders, close up (what the photo decides), drawn from the figure's own frame facing you
+function phDraw(el,w){const need=wdNeed(w,['']);const draw=()=>{const cv=el.querySelector('#phPrev');if(!cv||!PH.el)return;const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,32,32);
     const c2=document.createElement('canvas');c2.width=48;c2.height=64;c2.getContext('2d').putImageData(wdFrame(w,'',10,0),0,0);g.drawImage(c2,8,10,32,32,0,0,32,32);
     const bv=el.querySelector('#phBody');if(bv){const b=bv.getContext('2d');b.imageSmoothingEnabled=false;b.clearRect(0,0,48,64);b.fillStyle='rgba(10,14,8,.35)';b.beginPath();b.ellipse(24,60,8,2.2,0,0,Math.PI*2);b.fill();b.drawImage(c2,0,0);}};
   if(need.length)loadImages(need).then(draw).catch(draw);else draw();}

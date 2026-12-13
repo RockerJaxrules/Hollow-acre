@@ -265,7 +265,9 @@ function wduOutfits(){const R=$('wdRoot');let sh=R.querySelector('.wdSheet');if(
   sh=document.createElement('div');sh.className='wdSheet';sh.setAttribute('role','dialog');
   const slot=i=>{const p=pre[i];return `<div class="wdSlot"><canvas data-ps="${i}" width="48" height="64"></canvas><span class="wdSN">${p?wduEsc(p.n||'Outfit '+(i+1)):'Empty'}</span><span class="wdSB">${p?`<button data-wear="${i}">Wear</button>`:''}<button data-save="${i}">${p?'Replace':'Save here'}</button></span></div>`;};
   sh.innerHTML=`<h3>Saved outfits</h3><p>Save the look you have on into a slot, then put it back on any time.</p><div class="wdSL">${[0,1,2,3,4,5,6,7].map(slot).join('')}</div><div class="wdSF"><button id="wdOutClose">Close</button></div>`;R.appendChild(sh);
-  for(const cv of sh.querySelectorAll('canvas[data-ps]')){const p=pre[+cv.dataset.ps];if(!p)continue;const w=wdDec(p.w);if(!w)continue;if(wdNeed(w,['']).length){loadImages(wdNeed(w,[''])).then(()=>{if(cv.isConnected)cv.getContext('2d').putImageData(wdFrame(w,'',10,0),0,0);});continue;}cv.getContext('2d').putImageData(wdFrame(w,'',10,0),0,0);}}
+  for(const cv of sh.querySelectorAll('canvas[data-ps]')){const p=pre[+cv.dataset.ps];if(!p)continue;const w=wdDec(p.w);if(!w)continue;wduSlotDraw(cv,w);}}
+// a saved outfit's figure in its slot, once its layers have loaded (with ?hd=1, wardui2.js draws it from the player sheet v2)
+function wduSlotDraw(cv,w){if(wdNeed(w,['']).length){loadImages(wdNeed(w,[''])).then(()=>{if(cv.isConnected)cv.getContext('2d').putImageData(wdFrame(w,'',10,0),0,0);});return;}cv.getContext('2d').putImageData(wdFrame(w,'',10,0),0,0);}
 // ---- randomise: a believable look (natural colours mostly, clothes that go together), for everything or one tab
 function wduRandom(scope){const w=S.look.w,R=Math.random,pick=a=>a[(R()*a.length)|0],tab=scope&&WDU_TABS.find(t=>t[0]===scope);
   const inS=p=>!scope||(tab?tab[2].some(s=>s.pos===p||s.pat===p):scope===p);const cols=k=>!scope||(tab?tab[2].some(s=>(s.cols||[]).includes(k)):false);
