@@ -305,3 +305,129 @@ Today's build was compared with the build before the v2 engine (`e7259c5b~1`), b
 
 So with the flag off the player looks and plays as before. One small difference outside the art: the multiplayer presence now always
 carries two extra fields (`r2`, `k2`). Older clients never read them.
+
+## Fixes (Dec 13)
+
+What was fixed, how, and the evidence. Everything is behind `?hd=1`; with the flag off nothing changes (last part). Commit: `ae7a5afb` (the
+code and tests). Before and after pictures are in `judge/v2_player_qa/fixes/` (gitignored), the logs in `fixes/runs/`, and the scripts in
+`fixes/scripts/` (run them from `judge/v2_player_qa/scripts/` with `QURL=<build url>`). "Before" is HEAD `27efe33b` built the same way.
+
+| Item | Fixed | Evidence (before, then after) |
+|---|---|---|
+| B1 engine: never the 2x hybrid | yes | first swing on a fresh game, old-art frames: hoe 15/15, can 23/23, axe 20/20, pick 33/33, then 0 for all four, at full speed and with the CPU slowed 4x (`runR3.js`) |
+| B1: the 21 items with no v2 art | yes, from their legacy styles' v2 sheets | all 42 (21 items, two bodies): 0 of 13 clips from v2, then 13 of 13; "Surprise me" off v2 31/60, then 0/60 (`items21.js`, `B1_21_items_after.png`) |
+| B2: invisible friends and body | yes | three friends arriving together: two built blank (0 opaque px), then all three whole (40654 px each) (`runR.js`) |
+| B3: female body under a low hat | yes | a female cowboy's axe, pick and hoe groups: `pl2_base_*_m`, then `pl2_base_*_f` (`b3.js`, `B3_female_lowhat_before_after.png`) |
+| B5: friends with the flag off | yes | a crop top and mini skirt seen by a flag-off game: shirt and underwear, then the tank top and the skirt (`runP2.js`, `B5_friend_flagoff_before_after.png`) |
+| B6: No. 9 grab and drag poses | yes (minimum: stand-ins' poses) | underwear, then the tank top and the skirt (`runC2.js n9pose`, `B6_no9_pose_before_after.png`) |
+| W1: stale look on the first swing | yes | the first hoe after a change drew the old hair and shirt, then the new look (`runR.js`, `W1_*.png`) |
+| W2: the lantern | yes | axe wind-up facing S: the lantern at (0,-29) from the feet, over the face; then (6,-10), the belt (`wfix.js lantern`, `W2_lantern_before_after.png`) |
+| W3: the mirror close-up | yes | today's 1x figure, then the v2 figure, its tired eyes, stuck lid and smile on its own face (`wfix.js mirror`, `W3_mirror_before_after.png`) |
+| W4: the water reflection | yes | the small-headed 1x figure, then the v2 figure (`runC2.js reflect`, `W4_reflection_before_after.png`) |
+| W5: the wound | yes | 76 anti-aliased shades over the side-on chest, then 4-5 solid colours on the body's own inner pixels (`wfix.js gore`, `W5_wound_*.png`) |
+| SCALE 1 HUD lag | yes | frames where the box disagreed with the sprite across the switch: 155, then 0 (`wfix.js scale1`) |
+| 13: Mae's dance | nothing to fix | `hmArms` is never called: the dance stopped drawing arms in #305. Played with `?hd=1`, both figures are v2 and no arm is drawn (`mae.js`, `item13_mae_dance_hd.png`) |
+
+### How each was fixed
+
+- **B1, never the hybrid** (`src/pl2.js`).
+  - Wherever v2 doesn't draw you or a friend, the draw is today's real 1x player, whole, as without the flag. For that draw `pl2Plain` keeps
+    the hybrid's own entries out of sight (`HD.spr`, `HD.lazy` and `HD.fist` for `farmer*` and `peerN*`), so `drawSpr`, fear378's face patch
+    and toolfx's fists all fall through to the 1x art. The hybrid is still built (test_hd and test_face2x check §5's path with `HD.pl2` set
+    aside), but it is never drawn while the v2 data is on. Follow-up worth doing: skip building it at all while v2 is on (it costs about 12 MB
+    and a 29-row compose at every look change); that needs test_hd, test_face2x and test_peers2x to build it themselves first.
+  - A swing whose group isn't composed for this look yet is held at its start while the group composes (`PL2_HOLD`, 500 ms), the v2 move
+    group's idle standing in; then it plays whole, with the action firing on its hit frame. Past 500 ms it runs on today's timing, still from
+    the v2 idle, and takes up its own frames as soon as they are in. A rod or a friend's tool group that is still coming gets the v2 idle too.
+    Only in the first moments of a game, before your move group exists at all, is a swing today's 1x art, as the whole player then is.
+  - A v2 sheet that won't load (`HD.bad`) makes `pl2Ok` false for every clip of that look (`pl2Bad`): today's real 1x player, whole, and
+    today's 19x16 HUD face. The failed sheet is asked for again after 20 s (`HD.bad` now holds when it failed).
+  - The HUD face is cut from the build the world draws (`h2fOn` reads `PL2.built`'s `farmer|move`), so while a changed look composes, the box
+    keeps the previous v2 face as the world keeps the previous build.
+- **B1, made ahead in idle time** (`pl2Pre`). Measured first (`measure.js`, a fresh game, the default look):
+
+  | | full speed | CPU slowed 4x |
+  |---|---|---|
+  | compose one tool group | 45-145 ms | 140-430 ms |
+  | build one tool sheet, whole (before) | 27-100 ms | 230-890 ms |
+  | load and decode a group's sheets | 0.1-1.1 s | 0.5-1.5 s |
+
+  | Memory held | before | after |
+  |---|---|---|
+  | move group | 10.5 MB | 10.5 MB |
+  | tool groups (6) | 0.9-1.7 MB each, on first use | the same, made ahead: 8 MB in all (6.9 MB without a weapon) |
+  | tool sheets | 6.6-11.8 MB each, whole (49 MB for hoe, can, pick, axe and rod; up to 11 kept, about 100 MB) | packed as their files: 0.1-1.0 MB each, 3.5 MB for the five |
+
+  The coordinator's 768x3584 is the move group only; each tool group is 4 facings of 96x128 frames, 480-864x512. The cost was in the tool
+  sheets, so they are now kept packed (`pl2Tool`, `pl2ToolPart` lays each frame's box back in place; pixel for pixel the same).
+  **The strategy:** once your move group is built for the look (at load, after each look change), the tool groups follow one at a time, each
+  with its tool's packed sheet: the hotbar's first (hoe, can, pick, axe), then the rod once you have one, then the weapon you carry (the
+  strike group and that weapon's sheet). A compose is one long task, so they start only while you stand still with nothing else composing,
+  or 3 s after the move group if you never stop. A low hat's groups are kept per grade, and only the current grade is made ahead. Builds of a
+  look or grade you no longer wear are let go. Friends are not composed ahead (each would hold about 19 MB more): a friend's tool group
+  comes on first use, their v2 idle standing in meanwhile. Measured: everything is made ahead about 3.6 s after the move group, and you
+  hold 17.4 MB of groups (the move group included) and 3.5 MB of tools, about 21 MB, against about 67 MB before once every tool had
+  been used (10.5 + 8 + 49).
+- **B1, the 21 items** (`pl2Stand`). A hair or beard layer with no v2 sheet of its own is drawn from the v2 sheets of its item's `legacy` style
+  (`WARDROBE_ART`: undercut and quiff from short, pompadour from slick, fauxhawk from mohawk, receding from buzz, cornrows from crop, bowl from
+  bangs, sideshave from swoop, waist and lank from long, sidetail and lowtail from ponytail, plait from braids, locs from curlylong, gibson from
+  bun; mutton, long, braided and scruffy from the full beard, walrus and horseshoe from the moustache). It is looked up group by group in
+  `spr/hd/index.json`: as soon as the index lists `pl2_hair_<id>[_<group>]_<m|f>` (after `hd_index.py`), that sheet is drawn, with no code
+  change and no list in the code. test_pl2fix checks the switch by listing a fake `pl2_hair_undercut_*`.
+- **B2** (`src/engine.js`, `pl2Get`). `hdHold`/`hdDrop` count who holds each sheet; `hdFree` leaves a held sheet alone, and the last
+  `hdDrop` lets it go. `pl2Get` composes only when every sheet is in; otherwise it keeps nothing, and the next call composes again.
+- **B3** (`src/hats2.js`, `src/clothes2.js`). The low-hat copy carries the body (`body:wdBodyOf(w)`), and so does the other copy of the look,
+  in clothes2's sock map. No other copy in my files. The UI worker's previews call `pl2Compose` with their own looks: a copy of `S.look.w`
+  must carry `body` the same way, since `wdBodyOf` reads `S.look.body` only off `S.look.w` itself.
+- **B5** (`src/clothes2.js`, which only runs with `?hd=1`). `lookMini` wraps the wardrobe's own: when the look wears a new item, `w` carries
+  the stand-ins (crop and low-cut tops as the tank top, the mini skirt as the skirt, the short shorts as the shorts), the old keys are made
+  from them (outfit `tank`, not `shirt`), and `w2` carries the real look. `wdFromLook` reads `w2` first, so only `?hd=1` games see it. Older
+  and flag-off games need no change. (The override lives in clothes2.js beside `STAND`: coop.js's own `lookMini` is replaced by
+  wardrobe378.js's, which this wraps.) Not covered: a save made with `?hd=1` and opened without it still sends the real ids, as before.
+- **B6** (`src/n9night.js`). The pose loader maps the five layers to their stand-ins' pose sheets (`N9P_STAND`).
+- **W1** (`pl2Get(who,w,g,fresh)`). `pl2Start` asks for this look's own build; the build before is never used to start a swing. The
+  hats2 wrapper passes `fresh` on. `pl2Compose`'s signature and behaviour are unchanged.
+- **W2** (`pl2Hip`, `pl2Belt`). Only idle, walk, run, can, strike and reach carry the lantern in the hand. The axe, pick, hoe and rod keep
+  today's belt hook, which rides the torso box's lower edge as the body bends (the bone table, exported as `c2Bones`).
+- **W3** (`src/fixes313.js`). `mirFrameImg` returns the v2 frame (`pl2Frame`) while v2 draws you, drawn at a whole number of screen pixels
+  per v2 pixel. The scene's touches (`mirFace2`) sit on the frame's own eye boxes and mouth (`PL2.face`, `pl2.json`'s points), and the idle's
+  own blink is left out so the reflection blinks only when the scene says.
+- **W4** (`src/mind.js`). With v2, the reflection is drawn on a sheet at the view's 2x pixels: the pose the world draws you in (`PL2.cur`),
+  or the trail's walk frame when it lags. Same flip, same cut to the water. **PIPELINE §1 should now read:** "reflections are 1x except the
+  player's water reflection, which with `?hd=1` mirrors the v2 figure". I haven't edited PIPELINE.md (it belongs to the hair artist).
+- **W5** (`src/gore.js` and `pl2WoundDraw`). On a v2 frame the gash is hard 1 px rects at v2's own pixels: no stroke, no anti-aliasing. It
+  is laid on the frame's `torso.wound`, sized from its torso box (the bone table; the 1x size if there is none), and clipped to the box and to
+  the body's inner pixels, never an outline. The first try also left out the front arm, but side on the arm covers most of the chest and the
+  wound all but vanished, leaving slivers on the outline; so the arm is not left out.
+- **SCALE 1 HUD** (`src/hudface2.js`). `fearHud` redraws the face whenever v2-or-not changes, so the box switches in the same frame as the
+  sprite.
+
+### Tests
+
+- New: `tools/art2x/test_pl2fix.js` (31 checks): B1 (the first swing of each tool on a fresh game with nothing made ahead is v2 in every
+  frame, and the hybrid is never drawn; HD.bad gives the whole 1x player and today's face, and v2 comes back; the undercut and mutton from
+  their legacy sheets, and switching to their own sheets; made ahead, and the memory), B2, B3, W1, B5 (flag-off receiver), B6, W2, W3, W4,
+  W5 and the SCALE 1 HUD.
+- Changed:
+  - test_hats2: its wait loop kept the canvas fetched before its last sleep, which could be the build before. The B3 bug had hidden this:
+    a copy without the body never matched `fresh()`, so the loop always ran its full 30 s. It also now checks that the copper and steel
+    builds were made apart, rather than both still being kept (the pre-compose lets a previous grade go).
+  - test_hud2: the undercut is now v2, so "today's face" is checked on a look with a sheet in `HD.bad`.
+  - test_tile2: pauses the pre-compose (`PL2.noPre`), since its plans are collected from every compose.
+  - test_peers2x: checks §8's lazy tool sheet with `HD.pl2` set aside, as test_hd does.
+- The gate on the final tree: smoke flag off and on `state [32,true,true] ERR []`; test_hd 12, test_pl2 44, test_ramp2 22, test_hats2 113, test_tile2 23, test_outfit2 9,
+  test_face2x 6, test_hud2 50, test_pl2fix 31 and test_peers2x 6 PASS, 0 FAIL; hd_index 0 errors. Run twice: on the working tree (with other
+  workers' unfinished changes in it) and on the exact committed tree (HEAD plus my files only), both green.
+
+### Without ?hd=1
+
+`runN.js`/`runN2.js` (and `runN3.js`: skirt, sack, undercut with mutton, 24 samples each) against the build before v2 (`e7259c5b~1`), run on
+the exact committed tree (HEAD plus my files only, so no other worker's unfinished change is in it): 0 differences in all three.
+
+- composed player sheets: pixel-identical for all 11 looks;
+- wardrobe lists and maker tabs: identical;
+- HUD faces: identical (runN's one "difference" was the random blink: in a second run the old build gave exactly the new build's two hashes);
+- requests: no `spr/hd/` request;
+- page errors: none.
+
+Every change is behind `HD.on`, `HD.k>1` or `pl2D()`; `pl2Pre` and the `HD.bad` retry return at once without the flag.
