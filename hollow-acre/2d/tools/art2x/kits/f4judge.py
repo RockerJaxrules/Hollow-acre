@@ -30,6 +30,8 @@ def main():
     ap.add_argument('--n', type=int, default=3)
     ap.add_argument('--brief', default='')
     ap.add_argument('--extra', nargs='*', default=[], help='more of our sheets to copy in (stages, seasons)')
+    ap.add_argument('--measure', nargs='*', default=None,
+                    help='the sprites to measure, when the shown pieces carry a contact shadow layer (measure without it)')
     a = ap.parse_args()
     out = os.path.abspath(os.path.join(JUDGE, f'f4_{a.kit}_r{a.round}'))
     os.makedirs(out, exist_ok=True)
@@ -46,7 +48,7 @@ def main():
     K.save(K.row([K.on_bg(K.grey(i), scale=2) for i in imgs] + [K.on_bg(R.grade_night(i), bg=(14, 16, 26), scale=2) for i in imgs]),
            os.path.join(out, 'ours_grey_night_2x.png'))
     meas = []
-    for p in a.ours:
+    for p in (a.measure or a.ours):
         js = os.path.join(out, '_m.json')
         r = subprocess.run(py + [os.path.join(SH, 'shmeasure.py'), os.path.abspath(p), '--cat', a.cat, '--scale', '2', '--json', js],
                            capture_output=True, text=True)

@@ -89,7 +89,7 @@ def layout(U, V, mask, courses=(8, 7), length=(10, 18), seed=0, v0=0.0, min_offs
 
 def blocks(pc, mask, mat, lay, seed=0, mortar=K.DEEP, jitter=0.24, chips=0.25, cracks=0.06, lit=True, part=None,
            lo=K.SHADOW, hi=K.LIGHT, mortar_px=1.0, odd=None, odd_share=0.12, lit_rows=2, lit_left=None, busy=None,
-           bevel=True):
+           bevel=True, crisp=None, lips=1.0):
     """paint laid blocks over a region whose lighting is already in pc.step (from the concept), as BEVELLED blocks
     (stone round 1, 5.5: 'every block one flat colour between near-black mortar lines reads as a grid, not stones'):
     - the top `lit_rows` rows one step up (2 px: one Sun Haven pixel is two of ours), and the left column one step up on
@@ -99,6 +99,11 @@ def blocks(pc, mask, mat, lay, seed=0, mortar=K.DEEP, jitter=0.24, chips=0.25, c
       than the outline, so with the bevel it reads as a 2 px groove, not a printed line;
     - variation (a tone a step up or down, chips, cracks, odd stones from material `odd`) gathered where `busy` (0..1 per
       pixel, read at each block's centre) is high, so the middle of a face stays quiet.
+    STONE KIT RULE from round 2 (6 against 8: 'every block lit reads as a grid, not a cylinder'): light the whole face as
+    ONE form in the concept and let the blocks follow it. crisp (0..1 per pixel) sets how hard each joint is drawn: under
+    .33 a joint is only a step down from the stone around it (faint, in the lit band), up to .66 the deep step, above that
+    `mortar`; the bevel (deep bottom and right) only where crisp is over .5. lips: the share of the blocks that get the lit
+    top lip, and only where the face is lit (base step or more).
     Returns the joint mask."""
     r = K.rng(seed)
     m = mask & (lay['id'] >= 0)
@@ -123,22 +128,32 @@ def blocks(pc, mask, mat, lay, seed=0, mortar=K.DEEP, jitter=0.24, chips=0.25, c
         if lit_left is None or lit_left[cen[i]]:
             ll.add(i)
     lut = lambda d: np.vectorize(lambda i: d(i))(np.where(m, bid, -1)) if m.any() else np.zeros_like(bid)
+    lipset = {i for i in ids if r.random() < lips}
     T = lut(lambda i: tone.get(i, 0))
     LL = lut(lambda i: i in ll).astype(bool)
-    st = pc.step.copy()
+    LP = lut(lambda i: i in lipset).astype(bool)
+    C = np.ones(m.shape) if crisp is None else crisp
+    st0 = pc.step.copy()
+    st = st0.copy()
     body = m & ~joint
     st[body] = np.clip(st[body] + T[body], lo, hi)
     if lit:
-        top = body & (dv < lit_rows)
+        top = body & (dv < lit_rows) & LP & ((st0 >= K.BASE) if crisp is not None else True)
         bot = body & (dv >= bh - mortar_px - 1) & ~top
         right = body & (du >= bw - mortar_px - 1) & ~top
-        left = body & (du < 1) & ~top & ~bot & LL
+        left = body & (du < 1) & ~top & ~bot & LL & LP
+        hard = (bot | right) & (C > 0.5)
+        soft = (bot | right) & (C <= 0.5) & (C > 0.25)
         if bevel:
-            st[bot | right] = K.DEEP
+            st[hard] = K.DEEP
         else:
-            st[bot | right] = np.clip(st[bot | right] - 1, K.DEEP, hi)
+            st[hard] = np.clip(st[hard] - 1, K.DEEP, hi)
+        st[soft] = np.clip(st[soft] - 1, K.DEEP, hi)
         st[top | left] = np.clip(st[top | left] + 1, lo, K.LIGHT)
-    st[joint] = mortar
+    st[joint & (C > 0.66)] = mortar
+    st[joint & (C > 0.33) & (C <= 0.66)] = K.DEEP
+    faint = joint & (C <= 0.33)
+    st[faint] = np.clip(st0[faint] - 1, K.DEEP, hi)
     pc.step[m] = st[m]
     if oddset:
         om = body & lut(lambda i: i in oddset).astype(bool)
