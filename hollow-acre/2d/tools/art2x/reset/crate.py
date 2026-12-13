@@ -19,8 +19,9 @@ PAL = {
     # round 8 (critic: the front one dark dull band with no lit edge per board; Sun Haven's crate has saturated orange
     # board edges over near-black gaps). Round 10 (critic: the front still one muted brown behind the brace): the boards
     # on the saturated auburn ramp (deep, shadow, base, light), every front board's full top edge and the brace's a
-    # saturated orange (autumn base) over a near-black seam, the lid's front lip autumn light (round 11: unused, the lip
-    # toned down to autumn base); hard gaps the outline
+    # saturated orange (autumn base) over a near-black seam, the lid's front lip autumn light (round 11: the lip toned
+    # down to autumn base; round 12: autumn light on the top two front boards' edges, which must survive the night grade);
+    # hard gaps the outline
     'a': R('hair', 'auburn')[1], 'b': R('hair', 'auburn')[2], 'c': R('hair', 'auburn')[3],
     'd': R('hair', 'auburn')[4], 'e': R('leaves', 'autumn')[3], 'E': R('leaves', 'autumn')[4],
     # the lid, the lightest plane: base copper light, light a stated mix of copper light and ochre highlight
@@ -48,54 +49,61 @@ PAL = {
 # far right; under it the lit edge of the top front board. The bottom split and the post cap removed (two irons). Each
 # front board's lit bevel two rows deep (edge, then light), the grain cut to one short dash a board. The lid all in its
 # two lightest steps and the lip toned down to the boards' edge orange, so the lid is clearly the lightest plane in grey.
+# Round 12 (critics: the front one dull dark-red mass; identical two-row bevels band; level grain bands; an even
+# rectangle; the brace too close to the boards; at night only the lid, hole and irons survive): three unequal boards (6,
+# 5 and 3 rows), the top board's bevel two rows (a saturated autumn-light edge, then autumn base), the middle board's one
+# row of autumn light broken by a dark chip, the shaded bottom board none; grain that wanders down a row and stops at a
+# knot; the lid in its lightest step with the darker step as grain; the outline chipped at the lid's front-left corner
+# and in a bite out of the bottom board's foot.
 # Columns: 0 and 33 the outline; 1-4 the lit post; 5 and 28 the joints; 6-27 the boards; 29-32 the shaded post.
 BODY = (3, 1, """
 .ooooooooooooooooooooo.............
 oPPpPPPPPPPPpPPPPPPPao.............
 oPPPPPPpppPPPPPPPaPoo.......oooooo.
-opppPpppppppdpaoooooooooooooePPPpo.
-opppppdppppppppaooooooooooooepppbo.
+oPPPPPpppPPPdPaoooooooooooooePPPpo.
+oPPPPPdPPPppPPPaooooooooooooePPpbo.
 oooooooooooooooooooooooooooooooooo.
 oPPPPPPPPPPpPPPPPPPPooooooooePPPpo.
-oppppppppdpppppppppaooooooPeppppdo.
-oeeeeeeeeeeeeeeeeeeeaoooooeeeeeddo.
-oooooooooooooooooooooooooooooooooo.
+.oPPpppPPdPPPPPPPPPaooooooPePPPpdo.
+..oeeeeeeeeeeeeeeeeeaoooooeeeeeddo.
+.ooooooooooooooooooooooooooooooooo.
+ohggfaEEEEEEEEEEEEEEEEEEEEEEaggffo.
 ohggfaeeeeeeeeeeeeeeeeeeeeeeaggffo.
-ohggfaddddddddddddddddddddddaggffo.
-ohggfaccccccccbbcccccccccccbaggffo.
-ohggfacccccccccccccccccccbbbaggffo.
+ohggfaccccccbbbbcccccccccccbaggffo.
+ohggfaccccccccccbbbabcccccbbaggffo.
+ohggfacccccccccccccbccccccbbaggffo.
 ohggfabbbbbbbbbbbbbbbbbbbaaaaggffo.
 ohggfooooooooooooooooooooooooggffo.
-ohggfaeeeeeeeeeeeeeeeeeeeeeeaggffo.
-ohggfaddddddddddddddddddddddaggffo.
-ohggfaccccccccccccccbbbcccccaggffo.
-ohggfacccccccccccccccccccbbbaggffo.
-ohggfabbbbbbbbbbbbbbbbbbbbaaaggffo.
+ohggfaEEEEEEEEEbabEEEEEEEEEEaggffo.
+ohggfacccccccccccccccccccccbaggffo.
+ohggfacccbbcccccccccccccccbbaggffo.
+ohggfaccccbbbccccccccccccbbbaggffo.
+ohggfabbbbbbbbbbbbbbbbbbbaaaaggffo.
 ohggfooooooooooooooooooooooooggffo.
-ohggfaddddddddddddddddddddddaggffo.
-ohggfacccbbbbbbbbbbbbbbbbbbaaggffo.
-.ohgfabbbbbbbbbbbbbbbbbbbbaaaggffo.
-..oofaaaaaaaaaaaaaaaaaaaaaaaafgffo.
-....oooooooooooooooooooooooooooooo.
+ohggfaccbbbbbbbbbbbbbbbbbbaaaggffo.
+.ohgfabbbbbbbbbooobbbbbbbbaaaggffo.
+..oofaaaaaaaaao...oaaaaaaaaaafgffo.
+....ooooooooooo...oooooooooooooooo.
 """)
 # the diagonal brace, a step darker than the boards (its body their shadow, its underside their deep), lit along its
-# top edge in the same orange as every board's edge, from the lit post's foot to the shaded post's top
+# top edge in the same orange as every board's edge, from the lit post's foot to the shaded post's top. Round 12 (critic:
+# too close to the boards in value): its body the boards' deep and its underside the posts' deep, two steps under them
 BRACE = (8, 11, """
 ......................oo
 ....................ooee
-..................ooebbb
-................ooebbbaa
-..............ooebbbaaoo
-............ooebbbaaoo..
-..........ooebbbaaoo....
-........ooebbbaaoo......
-......ooebbbaaoo........
-....ooebbbaaoo..........
-..ooebbbaaoo............
-ooebbbaaoo..............
-ebbbaaoo................
-bbaaoo..................
-aaoo....................
+..................ooeaaa
+................ooeaaaff
+..............ooeaaaffoo
+............ooeaaaffoo..
+..........ooeaaaffoo....
+........ooeaaaffoo......
+......ooeaaaffoo........
+....ooeaaaffoo..........
+..ooeaaaffoo............
+ooeaaaffoo..............
+eaaaffoo................
+aaffoo..................
+ffoo....................
 oo......................
 """)
 # the irons, each its own shape: a long L over the lit post's top and the top board (two rivets on the arm, one on the
@@ -160,10 +168,10 @@ def main(outdir):
     C.save(a0, os.path.join(outdir, 'crate_noshadow.png'))
     C.save(a, os.path.join(outdir, 'crate_1x.png'))
     from PIL import Image
+    # round 12 (the critic read the grey background behind these views as an opaque border; the comparisons are
+    # transparent): saved with their alpha, like the 1x
     for nm, arr in (('crate_4x.png', a), ('crate_grey_4x.png', C.grey(a)), ('crate_night_4x.png', C.night(a))):
-        bg = Image.new('RGBA', (W, H), (58, 56, 62, 255))
-        bg.alpha_composite(Image.fromarray(arr, 'RGBA'))
-        bg.resize((W * 4, H * 4), Image.NEAREST).save(os.path.join(outdir, nm))
+        Image.fromarray(arr, 'RGBA').resize((W * 4, H * 4), Image.NEAREST).save(os.path.join(outdir, nm))
     return pr
 
 

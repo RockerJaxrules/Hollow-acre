@@ -119,6 +119,9 @@ def idle_NW(b, f):
 
 
 HEM_LAG = [1, 1, 0, 0, 1, 1, 0, 0]     # 1: the hem's tips lifted (they lag the body's rise by a frame)
+# round 12 (critic: the hair rigid through all 8 walk E frames): facing E the trailing tip (her flick, his nape lock)
+# lifts a px on the two frames after each low point of the bob (BOB +1 on frames 2 and 6)
+HEM_LAG_E = [0, 0, 1, 1, 0, 0, 1, 1]
 
 
 def head_walk(m, facing, k):
@@ -126,7 +129,7 @@ def head_walk(m, facing, k):
     x0, y0, rows = getattr(m, 'HEAD_' + facing)
     rows = C.part(rows)
     hem = getattr(m, 'HEM_%s_UP' % facing, None)
-    if hem and HEM_LAG[k]:
+    if hem and (HEM_LAG_E if facing == 'E' else HEM_LAG)[k]:
         h = C.part(hem)
         rows = rows[:len(rows) - len(h)] + h
     return x0, y0, rows
