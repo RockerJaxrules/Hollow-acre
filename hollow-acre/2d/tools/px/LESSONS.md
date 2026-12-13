@@ -184,6 +184,9 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - **[RULING, the coordinator after hair drill 1: the KIT RULE]** Light each hair mass ONCE: one broken shine band across the locks at the crown's upper left, most of the hair in a saturated base and shadow, crescents only on the locks that band crosses (this replaces "a crescent on every lock", which read as stripes, a snail shell).
 - [P1f hair drill 1 critic, locs] Locs read as locs only when the ropes start AT the parting and run over the crown as separate tubes with dark gaps; a smooth parted cap with ropes from the ears down reads as crimped hair. A lit rounded cap on every rope's top makes the crown's edge a crest; twist highlights in step across neighbouring ropes make a ribbed sheet: offset them rope to rope.
 - [P1f hair drill 1, a check] A lock's step chosen by thresholding the head's light averaged over the lock flips the whole lit band between the pasted sprite and the per-frame drawing when the head's fractional offset moves the average across the line (hair-fit 25 px): decide light per pixel or by fixed geometry, never per lock by a threshold.
+- **[RULING, the coordinator after hair drill 2: KIT RULE additions]** Every style uses the FULL new ramp: the violet deep in the tucks and the shade side, the cream on the shine band only; 3-4 BIG clumps per mass, never 6-7 lines (a dome of spiralling lines reads as a snail shell or a bun).
+- [P1f hair drill 2 critic, locs front on] Ropes running along the crown's edge, lit end to end, join into one pale arc from ear to ear: a headband or halo. Keep the crown-edge ropes in shade; put the shine as a few short offset dashes on the rope tops at the upper left; a 1 px deep gap between the face-framing ropes all the way to their tips, or they merge into crimped hair at 1x.
+- [P1f hair drill 2 critic, a tail side on] A tail brought forward from the tie straight over the jaw's corner covers the neck and reads as a sideburn running into a beard on the male body: start it 2-3 px behind the jaw's corner and bring it over the shoulder only below the jaw.
 - [P1f hair ramp, black hair] On a near-black the calibrated steps cannot part above an L* 11 outline: lift the base (L* 20 + a quarter of its own; Sun Haven's black hair has its base near 27, its darkest fill at the outline's value in another hue) and soften the shine, or the black reads as grey hair under a cream crescent.
 - [P1f hair b5 r1 critic, locs] Even vertical strokes under a blunt fringe read as straight hair with bangs, not locs (3.5, fails the cold read): locs are 6-8 separate ropes from a parting, each 3-4 px wide at 1x and lit as a tube, with rounded tips and gaps at the hem.
 - [P1f hair b5 r1 critic, long lengths in a bent pose] A length drawn as one sprite tilts with the head's pitch, so in the bent hits side on the whole back length swings out like a plank: in the bent clips hang it straight down from the nape onto the back (a per-clip shape), split into about 3 tapering locks.
@@ -3247,3 +3250,14 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   grey; Sun Haven puts near-black beside crisp 1-2 px highlights (one along the coping's lit edge).
 - [F4 stone r3, repeated from r1] Any two small light marks near each other read as EYES (glints, splinters): one glint.
   Identical small repeated parts read as TEETH or symbols (rope turns, splinters): touch them, shade them, vary one.
+- [F4 stone r4, 7.0 against 7.5] A missing stone drawn as a clean black rectangle reads as a letterbox: its back face at
+  the shadow step, the deep on its top and left inner edges, a notched corner, a lit lower lip, a fragment on the ground.
+- [F4 stone r5] The contact shadow must centre on the piece's foot BAND, not its lowest pixels: a fragment lying in front
+  pulled it left against the light (kcore.contact_shadow fixed). Check the shadow's side every round.
+- [F4 stone r5] A dark step close to the critic sheet's background (#403d45 on #3a383e) reads as a hole in the sprite:
+  keep the deep band to the shade side's last fifth.
+- [F4 leaves r1, 4 against 8, METHOD] Code-drawn bunches each lit on their own read as a cauliflower, and a red/orange
+  swap between clumps reads louder than the light. Trees go by the 3D blockout (one dome, lit once), then the finish: mass
+  creases, the hue drift INSIDE each value step, pointed tips on the light/shade edge, limbs in a plum pocket, a trunk at
+  1/5 of the crown with roots, bark lights and a knot.
+- [F4 code] A 1-D boolean column used as pc.step[col] selects whole ROWS: index the column too (pc.step[col, x]).

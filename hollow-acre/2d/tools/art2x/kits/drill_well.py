@@ -36,12 +36,12 @@ POST_W = 8.0
 POST_X = (CX - RO + 7.5, CX + RO - 7.5)
 POST_TOP = 8.0
 BEAM_Y = (12.0, 20.0)
-STONE, CAPM, INNER, WATER, WOODM, RUST, MOSS, BUCKETM = 0, 1, 2, 3, 4, 5, 6, 7
+STONE, CAPM, INNER, WATER, WOODM, RUST, MOSS, BUCKETM, HEMP = 0, 1, 2, 3, 4, 5, 6, 7, 8
 IRON = RUST
 P_WALL, P_CAPF, P_CAPT, P_INNER, P_WATER, P_POST_L, P_POST_R, P_BEAM, P_ROPE, P_BUCKET, P_HOOP = (
     10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 25)
 P_CRANK, P_DRUM = 26, 27
-WALL_EDGES = [(0.36, K.DEEP), (0.50, K.SHADOW), (0.70, K.BASE), (1.01, K.LIGHT)]   # r3/r4: the shade side two steps
+WALL_EDGES = [(0.27, K.DEEP), (0.50, K.SHADOW), (0.64, K.BASE), (1.01, K.LIGHT)]  # r5: light and shade a step further apart   # r3/r4: the shade side two steps
 # down, into the violet-grey deep (r4: it still only darkened within the olive)
 DRUM_Y, DRUM_R = 30.0, 4.5
 BUCKET = (CX + 1, YR - 10, 18.0, 15.0)  # centre x, top y, width, height (r3: lowered into the black)
@@ -81,7 +81,7 @@ def concept(s=3):
     inside = e_in <= 1
     d = np.clip((Y - yback) / DW, 0, 1)
     inner = inside & (Y < yback + DW)
-    bi = K.lambert(-si, -0.1 + 0 * si, ci, amb=0.20) * (1 - 1.05 * d ** 0.8) * 0.9   # a deep shaft: near-black at the water
+    bi = K.lambert(-si, -0.1 + 0 * si, ci, amb=0.20) * (1 - 1.05 * d ** 0.8) * 0.72  # a deep shaft (r5: two steps under the bucket in grey)
     bi = bi - 0.25 * np.clip(-si, 0, 1) * d                                  # the left rim shadows the lower left
     con.paint(inner, INNER, P_INNER, bi, z=0.2)
     water = inside & (Y >= yback + DW)
@@ -132,8 +132,11 @@ def ramps_for(mossy=True):
     water = [tuple(K.R.OUTLINE)] + K.ramp('water', 'water')[1:]
     return {STONE: st, CAPM: st, INNER: st, BUCKETM: [tuple(K.R.OUTLINE)] + K.ramp('cloth', 'red')[1:],  # r2: one accent
                                                                                     # big enough to read at 1x, a red bucket
-            WATER: water, WOODM: WD.plank_ramp('dark'), RUST: K.ramp('metal', 'rust'),
-            MOSS: K.ramp('cloth', 'moss')}                                     # moss a step less saturated (r1)
+            WATER: water, WOODM: WD.plank_ramp('dark'),
+            RUST: K.ramp('metal', 'rust')[:2] + [K.ramp('cloth', 'red')[2]] + K.ramp('metal', 'rust')[3:],  # its shade shared
+                                                                                    # with the bucket (palette cap 20)
+            MOSS: K.ramp('cloth', 'moss')[:4] + [K.ramp('cloth', 'moss')[3]] * 2,   # a step less saturated (r1); two tones
+            HEMP: [tuple(K.R.OUTLINE)] + K.ramp('cloth', 'tan')[1:]}         # r5: rope in its own hemp ramp
 
 
 def reduce_stage(con, mossy=True):
@@ -192,6 +195,7 @@ def kit_stage(pc, seed=11, mossy=True):
     # the deep step on its top and left inner edges (the opening's own walls shading it), one corner chipped further,
     # its lower lip lit, and a fragment of the stone lying on the ground below
     pc.step[gone] = K.SHADOW
+    pc.step[gone & (lay['dv'] < lay['bh'] / 2)] = K.DEEP                       # r5: the top half of the hole deep: it reads as a hole
     gy, gx = np.nonzero(gone)
     top_in = gone & ~np.vstack([np.zeros((1, W), bool), gone[:-1]])
     left_in = gone & ~np.hstack([np.zeros((H, 1), bool), gone[:, :-1]])
@@ -242,12 +246,11 @@ def kit_stage(pc, seed=11, mossy=True):
                 for j in range(w):
                     if not drum[y, xx_ + j]:
                         continue
-                    if j == w - 1:
-                        st = K.SHADOW
-                    elif y >= y1d - 2:
-                        st = K.BASE
-                    else:
-                        st = K.LIGHT if j < 2 else K.BASE
+                    if j == w - 1:                                  # the groove between turns: the log's dark
+                        pc.step[y, xx_ + j] = K.DEEP
+                        continue
+                    st = K.LIGHT if (j < 2 and y < y1d - 3) else K.BASE
+                    pc.mat[y, xx_ + j] = HEMP                       # r5: the rope's own hemp ramp, lit tops
                     pc.step[y, xx_ + j] = st
             x0 += w
     # the cap's top face: stones cut radially (joints along the radius), each with a lit inner edge
@@ -277,6 +280,13 @@ def kit_stage(pc, seed=11, mossy=True):
         pc.step[m] = K.BASE
         WD.planks(pc, m, WOODM, ax, (n,), part0=p, seed=seed + p, lip=2, seam=K.DEEP, streaks=(1, 2))
         pc.part[m] = p
+    # r5: 'two flat bars': the beam's ends past the posts show their sawn end grain, the post tops a lit cap
+    beam = pc.part == P_BEAM
+    bys_, bxs_ = np.nonzero(beam)
+    for xa, xb in ((bxs_.min(), int(POST_X[0] - POST_W / 2)), (int(POST_X[1] + POST_W / 2), bxs_.max() + 1)):
+        endm = beam & (xx >= xa) & (xx < xb)
+        if endm.any():
+            WD.end_grain(pc, endm, WOODM, part=P_BEAM, rings=1, seed=seed, face=K.LIGHT)
     bucket = pc.part == P_BUCKET
     # r4: a flat red box: staves (a dark line every 4-5 px between the hoops), the hoops in rust, a handle (in polish)
     bys, bxs = np.nonzero(bucket)
@@ -369,33 +379,35 @@ def polish(img, pc):
                 out[y + dy, x, :3] = rust[st]
                 out[y + dy, x, 3] = 255
                 pc.mat[y + dy, x] = IRON
-    # a crisp highlight along the coping's lit upper-left edge (r3): the cap top's outer rim on its left half
+    # a crisp 2 px highlight along the coping's lit front-left lip (r3, r5): the cap top's front edge, left of centre
     capt = (pc.part == P_CAPT) & (out[..., 3] > 0)
-    yy, xx = np.nonzero(capt)
     cap_hi = pc.ramps[CAPM][5]
-    for y, x in zip(yy, xx):
-        if x < CX - 6 and (out[y - 1, x, 3] == 0 or not capt[y - 1, x] and pc.part[y - 1, x] not in (P_CAPT,)) \
-                and y < YR + 4 and pc.part[y - 1, x] != P_INNER:
-            out[y, x, :3] = cap_hi
-            pc.glint[y, x] = True
+    capf = pc.part == P_CAPF
+    lipm = capt & np.vstack([capf[1:], np.zeros((1, W), bool)])          # cap-top pixels sitting on the cap's face
+    lipm |= np.vstack([np.zeros((1, W), bool), lipm[:-1]]) & capt & False
+    ys_, xs_ = np.nonzero(lipm & (np.arange(W)[None, :] < CX - 4) & (np.arange(W)[None, :] > CX - RC + 3))
+    for y, x in zip(ys_, xs_):
+        for dy in (0, -1):
+            if capt[y + dy, x]:
+                out[y + dy, x, :3] = cap_hi
+                pc.glint[y + dy, x] = True
     # the fallen stone's fragment on the ground below the hole (r4)
     xm = getattr(pc, '_fragment', None)
     if xm is not None:
         col = np.nonzero(out[:, xm, 3] > 0)[0]
         yb = int(col.max()) + 1
         st_r = pc.ramps[STONE]
-        frag = ['..oooo..',
-                '.ollbbo.',
-                'olbbbsso',
-                'obbbssso',
-                '.oooooo.']
+        st_r = pc.ramps[STONE]
         cc = {'o': tuple(K.R.OUTLINE), 'l': st_r[4], 'b': st_r[3], 's': st_r[2]}
-        for dy, rowc in enumerate(frag):
-            for dx, ch in enumerate(rowc):
-                if ch != '.':
-                    y_, x_ = yb + dy, xm - 12 + dx                              # on the ground just in front, left of the hole
-                    out[y_, x_, :3] = cc[ch]
-                    out[y_, x_, 3] = 255
+        chunks = ((['.ooooo.', 'ollllbo', 'olbbbso', 'obbbsso', '.ooooo.'], 9, 2), (['.ooo.', 'ollbo', 'obsso', '.ooo.'], 19, 4))
+        for frag, ox, oy in chunks:                              # r5: front-right, clear of the base, two uneven chunks
+            for dy, rowc in enumerate(frag):
+                for dx, ch in enumerate(rowc):
+                    if ch != '.':
+                        y_, x_ = yb + oy + dy - 2, xm + ox + dx
+                        if 0 <= y_ < out.shape[0] and 0 <= x_ < out.shape[1]:
+                            out[y_, x_, :3] = cc[ch]
+                            out[y_, x_, 3] = 255
     out = K.R.melt_clusters(out, 3, mat=pc.mat, protect=pc.glint)
     return K.heavy_foot(out)                     # r4: the silhouette's shadow sides 2 px heavy (the wood KIT RULE)
 

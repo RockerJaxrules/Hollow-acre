@@ -184,6 +184,25 @@ def reduce(con, piece, step_range=None, edges=None):
     return bright
 
 
+def reduce_chars(grid, s, charmap, piece, parts=None):
+    """a 3D blockout's banded grid at s x the final size (tools/px/blockout.py: one char per pixel, a ramp step letter
+    per material, '' or '.' for empty) -> piece: per s x s block the majority char (opaque when at least half covered),
+    mapped by charmap {char: (material, step)}; parts {material: part} sets the part ids"""
+    H, W = piece.h, piece.w
+    for y in range(H):
+        for x in range(W):
+            cell = [grid[y * s + j][x * s + i] for j in range(s) for i in range(s)]
+            cell = [c for c in cell if c in charmap]
+            if len(cell) * 2 < s * s:
+                continue
+            vals, cnt = np.unique(cell, return_counts=True)
+            m, st = charmap[vals[np.argmax(cnt)]]
+            piece.mat[y, x], piece.step[y, x] = m, st
+            if parts:
+                piece.part[y, x] = parts.get(m, -1)
+    return piece
+
+
 def stepify(b, edges=None):
     if edges is None:
         return R.step_for(np.clip(b, 0, 1))
@@ -270,8 +289,8 @@ def contact_shadow(img, colour=(0x32, 0x21, 0x25), alpha=0.6, dx=3, dy=2, width=
     m = img[..., 3] > 0
     ys, xs = np.nonzero(m)
     y1 = ys.max()
-    foot = xs[ys >= y1 - 3]
-    cx = (foot.min() + foot.max()) / 2 + dx
+    band = xs[ys >= y1 - max(4, (y1 - ys.min()) // 8)]     # the piece's foot band (a stone lying in front must not pull it)
+    cx = (np.percentile(band, 10) + np.percentile(band, 90)) / 2 + dx
     rx = width * (xs.max() - xs.min() + 1) / 2
     ry = max(2.0, rx * squash)
     pad = int(np.ceil(ry)) + dy + 2
