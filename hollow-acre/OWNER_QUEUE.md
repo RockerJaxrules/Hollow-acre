@@ -211,3 +211,9 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   - Release 1.1.6 waits for the rebuild.
   Still open, needing the owner's words: what "Interacting with" meant; what "Add a reminder for tasks" means; a
   screenshot of the random coloured pixels if seen again; the Caitlyn and Everett photos at the portrait step.
+- Inspector timing (owner, Dec 13): "then why are you having the agent check for it the inspector dont start that till
+  all parts are done". No more inspector sweeps of the rebuild until all four parts (player, portraits, townsfolk,
+  world) are drawn; then one full sweep. The one P1 sweep already run (tools/art2x/V2_PLAYER_QA.md, Dec 12) found real
+  bugs (invisible players, the female body swapped under hats, broken fallback art); the two workers already fixing them
+  finish their fixes, and no new inspection runs. Artists keep their own per-piece critic rounds and tests (that is
+  drawing, not inspection).
