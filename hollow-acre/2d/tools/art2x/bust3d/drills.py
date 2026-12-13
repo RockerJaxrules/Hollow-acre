@@ -64,6 +64,12 @@ HAIR_PX = [('mae_px', 'mae_d1', 'Caitlyn: long, wavy, fading to pink', ('Lucia',
            ('gideon_px', 'gideon_d1', 'Gideon: a matte buzz, M hairline', ('Nathaniel', 'Spring', (50, 0, 182, 118)))]
 
 
+def old_cell(old):
+    """the "before" column: a variant's cell, or a cell PNG kept from the last critic round (the same ids are redrawn round to round)"""
+    if old.endswith('.png'): return np.array(Image.open(old).convert('RGBA'))
+    return bust3d.cell(old)
+
+
 def tile(img, box, label_txt, k=3):
     c = bust3d.on_bg(img)[box[1]:box[3], box[0]:box[2]]
     return bust3d.label(bust3d.scale(c, k), label_txt, h=14)
@@ -78,10 +84,10 @@ def hair_folder(out, note='', items=None):
         img = bust3d.cell(cid); x0, y0, x1, y1, fr = head_box(cid, img)
         box = (x0, 0, x1, min(y1, 118))
         sh = sh_img(shn, season)
-        r3 = bust3d.cell(old)
-        rows.append([tile(sh, sbox, 'SUN HAVEN (reference) %s' % shn), tile(img, box, 'OURS %s' % what), tile(r3, box, 'before (%s)' % old)])
+        r3 = old_cell(old)
+        rows.append([tile(sh, sbox, 'SUN HAVEN (reference) %s' % shn), tile(img, box, 'OURS %s' % what), tile(r3, box, 'before (%s)' % os.path.basename(old))])
         rows1.append([tile(sh, sbox, 'SH %s' % shn, 1), tile(img, box, 'ours', 1)])
-        M[cid] = dict(measures(cid), before=measures(old) if old else None)
+        M[cid] = dict(measures(cid), before=measures(old) if old and not old.endswith('.png') else None)
         b = bust3d.bust(cid); hm = b.where(*[k for k, m in b.C['mats'].items() if m.get('kind') == 'hair' and k not in ('beard', 'stubble')])
         ey = int(b.proj(b.fig['head']['eyes'][1], head=True)[1])
         M[cid]['hair'] = hair_stats(img, ey, hm)
@@ -108,9 +114,9 @@ def hands_folder(out, items=None):
     import kit_clumps   # noqa: F401
     rows, M = [], {}
     for cid, old, what, (shn, season, sbox), box in (items or HANDS):
-        img = bust3d.cell(cid); r3 = bust3d.cell(old)
+        img = bust3d.cell(cid); r3 = old_cell(old)
         rows.append([tile(sh_img(shn, season), sbox, 'SUN HAVEN (reference) %s' % shn, 4), tile(img, box, 'OURS %s' % what, 4),
-                     tile(r3, box, 'before (%s)' % old, 4)])
+                     tile(r3, box, 'before (%s)' % os.path.basename(old), 4)])
         b = bust3d.bust(cid)
         Image.fromarray(img).save(os.path.join(out, 'cell_%s.png' % cid))
         Image.fromarray(img[box[1]:box[3], box[0]:box[2]]).save(os.path.join(out, 'crop_%s.png' % cid))
@@ -161,5 +167,8 @@ def hair_stats(img, rows, hair=None):
 if __name__ == '__main__':
     cmd = sys.argv[1]
     if cmd == 'preview': preview(sys.argv[2], sys.argv[3], len(sys.argv) > 4 and sys.argv[4] == 'grid')
-    elif cmd == 'hair': hair_folder(sys.argv[2], items=HAIR_PX if sys.argv[3:4] == ['px'] else None)
-    elif cmd == 'hands': hands_folder(sys.argv[2], items=HANDS_PX if sys.argv[3:4] == ['px'] else None)
+    elif cmd in ('hair', 'hands'):   # hair|hands <dir> [px [<last round's judge dir>]]
+        items = HAIR_PX if cmd == 'hair' else HANDS_PX
+        if sys.argv[3:4] == ['px'] and len(sys.argv) > 4:
+            items = [(it[0], os.path.join(sys.argv[4], 'cell_%s.png' % it[0])) + tuple(it[2:]) for it in items]
+        (hair_folder if cmd == 'hair' else hands_folder)(sys.argv[2], items=items if sys.argv[3:4] == ['px'] else None)
