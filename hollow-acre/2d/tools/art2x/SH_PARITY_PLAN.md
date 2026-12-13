@@ -199,6 +199,39 @@ matches or beats its Sun Haven comparison's score in the same round. Only then i
 Phase F is built step by step: F1-F3 first, since they're cheap and everything needs them. Each kit is built when its
 area needs it: the face, hand, fold and hair kits with P2, the material kits with P4.
 
+### F1-F3 as built (`tools/art2x/sh/`)
+
+All tools run with `python3 -I`. Only the ones that study Sun Haven need the library, by `--lib` or
+`SH_LIB=<scratchpad>/references/sunhaven_full`; nothing in the game uses any of this. No Sun Haven pixel is stored in the
+repo: the data files hold measured numbers only.
+
+- **`sh_targets.json`**: the §3 table as data, MEASURED from the library by `derive_targets.py` (up to 600 native pieces per
+  category; soft-blended resamples left out). For each of the 12 categories (bust, npc_sprite, clothing_piece, item_icon,
+  crop_stage, tree, rock_ore, furniture, house, floor_wall, creature, ui_icon): the size range, the palette (ours: Sun Haven's
+  median to 1.5x it for 2x world art; busts 1:1 from its p25), the outline value, colour and dark share, the main
+  material's tones, the small-cluster rate, the line density, the value separation and, for busts, the eye width (approximate).
+  Where the measurements differ from §3's first estimates, the json is what the checks use: mature trees median 18 colours
+  (not 30), house exteriors about 50 (not 15-20), floor and wall swatches 16, chat busts 52.
+- **`shmeasure.py <png> --cat <category> [--scale 2] [--crop x,y,w,h] [--compare <sh_png>] [--json out.json]`**: PASS or FAIL
+  per measure with the target beside it, and `measures.json`. `--compare` prints a Sun Haven native's numbers alongside.
+  `--ref` measures a Sun Haven piece against its own band (calibration).
+- **`shref.py <category> [--query words] [--n 4] [--scale 1|2] [--control] [--ours a.png ...] --out <judge folder>/sh_ref.png`**:
+  the references sheet ("SUN HAVEN (reference) <name>"), the hidden `control.png` for the critic, and our pieces beside at the
+  same game scale. It refuses to write anywhere in the repo but a gitignored `judge/` folder.
+- **`calibrate.py`**: Sun Haven's own natives against their own targets, 20 per category plus a confirmation run of up to 100
+  (`calibration.json`). With 100 per category every measure passes 90 % or more of Sun Haven's pieces (lowest 90 %); with 20,
+  101 of 105 do (one miss costs 5 %).
+- **`ramps.py` and `ramps.json`** (F2): 6-step master ramps (outline, deep, shadow, base, light, highlight) for skin (6), hair
+  (10), cloth (17), wood (3), stone (3), metal (4), leaves (4 seasons), soil (3), water and glass. Value steps and chroma
+  ratios are Sun Haven's, eyedropped per material (`sh_material_stats.json`, aggregates only; soil is a proxy, as Sun Haven
+  publishes no soil sprite); the hues are ours (STANDARD §3). `ramp(family, name)`, `make_ramp(rgb, class)`,
+  `ramp_png(out)`; `python3 -I ramps.py compat` compares with the wardrobe's `ramp2`, which is NOT changed.
+- **`rules.py`** (F3): `outline()`, `inner_lines()`, `melt_clusters()`, `drop_shadow()`, `LIGHT_DIR` / `dome_light()` /
+  `shade()`, `grade_night()` (as night362.js grades), `grade_lantern(side)`, `grade_wet()` (beads are 2-3 px clusters) and
+  `value_sep_check()`. `test_rules.py` checks them on synthetic images.
+- **`demo_crate.py`**: the worked example (a crate from ramps and rules only; it passes every furniture measure at 2x).
+  **`owner_sheet.py`** builds the F1-F3 owner sheet in `judge/phaseF_owner/`.
+
 ---
 
 ## 7. The areas, in the owner's approved order

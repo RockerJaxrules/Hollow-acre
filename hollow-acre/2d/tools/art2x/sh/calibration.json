@@ -1,0 +1,1196 @@
+{
+ "_about": "calibrate.py: Sun Haven natives measured against their own targets (sh_targets.json): \"categories\" 20 per category (seed 11), \"confirm\" up to 100 per category (seed 23). Names and numbers only, no pixels.",
+ "categories": {
+  "bust": {
+   "n": 20,
+   "rates": {
+    "size": {
+     "pass": 0.9,
+     "n": 20
+    },
+    "palette": {
+     "pass": 0.9,
+     "n": 20
+    },
+    "outline value": {
+     "pass": 0.9,
+     "n": 20
+    },
+    "outline colour": {
+     "pass": 0.9,
+     "n": 20
+    },
+    "outline gaps": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "tones (main material)": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "small clusters": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "line density": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "value separation": {
+     "pass": 0.941,
+     "n": 17
+    },
+    "eye width (approx.)": {
+     "pass": 0.8,
+     "n": 15
+    }
+   },
+   "all_pass_share": 0.55,
+   "fails": {
+    "Winter_Bust_Lucia-sad": [
+     "size"
+    ],
+    "Winter_Bust_Iris-default": [
+     "size",
+     "outline value",
+     "outline colour"
+    ],
+    "Fall_Bust_Thorian-laughing": [
+     "eye width (approx.)"
+    ],
+    "Winter_Bust_Vaan-blushing": [
+     "outline gaps"
+    ],
+    "Halloween_Bust_Wornhardt-default": [
+     "palette",
+     "line density",
+     "value separation"
+    ],
+    "Summer_Bust_Darius-blushing": [
+     "eye width (approx.)"
+    ],
+    "Winter_Bust_Lucius-laughing": [
+     "palette"
+    ],
+    "Summer_Bust_Donovan-smirk": [
+     "outline value",
+     "outline colour",
+     "tones (main material)"
+    ],
+    "Fall_Bust_Kai-sad": [
+     "eye width (approx.)"
+    ]
+   }
+  },
+  "npc_sprite": {
+   "n": 20,
+   "rates": {
+    "size": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "palette": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "outline value": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "outline colour": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "outline gaps": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "tones (main material)": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "small clusters": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "line density": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "value separation": {
+     "pass": 0.933,
+     "n": 15
+    }
+   },
+   "all_pass_share": 0.7,
+   "fails": {
+    "Major_Hera": [
+     "outline value"
+    ],
+    "Ophelia": [
+     "tones (main material)"
+    ],
+    "Bloberta": [
+     "size"
+    ],
+    "Fall_Sprite_Thorian": [
+     "line density"
+    ],
+    "Rolf": [
+     "palette"
+    ],
+    "Guard": [
+     "value separation"
+    ]
+   }
+  },
+  "clothing_piece": {
+   "n": 20,
+   "rates": {
+    "size": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "palette": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "outline value": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "outline colour": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "outline gaps": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "tones (main material)": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "small clusters": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "line density": {
+     "pass": 0.8,
+     "n": 20
+    },
+    "value separation": {
+     "pass": 1.0,
+     "n": 11
+    }
+   },
+   "all_pass_share": 0.7,
+   "fails": {
+    "Barred_Shirt_(black)_F": [
+     "line density"
+    ],
+    "Pop_Sensation_Cute_Microphone_F": [
+     "small clusters"
+    ],
+    "Goggles_(brown)_F": [
+     "line density"
+    ],
+    "Referee_Shirt_B": [
+     "line density"
+    ],
+    "Spooky_Top_Hat_(purple)_F": [
+     "line density"
+    ],
+    "Tank_Top_(orange)_F": [
+     "outline value",
+     "outline gaps"
+    ]
+   }
+  },
+  "item_icon": {
+   "n": 20,
+   "rates": {
+    "size": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "palette": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "outline value": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "outline colour": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "outline gaps": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "tones (main material)": {
+     "pass": 0.9,
+     "n": 20
+    },
+    "small clusters": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "line density": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "value separation": {
+     "pass": 0.938,
+     "n": 16
+    }
+   },
+   "all_pass_share": 0.75,
+   "fails": {
+    "Perfect_Copper_Axe": [
+     "small clusters"
+    ],
+    "MilesEgg": [
+     "tones (main material)"
+    ],
+    "Kiwi_Berry_Seeds": [
+     "tones (main material)"
+    ],
+    "Scorched_Potion": [
+     "value separation"
+    ],
+    "Strawberry_Banana_Smoothie": [
+     "palette"
+    ]
+   }
+  },
+  "crop_stage": {
+   "n": 20,
+   "rates": {
+    "size": {
+     "pass": 0.9,
+     "n": 20
+    },
+    "palette": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "outline value": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "outline colour": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "outline gaps": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "tones (main material)": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "small clusters": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "line density": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "value separation": {
+     "pass": 0.889,
+     "n": 9
+    }
+   },
+   "all_pass_share": 0.85,
+   "fails": {
+    "Moonplant_stages_4": [
+     "value separation"
+    ],
+    "Dragon_Fruit_stages_4": [
+     "size"
+    ],
+    "Garlic_stages_1": [
+     "size"
+    ]
+   }
+  },
+  "tree": {
+   "n": 20,
+   "rates": {
+    "size": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "palette": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "outline value": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "outline colour": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "outline gaps": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "tones (main material)": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "small clusters": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "line density": {
+     "pass": 0.9,
+     "n": 20
+    },
+    "value separation": {
+     "pass": 1.0,
+     "n": 11
+    }
+   },
+   "all_pass_share": 0.75,
+   "fails": {
+    "Nel'Vari_Tree_stages_5": [
+     "outline gaps"
+    ],
+    "Raspberry_Tree": [
+     "small clusters"
+    ],
+    "Candy_Corn_Fruit_tree_stages_gold": [
+     "line density"
+    ],
+    "Golden_Tree": [
+     "line density"
+    ],
+    "Snaccoon_Festival_Snaccoon_with_bush": [
+     "size"
+    ]
+   }
+  },
+  "rock_ore": {
+   "n": 20,
+   "rates": {
+    "size": {
+     "pass": 0.9,
+     "n": 20
+    },
+    "palette": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "outline value": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "outline colour": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "outline gaps": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "tones (main material)": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "small clusters": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "line density": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "value separation": {
+     "pass": 0.929,
+     "n": 14
+    }
+   },
+   "all_pass_share": 0.65,
+   "fails": {
+    "Rock_Shards_Mana_Geode_3": [
+     "value separation"
+    ],
+    "Elven_Stone_Rock_Size_2_Mushroom_Mines": [
+     "size"
+    ],
+    "Hard_Butterscotch_Gem_Node": [
+     "line density"
+    ],
+    "Jawbreaker_Gem_Node": [
+     "small clusters"
+    ],
+    "Large_Stone_Node": [
+     "palette"
+    ],
+    "Deadstone_Node": [
+     "outline value",
+     "outline gaps"
+    ],
+    "Rock_Potion": [
+     "size"
+    ]
+   }
+  },
+  "furniture": {
+   "n": 20,
+   "rates": {
+    "size": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "palette": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "outline value": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "outline colour": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "outline gaps": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "tones (main material)": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "small clusters": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "line density": {
+     "pass": 0.9,
+     "n": 20
+    },
+    "value separation": {
+     "pass": 0.938,
+     "n": 16
+    }
+   },
+   "all_pass_share": 0.8,
+   "fails": {
+    "Thorny_Planter": [
+     "line density"
+    ],
+    "Purple_Loveseat": [
+     "value separation"
+    ],
+    "Yellow_Doormat": [
+     "palette",
+     "tones (main material)"
+    ],
+    "Seltzer_Keg": [
+     "line density"
+    ]
+   }
+  },
+  "house": {
+   "n": 20,
+   "rates": {
+    "size": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "palette": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "outline value": {
+     "pass": 0.9,
+     "n": 20
+    },
+    "outline colour": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "outline gaps": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "tones (main material)": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "small clusters": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "line density": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "value separation": {
+     "pass": 1.0,
+     "n": 3
+    }
+   },
+   "all_pass_share": 0.8,
+   "fails": {
+    "Charming_House_Tier_2": [
+     "outline value"
+    ],
+    "House": [
+     "size",
+     "tones (main material)"
+    ],
+    "Cottage_Core_House_Tier_1": [
+     "outline value",
+     "outline colour"
+    ],
+    "Monster_Mouth_House_Tier_1": [
+     "small clusters"
+    ]
+   }
+  },
+  "floor_wall": {
+   "n": 20,
+   "rates": {
+    "palette": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "tones (main material)": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "small clusters": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "line density": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "value separation": {
+     "pass": 0.923,
+     "n": 13
+    }
+   },
+   "all_pass_share": 0.9,
+   "fails": {
+    "Spiderweb_Flooring_display": [
+     "palette"
+    ],
+    "Lynn_House_Wallpaper": [
+     "value separation"
+    ]
+   }
+  },
+  "creature": {
+   "n": 20,
+   "rates": {
+    "size": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "palette": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "outline value": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "outline colour": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "outline gaps": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "tones (main material)": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "small clusters": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "line density": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "value separation": {
+     "pass": 1.0,
+     "n": 12
+    }
+   },
+   "all_pass_share": 0.95,
+   "fails": {
+    "Guard_2_slug": [
+     "palette"
+    ]
+   }
+  },
+  "ui_icon": {
+   "n": 20,
+   "rates": {
+    "size": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "palette": {
+     "pass": 1.0,
+     "n": 20
+    },
+    "outline value": {
+     "pass": 1.0,
+     "n": 4
+    },
+    "outline colour": {
+     "pass": 1.0,
+     "n": 4
+    },
+    "outline gaps": {
+     "pass": 0.75,
+     "n": 4
+    },
+    "tones (main material)": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "small clusters": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "line density": {
+     "pass": 0.95,
+     "n": 20
+    },
+    "value separation": {
+     "pass": 0.941,
+     "n": 17
+    }
+   },
+   "all_pass_share": 0.8,
+   "fails": {
+    "Twin_Hooks": [
+     "value separation"
+    ],
+    "Ice_Cream_Maker": [
+     "small clusters"
+    ],
+    "Taking_Notes": [
+     "tones (main material)"
+    ],
+    "Health_Restore": [
+     "size",
+     "outline gaps",
+     "line density"
+    ]
+   }
+  }
+ },
+ "confirm": {
+  "bust": {
+   "n": 100,
+   "rates": {
+    "size": {
+     "pass": 0.99,
+     "n": 100
+    },
+    "palette": {
+     "pass": 0.95,
+     "n": 100
+    },
+    "outline value": {
+     "pass": 0.9,
+     "n": 100
+    },
+    "outline colour": {
+     "pass": 0.9,
+     "n": 100
+    },
+    "outline gaps": {
+     "pass": 0.99,
+     "n": 100
+    },
+    "tones (main material)": {
+     "pass": 1.0,
+     "n": 100
+    },
+    "small clusters": {
+     "pass": 0.98,
+     "n": 100
+    },
+    "line density": {
+     "pass": 0.98,
+     "n": 100
+    },
+    "value separation": {
+     "pass": 0.951,
+     "n": 82
+    },
+    "eye width (approx.)": {
+     "pass": 0.935,
+     "n": 62
+    }
+   },
+   "all_pass_share": 0.73
+  },
+  "npc_sprite": {
+   "n": 100,
+   "rates": {
+    "size": {
+     "pass": 0.94,
+     "n": 100
+    },
+    "palette": {
+     "pass": 0.93,
+     "n": 100
+    },
+    "outline value": {
+     "pass": 0.93,
+     "n": 100
+    },
+    "outline colour": {
+     "pass": 0.92,
+     "n": 100
+    },
+    "outline gaps": {
+     "pass": 0.97,
+     "n": 100
+    },
+    "tones (main material)": {
+     "pass": 0.98,
+     "n": 100
+    },
+    "small clusters": {
+     "pass": 0.97,
+     "n": 100
+    },
+    "line density": {
+     "pass": 0.97,
+     "n": 100
+    },
+    "value separation": {
+     "pass": 0.962,
+     "n": 79
+    }
+   },
+   "all_pass_share": 0.73
+  },
+  "clothing_piece": {
+   "n": 100,
+   "rates": {
+    "size": {
+     "pass": 0.96,
+     "n": 100
+    },
+    "palette": {
+     "pass": 0.97,
+     "n": 100
+    },
+    "outline value": {
+     "pass": 0.93,
+     "n": 100
+    },
+    "outline colour": {
+     "pass": 0.99,
+     "n": 100
+    },
+    "outline gaps": {
+     "pass": 0.94,
+     "n": 100
+    },
+    "tones (main material)": {
+     "pass": 1.0,
+     "n": 100
+    },
+    "small clusters": {
+     "pass": 0.96,
+     "n": 100
+    },
+    "line density": {
+     "pass": 0.96,
+     "n": 100
+    },
+    "value separation": {
+     "pass": 0.976,
+     "n": 41
+    }
+   },
+   "all_pass_share": 0.78
+  },
+  "item_icon": {
+   "n": 100,
+   "rates": {
+    "size": {
+     "pass": 0.93,
+     "n": 100
+    },
+    "palette": {
+     "pass": 0.96,
+     "n": 100
+    },
+    "outline value": {
+     "pass": 0.97,
+     "n": 100
+    },
+    "outline colour": {
+     "pass": 0.99,
+     "n": 100
+    },
+    "outline gaps": {
+     "pass": 0.97,
+     "n": 100
+    },
+    "tones (main material)": {
+     "pass": 0.95,
+     "n": 100
+    },
+    "small clusters": {
+     "pass": 0.94,
+     "n": 100
+    },
+    "line density": {
+     "pass": 0.99,
+     "n": 100
+    },
+    "value separation": {
+     "pass": 0.986,
+     "n": 73
+    }
+   },
+   "all_pass_share": 0.78
+  },
+  "crop_stage": {
+   "n": 100,
+   "rates": {
+    "size": {
+     "pass": 0.97,
+     "n": 100
+    },
+    "palette": {
+     "pass": 0.98,
+     "n": 100
+    },
+    "outline value": {
+     "pass": 0.92,
+     "n": 100
+    },
+    "outline colour": {
+     "pass": 0.98,
+     "n": 100
+    },
+    "outline gaps": {
+     "pass": 0.95,
+     "n": 100
+    },
+    "tones (main material)": {
+     "pass": 1.0,
+     "n": 100
+    },
+    "small clusters": {
+     "pass": 0.97,
+     "n": 100
+    },
+    "line density": {
+     "pass": 0.99,
+     "n": 100
+    },
+    "value separation": {
+     "pass": 0.943,
+     "n": 53
+    }
+   },
+   "all_pass_share": 0.82
+  },
+  "tree": {
+   "n": 41,
+   "rates": {
+    "size": {
+     "pass": 0.951,
+     "n": 41
+    },
+    "palette": {
+     "pass": 0.951,
+     "n": 41
+    },
+    "outline value": {
+     "pass": 1.0,
+     "n": 41
+    },
+    "outline colour": {
+     "pass": 1.0,
+     "n": 41
+    },
+    "outline gaps": {
+     "pass": 0.951,
+     "n": 41
+    },
+    "tones (main material)": {
+     "pass": 1.0,
+     "n": 41
+    },
+    "small clusters": {
+     "pass": 0.951,
+     "n": 41
+    },
+    "line density": {
+     "pass": 0.951,
+     "n": 41
+    },
+    "value separation": {
+     "pass": 0.955,
+     "n": 22
+    }
+   },
+   "all_pass_share": 0.732
+  },
+  "rock_ore": {
+   "n": 49,
+   "rates": {
+    "size": {
+     "pass": 0.939,
+     "n": 49
+    },
+    "palette": {
+     "pass": 0.959,
+     "n": 49
+    },
+    "outline value": {
+     "pass": 0.939,
+     "n": 49
+    },
+    "outline colour": {
+     "pass": 0.959,
+     "n": 49
+    },
+    "outline gaps": {
+     "pass": 0.959,
+     "n": 49
+    },
+    "tones (main material)": {
+     "pass": 1.0,
+     "n": 49
+    },
+    "small clusters": {
+     "pass": 0.959,
+     "n": 49
+    },
+    "line density": {
+     "pass": 0.959,
+     "n": 49
+    },
+    "value separation": {
+     "pass": 0.943,
+     "n": 35
+    }
+   },
+   "all_pass_share": 0.735
+  },
+  "furniture": {
+   "n": 100,
+   "rates": {
+    "size": {
+     "pass": 0.92,
+     "n": 100
+    },
+    "palette": {
+     "pass": 0.9,
+     "n": 100
+    },
+    "outline value": {
+     "pass": 0.94,
+     "n": 100
+    },
+    "outline colour": {
+     "pass": 0.99,
+     "n": 100
+    },
+    "outline gaps": {
+     "pass": 0.96,
+     "n": 100
+    },
+    "tones (main material)": {
+     "pass": 0.99,
+     "n": 100
+    },
+    "small clusters": {
+     "pass": 0.96,
+     "n": 100
+    },
+    "line density": {
+     "pass": 0.98,
+     "n": 100
+    },
+    "value separation": {
+     "pass": 0.951,
+     "n": 61
+    }
+   },
+   "all_pass_share": 0.73
+  },
+  "house": {
+   "n": 100,
+   "rates": {
+    "size": {
+     "pass": 0.94,
+     "n": 100
+    },
+    "palette": {
+     "pass": 0.91,
+     "n": 100
+    },
+    "outline value": {
+     "pass": 0.95,
+     "n": 100
+    },
+    "outline colour": {
+     "pass": 0.96,
+     "n": 100
+    },
+    "outline gaps": {
+     "pass": 0.97,
+     "n": 100
+    },
+    "tones (main material)": {
+     "pass": 0.94,
+     "n": 100
+    },
+    "small clusters": {
+     "pass": 0.96,
+     "n": 100
+    },
+    "line density": {
+     "pass": 0.95,
+     "n": 100
+    },
+    "value separation": {
+     "pass": 0.938,
+     "n": 16
+    }
+   },
+   "all_pass_share": 0.71
+  },
+  "floor_wall": {
+   "n": 100,
+   "rates": {
+    "palette": {
+     "pass": 0.92,
+     "n": 100
+    },
+    "tones (main material)": {
+     "pass": 1.0,
+     "n": 100
+    },
+    "small clusters": {
+     "pass": 0.94,
+     "n": 100
+    },
+    "line density": {
+     "pass": 0.98,
+     "n": 100
+    },
+    "value separation": {
+     "pass": 0.943,
+     "n": 53
+    }
+   },
+   "all_pass_share": 0.84
+  },
+  "creature": {
+   "n": 100,
+   "rates": {
+    "size": {
+     "pass": 0.96,
+     "n": 100
+    },
+    "palette": {
+     "pass": 0.99,
+     "n": 100
+    },
+    "outline value": {
+     "pass": 0.97,
+     "n": 100
+    },
+    "outline colour": {
+     "pass": 1.0,
+     "n": 100
+    },
+    "outline gaps": {
+     "pass": 0.99,
+     "n": 100
+    },
+    "tones (main material)": {
+     "pass": 0.96,
+     "n": 100
+    },
+    "small clusters": {
+     "pass": 0.98,
+     "n": 100
+    },
+    "line density": {
+     "pass": 0.98,
+     "n": 100
+    },
+    "value separation": {
+     "pass": 0.918,
+     "n": 61
+    }
+   },
+   "all_pass_share": 0.82
+  },
+  "ui_icon": {
+   "n": 100,
+   "rates": {
+    "size": {
+     "pass": 0.95,
+     "n": 100
+    },
+    "palette": {
+     "pass": 0.96,
+     "n": 100
+    },
+    "outline value": {
+     "pass": 1.0,
+     "n": 16
+    },
+    "outline colour": {
+     "pass": 1.0,
+     "n": 16
+    },
+    "outline gaps": {
+     "pass": 1.0,
+     "n": 16
+    },
+    "tones (main material)": {
+     "pass": 0.97,
+     "n": 100
+    },
+    "small clusters": {
+     "pass": 0.98,
+     "n": 100
+    },
+    "line density": {
+     "pass": 0.96,
+     "n": 100
+    },
+    "value separation": {
+     "pass": 0.943,
+     "n": 88
+    }
+   },
+   "all_pass_share": 0.8
+  }
+ }
+}
