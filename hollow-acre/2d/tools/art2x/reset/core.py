@@ -56,7 +56,9 @@ def garment(deep, shadow, base, light):
 
 
 T = lambda f, n, i: ramp(f, n)[i]
-TOP_F = garment(T('cloth', 'teal', 1), T('cloth', 'teal', 4), mix(T('cloth', 'teal', 4), T('cloth', 'teal', 5), 0.45),
+# round 5: her blouse's deep step a stated mix of teal deep and teal shadow (alone, the deep fell into its own hue family
+# and measured as a touching material of the same value)
+TOP_F = garment(mix(T('cloth', 'teal', 1), T('cloth', 'teal', 2), 0.5), T('cloth', 'teal', 4), mix(T('cloth', 'teal', 4), T('cloth', 'teal', 5), 0.45),
                 mix(T('cloth', 'teal', 4), T('cloth', 'teal', 5), 0.75))          # teal lifted: base value .59
 BOT_F = garment(T('cloth', 'brown', 1), T('cloth', 'brown', 2), T('cloth', 'brown', 3), T('cloth', 'brown', 4))   # .33
 BOOT_F = garment(T('cloth', 'black', 1), T('cloth', 'black', 1), T('cloth', 'black', 2), T('cloth', 'black', 3))  # .22
@@ -65,7 +67,8 @@ BOT_M = garment(T('cloth', 'navy', 1), T('cloth', 'navy', 1), T('cloth', 'navy',
 BOOT_M = garment(T('wood', 'dark', 1), T('wood', 'dark', 2), T('wood', 'dark', 3), T('wood', 'dark', 4))          # .28
 
 
-def body_palette(skin, hair, top, bottom, boots, iris, tuck, shine, lip_t=0.42, brow=None, accent=('cloth', 'mustard')):
+def body_palette(skin, hair, top, bottom, boots, iris, tuck, shine, lip_t=0.42, brow=None, accent=('cloth', 'mustard'),
+                 layer3=('cloth', 'tan')):
     """one character's palette: letter -> colour. Letters are shared by both bodies so a part drawn once (legs, arms)
     renders in each body's own ramps, as the game's recolourable slots do."""
     S = skin if isinstance(skin, list) else ramp(*skin)
@@ -91,6 +94,9 @@ def body_palette(skin, hair, top, bottom, boots, iris, tuck, shine, lip_t=0.42, 
         'k': ramp('wood', 'dark')[2], 'K': ramp('metal', 'gold')[3], 'J': ramp('metal', 'gold')[2],
         # round 3: one layered accent per costume (shadow, base, light)
         'x': ramp(*accent)[2], 'y': ramp(*accent)[3], 'v': ramp(*accent)[4],
+        # round 5: a third garment layer (critic: Sun Haven's costumes are layered): her apron, his vest (deep, shadow, base,
+        # light), two value steps off the top and the trousers it touches
+        'l': ramp(*layer3)[1], 'm': ramp(*layer3)[2], 'n': ramp(*layer3)[3], 'q': ramp(*layer3)[4],
     }
     if brow:
         p['V'] = brow
@@ -103,11 +109,11 @@ PAL = {
                       boots=BOOT_F, iris=('cloth', 'green'),
                       tuck=ramp('cloth', 'oxblood')[1], shine=ramp('hair', 'blonde')[5]),
     'm': body_palette(skin=SKIN_TAN, hair=('hair', 'brown'), top=TOP_M, bottom=BOT_M,
-                      boots=BOOT_M, iris=('cloth', 'denim'), accent=('cloth', 'ochre'),
+                      boots=BOOT_M, iris=('cloth', 'denim'), accent=('cloth', 'moss'), layer3=('cloth', 'ochre'),
                       tuck=ramp('cloth', 'plum')[1], shine=ramp('hair', 'light_brown')[5]),
 }
 
-EDGE_OK = set('oABQGWk1')   # what may sit on the silhouette: the outline, or a lit edge in a deep step (STANDARD §4)
+EDGE_OK = set('oABQGWk1l')   # what may sit on the silhouette: the outline, or a lit edge in a deep step (STANDARD §4)
 
 
 def hexrgb(h):

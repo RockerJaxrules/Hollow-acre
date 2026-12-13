@@ -16,98 +16,114 @@ import core as C
 R = C.ramp
 PAL = {
     'o': C.OUTLINE,
-    # the planks: the kit's 'mid' plank ramp (wood.mid deep = the red-violet step, shadow, base; copper light = the warm
-    # lip; wood.mid highlight, used twice)
-    'a': R('wood', 'mid')[1], 'b': R('wood', 'mid')[2], 'c': R('wood', 'mid')[3], 'd': R('metal', 'copper')[4],
-    'e': R('wood', 'mid')[5],
-    # the frame, a step darker: dark wood deep, shadow, base, and its lit caps
-    'f': R('wood', 'dark')[2], 'g': R('wood', 'dark')[3], 'h': R('wood', 'dark')[4], 'q': R('wood', 'dark')[1],
-    # iron: deep edge, shadow, base, one glint
+    # round 5 (critic: saturated wood, a lit bevel on every board, near-black holes): the planks from the saturated
+    # copper and rust steps (Sun Haven's crate wood is a red-orange about #995d3a): wood.mid deep (the underside),
+    # rust shadow (each board's shadow row and grain strokes), copper base (the board body), copper light (each board's
+    # lit top bevel and the lid's body), a stated mix of copper light and ochre highlight (the lid's lit edges), and
+    # wood.mid highlight (the lit inner rim's corner, the broken faces, the splinter). Recesses are the outline itself.
+    'a': R('wood', 'mid')[1], 'b': R('metal', 'rust')[2], 'c': R('metal', 'copper')[3], 'd': R('metal', 'copper')[4],
+    'e': C.mix(R('metal', 'copper')[4], R('cloth', 'ochre')[5], 0.35), 'E': R('wood', 'mid')[5],
+    # the posts, a step darker (rust light, base, shadow) and their shaded edge (wood.dark deep)
+    'h': R('metal', 'rust')[4], 'g': R('metal', 'rust')[3], 'f': R('metal', 'rust')[2], 'q': R('wood', 'dark')[1],
+    # iron, two value steps over the wood: deep edge, shadow, base, light (the body), one glint per piece
     'i': R('metal', 'iron')[1], 'j': R('metal', 'iron')[2], 'k': R('metal', 'iron')[3], 'm': R('metal', 'iron')[4], 'l': R('metal', 'iron')[5],
     # the ground shadow (a separate layer, 60 %)
     's': '#322125',
 }
 
-# round 4 (critic, 6 against 8: the box disagreed with itself, the iron vanished in grey, a plain rectangle): the lid
-# spans the full width with a lit front lip and a chipped back corner; both posts start under it, the left one lit (the
-# light is top-left), the right one in shade; all four irons on the front corners, lifted two value steps over the wood
-# (iron light as the body); a deep recess (underside and seam) between the unequal planks.
-BODY = (2, 0, """
+# round 5, redrawn from scratch (critic, 6.5 against 8): every plank and post has a 1 px lit top edge over a near-black
+# recess; the grain is short strokes that stop at the knot and at the posts; the inner rim is lit top and left (the
+# outline stays near-black); four irons of four shapes (an L-strap, a triangular gusset, a band round the post's foot,
+# a vertical strap with two rivets) plus a hasp hanging from the lid; the back right corner of the lid chipped.
+# Columns: 0 and 33 the outline; 1-4 the lit post; 5-28 the planks; 29-32 the shaded post. Rows: 1-9 the lid (two
+# boards on the top plane, then the lit lip and the lid's front face), 10-11 its underside and the gap, 12-28 the front.
+BODY = (2, 1, """
 .ooooooooooooooooooooooooooooo....
-.oeeeeeeeeeeeeeeeeeeeeddddddddo...
-.oeedddddddcccddddddddddddddccco..
-.occcccbcccccccccccccccccccccbbbo.
-.oeeeeeeeeeeedddddddddddddddcccco.
-.oddddddcddddddddddddddddddccccco.
-.occccccccccbccccccccccccccbbbbbo.
-.oeeeeeeeedddddddddddddddddccccco.
-.oeeeeeeeeeeeeeeeeeeeeeeeeedddddo.
-.occcccccccccccccccccccccccbbbbbo.
-.oooooooooooooooooooooooooooooooo.
-.occbaaaaaaaaaaaaaaaaaaaaaaaabaao.
-.oddcbdddddddddddddddcccccbbbbaao.
-.oddcbcccccccccccccccccccccbbbaao.
-.oddcbcccbbbbbbbbbaoacccccbbbbaao.
-.oddcbccccccccccccdddcccccbbbbaao.
-.oddcbaaaaaaaaaaaaaaaaaaaaaabbaao.
-.oddcoooooooooooooooooooooooobaao.
-.oddcbdddddddddddddddddccccbbbaao.
-.oddcbaaaaaaaaaaaaaaaaaaaaaabbaao.
-.oddcoooooooooooooooooooooooobaao.
-.oddcbddddddcccccccccccccccbbbaao.
-.oddcbcccccccccccccccccccccbbbaao.
-.oddcbccccccccbbbbbcccccccbbbbaao.
-.oddcbcccccccccccccbbbbbcccbbbaao.
-.oddcbaaaaaaaaaaaaaaaaaaaaaabbaao.
-.oddcoooooooooooooooooooooooobaao.
-.oddcbdddddddddddddddddddccbbbaao.
-.oddcbcccccccccccccccccccbbbbbaao.
-.occbabbbbbbbbbbbbbbbbbbbbbbaaaao.
-.oooooooooooooooooooooooooooooooo.
+oEeeeeeeeeeeedeeeeeeeeeeddeeeEo...
+oeddeeeddddcccdddddddddeedddddEo..
+oedddcccddddddddddddddcccdddddbEo.
+oeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaao
+oEeeeeeeedddeeeeeeeeeeeddeeeeeeedo
+oeddddcccdddeeeddddddddddcccddddco
+oedddddddddddcccddddddddddddddddco
+oEeeeeeeeeeeeeeeeeeeeeeddeeeeeeedo
+odccccbbbccccccccccccccccccccbbbbo
+oaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaao
+oooooooooooooooooooooooooooooooooo
+ohhhgaeeeedddddddddcdddddddddgggfo
+ohggfacccccbbbbcccccccccdddccgffqo
+ohggfacccccccccccdddcccbbbcccgffqo
+ohgffabbbbbbbbbbbbbbbbbbbbbbagffqo
+ohggfoooooooooooooooooooooooogffqo
+ohggfaeeeedddddcdddddddddddccgffqo
+ohggfaccccccbbbbcccccccccdcccgffqo
+ohggfacccbbcbaabcccccccccccccgffqo
+ohggfaccccccdbbdcccbbbbccccccgffqo
+ohgffabbbbbbbbbbbbbbbbbbbbbbagffqo
+ohggfoooooooooooooooooooooooogffqo
+ohggfaeeeeddddddddddddcdddddcgffqo
+ohggfacccbbbbbcccccccccccdddcgffqo
+ohggfaccccccccccdddcccccbbbbcgffqo
+ohgffaccbbbccccccccccccccccbcgffqo
+ohgffabbbbbbbbbbbbbbbbbbbbbbagffqo
+offfqaaaaaaaaaaaaaaaaaaaaaaaaffqqo
+oooooooooooooooooooooooooooooooooo
 """)
-# front top-left: an L-strap along the top of the front and down the lit post, the one glint
-BRACKET_TL = (3, 11, """
+# front top-left: an L-strap along the first plank's bevel and down the lit post, one glint
+BRACKET_TL = (3, 13, """
 immmlmmi
 ikkkkkki
 imki....
 imji....
 iiii....
 """)
-# front top-right: a plate over the shaded post's top, one rivet
-BRACKET_TR = (29, 11, """
-immmmi
-imkiji
-ikjjji
-.iiiii
+# front top-right: a triangular gusset over the shaded post's top, one rivet
+BRACKET_TR = (28, 13, """
+immmmmi
+.imlmki
+..imkki
+...imki
+....iii
 """)
-# front bottom-left: a band round the lit post's foot, its rivet high
+# front bottom-left: a band round the lit post's foot, its rivet in the middle
 BRACKET_BL = (3, 25, """
 iiiii
-imiki
-immki
-imkji
+imlmi
 ikkji
 iiiii
 """)
-# front bottom-right: an L-strap up the shaded post and along the foot, its rivet low
-BRACKET_BR = (28, 24, """
-...immi
-...imki
-...imji
-...iiki
-iiiimki
-immmmki
-iiiiiii
+# front bottom-right: a vertical strap down the shaded post, two rivets
+BRACKET_BR = (31, 20, """
+iiii
+imli
+imki
+imki
+imki
+imki
+imli
+imki
+ikji
+iiii
 """)
-# the focal flaw on the third plank: broken in, dark inside, the lower lip lit, a pale splinter at the top edge
-HOLE = (19, 21, """
-...ooooe.
-..ooaabo.
-.ooabbo..
-..dddo...
+# the hasp hanging from the lid's front face over the first plank
+HASP = (17, 9, """
+iiiii
+imlki
+imkji
+.iki.
+.iji.
+.iii.
+""")
+# the focal flaw on the second plank: a diagonal break, deep on its top and left inner edges, the lower lip lit, a pale
+# splinter attached to the top edge
+HOLE = (21, 19, """
+...ooooE
+..ooaab.
+.ooabb..
+..ddd...
 """)
 # the contact shadow: a ground layer behind the crate, pushed down and right
-SHADOW = (5, 28, """
+SHADOW = (5, 27, """
 ....ssssssssssssssssssssssssssssss..
 ..ssssssssssssssssssssssssssssssssss
 ..ssssssssssssssssssssssssssssssssss
@@ -119,7 +135,7 @@ EDGE_OK = set('oabfghiq')
 
 
 def compose(shadow=True):
-    layers = [BODY, BRACKET_TL, BRACKET_TR, BRACKET_BL, BRACKET_BR, HOLE]
+    layers = [BODY, BRACKET_TL, BRACKET_TR, BRACKET_BL, BRACKET_BR, HASP, HOLE]
     ch = C.compose([(C.part(r), x, y) for x, y, r in layers], W, H)
     a = C.render(ch, PAL)
     if not shadow:

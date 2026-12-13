@@ -197,7 +197,7 @@ LEGS_S = [
 ..oNMMMoMHHHo..
 ..oNMMMoMHHGo..
 ..oNMMHoMHHGo..
-..oNNMHoMHGGo..
+..oNMMHoMHGGo..
 ..oNMMHoXYXWo..
 ..oNMMHoXYXWo..
 ..oMMHHoYXXWo..
@@ -214,7 +214,7 @@ LEGS_S = [
 .oNMMMMoHHHHGo.
 ..oNMMMoMHHHo..
 ..oNMMMoMHHGo..
-..oNNMHoMHHGo..
+..oNMMHoMHHGo..
 ..oNMMHoMHGGo..
 ..oNMMHoGHGGo..
 ..oMMMHoXYXWo..
@@ -230,9 +230,9 @@ LEGS_S = [
 .oNMMMMHHHHHGo.
 .oNMMMMoHHHHGo.
 ..oNMMMoMHHHo..
-..oNMMMoMMHGo..
-..oNMMHoMNHGo..
-..oNNMHoMHHGo..
+..oNMMMoMHHGo..
+..oNMMHoMHHGo..
+..oNMMHoMHHGo..
 ..oNMMHoGHGGo..
 ..oMMMHoXYXWo..
 ..oMMHHoXYXWo..
@@ -249,7 +249,7 @@ LEGS_S = [
 ..oNMMMoMHHHo..
 ..oNMMMoMHHGo..
 ..oNMMHoMHHGo..
-..oNNMHoMHHGo..
+..oNMMHoMHHGo..
 ..oNMMHoMHGGo..
 ..oMMMHoMHHGo..
 ..oMMHHoXYXWo..
@@ -299,8 +299,8 @@ LEGS_S = [
 .oNMMMMHHHHHGo.
 .oNMMMMoHHHHGo.
 ..oNMMMoMHHHo..
-..oNMNMoMHHGo..
-..oNNNHoMHHGo..
+..oNMMMoMHHGo..
+..oNMMHoMHHGo..
 ..oNMHHoMHGGo..
 ..oMMHHoMHHGo..
 ..oZYXXoMHGGo..
@@ -318,7 +318,7 @@ LEGS_S = [
 ..oNMMMoMHHHo..
 ..oNMMMoMHHGo..
 ..oNMMHoMHHGo..
-..oNNMHoMHGGo..
+..oNMMHoMHGGo..
 ..oNMMHoMHHGo..
 ..oMMMHoMHGGo..
 ..oZYYXoMHGGo..
@@ -330,6 +330,8 @@ LEGS_S = [
 """,
 ]
 
+# round 5 (critic: light flecks on his jeans read as speckle): the lit edge runs unbroken down each leg; no knee-cap
+# or thigh flecks in the light step
 # body bob per walk frame (contact 0, down +1, passing 0, up -1) and the arm poses (opposite the legs)
 BOB = [0, 1, 0, -1, 0, 1, 0, -1]
 ARMS_S = [('back2', 'fwd2'), ('back1', 'fwd1'), ('mid', 'mid'), ('fwd1', 'back1'),
@@ -581,7 +583,7 @@ LEGS_N_IDLE = """
 ..oNMMMoMHHGo..
 ..oNMMHoMHHGo..
 ..oNMMHoMHHGo..
-..oNHMHoMGHGo..
+..oNMMHoMHHGo..
 ..oMMMHoMHHGo..
 ..oMMHHoMHGGo..
 ..oZYYXoXYXWo..
@@ -628,3 +630,90 @@ LEGS_W_IDLE = """
 # round 2: the upper body (shoulders, arms, head) sways 1 px over the planted leg on the down and passing frames, against
 # the hips, which stay with the legs (L' planted on frames 2-3: toward screen-left; R' on 6-7: toward screen-right)
 SWAY_S = [0, -1, -1, 0, 0, 1, 1, 0]
+
+# ---- round 5, the relaxed idle (critic: the figures stand to attention with straight arms; Sun Haven's are 36-40 px wide).
+# Four arm poses, each its own drawing (nothing mirrored by code): a hand on the hip with the elbow well out (the elbow
+# 4 px past the shoulder, a sliver of background between the forearm and the waist), and an easy hang (the rolled
+# sleeve and forearm 1 px out, the hand 2 px clear of the hip). Lit side (screen-left) in the top's light steps, the
+# shaded side in its shadow steps. Each part's grid is placed by the body's IDLE_ARMS (x0 = its own column 0).
+ARM_SL_AKIMBO = """
+.....oooo.
+....oUUTQ.
+....oUTTQ.
+...oUTTQ..
+...oUTRQ..
+..oUTRQ...
+.oUUUQo...
+.oQRRo....
+.o332oo...
+..o3322oo.
+...oo3322o
+.....oo21o
+.......oo.
+"""
+ARM_SR_AKIMBO = """
+.oooo.....
+.QRRRo....
+.QRRRo....
+..QRRRo...
+..QQRRo...
+...QQRRo..
+...oQTTTo.
+....oQQQo.
+...oo122o.
+.oo1122o..
+o1122oo...
+o11oo.....
+.oo.......
+"""
+ARM_SL_EASY = """
+..oooo
+..oUTQ
+..oUTQ
+..oTTQ
+..oTRQ
+..oRTo
+.oUUo.
+.oQRo.
+.o32o.
+.o32o.
+o32o..
+o32o..
+o21o..
+.oo...
+"""
+ARM_SR_EASY = """
+oooo..
+QRRo..
+QRQo..
+QRQo..
+QRQo..
+oQRo..
+.oTTo.
+.oQQo.
+.o21o.
+.o21o.
+..o21o
+..o21o
+..o11o
+...oo.
+"""
+# weight on the screen-left leg (straight, the foot planted wide); the other leg easy: the thigh angled in, the knee
+# against the planted knee, a sliver of background between the shins, the boot turned out with its heel lifted a row.
+# The lit edge runs unbroken down the planted leg (no flecks).
+LEGS_S_EASY = """
+.oNMMMMHHHHHGo.
+.oNMMMMoHHHHGo.
+.oNMMMoMHHHGo..
+.oNMMMoMHHGo...
+.oNMMHoMHHGo...
+.oNMMHoMHHGo...
+.oNMMHooMHHGo..
+.oMMMHo.oMHHGo.
+.oMMHHo.oMHGGo.
+.oZYYXo.oXYXWo.
+.oZYYXo.oXYXXWo
+oYZYYXo.oXYXXWo
+oZZYYXo..ooooo.
+oooooooo.......
+"""

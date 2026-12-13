@@ -30,9 +30,20 @@ def layer(rows, x0, y0):
 
 def idle_S(b):
     m = BODIES[b]
-    xl, xr = m.ARM_X['S']
-    return [layer(G.LEGS_S_IDLE, 17, 48), P(m.TORSO_S),
-            layer(G.ARM_SL['mid'], xl, 37), layer(G.ARM_SR['mid'], xr, 37), P(m.HEAD_S)]
+    arms = [layer(getattr(G, n), x, y) for n, x, y in m.IDLE_ARMS_S]      # round 5: the relaxed pose
+    return [layer(G.LEGS_S_EASY, 17, 48), P(m.TORSO_S)] + extra(m, 'S') + arms + [P(m.HEAD_S)]
+
+
+def extra(m, facing, dx=0, dy=0):
+    """the body's third layer for this facing where it has one (her apron), moved with the hips"""
+    g = getattr(m, 'APRON_' + facing, None)
+    return [layer(g[2], g[0] + dx, g[1] + dy)] if g else []
+
+
+def rows_at(rows, a, b, x0, y0):
+    """rows a..b-1 of a hand-typed part, pasted at the part's own place plus an offset (the hand-typed pixels unchanged)"""
+    r = rows if isinstance(rows, list) else C.part(rows)
+    return r[a:b], x0, y0 + a
 
 
 def walk_S(b, k):
@@ -43,15 +54,21 @@ def walk_S(b, k):
     sx = G.SWAY_S[k]
     tx, ty, tr = m.TORSO_S
     hx, hy, hrows = head_walk(m, 'S', k)
-    return [layer(G.LEGS_S[k], 17, 48), layer(tr, tx + sx, ty + dy),
-            layer(G.ARM_SL[al], xl + G.ARM_SL_DX.get(al, 0) + sx, 37 + dy), layer(G.ARM_SR[ar], xr + G.ARM_SR_DX.get(ar, 0) + sx, 37 + dy),
-            layer(hrows, hx + sx, hy + dy)]
+    # round 5 (critic: the shoulders and hips do not sway against each other): the shoulders, arms and head sway sx toward
+    # the planted leg while the hips (the belt and hip rows, the apron, the thighs) sway the other way; the waist between
+    # them stays, so each seam steps one px (a lean, never a two-px break)
+    legs = C.part(G.LEGS_S[k])
+    return [rows_at(legs, 0, 5, 17 - sx, 48), rows_at(legs, 5, len(legs), 17, 48),
+            rows_at(tr, 0, 6, tx + sx, ty + dy), rows_at(tr, 6, 10, tx, ty + dy), rows_at(tr, 10, 12, tx - sx, ty + dy)] + \
+        extra(m, 'S', -sx, dy) + \
+        [layer(G.ARM_SL[al], xl + G.ARM_SL_DX.get(al, 0) + sx, 37 + dy), layer(G.ARM_SR[ar], xr + G.ARM_SR_DX.get(ar, 0) + sx, 37 + dy),
+         layer(hrows, hx + sx, hy + dy)]
 
 
 def idle_E(b):
     m = BODIES[b]
-    return [layer(G.ARM_EF['mid'], G.ARM_EF_X['mid'], 38), layer(G.LEGS_E_IDLE, 14, 48), P(m.TORSO_E),
-            layer(G.ARM_EN['mid'], G.ARM_EN_X['mid'], 38), P(m.HEAD_E)]
+    return [layer(G.ARM_EF['mid'], G.ARM_EF_X['mid'], 38), layer(G.LEGS_E_IDLE, 14, 48), P(m.TORSO_E)] + extra(m, 'E') + \
+        [layer(G.ARM_EN['mid'], G.ARM_EN_X['mid'], 38), P(m.HEAD_E)]
 
 
 def walk_E(b, k):
@@ -60,8 +77,8 @@ def walk_E(b, k):
     near, far = G.ARMS_E[k]
     tx, ty, tr = m.TORSO_E
     hx, hy, hrows = head_walk(m, 'E', k)
-    return [layer(G.ARM_EF[far], G.ARM_EF_X[far], 38 + dy), layer(G.LEGS_E[k], 14, 48), layer(tr, tx, ty + dy),
-            layer(G.ARM_EN[near], G.ARM_EN_X[near], 38 + dy), layer(hrows, hx, hy + dy)]
+    return [layer(G.ARM_EF[far], G.ARM_EF_X[far], 38 + dy), layer(G.LEGS_E[k], 14, 48), layer(tr, tx, ty + dy)] + \
+        extra(m, 'E', 0, dy) + [layer(G.ARM_EN[near], G.ARM_EN_X[near], 38 + dy), layer(hrows, hx, hy + dy)]
 
 
 def frames(b):

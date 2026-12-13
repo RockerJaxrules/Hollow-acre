@@ -6,28 +6,28 @@ placed at this body's own shoulder columns (ARM_X)."""
 ARM_X = {'S': (15, 30)}   # left arm part's x0, right arm part's x0, facing S
 
 # ---- head facing S: x0 14, y0 17 (frame centre x24 = column 10); rows y17-y36 ----------------------------------------
-HEAD_S = (12, 17, """
-......BBBBBBBoooooo......
-....BBBEEFFFFEDDDCCoo....
-...BEFFFEEEDDDDBDDCCCo...
-..BFFEEEDDDDDDDBEDCCCCo..
-.BFEEDDDDDDDDDCBEDCCBCCo.
-.BEFFEDDDDDDCCA3BDCCBCCo.
-.BEDEDDDDCCCA234ADCCBCCo.
-.BDDEDCCCA22344332CDBCCo.
-.BDDECCA4DD443DDD32CDCCo.
-.BDDDC3444343333322CDCBo.
-.BDCDCooooo333oooooCDCBo.
-.BEBDCowgiw333wgiwoCCBDo.
-.BEBDC3wijw333wijw2CCBDo.
-.BDBDC34jj33333jj32CCBDo.
-.BDBDCbb433332333bbCCBDo.
-oDCBDC3343333333322CCBDCo
-oDCBDCo33333pp3322oCCBDBo
-oDCBDCCoo3343322ooCCCBDBo
-oCDACCBBoooooooooBCCCADCo
-oCDoBBo..o22111o..oBCoDBo
-.ooo.................ooo.
+HEAD_S = (9, 17, """
+..........ooooooooooooo........
+........oBEEFFFFEDDDDCCoo......
+......oBEFFFEEEDDDDDDDCCCo.....
+.....oBEFFEEDDDDDDDDEEDCCCo....
+....oBEFEEDDDDDDDDDDDEEDDCCo...
+...oBEFFEDDDDDDCCA3BDCCBCCCo...
+...oBEDEDDDDCCCA234ADCCBCCBCo..
+..oEBDDEDCCCA22344332CDBCCBCo..
+..oEBDDECCA4DD443DDD32CDCCBCo..
+..oEBDDDC3444343333322CDCBBCo..
+.oEFBDCDCooooo333oooooCDCBBDCo.
+.oFEBEBDCowgiw333wgiwoCCBDBDCo.
+.oEDBEBDC3wijw333wijw2CCBDBDCo.
+.oDDBDBDC34jj33333jj32CCBDBCCo.
+.oDDBDBDCbb433332333bbCCBDBCCo.
+oDDCDCBDC33433p33p33322CCBDBCCo
+oDCCDCBDCo33333pp3322oCCBDBCCBo
+oCACDCBDCCoo3343322ooCCCBDBCACo
+oBACCDACCBBoooooooooBCCCADCABCo
+oCBoCDoBBo..o22111o..oBCoDBoCBo
+.oo.ooo.................ooo.oo.
 """)
 
 # ---- torso facing S, no arms: x0 18, y0 37; rows y37 (shoulder line) - y48 (hips) ------------------------------------
@@ -49,27 +49,27 @@ okkkkkKJkkkko
 # ---- head facing E (profile): x0 13, y0 17; rows y17-y36. The bob hangs behind the cheek, the fringe over the brow,
 # one eye at the front, the nose a pixel past the face line, the jaw tucked into the bob ------------------------------
 HEAD_E = (11, 17, """
-.....BBBBBBBBBooo......
-...BBEEEEFFFFDDDDoo....
-..BEEFFFEEDDDDDDDDCo...
-.BEFFEEEDDDDDDDDDDDCo..
-..BEEDDDDDDDDDDDDDDCo..
-..BEEDDDDDDDDDCCDDDCo..
-..BDEDDDDDDDDCCDDDCCo..
-..BDEDDDDDDDCCACA332o..
-..BDDDDDDDDB22233DD3o..
-..BDDDDDDDDB22234333o..
-..BDEBDDEBDB2223ooo3o..
-..BDEBDDDBDB2223wgi3o..
-..BDDBDDDBDB2223wij33o.
-..BDDBDDDBCB222b3jj32o.
-.BDDDBDDDBCB222b3333o..
-.BCCCBDDDBCB2223333po..
-oDCCCBDDDBCB22233343o..
-oDCBCBCDDBCCCB12233o...
-oCADCACCCABACBooooo....
-.oCBCBoCBBoBo1122o.....
-.ooooo.ooo.o...........
+.......BBBBBBBooo......
+.....BBEEEFFFFDDDoo....
+....BEFFFEEDDDDDDDCo...
+...BEFFEEDDDDDDDDDDCo..
+...BEEDDDDDDDDDDDDDCo..
+...BEDDCDDDDDDCCDDDCo..
+...BEDDCEDDDDCCDDDCCo..
+...BDEDCEDDDCCACA332o..
+...BDEDCDEDB22233DD3o..
+...BDDDCDEDB22234333o..
+...BEDDCDDDB2223ooo3o..
+...BEDDCDDDB2223wgi3o..
+...BDDDCDDDB2223wij33o.
+...BDDDCDDCB222b3jj32o.
+...BDDCCDDCB222b3333o..
+...BDCACDCCB2223333po..
+..oDCACDCACB22233343o..
+..oCACBCACCCCB12233o...
+..oCABCACABACBooooo....
+...oCBoCBBoBo1122o.....
+....oo.ooo.o...........
 """)
 
 # ---- torso facing E, no arms: x0 18, y0 37; rows y37-y48. The bust a soft step out at the front, the waist in ------
@@ -91,39 +91,39 @@ TORSO_E = (17, 37, """
 # ---- the hem's follow-through on the walk: the tips lag the body's bob by a frame (lifted on the frames after a rise).
 # HEM_S_UP replaces the last two head rows (y35-y36) facing S; HEM_E_UP the last three (y35-y37) facing E -------------
 HEM_S_UP = """
-oCDACCBBoooooooooBCCCADCo
-.ooooooo.o22111o.ooooooo.
-.........................
+oBACCDACCBBoooooooooBCCCADCABCo
+ooooooooooo.o22111o.oooooooooo.
+...............................
 """
 HEM_E_UP = """
-oCADCACCCCBACBooooo....
-.oooooooooooo1122o.....
+..oCABCACCACBoooooo....
+...oooooooooo1122o.....
 .......................
 """
 
 # ---- facing N (from behind): x0 14, y0 17; the bob's back in three big clumps under one crescent -----------------
-HEAD_N = (12, 17, """
-......BBBBBBBoooooo......
-....BBBEFFFDEDDDDCCoo....
-...BEEFFFDEEDDDDDCCCCo...
-..BFEFFFEEDDDDDDDCCCCCo..
-.BFFFFEEDDDDDDDDDCCCBCCo.
-.BEFFEDDDDDDDDDDCCCCBCCo.
-.BEDEDDDDDDDDDDCCCCCBCCo.
-.BDDEDDDDDDDDDCCCCCCBCCo.
-.BDDEDDDDDDDDDCCCCCCBCCo.
-.BDDDDDDDDDDDDCCCCCCBCCo.
-.BDDDDDDDDDDDCCCCCCCBCBo.
-.BDDDDDDBDDDDCCCBCCCBCBo.
-.BEBDDDDBDDDDCCCBCCCBBDo.
-.BEBDDDCBDDDCCCCBCCCBBDo.
-.BCBDDDCBDDDCCCCBCCCBBCo.
-oDCBDDCCBCDDCCCCBCCCBBCBo
-oDCBDDCCACDCCCCCACCCBBCBo
-oDCBDCCCACCCCCCCACCCCBCBo
-oCCACCCAACCCCCCCAACCCAACo
-oCACCCAooCCCCCCCooACCCCCo
-.oooooo..ooooooo..oooooo.
+HEAD_N = (9, 17, """
+..........ooooooooooooo........
+........oBEEFFFFEDDDDCCoo......
+......oBEFFFEEEDDDDDDDCCCo.....
+.....oBEFFEEDDDDDDDDEEDCCCo....
+....oBEFEEDDDDDDDDDDDEEDDCCo...
+...oBEFFEDCEEDDDDDEEDDCCDCCo...
+...oBEEDDDCDEDDDDDDEDDCCDCCCo..
+..oEDEDDDCBDEDDDCDDEDCBCDCCCo..
+..oEDDEDDCBDDEDDCDDDECBCDCCCo..
+..oDEDDDCBDDDEDDCDDDDCBCCDCCo..
+.oEDEDDDCBDDDDDDBDDDDDCCCDCCCo.
+.oDEDDDDCBDDDDDDBDDDDDDCCCDCCo.
+.oDDDDDDCBDDDDDCBDDDDDCCCCDCCo.
+.oDDDDDCBDDDDDDCBDDDDCCCCCBCCo.
+.oDDCDDCBDDDDDCCBDDDCCCCCCBCCo.
+oDDCDDCCBDDDDDCCCBDDCCCCCCBCCCo
+oDCADCCABDDCCCCCABDCCCCCCABCCCo
+oCACDCAABCCCCCAACBCCCCAACCBCACo
+oBACCAACBBCAACBBCAACBBCAACBACBo
+oCBoCCBoBCoBCCoBoCBBoCBoBCCoCBo
+.oo.ooo.oo.ooo.o.ooo.oo.ooo.oo.
 """)
 TORSO_N = (18, 37, """
 oooxyyyyxoooo
@@ -142,27 +142,27 @@ oNMMMMHHHHHGo
 
 # ---- facing W: x0 15, y0 17; the face toward the light (lit cheek, lit nose), the bob behind in shade -------------
 HEAD_W = (15, 17, """
-......BBBBBBBooooo.....
-....BBEFFFFDDDDDDDoo...
-...BEFFFFEEDDDDDCCCCo..
-..BEFFFEEDDDDDDDCCCCCo.
-..BEEDDDDDDDDDDDDCCCo..
-..BDDDCCDDDDDDDCCCCCo..
-..BCDDDCCDDDDDDCCCCCo..
-..o443ACACCDDDDDDCCCo..
-..o4DD43222BDDDDCCCCo..
-..o44433222BDDDDCCCCo..
-..o4ooo3222BDDBDCCBCo..
-..o4giw3222BDDBDCCBCo..
-.o44jiw3222BDDBCCCBCo..
-.o34jj4b222BCDBCCCBCo..
-..o4444b222BCDBCCCBCCo.
-..op4433222BCCBCCCBCCo.
-..o34333222BCCBCCCBCCo.
-...o33221BCCCABCCCBBCBo
-....oooooBCABCCCCACCACo
-.....o2211oBoBBCoBCCBo.
-...........o.ooo.oooo..
+......BBBBBBBooo.......
+....BBEFFFFDDDDDoo.....
+...BEFFFFEEDDDDCCo.....
+..BEFFFEEDDDDDDCCCo....
+..BEEDDDDDDDDDCCCCo....
+..BDDDCCDDDDDCDCCCo....
+..BCDDDCCDDDDCDDCCo....
+..o443ACACCDDDCDDCCo...
+..o4DD43222BDDCDDCCo...
+..o44433222BDDCEDCCo...
+..o4ooo3222BDDCEDCCo...
+..o4giw3222BDDCDDCCo...
+.o44jiw3222BDDCDCCCo...
+.o34jj4b222BCDCCCBCo...
+..o4444b222BCDCCACCo...
+..op4433222BCCACCACCo..
+..o34333222BCACCACBCCo.
+...o33221BCCABCCACBCo..
+....oooooBCABCACBACo...
+.....o2211oBoBCoBCBo...
+...........o.oo.ooo....
 """)
 TORSO_W = (16, 37, """
 ...ooxvyyxRooo..
@@ -179,5 +179,44 @@ TORSO_W = (16, 37, """
 ..oNMMMMMMHHHo..
 """)
 
-IDLE_N = [(17, 48, None), TORSO_N, ('ARM_SL', 15, 37), ('ARM_SR', 30, 37), HEAD_N]
-IDLE_W = [(14, 48, None), TORSO_W, ('ARM_WN', 22, 38), HEAD_W]
+# ---- round 5: her third layer, a tan canvas apron tied at the waist (critic: Sun Haven's costumes are layered and
+# wider). Facing S it flares a px past the hips with a pocket; side on it hangs as a panel at the front of the thighs with
+# the bow at the back; from behind only the string and the bow show. Placed after the legs and the torso.
+APRON_S = (17, 48, """
+.olqnnnnnnnmlo.
+.oqnnnnnnnnmlo.
+oqnnllllnnnmllo
+oqnnmnnmnnmmllo
+oqnnmmmmnnmmllo
+oqqnnnnnnnmmllo
+.ooooooooooooo.
+""")
+APRON_E = (17, 48, """
+.oo.olllllloooo.
+onmo.......onmo.
+.omo.......onmo.
+..o........onmo.
+...........onmo.
+...........onno.
+...........oooo.
+""")
+APRON_W = (15, 48, """
+..ooolllllllooo.
+.oqmo.......omno
+.oqmo.......omo.
+.oqmo........o..
+.oqmo...........
+.oqqo...........
+.oooo...........
+""")
+APRON_N = (17, 48, """
+.ollllnqnllllo.
+....onqmqno....
+.....onomo.....
+......o.o......
+""")
+
+# round 5: her right hand on her hip, her left arm easy (from behind the same pose shows mirrored)
+IDLE_ARMS_S = [('ARM_SL_AKIMBO', 10, 37), ('ARM_SR_EASY', 30, 37)]
+IDLE_N = [(17, 48, None), TORSO_N, APRON_N, ('ARM_SL_EASY', 13, 37), ('ARM_SR_AKIMBO', 29, 37), HEAD_N]
+IDLE_W = [(14, 48, None), TORSO_W, APRON_W, ('ARM_WN', 22, 38), HEAD_W]
