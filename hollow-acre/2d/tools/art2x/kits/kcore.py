@@ -219,18 +219,21 @@ def lift_lit_inner(img, pre, piece, z, parts):
     return out
 
 
-def finish(piece, z=None, hard=(), inner=True, outline=True, melt=3, lit_mix=0.5, lit_inner=(), lit_step=None):
+def finish(piece, z=None, hard=(), inner=True, outline=True, melt=3, lit_mix=0.5, lit_inner=(), lit_step=None, no_inner=()):
     """rules, in order: inner lines where parts overlap (z: part -> depth, bigger in front; lit_inner: raised parts whose
     light-facing inner edge keeps its lit colour, see lift_lit_inner), the outline (lightened to the material's deep step on
     edges open to the top-left light; lit_step: lighten them to that step instead, e.g. SHADOW when the ramp's deep is a
     strong hue shift that would ring the top of the piece in violet; or a dict material -> step or rgb), and clusters under `melt` px melted into a neighbour of the same material (glints
-    protected). Returns RGBA."""
+    protected; no_inner: parts drawn without an inner contour of their own, e.g. near-black hardware). Returns RGBA."""
     img = piece.rgba()
     if inner:
         pre = img.copy()
         img = R.inner_lines(img, piece.mat, piece.ramps, parts=piece.part, z=z, hard=hard)
         if lit_inner:
             img = lift_lit_inner(img, pre, piece, z, lit_inner)
+        if no_inner:                                   # parts that need no contour of their own (dark hardware)
+            m = np.isin(piece.part, list(no_inner))
+            img[m] = pre[m]
     if outline:
         rr = piece.ramps
         if lit_step is not None:

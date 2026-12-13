@@ -3,10 +3,11 @@
 mid and dark wood, at our 2x world density, from the master palette (ramps.json) and the shared rules.
 
     plank_ramp(tone)                                        the kit's plank ramp for 'light', 'mid' or 'dark' wood
-    planks(pc, mask, mat, axis='h', sizes=(10, 7, 9), ...)  boards as lit volumes: a warm lip, the base, a shaded underside,
-                                                            a plum dark at the seam, the seam in the outline colour
+    planks(pc, mask, mat, axis='h', sizes=(10, 7, 9), ...)  boards as lit volumes at a 2 px weight: a warm lip, the base, a
+                                                            red-violet underside, the seam in the outline colour
     grain(pc, board, mat, seed, ...)                        streaks along the board: one or two long ones, never scratches
     knot(pc, y, x, mat)                                     a knot: a 4x3 dark oval with a lit lower lip
+    split(pc, board, mat, x_open, x_end, y)                 a split board (the one focal flaw): a jagged open crack
     end_grain(pc, mask, mat, ...)                           a sawn end: light face, growth-ring arcs, a shaded lower edge
     nail(pc, y, x, mat_iron)                                a 2x2 nail head with a glint and its cast shadow
     swatch(tone)                                            the kit's preview board
@@ -16,8 +17,10 @@ Sun Haven's wood, measured (not copied): every board is a chunky lit volume, a w
 the base, hue near 65), the base, a dark underside at the seam, in 2-3 px clusters with few marks; the seams are drawn in the
 outline colour; a frame or brace a step darker than the boards it holds; a lid a full step lighter than the front.
 The critic on round 1 (5.5): planks drawn as flat fields scratched with 1 px lines read as ruled by code, and shading that
-only gets darker (chestnut seams, no plum) reads dull. Hence plank_ramp(): the master wood steps with a plum dark from the
-master plum cloth ramp under them and a warm lip from the master copper / ochre ramps over them.
+only gets darker (chestnut seams, no plum) reads dull; round 2 (6.0): a separate plum ran as violet stripes, and 1 px lips
+and undersides are hairlines beside Sun Haven. Hence plank_ramp(): one six-step ramp per tone, the master wood steps with a
+red-violet dark (master oxblood / autumn-leaf darks) under them and a warm lip (master copper / ochre) over them, and
+planks() at a 2 px weight.
 
     python3 -I wood.py --out wood_kit.png     the swatch sheet (light, mid, dark; at 1x and 4x)
 """
@@ -29,16 +32,19 @@ import kcore as K  # noqa: E402
 
 TONES = ('light', 'mid', 'dark')
 # the kit's plank ramps, every colour a master-ramp step: (family, name, step) for deep, shadow, base, light, highlight
+# round 2 (6.0): a separate plum (hue 320 against the wood's 58) ran as violet stripes; the wood's OWN darkest step leans
+# red-violet instead: oxblood / autumn-leaf darks, hue 10-29, one six-step ramp per tone
 PLANK = {
-    'light': (('cloth', 'plum', 2), ('wood', 'mid', 3), ('wood', 'mid', 4), ('cloth', 'ochre', 3), ('wood', 'mid', 5)),
-    'mid': (('cloth', 'plum', 2), ('wood', 'mid', 2), ('wood', 'mid', 3), ('metal', 'copper', 4), ('wood', 'mid', 5)),
-    'dark': (('cloth', 'plum', 1), ('wood', 'dark', 2), ('wood', 'dark', 3), ('wood', 'dark', 4), ('wood', 'dark', 5)),
+    'light': (('leaves', 'autumn', 1), ('wood', 'mid', 3), ('wood', 'mid', 4), ('cloth', 'ochre', 3), ('wood', 'mid', 5)),
+    'mid': (('cloth', 'oxblood', 2), ('wood', 'mid', 2), ('wood', 'mid', 3), ('metal', 'copper', 4), ('wood', 'mid', 5)),
+    'dark': (('cloth', 'oxblood', 1), ('wood', 'dark', 2), ('wood', 'dark', 3), ('wood', 'dark', 4), ('wood', 'dark', 5)),
 }
 
 
 def plank_ramp(tone):
-    """the plank ramp for a tone: the shared outline colour, then a plum dark (the shade under a board, a hue step toward
-    violet as STANDARD §3 asks), the wood's shadow and base, a warm lip and the wood's highlight"""
+    """the plank ramp for a tone, one six-step ramp: the shared outline colour, a red-violet dark (the shade under a board,
+    a hue step toward violet as STANDARD §3 asks, without leaving the wood's family), the wood's shadow and base, a warm
+    lip and the wood's highlight"""
     return [tuple(K.R.OUTLINE)] + [K.ramp(f, n)[i] for f, n, i in PLANK[tone]]
 
 
@@ -60,11 +66,13 @@ def board_masks(mask, axis, sizes):
 
 
 def planks(pc, mask, mat, axis='h', sizes=(10, 7, 9), part0=100, tone_jitter=(0,), seed=0, knots=(), streaks=(1, 2),
-           lip=None, under=True, seam=K.OUTLINE, light_streak=0.4, lit=True, gap=True, plum=True):
-    """lay boards over a region whose body step is already in pc.step (from the concept). Each board is a lit volume:
-    the lip (`lip` rows, default 2 on boards 9+ px, else 1) one step up, the body, the underside one step down, a row of
-    the plum deep (plum=False leaves it out, e.g. on a light top face) and the seam (`seam`, the outline colour) at its bottom (or right) edge; then one or two long streaks
-    (`streaks`, a light one with chance light_streak) and the knots [(board index, fraction along)]. Returns the boards."""
+           lip=None, under=None, seam=K.OUTLINE, light_streak=0.4, lit=True, gap=True):
+    """lay boards over a region whose body step is already in pc.step (from the concept). Each board is a lit volume drawn
+    at a 2 px weight (KIT RULE for our 2x density: one Sun Haven pixel is two of ours, so 1 px lips and undersides read as
+    hairlines beside Sun Haven): a `lip` (default 2 px on boards 7+ px, else 1) one step up, the body, an `under` (default
+    2 px, else 1: a row a step down over a row of the ramp's red-violet dark), and the seam (`seam`, the outline colour) at its bottom (or right) edge;
+    then one or two long streaks (`streaks`, a light one with chance light_streak) and the knots [(board index, fraction
+    along)]. tone_jitter steps whole boards darker or lighter (one darker plank in a run). Returns the boards."""
     boards = board_masks(mask, axis, sizes)
     r = K.rng(seed)
     ax = 0 if axis == 'h' else 1
@@ -77,18 +85,18 @@ def planks(pc, mask, mat, axis='h', sizes=(10, 7, 9), part0=100, tone_jitter=(0,
         ys, xs = np.nonzero(b)
         n = (ys.max() - ys.min() + 1) if axis == 'h' else (xs.max() - xs.min() + 1)
         c = (np.indices(b.shape)[ax] - (ys.min() if axis == 'h' else xs.min()))
-        nl = lip if lip is not None else (2 if n >= 9 else 1)
+        nl = lip if lip is not None else (2 if n >= 7 else 1)
+        nu = under if under is not None else (2 if n >= 7 else 1)
         if lit:
             m = b & (c < nl)
             pc.step[m] = np.clip(pc.step[m] + 1, K.BASE, K.LIGHT)
         if gap:
             pc.step[b & (c == n - 1)] = seam
-            if under and plum and n >= 5:
-                pc.step[b & (c == n - 2)] = K.DEEP
-            if under and n >= 7:
-                m = b & (c == n - (3 if plum else 2))
+            pc.step[b & (c == n - 2)] = K.DEEP
+            if nu >= 2:                                 # a shaded row over the red-violet: the underside turns, 2 px heavy,
+                m = b & (c >= n - 1 - nu) & (c < n - 2)  # while only the seam counts as a drawn line (shmeasure)
                 pc.step[m] = np.clip(pc.step[m] - 1, K.SHADOW, K.LIGHT)
-        body = b & (c >= nl) & (c < n - (3 if under and n >= 7 else 2))
+        body = b & (c >= nl) & (c < n - 1 - nu)
         k = int(r.integers(streaks[0], streaks[1] + 1))
         grain(pc, body, axis, int(r.integers(1 << 30)), count=k, light=light_streak, length=(10, 22))
     for bi, f in knots:
@@ -178,9 +186,50 @@ def knot(pc, y, x, mat, axis='h'):
             pc.step[yy, xx] = K.OUTLINE if ch == 'd' else min(K.LIGHT, base + 1)
 
 
-def end_grain(pc, mask, mat, part=None, rings=2, seed=0):
-    """a sawn board end: the face one step up from its surroundings (end grain catches the light), growth-ring arcs centred
-    below and off the board (the pith is rarely inside a board), the lower edge a step down"""
+def split(pc, board, mat, x_open, x_end, y, seed=0, open_px=3, cave=True):
+    """a split board, the run-down piece's one focal flaw: a jagged crack along the grain, open `open_px` px at x_open (an
+    end of the board) narrowing to a hairline at x_end, zig-zagging a row every 3-4 px; inside it the outline's dark (the
+    inside of the crate), its lower lip lit (the broken edge facing up into the light) with two splinter points standing
+    into the gap, its upper lip a step down; with cave=True the half under the split is pushed in a step darker"""
+    r = K.rng(seed)
+    step_x = 1 if x_end > x_open else -1
+    L = abs(x_end - x_open)
+    yc, run = float(y), int(r.integers(3, 5))
+    top_rows = {}
+    for i in range(L + 1):
+        x = x_open + i * step_x
+        if run == 0:
+            yc += r.choice((-1, 1))
+            run = int(r.integers(3, 5))
+        run -= 1
+        w = max(1, int(round(open_px * (1 - i / L))))
+        y0 = int(round(yc - (w - 1) / 2))
+        for yy in range(y0, y0 + w):
+            if board[yy, x]:
+                pc.step[yy, x] = K.OUTLINE
+        top_rows[x] = (y0, y0 + w)
+        if board[y0 - 1, x]:
+            pc.step[y0 - 1, x] = max(K.DEEP, pc.step[y0 - 1, x] - 1)
+        if board[y0 + w, x]:
+            pc.step[y0 + w, x] = K.LIGHT
+        if cave:
+            for yy in range(y0 + w + 1, pc.h):
+                if not board[yy, x] or pc.step[yy, x] <= K.DEEP:
+                    break
+                pc.step[yy, x] = max(K.SHADOW, pc.step[yy, x] - 1)
+    for f in (0.25, 0.55):                              # splinters: 2 px points rising from the lower lip into the gap
+        x = x_open + int(L * f) * step_x
+        y0, y1 = top_rows[x]
+        if y1 - y0 >= 2:
+            pc.step[y1 - 1, x] = K.LIGHT
+            pc.step[y1 - 1, x + step_x] = K.LIGHT
+            pc.step[y1 - 2, x + step_x] = K.LIGHT
+
+
+def end_grain(pc, mask, mat, part=None, rings=2, seed=0, face=K.BASE):
+    """a sawn board end: the face at `face` (round 2: a light, saturated end-grain band was the loudest thing on the crate;
+    the base keeps it calm), growth-ring arcs one step down centred below and off the board (the pith is rarely inside a
+    board), the lower edge a step down"""
     r = K.rng(seed)
     ys, xs = np.nonzero(mask)
     if not len(ys):
@@ -188,7 +237,7 @@ def end_grain(pc, mask, mat, part=None, rings=2, seed=0):
     pc.mat[mask] = mat
     if part is not None:
         pc.part[mask] = part
-    pc.step[mask] = K.LIGHT
+    pc.step[mask] = face
     cy = ys.max() + (ys.max() - ys.min() + 1) * (0.6 + 0.4 * r.random())
     cx = (xs.min() + xs.max()) / 2 + (xs.max() - xs.min()) * (r.random() - 0.5) * 0.6
     yy, xx = pc.yx()
@@ -197,9 +246,9 @@ def end_grain(pc, mask, mat, part=None, rings=2, seed=0):
     for k in range(1, rings + 1):
         rr = d[mask].min() + span * k / (rings + 1)
         arc = mask & (np.abs(d - rr) < 0.55)
-        pc.step[arc] = K.BASE
+        pc.step[arc] = face - 1
     _, dn = edges(mask, 'h')
-    pc.step[dn] = K.BASE
+    pc.step[dn] = face - 1
 
 
 def nail(pc, y, x, iron, cast=True):
@@ -218,7 +267,7 @@ def nail(pc, y, x, iron, cast=True):
 
 
 def swatch(tone, w=44, h=34, seed=3):
-    """a preview of the kit in one tone: horizontal boards (lit lip, base, plum underside, seam), a knot and nails, beside a
+    """a preview of the kit in one tone: horizontal boards (lit lip, base, red-violet underside, seam), a knot and nails, beside a
     vertical board pair with a sawn end on top"""
     pc = K.Piece(w + 18, h + 6)
     wood = pc.add(0, plank_ramp(tone))
@@ -232,7 +281,7 @@ def swatch(tone, w=44, h=34, seed=3):
             nail(pc, b, x, iron)
     side = (yy >= 6) & (yy < h + 5) & (xx >= w + 3) & (xx < w + 17)
     pc.fill(side, wood, K.BASE)
-    planks(pc, side, wood, 'v', (8, 6), part0=200, seed=seed + 1, lip=1)
+    planks(pc, side, wood, 'v', (8, 6), part0=200, seed=seed + 1, lip=1, under=1)
     end_grain(pc, (yy >= 1) & (yy < 6) & (xx >= w + 3) & (xx < w + 17), wood, part=300, seed=seed)
     return K.finish(pc, z={300: 1})
 

@@ -26,6 +26,7 @@ import wood as WD  # noqa: E402
 W, H = 62, 61
 LID, LIP, BOARD, FRAME, BRACE, IRON = 0, 1, 2, 3, 4, 5      # materials
 P_LID, P_LIP, P_BOARDS, P_STILE_L, P_STILE_R, P_RAIL_T, P_RAIL_B, P_BRACE, P_BRK = 10, 20, 100, 30, 31, 32, 33, 40, 50
+P_GAP = 60
 LID_X = (3, 59)
 LID_Y = (4, 17)
 LIP_Y = (17, 21)
@@ -38,6 +39,8 @@ BOARDS = (10, 7, 8)
 BRACE_W = 6.5
 BRK = 9                                                        # the corner brackets' arm length
 BRK_SHORT = 7                                                  # the bottom-right one, a shorter replacement
+BRK_ARMS = ((9, 9), (13, 4), (8, 11), (7, 7))                  # not mirrored (r2): an L, a strap over the corner, a tall L,
+                                                               # and a short replacement with a lost rivet
 BRACKETS = ((FR_X[0], FR_Y[0], 1, 1), (FR_X[1], FR_Y[0], -1, 1), (FR_X[0], FR_Y[1], 1, -1), (FR_X[1], FR_Y[1], -1, -1))
 
 
@@ -92,14 +95,14 @@ def concept(s=3):
     dist = (X - x0) * nx + (Y - y0) * ny
     opening = front & (X >= xl + STILE) & (X < xr - STILE) & (Y >= yt + RAIL_T) & (Y < yb - RAIL_B)
     br = opening & (np.abs(dist) < BRACE_W / 2)
-    bb = fr + shade() + np.where(dist > BRACE_W / 2 - 1.6, 0.26, 0.0) - np.where(dist < -BRACE_W / 2 + 1.6, 0.24, 0.0)
+    bb = fr + shade() - np.where(dist < -BRACE_W / 2 + 1.6, 0.24, 0.0)       # no lit edge: a brace is a step darker (r2)
     con.paint(br, BRACE, P_BRACE, bb, z=2.5)
     # iron corner brackets: L plates over the frame's four corners, bevelled
     for k, (cx, cy, sx, sy) in enumerate(BRACKETS):
-        L = BRK_SHORT if k == 3 else BRK
-        ax = (sx * (X - cx) >= 0) & (sx * (X - cx) < L) & (sy * (Y - cy) >= 0) & (sy * (Y - cy) < 4)
-        ay = (sx * (X - cx) >= 0) & (sx * (X - cx) < 4) & (sy * (Y - cy) >= 0) & (sy * (Y - cy) < L)
-        slab(front & (ax | ay), P_BRK + k, IRON, 0.28 + 0.4 * shade(), bev=1.2, z=3)   # cast iron: near-black
+        Lx, Ly = BRK_ARMS[k]
+        ax = (sx * (X - cx) >= 0) & (sx * (X - cx) < Lx) & (sy * (Y - cy) >= 0) & (sy * (Y - cy) < 4)
+        ay = (sx * (X - cx) >= 0) & (sx * (X - cx) < 4) & (sy * (Y - cy) >= 0) & (sy * (Y - cy) < Ly)
+        slab(front & (ax | ay), P_BRK + k, IRON, 0.05 + 0 * X, bev=1.2, z=3)    # cast iron: near-black, darker than the frame
     return con
 
 
@@ -129,25 +132,35 @@ def reduce_stage(con):
     for mid, rmp in ramps_for().items():
         pc.add(mid, rmp)
     K.reduce(con, pc, step_range={LID: (K.SHADOW, K.BASE), LIP: (K.SHADOW, K.LIGHT), BOARD: (K.SHADOW, K.BASE),
-                                   FRAME: (K.DEEP, K.LIGHT), BRACE: (K.DEEP, K.LIGHT), IRON: (K.DEEP, K.SHADOW)})
+                                   FRAME: (K.DEEP, K.LIGHT), BRACE: (K.DEEP, K.LIGHT), IRON: (K.DEEP, K.DEEP)})
     return pc
+
+
+def rivet(pc, y, x):
+    """a rivet on cast iron: a 2x2 dome, dim (base and shadow over the near-black plate), its lower right in the outline"""
+    for (a, c), st in zip(((y, x), (y, x + 1), (y + 1, x), (y + 1, x + 1)), (K.BASE, K.SHADOW, K.SHADOW, K.OUTLINE)):
+        pc.set(a, c, st, mat=IRON)
+
+
+def edges_lid():
+    return np.cumsum((LID_X[0],) + LID_BOARDS)
 
 
 def kit_stage(pc, seed=7):
     yy, xx = pc.yx()
     xl, xr = FR_X
     yt, yb = FR_Y
-    # front boards: lit volumes (warm lip, base, shaded underside, plum dark, outline seam), one or two long streaks, a knot
+    # front boards: lit volumes at 2 px weight (warm lip, base, red-violet underside, outline seam), long streaks, a knot
     boards = pc.part == P_BOARDS
     WD.planks(pc, boards, BOARD, 'h', BOARDS, part0=P_BOARDS, seed=seed, knots=[(0, 0.28)], streaks=(1, 2))
     pc.part[boards] = P_BOARDS                                     # one part: the boards meet in seams, not inner lines
     # the frame's cast shadow on the recessed boards: under the top rail and right of the left stile only (top-left light)
     cast = boards & (((yy >= yt + RAIL_T) & (yy < yt + RAIL_T + 1)) | ((xx >= xl + STILE) & (xx < xl + STILE + 2)))
     pc.step[cast & (pc.step >= K.SHADOW)] = np.maximum(K.DEEP, pc.step[cast & (pc.step >= K.SHADOW)] - 1)
-    # the lid: boards running front to back, each a lit left lip and a plum seam on its right, one long streak
+    # the lid: boards running front to back, each a lit left lip and a red-violet edge before its seam
     top = pc.part == P_LID
-    WD.planks(pc, top, LID, 'v', LID_BOARDS, part0=P_LID, seed=seed + 1, lip=1, under=True, plum=False, seam=K.OUTLINE,
-              streaks=(1, 1), light_streak=0.0)
+    WD.planks(pc, top, LID, 'v', LID_BOARDS, part0=P_LID, seed=seed + 1, lip=2, under=2, seam=K.OUTLINE,
+              streaks=(1, 2), light_streak=0.0, tone_jitter=(0, 0, 0, -1))     # grain, and one darker plank (r2)
     pc.part[top] = P_LID
     # the lid's lip: each board's sawn end
     lip = pc.part == P_LIP
@@ -155,7 +168,7 @@ def kit_stage(pc, seed=7):
     for i in range(len(LID_BOARDS)):
         a, b = edges[i], edges[i + 1]
         m = lip & (xx >= (a if i else a - 1)) & (xx < (b if i < len(LID_BOARDS) - 1 else b + 1))
-        WD.end_grain(pc, m, LIP, part=P_LIP + i, rings=2, seed=seed + i)
+        WD.end_grain(pc, m, LIP, part=P_LIP, rings=2, seed=seed + i)      # one part: the joins are drawn, not contoured
         pc.step[m & (xx == b - 1)] = K.OUTLINE                     # the join between two ends, as the lid seams
     # frame grain: one long streak per member, on its lit body
     r = K.rng(seed + 5)
@@ -169,19 +182,24 @@ def kit_stage(pc, seed=7):
     nails = [(mid - 3, xl + 2), (mid + 4, xr - 5), (yb - RAIL_B - 5, xl + STILE + 2), (yt + RAIL_T + 2, xr - STILE - 4)]
     for y, x in nails:
         WD.nail(pc, y, x, IRON)
+    RIV = {0: ((5, 1), (1, 5)), 1: ((4, 1), (9, 1)), 2: ((4, 1), (1, 7)), 3: ((4, 1),)}
     for k, (cx, cy, sx, sy) in enumerate(BRACKETS):
-        rv = ((5, 1), (1, 5)) if k != 3 else ((4, 1),)
-        for ox, oy in rv:
-            px = cx + sx * ox - (2 if sx < 0 else 0)
-            py = cy + sy * oy - (2 if sy < 0 else 0)
-            WD.nail(pc, py, px, IRON, cast=False)
+        for ox, oy in RIV[k]:
+            px = cx + sx * ox - (1 if sx < 0 else 0)
+            py = cy + sy * oy - (1 if sy < 0 else 0)
+            rivet(pc, py, px)
         if k == 3:                                                 # the lost rivet: an empty hole
             pc.set(cy - 6, cx - 2, K.OUTLINE)
             pc.set(cy - 6, cx - 3, K.OUTLINE)
+    # the focal flaw (r2: 'one thing to look at'; a run-down horror farm): the middle board split open from the right stile,
+    # its lower half caved in (tried first: a sprung lid plank, which read as a slot in the lid at 1x)
+    bmid = boards & (yy >= yt + RAIL_T + BOARDS[0]) & (yy < yt + RAIL_T + BOARDS[0] + BOARDS[1])
+    ys = np.nonzero(bmid.any(1))[0]
+    WD.split(pc, bmid, BOARD, xr - STILE - 1, xr - STILE - 15, int(ys.min() + 3), seed=seed + 9, open_px=4)
     return pc
 
 
-Z = {P_BOARDS: 0, P_LID: 1, P_STILE_L: 4, P_STILE_R: 4, P_RAIL_T: 4, P_RAIL_B: 4, P_BRACE: 5}
+Z = {P_BOARDS: 0, P_LID: 1, P_GAP: 2, P_STILE_L: 4, P_STILE_R: 4, P_RAIL_T: 4, P_RAIL_B: 4, P_BRACE: 5}
 for _i in range(4):
     Z[P_LIP + _i] = 3
     Z[P_BRK + _i] = 6
@@ -191,7 +209,8 @@ def polish(img, pc):
     """the separate polish pass, made with fresh eyes against Sun Haven's crates and barrels at the same game scale:
     - each cast-iron bracket catches the light in ONE 2 px glint at its top-left corner (round 1: light grey brackets were
       the brightest thing on the front);
-    - the lid's lip: its top row one step up (the sawn ends' arris), so the lid reads as a thick board, not a stripe;
+    - round 3: the lid's lip no longer gets a lit top row (r2: the yellow trim line competed with the brace);
+    - a soft contact shadow under the foot (rules.drop_shadow; r2 'no contact shadow');
     - tried and dropped: a second outline pixel on the shadow sides (kcore.heavy_foot) grounds the crate beside Sun Haven's
       2 px lines at game scale, but pushes the inner-line density over Sun Haven's band (159 against 143);
     - stray 1-2 px runs left by the kit stamps meeting the lines are melted again (the rules' melt, glints kept)."""
@@ -199,20 +218,17 @@ def polish(img, pc):
     iron = pc.ramps[IRON]
     xl, xr = FR_X
     yt, yb = FR_Y
-    for k, (cx, cy, sx, sy) in enumerate(BRACKETS):              # one top-left glint per bracket (cast iron, r1 fix 3)
-        L = BRK_SHORT if k == 3 else BRK
-        x0 = cx + 1 if sx > 0 else cx - L + 1
-        y0 = cy + 1 if sy > 0 else cy - 3
-        for dx in range(2):
-            if out[y0, x0 + dx, 3] and pc.mat[y0, x0 + dx] == IRON:
-                out[y0, x0 + dx, :3] = iron[5]
-                pc.glint[y0, x0 + dx] = True
-    mid = pc.ramps[LIP]
-    y = LIP_Y[0]
-    m = (pc.part[y] >= P_LIP) & (pc.part[y] < P_LIP + 4) & (out[y, :, 3] > 0)
-    keep = np.all(out[y, :, :3] == np.array(K.R.OUTLINE, np.uint8), axis=-1)
-    out[y, m & ~keep, :3] = mid[K.LIGHT]
-    return K.R.melt_clusters(out, 3, mat=pc.mat, protect=pc.glint)
+    for k in range(4):                                         # one top-left glint per bracket (cast iron, r1 fix 3)
+        ys, xs = np.nonzero((pc.part == P_BRK + k) & (out[..., 3] > 0) & ~K.ring(pc.part == P_BRK + k))
+        if len(ys):
+            i = np.argmin(ys * 100 + xs)
+            y0, x0 = ys[i], xs[i]
+            for dx in range(2):
+                if pc.mat[y0, x0 + dx] == IRON:
+                    out[y0, x0 + dx, :3] = iron[5]
+                    pc.glint[y0, x0 + dx] = True
+    out = K.R.melt_clusters(out, 3, mat=pc.mat, protect=pc.glint)
+    return K.R.drop_shadow(out)                                # the contact shadow (r2), soft and semi-transparent
 
 
 def build(seed=7):
@@ -222,7 +238,7 @@ def build(seed=7):
     kit_stage(pc, seed)
     mid_shadow = tuple(WD.plank_ramp('mid')[K.SHADOW])
     img = K.finish(pc, z=Z, lit_step={LID: mid_shadow, LIP: mid_shadow, BOARD: K.SHADOW, FRAME: K.SHADOW, BRACE: K.SHADOW},
-                   lit_inner={P_BRACE, P_STILE_R, P_RAIL_B} | {P_BRK + i for i in range(4)})
+                   lit_inner={P_STILE_R, P_RAIL_B, P_BRACE, P_LIP}, no_inner={P_BRK + i for i in range(4)})
     img = polish(img, pc)
     return con, reduced, img, pc
 
