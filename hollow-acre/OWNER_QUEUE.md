@@ -226,3 +226,6 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   adult (25 in the story too). Her chat portrait gets a low-cut top with cleavage, like the other adult women. It is
   drawn at her own natural proportions from her photos, keeping the earlier likeness rule (true proportions, no
   exaggeration). It stays tasteful and non-explicit: clothed, no suggestive pose.
+- Portrait timing (owner, Dec 13): asked whether the chat portraits start now or after the player is done: "now". P2 runs
+  alongside the last hair items. It starts with a sample (Caitlyn, Everett and one townsman, four faces each, with the
+  talk box at phone and desktop size). The owner sees it before the other 30 are drawn.
