@@ -3236,3 +3236,14 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [F4 stone r1] One accent colour gives a muted piece a focal point (rusty iron with its own highlight on a grey well).
 - [F4 critic calibration] Across three wood rounds four Sun Haven small-furniture pieces scored 4-5 with this critic; a
   well scored 7.5. The bar moves with the comparison: judge against like-for-like pieces, and two of them when a score is low.
+- [F4 stone r2, 6 against 8, KIT RULE] 'Bevel every block' over-applied reads as a grid and the drum stops turning: light
+  the whole face as ONE form in the concept; joints crisp only in the shade and at the edges, a step down in the light;
+  lit lips on a few stones only (stone.blocks crisp / lips). Bigger, simpler blocks read chunkier beside Sun Haven.
+- [F4 stone r2] Sun Haven pieces rest on a big near-black mass and carry ONE saturated accent; a small rust accent does not
+  read at 1x, a red painted bucket does. Rope wound on a drum is a few fat lit turns, never even hatching (a barber pole).
+- [F4 stone r3, 6.5 against 7.5] A cylinder's lit band that ends in one straight vertical seam through every course reads
+  as a corner: give each stone ONE step from the light at its own centre so the edge steps along the joints.
+- [F4 stone r3] The shade side needs two steps, not one, and the coping a 2 px shadow band under its lip, or they merge in
+  grey; Sun Haven puts near-black beside crisp 1-2 px highlights (one along the coping's lit edge).
+- [F4 stone r3, repeated from r1] Any two small light marks near each other read as EYES (glints, splinters): one glint.
+  Identical small repeated parts read as TEETH or symbols (rope turns, splinters): touch them, shade them, vary one.
