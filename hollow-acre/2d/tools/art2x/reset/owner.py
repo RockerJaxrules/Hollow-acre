@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """owner.py: the reset sample's owner sheet (gitignored: it shows Sun Haven pixels beside ours).
 
-    SH_LIB=<scratchpad>/references/sunhaven_full python3 -I owner.py <judge>/reset_owner scores.json
+    SH_LIB=<scratchpad>/references/sunhaven_full python3 -I owner.py <judge>/reset_owner scores.json [<judge>/reset_sample_rN]
 
 scores.json: {"lines": ["her: 7.0 against Sun Haven's 7.5 ...", ...]} (the critic's ruling, as relayed).
 Writes reset_owner.png (ours beside Sun Haven at 1:1, shown at 1x and 3x; the walk strips; the crate beside Sun Haven
@@ -41,7 +41,7 @@ def row(items, scale, gap=6):
     return out
 
 
-def main(out, scores_path):
+def main(out, scores_path, judged=None):
     lib = os.environ.get('SH_LIB')
     os.makedirs(out, exist_ok=True)
     sc = json.load(open(scores_path))
@@ -83,7 +83,7 @@ def main(out, scores_path):
         d.text((24, y), ln, fill=INK)
         y += 16
     sheet.save(os.path.join(out, 'reset_owner.png'))
-    jd = os.path.join(HERE, '..', 'judge', 'reset_sample_r1')
+    jd = judged or os.path.join(HERE, '..', 'judge', 'reset_sample_r1')   # the round whose walks are shown
     for b in 'fm':
         for f in 'SE':
             g = '%s_walk_%s.gif' % (b, f)
@@ -97,4 +97,4 @@ def main(out, scores_path):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)

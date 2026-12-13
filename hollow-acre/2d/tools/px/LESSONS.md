@@ -3321,3 +3321,21 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [reset r1 critic, crate 5] Five equal planks with the same grain read as banding, and with posts inset while the planks
   run past them as a chest of drawers: the lid's top is the LIGHTEST plane, each board has a lit top edge over a dark
   recess, the front a value step down, and the posts carry the planks (the boards butt into them).
+- [reset r2 critic, her 5.5, him 5, walk E 6, walk S 5, crate 5.5] The arms swung from the shoulder turned walk S from
+  "bouncing in place" (3.5) into walking (5) and walk E to 6 ("arms swing well clear"). A back swing drawn with the hand
+  stepping OUT to the side reads as a FLAP: in S the back arm goes straight behind (shorter, a step darker), the forward
+  hand clearly lower and in over the thigh on the frames after contact too, not only at the extreme.
+- [reset r2 critic, BLOCKING cloth] Pocket lines, buttons and placket pixels spread over a 1x shirt read as SPECKLE, not
+  folds (worst on the chest): clean masses in light, base, shadow and deep, and fold lines DRAWN only where cloth folds
+  (under the bust, two tucked folds converging on the belt, the elbow, the knee, the hem); plus one layered accent per
+  costume in an accent colour (a neckerchief, suspenders, a vest, rolled sleeves, a trim).
+- [reset r2 critic, BLOCKING hair] One shine band per head reads as a smooth helmet: 4-5 locks, each with its own break
+  in the band, creases toward the ends finishing in violet tucks and notched tips. A bulge at the back-top of a profile
+  head over an indented nape reads as a BUN or topknot: the back of the skull is one smooth curve, widest at the occiput.
+- [reset r2 critic] A dark trouser pair at 1x merges into one column: a lit inner edge on one leg against the dark seam.
+  A single white toe pixel that moves frame to frame BLINKS: hold it or drop it.
+- [reset r2 critic, crate] Equal planks with the same lip, body and seam band, and grain parallel to the seams, band;
+  iron at only two corners looks like parts missing; a 3-4 px lid has no top plane; a dark crate shows only its iron at
+  night: a lit top plane 6-8 px deep, unequal planks, grain that wanders and stops at knots and posts, iron at all four
+  corners in different shapes. shmeasure's line density counts every pixel at or under .30 below a neighbour .15
+  brighter: darken recesses, not board bodies, or the gate and the critic pull opposite ways.

@@ -12,13 +12,13 @@ HEAD_S = (12, 17, """
 .....BBBEFFFEDDDDCoo.....
 ...BBEFFFFEEDDDDDDCCoo...
 ..BEFFFFEEDDDDDDDDDCCCo..
-.BEFFEEDDDDDDDDDDDCCCCCo.
-BEFEEEDDDDDDDCCA3BCCCCCo.
-.BDEDDDDDDCCCA2343CCCBo..
-..BDCCCCA234433332CCBo...
-..BCBC3BBBB443BBBB2CBo...
+..BEFFEEDDDDDDDDDDDCCCCo.
+BBFEEDDDDDDDDCCA3BCCCBo..
+.oBEDDDDDDCCCA2343CCBo...
+..oBDCCCA234433332CBo....
+...oBC3BBBB443BBBB2CBo...
 ...oBC3444343333332CBo...
-....oC3oooo333oooo2Co....
+....oCooooo333oooooCo....
 ....o43wgiw333wgiw22o....
 ....o32wijw333wijw21o....
 ....o234jj33333jj321o....
@@ -34,15 +34,15 @@ BEFEEEDDDDDDDCCA3BCCCCCo.
 # a chest pocket on the lit side, tucked into a belt ----------------------------------------------------------------
 TORSO_S = (17, 37, """
 ooooU33211Roooo
-QUTTUU21RRTRRRQ
-QUUTTUTRTTTRRRQ
-QURRRTTRTTRRRQQ
-QUUTRTTUTTRRRRQ
-oUTTTTTRTRRRRQo
-oUTTTTTRRRRRRQo
-oUTTRTTURRRRQQo
-oQTRTTTRRQRRQQo
-oQRTTRTRRRQRQQo
+QUUvyU21RRyxRRQ
+QUUvyTTRTTyxRRQ
+QUUvyTTRTTyxRRQ
+QUTvyTTRTRyxRRQ
+oUTvyTTRTRyxRQo
+oUTvyTTRRRyxRQo
+oUTvyTTRRRyxQQo
+oQTvyQTRRQyxQQo
+oQTKyTQRQRyKQQo
 okkkkkkKJkkkkko
 ..oNMMMHHHHGo..
 """)
@@ -51,12 +51,12 @@ okkkkkkKJkkkkko
 # and nose past the face line, the jaw's corner under the ear ----------------------------------------------------------
 HEAD_E = (12, 17, """
 .....BBBBBBBBBooo......
-...BBEEEFFFFEDDDDoo....
+....BEEEFFFFEDDDDoo....
 ...BEEFFFEEDDDDDDDCo...
 ...BEEFEEDDDDDDDDDDCo..
 ...BFFEDDDDDDDDDDDDCo..
-....BEDDDDCDDDDDDDCCo..
-....BDDDDCBDDDDCCDDCo..
+...BEEDDDDCDDDDDDDCCo..
+...BDDDDDCBDDDDCCDDCo..
 ....BCDDCBDDCCA23CDCo..
 ....BCDDBDDCB2333BB3o..
 ....BCCDADCCB2334333o..
@@ -75,15 +75,15 @@ HEAD_E = (12, 17, """
 # ---- torso facing E, no arms: x0 18, y0 37; rows y37-y48 ----------------------------------------------------------
 TORSO_E = (17, 37, """
 ..oT1222Uoooooo.
-..oUUUTTUURRRQo.
-..oUUTTTTTTRRQo.
-..oUTTTTTTTRRQo.
-..oUTTTTTTRRRQo.
-..oUTTTTTTRRQQo.
-..oTTTTTTTRRQQo.
-..oTTTTTTRRRQQo.
-..oTTRTTTRRRQQo.
-..oTRTTTTRRQQQo.
+..oUUUTTUUvyRQo.
+..oUUTTTTTvyRQo.
+..oUTTTTTTvyRQo.
+..oUTTTTTTvyRQo.
+..oUTTTTTTvyQQo.
+..oTTTTTTTvyQQo.
+..oTTTTTTRvyQQo.
+..oTTQTTTRvyQQo.
+..oTTTQTTRKyQQo.
 ..okkkkkkkkkkKo.
 ..oNMMMMMMHHHo..
 """)
@@ -113,24 +113,24 @@ HEAD_N = (12, 17, """
 """)
 TORSO_N = (17, 37, """
 ooooUTTTTRRoooo
-QUUUTTTTTRRRRRQ
-QURRRRRRRRRRRQQ
-QUUTTTTTTRRRRRQ
-QUTTTTTTRRRRRRQ
-oTTTTTTTRRRRRQo
-oTTTTTTRRRRRRQo
-oTTTTTTRRRRRRQo
-oQTTTTTRRRRRQQo
-oQRTTTTRRRRRQQo
+QUUvyTTTTRyxRRQ
+QUUTvyTTRyxRRRQ
+QUUTTvyRyxRRRRQ
+QUTTTTvyxRRRRRQ
+oUTTTTvyxRRRRQo
+oUTTTTvyxRRRRQo
+oUTTTTvyxRRRQQo
+oQTQTTvyxRQRQQo
+oQTTQTvKxQRRQQo
 okkkkkkkkkkkkko
 ooNMMMMHHHHHGoo
 """)
 
 # ---- facing W: x0 13, y0 17; the face toward the light, the ear lit, the nape in shade ---------------------------
 HEAD_W = (13, 17, """
-......BBBBBBBooooo.....
-....BBEFFFFEDDDDDDoo...
-...BEFFFEEDDDDDDDCo....
+......BBBBBBBoooo......
+....BBEFFFFEDDDDDoo....
+...BEFFFEEDDDDDDDCCo...
 ..BEFFEEDDDDDDDDDCCo...
 ..BFEDDDDDDDDDDDDCCo...
 .BEDDDDDDDDDDDDDCCCo...
@@ -151,15 +151,15 @@ HEAD_W = (13, 17, """
 """)
 TORSO_W = (16, 37, """
 ..ooooU2221Tooo.
-.oUUUUTTTTRRRQo.
-.oUUTTTTTTRRRQo.
-.oUTTTTTTTRRRQo.
-.oUTTTTTTRRRRQo.
-.oUTTTTTTRRRQQo.
-.oTTTTTTTRRRQQo.
-.oTTTTTTRRRRQQo.
-.oTTTRTTTRRRQQo.
-.oTTTTRTTRRQQQo.
+.oUvyUTTTTRRRQo.
+.oUvyTTTTTRRRQo.
+.oUvyTTTTTRRRQo.
+.oUvyTTTTRRRRQo.
+.oUvyTTTTRRRQQo.
+.oTvyTTTTRRRQQo.
+.oTvyTTTRRRRQQo.
+.oTvyTQTTRRRQQo.
+.oTKyTTQTRRQQQo.
 .oKkkkkkkkkkkko.
 ..oNMMMMMMHHHo..
 """)

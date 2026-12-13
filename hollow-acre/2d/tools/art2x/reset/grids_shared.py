@@ -24,21 +24,21 @@ o21o
 .oo.
 """,
     'fwd1': """
-oooo.
-oUTQ.
-oUTQ.
-oTTQ.
-oTRQ.
-oRTo.
-oTRo.
-.oUUo
-.o32o
-.o32o
-.o32o
-.o32o
-.o32o
-.o21o
-..oo.
+oooo..
+oUTQ..
+oUTQ..
+oTTQ..
+oTRQ..
+oRTo..
+.oTRo.
+.oUUo.
+.o332o
+..o32o
+..o32o
+..o32o
+..o32o
+..o21o
+...oo.
 """,
     'fwd2': """
 oooo..
@@ -73,20 +73,20 @@ o21o
 .oo.
 """,
     'back2': """
-.oooo
-.oUTQ
-.oUTQ
-.oTTQ
-oTRQ.
-oRTo.
-oTRo.
-oTTo.
-o21o.
-o21o.
-.oo..
+oooo
+oUTQ
+oUTQ
+oTTQ
+oTRQ
+oRTo
+oTRo
+oRRo
+o21o
+o11o
+.oo.
 """,
 }
-ARM_SL_DX = {'back2': -1}
+ARM_SL_DX = {}
 ARM_SR = {
     'mid': """
 oooo
@@ -105,21 +105,21 @@ o21o
 .oo.
 """,
     'fwd1': """
-.oooo
-.QRRo
-.QRQo
-.QRQo
-.QRQo
-.oQRo
-.oRQo
-oTRo.
-o21o.
-o21o.
-o21o.
-o21o.
-o21o.
-o11o.
-.oo..
+..oooo
+..QRRo
+..QRQo
+..QRQo
+..QRQo
+..oQRo
+.oRQo.
+.oTRo.
+o221o.
+o21o..
+o21o..
+o21o..
+o21o..
+o11o..
+.oo...
 """,
     'fwd2': """
 ..oooo
@@ -154,36 +154,36 @@ o11o
 .oo.
 """,
     'back2': """
-oooo.
-QRRo.
-QRQo.
-QRQo.
-.QRQo
-.oQRo
-.oRQo
-.oRRo
-.o11o
-.o11o
-..oo.
+oooo
+QRRo
+QRQo
+QRQo
+QRQo
+oQRo
+oRQo
+oRRo
+o11o
+o11o
+.oo.
 """,
 }
-ARM_SR_DX = {'fwd1': -1, 'fwd2': -2}
+ARM_SR_DX = {'fwd1': -2, 'fwd2': -2}
 
 # ---- legs facing S: x0 17, y0 48. L' = the screen-left leg (her right leg) ----------------------------------------------
 LEGS_S_IDLE = """
 .oNMMMMHHHHHGo.
 .oNMMMMoHHHHGo.
-..oNMMMoHHHHo..
-..oNMMMoHHHGo..
+..oNMMMoMHHHo..
+..oNMMMoMHHGo..
 ..oNMMHoMHHGo..
 ..oNNMHoMHHGo..
-..oNMMHoHHGGo..
-..oMMMHoHHHGo..
-..oMMHHoHHGGo..
+..oNMMHoMHGGo..
+..oMMMHoMHHGo..
+..oMMHHoMHGGo..
 ..oZYYXoXYXWo..
 ..oZYYXoXYXWo..
 .oYZYYXoXYXXWo.
-.oZzYYXoXYXXWo.
+.oZZYYXoXYXXWo.
 .ooooooooooooo.
 """
 
@@ -194,82 +194,82 @@ LEGS_S = [
     """
 .oNMMMMHHHHHGo.
 .oNMMMMoHHHHGo.
-..oNMMMoHHHHo..
-..oNMMMoHHHGo..
-..oNMMHoHHHGo..
-..oNNMHoHHHGo..
-..oNMMHoHHGGo..
+..oNMMMoMHHHo..
+..oNMMMoMHHGo..
+..oNMMHoMHHGo..
+..oNNMHoMHHGo..
+..oNMMHoMHGGo..
 ..oNMMHoGHGGo..
 ..oMMHHoXYXWo..
 ..oZYYXoXYXWo..
 ..oZYYXoYXXWo..
 .oYZYYXoXXXWo..
 .oZYYYXoooooo..
-.oZzYYXo.......
+.oZZYYXo.......
 .ooooooo.......
 """,
     # 2 down: L' planted, R' lifting (sole y59)
     """
 .oNMMMMHHHHHGo.
 .oNMMMMoHHHHGo.
-..oNMMMoHHHHo..
-..oNMMMoHHHGo..
-..oNNMHoHHHGo..
-..oNMMHoHHGGo..
+..oNMMMoMHHHo..
+..oNMMMoMHHGo..
+..oNNMHoMHHGo..
+..oNMMHoMHGGo..
 ..oNMMHoGHGGo..
 ..oMMMHoXYXWo..
 ..oMMHHoXYXWo..
 ..oZYYXoYXXWo..
 ..oZYYXoXXXWo..
 .oYZYYXoooooo..
-.oZzYYXo.......
+.oZZYYXo.......
 .ooooooo.......
 """,
     # 3 passing: L' planted, R' passing, its knee forward (a lit cap)
     """
 .oNMMMMHHHHHGo.
 .oNMMMMoHHHHGo.
-..oNMMMoHHHHo..
-..oNMMMoHMHGo..
-..oNMMHoHNHGo..
-..oNNMHoHHHGo..
+..oNMMMoMHHHo..
+..oNMMMoMMHGo..
+..oNMMHoMNHGo..
+..oNNMHoMHHGo..
 ..oNMMHoGHGGo..
 ..oMMMHoXYXWo..
 ..oMMHHoXYXWo..
 ..oZYYXoYXXWo..
 ..oZYYXoXXXWo..
 .oYZYYXoooooo..
-.oZzYYXo.......
+.oZZYYXo.......
 .ooooooo.......
 """,
     # 4 up: L' pushing, R' reaching forward (sole y60)
     """
 .oNMMMMHHHHHGo.
 .oNMMMMoHHHHGo.
-..oNMMMoHHHHo..
-..oNMMMoHHHGo..
-..oNMMHoHHHGo..
-..oNNMHoHHHGo..
-..oNMMHoHHGGo..
-..oMMMHoHHHGo..
+..oNMMMoMHHHo..
+..oNMMMoMHHGo..
+..oNMMHoMHHGo..
+..oNNMHoMHHGo..
+..oNMMHoMHGGo..
+..oMMMHoMHHGo..
 ..oMMHHoXYXWo..
 ..oZYYXoXYXWo..
 ..oZYYXoYXXWo..
 .oYZYYXoXXXXWo.
-.oZzYYXooooooo.
+.oZZYYXooooooo.
 .ooooooo.......
 """,
     # 5 contact: R' forward (sole y62), L' back on its toe (sole y60)
     """
 .oNMMMMHHHHHGo.
 .oNMMMMoHHHHGo.
-..oNMMMoHHHHo..
-..oNMMMoHHHGo..
-..oNMMHoHHHGo..
-..oNMMHoHHGGo..
-..oNMHHoHHHGo..
-..oMMHHoHHGGo..
-..oZYXXoHHGGo..
+..oNMMMoMHHHo..
+..oNMMMoMHHGo..
+..oNMMHoMHHGo..
+..oNMMHoMHGGo..
+..oNMHHoMHHGo..
+..oMMHHoMHGGo..
+..oZYXXoMHGGo..
 ..oZYYXoXYXWo..
 ..oYYXXoXYXWo..
 ..oZYXXoXYXXWo.
@@ -281,13 +281,13 @@ LEGS_S = [
     """
 .oNMMMMHHHHHGo.
 .oNMMMMoHHHHGo.
-..oNMMMoHHHHo..
-..oNMMMoHHHGo..
-..oNMMHoHHHGo..
-..oNMHHoHHGGo..
-..oMMHHoHHHGo..
-..oZYXXoHHGGo..
-..oZYYXoHHGGo..
+..oNMMMoMHHHo..
+..oNMMMoMHHGo..
+..oNMMHoMHHGo..
+..oNMHHoMHGGo..
+..oMMHHoMHHGo..
+..oZYXXoMHGGo..
+..oZYYXoMHGGo..
 ..oYYXXoXYXWo..
 ..oZYXXoXYXWo..
 ..ooooooXYXXWo.
@@ -298,13 +298,13 @@ LEGS_S = [
     """
 .oNMMMMHHHHHGo.
 .oNMMMMoHHHHGo.
-..oNMMMoHHHHo..
-..oNMNMoHHHGo..
-..oNNNHoHHHGo..
-..oNMHHoHHGGo..
-..oMMHHoHHHGo..
-..oZYXXoHHGGo..
-..oZYYXoHHGGo..
+..oNMMMoMHHHo..
+..oNMNMoMHHGo..
+..oNNNHoMHHGo..
+..oNMHHoMHGGo..
+..oMMHHoMHHGo..
+..oZYXXoMHGGo..
+..oZYYXoMHGGo..
 ..oYYXXoXYXWo..
 ..oZYXXoXYXWo..
 ..ooooooXYXXWo.
@@ -315,13 +315,13 @@ LEGS_S = [
     """
 .oNMMMMHHHHHGo.
 .oNMMMMoHHHHGo.
-..oNMMMoHHHHo..
-..oNMMMoHHHGo..
-..oNMMHoHHHGo..
-..oNNMHoHHGGo..
-..oNMMHoHHHGo..
-..oMMMHoHHGGo..
-..oZYYXoHHGGo..
+..oNMMMoMHHHo..
+..oNMMMoMHHGo..
+..oNMMHoMHHGo..
+..oNNMHoMHGGo..
+..oNMMHoMHHGo..
+..oMMMHoMHGGo..
+..oZYYXoMHGGo..
 ..oZYYXoXYXWo..
 ..oYYYXoXYXWo..
 .oYZYYXoXYXXWo.
@@ -429,7 +429,7 @@ LEGS_E_IDLE = """
 .....oWYYYXXo........
 .....oWZYYYXXo.......
 .....oWZYYYXXo.......
-.....oXZzYYYXXo......
+.....oXZZYYYXXo......
 .....oooooooooo......
 """
 LEGS_E = [
@@ -447,7 +447,7 @@ LEGS_E = [
 ...oXWo.....oZYXo....
 ..oXXXWo....oZYYXo...
 ...oXXXWo...oZYYXXo..
-....oWXXWo..oZzYYXo..
+....oWXXWo..oZZYYXo..
 .....ooooo..oooooo...
 """,
     # 2 down: near leg planted, knee giving; far leg lifting behind, toe down
@@ -464,7 +464,7 @@ LEGS_E = [
 ...oXXWo..oZYXoo.....
 ....oWXWo.oZYYYXo....
 .....oooo.oZYYYXXo...
-..........oZzYYYXo...
+..........oZZYYYXo...
 ..........oooooooo...
 """,
     # 3 passing: near leg planted upright; far leg passing behind it, knee forward, foot lifted
@@ -481,7 +481,7 @@ LEGS_E = [
 ......oZYYXoWXo......
 ......oZYYYXXoo......
 ......oZYYYYXXo......
-......oZzYYYXXXo.....
+......oZZYYYXXXo.....
 ......oooooooooo.....
 """,
     # 4 up: near leg behind, pushing off its toe; far leg reaching forward, foot lifted
@@ -515,7 +515,7 @@ LEGS_E = [
 ...oZXo.....oXXWo....
 ..oZYYXo....oXXXWo...
 ...oZYYXo...oXXXXWo..
-....oZzYXo..oXXXXWo..
+....oZZYXo..oXXXXWo..
 .....ooooo..oooooo...
 """,
     # 6 down: far leg planted; near leg lifting behind, toe down
@@ -564,7 +564,7 @@ LEGS_E = [
 ....oGHo....oNMHo....
 ....oHGo....oZYXo....
 ....oXWo....oZYYXo...
-....oXXWo...oZzYYXo..
+....oXXWo...oZZYYXo..
 .....oXXWo..ooooooo..
 ......oXXWo..........
 .......ooooo.........
@@ -577,13 +577,13 @@ ARMS_E = [('back2', 'fwd2'), ('back1', 'fwd1'), ('mid', 'mid'), ('fwd1', 'back1'
 LEGS_N_IDLE = """
 .oNMMMMHHHHHGo.
 .oNMMMMoHHHHGo.
-..oNMMMoHHHHo..
-..oNMMMoHHHGo..
+..oNMMMoMHHHo..
+..oNMMMoMHHGo..
 ..oNMMHoMHHGo..
-..oNMMHoHHHGo..
-..oNHMHoHGHGo..
-..oMMMHoHHHGo..
-..oMMHHoHHGGo..
+..oNMMHoMHHGo..
+..oNHMHoMGHGo..
+..oMMMHoMHHGo..
+..oMMHHoMHGGo..
 ..oZYYXoXYXWo..
 ..oZYYXoXYXWo..
 ..oYYYXoXXXWo..
@@ -622,7 +622,7 @@ LEGS_W_IDLE = """
 ........oZYYYXWo.....
 .......oZYYYYXWo.....
 ......oZYYYYYXWo.....
-......oZzYYYYXXo.....
+......oZZYYYYXXo.....
 ......oooooooooo.....
 """
 # round 2: the upper body (shoulders, arms, head) sways 1 px over the planted leg on the down and passing frames, against

@@ -65,7 +65,7 @@ BOT_M = garment(T('cloth', 'navy', 1), T('cloth', 'navy', 1), T('cloth', 'navy',
 BOOT_M = garment(T('wood', 'dark', 1), T('wood', 'dark', 2), T('wood', 'dark', 3), T('wood', 'dark', 4))          # .28
 
 
-def body_palette(skin, hair, top, bottom, boots, iris, tuck, shine, lip_t=0.42, brow=None):
+def body_palette(skin, hair, top, bottom, boots, iris, tuck, shine, lip_t=0.42, brow=None, accent=('cloth', 'mustard')):
     """one character's palette: letter -> colour. Letters are shared by both bodies so a part drawn once (legs, arms)
     renders in each body's own ramps, as the game's recolourable slots do."""
     S = skin if isinstance(skin, list) else ramp(*skin)
@@ -89,6 +89,8 @@ def body_palette(skin, hair, top, bottom, boots, iris, tuck, shine, lip_t=0.42, 
         'W': K[1], 'X': K[2], 'Y': K[3], 'Z': K[4], 'z': ramp('cloth', 'white')[4],
         # belt leather and its brass buckle
         'k': ramp('wood', 'dark')[2], 'K': ramp('metal', 'gold')[3], 'J': ramp('metal', 'gold')[2],
+        # round 3: one layered accent per costume (shadow, base, light)
+        'x': ramp(*accent)[2], 'y': ramp(*accent)[3], 'v': ramp(*accent)[4],
     }
     if brow:
         p['V'] = brow
@@ -101,7 +103,7 @@ PAL = {
                       boots=BOOT_F, iris=('cloth', 'green'),
                       tuck=ramp('cloth', 'oxblood')[1], shine=ramp('hair', 'blonde')[5]),
     'm': body_palette(skin=SKIN_TAN, hair=('hair', 'brown'), top=TOP_M, bottom=BOT_M,
-                      boots=BOOT_M, iris=('cloth', 'denim'),
+                      boots=BOOT_M, iris=('cloth', 'denim'), accent=('cloth', 'ochre'),
                       tuck=ramp('cloth', 'plum')[1], shine=ramp('hair', 'light_brown')[5]),
 }
 
