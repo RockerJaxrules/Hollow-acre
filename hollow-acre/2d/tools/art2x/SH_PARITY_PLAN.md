@@ -285,9 +285,13 @@ the swatches and every drill's shmeasure gates.
   1 px; a true 2 px dark band counts twice (the first 2 px crate measured 185 against 143). Count dark line RUNS, not dark
   pixels, at 2x. Until then the critic's score wins over that one gate.
 
-**F4 stone kit** (`stone.py`, drill `drill_well.py`): round 1 ours 5.5 against two hidden Sun Haven wells (7.5 and 6);
-round 2 (bevelled blocks, a dark shaft, a winch, a rust accent) is with the critic. **F4 leaf kit** (`leaves.py`, drill
-`drill_tree.py`): in progress.
+**F4 stone kit** (`stone.py`, drill `drill_well.py`), against two hidden Sun Haven wells each round (the bar the higher):
+round 1 ours 5.5 (bar 7.5), round 2 6.0 (bar 8), round 3 6.5 (bar 7.5), round 4 7.0 (bar 7.5), round 5 7.0 (bar 7.5: "with
+the shadow fixed I would give 7.5"); round 6 is with the critic. Kit rules learned: light a face as ONE form and let the
+joints and lips follow it (`blocks(crisp, lips)`), 2 px joints, the deep only on the shade side's last fifth.
+**F4 leaf kit** (`leaves.py`, drill `drill_tree.py`): round 1 ours 4 against 8 with code-drawn bunches; by the coordinator's
+method ruling the crown is now built as a 3D blockout (`tools/px/blockout.py`, reduced by `kcore.reduce_chars`) plus the
+hand finish; round 2 is with the critic.
 
 ---
 
