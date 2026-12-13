@@ -2790,6 +2790,14 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P2 drill hands r3, 5.5 / 4.5 beside SH 6.5] A finger is a round tube: the lit ridge runs to the tip, the underside one rose step, maroon
   only in the 1 px gaps; a finger that darkens halfway along reads as a bar. Fan the fingers so the surface shows between the tips,
   dent the cloth they press, and keep a hand's light steps and its rose shadow both present (in grey a hand on one step is a stripe pad).
+- [P2 drill hair r5, 6 / 6 / 5.5 beside SH 8.5] Darks are SHAPES, not marks: a wedge alone at even spacing reads as flecks or burns at 1x;
+  it must be the thick end of a shade band crossing its ribbon from the lit crest to the tuck, near-black only in its deepest rows. A
+  buzz's hairline typed as a stair-step reads as a cap's edge: one smooth M, the hair as dark as the beard, a 2-3 px stubble edge with
+  the shaved skin (its shadow step) between the hair dots. One lobe with a seam down its middle reads as a leaf or fin.
+- [P2 drill hands r4, 6 / 5 beside SH 7] Fingers that share the same rows of light, base and shadow read as slats, however round each
+  is: give each finger its own angle (round the form it grips), its own width (3, 4, 3, 2) and its own end, and bump the knuckles. In a
+  horror game a near-black pointed gap under a hand reads as a CUT WRIST: shadows on skin stay in the skin's maroon and end blunt. A
+  forearm on one near-white step is not a tube: sit the skin on the middle tones with the light step only on the ridge.
 
 ## Faces and makeup on a 48x64 walker (wardrobe #378, Nov 28: r1 5/10, r2 4.5/10, the survivors shipped)
 - A mark on a face must keep about 2 value steps of contrast on BOTH light and dark skin. A fixed colour that reads on pale skin vanishes on dark skin (brows, shadow, ink) and a pale one vanishes on light skin (scars, metal). Push each pixel's brightness away from the skin pixel it lands on: dark marks always darker, scars always lighter, never flip a dark mark to grey.

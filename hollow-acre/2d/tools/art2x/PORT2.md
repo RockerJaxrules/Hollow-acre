@@ -139,12 +139,12 @@ posed 3D wrist (same three steps). Master ramps: `pal.MASTER` (written out from 
 procedural kit plateaued, so the hair and the hands are typed pixel by pixel as `.pxg` grids (tools/px/grid.py's format; `grid.py view`
 shows one alone) over the 3D render, which is only the underlay (placement, form, light). Extra lines: `at X Y` (the grid's top-left in
 the cell), `ramp <mat> <7 chars>` (the grid's palette becomes the material's seven steps), `map <ch> <mat> <step>` (skin in a cast
-shadow, cloth under a hand), `erase <ch>`, `front x0 y0 x1 y1` (the grid may paint over the body there; elsewhere the torso, neck, arms
+shadow, cloth under a hand), `erase <ch>`, `remap <mat> <from> <to> <part>` (the underlay's steps moved within a body part: Caitlyn's arm onto the middle tones), `front x0 y0 x1 y1` (the grid may paint over the body there; elsewhere the torso, neck, arms
 and garments stay in front, so hair hangs behind them). `finish.run` applies `C['grids']` after the hand touches, before the face; the
 night and wet grades still work. `grids.py under <cid> out.png x0,y0,x1,y1` shows the underlay at 4x with the cell's coordinates,
 `view` the result at 1x, 4x and grey. The grids are drawn in passes (ribbon silhouettes and value masses as hand-placed polygons, then
 wedges, crescents, tips and stubble edges typed row by row, then the outline, then the cast shadow on the skin) and baked into plain
-rows; edit the rows directly from here (the authoring sources were in the scratchpad: polygons, typed rows, `trp` wave bands). Variants: `<id>_px` (the hair grid on the bald head), `<id>_pxh` (plus the hand grid);
+rows (`grids/src/*.src` are the authoring sources: polygons, typed rows, `trp` wave bands; `python3 bake.py <name>.src ../<name>.pxg`). Variants: `<id>_px` (the hair grid on the bald head), `<id>_pxh` (plus the hand grid);
 `drills.py hair <dir> px` / `hands <dir> px` build the folders. Palettes: the master ramp (`pal.MASTER`) plus a near-black wedge step
 in the hair's own hue and the MASTER7 near-white crescent.
 **Variants** (`bust3d/chars_drill.py`): `<id>_d1` the drilled hair, `<id>_d2` plus the hands, `mae_d4` the figure (a narrower
@@ -162,14 +162,16 @@ bust` on each cell. `bust3d.py parity` now measures fill as the figure's width o
 | 1 hair | r4 METHOD CHANGE | Caitlyn 5.5, Everett 6.0, Gideon 5.0 | 8.5 | curtains stringy (thin strokes), no S-waves; Gideon a skullcap (peach scalp rim); tufts a crest. Grids: | hand-placed grids `grids/{mae,pip,gideon}_hair.pxg`; jaggedness 1.37 / 1.19 / 1.08; lines .048 / .021 / .001; value range .60 / .44 / .25 |
 | 2 hands | r1 | Caitlyn 4.5 (better than 3b), Gideon 3.5 (worse: a striped pad) | 8 | cut the fingers INTO THE OUTLINE: tips of different lengths, the outline colour between every finger, a lit ridge each, a warm red shadow; Gideon from 3b's 3D grip |
 | 2 hands | r2 | Caitlyn 4.0, Gideon 4.0 | 6.0 (a swing: the same crop scored 8 in r1) | BLOCKING: Caitlyn's hand two steps under its forearm (a maroon smear); Gideon's tips 6 px short of the sleeve, a comb of stripes |
-| 1 hair | r5 | sent, waiting (`judge/p2_drill_hair_r5`) | | S-curved curtains, wedges only at tucks, honey blonde, lighter pink; warm buzz over the skull top; varied tufts |
-| 2 hands | r4 | sent, waiting (`judge/p2_drill_hands_r4`) | | round finger tubes lit to the tip, fanned, a dented sleeve; Caitlyn's rose shadow, denim between the tips |
+| 1 hair | r5 | Caitlyn 6.0, Everett 6.0, Gideon 5.5 | 8.5 | Gideon's stair-stepped hairline (a cap); Caitlyn's wedges dabs (flecks); Everett's leaf tuft; silhouettes smooth |
+| 1 hair | r6 | sent, waiting (`judge/p2_drill_hair_r6`) | | shade bands into the wedges; Gideon one M in the beard's brown with a stubble edge; Everett's tuft two-pointed |
+| 2 hands | r4 | Caitlyn 6.0, Gideon 5.0 | 7.0 (Miyeon) | Gideon's fingers level slats, a cut-wrist gap; Caitlyn's forearm near-white, straight sticks |
+| 2 hands | r5 | sent, waiting (`judge/p2_drill_hands_r5`) | | Gideon's fingers at their own angles 3/4/3/2 with knuckle bumps; Caitlyn's arm on the middle tones (`remap`), knuckles, denim shadows |
 | 2 hands | r3 METHOD CHANGE | Caitlyn 5.5 (+1.5), Gideon 4.5 (+0.5) | 6.5 (weak: fingers merge at 1x) | Gideon's fingers bars ending on one line, a mitten knuckle. Grids: | hand-placed grids `grids/{mae,gideon}_hand.pxg`: Caitlyn on her forearm's own steps, Gideon ~25 px over the sleeve, tips curling |
 | 3 cloth | not started | | | folds where the body bends and presses, seams, belt, apron; no flat facets; line density ~57 |
 | 4 figure | trial | `mae_d4`: fill .74 (SH all-natives median .78), face 48 px at the eyes (gate 40) | | the raised hand reads as a wave; the face kit needs a narrower 3/4 face |
 
 Measures for hair (`drills.hair_stats`, the same rule on the Sun Haven crop): value range in grey (gate it against the comparison),
 interior dark-line px per hair px, the longest highlight run. The reference's hair is found by hue, which is rough for warm hair.
-Next: the critic's notes on hair r3 and hands r2 (LESSONS.md has every round's rule, tools/px/PRACTICE_LOG.md the scores); the cloth drill; the figure drill (a narrower 3/4 face for all three, Everett's
+Where it stands (the method change): hand-placed grids gained +0.5 a round on most pieces (hair r3 -> r5: Caitlyn 5.5 -> 6.0, Everett 5.5 -> 6.0, Gideon 5.0 -> 5.5; hands r2 -> r4: Caitlyn 4.0 -> 6.0, Gideon 4.0 -> 5.0), still 2.5-3 under the hair bar (8.5) and 1-2 under the hands bar (7.0). Next: the critic's notes on hair r6 / hands r5; the open items: Everett's and Gideon's silhouettes (jaggedness 1.21 / 1.08 vs 1.32), each lock's long 2-3 px crescent and tips breaking the outline everywhere. Earlier notes: the critic's notes on hair r3 and hands r2 (LESSONS.md has every round's rule, tools/px/PRACTICE_LOG.md the scores); the cloth drill; the figure drill (a narrower 3/4 face for all three, Everett's
 child face too); then rebuild the three busts from the passed kit (`bust3d.py sample`), critic rounds against their comparison.
 Known in passing: Gideon's kerchief knot pattern can read as letters ("KLR") at 3x.
