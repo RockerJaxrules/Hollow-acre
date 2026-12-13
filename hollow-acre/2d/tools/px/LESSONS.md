@@ -3437,3 +3437,29 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [reset r10 critic, crate] A split running along a board, parallel to the seams, reads as another seam: a hole cuts
   across the grain. The lid must stay the lightest plane in grey even with orange edges; simplify to one big jagged
   near-black hole, two irons and chunky lit bevels.
+- [reset r11 critic, her 8, him 7 (down from 8), walk S 7.5, walk E 7.5, crate 7.5; bars 8.5 and 7.5] An outline-breaking
+  shape must break SIDEWAYS AND DOWN on a farmer; up-pointing tufts read as horns, fins or a hat: two pale crescent shines
+  on top tufts read as HORNS, a temple tuft sweeping up as a FIN, a crown of upward tufts as a TRICORN at 1x. A mop is
+  locks falling down and out from the crown, the tallest point no more than 2 px over the skull's dome.
+- [reset r11 critic] At 1x hair is tapering locks of varied length and direction, each with a 1-2 px highlight on its upper
+  surface and dark notches between; big plates read flat and rigid, parallel crescents stripe. Check: no two neighbouring
+  locks the same length, no two highlights the same shape, no highlight over 2 px tall.
+- [reset r11 critic] Secondary motion: hair tips lag the body bob by 1-2 frames in EVERY walk facing (her walk E flick and
+  his nape lock stayed rigid through all 8 frames while walk S had a hem lag): a lifted-tip variant on the frames after
+  each low point of the bob.
+- [reset r11 critic] **[repeated: r2 bun]** A rear tuft on a side-on head reads as a PONYTAIL or TOPKNOT: side on, the
+  back of a short cut is one curve to the nape, nothing pointing back. **[repeated: r1 shuttlecock]** From behind, a lobed
+  fan of tufts narrowing to the neck reads as a SHUTTLECOCK: a rounded cap following the skull to a tapered nape, the
+  ears showing.
+- [reset r11 critic] **[repeated: r10]** Gold eyelets on a lacing read as an "8" in every S frame even a step and two steps
+  down: take the metal out of the lacing; a 1 px zigzag one value step over the bodice, three crossings, no closed loops.
+- [reset r11 critic] A bob from behind about 1.7x the shoulders with three parallel shine stripes reads as a SCALLOP SHELL:
+  pull the sides in 2 px under the ears, open a 3 px gap at the neck, one broken band; the uneven flicks stop the helmet.
+- [reset r11 critic] **[repeated: r2 flap]** A walk S swinging arm drawn full length and angled out sideways reads as a
+  FLAP: the forward arm 2 px shorter (foreshortened toward the camera), the hand lower and in over the thigh; the back arm
+  a step darker with the hand hidden behind the hip.
+- [reset r11 critic] A trailing leg in the trouser's dark steps over a dark apron hooks back like a TAIL: a lit cuff and a
+  lit front edge on the shin separate it.
+- [reset r11, what worked] Her flip bob (both ends flicked out on different rows, one band) held her at 8 with the tie
+  gone; the cuffs, the full frame 7 leg and the smashed-in crate corner drew no complaint; the crate tied both hidden
+  crates (7.5 and 6.5, both under 8: the bar is being confirmed).
