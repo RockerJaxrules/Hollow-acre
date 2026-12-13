@@ -39,6 +39,13 @@ A piece is done only when it passes all four gates.
    owner is told plainly. Example: the F4 wood drill. Four Sun Haven wooden pieces scored 4.5, 5.0, 4.5 and 4.0 over
    three rounds, so the bar was 5.0, and ours passed at 6.5. The critic marks Sun Haven's furniture down for mirrored
    parts and flat fronts; our standard is stricter than Sun Haven's own style there.
+   **A tie in a harsh round is not a pass.** "The highest score any of them got" counts every round of the drill, so a
+   harsh critic who scores everything low in one round cannot hand out a pass. Example: the reset crate.
+   - Round 11: ours 7.5, tying the two hidden crates (7.5 and 6.5).
+   - A blind confirmation against three hidden crates: ours 6.5, best Sun Haven 7.
+   - Round 10: the same Breakable_Shipping_Crate scored 8.5, so the crate's bar stays 8.5.
+   From round 12 the crate's hidden comparisons are Breakable_Shipping_Crate and Crate_of_Apples. Crate_of_Apples was
+   the strongest like-for-like piece in the confirmation. The Wooden_Counter reads as a counter and the Chest as a chest.
 3. **In the game.** A screenshot at the game's own camera, by day and at night, sits beside a Sun Haven screenshot at
    the same zoom. Nothing may read worse in motion, and nothing may speckle while walking.
 4. **The owner.** Each area ends with one owner sheet. The owner's yes locks the area.
