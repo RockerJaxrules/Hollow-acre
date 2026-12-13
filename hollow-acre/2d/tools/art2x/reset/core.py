@@ -57,17 +57,24 @@ def garment(deep, shadow, base, light):
 
 T = lambda f, n, i: ramp(f, n)[i]
 # round 7 (critic: mid-valued and muted; Sun Haven runs near-black to cream with saturated accents): her blouse goes to
-# cream linen (the cream end: deep white's deep, shadow white's lavender shadow, base a stated mix of white base and tan
-# highlight, light white's light), and a dark teal laced bodice (layer 3) shapes the waist (the near-black end)
-TOP_F = garment(T('cloth', 'white', 1), T('cloth', 'white', 2), mix(T('cloth', 'white', 3), T('cloth', 'tan', 5), 0.35),
-                T('cloth', 'white', 4))
+# cream linen. Round 8 (critic: the cream sleeves and the apron take the eye from the face): the blouse a step under her
+# face, warm linen (deep white's deep, shadow a mix of white's shadow and tan base, base a mix of tan light and
+# highlight, light tan's highlight)
+TOP_F = garment(T('cloth', 'white', 1), mix(T('cloth', 'white', 2), T('cloth', 'tan', 3), 0.5), mix(T('cloth', 'tan', 4), T('cloth', 'tan', 5), 0.5),
+                T('cloth', 'tan', 5))
+# round 8 (critic: safe cream, tan and teal; Sun Haven pushes crimson, violet and gold against near-black): her bodice a
+# deep violet (deep a stated mix of the outline and purple's deep, then purple deep, shadow, base), laced in gold; her
+# apron a value step down (brown deep, tan deep, shadow, base), so it is no longer her biggest light shape
+BODICE_F = [OUTLINE, mix(OUTLINE, T('cloth', 'purple', 1), 0.5), T('cloth', 'purple', 1), T('cloth', 'purple', 2), T('cloth', 'purple', 3), None]
+APRON_F = [OUTLINE, T('cloth', 'brown', 1), T('cloth', 'tan', 1), T('cloth', 'tan', 2), T('cloth', 'tan', 3), None]
 BOT_F = garment(T('cloth', 'brown', 1), T('cloth', 'brown', 2), T('cloth', 'brown', 3), T('cloth', 'brown', 4))   # .33
 BOOT_F = garment(T('cloth', 'black', 1), T('cloth', 'black', 1), T('cloth', 'black', 2), T('cloth', 'black', 3))  # .22
-# round 7 (critic: mid values; no cream end): his shirt goes to unbleached cream (deep a mix of tan's and white's deep,
-# shadow a mix of white's shadow and tan base, base a mix of white base and mustard highlight, light a mix of white light
-# and mustard highlight), two value steps over the ochre vest where they touch; a red neckerchief is his saturated accent
-TOP_M = garment(mix(T('cloth', 'tan', 1), T('cloth', 'white', 1), 0.5), mix(T('cloth', 'white', 2), T('cloth', 'tan', 3), 0.5),
-                mix(T('cloth', 'white', 3), T('cloth', 'mustard', 5), 0.3), mix(T('cloth', 'white', 4), T('cloth', 'mustard', 5), 0.2))
+# round 7: his shirt went to cream. Round 8 (critic: the cream sleeves were square blocks, brighter than his face, and a
+# sash when swung back): an oatmeal shirt a step under his face (deep a mix of tan's and white's deep, then tan deep,
+# shadow, base); the vest a bold crimson (deep oxblood's violet deep, red shadow, base, light) and a gold neckerchief
+TOP_M = garment(mix(T('cloth', 'tan', 1), T('cloth', 'white', 1), 0.5), T('cloth', 'tan', 2), mix(T('cloth', 'tan', 3), T('cloth', 'white', 3), 0.25),
+                T('cloth', 'tan', 4))
+VEST_M = [OUTLINE, T('cloth', 'oxblood', 1), T('cloth', 'red', 2), T('cloth', 'red', 3), T('cloth', 'red', 4), None]
 BOT_M = garment(T('cloth', 'navy', 1), T('cloth', 'navy', 2), T('cloth', 'navy', 3), T('cloth', 'navy', 4))   # round 6: fuller range       # .22
 BOOT_M = garment(T('wood', 'dark', 1), T('wood', 'dark', 2), T('wood', 'dark', 3), T('wood', 'dark', 4))          # .28
 
@@ -98,13 +105,12 @@ def body_palette(skin, hair, top, bottom, boots, iris, tuck, shine, lip_t=0.42, 
         # belt leather and its brass buckle
         'k': ramp('wood', 'dark')[2], 'K': ramp('metal', 'gold')[3], 'J': ramp('metal', 'gold')[2],
         # round 3: one layered accent per costume (shadow, base, light)
-        'x': ramp(*accent)[2], 'y': ramp(*accent)[3], 'v': ramp(*accent)[4],
-        # round 5: a third garment layer (critic: Sun Haven's costumes are layered): her apron, his vest (deep, shadow, base,
-        # light), two value steps off the top and the trousers it touches
-        'l': ramp(*layer3)[1], 'm': ramp(*layer3)[2], 'n': ramp(*layer3)[3], 'q': ramp(*layer3)[4],
+        'x': ramp(*accent)[2], 'y': ramp(*accent)[3], 'v': ramp(*accent)[4],   # round 8: gold on both (metal gold)
     }
+    L3 = layer3 if isinstance(layer3, list) else ramp(*layer3)
+    p.update({'l': L3[1], 'm': L3[2], 'n': L3[3], 'q': L3[4]})
     if layer4:   # round 7: a fourth layer (her apron over the bodice): deep, shadow, base, light
-        L4 = ramp(*layer4)
+        L4 = layer4 if isinstance(layer4, list) else ramp(*layer4)
         p.update({'r': L4[1], 's': L4[2], 't': L4[3], 'u': L4[4]})
     if brow:
         p['V'] = brow
@@ -114,10 +120,10 @@ def body_palette(skin, hair, top, bottom, boots, iris, tuck, shine, lip_t=0.42, 
 # the two sample characters (our own designs). Values kept two steps apart where hair, top and skin touch (STANDARD §3).
 PAL = {
     'f': body_palette(skin=SKIN_PEACH, hair=('hair', 'red'), top=TOP_F, bottom=BOT_F,
-                      boots=BOOT_F, iris=('cloth', 'green'), layer3=('cloth', 'teal'), layer4=('cloth', 'tan'),
+                      boots=BOOT_F, iris=('cloth', 'green'), layer3=BODICE_F, layer4=APRON_F, accent=('metal', 'gold'),
                       tuck=ramp('cloth', 'oxblood')[1], shine=ramp('hair', 'blonde')[5]),
     'm': body_palette(skin=SKIN_TAN, hair=('hair', 'brown'), top=TOP_M, bottom=BOT_M,
-                      boots=BOOT_M, iris=('cloth', 'denim'), accent=('cloth', 'red'), layer3=('cloth', 'ochre'),
+                      boots=BOOT_M, iris=('cloth', 'denim'), accent=('metal', 'gold'), layer3=VEST_M,
                       tuck=mix(ramp('hair', 'brown')[1], ramp('cloth', 'plum')[1], 0.4), shine=ramp('hair', 'light_brown')[5]),   # round 6: the tuck in the hair's own hue (a plum tuck read as a hole)
 }
 

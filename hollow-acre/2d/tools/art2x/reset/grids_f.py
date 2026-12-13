@@ -3,9 +3,11 @@ Frame coords: 48x64, soles on row 61, top of the hair on row 17 (today's player 
 Each grid: (x0, y0, rows). Column 0 of a grid sits at frame x0. Arms and legs are shared parts (grids_shared.py),
 placed at this body's own shoulder columns (ARM_X)."""
 
-ARM_X = {'S': (14, 28)}   # left arm part's x0, right arm part's x0, facing S
+ARM_X = {'S': (14, 25)}   # left arm part's x0, right arm part's x0, facing S
 
-# ---- head facing S: x0 14, y0 17 (frame centre x24 = column 10); rows y17-y36 ----------------------------------------
+# ---- head facing S: x0 14, y0 17 (frame centre x24 = column 10); rows y17-y40. Round 8 (critic: a symmetric bell,
+# wider than the shoulders, every tip level at the chin): her right side (screen-left) tucked behind the ear, hugging the
+# skull, the ear showing; her left side (screen-right) long, the lock by the jaw ending at y37, the outer one at y40 ----------------------------------------
 HEAD_S = (9, 17, """
 ..........ooooooooooooo........
 ........oBEEFFFFEDDDDCCoo......
@@ -14,20 +16,23 @@ HEAD_S = (9, 17, """
 ....oBEFECDDDDDDDDDDDEEDDCCo...
 ...oBEFFEDDDDDDCCA3BDCCBCCCo...
 ...oBEDEDDDDCCCA234ADCCBCCBCo..
-..oEBDDEDCCCA22344332CDBCCBCo..
-..oEBDDECCA4DD443DDD32CDCCBCo..
-..oEBDDDC3444343333322CDCBBCo..
-.oEFBDCDCooooo333oooooCDCBBDCo.
-.oFEBEBDCowgiw333wgiwoCCBDBDCo.
-.oEDBEBDC3wijw333wijw2CCBDBDCo.
-.oDDBDBDC34jj33333jj32CCBDBCCo.
-.oDDBDBDCbb433332333bbCCBDBCCo.
-oDDCDCBDC33433p33p33322CCBDBCCo
-oDCCACBDCo33333pp3322oCCBDACCBo
-oCACoCBDCCoo3343322ooCCCBDoCACo
-oBACooooooooooooooooBCCCADoCACo
-oCBo........o22111o.oooooooooo.
-.oo............................
+...oBDDEDCCCA22344332CDBCCBCo..
+...oBDDECCA4DD443DDD32CDCCBCo..
+...oBDDDC3444343333322CDCBBCo..
+....oBDCCooooo333oooooCDCBBDCo.
+....oBCCoowgiw333wgiwoCCBDBDCo.
+....oBo433wijw333wijw2CCBDBDCo.
+....oBo3234jj33333jj32CCBDBCCo.
+......oo2bb433332333bbCCBDBCCo.
+........o33433p33p33322CCBDBCCo
+.........o33333pp3322oCCBDACCBo
+..........oo3343322ooCCCBDoCACo
+............ooooooooBCCCADoCACo
+............o22111o.oBCACoCACBo
+.....................ooCooBCACo
+.......................o..oCBCo
+...........................oBCo
+............................oo.
 """)
 
 # ---- torso facing S, no arms: x0 18, y0 37; rows y37 (shoulder line) - y48 (hips). Round 7 (critic: a flat rectangle
@@ -53,7 +58,9 @@ olnnnnlnnmllo
 # the face a quarter of the head, a helmet): the back pulled in two px so the face is half the head at the eye; the bob
 # as four locks, each with its own shine arc and a near-black tuck between them: the fringe lock sweeping forward to
 # the brow, the side lock over the ear ending at the jaw with its tip turned forward, the long middle lock, and the
-# back lock flicking out at the nape; the tips end on three different rows
+# back lock flicking out at the nape; the tips end on three different rows. Round 8: facing E we see her right side,
+# the side tucked behind the ear in front view, so the side lock is tucked here too and the ear shows (a lit rim over
+# the hollow, the lobe), the back locks long behind it
 HEAD_E = (12, 17, """
 .........ooooooo.......
 .......ooEFEDEFEoo.....
@@ -66,13 +73,13 @@ HEAD_E = (12, 17, """
 ..oDEDDCCADEB23343BCo..
 ..oDDDCCCADDB23334333o.
 ..oDDCCCCADDB233ooo33o.
-..oDDCCCCCDDB233wgi33o.
-..oBDCCCCCDDB233wij333o
-..oBCDCCCADCB2b33jj332o
-...oBCCCADCCB22333333o.
-...oBCCAADCCB2223333po.
-..oBCCACCACCCB1223333o.
-..oCBoCCBoBCo11223ooo..
+..oDDCCCCCo43233wgi33o.
+..oBDCCCCCo32233wij333o
+..oBCDCCCAo322b33jj332o
+...oBCCCADo3222333333o.
+...oBCCAADo222223333po.
+..oBCCACCACo111223333o.
+..oCBoCCBooo111223ooo..
 ..ooo.oCBoooo1122o.....
 ......ooo...o2211o.....
 ............o2211o.....
@@ -97,10 +104,12 @@ TORSO_E = (17, 37, """
 """)
 
 # ---- the hem's follow-through on the walk: the tips lag the body's bob by a frame (lifted on the frames after a rise).
-# HEM_S_UP replaces the last two head rows (y35-y36) facing S; HEM_E_UP the last three (y35-y37) facing E -------------
+# HEM_S_UP replaces the last five head rows (y36-y40) facing S (round 8: the long lock's tips lifted); HEM_E_UP the last three (y35-y37) facing E -------------
 HEM_S_UP = """
-oBACooooooooooooooooBCCCADoCACo
-oooo........o22111o.oooooooooo.
+............o22111o..ooCooBCACo
+.......................o..oCBCo
+...........................oBCo
+............................oo.
 ...............................
 """
 HEM_E_UP = """
@@ -109,7 +118,9 @@ HEM_E_UP = """
 ............o2211o.....
 """
 
-# ---- facing N (from behind): x0 14, y0 17; the bob's back in three big clumps under one crescent -----------------
+# ---- facing N (from behind): x0 14, y0 17; the bob's back in three big clumps under one crescent. Round 8 (critic: a
+# symmetric dome ending in a flat shelf, no nape): her right side tucked behind the ear (the ear's back showing), her
+# left side long to y40, and at the centre the hairline curving up over the nape with the neck showing below it
 HEAD_N = (9, 17, """
 ..........ooooooooooooo........
 ........oBEEFFFFEDDDDCCoo......
@@ -118,23 +129,23 @@ HEAD_N = (9, 17, """
 ....oBEFECDDDDDDDDDDDEEDDCCo...
 ...oBEFFEDCEEDDDDDEEDDCCDCCo...
 ...oBEEDDDCDEDDDDDDEDDCCDCCCo..
-..oEDEDDDCBDEDDDCDDEDCBCDCCCo..
-..oEDDEDDCBDDEDDCDDDECBCDCCCo..
-..oDEDDDCBDDDEDDCDDDDCBCCDCCo..
-.oEDEDDDCBDDDDDDBDDDDDCCCDCCCo.
-.oDEDDDDCBDDDDDDBDDDDDDCCCDCCo.
-.oDDDDDDCBDDDDDCBDDDDDCCCCDCCo.
-.oDDDDDCBDDDDDDCBDDDDCCCCCBCCo.
-.oDDCDDCBDDDDDCCBDDDCCCCCCBCCo.
-oDDCDDCCBDDDDDCCCBDDCCCCCCBCCCo
-oDCADCCAoDDCCCCCAoDCCCCCCAoCCCo
-oCACDCAAoCCCCCAACoCCCCAACCoCACo
-oBACCAACoBCAACBBCoACBBCAACoACBo
-oCBCACBCoCBCAACBCoCACBCACBoCABo
-oCACCBAoooooooooooBCACCBACoooo.
-.oCBAoo...........oCACCBoo.....
-..ooo..............oCBoo.......
-....................oo.........
+..oEDEDDDCBDEDDDCDDEDCBCDCCo...
+..oEDDEDDCBDDEDDCDDDECBCDCCo...
+..oDEDDDCBDDDEDDCDDDDCBCCDCo...
+.oEDEDDDCBDDDDDDBDDDDDCCDCCo...
+.oDEDDDDCBDDDDDDBDDDDDCCDCo....
+.oDDDDDDCBDDDDDCBDDDDDCCo32o...
+.oDDDDDCBDDDDDDCBDDDDCCBo22o...
+.oDDCDDCBDDDDDCCBDDDCCCBo2o....
+oDDCDDCCBDDDDDCCCBDDCCBooo.....
+oDCADCCAoDDCCCCCAoCCBo.........
+oCACDCAAoCCCAooooCoooo.........
+oBACCAACoBCAo22211o............
+oDCACoCDCBo.o22111o............
+oCACBooCoo.....................
+oCBCo..o.......................
+oCBo...........................
+.oo............................
 """)
 TORSO_N = (18, 37, """
 oooxyyyyxoooo

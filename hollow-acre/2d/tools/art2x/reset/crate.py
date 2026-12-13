@@ -16,71 +16,72 @@ import core as C
 R = C.ramp
 PAL = {
     'o': C.OUTLINE,
-    # round 7 (critic: Sun Haven's crate has saturated wood, chipped edges and near-black breaks; ours a tidy brown
-    # rectangle): the wood darker and redder, on the copper ramp: deep (copper deep), shadow (rust shadow), base (copper
-    # shadow), light (copper base), the lit bevel (copper light), the brightest edges a stated mix of copper light and
-    # ochre highlight. Hard gaps and breaks are the outline itself (near-black).
-    'a': R('metal', 'copper')[1], 'b': R('metal', 'rust')[2], 'c': R('metal', 'copper')[2],
-    'd': R('metal', 'copper')[3], 'e': R('metal', 'copper')[4], 'E': C.mix(R('metal', 'copper')[4], R('cloth', 'ochre')[5], 0.35),
-    # the posts a step darker than the boards: light (rust base), base (rust shadow), shadow (wood.mid deep)
-    'h': R('metal', 'rust')[3], 'g': R('metal', 'rust')[2], 'f': R('wood', 'mid')[1],
+    # round 8 (critic: the front one dark dull band with no lit edge per board; Sun Haven's crate has saturated orange
+    # board edges over near-black gaps): the boards a saturated red-brown (a mix of copper base and rust base; grain
+    # copper base; shadow rust shadow; deep copper deep), every board's top edge and the brace's a saturated orange
+    # (autumn base), the lid's front lip autumn light; hard gaps the outline
+    'a': R('metal', 'copper')[1], 'b': R('metal', 'rust')[2], 'c': C.mix(R('metal', 'copper')[3], R('metal', 'rust')[3], 0.5),
+    'd': R('metal', 'copper')[3], 'e': R('leaves', 'autumn')[3], 'E': R('leaves', 'autumn')[4],
+    # the lid, the lightest plane: base copper light, light a stated mix of copper light and ochre highlight
+    'p': R('metal', 'copper')[4], 'P': C.mix(R('metal', 'copper')[4], R('cloth', 'ochre')[5], 0.35),
+    # the posts a step darker than the boards: lit edge (copper shadow), base (rust shadow), shadow (copper deep)
+    'h': R('metal', 'copper')[2], 'g': R('metal', 'rust')[2], 'f': R('metal', 'copper')[1],
     # dark iron: edge, body, lit top edge, rivet
     'i': R('metal', 'iron')[0], 'j': R('metal', 'iron')[1], 'k': R('metal', 'iron')[2], 'l': R('metal', 'iron')[4],
     # the ground shadow (a separate layer, 60 %)
     's': '#322125',
 }
 
-# round 7. The lid: three top boards of different widths (4, 2 and the lit front lip), grain that wanders and stops at a
-# knot, a seam that is a hard near-black gap in most places and tight in two; the lid's top-right corner broken off in a
-# stepped diagonal (a shadowed break face and a fresh lit edge). The front: posts a step darker than the boards, three
-# boards of different heights (the top one with a full lit bevel, the middle one split, the bottom one old and darker
-# with a broken bevel), a soft gap and a hard gap, a chunk missing from the bottom edge.
+# round 7: three top boards, wandering grain with a knot, a seam hard in most places and tight in two; three front
+# boards of different heights, a soft and a hard gap. Round 8 (critic: at 1x the outline still read as a clean
+# rectangle): the outline broken by whole corners: the lid's top-right corner gone in four 2 px steps, the lit post's
+# foot broken off, a bite out of the shaded post's edge, a chunk out of the bottom board.
 # Columns: 0 and 33 the outline; 1-4 the lit post; 5 and 28 the joints; 6-27 the boards; 29-32 the shaded post.
 BODY = (3, 1, """
-.oooooooooooooooooooooooooo.......
-oEeeeeeeeeEEeeeeeeeeeeeeeEEoo.....
-oeedddeeeeeeeedddddeeeeeeeeeEoo...
-oeeeeedcceeeeeeeeeeeddddeeeeeaEoo.
-oeeeedcbcdeeeeeeeeeeeeeeddeeeeeaEo
-oooooooooaaaoooooooooooaaoooooooao
-oEeeeEEeeeeeeeeeEEeeeeeeeeeeeeeddo
-oeeeeeeddddeeeeeeeeeeddeeeeeeedddo
-oEEEEEEEEEEEEEEEEEEEEEEEeeeeeedddo
-oooooooooooooooooooooooooooooooooo
-ohggfaeeeeeeeeeEeeeeeeedddddaggffo
-ohggfadccccccbbbcccccccccbbbaggffo
-ohggfacccbbccccccccdddcccbbbaggffo
-ohggfaccccccccbbcccccccccbbbaggffo
-ohggfabbbbbbabbbbbbbbbbbbaaaaggffo
-ohggfooooooooooooooooooooooooggffo
-ohggfadeeeeeeeeeeeeeeeeedddddggffo
-ohggfaccccccccccccccccccccbbaggffo
-ohggfacccccbbbbcccccccccccbbaggffo
-ohggfaccccccccccccbbbccccbbbaggffo
-ohggfabbbbbbbbbbbbbbbbbbbbbaaggffo
-ohggfaaaaaaoaaaaaaaaaoaaaaaaaggffo
-ohggfadddcdddddbbddddddcbbbbaggffo
-ohggfabbbbcbbbbbbbbbbcbbbbbaaggffo
-ohggfabbbbbbbbbcbbbbbbbbbbaaaggffo
-ohgffaaaaaaaaaaaaoooooaaaaaaafgffo
-oooooooooooooooo.....ooooooooooooo
+.oooooooooooooooooooooooo..........
+oPppppppppPPpppppppppppPPoo........
+oppddppppppppddddppppppppaPoo......
+opppppdccpppppppppppddddpppaPoo....
+oppppdcbcdpppppppppppppddppppaPoo..
+ooooooooobbbooooooooooooobbooooooo.
+oPpppPPpppppppppPPpppppppppppppddo.
+oppppppddddppppppppppddpppppppdddo.
+oEEEEEEEEEEEEEEEEEEEEEEEeeeeeedddo.
+oooooooooooooooooooooooooooooooooo.
+ohggfaeeeeeeeeeeeeeeeeedddddaggffo.
+ohggfadcccccccbbcccccccccbbbaggffo.
+ohggfaccdccbbcccccccdddcccbbaggffo.
+ohggfacccccccccbbccccccccbbbaggffo.
+ohggfabbbbbbbbbabbbbbbbbbaaaaggffo.
+ohggfooooooooooooooooooooooooggffo.
+ohggfaeeeeeeeeeeeeeeeeedddddaggfo..
+ohggfacccccccccccccccccccbbbaggfo..
+ohggfacccccbbbbccccccccccbbbaggfo..
+ohggfaccccccccccccdddccccbbbaggffo.
+ohggfabbbbbbbbbbbbbbbbbbbbaaaggffo.
+ohggfaaaaaoaaaaaaaaaoaaaaaaaaggffo.
+ohggfaeeedeeeeebbeeeeeddcbbbaggffo.
+ohggfabbbbcbbbbbbbbbbcbbbbbaaggffo.
+.ohgfabbbbbbbbbcbbbbbbbbbbaaaggffo.
+..ogfaaaaaaaaaaaaoooooaaaaaaafgffo.
+...ooooooooooooooo.....ooooooooooo.
 """)
-# the diagonal brace, a step darker than the boards (its lit top edge the boards' base, its body their shadow, its
-# underside their deep), from the lit post's foot to the shaded post's top
+# the diagonal brace, a step darker than the boards (its body their shadow, its underside their deep), lit along its
+# top edge in the same orange as every board's edge, from the lit post's foot to the shaded post's top
 BRACE = (8, 11, """
 ......................oo
-....................oocc
-..................oocbbb
-................oocbbbaa
-..............oocbbbaaoo
-............oocbbbaaoo..
-..........oocbbbaaoo....
-........oocbbbaaoo......
-......oocbbbaaoo........
-....oocbbbaaoo..........
-..oocbbbaaoo............
-oocbbbaaoo..............
-cbbbaaoo................
+....................ooee
+..................ooebbb
+................ooebbbaa
+..............ooebbbaaoo
+............ooebbbaaoo..
+..........ooebbbaaoo....
+........ooebbbaaoo......
+......ooebbbaaoo........
+....ooebbbaaoo..........
+..ooebbbaaoo............
+ooebbbaaoo..............
+ebbbaaoo................
 bbaaoo..................
 aaoo....................
 oo......................
@@ -115,13 +116,15 @@ BRACKET_BR = (30, 21, """
 ijjjji
 iiiiii
 """)
-# the split in the middle board: a near-black crack along the grain from the lit joint to the middle of the board,
-# wandering a row, the wood above it a deep step, its lower lip lit, a splinter lifting at its tip
-HOLE = (9, 17, """
-oaa.........
-ooooaaa.....
-ddddooooaE..
-....dddddo..
+# round 8 (critic: the crack ran nearly parallel to the brace and read as a second brace): a jagged break through the
+# middle board, clear of the brace: a chunk gone from the board's lit edge with a fresh orange splinter, zigzagging down,
+# its left walls deep, its lower lips lit orange
+HOLE = (26, 17, """
+.oooE
+..oob
+.ooe.
+.oe..
+oo...
 """)
 # the contact shadow: a ground layer behind the crate, pushed down and right
 SHADOW = (6, 24, """
@@ -136,7 +139,7 @@ EDGE_OK = set('oabfghi')
 
 
 def compose(shadow=True):
-    layers = [BODY, BRACE, BRACKET_TL, BRACKET_TR, BRACKET_BL, BRACKET_BR, HOLE]
+    layers = [BODY, HOLE, BRACE, BRACKET_TL, BRACKET_TR, BRACKET_BL, BRACKET_BR]
     ch = C.compose([(C.part(r), x, y) for x, y, r in layers], W, H)
     a = C.render(ch, PAL)
     if not shadow:

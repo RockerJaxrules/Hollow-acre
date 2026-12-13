@@ -3,7 +3,7 @@ Frame coords: 48x64, soles on row 61, top of the hair on row 17 (today's player 
 Each grid: (x0, y0, rows). Column 0 of a grid sits at frame x0. Arms and legs are shared parts (grids_shared.py),
 placed at this body's own shoulder columns (ARM_X): his shoulders are two columns wider than hers."""
 
-ARM_X = {'S': (13, 29)}
+ARM_X = {'S': (13, 26)}
 
 # ---- head facing S: x0 14, y0 17 (frame centre x24 = column 10); rows y17-y36. Short side-swept cut, ears showing,
 # straight 4 px brows, a square jaw (a 9 px chin line) -----------------------------------------------------------------

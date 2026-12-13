@@ -2,177 +2,180 @@
 arms in their swing poses and the legs of every walk frame. Every pixel typed by hand.
 Legs facing S: x0 17, y0 48 (hips) - soles on y61 (y62 for a foot stepping toward the camera)."""
 
-# ---- arms facing S. Left = the screen-left arm (her right arm). y0 37 (the shoulder's top line). Round 2 (critic: the
-# walk lives in the arms): swung from the shoulder; toward the camera the hand drops and comes in over the thigh, away
-# from it the hand rises and the sleeve turns a step darker. Round 7 (critic: straight tube arms): a rounded shoulder cap
-# a px wider than the sleeve below, the sleeve tapering to a rolled cuff at the elbow (a lit roll over its dark
-# underside), the forearm kinking in a px below the elbow, a 3 px hand. 7 columns: on the screen-left arm the inner
-# outline is column 4 (on the torso's edge), on the screen-right arm column 2.
+# ---- arms facing S. Left = the screen-left arm (her right arm). y0 37 (the shoulder's top line). Round 2: swung from
+# the shoulder. Round 7: a rounded cap, the sleeve tapering to a rolled cuff at the elbow, the forearm kinking in below the
+# elbow, a 3 px hand. Round 8 (critic: the arms barely swing, 1-2 px): toward the camera the upper arm foreshortens (the
+# cuff a row higher), the forearm comes in over the thigh and the hand drops 2 rows lower and 3-4 px in, a px wider
+# (nearer); away from the camera the sleeve turns a step darker, the elbow kinks out and the hand rises 4 rows behind
+# the hip. 10 columns: on the screen-left arm the inner shoulder outline is column 4 (on the torso's edge), on the
+# screen-right arm column 5.
 ARM_SL = {
     'mid': """
-.ooo...
-oUUTo..
-oUTTo..
-oUTRo..
-oTTRo..
-.oTRo..
-.oUUo..
-.oQRo..
-.o33o..
-.o32o..
-..o32o.
-..o32o.
-.o332o.
-..o21o.
-...oo..
+.ooo......
+oUUTo.....
+oUTTo.....
+oUTRo.....
+oTTRo.....
+.oTRo.....
+.oUUo.....
+.oQRo.....
+.o33o.....
+.o32o.....
+..o32o....
+..o32o....
+.o332o....
+..o21o....
+...oo.....
 """,
     'fwd1': """
-.ooo...
-oUUTo..
-oUTTo..
-oUTRo..
-oTTRo..
-.oTRo..
-.oUUo..
-.oQRo..
-..o33o.
-..o32o.
-..o32o.
-...o32o
-...o32o
-..o332o
-...o21o
-....oo.
+.ooo......
+oUUTo.....
+oUTTo.....
+oUTRo.....
+oTTRo.....
+.oTRo.....
+.oUUo.....
+..oQRo....
+..o33o....
+...o32o...
+...o32o...
+...o32o...
+...o332o..
+...o332o..
+....o21o..
+.....oo...
 """,
     'fwd2': """
-.ooo...
-oUUTo..
-oUTTo..
-oUTRo..
-oTTRo..
-.oTRo..
-.oUUo..
-..oQRo.
-..o33o.
-..o32o.
-...o32o
-...o32o
-...o32o
-..o332o
-...o32o
-...o21o
-....oo.
+.ooo......
+oUUTo.....
+oUTTo.....
+oUTRo.....
+.oTRo.....
+.oUUo.....
+..oQRo....
+..o333o...
+...o332o..
+...o332o..
+....o332o.
+....o332o.
+....o3332o
+....o3322o
+....o3221o
+.....o21o.
+......oo..
 """,
     'back1': """
-.ooo...
-oUUTo..
-oUTTo..
-oTTRo..
-oTRRo..
-oRRQo..
-.oTRo..
-.oQQo..
-.o32o..
-.o32o..
-.o21o..
-..oo...
+.ooo......
+oUTTo.....
+oTTRo.....
+oTRRo.....
+oRRQo.....
+.oRQo.....
+.oTRo.....
+.oQQo.....
+.o32o.....
+.o21o.....
+o21o......
+o11o......
+.oo.......
 """,
     'back2': """
-.ooo...
-oUUTo..
-oUTRo..
-oTRRo..
-oRRQo..
-.oRQo..
-.oRRo..
-.oQQo..
-.o21o..
-.o11o..
-..oo...
+.ooo......
+oTTRo.....
+oTRRo.....
+oRRQo.....
+oRQQo.....
+.oRQo.....
+.oRRo.....
+oQQo......
+o21o......
+o11o......
+.oo.......
 """,
 }
 ARM_SL_DX = {}
 ARM_SR = {
     'mid': """
-...ooo.
-..oRRQo
-..oTRQo
-..oRRQo
-..oRQQo
-..oRQo.
-..oTTo.
-..oQQo.
-..o21o.
-..o21o.
-.o21o..
-.o21o..
-.o221o.
-.o11o..
-..oo...
+......ooo.
+.....oRRQo
+.....oTRQo
+.....oRRQo
+.....oRQQo
+.....oRQo.
+.....oTTo.
+.....oQQo.
+.....o21o.
+.....o21o.
+....o21o..
+....o21o..
+....o221o.
+....o11o..
+.....oo...
 """,
     'fwd1': """
-...ooo.
-..oRRQo
-..oTRQo
-..oRRQo
-..oRQQo
-..oRQo.
-..oTTo.
-..oQQo.
-.o21o..
-.o21o..
-.o21o..
-o21o...
-o21o...
-o221o..
-o11o...
-.oo....
+......ooo.
+.....oRRQo
+.....oTRQo
+.....oRRQo
+.....oRQQo
+.....oRQo.
+.....oTTo.
+....oQQo..
+....o21o..
+...o21o...
+...o21o...
+...o21o...
+..o221o...
+..o221o...
+..o11o....
+...oo.....
 """,
     'fwd2': """
-...ooo.
-..oRRQo
-..oTRQo
-..oRRQo
-..oRQQo
-..oRQo.
-..oTTo.
-.oQQo..
-.o21o..
-.o21o..
-o21o...
-o21o...
-o21o...
-o221o..
-o21o...
-o11o...
-.oo....
+......ooo.
+.....oRRQo
+.....oTRQo
+.....oRRQo
+.....oRQo.
+.....oTTo.
+....oQQo..
+...o222o..
+..o221o...
+..o221o...
+.o221o....
+.o221o....
+o2221o....
+o2221o....
+o2211o....
+.o11o.....
+..oo......
 """,
     'back1': """
-...ooo.
-..oRRQo
-..oRRQo
-..oRQQo
-..oQQQo
-..oRQQo
-..oRRo.
-..oQQo.
-..o21o.
-..o21o.
-..o11o.
-...oo..
+......ooo.
+.....oRRQo
+.....oRRQo
+.....oRQQo
+.....oQQQo
+.....oRQQo
+.....oRRo.
+.....oQQo.
+.....o21o.
+.....o11o.
+......o11o
+......o11o
+.......oo.
 """,
     'back2': """
-...ooo.
-..oRRQo
-..oRQQo
-..oQQQo
-..oRQQo
-..oRQo.
-..oRQo.
-..oQQo.
-..o11o.
-..o11o.
-...oo..
+......ooo.
+.....oRRQo
+.....oRQQo
+.....oQQQo
+.....oRQQo
+.....oRQo.
+.....oRQo.
+......oQQo
+......o11o
+......o11o
+.......oo.
 """,
 }
 ARM_SR_DX = {}
@@ -195,146 +198,164 @@ LEGS_S_IDLE = """
 .ooooooooooooo.
 """
 
-# walk S, today's 8 frames (sheet columns 1-8): contact, down, passing, up, then the other leg.
-# a foot stepping toward the camera lands a row lower (y62) and a boot taller; a foot pushing off lifts and shortens.
+# walk S, today's 8 frames (sheet columns 1-8): contact, down, passing, up, then the other leg. Round 8 (critic: on the
+# S ground track both boots rode down with the body, skating): facing S the body comes toward the camera, so a planted
+# boot CLIMBS the frame while it carries the weight: it lands two rows low (sole y63, nearest the camera), then y61, y59
+# and pushes off at y57 (2 rows a frame; the frame's height allows no more, so at the game's 3 px a frame it gives a
+# little, 1 px a frame, where it rode the full 3 before). The free foot lifts behind (y56), passes lifted with a lit
+# knee, reaches forward and lands low. A leg behind the body is shorter and a step darker.
 LEGS_S = [
-    # 1 contact: L' forward (sole y62), R' back, its boot tucked up behind (sole y58)
+    # 1 contact: L' forward, its sole on y63 (two rows nearer the camera), R' toeing off behind, short and a step darker (sole y56)
+    """
+.oNMMMMHHHHHGo.
+.oNMMMMoMHHHGo.
+..oNMMMoMHHHo..
+..oNMMMoHHHGo..
+..oNMMHoHHGGo..
+..oNMMHoXXWWo..
+..oNMMHoXXXWo..
+..oNMMHoWXXWo..
+..oNNMHoooooo..
+..oNMMHo.......
+..oMMHHo.......
+..oZYYXo.......
+..oZYYXo.......
+.oYZYYXo.......
+.oZZYYXo.......
+.ooooooo.......
+""",
+    # 2 down: L' planted, its sole climbing to y61 as the body passes over it; R' lifted behind (sole y56)
+    """
+.oNMMMMHHHHHGo.
+.oNMMMMoHHHHGo.
+..oNMMMoHHHGo..
+..oNMMMoHHGGo..
+..oNMMHoHHGGo..
+..oNMMHoXXWWo..
+..oNMMHoXXXWo..
+..oNMMHoWXXWo..
+..oMMHHoooooo..
+..oZYYXo.......
+..oZYYXo.......
+.oYZYYXo.......
+.oZZYYXo.......
+.ooooooo.......
+...............
+...............
+""",
+    # 3 passing: L' planted under the body (sole y59); R' passing, lifted, its knee forward with a lit cap (sole y57)
     """
 .oNMMMMHHHHHGo.
 .oNMMMMoMHHHGo.
 ..oNMMMoMHHHo..
 ..oNMMMoMHHGo..
+..oNMMHoNMHGo..
 ..oNMMHoMHHGo..
-..oNMMHoMHGGo..
-..oNMMHoXYXWo..
-..oNMMHoXYXWo..
-..oMMHHoYXXWo..
-..oZYYXoXXWWo..
-..oZYYXoooooo..
-.oYZYYXo.......
-.oZYYYXo.......
-.oZZYYXo.......
-.ooooooo.......
-""",
-    # 2 down: L' planted, R' lifting (sole y59)
-    """
-.oNMMMMHHHHHGo.
-.oNMMMMoHHHHGo.
-..oNMMMoMHHHo..
-..oNMMMoMHHGo..
-..oNMMHoMHHGo..
-..oNMMHoMHGGo..
-..oNMMHoGHGGo..
-..oMMMHoXYXWo..
-..oMMHHoXYXWo..
-..oZYYXoYXXWo..
-..oZYYXoXXXWo..
-.oYZYYXoooooo..
-.oZZYYXo.......
-.ooooooo.......
-""",
-    # 3 passing: L' planted, R' passing, its knee forward (a lit cap)
-    """
-.oNMMMMHHHHHGo.
-.oNMMMMoHHHHGo.
-..oNMMMoMHHHo..
-..oNMMMoMHHGo..
-..oNMMHoMHHGo..
-..oNMMHoMHHGo..
-..oNMMHoGHGGo..
-..oMMMHoXYXWo..
-..oMMHHoXYXWo..
-..oZYYXoYXXWo..
-..oZYYXoXXXWo..
-.oYZYYXoooooo..
-.oZZYYXo.......
-.ooooooo.......
-""",
-    # 4 up: L' pushing, R' reaching forward (sole y60)
-    """
-.oNMMMMHHHHHGo.
-.oNMMMMoHHHHGo.
-..oNMMMoMHHHo..
-..oNMMMoMHHGo..
-..oNMMHoMHHGo..
-..oNMMHoMHHGo..
-..oNMMHoMHGGo..
-..oMMMHoMHHGo..
 ..oMMHHoXYXWo..
 ..oZYYXoXYXWo..
 ..oZYYXoYXXWo..
-.oYZYYXoXXXXWo.
-.oZZYYXooooooo.
+.oYZYYXoooooo..
+.oZZYYXo.......
 .ooooooo.......
+...............
+...............
+...............
+...............
 """,
-    # 5 contact: R' forward (sole y62), L' back, its boot tucked up behind (sole y58)
+    # 4 up: L' pushing off behind, short and a step darker (sole y57); R' reaching forward, lifted (sole y61)
+    """
+.oNMMMMHHHHHGo.
+.oNMMMMoMHHHGo.
+..oNMMMoMHHHo..
+..oNMMHoMHHGo..
+..oMMHHoMHHGo..
+..oYYXXoMHHGo..
+..oYXXXoMHHGo..
+..oYXXWoMHGGo..
+..oXXXWoMHGGo..
+..ooooooXYXWo..
+.......oXYXWo..
+.......oXYXXWo.
+.......oYYXXWo.
+.......ooooooo.
+...............
+...............
+""",
+    # 5 contact: R' forward, its sole on y63; L' toeing off behind, short and a step darker (sole y56)
+    """
+.oNMMMMHHHHHGo.
+.oNMMMMoMHHHGo.
+..oNMMMoMHHHo..
+..oMMMHoMHHGo..
+..oMMHHoMHHGo..
+..oYYXXoMHHGo..
+..oYXXXoMHGGo..
+..oXXXWoMHHGo..
+..ooooooMHGGo..
+.......oMHHGo..
+.......oMHGGo..
+.......oXYXWo..
+.......oXYXWo..
+.......oXYXXWo.
+.......oYYXXWo.
+.......ooooooo.
+""",
+    # 6 down: R' planted, its sole climbing to y61; L' lifted behind (sole y56)
+    """
+.oNMMMMHHHHHGo.
+.oNMMMMoHHHHGo.
+..oNMMMoMHHHo..
+..oMMMHoMHHGo..
+..oMMHHoMHGGo..
+..oYYXXoMHHGo..
+..oYXXXoMHGGo..
+..oXXXWoMHHGo..
+..ooooooMHGGo..
+.......oXYXWo..
+.......oXYXWo..
+.......oXYXXWo.
+.......oYYXXWo.
+.......ooooooo.
+...............
+...............
+""",
+    # 7 passing: R' planted under the body (sole y59); L' passing, lifted, its knee forward with a lit cap (sole y57)
     """
 .oNMMMMHHHHHGo.
 .oNMMMMoMHHHGo.
 ..oNMMMoMHHHo..
 ..oNMMMoMHHGo..
-..oNMMHoMHHGo..
-..oNMHHoMHGGo..
-..oZYXXoMHHGo..
-..oZYYXoMHGGo..
-..oYYXXoMHGGo..
-..oZYXXoXYXWo..
-..ooooooXYXWo..
-.......oXYXXWo.
-.......oYYXXWo.
-.......oYYXXWo.
-.......ooooooo.
-""",
-    # 6 down: R' planted, L' lifting (sole y59)
-    """
-.oNMMMMHHHHHGo.
-.oNMMMMoHHHHGo.
-..oNMMMoMHHHo..
-..oNMMMoMHHGo..
-..oNMMHoMHHGo..
-..oNMHHoMHGGo..
-..oMMHHoMHHGo..
-..oZYXXoMHGGo..
-..oZYYXoMHGGo..
-..oYYXXoXYXWo..
-..oZYXXoXYXWo..
-..ooooooXYXXWo.
-.......oXYXXWo.
-.......ooooooo.
-""",
-    # 7 passing: R' planted, L' passing, its knee forward (a lit cap)
-    """
-.oNMMMMHHHHHGo.
-.oNMMMMoHHHHGo.
-..oNMMMoMHHHo..
-..oNMMMoMHHGo..
-..oNMMHoMHHGo..
-..oNMHHoMHGGo..
-..oMMHHoMHHGo..
-..oZYXXoMHGGo..
-..oZYYXoMHGGo..
-..oYYXXoXYXWo..
-..oZYXXoXYXWo..
-..ooooooXYXXWo.
-.......oXYXXWo.
-.......ooooooo.
-""",
-    # 8 up: R' pushing, L' reaching forward (sole y60)
-    """
-.oNMMMMHHHHHGo.
-.oNMMMMoHHHHGo.
-..oNMMMoMHHHo..
-..oNMMMoMHHGo..
-..oNMMHoMHHGo..
+..oNNMHoMHHGo..
 ..oNMMHoMHGGo..
-..oNMMHoMHHGo..
-..oMMMHoMHGGo..
-..oZYYXoMHGGo..
+..oZYYXoMHHGo..
 ..oZYYXoXYXWo..
 ..oYYYXoXYXWo..
-.oYZYYXoXYXXWo.
-.oooooooXYXXWo.
+..ooooooXYXXWo.
+.......oYYXXWo.
 .......ooooooo.
+...............
+...............
+...............
+...............
+""",
+    # 8 up: R' pushing off behind, short and a step darker (sole y57); L' reaching forward, lifted (sole y61)
+    """
+.oNMMMMHHHHHGo.
+.oNMMMMoHHHHGo.
+..oNMMMoHHHGo..
+..oNMMHoHHGGo..
+..oNMMHoHHGGo..
+..oNMMHoXXWWo..
+..oNMMHoXXXWo..
+..oNMMHoWXXWo..
+..oMMHHoWXXWo..
+..oZYYXoooooo..
+..oZYYXo.......
+.oYZYYXo.......
+.oZZYYXo.......
+.ooooooo.......
+...............
+...............
 """,
 ]
 
@@ -351,12 +372,12 @@ ARMS_S = [('back2', 'fwd2'), ('back1', 'fwd1'), ('mid', 'mid'), ('fwd1', 'back1'
 # extreme), a 3 px hand. Far arm: the same hand-typed poses in the far side's darker steps (FAR), behind the torso.
 ARM_EN = {
     'mid': """
-.QUTQ.
-QUUTRQ
-QUTTRQ
-QUTRRQ
-.QTRQ.
-.QUUQ.
+.oUTo.
+oUUTRo
+oUTTRo
+oUTRRo
+.oTRo.
+.oUUo.
 .oQRo.
 .o33o.
 ..o32o
@@ -367,12 +388,12 @@ QUTRRQ
 ...oo.
 """,
     'fwd1': """
-.QUTQ...
-QUUTRQ..
-QUTTRQ..
-.QUTRQ..
-.QTTRQ..
-..QUUQ..
+.oUTo...
+oUUTRo..
+oUTTRo..
+.oUTRo..
+.oTTRo..
+..oUUo..
 ..oQRRo.
 ...o332o
 ....o32o
@@ -382,12 +403,12 @@ QUTTRQ..
 .....oo.
 """,
     'fwd2': """
-.QUTQ........
-QUUTRQ.......
-.QUTRQ.......
-.QUTTRQ......
-..QTTRQ......
-..QUUUQ......
+.oUTo........
+oUUTRo.......
+.oUTRo.......
+.oUTTRo......
+..oTTRo......
+..oUUUo......
 ...oQRRooo...
 ....oo3332oo.
 ......oo3322o
@@ -395,12 +416,12 @@ QUUTRQ.......
 ..........oo.
 """,
     'back1': """
-....QUTQ.
-...QUUTRQ
-...QUTTRQ
-...QUTRQ.
-..QUTRQ..
-..QUUQ...
+....oUTo.
+...oUUTRo
+...oUTTRo
+...oUTRo.
+..oUTRo..
+..oUUo...
 .oQRo....
 .o33o....
 o32o.....
@@ -409,13 +430,13 @@ o21o.....
 .oo......
 """,
     'back2': """
-.......QUTQ.
-......QUUTRQ
-......QUTRQ.
-.....QUTRQ..
-....QUTRQ...
-...QUUQ.....
-..oQRo......
+......oUUTo.
+.....oUUTRQo
+.....oUTRQo.
+....oUTRQo..
+...oUTRQo...
+..oUUQo.....
+.oQRRo......
 .o33o.......
 o32o........
 o21o........
@@ -481,19 +502,20 @@ LEGS_E = [
 ..........oooooooo...
 """,
     # 3 passing: near leg planted upright; round 7 (critic: the free foot hid behind the planted leg, the legs one
-    # column, standing): the far knee bends and its foot trails 3 px behind the planted heel, lifted 2 rows, toe down
+    # column, standing): the far knee bends and its foot trails 3 px behind the planted heel, lifted 2 rows, toe down;
+    # round 8 (critic: a 1-2 px shin beside the planted leg read as a kickstand): the trailing shin keeps 4 px
     """
 ......oNMMMMMHHHo....
 ......oNMMMMMHHo.....
 ......oNMMMMHHo......
-......oNMMMMHHo......
-.....ooNMMMHHo.......
-....oGoNMMHHo........
-...oHGooNMHHo........
-..oHGo.oNMHHo........
-..oHGo.oNMHHo........
-.oXWo..oZYYXoo.......
-oXXWo..oZYYYXXo......
+....oooNMMMMHHo......
+...oHGoNMMMHHo.......
+..oHHGoNMMHHo........
+.oHHGGooNMHHo........
+oHHGGo.oNMHHo........
+oHGGo..oNMHHo........
+oXXWo..oZYYXoo.......
+oXWWo..oZYYYXXo......
 .ooo...oZYYYYXXo.....
 .......oZZYYYXXXo....
 .......ooooooooooo...
@@ -560,8 +582,8 @@ oXXWo..oZYYYXXo......
 .....oNMMHHoGo.......
 ....oNMMHHoHGo.......
 ...oNMHHoooHGo.......
-..oNMHoo.oHHGo.......
-.oZYXo...oHGGo.......
+..oNMMHo.oHHGo.......
+.oZYXXo..oHGGo.......
 oZYYXo...oXXWo.......
 .oooo....oXXXXWo.....
 .........oXXXXXWo....
@@ -609,12 +631,12 @@ LEGS_N_IDLE = """
 # ---- facing W: drawn for W, lit from the same top-left light (the face toward the light), never a flipped E --------
 # near arm over the torso: x0 22, y0 38
 ARM_WN = """
-.QUTQ.
-QUUTRQ
-QUTTRQ
-QUTRRQ
-.QTRQ.
-.QUUQ.
+.oUTo.
+oUUTRo
+oUTTRo
+oUTRRo
+.oTRo.
+.oUUo.
 .oQRo.
 .o33o.
 o33o..
