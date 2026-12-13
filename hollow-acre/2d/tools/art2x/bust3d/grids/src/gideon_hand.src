@@ -1,0 +1,57 @@
+H name gideon_hand
+H # Gideon's hand on the far bicep (arms folded), hand-placed (P2 hands drill r4): ~25 px wrist to tip; each finger a round tube,
+H # its lit ridge (light, then base) along the upper side all the way to the tip, one rose shadow step underneath, maroon only in the
+H # 1 px gaps; the fingers fan down round the arm, rounded tips of different lengths, the sleeve dented under them
+H pal 0 #2c1607
+H pal 1 #6e352c
+H pal 2 #854637
+H pal 3 #9d5a42
+H pal 4 #b67952
+H pal 5 #cb976f
+H pal k #67464e
+H pal K #845f60
+H pal L #4d2c26
+H map 0 skin 0
+H map 1 skin 1
+H map 2 skin 2
+H map 3 skin 3
+H map 4 skin 4
+H map 5 skin 5
+H map k shirt 1
+H map K shirt 2
+H map L leather 3
+H front 0 0 40 40
+box 78 128 114 160
+# the underlay's tall knuckle block above the hand goes back to the apron
+row 131 86 LLLLLLLLL
+row 132 85 LLLLLLLLLLL
+row 133 84 LLLLLLLLLLLLL
+row 134 84 LLLLLLLLLLLLL
+row 135 84 LLLLLLLLLLLLL
+# the back of the hand: lit along the top, the base, a rose shadow toward the wrist's underside; a knuckle highlight per finger
+row 136 84 00000000000000000
+row 137 84 5555555555554 97 5555 101 0000
+row 138 84 5544444444445 97 4444 101 5555 105 0
+row 139 84 4444444444443 97 3333 101 4444 105 5 106 0
+row 140 84 4444444444443 97 1111 101 3333 105 4 106 4 107 0
+row 141 84 4444444444445 97 5555 101 1111 105 3 106 3 107 0
+row 142 84 4444444444444 97 4444 101 5555 105 0000
+row 143 84 3444444444443 97 3333 101 4444 105 5555 109 0
+row 144 84 3444444444443 97 1111 101 3333 105 4444 109 4 110 0
+row 145 84 3344444444445 97 5555 101 1111 105 3333 109 3 110 0
+row 146 84 3334444444444 97 4444 101 5555 105 00000
+row 147 84 2333444444443 97 3333 101 4444 105 5 106 0
+row 148 84 2333344444443 97 111 100 0 101 3333 105 4 106 4 107 0
+row 149 84 2233333333334 97 555 100 111 103 00 105 3 106 3 107 0
+row 150 84 2223333333333 97 444 100 555 103 0 105 00
+row 151 84 2222333333332 97 333 100 444 103 4 104 0
+row 152 84 0000000000000 97 000 100 333 103 3 104 0
+row 153 88 kkkkkkkkk 100 0000
+# the sleeve pressed under the tips: a dent (its own deep step) right under each tip and a short pinch running off it
+row 146 110 K
+row 147 108 KKK
+row 148 109 KK
+row 150 105 KK
+row 151 106 KK
+row 154 101 KKK
+row 155 102 K

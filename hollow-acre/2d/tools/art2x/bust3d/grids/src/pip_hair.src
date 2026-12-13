@@ -1,0 +1,121 @@
+H name pip_hair
+H # Everett's hair, hand-placed (P2 hair drill r4): a full side-swept fringe in four locks, a lifted top, four back tufts to points
+H pal 0 #2d1a08
+H pal 1 #3a1c10
+H pal 2 #4e2c1e
+H pal 3 #6e4028
+H pal 4 #965e36
+H pal 5 #bc8a56
+H pal 6 #ead4ae
+H pal s #dda191
+H ramp hair 0123456
+H map s skin 3
+box 46 2 132 66
+# ---- pass 1+2: back to front
+# the back of the head's hair under the tufts, so no background shows through between them
+mass 2 96,20 106,15 114,17 120,25 122,36 118,46 112,50 106,46 100,34
+# BT4: the nape tuft above the ear, in shade
+mass 2 104,38 112,40 117,48 118,59 113,54 108,48
+mass 3 106,40 111,42 114,48 113,52 109,47
+# BT3: down and out to the right
+mass 3 104,30 114,33 121,40 124,48 128,53 122,50 117,44 110,40 104,38
+mass 4 106,31 114,33 119,37 113,36 107,34
+# BT2: straight out to the right
+mass 3 102,21 110,19 118,20 123,24 116,28 108,31 102,30
+mass 4 104,22 110,21 117,22 110,24 105,25
+# BT1: up and out to the top right
+mass 4 96,18 102,12 108,8 113,4 115,9 110,14 104,20 100,24
+mass 5 98,17 103,12 108,9 112,6 110,11 104,16 99,19
+# NS: the near side, short, tapering to the top of the ear
+mass 3 100,30 108,36 112,44 111,55 107,58 104,50 100,42
+mass 4 101,32 106,37 109,44 106,44 103,38
+# T1: the lifted top, a lock standing up at the crown
+mass 4 70,22 74,16 82,12 86,8 88,12 96,13 104,16 100,22 90,22 80,22
+mass 5 72,20 76,16 83,13 86,10 87,13 94,15 88,16 80,17 74,20
+# FB: the back fringe lock, to the far temple
+mass 4 98,18 88,18 78,20 68,24 60,30 55,38 52,47 57,44 62,38 70,32 80,28 90,26 98,26
+mass 5 96,19 86,19 76,21 67,25 60,31 56,38 59,36 64,31 71,27 80,24 90,22
+# FA: the front fringe from the part across the forehead, four tips along its lower edge
+mass 4 101,22 92,26 82,30 72,35 64,41 59,47 57,55 61,50 66,55 71,51 79,54 82,49 90,51 93,46 98,43 102,37 104,30 103,24
+mass 5 99,24 91,27 81,31 72,36 65,42 61,47 64,46 68,41 75,37 84,33 93,29 99,27
+mass 3 61,50 66,55 71,51 79,54 82,49 90,51 93,46 98,43 102,37 104,30 103,34 99,40 94,44 90,47 85,47 80,50 75,49 70,49 66,50 63,48
+# ---- pass 3: wedges (near-black, thick at the tuck) and one crescent per lock, each its own size
+# FB tucks under FA along FA's upper edge, deepest by the part
+row 23 98 1111
+row 24 94 11111
+row 25 91 1112
+row 26 87 1122
+row 27 84 222
+row 28 81 222
+row 29 78 22
+row 30 76 22
+row 31 74 2
+row 32 72 2
+row 34 69 2
+# the fringe's locks parted from each notch, thin, fading up toward the part
+row 49 62 1
+row 48 63 2
+row 47 64 2
+row 45 65 2
+row 50 71 1
+row 49 72 2
+row 48 73 2
+row 47 74 2
+row 45 76 2
+row 48 82 1
+row 47 83 2
+row 46 84 2
+row 45 85 2
+row 43 87 2
+row 45 93 1
+row 44 94 2
+row 43 95 2
+row 41 97 2
+# T1's root over BT1 and FB
+row 17 96 11
+row 18 96 111
+row 19 97 11
+row 21 70 22
+row 22 72 222
+# BT2 under BT1, BT3 under BT2, BT4 and NS under BT3: wedges at the roots
+row 23 103 1111
+row 24 104 111
+row 25 105 1
+row 31 103 11111
+row 32 104 111
+row 33 106 1
+row 38 104 1111
+row 39 105 1111
+row 40 107 11
+# crescents
+row 14 79 6666
+row 13 82 66
+row 29 64 66
+row 28 66 66
+row 43 62 6
+row 42 63 66
+row 39 70 66
+row 38 72 66
+row 35 81 6666
+row 34 83 6666
+row 33 86 66
+row 31 92 66
+row 30 94 6
+row 14 106 666
+row 13 109 6
+# tips in the fringe's lower edge over the near brow (was one smooth diagonal)
+row 44 94 4443
+row 45 94 443
+row 46 95 43
+row 47 96 3
+row 40 99 4443
+row 41 100 443
+row 42 101 43
+row 43 102 3
+# each lock's shaded underside: FB and T1 a step darker along their lower edges
+mass 3 60,31 70,32 80,28 90,26 98,26 90,27 80,30 70,34 62,38
+mass 3 74,20 80,22 90,22 100,22 90,21 80,21
+# ---- pass 4: the outline
+ring 0 1
+# ---- the hair's cast shadow on the forehead
+drop s 01 54,40,104,62

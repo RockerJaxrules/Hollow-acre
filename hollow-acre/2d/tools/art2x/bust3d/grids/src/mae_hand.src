@@ -1,0 +1,48 @@
+H name mae_hand
+H # Caitlyn's hand on the hip, hand-placed (P2 hands drill r4): on the forearm's own steps, light along the top, a rose shadow over
+H # the lower-right third and on each finger's right side, maroon only in the gaps by the knuckles; the fingers fan (index left,
+H # pinky right) so denim shows between the tips; no lone light px at the tips
+H pal 0 #33190a
+H pal 1 #a9696a
+H pal 2 #c68880
+H pal 3 #dfa597
+H pal 4 #f7d2b4
+H pal 5 #fad8b8
+H pal J #2a2d62
+H pal j #42518d
+H map 0 skin 0
+H map 1 skin 1
+H map 2 skin 2
+H map 3 skin 3
+H map 4 skin 4
+H map 5 skin 5
+H map J jeans 1
+H map j jeans 3
+H front 0 0 40 40
+box 82 178 110 210
+row 181 103 0
+row 182 101 00 103 55 105 4
+row 183 99 1 100 554433
+row 184 97 1 98 554443322
+row 185 95 1 96 55544433322
+row 186 93 1 94 5554444333222
+row 187 92 1 93 55544443333222
+row 188 91 1 92 555444443333222 107 0
+row 189 90 1 91 5544444433332222 107 0
+row 190 89 1 90 5444444433332222 106 0
+row 191 88 1 89 54444444333332222 106 0
+row 192 87 1 88 54444443433333222 105 0
+row 193 87 1 88 5434443433233222 104 0
+row 194 86 1 87 544 90 1 91 443 94 1 95 433 98 1 99 332 102 0
+row 195 86 1 87 544 90 0 91 443 94 0 95 433 98 0 99 322 102 0
+row 196 85 1 86 544 89 0 90 j 91 443 94 0 95 433 98 0 99 j 100 322 103 0
+row 197 85 1 86 443 89 0 90 j 91 443 94 0 95 j 96 433 99 0 100 322 103 0
+row 198 84 1 85 443 88 0 89 jj 91 443 94 0 95 j 96 433 99 0 100 32 102 0
+row 199 84 1 85 443 88 0 89 jj 91 443 94 0 95 j 96 433 99 0 100 0 101 3 102 0
+row 200 83 1 84 433 87 0 88 jjj 91 443 94 0 95 jj 97 433 100 0 101 0 102 J
+row 201 83 1 84 433 87 0 88 jjj 91 433 94 0 95 jj 97 332 100 0 101 J
+row 202 83 0 84 32 86 0 87 jjjj 91 433 94 0 95 jj 97 32 99 0
+row 203 84 0 85 0 86 J 87 jjjj 91 332 94 0 95 jj 97 00 99 J
+row 204 84 JJ 87 jjjj 91 32 93 0 94 j 95 jj 97 JJ
+row 205 91 0 92 0 93 J
+row 206 91 JJ
