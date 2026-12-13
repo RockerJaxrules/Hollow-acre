@@ -3472,3 +3472,15 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   view: if only the lid, the hole and the irons show, the edges are too dark).
 - [reset r11 crate confirmation, presentation] Every view the critic sees is saved with transparency like the
   comparisons; an opaque grey background behind the 4x, grey and night views read as a grey border and marked us down.
+- [reset r12 critic, her 8, him 7, walk S 7.5, walk E 7.5, crate 7.5; bars 8.5 and 8.5] Two hair attempts on him read
+  young or anime: a mop on a style-2 head reads young (side points facing S, a pompadour side on, a walnut of even strokes
+  from behind); a hat reads adult farmer. On a style-2 adult man, break the outline with costume (a hat, a collar), not hair.
+- [reset r12 critic] Secondary motion must move a TIP 1-2 px clearly: a 1-row change on a big mass is invisible at 1x
+  (her walk E flick risen a row read as rigid). Check by flipping two frames: the tip pixel itself must move.
+  **[repeated: r11]** Hair lags in EVERY facing: walk S kept the same hair in all 8 frames.
+- [reset r12 critic] A back view needs the same unevenness as the front: two flicks mirrored on one row from behind read
+  as a BELL ON A STALK however uneven the front is (drop the long side's flick 3 rows lower than the short side's).
+- [reset r12 critic, crate] A drop shadow that shows only as a small block beside one foot reads as a stray and the
+  crate floats: a contact shadow as a 2 px strip along the whole bottom edge, extending a little down and right. Irons
+  and a dark brace lead the eye over a pale lid: the irons a step down or the lid's lip a step up. Unequal lit boards with
+  varied bevels fixed "one dull mass" (separate boards at 4x, survives grey and night).
