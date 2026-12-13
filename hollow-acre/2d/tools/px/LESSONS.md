@@ -3264,3 +3264,16 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   creases, the hue drift INSIDE each value step, pointed tips on the light/shade edge, limbs in a plum pocket, a trunk at
   1/5 of the crown with roots, bark lights and a knot.
 - [F4 code] A 1-D boolean column used as pc.step[col] selects whole ROWS: index the column too (pc.step[col, x]).
+- [F4 stone r6, a stall at 7.0] Beside Sun Haven the gap was line weight and contrast, not more detail: joints and lips at
+  Sun Haven's own weight (1 native px), near-black joints in shade beside a crisp lit lip right under them, one quiet
+  tone per stone. Sun Haven's slate drum is DARK (stone .31, joints .21, lips .40) under a LIGHT coping: the contrast is
+  between the parts, and the small parts (roller, rope, fragment) each need their own value and a clear shape.
+- [F4 stone drill] On a cylinder laid by arc length, joints and lips measured in arc units shrink to 1 px toward the
+  sides: cut them in SCREEN pixels (a block-id change within N px).
+- [F4 stone drill] cloth grey's deep #403d45 is the critic sheet's background colour (#3a383e): a flat area of it reads as
+  a hole. Keep the deep for joints and thin bands, or take a deep a hair off it in hue and value.
+- [F4 leaves r2, 5 against 7] A one-volume light painted as one field reads as 'a soft painting next to crisp pixel
+  clumps': the volume's light must be carried by leaf CLUMPS at Sun Haven's size, each with a lit edge, a body and a
+  dark crease, and the shade side needs a middle step (orange -> rust -> plum) and near-black pockets, not one flat plum.
+- [F1 tools] Line density at a coarser density counts line RUNS (pixels / stroke width), not pixels, and the outline is
+  taken as deep as one Sun Haven pixel; check any such measure on Sun Haven's own natives blown up to that density.
