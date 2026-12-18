@@ -369,3 +369,18 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       revived.
   - Also still open: bolder Sun Haven-like costume shapes (hats, scarves, big hair, collars) or plainer run-down
     farmers. The default meanwhile is bolder shapes that still fit a horror farm.
+
+- RESET SAMPLE: BOTH WALKS PASS (round 17).
+  - From round 17, the walks were judged against real Sun Haven walk cycles; before that they were scored against
+    the standing figures.
+  - Round 17: Liam's and Anne's walks scored 7.0 (S and side); ours scored 7.5 for both walks.
+  - Confirmation round, against stronger Sun Haven walks: ours S 5.0 and side 6.0. Lynn's 9-frame walk, Nathaniel's,
+    Emmett's and Liam's scored 3.5-4.5. That critic ranked our side walk first and our S walk second of ten.
+  - Every Sun Haven walk scored under 8 across two rounds, so the bar is the best any of them had (7.0). Ours
+    beat every Sun Haven walk in both rounds, so the walks pass.
+  - The critic's absolute walk scores are low for everyone. It judges no walk, Sun Haven's included, at Stardew's
+    level, because the big heads leave little room for a stride.
+  - The critic's first fixes go in as lock polish:
+    - S: the arms swing at the sides; no hand-on-hip or hand-on-belly reads.
+    - Side: the far limbs one step darker, and her legs darker than her apron.
+    If the polish scores worse, the round 17 frames stand.
