@@ -81,9 +81,17 @@ TOP_F = garment(T('cloth', 'white', 1), mix(T('glass', 'glass', 3), T('cloth', '
 # purple deep and base, shadow purple base, base purple light, light a mix of purple light and highlight
 # round 11 (coordinator: push the saturated accents harder against the near-black): the deep step down to purple's own
 # deep (L* 18, a near-black violet) on the seams, the lacing and the shaded edge, so the lit violet sits beside near-black
-BODICE_F = [OUTLINE, T('cloth', 'purple', 1), T('cloth', 'purple', 3),
-            T('cloth', 'purple', 4), mix(T('cloth', 'purple', 4), T('cloth', 'purple', 5), 0.35), None]
-APRON_F = [OUTLINE, T('wood', 'dark', 1), T('wood', 'dark', 2), T('wood', 'dark', 3), T('wood', 'dark', 4), None]
+# round 17 (her lock polish; critic: her violet is dusty, chroma 16.6 for the family in measures.json): the master purple
+# and plum ramps cap violet at chroma 36 (no stated mix of two master steps reaches 37; checked over every pair). So the
+# bodice's shadow, base and light are three hand-picked violets at the SAME L* as round 16's steps (38, 48, 59, so the
+# grey values do not move) with the chroma raised as Sun Haven's purples measure (43 -> 54): shadow #604e95 (L* 38,
+# C 44, hue 304), base #8a5fb1 (L* 48, C 50, hue 312), light #b179c7 (L* 59, C 48, hue 318), shifting toward magenta
+# as they lighten. The deep stays purple's own near-black
+BODICE_F = [OUTLINE, T('cloth', 'purple', 1), '#604e95', '#8a5fb1', '#b179c7', None]
+# round 17 (her lock polish; critic: in grey her apron and the trousers merge into one dark block from the waist to the
+# boots): the apron a value step up, on wood.mid (deep, shadow, base, light: L* 22, 32, 42, 54, was 17-44), so its lit
+# hem lip sits two steps over the trousers below it
+APRON_F = [OUTLINE, T('wood', 'mid', 1), T('wood', 'mid', 2), T('wood', 'mid', 3), T('wood', 'mid', 4), None]
 BOT_F = garment(T('cloth', 'brown', 1), T('cloth', 'brown', 2), T('cloth', 'brown', 3), T('cloth', 'brown', 4))   # .33
 # round 14 (a near-black ramp of greys was flat, hue -17 over 14 L*): the deep a violet near-black (plum deep), the lit
 # edge a warm grey (a mix of black base and wood.dark light, hue 58), so the boots shift violet -> warm like Sun Haven's

@@ -30,8 +30,11 @@ PAL = {
     # from hue 4 to 68 over 48 L*
     'a': C.mix(R('hair', 'auburn')[1], R('cloth', 'plum')[1], 0.3), 'b': C.mix(R('hair', 'auburn')[2], R('leaves', 'autumn')[2], 0.5),
     'c': C.mix(R('hair', 'auburn')[3], R('metal', 'copper')[3], 0.5),
-    'd': R('hair', 'auburn')[4], 'e': C.mix(R('leaves', 'autumn')[3], R('cloth', 'ochre')[3], 0.3),
-    'E': C.mix(R('leaves', 'autumn')[4], R('cloth', 'ochre')[4], 0.35),
+    'd': R('hair', 'auburn')[4],
+    # round 17 (critic: brighten the orange lit edges on the front boards): the edge a mix of autumn light and highlight
+    # (L* 71, C 55, was L* 65), the second bevel row a mix of autumn base and light (L* 56, C 48, was L* 53, C 40)
+    'e': C.mix(R('leaves', 'autumn')[3], R('leaves', 'autumn')[4], 0.4),
+    'E': C.mix(R('leaves', 'autumn')[4], R('leaves', 'autumn')[5], 0.5),
     # the lid, the lightest plane, in three steps (round 14: it was 84 % one colour, flat): shadow copper light (the grain,
     # the far right), base a mix of copper light and ochre highlight, light a mix of that base and ochre highlight (the lit
     # back edge and front board's top row), hue 62 -> 79
@@ -82,16 +85,22 @@ PAL = {
 # gap in the bottom outline): the hole moved into the lid's right third with two teeth in its edge (a pale splinter
 # hanging from the back board, a tooth of the front board rising), its lower lip lit, the lid's lit front lip unbroken
 # below it; the bite out of the bottom board's foot filled. The lid otherwise as round 15.
+# Round 17 (critic: at 1x the hole is a notch or a knot, damage only at 4x; the lid's two grain rows run parallel): the
+# hole 10 x 4 px in the lid's right third, its top and left inner edges the darkest wood, a near-black core with a solid
+# 4 x 3 block, crossed by a 2 px pale splinter hanging from the back board's edge to the lit front lip, the far face lit,
+# one bite up into the back board so the top edge is not a straight slot;
+# the back board's grain one dash wandering down into the knot, the front board's one short dash rising the other way
+# at a different place (no two parallel rows). The one lit plane, the lip and the shaded right end as round 16
 # Columns: 0 and 33 the outline; 1-4 the lit post; 5 and 28 the joints; 6-27 the boards; 29-32 the shaded post.
 BODY = (3, 1, """
 ...................................
 ...................................
 .ooooooooooooooooooooooooooooooooo.
-oQQQQQQQPPpppPPPPPPPPPPppppppppPpo.
-oQQQPPPpdpPPPPPPPPPPPPPaooQoooepbo.
-oooooooooooooooooooooooooooooooooo.
-oQQQQQQQQQPPPPPPPPPPPPPaoooPooePpo.
-.oPPPPPPpppPPPPPPPPPPPpaooeeePPpdo.
+oQQQQQQQPPppPPPPPPPppppppppaappPpo.
+oQQQPPPpdpPPPPPPPPPPaQQaaaaaaaepbo.
+ooooooooooooooooooooaoQQooooooeooo.
+oQQQQQQQQQPPPPPppPPPaooQQoooooePpo.
+.oPPPPPPPPPPPppPPPPPaoooQQooooepdo.
 ..oEEEEEEEEEEEEEEEEEEEEEEEEEEEeddo.
 .ooooooooooooooooooooooooooooooooo.
 ohggfaEEEEEEEEEEEEEEEEEEEEEEaggffo.

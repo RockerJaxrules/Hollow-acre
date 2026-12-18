@@ -260,15 +260,18 @@ oRRUTTTTTTTRRo..
 # Round 10 (critic: a dark field with scattered light pixels, speckle): drawn folds only: gathers under the band, two
 # fold valleys fanning outward with a lit ridge between them drifting right, a lit left edge, a lit hem lip. Round 11
 # (critic: the loose tie read as clutter and made a dark lump at the hip with the hidden back hand): the tie dropped
+# round 17 (her lock polish; critic: in grey the apron and the trousers merge, waist to boots): the apron a step lighter
+# (core.APRON_F) with ONE fold (a lit crease with its shadow beside it, drifting out toward the hem) in place of the
+# scattered streaks, a lit left edge, the shaded right side, and an unbroken lit hem lip two steps over the trousers
 APRON_S = (17, 46, """
 ooouuuuttttsro.
 ootsrtuutsrtso.
-outrstuttssrsro
-oursttutttssrro
-ourstttuttssrro
-oursttttuttsrro
-ourstttttutsrro
-ouuuuuttuuttsso
+outttttusttssro
+outttttusttssro
+outtttttusttsro
+outtttttusttsro
+outttttttustsro
+ouuuuuuuuuuuuso
 ooooooooooooooo
 """)
 # round 7 (critic: the side apron a tan box outlined all round, a holster): the band round the waist with the bow at

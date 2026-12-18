@@ -3564,3 +3564,19 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   one dark block in grey: lift the apron a step, give it a lit hem lip and one fold.
 - [reset r16 critic] **[repeated: r2, r12]** Arms hanging as straight grey tubes away from the body: the forward arm
   bent at the elbow, 2 px shorter, the hand over the thigh, shaded as a form (a lit front edge, one shadow side).
+- [reset r17 walk drill, measured] Sun Haven's NPC walks (Liam, Anne, Emmett, Giuseppe, Elizabeth; 40x52 frames, 5 a
+  facing; STUDY AND MEASURE ONLY, nothing traced or kept) beside ours at round 16:
+
+  | measure | Sun Haven | ours, round 16 |
+  |---|---|---|
+  | arm swing facing S | the sleeves hang fixed; the swing is in the HANDS: the forward hand drops 1-2 rows and widens 2 -> 3-4 px, the back hand shrinks to 1 px or hides (Emmett); or both forearms bend in over the belly 3-5 px (Liam) | the forward forearm a 14-row straight diagonal, 3-4 px in; the back arm short, a step darker, no hand |
+  | arm swing side on | ONE arm shows, hanging over the back half of the torso; its hand travels 2-7 px fore and aft (Giuseppe 2-4, Emmett 3-4, Liam 7), mostly inside the torso's outline | the near hand about 16 px from back to front extreme |
+  | back arm side on | the far arm NEVER shows behind the body (0 px in all five); its hand may peek 1-3 px in front of the chest, in the skin's shadow step, on 2-3 of 5 frames (Giuseppe). At the back extreme the NEAR hand breaks the back outline 1-3 px (Liam 1-2, Elizabeth 2-3, Emmett 0-2), skin at base or a step down | the near arm swung back as a long dark diagonal cut at the back outline, no hand (a missing forearm); the far arm a dark stub behind the back on frames 4-6 |
+  | bob | 1 px, down on the 2 passing frames of 5, in every facing of all five | 1 px down and 1 px up (a 2 px range) |
+  | hair and clothes | rigid (Emmett 0 px changed, Anne S 0) or a lock tip or curl shifting 1 px on the down frames (4-13 px of the head region change, bob removed); long hair or a cape from behind 28-35 px | the brim tips and her flick 1-2 px on frames 3-4 and 7-8; his neckerchief tail 1 px |
+  | stride | side on the feet span changes 3-4 px (9-13 px), each foot about 2 px; facing S the span changes 2-4 px | side on about 10 px between the feet at contact |
+  | far leg | one to two steps darker, a near-black boot with no lit edge and at most 1-2 accent px | a step darker (shadow and deep), boots shadow and deep |
+
+  What it says: Sun Haven's walks are SIMPLER than ours: the arms hug the body and the swing reads in the hands; the far
+  arm is hidden behind the body, never a stub; the near hand only just breaks the back outline at the back extreme. At
+  1x the read comes from the hands and the feet, not from an arm's whole length swung across the torso.

@@ -111,7 +111,10 @@ def walk_E(b, k):
     # round 6 (critic: a fixed tan box at the hip in all 8 frames read as a holster): the apron's front panel lags the near
     # thigh by a frame; the waistband and the bow hold
     apron = extra(m, 'E', 0, dy) + extra(m, 'E_PANEL', APRON_LAG_E[k], dy)
-    return [layer(G.ARM_EF[far], G.ARM_EF_X[far], 38 + dy), layer(G.LEGS_E[k], 14, 48), layer(tr, tx, ty + dy)] + \
+    # round 17 (measured: Sun Haven's far arm never shows behind the body side on; at most its hand peeks in front of the
+    # chest a step darker): the far arm is pasted only on its forward swing; swung back it stays hidden behind the torso
+    farm = [] if far.startswith('back') else [layer(G.ARM_EF[far], G.ARM_EF_X[far], 38 + dy)]
+    return farm + [layer(G.LEGS_E[k], 14, 48), layer(tr, tx, ty + dy)] + \
         apron + [layer(G.ARM_EN[near], G.ARM_EN_X[near], 38 + dy), layer(hrows, hx, hy + dy)] + hat(m, 'E', 0, dy, HEM_LAG_E[k])
 
 
