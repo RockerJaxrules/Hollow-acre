@@ -3580,3 +3580,11 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   What it says: Sun Haven's walks are SIMPLER than ours: the arms hug the body and the swing reads in the hands; the far
   arm is hidden behind the body, never a stub; the near hand only just breaks the back outline at the back extreme. At
   1x the read comes from the hands and the feet, not from an arm's whole length swung across the torso.
+- [reset r17 critic, her 8 (polish held, LOCKED at r17), him 7.5, walk S 7.5, walk E 7.5, crate 7.5; hidden people 8.5
+  and 9.0 (pass 8.5), crates 7.5 and 8.5 (pass 8.0); hidden walks 7.0 x4, ours 7.5, confirmation pending]
+  **[repeated: r1, r15, r16]** A back view under a wide brim reads as a GOBLET unless the skull keeps its width to a level
+  nape line, with ears and a wide neck.
+- [reset r17 critic] A thin diagonal scarf tail reads as a SASH at 1x; a kerchief is a triangle point plus a short tail.
+- [reset r17 critic] **[repeated: r1, r9, r15]** An interior hole reads as a SLOT at 1x; damage must break the outline
+  (the r11 smashed corner was the only damage that read at both 1x and 4x).
+- [reset r17 critic] The best figures run near-black to cream inside each colour group; mid-value clusters look flat.
