@@ -3588,3 +3588,11 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [reset r17 critic] **[repeated: r1, r9, r15]** An interior hole reads as a SLOT at 1x; damage must break the outline
   (the r11 smashed corner was the only damage that read at both 1x and 4x).
 - [reset r17 critic] The best figures run near-black to cream inside each colour group; mid-value clusters look flat.
+- [reset walk confirmation, both walks PASS and LOCKED at r17: walk S 5.0, walk E 6.0 against four Sun Haven walks at
+  3.5-4.5, bar 7.0 (the best any Sun Haven walk had), ours 7.5 in r17] Walks are judged against Sun Haven walks; Sun
+  Haven's own walks are simple, with small swings and the far arm hidden.
+- [reset walk confirmation] The side walk's passing frames must keep the legs apart in value: the far leg (and the far arm)
+  a step darker on its ramp in every frame, or the legs merge into one column.
+- [reset walk confirmation] A front-walk forward hand that crosses the belt reads as hand-on-belly, and an elbow-out back
+  arm as hand-on-hip: keep the swinging hand on the torso's outer edge (never past the belt's quarter line) and
+  foreshorten the back arm (shorter sleeve, the hand higher, tucked just behind the hip).
