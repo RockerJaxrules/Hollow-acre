@@ -20,7 +20,10 @@
      costume (no undo step), and the maker's figure draws her reset frames (idle S and walk S, 0 px from her lock); back on Male, untouched,
      it is today's default again; Drive keeps her look in the look and the save and the world draws it; a look you changed is never
      swapped, nor is the wardrobe's of a game in play, nor a save on Continue; an index that comes in after the maker opened still puts
-     her costume on; without ?sh=1 picking Female changes nothing and the figure is today's.
+     her costume on; without ?sh=1 picking Female changes nothing and the figure is today's;
+   - MEMORY: only the sheets with a frame to compose are fetched and decoded (her 6 walking sheets, none of her 30 empty tool sheets);
+     each is let go once no compose has read it for 3 s, while her look still draws and its HUD face is read back from the installed
+     sheet with nothing fetched or decoded; a look changed after that decodes them again from the kept files, with no download.
    Usage: node test_sh1.js <url of the build> [outdir]       PASS/FAIL/SKIP per check; exit code 1 on any FAIL. */
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');const zlib=require('zlib');
 const url=(process.argv[2]||'http://localhost:8766/test2d_rel367.html').replace(/\?.*$/,''),OUT=process.argv[3]||null;if(OUT)fs.mkdirSync(OUT,{recursive:true});
@@ -181,6 +184,28 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
     ok('default look: an index that comes in after the maker opened still puts her costume on',!r.idx&&r.st.b==='f'&&r.st.enc===r.def&&r2.idx&&r2.st.enc===r2.her&&r2.st.hist===1,
       {before:{idx:r.idx,today:r.st.enc===r.def},after:{idx:r2.idx,hers:r2.st.enc===r2.her,hist:r2.st.hist}});
     ok('default look (index late): no page errors',M.errs.length===0,M.errs);await M.ctx.close();}
+  // ---- MEMORY: only the sheets with a frame to compose are fetched and decoded; each is let go once no compose has read it for a while
+  {const M=await maker(b,'?sh=1');await M.ev(HELP);await M.ev(`(async()=>{for(let k=0;k<100&&!SH.idx;k++)await new Promise(r=>setTimeout(r,100));
+      window.__held=()=>Object.keys(HD.img).filter(k=>k.startsWith('spr/sh/')).length+Object.keys(IMG).filter(k=>k.startsWith('spr/sh/')&&!HD.img[k]).length;return 1;})()`);
+    await M.begin();await M.pg.click('#wdRoot [data-bd="f"]');await W(300);await M.pg.click('#cGo');await W(900);await M.ev('try{__game.skip()}catch(e){};1');
+    const WALK=['pl_base_f','pl_bottom_trousers_f','pl_hair_bob_f','pl_outer_apron_f','pl_shoes_ridingboots_f','pl_top_blouse_f'].map(n=>n+'.png').join();
+    const pngs=()=>M.reqs.filter(u=>/\.png/.test(u)).map(u=>u.replace(/^.*\/|\?.*$/g,'')).sort();
+    let r=await M.ev(`(async()=>{const ok=await __sh.ready(true);return {ok,srcs:SH.pl.srcs.map(s=>s.replace(/^.*\\//,'')).sort().join(),peak:HD.peak,held:__held(),tools:Object.keys(SH.spr).filter(n=>/_(hoe|can|pick|axe|rod)_f$/.test(n)).length};})()`);
+    ok('memory: only the sheets with a frame to compose are fetched and decoded (her 6 walking sheets, none of her 30 empty tool sheets)',
+      r.ok&&pngs().join()===WALK&&r.srcs===WALK&&r.tools===30&&r.peak<=6*432*1856*4,{fetched:pngs(),plan:r.srcs,toolSheetsListed:r.tools,peakMB:+(r.peak/1048576).toFixed(1),held:r.held});
+    // once no compose has read them for 3 s they are let go; her look still draws, and the HUD face is read back from the installed sheet
+    r=await M.ev(`(async()=>{const t0=performance.now();while(performance.now()-t0<15000&&__held())await new Promise(r=>setTimeout(r,200));const ms=Math.round(performance.now()-t0),held=__held(),freed=SH.freed;
+      FEAR.faces.clear();FEAR.faceKey=null;const got=HD.got;fearFaceDraw(0,{blink:false,glance:0,tear:false,sweat:false,shake:0},'mem');
+      const A=wdAnchor('',10,0),d=FEAR.cv.getContext('2d').getImageData(0,0,19,16).data,c=document.createElement('canvas');c.width=19;c.height=16;c.getContext('2d').drawImage(IMG[SPR.farmer.src],A[0]-9,10*64+A[1]-6,19,16,0,0,19,16);
+      const e=c.getContext('2d').getImageData(0,0,19,16).data;let same=0,n=0;for(let i=0;i<d.length;i+=4){if(!e[i+3])continue;n++;if(d[i]===e[i]&&d[i+1]===e[i+1]&&d[i+2]===e[i+2])same++;}
+      return {ms,held,freed,pend:!!SH.pend,decoded:HD.got-got,pl:!!SH.pl,face:[same,n],frame:__sh.frame(IMG[SPR.farmer.src],10,0)};})()`);
+    {const d=cmp(r.frame,CELLS.find(c=>c[0]==='idle_S')[3].d);delete r.frame;
+      ok('memory: each sheet is let go once no compose has read it for 3 s; her look still draws, and its HUD face comes from the installed sheet with nothing fetched or decoded',
+        r.held===0&&r.freed>=6&&r.pl&&d===0&&!r.pend&&r.decoded===0&&r.face[1]>150&&r.face[0]/r.face[1]>0.9,Object.assign({idleS:d},r));}
+    // a look change after that: the sheets decoded again from the files the 2x loader keeps (no download), and the new look drawn from them
+    r=await M.ev(`(async()=>{const w=__sh.her();w.c.top='#2a6a4a';__sh.set(w,'f');const ok=await __sh.ready(true);return {ok,pl:!!SH.pl,held:__held(),cov:SH.pl&&shCov(SH.pl,'',10,0)};})()`);
+    ok('memory: a look changed after they were let go decodes them again from the kept files (no download) and draws its reset frames',r.ok&&r.pl&&r.cov&&r.held===6&&pngs().join()===WALK,Object.assign({fetched:pngs().length},r));
+    ok('memory: no page errors',M.errs.length===0,M.errs);await M.ctx.close();}
   // without ?sh=1: picking Female changes nothing, the figure is today's, nothing asked of spr/sh
   {const M=await maker(b,'');await M.begin();const a=await M.ev(`__mk.st()`);await M.pg.click('#wdRoot [data-bd="f"]');await W(300);
     const r=await M.ev(`({st:__mk.st(),def:__mk.def()})`),fig=await M.ev(`__mk.fig('idle','S')`),today=await M.ev(`Array.from(wdFrame(S.look.w,'',10,0).data)`);
