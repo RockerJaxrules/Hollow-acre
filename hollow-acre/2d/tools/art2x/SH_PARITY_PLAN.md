@@ -418,15 +418,25 @@ The counts below are today's, as a rough guide. Each area's first step makes the
 
 ## 9. The order from here
 
-1. **Now:** P2 sample round 3, then the owner. P1 hair batch 5 and the beards.
-2. **Next:** F1-F3 (the tools, the master ramps, the rules), in parallel with the two streams above.
-3. **Then:**
-   1. F6, the P1 retrofit check, then P1 sign-off.
-   2. The F4 kits for portraits, then the P2 rollout.
-   3. P3, the townsfolk.
-   4. P4 in order: layout first, the train last.
-4. **Last:**
-   1. one full inspector sweep of all four parts (owner, Dec 13);
+This order replaces the pre-reset one. The owner delegated the calls on Dec 19 ("Don't ask me do what you think is
+best"), and each call is recorded in OWNER_QUEUE.
+
+1. **Done: the reset sample.**
+   - Approved: the woman (8, locked) and both walks (above every Sun Haven walk; bar 7.0).
+   - Not approved: the man and the crate stayed at 7.5 against 8.5 and 8.0.
+2. **Now: P1, the player, at Sun Haven's density.** This is F6, rebuilt.
+   1. An audit of today's 1x player sheet: every clip, frame, layer, hair, outfit, hat and tool. Each item is mapped
+      to the sample's locked parts. The output is a written build order with a hidden Sun Haven comparison per kind:
+      NPC sprites for stills, NPC animation strips for clips, worn-clothing sprites for clothes.
+   2. The man, concept first: silhouette thumbnails, each with one big outline-breaking costume shape. The critic
+      picks the clearest read, and only then is it pixelled and polished.
+   3. The rest of P1, clip by clip and layer by layer, through the quality machine.
+3. **Then: P3, the townsfolk,** on the P1 rig and kits.
+4. **Then: P4, the world,** starting with the Source of Truth slice (world/SOT_PLAN.md, approved). The crate is its
+   shipping crate, with the whole-corner-break fix. After the slice come the areas, with the train last.
+5. **Parked: P2, the portraits.** Today's busts stay in the game, and they come back with better kits later.
+6. **Last:**
+   1. one full inspector sweep of all four parts;
    2. the owner's own try in the game;
    3. the real-phone test;
    4. release 1.1.6;

@@ -408,3 +408,28 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
     d) The owner sketches or approves concept art for the man, or a human pixel artist does him.
   - Coordinator's recommendation: b).
 
+- OWNER, Dec 19: "Don't ask me do what you think is best". The coordinator now makes the open calls and records each
+  one here, so the owner can overturn any of them. Decided:
+  1. THE RESET SAMPLE IS APPROVED (option b).
+     - The woman, walk S and walk E set the standard.
+     - The rollout starts with P1, the player, at Sun Haven's density.
+     - The man and the crate are not accepted below the bar. They become the first rollout pieces, under the same
+       pass rule (within 0.5 of the round's Sun Haven score).
+     - The man's method changes to concept first: silhouette thumbnails, each with one big outline-breaking costume
+       shape. The critic picks the clearest read, and only then is it pixelled. Polishing misreads one at a time
+       stalled for nine rounds.
+     - The crate moves into the P4 Source of Truth slice as its shipping crate, with the critic's whole-corner-break
+       fix.
+  2. Costume shapes: bolder, Sun Haven-like shapes (hats, scarves, coats, collars) that still fit a horror farm.
+  3. Portraits: option d. Park them; today's busts stay in the game. Effort goes where code-drawn art can match Sun
+     Haven, and the portraits come back with better kits later.
+  4. Caitlyn's eye colour: grey-green, as in the photos (the likeness rule).
+  5. The night look: keep it. It is rechecked with in-game screenshots in P4.8.
+  6. The P4 Source of Truth slice plan: approved with the planner's picks.
+     - It is built in today's world behind ?hd=1.
+     - Main Street is cobbled.
+     - Screen A gets a small pond.
+     - Coyle's store has two storeys.
+     - The big tree is a russet oak.
+     - Item g (the owner downloading terrain sheets) is skipped.
+
