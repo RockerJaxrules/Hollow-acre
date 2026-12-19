@@ -259,14 +259,17 @@ TOOL_POLISH_BOX = {}
 # 2 px gap a px clear of the head, inside 'pick_bite'; frame 6 no streak, inside 'pick_streak'. Each box was sized on the
 # measured difference from the lock (E 3: body x 2-31 y 16-45, the pick x 0-31 y 6-45; E 5: x 29-47 y 7-61; E 6: x 37-47
 # y 36-61; W its mirror)
-TOOL_POLISH_BOX.update({'pick_wind_e': (0, 6, 33, 47), 'pick_wind_w': (15, 6, 48, 47),
-                        'pick_smear_e': (28, 6, 48, 47), 'pick_smear_w': (0, 6, 22, 47),
-                        'pick_streak_e': (42, 35, 48, 45), 'pick_streak_w': (0, 35, 8, 45),
-                        'pick_bite_e': (36, 59, 48, 64), 'pick_bite_w': (0, 59, 14, 64)})
-for _f in 'EW':
-    _l = _f.lower()
-    TOOL_POLISH.update({('f', 'pick', _f, 3): ['pick_wind_' + _l], ('f', 'pick', _f, 5): ['pick_smear_' + _l, 'pick_bite_' + _l],
-                        ('f', 'pick', _f, 6): ['pick_streak_' + _l, 'pick_bite_' + _l]})
+# (the boxes: pick_wind_e (0, 6, 33, 47), pick_smear_e (28, 6, 48, 47), pick_streak_e (42, 35, 48, 45), pick_bite_e (36, 59,
+# 48, 64); W pick_wind_w (15, 6, 48, 47), pick_smear_w (0, 6, 22, 47), pick_streak_w (0, 35, 8, 45), pick_bite_w (0, 59, 14, 64))
+# Round 3's verdict (blind: E 6.0, W 6.0, NEW narrowly BETTER than the round 2 lock in both, frame 3 now travelling and the
+# stray streak gone, nothing BLOCKING; S 4.5 and N 4.0 BLOCKING; hidden swing 4.0): the polish is ADOPTED. Before the lock,
+# the critic's one fix (its one regression: frame 5's broken smear start read as a dotted line) went in inside the open
+# pick_smear boxes as a pure gap fill at the tail (8 px of m each in E 5 and W 5, every other pixel as judged; a fresh
+# render had matched judge/her_pick_r3, every file 0 px). Pick E and W are locked again at round 3
+# (locked/thrust_pick_E_r3, thrust_pick_W_r3: the bodies from grids_f THRUST_PICK_E/W, the frames composed with the pick
+# and the tool data); the pick_* boxes are closed and no pick frame is open. Pick S and N are PARKED at round 3 as working
+# versions (the coordinator: front and back tool swings have plateaued on both tools)
+TOOL_LOCKS['f'].update({('pick', 'E'): 'thrust_pick_E_r3', ('pick', 'W'): 'thrust_pick_W_r3'})
 
 
 def tool_entry(e):

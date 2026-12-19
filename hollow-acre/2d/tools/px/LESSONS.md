@@ -4472,3 +4472,16 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B4 pick r3, my own notes] A smear band over the crown broken into regular gaps at its top reads as SAW TEETH: fade
   it with a shorter run of the mid tone instead. A full-length light edge on a straight vertical smear reads as a POLE:
   keep the light streak to the band's middle rows.
+- [P1 B4 pick r3 critic, E 6.0, W 6.0, S 4.5, N 4.0 (hidden: a tool swing 4.0); PICK E AND W's round 3 polish ADOPTED and
+  locked at round 3 (locked/thrust_pick_E_r3, thrust_pick_W_r3); S and N PARKED at round 3 by the coordinator] **Front and
+  back tool swings plateau on both tools**: a head drawn across reads sideways, a small head over the crown reads as an
+  ornament, a thin full-height smear reads as a bow stave, a band on the crown reads as a halo; this needs a dedicated drill
+  (axe S/N over five rounds, pick S/N over three: S 4.0, 4.0, 4.5; N 4.5, 3.5, 4.0; the study library has no front- or
+  back-facing tool swing to measure).
+- [P1 B4 pick r3 critic] **A smear's start must be continuous, not separate pixels**: a tail faded by breaking it into single
+  pixels with gaps reads as a dotted line. Fade it with the mid tone and a 1 px width, unbroken.
+- [P1 B4 pick r3 critic, notes for the front/back swing drill] The critic's S and N fixes:
+  - 2-4: the head at frame 1's size; the bar along the handle's slant; the honed point up and out; 5 px or more of lit
+    handle above the fists; the head 3 px clear of the crown; 2-3 px of travel every frame;
+  - N 5: the smear's arms down both sides of the hair, and 3-4 soil chips of 2 px above the shoulders on 5, falling on 6;
+  - S 5-6: a filled crescent smear, thick at the head's end; the head in front of the boot; clods of 2 px.
