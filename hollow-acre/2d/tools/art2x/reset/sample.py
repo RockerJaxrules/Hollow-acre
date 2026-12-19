@@ -145,6 +145,123 @@ def frames(b):
         out['walk_E_%d' % (k + 1)] = walk_E(b, k)
     for f in ('N', 'W'):
         out['idle_' + f] = idle_NW(b, f)
+    out.update(frames_b1b2(b))
+    return out
+
+
+# ---- P1 B1 and B2 (P1_ROLLOUT §3.1): idle frames 1-3 (today's: 1 and 2 the breath, 3 the blink; facing N frame 3 is
+# frame 0) and walk N and walk W frames 1-8. A body draws them only once it types their parts (her: grids_f.BREATH,
+# BLINK, LEGS_N, LEGS_W, ARM_WN_WALK); until then its sheets keep today's art there (the loader's fallback)
+def frames_b1b2(b):
+    m = BODIES[b]
+    out = {}
+    if getattr(m, 'BREATH', None):
+        for f in 'SWNE':
+            for k in (1, 2, 3):
+                out['idle_%s_%d' % (f, k)] = idle_more(b, f, k)
+    if getattr(m, 'LEGS_N', None):
+        for k in range(8):
+            out['walk_N_%d' % (k + 1)] = walk_N(b, k)
+    if getattr(m, 'LEGS_W', None):
+        for k in range(8):
+            out['walk_W_%d' % (k + 1)] = walk_W(b, k)
+    return out
+
+
+SWAY_N = [-s for s in G.SWAY_S]     # from behind the planted leg is on the other side of the screen
+
+
+def walk_N(b, k):
+    """walk N frame k (0-7), from behind, on walk S's own timing (BOB, HEM_LAG) and its arm table: from behind the arm
+    swung back comes toward the camera, so it takes the S part that swings toward the camera (fwd) and the arm swung
+    forward the one that swings away (back); with her right arm now on the screen's right, the two swaps cancel and the
+    screen layout of the arms is walk S's own (ARMS_S). The legs are her own N drawings (LEGS_N): the leading foot lands
+    high (away from the camera) and is carried DOWN the frame as the body walks up the screen, so the ground track holds
+    it; the shoulders and hips sway as in walk S, mirrored (SWAY_N)"""
+    m = BODIES[b]
+    xl, xr = m.ARM_X['S']
+    dy = G.BOB[k]
+    al, ar = G.ARMS_S[k]
+    sx = SWAY_N[k]
+    tx, ty, tr = m.TORSO_N
+    hx, hy, hrows = head_walk(m, 'N', k)
+    legs = C.part(m.LEGS_N[k])
+    return [rows_at(legs, 0, 5, 17 - sx, 48), rows_at(legs, 5, len(legs), 17, 48),
+            rows_at(tr, 0, 6, tx + sx, ty + dy), rows_at(tr, 6, 10, tx, ty + dy), rows_at(tr, 10, 12, tx - sx, ty + dy)] + \
+        extra(m, 'N', -sx, dy) + \
+        [layer(arm(m, 'ARM_SL', al), xl + G.ARM_SL_DX.get(al, 0) + sx, 37 + dy),
+         layer(arm(m, 'ARM_SR', ar), xr + G.ARM_SR_DX.get(ar, 0) + sx, 37 + dy)] + \
+        [layer(hrows, hx + sx, hy + dy)]
+
+
+def walk_W(b, k):
+    """walk W frame k (0-7): walk E's motion mirrored and lit again from the top left of the screen (the light does not
+    turn with her): her own W legs and near arm (LEGS_W, ARM_WN_WALK, drafted over E mirrored, then each part's light
+    put back on its screen-left side and its one-sided shapes redrawn), the far arm a step darker and shown only on its
+    forward swing (as walk E), the torso, apron and head the locked W parts (the knot at the throat, the bow at the back,
+    her long side and its flick), the apron's panel lagging the near thigh the other way (APRON_LAG_E mirrored)"""
+    m = BODIES[b]
+    dy = G.BOB[k]
+    near, far = own(m, 'ARMS_E')[k]
+    wn, wf = m.ARM_WN_WALK, m.ARM_WF_WALK
+    tx, ty, tr = m.TORSO_W
+    hx, hy, hrows = head_walk(m, 'W', k)
+    apron = extra(m, 'W', 0, dy) + extra(m, 'W_PANEL', -APRON_LAG_E[k], dy)
+    farm = [] if far.startswith('back') else [layer(wf[far][2], wf[far][0], wf[far][1] + dy)]
+    return farm + [layer(m.LEGS_W[k], 14, 48), layer(tr, tx, ty + dy)] + apron + \
+        [layer(wn[near][2], wn[near][0], wn[near][1] + dy), layer(hrows, hx, hy + dy)]
+
+
+def idle_rest(b, f):
+    return {'S': idle_S, 'E': idle_E}[f](b) if f in 'SE' else idle_NW(b, f)
+
+
+def idle_more(b, f, k):
+    """idle frame k of facing f. The breath (k 1 and 2, today's one breath pose held two frames) is an exhale: the
+    chest, the shoulders and the arms settle 1 px and the torso folds one waist row away (BREATH[f]['cut']), so the hips, the
+    apron and the legs hold; the free hand flares 1 px out (Sun Haven's breath strips, measured). On k 1 the head lags
+    the chest a frame (a 1-row neck patch under it), on k 2 it has settled too. k 3 is the rest pose with the eyes shut
+    (BLINK); facing N, today's frame 3 is frame 0"""
+    m = BODIES[b]
+    if k == 3:
+        g = m.BLINK.get(f)
+        return idle_rest(b, f) + ([layer(g[2], g[0], g[1])] if g else [])
+    br = m.BREATH[f]
+    tx, ty, tr = getattr(m, 'TORSO_' + f)
+    cut = br['cut']
+    # the rows under the cut hold; the cut row is folded away; the rows above it settle 1 px
+    torso = [rows_at(tr, cut + 1, len(C.part(tr)), tx, ty), rows_at(tr, 0, cut, tx, ty + 1)]
+    hx, hy, hr = getattr(m, 'HEAD_' + f)
+    head = [P(br['neck']), layer(hr, hx, hy)] if k == 1 else [layer(hr, hx, hy + 1)]
+
+    def arm_br(name, x, y, rows=None):
+        """an idle arm, settled 1 px with the shoulder; where the body types a breath variant of it (the free hand
+        flared out), that whole part at its own offset"""
+        sw = br.get('arms', {}).get(name)
+        if sw:
+            return layer(getattr(m, sw[0]), x + sw[1], y + 1)
+        return layer(rows if rows is not None else arm(m, name), x, y + 1)
+
+    if f == 'S':
+        return [layer(getattr(m, 'LEGS_S_EASY', G.LEGS_S_EASY), 17, 48)] + torso + extra(m, 'S') + \
+            [arm_br(n, x, y) for n, x, y in m.IDLE_ARMS_S] + head
+    if f == 'E':
+        ef, efx = own(m, 'ARM_EF'), own(m, 'ARM_EF_X')
+        return [arm_br('ARM_EF', efx['mid'], 38, C.part(ef['mid'])), layer(own(m, 'LEGS_E_REST'), 14, 48)] + torso + \
+            extra(m, 'E') + extra(m, 'E_PANEL') + \
+            [arm_br('ARM_EN_REST', *getattr(m, 'ARM_EN_REST_AT', (17, 38)), C.part(own(m, 'ARM_EN_REST')))] + head
+    # N and W: the body's own idle list (idle_NW), its torso, arms and head moved
+    out = []
+    rest = idle_NW(b, f)
+    for g, L in zip(getattr(m, 'IDLE_' + f), rest):
+        if g is getattr(m, 'TORSO_' + f):
+            out += torso
+        elif g is getattr(m, 'HEAD_' + f):
+            out += head
+        elif isinstance(g[0], str):
+            out.append(arm_br(g[0], g[1], g[2], L[0]))
+        else:
+            out.append(L)
     return out
 
 
@@ -181,12 +298,24 @@ HEM_LAG_E = HEM_LAG
 
 def head_walk(m, facing, k):
     """the head's rows for walk frame k: the body's own head, with the hem's lagging variant where the body has one"""
+    return head_rows(m, facing, (HEM_LAG_E if facing in 'EW' else HEM_LAG)[k])
+
+
+def head_rows(m, facing, lag):
+    """the head part at rest, or with its hem's lagging variant: HEM_<F>_LAG replaces the head's last rows; a
+    (first row, rows) pair replaces the rows from that row on and may run longer than the head (a tip that hangs
+    below the head part's last row)"""
     x0, y0, rows = getattr(m, 'HEAD_' + facing)
     rows = C.part(rows)
     hem = getattr(m, 'HEM_%s_LAG' % facing, None)
-    if hem and (HEM_LAG_E if facing == 'E' else HEM_LAG)[k]:
-        h = C.part(hem)
-        rows = rows[:len(rows) - len(h)] + h
+    if hem and lag:
+        if isinstance(hem, tuple):
+            h = C.part(hem[1])
+            assert len(h[0]) == len(rows[0]), facing
+            rows = rows[:hem[0]] + h
+        else:
+            h = C.part(hem)
+            rows = rows[:len(rows) - len(h)] + h
     return x0, y0, rows
 
 

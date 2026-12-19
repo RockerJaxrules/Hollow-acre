@@ -121,6 +121,10 @@ def frame_specs(b):
     for k in range(1, 9):
         out.append(('walk_S_%d' % k, [(WALK_ROW['S'], k)], os.path.join(L, 'walk_S_r21', 'f_walk_S_%d.png' % k) if b == 'f' else None))
         out.append(('walk_E_%d' % k, [(WALK_ROW['E'], k)], os.path.join(L, 'walk_E_r19', 'f_walk_E_%d.png' % k) if b == 'f' else None))
+    # P1 B1 and B2 (sample.frames_b1b2): idle frames 1-3 and walk N and W 1-8, where the body has them (new: no truth yet)
+    for name in SM.frames_b1b2(b):
+        clip, f, k = name.split('_')
+        out.append((name, [((IDLE_ROW if clip == 'idle' else WALK_ROW)[f], int(k))], None))
     return out
 
 
@@ -264,15 +268,10 @@ def head_key_parts(b):
     out = {}
     for f in 'SENW':
         for lag in (0, 1):
-            if lag and f in 'NW':
-                continue                              # walk N and W are not drawn yet: their keys come with them
+            if lag and f in 'NW' and not getattr(m, 'LEGS_' + f, None):
+                continue                              # walk N and W not drawn for this body yet: their keys come with them
             key = f + ('_lag' if lag else '')
-            x0, y0, rows = getattr(m, 'HEAD_' + f)
-            rows = C.part(rows)
-            hem = getattr(m, 'HEM_%s_LAG' % f, None)
-            if lag and hem:
-                h = C.part(hem)
-                rows = rows[:len(rows) - len(h)] + h
+            x0, y0, rows = SM.head_rows(m, f, lag)
             d = {'head': (rows, x0, y0)}
             hat = getattr(m, 'HAT_' + f, None)
             if hat:
@@ -295,6 +294,17 @@ def head_table(b):
     for k in range(8):
         t['walk_S_%d' % (k + 1)] = ('S_lag' if SM.HEM_LAG[k] else 'S', G.SWAY_S[k], G.BOB[k])
         t['walk_E_%d' % (k + 1)] = ('E_lag' if SM.HEM_LAG_E[k] else 'E', 0, G.BOB[k])
+    # P1 B1 and B2 (sample.idle_more, walk_N, walk_W): the breath's head holds on frame 1 and has settled 1 px on frame 2;
+    # the blink's head is at rest; walk N sways as walk S mirrored, walk W bobs as walk E
+    for name in SM.frames_b1b2(b):
+        clip, f, k = name.split('_')
+        k = int(k)
+        if clip == 'idle':
+            t[name] = (f, 0, 1 if k == 2 else 0)
+        elif f == 'N':
+            t[name] = ('N_lag' if SM.HEM_LAG[k - 1] else 'N', SM.SWAY_N[k - 1], G.BOB[k - 1])
+        else:
+            t[name] = ('W_lag' if SM.HEM_LAG_E[k - 1] else 'W', 0, G.BOB[k - 1])
     return t
 
 
@@ -451,6 +461,10 @@ def body_json(b, letters, table):
         ys, xs = np.nonzero(eyes)
         tors = np.nonzero(np.isin(ch, list('QRTUlmnq')).any(1))[0]
         tt = int(tors.min()) if len(tors) else 39
+        if not len(ys) and f != 'N' and 'idle_' + f in letters and name != 'idle_' + f:
+            # the blink (eyes shut, no eye letters): the head is at rest, so the face sits where frame 0's does
+            ch0 = letters['idle_' + f][0]
+            ys, xs = np.nonzero(np.isin(ch0, list('wgij')))
         if f == 'N' or not len(ys):
             a = [23, 30, 2, tt]
         else:
