@@ -4287,3 +4287,25 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   open; linted alone, every grip shows as an open edge. Checked against the body under it, the lint found the real misses:
   the bit's end pixels with no outline past them, and the overhead sleeves' bottoms left open at the armpit once the
   shoulders' band rises.
+- [P1 B4 axe r1 critic, S 4.5, E 5.5, N 4.0, W 5.5 (hidden: a tool swing 7.0: a bold strike, a real lunge, a held
+  follow-through); every facing beats today's, nothing passes] **A swing toward or away from the camera stays in that
+  plane: the head edge-on overhead, the edge landing in front.** Facing S our axe came over her shoulder and down beside
+  her boot, a sideways swipe; the hit is straight at the target in front of her. Overhead the head is seen edge-on (the
+  flared bar, rolled about 40 degrees) straight above the fists with the haft foreshortened; on the hit the smear is a
+  straight band down the hair's outline and the edge lands in front of the boots (lower on the screen). Facing N the same
+  from behind. My round 1 note "over one shoulder" kept the smear off her face but put the swing in the wrong plane.
+- [P1 B4 axe r1 critic] **A tool head keeps one size in every frame**: ours measured about 8x8 overhead and on the hit
+  but about 6x5 at the boot, where it read as a white SHOE (S0, N0). Draw every view of the head to one footprint and
+  check it frame by frame.
+- [P1 B4 axe r1 critic] **A held tool never floats: a fist and a haft join it**: from behind, with the whole tool hidden in
+  front of her, the head showed alone at her edges. Show a fist and 4-6 px of haft past her outline, joined to the head,
+  on every frame where the head shows; on the hit an arm must do the work. At night a dark haft vanishes: give it a lit
+  edge so the head stays attached.
+- [P1 B4 axe r1 critic] **Lead with the hands on the down-swing**: side on, frame 4 had the head leading and the fist at the
+  jaw. The fists come down first and the head trails behind them.
+- [P1 B4 axe r1 critic] **A smear is a blur, not a bracket**: a smear of even width with a hard end reads as a flat
+  bracket, and a tail curled into a ")" with a gap before the head reads as a separate mark. A tapered crescent, thin at
+  the tail and thick at the front, in the tool's light and mid tones, no outline, running into the head with no gap.
+- [P1 B4 axe r1 critic] **A long strike sleeve in the cream's cool shadow reads as a grey strap, and the costume flickers**:
+  E and W 5-6's sleeve in the blouse's cool shadow read as a straight grey strap between cream frames. Shade it in a warm
+  step of the cream from the shoulder cap, with a 1 px kink at the elbow.
