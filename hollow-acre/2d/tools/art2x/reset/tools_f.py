@@ -606,8 +606,8 @@ AXE['N'] = [
     dict(origin=(19, 1), back=_END_UP_N, front=None, tip=(27, 2), smear=None),   # 2
     dict(origin=(19, 0), back=_END_UP_N, front=None, tip=(27, 1), smear=None),   # 3
     dict(origin=(19, 5), back=_END_UP_N, front=None, tip=(27, 6), smear=None),   # 4
-    dict(origin=(4, 41), back=_N_HIT, front=None, tip=(7, 47), smear=(3, 9, _N_SMEAR5, 'back')),   # 5
-    dict(origin=(4, 41), back=_N_HIT, front=None, tip=(7, 47), smear=(5, 33, _N_STREAK6, 'back')),   # 6
+    dict(origin=(4, 41), back=_N_HIT, front=None, tip=(9, 47), smear=(3, 9, _N_SMEAR5, 'back')),   # 5
+    dict(origin=(4, 41), back=_N_HIT, front=None, tip=(9, 47), smear=(5, 33, _N_STREAK6, 'back')),   # 6
     dict(origin=(5, 48), back=_put(16, 14, _steps(12, 0, 4, -1) + [(_READY_W, 0, 4)]), front=None,
          tip=(6, 56), smear=None),   # 7
 ]
