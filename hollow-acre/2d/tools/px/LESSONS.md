@@ -3644,3 +3644,24 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   (and a roll that bulges back out under the elbow step makes it two puffs).
 - [reset r20 critic] A splinter lies along the grain; an upturned tip reads as a HORN.
 - [reset r20 critic] A back arm needs a hand, or it reads as a STRAP.
+- [reset r21 critic, her 8 (polish held, LOCKED at r21), him 7.5, walk S 7.5 (polish held, locked at r21), walk E 7.0
+  (the round 19 lock stays), crate 7.5: every piece held its round 20 score; hidden people 8.5 and 9.0, crates 7.0 and
+  8.5, walks 5.0-6.0 (walk bar 7.0)] **Fixing misreads one at a time has plateaued: rounds 13-21 traded one misread for
+  another without moving the score** (tube to puff to short sleeve, bib to bow to collar with a lump, peg to horn to
+  notch, sash to strap to band). The gap the critic names every round is structural: below the neck both figures are
+  boxes carrying small features, while the best pieces break the outline with one big costume shape.
+- [reset r21 critic] The lightest block on a body takes the eye: light oatmeal sleeves brighter than the vest read as
+  plain SHORT SLEEVES. A rolled sleeve is the sleeve body a step darker, only the roll lit, a near-black row under the
+  roll, the forearm 1 px narrower.
+- [reset r21 critic] A neckerchief band 2+ rows across the collar reads as a GOLD COLLAR WITH A LUMP: the band 1-2 rows,
+  the knot and its tails hanging 3 px below it on one side.
+- [reset r21 critic] A straight-hemmed vest in one red reads as a flat box at 1x even with a lit plane and a fold.
+- [reset r21 critic] A hem cut in straight steps reads as a STEPPED EDGE: curve each hem part, its middle 1 px below its
+  ends.
+- [reset r21 critic] A highlight that changes legs from frame to frame FLICKERS in a walk: keep it on the planted leg's
+  lit thigh only.
+- [reset r21 critic] **[repeated: r7, r15, r16, r17, r18, r20]** A side-walk back swing in grey is a light diagonal BAND
+  unless it starts over the back half of the torso, hangs steeper, sits a step darker than the face and its hand breaks
+  the outline by 1-2 px only.
+- [reset r21 critic] **[repeated: r7, r18]** Damage must take a whole corner: a bite alone reads as a NEAT NOTCH; a
+  break of 4x3 px or more takes the lid corner and the top of the front board, near-black with one tooth.
