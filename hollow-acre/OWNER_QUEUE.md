@@ -450,4 +450,15 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
        the same bar.
      - Meanwhile the rollout goes on with her frames.
      - New walk work now has a bar of 7.5 (pass at 7.0), because a hidden Sun Haven walk scored 7.5 in man round 5.
+  9. Her new frames: the breath idle, walk N and walk W are PARKED at their round 6 versions (7.0 for five rounds).
+     - The bars stay idle 8.5 and walk 8.0, the best Sun Haven has had in the drill.
+     - Her blink passed (7.5) and is locked. Her walk E round 6 rework beat its lock and is adopted.
+     - Our pieces now score at or above most of the hidden Sun Haven pieces in the same round. They still sit under
+       the best score any Sun Haven piece has had, and the critic's fixes started contradicting each other round to
+       round.
+     - The coordinator's approach from here:
+       - every player piece is drawn to this level first (well above today's art), behind ?sh=1;
+       - parked pieces come back for improvement passes with better kits;
+       - nothing is installed or called passed below the bar, and the switch-on stays the owner's sign-off.
+     - Next: her run.
 
