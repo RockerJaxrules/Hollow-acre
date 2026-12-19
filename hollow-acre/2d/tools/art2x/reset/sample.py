@@ -415,7 +415,16 @@ RUN_FN = {'E': run_E, 'W': run_W, 'S': run_S, 'N': run_N}
 #   apron  the apron parts' names in B3A_APRON_<F> to wear in place of the standing apron (a crouch's), else the standing
 #          one moved with the hips
 #   rest   standing: the facing's idle frame 0 (her locked parts), only the head's hair key changed
-B3A_CLIPS = (('thrust', 8), ('slash', 6))
+B3A_CLIPS = (('thrust', 8), ('slash', 6), ('hurt', 6), ('sit', 4))
+# P1 B3b: the hurt row (20, S only, 6 frames: the scare, main.js plays min(5, t/120 % 6), 120 ms a frame, looping while
+# the scare lasts) and the sit rows (25-28 N W S E, 4 frames: 0 rest, 1 and 2 a breath, 3 the blink, facing N 3 = 0;
+# FPS_CLIP sit [0,3,2], the blink one loop in three) take the same tables (her: grids_f.HURT_S, SIT_<F>), with:
+#   face   a face overlay's name in B3A_FACE_<F> ((x0, y0, rows) at the head's rest place), pasted over the head with
+#          the head's own offset (a wince, a gasp, the blink): skin, eye and outline letters only, so the hair's head
+#          key is untouched
+#   hair   also 'br1' and 'br' (the breath's hair tips, HEM_<F>_BR1 and HEM_<F>_BR: idle frames 1 and 2)
+#   arms   an entry may carry a third field, its own extra drop (the breath's shoulders settling a px)
+B3A_HAIR = {'lag': 'LAG', 'up': 'UP', 'br': 'BR', 'br1': 'BR1', 0: 'LAG'}
 
 
 def frames_b3a(b):
@@ -449,7 +458,7 @@ def b3a_frame(b, f, s):
         # standing: the facing's idle frame 0 (its own locked parts), its head only taking the hair key
         L = idle_rest(b, f)
         kind = s.get('hair', 0)
-        hx, hy, hrows = head_rows(m, f, 1 if kind else 0, {'lag': 'LAG', 'up': 'UP', 0: 'LAG'}[kind])
+        hx, hy, hrows = head_rows(m, f, 1 if kind else 0, B3A_HAIR[kind])
         assert L[-1][0] == C.part(getattr(m, 'HEAD_' + f)[2])
         return L[:-1] + [layer(hrows, hx, hy)]
     dy = s.get('dy', 0)
@@ -461,10 +470,11 @@ def b3a_frame(b, f, s):
 
     def arm_layers(z):
         out = []
-        for name, zz in s.get('arms', []):
+        for a in s.get('arms', []):
+            name, zz, extra_dy = (a + (0,))[:3]
             if zz == z:
                 x0, y0, rows = arms[name]
-                out.append(layer(rows, x0 + sh, y0 + dy - up))
+                out.append(layer(rows, x0 + sh, y0 + dy - up + extra_dy))
         return out
 
     lx, lrows = getattr(m, 'B3A_LEGS_' + f)[s['legs']]
@@ -481,8 +491,11 @@ def b3a_frame(b, f, s):
         out += extra(m, f, hip, dy) + extra(m, f + '_PANEL', hip, dy)
     out += arm_layers('over')
     kind, hdx, hdy = b3a_head(m, f, s)
-    hx, hy, hrows = head_rows(m, f, 1 if kind else 0, {'lag': 'LAG', 'up': 'UP', 0: 'LAG'}[kind])
+    hx, hy, hrows = head_rows(m, f, 1 if kind else 0, B3A_HAIR[kind])
     out.append(layer(hrows, hx + hdx, hy + hdy))
+    if s.get('face'):
+        fx, fy, frows = getattr(m, 'B3A_FACE_' + f)[s['face']]
+        out.append(layer(frows, fx + hdx, fy + hdy))
     return out + arm_layers('top')
 
 

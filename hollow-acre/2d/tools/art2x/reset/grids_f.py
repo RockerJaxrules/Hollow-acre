@@ -3523,3 +3523,263 @@ SLASH_N = [
     dict(legs='squat3', dy=3, arms=[('ready', 'over')], hair='lag'),
     dict(rest=True, hair='lag'),
 ]
+
+
+# ==== P1 B3b: her HURT row (20, S only, 6 frames) and her SIT rows (25-28 N W S E, 4 frames), today's clip table.
+# Measured first (LESSONS table, study only): Sun Haven's stumble (Pod's trip) has no wind-up: the body is carried 8 px
+# over 4 frames with an arm flung back past the outline, one big in-between frame of the whole figure, the impact, two
+# 1 px settles and a held pose breathing; its sitters move only their hands and head (or rock whole with the chair), the
+# lap a 4-5 row band of foreshortened thighs over the boots facing S.
+
+# ---- hurt S: the scare (main.js: min(5, t/120 % 6), 120 ms a frame, looping while the scare lasts). 0 the knock: the
+# shoulders and head snapped back (the head a px up, the torso stretched a row), the knees giving, both arms thrown out
+# and down with the hands open, a wince; 1 the flinch: the body drops 3 px with the head ducked a px more into the
+# shoulders, the elbows down and out, the forearms up and in to the fists in front of the chest (a guard); 2 held, the
+# hair settling; 3 the head lifting 2 px, a gasp (the eyes open); 4 rising, the hands lowering in front of the belly; 5
+# standing, the arms at her sides, the hair still trailing. The feet hold the stance's columns in every frame (the
+# crouches keep the stance's boots). The arms are a skin step down (2 1) and the sleeves a step under the lit cream (T R
+# Q): the knock's thrown arms and the guard's forearms are never the brightest shapes in grey
+B3A_ARMS_S.update({
+    'fling': (6, 37, """
+.........ooo.............ooo.........
+........oTTTo...........oTRRo........
+.......oTTRo.............oTRQo.......
+......oTTRo...............oTRQo......
+.....oTRQo.................oRRQo.....
+....oTRQo...................oRQQo....
+....oQQRo...................oQQRo....
+...o221o.....................o211o...
+...o21o.......................o21o...
+..o221o.......................o211o..
+.o2321o.......................o2211o.
+.o221o.........................o211o.
+.o1o1o.........................o1o1o.
+..o.o...........................o.o..
+"""),
+    'guard': (12, 37, """
+...ooo.............ooo...
+..oTTTo...........oTRRo..
+.oTTRo.oooo...oooo.oRRQo.
+.oTRQoo2332o.o2221ooRQQo.
+oTRQoo22221o.o22211ooRQQo
+oTRQ222111o...o111222RQQo
+oRQQ21oooo.....oooo11RQQo
+.oQQoo.............ooQQo.
+..oo.................oo..
+"""),
+    # 4: slash S's 'rise' (the hands lowering in front of the belly, apart), the skin a step down and no U
+    'lower': (13, 37, """
+..ooo.............ooo..
+.oTTTo...........oTRRo.
+.oTTRo...........oTRQo.
+.oTTRo...........oTRQo.
+.oTTRo...........oRRQo.
+..oQR2o.........o1QRo..
+...oo22o.......o21oo...
+....o221o.....o211o....
+....o2321o...o2211o....
+....o2211o...o2111o....
+.....oooo.....oooo.....
+"""),
+    # 5: the hanging arms (her walk N idle's and her idle S's free arm, shared)
+    'hang_l': (13, 37, _G.ARM_SL_EASY),
+    'hang_r': (29, 37, _G.ARM_SR_EASY),
+})
+# the face over the head (at its rest place; the frame's head offset moves it): 'wince' the eyes squeezed shut in two
+# chevrons (> <) under lids in the skin's base, the lash row gone to lid, the mouth's corners turned down; 'gasp' a
+# small open mouth, the eyes open
+B3A_FACE_S = {
+    'wince': (18, 27, """
+3333333333332
+3oo33...33oo2
+333oo...oo33.
+.oo33...33oo.
+.............
+.....3pp3....
+.....p33p....
+"""),
+    'gasp': (23, 32, """
+3oo3
+"""),
+}
+HURT_S = [
+    dict(legs='crouch1', dy=1, torso=_RS2, arms=[('fling', 'over')], hair='lag', face='wince'),
+    dict(legs='crouch3', dy=3, arms=[('guard', 'over')], head=(0, 1), hair='up', face='wince'),
+    dict(legs='crouch3', dy=3, arms=[('guard', 'over')], head=(0, 1), face='wince'),
+    dict(legs='crouch2', dy=2, arms=[('guard', 'over')], hair='lag', face='gasp'),
+    dict(legs='crouch1', dy=1, arms=[('lower', 'over')], hair='lag', face='gasp'),
+    dict(legs='stance', arms=[('hang_l', 'over'), ('hang_r', 'over')], face='gasp'),
+]
+
+# ---- sit (rows 25-28 N W S E; main.js FPS_CLIP sit [0,3,2]: 500 ms a frame, the blink one loop in three). Today's sit
+# row puts the body on the seat's front edge (on in_chair the thighs at y51-56, the boots on row 60, the chair's back
+# behind her side on and drawn in front of her from behind): her body drops 3 px side on (the thigh level from the seat
+# to the knee) and 4 px from the front and behind (the lap under the apron), the boots flat on the floor. 0 rest; 1 and
+# 2 the breath (the arms settling a px, the hair's tips the idle's BR1 then BR keys; the face, the torso and the legs
+# hold); 3 the blink (her locked blink lids over the lowered head; facing N frame 3 is frame 0)
+# side on (E): the near thigh level from the seat to the knee, the knee's front lit, the shin down to the boot flat on
+# the floor with the toes forward, the far boot's heel a step darker behind it; the apron's skirt lying along the
+# thigh's top, its front over the knee; the near arm down from the shoulder to the elbow at her side, the forearm
+# forward to the hand resting on the lap (no hand on the hip); the far arm hidden in front of her
+B3A_LEGS_E['sit'] = (14, """
+....oMMMMMMMMMMMMo......
+...oHMMMMMMMMMMMMNo.....
+...oHMMMMMMMMMMMMNNo....
+...oGHMMMMMMMMMMMMNo....
+...oGHHHHHHHHHMMMMMo....
+....oooooooooooHMMNo....
+..............oHMMNo....
+..............oHMMNo....
+..............oZYYXo....
+..............oZYYYXo...
+..............oZYYYXXo..
+..............oooooooo..
+""")
+B3A_APRON_E['sit'] = (23, 47, """
+.ottttso....
+outttttsso..
+ortutttttso.
+.orrrrrrrrso
+.........ooo
+""")
+B3A_ARMS_E['lap'] = (20, 38, """
+..oUTo........
+.oUUTRo.......
+.oUTTRo.......
+.oUTTRo.......
+..oUTRo.......
+..oUTRo.......
+..oUUUo.......
+..oQRRooo.....
+...oo33322o...
+.....oo3332o..
+.......o34321o
+........o2211o
+.........oooo.
+""")
+B3A_FACE_E = {'blink': BLINK['E']}
+_SIT_E = dict(legs='sit', dy=3, apron=['band', 'sit'])
+SIT_E = [
+    dict(_SIT_E, arms=[('lap', 'over')]),
+    dict(_SIT_E, arms=[('lap', 'over', 1)], hair='br1'),
+    dict(_SIT_E, arms=[('lap', 'over', 1)], hair='br'),
+    dict(_SIT_E, arms=[('lap', 'over')], face='blink'),
+]
+# side on (W): sit E's, mirrored about her axis (x' = 49 - x) and relit as thrust W (the back of the thigh darkest on its
+# right, the knee's front lit on the left; the boot, the skirt and the arm keeping each run's light on the screen's left)
+B3A_LEGS_W['sit'] = (12, """
+......oMMMMMMMMMMMMo....
+.....oNMMMMMMMMMMMMHo...
+....oNNMMMMMMMMMMMMHo...
+....oNMMMMMMMMMMMMHGo...
+....oMMMMMHHHHHHHHHGo...
+....oNMMHooooooooooo....
+....oNMMHo..............
+....oNMMHo..............
+....oZYYXo..............
+...oZYYYXo..............
+..oZYYYXXo..............
+..oooooooo..............
+""")
+B3A_APRON_W['sit'] = (15, 47, """
+....ottttso.
+..outttttsso
+.ouuttttttso
+osrrrrrrrro.
+ooo.........
+""")
+B3A_ARMS_W['lap'] = (16, 38, """
+........oUTo..
+.......oUUTRo.
+.......oUTTRo.
+.......oUTTRo.
+.......oUTRo..
+.......oUTRo..
+.......oUUUo..
+.....oooQRRo..
+...o33322oo...
+.oo3332oo.....
+o34321o.......
+o2211o........
+.oooo.........
+""")
+B3A_FACE_W = {'blink': BLINK['W']}
+_SIT_W = dict(legs='sit', dy=3, apron=['band', 'sit'])
+SIT_W = [
+    dict(_SIT_W, arms=[('lap', 'over')]),
+    dict(_SIT_W, arms=[('lap', 'over', 1)], hair='br1'),
+    dict(_SIT_W, arms=[('lap', 'over', 1)], hair='br'),
+    dict(_SIT_W, arms=[('lap', 'over')], face='blink'),
+]
+# from the front (S): the lap under the apron, the knee caps lit on top, a shin under each into its boot in frame 0's
+# columns (slash S squat's boots); the apron's band and skirt over the lap, its middle falling between the knees to a
+# lit hem; each sleeve down her side to the elbow and the forearm forward and in to the hand resting on its knee, well
+# under the waist (no hands on the hips)
+B3A_LEGS_S['sit'] = (16, """
+.oMMMMHo.oMMMHGo.
+.oNNNMHo.oNNMHGo.
+.oMMMHHo.oMMHHGo.
+..oMHHo...oMHGo..
+..oMHHo...oMHGo..
+..oZYYXo.oXYXWo..
+..oZYYXo.oXYXXWo.
+.oYZYYXo.oXYXXWo.
+.oZZYYXo.oXYXXWo.
+.ooooooooooooooo.
+""")
+B3A_APRON_S['sit'] = (17, 46, """
+ooooooooooooro.
+oosrrsttsrrsro.
+otssssstrssrrro
+....otuutso....
+....outtsso....
+....ouuuuuo....
+....ooooooo....
+""")
+B3A_ARMS_S['lap'] = (13, 37, """
+..ooo.............ooo..
+.oUUTo...........oTRRo.
+.oUTTo...........oTRQo.
+.oUTRo...........oRRQo.
+oUTRo.............oRRQo
+oUTRo.............oRQQo
+oUUUo.............oTTTo
+oQRRo.............oQQRo
+.o33o.............o22o.
+.o332o...........o221o.
+..o332o.........o221o..
+...o3432o.....o2321o...
+...o3321o.....o2211o...
+....oooo.......oooo....
+""")
+B3A_FACE_S['blink'] = BLINK['S']
+_SIT_S = dict(legs='sit', dy=4, apron=['sit'])
+SIT_S = [
+    dict(_SIT_S, arms=[('lap', 'over')]),
+    dict(_SIT_S, arms=[('lap', 'over', 1)], hair='br1'),
+    dict(_SIT_S, arms=[('lap', 'over', 1)], hair='br'),
+    dict(_SIT_S, arms=[('lap', 'over')], face='blink'),
+]
+# from behind (N): the trousers' seat on the chair (lit top left, its seam), its underside, the heels under it in frame
+# 0's columns; the apron's band and tie as standing (moved with the hips); both arms hanging at her sides to the hands
+# resting on the seat's edge beside her hips (her idle N's free arm, shared, and its shaded twin), well under the waist
+B3A_LEGS_N['sit'] = (16, """
+.oNNMMMHoMMMHHGo.
+oNNMMMMHoMMMMHHGo
+oNMMMMHHoMMMHHHGo
+oMMMMHHHoHHHHHGGo
+.oHHHHHHoHHHHGGo.
+..ooooooooooooo..
+...oZYYXoXYXWo...
+...oZYYXoXYXWo...
+...oYYYXoXXWWo...
+...ooooooooooo...
+""")
+B3A_ARMS_N.update({'hang_l': (13, 37, _G.ARM_SL_EASY), 'hang_r': (29, 37, _G.ARM_SR_EASY)})
+_SIT_N = dict(legs='sit', dy=4)
+SIT_N = [
+    dict(_SIT_N, arms=[('hang_l', 'over'), ('hang_r', 'over')]),
+    dict(_SIT_N, arms=[('hang_l', 'over', 1), ('hang_r', 'over', 1)], hair='br1'),
+    dict(_SIT_N, arms=[('hang_l', 'over', 1), ('hang_r', 'over', 1)], hair='br'),
+    dict(_SIT_N, arms=[('hang_l', 'over'), ('hang_r', 'over')]),
+]

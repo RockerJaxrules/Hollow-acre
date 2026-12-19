@@ -39,7 +39,9 @@ WALK_ROW = {'N': 0, 'W': 1, 'S': 2, 'E': 3}
 IDLE_ROW = {'N': 8, 'W': 9, 'S': 10, 'E': 11}
 RUN_ROW = {'N': 4, 'W': 5, 'S': 6, 'E': 7}      # P1 B2: the run, frames 1-8 (col 0 unused, as today)
 # P1 B3a: the thrust rows (the body under the tools, frames 0-7) and the slash rows (grab, plant, harvest: frames 0-5)
-B3A_ROW = {'thrust': {'N': 12, 'W': 13, 'S': 14, 'E': 15}, 'slash': {'N': 16, 'W': 17, 'S': 18, 'E': 19}}
+B3A_ROW = {'thrust': {'N': 12, 'W': 13, 'S': 14, 'E': 15}, 'slash': {'N': 16, 'W': 17, 'S': 18, 'E': 19},
+           # P1 B3b: the hurt row (S only) and the sit rows
+           'hurt': {'S': 20}, 'sit': {'N': 25, 'W': 26, 'S': 27, 'E': 28}}
 # the tools whose own sheets take the thrust rows' body for now: the axe, the pick and the hoe share one swing (their grip
 # tables, farmer_<tool>.json, have one shape); the can's pour and the rod's cast are other poses, drawn with the tools in
 # B4, so their rows 12-15 stay empty (the loader's fallback keeps today's there)
@@ -600,10 +602,13 @@ def body_json(b, letters, table):
         ys, xs = np.nonzero(eyes)
         tors = np.nonzero(np.isin(ch, list('QRTUlmnq')).any(1))[0]
         tt = int(tors.min()) if len(tors) else 39
-        if not len(ys) and f != 'N' and 'idle_' + f in letters and name != 'idle_' + f:
-            # the blink (eyes shut, no eye letters): the head is at rest, so the face sits where frame 0's does
-            ch0 = letters['idle_' + f][0]
-            ys, xs = np.nonzero(np.isin(ch0, list('wgij')))
+        if not len(ys) and f != 'N':
+            # the blink, a wince (eyes shut, no eye letters): the eyes of the head part at rest, moved by the head
+            # table's offset for this frame (the idle's blink: 0, 0; a sit or hurt frame: the body's drop)
+            key, dx, dy = table[name]
+            hx, hy, hr = SM.head_rows(SM.BODIES[b], f, 0)
+            hy_, hx_ = np.nonzero(np.isin(np.array([list(r) for r in hr]), list('wgij')))
+            ys, xs = hy_ + hy + dy, hx_ + hx + dx
         if f == 'N' or not len(ys):
             a = [23, 30, 2, tt]
         else:

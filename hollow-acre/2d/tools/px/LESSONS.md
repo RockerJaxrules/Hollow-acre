@@ -4146,3 +4146,32 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B3a her r3 critic] **A 2 px kneecap is lost at 1x; a knee on the ground needs its own outline**: side on, the kneel's
   lit 2 px cap merged with the back boot into one dark knot. Part them with an outline row and make the cap 3 px (2 lit
   over 1).
+- [P1 B3b her hurt and sit, measured first] Sun Haven's stumble and its sitters (npc_animations; STUDY AND MEASURE ONLY,
+  nothing traced, copied or kept): Pod's trip (62 frames of 60x52, the strip's GIF at 250 ms), Spring Claude drinking
+  seated (4 frames of 41x52, 150 ms, facing S) and Ettie's rocking chair (7 frames of 29x55, 330 ms, three-quarter),
+  beside today's rows and what we drew:
+
+  | measure | Sun Haven | today's (rows 20, 25-28) | ours, B3b round 1 |
+  |---|---|---|---|
+  | hurt phases | the trip: no wind-up; a 4-frame stumble (the body carried 8 px: +2.6, +0.8, +3.2, +1.1, pitching forward, an arm flung back past the outline, the feet scrabbling); ONE in-between of the whole figure pitched over (41 px wide); the impact (flat, 20 px tall); two 1 px settles; a hold breathing 15 px a frame | 6 frames facing S at 120 ms, looping while the scare lasts: 0-1 one arm flung up beside the head, 2-3 both hands over the face with the head 3-6 px down, 4-5 standing | 0 the knock (head and shoulders snapped back a px, the knees giving, both arms thrown out and down, a wince), 1 the flinch (the body 3 px down, the head ducked a px more, a guard), 2 held, 3 the head up 2 px with a gasp, 4 rising with the hands lowering, 5 standing |
+  | how far the body moves | 8 px over 4 frames, then the whole figure on the ground | the head 3-6 px down on the cower | the head 1 px up, then 4 px down, back by 2, 1, 1 |
+  | hair and clothes | the tuft rigid with the head through the stumble; in the fall frame the hair is the big leading shape | rigid | the tips on the arc: trailing on the knock, flung up on the drop, settling on the hold, trailing on the rise |
+  | sitting, from the front | the lap a 4-5 row band of foreshortened thighs (y39-43 of 52) with the hands or a cup in front of it, the boots 4-5 rows directly under the knees, 4 px apart; the seated figure 45 px tall | the head 4 px lower than standing, the knees and the lap at y52-56, the boots on row 60, the hands on the knees | the body 4 px lower, the knee caps lit on top under the apron's band, its middle falling between the knees, a shin under each into its boot, each hand on its knee |
+  | sitting, side on and three-quarter | the lap (the dress over the knees) 12 rows, the slippers lit on top under it, the hands in the lap | the thigh level at y51-56, the knee at the front, the shin down to the boot on row 60; on today's chair the seat's top plane is y43-48 of the frame and its front edge y49-52 | the body 3 px lower, the thigh level from the seat to the knee (y50-55), the knee's front lit, the shin to the boot flat on the floor, the apron lying along the thigh, the hand on the lap |
+  | sitting, motion | Claude: only the hands and the head (30-98 px a frame, the legs rigid); Ettie: the whole figure rocks with the chair (660 px on the extremes, 110-340 between), the lap and the hands rigid to the body | the breath, the blink one loop in three, 500 ms a frame | the arms settling a px and the hair's tips a row (the idle's breath keys), the blink lids, the face and the legs still |
+
+  What it says: Sun Haven's hit reaction moves the WHOLE figure a long way, fast, with one big in-between, then settles in
+  1 px steps and holds; its sitters hold the body and the legs still and move only the hands and head. From the front a
+  seat is told by the lap band over boots set right under the knees; side on by the level thigh and the shin down to
+  the floor.
+- [P1 B3b her r1, drafting; my own notes] **A face change goes over the head as an overlay in the skin's letters**, so
+  the hair's head key is untouched and the sheet's head table holds (sample.b3a_frame 'face'): a wince is two 2 px
+  chevrons (> <) over lids in the skin's base with the lash row gone to lid, the mouth's corners turned down; a gasp a
+  2 px dark mouth; the blink her locked lids moved by the head's offset. A frame with its eyes shut takes its face anchor
+  from the head part's eyes at rest moved by the head table's offset (sheet.body_json), not from the idle's frame 0.
+- [P1 B3b her r1, my own notes] **A neck gap opens when the head rises more than the shoulders' band**: a knock frame
+  with the head 1 px up over a torso band risen 1 px left a transparent row between the chin and the collar; rise the
+  shoulders' band 2 (the band under it 1) so the head rides it, never a head offset on its own.
+- [P1 B3b her r1, my own notes] **On today's chair the body sits on the seat's front edge**: composited at the game's
+  anchors (the player 24,60, the seat's own ax and ay, raised by the seat's lift) a thigh at y50-55 side on sits where
+  today's does; a stool raises her 8 px and her boots hang beside its legs. Check every sit frame on the game's seats.
