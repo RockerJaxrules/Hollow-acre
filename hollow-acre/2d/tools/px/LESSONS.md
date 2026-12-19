@@ -4095,3 +4095,11 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   take the fist back behind the crown's outline and the forearm a step darker; a long strike sleeve that is the
   brightest shape on her reads as a pale STICK in grey: a step under the lit blouse. From the front a forearm level
   across the chest is a SASH, and fists touching the chin read as hands on the face: keep a row of collar between.
+- [P1 B3a her r2, drafting; my own notes] **A rise is a stretch, not a lift**: to raise the head and shoulders on a
+  wind-up without moving the planted hips and feet, move the torso's first band up and start the band under it a row
+  higher, so one typed waist row is drawn twice (sample.band_rise); a band moved up alone leaves a transparent row. The
+  arms and the head ride the first band. **A closed arch over a big head needs every row's skin under an outline**:
+  a 1 px a row diagonal keeps its own outline on both sides; a 2 px step leaves skin open to the background.
+- [P1 B3a her r2, my own notes] **A crouch from the front shows under the apron only as the boots**: with the apron
+  dropping with the body, a front crouch's thighs and knees are hidden, so the stance legs with thigh rows cut are
+  enough, and the boots keep the stance's columns for free.

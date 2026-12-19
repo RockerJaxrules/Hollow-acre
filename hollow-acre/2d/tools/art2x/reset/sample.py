@@ -403,8 +403,11 @@ RUN_FN = {'E': run_E, 'W': run_W, 'S': run_S, 'N': run_N}
 # A table holds one spec per frame, every part hand-typed in grids_f (nothing here draws):
 #   legs   the leg part's name (B3A_LEGS_<F>: (x0, rows)), pasted with its last row (the soles' outline) on y61
 #   dy     the body's drop (a knee bend): torso, apron, arms and head move down dy px
-#   torso  [(first row, last row, dx), ...] the torso in bands (a lean side on, the shoulders' counter facing S or N);
-#          the shoulders band's dx carries the arms and the head, the hips band's the apron
+#   torso  [(first row, last row, dx[, rise]), ...] the torso in bands (a lean side on, the shoulders' counter facing S or
+#          N); the shoulders band's dx carries the arms and the head, the hips band's the apron. Round 2 (the critic: only
+#          the arms moved, a puppet): a band may also move up by 'rise' px (the shoulders on the wind-up), carrying the
+#          arms and the head with the first band's; the band under it starts a row higher so a typed row is drawn twice
+#          (the waist stretching), never a gap
 #   arms   [(part name, z), ...] from B3A_ARMS_<F> ((x0, y0, rows) typed for the unbent, unleaned body); z 'back' under
 #          the legs and torso, 'mid' over the torso under the apron, 'over' over the apron, 'top' over the head
 #   head   (dx, dy) more for the head than the shoulders carry; hair: 0 at rest, 'lag' the tips trailing down
@@ -432,7 +435,12 @@ def b3a_head(m, f, s):
     """the head key a B3a frame wears and its offset from the key's own place: (lag kind or 0, dx, dy)"""
     bands = s.get('torso', [(0, 12, 0)])
     hdx, hdy = s.get('head', (0, 0))
-    return s.get('hair', 0), bands[0][2] + hdx, s.get('dy', 0) + hdy
+    return s.get('hair', 0), bands[0][2] + hdx, s.get('dy', 0) + hdy - band_rise(bands[0])
+
+
+def band_rise(band):
+    """a torso band's rise (round 2): its 4th field, 0 when it has none"""
+    return band[3] if len(band) > 3 else 0
 
 
 def b3a_frame(b, f, s):
@@ -447,6 +455,7 @@ def b3a_frame(b, f, s):
     dy = s.get('dy', 0)
     bands = s.get('torso', [(0, 12, 0)])
     sh, hip = bands[0][2], bands[-1][2]
+    up = band_rise(bands[0])
     arms = getattr(m, 'B3A_ARMS_' + f)
     tx, ty, tr = getattr(m, 'TORSO_' + f)
 
@@ -455,13 +464,13 @@ def b3a_frame(b, f, s):
         for name, zz in s.get('arms', []):
             if zz == z:
                 x0, y0, rows = arms[name]
-                out.append(layer(rows, x0 + sh, y0 + dy))
+                out.append(layer(rows, x0 + sh, y0 + dy - up))
         return out
 
     lx, lrows = getattr(m, 'B3A_LEGS_' + f)[s['legs']]
     lrows = C.part(lrows)
     out = arm_layers('back') + [layer(lrows, lx, 62 - len(lrows))]
-    out += [rows_at(tr, a, b_, tx + n, ty + dy) for a, b_, n in bands]
+    out += [rows_at(tr, bd[0], bd[1], tx + bd[2], ty + dy - band_rise(bd)) for bd in bands]
     out += arm_layers('mid')
     if 'apron' in s:
         ap = getattr(m, 'B3A_APRON_' + f)

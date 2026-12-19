@@ -2469,6 +2469,21 @@ B3A_LEGS_E = {
 ..oXXXXWo...oZZYYXXo..
 ..ooooooo...oooooooo..
 """),
+    # round 2 (the critic: a tool swing moves the whole body): the hit, the body squashed 3 px, the near thigh nearly
+    # level, the knee forward over the toe; the boots in the stance's columns
+    'crouch3': (14, """
+......oNMMMMMHHHo.....
+.....oGHMMMMMMMHHo....
+....oGHHoNMMMMMHHo....
+...oGGHo.oooNHMHHo....
+...oHHGo....oNMMHo....
+..oMMGo.....oMMHHo....
+..oXWo......oZYXo.....
+..oXXWo.....oZYYXo....
+..oXXXWo....oZYYYXo...
+..oXXXXWo...oZZYYXXo..
+..ooooooo...oooooooo..
+"""),
 }
 # ---- thrust E: the near arm (x0, y0, rows), typed for the unbent, unleaned body (the frame's dy and the shoulders' lean
 # move it). Facing E her back is the lit side: the sleeve lit on its back edge (U), the base (T), the shadow (R) along
@@ -2505,42 +2520,47 @@ oUTTRo......
 """),
     # 2: the fists up behind the head (hoe grip x20 y26 with the shoulders' lean): the arm reaching up and back over the
     # shoulder, the elbow at the nape, the forearm up over the hair behind the ear to the fists
-    'raise': (17, 23, """
-..oooo.....
-.o3342o....
-.o3321o....
-.o2211o....
-..oo32o....
-...o332o...
-...o332o...
-...oo32o...
-...oQRRQo..
-...oUUTRo..
-...oUTTRo..
-....oUTTRo.
-....oUTTRo.
-....oUTTRo.
-.....oUTTRo
-.....oUTTRo
+    # round 2 (the critic: the wind-up sleeve a near-vertical cream post): the fist 3 px back and 1 px up over the back of
+    # the crown, the forearm a step darker (3 2 to 2 1) angled back from the cuff, the sleeve a step under the lit
+    # blouse (its U gone to T); 'top' the same a px further back
+    'raise': (14, 22, """
+..oooo........
+.o3342o.......
+.o3321o.......
+.o2211oo......
+..oo221o......
+....o221o.....
+.....o221o....
+......o221o...
+......o221o...
+......oQRRQo..
+......oTTTRo..
+......oTTTRo..
+.......oTTTRo.
+.......oTTTRo.
+.......oTTTRo.
+........oTTTRo
+........oTTTRo
 """),
-    # 3: the top of the wind-up (hoe grip x18 y26): the fists a px further back, the shoulders and the waist leaning back
-    'top': (16, 23, """
-..oooo......
-.o3342o.....
-.o3321o.....
-.o2211o.....
-..ooo32o....
-....o332o...
-....o332o...
-....oo32o...
-....oQRRQo..
-....oUUTRo..
-....oUTTRo..
-.....oUTTRo.
-.....oUTTRo.
-.....oUTTRo.
-......oUTTRo
-......oUTTRo
+    # 3: the top of the wind-up: the fists a px further back, the shoulders risen 2 px and leaning back
+    'top': (13, 22, """
+..oooo.........
+.o3342o........
+.o3321o........
+.o2211oo.......
+..oo221o.......
+....o221o......
+.....o221o.....
+......o221o....
+.......o221o...
+.......oQRRQo..
+.......oTTTRo..
+.......oTTTRo..
+........oTTTRo.
+........oTTTRo.
+........oTTTRo.
+.........oTTTRo
+.........oTTTRo
 """),
     # 4: the down-swing, the fists in front of the chin (hoe grip x29 y37 with the lean)
     'down': (22, 34, """
@@ -2560,11 +2580,11 @@ oUTTRRo2o.
     'strike': (22, 38, """
 .oRRo...........
 oRRRRo..........
-oUTTRRo.........
-.oUTTRRo........
-..oUTTRRo.......
-...oUTTRQo......
-....oUUQRoo.....
+oTTTRRo.........
+.oTTTRRo........
+..oTTTRRo.......
+...oTTTRQo......
+....oTTQRoo.....
 .....ooo332o....
 ........o332o...
 .........o332oo.
@@ -2578,15 +2598,21 @@ _SH1 = [(0, 5, 1), (5, 8, 0), (8, 12, 0)]
 _SH2 = [(0, 5, 2), (5, 8, 1), (8, 12, 0)]
 _BACK1 = [(0, 5, -1), (5, 8, 0), (8, 12, 0)]
 _BACK2 = [(0, 5, -1), (5, 8, -1), (8, 12, 0)]
+# round 2 (the critic: only the arms moved, a puppet; Sun Haven's pick swing squashes the whole body on the hit): the
+# head and shoulders rise 1 then 2 px and lean back on the wind-up (the waist stretching, sample.band_rise), the whole
+# body squashes 3 px on the hit (5) and holds 2 on the follow-through (6), easing out by 1 on the recovery (7); the feet
+# stay planted (every leg pose keeps the stance's boot columns)
+_RISE1 = [(0, 5, -1, 1), (4, 8, 0), (8, 12, 0)]
+_RISE2 = [(0, 5, -1, 2), (4, 8, -1, 1), (7, 12, 0)]
 THRUST_E = [
     dict(legs='stance', arms=[('ready', 'over')]),
     dict(legs='stance', arms=[('lift', 'top')], hair='lag'),
-    dict(legs='stance', torso=_BACK1, arms=[('raise', 'top')], hair='lag'),
-    dict(legs='stance', torso=_BACK2, arms=[('top', 'top')]),
+    dict(legs='stance', torso=_RISE1, arms=[('raise', 'top')], hair='lag'),
+    dict(legs='stance', torso=_RISE2, arms=[('top', 'top')]),
     dict(legs='stance', torso=_SH1, arms=[('down', 'top')], hair='up'),
-    dict(legs='crouch1', dy=1, torso=_SH2, arms=[('strike', 'over')], hair='up', head=(1, 0)),
+    dict(legs='crouch3', dy=3, torso=_SH2, arms=[('strike', 'over')], hair='up', head=(1, 0)),
     dict(legs='crouch2', dy=2, torso=_SH2, arms=[('strike', 'over')], hair='lag', head=(1, 0)),
-    dict(legs='stance', torso=_SH1, arms=[('ready', 'over')]),
+    dict(legs='crouch1', dy=1, torso=_SH1, arms=[('ready', 'over')]),
 ]
 
 # ---- thrust W: drafted over thrust E mirrored about the torso's axis (x' = 49 - x; an underlay only), each run's
@@ -2652,6 +2678,20 @@ B3A_LEGS_W = {
 ..oZZYYXXo...oXXXXWo..
 ..oooooooo...ooooooo..
 """),
+    # round 2: the hit's squash (thrust E's crouch3, typed again for W: the near leg lit on its front, left, edge)
+    'crouch3': (14, """
+.....oNMMMMMHHHo......
+....oNMMMMMMMMHHGo....
+....oNMMMMMHHoHHGo....
+....oNHMHHooo.oHHGo...
+....oNMMHo....oHHGo...
+....oMMHHo.....oMMGo..
+.....oZYXo......oXWo..
+....oZYYXo.....oXXWo..
+...oZYYYXo....oXXXWo..
+..oZZYYXXo...oXXXXWo..
+..oooooooo...ooooooo..
+"""),
 }
 B3A_ARMS_W = {
     'ready': (16, 38, """
@@ -2681,41 +2721,44 @@ o2oUTTRRo.
 ..oUUQRo..
 ..ooooo...
 """),
-    'raise': (22, 23, """
-.....oooo..
-....o3342o.
-....o3321o.
-....o2211o.
-....o32oo..
-...o332o...
-...o332o...
-...o32oo...
-..oQRRQo...
-..oUUTRo...
-..oUTTRo...
-.oUTTRo....
-.oUTTRo....
-.oUTTRo....
-oUTTRo.....
-oUTTRo.....
+    # round 2: thrust E's fist 3 px back (right) and 1 px up, the forearm a step darker and angled back, mirrored
+    'raise': (22, 22, """
+........oooo..
+.......o3342o.
+.......o3321o.
+......oo2211o.
+......o221oo..
+.....o221o....
+....o221o.....
+...o221o......
+...o221o......
+..oQRRQo......
+..oTTTRo......
+..oTTTRo......
+.oTTTRo.......
+.oTTTRo.......
+.oTTTRo.......
+oTTTRo........
+oTTTRo........
 """),
-    'top': (22, 23, """
-......oooo..
-.....o3342o.
-.....o3321o.
-.....o2211o.
-....o32ooo..
-...o332o....
-...o332o....
-...o32oo....
-..oQRRQo....
-..oUUTRo....
-..oUTTRo....
-.oUTTRo.....
-.oUTTRo.....
-.oUTTRo.....
-oUTTRo......
-oUTTRo......
+    'top': (22, 22, """
+.........oooo..
+........o3342o.
+........o3321o.
+.......oo2211o.
+.......o221oo..
+......o221o....
+.....o221o.....
+....o221o......
+...o221o.......
+..oQRRQo.......
+..oTTTRo.......
+..oTTTRo.......
+.oTTTRo........
+.oTTTRo........
+.oTTTRo........
+oTTTRo.........
+oTTTRo.........
 """),
     'down': (18, 34, """
 .oooo.....
@@ -2731,11 +2774,11 @@ o2321oUTo.
     'strike': (12, 38, """
 ...........oRRo.
 ..........oRRRRo
-.........oUTTRRo
-........oUTTRRo.
-.......oUTTRRo..
-......oUTTRQo...
-.....ooUUQRo....
+.........oTTTRRo
+........oTTTRRo.
+.......oTTTRRo..
+......oTTTRQo...
+.....ooTTQRo....
 ....o332ooo.....
 ...o332o........
 .oo332o.........
@@ -2749,15 +2792,17 @@ _SH1W = [(a, b, -n) for a, b, n in _SH1]
 _SH2W = [(a, b, -n) for a, b, n in _SH2]
 _BACK1W = [(a, b, -n) for a, b, n in _BACK1]
 _BACK2W = [(a, b, -n) for a, b, n in _BACK2]
+_RISE1W = [(0, 5, 1, 1), (4, 8, 0), (8, 12, 0)]
+_RISE2W = [(0, 5, 1, 2), (4, 8, 1, 1), (7, 12, 0)]
 THRUST_W = [
     dict(legs='stance', arms=[('ready', 'over')]),
     dict(legs='stance', arms=[('lift', 'top')], hair='lag'),
-    dict(legs='stance', torso=_BACK1W, arms=[('raise', 'top')], hair='lag'),
-    dict(legs='stance', torso=_BACK2W, arms=[('top', 'top')]),
+    dict(legs='stance', torso=_RISE1W, arms=[('raise', 'top')], hair='lag'),
+    dict(legs='stance', torso=_RISE2W, arms=[('top', 'top')]),
     dict(legs='stance', torso=_SH1W, arms=[('down', 'top')], hair='up'),
-    dict(legs='crouch1', dy=1, torso=_SH2W, arms=[('strike', 'over')], hair='up', head=(-1, 0)),
+    dict(legs='crouch3', dy=3, torso=_SH2W, arms=[('strike', 'over')], hair='up', head=(-1, 0)),
     dict(legs='crouch2', dy=2, torso=_SH2W, arms=[('strike', 'over')], hair='lag', head=(-1, 0)),
-    dict(legs='stance', torso=_SH1W, arms=[('ready', 'over')]),
+    dict(legs='crouch1', dy=1, torso=_SH1W, arms=[('ready', 'over')]),
 ]
 
 # ---- thrust S (from the front): both arms in one part per pose (x0, y0, rows), the screen-left arm (her right) lit
@@ -2766,34 +2811,49 @@ THRUST_W = [
 # a px toward the raised side against the hips (the counter), on the strike they drop and come back over the hips
 B3A_LEGS_S = {
     'stance': (17, _G.LEGS_S_IDLE),
+    # round 2 (the critic: keep the feet planted): the crouches are the stance with 1, 2 and 3 thigh rows gone (the
+    # thighs foreshortened under the apron, which drops with the body), the boots in the stance's own columns
     'crouch1': (17, """
 .oNMMMMHHHHHGo.
 .oNMMMMoHHHHGo.
-.oNMMMooMHHHGo.
-.oNMMMoMHHHGo..
-oNMMHo.oMHHGo..
-oNNMHo.oMHHGGo.
-oNMMHo..oMHGGo.
-oMMMHo..oMHHGo.
-oZYYXo..oXYXWo.
-oZYYXo..oXYXWo.
-oZYYXo..oXYXXWo
-oZZYXo..oXYXXWo
-oooooo..ooooooo
+..oNMMMoMHHGo..
+..oNMMHoMHHGo..
+..oNNMHoMHHGo..
+..oNMMHoMHGGo..
+..oMMMHoMHHGo..
+..oMMHHoMHGGo..
+..oZYYXoXYXWo..
+..oZYYXoXYXWo..
+.oYZYYXoXYXXWo.
+.oZZYYXoXYXXWo.
+.ooooooooooooo.
 """),
-    'crouch2': (16, """
-..oNMMMMHHHHHGo.
-.oNMMMMooHHHHGo.
-.oNMMMo.oMHHHGo.
-oNMMMHo.oMHHHGo.
-oNNMHo...oMHHGo.
-oNMMHo...oMHGGo.
-oMMMHo...oMHHGo.
-oZYYXo...oXYXWo.
-oZYYXo...oXYXWo.
-oYZYYXo..oXYXXWo
-oZZYYXo..oXYXXWo
-ooooooo..ooooooo
+    'crouch2': (17, """
+.oNMMMMHHHHHGo.
+.oNMMMMoHHHHGo.
+..oNMMHoMHHGo..
+..oNNMHoMHHGo..
+..oNMMHoMHGGo..
+..oMMMHoMHHGo..
+..oMMHHoMHGGo..
+..oZYYXoXYXWo..
+..oZYYXoXYXWo..
+.oYZYYXoXYXXWo.
+.oZZYYXoXYXXWo.
+.ooooooooooooo.
+"""),
+    'crouch3': (17, """
+.oNMMMMHHHHHGo.
+.oNMMMMoHHHHGo.
+..oNNMHoMHHGo..
+..oNMMHoMHGGo..
+..oMMMHoMHHGo..
+..oMMHHoMHGGo..
+..oZYYXoXYXWo..
+..oZYYXoXYXWo..
+.oYZYYXoXYXXWo.
+.oZZYYXoXYXXWo.
+.ooooooooooooo.
 """),
 }
 B3A_ARMS_S = {
@@ -2813,57 +2873,70 @@ B3A_ARMS_S = {
 ........o3322211o......
 .........oooooo........
 """),
-    # 1: the fists up past her left shoulder (hoe grip x28 y34), the right forearm crossing the chest under the collar
+    # 1: the fists up past her left shoulder (hoe grip x28 y34), the right forearm crossing the chest under the collar;
+    # round 2 (the critic: a SASH): the forearm a step darker (2 1, the shadow) and rising from the cuff, not level
     'lift': (13, 35, """
 .................oooo..
 ................o3332o.
 ...............o333321o
 ..ooo.........o3333211o
-.oUUTo.......o3322oooo.
-.oUTTo......o3322oTTRo.
-.oUTRo.....o3322o.oTRo.
-.oUTRo....o3322o..oTRo.
-.oUUUo...o3322o...oTQo.
-..oQR33333322o....oRRo.
-...oo332222oo.....o21o.
-.....oooooo.......o21o.
+.oUUTo.......o2211oooo.
+.oUTTo......o2211oTTRo.
+.oUTRo.....o2211o.oTRo.
+.oUTRo....o2211o..oTRo.
+.oUUUo...o2211o...oTQo.
+..oQR22221oooo....oRRo.
+...oo2111o........o21o.
+.....oooo.........o21o.
 ..................o21o.
 ...................oo..
 """),
-    # 2 and 3: the arms raised, the hands up behind the head (hoe grip x28 y26-27): each sleeve rises from its shoulder
-    # cap over the hair's side to the elbow out past the hair, the cuff, and the forearm turning in to end at the hair's
-    # outline (it goes on behind the head)
-    'raise': (3, 22, """
-......oo...........................oo....
-.....o3o...........................o2o...
-....o33o...........................o22o..
-...o332o...........................o221o.
-...oQRRQo.........................oQQRRo.
-...oUUTRo.........................oTTRQo.
-...oUTTRo.........................oTTRQo.
-....oUTTRo.......................oTTRQo..
-.....oUTTRo.....................oTTRQo...
-.....oUUTRo.....................oTTRQo...
-......oUTTRo...................oTTRQo....
-.......oUTTRo.................oTTRQo.....
-.......oUTTRo.................oTTRQo.....
-........oUUTRo...............oTTRQo......
-.........oUTTRo.............oTTRQo.......
-.........oUTTRo.............oTTRQo.......
-..........oUTTRo...........oTTRQo........
-...........oooo.............oooo.........
+    # 2 and 3, round 2 (the critic: the arms up in a V read as a HOORAY, from behind as ANTLERS): a closed arch, the
+    # overhead grip. Each sleeve rises from its shoulder cap up the side of the hair to the cuff at the elbow, the elbow
+    # 1 px outside the hair's outline; the forearm (skin) hugs the crown 1 px outside it and the two fists meet as one
+    # 4x2 block of skin over the middle of the crown, a row of outline between them and the crown (fists x22-25,
+    # y13-14 before the rise: the hoe's grip moves from x28 y26 to about x24 y13, reported for B4's per-body table)
+    'arch': (8, 12, """
+..............oooo..............
+.............o4332o.............
+...........oo332211oo...........
+.........oo332oooo211oo.........
+.......oo332o......o211oo.......
+......o332o..........o211o......
+.....o332o............o211o.....
+....o332o..............o211o....
+...o332o................o211o...
+..o332o..................o211o..
+.o332o....................o211o.
+.oQRRQo..................oRRQQo.
+.oUTTRo..................oTTRQo.
+.oUTTRo..................oTTRQo.
+.oUTTRo..................oTTRQo.
+.oUTTRo..................oTTRQo.
+.oUTTRo..................oTTRQo.
+.oUTTRo..................oTTRQo.
+.oUTTRo..................oTTRQo.
+..oUTTRo................oTTRQo..
+..oUTTRo................oTTRQo..
+...oUTTRo..............oTTRQo...
+...oUTTRo..............oTTRQo...
+....oUTTRo............oTTRQo....
+.....oUTTRo..........oTTRQo.....
+......oUTRo..........oTRQo......
+.......oTR.............RQo......
+........oo.............oo.......
 """),
-    # 4: the down-swing, the fists together in front of the collar (hoe grip x26 y38), the elbows at the bust's sides
-    'down': (13, 35, """
-........ooooooooo......
-.......o3433o3322o.....
-..ooo..o3332o2221oooo..
-.oUUTo.o3322o2211oTTRo.
-.oUTTo.oo221o211ooTTRo.
-.oUTRoo3ooooooo2oTRQo..
-.oUUU333o.....o222TQo..
-..oQR3oo........oo2RRo.
-...ooo............ooo..
+    # 4: the down-swing, the fists together in front of the chest, the elbows at the bust's sides. Round 2 (the critic:
+    # the fists touched the chin): the fists 3 rows lower (y39-41), the collar's top row showing between them and the
+    # chin, the forearms coming in level from the cuffs (hoe grip x26 y38 moves to about x25 y40, for B4)
+    'down': (13, 37, """
+..ooo............oooo..
+.oUUTo.oooooooooooTTRo.
+.oUTTo.o3433o3322oTTRo.
+.oUTRo.o3332o2221oTRQo.
+.oUUU3333322o22112TQo..
+..oQRoooooooooooooRRo..
+...oo.............oo...
 """),
     # 5 and 6: the strike, both arms down and in toward the camera to the fists in front of the knees (hoe grip x26
     # y55-56 with the knees' bend), each sleeve foreshortened, the cuff at the elbow, the forearm coming in over the apron
@@ -2887,15 +2960,19 @@ B3A_ARMS_S = {
 ..........ooooooo......
 """),
 }
+# round 2: the head and shoulders rise 1 then 2 px on the wind-up (the arch rising with them), the body squashes 3 px on
+# the hit with the head a px further in (leaning toward the camera), holds 2 on the follow-through, eases out by 1
+_RS1 = [(0, 6, 0, 1), (5, 10, 0), (10, 12, 0)]
+_RS2 = [(0, 6, 0, 2), (5, 10, 0, 1), (9, 12, 0)]
 THRUST_S = [
     dict(legs='stance', arms=[('ready', 'over')]),
     dict(legs='stance', torso=[(0, 6, 1), (6, 10, 0), (10, 12, 0)], arms=[('lift', 'top')], hair='lag'),
-    dict(legs='stance', torso=[(0, 6, 1), (6, 10, 0), (10, 12, -1)], arms=[('raise', 'top')], hair='lag'),
-    dict(legs='stance', torso=[(0, 6, 1), (6, 10, 0), (10, 12, -1)], arms=[('raise', 'top')]),
+    dict(legs='stance', torso=_RS1, arms=[('arch', 'top')], hair='lag'),
+    dict(legs='stance', torso=_RS2, arms=[('arch', 'top')]),
     dict(legs='stance', arms=[('down', 'top')], hair='up'),
-    dict(legs='crouch1', dy=1, arms=[('strike', 'over')], hair='up'),
+    dict(legs='crouch3', dy=3, arms=[('strike', 'over')], hair='up', head=(0, 1)),
     dict(legs='crouch2', dy=2, arms=[('strike', 'over')], hair='lag'),
-    dict(legs='stance', arms=[('ready', 'over')]),
+    dict(legs='crouch1', dy=1, arms=[('ready', 'over')]),
 ]
 # the hair's tips flung up facing S: the short flick and the long flick's tip moved up a row whole, lit pixels and all
 # (the last eleven head rows, y30-y40)
@@ -2930,34 +3007,49 @@ HEM_N_UP = """
 """
 B3A_LEGS_N = {
     'stance': (17, _G.LEGS_N_IDLE),
+    # round 2 (the feet planted): the stance's boots in its own columns, the thighs shortened, the backs of the knees
+    # creased and 1 px out on the deeper bends
     'crouch1': (17, """
 .oNMMMMHHHHHGo.
 .oNMMMMoHHHHGo.
-.oNMMMooMHHHGo.
-.oNMMMoMHHHGo..
-oNMMHo.oMHHGo..
-oMHMHo.oMGHGGo.
-oNMMHo..oMMHGo.
-oMMHHo..oMHHGo.
-oZYYXo..oXYXWo.
-oZYYXo..oXYXWo.
-oYYYXo..oXXXWo.
-oXYYXo..oXXWWo.
-oooooo..oooooo.
+..oNMMMoMHHHo..
+..oNMMMoMHHGo..
+..oNMMHoMHHGo..
+..oMHMHoMGHGo..
+.oNMMMHoNMMHGo.
+.oMMMHHoMMHHGo.
+..oZYYXoXYXWo..
+..oZYYXoXYXWo..
+..oYYYXoXXXWo..
+..oXYYXoXXWWo..
+..ooooooooooo..
 """),
-    'crouch2': (16, """
-..oNMMMMHHHHHGo.
-.oNMMMMooHHHHGo.
-.oNMMMo.oMHHHGo.
-oNMMMHo.oMHHHGo.
-oMHMHo...oMGHGo.
-oNMMHo...oMMHGo.
-oMMHHo...oMHHGo.
-oZYYXo...oXYXWo.
-oZYYXo...oXYXWo.
-oYYYXo...oXXXWo.
-oXYYXo...oXXWWo.
-oooooo...oooooo.
+    'crouch2': (17, """
+.oNMMMMHHHHHGo.
+.oNMMMMoHHHHGo.
+..oNMMMoMHHGo..
+..oNMMHoMHHGo..
+.oMHMMHoMGHHGo.
+.oNMMMHoNMMHGo.
+.oMMMHHoMMHHGo.
+..oZYYXoXYXWo..
+..oZYYXoXYXWo..
+..oYYYXoXXXWo..
+..oXYYXoXXWWo..
+..ooooooooooo..
+"""),
+    'crouch3': (17, """
+.oNMMMMHHHHHGo.
+.oNMMMMoHHHHGo.
+.oNMMMHoMHHHGo.
+.oMHMMHoMGHHGo.
+.oNMMMHoNMMHGo.
+.oMMMHHoMMHHGo.
+..oZYYXoXYXWo..
+..oZYYXoXYXWo..
+..oYYYXoXXXWo..
+..oXYYXoXXWWo..
+..ooooooooooo..
 """),
 }
 B3A_ARMS_N = {
@@ -2984,10 +3076,10 @@ B3A_ARMS_N = {
 .oQRRQo.................oQRRQo..
 ..oooo...................oooo...
 """),
-    # 2 and 3: the arms raised over the head's sides (the hands in front of her face, hidden): thrust S's raise
-    'raise': B3A_ARMS_S['raise'],
+    # 2 and 3, round 2 (the critic: ANTLERS): thrust S's closed arch over the crown, the fists on top
+    'arch': B3A_ARMS_S['arch'],
     # 5 and 6: the arms reaching down in front of her to the fists at the knees (hidden): the sleeves foreshortened,
-    # angled in, no skin
+    # angled in; round 2 (the critic: a SHRUG): 2 px of forearm angled down and in from each cuff, toward the hands
     'strike': (13, 37, """
 ..ooo.............ooo..
 .oUUTo...........oTTRo.
@@ -2995,18 +3087,20 @@ B3A_ARMS_N = {
 ..oUTRo.........oTRQo..
 ..oUUUo.........oRRRo..
 ...oQRo.........oQRo...
-....oo...........oo....
+....o32o.......o21o....
+.....o32o.....o21o.....
+......oo.......oo......
 """),
 }
 THRUST_N = [
     dict(legs='stance', arms=[('ready', 'over')]),
     dict(legs='stance', torso=[(0, 6, -1), (6, 10, 0), (10, 12, 0)], arms=[('lift', 'over')], hair='lag'),
-    dict(legs='stance', torso=[(0, 6, -1), (6, 10, 0), (10, 12, 1)], arms=[('raise', 'top')], hair='lag'),
-    dict(legs='stance', torso=[(0, 6, -1), (6, 10, 0), (10, 12, 1)], arms=[('raise', 'top')]),
+    dict(legs='stance', torso=_RS1, arms=[('arch', 'top')], hair='lag'),
+    dict(legs='stance', torso=_RS2, arms=[('arch', 'top')]),
     dict(legs='stance', arms=[('lift', 'over')], hair='up'),
-    dict(legs='crouch1', dy=1, arms=[('strike', 'over')], hair='up'),
+    dict(legs='crouch3', dy=3, arms=[('strike', 'over')], hair='up', head=(0, 1)),
     dict(legs='crouch2', dy=2, arms=[('strike', 'over')], hair='lag'),
-    dict(legs='stance', arms=[('ready', 'over')]),
+    dict(legs='crouch1', dy=1, arms=[('ready', 'over')]),
 ]
 
 # ---- slash S: the crouch to the ground (main.js grabFrame and plantFx; farmer.json's hand points: 0 standing, 1 the
@@ -3014,39 +3108,38 @@ THRUST_N = [
 # are her idle pose (sample.b3a_frame 'rest'); squat3 the knees bent 3 px, squat7 the deep squat (the knees out past the
 # hips, the shins upright, the boots flat), the apron's skirt folded short over the thighs
 B3A_LEGS_S.update({
+    # round 2 (the critic: the boots spread 3-4 px each way): every slash pose keeps frame 0's boot columns (her idle's
+    # LEGS_S_EASY: the left boot x17-23, the right x25-31), both boots flat in the crouch
     'squat3': (17, """
 .oNMMMMHHHHHGo.
 .oNMMMMoHHHHGo.
 oNMMMMo.oHHHHGo
 oNMMMHo.oMHHHGo
-oNNMHo...oMHHGo
-oMMMHo...oMHGGo
-oMMHHo...oMHHGo
-oZYYXo...oXYXWo
-oZYYXo...oXYXWo
+oNNMHo..oMHHHGo
+.oMMHo...oMHHGo
+.oZYYXo.oXYXWo.
+.oZYYXo.oXYXXWo
+oYZYYXo.oXYXXWo
 oZZYYXo.oXYXXWo
-ooooooo.ooooooo
+ooooooooooooooo
 """),
-    'squat7': (13, """
-....oNMMMMMMHHHHHGo....
-..ooNMMMMMoooHHHHHGoo..
-.oNNMMMHo.....oMHHHHGo.
-.oMMMHHo.......oMHHGGo.
-.oZYYYXo.......oXYXXWo.
-oZZYYYXXo.....oXXYXXWWo
-ooooooooo.....ooooooooo
+    # round 2: the deep squat's boots alone (y57-61); the knees and shins come toward the camera in front of the apron,
+    # so they are typed with the arms ('knees', over the apron)
+    'squat7': (17, """
+.oZYYXo.oXYXWo.
+.oZYYXo.oXYXXWo
+oYZYYXo.oXYXXWo
+oZZYYXo.oXYXXWo
+ooooooooooooooo
 """),
 })
 B3A_APRON_S = {
+    # round 2: folded short, hanging between the knees to the shins (y53-56 in the squat)
     'squat': (17, 46, """
 ooooooooooooro.
-oosrrsttsrrsro.
 otssssstrssrrro
 outusttusttssro
-ouuuuuuuuustsro
-ooooooooottusro
-........ouuuuso
-........ooooooo
+ooooooooooooooo
 """),
 }
 B3A_ARMS_S.update({
@@ -3085,33 +3178,46 @@ B3A_ARMS_S.update({
 ......o3321oo2111o.....
 .......oooo..oooo......
 """),
-    # 2 and 3: the squat, the arms hanging between the knees to the hands at the ground (hand points y60-61)
-    'ground': (13, 37, """
-..ooo.............ooo..
-.oUUTo...........oTTRo.
-..oUTTo.........oTTRo..
-..oUTRo.........oTRQo..
-...oUTRo.......oTRQo...
-...oUTRo.......oTRQo...
-....oUUUo.....oRRRo....
-....oQRRo.....oQQRo....
-.....o33o.....o21o.....
-.....o33o.....o21o.....
-.....o332o...o221o.....
-......o33o...o21o......
-......o332o.o221o......
-......o3332oo2221o.....
-......o34332o22211o....
-......o33321o22111o....
-.......o3221oo2111o....
-........oooo..oooo.....
+    # 2 and 3, round 2 (the critic: the forearms hanging between the knees read as salmon knee PADS): the knees take
+    # that place in the trouser colours, and the arms hang straight down outside them, the sleeves to the cuff and the
+    # forearms to the hands flat on the ground beside the boots (hand points x14 and x33, y59-60: farmer.json's x21 and
+    # x27 are on the boots now, reported for B4)
+    'ground': (12, 37, """
+...ooo.............ooo...
+..oUUT.............TTRo..
+.oUUTR.............TTRQo.
+.oUTTR.............TTRQo.
+.oUTRo.............oTRQo.
+.oUTRo.............oTRQo.
+.oUTRo.............oTRQo.
+.oQRRo.............oRRQo.
+.o332o.............o221o.
+.o332o.............o221o.
+.o322o.............o211o.
+.o321o.............o211o.
+o3321o.............o2211o
+o3432o.............o3221o
+o3321o.............o2211o
+o2211o.............o2111o
+o2111o.............o1111o
+oooooo.............oooooo
+"""),
+    # 2 and 3: the knees (round 2): two knees toward the camera in front of the apron, each in the trousers' steps under a
+    # 1 px lit cap, a 2 px shin under each down into its boot
+    'knees': (18, 44, """
+.oooo...oooo.
+oNNNNo.oNNMMo
+oMMMHo.oMMHGo
+oMMHHo.oMHHGo
+.oMHo...oHGo.
+.oMHo...oHGo.
 """),
 })
 SLASH_S = [
     dict(rest=True),
     dict(legs='squat3', dy=3, arms=[('reach', 'over')], hair='up'),
-    dict(legs='squat7', dy=7, apron=['squat'], arms=[('ground', 'over')], hair='up'),
-    dict(legs='squat7', dy=7, apron=['squat'], arms=[('ground', 'over')], hair='lag'),
+    dict(legs='squat7', dy=7, apron=['squat'], arms=[('knees', 'over'), ('ground', 'over')], hair='up'),
+    dict(legs='squat7', dy=7, apron=['squat'], arms=[('knees', 'over'), ('ground', 'over')], hair='lag'),
     dict(legs='squat3', dy=3, arms=[('rise', 'over')], hair='lag'),
     dict(rest=True, hair='lag'),
 ]
@@ -3133,15 +3239,17 @@ B3A_LEGS_E.update({
 ...oXXXWo..oZZYYXXo...
 ...ooooooo.oooooooo...
 """),
+    # round 2 (the critic: the back leg a stub): the back thigh slants down to the knee on the ground, the shin runs 3 px
+    # back along it to the boot, the boot on its toe with the heel up
     'kneel': (14, """
 .....oGNMMMMMMMMHHo...
 ....oGHNMMMMMMMMMHHo..
 ....oGHHooooooNMMHHo..
-....oGHo.....oNMMHo...
-....oMGo....oNMMHo....
-...oXWWo...oMMHHo.....
-..oXXXWWo..oZYYXXo....
-..ooooooo..ooooooo....
+....oGHHo....oNMMHo...
+..oo.oGHHo..oNMMHo....
+.oXWooHGHHooMMHHo.....
+oXXWHHHGGHooZYYXXo....
+oooooooooooooooooo....
 """),
 })
 B3A_APRON_E = {
@@ -3234,15 +3342,16 @@ B3A_LEGS_W.update({
 ...oZZYYXXo..oXXXWo...
 ...oooooooo.ooooooo...
 """),
+    # round 2: thrust E's kneel mirrored, the back leg relit (darkest on its back, right, edge)
     'kneel': (14, """
 ...oNMMMMMMMMHHGo.....
 ..oNMMMMMMMMMMHHGo....
 ..oNMMHHooooooHHGo....
-...oNMMHo.....oHGo....
-....oNMMHo....oMGo....
-.....oMMHHo...oXWWo...
-....oZYYXXo..oXXXWWo..
-....ooooooo..ooooooo..
+...oNMMHo....oHHGo....
+....oNMMHo..oHHGo.oo..
+.....oMMHHooHHHGooXWo.
+....oZYYXXooHHGHHHXXWo
+....oooooooooooooooooo
 """),
 })
 B3A_APRON_W = {
@@ -3320,34 +3429,61 @@ SLASH_W = [
 # front of her (hidden): the sleeves angled in and foreshortened (thrust N's strike), rising with the hands at the belly
 # (thrust N's ready)
 B3A_LEGS_N.update({
+    # round 2 (the critic: keep the boots in frame 0's columns): the boots in her idle's places (x19-29)
     'squat3': (17, """
 .oNMMMMHHHHHGo.
 .oNMMMMoHHHHGo.
 oNMMMMo.oMHHHGo
 oNMMMHo.oMHHHGo
-oMHMHo...oMGHGo
-oNMMHo...oMMHGo
-oMMHHo...oMHHGo
-oZYYXo...oXYXWo
-oZYYXo...oXYXWo
-oYYYXo...oXXXWo
-oooooo...oooooo
+oMHMHHo.oMGHHGo
+.oNMMHooMMHHGo.
+..oZYYXoXYXWo..
+..oZYYXoXYXWo..
+..oYYYXoXXXWo..
+..oXYYXoXXWWo..
+..ooooooooooo..
 """),
-    'squat7': (13, """
-....oNMMMMMMHHHHHGo....
-..ooNMMMMMMoHHHHHHGoo..
-.oMHMHHHHoooMGHHHHGGo..
-.oNMMHHHo...oMMHHGGo...
-.oZYYYXo.....oXYXXWWo..
-.oYYYYXo.....oXXXXWWo..
-.ooooooo.....oooooooo..
+    # the squat from behind: the thighs spreading to the creased backs of the knees out at the sides, the calves coming
+    # back in over the boots, which keep frame 0's columns
+    'squat7': (15, """
+...oNMMMMHHHHHGo...
+..oNMMMMMoHHHHHGo..
+.oMHMMHHoooMGHHHGo.
+..oNMMHHo.oMMHHGo..
+...ooZYYXoXYXWoo...
+....oXYYXoXXWWo....
+....ooooooooooo....
 """),
 })
+# round 2 (the critic: from behind the squat read as SITTING, with no grab): her left arm hangs down outside the knee,
+# the sleeve to the cuff and 3 px of forearm down to a 2x2 fist on the ground beside the left boot (hand point x14 y60);
+# the right arm as thrust N's strike (its hand in front of her, hidden). Typed for the squat's drop and the shoulders' 1 px
+# more (the torso's first band moved down a px, SLASH_N's _DROP)
+B3A_ARMS_N['grab'] = (13, 37, """
+..ooo.............ooo..
+.oUUTo...........oTTRo.
+.oUTTo...........oTTRo.
+.oUTRo..........oTRQo..
+.oUTRo..........oRRRo..
+oUTRo...........oQRo...
+oUTRo............oo....
+oUTRo..................
+oUTRo..................
+oUTRo..................
+oQRRo..................
+o32o...................
+o32o...................
+o32o...................
+o33o...................
+o21o...................
+oooo...................
+""")
+_DROP = [(0, 6, 0, -1), (6, 10, 0), (10, 12, 0)]
 SLASH_N = [
     dict(rest=True),
     dict(legs='squat3', dy=3, arms=[('strike', 'over')], hair='up'),
-    dict(legs='squat7', dy=7, arms=[('strike', 'over')], hair='up'),
-    dict(legs='squat7', dy=7, arms=[('strike', 'over')], hair='lag'),
+    dict(legs='squat7', dy=7, torso=_DROP, arms=[('grab', 'over')], hair='up'),
+    dict(legs='squat7', dy=7, torso=_DROP, arms=[('grab', 'over')], hair='lag'),
     dict(legs='squat3', dy=3, arms=[('ready', 'over')], hair='lag'),
     dict(rest=True, hair='lag'),
 ]
