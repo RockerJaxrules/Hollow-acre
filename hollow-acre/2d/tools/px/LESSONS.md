@@ -4337,3 +4337,24 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B4 axe r2 critic] A 1 px elbow kink is lost at 1x and at night: a strike sleeve still reads as a straight sash; kink
   it 2 px and set the forearm a skin step darker than the sleeve's end. From behind, a reaching arm in alternating sleeve,
   skin and outline rows reads as a striped candy stick: one sleeve tone into a skin fist.
+- [P1 B4 axe r3 critic, S 4.5, E 5.0, N 4.5, W 5.0 (hidden: a tool swing 5.5); E and W within 0.5 of it, every facing
+  beats today's, nothing passes yet] **The smear: one tapered band over the travelled path only, thickest at the head,
+  no strips, no outline** (settled after brackets, swords and rakes): round 1's even band read as a BRACKET, round 2's
+  even straight band as a SWORD, round 3's strips as a RAKE or a WIRE HOOP. One band in the steel's two light steps (the
+  light outside, the mid inside), 1 px at the tail, widening to the head's width over its last third, covering only the
+  path the head took from its place on the frame before the hit to where it lands; nothing behind where it never went.
+  Measured on Sun Haven's pick smear: one thick crescent in the tool's light and mid, 1-2 px at its tail, 8-9 at the front.
+- [P1 B4 axe r3 critic] **An axe head is a flared crescent bit; a wedge reads as a pennant or a candle**: overhead
+  facing S and N, the edge-on head on a straight stick over a pink knot read as a CANDLE or a PENNANT, and side on a
+  head drawn smaller than the frame before read as a hammer or a hoe. Tilt the haft 20-30 degrees (hand-placed, no
+  rotation) so the head shows its side, and draw the bit wider than the cheek, both horns past it and the edge a convex
+  crescent, at one size in every frame.
+- [P1 B4 axe r3 critic] **A raised knot needs a visible forearm or it floats**: fists over the crown with the forearms
+  hidden behind the hair read as a block floating over the head. Show a little forearm from the knot down to where the
+  hair hides it. **[repeated: B4 r1 strap]** Sleeves in the cream's cool shadow next to a steel head read as the steel's
+  family (grey RODS propping up the hair): keep them in the cream's warm shadow.
+- [P1 B4 axe r3 critic] **A sleeve in line with the haft reads as the pole**: side on, a raised arm drawn as one straight
+  pale band continuing the haft's line read as the handle running into her shoulder. Kink the elbow 2 px off the haft's
+  line and set the forearm a skin step darker, so the arm and the haft meet at an angle.
+- [P1 B4 axe r3 critic] **A follow-through remnant is a short mid-tone streak, never an outlined bar**: a 3 px steel bar
+  as wide as the haft beside the boot read as a BOTTLE or a POST.
