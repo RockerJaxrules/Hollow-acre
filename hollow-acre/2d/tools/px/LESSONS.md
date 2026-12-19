@@ -3607,3 +3607,10 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   reads as a PEG.
 - [reset r18, what dropped] Darkening a side-walk far leg to a flat near-black reads as a HOOK or a tail at the boot: one
   step under the near leg, not more, with its lit cuff kept.
+- [reset r19 critic, her 8 (polish held, LOCKED at r19), him 7.5, walk S 7.5 (polish held, locked at r19), walk E 7.5
+  (regained, the r19 version locked), crate 7.5; hidden people 8.5 and 9.0, crates 7.0 and 8.5, walks 5.5-6.5 (walk bar
+  7.0)] Colour alone doesn't make a sleeve cloth: a sleeve needs an elbow step, a rolled cuff with a shadow under it, a
+  narrower forearm.
+- [reset r19 critic] Evenly spaced dark gaps between hair locks read as WICKER; vary them.
+- [reset r19 critic] A kerchief knot drawn as a block reads as a BIB.
+- [reset r19 critic] Parallel lit edges on both shins read as STRIPES; light the lit side only.
