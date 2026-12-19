@@ -1,0 +1,221 @@
+#!/usr/bin/env python3
+"""sh_index.py: the reset art's index (P1_ROLLOUT.md §4.2 and §4.5), the 1x twin of ../hd_index.py.
+
+    python3 -I sh_index.py            check every sheet in spr/sh/pl and write spr/sh/index.json
+    python3 -I sh_index.py --check    check only (exit 1 on any error)
+    python3 -I sh_index.py --dir <folder> --check    check another folder of layer sheets (his, in the scratchpad)
+    python3 -I sh_index.py --strict   also count a frame today's layer has and this one lacks as an error (a finished
+                                      piece; while a piece is part-drawn its missing frames fall back to today's art)
+
+A sheet is spr/sh/pl/pl_<part>_<id>[_<tool>]_<f|m>.png with its JSON (the layer's keys: each slot's colours by step, the
+outline, the fixed colours, the derived ones; {"rows":[12,16]} on a tool sheet). Each sheet is checked:
+  - its size: 432x1856, or 432x256 for a tool sheet;
+  - its frames: each drawn frame is one of today's clip table (spr/lpc/farmer.json: a clip's row holds its frame count),
+    and (with --strict) every frame today's plain 1x layer (spr/lpc/pl, the same name without _f/_m) draws is drawn;
+  - the feet: a shoe layer's frame ends on the row today's shoe layer's frame ends on (the soles on row 61, the anchor
+    on row 60);
+  - its colours: only the layer's keys, its fixed and derived colours and the outline;
+  - #ff00ff (a hat's cut mark) only in hats;
+  - no soft alpha.
+The index lists each sheet with its source, its rows, the frames it draws (a 9-bit mask per row) and its keys, and each
+body's data file (body_<f|m>.json). The loader (src/sh1.js) reads only the index; with no sheets listed nothing changes.
+"""
+import glob, json, os, re, sys
+import numpy as np
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+G2D = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+SHDIR = os.path.join(G2D, 'spr', 'sh')
+PLDIR = os.path.join(SHDIR, 'pl')
+TODAY = os.path.join(G2D, 'spr', 'lpc', 'pl')
+FW, FH = 48, 64
+NAME = re.compile(r'^pl_(base|hair|beard|top|bottom|outer|shoes|hat|glasses|acc)(_[a-z0-9_]+?)??(_hoe|_can|_pick|_axe|_rod)?_(f|m)$')
+
+
+def hexrgb(h):
+    return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def mix(a, b, t):
+    pa, pb = hexrgb(a), hexrgb(b)
+    return '#%02x%02x%02x' % tuple(int(round(x + (y - x) * t)) for x, y in zip(pa, pb))
+
+
+def drawn(a, r0, nrows):
+    """row -> 9-bit mask of the frames with any opaque pixel"""
+    out = {}
+    for r in range(nrows):
+        m = 0
+        for c in range(9):
+            if a[r * FH:(r + 1) * FH, c * FW:(c + 1) * FW, 3].any():
+                m |= 1 << c
+        if m:
+            out[r0 + r] = m
+    return out
+
+
+def clip_masks():
+    """row -> the 9-bit mask of the frames today's clip table has in that row"""
+    farmer = json.load(open(os.path.join(G2D, 'spr', 'lpc', 'farmer.json')))
+    out = {}
+    for clip in farmer['clips'].values():
+        for row, n in clip.values():
+            out[row] = out.get(row, 0) | (1 << n) - 1
+    return out
+
+
+VALID = clip_masks()
+
+
+def low_row(a, r, c):
+    ys = np.nonzero(a[r * FH:(r + 1) * FH, c * FW:(c + 1) * FW, 3].any(1))[0]
+    return int(ys.max()) if len(ys) else None
+
+
+def check_sheet(n, strict):
+    errs, notes = [], []
+    m = NAME.match(n)
+    if not m:
+        return None, ['%s: not a layer sheet name (pl_<part>_<id>[_<tool>]_<f|m>)' % n], []
+    part, tool = m.group(1), m.group(3) or ''
+    js = json.load(open(os.path.join(PLDIR, n + '.json')))
+    im = Image.open(os.path.join(PLDIR, n + '.png'))
+    rows = js.get('rows')
+    want = (432, 256) if rows else (432, 1856)
+    if rows and rows != [12, 16]:
+        errs.append('%s: rows %s (a tool sheet holds rows 12-15: [12,16])' % (n, rows))
+    if im.size != want:
+        errs.append('%s: %dx%d, wanted %dx%d' % (n, im.size[0], im.size[1], *want))
+        return None, errs, notes
+    a = np.array(im.convert('RGBA'))
+    r0 = rows[0] if rows else 0
+    px = drawn(a, r0, a.shape[0] // FH)
+    # the frames the sheet says it draws (sheet.py writes them: a frame whose layer is all covered is drawn, and empty)
+    fr = {int(r): v for r, v in js['frames'].items()} if 'frames' in js else px
+    for r, v in px.items():
+        if v & ~fr.get(r, 0):
+            errs.append('%s: row %d has pixels in frames it does not list (%s)' % (n, r, bin(v & ~fr.get(r, 0))))
+    for r in fr:
+        if not (r0 <= r < r0 + a.shape[0] // FH):
+            errs.append('%s: lists row %d, outside its rows' % (n, r))
+        elif fr[r] & ~VALID.get(r, 0):
+            errs.append('%s: row %d draws frames the clip table does not have (%s)' % (n, r, bin(fr[r] & ~VALID.get(r, 0))))
+    al = a[..., 3]
+    if ((al > 0) & (al < 255)).any():
+        errs.append('%s: soft alpha in %d px' % (n, int(((al > 0) & (al < 255)).sum())))
+    # colours
+    ok = {hexrgb(js.get('outline', '#2e1a01'))}
+    for k in js.get('keys', {}).values():
+        ok |= {hexrgb(c) for c, _ in k['steps']}
+    ok |= {hexrgb(c) for c in js.get('fixed', [])}
+    ok |= {hexrgb(d[0]) for d in js.get('derive', [])}
+    op = al > 0
+    cols = {tuple(int(v) for v in p) for p in a[op][:, :3]}
+    if part == 'hat':
+        ok.add((255, 0, 255))
+    elif (255, 0, 255) in cols:
+        errs.append('%s: #ff00ff (the hat cut mark) outside a hat' % n)
+    bad = cols - ok - {(255, 0, 255)}
+    if bad:
+        errs.append('%s: %d colours not in its keys: %s' % (n, len(bad), ['#%02x%02x%02x' % c for c in sorted(bad)][:8]))
+    # against today's plain layer
+    base = n[:-2]
+    tp = os.path.join(TODAY, base + '.png')
+    if not os.path.exists(tp):
+        notes.append('%s: today has no %s (a new item)' % (n, base))
+    else:
+        t = np.array(Image.open(tp).convert('RGBA'))
+        if rows and t.shape[0] == 29 * FH:
+            t = t[12 * FH:16 * FH]          # today's older head items keep a whole sheet for a tool: its rows 12-15 count
+        if t.shape[:2] != a.shape[:2]:
+            errs.append('%s: today\'s %s is %dx%d' % (n, base, t.shape[1], t.shape[0]))
+        else:
+            tf = drawn(t, r0, t.shape[0] // FH)
+            miss = sum(bin(tf.get(r, 0) & ~fr.get(r, 0)).count('1') for r in tf)
+            have = sum(bin(v & tf.get(r, 0)).count('1') for r, v in fr.items())
+            (errs if strict and miss else notes).append('%s: %d of today\'s %d frames drawn (%d more)' % (
+                n, have, have + miss, sum(bin(v).count('1') for v in fr.values()) - have))
+            if part == 'shoes':
+                # standing (idle, sit, walk col 0) and side-on walks (rows 1, 3, 5, 7: W and E) stand on the anchor row:
+                # the sole's outline on row 61. Walking S or N the planted foot rises up the frame through the stance as
+                # the body passes over it (perspective: the ground moves up the frame), so those rows are only noted
+                for r, mk in fr.items():
+                    for c in range(9):
+                        if not mk >> c & 1:
+                            continue
+                        lo = low_row(a, r - r0, c)
+                        moving = r < 8 and c > 0
+                        if moving and r % 2 == 0:
+                            notes.append('%s: row %d col %d ends on row %s (today\'s %s)' % (n, r, c, lo, low_row(t, r - r0, c)))
+                        elif r < 12 or r >= 16:
+                            if lo != 61:
+                                errs.append('%s: row %d col %d ends on row %s, not 61 (the soles under the anchor row 60)' % (n, r, c, lo))
+    entry = {'src': 'spr/sh/pl/%s.png' % n, 'rows': rows or [0, 29], 'frames': {str(r): v for r, v in sorted(fr.items())},
+             'keys': js.get('keys', {}), 'outline': js.get('outline', '#2e1a01'), 'fixed': js.get('fixed', []),
+             'derive': js.get('derive', [])}
+    return entry, errs, notes
+
+
+def main():
+    global PLDIR
+    if '--dir' in sys.argv:
+        PLDIR = os.path.abspath(sys.argv[sys.argv.index('--dir') + 1])
+        if '--check' not in sys.argv:
+            raise SystemExit('--dir checks only (--check): the index lists spr/sh/pl alone')
+    check_only = '--check' in sys.argv
+    strict = '--strict' in sys.argv
+    if not os.path.isdir(PLDIR):
+        print('no spr/sh/pl: nothing to index')
+        if not check_only:
+            os.makedirs(SHDIR, exist_ok=True)
+            json.dump({'v': 1, 'pl': {}, 'body': {}}, open(os.path.join(SHDIR, 'index.json'), 'w'))
+        return 0
+    names = sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(PLDIR, 'pl_*.json')))
+    idx, errs, notes = {}, [], []
+    for n in names:
+        if not os.path.exists(os.path.join(PLDIR, n + '.png')):
+            errs.append('%s: JSON without its PNG' % n)
+            continue
+        e, er, no = check_sheet(n, strict)
+        errs += er
+        notes += no
+        if e:
+            idx[n] = e
+    for p in glob.glob(os.path.join(PLDIR, 'pl_*.png')):
+        if not os.path.exists(p[:-4] + '.json'):
+            errs.append('%s: PNG without its JSON' % os.path.basename(p))
+    # a body's layer set is whole: each sheet has its five tool sheets
+    for n in idx:
+        m = NAME.match(n)
+        if m.group(3):
+            continue
+        for t in ('_hoe', '_can', '_pick', '_axe', '_rod'):
+            tn = n[:-2] + t + n[-2:]
+            if tn not in idx:
+                errs.append('%s: no %s' % (n, tn))
+    body = {}
+    for b in 'fm':
+        p = os.path.join(PLDIR, 'body_%s.json' % b)
+        if os.path.exists(p):
+            d = json.load(open(p))
+            if d.get('body') != b:
+                errs.append('body_%s.json: its body is %r' % (b, d.get('body')))
+            body[b] = 'spr/sh/pl/body_%s.json' % b
+    for b in {n[-1] for n in idx}:
+        if b not in body:
+            errs.append('sheets for body %s without body_%s.json' % (b, b))
+    for x in notes:
+        print('note', x)
+    for x in errs:
+        print('ERROR', x)
+    print('%d sheets, %d bodies, %d errors' % (len(idx), len(body), len(errs)))
+    if not check_only and not errs:
+        out = {'v': 1, 'fw': FW, 'fh': FH, 'pl': idx, 'body': body}
+        json.dump(out, open(os.path.join(SHDIR, 'index.json'), 'w'), separators=(',', ':'), sort_keys=True)
+        print('wrote spr/sh/index.json')
+    return 1 if errs else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

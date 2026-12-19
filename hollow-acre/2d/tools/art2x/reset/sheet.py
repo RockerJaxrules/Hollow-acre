@@ -1,0 +1,516 @@
+#!/usr/bin/env python3
+"""sheet.py: lay the reset sample's frames into today's player sheet layout, per layer and per body (P1_ROLLOUT.md §3.0,
+§4.2 and §4.5).
+
+    python3 -I sheet.py write <outdir> [--body f|m|both]   the layer sheets, their JSONs and body_<f|m>.json
+    python3 -I sheet.py check [--body f|m|both]            the split, put back together in Python, gives every frame
+
+Today's layout (spr/lpc/farmer.json): the full sheet 432x1856 (9 columns by 29 rows of 48x64 frames, the feet on row 60)
+and the five tool sheets 432x256 (rows 12-15, JSON {"rows":[12,16]}). One sheet per layer per tool group:
+    pl_<part>_<id>[_<tool>]_<f|m>.png, each with its JSON (its keys: the colours each slot is drawn in, by step).
+
+What it does:
+  - takes each frame the sample has: the locked PNGs for her (P1_ROLLOUT §2: her idles S W N E, walk S 1-8 and walk E
+    1-8; walk col 0 is idle col 0, as today), the sample's own composition for him (his figure is not approved);
+  - reads every pixel's letter (core.body_palette); the letters name the layer: skin, face and hands the base, hair the
+    hair, and so on (LAYERS below). Sleeves are the letters of the garment that has them, so they go with it;
+  - splits each frame by letter, with pre-occlusion: a garment keeps only the pixels it shows in that frame, so where a
+    front arm, the hair or the head covers it, it has nothing (as LPC sheets are drawn). An outline pixel goes with the
+    part it was typed in (the sample's own parts): to the layer of the nearest non-outline pixel of that part;
+  - head items (hair, hats, neckwear) are drawn once per HEAD KEY (a facing at rest, or its lagging variant) and placed
+    per clip, facing and frame by the head table (HEAD_TABLE); a key's pixels that a higher layer covers stay in it (the
+    hat or the neckerchief lies over them), so a key is one whole drawing;
+  - frames with no art yet stay empty (the loader's fallback uses today's art there, src/sh1.js).
+No pixel is drawn here: every pixel is one the sample typed.
+"""
+import json, os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import numpy as np
+from PIL import Image
+import core as C
+import sample as SM
+import grids_shared as G
+
+FW, FH, COLS, ROWS = 48, 64, 9, 29
+TOOLS = ['', '_hoe', '_can', '_pick', '_axe', '_rod']
+# today's clip rows (farmer.json): walk N W S E 0-3, idle 8-11
+WALK_ROW = {'N': 0, 'W': 1, 'S': 2, 'E': 3}
+IDLE_ROW = {'N': 8, 'W': 9, 'S': 10, 'E': 11}
+# the drawing order (wardrobe378.js WD_Z)
+Z = {'base': 10, 'shoes': 20, 'bottom': 30, 'top': 40, 'outer': 50, 'hair': 65, 'neck': 70, 'hat': 80}
+
+# each body's costume: layer -> (registry sheet name, its letters, the slots its letters are keyed in)
+# a slot: (look colour key, ramp kind, {letter: step}); steps are wdRamp2's: 0 outline-dark, 1 deep, 2 shadow, 3 base,
+# 4 light, 5 highlight. 'fixed' letters never recolour (the eyes' whites and glints, a boot's glint)
+LAYERS = {
+    'f': {
+        'base': ('pl_base', {'skin': ('skin', 'skin', {'1': 1, '2': 2, '3': 3, '4': 4}),
+                             'eye': ('eye', 'cloth', {'i': 2, 'j': 4})},
+                 {'fixed': 'wg', 'derive': {'b': ('skin', 3, ('cloth', 'red', 4), 0.38), 'p': ('skin', 2, ('cloth', 'red', 2), 0.42)}}),
+        'hair': ('pl_hair_bob', {'hair': ('hair', 'hair', {'A': 0, 'B': 1, 'C': 2, 'D': 3, 'E': 4, 'F': 5})}, {}),
+        'top': ('pl_top_blouse', {'top2': ('top2', 'cloth', {'Q': 1, 'R': 2, 'T': 3, 'U': 4}),
+                                  'top': ('top', 'cloth', {'l': 1, 'm': 2, 'n': 3, 'q': 4}),
+                                  'metal': ('metal', 'cloth', {'x': 2, 'y': 3, 'v': 4})}, {}),
+        'outer': ('pl_outer_apron', {'outer': ('outer', 'cloth', {'r': 1, 's': 2, 't': 3, 'u': 4})}, {}),
+        'bottom': ('pl_bottom_trousers', {'bottom': ('bottom', 'cloth', {'G': 1, 'H': 2, 'M': 3, 'N': 4})}, {}),
+        'shoes': ('pl_shoes_ridingboots', {'shoes': ('shoes', 'cloth', {'W': 1, 'X': 2, 'Y': 3, 'Z': 4})}, {'fixed': 'z'}),
+    },
+    # his figure is redesigned concept-first (P1_ROLLOUT §2); these are the sample's pieces, for the tools and checks only
+    'm': {
+        'base': ('pl_base', {'skin': ('skin', 'skin', {'1': 1, '2': 2, '3': 3, '4': 4}),
+                             'eye': ('eye', 'cloth', {'i': 2, 'j': 4})},
+                 {'fixed': 'wg', 'derive': {'b': ('skin', 3, ('cloth', 'red', 4), 0.38), 'p': ('skin', 2, ('cloth', 'red', 2), 0.42)}}),
+        'hair': ('pl_hair_short', {'hair': ('hair', 'hair', {'A': 0, 'B': 1, 'C': 2, 'D': 3, 'E': 4, 'F': 5})}, {}),
+        'top': ('pl_top_shirt', {'top': ('top', 'cloth', {'Q': 1, 'R': 2, 'T': 3, 'U': 4, 'c': 2})}, {}),
+        # (his third layer, l m n q h, and a fourth, r s t u, where his concept gives him one: its lining and trim)
+        'outer': ('pl_outer_vest', {'outer': ('outer', 'cloth', {'l': 1, 'm': 2, 'n': 3, 'q': 4, 'h': 5}),
+                                    'outer2': ('outer2', 'cloth', {'r': 1, 's': 2, 't': 3, 'u': 4})}, {}),
+        'bottom': ('pl_bottom_worktrousers', {'bottom': ('bottom', 'cloth', {'G': 1, 'H': 2, 'M': 3, 'N': 4, 'd': 5}),
+                                              'bottom2': ('bottom2', 'cloth', {'k': 2}),
+                                              'metal': ('metal', 'cloth', {'J': 2, 'K': 3, 'v': 4})}, {}),
+        'shoes': ('pl_shoes_ridingboots', {'shoes': ('shoes', 'cloth', {'W': 1, 'X': 2, 'Y': 3, 'Z': 4})}, {'fixed': 'z'}),
+        'neck': ('pl_acc_bandana', {'neck': ('neck', 'cloth', {'x': 2, 'y': 3, 'v': 4})}, {}),
+        'hat': ('pl_hat_straw', {'hat': ('hat', 'cloth', {'I': 1, 'L': 2, 'O': 3, 'P': 4, 'S': 5}),
+                                 'hat2': ('hat2', 'cloth', {'k': 2})}, {}),
+    },
+}
+# letters a part may carry for a layer whose slot table has none of them (his hat band and belt share 'k'): the part decides
+HEAD_ITEMS = ('hair', 'hat')      # the plan's head items the sample has (beards, glasses, head accessories: none yet)
+# the first picks: the look colour of each slot is the art's own base step, so at the first picks it draws as drawn
+FIRST = {'skin': '3', 'eye': None, 'hair': 'D', 'top2': 'T', 'top': None, 'metal': None, 'outer': None, 'outer2': 't', 'bottom': 'M',
+         'bottom2': 'k', 'shoes': 'Y', 'neck': 'y', 'hat': 'O', 'hat2': 'k'}
+
+
+def letter_layer(b):
+    """letter -> layer for body b (the outline 'o' is decided per pixel; 'k' on him by the part)"""
+    out = {}
+    for lay, (_, slots, extra) in LAYERS[b].items():
+        for key, kind, steps in slots.values():
+            for ch in steps:
+                out.setdefault(ch, set()).add(lay)
+        for ch in extra.get('fixed', '') + ''.join(extra.get('derive', {})):
+            out.setdefault(ch, set()).add(lay)
+    return out
+
+
+def first_pick(b, key):
+    """a slot's first-pick colour: the art's base step in that slot (an iris, the bodice: their own base)"""
+    P = C.PAL[b]
+    if key == 'eye':
+        return C.ramp('cloth', 'green' if b == 'f' else 'denim')[3]
+    if key == 'top' and b == 'f':
+        return C.BODICE_F[3]
+    if key == 'top' and b == 'm':
+        return P['T']
+    if key == 'outer':
+        return P['t'] if b == 'f' else P['n']
+    if key == 'metal':
+        return P['y'] if b == 'f' else P['K']
+    return P[FIRST[key]]
+
+
+# ---- the frames: name -> (sheet cells, the sample's layer list, the truth PNG or None)
+def frame_specs(b):
+    """[(name, [(row, col), ...], truth png path or None)]: every frame the sample has, and where it goes on the sheet"""
+    L = os.path.join(HERE, 'locked')
+    out = []
+    for f in 'SWNE':
+        cells = [(IDLE_ROW[f], 0), (WALK_ROW[f], 0)]      # walk col 0 is idle col 0 (today's rule)
+        out.append(('idle_' + f, cells, os.path.join(L, 'her_r21_idle_%s.png' % f) if b == 'f' else None))
+    for k in range(1, 9):
+        out.append(('walk_S_%d' % k, [(WALK_ROW['S'], k)], os.path.join(L, 'walk_S_r21', 'f_walk_S_%d.png' % k) if b == 'f' else None))
+        out.append(('walk_E_%d' % k, [(WALK_ROW['E'], k)], os.path.join(L, 'walk_E_r19', 'f_walk_E_%d.png' % k) if b == 'f' else None))
+    return out
+
+
+def compose_owned(layers):
+    """the sample's paste (core.paste), keeping which part each pixel came from"""
+    ch = np.full((FH, FW), '.', dtype='<U1')
+    own = np.full((FH, FW), -1, dtype=int)
+    for idx, (rows, x0, y0) in enumerate(layers):
+        for j, r in enumerate(rows):
+            y = y0 + j
+            if not 0 <= y < FH:
+                continue
+            for i, c in enumerate(r):
+                x = x0 + i
+                if c == '.' or not 0 <= x < FW:
+                    continue
+                if c == ',':
+                    ch[y, x], own[y, x] = '.', -1
+                else:
+                    ch[y, x], own[y, x] = c, idx
+    return ch, own
+
+
+def letters_of(png, b):
+    """a locked PNG back to letters (her palette has one letter per colour among the letters she uses)"""
+    a = np.array(Image.open(png).convert('RGBA'))
+    inv = {}
+    used = set()
+    for v in SM.build(b).values():
+        used |= set(np.unique(v)) - {'.'}
+    for ch, hx in C.PAL[b].items():
+        if ch in used:
+            assert C.hexrgb(hx) not in inv or inv[C.hexrgb(hx)] == ch, ('two letters share a colour', ch, inv.get(C.hexrgb(hx)))
+            inv[C.hexrgb(hx)] = ch
+    out = np.full((FH, FW), '.', dtype='<U1')
+    assert a.shape == (FH, FW, 4), (png, a.shape)
+    assert set(np.unique(a[..., 3])) <= {0, 255}, ('soft alpha in a locked frame', png)
+    for y, x in zip(*np.nonzero(a[..., 3])):
+        c = tuple(int(v) for v in a[y, x, :3])
+        if c not in inv:
+            raise KeyError('%s: colour %s at %d,%d is no letter of the palette' % (png, c, x, y))
+        out[y, x] = inv[c]
+    return out
+
+
+def fill_owner(ch, own):
+    """pixels whose part is unknown (a locked frame that differs from today's grids) take the nearest known part's"""
+    from collections import deque
+    own = own.copy()
+    unk = [(y, x) for y, x in zip(*np.nonzero(ch != '.')) if own[y, x] < 0]
+    if not unk:
+        return own
+    q = deque((y, x) for y, x in zip(*np.nonzero(own >= 0)))
+    seen = own.copy()
+    while q:
+        y, x = q.popleft()
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                yy, xx = y + dy, x + dx
+                if 0 <= yy < FH and 0 <= xx < FW and seen[yy, xx] < 0 and ch[yy, xx] != '.':
+                    seen[yy, xx] = seen[y, x]
+                    q.append((yy, xx))
+    for y, x in unk:
+        own[y, x] = seen[y, x]
+    return own
+
+
+def assign(ch, own, b, part_layer=None):
+    """every opaque pixel -> its layer. A letter names its layer; an outline pixel takes the layer of the nearest
+    non-outline pixel typed in the same part (8-neighbour steps inside the part), ties to the one drawn higher"""
+    LL = letter_layer(b)
+    lay = np.full((FH, FW), '', dtype='<U8')
+    for y, x in zip(*np.nonzero(ch != '.')):
+        c = ch[y, x]
+        if c == 'o':
+            continue
+        cands = LL.get(c)
+        if not cands:
+            raise KeyError('letter %r (%d,%d) belongs to no layer of body %s' % (c, x, y, b))
+        if len(cands) > 1:     # a shared letter (his 'k': the hat band or the belt): the part's own layer
+            pl = part_layer.get(own[y, x]) if part_layer else None
+            if pl not in cands:
+                pl = shared(b, c, ch, y, x, cands)
+            if pl not in cands:
+                raise KeyError('letter %r (%d,%d) could be %s; its part names none' % (c, x, y, sorted(cands)))
+            lay[y, x] = pl
+        else:
+            lay[y, x] = next(iter(cands))
+    for y, x in zip(*np.nonzero(ch == 'o')):
+        lay[y, x] = outline_layer(ch, own, lay, y, x)
+    return lay
+
+
+def shared(b, c, ch, y, x, cands):
+    """a letter two layers share, in a part that is neither's own (his torso part carries the neckerchief's band at the
+    collar and the belt's buckle, both in the gold accent): beside the buckle's brass (K, J) or the belt's leather (k) it
+    is the belt's, else the neckwear's"""
+    if 'bottom' in cands and 'neck' in cands:
+        near = {ch[y + dy, x + dx] for dy in (-1, 0, 1) for dx in (-1, 0, 1) if 0 <= y + dy < FH and 0 <= x + dx < FW}
+        return 'bottom' if near & set('KJk') else 'neck'
+    if 'bottom' in cands and 'hat' in cands:
+        return 'bottom'
+    return None
+
+
+def outline_layer(ch, own, lay, y0, x0):
+    k = own[y0, x0]
+    for same in (True, False):
+        frontier, seen, d = [(y0, x0)], {(y0, x0)}, 0
+        while frontier and d < 12:
+            d += 1
+            nxt, hits = [], []
+            for y, x in frontier:
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        yy, xx = y + dy, x + dx
+                        if (yy, xx) in seen or not (0 <= yy < FH and 0 <= xx < FW) or ch[yy, xx] == '.':
+                            continue
+                        if same and own[yy, xx] != k:
+                            continue
+                        seen.add((yy, xx))
+                        if ch[yy, xx] == 'o':
+                            nxt.append((yy, xx))
+                        else:
+                            hits.append(lay[yy, xx])
+            if hits:
+                cnt = {}
+                for h in hits:
+                    cnt[h] = cnt.get(h, 0) + 1
+                best = max(cnt.values())
+                return max((h for h in cnt if cnt[h] == best), key=lambda h: Z[h])
+            frontier = nxt
+    raise ValueError('outline at %d,%d touches no drawn pixel' % (x0, y0))
+
+
+# ---- the head table: which head key each frame wears, and where
+def head_key_parts(b):
+    """key -> {item: (rows, x0, y0)}: each head item's part for each head key, at its own place (the frame's offsets come
+    from the table). Her hair is in her head part; his hair is in his head part and his hat and neckerchief are parts"""
+    m = SM.BODIES[b]
+    out = {}
+    for f in 'SENW':
+        for lag in (0, 1):
+            if lag and f in 'NW':
+                continue                              # walk N and W are not drawn yet: their keys come with them
+            key = f + ('_lag' if lag else '')
+            x0, y0, rows = getattr(m, 'HEAD_' + f)
+            rows = C.part(rows)
+            hem = getattr(m, 'HEM_%s_LAG' % f, None)
+            if lag and hem:
+                h = C.part(hem)
+                rows = rows[:len(rows) - len(h)] + h
+            d = {'head': (rows, x0, y0)}
+            hat = getattr(m, 'HAT_' + f, None)
+            if hat:
+                g = getattr(m, 'HAT_%s_LAG' % f, hat) if lag else hat
+                d['hat'] = (C.part(g[2]), g[0], g[1])
+            if f == 'S':
+                g = getattr(m, 'NECK_S_LAG' if lag else 'NECK_S', None)
+                if g:
+                    d['neck'] = (C.part(g[2]), g[0], g[1])
+            out[key] = d
+    return out
+
+
+def head_table(b):
+    """frame name -> (key, dx, dy): the head key and its offset from the key's own place, per clip, facing and frame
+    (sample.py's walk_S / walk_E / idle: the bob, the shoulders' sway, the lag frames)"""
+    t = {}
+    for f in 'SWNE':
+        t['idle_' + f] = (f, 0, 0)
+    for k in range(8):
+        t['walk_S_%d' % (k + 1)] = ('S_lag' if SM.HEM_LAG[k] else 'S', G.SWAY_S[k], G.BOB[k])
+        t['walk_E_%d' % (k + 1)] = ('E_lag' if SM.HEM_LAG_E[k] else 'E', 0, G.BOB[k])
+    return t
+
+
+def key_drawing(b, parts):
+    """one head key's items as one drawing each: item -> (chars, layer-of-pixel) in frame space at the key's own place.
+    The head part splits into the base (face, neck) and the hair; a hat or neckerchief part is its own item"""
+    out = {}
+    names = list(parts)
+    for item in HEAD_ITEMS:
+        if item not in LAYERS[b]:
+            continue
+        # the item's own part only (a hat's pixels from the hat part, the hair from the head part)
+        src = {'hair': 'head', 'hat': 'hat', 'neck': 'neck'}[item]
+        if src not in names:
+            continue
+        # each item part on its own, so pixels another part covers stay in the key (the whole drawing)
+        rows, x0, y0 = parts[src]
+        c1, o1 = compose_owned([(rows, x0, y0)])
+        l1 = assign(c1, o1, b, {0: src if src in ('hat', 'neck') else None})
+        mask = l1 == item
+        out[item] = (np.where(mask, c1, '.'), mask)
+    return out
+
+
+# ---- the split of one frame
+def split_frame(b, name, layers, truth):
+    """-> (letters, layer per pixel) of the frame, checked against the truth PNG (her locked frames)"""
+    ch, own = compose_owned(layers)
+    exp = SM.chars_of(layers)
+    assert (ch == exp).all(), name
+    if truth is not None:
+        t = letters_of(truth, b)
+        diff = t != ch
+        own = np.where(diff & (t != '.') & (ch == '.'), -1, own)
+        ch = t
+        own = fill_owner(ch, own)
+    # a part's layer where the letters alone cannot say ('k' on him: the hat band in the hat part)
+    m = SM.BODIES[b]
+    part_layer = {}
+    for i, (rows, x0, y0) in enumerate(layers):
+        for nm in ('HAT_S', 'HAT_E', 'HAT_N', 'HAT_W', 'HAT_S_LAG', 'HAT_E_LAG'):
+            g = getattr(m, nm, None)
+            if g is not None and rows == C.part(g[2]):
+                part_layer[i] = 'hat'
+        for nm in ('NECK_S', 'NECK_S_LAG'):
+            g = getattr(m, nm, None)
+            if g is not None and rows == C.part(g[2]):
+                part_layer[i] = 'neck'
+        part_layer.setdefault(i, None)
+    return ch, assign(ch, own, b, part_layer)
+
+
+def build(b):
+    """-> {layer: {(row, col): (chars, mask)}}, the head table, and the frames' letters (for the checks)"""
+    frames = SM.frames(b)
+    keys = {k: key_drawing(b, p) for k, p in head_key_parts(b).items()}
+    table = head_table(b)
+    out = {lay: {} for lay in LAYERS[b]}
+    letters = {}
+    for name, cells, truth in frame_specs(b):
+        ch, lay = split_frame(b, name, frames[name], truth)
+        letters[name] = (ch, cells)
+        key, dx, dy = table[name]
+        for L in LAYERS[b]:
+            if L in HEAD_ITEMS and L in keys[key]:
+                kc, km = keys[key][L]
+                c2 = np.full((FH, FW), '.', dtype='<U1')
+                ys, xs = np.nonzero(km)
+                for y, x in zip(ys, xs):
+                    yy, xx = y + dy, x + dx
+                    if 0 <= yy < FH and 0 <= xx < FW:
+                        c2[yy, xx] = kc[y, x]
+                # pre-occlusion: the key keeps its pixels where this frame shows it or a higher layer covers it, and leaves out
+                # the ones a lower layer shows over it in this frame (his chin over the neckerchief's knot)
+                mine = lay == L
+                above = np.vectorize(lambda l: bool(l) and Z[l] > Z[L])(lay)
+                c2 = np.where(mine | above, c2, '.')
+                # the table's drawing gives exactly the pixels the split gives this layer
+                assert (c2[mine] == ch[mine]).all() and (c2 != '.')[mine].all(), (b, name, L, 'head table != frame')
+                for c in cells:
+                    out[L][c] = c2
+            else:
+                c2 = np.where(lay == L, ch, '.')
+                for c in cells:
+                    out[L][c] = c2
+    return out, table, keys, letters
+
+
+# ---- the sheets
+def keys_json(b, L):
+    sheet, slots, extra = LAYERS[b][L]
+    P = C.PAL[b]
+    k = {}
+    for sk, (look, kind, steps) in slots.items():
+        if not all(ch in P for ch in steps):
+            continue                                  # a slot this body's palette has no letters for (yet)
+        k[sk] = {'look': look, 'kind': kind, 'first': first_pick(b, look),
+                 'steps': [[P[ch], st] for ch, st in sorted(steps.items(), key=lambda t: (t[1], t[0]))]}
+    o = {'keys': k, 'outline': C.OUTLINE, 'fixed': sorted({P[ch] for ch in extra.get('fixed', '')})}
+    if extra.get('derive'):
+        o['derive'] = [[P[ch], sk, st, C.ramp(rr[0], rr[1])[rr[2]], t] for ch, (sk, st, rr, t) in extra['derive'].items()]
+    return o
+
+
+def rgba_of(chars, b):
+    return C.render(chars, C.PAL[b])
+
+
+def write(outdir, b):
+    os.makedirs(outdir, exist_ok=True)
+    lay, table, keys, letters = build(b)
+    names = []
+    for L, cells in lay.items():
+        sheet = LAYERS[b][L][0]
+        full = np.zeros((ROWS * FH, COLS * FW, 4), np.uint8)
+        for (r, c), chars in cells.items():
+            full[r * FH:(r + 1) * FH, c * FW:(c + 1) * FW] = rgba_of(chars, b)
+        kj = keys_json(b, L)
+        # the frames this sheet draws (a frame the layer shows nothing of, all of it covered, is still drawn: the
+        # loader's fallback goes by these, not by its pixels)
+        fr = {}
+        for (r, c) in cells:
+            fr[str(r)] = fr.get(str(r), 0) | 1 << c
+        n = '%s_%s' % (sheet, b)
+        Image.fromarray(full, 'RGBA').save(os.path.join(outdir, n + '.png'), optimize=True)
+        json.dump(dict(kj, frames=fr), open(os.path.join(outdir, n + '.json'), 'w'), separators=(',', ':'), sort_keys=True)
+        names.append(n)
+        # the five tool sheets: rows 12-15 (no tool art yet: empty, so the loader falls back to today's there)
+        for t in TOOLS[1:]:
+            tn = '%s%s_%s' % (sheet, t, b)
+            ts = full[12 * FH:16 * FH].copy()
+            tfr = {k: v for k, v in fr.items() if 12 <= int(k) < 16}
+            Image.fromarray(ts, 'RGBA').save(os.path.join(outdir, tn + '.png'), optimize=True)
+            json.dump(dict(kj, rows=[12, 16], frames=tfr), open(os.path.join(outdir, tn + '.json'), 'w'), separators=(',', ':'), sort_keys=True)
+            names.append(tn)
+    json.dump(body_json(b, letters, table), open(os.path.join(outdir, 'body_%s.json' % b), 'w'), separators=(',', ':'))
+    return names
+
+
+# ---- per-body data (P1_ROLLOUT §4.2): what today lives in farmer*.json and the code, for this body's frames
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+
+
+def body_json(b, letters, table):
+    """the face anchors in WD_ANC's form ([cx, hy, flags, torso top] per row and column) for the frames this body has
+    art for, found from the eye letters (cx the column left of the eyes' middle, hy the eyes' top row, as today's anchors
+    sit on today's base); the head top per frame (holdDraw); the HUD crop box around idle S frame 0's face. Frames
+    without art keep today's (the loader reads today's where this has none)"""
+    farmer = json.load(open(os.path.join(ROOT, 'spr', 'lpc', 'farmer.json')))
+    anc, top = {}, {}
+    for name, (ch, cells) in letters.items():
+        f = name.split('_')[1]
+        eyes = np.isin(ch, list('wgij'))
+        ys, xs = np.nonzero(eyes)
+        tors = np.nonzero(np.isin(ch, list('QRTUlmnq')).any(1))[0]
+        tt = int(tors.min()) if len(tors) else 39
+        if f == 'N' or not len(ys):
+            a = [23, 30, 2, tt]
+        else:
+            # today's base: facing S cx is the column left of the eyes' middle (eyes x19-28, cx 23); side on it is the
+            # head's axis 4 px behind the eye (eye x27, cx 23); hy is the lid row over the eyes (eyes from y31, hy 30)
+            if f == 'S':
+                cx = (int(xs.min()) + int(xs.max())) // 2
+            else:
+                cx = int(xs.min()) - 4 if f == 'E' else int(xs.max()) + 4
+            a = [cx, int(ys.min()) - 1, 0, tt]
+        op = np.nonzero((ch != '.').any(1))[0]
+        for r, c in cells:
+            anc.setdefault(str(r), {})[str(c)] = a
+            top.setdefault(str(r), {})[str(c)] = int(op.min())
+    ch = letters['idle_S'][0]
+    ys, xs = np.nonzero(np.isin(ch, list('wgij')))
+    cx, ey = (int(xs.min()) + int(xs.max())) // 2, int(ys.min())
+    # the sample's costume as a look (P1_ROLLOUT §5.6: the default look under the flag), every slot at its first pick
+    it, col = {}, {}
+    for L, (sheet, slots, _) in LAYERS[b].items():
+        if L != 'base':
+            it[{'neck': 'neck'}.get(L, L)] = sheet.split('_', 2)[2]
+        for look, kind, steps in slots.values():
+            if all(ch in C.PAL[b] for ch in steps):
+                col[look] = first_pick(b, look)
+    return {'v': 1, 'body': b, 'anc': anc, 'headTop': top, 'hud': [cx - 13, ey - 9, 28, 24],
+            'hands': farmer['hands'], 'look': {'v': 1, 'it': it, 'pat': {}, 'c': col},
+            'note': 'anc/headTop: only the frames this body has art for; the rest are today\'s'}
+
+
+# ---- the check: the layers, laid over each other in the game's order, give every frame
+def check(b):
+    lay, table, keys, letters = build(b)
+    bad = 0
+    for name, (ch, cells) in letters.items():
+        for cell in cells:
+            out = np.full((FH, FW), '.', dtype='<U1')
+            for L in sorted(lay, key=lambda l: Z[l]):
+                c = lay[L].get(cell)
+                if c is None:
+                    continue
+                m = c != '.'
+                out[m] = c[m]
+            d = int((out != ch).sum())
+            if d:
+                bad += 1
+            print('%s %-9s cell %s: %d px different' % (b, name, cell, d))
+    nk = sum(len(v) for v in keys.values())
+    print('%s: %d head keys (%d item drawings), %d frames placed by the table' % (b, len(keys), nk, len(table)))
+    return bad
+
+
+if __name__ == '__main__':
+    cmd = sys.argv[1]
+    bodies = 'fm'
+    if '--body' in sys.argv:
+        v = sys.argv[sys.argv.index('--body') + 1]
+        bodies = 'fm' if v == 'both' else v
+    if cmd == 'check':
+        sys.exit(1 if sum(check(b) for b in bodies) else 0)
+    elif cmd == 'write':
+        for b in bodies:
+            print(b, len(write(sys.argv[2], b)), 'sheets')
