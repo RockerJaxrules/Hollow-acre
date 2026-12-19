@@ -210,7 +210,12 @@ POLISH = {}
 POLISH_BOX.update({'slash_legs': (12, 50, 38, 64)})
 # Round 3's verdict (blind: slash E 5.5 and slash W 5.5, the polish better than the round 2 lock, the back boot now
 # holding its column): the round 3 polish is ADOPTED and slash E and W are locked again at round 3 (locked/slash_E_r3,
-# slash_W_r3) after a fresh render matched judge/her_b3a_r3's 1x strip and the round 3 sheets, 0 px; no frame open
+# slash_W_r3) after a fresh render matched judge/her_b3a_r3's 1x strip and the round 3 sheets, 0 px
+# Round 4 lock polish on the round 3 locks (the critic, round 3; scored this round, reverted to locked/slash_E_r3 and
+# slash_W_r3 if it scores lower): the kneel on frames 2-3 (the kneecap lost at 1x, the lower body a dark knot): an
+# outline row between the back boot and the thigh over it, the kneecap 3 px lit (two over one), the back thigh a value
+# step up (grids_f.B3A_LEGS_E / B3A_LEGS_W 'kneel'). Only the legs' box may change
+POLISH.update({('f', 'slash_%s_%d' % (f, k)): ('slash_legs',) for f in 'EW' for k in (2, 3)})
 
 
 def lock_png(f, name):
