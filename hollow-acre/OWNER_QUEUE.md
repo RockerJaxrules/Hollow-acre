@@ -384,3 +384,27 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
     - S: the arms swing at the sides; no hand-on-hip or hand-on-belly reads.
     - Side: the far limbs one step darker, and her legs darker than her apron.
     If the polish scores worse, the round 17 frames stand.
+
+- RESET SAMPLE: THE MAN AND THE CRATE ARE STUCK AFTER A DRILL (round 20). Owner decision needed (plan §4: still stuck
+  after a drill goes to the owner; the bar does not drop on its own).
+  - Status:
+    - Passed: the woman (locked at 8 since round 13) and both walks (above every Sun Haven walk; bar 7.0).
+    - Man (the male player body): 7.5 every round since round 13. He needs 8.5, because Sun Haven's best figure
+      (Anne) now scores 9.0.
+    - Crate: 7.0-7.5 since round 8. It needs 8.0 (Sun Haven's Crate of Apples scores 8.5).
+  - What round 20 showed:
+    - The below-the-neck drill measured five Sun Haven men. Our colour ranges already match. The gap is shape: joints
+      marked in the outline, and shadow only on hems.
+    - The man was redrawn from that, but each fix swaps one misread for another (tube to puff, bib to bow; the
+      crate's peg to horn). The critic always names one.
+    - The woman passed when the bar was 8.5. Judged today against Anne's 9.0, her 8 would also be a point short.
+  - Options:
+    a) Keep going (the default meanwhile): no round limit, with no sure end.
+    b) Approve the sample and start the rollout. The man and the crate stay in the quality machine as the first
+       rollout pieces (the player rebuild and the shipping crate), so the bar does not drop. The rollout just isn't
+       held up by them.
+    c) Accept the man and the crate as they are. They are about a point under the bar, so this is an exception
+       beyond the half point, and only the owner can make it.
+    d) The owner sketches or approves concept art for the man, or a human pixel artist does him.
+  - Coordinator's recommendation: b).
+
