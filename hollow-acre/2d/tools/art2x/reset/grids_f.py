@@ -477,7 +477,8 @@ BREATH = {
 # ---- idle frame 3, the blink: the lids down. Round 1 (critic: the lid in the skin's shadow read as a reddish band
 # across both eyes): the lash row and the eye's top row the skin's BASE, the lash line no wider than the open eye
 # across its middle row, its outer end dropped a px. Facing S both eyes (x18-30, y27-30); side on the one eye, its outer
-# corner toward the ear
+# corner toward the ear. Round 2's critic: 7.5 against a bar of 8.0, a PASS: LOCKED at round 2 (locked/her_blink_r2,
+# checked by sheet.py check): these lids and the idle frame 0 under them must not change
 BLINK = {
     'S': (18, 27, """
 3333333333332

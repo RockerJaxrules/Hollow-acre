@@ -3822,3 +3822,22 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B1/B2 her r1 critic] **[repeated: r1, r6]** A flat lag flick sticking straight out reads as a SPIKE at 1x and a
   stick at 4x: bend its tip down a row. And her locked walk E's planted boot creeps 1-2 px a frame on the 3 px ground
   track (walk W inherited it, mirrored): fix it in walk E the next time walk E is opened.
+- [P1 B1/B2 her r2 critic, idle 7.0, blink 7.5 (PASS, LOCKED at r2: locked/her_blink_r2), walk N 7.0, walk W 7.0 (hidden:
+  idles 8.0 and 8.0, blinks 8.0 and 7.0, walk N 7.0 and 7.5, walk W 7.5 and 7.5; bars idle 8.0, blink 8.0, walks 8.0,
+  each passing at 7.5); all four beat today's, nothing blocking] **An idle keeps the face still: breathe with the
+  shoulder caps, arms, hair tips and hands.** Head and chest settling 1 px together (round 2's fix for round 1's growing
+  neck) still reads as the FACE HOPPING once a second, because the face is what the eye holds: the eyes, mouth, collar
+  and bodice top stay on frame 0's rows; the top 2 rows of each sleeve drop 1 px, the arms, the trailing hair tips and
+  the hand carry the breath. The neck can't grow, because the collar doesn't move.
+- [P1 B1/B2 her r2 critic] **A toe-off boot keeps its full width; a taper reads as a pointed toe** at 1x: from behind, the
+  lifted heel's boot drawn narrower than the planted boot read as a POINTED toe. Draw it at the planted boot's width,
+  and light its sole in the boot's own lit tan: a sole one grey step off the trousers vanishes. A 2 px dark crease behind
+  the knee (about 7 rows up) tells the back of the leg; at the extreme swing a lowered, widened hand flares off the hip
+  and reads as an ARM HELD OUT: keep it in against the hip.
+- [P1 B1/B2 her r2 critic] **A back-view breath must not shorten the hair mass**: facing N the crown dropping while the
+  ends held made the bob a row shorter, a SQUASH. From behind the crown stays; hold only the short flick.
+- [P1 B1/B2 her r2 critic] **A flick's lit pixel stays on the same curl pixel in every frame**: a highlight that moves
+  along the curl from frame to frame FLICKERS (walk W). And a flick that curls in one facing and lies flat in its mirror
+  (her LOCKED walk E's flat flick against walk W's bent one) disagrees every time she turns: fix walk E's flick, with its
+  planted-boot creep, the next time walk E is opened. Walk W's planted boot drew no slide: holding heel and toe on the
+  same ground columns from contact to toe-off works.

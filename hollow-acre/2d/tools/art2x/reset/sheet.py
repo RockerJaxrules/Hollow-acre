@@ -121,10 +121,15 @@ def frame_specs(b):
     for k in range(1, 9):
         out.append(('walk_S_%d' % k, [(WALK_ROW['S'], k)], os.path.join(L, 'walk_S_r21', 'f_walk_S_%d.png' % k) if b == 'f' else None))
         out.append(('walk_E_%d' % k, [(WALK_ROW['E'], k)], os.path.join(L, 'walk_E_r19', 'f_walk_E_%d.png' % k) if b == 'f' else None))
-    # P1 B1 and B2 (sample.frames_b1b2): idle frames 1-3 and walk N and W 1-8, where the body has them (new: no truth yet)
+    # P1 B1 and B2 (sample.frames_b1b2): idle frames 1-3 and walk N and W 1-8, where the body has them. Her blink passed
+    # in round 2 (7.5 against a bar of 8.0) and is locked (locked/her_blink_r2: idle frame 3 facing S, W and E); facing N
+    # frame 3 is frame 0, so its truth is the locked idle N. The rest are new: no truth yet
     for name in SM.frames_b1b2(b):
         clip, f, k = name.split('_')
-        out.append((name, [((IDLE_ROW if clip == 'idle' else WALK_ROW)[f], int(k))], None))
+        truth = None
+        if b == 'f' and clip == 'idle' and k == '3':
+            truth = os.path.join(L, 'her_r21_idle_N.png') if f == 'N' else os.path.join(L, 'her_blink_r2', 'f_%s.png' % name)
+        out.append((name, [((IDLE_ROW if clip == 'idle' else WALK_ROW)[f], int(k))], truth))
     return out
 
 
@@ -502,6 +507,15 @@ def body_json(b, letters, table):
 def check(b):
     lay, table, keys, letters = build(b)
     bad = 0
+    # a locked frame (her 24 locked cells, her blink) must also come out of the parts as it was locked: the sample's own
+    # composition against the lock's PNG (the split below takes the lock's pixels, so it alone would not see a change)
+    comp = SM.build(b)
+    for name, cells, truth in frame_specs(b):
+        if truth is not None:
+            d = int((letters_of(truth, b) != comp[name]).sum())
+            if d:
+                bad += 1
+            print('%s %-9s composed against its lock %s: %d px different' % (b, name, os.path.relpath(truth, HERE), d))
     for name, (ch, cells) in letters.items():
         for cell in cells:
             out = np.full((FH, FW), '.', dtype='<U1')
