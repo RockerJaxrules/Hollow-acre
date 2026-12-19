@@ -19,6 +19,13 @@ import grids_f, grids_m
 BODIES = {'f': grids_f, 'm': grids_m}
 
 
+def own(m, name):
+    """round 20 (the form-below-the-neck drill on him): a body may type its own copy of a shared part under the same
+    name (an arm pose table, a leg set); without one it uses the shared part. Her parts all stay shared (locked)"""
+    v = getattr(m, name, None)
+    return v if v is not None else getattr(G, name)
+
+
 def P(spec):
     x0, y0, rows = spec
     return C.part(rows), x0, y0
@@ -58,7 +65,7 @@ def walk_S(b, k):
     # round 5 (critic: the shoulders and hips do not sway against each other): the shoulders, arms and head sway sx toward
     # the planted leg while the hips (the belt and hip rows, the apron, the thighs) sway the other way; the waist between
     # them stays, so each seam steps one px (a lean, never a two-px break)
-    legs = C.part(G.LEGS_S[k])
+    legs = C.part(own(m, 'LEGS_S')[k])
     return [rows_at(legs, 0, 5, 17 - sx, 48), rows_at(legs, 5, len(legs), 17, 48),
             rows_at(tr, 0, 6, tx + sx, ty + dy), rows_at(tr, 6, 10, tx, ty + dy), rows_at(tr, 10, 12, tx - sx, ty + dy)] + \
         extra(m, 'S', -sx, dy) + \
@@ -85,11 +92,14 @@ def neck(m, dx=0, dy=0, lag=0):
 def arm(m, name, pose=None):
     """a shared arm part; round 15 (critic: his sleeves speckled): where the body types its own sleeve rows (SLEEVES,
     keyed by the part's name, or (name, pose) for a walk pose) they replace the part's top rows, the hand unchanged"""
-    base = getattr(G, name)
+    mine = getattr(m, name, None)
+    base = mine if mine is not None else getattr(G, name)
     rows = C.part(base[pose] if pose else base)
-    own = getattr(m, 'SLEEVES', G.SLEEVES).get((name, pose) if pose else name)
-    if own:
-        top = C.part(own)
+    if mine is not None:     # round 20: a body's own whole arm, typed whole (no sleeve rows over it)
+        return rows
+    sl = getattr(m, 'SLEEVES', G.SLEEVES).get((name, pose) if pose else name)
+    if sl:
+        top = C.part(sl)
         assert len(top[0]) == len(rows[0]), (name, pose)
         rows = top + rows[len(top):]
     return rows
@@ -98,15 +108,17 @@ def arm(m, name, pose=None):
 def idle_E(b):
     m = BODIES[b]
     # round 9: the relaxed side idle (the near hand on the hip, the weight on the far leg)
-    return [layer(G.ARM_EF['mid'], G.ARM_EF_X['mid'], 38), layer(G.LEGS_E_REST, 14, 48), P(m.TORSO_E)] + extra(m, 'E') + \
+    ef, efx = own(m, 'ARM_EF'), own(m, 'ARM_EF_X')
+    return [layer(ef['mid'], efx['mid'], 38), layer(own(m, 'LEGS_E_REST'), 14, 48), P(m.TORSO_E)] + extra(m, 'E') + \
         extra(m, 'E_PANEL') + \
-        [layer(G.ARM_EN_REST, 17, 38), P(m.HEAD_E)] + hat(m, 'E')
+        [layer(own(m, 'ARM_EN_REST'), *getattr(m, 'ARM_EN_REST_AT', (17, 38))), P(m.HEAD_E)] + hat(m, 'E')
 
 
 def walk_E(b, k):
     m = BODIES[b]
     dy = G.BOB[k]
-    near, far = G.ARMS_E[k]
+    near, far = own(m, 'ARMS_E')[k]
+    en, enx, ef, efx = own(m, 'ARM_EN'), own(m, 'ARM_EN_X'), own(m, 'ARM_EF'), own(m, 'ARM_EF_X')
     tx, ty, tr = m.TORSO_E
     hx, hy, hrows = head_walk(m, 'E', k)
     # round 6 (critic: a fixed tan box at the hip in all 8 frames read as a holster): the apron's front panel lags the near
@@ -114,9 +126,9 @@ def walk_E(b, k):
     apron = extra(m, 'E', 0, dy) + extra(m, 'E_PANEL', APRON_LAG_E[k], dy)
     # round 17 (measured: Sun Haven's far arm never shows behind the body side on; at most its hand peeks in front of the
     # chest a step darker): the far arm is pasted only on its forward swing; swung back it stays hidden behind the torso
-    farm = [] if far.startswith('back') else [layer(G.ARM_EF[far], G.ARM_EF_X[far], 38 + dy)]
-    return farm + [layer(G.LEGS_E[k], 14, 48), layer(tr, tx, ty + dy)] + \
-        apron + [layer(G.ARM_EN[near], G.ARM_EN_X[near], 38 + dy), layer(hrows, hx, hy + dy)] + hat(m, 'E', 0, dy, HEM_LAG_E[k])
+    farm = [] if far.startswith('back') else [layer(ef[far], efx[far], 38 + dy)]
+    return farm + [layer(own(m, 'LEGS_E')[k], 14, 48), layer(tr, tx, ty + dy)] + \
+        apron + [layer(en[near], enx[near], 38 + dy), layer(hrows, hx, hy + dy)] + hat(m, 'E', 0, dy, HEM_LAG_E[k])
 
 
 APRON_LAG_E = [0, 1, 1, 0, 0, -1, -1, 0]
@@ -142,14 +154,16 @@ def idle_NW(b, f):
     out = []
     for g in getattr(BODIES[b], 'IDLE_' + f):
         if g[2] is None:
-            out.append(layer(getattr(G, 'LEGS_%s_IDLE' % f), g[0], g[1]))
+            out.append(layer(own(BODIES[b], 'LEGS_%s_IDLE' % f), g[0], g[1]))
         elif isinstance(g[0], str):
-            obj = getattr(G, g[0])
+            mine = getattr(BODIES[b], g[0], None)
+            obj = mine if mine is not None else getattr(G, g[0])
             rows = C.part(obj['mid'] if isinstance(obj, dict) else obj)
-            # round 19 (critic: his sleeves grey tubes): a body that types its own sleeve table (him) uses it here too
-            own = getattr(BODIES[b], 'SLEEVES', {}).get(g[0])
-            if own:
-                top = C.part(own)
+            # round 19 (critic: his sleeves grey tubes): a body that types its own sleeve table (him) uses it here too;
+            # round 20: a body's own whole arm part takes no sleeve rows over it
+            sl = getattr(BODIES[b], 'SLEEVES', {}).get(g[0]) if mine is None else None
+            if sl:
+                top = C.part(sl)
                 rows = top + rows[len(top):]
             out.append(layer(rows, g[1], g[2]))
         else:

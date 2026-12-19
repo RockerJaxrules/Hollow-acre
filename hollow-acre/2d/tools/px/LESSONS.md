@@ -3614,3 +3614,26 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [reset r19 critic] Evenly spaced dark gaps between hair locks read as WICKER; vary them.
 - [reset r19 critic] A kerchief knot drawn as a block reads as a BIB.
 - [reset r19 critic] Parallel lit edges on both shins read as STRIPES; light the lit side only.
+- [reset r20 form-below-the-neck drill, measured] Sun Haven's men below the neck (Liam, Emmett, Nathaniel, Claude,
+  Darius standing, and Fall Liam's scarf; native 1x, STUDY AND MEASURE ONLY, nothing traced or kept) beside him at r19:
+
+  | measure | Sun Haven | him, round 19 |
+  |---|---|---|
+  | sleeve width (interior px) | shoulder 3-4, elbow 3, cuff or hand 2-3 (Emmett 4 > 3 > 2, Liam 2 > 3 at the puffed end > 3 skin, Darius 3-5 > 2-3) | 3 > 2 > 2 > 2 > 3: one tube |
+  | elbow step | the outer outline steps 1 px (in: Emmett; out: Claude, Liam) at 55-65 % of the arm's length | none on the easy arm; the akimbo arm one long diagonal |
+  | cuff | a distinct band: a near-black outline row across the arm under the cuff (Emmett), a white shirt cuff 1-2 rows (Claude, Darius), or the sleeve hem in its shadow (Liam); the hand or forearm below it a px narrower | 2 rows in the sleeve's own steps, as wide as the forearm, nothing under it |
+  | sleeve shading | the base with 1-2 light patches (the cap, the lower sleeve) and the shadow on the hem row; one fold streak 3 px long at most (Darius); no long shadow column | the shadow a full-length 1 px inner column (a dark line beside the vest) |
+  | arm against the torso | the upper sleeve joins the torso with no outline (Liam), the forearm and hand outlined apart from it | the arm's outline plus the vest's near-black edge plus the shadow column: a 2-3 px dark line |
+  | arm length | 9-11 rows shoulder to hand (the sleeve 5-8) | 14 rows (style 2 body, kept) |
+  | torso taper | 0-1 px a side shoulder to waist (Liam 12 > 10, Darius 11 > 10, Emmett and Claude a box); the width at the shoulders comes from the sleeves | 15 > 12 at the waist > 13 at the hips: already tapered |
+  | belt or hem | a 1 px near-black row right across at the top garment's hem (Emmett, Nathaniel) or the top's lower 2 rows a step darker (Liam), or a saturated 2-row sash (Darius) | a lit vest lip, a near-black belt, then jeans lit at their front edges: the vest and the jeans' lit edges one value |
+  | legs | 3 px a leg (Liam, Claude) to 4-5 (Emmett, Darius) at the thigh, tapering 0-1 px a side to the ankle (Darius 3); the inseam a double outline from the crotch with a 1-2 px shadow beside it (Emmett); no knee mark | 4-5 px straight columns, a lit edge on each leg |
+  | trouser break | the boot flares 1-2 px past the trouser leg on the outer side (Liam, Emmett, Claude); the boot 2-3 rows, 4-6 px | a turned-up cuff proud of the boot: the outline steps out at the cuff, not the boot |
+  | folds | 0-2 a garment, 2-3 px diagonals (Liam's vest: two a side converging on the centre; Darius one sleeve streak) | the vest's lit seams and creases 4-6 px long |
+  | value span and hue path | shirts grey L68 h98 > white L96 h81; vests and coats dark (Liam crimson L23 > 33, chroma 14 > 42; Claude L16 > 45, h101 > 250; Darius plum L14 > 24 with one L82 fold streak); trousers L16-43 (Emmett h216 > 158); boots violet L15-20 > warm L39-53; the cream comes from shirt and cuff accents | shirt L35 > 77 (h286 > 83), vest L17 > 67 (h358 > 37), jeans L14 > 46 (h352 > 269), boots L17 > 50 (h336 > 70): spans as wide as theirs |
+  | neckerchief or scarf (Fall Liam) | a band round the neck 12 x 4 px in two steps with a lit stripe along its middle, one end hanging 3 px wide with a lit centre line, outlined apart from the band | a gold triangle 8 px across over the chest with a 2x2 knot and a tail: one block, a BIB |
+
+  What it says: the ramps are not the gap, the SHAPES are. Sun Haven marks the joints with the outline (a step at the
+  elbow, a dark row under the cuff, the boot flaring past the trouser leg, a dark row at the jacket's hem) and keeps the
+  shadow to hems and undersides, never a full-length column. The cloth bodies sit dark and the cream comes in as small
+  accents (a cuff, a fold streak, a scarf's stripe).

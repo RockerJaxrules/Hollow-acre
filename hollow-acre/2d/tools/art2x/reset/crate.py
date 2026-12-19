@@ -182,12 +182,16 @@ BRACKET_BR = (30, 21, """
 ijjjji
 iiiiii
 """)
-# round 19: the splinter wedge, rooted on the corner post under the bite, leaning out past the right outline
+# round 19: the splinter wedge, rooted on the corner post under the bite, leaning out past the right outline.
+# Round 20 (critic r19: the bite reads as damage at 1x now, but the splinter reads as a straight PEG or stick): a wedge
+# 3 px deep at its root on the post (its lit top, its body and a shadow row under it), reaching 3 px past the right
+# outline and tapering, its tip turned up 1 px; the shadow row (the boards' shadow) along its underside
 SPLINTER = (36, 4, """
-....So
-SSSSo.
-PPoo..
-.o....
+...So
+SSSPo
+PPbo.
+bbo..
+oo...
 """)
 # the contact shadow: a ground layer behind the crate, pushed down and right. Round 13 (critic: it showed only as a small
 # block by the right foot, so the crate floated): a 2 px strip along the whole foot, reaching a little down and right.

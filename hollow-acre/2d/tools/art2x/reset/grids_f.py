@@ -266,6 +266,8 @@ oRRUTTTTTTTRRo..
 # Round 18 (her lock polish; critic: in grey the bodice and the apron share one mid-grey band, split only by the
 # waistband): the waist line 1 px near-black across the full width, the apron's top 2 rows a step darker (in the
 # bodice's shadow), the fold and the lit hem kept
+# round 20 (her lock polish, critic r19: the apron one flat rectangle): the hem uneven, the part right of the fold hanging
+# a row lower than the left (its lit lip a row down, the step where the fold meets the hem)
 APRON_S = (17, 46, """
 ooooooooooooro.
 oosrrsttsrrsro.
@@ -274,8 +276,9 @@ outttttusttssro
 outtttttusttsro
 outtttttusttsro
 outttttttustsro
-ouuuuuuuuuuuuso
-ooooooooooooooo
+ouuuuuuuutustso
+ooooooooouuuuso
+.........oooooo
 """)
 # round 7 (critic: the side apron a tan box outlined all round, a holster): the band round the waist with the bow at
 # the back; the skirt hangs from the band over the front of the thigh as cloth (its back edge and hem the apron's own
