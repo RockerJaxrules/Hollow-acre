@@ -4075,3 +4075,23 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B3a her r1, measured] **Her figure mirrors about x 24.5, the game's grip tables about x 23**: drawn as E mirrored,
   her W fists land 1-3 px right of today's W grips; a per-body grip table (P1_ROLLOUT §4.2, body_<f|m>.json) or the
   per-frame tool sheets must take her own points.
+- [P1 B3a her r1 critic, thrust S 4.5, thrust E 5.5, thrust N 4.0, thrust W 5.5; slash S 5.0, slash E 6.0, slash N 4.5,
+  slash W 6.0 (hidden: a pick swing 7.0, a fishing rod 4.0, a snowball scoop-and-throw 5.5, a crouch 4.5)] **A two-hand
+  overhead grip is a closed arch over the crown; arms in a V read as a hooray**: facing S both elbows out past the
+  hair's sides with the hands hidden behind the head read as cheering, and from behind as ANTLERS. The elbows hug the
+  hair and the fists meet as one block of skin over the middle of the crown, so the arms and the fists close one arch.
+- [P1 B3a her r1 critic] **A tool swing moves the whole body: rise on the wind-up, squash on the hit** **[repeated:
+  style 2 r1, the puppet]**: with the torso moving 2 px at most and the head not rising, only the arms swung (a PUPPET);
+  Sun Haven's pick swing squashes the whole figure for one frame on the hit. The head and shoulders rise 1-2 px and lean
+  back on the wind-up; the body drops 2-3 px with the knees bent and leans in on the strike, the feet planted.
+- [P1 B3a her r1 critic] **Crouch knees in the trouser colour with a lit cap, never skin-coloured lumps**: a deep squat
+  from the front with salmon knee shapes read as PADS, and with no shins and the boots spread 3-4 px each way the legs
+  stopped reading at all. The knees in the trousers' own steps under a 1 px lit cap, a 2-3 px shin down to each boot,
+  the boots in the standing frame's columns.
+- [P1 B3a her r1 critic] **A grab from behind needs a forearm reaching the ground**: a squat seen from behind with the
+  hands hidden in front of her reads as SITTING. Let one forearm (2-3 px of sleeve and a 2x2 fist) show reaching down to
+  the ground beside a boot, and drop the shoulders a px.
+- [P1 B3a her r1 critic] Side on, a wind-up sleeve straight up from the shoulder is a cream POST (a column in grey):
+  take the fist back behind the crown's outline and the forearm a step darker; a long strike sleeve that is the
+  brightest shape on her reads as a pale STICK in grey: a step under the lit blouse. From the front a forearm level
+  across the chest is a SASH, and fists touching the chin read as hands on the face: keep a row of collar between.
