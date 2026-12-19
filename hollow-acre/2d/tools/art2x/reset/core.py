@@ -185,23 +185,47 @@ HAT_M = {'I': mix(T('cloth', 'ochre', 1), T('cloth', 'oxblood', 2), 0.35), 'L': 
          'O': T('cloth', 'ochre', 3), 'P': mix(T('cloth', 'ochre', 4), T('cloth', 'ochre', 5), 0.45),
          'S': mix(T('cloth', 'ochre', 5), T('cloth', 'white', 4), 0.3)}
 
+# ---- his new costume (reset man r1, after the concept round: concept D, the sheepskin-collared work jacket; the
+# vest, shirt and jeans above are his rounds 1-21, kept for the record). The value plan the concept verdict set: a light
+# head and fleece collar, a dark jacket, MID legs, dark boots.
+# The jacket (layer 3 letters l m n q, highlight h): an oxblood-brown duck canvas from a near-black deep to a lit shoulder
+# plane, the hue warming as it lightens (h 29 > 27 > 35 > 44 > 55, L* 14 > 26 > 33 > 46 > 56): deep a mix of the
+# outline and oxblood deep; shadow a mix of oxblood and brown shadow; base a mix of oxblood and brown base; light a mix of
+# oxblood light and wood.mid light; highlight (the lit shoulder's edge only) a mix of cloth.red light and ochre base
+JACKET_M = [OUTLINE, mix(OUTLINE, T('cloth', 'oxblood', 1), 0.55), mix(T('cloth', 'oxblood', 2), T('cloth', 'brown', 2), 0.5),
+            mix(T('cloth', 'oxblood', 3), T('cloth', 'brown', 3), 0.45), mix(T('cloth', 'oxblood', 4), T('wood', 'mid', 4), 0.35),
+            None]
+JACKET_M_HI = mix(T('cloth', 'red', 4), T('cloth', 'ochre', 3), 0.4)
+# the fleece (layer 4 letters r s t u): cream to a COOL shadow, as Sun Haven's fur collars measure (Wesley: cream L* 93
+# over mint and teal shadows; Anne: blue-grey shadows): deep a mix of white deep and denim shadow (L* 38, hue 273),
+# shadow a mix of white shadow and denim light (L* 62, hue 255), base a mix of tan highlight and white light (L* 89, a
+# cream), light white's highlight (L* 98): the lightest mass on him, over the face's light (L* 87)
+FLEECE_M = [OUTLINE, mix(T('cloth', 'white', 1), T('cloth', 'denim', 2), 0.4), mix(T('cloth', 'white', 2), T('cloth', 'denim', 4), 0.3),
+            mix(T('cloth', 'tan', 5), T('cloth', 'white', 4), 0.35), T('cloth', 'white', 5), None]
+# the jeans go MID (the verdict: the stride must show against the dark jacket), a faded denim two steps over the
+# jacket's base (L* 51 against 33): deep a mix of denim deep and shadow (L* 29), shadow a mix of denim shadow and base
+# (L* 40), base a mix of denim base and light (L* 51), light a mix of denim light and highlight (L* 60); the highlight
+# (d, below) a further mix (L* 66) on the lit thigh and knee
+JEANS_M = garment(mix(T('cloth', 'denim', 1), T('cloth', 'denim', 2), 0.5), mix(T('cloth', 'denim', 2), T('cloth', 'denim', 3), 0.4),
+                  mix(T('cloth', 'denim', 3), T('cloth', 'denim', 4), 0.55), mix(T('cloth', 'denim', 4), T('cloth', 'denim', 5), 0.18))
+# the shirt shows only in the collar's V: a dark olive work shirt (olive deep to light, L* 20-52), under the cream
+SHIRT_M = garment(T('cloth', 'olive', 1), T('cloth', 'olive', 2), T('cloth', 'olive', 3), T('cloth', 'olive', 4))
+
 PAL = {
     'f': body_palette(skin=SKIN_PEACH, hair=('hair', 'red'), top=TOP_F, bottom=BOT_F,
                       boots=BOOT_F, iris=('cloth', 'green'), layer3=BODICE_F, layer4=APRON_F, accent=('metal', 'gold'),
                       tuck=ramp('cloth', 'oxblood')[1], shine=ramp('hair', 'blonde')[5]),
-    'm': body_palette(skin=SKIN_TAN, hair=('hair', 'brown'), top=TOP_M, bottom=BOT_M,
-                      boots=BOOT_M, iris=('cloth', 'denim'), accent=('metal', 'gold'), layer3=VEST_M,
+    'm': body_palette(skin=SKIN_TAN, hair=('hair', 'brown'), top=SHIRT_M, bottom=JEANS_M,
+                      boots=BOOT_M, iris=('cloth', 'denim'), accent=('metal', 'gold'), layer3=JACKET_M, layer4=FLEECE_M,
                       tuck=mix(ramp('hair', 'brown')[1], ramp('cloth', 'plum')[1], 0.4), shine=ramp('hair', 'light_brown')[5]),   # round 6: the tuck in the hair's own hue (a plum tuck read as a hole)
 }
 PAL['m'].update(HAT_M)
-# round 18: his vest's highlight (the vest's light mixed with cloth.red's highlight, L* 67, C 35, hue 37), on the lit shoulder
-PAL['m']['h'] = mix(VEST_M[4], T('cloth', 'red', 5), 0.4)
-# round 21 (critic r20: in grey his belt and jeans made one near-black mass; lift the light on the thigh and knee a step):
-# the jeans' highlight, a step over their lit edge (a mix of denim light and navy highlight, L* 62, hue 259), on the
-# lit thigh and the knees only
-PAL['m']['d'] = mix(T('cloth', 'denim', 4), T('cloth', 'navy', 5), 0.3)
-# round 21 (walk S lock polish: the swung-back sleeve a step darker; r19: darker by losing the light, never by going grey):
-# a warm step under the shirt's base (a mix of tan shadow and tan base, L* 59, hue 67), 12 L* over the vest's base
+# the jacket's highlight, on the lit shoulder's edge only (was round 18's vest highlight)
+PAL['m']['h'] = JACKET_M_HI
+# the jeans' highlight, a step over their lit edge, on the lit thigh and the knees only
+PAL['m']['d'] = mix(T('cloth', 'denim', 4), T('cloth', 'denim', 5), 0.42)
+# round 21 (walk S lock polish: the swung-back sleeve a step darker): kept for the record; the jacket's swung-back
+# sleeves now go a step down on the jacket's own ramp
 PAL['m']['c'] = mix(T('cloth', 'tan', 2), T('cloth', 'tan', 3), 0.5)
 
 EDGE_OK = set('oABQGWk1lr')   # what may sit on the silhouette: the outline, or a lit edge in a deep step (STANDARD §4)

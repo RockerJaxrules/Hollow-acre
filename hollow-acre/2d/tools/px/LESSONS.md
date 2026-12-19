@@ -3665,3 +3665,29 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the outline by 1-2 px only.
 - [reset r21 critic] **[repeated: r7, r18]** Damage must take a whole corner: a bite alone reads as a NEAT NOTCH; a
   break of 4x3 px or more takes the lid corner and the top of the front board, near-black with one tooth.
+- [man concepts r1, silhouette and massing only; scores silhouette / massing: today's man 5.5 / 5.5, A duster 4.5 / 5.5,
+  B muffler 4.0 / 4.0, C cape 3.5 / 4.0, D sheepskin collar 5.5 / 6.0; hidden Sun Haven silhouettes 4.5, 4.0, 5.0]
+  **Silhouette thumbnails first: a big outline shape that misreads at 1x costs more than it gains.** The three concepts
+  that broke the outline hardest all misread: the duster as a SHORT DRESS facing S and its vent as a TAIL side on; the
+  muffler's tail as an ARM holding a RAG or a FISH, or a WING, and a STICK side on; the cape as a MUSHROOM facing S and a
+  HUMP and BELLY side on. The concept that changed the outline least won. Two thumbnails per concept (one dark tone; three
+  values lit from the top left, the outline counted as dark) took one round and saved a pixel round per misread.
+- [man concepts r1] **A fur collar works by value, not outline.** Sun Haven's measure 1-2 px past the shoulders (Wesley,
+  Jun); they read because they are the lightest mass on the figure, right under the face, with a cool shadow beneath.
+  The critic's read of D: a light head and collar over a dark body is the clearest adult working farmer.
+- [man concepts r1] **A flared hem hides the stride** (the duster's skirt, the cape): keep the legs clear from the hip
+  down, and keep the trousers a value step off the jacket so the stride shows against it.
+- [man concepts r1] **Brim tips curled down read as EARS or HORNS** at 1x (his straw hat's 2-4 px hooks at both ends):
+  droop 1 px at most, at the very ends, or shorten the curl; a lag frame may move that 1 px but never add a second.
+- [man concepts r1] **Our silhouettes already match Sun Haven's** (hidden Sun Haven silhouettes 4.5, 4.0 and 5.0 against
+  our 5.5): **the gap is inside the figure**, in the rendering and the value pattern (here: light head and collar, dark
+  jacket, mid legs, dark boots).
+- [man concepts r1] Tools are drawn over anything that sticks out past the silhouette: a shape that breaks the outline
+  sideways at arm height fights every tool swing.
+- [man concepts r1, my own drafting misreads, caught before the critic] A scarf tail as a 45-degree band 4 px wide reads
+  as a STICK; the same tail as a horizontal pennant at arm height reads as a POINTING ARM; a fringe of three teeth reads as
+  a CLAW (split the end once instead); a hood lying down at the nape side on reads as a HUMP or a pack.
+- [reset man r1, pixelling D] A dark V under the chin (a shadowed neck row over a dark shirt) reads as a BEARD: the throat
+  in the skin's mid step, the shirt in its lighter steps. Side on, a collar typed under the near arm's layer shows as a
+  1-row light strip (a STRAP or a towel); a collar wraps the neck, so it goes in the head's layer, over the neck and the
+  arm's cap. Trousers meant to read MID need two steps over the jacket in L* (33 against 51), not one.

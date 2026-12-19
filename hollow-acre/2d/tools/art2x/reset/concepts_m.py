@@ -85,7 +85,8 @@ def head(facing):
     """the locked man's hat and head for a facing, in massing values: [(rows, x0, y0), ...]"""
     hx, hy, hr = getattr(M, 'HEAD_' + facing)
     tx, ty, tr = getattr(M, 'HAT_' + facing)
-    return [(as_mass(hr), hx, hy), (as_mass(tr), tx, ty)]
+    # the head to the neck only (row 36): since the reset man r1 his side-on head part also carries the fleece collar
+    return [(as_mass(hr)[:37 - hy], hx, hy), (as_mass(tr), tx, ty)]
 
 
 # ==================================================================================================================
