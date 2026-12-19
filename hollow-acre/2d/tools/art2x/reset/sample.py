@@ -321,6 +321,12 @@ def head_rows(m, facing, lag, kind='LAG'):
     if hem and lag:
         if isinstance(hem, tuple):
             h = C.part(hem[1])
+            # round 6: a tip that swings out past the head part's FIRST column (side on facing E, out behind her): the
+            # variant names how many columns it is typed wider on the left (first row, rows, left columns); the head's
+            # rows are padded on the left and the part placed that many columns left, so no pixel of the head moves
+            if len(hem) > 2 and hem[2]:
+                rows = ['.' * hem[2] + r for r in rows]
+                x0 -= hem[2]
             # round 4: a tuft that swings out past the head part's last column (the variant typed wider): the head's
             # rows padded with empty columns on the right (x0 unchanged, so no pixel moves)
             if len(h[0]) > len(rows[0]):

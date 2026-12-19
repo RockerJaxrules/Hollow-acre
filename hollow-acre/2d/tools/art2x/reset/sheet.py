@@ -141,7 +141,10 @@ def frame_specs(b):
 # her_blink_r4h; a fresh render matched judge/her_b1b2_r4, 0 px)
 # Round 5 lock polish (the coordinator, critic r4, blocking for us: the swung-back cream sleeve across the whole bodice
 # read as a sash, [repeated]): walk E's near arm swung back (back2 on frame 1, back1 on frames 2 and 8) opened inside the
-# sleeve box (the arm part's place over the bob); scored this round, reverted if it scores lower
+# sleeve box (the arm part's place over the bob); scored this round, reverted if it scores lower. Round 6 (critic r5: the
+# swung-back sleeve a flat, cool block with no elbow): the same three frames opened again in the same box, for the sleeve
+# in the cream's base with a lit back edge, the elbow 1 px past the back outline and the hand clear of it (grids_f.ARM_EN,
+# ARM_EN_X); the round 4 lock stays until the critic scores it
 POLISH_BOX = {'flick': (6, 28, 13, 39), 'legs': (14, 48, 36, 63), 'sleeve': (14, 36, 30, 54)}
 POLISH = {('f', 'walk_E_%d' % k): ('sleeve',) for k in (1, 2, 8)}
 
