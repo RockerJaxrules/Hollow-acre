@@ -405,6 +405,15 @@ colour slot and a step (core.body_palette), and the parts are pasted by tables. 
    - Sheets `pl_tool_<kind>_<back|front>_<f|m>`, in the tool layout, recoloured by grade through TOOL_PAL's keys.
    - toolOverlay draws them under the flag, and reads a tip per frame for hitFx, the water and the line.
    - Today's stamps stay as the fallback. They are rotated in 3° steps, and STANDARD §7 allows no rotation but 90°.
+   - **Hooked up (B4: her axe E and W, from locked/thrust_axe_E_r4 and thrust_axe_W_r4).**
+     - `sheet.py write --install` reads the lock folders only: the bodies go into her `_axe` sheets (rows 13 and 15), the
+       parts into `pl_tool_axe_back_f`, `_front_f` and `_smear_f` (the smear's z per frame in its JSON), the tips and the
+       rows' anchors into body_f.json `tools._axe`. Keys are TOOL_PAL's letters; `h` (#cc9e62) and the outline are fixed.
+     - The complete-row rule covers the tools: a tool row is drawn per frame only when the body's layers and the tool's
+       back, front and smear sheets all draw every frame of it. Otherwise the row is today's body and stamp, whole (the
+       axe's S and N today).
+     - On a per-frame row: no fistOverlay (the drawn fists hold the haft), and hitFx throws its chips from the drawn tip.
+       The grip table is unchanged.
 5. **The HUD face.**
    - A 28x24 cut of idle S frame 0, shown at 2 css px per art px: 56x48 in today's 57x48 box.
    - It is composed in two passes, as hudface2.js does, with the fear tiers placed by hand.

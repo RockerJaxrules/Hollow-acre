@@ -13,6 +13,12 @@
      ramps, wdRamp2 and hairV2), the face anchors are the body's own (body_<f|m>.json), the hats cut no hair by their top row (the
      reset hair is drawn for them), and the old art's rest-mouth fix (fear378.js) is left off: it rewrites today's grin, and on a
      reset face its pattern test matches the cheek beside the lip;
+   - the tools drawn per frame (P1 B4, P1_ROLLOUT §4.4 item 4): a tool's rows 12-15 are part of its tool group, and with the body's layer
+     sheets the row needs the body's per-frame tool sheets, pl_tool_<kind>_<back|front|smear>_<f|m>, whole too (the complete-row rule
+     extended); a row they all draw is drawn per frame: toolOverlay lays the drawn back part before the body and the front part after it,
+     the smear at its own z ('back': first; 'top': last, over the crown), each recoloured by the metal grade through TOOL_PAL's keys (the
+     outline and the haft's lit edge never), no fists over it (the drawn fists hold the drawn haft) and its tip (body_<f|m>.json) where
+     hitFx throws the chips. Any other tool row is today's, body and stamp, whole;
    - the sprite's fear face is not painted on a reset frame yet (its painters read today's face; the per-body grids come with the
      faces, P1 B9); the HUD face is cut from the reset frame at the body's own anchor;
    - with ?hd=1 as well, ?sh=1 wins for the player: no v2 sheets and no 2x player rows (the world stays 2x);
@@ -21,13 +27,15 @@
    The sheets are fetched and decoded with the 2x loader's hdNeed (spr/sh is in no pack), only when a look needs them and only those it has
    a frame to compose from (a sheet that draws nothing is never fetched), and each is let go once no compose has read it for a few seconds
    (shSweep). ================= */
-const SH={on:false,force:false,idx:false,spr:{},body:{},cur:null,pl:null,maps:new Map(),plans:new Map(),pend:null,ver:0,pv:false,opening:false,use:new Map(),inst:{},freed:0};
+const SH={on:false,force:false,idx:false,spr:{},body:{},cur:null,pl:null,maps:new Map(),plans:new Map(),pend:null,ver:0,pv:false,opening:false,use:new Map(),inst:{},freed:0,
+  cvP:new WeakMap(),tc:new Map(),pvc:null};
 try{const q=new URLSearchParams(location.search);SH.on=q.get('sh')==='1';SH.force=SH.on&&q.get('shforce')==='1';}catch(e){}
 // the index and the bodies' data; resolves when both are in (or failed: then nothing changes)
 function shLoad(){if(!SH.on)return Promise.resolve();
   return fetch('spr/sh/index.json?b='+BUILD_ID,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(L=>{if(!L||L.v!==1||!L.pl)return;
     for(const [n,e] of Object.entries(L.pl)){if(!e||typeof e.src!=='string'||!/^spr\/sh\/pl\/pl_[a-z0-9_]+\.png$/.test(e.src))continue;
-      const fr={};for(const r in e.frames||{})fr[+r]=e.frames[r]|0;SH.spr[n]={src:e.src,fw:48,fh:64,ax:24,ay:60,rows:e.rows||[0,29],frames:fr,keys:e.keys||{},derive:e.derive||[]};}
+      const fr={};for(const r in e.frames||{})fr[+r]=e.frames[r]|0;SH.spr[n]={src:e.src,fw:48,fh:64,ax:24,ay:60,rows:e.rows||[0,29],frames:fr,keys:e.keys||{},derive:e.derive||[]};
+      if(typeof e.tool==='string')Object.assign(SH.spr[n],{kind:e.tool,part:e.part,z:e.z||null});}   // (a per-frame tool sheet: its kind, its part, the smear's z)
     return Promise.all(Object.entries(L.body||{}).map(([b,src])=>typeof src!=='string'?null:fetch(src+'?b='+BUILD_ID).then(r=>r.ok?r.json():null).catch(()=>null)
       .then(d=>{if(d&&d.body===b&&d.v===1)SH.body[b]=d;})));}).then(()=>{SH.idx=true;SH.ver++;SH.plans.clear();SH.maps.clear();if(typeof WD!=='undefined')WD.sheets.clear();
       if(typeof WDU!=='undefined')WDU.pvKey='';try{shDefLook();}catch(e){}});}
@@ -36,7 +44,9 @@ function shLoad(){if(!SH.on)return Promise.resolve();
 function shNameOf(l,tool,bd){const e=l.e;if(!e||!e.layer)return null;const b=e.layer;
   if(tool){const n=b+tool+'_'+bd;if(SH.spr[n])return n;if(!(e.v==='head'&&(tool==='_hoe'||tool==='_rod')))return null;}
   const n=b+'_'+bd;return SH.spr[n]?n:null;}
-const SH_TOOLS=['','_hoe','_can','_pick','_axe','_rod'];
+const SH_TOOLS=['','_hoe','_can','_pick','_axe','_rod'],SH_TPARTS=['back','front','smear'];
+// a body's per-frame tool sheets for a tool group ('_axe': pl_tool_axe_back_<bd>, _front_, _smear_), or null unless all three are listed
+function shToolSet(t,bd){if(!t)return null;const k=t.slice(1),o={kind:k};for(const p of SH_TPARTS){const s=SH.spr['pl_tool_'+k+'_'+p+'_'+bd];if(!s||s.kind!==k)return null;o[p]=s;}return o;}
 // ---- the complete-row rule. A row of the sheet is one clip in one facing, a loop the game plays through. It takes the reset art only when
 // every frame the game plays in it is drawn by every worn layer; else the whole row is today's, so no loop mixes the two styles (an idle
 // that went new rest, today's breath, new blink). A row's frames are the clip table's (farmer.json: its frame count from col 0), but the
@@ -49,8 +59,11 @@ function shNeed(r){let m=SH_NEED.get(r);if(m!==undefined)return m;m=0;const C=SP
 // other row 0), and the files; null when a layer has no reset sheet (shforce: that layer is left out). Only a group with a frame to compose
 // has its files fetched: a sheet that draws nothing (her tool sheets, until the tools are drawn) empties its group's frames, so no sheet of
 // that group is ever read, and none is fetched or decoded (the index lists each sheet's frames)
+// (P1 B4) a tool group's rows 12-15 are drawn per frame: the body's per-frame tool sheets of that tool join the group's layers there, so a
+// row takes the reset art only when the body's layers AND the tool's back, front and smear sheets all draw every frame of it; a tool with no
+// such sheets keeps its rows today's (shforce: the body's rows with today's stamps, for judging). P.tl: the tool groups' sets
 function shPlan(w){if(!SH.on||!SH.idx||!w)return null;const bd=wdBodyOf(w)||'m',sig=SH.ver+'|'+wdEnc(w)+'|'+bd+'|'+(SH.force?1:0);
-  if(SH.plans.has(sig))return SH.plans.get(sig);let P={bd,per:{},srcs:[]};const srcs=new Set();
+  if(SH.plans.has(sig))return SH.plans.get(sig);let P={bd,per:{},srcs:[],tl:{}};const srcs=new Set();
   // a second hair colour or a pattern isn't drawn by the reset keys yet: such a look stays today's, whole (shforce draws it plain)
   if(!SH.force&&((w.it&&w.it.dye)||['top','bottom','outer'].some(g=>w.pat&&w.pat[g])))P=null;
   if(P)
@@ -60,6 +73,8 @@ function shPlan(w){if(!SH.on||!SH.idx||!w)return null;const bd=wdBodyOf(w)||'m',
       const rows=[];for(let r=0;r<29;r++)if(!t||(r>=12&&r<16))rows.push(r);
       for(const r of rows){const m=s.frames[r]|0;cover[r]=first?m:(cover[r]&m);}first=false;}
     if(!P)break;if(!n){for(const r in cover)cover[r]=0;}
+    if(t){const T=shToolSet(t,bd);if(T){for(const p of SH_TPARTS){for(let r=12;r<16;r++)cover[r]=(cover[r]|0)&(T[p].frames[r]|0);own.push(T[p].src);}P.tl[t]=T;}
+      else if(!SH.force)for(const r in cover)cover[r]=0;}
     for(const r in cover){const need=shNeed(+r);if(((cover[r]|0)&need)!==need)cover[r]=0;}   // (the complete-row rule)
     P.per[t]=cover;
     if(Object.values(cover).some(m=>m))for(const s of own)srcs.add(s);}
@@ -84,6 +99,33 @@ const shUse=P=>{const now=performance.now();for(const s of P.srcs)SH.use.set(s,n
 function shSweep(){if(!SH.on||SH.pend)return;const now=performance.now();
   for(const [s,t] of SH.use){if(now-t<SH_KEEP||(HD.ref&&HD.ref[s]>0))continue;SH.use.delete(s);if(IMG[s]===HD.img[s])delete IMG[s];if(HD.img[s]){hdFree(s);SH.freed++;}}}
 if(SH.on)setInterval(shSweep,1000);
+// ---- the tools drawn per frame (P1 B4). A per-frame tool sheet is copied when a look is composed with it (wdSheets, the maker's figure), so
+// its decoded sheet is let go like any other (shSweep) while the copy serves every swing after: 432x256, 0.4 MB a sheet, one copy per body
+// and tool part, kept. Drawn recoloured by the metal grade through TOOL_PAL's keys: each key's colour as drawn goes to the grade's colour of
+// that key (METAL[grade] over TOOL_PAL, as the stamps' palette); the outline and the fixed colours (the haft's lit edge) are no key and never
+// change. At a grade that changes no key (the first: iron) the copy is drawn as drawn; one recolour is kept a sheet, the grade in hand
+function shToolCopy(s){let E=SH.tc.get(s.src);if(E)return E;const im=IMG[s.src];if(!im||!im.width)return null;
+  const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);E={c,gr:null,gc:null};SH.tc.set(s.src,E);return E;}
+function shToolCv(s,grade){const E=shToolCopy(s);if(!E)return null;const pal=Object.assign({},TOOL_PAL,METAL[grade]||{}),M=new Map();
+  for(const [k,hex] of Object.entries(s.keys||{})){const to=pal[k];if(!Array.isArray(to))continue;const fr=hexRGB(hex);if(fr[0]!==to[0]||fr[1]!==to[1]||fr[2]!==to[2])M.set(wdKey(fr),to);}
+  if(!M.size)return E.c;if(E.gr===grade&&E.gc)return E.gc;
+  const d=E.c.getContext('2d').getImageData(0,0,E.c.width,E.c.height),D=d.data;for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const to=M.get(wdKey([D[i],D[i+1],D[i+2]]));if(to){D[i]=to[0];D[i+1]=to[1];D[i+2]=to[2];}}
+  const c=document.createElement('canvas');c.width=E.c.width;c.height=E.c.height;c.getContext('2d').putImageData(d,0,0);E.gr=grade;E.gc=c;return c;}
+// is this frame of a tool sprite (the player's 'farmer_axe', a friend's, the maker's figure) a row drawn per frame? The sheet drawn for it
+// knows the plan it was composed with (SH.cvP: wdSheets notes it; the maker's figure: SH.pvc, the row it composed last); a row is drawn per
+// frame only where that plan covers it with the tool's set. -> {S: the set, row, f, tip} or null (today's stamp)
+function shToolAt(nm,dir,f){const m=SPR[nm];if(!m||!m.toolKind||!m.clips||!m.clips.thrust)return null;const C=m.clips.thrust[dir];if(!C)return null;
+  const row=C[0],t='_'+m.toolKind;f=f|0;let P=null;
+  if(SH.pv){const V=SH.pvc;if(V&&V.t===t&&V.row===row)P=V.P;}else{const im=IMG[m.src];P=im&&typeof im==='object'&&SH.cvP.get(im)||null;}
+  if(!P||!P.tl||!P.tl[t]||!shCov(P,t,row,f))return null;
+  const B=SH.body[P.bd],T=B&&B.tools&&B.tools[t],tr=T&&T.tip&&T.tip[row],tip=Array.isArray(tr)&&Array.isArray(tr[f])&&tr[f].length===2?tr[f]:null;
+  return {S:P.tl[t],row,f,tip};}
+// draw it: 'back' the smear if its z is 'back', then the back part; 'front' the front part, then the smear if its z is 'top'. Returns the tip
+// (where hitFx throws the chips): the drawn edge, in her cell, never today's reach into the next tile
+function shToolDraw(g,R,ox,oy,layer,o){const S=R.S,gr=o&&o.grade||toolGrade(S.kind),zr=S.smear.z&&S.smear.z[R.row],z=zr&&zr[R.f];
+  const put=s=>{const c=shToolCv(s,gr);if(c)g.drawImage(c,R.f*WD_FW,(R.row-12)*WD_FH,WD_FW,WD_FH,ox,oy,WD_FW,WD_FH);else if(!SH.pend)shFetch([s.src]);};   // (no copy yet: decoded again)
+  if(layer==='back'){if(z==='back')put(S.smear);put(S.back);}else{put(S.front);if(z==='top')put(S.smear);}
+  return R.tip?[ox+R.tip[0],oy+R.tip[1]]:null;}
 // ---- a reset layer's colour map: each slot's keys go to the look's colour of that slot through v2's ramp (the hair through hairV2);
 // a slot at its first pick, or left unset, keeps the art's own colours. The outline and the fixed colours never change; a derived colour
 // (the blush, the lip) is mixed again from its slot's new step
@@ -94,7 +136,9 @@ function shMaps(w,L){const s=L.sh,ks=Object.keys(s.keys),cs=ks.map(k=>wdCol(w,s.
     for(const d of s.derive)if(d[1]===k)M.set(wdKey(hexRGB(d[0])),shMix(R[d[2]]||R[3],hexRGB(d[3]),+d[4]||0));});
   r={M,D:new Map()};if(SH.maps.size>200)SH.maps.clear();SH.maps.set(sig,r);return r;}
 // the body's face anchors for a reset frame ([cx, eye row, flags, torso top], as WD_ANC's)
-function shAnc(P,tool,row,col){if(!shCov(P,tool,row,col))return null;const B=SH.body[P.bd],R=B&&B.anc&&B.anc[row],A=R&&R[col];return Array.isArray(A)&&A.length===4?A:null;}
+// (a tool's rows 12-15: its own, body_<f|m>.json tools[tool].anc, as WD_ANC keeps 4 rows a tool; else the body's plain rows)
+function shAnc(P,tool,row,col){if(!shCov(P,tool,row,col))return null;const B=SH.body[P.bd];if(!B)return null;const T=tool&&row>=12&&row<16&&B.tools&&B.tools[tool]&&B.tools[tool].anc;
+  const R=T&&T[row]||B.anc&&B.anc[row],A=R&&R[col];return Array.isArray(A)&&A.length===4?A:null;}
 // the reset sample's costume for a body, at its first picks (P1_ROLLOUT §5.6), for the creator and the tests
 function shSampleLook(bd){const B=SH.body[bd];return B&&B.look?JSON.parse(JSON.stringify(B.look)):null;}
 // ---- the default look (P1_ROLLOUT §5.6): a new character's default on the female body is her sample costume, at its first picks; the male
@@ -125,7 +169,7 @@ if(SH.on&&typeof WD!=='undefined'){
   wdAnchor=function(tool,row,col){const P=SH.cur||SH.pl;if(P){const A=shAnc(P,tool,row,col);if(A)return A;}return SH.base.wdAnchor(tool,row,col);};
   // (the maker's figure: a row composed for it gets the look's reset frames laid over it, shOverRow below)
   wdComposeRows=function(w,tool,r0,r1,out){const p=SH.pl;if(!SH.cur)SH.pl=null;let r;try{r=SH.base.wdComposeRows.apply(this,arguments);}finally{SH.pl=p;}
-    if(SH.pv&&!SH.cur&&r1===r0+1&&out&&out.length===WD_FW*9*WD_FH*4)try{shOverRow(w,tool||'',r0,out);}catch(e){console.error&&console.error('reset art',e);}
+    if(SH.pv&&!SH.cur&&r1===r0+1&&out&&out.length===WD_FW*9*WD_FH*4)try{shOverRow(w,tool||'',r0,out,arguments[5]);}catch(e){console.error&&console.error('reset art',e);}
     return r;};
   if(typeof fearRestMouth==='function'){const _rm=fearRestMouth;fearRestMouth=function(){if(SH.cur)return;return _rm.apply(this,arguments);};}
   if(typeof fearSprFace==='function'){const _sf=fearSprFace;fearSprFace=function(nm,row,f){if(SH.pl&&typeof nm==='string'&&nm.startsWith('farmer')&&shCov(SH.pl,nm.slice(6),row,f))return null;return _sf.apply(this,arguments);};}
@@ -134,10 +178,13 @@ if(SH.on&&typeof WD!=='undefined'){
   // the maker's and the wardrobe's figure (wardui378's wduPreview composes the one row it shows, 9 frames wide, with wdComposeRows): each of
   // the look's reset frames in that row composed as wdSheets composes it and put in its place, so the figure is what the world draws after
   // Drive. Its sheets are fetched the first time (the figure is composed again when they're in); the fists over a tool stay today's
-  const shOverRow=(w,tool,row,out)=>{let P=null;try{P=shPlan(w);}catch(e){}if(!P)return;let m=0;for(let c=0;c<9;c++)if(shCov(P,tool,row,c))m|=1<<c;if(!m)return;
+  // A tool row drawn per frame: its fists left out of the figure's fist row (fout) and noted (SH.pvc) for the figure's toolOverlay
+  const shOverRow=(w,tool,row,out,fout)=>{SH.pvc=null;let P=null;try{P=shPlan(w);}catch(e){}if(!P)return;let m=0;for(let c=0;c<9;c++)if(shCov(P,tool,row,c))m|=1<<c;if(!m)return;
     if(!shReady(P)){shFetch(P.srcs);return;}const W=WD_FW*9;shUse(P);
-    if(m===511){const d=new ImageData(W,WD_FH);shCompose(P,w,tool,row,0,9,d.data);out.set(d.data);return;}
-    for(let c=0;c<9;c++)if(m>>c&1){const d=new ImageData(WD_FW,WD_FH);shCompose(P,w,tool,row,c,1,d.data);for(let y=0;y<WD_FH;y++)out.set(d.data.subarray(y*WD_FW*4,(y+1)*WD_FW*4),(y*W+c*WD_FW)*4);}};
+    if(m===511){const d=new ImageData(W,WD_FH);shCompose(P,w,tool,row,0,9,d.data);out.set(d.data);}
+    else for(let c=0;c<9;c++)if(m>>c&1){const d=new ImageData(WD_FW,WD_FH);shCompose(P,w,tool,row,c,1,d.data);for(let y=0;y<WD_FH;y++)out.set(d.data.subarray(y*WD_FW*4,(y+1)*WD_FW*4),(y*W+c*WD_FW)*4);}
+    if(tool&&P.tl[tool]){for(const p of SH_TPARTS)shToolCopy(P.tl[tool][p]);if(fout&&fout.length===out.length)for(let c=0;c<9;c++)if(m>>c&1)for(let y=0;y<WD_FH;y++)fout.fill(0,(y*W+c*WD_FW)*4,(y*W+(c+1)*WD_FW)*4);
+      SH.pvc={t:tool,row,P};}};
   if(typeof wduPreview==='function'){const _pv=wduPreview;wduPreview=function(){SH.pv=true;try{return _pv.apply(this,arguments);}finally{SH.pv=false;}};}
   // the default look in a new game's maker (shDefLook): when it opens, and each time the body is picked
   if(typeof wduOpen==='function'&&typeof wduIdMark==='function'){
@@ -151,7 +198,12 @@ if(SH.on&&typeof WD!=='undefined'){
         for(let c=0;c<9;c++)if(m>>c&1){const d=new ImageData(WD_FW,WD_FH);shCompose(P,w,tool,r,c,1,d.data);out.push([c*WD_FW,r*WD_FH,d]);}return out;};
       const walk=[];for(let r=0;r<29;r++){const m=P.per[''][r]|0;if(m)walk.push([r,comp('',r,m)]);}
       for(const t of tools){const s=res[t];if(!s||!s.c)continue;const g=s.c.getContext('2d');for(const [r,L] of walk)if(!t||r<12||r>=16)for(const [x,y,d] of L)g.putImageData(d,x,y);
-        if(t)for(let r=12;r<16;r++){const m=P.per[t][r]|0;if(m)for(const [x,y,d] of comp(t,r,m))g.putImageData(d,x,y);}}
+        if(t)for(let r=12;r<16;r++){const m=P.per[t][r]|0;if(m)for(const [x,y,d] of comp(t,r,m))g.putImageData(d,x,y);}
+        // (P1 B4) a tool row drawn per frame: no fists over it (the drawn fists hold the drawn haft), its tool sheets copied; the sheet
+        // notes its plan, so toolOverlay knows its rows wherever it is drawn (your sprite, a friend's)
+        if(t&&P.tl[t]){let any=0;for(let r=12;r<16;r++){const m=P.per[t][r]|0;any|=m;if(m&&s.f){const gf=s.f.getContext('2d');for(let c=0;c<9;c++)if(m>>c&1)gf.clearRect(c*WD_FW,r*WD_FH,WD_FW,WD_FH);}}
+          if(any)for(const p of SH_TPARTS)shToolCopy(P.tl[t][p]);}
+        SH.cvP.set(s.c,P);}
       Object.defineProperty(res,'__sh',{value:P,enumerable:true,configurable:true});}catch(e){console.error&&console.error('reset art',e);}
     return res;};
   // one frame (the wardrobe's preview, the HUD face): a reset frame where the look has one (never a thumbnail atlas's read). A frame of
@@ -170,6 +222,12 @@ if(SH.on&&typeof WD!=='undefined'){
     if(typeof FEAR!=='undefined'&&FEAR.faces){FEAR.faces.clear();FEAR.faceKey=null;}return r;};
   // a friend's look carries the body their game sends
   wdFromLook=function(look){const w=SH.base.wdFromLook.apply(this,arguments);try{const b=look&&look.body;if(w&&(b==='f'||b==='m'))w.body=b;}catch(e){}return w;};
+  // (P1 B4) the tools: a row drawn per frame (shToolAt) gets the drawn tool, its tip and no fists; any other, today's stamp and fists. The
+  // grip table (farmer_<tool>.json tool) is never changed: today's stamps, the weapon swing's and every other tool's read it as before
+  if(typeof toolOverlay==='function'){const _to=toolOverlay;SH.base.toolOverlay=_to;
+    toolOverlay=function(g,nm,dir,f,ox,oy,layer,o){let R=null;try{R=shToolAt(nm,dir,f);}catch(e){}if(!R)return _to.apply(this,arguments);return shToolDraw(g,R,ox,oy,layer,o);};}
+  if(typeof fistOverlay==='function'){const _fo=fistOverlay;SH.base.fistOverlay=_fo;
+    fistOverlay=function(g,nm,dir,f){let R=null;try{R=shToolAt(nm,dir,f);}catch(e){}if(R)return;return _fo.apply(this,arguments);};}
   // ?hd=1 too: the player stays 1x (no v2 sheets, no 2x layer rows); the world keeps its 2x art
   if(typeof hdLoad==='function'&&HD.on){const _hl=hdLoad;hdLoad=function(){return _hl.apply(this,arguments).then(r=>{HD.pl2=null;for(const n of Object.keys(HD.spr))if(n.startsWith('pl_'))delete HD.spr[n];return r;});};}
 }

@@ -2,6 +2,9 @@
    pixel. Opens the parent commit's build and the candidate's, both served the same way (PIPELINE §10.6c, the gate build), and compares:
    - the composed player sheets (the walking sheet and the five tool sheets) for 12 looks, each on both bodies, once the look is
      installed with every layer in;
+   - each look holding its tools: every frame of the five tool swings in all four facings (her axe included), drawn as the game draws
+     a swing (toolOverlay back, the body, toolOverlay front, fistOverlay, hitFx at the returned tip), at the first grade and at an
+     upgraded one (the stamps' grade recolour), and the tips toolOverlay returns;
    - the HUD face, deterministic: once the look is installed with every layer in, the face's random motions are held still (the blink
      and glance timers stopped, no blink showing) and its cache emptied (a face composed while a layer was still loading would stay
      until the next blink drew it again: the old flake), then the calm face the HUD's own loop draws, read until it holds for n reads
@@ -46,7 +49,14 @@ const REQ=/spr\/sh\/|sh1|spr\/hd|pl2|hudface|clothes2|hats2/;
         // (hashed once the look is installed with every layer in: applyLook keeps the last look's sheets until this one's are composed)
         const done=()=>WD.applied===wdSig(S.look.w)&&!wdNeed(S.look.w,WD_TOOLS).length;
         for(let k=0;k<80;k++){await new Promise(r=>setTimeout(r,150));out={};let ok=true;for(const t of ['','_hoe','_can','_pick','_axe','_rod']){const m=SPR['farmer'+t];const im=m&&IMG[m.src];out[t||'walk']=hash(im);if(!im)ok=false;}if(ok&&k>5&&done())break;}
-        out.installed=done();return JSON.stringify(out);})()`);
+        out.installed=done();
+        // the look holding its tools: each swing frame drawn as the game draws it, at the first grade and an upgraded one, and its tips
+        const sw=(lv)=>{const T0=S.tools,R0=S.rod;S.tools=Object.assign({},T0||{},{hoe:lv,pick:lv,axe:lv});S.rod=lv;const tips=[];const c=document.createElement('canvas');c.width=96*8;c.height=96*20;const g=c.getContext('2d');let row=0;
+          try{for(const t of ['_hoe','_can','_pick','_axe','_rod'])for(const d of ['N','W','S','E']){const nm='farmer'+t,m=SPR[nm];if(!m||!m.clips||!m.clips.thrust){row++;continue;}const r=m.clips.thrust[d][0];
+            for(let f=0;f<8;f++){const ox=f*96+24,oy=row*96+16;const a=toolOverlay(g,nm,d,f,ox,oy,'back');g.drawImage(IMG[m.src],f*48,r*64,48,64,ox,oy,48,64);const b=toolOverlay(g,nm,d,f,ox,oy,'front');fistOverlay(g,nm,d,f,ox,oy);
+              const tip=b||a;if(tip&&t!=='_can'&&t!=='_rod')hitFx(g,m.toolKind,tip,f);tips.push(tip?[+(tip[0]-ox).toFixed(2),+(tip[1]-oy).toFixed(2)]:null);}row++;}}
+          finally{S.tools=T0;S.rod=R0;}return hash(c)+'|'+JSON.stringify(tips).length+':'+(JSON.stringify(tips).split('').reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,0)).toString(16);};
+        out.swing1=sw(1);out.swing3=sw(3);return JSON.stringify(out);})()`);
       R.sheets[key]=JSON.parse(h);
       R.hud[key]=JSON.parse(await ev(`(async()=>{M.v=100;const sl=ms=>new Promise(r=>setTimeout(r,ms));
         const read=()=>{const c=document.querySelector('#clock canvas');if(!c)return 'none';const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let a=0;for(let j=0;j<d.length;j++)a=(a*31+d[j])>>>0;return c.width+'x'+c.height+':'+a.toString(16);};
@@ -64,12 +74,12 @@ const REQ=/spr\/sh\/|sh1|spr\/hd|pl2|hudface|clothes2|hats2/;
   const o=res.old,n=res.new;const diffs=[];
   for(const k of new Set([...Object.keys(o.lists),...Object.keys(n.lists)])){const a=o.lists[k]||[],c=n.lists[k]||[];if(JSON.stringify(a)!==JSON.stringify(c))diffs.push(['list',k,a.filter(x=>!c.includes(x)),c.filter(x=>!a.includes(x))]);}
   if(o.tabs!==n.tabs)diffs.push(['tabs',o.tabs,n.tabs]);
-  for(const k of Object.keys(o.sheets)){for(const t of Object.keys(o.sheets[k]))if(o.sheets[k][t]!==n.sheets[k][t])diffs.push(['sheet',k,t,o.sheets[k][t],n.sheets[k][t]]);
+  for(const k of Object.keys(o.sheets)){for(const t of new Set([...Object.keys(o.sheets[k]),...Object.keys(n.sheets[k])]))if(o.sheets[k][t]!==n.sheets[k][t])diffs.push(['sheet',k,t,o.sheets[k][t],n.sheets[k][t]]);
     for(const [tag,R] of [['old',o],['new',n]]){if(!R.sheets[k].installed)diffs.push(['look never installed with every layer in',tag,k]);if(!R.hud[k].calm)diffs.push(['HUD face never held still',tag,k]);}
     for(const f of ['calm','blink','tier'])if(o.hud[k][f]!==n.hud[k][f])diffs.push(['hud',k,f,o.hud[k][f],n.hud[k][f]]);}
   if(JSON.stringify(o.reqs)!==JSON.stringify(n.reqs))diffs.push(['requests',o.reqs,n.reqs]);
   const shReq=n.reqs.filter(u=>/spr\/sh\/|sh1/.test(u));if(shReq.length)diffs.push(['reset art requested with the flag off',shReq]);
-  console.log('hdOn',o.hdOn,n.hdOn,'shOn',o.shOn,n.shOn);console.log('looks',Object.keys(o.sheets).length,'x 6 sheets each');
+  console.log('hdOn',o.hdOn,n.hdOn,'shOn',o.shOn,n.shOn);console.log('looks',Object.keys(o.sheets).length,'x 6 sheets each, and each holding its 5 tools (4 facings x 8 frames, 2 grades)');
   console.log('reqs old',JSON.stringify(o.reqs),'new',JSON.stringify(n.reqs));console.log('errs',JSON.stringify(o.errs),JSON.stringify(n.errs));
   console.log('DIFFS',diffs.length);for(const d of diffs)console.log(JSON.stringify(d).slice(0,600));
   if(OUT)fs.writeFileSync(OUT+'/flagoff_report.json',JSON.stringify(res,null,1));await b.close();

@@ -4,6 +4,7 @@
    - the reset sheets downloaded (spr/sh/pl/*.png): how many and their bytes;
    - the reset sheets decoded: the most held at once (HD.peak: every reset sheet is decoded through the 2x loader), how many were decoded,
      and what is still held once composed, then again after <settle> seconds (and how many sheets were let go);
+   - the per-frame tool sheets' kept copies (P1 B4: src/sh1.js SH.tc, each tool part's copy and its one grade recolour, if any);
    - the browser's own memory after settling and a garbage collection: the renderer processes' proportional set size (PSS) and the JS heap.
    Usage: node memsh.js <url of a readable build> [settle seconds]       */
 const {chromium,devices}=require('playwright');const fs=require('fs');
@@ -32,9 +33,10 @@ const HELD=`(()=>{let b=0,n=0;const seen=new Set();for(const [k,im] of Object.en
     if(sh){st=await ev(`(async()=>{const t0=performance.now();while(performance.now()-t0<30000&&!(SH.pl&&!SH.pend))await new Promise(r=>setTimeout(r,50));
       return {drawn:!!SH.pl,ms:Math.round(performance.now()-t0),composed:${HELD}};})()`);}
     await pg.waitForTimeout(SETTLE*1000);await pg.evaluate(()=>{try{gc();}catch(e){}});await pg.waitForTimeout(500);   // (a collection first, so the heaps compare)
-    const late=await ev(`({held:typeof SH!=='undefined'&&SH.on?${HELD}:{b:0,n:0},peak:HD.peak||0,freed:typeof SH!=='undefined'?SH.freed||0:0,drawn:typeof SH!=='undefined'&&!!SH.pl,heap:performance.memory?performance.memory.usedJSHeapSize:0})`);
+    const late=await ev(`({held:typeof SH!=='undefined'&&SH.on?${HELD}:{b:0,n:0},peak:HD.peak||0,freed:typeof SH!=='undefined'?SH.freed||0:0,drawn:typeof SH!=='undefined'&&!!SH.pl,heap:performance.memory?performance.memory.usedJSHeapSize:0,
+      tc:typeof SH!=='undefined'&&SH.tc?[...SH.tc.values()].reduce((a,E)=>({n:a.n+1+(E.gc?1:0),b:a.b+E.c.width*E.c.height*4+(E.gc?E.gc.width*E.gc.height*4:0)}),{n:0,b:0}):{n:0,b:0}})`);
     const r=pss(srv.process().pid);
-    console.log(`${name.padEnd(17)} sh=${sh}: `+(sh?`her look (${put}) drawn ${st.drawn&&late.drawn}; download ${n} reset sheets, ${(bytes/1024).toFixed(1)} KB; decoded at most ${MB(late.peak)}; held once composed ${MB(st.composed.b)} (${st.composed.n} sheets), after ${SETTLE} s ${MB(late.held.b)} (${late.held.n} sheets, ${late.freed} let go); `:'')+
+    console.log(`${name.padEnd(17)} sh=${sh}: `+(sh?`her look (${put}) drawn ${st.drawn&&late.drawn}; download ${n} reset sheets, ${(bytes/1024).toFixed(1)} KB; decoded at most ${MB(late.peak)}; held once composed ${MB(st.composed.b)} (${st.composed.n} sheets), after ${SETTLE} s ${MB(late.held.b)} (${late.held.n} sheets, ${late.freed} let go); tool copies kept ${MB(late.tc.b)} (${late.tc.n}); `:'')+
       `renderer PSS ${MB(r*1024)}; JS heap ${MB(late.heap)}`+(errs.length?'; ERRORS '+JSON.stringify(errs.slice(0,2)):''));
     if(sh&&process.env.MEMSH_FILES)console.log('  files: '+files.sort().join(' '));
     await b.close();await srv.close();}})();
