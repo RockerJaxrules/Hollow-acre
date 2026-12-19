@@ -4560,3 +4560,31 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B4 hoe r2, tooling] **Soil clods are free pixels in their own fixed colours**: tools_f PAL c and d (toolfx.js
   HIT_FX.hoe's dry clod) and FREE_LETTERS, which sample.py's tool lint lets sit unoutlined as it does the outline o. The
   install's pinned colours (sheet.py TOOL_FIXED) must take c and d when the hoe locks.
+- [P1 B4 hoe r2 critic, E 5.0, W 5.0 (hidden: a tool swing 4.5); both beat today's and are within range, but frames 2-4
+  BLOCKING, so the round does not count] **A tool behind the head shows its handle and stays clear of the crown**
+  **[repeated: LESSONS r4b "keep a tool head 2+ px clear of the crown"]**: a plate sunk until it touched her crown, its
+  neck and handle hidden in the hair, read as a hair bow or clip. Show 3-4 px of handle above the hair's outline and 2+ px
+  of background between the crown and the neck, in the free rows above her head; if something must give, the handle's
+  visible length gives, never the blade's one size.
+- [P1 B4 hoe r2 critic] **A hoe hung behind the shoulders is a "7"**: a plate leaning back off the end of a handle hidden
+  in the hair read as a hatchet. A level handle with 6+ px of its lit edge past the back of the hair, the blade hanging
+  down off its end at the rest's angle.
+- [P1 B4 hoe r2 critic] **A blade in line with the handle reads as a spade**: on a 45 degree chop the plate's front corner
+  pointing down nearly along the handle's line read as a spade. The plate hooks back toward her and its edge bites the
+  soil roughly flat (f0, f6 and f7, the plate hanging off the handle's end as at rest, read as a hoe).
+- [P1 B4 hoe r2 critic] A smear cut along the frame's edge and filled solid reads as a separate crescent, a scythe blade
+  **[repeated: B4 axe r2 "scythe", r4 "head-wide"]**: build it as the locked axe E/W r4 frame 5 smear (uneven arcs, a
+  light streak along the travel, thick only over the last third, a curved outer edge, inside the frame), a blur.
+- [P1 B4 hoe r2 critic] **A handle along the cheek beside the hair's outline makes a doubled dark line**: cross the face
+  cleanly with 2+ px of skin on each side, or lift in front of the shoulder and below the chin.
+- [P1 B4 hoe r2 critic] **Tilling drags, it does not only chop**: pull the blade 4-6 px back toward her feet through the
+  follow-through and the recovery, leaving a short furrow in the soil's dark brown, inside the frame and clear of the
+  boots. Clods 3 px, a step brighter than the soil, thrown up on the hit and falling after. **[repeated: B3a r1-r3]** The
+  wind-up loads the knees (2 px, the hips down 2), not only the arms; the lean stays light.
+- [P1 B4 hoe r3, planning; my own notes] **Side on, the back of her hair leaves no room at the fists' height for a hung
+  blade**: on f3 her hair's back outline is at x 7-8 for rows 21-36 and the fists at rows 23-25, so 6 px of level handle
+  past the hair reaches x 1 with no room left for a blade hanging off its end (the blade needs about 6 columns left of
+  its socket and the W mirror the same on the right). The level handle has to run above the hair (rows 15-16, where the
+  back of the head is at x 13-15), which needs the fists raised over the crown, or the blade hangs on the near side.
+  On the chop, a 27 degree handle (the rest's view, edge flat) from fists at the waist runs off the frame: the rest's
+  geometry fits only with the fist back at the hip (the 'ready' grip, x 31-34 with the crouch), about 10 px of handle.
