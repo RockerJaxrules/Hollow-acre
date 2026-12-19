@@ -222,13 +222,17 @@ def walk_W(b, k):
 
 # ---- P1 B2: the run (P1_ROLLOUT §1.1: rows 4-7 N W S E, frames 1-8 the cycle, col 0 unused; main.js FPS_CLIP run [1,8,18]).
 # A body draws it once it types its run parts (her: grids_f.LEGS_RUN_<F>, ARM_RUN_*); until then today's run stays
-RUN_BOB = [0, 1, -1, -2, 0, 1, -1, -2]   # contact, down (the lowest), push, flight (the highest): a 3 px bob, the walk's 2
+# round 2 (critic r1: the bob jumped 2 px from the low frame to the push and from flight to contact; at most 1 px between
+# neighbouring frames): contact 0, down 1 lower (the lowest), push 0, flight 1 higher (the highest). Over a 4-frame step
+# with 1 px moves no wider range is possible; the run reads by its legs' own poses (flight, tuck, lifted trailing boot)
+RUN_BOB = [0, 1, 0, -1, 0, 1, 0, -1]
 RUN_LAG = [0, 0, 1, 1, 0, 0, 1, 1]           # (sample.HEM_LAG) the hair's tips trail the rise (frames 3-4 and 7-8), as on the walk
 # side on the lean: the torso's rows a..b forward by n px (the shoulders and bust 2, the waist 1, the hips 0; split under
 # the bust so no edge opens), the arms and the head with the shoulders
 RUN_LEAN_E = [(0, 5, 2), (5, 8, 1), (8, 12, 0)]
-RUN_HEAD_LEAN = 2
+RUN_HEAD_LEAN = 3   # round 2 (critic r1: the 2 px lean barely showed; the owner dislikes heavy tilt): 1 px more, the head only
 RUN_APRON_E = [1, 1, 1, 0, -1, -1, 0, 1]   # the apron's skirt a frame behind the near thigh, swinging 1 px each way
+RUN_APRON_UP = [0, 0, 1, 0, 0, 0, 2, 1]     # round 2: the skirt's front hem lifted with the driving thigh (grids_f.APRON_E_PANEL_UP)
 
 
 def frames_run(b):
@@ -251,10 +255,19 @@ def leaned(tr, tx, ty, lean, sign=1):
     return [rows_at(tr, a, b, tx + sign * n, ty) for a, b, n in lean]
 
 
+def run_panel(m, f, dx, dy, up):
+    """the apron's skirt on the run, its front hem lifted `up` px with the driving thigh (the body's APRON_<F>_PANEL_UP)"""
+    x0, y0, rows = getattr(m, 'APRON_%s_PANEL' % f)
+    if up:
+        rows = getattr(m, 'APRON_%s_PANEL_UP' % f)[up]
+    return [layer(rows, x0 + dx, y0 + dy)]
+
+
 def run_E(b, k):
     """run E frame k (0-7): her near leg phase k over her far leg's phase k+4 (a step darker), the torso leaning 2 px
-    at the shoulders with the head and arms, the arms bent and swinging higher (the walk's arm table, the far arm shown
-    only on its forward swing), the bob RUN_BOB, the apron's skirt lagging the near thigh, the hair's tips trailing"""
+    at the shoulders with the arms and the head 3 (RUN_HEAD_LEAN), the arms bent and swinging higher (the walk's arm
+    table, the far arm a step darker behind the torso), the bob RUN_BOB, the apron's skirt lagging the near thigh and
+    its front hem lifting with the driving thigh (RUN_APRON_UP), the hair's tips trailing"""
     m = BODIES[b]
     dy = RUN_BOB[k]
     lag, hdx, _ = run_head('E', k)
@@ -265,13 +278,13 @@ def run_E(b, k):
     fb, frows = m.LEGS_RUN_E[(k + 4) % 8]
     lean = RUN_LEAN_E[0][2]
     ax, ay, ar = m.ARM_RUN_EN[near]
-    out = []
-    if not far.startswith('back'):
-        fx, fy, fr = m.ARM_RUN_EN[far]
-        out.append(layer(fr.translate(G.FAR), fx + lean, fy + dy))
+    # round 2 (critic r1: frame 5's arm behind read as a small wing; it must be bent with a hand): the far arm shows in
+    # every pose, a step darker, behind the torso; swung back only its elbow, forearm and hand clear the back outline
+    fx, fy, fr = m.ARM_RUN_EN[far]
+    out = [layer(fr.translate(G.FAR), fx + lean, fy + dy)]
     out += [layer(frows.translate(m._FAR_LEG), 12, 48 + dy), layer(nrows, 12, 48 + dy)]
     out += leaned(tr, tx, ty + dy, RUN_LEAN_E)
-    out += extra(m, 'E', 0, dy) + extra(m, 'E_PANEL', RUN_APRON_E[k], dy)
+    out += extra(m, 'E', 0, dy) + run_panel(m, 'E', RUN_APRON_E[k], dy, RUN_APRON_UP[k])
     return out + [layer(ar, ax + lean, ay + dy), layer(hrows, hx + hdx, hy + dy)]
 
 
@@ -288,13 +301,11 @@ def run_W(b, k):
     fb, frows = m.LEGS_RUN_W[(k + 4) % 8]
     lean = RUN_LEAN_E[0][2]
     ax, ay, ar = m.ARM_RUN_WN[near]
-    out = []
-    if not far.startswith('back'):
-        fx, fy, fr = m.ARM_RUN_WN[far]
-        out.append(layer(fr.translate(G.FAR), fx - lean, fy + dy))
+    fx, fy, fr = m.ARM_RUN_WN[far]
+    out = [layer(fr.translate(G.FAR), fx - lean, fy + dy)]
     out += [layer(frows.translate(m._FAR_LEG), 12, 48 + dy), layer(nrows, 12, 48 + dy)]
     out += leaned(tr, tx, ty + dy, RUN_LEAN_E, -1)
-    out += extra(m, 'W', 0, dy) + extra(m, 'W_PANEL', -RUN_APRON_E[k], dy)
+    out += extra(m, 'W', 0, dy) + run_panel(m, 'W', -RUN_APRON_E[k], dy, RUN_APRON_UP[k])
     return out + [layer(ar, ax - lean, ay + dy), layer(hrows, hx + hdx, hy + dy)]
 
 
@@ -313,11 +324,19 @@ def run_S(b, k):
     lag, _, _ = run_head('S', k)
     hx, hy, hrows = head_rows(m, 'S', lag)
     legs = C.part(m.LEGS_RUN_S[k][1])
-    return [rows_at(legs, 0, 5, 17 - sx, 48 + dy), rows_at(legs, 5, len(legs), 17, 48 + dy),
+    # round 2: the legs typed 23 wide at x 13 (a kicked-up boot shows out past the apron's side on the flight frames),
+    # the apron's hem over a driving knee lifted (RUN_APRON_S)
+    ax, ay, ar_ = m.APRON_S
+    up = RUN_APRON_S[k]
+    apron = [layer(m.APRON_S_UP[up] if up else ar_, ax - sx, ay + dy)]
+    return [rows_at(legs, 0, 5, 13 - sx, 48 + dy), rows_at(legs, 5, len(legs), 13, 48 + dy),
             rows_at(tr, 0, 6, tx + sx, ty + dy), rows_at(tr, 6, 10, tx, ty + dy), rows_at(tr, 10, 12, tx - sx, ty + dy)] + \
-        extra(m, 'S', -sx, dy) + \
+        apron + \
         [layer(m.ARM_RUN_SL[RUN_ARM_S[al]], xl + sx, 37 + dy), layer(m.ARM_RUN_SR[RUN_ARM_S[ar]], xr + sx, 37 + dy),
          layer(hrows, hx + sx, hy + dy)]
+
+
+RUN_APRON_S = [None, 'R', 'R', None, None, 'L', 'L', None]
 
 
 RUN_ARM_N = {'fwd1': 'toward', 'fwd2': 'toward', 'mid': 'mid', 'back1': 'away', 'back2': 'away'}

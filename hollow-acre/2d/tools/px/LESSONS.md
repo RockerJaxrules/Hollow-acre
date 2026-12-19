@@ -3936,3 +3936,10 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   grey and at night (two steps between them, a lit edge on the near shin, the far leg a step darker); facing N a kicked-up
   sole drawn as a solid tan block reads as a PEG-LEG tip (a 3x1 tan strip under a dark heel); a 2 px lean barely shows
   at 1x, but the owner dislikes heavy tilt: at most 1 px more, on the head only.
+- [P1 B2 her run r2, drafting the fixes; my own notes] With 1 px moves a 4-frame step can't bob more than 2 px (contact
+  0, down +1, push 0, flight -1): the run has to read by its legs, not its bounce. Lowering the bob a row moves every
+  typed leg's sole a row: re-cut each phase (the push, flight and reach legs a row shorter) and re-measure the soles.
+  From the front her apron's right part hangs 2 rows lower, so the right free foot can't tuck 3 px up under it: lift the
+  hem over the driving knee level with the other part (cloth riding up) and the tucked boot shows under it. A W drafted
+  from E by mirroring and relighting puts E's front-edge shade step along the swung-back sleeve's underside (a dark
+  underside line, a STRAP): redo the shade by hand on the back poses.
