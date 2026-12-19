@@ -130,7 +130,34 @@ def frame_specs(b):
         if b == 'f' and clip == 'idle' and k == '3':
             truth = os.path.join(L, 'her_r21_idle_N.png') if f == 'N' else os.path.join(L, 'her_blink_r2', 'f_%s.png' % name)
         out.append((name, [((IDLE_ROW if clip == 'idle' else WALK_ROW)[f], int(k))], truth))
-    return out
+    # lock polish: a locked frame opened for one fix takes its pixels from the parts (no truth), and the check holds its
+    # difference from the lock to the opened regions (locks())
+    return [(n, c, None if (b, n) in POLISH else t) for n, c, t in out]
+
+
+# P1 B1/B2 round 4 (the coordinator's lock polish, scored this round and reverted if it scores lower): her walk E's and
+# idle E's back flick (walk W's curled flick, mirrored and lit from the top left) and walk E's planted-boot creep (held
+# as walk W's was). The regions each may change in, x0, y0, x1, y1 (exclusive): the flick over the head's bob, the legs
+POLISH_BOX = {'flick': (6, 28, 13, 39), 'legs': (14, 48, 36, 63)}
+POLISH = {('f', 'idle_E'): ('flick',), ('f', 'idle_E_3'): ('flick',)}
+POLISH.update({('f', 'walk_E_%d' % k): ('flick', 'legs') for k in range(1, 9)})
+
+
+def locks(b):
+    """[(frame name, lock PNG, opened regions or None)]: every frame that has a lock"""
+    L = os.path.join(HERE, 'locked')
+    out = []
+    for f in 'SWNE':
+        if b == 'f':
+            out.append(('idle_' + f, os.path.join(L, 'her_r21_idle_%s.png' % f)))
+    if b == 'f':
+        for k in range(1, 9):
+            out.append(('walk_S_%d' % k, os.path.join(L, 'walk_S_r21', 'f_walk_S_%d.png' % k)))
+            out.append(('walk_E_%d' % k, os.path.join(L, 'walk_E_r19', 'f_walk_E_%d.png' % k)))
+        for f in 'SWNE':
+            out.append(('idle_%s_3' % f, os.path.join(L, 'her_r21_idle_N.png') if f == 'N' else
+                        os.path.join(L, 'her_blink_r2', 'f_idle_%s_3.png' % f)))
+    return [(n, p, POLISH.get((b, n))) for n, p in out]
 
 
 def compose_owned(layers):
@@ -511,12 +538,23 @@ def check(b):
     # a locked frame (her 24 locked cells, her blink) must also come out of the parts as it was locked: the sample's own
     # composition against the lock's PNG (the split below takes the lock's pixels, so it alone would not see a change)
     comp = SM.build(b)
-    for name, cells, truth in frame_specs(b):
-        if truth is not None:
-            d = int((letters_of(truth, b) != comp[name]).sum())
-            if d:
+    for name, truth, opened in locks(b):
+        dm = letters_of(truth, b) != comp[name]
+        if opened:
+            inside = np.zeros_like(dm)
+            for o in opened:
+                x0, y0, x1, y1 = POLISH_BOX[o]
+                inside[y0:y1, x0:x1] = True
+            out_ = int((dm & ~inside).sum())
+            if out_:
                 bad += 1
-            print('%s %-9s composed against its lock %s: %d px different' % (b, name, os.path.relpath(truth, HERE), d))
+            print('%s %-9s composed against its lock %s: %d px different outside the opened %s, %d inside (lock polish)' %
+                  (b, name, os.path.relpath(truth, HERE), out_, '+'.join(opened), int((dm & inside).sum())))
+            continue
+        d = int(dm.sum())
+        if d:
+            bad += 1
+        print('%s %-9s composed against its lock %s: %d px different' % (b, name, os.path.relpath(truth, HERE), d))
     for name, (ch, cells) in letters.items():
         for cell in cells:
             out = np.full((FH, FW), '.', dtype='<U1')

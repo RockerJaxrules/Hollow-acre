@@ -319,6 +319,10 @@ def head_rows(m, facing, lag, kind='LAG'):
     if hem and lag:
         if isinstance(hem, tuple):
             h = C.part(hem[1])
+            # round 4: a tuft that swings out past the head part's last column (the variant typed wider): the head's
+            # rows padded with empty columns on the right (x0 unchanged, so no pixel moves)
+            if len(h[0]) > len(rows[0]):
+                rows = [r + '.' * (len(h[0]) - len(r)) for r in rows]
             assert len(h[0]) == len(rows[0]), facing
             rows = rows[:hem[0]] + h
         else:
