@@ -3,7 +3,9 @@
    - three sample lines speak of you in the matching words for each gender: Caitlyn's greeting (granddaughter/grandson/grandkid),
      Hollis at night (ma'am/sir/friend) and the train conductor's roll call (Ms/Mr/Mx), plus a he/she/they line with its verb;
    - an old save (a look with no gender) asks once on Continue, with what the look suggests picked, and never again;
-   - the body choice: without ?hd=1 both bodies wear today's body; with ?hd=1 each body uses its own 2x layer (pl_base_f / pl_base_m);
+   - the body choice: without ?hd=1 both bodies wear today's body; with ?hd=1 each body is drawn from its own 2x layers in the player sheet v2
+     (pl2_base_f / pl2_base_m: what the game draws since ae7a5afb; since e66110b2 the old 2x hybrid sheet, HD.spr.farmer, isn't even built),
+     and the brows sit on that 2x face;
    - multiplayer: a friend's pronouns show in the players list and on their name tag.
    Usage: node test_gender.js <url of the build> [outdir for screenshots]       PASS/FAIL per check; exit code 1 on any FAIL. */
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
@@ -79,18 +81,25 @@ const shot=async(pg,name,clip)=>{if(OUT)await pg.screenshot({path:path.join(OUT,
   await A.pg.click('#cont');await W(3000);r=await A.ev(`({ask:!!document.getElementById('gdAsk'),g:S.look.gender})`);
   ok('old save: never asked again',!r.ask&&r.g==='t',r);
   ok('no page errors (old save)',A.errs.length===0,A.errs.slice(0,3));await A.ctx.close();
-  // ---- with ?hd=1: each body is drawn from its own 2x body (pl_base_f for Female, pl_base for Male), and face items sit on the 2x face
+  // ---- with ?hd=1: each body is drawn from its own 2x layers, and face items sit on the 2x face. The game draws the player sheet v2 (pl2.js):
+  // since ae7a5afb never the old 2x hybrid sheet, and since e66110b2 (follow-up 2) that sheet (HD.spr.farmer, hd:farmer) isn't built while v2's
+  // data is in, so these checks read the v2 move group the world draws, composed for the look and body as they are
   const H=await page(b,url+(url.includes('?')?'&':'?')+'hd=1');await H.pg.click('#begin');await W(700);await H.pg.click('#cGo');await W(900);await H.ev('try{__game.skip()}catch(e){};1');
-  await H.pg.waitForFunction(()=>__game.ev('!!(HD.spr.farmer&&HD.spr.pl_base&&HD.spr.pl_base_f)'),null,{timeout:30000}).catch(()=>{});
-  r=await H.ev(`(async()=>{const grab=()=>{const c=HD.img['hd:farmer'],y=HD.spr.farmer.rowmap[10]*128;return c.getContext('2d').getImageData(0,y,96,128).data;};   // idle, facing you, frame 0
-    const eyeTop=d=>{const E=new Set(lookRamp(LOOK_BASE.eye).map(wdKey));for(let y=0;y<128;y++)for(let x=0;x<96;x++){const i=(y*96+x)*4;if(d[i+3]&&E.has(d[i]<<16|d[i+1]<<8|d[i+2]))return y;}return -1;};
-    const hair=S.look.w.it.hair,bald=WD.reg.find(e=>e.pos==='hair'&&!e.layer);S.look.w.it.hair=bald?bald.id:'bald';   // (today's 1x hair, doubled, covers the adult face until the hair is redrawn at 2x)
-    const out={};for(const b of ['m','f']){S.look.body=b;delete S.look.w.it.brows;applyLook();await wdHDReady();const plain=grab();S.look.w.it.brows='raised';applyLook();await wdHDReady();const br=grab();delete S.look.w.it.brows;applyLook();await wdHDReady();
-      let y0=999,y1=-1;for(let i=0;i<plain.length;i+=4)if(plain[i]!==br[i]||plain[i+1]!==br[i+1]||plain[i+2]!==br[i+2]){const y=(i>>2)/96|0;y0=Math.min(y0,y);y1=Math.max(y1,y);}
-      out[b]={eyeTop:eyeTop(plain),browRows:[y0,y1],sig:Array.from(plain).filter((v,i)=>i%97===0).join('').length};out[b].px=plain;}
+  await H.pg.waitForFunction(()=>__game.ev('!!(pl2D()&&PL2.built.get("farmer|move"))'),null,{timeout:30000}).catch(()=>{});
+  r=await H.ev(`(async()=>{const d=pl2D(),F=d.frame,C=d.clips.idle,y=(C.row+d.facings.indexOf('S'))*F.fh;PL2.noPre=true;   // (the tool groups made ahead would only compete with these composes)
+    const fresh=async()=>{const w=S.look.w,t0=performance.now();while(performance.now()-t0<20000){const c=pl2Get('farmer',w,'move',true),B=PL2.built.get('farmer|move');
+      if(c&&B&&B.c===c&&B.sig===wdSig(w)+pl2Body(w))return c;await new Promise(r=>setTimeout(r,50));}return null;};
+    const grab=async()=>{const c=await fresh();return c?c.getContext('2d').getImageData(0,y,F.fw,F.fh).data:new Uint8ClampedArray(F.fw*F.fh*4);};   // idle, facing you, frame 0
+    const eyeTop=d=>{const E=new Set(lookRamp(LOOK_BASE.eye).map(wdKey));for(let y=0;y<F.fh;y++)for(let x=0;x<F.fw;x++){const i=(y*F.fw+x)*4;if(d[i+3]&&E.has(d[i]<<16|d[i+1]<<8|d[i+2]))return y;}return -1;};
+    const hair=S.look.w.it.hair,kb=S.look.body,bald=WD.reg.find(e=>e.pos==='hair'&&!e.layer);S.look.w.it.hair=bald?bald.id:'bald';   // (no fringe over the brows)
+    const out={base:{},own:{}};for(const b of ['m','f']){S.look.body=b;delete S.look.w.it.brows;applyLook();const plain=await grab();S.look.w.it.brows='raised';applyLook();const br=await grab();delete S.look.w.it.brows;applyLook();
+      const G=pl2Group(S.look.w,'move'),B=G.hl.find(x=>x.base);out.base[b]=B&&B.n;out.own[b]=G.all&&G.hl.length>=4&&G.hl.every(x=>x.n.endsWith('_'+b)&&x.e.body===b);
+      let y0=999,y1=-1;for(let i=0;i<plain.length;i+=4)if(plain[i]!==br[i]||plain[i+1]!==br[i+1]||plain[i+2]!==br[i+2]){const y=(i>>2)/F.fw|0;y0=Math.min(y0,y);y1=Math.max(y1,y);}
+      out[b]={eyeTop:eyeTop(plain),browRows:[y0,y1],drawn:plain.filter((v,i)=>i%4===3&&v).length};out[b].px=plain;}
     let diff=0;for(let i=0;i<out.m.px.length;i++)if(out.m.px[i]!==out.f.px[i])diff++;delete out.m.px;delete out.f.px;out.bodyDiff=diff;
-    out.layers={f:(S.look.body='f',wdLayers(S.look.w,'')[0].name),hdF:!!HD.spr.pl_base_f};S.look.w.it.hair=hair;applyLook();out.bald=bald&&bald.id;return out;})()`);
-  ok('?hd=1: Female and Male bodies are different 2x art',r.bodyDiff>500&&r.layers.hdF,{diff:r.bodyDiff});
+    out.hybrid=!!(HD.spr.farmer||HD.img['hd:farmer']);S.look.w.it.hair=hair;S.look.body=kb;applyLook();out.bald=bald&&bald.id;return out;})()`);
+  ok('?hd=1: Female and Male bodies are different 2x art, each composed from its own v2 layers (pl2_base_f, pl2_base_m)',
+    r.bodyDiff>500&&r.base.f==='pl2_base_f'&&r.base.m==='pl2_base_m'&&r.own.f&&r.own.m&&r.m.drawn>500&&r.f.drawn>500&&!r.hybrid,{diff:r.bodyDiff,base:r.base,own:r.own,drawn:[r.m.drawn,r.f.drawn],hybrid:r.hybrid});
   ok('?hd=1: brows sit just above the 2x eyes on both bodies (not where the 1x face doubled would put them)',['m','f'].every(b=>r[b].eyeTop>0&&r[b].browRows[1]>=0&&r[b].browRows[1]<=r[b].eyeTop+1&&r[b].browRows[0]>=r[b].eyeTop-12),{m:r.m,f:r.f});
   ok('no page errors (?hd=1)',H.errs.length===0,H.errs.slice(0,3));await H.ctx.close();
   await b.close();console.log(fails?`${fails} FAILED`:'ALL PASS');process.exit(fails?1:0);})();
