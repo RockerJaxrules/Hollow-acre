@@ -16,7 +16,9 @@ out (sheet.py; default spr/sh/pl for both bodies, --dir to read another folder p
   <clip>_<b>_strips_1x.png / _4x.png    the clip's frames in rows S W N E, today's same rows under each (the shipped player)
   <clip>_<b>_<F>.gif                   each facing's loop
   <clip>_<b>_<F>_groundtrack_4x.png    each facing carried over a ruled ground (E right, W left, S down, N up) at --speed px a
-                                       frame, so a planted foot that slides shows against the rules
+                                       frame, so a planted foot that slides shows against the rules. The default
+                                       speed is 3 for walk and run and 0 for clips done in place (slash, thrust, hurt, sit, idle),
+                                       so a still foot stays on one ground column
   <clip>_<b>_grey_4x.png / _night_4x.png
 A frame the sheets don't draw yet is left blank in the strips (and out of the loop). The layers are laid in the game's order
 (wardrobe378.js WD_Z); every layer sheet in the folder for that body is worn (--look picks which by their ids).
@@ -300,7 +302,7 @@ def clip_judge(clip, out, dirs, speed=3, looks=None):
 if __name__ == '__main__':
     if sys.argv[1] == 'clip':
         args = sys.argv[2:]
-        dirs, looks, speed = {}, {}, 3
+        dirs, looks, speed = {}, {}, None
         pos = []
         i = 0
         while i < len(args):
@@ -318,6 +320,8 @@ if __name__ == '__main__':
             else:
                 pos.append(args[i])
                 i += 1
+        if speed is None:       # only the moving clips travel; a clip done in place (slash, thrust, hurt, sit...) stays put
+            speed = 3 if pos[0].partition('_')[0] in ('walk', 'run') else 0
         clip_judge(pos[0], pos[1], dirs, speed, looks)
     else:
         main(sys.argv[1])
