@@ -1274,7 +1274,8 @@ PICK['N'] = [
 
 
 HOE = {}
-# ---- the HOE, her thrust rows 12-15 (P1 B4, hoe round 1). Measured first (LESSONS "P1 B4 hoe, measured first"): Sun
+# ---- the HOE, her thrust rows 12-15 (P1 B4, hoe round 1; S and N parked at it; E and W redrawn in round 2, below).
+# Measured first (LESSONS "P1 B4 hoe, measured first"): Sun
 # Haven's hoeing (npc_animations/Vivi_Hoe.gif, an in-game capture at about 2.5x; STUDY AND MEASURE ONLY) shows the blade as
 # a flat plate seen on its face, hanging off the end of the handle at about a right angle, about a quarter of her height,
 # never rotated as a stamp; the swing is rest (the plate standing on the ground ahead), lift (the plate at face height in
@@ -1367,32 +1368,41 @@ oemmmbohMo
 oemmboohMo
 oebbo.ohMo
 .ooo..ohMo"""
-# the hang behind her shoulders (3): the master turned twice a quarter and relit: the handle level from the fists (its lit
-# edge h on top), the socket at its back end, the plate standing up off it over the handle's end, the edge e along the top
-_HB180 = """
-.oooooo.......
-oeeeeeeo......
-olmmmmbo......
-olmmmmbo......
-olmmmmbo......
-olmmmbbo......
-olmbbbo.......
-.olsbooooooooo
-.obsshhhhhhhhh
-..ossMMMMMMMMM
-...ooooooooooo"""
-_HB180_W = """
-.......oooooo.
-......oeeeeeeo
-......olmmmmbo
-......olmmmmbo
-......olmmmmbo
-......olmmmbbo
-.......olmbbbo
-ooooooooolsbo.
-hhhhhhhhhsslo.
-MMMMMMMMMsso..
-ooooooooooo..."""
+# ---- hoe round 2, E and W (the coordinator's rulings on the blind round 1: E 5.5, W 5.5 against a hidden swing at 5.5,
+# BLOCKING: the tool had no one readable shape through the arc. 1 a square plate on a straight pole read as a FLAG, 2 and
+# 4 a neck curving into a "?" as a CROOK, 3 the plate standing up behind her as a hatchet or a flag, and the plate's angle
+# to the handle jumped from 90 degrees (1-4) to about 115 (0, 5-7); 5-6 read as a short shovel or a dustpan with about
+# 6 px of handle in front of the fists; 5's smear top a 1 px hairline, a "J" or a cane; the clods dark specks):
+#   - ONE ANGLE: every view is the rest's trapezoid (narrow at the neck, the 7 px bright edge e on the far side) at the
+#     chop's angle to the handle, about 117 degrees (the plate's axis turned 117 degrees from the handle's run toward the
+#     fists), on a straight 2 px neck; only the handle's own angle carries the swing. The views between the quarter turns
+#     were typed over a planning underlay (the plate's outline as a polygon turned to the angle and printed as pixel
+#     coverage, planning only, nothing kept) and every pixel then typed and relit from the top left by hand:
+#       _HB27  the rest (0, 7): the handle down 27 degrees, the plate hanging upright under it (round 1's, unchanged)
+#       _HBQ   the lift (1): _HB27 a quarter turn (STANDARD §7), relit: the handle up and forward out of the fists at 63
+#              degrees, the plate at face height in front of her forehead (Sun Haven's lift)
+#       _HBU   the wind-up and the start of the strike (2, 4): the handle up out of the fists at about 72 degrees (a column
+#              every 3 rows), the plate up and forward off its top at 45 degrees, the edge a 45 degree staircase on its
+#              far side
+#       _HBK   the hang behind her shoulders (3): the handle level, the plate leaning back off its back end (2 rows a
+#              column), the edge across its top
+#       _HBC   the chop (5-6): the handle down 45 degrees out of the fists, the plate turned 18 degrees with it, so it bites
+#              in at an angle: the edge's front corner 1 px under the ground line, its back end above it
+#   - 2 and 4 the plate sunk to sit partly behind the crown (Sun Haven hides it behind the head overhead): at the chop's
+#     angle the plate rises up and forward off the handle's top, so round 1's sockets sunk 3 rows still left it clear above
+#     the crown; with its top 8 (2) and 9 (4) rows lower than round 1's, about a third of it is behind the hair (sunk to
+#     half, it hid its neck and handle and left only a small bump on her head); 3 the hang half behind the back of her head
+#   - 5-6 the fists moved back along the handle to the front of the waist (grids_f B3A_ARMS_<F>['hoechop'], THRUST_HOE_E/W
+#     5-6), so 8 columns of handle at 45 degrees (about 11 px) show between them and the plate (round 1: about 6 px)
+#   - the smear (5): one tapered band, 2 px from its tail (no hairline), 3-5 through the middle with the light l along its
+#     outside there only, widening to the plate's 8 px over its last third, continuous, no outline, in m so the plate (l, e)
+#     stays the brightest; its end cut along the handle's top a row clear
+#   - the clods (5-6): 2x2 soil chunks in the soil's lit (c) and dark (d) tones (the game's own dry clods, toolfx.js
+#     HIT_FX.hoe), thrown up beside the bite on 5 and falling on 6; free pixels like the outline (no outline of their own).
+#     No slit: the edge's corner under the ground line and the clods show the bite
+PAL['c'] = '#b89670'      # round 2: a soil clod's lit tone (toolfx.js HIT_FX.hoe's dry clod), never recoloured
+PAL['d'] = '#7a5a3c'      # its dark tone
+FREE_LETTERS = 'cd'       # free pixels a tool part may leave unoutlined, as the outline o itself (the clods)
 
 
 def _band_w(n):
@@ -1400,65 +1410,194 @@ def _band_w(n):
     return '\n' + '\n'.join(r[::-1] for r in C.part(_band(n)))
 
 
-# E 5's smear: from where the plate was on 4 (over the crown) over the front and down toward the plate: the axe's and the
-# pick's 1-2 px staircase for its first third (continuous, in m), 2-3 px through the middle third with the light l along its
-# outside, widening to the plate's width (7-8 px, x 40-47) over its last third in m only, its end square over the handle
-# and the gooseneck with a row clear (their outline kept), so the plate (l, e) stays the brightest; typed row by row
+def _band45(n):
+    """the handle running down and right at 45 degrees (a column a row), n steps: per column, top to bottom, the outline,
+    the lit edge h, M, the outline (the 'ohMo' column laid as a staircase; draws nothing new)"""
+    g = [['.'] * n for _ in range(n + 3)]
+    for j in range(n):
+        for d, ch in enumerate('ohMo'):
+            g[j + d][j] = ch
+    return '\n' + '\n'.join(''.join(r) for r in g)
+
+
+def _band45_w(n):
+    """_band45's mirror (down and LEFT), each column still outline, h, M, outline top to bottom (lit on top)"""
+    return '\n' + '\n'.join(r[::-1] for r in C.part(_band45(n)))
+
+
+def _level(n):
+    """the handle level (the hang): n columns of the 'ohMo' column, lit on top"""
+    return '\n' + '\n'.join(ch * n for ch in 'ohMo')
+
+
+# the lift, the wind-up and the start of the strike (1, 2, 4): the socket at the bottom left with the handle under it, a
+# straight 2 px neck up and right, the plate flaring off it at 45 degrees (narrow at the neck), in m with one lit pixel
+# (l) at its near top (a lit rim down the upper left too made it a symmetric diamond, an arrowhead), the edge e a 45
+# degree staircase across the far end the only bright side, b along the underside toward the handle
+_HBU = """
+.......o.....
+......oeo....
+.....olmeo...
+....ommmmeo..
+...ommmmmmeo.
+...ommmmmmmeo
+...ommmmmmbbo
+....ommmmbbo.
+...olsobbbo..
+..olsooooo...
+.osso........
+.ohMo........
+.ohMo........"""
+# its mirror (the plate up and LEFT off the handle's top), relit: the neck's lit pixel on its upper left, the handle's lit
+# edge h on its left
+_HBU_W = """
+.....o.......
+....oeo......
+...oemlo.....
+..oemmmmo....
+.oemmmmmmo...
+oemmmmmmmo...
+obbmmmmmmo...
+.obbmmmmo....
+..obbbolso...
+...ooooolso..
+........osso.
+........ohMo.
+........ohMo."""
+# the hang behind her shoulders (3): the socket at the bottom on the level handle's back end (the handle runs right from
+# it, _level), the neck up and left 2 rows a column, the plate leaning back off it, the edge e across its top (2 columns
+# a row), lit l under the edge and down its left, b down its right and along the underside
+_HBK = """
+......oo...
+....ooeeo..
+..ooeelbo..
+.oeelmmmbo.
+oelmmmmmbo.
+.olmmmmmbbo
+..olmmbbbo.
+..omblsoo..
+...oolso...
+.....olso..
+......oss..
+......oss..
+......ooo.."""
+# its mirror (the handle runs left from the socket), relit from the top left: l down the plate's left, b down its right
+_HBK_W = """
+...oo......
+..oeeoo....
+..olmeeoo..
+.olmmmmeeo.
+.olmmmmmmeo
+olmmmmmmbo.
+.olmmmbbo..
+..oolsbbo..
+...olsoo...
+..olso.....
+..sso......
+..sso......
+..ooo......"""
+# the lift (1): the rest's plate a quarter turn (STANDARD §7), relit: the handle up and forward out of the fists at 63
+# degrees (a column every 2 rows, the frame's own steps under the socket), the socket at the bottom left, a 2 px neck,
+# the plate forward off it at face height and hanging down toward the handle, its top lit (l), b along its underside, the
+# edge e down its far end (Sun Haven's lift: the plate at face height in front, tilted with the handle)
+_HBQ = """
+....ooooo.
+..oolllleo
+.ollmmmmeo
+osssmmmmeo
+ossbmmmmeo
+...obmmmeo
+...oobmmeo
+....oobbeo
+......ooo."""
+_HBQ_W = """
+.ooooo....
+oelllloo..
+oemmmmllo.
+oemmmmssso
+oemmmmbsso
+oemmmbo...
+oemmboo...
+oebboo....
+.ooo......"""
+# the chop (5-6): the socket at the top right, where the 45 degree handle (_band45) runs in from the upper left (its last
+# column's foot replaced by the neck's lit pixel), a straight 2 px neck down, the plate hanging under it turned 18 degrees
+# with the handle (narrow at the neck, a px of notch between its top and the handle), so it bites in at an angle: its top
+# and left lit (l), b down its right, the edge e stepping down from its back end (left, above the ground) to the front
+# corner (the bite, a px under the ground line)
+_HBC = """
+.......oo.
+.......sso
+.......sbo
+..oooolso.
+.olllolso.
+.olmmmmbo.
+olmmmmmbbo
+olmmmmmbo.
+oemmmmmbo.
+.oeeemmbo.
+..oooeeeo.
+.....ooo.."""
+_HBC_W = """
+.oo.......
+oss.......
+osb.......
+.olsoooo..
+.olsolllo.
+.olmmmmbo.
+olmmmmmmbo
+.olmmmmmbo
+.olmmmmmeo
+.olmmeeeo.
+.oeeeooo..
+..ooo....."""
+# E 5's smear: from where the plate was on 4 (half behind the front of the crown) over the front and down to the plate,
+# row extents chosen by hand along an arc: a 2 px tail stepping out a column a row, then a column every 2 rows, 3-5 px
+# through the middle third with the light l along its outside there only, widening to the plate's 8 px (x 40-47) over its
+# last third; its end cut along the handle's top a row clear of its outline
 _HE_SMEAR5 = """
-mmm.................
-...mm...............
-.....mm.............
-.......mm...........
-.........m..........
-..........m.........
-...........m........
-............m.......
-............m.......
-.............m......
-.............m......
-..............m.....
-..............mm....
-..............mm....
-...............mm...
-...............ml...
-...............mm...
-................ml..
-................ml..
-................mm..
-................ml..
-.................ml.
-.................ml.
-.................ml.
-................mml.
-................mml.
-................mml.
-................mml.
-...............mmml.
-...............mmml.
-...............mmmm.
-..............mmmmm.
-..............mmmmm.
-.............mmmmmm.
-.............mmmmmm.
-............mmmmmmm.
-............mmmmmmm.
-............mmmmmmmm
-............mmmmmmmm
-............mmmmmmmm
-............mmmmmmmm
-............mmmmmmmm
-............mmmmmmmm
-............mmmmmmmm
-............mmmmmmmm
-..............mmmmmm
-.................mmm
-..................mm
-...................m"""
+mm.............
+.mm............
+..mm...........
+...mm..........
+....mm.........
+.....mm........
+......mm.......
+......mm.......
+.......mm......
+.......mm......
+........mm.....
+........mm.....
+........mml....
+.........mml...
+.........mml...
+.........mmml..
+.........mmml..
+..........mmml.
+..........mmml.
+..........mmmml
+..........mmmml
+.........mmmmml
+.........mmmmml
+........mmmmmmm
+........mmmmmmm
+.......mmmmmmmm
+.......mmmmmmmm
+.......mmmmmmmm
+.......mmmmmmmm
+.......mmmmmmmm
+.......mmmmmmmm
+.......mmmmmmmm
+.......mmmmmmmm
+.......mmmmmmmm
+........mmmmmmm
+.........mmmmmm
+..........mmmmm
+...........mmmm
+..............m"""
 _HW_SMEAR5 = '\n' + '\n'.join(r[::-1] for r in C.part(_HE_SMEAR5))
 
-
-# the bite (5-6): a dark 2 px slit in the ground line beside the plate, a px clear of its outline; soil clods of 2 px
-# (the outline letter o, so they never recolour and need no outline of their own) thrown up from the bite on 5, falling on 6
+# the bite (round 1, kept for S and N): a dark 2 px slit in the ground line; 2 px clods in the outline letter
 _SLIT = """
 oo"""
 _CLOD_H = """
@@ -1466,6 +1605,10 @@ oo"""
 _CLOD_V = """
 o
 o"""
+# round 2, E and W: a soil clod, a 2x2 chunk lit on its top left (c), the rest its dark tone (d)
+_CLOD = """
+cd
+dd"""
 # the handle's end under the fist at rest, closed by a column of outline
 _CAP2 = """
 o
@@ -1474,64 +1617,73 @@ o"""
 
 def _hoe_mirror(w, parts):
     """E's placements in a box w wide, placed for W: each part at the mirrored column, a plate view swapped for its own W
-    drawing typed above, a handle staircase for its mirror; the handle's vertical rows keep their lit edge on the left"""
+    drawing typed above, a handle staircase for its mirror; the handle's vertical rows and the level handle keep their
+    lit edge, and a clod its lit corner, as typed"""
     out = []
     for text, x, y in parts:
+        n = len(C.part(text)[0])
         if text in _HB_W:
             t2 = _HB_W[text]
-        elif text.count('\n') and text == _band((len(C.part(text)) - 3)):
+        elif text == _band(len(C.part(text)) - 3):
             t2 = _band_w(len(C.part(text)) - 3)
+        elif text == _band45(n):
+            t2 = _band45_w(n)
         else:
             t2 = text
-        pw = len(C.part(text)[0])
-        out.append((t2, w - x - pw, y))
+        out.append((t2, w - x - n, y))
     return out
 
 
-_HB_W = {_HB27: _HB27_W, _HB90: _HB90_W, _HB180: _HB180_W}
+_HB_W = {_HB27: _HB27_W, _HBQ: _HBQ_W, _HBU: _HBU_W, _HBK: _HBK_W, _HBC: _HBC_W}
 
 # ---- E (side on, facing right; the swing clockwise on screen). Placements: (origin, w, h, the main part's parts, the parts
 #    laid over the body, z of the main part, tip)
 #    0 rest: the handle from the fist at the hip down and forward at 27 degrees, the plate standing on the ground ahead of
-#      her front toe, 4 px clear of it, its edge on the ground, the handle's end capped under the fist
-#    1 lift: the handle steep past her head on the near side (in front), the plate forward off its top over the crown
-#    2 wind-up: the plate up and back over her head (back part), the handle steep into her fists behind the head
-#    3 the top of the wind-up: the hoe hanging behind her shoulders on a level handle, the plate standing up, its edge up
-#      (back part; the torso a px further back, THRUST_HOE_E 3)
-#    4 the start of the strike: the fists lead (in front of the bust), the plate trails over the crown, forward, on a steep
-#      handle (back part), four rows of the handle in front over the collar just above the fists
-#    5 the chop: the handle down 27 degrees out of the low fists, the plate hanging upright, its edge 1 px under the ground
-#      line; a dark 2 px slit in the ground line beside it, 2 px soil clods thrown up; the smear from over the crown
+#      her front toe, 4 px clear of it, its edge on the ground, the handle's end capped under the fist (round 1's)
+#    1 lift: the handle in front of her face up from the fists at the shoulder (a column every 3 rows), the plate up and
+#      forward off its top above the crown (front part)
+#    2 wind-up: the fists behind the head, the plate up off the handle's top, a third of it behind the back of the crown
+#      (back part), the neck at the hair's back edge, the handle on behind the hair into the fists
+#    3 the top of the wind-up: the hoe hanging behind her shoulders on a level handle into the fists, the plate leaning back
+#      off its back end, half behind the back of her head (back part; the torso a px further back, THRUST_HOE_E 3)
+#    4 the start of the strike: the fists lead (in front of the bust), the plate trails a third behind the front of the
+#      crown on a handle running up behind her head (back part), its rows over the collar in front above the fists
+#    5 the chop: the fists at the front of the waist (THRUST_HOE_E 5), the handle down 45 degrees, the plate turned with it
+#      biting in at an angle, the edge's front corner a px under the ground line; two clods thrown up beside the bite; the
+#      smear from over the crown
 #    6 the follow-through: the bite held (the body a px higher), the clods falling, no streak
-#    7 recovery: the rest a px lower with the fist
+#    7 recovery: the rest a px lower with the fist (round 1's)
 _HE = {
     0: ((32, 48), 15, 14, [(_band(5), 1, 0), (_HB27, 5, 4), (_CAP2, 0, 1)], [], 'front', (42, 60)),
-    1: ((14, 7), 13, 27, [(_HB90, 0, 0)] + _steps(1, 9, 18, 1, 2), [], 'front', (22, 11)),
-    2: ((8, 2), 12, 22, [(_HB90, 0, 0)] + _steps(1, 9, 13, 1, 2), [], 'back', (16, 6)),
-    3: ((0, 17), 14, 11, [(_HB180, 0, 0)], [], 'back', (3, 18)),
-    4: ((17, 2), 19, 38, [(_HB90, 0, 0)] + _steps(1, 9, 29, 1, 2),
-        [(_H, 13, 33), (_H, 13, 34), (_H, 14, 35), (_H, 14, 36)], 'back', (25, 6)),
-    5: ((34, 50), 14, 14, [(_band(3), 4, 2), (_HB27, 4, 4), (_SLIT, 2, 11), (_CLOD_H, 1, 7), (_CLOD_V, 4, 7)], [],
-        'front', (43, 62)),
-    6: ((34, 50), 14, 14, [(_band(3), 4, 2), (_HB27, 4, 4), (_SLIT, 2, 11), (_CLOD_H, 0, 9), (_CLOD_H, 3, 9)], [],
-        'front', (43, 62)),
+    1: ((30, 13), 10, 21, [(_HBQ, 0, 0)] + _steps(0, 5, 16, -1, 2), [], 'front', (38, 17)),
+    2: ((9, 10), 13, 15, [(_HBU, 0, 0), (_H, 2, 13), (_H, 2, 14)], [], 'back', (18, 13)),
+    3: ((3, 13), 13, 13, [(_HBK, 0, 0), (_level(4), 9, 9)], [], 'back', (7, 15)),
+    4: ((23, 11), 13, 29, [(_HBU, 0, 0)] + _steps(2, 13, 16, 1, 3),
+        [(_H, 5, 23), (_H, 5, 24), (_H, 6, 25), (_H, 6, 26), (_H, 6, 27), (_H, 7, 28)], 'back', (32, 14)),
+    5: ((37, 45), 11, 19, [(_band45(8), 0, 0), (_HBC, 1, 7), (_CLOD, -2, 8), (_CLOD, -1, 12)], [], 'front', (45, 62)),
+    6: ((37, 45), 11, 19, [(_band45(8), 0, 0), (_HBC, 1, 7), (_CLOD, -2, 12), (_CLOD, -1, 15)], [], 'front', (45, 62)),
     7: ((32, 49), 15, 14, [(_band(5), 1, 0), (_HB27, 5, 4), (_CAP2, 0, 1)], [], 'front', (42, 61)),
 }
-_HE_SMEAR = {5: (28, 7, _HE_SMEAR5, 'top')}
-_HW_SMEAR = {5: (2, 7, _HW_SMEAR5, 'top')}
-# W 3 typed for W (no mirror): E's hang mirrored leaves the frame (x' = 49 - x), so the plate stands at the frame's right
-# edge and the handle runs level from its socket into her W fist behind the hair
-_HW_OWN = {3: dict(origin=(34, 17), back=_HB180_W, front=None, tip=(44, 18), smear=None)}
+_HE_SMEAR = {5: (33, 13, _HE_SMEAR5, 'top')}
+_HW_SMEAR = {5: (2, 13, _HW_SMEAR5, 'top')}
+# W is E's mirror in every frame: round 1 typed W 3 for W because E's hang touched the frame's left edge; round 2's hang sits
+# 3 px nearer her (its plate half behind the back of her head), so its mirror stays in the frame
 
 
 def _hoe_side(spec, smears, mirror=False, own=None):
-    """one facing's 8 entries from its placements (as _side does for the pick, with the hoe's own views)"""
+    """one facing's 8 entries from its placements (as _side does for the pick, with the hoe's own views); a part placed
+    left of the box (a clod beside the bite) widens the box to the left"""
     out = []
     for k in range(8):
         if own and k in own:
             out.append(own[k])
             continue
         (x0, y0), w, h, main, over, z, tip = spec[k]
+        dx = -min([0] + [x for _, x, _ in main + over])
+        if dx:
+            x0, w = x0 - dx, w + dx
+            main = [(t, x + dx, y) for t, x, y in main]
+            over = [(t, x + dx, y) for t, x, y in over]
         if mirror:
             x0, main, over, tip = 50 - x0 - w, _hoe_mirror(w, main), _hoe_mirror(w, over), (49 - tip[0], tip[1])
         g = _put(w, h, main)
@@ -1542,7 +1694,7 @@ def _hoe_side(spec, smears, mirror=False, own=None):
 
 
 HOE['E'] = _hoe_side(_HE, _HE_SMEAR)
-HOE['W'] = _hoe_side(_HE, _HW_SMEAR, mirror=True, own=_HW_OWN)
+HOE['W'] = _hoe_side(_HE, _HW_SMEAR, mirror=True)
 
 # ---- hoe round 1, facing S and N (working versions; the axe and pick lessons for front and back swings: the hoe slanted
 #   over her left shoulder with its plate at full size and 3 px or more clear of the crown, 5 px or more of lit handle

@@ -4540,3 +4540,23 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
     vertical; the smear over the torso, plate-wide over its last third; on 2-4 the plate centred over the fists;
   - N 5-6: the fist and 3-4 px of lit handle into the plate's top at hip height, just outside her left outline; 2 px clods
     by the plate, not by the ears.
+- [P1 B4 hoe r2, drafting; my own notes] **At one angle to the handle, a raised plate is a diamond unless only its edge is
+  bright**: at the chop's 117 degrees the plate on a raised handle rises up and forward off its top as a square turned 45
+  degrees; lit down its upper left as well as its edge it read as an arrowhead. Light the edge (one bright side) and a
+  single lit pixel at the neck, the rest m, b along the underside. Plan a turned view over the plate's outline as a
+  polygon printed as pixel coverage (planning only): a nearest-neighbour turn of the pixels is too ragged to type over.
+- [P1 B4 hoe r2, my own notes] **The lift reads best as the rest's view a quarter turn**: the handle leaning forward out of
+  the fists at 63 degrees (a column every 2 rows) puts the plate at face height in front of her, square to the camera's
+  eye, as Sun Haven lifts it; a plate up off a near-upright handle read as a "?" (the neck's 45 degrees against the
+  handle's 72 looks like a bend).
+- [P1 B4 hoe r2, my own notes] **Half behind the crown hides the neck and the handle and leaves a bump**: sunk until half
+  of the plate is behind the hair, only a small triangle showed on her head (an ornament); about a third behind keeps the
+  edge and some face showing. Round 1's sockets sunk 3 rows left the turned plate clear above the crown.
+- [P1 B4 hoe r2, my own notes] **More handle in front of the fists comes from the arm, not the tool**: the 48 px cell caps
+  the plate at its right edge, so the hoe's own chop arm (a new part name, never the shared strike's: the sleeve hanging
+  to a cuff at the waist, the forearm forward into a fist at the apron's front) and a 45 degree handle (a column a row)
+  give 8 columns, about 11 px, of handle in the 10 rows from the waist to the ground; the plate turned 18 degrees with
+  it bites in at its front corner.
+- [P1 B4 hoe r2, tooling] **Soil clods are free pixels in their own fixed colours**: tools_f PAL c and d (toolfx.js
+  HIT_FX.hoe's dry clod) and FREE_LETTERS, which sample.py's tool lint lets sit unoutlined as it does the outline o. The
+  install's pinned colours (sheet.py TOOL_FIXED) must take c and d when the hoe locks.
