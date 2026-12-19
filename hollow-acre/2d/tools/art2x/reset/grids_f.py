@@ -3122,8 +3122,10 @@ THRUST_S = [
     dict(legs='crouch1', dy=1, torso=_RS1, arms=[('overhead', 'top')], hair='lag'),
     dict(legs='crouch1', dy=1, torso=_RS2, arms=[('overhead', 'top')]),
     dict(legs='stance', arms=[('come', 'top')], hair='up'),
-    dict(legs='crouch3', dy=3, arms=[('strike', 'over')], hair='up', head=(0, 1)),
-    dict(legs='crouch2', dy=2, arms=[('strike', 'over')], hair='lag'),
+    # pick round 2 (the critic: hands meeting at the groin over a spike between the boots, an inappropriate misread): the
+    # hit and the follow-through hold the hands at the BELLY (the ready grip's knot, dropped with the body)
+    dict(legs='crouch3', dy=3, arms=[('ready', 'over')], hair='up', head=(0, 1)),
+    dict(legs='crouch2', dy=2, arms=[('ready', 'over')], hair='lag'),
     dict(legs='crouch1', dy=1, arms=[('ready', 'over')]),
 ]
 # the hair's tips flung up facing S: the short flick and the long flick's tip moved up a row whole, lit pixels and all

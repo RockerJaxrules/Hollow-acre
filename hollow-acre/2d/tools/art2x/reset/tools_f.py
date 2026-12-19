@@ -805,11 +805,83 @@ mmmmmm.............
 mmmmm..............""".strip('\n').split('\n'))
 
 
+# ---- pick round 2 (the coordinator's rulings on the blind round 1: S 4.0, N 4.5, E 5.0, W 5.0; hidden swing 4.5):
+#   - S and N 2-6 the head END ON (one lie: the swing plane never twists): over the crown a 5 px wedge, the lit point up, a
+#     3 px eye, the back point hidden by the hair (_P_WEDGE); 4 dropped behind the crown as it tips back
+#   - S 5-6 the hands at the BELLY (grids_f THRUST_S 5-6 hold the ready grip's knot), the head end on biting the ground in
+#     front of her left boot (off the gap between the boots, so nothing runs down between the legs) (_P_BITE_S: the eye, the wedge, a dark slit on the ground line, the point 2 px under it)
+#   - E/W 5-6 the handle tilted about 30 degrees down from the fists into the bite (_P_BITE_E: _P_H27 given a quarter turn
+#     and a mirror, every pixel retyped and relit by hand), the point 2 px under the ground line with a dark slit; the smear's
+#     last third 3-5 px and stopped clear of the head's top point, in m only (the head brighter)
+#   - E/W 4 the head tilted back (_P_H27 on a haft leaning back from the fists): lopsided, the striking point leading
+#   - N 5-6 no head at the hip: a stub of handle from her fist in behind her, the smear head-wide behind the hair
+# end on, over the crown (S and N 2-4): the striking point up, lit and honed, a 5 px wedge over a 3 px eye on the haft
+_P_WEDGE = """
+...o...
+..oeo..
+..olo..
+.olmbo.
+.olmbo.
+olmmmbo
+oosssoo
+..ohMo.
+..ohMo."""
+# end on, biting (S 5-6): the haft down from the knot at the belly, the eye, the wedge down through a dark slit on the
+# ground line, the point 2 px under it in shade
+_P_BITE_S = """
+..ohMo...
+..ohMo...
+..ohMo...
+..ohMo...
+.oosssoo.
+.olmmmbo.
+..olmbo..
+..olmbo..
+...olo...
+ooooboooo
+...oso...
+...oso..."""
+# side on, biting (E 5-6): the haft from the fists down and right at about 27 degrees into the eye, the head square to
+# it, the back point up and right, the striking point down and back through a dark slit on the ground line
+_P_BITE_E = """
+......oo..
+......olo.
+......olo.
+o.....olmo
+hoo..olmbo
+Mhhooolmbo
+oMMhhslmbo
+.ooMMslmbo
+...oommmbo
+....ommbbo
+...ommbbo.
+...ombbo..
+oooombbooo
+.ombboo...
+oebso....."""
+_P_BITE_W = """
+..oo......
+.olo......
+.olo......
+olmo.....o
+olmbo..ooh
+olmbooohhM
+olmbshhMMo
+olmbsMMoo.
+olmmmoo...
+ollmmo....
+.ollmmo...
+..ollmo...
+ooolbmoooo
+...oobbmo.
+.....osbeo"""
+
+
 def _mirror_parts(w, parts):
     """E's placements in a box w wide, placed for W: each part at the mirrored column (a head swapped for its own W
     drawing, typed by hand above; the haft's rows keep the lit edge on their left). Only places, draws nothing"""
     W_OF = {_P_UP: _P_UP_W, _P_STRIKE_E: _P_STRIKE_W, _P_H27: _P_H27_W, _P_H45: _P_H45_W, _P_REST_S: _P_REST_N,
-            _HAFT2: _HAFT2, _H: _H, _CAP: _CAP}
+            _HAFT2: _HAFT2, _H: _H, _CAP: _CAP, _P_BITE_E: _P_BITE_W}
     out = []
     for text, x, y in parts:
         pw = len(C.part(text)[0])
@@ -834,15 +906,44 @@ _PE = {
     1: ((8, 11), 19, 23, [(_P_H27, 0, 0), (_H, 9, 10)] + _steps(10, 11, 12, 1, 2), [], 'front', (22, 13)),
     2: ((2, 5), 17, 19, [(_P_H27, 0, 0), (_H, 9, 10)] + _steps(10, 11, 8, 1, 2), [], 'back', (16, 7)),
     3: ((2, 6), 17, 17, [(_P_H27, 0, 0), (_H, 9, 10)] + _steps(10, 11, 6, 1, 2), [], 'back', (16, 8)),
-    4: ((19, 2), 17, 38, [(_P_UP, 0, 0)] + _steps(6, 8, 5, 0) + _steps(7, 13, 3, 0) + _steps(8, 16, 3, 0) +
-        _steps(9, 19, 4, 0) + _steps(10, 23, 4, 0) + _steps(11, 27, 4, 0) + _steps(12, 31, 4, 0) + _steps(13, 35, 3, 0),
-        [(_H, 12, 33), (_H, 12, 34), (_H, 13, 35)], 'back', (34, 8)),
-    5: ((38, 45), 10, 17, [(_P_STRIKE_E, 2, 0), (_HAFT2, 0, 6)], [], 'front', (41, 60)),
-    6: ((38, 44), 10, 17, [(_P_STRIKE_E, 2, 0), (_HAFT2, 0, 6)], [], 'front', (41, 59)),
+    4: ((10, 4), 26, 36, [(_P_H27, 0, 0), (_H, 9, 10)] + _steps(10, 11, 25, 1, 2),
+        [(_H, 20, 31), (_H, 20, 32), (_H, 21, 33)], 'back', (24, 6)),
+    5: ((38, 49), 10, 15, [(_P_BITE_E, 0, 0)], [], 'front', (40, 62)),
+    6: ((38, 49), 10, 15, [(_P_BITE_E, 0, 0)], [], 'front', (40, 62)),
     7: ((32, 49), 14, 13, [(_P_REST_S, 0, 0)], [], 'front', (33, 60)),
 }
-_PE_SMEAR = {5: (28, 7, _PE_SMEAR5, 'top'), 6: (43, 36, _E_STREAK6, 'top')}
-_PW_SMEAR = {5: (3, 7, _PW_SMEAR5, 'top'), 6: (4, 36, _W_STREAK6, 'top')}
+# round 2: the band's last third 3-5 px, in m only, stopped 3 rows clear of the head's top point (the axe's rows 0-25, then
+# rows 26-38 retyped by hand)
+_PE_SMEAR5B = '\n' + '\n'.join(C.part(_E_SMEAR5)[:26] + """
+................mmm
+................mmm
+................mml
+................mml
+...............mmml
+...............mmml
+...............mmml
+..............mmmmm
+..............mmmmm
+..............mmmmm
+.............mmmmm.
+.............mmmmm.
+..............mmm..""".strip('\n').split('\n'))
+_PW_SMEAR5B = '\n' + '\n'.join(C.part(_W_SMEAR5)[:26] + """
+mmm................
+mmm................
+lmm................
+lmm................
+lmmm...............
+lmmm...............
+lmmm...............
+mmmmm..............
+mmmmm..............
+mmmmm..............
+.mmmmm.............
+.mmmmm.............
+..mmm..............""".strip('\n').split('\n'))
+_PE_SMEAR = {5: (28, 7, _PE_SMEAR5B, 'top'), 6: (43, 36, _E_STREAK6, 'top')}
+_PW_SMEAR = {5: (3, 7, _PW_SMEAR5B, 'top'), 6: (4, 36, _W_STREAK6, 'top')}
 
 
 def _side(spec, smears, mirror=False):
@@ -873,13 +974,40 @@ PICK['S'] = [
     dict(origin=(28, 49), back=None, front=_P_REST_S, tip=(29, 60), smear=None),   # 0
     dict(origin=(29, 26), back=None, front=_put(19, 17, [(_P_H45_W, 5, 0)] + _steps(4, 13, 4, -1)),
          tip=(35, 27), smear=None),   # 1
-    dict(origin=(19, 2), back=_P_H27_W, front=None, tip=(20, 4), smear=None),   # 2
-    dict(origin=(20, 1), back=_P_H27_W, front=None, tip=(21, 3), smear=None),   # 3
-    dict(origin=(22, 0), back=_P_H45_W, front=None, tip=(23, 1), smear=None),   # 4
-    dict(origin=(22, 56), back=None, front=_P_END_S, tip=(25, 62), smear=(30, 12, _S_SMEAR5, 'top')),   # 5
-    dict(origin=(22, 55), back=None, front=_P_END_S, tip=(25, 61), smear=(30, 48, _S_STREAK6, 'top')),   # 6
+    dict(origin=(20, 3), back=_P_WEDGE, front=None, tip=(23, 4), smear=None),   # 2
+    dict(origin=(21, 2), back=_P_WEDGE, front=None, tip=(24, 3), smear=None),   # 3
+    dict(origin=(20, 5), back=_P_WEDGE, front=None, tip=(23, 6), smear=None),   # 4
+    dict(origin=(24, 52), back=None, front=_P_BITE_S, tip=(28, 61), smear=(30, 12, _S_SMEAR5, 'top')),   # 5
+    dict(origin=(24, 51), back=None, front=_put(9, 13, [(_P_BITE_S, 0, 1), (_H, 2, 0)]), tip=(28, 61),
+         smear=(30, 48, _S_STREAK6, 'top')),   # 6
     dict(origin=(28, 50), back=None, front=_P_REST_S, tip=(29, 61), smear=None),   # 7
 ]
+# round 2, N 5-6: no head at the hip. A stub of handle leaves her left fist in behind her; the head lands end on in front
+# of her (away from the camera), hidden by her body (_P_HID_N, the eye and wedge of _P_BITE_S: the tip at its point, where
+# hitFx throws its chips); the smear head-wide behind the hair, seen only over the crown
+_P_HID_N = '\n' + '\n'.join(C.part(_P_BITE_S)[4:9])
+_N_SMEAR5P = """
+..m..
+..m..
+..m..
+..mm.
+..mm.
+.mmm.
+.mmm.
+.mml.
+.mmml
+.mmml
+mmmml
+mmmll
+mmmll
+mmmll
+mmmll
+mmmll"""
+_N_STREAK6P = """
+m.
+m.
+mm
+.m"""
 # ---- N (working version; from behind, every part the BACK part, her body hides what it covers): 0 and 7 the striking
 #    point on the ground behind her boots, the back point raised past her left side; 1 her left fist past her outline,
 #    the head beside her (45 degrees); 2-3 the knot over the crown, the head over it; 4 tilted back; 5 her left arm's hit,
@@ -888,10 +1016,12 @@ PICK['S'] = [
 PICK['N'] = [
     dict(origin=(7, 48), back=_P_REST_N, front=None, tip=(19, 59), smear=None),   # 0
     dict(origin=(0, 31), back=_P_H45, front=None, tip=(12, 32), smear=None),   # 1
-    dict(origin=(13, 2), back=_P_H27, front=None, tip=(27, 4), smear=None),   # 2
-    dict(origin=(12, 1), back=_P_H27, front=None, tip=(26, 3), smear=None),   # 3
-    dict(origin=(12, 0), back=_P_H45, front=None, tip=(24, 1), smear=None),   # 4
-    dict(origin=(12, 49), back=_P_END_S, front=None, tip=(15, 55), smear=(4, 12, _N_SMEAR5, 'back')),   # 5
-    dict(origin=(12, 48), back=_P_END_S, front=None, tip=(15, 54), smear=(7, 41, _N_STREAK6, 'back')),   # 6
+    dict(origin=(20, 3), back=_P_WEDGE, front=None, tip=(23, 4), smear=None),   # 2
+    dict(origin=(19, 2), back=_P_WEDGE, front=None, tip=(22, 3), smear=None),   # 3
+    dict(origin=(20, 5), back=_P_WEDGE, front=None, tip=(23, 6), smear=None),   # 4
+    dict(origin=(14, 49), back=_put(16, 7, [(_H, 0, 0), (_H, 1, 1), (_H, 2, 2), (_H, 3, 3), (_P_HID_N, 7, 1)]), front=None, tip=(25, 55),
+         smear=(21, 5, _N_SMEAR5P, 'back')),   # 5
+    dict(origin=(14, 48), back=_put(16, 7, [(_H, 0, 0), (_H, 1, 1), (_H, 2, 2), (_H, 3, 3), (_H, 4, 4), (_P_HID_N, 7, 1)]), front=None, tip=(25, 54),
+         smear=(23, 10, _N_STREAK6P, 'back')),   # 6
     dict(origin=(7, 48), back=_P_REST_N, front=None, tip=(19, 59), smear=None),   # 7
 ]
