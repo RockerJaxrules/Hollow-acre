@@ -4396,3 +4396,16 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B4 axe r5, tooling] **A tool lock holds the tool's data, not only its pixels**: sheet.py's TOOL_LOCKS keep each
   locked frame's body PNG, the frame composed with its tool and the tool's own data (origin, back, front, tip, smear), so
   a moved tip or origin fails the check even where no pixel changes; polish opens a frame inside named boxes only.
+- [P1 B4 axe r5 critic, S 5.0, E 6.0, N 4.5, W 6.0 (hidden: a tool swing 6.5); the E and W lock polish THE SAME as the
+  round 4 locks, NOT ADOPTED (tools_f.py back on round 4, TOOL_POLISH closed); S and N PARKED at round 4 (S 5.5, N 5.0) as
+  working versions, by the coordinator] **An end-on axe head must not curl: a convex 7 px edge, a flat cheek, a 2 px butt; a
+  curled bit reads as a plume** (a "?") or, flared both ways, a mushroom cap.
+- [P1 B4 axe r5 critic] **A smear filled with the steel's own tones reads as a blade; keep the head brighter than the smear's
+  end and keep the head's outline where they meet.**
+- [P1 B4 axe r5 critic] **Near-identical wind-up frames read as a hold** **[repeated: B4 r2, 250 ms]**: change something every
+  frame of the wind-up.
+- [P1 B4 axe r5, why S and N are parked] They plateaued over five rounds (S 4.5, 5.0, 4.5, 5.5, 5.0; N 4.0, 4.5, 4.5, 5.0, 4.5).
+  The study library has no front- or back-facing tool swing to measure against (Lynn's pickaxe is side on only), and the
+  front swing (toward or away from the camera) is the hardest view at this size. They come back later under the same bar.
+  The critic's fixes for the return: redraw the end-on head as above (a convex 7 px edge, a flat cheek, a 2 px butt) with
+  the same roll on every frame; N5 the head 4 px right and 2 rows up, half behind the hip; the smear hugging the hair.
