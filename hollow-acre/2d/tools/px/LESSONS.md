@@ -3691,3 +3691,18 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   in the skin's mid step, the shirt in its lighter steps. Side on, a collar typed under the near arm's layer shows as a
   1-row light strip (a STRAP or a towel); a collar wraps the neck, so it goes in the head's layer, over the neck and the
   arm's cap. Trousers meant to read MID need two steps over the jacket in L* (33 against 51), not one.
+- [reset man r1 critic, idles 7.5 (bar 8.5), walk S 7.0 and walk E 7.0 PASS and LOCKED (locked/m_walk_*_c1)] **A fur
+  collar needs a bumpy edge and a shadow row under it, or it reads as cloth**: the lightest mass with a smooth edge and
+  almost no shadow read as cream cloth. Bump its lower edge and tips 1 px every 2-3 px, and lay a 1-row deep shadow on
+  the garment right under it.
+- [reset man r1 critic] **A 1 px light diagonal on a dark front reads as a STRAP** (a bag strap or a zip) at 1x and in
+  grey **[repeated: r3, r20]**: on a dark garment draw folds as short dark pairs converging on a seam, never one long
+  light line; side on, a 1-2 px pale lapel diagonal reads as a towel or strap: widen its top to 3 px and taper it.
+- [reset man r1 critic] **A dark jacket needs form below the chest at 1x**: one flat dark slab from the collar to the
+  hem is plain however good the collar is.
+- [reset man r1 critic] **A back collar as a flat bar reads as a YOKE**: bump its edge, shade under it, dip it at the
+  centre.
+- [reset man r1 critic] Near-black cuffs swallow the hands: a cuff needs a lit edge so the hand separates. Sleeves the
+  jacket's value hide a front-walk swing: on the extremes the forward hand 3 px of skin under a cuff 1 px narrower,
+  that sleeve's outer edge lit. **[repeated: r7, r10]** A thin diagonal trailing shin is a KICKSTAND: 3 px wide, a step
+  darker than the near leg.
