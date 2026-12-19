@@ -144,10 +144,13 @@ def frame_specs(b):
     for name in SM.frames_run(b):
         clip, f, k = name.split('_')
         out.append((name, [(RUN_ROW[f], int(k))], lock_png(f, name) if b == 'f' else None))
-    # P1 B3a: her thrust and slash rows (sample.frames_b3a), new: no truth yet
+    # P1 B3a: her thrust and slash rows (sample.frames_b3a). Slash E and slash W passed under the same-round rule (rounds 1
+    # and 2 each within 0.5 of the best hidden piece, and both beat today's) and are locked at round 2
+    # (locked/slash_E_r2, slash_W_r2); the rest are new: no truth yet
     for name in SM.frames_b3a(b):
         clip, f, k = name.split('_')
-        out.append((name, [(B3A_ROW[clip][f], int(k))], None))
+        locked = clip == 'slash' and f in 'EW'
+        out.append((name, [(B3A_ROW[clip][f], int(k))], lock_png(f, name) if b == 'f' and locked else None))
     # lock polish: a locked frame opened for one fix takes its pixels from the parts (no truth), and the check holds its
     # difference from the lock to the opened regions (locks())
     return [(n, c, None if (b, n) in POLISH else t) for n, c, t in out]
@@ -204,7 +207,7 @@ POLISH = {}
 
 def lock_png(f, name):
     """her lock PNG for a frame: idle frame 0 and walk S/E at their lock rounds, the blink (idle frame 3; facing N
-    frame 3 is frame 0), walk N/W at round 6, the run (all four facings) at round 6"""
+    frame 3 is frame 0), walk N/W at round 6, the run (all four facings) at round 6, slash E and W at round 2"""
     L = os.path.join(HERE, 'locked')
     if name == 'idle_N_3':
         return os.path.join(L, 'her_r21_idle_N.png')
@@ -214,6 +217,8 @@ def lock_png(f, name):
         return os.path.join(L, 'her_r4h_idle_E.png' if f == 'E' else 'her_r21_idle_%s.png' % f)
     if name.startswith('run'):
         return os.path.join(L, 'run_%s_r6' % f, 'f_%s.png' % name)
+    if name.startswith('slash'):
+        return os.path.join(L, 'slash_%s_r2' % f, 'f_%s.png' % name)
     return os.path.join(L, {'E': 'walk_E_r6h', 'S': 'walk_S_r21', 'N': 'walk_N_r6', 'W': 'walk_W_r6'}[f], 'f_%s.png' % name)
 
 
@@ -223,7 +228,8 @@ def locks(b):
         return []
     names = ['idle_' + f for f in 'SWNE'] + ['walk_%s_%d' % (f, k) for k in range(1, 9) for f in 'SE'] + \
         ['idle_%s_3' % f for f in 'SWNE'] + ['walk_%s_%d' % (f, k) for k in range(1, 9) for f in 'NW'] + \
-        ['run_%s_%d' % (f, k) for k in range(1, 9) for f in 'SEWN']
+        ['run_%s_%d' % (f, k) for k in range(1, 9) for f in 'SEWN'] + \
+        ['slash_%s_%d' % (f, k) for k in range(6) for f in 'EW']
     return [(n, lock_png(n.split('_')[1], n), POLISH.get((b, n))) for n in names]
 
 

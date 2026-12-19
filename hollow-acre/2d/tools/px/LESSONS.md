@@ -4103,3 +4103,19 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B3a her r2, my own notes] **A crouch from the front shows under the apron only as the boots**: with the apron
   dropping with the body, a front crouch's thighs and knees are hidden, so the stance legs with thigh rows cut are
   enough, and the boots keep the stance's columns for free.
+- [P1 B3a her r2 critic, thrust S 5.0, thrust E 5.5, thrust N 4.5, thrust W 5.5; slash S 4.5, slash E 5.5, slash N 5.0,
+  slash W 5.5 (hidden: two swings 6.0 and 4.0, two crouches 4.0 and 6.0); slash E and W pass and lock at round 2] **An
+  overhead grip is a diamond: elbows kinked at eye level, forearms in to a fist knot; a ring hugging the hair reads as
+  a halo**: round 2's arch (sleeves up the hair's sides, skin forearms round the crown, the fists one block on top) read
+  as a HOOP with a BUN, and in grey the cream ring was the brightest thing on her. The upper arms go out at about 45
+  degrees to an elbow kink on the hair's edge at eye level, the forearms (a skin step darker) angle in to a 4 px knot 1
+  px over the crown, the sleeves a step under the lit cream.
+- [P1 B3a her r2 critic] **Arms reaching above the skull are out of reach; keep the arm lengths** **[repeated: style 2
+  r4]**: an arch round a big style-2 head drew the arms about twice their resting length.
+- [P1 B3a her r2 critic] **A draw-back bends the knees, not only the bodice** **[repeated: style 2 r1]**: the wind-up's
+  rise read as a longer bodice; the knees give 1 px and side on the shoulders lean 2 px back over the rear boot. The
+  drop into the hit was "the best beat in the clip".
+- [P1 B3a her r2 critic] **A crouch grab from the front has one hand to the ground at centre and one on a knee**: both
+  arms hanging outside the knees read as kneeling or standing short; the knees go 2-3 px out past the apron, one hand
+  to the ground at centre front, the other resting on its knee, the head a px lower to show the crown. A straight pale
+  arm to the ground from behind reads as a CRUTCH: kink the elbow out a px and drop that shoulder.
