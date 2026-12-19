@@ -4319,3 +4319,21 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B4 axe r2, my own notes] **A new warm shadow letter keeps a lock safe**: a sleeve that needs a warm shade of the cream
   takes a second step-2 letter in the top's slot (her c, as his c), so no locked frame's colour moves (sheet.py check 0 px)
   and the game's recolour maps it with the cool shadow.
+- [P1 B4 axe r2 critic, S 5.0, E 5.5, N 4.5, W 5.5 (hidden: a tool swing 7.0); every facing beats today's, nothing passes]
+  **Fists and a short handle in alternating skin and outline rows read as a striped stem**: overhead, the knot's rows
+  (skin, knuckle line, skin, outline) under 2 px of haft between outlines made a ribbed stem under the head, a LAMP or a
+  goblet. One 4x3 block of skin with a single knuckle line, then the haft for 3 rows.
+- [P1 B4 axe r2 critic] **A symmetrical edge-on head reads as a lamp; make it lopsided, edge one side, butt the other**:
+  a head seen end-on as a funnel centred on its haft is a shade or a cup. The edge (6 px) slopes off to one side and the
+  butt (2 px) sits on the other, the lit face top left, so the shape says blade at once.
+- [P1 B4 axe r2 critic] **A smear is uneven strips with a travel streak and a soft edge, never one even band**: an even
+  straight band narrow at the top read as a SWORD (facing S and N), and a flat 8 px front cut hard by the frame as a
+  SCYTHE blade (side on); a remnant curled over the head read as a hook. Break the smear into 2-3 strips of uneven length,
+  run a light streak along the travel, soften the outer edge (no hard side), and keep it thick only near the head, inside
+  the frame. A remnant is a straight streak.
+- [P1 B4 axe r2 critic] **Frames that repeat for 250 ms read as a hold; the hands must lead**: S and N 2, 3 and 4 were the
+  same picture for 250 ms, a pose held still in the middle of a swing. Change something every frame: on the start of the
+  strike the fists drop first while the head stays.
+- [P1 B4 axe r2 critic] A 1 px elbow kink is lost at 1x and at night: a strike sleeve still reads as a straight sash; kink
+  it 2 px and set the forearm a skin step darker than the sleeve's end. From behind, a reaching arm in alternating sleeve,
+  skin and outline rows reads as a striped candy stick: one sleeve tone into a skin fist.
