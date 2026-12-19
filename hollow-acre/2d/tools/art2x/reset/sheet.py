@@ -139,8 +139,11 @@ def frame_specs(b):
 # Round 4's polish was KEPT (the critic, comparing directly: walk E narrowly better, idle E slightly better, the blink
 # not worse): her walk E 1-8, idle E frame 0 and blink E are locked again at round 4 (walk_E_r4h, her_r4h_idle_E,
 # her_blink_r4h; a fresh render matched judge/her_b1b2_r4, 0 px)
-POLISH_BOX = {'flick': (6, 28, 13, 39), 'legs': (14, 48, 36, 63)}
-POLISH = {}
+# Round 5 lock polish (the coordinator, critic r4, blocking for us: the swung-back cream sleeve across the whole bodice
+# read as a sash, [repeated]): walk E's near arm swung back (back2 on frame 1, back1 on frames 2 and 8) opened inside the
+# sleeve box (the arm part's place over the bob); scored this round, reverted if it scores lower
+POLISH_BOX = {'flick': (6, 28, 13, 39), 'legs': (14, 48, 36, 63), 'sleeve': (14, 36, 30, 54)}
+POLISH = {('f', 'walk_E_%d' % k): ('sleeve',) for k in (1, 2, 8)}
 
 
 def lock_png(f, name):
@@ -304,13 +307,13 @@ def head_key_parts(b):
     m = SM.BODIES[b]
     out = {}
     for f in 'SENW':
-        for lag in (0, 1, 'br'):
+        for lag in (0, 1, 'br', 'br1'):
             if lag == 1 and f in 'NW' and not getattr(m, 'LEGS_' + f, None):
                 continue                              # walk N and W not drawn for this body yet: their keys come with them
-            if lag == 'br' and not getattr(m, 'HEM_%s_BR' % f, None):
-                continue                              # the breath's held hair ends (idle frame 1), where the body has them
-            key = f + {0: '', 1: '_lag', 'br': '_br'}[lag]
-            x0, y0, rows = SM.head_rows(m, f, 1, 'BR') if lag == 'br' else SM.head_rows(m, f, lag)
+            if lag in ('br', 'br1') and not getattr(m, 'HEM_%s_%s' % (f, lag.upper()), None):
+                continue                              # the breath's hair tips (idle frames 2 and 1), where the body has them
+            key = f + {0: '', 1: '_lag', 'br': '_br', 'br1': '_br1'}[lag]
+            x0, y0, rows = SM.head_rows(m, f, 1, lag.upper()) if lag in ('br', 'br1') else SM.head_rows(m, f, lag)
             d = {'head': (rows, x0, y0)}
             hat = getattr(m, 'HAT_' + f, None)
             if hat:
@@ -340,8 +343,9 @@ def head_table(b):
         clip, f, k = name.split('_')
         k = int(k)
         if clip == 'idle':
-            br = k == 2 and getattr(SM.BODIES[b], 'HEM_%s_BR' % f, None)
-            t[name] = (f + '_br' if br else f, 0, 0)
+            kind = {1: 'BR1', 2: 'BR'}.get(k)
+            br = kind and getattr(SM.BODIES[b], 'HEM_%s_%s' % (f, kind), None)
+            t[name] = (f + '_' + kind.lower() if br else f, 0, 0)
         elif f == 'N':
             t[name] = ('N_lag' if SM.HEM_LAG[k - 1] else 'N', SM.SWAY_N[k - 1], G.BOB[k - 1])
         else:

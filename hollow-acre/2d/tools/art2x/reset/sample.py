@@ -239,7 +239,9 @@ def idle_more(b, f, k):
         return idle_rest(b, f) + ([layer(g[2], g[0], g[1])] if g else [])
     br = m.BREATH[f]
     torso = [P(br['torso'] if 'torso' in br else getattr(m, 'TORSO_' + f))]
-    hx, hy, hr = head_rows(m, f, k == 2, 'BR')
+    # round 5 (critic r4: a tuft that moves on frame 2 only pops at 333 ms): the hair tip eased in, HEM_<F>_BR1 on frame 1
+    # (the tip's last 2 px a row lower) and HEM_<F>_BR on frame 2 (two rows lower and 1 px out), the root held
+    hx, hy, hr = head_rows(m, f, True, 'BR1' if k == 1 else 'BR')
     head = [layer(hr, hx, hy)]
 
     def arm_br(name, x, y, rows=None):
