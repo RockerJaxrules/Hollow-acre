@@ -280,8 +280,9 @@ def run_E(b, k):
     ax, ay, ar = m.ARM_RUN_EN[near]
     # round 2 (critic r1: frame 5's arm behind read as a small wing; it must be bent with a hand): the far arm shows in
     # every pose, a step darker, behind the torso; swung back only its elbow, forearm and hand clear the back outline
+    # round 3 (critic r2: the far arm's small hand at the apron bow read as noise): hidden in back1
     fx, fy, fr = m.ARM_RUN_EN[far]
-    out = [layer(fr.translate(G.FAR), fx + lean, fy + dy)]
+    out = [] if far == 'back1' else [layer(fr.translate(G.FAR), fx + lean, fy + dy)]
     out += [layer(frows.translate(m._FAR_LEG), 12, 48 + dy), layer(nrows, 12, 48 + dy)]
     out += leaned(tr, tx, ty + dy, RUN_LEAN_E)
     out += extra(m, 'E', 0, dy) + run_panel(m, 'E', RUN_APRON_E[k], dy, RUN_APRON_UP[k])
@@ -302,7 +303,7 @@ def run_W(b, k):
     lean = RUN_LEAN_E[0][2]
     ax, ay, ar = m.ARM_RUN_WN[near]
     fx, fy, fr = m.ARM_RUN_WN[far]
-    out = [layer(fr.translate(G.FAR), fx - lean, fy + dy)]
+    out = [] if far == 'back1' else [layer(fr.translate(G.FAR), fx - lean, fy + dy)]
     out += [layer(frows.translate(m._FAR_LEG), 12, 48 + dy), layer(nrows, 12, 48 + dy)]
     out += leaned(tr, tx, ty + dy, RUN_LEAN_E, -1)
     out += extra(m, 'W', 0, dy) + run_panel(m, 'W', -RUN_APRON_E[k], dy, RUN_APRON_UP[k])
@@ -336,7 +337,7 @@ def run_S(b, k):
          layer(hrows, hx + sx, hy + dy)]
 
 
-RUN_APRON_S = [None, 'R', 'R', None, None, 'L', 'L', None]
+RUN_APRON_S = [None, 'R', 'R', None, None, 'L', 'L', 'R']   # round 3: frame 8 lifted level so the raised right boot shows under the hem
 
 
 RUN_ARM_N = {'fwd1': 'toward', 'fwd2': 'toward', 'mid': 'mid', 'back1': 'away', 'back2': 'away'}
