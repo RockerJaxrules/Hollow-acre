@@ -3856,3 +3856,15 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B1/B2 her r3 critic] **A hairstyle detail must match in every facing**: a curled flick facing W against a flat
   pointed one facing E reads as a change of hairstyle every time she turns. A lock fixed in one facing opens its mirror
   as lock polish (scored, reverted if it drops).
+- [P1 B1/B2 her r4 critic, idle 7.0, walk N 7.0, walk W 7.0, walk E and idle E (polish, KEPT) 7.0, blink 7.5 (hidden
+  idles 7.5 and 8.0, walks 6.0-7.0, blinks 7.5 and 6.5; bars 8.0, pass 7.5)] What worked: a curl tip trailing with its lit
+  pixel kept reads in both side walks; one hairstyle in every facing; an elbow swung out reads as a bent arm. **A one-frame
+  tuft pops at 333 ms; ease it in over two frames from the tip**: frame 1 the last 2 px a row down, frame 2 two rows and
+  1 px out, the root held. The hidden idles move whole shapes on the outline on every beat, never on one frame only.
+- [P1 B1/B2 her r4 critic] **A back flare that swells reads as a lump**: from behind, the same eased tip move, not a
+  flare growing wider and longer.
+- [P1 B1/B2 her r4 critic] **A swung-back sleeve over the whole bodice reads as a sash** **[repeated: r7, r15, r18, r21]**
+  (a pale diagonal band in grey): side on the swung-back arm starts over the BACK HALF of the torso, in cream's shadow
+  step, and its hand breaks the back outline by 1-2 px.
+- [P1 B1/B2 her r4 critic] **Legs from behind need a lit inner edge on the planted leg**: on the passing frames two dark
+  trouser legs merge into one column at 1x; a 1 px lit inner edge on the planted leg and the free leg a step darker.

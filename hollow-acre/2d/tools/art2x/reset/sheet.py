@@ -117,18 +117,16 @@ def frame_specs(b):
     out = []
     for f in 'SWNE':
         cells = [(IDLE_ROW[f], 0), (WALK_ROW[f], 0)]      # walk col 0 is idle col 0 (today's rule)
-        out.append(('idle_' + f, cells, os.path.join(L, 'her_r21_idle_%s.png' % f) if b == 'f' else None))
+        out.append(('idle_' + f, cells, lock_png(f, 'idle_' + f) if b == 'f' else None))
     for k in range(1, 9):
-        out.append(('walk_S_%d' % k, [(WALK_ROW['S'], k)], os.path.join(L, 'walk_S_r21', 'f_walk_S_%d.png' % k) if b == 'f' else None))
-        out.append(('walk_E_%d' % k, [(WALK_ROW['E'], k)], os.path.join(L, 'walk_E_r19', 'f_walk_E_%d.png' % k) if b == 'f' else None))
+        out.append(('walk_S_%d' % k, [(WALK_ROW['S'], k)], lock_png('S', 'walk_S_%d' % k) if b == 'f' else None))
+        out.append(('walk_E_%d' % k, [(WALK_ROW['E'], k)], lock_png('E', 'walk_E_%d' % k) if b == 'f' else None))
     # P1 B1 and B2 (sample.frames_b1b2): idle frames 1-3 and walk N and W 1-8, where the body has them. Her blink passed
     # in round 2 (7.5 against a bar of 8.0) and is locked (locked/her_blink_r2: idle frame 3 facing S, W and E); facing N
     # frame 3 is frame 0, so its truth is the locked idle N. The rest are new: no truth yet
     for name in SM.frames_b1b2(b):
         clip, f, k = name.split('_')
-        truth = None
-        if b == 'f' and clip == 'idle' and k == '3':
-            truth = os.path.join(L, 'her_r21_idle_N.png') if f == 'N' else os.path.join(L, 'her_blink_r2', 'f_%s.png' % name)
+        truth = lock_png(f, name) if b == 'f' and clip == 'idle' and k == '3' else None
         out.append((name, [((IDLE_ROW if clip == 'idle' else WALK_ROW)[f], int(k))], truth))
     # lock polish: a locked frame opened for one fix takes its pixels from the parts (no truth), and the check holds its
     # difference from the lock to the opened regions (locks())
@@ -138,26 +136,33 @@ def frame_specs(b):
 # P1 B1/B2 round 4 (the coordinator's lock polish, scored this round and reverted if it scores lower): her walk E's and
 # idle E's back flick (walk W's curled flick, mirrored and lit from the top left) and walk E's planted-boot creep (held
 # as walk W's was). The regions each may change in, x0, y0, x1, y1 (exclusive): the flick over the head's bob, the legs
+# Round 4's polish was KEPT (the critic, comparing directly: walk E narrowly better, idle E slightly better, the blink
+# not worse): her walk E 1-8, idle E frame 0 and blink E are locked again at round 4 (walk_E_r4h, her_r4h_idle_E,
+# her_blink_r4h; a fresh render matched judge/her_b1b2_r4, 0 px)
 POLISH_BOX = {'flick': (6, 28, 13, 39), 'legs': (14, 48, 36, 63)}
-POLISH = {('f', 'idle_E'): ('flick',), ('f', 'idle_E_3'): ('flick',)}
-POLISH.update({('f', 'walk_E_%d' % k): ('flick', 'legs') for k in range(1, 9)})
+POLISH = {}
+
+
+def lock_png(f, name):
+    """her lock PNG for a frame: idle frame 0 and walk S/E at their lock rounds, the blink (idle frame 3; facing N
+    frame 3 is frame 0)"""
+    L = os.path.join(HERE, 'locked')
+    if name == 'idle_N_3':
+        return os.path.join(L, 'her_r21_idle_N.png')
+    if name.startswith('idle') and name.endswith('_3'):
+        return os.path.join(L, 'her_blink_r4h' if f == 'E' else 'her_blink_r2', 'f_%s.png' % name)
+    if name.startswith('idle'):
+        return os.path.join(L, 'her_r4h_idle_E.png' if f == 'E' else 'her_r21_idle_%s.png' % f)
+    return os.path.join(L, 'walk_E_r4h' if f == 'E' else 'walk_S_r21', 'f_%s.png' % name)
 
 
 def locks(b):
     """[(frame name, lock PNG, opened regions or None)]: every frame that has a lock"""
-    L = os.path.join(HERE, 'locked')
-    out = []
-    for f in 'SWNE':
-        if b == 'f':
-            out.append(('idle_' + f, os.path.join(L, 'her_r21_idle_%s.png' % f)))
-    if b == 'f':
-        for k in range(1, 9):
-            out.append(('walk_S_%d' % k, os.path.join(L, 'walk_S_r21', 'f_walk_S_%d.png' % k)))
-            out.append(('walk_E_%d' % k, os.path.join(L, 'walk_E_r19', 'f_walk_E_%d.png' % k)))
-        for f in 'SWNE':
-            out.append(('idle_%s_3' % f, os.path.join(L, 'her_r21_idle_N.png') if f == 'N' else
-                        os.path.join(L, 'her_blink_r2', 'f_idle_%s_3.png' % f)))
-    return [(n, p, POLISH.get((b, n))) for n, p in out]
+    if b != 'f':
+        return []
+    names = ['idle_' + f for f in 'SWNE'] + ['walk_%s_%d' % (f, k) for k in range(1, 9) for f in 'SE'] + \
+        ['idle_%s_3' % f for f in 'SWNE']
+    return [(n, lock_png(n.split('_')[1], n), POLISH.get((b, n))) for n in names]
 
 
 def compose_owned(layers):
