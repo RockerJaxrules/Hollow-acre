@@ -209,7 +209,17 @@ FLEECE_M = [OUTLINE, mix(T('cloth', 'white', 1), T('cloth', 'denim', 2), 0.4), m
 JEANS_M = garment(mix(T('cloth', 'denim', 1), T('cloth', 'denim', 2), 0.5), mix(T('cloth', 'denim', 2), T('cloth', 'denim', 3), 0.4),
                   mix(T('cloth', 'denim', 3), T('cloth', 'denim', 4), 0.55), mix(T('cloth', 'denim', 4), T('cloth', 'denim', 5), 0.18))
 # the shirt shows only in the collar's V: a dark olive work shirt (olive deep to light, L* 20-52), under the cream
-SHIRT_M = garment(T('cloth', 'olive', 1), T('cloth', 'olive', 2), T('cloth', 'olive', 3), T('cloth', 'olive', 4))
+# reset man r3 (critic r2: no saturated accent, and the muddy olive V, chroma 23-28, read as a green TIE or BIB at 4x):
+# his one saturated accent, as her violet is hers: a deep jade-teal shirt. Measured first (study only): Sun Haven's best
+# figures carry their accents at chroma 42-68 and L* 33-65 (Anne's gold 57/63, her violet 33/46; Wesley's teal fur shadow
+# L* 52-59, C* 44-49, hue 164; Jun's green 53/42; Lynn's rust 33-49/64-68). A teal cannot reach those chromas in sRGB
+# (at L* 45 a hue-174 teal caps at C* 34, a hue-190 one at 30), so every step sits on the gamut's edge, between Wesley's
+# teal and a true teal, the deep cooler and the light toward green as Sun Haven shifts its lights: deep #01413f (L* 24,
+# C* 19, hue 192), shadow #005d53 (35, 26, 182), base #107864 (45, 33, 174), light #289778 (56, 39, 169). No master ramp
+# or mix of two reaches it (the master teal caps at chroma 26): hand-picked, as her bodice's violets. Picked by how it
+# sits: complementary to the oxblood jacket (hue 27-55), cool beside the fleece's blue-grey shadows, clear of the straw
+# hat (a mustard would echo the hat) and of the jacket (a rust red would be one more oxblood)
+SHIRT_M = garment('#01413f', '#005d53', '#107864', '#289778')
 
 PAL = {
     'f': body_palette(skin=SKIN_PEACH, hair=('hair', 'red'), top=TOP_F, bottom=BOT_F,

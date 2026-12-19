@@ -3724,3 +3724,9 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [reset man r2 critic] A shadow row under a collar that runs on into the arm's outline over the sleeves makes one 2 px
   dark band: keep it on the chest, and over the sleeves leave a 1 px lit gap between it and the arm outline. From behind,
   an even collar edge reads as a MANTLE: break it into uneven clumps.
+- [reset man r3, pixelling the fixes; my own drafting misreads, caught before the critic] Two folds meeting the placket on
+  the same row make a dark X or knot at 1x: stagger them (one from each side, 2 rows apart). Single highlight px on a lit
+  plane read as dots: keep the lit third one clean step. Shadow px scattered over a collar's top read as speckle: keep
+  the cool shadow inside the clumps and on the shaded end. **A teal accent cannot reach Sun Haven's accent chroma in
+  sRGB** (at L* 45 a hue-190 teal caps at C* 30, hue 174 at 34): put every step on the gamut's edge and lean the hue
+  toward Wesley's 164 for chroma (measure with LCh before picking).
