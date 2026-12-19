@@ -484,12 +484,15 @@ With the flag off, it checks that nothing is requested from spr/sh.
 
 ---
 
-## 5. Calls for the coordinator (record each in OWNER_QUEUE)
+## 5. Calls for the coordinator (decided)
 
-1. **The flag:** `?sh=1` (recommended) or `?hd=1`.
-2. **Tools:** drawn per frame (recommended), or today's stamps.
-3. **Spellcast:** not drawn for the player (filled from idle) unless a scene needs it.
-4. **Run:** judged against walk strips, since the library has no Sun Haven run.
-5. **The owner's v2-only garments:** they get 1x versions in B5 (recommended, since the owner asked for them).
-   **Weapons** keep the axe art at 1x until someone asks otherwise.
-6. **Default looks under the flag:** her costume for the female body, and his new concept for the male body.
+The owner said on Dec 19: "Don't ask me do what you think is best". These calls are recorded in OWNER_QUEUE.
+
+1. **The flag:** `?sh=1`. It keeps the canvas at 1x and leaves `?hd=1` and its tests alone.
+2. **Tools:** drawn per frame.
+3. **Spellcast:** not drawn for the player. It is filled from idle unless a scene needs it.
+4. **Run:** judged against the walk strips, since the library has no Sun Haven run.
+5. **The owner's garments that exist only in v2:** they get 1x versions in B5. **Weapons** keep the axe art at 1x until
+   someone asks otherwise.
+6. **Default looks under the flag:** her sample costume for the female body, and the man's new concept for the male
+   body.

@@ -432,4 +432,13 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
      - Coyle's store has two storeys.
      - The big tree is a russet oak.
      - Item g (the owner downloading terrain sheets) is skipped.
+  7. P1 rollout plan (2d/tools/art2x/reset/P1_ROLLOUT.md), with its six calls taken as the planner recommended:
+     - the new art goes in behind its own flag, ?sh=1, at 1x, leaving ?hd=1 alone;
+     - tools are drawn frame by frame;
+     - spellcast is not drawn for the player;
+     - the run is judged against Sun Haven's walks, because Sun Haven has no run animation to compare with;
+     - the owner's earlier garments get 1x versions;
+     - the default looks are her sample costume and the man's new concept.
+     Estimate: 111-186 critic rounds for the whole player, in nine batches: bodies, movement, clips, tools, clothes,
+     hair, hats, glasses and accessories, faces.
 
