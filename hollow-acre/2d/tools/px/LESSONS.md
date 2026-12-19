@@ -3730,3 +3730,17 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the cool shadow inside the clumps and on the shaded end. **A teal accent cannot reach Sun Haven's accent chroma in
   sRGB** (at L* 45 a hue-190 teal caps at C* 30, hue 174 at 34): put every step on the gamut's edge and lean the hue
   toward Wesley's 164 for chroma (measure with LCh before picking).
+- [reset man r3 critic, idles 7.5 (bar 9.0, hidden people 8.5 and 9.0), walk S 7.0 and walk E 7.0 (the polish held; his
+  walk locks move to round 3, locked/m_walk_*_c3)] **Three vertical planes read as STRIPES; a lit plane tapers with the
+  form** **[repeated: r3 accordion, r6]**: a lit third, a base third and a dark third as straight columns from the collar
+  to the hem read as three stripes at 4x. Start the lit plane wide under the collar's shadow, move its border in 1 px every
+  3-4 rows to 2-3 px at the hem, end it on a dark hem row, and widen the dark side toward the hem and under the arm.
+- [reset man r3 critic] **Cool undersides on the shaded end read as SNOW in grey**: blue-grey clumps on the fleece's
+  shaded shoulder still read as snow. Undersides in the cream, 1 row deep; the cool shadow only in the gaps between clumps.
+- [reset man r3 critic] **Upturned fleece tips read as EPAULETTES** at 4x: end a collar's tips 1 px past the sleeve, level,
+  not turned up. From behind, a centre clump hanging lowest reads as a cape point: keep it no lower than its neighbours.
+- [reset man r3 critic] **A plain face beside an expressive one costs half a point**: her face has an expression and his
+  does not; give every face a set brow, a mouth corner or a cheek step at the same level of finish.
+- [reset man r3 critic] **A side-on hand on the hip goes at the BACK of the hip** (at the garment's back edge, the elbow
+  out behind): at the front of the waist it reads as a hand on the belly. And a 3 px saturated accent alone at 1x is a
+  spot (a kerchief knot): run it along the shape it belongs to (1 px down each side of the V) so it reads as a shirt.
