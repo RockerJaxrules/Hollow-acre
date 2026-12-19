@@ -4441,3 +4441,18 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B4 pick r1 critic] A vertical pole with a symmetric cap reads as an umbrella or a sign: tilt the head back so it is
   lopsided, one point leading, one trailing. From behind, a smear outside her side down to the hip reads as a chop at her
   side: keep it head-wide behind the hair.
+- [P1 B4 pick r2 critic, S 4.0, E 5.0, W 5.0, N 3.5 (hidden: a tool swing 3.5); PICK E AND W PASS and are locked at round 2
+  (locked/thrust_pick_E_r2, thrust_pick_W_r2); S and N blocking] **A crisp unfaded smear line reads as a bowstring**: a
+  mid-tone band with no fade from its tail, beside a curved head, reads as a bowstring, and with the head as a scythe. Fade
+  it from the tail and keep it clear of the head.
+- [P1 B4 pick r2 critic] **A ground slit must not touch the head's outline**: a slit joined to the head's outline reads as
+  part of the head; the cut is a dark 1-2 px gap in the ground line beside the point.
+- [P1 B4 pick r2 critic] **A detached 1x4 tick is a stray**: a short streak floating in the air after the hit reads as a
+  mistake, not motion. A follow-through streak touches the path or goes.
+- [P1 B4 pick r2 critic] **A tool straight above the head reads as a finial; slant it over a shoulder** **[repeated: LESSONS
+  "straight above the head reads as a peg; wind it over one shoulder at a slant"]**: an end-on wedge centred over the ring of
+  her hands read as a spike on her head. Slant it over one shoulder, lopsided, the leading point higher, still coming down
+  toward the camera. From behind, a narrow cone out of the crown reads as a horn or antenna: a head-wide band over the crown,
+  faint at the top and brightest at the hairline. Facing S, a handle straight down from the belly to a dark tip reads as an
+  arrow or stake: slant it 45 degrees into a foreshortened head with both horns showing, with dirt chips at the bite.
+- [P1 B4 pick r2 critic] **Three wind-up frames with the head moving 1 px read as a hold** **[repeated: B4 axe r2, r5]**.

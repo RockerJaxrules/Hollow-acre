@@ -236,6 +236,11 @@ POLISH_BOX.update({'slash_legs': (12, 50, 38, 64)})
 # They ARE installed (P1 B4 hookup, behind ?sh=1), from the lock folders alone: the body into the tool's own sheets, the tool
 # into its per-frame tool sheets (tool_install() and tool_sheets() below); locks() and the walking sheet's install leave them out
 TOOL_LOCKS = {'f': {('axe', 'E'): 'thrust_axe_E_r4', ('axe', 'W'): 'thrust_axe_W_r4'}}
+# P1 B4: her PICK swing E and W passed under the same-round rule (rounds 1 and 2: 5.0 and 5.0 against a hidden swing of 4.5
+# and 3.5, both beat today's, nothing BLOCKING on them) and are locked at round 2 (locked/thrust_pick_E_r2,
+# thrust_pick_W_r2) after a fresh render matched judge/her_pick_r2 (every file, 0 px). Their body frames are the axe E
+# and W locks' body frames, pixel for pixel (one shared thrust body side on)
+TOOL_LOCKS['f'].update({('pick', 'E'): 'thrust_pick_E_r2', ('pick', 'W'): 'thrust_pick_W_r2'})
 # tool lock polish: (body, tool, facing, frame) -> [box names]: inside the boxes (x0, y0, x1, y1, exclusive) the body and
 # the tool may change and the frame's tool data is not held; outside them every pixel stays as locked
 TOOL_POLISH = {}
