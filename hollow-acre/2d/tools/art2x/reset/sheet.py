@@ -267,11 +267,13 @@ def head_key_parts(b):
     m = SM.BODIES[b]
     out = {}
     for f in 'SENW':
-        for lag in (0, 1):
-            if lag and f in 'NW' and not getattr(m, 'LEGS_' + f, None):
+        for lag in (0, 1, 'br'):
+            if lag == 1 and f in 'NW' and not getattr(m, 'LEGS_' + f, None):
                 continue                              # walk N and W not drawn for this body yet: their keys come with them
-            key = f + ('_lag' if lag else '')
-            x0, y0, rows = SM.head_rows(m, f, lag)
+            if lag == 'br' and not getattr(m, 'HEM_%s_BR' % f, None):
+                continue                              # the breath's held hair ends (idle frame 1), where the body has them
+            key = f + {0: '', 1: '_lag', 'br': '_br'}[lag]
+            x0, y0, rows = SM.head_rows(m, f, 1, 'BR') if lag == 'br' else SM.head_rows(m, f, lag)
             d = {'head': (rows, x0, y0)}
             hat = getattr(m, 'HAT_' + f, None)
             if hat:
@@ -294,13 +296,14 @@ def head_table(b):
     for k in range(8):
         t['walk_S_%d' % (k + 1)] = ('S_lag' if SM.HEM_LAG[k] else 'S', G.SWAY_S[k], G.BOB[k])
         t['walk_E_%d' % (k + 1)] = ('E_lag' if SM.HEM_LAG_E[k] else 'E', 0, G.BOB[k])
-    # P1 B1 and B2 (sample.idle_more, walk_N, walk_W): the breath's head holds on frame 1 and has settled 1 px on frame 2;
-    # the blink's head is at rest; walk N sways as walk S mirrored, walk W bobs as walk E
+    # P1 B1 and B2 (sample.idle_more, walk_N, walk_W): the breath's head settles 1 px on frames 1 and 2, on frame 1 with
+    # its hair ends held (the _br key); the blink's head is at rest; walk N sways as walk S mirrored, walk W bobs as walk E
     for name in SM.frames_b1b2(b):
         clip, f, k = name.split('_')
         k = int(k)
         if clip == 'idle':
-            t[name] = (f, 0, 1 if k == 2 else 0)
+            br = k == 1 and getattr(SM.BODIES[b], 'HEM_%s_BR' % f, None)
+            t[name] = (f + '_br' if br else f, 0, 1 if k in (1, 2) else 0)
         elif f == 'N':
             t[name] = ('N_lag' if SM.HEM_LAG[k - 1] else 'N', SM.SWAY_N[k - 1], G.BOB[k - 1])
         else:

@@ -189,9 +189,16 @@ def walk_N(b, k):
     return [rows_at(legs, 0, 5, 17 - sx, 48), rows_at(legs, 5, len(legs), 17, 48),
             rows_at(tr, 0, 6, tx + sx, ty + dy), rows_at(tr, 6, 10, tx, ty + dy), rows_at(tr, 10, 12, tx - sx, ty + dy)] + \
         extra(m, 'N', -sx, dy) + \
-        [layer(arm(m, 'ARM_SL', al), xl + G.ARM_SL_DX.get(al, 0) + sx, 37 + dy),
-         layer(arm(m, 'ARM_SR', ar), xr + G.ARM_SR_DX.get(ar, 0) + sx, 37 + dy)] + \
+        [layer(arm_n(m, 'L', al), xl + G.ARM_SL_DX.get(al, 0) + sx, 37 + dy),
+         layer(arm_n(m, 'R', ar), xr + G.ARM_SR_DX.get(ar, 0) + sx, 37 + dy)] + \
         [layer(hrows, hx + sx, hy + dy)]
+
+
+def arm_n(m, side, pose):
+    """walk N's arm: the body's own back-view pose (ARM_NL / ARM_NR: the hand at the side of the hip, round 1's critic)
+    where it types one, else walk S's (ARM_SL / ARM_SR)"""
+    own_n = getattr(m, 'ARM_N' + side, {}).get(pose)
+    return C.part(own_n) if own_n else arm(m, 'ARM_S' + side, pose)
 
 
 def walk_W(b, k):
@@ -218,26 +225,31 @@ def idle_rest(b, f):
 
 def idle_more(b, f, k):
     """idle frame k of facing f. The breath (k 1 and 2, today's one breath pose held two frames) is an exhale: the
-    chest, the shoulders and the arms settle 1 px and the torso folds one waist row away (BREATH[f]['cut']), so the hips, the
-    apron and the legs hold; the free hand flares 1 px out (Sun Haven's breath strips, measured). On k 1 the head lags
-    the chest a frame (a 1-row neck patch under it), on k 2 it has settled too. k 3 is the rest pose with the eyes shut
-    (BLINK); facing N, today's frame 3 is frame 0"""
+    head, the chest, the shoulders and the arms settle 1 px together on k 1 and the torso folds one waist row away
+    (BREATH[f]['cut'], or the body's own typed breath torso, BREATH[f]['torso'], where the chest outline moves too), so
+    the hips, the apron and the legs hold. The small parts come late (Sun Haven's breath strips, measured; round 1's
+    critic): on k 1 the hair's lower ends hold their place (the head's HEM_<F>_BR variant) and the hands go down with the
+    arms; on k 2 the ends have dropped the row and the free hand flares 1 px out. k 3 is the rest pose with the eyes
+    shut (BLINK); facing N, today's frame 3 is frame 0"""
     m = BODIES[b]
     if k == 3:
         g = m.BLINK.get(f)
         return idle_rest(b, f) + ([layer(g[2], g[0], g[1])] if g else [])
     br = m.BREATH[f]
     tx, ty, tr = getattr(m, 'TORSO_' + f)
-    cut = br['cut']
-    # the rows under the cut hold; the cut row is folded away; the rows above it settle 1 px
-    torso = [rows_at(tr, cut + 1, len(C.part(tr)), tx, ty), rows_at(tr, 0, cut, tx, ty + 1)]
-    hx, hy, hr = getattr(m, 'HEAD_' + f)
-    head = [P(br['neck']), layer(hr, hx, hy)] if k == 1 else [layer(hr, hx, hy + 1)]
+    if 'torso' in br:
+        torso = [P(br['torso'])]
+    else:
+        # the rows under the cut hold; the cut row is folded away; the rows above it settle 1 px
+        cut = br['cut']
+        torso = [rows_at(tr, cut + 1, len(C.part(tr)), tx, ty), rows_at(tr, 0, cut, tx, ty + 1)]
+    hx, hy, hr = head_rows(m, f, k == 1, 'BR')
+    head = [layer(hr, hx, hy + 1)]
 
     def arm_br(name, x, y, rows=None):
-        """an idle arm, settled 1 px with the shoulder; where the body types a breath variant of it (the free hand
-        flared out), that whole part at its own offset"""
-        sw = br.get('arms', {}).get(name)
+        """an idle arm, settled 1 px with the shoulder; on k 2, where the body types a breath variant of it (the free
+        hand flared out), that whole part at its own offset"""
+        sw = br.get('arms', {}).get(name) if k == 2 else None
         if sw:
             return layer(getattr(m, sw[0]), x + sw[1], y + 1)
         return layer(rows if rows is not None else arm(m, name), x, y + 1)
@@ -301,13 +313,13 @@ def head_walk(m, facing, k):
     return head_rows(m, facing, (HEM_LAG_E if facing in 'EW' else HEM_LAG)[k])
 
 
-def head_rows(m, facing, lag):
-    """the head part at rest, or with its hem's lagging variant: HEM_<F>_LAG replaces the head's last rows; a
-    (first row, rows) pair replaces the rows from that row on and may run longer than the head (a tip that hangs
-    below the head part's last row)"""
+def head_rows(m, facing, lag, kind='LAG'):
+    """the head part at rest, or with its hem's lagging variant: HEM_<F>_LAG (the walk's) or HEM_<F>_BR (the breath's
+    held ends) replaces the head's last rows; a (first row, rows) pair replaces the rows from that row on and may run
+    longer than the head (a tip that hangs below the head part's last row)"""
     x0, y0, rows = getattr(m, 'HEAD_' + facing)
     rows = C.part(rows)
-    hem = getattr(m, 'HEM_%s_LAG' % facing, None)
+    hem = getattr(m, 'HEM_%s_%s' % (facing, kind), None)
     if hem and lag:
         if isinstance(hem, tuple):
             h = C.part(hem[1])
