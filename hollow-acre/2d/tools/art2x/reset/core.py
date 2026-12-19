@@ -196,6 +196,13 @@ PAL = {
 PAL['m'].update(HAT_M)
 # round 18: his vest's highlight (the vest's light mixed with cloth.red's highlight, L* 67, C 35, hue 37), on the lit shoulder
 PAL['m']['h'] = mix(VEST_M[4], T('cloth', 'red', 5), 0.4)
+# round 21 (critic r20: in grey his belt and jeans made one near-black mass; lift the light on the thigh and knee a step):
+# the jeans' highlight, a step over their lit edge (a mix of denim light and navy highlight, L* 62, hue 259), on the
+# lit thigh and the knees only
+PAL['m']['d'] = mix(T('cloth', 'denim', 4), T('cloth', 'navy', 5), 0.3)
+# round 21 (walk S lock polish: the swung-back sleeve a step darker; r19: darker by losing the light, never by going grey):
+# a warm step under the shirt's base (a mix of tan shadow and tan base, L* 59, hue 67), 12 L* over the vest's base
+PAL['m']['c'] = mix(T('cloth', 'tan', 2), T('cloth', 'tan', 3), 0.5)
 
 EDGE_OK = set('oABQGWk1lr')   # what may sit on the silhouette: the outline, or a lit edge in a deep step (STANDARD §4)
 

@@ -267,18 +267,20 @@ oRRUTTTTTTTRRo..
 # waistband): the waist line 1 px near-black across the full width, the apron's top 2 rows a step darker (in the
 # bodice's shadow), the fold and the lit hem kept
 # round 20 (her lock polish, critic r19: the apron one flat rectangle): the hem uneven, the part right of the fold hanging
-# a row lower than the left (its lit lip a row down, the step where the fold meets the hem)
+# a row lower than the left. Round 21 (her lock polish, critic r20: at 1x still a flat brown block, the 1-row step looking
+# misaligned): the step 2 rows (the left part's lit lip at y52, the right part's at y54), a lit 1-row lip along each part
+# of the hem, and a second short fold (a lit ridge over its shadow) on the left running up into the gathers at the waist
 APRON_S = (17, 46, """
 ooooooooooooro.
 oosrrsttsrrsro.
 otssssstrssrrro
-outttttusttssro
-outtttttusttsro
-outtttttusttsro
-outttttttustsro
-ouuuuuuuutustso
-ooooooooouuuuso
-.........oooooo
+outusttusttssro
+outustttusttsro
+ouusttttusttsro
+ouuuuuuuuustsro
+ooooooooottusro
+........ouuuuso
+........ooooooo
 """)
 # round 7 (critic: the side apron a tan box outlined all round, a holster): the band round the waist with the bow at
 # the back; the skirt hangs from the band over the front of the thigh as cloth (its back edge and hem the apron's own

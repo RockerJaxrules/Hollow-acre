@@ -33,13 +33,14 @@ PAL = {
     'd': R('hair', 'auburn')[4],
     # round 17 (critic: brighten the orange lit edges on the front boards): the edge a mix of autumn light and highlight
     # (L* 71, C 55, was L* 65), the second bevel row a mix of autumn base and light (L* 56, C 48, was L* 53, C 40)
-    'e': C.mix(R('leaves', 'autumn')[3], R('leaves', 'autumn')[4], 0.4),
-    'E': C.mix(R('leaves', 'autumn')[4], R('leaves', 'autumn')[5], 0.5),
+    # round 21 (critic r20: at night the front is one dark mass; lift the board edges a step): the edge a mix of autumn
+    # light and highlight at 0.7 (L* 74, night luma up; still under the lid's light step, L* 76, so the lid leads in grey),
+    # the second bevel row autumn light itself (L* 64, C 59, was L* 56)
+    'e': R('leaves', 'autumn')[4],
+    'E': C.mix(R('leaves', 'autumn')[4], R('leaves', 'autumn')[5], 0.7),
     # the lid, the lightest plane, in three steps (round 14: it was 84 % one colour, flat): shadow copper light (the grain,
     # the far right), base a mix of copper light and ochre highlight, light a mix of that base and ochre highlight (the lit
     # back edge and front board's top row), hue 62 -> 79
-    # round 19: the splinter's lit top (the lid's light step; on the silhouette with no outline, see EDGE_OK)
-    'S': C.mix(C.mix(R('metal', 'copper')[4], R('cloth', 'ochre')[5], 0.35), R('cloth', 'ochre')[5], 0.5),
     'p': R('metal', 'copper')[4], 'P': C.mix(R('metal', 'copper')[4], R('cloth', 'ochre')[5], 0.35),
     'Q': C.mix(C.mix(R('metal', 'copper')[4], R('cloth', 'ochre')[5], 0.35), R('cloth', 'ochre')[5], 0.5),
     # the posts a step darker than the boards: lit edge rust base (hue 46), body rust shadow, deep a violet mix of copper
@@ -182,17 +183,11 @@ BRACKET_BR = (30, 21, """
 ijjjji
 iiiiii
 """)
-# round 19: the splinter wedge, rooted on the corner post under the bite, leaning out past the right outline.
-# Round 20 (critic r19: the bite reads as damage at 1x now, but the splinter reads as a straight PEG or stick): a wedge
-# 3 px deep at its root on the post (its lit top, its body and a shadow row under it), reaching 3 px past the right
-# outline and tapering, its tip turned up 1 px; the shadow row (the boards' shadow) along its underside
-SPLINTER = (36, 4, """
-...So
-SSSPo
-PPbo.
-bbo..
-oo...
-""")
+# round 19: the splinter wedge, rooted on the corner post under the bite, leaning out past the right outline. Round 20: a
+# wedge 3 px at its root, its tip turned up (critic r20: a HORN at 4x and a PEG at 1x). Round 21: laid level along the
+# lid's grain out of the bite it still read at 1x as a stub of board sticking out (a peg), while the bite alone reads as
+# damage at both 1x and 4x: the splinter is gone, the bite and its tooth carry the damage
+
 # the contact shadow: a ground layer behind the crate, pushed down and right. Round 13 (critic: it showed only as a small
 # block by the right foot, so the crate floated): a 2 px strip along the whole foot, reaching a little down and right.
 # Round 14 (critic: it ran up the whole right side like a UI drop shadow): only a band on the ground along the base,
@@ -204,11 +199,11 @@ SHADOW = (4, 27, """
 """)
 
 W, H = 42, 30
-EDGE_OK = set('oabfghiS')   # round 19: S, the splinter's lit top, sits on the silhouette unoutlined (the critic's ruling)
+EDGE_OK = set('oabfghi')
 
 
 def compose(shadow=True):
-    layers = [BODY, BRACE, BRACKET_TL, BRACKET_BR, SPLINTER]   # round 9: the band at the lit post's foot dropped; round 11: the split and the post cap dropped
+    layers = [BODY, BRACE, BRACKET_TL, BRACKET_BR]   # round 9: the band at the lit post's foot dropped; round 11: the split and the post cap dropped; round 21: the splinter dropped
     ch = C.compose([(C.part(r), x, y) for x, y, r in layers], W, H)
     a = C.render(ch, PAL)
     if not shadow:
