@@ -344,14 +344,20 @@ IDLE_W = [(14, 48, None), TORSO_W, APRON_W, APRON_W_PANEL, ('ARM_WN_REST', 21, 3
 
 # ---- idle frames 1 and 2 (today's one breath pose, held two frames at 3 a second): an exhale. Round 1 (critic: the
 # head, hair and chest dropped as one block, and frame 1's neck grew a row under a still head; side on the chest outline
-# never moved, a 1 px nod): the head, the chest, the shoulders and the arms settle 1 px TOGETHER on frame 1, the torso
-# folding one waist row away (cut: the torso part's row 7, a waist row that repeats the one over it) so the hips, the
-# apron and the legs hold; the small parts come late: the bob's lower ends hold their place on frame 1 (HEM_<F>_BR, the
-# head with those ends a row higher) and drop the row on frame 2, and the free hand flares 1 px out on frame 2. Side on
-# the bust's front edge comes in 1 px on both frames (TORSO_E_BR, TORSO_W_BR typed whole). Frame 3 is frame 0 with the
-# eyes shut (BLINK); facing N it is frame 0 (today's rule)
-# facing S her left hand (screen-right), easy at her side, flares out: the forearm a px further out from the elbow down
-# (whole part, sleeve rows as grids_shared.SLEEVES['ARM_SR_EASY'])
+# never moved, a 1 px nod). Round 2 (critic: the head and chest still drop as one 1 px block, so the face hops): round 3
+# keeps the face still. The head and the torso are frame 0's on both frames, so the eyes, the mouth, the collar and the
+# bodice top never leave frame 0's rows (and the neck can't grow: the collar doesn't move). The breath goes through the
+# shoulder caps, the arms, the trailing hair tips and the free hand (sample.idle_more):
+#   - frame 1: the shoulders settle. Each arm drops 1 px; an arm whose hand rests on the hip keeps the hand there, its
+#     shoulder cap (the sleeve's top 2 rows) dropping a row over an upper arm a row shorter (the <ARM>_BR parts below);
+#   - frame 2: the small parts come late: the hair tips a row lower (HEM_<F>_BR: facing S both flick curls, side on the
+#     back flick's curl, each moved whole so its lit pixels stay on the same curl pixels; facing N only the short flick,
+#     the crown and the long side holding, so the mass never shortens or squashes) and the free hand flared 1 px out;
+#   - side on the bust's front comes in 1 px on both frames (TORSO_E_BR, TORSO_W_BR: frame 0's torso with the bust's two
+#     lower rows a column in; the knot at the throat and the bodice top hold).
+# Frame 3 is frame 0 with the eyes shut (BLINK, locked at round 2); facing N it is frame 0 (today's rule).
+# Facing S her left hand (screen-right), easy at her side, flares out on frame 2: the forearm a px further out from the
+# elbow down (whole part, sleeve rows as grids_shared.SLEEVES['ARM_SR_EASY'], placed 1 px down with the dropped arm)
 ARM_SR_EASY_BR = """
 ..ooo...
 .oTTRo..
@@ -370,16 +376,17 @@ ARM_SR_EASY_BR = """
 .....oo.
 """
 # from behind the easy arm is her left (screen-left): the same flare, outward to the left (placed a px left of the rest
-# arm, the shoulder rows a px right inside the part so they hold)
+# arm, the shoulder rows a px right inside the part so they hold). Round 3: its sleeve rows in the back view's own
+# letters (grids_shared.ARM_SL_EASY as idle N wears it; round 2's were the front view's, 4 px changing on frame 2)
 ARM_SL_EASY_BR = """
 ...ooo..
 ..oUUTo.
 ..oUTTo.
 ..oUTRo.
-..oUTRo.
+..oTTRo.
 ...oTRo.
-..oTTo..
-..oRRo..
+..oUUo..
+..oQRo..
 ..o33o..
 .o32o...
 o32o....
@@ -388,90 +395,158 @@ o332o...
 .o21o...
 ..oo....
 """
-# side on, the exhaled torso (rows y38-y48; the rows above the cut settled 1 px, the cut row folded away as facing S and
-# N): the bust's front edge a px in (E: the knot and the bust's three rows end a column sooner; W the same on the left)
-TORSO_E_BR = (17, 38, """
+# the hand on the hip holds while the shoulder settles: the arm's cap (its top 2 rows) a row lower and the upper arm a
+# row shorter (one of its two equal rows gone), the elbow, the cuff and the hand on frame 0's rows. Facing S and N the
+# cap's inner corner holds on the shoulder line and its outer end dips a row (the shoulder slopes down and out), placed
+# at the rest arm's own place. Facing S her right arm (screen-left, rest at 10,37)
+ARM_SL_AKIMBO_BR = """
+.......o..
+.....ooUo.
+....oUUTo.
+...oUTTRo.
+..oUTTRo..
+..oUTTRo..
+.oTTTRo...
+.oTTTo....
+.oRRRooo..
+..o33322o.
+...oo3322o
+.....oo21o
+.......oo.
+"""
+# from behind her right arm (screen-right, rest at 29,37)
+ARM_SR_AKIMBO_BR = """
+..o.......
+.oRoo.....
+.oRRQo....
+.oTRQQo...
+.oRRQQo...
+..oRRQQo..
+...oRQQTo.
+....oTTTo.
+...ooRQQo.
+.o12222o..
+o1222oo...
+o11oo.....
+.oo.......
+"""
+# side on facing E the near arm (rest at 17,38): the cap comes in under the torso's shoulder line a row lower, placed
+# 1 px under the rest arm
+ARM_EN_REST_BR = """
+.....oUTo..
+....oUUTRo.
+...oUTTRo..
+..oUTTRo...
+.oUTTRo....
+.oUUUo.....
+.oQRRooo...
+..oo3322o..
+....oo332o.
+......oo2o.
+........o..
+"""
+# facing W the near arm (rest at 21,38)
+ARM_WN_REST_BR = """
+..oUTo.....
+.oUUTRo....
+..oUTTRo...
+...oUTTRo..
+....oUTTRo.
+.....oUUUo.
+...oooRRQo.
+..o3322oo..
+.o332oo....
+.o2oo......
+..o........
+"""
+# side on, the exhaled bust (frame 0's torso, rows y37-y48): the bust's two lower rows a column in at the front (E: its
+# right end; W: its left end); the knot at the throat (y38) and the bodice top hold
+TORSO_E_BR = (17, 37, """
 ..ooooooooooooo.
-..oUUUTTTTTyvxo.
-..oUUTTTTTTxyRo.
-..oUTTTTTTTTRRo.
+..oUUUTTTTTTyvxo
+..oUUTTTTTTTxyo.
+..oUTTTTTTTTTRo.
 ..olqqnnnnnmmQo.
 ..olqnnnnnnmmlo.
+...olqnnnnnmlo..
 ...olqnnnnnmlo..
 ...olqnnnnmmlo..
 ..olqnnnnnnmmlo.
 ..olnnnnnnnmllo.
 ..oNMMMMMMHHHo..
 """)
-TORSO_W_BR = (17, 38, """
+TORSO_W_BR = (17, 37, """
 .ooooooooooooo..
-.oyvxUUTTTTRRo..
-.oTyxUTTTTTRRo..
-.oRRUTTTTTTRRo..
+oyvxUUTTTTTRRo..
+.oyxUTTTTTTRRo..
+.oRUTTTTTTTRRo..
 .oQqqnnnnnmmlo..
 .olqnnnnnnmmlo..
+..olqnnnnnmlo...
 ..olqnnnnnmlo...
 ..olqnnnnmmlo...
 .olqnnnnnnmmlo..
 .olnnnnnnnmllo..
 .oNMMMMMMHHHo...
 """)
-# the bob's lower ends held a frame (frame 1, pasted with the head 1 px down, so these ends sit where they were on frame
-# 0): (the head part's first row replaced, its rows from there). S: the short side's flick and the lower lip of that
-# side, and the long side's turned-up tip; E and W: the back flick and (E) the back's lower edge; N: the short side's
-# flick and the long side's end (its flare a row shorter)
-HEM_S_BR = (14, """
-.o..oDDDCo3234jj33333jj32BCDCCBo....
-oEo.oEDDCoo2bb433332333bbBCDCCBo....
-oEDooEDDCCBo33433p33p33322BCDCBo....
-oDEDDDDDCCCBo33333pp3322oBCCDDCBo.o.
-.oDDDDDDCCCBAoo3343322ooBCCCDDCBooEo
-..ooBCCCCBBAAooooooooooBCCCCCDDDDEEo
-....oBCBBAAoo..o22111o.oBCCCCCDDDDo.
-....ooooooo............oABCCCCBDEo..
-........................oABBCCDDoo..
+# the hair tips a row lower on frame 2 (the head at rest; (the head part's first row replaced, its rows from there)).
+# S: both flick curls moved down whole (the short side's curl at x6-10, the long side's tip at x39-41) and the short
+# side's underside a row lower, settling back onto the shoulder cap that dropped on frame 1; the face unchanged
+HEM_S_BR = (15, """
+....oEDDCoo2bb433332333bbBCDCCBo....
+.o..oEDDCCBo33433p33p33322BCDCBo....
+oEo.oDDDCCCBo33333pp3322oBCCDDCBo...
+oEDooDDDCCCBAoo3343322ooBCCCDDCBo...
+oDEDDDDDCCCBAooooooooooBCCCCCDDBBoo.
+.oDDDCCCCBBAAo.o22111o.oBCCCCCDDDEEo
+..ooBBCBBAAoo..........oABCCCCBDEDo.
+....ooooooo.............oABBCCDDoo..
 .........................ooBBBoo....
 ...........................ooo......
 """)
-HEM_E_BR = (13, """
-..o..oDDCCCCBCCCBB2233wij333o..
-.oEo.oDDCCCCCBCCBB22b33jj332o..
-.oEDooDCCCCCCBCBB3222333333o...
-.oDEDDDCCCCCCBBBA222223333po...
-..oDDDDCCCCCCBBAAo111223333o...
-...ooCCBBCCBBAAAoo111223ooo....
-.....ooooABBAAooooo1122o.......
-.........ooooo....o2211o.......
+# E: the back flick's curl (x7-11) moved down whole, its foot on the lock's underside a row lower
+HEM_E_BR = (14, """
+.....oDDCCCCCBCCBB22b33jj332o..
+..o..oDCCCCCCBCBB3222333333o...
+.oEo.oDCCCCCCBBBA222223333po...
+.oEDooDCCCCCCBBAAo111223333o...
+.oDEDDCCCCCBBAAAoo111223ooo....
+..oDDDCBBABBAAooooo1122o.......
+...ooooooooooo....o2211o.......
 ..................o2211o.......
 """)
-HEM_W_BR = (16, """
-.....op3333222BACCCCCCCBo...o..
-.....o4333221BCCCDCCCCCBo..oEo.
-......ooo32211oCCCCBDCCBoooDEo.
-.........o2211oBCCBCDCCBBDDEEo.
-.........o1122ooBCCCCDCCBDDoo..
-.........o1122o.oABCCCBDEoo....
-.................oABBCCDDo.....
-..................ooBBBoo......
+# W: the back flick's curl (x36-40) moved down whole, the long lock's own lit line holding
+HEM_W_BR = (17, """
+.....o4333221BCCCDCCCCCBo......
+......ooo32211oCCCCBDCCBo...o..
+.........o2211oBCCBCDCCBBo.oEo.
+.........o1122ooBCCCCDCCBooDEo.
+.........o1122o.oABCCCBDEDDEEo.
+.................oABBCCDDDDoo..
+..................ooBBBoooo....
 ....................ooo........
 """)
-HEM_N_BR = (15, """
-.......oDDCCACCCCCCCBACCCCBoo.......
-........oDCCoBCCCCCCBoCCCCDDEo......
-........oDCCBooo43332oBBBCDEo.......
-.......oDDCCBo.o43332oooooooo.......
-......oDDDCBo..o33321o..............
-.....oDDDDCBo..o23321o..............
+# N: only the short flick (screen-right, her right) a row lower, the lock a row longer over it; the crown and the long
+# side hold, so from behind the mass keeps its height (round 2's critic: the crown dropping over held ends squashed it)
+HEM_N_BR = (16, """
+........oDCCoBCCCCCCBoCCCCBo........
+........oDCCBooo43332oCCCCBoo.......
+.......oDDCCBo.o43332oBCCCDDEo......
+......oDDDCBo..o33321ooBBCDEo.......
+.....oDDDDCBo..o23321o.oooooo.......
 ....oEDDDCCBo.......................
+...oEDDDCCBBo.......................
 ...oDDCCCBBAo.......................
 ....ooooooooo.......................
-....................................
 """)
+# per facing: the torso for frames 1-2 (frame 0's where none is named) and each arm's part per frame, (part or None,
+# dx, dy); an arm not named drops 1 px whole on both frames
+_AK = lambda p, dy: {1: (p, 0, dy), 2: (p, 0, dy)}
 BREATH = {
-    'S': {'cut': 7, 'arms': {'ARM_SR_EASY': ('ARM_SR_EASY_BR', 0)}},
-    'E': {'torso': TORSO_E_BR},
-    'N': {'cut': 7, 'arms': {'ARM_SL_EASY': ('ARM_SL_EASY_BR', -1)}},
-    'W': {'torso': TORSO_W_BR},
+    'S': {'arms': {'ARM_SL_AKIMBO': _AK('ARM_SL_AKIMBO_BR', 0), 'ARM_SR_EASY': {2: ('ARM_SR_EASY_BR', 0, 1)}}},
+    'N': {'arms': {'ARM_SR_AKIMBO': _AK('ARM_SR_AKIMBO_BR', 0), 'ARM_SL_EASY': {2: ('ARM_SL_EASY_BR', -1, 1)}}},
+    'E': {'torso': TORSO_E_BR, 'arms': {'ARM_EN_REST': _AK('ARM_EN_REST_BR', 1)}},
+    'W': {'torso': TORSO_W_BR, 'arms': {'ARM_WN_REST': _AK('ARM_WN_REST_BR', 1)}},
 }
 
 # ---- idle frame 3, the blink: the lids down. Round 1 (critic: the lid in the skin's shadow read as a reddish band
@@ -501,7 +576,8 @@ oo33
 }
 
 # ---- walk N (from behind), frames 1-8 at x0 17, y0 48: her own legs, typed for the back view (the backs of the knees
-# a crease right over the cuff, the boots' heels, the lit edge on each leg's left side only, stopping 2 rows over the
+# a crease right over the cuff, about 7 rows over the sole: round 3, critic r2, a 2 px crease in the deep step G, so the
+# leg reads from behind; the boots' heels, the lit edge on each leg's left side only, stopping 2 rows over the
 # cuff, the cuff lit on its left px). Walk S's timing (BOB, sample.HEM_LAG) and depth (the leg nearer the camera lower on
 # the screen and lit, the far one shorter and a step darker), but walking AWAY: the leading foot lands high (far) and the
 # planted foot is carried DOWN the frame 2 rows a frame as the body goes up the screen (soles y57, 59, 61, 63), so the
@@ -510,8 +586,9 @@ oo33
 # her left toes off; her right arm swings back (sample.walk_N)
 LEGS_N = [
     # 1 contact: R' (her right) lands far, heel down (sole y57), a step darker; L' toes off near: round 1 (critic: a stilt,
-    # the dark sole lost in the outline) the shin ends 2 rows higher, the heel lifted over a lit 3x2 sole, the toe's
-    # outline on the frame's foot (y63)
+    # the dark sole lost in the outline) the shin ends 2 rows higher, the heel lifted over a lit sole, the toe's outline on
+    # the frame's foot (y63). Round 2's critic (a taper reads as a pointed toe; the sole one grey step off the trousers):
+    # the sole 4x2, the planted boot's full width, in the boots' lit tan (e, step 5), a shade pixel at its lower right
     """
 .oNMMMMHHHHHGo.
 .oNMMMMoHHHHGo.
@@ -520,15 +597,15 @@ LEGS_N = [
 ..oNMMHoHHHGo..
 ..oNMMHoHHGGo..
 ..oMMMHoXXXWo..
-..oMHMHoXXXWo..
+..oMGGHoXXXWo..
 .oNMMMHoXXWWo..
 .oMMMHHoooooo..
 ..oZYYXo.......
 ..oYYYXo.......
 ..oXYYWo.......
-..oZZZo........
-..oZZZo........
-...ooo.........
+..oeeeeo.......
+..oeeeZo.......
+...oooo........
 """,
     # 2 down: R' planted, the knee giving, carried down to y59; L' lifted behind toward the camera, its sole showing (y61)
     """
@@ -537,9 +614,9 @@ LEGS_N = [
 ..oNMMMoMHHHo..
 ..oNMMMoMHHGo..
 ..oNMMHoMHHGo..
-..oMMMHoMGHGo..
+..oMMMHoMGGGo..
 ..oMMMHoNMMHGo.
-..oMHMHoMMHHGo.
+..oMGGHoMMHHGo.
 .oNMMMHoXYXWo..
 .oMMMHHoXYXWo..
 ..oZYYXoXXXWo..
@@ -555,9 +632,9 @@ LEGS_N = [
 .oNMMMMoHHHHGo.
 ..oNMMMoMHHHo..
 ..oMMMHoMHHGo..
-..oMHMHoMHHGo..
+..oMGGHoMHHGo..
 ..oNMMHoMHHGo..
-.oMMMHHoMGHGo..
+.oMMMHHoMGGGo..
 ..oZYYXoNMMHGo.
 ..oYYYXoMMHHGo.
 ..oWXXWoXYXWo..
@@ -578,7 +655,7 @@ LEGS_N = [
 ..oXXXWoMHHGo..
 ..oXXXWoMHHGo..
 ..oWXXWoMHHGo..
-..ooooooMGHGo..
+..ooooooMGGGo..
 .......oNMMHGo.
 .......oMMHHGo.
 .......oXYXWo..
@@ -588,7 +665,7 @@ LEGS_N = [
 .......oooooo..
 """,
     # 5 contact: L' lands far, heel down (y57), a step darker; R' toes off near, the shin 2 rows higher, the heel lifted
-    # over a lit 3x2 sole, the toe's outline on the frame's foot (y63)
+    # over a lit sole (round 3: 4x2 at the boot's full width, in the lit tan e), the toe's outline on the frame's foot
     """
 .oNMMMMHHHHHGo.
 .oNMMMMoHHHHGo.
@@ -597,15 +674,15 @@ LEGS_N = [
 ..oHHHGoMHHGo..
 ..oHHGGoMHHGo..
 ..oXXXWoMHHGo..
-..oXXXWoMGHGo..
+..oXXXWoMGGGo..
 ..oXXWWoNMMHGo.
 ..ooooooMMHHGo.
 .......oXYXWo..
 .......oXYXWo..
 .......oXXXWo..
-.......oZZZo...
-.......oZZZo...
-........ooo....
+.......oeeeeo..
+.......oeeeZo..
+........oooo...
 """,
     # 6 down: L' planted, the knee giving (y59); R' lifted behind toward the camera, its sole showing (y61)
     """
@@ -614,9 +691,9 @@ LEGS_N = [
 ..oNMMMoMHHHo..
 ..oNMMMoMHHGo..
 ..oMMMHoMHHGo..
-..oMHMHoMHHGo..
+..oMGGHoMHHGo..
 .oNMMMHoMHHGo..
-.oMMMHHoMGHGo..
+.oMMMHHoMGGGo..
 ..oZYYXoNMMHGo.
 ..oZYYXoMMHHGo.
 ..oYYYXoXYXWo..
@@ -632,9 +709,9 @@ LEGS_N = [
 .oNMMMMoHHHHGo.
 ..oNMMMoMHHHo..
 ..oNMMMoMHHGo..
-..oNMMHoMGHGo..
+..oNMMHoMGGGo..
 ..oMMMHoNMMHGo.
-..oMHMHoMMHHGo.
+..oMGGHoMMHHGo.
 .oNMMMHoXYXWo..
 .oMMMHHoXYXWo..
 ..oZYYXoWXXWo..
@@ -656,7 +733,7 @@ LEGS_N = [
 ..oMMMHoXXXWo..
 ..oMMMHoWXXWo..
 ..oMMMHoooooo..
-..oMHMHo.......
+..oMGGHo.......
 .oNMMMHo.......
 .oMMMHHo.......
 ..oZYYXo.......
@@ -670,7 +747,10 @@ LEGS_N = [
 # toward the camera (mid, fwd1, fwd2: from behind the arm hanging and swung back) keep walk S's sleeves, but the forearm
 # hangs straight from the elbow and steps a px OUT, so the hand sits at the side of the hip, a row lower for fwd1 and two
 # rows lower and a px wider for fwd2 (nearer the camera). The poses swung away (back1, back2) stay walk S's: the hand
-# tucked behind the hip. Placed as ARM_SL / ARM_SR (sample.walk_N)
+# tucked behind the hip. Placed as ARM_SL / ARM_SR (sample.walk_N). Round 3 (critic r2: at the extreme swing the
+# lowered, widened hand flared off the hip and read as an ARM HELD OUT): fwd2's forearm hangs straight from the elbow
+# (no step out), 2 px, and the hand widens a px INWARD, its inner edge pressed on the hip, its outer edge on the
+# forearm's line
 ARM_NL = {
     'mid': """
 ......ooo......
@@ -717,14 +797,14 @@ ARM_NL = {
 ......oTTo.....
 ......oRRo.....
 ......o33o.....
-.....o333o.....
-.....o332o.....
-.....o332o.....
-.....o332o.....
-....o3332o.....
-....o3322o.....
-.....o221o.....
-......ooo......
+......o33o.....
+......o32o.....
+......o32o.....
+......o32o.....
+......o332o....
+......o322o....
+.......o21o....
+........oo.....
 """,
 }
 ARM_NR = {
@@ -773,14 +853,14 @@ ARM_NR = {
 .....oTTo......
 .....oRRo......
 .....o21o......
-.....o221o.....
-.....o221o.....
-.....o221o.....
-.....o221o.....
-.....o2221o....
-.....o2211o....
-.....o111o.....
-......ooo......
+.....o21o......
+.....o21o......
+.....o21o......
+.....o21o......
+....o221o......
+....o211o......
+....o11o.......
+.....oo........
 """,
 }
 # the hem's lag from behind (sample.HEM_LAG frames 3-4 and 7-8, as walk S): the long side (screen-left, her left) hangs
@@ -1026,16 +1106,18 @@ oTTTRo......
 # walk W shows it only on its forward swing, the hand peeking in front of the chest, as walk E does
 _FAR = str.maketrans({'U': 'R', 'T': 'R', 'R': 'Q', '3': '2', '2': '1'})
 ARM_WF_WALK = {k: (x0, y0, rows.translate(_FAR)) for k, (x0, y0, rows) in ARM_WN_WALK.items()}
-# the hem's lag facing W (frames 3-4 and 7-8, as walk E's HEM_E_LAG): the back flick (screen-right) loses its turned-up
-# tip and hangs 2 rows lower; round 1 (critic: flat, it read as a stiff spike, a stick at 4x) its tip bends down a row,
-# the lit end on the bend; the last eight head rows (y33-y40)
+# the hem's lag facing W (frames 3-4 and 7-8, as walk E's HEM_E_LAG): the back flick (screen-right) hangs 2 rows lower;
+# round 1 (critic: flat, it read as a stiff spike, a stick at 4x) its tip bent down a row. Round 3 (critic r2: its lit
+# pixel jumped from curl pixel to curl pixel between the rest and the lag frames): the rest flick's own curl, its lit
+# pixels and all, moved down 2 rows whole, the lock above it 2 rows longer (the tip trails the head's rise by 2 px; the
+# curl turns up as at rest, so it is no flat spike); the last eight head rows (y33-y40)
 HEM_W_LAG = """
 .....o4333221BCCCDCCCCCBo......
 ......ooo32211oCCCCBDCCBo......
-.........o2211oBCCBCDCCBBooo...
-.........o1122ooBCCCCDCCDDDDo..
-.........o1122o.oABCCCBCCDDDEo.
-.................oABBCCDDoooDo.
-..................ooBBBoo...o..
-....................ooo........
+.........o2211oBCCBCDCCBBo..o..
+.........o1122ooBCCCCDCCBDooEo.
+.........o1122o.oABCCCBDEDDDEo.
+.................oABBCCDDDDEEo.
+..................ooBBBooDDoo..
+....................ooo..oo....
 """

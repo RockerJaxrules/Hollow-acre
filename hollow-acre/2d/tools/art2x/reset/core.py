@@ -237,6 +237,10 @@ PAL['m']['d'] = mix(T('cloth', 'denim', 4), T('cloth', 'denim', 5), 0.42)
 # round 21 (walk S lock polish: the swung-back sleeve a step darker): kept for the record; the jacket's swung-back
 # sleeves now go a step down on the jacket's own ramp
 PAL['m']['c'] = mix(T('cloth', 'tan', 2), T('cloth', 'tan', 3), 0.5)
+# P1 B1/B2 her round 3 (critic r2: walk N's toe-off sole, in the boots' lit step Z, is only one grey step off the
+# trousers): her boots' highlight, a lit tan for a sole turned to the camera (step 5 of her shoe slot): a mix of wood.dark
+# light and cloth.tan base (L* 51, hue 68), carrying the boots' violet -> warm shift on past Z (L* 36, hue 58)
+PAL['f']['e'] = mix(T('wood', 'dark', 4), T('cloth', 'tan', 3), 0.3)
 
 EDGE_OK = set('oABQGWk1lr')   # what may sit on the silhouette: the outline, or a lit edge in a deep step (STANDARD §4)
 

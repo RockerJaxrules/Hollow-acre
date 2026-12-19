@@ -54,7 +54,7 @@ LAYERS = {
                                   'metal': ('metal', 'cloth', {'x': 2, 'y': 3, 'v': 4})}, {}),
         'outer': ('pl_outer_apron', {'outer': ('outer', 'cloth', {'r': 1, 's': 2, 't': 3, 'u': 4})}, {}),
         'bottom': ('pl_bottom_trousers', {'bottom': ('bottom', 'cloth', {'G': 1, 'H': 2, 'M': 3, 'N': 4})}, {}),
-        'shoes': ('pl_shoes_ridingboots', {'shoes': ('shoes', 'cloth', {'W': 1, 'X': 2, 'Y': 3, 'Z': 4})}, {'fixed': 'z'}),
+        'shoes': ('pl_shoes_ridingboots', {'shoes': ('shoes', 'cloth', {'W': 1, 'X': 2, 'Y': 3, 'Z': 4, 'e': 5})}, {'fixed': 'z'}),
     },
     # his figure is redesigned concept-first (P1_ROLLOUT §2); these are the sample's pieces, for the tools and checks only
     'm': {
@@ -301,14 +301,15 @@ def head_table(b):
     for k in range(8):
         t['walk_S_%d' % (k + 1)] = ('S_lag' if SM.HEM_LAG[k] else 'S', G.SWAY_S[k], G.BOB[k])
         t['walk_E_%d' % (k + 1)] = ('E_lag' if SM.HEM_LAG_E[k] else 'E', 0, G.BOB[k])
-    # P1 B1 and B2 (sample.idle_more, walk_N, walk_W): the breath's head settles 1 px on frames 1 and 2, on frame 1 with
-    # its hair ends held (the _br key); the blink's head is at rest; walk N sways as walk S mirrored, walk W bobs as walk E
+    # P1 B1 and B2 (sample.idle_more, walk_N, walk_W): round 3, the breath's head holds frame 0's place (the face still);
+    # on frame 2 its hair tips are a row lower (the _br key); the blink's head is at rest; walk N sways as walk S
+    # mirrored, walk W bobs as walk E
     for name in SM.frames_b1b2(b):
         clip, f, k = name.split('_')
         k = int(k)
         if clip == 'idle':
-            br = k == 1 and getattr(SM.BODIES[b], 'HEM_%s_BR' % f, None)
-            t[name] = (f + '_br' if br else f, 0, 1 if k in (1, 2) else 0)
+            br = k == 2 and getattr(SM.BODIES[b], 'HEM_%s_BR' % f, None)
+            t[name] = (f + '_br' if br else f, 0, 0)
         elif f == 'N':
             t[name] = ('N_lag' if SM.HEM_LAG[k - 1] else 'N', SM.SWAY_N[k - 1], G.BOB[k - 1])
         else:

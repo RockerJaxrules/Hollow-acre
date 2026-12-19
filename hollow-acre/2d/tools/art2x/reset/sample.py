@@ -224,35 +224,31 @@ def idle_rest(b, f):
 
 
 def idle_more(b, f, k):
-    """idle frame k of facing f. The breath (k 1 and 2, today's one breath pose held two frames) is an exhale: the
-    head, the chest, the shoulders and the arms settle 1 px together on k 1 and the torso folds one waist row away
-    (BREATH[f]['cut'], or the body's own typed breath torso, BREATH[f]['torso'], where the chest outline moves too), so
-    the hips, the apron and the legs hold. The small parts come late (Sun Haven's breath strips, measured; round 1's
-    critic): on k 1 the hair's lower ends hold their place (the head's HEM_<F>_BR variant) and the hands go down with the
-    arms; on k 2 the ends have dropped the row and the free hand flares 1 px out. k 3 is the rest pose with the eyes
-    shut (BLINK); facing N, today's frame 3 is frame 0"""
+    """idle frame k of facing f. The breath (k 1 and 2, today's one breath pose held two frames) is an exhale. Round 3
+    (round 2's critic: the head and the chest dropping 1 px as one block made the face hop): the face, the collar and the
+    bodice top hold frame 0's rows (the head and the torso are frame 0's), and the breath goes through the shoulder caps,
+    the arms, the trailing hair tips and the free hand. On k 1 the shoulders settle: each arm drops 1 px (BREATH[f]['arms']
+    names a typed variant where the whole arm can't: a hand on the hip stays on the hip, its cap dropping a row over an
+    upper arm a row shorter). On k 2 the small parts come late (Sun Haven's breath strips, measured): the hair tips a row
+    lower (the head's HEM_<F>_BR variant) and the free hand flared 1 px out. Side on the bust's front comes in 1 px on
+    both frames (BREATH[f]['torso'], typed whole, the knot at the throat held). The hips, the apron and the legs hold.
+    k 3 is the rest pose with the eyes shut (BLINK, locked at round 2); facing N, today's frame 3 is frame 0"""
     m = BODIES[b]
     if k == 3:
         g = m.BLINK.get(f)
         return idle_rest(b, f) + ([layer(g[2], g[0], g[1])] if g else [])
     br = m.BREATH[f]
-    tx, ty, tr = getattr(m, 'TORSO_' + f)
-    if 'torso' in br:
-        torso = [P(br['torso'])]
-    else:
-        # the rows under the cut hold; the cut row is folded away; the rows above it settle 1 px
-        cut = br['cut']
-        torso = [rows_at(tr, cut + 1, len(C.part(tr)), tx, ty), rows_at(tr, 0, cut, tx, ty + 1)]
-    hx, hy, hr = head_rows(m, f, k == 1, 'BR')
-    head = [layer(hr, hx, hy + 1)]
+    torso = [P(br['torso'] if 'torso' in br else getattr(m, 'TORSO_' + f))]
+    hx, hy, hr = head_rows(m, f, k == 2, 'BR')
+    head = [layer(hr, hx, hy)]
 
     def arm_br(name, x, y, rows=None):
-        """an idle arm, settled 1 px with the shoulder; on k 2, where the body types a breath variant of it (the free
-        hand flared out), that whole part at its own offset"""
-        sw = br.get('arms', {}).get(name) if k == 2 else None
-        if sw:
-            return layer(getattr(m, sw[0]), x + sw[1], y + 1)
-        return layer(rows if rows is not None else arm(m, name), x, y + 1)
+        """an idle arm on breath frame k: BREATH[f]['arms'][name][k] = (the typed part or None, dx, dy); by default the
+        arm drops 1 px whole with its shoulder cap"""
+        part, dx, dy = br.get('arms', {}).get(name, {}).get(k, (None, 0, 1))
+        if part:
+            return layer(getattr(m, part), x + dx, y + dy)
+        return layer(rows if rows is not None else arm(m, name), x + dx, y + dy)
 
     if f == 'S':
         return [layer(getattr(m, 'LEGS_S_EASY', G.LEGS_S_EASY), 17, 48)] + torso + extra(m, 'S') + \
