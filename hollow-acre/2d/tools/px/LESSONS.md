@@ -3841,3 +3841,18 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   (her LOCKED walk E's flat flick against walk W's bent one) disagrees every time she turns: fix walk E's flick, with its
   planted-boot creep, the next time walk E is opened. Walk W's planted boot drew no slide: holding heel and toe on the
   same ground columns from contact to toe-off works.
+- [P1 B1/B2 her r3 critic, idle 7.0, walk N 7.0, walk W 7.0 (hidden walks 7.5, 7.0, 7.5, 7.5; bars 8.0, pass 7.5); two
+  rounds under 0.5 of movement: a PLATEAU, round 4 changes approach] **Only outline changes read at 1x; a breath moves the
+  elbow and a hair tuft on the silhouette.** The hidden idles move whole hair tufts on the outline; ours moved 1 px parts
+  inside it (a cap seam, a curl's lit pixel), which the eye does not see at 1x. Held: the still face, the sole, the hands.
+- [P1 B1/B2 her r3 critic] **An arm with its hand on the hip swings its elbow out when the shoulder drops**: the shoulder
+  lower and the hand fixed make the elbow move OUT (the arm keeps its length), never an upper arm a row shorter. Side on,
+  a knot left where it was while the bust pulls in sticks out 1 px: what sits on a moving part moves with it.
+- [P1 B1/B2 her r3 critic] **A forearm hanging dead straight into a square hand reads as hanging**, not swinging: at the
+  extreme the elbow steps out past the sleeve line and the forearm angles back in to the hand.
+- [P1 B1/B2 her r3 critic] **A lag swings the tip on an arc; lengthening the lock reads as growth** **[repeated: man r4,
+  "a lag that moves a whole block reads as a lump"]**: the lock keeps its rest length; only the curl's last 3 px drop 2
+  rows and come 1 px in, the curl's top a row lower. Lag a tip, never a whole part.
+- [P1 B1/B2 her r3 critic] **A hairstyle detail must match in every facing**: a curled flick facing W against a flat
+  pointed one facing E reads as a change of hairstyle every time she turns. A lock fixed in one facing opens its mirror
+  as lock polish (scored, reverted if it drops).
