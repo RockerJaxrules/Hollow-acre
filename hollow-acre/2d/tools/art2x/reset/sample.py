@@ -599,7 +599,7 @@ def check_tools(b):
                 both = C.compose([(r, x0, y0) for r in parts])
                 # a haft may end against her fist (the fist holds it): a tool pixel is open only where the frame the
                 # game composes (the body under and over the tool) is empty beside it
-                body = C.compose(frames_b3a(b)['thrust_%s_%d' % (f, k)]) if tool == 'axe' else None
+                body = C.compose(frames_b3a(b)['thrust_%s_%d' % (f, k)]) if tool in ('axe', 'pick') else None
                 pr = C.lint(both, edge_ok=set('o'))
                 if body is not None:
                     h_, w_ = body.shape

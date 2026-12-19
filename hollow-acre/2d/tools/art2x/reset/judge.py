@@ -22,7 +22,7 @@ out (sheet.py; default spr/sh/pl for both bodies, --dir to read another folder p
   <clip>_<b>_grey_4x.png / _night_4x.png
 A frame the sheets don't draw yet is left blank in the strips (and out of the loop). The layers are laid in the game's order
 (wardrobe378.js WD_Z); every layer sheet in the folder for that body is worn (--look picks which by their ids).
-P1 B4: a tool clip (thrust_axe) whose body draws the tool per frame (tools_<b>.py, sample.tool_parts) wears it, composed in
+P1 B4: a tool clip (thrust_axe, thrust_pick) whose body draws the tool per frame (tools_<b>.py, sample.tool_parts) wears it, composed in
 the game's order (the back part, the body, the front part, the smear on its own z), and its TODAY rows wear today's stamped
 tool (src/toolfx.js ported, read only: the grip table, the 3x3 majority rotation, frame 4's smear, the fists sheet);
 --notool shows the body alone. Thrust clips also get <clip>_<b>_<F>_gametiming.gif (main.js TH over 0.72 s, 400 ms at
@@ -196,7 +196,9 @@ def wear(folder, b, tool, ids=None):
     (row -> 9-bit mask: a frame every worn layer draws)"""
     import glob as _g
     names = sorted(os.path.basename(p)[:-5] for p in _g.glob(os.path.join(folder, 'pl_*_%s.json' % b)))
-    plain = [n for n in names if not any(n.endswith(t + '_' + b) for t in TOOLS)]
+    # the per-frame tool sheets (pl_tool_<kind>_<part>_<b>, the tool layout) are not body layers: a tool clip draws its
+    # tool from tools_<b>.py (sample.thrust_tool_rgba), so they are left out here
+    plain = [n for n in names if not n.startswith('pl_tool_') and not any(n.endswith(t + '_' + b) for t in TOOLS)]
     if ids:
         plain = [n for n in plain if n == 'pl_base_' + b or any(n.endswith('_%s_%s' % (i, b)) for i in ids)]
     if not plain:

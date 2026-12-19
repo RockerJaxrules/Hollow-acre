@@ -41,7 +41,7 @@ PAL = {k: '#%02x%02x%02x' % v for k, v in TOOL_PAL.items()}
 PAL['o'] = C.OUTLINE
 PAL['h'] = '#cc9e62'      # round 2: the haft's lit edge (a pale worn wood, L* about 67), never recoloured
 SMEAR_LETTERS = 'lm'
-TOOLS = ('axe',)
+TOOLS = ('axe', 'pick')
 
 AXE = {}
 # ---- the axe, her thrust rows 12-15 (P1 B4). Rounds 1-3 (measured first: LESSONS "P1 B4 axe, measured first"; the
@@ -598,4 +598,300 @@ AXE['N'] = [
     dict(origin=(10, 48), back=_EDGE_N, front=None, tip=(14, 54), smear=(7, 41, _N_STREAK6, 'back')),   # 6
     dict(origin=(5, 48), back=_put(16, 14, _steps(12, 0, 4, -1) + [(_READY_W, 0, 4)]), front=None,
          tip=(6, 56), smear=None),   # 7
+]
+
+
+PICK = {}
+# ---- the PICK, her thrust rows 12-15 (P1 B4, pick round 1). The pick swings on the SAME thrust body as the axe (grids_f
+# THRUST_<F>): today's pick sheet draws its own body rows (a higher wind-up, a lower strike than today's axe), but her
+# reset thrust body already winds up over the crown and strikes down to the ground, so it serves both; the axe E and W
+# body locks hold it. Measured first (LESSONS "P1 B4 pick, measured first"): Lynn's pickaxe (npc_animations, STUDY AND
+# MEASURE ONLY) is a crescent 26 rows tip to tip, 3-5 px thick with its outline, its two points curving toward the
+# handle, in four tones (light on the outer edge, mid, dark, the darkest on the inner edge by the handle), on a short
+# handle mostly hidden in her hands; never rotated: hanging behind her, in front on the hit, lowered edge on.
+#   - ONE HEAD, hand-typed per angle (no rotation but quarter turns and mirrors, STANDARD §7): side on upright
+#     (_P_UP: the haft up into an eye boss, two horns arching out and drooping to points, 17 px tip to tip, 3 px of metal
+#     at the eye tapering to 1 at the points; the top lit l, the underside b, the socket s, the striking point honed e);
+#     its quarter turn for the strike (_P_STRIKE_E: the haft level from the fists, the head upright, the striking point
+#     down into the ground); a steep view (_P_H27: the haft 1 column every 2 rows, the head across it) and a 45 degree
+#     view (_P_H45), drawn over a geometric underlay of the same arch (planning only) and every pixel then typed and lit
+#     by hand; the rest (_P_REST_S: _P_H45 turned twice a quarter, the striking point resting on the ground, the haft
+#     up to the hands); end on (_P_END_S: the swing straight at the camera, the striking point down under the fists, a
+#     narrow spike lit on its left, not a round knob). Each W/N view is its mirror relit from the top left by hand.
+#   - ONE LIE through the move: the striking point (e, where the tip is) leads the swing in every frame: up and forward
+#     on the wind-up, forward over the crown on 4, down into the ground on the hit.
+#   - the haft lit on its left (h, a fixed colour), the metal in TOOL_PAL's s b m l e, the wood D M L (here M).
+#   - the smear (frame 5): the axe's band over the same path, ended above the head's top point with the head's outline
+#     kept where they meet, its last rows in the mid tone m only so the head (lit l, honed e) stays brighter than the
+#     smear's end; frame 6 a short streak above the head.
+#   - the fists over the handle: the front part never covers a fist; the tip on the striking point.
+#   - E and W first; S and N as working versions on the axe's round 4 placements (the knot over the crown, end on at
+#     the hit).
+
+
+# side on, upright (E 4): the haft up into the eye boss, the striking point (e) at the right, forward
+_P_UP = """
+.......oooo......
+.....oolllmoo....
+...oollmmmmmmoo..
+..ollbbbbbbbbmmo.
+.olbboosssoobbmo.
+olboo.ohMo..oobmo
+omo...ohMo....oeo
+.o....ohMo.....o."""
+_P_UP_W = """
+......oooo.......
+....oolllmoo.....
+..oollmmmmmmoo...
+.ollbbbbbbbbmmo..
+.olbboosssoobbmo.
+olboo..ohMo.oobmo
+oeo....ohMo...omo
+.o.....ohMo....o."""
+# the strike side on (E 5-6): _P_UP a quarter turn clockwise, relit: the haft level from the left into the socket, the
+# head upright, its convex back to the right, the upper horn lit on its left, the striking point down into the ground
+_P_STRIKE_E = """
+.oo.....
+olmo....
+.olmo...
+..olmo..
+..olmo..
+...olmo.
+oooolmo.
+hhhslmbo
+MMMsmmbo
+ooosmbbo
+...ombbo
+...ombo.
+..ombbo.
+..ombo..
+.ombbo..
+oeboo...
+.oo....."""
+_P_STRIKE_W = """
+.....oo.
+....olmo
+...olmo.
+..olmo..
+..olmo..
+.olmo...
+.olmoooo
+olmmshhh
+olmmsMMM
+olmbsooo
+ommbo...
+.ombo...
+.ombbo..
+..ombo..
+..ommbo.
+...oobeo
+.....oo."""
+# the haft steep (1 column every 2 rows) down and right out of the eye (E 1-3, N 2-3): the head across it, the
+# striking point up and right (leading the swing), the back point down and left
+_P_H27 = """
+......ooooooo...
+.....olllllmmoo.
+....olmmmmmmbbeo
+...olmmmbbbboooo
+..olmmbbssoo....
+.olmbboohMo.....
+olmboo.ohMo.....
+ombo....ohMo....
+omo.....ohMo....
+.o.......ohMo..."""
+_P_H27_W = """
+...ooooooo......
+.oollllllmo.....
+oelmmmmmmmbo....
+oooobbbbmmmbo...
+....oossbbmmbo..
+.....ohMoobbmmo.
+.....ohMo.oobmmo
+....ohMo....obmo
+....ohMo.....omo
+...ohMo.......o."""
+# 45 degrees, the haft down and right out of the eye (N 1 and 4): the striking point up and right
+_P_H45 = """
+.........oooo.
+......ooollleo
+....oolllmbboo
+...olmmmbboo..
+..olmmmbbo....
+..olmmbbso....
+.olmbbsso.....
+.olbbohMo.....
+olbbo.ohMo....
+olbo...ohMo...
+omo.....ohMo..
+omo......ohMo.
+.o........ohMo"""
+_P_H45_W = """
+.oooo.........
+oelllooo......
+oobbmllloo....
+..oobbmmmmo...
+....obbmmmmo..
+....osbbmmmo..
+.....ossbbmmo.
+.....ohMobbmo.
+....ohMo.obbmo
+...ohMo...obmo
+..ohMo.....omo
+.ohMo......omo
+ohMo........o."""
+# the rest (0 and 7): _P_H45 turned twice a quarter and relit: the haft up and left to the hands, the striking point
+# resting on the ground at the lower left, the back point raised up and right; the inner edge (toward the haft) lit
+_P_REST_S = """
+ohMo........o.
+.ohMo......olo
+..ohMo.....omo
+...ohMo...olbo
+....ohMo.olbbo
+.....ohMolbbo.
+.....osslmmbo.
+....oslmmmbo..
+....olmmmbbo..
+..oolmmmmbo...
+oollmmbboo....
+oebbbooo......
+.oooo........."""
+_P_REST_N = """
+.o........ohMo
+olo......ohMo.
+omo.....ohMo..
+olbo...ohMo...
+olbbo.ohMo....
+.olbbohMo.....
+.olmmbsso.....
+..olmmmbso....
+..olmmmbbo....
+...olmmmmboo..
+....oollmmbboo
+......ooobbbeo
+.........oooo."""
+# end on (S and N 5-6): the swing straight at the camera; the eye in the fists, the striking point down under them, a
+# narrow spike lit on its left
+_P_END_S = """
+olmmbo
+olmmbo
+.olmbo
+.olmbo
+..olbo
+..oeo.
+..oeo.
+...o.."""
+# the haft's end under the fist at rest, closed by a cap of outline (E 0)
+_CAP = 'o'
+# the haft run on 2 px from the fist to the strike head (E 5-6)
+_HAFT2 = """
+oo
+hh
+MM
+oo"""
+# the smears: the axe's bands over the same paths (the axe's own hand-typed rows), side on ended above the head's top
+# point (the head's outline kept where they meet) with its last five rows retyped in the mid tone only, so the head stays
+# brighter than the smear's end
+_PE_SMEAR5 = '\n' + '\n'.join(C.part(_E_SMEAR5)[:33] + """
+..............mmmmm
+..............mmmmm
+.............mmmmmm
+.............mmmmmm
+..............mmmmm""".strip('\n').split('\n'))
+_PW_SMEAR5 = '\n' + '\n'.join(C.part(_W_SMEAR5)[:33] + """
+mmmmm..............
+mmmmm..............
+mmmmmm.............
+mmmmmm.............
+mmmmm..............""".strip('\n').split('\n'))
+
+
+def _mirror_parts(w, parts):
+    """E's placements in a box w wide, placed for W: each part at the mirrored column (a head swapped for its own W
+    drawing, typed by hand above; the haft's rows keep the lit edge on their left). Only places, draws nothing"""
+    W_OF = {_P_UP: _P_UP_W, _P_STRIKE_E: _P_STRIKE_W, _P_H27: _P_H27_W, _P_H45: _P_H45_W, _P_REST_S: _P_REST_N,
+            _HAFT2: _HAFT2, _H: _H, _CAP: _CAP}
+    out = []
+    for text, x, y in parts:
+        pw = len(C.part(text)[0])
+        out.append((W_OF[text], w - x - pw, y))
+    return out
+
+
+# ---- E (side on, facing right; the swing clockwise on screen)
+#    0 rest: the striking point on the ground by her front toe, the haft up and back into her fist at the hip
+#    1 lift: the haft steep past her head on the near side, the head up behind the crown, the striking point up and
+#      forward
+#    2-3 wind-up: the head up and back over her head (back part), the haft steep into her fists behind the head; 3 a px
+#      lower with the fists a px back
+#    4 the start of the strike: the fists lead (in front of the bust), the head trails above the crown upright on a steep
+#      haft, the striking point forward; three rows of the haft in front over the collar just above the fists
+#    5 the hit: the haft level out of the low fist, the head upright, the striking point down into the ground ahead of her;
+#      the smear from over the crown down the front, ended above the head's top point
+#    6 follow-through: a px higher with the body; a short streak above the head
+#    7 recovery: the rest a px lower with the fist
+_PE = {
+    0: ((32, 47), 14, 14, [(_CAP, 2, 0), (_P_REST_S, 0, 1)], [], 'front', (33, 59)),
+    1: ((8, 11), 19, 23, [(_P_H27, 0, 0), (_H, 9, 10)] + _steps(10, 11, 12, 1, 2), [], 'front', (22, 13)),
+    2: ((2, 5), 17, 19, [(_P_H27, 0, 0), (_H, 9, 10)] + _steps(10, 11, 8, 1, 2), [], 'back', (16, 7)),
+    3: ((2, 6), 17, 17, [(_P_H27, 0, 0), (_H, 9, 10)] + _steps(10, 11, 6, 1, 2), [], 'back', (16, 8)),
+    4: ((19, 2), 17, 38, [(_P_UP, 0, 0)] + _steps(6, 8, 5, 0) + _steps(7, 13, 3, 0) + _steps(8, 16, 3, 0) +
+        _steps(9, 19, 4, 0) + _steps(10, 23, 4, 0) + _steps(11, 27, 4, 0) + _steps(12, 31, 4, 0) + _steps(13, 35, 3, 0),
+        [(_H, 12, 33), (_H, 12, 34), (_H, 13, 35)], 'back', (34, 8)),
+    5: ((38, 45), 10, 17, [(_P_STRIKE_E, 2, 0), (_HAFT2, 0, 6)], [], 'front', (41, 60)),
+    6: ((38, 44), 10, 17, [(_P_STRIKE_E, 2, 0), (_HAFT2, 0, 6)], [], 'front', (41, 59)),
+    7: ((32, 49), 14, 13, [(_P_REST_S, 0, 0)], [], 'front', (33, 60)),
+}
+_PE_SMEAR = {5: (28, 7, _PE_SMEAR5, 'top'), 6: (43, 36, _E_STREAK6, 'top')}
+_PW_SMEAR = {5: (3, 7, _PW_SMEAR5, 'top'), 6: (4, 36, _W_STREAK6, 'top')}
+
+
+def _side(spec, smears, mirror=False):
+    """one facing's 8 entries from its placements: the main part ('back' or 'front') and any front rows over the body"""
+    out = []
+    for k in range(8):
+        (x0, y0), w, h, main, over, z, tip = spec[k]
+        if mirror:
+            x0, main, over, tip = 50 - x0 - w, _mirror_parts(w, main), _mirror_parts(w, over), (49 - tip[0], tip[1])
+        g = _put(w, h, main)
+        o = _put(w, h, over) if over else None
+        back, front = (g, o) if z == 'back' else (None, g)
+        out.append(dict(origin=(x0, y0), back=back, front=front, tip=tip, smear=smears.get(k)))
+    return out
+
+
+PICK['E'] = _side(_PE, _PE_SMEAR)
+# ---- W: E's placements mirrored about her axis (x' = 49 - x; her own W fists sit there), the heads the hand-relit W
+#    drawings, the haft's steps mirrored
+PICK['W'] = _side(_PE, _PW_SMEAR, mirror=True)
+
+# ---- S (working version, on the axe's round 4 placements): 0 and 7 the striking point on the ground right of her left
+#    boot, the haft up into the knot; 1 the heft up across her left arm, the head beside her hair (45 degrees); 2-3 the
+#    knot over the crown, the head over it showing its side, the striking point up; 4 the knot drops, the head tilted
+#    back 45 degrees; 5 the hit end on under the fists, the striking point in front of her boots, the axe's smear down
+#    the right of the hair; 6 a px higher, a streak
+PICK['S'] = [
+    dict(origin=(28, 49), back=None, front=_P_REST_S, tip=(29, 60), smear=None),   # 0
+    dict(origin=(29, 26), back=None, front=_put(19, 17, [(_P_H45_W, 5, 0)] + _steps(4, 13, 4, -1)),
+         tip=(35, 27), smear=None),   # 1
+    dict(origin=(19, 2), back=_P_H27_W, front=None, tip=(20, 4), smear=None),   # 2
+    dict(origin=(20, 1), back=_P_H27_W, front=None, tip=(21, 3), smear=None),   # 3
+    dict(origin=(22, 0), back=_P_H45_W, front=None, tip=(23, 1), smear=None),   # 4
+    dict(origin=(22, 56), back=None, front=_P_END_S, tip=(25, 62), smear=(30, 12, _S_SMEAR5, 'top')),   # 5
+    dict(origin=(22, 55), back=None, front=_P_END_S, tip=(25, 61), smear=(30, 48, _S_STREAK6, 'top')),   # 6
+    dict(origin=(28, 50), back=None, front=_P_REST_S, tip=(29, 61), smear=None),   # 7
+]
+# ---- N (working version; from behind, every part the BACK part, her body hides what it covers): 0 and 7 the striking
+#    point on the ground behind her boots, the back point raised past her left side; 1 her left fist past her outline,
+#    the head beside her (45 degrees); 2-3 the knot over the crown, the head over it; 4 tilted back; 5 her left arm's hit,
+#    end on under the fist, 6 px over the sole line (in front of her, away from the camera), the axe's smear down the left
+#    of the hair; 6 a px higher, a streak
+PICK['N'] = [
+    dict(origin=(7, 48), back=_P_REST_N, front=None, tip=(19, 59), smear=None),   # 0
+    dict(origin=(0, 31), back=_P_H45, front=None, tip=(12, 32), smear=None),   # 1
+    dict(origin=(13, 2), back=_P_H27, front=None, tip=(27, 4), smear=None),   # 2
+    dict(origin=(12, 1), back=_P_H27, front=None, tip=(26, 3), smear=None),   # 3
+    dict(origin=(12, 0), back=_P_H45, front=None, tip=(24, 1), smear=None),   # 4
+    dict(origin=(12, 49), back=_P_END_S, front=None, tip=(15, 55), smear=(4, 12, _N_SMEAR5, 'back')),   # 5
+    dict(origin=(12, 48), back=_P_END_S, front=None, tip=(15, 54), smear=(7, 41, _N_STREAK6, 'back')),   # 6
+    dict(origin=(7, 48), back=_P_REST_N, front=None, tip=(19, 59), smear=None),   # 7
 ]

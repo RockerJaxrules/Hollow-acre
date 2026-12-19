@@ -4409,3 +4409,21 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   front swing (toward or away from the camera) is the hardest view at this size. They come back later under the same bar.
   The critic's fixes for the return: redraw the end-on head as above (a convex 7 px edge, a flat cheek, a 2 px butt) with
   the same roll on every frame; N5 the head 4 px right and 2 rows up, half behind the hip; the smear hugging the hair.
+- [P1 B4 pick, measured first] Lynn's pickaxe as a TOOL (npc_animations/Lynn_krusty_pickaxe_native.png, 14 frames of 48x59;
+  STUDY AND MEASURE ONLY, nothing traced, copied or kept), beside today's pick and ours:
+
+  | measure | Lynn's pickaxe (side on) | today's pick (stamped, toolfx.js) | ours, pick round 1 |
+  |---|---|---|---|
+  | head | a crescent 26 rows tip to tip (y 28-53) against her 54 px figure (about half her height), 13-14 px across its bow, 3-5 px thick with its outline at the eye, tapering to a 1 px point at each end; both points curve toward the handle, the handle joining the middle of the concave side | 38 px wide at px scale, an arch with both points drooping, e on one tip; end on (pick_f) a thin spike lit on the left ("a round knob read as a mallet") | 17 px tip to tip against her 45 (0.38: the 48x64 cell caps it), an arch from an eye boss (3 px of metal) drooping to 1 px points |
+  | tones | four plus the outline, in near-equal shares on the side-on views (light 27, mid 27, dark 27, darkest 10 px): light on the outer (convex) edge, mid, dark, the darkest along the inner edge by the handle; in front on the hit mostly mid and dark (light 8, mid 34, dark 25, darkest 20) | TOOL_PAL l m b s, e on a tip | l on the top and the lit edge, m, b under, s at the socket, e on the striking point only |
+  | handle | short, mostly hidden in her hands; dark | 2 px, long | 2 px (h lit, M) in an outline, 3-30 px from the fists to the eye by pose |
+  | per frame | never rotated: 3 drawings: hanging behind her, vertical with the handle level into her hands (0-2 and the 6-frame hold); in front on the hit (3-6), the head upright at the end of a level handle, convex away from her, the lower point striking; lowered edge on (7), a 2-3 px sliver 26 rows long | one view stamped and rotated in 3 degree steps | upright, its quarter turn for the hit, a steep (1:2) and a 45 degree view, the rest (the 45 degree view turned twice a quarter), end on; each W/N view a mirror relit by hand |
+  | how the two points read | the striking point is the lower one on the hit, driven to the ground line; the back point rises above the handle | symmetric | the striking point carries e and leads in every frame; the back point plain |
+
+  What it says: at 1x a pickaxe reads by its two drooping points and the boss between them; the head is long and thin,
+  never a block. On the hit the head stands upright at the end of a level handle and the lower point does the work.
+- [P1 B4 pick r1, my own notes] **A rigid head stays square to its haft**: a rest with a sloped haft needs the head turned
+  with it, so the rest is the 45 degree view turned twice a quarter: the striking point on the ground by the front toe,
+  the back point raised; a level head on a sloped haft breaks the lie. **A 17 px head at 45 degrees behind the crown runs
+  off the frame's edge** (and its W mirror off the other): a steep haft (1 column every 2 rows) keeps the wind-up in the
+  48 px cell.
