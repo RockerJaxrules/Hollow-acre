@@ -174,7 +174,21 @@ POLISH_BOX = {'flick': (6, 28, 13, 39), 'legs': (14, 48, 36, 63), 'sleeve': (14,
 # run W locked again at round 5 (locked/run_E_r5, run_W_r5); run S passed (5.5 against 6.0 in round 4, 5.5 against 5.5
 # in round 5, and beats today's run) and is locked at round 5 (locked/run_S_r5); each after a fresh render matched
 # judge/her_run_r5's 1x strip (E and W its polish sheet too) and its round 5 sheets, 0 px; no frame open
-POLISH = {}
+# Round 6 lock polish on the round 5 locks (the critic, round 5; scored this round, reverted to locked/run_S_r5, run_E_r5
+# and run_W_r5 if it scores lower): every facing's run legs lifted in value (critic r5: trousers, boots and outline three
+# dark values side by side, one dark mass at 1x and at night): the trousers' deep step gone, their shadow step a step up
+# (the shaded edge kept), the boots' body a step up, the far leg (E, W) losing only its lit edges (grids_f._FAR_LEG):
+# E and W 1-8 inside 'run_legs', S 1-8 inside 'run_legs_s'. E's forward forearm and fist a row lower with its two top
+# sleeve rows in the sleeve's shadow (grids_f.ARM_RUN_EN fwd1, fwd2; the far arm too, on 1, 2 and 8) inside
+# 'run_forearm_e'; W's first cream sleeve row in the sleeve's shadow on 4-6 (ARM_RUN_WN fwd1, fwd2) inside
+# 'run_forearm'; S's swung-back sleeve ('elbow', frames 2-4 and 6-8) a tone darker than the forward one on the
+# screen-left side and slanting its lower 2 rows 1 px in toward the hip on both, inside 'run_sleeve_s'
+POLISH_BOX.update({'run_legs_s': (13, 48, 36, 64), 'run_sleeve_s': (12, 36, 37, 47), 'run_forearm_e': (22, 36, 38, 48)})
+POLISH = {('f', 'run_%s_%d' % (f, k)): ('run_legs',) for f in 'EW' for k in range(1, 9)}
+POLISH.update({('f', 'run_S_%d' % k): ('run_legs_s',) for k in range(1, 9)})
+POLISH.update({('f', 'run_S_%d' % k): ('run_legs_s', 'run_sleeve_s') for k in (2, 3, 4, 6, 7, 8)})
+POLISH.update({('f', 'run_E_%d' % k): ('run_legs', 'run_forearm_e') for k in (1, 2, 4, 5, 6, 8)})
+POLISH.update({('f', 'run_W_%d' % k): ('run_legs', 'run_forearm') for k in (4, 5, 6)})
 
 
 def lock_png(f, name):

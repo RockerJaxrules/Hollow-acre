@@ -4023,3 +4023,11 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   1 px crease step shows only at 4x; at 1x the push leg on the push frame is a STILT unless its foot widens into a boot
   (the bottom rows 1 px wider outward in boot grey under a lit top row) and the calf steps out under the knee, so the
   leg reads as thigh, calf and foot.
+- [P1 B2 her run r6, drafting the fixes; my own notes] **A value lift on a 4-step ramp flattens a leg unless the shaded
+  edge keeps its step**: her trousers have only G H M N, so lifting a leg drawn as an M edge over an H body gives one flat
+  M column; lift H to M everywhere but the last H against the right outline, and the leg keeps a shaded edge. The boots'
+  lit top row (Z .334) sits next to lifted trousers (M .305) in grey, so the boot then reads from its body (Y) down: the
+  value step between trousers and boots is the body's, not the rim's.
+- [P1 B2 her run r6, my own notes] **A part shared by several frames changes in all of them**: run S's swung-back
+  'elbow' is the same pose on 2-4 and 6-8; darkening it on 3-4 alone would flicker its tone from 2 to 3 in one pose.
+  Open every frame the part is in, and say so.
