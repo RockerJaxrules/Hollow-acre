@@ -3122,10 +3122,10 @@ THRUST_S = [
     dict(legs='crouch1', dy=1, torso=_RS1, arms=[('overhead', 'top')], hair='lag'),
     dict(legs='crouch1', dy=1, torso=_RS2, arms=[('overhead', 'top')]),
     dict(legs='stance', arms=[('come', 'top')], hair='up'),
-    # pick round 2 (the critic: hands meeting at the groin over a spike between the boots, an inappropriate misread): the
-    # hit and the follow-through hold the hands at the BELLY (the ready grip's knot, dropped with the body)
-    dict(legs='crouch3', dy=3, arms=[('ready', 'over')], hair='up', head=(0, 1)),
-    dict(legs='crouch2', dy=2, arms=[('ready', 'over')], hair='lag'),
+    # pick round 3: back on the round 4 strike (the parked axe S 5-6 hold their hands under its head); the pick's belly
+    # hands (pick round 2) are its own table, THRUST_PICK_S below
+    dict(legs='crouch3', dy=3, arms=[('strike', 'over')], hair='up', head=(0, 1)),
+    dict(legs='crouch2', dy=2, arms=[('strike', 'over')], hair='lag'),
     dict(legs='crouch1', dy=1, arms=[('ready', 'over')]),
 ]
 # the hair's tips flung up facing S: the short flick and the long flick's tip moved up a row whole, lit pixels and all
@@ -3328,6 +3328,24 @@ THRUST_N = [
     dict(legs='crouch2', dy=2, torso=_HANG, arms=[('hit_n', 'over')], hair='lag'),
     dict(legs='crouch1', dy=1, arms=[('ready', 'over')]),
 ]
+
+# ---- P1 B4 pick round 3: PER-TOOL THRUST BODIES. A tool whose swing needs a body the shared thrust (THRUST_<F>) doesn't
+# give types its own table, THRUST_<TOOL>_<F>, in the same format, for that facing only; every other facing (and every
+# other tool) keeps the shared table (sample.thrust_frame). The shared tables stay as the axe's locks and parked frames
+# hold them; a tool's own table changes only its own frames
+# the pick facing S: the hit and the follow-through hold the hands at the BELLY (pick round 2: hands meeting at the groin
+# over a spike between the boots read as an inappropriate misread), the ready grip's knot dropped with the body
+THRUST_PICK_S = THRUST_S[:5] + [
+    dict(legs='crouch3', dy=3, arms=[('ready', 'over')], hair='up', head=(0, 1)),
+    dict(legs='crouch2', dy=2, arms=[('ready', 'over')], hair='lag'),
+] + THRUST_S[7:]
+# the pick side on, frame 3 (the top of the wind-up; the critic, pick round 2: 2-4 read as a hold): the shoulders and the
+# waist a px further back over the rear boot than frame 2's load (the hips held), carrying the arms and the head, while
+# the pick drops back and down behind her shoulders (tools_f PICK E/W 3)
+_LOAD4 = [(0, 5, -4, 1), (4, 8, -3), (8, 12, -1)]
+_LOAD4W = [(a, b, -n) + tuple(r) for a, b, n, *r in _LOAD4]
+THRUST_PICK_E = THRUST_E[:3] + [dict(THRUST_E[3], torso=_LOAD4)] + THRUST_E[4:]
+THRUST_PICK_W = THRUST_W[:3] + [dict(THRUST_W[3], torso=_LOAD4W)] + THRUST_W[4:]
 
 # ---- slash S: the crouch to the ground (main.js grabFrame and plantFx; farmer.json's hand points: 0 standing, 1 the
 # hands in front of the thighs, 2-3 at the ground between the feet, 4 in front of the belly, 5 standing). Frames 0 and 5

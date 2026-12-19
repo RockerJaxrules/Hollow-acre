@@ -252,6 +252,21 @@ TOOL_POLISH_BOX = {}
 # Round 5's verdict (blind: S 5.0, E 6.0, N 4.5, W 6.0; hidden swing 6.5): the E and W polish THE SAME as the round 4
 # locks, so NOT ADOPTED. tools_f.py is back on the round 4 art (git 2078fee3), the polish boxes are closed and no axe
 # frame is open; axe S and N are PARKED at round 4 as working versions
+# Pick round 3 lock polish on the pick E and W locks (the coordinator, critic r2; scored this round, reverted to the round
+# 2 locks if the critic does not call it better): frame 3 the head back and down behind her shoulders on a near level
+# handle, the torso a px further back (grids_f THRUST_PICK_E/W 3: the shoulders, the head and the arms move, the hips
+# hold), inside 'pick_wind'; frame 5 the smear faded from its tail, inside 'pick_smear'; frames 5-6 the ground slit a dark
+# 2 px gap a px clear of the head, inside 'pick_bite'; frame 6 no streak, inside 'pick_streak'. Each box was sized on the
+# measured difference from the lock (E 3: body x 2-31 y 16-45, the pick x 0-31 y 6-45; E 5: x 29-47 y 7-61; E 6: x 37-47
+# y 36-61; W its mirror)
+TOOL_POLISH_BOX.update({'pick_wind_e': (0, 6, 33, 47), 'pick_wind_w': (15, 6, 48, 47),
+                        'pick_smear_e': (28, 6, 48, 47), 'pick_smear_w': (0, 6, 22, 47),
+                        'pick_streak_e': (42, 35, 48, 45), 'pick_streak_w': (0, 35, 8, 45),
+                        'pick_bite_e': (36, 59, 48, 64), 'pick_bite_w': (0, 59, 14, 64)})
+for _f in 'EW':
+    _l = _f.lower()
+    TOOL_POLISH.update({('f', 'pick', _f, 3): ['pick_wind_' + _l], ('f', 'pick', _f, 5): ['pick_smear_' + _l, 'pick_bite_' + _l],
+                        ('f', 'pick', _f, 6): ['pick_streak_' + _l, 'pick_bite_' + _l]})
 
 
 def tool_entry(e):
@@ -279,7 +294,7 @@ def check_tool_locks(b):
                 inside[y0:y1, x0:x1] = True
             body = np.array(Image.open(os.path.join(d, 'f_%s.png' % name)).convert('RGBA'))
             with_tool = np.array(Image.open(os.path.join(d, 'f_thrust_%s_%s_%d.png' % (tool, f, k))).convert('RGBA'))
-            db = (C.render(C.compose(comp[name]), C.PAL[b]) != body).any(axis=2)
+            db = (C.render(C.compose(SM.thrust_frame(b, f, k, tool)), C.PAL[b]) != body).any(axis=2)
             dt = (SM.thrust_tool_rgba(b, f, k, tool) != with_tool).any(axis=2)
             ob, ot = int((db & ~inside).sum()), int((dt & ~inside).sum())
             same = tool_entry(SM.tool_parts(b, tool, f, k)) == want

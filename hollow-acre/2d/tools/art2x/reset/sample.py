@@ -543,11 +543,27 @@ def over(dst, src):
     return dst
 
 
+def tool_table(b, tool, f):
+    """P1 B4 pick round 3: the tool's own thrust body table for facing f (grids_<b>.THRUST_<TOOL>_<F>), or None where the
+    tool swings on the shared one (THRUST_<F>)"""
+    tab = getattr(BODIES[b], 'THRUST_%s_%s' % (tool.upper(), f), None) if tool else None
+    if tab is not None:
+        assert len(tab) == 8, (tool, f, len(tab))
+    return tab
+
+
+def thrust_frame(b, f, k, tool=None):
+    """thrust frame k of facing f (its layer list) on the tool's own body table where the body types one, else on the
+    shared THRUST_<F> (the same frame frames_b3a gives)"""
+    tab = tool_table(b, tool, f) or getattr(BODIES[b], 'THRUST_' + f)
+    return b3a_frame(b, f, tab[k])
+
+
 def thrust_tool_rgba(b, f, k, tool='axe', smear=True, body=None):
     """thrust frame k of facing f with the tool drawn per frame, composed in the game's order. body: the body's RGBA
-    (default: the sample's own composition of the thrust frame)"""
+    (default: the sample's own composition of the thrust frame, on the tool's own body table where it has one)"""
     if body is None:
-        body = C.render(C.compose(frames_b3a(b)['thrust_%s_%d' % (f, k)]), C.PAL[b])
+        body = C.render(C.compose(thrust_frame(b, f, k, tool)), C.PAL[b])
     e = tool_parts(b, tool, f, k)
     if not e:
         return body
@@ -599,7 +615,7 @@ def check_tools(b):
                 both = C.compose([(r, x0, y0) for r in parts])
                 # a haft may end against her fist (the fist holds it): a tool pixel is open only where the frame the
                 # game composes (the body under and over the tool) is empty beside it
-                body = C.compose(frames_b3a(b)['thrust_%s_%d' % (f, k)]) if tool in ('axe', 'pick') else None
+                body = C.compose(thrust_frame(b, f, k, tool)) if tool in ('axe', 'pick') else None
                 pr = C.lint(both, edge_ok=set('o'))
                 if body is not None:
                     h_, w_ = body.shape
@@ -624,7 +640,16 @@ def check_tools(b):
                     if set(''.join(rows)) - set('.' + m.SMEAR_LETTERS):
                         bad += 1
                         print(b, tool, f, k, 'smear letters', set(''.join(rows)) - set('.' + m.SMEAR_LETTERS))
-        print(b, tool, 'facings', ''.join(sorted(T)), 'frames', sum(len(v) for v in T.values()))
+        # the tool's own body tables (P1 B4 pick round 3): their frames take the same edge lint as every body frame
+        own = [f for f in 'SWNE' if tool_table(b, tool, f)]
+        for f in own:
+            for k in range(8):
+                pr = C.lint(C.compose(thrust_frame(b, f, k, tool)))
+                if pr:
+                    bad += 1
+                    print(b, tool, 'body', f, k, 'edge', [(x, y, c) for _, x, y, c in pr][:12])
+        print(b, tool, 'facings', ''.join(sorted(T)), 'frames', sum(len(v) for v in T.values()),
+              'own body tables', ''.join(own) or 'none')
     return bad
 
 

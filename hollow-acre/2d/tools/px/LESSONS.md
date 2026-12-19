@@ -4456,3 +4456,19 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   faint at the top and brightest at the hairline. Facing S, a handle straight down from the belly to a dark tip reads as an
   arrow or stake: slant it 45 degrees into a foreshortened head with both horns showing, with dirt chips at the bite.
 - [P1 B4 pick r2 critic] **Three wind-up frames with the head moving 1 px read as a hold** **[repeated: B4 axe r2, r5]**.
+- [P1 B4 pick r3, tooling] **A tool whose swing needs its own body gets its own body table; never change the shared one for
+  it**: round 2 moved the hands in the shared THRUST_S 5-6 for the pick and so moved the parked axe S 5-6 under their head.
+  grids_f THRUST_<TOOL>_<F> (same format, only the facings that differ) and sample.thrust_frame (the tool's table, else
+  the shared THRUST_<F>) keep each tool's body its own; the composed-frame lint, the tool locks' check and the judge read it.
+- [P1 B4 pick r3, my own notes] **Seen from the front, a pick foreshortened to a short level bar on the handle's top reads as
+  a HAMMER, and a slanted spike on a slanted handle as a spear**: what reads as a pick at 1x is lopsided: the eye on the
+  handle, the leading horn long and curving over to a drooping honed point (higher), the back horn short and drooping on
+  the other side. (Projected, a swing straight at the camera does shrink the head to a short cross-piece at the top of
+  the wind-up, its leading point rising as the wind-up deepens; draw the readable lopsided view, not the projection.)
+- [P1 B4 pick r3, my own notes] **Free pixels in a tool part (dirt chips, a ground slit) are the outline letter o**: a lone
+  fill pixel fails the composed-frame lint, and dark 1-2 px clods read as dirt thrown up from the bite.
+- [P1 B4 pick r3, my own notes] **Where an E part touches x 0 or 1, its W mirror (x' = 49 - x) leaves the 48 px frame**: type
+  that W frame by hand, nearer her (tools_f _PW_OWN), rather than clip it or move E.
+- [P1 B4 pick r3, my own notes] A smear band over the crown broken into regular gaps at its top reads as SAW TEETH: fade
+  it with a shorter run of the mid tone instead. A full-length light edge on a straight vertical smear reads as a POLE:
+  keep the light streak to the band's middle rows.

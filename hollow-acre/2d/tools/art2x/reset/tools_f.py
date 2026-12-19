@@ -842,39 +842,99 @@ ooooboooo
 ...oso...
 ...oso..."""
 # side on, biting (E 5-6): the haft from the fists down and right at about 27 degrees into the eye, the head square to
-# it, the back point up and right, the striking point down and back through a dark slit on the ground line
+# it, the back point up and right, the striking point down and back under the ground line; round 3: the slit a dark 2 px
+# gap in the ground line beside the point, a px clear of the head's outline (round 2's run of outline through the head
+# read as part of it), the box a column wider for it
 _P_BITE_E = """
-......oo..
-......olo.
-......olo.
-o.....olmo
-hoo..olmbo
-Mhhooolmbo
-oMMhhslmbo
-.ooMMslmbo
-...oommmbo
-....ommbbo
-...ommbbo.
-...ombbo..
-oooombbooo
-.ombboo...
-oebso....."""
+.......oo..
+.......olo.
+.......olo.
+.o.....olmo
+.hoo..olmbo
+.Mhhooolmbo
+.oMMhhslmbo
+..ooMMslmbo
+....oommmbo
+.....ommbbo
+....ommbbo.
+....ombbo..
+oo.ombbo...
+..ombboo...
+.oebso....."""
 _P_BITE_W = """
-..oo......
-.olo......
-.olo......
-olmo.....o
-olmbo..ooh
-olmbooohhM
-olmbshhMMo
-olmbsMMoo.
-olmmmoo...
-ollmmo....
-.ollmmo...
-..ollmo...
-ooolbmoooo
-...oobbmo.
-.....osbeo"""
+..oo.......
+.olo.......
+.olo.......
+olmo.....o.
+olmbo..ooh.
+olmbooohhM.
+olmbshhMMo.
+olmbsMMoo..
+olmmmoo....
+ollmmo.....
+.ollmmo....
+..ollmo....
+...olbmo.oo
+...oobbmo..
+.....osbeo."""
+
+
+# ---- pick round 3 (the coordinator's rulings on the blind round 2: S 4.0, E 5.0, W 5.0, N 3.5; hidden swing 3.5):
+#   - E/W 3 (lock polish: 2-4 read as a hold): the head BACK AND DOWN behind her shoulders, hanging at the end of a near
+#     level handle (the strike drawing turned upside down and relit: the honed striking point up, leading the swing up
+#     and over on 4; the back point down at her shoulders), the torso a px further back (grids_f THRUST_PICK_E/W 3)
+#   - E/W 5: the smear faded from its tail (the first rows broken, l and m), its end clear of the head
+#   - E/W 5-6: the ground slit a dark 2 px gap in the ground line beside the point, clear of the head's outline (round 2's
+#     run of outline through the head read as part of it); E/W 6 no streak (a detached tick)
+# hanging behind her (E 3): _P_STRIKE_W upside down (the haft level from the right into the socket, the convex back to
+# the left), relit from the top left: the striking point up and honed, the haft's lit edge on top
+_P_HANG_E = """
+.....oo.
+...oobeo
+..olmbo.
+..olbo..
+.olbbo..
+.olbo...
+olmbo...
+olmbsooo
+olmmshhh
+olmmsMMM
+.olmoooo
+.olmo...
+..olmo..
+..olmo..
+...olmo.
+....olmo
+.....oo."""
+# its mirror (W 3), relit: _P_STRIKE_E upside down, the haft from the left, the striking point up at the left
+_P_HANG_W = """
+.oo.....
+oeboo...
+.olbbo..
+..olbo..
+..olbbo.
+...olbo.
+...olmbo
+ooosmbbo
+hhhsmmbo
+MMMslmbo
+oooolmo.
+...olmo.
+..olmo..
+..olmo..
+.olmo...
+olmo....
+.oo....."""
+# the haft from the eye up a row into her fist at the back of her head, laid over the hair's back strip (the fist holds
+# it there): E 3's front rows, 3 columns. W 3 needs none: the frame's edge sets its head 2 px nearer her, its own haft
+# stub reaching the fist
+_P_HANG_HAFT = """
+..o
+.oh
+ohM
+hMo
+Mo.
+o.."""
 
 
 def _mirror_parts(w, parts):
@@ -905,11 +965,12 @@ _PE = {
     0: ((32, 47), 14, 14, [(_CAP, 2, 0), (_P_REST_S, 0, 1)], [], 'front', (33, 59)),
     1: ((8, 11), 19, 23, [(_P_H27, 0, 0), (_H, 9, 10)] + _steps(10, 11, 12, 1, 2), [], 'front', (22, 13)),
     2: ((2, 5), 17, 19, [(_P_H27, 0, 0), (_H, 9, 10)] + _steps(10, 11, 8, 1, 2), [], 'back', (16, 7)),
-    3: ((2, 6), 17, 17, [(_P_H27, 0, 0), (_H, 9, 10)] + _steps(10, 11, 6, 1, 2), [], 'back', (16, 8)),
+    # round 3: hanging behind her shoulders on a near level haft, the striking point up (lock polish)
+    3: ((0, 18), 10, 17, [(_P_HANG_E, 0, 0)], [(_P_HANG_HAFT, 7, 5)], 'back', (6, 19)),
     4: ((10, 4), 26, 36, [(_P_H27, 0, 0), (_H, 9, 10)] + _steps(10, 11, 25, 1, 2),
         [(_H, 20, 31), (_H, 20, 32), (_H, 21, 33)], 'back', (24, 6)),
-    5: ((38, 49), 10, 15, [(_P_BITE_E, 0, 0)], [], 'front', (40, 62)),
-    6: ((38, 49), 10, 15, [(_P_BITE_E, 0, 0)], [], 'front', (40, 62)),
+    5: ((37, 49), 11, 15, [(_P_BITE_E, 0, 0)], [], 'front', (40, 62)),
+    6: ((37, 49), 11, 15, [(_P_BITE_E, 0, 0)], [], 'front', (40, 62)),
     7: ((32, 49), 14, 13, [(_P_REST_S, 0, 0)], [], 'front', (33, 60)),
 }
 # round 2: the band's last third 3-5 px, in m only, stopped 3 rows clear of the head's top point (the axe's rows 0-25, then
@@ -942,14 +1003,65 @@ mmmmm..............
 .mmmmm.............
 .mmmmm.............
 ..mmm..............""".strip('\n').split('\n'))
-_PE_SMEAR = {5: (28, 7, _PE_SMEAR5B, 'top'), 6: (43, 36, _E_STREAK6, 'top')}
-_PW_SMEAR = {5: (3, 7, _PW_SMEAR5B, 'top'), 6: (4, 36, _W_STREAK6, 'top')}
+# round 3 (the critic: a crisp unfaded mid-tone band read as a bowstring): the same path, faded from its tail (the first
+# rows broken into single m pixels with gaps, filling in down the arc), the light l coming in along the outside through
+# the middle third only, the last third m (the head brighter), its end narrowing to a px 4 rows clear of the head's top
+# point; typed row by row
+_PE_SMEAR5C = """
+m..................
+...m...............
+...................
+.......m...........
+...................
+..........m........
+...........m.......
+...................
+............m......
+.............m.....
+.............m.....
+..............m....
+..............mm...
+..............mm...
+...............mm..
+...............ml..
+...............mm..
+................ml.
+................ml.
+................mm.
+................ml.
+.................ml
+.................ml
+.................ml
+................mml
+................mml
+................mml
+................mml
+...............mmml
+...............mmmm
+...............mmmm
+..............mmmm.
+..............mmmm.
+.............mmmm..
+.............mmm...
+..............mm...
+..............m...."""
+_PW_SMEAR5C = '\n' + '\n'.join(r[::-1] for r in C.part(_PE_SMEAR5C))
+# round 3: no streak on 6 (round 2's detached 1x4 tick read as a stray)
+_PE_SMEAR = {5: (28, 7, _PE_SMEAR5C, 'top')}
+_PW_SMEAR = {5: (2, 7, _PW_SMEAR5C, 'top')}
+# W 3 typed for W (no mirror): the frame's edge puts the hanging head 2 px nearer her than E's mirror, its own haft stub
+# straight into her fist (x 39), a row higher than E's (her W fist's lowest skin row is 25)
+_PW_OWN = {3: dict(origin=(40, 17), back=_P_HANG_W, front=None, tip=(41, 18), smear=None)}
 
 
-def _side(spec, smears, mirror=False):
-    """one facing's 8 entries from its placements: the main part ('back' or 'front') and any front rows over the body"""
+def _side(spec, smears, mirror=False, own=None):
+    """one facing's 8 entries from its placements: the main part ('back' or 'front') and any front rows over the body;
+    own: {frame: entry} typed for this facing as it stands"""
     out = []
     for k in range(8):
+        if own and k in own:
+            out.append(own[k])
+            continue
         (x0, y0), w, h, main, over, z, tip = spec[k]
         if mirror:
             x0, main, over, tip = 50 - x0 - w, _mirror_parts(w, main), _mirror_parts(w, over), (49 - tip[0], tip[1])
@@ -963,65 +1075,195 @@ def _side(spec, smears, mirror=False):
 PICK['E'] = _side(_PE, _PE_SMEAR)
 # ---- W: E's placements mirrored about her axis (x' = 49 - x; her own W fists sit there), the heads the hand-relit W
 #    drawings, the haft's steps mirrored
-PICK['W'] = _side(_PE, _PW_SMEAR, mirror=True)
+PICK['W'] = _side(_PE, _PW_SMEAR, mirror=True, own=_PW_OWN)
 
-# ---- S (working version, on the axe's round 4 placements): 0 and 7 the striking point on the ground right of her left
-#    boot, the haft up into the knot; 1 the heft up across her left arm, the head beside her hair (45 degrees); 2-3 the
-#    knot over the crown, the head over it showing its side, the striking point up; 4 the knot drops, the head tilted
-#    back 45 degrees; 5 the hit end on under the fists, the striking point in front of her boots, the axe's smear down
-#    the right of the hair; 6 a px higher, a streak
+# ---- pick round 3, facing S and N (the coordinator's rulings on the blind round 2; every grid typed by hand):
+#   - 2-4 (BLOCKING: an end-on wedge centred over the ring of hands read as a finial on her head): the head slanted over
+#     her left shoulder (facing S screen right, facing N screen left) on a handle leaning out of the knot, seen
+#     foreshortened and lopsided: the eye on the handle's top, the leading horn curving up and out to a honed point that
+#     droops, HIGHER than the eye; the back horn a short stub drooping on the other side (_P_WIND_S, its relit mirror
+#     _P_WIND_N). The head travels every frame: 2 the handle a column every 2-3 rows; 3 (the top of the wind-up) the head
+#     2 px further over the shoulder and a row lower as the body rises, the handle at 45 degrees; 4 the knot drops 2 px
+#     (the hands lead) and the head trails back over the crown on a near upright handle
+#   - S 5-6 (BLOCKING, the first fix: a handle straight down from the belly to a dark tip read as an arrow or a stake): the
+#     handle runs down and right at 45 degrees from the belly hands (grids_f THRUST_PICK_S) into a new foreshortened head
+#     with BOTH horns showing (_P_FORE_S: a drooping ^ seen from its convex face, 9 px of metal across, the socket at its
+#     apex where the handle comes in), landing in front of her left boot; lopsided: the back horn droops to the boot's
+#     top, the striking horn a row lower and longer, honed, its point under the ground line in shade; a dark 2 px slit in
+#     the ground line beside the point, a px clear of the head; 2 dark dirt chips (outline o, so they never recolour and
+#     need no outline of their own) thrown up from the bite on 5, falling on 6; no streak on 6
+#   - S 5 (BLOCKING: the smear bowed past the hair and swelled at the bottom, a scythe brighter than the head): one band
+#     from where the head was on 4, broken at its tail, running straight down beside the hair (x 38-40), the light l only
+#     along its outside through the middle, ending in the mid tone m 6 rows above the head, which stays the brightest
+#   - N 5 (BLOCKING: a narrow cone out of the crown read as a horn or antenna): a band 5 rows tall and head wide over the
+#     crown behind the hair, broken and faint at its top, brightest (l) at the hairline; the handle stub already goes in
+#     behind her from her fist; no tick on 6
+# the wind-up head facing S (2-4): the eye over the handle (the socket s where it comes in from below), the leading horn up
+# and right, its honed point drooping (e), the back horn a short stub drooping at the left
+_P_WIND_S = """
+.........ooo..
+.......oollmo.
+......olmbbbeo
+...ooolmbooooo
+..olllmbo.....
+.olmbbsbo.....
+olbbooso......
+oboo..........
+oo............"""
+# its mirror facing N (the head over her left shoulder, screen left), relit from the top left by hand
+_P_WIND_N = """
+..ooo.........
+.ollloo.......
+oebbbmlo......
+ooooolmbooo...
+.....olmmllo..
+.....obsbbmlo.
+......osoobblo
+..........oobo
+............oo"""
+# 4, the head coming back over toward the camera: a px shorter each way (nearer end on), the same lie
+_P_WIND_S4 = """
+........ooo.
+......oollmo
+.....olmbbeo
+..ooolmboooo
+.olllmbo....
+olmbbsbo....
+obbooso.....
+ooo........."""
+_P_WIND_N4 = """
+.ooo........
+ollloo......
+oebbmlo.....
+oooolmbooo..
+....olmmllo.
+....obsbbmlo
+.....osoobbo
+.........ooo"""
+# the hit facing S: a drooping ^ seen from its convex face, 9 px of metal across, the socket at the apex where the 45
+# degree handle comes in from the upper left, the arch lit along its top; the back (left) horn drooping to a point over
+# the boot, the striking (right) horn a row lower and longer, honed (e) at the ground line, its point under it in shade
+_P_FORE_S = """
+....ooo....
+...osslo...
+..olmmmlo..
+.olmbbbmlo.
+olbooooobmo
+omo.....obo
+oo......oeo
+........oso
+.........o."""
+# the slit: a dark 2 px gap in the ground line, a px clear of the striking point's outline
+_P_SLIT = """
+oo"""
+# S 5's smear: from where the head was on 4 (over the crown, a little right), its tail broken into single m pixels,
+# curving out to beside the hair, then straight down at x 38-41, widening 1, 2, 3 to 4 px, a 1 px l streak along its
+# outside over its middle rows only (y 22-33; a full-length light edge read as a pole), then in m only, narrowing to its
+# end at y 46, clear of the head
+_PS_SMEAR5 = """
+.m..........
+............
+...m........
+............
+.....m......
+.....m......
+......m.....
+......m.....
+.......m....
+.......mm...
+........m...
+........mm..
+........mm..
+........mmm.
+........mmm.
+........mmm.
+........mmml
+........mmml
+........mmml
+........mmml
+........mmml
+........mmml
+........mmml
+........mmml
+........mmml
+........mmml
+........mmml
+........mmml
+........mmm.
+........mmm.
+........mmm.
+........mmm.
+........mmm.
+........mmm.
+........mmm.
+........mm..
+........mm..
+........mm..
+........m...
+........m...
+........m..."""
+# ---- S (working version): 0 and 7 the striking point on the ground right of her left boot, the haft up into the knot;
+#    1 the heft up across her left arm, the head beside her hair (45 degrees); 2-4 the wind-up slanted over her left
+#    shoulder (round 3); 5 the hit in front of her left boot from the belly hands, the smear straight down beside the
+#    hair; 6 a px higher with the body, the head held in the bite, a chip falling
 PICK['S'] = [
     dict(origin=(28, 49), back=None, front=_P_REST_S, tip=(29, 60), smear=None),   # 0
     dict(origin=(29, 26), back=None, front=_put(19, 17, [(_P_H45_W, 5, 0)] + _steps(4, 13, 4, -1)),
          tip=(35, 27), smear=None),   # 1
-    dict(origin=(20, 3), back=_P_WEDGE, front=None, tip=(23, 4), smear=None),   # 2
-    dict(origin=(21, 2), back=_P_WEDGE, front=None, tip=(24, 3), smear=None),   # 3
-    dict(origin=(20, 5), back=_P_WEDGE, front=None, tip=(23, 6), smear=None),   # 4
-    dict(origin=(24, 52), back=None, front=_P_BITE_S, tip=(28, 61), smear=(30, 12, _S_SMEAR5, 'top')),   # 5
-    dict(origin=(24, 51), back=None, front=_put(9, 13, [(_P_BITE_S, 0, 1), (_H, 2, 0)]), tip=(28, 61),
-         smear=(30, 48, _S_STREAK6, 'top')),   # 6
+    # 2: the knot's top outline on y 10; the handle up out of it leaning a column every 2 rows into the socket, the head
+    #    over her left shoulder at (21, 0); its parts laid handle first, the head over it
+    dict(origin=(21, 0), back=_put(14, 11, [(_H, 2, 10), (_H, 2, 9), (_H, 3, 8), (_H, 4, 7), (_P_WIND_S, 0, 0)]),
+         front=None, tip=(33, 2), smear=None),   # 2
+    # 3: the body a px higher (the knot's top on y 9), the head 2 px further over the shoulder and a row lower, the handle
+    #    at 45 degrees into the knot's right side
+    dict(origin=(21, 0), back=_put(16, 12, [(_H, 4, 11), (_H, 5, 10), (_H, 6, 9), (_H, 7, 8), (_P_WIND_S, 2, 1)]),
+         front=None, tip=(35, 3), smear=None),   # 3
+    # 4: the knot drops 2 px (its top on y 11), the head trails back over the crown, a px shorter each way, the handle
+    #    near upright
+    dict(origin=(20, 0), back=_put(12, 12, [(_H, 3, 11), (_H, 3, 10), (_H, 4, 9), (_P_WIND_S4, 0, 2)]),
+         front=None, tip=(30, 4), smear=None),   # 4
+    dict(origin=(24, 52), back=None, front=_put(17, 12, [(_H, 1, 0), (_H, 2, 1), (_H, 3, 2), (_P_FORE_S, 1, 3),
+                                                         (_P_SLIT, 13, 9), ('\noo', 13, 5), ('\no', 15, 7)]),
+         tip=(34, 61), smear=(30, 6, _PS_SMEAR5, 'top')),   # 5
+    dict(origin=(24, 51), back=None, front=_put(17, 13, [(_H, 0, 0), (_H, 1, 1), (_H, 2, 2), (_H, 3, 3), (_P_FORE_S, 1, 4),
+                                                         (_P_SLIT, 13, 10), ('\no', 15, 8), ('\no', 16, 10)]),
+         tip=(34, 61), smear=None),   # 6
     dict(origin=(28, 50), back=None, front=_P_REST_S, tip=(29, 61), smear=None),   # 7
 ]
 # round 2, N 5-6: no head at the hip. A stub of handle leaves her left fist in behind her; the head lands end on in front
 # of her (away from the camera), hidden by her body (_P_HID_N, the eye and wedge of _P_BITE_S: the tip at its point, where
 # hitFx throws its chips); the smear head-wide behind the hair, seen only over the crown
 _P_HID_N = '\n' + '\n'.join(C.part(_P_BITE_S)[4:9])
+# round 3, N 5 (BLOCKING: round 2's narrow cone out of the crown read as a horn or antenna): a band head wide over the
+# crown, 5 rows tall over its top (y 15-19), behind the hair (z back), faint at its top (a short run of m: gaps there
+# read as teeth, a saw), widening and brightest (l) at the hairline; its last two rows run on behind the hair, so only their ends show where the dome falls
+# away; typed row by row over the crown's outline
 _N_SMEAR5P = """
-..m..
-..m..
-..m..
-..mm.
-..mm.
-.mmm.
-.mmm.
-.mml.
-.mmml
-.mmml
-mmmml
-mmmll
-mmmll
-mmmll
-mmmll
-mmmll"""
-_N_STREAK6P = """
-m.
-m.
-mm
-.m"""
+........mmmm........
+.....mmmmmmmmmm.....
+...mmmmmmmmmmmmmm...
+..mmmmllllllllmmmm..
+.mmllllllllllllllmm.
+mlllllllllllllllllll
+llllllllllllllllllll"""
 # ---- N (working version; from behind, every part the BACK part, her body hides what it covers): 0 and 7 the striking
 #    point on the ground behind her boots, the back point raised past her left side; 1 her left fist past her outline,
-#    the head beside her (45 degrees); 2-3 the knot over the crown, the head over it; 4 tilted back; 5 her left arm's hit,
-#    end on under the fist, 6 px over the sole line (in front of her, away from the camera), the axe's smear down the left
-#    of the hair; 6 a px higher, a streak
+#    the head beside her (45 degrees); 2-4 the wind-up slanted over her left shoulder (screen left), S's placements
+#    mirrored about her axis (x' = 47 - x), the heads the hand-relit N drawings (round 3); 5 her left arm's hit, the head
+#    landing hidden in front of her, the handle stub going in behind her from her fist, the band over the crown; 6 a px
+#    higher with the body, no tick
 PICK['N'] = [
     dict(origin=(7, 48), back=_P_REST_N, front=None, tip=(19, 59), smear=None),   # 0
     dict(origin=(0, 31), back=_P_H45, front=None, tip=(12, 32), smear=None),   # 1
-    dict(origin=(20, 3), back=_P_WEDGE, front=None, tip=(23, 4), smear=None),   # 2
-    dict(origin=(19, 2), back=_P_WEDGE, front=None, tip=(22, 3), smear=None),   # 3
-    dict(origin=(20, 5), back=_P_WEDGE, front=None, tip=(23, 6), smear=None),   # 4
+    dict(origin=(13, 0), back=_put(14, 11, [(_H, 8, 10), (_H, 8, 9), (_H, 7, 8), (_H, 6, 7), (_P_WIND_N, 0, 0)]),
+         front=None, tip=(14, 2), smear=None),   # 2
+    dict(origin=(11, 0), back=_put(16, 12, [(_H, 8, 11), (_H, 7, 10), (_H, 6, 9), (_H, 5, 8), (_P_WIND_N, 0, 1)]),
+         front=None, tip=(12, 3), smear=None),   # 3
+    dict(origin=(16, 0), back=_put(12, 12, [(_H, 5, 11), (_H, 5, 10), (_H, 4, 9), (_P_WIND_N4, 0, 2)]),
+         front=None, tip=(17, 4), smear=None),   # 4
     dict(origin=(14, 49), back=_put(16, 7, [(_H, 0, 0), (_H, 1, 1), (_H, 2, 2), (_H, 3, 3), (_P_HID_N, 7, 1)]), front=None, tip=(25, 55),
-         smear=(21, 5, _N_SMEAR5P, 'back')),   # 5
+         smear=(14, 15, _N_SMEAR5P, 'back')),   # 5
     dict(origin=(14, 48), back=_put(16, 7, [(_H, 0, 0), (_H, 1, 1), (_H, 2, 2), (_H, 3, 3), (_H, 4, 4), (_P_HID_N, 7, 1)]), front=None, tip=(25, 54),
-         smear=(23, 10, _N_STREAK6P, 'back')),   # 6
+         smear=None),   # 6
     dict(origin=(7, 48), back=_P_REST_N, front=None, tip=(19, 59), smear=None),   # 7
 ]

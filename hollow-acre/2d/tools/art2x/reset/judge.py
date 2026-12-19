@@ -424,7 +424,12 @@ def clip_judge(clip, out, dirs, speed=3, looks=None, notool=False):
             drawn = [k for k in range(n) if (mask.get(r, 0) >> k) & 1]
             today = cut(tod, r, n)
             if per_frame:
-                new = [sample.thrust_tool_rgba(b, f, k, kind, body=fr) if k in drawn else fr for k, fr in enumerate(new)]
+                # P1 B4 pick round 3: a tool with its own body table for this facing (sample.tool_table) wears that body,
+                # composed from the parts in the sample's own look, until the sheet writer lays each tool's own table into
+                # its _<tool> sheets (the sheets here carry the shared table there)
+                own = sample.tool_table(b, kind, f) and not (looks or {}).get(b)
+                new = [sample.thrust_tool_rgba(b, f, k, kind, body=None if own else fr) if k in drawn else fr
+                       for k, fr in enumerate(new)]
                 today = today_tool_frames(kind, f, n, today)
             srows += [[padded(a) for a in new], today] if per_frame else [new, today]
             labels += ['%s: %s %s, frames 0-%d (%d drawn)%s' % (who, clip, f, n - 1, len(drawn), ' with the %s per frame' % kind if per_frame else ''),
