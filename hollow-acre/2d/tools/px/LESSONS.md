@@ -4218,3 +4218,33 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the head must cover the outline pixels it leaves stranded**: a fist over the face that left the chin's outline pixel
   touching only hair made the split give that pixel to the hair, and the head key no longer matched the frame (sheet.py
   check, 'head table != frame'); extend the part's outline over it.
+- [P1 B3a her slash r5 and B3b her hurt and sit r2 critic, slash S 5.0, slash N 5.0 (hidden crouches 5.0 and 6.0); hurt S
+  5.5, sit S 5.0, sit E 5.5, sit W 5.5, sit N 4.5 (hidden: a stumble 7.0, sitters 5.0 and 7.0); PLATEAU, all PARKED as
+  working versions (slash S and N at round 5, hurt and sit at round 2)] **An action must read from the outline alone;
+  ours still needs the face or the brief.** Fill each key frame flat before the critic: if the pose doesn't say the
+  action, no face or detail will.
+- [P1 B3 her slash r5 critic] **A forearm needs its upper arm visible; a line with no shoulder reads as a strap**
+  **[repeated: r7, r15, r18, r21 sash, r20 strap, B2 run]**: slash S's near-vertical forearm over the apron, its sleeve
+  hidden, read as a strap. Show the sleeve from the shoulder down to the cuff, then the forearm.
+- [P1 B3 her slash r5 critic] **Lowered lids with a flat mouth read as sleepy**: to look down, move the irises down a
+  px and drop the head a px; keep the lids where they are.
+- [P1 B3b her sit r2 critic] **Elbows tucked in mean forearms toward the camera are short**: seated from the front with
+  the elbows at the sides, the forearm comes toward the camera and shows 3-4 rows, the hands on top of the lap; a
+  forearm hanging its full length over the lap reads as standing.
+- [P1 B3b her sit r2 critic] **A seated back view needs the hands on the seat line**: the hands flat on the seat's edge
+  with a 1-row shadow under the line, so the seat reads as a surface she rests on.
+- [P1 B3b her hurt r2 critic] **A guard is a near-flat diagonal at brow height, never a fist on the mouth**: a fist over
+  the mouth reads as shock or a hand over the mouth; the forearm runs nearly flat at the brows, the elbow out, the fist
+  at the temple, the eyes and a downturned mouth showing under it.
+- [P1 B3 her r2/r5 critic, the first fixes for when the parked pieces return (working versions: grids_f, slash S and N
+  at round 5, hurt and sit at round 2)]
+  - Slash S 2-3: the screen-left sleeve from the shoulder down and in to a cuff at the inside of the knee, a 3 px
+    forearm, a 4x3 fist on the sole row; the irises 1 px down instead of lowered lids, the head 1 px lower.
+  - Slash N: the forearm up to the skin's base step, with an outline column against the knee.
+  - Hurt: frames 1-2 a guard at brow height, the elbow 3 px out, the fist at the temple, the eyes and a downturned mouth
+    showing; frame 3 the fist at the collar and a 2 px gasp.
+  - Sit S: the forearms cut to 3-4 rows, the hands on top of the lap 2 px inside its edge, the knee caps 2 px outside
+    the hands with a lit top row.
+  - Sit E and W: a 2x2 knee cap a step lighter, the corner cut diagonally, a crease under it, the sleeve a step darker.
+  - Sit N: the hands flat on the seat line, a 1-row shadow under it, a 1 px head-dip on the breath.
+  - All: bare forearms a skin step down in grey.

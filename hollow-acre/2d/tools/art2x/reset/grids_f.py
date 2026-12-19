@@ -3250,6 +3250,9 @@ B3A_ARMS_S.update({
 ....oMHo.......oHGo....
 """),
 })
+# PARKED (working version) at round 5 (blind: 5.0 against hidden crouches 5.0 and 6.0, five rounds without movement):
+# it returns for improvement passes later and stays out of spr/sh until it passes; the critic's first fixes are in
+# LESSONS (P1 B3 her r2/r5 critic)
 SLASH_S = [
     dict(rest=True),
     dict(legs='squat3', dy=3, arms=[('reach', 'over')], hair='up'),
@@ -3540,6 +3543,8 @@ B3A_ARMS_N['grab'] = (11, 37, """
 ...ooooo.................
 """)
 _DROP = [(0, 6, 0, -1), (6, 10, 0), (10, 12, 0)]
+# PARKED (working version) at round 5 (blind: 5.0 against hidden crouches 5.0 and 6.0): it returns for improvement
+# passes later and stays out of spr/sh until it passes; the critic's first fixes are in LESSONS
 SLASH_N = [
     dict(rest=True),
     dict(legs='squat3', dy=3, arms=[('strike', 'over')], hair='up'),
@@ -3694,6 +3699,8 @@ B3A_FACE_S = {
 .....3oo3....
 """),
 }
+# PARKED (working version) at round 2 (blind: hurt S 5.5 against a hidden stumble 7.0): it returns for improvement
+# passes later and stays out of spr/sh until it passes; the critic's first fixes are in LESSONS
 # round 2 (the critic, BLOCKING: frame 0 read as a startle or shrug, frames 1-3 as clasped hands or hugging herself, the
 # wince as flustered): 0 the knock: her left forearm swung up across the front to her chin ('shield', a skin step under
 # the face, over the face), her right arm thrown down ('fling_l'), the head 2 px higher than round 1 (3 px over rest,
@@ -3710,6 +3717,9 @@ HURT_S = [
     dict(legs='stance', arms=[('hang_l', 'over'), ('hang_r', 'over')], face='gasp'),
 ]
 
+# PARKED (working version), every facing, at round 2 (blind: sit S 5.0, E 5.5, W 5.5, N 4.5 against hidden sitters 5.0
+# and 7.0): the sit returns for improvement passes later and stays out of spr/sh until it passes; the critic's first
+# fixes are in LESSONS
 # ---- sit (rows 25-28 N W S E; main.js FPS_CLIP sit [0,3,2]: 500 ms a frame, the blink one loop in three). Today's sit
 # row puts the body on the seat's front edge (on in_chair the thighs at y51-56, the boots on row 60, the chair's back
 # behind her side on and drawn in front of her from behind): her body drops 3 px side on (the thigh level from the seat
