@@ -3943,3 +3943,17 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   hem over the driving knee level with the other part (cloth riding up) and the tucked boot shows under it. A W drafted
   from E by mirroring and relighting puts E's front-edge shade step along the swung-back sleeve's underside (a dark
   underside line, a STRAP): redo the shade by hand on the back poses.
+- [P1 B2 her run r2 critic, run S 5.0, run E 5.5, run N 4.5, run W 5.5 (up from 4.0, 5.5, 4.0, 5.0; hidden Sun Haven
+  walks 5.0-6.0; bar 8.0, a run passes at 7.5); clean frames, the 1 px bob and the lean right, the lifted back boot on
+  1 and 5 reading as a heel kicked up] **A run's flight frame lifts both soles 2+ px and folds the rear shin, or it reads
+  as a walk contact**: side on, flight frames as a wide split with both boots on or 1 px over the ground row read as a
+  walk's two-feet-down frame, and they cancel the kicked-up heel of the frame before.
+- [P1 B2 her run r2 critic] **A raised foot from the front sits under the hem's corner, not outside it**: a boot out past
+  the apron's side reads as a SIDEWAYS KICK (a skip or jig); 1-2 px inside the corner, its lower 2 rows under the hem,
+  it reads as a stride. A hanging boot narrowed to a 1 px V reads as a SPIKE: keep it 3 px wide, toe down.
+- [P1 B2 her run r2 critic] **Legs from behind need an outline-colour gap between them on every frame** **[repeated: her
+  r6 walk N]**: run N's legs merged into MUSH, ran about 3 px shorter than walk N's (she seemed to sink), and a 3x1 sole
+  was a speck at 1x (3x2, 1 px clear of the planted leg).
+- [P1 B2 her run r2 critic] **A sleeve the same cream as the collar reads as a sash starting at the neck; shade the
+  shoulder** **[repeated: r7, r15, r18, r21 sash]**: a 1 px darker sleeve-shade line where the sleeve leaves the
+  shoulder parts it from the collar. A far arm's small hand at the apron bow reads as noise: hide it in that pose.
