@@ -3906,3 +3906,9 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B1/B2 her r6, walk E's planted boot, measured] The critic, on downscaled ground tracks, said her walk E's planted
   boot still creeps; by pixel on the 3 px track it holds (heel on one ground column over frames 1-3 and 5-7, the toe
   within 1 px until toe-off). Measure a slide by pixel before fixing it: a downscaled track can't show 1 px.
+- [P1 B2 her run, measured first] The library has no Sun Haven run, and its walks all play at one timing (250 ms a
+  frame) with a 1 px bob and a side-on feet span changing 2-5 px: no faster gait to measure. Today's shipped run is
+  8 frames with both feet off the ground side on (frames 4 and 8 end on row 59). A side-on run planted foot needs the
+  track's speed and the stance frames to agree: with the heel landing 4 px ahead of the hip and 3 stance frames, it
+  holds on a 4 px a frame track; facing S or N the frame's height allows 3 rows a frame. From the front an apron hides
+  the thighs, so a kicked-up foot must hang low enough to show under its hem or the frame reads one-legged.

@@ -146,8 +146,15 @@ def check_sheet(n, strict):
                             continue
                         lo = low_row(a, r - r0, c)
                         moving = r < 8 and c > 0
+                        # P1 B2: a run's flight frame (both feet off the ground) may end above the anchor row where
+                        # today's run frame does too (today's side-on run: frames 4 and 8 end on row 59)
+                        tlo = low_row(t, r - r0, c)
+                        flight = 4 <= r < 8 and c > 0 and tlo is not None and tlo < 61 and lo is not None and lo < 61
                         if moving and r % 2 == 0:
                             notes.append('%s: row %d col %d ends on row %s (today\'s %s)' % (n, r, c, lo, low_row(t, r - r0, c)))
+                        elif flight:
+                            notes.append('%s: row %d col %d ends on row %s, off the ground on a run\'s flight frame (today\'s %s)'
+                                         % (n, r, c, lo, tlo))
                         elif r < 12 or r >= 16:
                             if lo != 61:
                                 errs.append('%s: row %d col %d ends on row %s, not 61 (the soles under the anchor row 60)' % (n, r, c, lo))

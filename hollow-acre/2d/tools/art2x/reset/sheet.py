@@ -37,6 +37,7 @@ TOOLS = ['', '_hoe', '_can', '_pick', '_axe', '_rod']
 # today's clip rows (farmer.json): walk N W S E 0-3, idle 8-11
 WALK_ROW = {'N': 0, 'W': 1, 'S': 2, 'E': 3}
 IDLE_ROW = {'N': 8, 'W': 9, 'S': 10, 'E': 11}
+RUN_ROW = {'N': 4, 'W': 5, 'S': 6, 'E': 7}      # P1 B2: the run, frames 1-8 (col 0 unused, as today)
 # the drawing order (wardrobe378.js WD_Z)
 Z = {'base': 10, 'shoes': 20, 'bottom': 30, 'top': 40, 'outer': 50, 'hair': 65, 'neck': 70, 'hat': 80}
 
@@ -128,6 +129,10 @@ def frame_specs(b):
         clip, f, k = name.split('_')
         truth = lock_png(f, name) if b == 'f' and clip == 'idle' and k == '3' else None
         out.append((name, [((IDLE_ROW if clip == 'idle' else WALK_ROW)[f], int(k))], truth))
+    # P1 B2: her run (sample.frames_run), rows 4-7, frames 1-8; new, so no truth yet
+    for name in SM.frames_run(b):
+        clip, f, k = name.split('_')
+        out.append((name, [(RUN_ROW[f], int(k))], None))
     # lock polish: a locked frame opened for one fix takes its pixels from the parts (no truth), and the check holds its
     # difference from the lock to the opened regions (locks())
     return [(n, c, None if (b, n) in POLISH else t) for n, c, t in out]
@@ -355,6 +360,11 @@ def head_table(b):
             t[name] = ('N_lag' if SM.HEM_LAG[k - 1] else 'N', SM.SWAY_N[k - 1], G.BOB[k - 1])
         else:
             t[name] = ('W_lag' if SM.HEM_LAG_E[k - 1] else 'W', 0, G.BOB[k - 1])
+    # P1 B2, the run: the head at rest or its lag key, moved by the run's lean (side on) or sway (S, N) and its bob
+    for name in SM.frames_run(b):
+        clip, f, k = name.split('_')
+        lag, dx, dy = SM.run_head(f, int(k) - 1)
+        t[name] = (f + '_lag' if lag else f, dx, dy)
     return t
 
 

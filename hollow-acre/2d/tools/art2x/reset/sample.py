@@ -146,6 +146,7 @@ def frames(b):
     for f in ('N', 'W'):
         out['idle_' + f] = idle_NW(b, f)
     out.update(frames_b1b2(b))
+    out.update(frames_run(b))
     return out
 
 
@@ -217,6 +218,132 @@ def walk_W(b, k):
     farm = [] if far.startswith('back') else [layer(wf[far][2], wf[far][0], wf[far][1] + dy)]
     return farm + [layer(m.LEGS_W[k], 14, 48), layer(tr, tx, ty + dy)] + apron + \
         [layer(wn[near][2], wn[near][0], wn[near][1] + dy), layer(hrows, hx, hy + dy)]
+
+
+# ---- P1 B2: the run (P1_ROLLOUT §1.1: rows 4-7 N W S E, frames 1-8 the cycle, col 0 unused; main.js FPS_CLIP run [1,8,18]).
+# A body draws it once it types its run parts (her: grids_f.LEGS_RUN_<F>, ARM_RUN_*); until then today's run stays
+RUN_BOB = [0, 1, -1, -2, 0, 1, -1, -2]   # contact, down (the lowest), push, flight (the highest): a 3 px bob, the walk's 2
+RUN_LAG = [0, 0, 1, 1, 0, 0, 1, 1]           # (sample.HEM_LAG) the hair's tips trail the rise (frames 3-4 and 7-8), as on the walk
+# side on the lean: the torso's rows a..b forward by n px (the shoulders and bust 2, the waist 1, the hips 0; split under
+# the bust so no edge opens), the arms and the head with the shoulders
+RUN_LEAN_E = [(0, 5, 2), (5, 8, 1), (8, 12, 0)]
+RUN_HEAD_LEAN = 2
+RUN_APRON_E = [1, 1, 1, 0, -1, -1, 0, 1]   # the apron's skirt a frame behind the near thigh, swinging 1 px each way
+
+
+def frames_run(b):
+    m = BODIES[b]
+    out = {}
+    for f in 'SWNE':
+        if getattr(m, 'LEGS_RUN_' + f, None):
+            for k in range(8):
+                out['run_%s_%d' % (f, k + 1)] = RUN_FN[f](b, k)
+    return out
+
+
+def run_head(f, k):
+    """the run's head per frame: (lag, dx, dy) from the head's own place"""
+    return RUN_LAG[k], {'E': RUN_HEAD_LEAN, 'W': -RUN_HEAD_LEAN, 'S': G.SWAY_S[k], 'N': SWAY_N[k]}[f], RUN_BOB[k]
+
+
+def leaned(tr, tx, ty, lean, sign=1):
+    """the torso part split into its leaning bands (RUN_LEAN_E: shoulders, waist, hips), each band moved its own px"""
+    return [rows_at(tr, a, b, tx + sign * n, ty) for a, b, n in lean]
+
+
+def run_E(b, k):
+    """run E frame k (0-7): her near leg phase k over her far leg's phase k+4 (a step darker), the torso leaning 2 px
+    at the shoulders with the head and arms, the arms bent and swinging higher (the walk's arm table, the far arm shown
+    only on its forward swing), the bob RUN_BOB, the apron's skirt lagging the near thigh, the hair's tips trailing"""
+    m = BODIES[b]
+    dy = RUN_BOB[k]
+    lag, hdx, _ = run_head('E', k)
+    tx, ty, tr = m.TORSO_E
+    hx, hy, hrows = head_rows(m, 'E', lag)
+    near, far = G.ARMS_E[k]
+    nb, nrows = m.LEGS_RUN_E[k]
+    fb, frows = m.LEGS_RUN_E[(k + 4) % 8]
+    lean = RUN_LEAN_E[0][2]
+    ax, ay, ar = m.ARM_RUN_EN[near]
+    out = []
+    if not far.startswith('back'):
+        fx, fy, fr = m.ARM_RUN_EN[far]
+        out.append(layer(fr.translate(G.FAR), fx + lean, fy + dy))
+    out += [layer(frows.translate(m._FAR_LEG), 12, 48 + dy), layer(nrows, 12, 48 + dy)]
+    out += leaned(tr, tx, ty + dy, RUN_LEAN_E)
+    out += extra(m, 'E', 0, dy) + extra(m, 'E_PANEL', RUN_APRON_E[k], dy)
+    return out + [layer(ar, ax + lean, ay + dy), layer(hrows, hx + hdx, hy + dy)]
+
+
+def run_W(b, k):
+    """run W frame k (0-7): run E's motion mirrored and lit again (her own W parts, LEGS_RUN_W, ARM_RUN_WN), on the
+    locked W torso, apron and head: the lean toward the screen's left, the apron's skirt lagging the other way"""
+    m = BODIES[b]
+    dy = RUN_BOB[k]
+    lag, hdx, _ = run_head('W', k)
+    tx, ty, tr = m.TORSO_W
+    hx, hy, hrows = head_rows(m, 'W', lag)
+    near, far = G.ARMS_E[k]
+    nb, nrows = m.LEGS_RUN_W[k]
+    fb, frows = m.LEGS_RUN_W[(k + 4) % 8]
+    lean = RUN_LEAN_E[0][2]
+    ax, ay, ar = m.ARM_RUN_WN[near]
+    out = []
+    if not far.startswith('back'):
+        fx, fy, fr = m.ARM_RUN_WN[far]
+        out.append(layer(fr.translate(G.FAR), fx - lean, fy + dy))
+    out += [layer(frows.translate(m._FAR_LEG), 12, 48 + dy), layer(nrows, 12, 48 + dy)]
+    out += leaned(tr, tx, ty + dy, RUN_LEAN_E, -1)
+    out += extra(m, 'W', 0, dy) + extra(m, 'W_PANEL', -RUN_APRON_E[k], dy)
+    return out + [layer(ar, ax - lean, ay + dy), layer(hrows, hx + hdx, hy + dy)]
+
+
+RUN_ARM_S = {'back2': 'back', 'back1': 'back', 'mid': 'mid', 'fwd1': 'fwd', 'fwd2': 'fwd'}
+
+
+def run_S(b, k):
+    """run S frame k (0-7): her own run legs (LEGS_RUN_S) and bent front arms (ARM_RUN_SL, ARM_RUN_SR) on walk S's arm
+    table and sway, the run's bob, the hair's tips trailing the rise"""
+    m = BODIES[b]
+    dy = RUN_BOB[k]
+    sx = G.SWAY_S[k]
+    al, ar = G.ARMS_S[k]
+    xl, xr = m.ARM_X['S']
+    tx, ty, tr = m.TORSO_S
+    lag, _, _ = run_head('S', k)
+    hx, hy, hrows = head_rows(m, 'S', lag)
+    legs = C.part(m.LEGS_RUN_S[k][1])
+    return [rows_at(legs, 0, 5, 17 - sx, 48 + dy), rows_at(legs, 5, len(legs), 17, 48 + dy),
+            rows_at(tr, 0, 6, tx + sx, ty + dy), rows_at(tr, 6, 10, tx, ty + dy), rows_at(tr, 10, 12, tx - sx, ty + dy)] + \
+        extra(m, 'S', -sx, dy) + \
+        [layer(m.ARM_RUN_SL[RUN_ARM_S[al]], xl + sx, 37 + dy), layer(m.ARM_RUN_SR[RUN_ARM_S[ar]], xr + sx, 37 + dy),
+         layer(hrows, hx + sx, hy + dy)]
+
+
+RUN_ARM_N = {'fwd1': 'toward', 'fwd2': 'toward', 'mid': 'mid', 'back1': 'away', 'back2': 'away'}
+
+
+def run_N(b, k):
+    """run N frame k (0-7), from behind: her own run legs (LEGS_RUN_N) and arms (ARM_RUN_NL, ARM_RUN_NR) on walk S's
+    arm table as walk N wears it (the arm swung back comes toward the camera), the sway mirrored (SWAY_N), the run's
+    bob, the hair's tips trailing the rise"""
+    m = BODIES[b]
+    dy = RUN_BOB[k]
+    sx = SWAY_N[k]
+    al, ar = G.ARMS_S[k]
+    xl, xr = m.ARM_X['S']
+    tx, ty, tr = m.TORSO_N
+    lag, _, _ = run_head('N', k)
+    hx, hy, hrows = head_rows(m, 'N', lag)
+    legs = C.part(m.LEGS_RUN_N[k][1])
+    return [rows_at(legs, 0, 5, 17 - sx, 48 + dy), rows_at(legs, 5, len(legs), 17, 48 + dy),
+            rows_at(tr, 0, 6, tx + sx, ty + dy), rows_at(tr, 6, 10, tx, ty + dy), rows_at(tr, 10, 12, tx - sx, ty + dy)] + \
+        extra(m, 'N', -sx, dy) + \
+        [layer(m.ARM_RUN_NL[RUN_ARM_N[al]], xl + sx, 37 + dy), layer(m.ARM_RUN_NR[RUN_ARM_N[ar]], xr + sx, 37 + dy),
+         layer(hrows, hx + sx, hy + dy)]
+
+
+RUN_FN = {'E': run_E, 'W': run_W, 'S': run_S, 'N': run_N}
 
 
 def idle_rest(b, f):
