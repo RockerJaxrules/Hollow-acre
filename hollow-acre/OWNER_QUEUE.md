@@ -441,4 +441,13 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
      - the default looks are her sample costume and the man's new concept.
      Estimate: 111-186 critic rounds for the whole player, in nine batches: bodies, movement, clips, tools, clothes,
      hair, hats, glasses and accessories, faces.
+  8. The man (male player body) is PARKED at his round 5 version.
+     - Since concept D (the sheepskin-collared jacket) his scores have been 7.5, 7.5, 7.5, 7.0, 7.5, against a bar of
+       8.5-9.0.
+     - His walks pass (c3 locks).
+     - The critic's repeated gap is his face and the finish of his head (eye glint, lip, brim shadow) plus his accent.
+       These are what batches B6 (hair), B7 (hats) and B9 (faces) build kits for, so he returns after them, under
+       the same bar.
+     - Meanwhile the rollout goes on with her frames.
+     - New walk work now has a bar of 7.5 (pass at 7.0), because a hidden Sun Haven walk scored 7.5 in man round 5.
 
