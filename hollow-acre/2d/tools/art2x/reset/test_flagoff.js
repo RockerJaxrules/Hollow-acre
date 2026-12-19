@@ -1,16 +1,20 @@
 /* The flag-off comparison (P1_ROLLOUT.md §4.6): without ?sh=1 (and without ?hd=1) the candidate build must be today's game, pixel for
    pixel. Opens the parent commit's build and the candidate's, both served the same way (PIPELINE §10.6c, the gate build), and compares:
-   - the composed player sheets (the walking sheet and the five tool sheets) for 11 looks, each on both bodies;
-   - the HUD face (calm, sampled over a few seconds once it has taken the look: the blink is random, so the two sets must share a
-     face);
+   - the composed player sheets (the walking sheet and the five tool sheets) for 12 looks, each on both bodies, once the look is
+     installed with every layer in;
+   - the HUD face, deterministic: once the look is installed with every layer in, the face's random motions are held still (the blink
+     and glance timers stopped, no blink showing) and its cache emptied (a face composed while a layer was still loading would stay
+     until the next blink drew it again: the old flake), then the calm face the HUD's own loop draws, read until it holds for n reads
+     in a row, and the blink face, drawn by the HUD's own painter (fearFaceDraw) at the same tier with the blink on. Both must be the
+     same picture in both builds;
    - the wardrobe's lists (every item's id, defaults, slots and flags) and its tabs;
    - the requests: none to spr/sh or sh1 (and the 2x art's, as before: spr/hd, pl2, hudface, clothes2, hats2);
    - the page errors.
    A copy of the coordinator's qa/js/runN.js and runN2.js (V2_PLAYER_QA.md, "Without ?hd=1"), with the URLs as arguments, both bodies
    and the reset art's requests added.
    Usage: node test_flagoff.js <old build url> <new build url> [outdir] [--looks a,b] [--hud n]
-          prints DIFFS n; exit code 1 on any difference or error. --looks runs only those looks; --hud takes n HUD samples a look
-          (default 12, every 250 ms; the HUD face blinks at random, so a look whose sets don't meet is run again with more) */
+          prints DIFFS n; exit code 1 on any difference or error. --looks runs only those looks; --hud n: the calm HUD face must read
+          the same n times in a row, 100 ms apart (default 12) */
 const {chromium}=require('playwright');const fs=require('fs');
 const ARGS=process.argv.slice(2),opt=k=>{const i=ARGS.indexOf(k);if(i<0)return null;const v=ARGS[i+1];ARGS.splice(i,2);return v;};
 const ONLY=(opt('--looks')||'').split(',').filter(Boolean),HUDN=+(opt('--hud')||12);
@@ -39,19 +43,30 @@ const REQ=/spr\/sh\/|sh1|spr\/hd|pl2|hudface|clothes2|hats2/;
         for(const [k,v] of Object.entries(${JSON.stringify(it)})){if(v==null)delete w.it[k];else w.it[k]=v;}${name==='stripes'?"w.pat={top:'stripes',bottom:'dots'};":''}${name==='afro'?"w.c.skin='#5e3a26';w.c.hair='#14100e';":''}${name==='reset_f'?'w.pat={};':''}
         applyLook();let out={};
         const hash=(c)=>{if(!c||!c.width)return 'none';const g=c.getContext?c.getContext('2d'):null;if(!g){const o=document.createElement('canvas');o.width=c.width;o.height=c.height;o.getContext('2d').drawImage(c,0,0);return hash(o);}const d=g.getImageData(0,0,c.width,c.height).data;let a=0,b2=0;for(let i=0;i<d.length;i++){a=(a*31+d[i])>>>0;b2=(b2+d[i]*(i%97+1))>>>0;}return c.width+'x'+c.height+':'+a.toString(16)+b2.toString(16);};
-        for(let k=0;k<40;k++){await new Promise(r=>setTimeout(r,150));out={};let ok=true;for(const t of ['','_hoe','_can','_pick','_axe','_rod']){const m=SPR['farmer'+t];const im=m&&IMG[m.src];out[t||'walk']=hash(im);if(!im)ok=false;}if(ok&&k>5)break;}
-        return JSON.stringify(out);})()`);
+        // (hashed once the look is installed with every layer in: applyLook keeps the last look's sheets until this one's are composed)
+        const done=()=>WD.applied===wdSig(S.look.w)&&!wdNeed(S.look.w,WD_TOOLS).length;
+        for(let k=0;k<80;k++){await new Promise(r=>setTimeout(r,150));out={};let ok=true;for(const t of ['','_hoe','_can','_pick','_axe','_rod']){const m=SPR['farmer'+t];const im=m&&IMG[m.src];out[t||'walk']=hash(im);if(!im)ok=false;}if(ok&&k>5&&done())break;}
+        out.installed=done();return JSON.stringify(out);})()`);
       R.sheets[key]=JSON.parse(h);
-      R.hud[key]=JSON.parse(await ev(`(async()=>{M.v=100;const s=new Set();
-        // the HUD face follows the look on its own half-second check (fear378.js): sample it once it has taken this look
-        for(let i=0;i<40&&typeof FEAR!=='undefined'&&FEAR.look!==wdEnc(S.look.w);i++)await new Promise(r=>setTimeout(r,100));await new Promise(r=>setTimeout(r,600));for(let i=0;i<${HUDN};i++){await new Promise(r=>setTimeout(r,250));const c=document.querySelector('#clock canvas');if(!c)continue;const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let a=0;for(let j=0;j<d.length;j++)a=(a*31+d[j])>>>0;s.add(c.width+'x'+c.height+':'+a.toString(16));}return JSON.stringify([...s].sort());})()`));}
+      R.hud[key]=JSON.parse(await ev(`(async()=>{M.v=100;const sl=ms=>new Promise(r=>setTimeout(r,ms));
+        const read=()=>{const c=document.querySelector('#clock canvas');if(!c)return 'none';const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let a=0;for(let j=0;j<d.length;j++)a=(a*31+d[j])>>>0;return c.width+'x'+c.height+':'+a.toString(16);};
+        // the HUD face follows the look on its own half-second check (fear378.js): read it once it has taken this look, every layer in
+        for(let i=0;i<40&&typeof FEAR!=='undefined'&&FEAR.look!==wdEnc(S.look.w);i++)await sl(100);
+        for(let i=0;i<100&&wdNeed(S.look.w,WD_TOOLS).length;i++)await sl(100);
+        // its random motions held still (no blink showing, none to come; the glance held where it is), its faces composed afresh
+        FEAR.blinkT=0;FEAR.blinkCd=1e9;FEAR.glanceCd=1e9;FEAR.faces.clear();FEAR.faceKey=null;
+        let calm=null,last=null,run=0;for(let i=0;i<${HUDN}*3+40;i++){await sl(100);const h=read();if(h===last)run++;else{last=h;run=1;}if(run>=${HUDN}){calm=h;break;}}
+        // the blink: the HUD's own painter, at the face's tier, the blink on (then the loop draws the calm face again)
+        const t=fearTierOf(fearGet());FEAR.faces.clear();fearFaceDraw(t,{blink:true,glance:FEAR.glance,tear:false,sweat:t===3,shake:0},'flagoff-blink');const blink=read();
+        FEAR.faces.clear();FEAR.faceKey=null;return JSON.stringify({calm,blink,tier:t});})()`));}
     if(OUT)await pg.screenshot({path:`${OUT}/flagoff_${tag}_farm.png`});
     R.errs=errs;await ctx.close();}
   const o=res.old,n=res.new;const diffs=[];
   for(const k of new Set([...Object.keys(o.lists),...Object.keys(n.lists)])){const a=o.lists[k]||[],c=n.lists[k]||[];if(JSON.stringify(a)!==JSON.stringify(c))diffs.push(['list',k,a.filter(x=>!c.includes(x)),c.filter(x=>!a.includes(x))]);}
   if(o.tabs!==n.tabs)diffs.push(['tabs',o.tabs,n.tabs]);
   for(const k of Object.keys(o.sheets)){for(const t of Object.keys(o.sheets[k]))if(o.sheets[k][t]!==n.sheets[k][t])diffs.push(['sheet',k,t,o.sheets[k][t],n.sheets[k][t]]);
-    const hi=o.hud[k].filter(x=>n.hud[k].includes(x));if(!hi.length)diffs.push(['hud',k,o.hud[k],n.hud[k]]);}
+    for(const [tag,R] of [['old',o],['new',n]]){if(!R.sheets[k].installed)diffs.push(['look never installed with every layer in',tag,k]);if(!R.hud[k].calm)diffs.push(['HUD face never held still',tag,k]);}
+    for(const f of ['calm','blink','tier'])if(o.hud[k][f]!==n.hud[k][f])diffs.push(['hud',k,f,o.hud[k][f],n.hud[k][f]]);}
   if(JSON.stringify(o.reqs)!==JSON.stringify(n.reqs))diffs.push(['requests',o.reqs,n.reqs]);
   const shReq=n.reqs.filter(u=>/spr\/sh\/|sh1/.test(u));if(shReq.length)diffs.push(['reset art requested with the flag off',shReq]);
   console.log('hdOn',o.hdOn,n.hdOn,'shOn',o.shOn,n.shOn);console.log('looks',Object.keys(o.sheets).length,'x 6 sheets each');
