@@ -343,6 +343,9 @@ IDLE_W = [(14, 48, None), TORSO_W, APRON_W, APRON_W_PANEL, ('ARM_WN_REST', 21, 3
 # eye's lower middle under a lid in the skin's shadow). From behind its walks keep the S timing and bob, the arms at the
 # sides (the swing in the hands, 1-2 px), short hair rigid (3-7 px), long hair swaying on the down frames; its W is E
 # mirrored (silhouette 0.86-1.0 the same) with the face, the parting and one-sided costume relit or redrawn.
+# PARKED at round 6 (the coordinator, after five rounds at 7.0: idle bar 8.5, walk bar 8.0): idle frames 1-2, walk N and
+# walk W are WORKING VERSIONS, out of spr/sh until they pass; the critic's fixes for their return are in
+# tools/px/LESSONS.md (P1 B1/B2 her r6). The blink (her_blink_r2, her_blink_r4h) and walk E (walk_E_r6h) are locked.
 # ======================================================================================================================
 
 # ---- idle frames 1 and 2 (today's one breath pose, held two frames at 3 a second): an exhale. Round 1 (critic: the
@@ -1168,6 +1171,7 @@ oZYYXo.oXXWo.........
 # tapers to the elbow, whose rolled cuff (lit, its front end in shadow) pokes 1 px past the back outline (x19), and the
 # forearm runs 2 px (back1) or 3 px (back2) further back to a 3x2 hand, 2x2 of it clear of the outline (x15-18). Placed
 # a column left of the shared back poses (ARM_EN_X)
+# Round 6's critic: better than the round 4 lock; ADOPTED and LOCKED at round 6 (locked/walk_E_r6h)
 ARM_EN = dict(_G.ARM_EN, back1="""
 .....oUTo..
 ....oUTTRo.

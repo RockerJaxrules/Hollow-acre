@@ -3886,3 +3886,23 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B1/B2 her r5 critic] **A part that changes colour in one frame flickers**: the swung-back sleeve went from cool grey
   (frames 1, 2 and 8) to cream (frame 3) in a single beat. A part keeps its ramp through the cycle; only its light and
   shadow move with the pose.
+- [P1 B1/B2 her r6 critic, idle 7.0, walk N 7.0, walk W 7.0, walk E 7.0 (adopted: locked/walk_E_r6h), idle E 7.0, blink
+  7.5 (hidden idles 7.5 and 8.0, walks 6.5-7.5, blinks 7.5 and 7.0; bars idle 8.5, walks 8.0); PARKED at r6 by the
+  coordinator after five rounds at 7.0, the critic's fixes contradicting earlier rounds] **At 1x only outline changes
+  read; an idle needs a whole 4-5 px shape to move 1 px per beat, not a tip** **[repeated: r3]**: a 1-2 px tip moving 1 px
+  a beat (round 6, after round 5's sag-sag-snap) is too small to see at 1x; the beat must be small, the shape must not.
+- [P1 B1/B2 her r6 critic] **Legs from behind need a 1 px outline-colour gap between them from the knee down, not just a
+  value split**: a lit edge (round 5) or a broken lit edge with a darker free leg (round 6) still merges the two legs into
+  one column at 1x; only the outline's own colour between them, from the knee to the boots, parts them.
+- [P1 B1/B2 her r6 critic] **A back swing reads at 1x only if the hand clears the back outline by 3-4 px**: round 6's
+  angled arm (warm sleeve, an elbow 1 px past the outline, a 3x2 hand 2 px clear) read as an arm but not as a swing.
+- [P1 B1/B2 her r6 critic, the fixes for when the parked pieces return (working versions: grids_f at round 6)]
+  - idle: move the bottom 4-5 px of BOTH side flicks as one shape, 1 px per beat (from behind and side on the same);
+  - walk N: a 1 px gap in the outline's colour between the legs from the knee down, and the free shin 4 rows with a lit
+    edge over a full-width boot (frames 4 and 8);
+  - walk W: frame 1's hand 2 px further back and 1 px up, so it clears the back outline by 4 px; by 3 px on frames 2
+    and 8;
+  - idle E: move the curl's last 4-5 px as one shape, not its tip.
+- [P1 B1/B2 her r6, walk E's planted boot, measured] The critic, on downscaled ground tracks, said her walk E's planted
+  boot still creeps; by pixel on the 3 px track it holds (heel on one ground column over frames 1-3 and 5-7, the toe
+  within 1 px until toe-off). Measure a slide by pixel before fixing it: a downscaled track can't show 1 px.

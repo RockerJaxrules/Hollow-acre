@@ -145,8 +145,10 @@ def frame_specs(b):
 # swung-back sleeve a flat, cool block with no elbow): the same three frames opened again in the same box, for the sleeve
 # in the cream's base with a lit back edge, the elbow 1 px past the back outline and the hand clear of it (grids_f.ARM_EN,
 # ARM_EN_X); the round 4 lock stays until the critic scores it
+# Round 6's polish was KEPT (the critic, comparing directly: walk E better than its round 4 lock, 7.0): walk E 1-8 locked
+# again at round 6 (walk_E_r6h; a fresh render matched judge/her_b1b2_r6, its sheets and its strip, 0 px); no frame open
 POLISH_BOX = {'flick': (6, 28, 13, 39), 'legs': (14, 48, 36, 63), 'sleeve': (14, 36, 30, 54)}
-POLISH = {('f', 'walk_E_%d' % k): ('sleeve',) for k in (1, 2, 8)}
+POLISH = {}
 
 
 def lock_png(f, name):
@@ -159,7 +161,7 @@ def lock_png(f, name):
         return os.path.join(L, 'her_blink_r4h' if f == 'E' else 'her_blink_r2', 'f_%s.png' % name)
     if name.startswith('idle'):
         return os.path.join(L, 'her_r4h_idle_E.png' if f == 'E' else 'her_r21_idle_%s.png' % f)
-    return os.path.join(L, 'walk_E_r4h' if f == 'E' else 'walk_S_r21', 'f_%s.png' % name)
+    return os.path.join(L, 'walk_E_r6h' if f == 'E' else 'walk_S_r21', 'f_%s.png' % name)
 
 
 def locks(b):
