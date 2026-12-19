@@ -22,7 +22,7 @@ out (sheet.py; default spr/sh/pl for both bodies, --dir to read another folder p
   <clip>_<b>_grey_4x.png / _night_4x.png
 A frame the sheets don't draw yet is left blank in the strips (and out of the loop). The layers are laid in the game's order
 (wardrobe378.js WD_Z); every layer sheet in the folder for that body is worn (--look picks which by their ids).
-P1 B4: a tool clip (thrust_axe, thrust_pick) whose body draws the tool per frame (tools_<b>.py, sample.tool_parts) wears it, composed in
+P1 B4: a tool clip (thrust_axe, thrust_pick, thrust_hoe) whose body draws the tool per frame (tools_<b>.py, sample.tool_parts) wears it, composed in
 the game's order (the back part, the body, the front part, the smear on its own z), and its TODAY rows wear today's stamped
 tool (src/toolfx.js ported, read only: the grip table, the 3x3 majority rotation, frame 4's smear, the fists sheet);
 --notool shows the body alone. Thrust clips also get <clip>_<b>_<F>_gametiming.gif (main.js TH over 0.72 s, 400 ms at
@@ -311,7 +311,9 @@ def tool_stamp(art, pal, name, ang, k, mir):
                     if mir:
                         u = -u
                     ax, ay = math.floor(px0 + u), math.floor(py0 + v)
-                    ch = A[ay][ax] if 0 <= ay < h and 0 <= ax < w else '.'
+                    # toolfx.js reads A[ay][ax]||'.': a row shorter than the first (today's hoe has 12 and 13
+                    # column rows) is empty past its end
+                    ch = (A[ay][ax] if ax < len(A[ay]) else '.') if 0 <= ay < h and 0 <= ax < w else '.'
                     if ch == '.':
                         empty += 1
                     else:

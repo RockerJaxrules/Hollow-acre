@@ -3346,6 +3346,14 @@ _LOAD4 = [(0, 5, -4, 1), (4, 8, -3), (8, 12, -1)]
 _LOAD4W = [(a, b, -n) + tuple(r) for a, b, n, *r in _LOAD4]
 THRUST_PICK_E = THRUST_E[:3] + [dict(THRUST_E[3], torso=_LOAD4)] + THRUST_E[4:]
 THRUST_PICK_W = THRUST_W[:3] + [dict(THRUST_W[3], torso=_LOAD4W)] + THRUST_W[4:]
+# P1 B4 hoe round 1: the HOE swings on the pick's own bodies (side on frame 3 the torso a px further back as the hoe hangs
+# behind her shoulders; facing S the hit and the follow-through with the hands at the belly, so the hoe lands in front of
+# her left boot and nothing runs down between the legs); facing N the shared THRUST_N. Today's hoe sheet draws its own body
+# rows too (a lower wind-up and strike than today's axe and pick), but her reset swing already chops down to the ground in
+# front of her, so the pick's tables serve the hoe; its own names keep the two free to part later
+THRUST_HOE_S = THRUST_PICK_S
+THRUST_HOE_E = THRUST_PICK_E
+THRUST_HOE_W = THRUST_PICK_W
 
 # ---- slash S: the crouch to the ground (main.js grabFrame and plantFx; farmer.json's hand points: 0 standing, 1 the
 # hands in front of the thighs, 2-3 at the ground between the feet, 4 in front of the belly, 5 standing). Frames 0 and 5

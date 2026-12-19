@@ -4485,3 +4485,34 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
     handle above the fists; the head 3 px clear of the crown; 2-3 px of travel every frame;
   - N 5: the smear's arms down both sides of the hair, and 3-4 soil chips of 2 px above the shoulders on 5, falling on 6;
   - S 5-6: a filled crescent smear, thick at the head's end; the head in front of the boot; clods of 2 px.
+- [P1 B4 hoe, measured first] Sun Haven's hoeing (npc_animations/Vivi_Hoe.gif, an in-game capture: 27 frames of 280x168 at
+  60-70 ms, scaled about 2.5x and resampled, so measured in her own height: Vivi stands 46 px in npc_static_sprites and about
+  116 px in the capture; the hoe icons items_icons/tools_weapons/*_Hoe_native.png, 24x24; STUDY AND MEASURE ONLY, nothing
+  traced, copied or kept), beside today's hoe (src/toolfx.js TOOL_ART.hoe and hoe_f, spr/lpc/farmer_hoe.json) and ours:
+
+  | measure | Sun Haven (Vivi_Hoe, side on facing down-right; the icons) | today's hoe | ours, hoe round 1 |
+  |---|---|---|---|
+  | blade | a flat plate seen on its FACE, a trapezoid widening to its edge, about 8 px wide at the edge and 14 tall with its neck at 1x (nearly a third of her height), copper in 3 tones and a pale highlight along the edge; the neck joins the plate's top off centre; the icons: a 2 px diagonal handle, the plate hooked off a short gooseneck, lit along one edge | side on a 6 px wedge off the handle's top tapering to a bright point (seen edge on); facing S and N (hoe_f) a plate 14 wide and 6 tall on its face | a flat plate 7 px wide at its edge and 6 deep on a 2 px gooseneck (about 9x10 with its outline, a fifth of her 45 px), hung off the handle's END; facing S and N on its face |
+  | lie | the plate upright (face to the camera, edge down) at rest, on the chop and in the hold, about 110 degrees to a handle about 20 degrees down; tilted with the handle on the lift; hidden behind the head overhead; never a rotated stamp | one view rotated in 3 degree steps | upright under a 27 degree handle on the chop and at rest (about 115 degrees); square to the handle on the lift, the wind-up and the hang (quarter turns); hand-typed per angle |
+  | handle | about 2 px, dark wood, about 15 px from the hands to the plate on the chop | 2 px, about 24 long (the longest tool: today's 2x hoe is 128 cm) | 2 px (h lit, M) in an outline; on the chop only 6 px clear of the fists (the 48 px cell caps it) |
+  | arc | rest (the plate standing on the ground ahead of the front foot), lift (the hands at the chest, the handle up and forward about 45 degrees, the plate at face height in front), overhead (the hands at the face, the plate behind the crown, the body turned a little to the camera), the chop (the hands at the waist, the plate on the ground a few px further ahead than at rest), the hold, then the plate a few px nearer, standing in the turned soil | today's own body rows (lower than the axe's and the pick's: the wind-up hands at y 26, the strike at the hands' height angled 28-32 degrees down) | the pick's body (her shared swing, side on frame 3 a px further back; facing S the hit at the belly): rest, lift over the crown, wind-up, the hang behind the shoulders, the hands leading on 4, the chop |
+  | the chop into soil | the edge to the soles' line, not below it; no slit, no clods, no smear, no dust on the figure; the bite is the square turning to tilled soil about 470 ms after the hit | hitFx throws 4 two-tone dry clods from the tip on 5-6 | the edge a px under the ground line, a dark 2 px slit beside it a px clear, 2 px clods (outline o) thrown up on 5 and falling on 6; a smear on 5 |
+  | timing | game frames held 2-5 capture frames: rest about 200 ms, lift 130, overhead 270, the chop 130, held in the ground 340, the soil turns, then a 720 ms hold | the game's thrust (TH over at least 0.72 s: 60, 90, 100, 100, 50, 140, 90, 100 ms) for the axe, the pick and the hoe alike | today's |
+
+  What it says: at 1x a hoe reads as an L, a flat plate hung off the END of a long handle; Sun Haven keeps the plate upright
+  on its face whatever the handle does, holds the chop in the ground, and lets the soil tile do the bite.
+- [P1 B4 hoe r1, my own notes] **A hoe blade centred on the handle reads as a hammer; hang it off the handle's end on a
+  short neck**: a plate turned 45 degrees with the handle entering its corner (planned over a nearest-neighbour underlay,
+  dropped) read as a mallet or a club, and a 4 px neck running sideways off a steep handle as a shepherd's crook. The
+  readable views are quarter turns of one drawing (upright under the handle, forward off its top, standing up off its back
+  end), the handle's own angle carrying the swing.
+- [P1 B4 hoe r1, my own notes] **The 48 px cell caps the hoe's chop at 10 columns in front of the fists**: a plate square to
+  a 27 degree handle tilts back under her hands (a dustpan or a small shovel); hung upright from the handle's end, as Sun
+  Haven hangs it on the chop, it stands clear in front of the boot. The rest has the room the chop lacks: its handle runs 5
+  steps from the hip, so the rest reads as the hoe best.
+- [P1 B4 hoe r1, my own notes] **A smear that ends square and wide above a gap reads as a separate "J"**: cut its end along
+  the handle's top a row clear of its outline, so the band sweeps into the tool, its last rows in the mid tone.
+- [P1 B4 hoe r1, my own notes] **From behind, the back part hides under her**: clods meant to show over the shoulders facing N
+  must sit outside her silhouette (beside the hair), or the body covers them.
+- [P1 B4 hoe r1, tooling] **Today's TOOL_ART rows are not one length** (the hoe's rows are 12 and 13 columns): the game reads
+  past a row's end as empty (toolfx.js `A[ay][ax]||'.'`), and a port must too (judge.py tool_stamp), or the stamp crashes.

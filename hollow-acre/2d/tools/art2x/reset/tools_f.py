@@ -41,7 +41,7 @@ PAL = {k: '#%02x%02x%02x' % v for k, v in TOOL_PAL.items()}
 PAL['o'] = C.OUTLINE
 PAL['h'] = '#cc9e62'      # round 2: the haft's lit edge (a pale worn wood, L* about 67), never recoloured
 SMEAR_LETTERS = 'lm'
-TOOLS = ('axe', 'pick')
+TOOLS = ('axe', 'pick', 'hoe')
 
 AXE = {}
 # ---- the axe, her thrust rows 12-15 (P1 B4). Rounds 1-3 (measured first: LESSONS "P1 B4 axe, measured first"; the
@@ -1270,4 +1270,472 @@ PICK['N'] = [
     dict(origin=(14, 48), back=_put(16, 7, [(_H, 0, 0), (_H, 1, 1), (_H, 2, 2), (_H, 3, 3), (_H, 4, 4), (_P_HID_N, 7, 1)]), front=None, tip=(25, 54),
          smear=None),   # 6
     dict(origin=(7, 48), back=_P_REST_N, front=None, tip=(19, 59), smear=None),   # 7
+]
+
+
+HOE = {}
+# ---- the HOE, her thrust rows 12-15 (P1 B4, hoe round 1). Measured first (LESSONS "P1 B4 hoe, measured first"): Sun
+# Haven's hoeing (npc_animations/Vivi_Hoe.gif, an in-game capture at about 2.5x; STUDY AND MEASURE ONLY) shows the blade as
+# a flat plate seen on its face, hanging off the end of the handle at about a right angle, about a quarter of her height,
+# never rotated as a stamp; the swing is rest (the plate standing on the ground ahead), lift (the plate at face height in
+# front), overhead (the plate behind the crown), the chop (the hands at the waist, the handle about 20-25 degrees down, the
+# plate upright on the ground ahead, its edge on the ground line), a long hold in the ground, then the soil turns; no smear
+# and no flying dirt on the figure. Today's hoe (toolfx.js TOOL_ART.hoe and hoe_f, farmer_hoe.json) is its own body drawing
+# (its wind-up lower than the pick's, its strike at the hands' height angled 28-32 degrees down), at the same 8 frames and
+# timing as the axe and the pick.
+#   - THE BODY: the pick's own tables (grids_f THRUST_HOE_<F> = THRUST_PICK_<F>: E and W frame 3 the torso a px further
+#     back, S 5-6 the hands at the belly), the shared THRUST_N facing N; the shared tables are untouched
+#   - ONE BLADE, at one size (a flat plate 7 px wide at its edge and 6 deep, on a 2 px gooseneck, about 9 x 10 with its
+#     outline), hung off the END of the handle, never centred on it: drawn once on the chop (_HB27: the handle down 27
+#     degrees into the socket, the plate hanging upright under it, about 115 degrees to the handle, as Sun Haven's hoe
+#     hangs on the chop; lit top left, b along its right, the edge e along the bottom), which also serves the rest; a
+#     quarter turn for the lift, the wind-up and the start of the strike (_HB90: the handle up out of the fists, the plate
+#     forward off its top, square to it); two quarter turns for the hang behind her shoulders (_HB180: the handle level,
+#     the plate standing up off its back end); facing S and N the plate on its face (_HBF, _HBF_N: the handle in at 45
+#     degrees to the middle of its top). Every view typed and relit by hand (STANDARD §7: no turn but quarter turns); a
+#     nearest-neighbour turn of a level-handle drawing was printed as a planning underlay for a 27 and a 45 degree view
+#     (planning only), and both were dropped: the plate tilted square to a 27 degree handle tucked under her hands like a
+#     dustpan, and the 45 degree diamond on the handle read as a hammer. Each W/N view is its mirror relit by hand.
+#   - THE EDGE LEADS: the plate's edge faces the way the strike will travel (up on the wind-up, forward over the crown on
+#     4, down into the soil on 5); the tip sits on the edge.
+#   - the handle as the axe's and the pick's: lit on its left or top (h, a fixed colour), M, in the outline; the plate in
+#     TOOL_PAL's s b m l e; the fists over the handle (the front part never covers a fist).
+#   - the chop (5-6): the edge 1 px under the ground line, a dark 2 px slit in the ground line beside it a px clear of the
+#     plate, 2 px soil clods (outline o) thrown up from the bite on 5 and falling on 6; the smear on 5 one tapered band over
+#     the travelled path, head-wide over its last third, in m with the l along its outside in the middle third only, ending
+#     on the plate's top outline so the plate (l, e) stays the brightest; continuous from its 1 px tail; no outline.
+
+
+def _band(n):
+    """the handle running down and right at about 27 degrees (2 columns a row), n steps: per column, top to bottom, the
+    outline, the lit edge h, M, the outline (the axe's and the pick's 2 px handle, laid as a staircase). Only places the
+    hand-typed 'ohMo' column n times; draws nothing new"""
+    w, h = 2 * n + 2, n + 3
+    g = [['.'] * w for _ in range(h)]
+    for j in range(n):
+        for i in (0, 1):
+            for d, ch in enumerate('ohMo'):
+                g[j + d][2 * j + i] = ch
+    return '\n' + '\n'.join(''.join(r) for r in g)
+
+
+# the chop and the rest: the handle in from the upper left at 27 degrees (its last step typed here, into the socket s, an
+# outline pixel over it), a short gooseneck down from the socket, the plate hanging upright under it, narrower at the
+# neck and flaring to the edge, lit on its upper left, b along its right, the edge e along the bottom
+_HB27 = """
+......o...
+ooMMhsso..
+..ooMssbo.
+...oolsbo.
+..olllmmbo
+..olmmmmbo
+.olmmmmmbo
+.olmmmmbbo
+.oeeeeeeeo
+..ooooooo."""
+_HB27_W = """
+...o......
+..osshMMoo
+.obssMoo..
+.obsloo...
+ollmmmbo..
+olmmmmbo..
+olmmmmmbo.
+olmmmmbbo.
+oeeeeeeeo.
+.ooooooo.."""
+# the lift, the wind-up and the start of the strike: the handle up out of the fists (the frame's steps below), the
+# socket on its top, a 2 px gooseneck and the plate forward off it, square to the handle: the strike's plate a quarter
+# turn (flaring toward the edge as there), relit: the top row lit, the underside b, the edge e down the far side
+_HB90 = """
+....ooooo.
+...olllleo
+..olmmmmeo
+.osslmmmeo
+ohssmmmmeo
+ohMobmmmeo
+ohMoobmmeo
+ohMo.obbeo
+ohMo..ooo."""
+_HB90_W = """
+.ooooo....
+oellllo...
+oemmmmmo..
+oemmmmsso.
+oemmmmssMo
+oemmmbohMo
+oemmboohMo
+oebbo.ohMo
+.ooo..ohMo"""
+# the hang behind her shoulders (3): the master turned twice a quarter and relit: the handle level from the fists (its lit
+# edge h on top), the socket at its back end, the plate standing up off it over the handle's end, the edge e along the top
+_HB180 = """
+.oooooo.......
+oeeeeeeo......
+olmmmmbo......
+olmmmmbo......
+olmmmmbo......
+olmmmbbo......
+olmbbbo.......
+.olsbooooooooo
+.obsshhhhhhhhh
+..ossMMMMMMMMM
+...ooooooooooo"""
+_HB180_W = """
+.......oooooo.
+......oeeeeeeo
+......olmmmmbo
+......olmmmmbo
+......olmmmmbo
+......olmmmbbo
+.......olmbbbo
+ooooooooolsbo.
+hhhhhhhhhsslo.
+MMMMMMMMMsso..
+ooooooooooo..."""
+
+
+def _band_w(n):
+    """_band's mirror (the handle running down and LEFT), each column still outline, h, M, outline top to bottom"""
+    return '\n' + '\n'.join(r[::-1] for r in C.part(_band(n)))
+
+
+# E 5's smear: from where the plate was on 4 (over the crown) over the front and down toward the plate: the axe's and the
+# pick's 1-2 px staircase for its first third (continuous, in m), 2-3 px through the middle third with the light l along its
+# outside, widening to the plate's width (7-8 px, x 40-47) over its last third in m only, its end square over the handle
+# and the gooseneck with a row clear (their outline kept), so the plate (l, e) stays the brightest; typed row by row
+_HE_SMEAR5 = """
+mmm.................
+...mm...............
+.....mm.............
+.......mm...........
+.........m..........
+..........m.........
+...........m........
+............m.......
+............m.......
+.............m......
+.............m......
+..............m.....
+..............mm....
+..............mm....
+...............mm...
+...............ml...
+...............mm...
+................ml..
+................ml..
+................mm..
+................ml..
+.................ml.
+.................ml.
+.................ml.
+................mml.
+................mml.
+................mml.
+................mml.
+...............mmml.
+...............mmml.
+...............mmmm.
+..............mmmmm.
+..............mmmmm.
+.............mmmmmm.
+.............mmmmmm.
+............mmmmmmm.
+............mmmmmmm.
+............mmmmmmmm
+............mmmmmmmm
+............mmmmmmmm
+............mmmmmmmm
+............mmmmmmmm
+............mmmmmmmm
+............mmmmmmmm
+............mmmmmmmm
+..............mmmmmm
+.................mmm
+..................mm
+...................m"""
+_HW_SMEAR5 = '\n' + '\n'.join(r[::-1] for r in C.part(_HE_SMEAR5))
+
+
+# the bite (5-6): a dark 2 px slit in the ground line beside the plate, a px clear of its outline; soil clods of 2 px
+# (the outline letter o, so they never recolour and need no outline of their own) thrown up from the bite on 5, falling on 6
+_SLIT = """
+oo"""
+_CLOD_H = """
+oo"""
+_CLOD_V = """
+o
+o"""
+# the handle's end under the fist at rest, closed by a column of outline
+_CAP2 = """
+o
+o"""
+
+
+def _hoe_mirror(w, parts):
+    """E's placements in a box w wide, placed for W: each part at the mirrored column, a plate view swapped for its own W
+    drawing typed above, a handle staircase for its mirror; the handle's vertical rows keep their lit edge on the left"""
+    out = []
+    for text, x, y in parts:
+        if text in _HB_W:
+            t2 = _HB_W[text]
+        elif text.count('\n') and text == _band((len(C.part(text)) - 3)):
+            t2 = _band_w(len(C.part(text)) - 3)
+        else:
+            t2 = text
+        pw = len(C.part(text)[0])
+        out.append((t2, w - x - pw, y))
+    return out
+
+
+_HB_W = {_HB27: _HB27_W, _HB90: _HB90_W, _HB180: _HB180_W}
+
+# ---- E (side on, facing right; the swing clockwise on screen). Placements: (origin, w, h, the main part's parts, the parts
+#    laid over the body, z of the main part, tip)
+#    0 rest: the handle from the fist at the hip down and forward at 27 degrees, the plate standing on the ground ahead of
+#      her front toe, 4 px clear of it, its edge on the ground, the handle's end capped under the fist
+#    1 lift: the handle steep past her head on the near side (in front), the plate forward off its top over the crown
+#    2 wind-up: the plate up and back over her head (back part), the handle steep into her fists behind the head
+#    3 the top of the wind-up: the hoe hanging behind her shoulders on a level handle, the plate standing up, its edge up
+#      (back part; the torso a px further back, THRUST_HOE_E 3)
+#    4 the start of the strike: the fists lead (in front of the bust), the plate trails over the crown, forward, on a steep
+#      handle (back part), four rows of the handle in front over the collar just above the fists
+#    5 the chop: the handle down 27 degrees out of the low fists, the plate hanging upright, its edge 1 px under the ground
+#      line; a dark 2 px slit in the ground line beside it, 2 px soil clods thrown up; the smear from over the crown
+#    6 the follow-through: the bite held (the body a px higher), the clods falling, no streak
+#    7 recovery: the rest a px lower with the fist
+_HE = {
+    0: ((32, 48), 15, 14, [(_band(5), 1, 0), (_HB27, 5, 4), (_CAP2, 0, 1)], [], 'front', (42, 60)),
+    1: ((14, 7), 13, 27, [(_HB90, 0, 0)] + _steps(1, 9, 18, 1, 2), [], 'front', (22, 11)),
+    2: ((8, 2), 12, 22, [(_HB90, 0, 0)] + _steps(1, 9, 13, 1, 2), [], 'back', (16, 6)),
+    3: ((0, 17), 14, 11, [(_HB180, 0, 0)], [], 'back', (3, 18)),
+    4: ((17, 2), 19, 38, [(_HB90, 0, 0)] + _steps(1, 9, 29, 1, 2),
+        [(_H, 13, 33), (_H, 13, 34), (_H, 14, 35), (_H, 14, 36)], 'back', (25, 6)),
+    5: ((34, 50), 14, 14, [(_band(3), 4, 2), (_HB27, 4, 4), (_SLIT, 2, 11), (_CLOD_H, 1, 7), (_CLOD_V, 4, 7)], [],
+        'front', (43, 62)),
+    6: ((34, 50), 14, 14, [(_band(3), 4, 2), (_HB27, 4, 4), (_SLIT, 2, 11), (_CLOD_H, 0, 9), (_CLOD_H, 3, 9)], [],
+        'front', (43, 62)),
+    7: ((32, 49), 15, 14, [(_band(5), 1, 0), (_HB27, 5, 4), (_CAP2, 0, 1)], [], 'front', (42, 61)),
+}
+_HE_SMEAR = {5: (28, 7, _HE_SMEAR5, 'top')}
+_HW_SMEAR = {5: (2, 7, _HW_SMEAR5, 'top')}
+# W 3 typed for W (no mirror): E's hang mirrored leaves the frame (x' = 49 - x), so the plate stands at the frame's right
+# edge and the handle runs level from its socket into her W fist behind the hair
+_HW_OWN = {3: dict(origin=(34, 17), back=_HB180_W, front=None, tip=(44, 18), smear=None)}
+
+
+def _hoe_side(spec, smears, mirror=False, own=None):
+    """one facing's 8 entries from its placements (as _side does for the pick, with the hoe's own views)"""
+    out = []
+    for k in range(8):
+        if own and k in own:
+            out.append(own[k])
+            continue
+        (x0, y0), w, h, main, over, z, tip = spec[k]
+        if mirror:
+            x0, main, over, tip = 50 - x0 - w, _hoe_mirror(w, main), _hoe_mirror(w, over), (49 - tip[0], tip[1])
+        g = _put(w, h, main)
+        o = _put(w, h, over) if over else None
+        back, front = (g, o) if z == 'back' else (None, g)
+        out.append(dict(origin=(x0, y0), back=back, front=front, tip=tip, smear=smears.get(k)))
+    return out
+
+
+HOE['E'] = _hoe_side(_HE, _HE_SMEAR)
+HOE['W'] = _hoe_side(_HE, _HW_SMEAR, mirror=True, own=_HW_OWN)
+
+# ---- hoe round 1, facing S and N (working versions; the axe and pick lessons for front and back swings: the hoe slanted
+#   over her left shoulder with its plate at full size and 3 px or more clear of the crown, 5 px or more of lit handle
+#   above the knot, travelling every frame; on the hit the hands at the belly and the plate in front of her left boot,
+#   nothing between the legs; the smear a filled crescent thick at the plate's end, not a thin full-height band; facing N
+#   no band on the crown)
+# facing S, the rest and the hit: the plate seen on its face (its full width), the handle down and right at 45 degrees into
+# the socket at the middle of its top, the plate flaring to the edge e along its bottom, lit top left
+_HBF = """
+ohMoo......
+.ohMso.....
+..ohsso....
+.ooossooo..
+.olllllmbo.
+.olmmmmmbo.
+olmmmmmmmbo
+olmmmmmmbbo
+oeeeeeeeeeo
+.ooooooooo."""
+# facing N (from behind) the same, the handle down and LEFT into it (its lit edge kept on its left), relit from the top left
+_HBF_N = """
+......oohMo
+.....osMho.
+....ossho..
+..ooossooo.
+.olllllmbo.
+.olmmmmmbo.
+olmmmmmmmbo
+olmmmmmmbbo
+oeeeeeeeeeo
+.ooooooooo."""
+# S 5's smear: from where the plate was on 4 (over her left shoulder) down the right of the hair, a filled crescent bowing
+# out past the hair and hooking in toward the plate, thickest (7-9 px) over its last third and still 5-7 px where it ends
+# two rows clear of the handle and the plate; m, the light l along its outside through the middle third only; continuous
+# from a 1 px tail. Its row extents chosen by hand along a crescent
+_HS_SMEAR5 = """
+.m...............
+..m..............
+...m.............
+....m............
+.....m...........
+......m..........
+.......m.........
+........m........
+........mm.......
+.........mm......
+..........mm.....
+..........mm.....
+...........ml....
+...........mml...
+............mml..
+............mml..
+............mmml.
+............mmml.
+............mmml.
+............mmmml
+............mmmml
+...........mmmmml
+...........mmmmml
+..........mmmmmml
+..........mmmmmmm
+.........mmmmmmmm
+.........mmmmmmmm
+.........mmmmmmm.
+........mmmmmmmm.
+........mmmmmmmm.
+........mmmmmmmm.
+.......mmmmmmmm..
+.......mmmmmmmm..
+......mmmmmmmmm..
+......mmmmmmmm...
+.....mmmmmmmmm...
+.....mmmmmmmm....
+....mmmmmmmmm....
+....mmmmmmmm.....
+....mmmmmmmm.....
+....mmmmmmmm.....
+....mmmmmmm......
+.....mmmmmm......
+.....mmmmm.......
+......mmm........"""
+# N 5's smear (z back): from where the plate was on 4 (over her left shoulder, screen left) down the left of the hair and in
+# toward her hip, where the plate lands hidden in front of her: the axe's band down the left of the hair (its 1 px tail and
+# middle rows), widening to 6 px over its last third in m; nothing over the crown
+_HN_SMEAR5 = """
+....m......
+....m......
+...m.......
+...m.......
+...m.......
+..m........
+..m........
+..m........
+.m.........
+.m.........
+.m.........
+.mm........
+.mm........
+lmm........
+lmm........
+lmm........
+lmmm.......
+lmmm.......
+lmmm.......
+lmmmm......
+lmmmm......
+.mmmmm.....
+.mmmmm.....
+.mmmmmm....
+..mmmmmm...
+..mmmmmm...
+...mmmmmm..
+...mmmmmm..
+....mmmmm..
+.....mmmm..
+......mm..."""
+# N 5-6: the plate lands in front of her, away from the camera, hidden by her body: a stub of handle leaves her left fist in
+# behind her (the pick's), the plate's top row behind it (the tip at the edge, where hitFx throws its chips)
+_HB_HID_N = """
+.ooooooo.
+.olllllo."""
+# S and N 3 (the top of the wind-up, the handle at 45 degrees): the lift view's plate and socket only, its handle the frame's
+# own 45 degree steps under the socket
+_HB90_TOP = """
+....ooooo.
+...olllleo
+..olmmmmeo
+.osslmmmeo
+ohssmmmmeo
+...obmmmeo
+...oobmmeo
+.....obbeo
+......ooo."""
+_HB90_W_TOP = """
+.ooooo....
+oellllo...
+oemmmmmo..
+oemmmmsso.
+oemmmmssMo
+oemmmbo...
+oemmboo...
+oebbo.....
+.ooo......"""
+# ---- S: 0 and 7 the plate standing on the ground right of her left boot, the handle up into the knot; 1 the heft up beside
+#    her hair, the plate forward off the handle's top; 2-4 the wind-up slanted over her left shoulder (screen right), the
+#    plate forward off the top of a leaning handle: 2 a column every 2 rows, 3 (the top) 2 px further out and a row lower
+#    as the body rises, the handle at 45 degrees, 4 the knot drops 2 px and the plate trails back over the crown on a near
+#    upright handle; 5 the chop in front of her left boot from the belly hands (THRUST_HOE_S), the edge under the ground
+#    line, a slit beside it, 2 clods thrown up; 6 a px higher with the body, the bite held, the clods falling
+HOE['S'] = [
+    dict(origin=(27, 47), back=None, front=_put(13, 15, [(_H, 0, 0), (_H, 1, 1), (_H, 2, 2), (_H, 3, 3), (_HBF, 2, 4)]),
+         tip=(34, 59), smear=None),   # 0
+    dict(origin=(29, 26), back=None, front=_put(15, 17, [(_HB90, 5, 0)] + _steps(4, 9, 8, -1, 2)),
+         tip=(42, 30), smear=None),   # 1
+    dict(origin=(23, 0), back=_put(13, 11, [(_H, 0, 10), (_H, 0, 9), (_H, 1, 8), (_HB90, 1, 0)]),
+         front=None, tip=(32, 4), smear=None),   # 2
+    dict(origin=(21, 0), back=_put(15, 10, [(_H, 2, 8), (_H, 3, 7), (_H, 4, 6), (_HB90_TOP, 5, 1)]),
+         front=None, tip=(34, 5), smear=None),   # 3
+    dict(origin=(21, 0), back=_put(12, 12, [(_H, 1, 11), (_H, 1, 10), (_H, 1, 9), (_HB90, 1, 1)]),
+         front=None, tip=(30, 5), smear=None),   # 4
+    dict(origin=(25, 50), back=None, front=_put(19, 14, [(_H, 0, 2), (_H, 1, 3), (_HBF, 2, 4), (_SLIT, 14, 11),
+                                                         (_CLOD_H, 15, 7), (_CLOD_V, 17, 4)]),
+         tip=(32, 62), smear=(30, 10, _HS_SMEAR5, 'top')),   # 5
+    dict(origin=(25, 49), back=None, front=_put(19, 15, [(_H, 0, 2), (_H, 1, 3), (_H, 2, 4), (_HBF, 2, 5), (_SLIT, 14, 12),
+                                                         (_CLOD_H, 16, 10), (_CLOD_V, 18, 7)]),
+         tip=(32, 62), smear=None),   # 6
+    dict(origin=(27, 48), back=None, front=_put(13, 15, [(_H, 0, 0), (_H, 1, 1), (_H, 2, 2), (_H, 3, 3), (_HBF, 2, 4)]),
+         tip=(34, 60), smear=None),   # 7
+]
+# ---- N (from behind; every part the BACK part, her body hides what it covers): 0 and 7 the plate on the ground past her
+#    left boot (screen left), the handle up into her hip; 1 her left fist past her outline, the plate forward off the top of
+#    the handle beside her; 2-4 S's wind-up turned round (x' = 47 - x), the plate the hand-relit N view; 5 her left arm's
+#    chop, the plate hidden in front of her, the handle stub in behind her, the smear down the left of the hair, 3 clods
+#    thrown up over her shoulders; 6 a px higher, the clods falling
+HOE['N'] = [
+    dict(origin=(5, 45), back=_put(14, 16, [('\noo', 11, 0), (_H, 10, 1), (_H, 9, 2), (_H, 8, 3), (_H, 7, 4), (_HBF_N, 0, 5)]),
+         front=None,
+         tip=(10, 58), smear=None),   # 0
+    dict(origin=(2, 27), back=_put(14, 16, [(_HB90_W, 0, 0)] + _steps(7, 9, 7, 1, 2)), front=None,
+         tip=(3, 31), smear=None),   # 1
+    dict(origin=(12, 0), back=_put(13, 11, [(_H, 9, 10), (_H, 9, 9), (_H, 8, 8), (_HB90_W, 2, 0)]),
+         front=None, tip=(15, 4), smear=None),   # 2
+    dict(origin=(10, 0), back=_put(15, 10, [(_H, 11, 8), (_H, 10, 7), (_H, 9, 6), (_HB90_W_TOP, 2, 1)]),
+         front=None, tip=(13, 5), smear=None),   # 3
+    dict(origin=(15, 0), back=_put(12, 12, [(_H, 7, 11), (_H, 7, 10), (_H, 7, 9), (_HB90_W, 1, 1)]),
+         front=None, tip=(17, 5), smear=None),   # 4
+    dict(origin=(3, 15), back=_put(40, 41, [(_CLOD_H, 3, 18), (_CLOD_V, 2, 14), (_CLOD_H, 36, 17),
+                                            (_H, 11, 34), (_H, 12, 35), (_H, 13, 36), (_H, 14, 37), (_HB_HID_N, 18, 36)]),
+         front=None, tip=(25, 52), smear=(4, 18, _HN_SMEAR5, 'back')),   # 5
+    dict(origin=(3, 15), back=_put(40, 41, [(_CLOD_H, 2, 21), (_CLOD_V, 1, 17), (_CLOD_H, 37, 21),
+                                            (_H, 11, 33), (_H, 12, 34), (_H, 13, 35), (_H, 14, 36), (_H, 15, 37), (_HB_HID_N, 18, 36)]),
+         front=None, tip=(25, 52), smear=None),   # 6
+    dict(origin=(5, 46), back=_put(14, 16, [('\noo', 11, 0), (_H, 10, 1), (_H, 9, 2), (_H, 8, 3), (_H, 7, 4), (_HBF_N, 0, 5)]),
+         front=None,
+         tip=(10, 59), smear=None),   # 7
 ]
