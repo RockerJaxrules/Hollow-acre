@@ -4371,3 +4371,20 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   tail a clean 1 px staircase, 2 px through the middle third, 3-6 over the last third ending on the head's outline row.
   The 48 px frame caps a side-on band at about rx 21, ry 26 round the shoulder; facing S the end-on head fits only the 8
   rows between the fists (y 56) and the frame's foot.
+- [P1 B4 axe r4 critic, S 5.5, E 6.0, N 5.0, W 6.0 (hidden: a tool swing 5.5); AXE E AND W PASS (rounds 3 and 4 each
+  within 0.5 of the hidden swing) and are locked at round 4 (locked/thrust_axe_E_r4, thrust_axe_W_r4, body and tool);
+  every facing beats today's] **The smear must be head-wide over its last third or it reads as part of the tool**: a
+  band never wider than about 3 px joining straight onto a head 6-7 px wide read as the axe's own blade, a SCYTHE or a
+  SICKLE. Widen it to the head's width (6-7 px) over its last third, filled in toward the body's side (the shoulder side
+  on), so it blends into the head instead of continuing its outline.
+- [P1 B4 axe r4 critic] **A swing toward or away from the camera keeps the head centred over the fists, one lie through
+  the move** **[repeated: B4 r1 plane]**: facing S and N the head showed its flat side 7-10 px beside the fists, moved
+  further out on frame 4 and turned a quarter to end on at the hit, so the chop read as coming down beside her. Keep the
+  head over the fists in every frame of the swing; tilt it back by dropping it behind the crown, not by moving it out;
+  never change the head's lie between the frame before the hit and the hit.
+- [P1 B4 axe r4 critic] **From behind, a chop lands higher on the screen, in front of her, not beside the boot**: away
+  from the camera the head lands at hip height, inside her outline or just past it, with the fist and a few px of handle
+  showing; a head beside the boot at knee height reads as a swing down beside her. An end-on head is lopsided (a 6 px
+  edge one side, a 2 px butt the other) **[repeated: B4 r2 lamp]**: a pale rounded 5x4 lump reads as a STONE or a BELL.
+- [P1 B4 axe r4 critic] A side-on head held over the crown with no handle showing between it and the fists at the chest
+  reads as a SIGN ON A POLE: show 2-3 px of haft running from the fists up into the head.

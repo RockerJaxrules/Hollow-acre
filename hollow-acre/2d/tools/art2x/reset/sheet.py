@@ -225,6 +225,59 @@ POLISH_BOX.update({'slash_legs': (12, 50, 38, 64)})
 # reverted) and the slash_legs polish box is closed; no frame open
 
 
+# P1 B4: her AXE swing E and W passed under the same-round rule (rounds 3 and 4: 5.0 and 6.0 against a hidden swing of
+# 5.5 each round, and both beat today's) and are locked at round 4 (locked/thrust_axe_E_r4, thrust_axe_W_r4) after a
+# fresh render matched judge/her_axe_r4 (every file, 0 px). A tool lock holds, per thrust frame: the body
+# (f_thrust_<F>_<k>.png, the parts' composition), the frame with its tool composed in the game's order
+# (f_thrust_axe_<F>_<k>.png: the back part, the body, the front part, the smear on its z) and the tool's data
+# (tools.json: origin, back, front, tip and smear, as tools_<b>.py types them). They are NOT installed: the thrust rows
+# stay today's until the per-frame tool sheets are hooked up behind the flag (P1_ROLLOUT §4.4 item 4), so locks() and
+# the install leave them out; check() holds them with check_tool_locks()
+TOOL_LOCKS = {'f': {('axe', 'E'): 'thrust_axe_E_r4', ('axe', 'W'): 'thrust_axe_W_r4'}}
+# tool lock polish: (body, tool, facing, frame) -> [box names]: inside the boxes (x0, y0, x1, y1, exclusive) the body and
+# the tool may change and the frame's tool data is not held; outside them every pixel stays as locked
+TOOL_POLISH = {}
+TOOL_POLISH_BOX = {}
+
+
+def tool_entry(e):
+    """a tool frame entry (tools_<b>.py) as plain data: what a tool lock's tools.json holds"""
+    sm = e.get('smear')
+    return {'origin': list(e['origin']), 'back': C.part(e['back']) if e.get('back') else None,
+            'front': C.part(e['front']) if e.get('front') else None, 'tip': list(e['tip']),
+            'smear': [sm[0], sm[1], C.part(sm[2]), sm[3]] if sm else None}
+
+
+def check_tool_locks(b):
+    """each tool lock's frames, composed again from the parts, against the lock: the body, the frame with its tool and
+    the tool's data; a frame open for polish only inside its boxes"""
+    bad, comp = 0, None
+    for (tool, f), folder in sorted(TOOL_LOCKS.get(b, {}).items()):
+        d = os.path.join(HERE, 'locked', folder)
+        frames = json.load(open(os.path.join(d, 'tools.json')))['frames']
+        comp = comp or SM.frames_b3a(b)
+        for k, want in enumerate(frames):
+            name = 'thrust_%s_%d' % (f, k)
+            opened = TOOL_POLISH.get((b, tool, f, k))
+            inside = np.zeros((FH, FW), bool)
+            for o in opened or []:
+                x0, y0, x1, y1 = TOOL_POLISH_BOX[o]
+                inside[y0:y1, x0:x1] = True
+            body = np.array(Image.open(os.path.join(d, 'f_%s.png' % name)).convert('RGBA'))
+            with_tool = np.array(Image.open(os.path.join(d, 'f_thrust_%s_%s_%d.png' % (tool, f, k))).convert('RGBA'))
+            db = (C.render(C.compose(comp[name]), C.PAL[b]) != body).any(axis=2)
+            dt = (SM.thrust_tool_rgba(b, f, k, tool) != with_tool).any(axis=2)
+            ob, ot = int((db & ~inside).sum()), int((dt & ~inside).sum())
+            same = tool_entry(SM.tool_parts(b, tool, f, k)) == want
+            bad += (ob > 0) + (ot > 0) + (not same and not opened)
+            print('%s %-11s %s lock %s: body %d px, with the %s %d px different%s; its data %s' % (
+                b, name, tool, folder, ob, tool, ot,
+                ' outside the opened %s (%d and %d inside, lock polish)' % ('+'.join(opened), int((db & inside).sum()),
+                                                                          int((dt & inside).sum())) if opened else '',
+                'the same' if same else ('changed (lock polish)' if opened else 'CHANGED')))
+    return bad
+
+
 def lock_png(f, name):
     """her lock PNG for a frame: idle frame 0 and walk S/E at their lock rounds, the blink (idle frame 3; facing N
     frame 3 is frame 0), walk N/W at round 6, the run (all four facings) at round 6, slash E and W at round 3"""
@@ -713,6 +766,8 @@ def check(b):
         if d:
             bad += 1
         print('%s %-9s composed against its lock %s: %d px different' % (b, name, os.path.relpath(truth, HERE), d))
+    # P1 B4: the tool locks (TOOL_LOCKS: the axe swing E and W), held with their tools' data
+    bad += check_tool_locks(b)
     for name, (ch, cells) in letters.items():
         for cell in cells:
             out = np.full((FH, FW), '.', dtype='<U1')
