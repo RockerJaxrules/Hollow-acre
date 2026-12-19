@@ -4119,3 +4119,30 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   arms hanging outside the knees read as kneeling or standing short; the knees go 2-3 px out past the apron, one hand
   to the ground at centre front, the other resting on its knee, the head a px lower to show the crown. A straight pale
   arm to the ground from behind reads as a CRUTCH: kink the elbow out a px and drop that shoulder.
+- [P1 B3a her r3 critic, thrust S 5.0, thrust E 5.5, thrust N 4.5, thrust W 5.5; slash S 5.0, slash E 5.5, slash N 4.5,
+  slash W 5.5 (hidden: a pick swing with its tool and a smear 7.0, two crouches 5.0 and 6.0); slash E and W's round 3
+  polish ADOPTED (locked/slash_E_r3, slash_W_r3); the thrust PARKED at round 3 for B4] **A tool-use body is judged with
+  its tool, against a tool swing**: our bare-handed thrust body scored beside a hidden pick swing drawn with its tool and
+  a smear, which is no like-for-like; the coordinator parked the thrust until B4 draws the hoe, pick and axe on it.
+- [P1 B3a her r3 critic] **Bare skin limbs are the brightest shapes in grey; keep them a skin step down**: in grey the
+  thrust's bare forearms and slash S's reaching arm outshone the face and the cream, and read as POSTS, STICKS and a
+  CRUTCH. A reaching or raised forearm sits a skin step under the face (the hand's lit pixel at most the face's base).
+- [P1 B3a her r3 critic] **Arm lengths stay consistent between poses** **[repeated: r2, "keep the arm lengths"]**: the
+  thrust's arms changed length from pose to pose (long in the diamond, short in the hang). Measure shoulder to fist in
+  every pose against the idle arm's (sleeve 6-7 rows, forearm and fist 6-7) before drawing the next.
+- [P1 B3a her r3 critic, the thrust's fixes for B4 (working version: grids_f at round 3)]
+  - S: the diamond reads as a FRAME ROUND THE FACE: pull the elbows in to the hair's outline at brow height, the forearms
+    a skin step darker, a 4x3 fist knot with a knuckle line 1 px over the crown, the arms about a third shorter.
+  - N: frames 5-6 read as HANDS ON HIPS with a long neck: drop the hair mass 2 px, turn the sleeve stubs forward with
+    closed cuffs.
+  - E and W: frames 2-3 never load the legs: the head and shoulders 2 px back over the rear boot, the front knee bent
+    1 px; the strike sleeve on 5-6 a step darker.
+  - Every facing: in grey the bare limbs are the brightest shapes (posts, sticks); the arm lengths change between poses.
+- [P1 B3a her r3 critic] **A reaching arm that ends past the toes reads as a STICK**: slash S's crouch grab read as a
+  crouch, but the long pale arm to a hand below the boots' line was a stick. The fist lands between the boots on their
+  sole line, the arm 2-3 px shorter and a skin step darker. **[repeated: r2 crutch]** From behind a straight reaching arm
+  is a CRUTCH even with a 1 px elbow step: kink the elbow out halfway down, end in a 2x2 fist beside the boot, drop that
+  shoulder a px and darken the sleeve a step.
+- [P1 B3a her r3 critic] **A 2 px kneecap is lost at 1x; a knee on the ground needs its own outline**: side on, the kneel's
+  lit 2 px cap merged with the back boot into one dark knot. Part them with an outline row and make the cap 3 px (2 lit
+  over 1).

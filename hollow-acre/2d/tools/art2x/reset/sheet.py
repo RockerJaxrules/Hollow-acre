@@ -146,7 +146,8 @@ def frame_specs(b):
         out.append((name, [(RUN_ROW[f], int(k))], lock_png(f, name) if b == 'f' else None))
     # P1 B3a: her thrust and slash rows (sample.frames_b3a). Slash E and slash W passed under the same-round rule (rounds 1
     # and 2 each within 0.5 of the best hidden piece, and both beat today's) and are locked at round 2
-    # (locked/slash_E_r2, slash_W_r2); the rest are new: no truth yet
+    # (locked/slash_E_r2, slash_W_r2), then again at round 3 with its polish adopted (locked/slash_E_r3, slash_W_r3); the
+    # rest are new: no truth yet (the thrust is parked at round 3, its working version, until B4 judges it with its tools)
     for name in SM.frames_b3a(b):
         clip, f, k = name.split('_')
         locked = clip == 'slash' and f in 'EW'
@@ -207,12 +208,14 @@ POLISH = {}
 # slash_W_r2 if it scores lower): the back boot held on frame 0's column on 1-4 (it slid back), the back knee down a
 # shin's length ahead of it as a 2 px lit kneecap on 2-3. Only the legs' box may change
 POLISH_BOX.update({'slash_legs': (12, 50, 38, 64)})
-POLISH.update({('f', 'slash_%s_%d' % (f, k)): ('slash_legs',) for f in 'EW' for k in (1, 2, 3, 4)})
+# Round 3's verdict (blind: slash E 5.5 and slash W 5.5, the polish better than the round 2 lock, the back boot now
+# holding its column): the round 3 polish is ADOPTED and slash E and W are locked again at round 3 (locked/slash_E_r3,
+# slash_W_r3) after a fresh render matched judge/her_b3a_r3's 1x strip and the round 3 sheets, 0 px; no frame open
 
 
 def lock_png(f, name):
     """her lock PNG for a frame: idle frame 0 and walk S/E at their lock rounds, the blink (idle frame 3; facing N
-    frame 3 is frame 0), walk N/W at round 6, the run (all four facings) at round 6, slash E and W at round 2"""
+    frame 3 is frame 0), walk N/W at round 6, the run (all four facings) at round 6, slash E and W at round 3"""
     L = os.path.join(HERE, 'locked')
     if name == 'idle_N_3':
         return os.path.join(L, 'her_r21_idle_N.png')
@@ -223,7 +226,7 @@ def lock_png(f, name):
     if name.startswith('run'):
         return os.path.join(L, 'run_%s_r6' % f, 'f_%s.png' % name)
     if name.startswith('slash'):
-        return os.path.join(L, 'slash_%s_r2' % f, 'f_%s.png' % name)
+        return os.path.join(L, 'slash_%s_r3' % f, 'f_%s.png' % name)
     return os.path.join(L, {'E': 'walk_E_r6h', 'S': 'walk_S_r21', 'N': 'walk_N_r6', 'W': 'walk_W_r6'}[f], 'f_%s.png' % name)
 
 
