@@ -538,6 +538,11 @@ CATS = {
     'ui_icon':        {'folders': ['ui/skill_icons', 'ui/stat_icons', 'ui/achievements'], 'w': (12, 40), 'h': (12, 40)},
 }
 WORLD = [c for c in CATS if c != 'bust']
+# the animation strips (P1_ROLLOUT §3.0, for judging clips): the library's frame strips of NPC animations, each a row of its
+# original GIF's frames. Kept apart from CATS so the measuring tools (calibrate, derive_targets) never take a strip for a sprite
+ANIM_CATS = {
+    'animation':      {'folders': ['world_sprites/npc_animations'], 'h': (16, 96)},
+}
 
 
 def lib_path(arg=None):
@@ -591,6 +596,48 @@ def pool(lib, cat, words=None):
                 last[b] = (k, rel, name)
         out = [(rel, name) for _, rel, name in last.values()]
     return sorted(out)
+
+
+_META = {}
+
+
+def anim_pool(lib, cat, words=None):
+    """the library's animation strips of an ANIM_CATS category: [(relpath, name)], name without _frames / _native. words: as
+    pool's (a strip matches when any word starts one of its name's words: --query walk, --query Lynn pickaxe)"""
+    out = []
+    for fo in ANIM_CATS[cat]['folders']:
+        for p in sorted(glob.glob(os.path.join(lib, fo, '*.png'))):
+            m = re.match(r'(.*)_(frames|native)\.png$', os.path.basename(p))
+            if not m:
+                continue
+            name = m.group(1)
+            if words:
+                toks = [t for t in re.split(r'[_\s\-()]+', name.lower()) if t]
+                if not any(t.startswith(w.lower()) for w in words for t in toks):
+                    continue
+            out.append((os.path.relpath(p, lib), name))
+    return out
+
+
+def anim_frames(lib, rel):
+    """a strip's frame count and frame width, from the library's analysis of its original GIF (None, None if unknown)"""
+    if lib not in _META:
+        p = os.path.join(lib, '_meta', 'analysis.json')
+        _META[lib] = json.load(open(p)) if os.path.exists(p) else {}
+    v = _META[lib].get(re.sub(r'_(frames|native)\.png$', '.gif', rel))
+    return (v.get('frames'), v.get('w')) if v else (None, None)
+
+
+def load_strip(lib, rel, cat):
+    """an animation strip ready to show: cut to its opaque rows only (its frames keep their places across), or None when its
+    height is outside the category's range"""
+    a = load_rgba(os.path.join(lib, rel))
+    ys = np.nonzero((a[..., 3] >= 128).any(1))[0]
+    if not len(ys):
+        return None
+    a = a[ys.min():ys.max() + 1]
+    lo, hi = ANIM_CATS[cat]['h']
+    return a if lo <= a.shape[0] <= hi else None
 
 
 def load_piece(lib, rel, cat):
