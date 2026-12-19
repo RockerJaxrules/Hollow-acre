@@ -3804,3 +3804,21 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   ground track. A W drafted as E mirrored keeps each part's light only if each run's letters are put back in their
   left-to-right order (the near leg), and the far leg needs its own pass (darkest along its back edge, as the locked idle
   W draws it). Mirroring E brings E's planted-boot creep with it (1-2 px a frame on the 3 px ground track).
+- [P1 B1/B2 her r1 critic, idle 6.5, blink 7.0, walk N 6.5, walk W 6.5 (hidden: idles 8.5 and 8.0, blinks 8.5 and 8.0,
+  walk N 7.5 and 7.5, walk W 8.0 and 7.5; idle and blink bars 8.5, pass 8.0; walks 8.0 for new walk work, pass 7.5); all
+  four beat today's, none pass] **A breath moves the hair tips and the hands late; the head and the chest move together,
+  never the neck alone**: our frame 1 dropped the chest under a still head and grew the neck a row (from behind a pale
+  neck stretching), and frame 2 dropped head, hair and chest as one block; the hidden idles breathe through the hair and
+  hands with the small parts trailing.
+- [P1 B1/B2 her r1 critic] **A side-on breath must move the chest outline**: a drop that leaves the bust's front edge
+  where it was reads as a 1 px NOD at 1x.
+- [P1 B1/B2 her r1 critic] **A lid in the skin's shadow reads as a red band** across both eyes at 1x: a shut lid is the
+  skin's BASE, the lash line no wider than the open eye, its outer end dropped a px.
+- [P1 B1/B2 her r1 critic] **A toe-off needs a lifted heel with a lit sole, or the leg reads as a STILT**: from behind, a
+  near leg reaching the frame's foot two frames running with a dark sole under its heel (the sole merging with the
+  outline) shows no lift. End the shin 2 rows higher over a lit 3x2 sole with the toe's outline under it.
+- [P1 B1/B2 her r1 critic] **A hand over the seat from behind reads as a BACK POCKET**: walk S's forward hand comes in
+  over the thigh, and reused from behind that puts it on the seat; from behind keep it at the side of the hip or hidden.
+- [P1 B1/B2 her r1 critic] **[repeated: r1, r6]** A flat lag flick sticking straight out reads as a SPIKE at 1x and a
+  stick at 4x: bend its tip down a row. And her locked walk E's planted boot creeps 1-2 px a frame on the 3 px ground
+  track (walk W inherited it, mirrored): fix it in walk E the next time walk E is opened.
