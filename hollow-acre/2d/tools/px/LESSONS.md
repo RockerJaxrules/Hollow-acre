@@ -3786,3 +3786,21 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   - **Walk E:** the near hand clears the jacket by only about 3 px at the extremes (6-8 wanted): lengthen the swing on
     frames 1 and 5. The locked legs slide: the front boot 2 px between frames 1 and 2, the planted far boot 2 px a frame
     over frames 5-7 (measured on the 3 px a frame ground track); fix both the next time the walks are opened.
+- [P1 B1/B2 her idle breath, blink, walk N and walk W, measured first] Sun Haven's idles and its walks from behind and
+  facing W (npc_animations; STUDY AND MEASURE ONLY, nothing traced or kept), beside what we draw in today's format:
+
+  | measure | Sun Haven | ours (today's format) |
+  |---|---|---|
+  | breath frames | Liam 4 (0, half, peak, half); Lynn 6 (0-1-2-3-2-1) | 4 at 3 a second: 0 rest, 1 and 2 the breath, 3 the blink (1 loop in 3) |
+  | breath motion | no rigid shift: the hands flare 1 px out (both), the hair's top tufts settle 1 px (Liam) or the head swells 1 px a side (Lynn), a costume tail sways (Lynn's knot); torso and legs hold; 33-96 px a frame (Liam), 55-156 (Lynn) | an exhale: chest, shoulders and arms settle 1 px, the torso folds one waist row, the hips, apron and legs hold, the free hand flares 1 px out; frame 1 the head lags (a 1-row neck), frame 2 it has settled |
+  | blink | 3 frames (Darius 4) in a 14x4 eye box: open; the lid over the iris's top row (12-23 px); shut, a dark lash line 4-5 px across the eye's lower middle under a lid in the skin's shadow (27-37 px) | one frame: the lash row turned to lid, the eye's top row the lid's shadow, a 5 px line (4 side on) across the eye's middle row, the iris foot skin |
+  | bob, every facing | 1 px down on the 2 passing frames of 5, the same in N and W as in S and E | walk S's BOB in every facing |
+  | W against E mirrored | silhouette 0.86-1.0 the same; 69-98 % of the shared px the same colour: the face's lit plane, the parting and one-sided costume redrawn (Nathaniel's hair, Anne's side lock), the clothes mostly mirrored | the near leg and arm keep their lit step on the screen's left (their front facing W), the far leg darkest along its back edge; head, torso and apron the locked W parts |
+  | N against S | the silhouette is S's mirrored (0.89-0.99); the hands at the sides in the same screen places as S (Nathaniel to the px), hidden where S crosses them in front (Liam); short hair rigid (3-7 px a frame), long hair swaying on the down frames (Anne 75-85 px) | walk S's arm table as is (the arm swung back comes toward the camera: S's fwd part; the two side swaps cancel), the hips sway mirrored, the long lock 2 rows longer on the lag frames |
+
+  What it says: a breath is small and soft at 1x (the hands and the hair, 1 px), not a lift; a blink drops the lash line
+  INTO the eye rather than drawing the lid where the lash was. From behind, a walk away from the camera must carry the
+  planted foot DOWN the frame (soles 57, 59, 61, 63) as walk S carries it up: a mirrored S skates 5 px a frame on the N
+  ground track. A W drafted as E mirrored keeps each part's light only if each run's letters are put back in their
+  left-to-right order (the near leg), and the far leg needs its own pass (darkest along its back edge, as the locked idle
+  W draws it). Mirroring E brings E's planted-boot creep with it (1-2 px a frame on the 3 px ground track).
