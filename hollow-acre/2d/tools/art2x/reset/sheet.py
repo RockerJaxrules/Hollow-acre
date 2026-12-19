@@ -389,14 +389,15 @@ def head_key_parts(b):
     m = SM.BODIES[b]
     out = {}
     for f in 'SENW':
-        for lag in (0, 1, 'br', 'br1', 'up'):
+        for lag in (0, 1, 'br', 'br1', 'up', 'up2'):
             if lag == 1 and f in 'NW' and not getattr(m, 'LEGS_' + f, None):
                 continue                              # walk N and W not drawn for this body yet: their keys come with them
-            if lag in ('br', 'br1', 'up') and not getattr(m, 'HEM_%s_%s' % (f, lag.upper()), None):
+            if lag in ('br', 'br1', 'up', 'up2') and not getattr(m, 'HEM_%s_%s' % (f, lag.upper()), None):
                 continue                              # the breath's hair tips (idle frames 2 and 1), the tips flung up
-                                                      # (P1 B3a), where the body has them
-            key = f + {0: '', 1: '_lag', 'br': '_br', 'br1': '_br1', 'up': '_up'}[lag]
-            x0, y0, rows = SM.head_rows(m, f, 1, lag.upper()) if lag in ('br', 'br1', 'up') else SM.head_rows(m, f, lag)
+                                                      # (P1 B3a; 'up2' 2 rows, the hurt's knock, B3b round 2), where the
+                                                      # body has them
+            key = f + {0: '', 1: '_lag', 'br': '_br', 'br1': '_br1', 'up': '_up', 'up2': '_up2'}[lag]
+            x0, y0, rows = SM.head_rows(m, f, 1, lag.upper()) if lag in ('br', 'br1', 'up', 'up2') else SM.head_rows(m, f, lag)
             d = {'head': (rows, x0, y0)}
             hat = getattr(m, 'HAT_' + f, None)
             if hat:

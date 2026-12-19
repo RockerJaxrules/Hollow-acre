@@ -4205,3 +4205,16 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B3b her hurt and sit r1 critic] **The hidden pieces read from the silhouette alone; ours need the brief**: across
   every clip the head and torso slide down as one stiff block, and bare limbs and sleeves stay the brightest shapes in
   grey **[repeated: B3a r3]**. Check each frame's silhouette filled flat before the critic: it must say the action alone.
+- [P1 B3b her r2, drafting; my own notes] **A forearm straight up in front of the neck reads as a long neck**: a
+  near-vertical skin stripe over the throat merged with the neck at 1x; a raised guard needs a 45-degree forearm from
+  an elbow at the chest's side to a fist off-centre at the chin, so it crosses the body. A fist laid over the mouth
+  risks reading as a hand over the mouth (shock); a fist under the mouth keeps the face's expression readable.
+- [P1 B3b her r2, my own notes] **Seated from the front with the elbows in, the forearms hang over the lap's sides**: the
+  lap 2 px wider than the hips sits right under the hanging arms, so it shows only as the knee caps under the fingers
+  and the dark row under them; keep the apron's lap narrow (its middle falling between the knees) so the lap's lit edges
+  show beside the hands.
+- [P1 B3b her r2, tooling] **A shoe layer must end on row 61** (sh_index): heels from behind shown as tips must stand on
+  the floor, so lower the seat (her sit N 5 px, a px more than S) rather than float the tips under it. **A part laid over
+  the head must cover the outline pixels it leaves stranded**: a fist over the face that left the chin's outline pixel
+  touching only hair made the split give that pixel to the hair, and the head key no longer matched the frame (sheet.py
+  check, 'head table != frame'); extend the part's outline over it.

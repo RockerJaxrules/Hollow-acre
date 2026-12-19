@@ -422,9 +422,10 @@ B3A_CLIPS = (('thrust', 8), ('slash', 6), ('hurt', 6), ('sit', 4))
 #   face   a face overlay's name in B3A_FACE_<F> ((x0, y0, rows) at the head's rest place), pasted over the head with
 #          the head's own offset (a wince, a gasp, the blink): skin, eye and outline letters only, so the hair's head
 #          key is untouched
-#   hair   also 'br1' and 'br' (the breath's hair tips, HEM_<F>_BR1 and HEM_<F>_BR: idle frames 1 and 2)
+#   hair   also 'br1' and 'br' (the breath's hair tips, HEM_<F>_BR1 and HEM_<F>_BR: idle frames 1 and 2); round 2
+#          'up2' the tips flicked up 2 rows (HEM_<F>_UP2: the hurt's knock)
 #   arms   an entry may carry a third field, its own extra drop (the breath's shoulders settling a px)
-B3A_HAIR = {'lag': 'LAG', 'up': 'UP', 'br': 'BR', 'br1': 'BR1', 0: 'LAG'}
+B3A_HAIR = {'lag': 'LAG', 'up': 'UP', 'up2': 'UP2', 'br': 'BR', 'br1': 'BR1', 0: 'LAG'}
 
 
 def frames_b3a(b):
