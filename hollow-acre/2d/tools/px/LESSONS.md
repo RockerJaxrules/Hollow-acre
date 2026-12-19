@@ -3596,3 +3596,14 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [reset walk confirmation] A front-walk forward hand that crosses the belt reads as hand-on-belly, and an elbow-out back
   arm as hand-on-hip: keep the swinging hand on the torso's outer edge (never past the belt's quarter line) and
   foreshorten the back arm (shorter sleeve, the hand higher, tucked just behind the hip).
+- [reset r18 critic, her 8 (polish held, LOCKED at r18), him 7.5, walk S 7.5 (polish held, locked at r18), walk E 7.0
+  (polish dropped it, the r17 lock stays), crate 7.0; hidden people 8.5 and 9.0, crates 7.0 and 8.5, walks 6.0-6.5 (walk
+  bar 7.0)] **[repeated: r15]** A sleeve shadow covering two-thirds reads as a GREY TUBE; shadow on the inner 1 px only.
+- [reset r18 critic] A back view block with square bottom corners reads as a BUCKET; round them and break them into lock
+  tips.
+- [reset r18 critic] **[repeated: r7, r15, r16, r17]** A side-walk back swing stays over the back half of the torso; a pale
+  diagonal is a SASH.
+- [reset r18 critic] **[repeated: r7]** A break must be whole-corner sized (4x3+) to read at 1x; a 1 px outlined splinter
+  reads as a PEG.
+- [reset r18, what dropped] Darkening a side-walk far leg to a flat near-black reads as a HOOK or a tail at the boot: one
+  step under the near leg, not more, with its lit cuff kept.
