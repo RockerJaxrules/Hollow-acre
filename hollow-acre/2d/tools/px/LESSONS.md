@@ -3868,3 +3868,21 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   step, and its hand breaks the back outline by 1-2 px.
 - [P1 B1/B2 her r4 critic] **Legs from behind need a lit inner edge on the planted leg**: on the passing frames two dark
   trouser legs merge into one column at 1x; a 1 px lit inner edge on the planted leg and the free leg a step darker.
+- [P1 B1/B2 her r5 critic, idle 7.0, walk N 7.0, walk W 7.0 (hidden idles 6.5 and 7.5, walks 6.0-7.0; bars idle 8.5,
+  pass 8.0, walks 8.0, pass 7.5: ours at or above most hidden pieces, under the drill bar)] **Every change in an idle loop
+  is 1 px, including the return; sag-sag-snap reads as a tick**: a tip eased down over two frames (a row, then two rows
+  and 1 px out) still jumps back 2 rows and 1 px in the single beat from frame 2 to frame 0. Count the return as a
+  change: frame 1 a row down, frame 2 the same row and 1 px out, so each of the three beats moves 1 px.
+- [P1 B1/B2 her r5 critic] **A lit edge running hip to boot reads as a seam; break it at the knee**: round 5's 1 px lit
+  inner edge on the planted leg separated the legs but ran straight from the seat to the boot, a SEAM STRIPE. Light 2-3
+  rows on the back of the thigh and 4-5 on the calf, a 2 px crease at the knee between them, and stop above the boot; a
+  free leg that shows no shin beside the planted one leaves the lower half one long column.
+- [P1 B1/B2 her r5 critic] **A swung-back sleeve keeps its cloth colour and an elbow; a cool flat block reads as a grey
+  sleeve or pack** **[repeated: r15 grey sleeve]**: round 5 moved the sleeve off the bodice (no more sash) but put it all
+  in cream's cool shadow step, upright with no elbow: the only blue patch on her body, a GREY SLEEVE or a PACK at her
+  back. Keep the cloth's warm base, the cool step only on the edge away from the light and the cuff, angle the arm (the
+  elbow 1 px past the back outline, the forearm further back) and end it in a hand of 2x2 skin or more clear of the
+  outline.
+- [P1 B1/B2 her r5 critic] **A part that changes colour in one frame flickers**: the swung-back sleeve went from cool grey
+  (frames 1, 2 and 8) to cream (frame 3) in a single beat. A part keeps its ramp through the cycle; only its light and
+  shadow move with the pose.
