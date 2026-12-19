@@ -3986,3 +3986,16 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   (oYXWo to oZZWo) written in the same second leave the cached .pyc's recorded mtime and size matching, so the next
   import runs the old parts and every render and check after it is of the old art. Delete reset/__pycache__ after
   scripted edits (python3 -I ignores PYTHONDONTWRITEBYTECODE), and re-check a lock diff that comes out too small.
+- [P1 B2 her run r4 critic, run S 5.5, run E 6.0, run N 5.0, run W 6.0 (hidden walks S 6.0/5.5, E 6.0/5.5, N 5.0/5.0,
+  W 6.0/5.5); run E and run W's polish KEPT (the round 3 locks 5.5 beside them) and locked at round 4] **A run is read
+  in the upper body too: the shoulders counter the hips, the arms pump in every facing.** The run read through the legs
+  alone; the shoulders didn't swing against the hips and the hair moved as one block with only its tips flicking.
+- [P1 B2 her run r4 critic] **From behind, a run needs the arm pump: an elbow out and a fist past the hip** (BLOCKING):
+  run N on walk N's torso and arms read as walking away briskly, however the legs ran. And a push leg hanging 5 px
+  under the other, straight, reads as a STILT: bend its knee, the heel up, the sole on the ground.
+- [P1 B2 her run r4 critic] **A back fist fully visible beside the hip reads as a hand on the hip; show the elbow
+  only**: from the front, swung back, the arm shows a 2x3 sleeve block 1-2 px outside the waist, angled back, no skin.
+  A square 3 px hem lift with a 2 px flap beside it reads as a NOTCH or a tab: lift in a rounded bump.
+- [P1 B2 her run r4 critic] **A push frame with both boots together under a straight hem reads as standing**: side on,
+  the planted boot goes 3 px behind the hip, its heel a row up, and the free knee 2 px forward under a hem lifted over
+  it. A 1 px shade line vanishes at 1x: part a forearm from the collar by a whole row of another colour.

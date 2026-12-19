@@ -1324,6 +1324,8 @@ HEM_W_LAG = """
 # walk with a flight phase, a lean, bent arms swinging higher, both feet off the ground on the flight frames (4 and 8),
 # a bigger bob (sample.RUN_BOB, 3 px), the planted foot holding its ground over the stance (frames 1-3 and 5-7) on a
 # 4 px a frame track, the hands clearing the body, and the hair's tips trailing the rise on an arc.
+# Run E and run W are LOCKED at round 4 (locked/run_E_r4, run_W_r4: they pass under the same-round rule, SH_PARITY_PLAN
+# §1, locked at round 3, their round 4 polish kept by the critic; a fresh render matched judge/her_run_r4 0 px)
 # ======================================================================================================================
 # ---- run E, her near leg's 8 phases (the far leg is the same phase four frames on, a step darker: _FAR_LEG): each
 # (bob, rows), x0 12, the first row the hip row at y 48 + bob (under the torso's hip row). Round 2 (critic r1: side on the
