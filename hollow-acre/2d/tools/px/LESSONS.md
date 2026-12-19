@@ -4248,3 +4248,42 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   - Sit E and W: a 2x2 knee cap a step lighter, the corner cut diagonally, a crease under it, the sleeve a step darker.
   - Sit N: the hands flat on the seat line, a 1-row shadow under it, a 1 px head-dip on the breath.
   - All: bare forearms a skin step down in grey.
+- [P1 B4 axe, measured first] Lynn's pickaxe again, this time the TOOL (npc_animations/Lynn_krusty_pickaxe_native.png,
+  14 frames of 48x59, the GIF at 120 ms a frame; STUDY AND MEASURE ONLY, nothing traced, copied or kept), beside today's
+  axe (src/toolfx.js TOOL_ART.axe at 1x) and ours:
+
+  | measure | Lynn's pickaxe (side on) | today's axe (stamped) | ours, B4 round 1 |
+  |---|---|---|---|
+  | head | a crescent 25 rows tall, 3-5 px thick with its outline, 10-12 px across its arc: three tones (dark, mid, light, 25-27 px each), the light on its outer edge, a dark rim along the inner lower half | 11 rows at the bit, 7 cols; the bit a 1 px bright line | 9-10 rows at the bit, 10 cols (side view); 11x14 the 45 degree view; the bit a 1 px line in the highlight (e), the blade m with an l band on its lit side, b and s under |
+  | handle | short, mostly hidden in her hands | 23 px in all, 2 px wide, the grip 4 px from its end | 2 px (L lit, M) in an outline, 3-16 px from the fist to the eye by pose; the whole axe about 20-24 px against her 45 |
+  | per frame | NEVER rotated: three drawings: hanging behind her (0-2 and the hold 8-13, moved 1 px a frame with the body on 1-2), in front (3-6), lowered edge-on (7) | one view stamped at the grip, rotated in 3 degree steps (axe_f facing S and N) | four drawings (side view, 45 degree view, side view turned 90 degrees, their mirrors), placed by hand on the fists per frame |
+  | smear | frame 3 only, full: a 300 degree crescent from behind her hips over the crown (it COVERS the top of her head) and down the front into the tool at the ground; no outline; in the tool's own light (outer band, 288 px) and mid (inner, 433 px); 1-2 px at its tail, 8-9 px at the front (4 light over 5 mid). Frame 4: a remnant, the front only, mid only, 3-5 px (186 px). Gone on 5: 240 ms | frame 4 only (the 50 ms down-swing), side on only: two 1 px rings of cream at r 19 and 18, 85 % and 60 % alpha | frame 5 (the strike, 140 ms) full, 6 (90 ms) its remnant: 230 ms; the head's own l (2 px outside) over m (up to 5 px), no outline, its own effect part |
+  | impact and hold | the impact on frame 3, after 360 ms of wind-up; held in front 3 frames (4-6), lowered on 7, then a 6-frame hold (720 ms) | the strike on 5-6 (140 + 90 ms) | the strike 5, the follow-through 6, the recovery 7, then 400 ms at the ready |
+  | body | tracked by the eye: x 24 > 23 > 22 on the wind-up (1 px back a frame), x 30 y 21 on the strike (8 px forward, 1 down), y 22 held on 4-5, back to x 24 y 20 by 7 | | the B3a squash kept: 3 px on the hit, 2 held, 1 on the recovery |
+
+  What it says: a Sun Haven tool is a few chunky drawings moved with the body, never a rotated stamp, and the smear does the
+  sweeping: one frame of a thick crescent in the tool's own colours, one frame of its tail. **Correction to the B3a table:**
+  "squashed 10 px down" read the smear covering her crown as the head dropping; by the eye the head moves 8 px forward and
+  1 down on the strike, 2 down on the hold.
+- [P1 B4 axe r1, drafting; my own notes] **The 48x64 cell caps the tool**: today's stamped axe reaches a tile ahead (its
+  head at x 55 on the side-on strike), but a per-frame sheet keeps the tool in its cell, so a strike from fists at y 51-53
+  has only 10 rows under it. A 45 degree haft ran the head off the frame; a LEVEL haft with the blade hanging below the eye
+  (the side view turned 90 degrees) keeps the head's full size and puts the bit on the log's line (y 58-62). The hit point
+  is then about 12 px nearer and lower than today's (hitFx reads the tip per frame).
+- [P1 B4 axe r1, my own notes] **A 45 degree axe head drawn freehand is a blob**: two tries read as a diamond. An underlay
+  of the side view turned 45 degrees (planning only), cleaned by hand into a fan with the bit a stepped diagonal and the
+  haft a 1 px-a-row staircase of L M, reads as an axe. One 45 degree drawing then serves three swing angles by 90 degree
+  turns (allowed: STANDARD §7), each relit by hand (the lit band to the top, the poll and the beard's underside dark).
+- [P1 B4 axe r1, my own notes] **The edge leads the swing**: for a clockwise swing on screen (facing E: up-back, over,
+  down-front) the bit faces the haft's direction turned 90 degrees clockwise: up at the top of the wind-up, down-forward on
+  the down-swing, down on the strike. At rest it faces forward instead, so the axe's silhouette stays clear of her legs.
+- [P1 B4 axe r1, my own notes] **Facing S, swing over one shoulder; facing N, the tool is behind her**: a swing straight
+  at the camera puts the smear over her face; over her left shoulder (screen right) the head shows beside the crown at the
+  top and the smear arcs down outside her hair. From behind, everything in front of her is away from the camera, so the
+  whole tool goes in the back part and only what clears her outline shows (the head past her left boot on the strike).
+- [P1 B4 axe r1, my own notes] **A thin smear reads as a wire**: 1 px light over 4 px base read as a thin grey hoop at
+  2x; 2 px light over up to 5 px base at the leading half (Lynn: 4 over 5) reads as a swing.
+- [P1 B4 axe r1, tooling] **Lint a held tool against the composed frame**: a haft that ends against the fist is held, not
+  open; linted alone, every grip shows as an open edge. Checked against the body under it, the lint found the real misses:
+  the bit's end pixels with no outline past them, and the overhead sleeves' bottoms left open at the armpit once the
+  shoulders' band rises.

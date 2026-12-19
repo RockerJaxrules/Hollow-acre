@@ -504,6 +504,130 @@ def idle_rest(b, f):
     return {'S': idle_S, 'E': idle_E}[f](b) if f in 'SE' else idle_NW(b, f)
 
 
+# ---- P1 B4: the tools drawn per frame (P1_ROLLOUT §4.4 item 4; owner's plan: hand-drawn per frame, no rotation). A body's
+# tools module (her: tools_f.py) holds, per tool, facing and thrust frame, the tool's BACK part (drawn before the body),
+# its FRONT part (after the body) and its SMEAR (an effect part with its own z), in the tool's own letters (TOOL_PAL's
+# keys, so the metal grade recolours them; the outline the reset's). The game's draw order (src/main.js d.player):
+# toolOverlay back, the body, toolOverlay front, fistOverlay, hitFx at the tip. Here: back, body, front, then the smear
+# ('back': under the body; 'top': over everything, as Sun Haven's smear lies over the crown)
+TOOLS_MOD = {}
+
+
+def tools_of(b):
+    """the body's tools module (tools_<b>.py), or None"""
+    if b not in TOOLS_MOD:
+        try:
+            TOOLS_MOD[b] = __import__('tools_' + b)
+        except ImportError:
+            TOOLS_MOD[b] = None
+    return TOOLS_MOD[b]
+
+
+def tool_parts(b, tool, f, k):
+    """the tool's frame entry: {'origin', 'back', 'front', 'tip', 'smear'}, or None where the body draws no such tool"""
+    m = tools_of(b)
+    t = getattr(m, tool.upper(), None) if m else None
+    return t[f][k] if t and f in t else None
+
+
+def tool_rgba(b, rows, x0, y0, w=C.FW, h=C.FH):
+    """one tool part (rows of the tool's letters) pasted at (x0, y0) in a frame, in the tool's palette"""
+    m = tools_of(b)
+    return C.render(C.compose([(C.part(rows), x0, y0)], w, h), m.PAL)
+
+
+def over(dst, src):
+    """src's opaque pixels over dst (no soft alpha anywhere in the reset art)"""
+    o = src[..., 3] > 0
+    dst[o] = src[o]
+    return dst
+
+
+def thrust_tool_rgba(b, f, k, tool='axe', smear=True, body=None):
+    """thrust frame k of facing f with the tool drawn per frame, composed in the game's order. body: the body's RGBA
+    (default: the sample's own composition of the thrust frame)"""
+    if body is None:
+        body = C.render(C.compose(frames_b3a(b)['thrust_%s_%d' % (f, k)]), C.PAL[b])
+    e = tool_parts(b, tool, f, k)
+    if not e:
+        return body
+    out = np.zeros_like(body)
+    x0, y0 = e['origin']
+    sm = e.get('smear') if smear else None
+    if sm and sm[3] == 'back':
+        over(out, tool_rgba(b, sm[2], sm[0], sm[1]))
+    if e.get('back'):
+        over(out, tool_rgba(b, e['back'], x0, y0))
+    over(out, body)
+    if e.get('front'):
+        over(out, tool_rgba(b, e['front'], x0, y0))
+    if sm and sm[3] == 'top':
+        over(out, tool_rgba(b, sm[2], sm[0], sm[1]))
+    return out
+
+
+def thrust_axe_rgba(b, f, k, smear=True):
+    return thrust_tool_rgba(b, f, k, 'axe', smear)
+
+
+def check_tools(b):
+    """the tool parts' own checks: in the frame, back and front typed in one box, only the tool's letters, every fill
+    pixel open to the outside on the outline (the smear excepted: Sun Haven's smear has no outline), the tip on the tool"""
+    m = tools_of(b)
+    bad = 0
+    for tool in getattr(m, 'TOOLS', ()) if m else ():
+        T = getattr(m, tool.upper())
+        for f, frs in T.items():
+            assert len(frs) == 8, (tool, f, len(frs))
+            for k, e in enumerate(frs):
+                x0, y0 = e['origin']
+                parts = [C.part(e[p]) for p in ('back', 'front') if e.get(p)]
+                sizes = {(len(r), len(r[0])) for r in parts}
+                if len(sizes) > 1:
+                    bad += 1
+                    print(b, tool, f, k, 'back and front not one box', sizes)
+                for rows in parts:
+                    h, w = len(rows), len(rows[0])
+                    if x0 < 0 or y0 < 0 or x0 + w > C.FW or y0 + h > C.FH:
+                        bad += 1
+                        print(b, tool, f, k, 'out of the 48x64 frame', (x0, y0, w, h))
+                    for r in rows:
+                        for ch in r:
+                            if ch != '.' and ch not in m.PAL:
+                                bad += 1
+                                print(b, tool, f, k, 'letter %r not in the tool palette' % ch)
+                both = C.compose([(r, x0, y0) for r in parts])
+                # a haft may end against her fist (the fist holds it): a tool pixel is open only where the frame the
+                # game composes (the body under and over the tool) is empty beside it
+                body = C.compose(frames_b3a(b)['thrust_%s_%d' % (f, k)]) if tool == 'axe' else None
+                pr = C.lint(both, edge_ok=set('o'))
+                if body is not None:
+                    h_, w_ = body.shape
+                    pr = [p for p in pr if any(0 <= p[2] + dy < h_ and 0 <= p[1] + dx < w_ and
+                                               both[p[2] + dy, p[1] + dx] == '.' and body[p[2] + dy, p[1] + dx] == '.'
+                                               for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)))]
+                if pr:
+                    bad += 1
+                    print(b, tool, f, k, 'edge', [(x, y, c) for _, x, y, c in pr][:12])
+                tx, ty = e['tip']
+                near = both[max(0, ty - 1):ty + 2, max(0, tx - 1):tx + 2]
+                if not (near != '.').any():
+                    bad += 1
+                    print(b, tool, f, k, 'tip', e['tip'], 'not on the tool')
+                sm = e.get('smear')
+                if sm:
+                    rows = C.part(sm[2])
+                    if sm[3] not in ('back', 'top') or sm[0] < 0 or sm[1] < 0 or sm[0] + len(rows[0]) > C.FW or \
+                            sm[1] + len(rows) > C.FH:
+                        bad += 1
+                        print(b, tool, f, k, 'smear out of the frame or no z', sm[:2], sm[3])
+                    if set(''.join(rows)) - set('.' + m.SMEAR_LETTERS):
+                        bad += 1
+                        print(b, tool, f, k, 'smear letters', set(''.join(rows)) - set('.' + m.SMEAR_LETTERS))
+        print(b, tool, 'facings', ''.join(sorted(T)), 'frames', sum(len(v) for v in T.values()))
+    return bad
+
+
 def idle_more(b, f, k):
     """idle frame k of facing f. The breath (k 1 and 2, today's one breath pose held two frames) is an exhale. Round 3
     (round 2's critic: the head and the chest dropping 1 px as one block made the face hop): the face, the collar and the
@@ -643,6 +767,7 @@ def check():
             if ys.max() > 63 or ys.min() < 0:
                 print(b, n, 'out of frame')
         print(b, 'frames', len(fr), 'colours (all frames)', len(allc))
+        bad += check_tools(b)
     return bad
 
 
