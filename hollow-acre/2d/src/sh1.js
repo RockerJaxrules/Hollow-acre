@@ -1,0 +1,111 @@
+/* ================= the reset art behind ?sh=1 (tools/art2x/reset/P1_ROLLOUT.md §4). The player redrawn at Sun Haven's own density, in
+   today's 1x sheets: spr/sh/pl/pl_<part>_<id>[_<tool>]_<f|m>.png, listed with their keys and the frames they draw in spr/sh/index.json
+   (tools/art2x/reset/sh_index.py). Without ?sh=1 nothing here runs: no request, no wrapper, the game exactly as before.
+   With it:
+   - a look uses the reset sheets only when every layer it wears has one for its body, in every tool group; otherwise today's sheets,
+     whole (?sh=1&shforce=1 leaves the missing layers out instead, for judging). The tables go by the composed look's own body
+     (wdBodyOf), a friend's too; a look with no body takes the male body's;
+   - frame by frame: a frame is composed from the reset sheets where every layer the look wears draws it, and from today's elsewhere,
+     so a piece that has its idles and walks drawn shows them, and today's art for the clips still to come;
+   - the same composer builds them (wdComposeRows): only the layer names change, each reset layer recolours by its own keys (shMaps:
+     at the item's first-pick colours it draws exactly as drawn, the outline never recolours, any other colour goes through v2's
+     ramps, wdRamp2 and hairV2), the face anchors are the body's own (body_<f|m>.json), the hats cut no hair by their top row (the
+     reset hair is drawn for them), and the old art's rest-mouth fix (fear378.js) is left off: it rewrites today's grin, and on a
+     reset face its pattern test matches the cheek beside the lip;
+   - the sprite's fear face is not painted on a reset frame yet (its painters read today's face; the per-body grids come with the
+     faces, P1 B9); the HUD face is cut from the reset frame at the body's own anchor;
+   - with ?hd=1 as well, ?sh=1 wins for the player: no v2 sheets and no 2x player rows (the world stays 2x).
+   The sheets are fetched and decoded with the 2x loader's hdNeed (spr/sh is in no pack), only when a look needs them. ================= */
+const SH={on:false,force:false,idx:false,spr:{},body:{},cur:null,pl:null,maps:new Map(),plans:new Map(),pend:null,ver:0};
+try{const q=new URLSearchParams(location.search);SH.on=q.get('sh')==='1';SH.force=SH.on&&q.get('shforce')==='1';}catch(e){}
+// the index and the bodies' data; resolves when both are in (or failed: then nothing changes)
+function shLoad(){if(!SH.on)return Promise.resolve();
+  return fetch('spr/sh/index.json?b='+BUILD_ID,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(L=>{if(!L||L.v!==1||!L.pl)return;
+    for(const [n,e] of Object.entries(L.pl)){if(!e||typeof e.src!=='string'||!/^spr\/sh\/pl\/pl_[a-z0-9_]+\.png$/.test(e.src))continue;
+      const fr={};for(const r in e.frames||{})fr[+r]=e.frames[r]|0;SH.spr[n]={src:e.src,fw:48,fh:64,ax:24,ay:60,rows:e.rows||[0,29],frames:fr,keys:e.keys||{},derive:e.derive||[]};}
+    return Promise.all(Object.entries(L.body||{}).map(([b,src])=>typeof src!=='string'?null:fetch(src+'?b='+BUILD_ID).then(r=>r.ok?r.json():null).catch(()=>null)
+      .then(d=>{if(d&&d.body===b&&d.v===1)SH.body[b]=d;})));}).then(()=>{SH.idx=true;SH.ver++;SH.plans.clear();SH.maps.clear();if(typeof WD!=='undefined')WD.sheets.clear();});}
+// ---- which reset sheet a layer of today's wears: its own name plus the tool and the body. Head items use their own hoe and rod
+// sheets where they exist (today's head layers have none: they read the plain rows), else the plain sheet's rows 12-15
+function shNameOf(l,tool,bd){const e=l.e;if(!e||!e.layer)return null;const b=e.layer;
+  if(tool){const n=b+tool+'_'+bd;if(SH.spr[n])return n;if(!(e.v==='head'&&(tool==='_hoe'||tool==='_rod')))return null;}
+  const n=b+'_'+bd;return SH.spr[n]?n:null;}
+const SH_TOOLS=['','_hoe','_can','_pick','_axe','_rod'];
+// a look's plan: its body, for each tool group the frames every worn layer draws (row -> 9-bit mask), and the files; null when a layer
+// has no reset sheet (shforce: that layer is left out)
+function shPlan(w){if(!SH.on||!SH.idx||!w)return null;const bd=wdBodyOf(w)||'m',sig=SH.ver+'|'+wdEnc(w)+'|'+bd+'|'+(SH.force?1:0);
+  if(SH.plans.has(sig))return SH.plans.get(sig);let P={bd,per:{},srcs:[]};const srcs=new Set();
+  // a second hair colour or a pattern isn't drawn by the reset keys yet: such a look stays today's, whole (shforce draws it plain)
+  if(!SH.force&&((w.it&&w.it.dye)||['top','bottom','outer'].some(g=>w.pat&&w.pat[g])))P=null;
+  if(P)
+  for(const t of SH_TOOLS){const L=SH.base.wdLayers(w,t),cover={};let first=true,n=0;
+    for(const l of L){if(l.kind==='toolf')continue;const nm=shNameOf(l,t,bd),s=nm&&SH.spr[nm];
+      if(!s){if(SH.force)continue;P=null;break;}srcs.add(s.src);n++;
+      const rows=[];for(let r=0;r<29;r++)if(!t||(r>=12&&r<16))rows.push(r);
+      for(const r of rows){const m=s.frames[r]|0;cover[r]=first?m:(cover[r]&m);}first=false;}
+    if(!P)break;if(!n){for(const r in cover)cover[r]=0;}P.per[t]=cover;}
+  if(P){P.srcs=[...srcs];let any=0;for(const t in P.per)for(const r in P.per[t])any|=P.per[t][r];if(!any)P=null;}
+  if(SH.plans.size>40)SH.plans.clear();SH.plans.set(sig,P);return P;}
+// is (tool, row, col) a reset frame for this plan? (a tool sheet's own rows are 12-15; its others are the walking sheet's)
+function shCov(P,tool,row,col){const t=tool&&row>=12&&row<16?tool:'',c=P&&P.per[t];return !!c&&!!((c[row]|0)>>col&1);}
+const shReady=P=>P.srcs.every(s=>IMG[s]&&IMG[s].width);
+// fetch a plan's sheets (decoded once, through the 2x loader), then build the looks again
+function shFetch(srcs){const need=srcs.filter(s=>!(IMG[s]&&IMG[s].width)&&!(HD.bad&&HD.bad[s]));if(!need.length)return;
+  const tok=SH.pend={};hdNeed(need).then(()=>{for(const s of need)if(HD.img[s])IMG[s]=HD.img[s];if(SH.pend!==tok)return;SH.pend=null;SH.plans.clear();
+    if(typeof WD!=='undefined')WD.sheets.clear();if(typeof CO!=='undefined'&&CO.sprites)for(const k in CO.sprites)if(CO.sprites[k]&&CO.sprites[k]!=='pending')delete CO.sprites[k];
+    try{if(S.look&&S.look.w)applyLook();}catch(e){}});}
+// ---- a reset layer's colour map: each slot's keys go to the look's colour of that slot through v2's ramp (the hair through hairV2);
+// a slot at its first pick, or left unset, keeps the art's own colours. The outline and the fixed colours never change; a derived colour
+// (the blush, the lip) is mixed again from its slot's new step
+const shMix=(a,b,t)=>[0,1,2].map(i=>Math.round(a[i]+(b[i]-a[i])*t));
+function shMaps(w,L){const s=L.sh,ks=Object.keys(s.keys),cs=ks.map(k=>wdCol(w,s.keys[k].look)||''),sig=L.name+'|'+cs.join(',');let r=SH.maps.get(sig);if(r)return r;
+  const M=new Map();ks.forEach((k,i)=>{const K=s.keys[k],v=cs[i];if(!v||v===K.first)return;const R=wdRamp2(v,K.kind==='skin'?'skin':K.kind==='hair'?'hair':'cloth');
+    for(const [hex,st] of K.steps)M.set(wdKey(hexRGB(hex)),R[Math.max(1,Math.min(5,st|0))]||R[3]);
+    for(const d of s.derive)if(d[1]===k)M.set(wdKey(hexRGB(d[0])),shMix(R[d[2]]||R[3],hexRGB(d[3]),+d[4]||0));});
+  r={M,D:new Map()};if(SH.maps.size>200)SH.maps.clear();SH.maps.set(sig,r);return r;}
+// the body's face anchors for a reset frame ([cx, eye row, flags, torso top], as WD_ANC's)
+function shAnc(P,tool,row,col){if(!shCov(P,tool,row,col))return null;const B=SH.body[P.bd],R=B&&B.anc&&B.anc[row],A=R&&R[col];return Array.isArray(A)&&A.length===4?A:null;}
+// the reset sample's costume for a body, at its first picks (P1_ROLLOUT §5.6), for the creator and the tests
+function shSampleLook(bd){const B=SH.body[bd];return B&&B.look?JSON.parse(JSON.stringify(B.look)):null;}
+SH.base={};
+if(SH.on&&typeof WD!=='undefined'){
+  // the composer's own functions, kept, each wrapped once
+  SH.base={wdLayers,wdMaps,wdAnchor,wdSheets,wdFrame,wdComposeRows,wdFromLook,wdInstall};
+  // the layers a reset compose draws: today's list, each swapped for its reset sheet (none missing unless shforce; the fists over a tool
+  // are today's own pass), a hat's top-row cut left off
+  wdLayers=function(w,tool){const out=SH.base.wdLayers(w,tool),P=SH.cur;if(!P)return out;const r=[];
+    for(const l of out){if(l.kind==='toolf')continue;const nm=shNameOf(l,tool,P.bd),s=nm&&SH.spr[nm];if(!s)continue;
+      let e=l.e;if(e&&e.flags&&e.flags.includes('hatTop'))e=Object.assign({},e,{flags:e.flags.filter(f=>f!=='hatTop')});r.push(Object.assign({},l,{e,name:nm,m:s,sh:s}));}
+    return r;};
+  wdMaps=function(w,L,v2){return L&&L.sh?shMaps(w,L):SH.base.wdMaps(w,L,v2);};
+  // the anchors: a reset frame's are its body's, while it is composed (SH.cur) and, for your own installed look, when it is drawn (SH.pl);
+  // never inside another compose of today's art
+  wdAnchor=function(tool,row,col){const P=SH.cur||SH.pl;if(P){const A=shAnc(P,tool,row,col);if(A)return A;}return SH.base.wdAnchor(tool,row,col);};
+  wdComposeRows=function(){const p=SH.pl;if(!SH.cur)SH.pl=null;try{return SH.base.wdComposeRows.apply(this,arguments);}finally{SH.pl=p;}};
+  if(typeof fearRestMouth==='function'){const _rm=fearRestMouth;fearRestMouth=function(){if(SH.cur)return;return _rm.apply(this,arguments);};}
+  if(typeof fearSprFace==='function'){const _sf=fearSprFace;fearSprFace=function(nm,row,f){if(SH.pl&&typeof nm==='string'&&nm.startsWith('farmer')&&shCov(SH.pl,nm.slice(6),row,f))return null;return _sf.apply(this,arguments);};}
+  // compose one reset frame (or a whole row) of a look into rgba out
+  const shCompose=(P,w,tool,row,c0,n,out)=>{SH.cur=P;try{SH.base.wdComposeRows(w,tool,row,row+1,out,null,{x0:c0*WD_FW,w:n*WD_FW});}finally{SH.cur=null;}};
+  // the sheets of a look: today's, then each reset frame composed over its place (a row drawn whole is composed in one go)
+  wdSheets=function(w,tools,o){const res=SH.base.wdSheets(w,tools,o);if(o&&(o.v2||o.src||o.k>1))return res;let P=null;try{P=shPlan(w);}catch(e){}
+    if(!P)return res;if(!shReady(P)){shFetch(P.srcs);return res;}
+    try{// each reset frame composed once ([x, y, ImageData]), then laid on every canvas it belongs to
+      const comp=(tool,r,m)=>{const out=[];if(m===511){const d=new ImageData(WD_FW*9,WD_FH);shCompose(P,w,tool,r,0,9,d.data);out.push([0,r*WD_FH,d]);return out;}
+        for(let c=0;c<9;c++)if(m>>c&1){const d=new ImageData(WD_FW,WD_FH);shCompose(P,w,tool,r,c,1,d.data);out.push([c*WD_FW,r*WD_FH,d]);}return out;};
+      const walk=[];for(let r=0;r<29;r++){const m=P.per[''][r]|0;if(m)walk.push([r,comp('',r,m)]);}
+      for(const t of tools){const s=res[t];if(!s||!s.c)continue;const g=s.c.getContext('2d');for(const [r,L] of walk)if(!t||r<12||r>=16)for(const [x,y,d] of L)g.putImageData(d,x,y);
+        if(t)for(let r=12;r<16;r++){const m=P.per[t][r]|0;if(m)for(const [x,y,d] of comp(t,r,m))g.putImageData(d,x,y);}}
+      Object.defineProperty(res,'__sh',{value:P,enumerable:true,configurable:true});}catch(e){console.error&&console.error('reset art',e);}
+    return res;};
+  // one frame (the wardrobe's preview, the HUD face): a reset frame where the look has one (never a thumbnail atlas's read)
+  wdFrame=function(w,tool,row,col,src,o){if(!src&&!(o&&(o.v2||o.k>1))){let P=null;try{P=shPlan(w);}catch(e){}
+      if(P&&shCov(P,tool,row,col)){if(!shReady(P)){shFetch(P.srcs);}else{SH.cur=P;try{return SH.base.wdFrame.apply(this,arguments);}finally{SH.cur=null;}}}}
+    return SH.base.wdFrame.apply(this,arguments);};
+  // your look as installed: its reset frames' anchors serve the sprite's drawing (the HUD face's cut, the breath)
+  wdInstall=function(set,tools){const r=SH.base.wdInstall.apply(this,arguments);if(set&&set.__sh!==undefined)SH.pl=set.__sh;else if(set&&tools&&tools.includes(''))SH.pl=null;
+    if(typeof FEAR!=='undefined'&&FEAR.faces){FEAR.faces.clear();FEAR.faceKey=null;}return r;};
+  // a friend's look carries the body their game sends
+  wdFromLook=function(look){const w=SH.base.wdFromLook.apply(this,arguments);try{const b=look&&look.body;if(w&&(b==='f'||b==='m'))w.body=b;}catch(e){}return w;};
+  // ?hd=1 too: the player stays 1x (no v2 sheets, no 2x layer rows); the world keeps its 2x art
+  if(typeof hdLoad==='function'&&HD.on){const _hl=hdLoad;hdLoad=function(){return _hl.apply(this,arguments).then(r=>{HD.pl2=null;for(const n of Object.keys(HD.spr))if(n.startsWith('pl_'))delete HD.spr[n];return r;});};}
+}
