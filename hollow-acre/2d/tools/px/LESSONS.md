@@ -3766,3 +3766,7 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   stripes; side on, a hand on the back of the hip with the elbow out behind reads as an arm; a side head pulled in behind
   a 3-row ear with the hair as a band reads as short hair under a hat. **[repeated: r16]** But that band must sit two
   value steps under the skin or it reads shaved in grey.
+- [reset man r5, pixelling the fixes; my own notes] Shortening a V by filling its lower part with the jacket still leaves
+  a dark window between the lapels (the stroke again in grey): close the lapels under the point instead. A glint needs
+  the iris's dark step on two of its sides. Rebuilt with a 1-row-deep wavy edge and the cool step only as curl marks
+  inside the cream, the collar read as one white mass in grey from every side (checked before the critic).
