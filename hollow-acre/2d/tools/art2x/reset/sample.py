@@ -145,7 +145,13 @@ def idle_NW(b, f):
             out.append(layer(getattr(G, 'LEGS_%s_IDLE' % f), g[0], g[1]))
         elif isinstance(g[0], str):
             obj = getattr(G, g[0])
-            out.append(layer(obj['mid'] if isinstance(obj, dict) else obj, g[1], g[2]))
+            rows = C.part(obj['mid'] if isinstance(obj, dict) else obj)
+            # round 19 (critic: his sleeves grey tubes): a body that types its own sleeve table (him) uses it here too
+            own = getattr(BODIES[b], 'SLEEVES', {}).get(g[0])
+            if own:
+                top = C.part(own)
+                rows = top + rows[len(top):]
+            out.append(layer(rows, g[1], g[2]))
         else:
             out.append(P(g))
     return out

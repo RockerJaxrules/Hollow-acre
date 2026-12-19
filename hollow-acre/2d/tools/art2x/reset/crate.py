@@ -38,6 +38,8 @@ PAL = {
     # the lid, the lightest plane, in three steps (round 14: it was 84 % one colour, flat): shadow copper light (the grain,
     # the far right), base a mix of copper light and ochre highlight, light a mix of that base and ochre highlight (the lit
     # back edge and front board's top row), hue 62 -> 79
+    # round 19: the splinter's lit top (the lid's light step; on the silhouette with no outline, see EDGE_OK)
+    'S': C.mix(C.mix(R('metal', 'copper')[4], R('cloth', 'ochre')[5], 0.35), R('cloth', 'ochre')[5], 0.5),
     'p': R('metal', 'copper')[4], 'P': C.mix(R('metal', 'copper')[4], R('cloth', 'ochre')[5], 0.35),
     'Q': C.mix(C.mix(R('metal', 'copper')[4], R('cloth', 'ochre')[5], 0.35), R('cloth', 'ochre')[5], 0.5),
     # the posts a step darker than the boards: lit edge rust base (hue 46), body rust shadow, deep a violet mix of copper
@@ -97,14 +99,19 @@ PAL = {
 # outline whose edge goes in and out (no even stair), the back board's end splintering, the near-black inside showing
 # through the break above the front board's broken end (the darkest wood on it), the far face and the lower lip lit, and
 # one 2 px pale splinter from the back board's end sticking up and out past the top outline. The one lit plane, the
-# brighter orange edges, the single grain dashes, the irons and the ground shadow as round 17
+# brighter orange edges, the single grain dashes, the irons and the ground shadow as round 17.
+# Round 19 (critic: the 1-3 px bite vanished at 1x and the 1 px outlined rod read as a PEG; r7: break by whole corners):
+# a 4 x 3 px bite out of the corner (the top outline stops 4 px short, the right outline 3 rows lower) with one tooth of
+# board left standing in it, the near-black inside below the bite, and the splinter a separate wedge (SPLINTER): 2 px
+# at its root on the corner post, tapering to a 1 px tip, leaning OUT past the right outline at a shallow angle, lit
+# along its top with no outline there (S, in EDGE_OK), its underside outlined
 # Columns: 0 and 33 the outline; 1-4 the lit post; 5 and 28 the joints; 6-27 the boards; 29-32 the shaded post.
 BODY = (3, 1, """
-................................o..
-...............................oQo.
-.ooooooooooooooooooooooooooo..oQo..
-oQQQQQQQPPppPPPPPPPppppppppaooQQo..
-oQQQPPPpdpPPPPPPPPPPPPppppaoooooo..
+...................................
+...................................
+.ooooooooooooooooooooooooooooo.....
+oQQQQQQQPPppPPPPPPPpppppppppao.....
+oQQQPPPpdpPPPPPPPPPPPPppppaoooobo..
 ooooooooooooooooooooooooooaoooooeo.
 oQQQQQQQQQPPPPPppPPPPPPPPPPaoooePo.
 .oPPPPPPPPPPPppPPPPPPPPPPPPPeeeedo.
@@ -175,6 +182,13 @@ BRACKET_BR = (30, 21, """
 ijjjji
 iiiiii
 """)
+# round 19: the splinter wedge, rooted on the corner post under the bite, leaning out past the right outline
+SPLINTER = (36, 4, """
+....So
+SSSSo.
+PPoo..
+.o....
+""")
 # the contact shadow: a ground layer behind the crate, pushed down and right. Round 13 (critic: it showed only as a small
 # block by the right foot, so the crate floated): a 2 px strip along the whole foot, reaching a little down and right.
 # Round 14 (critic: it ran up the whole right side like a UI drop shadow): only a band on the ground along the base,
@@ -186,11 +200,11 @@ SHADOW = (4, 27, """
 """)
 
 W, H = 42, 30
-EDGE_OK = set('oabfghi')
+EDGE_OK = set('oabfghiS')   # round 19: S, the splinter's lit top, sits on the silhouette unoutlined (the critic's ruling)
 
 
 def compose(shadow=True):
-    layers = [BODY, BRACE, BRACKET_TL, BRACKET_BR]   # round 9: the band at the lit post's foot dropped; round 11: the split and the post cap dropped
+    layers = [BODY, BRACE, BRACKET_TL, BRACKET_BR, SPLINTER]   # round 9: the band at the lit post's foot dropped; round 11: the split and the post cap dropped
     ch = C.compose([(C.part(r), x, y) for x, y, r in layers], W, H)
     a = C.render(ch, PAL)
     if not shadow:

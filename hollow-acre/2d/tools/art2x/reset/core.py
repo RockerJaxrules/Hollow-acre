@@ -94,9 +94,11 @@ BODICE_F = [OUTLINE, T('cloth', 'purple', 1), '#604e95', '#8a5fb1', '#b179c7', N
 APRON_F = [OUTLINE, T('wood', 'mid', 1), T('wood', 'mid', 2), T('wood', 'mid', 3), T('wood', 'mid', 4), None]
 # round 18 (walk lock polish; critic: in walk E her trousers sit too close to her apron, so the stride does not read at 1x):
 # the trousers two steps darker and cooler than the apron (base L* 31 against the apron's 42, hue 345 against 62): a
-# dusky plum-brown, each step a stated mix of cloth.plum and cloth.brown (deep L* 17, shadow 25, base 31, lit edge 38)
+# dusky plum-brown, each step a stated mix of cloth.plum and cloth.brown (deep L* 17, shadow 25, base 31). Round 19 (her
+# lock polish; critic: in grey her trousers and boots one dark block): the lit edge a plum light (a mix of plum light and
+# highlight, L* 52, was 38), on each shin's front edge and the cuff rows
 BOT_F = garment(mix(T('cloth', 'plum', 1), T('cloth', 'brown', 1), 0.5), mix(T('cloth', 'plum', 2), T('cloth', 'brown', 2), 0.5),
-                mix(T('cloth', 'plum', 3), T('cloth', 'brown', 3), 0.3), mix(T('cloth', 'plum', 3), T('cloth', 'brown', 4), 0.5))
+                mix(T('cloth', 'plum', 3), T('cloth', 'brown', 3), 0.3), mix(T('cloth', 'plum', 4), T('cloth', 'plum', 5), 0.3))
 # round 14 (a near-black ramp of greys was flat, hue -17 over 14 L*): the deep a violet near-black (plum deep), the lit
 # edge a warm grey (a mix of black base and wood.dark light, hue 58), so the boots shift violet -> warm like Sun Haven's
 BOOT_F = garment(T('cloth', 'plum', 1), T('cloth', 'black', 1), T('cloth', 'black', 2), mix(T('cloth', 'black', 3), T('wood', 'dark', 4), 0.4))
