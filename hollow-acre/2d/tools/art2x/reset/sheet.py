@@ -411,12 +411,45 @@ def tool_install(b, keys, table, T=None):
     for (tool, f), fr in sorted(T.items()):
         t = '_' + tool
         for k, (e, bp, cp) in enumerate(fr):
-            name, cell = 'thrust_%s_%d' % (f, k), (TOOL_ROW[f], k)
-            ch, own = split_frame(b, name, frames[name], bp)
-            assert (ch == letters_of(bp, b)).all(), name
+            cell = (TOOL_ROW[f], k)
+            name, ch, chars = lock_split(b, tool, f, k, bp, keys, table, frames)
             letters.setdefault(t, {})[name] = (ch, [cell])
-            for L, c2 in frame_layer_chars(b, name, ch, own, keys, table).items():
+            for L, c2 in chars.items():
                 lay.setdefault(t, {}).setdefault(L, {})[cell] = c2
+    return lay, letters
+
+
+def lock_split(b, tool, f, k, bp, keys, table, frames):
+    """a tool lock's body frame (its PNG: every pixel comes from it) split into the layers: (frame name, letters, {layer:
+    chars}). The parts say only which layer a pixel goes to and the head table where the head key lies, so they must be the
+    table the lock was drawn on: the tool's own table (thrust_<tool>_<F>_<k>) or the shared one (thrust_<F>_<k>), the one whose
+    parts compose to the lock first; a table that places the head elsewhere (a lock drawn before its tool had a table, or
+    one whose table is open for polish) fails the head table's check and the next is taken"""
+    truth = letters_of(bp, b)
+    cands = ([('thrust_%s_%s_%d' % (tool, f, k), SM.thrust_frame(b, f, k, tool))] if SM.tool_table(b, tool, f) else []) + \
+        [('thrust_%s_%d' % (f, k), frames['thrust_%s_%d' % (f, k)])]
+    cands.sort(key=lambda c: not (SM.chars_of(c[1]) == truth).all())
+    why = []
+    for name, parts in cands:
+        try:
+            ch, own = split_frame(b, name, parts, bp)
+            assert (ch == truth).all(), name
+            return name, ch, frame_layer_chars(b, name, ch, own, keys, table)
+        except AssertionError as e:
+            why.append('%s: %s' % (name, e))
+    raise SystemExit('%s %s %d: its lock %s splits on no table (%s)' % (tool, f, k, os.path.relpath(bp, HERE), '; '.join(why)))
+
+
+def tool_own_install(b, keys, table):
+    """the swing tools' own thrust body tables, from the parts (the sample's write, not the install): {tool group: {layer:
+    {cell: chars}}} and {tool group: {frame name: (letters, cells)}}"""
+    lay, letters = {}, {}
+    for name, t, f, k in tool_own_frames(b):
+        cell = (TOOL_ROW[f], k)
+        ch, own = split_frame(b, name, SM.thrust_frame(b, f, k, t[1:]), None)
+        letters.setdefault(t, {})[name] = (ch, [cell])
+        for L, c2 in frame_layer_chars(b, name, ch, own, keys, table).items():
+            lay.setdefault(t, {}).setdefault(L, {})[cell] = c2
     return lay, letters
 
 
@@ -723,7 +756,24 @@ def head_table(b):
         clip, f, k = name.split('_')
         kind, dx, dy = SM.b3a_head(m, f, getattr(m, '%s_%s' % (clip.upper(), f))[int(k)])
         t[name] = (f + ('_' + kind if kind else ''), dx, dy)
+    # P1 B4: a swing tool's own thrust body table (grids_<b>.THRUST_<TOOL>_<F>) places its head itself: thrust_<tool>_<F>_<k>
+    for name, tg, f, k in tool_own_frames(b):
+        kind, dx, dy = SM.b3a_head(m, f, SM.tool_table(b, tg[1:], f)[k])
+        t[name] = (f + ('_' + kind if kind else ''), dx, dy)
     return t
+
+
+def tool_own_frames(b):
+    """P1 B4: the swing tools' own thrust body frames, [(name, tool group, facing, k)] named thrust_<tool>_<F>_<k>, for each
+    facing whose body types a table of its own for that tool (grids_<b>.THRUST_<TOOL>_<F>, sample.thrust_frame); every other
+    facing swings on the shared THRUST_<F>"""
+    return [('thrust_%s_%s_%d' % (t[1:], f, k), t, f, k) for t in SWING_TOOLS for f in 'SWNE'
+            if SM.tool_table(b, t[1:], f) for k in range(8)]
+
+
+def facing_of(name):
+    """a frame name's facing (idle_S, walk_E_3, thrust_pick_W_5)"""
+    return next(p for p in name.split('_')[1:] if p in ('S', 'W', 'N', 'E'))
 
 
 def key_drawing(b, parts):
@@ -851,6 +901,25 @@ def write(outdir, b, install=False):
     bad = tool_install_diff(b, tlay, tlet)
     if bad:
         raise SystemExit('%s: the tool locks\' layers give %d px different from their body locks' % (b, bad))
+    if not install:
+        # the sample's write: each swing tool's rows 12-15 are the shared thrust rows, then its own table's frames where its
+        # body types one (sample.thrust_frame), then its locks' frames, but a lock frame open for polish (TOOL_POLISH) shows
+        # its table's working version, as frame_specs() does for an opened body lock
+        for (tool, f), fr in T.items():
+            t = '_' + tool
+            for k in range(len(fr)):
+                if (b, tool, f, k) in TOOL_POLISH:
+                    cell = (TOOL_ROW[f], k)
+                    for L in tlay.get(t, {}):
+                        tlay[t][L].pop(cell, None)
+                    tlet[t] = {n: v for n, v in tlet.get(t, {}).items() if cell not in v[1]}
+        olay, olet = tool_own_install(b, keys, table)
+        for t, LL in olay.items():
+            for L, cells in LL.items():
+                for cell, c2 in cells.items():
+                    tlay.setdefault(t, {}).setdefault(L, {}).setdefault(cell, c2)
+        for t, F in olet.items():
+            tlet[t] = dict(F, **tlet.get(t, {}))
     names = []
     for L, cells in lay.items():
         sheet = LAYERS[b][L][0]
@@ -939,7 +1008,7 @@ def anchors_of(b, letters, table):
     """{row: {col: anchor}} and {row: {col: head top}} of frames {name: (letters, cells)}"""
     anc, top = {}, {}
     for name, (ch, cells) in letters.items():
-        f = name.split('_')[1]
+        f = facing_of(name)
         eyes = np.isin(ch, list('wgij'))
         ys, xs = np.nonzero(eyes)
         tors = np.nonzero(np.isin(ch, list('QRTUlmnq')).any(1))[0]
@@ -1043,10 +1112,11 @@ def check(b):
         d = tool_install_diff(b, tlay, tlet)
         sheets, tips = tool_sheets(T)
         dt = 0
+        cellch = {(t, c): ch for t, F in tlet.items() for ch, cs in F.values() for c in cs}
         for (tool, f), fr in sorted(T.items()):
             t, r = '_' + tool, TOOL_ROW[f]
             for k, (e, bp, cp) in enumerate(fr):
-                body = rgba_of(tlet[t]['thrust_%s_%d' % (f, k)][0], b)
+                body = rgba_of(cellch[(t, (r, k))], b)
                 cell = lambda part: sheets[(tool, part)][0][(r - 12) * FH:(r - 11) * FH, k * FW:(k + 1) * FW]
                 z = sheets[(tool, 'smear')][2][r][k]
                 out = np.zeros_like(body)
@@ -1060,6 +1130,17 @@ def check(b):
               'different; with the per-frame tool sheets against their composed locks: %d px different; tool keys against '
               'toolfx.js TOOL_PAL: %s' % (b, ', '.join('%s %s' % k for k in sorted(T)), sum(len(cs) for F in tlet.values() for _, cs in F.values()),
                                           sorted({TOOL_ROW[f] for _, f in T}), d, dt, kb or 'the same'))
+        for t, F in sorted(tlet.items()):
+            own = sorted(n for n in F if n.startswith('thrust_' + t[1:] + '_'))
+            print('%s install tools: %s lock frames split on the tool\'s own table: %s; on the shared one: %d' % (
+                b, t, ', '.join(n.split('_', 2)[2] for n in own) or 'none', len(F) - len(own)))
+    # P1 B4: the swing tools' own thrust body tables (the sample's write), laid over each other, give each frame
+    olay, olet = tool_own_install(b, keys, table)
+    if olet:
+        d2 = tool_install_diff(b, olay, olet)
+        bad += d2 > 0
+        print('%s tools\' own thrust tables: %s, %d frames, composed from their layers: %d px different' % (
+            b, ', '.join(sorted({n.rsplit('_', 1)[0] for F in olet.values() for n in F})), sum(len(F) for F in olet.values()), d2))
     return bad
 
 
