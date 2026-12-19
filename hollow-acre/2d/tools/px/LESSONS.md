@@ -3637,3 +3637,10 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   elbow, a dark row under the cuff, the boot flaring past the trouser leg, a dark row at the jacket's hem) and keeps the
   shadow to hems and undersides, never a full-length column. The cloth bodies sit dark and the cream comes in as small
   accents (a cuff, a fold streak, a scarf's stripe).
+- [reset r20 critic, her 8 (polish held, LOCKED at r20), him 7.5, walk S 7.5 (polish held, locked at r20), walk E 7.0
+  (the polish dropped it; the r19 lock stays), crate 7.5; hidden people 8.5 and 9.0, crates 7.0 and 8.5, walks 5.5-6.0
+  (walk bar 7.0)] Each fix must be re-read at 1x for a new misread: tube to PUFF, bib to BOW, peg to HORN, sash to STRAP.
+- [reset r20 critic] A sleeve cap must start below the shoulder line; a square cap past the shoulder reads as a PUFF
+  (and a roll that bulges back out under the elbow step makes it two puffs).
+- [reset r20 critic] A splinter lies along the grain; an upturned tip reads as a HORN.
+- [reset r20 critic] A back arm needs a hand, or it reads as a STRAP.
