@@ -4388,3 +4388,11 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   edge one side, a 2 px butt the other) **[repeated: B4 r2 lamp]**: a pale rounded 5x4 lump reads as a STONE or a BELL.
 - [P1 B4 axe r4 critic] A side-on head held over the crown with no handle showing between it and the fists at the chest
   reads as a SIGN ON A POLE: show 2-3 px of haft running from the fists up into the head.
+- [P1 B4 axe r5, drafting; my own notes] **An end-on head with its bit flaring both ways reads as a mushroom or an anvil**:
+  a crescent across the whole top over a narrow neck is a T; flared out to one side only, with a straight side down to a
+  butt standing 2 px out from the eye on the other, it reads as an axe end on. **From behind, the hit's handle goes over
+  the head**: the head lands further away (higher on the screen), so the handle from her fist runs up into its eye in
+  front of it, nearer the camera.
+- [P1 B4 axe r5, tooling] **A tool lock holds the tool's data, not only its pixels**: sheet.py's TOOL_LOCKS keep each
+  locked frame's body PNG, the frame composed with its tool and the tool's own data (origin, back, front, tip, smear), so
+  a moved tip or origin fails the check even where no pixel changes; polish opens a frame inside named boxes only.

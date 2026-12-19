@@ -238,6 +238,14 @@ TOOL_LOCKS = {'f': {('axe', 'E'): 'thrust_axe_E_r4', ('axe', 'W'): 'thrust_axe_W
 # the tool may change and the frame's tool data is not held; outside them every pixel stays as locked
 TOOL_POLISH = {}
 TOOL_POLISH_BOX = {}
+# Round 5 lock polish on the axe E and W locks (the coordinator, critic r4; scored this round, reverted to the round 4
+# locks if it scores lower): frame 5's smear head-wide (6-7 px) over its last third, filled toward her shoulder, so it
+# blends into the head (only the band's lower front may change); frame 4 three rows of the haft laid in front over the
+# collar just above the fists (no handle showed between the fists and the head: a sign on a pole)
+TOOL_POLISH_BOX.update({'axe_smear_e': (38, 32, 48, 52), 'axe_smear_w': (2, 32, 12, 52),
+                        'axe_haft_e': (30, 35, 37, 40), 'axe_haft_w': (13, 35, 20, 40)})
+TOOL_POLISH.update({('f', 'axe', 'E', 5): ['axe_smear_e'], ('f', 'axe', 'W', 5): ['axe_smear_w'],
+                    ('f', 'axe', 'E', 4): ['axe_haft_e'], ('f', 'axe', 'W', 4): ['axe_haft_w']})
 
 
 def tool_entry(e):
