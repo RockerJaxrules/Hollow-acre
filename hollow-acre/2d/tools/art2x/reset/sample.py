@@ -147,6 +147,7 @@ def frames(b):
         out['idle_' + f] = idle_NW(b, f)
     out.update(frames_b1b2(b))
     out.update(frames_run(b))
+    out.update(frames_b3a(b))
     return out
 
 
@@ -388,6 +389,92 @@ def run_N(b, k):
 
 
 RUN_FN = {'E': run_E, 'W': run_W, 'S': run_S, 'N': run_N}
+
+
+# ---- P1 B3a: the thrust rows (12-15 N W S E, 8 frames) and the slash rows (16-19, 6 frames), today's clip table
+# (spr/lpc/farmer.json). What the game plays on them (src/main.js, game.js): THRUST is the body under the five tools
+# (each tool's own sheet replaces rows 12-15; the axe, the pick and the hoe share one grip shape, farmer_<tool>.json
+# 'tool': frame 0 the ready grip at the hip, 1-3 the wind-up over the shoulder, 4 the down-swing, 5-6 the strike in
+# front, 7 the recovery; timed by main.js TH [.08,.2,.34,.48,.55,.74,.86] over at least .72 s; the axe also plays the
+# weapon swing). SLASH is grab, plant, harvest and the can's refill (main.js grabFrame, plantFx: frame 0 standing, 1 the
+# bend, 2-3 the crouch with the hands at the ground, 4 rising, 5 standing; the seed and the sprinkler leave from
+# farmer.json's hand points). A body draws them once it types their tables (her: grids_f.THRUST_<F>, SLASH_<F>); until
+# then today's art stays there (the loader's fallback).
+# A table holds one spec per frame, every part hand-typed in grids_f (nothing here draws):
+#   legs   the leg part's name (B3A_LEGS_<F>: (x0, rows)), pasted with its last row (the soles' outline) on y61
+#   dy     the body's drop (a knee bend): torso, apron, arms and head move down dy px
+#   torso  [(first row, last row, dx), ...] the torso in bands (a lean side on, the shoulders' counter facing S or N);
+#          the shoulders band's dx carries the arms and the head, the hips band's the apron
+#   arms   [(part name, z), ...] from B3A_ARMS_<F> ((x0, y0, rows) typed for the unbent, unleaned body); z 'back' under
+#          the legs and torso, 'mid' over the torso under the apron, 'over' over the apron, 'top' over the head
+#   head   (dx, dy) more for the head than the shoulders carry; hair: 0 at rest, 'lag' the tips trailing down
+#          (HEM_<F>_LAG), 'up' the tips flung up (HEM_<F>_UP)
+#   apron  the apron parts' names in B3A_APRON_<F> to wear in place of the standing apron (a crouch's), else the standing
+#          one moved with the hips
+#   rest   standing: the facing's idle frame 0 (her locked parts), only the head's hair key changed
+B3A_CLIPS = (('thrust', 8), ('slash', 6))
+
+
+def frames_b3a(b):
+    m = BODIES[b]
+    out = {}
+    for clip, n in B3A_CLIPS:
+        for f in 'SWNE':
+            tab = getattr(m, '%s_%s' % (clip.upper(), f), None)
+            if tab:
+                assert len(tab) == n, (clip, f, len(tab))
+                for k in range(n):
+                    out['%s_%s_%d' % (clip, f, k)] = b3a_frame(b, f, tab[k])
+    return out
+
+
+def b3a_head(m, f, s):
+    """the head key a B3a frame wears and its offset from the key's own place: (lag kind or 0, dx, dy)"""
+    bands = s.get('torso', [(0, 12, 0)])
+    hdx, hdy = s.get('head', (0, 0))
+    return s.get('hair', 0), bands[0][2] + hdx, s.get('dy', 0) + hdy
+
+
+def b3a_frame(b, f, s):
+    m = BODIES[b]
+    if s.get('rest'):
+        # standing: the facing's idle frame 0 (its own locked parts), its head only taking the hair key
+        L = idle_rest(b, f)
+        kind = s.get('hair', 0)
+        hx, hy, hrows = head_rows(m, f, 1 if kind else 0, {'lag': 'LAG', 'up': 'UP', 0: 'LAG'}[kind])
+        assert L[-1][0] == C.part(getattr(m, 'HEAD_' + f)[2])
+        return L[:-1] + [layer(hrows, hx, hy)]
+    dy = s.get('dy', 0)
+    bands = s.get('torso', [(0, 12, 0)])
+    sh, hip = bands[0][2], bands[-1][2]
+    arms = getattr(m, 'B3A_ARMS_' + f)
+    tx, ty, tr = getattr(m, 'TORSO_' + f)
+
+    def arm_layers(z):
+        out = []
+        for name, zz in s.get('arms', []):
+            if zz == z:
+                x0, y0, rows = arms[name]
+                out.append(layer(rows, x0 + sh, y0 + dy))
+        return out
+
+    lx, lrows = getattr(m, 'B3A_LEGS_' + f)[s['legs']]
+    lrows = C.part(lrows)
+    out = arm_layers('back') + [layer(lrows, lx, 62 - len(lrows))]
+    out += [rows_at(tr, a, b_, tx + n, ty + dy) for a, b_, n in bands]
+    out += arm_layers('mid')
+    if 'apron' in s:
+        ap = getattr(m, 'B3A_APRON_' + f)
+        for name in s['apron']:
+            x0, y0, rows = ap[name]
+            out.append(layer(rows, x0 + hip, y0 + dy))
+    else:
+        out += extra(m, f, hip, dy) + extra(m, f + '_PANEL', hip, dy)
+    out += arm_layers('over')
+    kind, hdx, hdy = b3a_head(m, f, s)
+    hx, hy, hrows = head_rows(m, f, 1 if kind else 0, {'lag': 'LAG', 'up': 'UP', 0: 'LAG'}[kind])
+    out.append(layer(hrows, hx + hdx, hy + hdy))
+    return out + arm_layers('top')
 
 
 def idle_rest(b, f):

@@ -4041,3 +4041,37 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   shift the bodice 1 px toward the forward fist. E: on 4-6 move the fist 2 px forward, outside the bust's outline; W the
   same, mirrored. N: on 3 and 7 angle the push boot (the heel's inner 2 columns a row up, the toe on the sole row) and
   raise the boot body a value step.
+- [P1 B3a her thrust and slash, measured first] Sun Haven's tool swing and a throw and a reach (npc_animations; STUDY
+  AND MEASURE ONLY, nothing traced, copied or kept): Lynn's pickaxe (14 frames of 48x59, 120 ms each, side on), Spring
+  Claude's snowball throw (6 frames from behind, 120/240 ms alternating) and Lucia's wave (11 frames from the front,
+  250 ms), beside what we drew in today's format:
+
+  | measure | pickaxe swing (side on) | throw (from behind) | reach (front) | ours, round 1 |
+  |---|---|---|---|---|
+  | phases | wind-up 3 frames (360 ms), strike 1 (120), follow-through 2 (240), recovery 2 (240), then a 6-frame hold | wind-up held (240), release (120), follow-through held (240), settle (120), rest (240): the extremes held twice as long | the hand rises over 4 frames, holds 4, returns | thrust: ready, wind-up 3 (290 ms), down-swing 1 (50), strike 1 (140), follow-through 1 (90), recovery 1 (100), the game's TH; slash: stand, bend, crouch held 2, rise, stand, 120 ms each |
+  | wind-up | the body eases back 1 px a frame, the hands rise 1-3 px, the front foot lifts 3 px | the body crouches 2 px, the ball drops 4 px and out 2 px (down and back before it goes) | none | the shoulders lean back 1 px side on, turn 1 px against the hips facing S and N |
+  | strike | the whole figure 8 px forward and squashed 10 px down for ONE frame under a full-circle smear, then 6 px forward and 2 down held two frames | the body rises 3-5 px (the head 6 > 1), the arm whips across, one foot lifts 2 px | none | the knees bend 1-2 px, the shoulders lean in 2 px, the head forward 3 px |
+  | arm travel | the hands 4 px up and back, then about 10 px down and forward; the tool head sweeps over 180 degrees | the hand 20-25 px across, 0-4 px up | about 8 px up and 6 px out from the waist | side on the fists 20-24 px up (y46 to y25) and 23 px down and forward (to x36 y49); facing S up behind the head, then down to y53 |
+  | hair and clothes | rigid with the head (the head moved whole), the costume rigid; the smear carries the motion | the mane rigid with the head, its spikes moving with the body | rigid; the glow carries the motion | the tips on an arc: trailing down on the rise, flung up on the drop, swinging down on the follow-through |
+
+  What it says: Sun Haven's swing is timed, not detailed. The wind-up is held longest and eases back a pixel a frame,
+  the strike is ONE frame of the whole body squashed and lunged under a smear, the follow-through holds, and the hair
+  and clothes stay rigid with the head. Our hands are tied to the game's grip and hand points, so the strike's weight
+  has to come from the lean, the knee bend and (in B4) the tool's own arc and smear.
+- [P1 B3a her r1, drafting; my own notes] **Over a big style-2 head, raised arms hide their hands behind it and show
+  their elbows**: facing S or N a sleeve rising from the shoulder cap over the hair's side to an elbow past the hair,
+  the forearm turning in and ending AT the hair's outline (it goes on behind the head); a sleeve that does not start at
+  the shoulder cap floats off like a horn. Side on, an arm reaching up and BACK over the shoulder (the elbow at the
+  nape, the fist on the hair behind the ear) reads as a wind-up; the same arm straight up reads as a cream column.
+- [P1 B3a her r1, my own notes] **From behind, hands in front of her show as elbows only**: a skin stub turning in at
+  the waist reads as a hand on the hip (the run's lesson); close the cuff with the outline.
+- [P1 B3a her r1, my own notes] **A long reaching sleeve needs its cap in shadow**: side on, a strike or a reach is a
+  cream diagonal from the collar to the elbow (the lessons' sash); the cap's top two rows in the sleeve's shadow part
+  it from the collar.
+- [P1 B3a her r1, tooling] **A part name defined twice in one table silently replaces the first**: the slash S rising
+  pose, added to the arm table with dict.update under the thrust's 'lift' name, replaced the thrust's own 'lift' in
+  every frame that wore it; caught only by measuring the fists against the grip table. Give every clip its own names
+  and check the table for repeats after each update.
+- [P1 B3a her r1, measured] **Her figure mirrors about x 24.5, the game's grip tables about x 23**: drawn as E mirrored,
+  her W fists land 1-3 px right of today's W grips; a per-body grip table (P1_ROLLOUT §4.2, body_<f|m>.json) or the
+  per-frame tool sheets must take her own points.

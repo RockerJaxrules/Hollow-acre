@@ -38,6 +38,12 @@ TOOLS = ['', '_hoe', '_can', '_pick', '_axe', '_rod']
 WALK_ROW = {'N': 0, 'W': 1, 'S': 2, 'E': 3}
 IDLE_ROW = {'N': 8, 'W': 9, 'S': 10, 'E': 11}
 RUN_ROW = {'N': 4, 'W': 5, 'S': 6, 'E': 7}      # P1 B2: the run, frames 1-8 (col 0 unused, as today)
+# P1 B3a: the thrust rows (the body under the tools, frames 0-7) and the slash rows (grab, plant, harvest: frames 0-5)
+B3A_ROW = {'thrust': {'N': 12, 'W': 13, 'S': 14, 'E': 15}, 'slash': {'N': 16, 'W': 17, 'S': 18, 'E': 19}}
+# the tools whose own sheets take the thrust rows' body for now: the axe, the pick and the hoe share one swing (their grip
+# tables, farmer_<tool>.json, have one shape); the can's pour and the rod's cast are other poses, drawn with the tools in
+# B4, so their rows 12-15 stay empty (the loader's fallback keeps today's there)
+SWING_TOOLS = ('_hoe', '_pick', '_axe')
 # the drawing order (wardrobe378.js WD_Z)
 Z = {'base': 10, 'shoes': 20, 'bottom': 30, 'top': 40, 'outer': 50, 'hair': 65, 'neck': 70, 'hat': 80}
 
@@ -138,6 +144,10 @@ def frame_specs(b):
     for name in SM.frames_run(b):
         clip, f, k = name.split('_')
         out.append((name, [(RUN_ROW[f], int(k))], lock_png(f, name) if b == 'f' else None))
+    # P1 B3a: her thrust and slash rows (sample.frames_b3a), new: no truth yet
+    for name in SM.frames_b3a(b):
+        clip, f, k = name.split('_')
+        out.append((name, [(B3A_ROW[clip][f], int(k))], None))
     # lock polish: a locked frame opened for one fix takes its pixels from the parts (no truth), and the check holds its
     # difference from the lock to the opened regions (locks())
     return [(n, c, None if (b, n) in POLISH else t) for n, c, t in out]
@@ -356,13 +366,14 @@ def head_key_parts(b):
     m = SM.BODIES[b]
     out = {}
     for f in 'SENW':
-        for lag in (0, 1, 'br', 'br1'):
+        for lag in (0, 1, 'br', 'br1', 'up'):
             if lag == 1 and f in 'NW' and not getattr(m, 'LEGS_' + f, None):
                 continue                              # walk N and W not drawn for this body yet: their keys come with them
-            if lag in ('br', 'br1') and not getattr(m, 'HEM_%s_%s' % (f, lag.upper()), None):
-                continue                              # the breath's hair tips (idle frames 2 and 1), where the body has them
-            key = f + {0: '', 1: '_lag', 'br': '_br', 'br1': '_br1'}[lag]
-            x0, y0, rows = SM.head_rows(m, f, 1, lag.upper()) if lag in ('br', 'br1') else SM.head_rows(m, f, lag)
+            if lag in ('br', 'br1', 'up') and not getattr(m, 'HEM_%s_%s' % (f, lag.upper()), None):
+                continue                              # the breath's hair tips (idle frames 2 and 1), the tips flung up
+                                                      # (P1 B3a), where the body has them
+            key = f + {0: '', 1: '_lag', 'br': '_br', 'br1': '_br1', 'up': '_up'}[lag]
+            x0, y0, rows = SM.head_rows(m, f, 1, lag.upper()) if lag in ('br', 'br1', 'up') else SM.head_rows(m, f, lag)
             d = {'head': (rows, x0, y0)}
             hat = getattr(m, 'HAT_' + f, None)
             if hat:
@@ -404,6 +415,12 @@ def head_table(b):
         clip, f, k = name.split('_')
         lag, dx, dy = SM.run_head(f, int(k) - 1)
         t[name] = (f + '_lag' if lag else f, dx, dy)
+    # P1 B3a: the thrust and slash heads, at rest, trailing (lag) or flung up, moved by the frame's drop and lean
+    m = SM.BODIES[b]
+    for name in SM.frames_b3a(b):
+        clip, f, k = name.split('_')
+        kind, dx, dy = SM.b3a_head(m, f, getattr(m, '%s_%s' % (clip.upper(), f))[int(k)])
+        t[name] = (f + ('_' + kind if kind else ''), dx, dy)
     return t
 
 
@@ -531,11 +548,15 @@ def write(outdir, b):
         Image.fromarray(full, 'RGBA').save(os.path.join(outdir, n + '.png'), optimize=True)
         json.dump(dict(kj, frames=fr), open(os.path.join(outdir, n + '.json'), 'w'), separators=(',', ':'), sort_keys=True)
         names.append(n)
-        # the five tool sheets: rows 12-15 (no tool art yet: empty, so the loader falls back to today's there)
+        # the five tool sheets: rows 12-15. P1 B3a: the swing tools (SWING_TOOLS) take the thrust rows' body (the tools
+        # themselves are B4's); the can and the rod keep their rows empty, so the loader falls back to today's there
         for t in TOOLS[1:]:
             tn = '%s%s_%s' % (sheet, t, b)
             ts = full[12 * FH:16 * FH].copy()
             tfr = {k: v for k, v in fr.items() if 12 <= int(k) < 16}
+            if t not in SWING_TOOLS:
+                ts[:] = 0
+                tfr = {}
             Image.fromarray(ts, 'RGBA').save(os.path.join(outdir, tn + '.png'), optimize=True)
             json.dump(dict(kj, rows=[12, 16], frames=tfr), open(os.path.join(outdir, tn + '.json'), 'w'), separators=(',', ':'), sort_keys=True)
             names.append(tn)
