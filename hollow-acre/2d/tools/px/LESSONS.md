@@ -3770,3 +3770,19 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   a dark window between the lapels (the stroke again in grey): close the lapels under the point instead. A glint needs
   the iris's dark step on two of its sides. Rebuilt with a 1-row-deep wavy edge and the cool step only as curl marks
   inside the cream, the collar read as one white mass in grey from every side (checked before the critic).
+- [reset man r5 critic, idles 7.5 (hidden people 8.5 and 8.5, pass 8.0), walk S 6.5 and walk E 7.0 (his walks stay on the
+  c3 locks; hidden walks up to 7.5, so new walk work now passes at 7.0); PARKED at r5, his working version, until the
+  hair, hat and face batches (B6, B7, B9)] The critic's fixes for when he returns:
+  - **Throat: collar points, not panels.** Two teal side panels around an open neck read as a BOW TIE or BOLO. Draw each
+    collar point as a 3 px teal triangle lying out over the fleece lapel, pointing down and out, lit on the left, with an
+    open skin V between them and no closed shape; the teal needs about 7 px against the cream to work as his accent.
+  - **Curl marks are arcs.** Single cool px in cream read as specks of dirt: each curl a 2-3 px arc touching a gap, or keep
+    only two marks.
+  - **Face.** A lower lip plus a turned-down corner reads as a SULK. The glint must separate at 1x. His face is below hers
+    in finish: a lash line and a highlight. Add a brim shadow on the forehead.
+  - **Below the collar he is still a box with tube arms** (the standing gap since r19).
+  - **Walk S:** lag the hat 1 px against the head on the two frames after each low point; the forward hand 3 px clear of
+    the jacket on frames 2 and 6.
+  - **Walk E:** the near hand clears the jacket by only about 3 px at the extremes (6-8 wanted): lengthen the swing on
+    frames 1 and 5. The locked legs slide: the front boot 2 px between frames 1 and 2, the planted far boot 2 px a frame
+    over frames 5-7 (measured on the 3 px a frame ground track); fix both the next time the walks are opened.
