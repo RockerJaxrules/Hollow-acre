@@ -3999,3 +3999,13 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B2 her run r4 critic] **A push frame with both boots together under a straight hem reads as standing**: side on,
   the planted boot goes 3 px behind the hip, its heel a row up, and the free knee 2 px forward under a hem lifted over
   it. A 1 px shade line vanishes at 1x: part a forearm from the collar by a whole row of another colour.
+- [P1 B2 her run r5, drafting the fixes; my own notes] **Pair the pumping arm with the opposite leg, whatever the note
+  says**: a ruling that names a side can slip (from behind the screen's left is her left); check it against the legs
+  and the other facings before drawing. Run S and run N must agree: her left knee driving pairs with her left arm swung
+  back.
+- [P1 B2 her run r5, tooling] **A part whose visible pixels are all outline breaks the layer split**: an arm swung
+  forward under the hair left only a 2 px outline nub showing; with none of its own fill visible, sheet.py gave the
+  outline to the hair, and the head table no longer matched the frame. Hide such a part wholly, or let a fill pixel show.
+- [P1 B2 her run r5, my own notes] **Side on, a push frame and a planted foot pull against each other**: the boot 3 px
+  behind the hip on the push frame puts the toe 2 px behind its ground column of the frame before on the 4 px track;
+  a push that reads needs the stance re-timed (the heel landing under the hip, not ahead), or that slip.

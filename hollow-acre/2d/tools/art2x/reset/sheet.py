@@ -163,9 +163,16 @@ def frame_specs(b):
 # Round 4's polish was KEPT (the critic, blind: run E 6.0 and run W 6.0, the round 3 version 5.5 in both): run E and run
 # W locked again at round 4 (locked/run_E_r4, run_W_r4; a fresh render matched judge/her_run_r4's 1x strip and its
 # round 4 sheets, 0 px); no frame open
+# Round 5 lock polish (the critic, round 4; scored this round, reverted to locked/run_E_r4 and run_W_r4 if it scores
+# lower): run E and run W's push frames 3 and 7 (P3 the planted boot 3 px behind the hip, its heel a row up; P7 the free
+# knee 2 px forward), inside 'run_legs' (its foot now y61, the old P3 outline's row); run W's forward forearm and fist a
+# row lower (ARM_RUN_WN fwd1, fwd2) on 4-6, and as the far arm (a step darker, peeking past the chest) on 1, 2 and 8,
+# inside 'run_forearm'
 POLISH_BOX = {'flick': (6, 28, 13, 39), 'legs': (14, 48, 36, 63), 'sleeve': (14, 36, 30, 54),
-              'run_legs': (12, 44, 38, 61), 'run_shoulder': (20, 36, 30, 42)}
-POLISH = {}
+              'run_legs': (12, 44, 38, 62), 'run_shoulder': (20, 36, 30, 42), 'run_forearm': (12, 36, 26, 48)}
+POLISH = {('f', 'run_E_3'): ('run_legs',), ('f', 'run_E_7'): ('run_legs',),
+          ('f', 'run_W_3'): ('run_legs',), ('f', 'run_W_7'): ('run_legs',)}
+POLISH.update({('f', 'run_W_%d' % k): ('run_forearm',) for k in (1, 2, 4, 5, 6, 8)})
 
 
 def lock_png(f, name):

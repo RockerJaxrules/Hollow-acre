@@ -312,13 +312,13 @@ def run_W(b, k):
 
 # round 4 (critic r3: both fists at the waist in every frame read as hands on hips, a JIG): the run S has its own arm
 # table (screen-left, screen-right), no longer walk S's. The fist opposite the driving knee pumps up to the bust on the
-# push and flight frames (3-4: the screen-right knee drives, so the screen-left fist; 7-8 the other) while the other
-# fist drops behind the apron's edge ('behind', pasted under the apron so the apron hides its inner 2 px); on contact
-# the forward fist comes down to the waist ('fwd') and the back one comes up beside the hip ('back'); on the down
-# frames (2, 6) they pass, each on its way (one rising to 'fwd', the other falling to 'back'), so no frame holds both
-# fists at the waist; on the push frames the swung-back forearm slants in with the hips' sway ('behind_in')
-RUN_ARMS_S = [('back', 'fwd'), ('fwd', 'back'), ('bust', 'behind_in'), ('bust', 'behind'),
-              ('fwd', 'back'), ('back', 'fwd'), ('behind_in', 'bust'), ('behind', 'bust')]
+# push and flight frames (3-4: the screen-right knee drives, so the screen-left fist; 7-8 the other). Round 5 (critic
+# r4: a back fist fully visible beside the hip read as a hand on the hip): the other arm, swung back, shows only its
+# sleeve to the elbow ('elbow', no skin) on 2-4 and 6-8; on contact (1, 5) the forward fist comes down to the
+# bodice/apron seam ('seam', not the waist) while the back one rises beside the hip ('back'); on the down frames (2, 6)
+# the rising fist passes the waist ('fwd')
+RUN_ARMS_S = [('back', 'seam'), ('fwd', 'elbow'), ('bust', 'elbow'), ('bust', 'elbow'),
+              ('seam', 'back'), ('elbow', 'fwd'), ('elbow', 'bust'), ('elbow', 'bust')]
 
 
 def run_S(b, k):
@@ -339,12 +339,9 @@ def run_S(b, k):
     up = RUN_APRON_S[k]
     apron = [layer(m.APRON_S_UP[up] if up else ar_, ax - sx, ay + dy)]
     arms = [layer(m.ARM_RUN_SL[al], xl + sx, 37 + dy), layer(m.ARM_RUN_SR[ar], xr + sx, 37 + dy)]
-    # round 4: a fist swung behind goes under the apron (its inner edge hidden by the apron's side), over the torso
-    behind = [a for a, p in zip(arms, (al, ar)) if p.startswith('behind')]
-    front = [a for a, p in zip(arms, (al, ar)) if not p.startswith('behind')]
     return [rows_at(legs, 0, 5, 13 - sx, 48 + dy), rows_at(legs, 5, len(legs), 13, 48 + dy),
             rows_at(tr, 0, 6, tx + sx, ty + dy), rows_at(tr, 6, 10, tx, ty + dy), rows_at(tr, 10, 12, tx - sx, ty + dy)] + \
-        behind + apron + front + [layer(hrows, hx + sx, hy + dy)]
+        apron + arms + [layer(hrows, hx + sx, hy + dy)]
 
 
 # round 3: frame 8 lifted so the raised right boot shows under the hem; round 4: each lift only the 3 px over the knee
@@ -352,26 +349,41 @@ def run_S(b, k):
 RUN_APRON_S = [None, 'R', 'R', None, None, 'L', 'L', 'R']
 
 
-RUN_ARM_N = {'fwd1': 'toward', 'fwd2': 'toward', 'mid': 'mid', 'back1': 'away', 'back2': 'away'}
+# round 5 (critic r4, BLOCKING: from behind the run read as walking away briskly, the torso and arms walk N's): run N
+# has its own arm table (screen-left, screen-right), run S's turned round: from behind her left is on the screen's left.
+# On the push and flight frames the arm on the driving knee's side (3-4 the left, 7-8 the right) pumps back toward the
+# camera ('pump': the elbow 2 px out at the waist, a 2x2 fist past the hip) and its shoulder sits 1 px lower
+# (RUN_SHOULDER_N), the other arm swung forward out of sight ('short'); on contact the arms come off the extremes, and
+# on the down frames they pass. (The critic's note named the screen-right arm on 3-4; that pairs each arm with its own
+# leg, a pace, and disagrees with run S, so the sides follow the legs: her left knee drives on 3, her left arm swings
+# back)
+RUN_ARMS_N = [('away', 'toward'), ('toward', 'away'), ('pump', 'short'), ('pump', 'short'),
+              ('toward', 'away'), ('away', 'toward'), ('short', 'pump'), ('short', 'pump')]
+RUN_SHOULDER_N = [(0, 0), (0, 0), (1, 0), (1, 0), (0, 0), (0, 0), (0, 1), (0, 1)]
 
 
 def run_N(b, k):
-    """run N frame k (0-7), from behind: her own run legs (LEGS_RUN_N) and arms (ARM_RUN_NL, ARM_RUN_NR) on walk S's
-    arm table as walk N wears it (the arm swung back comes toward the camera), the sway mirrored (SWAY_N), the run's
-    bob, the hair's tips trailing the rise"""
+    """run N frame k (0-7), from behind: her own run legs (LEGS_RUN_N) and arms (ARM_RUN_NL, ARM_RUN_NR) on the run's
+    own arm table (RUN_ARMS_N; the arm swung back comes toward the camera), the sway mirrored (SWAY_N), the run's bob,
+    the hair's tips trailing the rise"""
     m = BODIES[b]
     dy = RUN_BOB[k]
     sx = SWAY_N[k]
-    al, ar = G.ARMS_S[k]
+    al, ar = RUN_ARMS_N[k]
+    dl, dr = RUN_SHOULDER_N[k]
     xl, xr = m.ARM_X['S']
     tx, ty, tr = m.TORSO_N
     lag, _, _ = run_head('N', k)
     hx, hy, hrows = head_rows(m, 'N', lag)
     legs = C.part(m.LEGS_RUN_N[k][1])
+    # round 5: the apron's waistband row sits on the torso's waist band (unswayed), its tie on the hips (swayed): with
+    # the arm on the hip's side swung forward out of sight, nothing covers a band row swayed past the waist
+    ax, ay, arows = m.APRON_N
+    apron = [rows_at(arows, 0, 1, ax, ay + dy), rows_at(arows, 1, len(C.part(arows)), ax - sx, ay + dy)]
     return [rows_at(legs, 0, 5, 17 - sx, 48 + dy), rows_at(legs, 5, len(legs), 17, 48 + dy),
             rows_at(tr, 0, 6, tx + sx, ty + dy), rows_at(tr, 6, 10, tx, ty + dy), rows_at(tr, 10, 12, tx - sx, ty + dy)] + \
-        extra(m, 'N', -sx, dy) + \
-        [layer(m.ARM_RUN_NL[RUN_ARM_N[al]], xl + sx, 37 + dy), layer(m.ARM_RUN_NR[RUN_ARM_N[ar]], xr + sx, 37 + dy),
+        apron + \
+        [layer(m.ARM_RUN_NL[al], xl + sx, 37 + dy + dl), layer(m.ARM_RUN_NR[ar], xr + sx, 37 + dy + dr),
          layer(hrows, hx + sx, hy + dy)]
 
 
