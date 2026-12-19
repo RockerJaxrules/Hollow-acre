@@ -15,7 +15,12 @@
    - the anchors: a reset frame's are the body's own (body_f.json), every other frame's today's; the HUD face is cut from the
      reset frame at the body's anchor; the sprite's fear face is not painted on a reset frame;
    - a friend: a female friend in her look gets the reset frames; a male one gets today's;
-   - no page errors. Tools per frame (B4) are not drawn yet: that check is skipped and says so.
+   - no page errors. Tools per frame (B4) are not drawn yet: that check is skipped and says so;
+   - THE DEFAULT LOOK (P1_ROLLOUT §5.6): in a new game's maker the male body opens in today's default; picking Female puts on her sample
+     costume (no undo step), and the maker's figure draws her reset frames (idle S and walk S, 0 px from her lock); back on Male, untouched,
+     it is today's default again; Drive keeps her look in the look and the save and the world draws it; a look you changed is never
+     swapped, nor is the wardrobe's of a game in play, nor a save on Continue; an index that comes in after the maker opened still puts
+     her costume on; without ?sh=1 picking Female changes nothing and the figure is today's.
    Usage: node test_sh1.js <url of the build> [outdir]       PASS/FAIL/SKIP per check; exit code 1 on any FAIL. */
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');const zlib=require('zlib');
 const url=(process.argv[2]||'http://localhost:8766/test2d_rel367.html').replace(/\?.*$/,''),OUT=process.argv[3]||null;if(OUT)fs.mkdirSync(OUT,{recursive:true});
@@ -50,6 +55,25 @@ const HELP=`window.__sh=window.__sh||{
   today(w,tool){return SH.base.wdSheets(w,[tool||''])[tool||''].c;},
   her(){return shSampleLook('f');}};1`;
 const cmp=(a,b)=>{let d=0;for(let i=0;i<a.length;i+=4){const ta=a[i+3]===0,tb=b[i+3]===0;if(ta&&tb)continue;if(ta!==tb||a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2]||a[i+3]!==b[i+3])d++;}return d;};
+// ---- the default look (P1_ROLLOUT §5.6): a page at the title, ready for New game (delay: spr/sh/index.json held back that many ms)
+async function maker(b,q,delay){const ctx=await b.newContext({viewport:{width:1280,height:720},deviceScaleFactor:1});await ctx.route(/fonts\.googleapis|nostr|relay|degmods|peerjs|trystero|version\.json/,r=>r.abort());
+  if(delay)await ctx.route(/spr\/sh\/index\.json/,async r=>{await W(delay);try{await r.continue();}catch(e){}});
+  await ctx.addInitScript(()=>{window.WebSocket=function(){return {readyState:0,send(){},close(){},addEventListener(){},removeEventListener(){}};};});
+  const pg=await ctx.newPage();const errs=[],reqs=[];pg.on('pageerror',e=>errs.push(String(e.message).slice(0,200)));pg.on('request',r=>{const u=r.url();if(/spr\/sh\/|sh1/.test(u))reqs.push(u.replace(/^.*?:\d+\//,''));});
+  const title=async()=>{await pg.waitForFunction(()=>window.__game&&__game.S&&__game.S.mode==='title'&&!document.getElementById('loadScr'),null,{timeout:150000});await pg.evaluate(c=>__game.ev(c),MK);};
+  await pg.goto(url+q,{timeout:120000});await title();
+  return {ctx,pg,errs,reqs,ev:c=>pg.evaluate(c=>__game.ev(c),c),title,begin:async()=>{await pg.click('#begin');await W(900);}};}
+// in the page: today's default look (the boot's own path: the old keys' defaults migrated, then split), hers, the maker's state, and the
+// maker's figure (wardui378's WDU.pvc: the row it shows, composed for the look) in a clip and facing once every sheet it asks for is in
+const MK=`window.__mk=window.__mk||{
+  def(){const o=wdMigrate(Object.assign({},LOOK_DEF));wdSplit(o);return wdEnc(o);},
+  her(){return wdEnc(shSampleLook('f'));},
+  st(){return {on:WDU.on,edit:WDU.edit,b:S.look.body,enc:wdEnc(S.look.w),hist:WDU.hist.length,undo:!!($('wdUndo')&&$('wdUndo').disabled)};},
+  async fig(clip,dir){WDU.anim=WDU_ANIM.findIndex(a=>a[2]===clip&&!a[1]);WDU.dir=WDU_DIRS.indexOf(dir);WDU.pvKey='';const P=()=>SH.on?shPlan(S.look.w):null;
+    for(let k=0;k<200;k++){await new Promise(r=>setTimeout(r,100));if(WDU.pvKey&&!SH.pend&&(!P()||shReady(P())))break;}
+    WDU.pvKey='';for(let k=0;k<100&&!WDU.pvKey;k++)await new Promise(r=>setTimeout(r,50));   // (composed once more, with everything in)
+    return {row:WDU.pvRow,px:Array.from(WDU.pvc.getContext('2d').getImageData(0,0,48*9,64).data)};}};1`;
+const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const i=(y*432+col*48+x)*4;o.push(px[i],px[i+1],px[i+2],px[i+3]);}return o;};
 (async()=>{const b=await chromium.launch();
   // ---- flag off
   {const A=await page(b,'');const r=await A.ev(`({on:SH.on,wrapped:!!SH.base.wdLayers,idx:SH.idx,spr:Object.keys(SH.spr).length})`);
@@ -117,4 +141,51 @@ const cmp=(a,b)=>{let d=0;for(let i=0;i<a.length;i+=4){const ta=a[i+3]===0,tb=b[
   skip('tools per frame, with their tips','no reset tool art yet (P1 B4); today\'s stamped tools draw over every frame');
   ok('flag on: only spr/sh files requested, each under spr/sh/',A.reqs.every(u=>/^spr\/sh\//.test(u))&&A.reqs.length>0,A.reqs.slice(0,6));
   ok('flag on: no page errors',A.errs.length===0,A.errs);
-  await A.ctx.close();await b.close();console.log(fails?fails+' FAILED':'ALL PASS');process.exit(fails?1:0);})().catch(e=>{console.error(e);process.exit(1);});
+  await A.ctx.close();
+  // ---- THE DEFAULT LOOK (P1_ROLLOUT §5.6): her sample costume on the female body in a new game's maker; the male body's stays today's
+  {const M=await maker(b,'?sh=1');await M.ev(HELP);await M.ev(`(async()=>{for(let k=0;k<100&&!SH.idx;k++)await new Promise(r=>setTimeout(r,100));return 1;})()`);await M.begin();
+    let r=await M.ev(`({st:__mk.st(),def:__mk.def()})`);
+    ok('default look: a new game\'s maker opens on the male body in today\'s default look',r.st.on&&!r.st.edit&&r.st.b==='m'&&r.st.enc===r.def,r.st);
+    await M.pg.click('#wdRoot [data-bd="f"]');await W(300);r=await M.ev(`({st:__mk.st(),her:__mk.her()})`);
+    ok('default look: picking Female puts on her sample costume, with no undo step',r.st.b==='f'&&r.st.enc===r.her&&r.st.hist===1&&r.st.undo,r.st);
+    // the figure: idle S (only its frame 0 is drawn yet: a frame at a time) and walk S (every frame: the row at once), against her lock
+    {const idle=await M.ev(`__mk.fig('idle','S')`),walk=await M.ev(`__mk.fig('walk','S')`);
+      const dI=idle.row===10?cmp(cut(idle.px,0),CELLS.find(c=>c[0]==='idle_S')[3].d):-1;let dW=walk.row===2?0:-1,nW=0;
+      if(dW===0)for(const [,row,col,t] of CELLS)if(row===2){dW+=cmp(cut(walk.px,col),t.d);nW++;}
+      ok(`default look: the maker's figure draws her reset frames (idle S frame 0 and the ${nW} walk S frames, 0 px from her lock)`,dI===0&&dW===0&&nW===9,{idle:dI,walk:dW,frames:nW,rows:[idle.row,walk.row]});}
+    await M.pg.click('#wdRoot [data-bd="m"]');await W(300);r=await M.ev(`({st:__mk.st(),def:__mk.def()})`);
+    ok('default look: back on Male, untouched, it is today\'s default again',r.st.b==='m'&&r.st.enc===r.def&&r.st.hist===1,r.st);
+    // a look you changed: picking the body leaves it alone
+    r=await M.ev(`(()=>{wduSet('hair','long');const a=__mk.st();document.querySelector('#wdRoot [data-bd="f"]').click();const b=__mk.st();wduUndo();document.querySelector('#wdRoot [data-bd="m"]').click();return {a,b,def:__mk.def(),c:__mk.st()};})()`);
+    ok('default look: a look you changed is never swapped when the body is picked',r.a.enc!==r.def&&r.b.b==='f'&&r.b.enc===r.a.enc&&r.c.enc===r.def,{changed:r.a.enc,afterFemale:r.b.enc,undoneOnMale:r.c.enc===r.def});
+    // Drive in her look: the look, the stored look and the save keep it, and the world draws her reset frames
+    await M.pg.click('#wdRoot [data-bd="f"]');await W(300);await M.pg.click('#cGo');await W(900);await M.ev('try{__game.skip()}catch(e){};1');await W(1500);
+    r=await M.ev(`(async()=>{await __sh.ready(true);const st=JSON.parse(localStorage.getItem('hollowLook'+ACCT_SUFFIX)||'{}');saveGame();const sv=readSave().S.look;
+      return {enc:wdEnc(S.look.w),b:S.look.body,her:__mk.her(),stored:st.w?wdEnc(wdClean(st.w)):null,storedB:st.body,saved:sv.w?wdEnc(wdClean(sv.w)):null,savedB:sv.body,pl:SH.pl&&SH.pl.bd,frame:__sh.frame(IMG[SPR.farmer.src],10,0)};})()`);
+    {const d=cmp(r.frame,CELLS.find(c=>c[0]==='idle_S')[3].d);delete r.frame;
+      ok('default look: Drive keeps her look on the female body (the look, the stored look, the save) and the world draws her reset frames',
+        r.b==='f'&&r.enc===r.her&&r.stored===r.her&&r.storedB==='f'&&r.saved===r.her&&r.savedB==='f'&&r.pl==='f'&&d===0,Object.assign({idleS:d},r,{her:undefined}));}
+    // the wardrobe of a game in play never swaps it
+    r=await M.ev(`(()=>{wduOpen(true);const a=__mk.st();document.querySelector('#wdRoot [data-bd="m"]').click();const b=__mk.st();wduCancel();return {a,b,her:__mk.her(),after:[S.look.body,wdEnc(S.look.w)]};})()`);
+    ok('default look: the wardrobe of a game in play never swaps it (her look picked onto Male stays hers)',r.a.edit&&r.b.b==='m'&&r.b.enc===r.her&&r.after[0]==='f'&&r.after[1]===r.her,{edit:r.a.edit,b:r.b.b,same:r.b.enc===r.her,after:r.after[0]});
+    // a save: today's default on the female body is kept as it is on Continue
+    await M.ev(`(()=>{S.look.w=wdMigrate(Object.assign({},LOOK_DEF));S.look.body='f';wdSave();saveGame();return 1;})()`);
+    await M.pg.reload();await M.title();await M.ev(`(async()=>{for(let k=0;k<100&&!SH.idx;k++)await new Promise(r=>setTimeout(r,100));return 1;})()`);await M.pg.click('#cont');await W(2600);
+    r=await M.ev(`({b:S.look.body,enc:wdEnc(S.look.w),def:__mk.def(),maker:WDU.on,mode:S.mode,saved:wdEnc(wdClean(readSave().S.look.w))})`);
+    ok('default look: a save is never changed (today\'s default on the female body is still today\'s on Continue)',r.b==='f'&&r.enc===r.def&&r.saved===r.def&&!r.maker,{b:r.b,same:r.enc===r.def,saved:r.saved===r.def,maker:r.maker,mode:r.mode});
+    ok('default look: no page errors',M.errs.length===0,M.errs);await M.ctx.close();}
+  // the index in after the maker opened (Female already picked): her costume still goes on
+  {const M=await maker(b,'?sh=1',7000);await M.begin();await M.pg.click('#wdRoot [data-bd="f"]');await W(200);
+    const r=await M.ev(`({idx:SH.idx,st:__mk.st(),def:__mk.def()})`);
+    const r2=await M.ev(`(async()=>{for(let k=0;k<200&&!SH.idx;k++)await new Promise(r=>setTimeout(r,100));await new Promise(r=>setTimeout(r,300));return {idx:SH.idx,st:__mk.st(),her:__mk.her()};})()`);
+    ok('default look: an index that comes in after the maker opened still puts her costume on',!r.idx&&r.st.b==='f'&&r.st.enc===r.def&&r2.idx&&r2.st.enc===r2.her&&r2.st.hist===1,
+      {before:{idx:r.idx,today:r.st.enc===r.def},after:{idx:r2.idx,hers:r2.st.enc===r2.her,hist:r2.st.hist}});
+    ok('default look (index late): no page errors',M.errs.length===0,M.errs);await M.ctx.close();}
+  // without ?sh=1: picking Female changes nothing, the figure is today's, nothing asked of spr/sh
+  {const M=await maker(b,'');await M.begin();const a=await M.ev(`__mk.st()`);await M.pg.click('#wdRoot [data-bd="f"]');await W(300);
+    const r=await M.ev(`({st:__mk.st(),def:__mk.def()})`),fig=await M.ev(`__mk.fig('idle','S')`),today=await M.ev(`Array.from(wdFrame(S.look.w,'',10,0).data)`);
+    const d=fig.row===10?cmp(cut(fig.px,0),today):-1;
+    ok('default look, flag off: picking Female in a new game\'s maker changes nothing, the figure is today\'s, nothing asked of spr/sh',
+      a.enc===r.def&&r.st.b==='f'&&r.st.enc===r.def&&d===0&&M.reqs.length===0&&M.errs.length===0,{before:a.enc===r.def,after:r.st.enc===r.def,figure:d,reqs:M.reqs,errs:M.errs});
+    await M.ctx.close();}
+  await b.close();console.log(fails?fails+' FAILED':'ALL PASS');process.exit(fails?1:0);})().catch(e=>{console.error(e);process.exit(1);});
