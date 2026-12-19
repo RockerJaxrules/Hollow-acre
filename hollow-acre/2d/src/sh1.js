@@ -5,8 +5,9 @@
    - a look uses the reset sheets only when every layer it wears has one for its body, in every tool group; otherwise today's sheets,
      whole (?sh=1&shforce=1 leaves the missing layers out instead, for judging). The tables go by the composed look's own body
      (wdBodyOf), a friend's too; a look with no body takes the male body's;
-   - frame by frame: a frame is composed from the reset sheets where every layer the look wears draws it, and from today's elsewhere,
-     so a piece that has its idles and walks drawn shows them, and today's art for the clips still to come;
+   - row by row (the complete-row rule): a row of the sheet, one clip in one facing, is composed from the reset sheets only when every
+     layer the look wears draws every frame the game plays in it (shNeed: the clip table's, but the run's unplayed col 0); any other
+     row is today's, whole, so no loop mixes the two styles, and today's art fills the clips still to come;
    - the same composer builds them (wdComposeRows): only the layer names change, each reset layer recolours by its own keys (shMaps:
      at the item's first-pick colours it draws exactly as drawn, the outline never recolours, any other colour goes through v2's
      ramps, wdRamp2 and hairV2), the face anchors are the body's own (body_<f|m>.json), the hats cut no hair by their top row (the
@@ -36,10 +37,18 @@ function shNameOf(l,tool,bd){const e=l.e;if(!e||!e.layer)return null;const b=e.l
   if(tool){const n=b+tool+'_'+bd;if(SH.spr[n])return n;if(!(e.v==='head'&&(tool==='_hoe'||tool==='_rod')))return null;}
   const n=b+'_'+bd;return SH.spr[n]?n:null;}
 const SH_TOOLS=['','_hoe','_can','_pick','_axe','_rod'];
-// a look's plan: its body, for each tool group the frames every worn layer draws (row -> 9-bit mask), and the files; null when a layer
-// has no reset sheet (shforce: that layer is left out). Only a group with a frame to compose has its files fetched: a sheet that draws
-// nothing (her tool sheets, until the tools are drawn) empties its group's frames, so no sheet of that group is ever read, and none is
-// fetched or decoded (the index lists each sheet's frames)
+// ---- the complete-row rule. A row of the sheet is one clip in one facing, a loop the game plays through. It takes the reset art only when
+// every frame the game plays in it is drawn by every worn layer; else the whole row is today's, so no loop mixes the two styles (an idle
+// that went new rest, today's breath, new blink). A row's frames are the clip table's (farmer.json: its frame count from col 0), but the
+// run's col 0, which nothing plays: the run loops 1-8 in the world and in the maker's figure, and today's sheet keeps an unused frame there
+const SH_NEED=new Map();
+function shNeed(r){let m=SH_NEED.get(r);if(m!==undefined)return m;m=0;const C=SPR.farmer&&SPR.farmer.clips;
+  if(C)for(const [clip,F] of Object.entries(C))for(const v of Object.values(F))if(Array.isArray(v)&&v[0]===r)m|=((1<<v[1])-1)&~(clip==='run'?1:0);
+  if(!m)m=511;if(C)SH_NEED.set(r,m);return m;}
+// a look's plan: its body, for each tool group the frames every worn layer draws (row -> 9-bit mask) in the rows complete by shNeed (any
+// other row 0), and the files; null when a layer has no reset sheet (shforce: that layer is left out). Only a group with a frame to compose
+// has its files fetched: a sheet that draws nothing (her tool sheets, until the tools are drawn) empties its group's frames, so no sheet of
+// that group is ever read, and none is fetched or decoded (the index lists each sheet's frames)
 function shPlan(w){if(!SH.on||!SH.idx||!w)return null;const bd=wdBodyOf(w)||'m',sig=SH.ver+'|'+wdEnc(w)+'|'+bd+'|'+(SH.force?1:0);
   if(SH.plans.has(sig))return SH.plans.get(sig);let P={bd,per:{},srcs:[]};const srcs=new Set();
   // a second hair colour or a pattern isn't drawn by the reset keys yet: such a look stays today's, whole (shforce draws it plain)
@@ -50,7 +59,9 @@ function shPlan(w){if(!SH.on||!SH.idx||!w)return null;const bd=wdBodyOf(w)||'m',
       if(!s){if(SH.force)continue;P=null;break;}own.push(s.src);n++;
       const rows=[];for(let r=0;r<29;r++)if(!t||(r>=12&&r<16))rows.push(r);
       for(const r of rows){const m=s.frames[r]|0;cover[r]=first?m:(cover[r]&m);}first=false;}
-    if(!P)break;if(!n){for(const r in cover)cover[r]=0;}P.per[t]=cover;
+    if(!P)break;if(!n){for(const r in cover)cover[r]=0;}
+    for(const r in cover){const need=shNeed(+r);if(((cover[r]|0)&need)!==need)cover[r]=0;}   // (the complete-row rule)
+    P.per[t]=cover;
     if(Object.values(cover).some(m=>m))for(const s of own)srcs.add(s);}
   if(P){P.srcs=[...srcs];let any=0;for(const t in P.per)for(const r in P.per[t])any|=P.per[t][r];if(!any)P=null;}
   if(SH.plans.size>40)SH.plans.clear();SH.plans.set(sig,P);return P;}

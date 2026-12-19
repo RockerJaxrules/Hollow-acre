@@ -2,10 +2,17 @@
    - without ?sh=1: nothing is asked of spr/sh, no wrapper is installed, and the player's sheets are today's;
    - with ?sh=1: the index and her body's data load;
    - THE LOCK CHECK: her sample look (base, bob, blouse, trousers, apron, riding boots at the sample's own colours) on the female
-     body, composed by the game's own composer (wdComposeRows, in the page), gives her locked frames with 0 px different: idle
-     S W N E (tools/art2x/reset/locked/her_r21_idle_*), walk col 0 in all four facings (= idle), walk S 1-8 (locked/walk_S_r21)
-     and walk E 1-8 (locked/walk_E_r19), on the walking sheet and on all five tool sheets;
-   - frame by frame: every other frame of that look is today's, pixel for pixel;
+     body, composed by the game's own composer (wdComposeRows, in the page), gives every installed cell its locked frame with 0 px
+     different, on the walking sheet and on all five tool sheets. The cells and their locks come from reset/sheet.py's own lock
+     table (`sheet.py installed`): her idle at rest and the blink (N: frame 3 = frame 0) in all four facings, with frames 1-2 her
+     frame 0 held (the breath hasn't passed), walk col 0 (= idle), walk N W S E 1-8, run N W S E 1-8, slash E and W 0-5;
+   - THE CELL COUNTS: the plan draws exactly those cells (idle 4, walk 9 and run 8 a facing, slash E and W 6, nothing else), and the
+     index lists them on each of her six walking sheets and nothing on her 30 tool sheets;
+   - THE COMPLETE-ROW RULE (src/sh1.js shNeed): a row (a clip in one facing) is the reset art only when every frame the game plays in
+     it is installed; no row of any of the six sheets mixes the two styles (each played frame of a reset row differs from today's,
+     each of any other row is today's, pixel for pixel; the run's unplayed col 0 is today's); with one frame taken from one layer's
+     index (the hair's walk S 5) the walk S row is today's, whole, while idle S stays new; with the breath taken out of the index the
+     idle S row is today's, whole (never new rest, today's breath, new blink), while walk S, which shares its col 0, stays new;
    - the whole-look fallback: a look with one layer that has no reset sheet (long hair) is today's, whole; the male body (no reset
      sheets) wearing her costume is today's, whole;
    - shforce: that look with the missing layer left out (her frames without the hair);
@@ -17,9 +24,10 @@
    - a friend: a female friend in her look gets the reset frames; a male one gets today's;
    - no page errors. Tools per frame (B4) are not drawn yet: that check is skipped and says so;
    - THE DEFAULT LOOK (P1_ROLLOUT §5.6): in a new game's maker the male body opens in today's default; picking Female puts on her sample
-     costume (no undo step), and the maker's figure draws her reset frames (idle S and walk S, 0 px from her lock); back on Male, untouched,
-     it is today's default again; Drive keeps her look in the look and the save and the world draws it; a look you changed is never
-     swapped, nor is the wardrobe's of a game in play, nor a save on Continue; an index that comes in after the maker opened still puts
+     costume (no undo step), and the maker's figure draws her reset frames (idle S's four frames and walk S's nine, 0 px from their
+     locks); back on Male, untouched, it is today's default again; Drive keeps her look in the look and the save and the world draws it;
+     a look you changed is never swapped, nor is the wardrobe's of a game in play, nor a save on Continue; an index that comes in after
+     the maker opened still puts
      her costume on; without ?sh=1 picking Female changes nothing and the figure is today's;
    - MEMORY: only the sheets with a frame to compose are fetched and decoded (her 6 walking sheets, none of her 30 empty tool sheets);
      each is let go once no compose has read it for 3 s, while her look still draws and its HUD face is read back from the installed
@@ -40,10 +48,15 @@ function png(file){const b=fs.readFileSync(file);let p=8,w=0,h=0,ct=0,bd=0;const
       if(f===1)v+=a;else if(f===2)v+=u;else if(f===3)v+=(a+u)>>1;else if(f===4){const q=a+u-c,pa=Math.abs(q-a),pb=Math.abs(q-u),pc=Math.abs(q-c);v+=pa<=pb&&pa<=pc?a:pb<=pc?u:c;}line[i]=v&255;}
     for(let x=0;x<w;x++){const o=(y*w+x)*4;out[o]=line[x*ch];out[o+1]=line[x*ch+1];out[o+2]=line[x*ch+2];out[o+3]=ch===4?line[x*ch+3]:255;}prev=line;}
   return {w,h,d:[...out]};}
-const LOCK=path.join(__dirname,'reset','locked');
-// her locked frames and the cells they go to (reset/sheet.py frame_specs: walk col 0 is idle col 0)
-const CELLS=[];for(const [f,ir,wr] of [['S',10,2],['W',9,1],['N',8,0],['E',11,3]]){const t=png(path.join(LOCK,`her_r21_idle_${f}.png`));CELLS.push(['idle_'+f,ir,0,t],['idle_'+f+' (walk col 0)',wr,0,t]);}
-for(let k=1;k<=8;k++){CELLS.push(['walk_S_'+k,2,k,png(path.join(LOCK,'walk_S_r21',`f_walk_S_${k}.png`))]);CELLS.push(['walk_E_'+k,3,k,png(path.join(LOCK,'walk_E_r19',`f_walk_E_${k}.png`))]);}
+// her installed cells and their locks, from reset/sheet.py's own lock table (`sheet.py installed`: [row, col, frame, its lock, held]):
+// every locked frame at its cells (walk col 0 is idle col 0), her idle frame 0 held over the breath's cells 1-2
+const INST=JSON.parse(require('child_process').execFileSync('python3',['-I',path.join(__dirname,'reset','sheet.py'),'installed','--body','f'],{encoding:'utf8',maxBuffer:1<<26}));
+const PNGS={},CELLS=INST.map(([row,col,name,lock,held])=>[name+(held?' (held)':'')+' r'+row+'c'+col,row,col,PNGS[lock]||(PNGS[lock]=png(path.join(__dirname,'reset',lock))),name]);
+const truth=(row,col)=>{const c=CELLS.find(c=>c[1]===row&&c[2]===col);return c&&c[3].d;};
+// today's clip table (spr/lpc/farmer.json): row -> [clip, facing]; and the cells her install should hold, a clip and facing at a time
+const CLIPS=JSON.parse(fs.readFileSync(path.join(__dirname,'..','..','spr','lpc','farmer.json'),'utf8')).clips,ROWOF={};
+for(const [c,F] of Object.entries(CLIPS))for(const [f,[r]] of Object.entries(F))ROWOF[r]=c+' '+f;
+const WANT={};for(const r in ROWOF)WANT[ROWOF[r]]=0;for(const f of 'NWSE'){WANT['idle '+f]=4;WANT['walk '+f]=9;WANT['run '+f]=8;}WANT['slash E']=WANT['slash W']=6;
 async function page(b,q){const ctx=await b.newContext({viewport:{width:1280,height:720},deviceScaleFactor:1});await ctx.route(/fonts\.googleapis|nostr|relay|degmods|peerjs|trystero|version\.json/,r=>r.abort());
   await ctx.addInitScript(()=>{window.WebSocket=function(){return {readyState:0,send(){},close(){},addEventListener(){},removeEventListener(){}};};});
   const pg=await ctx.newPage();const errs=[],reqs=[];pg.on('pageerror',e=>errs.push(String(e.message).slice(0,200)));pg.on('request',r=>{const u=r.url();if(/spr\/sh\/|sh1/.test(u))reqs.push(u.replace(/^.*?:\d+\//,''));});
@@ -89,17 +102,58 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
   ok('flag on: the index and body_f load',r.on&&r.idx&&r.n>0&&r.body.includes('f')&&!!r.look,{n:r.n,body:r.body,look:r.look&&r.look.it});
   await A.ev(`__sh.set(__sh.her(),'f');1`);const rd=await A.ev('__sh.ready(true)');
   r=await A.ev(`({pl:!!SH.pl,bd:SH.pl&&SH.pl.bd,layers:wdLayers(S.look.w,'').map(l=>l.name)})`);ok('her look on the female body takes the reset path',rd&&r.pl&&r.bd==='f',r);
-  // THE LOCK CHECK: every locked frame on the walking sheet and the five tool sheets
-  const tools=['','_hoe','_can','_pick','_axe','_rod'],per=[];let worst=0;
-  for(const t of tools)for(const [nm,row,col,tr] of CELLS){const fr=await A.ev(`__sh.frame(IMG[SPR['farmer${t}'].src],${row},${col})`);const d=cmp(fr,tr.d);worst=Math.max(worst,d);if(!t||d)per.push(`${t||'walk'} ${nm} r${row}c${col}: ${d}`);}
-  console.log('  lock check, per frame:\n    '+per.join('\n    '));
-  ok(`LOCK: her layers through the game's composer give her ${CELLS.length} locked frame cells with 0 px different, on all six sheets`,worst===0,{worst});
+  // THE LOCK CHECK: every installed cell on the walking sheet and the five tool sheets (a held cell against its frame 0's lock)
+  const tools=['','_hoe','_can','_pick','_axe','_rod'],per={},bad=[];let worst=0;
+  for(const t of tools)for(const [nm,row,col,tr,fn] of CELLS){const fr=await A.ev(`__sh.frame(IMG[SPR['farmer${t}'].src],${row},${col})`);const d=cmp(fr,tr.d);worst=Math.max(worst,d);
+    const k=(t||'walk')+' '+ROWOF[row];per[k]=(per[k]||0)+1;if(d)bad.push(`${t||'walk'} ${nm}: ${d}`);}
+  console.log('  lock check, cells per sheet and clip:\n    '+Object.entries(per).map(([k,n])=>k+' '+n).join(', '));
+  ok(`LOCK: her layers through the game's composer give each of her ${CELLS.length} installed cells its locked frame (${new Set(INST.map(c=>c[2])).size} locks, ${INST.filter(c=>c[4]).length} cells held) with 0 px different, on all six sheets`,worst===0&&CELLS.length>0,{worst,bad:bad.slice(0,8)});
   if(OUT){await A.ev(`(()=>{const c=IMG[SPR.farmer.src];window.__png=c.toDataURL();})()`);const u=await A.ev('window.__png');fs.writeFileSync(path.join(OUT,'her_sheet.png'),Buffer.from(u.split(',')[1],'base64'));}
-  // frame by frame: every other frame is today's
-  r=await A.ev(`(()=>{const w=S.look.w,res={};for(const t of ['','_axe']){const T=__sh.today(w,t),I=IMG[SPR['farmer'+t].src];let same=0,diff=0,newd=0,cov=0;
-      for(let row=0;row<29;row++)for(let col=0;col<9;col++){const a=__sh.frame(I,row,col),b=__sh.frame(T,row,col);let d=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i]){d++;break;}
-        if(shCov(SH.pl,t,row,col)){cov++;if(d)newd++;}else if(d)diff++;else same++;}res[t||'walk']={same,diff,cov,newd};}return res;})()`);
-  ok('frame by frame: every frame without reset art is today\'s; every reset frame differs from today\'s',r.walk.diff===0&&r._axe.diff===0&&r.walk.cov===CELLS.length&&r.walk.newd===CELLS.length&&r._axe.newd===CELLS.length,r);
+  // THE CELL COUNTS: the plan's cells per clip and facing, against her install (sheet.py) and the counts this install should have; the
+  // index lists them on every walking sheet and nothing on any tool sheet
+  r=await A.ev(`(()=>{const P=SH.pl,n=m=>{let k=0;for(;m;m>>=1)k+=m&1;return k;},rows={},tools={};for(let r=0;r<29;r++)rows[r]=P.per[''][r]|0;
+      for(const t of ['_hoe','_can','_pick','_axe','_rod'])for(let r=12;r<16;r++)tools[t]=(tools[t]|0)+n(P.per[t][r]|0);
+      const walk=Object.keys(SH.spr).filter(k=>/_f$/.test(k)&&!/_(hoe|can|pick|axe|rod)_f$/.test(k)),tsh=Object.keys(SH.spr).filter(k=>/_(hoe|can|pick|axe|rod)_f$/.test(k));
+      return {rows,tools,walk:walk.map(k=>[k,JSON.stringify(SH.spr[k].frames)]),tsh:tsh.length,tdraw:tsh.filter(k=>Object.values(SH.spr[k].frames).some(m=>m)).length};})()`);
+  {const got={},inst={},mask={};for(const k in WANT)got[k]=inst[k]=0;
+    for(const [row,m] of Object.entries(r.rows)){let c=0;for(let x=m;x;x>>=1)c+=x&1;got[ROWOF[row]]+=c;if(m)mask[row]=m;}
+    for(const [row] of INST)inst[ROWOF[row]]++;const im={};for(const [row,col] of INST)im[row]=(im[row]|0)|1<<col;
+    const same=JSON.stringify(Object.keys(WANT).map(k=>[k,got[k],inst[k],WANT[k]]).filter(([,a,b,c])=>a!==c||b!==c));
+    console.log('  cells per clip and facing: '+Object.entries(got).filter(([,n])=>n).map(([k,n])=>k+' '+n).join(', ')+'; every other clip 0');
+    ok(`CELL COUNTS: her plan draws ${Object.values(got).reduce((a,b)=>a+b,0)} cells, the install's ${INST.length} (idle 4, walk 9, run 8 a facing; slash E and W 6; thrust, slash S and N, hurt, spellcast and sit 0), none on a tool's own rows`,
+      same==='[]'&&INST.length===96&&Object.values(r.tools).every(v=>v===0),{mismatch:same,tools:r.tools});
+    const wm=JSON.stringify(Object.fromEntries(Object.entries(im).map(([k,v])=>[k,v]).sort((a,b)=>a[0]-b[0])));
+    ok('CELL COUNTS: the index lists exactly her installed cells on each of her 6 walking sheets, and nothing on her 30 tool sheets',
+      r.walk.length===6&&r.walk.every(([,f])=>JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(f)).filter(([,v])=>v).sort((a,b)=>a[0]-b[0])))===wm)&&r.tsh===30&&r.tdraw===0,
+      {walk:r.walk.map(([k,f])=>k+' '+f).slice(0,2),toolSheets:r.tsh,toolSheetsDrawing:r.tdraw});}
+  // THE COMPLETE-ROW RULE: shNeed is the clip table's frames a row, the run's col 0 left out
+  r=await A.ev(`Array.from({length:29},(_,r)=>shNeed(r))`);
+  {const want=Array.from({length:29},(_,row)=>{const [c]=ROWOF[row].split(' ');const n=CLIPS[c][ROWOF[row].split(' ')[1]][1];return ((1<<n)-1)&~(c==='run'?1:0);});
+    ok('complete-row rule: a row\'s frames are the clip table\'s (walk 9, run 1-8, idle 4, thrust 8, slash 6, hurt 6, spellcast 7, sit 4)',JSON.stringify(r)===JSON.stringify(want),{got:r,want});}
+  // no row of any of the six sheets mixes the two styles: a row's played frames are all reset frames (each differing from today's) or all
+  // today's (each pixel for pixel); the frames no clip plays (the run's col 0, a row's cols past its clip) are today's
+  const ROWS=`((w,tools)=>{const res={};for(const t of tools){const T=__sh.today(w,t),I=IMG[SPR['farmer'+t].src],o=res[t||'walk']={newRows:[],todayRows:[],mixed:[],unplayed:0};
+      const fr=(c,row,col)=>c.getContext('2d').getImageData(col*48,row*64,48,64).data;
+      for(let row=0;row<29;row++){const need=shNeed(row);let cov=0,diff=0,n=0;
+        for(let col=0;col<9;col++){const a=fr(I,row,col),b=fr(T,row,col);let d=false;for(let i=0;i<a.length;i++)if(a[i]!==b[i]){d=true;break;}
+          if(!(need>>col&1)){if(d)o.unplayed++;continue;}n++;if(SH.pl&&shCov(SH.pl,t,row,col))cov++;if(d)diff++;}
+        if(cov===n&&diff===n)o.newRows.push(row);else if(cov===0&&diff===0)o.todayRows.push(row);else o.mixed.push([row,cov,diff,n]);}}return res;})`;
+  r=await A.ev(`${ROWS}(S.look.w,['','_hoe','_can','_pick','_axe','_rod'])`);
+  {const NEW=[0,1,2,3,4,5,6,7,8,9,10,11,17,19];const good=Object.values(r).every(o=>JSON.stringify(o.newRows)===JSON.stringify(NEW)&&o.mixed.length===0&&o.unplayed===0&&o.todayRows.length===29-NEW.length);
+    ok('NO MIXED ROW: on all six sheets every row is her reset art in every played frame (walk, run, idle N W S E; slash E, W) or today\'s in every frame (the thrust, slash S and N, hurt, spellcast, sit); the run\'s unplayed col 0 is today\'s',
+      good,Object.fromEntries(Object.entries(r).map(([k,o])=>[k,{newRows:o.newRows.map(x=>ROWOF[x]).join(','),today:o.todayRows.length,mixed:o.mixed,unplayed:o.unplayed}])));}
+  // an incomplete row is today's, whole: (a) one frame taken from one layer's index (the hair's walk S frame 5); (b) the idle's breath taken
+  // out of the base's index (idle S as rest and blink only): never new rest, today's breath, new blink. Then the index put back
+  const CUT=(sheet,row,keep)=>`(async()=>{const s=SH.spr['${sheet}'],was=s.frames[${row}];s.frames[${row}]=was&${keep};SH.plans.clear();WD.sheets.clear();applyLook();await __sh.ready(true);
+      const o=${ROWS}(S.look.w,['']).walk,res={newRows:o.newRows,mixed:o.mixed,cov:[0,1,2,3,4,5,6,7,8].filter(c=>shCov(SH.pl,'',${row},c)),anc:JSON.stringify(wdAnchor('',${row},0))===JSON.stringify(SH.base.wdAnchor('',${row},0))};
+      s.frames[${row}]=was;SH.plans.clear();WD.sheets.clear();applyLook();await __sh.ready(true);return res;})()`;
+  {const a=await A.ev(CUT('pl_hair_bob_f',2,511&~(1<<5))),b2=await A.ev(CUT('pl_base_f',10,1|8));
+    const back=await A.ev(`${ROWS}(S.look.w,['']).walk`);
+    ok('complete-row rule: the hair\'s index without walk S frame 5 makes walk S today\'s, whole (all 9 frames, its anchors too), and only it: idle S stays new',
+      !a.newRows.includes(2)&&a.newRows.includes(10)&&a.newRows.length===13&&a.mixed.length===0&&a.cov.length===0&&a.anc,a);
+    ok('complete-row rule: the base\'s index with idle S as rest and blink only makes idle S today\'s, whole (never new rest, today\'s breath, new blink); walk S, which shares its col 0, stays new',
+      !b2.newRows.includes(10)&&b2.newRows.includes(2)&&b2.newRows.length===13&&b2.mixed.length===0&&b2.cov.length===0&&b2.anc,b2);
+    ok('complete-row rule: with the index put back her rows are new again',back.newRows.length===14&&back.mixed.length===0,{newRows:back.newRows});}
   // the whole-look fallback
   r=await A.ev(`(async()=>{const out={};const whole=(w,bd)=>{const T=__sh.today(w,''),I=IMG[SPR.farmer.src];const a=T.getContext('2d').getImageData(0,0,432,1856).data,b=I.getContext('2d').getImageData(0,0,432,1856).data;let d=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i])d++;return d;};
     let w=__sh.her();w.it.hair='long';__sh.set(w,'f');await __sh.ready();out.longhair={plan:!!shPlan(w),pl:!!SH.pl,diff:whole(w,'f')};
@@ -122,13 +176,15 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
   {const F=await page(b,'?sh=1&shforce=1');await F.ev(HELP);await F.ev(`(async()=>{for(let k=0;k<100&&!SH.idx;k++)await new Promise(r=>setTimeout(r,100));const w=shSampleLook('f');w.it.hair='long';__sh.set(w,'f');})()`);
     const ok2=await F.ev('__sh.ready(true)');const fr=await F.ev(`__sh.frame(IMG[SPR.farmer.src],10,0)`);
     const hair=await F.ev(`(async()=>{await hdNeed([SH.spr.pl_hair_bob_f.src]);const im=HD.img[SH.spr.pl_hair_bob_f.src];const c=document.createElement('canvas');c.width=48;c.height=64;c.getContext('2d').drawImage(im,0,10*64,48,64,0,0,48,64);return Array.from(c.getContext('2d').getImageData(0,0,48,64).data);})()`);
-    const tr=CELLS[0][3].d.slice();for(let i=0;i<hair.length;i+=4)if(hair[i+3])tr[i]=tr[i+1]=tr[i+2]=tr[i+3]=0;
+    const tr=truth(10,0).slice();for(let i=0;i<hair.length;i+=4)if(hair[i+3])tr[i]=tr[i+1]=tr[i+2]=tr[i+3]=0;
     ok('shforce: a look with a layer missing draws the reset frames without it (her idle S without the hair, 0 px)',ok2&&cmp(fr,tr)===0,{ready:ok2,diff:cmp(fr,tr)});
     ok('shforce: no page errors',F.errs.length===0,F.errs);await F.ctx.close();}
   // the anchors, the HUD face, the sprite's fear face
   await A.ev(`(()=>{const w=__sh.her();__sh.set(w,'f');})()`);await A.ev('__sh.ready(true)');await W(1200);
-  r=await A.ev(`(()=>{const B=SH.body.f.anc;return {s:wdAnchor('',10,0),want:B[10][0],e:wdAnchor('',3,4),wantE:B[3][4],run:wdAnchor('',6,2),today:SH.base.wdAnchor('',6,2),sit:wdAnchor('',27,1),todaySit:SH.base.wdAnchor('',27,1)};})()`);
-  ok('anchors: a reset frame\'s are body_f\'s, every other frame\'s today\'s',JSON.stringify(r.s)===JSON.stringify(r.want)&&JSON.stringify(r.e)===JSON.stringify(r.wantE)&&JSON.stringify(r.run)===JSON.stringify(r.today)&&JSON.stringify(r.sit)===JSON.stringify(r.todaySit),r);
+  r=await A.ev(`(()=>{const B=SH.body.f.anc,J=JSON.stringify,mine=[[10,0],[10,1],[3,4],[6,2],[5,8],[9,3],[17,2],[19,5]],today=[[18,2],[16,1],[27,1],[20,0],[14,3]];
+      return {mine:mine.map(([r,c])=>[r,c,J(wdAnchor('',r,c))===J(B[r][c])]),held:J(B[10][1])===J(B[10][0])&&J(B[10][2])===J(B[10][0]),today:today.map(([r,c])=>[r,c,J(wdAnchor('',r,c))===J(SH.base.wdAnchor('',r,c))&&!(B[r]&&B[r][c])])};})()`);
+  ok('anchors: a reset frame\'s are body_f\'s (idle, the held breath as frame 0\'s, walk, run, slash E and W), every other frame\'s today\'s (slash S and N, sit, hurt, the thrust)',
+    r.mine.every(x=>x[2])&&r.held&&r.today.every(x=>x[2]),r);
   r=await A.ev(`(()=>{const A=wdAnchor('',10,0);FEAR.faceKey=null;FEAR.faces.clear();fearFaceDraw(0,{blink:false,glance:0,tear:false,sweat:false,shake:0},'t');const g=FEAR.cv.getContext('2d'),d=g.getImageData(0,0,19,16).data;
     const c=document.createElement('canvas');c.width=19;c.height=16;c.getContext('2d').drawImage(IMG[SPR.farmer.src],A[0]-9,10*64+A[1]-6,19,16,0,0,19,16);const e=c.getContext('2d').getImageData(0,0,19,16).data;let same=0,n=0;
     for(let i=0;i<d.length;i+=4){if(!e[i+3])continue;n++;if(d[i]===e[i]&&d[i+1]===e[i+1]&&d[i+2]===e[i+2])same++;}return {A,same,n};})()`);
@@ -139,7 +195,7 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
   r=await A.ev(`(async()=>{const out={};const L=b=>Object.assign({},lookMini(),{w:wdEnc(shSampleLook('f')),body:b});
     for(const b of ['f','m']){const k=lookKey(L(b));delete CO.sprites[k];let n=null;for(let i=0;i<80;i++){n=await peerSprite(L(b));if(n&&n!=='pending'&&IMG['mem:'+n]&&SH.pend===null)break;await new Promise(r=>setTimeout(r,100));delete CO.sprites[k];}
       const c=IMG['mem:'+n];out[b]={n,frame:c?Array.from(c.getContext('2d').getImageData(48,2*64,48,64).data):null};}return out;})()`);
-  {const T=CELLS.find(c=>c[0]==='walk_S_1')[3].d;ok('a female friend in her look gets her reset frames (walk S 1, 0 px)',r.f.frame&&cmp(r.f.frame,T)===0,{n:r.f.n,diff:r.f.frame&&cmp(r.f.frame,T)});
+  {const T=truth(2,1);ok('a female friend in her look gets her reset frames (walk S 1, 0 px)',r.f.frame&&cmp(r.f.frame,T)===0,{n:r.f.n,diff:r.f.frame&&cmp(r.f.frame,T)});
     ok('a male friend in her look gets today\'s frames',r.m.frame&&cmp(r.m.frame,T)>100,{n:r.m.n,diff:r.m.frame&&cmp(r.m.frame,T)});}
   skip('tools per frame, with their tips','no reset tool art yet (P1 B4); today\'s stamped tools draw over every frame');
   ok('flag on: only spr/sh files requested, each under spr/sh/',A.reqs.every(u=>/^spr\/sh\//.test(u))&&A.reqs.length>0,A.reqs.slice(0,6));
@@ -151,11 +207,12 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
     ok('default look: a new game\'s maker opens on the male body in today\'s default look',r.st.on&&!r.st.edit&&r.st.b==='m'&&r.st.enc===r.def,r.st);
     await M.pg.click('#wdRoot [data-bd="f"]');await W(300);r=await M.ev(`({st:__mk.st(),her:__mk.her()})`);
     ok('default look: picking Female puts on her sample costume, with no undo step',r.st.b==='f'&&r.st.enc===r.her&&r.st.hist===1&&r.st.undo,r.st);
-    // the figure: idle S (only its frame 0 is drawn yet: a frame at a time) and walk S (every frame: the row at once), against her lock
+    // the figure: idle S (its 4 frames, a frame at a time) and walk S (its 9 frames: the row at once), against her locks
     {const idle=await M.ev(`__mk.fig('idle','S')`),walk=await M.ev(`__mk.fig('walk','S')`);
-      const dI=idle.row===10?cmp(cut(idle.px,0),CELLS.find(c=>c[0]==='idle_S')[3].d):-1;let dW=walk.row===2?0:-1,nW=0;
+      let dI=idle.row===10?0:-1,nI=0,dW=walk.row===2?0:-1,nW=0;
+      if(dI===0)for(const [,row,col,t] of CELLS)if(row===10){dI+=cmp(cut(idle.px,col),t.d);nI++;}
       if(dW===0)for(const [,row,col,t] of CELLS)if(row===2){dW+=cmp(cut(walk.px,col),t.d);nW++;}
-      ok(`default look: the maker's figure draws her reset frames (idle S frame 0 and the ${nW} walk S frames, 0 px from her lock)`,dI===0&&dW===0&&nW===9,{idle:dI,walk:dW,frames:nW,rows:[idle.row,walk.row]});}
+      ok(`default look: the maker's figure draws her reset frames (the ${nI} idle S frames and the ${nW} walk S frames, 0 px from their locks)`,dI===0&&dW===0&&nI===4&&nW===9,{idle:dI,walk:dW,frames:[nI,nW],rows:[idle.row,walk.row]});}
     await M.pg.click('#wdRoot [data-bd="m"]');await W(300);r=await M.ev(`({st:__mk.st(),def:__mk.def()})`);
     ok('default look: back on Male, untouched, it is today\'s default again',r.st.b==='m'&&r.st.enc===r.def&&r.st.hist===1,r.st);
     // a look you changed: picking the body leaves it alone
@@ -165,7 +222,7 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
     await M.pg.click('#wdRoot [data-bd="f"]');await W(300);await M.pg.click('#cGo');await W(900);await M.ev('try{__game.skip()}catch(e){};1');await W(1500);
     r=await M.ev(`(async()=>{await __sh.ready(true);const st=JSON.parse(localStorage.getItem('hollowLook'+ACCT_SUFFIX)||'{}');saveGame();const sv=readSave().S.look;
       return {enc:wdEnc(S.look.w),b:S.look.body,her:__mk.her(),stored:st.w?wdEnc(wdClean(st.w)):null,storedB:st.body,saved:sv.w?wdEnc(wdClean(sv.w)):null,savedB:sv.body,pl:SH.pl&&SH.pl.bd,frame:__sh.frame(IMG[SPR.farmer.src],10,0)};})()`);
-    {const d=cmp(r.frame,CELLS.find(c=>c[0]==='idle_S')[3].d);delete r.frame;
+    {const d=cmp(r.frame,truth(10,0));delete r.frame;
       ok('default look: Drive keeps her look on the female body (the look, the stored look, the save) and the world draws her reset frames',
         r.b==='f'&&r.enc===r.her&&r.stored===r.her&&r.storedB==='f'&&r.saved===r.her&&r.savedB==='f'&&r.pl==='f'&&d===0,Object.assign({idleS:d},r,{her:undefined}));}
     // the wardrobe of a game in play never swaps it
@@ -199,7 +256,7 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
       const A=wdAnchor('',10,0),d=FEAR.cv.getContext('2d').getImageData(0,0,19,16).data,c=document.createElement('canvas');c.width=19;c.height=16;c.getContext('2d').drawImage(IMG[SPR.farmer.src],A[0]-9,10*64+A[1]-6,19,16,0,0,19,16);
       const e=c.getContext('2d').getImageData(0,0,19,16).data;let same=0,n=0;for(let i=0;i<d.length;i+=4){if(!e[i+3])continue;n++;if(d[i]===e[i]&&d[i+1]===e[i+1]&&d[i+2]===e[i+2])same++;}
       return {ms,held,freed,pend:!!SH.pend,decoded:HD.got-got,pl:!!SH.pl,face:[same,n],frame:__sh.frame(IMG[SPR.farmer.src],10,0)};})()`);
-    {const d=cmp(r.frame,CELLS.find(c=>c[0]==='idle_S')[3].d);delete r.frame;
+    {const d=cmp(r.frame,truth(10,0));delete r.frame;
       ok('memory: each sheet is let go once no compose has read it for 3 s; her look still draws, and its HUD face comes from the installed sheet with nothing fetched or decoded',
         r.held===0&&r.freed>=6&&r.pl&&d===0&&!r.pend&&r.decoded===0&&r.face[1]>150&&r.face[0]/r.face[1]>0.9,Object.assign({idleS:d},r));}
     // a look change after that: the sheets decoded again from the files the 2x loader keeps (no download), and the new look drawn from them
