@@ -1,0 +1,60 @@
+Judge brief, PLAYER SHEET v2, P1f: THE BEARDS, round 1 (stubble, moustache, goatee, full beard). The character maker's
+LOOK_OPTS.beard, each the layer pl_beard_<id>, both bodies, every clip and frame, S W N E. Judge against STANDARD.md 6, 7, 8
+and 10b and LESSONS (the P1f rows). Staged, not in the game yet: they go into spr/hd behind ?hd=1 once approved.
+
+START HERE: beards_1x_short.png (none and the four, idle S W N E, male | female, with the default short style, at the game's
+1x shown at 2x): do they read as four different things? Then beards_1x_bald.png, hair_beard_<id>.png (each beard on the
+short style and bald, both bodies, S W N E: idle, walk, the axe's wind-up and hit, sit; the five dyes; its checks),
+night.png and night_bright.png (moonlight only, and the same brightened), tools_<id>.png (every held pose of every tool,
+S W N E, both bodies), silhouettes.png.
+
+HOW THEY ARE BUILT
+- Drawn in the hair slot's key set, so the beard slot's colour (the hair's by default) and all five dyes reach them.
+  wardrobe378 draws a beard UNDER the hair: with a style on, its sideburns go under the temples (no gap, no step).
+- Each is drawn once per body, facing and pitch on the head and pasted on every frame (no follow-through: 0 px drift).
+  A beard is a face feature: facing S, where the face's marks move on the head (the reach's tipped head, the strike's
+  turn, the hurt's tilt), it moves with them, so the moustache never slides over the nose or the mouth.
+- The mouth: every mouth the face draws is left clear in every clip (the plain one, her lower lip, the hurt's grimace
+  and O), with a px of skin beside its corners. So the moustache is a bar under the nose with a skin row over the mouth,
+  its ends drooping past the corners; the full beard has the mouth open in it; the goatee starts under a bare lower lip.
+- Stubble (STANDARD 10b) is a soft shade, not specks: the hair's deep step laid see-through over the skin (the game's
+  composer blends a see-through pixel over the base; the dyes reach it), in two densities: faint over the cheeks below
+  the cheek line, denser in a 2 px band along the jaw from under the ear to the chin's corners, and on the upper lip.
+  Side on it keeps off the cheek's shadow at the back of the jaw (merged with it, it read as a muzzle).
+- From behind no beard shows: the head hides it (the full beard's corners past the jaw showed only as 1-3 px specks
+  beside the neck and the raised shoulders). hd_index lets a beard's frames facing N be empty, and only those.
+
+DECISIONS FOR THE TOOLS (the checks below are what fixed each shape)
+- Front on the club raised beside the face at the strike passes the face's outline a px off it: the full beard's
+  cheeks and sideburns, and the stubble, keep inside the outline there (the sideburns 2 px in to the jaw's corner;
+  hers, a narrower jaw, a px in on to row 70).
+- The axe's and pick's lift front on lays the tool's head across the chin from row 68: the goatee sits on the chin from
+  there (wholly behind the head at the lift, broad beside the fists at the wind-up, its point clear of the haft's top at
+  the recover). The stubble's chin is bare under the lip (a strip of it under the pick's head lay along it).
+- A tool's piece and a hand can cut a beard to a 1-3 px piece: paste drops it (the hand hides it), never a speck.
+
+CHECKS (check.txt)
+- drift 0 px (against the face's own offset), fit, in-frame, drift-can-fail, beard-mouth 0 px in every frame with its
+  can-fail, beard-cells (no empty frame facing S, W, E), tool-meets-beard in all 172 tool frames per body: a tool's
+  front part over a beard crosses it, lies over it with the beard leaving its broad edge, or hides it; never lies along
+  a strip of it (across the tool's line the beard runs no further than the tool's width and 3 px more) or rests on its
+  edge; elsewhere 2+ px between them, the hands holding the tool no gap; no beard piece of 3 px or less.
+RESULTS (check.txt): 79 PASS, 2 FAIL. Moustache, goatee and full beard pass everything on both bodies (drift 0 px,
+fit 0 px, mouth 0 px, every tool frame). Stubble passes everything but the tool check in three transitional frames (below).
+Silhouettes: the four's 1x silhouettes overlap at most 0.57 (stubble and moustache, her S). hd_index on the 56 staged
+sheets: 0 errors (14 warnings: the stubble's see-through pixels, by design). The 28 installed sheets of two styles
+regenerated pixel for pixel, so the hairstyles are unchanged by the beard code.
+
+HONEST LIMITS (a ruling, please)
+- Stubble at the axe's and pick's lift front on (pick S1 both bodies, axe S1 hers; 110 ms transitional frames): the
+  tool's head lies across the lower jaw from head row 67, and the stubble's jaw band ends at the chin's corners 1 px off
+  it or just under its edge (a near miss of 3-5 px, a 2-4 px kiss). The fix that passes ends the stubble at row 64 front
+  on, and it reads as a band across the cheeks (a mask): stubble_alt.png shows both. Sent with the band to the chin's
+  corners; tell me which to keep.
+- No beard shows from behind (the head hides it); a full beard does not peek past the jaw facing N.
+- The stubble's chin is bare under the lower lip front on (a strip of shade there lay along the pick's head at its
+  lift); the shade and the band frame it.
+- The full beard's sideburns sit 2 px in from the face's outline (the club at the strike): with a style on, the
+  temples cover their tops; bald, they read as two thin strokes in front of the ears.
+- Not yet seen in the game: they are staged, not installed. wardrobe378's composer lays a see-through pixel over the
+  base (the stubble), read in the code; test_pl2 and a look in the build follow at the install.

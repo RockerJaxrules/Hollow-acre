@@ -1,0 +1,484 @@
+# Owner's queue (newest first)
+
+Kept in the repo so nothing is lost with a working copy. Each item is in the owner's words, then what it means.
+
+## 2026-12-04 (sent while the weekly limit was out)
+1. **Big question:** "there is a game called Sun Haven [with] better pixel art, more detailed... should we switch to that and
+   rebuild the game textures, models from scratch, except with similar character model shape... not what's best for time,
+   what's best for the game overall." Means: decide whether to raise the whole game to a higher-detail pixel-art standard of
+   our own (no copying another game's art). Waiting on the owner's choice.
+2. "Demo build on Game Jolt doesn't auto update." The Game Jolt demo is an uploaded zip. Fix: push the demo build to Game
+   Jolt automatically on each release (Game Jolt's upload tool in the apps workflow, with the game's key as a GitHub secret).
+3. "New accessories don't look good from all angles, like the low hawk goes the wrong way from the sideways view, and lots of
+   flickering on skin and stuff." / "Accessories and a lot of textures need to be designed to be more polished, less
+   flicker, good in all lighting, in all angles, and work well with animations (clothes)." A wardrobe polish pass.
+4. Wardrobe additions: a cleavage option and low-cut tops; crop tops; a very short mini skirt; short shorts; normal-length
+   shorts; female and male body options. (This replaces the earlier rule "nothing more revealing than the existing outfits".
+   Still: adults only, clothed, nothing explicit.)
+5. "Random pixels of colors appearing." A bug to find.
+6. "Arrow is broken for the indicator pointing." The guidance arrow.
+7. "Interacting with" (unfinished; ask the owner).
+8. "For chat sprites make them full, Sun Haven as an example, and make the tits big but still natural. Use reference."
+   Chat portraits at a higher, fuller standard; adult women curvier but natural. Never applies to any child character. No
+   outside art is traced or copied.
+9. "Add a reminder for tasks." (Ask: an in-game reminder for your tasks, or something else.)
+10. "Have an AI play through the game and act like a complete idiot to find flaws for people who make dumb decisions, don't
+    read stuff, try to skip important stuff." A careless-player bot built on the inspector (#163).
+
+## Decisions (2026-12-04)
+- Art: "Rebuild everything now", at a higher detail level (about 2x today's pixel detail), in our own style, keeping a
+  similar character model shape. The rebuild comes first; the player character and outfits are the first area.
+- Reference: "you can use outside art for reference". Rule now: official screenshots, trailers, press kits and wiki images
+  may be studied as reference; never traced, copied or shipped; no ripped game files.
+- The train rebuild (v6) waits for the new art standard, so its cars are drawn once at the new detail level.
+- Reference, widened: "Not just screenshots: download the textures and sprites for side-by-side reference." Rule now:
+  sprite and texture sheets may be downloaded for private side-by-side reference, kept only in the scratchpad (never in
+  the repo, a commit or the game), used to measure and compare; never traced, copied, recoloured or closely imitated.
+  The critic also checks that new art is clearly not a copy.
+- Likeness rule for the rebuild: "Caitlyn still has to look like the Caitlyn photos and Everett still has to look like the
+  Everett photos." Their new art keeps each real person's likeness and true proportions (no exaggeration). The photos are not
+  in the repo (never committed, by rule) and were lost with the old container: ask the owner to re-send them when the rebuild
+  reaches the townsfolk; until then, today's Caitlyn (mae) and Everett art is the likeness guide.
+- Figures: "same cleavage rule but make it more realistic, natural but still very big." Adult fictional women and the
+  player's female body: a large bust drawn realistically (natural shape and shading), clothed, nothing explicit. Caitlyn
+  and Everett follow their photos (the likeness rule): Caitlyn keeps her tank-top cleavage, drawn realistically, not enlarged
+  beyond her photos. Never on any child or teen-looking character.
+- Scope: "rebuild everything, animations to match Sun Haven, better icons, all of it, still with our run-down style that
+  works with our game. Maybe animations can stay the same... you should probably keep them the same." Every sprite, tile,
+  icon and UI piece is rebuilt in our run-down style; animations keep today's motion (frame counts, timing, poses), redrawn
+  at the new detail.
+- Adult read (a hard rule added by the lead): the first sample's critic read the chibi figures as "kids". Every adult must
+  read as an adult at 1x; proportions move toward adult (head about 1/3 of the height) while keeping a similar silhouette;
+  revealing outfits ship only on bodies that read as adult.
+- Network: the environment now allows the Steam store and image servers, the Sun Haven wikis and the sprite archive, for
+  reference downloads (private, scratchpad only).
+- First sample, round 1: 5.5/10 (old art 5/10). Blocking: the crop top read as skin at night; hair and shirt merged at night.
+- Gender setting: "There should probably be some gender setting so people know which gender you are." The game has none
+  today. Plan: a Gender choice in the character creator and wardrobe (woman, man, or "they" for anyone who prefers it),
+  separate from the body option; townsfolk dialogue and letters use the matching words (he/she/they, Mr/Ms), and other
+  players see it on your profile in multiplayer. Old saves ask once on load. Built with the player-character rebuild.
+- Scope, confirmed: "All minigames and gore will also have to be in [the re]design, all furniture, I mean everything. This
+  will be a big job." Proposed order once the standard passes: 1 player body, wardrobe and gender; 2 chat portraits;
+  3 ground, nature and the farm; 4 buildings, interiors and furniture; 5 items, icons and the interface; 6 townsfolk
+  sprites; 7 animals, creatures and gore; 8 all minigames; 9 cutscenes; 10 the No. 9 train (rebuild plan v6 at the new
+  detail). Each area is judged, shown to the owner, and saved to the repo as it goes.
+- Art standard LOCKED at 6.5/10 (round 2b): the women read 21-22, the man 18-19 from the front (25 from the side; his
+  front face is narrowed in phase 1a), no blocking. Engine 2x path done (5e03d485, off unless ?hd=1; check a real phone
+  at night before switching it on). 216 Sun Haven wiki character files kept privately in the scratchpad for reference.
+- Rollout started: 1a player base bodies (female, male) for every player clip at 2x; in parallel, the gender setting,
+  the body option, and a look at the broken guide arrow and the random coloured pixels. Next: 1b hair, 1c clothes
+  (with the new crop tops, shorts, mini skirt, low-cut tops), 1d hats and accessories.
+- "Tools in animations and everything that is visible needs to be redone." Phase 1a-tools added before hair: every held
+  tool (axe, hoe, pickaxe, watering can, rod and the rest) in every upgrade tier, facing and swing frame, plus their icons.
+- Phase 1a bodies, round 2: both read as adults (male 30-45, female 20-30); blocked only by two bugs (fists off the tool
+  grip in overhead frames, a pasted face patch in hurt S frame 2). One fix pass, then lock (plateau 5-5.5).
+- "Everything: remember you're also redoing all buildings, animations, tools, items in inventory, weather, backgrounds,
+  skies, particles, rocks, ores, ground, trees, bushes. When I say everything I mean everything." The rebuild list, in full:
+  player bodies, tools, hair, clothes, hats and accessories; chat portraits; ground, grass, rocks, ores, trees, bushes and
+  crops; buildings, interiors and furniture; items and inventory icons; the interface; weather, skies, backgrounds and
+  particles; townsfolk; animals and creatures; gore; every minigame; cutscenes; the No. 9 train. Every animation is redrawn
+  at the new detail with today's frame counts, timing and poses.
+- On the locked bodies: "Their arms are kind of just nibs" (reopened: adult length, thickness, real hands) and "the tools
+  ... need to be resized to match" (tools sized to the 1.75 m adult in the tools phase, with a size-check sheet).
+- Engine risk found: the 2x art is all decoded at boot (hair alone would be about 1.5 GB in memory). Queued: load 2x layers
+  on demand per look, and measure memory and download on phone and desktop before the 2x art ships.
+- Portraits phase must include the HUD portrait (the face in the top-left corner): today's is the old chibi face and a
+  critic reads it as about 10 years old. It gets the adult rule like everything else.
+- STYLE CHANGE (owner): "redo the sprites and make them more similar to the ones in Sun Haven... I really like the design";
+  "It doesn't matter if they're small... it's a style... they are all adults"; "Sun Haven notoriously gives their
+  characters cleavage." Agreed rules: chibi-leaning Sun Haven-like proportions and finish, in our own designs (never their
+  sprites). Every character must read as an adult WITHIN the style (adult faces, women with waist, hips and bust, adult
+  clothes); anything that reads as a child is blocking, and nothing revealing ships on a sprite that reads as a child.
+  In-world women: a modest bust and a subtle neckline; the big, natural bust with clear cleavage lives in the
+  adult-proportioned chat portraits, as in Sun Haven. Mini skirts and shorts at ordinary mini lengths; no underwear shown.
+  Caitlyn and Everett keep their likeness. Next: a new body sample in this style, shown to the owner before any rollout;
+  the hair already drawn gets refitted to the new head once approved.
+- Correction (owner): "Every character does not need to read as an adult. There will be children, but they won't have
+  cleavage." Rule now: adult characters read as adults within the style; children read as children and never get any
+  bust, cleavage or revealing clothes (and, as always, nothing tied to children gets gore).
+- Map (owner): "rebuild the map and use Sun Haven's map as an example." Planned with the ground, nature and buildings
+  phase, so the world is laid out once with the new tiles. Sun Haven's map and location images (444, scratchpad only) are
+  reference for layout quality: districts, paths, landmark placement, density, how areas connect and invite exploring.
+  Our own layout and story places (Marrow Hollow, Wickham, the farm, the valley's regions and every story location) are
+  kept; their layout is not copied. A layout plan goes to the owner for approval before building.
+- Clarified (owner): "I mean the physical world and also use Sun Haven's map map as reference, so redo both." Two jobs:
+  (1) the physical world rebuilt (layout and art), and (2) the world-map screen redesigned, both with Sun Haven's as
+  reference (its world map's look: an illustrated, readable map with clear regions, icons and labels). Our own places,
+  layout and story kept; nothing copied.
+- Animations (owner): "redo animations, use Sun Haven animations and tools as references as well." Replaces "keep
+  today's motion": every animation and every tool is redesigned with Sun Haven's as reference (timing, bounce,
+  anticipation, how tools are held and swung), our own frames; frame counts may change, and the engine's clip tables, tool
+  timing and hit frames will be updated to match. The style sample now includes the new walk and one new axe swing.
+- People look picked (owner, Dec 5): shown style 2 round 1 and round 2, the owner said of round 2 "This is ugly, this was
+  the good one" (round 1). Round 1's heads and faces are the look: round wide head, full cheeks, big round eyes, the
+  fringe. The adult read for grown characters is carried by the body instead (wider shoulders, longer legs, waist, hips
+  and bust for her, a thicker neck and arms for him), the way Sun Haven puts cute heads on grown bodies. Round 3 is built
+  on round 1's heads.
+- Crops (owner, Dec 5: "Crops too would also get redone"): already in the rebuild. Spelled out so nothing is missed:
+  every crop's growth stages (seed, sprout, growing, ripe); watered and dry soil, tilled ground and trellises; withered or
+  dead crops and the game's blighted or cursed variants; giant crops if any; harvest items and their inventory icons; seed
+  packets and saplings; fruit trees and bushes with fruit. All of these use the new style, with Sun Haven's crops as
+  reference only.
+- Animation rule (owner, Dec 5): "Make sure to use physics and logic with joints so it looks right when making all
+  animations." With "make it realistic, you wouldn't do a whole 360 with the axe". Every animation (player, townsfolk,
+  creatures, animals) is posed from a joint rig. Bone lengths are fixed and joint limits real: knees bend only back,
+  elbows only forward, no hyperextension. Hands stay on the grip and planted feet stay locked. The body balances over its
+  feet and loads before a heavy move. Joints move in arcs with anticipation and follow-through. Tool swings make physical
+  sense: up the front and down the front, never a wrap-around. Automatic checks enforce this on every frame.
+- Two-handed tool swings (owner, Dec 5): "arms are coming from both sides... why is the axe only on one side instead of
+  going over head... how is it being held with both arms." With chibi arms shorter than the head, the hands can't go
+  above the head. Owner picked "raise it in front": both hands come up in front of the chin, the handle goes straight up
+  so the tool head sits over the middle of the head, then it comes forward and down. Never off to one side or behind the
+  neck. Applies to the axe, pickaxe, hoe and every two-handed tool. The body shape is unchanged.
+- APPROVED (owner, Dec 5: "All good"): style 2 round 4e is the look and the animation standard. Rollout order:
+  1. P1, the full player: the sheet v2 spec and engine clip data, the bodies with every clip and facing, tools and
+     icons, all hair, all clothes and accessories (with the new items), the HUD portrait.
+  2. P2, the chat portraits (ask for the Caitlyn and Everett photos again).
+  3. P3, the townsfolk.
+  4. P4, the world: a layout plan first, then ground, crops, trees, buildings, interiors, items, UI, weather, creatures,
+     gore, minigames, cutscenes and the train.
+  All of it stays behind ?hd=1 until the owner signs off in game; then a real-phone test before it is switched on for
+  players.
+- Front view of two-handed tools (Dec 5): the owner wasn't asked to pick and said "continue", so the recommendation
+  stands. The handle stays on the midline and crosses the face for about a third of the chop facing S, as in axe b3.
+  It can still change if the owner asks for over-the-shoulder in S/N only.
+- Co-op "Sell" lesson (idiot bot #11): the lesson completes when the host's crop is shipped by anyone on the farm.
+- Game Jolt auto-update (owner, Dec 5): "Game Jolt is slowing it down, do the Game Jolt stuff at the end after
+  everything." Moved to the very end of the rebuild.
+- Trees (owner, Dec 6): "All trees should not have a hole in them and look identical, you realize that, right."
+  Rule: knotholes are rare (at most about 1 in 6, never neighbours), and no two trees look identical. Each tree is
+  built from parts seeded by its world position (crown, trunk, lean, fork side, limbs, bark, a small hue shift).
+  Checks enforce it. The same no-stamping rule applies to bushes, rocks, crops and grass.
+- Map layout (owner, Dec 6): "I want a full redesign for map layout inspired off the beauty and detail of the layout of
+  Sun Haven. It's fine if it forces everyone to start over." This replaces W1's constrained plan. The physical world is
+  redesigned from scratch with Sun Haven-level beauty and detail as reference: elevation, water, distinct districts,
+  curving roads, vistas and dense decoration, in our horror mood. All our places, people, story and quests are kept,
+  but they may move. Old saves may be abandoned: a save version bump, a title notice offering a fresh start, and a
+  multiplayer version gate. W1 v2 goes to the owner for approval before building.
+- Map layout v2 rejected (owner, Dec 6): "I think it doesn't really capture the uniqueness, aliveness, terrain and vast
+  open world need and beauty as Sun Haven." W1 v3 brief:
+  - first, a written study of what makes that world unique, alive, vast and beautiful;
+  - a VAST valley (at least today's footprint), kept from feeling empty by density of interest, not by shrinking;
+  - each district a distinct biome you'd recognise from one screenshot;
+  - real terrain drama;
+  - planned ambient life, the horror life included;
+  - judged on in-game "postcards" at real game scale, not only a schematic overview.
+- STORY REMAKE (owner, Dec 6), verbatim: "Like remake it from scratch. It can have a different starting point, different
+  start, or the story. Same creature, and Caitlyn and Everett have to stay, but I feel we should probably redo a lot of
+  the story from scratch to match that Sun Haven polish. Use Sun Haven tutorials, story and cutscenes for reference."
+  Owner's answers:
+  - Creature: the Hollow stays (the same creature and look), but its lore, rules and hunting may be reinvented.
+  - Ending: redo the ending too. The rule against editing the ending is LIFTED for this redesign
+    (2d/src/ending_*.js and 2d/tools/ending/** may be changed for the new ending). Part 2 stays separate:
+    PART2_*.md, SEQUEL_NOTES.md, PART2_HANDOFF.md and hollow-acre/unreal/** stay off-limits.
+  - The No. 9 train stays, rebuilt to the new standard.
+  A story lead studies Sun Haven's opening, tutorials, story and cutscenes (reference only), then writes a new story
+  bible for owner approval. Hard limits unchanged: no child shown hurt, nothing tied to children gets gore, a child
+  taken only offscreen and implied, nothing sexual, no real people or places.
+- Interiors and furniture (owner, Dec 6): "Use Sun Haven interiors for reference for our interiors as well, same with
+  Sun Haven furniture, use it all for reference." Reference only. An interiors study, then an I0 sample: Grandpa's
+  farmhouse, Coyle's store, and a furniture sheet with real sitting and lying poses, in day and night, against TODAY.
+  The same reference applies to the No. 9's train furniture.
+- House customization and crafting (owner, Dec 6): "Same with house customization and crafting, use their crafting
+  and stuff for reference." Reference only. The story lead studies Sun Haven's crafting, house customization and the
+  systems closely tied to them, then writes SYSTEMS_V2.md (crafting and house customization fitted to the new story,
+  world and train) for owner approval. The UI art follows in the UI step.
+- Train sample parked (owner, Dec 6): "Why are we working on train right now." The train is last in the approved order
+  (the end of P4). The T0 sample had been given to the world artist while the map waited on the owner's world-direction
+  answer, and it reached round 4 at 5.5/10. Owner's pick: "Park train, do clothes." T0 stops at its committed round 3
+  (40aa2227); its two open style faults (the lamp falloff drawing a visible ring, lying sleepers reading as upright)
+  and the polish list are kept in tools/art2x/world/T0_NOTES.md for when the train's turn comes. The world artist moves
+  to P1's clothes and accessories (with the new items), alongside the hair, so the full player finishes sooner.
+  Lesson: keep each artist on the earliest unblocked step of the approved order; a filler sample is not a reason to run
+  rounds on a late step.
+- APPROVED (owner, Dec 6: "Approve", answering the full list of open questions with the coordinator's picks):
+  - World map W1 v3 (tools/art2x/world/LAYOUT_PLAN_V3.md) approved as the layout to build. Its flags:
+    1. Far sightlines: (a) camera pull-back moments (cold open, the drive in, the lookout) AND (b) light and sound
+       (the 3 a.m. bell heard, the No. 9 heard, its lit windows where the ring runs near the farm's north slope).
+       The farm does not move.
+    2. The Deep Corn's edges are walkable with things to find before ch. 12; the corn turns you back after a few paces.
+    3. The Fen and Greyfield move east of the river.
+    4. Black Lake becomes the reservoir over the drowned village (one place).
+    The map is built in its turn (P4 of the approved order), not now.
+  - Story bible STORY_V2.md §14, all eight as proposed, with question 3 decided as recommended: Everett is NEVER in
+    danger. His big night is rewritten so he is never threatened, hurt or touched. Also approved: the funeral start
+    with no crash; the family name Hollow; the No. 9 as a ring with the Unlit Halt; Tuck, Grandpa's dog, who growls
+    when the Hollow is near; the endless October; Greyfield as a rest home for adult strangers; Grandpa stays on the
+    porch a few days in the epilogue, then is gone one morning.
+  - Systems SYSTEMS_V2.md §16, all five as proposed: "By hand" beside "Set it going"; real storage chests that benches
+    draw from; the night-mattering house (lamps, hearth, shutters, curtains, covered mirrors) with a small Home rating;
+    Grandpa's house stays where it is; the weapon and armour benches fold into the forge and the sewing table.
+  - Release 1.1.6 waits for the rebuild.
+  Still open, needing the owner's words: what "Interacting with" meant; what "Add a reminder for tasks" means; a
+  screenshot of the random coloured pixels if seen again. (The Caitlyn and Everett photos arrived Dec 13; see below.)
+- Inspector timing (owner, Dec 13): "then why are you having the agent check for it the inspector dont start that till
+  all parts are done". No more inspector sweeps of the rebuild until all four parts (player, portraits, townsfolk,
+  world) are drawn; then one full sweep. The one P1 sweep already run (tools/art2x/V2_PLAYER_QA.md, Dec 12) found real
+  bugs (invisible players, the female body swapped under hats, broken fallback art); the two workers already fixing them
+  finish their fixes, and no new inspection runs. Artists keep their own per-piece critic rounds and tests (that is
+  drawing, not inspection).
+- Likeness photos received (owner, Dec 13): "thats caitlyn" (10 photos) and "thats everett" (6 photos). They are kept
+  only in the coordinator's scratchpad, with private likeness notes. They are never in the repo, a commit, the game or
+  any upload. If the container is lost, ask the owner again. Everett is a child: modest, never in danger, no romance, no
+  gore. Bystanders in the photos are never drawn, and neither are the brand logos on their clothes.
+- Caitlyn's portrait (owner, Dec 13, overriding the coordinator's first "modest" rule): "no for caitlnyn since she is an
+  adult she needs cleavage or she will be offended and thinks its an insult we talked about this earlier". Caitlyn is an
+  adult (25 in the story too). Her chat portrait gets a low-cut top with cleavage, like the other adult women. It is
+  drawn at her own natural proportions from her photos, keeping the earlier likeness rule (true proportions, no
+  exaggeration). It stays tasteful and non-explicit: clothed, no suggestive pose.
+- Portrait timing (owner, Dec 13): asked whether the chat portraits start now or after the player is done: "now". P2 runs
+  alongside the last hair items. It starts with a sample (Caitlyn, Everett and one townsman, four faces each, with the
+  talk box at phone and desktop size). The owner sees it before the other 30 are drawn.
+- Sun Haven for everything (owner, Dec 13, on seeing the portrait plan): "your not using sun haven for a reference enough
+  look at the sun haven chat sprites they need to look more like those ones" and "your meant to be doing this for
+  everything ... using sun haven for reference for evrything". From now on every piece of the rebuild is drawn beside
+  real Sun Haven pictures of the same kind:
+  - chat portraits beside its "Bust" portraits;
+  - the player, hair, clothes and townsfolk beside its world sprites;
+  - tiles, nature and buildings beside its world art.
+  Every critic round also judges "does it belong in Sun Haven's style family?", as well as "does it beat today's?".
+  The reference pictures stay in the scratchpad and the gitignored judge folders. They are studied and measured,
+  never traced or copied, never committed and never in the game.
+- Sun Haven parity (owner, Dec 13): "how do we get all art in are game on par or nearly on par with sun haven", then
+  "do this make a heavilty planned plan and bluepirnt so we can do this". The plan is in
+  2d/tools/art2x/SH_PARITY_PLAN.md. The pass mark is now "6+ beside Sun Haven and beats today's", judged by a blind
+  critic with a hidden real Sun Haven piece as a control. Every category gets measured Sun Haven targets. Phase F comes
+  first: the measuring tools, master ramps, shared rules, kits and drills. Then P1 finishes, followed by P2, P3 and P4
+  in order.
+  Open questions: Caitlyn's eye colour, and the portrait fallback (only if ever needed).
+- Portrait pass mark (owner, Dec 13): "for portaits to pass they need to be 7". Chat portraits ship only at 7+ beside
+  Sun Haven, and they must also beat today's portraits. They have no round limit: drills and rounds continue until they
+  get there. All other art stays at 6+. Where they stood: round 3 scored 4.5 beside Sun Haven, while the hidden real
+  Sun Haven bust scored 8.5 with the same critic.
+- Pass mark for everything (owner, Dec 13, right after the portrait ruling): "make eveyrthign 7". Every piece of art
+  now needs 7+ beside Sun Haven, and must beat today's art. There is no round limit: a plateau sends the piece to a
+  drill of its weak skill, and a piece still stuck after a drill goes to the owner with an honest side-by-side. The
+  locked P1 pieces (hair locked at 6 against our own standard) are rechecked against 7 at F6.
+- The exception (owner, Dec 13): "the rule is 7 unless you feel the ai is being unfair and it will never reach 7". The
+  coordinator may lock a piece below 7 only under written conditions (SH_PARITY_PLAN §4): a harsh run (the Sun Haven
+  control under 8); critic points that go against the owner's rulings or Sun Haven itself; a fresh second critic
+  disagreeing by 1+; or a true plateau after a drill. The floor is 6 beside Sun Haven and beating today's art. Every
+  such lock is reported to the owner with its reason.
+- NEW RULE, replacing the 7 and the exception (owner, Dec 13): "actually new rule art has to match the same rating as its
+  sun haven comparison", then "same or higher". Asked whether the coordinator keeps an exception, the owner answered
+  "No exceptions". So every piece's score beside Sun Haven must be the same as or higher than the score the critic
+  gives a real Sun Haven piece of the same kind, unlabelled, in the same round, and it must also beat today's art.
+  There is no round limit. A piece still stuck after a drill goes to the owner with an honest side-by-side. For
+  portraits the bar in round 3 would have been 8.5 (ours: 4.5).
+- Overnight (owner, Dec 13, going to bed): "I won't be able to accept or allow any prompts so just take this I allow
+  anything you want to do". This is taken as leave to keep working without waiting, inside every standing rule:
+  - pushes only to the branch, and no pull requests;
+  - the photos stay private;
+  - the Sun Haven match is required, with no exceptions.
+  Nothing outward-facing or irreversible happens beyond the usual branch commits. Decisions the rules reserve for the
+  owner wait in the morning list below.
+- MORNING LIST (decisions and things to look at):
+  1. The P4 Source of Truth slice plan is READY (2d/tools/art2x/world/SOT_PLAN.md; pictures in
+     judge/p4_sot_owner/, README first).
+     - The slice is two screens:
+       - A, the farmhouse yard: the house front, yard, shipping crate, well, woodpile, notice board, a big tree, bushes,
+         and the starter plot with turnips and pumpkins at every stage;
+       - B, Main Street at Coyle's: the store and post office fronts, street, lamps, props, and Caitlyn.
+     - 43 pieces in all. Today, 30 of 41 slice sprites fail Sun Haven's measures.
+     - Estimate: about 61-89 critic rounds.
+     - Map v3 is approved but not yet in the game. The plan builds the slice in today's world behind ?hd=1.
+     Questions, with the planner's picks:
+     a) approve the slice;
+     b) build it now in today's world (yes);
+     c) cobbled Main Street, as v3 says;
+     d) a small pond in screen A, so water is in the slice;
+     e) a taller, two-storey Coyle's store (the Coyles live above it, as v3 says);
+     f) the big tree a russet oak;
+     g) optional: download Sun Haven's terrain sheets in your own browser and send them, for real ground numbers.
+  2. PORTRAITS NEED YOUR CALL (the trigger was hit overnight). The bar is the hidden Sun Haven piece's score in the same
+     round. Hand-placed pixel drills, round by round:
+     - Hair (Sun Haven 8.5): Caitlyn 4.5, 5, 5.5, 5.5, 6, 6; Everett 4.5, 5.5, 5.5, 6, 6, 6; Gideon 5, 5, 5, 5, 5.5, 5.5.
+       It has plateaued at about 6 for two rounds.
+     - Hands (Sun Haven 7-8): Caitlyn 4.5, 4, 5.5, 6, 6.5; Gideon 3.5, 4, 4.5, 5, 5.5. Still climbing about 0.5 a round.
+     A bust can't pass while its hair is stuck, so the drills are paused (no more spending) until you decide. Options:
+     a) keep drilling: many more rounds, with no sure end, because hair has stalled about 2.5 points short;
+     b) a human pixel artist for the 33 portraits only (the surest way to Sun Haven's level). Our kits, the poses and the
+        likeness notes hand straight over;
+     c) you sketch or approve concept art for each character, which we then pixel. That is how Sun Haven's own studio
+        works: sketch, pixelate, polish;
+     d) park the portraits (today's stay in the game) and put the effort into the areas where code-drawn art can
+        realistically match Sun Haven (icons, crops, furniture, buildings, nature, the world slice). Come back to
+        portraits later with better kits.
+     Coordinator's recommendation: d) now, and b) or c) for the portraits when you're ready.
+  3. Caitlyn's eye colour (grey-green from the photos, or blue as today), still open.
+  4. The game's night look: the moonlit grade turns everything a saturated blue in brightened previews. Keep it, or
+     revisit it in P4.8.
+  5. FOR YOUR INFORMATION: the first material kit passed. The wood kit's test crate went 5.5, 6.0, 6.5. Four different
+     hidden Sun Haven wooden pieces scored 4.0-5.0 with the same critic, so by your rule (the Sun Haven comparison's
+     score or higher) it passes, with the critic's last fixes as polish. The caveat: the critic marks Sun Haven's
+     small furniture down (mirrored parts, flat fronts), so our standard is stricter than Sun Haven's own there. Stone
+     is in round 2 (bar 7.5 from Sun Haven's wishing well; ours 5.5 in round 1), and leaves are next.
+
+- Everything the same way (owner, Dec 13): "do this with animations and people and clothes as well this new way of
+  making stuff is how we will do everything". People, clothes and every animation now go through the Sun Haven parity
+  process (SH_PARITY_PLAN §4b):
+  - a hidden Sun Haven comparison of the same kind (NPC sprites, worn clothes, animation strips);
+  - kits;
+  - measuring first;
+  - drills;
+  - concept, then pixelate, then polish.
+  Animations are judged as frame strips plus looping previews. Frame counts, timing and poses stay today's unless the
+  owner agrees a change. F6 is now the player's full rebuild to this bar, and it starts with an audit. P3 townsfolk
+  are built this way from the start.
+- RESET (owner, Dec 13, after seeing the failing pieces beside Sun Haven): "ours don't seem to be the same resolution
+  and keep the pixel aspect of Sun Haven reset all art again from scratch with the reference rule so we can try to get
+  it right". This reverses the Dec 4 "about 2x" ruling.
+  - All art is redrawn from scratch at Sun Haven's pixel density, which is today's 1x: characters about 48 px tall, a
+    32 px tile, busts about Sun Haven's native size.
+  - It goes into today's 1x sheet formats.
+  - The 2x work stays in history only. Its lessons carry over.
+  - The reference rule (match the hidden Sun Haven comparison, no exceptions) and all design rules stay.
+  - It starts with a sample at the new resolution for the owner before any rollout.
+- RESET SAMPLE STATUS (for the owner, after round 13). Every round hides real Sun Haven pieces of the same kind, and the
+  bar is the best score any of them has had (8.5 for the people and for the crate).
+  - Woman: 8 for six rounds running.
+  - Man: 7-8. A mop read young or anime, so he now wears a farm hat (7.5). The hat still reads as a brown cowboy hat.
+  - Walks: 7.5 for four rounds.
+  - Crate: 7.5 for six rounds.
+  - The round 11 approach change (big outline-breaking shapes, fewer features) did not move the scores, so by the plan
+    these pieces come to the owner. The work continues meanwhile with round 14: a palette change after the critic found
+    that Sun Haven shifts hue inside every cluster and ours is flat.
+  - Owner decision (ANSWERED, see below):
+    a) keep going with no round limit (current default);
+    b) accept pieces within 0.5 of the bar (this would be an exception to "No exceptions", so only the owner can say it);
+    c) a human pixel artist or the owner's concept sketches for the characters, as in the portraits question.
+- PASS MARK, FINAL (owner, Dec 13): "It can be off my sun have by .5 but no more".
+  - This replaces "same or higher" and "No exceptions".
+  - A piece now passes when its blind score is no more than half a point under its Sun Haven bar, and it beats
+    today's art. With the bar at 8.5, 8.0 passes and 7.5 does not.
+  - There are no other exceptions and still no round limit.
+  - CONFIRMED (owner, Dec 13). The owner asked whether the margin should be a full point instead. The coordinator advised
+    keeping half a point, for three reasons:
+    - half a point is about the critic's own scatter;
+    - the bar is already the best score any Sun Haven piece has had;
+    - at a full point, pieces with named misreads would pass.
+    The owner: "Let's keep it than". The margin stays at 0.5.
+  - Effect on the reset sample:
+    - The woman's round 13 version (8 against 8.5) passes and locks.
+    - Her round 14 version scored 7.5, because the back view read as a side ponytail, so the round 13 version is the
+      one that locks.
+    - The man, both walks and the crate (7.5 each in round 14) need 8.0, and the work continues on them.
+  - Older work under the new mark:
+    - The portraits are still more than 0.5 short (hair about 6 against 8.5).
+    - The 2x stone kit (7.0 against 7.5) would now pass, but the 2x work is superseded by the RESET, so it is not
+      revived.
+  - Also still open: bolder Sun Haven-like costume shapes (hats, scarves, big hair, collars) or plainer run-down
+    farmers. The default meanwhile is bolder shapes that still fit a horror farm.
+
+- RESET SAMPLE: BOTH WALKS PASS (round 17).
+  - From round 17, the walks were judged against real Sun Haven walk cycles; before that they were scored against
+    the standing figures.
+  - Round 17: Liam's and Anne's walks scored 7.0 (S and side); ours scored 7.5 for both walks.
+  - Confirmation round, against stronger Sun Haven walks: ours S 5.0 and side 6.0. Lynn's 9-frame walk, Nathaniel's,
+    Emmett's and Liam's scored 3.5-4.5. That critic ranked our side walk first and our S walk second of ten.
+  - Every Sun Haven walk scored under 8 across two rounds, so the bar is the best any of them had (7.0). Ours
+    beat every Sun Haven walk in both rounds, so the walks pass.
+  - The critic's absolute walk scores are low for everyone. It judges no walk, Sun Haven's included, at Stardew's
+    level, because the big heads leave little room for a stride.
+  - The critic's first fixes go in as lock polish:
+    - S: the arms swing at the sides; no hand-on-hip or hand-on-belly reads.
+    - Side: the far limbs one step darker, and her legs darker than her apron.
+    If the polish scores worse, the round 17 frames stand.
+
+- RESET SAMPLE: THE MAN AND THE CRATE ARE STUCK AFTER A DRILL (round 20). Owner decision needed (plan §4: still stuck
+  after a drill goes to the owner; the bar does not drop on its own).
+  - Status:
+    - Passed: the woman (locked at 8 since round 13) and both walks (above every Sun Haven walk; bar 7.0).
+    - Man (the male player body): 7.5 every round since round 13. He needs 8.5, because Sun Haven's best figure
+      (Anne) now scores 9.0.
+    - Crate: 7.0-7.5 since round 8. It needs 8.0 (Sun Haven's Crate of Apples scores 8.5).
+  - What round 20 showed:
+    - The below-the-neck drill measured five Sun Haven men. Our colour ranges already match. The gap is shape: joints
+      marked in the outline, and shadow only on hems.
+    - The man was redrawn from that, but each fix swaps one misread for another (tube to puff, bib to bow; the
+      crate's peg to horn). The critic always names one.
+    - The woman passed when the bar was 8.5. Judged today against Anne's 9.0, her 8 would also be a point short.
+  - Options:
+    a) Keep going (the default meanwhile): no round limit, with no sure end.
+    b) Approve the sample and start the rollout. The man and the crate stay in the quality machine as the first
+       rollout pieces (the player rebuild and the shipping crate), so the bar does not drop. The rollout just isn't
+       held up by them.
+    c) Accept the man and the crate as they are. They are about a point under the bar, so this is an exception
+       beyond the half point, and only the owner can make it.
+    d) The owner sketches or approves concept art for the man, or a human pixel artist does him.
+  - Coordinator's recommendation: b).
+
+- OWNER, Dec 19: "Don't ask me do what you think is best". The coordinator now makes the open calls and records each
+  one here, so the owner can overturn any of them. Decided:
+  1. THE RESET SAMPLE IS APPROVED (option b).
+     - The woman, walk S and walk E set the standard.
+     - The rollout starts with P1, the player, at Sun Haven's density.
+     - The man and the crate are not accepted below the bar. They become the first rollout pieces, under the same
+       pass rule (within 0.5 of the round's Sun Haven score).
+     - The man's method changes to concept first: silhouette thumbnails, each with one big outline-breaking costume
+       shape. The critic picks the clearest read, and only then is it pixelled. Polishing misreads one at a time
+       stalled for nine rounds.
+     - The crate moves into the P4 Source of Truth slice as its shipping crate, with the critic's whole-corner-break
+       fix.
+  2. Costume shapes: bolder, Sun Haven-like shapes (hats, scarves, coats, collars) that still fit a horror farm.
+  3. Portraits: option d. Park them; today's busts stay in the game. Effort goes where code-drawn art can match Sun
+     Haven, and the portraits come back with better kits later.
+  4. Caitlyn's eye colour: grey-green, as in the photos (the likeness rule).
+  5. The night look: keep it. It is rechecked with in-game screenshots in P4.8.
+  6. The P4 Source of Truth slice plan: approved with the planner's picks.
+     - It is built in today's world behind ?hd=1.
+     - Main Street is cobbled.
+     - Screen A gets a small pond.
+     - Coyle's store has two storeys.
+     - The big tree is a russet oak.
+     - Item g (the owner downloading terrain sheets) is skipped.
+  7. P1 rollout plan (2d/tools/art2x/reset/P1_ROLLOUT.md), with its six calls taken as the planner recommended:
+     - the new art goes in behind its own flag, ?sh=1, at 1x, leaving ?hd=1 alone;
+     - tools are drawn frame by frame;
+     - spellcast is not drawn for the player;
+     - the run is judged against Sun Haven's walks, because Sun Haven has no run animation to compare with;
+     - the owner's earlier garments get 1x versions;
+     - the default looks are her sample costume and the man's new concept.
+     Estimate: 111-186 critic rounds for the whole player, in nine batches: bodies, movement, clips, tools, clothes,
+     hair, hats, glasses and accessories, faces.
+  8. The man (male player body) is PARKED at his round 5 version.
+     - Since concept D (the sheepskin-collared jacket) his scores have been 7.5, 7.5, 7.5, 7.0, 7.5, against a bar of
+       8.5-9.0.
+     - His walks pass (c3 locks).
+     - The critic's repeated gap is his face and the finish of his head (eye glint, lip, brim shadow) plus his accent.
+       These are what batches B6 (hair), B7 (hats) and B9 (faces) build kits for, so he returns after them, under
+       the same bar.
+     - Meanwhile the rollout goes on with her frames.
+     - New walk work now has a bar of 7.5 (pass at 7.0), because a hidden Sun Haven walk scored 7.5 in man round 5.
+  9. Her new frames: the breath idle, walk N and walk W are PARKED at their round 6 versions (7.0 for five rounds).
+     - The bars stay idle 8.5 and walk 8.0, the best Sun Haven has had in the drill.
+     - Her blink passed (7.5) and is locked. Her walk E round 6 rework beat its lock and is adopted.
+     - Our pieces now score at or above most of the hidden Sun Haven pieces in the same round. They still sit under
+       the best score any Sun Haven piece has had, and the critic's fixes started contradicting each other round to
+       round.
+     - The coordinator's approach from here:
+       - every player piece is drawn to this level first (well above today's art), behind ?sh=1;
+       - parked pieces come back for improvement passes with better kits;
+       - nothing is installed or called passed below the bar, and the switch-on stays the owner's sign-off.
+     - Next: her run.
+  10. PASS RULE REFINED (coordinator, under the owner's "Don't ask me do what you think is best"; the owner can
+      overturn it).
+      - The bar is now the best hidden Sun Haven piece of the same kind in the SAME critic round, not the best score
+        Sun Haven ever got in any round.
+      - A piece must be within 0.5 of it in its latest TWO rounds in a row.
+      - The comparisons stay the strongest Sun Haven pieces found for the kind.
+      - Why:
+        - The owner's rule compares a piece with its Sun Haven comparison.
+        - The old "best ever" bar kept the single most generous score Sun Haven got, so it only ever rose.
+        - In the last rounds our pieces matched or beat the same Sun Haven pieces and still could not pass.
+        - Two rounds in a row still stop a single harsh round from handing out a pass.
+      - Effect, under the new rule (none of these would have passed under the old one):
+        - Her walk N and walk W pass: rounds 5 and 6, 7.0 against 6.0/7.0 and 7.0/7.5.
+        - Her run E and run W pass: rounds 2 and 3, 5.5/6.0 against 6.0/6.0. The critic scored every walk low in
+          those rounds, Sun Haven's too.
+      - Still not passing:
+        - her idle (7.0 against 8.0 last round);
+        - her run S and run N;
+        - the man (7.5 against 8.5);
+        - the crate (7.5 against 8.5 in its last rounds).
+

@@ -1,0 +1,175 @@
+/* ================= the reset art behind ?sh=1 (tools/art2x/reset/P1_ROLLOUT.md §4). The player redrawn at Sun Haven's own density, in
+   today's 1x sheets: spr/sh/pl/pl_<part>_<id>[_<tool>]_<f|m>.png, listed with their keys and the frames they draw in spr/sh/index.json
+   (tools/art2x/reset/sh_index.py). Without ?sh=1 nothing here runs: no request, no wrapper, the game exactly as before.
+   With it:
+   - a look uses the reset sheets only when every layer it wears has one for its body, in every tool group; otherwise today's sheets,
+     whole (?sh=1&shforce=1 leaves the missing layers out instead, for judging). The tables go by the composed look's own body
+     (wdBodyOf), a friend's too; a look with no body takes the male body's;
+   - row by row (the complete-row rule): a row of the sheet, one clip in one facing, is composed from the reset sheets only when every
+     layer the look wears draws every frame the game plays in it (shNeed: the clip table's, but the run's unplayed col 0); any other
+     row is today's, whole, so no loop mixes the two styles, and today's art fills the clips still to come;
+   - the same composer builds them (wdComposeRows): only the layer names change, each reset layer recolours by its own keys (shMaps:
+     at the item's first-pick colours it draws exactly as drawn, the outline never recolours, any other colour goes through v2's
+     ramps, wdRamp2 and hairV2), the face anchors are the body's own (body_<f|m>.json), the hats cut no hair by their top row (the
+     reset hair is drawn for them), and the old art's rest-mouth fix (fear378.js) is left off: it rewrites today's grin, and on a
+     reset face its pattern test matches the cheek beside the lip;
+   - the sprite's fear face is not painted on a reset frame yet (its painters read today's face; the per-body grids come with the
+     faces, P1 B9); the HUD face is cut from the reset frame at the body's own anchor;
+   - with ?hd=1 as well, ?sh=1 wins for the player: no v2 sheets and no 2x player rows (the world stays 2x);
+   - the maker's and the wardrobe's figure draws the look's reset frames too, and a new character's default look on the female body is her
+     sample costume (P1_ROLLOUT §5.6; the male body's stays today's until his costume is approved). Saves are never changed.
+   The sheets are fetched and decoded with the 2x loader's hdNeed (spr/sh is in no pack), only when a look needs them and only those it has
+   a frame to compose from (a sheet that draws nothing is never fetched), and each is let go once no compose has read it for a few seconds
+   (shSweep). ================= */
+const SH={on:false,force:false,idx:false,spr:{},body:{},cur:null,pl:null,maps:new Map(),plans:new Map(),pend:null,ver:0,pv:false,opening:false,use:new Map(),inst:{},freed:0};
+try{const q=new URLSearchParams(location.search);SH.on=q.get('sh')==='1';SH.force=SH.on&&q.get('shforce')==='1';}catch(e){}
+// the index and the bodies' data; resolves when both are in (or failed: then nothing changes)
+function shLoad(){if(!SH.on)return Promise.resolve();
+  return fetch('spr/sh/index.json?b='+BUILD_ID,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(L=>{if(!L||L.v!==1||!L.pl)return;
+    for(const [n,e] of Object.entries(L.pl)){if(!e||typeof e.src!=='string'||!/^spr\/sh\/pl\/pl_[a-z0-9_]+\.png$/.test(e.src))continue;
+      const fr={};for(const r in e.frames||{})fr[+r]=e.frames[r]|0;SH.spr[n]={src:e.src,fw:48,fh:64,ax:24,ay:60,rows:e.rows||[0,29],frames:fr,keys:e.keys||{},derive:e.derive||[]};}
+    return Promise.all(Object.entries(L.body||{}).map(([b,src])=>typeof src!=='string'?null:fetch(src+'?b='+BUILD_ID).then(r=>r.ok?r.json():null).catch(()=>null)
+      .then(d=>{if(d&&d.body===b&&d.v===1)SH.body[b]=d;})));}).then(()=>{SH.idx=true;SH.ver++;SH.plans.clear();SH.maps.clear();if(typeof WD!=='undefined')WD.sheets.clear();
+      if(typeof WDU!=='undefined')WDU.pvKey='';try{shDefLook();}catch(e){}});}
+// ---- which reset sheet a layer of today's wears: its own name plus the tool and the body. Head items use their own hoe and rod
+// sheets where they exist (today's head layers have none: they read the plain rows), else the plain sheet's rows 12-15
+function shNameOf(l,tool,bd){const e=l.e;if(!e||!e.layer)return null;const b=e.layer;
+  if(tool){const n=b+tool+'_'+bd;if(SH.spr[n])return n;if(!(e.v==='head'&&(tool==='_hoe'||tool==='_rod')))return null;}
+  const n=b+'_'+bd;return SH.spr[n]?n:null;}
+const SH_TOOLS=['','_hoe','_can','_pick','_axe','_rod'];
+// ---- the complete-row rule. A row of the sheet is one clip in one facing, a loop the game plays through. It takes the reset art only when
+// every frame the game plays in it is drawn by every worn layer; else the whole row is today's, so no loop mixes the two styles (an idle
+// that went new rest, today's breath, new blink). A row's frames are the clip table's (farmer.json: its frame count from col 0), but the
+// run's col 0, which nothing plays: the run loops 1-8 in the world and in the maker's figure, and today's sheet keeps an unused frame there
+const SH_NEED=new Map();
+function shNeed(r){let m=SH_NEED.get(r);if(m!==undefined)return m;m=0;const C=SPR.farmer&&SPR.farmer.clips;
+  if(C)for(const [clip,F] of Object.entries(C))for(const v of Object.values(F))if(Array.isArray(v)&&v[0]===r)m|=((1<<v[1])-1)&~(clip==='run'?1:0);
+  if(!m)m=511;if(C)SH_NEED.set(r,m);return m;}
+// a look's plan: its body, for each tool group the frames every worn layer draws (row -> 9-bit mask) in the rows complete by shNeed (any
+// other row 0), and the files; null when a layer has no reset sheet (shforce: that layer is left out). Only a group with a frame to compose
+// has its files fetched: a sheet that draws nothing (her tool sheets, until the tools are drawn) empties its group's frames, so no sheet of
+// that group is ever read, and none is fetched or decoded (the index lists each sheet's frames)
+function shPlan(w){if(!SH.on||!SH.idx||!w)return null;const bd=wdBodyOf(w)||'m',sig=SH.ver+'|'+wdEnc(w)+'|'+bd+'|'+(SH.force?1:0);
+  if(SH.plans.has(sig))return SH.plans.get(sig);let P={bd,per:{},srcs:[]};const srcs=new Set();
+  // a second hair colour or a pattern isn't drawn by the reset keys yet: such a look stays today's, whole (shforce draws it plain)
+  if(!SH.force&&((w.it&&w.it.dye)||['top','bottom','outer'].some(g=>w.pat&&w.pat[g])))P=null;
+  if(P)
+  for(const t of SH_TOOLS){const L=SH.base.wdLayers(w,t),cover={},own=[];let first=true,n=0;
+    for(const l of L){if(l.kind==='toolf')continue;const nm=shNameOf(l,t,bd),s=nm&&SH.spr[nm];
+      if(!s){if(SH.force)continue;P=null;break;}own.push(s.src);n++;
+      const rows=[];for(let r=0;r<29;r++)if(!t||(r>=12&&r<16))rows.push(r);
+      for(const r of rows){const m=s.frames[r]|0;cover[r]=first?m:(cover[r]&m);}first=false;}
+    if(!P)break;if(!n){for(const r in cover)cover[r]=0;}
+    for(const r in cover){const need=shNeed(+r);if(((cover[r]|0)&need)!==need)cover[r]=0;}   // (the complete-row rule)
+    P.per[t]=cover;
+    if(Object.values(cover).some(m=>m))for(const s of own)srcs.add(s);}
+  if(P){P.srcs=[...srcs];let any=0;for(const t in P.per)for(const r in P.per[t])any|=P.per[t][r];if(!any)P=null;}
+  if(SH.plans.size>40)SH.plans.clear();SH.plans.set(sig,P);return P;}
+// is (tool, row, col) a reset frame for this plan? (a tool sheet's own rows are 12-15; its others are the walking sheet's)
+function shCov(P,tool,row,col){const t=tool&&row>=12&&row<16?tool:'',c=P&&P.per[t];return !!c&&!!((c[row]|0)>>col&1);}
+const shReady=P=>P.srcs.every(s=>IMG[s]&&IMG[s].width);
+// fetch a plan's sheets (decoded once, through the 2x loader), then build the looks again
+function shFetch(srcs){const need=srcs.filter(s=>!(IMG[s]&&IMG[s].width)&&!(HD.bad&&HD.bad[s]));if(!need.length)return;
+  const tok=SH.pend={};hdNeed(need).then(()=>{const now=performance.now();for(const s of need)if(HD.img[s]){IMG[s]=HD.img[s];SH.use.set(s,now);}if(SH.pend!==tok)return;SH.pend=null;SH.plans.clear();
+    if(typeof WD!=='undefined')WD.sheets.clear();if(typeof CO!=='undefined'&&CO.sprites)for(const k in CO.sprites)if(CO.sprites[k]&&CO.sprites[k]!=='pending')delete CO.sprites[k];
+    if(typeof WDU!=='undefined')WDU.pvKey='';   // (the maker's figure, composed again with them)
+    try{if(S.look&&S.look.w)applyLook();}catch(e){}});}
+// ---- letting go. A decoded reset sheet (3.2 MB a walking sheet) is needed only while looks are composed from it: the world's sheets of
+// your look and your friends', the maker's figure, a frame of a look that isn't yours (a saved outfit's picture). Each compose marks the
+// sheets it read; one no compose has read for SH_KEEP ms is freed, never while a fetch is pending (a burst of composes, a look applied and
+// its friends' sprites rebuilt, falls well inside it). The file stays in the 2x loader's blob cache, so a later look that needs it
+// decodes it again with no download; a frame of your installed look is read back from its installed sheet (wdFrame), never decoded again
+const SH_KEEP=3000;
+const shUse=P=>{const now=performance.now();for(const s of P.srcs)SH.use.set(s,now);};
+function shSweep(){if(!SH.on||SH.pend)return;const now=performance.now();
+  for(const [s,t] of SH.use){if(now-t<SH_KEEP||(HD.ref&&HD.ref[s]>0))continue;SH.use.delete(s);if(IMG[s]===HD.img[s])delete IMG[s];if(HD.img[s]){hdFree(s);SH.freed++;}}}
+if(SH.on)setInterval(shSweep,1000);
+// ---- a reset layer's colour map: each slot's keys go to the look's colour of that slot through v2's ramp (the hair through hairV2);
+// a slot at its first pick, or left unset, keeps the art's own colours. The outline and the fixed colours never change; a derived colour
+// (the blush, the lip) is mixed again from its slot's new step
+const shMix=(a,b,t)=>[0,1,2].map(i=>Math.round(a[i]+(b[i]-a[i])*t));
+function shMaps(w,L){const s=L.sh,ks=Object.keys(s.keys),cs=ks.map(k=>wdCol(w,s.keys[k].look)||''),sig=L.name+'|'+cs.join(',');let r=SH.maps.get(sig);if(r)return r;
+  const M=new Map();ks.forEach((k,i)=>{const K=s.keys[k],v=cs[i];if(!v||v===K.first)return;const R=wdRamp2(v,K.kind==='skin'?'skin':K.kind==='hair'?'hair':'cloth');
+    for(const [hex,st] of K.steps)M.set(wdKey(hexRGB(hex)),R[Math.max(1,Math.min(5,st|0))]||R[3]);
+    for(const d of s.derive)if(d[1]===k)M.set(wdKey(hexRGB(d[0])),shMix(R[d[2]]||R[3],hexRGB(d[3]),+d[4]||0));});
+  r={M,D:new Map()};if(SH.maps.size>200)SH.maps.clear();SH.maps.set(sig,r);return r;}
+// the body's face anchors for a reset frame ([cx, eye row, flags, torso top], as WD_ANC's)
+function shAnc(P,tool,row,col){if(!shCov(P,tool,row,col))return null;const B=SH.body[P.bd],R=B&&B.anc&&B.anc[row],A=R&&R[col];return Array.isArray(A)&&A.length===4?A:null;}
+// the reset sample's costume for a body, at its first picks (P1_ROLLOUT §5.6), for the creator and the tests
+function shSampleLook(bd){const B=SH.body[bd];return B&&B.look?JSON.parse(JSON.stringify(B.look)):null;}
+// ---- the default look (P1_ROLLOUT §5.6): a new character's default on the female body is her sample costume, at its first picks; the male
+// body's stays today's until his costume is approved. Only in a new game's maker, and only while the look is a default one, untouched: as the
+// body is picked (or the maker opens on it), today's default worn on the female body becomes hers, and hers on the male body today's again.
+// Any other look (one you've changed, or one kept from before that isn't exactly a default) and the wardrobe of a game in play are never
+// changed, and a save is never touched
+const shSig=w=>{const o=wdClean(w);wdSplit(o);return wdEnc(o);};   // (a look as the maker holds it: tidied and split as wdSync splits it)
+function shDefLook(){if(!SH.on||!SH.idx||typeof WDU==='undefined'||!WDU.on||WDU.edit||!S.look||!S.look.w)return false;const her=shSampleLook('f');if(!her)return false;
+  const today=wdMigrate(Object.assign({},LOOK_DEF)),cur=shSig(S.look.w),f=S.look.body==='f',to=f&&cur===shSig(today)?her:!f&&cur===shSig(her)?today:null;if(!to)return false;
+  S.look.w=to;wdSync();
+  // nothing changed in the maker yet: it is the starting look (the body isn't an undo step either); else one more step to undo
+  if(WDU.hist.length<2){WDU.start=wduSig();WDU.hist=[WDU.start];WDU.fut=[];}else wduPush();
+  wduChanged(true);return true;}
+SH.base={};
+if(SH.on&&typeof WD!=='undefined'){
+  // the composer's own functions, kept, each wrapped once
+  SH.base={wdLayers,wdMaps,wdAnchor,wdSheets,wdFrame,wdComposeRows,wdFromLook,wdInstall};
+  // the layers a reset compose draws: today's list, each swapped for its reset sheet (none missing unless shforce; the fists over a tool
+  // are today's own pass), a hat's top-row cut left off
+  wdLayers=function(w,tool){const out=SH.base.wdLayers(w,tool),P=SH.cur;if(!P)return out;const r=[];
+    for(const l of out){if(l.kind==='toolf')continue;const nm=shNameOf(l,tool,P.bd),s=nm&&SH.spr[nm];if(!s)continue;
+      let e=l.e;if(e&&e.flags&&e.flags.includes('hatTop'))e=Object.assign({},e,{flags:e.flags.filter(f=>f!=='hatTop')});r.push(Object.assign({},l,{e,name:nm,m:s,sh:s}));}
+    return r;};
+  wdMaps=function(w,L,v2){return L&&L.sh?shMaps(w,L):SH.base.wdMaps(w,L,v2);};
+  // the anchors: a reset frame's are its body's, while it is composed (SH.cur) and, for your own installed look, when it is drawn (SH.pl);
+  // never inside another compose of today's art
+  wdAnchor=function(tool,row,col){const P=SH.cur||SH.pl;if(P){const A=shAnc(P,tool,row,col);if(A)return A;}return SH.base.wdAnchor(tool,row,col);};
+  // (the maker's figure: a row composed for it gets the look's reset frames laid over it, shOverRow below)
+  wdComposeRows=function(w,tool,r0,r1,out){const p=SH.pl;if(!SH.cur)SH.pl=null;let r;try{r=SH.base.wdComposeRows.apply(this,arguments);}finally{SH.pl=p;}
+    if(SH.pv&&!SH.cur&&r1===r0+1&&out&&out.length===WD_FW*9*WD_FH*4)try{shOverRow(w,tool||'',r0,out);}catch(e){console.error&&console.error('reset art',e);}
+    return r;};
+  if(typeof fearRestMouth==='function'){const _rm=fearRestMouth;fearRestMouth=function(){if(SH.cur)return;return _rm.apply(this,arguments);};}
+  if(typeof fearSprFace==='function'){const _sf=fearSprFace;fearSprFace=function(nm,row,f){if(SH.pl&&typeof nm==='string'&&nm.startsWith('farmer')&&shCov(SH.pl,nm.slice(6),row,f))return null;return _sf.apply(this,arguments);};}
+  // compose one reset frame (or a whole row) of a look into rgba out
+  const shCompose=(P,w,tool,row,c0,n,out)=>{SH.cur=P;try{SH.base.wdComposeRows(w,tool,row,row+1,out,null,{x0:c0*WD_FW,w:n*WD_FW});}finally{SH.cur=null;}};
+  // the maker's and the wardrobe's figure (wardui378's wduPreview composes the one row it shows, 9 frames wide, with wdComposeRows): each of
+  // the look's reset frames in that row composed as wdSheets composes it and put in its place, so the figure is what the world draws after
+  // Drive. Its sheets are fetched the first time (the figure is composed again when they're in); the fists over a tool stay today's
+  const shOverRow=(w,tool,row,out)=>{let P=null;try{P=shPlan(w);}catch(e){}if(!P)return;let m=0;for(let c=0;c<9;c++)if(shCov(P,tool,row,c))m|=1<<c;if(!m)return;
+    if(!shReady(P)){shFetch(P.srcs);return;}const W=WD_FW*9;shUse(P);
+    if(m===511){const d=new ImageData(W,WD_FH);shCompose(P,w,tool,row,0,9,d.data);out.set(d.data);return;}
+    for(let c=0;c<9;c++)if(m>>c&1){const d=new ImageData(WD_FW,WD_FH);shCompose(P,w,tool,row,c,1,d.data);for(let y=0;y<WD_FH;y++)out.set(d.data.subarray(y*WD_FW*4,(y+1)*WD_FW*4),(y*W+c*WD_FW)*4);}};
+  if(typeof wduPreview==='function'){const _pv=wduPreview;wduPreview=function(){SH.pv=true;try{return _pv.apply(this,arguments);}finally{SH.pv=false;}};}
+  // the default look in a new game's maker (shDefLook): when it opens, and each time the body is picked
+  if(typeof wduOpen==='function'&&typeof wduIdMark==='function'){
+    const _op=wduOpen;wduOpen=function(){SH.opening=true;let r;try{r=_op.apply(this,arguments);}finally{SH.opening=false;}try{shDefLook();}catch(e){console.error&&console.error('reset art',e);}return r;};
+    const _im=wduIdMark;wduIdMark=function(){const r=_im.apply(this,arguments);if(!SH.opening&&WDU.on)try{shDefLook();}catch(e){console.error&&console.error('reset art',e);}return r;};}
+  // the sheets of a look: today's, then each reset frame composed over its place (a row drawn whole is composed in one go)
+  wdSheets=function(w,tools,o){const res=SH.base.wdSheets(w,tools,o);if(o&&(o.v2||o.src||o.k>1))return res;let P=null;try{P=shPlan(w);}catch(e){}
+    if(!P)return res;if(!shReady(P)){shFetch(P.srcs);return res;}shUse(P);
+    try{// each reset frame composed once ([x, y, ImageData]), then laid on every canvas it belongs to
+      const comp=(tool,r,m)=>{const out=[];if(m===511){const d=new ImageData(WD_FW*9,WD_FH);shCompose(P,w,tool,r,0,9,d.data);out.push([0,r*WD_FH,d]);return out;}
+        for(let c=0;c<9;c++)if(m>>c&1){const d=new ImageData(WD_FW,WD_FH);shCompose(P,w,tool,r,c,1,d.data);out.push([c*WD_FW,r*WD_FH,d]);}return out;};
+      const walk=[];for(let r=0;r<29;r++){const m=P.per[''][r]|0;if(m)walk.push([r,comp('',r,m)]);}
+      for(const t of tools){const s=res[t];if(!s||!s.c)continue;const g=s.c.getContext('2d');for(const [r,L] of walk)if(!t||r<12||r>=16)for(const [x,y,d] of L)g.putImageData(d,x,y);
+        if(t)for(let r=12;r<16;r++){const m=P.per[t][r]|0;if(m)for(const [x,y,d] of comp(t,r,m))g.putImageData(d,x,y);}}
+      Object.defineProperty(res,'__sh',{value:P,enumerable:true,configurable:true});}catch(e){console.error&&console.error('reset art',e);}
+    return res;};
+  // one frame (the wardrobe's preview, the HUD face): a reset frame where the look has one (never a thumbnail atlas's read). A frame of
+  // your installed look is read back from the sheet installed for it (the same composer, the same pixels), so the HUD face, asked again at
+  // each new expression, needs no reset sheet once they've been let go
+  const shInstFrame=(w,tool,row,col)=>{const I=SH.inst[tool],m=SPR['farmer'+tool];if(!I||!m||IMG[m.src]!==I.c||I.sig!==wdSig(w)+'|'+SH.ver)return null;
+    return I.c.getContext('2d').getImageData(col*WD_FW,row*WD_FH,WD_FW,WD_FH);};
+  wdFrame=function(w,tool,row,col,src,o){if(!src&&!(o&&(o.v2||o.k>1))){let P=null;try{P=shPlan(w);}catch(e){}
+      if(P&&shCov(P,tool,row,col)){if(!o){const d=shInstFrame(w,tool||'',row,col);if(d)return d;}
+        if(!shReady(P)){shFetch(P.srcs);}else{shUse(P);SH.cur=P;try{return SH.base.wdFrame.apply(this,arguments);}finally{SH.cur=null;}}}}
+    return SH.base.wdFrame.apply(this,arguments);};
+  // your look as installed: its reset frames' anchors serve the sprite's drawing (the HUD face's cut, the breath); each sheet installed
+  // with reset frames is noted with the look it was composed for (wdFrame reads frames back from it)
+  wdInstall=function(set,tools){const r=SH.base.wdInstall.apply(this,arguments);if(set&&set.__sh!==undefined)SH.pl=set.__sh;else if(set&&tools&&tools.includes(''))SH.pl=null;
+    for(const t of tools||[]){const s=set&&set[t];if(s&&s.c&&set.__sh)SH.inst[t]={c:s.c,sig:wdSig(S.look.w)+'|'+SH.ver};else delete SH.inst[t];}
+    if(typeof FEAR!=='undefined'&&FEAR.faces){FEAR.faces.clear();FEAR.faceKey=null;}return r;};
+  // a friend's look carries the body their game sends
+  wdFromLook=function(look){const w=SH.base.wdFromLook.apply(this,arguments);try{const b=look&&look.body;if(w&&(b==='f'||b==='m'))w.body=b;}catch(e){}return w;};
+  // ?hd=1 too: the player stays 1x (no v2 sheets, no 2x layer rows); the world keeps its 2x art
+  if(typeof hdLoad==='function'&&HD.on){const _hl=hdLoad;hdLoad=function(){return _hl.apply(this,arguments).then(r=>{HD.pl2=null;for(const n of Object.keys(HD.spr))if(n.startsWith('pl_'))delete HD.spr[n];return r;});};}
+}
