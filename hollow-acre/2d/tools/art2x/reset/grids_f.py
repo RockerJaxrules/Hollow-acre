@@ -343,9 +343,11 @@ IDLE_W = [(14, 48, None), TORSO_W, APRON_W, APRON_W_PANEL, ('ARM_WN_REST', 21, 3
 # eye's lower middle under a lid in the skin's shadow). From behind its walks keep the S timing and bob, the arms at the
 # sides (the swing in the hands, 1-2 px), short hair rigid (3-7 px), long hair swaying on the down frames; its W is E
 # mirrored (silhouette 0.86-1.0 the same) with the face, the parting and one-sided costume relit or redrawn.
-# PARKED at round 6 (the coordinator, after five rounds at 7.0: idle bar 8.5, walk bar 8.0): idle frames 1-2, walk N and
-# walk W are WORKING VERSIONS, out of spr/sh until they pass; the critic's fixes for their return are in
-# tools/px/LESSONS.md (P1 B1/B2 her r6). The blink (her_blink_r2, her_blink_r4h) and walk E (walk_E_r6h) are locked.
+# PARKED at round 6 (the coordinator, after five rounds at 7.0: idle bar 8.5, walk bar 8.0): idle frames 1-2 are WORKING
+# VERSIONS, out of spr/sh until they pass; the critic's fixes for their return are in tools/px/LESSONS.md (P1 B1/B2 her
+# r6). Walk N and walk W are LOCKED at round 6 (locked/walk_N_r6, walk_W_r6: they pass under the same-round rule,
+# SH_PARITY_PLAN §1, rounds 5 and 6 each within 0.5 of the best hidden walk; a fresh render matched judge/her_b1b2_r6's
+# strips 0 px). The blink (her_blink_r2, her_blink_r4h) and walk E (walk_E_r6h) are locked.
 # ======================================================================================================================
 
 # ---- idle frames 1 and 2 (today's one breath pose, held two frames at 3 a second): an exhale. Round 1 (critic: the

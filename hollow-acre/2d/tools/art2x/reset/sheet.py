@@ -127,12 +127,16 @@ def frame_specs(b):
     # frame 3 is frame 0, so its truth is the locked idle N. The rest are new: no truth yet
     for name in SM.frames_b1b2(b):
         clip, f, k = name.split('_')
-        truth = lock_png(f, name) if b == 'f' and clip == 'idle' and k == '3' else None
+        # walk N and walk W passed under the same-round rule (SH_PARITY_PLAN §1: rounds 5 and 6 each within 0.5 of the
+        # best hidden walk) and are locked at round 6 (locked/walk_N_r6, walk_W_r6); the idle breath stays parked
+        locked = clip == 'idle' and k == '3' or clip == 'walk'
+        truth = lock_png(f, name) if b == 'f' and locked else None
         out.append((name, [((IDLE_ROW if clip == 'idle' else WALK_ROW)[f], int(k))], truth))
-    # P1 B2: her run (sample.frames_run), rows 4-7, frames 1-8; new, so no truth yet
+    # P1 B2: her run (sample.frames_run), rows 4-7, frames 1-8. Run E and run W passed under the same-round rule (rounds
+    # 2 and 3 each within 0.5 of the best hidden walk) and are locked at round 3 (locked/run_E_r3, run_W_r3); S and N new
     for name in SM.frames_run(b):
         clip, f, k = name.split('_')
-        out.append((name, [(RUN_ROW[f], int(k))], None))
+        out.append((name, [(RUN_ROW[f], int(k))], lock_png(f, name) if b == 'f' and f in 'EW' else None))
     # lock polish: a locked frame opened for one fix takes its pixels from the parts (no truth), and the check holds its
     # difference from the lock to the opened regions (locks())
     return [(n, c, None if (b, n) in POLISH else t) for n, c, t in out]
@@ -158,7 +162,7 @@ POLISH = {}
 
 def lock_png(f, name):
     """her lock PNG for a frame: idle frame 0 and walk S/E at their lock rounds, the blink (idle frame 3; facing N
-    frame 3 is frame 0)"""
+    frame 3 is frame 0), walk N/W at round 6, run E/W at round 3"""
     L = os.path.join(HERE, 'locked')
     if name == 'idle_N_3':
         return os.path.join(L, 'her_r21_idle_N.png')
@@ -166,7 +170,9 @@ def lock_png(f, name):
         return os.path.join(L, 'her_blink_r4h' if f == 'E' else 'her_blink_r2', 'f_%s.png' % name)
     if name.startswith('idle'):
         return os.path.join(L, 'her_r4h_idle_E.png' if f == 'E' else 'her_r21_idle_%s.png' % f)
-    return os.path.join(L, 'walk_E_r6h' if f == 'E' else 'walk_S_r21', 'f_%s.png' % name)
+    if name.startswith('run'):
+        return os.path.join(L, 'run_%s_r3' % f, 'f_%s.png' % name)
+    return os.path.join(L, {'E': 'walk_E_r6h', 'S': 'walk_S_r21', 'N': 'walk_N_r6', 'W': 'walk_W_r6'}[f], 'f_%s.png' % name)
 
 
 def locks(b):
@@ -174,7 +180,8 @@ def locks(b):
     if b != 'f':
         return []
     names = ['idle_' + f for f in 'SWNE'] + ['walk_%s_%d' % (f, k) for k in range(1, 9) for f in 'SE'] + \
-        ['idle_%s_3' % f for f in 'SWNE']
+        ['idle_%s_3' % f for f in 'SWNE'] + ['walk_%s_%d' % (f, k) for k in range(1, 9) for f in 'NW'] + \
+        ['run_%s_%d' % (f, k) for k in range(1, 9) for f in 'EW']
     return [(n, lock_png(n.split('_')[1], n), POLISH.get((b, n))) for n in names]
 
 

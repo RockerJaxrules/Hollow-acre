@@ -3957,3 +3957,13 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B2 her run r2 critic] **A sleeve the same cream as the collar reads as a sash starting at the neck; shade the
   shoulder** **[repeated: r7, r15, r18, r21 sash]**: a 1 px darker sleeve-shade line where the sleeve leaves the
   shoulder parts it from the collar. A far arm's small hand at the apron bow reads as noise: hide it in that pose.
+- [P1 B2 her run r3 critic, run S 5.0, run E 6.0, run N 5.0, run W 6.0 (hidden walks S 5.5/5.5, E 6.0/5.5, N 5.0/5.0,
+  W 6.0/5.5); run E and run W PASS under the same-round rule (SH_PARITY_PLAN §1) and are locked at round 3; her walk N
+  and walk W pass and are locked at round 6] **A run from the front needs the fists pumping, one up at the bust and one
+  back, swapping; fists at the waist read as hands on hips** (a JIG).
+- [P1 B2 her run r3 critic] **A planted foot holds through the push: the push leg is the longest on the push frame**:
+  from behind, a push leg folded on the push frame left the foot down two frames and the sole jumped about 6 px up the
+  frame, so she HOPPED; fold it on the flight frame after.
+- [P1 B2 her run r3 critic] **Lift only the hem over the knee, with a crease; a level lift reads as a shorter apron.**
+- [P1 B2 her run r3 critic] **On the tuck frames, boots need a lit edge or they sink into the trousers and outline** (in
+  grey and at night). A cream forearm crossing the chest under the collar reads as a V KERCHIEF: a 1 px shade line.
