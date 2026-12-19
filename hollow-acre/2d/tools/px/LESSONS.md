@@ -3749,3 +3749,20 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the temple hair at the outer end. Side on, pulling the back of the head in 2 px and making the ear 3 rows turns a hair
   block into a band without baring the skull. Cream undersides over grey gaps can read as ICICLES in grey: check the
   grey view after moving a collar's shadow into its gaps.
+- [reset man r4 critic, idles 7.0 (down from 7.5; bar 9.0), walk S 6.5 (under its lock), walk E 7.0] **Cream clumps over
+  dark gaps read as ICICLES: keep gaps 1 row and shade inside the white** (my own r4 risk, confirmed in grey and at night,
+  worst from behind and in walk S): moving all the cool shadow out of a fur collar into its gaps left white teeth over
+  dark notches. Anne's fur works because the cool shading sits inside the white mass: gaps 1 row deep, unevenly spaced,
+  rounded clump ends, and 2-3 curl marks in the cream's cool step inside the top and on the shaded end.
+- [reset man r4 critic] **A face needs an iris glint and a lip tone to read at 1x**: a set brow and a turned-down corner
+  read wary at 4x and blank at 1x. A glint the sclera's value beside the sclera is no glint: border it with the dark
+  iris. A skin-shadow lower lip under the mouth makes a mouth corner show at 1x.
+- [reset man r4 critic] **A narrow dark V at the throat reads as a TIE** (or a bolo) at 1x and in grey: an open collar is
+  wide at the top (4-5 px under the chin) and short, skin at its centre, the accent as two side panels.
+- [reset man r4 critic] **Walk polish that drops a walk below its lock is reverted** (walk S's collar tips hanging 2 rows
+  on the lag frames: 6.5 against its 7.0 lock); and a lag that moves a block of a garment 2 rows reads as a LUMP, not a
+  lag (walk E's collar back): lag a tip 1 px, never a whole part.
+- [reset man r4 critic] What worked: a lit plane that tapers with the form, ending on a dark hem row, reads as form, not
+  stripes; side on, a hand on the back of the hip with the elbow out behind reads as an arm; a side head pulled in behind
+  a 3-row ear with the hair as a band reads as short hair under a hat. **[repeated: r16]** But that band must sit two
+  value steps under the skin or it reads shaved in grey.
