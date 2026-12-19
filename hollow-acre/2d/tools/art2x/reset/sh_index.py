@@ -19,6 +19,17 @@ outline, the fixed colours, the derived ones; {"rows":[12,16]} on a tool sheet).
   - no soft alpha.
 The index lists each sheet with its source, its rows, the frames it draws (a 9-bit mask per row) and its keys, and each
 body's data file (body_<f|m>.json). The loader (src/sh1.js) reads only the index; with no sheets listed nothing changes.
+
+P1 B4: the per-frame tool sheets, pl_tool_<kind>_<back|front|smear>_<f|m> (sheet.py from the tool locks), are checked too:
+  - their size and rows (432x256, rows 12-15), their frames only the clip table's thrust frames, no soft alpha, no #ff00ff;
+  - their colours: only their keys (TOOL_PAL's letters, each at TOOL_PAL's own colour in src/toolfx.js, so the grade's recolour
+    finds them), the outline and the fixed colours (the haft's lit edge), which never recolour;
+  - a kind's set is whole for its body: back, front and smear, each listing the same frames;
+  - the smear's z: 'top' or 'back' for each frame it draws pixels in (null for a frame with none);
+  - the body's data (body_<f|m>.json "tools") has a tip [x, y] inside the frame for every frame the set lists, and the anchors;
+  - each row the set lists is listed by every one of that body's layer sheets of that tool that lists any frame there
+    (a noted mismatch only: the loader's complete-row rule then keeps the row today's, whole).
+Their index entries add the tool's kind, the part and (the smear) z.
 """
 import glob, json, os, re, sys
 import numpy as np
@@ -31,6 +42,15 @@ PLDIR = os.path.join(SHDIR, 'pl')
 TODAY = os.path.join(G2D, 'spr', 'lpc', 'pl')
 FW, FH = 48, 64
 NAME = re.compile(r'^pl_(base|hair|beard|top|bottom|outer|shoes|hat|glasses|acc)(_[a-z0-9_]+?)??(_hoe|_can|_pick|_axe|_rod)?_(f|m)$')
+TOOLNAME = re.compile(r'^pl_tool_(hoe|can|pick|axe|rod)_(back|front|smear)_(f|m)$')
+TOOL_PARTS = ('back', 'front', 'smear')
+
+
+def toolfx_pal():
+    """src/toolfx.js's TOOL_PAL: letter -> (r, g, b)"""
+    js = open(os.path.join(G2D, 'src', 'toolfx.js')).read()
+    m = re.search(r'const TOOL_PAL=\{(.*?)\};', js)
+    return {k: tuple(int(v) for v in re.findall(r'\d+', c)) for k, c in re.findall(r'(\w):\[([^\]]*)\]', m.group(1))}
 
 
 def hexrgb(h):
@@ -164,6 +184,115 @@ def check_sheet(n, strict):
     return entry, errs, notes
 
 
+def check_tool_sheet(n):
+    """a per-frame tool sheet (P1 B4): -> (index entry, errors, notes)"""
+    errs, notes = [], []
+    kind, part, b = TOOLNAME.match(n).groups()
+    js = json.load(open(os.path.join(PLDIR, n + '.json')))
+    im = Image.open(os.path.join(PLDIR, n + '.png'))
+    if js.get('rows') != [12, 16]:
+        errs.append('%s: rows %s (a tool sheet holds rows 12-15: [12,16])' % (n, js.get('rows')))
+    if js.get('tool') != kind or js.get('part') != part:
+        errs.append('%s: its JSON says tool %r, part %r' % (n, js.get('tool'), js.get('part')))
+    if im.size != (432, 256):
+        errs.append('%s: %dx%d, wanted 432x256' % (n, im.size[0], im.size[1]))
+        return None, errs, notes
+    a = np.array(im.convert('RGBA'))
+    px = drawn(a, 12, 4)
+    fr = {int(r): v for r, v in js.get('frames', {}).items()}
+    for r, v in px.items():
+        if v & ~fr.get(r, 0):
+            errs.append('%s: row %d has pixels in frames it does not list (%s)' % (n, r, bin(v & ~fr.get(r, 0))))
+    for r, v in fr.items():
+        if not 12 <= r < 16:
+            errs.append('%s: lists row %d, outside its rows' % (n, r))
+        elif v & ~VALID.get(r, 0):
+            errs.append('%s: row %d draws frames the clip table does not have (%s)' % (n, r, bin(v & ~VALID.get(r, 0))))
+    al = a[..., 3]
+    if ((al > 0) & (al < 255)).any():
+        errs.append('%s: soft alpha in %d px' % (n, int(((al > 0) & (al < 255)).sum())))
+    keys = js.get('keys', {})
+    pal = toolfx_pal()
+    for k, h in keys.items():
+        if k not in pal:
+            errs.append('%s: key %r is not one of toolfx.js TOOL_PAL\'s' % (n, k))
+        elif hexrgb(h) != pal[k]:
+            errs.append('%s: key %s drawn %s, TOOL_PAL has %s (the grade recolour would miss it)' % (n, k, h, pal[k]))
+    fixed = {hexrgb(c) for c in js.get('fixed', [])}
+    if len({hexrgb(h) for h in keys.values()}) != len(keys) or fixed & {hexrgb(h) for h in keys.values()} or hexrgb(js.get('outline', '#2e1a01')) in fixed | {hexrgb(h) for h in keys.values()}:
+        errs.append('%s: a colour is both a key and fixed, or two keys share one' % n)
+    ok = {hexrgb(js.get('outline', '#2e1a01'))} | {hexrgb(h) for h in keys.values()} | fixed
+    cols = {tuple(int(v) for v in p) for p in a[al > 0][:, :3]}
+    if (255, 0, 255) in cols:
+        errs.append('%s: #ff00ff (the hat cut mark) in a tool sheet' % n)
+    bad = cols - ok
+    if bad:
+        errs.append('%s: %d colours not in its keys: %s' % (n, len(bad), ['#%02x%02x%02x' % c for c in sorted(bad)][:8]))
+    z = js.get('z')
+    if part == 'smear':
+        z = z or {}
+        for r, v in fr.items():
+            zr = z.get(str(r))
+            if not isinstance(zr, list) or len(zr) != 8:
+                errs.append('%s: row %d has no z for its 8 frames' % (n, r))
+                continue
+            for c in range(8):
+                has = px.get(r, 0) >> c & 1
+                if has and zr[c] not in ('top', 'back'):
+                    errs.append('%s: row %d frame %d draws a smear with z %r (top or back)' % (n, r, c, zr[c]))
+                if not has and zr[c] is not None:
+                    errs.append('%s: row %d frame %d has z %r and no smear' % (n, r, c, zr[c]))
+    elif z is not None:
+        errs.append('%s: z on a %s part (only the smear has a z)' % (n, part))
+    entry = {'src': 'spr/sh/pl/%s.png' % n, 'rows': [12, 16], 'frames': {str(r): v for r, v in sorted(fr.items())},
+             'keys': keys, 'outline': js.get('outline', '#2e1a01'), 'fixed': js.get('fixed', []), 'tool': kind, 'part': part}
+    if part == 'smear':
+        entry['z'] = z
+    return entry, errs, notes
+
+
+def check_tool_sets(idx, bodies):
+    """each kind's per-frame tool sheets are a whole set with one frame list, and the body's data has their tips and anchors"""
+    errs, notes = [], []
+    sets = {}
+    for n, e in idx.items():
+        m = TOOLNAME.match(n)
+        if m:
+            sets.setdefault((m.group(1), m.group(3)), {})[m.group(2)] = e
+    for (kind, b), S in sorted(sets.items()):
+        miss = [p for p in TOOL_PARTS if p not in S]
+        if miss:
+            errs.append('pl_tool_%s_*_%s: no %s sheet' % (kind, b, '/'.join(miss)))
+            continue
+        frs = {p: S[p]['frames'] for p in TOOL_PARTS}
+        if len({json.dumps(v, sort_keys=True) for v in frs.values()}) > 1:
+            errs.append('pl_tool_%s_*_%s: back, front and smear list different frames %s' % (kind, b, frs))
+        d = bodies.get(b)
+        T = ((d or {}).get('tools') or {}).get('_' + kind) or {}
+        for r, m in frs['back'].items():
+            tip = (T.get('tip') or {}).get(r)
+            anc = (T.get('anc') or {}).get(r) or {}
+            for c in range(9):
+                if not m >> c & 1:
+                    continue
+                t = tip[c] if isinstance(tip, list) and c < len(tip) else None
+                if not (isinstance(t, list) and len(t) == 2 and 0 <= t[0] < FW and 0 <= t[1] < FH):
+                    errs.append('body_%s.json: tools._%s has no tip inside the frame for row %s frame %d (%r)' % (b, kind, r, c, t))
+                a = anc.get(str(c))
+                if not (isinstance(a, list) and len(a) == 4):
+                    errs.append('body_%s.json: tools._%s has no face anchor for row %s frame %d' % (b, kind, r, c))
+            # the body's own sheets of this tool: a row the set lists, listed whole by each that lists it at all
+            for n, e in idx.items():
+                mm = NAME.match(n)
+                if mm and mm.group(3) == '_' + kind and mm.group(4) == b:
+                    v = int(e['frames'].get(r, 0))
+                    if v and v & m != m:
+                        notes.append('%s: row %s lists %s, its tool set %s (the row stays today\'s, whole)' % (n, r, bin(v), bin(m)))
+        notes.append('pl_tool_%s_*_%s: rows %s per frame (back, front, smear), tips and anchors in body_%s.json' % (
+            kind, b, ', '.join('%s %s' % (r, bin(m)) for r, m in sorted(frs['back'].items())), b))
+    return errs, notes
+
+
 def main():
     global PLDIR
     if '--dir' in sys.argv:
@@ -184,7 +313,7 @@ def main():
         if not os.path.exists(os.path.join(PLDIR, n + '.png')):
             errs.append('%s: JSON without its PNG' % n)
             continue
-        e, er, no = check_sheet(n, strict)
+        e, er, no = check_tool_sheet(n) if TOOLNAME.match(n) else check_sheet(n, strict)
         errs += er
         notes += no
         if e:
@@ -195,7 +324,7 @@ def main():
     # a body's layer set is whole: each sheet has its five tool sheets
     for n in idx:
         m = NAME.match(n)
-        if m.group(3):
+        if not m or m.group(3):
             continue
         for t in ('_hoe', '_can', '_pick', '_axe', '_rod'):
             tn = n[:-2] + t + n[-2:]
@@ -212,6 +341,10 @@ def main():
     for b in {n[-1] for n in idx}:
         if b not in body:
             errs.append('sheets for body %s without body_%s.json' % (b, b))
+    bd = {b: json.load(open(os.path.join(PLDIR, 'body_%s.json' % b))) for b in body}
+    er, no = check_tool_sets(idx, bd)
+    errs += er
+    notes += no
     for x in notes:
         print('note', x)
     for x in errs:

@@ -7,6 +7,8 @@
                                                            and her idle frame 0 held over the breath's frames 1-2 (INSTALL)
     python3 -I sheet.py check [--body f|m|both]            the split, put back together in Python, gives every frame
     python3 -I sheet.py installed [--body f]               the installed cells as JSON: [row, col, frame, its lock, held]
+    python3 -I sheet.py installed --tools [--body f]       the tool locks' installed cells as JSON: [tool group, facing, row,
+                                                           col, body lock, composed lock, tip, smear z]
 
 Today's layout (spr/lpc/farmer.json): the full sheet 432x1856 (9 columns by 29 rows of 48x64 frames, the feet on row 60)
 and the five tool sheets 432x256 (rows 12-15, JSON {"rows":[12,16]}). One sheet per layer per tool group:
@@ -230,9 +232,9 @@ POLISH_BOX.update({'slash_legs': (12, 50, 38, 64)})
 # fresh render matched judge/her_axe_r4 (every file, 0 px). A tool lock holds, per thrust frame: the body
 # (f_thrust_<F>_<k>.png, the parts' composition), the frame with its tool composed in the game's order
 # (f_thrust_axe_<F>_<k>.png: the back part, the body, the front part, the smear on its z) and the tool's data
-# (tools.json: origin, back, front, tip and smear, as tools_<b>.py types them). They are NOT installed: the thrust rows
-# stay today's until the per-frame tool sheets are hooked up behind the flag (P1_ROLLOUT §4.4 item 4), so locks() and
-# the install leave them out; check() holds them with check_tool_locks()
+# (tools.json: origin, back, front, tip and smear, as tools_<b>.py types them). check() holds them with check_tool_locks().
+# They ARE installed (P1 B4 hookup, behind ?sh=1), from the lock folders alone: the body into the tool's own sheets, the tool
+# into its per-frame tool sheets (tool_install() and tool_sheets() below); locks() and the walking sheet's install leave them out
 TOOL_LOCKS = {'f': {('axe', 'E'): 'thrust_axe_E_r4', ('axe', 'W'): 'thrust_axe_W_r4'}}
 # tool lock polish: (body, tool, facing, frame) -> [box names]: inside the boxes (x0, y0, x1, y1, exclusive) the body and
 # the tool may change and the frame's tool data is not held; outside them every pixel stays as locked
@@ -283,6 +285,160 @@ def check_tool_locks(b):
                                                                           int((dt & inside).sum())) if opened else '',
                 'the same' if same else ('changed (lock polish)' if opened else 'CHANGED')))
     return bad
+
+
+# ---- P1 B4: the tools installed per frame (P1_ROLLOUT §4.4 item 4), FROM THE LOCKS ONLY (no working tools module is read: tools_f.py
+# may be mid-edit). For each tool lock (TOOL_LOCKS: the axe E and W at round 4):
+#   - its body frames, split into the layers by their letters (the parts say only which layer a pixel goes to, as for every lock), at
+#     that facing's thrust row (rows 12-15: N W S E) of that tool's OWN layer sheets (pl_<part>_<id>_<tool>_<b>), never the other
+#     tools' or the walking sheet's. The facings with no lock (the axe's S and N) stay empty there, so their rows are today's, whole;
+#   - its parts, in three per-frame tool sheets in the tool layout (432x256, rows 12-15, JSON {"rows":[12,16]}):
+#         pl_tool_<kind>_back_<b>    drawn before the body (src/main.js d.player: toolOverlay 'back')
+#         pl_tool_<kind>_front_<b>   drawn after it (toolOverlay 'front')
+#         pl_tool_<kind>_smear_<b>   the swing's smear, on its own z per frame (the JSON's "z": 'top' after the front part, over the
+#                                    crown as Sun Haven's smear lies; 'back' before the back part; null where the frame has none)
+#     each listing the frames it draws (a whole row: a frame with no such part is drawn, and empty), its keys (TOOL_PAL's letters at
+#     the colours the art is drawn in: the game recolours them by the metal grade), the outline and the fixed colours (the haft's lit
+#     edge h), which never recolour;
+#   - each frame's tip (where hitFx throws its chips), with the frames' face anchors and head tops, in body_<b>.json "tools".
+# The game draws a tool row per frame only when the body's row and the tool's are both whole (src/sh1.js, the complete-row rule).
+# The colours as the locks were drawn (tools_f.py at the axe's round 4 lock, git 2078fee3): TOOL_PAL's keys at TOOL_PAL's colours
+# (src/toolfx.js; tool_keys_check() holds them to it), the reset's outline o and the haft's lit edge h. Pinned here, and each lock's
+# parts in them over its body must give its composed frames, 0 px (tool_lock_frames())
+TOOL_RGB = {'D': (84, 52, 28), 'M': (124, 82, 46), 'L': (176, 126, 76),
+            's': (60, 64, 76), 'b': (92, 98, 112), 'm': (150, 156, 170), 'l': (204, 210, 222), 'e': (244, 248, 252)}
+TOOL_KEYS = {k: '#%02x%02x%02x' % v for k, v in TOOL_RGB.items()}
+TOOL_FIXED = {'h': '#cc9e62'}
+TOOL_HEX = dict(TOOL_KEYS, o=C.OUTLINE, **TOOL_FIXED)
+TOOL_PARTS = ('back', 'front', 'smear')
+TOOL_ROW = B3A_ROW['thrust']
+
+
+def tool_keys_check():
+    """TOOL_KEYS against src/toolfx.js's TOOL_PAL (the keys the game recolours by grade): -> list of mismatches"""
+    import re
+    js = open(os.path.join(ROOT, 'src', 'toolfx.js')).read()
+    m = re.search(r'const TOOL_PAL=\{(.*?)\};', js)
+    pal = {k: tuple(int(v) for v in re.findall(r'\d+', c)) for k, c in re.findall(r'(\w):\[([^\]]*)\]', m.group(1))}
+    return ['%s: %s here, %s in toolfx.js' % (k, v, pal.get(k)) for k, v in TOOL_RGB.items() if pal.get(k) != v]
+
+
+def rgba_png(p):
+    a = np.array(Image.open(p).convert('RGBA'))
+    assert a.shape == (FH, FW, 4) and set(np.unique(a[..., 3])) <= {0, 255}, (p, a.shape)
+    return a
+
+
+def tool_cell(rows, x0, y0):
+    """one tool part (rows of the tool's letters) at (x0, y0) in a 48x64 frame, in the locks' colours"""
+    return C.render(C.compose([(C.part(rows), x0, y0)]), TOOL_HEX)
+
+
+def tool_parts_rgba(e):
+    """{part: 48x64 RGBA or None} of one lock frame entry (tools.json)"""
+    x0, y0 = e['origin']
+    sm = e.get('smear')
+    return {'back': tool_cell(e['back'], x0, y0) if e.get('back') else None,
+            'front': tool_cell(e['front'], x0, y0) if e.get('front') else None,
+            'smear': tool_cell(sm[2], sm[0], sm[1]) if sm else None}
+
+
+def tool_compose(e, body):
+    """a lock frame composed in the game's order: a 'back' smear, the back part, the body, the front part, a 'top' smear"""
+    P, z = tool_parts_rgba(e), (e.get('smear') or [None] * 4)[3]
+    out = np.zeros_like(body)
+    for a in ([P['smear']] if z == 'back' else []) + [P['back'], body, P['front']] + ([P['smear']] if z == 'top' else []):
+        if a is not None:
+            o = a[..., 3] > 0
+            out[o] = a[o]
+    return out
+
+
+def tool_lock_frames(b):
+    """(tool, facing) -> [(frame entry, body PNG, composed PNG)] for each tool lock of body b, from the lock folders alone; every
+    frame held: its parts in the pinned colours over its locked body, in the game's order, give its locked composed frame (0 px),
+    its smear's z is 'top' or 'back', and every part lies inside the 48x64 cell"""
+    out = {}
+    for (tool, f), folder in sorted(TOOL_LOCKS.get(b, {}).items()):
+        d = os.path.join(HERE, 'locked', folder)
+        J = json.load(open(os.path.join(d, 'tools.json')))
+        if J.get('tool') != tool or J.get('facing') != f or len(J.get('frames', [])) != 8:
+            raise SystemExit('%s: tools.json is not the %s %s swing in 8 frames' % (folder, tool, f))
+        fr = []
+        for k, e in enumerate(J['frames']):
+            bp = os.path.join(d, 'f_thrust_%s_%d.png' % (f, k))
+            cp = os.path.join(d, 'f_thrust_%s_%s_%d.png' % (tool, f, k))
+            sm = e.get('smear')
+            if sm and sm[3] not in ('top', 'back'):
+                raise SystemExit('%s frame %d: smear z %r' % (folder, k, sm[3]))
+            for rows, x0, y0 in [(e[p], *e['origin']) for p in ('back', 'front') if e.get(p)] + ([(sm[2], sm[0], sm[1])] if sm else []):
+                g = C.part(rows)
+                if x0 < 0 or y0 < 0 or x0 + len(g[0]) > FW or y0 + len(g) > FH:
+                    raise SystemExit('%s frame %d: a part outside the 48x64 cell' % (folder, k))
+            n = int((tool_compose(e, rgba_png(bp)) != rgba_png(cp)).any(axis=2).sum())
+            if n:
+                raise SystemExit('%s frame %d: its parts over its body are %d px from its composed lock' % (folder, k, n))
+            fr.append((e, bp, cp))
+        out[(tool, f)] = fr
+    return out
+
+
+def tool_install(b, keys, table, T=None):
+    """the tool locks' bodies as installed: {tool group: {layer: {cell: chars}}} and {tool group: {frame name: (letters, cells)}}"""
+    T = tool_lock_frames(b) if T is None else T
+    frames = SM.frames(b) if T else {}
+    lay, letters = {}, {}
+    for (tool, f), fr in sorted(T.items()):
+        t = '_' + tool
+        for k, (e, bp, cp) in enumerate(fr):
+            name, cell = 'thrust_%s_%d' % (f, k), (TOOL_ROW[f], k)
+            ch, own = split_frame(b, name, frames[name], bp)
+            assert (ch == letters_of(bp, b)).all(), name
+            letters.setdefault(t, {})[name] = (ch, [cell])
+            for L, c2 in frame_layer_chars(b, name, ch, own, keys, table).items():
+                lay.setdefault(t, {}).setdefault(L, {})[cell] = c2
+    return lay, letters
+
+
+def tool_install_diff(b, tlay, tlet, verbose=False):
+    """the tool locks' installed layers laid over each other in the game's order, against their body locks: px different"""
+    bad = 0
+    for t, F in sorted(tlet.items()):
+        for name, (ch, cells) in sorted(F.items()):
+            for cell in cells:
+                out = np.full((FH, FW), '.', dtype='<U1')
+                for L in sorted(tlay[t], key=lambda l: Z[l]):
+                    c = tlay[t][L].get(cell)
+                    if c is not None:
+                        out[c != '.'] = c[c != '.']
+                d = int((out != ch).sum())
+                bad += d
+                if verbose:
+                    print('%s install %s: %-11s cell %s: %d px different from its body lock' % (b, t, name, cell, d))
+    return bad
+
+
+def tool_sheets(T):
+    """the per-frame tool sheets of the tool locks: {(kind, part): [RGBA rows 12-15, {row: frames}, {row: [z per frame]} or None]}
+    and the tips {tool group: {row: [[x, y] per frame]}}"""
+    out, tips = {}, {}
+    for (tool, f), fr in sorted(T.items()):
+        r = TOOL_ROW[f]
+        for k, (e, bp, cp) in enumerate(fr):
+            P = tool_parts_rgba(e)
+            for part in TOOL_PARTS:
+                S = out.setdefault((tool, part), [np.zeros((4 * FH, COLS * FW, 4), np.uint8), {}, {} if part == 'smear' else None])
+                S[1][r] = S[1].get(r, 0) | 1 << k
+                if part == 'smear':
+                    S[2].setdefault(r, [None] * 8)[k] = e['smear'][3] if e.get('smear') else None
+                if P[part] is not None:
+                    S[0][(r - 12) * FH:(r - 11) * FH, k * FW:(k + 1) * FW] = P[part]
+            tips.setdefault('_' + tool, {}).setdefault(r, [None] * 8)[k] = list(e['tip'])
+    return out, tips
+
+
+def tool_sheet_names(b, T):
+    return ['pl_tool_%s_%s_%s' % (tool, part, b) for tool in sorted({t for t, _ in T}) for part in TOOL_PARTS]
 
 
 def lock_png(f, name):
@@ -609,30 +765,36 @@ def build(b):
     for name, cells, truth in frame_specs(b):
         ch, lay = split_frame(b, name, frames[name], truth)
         letters[name] = (ch, cells)
-        key, dx, dy = table[name]
-        for L in LAYERS[b]:
-            if L in HEAD_ITEMS and L in keys[key]:
-                kc, km = keys[key][L]
-                c2 = np.full((FH, FW), '.', dtype='<U1')
-                ys, xs = np.nonzero(km)
-                for y, x in zip(ys, xs):
-                    yy, xx = y + dy, x + dx
-                    if 0 <= yy < FH and 0 <= xx < FW:
-                        c2[yy, xx] = kc[y, x]
-                # pre-occlusion: the key keeps its pixels where this frame shows it or a higher layer covers it, and leaves out
-                # the ones a lower layer shows over it in this frame (his chin over the neckerchief's knot)
-                mine = lay == L
-                above = np.vectorize(lambda l: bool(l) and Z[l] > Z[L])(lay)
-                c2 = np.where(mine | above, c2, '.')
-                # the table's drawing gives exactly the pixels the split gives this layer
-                assert (c2[mine] == ch[mine]).all() and (c2 != '.')[mine].all(), (b, name, L, 'head table != frame')
-                for c in cells:
-                    out[L][c] = c2
-            else:
-                c2 = np.where(lay == L, ch, '.')
-                for c in cells:
-                    out[L][c] = c2
+        for L, c2 in frame_layer_chars(b, name, ch, lay, keys, table).items():
+            for c in cells:
+                out[L][c] = c2
     return out, table, keys, letters
+
+
+def frame_layer_chars(b, name, ch, lay, keys, table):
+    """{layer: chars} of one split frame: each layer's own pixels; a head item drawn from its head key, placed by the table"""
+    key, dx, dy = table[name]
+    out = {}
+    for L in LAYERS[b]:
+        if L in HEAD_ITEMS and L in keys[key]:
+            kc, km = keys[key][L]
+            c2 = np.full((FH, FW), '.', dtype='<U1')
+            ys, xs = np.nonzero(km)
+            for y, x in zip(ys, xs):
+                yy, xx = y + dy, x + dx
+                if 0 <= yy < FH and 0 <= xx < FW:
+                    c2[yy, xx] = kc[y, x]
+            # pre-occlusion: the key keeps its pixels where this frame shows it or a higher layer covers it, and leaves out
+            # the ones a lower layer shows over it in this frame (his chin over the neckerchief's knot)
+            mine = lay == L
+            above = np.vectorize(lambda l: bool(l) and Z[l] > Z[L])(lay)
+            c2 = np.where(mine | above, c2, '.')
+            # the table's drawing gives exactly the pixels the split gives this layer
+            assert (c2[mine] == ch[mine]).all() and (c2 != '.')[mine].all(), (b, name, L, 'head table != frame')
+            out[L] = c2
+        else:
+            out[L] = np.where(lay == L, ch, '.')
+    return out
 
 
 # ---- the sheets
@@ -663,6 +825,12 @@ def write(outdir, b, install=False):
     lay, table, keys, letters = build(b)
     if install:
         lay, letters = install_only(b, lay, letters)
+    # P1 B4: the tool locks, from their folders alone (the body into the tool's own sheets, the tool into its per-frame sheets)
+    T = tool_lock_frames(b)
+    tlay, tlet = tool_install(b, keys, table, T)
+    bad = tool_install_diff(b, tlay, tlet)
+    if bad:
+        raise SystemExit('%s: the tool locks\' layers give %d px different from their body locks' % (b, bad))
     names = []
     for L, cells in lay.items():
         sheet = LAYERS[b][L][0]
@@ -680,18 +848,35 @@ def write(outdir, b, install=False):
         json.dump(dict(kj, frames=fr), open(os.path.join(outdir, n + '.json'), 'w'), separators=(',', ':'), sort_keys=True)
         names.append(n)
         # the five tool sheets: rows 12-15. P1 B3a: the swing tools (SWING_TOOLS) take the thrust rows' body (the tools
-        # themselves are B4's); the can and the rod keep their rows empty, so the loader falls back to today's there
+        # themselves are B4's); the can and the rod keep their rows empty, so the loader falls back to today's there.
+        # P1 B4: a tool lock's body frames go into its own tool's sheet at their cells (the install: only those; the rest of
+        # rows 12-15 empty, today's)
         for t in TOOLS[1:]:
             tn = '%s%s_%s' % (sheet, t, b)
             ts = full[12 * FH:16 * FH].copy()
             tfr = {k: v for k, v in fr.items() if 12 <= int(k) < 16}
-            if t not in SWING_TOOLS:
+            if install or t not in SWING_TOOLS:
                 ts[:] = 0
                 tfr = {}
+            for (r, c), chars in tlay.get(t, {}).get(L, {}).items():
+                ts[(r - 12) * FH:(r - 11) * FH, c * FW:(c + 1) * FW] = rgba_of(chars, b)
+                tfr[str(r)] = tfr.get(str(r), 0) | 1 << c
             Image.fromarray(ts, 'RGBA').save(os.path.join(outdir, tn + '.png'), optimize=True)
             json.dump(dict(kj, rows=[12, 16], frames=tfr), open(os.path.join(outdir, tn + '.json'), 'w'), separators=(',', ':'), sort_keys=True)
             names.append(tn)
-    json.dump(body_json(b, letters, table), open(os.path.join(outdir, 'body_%s.json' % b), 'w'), separators=(',', ':'))
+    # P1 B4: the per-frame tool sheets (back, front, smear), each with its keys, outline, fixed colours and (the smear) z per frame
+    sheets, tips = tool_sheets(T)
+    for (tool, part), (a, fr, z) in sorted(sheets.items()):
+        n = 'pl_tool_%s_%s_%s' % (tool, part, b)
+        Image.fromarray(a, 'RGBA').save(os.path.join(outdir, n + '.png'), optimize=True)
+        js = {'rows': [12, 16], 'frames': {str(r): m for r, m in sorted(fr.items())}, 'tool': tool, 'part': part,
+              'keys': TOOL_KEYS, 'outline': C.OUTLINE, 'fixed': sorted(TOOL_FIXED.values())}
+        if z is not None:
+            js['z'] = {str(r): v for r, v in sorted(z.items())}
+        json.dump(js, open(os.path.join(outdir, n + '.json'), 'w'), separators=(',', ':'), sort_keys=True)
+        names.append(n)
+    tools = {t: {'letters': tlet[t], 'tip': tips.get(t, {})} for t in tlet}
+    json.dump(body_json(b, letters, table, tools), open(os.path.join(outdir, 'body_%s.json' % b), 'w'), separators=(',', ':'))
     return names
 
 
@@ -699,12 +884,39 @@ def write(outdir, b, install=False):
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 
 
-def body_json(b, letters, table):
+def body_json(b, letters, table, tools=None):
     """the face anchors in WD_ANC's form ([cx, hy, flags, torso top] per row and column) for the frames this body has
     art for, found from the eye letters (cx the column left of the eyes' middle, hy the eyes' top row, as today's anchors
     sit on today's base); the head top per frame (holdDraw); the HUD crop box around idle S frame 0's face. Frames
-    without art keep today's (the loader reads today's where this has none)"""
+    without art keep today's (the loader reads today's where this has none). P1 B4: "tools", per tool group drawn per
+    frame ({group: {'letters', 'tip'}}): that group's own anchors and head tops for its rows 12-15 (as WD_ANC keeps 4 rows
+    a tool), and each frame's tip [x, y] in frame px (hitFx's chips; the water and the line later)"""
     farmer = json.load(open(os.path.join(ROOT, 'spr', 'lpc', 'farmer.json')))
+    anc, top = anchors_of(b, letters, table)
+    ch = letters['idle_S'][0]
+    ys, xs = np.nonzero(np.isin(ch, list('wgij')))
+    cx, ey = (int(xs.min()) + int(xs.max())) // 2, int(ys.min())
+    # the sample's costume as a look (P1_ROLLOUT §5.6: the default look under the flag), every slot at its first pick
+    it, col = {}, {}
+    for L, (sheet, slots, _) in LAYERS[b].items():
+        if L != 'base':
+            it[{'neck': 'neck'}.get(L, L)] = sheet.split('_', 2)[2]
+        for look, kind, steps in slots.values():
+            if all(ch in C.PAL[b] for ch in steps):
+                col[look] = first_pick(b, look)
+    out = {'v': 1, 'body': b, 'anc': anc, 'headTop': top, 'hud': [cx - 13, ey - 9, 28, 24],
+           'hands': farmer['hands'], 'look': {'v': 1, 'it': it, 'pat': {}, 'c': col},
+           'note': 'anc/headTop: only the frames this body has art for; the rest are today\'s'}
+    if tools:
+        out['tools'] = {}
+        for t, d in sorted(tools.items()):
+            ta, tt = anchors_of(b, d['letters'], table)
+            out['tools'][t] = {'anc': ta, 'headTop': tt, 'tip': {str(r): v for r, v in sorted(d['tip'].items())}}
+    return out
+
+
+def anchors_of(b, letters, table):
+    """{row: {col: anchor}} and {row: {col: head top}} of frames {name: (letters, cells)}"""
     anc, top = {}, {}
     for name, (ch, cells) in letters.items():
         f = name.split('_')[1]
@@ -733,20 +945,7 @@ def body_json(b, letters, table):
         for r, c in cells:
             anc.setdefault(str(r), {})[str(c)] = a
             top.setdefault(str(r), {})[str(c)] = int(op.min())
-    ch = letters['idle_S'][0]
-    ys, xs = np.nonzero(np.isin(ch, list('wgij')))
-    cx, ey = (int(xs.min()) + int(xs.max())) // 2, int(ys.min())
-    # the sample's costume as a look (P1_ROLLOUT §5.6: the default look under the flag), every slot at its first pick
-    it, col = {}, {}
-    for L, (sheet, slots, _) in LAYERS[b].items():
-        if L != 'base':
-            it[{'neck': 'neck'}.get(L, L)] = sheet.split('_', 2)[2]
-        for look, kind, steps in slots.values():
-            if all(ch in C.PAL[b] for ch in steps):
-                col[look] = first_pick(b, look)
-    return {'v': 1, 'body': b, 'anc': anc, 'headTop': top, 'hud': [cx - 13, ey - 9, 28, 24],
-            'hands': farmer['hands'], 'look': {'v': 1, 'it': it, 'pat': {}, 'c': col},
-            'note': 'anc/headTop: only the frames this body has art for; the rest are today\'s'}
+    return anc, top
 
 
 # ---- the check: the layers, laid over each other in the game's order, give every frame
@@ -815,6 +1014,32 @@ def check(b):
               '%d cells drawn outside the install' % (b, len(ilet), len(cells_all), d_all, stray))
         for k in sorted(per):
             print('%s install: %-9s %d cells, cols %s' % (b, k, len(per[k]), sorted(per[k])))
+    # P1 B4: the tool locks as installed, from their folders alone: their bodies split into the tool's own sheets give each
+    # cell its body lock, and the per-frame tool sheets over them in the game's order give each its composed lock; TOOL_KEYS
+    # are toolfx.js's TOOL_PAL
+    T = tool_lock_frames(b)
+    if T:
+        tlay, tlet = tool_install(b, keys, table, T)
+        d = tool_install_diff(b, tlay, tlet)
+        sheets, tips = tool_sheets(T)
+        dt = 0
+        for (tool, f), fr in sorted(T.items()):
+            t, r = '_' + tool, TOOL_ROW[f]
+            for k, (e, bp, cp) in enumerate(fr):
+                body = rgba_of(tlet[t]['thrust_%s_%d' % (f, k)][0], b)
+                cell = lambda part: sheets[(tool, part)][0][(r - 12) * FH:(r - 11) * FH, k * FW:(k + 1) * FW]
+                z = sheets[(tool, 'smear')][2][r][k]
+                out = np.zeros_like(body)
+                for a in ([cell('smear')] if z == 'back' else []) + [cell('back'), body, cell('front')] + ([cell('smear')] if z == 'top' else []):
+                    out[a[..., 3] > 0] = a[a[..., 3] > 0]
+                dt += int((out != rgba_png(cp)).any(axis=2).sum())
+                dt += tips[t][r][k] != list(e['tip'])
+        kb = tool_keys_check()
+        bad += (d > 0) + (dt > 0) + len(kb)
+        print('%s install tools: %s at %d cells (rows %s), composed from the installed layers against their body locks: %d px '
+              'different; with the per-frame tool sheets against their composed locks: %d px different; tool keys against '
+              'toolfx.js TOOL_PAL: %s' % (b, ', '.join('%s %s' % k for k in sorted(T)), sum(len(cs) for F in tlet.values() for _, cs in F.values()),
+                                          sorted({TOOL_ROW[f] for _, f in T}), d, dt, kb or 'the same'))
     return bad
 
 
@@ -829,6 +1054,12 @@ if __name__ == '__main__':
     elif cmd == 'write':
         for b in bodies:
             print(b, len(write(sys.argv[2], b, '--install' in sys.argv)), 'sheets')
+    elif cmd == 'installed' and '--tools' in sys.argv:
+        # the tool locks' installed cells: [tool group, facing, row, col, body lock, composed lock, tip, smear z]
+        b = bodies if bodies in ('f', 'm') else 'f'
+        print(json.dumps([['_' + tool, f, TOOL_ROW[f], k, os.path.relpath(bp, HERE), os.path.relpath(cp, HERE), list(e['tip']),
+                           e['smear'][3] if e.get('smear') else None]
+                          for (tool, f), fr in sorted(tool_lock_frames(b).items()) for k, (e, bp, cp) in enumerate(fr)]))
     elif cmd == 'installed':
         b = bodies if bodies in ('f', 'm') else 'f'
         lk = {n: png for n, png, _ in locks(b)}
