@@ -133,11 +133,11 @@ def frame_specs(b):
         truth = lock_png(f, name) if b == 'f' and locked else None
         out.append((name, [((IDLE_ROW if clip == 'idle' else WALK_ROW)[f], int(k))], truth))
     # P1 B2: her run (sample.frames_run), rows 4-7, frames 1-8. Run E and run W passed under the same-round rule (rounds
-    # 2 and 3 each within 0.5 of the best hidden walk), locked at round 3, their round 4 and round 5 polish kept
-    # (locked/run_E_r5, run_W_r5); run S passed (rounds 4 and 5) and is locked at round 5 (locked/run_S_r5); N new
+    # 2 and 3 each within 0.5 of the best hidden walk), locked at round 3; run S passed (rounds 4 and 5), run N passed
+    # (rounds 5 and 6); all four locked at round 6, their round 6 polish kept (locked/run_<F>_r6)
     for name in SM.frames_run(b):
         clip, f, k = name.split('_')
-        out.append((name, [(RUN_ROW[f], int(k))], lock_png(f, name) if b == 'f' and f in 'SEW' else None))
+        out.append((name, [(RUN_ROW[f], int(k))], lock_png(f, name) if b == 'f' else None))
     # lock polish: a locked frame opened for one fix takes its pixels from the parts (no truth), and the check holds its
     # difference from the lock to the opened regions (locks())
     return [(n, c, None if (b, n) in POLISH else t) for n, c, t in out]
@@ -184,16 +184,17 @@ POLISH_BOX = {'flick': (6, 28, 13, 39), 'legs': (14, 48, 36, 63), 'sleeve': (14,
 # 'run_forearm'; S's swung-back sleeve ('elbow', frames 2-4 and 6-8) a tone darker than the forward one on the
 # screen-left side and slanting its lower 2 rows 1 px in toward the hip on both, inside 'run_sleeve_s'
 POLISH_BOX.update({'run_legs_s': (13, 48, 36, 64), 'run_sleeve_s': (12, 36, 37, 47), 'run_forearm_e': (22, 36, 38, 48)})
-POLISH = {('f', 'run_%s_%d' % (f, k)): ('run_legs',) for f in 'EW' for k in range(1, 9)}
-POLISH.update({('f', 'run_S_%d' % k): ('run_legs_s',) for k in range(1, 9)})
-POLISH.update({('f', 'run_S_%d' % k): ('run_legs_s', 'run_sleeve_s') for k in (2, 3, 4, 6, 7, 8)})
-POLISH.update({('f', 'run_E_%d' % k): ('run_legs', 'run_forearm_e') for k in (1, 2, 4, 5, 6, 8)})
-POLISH.update({('f', 'run_W_%d' % k): ('run_legs', 'run_forearm') for k in (4, 5, 6)})
+# Round 6's verdict (blind: run S 5.5, run E 6.0, run N 5.5, run W 6.0; hidden walks S 5.5/5.0, E 6.0/5.5, N 4.5/5.0,
+# W 6.0/5.5): the S, E and W polish better than the round 5 locks and KEPT; run N passes (rounds 5 and 6 each 5.5
+# against a best hidden 5.0, and it beats today's run): HER RUN PASSES in all four facings. All four locked at round 6
+# (locked/run_S_r6, run_E_r6, run_W_r6, run_N_r6) after a fresh render matched judge/her_run_r6's 1x strip (S, E and W
+# its polish sheet too) and the round 6 sheets, 0 px; no frame open
+POLISH = {}
 
 
 def lock_png(f, name):
     """her lock PNG for a frame: idle frame 0 and walk S/E at their lock rounds, the blink (idle frame 3; facing N
-    frame 3 is frame 0), walk N/W at round 6, run S/E/W at round 5"""
+    frame 3 is frame 0), walk N/W at round 6, the run (all four facings) at round 6"""
     L = os.path.join(HERE, 'locked')
     if name == 'idle_N_3':
         return os.path.join(L, 'her_r21_idle_N.png')
@@ -202,7 +203,7 @@ def lock_png(f, name):
     if name.startswith('idle'):
         return os.path.join(L, 'her_r4h_idle_E.png' if f == 'E' else 'her_r21_idle_%s.png' % f)
     if name.startswith('run'):
-        return os.path.join(L, 'run_%s_r5' % f, 'f_%s.png' % name)
+        return os.path.join(L, 'run_%s_r6' % f, 'f_%s.png' % name)
     return os.path.join(L, {'E': 'walk_E_r6h', 'S': 'walk_S_r21', 'N': 'walk_N_r6', 'W': 'walk_W_r6'}[f], 'f_%s.png' % name)
 
 
@@ -212,7 +213,7 @@ def locks(b):
         return []
     names = ['idle_' + f for f in 'SWNE'] + ['walk_%s_%d' % (f, k) for k in range(1, 9) for f in 'SE'] + \
         ['idle_%s_3' % f for f in 'SWNE'] + ['walk_%s_%d' % (f, k) for k in range(1, 9) for f in 'NW'] + \
-        ['run_%s_%d' % (f, k) for k in range(1, 9) for f in 'SEW']
+        ['run_%s_%d' % (f, k) for k in range(1, 9) for f in 'SEWN']
     return [(n, lock_png(n.split('_')[1], n), POLISH.get((b, n))) for n in names]
 
 

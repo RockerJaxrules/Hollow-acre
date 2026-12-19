@@ -1324,9 +1324,12 @@ HEM_W_LAG = """
 # walk with a flight phase, a lean, bent arms swinging higher, both feet off the ground on the flight frames (4 and 8),
 # a bigger bob (sample.RUN_BOB, 3 px), the planted foot holding its ground over the stance (frames 1-3 and 5-7) on a
 # 4 px a frame track, the hands clearing the body, and the hair's tips trailing the rise on an arc.
-# Run E and run W are LOCKED at round 5 (locked/run_E_r5, run_W_r5: they pass under the same-round rule, SH_PARITY_PLAN
-# §1, locked at round 3, their round 4 and round 5 polish kept by the critic); run S passes (rounds 4 and 5) and is
-# LOCKED at round 5 (locked/run_S_r5); each after a fresh render matched judge/her_run_r5 0 px. Run N not yet passed
+# HER RUN PASSES in all four facings (SH_PARITY_PLAN §1: run E and run W from round 3, run S rounds 4-5, run N rounds 5-6,
+# each beating today's run) and is LOCKED at round 6 (locked/run_S_r6, run_E_r6, run_W_r6, run_N_r6; the round 6 polish
+# kept by the critic; a fresh render matched judge/her_run_r6 0 px). The critic's first fixes for when it is next opened
+# (not now): S on 3-4 and 7-8 the swung-back arm's shoulder a row lower and the bodice 1 px toward the forward fist; E on
+# 4-6 the fist 2 px forward, outside the bust's outline (W the same, mirrored); N on 3 and 7 the push boot angled (the
+# heel's inner 2 columns a row up, the toe on the sole row) and the boot body a value step up
 # Round 6 (critic r5: the plum trousers, the dark boots and the near-black outline, three dark values side by side,
 # merged the legs into one dark mass at 1x and at night, so only the arms and the bob carried the run): in every
 # facing's run legs the trousers' deep step G is gone (to H) and their shadow step H goes up to M (the last H of a run

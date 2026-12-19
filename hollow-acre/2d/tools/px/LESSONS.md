@@ -4031,3 +4031,13 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B2 her run r6, my own notes] **A part shared by several frames changes in all of them**: run S's swung-back
   'elbow' is the same pose on 2-4 and 6-8; darkening it on 3-4 alone would flicker its tone from 2 to 3 in one pose.
   Open every frame the part is in, and say so.
+- [P1 B2 her run r6 critic, run S 5.5, run E 6.0, run N 5.5, run W 6.0 (hidden walks S 5.5/5.0, E 6.0/5.5, N 4.5/5.0,
+  W 6.0/5.5); HER RUN PASSES in all four facings and is locked at round 6; notes for when the run is next opened, not
+  now] **The head, hair and shoulders are nearly one block in all 8 frames; the shoulders must counter the hips.**
+- [P1 B2 her run r6 critic] **A fist breaks the V kerchief only when it sits outside the bust's outline, against the
+  background**: a row of bodice and a shaded sleeve top under the collar helped only barely.
+- [P1 B2 her run r6 critic] **N at 1x reads as one dark block with a slit; the boots merge with the outline at night.**
+- [P1 B2 her run r6 critic, first fixes for later polish] S: on 3-4 and 7-8 drop the swung-back arm's shoulder a row and
+  shift the bodice 1 px toward the forward fist. E: on 4-6 move the fist 2 px forward, outside the bust's outline; W the
+  same, mirrored. N: on 3 and 7 angle the push boot (the heel's inner 2 columns a row up, the toe on the sole row) and
+  raise the boot body a value step.
