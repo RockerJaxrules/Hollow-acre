@@ -3,7 +3,10 @@
 §4.2 and §4.5).
 
     python3 -I sheet.py write <outdir> [--body f|m|both]   the layer sheets, their JSONs and body_<f|m>.json
+    python3 -I sheet.py write <outdir> --install           the same, with only the frames the game gets (spr/sh): her locks
+                                                           and her idle frame 0 held over the breath's frames 1-2 (INSTALL)
     python3 -I sheet.py check [--body f|m|both]            the split, put back together in Python, gives every frame
+    python3 -I sheet.py installed [--body f]               the installed cells as JSON: [row, col, frame, its lock, held]
 
 Today's layout (spr/lpc/farmer.json): the full sheet 432x1856 (9 columns by 29 rows of 48x64 frames, the feet on row 60)
 and the five tool sheets 432x256 (rows 12-15, JSON {"rows":[12,16]}). One sheet per layer per tool group:
@@ -248,6 +251,45 @@ def locks(b):
         ['run_%s_%d' % (f, k) for k in range(1, 9) for f in 'SEWN'] + \
         ['slash_%s_%d' % (f, k) for k in range(6) for f in 'EW']
     return [(n, lock_png(n.split('_')[1], n), POLISH.get((b, n))) for n in names]
+
+
+# ---- the install (spr/sh, P1_ROLLOUT §4.2 and §4.5). INSTALL: the game gets only the frames that passed, and every one of
+# them is a lock (locks() names them all: her idles at rest and the blink, the walk, the run, slash E and W). A clip row
+# takes the reset art only when every frame of it is installed (src/sh1.js, the complete-row rule), so the idle's breath
+# (frames 1-2, not passed) is installed as her locked frame 0 held, an exact copy of it in every layer: a still idle with
+# the blink, the passed frame held and no new art under the bar. The thrust, slash S and N, the hurt and the sit stay out
+# (their rows are today's, whole), and so does all of his
+HOLD = {'idle_' + f: [(IDLE_ROW[f], 1), (IDLE_ROW[f], 2)] for f in 'SWNE'}
+ROW_CLIP = {r: (c, f) for c, R in (('walk', WALK_ROW), ('run', RUN_ROW), ('idle', IDLE_ROW), *B3A_ROW.items())
+            for f, r in R.items()}     # sheet row -> (clip, facing)
+
+
+def install_cells(b):
+    """frame name -> the cells it is installed at: every locked frame at its own cells (idle frame 0 at idle col 0 and walk
+    col 0), idle frame 0 also over the breath's cells 1-2 (HOLD)"""
+    specs = {n: c for n, c, _ in frame_specs(b)}
+    out = {}
+    for n, png, opened in locks(b):
+        if opened:
+            raise SystemExit('%s is open for lock polish (POLISH): the parts no longer draw its lock; close it before '
+                             'installing' % n)
+        out[n] = list(specs[n]) + HOLD.get(n, [])
+    return out
+
+
+def install_only(b, lay, letters):
+    """build()'s layers and letters cut to the installed cells, each held cell a copy of its frame's own drawing in every
+    layer"""
+    cells = install_cells(b)
+    keep = {c for cs in cells.values() for c in cs}
+    out = {}
+    for L, d in lay.items():
+        o = {c: v for c, v in d.items() if c in keep}
+        for n in cells:
+            for c in HOLD.get(n, []):
+                o[c] = d[letters[n][1][0]].copy()
+        out[L] = o
+    return out, {n: (letters[n][0], cs) for n, cs in cells.items()}
 
 
 def compose_owned(layers):
@@ -553,9 +595,14 @@ def rgba_of(chars, b):
     return C.render(chars, C.PAL[b])
 
 
-def write(outdir, b):
+def write(outdir, b, install=False):
+    if install and not locks(b):
+        print('%s: no locked frame, nothing to install' % b)
+        return []
     os.makedirs(outdir, exist_ok=True)
     lay, table, keys, letters = build(b)
+    if install:
+        lay, letters = install_only(b, lay, letters)
     names = []
     for L, cells in lay.items():
         sheet = LAYERS[b][L][0]
@@ -681,6 +728,31 @@ def check(b):
             print('%s %-9s cell %s: %d px different' % (b, name, cell, d))
     nk = sum(len(v) for v in keys.values())
     print('%s: %d head keys (%d item drawings), %d frames placed by the table' % (b, len(keys), nk, len(table)))
+    # the install: the layers cut to the installed cells, laid over each other, give each cell its lock (a held cell its
+    # frame 0's lock), and draw nothing anywhere else
+    if locks(b):
+        il, ilet = install_only(b, lay, letters)
+        lk = {n: png for n, png, _ in locks(b)}
+        cells_all = {c for _, cs in ilet.values() for c in cs}
+        d_all, per = 0, {}
+        for name, (ch, cells) in ilet.items():
+            t = letters_of(lk[name], b)
+            for cell in cells:
+                out = np.full((FH, FW), '.', dtype='<U1')
+                for L in sorted(il, key=lambda l: Z[l]):
+                    c = il[L].get(cell)
+                    if c is not None:
+                        out[c != '.'] = c[c != '.']
+                d = int((out != t).sum())
+                d_all += d
+                bad += d > 0
+                per.setdefault('%s %s' % ROW_CLIP[cell[0]], []).append(cell[1])
+        stray = sum(1 for L in il for c in il[L] if c not in cells_all)
+        bad += stray > 0
+        print('%s install: %d frames at %d cells, composed from the installed layers against their locks: %d px different; '
+              '%d cells drawn outside the install' % (b, len(ilet), len(cells_all), d_all, stray))
+        for k in sorted(per):
+            print('%s install: %-9s %d cells, cols %s' % (b, k, len(per[k]), sorted(per[k])))
     return bad
 
 
@@ -694,4 +766,9 @@ if __name__ == '__main__':
         sys.exit(1 if sum(check(b) for b in bodies) else 0)
     elif cmd == 'write':
         for b in bodies:
-            print(b, len(write(sys.argv[2], b)), 'sheets')
+            print(b, len(write(sys.argv[2], b, '--install' in sys.argv)), 'sheets')
+    elif cmd == 'installed':
+        b = bodies if bodies in ('f', 'm') else 'f'
+        lk = {n: png for n, png, _ in locks(b)}
+        print(json.dumps(sorted([r, c, n, os.path.relpath(lk[n], HERE), (r, c) in HOLD.get(n, [])]
+                                for n, cs in install_cells(b).items() for r, c in cs)))
