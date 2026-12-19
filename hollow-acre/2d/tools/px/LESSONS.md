@@ -4309,3 +4309,13 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B4 axe r1 critic] **A long strike sleeve in the cream's cool shadow reads as a grey strap, and the costume flickers**:
   E and W 5-6's sleeve in the blouse's cool shadow read as a straight grey strap between cream frames. Shade it in a warm
   step of the cream from the shoulder cap, with a 1 px kink at the elbow.
+- [P1 B4 axe r2, drafting; my own notes] **An edge-on head needs its bit wider than its eye**: the first edge-on bar (5 px at
+  the bit over a 3 px eye) read as a small cup on her crown; 6 px of bit slanting across the top over a 3 px eye with the
+  haft entering the eye's middle reads as a blade end-on. One drawing, flipped for the hit and relit (the lit face top
+  left), keeps the head's size between the wind-up and the strike.
+- [P1 B4 axe r2, my own notes] **A smear band in the camera's plane can read as a sword**: a straight light band of even
+  width from the crown to the head, ending in the head, reads as one long object. Start it below the crown's top, keep the
+  tail 1 px for several rows and widen it steadily, and break the mid tone with one light streak along the travel.
+- [P1 B4 axe r2, my own notes] **A new warm shadow letter keeps a lock safe**: a sleeve that needs a warm shade of the cream
+  takes a second step-2 letter in the top's slot (her c, as his c), so no locked frame's colour moves (sheet.py check 0 px)
+  and the game's recolour maps it with the cool shadow.

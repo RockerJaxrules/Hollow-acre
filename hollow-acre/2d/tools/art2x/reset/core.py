@@ -241,6 +241,10 @@ PAL['m']['c'] = mix(T('cloth', 'tan', 2), T('cloth', 'tan', 3), 0.5)
 # trousers): her boots' highlight, a lit tan for a sole turned to the camera (step 5 of her shoe slot): a mix of wood.dark
 # light and cloth.tan base (L* 51, hue 68), carrying the boots' violet -> warm shift on past Z (L* 36, hue 58)
 PAL['f']['e'] = mix(T('wood', 'dark', 4), T('cloth', 'tan', 3), 0.3)
+# P1 B4 round 2 (the coordinator: her axe strike sleeve in the blouse's cool shadow R read as a cool-grey strap, the costume
+# flickering cream, grey, cream): her top's warm shadow, a second step-2 letter of the cream (as his 'c'): a mix of
+# cloth.tan base and light (L* about 68, the cool shadow's value, hue warm), for a long sleeve turned from the light
+PAL['f']['c'] = mix(T('cloth', 'tan', 3), T('cloth', 'tan', 4), 0.5)
 
 EDGE_OK = set('oABQGWk1lr')   # what may sit on the silhouette: the outline, or a lit edge in a deep step (STANDARD §4)
 

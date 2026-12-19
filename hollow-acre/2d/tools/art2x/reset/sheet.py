@@ -61,7 +61,7 @@ LAYERS = {
                              'eye': ('eye', 'cloth', {'i': 2, 'j': 4})},
                  {'fixed': 'wg', 'derive': {'b': ('skin', 3, ('cloth', 'red', 4), 0.38), 'p': ('skin', 2, ('cloth', 'red', 2), 0.42)}}),
         'hair': ('pl_hair_bob', {'hair': ('hair', 'hair', {'A': 0, 'B': 1, 'C': 2, 'D': 3, 'E': 4, 'F': 5})}, {}),
-        'top': ('pl_top_blouse', {'top2': ('top2', 'cloth', {'Q': 1, 'R': 2, 'T': 3, 'U': 4}),
+        'top': ('pl_top_blouse', {'top2': ('top2', 'cloth', {'Q': 1, 'R': 2, 'T': 3, 'U': 4, 'c': 2}),
                                   'top': ('top', 'cloth', {'l': 1, 'm': 2, 'n': 3, 'q': 4}),
                                   'metal': ('metal', 'cloth', {'x': 2, 'y': 3, 'v': 4})}, {}),
         'outer': ('pl_outer_apron', {'outer': ('outer', 'cloth', {'r': 1, 's': 2, 't': 3, 'u': 4})}, {}),
