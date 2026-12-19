@@ -49,6 +49,11 @@ A piece is done only when it passes all four gates.
    - **Use strong comparisons.** The hidden pieces stay the strongest like-for-like Sun Haven pieces found for the
      kind.
    - **A confirmation can be the second round.** It is a fresh blind critic seeing the same pieces.
+   - **Nothing blocking.** A piece can't pass in a round where the critic marks any finding on it BLOCKING, such as
+     a misread of what it is, even if its score is in range. This matters most when the critic marks everything low
+     in one round, Sun Haven's pieces included, because then a weak piece can be "within 0.5". Example: her pickaxe
+     facing S and N in round 2 was within 0.5 of a hidden swing scored 3.5, but was still marked BLOCKING (a finial
+     on her head, a stake in the ground). It does not pass.
    Why the ratchet was dropped:
    - The owner's own rule compares a piece with "its sun haven comparison", which means the same critic in the same
      round.
