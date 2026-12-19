@@ -4009,3 +4009,17 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B2 her run r5, my own notes] **Side on, a push frame and a planted foot pull against each other**: the boot 3 px
   behind the hip on the push frame puts the toe 2 px behind its ground column of the frame before on the 4 px track;
   a push that reads needs the stance re-timed (the heel landing under the hip, not ahead), or that slip.
+- [P1 B2 her run r5 critic, run S 5.5, run E 6.0, run N 5.5, run W 6.0 (hidden walks S 5.5/5.5, E 6.0/5.5, N 5.0/5.0,
+  W 6.0/5.5); run S PASSES (rounds 4 and 5 each within 0.5 of the same round's best hidden walk, and it beats today's
+  run) and is locked at round 5; run E and run W's polish adopted and locked at round 5; run N within 0.5 but not beating
+  today's run] **Three adjacent dark values (trousers, boots, outline) merge at 1x; legs need a value step from the
+  outline**: plum trousers in their shadow and deep, near-black boots and the warm near-black outline side by side make
+  the legs one dark mass at 1x and at night, so only the arms and the bob carry the run (today's jeans-and-boots legs
+  read more clearly than ours). The trousers two value steps over the outline, the boots one.
+- [P1 B2 her run r5 critic] **A 1-row gap between two creams doesn't separate them; separate by value**: run W's forearm
+  a row lower under the collar still read as a pale V at 1x and in grey (and run E, never moved, the same): the fix is
+  a value step, the forearm's top row in the sleeve's shadow tone, so collar and forearm part by value, not by a row.
+- [P1 B2 her run r5 critic] **A run push leg ends in a boot shape, never a peg**: from behind, a bent knee drawn as a
+  1 px crease step shows only at 4x; at 1x the push leg on the push frame is a STILT unless its foot widens into a boot
+  (the bottom rows 1 px wider outward in boot grey under a lit top row) and the calf steps out under the knee, so the
+  leg reads as thigh, calf and foot.

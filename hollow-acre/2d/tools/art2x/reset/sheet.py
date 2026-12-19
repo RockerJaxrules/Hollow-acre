@@ -133,11 +133,11 @@ def frame_specs(b):
         truth = lock_png(f, name) if b == 'f' and locked else None
         out.append((name, [((IDLE_ROW if clip == 'idle' else WALK_ROW)[f], int(k))], truth))
     # P1 B2: her run (sample.frames_run), rows 4-7, frames 1-8. Run E and run W passed under the same-round rule (rounds
-    # 2 and 3 each within 0.5 of the best hidden walk), locked at round 3, their round 4 polish kept (locked/run_E_r4,
-    # run_W_r4); S and N new
+    # 2 and 3 each within 0.5 of the best hidden walk), locked at round 3, their round 4 and round 5 polish kept
+    # (locked/run_E_r5, run_W_r5); run S passed (rounds 4 and 5) and is locked at round 5 (locked/run_S_r5); N new
     for name in SM.frames_run(b):
         clip, f, k = name.split('_')
-        out.append((name, [(RUN_ROW[f], int(k))], lock_png(f, name) if b == 'f' and f in 'EW' else None))
+        out.append((name, [(RUN_ROW[f], int(k))], lock_png(f, name) if b == 'f' and f in 'SEW' else None))
     # lock polish: a locked frame opened for one fix takes its pixels from the parts (no truth), and the check holds its
     # difference from the lock to the opened regions (locks())
     return [(n, c, None if (b, n) in POLISH else t) for n, c, t in out]
@@ -170,14 +170,16 @@ def frame_specs(b):
 # inside 'run_forearm'
 POLISH_BOX = {'flick': (6, 28, 13, 39), 'legs': (14, 48, 36, 63), 'sleeve': (14, 36, 30, 54),
               'run_legs': (12, 44, 38, 62), 'run_shoulder': (20, 36, 30, 42), 'run_forearm': (12, 36, 26, 48)}
-POLISH = {('f', 'run_E_3'): ('run_legs',), ('f', 'run_E_7'): ('run_legs',),
-          ('f', 'run_W_3'): ('run_legs',), ('f', 'run_W_7'): ('run_legs',)}
-POLISH.update({('f', 'run_W_%d' % k): ('run_forearm',) for k in (1, 2, 4, 5, 6, 8)})
+# Round 5's polish was KEPT (the critic, blind: run E 6.0 and run W 6.0, each better than its round 4 lock): run E and
+# run W locked again at round 5 (locked/run_E_r5, run_W_r5); run S passed (5.5 against 6.0 in round 4, 5.5 against 5.5
+# in round 5, and beats today's run) and is locked at round 5 (locked/run_S_r5); each after a fresh render matched
+# judge/her_run_r5's 1x strip (E and W its polish sheet too) and its round 5 sheets, 0 px; no frame open
+POLISH = {}
 
 
 def lock_png(f, name):
     """her lock PNG for a frame: idle frame 0 and walk S/E at their lock rounds, the blink (idle frame 3; facing N
-    frame 3 is frame 0), walk N/W at round 6, run E/W at round 4"""
+    frame 3 is frame 0), walk N/W at round 6, run S/E/W at round 5"""
     L = os.path.join(HERE, 'locked')
     if name == 'idle_N_3':
         return os.path.join(L, 'her_r21_idle_N.png')
@@ -186,7 +188,7 @@ def lock_png(f, name):
     if name.startswith('idle'):
         return os.path.join(L, 'her_r4h_idle_E.png' if f == 'E' else 'her_r21_idle_%s.png' % f)
     if name.startswith('run'):
-        return os.path.join(L, 'run_%s_r4' % f, 'f_%s.png' % name)
+        return os.path.join(L, 'run_%s_r5' % f, 'f_%s.png' % name)
     return os.path.join(L, {'E': 'walk_E_r6h', 'S': 'walk_S_r21', 'N': 'walk_N_r6', 'W': 'walk_W_r6'}[f], 'f_%s.png' % name)
 
 
@@ -196,7 +198,7 @@ def locks(b):
         return []
     names = ['idle_' + f for f in 'SWNE'] + ['walk_%s_%d' % (f, k) for k in range(1, 9) for f in 'SE'] + \
         ['idle_%s_3' % f for f in 'SWNE'] + ['walk_%s_%d' % (f, k) for k in range(1, 9) for f in 'NW'] + \
-        ['run_%s_%d' % (f, k) for k in range(1, 9) for f in 'EW']
+        ['run_%s_%d' % (f, k) for k in range(1, 9) for f in 'SEW']
     return [(n, lock_png(n.split('_')[1], n), POLISH.get((b, n))) for n in names]
 
 
