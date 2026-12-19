@@ -217,7 +217,9 @@ POLISH_BOX.update({'slash_legs': (12, 50, 38, 64)})
 # slash_W_r3 if it scores lower): the kneel on frames 2-3 (the kneecap lost at 1x, the lower body a dark knot): an
 # outline row between the back boot and the thigh over it, the kneecap 3 px lit (two over one), the back thigh a value
 # step up (grids_f.B3A_LEGS_E / B3A_LEGS_W 'kneel'). Only the legs' box may change
-POLISH.update({('f', 'slash_%s_%d' % (f, k)): ('slash_legs',) for f in 'EW' for k in (2, 3)})
+# Round 4's verdict (blind: slash E 5.5 and slash W 5.5, the polish THE SAME as the round 3 lock, invisible at 1x): a
+# polish that doesn't show at 1x is NOT ADOPTED. Slash E and W frames 2-3 are back on the round 3 locks (grids_f 'kneel'
+# reverted) and the slash_legs polish box is closed; no frame open
 
 
 def lock_png(f, name):

@@ -4175,3 +4175,33 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B3b her r1, my own notes] **On today's chair the body sits on the seat's front edge**: composited at the game's
   anchors (the player 24,60, the seat's own ax and ay, raised by the seat's lift) a thigh at y50-55 side on sits where
   today's does; a stool raises her 8 px and her boots hang beside its legs. Check every sit frame on the game's seats.
+- [P1 B3a her slash r4 critic, slash S 5.0, slash E 5.5, slash N 5.0, slash W 5.5 (hidden crouches 5.0 and 6.0); the slash
+  E and W round 4 lock polish NOT ADOPTED, reverted to the round 3 locks] **Polish invisible at 1x is not adopted**: an
+  outline row between a boot and a thigh, a kneecap grown from 2 to 3 px and a thigh a value step up, all inside a dark
+  knee knot, scored "the same" as the lock. Before polishing a lock, check at 1x that the change shows as a new shape on
+  the outline or a new light mass; if it only shows at 4x, leave the lock alone.
+- [P1 B3a her slash r4 critic] **A grab fist is skin-toned and clear of the boot by an outline column**: from behind, a
+  dark 2x2 fist touching the boot vanished into it and the bent arm read as a CANE's handle. The fist 3x2 in skin a step
+  under the face, 1 px outside the boot with the outline's own column between them, on the sole row; the forearm a step
+  darker than the fist. **[repeated: r3 stick]** From the front, a reaching forearm on a diagonal across the knee is a
+  pale STICK however short: drop it near-vertical from the elbow at the inside of the knee, 2 px wide, to a 3x2 fist
+  with a 1 px knuckle line on the sole row, the knee kept in the trousers' tones.
+- [P1 B3b her hurt and sit r1 critic, hurt S 5.5, sit S 4.5, sit E 5.5, sit W 5.5, sit N 4.5 (hidden: a stumble 7.0,
+  sitters 5.0 and 7.0)] **A knock throws one forearm across the face and the head back, not both arms out**: both arms
+  thrown out and down with the shoulders up a px read as a STARTLE or a SHRUG, and fists meeting in front of the chest
+  as CLASPED HANDS or hugging herself. One forearm swings up across the front to chin height in front of the face (not
+  beside it), the other arm down; the head up 2 px with the hair's tips flicked up 2 rows; the guard is one forearm up,
+  the other hand low. A wince of two >< chevrons with the cheek blush reads FLUSTERED: brows pulled down at the inner
+  ends, no blush on a hurt frame.
+- [P1 B3b her hurt and sit r1 critic] **Seated from the front, the lap is wider than the hips with knee caps; elbows
+  bowed out read as hands on hips**: hands at the lap's sides with the elbows out read as HANDS ON HIPS. The elbows in
+  against the body, the hands 2-3 px lower on lit knee caps, the lap 2 px wider than the hips each side with a dark row
+  under its front edge and 2 px of shin under that, the sleeves a tone down.
+- [P1 B3b her hurt and sit r1 critic] **Seated from behind, the seat is a flat edge wider than the hips with only heel
+  tips**: a rounded seat over two boot blocks read as STANDING ON SHORT LEGS. Flatten the trousers' seat into a straight
+  edge 2 px wider than the hips with a dark row under it, the heels 1-2 px tips under it, the hands out on the seat's
+  edge. Side on, an apron running to the knee hides the knee: end it 2 px short, cut the knee's top-front corner, a 2 px
+  lit cap and a 1 px crease where the shin starts.
+- [P1 B3b her hurt and sit r1 critic] **The hidden pieces read from the silhouette alone; ours need the brief**: across
+  every clip the head and torso slide down as one stiff block, and bare limbs and sleeves stay the brightest shapes in
+  grey **[repeated: B3a r3]**. Check each frame's silhouette filled flat before the critic: it must say the action alone.
