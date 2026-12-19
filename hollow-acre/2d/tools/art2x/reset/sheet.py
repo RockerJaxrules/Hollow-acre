@@ -203,6 +203,11 @@ POLISH_BOX.update({'run_legs_s': (13, 48, 36, 64), 'run_sleeve_s': (12, 36, 37, 
 # (locked/run_S_r6, run_E_r6, run_W_r6, run_N_r6) after a fresh render matched judge/her_run_r6's 1x strip (S, E and W
 # its polish sheet too) and the round 6 sheets, 0 px; no frame open
 POLISH = {}
+# P1 B3a round 3 lock polish on slash E and W (the critic, round 2; scored this round, reverted to locked/slash_E_r2 and
+# slash_W_r2 if it scores lower): the back boot held on frame 0's column on 1-4 (it slid back), the back knee down a
+# shin's length ahead of it as a 2 px lit kneecap on 2-3. Only the legs' box may change
+POLISH_BOX.update({'slash_legs': (12, 50, 38, 64)})
+POLISH.update({('f', 'slash_%s_%d' % (f, k)): ('slash_legs',) for f in 'EW' for k in (1, 2, 3, 4)})
 
 
 def lock_png(f, name):
