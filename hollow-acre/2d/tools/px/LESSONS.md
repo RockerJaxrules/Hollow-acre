@@ -3706,3 +3706,21 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   jacket's value hide a front-walk swing: on the extremes the forward hand 3 px of skin under a cuff 1 px narrower,
   that sleeve's outer edge lit. **[repeated: r7, r10]** A thin diagonal trailing shin is a KICKSTAND: 3 px wide, a step
   darker than the near leg.
+- [reset man r2 critic, idles 7.5 (bar 8.5, hidden people 8.5 and 8.5), walk S 7.0 and walk E 7.0 (the polish held; his
+  walk locks move to round 2, locked/m_walk_*_c2)] **The biggest mass sets the score: a dark jacket that stays one
+  mid-dark slab at 1x holds the figure half a point under her however good the collar is.** Give it a lit third on the
+  light's side (a warm step up from the shadow row to the hem), a dark third on the far side, the folds as dark pairs on
+  the border between them.
+- [reset man r2 critic] **Fleece bumps must vary in spacing or they read as SCALLOPED TRIM** **[repeated: r19 wicker]**: a
+  1 px bump every 3 px read as fleece at 1x and as a scalloped trim at 4x; Sun Haven's fur is uneven clumps (gaps 2, 4,
+  3, 2 px, bumps 1-2 px deep, two of them 2 px clumps).
+- [reset man r2 critic] **Hanging pale undersides read as SNOW or DRIPS**: cool blue-grey undersides hanging below a
+  collar's shoulder tips read as snow on the shoulders; turn the tips out and up.
+- [reset man r2 critic] **A figure needs one saturated accent; a muddy olive V reads as a BIB**: an olive shirt V under
+  the chin with a dark centre stroke read as a green tie or bib at 4x, and without a saturated accent he stays in the
+  mid-darks beside her violet. One clear colour at a measured chroma, the V open (no centre stroke).
+- [reset man r2 critic] **A 1 px fleck of hand on a dark jacket is lost**: a hand on the hip needs 2x2 px of skin or more
+  with a lit knuckle, and a lit cuff edge between it and the jacket.
+- [reset man r2 critic] A shadow row under a collar that runs on into the arm's outline over the sleeves makes one 2 px
+  dark band: keep it on the chest, and over the sleeves leave a 1 px lit gap between it and the arm outline. From behind,
+  an even collar edge reads as a MANTLE: break it into uneven clumps.
