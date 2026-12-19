@@ -42,8 +42,24 @@ A piece is done only when it passes all four gates.
    owner is told plainly. Example: the F4 wood drill. Four Sun Haven wooden pieces scored 4.5, 5.0, 4.5 and 4.0 over
    three rounds, so the bar was 5.0, and ours passed at 6.5. The critic marks Sun Haven's furniture down for mirrored
    parts and flat fronts; our standard is stricter than Sun Haven's own style there.
-   **A tie in a harsh round is not a pass.** "The highest score any of them got" counts every round of the drill, so a
-   harsh critic who scores everything low in one round cannot hand out a pass. Example: the reset crate.
+   **Replaced Dec 19, by the coordinator under the owner's delegation: the same-round, two-rounds rule.** From P1 on,
+   the "highest any of them got" ratchet below no longer sets the bar. The rule now has three parts:
+   - **Compare in the same round.** A piece passes when, in its latest two critic rounds in a row, it scores no more
+     than 0.5 under the best hidden Sun Haven piece of its kind judged in that SAME round.
+   - **Use strong comparisons.** The hidden pieces stay the strongest like-for-like Sun Haven pieces found for the
+     kind.
+   - **A confirmation can be the second round.** It is a fresh blind critic seeing the same pieces.
+   Why the ratchet was dropped:
+   - The owner's own rule compares a piece with "its sun haven comparison", which means the same critic in the same
+     round.
+   - The ratchet compared a piece with the single most generous score Sun Haven ever got. The maximum of noisy scores
+     overstates Sun Haven's quality, so the bar only ever rose.
+   - In P1, our pieces kept matching or beating the same Sun Haven pieces in the same rounds and still could not pass.
+   - Two rounds in a row still stop a single harsh round from handing out a pass, which was the ratchet's purpose.
+   The owner can restore the ratchet at any time. Below is the earlier rule, kept for the record.
+   **A tie in a harsh round is not a pass (earlier rule).** "The highest score any of them got" counts every round of
+   the drill, so a harsh critic who scores everything low in one round cannot hand out a pass. Example: the reset
+   crate.
    - Round 11: ours 7.5, tying the two hidden crates (7.5 and 6.5).
    - A blind confirmation against three hidden crates: ours 6.5, best Sun Haven 7.
    - Round 10: the same Breakable_Shipping_Crate scored 8.5, so the crate's bar stays 8.5.

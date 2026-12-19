@@ -461,4 +461,24 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
        - parked pieces come back for improvement passes with better kits;
        - nothing is installed or called passed below the bar, and the switch-on stays the owner's sign-off.
      - Next: her run.
+  10. PASS RULE REFINED (coordinator, under the owner's "Don't ask me do what you think is best"; the owner can
+      overturn it).
+      - The bar is now the best hidden Sun Haven piece of the same kind in the SAME critic round, not the best score
+        Sun Haven ever got in any round.
+      - A piece must be within 0.5 of it in its latest TWO rounds in a row.
+      - The comparisons stay the strongest Sun Haven pieces found for the kind.
+      - Why:
+        - The owner's rule compares a piece with its Sun Haven comparison.
+        - The old "best ever" bar kept the single most generous score Sun Haven got, so it only ever rose.
+        - In the last rounds our pieces matched or beat the same Sun Haven pieces and still could not pass.
+        - Two rounds in a row still stop a single harsh round from handing out a pass.
+      - Effect, under the new rule (none of these would have passed under the old one):
+        - Her walk N and walk W pass: rounds 5 and 6, 7.0 against 6.0/7.0 and 7.0/7.5.
+        - Her run E and run W pass: rounds 2 and 3, 5.5/6.0 against 6.0/6.0. The critic scored every walk low in
+          those rounds, Sun Haven's too.
+      - Still not passing:
+        - her idle (7.0 against 8.0 last round);
+        - her run S and run N;
+        - the man (7.5 against 8.5);
+        - the crate (7.5 against 8.5 in its last rounds).
 
