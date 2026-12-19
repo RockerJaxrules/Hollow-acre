@@ -4358,3 +4358,16 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   line and set the forearm a skin step darker, so the arm and the haft meet at an angle.
 - [P1 B4 axe r3 critic] **A follow-through remnant is a short mid-tone streak, never an outlined bar**: a 3 px steel bar
   as wide as the haft beside the boot read as a BOTTLE or a POST.
+- [P1 B4 axe r4, drafting; my own notes] **One head drawing, typed again per view, keeps one size**: the flared head drawn
+  once side on (about 10x8 of metal: a 3-row eye over the haft with a socket, a 4-row cheek, the bit a row above the top
+  edge and 3 rows into a beard, the edge a convex crescent) and retyped at quarter turns and mirrors (relit by hand), plus
+  a 45 degree and a 27 degree view cleaned over a nearest-neighbour turn (planning only), read as the same axe in every
+  frame at 1x. The 45 degree view is a fan unless the beard hooks back toward the haft with a notch under it.
+- [P1 B4 axe r4, my own notes] **Forearms rising to a knot over a big head need the hair showing between them**: two 2 px
+  forearms joined to the knot by a full-width wrist row read as one pink cone (a bun or a hat) on her head; parted right
+  under the fists, with hair between them, they read as two arms holding the handle.
+- [P1 B4 axe r4, my own notes] **A smear typed as row extents over a curve underlay stays one band**: each row's start, end
+  and light pixels chosen by hand along an ellipse (side on) or a bowed curve hooking into the head (facing S and N), the
+  tail a clean 1 px staircase, 2 px through the middle third, 3-6 over the last third ending on the head's outline row.
+  The 48 px frame caps a side-on band at about rx 21, ry 26 round the shoulder; facing S the end-on head fits only the 8
+  rows between the fists (y 56) and the frame's foot.
