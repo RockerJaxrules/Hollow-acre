@@ -4427,3 +4427,17 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the back point raised; a level head on a sloped haft breaks the lie. **A 17 px head at 45 degrees behind the crown runs
   off the frame's edge** (and its W mirror off the other): a steep haft (1 column every 2 rows) keeps the wind-up in the
   48 px cell.
+- [P1 B4 pick r1 critic, S 4.0, N 4.5, E 5.0, W 5.0 (hidden: a tool swing 4.5); every facing beats today's and is within 0.5
+  of the hidden swing] **Keep the head end on through a swing toward or away from the camera** **[repeated: B4 axe r1 plane,
+  r4 one lie]**: a pick head drawn flat across over the crown that turns end on at the hit twists the swing plane 90 degrees.
+- [P1 B4 pick r1 critic] **A thin pale spike between the legs is an inappropriate misread; tools land in front of the boots,
+  hands at the belly**: facing S, hands meeting at the groin over a 1-2 px pale spike down between the boots read as a stake,
+  at worst as peeing.
+- [P1 B4 pick r1 critic] **A level handle with an upright head reads as a crossbow or hook; tilt it down into the bite**
+  (about 30 degrees down from the fists); a thin smear that carries on the head's curve joins it into one scythe blade, so
+  the smear stops clear of the head, 3 px or more over its last third.
+- [P1 B4 pick r1 critic] **A pickaxe bites below the ground line with a slit**: the point 2 px under the ground line with a
+  dark slit, wherever the ground shows; a strike that stops on the ground line reads as a tap.
+- [P1 B4 pick r1 critic] A vertical pole with a symmetric cap reads as an umbrella or a sign: tilt the head back so it is
+  lopsided, one point leading, one trailing. From behind, a smear outside her side down to the hip reads as a chop at her
+  side: keep it head-wide behind the hair.
