@@ -262,11 +262,14 @@ oRRUTTTTTTTRRo..
 # (critic: the loose tie read as clutter and made a dark lump at the hip with the hidden back hand): the tie dropped
 # round 17 (her lock polish; critic: in grey the apron and the trousers merge, waist to boots): the apron a step lighter
 # (core.APRON_F) with ONE fold (a lit crease with its shadow beside it, drifting out toward the hem) in place of the
-# scattered streaks, a lit left edge, the shaded right side, and an unbroken lit hem lip two steps over the trousers
+# scattered streaks, a lit left edge, the shaded right side, and an unbroken lit hem lip two steps over the trousers.
+# Round 18 (her lock polish; critic: in grey the bodice and the apron share one mid-grey band, split only by the
+# waistband): the waist line 1 px near-black across the full width, the apron's top 2 rows a step darker (in the
+# bodice's shadow), the fold and the lit hem kept
 APRON_S = (17, 46, """
-ooouuuuttttsro.
-ootsrtuutsrtso.
-outttttusttssro
+ooooooooooooro.
+oosrrsttsrrsro.
+otssssstrssrrro
 outttttusttssro
 outtttttusttsro
 outtttttusttsro

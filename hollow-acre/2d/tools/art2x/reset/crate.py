@@ -91,16 +91,23 @@ PAL = {
 # one bite up into the back board so the top edge is not a straight slot;
 # the back board's grain one dash wandering down into the knot, the front board's one short dash rising the other way
 # at a different place (no two parallel rows). The one lit plane, the lip and the shaded right end as round 16
+# Round 18 (critic: ten rounds at 7.5; at 1x every interior hole reads as a slot or a notch and the splinter is lost; the
+# r11 smashed corner was the one damage that read at both 1x and 4x, because it broke the outline): the interior hole
+# gone (the lid whole again there), and the lid's top-right corner broken off instead: a bite of 1-3 px out of the
+# outline whose edge goes in and out (no even stair), the back board's end splintering, the near-black inside showing
+# through the break above the front board's broken end (the darkest wood on it), the far face and the lower lip lit, and
+# one 2 px pale splinter from the back board's end sticking up and out past the top outline. The one lit plane, the
+# brighter orange edges, the single grain dashes, the irons and the ground shadow as round 17
 # Columns: 0 and 33 the outline; 1-4 the lit post; 5 and 28 the joints; 6-27 the boards; 29-32 the shaded post.
 BODY = (3, 1, """
-...................................
-...................................
-.ooooooooooooooooooooooooooooooooo.
-oQQQQQQQPPppPPPPPPPppppppppaappPpo.
-oQQQPPPpdpPPPPPPPPPPaQQaaaaaaaepbo.
-ooooooooooooooooooooaoQQooooooeooo.
-oQQQQQQQQQPPPPPppPPPaooQQoooooePpo.
-.oPPPPPPPPPPPppPPPPPaoooQQooooepdo.
+................................o..
+...............................oQo.
+.ooooooooooooooooooooooooooo..oQo..
+oQQQQQQQPPppPPPPPPPppppppppaooQQo..
+oQQQPPPpdpPPPPPPPPPPPPppppaoooooo..
+ooooooooooooooooooooooooooaoooooeo.
+oQQQQQQQQQPPPPPppPPPPPPPPPPaoooePo.
+.oPPPPPPPPPPPppPPPPPPPPPPPPPeeeedo.
 ..oEEEEEEEEEEEEEEEEEEEEEEEEEEEeddo.
 .ooooooooooooooooooooooooooooooooo.
 ohggfaEEEEEEEEEEEEEEEEEEEEEEaggffo.

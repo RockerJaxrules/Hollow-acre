@@ -92,7 +92,11 @@ BODICE_F = [OUTLINE, T('cloth', 'purple', 1), '#604e95', '#8a5fb1', '#b179c7', N
 # boots): the apron a value step up, on wood.mid (deep, shadow, base, light: L* 22, 32, 42, 54, was 17-44), so its lit
 # hem lip sits two steps over the trousers below it
 APRON_F = [OUTLINE, T('wood', 'mid', 1), T('wood', 'mid', 2), T('wood', 'mid', 3), T('wood', 'mid', 4), None]
-BOT_F = garment(T('cloth', 'brown', 1), T('cloth', 'brown', 2), T('cloth', 'brown', 3), T('cloth', 'brown', 4))   # .33
+# round 18 (walk lock polish; critic: in walk E her trousers sit too close to her apron, so the stride does not read at 1x):
+# the trousers two steps darker and cooler than the apron (base L* 31 against the apron's 42, hue 345 against 62): a
+# dusky plum-brown, each step a stated mix of cloth.plum and cloth.brown (deep L* 17, shadow 25, base 31, lit edge 38)
+BOT_F = garment(mix(T('cloth', 'plum', 1), T('cloth', 'brown', 1), 0.5), mix(T('cloth', 'plum', 2), T('cloth', 'brown', 2), 0.5),
+                mix(T('cloth', 'plum', 3), T('cloth', 'brown', 3), 0.3), mix(T('cloth', 'plum', 3), T('cloth', 'brown', 4), 0.5))
 # round 14 (a near-black ramp of greys was flat, hue -17 over 14 L*): the deep a violet near-black (plum deep), the lit
 # edge a warm grey (a mix of black base and wood.dark light, hue 58), so the boots shift violet -> warm like Sun Haven's
 BOOT_F = garment(T('cloth', 'plum', 1), T('cloth', 'black', 1), T('cloth', 'black', 2), mix(T('cloth', 'black', 3), T('wood', 'dark', 4), 0.4))
@@ -188,6 +192,8 @@ PAL = {
                       tuck=mix(ramp('hair', 'brown')[1], ramp('cloth', 'plum')[1], 0.4), shine=ramp('hair', 'light_brown')[5]),   # round 6: the tuck in the hair's own hue (a plum tuck read as a hole)
 }
 PAL['m'].update(HAT_M)
+# round 18: his vest's highlight (the vest's light mixed with cloth.red's highlight, L* 67, C 35, hue 37), on the lit shoulder
+PAL['m']['h'] = mix(VEST_M[4], T('cloth', 'red', 5), 0.4)
 
 EDGE_OK = set('oABQGWk1lr')   # what may sit on the silhouette: the outline, or a lit edge in a deep step (STANDARD §4)
 

@@ -31,7 +31,8 @@ def layer(rows, x0, y0):
 def idle_S(b):
     m = BODIES[b]
     arms = [layer(arm(m, n), x, y) for n, x, y in m.IDLE_ARMS_S]      # round 5: the relaxed pose
-    return [layer(G.LEGS_S_EASY, 17, 48), P(m.TORSO_S)] + extra(m, 'S') + arms + neck(m) + [P(m.HEAD_S)] + hat(m, 'S')
+    # round 18: a body may type its own idle S legs (his jeans' lit front edges)
+    return [layer(getattr(m, 'LEGS_S_EASY', G.LEGS_S_EASY), 17, 48), P(m.TORSO_S)] + extra(m, 'S') + arms + neck(m) + [P(m.HEAD_S)] + hat(m, 'S')
 
 
 def extra(m, facing, dx=0, dy=0):
