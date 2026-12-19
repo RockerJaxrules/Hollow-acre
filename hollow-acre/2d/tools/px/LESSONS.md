@@ -3744,3 +3744,8 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [reset man r3 critic] **A side-on hand on the hip goes at the BACK of the hip** (at the garment's back edge, the elbow
   out behind): at the front of the waist it reads as a hand on the belly. And a 3 px saturated accent alone at 1x is a
   spot (a kerchief knot): run it along the shape it belongs to (1 px down each side of the V) so it reads as a shirt.
+- [reset man r4, pixelling the fixes; my own notes] Under a hat brim a brow has one row to live on: the row right under
+  the brim's outline merges with it, so a set brow is the eye's top line run on over the inner corner, sloping up into
+  the temple hair at the outer end. Side on, pulling the back of the head in 2 px and making the ear 3 rows turns a hair
+  block into a band without baring the skull. Cream undersides over grey gaps can read as ICICLES in grey: check the
+  grey view after moving a collar's shadow into its gaps.
