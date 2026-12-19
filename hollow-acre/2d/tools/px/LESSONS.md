@@ -3967,3 +3967,22 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B2 her run r3 critic] **Lift only the hem over the knee, with a crease; a level lift reads as a shorter apron.**
 - [P1 B2 her run r3 critic] **On the tuck frames, boots need a lit edge or they sink into the trousers and outline** (in
   grey and at night). A cream forearm crossing the chest under the collar reads as a V KERCHIEF: a 1 px shade line.
+- [P1 B2 her run r4, drafting the fixes; my own notes] **A planted foot from behind holds when its track matches walk
+  N's**: the outline row under the planted boot at y57 (contact), y60 (down), y63 (push) holds three frames on the
+  3 px track, and the 64 px frame has just the room for the push leg's heel-up sole (its outline on row 63).
+- [P1 B2 her run r4, my own notes] **A part pasted in two sway bands shears whatever crosses the band line**: run N's
+  and run S's legs paste rows 0-4 with the hips' sway and the rest unswayed, so a tucked heel in one band over its sole
+  in the other jogs 2 px; keep a foot inside one band, or type it offset by the sway so it lines up after the paste.
+  The same sway shows 2 px more of a fist tucked behind the apron on the frames the shoulders and hips sway apart: give
+  those frames a variant whose forearm slants in with the hips.
+- [P1 B2 her run r4, my own notes] **A fist swung behind the body goes under the apron in the paste order**, not cut by
+  hand: pasted between the torso and the apron, the apron's side hides its inner pixels in every frame and sway.
+- [P1 B2 her run r4, my own notes] **A lit edge on some frames only flickers**: the boots' lit top row on the tuck
+  frames alone (2 of every 4 at 35 fps) would flash at the boot tops; light it in every frame of the cycle.
+- [P1 B2 her run r4, my own notes] **A partial hem lift needs room**: in a 5 px apron part a 3 px lift leaves 1 px
+  strands either side (fangs) unless it takes the part's inner edge (a step, its outer 2 px hanging); on a wider part
+  a rounded bump (3 px up 2 rows, a px either side up 1) reads as a knee under cloth.
+- [P1 B2 her run r4, tooling] **Python's bytecode cache can run a stale grids file**: two same-length letter swaps
+  (oYXWo to oZZWo) written in the same second leave the cached .pyc's recorded mtime and size matching, so the next
+  import runs the old parts and every render and check after it is of the old art. Delete reset/__pycache__ after
+  scripted edits (python3 -I ignores PYTHONDONTWRITEBYTECODE), and re-check a lock diff that comes out too small.

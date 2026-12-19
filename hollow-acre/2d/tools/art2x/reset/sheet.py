@@ -156,8 +156,15 @@ def frame_specs(b):
 # ARM_EN_X); the round 4 lock stays until the critic scores it
 # Round 6's polish was KEPT (the critic, comparing directly: walk E better than its round 4 lock, 7.0): walk E 1-8 locked
 # again at round 6 (walk_E_r6h; a fresh render matched judge/her_b1b2_r6, its sheets and its strip, 0 px); no frame open
-POLISH_BOX = {'flick': (6, 28, 13, 39), 'legs': (14, 48, 36, 63), 'sleeve': (14, 36, 30, 54)}
-POLISH = {}
+# P1 B2 run round 4 lock polish (the critic, round 3; scored this round, reverted to locked/run_E_r3 and run_W_r3 if it
+# scores lower): run E and run W frames 4 and 8 (the rear shin folded up behind, its boot 5 px over the front sole:
+# grids_f.LEGS_RUN_E / LEGS_RUN_W P4), every frame's boots a 1 px lit top edge (P1-P8; the tuck frames 2-3 and 6-7 were
+# the critic's, frames 1 and 5 too so the boot tops don't flicker), all inside 'run_legs'; run W frames 4-6 the forward
+# sleeve leaving the shoulder under a 1 px shade line (ARM_RUN_WN fwd1, fwd2) inside 'run_shoulder'
+POLISH_BOX = {'flick': (6, 28, 13, 39), 'legs': (14, 48, 36, 63), 'sleeve': (14, 36, 30, 54),
+              'run_legs': (12, 44, 38, 61), 'run_shoulder': (20, 36, 30, 42)}
+POLISH = {('f', 'run_%s_%d' % (f, k)): ('run_legs',) + (('run_shoulder',) if f == 'W' and k in (4, 5, 6) else ())
+          for f in 'EW' for k in range(1, 9)}
 
 
 def lock_png(f, name):

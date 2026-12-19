@@ -310,16 +310,24 @@ def run_W(b, k):
     return out + [layer(ar, ax - lean, ay + dy), layer(hrows, hx + hdx, hy + dy)]
 
 
-RUN_ARM_S = {'back2': 'back', 'back1': 'back', 'mid': 'mid', 'fwd1': 'fwd', 'fwd2': 'fwd'}
+# round 4 (critic r3: both fists at the waist in every frame read as hands on hips, a JIG): the run S has its own arm
+# table (screen-left, screen-right), no longer walk S's. The fist opposite the driving knee pumps up to the bust on the
+# push and flight frames (3-4: the screen-right knee drives, so the screen-left fist; 7-8 the other) while the other
+# fist drops behind the apron's edge ('behind', pasted under the apron so the apron hides its inner 2 px); on contact
+# the forward fist comes down to the waist ('fwd') and the back one comes up beside the hip ('back'); on the down
+# frames (2, 6) they pass, each on its way (one rising to 'fwd', the other falling to 'back'), so no frame holds both
+# fists at the waist; on the push frames the swung-back forearm slants in with the hips' sway ('behind_in')
+RUN_ARMS_S = [('back', 'fwd'), ('fwd', 'back'), ('bust', 'behind_in'), ('bust', 'behind'),
+              ('fwd', 'back'), ('back', 'fwd'), ('behind_in', 'bust'), ('behind', 'bust')]
 
 
 def run_S(b, k):
-    """run S frame k (0-7): her own run legs (LEGS_RUN_S) and bent front arms (ARM_RUN_SL, ARM_RUN_SR) on walk S's arm
-    table and sway, the run's bob, the hair's tips trailing the rise"""
+    """run S frame k (0-7): her own run legs (LEGS_RUN_S) and bent front arms (ARM_RUN_SL, ARM_RUN_SR) on the run's
+    own arm table (RUN_ARMS_S) and walk S's sway, the run's bob, the hair's tips trailing the rise"""
     m = BODIES[b]
     dy = RUN_BOB[k]
     sx = G.SWAY_S[k]
-    al, ar = G.ARMS_S[k]
+    al, ar = RUN_ARMS_S[k]
     xl, xr = m.ARM_X['S']
     tx, ty, tr = m.TORSO_S
     lag, _, _ = run_head('S', k)
@@ -330,14 +338,18 @@ def run_S(b, k):
     ax, ay, ar_ = m.APRON_S
     up = RUN_APRON_S[k]
     apron = [layer(m.APRON_S_UP[up] if up else ar_, ax - sx, ay + dy)]
+    arms = [layer(m.ARM_RUN_SL[al], xl + sx, 37 + dy), layer(m.ARM_RUN_SR[ar], xr + sx, 37 + dy)]
+    # round 4: a fist swung behind goes under the apron (its inner edge hidden by the apron's side), over the torso
+    behind = [a for a, p in zip(arms, (al, ar)) if p.startswith('behind')]
+    front = [a for a, p in zip(arms, (al, ar)) if not p.startswith('behind')]
     return [rows_at(legs, 0, 5, 13 - sx, 48 + dy), rows_at(legs, 5, len(legs), 13, 48 + dy),
             rows_at(tr, 0, 6, tx + sx, ty + dy), rows_at(tr, 6, 10, tx, ty + dy), rows_at(tr, 10, 12, tx - sx, ty + dy)] + \
-        apron + \
-        [layer(m.ARM_RUN_SL[RUN_ARM_S[al]], xl + sx, 37 + dy), layer(m.ARM_RUN_SR[RUN_ARM_S[ar]], xr + sx, 37 + dy),
-         layer(hrows, hx + sx, hy + dy)]
+        behind + apron + front + [layer(hrows, hx + sx, hy + dy)]
 
 
-RUN_APRON_S = [None, 'R', 'R', None, None, 'L', 'L', 'R']   # round 3: frame 8 lifted level so the raised right boot shows under the hem
+# round 3: frame 8 lifted so the raised right boot shows under the hem; round 4: each lift only the 3 px over the knee
+# (grids_f.APRON_S_UP)
+RUN_APRON_S = [None, 'R', 'R', None, None, 'L', 'L', 'R']
 
 
 RUN_ARM_N = {'fwd1': 'toward', 'fwd2': 'toward', 'mid': 'mid', 'back1': 'away', 'back2': 'away'}
