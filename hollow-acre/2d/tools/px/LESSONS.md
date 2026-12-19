@@ -4516,3 +4516,27 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   must sit outside her silhouette (beside the hair), or the body covers them.
 - [P1 B4 hoe r1, tooling] **Today's TOOL_ART rows are not one length** (the hoe's rows are 12 and 13 columns): the game reads
   past a row's end as empty (toolfx.js `A[ay][ax]||'.'`), and a port must too (judge.py tool_stamp), or the stamp crashes.
+- [P1 B4 hoe r1 critic, S 4.0, E 5.5, N 3.5, W 5.5 (hidden: a tool swing 5.5); every facing beats today's, E and W within
+  0.5 but BLOCKING, so no pass; S and N PARKED at round 1 by the coordinator] **A hoe plate keeps one angle to the handle
+  through the whole swing** **[repeated: B4 axe r4 "one lie through the move"]**: our plate hung at about 115 degrees to the
+  handle on the rest and the chop but square to it (90) on the lift, the wind-up and the start of the strike, so the tool
+  changed shape mid-swing. Type every view at the chop's angle (about 115 degrees), the handle's own angle carrying the swing.
+- [P1 B4 hoe r1 critic] **A square plate on a straight pole reads as a flag; a curved neck reads as a crook**: frame 1's
+  plate square to the top of a straight handle read as a FLAG, 2 and 4's neck curving into a "?" as a shepherd's CROOK, and
+  3's plate standing up off a level handle behind her as a hatchet or a flag. The plate is the rest's trapezoid (narrow at
+  the neck, a 7 px bright edge on the far side) on a straight 2 px neck; overhead it sits half behind the crown (Sun Haven
+  hides it behind the head there).
+- [P1 B4 hoe r1 critic] **A chop with little handle in front of the fists reads as a shovel**: with about 6 px of handle
+  between the fists and the plate, the chop read as a short shovel or a dustpan. Move the fists back along the handle
+  (Sun Haven: about 15 px from the hands to the plate, the hands at the waist) and let the plate bite in at an angle.
+- [P1 B4 hoe r1 critic] **Clods are 2x2 soil chunks, not dark specks**: 2 px clods in the outline letter read as stray
+  pixels. Each clod is a 2x2 chunk in the soil's lit and dark tones, attached to the bite or just above it, falling on the
+  frame after (this corrects B4 pick r3's "dark 1-2 px clods read as dirt thrown up").
+- [P1 B4 hoe r1 critic] A smear whose top half is a 1 px hairline reads at 4x as a tall "J" or a cane **[repeated: B4 axe
+  r1 "a thin smear reads as a wire"]**: 2 px at the least from the tail, widening to the plate's width over its last third,
+  continuous, no outline, the plate brighter than the band.
+- [P1 B4 hoe r1 critic, notes for the front/back swing drill] The critic's S and N fixes (S and N parked at round 1):
+  - S 5-6: the plate 2-3 rows below the soles, within 3 px of directly under the fists, the handle at most 20 degrees off
+    vertical; the smear over the torso, plate-wide over its last third; on 2-4 the plate centred over the fists;
+  - N 5-6: the fist and 3-4 px of lit handle into the plate's top at hip height, just outside her left outline; 2 px clods
+    by the plate, not by the ears.
