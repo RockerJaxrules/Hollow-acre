@@ -3912,3 +3912,27 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   track's speed and the stance frames to agree: with the heel landing 4 px ahead of the hip and 3 stance frames, it
   holds on a 4 px a frame track; facing S or N the frame's height allows 3 rows a frame. From the front an apron hides
   the thighs, so a kicked-up foot must hang low enough to show under its hem or the frame reads one-legged.
+- [P1 B2 her run r1 critic, run S 4.0, run E 5.5, run N 4.0, run W 5.0 (hidden Sun Haven walks 5.0-6.5; bar 8.0, a run
+  passes at 7.5); the rendering near Stardew's finish, the gait holding it back] **A run from the front is not a walk with
+  a bounce: flight frames need their own pose with both feet tucked**: from the front and from behind our run's legs
+  repeated the walk's (walk S's frames 1 and 5 already show the single long leg), the flight frames were the next
+  contact lifted 2 px, and on the low frames both boots sat on the ground row. In flight bend the hanging leg (its shin
+  3 px shorter, the boot toe-down just under the hem) and raise the other boot 4 px under the hem's other corner, no sole
+  on the contact frame's sole row; on the low frames tuck the free foot 3+ px up **[repeated: the run limp]**.
+- [P1 B2 her run r1 critic] **A trailing boot lying flat far behind reads as a walk** **[repeated: run r3, the push-off
+  boot]**: side on, contact frames 1 and 5 laid the trailing boot flat about 1 px off the ground; with both feet down the
+  frame reads as a walk's contact. Lift it 4-5 px, the shin angled up behind and the toe down.
+- [P1 B2 her run r1 critic] **The bob changes at most 1 px between neighbouring frames** **[repeated: walk r3, the run
+  r1 lessons]**: a 3 px bob timed contact 0, down +1, push -1, flight -2 jumps 2 px from the low frame to the push and
+  from flight back to contact. Re-time the range over all 8 frames.
+- [P1 B2 her run r1 critic] **A run arm needs an elbow; a straight pale band reads as a strap** **[repeated: r7, r15, r18,
+  r21 sash, r20 strap]**: side on, frame 1's arm thrown back ran as one pale band from the forward fist across the chest
+  to behind the back (a SASH at 1x; facing W a dark underside line made it a SATCHEL STRAP), and frame 5's arm behind
+  read as a small WING. The thrown-back arm: the upper arm over the back half of the torso, the forearm bent down
+  behind the back, a hand clear of the back outline. A level forearm on the bodice/apron seam reads as a BELT: angle
+  it up toward the chest (a pump).
+- [P1 B2 her run r1 critic] **The apron hem follows the driving thigh**: side on, an apron whose hem doesn't move on the
+  knee-drive frames hides the stride; lift its front hem 1-2 px with the thigh. Also: legs and boots one value merge in
+  grey and at night (two steps between them, a lit edge on the near shin, the far leg a step darker); facing N a kicked-up
+  sole drawn as a solid tan block reads as a PEG-LEG tip (a 3x1 tan strip under a dark heel); a 2 px lean barely shows
+  at 1x, but the owner dislikes heavy tilt: at most 1 px more, on the head only.
