@@ -665,31 +665,73 @@ def stump_shot_n(a, dx):
     return out
 
 
+def axe_n_round1(b):
+    """P1 B4 axe N round 2: ROUND 1's N swing (tools_<b>.AXE_N_R1 on grids_<b>.THRUST_AXE_N_R1, both kept for the record),
+    composed in the game's order as sample.thrust_tool_rgba does (the smear back, the back part, the body, the front part,
+    the smear top); None where the body keeps no round 1. Shown in round 2's critic folder as context only"""
+    m = sample.tools_of(b)
+    tab = getattr(sample.BODIES[b], 'THRUST_AXE_N_R1', None)
+    axe = getattr(m, 'AXE_N_R1', None) if m else None
+    if not tab or not axe:
+        return None
+    out = []
+    for k in range(8):
+        body = C.render(C.compose(sample.b3a_frame(b, 'N', tab[k])), C.PAL[b])
+        e = axe[k]
+        x0, y0 = e['origin']
+        a = np.zeros_like(body)
+        sm = e.get('smear')
+        if sm and sm[3] == 'back':
+            sample.over(a, sample.tool_rgba(b, sm[2], sm[0], sm[1]))
+        if e.get('back'):
+            sample.over(a, sample.tool_rgba(b, e['back'], x0, y0))
+        sample.over(a, body)
+        if e.get('front'):
+            sample.over(a, sample.tool_rgba(b, e['front'], x0, y0))
+        if sm and sm[3] == 'top':
+            sample.over(a, sample.tool_rgba(b, sm[2], sm[0], sm[1]))
+        out.append(a)
+    return out
+
+
 def stump_views_n(b, clip, f, new, today, out):
     """the axe's N swing with the stump in the shot: <clip>_<b>_N_stump_1x/_4x.png (ours 16 px west of the stump over
     TODAY's on its centre line, on the plain light ground and on the farm's tilled soil, a tick under each frame at her
     frame's right edge), <clip>_<b>_N_soil_4x.png (ours on the soil with the stump) and <clip>_<b>_N_stump_gametiming.gif
-    (on the soil, at the game's timing)"""
+    (on the soil, at the game's timing). Axe N round 2: where the body keeps round 1 (axe_n_round1), round 1's swing is
+    shown under ours as context, at the same spot, on both grounds, and as its own game-timing GIF
+    (<clip>_<b>_N_round1_stump_gametiming.gif)"""
     ours = [stump_shot_n(a, STUMP_N_DX['new']) for a in new]
     tod = [stump_shot_n(a, STUMP_N_DX['today']) for a in today]
+    r1 = axe_n_round1(b) if clip.partition('_')[2] == 'axe' else None
+    r1 = [stump_shot_n(a, STUMP_N_DX['new']) for a in r1] if r1 else None
     H, W = ours[0].shape[:2]
     soil = soil_canvas(W, H)
     on_soil = lambda a: (lambda g: (g.__setitem__(a[..., 3] > 0, a[a[..., 3] > 0]), g)[1])(soil.copy())
     light = (228, 223, 214)
     rows = [[on_ground(a, light) for a in ours], [on_ground(a, light) for a in tod],
             [on_soil(a) for a in ours], [on_soil(a) for a in tod]]
-    tick = STUMP_N_PAD[0] + 48
-    for r in rows:
-        for a in r:
-            a[H - 3:H, tick, :3] = (40, 34, 44)        # her frame's right edge (everything she draws stays left of it)
     labels = ['HER: %s %s with the stump where the new game stops her (16 px west of its centre line, its base 17 px north '
               'of her feet), light ground' % (clip, f),
               'TODAY: %s %s with the stump where today\'s game stops her (on its centre line, 17 px), light ground' % (clip, f),
               'HER: the same on the farm\'s tilled soil', 'TODAY: the same on the farm\'s tilled soil']
+    if r1:
+        rows = rows[:1] + [[on_ground(a, light) for a in r1]] + rows[1:3] + [[on_soil(a) for a in r1]] + rows[3:]
+        labels = labels[:1] + ['HER, ROUND 1 (context, not judged): the same swing as the last round drew it, same spot, '
+                               'light ground'] + labels[1:3] + \
+            ['HER, ROUND 1 (context, not judged): the same on the soil'] + labels[3:]
+    tick = STUMP_N_PAD[0] + 48
+    for r in rows:
+        for a in r:
+            a[H - 3:H, tick, :3] = (40, 34, 44)        # her frame's right edge (everything she draws stays left of it)
+    soil_row = rows[3] if r1 else rows[2]
     for sc in (1, 4):
         label_rows(rows, labels, sc).save(os.path.join(out, '%s_%s_%s_stump_%dx.png' % (clip, b, f, sc)))
-    gif_timed(rows[2], os.path.join(out, '%s_%s_%s_stump_gametiming.gif' % (clip, b, f)),
+    gif_timed(soil_row, os.path.join(out, '%s_%s_%s_stump_gametiming.gif' % (clip, b, f)),
               [THRUST_REST_MS + THRUST_MS[0]] + THRUST_MS[1:])
+    if r1:
+        gif_timed(rows[4], os.path.join(out, '%s_%s_%s_round1_stump_gametiming.gif' % (clip, b, f)),
+                  [THRUST_REST_MS + THRUST_MS[0]] + THRUST_MS[1:])
     gap = 8
     w, h = gap + len(ours) * (W + gap), H + 2 * gap
     im = Image.fromarray(soil_canvas(w, h), 'RGBA')

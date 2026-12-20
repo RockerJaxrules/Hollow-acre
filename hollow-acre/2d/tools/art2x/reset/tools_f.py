@@ -607,14 +607,16 @@ AXE_N_R4 = [
 
 
 # ==================================================================================================================
-# THE AXE FACING N, round 1 of the finished back swing (P1 B4, drill 18: concept round 6's F3 scored 6.0, "ready to pixel",
-# nothing BLOCKING; concepts_fb.py ROUND6 F3 is the blueprint: its positions, the arm off her hair, the head trailing over
-# her crown on 4, the hit on the right half of the stump's cut top with the whole handle in view). Under the test flag she
-# stands 16 px (0.50 m) west of the stump's centre line facing N, the game's facing-N distance kept (the stump's base 17 px
-# north of her feet, drawn BEHIND her, so all of her and her axe lie over it). The swing is on her RIGHT side (the
-# screen's right from behind) the whole way and ONE-HANDED, as facing S: her right arm swings (grids_f B3A_ARMS_N 'axn*',
-# on the axe's own body table THRUST_AXE_N), her left hangs as in her idle. From behind the axe is in front of her (away
-# from the camera), so every part is the BACK part: her hair, her shoulder and her fist cover what lies behind them.
+# THE AXE FACING N, round 1 of the finished back swing, kept as AXE_N_R1 (on grids_f THRUST_AXE_N_R1) for the record and
+# as round 2's context in the critic's views; AXE['N'] is round 2, just below it. (P1 B4, drill 18: concept round 6's F3
+# scored 6.0, "ready to pixel", nothing BLOCKING; concepts_fb.py ROUND6 F3 is the blueprint: its positions, the arm off
+# her hair, the head trailing over her crown on 4, the hit on the right half of the stump's cut top with the whole
+# handle in view). Under the test flag she stands 16 px (0.50 m) west of the stump's centre line facing N, the game's
+# facing-N distance kept (the stump's base 17 px north of her feet, drawn BEHIND her, so all of her and her axe lie over
+# it). The swing is on her RIGHT side (the screen's right from behind) the whole way and ONE-HANDED, as facing S: her
+# right arm swings (grids_f B3A_ARMS_N 'axn*', on the axe's own body table THRUST_AXE_N), her left hangs as in her
+# idle. From behind the axe is in front of her (away from the camera), so every part is the BACK part: her hair, her
+# shoulder and her fist cover what lies behind them.
 #   - ONE HEAD, ONE LIE: the side-on hatchet (S's _HX_L seen from her other side: a mirror, relit from the top left, the
 #     handle's lit edge h on its left again), the blade out to her right with its horn, its long beard and the notch under
 #     it, the eye and the 1 px poll in toward her, the handle through the eye's side (a row of it above the eye). Upright
@@ -695,7 +697,7 @@ _N_COMET5 = """
 .........ppppp....
 .........pppp.....
 ...........p......"""
-AXE['N'] = [
+AXE_N_R1 = [
     dict(origin=(36, 11), back=_put(11, 25, [(_HXN, 0, 0)] + _steps(1, 13, 12, 0)), front=None,
          tip=(45, 17), smear=None),   # 0
     dict(origin=(36, 8), back=_put(11, 25, [(_HXN, 0, 0)] + _steps(1, 13, 12, 0)), front=None,
@@ -717,6 +719,82 @@ AXE['N'] = [
          tip=(46, 29), smear=None),   # 6
     dict(origin=(36, 17), back=_put(11, 19, [(_HXN, 0, 0)] + _steps(1, 13, 6, 0)), front=None,
          tip=(45, 23), smear=None),   # 7
+]
+
+
+# ==================================================================================================================
+# THE AXE FACING N, ROUND 2 (P1 B4; round 1's two critics, both BLOCKING on the same thing: the hit was the rest pose
+# lowered, the head upright in its one column with its flat to the stroke, so the axe looked SET on the stump, not driven
+# in; and the smear's thin tail rising off the head's top read as smoke, in grey with the head as a halberd). The
+# coordinator's round 2 rulings, typed by hand at _HXN's size, the same stand (16 px west of the stump, its base 17 px north
+# of her feet, the stump behind her, every part the BACK part):
+#   - THE BITE ITS OWN SILHOUETTE (5-6): _HXN_B, _HXN ROLLED 45 degrees clockwise by hand (typed over a planning turn and
+#     relit from the top left; LESSONS 560 allows the roll as the strike's lie): the bit fans down and right into the cut
+#     top, its bright edge e a diagonal facing down and right, the toe lowest, the poll and the eye up and left, the top
+#     face lit, the beard's inner side in shade. Its x kept (the horn on the frame's last column), 2 px lower than round 1's;
+#     the slit f across the stump's top on row 34, the head's rows past it (its lower third, the beard and the toe) in the
+#     wood. The handle leaves the eye down and to the left, 1 column every 2 rows (1:1 would run behind her hair at once:
+#     her bob reaches column 37 down to row 33), to her fist under the flick's tip, 4 rows lower than on 0 and 4 columns
+#     left of where the handle leaves the eye, the forearm showing (grids_f 'an2r5').
+#   - THE SMEAR (5, z back, _N_BAND5): a band from where the head was on 4, over the right of her crown, straight down into
+#     the head's upper-left side (its poll), as wide as the head over its last third, opaque: a dither of the pale p where
+#     it starts, the body p, its outer edge the darker pale q; her hair covers its lower left; nothing above the head's
+#     top face and no thin tail.
+#   - CHIPS 2 x 2 (y y over z z) from the bite: on 5 one up off the horn and one off the cut; on 6 further out, one falling
+#     down the stump's flank, none more than 7 rows above the head.
+#   - 1 a real start of the lift: the head 5 rows higher than on 0 and a column in, the handle leaning in (as on 2-3), the
+#     elbow out past the flick's tip; 2-4 the axe as round 1 (grids_f: the raised arm redrawn short); 7 the recovery: the
+#     rolled head lifted whole off the top, 7 rows up, the handle still leaning, the fist rising to the front of her
+#     shoulder.
+#   - THE TIP on the edge's middle: 1 (44, 12); 5-6 (44, 32) on the sunk edge over the wood; 7 (44, 25).
+_HXN_B = """
+..oo.......
+.olloooo...
+olmmllllooo
+olmmmmmmleo
+.ossmmmmmeo
+..obmmmmeo.
+..obmmmbeo.
+..obmmbeo..
+..obmbeo...
+..obbeo....
+..obeo.....
+..oeo......
+...o......."""
+_HXN_B_SUNK = '\n'.join(C.part(_HXN_B)[:9])    # what shows over the wood on 5-6: its rows 0-8 (row 9 lies on the slit)
+_N_BAND5 = """
+..p.p..........
+.p.p.pq........
+..p.p.pq.......
+...p.pppq......
+...ppppppqq....
+...pppppppq....
+....pppppppq...
+....ppppppppq..
+.....ppppppppq.
+......ppppppppq
+......pppppppp.
+.......pppppp..
+........pppp...
+.........p....."""
+_N_SLIT2 = 'fffffff'
+AXE['N'] = [
+    AXE_N_R1[0],   # 0
+    dict(origin=(35, 6), back=_put(11, 22, [(_HXN, 0, 0)] + _steps(1, 13, 2, 0) + _steps(2, 15, 3, 0) + _steps(3, 18, 4, 0)),
+         front=None, tip=(44, 12), smear=None),   # 1
+    AXE_N_R1[2], AXE_N_R1[3], AXE_N_R1[4],   # 2-4
+    dict(origin=(34, 22), back=_put(14, 18, [(_HXN_B_SUNK, 3, 3), (_N_SLIT2, 5, 12), (_N_CHIP, 11, 0), (_N_CHIP, 12, 14)]
+                                    + _steps(4, 8, 1, 0) + _steps(3, 9, 2, 0) + _steps(2, 11, 2, 0) + _steps(1, 13, 2, 0)
+                                    + _steps(0, 15, 3, 0)), front=None,
+         tip=(44, 32), smear=(28, 14, _N_BAND5, 'back')),   # 5
+    dict(origin=(34, 18), back=_put(14, 22, [(_HXN_B_SUNK, 3, 7), (_N_SLIT2, 5, 16), (_N_CHIP, 12, 0), (_N_CHIP, 7, 2),
+                                             (_N_CHIP, 11, 20)]
+                                    + _steps(4, 12, 1, 0) + _steps(3, 13, 2, 0) + _steps(2, 15, 2, 0) + _steps(1, 17, 2, 0)
+                                    + _steps(0, 19, 2, 0)), front=None,
+         tip=(44, 32), smear=None),   # 6
+    dict(origin=(36, 18), back=_put(12, 14, [(_HXN_B, 1, 0)] + _steps(2, 5, 2, 0) + _steps(1, 7, 4, 0) + _steps(0, 11, 3, 0)),
+         front=None,
+         tip=(44, 25), smear=None),   # 7
 ]
 
 
