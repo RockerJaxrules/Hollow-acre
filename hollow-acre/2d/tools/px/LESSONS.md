@@ -5588,3 +5588,52 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   an 8-letter numpy array, so 'tank_r1' and 'shorts_r1' came out empty layers and their lock looks failed for the wrong
   reason; 16 now. And a rule that picks garments by name ('tank', 'shorts') misses every new item: the modesty rule picks
   tops and bottoms by slot, a one-piece (ONE_PIECE) as both, and check_hem holds two legs under every hem.
+- [P1 B5 clothes r3, the critics] **Cloth wants a planned value layout, not a mid-tone field with streaks**: both critics
+  put the gap to Sun Haven's dresses in one place: theirs plan where the lit area, the shaded third and a dark hem band
+  sit, and put the detail on the edges (lace, ties, puffs); ours were one mid value with 1 px light lines that vanish at
+  1x. Folds on cloth are 2 px tapered ridges with a valley beside each, broken diagonals out from the waist, not 1 px
+  lines; a hem band wants a deep row under it.
+- [P1 B5 clothes r3, the critics] **Two garments of one cut at two lengths are one garment**: a nightgown 1-2 px longer
+  than the dress with the same hem band read as the dress's twin, and the game recolours, so colour can't part them.
+  They part by shape: length (the ankle, only the feet showing, against the knee), the hem (a scalloped ruffle against a
+  band), the waist (none against a sash), the neckline, the sleeves.
+- [P1 B5 clothes r3, the critics] **Side on, a loose gown hung from the bust is a tent**: close to the body from the bust
+  to the hip, then flaring, or it reads as maternity wear. And a sleeve wider than the shoulder is a shoulder pad; a 1 px
+  sash is a belt (2-3 rows with a light ribbon row that reads at 1x, and a bow or tails from behind); a square hem is a
+  lampshade (the middle hangs lowest, the corners inset a pixel).
+- [P1 B5 clothes r4, measured first] Sun Haven's dresses at native 1x (57 player dresses' back views and the Wedding and
+  Summer NPCs; study and measure only, nothing traced or kept):
+
+  | measure | Sun Haven | ours, round 4 |
+  |---|---|---|
+  | where the light sits | the skirt lit SYMMETRICALLY far more often than from one side: the centre lit, both sides a step down (Diner 41/52/41 L* left/middle/right, Pumpkin 41/54/41, Seaside 49/58/49); one-sided only on a few (Ice Cream 77/68/65) | the critics' bell: the left third a step lighter, the right third and under the sash a step darker toward violet, the far edge deep (our light is top left in every facing) |
+  | folds | 2 px valleys beside 2 px lit ridges, diagonals running out and down from under the waist, broken, diverging (the white wedding gown: 66 then 66 two px further out each row) | two 2 px valleys with their ridges, 1 px at the sash and 2 px lower, broken once, fanning out |
+  | hem band | the last 2 rows in their own value in most: a light lace or fur band (70-90 L* over a 40-50 body) or one deep row | the dress: a light band over one deep row; the gown: a 2-row cream ruffle |
+  | hem shape | the middle about 1.9 px below the outer quarters (median of 57); the bottom outline 6-10 px of a 16-20 px skirt (rounded corners) | the band a row higher at the sides, each corner inset a px (our hem check keeps the bottom row wider than the legs, so the curve is 1 px) |
+  | lace or scallop | the band alternates two values every 1-2 px (Moon 7878, Seaside 1212) or tufts break into the cloth above (Holiday's fur) | the gown's lower ruffle row notched every 2 px with outline pixels |
+  | hue | a vivid ramp swings 60-80 degrees from light to deep (Seaside 229 to 296, Sun Dress 136 to 215); white and red ones keep their hue | dress 226 to 301; gown 353 to 307 (a rose light, violet shades) |
+  | detail on the edges | a collar, a sash with a bow, puffed sleeves, ties at the back (the Diner dress: a white collar and an apron bow behind) | the dress a two-flap collar, a sash with a bow and tails; the gown a bound neck with a bow knot, puff sleeves with bands, the ruffle |
+
+  What it says: the form is in where the light and the bands are planned, and in the edges; the body of the cloth can
+  stay simple.
+- [P1 B5 clothes r4, my own notes] **A trim is its own ramp**: round 3's gown used cream as its light step, so its lit
+  cloth and its ruffle were one colour and neither read. A trim in its own slot ('top2', l m n q, as her blouse's cream)
+  lets the cloth's light step be a lit cloth colour and the trim stand against it at 1x, and the game recolours the two
+  apart. clothes.py now checks every palette letter is keyed in one of the item's slots, and a lock records the second
+  slot's keys (keys2).
+- [P1 B5 clothes r4, my own notes] **Side on, a low front neckline bares the chest in shade under the jaw**: round 3's
+  dress showed 12 px of her upper chest in the skin's shade step beside the neck's locked shade, a dark blot; the
+  neckline raised (2 px of skin) with the collar run along it under the jaw puts a light band there instead. The
+  camisole bounds the neckline from below; nothing bounds it from above.
+- [P1 B5 clothes r4, my own notes] **Her feet set ankle length**: her feet are 2 rows and facing S the foot on its toes
+  is 1 row, so a gown's outline can come down to row 58 and no further, 3 rows below the knee dress's (the critic asked
+  for 4). And check_hem wants the lowest row wider than the legs under it, so a hem's curve lives in its band and its
+  corner pixels, 1 px, not in a narrow bottom row.
+- [P1 B5 clothes r4, my own notes] **By moonlight a lit back sits on her arms' shade**: lighting the gown's back on the
+  left moved its median letter from R to T and put it 0.040 from her skin facing N (her visible skin from behind is her
+  arms' shade). Count the item's letters, outline included: the median is its middle pixel. Shading the back's right
+  side along the pull fold from the hand on her hip (narrow at the shoulder blade, in at the waist, out at the hip, not a
+  straight panel) put it back to 0.099.
+- [P1 B5 clothes r4, tooling] **Count every row before it goes in**: a side view typed by eye came out one column off on
+  half its rows (a skirt shifted, a sash open at its end); writing each row against a ruler and asserting its width
+  before the paste caught every slip after that.
