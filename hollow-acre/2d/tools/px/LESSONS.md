@@ -5281,3 +5281,44 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   concepts_fb.axe refuses a negative offset now; place the head over in its box. check prints, round the loop, each
   frame's changed pixels and how far the axe's middle moves, which shows where a swing jumps (here the chop, 34-40 px,
   and the return from 6 to 7, 23-30 px except where the swing stays on one side, 11).
+- [P1 B4 front/back swing concepts r2 critic, B2 S 5.5 / N 4.5, B1 S 5.0 / N 2.5; B2 the staging, its S0-S4 kept; not
+  ready to pixel] **A 45 degree head on an upright handle is a mushroom or a torch** **[repeated: axe r3 candle, r4
+  sign on a pole]**: standing the handle up (as round 1's critic asked for S3) under the 45 degree view centred the
+  head on it, a round cap on a stick, in both versions and facings. A raised head shows a lopsided wedge, its bit and
+  poll leaving the silhouette on either side of the handle, square to its handle or slanted on it, never centred.
+- [P1 B4 front/back swing concepts r2 critic] **A comet that curls in under her hem is a scythe or a hook; one that peaks
+  at 4 px against a 7 px head is a thin stroke** **[repeated: r1 "the smear is a comet"; axe r4 "head-wide over its
+  last third"]**: widen it steadily into the head along the handle's line to the head's full width, no curl at its
+  end and no hug of her outline. From behind a 1-2 px stroke into a small head at her hip read as a hatchet hanging
+  from her belt, and the head with a pale stub on the frame after as a little flag.
+- [P1 B4 front/back swing concepts r2 critic] **From behind, a head that moves along one vertical line pumps up and down**:
+  wound up over her right shoulder and landing at her right hip, the head on 3, 4, 5 and 7 sat in one column; the
+  swing reads only when 4 swings out and 5 comes back in (an arc). **A follow-through with a grey lump at her boots and
+  a grey slant over her apron is a stake or a shovel stuck in the ground**, and a 25 px move from the bite to the
+  recovery is a snap **[repeated: r1 GIF jumps]**.
+- [P1 B4 front/back swing concepts r2 critic] **Judge a smear on the game's own ground**: on the plain light ground the
+  light smear almost vanished at 1x; the farm is mostly dark tilled soil, where it is the brightest shape in the frame.
+- [P1 B4 front/back swing concepts r3, my own notes] **A raised side-on head whose bit and poll leave the silhouette reads
+  as an axe, and reads best square to its handle**: the round 3 wedge (the side of the head tilted back, the bit's
+  convex edge up and out, the cheek narrowing to the eye, the poll a stub past the handle, a notch under the beard; 58
+  flat px, the upright side view's size) read as a hatchet raised over the shoulder on both handles; square to a handle
+  leaning in toward her crown (above her hair, clear of it) it was the clearest, and slanted on an upright handle it
+  can still be a flag on a pole. The locked side view, flat, on an upright handle is a flag (no poll, a square cheek).
+- [P1 B4 front/back swing concepts r3, my own notes] **A comet straight down the handle's line to a centred landing is a
+  blade across her**: from her shoulder to the head centred at her boots the line crosses the lower left of her hair,
+  and a straight steadily widening light wedge with the handle down its middle reads as a sword or a spear, loudest on
+  the dark ground. Landing the head in front of her right boot (the swing's own side) lets the comet run down outside
+  her outline the whole way, bowing a px past the tip of her hair, and read as a stroke.
+- [P1 B4 front/back swing concepts r3, my own notes] **On the dark ground the smear is the loudest value**: the tilled
+  soil (#704a2e, L* 35) puts the light smear (L* 73) far above the axe (L* 50), which only just clears it; a shape
+  that was faint on the light ground becomes the first thing seen, so every smear is judged on both grounds.
+- [P1 B4 front/back swing concepts r3, my own notes] **From behind, the end-on head alone at her hip is a pouch, and a
+  handle across a head vanishes in flat values**: with the axe's outline left out, the handle drawn over the head is
+  the head's own tone, so only the fist and the few px of handle between it and the head show; without its comet (6)
+  the head at her hip is a grey bag on her belt. The bare body's back view leaves a notch at her right shoulder (rows
+  39-40) where the arm was: type the arm down her side when the axe lands there. **Every frame between the bite and
+  the rest is a step of about half the way** (6 -> 7 -> 0 even at about 20 px each, where round 2 was 28 then 14).
+- [P1 B4 front/back swing concepts r3, tooling] check3 (in check): the kept frames are B2's own objects; the moves after
+  the hit; and how far 4 lies out from the line from 3 to 5, failing a strike that does not arc out (round 3: 4.5-5.4
+  px in every version and facing; the frame's right edge caps it facing N). review3 builds every sheet, strip and GIF
+  on the light and the dark ground.

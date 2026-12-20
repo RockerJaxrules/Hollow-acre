@@ -77,4 +77,20 @@ Small studies of the basic forms everything is built from. Draw one, critique it
   ear height, S5 the head END ON centred in front of her boots, N5 further in with her left fist and the handle), B2
   my own (the axe resting on her shoulder, her elbow out on the wind-up, from behind the chop down her right side so
   the head never crosses her back). Both: the smear a comet; a rest with the head clear of the boot; every frame
-  changes. My ranking: B2, B1. Verdict: pending.
+  changes. My ranking: B2, B1. Verdict (blind critic): B2 S 5.5 / N 4.5, B1 S 5.0 / N 2.5; B2 the staging (one side, no
+  loop over her head, the elbow shows the lift), its S0-S4 kept; NOT READY to pixel. B1 N4, N5 and N7 BLOCKING (a
+  sideways swing over her crown, a wing up her left, a hook over her head: a spin); in both the raised head a mushroom
+  or torch on a stick, S5's smear a scythe curling under her hem, S6 a stake or shovel; B2 N5 a hatchet hanging from
+  her belt, N6 a little flag, and from behind the axe pumps up and down one vertical line; 6 to 7 a 25 px snap; the
+  smear almost vanishes on the light ground. The critic's first fix: B2 N5's comet from 4's head down her right outline,
+  head-wide into the head, the head half over her outline with the handle from her fist across its eye.
+- **18, c3** (the coordinator's round 3 rulings on B2): B2's wind-up kept (S0, S1, S4, N0, N1); the hit and the raised
+  head redrawn two ways, all 8 frames facing S and N (`concepts_fb.py review3 <folder>` builds judge/her_fb_concepts_r3,
+  every sheet, strip and GIF also on the game's dark ground, the tilled soil): C1 the rulings literally (the raised head
+  a new lopsided wedge tilted on an upright handle with more handle under it; S5's comet straight down the handle's
+  line, widening steadily into the head; S6 the fists down the handle to the head; S7 halfway up her right side; N4
+  further out, N5 the comet down her right outline into the head half over her outline, N6 no stub), C2 my own (the
+  wedge square to a handle leaning in toward her crown; the whole hit on her right side facing S as facing N, the head
+  in front of her right boot and the comet bowing down outside her outline into it; from behind the head wholly
+  outside her outline). check fails a strike that does not arc out (4 within 2 px of the line from 3 to 5) and prints
+  the moves after the hit. My ranking: C2, C1. Verdict: pending.
