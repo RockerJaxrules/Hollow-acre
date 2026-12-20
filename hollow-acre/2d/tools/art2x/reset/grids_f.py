@@ -4703,23 +4703,108 @@ occcccccQQo..
 occQQQQQoo...
 .ooooooo.....
 """)
+# P1 B4 rod round 2 (critic B BLOCKING on round 1's 3, a straight pale band from her chest to the back of her crown with
+# the rod carrying on along it, a strap with a pole through her; the coordinator's rulings): the rod's own arm parts for
+# the wind-up and the load, E and W, used only by the rod's tables:
+#   - 'rodtop' (2 and 3): the upper arm runs from the shoulder up and forward to the ELBOW at brow height, 2 px ahead of
+#     her side hairline; the forearm a skin step darker (2 1) runs back over the side of her head to the fist, so arm and
+#     rod meet at 60 degrees or more; the sleeve in the cream's warm shadow (c, the deep edge Q, a lit rolled cuff T) so in
+#     grey it sits a step under her face; the fist clear in front of her back hair (on W, whose head carries 3 px less
+#     hair behind the hairline than E's mirror, the fist and the elbow sit 3 and 2 px further forward than the mirror)
+#   - 'rodload' (4): the near arm forward at chest height, the forearm rising to the fist held in front of her chin, 2 px
+#     clear of her face, the rod upright out of it
+# and the load's body (4) forward: the shoulders 2 px, the waist and the hips a px (_ROD_FWD4), the knees giving a px;
+# the whip (5) eases to the shoulders a px forward (_SH1). Round 1's 'raise', 'top' and 'hoefall' on 2-4 are in the
+# git history
+for _n in ('rodtop', 'rodload'):
+    assert _n not in B3A_ARMS_E and _n not in B3A_ARMS_W, _n
+B3A_ARMS_E['rodtop'] = (16, 20, """
+.oooo......
+o3322o.....
+o3321ooooo.
+o22112222o.
+.o2111112o.
+..oooo2212o
+.....o1112o
+.....oTTQo.
+.....occQo.
+.....occQo.
+....occQo..
+....occQo..
+....occQo..
+...occcQo..
+...occcQo..
+..occcQo...
+..occcQo...
+..oQccQo...
+""")
+B3A_ARMS_W['rodtop'] = (22, 20, """
+....oooo..
+...o3322o.
+.ooo3321o.
+o2222211o.
+o211211o..
+o211ooo...
+o211o.....
+.oTTQo....
+.occQo....
+.occQo....
+.occQo....
+..occQo...
+..occQo...
+..occcQo..
+..occcQo..
+..occcQo..
+..occcQo..
+..oQccQo..
+""")
+B3A_ARMS_E['rodload'] = (21, 32, """
+................oooo.
+...............o3322o
+..............oo3321o
+............oo222211o
+..oo......ooT221111o.
+.oUTo..oooTTQ11oooo..
+oUUTRooccccTQoo......
+oUTTccccccQQo........
+oUTccccQQQoo.........
+.oUTcQQooo...........
+.oUUQoo..............
+..oooo...............
+""")
+B3A_ARMS_W['rodload'] = (8, 32, """
+.oooo................
+o3322o...............
+o3321oo..............
+o221122oo............
+.o111122Too......oo..
+..oooo11QTTooo..oUTo.
+......ooQTccccooUUTRo
+........oQQccccccUTTo
+.........ooQQQccccUTo
+...........oooQQcUTo.
+..............ooUUQo.
+...............oooo..
+""")
+_ROD_FWD4 = [(0, 5, 2), (5, 8, 1), (8, 12, 1)]
+_ROD_FWD4W = [(0, 5, -2), (5, 8, -1), (8, 12, -1)]
 THRUST_ROD_E = [
     dict(legs='stance', arms=[('rodhold', 'over')]),
     dict(legs='stance', torso=_BACK1, arms=[('down', 'over')], hair='lag'),
-    dict(legs='load', dy=1, torso=_LOAD2, arms=[('raise', 'top')], hair='lag'),
-    dict(legs='load', dy=1, torso=_LOAD3, arms=[('top', 'top')]),
-    dict(legs='stance', torso=_SH1, arms=[('hoefall', 'top')], hair='lag'),
-    dict(legs='crouch1', dy=1, arms=[('down', 'over')], hair='up'),
+    dict(legs='load', dy=1, torso=_LOAD2, arms=[('rodtop', 'top')], hair='lag'),
+    dict(legs='load', dy=1, torso=_LOAD3, arms=[('rodtop', 'top')]),
+    dict(legs='crouch1', dy=1, torso=_ROD_FWD4, arms=[('rodload', 'top')], hair='lag'),
+    dict(legs='crouch1', dy=1, torso=_SH1, arms=[('down', 'over')], hair='up'),
     dict(legs='crouch1', dy=1, arms=[('rodhold', 'over')], hair='lag'),
     dict(legs='stance', arms=[('rodhold', 'over')]),
 ]
 THRUST_ROD_W = [
     dict(legs='stance', arms=[('rodhold', 'over')]),
     dict(legs='stance', torso=_BACK1W, arms=[('down', 'over')], hair='lag'),
-    dict(legs='load', dy=1, torso=_LOAD2W, arms=[('raise', 'top')], hair='lag'),
-    dict(legs='load', dy=1, torso=_LOAD3W, arms=[('top', 'top')]),
-    dict(legs='stance', torso=_SH1W, arms=[('hoefall', 'top')], hair='lag'),
-    dict(legs='crouch1', dy=1, arms=[('down', 'over')], hair='up'),
+    dict(legs='load', dy=1, torso=_LOAD2W, arms=[('rodtop', 'top')], hair='lag'),
+    dict(legs='load', dy=1, torso=_LOAD3W, arms=[('rodtop', 'top')]),
+    dict(legs='crouch1', dy=1, torso=_ROD_FWD4W, arms=[('rodload', 'top')], hair='lag'),
+    dict(legs='crouch1', dy=1, torso=_SH1W, arms=[('down', 'over')], hair='up'),
     dict(legs='crouch1', dy=1, arms=[('rodhold', 'over')], hair='lag'),
     dict(legs='stance', arms=[('rodhold', 'over')]),
 ]
