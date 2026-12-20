@@ -496,4 +496,13 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       runs beside B4 (tools), as P1_ROLLOUT §3.1 allows. Each stream keeps to its own files.
       - B6 starts with her bald scalp and the short family (short, crop, pixie, buzz) at rest in four facings.
       - The cost: about twice the usage while both run.
+  13. HAIR OUTLINE (coordinator). Every hair item gets ONE outline all the way round, in the hair's own darkest
+      colour, as Sun Haven does on every head measured. The lighter outline along the lit crown is retired: at 1x it
+      melted into the hair and blunted the tips.
+      - Hair scored 5.0-6.0 for two rounds against Sun Haven hair at 7.0-8.5, so it went to a drill on one cut (§1
+        plateau rule).
+      - The drill's critic named the craft gap: Sun Haven builds hair from clump shapes, each a lit body with a shadow
+        wedge where it tucks under the next, dark only in the gaps, and a shine piece curving with each clump. Ours
+        were strokes on a flat mass.
+      - Drill 2 learns that construction before the four short hairs return.
 
