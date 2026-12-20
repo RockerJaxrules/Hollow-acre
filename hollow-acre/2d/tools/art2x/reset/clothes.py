@@ -416,11 +416,6 @@ LOOKS = {
     'western_trousers_boots': ['western', 'trousers', 'boots'],
     'uniform': ['uniform'],
     'uniform_trousers_boots': ['uniform', 'trousers', 'boots'],
-    # round 6's lock polish of the long tee and the shirt (clothes_f.POLISH), alone and as the critic sees them
-    'longtee_p': ['longtee_p'],
-    'longtee_p_trousers_boots': ['longtee_p', 'trousers', 'boots'],
-    'shirt_p': ['shirt_p'],
-    'shirt_p_trousers_boots': ['shirt_p', 'trousers', 'boots'],
 }
 # the items with a hem over bare legs: the legs must part from it cleanly (check_hem)
 HEMMED = ('dress', 'skirt', 'nightgown', 'dress_r3', 'nightgown_r3', 'skirt_p', 'nightgown_r4')
@@ -690,6 +685,12 @@ def check():
 # today's): the NIGHTGOWN (A 6.0, B 7.0), the TEE (6.0, 6.5), the LONG TEE (5.5, 6.0), the SHIRT (5.5, 6.0) and the SWEATER
 # (6.0, 6.0); a fresh render matched judge/her_clothes_r5, every file 0 px. Locked at round 5, each look as the critics
 # saw it on the main sheet: the nightgown alone over the bare base, the four tops with her trousers and boots.
+# Round 6's verdict: the HOODIE (at rest) passed under the same-round rule (critic A 6.5 against the best hidden top 7.0,
+# critic B 6.5 against 6.0; nothing BLOCKING; both beat today's); both critics scored the LONG TEE and SHIRT polish BETTER
+# (A 6.0 and 6.0, B 6.5 and 6.5), so they are adopted ('longtee' and 'shirt' are round 6's polish drawings; round 5's are
+# 'longtee_r5' and 'shirt_r5', which their round 5 locks still hold). A fresh render matched judge/her_clothes_r6, every
+# file 0 px, and the adopted drawings render its polish rows 0 px. Locked at round 6, each look as the critics saw it: with
+# her trousers and boots.
 LOCKED = os.path.join(HERE, 'locked')
 # round 2's ruling (OWNER_QUEUE decision 18): the polish variants were adopted and locked again at round 2; round 1's
 # locks stay for the record. Each lock folder -> the drawing (clothes_f.ITEMS id) it holds; the folder and item.json name
@@ -697,11 +698,13 @@ LOCKED = os.path.join(HERE, 'locked')
 ITEM_LOCKS = {'clothes_tank_r1': 'tank_r1', 'clothes_shorts_r1': 'shorts_r1', 'clothes_tank_r2': 'tank',
               'clothes_shorts_r2': 'shorts_r2', 'clothes_shorts_r3': 'shorts', 'clothes_skirt_r3': 'skirt',
               'clothes_dress_r4': 'dress', 'clothes_nightgown_r5': 'nightgown', 'clothes_tee_r5': 'tee',
-              'clothes_longtee_r5': 'longtee', 'clothes_shirt_r5': 'shirt', 'clothes_sweater_r5': 'sweater'}
+              'clothes_longtee_r5': 'longtee_r5', 'clothes_shirt_r5': 'shirt_r5', 'clothes_sweater_r5': 'sweater',
+              'clothes_hoodie_r6': 'hoodie', 'clothes_longtee_r6': 'longtee', 'clothes_shirt_r6': 'shirt'}
 LOCK_LOOK = {'tank': ['tank', 'trousers', 'boots'], 'shorts': ['shorts', 'blouse', 'boots'],
              'skirt': ['skirt', 'blouse', 'boots'], 'dress': ['dress'], 'nightgown': ['nightgown'],
              'tee': ['tee', 'trousers', 'boots'], 'longtee': ['longtee', 'trousers', 'boots'],
-             'shirt': ['shirt', 'trousers', 'boots'], 'sweater': ['sweater', 'trousers', 'boots']}
+             'shirt': ['shirt', 'trousers', 'boots'], 'sweater': ['sweater', 'trousers', 'boots'],
+             'hoodie': ['hoodie', 'trousers', 'boots']}
 
 
 def game_id(iid):

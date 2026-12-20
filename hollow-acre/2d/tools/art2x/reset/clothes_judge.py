@@ -20,8 +20,9 @@ opaque ground read as a border):
                                              her figure with her trousers, boots and bob one light grey, the top's layer
                                              one dark value; rows the tops, columns S E N W (told apart by shape alone)
   polish_1x.png / polish_4x.png / polish_8x.png   each lock polish beside its lock (clothes_f.POLISH), worn and alone
-Round 5's writer made judge/her_clothes_r5 (its rows: the nightgown, round 4's as context, the tee, the long tee, the
-shirt and the sweater); round 4's judge/her_clothes_r4.
+After round 6's verdict the long tee and shirt polish are the items' own drawings (adopted, locked at round 6), so their
+rows show the round 6 locks and POLISH is empty. Round 5's writer made judge/her_clothes_r5 (its rows: the nightgown,
+round 4's as context, the tee, the long tee, the shirt and the sweater); round 4's judge/her_clothes_r4.
 Her trousers, blouse and boots are her locked sample pieces as her parts draw them (under the apron where it covered them:
 clothes.sample_whole); nothing is drawn here. Nothing from any reference library is copied here; the comparisons are
 added by the coordinator. The brief is by hand.
@@ -35,10 +36,8 @@ import clothes_f as CF
 NEW = [('turtleneck', 'turtleneck'), ('hoodie', 'hoodie'), ('polo', 'polo'), ('raglan', 'raglan'), ('western', 'western'),
        ('uniform', 'uniform')]
 ROWS = [('%s (new) + trousers, boots' % lab, '%s_trousers_boots' % i) for lab, i in NEW] + [
-    ('long tee LOCK (round 5) + trousers, boots', 'longtee_trousers_boots'),
-    ('long tee POLISH + trousers, boots', 'longtee_p_trousers_boots'),
-    ('shirt LOCK (round 5) + trousers, boots', 'shirt_trousers_boots'),
-    ('shirt POLISH + trousers, boots', 'shirt_p_trousers_boots')]
+    ('long tee LOCK (round 6) + trousers, boots', 'longtee_trousers_boots'),
+    ('shirt LOCK (round 6) + trousers, boots', 'shirt_trousers_boots')]
 # today's side wears today's bob, as ours wears her locked bob (the hair is its own item on both); in the game's order
 _TB = ['pl_shoes_ridingboots', 'pl_bottom_trousers']
 TODAY = [(lab, '%s_trousers_boots' % i, _TB + ['pl_top_%s' % i, 'pl_hair_bob']) for lab, i in NEW]
@@ -88,7 +87,7 @@ def main(out):
     for s in (1, 4):
         CL.label_sheet(tv, tl, tcols, s, tw=96).save(os.path.join(out, 'today_vs_new_%dx.png' % s))
     # the items alone over the bare base
-    alone = [i for _, i in NEW] + ['longtee_p', 'shirt_p']
+    alone = [i for _, i in NEW] + ['longtee', 'shirt']
     CL.label_sheet([frames(i) for i in alone], ['%s alone' % i.replace('_p', ' polish') for i in alone],
                    cols, 4, tw=200).save(os.path.join(out, 'items_4x.png'))
     # the ten tops in flat value, to be told apart by shape

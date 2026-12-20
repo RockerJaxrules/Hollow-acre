@@ -3331,3 +3331,21 @@ ITEM_FRONT['shirt_p'] = ITEM_FRONT['shirt']
 ITEM_SLOT['shirt_p'], ITEM_PAL['shirt_p'] = ITEM_SLOT['shirt'], ITEM_PAL['shirt']
 GAME_ID['shirt_p'] = 'shirt'
 POLISH = {'longtee': 'longtee_p', 'shirt': 'shirt_p'}
+
+
+# ======================================================================================================================
+# ROUND 7 (P1 B5). Round 6's verdict: the HOODIE passed (critic A 6.5 against the best hidden top 7.0, critic B 6.5 against
+# 6.0; nothing BLOCKING; both beat today's) and is locked at round 6 (locked/clothes_hoodie_r6). Both critics scored the
+# LONG TEE and SHIRT polish BETTER, so they are ADOPTED and locked again at round 6 (locked/clothes_longtee_r6,
+# clothes_shirt_r6). From here the ids 'longtee' and 'shirt' are the adopted drawings (round 6's longtee_p and shirt_p,
+# rows unchanged); round 5's drawings stay as 'longtee_r5' and 'shirt_r5', the record their locks (clothes_*_r5) hold.
+for _g in ('longtee', 'shirt'):
+    _p = _g + '_p'
+    ITEMS[_g + '_r5'], ITEM_FRONT[_g + '_r5'] = ITEMS[_g], ITEM_FRONT[_g]
+    ITEM_PAL[_g + '_r5'], ITEM_SLOT[_g + '_r5'] = ITEM_PAL[_g], ITEM_SLOT[_g]
+    GAME_ID[_g + '_r5'] = _g
+    ITEMS[_g], ITEM_FRONT[_g] = ITEMS.pop(_p), ITEM_FRONT.pop(_p)
+    ITEM_PAL[_g], ITEM_SLOT[_g] = ITEM_PAL.pop(_p), ITEM_SLOT.pop(_p)
+    GAME_ID.pop(_p)
+# lock polish variants under judgement (none open: round 6's were adopted)
+POLISH = {}
