@@ -55,6 +55,10 @@ SWING_TOOLS = ('_hoe', '_pick', '_axe')
 # drawn on its own body table (grids_<b>.THRUST_CAN_<F>), so the head table places that table's frames too (thrust_can_<F>_<k>):
 # the install splits each can lock on it (lock_split), its moved head into the can's own head items (her bob's _can sheet)
 TABLE_TOOLS = SWING_TOOLS + ('_can',)
+# P1 B4 rod (round 2 lock, E): the rod's cast stays out of SWING_TOOLS too, and its lock was drawn on its own body table
+# (grids_<b>.THRUST_ROD_<F>), so the head table places that table's frames as well (thrust_rod_<F>_<k>), for the split of its
+# lock (its moved head into the rod's own head items: her bob's _rod sheet, at install)
+TABLE_TOOLS += ('_rod',)
 # the drawing order (wardrobe378.js WD_Z)
 Z = {'base': 10, 'shoes': 20, 'bottom': 30, 'top': 40, 'outer': 50, 'hair': 65, 'neck': 70, 'hat': 80}
 
@@ -288,6 +292,15 @@ TOOL_LOCKS['f'].update({('hoe', 'E'): 'thrust_hoe_E_r5', ('hoe', 'W'): 'thrust_h
 # part, no smear, its tip the rose's mouth, where the engine's water starts) after a fresh render matched judge/her_can_r1
 # (every file, 0 px). Can S and N are PARKED at round 1 as working versions, as the other tools' S and N are
 TOOL_LOCKS['f'].update({('can', 'E'): 'thrust_can_E_r1', ('can', 'W'): 'thrust_can_W_r1'})
+# P1 B4: her FISHING ROD E passed under the same-round rule (round 2, two blind critics on the same art, the second the
+# confirmation: A E 6.0 against a hidden piece of 6.0; B E 5.5 against 6.0; both beat today's, nothing BLOCKING on E in
+# either) and is locked at round 2 (locked/thrust_rod_E_r2: the bodies from grids_f THRUST_ROD_E with the rod's own arm
+# parts, the frames composed with the rod in the game's order and the tool data: every frame a front part, no back part, no
+# smear, its tip the rod's last pixel, where the engine's line starts) after a fresh render matched judge/her_rod_r2 (every
+# file, 0 px). Rod W did NOT pass (critic A: BLOCKING on W 2-3, the sleeve a strip up her side hairline and the forearm level
+# along her crown) and stays open for round 3; rod S and N are PARKED at round 1 as working versions, as the other tools' S
+# and N are
+TOOL_LOCKS['f'].update({('rod', 'E'): 'thrust_rod_E_r2'})
 
 
 def tool_entry(e):
@@ -369,7 +382,17 @@ TOOL_FIXED.update({'c': '#c4a27a', 'd': '#866444', 'u': '#6e5034', 'p': '#aca6a0
 # nor any fixed letter before them (h c d u p q), and no axe, pick or hoe lock draws them, so those tools' sheets still list
 # only their own (tool_fixed())
 TOOL_FIXED.update({'g': '#464953', 'r': '#868a93', 'i': '#d7d8da'})
-TOOL_HEX = dict(TOOL_KEYS, o=C.OUTLINE, **TOOL_FIXED)
+# P1 B4 rod (round 2 lock, E): the grip's charcoal k #3a363c and its lit edge a #5c565c, as tools_f.PAL types them (today's
+# drawRod grip, which keeps its greys at every rod), fixed, never recoloured. Neither is a key's colour or the outline, the letters
+# clash with no key's or earlier fixed letter, and no axe, pick, hoe or can lock draws them. The reel draws the can's g and i
+TOOL_FIXED.update({'k': '#3a363c', 'a': '#5c565c'})
+# The rod's shaft, v #e8c470 (its lit edge) and w #a67c34 (its dark side), is drawn and judged in toolfx.js ROD_COL's first rod
+# (bamboo). Today's drawRod colours the shaft by the rod's own level (S.rod, through ROD_COL), not by TOOL_TIER's metal grade,
+# so the shaft is neither a recoloured key nor yet a fixed colour: whether and how the install recolours it (ROD_COL by the
+# rod's level, or fixed) is the INSTALL ENGINEER's question, left open here. TOOL_SHAFT gives the two letters their judged
+# colours only so the lock check can compose the rod lock (TOOL_HEX); tool_fixed() does not list them, so no sheet lists them
+TOOL_SHAFT = {'v': '#e8c470', 'w': '#a67c34'}
+TOOL_HEX = dict(TOOL_KEYS, o=C.OUTLINE, **TOOL_FIXED, **TOOL_SHAFT)
 TOOL_PARTS = ('back', 'front', 'smear')
 TOOL_ROW = B3A_ROW['thrust']
 # P1 B4 can (the install): the tools whose tip starts the engine's water. The game draws the stream from the tip a layer returns, and
