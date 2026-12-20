@@ -4855,6 +4855,176 @@ THRUST_ROD_N = [
 ]
 
 
+# ---- P1 B4 the AXE facing N, round 1 of the finished back swing (drill 18; concept round 6's F3, 6.0 "ready to pixel",
+# is the staging: concepts_fb.py ROUND6). The axe's OWN body table for facing N (sample.tool_table), so the shared THRUST_N
+# and every other tool's tables stay as they are: THRUST_N's legs, drops, torso bands and hair keys per frame, with the
+# axe's own arms. ONE-HANDED, as facing S: her right arm (the screen's right from behind) swings the hatchet, typed per
+# frame below; her left arm hangs as in her idle (ARM_SL_EASY, 'axnl', the can's 'cannl'). Every part hand-typed, in her
+# letters (the sleeve U T c Q R, the skin 4 3 2 1, the outline o); the axe itself is tools_f's AXE['N']. The parts are
+# typed at the frame's own place less the body's offset that b3a_frame adds (the shoulders' dx, the drop less the rise).
+# From behind her right side is her shade side: the hanging sleeve in the cream's cool shadow (R, Q) as her blouse's right
+# shoulder is; RAISED (2-4) in its warm shadow (lit edge T, body c, Q under), never R (LESSONS axe r3: raised sleeves in R
+# read as grey rods); the rolled cuff in the lit cream at the elbow; the forearm and the fist her skin, lit on the left.
+for _n in ('axnl', 'axn0', 'axn1', 'axn2', 'axn3', 'axn4', 'axn5', 'axn7', 'axngap'):
+    assert _n not in B3A_ARMS_N, _n
+B3A_ARMS_N['axnl'] = (13, 37, _G.ARM_SL_EASY)
+# 0 the rest: the upper arm down from the shoulder to the elbow, the forearm up and out to the fist past the bob's flick,
+# holding the handle upright beside her hair; the notch between the flick and the shoulder shut in the blouse's Q (from
+# behind the stump showed through it)
+B3A_ARMS_N['axn0'] = (29, 34, """
+......ooooooo
+......o33221o
+QQQQQQo22211o
+..ooooo22211o
+.oRRQoo2221o.
+.oRRQo2221o..
+.oRQQo2221o..
+.oRQQo221o...
+.oTUUUoooo...
+.oooooo......
+""")
+# 1 the lift: the fist 3 rows up beside the flick, the elbow out past it, the forearm up from the elbow
+B3A_ARMS_N['axn1'] = (29, 31, """
+........oooooo
+.......o33221o
+.......o22211o
+......oo22211o
+......oo2221o.
+QQQQQQQo2221o.
+..ooooo2221o..
+.oRRRRo2221o..
+.oRRRQQo21o...
+.oRQQQQQoo....
+..oRQQTUUo....
+..oooTUUUo....
+.....ooooo....
+""")
+# 2 the wind-up (concept round 6: the arm OFF her hair, round 5's loop on her head): the fist at the handle's foot by
+# her ear, 3 px clear of her hair, the forearm straight down to the elbow just past the flick's tip, its rolled cuff; the
+# upper arm back in UNDER the flick (an 'over' part, her hair over it) to her shoulder, its root showing below the flick
+B3A_ARMS_N['axn2'] = (29, 22, """
+............oooo..
+...........o3322o.
+...........o32211o
+...........o22211o
+............o2211o
+............o221o.
+............o221o.
+............o2221o
+...........ocTTTco
+..........occTTcco
+.......oooTcccccQo
+.....ooTcccccccQQo
+....oTccccccQQQo..
+...oTccccQQQoo....
+QooTcccQQoo.......
+.oTccQQo..........
+.TcQQo............
+.cQQo.............
+.QQo..............
+""")
+# 3 the top: the fist, the forearm and the elbow 3 rows higher, the shoulders risen a px; more of the upper arm in view
+B3A_ARMS_N['axn3'] = (29, 20, """
+............oooo..
+...........o3322o.
+...........o32211o
+...........o22211o
+............o2211o
+............o221o.
+............o221o.
+............o2221o
+...........ocTTTco
+..........occTTcco
+.........ooTccccQo
+.......ooTcccccQQo
+......oTcccccQQo..
+.....oTccccQQoo...
+....oTcccQQoo.....
+...oTcccQQo.......
+QooTccQQo.........
+.oTcQQo...........
+.TcQQo............
+.cQQo.............
+.QQo..............
+""")
+# 4 the strike starts: the hands lead, the fist up at her right temple past her hair, the forearm down and out to the
+# elbow, the upper arm back in under the flick's tip to her shoulder (the head trails over her crown, tools_f)
+B3A_ARMS_N['axn4'] = (28, 15, """
+.........oooo......
+........o3322o.....
+........o32211o....
+........o22211o....
+.........o2211o....
+..........o221o....
+..........o221o....
+...........o221o...
+...........o221o...
+............o2221o.
+............ocTTTco
+...........occTTcco
+.........ooTcccccQo
+........oTcccccQQo.
+.......oTccccQQo...
+......oTcccQQo.....
+.....oTcccQo.......
+....oTccQQo........
+...oTccQQo.........
+1..oTcQQo..........
+.QoTccQo...........
+.QoTcQQo...........
+..oTcQo............
+..TcQQo............
+..cQQo.............
+..QQo..............
+""")
+# 5-6 the chop and the bite held: from behind the arm reaches forward and down, so only the sleeve at the top of her
+# shoulder and the fist show, the fist under the flick's tip holding the handle that runs up to the head in the wood;
+# on 6 she rises a px and the arm with her
+B3A_ARMS_N['axn5'] = (28, 32, """
+.........oooo.
+.......oo3322o
+1......o32211o
+.QQQoooo33221o
+.QQoTTUo22211o
+..occTUUoo11o.
+..occTTcco.oo.
+..oQcccQo.....
+..oQQQoo......
+...ooo........
+""")
+# 7 out of the bite: the fist back at the front of her right shoulder past the flick, the forearm down to the elbow
+B3A_ARMS_N['axn7'] = (29, 34, """
+......ooooooo
+......o33221o
+QQQQQQo22211o
+..ooooo22211o
+.oRRQoo2221o.
+.oRRQo2221o..
+.oRQQo221oo..
+.oTUUUooo....
+.oooooo......
+""")
+# every frame: the 1 px slots beside her neck under the bob's tips (round 5's critic: light gaps at her jaw read as eyes;
+# from behind the stump showed through them), shut in her skin's deep step, the neck's shadow under the bob (an outline
+# there would split into the hair layer, which her locked hair key does not hold: LESSONS axe S r1); placed with her head
+B3A_ARMS_N['axngap'] = (19, 34, """
+.1........
+11.......1
+11.......1
+""")
+_AXNL, _AXNG = ('axnl', 'over'), ('axngap', 'over')
+THRUST_AXE_N = [
+    dict(legs='stance', arms=[_AXNL, _AXNG, ('axn0', 'over')]),
+    dict(legs='stance', torso=[(0, 6, -1), (6, 10, 0), (10, 12, 0)], arms=[_AXNL, _AXNG, ('axn1', 'over')], hair='lag'),
+    dict(legs='crouch1', dy=1, torso=_RS1, arms=[_AXNL, _AXNG, ('axn2', 'over')], hair='lag'),
+    dict(legs='crouch1', dy=1, torso=_RS2, arms=[_AXNL, _AXNG, ('axn3', 'over')]),
+    dict(legs='stance', arms=[_AXNL, _AXNG, ('axn4', 'over')], hair='up'),
+    dict(legs='crouch3', dy=3, torso=_HANG, arms=[_AXNL, _AXNG, ('axn5', 'over')], hair='up'),
+    dict(legs='crouch2', dy=2, torso=_HANG, arms=[_AXNL, _AXNG, ('axn5', 'over')], hair='lag'),
+    dict(legs='crouch1', dy=1, arms=[_AXNL, _AXNG, ('axn7', 'over')]),
+]
+
+
 # ---- P1 B4 the AXE facing S, round 1 of the finished front swing (drill 18; concept round 5's E2, S 7.0 "ready to
 # pixel", is the staging: concepts_fb.py ROUND5). The axe's OWN body table for facing S (sample.tool_table), so the shared
 # THRUST_S and every other tool's tables stay as they are: THRUST_S's legs, drops, torso bands, hair and head per frame,

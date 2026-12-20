@@ -579,7 +579,9 @@ AXE_S_R4 = [
          tip=(41, 56), smear=None),   # 7
 ]
 
-# ---- N (from behind): S's swing turned round, away from the camera. The axe is in front of her, so every part is the
+# ---- N, the PARKED round 4 working version, kept as AXE_N_R4 for the record (concept round 1's stagings A and C take
+#    its ready grip, concepts_fb.parked); AXE['N'] is round 1 of the finished back swing, just below.
+#    (from behind): S's swing turned round, away from the camera. The axe is in front of her, so every part is the
 #    BACK part and her body hides what it covers.
 #    0 and 7: the head on the ground past her left boot, the haft going up into her hip
 #    1: her left fist past her outline (grids_f lift_n), the haft up and out to the head (45 degrees) beside her hair
@@ -588,7 +590,7 @@ AXE_S_R4 = [
 #    5: her left arm doing the hit (hit_n): the fist past her hip's outline, the head end on under it, its edge 6 px over
 #      the sole line (in front of her, away from the camera); the smear (z back) down the left of the hair into the head
 #    6: a px higher with the body, a short streak
-AXE['N'] = [
+AXE_N_R4 = [
     dict(origin=(5, 48), back=_put(16, 14, _steps(12, 0, 4, -1) + [(_READY_W, 0, 4)]), front=None,
          tip=(6, 56), smear=None),   # 0
     dict(origin=(0, 22), back=_put(16, 22, [(_H45, 0, 0)] + _steps(3, 11, 11, 1, 2)), front=None,
@@ -601,6 +603,120 @@ AXE['N'] = [
     dict(origin=(10, 48), back=_EDGE_N, front=None, tip=(14, 54), smear=(7, 41, _N_STREAK6, 'back')),   # 6
     dict(origin=(5, 48), back=_put(16, 14, _steps(12, 0, 4, -1) + [(_READY_W, 0, 4)]), front=None,
          tip=(6, 56), smear=None),   # 7
+]
+
+
+# ==================================================================================================================
+# THE AXE FACING N, round 1 of the finished back swing (P1 B4, drill 18: concept round 6's F3 scored 6.0, "ready to pixel",
+# nothing BLOCKING; concepts_fb.py ROUND6 F3 is the blueprint: its positions, the arm off her hair, the head trailing over
+# her crown on 4, the hit on the right half of the stump's cut top with the whole handle in view). Under the test flag she
+# stands 16 px (0.50 m) west of the stump's centre line facing N, the game's facing-N distance kept (the stump's base 17 px
+# north of her feet, drawn BEHIND her, so all of her and her axe lie over it). The swing is on her RIGHT side (the
+# screen's right from behind) the whole way and ONE-HANDED, as facing S: her right arm swings (grids_f B3A_ARMS_N 'axn*',
+# on the axe's own body table THRUST_AXE_N), her left hangs as in her idle. From behind the axe is in front of her (away
+# from the camera), so every part is the BACK part: her hair, her shoulder and her fist cover what lies behind them.
+#   - ONE HEAD, ONE LIE: the side-on hatchet (S's _HX_L seen from her other side: a mirror, relit from the top left, the
+#     handle's lit edge h on its left again), the blade out to her right with its horn, its long beard and the notch under
+#     it, the eye and the 1 px poll in toward her, the handle through the eye's side (a row of it above the eye). Upright
+#     on 0-3, 5-7 (concept round 6's critic: 0, 1 and 7 a ladle on the 45 degree view; the fix the flat side-on angle of
+#     2-3); on 4, trailing back over her crown, the same drawing at 45 degrees (_TILTN: typed over a planning turn and
+#     relit; its handle runs down and out to her fist at her temple). One size: 55 px of steel (_TILTN 52). Never rotated.
+#   - 0 the rest: the head beside the top of her hair, the handle straight down its side to her fist past the flick; 1
+#     lifted 3 rows, her elbow out; 2-3 raised high over her right shoulder on a handle leaning in a column every 3 rows,
+#     the fist and forearm 3 px clear of her hair (background between), 3 three rows higher; 4 the head trails back over
+#     the right of her crown, the fist leads up at her temple; 5 the chop: the head ON the cut top's right half, its rows
+#     past the slit sunk in the wood, the handle down and in from the eye to her fist under the flick's tip, all of it in
+#     view; 6 held in the wood, she rises a px; 7 lifted back up beside her hair.
+#   - THE SMEAR (5, z back): from where the bit was on 4 (over the right of her crown) on an arc out to the right and down
+#     into the head's top, widening to the head's width over its last third. Faded in opaque steps, no soft alpha: its
+#     tail a sparse dither of the pale p, solid p through its body, its outer (leading) strand the steel's mid m a px of
+#     ground in from the body (a speed streak), never the lit l (the head's l and e stay the brightest, its outline where
+#     they meet).
+#   - THE SLIT AND THE CHIPS (S's fixed colours, free pixels): f the slit across the bit's first row in the wood, from the
+#     handle to the frame's edge; 2 x 2 chips of light wood, the light row over the shaded row (y y over z z), thrown out
+#     to her right of the bite: on 5 one up past the head's horn and one low off the cut, on 6 further out and up, the low
+#     one falling down the stump's flank. Her frame's right edge (the bite on columns 37-47) caps how far right they go.
+#   - THE TIP on the edge's middle every frame (hitFx): the upright head's edge column, row 6 of its 11; on 4 the tilted
+#     edge's middle; on 5-6 the edge's middle over the wood (46, 29).
+_HXN = """
+.......oo..
+......oleo.
+..oo.omlleo
+.ohMommmleo
+ollllmmmmeo
+ommmmmmmmeo
+obssbmmmmeo
+.ohMobbmmeo
+.ohMoobbmeo
+.ohMoobbbeo
+.ohMo.obbeo
+.ohMo..oeo.
+.ohMo...o.."""
+# 4: the same head turned 45 degrees (the bit up and out, the poll down and in, the handle leaving the eye down and out)
+_TILTN = """
+....ooo......
+...olleo.....
+...olmmeo....
+...ommmmeo...
+.oooommmmeo..
+.ohllmmmmmeo.
+ollllmmmbbeo.
+ommmssbbbbeo.
+.obbshMobbeo.
+..oooohMoeo..
+......ohMoo..
+.......ohMo..
+........ohMo.
+.........ohMo"""
+# 5-6: the head's rows 0-8 over the wood (the bit's first eight rows); its rows 9-12 are in the wood, the slit over them
+_HXN_SUNK = '\n'.join(C.part(_HXN)[:9])
+_N_SLIT = 'ffffff'
+_N_CHIP = 'yy\nzz'                  # a chip: its light row over its shaded row (axe S r2: y y over y z showed as a speck)
+# the comet (5), typed at (30, 6): the tail's dither where the bit was on 4, the arc out and down, the body p, the
+# leading strand m a px of ground out from it, into the head's top
+_N_COMET5 = """
+..p.p.............
+.....p............
+......p.p.........
+.........p........
+.........pp.......
+..........pp......
+..........ppp.....
+..........pppm....
+..........pp.m....
+.........ppp.m....
+.........pppp.m...
+.........pppp.m...
+........p.ppp.m...
+........p.pppp.m..
+.........ppppp.m..
+.........ppppp.m..
+.........pppppp.m.
+.........ppppp....
+.........pppp.....
+...........p......"""
+AXE['N'] = [
+    dict(origin=(36, 11), back=_put(11, 25, [(_HXN, 0, 0)] + _steps(1, 13, 12, 0)), front=None,
+         tip=(45, 17), smear=None),   # 0
+    dict(origin=(36, 8), back=_put(11, 25, [(_HXN, 0, 0)] + _steps(1, 13, 12, 0)), front=None,
+         tip=(45, 14), smear=None),   # 1
+    dict(origin=(36, 3), back=_put(11, 22, [(_HXN, 0, 0)] + _steps(2, 13, 3, 0) + _steps(3, 16, 3, 0) +
+                                   _steps(4, 19, 3, 0)), front=None,
+         tip=(45, 9), smear=None),   # 2
+    dict(origin=(36, 0), back=_put(11, 22, [(_HXN, 0, 0)] + _steps(2, 13, 3, 0) + _steps(3, 16, 3, 0) +
+                                   _steps(4, 19, 3, 0)), front=None,
+         tip=(45, 6), smear=None),   # 3
+    dict(origin=(25, 2), back=_put(14, 15, [(_TILTN, 0, 0), (_H, 10, 14)]), front=None,
+         tip=(35, 7), smear=None),   # 4
+    dict(origin=(34, 16), back=_put(14, 21, [(_HXN_SUNK, 3, 7), (_N_SLIT, 8, 16), (_H, 4, 16), (_H, 3, 17), (_H, 3, 18),
+                                             (_H, 3, 19), (_H, 2, 20), (_N_CHIP, 12, 1), (_N_CHIP, 12, 18)]), front=None,
+         tip=(46, 29), smear=(30, 6, _N_COMET5, 'back')),   # 5
+    dict(origin=(34, 10), back=_put(14, 28, [(_HXN_SUNK, 3, 13), (_N_SLIT, 8, 22), (_H, 4, 22), (_H, 3, 23),
+                                             (_H, 3, 24), (_H, 3, 25), (_N_CHIP, 11, 1), (_N_CHIP, 12, 11),
+                                             (_N_CHIP, 12, 26)]), front=None,
+         tip=(46, 29), smear=None),   # 6
+    dict(origin=(36, 17), back=_put(11, 19, [(_HXN, 0, 0)] + _steps(1, 13, 6, 0)), front=None,
+         tip=(45, 23), smear=None),   # 7
 ]
 
 

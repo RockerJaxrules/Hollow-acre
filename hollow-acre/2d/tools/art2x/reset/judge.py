@@ -631,6 +631,79 @@ def stump_views(b, clip, f, new, today, out):
     o.save(os.path.join(out, '%s_%s_%s_soil_4x.png' % (clip, b, f)))
 
 
+# ---- P1 B4 axe N round 1: the TARGET in the shot from behind. Facing N the game walks her to the stump's south side, its
+# base 17 px (0.54 m) north of her feet (game.js startAnim's walk-in, econ.js treeChop), so the stump is drawn BEHIND her
+# (before her, by its base): every part of her and of her drawn axe lies over it. OWNER_QUEUE decision 17 (refined) and
+# concept round 6's F3: under ?sh=1 she stands 16 px (0.50 m) WEST of the stump's centre line, so its cut top shows past
+# her right side and the axe on her right lands on it; today's game (the flag off) stands her on the centre line. So the
+# thrust_axe N views wear the stump at those spots: ours 16 px east of her anchor, TODAY's on it, both 17 px north
+STUMP_N_DY = 17
+STUMP_N_DX = {'new': 16, 'today': 0}
+STUMP_N_PAD = (8, 8, 18, 8)                      # her frame on a canvas: left, top, right (the stump reaches past her
+                                                # frame's right edge at 16 px), bottom
+
+
+def stump_shot_n(a, dx):
+    """a frame (48x64, or padded with PAD) on the facing-N stump canvas: the stump first (behind her), its anchor dx px
+    east of hers and STUMP_N_DY px north of her feet, then her whole frame over it"""
+    L, T, R, B = STUMP_N_PAD
+    out = np.zeros((T + 64 + B, L + 48 + R, 4), np.uint8)
+    st = np.array(Image.open(STUMP_PNG).convert('RGBA'))
+    x0, y0 = L + 24 + dx - 18, T + 60 - STUMP_N_DY - 18
+    sl = out[y0:y0 + st.shape[0], x0:x0 + st.shape[1]]
+    o = st[..., 3] > 0
+    sl[o] = st[o]
+    if a.shape[:2] == (64, 48):
+        her = np.zeros_like(out)
+        her[T:T + 64, L:L + 48] = a
+    else:                                       # a padded strip frame (PAD: 8 each side and above)
+        her = np.zeros_like(out)
+        h, w = min(a.shape[0], out.shape[0] - (T - PAD[1])), min(a.shape[1], out.shape[1] - (L - PAD[0]))
+        her[T - PAD[1]:T - PAD[1] + h, L - PAD[0]:L - PAD[0] + w] = a[:h, :w]
+    m = her[..., 3] > 0
+    out[m] = her[m]
+    return out
+
+
+def stump_views_n(b, clip, f, new, today, out):
+    """the axe's N swing with the stump in the shot: <clip>_<b>_N_stump_1x/_4x.png (ours 16 px west of the stump over
+    TODAY's on its centre line, on the plain light ground and on the farm's tilled soil, a tick under each frame at her
+    frame's right edge), <clip>_<b>_N_soil_4x.png (ours on the soil with the stump) and <clip>_<b>_N_stump_gametiming.gif
+    (on the soil, at the game's timing)"""
+    ours = [stump_shot_n(a, STUMP_N_DX['new']) for a in new]
+    tod = [stump_shot_n(a, STUMP_N_DX['today']) for a in today]
+    H, W = ours[0].shape[:2]
+    soil = soil_canvas(W, H)
+    on_soil = lambda a: (lambda g: (g.__setitem__(a[..., 3] > 0, a[a[..., 3] > 0]), g)[1])(soil.copy())
+    light = (228, 223, 214)
+    rows = [[on_ground(a, light) for a in ours], [on_ground(a, light) for a in tod],
+            [on_soil(a) for a in ours], [on_soil(a) for a in tod]]
+    tick = STUMP_N_PAD[0] + 48
+    for r in rows:
+        for a in r:
+            a[H - 3:H, tick, :3] = (40, 34, 44)        # her frame's right edge (everything she draws stays left of it)
+    labels = ['HER: %s %s with the stump where the new game stops her (16 px west of its centre line, its base 17 px north '
+              'of her feet), light ground' % (clip, f),
+              'TODAY: %s %s with the stump where today\'s game stops her (on its centre line, 17 px), light ground' % (clip, f),
+              'HER: the same on the farm\'s tilled soil', 'TODAY: the same on the farm\'s tilled soil']
+    for sc in (1, 4):
+        label_rows(rows, labels, sc).save(os.path.join(out, '%s_%s_%s_stump_%dx.png' % (clip, b, f, sc)))
+    gif_timed(rows[2], os.path.join(out, '%s_%s_%s_stump_gametiming.gif' % (clip, b, f)),
+              [THRUST_REST_MS + THRUST_MS[0]] + THRUST_MS[1:])
+    gap = 8
+    w, h = gap + len(ours) * (W + gap), H + 2 * gap
+    im = Image.fromarray(soil_canvas(w, h), 'RGBA')
+    for k, a in enumerate(ours):
+        im.alpha_composite(Image.fromarray(a, 'RGBA'), (gap + k * (W + gap), gap))
+    im = im.resize((w * 4, h * 4), Image.NEAREST)
+    o = Image.new('RGBA', (im.width, im.height + 14), BG)
+    o.alpha_composite(im, (0, 14))
+    d = ImageDraw.Draw(o)
+    for k in range(len(ours)):
+        d.text(((gap + k * (W + gap)) * 4, 1), str(k), fill=(236, 232, 222, 255))
+    o.save(os.path.join(out, '%s_%s_%s_soil_4x.png' % (clip, b, f)))
+
+
 # ---- P1 B4 can round 1: the watering can (thrust_can). The game plays it as its own action, not the swing's TH: game.js
 # doWater startAnim('water', 1.1), main.js frameOf over the action's length, so 8 even frames of 137.5 ms. On frames 3-6
 # (main.js `pour`) the engine draws the water itself (toolfx.js waterStream: a 2 px stream in two blues, flowing every
@@ -1226,6 +1299,10 @@ def clip_judge(clip, out, dirs, speed=3, looks=None, notool=False):
                         if kind == 'axe' and f == 'S':
                             # axe S round 1: the stump in the shot (decision 17), and her soil view with it
                             stump_views(b, clip, f, new, today, out)
+                        if kind == 'axe' and f == 'N':
+                            # axe N round 1: the stump behind her, 16 px east of her anchor (decision 17 refined),
+                            # and her soil view with it (in place of the soil view with no target)
+                            stump_views_n(b, clip, f, new, today, out)
             all_new.append(new)
         for sc in (1, 4):
             label_rows(srows, labels, sc).save(os.path.join(out, '%s_%s_strips_%dx.png' % (clip, b, sc)))
