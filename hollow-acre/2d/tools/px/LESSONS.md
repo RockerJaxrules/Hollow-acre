@@ -5322,6 +5322,38 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the hit; and how far 4 lies out from the line from 3 to 5, failing a strike that does not arc out (round 3: 4.5-5.4
   px in every version and facing; the frame's right edge caps it facing N). review3 builds every sheet, strip and GIF
   on the light and the dark ground.
+- [P1 B4 front/back swing concepts r3 critic, C2 S 5.5 / N 4.0, C1 S 4.0 / N 3.0; C2 wins, not ready] **From behind, a
+  head that only drops is a pump, and a straight smear is a candle** **[repeated: r2 "pumps up and down"]**: C2 N5's
+  head fell down one column at the frame's right edge (the swing out on 4 about 4-5 px) and its straight cream smear
+  cancelled the arc, so the facing read as an axe pumped up and down (BLOCKING). The arc needs the hit to come IN
+  toward her spine, and the smear to bow from 4's head and curve in. A head wholly outside her outline at the hip with
+  her fist under it is a hatchet on her belt or a torch held low **[repeated: r2 hatchet on her belt]**; a crescent
+  smear curling in is a tusk; an end-on head on her back is a pouch.
+- [P1 B4 front/back swing concepts r3 critic] **Facing S, landing beside the boot still edges toward a swipe beside
+  her** **[repeated: r1 "a head beside the boot is a sideways swipe"]**: C2 S5 landed in front of the right boot's
+  outer edge and read as a chop but beside the boot; its follow-through (a small head and a short slant at the boot)
+  read as a trowel stuck in the ground. **Check a landing with the target in the shot**: without it, whether the axe
+  meets the stump cannot be judged. **The roll from side on to end on between 4 and 5 shows in a GIF even when the
+  smear hides it** **[repeated: B4 axe r4 "one lie through the move"]**.
+- [P1 B4 front/back swing concepts r4, found in the game] **Where the game puts the stump**: 'Chop' walks her to 0.3 +
+  0.34 m from the stump's collision point, which sits 0.1 m north of its base (game.js startAnim wrapper, econ.js
+  treeChop), at 32 px a metre with y = z x PPM. So the S and N distances differ: facing S the base is 0.74 m (24 px)
+  below her feet, the stump drawn over her, its top (today's stump_of_maple_orange) 4 rows past her 48x64 frame, out
+  of reach of any axe kept inside the frame (4 rows of ground between the head's edge on row 63 and the stump's top);
+  facing N the base is 0.54 m (17 px) above her feet, the stump drawn behind her, its cut top behind her hair (rows
+  27-35) and only its flanks beside her waist, mostly on her left where no arm covers her side. A hit facing S meets
+  the stump only if she stands about 0.2 m closer (the game's to change); facing N the real bite is out of sight.
+- [P1 B4 front/back swing concepts r4, my own notes] **In flat values the stump's flanks behind her read as a skirt or
+  a cape** (a pale flare either side of her waist in every N frame), and facing S its footprint without the cut top
+  reads as a mound or a bell. **Keeping the head's side lie at the hit (S4 kept, side on) leaves only small heads**:
+  the locked side-on strike head (edge down) is a hammer-sized wedge at her boot at 1x, and the 45 degree views turned
+  edge down are lumps once half of them is behind her hip. **A comet whose fat end is hidden behind her reads as a
+  crescent**: bow it a px or two, then run it down and in on a diagonal so its widest third stays outside her outline.
+- [P1 B4 front/back swing concepts r4, tooling] check4 (in check): the kept frames are C2's own objects; the typed stump
+  footprint against today's PNG without its outline (474 px, matching); the target's anchor and rows per facing; per
+  version and facing the head's lowest row against the stump's top (S) and the axe's px over the stump and how many
+  show (N); the arc and the moves after the hit as check3. review4 builds every shot (her frame and 32 rows of ground
+  under it, the stump in place, a tick in the sheets' gap at her frame's last row) on both grounds.
 - [P1 B5 clothes r1, measured first] Sun Haven's skin-showing light clothes at native 1x (the seasonal Swimsuit and
   Summer outfits of Lynn, Anne and Kitty; the player items Tank_Top (red), Beach_Shorts and Cabin_Boy_Shorts; STUDY AND
   MEASURE ONLY, nothing traced or kept):

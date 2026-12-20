@@ -93,4 +93,20 @@ Small studies of the basic forms everything is built from. Draw one, critique it
   wedge square to a handle leaning in toward her crown; the whole hit on her right side facing S as facing N, the head
   in front of her right boot and the comet bowing down outside her outline into it; from behind the head wholly
   outside her outline). check fails a strike that does not arc out (4 within 2 px of the line from 3 to 5) and prints
-  the moves after the hit. My ranking: C2, C1. Verdict: pending.
+  the moves after the hit. My ranking: C2, C1. Verdict (blind critic): C2 S 5.5 / N 4.0, C1 S 4.0 / N 3.0; C2 wins (its
+  raised axe a hatchet, its hit off her body), NOT READY: facing S ready but for S5-S6 (the head beside her right boot,
+  not in front of it; S6 a trowel stuck beside the boot); facing N BLOCKING, N5 a straight cream stick (a candle) and
+  the head only dropping (a pump), N6 a hatchet on her belt or a torch held low; C1 a flag on a pole, a spear across
+  her, a stone on her boots, a tusk and a pouch; in both the head rolls from side on to end on between 4 and 5. The
+  critic's first fix: C2 N5's head 4 px toward her spine, its inner half behind her right hip, the smear bowed from
+  4's head and curved in (C1's curve, C2's visibility); then S5-S6 3 px in, checked with the STUMP in the shot.
+- **18, c4** (the coordinator's round 4 rulings on C2): C2's S0-S4 and N0-N3 kept; N4-N6 and S5-S6 redrawn two
+  ways, all 8 frames facing S and N (`concepts_fb.py review4 <folder>` builds judge/her_fb_concepts_r4), with THE
+  TARGET in every frame where the game puts it (today's stump_of_maple_orange at the 'Chop' walk-in spot, a fourth
+  flat value; facing S its top 4 rows past her frame, facing N behind her, only its flanks beside her waist; each
+  shot her frame and 32 rows of ground under it). The head keeps its side lie through 4-5 (S4 is kept and shows its
+  side); N4's head 4 rows higher (the right edge caps the arc). D1 the rulings literally (S5 3 px in, in front of her
+  right boot; N5 4 px toward her spine, its inner half behind her right hip, her fist and 3 px of handle under it, the
+  comet bowed then diagonal into it), D2 my own (S5 6 px in, nearer the stump's middle; N5 seen past her waist on the
+  stump's flank, the handle into her side, no fist). check4 prints the target's place and how the hit meets it. My
+  ranking: D1, D2. Verdict: pending.
