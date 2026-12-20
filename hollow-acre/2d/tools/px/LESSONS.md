@@ -4615,3 +4615,40 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   so an E box that starts at x 1 (even on an empty column) ends at x 48 in W and fails the frame check; trim empty edge
   columns from a view's grid and keep E's leftmost pixel at x 2 or more. A handle staircase hidden in E's hair can show
   in W, whose fists sit outside the hair (the tool lint flags its end): end hidden staircases at the fist.
+- [P1 B4 hoe r3 critic, E 5.5, W 5.0 (hidden: a tool swing 4.5); both beat today's and are within range, but frames 3-4
+  BLOCKING, so the round does not count] **A blade standing on the handle's end reads as a flag (E) or a spade (W); the
+  hoe's wind-up keeps the blade hanging** **[repeated: hoe r1 "a square plate on a straight pole reads as a flag", hoe r3
+  "a face-on plate reads as a hoe when it hangs"]**: on 3-4 the rest's plate turned so the handle ran up its back edge read
+  as a pale flag on a pole behind her head in E and as a spade-suit on a stalk in W. Keep the handle leaning 30+ degrees
+  forward of upright through the wind-up so the blade hangs forward-down off its top (a "7"), carry the "7" back rather
+  than tipping it over, and bring the strike in on a nearly level handle with the blade hanging off its front end. The
+  hoe's wind-up is lower and shorter than the axe's.
+- [P1 B4 hoe r3 critic] **The start of the strike shows the tool, not just the fists**: on 4 the fists at the chest with the
+  handle hidden behind her head read as a fist punching, the blade sprouting from the back of her hair **[repeated: LESSONS
+  r4b "nothing sprouting from the crown"]**. The handle runs out of the fists where it can be seen.
+- [P1 B4 hoe r3 critic] **A smear starts where the blade was on the frame before** **[repeated: B4 axe r3 "over the travelled
+  path only"]**: 5's band began about 15 px over her head as a 1-2 px wire (a cane in W), unconnected to 4's blade. And
+  3 px clods were invisible at 1x; a 3 px furrow at the blade's front read as a stray dark chunk.
+- [P1 B4 hoe r4, drafting; my own notes] **A near-square plate turned off its quarter turns rounds into a shield**: the rest
+  turned 27 degrees for a level handle (planned over the plate printed as coverage) read at 1x and 8x as a rounded shield
+  or an axe head hung off a stick; turned 13 degrees (the handle a row down every 4 columns) it keeps the rest's flat
+  bright edge and gooseneck notch and reads as a hoe held out. Where a ruling asks for a level handle, a little tip down
+  keeps the read and gains a column of handle.
+- [P1 B4 hoe r4, drafting; my own notes] **With the fists at her chest, a nearly level handle hangs the blade at chest
+  height, not face height**: the blade hangs below the handle, and the 48 px frame leaves about 10 columns in front of the
+  'down' fists (x 33-36), only 3 px of handle beside a 7 px plate; sitting the shoulders a px back (_BACK1) brings the fists
+  2 px nearer her chest and shows 6 px of handle. A blade at face height in front needs the handle rising from the fists,
+  which turns the blade toward a "7" or a flag.
+- [P1 B4 hoe r4, drafting; my own notes] **A short drop's smear sitting right over the blade reads as part of the tool**:
+  where the blade only drops about 12 px from the frame before (4 at her chest, 5 at the bite), one solid wedge from a
+  1 px tail to 6 px read as a fin on the blade, a band curved to bow outward as a sickle; split along the travel by a 1 px
+  streak of background into two uneven strands (the outer one longer and lit) it reads as speed streaks. Cut its end a
+  row clear of the handle.
+- [P1 B4 hoe r4, my own notes] **Measure the W blade against W's own head, not E's mirror**: her W crown sits 2 px forward of
+  E's mirror on 2-3 and her W 'top' fists 1 px back, so a hoe moved back 2 px with the fists in E came within 1 px of the
+  W crown; a per-frame W nudge (tools_f _HW_NUDGE) keeps the 2 px gap diagonally without a second drawing.
+- [P1 B4 hoe r4, my own notes] **The side-on frame has no room for a long furrow in front of a dragged blade**: in E the drag
+  leaves 2-3 columns between the blade and the frame's edge; the furrow runs from the bite back UNDER the blade's front
+  (a 5 px line of u a row under its outline, a lip of c over it in front), so it reads as soil the blade cut rather than a
+  chunk beside it. Clods that must clear the boot, the blade and the handle by a px fit 3x2 only in the pocket between the
+  front boot and the blade (5 columns on the chop, 4 on the drag) or over the handle.
