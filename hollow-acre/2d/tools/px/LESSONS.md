@@ -755,6 +755,8 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   and down like it's not attached"; judged 8 vs 3 at 6x). An idle needs a visible breath and a blink.
 
 ## Creatures in Blender (the Hollow, tools/blender/hollow3d.py) [blind judge rounds 1-14; installed at 6 vs 3]
+- [hollow r1] A scream needs a tall dark maw (a dark plate behind the mouth hole), not the same grin with arms up.
+  **[repeated: P1 B9 faces r1, her t3-t4 mouth a flat dark bar under the nose read as a moustache]**
 - Walk weight: the bob must dip on both contacts. A head pitch that swings once per cycle (lag(...) * 7) moved the head
   as much as the bob and turned two dips into one; a nod of cos(4*pi*t) keeps both beats. The swinging hand should rise
   (reads from the front, where the swing is only depth), and the hem should follow a frame late (hem_bob = lift_prev).
@@ -766,7 +768,6 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   view and the cut walls give a lit rim for free; floating face decals show as slivers from the side.
 - [hollow r1 6/10] The pumpkin skin must sit below the glow: push it to brown and plum (highlight under ~70%), or the
   thing reads as a Halloween decoration and the carved light loses.
-- [hollow r1] A scream needs a tall dark maw (a dark plate behind the mouth hole), not the same grin with arms up.
 - [hollow r2] Side views: turn the head about 30 degrees to the viewer, or the face is a sliver on the pumpkin's edge.
 - [hollow r2-r3] A spider crawl: one hunched hump of coat, the head low in front, four thick limbs arching up BEHIND
   the head (none crossing it), feet near the walk's ground line. Splay in x shows as height in side views
@@ -2672,15 +2673,16 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - Speckled dark dots as wood texture read as grit: a few long grain streaks and a worn break in the lit edge do it.
 
 ## The HUD portrait v2 (P1i, Dec 12: s0 blind 6.5, the style approved; r2 the polish)
+- [P1i s0 critic, first fix] At 1x a fringe or a brim hides the brows on 6 looks of 8, and then uneasy and scared read as calm (the
+  v2 hairline sits 1-2 rows over the brows). In the portrait (not the sprite) a tier's brows go OVER the fringe or brim in the hair's
+  outline colour, so each tier moves the brows 2-4 px that no hair hides; test each tier against every other at 1x (40+ px apart).
+  **[repeated: P1 B9 faces r1, her fringe tips stood in for her brows and nothing moved (BLOCKING)]**
 - [P1i s0] A HUD portrait cut from the sprite's own composed frame never drifts from the player: compose the idle frame facing you in
   two passes with the sprite composer's own options (under: the body and its face items; over: everything after the body) and check
   under + over equals the world's frame, 0 px, on looks with every kind of layer (hats, beards, glasses, face items, a second eye colour).
 - [P1i s0] Frame a HUD head at one art pixel per css pixel (exact at device pixel ratio 1, 2 and 3), the whole head in the box: the hat,
   the afro, the beard and glasses read at once. 1.5 css px per art px fills the box with the face but cuts them off and makes the two
   eyes different widths at ratio 1.
-- [P1i s0 critic, first fix] At 1x a fringe or a brim hides the brows on 6 looks of 8, and then uneasy and scared read as calm (the
-  v2 hairline sits 1-2 rows over the brows). In the portrait (not the sprite) a tier's brows go OVER the fringe or brim in the hair's
-  outline colour, so each tier moves the brows 2-4 px that no hair hides; test each tier against every other at 1x (40+ px apart).
 - [P1i s0 critic] A toothy bar with level corners reads as a grin: a fear grimace drops its corners 2 px, 5 px of teeth.
 - [P1i s0 critic] Pallor mixed toward a cool grey turns dark skin grey-taupe, read as another skin tone: keep the skin's hue, drain its
   saturation (x 1-1.1k) and lift its value less the darker it is.
@@ -6029,11 +6031,13 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 
   What it says: at this size an expression lives in 2-4 px brows, a lash bar and a 1-3 px mouth; Sun Haven moves the
   brows and the lid bar more than the eye's size, and its tears are long streaks, not dots.
-- [P1 B9 faces r1, my own notes] **Her fringe tips are her brows**: on her face the fringe's tips over each eye (y25) are
+- [P1 B9 faces r1, my own notes; OVERTURNED by the r1 critics, see "A fringe can't stand in for brows" below] **Her
+  fringe tips are her brows**: on her face the fringe's tips over each eye (y25) are
   the brows, one skin row over the lash. A fear brow has only the forehead's middle to rise into: the inner ends a row up
   beside the parting (y24, x23 and x25) and the tip over each eye a step darker (B), a slant up toward the middle; a
   brow mark on the skin row right over the lash merges with it into a heavy lid (sleepy or stern).
-- [P1 B9 faces r1, my own notes] **Widen a 4x3 eye by holding the upper lid up, not by moving the lash**: a row of white
+- [P1 B9 faces r1, my own notes; r2: once the brows lift off the fringe, raise the lid, see below] **Widen a 4x3 eye by
+  holding the upper lid up, not by moving the lash**: a row of white
   over the iris with the iris whole a row lower (its foot on the cheek row) reads wide; lifting the lash a row puts it
   against the fringe-brows, and a brow on the lid reads angry. Much sclera (w) reads as pale blue-grey patches at 1x: keep
   the white to the row over the iris and the sides.
@@ -6047,6 +6051,46 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   ?sh=1 the HUD shows a dark bar on her chin at tier 0 and marks off her features from tier 1 (judge/her_faces_r1 TODAY
   ?sh=1 row). The per-body overlays replace it, never feed it. faces_judge.py renders today's faces with the game's own
   painters cut out of src/ by name and run in node, read only.
+- [P1 B9 faces r1 critics, sprite 4.5 and 4.0, HUD 5.0 and 5.0 (hidden calm heads 7.5 and 8.5, expressive 8.0 and 8.0),
+  BLOCKING in both] **A dark mouth bar in the hair's brown under the nose reads as a MOUSTACHE** **[repeated: wardrobe
+  face r1 "a pencil moustache"; hollow r1 "a scream needs a tall dark maw"]**: a 5-6 px bar in the outline's near-black
+  brown one row under the nose, its ends drooping, read as a moustache, and on t4, merged with the chin's shadow, as a
+  goatee (with the eyes shut, a moustached man asleep). An open scared mouth is a tall upside-down U in the skin's
+  deepest plum, never the outline's or the hair's brown, its dark never beside the outline, on the chin's row or over
+  the chin's shadow, over a lip-pink or light lower lip.
+- [P1 B9 faces r1 critics, BLOCKING (B)] **A fringe can't stand in for brows: fear needs brows that move** **[repeated:
+  P1i s0 "a fringe hides the brows"]**: her fringe's tips on the brow line, darkened a step with an inner end nudged a px,
+  read as hair, and t1-t3 read calm, sly or surprised. Brows that read are dark marks on skin, skin over most of their
+  length and a skin row between them and the lash, moving 2-3 px across the tiers (fear: up and in, never down); where a
+  fringe covers the brow line, lift its tips to forehead skin on the fear tiers.
+- [P1 B9 faces r1 critics] **Dread lives in the eye: the iris shrinks inside the whites**: round 1 kept the iris its size
+  and nothing read as dread; a 2x2 iris with white all round reads as a fixed, terrified stare. Eyes aside with the mouth
+  pulled aside read sly or thinking: unease is the glance under brows raised a touch, the mouth level. A sweat drop
+  against the eye's white reads as a smeared, lopsided eye; 1x2 tears read as pale marks (4-10 row streaks with a blue
+  edge read as tears); a blush kept to tier 3 reads flustered; closed-eye arcs over a smile and a blush read blissful;
+  a bunched lower lid reads as a pained wince.
+- [P1 B9 faces r2, my own notes] **Lifted skin over a brow is the skin's base, not its shadow**: beside her auburn the
+  skin's shadow step (a salmon) reads as a lit lock of hair, so a brow under it read as the fringe's dark edge again; in
+  the base the same brow reads as a brow. Where a brow's inner end must touch the fringe, light the hair over it (D, a
+  value the brow in B is not) and keep skin over at least half of the brow.
+- [P1 B9 faces r2, my own notes] **Once the brows lift, raise the lid to widen the eye**: the lash a row up, a skin row
+  kept between it and the brows, shows white over the iris and leaves the cheek row free for tears; widening the eye down
+  into the cheek row crowded the eyes onto the mouth (a shocked emoji). A 4x4 white round a 2x2 iris reads as goggles:
+  put the top outer corner in the lash (a thick lid there) and the other corners in skin; a glint in a 2x2 iris reads
+  lively, not fixed.
+- [P1 B9 faces r2, my own notes] **A face this short has three rows for an open mouth**: her nose (y31) and her chin's
+  outline (y35) leave y32-34, so "two skin rows under the nose" does not fit; a plum U centred under the nose with a lip
+  under it reads as a mouth. A bigger tier 4 is a wider top and corners pulled a row down in the skin's shadow, not a
+  deeper dark: the chin's row stays clear.
+- [P1 B9 faces r2, my own notes] **Pallor in her own steps; sweat where there is skin**: the blush alone gone does not
+  show; the skin's light step over both cheeks with the rosy shadow under the eyes and along the jaw lifted to the base
+  (cheek luma +0.05) reads paler at the HUD size. With the lid raised her eye's white meets the face's edge on the shaded
+  side: the sweat goes down the lit cheek's edge from the temple, 4 rows with a 2 px bead, one skin px from the eye.
+- [P1 B9 faces r2, tooling] **Measure the rulings, and test the check on the round it replaces**: faces.py check measures
+  what the critics read (no mouth px in the outline's brown, its dark never by the outline, the chin's row or its shadow;
+  the blush; the HUD's level tier 0 mouth; the sweat's distance from the eye's white; the tears' length and edge; the
+  ringed iris; the brows' inner-end travel and what lies over each brow px; the pallor's luma; one level blink line). Run
+  on round 1's overlays (kept as R1) it flags the moustache, the chin touch, the blush and the unringed irises.
 - [P1 B7 hats r1, measured first] How Sun Haven's worn PLAYER hats sit at this density
   (player_clothing_worn_FBLR/hats at their native size, F B L R, and npc_animations/Catherine_walk_hat_frames.png; STUDY
   AND MEASURE ONLY, nothing traced, copied or kept), beside what round 1 draws on her head (a 20 px skull, her bob 28 px
