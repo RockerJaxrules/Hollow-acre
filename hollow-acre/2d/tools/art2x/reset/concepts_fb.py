@@ -12,7 +12,17 @@
                                                     and every sheet, strip and GIF again on the game's dark ground (_dark);
                                                     check also prints the axe's path round the loop: the moves after the
                                                     hit (6 -> 7 -> 0) and how far 4 swings out from the line 3-5 (the arc)
+    python3 -I concepts_fb.py review4 <folder>      round 4's critic folder (D1, D2: all 8 frames, S and N): as round 3's,
+                                                    every frame now the SHOT, her frame and 32 rows of ground under it with
+                                                    the TARGET (the stump) where the game puts it; check also prints where
+                                                    the target lies and how each hit meets it
     python3 -I concepts_fb.py show <id> <S|N> <k>   one frame printed as text with a ruler (for typing the layers)
+
+Round 4 (after the round 3 critic: C2 S 5.5 / N 4.0, C1 S 4.0 / N 3.0; C2's S0-S4 and N0-N3 kept): the hit from behind
+(N4-N6) and the landing from the front (S5-S6) redrawn two ways, D1 the coordinator's rulings literally, D2 my own, with
+the stump she chops in every frame at the game's own spot (ROUND4 below says how it was found). The head keeps its side
+lie from 4 into the hit (S4, kept, shows its side). Facing S the stump's top lies 4 rows past her frame, out of the
+axe's reach; facing N it stands behind her, only its flanks showing.
 
 Round 3 (after the round 2 critic: B2 S 5.5 / N 4.5, B1 S 5.0 / N 2.5; B2's wind-up kept): B2's S0, S1, S4, N0 and N1
 are kept as they are (the same frames); the hit and the raised head are redrawn two ways (ROUND3). C1 follows the
@@ -99,7 +109,8 @@ import tools_f as TF
 GROUND = '#e4dfd6'                  # L* about 89: a plain light ground
 TONE = {'B': '#2a2530',             # her body, L* about 15
         'T': '#7c7479',             # the axe, L* about 50
-        'M': '#bab2a7'}             # the smear, L* about 73
+        'M': '#bab2a7',             # the smear, L* about 73
+        'X': '#9b9389'}             # round 4: the TARGET (the stump she chops), L* about 62, judging only
 THRUST_MS = [60, 90, 100, 100, 50, 140, 90, 100]      # judge.py THRUST_MS (main.js TH over 0.72 s)
 THRUST_REST_MS = 400
 DRAWN = (0, 2, 3, 4, 5)
@@ -181,7 +192,8 @@ def is_smear(rows):
 def frame(sid, f, k, smear=True):
     """a staging's frame k facing f: (chars) composed as back layers, her body, then top layers; smear=False leaves the
     smear out (the GIFs' stand-in for the follow-through, 6)"""
-    spec = (STAGINGS[sid] if sid in STAGINGS else ROUND2[sid] if sid in ROUND2 else ROUND3[sid])[f][k]
+    spec = (STAGINGS[sid] if sid in STAGINGS else ROUND2[sid] if sid in ROUND2 else ROUND3[sid] if sid in ROUND3
+            else ROUND4[sid])[f][k]
     base = spec['base']()
     out = np.full((C.FH, C.FW), '.', dtype='<U1')
     layers = [L for L in spec.get('layers', []) if smear or not is_smear(L[3])]
@@ -1518,6 +1530,200 @@ _C2['N'][6] = {'base': lambda: body('N', 6),
 _C2['N'][4] = _C1['N'][4]
 _C2['N'][7] = _C1['N'][7]
 
+# ==================================================================================================================
+# ROUND 4: C2 won round 3 (S 5.5, N 4.0); its S0-S4 and N0-N3 are kept (the same objects). This round redraws the hit
+# from behind (N4-N6), nudges S5-S6, and puts the TARGET in the shot: two versions, D1 (the coordinator's rulings,
+# literally) and D2 (my own answer to the same misreads), all 8 frames facing S and N, on the light and the dark ground.
+#
+# THE TARGET, where the game puts it (src, read only): a felled tree leaves stump_of_<tree> (econ.js treeChop; the farm's
+# trees are maples, spr/lpc/obj/stump_of_maple_orange.png, 36x28, anchor 18,18), its collision circle 0.3 m round a point
+# 0.1 m north of its base (econ.js: col z - 0.1, r = max(0.3, foot * 0.85)). 'Chop' walks her in to 0.3 + 0.34 m from
+# that point, facing it (game.js, the startAnim wrapper), and both are drawn at 32 px a metre (world.js PPM) with
+# y = z * PPM (engine.js sz), her frame anchored at (24, 60), the stump at its own anchor, the nearer one drawn last.
+#   facing S: the stump's base 0.74 m south of her feet, 24 px down: its anchor at (24, 84), its footprint rows 68-91.
+#             Its top is 4 rows under her frame's last row (63) and 7 under her soles; drawn in front of her.
+#   facing N: its base 0.54 m north of her feet, 17 px up: its anchor at (24, 43), its footprint rows 27-50, drawn
+#             BEHIND her. Its cut top (rows 27-35) lies behind her hair; only its flanks show beside her waist.
+# The target is a flat fourth value X (L* about 62: clear of the axe's 50, the smear's 73, and both grounds), its outline
+# left out as the axe's is. The shot is her 48x64 frame and 32 rows of ground under it (TILE_H), where facing S the stump
+# stands; the axe stays inside her frame.
+# ==================================================================================================================
+ROUND4 = {}
+TILE_H = 96
+
+# the stump's flat footprint: today's stump_of_maple_orange without its outline (its rows 2-25, every column), typed
+_STUMP = """
+................XXXX................
+............XXXXXXXXXXXX............
+...........XXXXXXXXXXXXXX...........
+..........XXXXXXXXXXXXXXXX..........
+.........XXXXXXXXXXXXXXXXXX.........
+.........XXXXXXXXXXXXXXXXXX.........
+.........XXXXXXXXXXXXXXXXXX.........
+........XXXXXXXXXXXXXXXXXXXX........
+.......XXXXXXXXXXXXXXXXXXXXX........
+.......XXXXXXXXXXXXXXXXXXXXXX.......
+......XXXXXXXXXXXXXXXXXXXXXXXX......
+.....XXXXXXXXXXXXXXXXXXXXXXXXX......
+.....XXXXXXXXXXXXXXXXXXXXXXXXXX.....
+....XXXXXXXXXXXXXXXXXXXXXXXXXXXX....
+...XXXXXXXXXXXXXXXXXXXXXXXXXXXXX....
+...XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX...
+..XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX...
+..XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX..
+..XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX..
+..XXXX...XXXXXXXXXXXXXXXXX...XXXXX..
+............XXXXXXXXXXXX......XXX...
+................XXXXXX..............
+.................XXXX...............
+..................XXX...............
+"""
+STUMP_PNG = 'spr/lpc/obj/stump_of_maple_orange.png'     # (under hollow-acre/2d; check compares the footprint with it)
+STUMP_ANCHOR = {'S': (24, 60 + round(0.74 * 32)), 'N': (24, 60 - round(0.54 * 32))}   # (24, 84) and (24, 43)
+
+
+def stump_layer(f):
+    """the target's footprint in a TILE_H x 48 shot, in X: the sprite's (0, 0) at the anchor less (18, 18)"""
+    out = np.full((TILE_H, C.FW), '.', dtype='<U1')
+    ax, ay = STUMP_ANCHOR[f]
+    C.paste(out, C.part(_STUMP), ax - 18, ay - 18 + 2)
+    return out
+
+
+def shot(sid, f, k, smear=True):
+    """a frame in the shot: her 48x64 frame and the 32 rows of ground under it, with the target where the game puts
+    it, drawn under her facing N (it is further away) and over her facing S"""
+    fr = frame(sid, f, k, smear)
+    st = stump_layer(f)
+    out = np.full((TILE_H, C.FW), '.', dtype='<U1')
+    if f == 'N':
+        out[st != '.'] = 'X'
+        top = out[:C.FH]
+        top[fr != '.'] = fr[fr != '.']
+    else:
+        out[:C.FH] = fr
+        out[st != '.'] = 'X'
+    return out
+
+
+def spans(rows):
+    """a smear typed one span a row, [(y, first column, last column), ...] in frame px -> (x0, y0, rows)"""
+    xa, xb = min(a for _, a, _ in rows), max(b for _, _, b in rows)
+    return xa, rows[0][0], '\n'.join('.' * (a - xa) + 'M' * (b - a + 1) + '.' * (xb - b) for _, a, b in rows)
+
+
+def smear_layer(z, rows):
+    x0, y0, text = spans(rows)
+    return (z, x0, y0, text)
+
+
+ROUND4['D1'] = {'line': 'D1, the hit from behind redrawn (the rulings)', 'S': {}, 'N': {}}
+ROUND4['D2'] = {'line': 'D2, the hit from behind redrawn (my own)', 'S': {}, 'N': {}}
+_D1, _D2 = ROUND4['D1'], ROUND4['D2']
+for _v in (_D1, _D2):
+    for _k in range(5):
+        _v['S'][_k] = _C2['S'][_k]          # kept: C2's S0-S4 (B2's 0, 1, 4; C2's raised head on 2, 3)
+    for _k in range(4):
+        _v['N'][_k] = _C2['N'][_k]          # kept: C2's N0-N3
+    _v['S'][7] = _C2['S'][7]
+    _v['N'][7] = _C2['N'][7]
+
+# THE LIE, 4 to 5 (lesson axe r4): S4 is kept, and it shows the head's SIDE (the locked 45 degree view), so the hit keeps
+# that lie in both versions and both facings: the head at the hit is a locked side view, never the end-on view. Facing
+# S it is the side-on strike's own head (tools_f _STRIKE_E: the edge down, the haft stub to the left, where the handle
+# comes down from her fists); facing N the 45 degree views turned edge down (_H45CW_W, the edge down and in, the stub
+# down and out, toward her fist; _H45CW, its mirror)
+_STRIKE_S = axe([(TF._STRIKE_E, 0, 0)])
+_H45CW_W = axe([(TF._H45CW_W, 0, 0)])
+_H45CW = axe([(TF._H45CW, 0, 0)])
+_FIST_HIP_N = """
+.BBBB.   | her right fist past her outline at the hip, on the handle
+BBBBBB
+BBBBBB
+.BBBB.
+"""
+
+# ---- D1, the rulings literally -----------------------------------------------------------------------------------------
+# S5: the head 3 px in from C2's, in front of her right boot (over it), in its side lie, the edge on the frame's last row;
+# C2's fists at her right hip and C2's handle; the comet C2's path, its last third moved in with the head
+_D1_COMET_S5 = [(25, 6, 6), (26, 6, 6), (27, 6, 6), (28, 5, 5), (29, 5, 5), (30, 5, 5), (31, 5, 5), (32, 5, 5),
+                (33, 5, 5), (34, 3, 4), (35, 3, 4), (36, 3, 4), (37, 3, 4), (38, 4, 5), (39, 4, 6), (40, 5, 7),
+                (41, 6, 8), (42, 6, 9), (43, 7, 10), (44, 7, 11), (45, 8, 12), (46, 8, 13), (47, 9, 14), (48, 9, 15),
+                (49, 10, 16), (50, 11, 17), (51, 12, 19), (52, 13, 20), (53, 14, 21), (54, 15, 22), (55, 15, 22),
+                (56, 15, 22)]
+_D1['S'][5] = {'base': lambda: body('S', 5),
+               'layers': [smear_layer('top', _D1_COMET_S5),
+                          lay('top', 14, 44, _FISTS_RH),
+                          tool('top', 13, 48, H(0, 0, 6, 1, 3)),
+                          at('top', 15, 53, _STRIKE_S)]}
+# S6: the bite held; she rises a px and her fists with her, so 7 rows of handle show from the fists into the head
+_D1['S'][6] = {'base': lambda: body('S', 6),
+               'layers': [lay('top', 14, 43, _FISTS_RH),
+                          tool('top', 13, 47, H(0, 0, 7, 1, 3)),
+                          at('top', 15, 53, _STRIKE_S)]}
+# N4: the right edge caps the swing out, so the arc gets its room by height: the head 4 rows HIGHER than C2's (its widest
+# point earlier, rows 17-27, beside the top of her hair), on 9 rows of handle to the same fists; with N5 coming in toward
+# her spine, 4 lies further out from the line 3-5
+_N4_HIGH = {'base': lambda: body('N', 4),
+            'layers': [tool('top', 32, 16, [(TF._H45, 4, 0)] + H(6, 11, 9, -1, 2)),
+                       lay('top', 30, 35, _ARM_SHOULDER_N)]}
+_D1['N'][4] = _N4_HIGH
+# N5: the head in toward her spine until its inner half is behind her right hip (a back layer: her body over it), its
+# edge into the stump's right flank; her right arm down her side to her fist past her hip, 3 rows of handle from the fist
+# up into the head; the comet from where the head was on 4, bowing out a px or two, then running down and in on a
+# diagonal, widening steadily over its last third to the head's width (8 px) into the head, no hook at its end (a back
+# layer too, so her hair and body stay over it)
+_D1_COMET_N5 = [(22, 42, 42), (23, 43, 43), (24, 43, 43), (25, 44, 44), (26, 44, 44), (27, 44, 44), (28, 44, 45),
+                (29, 44, 45), (30, 43, 45), (31, 43, 45), (32, 42, 45), (33, 42, 45), (34, 41, 45), (35, 40, 45),
+                (36, 39, 45), (37, 38, 45), (38, 37, 44), (39, 36, 43), (40, 35, 42), (41, 34, 41), (42, 33, 40)]
+_D1['N'][5] = {'base': lambda: body('N', 5),
+               'layers': [smear_layer('back', _D1_COMET_N5),
+                          at('back', 27, 38, _H45CW_W),
+                          lay('top', 28, 39, _ARM_DOWN_N),
+                          haft(35, 50, 3),
+                          lay('top', 33, 53, _FIST_HIP_N)]}
+# N6: the head stays in the bite; she rises a px, her fist a row lower on the handle, so 4 rows of it show
+_D1['N'][6] = {'base': lambda: body('N', 6),
+               'layers': [at('back', 27, 38, _H45CW_W),
+                          lay('top', 28, 40, _ARM_DOWN_N),
+                          haft(35, 50, 4),
+                          lay('top', 33, 54, _FIST_HIP_N)]}
+
+# ---- D2, my own ----------------------------------------------------------------------------------------------------
+# S5: the head lands further in, about 6 px in from C2's (its middle over her right boot's inner half, as near the
+# stump's middle as the frame lets it), on a handle slanting a column every 2 rows from C2's fists; the comet bows out
+# past her hair as C2's and comes in across her right shin over its last rows into the head
+_D2_COMET_S5 = [(25, 6, 6), (26, 6, 6), (27, 6, 6), (28, 5, 5), (29, 5, 5), (30, 5, 5), (31, 5, 5), (32, 5, 5),
+                (33, 5, 5), (34, 3, 4), (35, 3, 4), (36, 3, 4), (37, 3, 4), (38, 4, 5), (39, 4, 6), (40, 5, 7),
+                (41, 6, 8), (42, 6, 8), (43, 6, 9), (44, 7, 10), (45, 7, 10), (46, 7, 11), (47, 8, 12), (48, 8, 12),
+                (49, 9, 14), (50, 10, 15), (51, 11, 17), (52, 12, 19), (53, 13, 21), (54, 15, 23), (55, 17, 25),
+                (56, 18, 26)]
+_D2['S'][5] = {'base': lambda: body('S', 5),
+               'layers': [smear_layer('top', _D2_COMET_S5),
+                          lay('top', 14, 44, _FISTS_RH),
+                          tool('top', 15, 48, H(0, 0, 6, 1, 2)),
+                          at('top', 18, 53, _STRIKE_S)]}
+_D2['S'][6] = {'base': lambda: body('S', 6),
+               'layers': [lay('top', 14, 43, _FISTS_RH),
+                          tool('top', 15, 47, H(0, 0, 7, 1, 2)),
+                          at('top', 18, 53, _STRIKE_S)]}
+_D2['N'][4] = _N4_HIGH
+# N5: C2's visibility on the target: the head seen past her waist (all but its inner edge), its edge down and out into the stump's right
+# flank, 2 px in from C2's and 4 rows higher (on the flank, where the stump shows beside her, not on the ground);
+# its haft runs from the eye into her side, toward her hands, which are in front of her and hidden; the comet as D1's,
+# shorter, into the head's top
+_D2_COMET_N5 = [(22, 42, 42), (23, 43, 43), (24, 43, 43), (25, 44, 44), (26, 44, 44), (27, 44, 44), (28, 44, 45),
+                (29, 44, 45), (30, 43, 45), (31, 43, 45), (32, 42, 45), (33, 41, 45), (34, 40, 45), (35, 39, 45),
+                (36, 38, 44), (37, 37, 43), (38, 36, 42)]
+_D2['N'][5] = {'base': lambda: body('N', 5),
+               'layers': [smear_layer('back', _D2_COMET_N5),
+                          at('back', 28, 36, _H45CW),
+                          lay('top', 28, 39, _ARM_DOWN_N)]}
+_D2['N'][6] = {'base': lambda: body('N', 6),
+               'layers': [at('back', 28, 36, _H45CW),
+                          lay('top', 28, 40, _ARM_DOWN_N)]}
+
+
 # ---- checks and the critic's folder ---------------------------------------------------------------------------------
 HEADS = ('_HEAD_UP', '_HEAD_UP_W', '_READY_E', '_READY_W', '_H45', '_H45_W', '_H45CW', '_H45CW_W')
 
@@ -1527,7 +1733,7 @@ def check():
     bad = 0
     metal = {n: sum(ch in 'smble' for ch in getattr(TF, n)) for n in HEADS}
     for sid, st, drawn in ([(i, v, DRAWN) for i, v in STAGINGS.items()] + [(i, v, ALL) for i, v in ROUND2.items()]
-                           + [(i, v, ALL) for i, v in ROUND3.items()]):
+                           + [(i, v, ALL) for i, v in ROUND3.items()] + [(i, v, ALL) for i, v in ROUND4.items()]):
         for f in 'SN':
             for k in drawn:
                 if k not in st[f]:
@@ -1550,7 +1756,7 @@ def check():
     print('the end-on head (round 2), its flat px:', sum(ch == 'T' for ch in _END_S))
     stub = sum(r[7:9].count('T') for r in rows_of(_RAISE_S)[6:])      # its last 3 rows carry the handle at columns 7-8
     print('the raised head (round 3): %d flat px of head and %d of handle stub' % (_RAISE_S.count('T') - stub, stub))
-    return bad + check2() + check3()
+    return bad + check2() + check3() + check4()
 
 
 def check2():
@@ -1558,7 +1764,7 @@ def check2():
     from the frame before, and how far the axe (its T pixels' middle) moves; a frame the same as the one before, or one
     where neither she nor the axe moves, fails"""
     bad = 0
-    for sid in sorted(ROUND2) + sorted(ROUND3):
+    for sid in sorted(ROUND2) + sorted(ROUND3) + sorted(ROUND4):
         for f in 'SN':
             fr = [frame(sid, f, k) for k in ALL]
             line = []
@@ -1602,6 +1808,75 @@ def check3():
                      mv[7], mv[0], out))
             if out < 2:
                 print(sid, f, 'the strike does not arc out (4 within 2 px of the line from 3 to 5)'); bad += 1
+    return bad
+
+
+def check4():
+    """round 4: the kept frames are C2's own objects (S0-S4, N0-N3, and S7, N7); the target: its footprint against the
+    game's own stump (if the art is there), where it lies against her frame, and for each version how the hit meets it
+    (facing S the rows of ground between the head's lowest px and the stump's top; facing N the head's px over the
+    stump's footprint and how many of them show); the head's place on 5 against C2's; the axe's path as check3 (the arc
+    on 4 and the moves after the hit)"""
+    bad = 0
+    here = os.path.dirname(os.path.abspath(__file__))
+    png = os.path.join(here, '..', '..', '..', STUMP_PNG)
+    fp = np.array([[ch == 'X' for ch in r] for r in C.part(_STUMP)])
+    if os.path.exists(png):
+        a = np.array(Image.open(png).convert('RGBA'))[..., 3] > 10
+        inner = a.copy()
+        inner[1:-1, 1:-1] = a[1:-1, 1:-1] & a[:-2, 1:-1] & a[2:, 1:-1] & a[1:-1, :-2] & a[1:-1, 2:]
+        inner[0, :] = inner[-1, :] = False
+        inner[:, 0] = inner[:, -1] = False
+        same = inner[2:2 + fp.shape[0], :fp.shape[1]].shape == fp.shape and (inner[2:2 + fp.shape[0], :fp.shape[1]] == fp).all()
+        print('the target: today\'s %s without its outline, %d px: %s' % (STUMP_PNG, fp.sum(),
+              'the footprint typed here matches it' if same else 'DIFFERS from the footprint typed here'))
+        bad += 0 if same else 1
+    for f in 'SN':
+        st = stump_layer(f)
+        ys, xs = np.nonzero(st == 'X')
+        print('the target facing %s: anchor %s, footprint rows %d-%d, columns %d-%d (her frame rows 0-%d)'
+              % (f, STUMP_ANCHOR[f], ys.min(), ys.max(), xs.min(), xs.max(), C.FH - 1))
+    for sid in sorted(ROUND4):
+        v = ROUND4[sid]
+        for f, keep in (('S', (0, 1, 2, 3, 4, 7)), ('N', (0, 1, 2, 3, 7))):
+            for k in keep:
+                if v[f][k] is not ROUND3['C2'][f][k]:
+                    print(sid, f, k, 'is not C2\'s kept frame'); bad += 1
+        for f in 'SN':
+            st = stump_layer(f)[:C.FH]
+            mid = []
+            for k in ALL:
+                ys, xs = np.nonzero(frame(sid, f, k) == 'T')
+                mid.append((xs.mean(), ys.mean()))
+            mv = [((mid[k][0] - mid[k - 1][0]) ** 2 + (mid[k][1] - mid[k - 1][1]) ** 2) ** .5 for k in ALL]
+            (x3, y3), (x4, y4), (x5, y5) = mid[3], mid[4], mid[5]
+            d = ((x5 - x3) * (y4 - y3) - (y5 - y3) * (x4 - x3)) / (((x5 - x3) ** 2 + (y5 - y3) ** 2) ** .5)
+            out = d if f == 'S' else -d
+            c2 = np.nonzero(frame('C2', f, 5) == 'T')
+            print('%s %s  the axe\'s middle: %s;  on 5 %+.1f px across and %+.1f px down from C2\'s;  6->7 %.1f px, '
+                  '7->0 %.1f px;  4 lies %.1f px out from the line 3-5' % (
+                      sid, f, ' '.join('%d(%d,%d)' % (k, round(x), round(y)) for k, (x, y) in enumerate(mid)),
+                      x5 - c2[1].mean(), y5 - c2[0].mean(), mv[7], mv[0], out))
+            if out < 2:
+                print(sid, f, 'the strike does not arc out (4 within 2 px of the line from 3 to 5)'); bad += 1
+            for k in (5, 6):
+                fr = frame(sid, f, k)
+                full = np.zeros_like(fr, dtype=bool)        # the axe's px before her body covers any (its back layers)
+                for z, x0, y0, rows in ROUND4[sid][f][k]['layers']:
+                    r = C.part(rows)
+                    for j, row in enumerate(r):
+                        for i, ch in enumerate(row):
+                            if ch == 'T':
+                                full[y0 + j, x0 + i] = True
+                if f == 'S':
+                    low = np.nonzero(fr == 'T')[0].max()
+                    top = np.nonzero(stump_layer(f) == 'X')[0].min()
+                    print('   %s S%d: the head\'s lowest px on row %d, the stump\'s top on row %d: %d rows of ground '
+                          'between (the frame ends on row %d)' % (sid, k, low, top, top - low - 1, C.FH - 1))
+                else:
+                    on = full & (st == 'X')
+                    print('   %s N%d: the axe %d px (%d seen), %d of them over the stump (%d seen)' % (
+                        sid, k, full.sum(), (fr == 'T').sum(), on.sum(), (on & (fr == 'T')).sum()))
     return bad
 
 
@@ -1709,6 +1984,63 @@ def review3(out):
             row_sheet(rows, labels, sc, split=8, ground=ground).save(os.path.join(out, 'versions_all%s_%dx.png' % (tag, sc)))
 
 
+def tiles4(frames_, scale, ground):
+    return [Image.fromarray(on_ground(rgba(c), ground), 'RGBA').resize((C.FW * scale, TILE_H * scale), Image.NEAREST)
+            for c in frames_]
+
+
+def row_sheet4(rows, labels, scale, ground, split=8, gap=2, mid=10):
+    """as row_sheet, for the round 4 shots (her frame and the ground under it, TILE_H rows): a short dark tick in the
+    gap left of every shot marks her frame's last row (63), so the frame's edge shows without drawing on the ground"""
+    fw, fh = C.FW * scale, TILE_H * scale
+    n = max(len(r) for r in rows)
+    W = 6 + n * (fw + gap * scale) + mid * scale
+    lab = 12 if scale >= 2 else 10
+    Hh = 4 + len(rows) * (fh + gap * scale + lab)
+    out = Image.new('RGBA', (W, Hh), (150, 146, 140, 255))
+    d = ImageDraw.Draw(out)
+    y = 4
+    for r, t in zip(rows, labels):
+        d.text((6, y - 1), t, fill=(20, 18, 24, 255))
+        y += lab
+        x = 6
+        for i, im in enumerate(tiles4(r, scale, ground)):
+            if i == split:
+                x += mid * scale
+            out.alpha_composite(im, (x, y))
+            ty = y + C.FH * scale - max(1, scale // 2)
+            d.rectangle((x - gap * scale, ty, x - 1, ty + max(1, scale // 2) - 1), fill=(20, 18, 24, 255))
+            x += fw + gap * scale
+        y += fh + gap * scale
+    return out
+
+
+def review4(out):
+    """round 4's critic folder: as round 3's (the sheet, D1 and D2 a row each: S 0-7, then N 0-7, and a strip per
+    version, at 1x and 4x; each version's swing at the game's timing as GIFs at 1x and 4x; everything on the light and
+    the dark ground), every frame now the SHOT: her frame and the ground under it, with the stump where the game puts it"""
+    os.makedirs(out, exist_ok=True)
+    durs = [THRUST_REST_MS + THRUST_MS[0]] + THRUST_MS[1:]
+    for tag, ground in (('', GROUND), ('_dark', GROUND_DARK)):
+        rows, labels = [], []
+        for sid in sorted(ROUND4):
+            r = [shot(sid, 'S', k) for k in ALL] + [shot(sid, 'N', k) for k in ALL]
+            rows.append(r)
+            labels.append('%s    S 0-7                N 0-7' % sid)
+            for sc in (1, 4):
+                row_sheet4([r], [labels[-1]], sc, ground).save(
+                    os.path.join(out, 'version_%s_strip%s_%dx.png' % (sid, tag, sc)))
+            for f in 'SN':
+                fr = [on_ground(rgba(shot(sid, f, k)), ground) for k in ALL]
+                for sc in (1, 4):
+                    ims = [Image.fromarray(a, 'RGBA').convert('RGB').resize((C.FW * sc, TILE_H * sc), Image.NEAREST)
+                           for a in fr]
+                    ims[0].save(os.path.join(out, 'version_%s_%s_gametiming%s_%dx.gif' % (sid, f, tag, sc)),
+                                save_all=True, append_images=ims[1:], duration=durs, loop=0, disposal=2)
+        for sc in (1, 4):
+            row_sheet4(rows, labels, sc, ground).save(os.path.join(out, 'versions_all%s_%dx.png' % (tag, sc)))
+
+
 if __name__ == '__main__':
     if sys.argv[1] == 'check':
         sys.exit(1 if check() else 0)
@@ -1718,5 +2050,7 @@ if __name__ == '__main__':
         review2(sys.argv[2])
     elif sys.argv[1] == 'review3':
         review3(sys.argv[2])
+    elif sys.argv[1] == 'review4':
+        review4(sys.argv[2])
     elif sys.argv[1] == 'show':
         show(frame(sys.argv[2], sys.argv[3], int(sys.argv[4])))
