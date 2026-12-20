@@ -556,4 +556,14 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
         under, as P1_ROLLOUT's B5 row says. It passed with the tank and shorts, and it still gets the critics' fixes,
         because it shows under every outfit.
       - Next come the other skin-showing pieces: the dress, the skirt and the nightgown.
+- OWNER, Dec 20: "And swarm this".
+  19. SIX STREAMS AT ONCE (coordinator). Each stream works in its own files:
+      - clothes (B5);
+      - the axe facing S;
+      - the axe facing N;
+      - hats (B7, new: cap, straw, beanie and bucket at rest);
+      - hair concept-first (B6, restarted as flat four-facing silhouettes per cut);
+      - faces (B9, new: her fear tiers and the HUD head).
+      Every piece still goes through two blind critics and the same pass rule. The cost: the 5-hour usage window runs
+      out about twice as fast, so there are more pauses while it resets.
 
