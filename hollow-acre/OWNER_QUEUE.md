@@ -566,4 +566,8 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       - faces (B9, new: her fear tiers and the HUD head).
       Every piece still goes through two blind critics and the same pass rule. The cost: the 5-hour usage window runs
       out about twice as fast, so there are more pauses while it resets.
+- OWNER, Dec 20: "Ok cut it to four", answering the coordinator's advice that six streams finish no more art per usage
+  window than four.
+  20. FOUR STREAMS: the axe facing S, the axe facing N, clothes and faces. Hats and the hair silhouettes finish the round
+      they are on and are judged, then pause. They restart when an axe stream finishes.
 
