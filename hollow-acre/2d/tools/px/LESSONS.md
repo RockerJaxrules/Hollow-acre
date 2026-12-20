@@ -4827,6 +4827,36 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B4 can r1, my own notes] **A W can is not one rule**: the tank's light follows each row's run in E's order (the lit
   side on the screen's left), but the spout and the rose are true mirrors (a tube rising to the left has its lit top at
   the right of each row; the rose faces the way the spout runs).
+- [P1 B4 can r1 critics: A E 6.0, W 6.0 against a hidden piece at 4.0; the confirmation B E 6.0, W 6.0 against 5.0; both
+  beat today's, nothing BLOCKING: CAN E AND W PASS, locked at round 1] **A first-round pass came from measuring first and
+  leaving the water to the engine**: the pour drawn as Sun Haven's is (a tip and a hold, not a swing: one hand, the can
+  at the hip tipped about 45-50 degrees, the figure planted, the knees giving a pixel on the hold); ONE CAN at one size,
+  each angle typed by hand from three views, never a rotated stamp **[repeated: hoe r5 "one rigid hoe at one size"]**;
+  and the stream left to the engine, starting at the drawn rose each frame, so it flows inside each frame as four still
+  frames can't. My own cold read had flagged the tipped tank as a slab and the fist on the tank as an arm lying on it:
+  both were found, as polish.
+- [P1 B4 can r1 critics, the polish list for the next can round (nothing BLOCKING, so not fixed before the lock)]:
+  - frames 3-5: the can hangs too low, so the tank and the spout make one straight bar down to ankle height (it reads
+    as a slab or a third leg). Tip the can about 45 degrees with a visible kink between the tank and the spout; hold
+    the rose at knee height or above and about 8 px ahead of her toe; leave 2 px of background between the tank and
+    her thigh;
+  - frames 2-6: the grip reads as her arm resting on the can. Show 1-2 px of the handle's open eye under her fist;
+  - frames 0, 1 and 7: the rose reads as a knife tip. Give it a flared face;
+  - the lift (0 to 1) is one row, invisible at game speed;
+  - in grey her forearm is as light as her face, and at night the tipped tank merges with her trousers.
+- [P1 B4 can r1, the install, found] **A returned tip feeds everything the engine draws from it, once per layer that
+  returns it**: main.js (and coop.js for a friend) draws the stream from the tip after each toolOverlay layer that
+  returns one. Today's stamp returns it from one layer only, but a drawn row returned it from both (hitFx reads only the
+  last tip, so the axe, pick and hoe never showed it). So the drawn can drew its stream twice, once under her body and
+  once over the can, and the wet patch where it lands came out darker than judged. The drawn can now returns its tip
+  from its front part alone (src/sh1.js SH_TIPAT), so the stream is drawn once, over the can, from the rose's mouth,
+  pixel for pixel as judge.py drew it. Before hooking a value up, read what every caller does with it on each call.
+- [P1 B4 can r1, the install, found] **The can's first grade is the judged one**: TOOL_TIER.can starts at tin, and
+  judge.py drew the can at tin, so the game shows at the start what the critics scored, unlike the hoe at rust. In the
+  game at tin the tank is a mid green that holds on the brown soil, and the rose (3-4 px of fixed grey with its light
+  face) shows at the spout's end where the stream starts. It is small, and on the pour frames it sits on the edge of the
+  watered square's cream highlight. Copper and steel read too. At glass, its last grade, the tank goes near-black
+  against her dark trousers: the critics' night finding, at full day. The next round should judge glass too.
 - [P1 B6 hair drill d1, measured first] How Sun Haven builds short hair from big clumps, at 1:1 (npc_animations
   Claude, Tonya, Liam and Nathaniel _walk_frames, frame 0 facing S and frame 10 facing N, and their npc_static_sprites
   fronts; STUDY AND MEASURE ONLY, nothing traced, copied or kept; colour steps ranked dark to light):

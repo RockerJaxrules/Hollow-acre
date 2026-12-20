@@ -341,8 +341,11 @@ def check_tool_locks(b):
 #                                    crown as Sun Haven's smear lies; 'back' before the back part; null where the frame has none)
 #     each listing the frames it draws (a whole row: a frame with no such part is drawn, and empty), its keys (TOOL_PAL's letters at
 #     the colours the art is drawn in: the game recolours them by the metal grade), the outline and the fixed colours its tool's locks
-#     draw (tool_fixed(): the haft's lit edge h; the hoe's clods, furrow and smear too), which never recolour;
-#   - each frame's tip (where hitFx throws its chips), with the frames' face anchors and head tops, in body_<b>.json "tools".
+#     draw (tool_fixed(): the haft's lit edge h; the hoe's clods, furrow and smear too; the can's rose greys), which never recolour.
+#     The can's back and smear sheets list its frames and draw nothing (every can frame is its front part), as the hoe's smear
+#     sheet does on the frames with no smear;
+#   - each frame's tip (where hitFx throws its chips; the can's, the rose's mouth, where the engine's water starts), with the
+#     frames' face anchors and head tops, in body_<b>.json "tools".
 # The game draws a tool row per frame only when the body's row and the tool's are both whole (src/sh1.js, the complete-row rule).
 # The colours as the locks were drawn (tools_f.py at the axe's round 4 lock, git 2078fee3): TOOL_PAL's keys at TOOL_PAL's colours
 # (src/toolfx.js; tool_keys_check() holds them to it), the reset's outline o and the haft's lit edge h. Pinned here, and each lock's
@@ -369,6 +372,11 @@ TOOL_FIXED.update({'g': '#464953', 'r': '#868a93', 'i': '#d7d8da'})
 TOOL_HEX = dict(TOOL_KEYS, o=C.OUTLINE, **TOOL_FIXED)
 TOOL_PARTS = ('back', 'front', 'smear')
 TOOL_ROW = B3A_ROW['thrust']
+# P1 B4 can (the install): the tools whose tip starts the engine's water. The game draws the stream from the tip a layer returns, and
+# src/sh1.js (SH_TIPAT) has the drawn can return it from its front part alone, so the stream is drawn once, after the front part, as
+# judge.py drew it for the critics. That holds only while each of their lock frames has a front part and no smear (a 'top' smear would
+# lie over the stream in the judge and under it in the game): tool_lock_frames() holds it
+WATER_TOOLS = ('can',)
 
 
 def tool_keys_check():
@@ -451,6 +459,9 @@ def tool_lock_frames(b):
             sm = e.get('smear')
             if sm and sm[3] not in ('top', 'back'):
                 raise SystemExit('%s frame %d: smear z %r' % (folder, k, sm[3]))
+            if tool in WATER_TOOLS and (not e.get('front') or sm):
+                raise SystemExit('%s frame %d: the water starts at its tip after the front part, so it needs a front part and no smear'
+                                 % (folder, k))
             for rows, x0, y0 in [(e[p], *e['origin']) for p in ('back', 'front') if e.get(p)] + ([(sm[2], sm[0], sm[1])] if sm else []):
                 g = C.part(rows)
                 if x0 < 0 or y0 < 0 or x0 + len(g[0]) > FW or y0 + len(g) > FH:

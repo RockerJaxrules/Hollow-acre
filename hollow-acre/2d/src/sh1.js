@@ -19,7 +19,8 @@
      the smear at its own z ('back': first; 'top': last, over the crown), each recoloured by the metal grade through TOOL_PAL's keys (the
      outline and the haft's lit edge never), no fists over it (the drawn fists hold the drawn haft) and its tip (body_<f|m>.json) where
      hitFx throws the chips; a tool whose drawn frames carry their own hit (the hoe: its clods, trough and lip) gets none of hitFx's over
-     them. Any other tool row is today's, body and stamp, whole;
+     them; the can's tip, the rose's mouth, is where the engine's water starts, returned by the front part alone so the stream is drawn
+     once, over the drawn can. Any other tool row is today's, body and stamp, whole;
    - the sprite's fear face is not painted on a reset frame yet (its painters read today's face; the per-body grids come with the
      faces, P1 B9); the HUD face is cut from the reset frame at the body's own anchor;
    - with ?hd=1 as well, ?sh=1 wins for the player: no v2 sheets and no 2x player rows (the world stays 2x);
@@ -127,10 +128,16 @@ function shToolAt(nm,dir,f){const m=SPR[nm];if(!m||!m.toolKind||!m.clips||!m.cli
 // clods (HIT_FX.hoe at the tip) would be a second set over the drawn bite. Its tip is noted (SH.own) and hitFx throws none from it; the
 // square is tilled and bursts as before (doTill), and on any row of today's hitFx throws as it always has
 const SH_OWNHIT={hoe:1};
+// (P1 B4 can) the tools whose tip starts the engine's water: the caller draws the stream (waterStream, the pour frames 3-6) from the tip each
+// layer returns (src/main.js d.player, coop.js), so the drawn can returns its tip, the rose's mouth, from one layer only, the front part's:
+// the stream is drawn once a frame, over the drawn can and her body, as judge.py drew it for the critics (every drawn can frame is a front
+// part, with no back part and no smear: sheet.py holds it). It still lands where the game aims it, the square in front (main.js wto), and
+// the watering is the game's own (doWater). Every other tool's tip comes from both layers, as before (hitFx reads the last)
+const SH_TIPAT={can:'front'};
 function shToolDraw(g,R,ox,oy,layer,o){const S=R.S,gr=o&&o.grade||toolGrade(S.kind),zr=S.smear.z&&S.smear.z[R.row],z=zr&&zr[R.f];
   const put=s=>{const c=shToolCv(s,gr);if(c)g.drawImage(c,R.f*WD_FW,(R.row-12)*WD_FH,WD_FW,WD_FH,ox,oy,WD_FW,WD_FH);else if(!SH.pend)shFetch([s.src]);};   // (no copy yet: decoded again)
   if(layer==='back'){if(z==='back')put(S.smear);put(S.back);}else{put(S.front);if(z==='top')put(S.smear);}
-  if(!R.tip)return null;const tip=[ox+R.tip[0],oy+R.tip[1]];if(SH_OWNHIT[S.kind])SH.own.add(tip);return tip;}
+  if(!R.tip||(SH_TIPAT[S.kind]&&SH_TIPAT[S.kind]!==layer))return null;const tip=[ox+R.tip[0],oy+R.tip[1]];if(SH_OWNHIT[S.kind])SH.own.add(tip);return tip;}
 // ---- a reset layer's colour map: each slot's keys go to the look's colour of that slot through v2's ramp (the hair through hairV2);
 // a slot at its first pick, or left unset, keeps the art's own colours. The outline and the fixed colours never change; a derived colour
 // (the blush, the lip) is mixed again from its slot's new step

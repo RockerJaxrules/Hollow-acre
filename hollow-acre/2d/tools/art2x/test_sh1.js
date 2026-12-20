@@ -29,10 +29,11 @@
      - THE TOOL LOCK CHECK: her look's tool sheet, composed by the game's composer, then drawn as the game draws a swing (toolOverlay
        back, the body, toolOverlay front, fistOverlay) at iron (the colours the art is drawn in), gives each of the composed locks
        (back part, body, front part, smear on its z) with 0 px different, and its body cells their body locks; at each tool's own
-       first grade (TOOL_TIER: the axe and the pick iron, the hoe rust) only its metal keys differ, each at that grade's colour;
-     - THE RECOLOUR: at steel and at glass (each tool at its own level for it) only the metal keys' pixels change, each to that
-       grade's colour of its key; the haft's lit
-       edge h, the wood, the outline and every other fixed colour the index lists (the hoe's clods, furrow and pale smear) never;
+       first grade (TOOL_TIER: the axe and the pick iron, the hoe rust, the can tin) only its metal keys differ, each at that grade's
+       colour;
+     - THE RECOLOUR: at steel and at glass (each tool at its own level for it: the can's by its capacity) only the metal keys' pixels
+       change, each to that grade's colour of its key; the haft's lit edge h, the wood, the outline and every other fixed colour the
+       index lists (the hoe's clods, furrow and pale smear; the can's rose greys) never;
      - S AND N FALL BACK WHOLE: their rows are today's body, today's stamp and today's fists, pixel for pixel (the stamp path's own
        output), and so is every frame of every tool with no lock installed; the grip tables are today's;
      - NO ROW MIXES STYLES: every frame of E and W is drawn per frame (the drawn tool, no fists: the fists canvas is empty there);
@@ -42,6 +43,12 @@
        hoe, whose drawn frames carry their own clods, trough and lip, throws none over them, while its S row (today's) throws today's;
      - THE HOE STILL TILLS: her drawn swing facing E at a free square of soil (the game's own doTill, at its own pace) tills it at the
        strike, and hitFx is fed the drawn tip and throws nothing over the drawn clods;
+     - THE CAN'S WATER (the engine's stream, src/toolfx.js waterStream): on each pour frame (3-6) E and W, drawn as the game draws a
+       watering (toolOverlay back and the water from the tip it returns, the body, toolOverlay front and the water, fistOverlay), the
+       frame is its composed lock at the can's grade with the stream drawn once, last, from the lock's tip (the rose's mouth), as
+       judge.py drew it for the critics; in the world (the game's own doWater at a sown square in front, facing E and W) the stream
+       is drawn once a frame, after the front part, from the drawn tip to the square in front, the square is watered, and hitFx is
+       never called for the can;
      - the anchors of her per-frame rows are body_f.json's tools (every other tool row today's); a female friend in her look swings
        the drawn tool too (0 px); the maker's figure draws it with no fists;
    - THE DEFAULT LOOK (P1_ROLLOUT §5.6): in a new game's maker the male body opens in today's default; picking Female puts on her sample
@@ -80,6 +87,8 @@ const INST_T=JSON.parse(require('child_process').execFileSync('python3',['-I',pa
 // doesn't list yet is noted (installed later), never drawn
 const IDX=JSON.parse(fs.readFileSync(path.join(__dirname,'..','..','spr','sh','index.json'),'utf8')).pl||{};
 const KINDS=[...new Set(INST_T.map(c=>c[0].slice(1)))].filter(k=>['back','front','smear'].every(p=>IDX[`pl_tool_${k}_${p}_f`])).sort();
+// (the tools whose tip feeds hitFx: the can's starts the engine's water instead, and main.js calls no hitFx for it)
+const HITK=KINDS.filter(k=>k!=='can');
 const TLATE=[...new Set(INST_T.filter(c=>!KINDS.includes(c[0].slice(1))).map(c=>c[0].slice(1)+' '+c[1]))];
 const TCELLS=INST_T.filter(c=>KINDS.includes(c[0].slice(1))).map(([t,f,row,col,body,comp,tip,z])=>({t,f,row,col,tip,z,body:png(path.join(__dirname,'reset',body)).d,comp:png(path.join(__dirname,'reset',comp)).d}));
 const TROWS={};for(const c of TCELLS)(TROWS[c.t]=TROWS[c.t]||[]).includes(c.row)||TROWS[c.t].push(c.row);
@@ -110,6 +119,8 @@ async function page(b,q){const ctx=await b.newContext({viewport:{width:1280,heig
 // in the page: helpers to set a look, wait for its sheets, and read frames
 const HELP=`window.__sh=window.__sh||{
   set(w,body){S.look.w=w;S.look.body=body;applyLook();},
+  // a tool's level (its grade, toolGrade): the can's goes by its capacity (econ.js toolLv: S.waterMax 10, 20, 30, 40), every other by S.tools
+  lv(k,n){if(k==='can')S.waterMax=[10,20,30,40][n-1];else{S.tools=Object.assign({},S.tools||{});S.tools[k]=n;}},
   async ready(want){for(let k=0;k<200;k++){await new Promise(r=>setTimeout(r,100));const im=IMG[SPR.farmer.src];if(im&&im.getContext&&WD.applied===wdSig(S.look.w)&&!wdNeed(S.look.w,WD_TOOLS).length&&!SH.pend&&(!want||SH.pl))return true;}return false;},
   frame(c,row,col){const d=c.getContext('2d').getImageData(col*48,row*64,48,64).data;return Array.from(d);},
   today(w,tool){return SH.base.wdSheets(w,[tool||''])[tool||''].c;},
@@ -265,10 +276,10 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
     ok('a male friend in her look gets today\'s frames',r.m.frame&&cmp(r.m.frame,T)>100,{n:r.m.n,diff:r.m.frame&&cmp(r.m.frame,T)});}
   // ---- THE TOOLS PER FRAME (P1 B4): her swings E and W drawn per frame from her locks (each tool the index installs); S and N today's
   if(TLATE.length)console.log('  note: locked in sheet.py, not installed in spr/sh yet: '+TLATE.join(', '));
-  await A.ev(`(()=>{const w=__sh.her();__sh.set(w,'f');S.tools=Object.assign({},S.tools||{});for(const k of ${JSON.stringify(KINDS)})S.tools[k]=1;return 1;})()`);await A.ev('__sh.ready(true)');
+  await A.ev(`(()=>{const w=__sh.her();__sh.set(w,'f');for(const k of ${JSON.stringify(KINDS)})__sh.lv(k,1);return 1;})()`);await A.ev('__sh.ready(true)');
   const TC=JSON.stringify(TCELLS.map(c=>['farmer'+c.t,c.f,c.col]));
   {// THE TOOL LOCK CHECK: the game's composer (each tool's own sheet) and its swing drawing, against the composed locks: at iron (the
-   // colours the art is drawn in) as drawn, and at each tool's own first grade (the axe and the pick iron; the hoe rust, its first) with
+   // colours the art is drawn in) as drawn, and at each tool's own first grade (the axe and the pick iron; the hoe rust; the can tin) with
    // the metal keys at that grade's colours and every other pixel as drawn
     const res=await A.ev(`(()=>{const o=[],iron=[];for(const [nm,d,f] of ${TC}){o.push(${SWING}(nm,d,f));iron.push(${SWING}(nm,d,f,false,{grade:'iron'}).px);}return {G:${PALS(KINDS)},o,iron,tc:SH.tc.size};})()`);
     const body=await A.ev(`${JSON.stringify(TCELLS.map(c=>['farmer'+c.t,c.row,c.col]))}.map(([nm,r,c])=>__sh.frame(IMG[SPR[nm].src],r,c))`);
@@ -283,9 +294,10 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
     if(OUT)for(const k of KINDS){const sh=await A.ev(`(()=>{const c=document.createElement('canvas');c.width=96*8;c.height=96*4;const g=c.getContext('2d');['E','W','S','N'].forEach((d,i)=>{for(let f=0;f<8;f++){const R=${SWING}('farmer_${k}',d,f);g.putImageData(new ImageData(new Uint8ClampedArray(R.px),96,96),f*96,i*96);}});return c.toDataURL();})()`);
       fs.writeFileSync(path.join(OUT,`her_${k}_swing.png`),Buffer.from(sh.split(',')[1],'base64'));}}
   {// THE RECOLOUR: by the metal grade through TOOL_PAL's keys; the haft's lit edge, the wood, the outline and the fixed colours never.
-   // Each tool at the level that gives it that grade (TOOL_TIER: the axe's and the pick's steel is their 2nd, the hoe's its 3rd)
+   // Each tool at the level that gives it that grade (TOOL_TIER: the axe's and the pick's steel is their 2nd, the hoe's and the can's
+   // their 3rd; the can's level is its capacity, __sh.lv)
     for(const grade of ['steel','glass']){
-      const r=await A.ev(`(()=>{for(const k of ${JSON.stringify(KINDS)})S.tools[k]=TOOL_TIER[k].indexOf('${grade}')+1;const gs=${JSON.stringify(KINDS)}.map(k=>toolGrade(k)),g=gs[0],pal=Object.assign({},TOOL_PAL,METAL[g]||{}),o=[];for(const [nm,d,f] of ${TC})o.push(${SWING}(nm,d,f).px);
+      const r=await A.ev(`(()=>{for(const k of ${JSON.stringify(KINDS)})__sh.lv(k,TOOL_TIER[k].indexOf('${grade}')+1);const gs=${JSON.stringify(KINDS)}.map(k=>toolGrade(k)),g=gs[0],pal=Object.assign({},TOOL_PAL,METAL[g]||{}),o=[];for(const [nm,d,f] of ${TC})o.push(${SWING}(nm,d,f).px);
         return {g,gs,pal:Object.fromEntries(Object.keys(pal).map(k=>[k,'#'+pal[k].map(v=>v.toString(16).padStart(2,'0')).join('')])),o};})()`);
       const KEYOF=Object.fromEntries(Object.entries(TKEY).map(([k,h])=>[h,k]));let changed=0,wrong=0,stray=0,fixedSeen=0,fixedChanged=0;const per={};
       TCELLS.forEach((c,i)=>{const got=cell96(r.o[i]);for(let p=0;p<got.length;p+=4){if(!c.comp[p+3])continue;const a=hx(c.comp,p),g=hx(got,p);const k=KEYOF[a];
@@ -293,7 +305,7 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
         if(k){if(g!==r.pal[k])wrong++;else if(g!==a){changed++;per[k]=(per[k]||0)+1;}}else if(g!==a)stray++;}});
       ok(`RECOLOUR at ${grade}: only the metal keys' pixels change, each to ${grade}'s colour of its key; the haft's lit edge h, the wood, the outline and the fixed colours (${TFIX.length}) never (and no body pixel)`,
         r.gs.every(g=>g===grade)&&changed>100*KINDS.length&&wrong===0&&stray===0&&fixedChanged===0&&fixedSeen>500*KINDS.length&&!per.M&&!per.D&&!per.L,{grade:r.gs,changed,perKey:per,wrong,stray,fixedSeen,fixedChanged});}
-    await A.ev(`(()=>{for(const k of ${JSON.stringify(KINDS)})S.tools[k]=1;return 1;})()`);}
+    await A.ev(`(()=>{for(const k of ${JSON.stringify(KINDS)})__sh.lv(k,1);return 1;})()`);}
   {// S AND N FALL BACK WHOLE, and every tool row with no lock installed: today's stamp, today's fists (the stamp path's own drawing); the grip tables today's
     const r=await A.ev(`(async()=>{const inst=${JSON.stringify(TROWS)},o={diff:0,at:0,n:0,fistsInst:0,fistsToday:0,fistsTodayN:0,fistsAny:0,grip:{}};
       for(const t of ['_hoe','_can','_pick','_axe','_rod']){const nm='farmer'+t,m=SPR[nm];for(const d of ['N','W','S','E']){if(inst[t]&&inst[t].includes(m.clips.thrust[d][0]))continue;
@@ -316,25 +328,25 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
       r.per[0]===255&&r.per[1]===0&&r.eBody===8&&r.eAt===0&&r.eStamp===8&&r.eFists===8&&r.wAt===8&&r.back[0]===255&&r.back[1]===255&&r.back[2],r);}
   {// THE TIP FEEDS hitFx: a swing in the world, facing E and W, at its strike (frame 5) and the frame after (6); and what hitFx draws from
    // it (drew: its opaque px on a clear canvas the world's size): the axe's and the pick's chips; none over the hoe's drawn clods, while
-   // the hoe facing S (a row of today's) throws today's clods from today's tip
+   // the hoe facing S (a row of today's) throws today's clods from today's tip. (Not the can: its tip starts the water, below)
     const r=await A.ev(`(async()=>{const _h=hitFx,_d=drawSpr,calls=[];let org=null;const sl=ms=>new Promise(r=>setTimeout(r,ms));
       const drew=(kind,tip,f)=>{const c=document.createElement('canvas');c.width=VW;c.height=VH;const g=c.getContext('2d');_h(g,kind,tip,f);const d=g.getImageData(0,0,VW,VH).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i])n++;return n;};
       hitFx=function(g,kind,tip,f){calls.push({kind,tip:tip&&tip.slice(),f,org:org&&org.slice(),drew:drew(kind,tip,f)});return _h.apply(this,arguments);};
       drawSpr=function(nm,x,y){if(/^farmer_/.test(nm))org=[Math.round(x-SPR[nm].ax),Math.round(y-SPR[nm].ay)];return _d.apply(this,arguments);};
-      const out={},today={};try{for(const kind of ${JSON.stringify(KINDS)})for(const d of ['E','W'])for(const [k,f] of [[.6,5],[.8,6]]){calls.length=0;P.dir=d;P.anim={clip:kind,dur:100,t:k*100,fired:false,tgt:null};await sl(350);
+      const out={},today={};try{for(const kind of ${JSON.stringify(HITK)})for(const d of ['E','W'])for(const [k,f] of [[.6,5],[.8,6]]){calls.length=0;P.dir=d;P.anim={clip:kind,dur:100,t:k*100,fired:false,tgt:null};await sl(350);
           const c=calls.filter(c=>c.kind===kind&&c.f===f);const last=c[c.length-1]||null;let today=null;
           if(last&&last.org){const dc=document.createElement('canvas').getContext('2d');const t1=SH.base.toolOverlay(dc,'farmer_'+kind,d,f,last.org[0],last.org[1],'back'),t2=SH.base.toolOverlay(dc,'farmer_'+kind,d,f,last.org[0],last.org[1],'front');today=t2||t1;}
           out[kind+' '+d+f]={n:c.length,tip:last&&last.tip&&[last.tip[0]-last.org[0],last.tip[1]-last.org[1]],today:today&&last&&[+(today[0]-last.org[0]).toFixed(1),+(today[1]-last.org[1]).toFixed(1)],drew:last&&last.drew};}
         if(${JSON.stringify(KINDS)}.includes('hoe'))for(const [k,f] of [[.6,5],[.8,6]]){calls.length=0;P.dir='S';P.anim={clip:'hoe',dur:100,t:k*100,fired:false,tgt:null};await sl(350);
           const c=calls.filter(c=>c.kind==='hoe'&&c.f===f),last=c[c.length-1]||null;today['hoe S'+f]={n:c.length,at:!!shToolAt('farmer_hoe','S',f),drew:last&&last.drew};}}
       finally{P.anim=null;hitFx=_h;drawSpr=_d;}return {out,today};})()`);
-    const R=r.out,want={};for(const c of TCELLS)if(c.col===5||c.col===6)want[c.t.slice(1)+' '+c.f+c.col]=c.tip;
+    const R=r.out,want={};for(const c of TCELLS)if((c.col===5||c.col===6)&&HITK.includes(c.t.slice(1)))want[c.t.slice(1)+' '+c.f+c.col]=c.tip;
     const good=Object.keys(want).every(k=>R[k]&&R[k].n>0&&JSON.stringify(R[k].tip)===JSON.stringify(want[k])&&R[k].tip[0]>=0&&R[k].tip[0]<48&&R[k].tip[1]>=0&&R[k].tip[1]<64);
     const reach=Object.keys(want).map(k=>R[k]&&R[k].today?Math.round(Math.hypot(R[k].today[0]-R[k].tip[0],R[k].today[1]-R[k].tip[1])):null);
-    ok(`THE TIP FEEDS hitFx: a ${KINDS.join(' and ')} swing in the world facing E and W feeds hitFx at its strike and the frame after from the drawn edge (body_f.json's tip, inside her cell), not today's reach`,
-      good&&Object.keys(R).length===4*KINDS.length&&reach.every(d=>d>=6),{got:R,want,todayFurtherBy:reach});
+    ok(`THE TIP FEEDS hitFx: a ${HITK.join(' and ')} swing in the world facing E and W feeds hitFx at its strike and the frame after from the drawn edge (body_f.json's tip, inside her cell), not today's reach`,
+      good&&Object.keys(R).length===4*HITK.length&&reach.every(d=>d>=6),{got:R,want,todayFurtherBy:reach});
     const own=Object.keys(R).filter(k=>k.startsWith('hoe ')),chips=Object.keys(R).filter(k=>!k.startsWith('hoe '));
-    ok(`THE DRAWN HOE'S HIT: the ${KINDS.filter(k=>k!=='hoe').join(' and ')} throw their chips from the drawn edge; on her drawn hoe rows (E and W, 5 and 6) hitFx throws none of HIT_FX.hoe's clods over the drawn clods, trough and lip; the hoe's S row (today's) throws today's clods`,
+    ok(`THE DRAWN HOE'S HIT: the ${HITK.filter(k=>k!=='hoe').join(' and ')} throw their chips from the drawn edge; on her drawn hoe rows (E and W, 5 and 6) hitFx throws none of HIT_FX.hoe's clods over the drawn clods, trough and lip; the hoe's S row (today's) throws today's clods`,
       KINDS.includes('hoe')&&own.length===4&&own.every(k=>R[k].drew===0)&&chips.length>0&&chips.every(k=>R[k].drew>0)&&['hoe S5','hoe S6'].every(k=>r.today[k]&&r.today[k].n>0&&!r.today[k].at&&r.today[k].drew>0),
       {drew:Object.fromEntries(Object.entries(R).map(([k,v])=>[k,v.drew])),today:r.today});}
   if(KINDS.includes('hoe')){// THE HOE STILL TILLS: the game's own action (doTill, at its own pace) facing E at a free square of soil
@@ -346,10 +358,51 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
       finally{hitFx=_h;P.anim=null;t.tilled=false;__game.tp(x0,z0);}})()`);
     ok('THE HOE STILL TILLS: her drawn swing facing E at a free square of soil (the game\'s own doTill, at its own pace) tills the square at the strike; hitFx is fed the drawn tip on 5 and 6 and throws nothing over the drawn clods',
       !!r&&r.was===false&&r.tilled===true&&r.dir==='E'&&r.at.every(x=>x)&&[5,6].every(f=>r.got.some(g=>g[0]==='hoe'&&g[1]===f&&g[3]))&&r.got.every(g=>g[2]===0),r);}
+  if(KINDS.includes('can')){// THE CAN'S WATER (the engine's stream from the drawn tip). (a) Each pour frame (3-6) E and W drawn as the game draws a
+   // watering (src/main.js d.player: toolOverlay back and, where it returns a tip, the water from it; the body; toolOverlay front and the
+   // water; fistOverlay), the water aimed as the game aims it side on with no target square (0.9 m ahead, 0.1 m down, +4 px: judge.py
+   // can_water_to), against the frame judge.py drew for the critics: the composed lock at the can's grade, the stream drawn over it once,
+   // from the lock's tip (the rose's mouth), by the game's own waterStream, at the same moment of its flow
+    const PO=TCELLS.filter(c=>c.t==='_can'&&c.col>=3&&c.col<=6),G=await A.ev(PALS(['can']));
+    const r=await A.ev(`(()=>{const out=[];for(const [d,f,tip,lock] of ${JSON.stringify(PO.map(c=>[c.f,c.col,c.tip,atGrade(c.comp,G.can.pal)]))}){
+        const nm='farmer_can',m=SPR[nm],row=m.clips.thrust[d][0],ox=48,oy=16,wt=.4+f*.15,to=[ox+24+(d==='E'?29:-29),oy+67],calls=[];
+        const c=document.createElement('canvas');c.width=144;c.height=112;const g=c.getContext('2d');const ws=t=>{calls.push([t[0]-ox,t[1]-oy]);waterStream(g,t,to,wt);};
+        const t1=toolOverlay(g,nm,d,f,ox,oy,'back');if(t1)ws(t1);g.drawImage(IMG[m.src],f*48,row*64,48,64,ox,oy,48,64);const t2=toolOverlay(g,nm,d,f,ox,oy,'front');if(t2)ws(t2);fistOverlay(g,nm,d,f,ox,oy);
+        const e=document.createElement('canvas');e.width=144;e.height=112;const eg=e.getContext('2d');eg.putImageData(new ImageData(new Uint8ClampedArray(lock),48,64),ox,oy);waterStream(eg,[ox+tip[0],oy+tip[1]],to,wt);
+        const a=g.getImageData(0,0,144,112).data,b=eg.getImageData(0,0,144,112).data;let diff=0,water=0;for(let i=0;i<a.length;i+=4){if(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2]||a[i+3]!==b[i+3])diff++;
+          const x=(i/4)%144,y=(i/4)/144|0;if(b[i+3]&&(x<ox||x>=ox+48||y<oy||y>=oy+64))water++;}
+        out.push({d,f,diff,calls,back:!!t1,water,at:!!shToolAt(nm,d,f)});}return out;})()`);
+    ok(`THE CAN'S WATER: each pour frame (3-6) E and W drawn as the game draws a watering is the composed lock at the can's grade (${G.can.g}) with the engine's stream drawn once, over it, from the drawn tip (the rose's mouth): judge.py's frame, 0 px`,
+      r.length===8&&r.every((o,i)=>o.at&&o.diff===0&&!o.back&&o.calls.length===1&&JSON.stringify(o.calls[0])===JSON.stringify(PO[i].tip)&&o.water>10),r.map(o=>[o.d+o.f,o.diff,o.calls,o.back,o.water]));
+    // (b) in the world: the game's own watering (doWater, at its own pace) facing E and W at a sown square in front: each frame drawn, the
+    // stream once on each pour frame, after the front part, from the drawn tip (her cell's origin + body_f.json's tip) to the square in
+    // front as the game aims it; none on the frames that don't pour; the square watered at the fire; hitFx never called for the can
+    const w=await A.ev(`(async()=>{const out={},free=t=>t&&!t.gh&&!t.tilled&&!t.crop&&!(t.debris&&!t.debris.hide),x0=P.x,z0=P.z,_w=waterStream,_o=toolOverlay,_d=drawSpr,_h=hitFx;let log=null,tg=null,org=null;
+      waterStream=function(g,from,to,t){if(log&&g===ctx2)log.push(['water',from&&[from[0]-org[0],from[1]-org[1]],JSON.stringify(to)===JSON.stringify([sx(tg.x),sz(tg.z)+4])]);return _w.apply(this,arguments);};
+      toolOverlay=function(g,nm,dir,f,ox,oy,layer){const r=_o.apply(this,arguments);if(log&&g===ctx2&&nm==='farmer_can')log.push(['tool',layer,f]);return r;};
+      drawSpr=function(nm,x,y){if(nm==='farmer_can'){org=[Math.round(x-SPR[nm].ax),Math.round(y-SPR[nm].ay)];if(log)log.push(['body']);}return _d.apply(this,arguments);};
+      hitFx=function(g,kind){if(log&&kind==='can')log.push(['hitFx']);return _h.apply(this,arguments);};
+      try{for(const d of ['E','W']){const sg=d==='E'?-1:1,t=tiles.find(t=>free(t)&&free(tileAt(t.i+sg,t.j)));if(!t){out[d]=null;continue;}
+          __game.tp(t.x+sg*.95,t.z);await new Promise(r=>setTimeout(r,1200));t.tilled=true;t.crop={type:Object.keys(SEEDS)[0],stage:1,growth:1,watered:false,pop:1};S.water=Math.max(S.water||0,5);tg=t;
+          log=[];doWater(t);const dir=P.dir;for(let k=0;k<40&&P.anim;k++)await new Promise(r=>setTimeout(r,50));const L=log;log=null;
+          // each draw: from its back part to the next; its frame, its water calls and where they came in it
+          const draws=[];let cur=null;for(const e of L){if(e[0]==='tool'&&e[1]==='back'){cur={f:e[2],seq:[]};draws.push(cur);}if(cur)cur.seq.push(e);}
+          const fr={};for(const D of draws){const o=fr[D.f]=fr[D.f]||{n:0,w:[],bad:0};o.n++;const seq=D.seq.map(e=>e[0]==='tool'?e[1]:e[0]),ws=D.seq.filter(e=>e[0]==='water');
+            for(const e of ws)o.w.push(JSON.stringify(e[1])+(e[2]?'':' (aimed elsewhere)'));const pour=D.f>=3&&D.f<=6;
+            if(pour?!(ws.length===1&&seq.join()==='back,body,front,water'):ws.length)o.bad++;}
+          for(const k in fr)fr[k].w=[...new Set(fr[k].w)];
+          out[d]={sq:[t.i,t.j],dir,watered:!!(t.crop&&t.crop.watered),frames:fr,hitFx:L.filter(e=>e[0]==='hitFx').length,at:[3,4,5,6].map(f=>!!shToolAt('farmer_can',d,f))};
+          t.crop=null;t.tilled=false;}}
+      finally{waterStream=_w;toolOverlay=_o;drawSpr=_d;hitFx=_h;P.anim=null;__game.tp(x0,z0);}return out;})()`);
+    const tipOf=(d,f)=>JSON.stringify((TCELLS.find(c=>c.t==='_can'&&c.f===d&&c.col===f)||{}).tip);
+    const wgood=['E','W'].every(d=>{const o=w[d];if(!o||o.dir!==d||!o.watered||o.hitFx||!o.at.every(x=>x))return false;
+      return [0,1,2,3,4,5,6,7].every(f=>{const F=o.frames[f];if(!F)return false;return F.bad===0&&(f>=3&&f<=6?F.w.length===1&&F.w[0]===tipOf(d,f):F.w.length===0);});});
+    ok('THE CAN STILL WATERS: the game\'s own watering (doWater) facing E and W at a sown square in front draws her can per frame, the stream once on each pour frame (3-6), after the front part, from the drawn tip (body_f.json\'s, the rose\'s mouth) to the square in front as the game aims it, none on the other frames; the square is watered; hitFx never runs for the can',
+      wgood,w);}
   {// the anchors of her per-frame rows, and a female friend in her look
     let r=await A.ev(`(()=>{const inst=${JSON.stringify(TROWS)},B=SH.body.f.tools,J=JSON.stringify;let mine=0,today=0;
-      for(const t of ['_hoe','_pick','_axe'])for(let row=12;row<16;row++)for(let c=0;c<8;c++){if(inst[t]&&inst[t].includes(row))mine+=J(wdAnchor(t,row,c))===J(B[t].anc[row][c]);else today+=J(wdAnchor(t,row,c))===J(SH.base.wdAnchor(t,row,c));}return {mine,today};})()`);
-    ok('anchors: her per-frame tool rows take body_f.json\'s tools anchors; every other row of the hoe, the pick and the axe today\'s',r.mine===TCELLS.length&&r.today===3*32-TCELLS.length,r);
+      for(const t of ['_hoe','_can','_pick','_axe'])for(let row=12;row<16;row++)for(let c=0;c<8;c++){if(inst[t]&&inst[t].includes(row))mine+=J(wdAnchor(t,row,c))===J(B[t].anc[row][c]);else today+=J(wdAnchor(t,row,c))===J(SH.base.wdAnchor(t,row,c));}return {mine,today};})()`);
+    ok('anchors: her per-frame tool rows take body_f.json\'s tools anchors; every other row of the hoe, the can, the pick and the axe today\'s',r.mine===TCELLS.length&&r.today===4*32-TCELLS.length,r);
     r=await A.ev(`(async()=>{const L=Object.assign({},lookMini(),{w:wdEnc(shSampleLook('f')),body:'f'}),k=lookKey(L);delete CO.sprites[k];let n=null;
       for(let i=0;i<80;i++){n=await peerSprite(L);if(n&&n!=='pending'&&IMG['mem:'+n+'_axe']&&SH.pend===null)break;await new Promise(r=>setTimeout(r,100));delete CO.sprites[k];}
       const o=[];for(const [nm,d,f] of ${TC})o.push(${SWING}(n+nm.slice(6),d,f));return {n,o,G:${PALS(KINDS)}};})()`);

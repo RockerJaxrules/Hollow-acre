@@ -23,9 +23,9 @@ body's data file (body_<f|m>.json). The loader (src/sh1.js) reads only the index
 P1 B4: the per-frame tool sheets, pl_tool_<kind>_<back|front|smear>_<f|m> (sheet.py from the tool locks), are checked too:
   - their size and rows (432x256, rows 12-15), their frames only the clip table's thrust frames, no soft alpha, no #ff00ff;
   - their colours: only their keys (TOOL_PAL's letters, each at TOOL_PAL's own colour in src/toolfx.js, so the grade's recolour
-    finds them), the outline and the fixed colours their JSON lists (the haft's lit edge; the hoe's clods, furrow and pale smear),
-    which never recolour: the grade's recolour (src/sh1.js) maps only the colours of the sheet's keys, so a fixed colour must be
-    no key's colour (it may be one of TOOL_PAL's other colours, as the can's rose greys are);
+    finds them), the outline and the fixed colours their JSON lists (the haft's lit edge; the hoe's clods, furrow and pale smear;
+    the can's rose greys), which never recolour: the grade's recolour (src/sh1.js) maps only the colours of the sheet's keys, so
+    a fixed colour must be no key's colour (it may be one of TOOL_PAL's other colours, as the can's rose greys are);
   - a kind's set is whole for its body: back, front and smear, each listing the same frames;
   - the smear's z: 'top' or 'back' for each frame it draws pixels in (null for a frame with none);
   - the body's data (body_<f|m>.json "tools") has a tip [x, y] inside the frame for every frame the set lists, and the anchors;
