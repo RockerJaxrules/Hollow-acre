@@ -23,6 +23,11 @@ Writes, every view on a transparent ground (the critic's comparisons are transpa
                                        src/main.js), frame and ground graded together under the moon grade: her hair at
                                        night on the game's dark ground, not on white
   heads_4x.png / heads_8x.png          the heads alone, cropped (x4-43, y12-45)
+    python3 -I hair.py drill <folder> [d3]   the hair drill d3 (tools/art2x/judge/her_hair_d3), the same views as d2:
+  hair_d3_1x.png / hair_d3_4x.png      rows: variants G, H (hair_f.DRILL_D3), then d2's variant E as context; columns S N
+  hair_d3_grey_4x.png                  the same in grey
+  hair_d3_night_4x.png                 each frame on the game's own tilled soil under the moon grade, as d2's
+  heads_4x.png / heads_8x.png          the heads alone, cropped (x4-43, y12-45; H's taller top starts at y13)
 Nothing from any reference library is copied here; the comparisons are added by the coordinator. The brief is by hand.
 """
 import os
@@ -74,6 +79,8 @@ DRILLS = {
            lambda HF: ['variant %s' % h[-1] for h in HF.DRILL_D1] + ['round 2 (context)'], 'hair_d1'),
     'd2': (lambda HF: list(HF.DRILL_D2) + ['short_dA'],
            lambda HF: ['variant %s' % h[-1] for h in HF.DRILL_D2] + ['d1 variant A (context)'], 'hair_d2'),
+    'd3': (lambda HF: list(HF.DRILL_D3) + ['short_dE'],
+           lambda HF: ['variant %s' % h[-1] for h in HF.DRILL_D3] + ['d2 variant E (context)'], 'hair_d3'),
 }
 
 
@@ -92,9 +99,9 @@ def on_soil_night(a):
     return C.night(np.array(im))
 
 
-def drill(out, which='d2'):
+def drill(out, which='d3'):
     """the hair drill's critic folder: the drill's variants of one hair in S and N, with a context row last (d1: variants
-    A, B, C and round 2's short; d2: variants E, F and d1's variant A)"""
+    A, B, C and round 2's short; d2: variants E, F and d1's variant A; d3: variants G, H and d2's variant E)"""
     import hair_f as HF
     os.makedirs(out, exist_ok=True)
     items, labs, name = DRILLS[which]

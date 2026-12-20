@@ -6,16 +6,18 @@
                                              locked bob; columns S E N W), each item beside today's same item worn at
                                              rest, grey and night views. Write it to judge/ (gitignored) or the scratchpad
     python3 -I hair.py view <outdir> [ids]   working views (1x, 4x, grey, night) of the given items
-    python3 -I hair.py drill <folder> [d2]   the hair drill's critic folder (hair_judge.drill): d2 (the default) short_dE,
-                                             short_dF, S and N, with d1's short_dA as context, the night view on the game's
-                                             soil; d1 short_dA, short_dB, short_dC with round 2's short as context
+    python3 -I hair.py drill <folder> [d3]   the hair drill's critic folder (hair_judge.drill): d3 (the default) short_dG,
+                                             short_dH, S and N, with d2's short_dE as context; d2 short_dE, short_dF with
+                                             d1's short_dA as context (d2 and d3: the night view on the game's soil); d1
+                                             short_dA, short_dB, short_dC with round 2's short as context
 
 The checks:
   - the bald head keeps every pixel of her head part that is not her bob (the face, the eyes, the neck): 0 px changed;
   - the bald head under her bob's hair (sheet.key_drawing, as the sheet writer splits it) gives her head part again: 0 px,
     at every head key her body has (so the bald base can lie under her locked bob in every clip);
   - each hair item: only the hair letters A-F and the outline o; no soft alpha (letters only); nothing outside her head
-    part's box; no fill pixel open to the outside (the outline only on the silhouette), checked on the composed head,
+    part's box (a drill item in hair_f.RISE_OF may stand that many rows over its top: drill d3's taller short_dH); no
+    fill pixel open to the outside (the outline only on the silhouette), checked on the composed head,
     except the selective outline (round 2): the hair's deep step B may stand for the outline on a lit edge, a pixel open
     only upward or leftward (the light is top left in every facing); open downward or rightward (the shadow side, the
     base) it must be the outline o;
@@ -184,8 +186,10 @@ def check_item(hid):
             continue
         rows, x0, y0 = it
         bx, by, bw, bh = head_box(f)
-        if x0 < bx or y0 < by or x0 + len(rows[0]) > bx + bw or y0 + len(rows) > by + bh:
-            print(hid, f, 'outside her head part\'s box', (x0, y0, len(rows[0]), len(rows)), (bx, by, bw, bh))
+        rise = getattr(HF, 'RISE_OF', {}).get(hid, 0)
+        if x0 < bx or y0 < by - rise or x0 + len(rows[0]) > bx + bw or y0 + len(rows) > by + bh:
+            print(hid, f, 'outside her head part\'s box', (x0, y0, len(rows[0]), len(rows)), (bx, by, bw, bh),
+                  'rising %d' % rise if rise else '')
             bad += 1
         own = C.compose([(rows, x0, y0)])
         letters = set(np.unique(own)) - {'.'}
@@ -240,8 +244,11 @@ def check_item(hid):
             print(hid, f, 'idle frame 0: fill open to the outside', [(x, y, c) for _, x, y, c in pr][:12])
             bad += 1
     if not bad:
-        print('%s: %s in her head box, hair letters and the outline only%s, no gap, no doubled outline, clear of the '
+        rise = getattr(HF, 'RISE_OF', {}).get(hid, 0)
+        print('%s: %s in her head box%s, hair letters and the outline only%s, no gap, no doubled outline, clear of the '
               'eyes and mouth, idle frame 0 lint clean' % (hid, ' '.join(facings_of(hid)),
+                                                           ' (standing %d rows over its top, the drill\'s rise)' % rise
+                                                           if rise else '',
                                                            '' if ol == 'o' else ' (its own outline %s)' % ol))
     return bad
 
@@ -330,4 +337,4 @@ if __name__ == '__main__':
         hair_judge.main(sys.argv[2])
     elif cmd == 'drill':
         import hair_judge
-        hair_judge.drill(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else 'd2')
+        hair_judge.drill(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else 'd3')
