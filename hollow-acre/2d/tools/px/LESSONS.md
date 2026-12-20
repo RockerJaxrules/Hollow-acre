@@ -5398,6 +5398,34 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   much of the axe shows and how far the arm leaves her back, no gap or framed stump px inside her, the arc on the axe's
   full layers (hidden px too) and 4 -> 5 not straight down; `verify <judge dir>` rebuilds every round's critic folder and
   compares it byte for byte.
+- [P1 B4 axe S r1, drafting; my own notes] **A narrow-necked head turned bit down on a steep handle is a spade**: the
+  concept's raised wedge (the bit, a 3-row neck, the eye and the poll in a T) reads as a hatchet where the handle CROSSES
+  its neck; turned a quarter for the chop, with the handle coming in steeply from her fist at the hip, the neck lines up
+  with the handle and the head on the stump read as a spade or a trowel blade at 4x. Typed as a WEDGE (the cheek widening
+  from the eye, the beard longer than the horn, a 1 px poll), its quarter turn widens from the eye like a blade; keep the
+  handle meeting the eye's SIDE (its socket), never running into its top.
+- [P1 B4 axe S r1, my own notes] **What a flat concept hides inside her silhouette must be drawn in the pixel pass, at her
+  own lengths**: E2's elbow 6 px past her outline on the wind-up implied an upper arm of 11-13 px against her 7, and
+  drawn whole in cream it read as a long rod. Run the raised upper arm UNDER the bob's flick (an 'over' part, her hair over
+  it) so only its elbow end shows: the rolled cuff in the lit cream against the auburn flick keeps the elbow off her
+  hair (round 5's "bun") and the arm her length. **Raised sleeves in the cool shadow R read as grey rods**
+  **[repeated: axe r3]**: T, c and Q.
+- [P1 B4 axe S r1, my own notes] **From the front a second hand on a handle raised over the right shoulder crosses her
+  face**: the left forearm runs over her chin to reach the right ear. The S swing is her right arm alone (her left hangs
+  as in her idle, grids_f 'axsl'), as side on only the near arm ever shows (pending the critic).
+- [P1 B4 axe S r1, my own notes] **A smear faded for the dark ground needs a faint BODY, not only a faint tail**
+  **[repeated: concepts r5 critic "fade it, never a hard edge"; hoe r5 "one pale band in two flat low-saturation
+  tones"]**: a mid (m) band with a faint (q) tail still read as a blade on the soil, and a faint outer rim alone read as
+  an outline on the light ground. A faint body with a mid core, a 1 px gap of ground along the travel through the fat
+  end (a speed streak) and the lit step only beside the head reads as motion on both grounds.
+- [P1 B4 axe S r1, tooling] **A lone outline pixel beside the hair splits into the hair layer**: sheet.py gives an
+  outline pixel the layer of the nearest non-outline pixel of its own part, else of any part, so outline typed into the
+  slots beside her neck went to the hair, which her locked hair key cannot hold (frame_layer_chars: 'head table !=
+  frame'). Shut such slots in a base letter (her skin's deep step 1, the neck's shadow). A tool's own body table
+  (grids_f THRUST_AXE_S, sample.tool_table) lets a facing type its own arms without touching THRUST_S; tools_f keeps
+  the parked S as AXE_S_R4, which concepts_fb.parked now reads, so every concept round still rebuilds byte for byte.
+  judge.py's thrust_axe S views wear the stump at decision 17's spot (15 px; TODAY's at 24 px), over her but under the
+  axe's front part and smear on 5-6: the strips' stump view, the S soil view and a game-timing GIF (stump_views).
 - [P1 B5 clothes r1, measured first] Sun Haven's skin-showing light clothes at native 1x (the seasonal Swimsuit and
   Summer outfits of Lynn, Anne and Kitty; the player items Tank_Top (red), Beach_Shorts and Cabin_Boy_Shorts; STUDY AND
   MEASURE ONLY, nothing traced or kept):
