@@ -5125,3 +5125,41 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   dark pixel leaves the last v open to the background (4-neighbour lint); end the shaft with an outline over the v, then
   the tip. And a shoulder cap that sits behind her neck (the load's forward lean moves the neck off it) needs its own top
   outline.
+- [P1 B4 rod r2 critics: A E 6.0, W 5.5, B E 5.5, W 5.5 against hidden pieces at 5.0 and 6.0, both beat today's; ROD E
+  PASSES and is locked at round 2; W BLOCKING in A] **An arm over the head reads by its joints: the elbow must break the
+  head's outline** [repeated: rod r1 "give it an elbow"; rod r2 "a near arm raised inside her head's outline is read by
+  its joints"]: round 2's W arm had an elbow, but it lay inside her head's outline, 2 px ahead of the side hairline, so at
+  1x the sleeve was a straight pale strip up her hairline and the forearm a level band along her crown (A: the strap and
+  headband; B: no elbow breaks the outline). The elbow stands 2-3 px OUTSIDE the outline of the top-front of her head at
+  brow height, outlined against the background, her hair and her face; the sleeve slants forward to it; the forearm
+  leaves it up and back at about 45 degrees, never level along the crown; a 1 px outline parts the sleeve from the
+  shoulder band.
+- [P1 B4 rod r2 critics] **A rod whose lower part is lost in the hair reads as an aerial**: on W 2 the fist sat inside her
+  hair and only the rod's top stood out of her crown; let it rise from the fist against the sky, clear of the crown, so
+  the rod shows between the fist and the crown and reads drawn back.
+- [P1 B4 rod r2 critics] **A raised arm bares the bodice, and on a power loop that is a flicker**: 1-2-3-2-1 swaps the
+  torso from the near arm hanging over it (1) to a cream band over the full purple bodice (2-3) every swing. In the rod's
+  own parts the only honest cover is the raised arm's own shoulder: a rounded sleeve cap over the band's front and the top
+  of the bodice (W r3: 58 bodice pixels down to 48; frame 1 shows 20). Plan the torso of every frame in a loop together.
+- [P1 B4 rod r2 critics, the rest of the list, for a later polish of both facings] frame 4's bent tip reads as a crook,
+  a J or a cane: spread the bend as 1 px steps over the last 6 px instead of curling the end; a 3x3 reel in a square
+  outline reads as a box: clear its four corner pixels so it is round and add a 1 px handle stub; frame 6 with frame 7's
+  angle and fist reads as the same picture: drop the fist 2 px and the shoulders a px forward; the fist snapping back 4-5
+  px from the load to the whip shows in 120 ms.
+- [P1 B4 rod r3, my own notes] **On her big head an elbow out past the front at brow height puts the sleeve in front of
+  her mouth**: with the eye 4 px behind her profile, a straight sleeve from the true shoulder to that elbow crosses the
+  eye; slanted a column every 2 rows its front edge runs past her mouth and chin and its back outline keeps a pixel of
+  skin before the eye. A 3-px band of the same width from the collar to the forehead read as a beige strap down her
+  face; tapered, narrow at the cuff and widening into a rounded shoulder cap, it reads as an upper arm.
+- [P1 B4 rod r3, my own notes] **A 45 degree forearm from the fringe's front runs along the head's top-front curve**: the
+  outline from the fringe to the crown is itself a 45 degree arc, so a forearm started there hugs it (the headband again).
+  Start it from an elbow at brow height so it cuts 2-3 px into the fringe; the wedge of fringe and forehead left between
+  the forearm and the sleeve is what shows the elbow as a joint.
+- [P1 B4 rod r3, my own notes] **A 23 px rod from a fist at the top of her head can't stand upright in the 48x64 cell**:
+  its tip must stay on row 0 or below, so with the fist's centre on row 20 the rod leans back at least 120 degrees, and a
+  45 degree forearm then lies near the rod's line on the deeper frame. Part the wind-up frames by the rod's angle (about
+  120, then about 135 with the last 6 px flattening) and let the fist and the reel break the line.
+- [P1 B4 rod r3, tooling] **A reel over the fist on the wind-up needs a row of sky under it**: 2 px up from the fist its
+  bottom outline met her crown's (a hair clip); 4-5 px up on the shaft's upper side it reads as the reel. A flatter tip
+  typed as 'vv' runs needs an outline on every side of each lit pixel (one open pixel below a run was found by drawing
+  each neighbour out before the lint ran).
