@@ -32,9 +32,13 @@ The checks:
     more pairs of an item's outline beside the base body's outline, with fill behind each);
   - modesty (STANDARD §2b): in a look with a top and a bottom, no underclothes pixel shows; with a top, no camisole
     pixel shows above the waistband; with a bottom, no underwear pixel shows below it;
+  - the base never past her own pieces: in a look with her trousers, blouse or boots, no base fill (skin or underclothes,
+    her locked pixels left out) shows within 2 px of the piece in its own rows (her locked silhouette has the apron, so
+    a base inside it can still poke out of a trouser leg);
   - the keyed regions (clothes_f.REGIONS) mark skin only, and every region is present in every facing;
   - night (STANDARD §3, §9; CLOTHES2's night rule): each item's median moonlit luma is 0.08 or more from her skin's, and
-    from her hair's where they touch (or a lit edge along it);
+    from her hair's where they touch (or a lit edge along it); the bare base's underclothes, their light end (90th
+    percentile), 0.15 or more under her skin's median (two steps; base_night);
   - the item locks (ITEM_LOCKS, check_item_locks): each locked item's drawing, data and palette as locked, 0 px, and its
     composed look the same wherever the item shows (a redrawn base may change what shows around it).
 """
@@ -64,10 +68,27 @@ Z = {'base': 10, 'shoes': 20, 'bottom': 30, 'top': 40, 'outer': 50, 'hair': 65}
 WAIST = {'S': 46, 'E': 46, 'N': 46, 'W': 46}        # the underwear's waistband row: the camisole above, the underwear below
 
 
+# ---- which base round is drawn (the current one; round 1's only for the critic's context, base_round)
+CUR = {'base': CF.BASE, 'under': CF.UNDER}
+
+
+class base_round:
+    """with base_round(1): ... composes every look over round 1's base (clothes_f.BASE_R1, UNDER_R1)"""
+    def __init__(self, r):
+        self.r = r
+
+    def __enter__(self):
+        self.old = dict(CUR)
+        CUR.update({'base': CF.BASE_R1, 'under': CF.UNDER_R1} if self.r == 1 else {'base': CF.BASE, 'under': CF.UNDER})
+
+    def __exit__(self, *a):
+        CUR.update(self.old)
+
+
 # ---- palettes
 def base_pal():
     p = dict(C.PAL[B])
-    p.update(CF.UNDER)
+    p.update(CUR['under'])
     return p
 
 
@@ -84,7 +105,7 @@ def item_z(iid):
 # ---- the base
 def base_parts(f):
     """[(name, rows, x0, y0)] in her paint order: back, body, front, head"""
-    d = CF.BASE[f]
+    d = CUR['base'][f]
     out = [('back%d' % i, C.part(r), x, y) for i, (x, y, r) in enumerate(d['back'])]
     x, y, r = d['body']
     out.append(('body', C.part(r), x, y))
@@ -408,6 +429,23 @@ def check_look(f, name, look):
     if tops and bots and shows.any():
         print(f, name, 'MODESTY: underclothes show in a dressed look')
         bad += 1
+    # the base never pokes out of her own pieces: no base fill (skin or underclothes; her locked pixels and the outline
+    # left out) shows within 2 px of a whole piece in its own rows (round 2's first side-on knee lay inside her locked
+    # silhouette, which has the apron, and poked a px out past her trouser leg's front)
+    whole = None
+    for n in look:
+        if n in CF.ITEMS:
+            continue
+        whole = whole or sample_whole(f)
+        m = whole[{'trousers': 'bottom', 'blouse': 'top', 'boots': 'shoes'}[n]] != '.'
+        m = m | np.roll(m, 1, 1) | np.roll(m, -1, 1) | np.roll(m, 2, 1) | np.roll(m, -2, 1)     # its rows, 2 px each side
+        out = []
+        for y, x in zip(*np.nonzero(m)):
+            if src[y, x] == 0 and c[y, x] not in ('o', '.') and not locked_base(f)[y, x]:
+                out.append((int(x), int(y), str(c[y, x])))
+        if out:
+            print(f, name, 'the base shows inside her %s' % n, out[:10])
+            bad += 1
     return bad
 
 
@@ -489,8 +527,8 @@ def check():
                 b += check_look(f, name, look)
         b += check_regions(f)
         if not b:
-            print('%s: letters, box, depth = paint order, %d looks lint clean (no gap, no doubled outline, modest), '
-                  'regions' % (f, len(LOOKS)))
+            print('%s: letters, box, depth = paint order, %d looks lint clean (no gap, no doubled outline, modest, the '
+                  'base never past her own pieces), regions' % (f, len(LOOKS)))
         bad += b
     bad += nightcheck(quiet=True)
     bad += check_item_locks()
@@ -621,6 +659,29 @@ def nightcheck(quiet=False):
                     iid, f, gi, gs, gap, '' if hg is None else ', against the hair where they touch %.3f' % hg,
                     np.median(g[lay]), np.median(g[skin]), '' if ok else '  FAIL'))
             bad += not ok
+    return bad + base_night(quiet)
+
+
+# the bare base at night: round 1's underclothes were 0.146-0.203 under her skin by medians, yet both critics saw them
+# about a step off it, since its LIGHT step (0.315 by moonlight) sat on her skin's shade step (0.305). So the measure is
+# her skin's median against the underclothes' light end (their 90th percentile), held at two steps' worth
+BASE_NIGHT_GAP = 0.15
+
+
+def base_night(quiet=False):
+    bad = 0
+    for f in FACINGS:
+        a = look_rgba(f, [])
+        n = luma(C.night(a))
+        ch, who = paint(f, [])
+        skin = (who == 'base') & np.isin(ch, list(SKIN))
+        und = (who == 'base') & np.isin(ch, list(UNDER))
+        gs, gu, gm = np.median(n[skin]), np.percentile(n[und], 90), np.median(n[und])
+        ok = gs - gu >= BASE_NIGHT_GAP
+        if not quiet or not ok:
+            print('night base %s: skin %.3f, underclothes median %.3f and light end %.3f: gap %.3f%s' % (
+                f, gs, gm, gu, gs - gu, '' if ok else '  FAIL (under %.2f)' % BASE_NIGHT_GAP))
+        bad += not ok
     return bad
 
 
