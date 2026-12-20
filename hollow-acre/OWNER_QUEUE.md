@@ -519,4 +519,15 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
         7.0, 6.0, 6.5, 6.5 and 7.0, so a pass is 6.5.
       - Against the townsfolk the gap had been 2-3 points.
       - Hair round 3 brings the four back with the drill's clump construction.
+  16. HAIR PARKED; FRONT AND BACK SWINGS GO CONCEPT-FIRST (coordinator).
+      - Hair round 3, two blind critics against the wigs: short 5.0/5.0, crop 5.5/5.5, pixie 5.0/4.5, buzz 6.0/5.0.
+        The bar was 6.5 and 6.0. Short and pixie were blocked: a mushroom from behind, a puffball. No gain over round
+        2, after three drills. The four short hairs are PARKED at their best versions; short is round 2's at 6.0.
+      - Both critics named the same cause: short, crop and pixie share one notched crown silhouette from the side and
+        from behind, so the cuts aren't designed apart. Pixel polish can't fix a silhouette problem.
+      - When hair returns it starts concept-first, as the man's costume did: flat four-facing silhouettes per cut, the
+        critic picks the clearest, then pixels. It keeps the clump construction from the drills, with the outline in
+        the fixed reset outline (#2e1a01), as Sun Haven's wigs do. That revises decision 13 for dyeable items.
+      - The second stream moves to her front- and back-facing tool swings, parked on all five tools: the same
+        concept-first method, starting with the axe facing S.
 
