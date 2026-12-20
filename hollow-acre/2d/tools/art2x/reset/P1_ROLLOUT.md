@@ -404,6 +404,10 @@ colour slot and a step (core.body_palette), and the parts are pasted by tables. 
    - **In use for the can (B4):** head items already have `_can` sheets today, and under the flag her bob takes its
      own: its `_can` sheet carries the pour's own head (rows 13 and 15, from the can locks, split on the can's own table),
      so through the drawn can rows her hair stays on her head as locked (0 px). The can's S and N rows stay today's.
+   - **In use for the rod (B4):** her bob's `_rod` sheet carries the cast's own head (rows 13 and 15, from the rod locks,
+     split on the rod's own table): the rod moves her head on 1-6, so under the flag her bob takes it, and through the drawn
+     rod rows her hair stays on her head as locked (test_sh1's tool lock check, 0 px). The rod's S and N rows stay today's,
+     whole, and read the plain rows as today.
 3. **Anchors.**
    - The per-body WD_ANC tables are generated from the base's eye and mouth letters.
    - fear378's sprite fear face is drawn from hand-placed per-body grids, as hudface2's H2F_ART was.
@@ -413,23 +417,25 @@ colour slot and a step (core.body_palette), and the parts are pasted by tables. 
    - Today's stamps stay as the fallback. They are rotated in 3° steps, and STANDARD §7 allows no rotation but 90°.
    - **Hooked up (B4: her axe E and W, from locked/thrust_axe_E_r4 and thrust_axe_W_r4; her pick E and W, from
      thrust_pick_E_r3 and thrust_pick_W_r3; her hoe E and W, from thrust_hoe_E_r5 and thrust_hoe_W_r5; her watering can E
-     and W, from thrust_can_E_r1 and thrust_can_W_r1).**
+     and W, from thrust_can_E_r1 and thrust_can_W_r1; her fishing rod E and W, from thrust_rod_E_r2 and thrust_rod_W_r3).**
      - `sheet.py write --install` reads the lock folders only (TOOL_LOCKS): the bodies go into that tool's own sheets
-       (`_axe`, `_pick`, `_hoe`, `_can`: rows 13 and 15), the parts into `pl_tool_<kind>_back_f`, `_front_f` and `_smear_f` (the
+       (`_axe`, `_pick`, `_hoe`, `_can`, `_rod`: rows 13 and 15), the parts into `pl_tool_<kind>_back_f`, `_front_f` and `_smear_f` (the
        smear's z per frame in its JSON), the tips and the rows' anchors into body_f.json `tools._<kind>`. Keys are
        TOOL_PAL's letters. The outline and the fixed colours a tool's locks draw never recolour; each tool's JSON lists its
        own: `h` (#cc9e62) for the axe, the pick and the hoe, the hoe's clods `c` #c4a27a and `d` #866444, furrow `u`
-       #6e5034 and smear `p` #aca6a0 and `q` #7a7674, and the can's rose greys `g` #464953, `r` #868a93 and `i` #d7d8da.
+       #6e5034 and smear `p` #aca6a0 and `q` #7a7674, the can's rose greys `g` #464953, `r` #868a93 and `i` #d7d8da, and the
+       rod's grip `k` #3a363c and `a` #5c565c with the reel's `g` and `i` (the can's).
        The grade's recolour maps only the keys' colours, so a fixed colour must be no key's colour (sheet.py
        tool_keys_check and sh_index hold that); it may be one of TOOL_PAL's other colours, as the rose greys are (TOOL_PAL's
        g, h and i).
      - Each lock body is split on the table it was drawn on: the tool's own (grids_f `THRUST_<TOOL>_<F>`, head table
        entries `thrust_<tool>_<F>_<k>`) or the shared `THRUST_<F>`. The sample's write builds each swing tool's rows from
-       its own table too (sample.thrust_frame). The can is no swing tool (sheet.py SWING_TOOLS), so the sample's write keeps
-       its rows empty, but the head table places its own table too (TABLE_TOOLS), so its locks split on it.
+       its own table too (sample.thrust_frame). The can and the rod are no swing tools (sheet.py SWING_TOOLS), so the
+       sample's write keeps their rows empty, but the head table places their own tables too (TABLE_TOOLS), so their locks
+       split on them.
      - The complete-row rule covers the tools: a tool row is drawn per frame only when the body's layers and the tool's
        back, front and smear sheets all draw every frame of it. Otherwise the row is today's body and stamp, whole (the
-       axe's, the pick's, the hoe's and the can's S and N today).
+       axe's, the pick's, the hoe's, the can's and the rod's S and N today).
      - On a per-frame row: no fistOverlay (the drawn fists hold the haft), and hitFx throws its chips from the drawn tip.
        The grip table is unchanged.
      - The hoe's drawn strike and drag carry their own hit (its clods, trough and lip). HIT_FX.hoe's clods at the tip would
@@ -445,6 +451,20 @@ colour slot and a step (core.body_palette), and the parts are pasted by tables. 
        holds that (WATER_TOOLS).
        The stream still lands on the square in front, aimed as before, and the game waters it (doWater). The can's back
        and smear sheets list its frames and draw nothing, as the hoe's smear sheet does where a frame has no smear.
+     - The rod has no metal grade (TOOL_TIER has none, so toolGrade gives iron and no key changes). Its shaft goes by the
+       rod's own level, as today's drawRod: the shaft is drawn in toolfx.js ROD_COL's first rod (bamboo: the lit edge `v`
+       #e8c470, the dark side `w` #a67c34), and the rod's three sheets list the pair as `"shaft"`, neither keys nor fixed.
+       src/sh1.js shToolCv takes the lit edge to ROD_COL's light and the dark side to its dark for the rod in hand (S.rod:
+       bamboo, ash, greenheart, Hollow-glass), so every rod shows; the grip, the reel and the outline never change.
+       sheet.py tool_keys_check holds the pair to ROD_COL's first and clear of every key, fixed colour and the outline,
+       and sh_index holds each sheet's listing the same way (every rod sheet lists it, no other tool's may). At
+       Hollow-glass the pair is a dark teal `#285856` edge on a near-black `#081216` side: the shaft reads as a near-black
+       rod with a faint teal edge and no glint (today's drawRod adds three mint glints the drawn rod does not have).
+     - The rod's line and float are the engine's (fishDraw, toolfx.js fishLine), drawn once a frame after both layers
+       from the tip they return: the rod's last pixel. Every rod frame is a front part with no back part and no smear, so
+       both layers return the same drawn tip. The fishing drives the rows (toolfx.js rodFrame): 1-3 by the power meter,
+       4-6 for 120 ms each from the release, then 7; a bite flicks 6/7, the fight 5/6; 0 is never shown. The rod's back
+       and smear sheets list its frames and draw nothing.
 5. **The HUD face.**
    - A 28x24 cut of idle S frame 0, shown at 2 css px per art px: 56x48 in today's 57x48 box.
    - It is composed in two passes, as hudface2.js does, with the fear tiers placed by hand.

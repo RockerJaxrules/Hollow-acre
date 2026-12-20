@@ -20,7 +20,9 @@
      outline and the haft's lit edge never), no fists over it (the drawn fists hold the drawn haft) and its tip (body_<f|m>.json) where
      hitFx throws the chips; a tool whose drawn frames carry their own hit (the hoe: its clods, trough and lip) gets none of hitFx's over
      them; the can's tip, the rose's mouth, is where the engine's water starts, returned by the front part alone so the stream is drawn
-     once, over the drawn can. Any other tool row is today's, body and stamp, whole;
+     once, over the drawn can; the rod has no metal grade: its shaft is recoloured by the rod's own level (S.rod) through ROD_COL, as
+     today's drawRod is, its grip and reel never, and its tip, the rod's last pixel, is where the engine's line and float start (the
+     fishing drives its frames, toolfx.js rodFrame). Any other tool row is today's, body and stamp, whole;
    - the sprite's fear face is not painted on a reset frame yet (its painters read today's face; the per-body grids come with the
      faces, P1 B9); the HUD face is cut from the reset frame at the body's own anchor;
    - with ?hd=1 as well, ?sh=1 wins for the player: no v2 sheets and no 2x player rows (the world stays 2x);
@@ -37,7 +39,7 @@ function shLoad(){if(!SH.on)return Promise.resolve();
   return fetch('spr/sh/index.json?b='+BUILD_ID,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(L=>{if(!L||L.v!==1||!L.pl)return;
     for(const [n,e] of Object.entries(L.pl)){if(!e||typeof e.src!=='string'||!/^spr\/sh\/pl\/pl_[a-z0-9_]+\.png$/.test(e.src))continue;
       const fr={};for(const r in e.frames||{})fr[+r]=e.frames[r]|0;SH.spr[n]={src:e.src,fw:48,fh:64,ax:24,ay:60,rows:e.rows||[0,29],frames:fr,keys:e.keys||{},derive:e.derive||[]};
-      if(typeof e.tool==='string')Object.assign(SH.spr[n],{kind:e.tool,part:e.part,z:e.z||null});}   // (a per-frame tool sheet: its kind, its part, the smear's z)
+      if(typeof e.tool==='string')Object.assign(SH.spr[n],{kind:e.tool,part:e.part,z:e.z||null,shaft:Array.isArray(e.shaft)&&e.shaft.length===2?e.shaft:null});}   // (a per-frame tool sheet: its kind, its part, the smear's z, the rod's shaft)
     return Promise.all(Object.entries(L.body||{}).map(([b,src])=>typeof src!=='string'?null:fetch(src+'?b='+BUILD_ID).then(r=>r.ok?r.json():null).catch(()=>null)
       .then(d=>{if(d&&d.body===b&&d.v===1)SH.body[b]=d;})));}).then(()=>{SH.idx=true;SH.ver++;SH.plans.clear();SH.maps.clear();if(typeof WD!=='undefined')WD.sheets.clear();
       if(typeof WDU!=='undefined')WDU.pvKey='';try{shDefLook();}catch(e){}});}
@@ -106,10 +108,17 @@ if(SH.on)setInterval(shSweep,1000);
 // and tool part, kept. Drawn recoloured by the metal grade through TOOL_PAL's keys: each key's colour as drawn goes to the grade's colour of
 // that key (METAL[grade] over TOOL_PAL, as the stamps' palette); the outline and the fixed colours (the haft's lit edge) are no key and never
 // change. At a grade that changes no key (the first: iron) the copy is drawn as drawn; one recolour is kept a sheet, the grade in hand
+// (P1 B4 rod) the rod has no metal grade (TOOL_TIER has none: toolGrade gives iron, which changes no key): its shaft goes by the rod's own
+// level (S.rod), as today's drawRod takes it. Its per-frame sheets list the shaft's two colours as drawn ("shaft": [lit edge, dark side],
+// ROD_COL's first rod, bamboo), never a key and never fixed, and each goes to ROD_COL's pair for the rod in hand: bamboo, ash, greenheart,
+// Hollow-glass. The grip's charcoal, the reel's greys and the outline are fixed and never change. The recolour kept is the grade and level
+const shRodLv=()=>typeof S!=='undefined'&&S&&S.rod||1;
 function shToolCopy(s){let E=SH.tc.get(s.src);if(E)return E;const im=IMG[s.src];if(!im||!im.width)return null;
   const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);E={c,gr:null,gc:null};SH.tc.set(s.src,E);return E;}
-function shToolCv(s,grade){const E=shToolCopy(s);if(!E)return null;const pal=Object.assign({},TOOL_PAL,METAL[grade]||{}),M=new Map();
+function shToolCv(s,grade,lvl){const E=shToolCopy(s);if(!E)return null;const pal=Object.assign({},TOOL_PAL,METAL[grade]||{}),M=new Map();
   for(const [k,hex] of Object.entries(s.keys||{})){const to=pal[k];if(!Array.isArray(to))continue;const fr=hexRGB(hex);if(fr[0]!==to[0]||fr[1]!==to[1]||fr[2]!==to[2])M.set(wdKey(fr),to);}
+  if(s.shaft&&typeof ROD_COL!=='undefined'){const pr=ROD_COL[Math.max(0,Math.min(3,(lvl||1)-1))];s.shaft.forEach((hex,i)=>{const fr=hexRGB(hex),to=pr[i];if(to&&(fr[0]!==to[0]||fr[1]!==to[1]||fr[2]!==to[2]))M.set(wdKey(fr),to);});
+    grade=grade+'|'+Math.max(1,Math.min(4,lvl||1));}
   if(!M.size)return E.c;if(E.gr===grade&&E.gc)return E.gc;
   const d=E.c.getContext('2d').getImageData(0,0,E.c.width,E.c.height),D=d.data;for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const to=M.get(wdKey([D[i],D[i+1],D[i+2]]));if(to){D[i]=to[0];D[i+1]=to[1];D[i+2]=to[2];}}
   const c=document.createElement('canvas');c.width=E.c.width;c.height=E.c.height;c.getContext('2d').putImageData(d,0,0);E.gr=grade;E.gc=c;return c;}
@@ -134,8 +143,11 @@ const SH_OWNHIT={hoe:1};
 // part, with no back part and no smear: sheet.py holds it). It still lands where the game aims it, the square in front (main.js wto), and
 // the watering is the game's own (doWater). Every other tool's tip comes from both layers, as before (hitFx reads the last)
 const SH_TIPAT={can:'front'};
-function shToolDraw(g,R,ox,oy,layer,o){const S=R.S,gr=o&&o.grade||toolGrade(S.kind),zr=S.smear.z&&S.smear.z[R.row],z=zr&&zr[R.f];
-  const put=s=>{const c=shToolCv(s,gr);if(c)g.drawImage(c,R.f*WD_FW,(R.row-12)*WD_FH,WD_FW,WD_FH,ox,oy,WD_FW,WD_FH);else if(!SH.pend)shFetch([s.src]);};   // (no copy yet: decoded again)
+// (P1 B4 rod) the rod's tip, the rod's last pixel, is where the engine's line starts: the caller draws the line and the float once a frame
+// (fishDraw, src/main.js d.player, after both layers) from the tip the layers returned; every rod frame is a front part (no back part, no
+// smear: sheet.py's locks), so both layers return the same drawn tip. The rod's frames are the fishing's (toolfx.js rodFrame), never a timer
+function shToolDraw(g,R,ox,oy,layer,o){const S=R.S,gr=o&&o.grade||toolGrade(S.kind),lv=shRodLv(),zr=S.smear.z&&S.smear.z[R.row],z=zr&&zr[R.f];
+  const put=s=>{const c=shToolCv(s,gr,lv);if(c)g.drawImage(c,R.f*WD_FW,(R.row-12)*WD_FH,WD_FW,WD_FH,ox,oy,WD_FW,WD_FH);else if(!SH.pend)shFetch([s.src]);};   // (no copy yet: decoded again)
   if(layer==='back'){if(z==='back')put(S.smear);put(S.back);}else{put(S.front);if(z==='top')put(S.smear);}
   if(!R.tip||(SH_TIPAT[S.kind]&&SH_TIPAT[S.kind]!==layer))return null;const tip=[ox+R.tip[0],oy+R.tip[1]];if(SH_OWNHIT[S.kind])SH.own.add(tip);return tip;}
 // ---- a reset layer's colour map: each slot's keys go to the look's colour of that slot through v2's ramp (the hair through hairV2);

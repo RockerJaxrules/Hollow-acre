@@ -351,7 +351,7 @@ def check_tool_locks(b):
 
 # ---- P1 B4: the tools installed per frame (P1_ROLLOUT §4.4 item 4), FROM THE LOCKS ONLY (no working tools module is read: tools_f.py
 # may be mid-edit). For each tool lock (TOOL_LOCKS: the axe E and W at round 4, the pick's at round 3, the hoe's at round 5, the
-# can's at round 1):
+# can's at round 1, the rod's E at round 2 and W at round 3):
 #   - its body frames, split into the layers by their letters (the parts say only which layer a pixel goes to, as for every lock), at
 #     that facing's thrust row (rows 12-15: N W S E) of that tool's OWN layer sheets (pl_<part>_<id>_<tool>_<b>), never the other
 #     tools' or the walking sheet's. The facings with no lock (the axe's S and N) stay empty there, so their rows are today's, whole;
@@ -362,11 +362,12 @@ def check_tool_locks(b):
 #                                    crown as Sun Haven's smear lies; 'back' before the back part; null where the frame has none)
 #     each listing the frames it draws (a whole row: a frame with no such part is drawn, and empty), its keys (TOOL_PAL's letters at
 #     the colours the art is drawn in: the game recolours them by the metal grade), the outline and the fixed colours its tool's locks
-#     draw (tool_fixed(): the haft's lit edge h; the hoe's clods, furrow and smear too; the can's rose greys), which never recolour.
-#     The can's back and smear sheets list its frames and draw nothing (every can frame is its front part), as the hoe's smear
-#     sheet does on the frames with no smear;
-#   - each frame's tip (where hitFx throws its chips; the can's, the rose's mouth, where the engine's water starts), with the
-#     frames' face anchors and head tops, in body_<b>.json "tools".
+#     draw (tool_fixed(): the haft's lit edge h; the hoe's clods, furrow and smear too; the can's rose greys; the rod's grip and
+#     reel greys), which never recolour, and the rod's its shaft ("shaft": its lit edge and dark side as drawn, recoloured by the
+#     rod's own level through toolfx.js ROD_COL, SHAFT_TOOLS). The can's and the rod's back and smear sheets list their frames and
+#     draw nothing (every can and rod frame is its front part), as the hoe's smear sheet does on the frames with no smear;
+#   - each frame's tip (where hitFx throws its chips; the can's, the rose's mouth, where the engine's water starts; the rod's, its
+#     last pixel, where the engine's line and float start), with the frames' face anchors and head tops, in body_<b>.json "tools".
 # The game draws a tool row per frame only when the body's row and the tool's are both whole (src/sh1.js, the complete-row rule).
 # The colours as the locks were drawn (tools_f.py at the axe's round 4 lock, git 2078fee3): TOOL_PAL's keys at TOOL_PAL's colours
 # (src/toolfx.js; tool_keys_check() holds them to it), the reset's outline o and the haft's lit edge h. Pinned here, and each lock's
@@ -396,10 +397,17 @@ TOOL_FIXED.update({'g': '#464953', 'r': '#868a93', 'i': '#d7d8da'})
 TOOL_FIXED.update({'k': '#3a363c', 'a': '#5c565c'})
 # The rod's shaft, v #e8c470 (its lit edge) and w #a67c34 (its dark side), is drawn and judged in toolfx.js ROD_COL's first rod
 # (bamboo). Today's drawRod colours the shaft by the rod's own level (S.rod, through ROD_COL), not by TOOL_TIER's metal grade,
-# so the shaft is neither a recoloured key nor yet a fixed colour: whether and how the install recolours it (ROD_COL by the
-# rod's level, or fixed) is the INSTALL ENGINEER's question, left open here. TOOL_SHAFT gives the two letters their judged
-# colours only so the lock check can compose the rod lock (TOOL_HEX); tool_fixed() does not list them, so no sheet lists them
+# so the shaft is neither a recoloured key nor a fixed colour. TOOL_SHAFT gives the two letters their judged colours (TOOL_HEX,
+# so the lock check composes the rod lock); tool_fixed() does not list them
 TOOL_SHAFT = {'v': '#e8c470', 'w': '#a67c34'}
+# P1 B4 rod (the install): the shaft RECOLOURS BY THE ROD'S LEVEL, never pinned (pinned, every rod would be bamboo). The rod's
+# per-frame sheets list the shaft's two colours as drawn, "shaft": [lit edge v, dark side w] (SHAFT_TOOLS), and src/sh1.js
+# shToolCv takes each to toolfx.js ROD_COL's pair for the rod in hand (S.rod: bamboo, ash, greenheart, Hollow-glass), the lit edge
+# to the pair's light, the dark side to its dark, as today's drawRod takes them; the grip's k and a, the reel's g and i and the
+# outline stay fixed. tool_keys_check() holds TOOL_SHAFT to ROD_COL's first pair and clear of every key, fixed colour and the
+# outline (sh_index.py holds each sheet's listing the same way)
+SHAFT_TOOLS = ('rod',)
+SHAFT_ORDER = ('v', 'w')
 TOOL_HEX = dict(TOOL_KEYS, o=C.OUTLINE, **TOOL_FIXED, **TOOL_SHAFT)
 TOOL_PARTS = ('back', 'front', 'smear')
 TOOL_ROW = B3A_ROW['thrust']
@@ -428,6 +436,19 @@ def tool_keys_check():
         hit = ['key ' + k for k, v in TOOL_RGB.items() if v == rgb(hx)] + (['the outline'] if hx.lower() == C.OUTLINE.lower() else [])
         if hit:
             out.append('fixed %s %s is the colour of %s (the grade would recolour it)' % (ch, hx, ', '.join(hit)))
+    # (P1 B4 rod) the shaft: drawn in ROD_COL's first pair (light, dark), so the level's recolour finds it; its letters and colours
+    # no key's, no fixed colour's and not the outline's (a shaft colour that were one would be recoloured twice, or not at all)
+    m = re.search(r'const ROD_COL=(\[.*?\]);', js)
+    rc = json.loads(m.group(1)) if m else None
+    first = [tuple(rc[0][i]) for i in range(2)] if rc else None
+    if [rgb(TOOL_SHAFT[ch]) for ch in SHAFT_ORDER] != first:
+        out.append('shaft %s: %s here, ROD_COL\'s first pair %s in toolfx.js' % (
+            '/'.join(SHAFT_ORDER), [TOOL_SHAFT[ch] for ch in SHAFT_ORDER], first))
+    for ch, hx in sorted(TOOL_SHAFT.items()):
+        if ch in TOOL_KEYS or ch in TOOL_FIXED or ch == 'o':
+            out.append('shaft %s is a key\'s or a fixed letter' % ch)
+        if rgb(hx) in set(TOOL_RGB.values()) | {rgb(h) for h in TOOL_FIXED.values()} | {rgb(C.OUTLINE)}:
+            out.append('shaft %s %s is a key\'s, a fixed or the outline\'s colour' % (ch, hx))
     return out
 
 
@@ -1063,6 +1084,8 @@ def write(outdir, b, install=False):
         Image.fromarray(a, 'RGBA').save(os.path.join(outdir, n + '.png'), optimize=True)
         js = {'rows': [12, 16], 'frames': {str(r): m for r, m in sorted(fr.items())}, 'tool': tool, 'part': part,
               'keys': TOOL_KEYS, 'outline': C.OUTLINE, 'fixed': tool_fixed(T, tool)}
+        if tool in SHAFT_TOOLS:
+            js['shaft'] = [TOOL_SHAFT[ch] for ch in SHAFT_ORDER]     # (the rod: recoloured by its level, src/sh1.js shToolCv)
         if z is not None:
             js['z'] = {str(r): v for r, v in sorted(z.items())}
         json.dump(js, open(os.path.join(outdir, n + '.json'), 'w'), separators=(',', ':'), sort_keys=True)

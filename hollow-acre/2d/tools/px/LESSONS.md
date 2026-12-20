@@ -5163,6 +5163,43 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   bottom outline met her crown's (a hair clip); 4-5 px up on the shaft's upper side it reads as the reel. A flatter tip
   typed as 'vv' runs needs an outline on every side of each lit pixel (one open pixel below a run was found by drawing
   each neighbour out before the lint ran).
+- [P1 B4 rod r3 critics: A W 6.0 against a hidden best of 5.0; the confirmation B W 5.5 against a hidden best of 6.0; both
+  beat today's, nothing BLOCKING: ROD W PASSES, locked at round 3; E was locked at round 2] **An arm raised over her big
+  head passes when it is drawn for that facing's own head and read by its joints** [repeated: rod r2 "the elbow must break
+  the head's outline"; rod r2 "her W head is not E's head mirrored"]: W passed only once its wind-up arm was its own
+  ('rodwind', measured on W's head, not E's mirrored): the elbow 2-3 px outside the top-front of her head at brow height,
+  the sleeve slanting forward to it from a rounded shoulder cap, the forearm up and back at 45 degrees, and the rod rising
+  from the fist against the sky. The joints carried it; the critics' polish is all about what the joints now cover (her
+  mouth and chin) and what the reel and the tip still say.
+- [P1 B4 rod r3 critics, the polish list for a later round on BOTH facings (nothing BLOCKING, so not fixed before the lock)]:
+  - the reel, a square box, reads as a bead: clear its 4 corner pixels, add a 1 px charcoal handle stub on its far side
+    and seat it against the shaft's underside 2 px above her fist [repeated: rod r1 "a 2x2 reel is a bead"; rod r2 "the
+    reel a box"];
+  - frame 4: the back-bent tip with the line kinking forward from it reads as a crook or a "?" [repeated: rod r2 "frame
+    4's bent tip reads as a crook"];
+  - frames 4-5: the fist drops back while the rod whips forward, a hitch [repeated: rod r2 "the fist snapping back"];
+  - W 2-3: the sleeve covers her mouth and chin, and at 1x the elbow reads as a hand at her brow: end the cream sleeve at
+    the elbow corner with a lit cuff, the forearm a skin step LIGHTER with a 1 px skin-dark underside line;
+  - frame 6: the line leaving in line with the rod reads as one long pole;
+  - frame 0 (never shown in play, still judged) reads as a staff [repeated: rod r1 "a bare rod reads as a cane"].
+- [P1 B4 rod, the install, found] **A part that goes by the tool's own level is neither a key nor a fixed colour**: the
+  rod has no metal grade (TOOL_TIER has none, so toolGrade gives iron and the metal recolour never touches it), and its
+  shaft (v, w, drawn in toolfx.js ROD_COL's bamboo pair) pinned as fixed would make every rod bamboo. Its per-frame sheets
+  list the pair as its own "shaft", and src/sh1.js takes the lit edge to ROD_COL's light and the dark side to its dark
+  for the rod in hand (S.rod), as today's drawRod does; the grip, the reel and the outline stay fixed. sheet.py and
+  sh_index hold the pair to ROD_COL's first and clear of every key, fixed colour and the outline. Before installing a
+  tool, ask what changes its colours in today's game, not only which letters it draws.
+- [P1 B4 rod, the install, found] **At Hollow-glass the drawn shaft has no light**: ROD_COL's glass pair is a dark teal
+  #285856 lit edge on a near-black #081216 side, so in the game on the sandy bank the shaft reads as a near-black rod with
+  a faint teal edge and no glint; today's drawRod adds three hard mint glints on the glass rod that the drawn rod doesn't
+  have. Ash, pale grey-brown, sits low against the sand; greenheart and bamboo read. The rod's next round should judge
+  the four rods in the world (the glass rod with a glint of its own).
+- [P1 B4 rod, the install, found] **A tool the fishing drives is tested by driving the fishing**: the rod's frames are no
+  timer (toolfx.js rodFrame: the power meter, 120 ms a frame from the release, the bite's and the fight's flicks), so
+  test_sh1 runs the game's own fishAct at the pond's edge facing E and W and logs each frame the world draws: every one a
+  drawn row, never frame 0, and fishDraw given her cell plus the lock's tip each time. The line is drawn once a frame
+  after both layers (unlike the can's stream, drawn per layer), so both layers may return the tip [repeated: can r1
+  "before hooking a value up, read what every caller does with it on each call"].
 - [P1 B4 front/back swing concepts r1, measured first] Sun Haven's front- and back-facing actions with raised arms (the
   library has no front- or back-facing tool swing; npc_animations at native 1x; STUDY AND MEASURE ONLY, nothing traced,
   copied or kept), for how arms over or in front of the head read at this size:

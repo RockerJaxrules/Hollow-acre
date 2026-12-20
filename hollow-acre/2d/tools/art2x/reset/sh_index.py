@@ -24,14 +24,16 @@ P1 B4: the per-frame tool sheets, pl_tool_<kind>_<back|front|smear>_<f|m> (sheet
   - their size and rows (432x256, rows 12-15), their frames only the clip table's thrust frames, no soft alpha, no #ff00ff;
   - their colours: only their keys (TOOL_PAL's letters, each at TOOL_PAL's own colour in src/toolfx.js, so the grade's recolour
     finds them), the outline and the fixed colours their JSON lists (the haft's lit edge; the hoe's clods, furrow and pale smear;
-    the can's rose greys), which never recolour: the grade's recolour (src/sh1.js) maps only the colours of the sheet's keys, so
-    a fixed colour must be no key's colour (it may be one of TOOL_PAL's other colours, as the can's rose greys are);
+    the can's rose greys; the rod's grip and reel greys), which never recolour: the grade's recolour (src/sh1.js) maps only the
+    colours of the sheet's keys, so a fixed colour must be no key's colour (it may be one of TOOL_PAL's other colours, as the
+    can's rose greys are); and the rod's shaft, its lit edge and dark side ("shaft", exactly toolfx.js ROD_COL's first pair,
+    recoloured by the rod's level, no key's, fixed or outline colour; every rod sheet lists it, no other tool's may);
   - a kind's set is whole for its body: back, front and smear, each listing the same frames;
   - the smear's z: 'top' or 'back' for each frame it draws pixels in (null for a frame with none);
   - the body's data (body_<f|m>.json "tools") has a tip [x, y] inside the frame for every frame the set lists, and the anchors;
   - each row the set lists is listed by every one of that body's layer sheets of that tool that lists any frame there
     (a noted mismatch only: the loader's complete-row rule then keeps the row today's, whole).
-Their index entries add the tool's kind, the part and (the smear) z.
+Their index entries add the tool's kind, the part, (the smear) z and (the rod) its shaft.
 """
 import glob, json, os, re, sys
 import numpy as np
@@ -53,6 +55,17 @@ def toolfx_pal():
     js = open(os.path.join(G2D, 'src', 'toolfx.js')).read()
     m = re.search(r'const TOOL_PAL=\{(.*?)\};', js)
     return {k: tuple(int(v) for v in re.findall(r'\d+', c)) for k, c in re.findall(r'(\w):\[([^\]]*)\]', m.group(1))}
+
+
+def toolfx_rodcol():
+    """src/toolfx.js's ROD_COL: per rod level [(light r, g, b), (dark r, g, b)]"""
+    js = open(os.path.join(G2D, 'src', 'toolfx.js')).read()
+    m = re.search(r'const ROD_COL=(\[.*?\]);', js)
+    return [[tuple(c) for c in pr] for pr in json.loads(m.group(1))]
+
+
+# the tools whose shaft recolours by the tool's own level (the rod: toolfx.js ROD_COL by S.rod), listed on its sheets as "shaft"
+SHAFT_KINDS = ('rod',)
 
 
 def hexrgb(h):
@@ -223,7 +236,22 @@ def check_tool_sheet(n):
     fixed = {hexrgb(c) for c in js.get('fixed', [])}
     if len({hexrgb(h) for h in keys.values()}) != len(keys) or fixed & {hexrgb(h) for h in keys.values()} or hexrgb(js.get('outline', '#2e1a01')) in fixed | {hexrgb(h) for h in keys.values()}:
         errs.append('%s: a colour is both a key and fixed, or two keys share one' % n)
-    ok = {hexrgb(js.get('outline', '#2e1a01'))} | {hexrgb(h) for h in keys.values()} | fixed
+    # (the rod) its shaft: [lit edge, dark side] as drawn, ROD_COL's first pair, recoloured by the rod's level; none of the other colours
+    shaft = js.get('shaft')
+    sh = set()
+    if shaft is not None:
+        rc = toolfx_rodcol()
+        if kind not in SHAFT_KINDS:
+            errs.append('%s: a shaft on the %s (only the %s recolours a shaft by its level)' % (n, kind, '/'.join(SHAFT_KINDS)))
+        elif not (isinstance(shaft, list) and len(shaft) == 2 and [hexrgb(h) for h in shaft] == rc[0]):
+            errs.append('%s: shaft %r, not toolfx.js ROD_COL\'s first pair %s (the level\'s recolour would miss it)' % (n, shaft, rc[0]))
+        else:
+            sh = {hexrgb(h) for h in shaft}
+            if len(sh) != 2 or sh & (fixed | {hexrgb(h) for h in keys.values()} | {hexrgb(js.get('outline', '#2e1a01'))}):
+                errs.append('%s: a shaft colour is a key\'s, a fixed colour or the outline' % n)
+    elif kind in SHAFT_KINDS:
+        errs.append('%s: no shaft listed (the %s\'s shaft recolours by its level)' % (n, kind))
+    ok = {hexrgb(js.get('outline', '#2e1a01'))} | {hexrgb(h) for h in keys.values()} | fixed | sh
     cols = {tuple(int(v) for v in p) for p in a[al > 0][:, :3]}
     if (255, 0, 255) in cols:
         errs.append('%s: #ff00ff (the hat cut mark) in a tool sheet' % n)
@@ -248,6 +276,8 @@ def check_tool_sheet(n):
         errs.append('%s: z on a %s part (only the smear has a z)' % (n, part))
     entry = {'src': 'spr/sh/pl/%s.png' % n, 'rows': [12, 16], 'frames': {str(r): v for r, v in sorted(fr.items())},
              'keys': keys, 'outline': js.get('outline', '#2e1a01'), 'fixed': js.get('fixed', []), 'tool': kind, 'part': part}
+    if shaft is not None:
+        entry['shaft'] = shaft
     if part == 'smear':
         entry['z'] = z
     return entry, errs, notes
