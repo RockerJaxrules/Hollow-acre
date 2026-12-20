@@ -16,9 +16,22 @@
                                                     every frame now the SHOT, her frame and 32 rows of ground under it with
                                                     the TARGET (the stump) where the game puts it; check also prints where
                                                     the target lies and how each hit meets it
+    python3 -I concepts_fb.py review5 <folder>      round 5's critic folder (E1, E2: all 8 frames, S and N): as round 4's,
+                                                    the stump now in its OWN colours (today's PNG, pasted where the game
+                                                    puts it under decision 17), her body, the axe and the smear still flat
+    python3 -I concepts_fb.py verify <judge dir>    rebuild every round's critic folder (r1-r5) and compare it byte for byte
+                                                    with <judge dir>/her_fb_concepts_r<n> (the hand-written brief left out)
     python3 -I concepts_fb.py show <id> <S|N> <k>   one frame printed as text with a ruler (for typing the layers)
 
-Round 4 (after the round 3 critic: C2 S 5.5 / N 4.0, C1 S 4.0 / N 3.0; C2's S0-S4 and N0-N3 kept): the hit from behind
+Round 5 (after the round 4 critic: D2 S 4.5 / N 2.5, D1 S 4.0 / N 3.0; the axe never reached the stump): decision 17
+walks her 8-10 px closer facing S (the stump's base 15 px under her feet) and draws her axe over it on the hit; facing N
+the hit is restaged behind her hair onto the stump's cut top, with chips thrown up. E1 takes the coordinator's rulings
+literally, E2 is my own answer (ROUND5 below). The stump is drawn in its own colours (flat, its flanks read as a skirt);
+two flat marks join the three values: the slit where the blade goes into the wood (K) and the chips (C, D). From behind
+the 1 px gaps between her bob's tips and her neck are closed (close_gaps): the stump's lit cut top showed through them
+as two eyes.
+
+Round 4(after the round 3 critic: C2 S 5.5 / N 4.0, C1 S 4.0 / N 3.0; C2's S0-S4 and N0-N3 kept): the hit from behind
 (N4-N6) and the landing from the front (S5-S6) redrawn two ways, D1 the coordinator's rulings literally, D2 my own, with
 the stump she chops in every frame at the game's own spot (ROUND4 below says how it was found). The head keeps its side
 lie from 4 into the hit (S4, kept, shows its side). Facing S the stump's top lies 4 rows past her frame, out of the
@@ -189,11 +202,65 @@ def is_smear(rows):
     return set(''.join(C.part(rows))) <= set('M.')
 
 
+def body_holes(chars):
+    """the empty pixels of a composed frame that the frame's border cannot reach (4-connected) and whose every
+    neighbour outside the hole is her body (B): gaps inside her figure, never a loop closed by the axe"""
+    h, w = chars.shape
+    seen = np.zeros((h, w), bool)
+    todo = [(y, x) for y in range(h) for x in range(w) if (y in (0, h - 1) or x in (0, w - 1)) and chars[y, x] == '.']
+    for y, x in todo:
+        seen[y, x] = True
+    while todo:
+        y, x = todo.pop()
+        for yy, xx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+            if 0 <= yy < h and 0 <= xx < w and not seen[yy, xx] and chars[yy, xx] == '.':
+                seen[yy, xx] = True
+                todo.append((yy, xx))
+    holes = []
+    left = (chars == '.') & ~seen
+    while left.any():
+        ys, xs = np.nonzero(left)
+        comp, todo = [], [(ys[0], xs[0])]
+        left[ys[0], xs[0]] = False
+        rim = set()
+        while todo:
+            y, x = todo.pop()
+            comp.append((y, x))
+            for yy, xx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                if left[yy, xx]:
+                    left[yy, xx] = False
+                    todo.append((yy, xx))
+                elif chars[yy, xx] != '.':
+                    rim.add(chars[yy, xx])
+        if rim == {'B'}:
+            holes.append(comp)
+    return holes
+
+
+NECK = range(17, 32)     # the columns of her neck and the tips of her bob beside it, from behind
+
+
+def close_gaps(chars):
+    """fill body_holes with her body, and the 1 px slots beside her neck (body left, right and above, in NECK) that
+    open into the notch at her shoulder; in place, returns how many px"""
+    n = 0
+    for comp in body_holes(chars):
+        for y, x in comp:
+            chars[y, x] = 'B'
+            n += 1
+    for y in range(1, C.FH):
+        for x in NECK:
+            if chars[y, x] == '.' and chars[y, x - 1] == chars[y, x + 1] == chars[y - 1, x] == 'B':
+                chars[y, x] = 'B'
+                n += 1
+    return n
+
+
 def frame(sid, f, k, smear=True):
     """a staging's frame k facing f: (chars) composed as back layers, her body, then top layers; smear=False leaves the
     smear out (the GIFs' stand-in for the follow-through, 6)"""
     spec = (STAGINGS[sid] if sid in STAGINGS else ROUND2[sid] if sid in ROUND2 else ROUND3[sid] if sid in ROUND3
-            else ROUND4[sid])[f][k]
+            else ROUND4[sid] if sid in ROUND4 else ROUND5[sid])[f][k]
     base = spec['base']()
     out = np.full((C.FH, C.FW), '.', dtype='<U1')
     layers = [L for L in spec.get('layers', []) if smear or not is_smear(L[3])]
@@ -204,6 +271,8 @@ def frame(sid, f, k, smear=True):
     for z, x0, y0, rows in layers:
         if z == 'top':
             C.paste(out, C.part(rows), x0, y0)
+    if sid in ROUND5 and f == 'N':
+        close_gaps(out)             # round 5: the gaps her back view leaves at her neck showed the stump as two eyes
     return out
 
 
@@ -1724,6 +1793,238 @@ _D2['N'][6] = {'base': lambda: body('N', 6),
                           lay('top', 28, 40, _ARM_DOWN_N)]}
 
 
+# ==================================================================================================================
+# ROUND 5: neither round 4 version hit the stump (D2 S 4.5 / N 2.5, D1 S 4.0 / N 3.0). The coordinator's decision 17:
+# facing S the game walks her 0.25-0.3 m (8-10 px) closer to what she chops, and her drawn tool is drawn over the target
+# on the hit frames; facing N she stays where she is and the hit is restaged behind her hair onto the stump's cut top,
+# with chips thrown up from behind her head (a game effect). Two versions, E1 (the coordinator's round 5 rulings,
+# literally) and E2 (my own answer), all 8 frames facing S and N, on the light and the dark ground.
+#
+# THE TARGET in its own colours: today's stump_of_maple_orange PNG (our own art) pasted at its anchor (18, 18), never
+# flattened (flat, its flanks read as a skirt or a cape); her body, the axe and the smear stay flat values over and
+# behind it. Facing S its base is STUMP5_DS px under her feet (decision 17: 14-16; anchor (24, 75)), drawn over her, but
+# her axe, the smear and the effects on S5-S6 are drawn over it. Its cut top is the PNG's rows 1-10 (the lit ring and the
+# lip), rows 58-67 of the shot, columns 14-33, the middle row 62.5. Facing N as the game places it, base 17 px above her
+# feet (anchor (24, 43)), drawn behind her: its cut top rows 26-35, behind her hair.
+# Two more flat marks: K, the slit where the blade goes into the wood (the axe's own dark outline: the 2-3 rows of the
+# blade past the top's middle are left out and the stump shows there, LESSONS r4e 'a blade that sinks'), and C, the
+# chips (the game's effect, drawn here as one flat mark in the cut top's light wood).
+# ==================================================================================================================
+ROUND5 = {}
+STUMP5_DS = 15
+STUMP5_ANCHOR = {'S': (24, 60 + STUMP5_DS), 'N': STUMP_ANCHOR['N']}       # (24, 75) and (24, 43)
+TONE5 = dict(TONE, K=TONE['B'], C='#c4a066', D='#6e4e3c')   # K the slit (the axe's own outline dark); C and D the
+                                                            # chips, the cut top's light wood and the bark's mid brown
+OVER_S = (5, 6)                                 # facing S the axe, the smear and the effects go over the stump on these
+_STUMP_PX = {}
+
+
+def stump_rgba():
+    """today's stump_of_maple_orange as it is (RGBA, 28 x 36), read once"""
+    if 'a' not in _STUMP_PX:
+        here = os.path.dirname(os.path.abspath(__file__))
+        _STUMP_PX['a'] = np.array(Image.open(os.path.join(here, '..', '..', '..', STUMP_PNG)).convert('RGBA'))
+    return _STUMP_PX['a']
+
+
+def shot5(sid, f, k, smear=True, ds=None):
+    """a round 5 shot (RGBA, TILE_H x 48, clear where nothing is): her flat frame and the stump in its own colours where
+    the game puts it; facing N the stump behind her; facing S over her, but on OVER_S the axe, the smear, the slit and
+    the chips over it. ds: the stump's base under her feet facing S (decision 17's range, for check5)"""
+    fr = frame(sid, f, k, smear)
+    a = np.zeros((TILE_H, C.FW, 4), np.uint8)
+    a[:C.FH] = C.render(fr, TONE5)
+    st = stump_rgba()
+    ax, ay = (24, 60 + ds) if (f == 'S' and ds is not None) else STUMP5_ANCHOR[f]
+    x0, y0 = ax - 18, ay - 18
+    sa = np.zeros_like(a)
+    sa[y0:y0 + st.shape[0], x0:x0 + st.shape[1]] = st
+    on = sa[..., 3] > 0
+    if f == 'N':
+        mine = a[..., 3] > 0
+        out = sa.copy()
+        out[mine] = a[mine]
+        return out
+    out = a.copy()
+    out[on] = sa[on]
+    if k in OVER_S:
+        fx = np.zeros((TILE_H, C.FW), bool)
+        fx[:C.FH] = np.isin(fr, list('TMKCD'))
+        out[fx] = a[fx]
+    return out
+
+
+def behind(layer):
+    """a layer (haft() makes 'top' ones) moved behind her body"""
+    return ('back',) + tuple(layer[1:])
+
+
+def spans_layer(z, rows, letter='M'):
+    """a mark typed one span a row, [(y, first column, last column), ...] in frame px, in one flat letter"""
+    x0, y0, text = spans(rows)
+    return (z, x0, y0, text.replace('M', letter))
+
+
+CHIP = ('CC', 'CD')      # a chip: a 2 px square of light wood, its bottom right pixel shaded (LESSONS r4e, chips)
+
+
+def dots(z, pts):
+    """the chips: [(x, y), ...] the top left of each 2 x 2 chip, in frame px"""
+    xa, ya = min(x for x, _ in pts), min(y for _, y in pts)
+    w = max(x for x, _ in pts) - xa + 2
+    h = max(y for _, y in pts) - ya + 2
+    g = [['.'] * w for _ in range(h)]
+    for x, y in pts:
+        for j in range(2):
+            for i in range(2):
+                g[y - ya + j][x - xa + i] = CHIP[j][i]
+    return (z, xa, ya, '\n'.join(''.join(r) for r in g))
+
+
+ROUND5['E1'] = {'line': 'E1, the hit on the stump (the rulings)', 'S': {}, 'N': {}}
+ROUND5['E2'] = {'line': 'E2, the hit on the stump (my own)', 'S': {}, 'N': {}}
+_E1, _E2 = ROUND5['E1'], ROUND5['E2']
+for _v in (_E1, _E2):
+    for _k in (1, 2, 3, 7):
+        _v['S'][_k] = _D2['S'][_k]          # kept: D2's S1-S3 (C2's) and S7
+    for _k in range(5):
+        _v['N'][_k] = _D1['N'][_k]          # kept: D1's N0-N4 (C2's N0-N3 and the high N4); the neck gaps closed
+    _v['N'][7] = _D1['N'][7]
+
+# ---- E1, the rulings literally -----------------------------------------------------------------------------------------
+# S0 (shown 460 ms): an AXE on her shoulder, not a shovel: the raised wedge (_RAISE_S, the view the critic read as a
+# hatchet on 2-3: the bit's convex edge out to the left, the poll a stub toward her hair) on a handle laid up from her
+# fists at her breast; the head beside the top of her hair. S1 is kept as it is (the ruling names S0 only)
+_E1['S'][0] = {'base': lambda: body('S', 0),
+               'layers': [haft(7, 20, 17, 1, 4), at('top', 0, 11, _RAISE_S), lay('top', 11, 36, _ARM_CHEST)]}
+# S4 (50 ms): no lozenge by her ear. The same wedge, the bit out, trails at ear height outside her hair, and the handle
+# runs from it into her fists at the front of her right shoulder: 10 rows of handle from the eye to the fists
+_ARM_SHOULDER_S = """
+..BBBB...   | both fists at the front of her right shoulder, past the flick; the elbow in at her side (B2's S4 arm)
+.BBBBBB..
+BBBBBBBB.
+BBBBBBBBB
+.BBBBBBBB
+..BBBBBBB
+...BBBBBB
+.....BBBB
+"""
+_E1['S'][4] = {'base': lambda: body('S', 4),
+               'layers': [haft(7, 27, 8, 1, 4), at('top', 0, 18, _RAISE_S), lay('top', 9, 35, _ARM_SHOULDER_S)]}
+# S5, the hit: the head lands ON the cut top, the blade's middle over the top's middle (column 23.5), the side-on strike
+# head (S4 shows the head's side, so the hit keeps it) with its edge on row 65, 2.5 rows past the top's middle (62.5): the
+# rows past 62 are left out (in the wood) and the slit K is the row where the blade goes in. Both fists at her right hip,
+# the handle from them down into the head's haft stub. The comet: 1 px where the head was on 4 (ear height outside her
+# hair), bowing out past the flick, down outside her side, widening steadily to the head's height into it from the left
+# over the ground and the stump's top: never over her legs
+_STRIKE_SUNK = '\n'.join(rows_of(_STRIKE_S)[:8])           # the strike head's rows 0-7: what shows over the wood
+_SLIT_E1 = [(63, 20, 27)]                                   # the slit: row 63, columns 20-27 (the blade's row 8)
+_E1_COMET_S5 = [(22, 4, 4), (23, 4, 4), (24, 4, 4), (25, 3, 3), (26, 3, 3), (27, 3, 3), (28, 3, 3), (29, 3, 3),
+                (30, 2, 3), (31, 2, 3), (32, 2, 3), (33, 2, 3), (34, 2, 3), (35, 2, 4), (36, 2, 4), (37, 2, 4),
+                (38, 2, 4), (39, 3, 5), (40, 3, 5), (41, 3, 6), (42, 4, 7), (43, 4, 7), (44, 5, 8), (45, 5, 9),
+                (46, 6, 10), (47, 6, 11), (48, 7, 12), (49, 7, 13), (50, 8, 14), (51, 8, 15), (52, 9, 15),
+                (53, 10, 16), (54, 10, 17), (55, 11, 18), (56, 12, 19), (57, 12, 19), (58, 13, 22), (59, 14, 21),
+                (60, 15, 20), (61, 16, 20), (62, 17, 19)]         # its last rows run up to the head's left edge
+_E1['S'][5] = {'base': lambda: body('S', 5), 'head': (19, 55),
+               'layers': [spans_layer('top', _E1_COMET_S5),
+                          lay('top', 14, 44, _FISTS_RH),
+                          haft(16, 48, 8, 1, 3),
+                          at('top', 19, 55, _STRIKE_SUNK),
+                          spans_layer('top', _SLIT_E1, 'K')]}
+# S6: the bite held; she rises a px and her fists with her, so 9 rows of handle show from the fists to the head's stub
+_E1['S'][6] = {'base': lambda: body('S', 6), 'head': (19, 55),
+               'layers': [lay('top', 14, 43, _FISTS_RH),
+                          haft(16, 47, 9, 1, 3),
+                          at('top', 19, 55, _STRIKE_SUNK),
+                          spans_layer('top', _SLIT_E1, 'K')]}
+
+# N5, restaged: her fists go forward (in front of her, out of sight), her right elbow 3-4 px past her back at shoulder
+# height; the head goes in BEHIND HER HAIR onto the stump's cut top (a back layer, every px of it under her hair: the
+# 45 degree view turned edge down, as round 4's, its edge on the top's middle), the handle from it toward her hidden
+# fists behind her too; the comet from N4's head bows out and curves in over her right shoulder, widest where her hair
+# hides it; nothing at her hip; the chips thrown up from behind her hair, just clear of it
+_ELBOW_BACK_N = """
+BBBBB..   | from behind her right upper arm, from the shoulder (filling the notch the bare back view leaves under the
+BBBBBB.   | flick of her hair) out to the elbow 4 px past her back at shoulder height; the forearm goes forward, in
+.BBBBBB   | front of her, out of sight
+.BBBBBB
+..BBBB.
+"""
+_E1_COMET_N5 = [(17, 42, 42), (18, 42, 42), (19, 43, 43), (20, 43, 43), (21, 44, 44), (22, 44, 44), (23, 44, 45),
+                (24, 44, 45), (25, 44, 45), (26, 44, 46), (27, 43, 46), (28, 42, 46), (29, 41, 46), (30, 40, 46),
+                (31, 39, 46), (32, 38, 45), (33, 37, 45), (34, 36, 44), (35, 35, 43), (36, 34, 42), (37, 33, 41),
+                (38, 32, 39)]
+_E1['N'][5] = {'base': lambda: body('N', 5),
+               'layers': [smear_layer('back', _E1_COMET_N5),
+                          at('back', 19, 21, _H45CW_W),
+                          behind(haft(29, 33, 6, 0)),
+                          lay('top', 28, 39, _ELBOW_BACK_N),
+                          dots('top', [(14, 18), (11, 21), (32, 17), (36, 20)])]}
+_E1['N'][6] = {'base': lambda: body('N', 6),
+               'layers': [at('back', 19, 21, _H45CW_W),
+                          behind(haft(29, 33, 6, 0)),
+                          lay('top', 28, 38, _ELBOW_BACK_N),
+                          dots('top', [(10, 12), (6, 19), (35, 10), (41, 17)])]}
+
+# ---- E2, my own ----------------------------------------------------------------------------------------------------
+# One lie from the rest to the hit facing S: the wedge on S0 AND S1 (E1 keeps S1's 45 degree head, so its head turns
+# for 90 ms between two wedges), the same wedge trailing on S4, the side-on strike head on the stump. The hit sinks 2
+# rows past the top's middle, not 2.5, so the first row of the flaring bit shows over the wood. The game's chips are on
+# BOTH hits (S5-S6 too): two leave the cut on 5, four are further out and up a frame later, the low ones falling, always
+# off the stump's own light wood. From behind: the elbow 6 px past her back, out from under the flick of her hair with
+# the stump showing between them, so it reads as an arm and not as more hair; a shorter, fuller comet (2 px from the
+# middle of N4's head, full width over its last half) so what shows is a swing into her shoulder, not a long horn
+_E2['S'][0] = _E1['S'][0]
+_E2['S'][1] = {'base': lambda: body('S', 1),
+               'layers': [haft(7, 17, 15, 1, 6), at('top', 0, 8, _RAISE_S),
+                          _D2['S'][1]['layers'][1]]}                # the lift's own arm (B2's), the same object
+_E2['S'][4] = _E1['S'][4]
+_SLIT_E2 = [(63, 20, 27)]
+# the strike head's rows 0-8 (the bit's first full row shows, rows 9-10 sunk), WITHOUT its level haft stub (rows 1-2,
+# columns 0-3, the haft's own px): the handle comes down steeply from her fists, so it runs on its own line into the
+# socket at the head's top left instead of bending level into it (that dog-leg made a Z of the head on the stump)
+_STRIKE_SUNK2 = '\n'.join(('....' + r[4:]) if j in (1, 2) else r for j, r in enumerate(rows_of(_STRIKE_S)[:9]))
+_E2_CHIPS_S5 = [(28, 55), (25, 51)]
+# E1's comet to row 54, then up to her boot's edge and into the BIT (the head's lower rows), which led the swing
+_E2_COMET_S5 = _E1_COMET_S5[:33] + [(55, 11, 18), (56, 12, 18), (57, 12, 18), (58, 13, 21), (59, 14, 20), (60, 15, 20),
+                                    (61, 16, 19), (62, 17, 19)]
+_E2_CHIPS_S6 = [(13, 52), (30, 49), (33, 55), (24, 46)]
+_E2['S'][5] = {'base': lambda: body('S', 5), 'head': (19, 54),
+               'layers': [spans_layer('top', _E2_COMET_S5),
+                          lay('top', 15, 44, _FISTS_RH),
+                          haft(18, 48, 7, 1, 2),
+                          at('top', 19, 54, _STRIKE_SUNK2),
+                          spans_layer('top', _SLIT_E2, 'K'),
+                          dots('top', _E2_CHIPS_S5)]}
+_E2['S'][6] = {'base': lambda: body('S', 6), 'head': (19, 54),
+               'layers': [lay('top', 15, 43, _FISTS_RH),
+                          haft(17, 47, 8, 1, 2),
+                          at('top', 19, 54, _STRIKE_SUNK2),
+                          spans_layer('top', _SLIT_E2, 'K'),
+                          dots('top', _E2_CHIPS_S6)]}
+_ELBOW_OUT_N = """
+BBBB.....   | from behind her right upper arm out from the shoulder, under the flick of her hair, to the elbow 6 px past
+BBBBBBB..   | her back, pointing out and down (the forearm goes forward, out of sight); a row of the stump shows
+.BBBBBBBB   | between the flick and the arm
+..BBBBBBB
+....BBBB.
+"""
+_E2_COMET_N5 = [(22, 43, 44), (23, 44, 45), (24, 44, 45), (25, 44, 46), (26, 43, 46), (27, 42, 46), (28, 41, 46),
+                (29, 40, 46), (30, 39, 46), (31, 38, 46), (32, 37, 45), (33, 36, 45), (34, 35, 44), (35, 35, 43),
+                (36, 34, 42), (37, 33, 41), (38, 32, 39)]
+_E2['N'][5] = {'base': lambda: body('N', 5),
+               'layers': [smear_layer('back', _E2_COMET_N5),
+                          at('back', 19, 21, _H45CW_W),
+                          behind(haft(29, 33, 6, 0)),
+                          lay('top', 28, 40, _ELBOW_OUT_N),
+                          dots('top', [(14, 18), (11, 21), (32, 17), (36, 20)])]}
+_E2['N'][6] = {'base': lambda: body('N', 6),
+               'layers': [at('back', 19, 21, _H45CW_W),
+                          behind(haft(29, 33, 6, 0)),
+                          lay('top', 28, 39, _ELBOW_OUT_N),
+                          dots('top', [(10, 12), (6, 19), (35, 10), (41, 17)])]}
+
+
 # ---- checks and the critic's folder ---------------------------------------------------------------------------------
 HEADS = ('_HEAD_UP', '_HEAD_UP_W', '_READY_E', '_READY_W', '_H45', '_H45_W', '_H45CW', '_H45CW_W')
 
@@ -1756,7 +2057,7 @@ def check():
     print('the end-on head (round 2), its flat px:', sum(ch == 'T' for ch in _END_S))
     stub = sum(r[7:9].count('T') for r in rows_of(_RAISE_S)[6:])      # its last 3 rows carry the handle at columns 7-8
     print('the raised head (round 3): %d flat px of head and %d of handle stub' % (_RAISE_S.count('T') - stub, stub))
-    return bad + check2() + check3() + check4()
+    return bad + check2() + check3() + check4() + check5()
 
 
 def check2():
@@ -1877,6 +2178,188 @@ def check4():
                     on = full & (st == 'X')
                     print('   %s N%d: the axe %d px (%d seen), %d of them over the stump (%d seen)' % (
                         sid, k, full.sum(), (fr == 'T').sum(), on.sum(), (on & (fr == 'T')).sum()))
+    return bad
+
+
+def full_axe(sid, f, k):
+    """every px the axe's layers lay down in frame k (T and the slit K), before her body covers any (back layers)"""
+    out = np.zeros((C.FH, C.FW), bool)
+    spec = ROUND5[sid][f][k] if sid in ROUND5 else ROUND4[sid][f][k]
+    for z, x0, y0, rows in spec.get('layers', []):
+        for j, row in enumerate(C.part(rows)):
+            for i, ch in enumerate(row):
+                if ch in 'TK':
+                    out[y0 + j, x0 + i] = True
+    return out
+
+
+def check5():
+    """round 5: the kept frames are D2's (S) and D1's (N) own objects; every frame drawn, every layer in the frame and in
+    B, T, M, K, C, D; every frame changes. The stump in its own colours: its cut top facing S for decision 17's 14, 15
+    and 16 px (rows, middle) and, per version, how the hit meets it: the edge's row against the top's middle, the blade's
+    middle against the top's, the px of the head that show over the wood. The comet facing S: px over her body (none
+    wanted) and its width into the head. Facing N: how much of the head shows (none wanted: it is behind her hair), its
+    middle against the cut top's; nothing of the axe or the smear at her hip; how far the elbow leaves her back; the
+    neck gaps closed (no body-bounded hole left, and no stump px inside her outline); the chips inside the frame. The
+    arc (4 out from the line 3-5, on the axe's full layers, hidden px too) and the moves after the hit"""
+    bad = 0
+    keep = {'E1': {'S': (1, 2, 3, 7), 'N': (0, 1, 2, 3, 4, 7)}, 'E2': {'S': (2, 3, 7), 'N': (0, 1, 2, 3, 4, 7)}}
+    src = {'S': ROUND4['D2']['S'], 'N': ROUND4['D1']['N']}
+    st = stump_rgba()
+    a = st[..., 3] > 0
+    top_rows = list(range(1, 11))                               # the cut top: the PNG's rows 1-10 (ring and lip)
+    for sid in sorted(ROUND5):
+        v = ROUND5[sid]
+        for f in 'SN':
+            for k in keep[sid][f]:
+                if v[f][k] is not src[f][k]:
+                    print(sid, f, k, 'is not the kept frame'); bad += 1
+            for k in ALL:
+                if k not in v[f]:
+                    print(sid, f, k, 'not drawn'); bad += 1
+                    continue
+                for z, x0, y0, rows in v[f][k].get('layers', []):
+                    r = C.part(rows)
+                    odd = set(''.join(r)) - set('BTMKCD.')
+                    if odd or z not in ('back', 'top'):
+                        print(sid, f, k, 'letters or z', odd, z); bad += 1
+                    ys = [y0 + j for j, row in enumerate(r) if row.strip('.')]
+                    xs = [x0 + i for row in r for i, ch in enumerate(row) if ch != '.']
+                    if ys and (min(ys) < 0 or max(ys) > 63 or min(xs) < 0 or max(xs) > 47):
+                        print(sid, f, k, 'a layer leaves the frame', (min(xs), min(ys), max(xs), max(ys))); bad += 1
+            fr = [frame(sid, f, k) for k in ALL]
+            line = []
+            for k in ALL:
+                d = int((fr[k - 1] != fr[k]).sum())
+                line.append('%d:%3dpx' % (k, d))
+                if d < 12:
+                    print(sid, f, k, 'hardly changes from', (k - 1) % 8, d, 'px'); bad += 1
+            print('%s %s  changed px from the frame before: %s' % (sid, f, '  '.join(line)))
+    # the target facing S, decision 17's range
+    for ds in (14, 15, 16):
+        y0 = 60 + ds - 18
+        print('the stump facing S at %d px under her feet: anchor (24, %d), its cut top rows %d-%d, middle %.1f, columns '
+              '%d-%d%s' % (ds, 60 + ds, y0 + 1, y0 + 10, y0 + 5.5, 6 + np.nonzero(a[6])[0].min(),
+                          6 + np.nonzero(a[6])[0].max(), '  (the shots)' if ds == STUMP5_DS else ''))
+    ya = STUMP5_ANCHOR['N'][1] - 18
+    print('the stump facing N: anchor %s, its cut top rows %d-%d (behind her hair), middle %.1f'
+          % (STUMP5_ANCHOR['N'], ya + 1, ya + 10, ya + 5.5))
+    for sid in sorted(ROUND5):
+        v = ROUND5[sid]
+        for k in OVER_S:
+            hx, hy = v['S'][k]['head']
+            edge = hy + 10                                      # the strike head's edge row (its box's row 10)
+            fr = frame(sid, 'S', k)
+            seen = np.nonzero(fr == 'T')
+            sy0 = 60 + STUMP5_DS - 18
+            over = int(sum(1 for y, x in zip(*seen) if y >= sy0 + 1 and a[y - sy0, x - 6]))
+            slit = sorted(set(int(y) for y in np.nonzero(fr == 'K')[0]))
+            print('   %s S%d: the head\'s edge on row %d (%s past the top\'s middle at 14/15/16 px: %s); its lowest '
+                  'px drawn on row %d, the slit on row %s; the blade\'s middle at column %.1f (the top\'s 23.5); %d px '
+                  'of the axe over the wood' % (sid, k, edge, 'rows', ', '.join('%.1f' % (edge - (60 + ds - 18 + 5.5))
+                                                                                   for ds in (14, 15, 16)),
+                                               seen[0].max(), slit, hx + 4.5, over))
+            if not (1.5 <= edge - (sy0 + 5.5) <= 3):
+                print('   %s S%d: the edge does not sink 1.5-3 rows past the top\'s middle' % (sid, k)); bad += 1
+        # the comet facing S: over her body?
+        spec = v['S'][5]
+        body5 = spec['base']()
+        com = np.zeros_like(body5, dtype=bool)
+        for z, x0, y0, rows in spec['layers']:
+            if is_smear(rows):
+                for j, row in enumerate(C.part(rows)):
+                    for i, ch in enumerate(row):
+                        if ch == 'M':
+                            com[y0 + j, x0 + i] = True
+        ys = np.nonzero(com)[0]
+        last = [int(com[y].sum()) for y in range(ys.min(), ys.max() + 1)]
+        print('   %s S5: the comet %d px, rows %d-%d, %d of them over her body (her boot, by its last rows); widest '
+              '%d px in its last third' % (sid, com.sum(), ys.min(), ys.max(), int((com & (body5 != '.')).sum()),
+                                           max(last[2 * len(last) // 3:])))
+        # facing N: the head behind her hair, the hip, the elbow, the gaps, the chips
+        for k in (5, 6):
+            fr = frame(sid, 'N', k)
+            full = full_axe(sid, 'N', k)
+            yy, xx = np.nonzero(full)
+            hip = int((np.isin(fr[40:, 30:], list('TM'))).sum())
+            bare = body('N', k)
+            back = max(np.nonzero(bare[r] != '.')[0].max() for r in range(41, 45))
+            arm = max(np.nonzero(fr[r] != '.')[0].max() for r in range(39, 47) if (fr[r] == 'B').any())
+            chips = np.nonzero(np.isin(fr, ['C', 'D']))
+            print('   %s N%d: the axe %d px, %d of them seen; its middle (%.1f, %.1f), the cut top\'s (23.5, %.1f); %d px '
+                  'of the axe or the smear at her hip (rows 40+, columns 30+); her back at shoulder height to column %d, '
+                  'her arm to %d (%d px past); the chips %d px, columns %d-%d, rows %d-%d' % (
+                      sid, k, full.sum(), int((fr == 'T').sum()), xx.mean(), yy.mean(), ya + 5.5, hip, back, arm,
+                      arm - back, len(chips[0]), chips[1].min(), chips[1].max(), chips[0].min(), chips[0].max()))
+            if (fr == 'T').sum() or hip:
+                print('   %s N%d: the axe shows, or something lands at her hip' % (sid, k)); bad += 1
+            if chips[1].min() < 2 or chips[1].max() > 45 or chips[0].min() < 2:
+                print('   %s N%d: a chip within 2 px of the frame\'s edge' % (sid, k)); bad += 1
+        for k in ALL:
+            fr = frame(sid, 'N', k)
+            sh = shot5(sid, 'N', k)
+            raw = (STAGINGS.get(sid) or ROUND5[sid])['N'][k]
+            left = body_holes(fr)
+            # stump px inside her outline: a clear px of her frame with her figure on both sides in its row and column
+            mine = fr != '.'
+            inside = 0
+            for y in range(C.FH):
+                for x in range(C.FW):
+                    if not mine[y, x] and sh[y, x, 3] and mine[y, :x].any() and mine[y, x + 1:].any() \
+                            and mine[:y, x].any() and mine[y + 1:, x].any() and (fr[y, max(0, x - 3):x + 4] == 'B').sum() >= 6:
+                        inside += 1
+            if left or inside:
+                print('   %s N%d: %d gaps left inside her, %d stump px framed by her body' % (sid, k, len(left), inside))
+                bad += 1 if left else 0
+        print('   %s N: no body-bounded gap left in any frame (the neck gaps that showed the stump as two eyes closed)' % sid)
+        # the arc and the moves after the hit, on the axe's full layers (hidden px too)
+        for f in 'SN':
+            mid = []
+            for k in ALL:
+                spec = ROUND5[sid][f][k]
+                full = np.zeros((C.FH, C.FW), bool)
+                for z, x0, y0, rows in spec.get('layers', []):
+                    for j, row in enumerate(C.part(rows)):
+                        for i, ch in enumerate(row):
+                            if ch == 'T':
+                                full[y0 + j, x0 + i] = True
+                ys, xs = np.nonzero(full)
+                mid.append((xs.mean(), ys.mean()))
+            mv = [((mid[k][0] - mid[k - 1][0]) ** 2 + (mid[k][1] - mid[k - 1][1]) ** 2) ** .5 for k in ALL]
+            (x3, y3), (x4, y4), (x5, y5) = mid[3], mid[4], mid[5]
+            d = ((x5 - x3) * (y4 - y3) - (y5 - y3) * (x4 - x3)) / (((x5 - x3) ** 2 + (y5 - y3) ** 2) ** .5)
+            out = d if f == 'S' else -d
+            print('%s %s  the axe\'s middle (hidden px too): %s;  4->5 %+.1f across, %+.1f down;  6->7 %.1f px, '
+                  '7->0 %.1f px;  4 lies %.1f px out from the line 3-5' % (
+                      sid, f, ' '.join('%d(%d,%d)' % (k, round(x), round(y)) for k, (x, y) in enumerate(mid)),
+                      x5 - x4, y5 - y4, mv[7], mv[0], out))
+            if out < 2:
+                print(sid, f, 'the strike does not arc out (4 within 2 px of the line from 3 to 5)'); bad += 1
+            if f == 'N' and abs(x5 - x4) < 4:
+                print(sid, f, '4 -> 5 drops straight down (a pump)'); bad += 1
+    return bad
+
+
+def verify(judge):
+    """rebuild every round's critic folder into a scratch folder and compare it byte for byte with judge/<folder>
+    (brief.txt is written by hand and left out)"""
+    import tempfile, filecmp
+    bad = 0
+    for n, fn in ((1, review), (2, review2), (3, review3), (4, review4), (5, review5)):
+        have = os.path.join(judge, 'her_fb_concepts_r%d' % n)
+        if not os.path.isdir(have):
+            print('r%d: no folder %s' % (n, have)); bad += 1
+            continue
+        with tempfile.TemporaryDirectory() as tmp:
+            fn(tmp)
+            mine = sorted(os.listdir(tmp))
+            theirs = sorted(x for x in os.listdir(have) if x != 'brief.txt')
+            diff = [x for x in mine if x not in theirs or not filecmp.cmp(os.path.join(tmp, x), os.path.join(have, x),
+                                                                          shallow=False)]
+            extra = [x for x in theirs if x not in mine]
+            print('r%d: %d files rebuilt, %s' % (n, len(mine), 'all the same byte for byte' if not diff and not extra
+                                                  else 'DIFFERENT %s, not rebuilt %s' % (diff, extra)))
+            bad += len(diff) + len(extra)
     return bad
 
 
@@ -2041,6 +2524,58 @@ def review4(out):
             row_sheet4(rows, labels, sc, ground).save(os.path.join(out, 'versions_all%s_%dx.png' % (tag, sc)))
 
 
+def row_sheet5(rows, labels, scale, ground, split=8, gap=2, mid=10):
+    """as row_sheet4, for the round 5 shots (RGBA arrays: the stump in its own colours under or over her flat frame)"""
+    fw, fh = C.FW * scale, TILE_H * scale
+    n = max(len(r) for r in rows)
+    W = 6 + n * (fw + gap * scale) + mid * scale
+    lab = 12 if scale >= 2 else 10
+    Hh = 4 + len(rows) * (fh + gap * scale + lab)
+    out = Image.new('RGBA', (W, Hh), (150, 146, 140, 255))
+    d = ImageDraw.Draw(out)
+    y = 4
+    for r, t in zip(rows, labels):
+        d.text((6, y - 1), t, fill=(20, 18, 24, 255))
+        y += lab
+        x = 6
+        for i, a in enumerate(r):
+            if i == split:
+                x += mid * scale
+            im = Image.fromarray(on_ground(a, ground), 'RGBA').resize((fw, fh), Image.NEAREST)
+            out.alpha_composite(im, (x, y))
+            ty = y + C.FH * scale - max(1, scale // 2)
+            d.rectangle((x - gap * scale, ty, x - 1, ty + max(1, scale // 2) - 1), fill=(20, 18, 24, 255))
+            x += fw + gap * scale
+        y += fh + gap * scale
+    return out
+
+
+def review5(out):
+    """round 5's critic folder: as round 4's (the sheet, E1 and E2 a row each: S 0-7, then N 0-7, and a strip per
+    version, at 1x and 4x; each version's swing at the game's timing as GIFs at 1x and 4x; everything on the light and
+    the dark ground), every shot with the stump in its own colours where the game puts it under decision 17"""
+    os.makedirs(out, exist_ok=True)
+    durs = [THRUST_REST_MS + THRUST_MS[0]] + THRUST_MS[1:]
+    for tag, ground in (('', GROUND), ('_dark', GROUND_DARK)):
+        rows, labels = [], []
+        for sid in sorted(ROUND5):
+            r = [shot5(sid, 'S', k) for k in ALL] + [shot5(sid, 'N', k) for k in ALL]
+            rows.append(r)
+            labels.append('%s    S 0-7                N 0-7' % sid)
+            for sc in (1, 4):
+                row_sheet5([r], [labels[-1]], sc, ground).save(
+                    os.path.join(out, 'version_%s_strip%s_%dx.png' % (sid, tag, sc)))
+            for f in 'SN':
+                fr = [on_ground(shot5(sid, f, k), ground) for k in ALL]
+                for sc in (1, 4):
+                    ims = [Image.fromarray(a, 'RGBA').convert('RGB').resize((C.FW * sc, TILE_H * sc), Image.NEAREST)
+                           for a in fr]
+                    ims[0].save(os.path.join(out, 'version_%s_%s_gametiming%s_%dx.gif' % (sid, f, tag, sc)),
+                                save_all=True, append_images=ims[1:], duration=durs, loop=0, disposal=2)
+        for sc in (1, 4):
+            row_sheet5(rows, labels, sc, ground).save(os.path.join(out, 'versions_all%s_%dx.png' % (tag, sc)))
+
+
 if __name__ == '__main__':
     if sys.argv[1] == 'check':
         sys.exit(1 if check() else 0)
@@ -2052,5 +2587,9 @@ if __name__ == '__main__':
         review3(sys.argv[2])
     elif sys.argv[1] == 'review4':
         review4(sys.argv[2])
+    elif sys.argv[1] == 'review5':
+        review5(sys.argv[2])
+    elif sys.argv[1] == 'verify':
+        sys.exit(1 if verify(sys.argv[2]) else 0)
     elif sys.argv[1] == 'show':
         show(frame(sys.argv[2], sys.argv[3], int(sys.argv[4])))
