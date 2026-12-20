@@ -4652,3 +4652,40 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   (a 5 px line of u a row under its outline, a lip of c over it in front), so it reads as soil the blade cut rather than a
   chunk beside it. Clods that must clear the boot, the blade and the handle by a px fit 3x2 only in the pocket between the
   front boot and the blade (5 columns on the chop, 4 on the drag) or over the handle.
+- [P1 B4 hoe r4 critics: E 5.5, W 5.5 against a hidden swing at 5.0 with nothing blocking; the confirmation E 5.5, W 5.5
+  against 6.5, BLOCKING on 5, so not confirmed] **An upright opaque smear in the steel's tones reads as a fin or fork**
+  **[repeated: style 2 r4e "never the tool's own colour or a hard edge", B4 axe r5 "a smear filled with the steel's own
+  tones reads as a blade"]**: two 1 px strands of blade-toned steel standing straight up over the blade on the longest
+  frame read as a fin (E) or fork tines (W), a grey tick at 1x. One band that bows out along the blade's arc from where the
+  blade was on the frame before, 1 px at its top, as wide as the blade over its last third, in two pale low-saturation
+  steps faintest at the top (opaque where the sheets take no alpha), no outline, a row clear of the handle.
+- [P1 B4 hoe r4 critics] **A strike frame that is the rest pose dropped has no impact**: the fist back at the hip with the
+  elbow bent, one hand on the handle, read as resting crouched. The impact shows the arms straight along the handle, the
+  lead hand slid down it with a second fist behind, the torso a px into the strike, the drop.
+- [P1 B4 hoe r4 critics] **A lone 1-row furrow is a stray dash**: a line of soil brown under the blade's front read as a
+  stray twig, cut off from the blade at 1x. The drag leaves a trough from the blade to the bite, 1-2 rows deep, with a lit
+  lip on its far side and a clod at its end, and the blade moves 4 px.
+- [P1 B4 hoe r4 critics] **Two near-identical wind-up frames are a hold** **[repeated: B4 axe r2, r5; pick r2]**: the same
+  "7" moved 2 px read as one pose held; and a fist drawn over the hair with the handle hidden behind the head until the
+  crown read as the tool sprouting from her head **[repeated: style 2 r4b]**. Make the wind-up rise (lower and forward,
+  then higher and back, the knees deeper) and show the handle from the fist.
+- [P1 B4 hoe r5, my own notes] **Her reach and the 48 px frame decide where a raised "7" can go**: her arm reaches about 17 px
+  from the shoulder, so a fist can't get above her crown (that needed 24), and a "7" off fists in front of her forehead
+  puts the plate 2 px past the frame's edge (the plate hangs 9-13 columns ahead of the socket). The fists sit inside the
+  hair's silhouette with a px of hair to its outline (the near arm up beside her face on 2, up the back of her head on 3)
+  and the handle is drawn in front of the hair from the fist, so nothing sprouts; 2 and 3 then differ by the arm's lane,
+  8 px of fist and 5 back and 3 up of blade, and the body.
+- [P1 B4 hoe r5, my own notes] **Her W head is E's mirrored about x' = 47 - x, 2 px forward of her body's mirror (49 - x)**, in
+  every thrust frame (measured on the head layer): anything that sits on her head in W (a fist on the hair, a blade by the
+  crown) moves 2 px forward of the body's mirror, the sleeve easing back to the shoulder.
+- [P1 B4 hoe r5, my own notes] **Two hands on a long hoe at the chop, with the blade at the frame's edge**: the near arm
+  straight to the lead fist, the far fist a skin step darker at the handle's end over her waist; the fists sit over the
+  handle's top half, so the handle still shows under them and between them (11 columns, about 12 px, where 9 px were
+  wanted).
+- [P1 B4 hoe r5, my own notes] **A W part typed by keeping each run's letters keeps a run that spans two parts unflipped**: a
+  row where the sleeve runs straight into the fist with no gap came out with the fist still on the right; split such runs
+  at the parts' boundary and type the W row again (the sample lint caught the open pixel it left).
+- [P1 B4 hoe r5, tooling] **The tilled soil is painted in code, not a sprite**: src/main.js soilTile (from world.js hash), 32 px
+  a square at her 1x; judge.py now ports it (checked pixel for pixel against the JS) and lays each tool clip's frames on it
+  (<clip>_<b>_<F>_soil_4x.png). On it a furrow in the soil's own brown (u #6e5034, the base is #704a2e) vanishes: a trough
+  needs the outline-dark floor and a lit lip, and a clod its outline.
