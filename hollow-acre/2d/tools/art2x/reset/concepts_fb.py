@@ -149,7 +149,7 @@ def body(f, k, arms=()):
 def parked(f, k):
     """the PARKED axe frame (round 4's working version, tools_f.AXE[f][k] on her thrust table): body in B, axe in T, no
     smear. Only its rest (frame 0) is used here, as stagings A's and C's ready grip"""
-    e = TF.AXE[f][k]
+    e = (TF.AXE_S_R4 if f == 'S' else TF.AXE[f])[k]     # facing S kept as AXE_S_R4 once the finished S replaced it
     x0, y0 = e['origin']
     out = np.full((C.FH, C.FW), '.', dtype='<U1')
     if e.get('back'):

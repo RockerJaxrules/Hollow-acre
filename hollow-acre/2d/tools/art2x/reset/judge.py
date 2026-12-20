@@ -479,6 +479,112 @@ def soil_view(frames, path, scale=4, gap=8):
     out.save(path)
 
 
+# ---- P1 B4 axe S round 1: the TARGET in the shot. Chopping, the game walks her up to what she chops; facing S it is drawn
+# in front of her (nearer the camera, so after her), and the stump is the farm's felled maple's (spr/lpc/obj/
+# stump_of_maple_orange.png, its anchor at (18, 18), as the game draws it: drawSpr at the object's foot). OWNER_QUEUE decision
+# 17 (refined): under ?sh=1 she stops with the stump's base 15 px (0.46 m) under her feet facing S, and her drawn tool's front
+# part, smear, slit and chips are drawn OVER the stump on the hit (frames 5-6); today's game (the flag off) stops her with
+# the base 24 px (0.74 m) under her feet (game.js startAnim's walk-in, econ.js treeChop: 0.3 + 0.34 m from the collision
+# point 0.1 m north of the base). So the thrust_axe S views (the strips' stump view, the soil view, a game-timing GIF) wear the
+# stump at those spots: ours at 15 px, TODAY's at 24 px, over her but under our axe's front part and smear on 5-6
+STUMP_PNG = os.path.join(ROOT, 'spr', 'lpc', 'obj', 'stump_of_maple_orange.png')
+STUMP_DS = {'new': 15, 'today': 24}
+STUMP_OVER = (5, 6)
+STUMP_PAD, STUMP_BOTTOM = (8, 8), 36            # her frame on a canvas 8 px each side and above, 36 below (the stump's foot)
+
+
+def tool_fx_mask(b, f, k, kind):
+    """the pixels of frame k's front part and 'top' smear (what the game draws over the stump on the hit)"""
+    e = sample.tool_parts(b, kind, f, k)
+    m = np.zeros((64, 48), bool)
+    if not e:
+        return m
+    x0, y0 = e['origin']
+    if e.get('front'):
+        m |= sample.tool_rgba(b, e['front'], x0, y0)[..., 3] > 0
+    sm = e.get('smear')
+    if sm and sm[3] == 'top':
+        m |= sample.tool_rgba(b, sm[2], sm[0], sm[1])[..., 3] > 0
+    return m
+
+
+def stump_shot(a, ds, fx=None):
+    """a frame (48x64, or padded with PAD) on the stump canvas, the stump at its spot ds px under her feet drawn over her,
+    then the pixels fx (her axe's front part and smear on the hit) over the stump again"""
+    PX, PY = STUMP_PAD
+    out = np.zeros((64 + PY + STUMP_BOTTOM, 48 + 2 * PX, 4), np.uint8)
+    if a.shape[:2] == (64, 48):
+        out[PY:PY + 64, PX:PX + 48] = a
+    else:                                       # a padded strip frame (PAD: 8 each side and above)
+        out[PY - PAD[1]:PY - PAD[1] + a.shape[0], PX - PAD[0]:PX - PAD[0] + a.shape[1]] = a[:, :]
+    st = np.array(Image.open(STUMP_PNG).convert('RGBA'))
+    x0, y0 = PX + 24 - 18, PY + 60 + ds - 18
+    sl = out[y0:y0 + st.shape[0], x0:x0 + st.shape[1]]
+    o = st[..., 3] > 0
+    sl[o] = st[o]
+    if fx is not None and fx.any():
+        body = out.copy()
+        body[PY:PY + 64, PX:PX + 48] = a if a.shape[:2] == (64, 48) else a[PAD[1]:PAD[1] + 64, PAD[0]:PAD[0] + 48]
+        m = np.zeros(out.shape[:2], bool)
+        m[PY:PY + 64, PX:PX + 48] = fx
+        out[m] = body[m]
+    return out
+
+
+def on_ground(a, rgb):
+    g = np.zeros_like(a)
+    g[..., :3] = rgb
+    g[..., 3] = 255
+    o = a[..., 3] > 0
+    g[o] = a[o]
+    return g
+
+
+def soil_canvas(w, h):
+    ground = np.zeros((h, w, 4), np.uint8)
+    for ty in range(h // 32 + 1):
+        for tx in range(w // 32 + 1):
+            t = soil_tile(SOIL_I0 + tx, SOIL_J0 + ty)
+            ground[ty * 32:ty * 32 + 32, tx * 32:tx * 32 + 32] = t[:h - ty * 32, :w - tx * 32]
+    return ground
+
+
+def stump_views(b, clip, f, new, today, out):
+    """the axe's S swing with the stump in the shot: <clip>_<b>_S_stump_1x/_4x.png (ours at decision 17's spot over TODAY's
+    at today's, on the plain light ground and on the farm's tilled soil), <clip>_<b>_S_soil_4x.png (ours on the soil with
+    the stump) and <clip>_<b>_S_stump_gametiming.gif (on the soil, at the game's timing)"""
+    kind = clip.partition('_')[2]
+    ours = [stump_shot(a, STUMP_DS['new'], tool_fx_mask(b, f, k, kind) if k in STUMP_OVER else None)
+            for k, a in enumerate(new)]
+    tod = [stump_shot(a, STUMP_DS['today']) for a in today]
+    H, W = ours[0].shape[:2]
+    soil = soil_canvas(W, H)
+    on_soil = lambda a: (lambda g: (g.__setitem__(a[..., 3] > 0, a[a[..., 3] > 0]), g)[1])(soil.copy())
+    light = (228, 223, 214)
+    rows = [[on_ground(a, light) for a in ours], [on_ground(a, light) for a in tod],
+            [on_soil(a) for a in ours], [on_soil(a) for a in tod]]
+    labels = ['HER: %s %s with the stump where the new game stops her (its base 15 px under her feet), light ground' % (clip, f),
+              'TODAY: %s %s with the stump where today\'s game stops her (24 px), light ground' % (clip, f),
+              'HER: the same on the farm\'s tilled soil', 'TODAY: the same on the farm\'s tilled soil']
+    for sc in (1, 4):
+        label_rows(rows, labels, sc).save(os.path.join(out, '%s_%s_%s_stump_%dx.png' % (clip, b, f, sc)))
+    gif_timed(rows[2], os.path.join(out, '%s_%s_%s_stump_gametiming.gif' % (clip, b, f)),
+              [THRUST_REST_MS + THRUST_MS[0]] + THRUST_MS[1:])
+    # her soil view, with the stump (the soil view of every other tool clip has no target)
+    gap = 8
+    w, h = gap + len(ours) * (W + gap), H + 2 * gap
+    im = Image.fromarray(soil_canvas(w, h), 'RGBA')
+    for k, a in enumerate(ours):
+        im.alpha_composite(Image.fromarray(a, 'RGBA'), (gap + k * (W + gap), gap))
+    im = im.resize((w * 4, h * 4), Image.NEAREST)
+    o = Image.new('RGBA', (im.width, im.height + 14), BG)
+    o.alpha_composite(im, (0, 14))
+    d = ImageDraw.Draw(o)
+    for k in range(len(ours)):
+        d.text(((gap + k * (W + gap)) * 4, 1), str(k), fill=(236, 232, 222, 255))
+    o.save(os.path.join(out, '%s_%s_%s_soil_4x.png' % (clip, b, f)))
+
+
 # ---- P1 B4 can round 1: the watering can (thrust_can). The game plays it as its own action, not the swing's TH: game.js
 # doWater startAnim('water', 1.1), main.js frameOf over the action's length, so 8 even frames of 137.5 ms. On frames 3-6
 # (main.js `pour`) the engine draws the water itself (toolfx.js waterStream: a 2 px stream in two blues, flowing every
@@ -1071,6 +1177,9 @@ def clip_judge(clip, out, dirs, speed=3, looks=None, notool=False):
                                   [THRUST_REST_MS + THRUST_MS[0]] + THRUST_MS[1:])
                         # hoe round 5: the frames over the game's tilled soil, at 4x
                         soil_view(new, os.path.join(out, '%s_%s_%s_soil_4x.png' % (clip, b, f)))
+                        if kind == 'axe' and f == 'S':
+                            # axe S round 1: the stump in the shot (decision 17), and her soil view with it
+                            stump_views(b, clip, f, new, today, out)
             all_new.append(new)
         for sc in (1, 4):
             label_rows(srows, labels, sc).save(os.path.join(out, '%s_%s_strips_%dx.png' % (clip, b, sc)))
