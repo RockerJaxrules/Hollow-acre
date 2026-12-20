@@ -5877,3 +5877,39 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   and facing, the garment pixels and the whole look's silhouette pixels that differ; the outlines sheet (clothes_judge:
   the figure light grey, the top dark, rows the tops) shows the same by eye. A replace script that asserts every anchor
   before it writes leaves the file whole when one anchor has drifted.
+- [P1 B9 her fear faces and HUD head, measured first] Sun Haven's head crops (portraits/npc_face_icons, 265 native,
+  about 30x30, crops of its world sprites; nine read pixel by pixel: Renee, Jordan, Stephen and Faeyon calm, Mateo wide-eyed,
+  Slate tired, Frankie angry, Vivi and Maria crying) and its blink strips (npc_animations/*_blink_frames; STUDY AND
+  MEASURE ONLY, nothing traced, copied or kept), beside her locked face and this round's tiers:
+
+  | measure | Sun Haven at this size | hers (locked; round 1's tiers) |
+  |---|---|---|
+  | face | skin 14-18 px wide at the eye row in a 24-31 px head; eyes at half the face | 14 px (x17-30) in a 36 px bob; eyes y28-30 of a head y16-35 |
+  | eye | 3-4 px wide, 3-4 rows: a dark lash bar the eye's width (often 1 px past the outer corner) over a 2 px iris dark at the top and light at its foot, one sclera px at the outer side (both sides on the wide ones); glint at this size rare | 4x3 under a 4 px lash row whose outer end drops a px: sclera, glint over light iris, dark iris, light foot, sclera |
+  | brow | 2-4 px, 0-1 row over the lash bar, in a dark hair step or the skin's shadow; calm level; angry (Frankie) 2 px outer on one row, 4-5 px inner a row lower touching the lash; wide-eyed (Mateo) 3 px, 2 rows over the lash | none of its own: the fringe's tips (D) on y25 over each eye, one skin row over the lash; tiers 2-4 darken a tip a step (B) and raise the inner end a row beside the parting (y24) |
+  | mouth | calm 1-2 px in a skin-shadow or lip step; open (Camila) a dark 3x2 with a warm inside; a closed smile 2-3 px | a 4x2 smile (corners y32, middle y33); tier 1 a flat 3 px line pulled aside; 2 a 4 px tight line with shadow corners; 3 a 4 px dark slit under a 2 px lip; 4 a 4x2 gap, corners down |
+  | wide / scared | white beside the iris, the brows 2 rows up, the lid bar thick (Mateo) | a row of white over the iris, the iris whole a row lower; at 3-4 the iris smaller (glint, dark, light) |
+  | tears | light-blue streaks 1-2 px wide (a darker blue edge, a pale core), 4-10 rows, from the eye's lower edge down the cheek and past the jaw (Vivi, eyes squeezed shut to a lash bar across); falling through the hair beside the face (Maria) | 1x2 streaks in the sclera's cool white under each eye's outer corner; the glint's white welling along the lower lid's outer half |
+  | tired / sad | a purple-pink row under the eye (Slate) | not used (it reads as a bruise on her warm skin) |
+  | blink | 3 frames; shut, a dark lash line 4-5 px across the eye's lower middle under a lid in the skin's shadow | locked: the lash row and the eye's top to the skin's base, a 3 px line across the middle row, its outer end dropped; from tier 2 the lower lid bunched in the skin's shadow |
+
+  What it says: at this size an expression lives in 2-4 px brows, a lash bar and a 1-3 px mouth; Sun Haven moves the
+  brows and the lid bar more than the eye's size, and its tears are long streaks, not dots.
+- [P1 B9 faces r1, my own notes] **Her fringe tips are her brows**: on her face the fringe's tips over each eye (y25) are
+  the brows, one skin row over the lash. A fear brow has only the forehead's middle to rise into: the inner ends a row up
+  beside the parting (y24, x23 and x25) and the tip over each eye a step darker (B), a slant up toward the middle; a
+  brow mark on the skin row right over the lash merges with it into a heavy lid (sleepy or stern).
+- [P1 B9 faces r1, my own notes] **Widen a 4x3 eye by holding the upper lid up, not by moving the lash**: a row of white
+  over the iris with the iris whole a row lower (its foot on the cheek row) reads wide; lifting the lash a row puts it
+  against the fringe-brows, and a brow on the lid reads angry. Much sclera (w) reads as pale blue-grey patches at 1x: keep
+  the white to the row over the iris and the sides.
+- [P1 B9 faces r1, my own notes] **A fear mouth at 1x is wider than tall**: a 2x1 dark gap in a lip ring reads as a small
+  'o' (cute-shocked) and a 4x2 black block with lips all round as a shout; a tight 4 px line with skin-shadow corners
+  reads scared, a 4 px dark slit under a 2 px upper lip terrified, a 4 px gap two rows deep at the middle with its
+  corners pulled down a sob. A single sweat pixel reads as a speck: a 3 px drop (glint over sclera) down the shaded
+  cheek's edge.
+- [P1 B9 faces r1, tooling] **Today's fearPaint on a reset face paints a second mouth on her chin**: its offsets are
+  today's base's (the mouth at the eye row + 7, the eyes at -4/-3 and 5/4 from an axis between two columns), so under
+  ?sh=1 the HUD shows a dark bar on her chin at tier 0 and marks off her features from tier 1 (judge/her_faces_r1 TODAY
+  ?sh=1 row). The per-body overlays replace it, never feed it. faces_judge.py renders today's faces with the game's own
+  painters cut out of src/ by name and run in node, read only.
