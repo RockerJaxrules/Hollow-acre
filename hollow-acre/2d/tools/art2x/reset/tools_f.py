@@ -1440,6 +1440,31 @@ o"""
 #     handle, inside the frame
 #   - the clods 3 px chunks in the game's brighter clod pair (toolfx.js HIT_FX.hoe: c #c4a27a, d #866444), thrown up from
 #     the bite on 5 and falling on 6; the furrow u #6e5034 (HIT_FX.hoe's darkest)
+# ---- hoe round 4, E and W (the coordinator's rulings on the blind round 3: E 5.5, W 5.0 against a hidden swing at 4.5,
+# BLOCKING on 3-4 only: the blade standing upright on the handle's end read as a FLAG in E and a SPADE in W; 4's handle
+# hidden behind her head, the blade sprouting from her crown; 5's smear a 1-2 px wire from 15 px over her head, a cane
+# in W; the clods invisible at 1x; the furrow a stray dark chunk). 0, 1, 2, 6 and 7 as round 3 drew them (6's clods
+# and furrow excepted). The wind-up is lower and shorter than the axe's, and the blade never stands on the handle:
+#   - 3 is 2's "7" carried back: the same view (_HBR) on the same 45 degree handle, moved back 2 px with the fists (the
+#     shoulders a px back, the knees still loaded: grids_f THRUST_HOE_E/W 3), so the blade still hangs forward and down
+#     off the handle's top, its outline 2+ px clear of the hair measured diagonally (W 3 a px forward of E's mirror,
+#     _HW_NUDGE below). Round 3's _HBT (the blade on its end) is retired (in the git history)
+#   - 4, the start of the strike: the fists drop to her chest (the shared 'down' arm, the shoulders a px back), the
+#     handle runs forward out of them nearly level, a row down every 4 columns (level, with the blade at its one size,
+#     it left 3-5 px of handle in front of the fists and turned the plate 27 degrees into a rounded shield at 1x; tipped
+#     a little down, as the ruling allows, the plate keeps the rest's flat edge), and the blade hangs down and a little
+#     forward off its front end: _HBD, the rest view turned 13 degrees back as a whole, planned over the plate's
+#     footprint turned and printed as pixel coverage (planning only) and every pixel typed and lit by hand. Nothing
+#     behind her head; the fists cover the handle's back end
+#   - the smear (5) starts where 4's blade was, at her chest in front of her, and sweeps down the outside of the swing
+#     to the bite: no band over her head (round 3's thin top two thirds dropped); 1 px at its tail, widening unevenly to
+#     5-6 px over its last third, split along the travel into two uneven strands, the light l along its outside, its
+#     last rows in the mid tone m, its end cut along the handle's top a row clear, inside the frame
+#   - the clods 3x2 chunks (c on top, d beneath) against the background, clear of the boot, the blade and the handle:
+#     one thrown up behind the bite between the boot and the blade, one higher over the handle, both lower on 6
+#   - the furrow (6) a 5 px line of u along the ground from the bite back under the dragged blade's front, a lip of c
+#     over it in front of the blade (in E the frame leaves only 2-3 columns in front of the blade)
+#   - the hair (grids_f THRUST_HOE_E/W 4): 4 wears the trailing key, so it lifts on 5 and settles on 6
 PAL['c'] = '#c4a27a'      # round 3: a soil clod's lit tone (toolfx.js HIT_FX.hoe's brighter clod), never recoloured
 PAL['d'] = '#866444'      # its dark tone
 PAL['u'] = '#6e5034'      # the furrow the drag leaves (HIT_FX.hoe's darkest clod tone)
@@ -1471,41 +1496,40 @@ oemmmmmoooMho.
 .oebmmmmo...oM
 ..oebboo.....o
 ...ooo........"""
-# the top of the wind-up and the start of the strike (3, 4): _HBR a quarter turn back (the handle tipped up and back at
-# 45 degrees, running down and right from the socket, lit on its top), relit from the top left: the plate standing on
-# the neck, the edge e across its top stepping down to the front, l down its back side, b down its front, its bulk
-# hooked over the handle
-_HBT = """
-.ooo.....
-oeeeooo..
-olmmeeeo.
-olmmmmbeo
-olmmmmmbo
-olmmmmmbo
-olmmmmbo.
-olboobbo.
-olbo.oo..
-osso.....
-.oMho....
-..oMho...
-...oMho..
-....oMho."""
-# its mirror (the handle running down and LEFT), relit: l down the plate's left, b down its right, the neck lit on its left
-_HBT_W = """
-.....ooo.
-..oooeeeo
-.oeeemmmo
-oelmmmmbo
-olmmmmmbo
-olmmmmmbo
-.olmmmmbo
-.obboolbo
-..oo.olbo
-.....osso
-....ohMo.
-...ohMo..
-..ohMo...
-.ohMo...."""
+# round 4, the start of the strike (4): the hoe from the fists at her chest (its first step under the fists), the handle
+# running forward a row down every 4 columns, lit on its top (h), into the socket; the rest view turned 13 degrees back
+# as a whole: the 2 px neck under the socket, the plate hung down and a little forward under it, hooked back toward the
+# fists (a notch between its flared back and the handle), lit on its top and back (l), b down its front, the honed edge
+# e along the bottom rising a row at the front. One size: 32 px of plate as at rest, the edge 7 px
+_HBD = """
+ooo..............
+hhhoooo..........
+MMMhhhhoooooo....
+oooMMMMhhhhsso...
+...ooooMMMMssbo..
+.......oooolsboo.
+.........ollllmbo
+.........olmmmmbo
+........olmmmmmbo
+........olmmmmmeo
+........oeeeeeeo.
+.........oooooo.."""
+# its mirror (the handle running forward and down to the LEFT), the plate relit from the top left as _HB27_W is (l along
+# its top and its front, now its left; b down its back, now its right; the neck mirrored as there), the edge e along
+# the bottom rising a row at the front
+_HBD_W = """
+..............ooo
+..........oooohhh
+....oooooohhhhMMM
+...osshhhhMMMMooo
+..obssMMMMoooo...
+.oobsloooo.......
+ollllmbo.........
+olmmmmbo.........
+olmmmmmbo........
+oemmmmmbo........
+.oeeeeeeo........
+..oooooo........."""
 
 # the chop's grip (5, 6): the handle's first column out of the bottom of the fist, its top corner left to the fist
 _GRIP = """
@@ -1518,74 +1542,43 @@ o.
 hh
 MM
 oo"""
-# round 3: a soil clod, a 3 px chunk lit on its top (c), its underside dark (d)
-_CLOD3A = """
-.cc
-cdd"""
-_CLOD3B = """
-cc
-cd
-.d"""
-# the furrow the drag leaves in front of the blade (6): a short groove in the dark soil brown
+# round 4: a soil clod, a 3x2 chunk, its top in the lit clod tone (c), beneath it the dark (d) (round 3's 3 px chunks
+# were invisible at 1x)
+_CLOD = """
+ccc
+ddd"""
+# the same chunk tumbled as it falls (6), its lower corner gone
+_CLOD_F = """
+ccc
+dd."""
+_CLOD_FW = """
+ccc
+.dd"""
+# round 4: the furrow the drag leaves (6): a groove in the furrow brown (u) along the ground from the bite back under the
+# blade's front, a lit lip of turned soil (c) over it in front of the blade
 _FURROW = """
-.uu
-uuu"""
+..ccc
+uuuuu"""
 _FURROW_W = """
-uu.
-uuu"""
-# E 5's smear: row extents chosen by hand along an arc from above the crown over the front and down into the blade (the
-# locked axe's quarter arc; a half circle from behind her head read as a crook); 2-3 px with uneven steps through its
-# first two thirds, 5-6 px over its last third with the light l along its outside, split there by a 1 px streak of
-# background along the travel into two uneven arcs (the inner one shorter; one solid band read as a scythe blade), the
-# outer edge curving in at its end, clear above the handle and the front clod
+ccc..
+uuuuu"""
+# round 4, E 5's smear: row extents chosen by hand from where 4's blade hung, in front of her chest, down the outside of
+# the swing to the bite (no band over her head): 1 px at its tail, widening unevenly to 5-6 px over its last third,
+# split along the travel by a 1 px streak of background into two uneven strands (the outer one longer, the light l
+# along its outside; one solid wedge read as a fin on the blade, a curved one as a sickle), its last rows in m, its
+# end cut along the handle's top a row clear, inside the frame
 _HE_SMEAR5 = """
-mmmmm................
-.mmmmmmm.............
-.....mmmmmm..........
-........mmmmm........
-...........mmm.......
-............mmm......
-.............mm......
-.............mmm.....
-..............mm.....
-..............mmm....
-...............mm....
-...............mmm...
-................mm...
-................mm...
-................mmm..
-.................mm..
-.................mm..
-.................mmm.
-.................mmm.
-.................mml.
-..................ml.
-.................mml.
-..................mml
-..................mml
-.................mmml
-.................mmml
-.................mmml
-................mmmml
-.................mmml
-................mmmml
-................mmmml
-...............mmmmml
-...............m.mmll
-...............m.mmll
-..............mm.mmll
-...............m.mmll
-..............m.mmmll
-..............m.mmmll
-..............m.mmmll
-..............m.mmmll
-..............m.mmml.
-..............m.mmml.
-..............m.mmll.
-..............mmmmll.
-..............mmmml..
-...............mmml..
-...............mmm..."""
+......m
+......m
+.....ml
+.....ml
+...m.ml
+...m.ml
+..mm.ml
+..mm.ml
+.mmm.ml
+...m.mm
+......m"""
 _HW_SMEAR5 = '\n' + '\n'.join(r[::-1] for r in C.part(_HE_SMEAR5))
 
 
@@ -1610,7 +1603,7 @@ def _hoe_mirror(w, parts):
     return out
 
 
-_HB_W = {_HB27: _HB27_W, _HBR: _HBR_W, _HBT: _HBT_W, _GRIP: _GRIP_W, _FURROW: _FURROW_W}
+_HB_W = {_HB27: _HB27_W, _HBR: _HBR_W, _HBD: _HBD_W, _GRIP: _GRIP_W, _FURROW: _FURROW_W, _CLOD_F: _CLOD_FW}
 
 # ---- E (side on, facing right; the swing clockwise on screen). Placements in frame px: (the main part's parts, the parts
 #    laid over the body, z of the main part, tip)
@@ -1618,32 +1611,39 @@ _HB_W = {_HB27: _HB27_W, _HBR: _HBR_W, _HBT: _HBT_W, _GRIP: _GRIP_W, _FURROW: _F
 #      her front toe, its edge on the ground, the handle's end capped under the fist (round 1's)
 #    1 the lift: the rest a step up and back, hung from the fist at the shoulder, the handle under the chin (front part)
 #    2 the wind-up (the knees loaded 2 px): _HBR up off the fists behind the crown (back part)
-#    3 the top of the wind-up: _HBT, the handle tipped back 45 degrees behind her head into the fists (back part)
-#    4 the start of the strike: the fists at the chest, _HBT on the same 45 degree handle (back part), its rows from under
-#      the jaw down to the fists laid over the body
-#    5 the chop: the 'ready' fist at the hip, the rest's geometry a px under the ground line, two clods thrown up (one
-#      behind the blade, one in front over it); the smear
-#    6 the drag: the fist 2 px back and a px up, the blade with it, the furrow in front, the front clod falling
+#    3 (round 4) the wind-up carried back: _HBR on the same 45 degree handle, 2 px back with the fists (back part)
+#    4 (round 4) the start of the strike: the fists at the chest, _HBD forward out of them, the handle a row down every 4
+#      columns, the blade hung off its front end (back part: the fists cover the handle's first step)
+#    5 the chop: the 'ready' fist at the hip, the rest's geometry a px under the ground line; round 4: two 3x2 clods
+#      thrown up, one between the boot and the blade, one over the handle; the smear from where 4's blade hung
+#    6 the drag: the fist 2 px back and a px up, the blade with it; round 4: the clods lower, the furrow along the ground
+#      from the bite back under the blade's front, its lit lip in front of the blade
 #    7 recovery: the rest a px lower with the fist (round 1's)
 _HE = {
     0: ([(_band(5), 33, 48), (_HB27, 37, 52), (_CAP2, 32, 49)], [], 'front', (42, 60)),
     1: ([(_band(5), 28, 36), (_HB27, 32, 40)], [], 'front', (37, 48)),
     2: ([(_HBR, 24, 7), (_band45_w(8), 16, 13)], [], 'back', (35, 11)),
-    3: ([(_HBT, 2, 6), (_band45(6), 7, 17)], [], 'back', (5, 7)),
-    4: ([(_HBT, 5, 4), (_band45(24), 10, 15)], [(_band45(3), 30, 35)], 'back', (8, 5)),
-    5: ([(_GRIP, 34, 50), (_band(4), 36, 51), (_HB27, 38, 54), (_CAP2, 33, 51), (_CLOD3A, 35, 55), (_CLOD3A, 45, 52)],
+    3: ([(_HBR, 22, 7), (_band45_w(8), 14, 13)], [], 'back', (33, 11)),
+    4: ([(_HBD, 31, 39)], [], 'back', (43, 49)),
+    5: ([(_GRIP, 34, 50), (_band(4), 36, 51), (_HB27, 38, 54), (_CAP2, 33, 51), (_CLOD, 34, 56), (_CLOD, 36, 45)],
         [], 'front', (43, 62)),
-    6: ([(_GRIP, 32, 49), (_band(4), 34, 50), (_HB27, 36, 53), (_CAP2, 31, 50), (_FURROW, 45, 61), (_CLOD3B, 45, 55)],
-        [], 'front', (41, 61)),
+    6: ([(_GRIP, 32, 49), (_band(4), 34, 50), (_HB27, 36, 53), (_CAP2, 31, 50), (_FURROW, 43, 62), (_CLOD_F, 34, 57),
+         (_CLOD, 37, 48)], [], 'front', (41, 61)),
     7: ([(_band(5), 33, 49), (_HB27, 37, 53), (_CAP2, 32, 50)], [], 'front', (42, 61)),
 }
-_HE_SMEAR = {5: (26, 3, _HE_SMEAR5, 'top')}
-_HW_SMEAR = {5: (50 - 26 - len(C.part(_HE_SMEAR5)[0]), 3, _HW_SMEAR5, 'top')}
+_HE_SMEAR = {5: (40, 43, _HE_SMEAR5, 'top')}
+_HW_SMEAR = {5: (50 - 40 - len(C.part(_HE_SMEAR5)[0]), 43, _HW_SMEAR5, 'top')}
 
 
-def _hoe_side(spec, smears, mirror=False):
+# round 4: W frames whose mirrored hoe moves as a whole by (dx, dy) to follow W's own head: on 3 her W crown sits 2 px
+# forward of E's mirror (as on 2) but her W fists 1 px further back, so the mirrored blade came 1 px from the crown; 1 px
+# forward it keeps 2 px of background to the crown diagonally, the handle still ending behind the hair over the fists
+_HW_NUDGE = {3: (-1, 0)}
+
+
+def _hoe_side(spec, smears, mirror=False, nudge=None):
     """one facing's 8 entries from its placements in frame px: the box is the parts' own bounds; W mirrors E about her
-    axis (x' = 49 - x), each view swapped for its own W drawing"""
+    axis (x' = 49 - x), each view swapped for its own W drawing, then moved by nudge's (dx, dy) on its frames"""
     out = []
     for k in range(8):
         main, over, z, tip = spec[k]
@@ -1655,6 +1655,8 @@ def _hoe_side(spec, smears, mirror=False):
         over = [(t, x - x0, y - y0) for t, x, y in over]
         if mirror:
             x0, main, over, tip = 50 - x0 - w, _hoe_mirror(w, main), _hoe_mirror(w, over), (49 - tip[0], tip[1])
+        dx, dy = (nudge or {}).get(k, (0, 0))
+        x0, y0, tip = x0 + dx, y0 + dy, (tip[0] + dx, tip[1] + dy)
         g = _put(w, h, main)
         o = _put(w, h, over) if over else None
         back, front = (g, o) if z == 'back' else (None, g)
@@ -1663,7 +1665,7 @@ def _hoe_side(spec, smears, mirror=False):
 
 
 HOE['E'] = _hoe_side(_HE, _HE_SMEAR)
-HOE['W'] = _hoe_side(_HE, _HW_SMEAR, mirror=True)
+HOE['W'] = _hoe_side(_HE, _HW_SMEAR, mirror=True, nudge=_HW_NUDGE)
 
 # ---- hoe round 1, facing S and N (working versions; the axe and pick lessons for front and back swings: the hoe slanted
 #   over her left shoulder with its plate at full size and 3 px or more clear of the crown, 5 px or more of lit handle

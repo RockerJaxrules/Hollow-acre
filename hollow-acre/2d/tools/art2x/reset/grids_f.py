@@ -3388,12 +3388,22 @@ o3221o....
 o211o.....
 .ooo......
 """)
-THRUST_HOE_E = (THRUST_PICK_E[:2] + [dict(THRUST_PICK_E[k], legs='crouch2', dy=2) for k in (2, 3)]
-                + THRUST_PICK_E[4:5] + [dict(THRUST_PICK_E[5], arms=[('ready', 'over')]),
-                                        dict(THRUST_PICK_E[6], arms=[('hoedrag', 'over')])] + THRUST_PICK_E[7:])
-THRUST_HOE_W = (THRUST_PICK_W[:2] + [dict(THRUST_PICK_W[k], legs='crouch2', dy=2) for k in (2, 3)]
-                + THRUST_PICK_W[4:5] + [dict(THRUST_PICK_W[5], arms=[('ready', 'over')]),
-                                        dict(THRUST_PICK_W[6], arms=[('hoedrag', 'over')])] + THRUST_PICK_W[7:])
+# P1 B4 hoe round 4 (the coordinator on the blind round 3: 3 and 4 BLOCKING, the blade standing on the handle's end
+# read as a flag in E and a spade in W; 4's handle hidden behind her head, the blade sprouting from her crown): the
+# wind-up stays lower and shorter than the axe's. 3 is 2's "7" carried back: the fists 2 px further back and the
+# shoulders 1 px (the shared frame 3's own _LOAD3 and 'top', not the pick's _LOAD4), the knees still loaded (crouch2,
+# dy 2). 4, the start of the strike: the fists drop to her chest on the shared 'down' arm with the shoulders a px back
+# (_BACK1, the fists 2 px nearer her chest than the shared frame 4's), so the hoe's nearly level handle shows in front
+# of them and its blade hangs off its front end inside the frame; the hair trails (lag) as the body rises out of the
+# crouch, so it lifts on 5 (up) and settles on 6 (lag). The hoe's own tables only
+THRUST_HOE_E = (THRUST_PICK_E[:2] + [dict(THRUST_PICK_E[2], legs='crouch2', dy=2), dict(THRUST_E[3], legs='crouch2', dy=2),
+                                     dict(THRUST_PICK_E[4], torso=_BACK1, hair='lag')]
+                + [dict(THRUST_PICK_E[5], arms=[('ready', 'over')]),
+                   dict(THRUST_PICK_E[6], arms=[('hoedrag', 'over')])] + THRUST_PICK_E[7:])
+THRUST_HOE_W = (THRUST_PICK_W[:2] + [dict(THRUST_PICK_W[2], legs='crouch2', dy=2), dict(THRUST_W[3], legs='crouch2', dy=2),
+                                     dict(THRUST_PICK_W[4], torso=_BACK1W, hair='lag')]
+                + [dict(THRUST_PICK_W[5], arms=[('ready', 'over')]),
+                   dict(THRUST_PICK_W[6], arms=[('hoedrag', 'over')])] + THRUST_PICK_W[7:])
 
 # ---- slash S: the crouch to the ground (main.js grabFrame and plantFx; farmer.json's hand points: 0 standing, 1 the
 # hands in front of the thighs, 2-3 at the ground between the feet, 4 in front of the belly, 5 standing). Frames 0 and 5
