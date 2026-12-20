@@ -5044,6 +5044,53 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B6 hair r3, tooling] **Type rows as positioned segments with an overlap check**: 16 grids hand-typed as full
   rows drifted a pixel whenever a run was miscounted; rows typed as "x:letters" runs, built by a helper that refuses
   an overlap, put every run where it was meant (a gap shows as an empty pixel at 12x).
+- [P1 B6 hair concepts r1, measured first] Sun Haven's short PLAYER wigs as FLAT SILHOUETTES (player_clothing_worn_FBLR/
+  wigs, F R B L at native size, every pixel one tone; STUDY AND MEASURE ONLY, nothing traced, copied or kept). From
+  behind, each wig's width at its top row, a quarter, half and three quarters of the way down, and its bottom row, and
+  its hem:
+
+  | wig | back widths, hem | front | side |
+  |---|---|---|---|
+  | Student Windswept (F 25x22) | 7 21 20 20 4: narrows to a rounded V point at the nape; tips on the crown only | one swept mass; one lock hooks in to the jaw, the other side a short point | the crown's tips point FORWARD; a lock before the ear; a smooth back |
+  | Snow Day Windswept (32x28) | 3 23 27 27 6: a bell, the hem ragged (rows alternating across) | a swept top; ragged locks 2-3 deep down both sides | the tips sweep BACK; a ragged hem |
+  | Pop Sensation Cool (30x29) | 6 26 30 29 4: a wide square, an M hem (low at both sides, up in the middle) | a shaggy square notched all round | a ragged box |
+  | Pop Sensation Emo (29x30) | 2 27 26 22 10: a rectangle, a level hem | a spiky crown, long locks | spikes up and back |
+  | Elvish Bob (33x28) | 8 30 28 26 8: round, a level notched hem | locks curving in to the chin | a bob hooking forward |
+  | Pop Sensation Weeb (34x28) | 10 22 24 31 13: a bell flaring at both lower corners, a level hem | a dome over flicks out at the jaw | a fringe peak forward, a flick back below |
+  | Heartthrob (side 31x27) | 13 25 31 32 1: widening, a ragged hem | (none) | the tips sweep back and down |
+
+  What it says: NO TWO SHORT WIGS SHARE A BACK. Each has its own width profile from crown to hem (narrowing to a
+  point, straight down to a level or M hem, widening into a bell) and its own hem line, and its side view says which
+  way the hair goes (tips forward, swept back, a dome with a forward peak). They are 25-34 px wide and 21-30 tall: 2-7
+  px of hair each side of a face about 20 px wide (the salon view), the volume at the SIDES, not on the crown. Design
+  a cut's back as a width profile and a hem before any lock; two cuts that differ only inside the outline are one cut
+  from behind.
+- [P1 B6 hair concepts r1, my own notes] **Close cuts collapse to one cap in flat value**: my first crop, pixie and buzz
+  were each the skull plus 1-2 px and read as the same dome in every facing. Each cut needed ONE vocabulary held in all
+  four facings: the crop high and open (the volume on top, both ears fully out, a nape tapering narrower than her head
+  with skin either side), the pixie low and wispy (the ear tops covered, pieces breaking the lower outline, the lowest
+  nape), the buzz the skull itself (1 px, a high nape), the short one-sided length.
+- [P1 B6 hair concepts r1, my own notes] **From behind, the nape decides between close cuts**: the crop, the pixie and
+  the buzz share the dome, so their backs part only at the bottom: a V taper narrower than the head (crop), wisps
+  hanging below the hairline (pixie), a high level or rounded line (buzz). My first crop backs (straight sides, a short
+  V) lay over the buzz's dome almost pixel for pixel in the overlay.
+- [P1 B6 hair concepts r1, my own notes] **A one-sided cut's tucked side is the crop's side**: short's left side (facing
+  W), close with the ear out, overlaid the crop facing W (27 px apart); it needs its own tells there: the swept front
+  lifting 2 px over the brow, a fuller back of the head, and the long side's length showing below the nape.
+- [P1 B6 hair concepts r1, my own notes] **Hair over the ear tops ending on one row reads as a brim**: my first pixie's
+  side hair stopped level across both ears (a helmet's edge, wider than the head below it from behind: a mushroom);
+  pieces over the ears ending in points on different rows, or the ears out, broke it.
+- [P1 B6 hair concepts r1, my own notes] **Tips point up or down, never straight out**: my first swept crop's lock ends
+  stuck out of the side of the head facing S and N and read as antennae; swept ends hang over the temple or lie over the
+  crown.
+- [P1 B6 hair concepts r1, tooling] **Measure the crown's notches as well as the area**: an area difference cannot see a
+  notched top (a notch is 2-4 px); counting dips in the top line (the highest hair row per column) showed the parked
+  round 3 notched the crown on short, crop and pixie in every facing, the shared crown both critics saw. concepts_hair.py
+  types each grid as runs ('y x0-x1 ...'); the outline is the shape's border recoloured, fill where it touches her own
+  outline (the skull's edge, a lid line, the ear's join, the jaw), so no line doubles, and a soft cut (the buzz) keeps
+  fill against her skin; check prints the notches, the outline distances per option letter, over the 81 picks of one
+  option per cut, and for the parked round 3, then rebuilds the critic folder byte for byte. The overlay draws each
+  cut's outline in its own quarter of every pixel, so a shared edge shows all its colours.
 - [P1 B4 rod, measured first] Sun Haven's one fisher at 1:1 (npc_animations/Peter_fish_frames.png: 17 frames of 54x56,
   the GIF at 250 ms a frame; STUDY AND MEASURE ONLY, nothing traced, copied or kept; INDEX.md lists no other fishing or
   casting strip), beside today's rod (src/toolfx.js drawRod and rodFrame, src/fish3.js fishDraw, spr/lpc/farmer_rod.json)

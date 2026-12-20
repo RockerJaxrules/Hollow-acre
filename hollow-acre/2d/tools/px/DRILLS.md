@@ -23,6 +23,7 @@ Small studies of the basic forms everything is built from. Draw one, critique it
 | 16 | A chibi body in a tee and jeans: seams, belt, hands, shoes; then a walk cycle | 48x64 | as readable as the drawn body |
 | 17 | Short hair from big tapered clumps (the reset, her head): one cut facing S and N, drawn three ways (clumps 4-6 px, a bold shine band broken per clump, tips breaking the outline, a strong back view) | 48x64 (her locked idle frame 0) | within 0.5 of its Sun Haven comparison, then back to the hair pieces |
 | 18 | A long-handled tool swung toward and away from the camera (her front and back swings, S and N): STAGING first, as flat silhouettes (her body, the tool, the smear in three values), then pixels on the winner | 48x64 (her locked thrust body) | the critic reads the tool as the tool and the action as a swing at 1x in every frame, nothing BLOCKING; then the pixelled winner within 0.5 of its bar |
+| 19 | Short hair designed apart by its silhouette (her four short cuts): flat four-facing shapes, one hair value inside one outline, three options per cut, before any pixel | 48x64 (her locked idle frame 0, bald) | the critic picks one option per cut and the four picks part by outline alone in every facing, each a woman's cut, nothing BLOCKING; then pixels on the picks |
 
 ## Drill log
 
@@ -144,3 +145,16 @@ Small studies of the basic forms everything is built from. Draw one, critique it
   slit, its handle down to her fist under the flick, a faded comet on an arc, the chips in one narrow fan straight up.
   check6 prints the top seen per frame, the step back, the arm's gap, the hit (slit, head, handle, fist), the comet's
   fade by thirds, the fan's width and the arc. My ranking: F3, F2, F1. Verdict: pending.
+- **19, h1** (P1 B6, after the four short hairs parked (OWNER_QUEUE decision 16) on one cause both final critics named:
+  short, crop and pixie shared ONE notched crown silhouette from the side and from behind): the four cuts as FLAT
+  SILHOUETTES, three options each, S E N W, one hair value (her base D) inside the fixed reset outline o, on her bald
+  head and locked idle frame 0 (`tools/art2x/reset/concepts_hair.py`; `concepts_hair.py review <folder>` builds
+  judge/her_hair_concepts_r1, `check` rebuilds it byte for byte). Measured first: LESSONS "P1 B6 hair concepts r1,
+  measured first" (Sun Haven's short player wigs as flat silhouettes: no two share a back; each its own width profile
+  and hem). Each cut one vocabulary in all four facings: SHORT one-sided length; CROP high and open (the volume on top,
+  both ears fully out, a tapered nape); PIXIE low and wispy (the ear tops covered, B trying them out, wisps breaking the
+  lower outline, the lowest nape); BUZZ the skull itself (1 px, a high nape). The options vary the volume, the nape, the
+  sideburn, the fringe's angle and the asymmetry (PRACTICE_LOG has each). The folder: a cold sheet numbered in a mixed
+  order, the line-up at 1x and 4x, the outline alone, and per option letter an overlay of the four cuts' outlines.
+  Measured the same way: the parked round 3 notched the crown on short, crop and pixie in every facing; this round only
+  crop A (and crop B facing W). My pick: short A, crop A, pixie A, buzz C. Verdict: pending.
