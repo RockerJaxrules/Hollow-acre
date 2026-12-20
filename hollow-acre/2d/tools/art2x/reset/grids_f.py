@@ -4633,3 +4633,115 @@ SIT_N = [
     dict(_SIT_N, arms=[('seat_l', 'over', 1), ('seat_r', 'over', 1)], hair='br'),
     dict(_SIT_N, arms=[('seat_l', 'over'), ('seat_r', 'over')]),
 ]
+
+# ---- P1 B4 rod round 1: the FISHING ROD's own body (her thrust rows 12-15 in the rod's own sheet). The game shows these
+# rows only while a line is out (toolfx.js rodFrame): 1-3 as the power builds (the meter swings, so 1-2-3-2-1...), 4-6 for
+# 120 ms each from the release, 7 while she waits (a bite flicks 6 and 7, the fight 5 and 6); 0 is never shown and holds
+# the rod as 7 does. Side on (tools_f ROD for the rod; the arm parts reused by name are the shared ones, unchanged):
+#   - 0, 7 'rodhold': the elbow at her side, the forearm forward across her waist into the fist at its front, holding the
+#     rod up and forward; the feet planted
+#   - 1 the lift: the shared 'down' (the fist at the front of her bust), the shoulders a px back (_BACK1), the hair trailing
+#   - 2 the wind-up and 3 its top: the axe's 'raise' and 'top' (the arm up the back of her head, the fist at the back of
+#     her crown), the knees loaded and the shoulders back (_LOAD2, _LOAD3), as the axe's wind-up
+#   - 4 the release: the hoe's 'hoefall' (the arm forward, the fist in front of the collar), the shoulders a px forward
+#     (_SH1), the hair trailing as she rises out of the load
+#   - 5 the whip: 'down', the knees giving a px, the hair flung up; 6 the follow-through: 'rodhold' with the knees giving,
+#     the hair settling. The lean stays light (the owner dislikes heavy tilt): a px back on 1, the axe's load on 2-3, a px
+#     forward on 4
+# Facing S and N (working versions): her screen-right hand holds the rod, as the can's: the can's arms (S 'cansl' on her
+# hip and 'cansr_lift' with the fist at her right hip; N 'cannl' hanging and 'cannr_lift'), and on the wind-up (2, 3) her
+# own raised arm (S 'rodsr_up', N 'rodnr_up': the upper arm out level from the shoulder, the forearm up, the fist beside the
+# head's right side), the knees giving and the shoulders rising (the shared S thrust's 2-3 bands). The rod's own tables
+# and parts only; every W part the E part mirrored about her axis (x' = 49 - x), each sleeve run in E's letter order (its
+# lit edge on the screen's left) and the fist typed again lit on its own left, as the W parts above
+for _n in ('rodhold',):
+    assert _n not in B3A_ARMS_E and _n not in B3A_ARMS_W, _n
+assert 'rodsr_up' not in B3A_ARMS_S and 'rodnr_up' not in B3A_ARMS_N
+B3A_ARMS_E['rodhold'] = (22, 38, """
+.oUTo........
+oUUTRo.......
+oUTTRo.......
+oUTTRo..ooo..
+.oUTRo.o332o.
+.oUUUoo33221o
+..oQRR22221o.
+...ooooooooo.
+""")
+B3A_ARMS_W['rodhold'] = (15, 38, """
+........oUTo.
+.......oUUTRo
+.......oUTTRo
+..ooo..oUTTRo
+.o332o.oUTRo.
+o33221ooUUUo.
+.o22221QRRo..
+.ooooooooo...
+""")
+B3A_ARMS_S['rodsr_up'] = (30, 30, """
+........oooo.
+.......o3322o
+.......o3221o
+........o21o.
+........o21o.
+........o21o.
+.......oTTQo.
+.ooooooRRQQo.
+oRRRRRRRQQo..
+oRRQQQQQoo...
+.ooooooo.....
+""")
+B3A_ARMS_N['rodnr_up'] = (30, 30, """
+........oooo.
+.......o2221o
+.......o2211o
+........o21o.
+........o21o.
+........o21o.
+.......occQo.
+.ooooooccQQo.
+occcccccQQo..
+occQQQQQoo...
+.ooooooo.....
+""")
+THRUST_ROD_E = [
+    dict(legs='stance', arms=[('rodhold', 'over')]),
+    dict(legs='stance', torso=_BACK1, arms=[('down', 'over')], hair='lag'),
+    dict(legs='load', dy=1, torso=_LOAD2, arms=[('raise', 'top')], hair='lag'),
+    dict(legs='load', dy=1, torso=_LOAD3, arms=[('top', 'top')]),
+    dict(legs='stance', torso=_SH1, arms=[('hoefall', 'top')], hair='lag'),
+    dict(legs='crouch1', dy=1, arms=[('down', 'over')], hair='up'),
+    dict(legs='crouch1', dy=1, arms=[('rodhold', 'over')], hair='lag'),
+    dict(legs='stance', arms=[('rodhold', 'over')]),
+]
+THRUST_ROD_W = [
+    dict(legs='stance', arms=[('rodhold', 'over')]),
+    dict(legs='stance', torso=_BACK1W, arms=[('down', 'over')], hair='lag'),
+    dict(legs='load', dy=1, torso=_LOAD2W, arms=[('raise', 'top')], hair='lag'),
+    dict(legs='load', dy=1, torso=_LOAD3W, arms=[('top', 'top')]),
+    dict(legs='stance', torso=_SH1W, arms=[('hoefall', 'top')], hair='lag'),
+    dict(legs='crouch1', dy=1, arms=[('down', 'over')], hair='up'),
+    dict(legs='crouch1', dy=1, arms=[('rodhold', 'over')], hair='lag'),
+    dict(legs='stance', arms=[('rodhold', 'over')]),
+]
+_ROD_RISE2 = [(0, 6, 0, 1), (5, 10, 0), (10, 12, 0)]       # the shared S thrust's frame 2 and 3 bands (the shoulders rising)
+_ROD_RISE3 = [(0, 6, 0, 2), (5, 10, 0, 1), (9, 12, 0)]
+THRUST_ROD_S = [
+    dict(legs='stance', arms=[('cansl', 'over'), ('cansr_lift', 'over')]),
+    dict(legs='stance', arms=[('cansl', 'over'), ('cansr_lift', 'over')], hair='lag'),
+    dict(legs='crouch1', dy=1, torso=_ROD_RISE2, arms=[('cansl', 'over'), ('rodsr_up', 'over')], hair='lag'),
+    dict(legs='crouch1', dy=1, torso=_ROD_RISE3, arms=[('cansl', 'over'), ('rodsr_up', 'over')]),
+    dict(legs='stance', arms=[('cansl', 'over'), ('cansr_lift', 'over')], hair='up'),
+    dict(legs='crouch1', dy=1, arms=[('cansl', 'over'), ('cansr_lift', 'over')], hair='up'),
+    dict(legs='crouch1', dy=1, arms=[('cansl', 'over'), ('cansr_lift', 'over')], hair='lag'),
+    dict(legs='stance', arms=[('cansl', 'over'), ('cansr_lift', 'over')]),
+]
+THRUST_ROD_N = [
+    dict(legs='stance', arms=[('cannl', 'over'), ('cannr_lift', 'over')]),
+    dict(legs='stance', arms=[('cannl', 'over'), ('cannr_lift', 'over')], hair='lag'),
+    dict(legs='crouch1', dy=1, torso=_ROD_RISE2, arms=[('cannl', 'over'), ('rodnr_up', 'over')], hair='lag'),
+    dict(legs='crouch1', dy=1, torso=_ROD_RISE3, arms=[('cannl', 'over'), ('rodnr_up', 'over')]),
+    dict(legs='stance', arms=[('cannl', 'over'), ('cannr_lift', 'over')], hair='up'),
+    dict(legs='crouch1', dy=1, arms=[('cannl', 'over'), ('cannr_lift', 'over')], hair='up'),
+    dict(legs='crouch1', dy=1, arms=[('cannl', 'over'), ('cannr_lift', 'over')], hair='lag'),
+    dict(legs='stance', arms=[('cannl', 'over'), ('cannr_lift', 'over')]),
+]

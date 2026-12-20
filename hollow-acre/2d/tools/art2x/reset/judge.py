@@ -33,6 +33,11 @@ below) so the engine's water (toolfx.js waterStream, ported) shows landing on th
 today's stamped can and its water, ours with the water from our per-frame tip; its gametiming GIFs use the can's own
 timing (8 even frames over 1.1 s, each pour frame in 4 steps so the stream flows) and its soil views show the water on
 the tilled soil.
+P1 B4 rod round 1: thrust_rod draws the rod per frame where tools_<b>.py has ROD, on a padded canvas, with the engine's
+fishing line and float (fish3.js fishDraw, toolfx.js fishLine and fish2.js fishFloat, ported) from the drawn tip, each
+frame at its moment of one cast (ROD_LINE); today's rows draw today's rod (toolfx.js drawRod at 1x) at its grips. Its
+gametiming GIFs play one cast at the fishing's own timing (ROD_SEQ) on a wide canvas, and <clip>_<b>_<E|W>_rods_4x.png
+shows frames 3, 5 and 7 in the game's four rods (the shaft's two keys as ROD_COL's pairs).
 """
 import json, os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -698,6 +703,275 @@ def can_gif(frames_fn, path, ms, rest_ms, sub=4, scale=4, bg=(58, 56, 62)):
     ims[0].save(path, save_all=True, append_images=ims[1:], duration=durs, loop=0, disposal=2)
 
 
+# ---- P1 B4 rod round 1: the fishing rod (thrust_rod). The game shows the rod's rows only while a line is out (main.js: no
+# action, toolfx.js rodFrame), driven by the fishing state, never by the swing's TH: while the power builds (fish3.js:
+# power .5 - .5 cos 3t, swinging up and down until she lets go) frames 1-3 by the power (1 under a third, 2 under two
+# thirds, 3 above: about 410, 230 and 810 ms on the way up); on the cast (castT from the release) 4, 5 and 6 for 120 ms
+# each; then 7 while she waits; on a bite 6 and 7 every 110 ms; in the fight 5 and 6 every 90 ms. Frame 0 is never shown.
+# The line is the engine's (fish3.js fishDraw, from toolOverlay's tip; fishLine and fish2.js fishFloat at 1x): while the
+# power builds a 3 px taut line and the float hanging in the air under the tip; on the cast the float flies 560 ms from the
+# tip to the water on an arc (its peak 14 + 24 x the reach over the rod's range above the chord), the line taut behind it;
+# then a slack line sagging (by 0.12 of its length, at most 10 px) to the float sitting in the water. Today's rod is a
+# drawn line (toolfx.js drawRod at 1x: the charcoal butt and grip, a 2x2 reel, a 30 px shaft in the grade's two colours
+# tapering after 62 %, three line guides, the dark reel box) at farmer_rod.json's grips, with its fists sheet. Ported read
+# only, for the comparison and to show the line where the game draws it; nothing of it goes into the reset art
+ROD_PAD, ROD_PAD_BOTTOM = (32, 24), 40        # the strips' canvas: the line runs off it toward the float on the water
+ROD_CAST_M = 2.5                              # a good cast with the first rod (fish3.js castLand: 1.33-3.5 m), as the GIFs
+ROD_WIDE, ROD_WIDE_M = (100, 92), 2.5         # the game-timing GIFs' canvas (pad each side, wide enough to show it land)
+# each frame's line in the strips: the state and the cast's progress u (the middle of its 120 ms; the flight is 560 ms)
+ROD_LINE = {0: None, 1: ('power', 0), 2: ('power', 0), 3: ('power', 0), 4: ('fly', .107), 5: ('fly', .321),
+            6: ('fly', .536), 7: ('wait', 0)}
+# the game's timing for one cast (ms): the power rising through 1 and 2 to 3, let go at the top (a max cast), the
+# cast 4 5 6, the float landing 200 ms into 7, the wait, a bite (6 and 7 every 110 ms), the wait again
+ROD_SEQ = ([(1, 410, None), (2, 230, None), (3, 410, None)] + [(k, 120, 'fly') for k in (4, 5, 6)] +
+           [(7, 200, 'fly'), (7, 900, 'wait')] + [(6 + (i % 2), 110, 'bite') for i in range(6)] + [(7, 500, 'wait')])
+
+
+def rod_cols():
+    """src/toolfx.js ROD_COL: the four rods' [light, dark] (bamboo, ash, greenheart, glass)"""
+    import re
+    src = open(os.path.join(ROOT, 'src', 'toolfx.js')).read()
+    m = re.search(r'const ROD_COL=(\[.*?\]\]\]);', src)
+    return [tuple(tuple(c) for c in lv) for lv in json.loads(m.group(1))]
+
+
+def rod_target(f, d_px):
+    """where the float lands, in frame px (the anchor at 24, 60): the water d_px ahead of her feet in her facing"""
+    return {'E': (24 + d_px, 60), 'W': (24 - d_px, 60), 'S': (24, 60 + d_px), 'N': (24, 60 - d_px)}[f]
+
+
+def fish_line(dst, frm, to, taut):
+    """src/toolfx.js fishLine(g, from, to, taut) at 1x: a line 1 px wide, straight when taut, else sagging"""
+    import math
+    jr = lambda v: int(math.floor(v + .5))
+    (x0, y0), (x1, y1) = frm, to
+    L = math.hypot(x1 - x0, y1 - y0)
+    n = max(8, math.ceil(L))
+    sag = 0 if taut else min(10, L * .12)
+    col, a = ((250, 250, 250), .9) if taut else ((236, 236, 236), .7)
+    for i in range(n + 1):
+        u = i / n
+        _fill(dst, jr(x0 + (x1 - x0) * u), jr(y0 + (y1 - y0) * u + math.sin(u * math.pi) * sag), 1, 1, col, a)
+
+
+def fish_float(dst, x, y, sub, air):
+    """src/fish2.js fishFloat(g, x, y, sub, air) at 1x: the red and white float, cut at the waterline unless in the air"""
+    import math
+    jr = lambda v: int(math.floor(v + .5))
+    X, wl = jr(x), jr(y)
+    o = wl + sub
+    hx = lambda s: tuple(int(s[i:i + 2], 16) for i in (1, 3, 5))
+    for dy, x0, w, c in ((-7, 0, 1, '#3a2a1a'), (-6, 0, 1, '#3a2a1a'), (-5, -1, 3, '#e83020'), (-4, -2, 5, '#d82818'),
+                         (-3, -2, 5, '#c02010'), (-4, -2, 1, '#ff7a5a'), (-2, -2, 5, '#f4f0e8'), (-1, -2, 5, '#e4e0d4'),
+                         (0, -1, 3, '#c8c4b8'), (1, 0, 1, '#a8a498')):
+        if not air and o + dy >= wl:
+            continue
+        _fill(dst, X + x0, o + dy, w, 1, hx(c))
+    if not air:
+        _fill(dst, X - 3, wl, 7, 1, (225, 242, 255), .6)
+        _fill(dst, X - 4, wl + 1, 2, 1, (225, 242, 255), .3)
+        _fill(dst, X + 3, wl + 1, 2, 1, (225, 242, 255), .3)
+
+
+def rod_line(dst, tip, f, state, u, pad, d_m, t=0.0):
+    """the engine's line for one frame (src/fish3.js fishDraw), drawn after everything from the frame's tip; tip and pad in
+    frame px; state None (no line), 'power', 'fly' (u: the cast's progress), 'wait' or 'bite'"""
+    import math
+    if state is None or tip is None:
+        return
+    jr = lambda v: int(math.floor(v + .5))
+    PX, PY = pad
+    fx, fy = tip[0] + PX, tip[1] + PY
+    d_px = d_m * PPM
+    tx, ty = (v + p for v, p in zip(rod_target(f, d_px), (PX, PY)))
+    if state == 'power':
+        fish_line(dst, (fx, fy), (fx, fy + 3), True)
+        fish_float(dst, fx, fy + 9, 0, True)
+        return
+    if state == 'fly' and u < 1:
+        pw = d_m / 3.5                      # the reach over the first rod's range (fish3.js F2.pw)
+        bx = fx + (tx - fx) * u
+        by = fy + (ty - fy) * u - math.sin(u * math.pi) * (14 + pw * 24)
+        fish_line(dst, (fx, fy), (bx, by - 6), True)
+        fish_float(dst, bx, by, 0, True)
+        return
+    if state == 'bite':
+        # the take: the float dragged under and away, a V of ripples behind it, the line taut to where it went (t: the
+        # time since the take)
+        ax, ay = 24 + PX, 60 + PY
+        dl = math.hypot(tx - ax, ty - ay) or 1
+        ux, uy = (tx - ax) / dl, (ty - ay) / dl
+        run = min(1, t / .7)
+        hx, hy = tx + ux * (4 + run * 10), ty + uy * (2 + run * 5)
+        for k2 in range(1, 7):
+            bx, by = hx - ux * k2 * 2, hy - uy * k2 * 1
+            _fill(dst, jr(bx - uy * k2 * 1.1), jr(by + ux * k2 * .6), 1, 1, (232, 246, 255), .75)
+            _fill(dst, jr(bx + uy * k2 * 1.1), jr(by - ux * k2 * .6), 1, 1, (232, 246, 255), .75)
+        jit = jr(math.sin(t * 38))
+        fish_line(dst, (fx, fy), (hx + jit, hy - 1), True)
+        _fill(dst, jr(hx), jr(hy), 1, 1, (200, 40, 30), .5)
+        return
+    fish_line(dst, (fx, fy), (tx, ty - 4), False)
+    fish_float(dst, tx, ty + jr(math.sin(t * 2.4) * .8), 0, False)
+
+
+def draw_rod_today(lay, gx, gy, ang, k, lvl, fl):
+    """src/toolfx.js drawRod(g, gx, gy, ang, k, lvl, fl) at 1x onto an RGBA layer (grip at gx, gy in its px); returns
+    the tip"""
+    import math
+    jr = lambda v: int(math.floor(v + .5))
+    a = ang * math.pi / 180
+    dx, dy = math.cos(a), math.sin(a)
+    L = jr(30 * k)
+    lt, dk = rod_cols()[max(0, min(3, lvl - 1))]
+
+    def px(x, y, c):
+        _fill(lay, jr(x), jr(y), 1, 1, c)
+    ax = abs(dy) > .7
+    for i in range(-4, 4):
+        x, y = gx + dx * i, gy + dy * i
+        px(x, y, (58, 54, 60) if i < 0 else (92, 86, 92))
+        px(x + (1 if ax else 0), y + (0 if ax else 1), (30, 26, 32))
+    rx, ry = gx + dx * 1 - (2 if ax else 0) * fl, gy + dy * 1 + (0 if ax else 2)
+    px(rx, ry, (208, 206, 200))
+    px(rx + 1, ry, (160, 158, 154))
+    px(rx, ry + 1, (160, 158, 154))
+    px(rx + 1, ry + 1, (96, 94, 92))
+    ol = (34, 24, 16)
+    for i in range(4, L + 1):
+        x, y = gx + dx * i, gy + dy * i
+        if i <= L * .62:
+            px(x + (-1 if ax else 0), y + (0 if ax else -1), ol)
+            px(x + (2 if ax else 0), y + (0 if ax else 2), ol)
+        else:
+            px(x + (1 if ax else 0), y + (0 if ax else 1), ol)
+    for i in range(4, L + 1):
+        x, y = gx + dx * i, gy + dy * i
+        px(x, y, lt)
+        if i <= L * .62:
+            px(x + (1 if ax else 0), y + (0 if ax else 1), dk)
+    for tt in (.35, .6, .82):
+        i = jr(L * tt)
+        px(gx + dx * i - dy, gy + dy * i + dx, (96, 96, 108) if lvl >= 4 else (200, 200, 210))
+    rx, ry = gx + dx * 1 - dy * 2 * fl, gy + dy * 1 + dx * 2
+    _fill(lay, jr(rx) - 1, jr(ry) - 1, 3, 3, (42, 42, 50))
+    px(rx, ry, (190, 190, 200))
+    return gx + dx * L, gy + dy * L
+
+
+def rod_padded(a, pad, bottom):
+    PX, PY = pad
+    out = np.zeros((64 + PY + bottom, 48 + 2 * PX, 4), np.uint8)
+    out[PY:PY + 64, PX:PX + 48] = a
+    return out
+
+
+def today_rod_frames(f, n, body_rows, line=None, pad=None, bottom=None, d_m=ROD_CAST_M, t=0.0):
+    """today's thrust_rod frames in facing f as the game draws them at 1x, on the rod's padded canvas: the rod behind or in
+    front of the body by its grip's flag, today's fists over it, and the engine's line from today's tip (line: {k: (state,
+    u)}, default ROD_LINE), the first rod (bamboo)"""
+    pad, bottom = pad or ROD_PAD, ROD_PAD_BOTTOM if bottom is None else bottom
+    line = ROD_LINE if line is None else line
+    grips = json.load(open(os.path.join(ROOT, 'spr', 'lpc', 'farmer_rod.json')))['tool'][f]
+    fists = np.array(Image.open(os.path.join(ROOT, 'spr', 'lpc', 'pl', 'pl_toolf_rod.png')).convert('RGBA'))
+    r = {'N': 12, 'W': 13, 'S': 14, 'E': 15}[f]
+    PX, PY = pad
+    out = []
+    for k in range(n):
+        gx, gy, ang, sc, behind = grips[k]
+        fr = np.zeros((64 + PY + bottom, 48 + 2 * PX, 4), np.uint8)
+        lay = np.zeros_like(fr)
+        tip = draw_rod_today(lay, gx + PX, gy + PY, ang, sc, 1, -1 if f == 'W' else 1)
+        tip = (tip[0] - PX, tip[1] - PY)
+        if behind:
+            sample.over(fr, lay)
+        sample.over(fr, rod_padded(body_rows[k], pad, bottom))
+        if not behind:
+            sample.over(fr, lay)
+            sample.over(fr, rod_padded(fists[(r - 12) * 64:(r - 11) * 64, k * 48:(k + 1) * 48], pad, bottom))
+        st = line.get(k)
+        if st:
+            rod_line(fr, tip, f, st[0], st[1], pad, d_m, t)
+        out.append(fr)
+    return out
+
+
+def thrust_rod_rgba(b, f, k, body=None, line=None, pad=None, bottom=None, d_m=ROD_CAST_M, t=0.0, lvl=1):
+    """our thrust_rod frame k of facing f on the rod's padded canvas: the rod drawn per frame (tools_<b>.ROD) composed in
+    the game's order, then the engine's line from the drawn tip (line: (state, u), default ROD_LINE[k]); lvl > 1 draws the
+    shaft in a later rod's colours (its v and w are ROD_COL's light and dark; toolfx.js drawRod's shaft)"""
+    pad, bottom = pad or ROD_PAD, ROD_PAD_BOTTOM if bottom is None else bottom
+    m = sample.tools_of(b)
+    pal = dict(m.PAL)
+    if lvl > 1:
+        lt, dk = rod_cols()[lvl - 1]
+        pal.update(v='#%02x%02x%02x' % lt, w='#%02x%02x%02x' % dk)
+    if body is None:
+        body = C.render(C.compose(sample.thrust_frame(b, f, k, 'rod')), C.PAL[b])
+    e = sample.tool_parts(b, 'rod', f, k)
+    out = rod_padded(np.zeros((64, 48, 4), np.uint8), pad, bottom)
+    part = lambda rows, x, y: rod_padded(C.render(C.compose([(C.part(rows), x, y)]), pal), pad, bottom)
+    x0, y0 = e['origin']
+    sm = e.get('smear')
+    if sm and sm[3] == 'back':
+        sample.over(out, part(sm[2], sm[0], sm[1]))
+    if e.get('back'):
+        sample.over(out, part(e['back'], x0, y0))
+    sample.over(out, rod_padded(body, pad, bottom))
+    if e.get('front'):
+        sample.over(out, part(e['front'], x0, y0))
+    if sm and sm[3] == 'top':
+        sample.over(out, part(sm[2], sm[0], sm[1]))
+    st = ROD_LINE.get(k) if line is None else line
+    if st:
+        rod_line(out, e['tip'], f, st[0], st[1], pad, d_m, t)
+    return out
+
+
+def rod_gif(frame_fn, path, scale=3, bg=(58, 56, 62)):
+    """one cast at the game's timing (ROD_SEQ), the line as the engine draws it: frame_fn(k, state, u, t) -> RGBA. The
+    cast's 560 ms flight is sampled every 40 ms, the rest held"""
+    ims, durs = [], []
+    tc = tb = None
+    clock = 0
+    for k, ms, st in ROD_SEQ:
+        if st == 'bite':
+            tb = clock if tb is None else tb
+            a = frame_fn(k, 'bite', 0, (clock - tb) / 1000)
+            im = Image.new('RGB', (a.shape[1], a.shape[0]), bg)
+            im.paste(Image.fromarray(a, 'RGBA'), (0, 0), Image.fromarray(a, 'RGBA'))
+            ims.append(im.resize((im.width * scale, im.height * scale), Image.NEAREST))
+            durs.append(ms)
+            clock += ms
+            continue
+        if st == 'fly':
+            tc = clock if tc is None else tc
+            steps = max(1, ms // 40)
+            for j in range(steps):
+                u = (clock + j * ms / steps - tc) / 560
+                a = frame_fn(k, 'fly' if u < 1 else 'wait', min(u, 1), (clock + j * ms / steps) / 1000)
+                im = Image.new('RGB', (a.shape[1], a.shape[0]), bg)
+                im.paste(Image.fromarray(a, 'RGBA'), (0, 0), Image.fromarray(a, 'RGBA'))
+                ims.append(im.resize((im.width * scale, im.height * scale), Image.NEAREST))
+                durs.append(int(round(ms / steps / 10.0)) * 10)
+        else:
+            a = frame_fn(k, st or 'power', 0, clock / 1000)
+            im = Image.new('RGB', (a.shape[1], a.shape[0]), bg)
+            im.paste(Image.fromarray(a, 'RGBA'), (0, 0), Image.fromarray(a, 'RGBA'))
+            ims.append(im.resize((im.width * scale, im.height * scale), Image.NEAREST))
+            durs.append(ms)
+        clock += ms
+    ims[0].save(path, save_all=True, append_images=ims[1:], duration=durs, loop=0, disposal=2)
+
+
+def rod_grades(b, f, ks, path, scale=4):
+    """frames ks of facing f in the four rods' colours (the shaft's v and w as ROD_COL's light and dark by rod), no line:
+    one row a rod, labelled"""
+    names = ('bamboo (the first rod, as drawn)', 'ash', 'greenheart', 'Hollow-glass')
+    rows = [[thrust_rod_rgba(b, f, k, line=False, pad=(4, 4), bottom=4, lvl=lv)[:, :] for k in ks] for lv in (1, 2, 3, 4)]
+    label_rows(rows, ['%s %s: %s' % (f, ','.join(map(str, ks)), n) for n in names], scale).save(path)
+
+
 def clip_judge(clip, out, dirs, speed=3, looks=None, notool=False):
     os.makedirs(out, exist_ok=True)
     rows, tool = clip_rows(clip)
@@ -737,11 +1011,21 @@ def clip_judge(clip, out, dirs, speed=3, looks=None, notool=False):
                            for k, fr in enumerate(new)]
                     today_body = today
                     today = today_can_frames(f, n, today_body)
+                elif kind == 'rod':
+                    # rod round 1: the rod's padded canvas, the engine's line from the drawn tip (ROD_LINE: each frame's
+                    # moment of the cast); every frame composed from the parts where the rod types its own body table
+                    if own:
+                        drawn = list(range(n))
+                    bodies = [None if own else fr for fr in new]
+                    new = [thrust_rod_rgba(b, f, k, body=bodies[k]) if k in drawn else
+                           rod_padded(fr, ROD_PAD, ROD_PAD_BOTTOM) for k, fr in enumerate(new)]
+                    today_body = today
+                    today = today_rod_frames(f, n, today_body)
                 else:
                     new = [sample.thrust_tool_rgba(b, f, k, kind, body=None if own else fr) if k in drawn else fr
                            for k, fr in enumerate(new)]
                     today = today_tool_frames(kind, f, n, today)
-            if per_frame and kind == 'can':
+            if per_frame and kind in ('can', 'rod'):
                 srows += [new, today]
             else:
                 srows += [[padded(a) for a in new], today] if per_frame else [new, today]
@@ -753,6 +1037,8 @@ def clip_judge(clip, out, dirs, speed=3, looks=None, notool=False):
                 sample.gif(loop, gif_path)
                 cell = [a[CAN_PAD[1]:CAN_PAD[1] + 64, CAN_PAD[0]:CAN_PAD[0] + 48] for a in loop] \
                     if per_frame and kind == 'can' else loop      # can round 1: the track holds the 48x64 cell
+                if per_frame and kind == 'rod':
+                    cell = [a[ROD_PAD[1]:ROD_PAD[1] + 64, ROD_PAD[0]:ROD_PAD[0] + 48] for a in loop]
                 track(cell, f, speed).save(os.path.join(out, '%s_%s_%s_groundtrack_4x.png' % (clip, b, f)))
                 made.append(gif_path)
                 if clip.startswith('thrust') and len(drawn) == n and per_frame and kind == 'can':
@@ -764,6 +1050,18 @@ def clip_judge(clip, out, dirs, speed=3, looks=None, notool=False):
                     can_gif(lambda k, t: today_can_frames(f, n, today_body, t)[k],
                             os.path.join(out, 'today_%s_%s_gametiming.gif' % (clip, f)), CAN_MS, CAN_REST_MS)
                     can_soil_view(new, os.path.join(out, '%s_%s_%s_soil_4x.png' % (clip, b, f)))
+                elif clip.startswith('thrust') and len(drawn) == n and per_frame and kind == 'rod':
+                    # rod round 1: one cast at the game's timing (ROD_SEQ: the power rising through 1-3, let go at the top,
+                    # the cast 4-6, the float landing, the wait, a bite), on a wide canvas with a good cast's line; and the
+                    # side-on hold in the four rods' colours
+                    bodies = [None if own else fr for fr in cut(sheet, r, n)]
+                    wide = dict(pad=ROD_WIDE, bottom=ROD_WIDE[1], d_m=ROD_WIDE_M)
+                    rod_gif(lambda k, st, u, t: thrust_rod_rgba(b, f, k, body=bodies[k], line=(st, u), t=t, **wide),
+                            os.path.join(out, '%s_%s_%s_gametiming.gif' % (clip, b, f)))
+                    rod_gif(lambda k, st, u, t: today_rod_frames(f, n, today_body, line={k: (st, u)}, t=t, **wide)[k],
+                            os.path.join(out, 'today_%s_%s_gametiming.gif' % (clip, f)))
+                    if f in 'EW':
+                        rod_grades(b, f, (3, 5, 7), os.path.join(out, '%s_%s_%s_rods_4x.png' % (clip, b, f)))
                 elif clip.startswith('thrust') and len(drawn) == n:
                     # the game's timing: the swing once over 0.72 s, then the ready pose between swings
                     gif_timed(new, os.path.join(out, '%s_%s_%s_gametiming.gif' % (clip, b, f)),
