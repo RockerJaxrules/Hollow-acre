@@ -49,4 +49,13 @@ Small studies of the basic forms everything is built from. Draw one, critique it
   `short_dH`; `hair.py drill <folder>` builds judge/her_hair_d3). Both: one crescent of F per clump (a 2-row core 4-5 px
   wide, a stem up the clump's edge, E ends, 1-2 px of D between pieces) lined up in one band; the crown nicked and lock
   ends stepping out down the swept side; the tucked side brought down over the temple to two rows of forehead. G at E's
-  volume; H with the top 4-5 px over the skull, the sides a pixel fuller and bolder tips. Pending the critic.
+  volume; H with the top 4-5 px over the skull, the sides a pixel fuller and bolder tips. Verdict: G 5.0, H 5.0 against
+  Sun Haven NPC hair at 7.0-8.0, nothing BLOCKING: the clumps as shapes held; H's taller dome read as a kid's mop; G's
+  upper outline still a smooth arc at 1x (1 px nicks are faint: tips need 2 px proud over a notch, the crown nick 2 deep
+  with outline on three sides), a 5-6 px stretch of mid split the front band, the back's crescents still four lights, a
+  level tucked edge over her left eye read as a brim and the back's lower borders ran vertical (the comb).
+- **17 closes** (the coordinator, after d3): the comparison for player hair became Sun Haven's own player wigs (decision
+  15), against which round 2's items already scored 0.5-1.5 short of the pass (6.5), so the drill's construction (clump
+  shapes lit once, crescents in one band, tips on the crown and the swept side only, one outline in the hair's darkest)
+  moves into the four items: B6 round 3 (judge/her_hair_r3), measured first against five short wigs (LESSONS "P1 B6
+  hair r3, measured first").

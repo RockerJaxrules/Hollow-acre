@@ -4989,6 +4989,61 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   about 28 px (cores, E ends and D between); the outer two higher, the middle two side by side on one row with 1 px of D
   between. Count pieces 8-connected: a diagonal touch joins two pieces into one (G's third and fourth read as one 17 px
   piece until a stem moved a pixel).
+- [P1 B6 hair drill d3 critic: G 5.0, H 5.0 against Sun Haven NPC hair at 7.0-8.0; nothing BLOCKING; the drill closes]
+  **A 1 px nick is faint at 1x** [repeated: d2 "a ragged hem does not save a smooth top"]: G's crown nick and parting
+  notch (1 px each) left the top a smooth arc with 1-2 tips above the eyes; a tip needs to stand 2 px proud over a
+  notch 1-2 px deep, and a crown nick 2 rows deep with the outline on three sides.
+- [P1 B6 hair drill d3 critic] **A level hair edge over the brow with the brow shadow under it reads as a brim**
+  [repeated: r1 "bowl cut", d3 "a tucked clump goes dark"]: 5 px of level outline over her left eye plus her bob's two
+  shadow pixels is a 2 px dark line; run the edge as a diagonal from the parting.
+- [P1 B6 hair drill d3 critic] **A taller dome reads younger**: H's top 4-5 px over the skull read as a kid's mop; at
+  this head size short hair stays about 2 px over the skull.
+- [P1 B6 hair r2 re-judged against the player wigs: short 6.0, crop 5.0, pixie 5.5, buzz 5.0 against five wigs at 7.0,
+  6.0, 6.5, 6.5 and 7.0] **Light each mass once** [repeated: d1 "stroke texture"]: the best wigs light 3-4 big clumps
+  once with a crisp shine; 1 px dashes over every part (crop, pixie) read as texture and make two cuts look alike at 1x
+  (same width, same fringe band, same speckle). Tell two cuts apart by OUTLINE, FRINGE and VOLUME, not colour.
+- [P1 B6 hair r2 wig critic] **A lock ending at temple height pointing straight out reads as a wing**: end a flick
+  below the earlobe, angled down and out (1 out per 2 down), tapering 3 px to 1. **Creases evenly spaced from crown to
+  hem read as melon ribs** [repeated: r19 wicker, d1 spokes]. **A flat dark dome reads as a swim cap**: a buzz needs its
+  upper-left third lifted to the base with a few lit strokes, its outline stepping in above each ear, and the hair's
+  own hue (B-heavy reads maroon).
+- [P1 B6 hair r3, measured first] How Sun Haven's short PLAYER wigs (player_clothing_worn_FBLR/wigs, F R B L at their
+  native size, the comparison since decision 15; STUDY AND MEASURE ONLY, nothing traced, copied or kept) light a mass,
+  each pixel typed by tone role (another colour's under-layer or a bow counted apart); shares are of the pixels inside
+  the outline, deep / shadow / mid / light / shine:
+
+  | wig (its score beside ours, r2w) | front: size, colours | front shares, lit | lit clumps (front, >= 5 px) | shine pieces (front) | back |
+  |---|---|---|---|---|---|
+  | Student Windswept (7.0) | 25x22, 5 (the outline and 4 hair tones) | 12 / 22 / 0 / 54 / 12, lit 66 % | 3: 68, 32, 14 px | 3 of 6-9 px, each a short run at its clump's upper outer edge, straight on the lit body | 25x27, lit 24 % and only in the upper half (the crown clumps' tops, 2 pieces); the lower two thirds one shadow tone, deep at the sides, three short deep lines near the hem; a smooth round hem |
+  | Elvish Bob (7.0) | 33x28, 12 (a bow) | 0 / 29 / 0 / 45 / 25 (two pale steps), lit 71 % | 4: 91, 32, 21, 21 px | 4 of 10-21 px | 32x29, lit 57 %: one lit mass with a U band of the pale step across the middle, short 1 px shadow streaks inside, the hem notched every 2-4 px |
+  | Snow Day Windswept (6.5) | 32x28, 14 (white over a blue under-layer) | 0 / 15 / 30 / 37 / 17, lit 55 % | 3: 50, 28, 24 px | 3 of 9-14 px | 9 small clumps of 5-20 px, lit 38 %, a ragged hem |
+  | Pop Sensation Emo (6.5) | 29x30, 9 (purple over green) | 34 / 30 / 0 / 23 / 13, lit 36 % | 7 of 10-19 px | 8 of 2-10 px | lit 33 %, the green under-layer below |
+  | Pop Sensation Cool (6.0) | 30x29, 12 | a dark brown outer mass with NO lit step (two tones and the outline) over pink strands | none | none | all dark, two tones |
+
+  Size against a head: the wigs are 25-33 px wide and 22-30 tall over a face opening 12-17 px wide whose top is 10-17
+  rows under the hair's top (the creator's salon view: a face about 19-20 px wide under hair about 32 px wide); ours
+  are 22-30 px wide over her 20 px skull, the top 1-2 px over it. Outline: the body's #2e1a01 on four of five (one in
+  the hair's own dark down its sides); our ruling stays the hair's darkest A.
+  What it says: the higher scores light the front 55-71 % in 3-4 BIG clumps (the biggest 50-91 px) with 3-4 crisp shine
+  pieces of 6-21 px laid straight on the lit body; many small clumps with many small pieces (Emo) score lower, and a
+  mass with no lit step scores lowest. A back may be dark (a lit crown over a calm shadow lower two thirds and a smooth
+  round hem) or lit (one mass crossed by a U band, a notched hem); both are calm below the crown.
+- [P1 B6 hair r3, my own notes] **A straight cream band across the brow reads as a headband**: the pixie's wedge typed
+  with its top two rows cream along its whole length read as a band at 4x; cream only on the thick end by the parting
+  (a 6 px crescent), the thin end lit E darkening to its tip, read as a lock.
+- [P1 B6 hair r3, my own notes] **Over her eyes the hair's lowest row is 25**: her eyes' top outline is on row 27
+  (x18-21, x27-29), so a fringe outline on row 26 there doubles it; the fringe's edge sits on row 25 over the eyes and
+  may dip to row 26 only between them (x22-26) or at the temples.
+- [P1 B6 hair r3, my own notes] **Where the hair ends on her head's own outline, end it in fill**: a hair outline right
+  above or beside the head's outline (the nape, the jaw under a side lock, a wisp's foot on the ear's join) is a 2 px
+  dark line (hair.py's doubled check finds it); a B or C fill pixel resting on the head's outline lets that outline be
+  the edge.
+- [P1 B6 hair r3, my own notes] **A buzz hairline as a soft edge**: I drew the buzz's hairline and sideburns as a B/C
+  edge on the skin and kept the A outline to the silhouette, so the forehead is not ringed like a cap's rim (my
+  choice; the critic will say whether it reads).
+- [P1 B6 hair r3, tooling] **Type rows as positioned segments with an overlap check**: 16 grids hand-typed as full
+  rows drifted a pixel whenever a run was miscounted; rows typed as "x:letters" runs, built by a helper that refuses
+  an overlap, put every run where it was meant (a gap shows as an empty pixel at 12x).
 - [P1 B4 rod, measured first] Sun Haven's one fisher at 1:1 (npc_animations/Peter_fish_frames.png: 17 frames of 54x56,
   the GIF at 250 ms a frame; STUDY AND MEASURE ONLY, nothing traced, copied or kept; INDEX.md lists no other fishing or
   casting strip), beside today's rod (src/toolfx.js drawRod and rodFrame, src/fish3.js fishDraw, spr/lpc/farmer_rod.json)
