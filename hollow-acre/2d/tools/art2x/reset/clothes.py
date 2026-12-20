@@ -7,6 +7,7 @@ views and the critic folder (P1 B5).
     python3 -I clothes.py judge <folder>        the critic folder (clothes_judge.py). Write it to judge/ (gitignored) or the
                                                 scratchpad
     python3 -I clothes.py night                 the night and grey value gaps of every item's first pick (nightcheck)
+    python3 -I clothes.py lock <id> <round>     write the item's lock folder (locked/clothes_<id>_r<round>; never over one)
 
 The looks are composed two ways, and the checks hold that they agree:
   - in her PAINT ORDER (as her sample pastes its parts): the base's back parts, its body, the items by depth (bottom 30,
@@ -33,7 +34,9 @@ The checks:
     pixel shows above the waistband; with a bottom, no underwear pixel shows below it;
   - the keyed regions (clothes_f.REGIONS) mark skin only, and every region is present in every facing;
   - night (STANDARD §3, §9; CLOTHES2's night rule): each item's median moonlit luma is 0.08 or more from her skin's, and
-    from her hair's where they touch (or a lit edge along it).
+    from her hair's where they touch (or a lit edge along it);
+  - the item locks (ITEM_LOCKS, check_item_locks): each locked item's drawing, data and palette as locked, 0 px, and its
+    composed look the same wherever the item shows (a redrawn base may change what shows around it).
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -490,6 +493,89 @@ def check():
                   'regions' % (f, len(LOOKS)))
         bad += b
     bad += nightcheck(quiet=True)
+    bad += check_item_locks()
+    return bad
+
+
+# ---- the item locks. An item that passes is locked AT REST as its DRAWING (clothes_f.ITEMS[<id>], every facing), in a
+# folder modelled on the tool locks (sheet.TOOL_LOCKS): locked/clothes_<id>_r<round>/ holds
+#   item.json                       the item's data: its slot, sheet, depth and step keys, its first-pick palette, and per
+#                                   facing its origin and rows (the letters as typed)
+#   f_clothes_<id>_<F>.png          the drawing alone in its first picks, at its place in the 48x64 frame
+#   f_clothes_<id>_look_<F>.png     its composed look (by depth, as the views and the critic folder) over the base, with
+#                                   her other pieces (LOCK_LOOK) and her bob
+# check_item_locks() holds the drawing, its data and its palette at 0 px. The base under it may change (round 2 redraws
+# it), so the look may differ AROUND the item, never on it: every pixel where the item shows now must be as locked.
+# P1 B5 round 1: the TANK (at rest) passed under the same-round rule (critic A 6.0 against the best hidden top 6.0, critic
+# B 6.0 against 5.5; nothing BLOCKING; both beat today's) and the SHORTS (at rest) passed (A 5.5 against 5.5, B 6.0
+# against 5.0; nothing BLOCKING; both beat today's); a fresh render matched judge/her_clothes_r1, every file 0 px. Locked
+# at round 1. The bare base did not pass (BLOCKING in both) and is redrawn in round 2.
+LOCKED = os.path.join(HERE, 'locked')
+ITEM_LOCKS = {'tank': 'clothes_tank_r1', 'shorts': 'clothes_shorts_r1'}
+LOCK_LOOK = {'tank': ['tank', 'trousers', 'boots'], 'shorts': ['shorts', 'blouse', 'boots']}
+
+
+def item_rgba(iid, f):
+    """the item's drawing alone, in its first picks, at its place in the frame"""
+    r, x, y = item_part(iid, f)
+    return C.render(C.compose([(r, x, y)]), item_pal(iid))
+
+
+def lock_data(iid, rnd):
+    slot, sheet, keys = CF.ITEM_SLOT[iid]
+    return {'item': iid, 'round': rnd, 'slot': slot, 'sheet': sheet, 'z': item_z(iid),
+            'keys': keys[slot][2], 'palette': item_pal(iid), 'look': LOCK_LOOK[iid],
+            'facings': {f: {'origin': list(CF.ITEMS[iid][f][:2]), 'rows': C.part(CF.ITEMS[iid][f][2])}
+                        for f in FACINGS if f in CF.ITEMS[iid]}}
+
+
+def write_lock(iid, rnd):
+    """write locked/clothes_<id>_r<round>/ from the item as it is now; never over an existing lock"""
+    import json
+    d = os.path.join(LOCKED, 'clothes_%s_r%d' % (iid, rnd))
+    if os.path.exists(d):
+        raise SystemExit('%s exists: a lock is never written over' % d)
+    os.makedirs(d)
+    with open(os.path.join(d, 'item.json'), 'w') as fh:
+        json.dump(lock_data(iid, rnd), fh, indent=1, sort_keys=True)
+        fh.write('\n')
+    for f in FACINGS:
+        if f in CF.ITEMS[iid]:
+            Image.fromarray(item_rgba(iid, f)).save(os.path.join(d, 'f_clothes_%s_%s.png' % (iid, f)))
+            Image.fromarray(look_rgba(f, LOCK_LOOK[iid])).save(os.path.join(d, 'f_clothes_%s_look_%s.png' % (iid, f)))
+    print('wrote', d, sorted(os.listdir(d)))
+
+
+def check_item_locks(quiet=False):
+    """each item lock: the drawing, its data and its palette as locked (0 px); its look the same wherever the item shows"""
+    import json
+    bad = 0
+    for iid, folder in sorted(ITEM_LOCKS.items()):
+        d = os.path.join(LOCKED, folder)
+        J = json.load(open(os.path.join(d, 'item.json')))
+        rnd = J['round']
+        same = lock_data(iid, rnd) == J
+        if not same:
+            print(iid, 'lock', folder, ': its DATA CHANGED (the rows, the origin, the palette or the slot)')
+            bad += 1
+        for f in FACINGS:
+            if f not in J['facings']:
+                continue
+            want = SH.rgba_png(os.path.join(d, 'f_clothes_%s_%s.png' % (iid, f)))
+            nd = int((item_rgba(iid, f) != want).any(-1).sum())
+            # the item's own drawing in the lock's data, rendered in the lock's palette, against the lock's PNG
+            e = J['facings'][f]
+            nj = int((C.render(C.compose([(e['rows'], *e['origin'])]), J['palette']) != want).any(-1).sum())
+            lk = SH.rgba_png(os.path.join(d, 'f_clothes_%s_look_%s.png' % (iid, f)))
+            now = look_rgba(f, J['look'])
+            diff = (now != lk).any(-1)
+            on = diff & (item_layer(iid, f) != '.')
+            bad += (nd > 0) + (nj > 0) + (int(on.sum()) > 0)
+            if nd or nj or on.any() or not quiet:
+                print('%-6s %s lock %s: the drawing %d px different (the lock\'s data %d px off its PNG); the look (+ %s) %d '
+                      'px different, %d of them on the %s%s' % (
+                          iid, f, folder, nd, nj, ', '.join(J['look'][1:]), int(diff.sum()), int(on.sum()), iid,
+                          '' if not (nd or nj or on.any()) else '  FAIL'))
     return bad
 
 
@@ -567,6 +653,8 @@ if __name__ == '__main__':
         view(sys.argv[2], sys.argv[3].split(',') if len(sys.argv) > 3 else None)
     elif cmd == 'night':
         sys.exit(1 if nightcheck() else 0)
+    elif cmd == 'lock':
+        write_lock(sys.argv[2], int(sys.argv[3]))
     elif cmd == 'judge':
         import clothes_judge
         clothes_judge.main(sys.argv[2])
