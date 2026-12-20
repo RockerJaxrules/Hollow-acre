@@ -5657,6 +5657,53 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   compared with the draft 0 px in all 8 frames. With the tree shared, the checks and the critic folder run on an export of
   HEAD with my hunks only (a filtered patch), and the logs are edited on HEAD's copy and the working copy alike.
   judge.axe_n_round1 composes the kept round for the N stump view's context rows and its own GIF.
+- [P1 B4 axe S r3 critics, A S 6.0, B S 5.5 (hidden thrust_x 4.0 and 6.5); nothing BLOCKING in either; A "it ships, but
+  nothing to spare"] **On the drop toward the camera the head passes BELOW her jaw, never beside her face**
+  **[repeated: S r2 critics "a head flipped flat beside the cheek reads as a sideways swing"]**: round 3's 4 kept the head
+  on 3's column but at eye level, straddling her hair's outline beside her eye, under a forearm arched over her brow: a
+  hand clapped to her head in stills, and 5 px outside the line from 3's head to 5's (the drop bulged round her side
+  before hooking in). Its eye belongs on her shoulder cap under the jaw, a row of her neck between the two outlines, on
+  the line from 3 to 5; the fist at the jaw's outer edge, the forearm up and out over the hair to the elbow past it.
+- [P1 B4 axe S r3 critics] **A smear that crosses her chest is a grey patch or a sash at 1x** **[repeated: N r1 critics
+  "a long raised upper arm is a sash"; S r3 my own note "a straight smear from over her shoulder must cross her"]**: even
+  faint (q with an m core) and with her arm, fist and handle left in front, the band over her blouse and hair read as a
+  sleeve or sash, not motion. Run it where the path leaves her outline: from the front, the bit's sweep down the outer
+  side of the handle.
+- [P1 B4 axe S r3 critics] **The recovery and the step into the rest are one budget** **[repeated: S r2 critics "a recovery
+  of more than 20 px is a snap"]**: 7 at 20 px from the bite left 25-27 px into the rest's 400 ms hold, which pops every
+  chop. One frame between two points can only halve their distance: with the bite and the rest 47 px apart no 7 can be
+  within 22 px of both, so the rest has to come nearer (round 4 lowered it 5 rows to 42.7 px).
+- [P1 B4 axe S r3 critics] **The chop's weight is in the body, again** **[repeated: S r1 critics; N r1 critics]**: a
+  torso that rises 2 px and drops 3 as one block, a free arm dead through 0-4 and a head climbing an even 4 px a frame
+  read as the arm alone lifting (creep). The climb accelerates (2, 5 and 8 rows), the shoulders lift a px a frame with
+  the torso stretching, the free arm swings out on the wind-up and back on the chop. **A chip whose light row tops it is a
+  speck on the light ground** **[repeated: S r1, r2 critics; N r1 critics]**; **a fist and cuff in the lit skin and cream
+  is a pale box in grey** **[repeated: S r2 critics]**.
+- [P1 B4 axe S r4, drafting; my own notes] **The recovery as a carry: frame 0's head turned 45 degrees, the handle out of
+  the eye down and to the right** keeps the bit on the left and reads as the hatchet held across her front, the head at
+  her right shoulder and the fist at her waist: the way back to the shoulder, halfway. The anti-diagonal mirror of the hit
+  view (the same 45 degrees with its beard hanging) read as a long blade pointing down; the rotated rest view kept frame
+  0's horn, beard and stub over the eye.
+- [P1 B4 axe S r4, my own notes] **Lowering the rest moves the whole climb**: the rest 5 rows lower to bring it within
+  44 px of the bite gave the wind-up room to accelerate, but each lift frame's fist came lower and its elbow out to a level
+  sleeve under the bob (round 2's lift pose then fits 2, three rows higher, not 1); 1 is a small rise at the shoulder's
+  front (2 rows) with the elbow still at her side. A torso band risen 2 with the middle band 1 (_RS2) on a body risen 1
+  stretches her a px more than round 3's 3 and puts the upper arm's end below her shoulder line: close it under a nub.
+- [P1 B4 axe S r4, my own notes] **From the front the smear can stay off her body only beside the handle**: the chop's
+  path from her shoulder to the stump lies over her corset and apron; only the bit's sweep, down the handle's outer side
+  between her fist and the stump, is open ground. Pinned to the handle's outline with a split streak parallel to it, an
+  uneven outer edge and head-wide only at the bottom (a 2 px strip right of the handle there), it reads as the axe's blur.
+  **A 3x3 chip with a 3 px bark corner reads as a chunk at 1x only on open ground**: over the stump's rim or her body it
+  vanishes; beside the stump's top it holds on both grounds.
+- [P1 B4 axe S r4, my own notes] **A fist at her jaw's outer edge has no outline of its own against the cheek**: where
+  her face meets her hair with no outline (the cheek's skin beside the hair), the fist's outline column becomes the
+  hair-face line, so the fist touches her face; on 4 (50 ms) it is there by ruling, the head below the jaw carrying the
+  read.
+- [P1 B4 axe S r4, tooling] **A haft helper's argument order made the vertical hafts zigzag**: run(x, y, n, every, sign)
+  called as run(x, y, n) stepped a column a row; read every draft's haft in the text dump, not only the 3x view. The tree
+  was shared again (the facing-N artist's work in progress in tools_f, grids_f and judge): the checks and the critic
+  folder ran on an export of HEAD with my hunks only (a filtered patch), and the port was compared with the draft 0 px.
+  judge.AXE_S_CONTEXT = 3 shows round 3 under ours.
 - [P1 B4 axe N r2 critics, A N 5.0, B N 5.0 (hidden thrust_x 4.5 and 4.5); both beat today's and round 1; A BLOCKING the
   smear, B nothing] **Dark streaks inside a pale smear are tines: a fork or rake in grey and at night, a feather or whisk
   on the light ground** **[repeated: axe r3 "strips a RAKE"; N r2 own notes "a 50% dither on a diagonal band a comb"]**:
