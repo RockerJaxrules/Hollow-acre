@@ -1913,3 +1913,232 @@ HOE['N'] = [
          front=None,
          tip=(10, 59), smear=None),   # 7
 ]
+
+CAN = {}
+# ---- the WATERING CAN, her thrust rows 12-15 in the can's own sheet (P1 B4, can round 1; E and W the priority, S and N
+# working versions). main.js plays it as the 'water' action (game.js doWater: 1.1 s, frameOf: 8 even frames of 137.5 ms),
+# not on the swing's TH, and on frames 3-6 the engine draws the water itself (toolfx.js waterStream: a 2 px stream in the
+# game's two blues, flowing every frame, a dark wet patch and two hopping drops where it lands) from the spout's tip to
+# the square in front of her (main.js wto). Measured first (LESSONS "P1 B4 can, measured first"): Sun Haven's watering
+# holds a tub-like can in one hand at the hip, tips it forward about 45 degrees so the stream leaves its front, holds the
+# pour, and tips it back; the figure barely moves; a thick curved stream to the ground in front and a splash.
+#   - THE WATER LIVES IN THE ENGINE, not in the art: the square it lands on lies past the 48x64 cell (main.js aims it
+#     0.9 m ahead side on, 29 px from her anchor, the cell's edge 23 px; facing S 1 m below her feet), the per-frame tool
+#     sheets keep every part inside the cell, and the engine's stream flows inside each 137 ms frame, which four still
+#     frames can't. So each frame's tip is the rose's mouth, where the game's water starts, and the smear slot stays empty
+#     (P1_ROLLOUT §4.4: toolOverlay reads a tip per frame for hitFx, the water and the line)
+#   - ONE CAN at one size, drawn per angle, never a rotated stamp: a tank (11 wide, 9 tall with its outline) with a lit lid,
+#     a hoop band and its lit side, a handle over the top (her fist closed on it: the grid leaves the fist's pixels empty,
+#     her own fist shows), a long spout rising from the tank's lower front, and a grey rose at its end (g r i: today's
+#     rose greys, fixed, never recoloured). The tank and spout in TOOL_PAL's s b m l e, so the game recolours them by the
+#     can's grade (tin first: METAL.tin, green), the outline the reset's o. Side on three views: _CV0 level, _CV25 tipped
+#     about 27 degrees (the spout level) and _CV50 tipped about 50 degrees (the spout pointing down at the soil ahead), each
+#     typed by hand: the two turned views were planned over the level view's outline turned and printed as pixel
+#     coverage, and over a nearest-neighbour turn of its letters (planning only, nothing kept), then every pixel typed and
+#     lit again from the top left. Each W view is its E view mirrored and lit again by hand (the tank's lit side, its lid
+#     and the handle's legs on the screen's left; the spout and the rose as mirrored)
+#   - side on: 0 the rest, the can hanging from her fist at the front of her waist; 1 the lift, 2 px forward and a row up;
+#     2 the tip begins (_CV25) with her arm reaching out; 3 the pour (_CV50), the shoulders a px in; 4 held, the knees give
+#     a px; 5 held, the shoulders a px further in; 6 the tip back (_CV25); 7 lowering, a px down
+PAL['g'] = '#464953'      # can round 1: the rose's dark grey (toolfx.js TOOL_PAL g), never recoloured
+PAL['r'] = '#868a93'      # its mid grey (TOOL_PAL h, which here is the haft's lit edge, so a letter of its own)
+PAL['i'] = '#d7d8da'      # its light, the rose's face (TOOL_PAL i)
+# the level view, side on facing E: the handle's legs under her fist (its pixels left empty above row 0), the tank, the
+# spout rising from its lower front to the rose, whose face looks up and forward
+_CV0 = """
+..omooooboo......oo.
+..omo..obo......orio
+.ooolooloo.....orrio
+oelllllllmo...orgrio
+oelmmmmmmbbo.olggro.
+olbbbbbbbbsoollbboo.
+oelmmmmmmmbollbbo...
+olmmmmmmmbbbbboo....
+olmmmmmmmbbsoo......
+.obbbbbbbbso........
+..ooooooooo........."""
+# tipped about 27 degrees: the lid sloping down to the front, the spout level, the rose's face looking forward; her fist
+# on the handle's collar over cols 8-13, rows 0-1
+_CV25 = """
+.....................
+.....................
+.....oo.oooooo.......
+....oelooomlbo.......
+....oemllommbo.......
+...olbmmmlloo........
+...oembbmmmlloo......
+..oemmmmbbmmmllo.....
+..oemmmmmmbbmmbo.....
+.oemmmmmmmmmbbo....o.
+..oosmmmmmmmmboooooio
+....oosmmmmmblllllrio
+......oosmmbbbbbbbrio
+........oossoooooogro
+..........oo......ogo
+...................o."""
+# tipped about 50 degrees, the pour: the tank stood on its front corner, the spout pointing down and forward at the soil,
+# the rose's face low; her fist on the handle's collar over cols 10-15, rows 1-2
+_CV50 = """
+....................
+.......o............
+......oeo...........
+.....oellooooooo....
+...ooebmmlomlbo.....
+..oemmmbmmlombo.....
+.oemmmmmbmmloo......
+.obmmmmmmbmmlo......
+..osmmmmmmbmlo......
+...osmmmmmmbmbo.....
+....osmmmmmmbo......
+.....osmmmmblloo....
+......osmbbbbblloo..
+.......ossoooobblio.
+........oo....oobrio
+................ogro
+.................ogo
+..................o."""
+# the W views: mirrored, lit again by hand from the top left
+_CV0_W = """
+.oo......oomoooobo..
+oiro......omo..obo..
+oirro.....ooloolooo.
+oirgro...oelllllllmo
+.orgglo.oelmmmmmmbbo
+.oobblloolbbbbbbbbso
+...obblloelmmmmmmmbo
+....oobbblmmmmmmmmbo
+......oolmmmmmmmmmbo
+........obbbbbbbbso.
+.........ooooooooo.."""
+_CV25_W = """
+.....................
+.....................
+.......oooooo.oo.....
+.......omlbooolmo....
+.......ommbollmbo....
+........oollmmmbmo...
+......oollmmmbbmbo...
+.....ollmmmbbmmmmbo..
+.....olmmbbmmmmmmbo..
+.o....olbmmmmmmmmmbo.
+oiooooobmmmmmmmmsoo..
+oirlllllbmmmmmsoo....
+oirbbbbbbbmmsoo......
+orgoooooossoo........
+ogo......oo..........
+.o..................."""
+_CV50_W = """
+....................
+............o.......
+...........oeo......
+....oooooooelmo.....
+.....omlboemmbloo...
+.....omboemmbmmmlo..
+......ooemmbmmmmmlo.
+......olmmbmmmmmmbo.
+......olmbmmmmmmso..
+.....obmbmmmmmmso...
+......obmmmmmmso....
+....oollbmmmmso.....
+..oollbbbbbmso......
+.oilbboooosso.......
+oirboo....oo........
+orgo................
+ogo.................
+.o.................."""
+# each view's tip (the rose's mouth, where the water starts) in the view's own grid
+_CV_TIP = {_CV0: (18, 1), _CV25: (19, 11), _CV50: (18, 14)}
+_CV_W = {_CV0: _CV0_W, _CV25: _CV25_W, _CV50: _CV50_W}
+# E, side on: (view, origin); every view the front part (the can hangs on her near side, in front of her)
+_CE = [(_CV0, (26, 47)), (_CV0, (28, 46)), (_CV25, (25, 44)), (_CV50, (24, 43)), (_CV50, (24, 44)), (_CV50, (25, 44)),
+       (_CV25, (26, 44)), (_CV0, (27, 48))]
+
+
+def _can_side(spec, mirror=False):
+    """one side-on facing's 8 entries from (view, origin) in E's frame px; W mirrors each about her axis (x' = 49 - x),
+    the view swapped for its own W drawing"""
+    out = []
+    for view, (x0, y0) in spec:
+        w = len(C.part(view)[0])
+        tx, ty = _CV_TIP[view]
+        if mirror:
+            view, x0, tip = _CV_W[view], 50 - x0 - w, (49 - (x0 + tx), y0 + ty)
+        else:
+            tip = (x0 + tx, y0 + ty)
+        out.append(dict(origin=(x0, y0), back=None, front='\n' + '\n'.join(C.part(view)), tip=tip, smear=None))
+    return out
+
+
+CAN['E'] = _can_side(_CE)
+CAN['W'] = _can_side(_CE, mirror=True)
+TOOLS = ('axe', 'pick', 'hoe', 'can')
+
+# ---- can round 1, facing S and N (working versions; the axe, pick and hoe lessons: nothing across her face, nothing over
+# the crown, nothing between the legs, no halo, no thin full-height stream: the engine's water starts low, at the rose
+# beside her boot facing S). The can hangs on her screen-right side from her fist over the handle and is seen end on, the
+# one tank at its one size (11 x 9 inside the outline, as side on):
+#   - S (_CS0): the tank's front face, its lid lit, the hoop band, the grey rose face on toward the camera over its lower
+#     front (the spout behind it, pointing at the camera); tipped toward the camera to pour (_CS50): the lid shows as a lit
+#     band, the face shortens, the spout drops out under the tank and the rose hangs below it, beside her right boot
+#   - N (_CN0): the tank's back, the spout running away from the camera so the rose shows over its far right rim; tipped
+#     away to pour (_CN50): the tank's underside shows, the rose comes round its right side, where the engine's short fall
+#     of water starts (main.js: facing N the stream falls 6 px from the tip)
+#   - S 0 rest; 1 the lift; 2 reaching forward; 3 the pour; 4 held, the knees give a px; 5 held, the can a px lower; 6 the
+#     pour easing as the knees straighten; 7 lowering. N the same, from behind
+# The fist's pixels are left empty (cols 3-8 over the tank's top), as side on
+_CS0 = """
+.oooooooooo.
+oellllllllmo
+oelmmmmmmmbo
+olbbbbbbbbso
+oeloooooobbo
+oeloiirrobbo
+oeloirrgobbo
+olmorrggobso
+obbooooooobo
+.obbbbbbbso.
+..oooooooo.."""
+_CS50 = """
+.oooooooooo.
+oellllllllmo
+oeelllllllmo
+olbbbbbbbbso
+oelmmmmmmmbo
+olmmmmmmmbbo
+.osbbllbbso.
+..ooolbooo..
+...oiirro...
+...orrggo...
+....oooo...."""
+_CN0 = """
+..........ooo.
+.........orgro
+.........ogggo
+.oooooooooloo.
+oellllllllmo..
+oelmmmmmmmbo..
+olbbbbbbbbso..
+oelmmmmmmmbo..
+olmmmmmmmmbo..
+olmmmmmmmbbo..
+.obbbbbbbbo...
+..oooooooo...."""
+_CN50 = """
+.oooooooooo....
+oellllllllmo...
+oelmmmmmmmbo...
+olbbbbbbbbsoooo
+oelmmmmmmmblrio
+olmmmmmmmmbbggo
+olmmmmmmmbbsooo
+osssssssssso...
+.ossssssssso...
+..ooooooooo...."""
+_CV_TIP.update({_CS0: (5, 6), _CS50: (5, 9), _CN0: (11, 1), _CN50: (13, 4)})
+# (view, origin) per frame; every view the front part (the can hangs at her side, over her hip)
+_CS = [(_CS0, (28, 48)), (_CS0, (28, 46)), (_CS0, (29, 47)), (_CS50, (29, 47)), (_CS50, (29, 48)), (_CS50, (29, 49)),
+       (_CS50, (29, 47)), (_CS0, (28, 49))]
+_CN = [(_CN0, (31, 45)), (_CN0, (31, 43)), (_CN0, (32, 44)), (_CN50, (32, 47)), (_CN50, (32, 48)), (_CN50, (32, 49)),
+       (_CN50, (32, 47)), (_CN0, (31, 46))]
+CAN['S'] = _can_side(_CS)
+CAN['N'] = _can_side(_CN)

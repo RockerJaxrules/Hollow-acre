@@ -3601,6 +3601,219 @@ THRUST_HOE_W = (THRUST_PICK_W[:2]
                    dict(THRUST_PICK_W[5], arms=[('hoegrip', 'over'), ('hoebite', 'over')]),
                    dict(THRUST_PICK_W[6], torso=_SH1W, arms=[('hoepull', 'over')])] + THRUST_PICK_W[7:])
 
+# ---- P1 B4 can round 1: the WATERING CAN's own body (her thrust rows 12-15 in the can's own sheet; main.js plays it as the
+# 'water' action, 8 even frames over 1.1 s, the engine's water from the spout on 3-6). Measured first (LESSONS "P1 B4 can,
+# measured first"): Sun Haven's watering holds the can in one hand at the hip, tips it forward about 45 degrees and holds
+# the pour, the figure nearly still. Her can is held in her near hand by the handle over its top, the fist closed on the
+# handle (tools_f CAN leaves the fist's pixels empty, so her own fist shows on it). Side on:
+#   - 'canhang' (0, 7): the arm hanging as the rest's, the forearm forward at the waist into the fist over the handle
+#   - 'canlift' (1): the elbow at the waist, the forearm forward and up a row into the fist 2 px further forward
+#   - 'canout' (2-6): the arm reaching forward and down from the shoulder, the cuff rolled, a short forearm slanting into the
+#     fist (in the skin's shadow step, so the bare limb stays under the face in grey), the fist at the front of her waist
+# The feet stay planted; the lean is light: the shoulders a px into the pour on 3 and 6, two on 5; the knees give a px on
+# 4-5 as she holds the pour and on 7 as she lowers the can. The hair trails on the lift (1), as she leans in (3) and as she
+# eases back (6). The can's own tables only; every W part the E part mirrored about her axis (x' = 49 - x), the sleeve's
+# runs kept in E's order (the lit edge on the screen's left) and the forearm and fist typed again so the fist is lit on its
+# screen-left side, as her W 'ready' keeps them
+B3A_ARMS_E['canhang'] = (22, 38, """
+.oUTo.........
+oUUTRo........
+oUTTRo........
+oUTTRo........
+.oUTRo........
+.oUUUoo.......
+..oQRR2ooooo..
+...oo2233332o.
+.....oo32211o.
+.......ooooo..
+""")
+B3A_ARMS_W['canhang'] = (14, 38, """
+.........oUTo.
+........oUUTRo
+........oUTTRo
+........oUTTRo
+........oUTRo.
+.......ooUUUo.
+..ooooo2QRRo..
+.o3333222oo...
+.o32211oo.....
+..ooooo.......
+""")
+B3A_ARMS_E['canlift'] = (22, 38, """
+.oUTo..........
+oUUTRo.........
+oUTTRo.........
+oUTTRo.........
+.oUTRRo........
+.oUUQRoooooooo.
+..oQRR22223332o
+...oo122223221o
+.....ooooooooo.
+""")
+B3A_ARMS_W['canlift'] = (13, 38, """
+..........oUTo.
+.........oUUTRo
+.........oUTTRo
+.........oUTTRo
+........oUTRRo.
+.ooooooooUUQRo.
+o33322222QRRo..
+o322122221oo...
+.ooooooooo.....
+""")
+B3A_ARMS_E['canout'] = (22, 37, """
+.oUTTo...........
+oUUTTco..........
+oUTTTcco.........
+oUTTcccQo........
+.oUTcccQQo.......
+.oUUQccQ22o......
+..oooooo222ooooo.
+........o2223332o
+.........ooo3221o
+...........ooooo.
+""")
+B3A_ARMS_W['canout'] = (11, 37, """
+...........oUTTo.
+..........oUUTTco
+.........oUTTTcco
+........oUTTcccQo
+.......oUTcccQQo.
+......o22UUQccQo.
+.ooooo222oooooo..
+o3332222o........
+o3221ooo.........
+.ooooo...........
+""")
+THRUST_CAN_E = [
+    dict(legs='stance', arms=[('canhang', 'over')]),
+    dict(legs='stance', arms=[('canlift', 'over')], hair='lag'),
+    dict(legs='stance', arms=[('canout', 'over')]),
+    dict(legs='stance', torso=_SH1, arms=[('canout', 'over')], hair='lag'),
+    dict(legs='crouch1', dy=1, torso=_SH1, arms=[('canout', 'over')]),
+    dict(legs='crouch1', dy=1, torso=_SH2, arms=[('canout', 'over')]),
+    dict(legs='stance', torso=_SH1, arms=[('canout', 'over')], hair='lag'),
+    dict(legs='crouch1', dy=1, torso=_SH1, arms=[('canhang', 'over')]),
+]
+THRUST_CAN_W = [
+    dict(legs='stance', arms=[('canhang', 'over')]),
+    dict(legs='stance', arms=[('canlift', 'over')], hair='lag'),
+    dict(legs='stance', arms=[('canout', 'over')]),
+    dict(legs='stance', torso=_SH1W, arms=[('canout', 'over')], hair='lag'),
+    dict(legs='crouch1', dy=1, torso=_SH1W, arms=[('canout', 'over')]),
+    dict(legs='crouch1', dy=1, torso=_SH2W, arms=[('canout', 'over')]),
+    dict(legs='stance', torso=_SH1W, arms=[('canout', 'over')], hair='lag'),
+    dict(legs='crouch1', dy=1, torso=_SH1W, arms=[('canhang', 'over')]),
+]
+# can round 1, facing S and N (working versions; the axe, pick and hoe lessons for front and back swings: nothing across
+# her face, nothing over the crown, nothing between the legs, no halo). The can hangs on her screen-right side, from her
+# fist over the handle, beside the hip, and tips toward the camera (S) or away (N) there, outside the boots; the other
+# arm rests as in her idle (S: the hand on the hip, ARM_SL_AKIMBO; N: hanging, ARM_SL_EASY), so only the can's arm moves:
+#   - S 'cansr_hang' (0, 7): her idle's easy sleeve, the hand bent forward into a fist at the hip (the forearm comes toward
+#     the camera, so it hides behind the fist); 'cansr_lift' (1) the fist 2 rows up; 'cansr_out' (2-6) a px out and a row
+#     down from the lift as she reaches forward
+#   - N the same from behind, the arm a px further out so the can shows beside her; the fist the back of the hand (2 1)
+B3A_ARMS_S['cansl'] = (10, 37, _G.ARM_SL_AKIMBO)
+B3A_ARMS_S['cansr_hang'] = (29, 37, """
+..ooo...
+.oRRQo..
+.oTRQo..
+.oRRQo..
+.oRQQo..
+.oRQo...
+..oTTo..
+..oQQo..
+..oooooo
+..o3322o
+..o3221o
+..oooooo
+""")
+B3A_ARMS_S['cansr_lift'] = (29, 37, """
+..ooo...
+.oRRQo..
+.oTRQo..
+.oRRQo..
+.oRQQo..
+.oRQQo..
+..oooooo
+..o3332o
+..o3221o
+..oooooo
+""")
+B3A_ARMS_S['cansr_out'] = (29, 37, """
+..ooo....
+.oRRQo...
+.oTRQo...
+.oRRQQo..
+.oRQQQo..
+..oRQQo..
+..oTTQo..
+...oooooo
+...o3332o
+...o3221o
+...oooooo
+""")
+B3A_ARMS_N['cannl'] = (13, 37, _G.ARM_SL_EASY)
+B3A_ARMS_N['cannr_hang'] = (29, 37, """
+..ooo......
+.oRRQo.....
+.oTRQo.....
+.oRRQQo....
+..oRQQo....
+..oRQQo....
+...oTTQo...
+...oQQQo...
+...ooooooo.
+.....o2221o
+.....o2211o
+.....oooooo
+""")
+B3A_ARMS_N['cannr_lift'] = (29, 37, """
+..ooo......
+.oRRQo.....
+.oTRQo.....
+.oRRQQo....
+..oRQQo....
+..oRQQo....
+...ooooooo.
+.....o2221o
+.....o2211o
+.....oooooo
+""")
+B3A_ARMS_N['cannr_out'] = (29, 37, """
+..ooo.......
+.oRRQo......
+.oTRQQo.....
+.oRRQQo.....
+..oRQQQo....
+..oRRQQo....
+...oRQQo....
+...oTTQoooo.
+....ooo2221o
+......o2211o
+......oooooo
+""")
+THRUST_CAN_S = [
+    dict(legs='stance', arms=[('cansl', 'over'), ('cansr_hang', 'over')]),
+    dict(legs='stance', arms=[('cansl', 'over'), ('cansr_lift', 'over')], hair='lag'),
+    dict(legs='stance', arms=[('cansl', 'over'), ('cansr_out', 'over')]),
+    dict(legs='stance', arms=[('cansl', 'over'), ('cansr_out', 'over')], hair='lag'),
+    dict(legs='crouch1', dy=1, arms=[('cansl', 'over'), ('cansr_out', 'over')]),
+    dict(legs='crouch1', dy=1, arms=[('cansl', 'over'), ('cansr_out', 'over', 1)]),
+    dict(legs='stance', arms=[('cansl', 'over'), ('cansr_out', 'over')], hair='lag'),
+    dict(legs='crouch1', dy=1, arms=[('cansl', 'over'), ('cansr_hang', 'over')]),
+]
+THRUST_CAN_N = [
+    dict(legs='stance', arms=[('cannl', 'over'), ('cannr_hang', 'over')]),
+    dict(legs='stance', arms=[('cannl', 'over'), ('cannr_lift', 'over')], hair='lag'),
+    dict(legs='stance', arms=[('cannl', 'over'), ('cannr_out', 'over')]),
+    dict(legs='stance', arms=[('cannl', 'over'), ('cannr_out', 'over')], hair='lag'),
+    dict(legs='crouch1', dy=1, arms=[('cannl', 'over'), ('cannr_out', 'over')]),
+    dict(legs='crouch1', dy=1, arms=[('cannl', 'over'), ('cannr_out', 'over', 1)]),
+    dict(legs='stance', arms=[('cannl', 'over'), ('cannr_out', 'over')], hair='lag'),
+    dict(legs='crouch1', dy=1, arms=[('cannl', 'over'), ('cannr_hang', 'over')]),
+]
+
 # ---- slash S: the crouch to the ground (main.js grabFrame and plantFx; farmer.json's hand points: 0 standing, 1 the
 # hands in front of the thighs, 2-3 at the ground between the feet, 4 in front of the belly, 5 standing). Frames 0 and 5
 # are her idle pose (sample.b3a_frame 'rest'); squat3 the knees bent 3 px, squat7 the deep squat (the knees out past the

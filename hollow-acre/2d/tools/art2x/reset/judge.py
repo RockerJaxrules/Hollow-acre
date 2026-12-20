@@ -28,6 +28,11 @@ tool (src/toolfx.js ported, read only: the grip table, the 3x3 majority rotation
 --notool shows the body alone. Thrust clips also get <clip>_<b>_<F>_gametiming.gif (main.js TH over 0.72 s, 400 ms at
 the ready between swings) and, with a tool, today_<clip>_<F>_gametiming.gif and <clip>_<b>_<F>_soil_4x.png (the frames
 over the game's own tilled soil, 1:1, then at 4x).
+P1 B4 can round 1: thrust_can draws the can per frame where tools_<b>.py has CAN, on a wider canvas (16 px each side, 32
+below) so the engine's water (toolfx.js waterStream, ported) shows landing on the square in front: today's rows with
+today's stamped can and its water, ours with the water from our per-frame tip; its gametiming GIFs use the can's own
+timing (8 even frames over 1.1 s, each pour frame in 4 steps so the stream flows) and its soil views show the water on
+the tilled soil.
 """
 import json, os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -469,6 +474,230 @@ def soil_view(frames, path, scale=4, gap=8):
     out.save(path)
 
 
+# ---- P1 B4 can round 1: the watering can (thrust_can). The game plays it as its own action, not the swing's TH: game.js
+# doWater startAnim('water', 1.1), main.js frameOf over the action's length, so 8 even frames of 137.5 ms. On frames 3-6
+# (main.js `pour`) the engine draws the water itself (toolfx.js waterStream: a 2 px stream in two blues, flowing every
+# frame, a dark wet patch and two hopping drops where it lands), from the spout's tip to the square in front of her
+# (main.js wto, no target: E and W 0.9 m ahead and 0.1 m down, +4 px; S 1.0 m down, -3 px and +3 px across; N a 6 px fall
+# beside the can). Today's can is stamped per facing (toolOverlay's can branch: S and N the end-on views can_f / can_b,
+# their tipped 't' views past 25 degrees, drawn unrotated; E and W the side view rotated by the grip's tilt, W mirrored),
+# in the can's first grade (econ.js TOOL_TIER can[0], tin: METAL.tin by key, the grey rose g h i fixed) with its outline
+# a darker version of its own colour (toolStamp: K = s * 0.5). Ported read only, for the comparison and to show the water
+# the engine draws from our per-frame tip; nothing of it goes into the reset art
+CAN_POUR = (3, 4, 5, 6)
+CAN_MS = [138, 137, 138, 137, 138, 137, 138, 137]     # 1.1 s over 8 frames (GIF times are in 10 ms steps, so 140 / 130)
+CAN_REST_MS = 400
+CAN_PAD, CAN_PAD_BOTTOM = (16, 8), 32                 # wide enough for the stream to land a square ahead (and below, S)
+PPM = 32                                             # src/world.js
+
+
+def can_water_to(f, tip):
+    """main.js wto for a pour frame with no target square (wx = x + fx * 0.9, wz = z + fz * 0.9 + 0.1), in frame px (the
+    anchor at 24, 60); facing N the stream is drawn from the tip 6 px down beside the can (nst + [3, 6])"""
+    if f == 'N':
+        return tip[0] + 3, tip[1] + 6
+    if f == 'S':
+        return 24 + 3, 60 + round(1.0 * PPM) - 3
+    return 24 + (1 if f == 'E' else -1) * round(0.9 * PPM), 60 + round(0.1 * PPM) + 4
+
+
+def _fill(dst, x, y, w, h, rgb, a=1.0):
+    """a canvas fillRect at 1x onto an RGBA array (integer rects, source-over)"""
+    H, W = dst.shape[:2]
+    x0, y0, x1, y1 = max(0, x), max(0, y), min(W, x + w), min(H, y + h)
+    if x1 <= x0 or y1 <= y0:
+        return
+    reg = dst[y0:y1, x0:x1].astype(float)
+    sa, da = a, reg[..., 3:4] / 255
+    oa = sa + da * (1 - sa)
+    col = (np.array(rgb, float) * sa + reg[..., :3] * da * (1 - sa)) / np.maximum(oa, 1e-6)
+    dst[y0:y1, x0:x1, :3] = np.round(col).astype(np.uint8)
+    dst[y0:y1, x0:x1, 3] = np.round(oa[..., 0] * 255).astype(np.uint8)
+
+
+def water_stream(dst, frm, to, t):
+    """src/toolfx.js waterStream(g, from, to, t) at 1x, onto dst (frame px; dst may be padded: pass coordinates in its own
+    px). Math.round is JS rounding (halves up)"""
+    import math
+    jr = lambda v: int(math.floor(v + .5))
+    x0, y0 = frm
+    x1, y1 = to
+    ph = int(math.floor(t * 13)) % 4
+    x1 += [0, 1, 0, -1][ph]
+    y1 += [0, 1, 1, 0][ph]
+    hx = lambda s: tuple(int(s[i:i + 2], 16) for i in (1, 3, 5))
+    _fill(dst, jr(x1) - 4, jr(y1), 9, 2, (28, 16, 8), .32)
+    _fill(dst, jr(x1) - 3, jr(y1) + 2, 7, 1, (28, 16, 8), .32)
+    n = max(16, math.ceil(math.hypot(x1 - x0, y1 - y0) / 1.5))
+    for i in range(n):
+        u = ((i / n) + t * 2.2) % 1
+        x, y = x0 + (x1 - x0) * math.sqrt(u), y0 + (y1 - y0) * u * u
+        hh = max(1, min(3, jr(y1) - jr(y)))
+        _fill(dst, jr(x), jr(y), 2, hh, hx('#e6f4ff') if (i + int(math.floor(t * 13.3))) % 4 == 0 else hx('#7ab8e0'))
+        if hh > 1:
+            _fill(dst, jr(x) + 1, jr(y) + 1, 1, hh - 1, hx('#4a86b8'))
+    k = (t * 6) % 1
+    _fill(dst, jr(x1) - 2, jr(y1) + 1, 5, 1, hx('#a8d4f0'))
+    _fill(dst, jr(x1) - 1, jr(y1), 3, 1, hx('#7ab8e0'))
+    for d in (-1, 1):
+        dx = jr(x1 + d * (2 + k * 4)) - (1 if d < 0 else 0)
+        dy = jr(y1 - 1 - math.sin(k * math.pi) * 3)
+        _fill(dst, dx, dy, 2, 2, hx('#7ab8e0'))
+        _fill(dst, dx, dy, 1, 1, hx('#e6f4ff'))
+        _fill(dst, dx, dy + 1, 2, 1, hx('#3c6e9c'))
+
+
+def can_metal():
+    """METAL.tin (the can's first grade, src/toolfx.js) as {key: rgb}"""
+    import re
+    src = open(os.path.join(ROOT, 'src', 'toolfx.js')).read()
+    m = re.search(r'tin:\{s:\[([^\]]*)\],b:\[([^\]]*)\],m:\[([^\]]*)\],l:\[([^\]]*)\],e:\[([^\]]*)\]\}', src)
+    return {k: tuple(int(v) for v in m.group(i + 1).split(',')) for i, k in enumerate('sbmle')}
+
+
+def today_can_frames(f, n, body_rows, t=0.0):
+    """today's thrust_can frames in facing f as the game draws them at 1x, on the can's padded canvas: the back can, the
+    water (drawn after the back part, so under the body, where the can is behind), the body, the front can, the water (where
+    it is in front), the fists; facing N the stream from the can's tip, after everything (main.js nst)"""
+    import math, re
+    art, pal0 = today_tool_art()
+    src = open(os.path.join(ROOT, 'src', 'toolfx.js')).read()
+    body = src[src.index('const TOOL_ART={'):]
+    tips = {m.group(1): (float(m.group(2)), float(m.group(3)))
+            for m in re.finditer(r'\b(can\w*):\{px:[\d.]+,py:[\d.]+,tip:\[([\d.]+),\s*([\d.]+)\]', body[:body.index('};')])}
+    pal = dict(pal0, **can_metal())
+    pal['K'] = tuple(int(math.floor(v * .5 + .5)) for v in pal['s'])
+    grips = json.load(open(os.path.join(ROOT, 'spr', 'lpc', 'farmer_can.json')))['tool'][f]
+    fists = np.array(Image.open(os.path.join(ROOT, 'spr', 'lpc', 'pl', 'pl_toolf_can.png')).convert('RGBA'))
+    r = {'N': 12, 'W': 13, 'S': 14, 'E': 15}[f]
+    PX, PY = CAN_PAD
+    H, W = 64 + PY + CAN_PAD_BOTTOM, 48 + 2 * PX
+    out = []
+    for k in range(n):
+        gx0, gy0, ang, sc, behind = grips[k]
+        gx, gy = gx0 + PX, gy0 + PY
+        if f in 'SN':
+            name = ('can_f' if f == 'S' else 'can_b') + ('t' if ang > 25 else '')
+            st = tool_stamp(art, pal, name, -90, 1, False)
+            px0, py0, _ = art[name]
+            tip = (gx0 + tips[name][0] - px0, gy0 + tips[name][1] - py0)
+        else:
+            mir = f == 'W'
+            tilt = -(180 - ang) if mir else ang
+            st = tool_stamp(art, pal, 'can', tilt - 90, 1, mir)
+            px0, py0, _ = art['can']
+            sx0, sy0 = (-1 if mir else 1) * (tips['can'][0] - px0), tips['can'][1] - py0
+            a = tilt * math.pi / 180
+            tip = (gx0 + sx0 * math.cos(a) - sy0 * math.sin(a), gy0 + sx0 * math.sin(a) + sy0 * math.cos(a))
+        lay = np.zeros((H, W, 4), np.uint8)
+        for (dx, dy), rgb in st.items():
+            x, y = gx + dx, gy + dy
+            if 0 <= x < W and 0 <= y < H:
+                lay[y, x, :3] = rgb
+                lay[y, x, 3] = 255
+        fr = np.zeros((H, W, 4), np.uint8)
+        pour = k in CAN_POUR
+        wt = t + k * .15
+        ptip = (tip[0] + PX, tip[1] + PY)
+        if f == 'N':
+            wto = can_water_to(f, ptip)
+        else:
+            wto = tuple(v + p for v, p in zip(can_water_to(f, tip), (PX, PY)))
+        if behind:
+            sample.over(fr, lay)
+            if pour and f != 'N':
+                water_stream(fr, ptip, wto, wt)
+        sample.over(fr, can_padded(body_rows[k]))
+        if not behind:
+            sample.over(fr, lay)
+            if pour and f != 'N':
+                water_stream(fr, ptip, wto, wt)
+            sample.over(fr, can_padded(fists[(r - 12) * 64:(r - 11) * 64, k * 48:(k + 1) * 48]))
+        if pour and f == 'N':
+            water_stream(fr, ptip, wto, wt)
+        out.append(fr)
+    return out
+
+
+def can_padded(a):
+    out = np.zeros((64 + CAN_PAD[1] + CAN_PAD_BOTTOM, 48 + 2 * CAN_PAD[0], 4), np.uint8)
+    out[CAN_PAD[1]:CAN_PAD[1] + 64, CAN_PAD[0]:CAN_PAD[0] + 48] = a
+    return out
+
+
+def thrust_can_rgba(b, f, k, body=None, t=0.0):
+    """our thrust_can frame k of facing f on the can's padded canvas: the can drawn per frame (tools_<b>.CAN) in the can's
+    first grade (tin by key, as the game recolours TOOL_PAL's s b m l e; the rest fixed), composed in the game's order, and
+    on the pour frames the engine's water from the drawn tip, where the game would draw it"""
+    m = sample.tools_of(b)
+    pal = dict(m.PAL, **{k2: '#%02x%02x%02x' % v for k2, v in can_metal().items()})
+    if body is None:
+        body = C.render(C.compose(sample.thrust_frame(b, f, k, 'can')), C.PAL[b])
+    e = sample.tool_parts(b, 'can', f, k)
+    PX, PY = CAN_PAD
+    out = np.zeros((64 + PY + CAN_PAD_BOTTOM, 48 + 2 * PX, 4), np.uint8)
+    part = lambda rows, x, y: can_padded(C.render(C.compose([(C.part(rows), x, y)]), pal))
+    x0, y0 = e['origin']
+    sm = e.get('smear')
+    if sm and sm[3] == 'back':
+        sample.over(out, part(sm[2], sm[0], sm[1]))
+    if e.get('back'):
+        sample.over(out, part(e['back'], x0, y0))
+    tip = e['tip']
+    ptip = (tip[0] + PX, tip[1] + PY)
+    wto = can_water_to(f, ptip) if f == 'N' else tuple(v + p for v, p in zip(can_water_to(f, tip), (PX, PY)))
+    pour = k in CAN_POUR
+    if pour and f != 'N' and not e.get('front'):
+        water_stream(out, ptip, wto, t + k * .15)
+    sample.over(out, can_padded(body))
+    if e.get('front'):
+        sample.over(out, part(e['front'], x0, y0))
+        if pour and f != 'N':
+            water_stream(out, ptip, wto, t + k * .15)
+    if sm and sm[3] == 'top':
+        sample.over(out, part(sm[2], sm[0], sm[1]))
+    if pour and f == 'N':
+        water_stream(out, ptip, wto, t + k * .15)
+    return out
+
+
+def can_soil_view(frames, path, scale=4):
+    """the can's frames (on its padded canvas, the water landing a square ahead) side by side on one stretch of the farm's
+    tilled soil, numbered above"""
+    h, w = frames[0].shape[:2]
+    W = len(frames) * w
+    ground = np.zeros((h, W, 4), np.uint8)
+    for ty in range(h // 32 + 1):
+        for tx in range(W // 32 + 1):
+            t = soil_tile(SOIL_I0 + tx, SOIL_J0 + ty)
+            ground[ty * 32:ty * 32 + 32, tx * 32:tx * 32 + 32] = t[:h - ty * 32, :W - tx * 32]
+    im = Image.fromarray(ground, 'RGBA')
+    for k, a in enumerate(frames):
+        im.alpha_composite(Image.fromarray(a, 'RGBA'), (k * w, 0))
+    im = im.resize((W * scale, h * scale), Image.NEAREST)
+    out = Image.new('RGBA', (im.width, im.height + 14), BG)
+    out.alpha_composite(im, (0, 14))
+    d = ImageDraw.Draw(out)
+    for k in range(len(frames)):
+        d.text((k * w * scale + 2, 1), str(k), fill=(236, 232, 222, 255))
+    out.save(path)
+
+
+def can_gif(frames_fn, path, ms, rest_ms, sub=4, scale=4, bg=(58, 56, 62)):
+    """the can at the game's timing, each frame split into `sub` steps so the engine's stream flows as it does at 60 fps;
+    frames_fn(k, t) -> RGBA; frame 0 also holds the rest between waterings"""
+    ims, durs = [], []
+    for k, d in enumerate(ms):
+        steps = sub if k in CAN_POUR else 1
+        for j in range(steps):
+            a = frames_fn(k, j * d / 1000 / steps)
+            im = Image.new('RGB', (a.shape[1], a.shape[0]), bg)
+            im.paste(Image.fromarray(a, 'RGBA'), (0, 0), Image.fromarray(a, 'RGBA'))
+            ims.append(im.resize((im.width * scale, im.height * scale), Image.NEAREST))
+            durs.append(int(round(d / steps / 10.0)) * 10 + (rest_ms if k == 0 else 0))
+    ims[0].save(path, save_all=True, append_images=ims[1:], duration=durs, loop=0, disposal=2)
+
+
 def clip_judge(clip, out, dirs, speed=3, looks=None, notool=False):
     os.makedirs(out, exist_ok=True)
     rows, tool = clip_rows(clip)
@@ -497,19 +726,45 @@ def clip_judge(clip, out, dirs, speed=3, looks=None, notool=False):
                 # composed from the parts in the sample's own look, until the sheet writer lays each tool's own table into
                 # its _<tool> sheets (the sheets here carry the shared table there)
                 own = sample.tool_table(b, kind, f) and not (looks or {}).get(b)
-                new = [sample.thrust_tool_rgba(b, f, k, kind, body=None if own else fr) if k in drawn else fr
-                       for k, fr in enumerate(new)]
-                today = today_tool_frames(kind, f, n, today)
-            srows += [[padded(a) for a in new], today] if per_frame else [new, today]
+                if kind == 'can':
+                    # can round 1: the can's padded canvas, the engine's water from the drawn tip on the pour frames. The
+                    # sheet writer lays only the swing tools' own tables (sheet.SWING_TOOLS), so where the can types its
+                    # own body table every frame is composed from the parts
+                    if own:
+                        drawn = list(range(n))
+                    bodies = [None if own else fr for fr in new]
+                    new = [thrust_can_rgba(b, f, k, body=bodies[k]) if k in drawn else can_padded(fr)
+                           for k, fr in enumerate(new)]
+                    today_body = today
+                    today = today_can_frames(f, n, today_body)
+                else:
+                    new = [sample.thrust_tool_rgba(b, f, k, kind, body=None if own else fr) if k in drawn else fr
+                           for k, fr in enumerate(new)]
+                    today = today_tool_frames(kind, f, n, today)
+            if per_frame and kind == 'can':
+                srows += [new, today]
+            else:
+                srows += [[padded(a) for a in new], today] if per_frame else [new, today]
             labels += ['%s: %s %s, frames 0-%d (%d drawn)%s' % (who, clip, f, n - 1, len(drawn), ' with the %s per frame' % kind if per_frame else ''),
                        'TODAY: %s %s%s' % (clip, f, ' with today\'s stamped %s' % kind if per_frame else '')]
             loop = [new[k] for k in drawn if not (clip == 'walk' and k == 0)]      # walk col 0 is the standing frame
             if len(loop) > 1:
                 gif_path = os.path.join(out, '%s_%s_%s.gif' % (clip, b, f))
                 sample.gif(loop, gif_path)
-                track(loop, f, speed).save(os.path.join(out, '%s_%s_%s_groundtrack_4x.png' % (clip, b, f)))
+                cell = [a[CAN_PAD[1]:CAN_PAD[1] + 64, CAN_PAD[0]:CAN_PAD[0] + 48] for a in loop] \
+                    if per_frame and kind == 'can' else loop      # can round 1: the track holds the 48x64 cell
+                track(cell, f, speed).save(os.path.join(out, '%s_%s_%s_groundtrack_4x.png' % (clip, b, f)))
                 made.append(gif_path)
-                if clip.startswith('thrust') and len(drawn) == n:
+                if clip.startswith('thrust') and len(drawn) == n and per_frame and kind == 'can':
+                    # can round 1: the game's timing (8 even frames over 1.1 s, 400 ms at rest between waterings), each
+                    # pour frame in 4 steps so the engine's stream flows; and the frames over the farm's tilled soil
+                    bodies = [None if own else fr for fr in cut(sheet, r, n)]
+                    can_gif(lambda k, t: thrust_can_rgba(b, f, k, body=bodies[k], t=t),
+                            os.path.join(out, '%s_%s_%s_gametiming.gif' % (clip, b, f)), CAN_MS, CAN_REST_MS)
+                    can_gif(lambda k, t: today_can_frames(f, n, today_body, t)[k],
+                            os.path.join(out, 'today_%s_%s_gametiming.gif' % (clip, f)), CAN_MS, CAN_REST_MS)
+                    can_soil_view(new, os.path.join(out, '%s_%s_%s_soil_4x.png' % (clip, b, f)))
+                elif clip.startswith('thrust') and len(drawn) == n:
                     # the game's timing: the swing once over 0.72 s, then the ready pose between swings
                     gif_timed(new, os.path.join(out, '%s_%s_%s_gametiming.gif' % (clip, b, f)),
                               [THRUST_REST_MS + THRUST_MS[0]] + THRUST_MS[1:])
