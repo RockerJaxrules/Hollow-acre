@@ -270,6 +270,13 @@ TOOL_POLISH_BOX = {}
 # and the tool data); the pick_* boxes are closed and no pick frame is open. Pick S and N are PARKED at round 3 as working
 # versions (the coordinator: front and back tool swings have plateaued on both tools)
 TOOL_LOCKS['f'].update({('pick', 'E'): 'thrust_pick_E_r3', ('pick', 'W'): 'thrust_pick_W_r3'})
+# P1 B4: her HOE swing E and W passed under the same-round rule (round 5, two blind critics on the same art, the second the
+# confirmation: A E 5.5, W 5.5 against a hidden swing of 4.0; B E 6.0, W 6.0 against 5.5; both beat today's, nothing BLOCKING)
+# and are locked at round 5 (locked/thrust_hoe_E_r5, thrust_hoe_W_r5: the bodies from grids_f THRUST_HOE_E/W with the hoe's
+# own arm parts, the frames composed with the hoe in the game's order and the tool data, its smear on 'top' on frame 5) after
+# a fresh render matched judge/her_hoe_r5 (every file, 0 px). Hoe S and N are PARKED at round 1 as working versions, as the
+# axe's and the pick's S and N are: front and back tool swings wait for a dedicated drill
+TOOL_LOCKS['f'].update({('hoe', 'E'): 'thrust_hoe_E_r5', ('hoe', 'W'): 'thrust_hoe_W_r5'})
 
 
 def tool_entry(e):
@@ -311,7 +318,7 @@ def check_tool_locks(b):
 
 
 # ---- P1 B4: the tools installed per frame (P1_ROLLOUT §4.4 item 4), FROM THE LOCKS ONLY (no working tools module is read: tools_f.py
-# may be mid-edit). For each tool lock (TOOL_LOCKS: the axe E and W at round 4):
+# may be mid-edit). For each tool lock (TOOL_LOCKS: the axe E and W at round 4, the pick's at round 3, the hoe's at round 5):
 #   - its body frames, split into the layers by their letters (the parts say only which layer a pixel goes to, as for every lock), at
 #     that facing's thrust row (rows 12-15: N W S E) of that tool's OWN layer sheets (pl_<part>_<id>_<tool>_<b>), never the other
 #     tools' or the walking sheet's. The facings with no lock (the axe's S and N) stay empty there, so their rows are today's, whole;
@@ -321,8 +328,8 @@ def check_tool_locks(b):
 #         pl_tool_<kind>_smear_<b>   the swing's smear, on its own z per frame (the JSON's "z": 'top' after the front part, over the
 #                                    crown as Sun Haven's smear lies; 'back' before the back part; null where the frame has none)
 #     each listing the frames it draws (a whole row: a frame with no such part is drawn, and empty), its keys (TOOL_PAL's letters at
-#     the colours the art is drawn in: the game recolours them by the metal grade), the outline and the fixed colours (the haft's lit
-#     edge h), which never recolour;
+#     the colours the art is drawn in: the game recolours them by the metal grade), the outline and the fixed colours its tool's locks
+#     draw (tool_fixed(): the haft's lit edge h; the hoe's clods, furrow and smear too), which never recolour;
 #   - each frame's tip (where hitFx throws its chips), with the frames' face anchors and head tops, in body_<b>.json "tools".
 # The game draws a tool row per frame only when the body's row and the tool's are both whole (src/sh1.js, the complete-row rule).
 # The colours as the locks were drawn (tools_f.py at the axe's round 4 lock, git 2078fee3): TOOL_PAL's keys at TOOL_PAL's colours
@@ -332,18 +339,46 @@ TOOL_RGB = {'D': (84, 52, 28), 'M': (124, 82, 46), 'L': (176, 126, 76),
             's': (60, 64, 76), 'b': (92, 98, 112), 'm': (150, 156, 170), 'l': (204, 210, 222), 'e': (244, 248, 252)}
 TOOL_KEYS = {k: '#%02x%02x%02x' % v for k, v in TOOL_RGB.items()}
 TOOL_FIXED = {'h': '#cc9e62'}
+# P1 B4 hoe (round 5 lock): the hoe's free pixels and its smear are fixed colours too, as tools_f.PAL types them, never recoloured
+# by the metal grade: the clods c #c4a27a and d #866444 (toolfx.js HIT_FX.hoe's brighter clod), the furrow u #6e5034 (its darkest
+# clod tone), the smear's pale steps p #aca6a0 and q #7a7674. None of the five letters is a TOOL_PAL letter, none of the colours
+# is a TOOL_PAL colour or the outline, and no axe or pick lock draws them (tool_keys_check() holds the colours). Each tool's
+# per-frame sheets list only the fixed colours its own locks draw (tool_fixed()), so the axe's and the pick's still list h alone
+TOOL_FIXED.update({'c': '#c4a27a', 'd': '#866444', 'u': '#6e5034', 'p': '#aca6a0', 'q': '#7a7674'})
 TOOL_HEX = dict(TOOL_KEYS, o=C.OUTLINE, **TOOL_FIXED)
 TOOL_PARTS = ('back', 'front', 'smear')
 TOOL_ROW = B3A_ROW['thrust']
 
 
 def tool_keys_check():
-    """TOOL_KEYS against src/toolfx.js's TOOL_PAL (the keys the game recolours by grade): -> list of mismatches"""
+    """TOOL_KEYS against src/toolfx.js's TOOL_PAL (the keys the game recolours by grade): -> list of mismatches; and each fixed
+    colour (TOOL_FIXED) held clear of them: not a recoloured key's letter, not any TOOL_PAL colour, not the outline. (The haft's h
+    shares its letter with TOOL_PAL's h, a grey no tool sheet lists as a key: the sheets carry colours and their keys only
+    TOOL_KEYS, so only the colours must stay apart)"""
     import re
     js = open(os.path.join(ROOT, 'src', 'toolfx.js')).read()
     m = re.search(r'const TOOL_PAL=\{(.*?)\};', js)
     pal = {k: tuple(int(v) for v in re.findall(r'\d+', c)) for k, c in re.findall(r'(\w):\[([^\]]*)\]', m.group(1))}
-    return ['%s: %s here, %s in toolfx.js' % (k, v, pal.get(k)) for k, v in TOOL_RGB.items() if pal.get(k) != v]
+    out = ['%s: %s here, %s in toolfx.js' % (k, v, pal.get(k)) for k, v in TOOL_RGB.items() if pal.get(k) != v]
+    rgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+    for ch, hx in sorted(TOOL_FIXED.items()):
+        if ch in TOOL_KEYS or ch == 'o':
+            out.append('fixed %s is a recoloured key\'s letter' % ch)
+        hit = [k for k, v in pal.items() if v == rgb(hx)] + (['the outline'] if hx.lower() == C.OUTLINE.lower() else [])
+        if hit:
+            out.append('fixed %s %s is the colour of %s' % (ch, hx, ', '.join(hit)))
+    return out
+
+
+def tool_fixed(T, tool):
+    """the fixed colours (TOOL_FIXED) a tool's locks draw in any of their parts, sorted: what each of its per-frame sheets lists"""
+    used = set()
+    for (t, f), fr in T.items():
+        if t == tool:
+            for e, bp, cp in fr:
+                for rows in (e.get('back'), e.get('front'), (e.get('smear') or [None] * 3)[2]):
+                    used |= set(''.join(rows or []))
+    return sorted(TOOL_FIXED[ch] for ch in used if ch in TOOL_FIXED)
 
 
 def rgba_png(p):
@@ -962,7 +997,7 @@ def write(outdir, b, install=False):
         n = 'pl_tool_%s_%s_%s' % (tool, part, b)
         Image.fromarray(a, 'RGBA').save(os.path.join(outdir, n + '.png'), optimize=True)
         js = {'rows': [12, 16], 'frames': {str(r): m for r, m in sorted(fr.items())}, 'tool': tool, 'part': part,
-              'keys': TOOL_KEYS, 'outline': C.OUTLINE, 'fixed': sorted(TOOL_FIXED.values())}
+              'keys': TOOL_KEYS, 'outline': C.OUTLINE, 'fixed': tool_fixed(T, tool)}
         if z is not None:
             js['z'] = {str(r): v for r, v in sorted(z.items())}
         json.dump(js, open(os.path.join(outdir, n + '.json'), 'w'), separators=(',', ':'), sort_keys=True)

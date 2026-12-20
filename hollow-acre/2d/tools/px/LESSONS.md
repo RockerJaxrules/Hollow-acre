@@ -4689,6 +4689,24 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   a square at her 1x; judge.py now ports it (checked pixel for pixel against the JS) and lays each tool clip's frames on it
   (<clip>_<b>_<F>_soil_4x.png). On it a furrow in the soil's own brown (u #6e5034, the base is #704a2e) vanishes: a trough
   needs the outline-dark floor and a lit lip, and a clod its outline.
+- [P1 B4 hoe r5 critics: A E 5.5, W 5.5 against a hidden swing at 4.0; the confirmation B E 6.0, W 6.0 against 5.5; both
+  beat today's, nothing BLOCKING: HOE E AND W PASS, locked at round 5] **What carried the hoe swing**: ONE RIGID HOE at one
+  size, every view the rest's or its "7", never a re-angled or flipped plate **[repeated: hoe r1 "a hoe plate keeps one
+  angle to the handle", hoe r3 "a rigid hoe's raised blade points where the rest's angle sends it"]**; the "7" wind-up
+  RISING BY TRANSLATION, the same view carried lower and forward on 2, higher and back on 3 with the knees deeper, so the
+  wind-up travels without the tool turning **[repeated: hoe r4 "two near-identical wind-up frames are a hold"]**; an
+  IMPACT POSE on the chop (the near arm straight to the lead fist slid down the handle, the far fist at its end, the torso
+  into the strike, the 3 px drop) **[repeated: hoe r4 "a strike frame that is the rest pose dropped has no impact"]**; and
+  ONE PALE SMEAR band in two flat low-saturation tones, no outline, under the blade's lit steps in grey, in place of
+  blade-toned strands **[repeated: hoe r4 "an upright opaque smear in the steel's tones reads as a fin or fork"]**.
+- [P1 B4 hoe r5 critics, the polish list for a later improvement pass (nothing BLOCKING, so not fixed before the lock)]:
+  - f4: the blade hangs below the fist, so the head leads and the hands don't: stand the handle about 30 degrees forward
+    of upright so the blade lags above her brow (about rows 22-30);
+  - f5: the smear is short (about 13 px) and reads as a pale plate, a feather or an arrowhead: start it from that higher
+    f4 blade, about 35 rows, bowing out ahead of her face, in warm pale tones off the steel ramp;
+  - f5: the far fist is lost under the near arm, so the chop reads one-handed;
+  - f6: the trough reads as crumbs and is gone on 7;
+  - f2-3: the purple bodice flashes, and W2's arm merges with her cheek.
 - [P1 B6 hair, measured first] Sun Haven's short hair at 1:1 on six NPCs (npc_animations walk strips for S, side and
   back; npc_static_sprites for fronts; STUDY AND MEASURE ONLY, nothing traced, copied or kept), beside what B6 round 1
   draws on her head (18 px of skull over a 15 px face):
