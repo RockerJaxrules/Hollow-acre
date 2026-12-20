@@ -51,6 +51,10 @@ B3A_ROW = {'thrust': {'N': 12, 'W': 13, 'S': 14, 'E': 15}, 'slash': {'N': 16, 'W
 # tables, farmer_<tool>.json, have one shape); the can's pour and the rod's cast are other poses, drawn with the tools in
 # B4, so their rows 12-15 stay empty (the loader's fallback keeps today's there)
 SWING_TOOLS = ('_hoe', '_pick', '_axe')
+# P1 B4 can (round 1 lock): the can's pour stays out of SWING_TOOLS (the sample's write keeps its rows empty), but its locks were
+# drawn on its own body table (grids_<b>.THRUST_CAN_<F>), so the head table places that table's frames too (thrust_can_<F>_<k>):
+# the install splits each can lock on it (lock_split), its moved head into the can's own head items (her bob's _can sheet)
+TABLE_TOOLS = SWING_TOOLS + ('_can',)
 # the drawing order (wardrobe378.js WD_Z)
 Z = {'base': 10, 'shoes': 20, 'bottom': 30, 'top': 40, 'outer': 50, 'hair': 65, 'neck': 70, 'hat': 80}
 
@@ -277,6 +281,13 @@ TOOL_LOCKS['f'].update({('pick', 'E'): 'thrust_pick_E_r3', ('pick', 'W'): 'thrus
 # a fresh render matched judge/her_hoe_r5 (every file, 0 px). Hoe S and N are PARKED at round 1 as working versions, as the
 # axe's and the pick's S and N are: front and back tool swings wait for a dedicated drill
 TOOL_LOCKS['f'].update({('hoe', 'E'): 'thrust_hoe_E_r5', ('hoe', 'W'): 'thrust_hoe_W_r5'})
+# P1 B4: her WATERING CAN E and W passed under the same-round rule (round 1, two blind critics on the same art, the second the
+# confirmation: A E 6.0, W 6.0 against a hidden piece of 4.0; B E 6.0, W 6.0 against 5.0; both beat today's, nothing BLOCKING)
+# and are locked at round 1 (locked/thrust_can_E_r1, thrust_can_W_r1: the bodies from grids_f THRUST_CAN_E/W with the can's
+# own arm parts, the frames composed with the can in the game's order and the tool data: every frame a front part, no back
+# part, no smear, its tip the rose's mouth, where the engine's water starts) after a fresh render matched judge/her_can_r1
+# (every file, 0 px). Can S and N are PARKED at round 1 as working versions, as the other tools' S and N are
+TOOL_LOCKS['f'].update({('can', 'E'): 'thrust_can_E_r1', ('can', 'W'): 'thrust_can_W_r1'})
 
 
 def tool_entry(e):
@@ -318,7 +329,8 @@ def check_tool_locks(b):
 
 
 # ---- P1 B4: the tools installed per frame (P1_ROLLOUT §4.4 item 4), FROM THE LOCKS ONLY (no working tools module is read: tools_f.py
-# may be mid-edit). For each tool lock (TOOL_LOCKS: the axe E and W at round 4, the pick's at round 3, the hoe's at round 5):
+# may be mid-edit). For each tool lock (TOOL_LOCKS: the axe E and W at round 4, the pick's at round 3, the hoe's at round 5, the
+# can's at round 1):
 #   - its body frames, split into the layers by their letters (the parts say only which layer a pixel goes to, as for every lock), at
 #     that facing's thrust row (rows 12-15: N W S E) of that tool's OWN layer sheets (pl_<part>_<id>_<tool>_<b>), never the other
 #     tools' or the walking sheet's. The facings with no lock (the axe's S and N) stay empty there, so their rows are today's, whole;
@@ -346,6 +358,14 @@ TOOL_FIXED = {'h': '#cc9e62'}
 # (tool_keys_check()): not a recoloured key's colour, nor the outline. Each tool's per-frame sheets list only the fixed colours
 # its own locks draw (tool_fixed()), so the axe's and the pick's still list h alone
 TOOL_FIXED.update({'c': '#c4a27a', 'd': '#866444', 'u': '#6e5034', 'p': '#aca6a0', 'q': '#7a7674'})
+# P1 B4 can (round 1 lock): the rose's greys, as tools_f.PAL types them, fixed, never recoloured by the can's grade (today's
+# stamped can keeps its rose grey at every grade too): its dark g #464953, its mid r #868a93 and its light face i #d7d8da. They
+# ARE TOOL_PAL's g, h and i colours (its rose greys, which no grade recolours), and that is allowed: the grade's recolour maps
+# only the colours of the sheet's keys (TOOL_KEYS), and none of the three is a key's colour or the outline. The letters are
+# their own: r, as tools_f.PAL types the mid grey, since h is the haft's lit edge here; g, r and i clash with no key's letter
+# nor any fixed letter before them (h c d u p q), and no axe, pick or hoe lock draws them, so those tools' sheets still list
+# only their own (tool_fixed())
+TOOL_FIXED.update({'g': '#464953', 'r': '#868a93', 'i': '#d7d8da'})
 TOOL_HEX = dict(TOOL_KEYS, o=C.OUTLINE, **TOOL_FIXED)
 TOOL_PARTS = ('back', 'front', 'smear')
 TOOL_ROW = B3A_ROW['thrust']
@@ -796,18 +816,19 @@ def head_table(b):
         clip, f, k = name.split('_')
         kind, dx, dy = SM.b3a_head(m, f, getattr(m, '%s_%s' % (clip.upper(), f))[int(k)])
         t[name] = (f + ('_' + kind if kind else ''), dx, dy)
-    # P1 B4: a swing tool's own thrust body table (grids_<b>.THRUST_<TOOL>_<F>) places its head itself: thrust_<tool>_<F>_<k>
-    for name, tg, f, k in tool_own_frames(b):
+    # P1 B4: a swing tool's own thrust body table (grids_<b>.THRUST_<TOOL>_<F>) places its head itself: thrust_<tool>_<F>_<k>;
+    # the can's own table too (TABLE_TOOLS), for the split of its locks
+    for name, tg, f, k in tool_own_frames(b, TABLE_TOOLS):
         kind, dx, dy = SM.b3a_head(m, f, SM.tool_table(b, tg[1:], f)[k])
         t[name] = (f + ('_' + kind if kind else ''), dx, dy)
     return t
 
 
-def tool_own_frames(b):
+def tool_own_frames(b, tools=SWING_TOOLS):
     """P1 B4: the swing tools' own thrust body frames, [(name, tool group, facing, k)] named thrust_<tool>_<F>_<k>, for each
     facing whose body types a table of its own for that tool (grids_<b>.THRUST_<TOOL>_<F>, sample.thrust_frame); every other
-    facing swings on the shared THRUST_<F>"""
-    return [('thrust_%s_%s_%d' % (t[1:], f, k), t, f, k) for t in SWING_TOOLS for f in 'SWNE'
+    facing swings on the shared THRUST_<F>. tools: the tool groups to take (the head table takes TABLE_TOOLS, the can too)"""
+    return [('thrust_%s_%s_%d' % (t[1:], f, k), t, f, k) for t in tools for f in 'SWNE'
             if SM.tool_table(b, t[1:], f) for k in range(8)]
 
 
