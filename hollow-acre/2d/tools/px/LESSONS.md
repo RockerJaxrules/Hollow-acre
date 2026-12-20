@@ -5507,6 +5507,32 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   covering the fist (the front part never covers her fist). A haft cut where a fist takes it is cut on the haft's rows only
   (cutting the whole head grid took the beard). judge.axe_s_round1 composes a kept round (tools_f.AXE_S_R1 on grids_f
   THRUST_AXE_S_R1) for the stump view's context rows; a face key (B3A_FACE_S 'down') on a tool's own table splits at 0 px.
+- [P1 B4 axe N r1, drafting; my own notes] **From behind, the head beside her hair puts the handle against her hair**:
+  with the bit out to her right the eye and the handle are on the head's left, next to her bob; a handle slanted in toward
+  her shoulder went behind the hair from her ear down and the lit edge vanished. Straight down, its outline sharing her
+  hair's outline column, it shows its lit edge the whole way to a fist just under the bob's flick. The same at the hit: a
+  handle leaving the eye at 45 degrees goes behind her hair at once; a column every 3 rows stays in view to the fist.
+- [P1 B4 axe N r1, my own notes] **A smear that lands on an upright head from above reads as part of the head**: in the
+  steel's tones, stacked on the horn, it was a halberd's spike, then a horn; filled solid in m it was a cone; split into
+  strips a broom. What held: the pale p for the body (never l: the head's l and e stay the brightest), the tail a sparse
+  dither of p (faint on both grounds without soft alpha), the outer strand m a px of ground out from the body, and the end
+  run into the head's top beside the horn, the head's outline over it (the smear z back, under the back part).
+- [P1 B4 axe N r1, my own notes] **From behind her right arm is in shade**: her blouse's right shoulder is R and Q, so a
+  hanging right sleeve is too; raised (2-4) the sleeve goes to c with one T edge and Q under (R raised reads as a grey rod,
+  axe r3), and the fist and forearm a skin step down (2 1 with one lit 3), or in grey the raised arm is the brightest shape
+  after the steel **[repeated: axe S r1 critics "a level forearm in the cream's lit step"]**. The raised upper arm runs in
+  UNDER the bob's flick to the shoulder and its root shuts the notch between the flick and the shoulder, where the stump
+  showed through.
+- [P1 B4 axe N r1, my own notes] **The frame's edge caps the chips' fan**: with the bite on the frame's last columns (the
+  hit lands on the cut top's right half), chips can only go up or down the last two columns, so "out to the right" is a
+  spread up past the horn and down the stump's flank, not a fan across; a true fan needs the engine's hitFx (unclipped)
+  or a wider tool cell.
+- [P1 B4 axe N r1, tooling] tools_f keeps the parked N as AXE_N_R4 (concepts_fb.parked reads it, every concept round still
+  rebuilds byte for byte); grids_f THRUST_AXE_N is the axe's own N table (sample.tool_table). judge.py stump_shot_n draws
+  the stump first and her whole frame over it (facing N it stands behind her), 16 px east of her anchor and 17 px north of
+  her feet (TODAY's on her centre line), on a canvas wide enough for the stump past her frame's right edge (a tick marks
+  it): stump_views_n writes the N stump view, the soil view and the game-timing GIF. The neck slots are one part
+  ('axngap') placed with the arms: the arms and the head share the frame's offsets on this table, so the slots move with her.
 - [P1 B5 clothes r1, measured first] Sun Haven's skin-showing light clothes at native 1x (the seasonal Swimsuit and
   Summer outfits of Lynn, Anne and Kitty; the player items Tank_Top (red), Beach_Shorts and Cabin_Boy_Shorts; STUDY AND
   MEASURE ONLY, nothing traced or kept):
