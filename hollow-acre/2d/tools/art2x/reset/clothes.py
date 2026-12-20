@@ -551,12 +551,14 @@ def check():
 # Round 2: both critics scored the lock polish BETTER (tank 6.5 against 6.0, shorts 6.0 against 5.5, in both); adopted
 # and locked again at round 2 (clothes_tank_r2, clothes_shorts_r2) after the adopted drawings rendered judge/her_clothes_r2's
 # polish sheets 0 px. The look of a lock is composed with the lock's own drawing in the item's place (lock_look).
+# Round 3: the shorts' side-on far-cuff tick (critic B) fixed as a pixel fix on the locked drawing and locked again
+# (clothes_shorts_r3; clothes_f._SHORTS_R3_E, _W); round 2's drawing is 'shorts_r2'.
 LOCKED = os.path.join(HERE, 'locked')
 # round 2's ruling (OWNER_QUEUE decision 18): the polish variants were adopted and locked again at round 2; round 1's
 # locks stay for the record. Each lock folder -> the drawing (clothes_f.ITEMS id) it holds; the folder and item.json name
 # the wardrobe item (clothes_f.GAME_ID)
 ITEM_LOCKS = {'clothes_tank_r1': 'tank_r1', 'clothes_shorts_r1': 'shorts_r1', 'clothes_tank_r2': 'tank',
-              'clothes_shorts_r2': 'shorts'}
+              'clothes_shorts_r2': 'shorts_r2', 'clothes_shorts_r3': 'shorts'}
 LOCK_LOOK = {'tank': ['tank', 'trousers', 'boots'], 'shorts': ['shorts', 'blouse', 'boots']}
 
 
