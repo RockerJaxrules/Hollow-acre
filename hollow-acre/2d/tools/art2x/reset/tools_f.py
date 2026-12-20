@@ -778,7 +778,9 @@ _N_BAND5 = """
 ........pppp...
 .........p....."""
 _N_SLIT2 = 'fffffff'
-AXE['N'] = [
+# round 2 is kept as AXE_N_R2 (on grids_f THRUST_AXE_N_R2) for the record and as round 3's context in the critic's views;
+# AXE['N'] is round 3, just below it
+AXE_N_R2 = [
     AXE_N_R1[0],   # 0
     dict(origin=(35, 6), back=_put(11, 22, [(_HXN, 0, 0)] + _steps(1, 13, 2, 0) + _steps(2, 15, 3, 0) + _steps(3, 18, 4, 0)),
          front=None, tip=(44, 12), smear=None),   # 1
@@ -795,6 +797,90 @@ AXE['N'] = [
     dict(origin=(36, 18), back=_put(12, 14, [(_HXN_B, 1, 0)] + _steps(2, 5, 2, 0) + _steps(1, 7, 4, 0) + _steps(0, 11, 3, 0)),
          front=None,
          tip=(44, 25), smear=None),   # 7
+]
+
+
+# ==================================================================================================================
+# THE AXE FACING N, ROUND 3 (P1 B4; round 2's critics: A 5.0, BLOCKING the smear, its dark diagonal stripes a fork or rake
+# in grey and at night, a feather or whisk on the light ground; B 5.0, nothing blocking. Both: the bit on the stump's far
+# rim with no slit at 1x, the lift a column creep, the chips sparks). The coordinator's round 3 rulings, typed by hand at
+# _HXN's size, the same stand (16 px west of the stump, its base 17 px north of her feet, the stump behind her, every part
+# the BACK part):
+#   - THE SMEAR (5, z back, _N_ARC5): ONE SOLID BAND along the swing's arc, from where the head was on 4 (over the right of
+#     her crown) out and down into the hit head's upper-left side: its body the one pale tone p, no streak, strand or
+#     dither inside it; one continuous 1 px rim of the darker q on its outer (upper-right) edge; a 1-2 px tapered tip
+#     widening to the head's width (8 px) over its last third, under the head's own outline and her hair; the head's l and
+#     e stay the brightest. Straight bands tried and dropped: from a 2 px tip to the poll at 45 or 53 degrees a blade or a
+#     spear tip on the axe, steeper a fin; the arc reads as the head's travel.
+#   - THE BITE (5-6): _HXN_B a row higher than round 2's, its bit's lower corner INSIDE the stump's cut top: its rows 0-8
+#     over the wood (9 rows, its last 4 sunk), the slit f on row 33 in the cut face, from a px right of the handle to a px
+#     past the edge, the lit lip under it, the lit right rim beside it and a px of the cut face between it and the handle
+#     (on row 34, round 2's, the slit lay on the lip over the flank and the head covered the whole top: on the far rim).
+#     The handle from the eye down and to the left about 1:2 to her fist under the flick's tip.
+#   - THE LIFT (0-4) AN ARC, not a column: 1 as round 2 (up and a column in); 2 up and OUT, the head on the frame's top row
+#     and last column on a handle straight down to the fist high beside her crown; 3 COCKED BACK toward her crown, a new
+#     view _HXN_C (the head turned 22 degrees back, between 2's upright and 4's 45, typed over a planning turn and relit:
+#     55 px of steel and 14 of handle, as _HXN), the fist where it was; 4 as round 2, the head 45 degrees back over her
+#     crown. The head's path: up, out, back over the crown, then down and out onto the stump.
+#   - CHIPS 2 x 2, a light row over a shaded row with a dark bark corner (y y over z f, _N_CHIP3): on 5 one off the horn and
+#     one low off the cut; on 6 further out, one up and to the left, one falling down the stump's flank.
+#   - 7 the recovery: the rolled head lifted whole off the top, 8 rows up, the handle still leaning into the fist.
+#   - THE TIP on the edge's middle: 2 (46, 6); 3 (42, 5); 5-6 (44, 31) on the sunk edge over the wood; 7 (44, 23).
+_HXN_C = """
+......oo.....
+.....oleo....
+.....olleo...
+.....ommleo..
+..ooommmleo..
+.ohMlmmmmmeo.
+.ollmmmmmmeo.
+.ommmmmmmmmeo
+.obssbobbmmeo
+..oohMoobbbeo
+...ohMo.oobeo
+...oohMo..oo.
+....ohMo.....
+....ohMo.....
+.....ohMo...."""
+_N_ARC5 = """
+pqqq..........
+.pppqqq.......
+..pppppqq.....
+...ppppppq....
+....ppppppq...
+....pppppppq..
+.....ppppppq..
+.....pppppppq.
+.....pppppppq.
+.....ppppppppq
+.....ppppppppq
+.....ppppppppq
+.....ppppppppq
+......ppppppp.
+.......pppp...
+........pp...."""
+_N_SLIT3 = 'fffff'
+_N_CHIP3 = 'yy\nzf'                 # a chip: its light row over its shaded row, a dark bark corner (S r3's _CHIP3)
+_N_CHIP3R = 'yy\nfz'
+AXE['N'] = [
+    AXE_N_R2[0], AXE_N_R2[1],   # 0-1 (grids_f: the fist and the cuff a step down)
+    dict(origin=(37, 0), back=_put(11, 17, [(_HXN, 0, 0)] + _steps(1, 13, 4, 0)), front=None,
+         tip=(46, 6), smear=None),   # 2
+    dict(origin=(32, 0), back=_put(13, 16, [(_HXN_C, 0, 0)] + _steps(5, 15, 1, 0)), front=None,
+         tip=(42, 5), smear=None),   # 3
+    AXE_N_R2[4],   # 4
+    dict(origin=(34, 21), back=_put(14, 19, [(_HXN_B_SUNK, 3, 3), (_N_SLIT3, 7, 12), (_N_CHIP3, 11, 0), (_N_CHIP3, 12, 15)]
+                                    + _steps(4, 8, 2, 0) + _steps(3, 10, 2, 0) + _steps(2, 12, 3, 0) + _steps(1, 15, 1, 0)
+                                    + _steps(0, 16, 3, 0)), front=None,
+         tip=(44, 31), smear=(27, 11, _N_ARC5, 'back')),   # 5
+    dict(origin=(34, 17), back=_put(14, 24, [(_HXN_B_SUNK, 3, 7), (_N_SLIT3, 7, 16), (_N_CHIP3, 11, 0), (_N_CHIP3R, 6, 3),
+                                             (_N_CHIP3, 12, 22)]
+                                    + _steps(4, 12, 2, 0) + _steps(3, 14, 2, 0) + _steps(2, 16, 3, 0) + _steps(1, 19, 1, 0)
+                                    + _steps(0, 20, 2, 0)), front=None,
+         tip=(44, 31), smear=None),   # 6
+    dict(origin=(36, 16), back=_put(12, 15, [(_HXN_B, 1, 0)] + _steps(2, 5, 2, 0) + _steps(1, 7, 6, 0) + _steps(0, 13, 2, 0)),
+         front=None,
+         tip=(44, 23), smear=None),   # 7
 ]
 
 

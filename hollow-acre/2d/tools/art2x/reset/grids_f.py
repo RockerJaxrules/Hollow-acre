@@ -5201,7 +5201,8 @@ QQcco......
 QQoo.......
 """)
 _AN2L = ('an2l', 'over')
-THRUST_AXE_N = [
+# round 2's table, kept as THRUST_AXE_N_R2 (with tools_f.AXE_N_R2) for the record and as round 3's context
+THRUST_AXE_N_R2 = [
     dict(legs='stance', arms=[_AN2L, _AXNG, ('axn0', 'over')]),
     dict(legs='stance', torso=[(0, 6, -1), (6, 10, 0), (10, 12, 0)], arms=[_AN2L, _AXNG, ('an2r1', 'over')], hair='lag'),
     dict(legs='crouch1', dy=1, torso=_RS1, arms=[_AN2L, _AXNG, ('an2r2s', 'over'), ('an2r2', 'over')], hair='lag'),
@@ -5216,6 +5217,135 @@ THRUST_AXE_N = [
     dict(legs='crouch2', dy=2, torso=_HANG, arms=[('an2l6', 'over'), ('axngap', 'over', 1), ('an2r5', 'over')], hair='lag',
          head=(0, 1)),
     dict(legs='crouch1', dy=1, arms=[_AN2L, _AXNG, ('an2r7', 'over')]),
+]
+
+
+# ---- P1 B4 the AXE facing N, ROUND 3 (round 2's critics: the lift a column creep, the body still on 0-4 but a px; in grey
+# 0's fist, cuff and sleeve a pale bracket at the steel's value, 1-4's raised forearm a light tube rivalling the head, the
+# upper arm a thin grey rod over the stump's top). The axe's own body table again (sample.tool_table); new right-arm parts
+# 'an3*' (round 2's 'an2r*' kept for THRUST_AXE_N_R2), her left arm and the shoulder roots as round 2. Every part hand-typed
+# in her letters; typed at the frame's own place less the offset b3a_frame adds (the shoulders' dx, the drop less the
+# rise). In every frame the right arm a step down in grey: the fist and forearm in the skin's 2 and 1 with one lit 3 at the
+# knuckle (never the lit 3 and 4 tube), the cuff in the warm shadow c with at most one lit T, the sleeve R and Q
+for _n in ('an3r0', 'an3r1', 'an3r2', 'an3r3', 'an3r4', 'an3r5', 'an3r7'):
+    assert _n not in B3A_ARMS_N, _n
+# 0 the rest: round 1's arm, the fist and the cuff a step down (no pale bracket)
+B3A_ARMS_N['an3r0'] = (29, 34, """
+......ooooooo
+......o32211o
+QQQQQQo22211o
+..ooooo22111o
+.oRQQoo2211o.
+.oRQQo2211o..
+.oRQQo2211o..
+.oRQQo221o...
+.occccoooo...
+.oooooo......
+""")
+# 1 the lift starts: round 2's arm, a step down
+B3A_ARMS_N['an3r1'] = (31, 26, """
+.........oooo..
+........o3221o.
+........o22211o
+........o22111o
+.......o22111o.
+.......o2211o..
+......o2211o...
+.....o2211o....
+....ooccTco....
+...occTccQo....
+.ooRQccQQo.....
+oRQQQQQo.......
+QQQooo.........
+""")
+# 2 the wind-up, up and OUT: the fist high beside her crown (5 rows over round 2's), the forearm straight down to the
+# elbow's cuff at her hair's edge, the upper arm under her hair after a px (no rod over the stump's top)
+B3A_ARMS_N['an3r2'] = (35, 17, """
+.....oooo.
+....o3221o
+....o2211o
+....o2211o
+.....o211o
+....o2211o
+....o2111o
+...o2211o.
+..ocTccoo.
+.ocQcTQo..
+ocQQQoo...
+cQQoo.....
+""")
+# 3 the axe cocked back over her crown: the fist a row up and a px in, the same arm
+B3A_ARMS_N['an3r3'] = (34, 17, """
+.....oooo.
+....o3221o
+....o2211o
+....o2211o
+.....o211o
+....o2211o
+...o22111o
+...o2211o.
+..ocTccoo.
+.ocQcTQo..
+ocQQQoo...
+cQQoo.....
+""")
+# 4 the strike starts: round 2's arm (the fist leads up at her temple), a step down
+B3A_ARMS_N['an3r4'] = (34, 15, """
+...oooo....
+..o3221o...
+..o22211o..
+..o22111o..
+...o2211o..
+....o2211o.
+.....o211o.
+.....ocTcco
+....occccQo
+...ocQQQQo.
+..ocQQooo..
+.ocQQo.....
+ocQQo......
+""")
+# 5-6 the chop: round 2's arm (the fist under the flick's tip), a step down
+B3A_ARMS_N['an3r5'] = (28, 35, """
+......oooo.
+.....o3221o
+....o32211o
+...o222111o
+.ooc2211oo.
+ocTc1oooo..
+QccTo......
+QQco.......
+ooo........
+""")
+# 7 out of the bite: round 2's arm, a step down
+B3A_ARMS_N['an3r7'] = (31, 29, """
+.....oooo..
+....o3221o.
+....o22211o
+....o22111o
+...o2211oo.
+..o211o....
+.ocTco.....
+oQccco.....
+QQcco......
+QQoo.......
+""")
+THRUST_AXE_N = [
+    dict(legs='stance', arms=[_AN2L, _AXNG, ('an3r0', 'over')]),
+    dict(legs='stance', torso=[(0, 6, -1), (6, 10, 0), (10, 12, 0)], arms=[_AN2L, _AXNG, ('an3r1', 'over')], hair='lag'),
+    # 2-3: she stands tall (the stance, no crouch), the shoulders a px up on 2 and two on 3 and a px to her left, leaning
+    # away from the raised axe (round 2: a crouch under a px of shoulder rise)
+    dict(legs='stance', torso=[(0, 6, -1, 1), (5, 10, 0), (10, 12, 0)],
+         arms=[_AN2L, _AXNG, ('an2r2s', 'over'), ('an3r2', 'over')], hair='lag'),
+    dict(legs='stance', torso=[(0, 6, -1, 2), (5, 10, 0, 1), (9, 12, 0)],
+         arms=[_AN2L, _AXNG, ('an2r3s', 'over'), ('an3r3', 'over')]),
+    dict(legs='stance', arms=[_AN2L, _AXNG, ('an2r4s', 'over'), ('an3r4', 'over')], hair='lag'),
+    # 5 the chop, 6 the bite held: as round 2 (the drop, the lean, the flung left arm, the bob's flick and settle)
+    dict(legs='crouch3', dy=3, torso=_HANG, arms=[('an2l5', 'over'), ('axngap', 'over', 1), ('an3r5', 'over')], hair='up',
+         head=(0, 1)),
+    dict(legs='crouch2', dy=2, torso=_HANG, arms=[('an2l6', 'over'), ('axngap', 'over', 1), ('an3r5', 'over')], hair='lag',
+         head=(0, 1)),
+    dict(legs='crouch1', dy=1, arms=[_AN2L, _AXNG, ('an3r7', 'over')]),
 ]
 
 
