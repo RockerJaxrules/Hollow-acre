@@ -1,0 +1,249 @@
+{
+ "facings": {
+  "E": {
+   "front": [
+    {
+     "origin": [
+      18,
+      37
+     ],
+     "rows": [
+      "...ooooo.",
+      "..oUUUUTo",
+      ".oUUUTTRo",
+      ".oUUTTRRo",
+      ".oqqqnmo.",
+      "..ooooo.."
+     ]
+    }
+   ],
+   "origin": [
+    12,
+    37
+   ],
+   "rows": [
+    ".......oooooo...........",
+    ".......oUUUTTTTqo.......",
+    ".......oUUTTTTTTqo......",
+    ".......oUTTTTTTTTqo.....",
+    ".......oUTTTTRRRRRqo....",
+    ".......oUTTTRRRRRRQo....",
+    ".......oUUTRRRRRRRQo....",
+    ".......oUUTRRRRRRRQo....",
+    ".......oUUTRRRRRRRQo....",
+    ".......oUUTTTTRRRRQo....",
+    ".......oUUTTTTTRRRQo....",
+    ".......oUUTTTTTRRRQo....",
+    ".......oUUTUURRTRRQo....",
+    "......oUUTUURRTTRRRQo...",
+    "......oUUTURTTTTRRRQo...",
+    "......oUUTTRTTTTRRRQo...",
+    ".....oUUUTTTTTTRRRRQo...",
+    ".....oUUUTTTTTTRRRRQo...",
+    ".....oTTTRRRRRRRRRQQo...",
+    "....oqqqqqqnnnnnnmmmlo..",
+    "....ooqnoqnonmonmomloo..",
+    ".....oooooooooooooooo..."
+   ]
+  },
+  "N": {
+   "front": [
+    {
+     "origin": [
+      12,
+      37
+     ],
+     "rows": [
+      "...ooo..",
+      "..oUUTo.",
+      ".oUUUTTo",
+      "oUUTTTRo",
+      ".oqqnnmo",
+      "..ooooo."
+     ]
+    },
+    {
+     "origin": [
+      28,
+      37
+     ],
+     "rows": [
+      "...oooo...",
+      ".oTRRRQo..",
+      ".oTRRRRQo.",
+      ".oRRRRRQQo",
+      "..onnnmmo.",
+      "...ooooo.."
+     ]
+    }
+   ],
+   "origin": [
+    12,
+    37
+   ],
+   "rows": [
+    "...oooooo.......oooooo..",
+    "...oUUUUUqooooonTRRRQo..",
+    "...oUUUUUTqqnnnTRRRRQo..",
+    "...oUUUUUUTTTTTTRRRRQo..",
+    ".....oUUUUUTTTTRRRQo....",
+    ".....oUUUUUTTTTRRRQo....",
+    ".....oUUUUTTTTTRRRQo....",
+    ".....oUUUTTTTTRRRRQo....",
+    ".....oUUTTTTTRRRRRQo....",
+    ".....oUUTTTTTRRRRRQo....",
+    ".....oUUTTTTTRRRRRQo....",
+    ".....oUUUTTTTTTQQRQo....",
+    ".....oUUUTTTTTQQRRQo....",
+    ".....oUUUTTTTRQRRRQo....",
+    ".....oUUTTTTRQRRRRQo....",
+    "....oUUUTTTTRRRRRRRQo...",
+    "....oUUUTTTTRRRRRRRQo...",
+    "...oUUUTTTTRRRRRRRRRQo..",
+    "...oTTTRRRRRRRRRRRQQQo..",
+    "..oqqqqqqqnnnnnnnnmmmlo.",
+    "..ooqnoqnoqnonmonmomloo.",
+    "...ooooooooooooooooooo.."
+   ]
+  },
+  "S": {
+   "front": [
+    {
+     "origin": [
+      12,
+      37
+     ],
+     "rows": [
+      "...oooo.",
+      ".ooUUUTo",
+      "oUUUUTTo",
+      "oUUTTTRo",
+      ".oqqnno.",
+      ".ooooo.."
+     ]
+    },
+    {
+     "origin": [
+      28,
+      37
+     ],
+     "rows": [
+      "..oooo...",
+      ".oTRRQo..",
+      ".oTRRRQo.",
+      ".oRRRRQo.",
+      "..onnmmo.",
+      "...oooo.."
+     ]
+    }
+   ],
+   "origin": [
+    12,
+    37
+   ],
+   "rows": [
+    "....oooooo.....oooooo...",
+    "...oUUUUqo.....onRRRQo..",
+    "...oUUUUUqo...onTRRRQo..",
+    ".....oUUUUqooonTTRRo....",
+    ".....oUUUUTqnnTTRRRo....",
+    ".....oUUUTTTTTTRRRQo....",
+    ".....oUUUTTTTTTRRRQo....",
+    ".....oUUTTTTTTTRRRQo....",
+    ".....oUUTTTTTTTRRRQo....",
+    ".....oUUTTTTTTTRRRQo....",
+    ".....oUUUURRTTTRRRQo....",
+    ".....oUUUURRTTTRRRQo....",
+    ".....oUUTUURRTTRRRQo....",
+    ".....oUUTTURTTTRRRQo....",
+    ".....oUUUTURTTTRRRQo....",
+    "....oUUUTTTURTTRRRRQo...",
+    "....oUUUTTTTRTTRRRRQo...",
+    "...oUUUTTTTTTTRRRRRRQo..",
+    "...oTTTRRRRRRRRRRRQQQo..",
+    "..oqqqqqqqnnnnnnnnmmmlo.",
+    "..ooqnoqnoqnonmonmomloo.",
+    "...ooooooooooooooooooo.."
+   ]
+  },
+  "W": {
+   "front": [
+    {
+     "origin": [
+      21,
+      37
+     ],
+     "rows": [
+      "..ooooo..",
+      ".oUUUTo..",
+      "oUUUTTRo.",
+      ".oUTTRRo.",
+      "..oqqqnmo",
+      "...ooooo."
+     ]
+    }
+   ],
+   "origin": [
+    12,
+    37
+   ],
+   "rows": [
+    ".............oooooo.....",
+    ".........oqUUTTRRQo.....",
+    "........oqUUTTTRRQo.....",
+    ".......oqUUUTTTRRQo.....",
+    "......oqUUUTTTTRRQo.....",
+    "......oUUUUTTTTRRQo.....",
+    "......oUUUTTTTTRRQo.....",
+    "......oUUUTTTTTRRQo.....",
+    "......oUUUTTTTTRRQo.....",
+    "......oUUUTTTTTRRQo.....",
+    "......oUUUTTTTTRRQo.....",
+    "......oUUUTTTTTRRQo.....",
+    "......oUUTTUURTRRQo.....",
+    ".....oUUUTTURTTRRRQo....",
+    ".....oUUTTURTTTRRRQo....",
+    ".....oUUUTTRTTTRRRQo....",
+    "....oUUUTTTTTTTRRRRQo...",
+    "....oUUUTTTTTTTRRRRQo...",
+    "....oTTTRRRRRRRRRRQQo...",
+    "...oqqqqqqnnnnnnnmmmlo..",
+    "...ooqnoqnonnonmomlooo..",
+    "....ooooooooooooooooo..."
+   ]
+  }
+ },
+ "item": "nightgown",
+ "keys": {
+  "Q": 1,
+  "R": 2,
+  "T": 3,
+  "U": 4
+ },
+ "keys2": {
+  "top2": {
+   "l": 1,
+   "m": 2,
+   "n": 3,
+   "q": 4
+  }
+ },
+ "look": [
+  "nightgown"
+ ],
+ "palette": {
+  "Q": "#4a4256",
+  "R": "#6a6078",
+  "T": "#8c7c90",
+  "U": "#b39aa3",
+  "l": "#6e6276",
+  "m": "#a0919a",
+  "n": "#cdbda6",
+  "o": "#2e1a01",
+  "q": "#ece0c8"
+ },
+ "round": 5,
+ "sheet": "pl_top_nightgown",
+ "slot": "top",
+ "z": 40
+}

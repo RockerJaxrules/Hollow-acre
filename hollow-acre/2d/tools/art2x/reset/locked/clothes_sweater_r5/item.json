@@ -1,0 +1,233 @@
+{
+ "facings": {
+  "E": {
+   "front": [
+    {
+     "origin": [
+      16,
+      37
+     ],
+     "rows": [
+      ".....ooooo..",
+      "....oUUUUTo.",
+      "...oUUUUTTo.",
+      "...oUUUTTRRo",
+      "..oUUUTTRRo.",
+      ".oUUUTTRRo..",
+      "oUUUTTRRo...",
+      "oUTTTRRRo...",
+      ".oRTRTRo....",
+      "..o........."
+     ]
+    }
+   ],
+   "origin": [
+    16,
+    37
+   ],
+   "rows": [
+    "...ooooooUUTTooo..",
+    "...oUUUUTTRTRTRoo.",
+    "..oUUUTTTTTTTTRRo.",
+    "..oUUTTTTTTTTRRQo.",
+    "..oUUTTTTTTTRRRQo.",
+    "..oUUTTTTTTRRRRQo.",
+    "..oUUTTTTTTRRRRQo.",
+    "..oUUTTTTTTRRRRQo.",
+    "..oUUTTTTTTRRRRQo.",
+    "..oUUTRUTTRTRRRQo.",
+    "..oTRRQRRRQRQQQQo.",
+    "...oUTUTUTTRTRQo..",
+    "...oTRTRTRRQRQRo..",
+    "...ooooooooooooo.."
+   ]
+  },
+  "N": {
+   "front": [
+    {
+     "origin": [
+      29,
+      37
+     ],
+     "rows": [
+      "..oooo....",
+      "oTRRRQo...",
+      ".oRRRRQo..",
+      ".oRRRRRQo.",
+      "..oRRRRQo.",
+      "..oRRRRQo.",
+      "..oRRRRQo.",
+      "..oRRRQQo.",
+      "....oRQRo."
+     ]
+    },
+    {
+     "origin": [
+      11,
+      37
+     ],
+     "rows": [
+      "....ooo..",
+      "...oUUTo.",
+      "..oUUUTTo",
+      "..oUUTTRo",
+      "..oUUTTRo",
+      "..oUUTRRo",
+      ".oUUTTRo.",
+      "oUUTTRRo.",
+      "oUTTTRRo.",
+      ".oUTTRRo.",
+      ".oTRTRo..",
+      ".oRQRQo.."
+     ]
+    }
+   ],
+   "origin": [
+    14,
+    37
+   ],
+   "rows": [
+    "...ooooUUUUTTToooo.",
+    "..oUUUUTRTRTRRRRRo.",
+    ".oUUUUUTTTTTRRRRQo.",
+    "..oUUUUTTTTTRRRRQo.",
+    "...oUUUTTTTTRRRRQo.",
+    "...oUTTTTTTTRRRRQo.",
+    "...oTTTTTTTRRRRRQo.",
+    "...oTTTTTTTRRRRRQo.",
+    "...oTTTTTTTTRRRRQo.",
+    "...oTUTRUTTRTRRRQo.",
+    "...oTRRQRRRQRQQQQo.",
+    "....oUTUTUTTRTRQo..",
+    "....oTRTRTRRQRQRo..",
+    "....ooooooooooooo.."
+   ]
+  },
+  "S": {
+   "front": [
+    {
+     "origin": [
+      9,
+      37
+     ],
+     "rows": [
+      "......oooo",
+      "....ooUUUT",
+      "...oUUUUTT",
+      "..oUUUTTRo",
+      "..oUUTTRRo",
+      ".oUUTTTRo.",
+      "oUUTTTRo..",
+      "oUTTTRRo..",
+      ".oRTRTo...",
+      ".oo......."
+     ]
+    },
+    {
+     "origin": [
+      28,
+      38
+     ],
+     "rows": [
+      "..TRRQo..",
+      ".TRRRQQo.",
+      ".oRRRRQo.",
+      ".oRRRRQo.",
+      ".oRRRQo..",
+      ".oRRRRQo.",
+      ".oRRRRQQo",
+      ".oRRRRQQo",
+      "..oRRRQQo",
+      "...oRQRo.",
+      "...oQRQo."
+     ]
+    }
+   ],
+   "origin": [
+    14,
+    37
+   ],
+   "rows": [
+    "...ooooo.....oooo..",
+    "..oUUUUoooooooTRRo.",
+    ".oUUUUUTUTUTTRTRRo.",
+    "..oUUTTRTRTRRQRRQo.",
+    "...oUUTTTTTTTRRRQo.",
+    "...oUTTTTTTRRRRRQo.",
+    "...oTTTTTTTTRRRRQo.",
+    "...oTTTTTTTTRRRRQo.",
+    "...oTTTTTTTTRRRRQo.",
+    "...oTUTRUTTRTRRRQo.",
+    "...oTRRQRRRQRQQQQo.",
+    "....oUTUTUTTRTRQo..",
+    "....oTRTRTRRQRQRo..",
+    "....ooooooooooooo.."
+   ]
+  },
+  "W": {
+   "front": [
+    {
+     "origin": [
+      21,
+      37
+     ],
+     "rows": [
+      "..ooooo.....",
+      ".oUUUUTo....",
+      "oUUUTTRo....",
+      "oUUTTTRRo...",
+      ".oUUTTTRRo..",
+      "..oUUTTTRRo.",
+      "...oUTTTRRRo",
+      "...oTTTRRRRo",
+      "....oRTRTRo.",
+      ".........o.."
+     ]
+    }
+   ],
+   "origin": [
+    14,
+    37
+   ],
+   "rows": [
+    "....oooUUTToooooo..",
+    "...ooUTUTTRTTRRQo..",
+    "...oUUUTTTTTTTRRQo.",
+    "...oUUTTTTTTTTRRQo.",
+    "...oUUTTTTTTTRRRQo.",
+    "...oUUTTTTTTRRRRQo.",
+    "...oUUTTTTTTRRRRQo.",
+    "...oUUTTTTTTRRRRQo.",
+    "...oUUTTTTTTRRRRQo.",
+    "...oUUTRUTTRTRRRQo.",
+    "...oTRRQRRRQRQQQQo.",
+    "....oUTUTUTTRTRQo..",
+    "....oTRTRTRRQRQRo..",
+    "....ooooooooooooo.."
+   ]
+  }
+ },
+ "item": "sweater",
+ "keys": {
+  "Q": 1,
+  "R": 2,
+  "T": 3,
+  "U": 4
+ },
+ "look": [
+  "sweater",
+  "trousers",
+  "boots"
+ ],
+ "palette": {
+  "Q": "#46333a",
+  "R": "#7c5530",
+  "T": "#a8842f",
+  "U": "#cfae56",
+  "o": "#2e1a01"
+ },
+ "round": 5,
+ "sheet": "pl_top_sweater",
+ "slot": "top",
+ "z": 40
+}
