@@ -22,6 +22,7 @@ Small studies of the basic forms everything is built from. Draw one, critique it
 | 15 | Chibi hair: three styles with outlined clumps and a shine band, front/side/back | 24x28 | as clean as the drawn hair |
 | 16 | A chibi body in a tee and jeans: seams, belt, hands, shoes; then a walk cycle | 48x64 | as readable as the drawn body |
 | 17 | Short hair from big tapered clumps (the reset, her head): one cut facing S and N, drawn three ways (clumps 4-6 px, a bold shine band broken per clump, tips breaking the outline, a strong back view) | 48x64 (her locked idle frame 0) | within 0.5 of its Sun Haven comparison, then back to the hair pieces |
+| 18 | A long-handled tool swung toward and away from the camera (her front and back swings, S and N): STAGING first, as flat silhouettes (her body, the tool, the smear in three values), then pixels on the winner | 48x64 (her locked thrust body) | the critic reads the tool as the tool and the action as a swing at 1x in every frame, nothing BLOCKING; then the pixelled winner within 0.5 of its bar |
 
 ## Drill log
 
@@ -59,3 +60,11 @@ Small studies of the basic forms everything is built from. Draw one, critique it
   shapes lit once, crescents in one band, tips on the crown and the swept side only, one outline in the hair's darkest)
   moves into the four items: B6 round 3 (judge/her_hair_r3), measured first against five short wigs (LESSONS "P1 B6
   hair r3, measured first").
+- **18, c1** (P1 B4, after her front and back swings parked on every tool: the axe over five rounds, the pick over
+  three, the hoe, the can and the rod, each with the tool overhead or in front of her misread): the axe swing facing S
+  and N staged four ways as flat silhouettes (`tools/art2x/reset/concepts_fb.py`; `concepts_fb.py review <folder>`
+  builds judge/her_fb_concepts_r1): A straight overhead (the classic), B over the shoulder (a diagonal chop across her
+  front), C turn into profile (her locked side-on wind-up, square on the chop), D low (never above the shoulders, on her
+  right side). Measured first: LESSONS "P1 B4 front/back swing concepts r1, measured first" (Sun Haven keeps front and
+  back actions under the crown, reading where a hand or an object leaves the outline at the side). My ranking: C, B,
+  A, D. Verdict: pending.

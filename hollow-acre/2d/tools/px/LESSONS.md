@@ -5163,3 +5163,44 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   bottom outline met her crown's (a hair clip); 4-5 px up on the shaft's upper side it reads as the reel. A flatter tip
   typed as 'vv' runs needs an outline on every side of each lit pixel (one open pixel below a run was found by drawing
   each neighbour out before the lint ran).
+- [P1 B4 front/back swing concepts r1, measured first] Sun Haven's front- and back-facing actions with raised arms (the
+  library has no front- or back-facing tool swing; npc_animations at native 1x; STUDY AND MEASURE ONLY, nothing traced,
+  copied or kept), for how arms over or in front of the head read at this size:
+
+  | strip (facing, frames) | figure | what moves | where it goes |
+  |---|---|---|---|
+  | Lucia_wave (S, 11 of 40x52) | y 5-49 | one hand, a glow | from the waist (y 47) up to eye level (y 18-22) and out past the hair to the frame's edge (x 0-2); the forearm level across the chest, the upper arm under the hair; never over the crown |
+  | Spring_Claude_snowball_throw (N, 6 of 40x52) | y 4-49 | the throwing arm; the whole body rises 3 px on the throw | the ball (5 px, pale) held at the hip 1 px past the outline (0-1); on the throw the fist crosses to the other side at shoulder height, 1-2 px past the outline (2-3); never over the head |
+  | Fall_Claude_clap (S, 12) | y 3-49 | both hands | in front of the chest, inside the outline, read by value |
+  | Spring_Claude_drinking (S, 20) | y 2-48 | both hands and a cup | the cup raised over the mouth and chin: a big object of its own colour over the face |
+  | Rex_scratch (S, 9) | y 6-49 | one hand | at the chest, inside the outline |
+
+  What it says: at this size Sun Haven keeps front and back actions UNDER THE CROWN, mostly under the chin. The head is
+  0.4 of the figure, so anything above it joins the head (a hat, a bun, an ornament); an action reads where a hand or an
+  object leaves the outline at the SIDE, between the hip and the eyes, or as a big distinct object held over the face.
+- [P1 B4 front/back swing concepts r1, my own notes] **Flat silhouettes show the overhead misread with no pixel detail**:
+  staging A (the axe straight up out of a knot over her crown, its head side on, then straight down in front) reads in
+  three flat values as a signpost or a flag on a post on her head inside a lamp-frame of arms, its chop smear as a sword
+  down her face, from behind as a hook over her head. The finials of the parked rounds came from the staging, not the
+  polish.
+- [P1 B4 front/back swing concepts r1, my own notes] **In flat values, arms raised over or beside her big head vanish into
+  it**: only what leaves her outline reads (the tool, a fist past the hair, an elbow out). Plan a front or back pose by
+  what sticks out of her silhouette, not by what the arms do inside it.
+- [P1 B4 front/back swing concepts r1, my own notes] **The 48 px frame leaves about 10 columns beside her head and 14 beside
+  her body**: a 12 px axe head fits there but its handle does not. Held low beside her hip (staging D) the head shows
+  with no handle and reads as a bag, a flower or a lump. A long tool reads beside her only slanted, its handle running
+  from fists inside her outline out to a head above and beside the hair (staging B 2-3), which keeps head and handle
+  outside her head's outline and reads as an axe raised over the shoulder.
+- [P1 B4 front/back swing concepts r1, my own notes] **Her locked side-on wind-up still reads as an axe raised in flat
+  silhouette** (staging C 2-3: the passed W and E frames taken whole): the side view is the axe's readable view, so
+  turning her to it is one way to show it in a front or back swing; her head has no three-quarter view, so the turn is a
+  whole quarter, and frame 4's upright head over her crown (the locked side-on 4) is a sign on a pole in silhouette.
+- [P1 B4 front/back swing concepts r1, my own drafting reads] **Every chop smear read as an object in flat value**:
+  straight down her front a sword or a candle drip; diagonal across her a sash; a crescent down her side a plume, a
+  feather or a scythe; from behind, round her side, a wing; in front of her shins, curving under her, a hammock. Whatever
+  staging wins, its smear needs its own pass.
+- [P1 B4 front/back swing concepts r1, tooling] **A tool's flat footprint is its steel and wood without its outline** (the
+  outline is her near-black and joins her dark mass at 1x). Counted so, the locked axe's views are not one size: the 45
+  degree views carry 69 (_H45) and 77 (_H45CW) px of metal against the upright head's 58, so a staging built on them
+  shows a bigger head. tools_f._put has no bounds check (an IndexError when a part passes its box); concepts_fb.axe grows
+  the box to hold its parts.
