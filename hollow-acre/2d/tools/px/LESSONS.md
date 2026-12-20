@@ -5478,3 +5478,50 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   composed look per facing with her other pieces (clothes.py lock <id> <round>, never over a lock). check_item_locks
   holds the drawing, data and palette at 0 px and the look the same wherever the item shows, so a redrawn base may
   change only what shows around it (round 2: the tank's look 0 px, the shorts' 13-20 px at the bare knees side on).
+- [P1 B5 clothes r2, the critics] **Two underclothes pieces one value step apart still merge; a line between them is a
+  belt**: at 1x and at night a camisole and briefs a step apart read as one grey set, a belted playsuit or romper, the
+  1 px waist line its belt. Two steps apart (round 3: the briefs in the ramp's 6 and 5 under the camisole's 8 and 7) the
+  line reads as the lower piece's top edge. (Extends round 1's "a value step between them".)
+- [P1 B5 clothes r2, the critics] **A hue shift needs chroma to show**: round 2's greige ran hue 71 to 6 across its ramp
+  but at chroma 9-10, and both critics read it as only darker. Round 3 takes chroma 10-15 (warm sand hue 80, taupe 34,
+  mauve 345, violet 314). The gap both critics name between our pieces and whole townsfolk outfits: hue-shifted shades on
+  every material, detail on the edges (buckles, frills, straps, bands), richer silhouettes; ours clean but flat.
+- [P1 B5 clothes r2, the critics] **From behind, a neck gap in the bob that runs into flat skin is a hole in the hair**:
+  her 5 px neck, the skin between two straps hugging it and a straight camisole edge made one 10x8 skin block. The neck
+  must end: its base flaring into shaded shoulders, the straps over the shoulder blades, not beside the neck. Her nape's
+  top rows are her locked neck (the 0 px condition), so a hair shadow there is the bob's or the lock's to give, not the
+  base's.
+- [P1 B5 clothes r2, the critics] **A 1 px column between two outlines is a separate piece**: side on, the shorts' far
+  cuff behind the seat read as a navy tick; the line between it and the near thigh in the shade step joins it to the
+  garment, the legs parting only at the hem row.
+- [P1 B5 clothes r3, measured first] Sun Haven's dresses and skirts at native 1x (the Wedding outfits of Lynn and Lucia,
+  Summer Lucia and Summer Kitty, study and measure only, nothing traced or kept):
+
+  | measure | Sun Haven | ours, round 3 |
+  |---|---|---|
+  | waist | a sash or belt 1-3 rows in its own value (Lynn's 3 rows of violet L* 44-53 over a white dress with a gold buckle; Lucia's gold lines) | the dress's sash 2 rows (a lit ribbon row over a deep row); the skirt's lit waistband 2 rows |
+  | flare | about 1 px each side every 2 rows from the waist or the sash; the last fill row inset a px (a rounded hem, no corner) | the dress 1 px per 2-3 rows to 15-16 px across; the skirt about 1 px a row to 19; the gown straight from the armpits, then flaring from the hips to 17-19 |
+  | hem | an outline row under a band: a lace band of three tones (Kitty), a light band (Lucia's wedding gown) | a lit hem band over the outline on all three; the gown's cream ruffle over a seam line; the skirt notched at its two valleys |
+  | folds | 2-3 broken diagonal streaks in two lighter or darker tones of the cloth, from the sash down; no ticks | the dress 2, the skirt 3 (lit ridges and shade valleys fanning out), the gown 2 long gathers |
+  | legs under | 2-3 rows of skin under the hem, then the feet, parted by a 1 px outline column; the hem stands 1-2 px past the legs | the dress 3 rows of shin and the feet, the skirt 2 rows over her boots, the gown the ankles and feet; every hem past both legs' outlines (check_hem) |
+  | hue | Lucia's red dress: lit hue 38 (orange), base 31, shade 0 (toward magenta); the white gowns' shades lean green-grey or violet | each ramp swings 60-90 degrees of hue from light to deep |
+  | colours a garment | 3 plus the outline, the sash its own | 4 plus the outline |
+
+  What it says: a dress or a skirt at this density is a flat silhouette with one band at the waist and one at the hem;
+  the form is in two or three long streaks and the hue swing, not in ticks.
+- [P1 B5 clothes r3, my own notes] **A long garment narrows the night window to nothing pale**: from the front her
+  visible skin's median is her base step (0.418 by moonlight), but from behind under a long gown it is her arms' shade
+  step (0.305), so a garment from 0.23 to 0.39 fails one facing or the other: a lilac-grey gown (L* 66) sat 0.044 from
+  her skin facing N. A nightgown that touches both her skin and her hair is a mid value (base L* 54, 0.099 from behind);
+  pick it on the night plate in all four facings, never by eye from the front.
+- [P1 B5 clothes r3, my own notes] **The night line by medians is a knife edge from behind**: shading 7 more nape pixels
+  (a shade band under the neck and the camisole raised a row) flipped her skin's median facing N from the base step to
+  the shade step and the base's night gap from 0.174 to 0.061. A nape shade must leave the upper back a lit row.
+- [P1 B5 clothes r3, my own notes] **Sleeves lie over her arms, the body under them**: a garment's body is pre-occluded by
+  her front arms (painted before them); its sleeves are separate parts painted after them (clothes_f.ITEM_FRONT), so its
+  layer holds both and composes by depth as the paint order does. A cap sleeve on her bent arm facing S is a
+  parallelogram following the arm, not a rectangle (a block reads as a shoulder pad).
+- [P1 B5 clothes r3, tooling] **A narrow string array truncates names silently**: the paint order's layer names lived in
+  an 8-letter numpy array, so 'tank_r1' and 'shorts_r1' came out empty layers and their lock looks failed for the wrong
+  reason; 16 now. And a rule that picks garments by name ('tank', 'shorts') misses every new item: the modesty rule picks
+  tops and bottoms by slot, a one-piece (ONE_PIECE) as both, and check_hem holds two legs under every hem.
