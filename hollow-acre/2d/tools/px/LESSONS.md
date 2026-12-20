@@ -5533,6 +5533,42 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   her feet (TODAY's on her centre line), on a canvas wide enough for the stump past her frame's right edge (a tick marks
   it): stump_views_n writes the N stump view, the soil view and the game-timing GIF. The neck slots are one part
   ('axngap') placed with the arms: the arms and the head share the frame's offsets on this table, so the slots move with her.
+- [P1 B4 axe N r1 critics, A N 4.5, B N 4.0 (hidden thrust_x 5.5 and 3.5); both beat today's, BLOCKING in both] **From
+  behind, a hit that is the rest pose lowered reads as setting the axe down: roll the bit into the wood and lean the
+  handle** **[repeated: concepts r2 "a head on one vertical line pumps"; P1 b3 and axe S r1 "one lie, the chop's weight
+  is in the body"]**: the head upright on the top in the column it held on 0-3 and 7, its flat to the stroke and the
+  handle upright under it, read as SET on the stump; the strike's lie is the same head rolled about 45 degrees (LESSONS
+  560), the bit down and out into the wood past a slit, the handle leaning to a lower fist, so the hit has its own
+  silhouette. **A smear whose thin tail rises off the head reads as smoke** **[repeated: concepts r6 "a faded comet on the
+  light ground is a plume of smoke"]**, and its wide end on the head's top joins the head as a halberd in grey: nothing
+  on the head's top face, no thin tail.
+- [P1 B4 axe N r1 critics] **A long raised upper arm across her back is a sash** **[repeated: axe r3 "a sleeve in line with
+  the haft reads as the pole"; rod r1 "a strap"]**: from the middle of her back to an elbow 12 px out the arm is twice
+  her 7 px and merges with the stump's lit top; **the free arm's pale stripes and dark ticks are a bandage in grey**;
+  **0, 1 and 7 one picture at 1x** **[repeated: axe r2, r5 "near-identical frames are a hold"]**; **1 px chips are sparks**
+  **[repeated: axe S r1 critics]**.
+- [P1 B4 axe N r2, drafting; my own notes] **From behind, her bob fixes the hit handle's lean**: on the hit her hair
+  reaches column 37 down to row 33 and the horn sits on the frame's last column, so the eye is at column 40 and a 1:1
+  handle out of it runs behind her hair at once and lands the fist on her shoulder; a column every 2 rows (1:2) is the
+  steepest lean that keeps the handle in view to a fist under the flick's tip. The rolled head's beard hangs straight
+  down beside the handle's start, so on a 1:2 handle the handle covers the beard's top (it is nearer the camera); sink the
+  beard below the slit.
+- [P1 B4 axe N r2, my own notes] **From behind, the smear trailing a head that came down onto the stump is above the
+  head**: a straight slab joined to the head along its path read as a blade on the axe (a halberd, a saw bar); a streak
+  gap down its middle a feather; a 50% dither on a diagonal band a comb; a band coming steeply down onto the poll a
+  chimney; a fan along the handle over her hair a grey patch on her hair. What I kept: a short straight band from over
+  the right of her crown into the poll at about 45 degrees, head-wide over its last third, its start a 3-row dither, its
+  outer edge a step darker, her hair covering its lower left, the head's top face clear (pending the critics).
+- [P1 B4 axe N r2, my own notes] **A raised arm from behind is short: tuck the upper arm under her hair and show the elbow
+  up at the hair's edge**: the elbow 2-3 rows higher and just out past her hair leaves about 4 px of upper arm in view
+  (Q under a c edge, outlined over the stump's lit top) between the cuff and her hair, with a short forearm up to the fist
+  and the arm's root at the shoulder under the flick; the arm is her length again and no band crosses the top.
+- [P1 B4 axe N r2, tooling] Draft a facing in FRAME coordinates and convert: a scratch module patches tools_f.AXE['N'],
+  grids_f.B3A_ARMS_N and THRUST_AXE_N in memory, a helper turns a frame-place part into its typed place (less the
+  shoulders' dx and the drop less the rise) and a frame-place tool part list into an origin and a _put box; the port is
+  compared with the draft 0 px in all 8 frames. With the tree shared, the checks and the critic folder run on an export of
+  HEAD with my hunks only (a filtered patch), and the logs are edited on HEAD's copy and the working copy alike.
+  judge.axe_n_round1 composes the kept round for the N stump view's context rows and its own GIF.
 - [P1 B5 clothes r1, measured first] Sun Haven's skin-showing light clothes at native 1x (the seasonal Swimsuit and
   Summer outfits of Lynn, Anne and Kitty; the player items Tank_Top (red), Beach_Shorts and Cabin_Boy_Shorts; STUDY AND
   MEASURE ONLY, nothing traced or kept):
