@@ -5533,6 +5533,47 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   her feet (TODAY's on her centre line), on a canvas wide enough for the stump past her frame's right edge (a tick marks
   it): stump_views_n writes the N stump view, the soil view and the game-timing GIF. The neck slots are one part
   ('axngap') placed with the arms: the arms and the head share the frame's offsets on this table, so the slots move with her.
+- [P1 B4 axe S r2 critics, A S 5.5, B S 5.0 (hidden thrust_x 5.0 and 4.0); A nothing BLOCKING, B BLOCKING frame 4] **A head
+  flipped flat beside the cheek reads as a sideways swing: foreshorten it over the shoulder instead** **[repeated: P1 b3
+  "one lie through a move"; axe r4 "keep the head centred over the fists"; concepts r1-r3 "a swipe beside her"]**: round
+  2's 4 put the head 8-10 px out from 3's, flat across, bit pointing left, turned about 90 degrees in 50 ms, and at game
+  speed the axe swung round her side and back in. Facing S the head on 4 stays on 3's column, directly above her right
+  shoulder, a px larger (nearer the camera), its handle a 2-3 px stub (it points at the camera): the swing goes up over and
+  drops straight on, and the smear on 5 is a straight band from there to the stump.
+- [P1 B4 axe S r2 critics] **The handle's visible length belongs to the one tool**: about 12 px at the hit against about 23
+  at rest made a shorter tool, a TROWEL stabbed in the wood, with the 45 degree head running to one pointed toe (an
+  ARROWHEAD on 4, the brightest shape in grey). Raise the hit's fist 3-4 rows so 4-5 px more handle shows, and put frame
+  0's own head on the stump, turned, with both corners of the bit and its curved edge. A toe that sinks onto the top's far
+  rim reads as touching, not biting: sink the lower corner in the MIDDLE of the top beside a dark slit that reads at 1x.
+- [P1 B4 axe S r2 critics] **A climb that ends level with the crown is creep, and 2 -> 3 one picture apart a hold**
+  **[repeated: axe r2, r5; S r1 critics]**: stretch up before the squash (the head clear above her crown, her body up a px
+  or two); a fist and cuff in the lit skin and the lit cream at rest is a pale box at the steel's value in grey (a skin step
+  down); a 2x2 chip whose light row matches the light ground is a speck; a recovery more than 20 px from the bite in 100 ms
+  is a snap, and a level handle with a flat head on it a trowel.
+- [P1 B4 axe S r3, drafting; my own notes] **Frame 0's head turned until its bit points down and left keeps the axe; a
+  quarter turn or an end-on view loses it**: flipped top to bottom and turned (a supersampled underlay, every pixel then
+  retyped and relit), with the beard hooking up toward the hand over a px notch, the toe flaring a px past the back and a
+  convex edge between the corners, it reads as a hatchet head on the stump and over her shoulder. Turned a full quarter
+  (bit straight down) it was a clothes iron or a bell in the frame; seen end on, a narrow wedge, a spearhead or a feather.
+  Judge a strike frame's head in the frame between 3 and 5 at 3x, never alone.
+- [P1 B4 axe S r3, my own notes] **On the drop the fist and the head share a spot**: with the handle at the camera the
+  head lies over the fist, so the fist peeks out above it with the stub coming out of its bottom, and the forearm runs
+  behind the head to an elbow cuff past her outline. Its lowest row must stay above her shoulder line; one row lower it
+  sits against her cheek.
+- [P1 B4 axe S r3, my own notes] **A straight smear from over her shoulder to the stump must cross her shoulder and chest**:
+  it cannot stay on the ground, so it leaves her arm, fist and handle in front (0 px over them) and widens only past her
+  arm, over the apron, into the head; a q body with an m core reads over the cream and the purple where a q body alone
+  faded into the corset. Its tail over her hair stays single px of q.
+- [P1 B4 axe S r3, my own notes] **The recovery's 20 px and a full handle pull against each other**: with the head at most
+  20 px from the bite and the fist in her reach, a handle as long as the rest's cannot show; upright at her side with the
+  fist at her hip it shows 12 px against 23. Say so in the risks rather than move the head further.
+- [P1 B4 axe S r3, tooling] **An 'over' part's lone outline px beside her hair splits into the hair layer again**
+  **[repeated: axe S r1 tooling]**: 3's upper arm ended in one outline px under the bob that showed on its own, and
+  sheet.py failed 'thrust_axe_S_3 hair: head table != frame'; ending the part in a visible px of sleeve (a nub at the
+  shoulder) gives the outline its own part. The shared files held another artist's hunks in tools_f.py, grids_f.py AND
+  judge.py: filter each diff by line range, rebuild an export from HEAD with my hunks only and run every check there.
+  tools_f keeps AXE_S_R2 and grids_f THRUST_AXE_S_R2; judge.axe_s_round(b, n) composes any kept round and AXE_S_CONTEXT
+  picks the one the stump view shows as context.
 - [P1 B4 axe N r1 critics, A N 4.5, B N 4.0 (hidden thrust_x 5.5 and 3.5); both beat today's, BLOCKING in both] **From
   behind, a hit that is the rest pose lowered reads as setting the axe down: roll the bit into the wood and lean the
   handle** **[repeated: concepts r2 "a head on one vertical line pumps"; P1 b3 and axe S r1 "one lie, the chop's weight
