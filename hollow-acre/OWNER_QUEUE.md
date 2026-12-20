@@ -545,6 +545,9 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
         - Facing N stayed at 3.5: the stump's cut top sits behind her hair, so the hit can't be seen.
         - So, facing N under ?sh=1, she also stands off to one side of what she chops, so its top shows past her right
           side and the axe on her right lands on it. The next concept round finds the offset.
+      - After concept round 6, facing N scored 6.0 at 16 px and is ready to pixel. Under ?sh=1 she stands with her
+        anchor 16 px (0.50 m) west of the stump's centre line, at the game's own facing-N distance. Closer hides the
+        cut top; further pushes the hit in toward her hair.
   18. CLOTHES (coordinator).
       - Her tank top and shorts at rest passed round 1 and their polish versions scored better in round 2. Tank 6.5
         and shorts 6.0 against Sun Haven's own player tops and shorts at 5.0-6.0, from two critics each time. They are
