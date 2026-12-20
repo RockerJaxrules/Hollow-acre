@@ -512,4 +512,11 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       - The hoe's next polish pass ties its smear to the grade, as the axe's and pick's smears are, or keeps it a step
         under the blade's lit tone at every grade.
       - The hoe stays installed meanwhile. It still reads as a hoe at rust, but the blade is weaker there.
+  15. PLAYER HAIR IS COMPARED WITH SUN HAVEN'S PLAYER WIGS (coordinator). The hair rounds and drills had been
+      compared with Sun Haven's townsfolk, whose heads are about 1.5 times hers. Sun Haven's own player hair items,
+      its wigs, are drawn for the player's head, the same kind and scale as ours; P1_ROLLOUT's B6 row names them.
+      - Our round 2 short hairs against five short wigs: short 6.0, crop 5.0, pixie 5.5, buzz 5.0. The wigs scored
+        7.0, 6.0, 6.5, 6.5 and 7.0, so a pass is 6.5.
+      - Against the townsfolk the gap had been 2-3 points.
+      - Hair round 3 brings the four back with the drill's clump construction.
 
