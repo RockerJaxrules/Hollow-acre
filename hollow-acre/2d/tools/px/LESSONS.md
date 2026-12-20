@@ -4750,6 +4750,41 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   and the cheek) is typed 1 px left of HEAD_E's, so whenever her hair flings up facing E (slash_E_1 and 2, locked and
   installed; thrust_E_4-5, the axe and pick E locks) the lower eye row jumps a px. Not fixed here (grids_f is the hoe
   artist's and those frames are locked); a bald base under that key needs its own bald key (hair.py reports it).
+- [P1 B6 hair r1 critic: short 6.0, crop 5.5, pixie 5.5, buzz 5.0 against hidden pieces at 7.0, 5.5 and 7.5; none pass,
+  all beat today's] **Clumps break the outline**: short hair drawn as a smooth dome with lock lines on top reads as a cap
+  however good the lines are; build it from tapered clumps whose tips stand out of the silhouette (side tips, nape points,
+  a flick), so the outline itself is broken in several places (Sun Haven's pixie: 6+ lock tips).
+- [P1 B6 hair r1 critic] **The shine is a band across the locks**: one small crescent of highlight on a short cut reads as
+  a helmet's gleam; lay the shine as a band (F with E ends on this ramp) in an arc across the crown, broken where each
+  lock ends, a step lower on each lock as the dome turns.
+- [P1 B6 hair r1 critic] **The outline is selective on the lit crown**: one near-black line all round flattens a lit dome;
+  on the lit crown and the lit lock edges (open up or left, the light top left) the hair's deep step stands for the
+  outline, the full outline stays on the shadow side and the base. hair.py checks it: a deep B on the silhouette open
+  down or right fails.
+- [P1 B6 hair r1 critic] **Clipped sides need an outline step, not just a value** [repeated: lesson b4 r3]: tight sides
+  only darker than the top read as shade on one cap; side on, step the outline in 1 px under the top's lower edge, with a
+  lit rim on that edge and a 1 px deep shadow under it, and the clipped part reads as a shorter cut.
+- [P1 B6 hair r1 critic] **Even hatching reads as a pattern** [repeated: "even stroke texture reads as a pattern", r19
+  wicker]: strokes at an even spacing over a whole clipped dome read as a knitted cap; a buzz is one flat base and its
+  shadow with 4-6 short lit strokes at the crown's upper left only; from behind a shallow V at the nape stops the ball on
+  a stalk.
+- [P1 B6 hair r1 critic] **A one-sided style must be one-sided in the silhouette**: a tuck on one side drawn while both
+  sides flare at ear height reads as a symmetrical flip bob (a mushroom); take the tucked side back to the skull and show
+  the ear under the edge, and check the asymmetry swaps sides from behind.
+- [P1 B6 hair r2, my own notes] **Lines every 4 px are wicker even when each is right** [repeated: r19]: my first round 2
+  drafts typed a deep B line between every lock, and from behind and side on they read as stripes; two or three B tucks
+  where a lock really goes under the next, the other lock borders by value alone (a lit edge against a shadowed one), and
+  the spacing uneven.
+- [P1 B6 hair r2, my own notes] **On her auburn ramp D and E sit too close for a band**: a band in E alone vanished at 1x;
+  it needs a 2-3 px F core per lock with E ends, as her bob's crown has.
+- [P1 B6 hair r2, my own notes] **A planning underlay of tapered clump strokes** (each lock a spine with a width that
+  tapers to its tip, shaded by which side faces the light, the clump behind a step darker where the one in front
+  overlaps it) gives a lock layout with real tips in minutes; it still needs the hand pass (the band, the tucks, the
+  noise) and every pixel retyped.
+- [P1 B6 hair r2, my own drafting misreads] **A crop's top overhanging a clipped back reads as a muffin from behind**: the
+  1 px step that makes the clipped side read side on made the back view a mushroom with a checkered base; from behind the
+  top hugs the skull and only a lit rim and a calmer, darker back mark the clipped part (a 1 px checker there read as a
+  basket).
 - [P1 B4 can, measured first] Sun Haven's watering (npc_animations/Vivi_Water.gif, an in-game capture with ground: 53
   frames of 238x196 at 60-70 ms, resampled at about 2.5x, so measured in her own height: Vivi stands 46 px in
   npc_static_sprites and about 118 px in the capture; the can icons items_icons/tools_weapons/*_Watering_Can_native.png;
