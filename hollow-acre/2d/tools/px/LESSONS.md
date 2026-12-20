@@ -5960,3 +5960,50 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   ?sh=1 the HUD shows a dark bar on her chin at tier 0 and marks off her features from tier 1 (judge/her_faces_r1 TODAY
   ?sh=1 row). The per-body overlays replace it, never feed it. faces_judge.py renders today's faces with the game's own
   painters cut out of src/ by name and run in node, read only.
+- [P1 B7 hats r1, measured first] How Sun Haven's worn PLAYER hats sit at this density
+  (player_clothing_worn_FBLR/hats at their native size, F B L R, and npc_animations/Catherine_walk_hat_frames.png; STUDY
+  AND MEASURE ONLY, nothing traced, copied or kept), beside what round 1 draws on her head (a 20 px skull, her bob 28 px
+  wide, her eyes' top line on row 27):
+
+  | piece | size (w x h) | crown | brim or bill: width, depth | band or cuff | top surface from the front (frustum) | face and hair under it | colours, outline |
+  |---|---|---|---|---|---|---|---|
+  | Baseball cap (B, L, R) | 22x21 from behind, 31x20 side on | a tall dome 17-22 wide, 13-14 rows, panel seams in the light step | side on the bill 9-13 px forward of the crown, 5-6 rows deep (2 lit top rows over a mid and a dark underside) | none | (no front view) | | 4: the outline and 3 tones, L 45-73 |
+  | Backward cap (F B L R) | 27x17 | 16 wide, 6 rows | the bill hangs at the back, its underside lit orange | a strap arch over the nape, lit | | | 8, #2e1a01 (37 % of px) |
+  | Straw farmer's hat (B L R) | 36x18 from the front-back, 34x16 side on: the same shape | a rounded dome 20 wide, 8 rows over the band, a 2-tone checker weave | 36 wide (8 past the crown each side); the near part 3-4 rows under the band, the far part showing 4-7 rows over it beside the crown | 4-5 rows of greys with a lighter middle stripe | the front edge the lowest, the rim's outer edge the LIGHTEST tone all round (2 rows at the front) | | 9 (4 straw, 4 band greys), #2a1800 (22 %) |
+  | Country hat (B L R) | 26x15 | 12-14, two humps (pinched) | 26 wide, its top 3-4 rows at the sides | 2 rows, reddish, light dots | the rim's edge a lighter step | | 9, #2a1800 |
+  | Beanie, black (B L R) | 26x24, 23x22 side on | 22 wide, 10 rows of 2-tone knit lines, a 5-row knot on top | none | 6-7 rows of 1 px vertical rib, 1 px proud of the crown each side; side on it slants, front higher | | | 3: the outline and 2 greys |
+  | Snow Day / Casual Rock beanies (F) | 28x27, 24x20 | 20 wide over the face opening | none | the cuff's lower edge an arch: over the brow in the middle (rows 12-15), 8-10 rows lower at the sides over the temples and ears | | | 7-8 |
+  | Cabin boy hat, a soft brimmed hat (F B L) | 30x19 | 18 wide, 6-7 rows | 30 wide, sloping down: the lower edge highest at the middle, 4-5 rows lower at its ends; from the front a dark underside band 1-2 rows | none | from behind the brim's top a lighter ring | | 6, #2e1a01 (27-53 %) |
+  | Catherine's witch hat (walk, S E N W) | brim 44 wide over hair 34 | | the near brim 4-5 rows, the front edge lowest | | | the top 4-5 rows of her face in the skin's shadow steps down to the eyes, the lit skin under them; her hair under the brim at both sides to the shoulders | 43 for the whole sprite, #2e1a01 |
+  | **ours, round 1** | cap 26x14 (S) and 29-31x14 side on; straw 36x15; beanie 24-28x13-14; bucket 30x14 | cap a 26 px dome with a button; straw 18 wide, 6 rows over the band; beanie 24 wide; bucket 18 wide, flat-topped | cap bill a lens 22 wide, 1-3 rows of top surface (its front edge a shade row), side on 7 px forward, 3 rows; straw 36 wide, near part 5 rows, far part 2-3 rows beside the crown; bucket 30 wide, its ends 2 rows lower than its front | straw 2 rows of leather; beanie a lit ridge and 3-4 rows of rib, 1 px proud; bucket a dark seam | the front edge lowest in the middle on every brim; the straw's and the bucket's rims lit | one row under every front edge a step darker (the shade mark), the bob's sides and ends under every hat | 5-10 a hat with the outline, #2e1a01 |
+
+  What it says: Sun Haven's hats are 3-9 colours with the body outline; a brim is shown as a top surface seen from a
+  little above (the near part 3-5 rows under the band, the far part over it beside the crown, the front edge lowest) and
+  its rim's edge is lit, not dark; a round hat is the same drawing from the front and side on; a beanie's cuff is a
+  vertical 1 px rib a pixel proud of its crown, lower at the temples (from the front) or at the back (side on); a cap's
+  bill side on is long and chunky (9-13 px, 5-6 rows); the shadow a brim throws reaches the eyes' top (4-5 rows on
+  Catherine's face). Sun Haven draws the hat alone; the hair under it is the wearer's.
+- [P1 B7 hats r1, my own notes] **The cut, in #ff00ff (the engine's mark)**: each key marks every pixel of the head box
+  above the hat's own edge that the hat doesn't cover (and past its end columns, down to the row that end stops on), so
+  no hair pokes through or past the crown and the bob's sides and ends show under it. The hat's lowest row must be at
+  least as wide as the hair at that row, or the hair's top below the cut is left with no outline: her bob passes on all
+  four hats, but hair_f's short and pixie are wider than the cap's foot, and short wider than the beanie's cuff (hats.py
+  reports it; B7's all-hair check is where it is fixed, by a wider foot or the hair's own outline row).
+- [P1 B7 hats r1, my own notes] **A hat's edge on her head's own outline doubles the line, and the bob and the bald head
+  have different outlines at the same spot**: end the hat's edge in fill on the head's outline (the cap's foot on her
+  forehead side on, the straw's front rim facing W, the beanie's cuff over her forehead facing W, the bucket's droop
+  from behind), check over BOTH heads, and give a round hat its own key per facing when its edges meet the head
+  differently, even if its shape is the same.
+- [P1 B7 hats r1, my own notes] **Night at the contacts, not by medians of the whole figure**: the hair right under a
+  hat is in shade (C B, 0.10-0.16 by moonlight) and the skin right under a brim too (her '2', 0.305), so a hat's pixels
+  next to the hair want its base or light step, and a brim's front edge over her face wants its light step (straw,
+  bucket: a lit rim, as Sun Haven lights its rims) or a shade step (the cap's bill front, 0.195) - never the base
+  (0.29-0.32 sits right on the shaded skin). The clothes' whole-figure measure (the item against her skin's median in that
+  facing) can't be met by any straw-coloured hat: her lit face facing S is 0.418 and from behind her only skin is her
+  shaded neck, 0.305.
+- [P1 B7 hats r1, my own notes] **A brim's shadow must not know the hairstyle**: a hat layer can't carry skin or hair
+  colours (they would paint the bob's shadow onto a crop, or skin over a fringe). A mark one row under the edge that
+  steps whatever lies there one step down its own ramp shades skin or any hair alike (hats.py '-'); the game has no such
+  mark yet (its brim shadow is a see-through pixel, which the reset refuses), so the install needs one or drops it.
+- [P1 B7 hats r1, my own notes] **Alternating rows read as tiers**: the bucket's brim as seam, lit row, shade rows, lit
+  rim read as two bands at 1x; two lit rows then one shade row before the lit rim read as one sloping brim.
