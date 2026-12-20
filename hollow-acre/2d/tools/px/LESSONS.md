@@ -5204,3 +5204,43 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   degree views carry 69 (_H45) and 77 (_H45CW) px of metal against the upright head's 58, so a staging built on them
   shows a bigger head. tools_f._put has no bounds check (an IndexError when a part passes its box); concepts_fb.axe grows
   the box to hold its parts.
+- [P1 B4 front/back swing concepts r1 critic, B S 5.0 / N 4.5, C 4.0 / 3.5, A 2.5 / 2.0, D 2.0 / 1.5; B wins, none near 6]
+  **Over the shoulder is the staging that names the axe from the front and from behind**: only B's axe was named without
+  being told (the head above and beside her hair on a slanted handle). A 2-4 read as a flag on a bell (BLOCKING), C's
+  full quarter turn opened her feet into a stride, a SPIN (BLOCKING), D a swat at hip height with the head a bag, a leaf
+  or an earmuff. I ranked C first on its borrowed side-on wind-up: a whole-body turn inside a front swing is a spin,
+  whatever the frames are.
+- [P1 B4 front/back swing concepts r1 critic] **A chop toward the camera lands in front of her, centred; a head beside
+  the boot is a sideways swipe** **[repeated: B4 axe r4 "one lie through the move"; the owner's Nov 10 complaint]**:
+  B's S5 head side on in the frame's corner beside her left boot read as a swipe beside her (BLOCKING). Land it in
+  front of her boots; from behind, at her hip, a few px past her outline, the fist and a few px of handle showing.
+- [P1 B4 front/back swing concepts r1 critic] **The smear is a COMET** **[repeated: B4 axe r3 "one tapered band"]**: 1 px
+  where the head was on frame 4, widening steadily to the head's width (7 px) over its last third, into the head with no
+  gap, curved toward her shoulders, outside her outline but for its last rows. An even band corner to corner is a SASH
+  (BLOCKING), fat in the middle a feather, plume or wing, curled a hook or a crook.
+- [P1 B4 front/back swing concepts r1 critic] **The GIF shows the holds and jumps a sheet hides; every frame changes**
+  **[repeated: B4 axe r2, r5; pick r2]**: B's 1-3 one picture for 290 ms is a pause; the head jumping 30 px across her
+  feet from 6 back to the ready, and from behind across her whole back from 4 to 5, are jumps. The ready head on the
+  ground at the boot read as a shoe or a stone in all four stagings.
+- [P1 B4 front/back swing concepts r2, my own notes] **The end-on head over her boots is a grey lump at 1x**: centred in
+  front of her boots it lies on her dark boots, so only its 2 rows under the soles meet the ground; and a handle
+  straight down her middle from fists at the belly is the stake between the legs **[repeated: B4 pick r1]**. A handle
+  slanting from both fists at the right of her belly, a column every 2 rows, reads as a tool driven into the ground; the
+  head still needs the smear to read.
+- [P1 B4 front/back swing concepts r2, my own notes] **A rest reads as an axe when the head is lifted**: held upright at
+  her side (the head beside her hair, the handle running down past her fist at the hip to her knee) or resting on her
+  shoulder. The head on the ground 6 px clear of the boot on 9 px of handle read as a hammer or a dustpan; on the
+  ground it stays a small grey thing at her feet.
+- [P1 B4 front/back swing concepts r2, my own notes] **An elbow out past her outline reads more than a fist**: a 2-3 px
+  fist past the hair's flick is a small bump at 1x; the raised arm bent with the elbow 4-6 px past her outline at
+  shoulder height reads as an arm lifting the axe, from the front as from behind. **A chop that lands on the side it was
+  wound up on never crosses her back**: from behind, wound up over her right shoulder and landing at her left hip, the
+  axe must pass over her crown twice in a swing (on 4 and on the way back on 7).
+- [P1 B4 front/back swing concepts r2, my own notes] A head over her crown with a 4 px stub of handle reads as a hair
+  bow; raised 3 px with 7-8 px of handle running into her hair (behind her head, the far end hidden) it reads as an axe
+  swung over her.
+- [P1 B4 front/back swing concepts r2, tooling] **tools_f._put wraps a part placed at a negative offset round to the far
+  side of its box** (Python's negative index): a haft stepped left past its box drew on the right as a stray line.
+  concepts_fb.axe refuses a negative offset now; place the head over in its box. check prints, round the loop, each
+  frame's changed pixels and how far the axe's middle moves, which shows where a swing jumps (here the chop, 34-40 px,
+  and the return from 6 to 7, 23-30 px except where the swing stays on one side, 11).

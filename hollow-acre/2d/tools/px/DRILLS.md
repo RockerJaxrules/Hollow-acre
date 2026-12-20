@@ -67,4 +67,14 @@ Small studies of the basic forms everything is built from. Draw one, critique it
   front), C turn into profile (her locked side-on wind-up, square on the chop), D low (never above the shoulders, on her
   right side). Measured first: LESSONS "P1 B4 front/back swing concepts r1, measured first" (Sun Haven keeps front and
   back actions under the crown, reading where a hand or an object leaves the outline at the side). My ranking: C, B,
-  A, D. Verdict: pending.
+  A, D. Verdict (blind critic): B S 5.0 / N 4.5, C 4.0 / 3.5, A 2.5 / 2.0, D 2.0 / 1.5; B wins, none near 6;
+  BLOCKING A's flag on a bell, B's S5 sash and sideways landing, C's spin; every ready head at the boot a shoe or a
+  stone. The critic's first fix: rebuild B's frame 5 in both facings, the head landing in front of her, the smear a
+  comet outside her outline.
+- **18, c2** (the critic's frame by frame for B, and the coordinator's rulings): staging B only, two versions, all 8
+  frames facing S and N (`concepts_fb.py review2 <folder>` builds judge/her_fb_concepts_r2): B1 the critic's notes
+  exactly (S2 a fist past the hair, S3 the head higher on an upright handle, S4 the fists at her hip and the head at
+  ear height, S5 the head END ON centred in front of her boots, N5 further in with her left fist and the handle), B2
+  my own (the axe resting on her shoulder, her elbow out on the wind-up, from behind the chop down her right side so
+  the head never crosses her back). Both: the smear a comet; a rest with the head clear of the boot; every frame
+  changes. My ranking: B2, B1. Verdict: pending.
