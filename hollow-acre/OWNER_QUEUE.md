@@ -491,4 +491,9 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
         - round 2: 5.0/5.0 against 4.5, blocked on 2-4;
         - round 3: 5.5/5.0 against 4.5, blocked on 3-4 (the blade standing on the handle reads as a flag);
         - round 4 fixes only the top of the wind-up.
+  12. PARALLEL STREAMS (coordinator, after the owner asked "whats taking so long"). Each critic round takes about
+      40-50 minutes, a drawing pass plus a blind critique, and until now one artist worked at a time. B6 (hair) now
+      runs beside B4 (tools), as P1_ROLLOUT §3.1 allows. Each stream keeps to its own files.
+      - B6 starts with her bald scalp and the short family (short, crop, pixie, buzz) at rest in four facings.
+      - The cost: about twice the usage while both run.
 
