@@ -550,8 +550,8 @@ def soil_canvas(w, h):
 
 
 # P1 B4 axe S round 3: the kept round shown under ours as context in the S stump view (round 2's critic folder showed round
-# 1's; round 3's shows round 2's)
-AXE_S_CONTEXT = 2
+# 1's; round 3's shows round 2's; round 4's shows round 3's)
+AXE_S_CONTEXT = 3
 
 
 def axe_s_round(b, n=AXE_S_CONTEXT):
@@ -596,8 +596,8 @@ def axe_s_round1(b):
 def stump_views(b, clip, f, new, today, out):
     """the axe's S swing with the stump in the shot: <clip>_<b>_S_stump_1x/_4x.png (ours at decision 17's spot over TODAY's
     at today's, on the plain light ground and on the farm's tilled soil), <clip>_<b>_S_soil_4x.png (ours on the soil with
-    the stump) and <clip>_<b>_S_stump_gametiming.gif (on the soil, at the game's timing). Axe S rounds 2-3: where the body
-    keeps the context round (axe_s_round, AXE_S_CONTEXT: round 3 shows round 2's), its swing is shown under ours as
+    the stump) and <clip>_<b>_S_stump_gametiming.gif (on the soil, at the game's timing). Axe S rounds 2-4: where the body
+    keeps the context round (axe_s_round, AXE_S_CONTEXT: round 4 shows round 3's), its swing is shown under ours as
     context, at the same spot, on both grounds, and as its own game-timing GIF (<clip>_<b>_S_round<n>_stump_gametiming.gif)"""
     kind = clip.partition('_')[2]
     ours = [stump_shot(a, STUMP_DS['new'], tool_fx_mask(b, f, k, kind) if k in STUMP_OVER else None)

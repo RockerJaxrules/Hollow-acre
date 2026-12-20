@@ -3425,7 +3425,8 @@ q...............
 ...qmmq.......q.
 ...q.qqq........
 ..q...qq........"""
-AXE['S'] = AXE_S_R1[:3] + [
+# round 3's S, kept as AXE_S_R3 (on grids_f THRUST_AXE_S_R3) for the record and as round 4's context in the critic's views
+AXE_S_R3 = AXE_S_R1[:3] + [
     dict(origin=(10, 0), back=None, front=_put(13, 19, [(_HX_L, 0, 0)] + _steps(6, 13, 6, -1)),
          tip=(11, 6), smear=None),   # 3
     dict(origin=(6, 22), back=None, front=_put(14, 15, [(_HX_T4, 0, 2)]), tip=(10, 32), smear=None),   # 4
@@ -3438,5 +3439,98 @@ AXE['S'] = AXE_S_R1[:3] + [
                                                   (_CHIP3, 0, 17), (_CHIP3R, 25, 13), (_CHIP3, 27, 21), (_CHIP3R, 4, 22)]),
          tip=(25, 62), smear=None),   # 6
     dict(origin=(11, 35), back=None, front=_put(11, 15, [(_HX_L, 0, 0)] + _steps(6, 13, 2, 0)), tip=(12, 41),
+         smear=None),   # 7
+]
+
+
+# ==================================================================================================================
+# THE AXE FACING S, ROUND 4 (P1 B4; round 3's critics: A 6.0, B 5.5, nothing BLOCKING in either; both named frame 4 (the
+# head against her head, the forearm arched over her brow), the smear on 5 (a grey patch or sash over her chest), the
+# snap back to the rest after 7 (25-27 px) and a body that does not help the chop). The coordinator's round 4 rulings;
+# every pixel hand-typed, one hatchet drawing with the bit always on the screen's left:
+#   - 0 the rest: the hatchet five rows lower on her shoulder (the rest 42.7 px from the bite, so 7 can sit 21-22 px from
+#     each; 47 px apart, no frame between them can be within 22 of both), the handle a column further in at its foot,
+#     into the fist two rows lower (grids_f: the fist, the forearm, the sleeve and the cuff a skin step and a cream step
+#     down: round 3's pale box in grey);
+#   - THE CLIMB ACCELERATES (1-3): the head 2, 5 and 8 rows up (2.0, 5.1 and 12.0 px): 1 the hatchet two rows up, the fist
+#     two up and two out (a slow start); 2 five more, beside her hair, on round 2's lift (the fist at the top of her
+#     shoulder, the elbow past the bob's flick) three rows higher; 3 round 3's top, the head clear above her crown;
+#   - 4 the strike: _HX_T4 (bit down and left, a px larger) BELOW her jaw: its eye on her right shoulder cap, a row of her
+#     neck between its outline and her jaw's, in front of the bob's ends, its middle 1.2 px from the line from 3's head to
+#     5's (round 3's bulged 5 px out at her cheek); the fist just above it at the outer edge of her jaw on the 2-row stub,
+#     the forearm up and out over her hair to the elbow's cuff past it (never over her crown or brow);
+#   - 5 the chop: round 3's bite (the toe sunk in the middle of the top past the slit); the smear (_S_COMET5_R4, z top) from
+#     where 4's bit was, below her fist, down the LEFT of the handle (the bit's sweep, outside her corset and apron), 1 px
+#     at its start, split once along the travel, head-wide over its last third (a narrow strip right of the handle there
+#     too), the lit l only beside the head; nothing over her chest, arm, fist or handle; the chips WOOD CHUNKS on open
+#     ground (_CHIP4: a 3x3 wedge, its light face y up toward the light, its shaded side z and a 3 px dark bark corner f
+#     away from it; _CHIP4S a 3x2): round 3's 2x2 read as specks on the light ground;
+#   - 6 the bite held, four chunks further out;
+#   - 7 the recovery, halfway: she pulls the hatchet out and back toward her shoulder, the head at her chest on her right
+#     side 21.6 px from the bite and 21.2 from the rest, the handle angled down and in to her fist at her waist (_HX_R:
+#     frame 0's head turned 45 degrees, the handle leaving the eye down and to the right, the bit fanning down and to the
+#     left, the stub over the eye; 60 px of steel against 55). Never a trowel: the head whole, the handle 11 px.
+#   - THE TIP on the edge's middle: 0 (1, 21), 1 (1, 19), 2 (2, 14), 3 (11, 6), 4 (16, 44), 5-6 (25, 62), 7 (10, 42).
+_HX_R = """
+.....oooo.......
+.....oMlbo......
+oooooolmbbo.....
+olllllmmsboo....
+olmmmmmmbhMo....
+oelmmmmmoohMo...
+oeelmmmbboohMo..
+.oeelmmbbo.ohMo.
+.oeelmbbo...ohMo
+..oeembo.....ohM
+...oeebo........
+....oeeo........
+.....oo........."""
+_CHIP4 = """
+.yy
+yzf
+zff"""
+_CHIP4R = """
+yy.
+fzy
+ffz"""
+_CHIP4S = """
+yyf
+zff"""
+_CHIP4SR = """
+fyy
+ffz"""
+_S_COMET5_R4 = """
+..q.............
+..qq............
+..qmq...........
+..qmmq..........
+.qmm.mq.........
+q.mmm.mq........
+.qmmmm.mq....qq.
+.q.qmmm.mq....qq
+..qqmmmm.ml.....
+...qmmml........
+....qml........."""
+AXE['S'] = [
+    dict(origin=(0, 15), back=None,
+         front=_put(14, 23, [(_HX_L, 0, 0)] + _steps(7, 13, 3, 0) + _steps(8, 16, 3, 0) + _steps(9, 19, 3, 0)
+                    + _steps(10, 22, 1, 0)),
+         tip=(1, 21), smear=None),   # 0
+    dict(origin=(0, 13), back=None,
+         front=_put(13, 23, [(_HX_L, 0, 0)] + _steps(7, 13, 3, 0) + _steps(8, 16, 4, 0) + _steps(9, 20, 3, 0)),
+         tip=(1, 19), smear=None),   # 1
+    dict(origin=(1, 8), back=None, front=_put(12, 21, [(_HX_L, 0, 0)] + _steps(7, 13, 4, 0) + _steps(8, 17, 4, 0)),
+         tip=(2, 14), smear=None),   # 2
+    AXE_S_R3[3],   # 3
+    dict(origin=(12, 36), back=None, front=_put(14, 13, [(_HX_T4, 0, 0)]), tip=(16, 44), smear=None),   # 4
+    dict(origin=(8, 45), back=None,
+         front=_put(32, 19, _steps(4, 0, 8, 1) + [(_HX_T_SUNK, 9, 8), (_S_SLIT3, 14, 17), (_S_SLIT3B, 16, 18),
+                                                  (_CHIP4, 0, 10), (_CHIP4R, 26, 9), (_CHIP4S, 29, 14)]),
+         tip=(25, 62), smear=(10, 46, _S_COMET5_R4, 'top')),   # 5
+    dict(origin=(4, 44), back=None,
+         front=_put(39, 20, _steps(7, 0, 9, 1) + [(_HX_T_SUNK, 13, 9), (_S_SLIT3, 18, 18), (_S_SLIT3B, 20, 19),
+                                                  (_CHIP4, 0, 6), (_CHIP4R, 34, 5), (_CHIP4S, 36, 13), (_CHIP4SR, 2, 14)]),
+         tip=(25, 62), smear=None),   # 6
+    dict(origin=(8, 34), back=None, front=_put(20, 13, [(_HX_R, 0, 0)] + _steps(14, 10, 3, 1)), tip=(10, 42),
          smear=None),   # 7
 ]
