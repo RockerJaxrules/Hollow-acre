@@ -570,6 +570,9 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   window than four.
   20. FOUR STREAMS: the axe facing S, the axe facing N, clothes and faces. Hats and the hair silhouettes finish the round
       they are on and are judged, then pause. They restart when an axe stream finishes.
+      - The axe facing S passed at round 4 (6.0 against 5.5 and 6.0 against 3.5, nothing BLOCKING), so hats restart
+        in its place. The hair silhouettes restart when the axe facing N finishes. The S lock and install wait for N,
+        so one engineer installs both rows behind ?sh=1.
   21. TWO HAT CALLS (coordinator), asked by the hats artist:
       - A hat may mark a brim shadow on the face and hair under it, as a second marker colour next to today's
         #ff00ff hair cut. The engine learns it at the hats' install, behind ?sh=1.
