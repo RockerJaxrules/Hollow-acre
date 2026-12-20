@@ -481,4 +481,14 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
         - her run S and run N;
         - the man (7.5 against 8.5);
         - the crate (7.5 against 8.5 in its last rounds).
+  11. PLATEAU AND BLOCKERS (coordinator). Two rounds in a row that gain less than half a point mean a plateau only
+      while a piece is below the bar.
+      - A piece already in range whose only obstacle is a BLOCKING misread gets targeted rounds on just those frames,
+        as long as the blocker shrinks each round. The cap is two such rounds; if the blocker is still there, it is
+        parked at its best working version.
+      - First case, her hoe side-on:
+        - round 1: 5.5/5.5 against 5.5, blocked on frames 1-4 and the chop;
+        - round 2: 5.0/5.0 against 4.5, blocked on 2-4;
+        - round 3: 5.5/5.0 against 4.5, blocked on 3-4 (the blade standing on the handle reads as a flag);
+        - round 4 fixes only the top of the wind-up.
 
