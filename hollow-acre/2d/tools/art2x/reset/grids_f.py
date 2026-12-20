@@ -3352,41 +3352,48 @@ THRUST_PICK_W = THRUST_W[:3] + [dict(THRUST_W[3], torso=_LOAD4W)] + THRUST_W[4:]
 # rows too (a lower wind-up and strike than today's axe and pick), but her reset swing already chops down to the ground in
 # front of her, so the pick's tables serve the hoe; its own names keep the two free to part later
 THRUST_HOE_S = THRUST_PICK_S
-# P1 B4 hoe round 2 (the coordinator on the blind round 1: the chop read as a short shovel or a dustpan with only about
-# 6 px of handle in front of the fists): side on, the chop and the follow-through (5-6) take the hoe's own arm, the fists
-# moved back along the handle to the front of the waist (Sun Haven's hoe: the hands at the waist, about 15 px of handle
-# to the plate). The sleeve hangs from the shoulder cap in the cream's warm shadow (c; its lit back edge T, the front
-# Q) to a rolled cuff at the waist (R, the deep step), the elbow kinked back behind the torso's line; the forearm (a skin
-# step down, 2 1) comes forward under the bust into a 4 px fist (one lit row, 3) at the apron's front, which grips the
-# handle running down and forward at 45 degrees to the plate (tools_f). Every other frame is the pick's own table
-B3A_ARMS_E['hoechop'] = (22, 38, """
-.oQco.........
-occcQo........
-oTcccQo.......
-oTcccQo..oooo.
-oTcccQooo3322o
-.oTccQR222221o
-..oQQQR112211o
-...oooooo2111.
-.........oooo.
+# P1 B4 hoe round 2 gave the chop (5-6) the hoe's own arm 'hoechop' (the fists at the front of the waist over a 45
+# degree handle); the critic read that chop as a spade, and round 3 drops it (in the git history)
+# P1 B4 hoe round 3 (the coordinator on the blind round 2: the wind-up moved the arms only, no body weight; 5 read as
+# a spade): side on, 2 and 3 load the knees 2 px (crouch2, the hips down 2: dy 2), the shoulders' light lean back kept
+# (_LOAD2, _LOAD4), the fists coming down a row with the body. The chop (5) takes the shared 'ready' grip at the hip,
+# so the hoe keeps the rest's geometry (the edge flat, the plate hooked back toward her, about 10 px of handle in front
+# of the fist); the follow-through (6) drags: the hoe's own 'hoedrag' arm, the fist 2 px further back at the hip, the
+# blade coming back with it at the same angle (tools_f). The hoe's own tables only
+B3A_ARMS_E['hoedrag'] = (22, 38, """
+.oUTo.....
+oUUTRo....
+oUTTRo....
+oUTTRo....
+.oUTRo....
+.oUUUoo...
+..oQRRoo..
+...oo232o.
+....o3221o
+.....o211o
+......ooo.
 """)
-# its mirror about her axis (x' = 49 - x), each run back in its left-to-right order so the light stays top left (the
-# sleeve's lit edge T and the fist's lit row on their screen-left side), typed again by hand
-B3A_ARMS_W['hoechop'] = (14, 38, """
-.........oQco.
-........occcQo
-.......oTcccQo
-.oooo..oTcccQo
-o3322oooTcccQo
-o222122RTccQo.
-o221111RQQQo..
-.1111oooooo...
-.oooo.........
+# its mirror about her axis (x' = 49 - x), each run in its left-to-right order (the lit edges and the fist's lit row on
+# their screen-left side, as 'ready' W keeps them), typed again by hand
+B3A_ARMS_W['hoedrag'] = (18, 38, """
+.....oUTo.
+....oUUTRo
+....oUTTRo
+....oUTTRo
+....oUTRo.
+...ooUUUo.
+..ooQRRo..
+.o232oo...
+o3221o....
+o211o.....
+.ooo......
 """)
-THRUST_HOE_E = THRUST_PICK_E[:5] + [dict(THRUST_PICK_E[k], arms=[('hoechop', 'over')]) for k in (5, 6)] + \
-    THRUST_PICK_E[7:]
-THRUST_HOE_W = THRUST_PICK_W[:5] + [dict(THRUST_PICK_W[k], arms=[('hoechop', 'over')]) for k in (5, 6)] + \
-    THRUST_PICK_W[7:]
+THRUST_HOE_E = (THRUST_PICK_E[:2] + [dict(THRUST_PICK_E[k], legs='crouch2', dy=2) for k in (2, 3)]
+                + THRUST_PICK_E[4:5] + [dict(THRUST_PICK_E[5], arms=[('ready', 'over')]),
+                                        dict(THRUST_PICK_E[6], arms=[('hoedrag', 'over')])] + THRUST_PICK_E[7:])
+THRUST_HOE_W = (THRUST_PICK_W[:2] + [dict(THRUST_PICK_W[k], legs='crouch2', dy=2) for k in (2, 3)]
+                + THRUST_PICK_W[4:5] + [dict(THRUST_PICK_W[5], arms=[('ready', 'over')]),
+                                        dict(THRUST_PICK_W[6], arms=[('hoedrag', 'over')])] + THRUST_PICK_W[7:])
 
 # ---- slash S: the crouch to the ground (main.js grabFrame and plantFx; farmer.json's hand points: 0 standing, 1 the
 # hands in front of the thighs, 2-3 at the ground between the feet, 4 in front of the belly, 5 standing). Frames 0 and 5
