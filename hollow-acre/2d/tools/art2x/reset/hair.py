@@ -6,6 +6,8 @@
                                              locked bob; columns S E N W), each item beside today's same item worn at
                                              rest, grey and night views. Write it to judge/ (gitignored) or the scratchpad
     python3 -I hair.py view <outdir> [ids]   working views (1x, 4x, grey, night) of the given items
+    python3 -I hair.py drill <folder>        the hair drill's critic folder (drill d1: short_dA, short_dB, short_dC, S and
+                                             N, with round 2's short as context; hair_judge.drill)
 
 The checks:
   - the bald head keeps every pixel of her head part that is not her bob (the face, the eyes, the neck): 0 px changed;
@@ -20,6 +22,9 @@ The checks:
     doubled outline (an outline pixel of the item beside an outline pixel of the bald head with no fill between them
     along the item's edge: two dark rows), and the item never covers her eyes (w g i j) or her mouth (p);
   - her idle frame 0 in each facing, worn with each item, passes core.lint (no fill open to the outside).
+The drill items (hair_f.FACINGS_OF) are checked in their own facings only, and an item with its own outline letter
+(hair_f.OUTLINE_OF: the drill's short_dC outlines its silhouette in the hair's darkest step A, as Sun Haven outlines a
+hair in its own dark) may put that letter anywhere on its silhouette, as 'o'.
 Nothing is drawn here: every pixel is one typed in hair_f.py or grids_f.py.
 """
 import os, sys
@@ -114,7 +119,20 @@ def today_frame(hid, f):
 
 # ---- checks
 def ids():
-    return list(getattr(HF, 'HAIR', {}))
+    """the round items (drawn in all four facings); the drill items are drill_ids()"""
+    return [h for h in getattr(HF, 'HAIR', {}) if h not in getattr(HF, 'FACINGS_OF', {})]
+
+
+def drill_ids():
+    return [h for h in getattr(HF, 'HAIR', {}) if h in getattr(HF, 'FACINGS_OF', {})]
+
+
+def facings_of(hid):
+    return getattr(HF, 'FACINGS_OF', {}).get(hid, FACINGS)
+
+
+def outline_of(hid):
+    return getattr(HF, 'OUTLINE_OF', {}).get(hid, 'o')
 
 
 def check_bald():
@@ -155,7 +173,8 @@ def check_bald():
 
 def check_item(hid):
     bad = 0
-    for f in FACINGS:
+    ol = outline_of(hid)
+    for f in facings_of(hid):
         it = item(hid, f) if f in HF.HAIR.get(hid, {}) or hid in ('bob', 'bald') else None
         if it is None:
             print(hid, f, 'not drawn')
@@ -177,7 +196,7 @@ def check_item(hid):
         # the outline only on the silhouette of the head as worn; round 2's selective outline: the hair's deep step B may
         # stand for the outline on a LIT edge (open only upward or leftward, the light being top left in every facing),
         # never on the shadow side or the base (open rightward or downward: the full outline there)
-        pr = [p for p in C.lint(head, edge_ok={'o'}) if m[p[2], p[1]] and not lit_deep(head, p[1], p[2])]
+        pr = [p for p in C.lint(head, edge_ok={'o', ol}) if m[p[2], p[1]] and not lit_deep(head, p[1], p[2])]
         if pr:
             print(hid, f, 'fill open to the outside', [(x, y, c) for _, x, y, c in pr][:12])
             bad += 1
@@ -204,7 +223,7 @@ def check_item(hid):
         # doubled outline: an outline pixel of the item and an outline pixel of the bald head that shows beside it, on
         # the silhouette (both open to the outside): two dark pixels side by side round the edge
         dbl = []
-        for y, x in zip(*np.nonzero(own == 'o')):
+        for y, x in zip(*np.nonzero((own == 'o') | (own == ol))):
             for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
                 yy, xx = y + dy, x + dx
                 if 0 <= yy < head.shape[0] and 0 <= xx < head.shape[1] and own[yy, xx] == '.' and bl[yy, xx] == 'o' \
@@ -219,8 +238,9 @@ def check_item(hid):
             print(hid, f, 'idle frame 0: fill open to the outside', [(x, y, c) for _, x, y, c in pr][:12])
             bad += 1
     if not bad:
-        print('%s: S E N W in her head box, hair letters and the outline only, no gap, no doubled outline, clear of the '
-              'eyes and mouth, idle frame 0 lint clean' % hid)
+        print('%s: %s in her head box, hair letters and the outline only%s, no gap, no doubled outline, clear of the '
+              'eyes and mouth, idle frame 0 lint clean' % (hid, ' '.join(facings_of(hid)),
+                                                           '' if ol == 'o' else ' (its own outline %s)' % ol))
     return bad
 
 
@@ -260,7 +280,7 @@ def check():
         n = int((a != t).any(-1).sum())
         print('bob %s: bald + her bob on her idle frame 0 against her locked idle frame 0: %d px different' % (f, n))
         bad += n > 0
-    for hid in ids():
+    for hid in ids() + drill_ids():
         bad += check_item(hid)
     return bad
 
@@ -306,3 +326,6 @@ if __name__ == '__main__':
     elif cmd == 'judge':
         import hair_judge
         hair_judge.main(sys.argv[2])
+    elif cmd == 'drill':
+        import hair_judge
+        hair_judge.drill(sys.argv[2])

@@ -10,6 +10,12 @@ Writes, every view on a transparent ground (the critic's comparisons are transpa
   today_vs_new_1x.png / _4x.png        per item, ours S E N W beside TODAY's same item worn at rest (spr/lpc/pl, the shipped
                                        1x sheets: pl_base under pl_hair_<id>, idle frame 0; bald = today's base alone)
   heads_4x.png                         the heads alone, cropped (x4-43, y12-45), rows the items, columns S E N W
+
+    python3 -I hair.py drill <folder>        the hair drill d1 (tools/art2x/judge/her_hair_d1):
+  hair_d1_1x.png / hair_d1_4x.png      rows: the drill's variants A, B, C (hair_f.DRILL_D1), then round 2's short as context;
+                                       columns S N; each cell her locked idle frame 0 wearing the item
+  hair_d1_grey_4x.png / _night_4x.png  the same, in grey and under the game's moon grade
+  heads_4x.png / heads_8x.png          the heads alone, cropped (x4-43, y12-45)
 Nothing from any reference library is copied here; the comparisons are added by the coordinator. The brief is by hand.
 """
 import os
@@ -52,4 +58,24 @@ def main(out):
     x0, y0, x1, y1 = 4, 12, 44, 46
     heads = [[a[y0:y1, x0:x1] for a in r] for r in rows]
     H.label_sheet(heads, labels, cols, 4, tw=84).save(os.path.join(out, 'heads_4x.png'))
+    print('wrote', sorted(os.listdir(out)))
+
+
+def drill(out):
+    """the hair drill's critic folder: variants A, B, C of one hair in S and N, round 2's same hair as context"""
+    import hair_f as HF
+    os.makedirs(out, exist_ok=True)
+    ids = list(HF.DRILL_D1) + ['short']
+    labels = ['variant %s' % h[-1] for h in HF.DRILL_D1] + ['round 2 (context)']
+    cols = ['S', 'N']
+    rows = [[H.rgba(C.compose(H.frame(h, f))) for f in cols] for h in ids]
+    for s in (1, 4):
+        H.label_sheet(rows, labels, cols, s, tw=110).save(os.path.join(out, 'hair_d1_%dx.png' % s))
+    for nm, fn in (('grey', C.grey), ('night', C.night)):
+        H.label_sheet([[fn(a) for a in r] for r in rows], labels, cols, 4, tw=110).save(
+            os.path.join(out, 'hair_d1_%s_4x.png' % nm))
+    x0, y0, x1, y1 = 4, 12, 44, 46
+    heads = [[a[y0:y1, x0:x1] for a in r] for r in rows]
+    for s in (4, 8):
+        H.label_sheet(heads, labels, cols, s, tw=110).save(os.path.join(out, 'heads_%dx.png' % s))
     print('wrote', sorted(os.listdir(out)))
