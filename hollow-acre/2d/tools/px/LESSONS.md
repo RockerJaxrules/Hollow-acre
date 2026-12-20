@@ -5461,6 +5461,52 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the parked S as AXE_S_R4, which concepts_fb.parked now reads, so every concept round still rebuilds byte for byte.
   judge.py's thrust_axe S views wear the stump at decision 17's spot (15 px; TODAY's at 24 px), over her but under the
   axe's front part and smear on 5-6: the strips' stump view, the S soil view and a game-timing GIF (stump_views).
+- [P1 B4 axe S r1 critics, A S 4.5, B S 5.0 (hidden thrust_x 4.0 and 6.5); both beat today's, BLOCKING in both] **A head
+  turned bit down at the hit with the handle running into its top reads as a SPADE** **[repeated: my own round 1 note
+  "a narrow-necked head turned bit down on a steep handle is a spade"; axe r4 "one lie through the move"; concepts r3
+  "the roll between 4 and 5 shows in a GIF"]**: the quarter turn for the chop put the edge across the end of the haft, a
+  symmetric flared T, a shovel or a trowel (and 7's bit along a level haft a spade too). Keep the side the bit fans to in
+  every frame (LESSONS 560, 563) and bring the handle into the SIDE of the eye, at an angle, never along the blade's line.
+- [P1 B4 axe S r1 critics] **A thin smear bowing out reads as a SCYTHE and as a sideways sweep** **[repeated: axe r4
+  "head-wide over its last third"; concepts r2-r5 "a comet that curls is a scythe or a hook"]**: a 1-2 px crescent thin
+  all the way into the head, bowing out past her hair, with a vertical handle was a scythe; the bow also made the path out
+  past the hair tip and back in, a sweep across the screen, not a drop onto the stump. Run it into the head along the
+  handle's line, as wide as the head over its last third, faded at its tail.
+- [P1 B4 axe S r1 critics] **The chop's weight is in the body**: a square upright torso, an arm straight down to a fist at
+  the hip with the axe hanging under it, an idle free arm and an unchanged face read as letting the axe drop or planting
+  a stick. **Two frames one outline apart for 200 ms are a hold** **[repeated: axe r2, r5; concepts r1]**, and a frame 4
+  like the rest returns to rest before the strike **[repeated: concepts r5]**. A level forearm in the cream's lit step and
+  a fist in skin 3 next to the face are the face's value in grey; single chip pixels are sparks.
+- [P1 B4 axe S r2, drafting; my own notes] **The hit view that keeps the bit on the same side is the side view MIRRORED,
+  then tilted**: with the handle up and to the left of the eye, a straight turn of the wind-up's view puts the bit up and
+  to the right; flipping it top to bottom first (the beard toward the hand, now up the handle) and turning 45 degrees puts
+  the bit fanning down to the left, its edge a diagonal parallel to the handle, the toe the lowest point (the camera sees
+  the blade's other cheek after it turns over toward her). Reflected across its own bit's line the same drawing gives the
+  frame before (the handle down to the right into the fist, the bit still down and out): two views, one size, one lie.
+- [P1 B4 axe S r2, my own notes] **A 45 degree head alone is a triangle or an arrowhead; on the stump with its handle it
+  reads as an axe biting**: judge a new head view in the frame, at 1x and 4x, on both grounds, never in isolation. What
+  makes it a hatchet: the beard hooking up the handle with a px notch of ground between them, the eye crossing the
+  handle with its socket dark, the poll a 2 px stub past the eye, an outline column all round (the lint found the beard's
+  tip open). A tipped-back 45 degree view over her crown (tried for 3) read as a spearhead; the upright side view moved in
+  over the crown on a handle leaning 1:2 kept the axe.
+- [P1 B4 axe S r2, my own notes] **A smear along the handle's line must cover the head's whole trailing side**: a band that
+  hugged the bit's side and narrowed into the beard continued the head's outline and read as one long blade with the head
+  as its tip; a vertical tail bent into the handle's line read as a scythe again. Straight down the handle's line, faint
+  for its first third, head-wide over the last third on BOTH sides of the handle (the fist and the handle left in front of
+  it, the notch filled faintly), split once along the travel, lit only where it meets the head, which keeps its outline.
+  Its tail can only start on the handle's line, so frame 4's head belongs low and out to the left, its lower end near
+  that line, with the fist leading at her cheek (the frame's left edge leaves no room for a longer lean).
+- [P1 B4 axe S r2, my own notes] **A 2x2 chip needs its light row over its shaded row**: round 1's y over yz showed only
+  its one shaded px on the light ground (a speck); y y over z z reads as a chunk on the light ground and on the soil.
+  **The raised arm a step down in grey**: the level upper arm in the cream's warm shadow c under a T row, the forearm and
+  fist 2 1 with one lit px, sit under the face (L* of c about 170 against her skin's 208-224). **The compressed top**:
+  the torso bands rising 3, 2, 1 over crouch2 lift the shoulders a px over 2's on knees loaded a px, which stretches the
+  torso a row (a risk to watch).
+- [P1 B4 axe S r2, tooling] **A handle out of a fist needs its upper edge closed outside the fist**: the 45 degree haft's
+  first row past the fist left its lit edge open above; one outline px over the M step outside the fist closes it without
+  covering the fist (the front part never covers her fist). A haft cut where a fist takes it is cut on the haft's rows only
+  (cutting the whole head grid took the beard). judge.axe_s_round1 composes a kept round (tools_f.AXE_S_R1 on grids_f
+  THRUST_AXE_S_R1) for the stump view's context rows; a face key (B3A_FACE_S 'down') on a tool's own table splits at 0 px.
 - [P1 B5 clothes r1, measured first] Sun Haven's skin-showing light clothes at native 1x (the seasonal Swimsuit and
   Summer outfits of Lynn, Anne and Kitty; the player items Tank_Top (red), Beach_Shorts and Cabin_Boy_Shorts; STUDY AND
   MEASURE ONLY, nothing traced or kept):
