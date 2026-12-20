@@ -4942,6 +4942,52 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B6 hair drill d2, my own notes] **Shine pieces typed as blocks read as spots; a crescent reads as a piece of its
   clump**: from behind 3x2 and 2x2 blocks of F read as four lights in a row; shifting each piece's second row a pixel
   the way its clump falls (left on the left, right on the right) made them read as the clumps' lit tops.
+- [P1 B6 hair drill d2 critic: E 5.5 (front 6.0, back 5.5), F 5.0 against hidden pieces at 7.0, 8.0 and 8.0; none
+  passes, nothing BLOCKING, better than d1] **Clump shapes carry it; the drill's gap moved to the band, the top line and
+  the hairline**: E's lit E bodies against C wedges with B only in the gaps read as clumps (d1's strokes are gone), its
+  fringe one lit clump with a wedge reads as swept; F's three fringe locks scallop the brow and its 5-6 crown pieces
+  read as curls and glitter **[repeated: d1 "shine dashes read as glitter"]**.
+- [P1 B6 hair drill d2 critic] **Clump-wide shine blocks in a row read as four lights**: from behind four 2-4 px pieces
+  with mid and shadow between them were the brightest pixels on the head in grey and at night; make each a crescent of
+  9-12 px (a 2-row F core 4-5 px wide, a 1 px stem up the clump's edge, E at the ends) with only 1-2 px of D between
+  neighbours, so the arc is one band broken at each clump.
+- [P1 B6 hair drill d2 critic] **A ragged hem does not save a smooth top**: with 4-5 tips, all on the lower half, the
+  upper half of both silhouettes read as one smooth arc against Sun Haven's 6-8 tips **[repeated: r1 "clumps break the
+  outline"]**.
+- [P1 B6 hair drill d2 critic] **Five rows of bare forehead under a thin edge read as a pushed-off cap**: a tucked side
+  must still come down over the temple; leave 2-3 rows of forehead under it.
+- [P1 B6 hair drill d3, measured first] How Sun Haven breaks the TOP of a short hair's silhouette, at 1:1
+  (npc_animations _walk_frames, frame 0 facing S and frame 10 facing N; STUDY AND MEASURE ONLY, nothing traced, copied
+  or kept). A notch = background pixels with the hair on both sides within 2 px (or on 3 sides); the tips = the stretches
+  of outline between notches; "above the eyes" = from the hair's top to the eyes' top row:
+
+  | head (S; N the mirror) | tips above the eyes (notches) | where | how proud, how far apart | whole hair |
+  |---|---|---|---|---|
+  | Claude (blond, swept) | 4 (3 notches of 3-4 px) | a crown tuft right of centre (its far side dropping 3-5 rows), then 3 lock ends stepping out down the side the hair sweeps toward | 2-3 px (k3 chord offset 2-3), rows 1, 6, 12 and 16 under the top | 5 |
+  | Liam (curls) | 7 (6 of 1-6 px) | 4 hooked curls across the crown, 2-3 down one side | 2-3 px, side by side across the top 4-9 px apart | 8 |
+  | Tonya (long curls) | 4 (3 of 1-6 px) | a curl standing at the crown, a lock tip up at the crown's other side, a curl on one side | 2-3 px | 5 |
+  | Nathaniel (swept top) | 3 (2 of 2 px) | the swept top's end and a side lock on the side it sweeps to | 2-3 px, 8 rows apart | 5 |
+  | ours d2 E | S 2 (1 notch: the parting), N 1 (0) | | the rest a staircase | S 4, N 5 (the critic's count) |
+
+  What it says: the top line breaks on the CROWN and DOWN THE SIDE THE HAIR SWEEPS TOWARD; the side it comes from is a
+  smooth staircase (all but the curls); the tips sit on different rows, 4-6 rows apart down a side, 2-3 px proud at a
+  head about 1.5 times ours (1-2 px here), mostly sideways and down with the sweep, only the crown's pointing up; and
+  EVERY BACK SILHOUETTE IS THE EXACT MIRROR OF ITS FRONT (the swept side swaps sides from behind). 5-8 tips on the whole
+  hair; 3-7 of them above the eyes.
+- [P1 B6 hair drill d3, my own notes] **At this size a tip is an outline point over a notch**: a 1 px lock end needs the
+  outline on three sides (above, out, and the notch's outline under it), so each tip costs 2-3 px of silhouette and a
+  notch 1-2 px deep under it; a 1 px crown nick (between two tufts on the top row) shows at 2x and is faint at 1x. A
+  chord-offset tip detector could not tell such tips from a staircase; counting notches could.
+- [P1 B6 hair drill d3, my own notes] **From behind, the tucked side is the side the hair comes from**: a notch mirrored
+  from the front's parting onto the back's tucked side read as a break on the wrong side; Sun Haven keeps that side a
+  smooth staircase, so the back breaks only on the crown and the swept side.
+- [P1 B6 hair drill d3, my own notes] **A tucked clump brought over the forehead goes dark unless its lit body runs to
+  its edge**: my first draft typed its lower three rows D and C and it read as a dark brim over her left eye; lit E down
+  to a 1-row C or D underside, the A outline on row 24 under it.
+- [P1 B6 hair drill d3, my own notes] **Four crescents across a 21 px back only fit as a U**: side by side they need
+  about 28 px (cores, E ends and D between); the outer two higher, the middle two side by side on one row with 1 px of D
+  between. Count pieces 8-connected: a diagonal touch joins two pieces into one (G's third and fourth read as one 17 px
+  piece until a stem moved a pixel).
 - [P1 B4 rod, measured first] Sun Haven's one fisher at 1:1 (npc_animations/Peter_fish_frames.png: 17 frames of 54x56,
   the GIF at 250 ms a frame; STUDY AND MEASURE ONLY, nothing traced, copied or kept; INDEX.md lists no other fishing or
   casting strip), beside today's rod (src/toolfx.js drawRod and rodFrame, src/fish3.js fishDraw, spr/lpc/farmer_rod.json)

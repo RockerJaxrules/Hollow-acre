@@ -39,4 +39,14 @@ Small studies of the basic forms everything is built from. Draw one, critique it
   `short_dF`; `hair.py drill <folder>` builds judge/her_hair_d2). E: d1 A's layout as clump shapes (lit E bodies, C
   wedges where a clump tucks under the next, B only in the gaps, one crescent of F per clump lined up in one band, one
   A outline), from behind a lit crown, an arc of four pieces, a calmer lower third and three hem tips on different rows.
-  F: d1 C's front (three graded fringe locks, skin between the tips) on E's back. Pending the critic.
+  F: d1 C's front (three graded fringe locks, skin between the tips) on E's back. Verdict: E 5.5, F 5.0 against Sun
+  Haven hair at 7.0-8.0 (a gap of 2.5 to the best), better than d1, nothing BLOCKING: the clumps now read as shapes; E's
+  back shine four lights in a row, about 4-5 tips with the upper half of both silhouettes a smooth arc, and on the front
+  her left 5 rows of bare forehead (a pushed-off cap).
+- **17, d3**: E's three gaps closed, the top line measured first (LESSONS "P1 B6 hair drill d3, measured first": Sun
+  Haven breaks it on the crown and down the side the hair sweeps toward, the other side a smooth staircase, tips 1-3 px
+  proud on different rows, every back the mirror of its front), then `short`, S and N, two ways (HAIR `short_dG`,
+  `short_dH`; `hair.py drill <folder>` builds judge/her_hair_d3). Both: one crescent of F per clump (a 2-row core 4-5 px
+  wide, a stem up the clump's edge, E ends, 1-2 px of D between pieces) lined up in one band; the crown nicked and lock
+  ends stepping out down the swept side; the tucked side brought down over the temple to two rows of forehead. G at E's
+  volume; H with the top 4-5 px over the skull, the sides a pixel fuller and bolder tips. Pending the critic.
