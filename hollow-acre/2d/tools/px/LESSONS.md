@@ -4353,7 +4353,8 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   hidden behind the hair read as a block floating over the head. Show a little forearm from the knot down to where the
   hair hides it. **[repeated: B4 r1 strap]** Sleeves in the cream's cool shadow next to a steel head read as the steel's
   family (grey RODS propping up the hair): keep them in the cream's warm shadow.
-- [P1 B4 axe r3 critic] **A sleeve in line with the haft reads as the pole**: side on, a raised arm drawn as one straight
+- [P1 B4 axe r3 critic] **A sleeve in line with the haft reads as the pole** [repeated: rod r1 BLOCKING, the axe's
+  raised arm reused under a rod]: side on, a raised arm drawn as one straight
   pale band continuing the haft's line read as the handle running into her shoulder. Kink the elbow 2 px off the haft's
   line and set the forearm a skin step darker, so the arm and the haft meet at an angle.
 - [P1 B4 axe r3 critic] **A follow-through remnant is a short mid-tone streak, never an outlined bar**: a 3 px steel bar
@@ -5026,3 +5027,46 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the rod's 2 px thick end met the fist's top corner the lint found its w open to the background below (the fist's
   outline stops a px short); an outline pixel there closes it. And the rod's own lint needs her body under it (sample.py
   check_tools composes the body for the rod as for the other tools), or every grip reads as open.
+- [P1 B4 rod r1 critics: A E 5.5, W 5.5 against hidden pieces at 5.5 (a fisher holding a rod) and 6.0 (a tool action),
+  nothing BLOCKING; the confirmation B E 5.0, W 5.0 against 4.5 and 6.5, frame 3 BLOCKING; both beat today's; not a
+  pass] **A raised arm in line with the rod reads as a strap with a pole through her; give it an elbow** [repeated: axe
+  r3 "a sleeve in line with the haft reads as the pole"]: round 1's wind-up reused the axe's raised arm, a straight
+  cream band from her chest to the fist at the back of her crown, and the rod carried on along that line, in grey the
+  brightest shape on her body. The arm has to bend where it can be seen: the upper arm up and forward to an elbow at
+  brow height just ahead of her side hairline, the forearm a skin step darker back to the fist, arm and rod meeting at 45
+  degrees or more, the sleeve in the cream's warm shadow (c) so it sits a step under her face in grey.
+- [P1 B4 rod r1 critics] **A load frame needs the rod bent back**: round 1's release was a straight rod up and forward,
+  the same outline as the hold (7) or the lift (1) after an 85 degree jump, so the cast was done by the arm alone. The
+  frame between the wind-up and the whip bends the rod's last third BACKWARD, the tip 2-3 px behind the line of the
+  butt, so the next frame's forward bend reads as the rod springing; and it must not share another frame's silhouette.
+- [P1 B4 rod r1 critics] **A 2x2 reel is a bead**: a 2x2 pale grey reel read as a bead or a knot (on the green and the
+  glass rods the brightest point on the rod) and, at her crown on the wind-up, as a hair clip. A reel reads at 3x3 in
+  its own outline, charcoal steel with one lit pixel, under the shaft 2 px up from the fist, and kept off her hair.
+- [P1 B4 rod r1 critics, the rest of the list] A float hanging from an upright rod's tip beside her eye reads as a
+  LOLLIPOP or a torch: tilt the rod so the float hangs ahead of her brow (side on about 64 degrees from a fist at the
+  bust). A rod standing straight up out of a fist at the back of her crown reads as an AERIAL: lean it back and let its
+  lower part show over her hair between the fist and the crown. A fist straddling the back edge of her hair with the
+  rod through it reads as a HAIRPIN IN A BUN: keep a pixel of background between, or the fist clear in front, inside the
+  hair. Frame 0, never shown in play, is still judged: without the line a bare rod reads as a cane or a wand; the reel
+  shown, or a sag at the tip, makes it a rod.
+- [P1 B4 rod r2, my own notes] **A near arm raised inside her head's outline is read by its joints, not its outline**:
+  her head is about 20 px tall and the shoulder sits at her jaw, so a raised arm with the elbow at brow height lies
+  wholly over her head. Drafted as a straight sleeve up her cheek and a level forearm across her hair it read as a strap
+  and a headband framing her face; what reads as an arm is a sleeve slanting up and forward, a pointed skin elbow over
+  a lit rolled cuff, a short forearm angled into a fist with 3+ px of hair behind it. Keep the sleeve's front outline 1
+  px off her eye: an outline meeting the eyelid merges into one dark blob.
+- [P1 B4 rod r2, my own notes] **Her W head is not E's head mirrored at the back**: the face's front mirrors exactly
+  (x' = 49 - x), but W carries 3 px less hair behind the side hairline, so a part placed by the back of her head (the
+  wind-up's fist) lands on W's back edge when mirrored blind, which is the hairpin-in-a-bun read. Measure W's own head
+  first; here the W fist sits 3 px and the elbow 2 px forward of the mirror, the shoulder end where W's 'top' had it.
+- [P1 B4 rod r2, my own notes] **A reel on the wind-up goes on the shaft's screen-under side**: on the shaft's true
+  underside (toward her crown when the rod points back over her head) it sat on her hair as a clip; on the side away
+  from her head it sits against the sky at the crown's edge, still 2 px up from the fist.
+- [P1 B4 rod r2, my own notes] **An upright rod in front of her face needs its fist 2 px clear of her chin**: with the
+  load's 2 px forward lean her nose's outline is at x 37 (E), so the fist goes to x 38-43 and the shaft keeps a pixel of
+  background at the nose; that puts the load's fist about 6 px ahead of the whip's fist at her bust, which the 120 ms
+  frames show as the hand dropping back.
+- [P1 B4 rod r2, tooling] **A shaft's topmost lit pixel needs the outline directly above it**: a tip drawn as a diagonal
+  dark pixel leaves the last v open to the background (4-neighbour lint); end the shaft with an outline over the v, then
+  the tip. And a shoulder cap that sits behind her neck (the load's forward lean moves the neck off it) needs its own top
+  outline.
