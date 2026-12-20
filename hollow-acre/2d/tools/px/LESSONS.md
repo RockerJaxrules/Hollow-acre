@@ -5322,3 +5322,41 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the hit; and how far 4 lies out from the line from 3 to 5, failing a strike that does not arc out (round 3: 4.5-5.4
   px in every version and facing; the frame's right edge caps it facing N). review3 builds every sheet, strip and GIF
   on the light and the dark ground.
+- [P1 B5 clothes r1, measured first] Sun Haven's skin-showing light clothes at native 1x (the seasonal Swimsuit and
+  Summer outfits of Lynn, Anne and Kitty; the player items Tank_Top (red), Beach_Shorts and Cabin_Boy_Shorts; STUDY AND
+  MEASURE ONLY, nothing traced or kept):
+
+  | measure | Sun Haven | ours, round 1 |
+  |---|---|---|
+  | skin on bare limbs | 3 steps: a lit column (L* 81-87), the base (64-76), a shadow (43-66); the deep (33) only at a contact (the knee, the toes); one outline #2e1a01 all round, a 1 px outline column between the legs from the crotch to the feet | her skin 1-4 (L* 34-89): the lit edge 4, the base 3, the shade side 2, the deep 1 only in the knee crease and the elbow's bend; the outline all round and between the legs |
+  | arm and leg width | arms 2-3 px of skin, the forearm 2; legs 3-4 px, the shin 3, the foot 4-5 | the upper arm 3, the forearm 2 (her locked hands); thighs 4, shins 3, feet 4-5 |
+  | elbow and knee | the elbow ONE shadow pixel at the bend; the knee 1-2 px of shadow or deep on its inner side; nothing else marks a joint | the elbow a deep pixel in the bend; facing S a lit kneecap over a deep crease, from behind a shadow pixel in the knee pit (a 3 px crease row read as two bruises) |
+  | feet | bare feet 2 rows, lit in the middle, the toes as shadow pixels between lit ones on the last row | the same; side on the toes forward, the lifted heel's underside an outline row |
+  | a sleeveless top | 2-3 tones (Tank_Top: base L* 48, a lit front panel 64, the strap's top 33), flat, no fold; a white top (Summer Lynn) light, cool shadow, one grey deep; it sits from the armpit to the waist with bare arms beside it | 4 steps (deep, shadow, base, light) in a sage (L* 29-73), lit on the left; the bust's split and its underside, two short pulls at the waist, a lit hem lip |
+  | shorts | 2 tones and the outline (Beach_Shorts: L* 32 and a lighter 2-row cuff band, 42); the legs part only at the cuff rows, with an outline column; a waistband the top rows | 4 steps in a navy (L* 13-47); the waistband a lit band over a deep line; a fly or seat seam; the inseam an outline column; a lit cuff band flaring 1 px |
+  | colours a garment | 2-4 plus the outline | 4 plus the outline |
+  | midriff between a top and a bottom | 1-2 rows of skin (Summer Kitty's crop top), or none | none: the tank is hip length (it meets her trousers at the hip) |
+
+  What it says: at this density bare limbs are simple, a 3-step tube with the outline, and a joint is a single dark
+  pixel; light clothes are 2-3 flat tones with a hem band, folds rare. Ours spends a step more per garment, which is
+  where the form comes from; the joints stay to one or two pixels.
+- [P1 B5 clothes r1, my own notes] **The 0 px condition is containment plus her locked pixels**: base + her six sample
+  pieces (sheet.py's split) give her lock exactly when the base lies inside her locked silhouette and matches the pixels
+  the lock shows of the base (her face, neck and hands, with the outline pixels sheet.assign gave the base round them);
+  everything else in it is free under her pieces. Drawn inside the clothes with the hands copied, every facing passed
+  0 px on its first build.
+- [P1 B5 clothes r1, my own notes] **A split piece lacks the pixels another garment covered, and some of its own
+  corners**: her trousers' top-corner outline pixels at the hip (S x19/x29, E x19/x30, N and W the same row 48) go to
+  the BLOUSE by sheet.assign's tie rule (an outline touching both goes to the higher layer). With a top that is not her
+  blouse, the base shows there, so the base carries the outline at those pixels (the hip row 48 narrowed to the
+  trousers' own width), or its underwear shows at the hip corners. A modesty check over every look found it.
+- [P1 B5 clothes r1, my own notes] **Hip length or nothing, while her trousers are her sample's**: her trousers start on
+  row 48 under her long bodice, so a top worn with them must reach row 47 or the base's waistband shows between; a waist
+  length top needs bottoms that rise to the waist, which her locked trousers can't without a redrawn piece. So the tank
+  is hip length and the shorts' waistband lies under every top at rest (shown only over the bare base).
+- [P1 B5 clothes r1, my own notes] **A top touching both her skin and her auburn has a narrow value band**: her skin runs
+  L* 63-89 and her hair 36-55, so a top that meets both (her shoulders, and the bob over its back facing N) sits at a mid
+  base (sage L* 61) with a shade step (46); dark tops merge with the navy shorts and light ones sit on her skin. And the
+  night gap by medians depends on the drawing and the facing: from behind her visible skin is mostly the shade step (her
+  arms), so a flat-lit back put the tank's median on it (0.016 by moonlight); the back's right half in shade, as facing
+  S, gave 0.094.
