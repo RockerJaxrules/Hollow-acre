@@ -26,9 +26,9 @@ The checks:
     along the item's edge: two dark rows), and the item never covers her eyes (w g i j) or her mouth (p);
   - her idle frame 0 in each facing, worn with each item, passes core.lint (no fill open to the outside).
 The drill items (hair_f.FACINGS_OF) are checked in their own facings only, and an item with its own outline letter
-(hair_f.OUTLINE_OF: the drill's short_dC, short_dE and short_dF outline their silhouette in the hair's darkest step A, as
-Sun Haven outlines a hair in its own dark; the coordinator's ruling for every hair from d2 on) may put that letter
-anywhere on its silhouette, as 'o'.
+(hair_f.OUTLINE_OF: the drill's short_dC to short_dH and, from round 3, the four round items outline their silhouette
+in the hair's darkest step A, as Sun Haven outlines a hair in its own dark; the coordinator's ruling for every hair
+from d2 on) may put that letter anywhere on its silhouette, as 'o'.
 Nothing is drawn here: every pixel is one typed in hair_f.py or grids_f.py.
 """
 import os, sys
