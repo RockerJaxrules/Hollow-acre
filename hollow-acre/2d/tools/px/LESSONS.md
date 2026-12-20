@@ -4588,3 +4588,30 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   back of the head is at x 13-15), which needs the fists raised over the crown, or the blade hangs on the near side.
   On the chop, a 27 degree handle (the rest's view, edge flat) from fists at the waist runs off the frame: the rest's
   geometry fits only with the fist back at the hip (the 'ready' grip, x 31-34 with the crouch), about 10 px of handle.
+- [P1 B4 hoe r3, drafting; my own notes] **A rigid hoe's raised blade points where the rest's angle sends it, not where
+  "a Γ" suggests**: the rest's plate axis is about 63 degrees clockwise (on screen, facing E) from the handle's run out of
+  the fists, so held straight up the blade points forward and UP about 27 degrees, level on a handle leaning 27 degrees
+  forward, forward and a little down (a "7") only on a handle leaning about 45 degrees forward, and standing on the
+  handle's end when the handle tips back. Work the angle out from the rest before typing a raised view: P = the
+  handle's angle + 63 (screen degrees, E; W mirrored). A blade can hang only while the handle leans forward of 27 degrees.
+- [P1 B4 hoe r3, drafting; my own notes] **A face-on plate reads as a hoe when it hangs and as an axe or a flag when it
+  stands**: the same drawing that reads as a hoe hung forward off a handle leaning 45 degrees forward (a "7", f2) reads
+  as a hatchet or a flag a quarter turn back on a handle tipped 45 degrees back (f3), because the neck and the plate's
+  back side line up into a pole with a block beside its top. Prototyped at 1x over the body before typing: a plate
+  square to the handle's top (P 0) read as an axe, a plate rising off an upright handle (P -27) as a sail or flag, a
+  plate at 45 degrees (P -45) as an arrowhead, and relighting changed none of them. Draw the raised views as quarter
+  turns of the one hung view (exact, STANDARD 7) so the object stays one rigid hoe, and expect the standing frames to be
+  the weakest read.
+- [P1 B4 hoe r3, my own notes] **Keep a tool's blade 2 px clear of the crown measured with its outline and diagonally**:
+  a plate whose outline was 2 rows above the hair straight down still sat 1 px from it on the diagonal (and touched it
+  in the W mirror, whose hair differs by a px); measure the outline's Chebyshev distance to the body in both facings. A
+  plate hung 6 rows under its neck needs about 7 lit px of handle above the hair to clear the crown, more than the 3-4
+  px a plate standing off the handle needs.
+- [P1 B4 hoe r3, my own notes] **A smear that starts behind her head reads as a crook**: a half circle from behind the
+  head over the crown and down the front read as a cane or a "?"; the locked axe's quarter arc (from above the crown
+  over the front) reads as a swing. A thick last third filled solid read as a feather or a scythe blade; a 1 px streak
+  of background along the travel splits it into two uneven arcs that read as motion.
+- [P1 B4 hoe r3, tooling] **A W part box must stay in the frame after the mirror**: E's box mirrors to x' = 50 - x0 - w,
+  so an E box that starts at x 1 (even on an empty column) ends at x 48 in W and fails the frame check; trim empty edge
+  columns from a view's grid and keep E's leftmost pixel at x 2 or more. A handle staircase hidden in E's hair can show
+  in W, whose fists sit outside the hair (the tool lint flags its end): end hidden staircases at the fist.
