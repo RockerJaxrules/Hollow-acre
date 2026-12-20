@@ -4859,3 +4859,56 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B6 hair drill d1, my own notes] **Clumps fanning over the top from behind the crown give a smooth front
   silhouette**: variant B's front has 4 tips where the parting-led variant A has 6; tips come from clump ENDS on the
   silhouette, so a layout whose clumps end inside (on the brow, the temple) needs its side locks to end outside.
+- [P1 B6 hair drill d2, measured first] How a Sun Haven clump is built, one clump at a time (npc_animations Tonya and
+  Claude _walk_frames, frame 0 facing S and frame 10 facing N, at 1:1; STUDY AND MEASURE ONLY, nothing traced, copied or
+  kept). Each hair pixel typed by its tone role (outline, deep, shadow, mid, light, shine; Tonya's cream has no mid),
+  the lit (light + shine) runs as the clumps, the other pixels given to the nearest clump; shares are of the pixels
+  inside the outline; beside them ours, measured the same way:
+
+  | head (facing) | deep / shadow / mid / light / shine | per clump | the shadow wedge | the dark gaps | the shine | the back |
+  |---|---|---|---|---|---|---|
+  | Tonya (S) | 0 / 35 / 0 / 54 / 11: two tones, lit 65 | 5 lit clumps 4-13 px; lit 35-83 % of a clump, shadow 16-65 % (the clumps on the shadow side mostly shadow) | a band 2-3 rows thick along each clump's underside, tapering at both ends, where it curls under the clump below (two connected shadow regions, 68 and 42 px) | the outline colour inside only where clumps part over the face: 2 runs of 4-5 px; no deep | 2 px wide strips 4-5 rows long running ALONG each clump and stepping with its curve (8-13 px), one a crescent at a clump's end | |
+  | Claude (S) | 5 / 18 / 33 / 32 / 12: lit 44 | 5 clumps, lit 4-5 px tapering to 1-2 px over 3-5 rows; lit 37-56 % of a clump, mid 25-42, shadow 6-29 | the mid as a 2-3 px wedge on one side of each lit body, a 1 px shadow line between it and the next lit body; 60-75 % of a clump's dark below its middle | deep only between the fringe tips over the face: runs of 3-5 px; none higher up | one piece per clump, 9-15 px: a 2-row core 4-5 px wide with a 1 px stem up one end along the clump's edge; the pieces at mid height in one band with 2-3 px gaps, climbing 2-3 rows where the hair sweeps up | |
+  | Tonya (N) | 7 / 33 / 0 / 51 / 9: lit 60 | big lit clumps with shadow undersides | as facing S | deep in two wedges of 16-18 px at the nape; one outline-colour run of 8 px parting the far clump | 4-17 px pieces along the clumps | long: clumps fall from the crown, each lit on top |
+  | Claude (N) | 10 / 17 / 33 / 26 / 14: lit 40 | 4-5 clumps | mid TONGUES 3-6 px wide at their base, tapering to a point: down from the crown into the lit zone and up from the lower third between the clumps | deep in two wedges of 20-25 px in the lower third, converging on a rounded nape | 4 pieces of 9-24 px (3-6 rows by 4-9 px) in a U arc across the upper middle, high at the sides | a mid crown with lit tufts on its upper left, ONE big U-shaped lit zone across the upper middle (rows 10-21 of 3-29), the lower third mid and shadow, the nape rounded |
+  | ours d1 A (S, N) | S 28 / 20 / 25 / 16 / 10: lit 26; N 16 / 28 / 38 / 13 / 6 | strands 2-3 px cut by 1 px deep lines | none: the deep is the line | 28 deep runs on the front, up to 8 px, down every border | S 5 pieces, two of 2 px | spokes meeting at a point, a centre line |
+  | ours d1 C (S, N) | S 14 / 21 / 21 / 29 / 14: lit 43; N 10 / 31 / 34 / 17 / 7 | lit, but the shadow in 1-4 px bits | 1-4 px bits | one 6 px run | S 8 pieces, four of 1-2 px | vertical stripes |
+  | ours d2 E (S, N) | S 4 / 21 / 24 / 37 / 13: lit 50; N 4 / 24 / 35 / 30 / 7: lit 37 | 5 clumps S, 4 N | C on each clump's lower and inner edge | deep 1-4 px at the gaps only | S 4 pieces of 4-8 px; N 4 of 3-6 px in an arc | a lit crown, an arc of pieces, a calmer lower third, three hem tips |
+
+  The recipe, in our ramp's roles (A outline, B deep, C shadow wedge, D mid, E light body, F shine):
+  - **The lit body is most of the clump**: inside the outline about half lit (E and F), shine 9-14 %, deep 8 % or less.
+    Our E and D are only 22 levels apart (Sun Haven's light and mid 50), so D cannot carry a region: it is the half step
+    at an edge, and C (45 under E, the measured light-to-shadow step) is the wedge.
+  - **The shadow wedge sits on the clump's lower and inner edge, where it goes under its neighbour**: thin where the
+    clump starts, widest toward its tip, about a third of the clump; the neighbour's lit edge lies against it, so the
+    clumps part by VALUE. The deep is not a border line: it is the gap itself, a short wedge of 1-5 px where tips part
+    or a clump goes deepest under, never a line down a whole border.
+  - **The shine is one piece per clump, 2 rows, as wide as the clump's lit part**, its second row a pixel along the
+    clump (a short crescent), the light step at its ends; the pieces line up in one band broken only at the clumps'
+    gaps: on the front an arc high on the lit upper left, a row lower per clump going right; from behind an arc of
+    clump-wide pieces across the upper middle. No pale pixel anywhere else.
+  - **The back**: a lit crown; the clumps falling from it parted by tongues (wedges from the crown down, or from the
+    lower third up), not lines; the lower third a calmer, darker mass; the hem in 2-3 tips ending on different rows with
+    skin or the deep between them; the nape rounded, never a point.
+- [P1 B6 hair drill d1 critic: A 5.0 (front 5.5, back 5.0), B 4.5, C 5.0 (front 5.5, back 4.5) against hidden pieces at
+  8.0, 8.5 and 8.0; none passes, C's back BLOCKING] **1 px dark strokes on a mid mass read as stroke texture**: a hair
+  drawn as a mid-tone mass cut up by 1 px deep lines reads as texture laid on a cap, however many clumps it means;
+  Sun Haven's clumps are SHAPES, a lit body with a shadow wedge where it tucks under the next, the dark only in the gap.
+  Draw each clump's lit body and wedge first and let the borders fall where the values meet.
+- [P1 B6 hair drill d1 critic] **Shine dashes read as glitter** [repeated: r3 "a dashed line", r11 "no two highlights
+  the same shape"]: 2-3 px cream dashes scattered over the clumps read as glitter at 1x; one curved piece per clump, 2
+  rows, as wide as the clump, the light step at each end, the pieces lined up into one band, and no cream fleck outside
+  it.
+- [P1 B6 hair drill d1 critic; the coordinator's ruling for every hair from d2 on] **One outline all round in the hair's
+  darkest**: the selective outline (the hair's deep on the lit crown, round 2) is only a step from the mid-red, so at 1x
+  it melts and the lit tips lose their points; one outline of the hair's own darkest step (A) all round, lit or not, as
+  every measured Sun Haven head does, reads crisper. Where the hair's edge meets her head's own outline (the ear's join
+  under the side lock), the hair's edge takes B, or two dark rows double the line.
+- [P1 B6 hair drill d2, my own notes] **On this ramp a clump is E against C**: drafts with D as the wedge read as one
+  flat mid mass (E and D merge at 1x); the clumps appeared once the wedges went to C with D only as the pixel between.
+- [P1 B6 hair drill d2, my own notes] **A short back's lower third drawn as one lit line per clump reads as vertical
+  stripes** [repeated: d1 C BLOCKING]: four clumps each carried to the hem as a 1 px lit core between dark sides made
+  a comb; a calmer D mass with lit pixels only on the tips' upper left and the deep only in the hem gaps read as hair.
+- [P1 B6 hair drill d2, my own notes] **Shine pieces typed as blocks read as spots; a crescent reads as a piece of its
+  clump**: from behind 3x2 and 2x2 blocks of F read as four lights in a row; shifting each piece's second row a pixel
+  the way its clump falls (left on the left, right on the right) made them read as the clumps' lit tops.

@@ -31,4 +31,12 @@ Small studies of the basic forms everything is built from. Draw one, critique it
   of F with E ends broken per clump, 6 tips, the round 2 selective outline). B: the same rules, the clumps flowing from a
   crown whorl behind, the fringe in two big swept clumps. C: the hair's own darkest A as one outline all round, lit
   clump bodies with wide shine pieces (the measured approach). Measurements: LESSONS "P1 B6 hair drill d1, measured
-  first". Pending the critic.
+  first". Verdict: A 5.0, B 4.5, C 5.0 against Sun Haven hair at 8.0-8.5 (C's back BLOCKING, stripes): the clumps a
+  mid mass cut by 1 px dark strokes (stroke texture), the shine dashes (glitter), the backs a point, texture or stripes;
+  C's single outline the crisper (the coordinator's ruling since: one outline all round in the hair's darkest).
+- **17, d2**: the construction measured clump by clump, each pixel by tone role (LESSONS "P1 B6 hair drill d2, measured
+  first": Tonya and Claude (the blond NPC); the recipe is there), then `short`, S and N, two ways (HAIR `short_dE`,
+  `short_dF`; `hair.py drill <folder>` builds judge/her_hair_d2). E: d1 A's layout as clump shapes (lit E bodies, C
+  wedges where a clump tucks under the next, B only in the gaps, one crescent of F per clump lined up in one band, one
+  A outline), from behind a lit crown, an arc of four pieces, a calmer lower third and three hem tips on different rows.
+  F: d1 C's front (three graded fringe locks, skin between the tips) on E's back. Pending the critic.
