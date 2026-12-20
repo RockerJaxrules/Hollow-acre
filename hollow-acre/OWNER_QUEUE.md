@@ -570,4 +570,10 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   window than four.
   20. FOUR STREAMS: the axe facing S, the axe facing N, clothes and faces. Hats and the hair silhouettes finish the round
       they are on and are judged, then pause. They restart when an axe stream finishes.
+  21. TWO HAT CALLS (coordinator), asked by the hats artist:
+      - A hat may mark a brim shadow on the face and hair under it, as a second marker colour next to today's
+        #ff00ff hair cut. The engine learns it at the hats' install, behind ?sh=1.
+      - A hat's night check is measured where it touches her face and hair, not against her whole figure. A
+        straw-coloured hat can't pass the whole-figure rule both facing S, against her lit face, and facing N, where
+        only her shaded neck shows.
 
