@@ -398,6 +398,9 @@ colour slot and a step (core.body_palette), and the parts are pasted by tables. 
    - A recolour set (5 colours per slot) goes to the critic in B1 and in B5.
 2. **Head items for the hoe and the rod.** Today, wdLayers' `vr()` gives head items no `_hoe` or `_rod` sheet. Under the
    flag it uses them where they exist, because the reset's swings move the head.
+   - **In use for the hoe (B4):** her bob's `_hoe` sheet carries the hoe swing's own head (rows 13 and 15, from the hoe
+     locks), so through the drawn hoe rows her hair stays on her head as locked (test_sh1's tool lock check, 0 px). The
+     hoe's S and N rows stay today's, whole, and read the plain rows as today.
 3. **Anchors.**
    - The per-body WD_ANC tables are generated from the base's eye and mouth letters.
    - fear378's sprite fear face is drawn from hand-placed per-body grids, as hudface2's H2F_ART was.
@@ -406,19 +409,26 @@ colour slot and a step (core.body_palette), and the parts are pasted by tables. 
    - toolOverlay draws them under the flag, and reads a tip per frame for hitFx, the water and the line.
    - Today's stamps stay as the fallback. They are rotated in 3° steps, and STANDARD §7 allows no rotation but 90°.
    - **Hooked up (B4: her axe E and W, from locked/thrust_axe_E_r4 and thrust_axe_W_r4; her pick E and W, from
-     thrust_pick_E_r3 and thrust_pick_W_r3).**
+     thrust_pick_E_r3 and thrust_pick_W_r3; her hoe E and W, from thrust_hoe_E_r5 and thrust_hoe_W_r5).**
      - `sheet.py write --install` reads the lock folders only (TOOL_LOCKS): the bodies go into that tool's own sheets
-       (`_axe`, `_pick`: rows 13 and 15), the parts into `pl_tool_<kind>_back_f`, `_front_f` and `_smear_f` (the smear's z
-       per frame in its JSON), the tips and the rows' anchors into body_f.json `tools._<kind>`. Keys are TOOL_PAL's
-       letters; `h` (#cc9e62) and the outline are fixed.
+       (`_axe`, `_pick`, `_hoe`: rows 13 and 15), the parts into `pl_tool_<kind>_back_f`, `_front_f` and `_smear_f` (the
+       smear's z per frame in its JSON), the tips and the rows' anchors into body_f.json `tools._<kind>`. Keys are
+       TOOL_PAL's letters. The outline and the fixed colours a tool's locks draw never recolour; each tool's JSON lists its
+       own: `h` (#cc9e62) for all three, and the hoe's clods `c` #c4a27a and `d` #866444, furrow `u` #6e5034 and smear `p`
+       #aca6a0 and `q` #7a7674. The grade's recolour maps only the keys' colours, so a fixed colour must be no key's
+       colour (sheet.py tool_keys_check and sh_index hold that); it may be one of TOOL_PAL's other colours.
      - Each lock body is split on the table it was drawn on: the tool's own (grids_f `THRUST_<TOOL>_<F>`, head table
        entries `thrust_<tool>_<F>_<k>`) or the shared `THRUST_<F>`. The sample's write builds each tool's rows from its
        own table too (sample.thrust_frame).
      - The complete-row rule covers the tools: a tool row is drawn per frame only when the body's layers and the tool's
        back, front and smear sheets all draw every frame of it. Otherwise the row is today's body and stamp, whole (the
-       axe's and the pick's S and N today).
+       axe's, the pick's and the hoe's S and N today).
      - On a per-frame row: no fistOverlay (the drawn fists hold the haft), and hitFx throws its chips from the drawn tip.
        The grip table is unchanged.
+     - The hoe's drawn strike and drag carry their own hit (its clods, trough and lip). HIT_FX.hoe's clods at the tip would
+       be a second set over the drawn bite, so on the hoe's drawn rows hitFx throws none (src/sh1.js SH_OWNHIT). The game's
+       own tilling is unchanged: the square is tilled at the strike, with its soil burst. On the hoe's rows of today's,
+       hitFx throws as before.
 5. **The HUD face.**
    - A 28x24 cut of idle S frame 0, shown at 2 css px per art px: 56x48 in today's 57x48 box.
    - It is composed in two passes, as hudface2.js does, with the fear tiers placed by hand.

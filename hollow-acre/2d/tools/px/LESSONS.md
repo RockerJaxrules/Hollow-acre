@@ -4707,6 +4707,15 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   - f5: the far fist is lost under the near arm, so the chop reads one-handed;
   - f6: the trough reads as crumbs and is gone on 7;
   - f2-3: the purple bodice flashes, and W2's arm merges with her cheek.
+- [P1 B4 hoe r5, the install, found] **The hoe has no iron grade, so the game never shows its blade as drawn**: TOOL_TIER.hoe
+  is rust, copper, steel, glass (the axe and the pick start at iron, which changes no key). At the start the drawn blade
+  is rust (its e #a06e50, a dark oxide that nearly vanishes on the soil) while the smear's fixed p and q stay pale, so on
+  the chop the smear, not the blade, is the brightest mark: the reverse of what was judged in grey. Judge a graded tool at
+  its first grade as well as its drawn colours, and set a fixed smear's value against the darkest grade's blade (or key the
+  smear to the grade, as the axe's and the pick's l and m are).
+- [P1 B4 hoe r5, the install, found] **A tool that draws its own hit must switch off the engine's at that place**: the hoe's
+  drawn clods, trough and lip on 5-6 plus hitFx's HIT_FX.hoe clods at the same tip made seven clods on the chop and hid the
+  bite. On the hoe's drawn rows hitFx now throws none (src/sh1.js SH_OWNHIT); the square's own till and soil burst stay.
 - [P1 B6 hair, measured first] Sun Haven's short hair at 1:1 on six NPCs (npc_animations walk strips for S, side and
   back; npc_static_sprites for fronts; STUDY AND MEASURE ONLY, nothing traced, copied or kept), beside what B6 round 1
   draws on her head (18 px of skull over a 15 px face):

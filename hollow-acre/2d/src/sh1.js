@@ -18,7 +18,8 @@
      extended); a row they all draw is drawn per frame: toolOverlay lays the drawn back part before the body and the front part after it,
      the smear at its own z ('back': first; 'top': last, over the crown), each recoloured by the metal grade through TOOL_PAL's keys (the
      outline and the haft's lit edge never), no fists over it (the drawn fists hold the drawn haft) and its tip (body_<f|m>.json) where
-     hitFx throws the chips. Any other tool row is today's, body and stamp, whole;
+     hitFx throws the chips; a tool whose drawn frames carry their own hit (the hoe: its clods, trough and lip) gets none of hitFx's over
+     them. Any other tool row is today's, body and stamp, whole;
    - the sprite's fear face is not painted on a reset frame yet (its painters read today's face; the per-body grids come with the
      faces, P1 B9); the HUD face is cut from the reset frame at the body's own anchor;
    - with ?hd=1 as well, ?sh=1 wins for the player: no v2 sheets and no 2x player rows (the world stays 2x);
@@ -28,7 +29,7 @@
    a frame to compose from (a sheet that draws nothing is never fetched), and each is let go once no compose has read it for a few seconds
    (shSweep). ================= */
 const SH={on:false,force:false,idx:false,spr:{},body:{},cur:null,pl:null,maps:new Map(),plans:new Map(),pend:null,ver:0,pv:false,opening:false,use:new Map(),inst:{},freed:0,
-  cvP:new WeakMap(),tc:new Map(),pvc:null};
+  cvP:new WeakMap(),tc:new Map(),pvc:null,own:new WeakSet()};
 try{const q=new URLSearchParams(location.search);SH.on=q.get('sh')==='1';SH.force=SH.on&&q.get('shforce')==='1';}catch(e){}
 // the index and the bodies' data; resolves when both are in (or failed: then nothing changes)
 function shLoad(){if(!SH.on)return Promise.resolve();
@@ -122,10 +123,14 @@ function shToolAt(nm,dir,f){const m=SPR[nm];if(!m||!m.toolKind||!m.clips||!m.cli
   return {S:P.tl[t],row,f,tip};}
 // draw it: 'back' the smear if its z is 'back', then the back part; 'front' the front part, then the smear if its z is 'top'. Returns the tip
 // (where hitFx throws the chips): the drawn edge, in her cell, never today's reach into the next tile
+// (P1 B4 hoe) the tools whose drawn frames carry their own hit: the hoe's strike and drag draw its clods, its trough and its lip, so hitFx's
+// clods (HIT_FX.hoe at the tip) would be a second set over the drawn bite. Its tip is noted (SH.own) and hitFx throws none from it; the
+// square is tilled and bursts as before (doTill), and on any row of today's hitFx throws as it always has
+const SH_OWNHIT={hoe:1};
 function shToolDraw(g,R,ox,oy,layer,o){const S=R.S,gr=o&&o.grade||toolGrade(S.kind),zr=S.smear.z&&S.smear.z[R.row],z=zr&&zr[R.f];
   const put=s=>{const c=shToolCv(s,gr);if(c)g.drawImage(c,R.f*WD_FW,(R.row-12)*WD_FH,WD_FW,WD_FH,ox,oy,WD_FW,WD_FH);else if(!SH.pend)shFetch([s.src]);};   // (no copy yet: decoded again)
   if(layer==='back'){if(z==='back')put(S.smear);put(S.back);}else{put(S.front);if(z==='top')put(S.smear);}
-  return R.tip?[ox+R.tip[0],oy+R.tip[1]]:null;}
+  if(!R.tip)return null;const tip=[ox+R.tip[0],oy+R.tip[1]];if(SH_OWNHIT[S.kind])SH.own.add(tip);return tip;}
 // ---- a reset layer's colour map: each slot's keys go to the look's colour of that slot through v2's ramp (the hair through hairV2);
 // a slot at its first pick, or left unset, keeps the art's own colours. The outline and the fixed colours never change; a derived colour
 // (the blush, the lip) is mixed again from its slot's new step
@@ -228,6 +233,9 @@ if(SH.on&&typeof WD!=='undefined'){
     toolOverlay=function(g,nm,dir,f,ox,oy,layer,o){let R=null;try{R=shToolAt(nm,dir,f);}catch(e){}if(!R)return _to.apply(this,arguments);return shToolDraw(g,R,ox,oy,layer,o);};}
   if(typeof fistOverlay==='function'){const _fo=fistOverlay;SH.base.fistOverlay=_fo;
     fistOverlay=function(g,nm,dir,f){let R=null;try{R=shToolAt(nm,dir,f);}catch(e){}if(R)return;return _fo.apply(this,arguments);};}
+  // (P1 B4 hoe) hitFx: no clods from the tip of a row whose drawn frames carry their own (SH_OWNHIT); every other tip as before
+  if(typeof hitFx==='function'){const _hf=hitFx;SH.base.hitFx=_hf;
+    hitFx=function(g,kind,tip,f){if(tip&&SH.own.has(tip))return;return _hf.apply(this,arguments);};}
   // ?hd=1 too: the player stays 1x (no v2 sheets, no 2x layer rows); the world keeps its 2x art
   if(typeof hdLoad==='function'&&HD.on){const _hl=hdLoad;hdLoad=function(){return _hl.apply(this,arguments).then(r=>{HD.pl2=null;for(const n of Object.keys(HD.spr))if(n.startsWith('pl_'))delete HD.spr[n];return r;});};}
 }

@@ -342,8 +342,9 @@ TOOL_FIXED = {'h': '#cc9e62'}
 # P1 B4 hoe (round 5 lock): the hoe's free pixels and its smear are fixed colours too, as tools_f.PAL types them, never recoloured
 # by the metal grade: the clods c #c4a27a and d #866444 (toolfx.js HIT_FX.hoe's brighter clod), the furrow u #6e5034 (its darkest
 # clod tone), the smear's pale steps p #aca6a0 and q #7a7674. None of the five letters is a TOOL_PAL letter, none of the colours
-# is a TOOL_PAL colour or the outline, and no axe or pick lock draws them (tool_keys_check() holds the colours). Each tool's
-# per-frame sheets list only the fixed colours its own locks draw (tool_fixed()), so the axe's and the pick's still list h alone
+# is a TOOL_PAL colour or the outline, and no axe or pick lock draws them; what must hold for every fixed colour is narrower
+# (tool_keys_check()): not a recoloured key's colour, nor the outline. Each tool's per-frame sheets list only the fixed colours
+# its own locks draw (tool_fixed()), so the axe's and the pick's still list h alone
 TOOL_FIXED.update({'c': '#c4a27a', 'd': '#866444', 'u': '#6e5034', 'p': '#aca6a0', 'q': '#7a7674'})
 TOOL_HEX = dict(TOOL_KEYS, o=C.OUTLINE, **TOOL_FIXED)
 TOOL_PARTS = ('back', 'front', 'smear')
@@ -352,9 +353,10 @@ TOOL_ROW = B3A_ROW['thrust']
 
 def tool_keys_check():
     """TOOL_KEYS against src/toolfx.js's TOOL_PAL (the keys the game recolours by grade): -> list of mismatches; and each fixed
-    colour (TOOL_FIXED) held clear of them: not a recoloured key's letter, not any TOOL_PAL colour, not the outline. (The haft's h
-    shares its letter with TOOL_PAL's h, a grey no tool sheet lists as a key: the sheets carry colours and their keys only
-    TOOL_KEYS, so only the colours must stay apart)"""
+    colour (TOOL_FIXED) held clear of them: not a recoloured key's letter or colour, not the outline. The grade's recolour
+    (src/sh1.js shToolCv) maps only the colours of the sheet's keys, TOOL_KEYS, so a fixed colour may equal one of TOOL_PAL's
+    other colours (the can's rose greys are its g, h and i) and still never recolour; and a fixed letter may be one of
+    TOOL_PAL's other letters (the haft's h is TOOL_PAL's h, a grey no sheet lists as a key): the sheets carry colours"""
     import re
     js = open(os.path.join(ROOT, 'src', 'toolfx.js')).read()
     m = re.search(r'const TOOL_PAL=\{(.*?)\};', js)
@@ -364,9 +366,9 @@ def tool_keys_check():
     for ch, hx in sorted(TOOL_FIXED.items()):
         if ch in TOOL_KEYS or ch == 'o':
             out.append('fixed %s is a recoloured key\'s letter' % ch)
-        hit = [k for k, v in pal.items() if v == rgb(hx)] + (['the outline'] if hx.lower() == C.OUTLINE.lower() else [])
+        hit = ['key ' + k for k, v in TOOL_RGB.items() if v == rgb(hx)] + (['the outline'] if hx.lower() == C.OUTLINE.lower() else [])
         if hit:
-            out.append('fixed %s %s is the colour of %s' % (ch, hx, ', '.join(hit)))
+            out.append('fixed %s %s is the colour of %s (the grade would recolour it)' % (ch, hx, ', '.join(hit)))
     return out
 
 
