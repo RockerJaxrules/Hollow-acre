@@ -11,7 +11,8 @@ views and the critic folder (P1 B5).
 
 The looks are composed two ways, and the checks hold that they agree:
   - in her PAINT ORDER (as her sample pastes its parts): the base's back parts, its body, the items by depth (bottom 30,
-    top 40, outer 50), the base's front arms, her head (the bald scalp, hair_f.BALD), her hair;
+    top 40, outer 50), the base's front arms, the items' parts over her arms (sleeves: clothes_f.ITEM_FRONT), her head
+    (the bald scalp, hair_f.BALD), her hair;
   - by DEPTH, as the game composes its layer sheets: the base layer (all its parts in paint order), then each item's
     layer, then the hair. An item's layer is what of its drawing survives in the paint order (pre-occlusion by her front
     arms, her head and her hair, never by another garment).
@@ -31,7 +32,10 @@ The checks:
     no gap (an empty pixel enclosed by an item within 2 px on all four sides) and no doubled outline (a line of two or
     more pairs of an item's outline beside the base body's outline, with fill behind each);
   - modesty (STANDARD §2b): in a look with a top and a bottom, no underclothes pixel shows; with a top, no camisole
-    pixel shows above the waistband; with a bottom, no underwear pixel shows below it;
+    pixel shows above the waistband; with a bottom, no underwear pixel shows below it; a one-piece (clothes_f.ONE_PIECE:
+    the dress, the nightgown) is both;
+  - the hem (check_hem): under a dress's, skirt's or nightgown's hem two separate legs, and the hem past both legs'
+    outlines (the cloth stands off the legs: not a stake);
   - the base never past her own pieces: in a look with her trousers, blouse or boots, no base fill (skin or underclothes,
     her locked pixels left out) shows within 2 px of the piece in its own rows (her locked silhouette has the apron, so
     a base inside it can still poke out of a trouser leg);
@@ -73,13 +77,14 @@ CUR = {'base': CF.BASE, 'under': CF.UNDER}
 
 
 class base_round:
-    """with base_round(1): ... composes every look over round 1's base (clothes_f.BASE_R1, UNDER_R1)"""
+    """with base_round(1): ... composes every look over round 1's base (clothes_f.BASE_R1, UNDER_R1); 2 round 2's"""
     def __init__(self, r):
         self.r = r
 
     def __enter__(self):
         self.old = dict(CUR)
-        CUR.update({'base': CF.BASE_R1, 'under': CF.UNDER_R1} if self.r == 1 else {'base': CF.BASE, 'under': CF.UNDER})
+        CUR.update({1: {'base': CF.BASE_R1, 'under': CF.UNDER_R1}, 2: {'base': CF.BASE_R2, 'under': CF.UNDER_R2}}.get(
+            self.r, {'base': CF.BASE, 'under': CF.UNDER}))
 
     def __exit__(self, *a):
         CUR.update(self.old)
@@ -156,6 +161,17 @@ def item_part(iid, f):
     return C.part(rows), x0, y0
 
 
+def item_front(iid, f):
+    """the item's parts over her front arms (sleeves: clothes_f.ITEM_FRONT), [(rows, x0, y0)], painted after the base's
+    front arms and before her head"""
+    return [(C.part(r), x, y) for x, y, r in getattr(CF, 'ITEM_FRONT', {}).get(iid, {}).get(f, [])]
+
+
+def item_parts(iid, f):
+    """every part of the item's drawing in a facing: the body, then the parts over her arms"""
+    return [item_part(iid, f)] + item_front(iid, f)
+
+
 def hair_part(f):
     return HR.bob(f)
 
@@ -167,7 +183,10 @@ def paint(f, items, hair=True):
     for iid in sorted(items, key=item_z):
         r, x, y = item_part(iid, f)
         seq.append((('item', r, x, y), iid))
-    seq += [(p, 'base') for p in parts if p[0].startswith(('front', 'head'))]
+    seq += [(p, 'base') for p in parts if p[0].startswith('front')]
+    for iid in sorted(items, key=item_z):
+        seq += [(('item', r, x, y), iid) for r, x, y in item_front(iid, f)]
+    seq += [(p, 'base') for p in parts if p[0].startswith('head')]
     if hair:
         r, x, y = hair_part(f)
         seq.append((('hair', r, x, y), 'hair'))
@@ -307,8 +326,7 @@ def check_letters(f):
     for iid in CF.ITEMS:
         if f not in CF.ITEMS[iid]:
             continue
-        r, x, y = item_part(iid, f)
-        own = set(''.join(r)) - {'.'}
+        own = set(''.join(''.join(r) for r, x, y in item_parts(iid, f))) - {'.'}
         if own - set(CF.ITEM_PAL[iid]) - {'o'}:
             print(iid, f, 'letters not its own', sorted(own - set(CF.ITEM_PAL[iid]) - {'o'}))
             bad += 1
@@ -344,7 +362,16 @@ LOOKS = {
     'tank_shorts_boots': ['tank', 'shorts', 'boots'],
     'tank_trousers_boots': ['tank', 'trousers', 'boots'],
     'shorts_blouse_boots': ['shorts', 'blouse', 'boots'],
+    # round 3: the dress, the skirt and the nightgown (and the skirt as the critic sees it, with her blouse and boots)
+    'dress': ['dress'],
+    'dress_boots': ['dress', 'boots'],
+    'skirt': ['skirt'],
+    'skirt_blouse_boots': ['skirt', 'blouse', 'boots'],
+    'tank_skirt_boots': ['tank', 'skirt', 'boots'],
+    'nightgown': ['nightgown'],
 }
+# the items with a hem over bare legs: the legs must part from it cleanly (check_hem)
+HEMMED = ('dress', 'skirt', 'nightgown')
 
 
 def gaps(c, m):
@@ -414,8 +441,9 @@ def check_look(f, name, look):
         print(f, name, 'doubled outline (garment o beside base o, inside the figure)', dbl[:10])
         bad += 1
     # modesty
+    one = getattr(CF, 'ONE_PIECE', set())
     tops = [n for n in look if n == 'blouse' or (n in CF.ITEMS and CF.ITEM_SLOT[n][0] == 'top')]
-    bots = [n for n in look if n == 'trousers' or (n in CF.ITEMS and CF.ITEM_SLOT[n][0] == 'bottom')]
+    bots = [n for n in look if n == 'trousers' or (n in CF.ITEMS and CF.ITEM_SLOT[n][0] == 'bottom') or n in one]
     shows = (src == 0) & np.isin(c, list(UNDER))
     rows = np.arange(C.FH)[:, None] * np.ones((1, C.FW), int)
     if tops and (shows & (rows < WAIST[f])).any():
@@ -445,6 +473,38 @@ def check_look(f, name, look):
                 out.append((int(x), int(y), str(c[y, x])))
         if out:
             print(f, name, 'the base shows inside her %s' % n, out[:10])
+            bad += 1
+    bad += check_hem(f, name, look, c, src, layers)
+    return bad
+
+
+def check_hem(f, name, look, c, src, layers):
+    """a hemmed item (HEMMED) parts from the legs cleanly: in the first row under its hem two separate runs of leg (her
+    bare skin, or her boots), never one block (a stake), and the hem standing past both legs' outlines by 1 px or more
+    each side (the cloth stands off the legs)"""
+    bad = 0
+    for n in look:
+        if n not in HEMMED:
+            continue
+        lay = item_layer(n, f) != '.'
+        ys, xs = np.nonzero(lay)
+        yh = ys.max()
+        row = c[yh + 1]
+        leg = [(x) for x in range(C.FW) if src[yh + 1, x] >= 0 and row[x] not in ('o', '.') and not
+               (src[yh + 1, x] > 0 and layers[src[yh + 1, x]][2] is not SAMPLE_PAL and layers[src[yh + 1, x]][1][yh + 1, x] != '.'
+                and n == [k for k in look][0] and False)]
+        runs = []
+        for x in leg:
+            if runs and x == runs[-1][1] + 1:
+                runs[-1][1] = x
+            else:
+                runs.append([x, x])
+        hx = np.nonzero(lay[yh])[0]
+        figure = np.nonzero(row != '.')[0]
+        ok = len(runs) >= 2 and hx.min() < figure.min() and hx.max() > figure.max()
+        if not ok:
+            print(f, name, 'HEM: under the %s\'s hem (row %d) the legs: %d runs %s, the hem x%d-%d, the legs and their '
+                  'outline x%d-%d' % (n, yh, len(runs), runs, hx.min(), hx.max(), figure.min(), figure.max()))
             bad += 1
     return bad
 
@@ -502,8 +562,7 @@ def check_box(f):
         bad += 1
     for iid in CF.ITEMS:
         if f in CF.ITEMS[iid]:
-            r, x, y = item_part(iid, f)
-            if not in_box(C.compose([(r, x, y)]), box):
+            if not in_box(C.compose(item_parts(iid, f)), box):
                 print(iid, f, 'outside her body box', box)
                 bad += 1
     return bad
@@ -568,8 +627,7 @@ def game_id(iid):
 
 def item_rgba(iid, f):
     """the item's drawing alone, in its first picks, at its place in the frame"""
-    r, x, y = item_part(iid, f)
-    return C.render(C.compose([(r, x, y)]), item_pal(iid))
+    return C.render(C.compose(item_parts(iid, f)), item_pal(iid))
 
 
 def lock_data(iid, rnd):
@@ -577,7 +635,9 @@ def lock_data(iid, rnd):
     g = game_id(iid)
     return {'item': g, 'round': rnd, 'slot': slot, 'sheet': sheet, 'z': item_z(iid),
             'keys': keys[slot][2], 'palette': item_pal(iid), 'look': LOCK_LOOK[g],
-            'facings': {f: {'origin': list(CF.ITEMS[iid][f][:2]), 'rows': C.part(CF.ITEMS[iid][f][2])}
+            'facings': {f: dict({'origin': list(CF.ITEMS[iid][f][:2]), 'rows': C.part(CF.ITEMS[iid][f][2])},
+                                **({'front': [{'origin': [x, y], 'rows': r} for r, x, y in item_front(iid, f)]}
+                                   if item_front(iid, f) else {}))
                         for f in FACINGS if f in CF.ITEMS[iid]}}
 
 
@@ -625,7 +685,8 @@ def check_item_locks(quiet=False):
             nd = int((item_rgba(iid, f) != want).any(-1).sum())
             # the item's own drawing in the lock's data, rendered in the lock's palette, against the lock's PNG
             e = J['facings'][f]
-            nj = int((C.render(C.compose([(e['rows'], *e['origin'])]), J['palette']) != want).any(-1).sum())
+            parts = [(e['rows'], *e['origin'])] + [(q['rows'], *q['origin']) for q in e.get('front', [])]
+            nj = int((C.render(C.compose(parts), J['palette']) != want).any(-1).sum())
             lk = SH.rgba_png(os.path.join(d, 'f_clothes_%s_look_%s.png' % (g, f)))
             now = look_rgba(f, lock_look(iid, J['look']))
             diff = (now != lk).any(-1)

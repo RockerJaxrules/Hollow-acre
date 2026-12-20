@@ -3,7 +3,10 @@ typed by hand. Round 1: the bare base, the tank top and the shorts, at rest (idl
 and the shorts passed and are locked (locked/clothes_tank_r1, clothes_shorts_r1; clothes.ITEM_LOCKS). Round 2: the bare
 base redrawn (BASE, UNDER; round 1's kept as BASE_R1, UNDER_R1 for the critic's context), and lock polish variants of
 the tank and shorts, adopted (OWNER_QUEUE decision 18) and locked again at round 2 (locked/clothes_tank_r2, clothes_shorts_r2):
-the ids 'tank' and 'shorts' are the adopted drawings, round 1's are 'tank_r1' and 'shorts_r1' (GAME_ID).
+the ids 'tank' and 'shorts' are the adopted drawings, round 1's are 'tank_r1' and 'shorts_r1' (GAME_ID). Round 3: the
+shorts' side-on far-cuff tick fixed and locked again (clothes_shorts_r3; round 2's drawing 'shorts_r2'); the bare base's
+round 3 fixes (BASE, UNDER; round 2's kept as BASE_R2, UNDER_R2); the DRESS, the SKIRT and the NIGHTGOWN at rest, S, E, N
+and W, the sleeves as parts over her front arms (ITEM_FRONT).
 
 Letters ('.' empty; the reset's one outline 'o', #2e1a01, never recoloured):
   - the base: her skin 1-4 (deep, shadow, base, light; core.body_palette), the face's w g i j p b (her locked face, from
@@ -318,9 +321,9 @@ BASE_R1 = {
 # of its shin and its calf a px back; a deep pixel in the near knee's pit. Facing S and N the legs are round 1's (the
 # critics: clean). Every strap, scoop and waist pixel lies under the locked tank, the locked shorts and her own blouse
 # and trousers (clothes.py check: modesty in every look; the 0 px condition).
-UNDER = {'5': '#463236', '6': '#5c4644', '7': '#6c5b53', '8': '#827569'}
+UNDER_R2 = {'5': '#463236', '6': '#5c4644', '7': '#6c5b53', '8': '#827569'}
 
-_BODY_S = (15, 37, """
+_BODY_S_R2 = (15, 37, """
 .oooooo33221oooooo.
 o44438643332863322o
 o44386333332286221o
@@ -348,7 +351,7 @@ o44386333332286221o
 ..ooooooo..........
 """)
 
-_BODY_E = (18, 37, """
+_BODY_E_R2 = (18, 37, """
 .ooooooooooooo..
 .o443333843322o.
 .o433333863322o.
@@ -376,7 +379,7 @@ o332o..o332o....
 .ooooooo.ooooo..
 """)
 
-_BODY_N = (17, 37, """
+_BODY_N_R2 = (17, 37, """
 .oooo33221oooo...
 o44863333386322o.
 o48633333338621o.
@@ -404,7 +407,7 @@ o48633333338621o.
 ..ooooooooooo....
 """)
 
-_BODY_W = (15, 37, """
+_BODY_W_R2 = (15, 37, """
 ...ooooooooooooo..
 ..o443338633322o..
 ..o433386333322o..
@@ -418,6 +421,142 @@ _BODY_W = (15, 37, """
 ...o77777777766o..
 ...o7777777766o...
 ....o77777776o....
+....o44333322o....
+....o443332o2o....
+....o44332o322o...
+....o4332oo322o...
+...o44331o.o32o...
+...o43332o.o332o..
+....o432o..o332o..
+....o432o..o32o...
+....o32o..oo32o...
+...o432o.o3322o...
+..o332ooo32222o...
+..ooooo.ooooooo...
+""")
+
+BASE_R2 = {
+    'S': {'back': [], 'body': _BODY_S_R2, 'front': _FRONT_S},
+    'E': {'back': [], 'body': _BODY_E_R2, 'front': _FRONT_E},
+    'N': {'back': [], 'body': _BODY_N_R2, 'front': _FRONT_N},
+    'W': {'back': [], 'body': _BODY_W_R2, 'front': _FRONT_W},
+}
+
+# ======================================================================================================================
+# THE BARE BASE, ROUND 3 (round 2 above, kept as the record: BASE_R2, UNDER_R2). Round 2 passed with the tank and the
+# shorts (decision 18: the base is judged through the items it shows under) and takes both critics' fixes:
+#   - the briefs TWO value steps darker than the camisole (6, its shade 5; the camisole 8 with its shade 7), the 1 px waist
+#     line kept (5): at 1x and at night two pieces, the line the briefs' own top edge, not a belt on a playsuit;
+#   - the ramp HUE-SHIFTED, not only darker: a warm sand lit step (8, L* 51, hue 80), a cooler taupe shade (7, L* 42, hue
+#     34), a mauve (6, L* 33, hue 345) and a violet deep (5, L* 23, hue 314); chroma 10-15 so the shift shows (round 2's
+#     ramp ran hue 71 to 6 at chroma 9-10 and read as greige only darker). By moonlight the light end sits 0.174 under
+#     her skin's median (the line is 0.15);
+#   - facing N, the nape: her neck (rows 33-36, her locked pixels) flares a px each side into the shoulders at its base
+#     (row 37) in shade, the upper back under it in the neck's shade on its right half, and the straps stand straight up
+#     from the camisole's top corners over the shoulder blades (x19-20, x28-29) instead of hugging the neck, so the lit
+#     neck is 5 px and the skin under it widens into shoulders, not one skin rectangle. The top row of the nape is her
+#     locked neck (row 33, under the bob): the hair's shadow there would change her locked frame, so it is not drawn;
+#   - side on, the straps as far as the locked tank allows (every strap pixel under it): facing E 3 px (2 px across on
+#     row 39) as round 2; facing W 3 px (round 2: 1), down from the arm to the camisole's front corner, 2 px across on
+#     row 40.
+# Every other pixel is round 2's.
+UNDER = {'5': '#3e3345', '6': '#5c4852', '7': '#745e5a', '8': '#877761'}
+
+_BODY_S = (15, 37, """
+.oooooo33221oooooo.
+o44438643332863322o
+o44386333332286221o
+..o5555333355555o..
+..o8888555588777o..
+...o88888888777o...
+....o877887777o....
+....o888888877o....
+....o888888877o....
+...o55555555555o...
+...o66666666555o...
+....o666666555o....
+...o6666o66555o....
+...o4332o3332o.....
+...o4332o3322o.....
+...o4332o3322o.....
+...o4322o3322o.....
+...o3431oo431o.....
+...o4322o.o332o....
+...o4322o.o332o....
+...o432o...o332o...
+...o332o...o332o...
+..o44332o.o3332o...
+..o32323o..ooooo...
+..ooooooo..........
+""")
+_BODY_E = (18, 37, """
+.ooooooooooooo..
+.o443333843322o.
+.o433333863322o.
+.o555555555332o.
+.o88888888855o..
+.o88888888887o..
+..o888888877o...
+..o888888877o...
+..o888888877o...
+.o55555555555o..
+.o66666666655o..
+.o6666666655o...
+..o66666665o....
+..o34433332o....
+..o2o443332o....
+.o322o44332o....
+.o322oo4332o....
+.o32o.o13342o...
+o332o.o43332o...
+o332o..o332o....
+.o32o..o332o....
+.o32oo..o32o....
+.o3322o.o332o...
+.o32222ooo332o..
+.ooooooo.ooooo..
+""")
+_BODY_N = (17, 37, """
+.ooo2333321ooo...
+o48623332218621o.
+o48633333338621o.
+.o55553335555o...
+.o88885558877o...
+.o88888888777o...
+..o888888877o....
+..o888888877o....
+..o888888877o....
+.o55555555555o...
+.o66666666555o...
+.o66666566555o...
+.o66666o66555o...
+..o4332o3322o....
+..o4332o3322o....
+..o4332o3322o....
+..o4322o3322o....
+..o4322o3222o....
+..o4332o3321o....
+..o4332o3321o....
+..o332o.o322o....
+..o332o.o322o....
+..o3322o3221o....
+..o2221o2211o....
+..ooooooooooo....
+""")
+_BODY_W = (15, 37, """
+...ooooooooooooo..
+..o443338633322o..
+..o433386333322o..
+..o433865555555o..
+...o55888888877o..
+...o88888888877o..
+....o788888877o...
+....o888888877o...
+....o888888877o...
+...o55555555555o..
+...o66666666655o..
+...o6666666655o...
+....o66666665o....
 ....o44333322o....
 ....o443332o2o....
 ....o44332o322o...
@@ -720,3 +859,365 @@ ITEM_PAL['shorts_r2'], ITEM_SLOT['shorts_r2'] = ITEM_PAL['shorts'], ITEM_SLOT['s
 GAME_ID['shorts_r2'] = 'shorts'
 # lock polish variants under judgement (none open: round 2's were adopted)
 POLISH = {}
+
+
+# ======================================================================================================================
+# ROUND 3: THE DRESS, THE SKIRT AND THE NIGHTGOWN, at rest (idle frame 0), facing S, E, N and W, on the round 3 base. Every
+# pixel typed by hand. Each is its own silhouette (measured, LESSONS: the B5 r3 table): the dress fitted to a waist and
+# flaring a little to just under the knee, the skirt flaring fully from the waist to the knee, the nightgown loose from
+# the shoulders, no waist, to mid-calf. Cloth with form: lit on the left (the light top left), the base, a shade down the
+# right, the deep at the far edge and in creases; each ramp HUE-SHIFTED (warm lights, cool shades). Detail on the edges
+# that name the garment: the dress a bound round neck, cap sleeves with a lit band, a sash (a lit ribbon row over a deep
+# row) and a lit hem band; the skirt a lit waistband, three folds (lit ridges, shade valleys) with the hem notched at the
+# two valleys, a lit hem band; the nightgown a bound neckline, loose short sleeves flaring to a lit band, long gathers and
+# a cream ruffle at the hem over a seam line. One outline. Pre-occluded by her front arms, head and hair; the sleeves are
+# ITEM_FRONT parts, painted over her front arms (clothes.paint). The hems part from the legs: two bare legs under every
+# hem, the hem standing 1-4 px off them.
+#
+# First picks (clothes.py night: each 0.08+ from her skin by moonlight, and from her hair where they touch):
+#   dress      a faded cornflower (base L* 58, hue 254): its light a cooler-lit cyan-grey (hue 226), its shade a
+#              violet-blue (275), its deep a violet slate (300); apart from the sage tank, the navy shorts and her auburn
+#   skirt      a moss green (base L* 40, hue 150): a yellow-olive light (119), a teal shade (177), a blue-slate deep
+#              (214); a step under her blouse's violet bodice and far from it in hue, apart from the boots
+#   nightgown  a heather mauve (base L* 54, hue 319) with cream lights (L* 76, hue 83) and violet shades (L* 42 and 29,
+#              hue 307). A pale gown can't pass: from behind, under a long gown her visible skin is mostly her arms'
+#              shade step (0.305 by moonlight), from the front her base step (0.418), so anything from 0.23 to 0.39 fails
+#              one facing (a lilac grey, base L* 66, sat 0.044 from her skin facing N)
+ITEM_PAL['dress'] = {'Q': '#463f5e', 'R': '#536c93', 'T': '#6593b4', 'U': '#89b6c4'}
+ITEM_PAL['skirt'] = {'G': '#14323b', 'H': '#264b44', 'M': '#47624a', 'N': '#7a8055'}
+ITEM_PAL['nightgown'] = {'Q': '#4a4256', 'R': '#6a6078', 'T': '#8c7c90', 'U': '#c8b9a3'}
+ITEM_SLOT['dress'] = ('top', 'pl_top_dress', {'top': ('top', 'cloth', {'Q': 1, 'R': 2, 'T': 3, 'U': 4})})
+ITEM_SLOT['skirt'] = ('bottom', 'pl_bottom_skirt', {'bottom': ('bottom', 'cloth', {'G': 1, 'H': 2, 'M': 3, 'N': 4})})
+ITEM_SLOT['nightgown'] = ('top', 'pl_top_nightgown', {'top': ('top', 'cloth', {'Q': 1, 'R': 2, 'T': 3, 'U': 4})})
+# a one-piece (the wardrobe's 'onepiece' flag: it clears the bottoms) covers the underwear as a bottom would
+ONE_PIECE = {'dress', 'nightgown'}
+
+# THE DRESS: a round neck bound in the light step, cap sleeves (ITEM_FRONT) with a lit band at the hem, a fitted bodice
+# (the bust's underside in shade, lit down the left), a sash at the waist (a lit ribbon row over a deep row), an A-line
+# skirt from row 47 flaring 2-3 px past the hips to a lit hem band on row 54, its outline on row 55 (just under the knee);
+# two folds (a shade crease with a lit ridge beside it) fanning from the sash
+_DRESS_S = (15, 37, """
+.oooooo.....oooooo.
+oUUTTTo.....oTTRRQo
+oUTTTTUo...oUTRRRQo
+..oUTTTUoooUTTRRo..
+..oUTTTTUUUTTRRRo..
+...oURRTTTTRRRRo...
+....oUTTTTTRRRo....
+....oUTTTTTRRRo....
+....oUUUUTTTTRo....
+...oQQQQQQQQQQQo...
+...oUTTTRTTTRRRo...
+...oUTTRUTTTTRQo...
+..oUTTTRUTTTRRRQo..
+..oUTTRUTTTTTRRQo..
+..oUTTRUTTTTRTRQo..
+.oUTTTRUTTTTRTRRQo.
+.oUTTRUTTTTRTTRRQo.
+.oUUUUUUUUUUTTTRRo.
+..ooooooooooooooo..
+""")
+_DRESS_E = (16, 37, """
+...oooooo.........
+...oUUTTTTo.......
+...oUTTTTTUo......
+...oUTTTTTTUo.....
+...oUTTTTTTUoooo..
+...oUTTTTTTUUTRo..
+....oUTTTTTRRRo...
+....oUTTTTTTRRo...
+....oUUUUTTTTRo...
+...oQQQQQQQQQQQo..
+...oUTTTRTTTTRRo..
+...oUTTRUTTTTRRo..
+..oUTTTRUTTTRTRRo.
+..oUTTRUTTTTRTRQo.
+.oUTTTRUTTTTRTRQo.
+.oUTTRUTTTTTRTRRQo
+oUTTTRUTTTTTRTRRQo
+oUUUUUUUUUUUTTTRRo
+.oooooooooooooooo.
+""")
+_DRESS_N = (15, 37, """
+...oooo.....oooo...
+..oUTTToooooTRRRRo.
+..oUTTTTTTTTRRRRRo.
+...oUTTTTTTTRRRo...
+...oUTTTTTTTRRRo...
+...oUTTTTTTRRRRo...
+....oUTTTTTTRRo....
+....oUTTTTTRRRo....
+....oUUUUTTTTRo....
+...oQQQQQQQQQQQo...
+...oUTTTRTTTRRRo...
+...oUTTRUTTTTRQo...
+..oUTTTRUTTTRRRQo..
+..oUTTRUTTTTTRRQo..
+..oUTTRUTTTTRTRQo..
+.oUTTTRUTTTTRTRRQo.
+.oUTTRUTTTTRTTRRQo.
+.oUUUUUUUUUUTTTRRo.
+..ooooooooooooooo..
+""")
+_DRESS_W = (14, 37, """
+...........oooooo...
+.........oTTTTRRo...
+........oUTTTTTRo...
+.......oUTTTTTTRo...
+....ooooUTTTTTTRo...
+....oUUTTTTTTTTRo...
+.....oUTTTTTTTRo....
+.....oUTTTTTTTRo....
+.....oUUUUTTTTRo....
+....oQQQQQQQQQQQo...
+....oUTTTRTTTTRRo...
+....oUTTRUTTTTRRo...
+...oUTTTRUTTTRTRo...
+...oUTTRUTTTTRTRQo..
+...oUTTRUTTTTTRTRQo.
+..oUTTTRUTTTTRTRRQo.
+.oUTTTRUTTTTTRTRRQo.
+.oUUUUUUUUUUUTTTRRo.
+..oooooooooooooooo..
+""")
+_DRESS_FRONT_S = [(12, 37, """
+...oooo
+..oUUTT
+.oUUTTR
+oUUTTRo
+oUUUURo
+oooooo.
+"""), (29, 38, """
+.TRRRo
+TRRRQo
+oRRRQo
+oTTTRo
+oooooo
+""")]
+_DRESS_FRONT_E = [(20, 37, """
+..oooo.
+.oUUTTo
+oUUTTTo
+oUTTTRo
+oUUUURo
+oooooo.
+""")]
+_DRESS_FRONT_N = [(13, 37, """
+..ooo.
+.oUUTo
+oUUTTo
+oUTTTo
+oUUUTo
+ooooo.
+"""), (29, 37, """
+..oooo..
+.TRRRQo.
+.RRRRQo.
+.oRRRQQo
+..oTTTRo
+...ooooo
+""")]
+_DRESS_FRONT_W = [(22, 37, """
+.oooo..
+oUUTTo.
+oUTTTRo
+oUTTTRo
+.oUUUTo
+.oooooo
+""")]
+
+# THE SKIRT: a knee skirt, worn here with her blouse and boots: a lit waistband (rows 46-47, under her blouse at rest), the
+# skirt flaring from the waist about 1 px a row each side to the hem (front on 21 px across, past the hips by 4-5 px), three
+# folds (a lit ridge down the middle and two shade valleys fanning out), the hem notched a row at each valley, a lit hem
+# band, its outline on row 54 at the knee. Side on, the same cone (the flare a px further at the back).
+_SKIRT_S = (13, 46, """
+.....ooooooooooooo.....
+.....oNNNNMMMMMMHo.....
+.....oNMHMNNMHMMGo.....
+....oNMMHMNNMMHMHGo....
+...oNMMHMMNNMMMHMHGo...
+..oNMMHMMMNNMMMHMMHGo..
+.oNMMHMMMMNNMMMMHMMHGo.
+.oNNNNoNNNNNNNNNoNNHGo.
+..oooo.ooooooooo.oooo..
+""")
+_SKIRT_E = (13, 46, """
+......ooooooooooooo....
+......oNNNNMMMMMMHo....
+......oNMMHMNMMMHGo....
+.....oNMMHMMNMMMHGGo...
+....oNMMHMMMNMMMMHGo...
+...oNMMHMMMMNMMMMHHGo..
+..oNMMHMMMMMNMMMMMHHGo.
+..oNNNoNNNNNNNNNNoNHGo.
+...ooo.oooooooooo.oooo.
+""")
+_SKIRT_N = (13, 46, """
+.....ooooooooooooo.....
+.....oNNNNMMMMMMHo.....
+.....oNMHMNNMHMMGo.....
+....oNMMHMNNMMHMHGo....
+...oNMMHMMNNMMMHMHGo...
+..oNMMHMMMNNMMMHMMHGo..
+.oNMMHMMMMNNMMMMHMMHGo.
+.oNNNNoNNNNNNNNNoNNHGo.
+..oooo.ooooooooo.oooo..
+""")
+_SKIRT_W = (12, 46, """
+......ooooooooooooo....
+......oNNNNMMMMMMHo....
+......oNMMHMNMMMHGo....
+.....oNMMHMMNMMMHGGo...
+....oNMMHMMMNMMMMHGo...
+...oNMMHMMMMNMMMMHHGo..
+..oNMMHMMMMMNMMMMMHHGo.
+..oNNNoNNNNNNNNNNoNHGo.
+...ooo.oooooooooo.oooo.
+""")
+
+# THE NIGHTGOWN: long and loose to mid-calf: the shoulders as the dress's, a round neck bound in cream, loose short
+# sleeves (ITEM_FRONT) flaring to a lit band, the body falling straight from the armpits (no waist) and flaring from the
+# hips, two long gathers (shade valleys with lit ridges), a seam line (the shade step) and a cream ruffle at the hem,
+# its outline on row 56; the ankles and feet under it.
+_NIGHTGOWN_S = (14, 37, """
+..oooooo.....oooooo..
+.oUUTTTo.....oTTRRQo.
+.oUTTTTUo...oUTRRRQo.
+...oUTTTUoooUTTRRo...
+...oUTTTTUTUTTRRRo...
+...oUTTRTTTTRTTRRo...
+...oUTTRTTTTRTTRRo...
+...oUTTRTTTTRTTRQo...
+...oUTRTTTTTRTTRQo...
+...oUTRTTTTTTRTRQo...
+...oUTRTTTTTTRTRRQo..
+..oUTTRTTTTTTRTTRQo..
+..oUTRTTTTTTTRTTRQo..
+..oUTRTTTTTTTTRTRRQo.
+.oUTTRTTTTTTTTRTTRQo.
+.oUTRTTTTTTTTTRTTRQo.
+.oUTRTTTTTTTTTTRTRRQo
+.oRRRRRRRRRRRRRRRRRQo
+oUUUUUUUUUUUUUTTTTRRo
+.ooooooooooooooooooo.
+""")
+_NIGHTGOWN_E = (15, 37, """
+....oooooo.........
+....oUUTTTTo.......
+....oUTTTTTUo......
+....oUTTTTTTUo.....
+....oUTTTTTTUoooo..
+....oUTTTTTTUUTRo..
+....oUTTRTTTTTRRo..
+....oUTTRTTTTTRRo..
+....oUTTRTTTTTRQo..
+....oUTRTTTTTTRQo..
+...oUTTRTTTTTRTRQo.
+...oUTRTTTTTTRTRQo.
+...oUTRTTTTTTRTRQo.
+..oUTTRTTTTTTRTRRQo
+..oUTRTTTTTTTRTRRQo
+.oUTTRTTTTTTTRTRRQo
+.oUTRTTTTTTTTRTRRQo
+.oRRRRRRRRRRRRRRRQo
+oUUUUUUUUUUUUTTTRRo
+.ooooooooooooooooo.
+""")
+_NIGHTGOWN_N = (14, 37, """
+....oooo.....oooo....
+...oUTTToooooTRRRRo..
+...oUTTTTTTTTRRRRRo..
+....oUTTRTTTTRRRo....
+....oUTTRTTTTRRRo....
+....oUTTRTTTTRRRo....
+....oUTTRTTTRTRRo....
+....oUTTRTTTRTRRo....
+....oUTRTTTTRTRQo....
+....oUTRTTTTTRTRQo...
+...oUTRTTTTTTRTRQo...
+...oUTTRTTTTTRTTRQo..
+..oUTTRTTTTTTRTTRQo..
+..oUTRTTTTTTTTRTRQo..
+..oUTRTTTTTTTTRTRRQo.
+.oUTTRTTTTTTTTRTRRQo.
+.oUTRTTTTTTTTTTRTRRQo
+.oRRRRRRRRRRRRRRRRRQo
+oUUUUUUUUUUUUUTTTTRRo
+.ooooooooooooooooooo.
+""")
+_NIGHTGOWN_W = (13, 37, """
+............oooooo..
+..........oTTTTRRo..
+.........oUTTTTTRo..
+........oUTTTTTTRo..
+.....ooooUTTTTTTRo..
+.....oUTTTTTTTTRRo..
+.....oUTTRTTTTTRRo..
+.....oUTTRTTTTTRRo..
+.....oUTTRTTTTTRQo..
+.....oUTRTTTTTTRQo..
+....oUTTRTTTTTRTRQo.
+....oUTRTTTTTTRTRQo.
+....oUTRTTTTTTRTRQo.
+...oUTTRTTTTTTRTRRQo
+...oUTRTTTTTTTRTRRQo
+..oUTTRTTTTTTTRTRRQo
+..oUTRTTTTTTTTRTRRQo
+..oRRRRRRRRRRRRRRRQo
+.oUUUUUUUUUUUUTTTRRo
+..ooooooooooooooooo.
+""")
+_NIGHTGOWN_FRONT_S = [(11, 37, """
+....oooo
+...oUUTT
+..oUUTTR
+.oUTTTRo
+oUUUUURo
+ooooooo.
+"""), (29, 38, """
+.TRRRo.
+TRRRQo.
+oRRRQQo
+oTTTTRo
+ooooooo
+""")]
+_NIGHTGOWN_FRONT_E = [(19, 37, """
+...oooo.
+..oUUTTo
+.oUUTTTo
+oUTTTTRo
+oUUUUURo
+ooooooo.
+""")]
+_NIGHTGOWN_FRONT_N = [(12, 37, """
+...ooo.
+..oUUTo
+.oUUTTo
+oUTTTTo
+oUUUUTo
+oooooo.
+"""), (29, 37, """
+..oooo...
+.TRRRQo..
+.RRRRQQo.
+.oRRRRQQo
+..oTTTTRo
+..ooooooo
+""")]
+_NIGHTGOWN_FRONT_W = [(22, 37, """
+.oooo...
+oUUTTo..
+oUTTTRo.
+oUTTTRRo
+.oUUUTTo
+.ooooooo
+""")]
+
+ITEMS['dress'] = {'S': _DRESS_S, 'E': _DRESS_E, 'N': _DRESS_N, 'W': _DRESS_W}
+ITEMS['skirt'] = {'S': _SKIRT_S, 'E': _SKIRT_E, 'N': _SKIRT_N, 'W': _SKIRT_W}
+ITEMS['nightgown'] = {'S': _NIGHTGOWN_S, 'E': _NIGHTGOWN_E, 'N': _NIGHTGOWN_N, 'W': _NIGHTGOWN_W}
+# the parts of an item painted over her front arms (sleeves), per facing: [(x0, y0, rows)]
+ITEM_FRONT = {
+    'dress': {'S': _DRESS_FRONT_S, 'E': _DRESS_FRONT_E, 'N': _DRESS_FRONT_N, 'W': _DRESS_FRONT_W},
+    'nightgown': {'S': _NIGHTGOWN_FRONT_S, 'E': _NIGHTGOWN_FRONT_E, 'N': _NIGHTGOWN_FRONT_N, 'W': _NIGHTGOWN_FRONT_W},
+}
