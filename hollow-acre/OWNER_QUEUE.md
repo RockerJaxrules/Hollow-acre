@@ -539,4 +539,12 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       - Facing N needs no move. That hit is restaged: the axe goes in behind her hair onto the stump's top, with chips
         thrown up from behind her head.
       - It goes in with the S/N axe's install.
+  18. CLOTHES (coordinator).
+      - Her tank top and shorts at rest passed round 1 and their polish versions scored better in round 2. Tank 6.5
+        and shorts 6.0 against Sun Haven's own player tops and shorts at 5.0-6.0, from two critics each time. They are
+        locked at round 2.
+      - Her bare base, the body under the clothes in plain modest underclothes, is judged through the items it shows
+        under, as P1_ROLLOUT's B5 row says. It passed with the tank and shorts, and it still gets the critics' fixes,
+        because it shows under every outfit.
+      - Next come the other skin-showing pieces: the dress, the skirt and the nightgown.
 
