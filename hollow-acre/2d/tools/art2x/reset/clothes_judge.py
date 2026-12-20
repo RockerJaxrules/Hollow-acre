@@ -3,22 +3,20 @@
 
     python3 -I clothes.py judge <folder>      (the folder: tools/art2x/judge/<name>, gitignored, or the scratchpad)
 
-Round 3 (judge/her_clothes_r3). Writes, every view on a transparent ground (the critic's comparisons are transparent; an
+Round 4 (judge/her_clothes_r4). Writes, every view on a transparent ground (the critic's comparisons are transparent; an
 opaque ground read as a border):
-  clothes_f_1x.png / clothes_f_4x.png        rows: the bare base (round 3); the dress; the skirt with her blouse and boots;
-                                             the nightgown; the locked tank and shorts with her boots (context); columns
-                                             S E N W; each cell her locked figure at rest (idle frame 0) wearing the look
-                                             over the round 3 base, her locked bob over it
+  clothes_f_1x.png / clothes_f_4x.png        rows: the dress (round 4); the nightgown (round 4); round 3's dress and
+                                             nightgown (context); the locked skirt and its polish, each with her blouse and
+                                             boots; columns S E N W; each cell her locked figure at rest (idle frame 0)
+                                             wearing the look over the bare base, her locked bob over it
   clothes_f_grey_4x.png / _night_4x.png      the same, in grey and under the game's moon grade (core.grey, core.night)
-  today_vs_new_1x.png / _4x.png              per item (the bare base, the dress, the skirt, the nightgown), ours S E N W
-                                             beside TODAY's same item worn at rest S E N W (the shipped 1x sheets, read
-                                             only; the skirt with today's blouse and riding boots), each with today's
+  today_vs_new_1x.png / _4x.png              per new item (the dress, the nightgown), ours S E N W beside TODAY's same item
+                                             worn at rest S E N W (the shipped 1x sheets, read only), each with today's
                                              pl_hair_bob as ours wear her locked bob
-  items_4x.png                               the skirt alone over the base; the dress with her boots; the locked shorts
-                                             (round 3's side-on fix) with her blouse and boots; the base as it was in
-                                             round 2 (context)
+  items_4x.png                               the dress with her boots; the skirt's polish and the lock alone over the base
   bodies_8x.png                              the main sheet's looks cropped to the body (x8-40, y30-62), at 8x
-  polish_1x.png / polish_4x.png / polish_8x.png   only when lock polish variants exist (clothes_f.POLISH)
+  polish_1x.png / polish_4x.png / polish_8x.png   the lock polish beside its lock (clothes_f.POLISH)
+Round 3's writer made judge/her_clothes_r3 (its rows: the base, the dress, the skirt, the nightgown, the tank and shorts).
 Her trousers, blouse and boots are her locked sample pieces as her parts draw them (under the apron where it covered them:
 clothes.sample_whole); nothing is drawn here. Nothing from any reference library is copied here; the comparisons are
 added by the coordinator. The brief is by hand.
@@ -29,14 +27,14 @@ import core as C
 import clothes as CL
 import clothes_f as CF
 
-ROWS = [('bare base', 'base'), ('dress', 'dress'), ('skirt + her blouse, boots', 'skirt_blouse_boots'),
-        ('nightgown', 'nightgown'), ('tank + shorts, boots (locked)', 'tank_shorts_boots')]
+ROWS = [('dress (new)', 'dress'), ('nightgown (new)', 'nightgown'), ('dress, round 3 (context)', 'dress_r3'),
+        ('nightgown, round 3 (context)', 'nightgown_r3'), ('skirt (locked) + blouse, boots', 'skirt_blouse_boots'),
+        ('skirt polish + blouse, boots', 'skirt_p_blouse_boots')]
 # today's side wears today's bob, as ours wears her locked bob (the hair is its own item on both); in the game's order
-TODAY = [('bare base', 'base', ['pl_hair_bob']), ('dress', 'dress', ['pl_top_dress', 'pl_hair_bob']),
-         ('skirt', 'skirt_blouse_boots', ['pl_shoes_ridingboots', 'pl_bottom_skirt', 'pl_top_blouse', 'pl_hair_bob']),
+TODAY = [('dress', 'dress', ['pl_top_dress', 'pl_hair_bob']),
          ('nightgown', 'nightgown', ['pl_top_nightgown', 'pl_hair_bob'])]
 # the polish rows: per item, the look it is worn in (as the main sheet) and alone
-POLISH_LOOK = {'tank': ['trousers', 'boots'], 'shorts': ['blouse', 'boots']}
+POLISH_LOOK = {'tank': ['trousers', 'boots'], 'shorts': ['blouse', 'boots'], 'skirt': ['blouse', 'boots']}
 
 
 def frames(look):
@@ -69,8 +67,8 @@ def main(out):
     for s in (1, 4):
         CL.label_sheet(tv, tl, tcols, s, tw=96).save(os.path.join(out, 'today_vs_new_%dx.png' % s))
     # the items alone over the bare base
-    CL.label_sheet([frames('skirt'), frames_of(['dress', 'boots']), frames('shorts_blouse_boots'), frames('base_r2')],
-                   ['skirt alone', 'dress + her boots', 'shorts (locked) + blouse, boots', 'bare base, round 2 (context)'],
+    CL.label_sheet([frames_of(['dress', 'boots']), frames('skirt_p'), frames('skirt')],
+                   ['dress + her boots', 'skirt polish alone', 'skirt (locked) alone'],
                    cols, 4, tw=200).save(os.path.join(out, 'items_4x.png'))
     # the bodies, cropped
     x0, y0, x1, y1 = 8, 30, 40, 62

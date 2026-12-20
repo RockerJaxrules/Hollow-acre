@@ -21,7 +21,8 @@ letter (sheet.assign) from her locked idle frame composed without the apron. Not
 
 The checks:
   - letters: the base only her skin 1-4, the underclothes 5-8, the outline and her face's letters; an item only its own
-    slot's letters and the outline (no soft alpha: every pixel a letter);
+    slot's letters and the outline (no soft alpha: every pixel a letter), and every letter of its palette keyed in one of
+    its slots (a trim ramp is its own slot, 'top2');
   - the 0 px condition (P1_ROLLOUT §2): the base layer under her six sample pieces, as sheet.py splits her locked idle
     frame 0 into layers, composed by depth, gives that locked frame, 0 px, in every facing;
   - every part and item in her body box (the bounding box of her locked idle frame 0 in that facing);
@@ -330,6 +331,11 @@ def check_letters(f):
         if own - set(CF.ITEM_PAL[iid]) - {'o'}:
             print(iid, f, 'letters not its own', sorted(own - set(CF.ITEM_PAL[iid]) - {'o'}))
             bad += 1
+        # every letter of its palette keyed in one of its slots (a trim ramp is its own slot, 'top2', as her blouse's)
+        keyed = set().union(*(set(v[2]) for v in CF.ITEM_SLOT[iid][2].values()))
+        if set(CF.ITEM_PAL[iid]) - keyed:
+            print(iid, 'palette letters keyed in no slot', sorted(set(CF.ITEM_PAL[iid]) - keyed))
+            bad += 1
     return bad
 
 
@@ -369,9 +375,15 @@ LOOKS = {
     'skirt_blouse_boots': ['skirt', 'blouse', 'boots'],
     'tank_skirt_boots': ['tank', 'skirt', 'boots'],
     'nightgown': ['nightgown'],
+    # round 4: the dress and the nightgown redrawn; round 3's kept as the critic's context
+    'dress_r3': ['dress_r3'],
+    'nightgown_r3': ['nightgown_r3'],
+    # round 4's lock polish of the skirt (clothes_f.POLISH), alone and as the critic sees the skirt
+    'skirt_p': ['skirt_p'],
+    'skirt_p_blouse_boots': ['skirt_p', 'blouse', 'boots'],
 }
 # the items with a hem over bare legs: the legs must part from it cleanly (check_hem)
-HEMMED = ('dress', 'skirt', 'nightgown')
+HEMMED = ('dress', 'skirt', 'nightgown', 'dress_r3', 'nightgown_r3', 'skirt_p')
 
 
 def gaps(c, m):
@@ -637,12 +649,15 @@ def item_rgba(iid, f):
 def lock_data(iid, rnd):
     slot, sheet, keys = CF.ITEM_SLOT[iid]
     g = game_id(iid)
-    return {'item': g, 'round': rnd, 'slot': slot, 'sheet': sheet, 'z': item_z(iid),
-            'keys': keys[slot][2], 'palette': item_pal(iid), 'look': LOCK_LOOK[g],
-            'facings': {f: dict({'origin': list(CF.ITEMS[iid][f][:2]), 'rows': C.part(CF.ITEMS[iid][f][2])},
-                                **({'front': [{'origin': [x, y], 'rows': r} for r, x, y in item_front(iid, f)]}
-                                   if item_front(iid, f) else {}))
-                        for f in FACINGS if f in CF.ITEMS[iid]}}
+    # an item with a second ramp (a trim: the dress's collar and sash, the nightgown's binding and ruffle, as her blouse's
+    # cream is its 'top2') records that slot's keys too; a one-ramp item's data is as round 1 wrote it
+    extra = {'keys2': {k: v[2] for k, v in keys.items() if k != slot}} if len(keys) > 1 else {}
+    return dict({'item': g, 'round': rnd, 'slot': slot, 'sheet': sheet, 'z': item_z(iid),
+                 'keys': keys[slot][2], 'palette': item_pal(iid), 'look': LOCK_LOOK[g],
+                 'facings': {f: dict({'origin': list(CF.ITEMS[iid][f][:2]), 'rows': C.part(CF.ITEMS[iid][f][2])},
+                                     **({'front': [{'origin': [x, y], 'rows': r} for r, x, y in item_front(iid, f)]}
+                                        if item_front(iid, f) else {}))
+                             for f in FACINGS if f in CF.ITEMS[iid]}}, **extra)
 
 
 def lock_look(iid, look):
