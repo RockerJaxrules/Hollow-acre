@@ -505,4 +505,11 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
         wedge where it tucks under the next, dark only in the gaps, and a shine piece curving with each clump. Ours
         were strokes on a flat mass.
       - Drill 2 learns that construction before the four short hairs return.
+  14. TOOLS ARE JUDGED AT THEIR FIRST GRADE TOO (coordinator). In the game the hoe starts at rust. At rust its blade
+      turns dark brown on the soil, and the fixed pale smear becomes the brightest mark, the reverse of what the
+      critics judged at iron. Today's stamped hoe has the same problem.
+      - From now on, every tool's critic files show it at its first grade as well as at the drawn one.
+      - The hoe's next polish pass ties its smear to the grade, as the axe's and pick's smears are, or keeps it a step
+        under the blade's lit tone at every grade.
+      - The hoe stays installed meanwhile. It still reads as a hoe at rust, but the blade is weaker there.
 
