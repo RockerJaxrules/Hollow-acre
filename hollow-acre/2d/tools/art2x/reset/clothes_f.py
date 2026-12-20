@@ -6,7 +6,8 @@ the tank and shorts, adopted (OWNER_QUEUE decision 18) and locked again at round
 the ids 'tank' and 'shorts' are the adopted drawings, round 1's are 'tank_r1' and 'shorts_r1' (GAME_ID). Round 3: the
 shorts' side-on far-cuff tick fixed and locked again (clothes_shorts_r3; round 2's drawing 'shorts_r2'); the bare base's
 round 3 fixes (BASE, UNDER; round 2's kept as BASE_R2, UNDER_R2); the DRESS, the SKIRT and the NIGHTGOWN at rest, S, E, N
-and W, the sleeves as parts over her front arms (ITEM_FRONT).
+and W, the sleeves as parts over her front arms (ITEM_FRONT). Round 3's verdict: the SKIRT passed and is locked at round 3
+(locked/clothes_skirt_r3, its look with her blouse and boots); the dress and the nightgown are redrawn in round 4.
 
 Letters ('.' empty; the reset's one outline 'o', #2e1a01, never recoloured):
   - the base: her skin 1-4 (deep, shadow, base, light; core.body_palette), the face's w g i j p b (her locked face, from
