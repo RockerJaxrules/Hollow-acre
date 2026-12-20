@@ -172,7 +172,7 @@ def paint(f, items, hair=True):
         r, x, y = hair_part(f)
         seq.append((('hair', r, x, y), 'hair'))
     ch = np.full((C.FH, C.FW), '.', dtype='<U1')
-    who = np.full((C.FH, C.FW), '', dtype='<U8')
+    who = np.full((C.FH, C.FW), '', dtype='<U16')
     for (_, rows, x0, y0), lay in seq:
         for j, r in enumerate(rows):
             for i, c in enumerate(r):
@@ -344,13 +344,6 @@ LOOKS = {
     'tank_shorts_boots': ['tank', 'shorts', 'boots'],
     'tank_trousers_boots': ['tank', 'trousers', 'boots'],
     'shorts_blouse_boots': ['shorts', 'blouse', 'boots'],
-    # the lock polish variants (clothes_f.POLISH), checked in the same looks
-    'tank_p': ['tank_p'],
-    'shorts_p': ['shorts_p'],
-    'tank_p_shorts_p': ['tank_p', 'shorts_p'],
-    'tank_p_shorts_p_boots': ['tank_p', 'shorts_p', 'boots'],
-    'tank_p_trousers_boots': ['tank_p', 'trousers', 'boots'],
-    'shorts_p_blouse_boots': ['shorts_p', 'blouse', 'boots'],
 }
 
 
@@ -421,8 +414,8 @@ def check_look(f, name, look):
         print(f, name, 'doubled outline (garment o beside base o, inside the figure)', dbl[:10])
         bad += 1
     # modesty
-    tops = [n for n in look if n in ('tank', 'blouse')]
-    bots = [n for n in look if n in ('shorts', 'trousers')]
+    tops = [n for n in look if n == 'blouse' or (n in CF.ITEMS and CF.ITEM_SLOT[n][0] == 'top')]
+    bots = [n for n in look if n == 'trousers' or (n in CF.ITEMS and CF.ITEM_SLOT[n][0] == 'bottom')]
     shows = (src == 0) & np.isin(c, list(UNDER))
     rows = np.arange(C.FH)[:, None] * np.ones((1, C.FW), int)
     if tops and (shows & (rows < WAIST[f])).any():
@@ -555,9 +548,20 @@ def check():
 # B 6.0 against 5.5; nothing BLOCKING; both beat today's) and the SHORTS (at rest) passed (A 5.5 against 5.5, B 6.0
 # against 5.0; nothing BLOCKING; both beat today's); a fresh render matched judge/her_clothes_r1, every file 0 px. Locked
 # at round 1. The bare base did not pass (BLOCKING in both) and is redrawn in round 2.
+# Round 2: both critics scored the lock polish BETTER (tank 6.5 against 6.0, shorts 6.0 against 5.5, in both); adopted
+# and locked again at round 2 (clothes_tank_r2, clothes_shorts_r2) after the adopted drawings rendered judge/her_clothes_r2's
+# polish sheets 0 px. The look of a lock is composed with the lock's own drawing in the item's place (lock_look).
 LOCKED = os.path.join(HERE, 'locked')
-ITEM_LOCKS = {'tank': 'clothes_tank_r1', 'shorts': 'clothes_shorts_r1'}
+# round 2's ruling (OWNER_QUEUE decision 18): the polish variants were adopted and locked again at round 2; round 1's
+# locks stay for the record. Each lock folder -> the drawing (clothes_f.ITEMS id) it holds; the folder and item.json name
+# the wardrobe item (clothes_f.GAME_ID)
+ITEM_LOCKS = {'clothes_tank_r1': 'tank_r1', 'clothes_shorts_r1': 'shorts_r1', 'clothes_tank_r2': 'tank',
+              'clothes_shorts_r2': 'shorts'}
 LOCK_LOOK = {'tank': ['tank', 'trousers', 'boots'], 'shorts': ['shorts', 'blouse', 'boots']}
+
+
+def game_id(iid):
+    return getattr(CF, 'GAME_ID', {}).get(iid, iid)
 
 
 def item_rgba(iid, f):
@@ -568,16 +572,24 @@ def item_rgba(iid, f):
 
 def lock_data(iid, rnd):
     slot, sheet, keys = CF.ITEM_SLOT[iid]
-    return {'item': iid, 'round': rnd, 'slot': slot, 'sheet': sheet, 'z': item_z(iid),
-            'keys': keys[slot][2], 'palette': item_pal(iid), 'look': LOCK_LOOK[iid],
+    g = game_id(iid)
+    return {'item': g, 'round': rnd, 'slot': slot, 'sheet': sheet, 'z': item_z(iid),
+            'keys': keys[slot][2], 'palette': item_pal(iid), 'look': LOCK_LOOK[g],
             'facings': {f: {'origin': list(CF.ITEMS[iid][f][:2]), 'rows': C.part(CF.ITEMS[iid][f][2])}
                         for f in FACINGS if f in CF.ITEMS[iid]}}
 
 
+def lock_look(iid, look):
+    """a lock's look with its drawing in place of the item's name"""
+    g = game_id(iid)
+    return [iid if n == g else n for n in look]
+
+
 def write_lock(iid, rnd):
-    """write locked/clothes_<id>_r<round>/ from the item as it is now; never over an existing lock"""
+    """write locked/clothes_<item>_r<round>/ from the drawing as it is now; never over an existing lock"""
     import json
-    d = os.path.join(LOCKED, 'clothes_%s_r%d' % (iid, rnd))
+    g = game_id(iid)
+    d = os.path.join(LOCKED, 'clothes_%s_r%d' % (g, rnd))
     if os.path.exists(d):
         raise SystemExit('%s exists: a lock is never written over' % d)
     os.makedirs(d)
@@ -586,8 +598,9 @@ def write_lock(iid, rnd):
         fh.write('\n')
     for f in FACINGS:
         if f in CF.ITEMS[iid]:
-            Image.fromarray(item_rgba(iid, f)).save(os.path.join(d, 'f_clothes_%s_%s.png' % (iid, f)))
-            Image.fromarray(look_rgba(f, LOCK_LOOK[iid])).save(os.path.join(d, 'f_clothes_%s_look_%s.png' % (iid, f)))
+            Image.fromarray(item_rgba(iid, f)).save(os.path.join(d, 'f_clothes_%s_%s.png' % (g, f)))
+            Image.fromarray(look_rgba(f, lock_look(iid, LOCK_LOOK[g]))).save(
+                os.path.join(d, 'f_clothes_%s_look_%s.png' % (g, f)))
     print('wrote', d, sorted(os.listdir(d)))
 
 
@@ -595,10 +608,10 @@ def check_item_locks(quiet=False):
     """each item lock: the drawing, its data and its palette as locked (0 px); its look the same wherever the item shows"""
     import json
     bad = 0
-    for iid, folder in sorted(ITEM_LOCKS.items()):
+    for folder, iid in sorted(ITEM_LOCKS.items()):
         d = os.path.join(LOCKED, folder)
         J = json.load(open(os.path.join(d, 'item.json')))
-        rnd = J['round']
+        rnd, g = J['round'], J['item']
         same = lock_data(iid, rnd) == J
         if not same:
             print(iid, 'lock', folder, ': its DATA CHANGED (the rows, the origin, the palette or the slot)')
@@ -606,20 +619,20 @@ def check_item_locks(quiet=False):
         for f in FACINGS:
             if f not in J['facings']:
                 continue
-            want = SH.rgba_png(os.path.join(d, 'f_clothes_%s_%s.png' % (iid, f)))
+            want = SH.rgba_png(os.path.join(d, 'f_clothes_%s_%s.png' % (g, f)))
             nd = int((item_rgba(iid, f) != want).any(-1).sum())
             # the item's own drawing in the lock's data, rendered in the lock's palette, against the lock's PNG
             e = J['facings'][f]
             nj = int((C.render(C.compose([(e['rows'], *e['origin'])]), J['palette']) != want).any(-1).sum())
-            lk = SH.rgba_png(os.path.join(d, 'f_clothes_%s_look_%s.png' % (iid, f)))
-            now = look_rgba(f, J['look'])
+            lk = SH.rgba_png(os.path.join(d, 'f_clothes_%s_look_%s.png' % (g, f)))
+            now = look_rgba(f, lock_look(iid, J['look']))
             diff = (now != lk).any(-1)
             on = diff & (item_layer(iid, f) != '.')
             bad += (nd > 0) + (nj > 0) + (int(on.sum()) > 0)
             if nd or nj or on.any() or not quiet:
-                print('%-6s %s lock %s: the drawing %d px different (the lock\'s data %d px off its PNG); the look (+ %s) %d '
-                      'px different, %d of them on the %s%s' % (
-                          iid, f, folder, nd, nj, ', '.join(J['look'][1:]), int(diff.sum()), int(on.sum()), iid,
+                print('%-9s %s lock %-17s: the drawing %d px different (the lock\'s data %d px off its PNG); the look (+ %s) '
+                      '%d px different, %d of them on the %s%s' % (
+                          iid, f, folder, nd, nj, ', '.join(J['look'][1:]), int(diff.sum()), int(on.sum()), g,
                           '' if not (nd or nj or on.any()) else '  FAIL'))
     return bad
 

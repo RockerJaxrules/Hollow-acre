@@ -1,7 +1,9 @@
 """Her (female body) clothes, P1 B5 (P1_ROLLOUT §1.2-1.3, §2, §3.0, §3.1): the bare base and the clothing items, every pixel
 typed by hand. Round 1: the bare base, the tank top and the shorts, at rest (idle frame 0), facing S, E, N and W; the tank
 and the shorts passed and are locked (locked/clothes_tank_r1, clothes_shorts_r1; clothes.ITEM_LOCKS). Round 2: the bare
-base redrawn (BASE, UNDER; round 1's kept as BASE_R1, UNDER_R1 for the critic's context).
+base redrawn (BASE, UNDER; round 1's kept as BASE_R1, UNDER_R1 for the critic's context), and lock polish variants of
+the tank and shorts, adopted (OWNER_QUEUE decision 18) and locked again at round 2 (locked/clothes_tank_r2, clothes_shorts_r2):
+the ids 'tank' and 'shorts' are the adopted drawings, round 1's are 'tank_r1' and 'shorts_r1' (GAME_ID).
 
 Letters ('.' empty; the reset's one outline 'o', #2e1a01, never recoloured):
   - the base: her skin 1-4 (deep, shadow, base, light; core.body_palette), the face's w g i j p b (her locked face, from
@@ -675,9 +677,15 @@ _SHORTS_P_W = (16, 45, """
 .oNNNNNMMHoNMo...
 .ooooooooooooo...
 """)
-ITEMS['tank_p'] = {'S': _TANK_P_S, 'E': _TANK_P_E, 'N': _TANK_P_N, 'W': _TANK_P_W}
-ITEMS['shorts_p'] = {'S': _SHORTS_P_S, 'E': _SHORTS_P_E, 'N': _SHORTS_P_N, 'W': _SHORTS_P_W}
-ITEM_PAL['tank_p'], ITEM_PAL['shorts_p'] = ITEM_PAL['tank'], ITEM_PAL['shorts']
-ITEM_SLOT['tank_p'], ITEM_SLOT['shorts_p'] = ITEM_SLOT['tank'], ITEM_SLOT['shorts']
-# the lock each variant polishes (the critic folder shows them side by side)
-POLISH = {'tank': 'tank_p', 'shorts': 'shorts_p'}
+# ROUND 2's RULING (OWNER_QUEUE decision 18): both critics scored the polish variants BETTER, so they are ADOPTED and
+# locked again at round 2 (locked/clothes_tank_r2, clothes_shorts_r2). From here the item ids 'tank' and 'shorts' are the
+# adopted drawings; round 1's drawings stay as 'tank_r1' and 'shorts_r1', the record its locks (clothes_*_r1) hold.
+# GAME_ID names the wardrobe item a drawing is (its lock folder's name and item.json's 'item').
+ITEMS['tank_r1'], ITEMS['shorts_r1'] = ITEMS['tank'], ITEMS['shorts']
+ITEMS['tank'] = {'S': _TANK_P_S, 'E': _TANK_P_E, 'N': _TANK_P_N, 'W': _TANK_P_W}
+ITEMS['shorts'] = {'S': _SHORTS_P_S, 'E': _SHORTS_P_E, 'N': _SHORTS_P_N, 'W': _SHORTS_P_W}
+ITEM_PAL['tank_r1'], ITEM_PAL['shorts_r1'] = ITEM_PAL['tank'], ITEM_PAL['shorts']
+ITEM_SLOT['tank_r1'], ITEM_SLOT['shorts_r1'] = ITEM_SLOT['tank'], ITEM_SLOT['shorts']
+GAME_ID = {'tank_r1': 'tank', 'shorts_r1': 'shorts'}
+# lock polish variants under judgement (none open: round 2's were adopted)
+POLISH = {}
