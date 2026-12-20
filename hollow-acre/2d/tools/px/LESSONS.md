@@ -5392,3 +5392,45 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   night gap by medians depends on the drawing and the facing: from behind her visible skin is mostly the shade step (her
   arms), so a flat-lit back put the tank's median on it (0.016 by moonlight); the back's right half in shade, as facing
   S, gave 0.094.
+- [P1 B5 clothes r1, the critics] **1 px straps vanish: a base reads as a towel or a tube dress**: both critics read round 1's
+  camisole (1 px greige straps on her skin) as strapless, a towel or tube dress implying she was nude under it, or a
+  bandeau swimsuit. A strap that must read at 1x is 2 px, the lit step over a deep line (the shadow step), from the top
+  corners up over the shoulder to the root of the neck, both facing S and N, the near one side on.
+- [P1 B5 clothes r1, the critics] **A straight top edge reads as a tube top**: a ruler-straight top edge across the bust
+  (one deep row) is a tube or bandeau; drop its middle 3-4 px a row (a scoop) and the top becomes a camisole. The same
+  for a neckline: a 3 px bottom one row under its corners still reads straight across (a boat neck); a U wants its
+  middle two rows under its corners.
+- [P1 B5 clothes r1, the critics] **Two underclothes pieces need a value step between them**: a camisole and briefs in
+  one greige are one garment (a tube dress, a swimsuit); the briefs one step darker with a 1 px deep line at the waist
+  part them. And **no parallel bands**: deep, light, deep rows over the hips read as terry cloth (a towel); each piece
+  is one flat tone with one shade, ending on the skin with no hem row.
+- [P1 B5 clothes r1, the critics] **Folds are designed shapes driven by the pose, not dark ticks**: 1-2 px dark pulls
+  scattered at the waist read as specks or stains; one 3 px diagonal from the hand on her hip toward the bust and a
+  2 px pull off the side shade at the other hip read as cloth pulled by the pose. A bust split that touches the
+  neckline turns a scoop into a V: keep a sage row between them (or no split). From behind a hard vertical shade on
+  the right third is a panel or a cast shadow: shape it (narrow at the shoulder blade, in at the waist, out at the hip).
+- [P1 B5 clothes r1, the critics] **Hems: shorts that part only at the cuff and flare there are a skirt**: a trapezoid
+  with one inseam pixel at the cuff reads as a skirt facing S and N; run the inseam's outline column 2 rows higher,
+  keep the sides straight (no cuff flare), and give each leg a row more (2 rows under the crotch read as hot pants).
+  Side on, a seat whose back edge sits a px past the body below it flares: pull its lower back edge in a px.
+- [P1 B5 clothes r1, the critics] **Side-on bare legs need a knee angle at rest**: two straight diagonals are struts (a
+  stiff K); a 1 px bend (the knee a px forward of the thigh, the shin set back from it) and a calf a px back on the far
+  leg make legs.
+- [P1 B5 clothes r1, the critics] **Underclothes at night: two steps off her skin, measured at their LIGHT end**: round
+  1's greige passed by medians (0.15-0.20 under her skin's median by moonlight) yet both critics saw it a step off her
+  skin, because its light step (0.315) sat on her skin's shade step (0.305). Round 2 holds the underclothes' 90th
+  percentile 0.15 or more under her skin's median (clothes.base_night: round 1 0.146 fails, round 2 0.177 passes).
+- [P1 B5 clothes r2, my own notes] **The base must lie inside her WHOLE pieces, not only her locked silhouette**: the
+  locked silhouette has the apron, so a side-on knee drawn inside it poked a px out of her trouser leg's front in the
+  tank-with-trousers look, and no check saw it (skin is not underwear). clothes.py now fails any base fill within 2 px of
+  her trousers, blouse or boots in their own rows (the shins above the boots are open on the rows below them).
+- [P1 B5 clothes r2, my own notes] **A garment can bare only the skin the base shows**: the base's camisole bounds every
+  neckline over it. The tank polish's U could drop its middle two rows facing S only because the camisole's scoop drops
+  there to row 41; side on it could drop one row (the camisole's front). And a strap the critics want side on is bounded
+  by the locked tank's own neckline at the arm: facing W one strap pixel shows, facing E three, or the base would show
+  past the tank.
+- [P1 B5 clothes r2, tooling] **Item locks**: locked/clothes_<id>_r<round>/ holds item.json (slot, sheet, depth, step
+  keys, first-pick palette, per facing the origin and the rows), the drawing per facing in its first picks and its
+  composed look per facing with her other pieces (clothes.py lock <id> <round>, never over a lock). check_item_locks
+  holds the drawing, data and palette at 0 px and the look the same wherever the item shows, so a redrawn base may
+  change only what shows around it (round 2: the tank's look 0 px, the shorts' 13-20 px at the bare knees side on).
