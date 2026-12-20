@@ -2915,7 +2915,8 @@ PAL['f'] = '#2a1c26'      # axe S round 1: the slit in the stump's cut top, the 
 PAL['y'] = '#ecd29c'      # a chip's light wood (HIT_FX.axe's first chip); fixed
 PAL['z'] = '#b08a52'      # its shaded corner; fixed
 FREE_LETTERS += 'fyz'
-AXE['S'] = [
+# round 1's S, kept as AXE_S_R1 (on grids_f THRUST_AXE_S_R1) for the record and as round 2's context in the critic's views
+AXE_S_R1 = [
     dict(origin=(0, 10), back=None,
          front=_put(13, 26, [(_HX_L, 0, 0)] + _steps(7, 13, 4, 0) + _steps(8, 17, 4, 0) + _steps(9, 21, 5, 0)),
          tip=(1, 16), smear=None),   # 0
@@ -2940,4 +2941,116 @@ AXE['S'] = [
          tip=(23, 64), smear=None),   # 6
     dict(origin=(0, 31), back=None, front=_put(13, 13, [(_HX_L_HEAD, 0, 0)] + _steps(6, 7, 4, 1)),
          tip=(1, 37), smear=None),   # 7
+]
+
+
+# ==================================================================================================================
+# THE AXE FACING S, ROUND 2 (P1 B4; round 1's two critics: the head turned bit down at the hit with the handle running
+# into its top read as a SPADE, and the thin smear bowing out past her hair as a SCYTHE and a sideways sweep). The
+# coordinator's round 2 rulings: the head keeps ONE LIE through the swing (the bit fans to screen-left in every frame,
+# no quarter turn to bit down at the hit); the smear runs into the head along the handle's line, head-wide over its
+# last third and faded at its tail; the chop's weight; no holds; 2x2 chips; the raised arm a skin step down in grey.
+# Frames 0-2 keep round 1's axe; 3-7 are new. Every new head view is typed by hand at _HX_L's size:
+#   - _HX_B, the hit (5-6): _HX_L mirrored top to bottom (the beard toward the hand, now up the handle) and turned 45
+#     degrees, typed over a planning underlay and relit: the handle into the side of the eye from the upper left, the bit
+#     fanning down to the left, its bright edge a diagonal beside the haft line, the toe the lowest point (sunk in the
+#     cut top), the poll a 2 px stub on the right of the eye, a notch between the beard and the handle;
+#   - _HX_V, the strike starting (4): _HX_B reflected across its bit's line (the handle now leaves the eye down to the
+#     right, toward the fist; the bit still fans down to the left), relit from the top left;
+#   - _HX_C, the recovery (7): _HX_L a quarter turn (the haft level out of the eye to the right, the bit down at a right
+#     angle to it, the poll up, the beard toward the hand), relit, the haft's lit edge on top.
+#   3 the top, compressed: the head four columns further in over the left of her crown, a row lower than 2's, on a
+#     handle leaning in 1:2 to a fist a row higher (grids_f 'ax2r3': the elbow two rows higher; the knees load a px and
+#     the shoulders rise a px);
+#   4 the strike starts: the fist leads down to her cheek (rows 29-33; 0's is at the shoulder, rows 35-37), the head
+#     trails up and out to the left, tipped so the bit fans down to the left (_HX_V), on 2 px of handle (it points at the
+#     camera);
+#   5 the chop: _HX_B ON the stump's cut top, the toe sunk past the top's middle (the slit f on row 62, a px past the
+#     blade each side), the handle 45 degrees up to the left from the eye's side into her fist out past her right hip at
+#     apron height (rows 47-50); three 2x2 chips (_CHIP2: the y/z pair, the light row over the shaded one, so a chip
+#     shows as a chunk on the light ground and on the soil) leaving the cut; the smear (z top, _S_COMET5_R2): a faint tail
+#     from just under where the head was on 4, straight down the handle's line, a mid core, the last third head-wide on
+#     both sides of the handle (the fist and the handle left clear), split by a 1 px streak along the travel, the lit
+#     step only where it meets the head, which keeps its outline;
+#   6 the bite held: she rises a px and her fist with her (a row up and a px out along the handle's line, so the handle
+#     shows a row more), the head unchanged in the wood, the three chips further out;
+#   7 the recovery: the fist back at the front of her right shoulder, the head out beside her waist on a level haft, the
+#     bit down.
+_HX_B = """
+...ohMo......
+....ohMo.....
+.....ohMo....
+.o....ohMooo.
+oeo....oslbbo
+oeloooolsmmbo
+.oellllmmmmbo
+..oelmmmmmmbo
+...oelmmmmbo.
+....oelmmmbo.
+.....oelmmbo.
+......oelbo..
+.......oeeo..
+........oo..."""
+_HX_B_SUNK = '\n'.join(C.part(_HX_B)[:11])      # what shows over the wood on 5-6: its rows 0-10 (row 11 lies on the slit)
+_HX_V = """
+.......ooo...
+....oooollbo.
+..oollllmmbbo
+oollmmmmmmsso
+oelmmmmmmbso.
+.oelmmmmmbo..
+..oelmmmmbo..
+...oelmmmbo..
+....oelmmbo..
+.....oelbo...
+......oeeo...
+.......oo...."""
+_HX_C = """
+....ooo......
+...ollboooooo
+..ohllshhhhhh
+..oMlmsMMMMMM
+...olmboooooo
+..olmmmboo...
+.olmmmmmbbo..
+olmmmmmmmbbo.
+oelmmmmmmbbeo
+.oeeeeeeeeeo.
+..ooooooooo.."""
+_HX_C7 = '\n'.join(r[:12] if 1 <= j <= 4 else r for j, r in enumerate(C.part(_HX_C)))   # 7: the haft cut at her fist
+_S_SLIT2 = 'ffffffffff'
+_CHIP2 = 'yy\nzz'
+_S_COMET5_R2 = """
+.q....................
+.qq...................
+..qq..................
+...qmq................
+...qmmq...............
+....qmmq..............
+....qmmmq.............
+....qmmmmq............
+...qmm.mq.............
+...qmmmq..............
+...qmm................
+....qmm...............
+....qmm...............
+.....qm..........q....
+.......qm.mmlm....qq..
+........qm.mmll....qq.
+.........qm.mmll....q.
+..........ql.qqq......"""
+AXE['S'] = AXE_S_R1[:3] + [
+    dict(origin=(8, 4), back=None, front=_put(13, 20, [(_HX_L, 0, 0)] + _steps(7, 13, 6, -1, 2)),
+         tip=(9, 10), smear=None),   # 3
+    dict(origin=(0, 23), back=None, front=_put(18, 13, [(_HX_V, 0, 0)] + _steps(11, 4, 2, 1)),
+         tip=(4, 30), smear=None),   # 4
+    dict(origin=(8, 44), back=None,
+         front=_put(24, 20, _steps(7, 5, 2, 1) + [('o', 8, 3), ('Mo', 8, 4), (_HX_B_SUNK, 6, 7), (_S_SLIT2, 10, 18), (_CHIP2, 5, 14),
+                                                  (_CHIP2, 21, 14), (_CHIP2, 18, 7)]),
+         tip=(22, 63), smear=(3, 37, _S_COMET5_R2, 'top')),   # 5
+    dict(origin=(8, 43), back=None,
+         front=_put(28, 21, _steps(6, 5, 3, 1) + [('o', 7, 3), ('Mo', 7, 4), (_HX_B_SUNK, 6, 8), (_S_SLIT2, 10, 19), (_CHIP2, 0, 10),
+                                                  (_CHIP2, 25, 9), (_CHIP2, 20, 2)]),
+         tip=(22, 63), smear=None),   # 6
+    dict(origin=(0, 35), back=None, front=_put(13, 11, [(_HX_C7, 0, 0)]), tip=(6, 44), smear=None),   # 7
 ]

@@ -4993,7 +4993,8 @@ B3A_ARMS_S['axsgap'] = (19, 36, """
 """)
 
 _AXL, _AXG = ('axsl', 'over'), ('axsgap', 'top')
-THRUST_AXE_S = [
+# round 1's table, kept as THRUST_AXE_S_R1 (with tools_f.AXE_S_R1) for the record and as round 2's context
+THRUST_AXE_S_R1 = [
     dict(legs='stance', arms=[_AXL, ('axs0', 'top'), _AXG]),
     dict(legs='stance', torso=[(0, 6, 1), (6, 10, 0), (10, 12, 0)], arms=[_AXL, ('axs1s', 'over'), ('axs1', 'top'), _AXG],
          hair='lag'),
@@ -5003,4 +5004,158 @@ THRUST_AXE_S = [
     dict(legs='crouch3', dy=3, arms=[_AXL, ('axs5', 'over')], hair='up', head=(0, 1)),
     dict(legs='crouch2', dy=2, arms=[_AXL, ('axs5', 'over'), _AXG], hair='lag'),
     dict(legs='crouch1', dy=1, arms=[_AXL, ('axs7', 'over'), _AXG]),
+]
+
+
+# ---- P1 B4 the AXE facing S, ROUND 2 (round 1's critics: the hit head a spade, the smear a scythe; the coordinator's
+# rulings: one lie through the swing, the chop's weight, no holds, the raised arm a skin step down in grey). The axe's
+# own body table again (sample.tool_table); 0 as round 1, the rest with new arm parts 'ax2*' (round 1's 'axs*' kept for
+# THRUST_AXE_S_R1). Every part hand-typed in her letters; typed at the frame's own place less the offset b3a_frame adds
+# (the shoulders' dx, the drop less the rise)
+for _n in ('ax2r1', 'ax2r1s', 'ax2r2', 'ax2r3', 'ax2r3s', 'ax2r4', 'ax2r4s', 'ax2r5', 'ax2l5', 'ax2r6', 'ax2r7'):
+    assert _n not in B3A_ARMS_S, _n
+# 1 the lift, round 1's pose: the level upper arm in the cream's warm shadow c under a base T top row (round 1's lit U
+# over T sat at her face's value in grey), the forearm and fist a skin step down (2 1, one lit row)
+B3A_ARMS_S['ax2r1'] = (3, 31, """
+....oooo.
+...o3322o
+...o2221o
+..o221oo.
+.o221o...
+oTTTTo...
+oTcco....
+ocQo.....
+.oo......
+""")
+B3A_ARMS_S['ax2r1s'] = (6, 36, """
+.oooooooooooo..
+.TTTTTTTTTTTo..
+occcccccccccco.
+cccccccccccccco
+oooooooooooooo.
+""")
+# 2 the wind-up, round 1's pose: the fist at the hair's edge and the forearm a skin step down (one lit px in the fist)
+B3A_ARMS_S['ax2r2'] = (1, 25, """
+.....oooo.
+....o3221o
+....o2211o
+...o221oo.
+..o221o...
+.o221o....
+oUUUUo....
+""")
+# 3 the top, compressed (the body: the knees load a px, crouch2; the shoulders rise a px over 2's): the fist a row
+# higher and a px further in, the elbow two rows higher (its cuff on row 29, 2's on row 31), the upper arm under the
+# flick as on 2; typed at the frame place less (dy - rise) = -1
+B3A_ARMS_S['ax2r3'] = (3, 24, """
+.....oooo.
+....o3221o
+....o2211o
+...o221oo.
+..o221o...
+.o221o....
+oUUUUo....
+""")
+B3A_ARMS_S['ax2r3s'] = (3, 30, """
+.....oo...........
+occTTUoo..........
+.oocTTUoo.........
+...oocTTUoo.......
+.....oocTTUoo.....
+.......oocTTUoo...
+.........oocTTUoo.
+...........oocTTUo
+.............oocTo
+...............ooo
+""")
+# 4 the strike starts: the fist leads down to her cheek over the hair's edge (rows 29-33, higher than 0's), the
+# forearm down and out to the elbow under the flick, the upper arm back in under the bob to the shoulder
+B3A_ARMS_S['ax2r4'] = (7, 29, """
+.....ooooo.
+....o3221o.
+....o2211o.
+...o2211oo.
+..o221oo...
+.o221o.....
+oUUUUo.....
+""")
+B3A_ARMS_S['ax2r4s'] = (7, 36, """
+occTTUoo........
+.oocTTUoo.......
+...oocTTUoo.....
+.....oocTTUo....
+.......oocTo....
+.........ooo....
+""")
+# 5 the chop: the right arm reaches straight forward and down from the shoulder (the sleeve angled out, the cuff, the
+# forearm a skin step darker) to the fist out past her right hip at apron height (rows 47-50), the handle out of the
+# fist's lower right; typed at the frame place less (dy - rise) = 4
+B3A_ARMS_S['ax2r5'] = (10, 38, """
+.....oooo.
+....oUUTQ.
+...oUTTco.
+..oUTcco..
+.oUUUUo...
+o2221o....
+o3332o....
+o3221o....
+oooooo....
+""")
+# ... and her left arm follows: swung back and out from the shoulder for balance (not hanging idle)
+B3A_ARMS_S['ax2l5'] = (29, 37, """
+..ooo.....
+.oRRQo....
+.oTRQQo...
+..oRQQo...
+..oRRQo...
+...oTTQo..
+...oQQoo..
+....o21o..
+....o21o..
+.....o21o.
+.....o221o
+......o11o
+.......oo.
+""")
+# 6 the bite held: she rises a px, the fist with her, a row up and a px out along the handle's line
+B3A_ARMS_S['ax2r6'] = (9, 38, """
+......oooo.
+.....oUUTQ.
+....oUTTco.
+...oUTcco..
+..oUUUUo...
+.o2221o....
+o3332o.....
+o3221o.....
+oooooo.....
+""")
+# 7 the recovery: the fist back at the front of her right shoulder (the level haft into its left side), the forearm a
+# skin step down straight down to the elbow at her side, the sleeve beside it, the rolled cuff
+B3A_ARMS_S['ax2r7'] = (12, 35, """
+ooooo...
+o3322o..
+o2221oo.
+.o21oTco
+.o21oTco
+.o21oTco
+.o21oTQo
+.oUUUUQo
+.ooooooo
+""")
+THRUST_AXE_S = [
+    THRUST_AXE_S_R1[0],
+    dict(legs='stance', torso=[(0, 6, 1), (6, 10, 0), (10, 12, 0)], arms=[_AXL, ('ax2r1s', 'over'), ('ax2r1', 'top'), _AXG],
+         hair='lag'),
+    dict(legs='crouch1', dy=1, torso=_RS1, arms=[_AXL, ('axs2s', 'over'), ('ax2r2', 'top'), _AXG], hair='lag'),
+    # 3 the compressed top: the knees load a px (crouch2), the shoulders a px over 2's (the bands rise 3, 2, 1)
+    dict(legs='crouch2', dy=2, torso=[(0, 6, 0, 3), (5, 10, 0, 2), (9, 12, 0, 1)],
+         arms=[_AXL, ('ax2r3s', 'over'), ('ax2r3', 'top'), _AXG]),
+    dict(legs='stance', arms=[_AXL, ('ax2r4s', 'over'), ('ax2r4', 'top'), _AXG], hair='up'),
+    # 5 the chop: on the body's 3 px drop her shoulders drop a px more (the top band) and her head a px more again,
+    # her face set looking down at the stump (B3A_FACE_S 'down', her locked face table's own key)
+    dict(legs='crouch3', dy=3, torso=[(0, 5, 0, -1), (5, 12, 0)], arms=[('ax2l5', 'over'), ('ax2r5', 'over')], hair='up',
+         head=(0, 1), face='down'),
+    dict(legs='crouch2', dy=2, torso=[(0, 5, 0, -1), (5, 12, 0)], arms=[('ax2l5', 'over'), ('ax2r6', 'over'), _AXG],
+         hair='lag', head=(0, 1), face='down'),
+    dict(legs='crouch1', dy=1, arms=[_AXL, ('ax2r7', 'top'), _AXG]),
 ]
