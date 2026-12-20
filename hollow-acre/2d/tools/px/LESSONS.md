@@ -4689,6 +4689,33 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   a square at her 1x; judge.py now ports it (checked pixel for pixel against the JS) and lays each tool clip's frames on it
   (<clip>_<b>_<F>_soil_4x.png). On it a furrow in the soil's own brown (u #6e5034, the base is #704a2e) vanishes: a trough
   needs the outline-dark floor and a lit lip, and a clod its outline.
+- [P1 B4 hoe r5 critics: A E 5.5, W 5.5 against a hidden swing at 4.0; the confirmation B E 6.0, W 6.0 against 5.5; both
+  beat today's, nothing BLOCKING: HOE E AND W PASS, locked at round 5] **What carried the hoe swing**: ONE RIGID HOE at one
+  size, every view the rest's or its "7", never a re-angled or flipped plate **[repeated: hoe r1 "a hoe plate keeps one
+  angle to the handle", hoe r3 "a rigid hoe's raised blade points where the rest's angle sends it"]**; the "7" wind-up
+  RISING BY TRANSLATION, the same view carried lower and forward on 2, higher and back on 3 with the knees deeper, so the
+  wind-up travels without the tool turning **[repeated: hoe r4 "two near-identical wind-up frames are a hold"]**; an
+  IMPACT POSE on the chop (the near arm straight to the lead fist slid down the handle, the far fist at its end, the torso
+  into the strike, the 3 px drop) **[repeated: hoe r4 "a strike frame that is the rest pose dropped has no impact"]**; and
+  ONE PALE SMEAR band in two flat low-saturation tones, no outline, under the blade's lit steps in grey, in place of
+  blade-toned strands **[repeated: hoe r4 "an upright opaque smear in the steel's tones reads as a fin or fork"]**.
+- [P1 B4 hoe r5 critics, the polish list for a later improvement pass (nothing BLOCKING, so not fixed before the lock)]:
+  - f4: the blade hangs below the fist, so the head leads and the hands don't: stand the handle about 30 degrees forward
+    of upright so the blade lags above her brow (about rows 22-30);
+  - f5: the smear is short (about 13 px) and reads as a pale plate, a feather or an arrowhead: start it from that higher
+    f4 blade, about 35 rows, bowing out ahead of her face, in warm pale tones off the steel ramp;
+  - f5: the far fist is lost under the near arm, so the chop reads one-handed;
+  - f6: the trough reads as crumbs and is gone on 7;
+  - f2-3: the purple bodice flashes, and W2's arm merges with her cheek.
+- [P1 B4 hoe r5, the install, found] **The hoe has no iron grade, so the game never shows its blade as drawn**: TOOL_TIER.hoe
+  is rust, copper, steel, glass (the axe and the pick start at iron, which changes no key). At the start the drawn blade
+  is rust (its e #a06e50, a dark oxide that nearly vanishes on the soil) while the smear's fixed p and q stay pale, so on
+  the chop the smear, not the blade, is the brightest mark: the reverse of what was judged in grey. Judge a graded tool at
+  its first grade as well as its drawn colours, and set a fixed smear's value against the darkest grade's blade (or key the
+  smear to the grade, as the axe's and the pick's l and m are).
+- [P1 B4 hoe r5, the install, found] **A tool that draws its own hit must switch off the engine's at that place**: the hoe's
+  drawn clods, trough and lip on 5-6 plus hitFx's HIT_FX.hoe clods at the same tip made seven clods on the chop and hid the
+  bite. On the hoe's drawn rows hitFx now throws none (src/sh1.js SH_OWNHIT); the square's own till and soil burst stay.
 - [P1 B6 hair, measured first] Sun Haven's short hair at 1:1 on six NPCs (npc_animations walk strips for S, side and
   back; npc_static_sprites for fronts; STUDY AND MEASURE ONLY, nothing traced, copied or kept), beside what B6 round 1
   draws on her head (18 px of skull over a 15 px face):
@@ -4732,3 +4759,36 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   and the cheek) is typed 1 px left of HEAD_E's, so whenever her hair flings up facing E (slash_E_1 and 2, locked and
   installed; thrust_E_4-5, the axe and pick E locks) the lower eye row jumps a px. Not fixed here (grids_f is the hoe
   artist's and those frames are locked); a bald base under that key needs its own bald key (hair.py reports it).
+- [P1 B4 can, measured first] Sun Haven's watering (npc_animations/Vivi_Water.gif, an in-game capture with ground: 53
+  frames of 238x196 at 60-70 ms, resampled at about 2.5x, so measured in her own height: Vivi stands 46 px in
+  npc_static_sprites and about 118 px in the capture; the can icons items_icons/tools_weapons/*_Watering_Can_native.png;
+  STUDY AND MEASURE ONLY, nothing traced, copied or kept), beside today's can (src/toolfx.js TOOL_ART can, can_f, can_ft,
+  can_b, can_bt; spr/lpc/farmer_can.json; main.js and game.js) and ours:
+
+  | measure | Sun Haven (Vivi_Water, side on facing down-right; the icons) | today's can | ours, can round 1 |
+  |---|---|---|---|
+  | the can | a squat round tub about 15 x 12 px, red-copper, open top (the water shows in it), a loop handle at its back, a short spout with a pale rose at its front at rim height; the icons: a tub, a loop handle at the back, a spout up and out at about 45 degrees, a small rose | one side view 18 x 12 (a tank, a 3-row handle over the top, a 45 degree spout, the grey rose g h i), tin green, its outline the can's own dark; S and N end on (the rose on the drum's front; tipped, below it) | a tank 11 x 9 inside its outline, a lit lid, a hoop band, a lit side, a handle over the top under her fist, a long spout at about 30 degrees, the grey rose; three side views (level, 27, 50 degrees) and two end-on views a facing for S and N |
+  | how it is held | one hand, at hip height in front of her (the tub's middle about three quarters down her height); the other arm still | one hand on the top of the handle at the hip (grip x 31 y 44 side on) | one hand, her near fist closed on the handle over the top, at the front of her waist |
+  | the tilt at the pour | the tub tips forward about 45 degrees; the rose drops about 10 px, from rim height to the tub's lower front | the stamp rotated 40-48 degrees on 3-6 | 27 degrees on 2 and 6, about 50 on 3-5 (the spout pointing down at the soil ahead) |
+  | the body | nearly still: the head dips about 1 px, the feet planted | today's body rows | the feet planted, the shoulders 1-2 px in, the knees give a px on the hold |
+  | the water | a thick band 3-4 px wide in 4-5 teals (#2b7c8b, #368889, #3aa4b4, #4baab9, #84a9b8), no dark outline, from the front lip curving down to the ground about 8 px ahead and 14 px below; a splash crown about 8 x 7 px, spiking up, as the stream ends; the soil darkens wet during the pour | the engine's waterStream: a 2 px stream in two blues (#7ab8e0 with #e6f4ff flecks, #4a86b8 under), flowing every frame, from the tip to 0.9 m ahead (side on), a dark wet patch and two hopping 2 px drops | the engine's own, from our per-frame tip (the rose's mouth) |
+  | timing | rest about 200 ms; the tip 130; the first water 70; the stream falling 130; the full stream held about 1.2 s; thinning 70; the last drops and the splash 130; the tip back 130; then about 1.5 s at rest (the pour about 1.6 s) | the 'water' action: 1.1 s, 8 even frames of 137.5 ms, the water on 3-6 (550 ms) | today's |
+
+  What it says: Sun Haven's watering is a tip and a hold, not a swing: one hand, the can at the hip tipped about 45
+  degrees, the figure still, and the water does the work (a thick curved band, then a splash). Our action is shorter
+  (550 ms of pour against 1.6 s), so the pour frames carry it.
+- [P1 B4 can r1, my own notes] **The water belongs to the engine**: the square it lands on lies past the 48x64 cell (main.js
+  aims it 0.9 m ahead side on, 29 px from her anchor, the cell's edge 23 px; facing S 1 m below her feet, y 89), the
+  per-frame tool sheets keep every part in the cell, and the engine's stream flows inside each 137 ms frame. So each
+  frame's tip is the rose's mouth and the smear slot stays empty; judge.py draws the game's own stream from the tip
+  (toolfx.js waterStream ported) on a canvas wide enough to show it land.
+- [P1 B4 can r1, my own notes] **A can tipped about a handle over its top swings its tank back under the fist**: the grip is
+  above the can's middle, so a 50 degree tip lays the tank over the front of her apron. Her arm reaches about 10-11 px
+  from the shoulder (side on the fist at x 38 at most), so the pour can't be held further out; a forearm level at the
+  chest read as a pink bar lying on the can, and one slanting down into a fist at her waist read as gripping it.
+- [P1 B4 can r1, tooling] **The front part covers her fist, so each can view leaves the fist's slot empty and supplies the
+  fist's bottom outline**; the arm part still types that outline row too (the body frame alone is linted, and the can
+  covers it). A hole inside a tool part (the handle's eye) is the outside to the lint: ring it with the outline.
+- [P1 B4 can r1, my own notes] **A W can is not one rule**: the tank's light follows each row's run in E's order (the lit
+  side on the screen's left), but the spout and the rose are true mirrors (a tube rising to the left has its lit top at
+  the right of each row; the rose faces the way the spout runs).
