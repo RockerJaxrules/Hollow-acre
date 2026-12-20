@@ -3,26 +3,23 @@
 
     python3 -I clothes.py judge <folder>      (the folder: tools/art2x/judge/<name>, gitignored, or the scratchpad)
 
-Round 6 (judge/her_clothes_r6). Writes, every view on a transparent ground (the critic's comparisons are transparent; an
+Round 7 (judge/her_clothes_r7). Writes, every view on a transparent ground (the critic's comparisons are transparent; an
 opaque ground read as a border):
-  clothes_f_1x.png / clothes_f_4x.png        rows: the six new tops (the turtleneck, the hoodie, the polo, the raglan, the
-                                             western, the uniform), then the long tee's lock and its polish and the shirt's
-                                             lock and its polish, each with her trousers and boots; columns S E N W; each
-                                             cell her locked figure at rest (idle frame 0) wearing the look over the bare
-                                             base, her locked bob over it
+  clothes_f_1x.png / clothes_f_4x.png        rows: the five tops redrawn at round 7 (the turtleneck, the polo, the raglan,
+                                             the western, the uniform), each under round 6's drawing as context, each with
+                                             her trousers and boots; columns S E N W; each cell her locked figure at rest
+                                             (idle frame 0) wearing the look over the bare base, her locked bob over it
   clothes_f_grey_4x.png / _night_4x.png      the same, in grey and under the game's moon grade (core.grey, core.night)
-  today_vs_new_1x.png / _4x.png              per new item, ours S E N W beside TODAY's same item worn at rest S E N W (the
-                                             shipped 1x sheets, read only), today's tops with today's trousers and riding
-                                             boots, each with today's pl_hair_bob as ours wear her locked bob
-  items_4x.png                               the six new tops and the two polish variants alone over the bare base
+  today_vs_new_1x.png / _4x.png              per redrawn top, ours S E N W beside TODAY's same item worn at rest S E N W (the
+                                             shipped 1x sheets, read only), with today's trousers, riding boots and bob
+  items_4x.png                               the five redrawn tops alone over the bare base
   bodies_8x.png                              the main sheet's looks cropped to the body (x8-40, y30-62), at 8x
-  outlines_1x.png / outlines_4x.png          the ten everyday tops (the six new, the four locked at round 5) in flat value:
-                                             her figure with her trousers, boots and bob one light grey, the top's layer
-                                             one dark value; rows the tops, columns S E N W (told apart by shape alone)
-  polish_1x.png / polish_4x.png / polish_8x.png   each lock polish beside its lock (clothes_f.POLISH), worn and alone
-After round 6's verdict the long tee and shirt polish are the items' own drawings (adopted, locked at round 6), so their
-rows show the round 6 locks and POLISH is empty. Round 5's writer made judge/her_clothes_r5 (its rows: the nightgown,
-round 4's as context, the tee, the long tee, the shirt and the sweater); round 4's judge/her_clothes_r4.
+  outlines_1x.png / outlines_4x.png          every everyday top in flat value (the five redrawn, the hoodie, the tee, the long
+                                             tee, the shirt, the sweater and the tank): her figure with her trousers, boots
+                                             and bob one light grey, the top's layer one dark value; rows the tops, columns
+                                             S E N W (told apart by shape alone)
+Round 6's writer made judge/her_clothes_r6 (the six new tops and the long tee and shirt polish); round 5's
+judge/her_clothes_r5.
 Her trousers, blouse and boots are her locked sample pieces as her parts draw them (under the apron where it covered them:
 clothes.sample_whole); nothing is drawn here. Nothing from any reference library is copied here; the comparisons are
 added by the coordinator. The brief is by hand.
@@ -33,16 +30,16 @@ import core as C
 import clothes as CL
 import clothes_f as CF
 
-NEW = [('turtleneck', 'turtleneck'), ('hoodie', 'hoodie'), ('polo', 'polo'), ('raglan', 'raglan'), ('western', 'western'),
-       ('uniform', 'uniform')]
-ROWS = [('%s (new) + trousers, boots' % lab, '%s_trousers_boots' % i) for lab, i in NEW] + [
-    ('long tee LOCK (round 6) + trousers, boots', 'longtee_trousers_boots'),
-    ('shirt LOCK (round 6) + trousers, boots', 'shirt_trousers_boots')]
+NEW = [('turtleneck', 'turtleneck'), ('polo', 'polo'), ('raglan', 'raglan'), ('western', 'western'), ('uniform', 'uniform')]
+ROWS = []
+for lab, i in NEW:
+    ROWS += [('%s round 6 + trousers, boots' % lab, '%s_r6_trousers_boots' % i),
+             ('%s round 7 + trousers, boots' % lab, '%s_trousers_boots' % i)]
 # today's side wears today's bob, as ours wears her locked bob (the hair is its own item on both); in the game's order
 _TB = ['pl_shoes_ridingboots', 'pl_bottom_trousers']
 TODAY = [(lab, '%s_trousers_boots' % i, _TB + ['pl_top_%s' % i, 'pl_hair_bob']) for lab, i in NEW]
-# the ten everyday tops for the outlines sheet: the six new, then the four locked at round 5
-OUTLINE_TOPS = [i for _, i in NEW] + ['tee', 'longtee', 'shirt', 'sweater']
+# every everyday top for the outlines sheet: the five redrawn, then the locked tops
+OUTLINE_TOPS = [i for _, i in NEW] + ['hoodie', 'tee', 'longtee', 'shirt', 'sweater', 'tank']
 # the polish rows: per item, the look it is worn in (as the main sheet) and alone
 POLISH_LOOK = {'tank': ['trousers', 'boots'], 'shorts': ['blouse', 'boots'], 'skirt': ['blouse', 'boots'],
                'longtee': ['trousers', 'boots'], 'shirt': ['trousers', 'boots']}
@@ -87,9 +84,9 @@ def main(out):
     for s in (1, 4):
         CL.label_sheet(tv, tl, tcols, s, tw=96).save(os.path.join(out, 'today_vs_new_%dx.png' % s))
     # the items alone over the bare base
-    alone = [i for _, i in NEW] + ['longtee', 'shirt']
-    CL.label_sheet([frames(i) for i in alone], ['%s alone' % i.replace('_p', ' polish') for i in alone],
-                   cols, 4, tw=200).save(os.path.join(out, 'items_4x.png'))
+    alone = [i for _, i in NEW]
+    CL.label_sheet([frames(i) for i in alone], ['%s alone' % i for i in alone], cols, 4, tw=200).save(
+        os.path.join(out, 'items_4x.png'))
     # the ten tops in flat value, to be told apart by shape
     orows = [[outline_frame(f, t) for f in cols] for t in OUTLINE_TOPS]
     for s in (1, 4):

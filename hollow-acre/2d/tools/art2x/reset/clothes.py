@@ -416,6 +416,12 @@ LOOKS = {
     'western_trousers_boots': ['western', 'trousers', 'boots'],
     'uniform': ['uniform'],
     'uniform_trousers_boots': ['uniform', 'trousers', 'boots'],
+    # round 7: the five redrawn; round 6's drawings kept as the critic's context
+    'turtleneck_r6_trousers_boots': ['turtleneck_r6', 'trousers', 'boots'],
+    'polo_r6_trousers_boots': ['polo_r6', 'trousers', 'boots'],
+    'raglan_r6_trousers_boots': ['raglan_r6', 'trousers', 'boots'],
+    'western_r6_trousers_boots': ['western_r6', 'trousers', 'boots'],
+    'uniform_r6_trousers_boots': ['uniform_r6', 'trousers', 'boots'],
 }
 # the items with a hem over bare legs: the legs must part from it cleanly (check_hem)
 HEMMED = ('dress', 'skirt', 'nightgown', 'dress_r3', 'nightgown_r3', 'skirt_p', 'nightgown_r4')

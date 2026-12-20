@@ -3349,3 +3349,751 @@ for _g in ('longtee', 'shirt'):
     GAME_ID.pop(_p)
 # lock polish variants under judgement (none open: round 6's were adopted)
 POLISH = {}
+
+# ---- the five tops REDRAWN at round 7 on both critics' round 6 findings (round 6's drawings stay as '<id>_r6', the critic's
+# context). Shared notes: a back is a centred, ROUNDED lit plane fading out (never a box, a dome, a tombstone or a pillow
+# ring with crisp straight edges); no 1-2 px speckle on a front (what names a garment is a 2+ px shape or a quiet seam);
+# side on every top differs by its outline.
+for _g in ('turtleneck', 'polo', 'raglan', 'western', 'uniform'):
+    ITEMS[_g + '_r6'], ITEM_FRONT[_g + '_r6'] = ITEMS[_g], ITEM_FRONT[_g]
+    ITEM_PAL[_g + '_r6'], ITEM_SLOT[_g + '_r6'] = ITEM_PAL[_g], ITEM_SLOT[_g]
+    if _g in ITEM_NECK:
+        ITEM_NECK[_g + '_r6'] = ITEM_NECK[_g]
+    GAME_ID[_g + '_r6'] = _g
+
+# ---- THE TURTLENECK, round 7 (critic A: from behind the tube and the lit back one tombstone, a hood lying down; side on a
+# plain long-sleeve top; critic B: facing N the lit dome under the nape a hood). Side on the tube stands a pixel off the
+# neck at the front (under the jaw) and the back (where the bob leaves the nape), three rows: a lit fold, a shade row under
+# it, the band. Facing N the tube a lit fold, its mid, a shade row under the fold; the back's field from the shoulder
+# line; the lit plane a row under it, its arc broken (the left shoulder blade lit a row before the right), rounding off
+# above the waist (4-8-8-6-4 px); the shade the right third. S as round 6.
+_TURTLE7_S = (15, 37, """
+..ooooUTTTTRRooo..
+.oUUUURRRRRRQTRRo.
+oUUUUTTTTTTTTRRRo.
+.oUUUTTTTTTTTRRQo.
+..oUUTTTTTTTRRRQo.
+...oUTTTTTRRRRQo..
+....oTTTTTTRRQo...
+....oTTTTTRRRQo...
+....oTTTTTRRRQo...
+...oTTTTTTRRRRQo..
+...oRRRRRRRRRRQo..
+...ooooooooooooo..
+""")
+_TURTLE7_FRONT_S0 = (11, 37, """
+....oooo
+....oUUU
+...oUUUT
+..oUTRo.
+..oUTRo.
+.oUTRo..
+oUTRo...
+oTRRo...
+oRQRo...
+""")
+_TURTLE7_FRONT_S1 = (30, 38, """
+TRRQo.
+TRRQQo
+oTRQQo
+oTRQo.
+oTQo..
+.oTQo.
+.oRQo.
+.oRQo.
+.oRQo.
+..oRQo
+..oQRo
+""")
+_TURTLE7_NECK_S0 = (20, 36, """
+oUUUTTTRo
+""")
+_TURTLE7_E = (17, 37, """
+..oooooRRRRRQoo..
+..oUUUURRRRRQTTo.
+..oUUUTTTTTTTTRo.
+..oUUTTTTTTTTRRo.
+..oUUTTTTTTTRRQo.
+..oUUTTTTTTRRQo..
+..oUUTTTTTRRQo...
+..oUUTTTTTRRQo...
+..oUUTTTTTRRQo...
+..oUUTTTTTTRRQo..
+..oTTRRRRRRRRQo..
+..ooooooooooooo..
+""")
+_TURTLE7_FRONT_E0 = (18, 37, """
+...oooo.
+...oUUTo
+...oUUTo
+...oUTRo
+..oUTRo.
+.oUTRo..
+oUTRo...
+oTTRo...
+oRQRo...
+""")
+_TURTLE7_NECK_E0 = (22, 35, """
+oUUUTTTTRo
+oRRRRRRQQo
+oUUTTTTRQo
+""")
+_TURTLE7_N = (15, 37, """
+..oooTTTTTTTRRooo.
+.oTTTTTTTTTTTTRRo.
+.oTTTUUUUTTTTTRQo.
+.oTTUUUUUUUUTTRQo.
+..oTUUUUUUUUTRRQo.
+...oTUUUUUUTTRQo..
+....oTUUUUTTRQo...
+....oTTTTTTTRQo...
+....oTTTTTTRRQo...
+...oTTTTTTTRRRQo..
+...oRRRRRRRRRQQo..
+...ooooooooooooo..
+""")
+_TURTLE7_FRONT_N0 = (13, 37, """
+..ooo.
+.oUUTo
+.oUUTo
+.oUTRo
+.oUTRo
+..oTRo
+.oTRo.
+.oTRo.
+.oTRo.
+.oTRo.
+oTRo..
+oRQo..
+""")
+_TURTLE7_FRONT_N1 = (29, 37, """
+..oooo...
+oTTTTRo..
+.oTTTRQo.
+.oTTRQo..
+..oTTRQo.
+...oTRQo.
+....oTRQo
+....oTRQo
+...ooRQRo
+""")
+_TURTLE7_NECK_N0 = (19, 34, """
+.oUUUUTTRo.
+oUUTTTTTRRo
+oRRRRRRRQQo
+""")
+_TURTLE7_W = (15, 37, """
+...ooTTTRRQooooo.
+..oUUUTTTTTUUTRo.
+..oUUUTTTTTTTTRo.
+..oUUTTTTTTTTTRo.
+..oUUTTTTTTTTRRo.
+...oUTTTTTTRRQo..
+....oUTTTTTRRQo..
+....oUTTTTTRRQo..
+....oUTTTTTRRQo..
+...oUUTTTTTRRRQo.
+...oTTRRRRRRRRQo.
+...ooooooooooooo.
+""")
+_TURTLE7_FRONT_W0 = (21, 37, """
+..oooo....
+..oUUTo...
+..oUTTo...
+..oUTTo...
+...oUTTo..
+....oUTRo.
+.....oTRRo
+.....oTRQo
+.....oRQRo
+""")
+_TURTLE7_NECK_W0 = (18, 35, """
+oUUTTTTRo.
+oRRRRRRQQo
+oUTTTTRRQo
+""")
+ITEMS['turtleneck'] = {'S': _TURTLE7_S, 'E': _TURTLE7_E, 'N': _TURTLE7_N, 'W': _TURTLE7_W}
+ITEM_FRONT['turtleneck'] = {'S': [_TURTLE7_FRONT_S0, _TURTLE7_FRONT_S1], 'E': [_TURTLE7_FRONT_E0], 'N': [_TURTLE7_FRONT_N0, _TURTLE7_FRONT_N1], 'W': [_TURTLE7_FRONT_W0]}
+ITEM_NECK['turtleneck'] = {'S': [_TURTLE7_NECK_S0], 'E': [_TURTLE7_NECK_E0], 'N': [_TURTLE7_NECK_N0], 'W': [_TURTLE7_NECK_W0]}
+ITEM_PAL['turtleneck'] = {'Q': '#2a3440', 'R': '#3e5a62', 'T': '#628a88', 'U': '#8eae9e'}
+
+# ---- THE POLO, round 7 (both critics: side on it read as the tee; facing N the lit plane a box with straight sides). The
+# back hem two rows under the front's: facing N the hem's outline on row 50; side on the back half of the hem a curved tail
+# two rows under the front's (E x20-26, W x24-29). The collar stands off the nape side on (E a flap two rows up behind the
+# neck and the band across the neck's base to the front point; W, where the bob covers the nape, the band across the
+# neck's base with its back edge at the nape). Facing N a rounded lit plane across the shoulder blades (7-9-7-5 px) a row
+# under the collar's deep edge, the lower back fading into the shade step (the night median stays on it).
+_POLO7_S = (15, 36, """
+....oU.......T....
+..ooUUo.....oToo..
+.oTTUUUo...oUTTRo.
+oUUTTUUUo.oUUTRRo.
+.oUTTQQQTURQQTRRo.
+..oUTTTTTURTTRRQo.
+...oUTTTTUQTRRQo..
+....oTTTTTTRRQo...
+....oTTTTTRRRQo...
+....oTTTTTRRRQo...
+...oTTTTTTRRRRQo..
+...oTTTTTRRRRRQo..
+...ooooooooooooo..
+""")
+_POLO7_FRONT_S0 = (11, 37, """
+....oooo
+....oUUU
+...oUUUT
+..oUTRo.
+..oTTRo.
+.oUUUo..
+ooooo...
+""")
+_POLO7_FRONT_S1 = (29, 38, """
+.TRRQo.
+TTTRQQo
+.oTRQo.
+.oTRQo.
+.oUUo..
+..oooo.
+""")
+_POLO7_E = (17, 36, """
+....oUU..........
+..oooTTo.....ooo.
+..oUUUUTTTTTUUUo.
+..oUUUTTTTTTUUQo.
+..oUUTTTTTTTQQUo.
+..oUUTTTTTTRRQUo.
+..oUUTTTTTTRRUo..
+..oUUTTTTTRRQo...
+..oUUTTTTTRRQo...
+..oUUTTTTTRRQo...
+..oUUTTTTTTRRQo..
+..oTTRRRRRRRRQo..
+..oTTTRRRRooooo..
+..oRRRRRRo.......
+...oooooo........
+""")
+_POLO7_FRONT_E0 = (18, 37, """
+...oooo.
+...oUUTo
+...oUTRo
+...oUTRo
+..oUUUo.
+.ooooo..
+""")
+_POLO7_N = (15, 37, """
+..oooUUUUUTTTRooo.
+.oTTTQQQQQQQQQTRo.
+.oRTTTTTTTTTTTRQo.
+.oRTTUUUUUUUTTRQo.
+..oTUUUUUUUUUTRQo.
+...oTUUUUUUUTRQo..
+....oTUUUUUTRQo...
+....oRTTTTTTRQo...
+....oRRTTTTRRQo...
+...oRRRTTTTRRRQo..
+...oRRRRTTRRRRQo..
+...oRRRRRRRRRRQo..
+...oRRRRRRRRRQQo..
+...ooooooooooooo..
+""")
+_POLO7_FRONT_N0 = (13, 37, """
+..ooo.
+.oUUTo
+.oUUTo
+.oUTRo
+.oUUUo
+..ooo.
+""")
+_POLO7_FRONT_N1 = (29, 37, """
+..oooo..
+oTTTTRo.
+.oTTRQo.
+.oTTRQo.
+..oTRRQo
+...oUUUo
+....oooo
+""")
+_POLO7_NECK_N0 = (19, 36, """
+ooUUUUTTRoo
+""")
+_POLO7_W = (15, 37, """
+...oo......ooooo.
+..oUUUTTTTTUUTRo.
+..oUUQTTTTTTTTRo.
+..oUQQTTTTTTTTRo.
+..oURTTTTTTTTRRo.
+...oUTTTTTTRRQo..
+....oUTTTTTRRQo..
+....oUTTTTTRRQo..
+....oUTTTTTRRQo..
+...oUUTTTTTRRRQo.
+...oTTTTTRRRRRQo.
+...ooooooTTTRRRo.
+.........oRRRRRo.
+..........ooooo..
+""")
+_POLO7_FRONT_W0 = (22, 37, """
+.oooo...
+.oUUTo..
+.oUTRo..
+.oUTRo..
+..oUUUo.
+...ooooo
+""")
+ITEMS['polo'] = {'S': _POLO7_S, 'E': _POLO7_E, 'N': _POLO7_N, 'W': _POLO7_W}
+ITEM_FRONT['polo'] = {'S': [_POLO7_FRONT_S0, _POLO7_FRONT_S1], 'E': [_POLO7_FRONT_E0], 'N': [_POLO7_FRONT_N0, _POLO7_FRONT_N1], 'W': [_POLO7_FRONT_W0]}
+_POLO7_NECK_E0 = (20, 35, """
+..oUo.....
+oUUTo.....
+....oTTRRo
+""")
+_POLO7_NECK_W0 = (20, 36, """
+.....To
+oTTRRRo
+""")
+ITEM_NECK['polo'] = {'N': [_POLO7_NECK_N0], 'E': [_POLO7_NECK_E0], 'W': [_POLO7_NECK_W0]}
+ITEM_PAL['polo'] = {'Q': '#2a2a48', 'R': '#4a4a78', 'T': '#6a6ca4', 'U': '#9a9cca'}
+
+# ---- THE RAGLAN, round 7 (critic B close to blocking: the light mid-belly and rounded corners a barrel, side on a flat
+# box, in grey the sand sleeves at her skin's value, a vest; critic A: a dark smudge mid-chest, the back ringed in shade).
+# Facing S the light on the upper-left chest under the seam (rows 41-43), the mid the big plane, the shade the right
+# third, a squared hem band across; the mid-chest fold gone. Facing N the lit plane hangs from the neckline between the
+# seams (no shade above it), narrowing over the shoulder blades. Side on a shaped relaxed body (the bust, a pixel in under
+# it, out over the hip), the light on the upper side under the sleeve's seam, the shade toward the front, the squared band;
+# no lit stripe down the back. The sleeves a darker khaki, a value step under her skin's shade in grey.
+_RAGLAN7_S = (15, 37, """
+..ooooo.....oooo..
+.oqqqqo.....oqnmo.
+oqqqnnlooooolqnmo.
+.oqnnlUUUUUTTlnmo.
+..onlUUUTTTTTRlmo.
+..oUUUUTTTTRRRRQo.
+..oUUTTTTTTTRRRQo.
+..oTTTTTTTTTRRRQo.
+..oTTTTTTTTRRRRQo.
+..oTTTTTTTTRRRRQo.
+..oRRRRRRRRRRRRQo.
+..ooooooooooooooo.
+""")
+_RAGLAN7_FRONT_S0 = (10, 37, """
+.....oooo
+....oqqqn
+...oqqqnn
+..oqqnnmo
+..oqnnmo.
+.oqnnmo..
+oTUTRo...
+oooooo...
+""")
+_RAGLAN7_FRONT_S1 = (29, 38, """
+.qnnmo.
+qqnnmmo
+oqnnmmo
+oqnmmo.
+oqnmo..
+.oqnmo.
+.oqnmo.
+oTUUTRo
+.ooooo.
+""")
+_RAGLAN7_E = (17, 37, """
+..ooooooo........
+..oqqqqnnoooooooo
+..oqqnnUUUUTTTTo.
+..oqnnUUUTTTTRRo.
+..onnUUTTTTTRRQo.
+.oUUUTTTTTTRRQo..
+.oUTTTTTTTRRRQo..
+.oTTTTTTTRRRRQo..
+.oTTTTTTTRRRRRQo.
+.oTTTTTTRRRRRRQo.
+.oRRRRRRRRRRRRQo.
+.ooooooooooooooo.
+""")
+_RAGLAN7_FRONT_E0 = (17, 37, """
+....oooooo
+....oqqqnl
+...oqqqnnl
+...oqqnnml
+..oqqnnml.
+.oqqnnmo..
+oTUTRo....
+ooooo.....
+""")
+_RAGLAN7_N = (15, 37, """
+..oooo.......oooo.
+.oqqqqoooooooqnmo.
+.oqqqlUUUUUUUlnmo.
+.oqqlUUUUUUUUTlmo.
+..olTUUUUUUUURRlo.
+..oTTUUUUUUUTRRQo.
+..oTTTUUUUUTTRRQo.
+..oTTTTUUUTTTRRQo.
+..oTTTTTTTTTRRRQo.
+..oTTTTTTTTRRRRQo.
+..oRRRRRRRRRRRQQo.
+..ooooooooooooooo.
+""")
+_RAGLAN7_FRONT_N0 = (12, 37, """
+...ooo.
+..oqqno
+.oqqqno
+.oqqnno
+.oqqnmo
+..oqnmo
+.oqnmo.
+.oqnmo.
+oTUURo.
+.oooo..
+""")
+_RAGLAN7_FRONT_N1 = (29, 37, """
+..oooo...
+oqqqnmo..
+.oqqnmmo.
+.oqnnmmo.
+..oqnnmmo
+...oqnmmo
+...oTUTRo
+....ooooo
+""")
+_RAGLAN7_W = (15, 37, """
+.........ooooooo.
+..ooooooonqqqqno.
+..oUUUUTTlqqqnmo.
+..oUUUTTTTlnnmmo.
+..oUUTTTTTTlmmQo.
+...oUTTTTTTTRRRQo
+...oTTTTTTTTRRRQo
+...oTTTTTTTRRRRQo
+..oTTTTTTTTRRRRQo
+..oTTTTTTTRRRRRQo
+..oRRRRRRRRRRRRQo
+..ooooooooooooooo
+""")
+_RAGLAN7_FRONT_W0 = (21, 37, """
+..ooooo...
+.lqqqno...
+.lqqnnmo..
+.lqqnnmo..
+..lqnnmmo.
+...oqnnmo.
+....oTUTRo
+.....ooooo
+""")
+ITEMS['raglan'] = {'S': _RAGLAN7_S, 'E': _RAGLAN7_E, 'N': _RAGLAN7_N, 'W': _RAGLAN7_W}
+ITEM_FRONT['raglan'] = {'S': [_RAGLAN7_FRONT_S0, _RAGLAN7_FRONT_S1], 'E': [_RAGLAN7_FRONT_E0], 'N': [_RAGLAN7_FRONT_N0, _RAGLAN7_FRONT_N1], 'W': [_RAGLAN7_FRONT_W0]}
+# the sleeves a value step under her skin's shade in grey (round 6's sand sat on it: a vest): a darker khaki, the light
+# warm, the deep a violet brown
+ITEM_PAL['raglan'] = {'Q': '#22342c', 'R': '#36584a', 'T': '#56805e', 'U': '#7ca072', 'l': '#34282a', 'm': '#5a4c3c', 'n': '#7a6a52', 'q': '#988468'}
+
+# ---- THE WESTERN, round 7 (critic A BLOCKING facing N: the back yoke's tan triangle a NECKERCHIEF; critic B: the 2 px
+# placket snaps speckle, the front yoke in pieces). The back yoke a SHALLOW V, full width over the shoulders, its point
+# on row 41 (two to three rows under them), its lower edge a lit seam on the denim with no dark edge under it; a centred
+# lit plane under it. Each front yoke one shape from the shoulder to a point over the chest, the collar point's underside
+# the yoke's shade (no dark bar); the placket a quiet seam a step down, no snaps; snaps on the cuffs only, one 2 px snap
+# each. Told apart by its outline: DEEP FLARED CUFFS standing a pixel or two past the sleeve (a gauntlet; the long tee's
+# are narrow, the uniform's plain bands), side on a deep curved tail, the back tail a row under the front's.
+_WEST7_S = (15, 37, """
+..ooooo.....oooo..
+.oqqqUUo...oUTnmo.
+oqqqqUUUo.oUTTnmo.
+.onnnmmmo.ommmnmo.
+..oqnnnnqRqnnmmqo.
+...oTqqqTRTqqqRo..
+....oUUTTRTTRQo...
+....oUTTTRTTRQo...
+....oTTTTRTTRQo...
+...oTTTTTRTTRRQo..
+...oTTTTRRRRRRQo..
+...oooTTTRTTTooo..
+.....oTTTRTTRo....
+......ooooooo.....
+""")
+_WEST7_FRONT_S0 = (8, 37, """
+.......oooo
+......oUUUT
+.....oUUUTT
+....oUUTTRo
+....oUTTRo.
+...oUTTRo..
+.ooRRRRo...
+oUUqqTRo...
+oTTTTRQo...
+.oTRo......
+..oo.......
+""")
+_WEST7_FRONT_S1 = (29, 38, """
+.TRRQo..
+TTRRQQo.
+oTTRQQo.
+oTTRQo..
+oTRQo...
+.oTRQo..
+.oTRQo..
+.oTRQo..
+.oRRRRo.
+.oUqqTRo
+.oTTRRQo
+""")
+_WEST7_E = (17, 36, """
+....oUU..........
+..oooTTo.....ooo.
+..oqqqqnnoooooooo
+..oqqnnnnqUUTTTo.
+..oqnnnnqqUUTTRo.
+..oTqqqqqqmmqqRo.
+..oUUTTTTTTRRRo..
+..oUUTTTTTRRRo...
+..oUUTTTTTRRRo...
+..oUUTTTTTRRRo...
+..oUUTTTTTTRRRo..
+..oTTRRRRRRRRRo..
+..oTTRooooooRRo..
+..oTTRo....oRRo..
+..oTRo.....oooo..
+..ooo............
+""")
+_WEST7_FRONT_E0 = (15, 37, """
+......ooooo.
+......oUUUTo
+.....oUUUTTo
+.....oUUTTRo
+....oUUTTRo.
+...oUUTTRo..
+.ooRRRRo....
+oUUqqTRo....
+oTTTRRQo....
+.ooo........
+""")
+_WEST7_N = (15, 37, """
+..oooUUUUTTTRRooo.
+.oqqqoooooooooqno.
+.oqqqnnnnnnnmqqqo.
+.oTTTqqqnnqqqTRQo.
+..oTTTTTqqTTTRRQo.
+...oTTTUUUUUTRQo..
+....oTTUUUUTRQo...
+....oTTTUUTTRQo...
+....oTTTTTTTRQo...
+...oTTTTTTTTRRQo..
+...oTTTTTTTRRRQo..
+...oooTTTTRRRooo..
+.....oTTTRRRRo....
+......ooooooo.....
+""")
+_WEST7_FRONT_N0 = (11, 37, """
+....ooo.
+...oUUTo
+..oUUUTo
+..oUUTTo
+..oUUTRo
+...oUTRo
+..oUTRo.
+..oUTRo.
+..oTTRo.
+.ooRRRo.
+oUqqTRo.
+oTTRRQo.
+.o......
+""")
+_WEST7_FRONT_N1 = (29, 37, """
+..oooo...
+oTTTRQo..
+.oTTTRQo.
+.oTTRRQo.
+..oTTRRQo
+...oTRRQo
+...oQQQQo
+...oTqqRo
+...oTRRQo
+""")
+_WEST7_NECK_N0 = (20, 36, """
+ooooooooo
+""")
+_WEST7_W = (15, 36, """
+...........UUo...
+...ooo.....oTToo.
+..ooooooonnqqqqo.
+..oTUUqqqnnnnmmo.
+..oUUqnnnnnnnmmo.
+..oUqmmmqqqqqqTo.
+...oUURTTTTTRRQo.
+....oUTTTTTTRRQo.
+....oUTTTTTTRRQo.
+....oUTTTTTTRRQo.
+...oUUTTTTTTRRQo.
+...oTRRRRRRRRRQo.
+...oTTooooooTTQo.
+...oTTo....oTTQo.
+...oooo.....oTQo.
+.............ooo.
+""")
+_WEST7_FRONT_W0 = (21, 37, """
+..ooooo.....
+..oUUUTo....
+..oUUTTRo...
+..oUTTTRo...
+...oUTTRRo..
+....oUTTRo..
+.....oRRRRoo
+.....oUqqTRo
+.....oTTRRQo
+.........ooo
+""")
+ITEMS['western'] = {'S': _WEST7_S, 'E': _WEST7_E, 'N': _WEST7_N, 'W': _WEST7_W}
+ITEM_FRONT['western'] = {'S': [_WEST7_FRONT_S0, _WEST7_FRONT_S1], 'E': [_WEST7_FRONT_E0], 'N': [_WEST7_FRONT_N0, _WEST7_FRONT_N1], 'W': [_WEST7_FRONT_W0]}
+ITEM_NECK['western'] = {'N': [_WEST7_NECK_N0]}
+ITEM_PAL['western'] = {'Q': '#1e2438', 'R': '#34446a', 'T': '#586e9a', 'U': '#7e96bc', 'l': '#4a3626', 'm': '#7e6446', 'n': '#a8885e', 'q': '#d8c49a'}
+
+# ---- THE UNIFORM, round 7 (critic B BLOCKING facing N: a full-width lit rectangle under a dark band, a panel or a pack;
+# critic A: the flap bars stripe the front, a dark ring on the chest facing W, at night close to her trousers). Facing N a
+# centred, rounded lit plane across the shoulder blades (6-7-5-3 px) a row under the collar's edge. The pocket flaps two
+# separate boxes in the olive, a lit top over a mid line (no dark bars; side on the same, no ring); the placket a quiet
+# seam. The epaulette facing S a 2-row strap whose end stands a pixel past the shoulder (a squared shoulder in the
+# outline, where the western's slopes); no 1 px buttons on the straps or cuffs. The olive a step lighter.
+_UNIF7_S = (15, 37, """
+..ooooo.....oooo..
+.oTTUUUo...oUUTRo.
+oUTTTUUUo.oUUTTRo.
+.oTTTUUUTRTUUUTRo.
+..oUTRRRTRTRRRTRo.
+..oUTTTTTRTTTTTRo.
+..oTTTTTTRTTTRRQo.
+..onnnnnnqqnnnmmo.
+..ommmmmmqqmmmmlo.
+..oUTTTTTTTTRRRQo.
+.oTTTTTTTTTTRRRQQo
+.oRRRRRRRRRRRRQQQo
+..ooooooooooooooo.
+""")
+_UNIF7_FRONT_S0 = (9, 37, """
+....oooooo
+...oUUUUUT
+...oTTTTTT
+...oRRTTRo
+...oUTTRo.
+..oUTTRo..
+.oQQQQo...
+oUTTTRo...
+oTTTRQo...
+.oo.......
+""")
+_UNIF7_FRONT_S1 = (29, 38, """
+.TRRQo.
+TTRRQQo
+oTTRQQo
+oTTRQo.
+oTRQo..
+.oTRQo.
+.oTRQo.
+.oTRQo.
+.oQQQo.
+.oTTTRo
+.oTRRQo
+""")
+_UNIF7_E = (17, 36, """
+....oUU..........
+..oooTTo.....ooo.
+..oUUUUTTTTTUUUo.
+..oUUUTTTTTTTUQo.
+..oUUTTTTTTTTTTo.
+..oUUTTTTTTUUUTo.
+..oUUTTTTTTRRRo..
+.oUUTTTTTTRRRRo..
+..onnnnnnnnqqo...
+..ommmmmmmmqqo...
+.oTTTTTTTTTRRQo..
+oTTTTTTTTTTRRQQo.
+oRRRRRRRRRRRQQQo.
+.oooooooooooooo..
+""")
+_UNIF7_FRONT_E0 = (16, 36, """
+....oooooo.
+....oUUUUUo
+.....oRRRTo
+....oUUUTTo
+....oUUTTRo
+...oUUTTRo.
+..oUUTTRo..
+.oQQQQo....
+oUTTTRo....
+oTTRRQo....
+.oo........
+""")
+_UNIF7_N = (15, 37, """
+..oooUUUUTTTRRooo.
+.oTTToooooooooTRo.
+.oTTTTTTTTTTTRRQo.
+.oTTTTUUUUUUTRRQo.
+..oTTUUUUUUUTRRQo.
+...oTTUUUUUTTRRQo.
+...oTTTUUUTTTRRQo.
+...onnnnnnnnnnmmo.
+...ommmmmmmmmmmlo.
+..oTTTTTTTTTTRRQo.
+.oTTTTTTTTTTTRRQQo
+.oRRRRRRRRRRRRQQQo
+..ooooooooooooooo.
+""")
+_UNIF7_FRONT_N0 = (12, 37, """
+...ooo.
+..oUUTo
+.oUUUTo
+.oUUTTo
+.oUUTRo
+..oUTRo
+.oUTRo.
+.oUTRo.
+.oTTRo.
+.oQQQo.
+oTTTRo.
+oTRRQo.
+""")
+_UNIF7_FRONT_N1 = (29, 36, """
+.oooooo..
+.oUUUUUo.
+oRRRRRQo.
+.oTTTRQo.
+.oTTRRQo.
+..oTTRRQo
+...oTRRQo
+...oQQQQo
+...oTTTRo
+...oTRRQo
+""")
+_UNIF7_NECK_N0 = (20, 36, """
+ooooooooo
+""")
+_UNIF7_W = (15, 37, """
+...oo......ooooo.
+..oUUUTTTTTUUTRo.
+..oUUTTTTTTTTTRo.
+..oUUUTTTTTTTTRo.
+..oRRRTTTTTTTRRo.
+..oUTTTTTTTTRRQo.
+..oUUTTTTTTTRRQo.
+...oqqnnnnnnnmo..
+...oqqmmmmmmmlo..
+..oUTTTTTTTRRRQo.
+.oUTTTTTTTTRRRQQo
+.oTRRRRRRRRRRQQQo
+..oooooooooooooo.
+""")
+_UNIF7_FRONT_W0 = (21, 37, """
+..oooooo...
+..oUUUUUo..
+..oTTTRo...
+..oUTTTTo..
+...oUTTRRo.
+....oUTTRo.
+.....oQQQQo
+.....oUTTRo
+.....oTRRQo
+.........o.
+""")
+ITEMS['uniform'] = {'S': _UNIF7_S, 'E': _UNIF7_E, 'N': _UNIF7_N, 'W': _UNIF7_W}
+ITEM_FRONT['uniform'] = {'S': [_UNIF7_FRONT_S0, _UNIF7_FRONT_S1], 'E': [_UNIF7_FRONT_E0], 'N': [_UNIF7_FRONT_N0, _UNIF7_FRONT_N1], 'W': [_UNIF7_FRONT_W0]}
+ITEM_NECK['uniform'] = {'N': [_UNIF7_NECK_N0]}
+# the olive a step lighter (round 6's sat on her plum trousers by moonlight, only the belt between them): its median, the
+# shade step, 0.05 over the trousers' at night and still 0.13 under her skin's shade from behind
+ITEM_PAL['uniform'] = {'Q': '#2e3220', 'R': '#585e34', 'T': '#7c8248', 'U': '#a4a866', 'l': '#1e140e', 'm': '#36241a', 'n': '#523826', 'q': '#c8a050'}
