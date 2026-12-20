@@ -6,8 +6,9 @@
                                              locked bob; columns S E N W), each item beside today's same item worn at
                                              rest, grey and night views. Write it to judge/ (gitignored) or the scratchpad
     python3 -I hair.py view <outdir> [ids]   working views (1x, 4x, grey, night) of the given items
-    python3 -I hair.py drill <folder>        the hair drill's critic folder (drill d1: short_dA, short_dB, short_dC, S and
-                                             N, with round 2's short as context; hair_judge.drill)
+    python3 -I hair.py drill <folder> [d2]   the hair drill's critic folder (hair_judge.drill): d2 (the default) short_dE,
+                                             short_dF, S and N, with d1's short_dA as context, the night view on the game's
+                                             soil; d1 short_dA, short_dB, short_dC with round 2's short as context
 
 The checks:
   - the bald head keeps every pixel of her head part that is not her bob (the face, the eyes, the neck): 0 px changed;
@@ -23,8 +24,9 @@ The checks:
     along the item's edge: two dark rows), and the item never covers her eyes (w g i j) or her mouth (p);
   - her idle frame 0 in each facing, worn with each item, passes core.lint (no fill open to the outside).
 The drill items (hair_f.FACINGS_OF) are checked in their own facings only, and an item with its own outline letter
-(hair_f.OUTLINE_OF: the drill's short_dC outlines its silhouette in the hair's darkest step A, as Sun Haven outlines a
-hair in its own dark) may put that letter anywhere on its silhouette, as 'o'.
+(hair_f.OUTLINE_OF: the drill's short_dC, short_dE and short_dF outline their silhouette in the hair's darkest step A, as
+Sun Haven outlines a hair in its own dark; the coordinator's ruling for every hair from d2 on) may put that letter
+anywhere on its silhouette, as 'o'.
 Nothing is drawn here: every pixel is one typed in hair_f.py or grids_f.py.
 """
 import os, sys
@@ -328,4 +330,4 @@ if __name__ == '__main__':
         hair_judge.main(sys.argv[2])
     elif cmd == 'drill':
         import hair_judge
-        hair_judge.drill(sys.argv[2])
+        hair_judge.drill(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else 'd2')
