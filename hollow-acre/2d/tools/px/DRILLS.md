@@ -109,4 +109,23 @@ Small studies of the basic forms everything is built from. Draw one, critique it
   right boot; N5 4 px toward her spine, its inner half behind her right hip, her fist and 3 px of handle under it, the
   comet bowed then diagonal into it), D2 my own (S5 6 px in, nearer the stump's middle; N5 seen past her waist on the
   stump's flank, the handle into her side, no fist). check4 prints the target's place and how the hit meets it. My
-  ranking: D1, D2. Verdict: pending.
+  ranking: D1, D2. Verdict (blind critic): D2 S 4.5 / N 2.5, D1 S 4.0 / N 3.0; neither near 6; THE AXE DOES NOT HIT
+  THE STUMP in either facing (facing S 4 rows of ground between the head's edge on row 63 and the cut top: the game's
+  placement, not the drawing; facing N the head ends at her right waist beside the stump: something hanging at her
+  side). BLOCKING: every N frame the stump's flat flanks a skirt opening like a cape; D1 N5 a tusk into a flag, N6 a plumb
+  bob; D2 N5-6 a horn into a half-disc, a pouch on her skirt, and a pump down the frame's edge. Worth fixing: S0 a shovel,
+  S4 an earring, two eye dots from behind, S5's comet a scythe or a blade across her shin, S6 a trowel. The critic's first
+  fix: facing S walk her 8-10 px closer and draw her axe over the stump on the hit; facing N restage the hit behind her
+  hair onto the cut top, her elbow out, chips thrown up. The coordinator's decision 17 takes it (facing S, ?sh=1 only).
+- **18, c5** (the coordinator's round 5 rulings on D2 S and C2/D1 N): the hit ON the stump, two ways, all 8 frames facing
+  S and N (`concepts_fb.py review5 <folder>` builds judge/her_fb_concepts_r5; `verify <judge dir>` rebuilds r1-r5 byte
+  for byte), the stump in its OWN colours where decision 17 puts it (facing S its base 15 px under her feet, drawn over
+  her but under her axe on 5-6; facing N behind her), two flat marks added (the slit, the chips). Both: S0 and S4 the
+  raised wedge with its edge and poll, the handle into it; S5-S6 the strike head on the cut top, its middle over the
+  top's middle, sunk in the wood with a slit, the comet outside her side into it from the left (never over her shin);
+  N5-N6 her elbow out past her back, the head behind her hair on the cut top (none seen), the comet bowed from N4's head
+  into her right shoulder, the chips from behind her hair, nothing at her hip; from behind the neck gaps closed (they
+  showed the stump as two eyes). E1 the rulings literally (the locked head with its level stub, sunk 2.5 rows; the elbow
+  4 px out); E2 my own (one face of the head S0-S4, the head without its stub so it widens into the wood, sunk 1.5; chips
+  facing S too; the elbow 6 px out below the flick; a shorter, fuller comet). check5 prints how each hit meets the stump
+  at 14, 15 and 16 px. My ranking: E2, E1. Verdict: pending.

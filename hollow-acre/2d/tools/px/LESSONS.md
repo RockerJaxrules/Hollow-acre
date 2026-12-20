@@ -5354,6 +5354,50 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   version and facing the head's lowest row against the stump's top (S) and the axe's px over the stump and how many
   show (N); the arc and the moves after the hit as check3. review4 builds every shot (her frame and 32 rows of ground
   under it, the stump in place, a tick in the sheets' gap at her frame's last row) on both grounds.
+- [P1 B4 front/back swing concepts r4 critic, D2 S 4.5 / N 2.5, D1 S 4.0 / N 3.0; neither hits the stump] **Facing S no
+  axe kept inside her frame reaches the stump where the game put it**: the edge stopped on row 63 and the cut top began
+  on row 68, so the hit read as landing short, whatever the drawing did; the fix was the game's (decision 17: facing S
+  she walks 8-10 px closer, her tool drawn over the target on the hit). **From behind a head that ends at her hip is
+  something hanging at her side** **[repeated: r2 a hatchet on her belt, r3 a pouch]**: a tusk into a flag with a ball
+  under it, a plumb bob, a horn into a half-disc, a pouch on her skirt; and a head falling straight down the frame's
+  edge from N4 is a pump **[repeated: r2, r3]**. Restage it: the head in behind her hair onto the cut top, her elbow
+  out, the smear into her shoulder, chips thrown up.
+- [P1 B4 front/back swing concepts r4 critic] **A target drawn flat reads as clothing** (the stump's flanks beside her
+  waist a skirt opening like a cape, BLOCKING in every N frame): show the target in its own colours. **A gap inside her
+  figure shows what stands behind her**: the 1 px gaps between her bob's tips and her neck let the stump's lit cut top
+  through as two eyes facing N. S0's 45 degree head on a slant read as a shovel (460 ms); S4's lozenge by her ear with
+  its handle lost against her is an earring **[repeated: r3 a grey diamond at her cheek]**; a comet 3 px wide where the
+  head is 7 is a scythe or a tusk **[repeated: r2, r3]**, one whose end crosses her shin a blade **[repeated: r1 sash]**;
+  a small head at her boot on a short stub a trowel **[repeated: r3]**.
+- [P1 B4 front/back swing concepts r5, my own notes] **The stump in its own colours** (the PNG pasted at its anchor,
+  her and the axe flat over and behind it) reads as a stump facing S, its lit ring the brightest thing in the shot, and
+  from behind its roots read as wood, not cloth. But the flat axe (L* 50) is the value of the cut top's mid brown
+  (#957258): over the wood a flat head vanishes, and it reads only where it lies over her dark boots or the light ring;
+  the slit's dark line is what separates blade from wood (the finished sprite's outline does it all round).
+- [P1 B4 front/back swing concepts r5, my own notes] **The hit facing S at decision 17's spot**: the cut top (the PNG's
+  rows 1-10) lies on rows 58-67 of the shot, middle 62.5, across her frame's last rows, in front of her boots; a blade
+  sunk 2-3 rows past the middle shows only its narrow cheek and, with the side-on strike head's level haft stub, makes a
+  Z (a tap or a bracket). Dropping the stub and running the handle on its own line into the socket makes a wedge that
+  widens into the wood; sinking 1.5 rows shows the bit's first full row. The depth moves a whole row with each px of the
+  walk-in (14, 15, 16 px: 3.5, 2.5, 1.5 rows for an edge on row 65), so the install must pin the walk-in, not a range.
+  **The comet can stay off her legs**: with the head centred on the cut top, it bows out past the flick of her hair,
+  runs down outside her right side and enters the head from the left over the ground and the stump, under her shin (its
+  last rows over her boot's toe only); widen it to the head's height there, and run it into the head's edge row by row
+  (the narrow cheek above the bit left a 1-3 px gap of boot between them).
+- [P1 B4 front/back swing concepts r5, my own notes] **From behind**: closing the neck gaps takes the body-bounded holes
+  AND the 1 px slots beside her neck that open into the notch at her shoulder (an open slot still showed one light dot).
+  An elbow only 3-4 px past her back lies within the flick of her bob and merges with it in flat values; 6 px past, out
+  and down below the flick with a row of what is behind her between them, reads as an arm. A comet whose fat end goes
+  behind her hair is a crescent however it is cut; shorter and fuller makes it less of a horn, not a different shape.
+  Single light chips vanish on the light ground: give each 2 px chip a shaded corner (light wood and bark), keep them a
+  px clear of her hair on the hit and further out and up a frame later.
+- [P1 B4 front/back swing concepts r5, tooling] shot5 pastes the target's own PNG between her flat layers (facing S over
+  her, then her axe, smear, slit and chips over it on 5-6; facing N under her); close_gaps in frame() for round 5's N
+  frames; check5 (in check): the kept frames, the letters, every frame changes, the cut top's rows for 14/15/16 px and
+  each hit's edge against its middle, the blade's middle against the top's, the comet's px over her body, facing N how
+  much of the axe shows and how far the arm leaves her back, no gap or framed stump px inside her, the arc on the axe's
+  full layers (hidden px too) and 4 -> 5 not straight down; `verify <judge dir>` rebuilds every round's critic folder and
+  compares it byte for byte.
 - [P1 B5 clothes r1, measured first] Sun Haven's skin-showing light clothes at native 1x (the seasonal Swimsuit and
   Summer outfits of Lynn, Anne and Kitty; the player items Tank_Top (red), Beach_Shorts and Cabin_Boy_Shorts; STUDY AND
   MEASURE ONLY, nothing traced or kept):
