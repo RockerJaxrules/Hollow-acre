@@ -5657,6 +5657,46 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   compared with the draft 0 px in all 8 frames. With the tree shared, the checks and the critic folder run on an export of
   HEAD with my hunks only (a filtered patch), and the logs are edited on HEAD's copy and the working copy alike.
   judge.axe_n_round1 composes the kept round for the N stump view's context rows and its own GIF.
+- [P1 B4 axe N r2 critics, A N 5.0, B N 5.0 (hidden thrust_x 4.5 and 4.5); both beat today's and round 1; A BLOCKING the
+  smear, B nothing] **Dark streaks inside a pale smear are tines: a fork or rake in grey and at night, a feather or whisk
+  on the light ground** **[repeated: axe r3 "strips a RAKE"; N r2 own notes "a 50% dither on a diagonal band a comb"]**:
+  a dither start and a stepped darker rim crossing the band left dark diagonal stripes of ground between pale strands.
+  One solid pale body, one continuous darker rim on the outer edge only, a 1-2 px tapered tip.
+- [P1 B4 axe N r2 critics] **A bit whose slit lies on the stump's near lip, under a head that covers the whole visible
+  top, is lodged on the rim, not sunk** **[repeated: axe S r2 critics "a toe on the far rim only touches"]**: at 1x the
+  slit joined the head's outline and the dark flank under it. The bit's lower corner goes INSIDE the lit cut top, the
+  slit in the stump's darkest step with the lit ring beside it and in front of it, the head about 3 rows shorter.
+- [P1 B4 axe N r2 critics] **A head that only climbs its column creeps, then flicks** **[repeated: concepts r2 "a head on
+  one vertical line pumps"; axe S r2 critics "a climb that ends level with the crown is creep"; axe r2, r5 "near-identical
+  wind-up frames are a hold"]**: 0-3 upright on one column with a px of shoulder rise read as raising a torch and pumping
+  it for 350 ms, then a 50 ms flick; the head goes out and back on its way up (an arc), with the body. **In grey the
+  fist and cuff in the lit skin and cream are a pale bracket, the raised forearm in the lit skin a tube rivalling the
+  head, a pale 2x2 chip a yellow speck** **[repeated: axe S r1, S r2 and N r1 critics]**.
+- [P1 B4 axe N r3, drafting; my own notes] **From behind, a solid smear into the hit head reads as an object unless it
+  follows the arc**: the solid version of round 2's straight band (from a 2 px tip into the poll at 45 degrees) read as a
+  blade or a spear tip on the axe and a feather on the soil, steeper as a fin, with a slight bow as a curved blade. A
+  crescent along the swing's arc (the outer rim convex, the inner edge concave, a 1 px tip over the right of her crown
+  where the head was on 4, 8 px wide over its last third into the head's upper-left side) read as the head's travel in
+  the sequence 4-5-6; alone in grey or at night it can be a crescent moon behind her head (pending the critics).
+- [P1 B4 axe N r3, my own notes] **A slit reads where lit wood surrounds it**: on the stump the lit ring is the far rim
+  (rows 27-28 of her frame), the right rim (columns 46-47) and the near lip (rows 34-35); an 11 px head covers the far rim
+  whatever its height, so the slit goes on the cut face's last row (33), the lip under it, the right rim beside it, a px
+  of the cut face between it and the handle. One row higher the dark cut face under the slit joined it to the head's
+  outline. The 45 degree hit head's lower corner (the beard) hangs under the eye, so the handle always crosses the slit's
+  left end: leave a px of wood between them.
+- [P1 B4 axe N r3, my own notes] **With the frame's edge a column away, "out" is up**: the head on 2 on the frame's top
+  row and last column on a handle straight down to a fist high beside her crown; the arc goes back over the crown on 3 on
+  a new view turned 22 degrees back (typed over a planning turn and relit, 55 px of steel and 14 of handle, as the upright
+  view; the lint found its beard tip open twice), so the head turns 0, 22, 45 through 2-4 round a nearly still fist.
+  **A lean back of the head alone opens her neck**: the head a px over the shoulders' rise left a row of gap between the
+  bob and the shoulders (no neck part fills it), so the lean on 2-3 went to the shoulders' band (a px to her left, away
+  from the raised axe, up 1 then 2 on the stance).
+- [P1 B4 axe N r3, tooling] judge.axe_n_round(b, n) composes any kept N round (tools_f AXE_N_R<n> on grids_f
+  THRUST_AXE_N_R<n>) and AXE_N_CONTEXT picks the N stump view's context round (axe_n_round1 kept for round 1); round 3
+  keeps round 2 as AXE_N_R2 and THRUST_AXE_N_R2. The shared files held the S artist's hunks again (tools_f, grids_f and
+  judge, and the logs): my code hunks filtered by line and checked on an export of HEAD with them only; the logs edited on
+  HEAD's copies and the working copies alike, my patch built from HEAD's. The S stump view now writes its own context GIF,
+  left out of the N folder by hand.
 - [P1 B5 clothes r1, measured first] Sun Haven's skin-showing light clothes at native 1x (the seasonal Swimsuit and
   Summer outfits of Lynn, Anne and Kitty; the player items Tank_Top (red), Beach_Shorts and Cabin_Boy_Shorts; STUDY AND
   MEASURE ONLY, nothing traced or kept):
