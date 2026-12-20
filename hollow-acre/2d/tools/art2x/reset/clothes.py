@@ -627,14 +627,19 @@ def check():
 # Round 3's verdict: the SKIRT (at rest) passed under the same-round rule (critic A 5.5 against the best hidden skirt 6.0,
 # critic B 6.0 against 6.0; nothing BLOCKING; both beat today's); a fresh render matched judge/her_clothes_r3, every file
 # 0 px. Locked at round 3 (clothes_skirt_r3), its look as the critics saw it: with her blouse and boots.
+# Round 4's verdict: the DRESS (at rest) passed under the same-round rule (critic A 6.0 against the best hidden dress 6.5,
+# critic B 6.5 against 7.0; nothing BLOCKING; both beat today's); a fresh render matched judge/her_clothes_r4, every file
+# 0 px. Locked at round 4 (clothes_dress_r4), its look as the critics saw it on the main sheet: alone over the bare base.
+# Its trim ramp (top2) is recorded as keys2.
 LOCKED = os.path.join(HERE, 'locked')
 # round 2's ruling (OWNER_QUEUE decision 18): the polish variants were adopted and locked again at round 2; round 1's
 # locks stay for the record. Each lock folder -> the drawing (clothes_f.ITEMS id) it holds; the folder and item.json name
 # the wardrobe item (clothes_f.GAME_ID)
 ITEM_LOCKS = {'clothes_tank_r1': 'tank_r1', 'clothes_shorts_r1': 'shorts_r1', 'clothes_tank_r2': 'tank',
-              'clothes_shorts_r2': 'shorts_r2', 'clothes_shorts_r3': 'shorts', 'clothes_skirt_r3': 'skirt'}
+              'clothes_shorts_r2': 'shorts_r2', 'clothes_shorts_r3': 'shorts', 'clothes_skirt_r3': 'skirt',
+              'clothes_dress_r4': 'dress'}
 LOCK_LOOK = {'tank': ['tank', 'trousers', 'boots'], 'shorts': ['shorts', 'blouse', 'boots'],
-             'skirt': ['skirt', 'blouse', 'boots']}
+             'skirt': ['skirt', 'blouse', 'boots'], 'dress': ['dress']}
 
 
 def game_id(iid):
@@ -712,9 +717,10 @@ def check_item_locks(quiet=False):
             on = diff & (item_layer(iid, f) != '.')
             bad += (nd > 0) + (nj > 0) + (int(on.sum()) > 0)
             if nd or nj or on.any() or not quiet:
-                print('%-9s %s lock %-17s: the drawing %d px different (the lock\'s data %d px off its PNG); the look (+ %s) '
+                print('%-9s %s lock %-17s: the drawing %d px different (the lock\'s data %d px off its PNG); the look (%s) '
                       '%d px different, %d of them on the %s%s' % (
-                          iid, f, folder, nd, nj, ', '.join(J['look'][1:]), int(diff.sum()), int(on.sum()), g,
+                          iid, f, folder, nd, nj, ('+ ' + ', '.join(J['look'][1:])) if J['look'][1:] else 'alone',
+                          int(diff.sum()), int(on.sum()), g,
                           '' if not (nd or nj or on.any()) else '  FAIL'))
     return bad
 
