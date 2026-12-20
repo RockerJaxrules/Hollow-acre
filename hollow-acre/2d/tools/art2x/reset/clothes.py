@@ -1,0 +1,572 @@
+#!/usr/bin/env python3
+"""clothes.py: her bare base and clothing items (clothes_f.py) worn on her locked figure at rest, their checks, working
+views and the critic folder (P1 B5).
+
+    python3 -I clothes.py check                 the base and every item (below); exit 1 on a problem
+    python3 -I clothes.py view <outdir>         working views (1x, 4x, grey, night) of the looks
+    python3 -I clothes.py judge <folder>        the critic folder (clothes_judge.py). Write it to judge/ (gitignored) or the
+                                                scratchpad
+    python3 -I clothes.py night                 the night and grey value gaps of every item's first pick (nightcheck)
+
+The looks are composed two ways, and the checks hold that they agree:
+  - in her PAINT ORDER (as her sample pastes its parts): the base's back parts, its body, the items by depth (bottom 30,
+    top 40, outer 50), the base's front arms, her head (the bald scalp, hair_f.BALD), her hair;
+  - by DEPTH, as the game composes its layer sheets: the base layer (all its parts in paint order), then each item's
+    layer, then the hair. An item's layer is what of its drawing survives in the paint order (pre-occlusion by her front
+    arms, her head and her hair, never by another garment).
+Her own sample pieces are shown in the views WHOLE (as her parts draw them under the apron: sample_whole), split by
+letter (sheet.assign) from her locked idle frame composed without the apron. Nothing here draws a pixel.
+
+The checks:
+  - letters: the base only her skin 1-4, the underclothes 5-8, the outline and her face's letters; an item only its own
+    slot's letters and the outline (no soft alpha: every pixel a letter);
+  - the 0 px condition (P1_ROLLOUT §2): the base layer under her six sample pieces, as sheet.py splits her locked idle
+    frame 0 into layers, composed by depth, gives that locked frame, 0 px, in every facing;
+  - every part and item in her body box (the bounding box of her locked idle frame 0 in that facing);
+  - the depth composition equals the paint order for every look of the base and the items, 0 px;
+  - every look (the base alone; each item alone; the items together; the tank with her trousers and boots; the shorts
+    with her blouse and boots) passes core.lint (no fill pixel open to the outside; the base and these items with the
+    outline on EVERY edge, as skin always keeps its outline, her locked pixels and pieces by the sample's own rule), has
+    no gap (an empty pixel enclosed by an item within 2 px on all four sides) and no doubled outline (a line of two or
+    more pairs of an item's outline beside the base body's outline, with fill behind each);
+  - modesty (STANDARD §2b): in a look with a top and a bottom, no underclothes pixel shows; with a top, no camisole
+    pixel shows above the waistband; with a bottom, no underwear pixel shows below it;
+  - the keyed regions (clothes_f.REGIONS) mark skin only, and every region is present in every facing;
+  - night (STANDARD §3, §9; CLOTHES2's night rule): each item's median moonlit luma is 0.08 or more from her skin's, and
+    from her hair's where they touch (or a lit edge along it).
+"""
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import numpy as np
+from PIL import Image
+import core as C
+import sample as SM
+import sheet as SH
+import grids_f as F
+import hair as HR
+import hair_f as HF
+import clothes_f as CF
+
+B = 'f'
+FACINGS = 'SENW'
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+TODAY = os.path.join(ROOT, 'spr', 'lpc', 'pl')
+TODAY_ROW = {'N': 8, 'W': 9, 'S': 10, 'E': 11}
+UNDER = set(CF.UNDER)
+SKIN = set('1234')
+FACE = set('wgijpb')
+BASE_LETTERS = {'o'} | SKIN | UNDER | FACE
+Z = {'base': 10, 'shoes': 20, 'bottom': 30, 'top': 40, 'outer': 50, 'hair': 65}
+WAIST = {'S': 46, 'E': 46, 'N': 46, 'W': 46}        # the underwear's waistband row: the camisole above, the underwear below
+
+
+# ---- palettes
+def base_pal():
+    p = dict(C.PAL[B])
+    p.update(CF.UNDER)
+    return p
+
+
+def item_pal(iid):
+    p = {'o': C.OUTLINE}
+    p.update(CF.ITEM_PAL[iid])
+    return p
+
+
+def item_z(iid):
+    return Z[CF.ITEM_SLOT[iid][0]]
+
+
+# ---- the base
+def base_parts(f):
+    """[(name, rows, x0, y0)] in her paint order: back, body, front, head"""
+    d = CF.BASE[f]
+    out = [('back%d' % i, C.part(r), x, y) for i, (x, y, r) in enumerate(d['back'])]
+    x, y, r = d['body']
+    out.append(('body', C.part(r), x, y))
+    out += [('front%d' % i, C.part(r), x, y) for i, (x, y, r) in enumerate(d['front'])]
+    x, y, r = HF.BALD[f]
+    out.append(('head', C.part(r), x, y))
+    return out
+
+
+def base_chars(f):
+    return C.compose([(r, x, y) for _, r, x, y in base_parts(f)])
+
+
+def base_owner(f):
+    """which base part each pixel of the base layer came from (its name, '' where empty)"""
+    ch = np.full((C.FH, C.FW), '.', dtype='<U1')
+    own = np.full((C.FH, C.FW), '', dtype='<U8')
+    for name, rows, x0, y0 in base_parts(f):
+        for j, r in enumerate(rows):
+            for i, c in enumerate(r):
+                y, x = y0 + j, x0 + i
+                if c == '.' or not (0 <= y < C.FH and 0 <= x < C.FW):
+                    continue
+                if c == ',':
+                    ch[y, x], own[y, x] = '.', ''
+                else:
+                    ch[y, x], own[y, x] = c, name
+    return ch, own
+
+
+def regions(f):
+    """the keyed regions: {region: bool mask} over the base layer's skin pixels"""
+    ch, own = base_owner(f)
+    out = {}
+    for reg, spans in CF.REGIONS[f].items():
+        m = np.zeros(ch.shape, bool)
+        for part, y0, y1 in spans:
+            band = np.zeros(ch.shape, bool)
+            band[y0:y1] = True
+            m |= band & (own == part) & np.isin(ch, list(SKIN))
+        out[reg] = m
+    return out
+
+
+# ---- the items
+def item_part(iid, f):
+    x0, y0, rows = CF.ITEMS[iid][f]
+    return C.part(rows), x0, y0
+
+
+def hair_part(f):
+    return HR.bob(f)
+
+
+def paint(f, items, hair=True):
+    """a look in her paint order -> (chars, which layer each pixel shows: 'base', an item id or 'hair')"""
+    parts = base_parts(f)
+    seq = [(p, 'base') for p in parts if not p[0].startswith(('front', 'head'))]
+    for iid in sorted(items, key=item_z):
+        r, x, y = item_part(iid, f)
+        seq.append((('item', r, x, y), iid))
+    seq += [(p, 'base') for p in parts if p[0].startswith(('front', 'head'))]
+    if hair:
+        r, x, y = hair_part(f)
+        seq.append((('hair', r, x, y), 'hair'))
+    ch = np.full((C.FH, C.FW), '.', dtype='<U1')
+    who = np.full((C.FH, C.FW), '', dtype='<U8')
+    for (_, rows, x0, y0), lay in seq:
+        for j, r in enumerate(rows):
+            for i, c in enumerate(r):
+                y, x = y0 + j, x0 + i
+                if c == '.' or not (0 <= y < C.FH and 0 <= x < C.FW):
+                    continue
+                ch[y, x], who[y, x] = c, lay
+    return ch, who
+
+
+def item_layer(iid, f):
+    """the item's sheet layer at rest: its pixels that show in the paint order over the base and her hair (pre-occluded
+    by her front arms, her head and her hair, never by another garment)"""
+    ch, who = paint(f, [iid])
+    return np.where(who == iid, ch, '.')
+
+
+def hair_layer(f):
+    r, x, y = hair_part(f)
+    return C.compose([(r, x, y)])
+
+
+# ---- her sample pieces, whole (her parts without the apron), split by letter as sheet.py splits
+def sample_whole(f):
+    """{layer: chars} of her locked idle frame 0 composed WITHOUT her apron (her parts as they lie under it), split by
+    letter (sheet.assign): her blouse, her trousers and her boots whole"""
+    lay = SM.idle_rest(B, f)
+    ap = [C.part(getattr(F, nm)[2]) for nm in ('APRON_' + f, 'APRON_%s_PANEL' % f) if getattr(F, nm, None)]
+    keep = [l for l in lay if l[0] not in ap]
+    ch, own = SH.compose_owned(keep)
+    L = SH.assign(ch, own, B, {i: None for i in range(len(keep))})
+    return {k: np.where(L == k, ch, '.') for k in ('top', 'bottom', 'shoes', 'base', 'hair')}
+
+
+def sample_split(f):
+    """{layer: chars} of her locked idle frame 0 as sheet.py splits it (her six pieces and the base), and the frame"""
+    name = 'idle_' + f
+    frames = SM.frames(B)
+    specs = {n: t for n, c, t in SH.frame_specs(B)}
+    ch, L = SH.split_frame(B, name, frames[name], specs[name])
+    keys = {k: SH.key_drawing(B, p) for k, p in SH.head_key_parts(B).items() if k == f}
+    table = {name: (f, 0, 0)}
+    out = SH.frame_layer_chars(B, name, ch, L, keys, table)
+    return out, ch
+
+
+_LOCKED = {}
+
+
+def locked_base(f):
+    """the pixels her locked idle frame 0 shows of the base layer (her face, neck and hands, as locked)"""
+    if f not in _LOCKED:
+        split, _ = sample_split(f)
+        _LOCKED[f] = split['base'] != '.'
+    return _LOCKED[f]
+
+
+# ---- composing by depth, as RGBA (each layer in its own palette)
+SAMPLE_PAL = C.PAL[B]
+
+
+def layers_of(f, look):
+    """a look -> [(z, chars, palette)]: look is a list of names: item ids (clothes_f.ITEMS) or 'trousers', 'blouse',
+    'boots' (her sample pieces, whole); the base and her bob are always there"""
+    out = [(10, base_chars(f), base_pal())]
+    whole = None
+    for n in look:
+        if n in CF.ITEMS:
+            out.append((item_z(n), item_layer(n, f), item_pal(n)))
+        else:
+            whole = whole or sample_whole(f)
+            k = {'trousers': 'bottom', 'blouse': 'top', 'boots': 'shoes'}[n]
+            out.append((Z[k], whole[k], SAMPLE_PAL))
+    out.append((65, hair_layer(f), SAMPLE_PAL))
+    return sorted(out, key=lambda t: t[0])
+
+
+def compose_rgba(layers):
+    a = np.zeros((C.FH, C.FW, 4), np.uint8)
+    for _, ch, pal in layers:
+        r = C.render(ch, pal)
+        o = r[..., 3] > 0
+        a[o] = r[o]
+    return a
+
+
+def compose_chars(layers):
+    """the letters of the composed look (for the lint: a letter's role, not its colour)"""
+    c = np.full((C.FH, C.FW), '.', dtype='<U1')
+    src = np.full((C.FH, C.FW), -1, int)
+    for i, (_, ch, _) in enumerate(layers):
+        m = ch != '.'
+        c[m] = ch[m]
+        src[m] = i
+    return c, src
+
+
+def look_rgba(f, look):
+    return compose_rgba(layers_of(f, look))
+
+
+def today_frame(f, items):
+    """today's same items worn at rest (the shipped 1x sheets, read only): pl_base under the given layers, idle frame 0"""
+    r = TODAY_ROW[f]
+    base = Image.open(os.path.join(TODAY, 'pl_base.png')).convert('RGBA').crop((0, r * 64, 48, r * 64 + 64))
+    for it in items:
+        im = Image.open(os.path.join(TODAY, it + '.png')).convert('RGBA').crop((0, r * 64, 48, r * 64 + 64))
+        base.alpha_composite(im)
+    return np.array(base)
+
+
+# ---- checks
+def body_box(f):
+    lk = np.array(Image.open(SH.lock_png(f, 'idle_' + f)).convert('RGBA'))
+    ys, xs = np.nonzero(lk[..., 3])
+    return xs.min(), ys.min(), xs.max(), ys.max()
+
+
+def in_box(ch, box):
+    ys, xs = np.nonzero(ch != '.')
+    x0, y0, x1, y1 = box
+    return not len(xs) or (xs.min() >= x0 and xs.max() <= x1 and ys.min() >= y0 and ys.max() <= y1)
+
+
+def check_letters(f):
+    bad = 0
+    b = base_chars(f)
+    extra = set(np.unique(b)) - {'.'} - BASE_LETTERS
+    if extra:
+        print('base', f, 'letters outside the base', sorted(extra))
+        bad += 1
+    for iid in CF.ITEMS:
+        if f not in CF.ITEMS[iid]:
+            continue
+        r, x, y = item_part(iid, f)
+        own = set(''.join(r)) - {'.'}
+        if own - set(CF.ITEM_PAL[iid]) - {'o'}:
+            print(iid, f, 'letters not its own', sorted(own - set(CF.ITEM_PAL[iid]) - {'o'}))
+            bad += 1
+    return bad
+
+
+def check_zero(f):
+    """the base layer under her six sample pieces (sheet.py's split of her locked idle frame 0), by depth == the lock"""
+    split, truth = sample_split(f)
+    c = base_chars(f).copy()
+    for L in sorted((k for k in split if k != 'base'), key=lambda k: SH.Z[k]):
+        m = split[L] != '.'
+        c[m] = split[L][m]
+    n = int((c != truth).sum())
+    if n:
+        ys, xs = np.nonzero(c != truth)
+        print('base', f, '+ her six pieces against her locked idle frame 0: %d px different' % n,
+              [(int(x), int(y), str(c[y, x]), str(truth[y, x])) for y, x in zip(ys, xs)][:14])
+    # the same through PNGs: rendered, against the locked PNG itself
+    lk = np.array(Image.open(SH.lock_png(f, 'idle_' + f)).convert('RGBA'))
+    a = C.render(c, base_pal())
+    m = (a != lk).any(-1)
+    if m.sum() and not n:
+        print('base', f, 'renders %d px off the locked PNG' % int(m.sum()))
+    return n or int(m.sum())
+
+
+LOOKS = {
+    'base': [],
+    'tank': ['tank'],
+    'shorts': ['shorts'],
+    'tank_shorts': ['tank', 'shorts'],
+    'tank_shorts_boots': ['tank', 'shorts', 'boots'],
+    'tank_trousers_boots': ['tank', 'trousers', 'boots'],
+    'shorts_blouse_boots': ['shorts', 'blouse', 'boots'],
+}
+
+
+def gaps(c, m):
+    """empty pixels inside a garment's own silhouette: with the garment (mask m) on both sides in the row AND in the
+    column, and beside it"""
+    H, W = c.shape
+    out = []
+    for y in range(H):
+        for x in range(W):
+            if c[y, x] != '.':
+                continue
+            # enclosed: the garment within 2 px on all four sides (the background between her arm and her waist, or
+            # between her legs, is open on at least one side)
+            if not (m[y, max(0, x - 2):x].any() and m[y, x + 1:x + 3].any() and m[max(0, y - 2):y, x].any() and
+                    m[y + 1:y + 3, x].any()):
+                continue
+            if any(0 <= y + dy < H and 0 <= x + dx < W and m[y + dy, x + dx]
+                   for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1))):
+                out.append((x, y))
+    return out
+
+
+def check_look(f, name, look):
+    bad = 0
+    layers = layers_of(f, look)
+    c, src = compose_chars(layers)
+    # the lint: her own pieces keep the sample's rule (a lit edge may be a deep step, core.EDGE_OK); the base and these
+    # items keep the outline on every edge (skin always keeps the dark outline, STANDARD §4)
+    # (her locked pixels, the hands and the face, keep the sample's rule: they are hers as locked)
+    ours = (src == 0) | np.isin(src, [i for i, (z, ch, pal) in enumerate(layers) if pal is not SAMPLE_PAL])
+    ours &= ~locked_base(f)
+    pr = [p for p in C.lint(c) if not ours[p[2], p[1]]] + \
+        [p for p in C.lint(c, edge_ok={'o'}) if ours[p[2], p[1]]]
+    if pr:
+        print(f, name, 'fill open to the outside', [(x, y, ch) for _, x, y, ch in pr][:12])
+        bad += 1
+    # gaps: inside one of these items (her own sample pieces are judged as locked)
+    garm = (src > 0) & (src < len(layers) - 1)
+    mine = np.zeros(c.shape, bool)
+    for i, (z, ch, pal) in enumerate(layers):
+        if 0 < i < len(layers) - 1 and pal is not SAMPLE_PAL:
+            mine |= src == i
+    g = gaps(c, mine)
+    if g:
+        print(f, name, 'gaps', g[:10])
+        bad += 1
+    # doubled outline: a garment outline pixel beside an outline pixel of the base's body (her arms and head are their
+    # own forms, outlined apart from what they lie beside), with fill behind each: a 2 px dark line
+    dbl = []
+    _, bown = base_owner(f)
+    for y, x in zip(*np.nonzero(garm & (c == 'o'))):
+        for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            yy, xx = y + dy, x + dx
+            # two dark pixels side by side make a doubled line only between two fills: the garment's fill on the far
+            # side of its outline and the base's fill on the far side of the base's (a line meeting a line is a join)
+            fy, fx, by, bx = y - dy, x - dx, yy + dy, xx + dx
+            if 0 <= yy < C.FH and 0 <= xx < C.FW and src[yy, xx] == 0 and c[yy, xx] == 'o' and \
+                    bown[yy, xx] == 'body' and 0 <= fy < C.FH and 0 <= fx < C.FW and 0 <= by < C.FH and 0 <= bx < C.FW and \
+                    garm[fy, fx] and c[fy, fx] != 'o' and src[by, bx] == 0 and c[by, bx] not in ('o', '.') and \
+                    not allowed_double(f, name, (x, y, xx, yy)):
+                dbl.append((int(x), int(y), int(xx), int(yy)))
+    # a doubled LINE: two such pairs side by side along it (a corner or a join makes one pair)
+    pairs = set(dbl)
+    dbl = [d for d in dbl if any((d[0] + a, d[1] + b, d[2] + a, d[3] + b) in pairs
+                                 for a, b in (((0, 1), (0, -1)) if d[0] != d[2] else ((1, 0), (-1, 0))))]
+    if dbl:
+        print(f, name, 'doubled outline (garment o beside base o, inside the figure)', dbl[:10])
+        bad += 1
+    # modesty
+    tops = [n for n in look if n in ('tank', 'blouse')]
+    bots = [n for n in look if n in ('shorts', 'trousers')]
+    shows = (src == 0) & np.isin(c, list(UNDER))
+    rows = np.arange(C.FH)[:, None] * np.ones((1, C.FW), int)
+    if tops and (shows & (rows < WAIST[f])).any():
+        ys, xs = np.nonzero(shows & (rows < WAIST[f]))
+        print(f, name, 'MODESTY: the camisole shows past the top at', list(zip(xs.tolist(), ys.tolist()))[:8])
+        bad += 1
+    if bots and (shows & (rows >= WAIST[f])).any():
+        ys, xs = np.nonzero(shows & (rows >= WAIST[f]))
+        print(f, name, 'MODESTY: the underwear shows past the bottom at', list(zip(xs.tolist(), ys.tolist()))[:8])
+        bad += 1
+    if tops and bots and shows.any():
+        print(f, name, 'MODESTY: underclothes show in a dressed look')
+        bad += 1
+    return bad
+
+
+# pairs a look may legitimately draw two dark pixels side by side inside the figure (none yet)
+ALLOWED_DOUBLE = {}
+
+
+def allowed_double(f, name, d):
+    return d in ALLOWED_DOUBLE.get((f, name), ())
+
+
+def check_paint_equals_depth(f):
+    bad = 0
+    for name, look in LOOKS.items():
+        mine = [n for n in look if n in CF.ITEMS]
+        if len(mine) != len(look):
+            continue
+        ch, who = paint(f, mine)
+        # the paint order rendered in each pixel's own layer's palette
+        pa = np.zeros((C.FH, C.FW, 4), np.uint8)
+        for lay, pal in [('base', base_pal()), ('hair', SAMPLE_PAL)] + [(i, item_pal(i)) for i in mine]:
+            m = who == lay
+            r = C.render(np.where(m, ch, '.'), pal)
+            pa[m] = r[m]
+        d = look_rgba(f, mine)
+        n = int((pa != d).any(-1).sum())
+        if n:
+            print(f, name, 'depth composition against the paint order: %d px different' % n)
+            bad += 1
+    return bad
+
+
+def check_regions(f):
+    bad = 0
+    R = regions(f)
+    for reg in ('hand', 'wrist', 'knee', 'shin', 'ankle'):
+        if reg not in R or not R[reg].any():
+            print(f, 'region', reg, 'missing')
+            bad += 1
+    allm = np.zeros((C.FH, C.FW), int)
+    for m in R.values():
+        allm += m
+    if (allm > 1).any():
+        print(f, 'regions overlap at', [(int(x), int(y)) for y, x in zip(*np.nonzero(allm > 1))][:8])
+        bad += 1
+    return bad
+
+
+def check_box(f):
+    bad = 0
+    box = body_box(f)
+    if not in_box(base_chars(f), box):
+        print('base', f, 'outside her body box', box)
+        bad += 1
+    for iid in CF.ITEMS:
+        if f in CF.ITEMS[iid]:
+            r, x, y = item_part(iid, f)
+            if not in_box(C.compose([(r, x, y)]), box):
+                print(iid, f, 'outside her body box', box)
+                bad += 1
+    return bad
+
+
+def check():
+    bad = 0
+    for f in FACINGS:
+        if f not in CF.BASE:
+            print(f, 'not drawn yet')
+            bad += 1
+            continue
+        b = check_letters(f) + check_box(f)
+        z = check_zero(f)
+        if not z:
+            print('base %s + her six pieces (sheet.py split, by depth) = her locked idle frame 0: 0 px' % f)
+        b += bool(z)
+        b += check_paint_equals_depth(f)
+        for name, look in LOOKS.items():
+            if all(n not in CF.ITEMS or f in CF.ITEMS[n] for n in look):
+                b += check_look(f, name, look)
+        b += check_regions(f)
+        if not b:
+            print('%s: letters, box, depth = paint order, %d looks lint clean (no gap, no doubled outline, modest), '
+                  'regions' % (f, len(LOOKS)))
+        bad += b
+    bad += nightcheck(quiet=True)
+    return bad
+
+
+# ---- night: moonlit luma gaps (core.night), garment against her skin and her hair
+def luma(a):
+    return (0.299 * a[..., 0] + 0.587 * a[..., 1] + 0.114 * a[..., 2]) / 255.0
+
+
+def dilate(m, r):
+    out = m.copy()
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            out |= np.roll(np.roll(m, dy, 0), dx, 1)
+    return out
+
+
+def nightcheck(quiet=False):
+    bad = 0
+    for iid in CF.ITEMS:
+        for f in FACINGS:
+            if f not in CF.ITEMS[iid] or f not in CF.BASE:
+                continue
+            layers = layers_of(f, [iid])
+            a = compose_rgba(layers)
+            n = luma(C.night(a))
+            g = luma(C.grey(a))
+            lay = item_layer(iid, f) != '.'
+            ch, who = paint(f, [iid])
+            skin = (who == 'base') & np.isin(ch, list(SKIN))
+            hair = who == 'hair'
+            gi, gs = np.median(n[lay]), np.median(n[skin])
+            gap = abs(gi - gs)
+            # where the item meets the hair: the item's fill and the hair's fill within 2 px of each other (the outline
+            # between them left out)
+            hg = None
+            near_h, near_i = dilate(hair, 2), dilate(lay, 2)
+            ti, th = lay & near_h & (ch != 'o'), hair & near_i & (ch != 'o')
+            if ti.sum() >= 3 and th.sum() >= 3:
+                hg = abs(np.median(n[ti]) - np.median(n[th]))
+            ok = gap >= 0.08 and (hg is None or hg >= 0.08)
+            if not quiet or not ok:
+                print('night %s %s: item %.3f skin %.3f gap %.3f%s; grey item %.3f skin %.3f%s' % (
+                    iid, f, gi, gs, gap, '' if hg is None else ', against the hair where they touch %.3f' % hg,
+                    np.median(g[lay]), np.median(g[skin]), '' if ok else '  FAIL'))
+            bad += not ok
+    return bad
+
+
+# ---- views
+def label_sheet(rows, labels, cols, scale, tw=96):
+    return HR.label_sheet(rows, labels, cols, scale, tw=tw)
+
+
+def view(outdir, looks=None):
+    os.makedirs(outdir, exist_ok=True)
+    looks = looks or list(LOOKS)
+    facings = [f for f in FACINGS if f in CF.BASE]
+    rows = []
+    for nm in looks:
+        lk = LOOKS[nm]
+        rows.append([look_rgba(f, lk) if all(n not in CF.ITEMS or f in CF.ITEMS[n] for n in lk)
+                     else np.zeros((C.FH, C.FW, 4), np.uint8) for f in facings])
+    for sfx, fn in (('', None), ('_grey', C.grey), ('_night', C.night)):
+        rr = [[fn(a) if fn else a for a in r] for r in rows]
+        for s in (1, 4):
+            label_sheet(rr, looks, facings, s).save(os.path.join(outdir, 'view%s_%dx.png' % (sfx, s)))
+    print('wrote', outdir)
+
+
+if __name__ == '__main__':
+    cmd = sys.argv[1] if len(sys.argv) > 1 else 'check'
+    if cmd == 'check':
+        sys.exit(1 if check() else 0)
+    elif cmd == 'view':
+        view(sys.argv[2], sys.argv[3].split(',') if len(sys.argv) > 3 else None)
+    elif cmd == 'night':
+        sys.exit(1 if nightcheck() else 0)
+    elif cmd == 'judge':
+        import clothes_judge
+        clothes_judge.main(sys.argv[2])
