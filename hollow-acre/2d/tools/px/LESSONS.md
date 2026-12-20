@@ -5837,3 +5837,43 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B5 clothes r5, tooling] **Type a part, replace it whole**: a small helper wrote each part's rows with their widths
   asserted, and replaced a named block whole when it was redrawn, so no row went in a column off; the check's open-pixel
   lint found the two sleeve corners whose outline staircase missed a step.
+- [P1 B5 clothes r5, the critics] **A top is named by its OUTLINE, not by 1-3 px marks inside it**: both critics told the
+  four tops apart facing S but not from behind or side on: the tee and the shirt shared one outline there (a 2-3 row
+  difference in sleeve length and a collar band, a value mark, did not count), the long tee and the sweater differed by a
+  pixel and the rib. Buttons, collar points and ticks at 1-3 px read as speckle. Measured on round 5's pair the critics
+  called the same (tee/shirt facing N): 59 garment pixels and 8 silhouette pixels apart; a whole sleeve's length (tee/long
+  tee, 44-73 garment px) or a bulge in the silhouette (12+ px in one place) did count.
+- [P1 B5 clothes r5, the critics] **A back is a central lit plane, not a box; one light direction on every sleeve**: a
+  back lit down its left half has a vertical edge (a sewn two-tone panel, close to blocking); a sleeve all in the cool
+  shade step reads as another colour (a two-tone raglan). The lit plane is centred and rounded across the shoulder blades,
+  the field round it; every sleeve in the body's lit and mid steps with shade only along its underside.
+- [P1 B5 clothes r6, measured first] Sun Haven's hoodies, polos and two-tone shirts at native 1x (study only, nothing
+  traced or kept): from behind a hood lying down is a band 3-5 rows deep across the shoulders, its corners rising beside
+  the neck and its lower edge a dark line; a polo's collar a light flat shape spreading from the neck over the shoulders;
+  a raglan's back the body's colour as a panel narrowing up to the neck with the sleeve colour over both shoulders on
+  diagonals (the body reaches the neck: never a vest).
+- [P1 B5 clothes r6, my own notes] **Her locked head part holds the neck, so a collar up the neck is its own part**: hair_f
+  .BALD paints her neck down to row 36 (S, N) or 37 (E, W) after every garment, so a turtleneck's tube or a hood bunched at
+  the nape was hidden under her skin and read as a crew neck from behind. An item's parts over her neck (clothes_f
+  .ITEM_NECK) paint after her head and before her bob, as the game draws the item's layer over the base's; the jaw's
+  outline row stays the head's.
+- [P1 B5 clothes r6, my own notes] **Her pose hides her hips facing S and N**: the hand on her hip and the hanging arm
+  cover the hips' outline (rows 43-48), so a waist, a peplum's flare or a sleeve 1 px off the arm shows mostly side on;
+  facing S and N a top's shape lives at the neck, the shoulders above the arms, the sleeve's end and the hem's bottom row.
+  Facing W her bob covers the back of the shoulders to row 40 (a hood there shows only as a bulge under the hair).
+- [P1 B5 clothes r6, my own notes] **A fitted waist bares her own waist gap**: in at rows 43-45 a top leaves her bare
+  figure's own empty pixel between the waist and the hanging arm; the gap check now leaves out the pixels her bare figure
+  already encloses, and still flags a hole a garment makes (a blouse a row lower than the arm beside it left one).
+- [P1 B5 clothes r6, my own notes] **First picks against the auburn and the plum**: a brick or rust top sits on her hair's
+  hue and value at the shoulders (they merge by day and fail the hair contact by night); a dusty rose melts into her plum
+  trousers; a navy sits on the hair's value by moonlight. Blue-violet, teal, green and grey clear both. A two-ramp top's
+  light ramp is the one to lay against the hair (the western's buckskin yoke from behind). Mid tops a step over the
+  trousers in grey (0.05 was too close; 0.12 reads).
+- [P1 B5 clothes r6, my own notes] **A light top's back plane sits in a shade-step field**: from behind her visible skin
+  is the arms' shade, so the long tee's centred lit plane went in a field of the shade step on both sides (the median
+  stays on the shade step, 0.094 from her skin); a lit hem band from behind moved the polo's median onto its mid step
+  (0.075) and went back.
+- [P1 B5 clothes r6, tooling] **Measure the shapes before the critic does**: shapes.py (scratchpad) counts, per pair of tops
+  and facing, the garment pixels and the whole look's silhouette pixels that differ; the outlines sheet (clothes_judge:
+  the figure light grey, the top dark, rows the tops) shows the same by eye. A replace script that asserts every anchor
+  before it writes leaves the file whole when one anchor has drifted.
