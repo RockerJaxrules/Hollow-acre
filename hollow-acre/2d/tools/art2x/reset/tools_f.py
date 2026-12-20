@@ -3233,7 +3233,8 @@ _S_COMET5_R2 = """
 ........qm.mmll....qq.
 .........qm.mmll....q.
 ..........ql.qqq......"""
-AXE['S'] = AXE_S_R1[:3] + [
+# round 2's S, kept as AXE_S_R2 (on grids_f THRUST_AXE_S_R2) for the record and as round 3's context in the critic's views
+AXE_S_R2 = AXE_S_R1[:3] + [
     dict(origin=(8, 4), back=None, front=_put(13, 20, [(_HX_L, 0, 0)] + _steps(7, 13, 6, -1, 2)),
          tip=(9, 10), smear=None),   # 3
     dict(origin=(0, 23), back=None, front=_put(18, 13, [(_HX_V, 0, 0)] + _steps(11, 4, 2, 1)),
@@ -3247,4 +3248,109 @@ AXE['S'] = AXE_S_R1[:3] + [
                                                   (_CHIP2, 25, 9), (_CHIP2, 20, 2)]),
          tip=(22, 63), smear=None),   # 6
     dict(origin=(0, 35), back=None, front=_put(13, 11, [(_HX_C7, 0, 0)]), tip=(6, 44), smear=None),   # 7
+]
+
+
+# ==================================================================================================================
+# THE AXE FACING S, ROUND 3 (P1 B4; round 2's critics: A 5.5, nothing BLOCKING; B BLOCKED frame 4, the head flipped
+# out flat beside her cheek, turned about 90 degrees in the picture plane in 50 ms: a swing round her side). The
+# coordinator's round 3 rulings: the swing goes UP OVER and DROPS STRAIGHT onto the stump, depth by foreshortening, not
+# by turning. Every pixel hand-typed; frames 0-2 keep round 1's axe (0's fist and 2's body are new in grids_f).
+#   - ONE NEW HEAD VIEW for the strike and the hit, _HX_T: FRAME 0's own head (_HX_L) mirrored top to bottom and turned
+#     so its bit points DOWN and to the left (the bit stays on the screen's left of the eye, as in every frame), typed by
+#     hand over a supersampled planning underlay and relit from the top left: the eye up on the right with its socket
+#     where the handle comes in from the upper left, its top lit, the poll a 2 px stub past it, the beard hooking up
+#     toward the hand with a px notch of ground under the handle, the toe the lower corner flaring a px past the back,
+#     the edge a convex curve between the two corners (round 2's 45 degree view ran to one pointed toe: a trowel or an
+#     arrowhead); _HX_T4 the same view a px larger every way (nearer the camera) for 4.
+#   3 the top, STRETCHED: she rises a px more (grids_f), the fist up at her temple, the elbow up out past her outline,
+#     the head clear above her crown over her right shoulder (round 2's 2 and 3 read as a hold, the climb as creep);
+#   4 the strike starts (50 ms): the axe comes over toward the camera: the head DIRECTLY ABOVE her right shoulder, its
+#     middle on 3's column, _HX_T4 (bit down, a px larger, the eye's top lit as seen from above), on 2 rows of handle
+#     out of her fist at her temple (the handle points at the camera); no step out to the side;
+#   5 the chop: _HX_T on the stump's cut top, its toe sunk 2 rows into the MIDDLE of the top past a 2-row dark slit (f),
+#     the handle at 45 degrees up to her fist raised 4 rows to the top of the apron outside her right hip (about 4 more
+#     px of lit handle than round 2's); three chips (_CHIP3: the light row over the shaded row with a dark bark corner,
+#     a chunk on the light ground as on the soil); the smear (z top, _S_COMET5_R3) a STRAIGHT band from where the head
+#     was on 4 down to the stump: a faded tail of single q, a q body widening down the line with an m core, split once,
+#     head-wide over its last third on both sides of the handle, the lit l only where it meets the head; her arm, her
+#     fist and the handle stay in front of it (left clear), never a wing over the arm;
+#   6 the bite held: she rises a px, the fist a row up and a px out along the handle's line, the chips further out;
+#   7 the recovery, 19 px from 6's head: frame 0's own head upright in front of her right side (its corners and curved
+#     edge, never a trowel), the handle straight down into her fist at her hip.
+_HX_T = """
+...ohMo......
+....ohMooo...
+.o...ohsllbo.
+oeo..oosmmbbo
+oelooobmmmbo.
+oellmmmmmmbo.
+.oelmmmmmmbo.
+..oeelmmmmbo.
+...ooeemmmbbo
+.....ooeembbo
+.......ooeebo
+.........ooo."""
+_HX_T_SUNK = '\n'.join(C.part(_HX_T)[:9])       # 5-6: its rows 0-8 over the wood, the toe's last rows sunk past the slit
+_HX_T4 = """
+...ohMo.......
+....ohMoooo...
+.o...ohslllbo.
+oeo..oosmmmbbo
+oelooobmmmmbo.
+oellmmmmmmmbo.
+.oelmmmmmmmbo.
+.oelmmmmmmmbo.
+..oeelmmmmmbo.
+...ooeemmmmbbo
+.....ooeeembbo
+.......oooeebo
+..........ooo."""
+_S_SLIT3 = 'ffffffff'
+_S_SLIT3B = 'ffff'
+_CHIP3 = 'yy.\nzzf'
+_CHIP3R = '.yy\nfzz'
+_S_COMET5_R3 = """
+q...............
+................
+.q..............
+................
+.q..............
+..q.............
+..q.............
+..q.............
+...q............
+...q............
+...qq...........
+....q...........
+....qq..........
+................
+......qm........
+......qmq.......
+......qmmq......
+......qmmq......
+......qmmmq.....
+......qmmmmq....
+......qmm.mmq...
+.......qmm.mmq..
+..qq....qm.mmlq.
+..qqq....qm.mllq
+..qmmq....m.llq.
+...qmmq.......q.
+...q.qqq........
+..q...qq........"""
+AXE['S'] = AXE_S_R1[:3] + [
+    dict(origin=(10, 0), back=None, front=_put(13, 19, [(_HX_L, 0, 0)] + _steps(6, 13, 6, -1)),
+         tip=(11, 6), smear=None),   # 3
+    dict(origin=(6, 22), back=None, front=_put(14, 15, [(_HX_T4, 0, 2)]), tip=(10, 32), smear=None),   # 4
+    dict(origin=(9, 43), back=None,
+         front=_put(26, 21, _steps(3, 2, 8, 1) + [(_HX_T_SUNK, 8, 10), (_S_SLIT3, 13, 19), (_S_SLIT3B, 15, 20),
+                                                  (_CHIP3, 2, 14), (_CHIP3R, 20, 13), (_CHIP3, 22, 17)]),
+         tip=(25, 62), smear=(14, 29, _S_COMET5_R3, 'top')),   # 5
+    dict(origin=(6, 37), back=None,
+         front=_put(31, 27, _steps(5, 7, 9, 1) + [(_HX_T_SUNK, 11, 16), (_S_SLIT3, 16, 25), (_S_SLIT3B, 18, 26),
+                                                  (_CHIP3, 0, 17), (_CHIP3R, 25, 13), (_CHIP3, 27, 21), (_CHIP3R, 4, 22)]),
+         tip=(25, 62), smear=None),   # 6
+    dict(origin=(11, 35), back=None, front=_put(11, 15, [(_HX_L, 0, 0)] + _steps(6, 13, 2, 0)), tip=(12, 41),
+         smear=None),   # 7
 ]
