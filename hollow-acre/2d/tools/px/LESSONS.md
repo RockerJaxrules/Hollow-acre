@@ -5398,6 +5398,41 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   much of the axe shows and how far the arm leaves her back, no gap or framed stump px inside her, the arc on the axe's
   full layers (hidden px too) and 4 -> 5 not straight down; `verify <judge dir>` rebuilds every round's critic folder and
   compares it byte for byte.
+- [P1 B4 front/back swing concepts r5 critic, E2 S 7.0 / N 3.5, E1 S 5.5 / N 3.0; facing S ready, facing N not]
+  **Facing S the axe hits once the stump stands where the head can reach** (the walk-in at 15 px): diagonally from her
+  right shoulder onto the middle of the cut top, sunk; a straight handle into a sunk head with chips is the axe in the
+  wood. **A flat hard crescent is a scythe or a tusk on the dark ground** **[repeated: r2, r3, r4]**: fade it, never a
+  hard edge.
+- [P1 B4 front/back swing concepts r5 critic] **From behind, a target whose top is hidden is never named** (BLOCKING):
+  its roots beside her waist read as her skirt or hip pouches on the light ground and vanish on the dark, and a hit
+  behind her hair leaves only specks (confetti, dizzy stars). What she strikes from behind must show its struck face past
+  her outline: the game's placement, not the drawing (decision 17, refined: she stands off to one side). **An elbow held
+  against her hair is a loop on her head or a bun** **[repeated: r2 jug handle]**; **a frame 4 the size and place of the
+  rest at 1x is a repeat, and the swing pumps** **[repeated: r2, r3]**; light gaps at her jaw are eyes **[repeated: r4]**.
+- [P1 B4 front/back swing concepts r6, measured first] **Off to one side, how much of the cut top shows** (169 px):
+  standing 8 px west of the stump 24-40 px across the frames, 12 px 42-71, 16 px 66-109. Her bob is widest on rows 21-31
+  (to column 37) and the squash on the hit lowers it onto the top's rows (26-35), so the hit frames show least. A step
+  BACK moves the top up behind the widest bob and hides more (16 px: 109 / 66 px at N0 / N5, 98 / 51 for 4 px back); a
+  step toward the stump shows more but leaves the game's height. Inside her 48 px frame the hit has columns 38-47 beside
+  her hair: at 8 px the head is half hidden and the handle and fist entirely.
+- [P1 B4 front/back swing concepts r6, my own notes] **From behind, a head standing upright on the top with no handle in
+  view is a candle, a block or a lantern**, and with a faded comet's fat end over it a chimney smoking. It reads as an axe
+  in the wood only with its handle seen: the head tilted on the top (the bit down and out into the wood, the poll up and
+  in), the handle leaving its eye DOWN and in to her fist under the flick, where her hair is narrowest (rows 32-38): seen
+  from behind and above, a handle pointing back at her runs down the screen. A plain triangle tilted so is a sail; a horn
+  at each end of the bit and a beard notch make it a head.
+- [P1 B4 front/back swing concepts r6, my own notes] **The arc from behind when the hit lands at the frame's edge**: there
+  is no room to swing out on 4 (the head on 3, 4 and 5 in one column is the pump), so the arc goes over: on 4 the head
+  trails back over the right of her crown on its handle to her fists at her temple, and 5 comes down and out onto the top
+  (4 lies 7 px off the line 3-5, 4 -> 5 9-10 px across). The comet follows it: 1 px at 4's head, out to the right, down
+  into the bit. A comet faded by opacity (three see-through steps, the tail third in the faintest two, its edges a step
+  fainter) keeps a crescent's outline on the dark ground and on the light ground turns into a plume of smoke: judge it
+  on the dark.
+- [P1 B4 front/back swing concepts r6, tooling] spans() lays ONE span a row: two spans on one row push every later row
+  down (the bite's horns did, unseen until the text dump); marks_layer takes (y, first, last, letter), any number a row.
+  render6 and over() composite see-through letters (ground6 lays a shot on a ground); row_sheet6 takes shots of any width
+  and ticks her frame's right edge; check6. The tree is shared: another artist's uncommitted edit sat in this file
+  (concepts_fb.parked), so verify ran on an export of HEAD with my hunks only, and the commit is by hunk.
 - [P1 B4 axe S r1, drafting; my own notes] **A narrow-necked head turned bit down on a steep handle is a spade**: the
   concept's raised wedge (the bit, a 3-row neck, the eye and the poll in a T) reads as a hatchet where the handle CROSSES
   its neck; turned a quarter for the chop, with the handle coming in steeply from her fist at the hip, the neck lines up

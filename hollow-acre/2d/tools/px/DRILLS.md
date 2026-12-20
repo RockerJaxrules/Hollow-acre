@@ -128,4 +128,19 @@ Small studies of the basic forms everything is built from. Draw one, critique it
   showed the stump as two eyes). E1 the rulings literally (the locked head with its level stub, sunk 2.5 rows; the elbow
   4 px out); E2 my own (one face of the head S0-S4, the head without its stub so it widens into the wood, sunk 1.5; chips
   facing S too; the elbow 6 px out below the flick; a shorter, fuller comet). check5 prints how each hit meets the stump
-  at 14, 15 and 16 px. My ranking: E2, E1. Verdict: pending.
+  at 14, 15 and 16 px. My ranking: E2, E1. Verdict (blind critic): E2 S 7.0 / N 3.5, E1 S 5.5 / N 3.0; FACING S E2
+  READY TO PIXEL (the axe visibly hits the stump; finish work: S0's jaw gaps read as eyes, S2-3 the elbow a bun on her
+  hair, S4 near a copy of 0, S5's flat hard crescent a scythe or tusk on the dark ground: fade it); FACING N NOT READY:
+  the cold read never names the stump, its top behind her hair (BLOCKING; its roots a skirt or pouches), N2-3 the elbow
+  a loop on her head, N4 a repeat of 0 at 1x (a pump), N5 a horn or a feather, N6 only specks, confetti (BLOCKING). The
+  critic's first fix (the game): stand her further back or off to one side so the cut top shows, and land the head on
+  it. The coordinator's decision 17, refined: facing S the walk-in fixed at 15 px; facing N she stands off to one side.
+- **18, c6** (the coordinator's round 6 rulings, facing N only): she stands to the LEFT of the stump's centre line by 8,
+  12 and 16 px, three versions F1, F2, F3, all 8 frames (`concepts_fb.py review6 <folder>` builds
+  judge/her_fb_concepts_r6, shots 64 wide, round 5's E2 facing S beside them for context; `verify` rebuilds r1-r6), the
+  stump behind her at the game's facing-N height (a step back hides more of its top, so none). Shared: E2's N0-N1; N2-3
+  the arm off her hair with a gap all the way up; N4 the head trailing back over her crown on a tilted wedge (TILT_N),
+  nothing like N0; N7 lifted back. The hit per offset: N5-N6 the head tilted ON the visible cut top (BITE) with the
+  slit, its handle down to her fist under the flick, a faded comet on an arc, the chips in one narrow fan straight up.
+  check6 prints the top seen per frame, the step back, the arm's gap, the hit (slit, head, handle, fist), the comet's
+  fade by thirds, the fan's width and the arc. My ranking: F3, F2, F1. Verdict: pending.
