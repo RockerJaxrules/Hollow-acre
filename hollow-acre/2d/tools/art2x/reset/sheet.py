@@ -301,6 +301,14 @@ TOOL_LOCKS['f'].update({('can', 'E'): 'thrust_can_E_r1', ('can', 'W'): 'thrust_c
 # along her crown) and stays open for round 3; rod S and N are PARKED at round 1 as working versions, as the other tools' S
 # and N are
 TOOL_LOCKS['f'].update({('rod', 'E'): 'thrust_rod_E_r2'})
+# P1 B4: her FISHING ROD W passed under the same-round rule (round 3, W judged with the locked E as context, two blind critics
+# on the same art, the second the confirmation: A W 6.0 against a hidden best of 5.0; B W 5.5 against a hidden best of 6.0;
+# both beat today's, nothing BLOCKING) and is locked at round 3 (locked/thrust_rod_W_r3: the bodies from grids_f THRUST_ROD_W
+# with the rod's own arm parts, W's own wind-up arm 'rodwind' on 2 and 3, the frames composed with the rod in the game's order
+# and the tool data: every frame a front part, no back part, no smear, its tip the rod's last pixel, where the engine's line
+# starts) after a fresh render matched judge/her_rod_r3 (every file, 0 px). Rod E stays locked at round 2; rod S and N are
+# PARKED at round 1 as working versions, as the other tools' S and N are
+TOOL_LOCKS['f'].update({('rod', 'W'): 'thrust_rod_W_r3'})
 
 
 def tool_entry(e):
