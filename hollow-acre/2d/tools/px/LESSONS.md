@@ -4689,3 +4689,46 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   a square at her 1x; judge.py now ports it (checked pixel for pixel against the JS) and lays each tool clip's frames on it
   (<clip>_<b>_<F>_soil_4x.png). On it a furrow in the soil's own brown (u #6e5034, the base is #704a2e) vanishes: a trough
   needs the outline-dark floor and a lit lip, and a clod its outline.
+- [P1 B6 hair, measured first] Sun Haven's short hair at 1:1 on six NPCs (npc_animations walk strips for S, side and
+  back; npc_static_sprites for fronts; STUDY AND MEASURE ONLY, nothing traced, copied or kept), beside what B6 round 1
+  draws on her head (18 px of skull over a 15 px face):
+
+  | piece (facings) | over the skull | hairline, fringe | sides and ears | back and nape | shine | outline, colours |
+  |---|---|---|---|---|---|---|
+  | Nathaniel, short sides and a swept top (S E N) | top 4-5 px, sides 1-2 | 10 rows under the top at the centre, the brow 5 rows over the eyes | ears 2 px out at the eye rows (3x4 side on, a pink inner); side on a 3-4 px band of hair over the ear | a rounded close-cropped cap about 20 px wide in the hair's deep and base, its lower half a 1 px checker of the base and a warm red-brown; the nape level at the neck, ears out 2 px | on the top locks only, none on the crop | #2e1a01 all round; 5 tones, L 38-105 |
+  | Raimi, close crop (S N) | 1-2 px | 7 rows under the top, 5-6 over the eyes; the temples 2-3 px of hair to a sideburn at the ear's top | ears 1 px of skin plus the outline, 5 rows, 1-2 px out | from behind the cap to the neck in 1 px vertical streaks of two tones | 2-4 px dashes on the crown | none on the top (the hair's own deep is the silhouette), #2c1a04 lower down; 4 tones, L 39-105 |
+  | Rex, shaved (front) | 0 | none | ears 1 px out | | a 3 px near-white shine on the scalp | the top in the hair's dark red-brown; the dome in the skin ramp with 1-2 px stubble dashes in two hair tones |
+  | Vitas Varnas, classic short (front) | 2 px | the cap 7 rows over the brow, a 2 px parting gap | 2-3 px to sideburns at the ear's top; ears 2 px out, 3 rows at eye level, an outline column between the ear and the sideburn | | one 4 px highlight | #2e1a01; 4 tones, L 50-152 |
+  | Talia, pixie (3/4) | 2-4 px | 2-4 px pointed locks over one eye's side | locks to the jaw | | one break per lock | the outline broken by 6+ lock tips; 3 tones |
+  | Claude, short swept (N) | 2-3 px | | ears hidden | locks of 2-3 px to the neck, the nape tapering | one broken diagonal band | selective (the deep step on some top edges); 4-5 tones |
+
+  What it says: short hair sits 1-2 px over the skull at the sides and 2-5 px on top; ears show as 1-2 px of skin past
+  the head, outlined, with an outline column between the ear and the hair; from behind a crop is a rounded cap with the
+  nape LEVEL at the neck and both ears out, its texture a 1 px checker or vertical streaks in two dark tones; the shine
+  lives only on the longer top locks; 4-5 hair tones. (Sun Haven draws a shaved head as skin with stubble; our
+  STANDARD §7 rules short dark hair instead.)
+- [P1 B6 hair r1, my own notes] **The bald scalp is the base under every hair, so it can only lie where her bob lies**:
+  her face, eyes, neck and the shadow her bob casts on her brow stay pixel for pixel, and every new scalp pixel must sit
+  under her bob's hair layer, or the locked frames change once the bald base is installed under the bob (hair.py checks
+  bald + bob = her head part, 0 px). Her W bob is pulled in 3 px further than E's mirror, so the side skulls are sized
+  to W's (back of the skull at x34 in W, x15 in E), and from behind her bob's lower back narrows, so the ears from
+  behind are a px of skin on a join, the lobe closed a row higher than facing S.
+- [P1 B6 hair r1, my own notes] **A hair item cannot shade the skin**: the hair is its own layer in the hair slot, so
+  the cast shadow under a fringe can't be in it. The locked brow shadow her bob left (two '2' px over her left eye) stays
+  in the base, and each short hair puts its hairline or fringe right over them so they read as its shadow; the hair's
+  lowest row in its deep step carries the edge.
+- [P1 B6 hair r1, my own notes] **Ears at style 2 size**: from the front 2 px of ear plus the outline read as jug ears;
+  1 px of skin on a 1 px join plus the outline reads as an ear (Sun Haven's 1-2 px). Side on, a deep-skin contour round
+  the ear read as a scar stripe down the cheek: a C with its rim lit on the light's side, a deep bowl pixel, no ring.
+- [P1 B6 hair r1, my own drafting misreads, caught before the critic] A crop with a straight fringe over sides ending
+  level read as a BOWL CUT **[repeated: r1, r3 mushroom brim]**: a textured top over tight dark sides on the skull's own
+  line. From behind and side on, lock gaps typed as parallel diagonals STRIPE **[repeated: r11]**: gap lines of different
+  curvature from the crown, each lock its own shine break, the hem's lock ends on different rows (short side on read
+  as a helmet with a level hem until then).
+- [P1 B6 hair r1, tooling] **A doubled outline is an outline lying INSIDE the silhouette right behind another**: two
+  outline pixels side by side along the edge are one edge; test openness on 8 neighbours, or a concave corner (where the
+  outline turns into the ear) reads as doubled.
+- [P1 B6 hair r1, found] **Her locked E_up head key moves her face**: grids_f.HEM_E_UP's row y30 (the eye's lower row
+  and the cheek) is typed 1 px left of HEAD_E's, so whenever her hair flings up facing E (slash_E_1 and 2, locked and
+  installed; thrust_E_4-5, the axe and pick E locks) the lower eye row jumps a px. Not fixed here (grids_f is the hoe
+  artist's and those frames are locked); a bald base under that key needs its own bald key (hair.py reports it).
