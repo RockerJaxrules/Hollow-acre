@@ -8,7 +8,22 @@
     python3 -I concepts_fb.py review2 <folder>      round 2's critic folder (B1, B2: all 8 frames, S and N): the sheet and
                                                     a strip per version at 1x and 4x, the GIFs at the game's timing;
                                                     check also prints, round the loop, what changes frame to frame
+    python3 -I concepts_fb.py review3 <folder>      round 3's critic folder (C1, C2: all 8 frames, S and N): as round 2's,
+                                                    and every sheet, strip and GIF again on the game's dark ground (_dark);
+                                                    check also prints the axe's path round the loop: the moves after the
+                                                    hit (6 -> 7 -> 0) and how far 4 swings out from the line 3-5 (the arc)
     python3 -I concepts_fb.py show <id> <S|N> <k>   one frame printed as text with a ruler (for typing the layers)
+
+Round 3 (after the round 2 critic: B2 S 5.5 / N 4.5, B1 S 5.0 / N 2.5; B2's wind-up kept): B2's S0, S1, S4, N0 and N1
+are kept as they are (the same frames); the hit and the raised head are redrawn two ways (ROUND3). C1 follows the
+coordinator's rulings literally: the raised head a new flat view (the side of the head tilted back, a lopsided wedge
+whose bit and poll leave the silhouette) on an upright handle with 15 rows of handle under it; S5's comet straight down
+the handle's line from where the head was on 4, widening steadily to the head's width; S6 the fists down the handle to
+the head; S7 halfway back up her right side; N4 further out; N5 the comet down her right outline into the head, which
+sits half over her outline with the handle from her fist under it; N6 the head down, nothing left of the comet. C2 is
+my own: the same wedge square to a handle leaning in toward her crown; the whole hit on her right side facing S as it
+is facing N (the head in front of her right boot, the comet bowing down outside her outline the whole way into it), and
+from behind the head wholly outside her outline. Every sheet is also shown on the game's dark ground (the tilled soil).
 
 Round 2 (after the round 1 critic picked B): two versions of B, every frame 0-7 with no stand-ins (ROUND2 below). B1
 follows the critic's frame-by-frame for B; B2 is my own variation (the axe rests on her shoulder, her elbow rather than
@@ -166,7 +181,7 @@ def is_smear(rows):
 def frame(sid, f, k, smear=True):
     """a staging's frame k facing f: (chars) composed as back layers, her body, then top layers; smear=False leaves the
     smear out (the GIFs' stand-in for the follow-through, 6)"""
-    spec = (STAGINGS[sid] if sid in STAGINGS else ROUND2[sid])[f][k]
+    spec = (STAGINGS[sid] if sid in STAGINGS else ROUND2[sid] if sid in ROUND2 else ROUND3[sid])[f][k]
     base = spec['base']()
     out = np.full((C.FH, C.FW), '.', dtype='<U1')
     layers = [L for L in spec.get('layers', []) if smear or not is_smear(L[3])]
@@ -184,10 +199,10 @@ def rgba(chars):
     return C.render(chars, TONE)
 
 
-def on_ground(a):
-    """a flat frame on the plain ground (opaque)"""
+def on_ground(a, ground=None):
+    """a flat frame on the plain ground (opaque); round 3 also on the game's dark ground (GROUND_DARK)"""
     g = np.zeros_like(a)
-    g[..., :3] = C.hexrgb(GROUND)
+    g[..., :3] = C.hexrgb(ground or GROUND)
     g[..., 3] = 255
     o = a[..., 3] > 0
     g[o] = a[o]
@@ -1171,6 +1186,338 @@ BBBBBBBB.
 BBBBBB...
 """)]}
 
+# ==================================================================================================================
+# ROUND 3: B2 won round 2 (S 5.5, N 4.5); its wind-up is kept (S0, S1, S4 and N0, N1 are B2's own frames, the same
+# objects). This round redraws the HIT and the raised head, two versions, C1 (the coordinator's rulings, literally) and
+# C2 (my own answer to the same misreads), all 8 frames facing S and N, every sheet on the light ground and on the
+# game's dark ground (the tilled soil's base tone).
+# ==================================================================================================================
+ROUND3 = {}
+GROUND_DARK = '#704a2e'             # the game's tilled soil, its base tone (main.js soilTile, judge.py soil_tile): L* 35
+
+# the head RAISED (2-3), a new flat view typed once: the side of the head, tilted back so the bit points up and out,
+# a lopsided wedge (the bit's convex edge 7-8 px from the top horn down to the beard, the cheek narrowing to the eye,
+# the poll a 2-3 px stub past the handle on the other side, a notch between the beard and the eye), so its edge and
+# poll leave the silhouette as an axe's and it is never a round cap. The handle (2 px) enters the eye from below at
+# columns 7-8. _RAISE_N is its mirror (facing N the swing is on the screen's right)
+_RAISE_S = """
+.TT.........
+TTTT........
+TTTTT..TT...
+TTTTTTTTTTT.
+TTTTTTTTTTTT
+TTTTTTTTTTT.
+TTTTT..TT...
+TTTT...TT...
+.TT....TT...
+"""
+_RAISE_N = '\n'.join(r[::-1] for r in _RAISE_S.strip('\n').split('\n'))
+
+
+def rows_of(text):
+    return text.strip('\n').split('\n')
+
+
+def haft(x, y, n, dx=0, every=1, w=2):
+    """a handle in T: n rows from (x, y) (its left column), stepping dx columns every `every` rows, w px wide; a layer's
+    rows (hand-chosen staircase, as tools_f._steps, in the flat tone)"""
+    xs = [x + dx * (k // every) for k in range(n)]
+    x0 = min(xs)
+    W = max(xs) - x0 + w
+    rows = []
+    for k in range(n):
+        r = ['.'] * W
+        for i in range(w):
+            r[xs[k] - x0 + i] = 'T'
+        rows.append(''.join(r))
+    return ('top', x0, y, '\n'.join(rows))
+
+
+def at(z, x0, y0, text):
+    return (z, x0, y0, text)
+
+
+ROUND3['C1'] = {'line': 'C1, the hit redrawn (the rulings)', 'S': {}, 'N': {}}
+ROUND3['C2'] = {'line': 'C2, the hit redrawn (my own)', 'S': {}, 'N': {}}
+_C1, _C2 = ROUND3['C1'], ROUND3['C2']
+for _v in (_C1, _C2):
+    for _k in (0, 1, 4):
+        _v['S'][_k] = _B2['S'][_k]          # kept: B2's rest on the shoulder, the lift, the start of the strike
+    for _k in (0, 1):
+        _v['N'][_k] = _B2['N'][_k]
+
+# ---- C1 -------------------------------------------------------------------------------------------------------------
+# S2-3: the elbow kept (B2's arm), the fists by her ear; the handle upright, 14 rows of it between the fists and the
+# head's beard (B2 showed 11), the head raised as the wedge, slanted on it: the bit up and out past the handle's top,
+# the poll toward her
+_C1['S'][2] = {'base': lambda: body('S', 2),
+               'layers': [lay('top', 1, 26, _ELBOW_S), haft(7, 12, 14), at('top', 0, 3, _RAISE_S)]}
+_C1['S'][3] = {'base': lambda: body('S', 3),
+               'layers': [lay('top', 1, 23, _ELBOW_S), haft(7, 9, 14), at('top', 0, 0, _RAISE_S)]}
+_C1['N'][2] = {'base': lambda: body('N', 2),
+               'layers': [lay('top', 38, 26, _ELBOW_N), haft(39, 12, 14), at('top', 36, 3, _RAISE_N)]}
+_C1['N'][3] = {'base': lambda: body('N', 3),
+               'layers': [lay('top', 38, 23, _ELBOW_N), haft(39, 9, 14), at('top', 36, 0, _RAISE_N)]}
+
+# S5: the chop lands where B2's did (the head end on, centred in front of her boots, the handle slanting from both fists
+# at the right of her belly a column every 2 rows); the comet runs from where the head was on 4 (ear height, outside her
+# hair) straight down ALONG THE HANDLE'S LINE, 1 px for its first third, then widening steadily (2, 3, ... 8 px across,
+# about 7 across the stroke) under the fists and the handle into the head with no gap: no curl at its end, no hem
+_C1_COMET_S5 = """
+.M.....................   | the tail where the head was on 4 (ear height, outside her hair), 1 px
+.M.....................
+..M....................
+..M....................
+...M...................
+...M...................
+....M..................
+....M..................   | over the lower left of her hair, on the handle's line
+.....M.................
+......M................
+......MM...............   | widening steadily: 2 px
+.......MM..............
+.......MM..............
+........MM.............
+........MM.............
+........MMM............   | 3 px
+.........MMM...........
+.........MMM...........
+..........MMM..........
+..........MMMM.........   | 4 px, past her waist
+...........MMMM........
+...........MMMM........
+...........MMMMM.......   | 5 px, under the fists
+............MMMMM......
+............MMMMM......
+............MMMMMM.....   | 6 px, under the handle
+.............MMMMMM....
+.............MMMMMMM...   | 7 px
+.............MMMMMMM...
+.............MMMMMMMM..   | the head's full width (about 7 across the stroke)
+..............MMMMMMMM.
+..............MMMMMMMM.   | into the head (laid over its end)
+"""
+_C1['S'][5] = {'base': lambda: body('S', 5),
+               'layers': [lay('top', 5, 24, _C1_COMET_S5),
+                          lay('top', 16, 45, _FISTS_RB),
+                          tool('top', 18, 47, H(0, 0, 8, 1, 2)),
+                          lay('top', 19, 55, _END_S)]}
+# S6: the head stays in the bite; the fists come down the handle to just over it (2 rows of handle show, joined to the
+# head's eye), so no slant stands alone over her apron; nothing is left of the comet
+_C1['S'][6] = {'base': lambda: body('S', 6),
+               'layers': [lay('top', 17, 49, _FISTS_RB),
+                          tool('top', 20, 53, H(0, 0, 2, 0)),
+                          lay('top', 19, 55, _END_S)]}
+# S7: out of the bite and back up her right side, halfway to the rest: the fists at her right hip past her side, the
+# head trailing out beside her waist on a shallow handle
+_ARM_RHIP7 = """
+..BBBBB   | her right arm down her side to both fists at the hip, past her outline
+.BBBBBB
+BBBBBBB
+BBBBBBB
+.BBBBB.
+"""
+_C1['S'][7] = {'base': lambda: body('S', 7),
+               'layers': [tool('top', 2, 37, [(TF._H45_W, 0, 0)] + H(8, 11, 3, 2, 1)),
+                          lay('top', 14, 47, _ARM_RHIP7)]}
+
+# N4: the head swung OUT, at ear height outside her hair, 2 px further out than B2's and turned so its bit faces out
+# (the 45 degree view whose handle runs down toward her, as its lie asks); B2's fists at the front of her right shoulder
+_ARM_SHOULDER_N = """
+...BBBB..   | the elbow drops in, both fists at the front of her right shoulder, past it
+..BBBBBB.
+.BBBBBBBB
+BBBBBBBBB
+BBBBBBBB.
+BBBBBBB..
+BBBBBB...
+BBBB.....
+"""
+_C1['N'][4] = {'base': lambda: body('N', 4),
+               'layers': [tool('top', 32, 20, [(TF._H45, 4, 0)] + H(6, 11, 5, -1, 1)),
+                          lay('top', 30, 35, _ARM_SHOULDER_N)]}
+# N5: the comet from where the head was on 4, 1 px, down outside her right outline, widening to the head's full width
+# over its last third and into the head with no gap; the head (end on, the edge down) sits half over her outline at her
+# hip, the half over her drawn whole (seen past her side); the handle from her fist under it runs up across it to its
+# eye (in front of it, nearer the camera)
+_C1_COMET_N5 = """
+...........M   | the tail where the head was on 4 (ear height, outside her hair), 1 px
+...........M
+...........M
+...........M
+...........M
+...........M
+...........M
+..........M.
+..........MM   | down her right outline, clear of her hair: 2 px
+..........MM
+.........MM.
+.........MM.
+........MMM.   | the last third, widening steadily
+........MMM.
+.......MMMM.
+......MMMMM.
+.....MMMMMM.
+....MMMMMMM.   | the head's full width
+...MMMMMMM..
+..MMMMMMM...
+.MMMMMMM....   | into the head's top (the head laid over it)
+.MMMMMM.....
+..MMMMM.....
+"""
+_N5_FIST = """
+.BBBB.   | her right fist past her hip, on the handle
+BBBBBB
+BBBBBB
+.BBBB.
+"""
+_ARM_DOWN_N = """
+BBBBBBB   | from behind her right arm down her side from the shoulder (filling the notch the bare body leaves) to the hip
+BBBBBBB
+..BBBB.
+..BBBB.
+..BBBB.
+..BBBB.
+..BBBB.
+..BBBB.
+..BBBB.
+..BBBB.
+..BBBB.
+..BBBB.
+..BBBB.
+..BBBB.
+"""
+_C1['N'][5] = {'base': lambda: body('N', 5),
+               'layers': [lay('back', 31, 22, _C1_COMET_N5),
+                          lay('top', 28, 39, _ARM_DOWN_N),
+                          lay('top', 27, 42, _END_S),
+                          tool('top', 30, 42, H(0, 0, 11, 0)),
+                          lay('top', 30, 53, _N5_FIST)]}
+# N6: the head stays down; the fist a row lower on the handle; nothing is left of the comet (no stub)
+_C1['N'][6] = {'base': lambda: body('N', 6),
+               'layers': [lay('top', 28, 40, _ARM_DOWN_N),
+                          lay('top', 27, 42, _END_S),
+                          tool('top', 30, 42, H(0, 0, 12, 0)),
+                          lay('top', 30, 54, _N5_FIST)]}
+# N7: back up her right side (B2's), the head out beside her shoulder
+_C1['N'][7] = _B2['N'][7]
+
+# ---- C2: my own answer to the same misreads --------------------------------------------------------------------------
+# The whole swing stays on her RIGHT side facing S as it does facing N: the head lands in front of her right boot, so the
+# comet runs down outside her outline the whole way (it never crosses her hair or her body, where a light band read as a
+# sash or a sword in round 1) and into the head along the handle's line, bowing out only past her hair; from behind
+# the head lands wholly outside her right outline at her hip, every pixel of it seen, the handle in view from her fist to
+# it. The raised head is the same wedge, but SQUARE to a handle that leans in toward her crown (one lie, as a real axe),
+# so the wind-up's head starts inward, swings out on 4 and comes back in on 5: an arc both ways
+_C2['S'][2] = {'base': lambda: body('S', 2),
+               'layers': [lay('top', 1, 26, _ELBOW_S), haft(11, 13, 13, -1, 3), at('top', 4, 4, _RAISE_S)]}
+_C2['S'][3] = {'base': lambda: body('S', 3),
+               'layers': [lay('top', 1, 23, _ELBOW_S), haft(11, 10, 13, -1, 3), at('top', 4, 1, _RAISE_S)]}
+_C2['N'][2] = {'base': lambda: body('N', 2),
+               'layers': [lay('top', 38, 26, _ELBOW_N), haft(35, 13, 13, 1, 3), at('top', 32, 4, _RAISE_N)]}
+_C2['N'][3] = {'base': lambda: body('N', 3),
+               'layers': [lay('top', 38, 23, _ELBOW_N), haft(35, 10, 13, 1, 3), at('top', 32, 1, _RAISE_N)]}
+
+# S5: the fists at her right hip, past her outline; the handle slanting down from them into the head end on in front of
+# her right boot (half on the ground beside it); the comet from where the head was on 4, outside her hair and her side,
+# 1 px, widening steadily to the head's width over its last third, into the head along the handle's line
+_C2_COMET_S5 = """
+...M............   | the tail where the head was on 4 (ear height, outside her hair), 1 px
+...M............
+...M............
+..M.............
+..M.............
+..M.............
+..M.............
+..M.............
+..M.............
+MM..............   | 2 px, bowing out past the flick of her hair, a px clear of it
+MM..............
+MM..............
+MM..............
+.MM.............
+.MMM............   | 3 px
+..MMM...........
+...MMM..........
+...MMM..........
+...MMMM.........   | 4 px, the last third: widening steadily, outside her fists
+....MMMM........
+....MMMM........
+....MMMMM.......   | 5 px, along the handle's line
+.....MMMMM......
+.....MMMMM......
+.....MMMMMM.....   | 6 px
+......MMMMMM....
+......MMMMMMM...   | 7 px
+.......MMMMMMM..
+.......MMMMMMMM.   | the head's full width (about 7 across the stroke)
+........MMMMMMMM   | into the head (laid over its end)
+........MMMMMMMM
+........MMMMMMMM
+"""
+_FISTS_RH = """
+.BBBBB   | both fists at her right hip, a px or two past her outline (the arms inside it)
+BBBBBB
+BBBBBB
+.BBBBB
+"""
+_C2['S'][5] = {'base': lambda: body('S', 5),
+               'layers': [lay('top', 3, 25, _C2_COMET_S5),
+                          lay('top', 14, 44, _FISTS_RH),
+                          tool('top', 13, 48, H(0, 0, 7, 1, 3)),
+                          lay('top', 11, 55, _END_S)]}
+# S6: the follow-through holds the bite: the head, the handle and the fists as they landed (the handle on the ground
+# outside her outline, never over her apron), she rises a px; nothing is left of the comet
+_C2['S'][6] = {'base': lambda: body('S', 6),
+               'layers': [lay('top', 14, 44, _FISTS_RH),
+                          tool('top', 13, 48, H(0, 0, 7, 1, 3)),
+                          lay('top', 11, 55, _END_S)]}
+# S7: out of the bite and back up her right side, halfway to the rest (the bite is nearer her right side here, so the
+# head rises higher on 7 and the moves either side of it are even): the fists at her right hip, the head beside her waist
+_C2['S'][7] = {'base': lambda: body('S', 7),
+               'layers': [tool('top', 0, 33, [(TF._H45_W, 0, 0)] + H(8, 11, 3, 2, 1)),
+                          lay('top', 12, 43, _ARM_RHIP7)]}
+
+# N5: the head lands wholly outside her right outline at her hip (end on, the edge down, every pixel seen); her right fist
+# at her hip under it, the handle running up out of it to the head's eye beside her; the comet from where the head was on
+# 4 straight down outside her outline into the head's top
+_C2_COMET_N5 = """
+.......M..   | the tail where the head was on 4 (ear height, outside her hair), 1 px
+.......M..
+.......M..
+.......M..
+.......M..
+.......M..
+.......M..
+.......M..
+.......MM.   | down outside her right outline: 2 px
+.......MM.
+......MM..
+......MM..
+......MMM.   | the last third, widening steadily
+.....MMMM.
+.....MMMM.
+....MMMMM.
+...MMMMMM.
+..MMMMMMM.   | the head's full width
+..MMMMMMM.
+.MMMMMMMM.   | into the head's top
+.MMMMMMM..
+"""
+_C2['N'][5] = {'base': lambda: body('N', 5),
+               'layers': [lay('back', 33, 21, _C2_COMET_N5),
+                          lay('top', 28, 39, _ARM_DOWN_N),
+                          lay('top', 32, 41, _END_S),
+                          tool('top', 33, 44, H(0, 0, 9, 0)),
+                          lay('top', 31, 53, _N5_FIST)]}
+_C2['N'][6] = {'base': lambda: body('N', 6),
+               'layers': [lay('top', 28, 40, _ARM_DOWN_N),
+                          lay('top', 32, 41, _END_S),
+                          tool('top', 33, 44, H(0, 0, 10, 0)),
+                          lay('top', 31, 54, _N5_FIST)]}
+_C2['N'][4] = _C1['N'][4]
+_C2['N'][7] = _C1['N'][7]
+
 # ---- checks and the critic's folder ---------------------------------------------------------------------------------
 HEADS = ('_HEAD_UP', '_HEAD_UP_W', '_READY_E', '_READY_W', '_H45', '_H45_W', '_H45CW', '_H45CW_W')
 
@@ -1179,7 +1526,8 @@ def check():
     """every typed layer inside the frame and in B, T or M only; every frame drawn; the axe the locked head's size"""
     bad = 0
     metal = {n: sum(ch in 'smble' for ch in getattr(TF, n)) for n in HEADS}
-    for sid, st, drawn in [(i, v, DRAWN) for i, v in STAGINGS.items()] + [(i, v, ALL) for i, v in ROUND2.items()]:
+    for sid, st, drawn in ([(i, v, DRAWN) for i, v in STAGINGS.items()] + [(i, v, ALL) for i, v in ROUND2.items()]
+                           + [(i, v, ALL) for i, v in ROUND3.items()]):
         for f in 'SN':
             for k in drawn:
                 if k not in st[f]:
@@ -1200,7 +1548,9 @@ def check():
                 print('%s %s%d  body %4d  axe %3d  smear %3d' % (sid, f, k, n['B'], n['T'], n['M']))
     print('the locked heads, metal px each (one size):', metal)
     print('the end-on head (round 2), its flat px:', sum(ch == 'T' for ch in _END_S))
-    return bad + check2()
+    stub = sum(r[7:9].count('T') for r in rows_of(_RAISE_S)[6:])      # its last 3 rows carry the handle at columns 7-8
+    print('the raised head (round 3): %d flat px of head and %d of handle stub' % (_RAISE_S.count('T') - stub, stub))
+    return bad + check2() + check3()
 
 
 def check2():
@@ -1208,7 +1558,7 @@ def check2():
     from the frame before, and how far the axe (its T pixels' middle) moves; a frame the same as the one before, or one
     where neither she nor the axe moves, fails"""
     bad = 0
-    for sid in sorted(ROUND2):
+    for sid in sorted(ROUND2) + sorted(ROUND3):
         for f in 'SN':
             fr = [frame(sid, f, k) for k in ALL]
             line = []
@@ -1225,12 +1575,42 @@ def check2():
     return bad
 
 
-def tiles_of(frames, scale):
-    return [Image.fromarray(on_ground(rgba(c)), 'RGBA').resize((C.FW * scale, C.FH * scale), Image.NEAREST)
+def check3():
+    """round 3: the kept frames are B2's own (the same objects); the axe's path round the loop (the middle of its T
+    pixels, as check2): the moves after the hit (6 -> 7 -> 0: round 2's critic saw a 25 px snap from 6 to 7) and how
+    far 4 lies out from the line from 3 to 5 (the arc: round 2's N moved along one vertical line and pumped); 4 within
+    2 px of that line fails"""
+    bad = 0
+    for sid in sorted(ROUND3):
+        v = ROUND3[sid]
+        for f, keep in (('S', (0, 1, 4)), ('N', (0, 1))):
+            for k in keep:
+                if v[f][k] is not ROUND2['B2'][f][k]:
+                    print(sid, f, k, 'is not B2\'s kept frame'); bad += 1
+        for f in 'SN':
+            mid = []
+            for k in ALL:
+                ys, xs = np.nonzero(frame(sid, f, k) == 'T')
+                mid.append((xs.mean(), ys.mean()))
+            mv = [((mid[k][0] - mid[k - 1][0]) ** 2 + (mid[k][1] - mid[k - 1][1]) ** 2) ** .5 for k in ALL]
+            (x3, y3), (x4, y4), (x5, y5) = mid[3], mid[4], mid[5]
+            # the signed distance of 4 from the line 3-5, positive outward (her right: the screen's left facing S)
+            d = ((x5 - x3) * (y4 - y3) - (y5 - y3) * (x4 - x3)) / (((x5 - x3) ** 2 + (y5 - y3) ** 2) ** .5)
+            out = d if f == 'S' else -d
+            print('%s %s  the axe\'s middle: %s;  6->7 %.1f px, 7->0 %.1f px;  4 lies %.1f px out from the line 3-5'
+                  % (sid, f, ' '.join('%d(%d,%d)' % (k, round(x), round(y)) for k, (x, y) in enumerate(mid)),
+                     mv[7], mv[0], out))
+            if out < 2:
+                print(sid, f, 'the strike does not arc out (4 within 2 px of the line from 3 to 5)'); bad += 1
+    return bad
+
+
+def tiles_of(frames, scale, ground=GROUND):
+    return [Image.fromarray(on_ground(rgba(c), ground), 'RGBA').resize((C.FW * scale, C.FH * scale), Image.NEAREST)
             for c in frames]
 
 
-def row_sheet(rows, labels, scale, split=5, gap=2, mid=10):
+def row_sheet(rows, labels, scale, split=5, gap=2, mid=10, ground=None):
     """rows of frames on the plain ground, a label over each row, a wider gap between S (first `split`) and N"""
     fw, fh = C.FW * scale, C.FH * scale
     n = max(len(r) for r in rows)
@@ -1244,7 +1624,7 @@ def row_sheet(rows, labels, scale, split=5, gap=2, mid=10):
         d.text((6, y - 1), t, fill=(20, 18, 24, 255))
         y += lab
         x = 6
-        for i, im in enumerate(tiles_of(r, scale)):
+        for i, im in enumerate(tiles_of(r, scale, ground or GROUND)):
             if i == split:
                 x += mid * scale
             out.alpha_composite(im, (x, y))
@@ -1303,6 +1683,32 @@ def review2(out):
         row_sheet(rows, labels, sc, split=8).save(os.path.join(out, 'versions_all_%dx.png' % sc))
 
 
+def review3(out):
+    """round 3's critic folder: as round 2's (the sheet, C1 and C2 a row each: S 0-7, then N 0-7, and a strip per
+    version, at 1x and 4x; each version's swing at the game's timing as GIFs at 1x and 4x), every sheet and GIF on the
+    light ground and again on the game's dark ground (_dark)"""
+    os.makedirs(out, exist_ok=True)
+    durs = [THRUST_REST_MS + THRUST_MS[0]] + THRUST_MS[1:]
+    for tag, ground in (('', GROUND), ('_dark', GROUND_DARK)):
+        rows, labels = [], []
+        for sid in sorted(ROUND3):
+            r = [frame(sid, 'S', k) for k in ALL] + [frame(sid, 'N', k) for k in ALL]
+            rows.append(r)
+            labels.append('%s    S 0-7                N 0-7' % sid)
+            for sc in (1, 4):
+                row_sheet([r], [labels[-1]], sc, split=8, ground=ground).save(
+                    os.path.join(out, 'version_%s_strip%s_%dx.png' % (sid, tag, sc)))
+            for f in 'SN':
+                fr = [on_ground(rgba(frame(sid, f, k)), ground) for k in ALL]
+                for sc in (1, 4):
+                    ims = [Image.fromarray(a, 'RGBA').convert('RGB').resize((C.FW * sc, C.FH * sc), Image.NEAREST)
+                           for a in fr]
+                    ims[0].save(os.path.join(out, 'version_%s_%s_gametiming%s_%dx.gif' % (sid, f, tag, sc)),
+                                save_all=True, append_images=ims[1:], duration=durs, loop=0, disposal=2)
+        for sc in (1, 4):
+            row_sheet(rows, labels, sc, split=8, ground=ground).save(os.path.join(out, 'versions_all%s_%dx.png' % (tag, sc)))
+
+
 if __name__ == '__main__':
     if sys.argv[1] == 'check':
         sys.exit(1 if check() else 0)
@@ -1310,5 +1716,7 @@ if __name__ == '__main__':
         review(sys.argv[2])
     elif sys.argv[1] == 'review2':
         review2(sys.argv[2])
+    elif sys.argv[1] == 'review3':
+        review3(sys.argv[2])
     elif sys.argv[1] == 'show':
         show(frame(sys.argv[2], sys.argv[3], int(sys.argv[4])))
