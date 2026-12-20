@@ -5709,3 +5709,54 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B5 clothes r4, tooling] **Count every row before it goes in**: a side view typed by eye came out one column off on
   half its rows (a skirt shifted, a sash open at its end); writing each row against a ruler and asserting its width
   before the paste caught every slip after that.
+- [P1 B5 clothes r4, the critics] **Folds that mottle and planes that read**: both critics put round 4's gap in one place:
+  our folds were 1 px stair-stepped lines that blur into mottling at 1x, where the best hidden pieces read from their
+  silhouette plus three clean value planes (lit, mid, shade) with a clear hem band and broad ridge folds. A fold is a 2 px
+  ridge with its valley beside it, tapering, one to three of them; crossing 1 px creases read as tears or seams.
+- [P1 B5 clothes r4, the critics] **From behind a straight light-shade diagonal is a sewn panel**: the nightgown's back,
+  split from the hand on her hip to the hem, read as two flat triangles. The shade is a plane that follows the body (in
+  under the lit shoulder blade, in at the waist, out over the hip), with at most a short fold from the hand into it.
+- [P1 B5 clothes r4, the critics] **A trim band on the shoulder line is a yoke or a strap; a puff must bulge the outline**:
+  the puff sleeves' cream band sat on the shoulder S, E and W, and the puffs stayed inside the arm's width. The puff
+  bulges 1-2 px past the arm at its middle, gathered at the shoulder and into the band, and the band is the sleeve's
+  lower edge round the arm. And a collar drawn as one cream band from the front is a bib (two rounded lobes parting under
+  the chin); a bow's two tails splaying from behind are crossed straps; a 1 px bow at the neck is invisible at 1x.
+- [P1 B5 clothes r4, the critics] **A polish that changes a pixel at 1x is not adopted**: the skirt polish scored the same
+  in both critiques (B: no difference at 1x), so the lock stayed. A polish earns a new lock only by a change seen at 1x.
+- [P1 B5 clothes r5, measured first] Sun Haven's player tops at native 1x (30 pieces: tees, long sleeves, button-ups and
+  sweaters, their back and side views) and the seasonal NPCs' tees, shirts and sweaters (study and measure only, nothing
+  traced or kept):
+
+  | measure | Sun Haven | ours, round 5 |
+  |---|---|---|
+  | the back's value layout | two values on a tee or a long sleeve: a lit central plane 11-20 L* over the field, widest at the shoulder blades and rounding off above the hem, the sides and the hem row in the field (Star 29/40/29 L* left/middle/right, Fish 19/36/19, Snowflake 22/36/22, Long Sleeve 26/41/26) | lit at the shoulder blades (our light is top left in every facing), the mid the big plane, the shade massed in the right third, a hem band a step down |
+  | bagginess | a tee's piece 14-18 px at its widest (the sleeve stubs) against an 8 px hem; a sweater's 20 against 10 (a pixel baggier each side at the hem, two at the shoulders) | the sweater's body a px wider than the tee's each side, its rib pulled in a px; its sleeves 1-2 px off the arm |
+  | sleeves | the stubs angle down off the shoulder 3-5 px past the body; worn, a tee's sleeve ends mid upper arm in a darker band, a shirt's at the elbow in a cuff band, a sweater's at the hand in a light cuff | tee mid upper arm, a darker hem band; long tee to the wrist, a narrow darker cuff; shirt rolled above the elbow, a lit roll a px wider; sweater billowing into a ribbed cuff narrower than the billow |
+  | neck and collar | a tee's back neckline one dark row across the nape; a button-up's collar 2-3 px light wings either side of the neck, its placket a darker column with two light button pixels | the tee a dark neckline over a lit rib row; the shirt two lit points either side of a small V, a placket seam with two lit buttons, from behind a lit band between two dark lines; the sweater a 2-row ticked rib |
+  | hem | a tee's last row in the field; a sweater's hem a band of its own value (Mushroom 72 over 42, Snow Day Cozy light bands top and bottom, Sheer Green 20 under 41) | tee and long tee a hem band a step down; the shirt a curved tail (the middle two rows under the sides); the sweater a 2-row ticked rib under the body's shaded underside |
+  | texture | knit (stripes, a checker) only on sweaters; a tee's front a print or nothing | the sweater's ribs only, the body plain |
+  | colours a piece | 2-6 plus the outline | 4 plus the outline, each ramp hue-shifted (tee 112 to 218, long tee 88 to 306, shirt 228 to 284, sweater 88 to 353) |
+
+  What it says: at this density a top is a silhouette, two or three planes and its edges; the garment is named by the
+  sleeve's end, the neck and the hem, each a band of its own value, not by marks on the front.
+- [P1 B5 clothes r5, my own notes] **A lit band down the whole left edge is a stripe, not a plane**: every first draft lit
+  the left two columns of the front from the bust to the hem; beside the arm and the placket they read as vertical
+  stripes. The lit plane belongs at the shoulder and the bust's top (the light top left), the mid is the big plane, the
+  shade is massed in the right third; side on the lit back edge is the light side and stays.
+- [P1 B5 clothes r5, my own notes] **A ridge touching the lit plane is a squiggle**: the tee's pull fold ran out of the
+  lit band at the hand and its valley stood upright, so it read as an S. With the mid between the lit plane and the ridge,
+  the ridge 2 px at the hand tapering to 1 px and the valley running parallel on its far side, it reads as one pull.
+- [P1 B5 clothes r5, my own notes] **Her wrists set where a long sleeve ends**: the bent arm's wrist is row 45 (her hand
+  on rows 46-48), the hanging arm's rows 47-48 (the hand from row 49); her blouse's sleeves stop at the elbow on the
+  hanging arm, so a long sleeve is longer than anything she wears. Facing N her right arm's elbow is at x37, the edge of
+  her body box: a sleeve or a roll on that arm grows inward only, so the sweater's billow there goes toward her back.
+- [P1 B5 clothes r5, my own notes] **The night median of a top sits on its shade step**: with the outline counted, every
+  top's median letter was its shade (R) in every facing. The long tee's oatmeal R (0.233 by moonlight) sat 0.072 from her
+  skin from behind, where her visible skin is the neck's and hands' shade; a shade step one notch darker (0.211) passes.
+  Facing W the hair contact is the sleeve's back edge against the bob's darkest strands (0.095): lit a step, it passes.
+- [P1 B5 clothes r5, my own notes] **A thick crew neck covering the neck's last row is a mock neck**: facing S her neck
+  shows two rows under the chin; the sweater's rib over the lower one left the head sitting on the band. The neckline a
+  row higher than the tee's with the 2-row rib under it keeps a row of neck and still reads thick.
+- [P1 B5 clothes r5, tooling] **Type a part, replace it whole**: a small helper wrote each part's rows with their widths
+  asserted, and replaced a named block whole when it was redrawn, so no row went in a column off; the check's open-pixel
+  lint found the two sleeve corners whose outline staircase missed a step.
