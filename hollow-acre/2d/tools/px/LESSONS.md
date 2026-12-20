@@ -4912,3 +4912,41 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B6 hair drill d2, my own notes] **Shine pieces typed as blocks read as spots; a crescent reads as a piece of its
   clump**: from behind 3x2 and 2x2 blocks of F read as four lights in a row; shifting each piece's second row a pixel
   the way its clump falls (left on the left, right on the right) made them read as the clumps' lit tops.
+- [P1 B4 rod, measured first] Sun Haven's one fisher at 1:1 (npc_animations/Peter_fish_frames.png: 17 frames of 54x56,
+  the GIF at 250 ms a frame; STUDY AND MEASURE ONLY, nothing traced, copied or kept; INDEX.md lists no other fishing or
+  casting strip), beside today's rod (src/toolfx.js drawRod and rodFrame, src/fish3.js fishDraw, spr/lpc/farmer_rod.json)
+  and ours:
+
+  | measure | Peter (three 4-frame loops: S 0-4, the 4 repeated as 5-8; right 9-12; left 13-16) | today's rod | ours, rod round 1 |
+  |---|---|---|---|
+  | what it shows | a HOLD only: no wind-up, no cast, no release; the line already out | the fishing drives the frames (rodFrame): 1-3 by the power as it swings up and down (about 410, 230 and 810 ms on the way up), 4-5-6 for 120 ms each from the release, 7 while waiting, a bite 6/7 every 110 ms, the fight 5/6 every 90 ms; 0 never shown | today's frames and states; 0 holds the rod as 7 |
+  | how it is held | both hands at the belly, the reel (4x3 navy, one lit px) between them facing S, just in front of the fists side on | one grip point a frame, the fists sheet over it | one hand: her near fist on a charcoal grip at the waist (side on), the reel just above it |
+  | length | reel to tip 26 px side on, 23 facing S, against his 53 px (hat included): about half his height | 30 px from the grip, 4 behind it, reaching a tile ahead (past the 48 px cell) | 23 px fist to tip, 28-29 with the grip, inside the cell |
+  | angle and bend | side on 40-45 degrees up and forward (one column a row), its last 3-4 px flattening under the line; facing S nearly upright (72), leaning out over the hair beside the face, not across it | the hold 25 degrees, the follow-through 10-15 | side on 58 (hold), 45 (follow-through); 5 bends from 64 to 45 over its last third |
+  | build | side on 1 px of mid brown between a dark brown top edge and a near-black underside (3 px in all), the last 3 px the dark brown alone; facing S 2 px (lit and shaded) in the outline | a 1-2 px shaft in the grade's two colours, a charcoal grip, a 2x2 pale reel, three pale guide dots | the shaft's lit v in the outline, 2 px (v w) near the reel, a 2 px dark tip; ROD_COL's own bamboo pair |
+  | the line | part of the sprite: 1 px grey hanging 1-3 px under the rod from the tip to the reel | the engine's from the tip: on the wind-up 3 px and the float hanging under the tip; on the cast the float flying 560 ms from the tip on an arc; then sagging to the float | the engine's, from our tip each frame |
+  | motion | 49-151 px a frame: the tip dips 1 px and the rod's lower half flexes 1-2 px on two frames of four; ribbons flutter; the body still | per frame by the grip table, rotated in 3 degree steps | the cast in the body: the load on 2-3, a px forward on 4, the knees giving on 5-6 |
+
+  What it says: Sun Haven's fishing is a still hold with the rod well out and up, the line close along it and the tip
+  bending a little; the cast has to be ours. A rod reads at 1x as a slender light line with a dark edge and a tip that
+  ends fine, half the figure's height, held at the belly.
+- [P1 B4 rod r1, my own notes] **The rod's frames are the fishing's, not a timer's**: 1-3 follow the power meter up AND
+  down (1-2-3-2-1...), so the wind-up must read as a depth at any order, and 3 is held longest (the max cast is let go
+  there); the release is 4, the moment castT starts, so the float leaves the tip drawn on 4. And while the power builds
+  the engine hangs the float 2-10 px under the tip: keep each wind-up tip where that hanging float clears her head.
+- [P1 B4 rod r1, my own notes] **The 48 px cell caps a long rod's angle**: 23 px from a fist at the front of her waist
+  reaches the cell's edge at about 45 degrees, so side on the rod can't lie lower than that; the follow-through and the
+  bite's dip live between 45 and 60 degrees, and a bend toward the tip costs columns (the whip's base had to stand
+  steeper than the release's to bend inside the frame).
+- [P1 B4 rod r1, my own notes] **A forward rod from a fist under her chin crosses her face unless it leans 60-65
+  degrees or less, or starts in front of her collar**: side on her face's front is at x 33-34, so an upright rod from a
+  fist at the bust (x 32-33) lies along it; the lift (76) keeps 2 px of background in front of her nose, and anything
+  past vertical must start behind her face (the fist at the back of her crown, the axe's raised arm).
+- [P1 B4 rod r1, my own drafting misreads, caught before the critic] A pale smear run into the tip on the release read
+  as a CROOK or cane at 1x **[repeated: hoe r1 "a 1 px hairline reads as a tall J or a cane"]** (on a thin tool the
+  smear continues the tool's own line); detached a px it was a floating grey eyebrow. A drooped tip turned back 2 px
+  read as a hook: end a rod straight, the last 2 px the outline alone.
+- [P1 B4 rod r1, tooling] **A tool's bottom row against a fist must be closed by the fist's outline or its own**: where
+  the rod's 2 px thick end met the fist's top corner the lint found its w open to the background below (the fist's
+  outline stops a px short); an outline pixel there closes it. And the rod's own lint needs her body under it (sample.py
+  check_tools composes the body for the rod as for the other tools), or every grip reads as open.
