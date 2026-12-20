@@ -4818,3 +4818,35 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B4 can r1, my own notes] **A W can is not one rule**: the tank's light follows each row's run in E's order (the lit
   side on the screen's left), but the spout and the rose are true mirrors (a tube rising to the left has its lit top at
   the right of each row; the rose faces the way the spout runs).
+- [P1 B6 hair drill d1, measured first] How Sun Haven builds short hair from big clumps, at 1:1 (npc_animations
+  Claude, Tonya, Liam and Nathaniel _walk_frames, frame 0 facing S and frame 10 facing N, and their npc_static_sprites
+  fronts; STUDY AND MEASURE ONLY, nothing traced, copied or kept; colour steps ranked dark to light):
+
+  | head | clumps (S) | width, taper | shine | tips breaking the outline | back (N) | the outline where lit |
+  |---|---|---|---|---|---|---|
+  | Claude (blond, short, swept and messy) | 5-6 across 27 px | 4-6 px, hanging to points over 3-4 rows (5 to 2 px) | one piece per clump of the palest step (#ded863), 2-3 rows by 4-5 px, the light step (#e4b727) round it, broken by 1-3 px of the base and deep between clumps; the band sits at mid height and climbs a few rows to one side | S 8 (1 on top, 5-6 down one side, 1-2 the other); N 7 (4 stepping out down one side on rows 5, 11, 15, 19) | the crown at the top with the clumps falling from it; a big lit area (light plus the shine in 4 pieces, 3-6 px wide) across the upper middle of the back; the lower third base and deep, the clump lines converging on a rounded nape that narrows from 26 to 14 px over the last 5 rows | #472e2e all round, the same on the lit crown as on the shadow side (34 lit-edge px of 34) |
+  | Liam (dark brown, curls) | 5 | 4-7 px | 3 small pale pieces (2-4 px) in one band, one per clump | S 8 (3 hooked curls on top, 3 on one side); N 6 | the crown the darkest (deep), the pale pieces across the lower middle (4 pieces, rows 13-19 of 25), the hem in lock tips on 2-3 rows with a 1 px gap | #332016 all round, the tucks inside in the same colour |
+  | Tonya (cream, long curls) | 5-6 | 5-8 px | a near-white piece on top of each clump, mauve undersides | many (long hair) | big clumps falling, each lit on top and mauve under | #472e16 all round |
+  | Nathaniel (near-black, swept top, close back) | 3 on top | 4-6 px, swept | small pieces on the top locks only | S 3, N 2 | a swept top, a dark band, then a 1 px checker; the nape level, the ears out | #2e1a01 (the body's own) all round |
+
+  What it says: the clumps are big (4-7 px) and on the lit side their BODIES are lit (the light step most of the clump,
+  the palest step inside it), the dark kept to the gaps, the undersides and the nape; the shine is one piece per clump,
+  4-5 px wide and 2-3 rows, in a band broken by 1-3 px gaps; 6-8 tips break the outline, most of them sideways and on
+  different rows, few pointing up; from behind the crown is at the top with the clumps falling from it, a lit band
+  across the upper middle, the lower third darker, the nape rounded or tipped on 2-3 rows. **The hair's outline is ONE
+  colour all round, lit or not**: the hair's own darkest, lighter and warmer than the body's #2e1a01 on light hair
+  (blond #472e2e, cream #472e16), the body's own on black hair. None of the four lightens the outline on the lit crown,
+  so our selective outline (B on lit edges, round 2) is our rule, not theirs; our ramp's A (#461a2b) is the same step
+  as Claude's #472e2e.
+- [P1 B6 hair drill d1, my own notes] **Shine pieces 2-3 px wide read as dashes at 1x; 4-5 px with a 1-2 px break read
+  as a band**: the drill's first drafts put 2-3 px of F in each clump and the back read as four separate spots.
+- [P1 B6 hair drill d1, my own notes] **Spokes from one crown point read as stripes when their borders run straight
+  and evenly spaced** [repeated: r11 scallop shell, r19 wicker]: fan them (each border tilting its own way, the outer
+  clumps wider), and run a B line along a border for 2-3 rows only, the rest by value; two vertical B lines 6 px apart
+  on the lower back read as drapes until broken.
+- [P1 B6 hair drill d1, my own notes] **A 1 px skin notch between nape tips turns a dark hem into lock tips at 1x**:
+  three tips ending on rows 31, 32 and 34 with the nape's skin between them read as locks; the same tips joined by a
+  dark hem row read as one rounded cap.
+- [P1 B6 hair drill d1, my own notes] **Clumps fanning over the top from behind the crown give a smooth front
+  silhouette**: variant B's front has 4 tips where the parting-led variant A has 6; tips come from clump ENDS on the
+  silhouette, so a layout whose clumps end inside (on the brow, the temple) needs its side locks to end outside.
