@@ -26,7 +26,8 @@ P1 B4: a tool clip (thrust_axe, thrust_pick, thrust_hoe) whose body draws the to
 the game's order (the back part, the body, the front part, the smear on its own z), and its TODAY rows wear today's stamped
 tool (src/toolfx.js ported, read only: the grip table, the 3x3 majority rotation, frame 4's smear, the fists sheet);
 --notool shows the body alone. Thrust clips also get <clip>_<b>_<F>_gametiming.gif (main.js TH over 0.72 s, 400 ms at
-the ready between swings) and, with a tool, today_<clip>_<F>_gametiming.gif.
+the ready between swings) and, with a tool, today_<clip>_<F>_gametiming.gif and <clip>_<b>_<F>_soil_4x.png (the frames
+over the game's own tilled soil, 1:1, then at 4x).
 """
 import json, os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -402,6 +403,72 @@ def gif_timed(frames_rgba, path, durs, scale=4, bg=(58, 56, 62)):
     ims[0].save(path, save_all=True, append_images=ims[1:], duration=durs, loop=0, disposal=2)
 
 
+# ---- P1 B4 hoe round 5: a tool clip's frames over the game's own tilled soil (both round 4 critics had no soil to judge the
+# bite, the furrow and the clods against). The farm's tilled square is painted in code, not a sprite: src/main.js soilTile
+# (a dry square, every neighbour tilled: no bank or rim) from src/world.js hash, ported here read only and checked pixel
+# for pixel against the JS (four field squares, 0 px). The game draws it at 32 px a square at the same 1x as her 48x64
+# frames (world.js PPM 32, the player drawn 48x64 at X-24, Y-60), so the frames sit on it 1:1, then the view is scaled up
+SOIL_I0, SOIL_J0 = 3, 2      # the farm field's squares (world.js FIELD: 10 x 8 squares from i 0, j 0)
+
+
+def _i32(v):
+    v &= 0xffffffff
+    return v - (1 << 32) if v & 0x80000000 else v
+
+
+def soil_hash(x, z):
+    """src/world.js hash(x, z), exactly (Math.imul is a 32-bit multiply)"""
+    h = _i32(((int(x) * 374761393 + int(z) * 668265263) & 0xffffffff) * 1274126177)
+    h = _i32(h ^ ((h & 0xffffffff) >> 13))
+    h = _i32((h & 0xffffffff) * 1103515245)
+    return ((h & 0xffffffff) & 0xffff) / 65535
+
+
+def soil_tile(i, j):
+    """src/main.js soilTile(i, j, up, dn, lf, rt, wet) for a dry square with every neighbour tilled: 32x32 RGBA"""
+    base, dark, light = (112, 74, 46), (84, 54, 32), (140, 98, 62)
+    D = np.zeros((32, 32, 4), np.uint8)
+    for y in range(32):
+        for x in range(32):
+            wx, wy = i * 32 + x, j * 32 + y
+            n = soil_hash(wx >> 1, wy >> 1)
+            col = light if n > .82 else dark if n < .18 else base
+            fy = (wy + ((wx >> 3) & 1)) % 11
+            if fy == 0:
+                col = dark
+            elif fy == 1:
+                col = tuple(c * .92 for c in col)
+            elif fy == 2:
+                col = light
+            D[y, x] = [int(np.floor(c + .5)) for c in col] + [255]
+    for k2 in range(4):
+        h = soil_hash(i * 13 + k2, j * 7 + k2 * 3)
+        cx, cy = 3 + int((h * 97) % 26), 4 + int((h * 61) % 23)
+        D[cy, cx:cx + 2] = light + (255,)
+        D[cy + 1, cx:cx + 2] = dark + (255,)
+    return D
+
+
+def soil_view(frames, path, scale=4, gap=8):
+    """one facing's frames side by side on one stretch of tilled soil (gap px of soil round each), numbered above"""
+    w, h = gap + len(frames) * (48 + gap), 64 + 2 * gap
+    ground = np.zeros((h, w, 4), np.uint8)
+    for ty in range(h // 32 + 1):
+        for tx in range(w // 32 + 1):
+            t = soil_tile(SOIL_I0 + tx, SOIL_J0 + ty)
+            ground[ty * 32:ty * 32 + 32, tx * 32:tx * 32 + 32] = t[:h - ty * 32, :w - tx * 32]
+    im = Image.fromarray(ground, 'RGBA')
+    for k, a in enumerate(frames):
+        im.alpha_composite(Image.fromarray(a, 'RGBA'), (gap + k * (48 + gap), gap))
+    im = im.resize((w * scale, h * scale), Image.NEAREST)
+    out = Image.new('RGBA', (im.width, im.height + 14), BG)
+    out.alpha_composite(im, (0, 14))
+    d = ImageDraw.Draw(out)
+    for k in range(len(frames)):
+        d.text(((gap + k * (48 + gap)) * scale, 1), str(k), fill=(236, 232, 222, 255))
+    out.save(path)
+
+
 def clip_judge(clip, out, dirs, speed=3, looks=None, notool=False):
     os.makedirs(out, exist_ok=True)
     rows, tool = clip_rows(clip)
@@ -449,6 +516,8 @@ def clip_judge(clip, out, dirs, speed=3, looks=None, notool=False):
                     if per_frame:
                         gif_timed(today, os.path.join(out, 'today_%s_%s_gametiming.gif' % (clip, f)),
                                   [THRUST_REST_MS + THRUST_MS[0]] + THRUST_MS[1:])
+                        # hoe round 5: the frames over the game's tilled soil, at 4x
+                        soil_view(new, os.path.join(out, '%s_%s_%s_soil_4x.png' % (clip, b, f)))
             all_new.append(new)
         for sc in (1, 4):
             label_rows(srows, labels, sc).save(os.path.join(out, '%s_%s_strips_%dx.png' % (clip, b, sc)))

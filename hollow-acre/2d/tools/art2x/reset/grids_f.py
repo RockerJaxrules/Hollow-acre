@@ -3396,14 +3396,210 @@ o211o.....
 # (_BACK1, the fists 2 px nearer her chest than the shared frame 4's), so the hoe's nearly level handle shows in front
 # of them and its blade hangs off its front end inside the frame; the hair trails (lag) as the body rises out of the
 # crouch, so it lifts on 5 (up) and settles on 6 (lag). The hoe's own tables only
-THRUST_HOE_E = (THRUST_PICK_E[:2] + [dict(THRUST_PICK_E[2], legs='crouch2', dy=2), dict(THRUST_E[3], legs='crouch2', dy=2),
-                                     dict(THRUST_PICK_E[4], torso=_BACK1, hair='lag')]
-                + [dict(THRUST_PICK_E[5], arms=[('ready', 'over')]),
-                   dict(THRUST_PICK_E[6], arms=[('hoedrag', 'over')])] + THRUST_PICK_E[7:])
-THRUST_HOE_W = (THRUST_PICK_W[:2] + [dict(THRUST_PICK_W[2], legs='crouch2', dy=2), dict(THRUST_W[3], legs='crouch2', dy=2),
-                                     dict(THRUST_PICK_W[4], torso=_BACK1W, hair='lag')]
-                + [dict(THRUST_PICK_W[5], arms=[('ready', 'over')]),
-                   dict(THRUST_PICK_W[6], arms=[('hoedrag', 'over')])] + THRUST_PICK_W[7:])
+# P1 B4 hoe round 5 (the coordinator on the blind round 4: E 5.5, W 5.5 against a hidden swing at 5.0, clean; the
+# confirmation E 5.5, W 5.5 against 6.5, BLOCKING on 5's smear; the strike frame her rest pose dropped with one fist at
+# the hip; 2 and 3 one picture 2 px apart with the fist drawn on the hair, the handle sprouting from her crown; 4 held
+# out level, its forearm a saturated red-pink). The hoe's own arm parts, each forearm and fist in her skin's base and
+# shadow (3 2; 1 only in a fist's deepest corner), the sleeves in the cream's warm shadow (c):
+#   - 'hoewind' (2): the arm up the side of her head behind her face, the fist over the front of her crown, inside the
+#     hair with a px of hair to its outline (the hoe's handle is drawn in front of the hair from the fist, so nothing
+#     sprouts from her head)
+#   - 'hoetop' (3): the arm straight up the back of her head (the elbow opened, so the fist reaches 3 px higher on her
+#     than 'top'), the fist at the back of the crown, a px of hair to the outline; the knees deeper (crouch3) and the
+#     shoulders back (_LOAD4)
+#   - 'hoefall' (4): the arm reaching forward from the shoulder over the bust, the fist at the collar's height in front
+#   - 'hoebite' and 'hoegrip' (5): the impact with both hands: the near arm straight down and forward to the lead fist
+#     slid down the handle, the far fist (a skin step darker) at the handle's end at her waist, 5 px behind it
+#   - 'hoepull' (6): the drag: the near arm straight down to the fist at the front of the hip, 4 px back with the hoe;
+#     the far hand behind her near arm and hip
+# Each W part is the E part mirrored about her axis (x' = 49 - x), each run kept in E's letter order (the lit edges on
+# their screen-left side, as the W parts above), typed again by hand; on 2 and 3, where the fist lies on her head, the W
+# fist and forearm sit 2 px further forward, as her W head does (it is E's head mirrored about x' = 47 - x), the sleeve
+# easing back to her W shoulder
+B3A_ARMS_E['hoewind'] = (19, 19, """
+.....oooo.
+....o3332o
+....o3322o
+....o3221o
+....o332o.
+...o332o..
+...o332o..
+..o332o...
+.o332o....
+oTTTQo....
+occcQo....
+occcQo....
+.occcQo...
+.occcQo...
+.occcQo...
+..occcQo..
+..occcQo..
+..occcQo..
+..oQccQo..
+...oQQcQo.
+""")
+B3A_ARMS_W['hoewind'] = (19, 19, """
+.oooo......
+o3332o.....
+o3322o.....
+o3221o.....
+.o332o.....
+..o332o....
+..o332o....
+...o332o...
+....o332o..
+.....oTTTQo
+.....occcQo
+.....occcQo
+.....occcQo
+.....occcQo
+.....occcQo
+....occcQo.
+....occcQo.
+....occcQo.
+....oQccQo.
+...oQQcQo..
+""")
+B3A_ARMS_E['hoetop'] = (17, 19, """
+.oooo......
+o3332o.....
+o3322o.....
+o3221o.....
+.o332o.....
+.o332o.....
+.o332o.....
+.o332o.....
+.oTTTQo....
+.occcQo....
+.occcQo....
+.occcQo....
+..occcQo...
+..occcQo...
+...occcQo..
+...occcQo..
+....occcQo.
+....occcQo.
+....oQccQo.
+.....oQQcQo
+""")
+B3A_ARMS_W['hoetop'] = (22, 19, """
+....oooo.
+...o3332o
+...o3322o
+...o3221o
+...o332o.
+...o332o.
+...o332o.
+...o332o.
+...oTTTQo
+...occcQo
+...occcQo
+...occcQo
+..occcQo.
+..occcQo.
+..occcQo.
+..occcQo.
+.occcQo..
+.occcQo..
+.oQccQo..
+oQQcQo...
+""")
+B3A_ARMS_E['hoefall'] = (22, 36, """
+..........oooo.
+.oUTTo...o3332o
+oUUTTcooo33332o
+oUTTTccQ333322o
+oUTTcccQo3322o.
+.oUTccQQooooo..
+.oUUQcoo.......
+..oooo.........
+""")
+B3A_ARMS_W['hoefall'] = (13, 36, """
+.oooo..........
+o3332o...oUTTo.
+o33332oooUUTTco
+o333322UTTTccQo
+.o3322oUTTcccQo
+..oooooUTccQQo.
+.......ooUUQco.
+.........oooo..
+""")
+B3A_ARMS_E['hoegrip'] = (21, 43, """
+.oooo.
+o2221o
+o2211o
+.oooo.
+""")
+B3A_ARMS_W['hoegrip'] = (23, 43, """
+.oooo.
+o2221o
+o2211o
+.oooo.
+""")
+B3A_ARMS_E['hoebite'] = (22, 38, """
+.oQco.......
+occcQo......
+oTcccQo.....
+oTcccQo.....
+.oTcccQo....
+..oQQQco....
+...oo332oo..
+.....o3332o.
+......o3322o
+......o3221o
+.......oooo.
+""")
+B3A_ARMS_W['hoebite'] = (16, 38, """
+.......oQco.
+......occcQo
+.....oTcccQo
+.....oTcccQo
+....oTcccQo.
+....oQQQco..
+..oo332oo...
+.o3332o.....
+o3322o......
+o3221o......
+.oooo.......
+""")
+B3A_ARMS_E['hoepull'] = (22, 38, """
+.oQco....
+occcQo...
+oTcccQo..
+oTcccQo..
+oTcccQo..
+oQQQco...
+.oo332o..
+..o3332o.
+..o3322o.
+...o3221o
+....oooo.
+""")
+B3A_ARMS_W['hoepull'] = (19, 38, """
+....oQco.
+...occcQo
+..oTcccQo
+..oTcccQo
+..oTcccQo
+...oQQQco
+..oo332o.
+.o3332o..
+.o3322o..
+o3221o...
+.oooo....
+""")
+THRUST_HOE_E = (THRUST_PICK_E[:2]
+                + [dict(THRUST_PICK_E[2], legs='crouch2', dy=2, arms=[('hoewind', 'top')]),
+                   dict(THRUST_E[3], legs='crouch3', dy=3, torso=_LOAD4, arms=[('hoetop', 'top')]),
+                   dict(THRUST_PICK_E[4], torso=_BACK1, hair='lag', arms=[('hoefall', 'top')]),
+                   dict(THRUST_PICK_E[5], arms=[('hoegrip', 'over'), ('hoebite', 'over')]),
+                   dict(THRUST_PICK_E[6], torso=_SH1, arms=[('hoepull', 'over')])] + THRUST_PICK_E[7:])
+THRUST_HOE_W = (THRUST_PICK_W[:2]
+                + [dict(THRUST_PICK_W[2], legs='crouch2', dy=2, arms=[('hoewind', 'top')]),
+                   dict(THRUST_W[3], legs='crouch3', dy=3, torso=_LOAD4W, arms=[('hoetop', 'top')]),
+                   dict(THRUST_PICK_W[4], torso=_BACK1W, hair='lag', arms=[('hoefall', 'top')]),
+                   dict(THRUST_PICK_W[5], arms=[('hoegrip', 'over'), ('hoebite', 'over')]),
+                   dict(THRUST_PICK_W[6], torso=_SH1W, arms=[('hoepull', 'over')])] + THRUST_PICK_W[7:])
 
 # ---- slash S: the crouch to the ground (main.js grabFrame and plantFx; farmer.json's hand points: 0 standing, 1 the
 # hands in front of the thighs, 2-3 at the ground between the feet, 4 in front of the belly, 5 standing). Frames 0 and 5
