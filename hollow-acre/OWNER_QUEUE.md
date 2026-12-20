@@ -539,6 +539,12 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       - Facing N needs no move. That hit is restaged: the axe goes in behind her hair onto the stump's top, with chips
         thrown up from behind her head.
       - It goes in with the S/N axe's install.
+      - After concept round 5:
+        - Facing S scored 7 and is ready to pixel. The walk-in is fixed at 15 px (0.46 m from the stump's base),
+          because each pixel either way moves the bite by a row.
+        - Facing N stayed at 3.5: the stump's cut top sits behind her hair, so the hit can't be seen.
+        - So, facing N under ?sh=1, she also stands off to one side of what she chops, so its top shows past her right
+          side and the axe on her right lands on it. The next concept round finds the offset.
   18. CLOTHES (coordinator).
       - Her tank top and shorts at rest passed round 1 and their polish versions scored better in round 2. Tank 6.5
         and shorts 6.0 against Sun Haven's own player tops and shorts at 5.0-6.0, from two critics each time. They are
