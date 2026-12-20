@@ -530,4 +530,13 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
         the fixed reset outline (#2e1a01), as Sun Haven's wigs do. That revises decision 13 for dyeable items.
       - The second stream moves to her front- and back-facing tool swings, parked on all five tools: the same
         concept-first method, starting with the axe facing S.
+  17. SHE STANDS CLOSER TO WHAT SHE CHOPS, FACING S (coordinator).
+      - Concept round 4 drew the stump where the game puts it. Facing S, her axe can't reach it: the head stops on her
+        frame's last row and the stump's cut top starts 4 rows lower, about 8 px short.
+      - Under ?sh=1 only, when she chops or mines facing S, the game walks her 0.25-0.3 m (8-10 px) closer, and her
+        drawn tool is drawn over the target on the hit frames. The flag-off game stays pixel-identical.
+      - The concept rounds draw the stump at that new distance.
+      - Facing N needs no move. That hit is restaged: the axe goes in behind her hair onto the stump's top, with chips
+        thrown up from behind her head.
+      - It goes in with the S/N axe's install.
 
