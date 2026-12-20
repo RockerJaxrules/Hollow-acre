@@ -6013,6 +6013,34 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   and facing, the garment pixels and the whole look's silhouette pixels that differ; the outlines sheet (clothes_judge:
   the figure light grey, the top dark, rows the tops) shows the same by eye. A replace script that asserts every anchor
   before it writes leaves the file whole when one anchor has drifted.
+- [P1 B5 clothes r6, the critics] **A collar or a yoke from behind joins the lit back into one shape**: the turtleneck's lit
+  fold sat straight over a lit back plane (a tombstone: a hood lying down); the western's pointed tan yoke ended in a
+  triangle over a dark edge (a neckerchief, BLOCKING); the uniform's lit full-width box under a dark collar band (a pack,
+  BLOCKING). Part them: a shade row under the fold and a row of field before the plane starts; a yoke full width over the
+  shoulders, a shallow V with its point 2-3 rows under them and its lower edge a lit seam with no dark line under it.
+- [P1 B5 clothes r6, the critics] **A back plane is rounded, centred and fading, never a crisp symmetric shape**: a box, a
+  dome, a tombstone, a shield or a plane ringed in shade on every side (pillow shading) all read as panels. Open it to the
+  neckline or break its top (one blade lit a row before the other), round its bottom, keep the shade in the right third
+  and the lower back, not round it.
+- [P1 B5 clothes r6, the critics] **Side on, the outline must name the top, and her pose leaves few places for it**: the
+  critics paired the turtleneck, long tee and sweater, the polo and the tee, the western, uniform and shirt. Side on her
+  hand and elbow cover the waist and hips, so the shape lives at the neck (a tube standing a pixel off it, a collar standing
+  off the nape), the hem's back (a tail) and the sleeve's end (a flared cuff).
+- [P1 B5 clothes r6, the critics] **A light sleeve at her skin's value is a bare arm**: in grey the raglan's sand sleeves
+  sat on her skin's shade step and the top read as a vest; a two-tone sleeve sits a value step under her skin's shade.
+  And dark bars across a front are stripes: pocket flaps are boxes in the cloth, a lit top over a mid line.
+- [P1 B5 clothes r7, my own notes] **A redraw that adds field moves the night median**: the polo's new back (more field
+  than shade, a hem row longer) put its median on the mid step, 0.075 from her skin's shade facing N; fading the lower back
+  into the shade step put it back (0.146). The uniform's olive a step lighter moved its median, the shade step, 0.05 off
+  her trousers by moonlight and kept it 0.13 under her skin from behind: the window between the trousers and the shaded
+  skin is narrow for a mid top.
+- [P1 B5 clothes r7, my own notes] **A length change helps against one top and hurts against the next**: the raglan a
+  row longer (hip length) moved it off the tee and onto the uniform and the shirt side on (W 27 to 15 px apart). Measure
+  every pair (shapes.py) before keeping a silhouette change; a flared cuff (the western's gauntlet) moved it off the long
+  tee and the shirt in every facing without nearing another top.
+- [P1 B5 clothes r7, tooling] **Seed a redraw from the round it replaces**: seed.py (scratchpad) copied round 6's five
+  tops, every part named (body, front and neck parts per facing), into a round 7 section; put.py replaced a named block
+  whole with its widths asserted; round 6's drawings stayed as '<id>_r6' for the critic's context rows.
 - [P1 B9 her fear faces and HUD head, measured first] Sun Haven's head crops (portraits/npc_face_icons, 265 native,
   about 30x30, crops of its world sprites; nine read pixel by pixel: Renee, Jordan, Stephen and Faeyon calm, Mateo wide-eyed,
   Slate tired, Frankie angry, Vivi and Maria crying) and its blink strips (npc_animations/*_blink_frames; STUDY AND
