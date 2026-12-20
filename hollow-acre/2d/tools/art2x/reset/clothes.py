@@ -344,6 +344,13 @@ LOOKS = {
     'tank_shorts_boots': ['tank', 'shorts', 'boots'],
     'tank_trousers_boots': ['tank', 'trousers', 'boots'],
     'shorts_blouse_boots': ['shorts', 'blouse', 'boots'],
+    # the lock polish variants (clothes_f.POLISH), checked in the same looks
+    'tank_p': ['tank_p'],
+    'shorts_p': ['shorts_p'],
+    'tank_p_shorts_p': ['tank_p', 'shorts_p'],
+    'tank_p_shorts_p_boots': ['tank_p', 'shorts_p', 'boots'],
+    'tank_p_trousers_boots': ['tank_p', 'trousers', 'boots'],
+    'shorts_p_blouse_boots': ['shorts_p', 'blouse', 'boots'],
 }
 
 
