@@ -381,9 +381,22 @@ LOOKS = {
     # round 4's lock polish of the skirt (clothes_f.POLISH), alone and as the critic sees the skirt
     'skirt_p': ['skirt_p'],
     'skirt_p_blouse_boots': ['skirt_p', 'blouse', 'boots'],
+    # round 5: the nightgown redrawn (round 4's kept as the critic's context); the four everyday tops, alone over the bare
+    # base and as the critic sees them, with her trousers and boots
+    'nightgown_r4': ['nightgown_r4'],
+    'tee': ['tee'],
+    'tee_trousers_boots': ['tee', 'trousers', 'boots'],
+    'longtee': ['longtee'],
+    'longtee_trousers_boots': ['longtee', 'trousers', 'boots'],
+    'shirt': ['shirt'],
+    'shirt_trousers_boots': ['shirt', 'trousers', 'boots'],
+    'sweater': ['sweater'],
+    'sweater_trousers_boots': ['sweater', 'trousers', 'boots'],
+    'tee_shorts_boots': ['tee', 'shorts', 'boots'],
+    'sweater_skirt_boots': ['sweater', 'skirt', 'boots'],
 }
 # the items with a hem over bare legs: the legs must part from it cleanly (check_hem)
-HEMMED = ('dress', 'skirt', 'nightgown', 'dress_r3', 'nightgown_r3', 'skirt_p')
+HEMMED = ('dress', 'skirt', 'nightgown', 'dress_r3', 'nightgown_r3', 'skirt_p', 'nightgown_r4')
 
 
 def gaps(c, m):
