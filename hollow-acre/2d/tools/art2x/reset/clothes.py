@@ -12,10 +12,10 @@ views and the critic folder (P1 B5).
 The looks are composed two ways, and the checks hold that they agree:
   - in her PAINT ORDER (as her sample pastes its parts): the base's back parts, its body, the items by depth (bottom 30,
     top 40, outer 50), the base's front arms, the items' parts over her arms (sleeves: clothes_f.ITEM_FRONT), her head
-    (the bald scalp, hair_f.BALD), her hair;
+    (the bald scalp, hair_f.BALD), the items' parts over her neck (a collar up the neck: clothes_f.ITEM_NECK), her hair;
   - by DEPTH, as the game composes its layer sheets: the base layer (all its parts in paint order), then each item's
     layer, then the hair. An item's layer is what of its drawing survives in the paint order (pre-occlusion by her front
-    arms, her head and her hair, never by another garment).
+    arms, her head and her hair, never by another garment; a part over her neck lies over her head's neck, under her hair).
 Her own sample pieces are shown in the views WHOLE (as her parts draw them under the apron: sample_whole), split by
 letter (sheet.assign) from her locked idle frame composed without the apron. Nothing here draws a pixel.
 
@@ -168,9 +168,16 @@ def item_front(iid, f):
     return [(C.part(r), x, y) for x, y, r in getattr(CF, 'ITEM_FRONT', {}).get(iid, {}).get(f, [])]
 
 
+def item_neck(iid, f):
+    """the item's parts over her neck (clothes_f.ITEM_NECK: a collar standing up the neck, a hood bunched at the nape),
+    [(rows, x0, y0)], painted after her head (her locked neck under the jaw) and before her hair. The game draws the item's
+    layer over the base's, so cloth in front of the neck covers it; the jaw and the hair stay over it"""
+    return [(C.part(r), x, y) for x, y, r in getattr(CF, 'ITEM_NECK', {}).get(iid, {}).get(f, [])]
+
+
 def item_parts(iid, f):
-    """every part of the item's drawing in a facing: the body, then the parts over her arms"""
-    return [item_part(iid, f)] + item_front(iid, f)
+    """every part of the item's drawing in a facing: the body, the parts over her arms, the parts over her neck"""
+    return [item_part(iid, f)] + item_front(iid, f) + item_neck(iid, f)
 
 
 def hair_part(f):
@@ -188,6 +195,8 @@ def paint(f, items, hair=True):
     for iid in sorted(items, key=item_z):
         seq += [(('item', r, x, y), iid) for r, x, y in item_front(iid, f)]
     seq += [(p, 'base') for p in parts if p[0].startswith('head')]
+    for iid in sorted(items, key=item_z):
+        seq += [(('item', r, x, y), iid) for r, x, y in item_neck(iid, f)]
     if hair:
         r, x, y = hair_part(f)
         seq.append((('hair', r, x, y), 'hair'))
@@ -394,6 +403,24 @@ LOOKS = {
     'sweater_trousers_boots': ['sweater', 'trousers', 'boots'],
     'tee_shorts_boots': ['tee', 'shorts', 'boots'],
     'sweater_skirt_boots': ['sweater', 'skirt', 'boots'],
+    # round 6: six new everyday tops, alone over the bare base and as the critic sees them, with her trousers and boots
+    'turtleneck': ['turtleneck'],
+    'turtleneck_trousers_boots': ['turtleneck', 'trousers', 'boots'],
+    'hoodie': ['hoodie'],
+    'hoodie_trousers_boots': ['hoodie', 'trousers', 'boots'],
+    'polo': ['polo'],
+    'polo_trousers_boots': ['polo', 'trousers', 'boots'],
+    'raglan': ['raglan'],
+    'raglan_trousers_boots': ['raglan', 'trousers', 'boots'],
+    'western': ['western'],
+    'western_trousers_boots': ['western', 'trousers', 'boots'],
+    'uniform': ['uniform'],
+    'uniform_trousers_boots': ['uniform', 'trousers', 'boots'],
+    # round 6's lock polish of the long tee and the shirt (clothes_f.POLISH), alone and as the critic sees them
+    'longtee_p': ['longtee_p'],
+    'longtee_p_trousers_boots': ['longtee_p', 'trousers', 'boots'],
+    'shirt_p': ['shirt_p'],
+    'shirt_p_trousers_boots': ['shirt_p', 'trousers', 'boots'],
 }
 # the items with a hem over bare legs: the legs must part from it cleanly (check_hem)
 HEMMED = ('dress', 'skirt', 'nightgown', 'dress_r3', 'nightgown_r3', 'skirt_p', 'nightgown_r4')
@@ -419,6 +446,17 @@ def gaps(c, m):
     return out
 
 
+_BARE_GAPS = {}
+
+
+def bare_gaps(f):
+    """the empty pixels her bare figure (the base and her bob) encloses itself, as gaps() finds them"""
+    if f not in _BARE_GAPS:
+        c, _ = compose_chars(layers_of(f, []))
+        _BARE_GAPS[f] = set(gaps(c, c != '.'))
+    return _BARE_GAPS[f]
+
+
 def check_look(f, name, look):
     bad = 0
     layers = layers_of(f, look)
@@ -440,6 +478,9 @@ def check_look(f, name, look):
         if 0 < i < len(layers) - 1 and pal is not SAMPLE_PAL:
             mine |= src == i
     g = gaps(c, mine)
+    # a fitted garment may bare her own silhouette's gaps (round 6: the bare base's own empty pixel between her waist and
+    # her hanging arm, enclosed in the bare look too): those are her figure's, not a hole in the garment
+    g = [p for p in g if p not in bare_gaps(f)]
     if g:
         print(f, name, 'gaps', g[:10])
         bad += 1
@@ -682,7 +723,9 @@ def lock_data(iid, rnd):
                  'keys': keys[slot][2], 'palette': item_pal(iid), 'look': LOCK_LOOK[g],
                  'facings': {f: dict({'origin': list(CF.ITEMS[iid][f][:2]), 'rows': C.part(CF.ITEMS[iid][f][2])},
                                      **({'front': [{'origin': [x, y], 'rows': r} for r, x, y in item_front(iid, f)]}
-                                        if item_front(iid, f) else {}))
+                                        if item_front(iid, f) else {}),
+                                     **({'neck': [{'origin': [x, y], 'rows': r} for r, x, y in item_neck(iid, f)]}
+                                        if item_neck(iid, f) else {}))
                              for f in FACINGS if f in CF.ITEMS[iid]}}, **extra)
 
 
@@ -730,7 +773,7 @@ def check_item_locks(quiet=False):
             nd = int((item_rgba(iid, f) != want).any(-1).sum())
             # the item's own drawing in the lock's data, rendered in the lock's palette, against the lock's PNG
             e = J['facings'][f]
-            parts = [(e['rows'], *e['origin'])] + [(q['rows'], *q['origin']) for q in e.get('front', [])]
+            parts = [(e['rows'], *e['origin'])] + [(q['rows'], *q['origin']) for q in e.get('front', []) + e.get('neck', [])]
             nj = int((C.render(C.compose(parts), J['palette']) != want).any(-1).sum())
             lk = SH.rgba_png(os.path.join(d, 'f_clothes_%s_look_%s.png' % (g, f)))
             now = look_rgba(f, lock_look(iid, J['look']))

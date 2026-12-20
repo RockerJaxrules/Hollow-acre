@@ -2288,3 +2288,1046 @@ ITEMS['sweater'] = {'S': _SWEATER_S, 'E': _SWEATER_E, 'N': _SWEATER_N, 'W': _SWE
 ITEM_FRONT['sweater'] = {'S': _SWEATER_FRONT_S, 'E': _SWEATER_FRONT_E, 'N': _SWEATER_FRONT_N, 'W': _SWEATER_FRONT_W}
 ITEM_SLOT['sweater'] = ('top', 'pl_top_sweater', {'top': ('top', 'cloth', {'Q': 1, 'R': 2, 'T': 3, 'U': 4})})
 ITEM_PAL['sweater'] = {'Q': '#46333a', 'R': '#7c5530', 'T': '#a8842f', 'U': '#cfae56'}
+
+# ======================================================================================================================
+# ROUND 6 (P1 B5). Round 5's verdict: all five passed and are locked at round 5 (locked/clothes_nightgown_r5,
+# clothes_tee_r5, clothes_longtee_r5, clothes_shirt_r5, clothes_sweater_r5). Both critics' main note: the tee and the
+# shirt matched from behind and from the side, the long tee and the sweater side on by a pixel; a top is named by its
+# OUTLINE at 1x in every facing, not by colour or 1 px marks. Round 6: six new everyday tops at rest, each told apart from
+# every other top (these six and the locked four) by its silhouette in every facing; and polish variants of the long tee
+# and the shirt (POLISH, adopted only if the critic scores them better).
+
+# THE TURTLENECK (round 6, new): a fitted knit with a TALL FOLDED NECK, worn with her trousers and boots. Told apart by its
+# outline: the neck a tube a pixel wider than her neck on each side, three rows up the neck to the jaw (a lit fold on
+# top, the band, a shade row where it sits on the shoulders), filling the gaps beside the neck under the hair in every
+# facing (from behind it covers the nape up to the hairline); a FITTED body, in a pixel at the waist (rows 43-45) and out
+# again over the hips; long FITTED sleeves on the arm's own outline to a ribbed cuff at the wrist; tee length, its hem a
+# shade band. Planes lit from the top left: the shoulder and the bust's top lit, the mid the big plane, the shade massed
+# in the right third; from behind a central lit plane across the shoulder blades, rounding off above the waist.
+_TURTLE_S = (15, 37, """
+..ooooUTTTTRRooo..
+.oUUUURRRRRRQTRRo.
+oUUUUTTTTTTTTRRRo.
+.oUUUTTTTTTTTRRQo.
+..oUUTTTTTTTRRRQo.
+...oUTTTTTRRRRQo..
+....oTTTTTTRRQo...
+....oTTTTTRRRQo...
+....oTTTTTRRRQo...
+...oTTTTTTRRRRQo..
+...oRRRRRRRRRRQo..
+...ooooooooooooo..
+""")
+_TURTLE_FRONT_S = [(11, 37, """
+....oooo
+....oUUU
+...oUUUT
+..oUTRo.
+..oUTRo.
+.oUTRo..
+oUTRo...
+oTRRo...
+oRQRo...
+"""), (30, 38, """
+TRRQo.
+TRRQQo
+oTRQQo
+oTRQo.
+oTQo..
+.oTQo.
+.oRQo.
+.oRQo.
+.oRQo.
+..oRQo
+..oQRo
+""")]
+_TURTLE_N = (15, 37, """
+..oooRRRRRRRRQooo.
+.oTTTUUUUUUUUTRRo.
+.oTTTUUUUUUUUTRQo.
+.oTTTTUUUUUUTTRQo.
+..oTTTUUUUUUTRRQo.
+...oTTUUUUUUTRQo..
+....oTTUUUUTRQo...
+....oTTTUUTTRQo...
+....oTTTTTTRRQo...
+...oTTTTTTTRRRQo..
+...oRRRRRRRRRQQo..
+...ooooooooooooo..
+""")
+_TURTLE_FRONT_N = [(13, 37, """
+..ooo.
+.oUUTo
+.oUUTo
+.oUTRo
+.oUTRo
+..oTRo
+.oTRo.
+.oTRo.
+.oTRo.
+.oTRo.
+oTRo..
+oRQo..
+"""), (29, 37, """
+..oooo...
+oTTTTRo..
+.oTTTRQo.
+.oTTRQo..
+..oTTRQo.
+...oTRQo.
+....oTRQo
+....oTRQo
+...ooRQRo
+""")]
+_TURTLE_E = (17, 37, """
+..oooooRRRRRQoo..
+..oUUUURRRRRQTTo.
+..oUUUTTTTTTTTRo.
+..oUUTTTTTTTTRRo.
+..oUUTTTTTTTRRQo.
+..oUUTTTTTTRRQo..
+..oUUTTTTTRRQo...
+..oUUTTTTTRRQo...
+..oUUTTTTTRRQo...
+..oUUTTTTTTRRQo..
+..oTTRRRRRRRRQo..
+..ooooooooooooo..
+""")
+_TURTLE_FRONT_E = [(18, 37, """
+...oooo.
+...oUUTo
+...oUUTo
+...oUTRo
+..oUTRo.
+.oUTRo..
+oUTRo...
+oTTRo...
+oRQRo...
+""")]
+_TURTLE_W = (15, 37, """
+...ooTTTRRQooooo.
+..oUUUTTTTTUUTRo.
+..oUUUTTTTTTTTRo.
+..oUUTTTTTTTTTRo.
+..oUUTTTTTTTTRRo.
+...oUTTTTTTRRQo..
+....oUTTTTTRRQo..
+....oUTTTTTRRQo..
+....oUTTTTTRRQo..
+...oUUTTTTTRRRQo.
+...oTTRRRRRRRRQo.
+...ooooooooooooo.
+""")
+_TURTLE_FRONT_W = [(21, 37, """
+..oooo....
+..oUUTo...
+..oUTTo...
+..oUTTo...
+...oUTTo..
+....oUTRo.
+.....oTRRo
+.....oTRQo
+.....oRQRo
+""")]
+ITEMS['turtleneck'] = {'S': _TURTLE_S, 'E': _TURTLE_E, 'N': _TURTLE_N, 'W': _TURTLE_W}
+ITEM_FRONT['turtleneck'] = {'S': _TURTLE_FRONT_S, 'E': _TURTLE_FRONT_E, 'N': _TURTLE_FRONT_N, 'W': _TURTLE_FRONT_W}
+# the tube's rows over her locked neck (her head part holds the neck under the jaw, to row 36 facing S and N, row 37 side
+# on): painted after her head (clothes.item_neck), the jaw's outline and her bob over them
+ITEM_NECK = {'turtleneck': {
+    'S': [(20, 36, """
+oUUUTTTRo
+""")],
+    'N': [(19, 34, """
+.oUUUTTTRo.
+oUUUTTTTRRo
+oUTTTTTRRRo
+""")],
+    'E': [(23, 35, """
+.oUTTRRo
+oUUTTRRo
+oRRRRRQo
+""")],
+    'W': [(19, 35, """
+oUUTTRo.
+oUUTTTRo
+oTTTRRQo
+""")]}}
+ITEM_SLOT['turtleneck'] = ('top', 'pl_top_turtleneck', {'top': ('top', 'cloth', {'Q': 1, 'R': 2, 'T': 3, 'U': 4})})
+ITEM_PAL['turtleneck'] = {'Q': '#2a3440', 'R': '#3e5a62', 'T': '#628a88', 'U': '#8eae9e'}
+
+# THE HOODIE (round 6, new): a baggy pullover hoodie, worn with her trousers and boots, the hood down. Told apart by its
+# outline: the HOOD lies on her back and shoulders, from behind a mound rising two rows over the shoulder line under the
+# bob and across the nape, its lower edge a deep curve on the back; side on a lump bunched behind the neck standing
+# three to four pixels off the back's outline; from the front its two sides roll round the neck, lined in the trim, and
+# cross in a V at the throat where the two DRAWSTRINGS hang; a KANGAROO POCKET across the belly (a deep seam over it, its
+# sides seamed, side on a pixel's bulge at the front); a boxy body a pixel wider than the tee's each side, straight down
+# to a ribbed hem band the body's own width; long baggy sleeves a pixel off the arm into ribbed cuffs gathered to the
+# wrist. A second ramp, the trim (top2: the hood's lining and the cords), recoloured apart.
+_HOODIE_S = (14, 36, """
+.....oT.......T....
+...ooUqo.....oqo...
+..oUUTqo.....oqTRo.
+.oUUUTTqo...oqTRRo.
+..oUUTTTqo.oqTRRQo.
+...oUUTTTqoqTRRRQo.
+...oUTTTTnTnTRRRQo.
+...oTTTTTqTqTRRRQo.
+...oTTQQQQQQQQQRQo.
+...oTTQUUTTTTRQRQo.
+...oTTQTTTTTRRQRQo.
+...oRRQRRRRRRRQQQo.
+...oTRTRTRTRTRTRQo.
+...oRQRQRQRQRQRQQo.
+...ooooooooooooooo.
+""")
+_HOODIE_FRONT_S = [(10, 37, """
+.....oooo
+....oUUUT
+...oUUUTT
+..oUUTTRo
+..oUTTRo.
+.oUTTRo..
+oUTTRo...
+.oRQRo...
+.oQRQo...
+"""), (29, 38, """
+.TRRQo.
+TTRRQQo
+oTTRQQo
+oTTRQo.
+oTRQo..
+.oTRQo.
+.oTRQo.
+.oTRQo.
+.oTRRo.
+...oRQo
+...oQRo
+""")]
+_HOODIE_N = (14, 37, """
+...oooooooooooooo..
+..oUUUUTTTTTTRRRRo.
+.oUUUUUTTTTTRRRRQo.
+..oUUUUTTTTTRRRRQo.
+...oUUTTTTTTRRRRQo.
+...oTTTTUUUTTRRRQo.
+...oTTTUUUUUTRRRQo.
+...oTTTUUUUTTRRRQo.
+...oTTTTUUTTTRRRQo.
+...oTTTTTTTTTRRRQo.
+...oRRRRRRRRRRQQQo.
+...oTRTRTRTRTRTRQo.
+...oRQRQRQRQRQRQQo.
+...ooooooooooooooo.
+""")
+_HOODIE_FRONT_N = [(12, 37, """
+...ooo.
+..oUUTo
+.oUUUTo
+.oUUTTo
+.oUUTRo
+..oUTRo
+.oUTRo.
+.oUTRo.
+.oTTRo.
+.oTRRo.
+.oRQRo.
+.oQRQo.
+"""), (29, 37, """
+..oooo...
+oTTTRQo..
+.oTTRRQo.
+.oTTRRQo.
+..oTTRRQo
+...oTRRQo
+...oTRRQo
+....oRQRo
+....oQRQo
+"""), (18, 37, """
+oUUUUUTTTTTTRRo.
+oUUUTTTTTTTRRRQo
+.oUTTTTTTTTRRQo.
+..oTTTTTTTRRQo..
+...oTTTTTRRQo...
+....oRRRRRQo....
+.....oooooo.....
+""")]
+_HOODIE_E = (14, 36, """
+......UUqq..........
+.oUUUUTTqqoTTTTooo..
+oUUUTTTRQUTTRRo.....
+oUUTTTRQUUTTTTTRo...
+oUTTTRQUUTTTTTTRRno.
+.oTTTRQUUTTTTTTRRno.
+..oTRRQUUTTTTTTRRqo.
+...oQQUUTTTTTTRRRQo.
+....oUUTTTTTTTRQQQQo
+....oUUTTTTTTRRQTTRo
+....oUUTTTTTTRRQTRRo
+....oTRRRRRRRRQQRRQo
+....oTRTRTRTRTRTRQo.
+....oRQRQRQRQRQRQQo.
+....ooooooooooooooo.
+""")
+_HOODIE_FRONT_E = [(17, 39, """
+...oUUUTTo
+...oUUTTRo
+..oUUTTRo.
+.oUUTTRo..
+oUUTTRo...
+.oRQRo....
+.oQRQo....
+""")]
+_HOODIE_W = (14, 38, """
+......oUUUTTRQTTTRRQo.
+.....oqUUTTTTTTRRRRRQo
+...onUUUTTTTTTTRRRRRQo
+...onUUTTTTTTTRRRQRRQo
+...oqUUTTTTTTTRRRQRQo.
+...oUUTTTTTTTRRRRQRo..
+..oQQQQTTTTTTTRRRQo...
+..oTTRQTTTTTTRRRRQo...
+..oTRRQTTTTTTRRRRQo...
+..oRRRQRRRRRRRRQQQo...
+...oTRTRTRTRTRTRQo....
+...oRQRQRQRQRQRQQo....
+...ooooooooooooooo....
+""")
+_HOODIE_FRONT_W = [(22, 39, """
+oUUTTRo...
+oUTTTRo...
+.oUTTRRo..
+..oUTTRo..
+...oUTTRo.
+....oRQRo.
+....oQRQo.
+""")]
+ITEMS['hoodie'] = {'S': _HOODIE_S, 'E': _HOODIE_E, 'N': _HOODIE_N, 'W': _HOODIE_W}
+ITEM_FRONT['hoodie'] = {'S': _HOODIE_FRONT_S, 'E': _HOODIE_FRONT_E, 'N': _HOODIE_FRONT_N, 'W': _HOODIE_FRONT_W}
+# the hood's rim bunched at the nape over her locked neck, from behind (its lining along the top)
+ITEM_NECK['hoodie'] = {'N': [(19, 35, """
+ooqqqqnnno...
+oUUUUUUTTTTTo
+""")]}
+ITEM_SLOT['hoodie'] = ('top', 'pl_top_hoodie', {'top': ('top', 'cloth', {'Q': 1, 'R': 2, 'T': 3, 'U': 4}),
+                                                'top2': ('top2', 'cloth', {'l': 1, 'm': 2, 'n': 3, 'q': 4})})
+ITEM_PAL['hoodie'] = {'Q': '#3a3442', 'R': '#5e5a66', 'T': '#85807f', 'U': '#aba595',
+                      'l': '#3e1f22', 'm': '#6e3428', 'n': '#9a5034', 'q': '#c07a4e'}
+
+# THE POLO (round 6, new): a knit polo shirt, worn loose over her trousers with her boots. Told apart by its outline: a
+# SHORT SOFT COLLAR standing round the neck (from behind a band two rows deep over the nape, its under-edge a deep row
+# across the shoulders; from the front its sides standing beside the neck, the two points lying flat on the chest over a
+# deep row, either side of a small V), a 2 px PLACKET down from the V (a lit column and its shaded edge); SHORT FITTED
+# SLEEVES on the arm's own outline, a row longer than the tee's, ending in a LIT RIBBED BAND over the sleeve's edge; a
+# FITTED body, in a pixel at the waist; a tennis tail, the back hanging a row lower than the front (from behind the hem
+# a row longer, side on the hem stepping down behind). Planes as the turtleneck's.
+_POLO_S = (15, 36, """
+....oU.......T....
+..ooUUo.....oToo..
+.oTTUUUo...oUTTRo.
+oUUTTUUUo.oUUTRRo.
+.oUTTQQQTURQQTRRo.
+..oUTTTTTURTTRRQo.
+...oUTTTTUQTRRQo..
+....oTTTTTTRRQo...
+....oTTTTTRRRQo...
+....oTTTTTRRRQo...
+...oTTTTTTRRRRQo..
+...oTTTTTRRRRRQo..
+...ooooooooooooo..
+""")
+_POLO_FRONT_S = [(11, 37, """
+....oooo
+....oUUU
+...oUUUT
+..oUTRo.
+..oTTRo.
+.oUUUo..
+ooooo...
+"""), (29, 38, """
+.TRRQo.
+TTTRQQo
+.oTRQo.
+.oTRQo.
+.oUUo..
+..oooo.
+""")]
+_POLO_N = (15, 37, """
+..oooUUUUUTTTRooo.
+.oTTTQQQQQQQQQTRo.
+.oTTTUUUUUUUUTRQo.
+.oTTTTUUUUUUTTRQo.
+..oTTTUUUUUUTRRQo.
+...oTTUUUUUUTRQo..
+....oTTUUUUTRQo...
+....oTTTUUTTRQo...
+....oTTTTTTRRQo...
+...oTTTTTTTRRRQo..
+...oTTTTTTTRRRQo..
+...oRRRRRRRRRQQo..
+...ooooooooooooo..
+""")
+_POLO_FRONT_N = [(13, 37, """
+..ooo.
+.oUUTo
+.oUUTo
+.oUTRo
+.oUUUo
+..ooo.
+"""), (29, 37, """
+..oooo..
+oTTTTRo.
+.oTTRQo.
+.oTTRQo.
+..oTRRQo
+...oUUUo
+....oooo
+""")]
+_POLO_E = (17, 36, """
+....oUU..........
+..oooTTo.....ooo.
+..oUUUUTTTTTUUUo.
+..oUUUTTTTTTUUQo.
+..oUUTTTTTTTQQUo.
+..oUUTTTTTTRRQUo.
+..oUUTTTTTTRRUo..
+..oUUTTTTTRRQo...
+..oUUTTTTTRRQo...
+..oUUTTTTTRRQo...
+..oUUTTTTTTRRQo..
+..oTTRRRRRRRRQo..
+..oTTRooooooooo..
+..oRRRo..........
+...ooo...........
+""")
+_POLO_FRONT_E = [(18, 37, """
+...oooo.
+...oUUTo
+...oUTRo
+...oUTRo
+..oUUUo.
+.ooooo..
+""")]
+_POLO_W = (15, 37, """
+...oo......ooooo.
+..oUUUTTTTTUUTRo.
+..oUUQTTTTTTTTRo.
+..oUQQTTTTTTTTRo.
+..oURTTTTTTTTRRo.
+...oUTTTTTTRRQo..
+....oUTTTTTRRQo..
+....oUTTTTTRRQo..
+....oUTTTTTRRQo..
+...oUUTTTTTRRRQo.
+...oTTTTTRRRRRQo.
+...ooooooooTTRRo.
+..........oRRRRo.
+...........oooo..
+""")
+_POLO_FRONT_W = [(22, 37, """
+.oooo...
+.oUUTo..
+.oUTRo..
+.oUTRo..
+..oUUUo.
+...ooooo
+""")]
+ITEMS['polo'] = {'S': _POLO_S, 'E': _POLO_E, 'N': _POLO_N, 'W': _POLO_W}
+ITEM_FRONT['polo'] = {'S': _POLO_FRONT_S, 'E': _POLO_FRONT_E, 'N': _POLO_FRONT_N, 'W': _POLO_FRONT_W}
+# the collar standing over her nape from behind
+ITEM_NECK['polo'] = {'N': [(19, 36, """
+ooUUUUTTRoo
+""")]}
+ITEM_SLOT['polo'] = ('top', 'pl_top_polo', {'top': ('top', 'cloth', {'Q': 1, 'R': 2, 'T': 3, 'U': 4})})
+ITEM_PAL['polo'] = {'Q': '#2a2a48', 'R': '#4a4a78', 'T': '#6a6ca4', 'U': '#9a9cca'}
+
+# THE RAGLAN (round 6, new): a two-colour raglan tee (CLOTHES2's ruling: never a waistcoat), worn with her trousers and
+# boots. The SLEEVES are the second colour (top2, l m n q) and run up over the shoulders to the neckline, meeting the body
+# on a BOLD DIAGONAL SEAM from the neck to the armpit (a deep line with the body's lit step beside it), so the body is a
+# panel widening from the neck down, never a vest: the crew rib round the neck and the cuffs are in the body's colour
+# (a ringer), joining front and back over the shoulders. Two mid colours a value step apart, neither near white. Told
+# apart by its outline: 3/4 SLEEVES ending below the elbow in a ringer cuff a pixel off the arm (the hanging arm's
+# forearm bare for two rows over the wrist), the shoulders' line one slope from the neck to the arm (no shoulder corner),
+# a straight body to tee length.
+_RAGLAN_S = (15, 37, """
+..ooooo.....oooo..
+.oqqqqo.....oqnmo.
+oqqqnnlooooolqnmo.
+.oqnnlUUUUUUTlnmo.
+..onlUTTTTTTTRlmo.
+..oUTTTTTTRRRRRQo.
+..oTTTTTUTTTRRRQo.
+..oTTTTURTTTRRRQo.
+..oTTTUURRTTRRRQo.
+..oTTUURRTTTRRRQo.
+..oTTTTTRRRRRRRQo.
+..ooooooooooooooo.
+""")
+_RAGLAN_FRONT_S = [(10, 37, """
+.....oooo
+....oqqqn
+...oqqqnn
+..oqqnnmo
+..oqnnmo.
+.oqnnmo..
+oTUTRo...
+oooooo...
+"""), (29, 38, """
+.qnnmo.
+qqnnmmo
+oqnnmmo
+oqnmmo.
+oqnmo..
+.oqnmo.
+.oqnmo.
+oTUUTRo
+.ooooo.
+""")]
+_RAGLAN_N = (15, 37, """
+..oooo.......oooo.
+.oqqqqoooooooqnmo.
+.oqqqlUUUUUUUlnmo.
+.oqqlTUUUUUUUTlmo.
+..olTTUUUUUUTRRlo.
+..oTTTUUUUUUTRRQo.
+..oTTTTUUUUTTRRQo.
+..oTTTTTUUTTTRRQo.
+..oTTTTTTTTTRRRQo.
+..oTTTTTTTTRRRRQo.
+..oRRRRRRRRRRRQQo.
+..ooooooooooooooo.
+""")
+_RAGLAN_FRONT_N = [(12, 37, """
+...ooo.
+..oqqno
+.oqqqno
+.oqqnno
+.oqqnmo
+..oqnmo
+.oqnmo.
+.oqnmo.
+oTUURo.
+.oooo..
+"""), (29, 37, """
+..oooo...
+oqqqnmo..
+.oqqnmmo.
+.oqnnmmo.
+..oqnnmmo
+...oqnmmo
+...oTUTRo
+....ooooo
+""")]
+_RAGLAN_E = (17, 37, """
+..ooooooo........
+..oqqqqnnoooooooo
+..oqqnnTUUUUTTTo.
+..oqnnTUTTTTTRRo.
+..onnTTTTTTTRRQo.
+.oUUTTTTTTRRRRQo.
+.oUUTTTTTTRRRRQo.
+.oUUTTTTTTRRRRQo.
+.oUUTTTTTTRRRRQo.
+.oUUTTTTTTRRRRQo.
+.oTTTTTRRRRRRRQo.
+.ooooooooooooooo.
+""")
+_RAGLAN_FRONT_E = [(17, 37, """
+....oooooo
+....oqqqnl
+...oqqqnnl
+...oqqnnml
+..oqqnnml.
+.oqqnnmo..
+oTUTRo....
+ooooo.....
+""")]
+_RAGLAN_W = (15, 37, """
+.........ooooooo.
+..ooooooonqqqqno.
+..oUUUTTTlqqqnmo.
+..oUUTTTTTlnnmmo.
+..oUUTTTTTTlmmQo.
+..oUUTTTTTTTRRRQo
+..oUUTTTTTTTRRRQo
+..oUUTTTTTTTRRRQo
+..oUUTTTTTTTRRRQo
+..oUUTTTTTTTRRRQo
+..oTTTTTRRRRRRRQo
+..ooooooooooooooo
+""")
+_RAGLAN_FRONT_W = [(21, 37, """
+..ooooo...
+.lqqqno...
+.lqqnnmo..
+.lqqnnmo..
+..lqnnmmo.
+...oqnnmo.
+....oTUTRo
+.....ooooo
+""")]
+ITEMS['raglan'] = {'S': _RAGLAN_S, 'E': _RAGLAN_E, 'N': _RAGLAN_N, 'W': _RAGLAN_W}
+ITEM_FRONT['raglan'] = {'S': _RAGLAN_FRONT_S, 'E': _RAGLAN_FRONT_E, 'N': _RAGLAN_FRONT_N, 'W': _RAGLAN_FRONT_W}
+ITEM_SLOT['raglan'] = ('top', 'pl_top_raglan', {'top': ('top', 'cloth', {'Q': 1, 'R': 2, 'T': 3, 'U': 4}),
+                                                'top2': ('top2', 'cloth', {'l': 1, 'm': 2, 'n': 3, 'q': 4})})
+ITEM_PAL['raglan'] = {'Q': '#22342c', 'R': '#36584a', 'T': '#56805e', 'U': '#7ca072',
+                      'l': '#3a2c2a', 'm': '#7a6a52', 'n': '#a8946c', 'q': '#ccb88a'}
+
+# THE WESTERN (round 6, new): a western snap shirt, worn loose over her trousers with her boots. Its YOKE is the trim
+# (top2, l m n q: buckskin), POINTED front and back (from the front two points dipping on the chest either side of the
+# placket, from behind one point down the middle of the back), its lower edge a LIT SEAM line in the yoke's light step;
+# PEARL SNAPS as lit 2 px dots in the same light step (down the placket, on each cuff); from behind the yoke lies apart
+# from her bob by value at night. Told apart by its outline: a COLLAR (two points lying 2 rows deep over a deep row
+# either side of a small V; from behind a band standing over the nape between dark lines; side on a point on the chest),
+# LONG SLEEVES to DEEP SNAPPED CUFFS three rows deep and a pixel wider than the sleeve (a seam row over them), and a
+# CURVED SHIRTTAIL (the middle hanging two rows under the sides front and back; side on the side seam notched up two
+# rows between the front and back tails).
+_WEST_S = (15, 37, """
+..ooooo.....oooo..
+.oqqqUUo...oUTnmo.
+oqqqqUUUo.oUTTnmo.
+.oqnnQQQo.oQQQnmo.
+..oqnnnqTQTqnnmqo.
+...oUqTTTQqTTqRo..
+....oTTTTQqTRQo...
+....oTTTTQTTRQo...
+....oTTTTQqTRQo...
+...oTTTTTQqTRRQo..
+...oTTTTRQRRRRQo..
+...oooTTTQTTTooo..
+.....oTTTQTTRo....
+......ooooooo.....
+""")
+_WEST_FRONT_S = [(9, 37, """
+......oooo
+.....oUUUT
+....oUUUTT
+...oUUTTRo
+...oUTTRo.
+..oUTTRo..
+.oQQQQo...
+oUqqTRo...
+oTTTRQo...
+.oo.......
+"""), (29, 38, """
+.TRRQo.
+TTRRQQo
+oTTRQQo
+oTTRQo.
+oTRQo..
+.oTRQo.
+.oTRQo.
+.oTRQo.
+.oQQQo.
+.oTqqRo
+.oTRRQo
+""")]
+_WEST_N = (15, 37, """
+..oooUUUUTTTRRooo.
+.oqqqoooooooooqno.
+.oqqqqqqqqnnnnmmo.
+.oTqqqnnnnnnnmqRo.
+..oTqnnnnnnnmmqRo.
+...oTTqnnnnmqRRo..
+....oTTTqnqTRQo...
+....oUTTTqTTRQo...
+....oTUUUUUTRQo...
+...oTTTUUUTTRRQo..
+...oTTTTTTTRRRQo..
+...oooTTTTRRRooo..
+.....oTTTRRRRo....
+......ooooooo.....
+""")
+_WEST_FRONT_N = [(12, 37, """
+...ooo.
+..oUUTo
+.oUUUTo
+.oUUTTo
+.oUUTRo
+..oUTRo
+.oUTRo.
+.oUTRo.
+.oTTRo.
+.oQQQo.
+oTqqRo.
+oTRRQo.
+"""), (29, 37, """
+..oooo...
+oTTTRQo..
+.oTTTRQo.
+.oTTRRQo.
+..oTTRRQo
+...oTRRQo
+...oQQQQo
+...oTqqRo
+...oTRRQo
+""")]
+# the collar band's top edge over her nape, from behind
+_WEST_NECK_N = [(20, 36, """
+ooooooooo
+""")]
+_WEST_E = (17, 36, """
+....oUU..........
+..oooTTo.....ooo.
+..oqqqqnnoooooooo
+..oqqnnnnqUUTTTo.
+..oqnnnnqqUUTTRo.
+..oTqqqqqqQQqqRo.
+..oUUTTTTTTRRRo..
+..oUUTTTTTRRqo...
+..oUUTTTTTRRqo...
+..oUUTTTTTRRRo...
+..oUUTTTTTTRRRo..
+..oTTRRRRRRRRRo..
+..oTToooooooRRo..
+..oTTo.....oRRo..
+..oooo.....oooo..
+""")
+_WEST_FRONT_E = [(16, 37, """
+.....ooooo.
+.....oUUUTo
+....oUUUTTo
+....oUUTTRo
+...oUUTTRo.
+..oUUTTRo..
+.oQQQQo....
+oUqqTRo....
+oTTRRQo....
+.oo........
+""")]
+_WEST_W = (15, 36, """
+...........UUo...
+...ooo.....oTToo.
+..ooooooonnqqqqo.
+..oTUUqqqnnnnmmo.
+..oUUqnnnnnnnmmo.
+..oUqQQQqqqqqqTo.
+...oUURTTTTTRRQo.
+....oqRTTTTTRRQo.
+....oqRTTTTTRRQo.
+....oUTTTTTTRRQo.
+...oUUTTTTTTRRQo.
+...oTRRRRRRRRRQo.
+...oTTooooooTTQo.
+...oTTo.....oTQo.
+...oooo.....oooo.
+""")
+_WEST_FRONT_W = [(21, 37, """
+..ooooo....
+..oUUUTo...
+..oUUTTRo..
+..oUTTTRo..
+...oUTTRRo.
+....oUTTRo.
+.....oQQQQo
+.....oUqqRo
+.....oTRRQo
+.........o.
+""")]
+ITEMS['western'] = {'S': _WEST_S, 'E': _WEST_E, 'N': _WEST_N, 'W': _WEST_W}
+ITEM_FRONT['western'] = {'S': _WEST_FRONT_S, 'E': _WEST_FRONT_E, 'N': _WEST_FRONT_N, 'W': _WEST_FRONT_W}
+ITEM_NECK['western'] = {'N': _WEST_NECK_N}
+ITEM_SLOT['western'] = ('top', 'pl_top_western', {'top': ('top', 'cloth', {'Q': 1, 'R': 2, 'T': 3, 'U': 4}),
+                                                  'top2': ('top2', 'cloth', {'l': 1, 'm': 2, 'n': 3, 'q': 4})})
+ITEM_PAL['western'] = {'Q': '#1e2438', 'R': '#34446a', 'T': '#586e9a', 'U': '#7e96bc',
+                       'l': '#4a3626', 'm': '#7e6446', 'n': '#a8885e', 'q': '#d8c49a'}
+
+# THE UNIFORM (round 6, new): a work-uniform shirt, worn with her trousers and boots. Its BELT is the trim (top2, l m n q:
+# dark leather, the buckle in the light step, brass). Told apart by its outline: EPAULETTES, a strap on each shoulder
+# standing a row over the shoulder line and squaring the shoulder's point a pixel out (from behind on her right shoulder
+# under the bob, side on on the near shoulder, facing S at the left shoulder's point below the hair), each with a
+# button; a BELTED HEM, the shirt bloused a pixel over a belt pinched in a pixel at the waist (two rows, the buckle 2x2
+# at the front), its skirt flaring out again a pixel below the belt to a hem band; long sleeves to buttoned cuffs; a
+# shirt collar (two points over a deep row). Two CHEST POCKETS with flaps (a lit flap over its deep under-edge) either
+# side of the placket; side on one flap under the collar's point.
+_UNIF_S = (15, 37, """
+..ooooo.....oooo..
+.oTTUUUo...oUUTRo.
+oUTTTUUUo.oUUTTRo.
+.oTTTQQQRQRQQQTRo.
+..oTUUUUTQTUUTRRo.
+..oTQQQQTQTQQQQRo.
+..oTTTTRTQTTTRRQo.
+..onnnnnnqqnnnmmo.
+..ommmmmmqqmmmmlo.
+..oUTTTTTTTTRRRQo.
+.oTTTTTTTTTTRRRQQo
+.oRRRRRRRRRRRRQQQo
+..ooooooooooooooo.
+""")
+_UNIF_FRONT_S = [(9, 37, """
+....oooooo
+....oUUUqU
+....oRRUTT
+...oUUTTRo
+...oUTTRo.
+..oUTTRo..
+.oQQQQo...
+oUTqTRo...
+oTTTRQo...
+.oo.......
+"""), (29, 38, """
+.TRRQo.
+TTRRQQo
+oTTRQQo
+oTTRQo.
+oTRQo..
+.oTRQo.
+.oTRQo.
+.oTRQo.
+.oQQQo.
+.oTqTRo
+.oTRRQo
+""")]
+_UNIF_N = (15, 37, """
+..oooUUUUTTTRRooo.
+.oTTToooooooooTRo.
+.oTTTUUUUUUUUTRQo.
+.oTTTTUUUUUUTTRQo.
+..oTTTUUUUUUTRRQo.
+...oTTUUUUUUTRRQo.
+...oTTTUUUUTTRRQo.
+...onnnnnnnnnnmmo.
+...ommmmmmmmmmmlo.
+..oTTTTTTUTTTRRQo.
+.oTTTTTTTTTTTRRQQo
+.oRRRRRRRRRRRRQQQo
+..ooooooooooooooo.
+""")
+_UNIF_FRONT_N = [(12, 37, """
+...ooo.
+..oUUTo
+.oUUUTo
+.oUUTTo
+.oUUTRo
+..oUTRo
+.oUTRo.
+.oUTRo.
+.oTTRo.
+.oQQQo.
+oTqTRo.
+oTRRQo.
+"""), (29, 36, """
+.oooooo..
+.oqUUUUo.
+oRRRRRQo.
+.oTTTRQo.
+.oTTRRQo.
+..oTTRRQo
+...oTRRQo
+...oQQQQo
+...oTqTRo
+...oTRRQo
+""")]
+_UNIF_NECK_N = [(20, 36, """
+ooooooooo
+""")]
+_UNIF_E = (17, 36, """
+....oUU..........
+..oooTTo.....ooo.
+..oUUUUTTTTTUUUo.
+..oUUUTTTTTTTUQo.
+..oUUTTTTTTTTQQo.
+..oUUTTTTTTUUUTo.
+..oUUTTTTTTQQQo..
+.oUUTTTTTTRRRRo..
+..onnnnnnnnqqo...
+..ommmmmmmmqqo...
+.oTTTTTTTTTRRQo..
+oTTTTTTTTTTRRQQo.
+oRRRRRRRRRRRQQQo.
+.oooooooooooooo..
+""")
+_UNIF_FRONT_E = [(16, 36, """
+....oooooo.
+....oqUUUUo
+.....oRRRTo
+....oUUUTTo
+....oUUTTRo
+...oUUTTRo.
+..oUUTTRo..
+.oQQQQo....
+oUTqTRo....
+oTTRRQo....
+.oo........
+""")]
+_UNIF_W = (15, 37, """
+...oo......ooooo.
+..oUUUTTTTTUUTRo.
+..oUUQTTTTTTTTRo.
+..oUQQTTTTTTTTRo.
+..oUUUTTTTTTTRRo.
+..oQQQTTTTTTRRQo.
+..oUUTTTTTTTRRQo.
+...oqqnnnnnnnmo..
+...oqqmmmmmmmlo..
+..oUTTTTTTTRRRQo.
+.oUTTTTTTTTRRRQQo
+.oTRRRRRRRRRRQQQo
+..oooooooooooooo.
+""")
+_UNIF_FRONT_W = [(21, 37, """
+..oooooo...
+..oUUUUqo..
+..oTTTRo...
+..oUTTTTo..
+...oUTTRRo.
+....oUTTRo.
+.....oQQQQo
+.....oUqTRo
+.....oTRRQo
+.........o.
+""")]
+ITEMS['uniform'] = {'S': _UNIF_S, 'E': _UNIF_E, 'N': _UNIF_N, 'W': _UNIF_W}
+ITEM_FRONT['uniform'] = {'S': _UNIF_FRONT_S, 'E': _UNIF_FRONT_E, 'N': _UNIF_FRONT_N, 'W': _UNIF_FRONT_W}
+ITEM_NECK['uniform'] = {'N': _UNIF_NECK_N}
+ITEM_SLOT['uniform'] = ('top', 'pl_top_uniform', {'top': ('top', 'cloth', {'Q': 1, 'R': 2, 'T': 3, 'U': 4}),
+                                                  'top2': ('top2', 'cloth', {'l': 1, 'm': 2, 'n': 3, 'q': 4})})
+ITEM_PAL['uniform'] = {'Q': '#262a1c', 'R': '#454b2c', 'T': '#666c3e', 'U': '#8e9258',
+                       'l': '#1e140e', 'm': '#36241a', 'n': '#523826', 'q': '#c8a050'}
+
+# ---- ROUND 6 LOCK POLISH (POLISH: adopted only if the critic scores it better than the round 5 lock)
+# LONGTEE_P, the long tee on both critics' round 5 notes: from behind a CENTRED, ROUNDED lit plane across the shoulder
+# blades, falling off above the waist, in a field of the shade step on both sides (no vertical panel edge; the field on
+# the shade step keeps the night median there, as her visible skin from behind is her arms' shade); facing S the lit
+# area rounded off from the shoulder and the bust's top (no hard rectangle); the sleeves on her hand-on-hip side, facing
+# S and N, in the body's lit and mid steps with the shade only along their underside; more hue in the oatmeal (chroma
+# about doubled: oat light, taupe shade, a violet deep) at the same moonlit value of the shade step.
+_LONGTEE_P_S = (15, 37, """
+..ooooo.....oooo..
+.oUUUTo.....oTRRo.
+oUUUTTToooooUTRRo.
+.oUUTTTUUUUUTTRRo.
+..oUTTTTTTTTTRRQo.
+...oTTTTTTRRRRQo..
+...oTTTTTTTTRRQo..
+...oTTTTTTTTRRQo..
+...oTTTTTTTTRRQo..
+...oTTTTTTTRRRQo..
+...oTUURRTTTRRQo..
+...oTTUURTTTRRQo..
+...oTTTTRRRRRRQo..
+...ooooooooooooo..
+""")
+_LONGTEE_P_FRONT_S = [_LONGTEE_FRONT_S[0], (29, 38, """
+.TTRQo.
+TTTRQQo
+oTTRQQo
+oTTRQo.
+oTRQo..
+.oTRQo.
+.oTRQo.
+.oTRQo.
+.oTRQo.
+..oTRQo
+..oRQQo
+""")]
+_LONGTEE_P_N = (15, 37, """
+..oooo.......oooo.
+.oRTTToooooooTRRo.
+.oRRTUUUUUUTTRRQo.
+.oRRTUUUUUUTTRRQo.
+..oRTUUUUUUTRRRQo.
+...oRTUUUUTTRRQo..
+...oRTTUUTTTRRQo..
+...oRRTTTTTRRRQo..
+...oRRRTTTRRRRQo..
+...oRRRRRRRRRRQo..
+...oRRRRRRRRRRQo..
+...oRRRRRRRRRRQo..
+...oQRRRRRRRRQQo..
+...ooooooooooooo..
+""")
+_LONGTEE_P_FRONT_N = [_LONGTEE_FRONT_N[1], (29, 37, """
+..oooo...
+oTTTRQo..
+.oTTTRQo.
+.oTTRRQo.
+..oTTRRQo
+...oTRRQo
+...oTRRQo
+...oTRQQo
+....oRQQo
+""")]
+ITEMS['longtee_p'] = dict(ITEMS['longtee'], S=_LONGTEE_P_S, N=_LONGTEE_P_N)
+ITEM_FRONT['longtee_p'] = dict(ITEM_FRONT['longtee'], S=_LONGTEE_P_FRONT_S, N=_LONGTEE_P_FRONT_N)
+ITEM_SLOT['longtee_p'] = ITEM_SLOT['longtee']
+ITEM_PAL['longtee_p'] = {'Q': '#4c3e4e', 'R': '#766460', 'T': '#ac9876', 'U': '#d2bf98'}
+GAME_ID['longtee_p'] = 'longtee'
+
+# SHIRT_P, the shirt on both critics' round 5 notes (critic A's first fix and critic B's): the SHIRTTAIL IN THE OUTLINE,
+# facing S and N the sides ending two rows above the middle (the sides' outline on row 48, the middle hanging to row 49
+# over its outline on row 50), side on the side seam notched up two rows between the front and back tails; the COLLAR
+# POINTS two rows deep over a deep row (S, E, W), no 1 px buttons, the placket a quiet seam (facing W the front's three
+# light marks down to the lit front edge); from behind a centred lit plane; the rolled sleeves as locked.
+_SHIRT_P_S = (15, 37, """
+..ooooo.....oooo..
+.oTTUUUo...oUUTRo.
+oTTTTUUUo.oUUTTRo.
+.oTTTQQQo.oQQQRRo.
+..oUTTTTTRTTTRRQo.
+...oUTTTTRTTRRQo..
+...oTTTTTRTTRRQo..
+...oTTTTTRTTRRQo..
+...oTTTTTRTTRRQo..
+...oTTTTTRTTRRQo..
+...oTTTTTRTTRRQo..
+...oooTTTRRRRooo..
+.....oTTTTTRRo....
+......ooooooo.....
+""")
+_SHIRT_P_N = (15, 36, """
+......ooooooo.....
+..ooooUUUUTTToooo.
+.oTTTToooooooTRRo.
+.oTTTUUUUUUUUTRQo.
+.oTTTTUUUUUUTTRQo.
+..oTTTUUUUUUTRRQo.
+...oTTUUUUUUTRQo..
+...oTTTUUUUTTRQo..
+...oTTTTUUTTTRQo..
+...oTTTTTTTTRRQo..
+...oTTTTTTTRRRQo..
+...oTTTTTTTRRRQo..
+...oooTTTTRRRooo..
+.....oTTTTTRRo....
+......ooooooo.....
+""")
+_SHIRT_P_E = (17, 36, """
+.......oooo......
+..oooooUUUTo.....
+..oUUUUTooooooooo
+..oUUUTTTTTUUUTo.
+..oUUTTTTTTTUUQo.
+..oUUTTTTTTTQQTo.
+..oUUTTTTTRRRTo..
+..oUUTTTTTRRRTo..
+..oUUTTTTTRRRTo..
+..oUUTTTTTRRRTo..
+..oUUTTTTTRRRTo..
+..oUUTTTTRRRRTo..
+..oTToooooooRTo..
+..oTTo.....oRTo..
+..oooo.....oooo..
+""")
+_SHIRT_P_W = (15, 36, """
+.......oooo......
+......oTUUUooooo.
+..ooooooooTTRRQo.
+..oUUUTTTTTTRRQo.
+..oUUQTTTTTTRRQo.
+..oQQRTTTTTTRRQo.
+...oURTTTTTTRRQo.
+...oURTTTTTTRRQo.
+...oURTTTTTTRRQo.
+...oURTTTTTTRRQo.
+...oURTTTTTTRRQo.
+...oURTTTTTRRRQo.
+...oTToooooooRQo.
+...oTTo.....oRQo.
+...oooo.....oooo.
+""")
+ITEMS['shirt_p'] = {'S': _SHIRT_P_S, 'E': _SHIRT_P_E, 'N': _SHIRT_P_N, 'W': _SHIRT_P_W}
+ITEM_FRONT['shirt_p'] = ITEM_FRONT['shirt']
+ITEM_SLOT['shirt_p'], ITEM_PAL['shirt_p'] = ITEM_SLOT['shirt'], ITEM_PAL['shirt']
+GAME_ID['shirt_p'] = 'shirt'
+POLISH = {'longtee': 'longtee_p', 'shirt': 'shirt_p'}
