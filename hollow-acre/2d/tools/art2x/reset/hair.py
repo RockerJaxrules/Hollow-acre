@@ -12,7 +12,10 @@ The checks:
   - the bald head under her bob's hair (sheet.key_drawing, as the sheet writer splits it) gives her head part again: 0 px,
     at every head key her body has (so the bald base can lie under her locked bob in every clip);
   - each hair item: only the hair letters A-F and the outline o; no soft alpha (letters only); nothing outside her head
-    part's box; no fill pixel open to the outside (the outline only on the silhouette), checked on the composed head;
+    part's box; no fill pixel open to the outside (the outline only on the silhouette), checked on the composed head,
+    except the selective outline (round 2): the hair's deep step B may stand for the outline on a lit edge, a pixel open
+    only upward or leftward (the light is top left in every facing); open downward or rightward (the shadow side, the
+    base) it must be the outline o;
   - each hair item on the bald head: no gap (a transparent pixel inside the item's silhouette over the head) and no
     doubled outline (an outline pixel of the item beside an outline pixel of the bald head with no fill between them
     along the item's edge: two dark rows), and the item never covers her eyes (w g i j) or her mouth (p);
@@ -171,8 +174,10 @@ def check_item(hid):
         head = C.compose(head_layers(hid, f))
         bl = C.compose([bald(f)])
         m = own != '.'
-        # the outline only on the silhouette of the head as worn
-        pr = [p for p in C.lint(head, edge_ok={'o'}) if m[p[2], p[1]]]
+        # the outline only on the silhouette of the head as worn; round 2's selective outline: the hair's deep step B may
+        # stand for the outline on a LIT edge (open only upward or leftward, the light being top left in every facing),
+        # never on the shadow side or the base (open rightward or downward: the full outline there)
+        pr = [p for p in C.lint(head, edge_ok={'o'}) if m[p[2], p[1]] and not lit_deep(head, p[1], p[2])]
         if pr:
             print(hid, f, 'fill open to the outside', [(x, y, c) for _, x, y, c in pr][:12])
             bad += 1
@@ -217,6 +222,20 @@ def check_item(hid):
         print('%s: S E N W in her head box, hair letters and the outline only, no gap, no doubled outline, clear of the '
               'eyes and mouth, idle frame 0 lint clean' % hid)
     return bad
+
+
+def lit_deep(head, x, y):
+    """a silhouette pixel in the hair's deep step B that is open to the outside only upward or leftward (a lit edge, the
+    light top left): round 2's selective outline. Open downward or rightward it is the shadow side or the base, which keep
+    the full outline"""
+    if head[y, x] != 'B':
+        return False
+    H_, W_ = head.shape
+
+    def open_(dy, dx):
+        yy, xx = y + dy, x + dx
+        return not (0 <= yy < H_ and 0 <= xx < W_) or head[yy, xx] == '.'
+    return (open_(-1, 0) or open_(0, -1)) and not open_(1, 0) and not open_(0, 1)
 
 
 def doubled(head, own, bl, d):
