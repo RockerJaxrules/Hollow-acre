@@ -5779,6 +5779,29 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   and judge.py clip writes E and W only; `sheet.py write <dir>` then `judge.py clip thrust_axe <out> --dir f=<dir>` (f
   only: --dir m adds HIM's sheets, which round 3's folder did not have) rebuilds judge/her_axe_N_r3's N files byte for
   byte from HEAD.
+- [P1 B4 axe N r4 critics, A N 5.5, B N 5.5 (hidden thrust_x 6.0 and 5.5); both beat today's and round 3; A BLOCKING
+  the wedge, B nothing] **From behind, a smear over her hair always reads as something worn** **[repeated: N r2 own notes
+  "a fan along the handle over her hair a grey patch on her hair"; S r3 critics "a smear that crosses her chest is a grey
+  patch or a sash"; N r2 critics a rake, N r3 critics a moon]**: the pale wedge over the right of her crown read as a
+  kerchief, a hood or a headscarf, and in grey, near the steel's value, it fused with the head into one oversized cleaver
+  or flag. On the hit the head holds still in the wood for 140 ms, and a trail on a held frame reads as a thing. Every N
+  smear drew a misread (a rake, a crescent moon, a kerchief) because from behind its only room is over her hair: give
+  the hit to the body (the drop, the bob's flick, the free arm, the rolled head and the leaning handle read at 1x).
+- [P1 B4 axe N r4 critics] **Painted fresh wood in pale tan is a tan smudge at 1x**: the V with a pale y lip and z sides
+  shrank to a 2-4 px tan smudge on the top's right edge (stuck in the edge, not buried); the dark of the cut must be the
+  mass, the light only where the target's own top is dark. **A chip with a pale yellow face is a speck or a spark, 2x2
+  or 3x3** **[repeated: N r1-r3, S r1-r2 critics]**: wood is a 3x2 sliver in mid-to-dark browns, a lit face and a dark
+  end, darker than the light ground.
+- [P1 B4 axe N r5, my own notes] **The cut a px wider than the bit where they meet**: a 6 px slit over a 4 px point, all
+  dark, lit z only between the handle and the slit, each side of the point and beside the bit's lower corner, the stump's
+  own lit lip kept under it, reads as the blade in a cut at 1x. A third row reaching the near lip left a single lit px
+  between the cut and the dark flank (round 3's merge). Without the smear frame 5 does not read as resting: the drop,
+  the flick and the free arm hold it (pending the critics). Slivers of z, u and f: brown dashes with a dark end on the
+  light ground, mid-grey in grey, lit dashes on the soil where u nearly matches it.
+- [P1 B4 axe N r5, tooling] **A kept round's name can already be taken**: tools_f.AXE_N_R4 is the parked working version
+  from before the finished swing (concepts_fb.parked reads it, so verify fails if it moves), so the finished round 4 is
+  AXE_N_R4F on grids_f THRUST_AXE_N_R4F and judge.AXE_N_KEPT maps a round to its kept name. The coordinator adds the
+  hidden files to a critic folder after the build; compare a new folder's file set less those.
 - [P1 B5 clothes r1, measured first] Sun Haven's skin-showing light clothes at native 1x (the seasonal Swimsuit and
   Summer outfits of Lynn, Anne and Kitty; the player items Tank_Top (red), Beach_Shorts and Cabin_Boy_Shorts; STUDY AND
   MEASURE ONLY, nothing traced or kept):
