@@ -8,6 +8,7 @@
                                              scratchpad
     python3 -I hats.py view <outdir> [ids]   working views (1x, 4x, grey, night, heads 8x) of the given hats, worn over
                                              her bob and over her bald head
+    python3 -I hats.py lock <id> <round>     write the hat's lock folder (locked/hat_<id>_r<round>; never over one)
 
 How a hat is worn here, as the game's composer wears it (src/wardrobe378.js wdComposeRows; P1_ROLLOUT §1.2, §3.0):
   - the layers by depth: her base (the bald head, hair_f.BALD, under everything of the head), the hair (Z 65), the hat
@@ -21,8 +22,10 @@ How a hat is worn here, as the game's composer wears it (src/wardrobe378.js wdCo
     OWNER_QUEUE decision 21 gives it a second marker colour beside the cut: round 2's sheet cell writes it #00ffff
     (BRIM_MARK, key_rgba), learned by the engine at the hats' install behind ?sh=1 (until then the marks are dropped
     and every other pixel stays as it is). SHADE_ON turns them off in every view here;
-  - the round: RND (2) draws hats_f.HAT; rnd=1 draws hats_f.HAT_R1 with STEP_R1, as the critics saw round 1 (the
-    critic folder's context row).
+  - the round: RND (3) draws hats_f.HAT; rnd=2 draws hats_f.HAT_R2 and rnd=1 hats_f.HAT_R1 (with STEP_R1), as the
+    critics saw them (the critic folder's context rows);
+  - the locks: a hat that passed is held in locked/hat_<id>_r<round> (HAT_LOCKS: the straw at round 2), its drawing, data
+    and look at 0 px (check_hat_locks, part of check).
 
 The checks:
   - each key: only its hat's letters (hats_f.HAT_PAL: the hat slot's I L O P S, the straw band's a d f h), the outline
@@ -43,11 +46,11 @@ The checks:
     against her skin's median in that facing) is printed beside it but not gated: a hat touches the skin only under its
     front, and from behind her only skin is her neck in shade (0.305), so no straw-coloured hat could clear both that and
     her lit face facing S (0.418). Gated on her own look (her bob); over the bald head it is printed, not gated;
-  - round 2's rulings measured (measures): the shade's steps never into a deep step (gated); each hat's lower edge per
-    facing (the cap's bill lowest in the middle, the beanie cuff's hem lower at the temples and slanting down toward
-    the back, each brim's front edge and ends); the cap's and the beanie's silhouettes apart facing S and N beside round
-    1's; the straw crown's width at its band against her skull; the bucket crown's height; each palette's value steps
-    (printed).
+  - the rulings measured (measures): the shade's steps never into a deep step (gated); each hat's lower edge per facing
+    (the cap's bill lowest in the middle, the beanie cuff's hem, each brim's front edge and ends); the cap's and the
+    beanie's silhouettes apart facing S and N (round 2 beside round 3); every pair of hats apart in every facing; the
+    straw crown against her skull; the bucket crown's height; the cap's bill against its crown in value; each palette's
+    value steps (printed).
 Nothing is drawn here: every pixel is one typed in hats_f.py, hair_f.py or grids_f.py.
 """
 import os, sys
@@ -87,13 +90,16 @@ DEEP = {'1', 'A', 'B'}       # the skin's deep step and the hair's two darkest (
 STEP_R1 = {'4': '3', '3': '2', '2': '1', '1': '1', 'b': '2',
            'F': 'E', 'E': 'D', 'D': 'C', 'C': 'B', 'B': 'A', 'A': 'A'}
 EXTRA_HAIRS = ('short', 'crop', 'pixie', 'buzz')      # hair_f's round items: the cut's test beyond her bob
-RND = 2                 # the round drawn here: 2 (hats_f.HAT), or 1 (hats_f.HAT_R1, the critic folder's context row)
+RND = 3                 # the round drawn here: 3 (hats_f.HAT); 2 (hats_f.HAT_R2) and 1 (hats_f.HAT_R1) for the context rows
 
 
 def tables(rnd=None):
     """(the hats, their palettes, the brim's shade steps) of round rnd (default RND)"""
-    if (rnd or RND) == 1:
+    r = rnd or RND
+    if r == 1:
         return HT.HAT_R1, HT.HAT_PAL_R1, STEP_R1
+    if r == 2:
+        return HT.HAT_R2, HT.HAT_PAL_R2, STEP
     return HT.HAT, HT.HAT_PAL, STEP
 
 
@@ -423,9 +429,10 @@ def luma_hex(h):
 
 
 def measures():
-    """round 2's rulings, measured (printed; the shade's steps gated): the brim's shade never into a deep step; each hat's
-    lower edge per facing; the cap's and the beanie's outlines apart facing S and N (round 1 beside it); the straw crown
-    against her skull; the bucket crown's height; the beanie cuff's step past the crown; each palette's value steps"""
+    """the rulings, measured (printed; the shade's steps gated): the brim's shade never into a deep step; each hat's lower
+    edge per facing; the cap's and the beanie's outlines apart facing S and N (round 2 beside round 3); every pair of hats
+    apart in every facing (round 3: each new hat its own outline); the straw crown against her skull; the bucket crown's
+    height; each palette's value steps"""
     bad = 0
     into = sorted(k for k, v in STEP.items() if v in DEEP and v != k)
     if into:
@@ -436,32 +443,111 @@ def measures():
     for hid in ids():
         print('%s lower edge (x-range:row): %s' % (hid, '; '.join('%s %s' % (f, lower_edge(silhouette(hid, f)))
                                                                     for f in FACINGS)))
+    apart = lambda a, b: 100.0 * (a ^ b).sum() / (a | b).sum()
     for f in 'SN':
-        out = []
-        for rnd in (1, 2):
-            a, b = silhouette('cap', f, rnd), silhouette('beanie', f, rnd)
-            out.append('round %d %d px of %d (%.0f%%)' % (rnd, (a ^ b).sum(), (a | b).sum(), 100.0 * (a ^ b).sum() / (a | b).sum()))
-        print('cap against beanie facing %s, the silhouettes apart: %s' % (f, ', '.join(out)))
+        print('cap against beanie facing %s, the silhouettes apart: %s' % (f, ', '.join(
+            'round %d %.0f%%' % (rnd, apart(silhouette('cap', f, rnd), silhouette('beanie', f, rnd))) for rnd in (2, 3))))
+    for f in FACINGS:
+        sil = {h: silhouette(h, f) for h in ids()}
+        pairs = sorted((apart(sil[a], sil[b]), a, b) for i, a in enumerate(ids()) for b in ids()[i + 1:])
+        print('facing %s, every pair of hats apart (closest first): %s' % (
+            f, ', '.join('%s-%s %.0f%%' % (a, b, d) for d, a, b in pairs[:5])))
     bl = C.compose([H.bald('S')]) != '.'
     skull = max(int(bl[y].sum()) for y in range(26))            # over the ears (her ears' tops on row 26)
     ears = max(int(bl[y].sum()) for y in range(bl.shape[0]))
-    for rnd in (1, 2):
-        k = key_chars('straw', 'S', rnd)
-        band = min(y for y in range(k.shape[0]) if np.isin(k[y], list('adfh')).any())
-        print('straw round %d: the crown %d px wide at its band (the band and its outline); her bald skull %d px over '
-              'the ears (%d with them)' % (rnd, int(np.isin(k[band], list('adfh')).sum()) + 2, skull, ears))
-    for rnd in (1, 2):
+    k = key_chars('straw', 'S')
+    band = min(y for y in range(k.shape[0]) if np.isin(k[y], list('adfh')).any())
+    print('straw (locked at round 2): the crown %d px wide at its band (the band and its outline); her bald skull %d px '
+          'over the ears (%d with them)' % (int(np.isin(k[band], list('adfh')).sum()) + 2, skull, ears))
+    for rnd in (2, 3):
         k = key_chars('bucket', 'S', rnd)
         m = silhouette('bucket', 'S', rnd)
         top = int(np.nonzero(m.any(1))[0].min())
-        seam = min(y for y in range(k.shape[0]) if (np.isin(k[y], ['I', 'L']).sum() >= 16))
+        seam = min(y for y in range(k.shape[0]) if (np.isin(k[y], ['I', 'L', 'o']).sum() >= 20))
         print('bucket round %d: the crown %d rows from its top to the seam' % (rnd, seam - top))
-    for rnd in (1, 2):
+    k, p = key_chars('cap', 'S'), pal('cap')
+    crown = [luma_hex(p[c]) for c in k[:21].ravel() if c in 'ILOPS']
+    bill = [luma_hex(p[c]) for c in k[22:24, 17:31].ravel() if c in 'ILOPS']
+    dark = [x for x in range(48) if (k[:, x] == 'I').any() and max(y for y in range(48) if k[y, x] == 'I') > 23]
+    print('cap facing S: the bill\'s top two rows (rows 22-23, x17-30) mean %.2f, the crown\'s lightest %.2f, its mean %.2f; '
+          'the dark front row on x%d-%d' % (np.mean(bill), max(crown), np.mean(crown), min(dark), max(dark)))
+    for rnd in (2, 3):
         pal_ = tables(rnd)[1]
         print('values round %d: %s' % (rnd, '; '.join('%s %s (largest step %.2f)' % (
             hid, ' '.join('%.2f' % luma_hex(pal_[hid][c]) for c in 'ILOPS' if c in pal_[hid]),
             max(abs(luma_hex(pal_[hid][a]) - luma_hex(pal_[hid][b])) for a, b in zip('ILOP', 'LOPS')
-                if a in pal_[hid] and b in pal_[hid])) for hid in ids())))
+                if a in pal_[hid] and b in pal_[hid])) for hid in pal_)))
+    return bad
+
+
+# ---- the hat locks. A hat that passes is locked AT REST as its DRAWING (hats_f.HAT[<id>], every facing), in a folder
+# modelled on the item locks (clothes.py ITEM_LOCKS): locked/hat_<id>_r<round>/ holds
+#   item.json                 the hat's data: its slot, sheet, depth and step keys (the hat slot's I L O P S, a second
+#                             slot's a d f h), its first-pick palette, its marks (the cut, the brim's shade) and per facing
+#                             its origin and rows (the letters as typed)
+#   f_hat_<id>_<F>.png        its sheet cell: the drawing in its first picks with the cut in #ff00ff and the brim's shade
+#                             in #00ffff (key_rgba), at its place in the 48x64 frame
+#   f_hat_<id>_look_<F>.png   its look: her locked idle frame 0 wearing it over her bob (frame_rgba)
+# check_hat_locks() holds the drawing, its data and its palette at 0 px, and the look wherever the hat shows.
+# Round 2's verdict: the STRAW hat passed (critic A 7.0, B 6.5, against the bar of the best hidden hat less 0.5, 6.5 in
+# both; nothing BLOCKING; both beat today's); a fresh render matched judge/her_hats_r2's straw rows (her bob and her bald
+# head, S E N W) 0 px. Locked at round 2 (hat_straw_r2), its look as the critics saw it: on her bob.
+LOCKED = os.path.join(HERE, 'locked')
+HAT_LOCKS = {'hat_straw_r2': 'straw'}       # lock folder -> the drawing (hats_f.HAT id) it holds
+KEYS = {'I': 1, 'L': 2, 'O': 3, 'P': 4, 'S': 5}
+KEYS2 = {'a': 1, 'd': 2, 'f': 3, 'h': 4}
+
+
+def lock_data(hid, rnd):
+    hats, pals = tables()[:2]
+    p = pals[hid]
+    keys2 = {k: v for k, v in KEYS2.items() if k in p}
+    return dict({'item': hid, 'round': rnd, 'slot': 'hat', 'sheet': 'pl_hat_' + hid, 'z': 80,
+                 'keys': {k: v for k, v in KEYS.items() if k in p}, 'palette': dict(p), 'cut': MAGENTA,
+                 'brim_mark': BRIM_MARK, 'look': 'her locked idle frame 0 over her bob',
+                 'facings': {f: {'origin': list(hats[hid][f][:2]), 'rows': C.part(hats[hid][f][2])} for f in FACINGS}},
+                **({'keys2': keys2} if keys2 else {}))
+
+
+def write_lock(hid, rnd):
+    """write locked/hat_<id>_r<round>/ from the drawing as it is now; never over an existing lock"""
+    import json
+    d = os.path.join(LOCKED, 'hat_%s_r%d' % (hid, rnd))
+    if os.path.exists(d):
+        raise SystemExit('%s exists: a lock is never written over' % d)
+    os.makedirs(d)
+    with open(os.path.join(d, 'item.json'), 'w') as fh:
+        json.dump(lock_data(hid, rnd), fh, indent=1, sort_keys=True)
+        fh.write('\n')
+    for f in FACINGS:
+        Image.fromarray(key_rgba(hid, f)).save(os.path.join(d, 'f_hat_%s_%s.png' % (hid, f)))
+        Image.fromarray(frame_rgba(hid, 'bob', f)).save(os.path.join(d, 'f_hat_%s_look_%s.png' % (hid, f)))
+    print('wrote', d, sorted(os.listdir(d)))
+
+
+def check_hat_locks():
+    """each hat lock: the drawing, its data and its palette as locked (0 px); its look the same wherever the hat shows"""
+    import json
+    bad = 0
+    for folder, hid in sorted(HAT_LOCKS.items()):
+        d = os.path.join(LOCKED, folder)
+        J = json.load(open(os.path.join(d, 'item.json')))
+        if lock_data(hid, J['round']) != J:
+            print(hid, 'lock', folder, ': its DATA CHANGED (the rows, the origin, the palette or the marks)')
+            bad += 1
+        for f in FACINGS:
+            want = np.array(Image.open(os.path.join(d, 'f_hat_%s_%s.png' % (hid, f))).convert('RGBA'))
+            nd = int((key_rgba(hid, f) != want).any(-1).sum())
+            e = J['facings'][f]
+            p = dict(C.PAL[B]); p.update(J['palette']); p[CUT] = J['cut']; p[SHADE] = J['brim_mark']
+            nj = int((C.render(C.compose([(e['rows'], *e['origin'])]), p) != want).any(-1).sum())
+            lk = np.array(Image.open(os.path.join(d, 'f_hat_%s_look_%s.png' % (hid, f))).convert('RGBA'))
+            diff = (frame_rgba(hid, 'bob', f) != lk).any(-1)
+            on = diff & silhouette(hid, f)
+            bad += (nd > 0) + (nj > 0) + (int(on.sum()) > 0)
+            print('%s %s lock %s: the drawing %d px different (the lock\'s data %d px off its PNG); the look %d px '
+                  'different, %d of them on the hat%s' % (hid, f, folder, nd, nj, int(diff.sum()), int(on.sum()),
+                                                          '  FAIL' if (nd or nj or on.any()) else ''))
     return bad
 
 
@@ -486,6 +572,7 @@ def check():
         ', '.join(EXTRA_HAIRS), 'clean in every hat and facing' if not found else
         'problems in ' + ', '.join('%s %s' % k for k in sorted(found))))
     bad += measures()
+    bad += check_hat_locks()
     return bad
 
 
@@ -494,7 +581,7 @@ def label_sheet(rows, labels, cols, scale, pad=4, tw=64):
     return H.label_sheet(rows, labels, cols, scale, pad=pad, tw=tw)
 
 
-HEAD_CROP = (2, 6, 46, 46)      # x0, y0, x1, y1: the heads with their brims
+HEAD_CROP = (2, 0, 46, 46)      # x0, y0, x1, y1: the heads with their brims (from row 0: the witch hat's tip)
 
 
 def view(outdir, hids):
@@ -524,3 +611,5 @@ if __name__ == '__main__':
     elif cmd == 'judge':
         import hats_judge
         hats_judge.main(sys.argv[2])
+    elif cmd == 'lock':
+        write_lock(sys.argv[2], int(sys.argv[3]))

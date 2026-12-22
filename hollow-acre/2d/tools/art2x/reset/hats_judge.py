@@ -4,15 +4,17 @@
     python3 -I hats.py judge <folder>        (the folder: tools/art2x/judge/<name>, gitignored, or the scratchpad)
 
 Writes, every view on a transparent ground (the critic's comparisons are transparent; an opaque ground read as a border):
-  hats_f_1x.png / hats_f_4x.png        rows: the cap, the straw hat, the beanie and the bucket hat on her locked bob, then
-                                       the same four on her bald head (context: how each sits on the skull), then round 1's
-                                       four on her bob (context: hats_f.HAT_R1 as the critics scored it, hats.py rnd=1);
-                                       columns S E N W; each cell her locked idle frame 0 wearing the hat
+  hats_f_1x.png / hats_f_4x.png        rows (round 3): the cap, the beanie and the bucket hat on her locked bob, each over
+                                       its round 2 row (context: hats_f.HAT_R2 as the critics scored it, hats.py rnd=2);
+                                       the cowboy hat, the beret and the witch hat (new); the straw hat as locked at round 2
+                                       (context); the six judged hats on her bald head (context: how each sits on the
+                                       skull); columns S E N W; each cell her locked idle frame 0 wearing the hat
   hats_f_grey_4x.png                   the same, in grey (core.grey)
   hats_f_night_4x.png                  the same, each frame standing on the game's own tilled soil under the moon grade
                                        (hair_judge.on_soil_night: the hat at night on the game's dark ground)
-  heads_8x.png                         the heads alone with their brims, cropped (x2-45, y6-45), rows and columns as above
-  today_vs_new_1x.png / _4x.png        per hat, ours S E N W beside TODAY's same hat worn at rest S E N W (spr/lpc/pl, the
+  heads_8x.png                         the heads alone with their brims, cropped (x2-45, y0-45: the witch hat's tip),
+                                       rows and columns as above
+  today_vs_new_1x.png / _4x.png        per judged hat, ours S E N W beside TODAY's same hat worn at rest S E N W (spr/lpc/pl, the
                                        shipped 1x sheets, read only: pl_base, pl_hair_bob and pl_hat_<id>, idle frame 0, in
                                        their key colours; the hair cut as today's composer cuts it for these hats, above
                                        the hat's top row plus two, wardrobe378.js 'hatTop')
@@ -27,7 +29,8 @@ import hair_judge as HJ
 
 TODAY = HS.H.TODAY
 TODAY_ROW = HS.H.TODAY_ROW
-NAMES = {'cap': 'cap', 'straw': 'straw hat', 'beanie': 'beanie', 'bucket': 'bucket hat'}
+NAMES = {'cap': 'cap', 'straw': 'straw hat', 'beanie': 'beanie', 'bucket': 'bucket hat', 'cowboy': 'cowboy hat',
+         'beret': 'beret', 'witch': 'witch hat'}
 
 
 def frames(hid, hair, rnd=None):
@@ -52,18 +55,31 @@ def today_frame(hid, f, hair='bob'):
     return np.array(out)
 
 
+# round 3's folder (P1 B7 round 3 rulings): the three redrawn hats each over its round 2 row (context), the three new
+# hats in their own rows, the straw as a locked context row, then the six judged hats on her bald head (context);
+# today_vs_new for all six
+REDRAWN = ('cap', 'beanie', 'bucket')
+NEW = ('cowboy', 'beret', 'witch')
+LOCKED = ('straw',)
+
+
 def main(out):
     os.makedirs(out, exist_ok=True)
-    ids = HS.ids()
     rows, labels = [], []
-    for hair in ('bob', 'bald'):
-        for h in ids:
-            rows.append(frames(h, hair))
-            labels.append(NAMES[h] if hair == 'bob' else '%s, bald (context)' % NAMES[h])
-    if HS.RND > 1:
-        for h in ids:
-            rows.append(frames(h, 'bob', rnd=HS.RND - 1))
-            labels.append('%s, round %d (context)' % (NAMES[h], HS.RND - 1))
+    for h in REDRAWN:
+        rows.append(frames(h, 'bob'))
+        labels.append(NAMES[h])
+        rows.append(frames(h, 'bob', rnd=HS.RND - 1))
+        labels.append('%s, round %d (context)' % (NAMES[h], HS.RND - 1))
+    for h in NEW:
+        rows.append(frames(h, 'bob'))
+        labels.append(NAMES[h])
+    for h in LOCKED:
+        rows.append(frames(h, 'bob'))
+        labels.append('%s, locked (context)' % NAMES[h])
+    for h in REDRAWN + NEW:
+        rows.append(frames(h, 'bald'))
+        labels.append('%s, bald (context)' % NAMES[h])
     cols = list(HS.FACINGS)
     tw = 140
     for s in (1, 4):
@@ -75,8 +91,9 @@ def main(out):
     x0, y0, x1, y1 = HS.HEAD_CROP
     HS.label_sheet([[a[y0:y1, x0:x1] for a in r] for r in rows], labels, cols, 8, tw=tw).save(
         os.path.join(out, 'heads_8x.png'))
-    tv = [frames(h, 'bob') + [today_frame(h, f) for f in HS.FACINGS] for h in ids]
+    judged = REDRAWN + NEW
+    tv = [frames(h, 'bob') + [today_frame(h, f) for f in HS.FACINGS] for h in judged]
     tcols = ['new ' + f for f in cols] + ['today ' + f for f in cols]
     for s in (1, 4):
-        HS.label_sheet(tv, [NAMES[h] for h in ids], tcols, s, tw=tw).save(os.path.join(out, 'today_vs_new_%dx.png' % s))
+        HS.label_sheet(tv, [NAMES[h] for h in judged], tcols, s, tw=tw).save(os.path.join(out, 'today_vs_new_%dx.png' % s))
     print('wrote', sorted(os.listdir(out)))

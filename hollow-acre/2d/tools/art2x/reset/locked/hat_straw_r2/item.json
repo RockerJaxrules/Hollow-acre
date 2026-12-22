@@ -1,0 +1,140 @@
+{
+ "brim_mark": "#00ffff",
+ "cut": "#ff00ff",
+ "facings": {
+  "E": {
+   "origin": [
+    0,
+    9
+   ],
+   "rows": [
+    "..................oooooooooooo..................",
+    "................ooPPSSPPPPOOOLoo................",
+    "...............oPSSPPPSSPOOPPOLLo...............",
+    "..............oPPPPSSPOOOOPPOLLLLo..............",
+    "..............oPSSPPPOOPPOOOOLLLLo..............",
+    ".............oOPPPSSPOOOOPPOOLLLLLo.............",
+    "..........ooooOPPOOPPPOOOOOOOLLLLLoooo..........",
+    "......++ooSPPohhhffffffffffffdddaaoLOPoo++......",
+    "......+oSPPPPoffffffffffffddddddaaoLLOOPo+......",
+    "......oSPOOPPooooooooooooooooooooooLLOOOPo......",
+    "......oSPPPPPPPPPPPPPPPPPOOLLLLLLLLLOOOPSo......",
+    "......oSPPPOOPPPPPPPOOPPPPPOOLLLLLLLOOPPSo......",
+    ".......oSPPPPPOOPPPPPPPPOOOOLLLLLLOOOPPSo.......",
+    ".......-oSPPPPPPPOOPPPPPPPPPOOLLLLOOOPSo-.......",
+    "........-oooSPPPPPPPOOPPPPPPPOOOOOOPooo-........",
+    ".........--oooSSSSSSSSSSSSSPPPPOOOoo---.........",
+    "...........---oooooooooooooooooooo--............",
+    "..............--------------------.............."
+   ]
+  },
+  "N": {
+   "origin": [
+    0,
+    9
+   ],
+   "rows": [
+    "..................oooooooooooo..................",
+    "................ooPPSSPPPPOOOLoo................",
+    "...............oPSSPPPSSPOOPPOLLo...............",
+    "..............oPPPPSSPOOOOPPOLLLLo..............",
+    "..............oPSSPPPOOPPOOOOLLLLo..............",
+    ".............oOPPPSSPOOOOPPOOLLLLLo.............",
+    "..........ooooOPPOOPPPOOOOOOOLLLLLoooo..........",
+    "......++ooSPPohhhffffffffffffdddaaoLOPoo++......",
+    "......+oSPPPPoffffffffffffddddddaaoLLOOPo+......",
+    "......oSPOOPPooooooooooooooooooooooLLOOOPo......",
+    "......oSPPPPPPPPPPPPPPPPPOOLLLLLLLLLOOOPSo......",
+    "......oSPPPOOPPPPPPPOOPPPPPOOLLLLLLLOOPPSo......",
+    ".......oSPPPPPOOPPPPPPPPOOOOLLLLLLOOOPPSo.......",
+    ".......-oSPPPPPPPOOPPPPPPPPPOOLLLLOOOPSo-.......",
+    "........-oooSPPPPPPPOOPPPPPPPOOOOOOPooo-........",
+    ".........---ooSSSSSSSSSSSSSPPPPOOooo---.........",
+    "............--ooooooooooooooooooo---............",
+    "..............-------------------..............."
+   ]
+  },
+  "S": {
+   "origin": [
+    0,
+    9
+   ],
+   "rows": [
+    "..................oooooooooooo..................",
+    "................ooPPSSPPPPOOOLoo................",
+    "...............oPSSPPPSSPOOPPOLLo...............",
+    "..............oPPPPSSPOOOOPPOLLLLo..............",
+    "..............oPSSPPPOOPPOOOOLLLLo..............",
+    ".............oOPPPSSPOOOOPPOOLLLLLo.............",
+    "..........ooooOPPOOPPPOOOOOOOLLLLLoooo..........",
+    "......++ooSPPohhhffffffffffffdddaaoLOPoo++......",
+    "......+oSPPPPoffffffffffffddddddaaoLLOOPo+......",
+    "......oSPOOPPooooooooooooooooooooooLLOOOPo......",
+    "......oSPPPPPPPPPPPPPPPPPOOLLLLLLLLLOOOPSo......",
+    "......oSPPPOOPPPPPPPOOPPPPPOOLLLLLLLOOPPSo......",
+    ".......oSPPPPPOOPPPPPPPPOOOOLLLLLLOOOPPSo.......",
+    ".......-oSPPPPPPPOOPPPPPPPPPOOLLLLOOOPSo-.......",
+    "........-oooSPPPPPPPOOPPPPPPPOOOOOOPooo-........",
+    ".........---ooSSSSSSSSSSSSSPPPPOOOoo---.........",
+    "............--oooooooooooooooooooo--............",
+    "..............--------------------.............."
+   ]
+  },
+  "W": {
+   "origin": [
+    0,
+    9
+   ],
+   "rows": [
+    "...................oooooooooooo.................",
+    ".................ooPPSSPPPPOOOLoo...............",
+    "................oPSSPPPSSPOOPPOLLo..............",
+    "...............oPPPPSSPOOOOPPOLLLLo.............",
+    "...............oPSSPPPOOPPOOOOLLLLo.............",
+    "..............oOPPPSSPOOOOPPOOLLLLLo............",
+    "...........ooooOPPOOPPPOOOOOOOLLLLLoooo.........",
+    ".......++ooSPPohhhffffffffffffdddaaoLOPoo++.....",
+    ".......+oSPPPPoffffffffffffddddddaaoLLOOPo+.....",
+    ".......oSPOOPPooooooooooooooooooooooLLOOOPo.....",
+    ".......oSPPPPPPPPPPPPPPPPPOOLLLLLLLLLOOOPSo.....",
+    ".......oSPPPOOPPPPPPPOOPPPPPOOLLLLLLLOOPPSo.....",
+    "........oSPPPPPOOPPPPPPPPOOOOLLLLLLOOOPPSo......",
+    "........-oSPPPPPPPOOPPPPPPPPPOOLLLLOOOPSo-......",
+    ".........-oooSPPPPPPPOOPPPPPPPOOOOOOPooo-.......",
+    "..........---ooooSSSSSSSSSSSPPPPOOOOo---........",
+    ".............----ooooooooooooooooooo-...........",
+    ".................-------------------............"
+   ]
+  }
+ },
+ "item": "straw",
+ "keys": {
+  "I": 1,
+  "L": 2,
+  "O": 3,
+  "P": 4,
+  "S": 5
+ },
+ "keys2": {
+  "a": 1,
+  "d": 2,
+  "f": 3,
+  "h": 4
+ },
+ "look": "her locked idle frame 0 over her bob",
+ "palette": {
+  "I": "#683e27",
+  "L": "#9a6b3c",
+  "O": "#be9a52",
+  "P": "#e5bf6e",
+  "S": "#f9deab",
+  "a": "#3b2320",
+  "d": "#503026",
+  "f": "#63402c",
+  "h": "#856244"
+ },
+ "round": 2,
+ "sheet": "pl_hat_straw",
+ "slot": "hat",
+ "z": 80
+}
