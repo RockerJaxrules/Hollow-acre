@@ -309,6 +309,21 @@ TOOL_LOCKS['f'].update({('rod', 'E'): 'thrust_rod_E_r2'})
 # starts) after a fresh render matched judge/her_rod_r3 (every file, 0 px). Rod E stays locked at round 2; rod S and N are
 # PARKED at round 1 as working versions, as the other tools' S and N are
 TOOL_LOCKS['f'].update({('rod', 'W'): 'thrust_rod_W_r3'})
+# P1 B4: her AXE swing facing S passed at round 4 (the finished front swing, two blind critics on the same art, the second the
+# confirmation: round 3 A 6.0 against a hidden swing of 4.0, nothing BLOCKING; round 4 A 6.0 against 5.5 and B 6.0 against 3.5,
+# both beat today's, nothing BLOCKING) and is locked at round 4 (locked/thrust_axe_S_r4: the bodies from grids_f THRUST_AXE_S
+# with the axe's own S arm parts, the frames composed with the axe in the game's order and the tool data: every frame a front
+# part, its smear 'top' on frame 5, the bite on 5-6 (the slit f in the stump's cut top, the chips' light y, shaded z and bark f)
+# typed into the front part for the maple stump at its spot, its base 15 px under her feet) after a fresh render matched
+# judge/her_axe_S_r4's S row (every file, 0 px)
+# P1 B4: her AXE swing facing N passed at round 5 (the last targeted round, frames 5-6 only; two blind critics on the same art: A
+# 6.0 against a hidden swing of 5.0, B 6.0 against 5.5, both beat today's and both better than round 4, nothing BLOCKING) and is
+# locked at round 5 (locked/thrust_axe_N_r5: the bodies from grids_f THRUST_AXE_N with the axe's own N arm parts, the frames
+# composed in the game's order and the tool data: every frame a back part, no smear, the bite on 5-6 (the cut V, z lit wood and
+# f slit, and the 3x2 slivers z, u, f) typed into the back part for the maple stump at its spot, 16 px east of her anchor and
+# 17 px north of her feet) after a fresh render matched judge/her_axe_N_r5 (every file, 0 px). Round 4 is kept as AXE_N_R4F /
+# THRUST_AXE_N_R4F. The axe's four facings are now locked; its S and N rows are installed by the S/N install below
+TOOL_LOCKS['f'].update({('axe', 'S'): 'thrust_axe_S_r4', ('axe', 'N'): 'thrust_axe_N_r5'})
 
 
 def tool_entry(e):
@@ -395,6 +410,12 @@ TOOL_FIXED.update({'g': '#464953', 'r': '#868a93', 'i': '#d7d8da'})
 # drawRod grip, which keeps its greys at every rod), fixed, never recoloured. Neither is a key's colour or the outline, the letters
 # clash with no key's or earlier fixed letter, and no axe, pick, hoe or can lock draws them. The reel draws the can's g and i
 TOOL_FIXED.update({'k': '#3a363c', 'a': '#5c565c'})
+# P1 B4 axe S and N (round 4 and round 5 locks): the bite's colours, as tools_f.PAL types them, fixed, never recoloured by the
+# axe's grade: the slit in the stump's cut top f #2a1c26 (the stump's own dark wood; the chips' bark corner and the slivers' dark
+# end too), a chip's light wood y #ecd29c (HIT_FX.axe's first chip) and its shaded side z #b08a52 (the N cut's lit wood and the
+# slivers' lit face too). The N slivers' underside is the hoe's furrow u #6e5034, already fixed. None of f, y, z is a key's letter
+# or colour or the outline, and they clash with no fixed letter before them; no lock but the axe's S and N draws them
+TOOL_FIXED.update({'f': '#2a1c26', 'y': '#ecd29c', 'z': '#b08a52'})
 # The rod's shaft, v #e8c470 (its lit edge) and w #a67c34 (its dark side), is drawn and judged in toolfx.js ROD_COL's first rod
 # (bamboo). Today's drawRod colours the shaft by the rod's own level (S.rod, through ROD_COL), not by TOOL_TIER's metal grade,
 # so the shaft is neither a recoloured key nor a fixed colour. TOOL_SHAFT gives the two letters their judged colours (TOOL_HEX,
