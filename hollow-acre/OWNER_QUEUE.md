@@ -593,4 +593,13 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       repeated point is the method: the Sun Haven heads change an expression with solid dark strokes of 2-4 px that read at
       1x; ours used whites and single pixels. The faces come back CONCEPT-FIRST (dark-stroke expression options per tier,
       a cold-read pick, then pixels) when a stream frees. The hair silhouettes restart now in the faces' stream.
+  26. OWNER: "swarm". This replaces decision 20's four streams. TEN streams run at once, each in its own files so they
+      don't collide:
+      - already running: the axe install, clothes, hats, the hair silhouettes;
+      - added: the fear faces concept-first (decision 25); the PICK facing S and N; the HOE, the CAN and the ROD facing S
+        and N, each concept-first as the axe was (decision 16); glasses and head accessories (B8).
+      - The pick facing S and N is drawn straight to pixels on the axe's passed S and N bodies, as the pick's side-on
+        swing uses the axe's side-on body: the swing's path is already passed, only the tool and its target (a rock,
+        placed by the axe's stump rules of decision 17) are new.
+      - The man stays parked (decision 8 of the reset: a drill did not lift him); he returns after the tools.
 
