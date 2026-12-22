@@ -862,7 +862,9 @@ pqqq..........
 _N_SLIT3 = 'fffff'
 _N_CHIP3 = 'yy\nzf'                 # a chip: its light row over its shaded row, a dark bark corner (S r3's _CHIP3)
 _N_CHIP3R = 'yy\nfz'
-AXE['N'] = [
+# round 3 is kept as AXE_N_R3 (on grids_f THRUST_AXE_N_R3) for the record and as round 4's context in the critic's views;
+# AXE['N'] is round 4, just below it
+AXE_N_R3 = [
     AXE_N_R2[0], AXE_N_R2[1],   # 0-1 (grids_f: the fist and the cuff a step down)
     dict(origin=(37, 0), back=_put(11, 17, [(_HXN, 0, 0)] + _steps(1, 13, 4, 0)), front=None,
          tip=(46, 6), smear=None),   # 2
@@ -882,6 +884,66 @@ AXE['N'] = [
          front=None,
          tip=(44, 23), smear=None),   # 7
 ]
+
+
+# ==================================================================================================================
+# THE AXE FACING N, ROUND 4, a TARGETED round on frames 5 and 6 only (P1 B4; round 3's critics: A 5.5, nothing blocking;
+# B 5.0, BLOCKING the smear on 5: thickest mid-arc with a dark outer rim and narrowing into the head, in grey and at night a
+# crescent moon or a sickle over her head; both: at 1x the slit merges with the stump's dark side, so the bit looks lodged
+# on the rim, and the chips are specks). Frames 0-4 and 7 are round 3's entries unchanged (and grids_f's body table is
+# round 3's); the coordinator's round 4 rulings, typed by hand at _HXN's size, the same stand:
+#   - THE SMEAR (5, z TOP, _N_WEDGE5): a WEDGE, a fan off the head, never a crescent: widest AT the head, along its whole
+#     upper-left edge from the poll (row 22, over it) down to the top of the beard by the handle (row 28), 6-7 px across,
+#     the head's and the handle's outline left between them; tapering in straight edges back to a 1 px tip over the right
+#     of her crown (27, 23). Nothing of it above the top of her hair (her hair's top is row 21, the wedge's row 22): the
+#     part of the arc above her head is gone, so the tail lies OVER her crown (z top), as only her crown is left for it;
+#     behind her (z back) her hair hid all but a sliver narrowing toward the head. Its inner (crown-side) edge straight from
+#     the tip to the beard, its outer edge straight from the tip to over the poll: the two long edges do not bow (round 3's
+#     both bowed the same way: a moon). One solid pale p, no rim, no strand, no dither; the head's l and e the brightest.
+#   - THE BITE (5-6): _HXN_B a row higher than round 3's (its top on row 23, its rows 0-8 over the wood, 4 sunk) and the
+#     cut drawn as a V in lit fresh wood (_N_BITE4, S's fixed colours): the slit f across the cut face's row 32 under the
+#     bit's last row, from a px right of the handle to a px past the edge, and its point (3 px) on row 33; lit wood z on
+#     both sides of it, the fresh wood y as a lip under the point, then the stump's own lit lip (rows 34-35) before its
+#     dark side; lit wood z right of the bit's lower corner (rows 30-31), where the stump's dark ring sat. The handle a row
+#     longer, about 1:2 from the eye to her fist under the flick's tip (on row 32 her hair's outline covers its lit edge:
+#     a px of wood stays between it and the slit).
+#   - CHIPS 3 x 3, wood chunks (_N_CHUNK4: the light face y up toward the light, the shaded side z, a 3 px dark bark corner
+#     f; S round 4's chips): on 5 one up off the horn and one low against the stump's dark flank, on 6 one higher, one up
+#     and to the left over the head and one further down the flank; all on open ground or the dark bark.
+#   - THE TIP on the edge's middle over the wood: 5-6 (44, 30).
+_N_BITE4 = """
+......zz
+.....zzz
+zfffff..
+zzfffzz.
+.zyyyz.."""
+_N_CHUNK4 = """
+.yy
+yzf
+zff"""
+_N_CHUNK4R = """
+yy.
+fzy
+ffz"""
+_N_WEDGE5 = """
+.......ppppppp
+pppppppppppp..
+..ppppppppp...
+...ppppppp....
+.....ppppp....
+.......pppp...
+.........pp..."""
+AXE['N'] = AXE_N_R3[:5] + [
+    dict(origin=(34, 19), back=_put(14, 21, [(_HXN_B_SUNK, 3, 4), (_N_BITE4, 6, 11), (_N_CHUNK4, 11, 0), (_N_CHUNK4R, 11, 17)]
+                                    + _steps(4, 9, 2, 0) + _steps(3, 11, 2, 0) + _steps(2, 13, 3, 0) + _steps(1, 16, 2, 0)
+                                    + _steps(0, 18, 3, 0)), front=None,
+         tip=(44, 30), smear=(27, 22, _N_WEDGE5, 'top')),   # 5
+    dict(origin=(34, 14), back=_put(14, 30, [(_HXN_B_SUNK, 3, 9), (_N_BITE4, 6, 16), (_N_CHUNK4, 10, 0), (_N_CHUNK4R, 5, 4),
+                                             (_N_CHUNK4, 11, 27)]
+                                    + _steps(4, 14, 2, 0) + _steps(3, 16, 2, 0) + _steps(2, 18, 3, 0) + _steps(1, 21, 2, 0)
+                                    + _steps(0, 23, 3, 0)), front=None,
+         tip=(44, 30), smear=None),   # 6
+] + AXE_N_R3[7:]   # 7
 
 
 PICK = {}

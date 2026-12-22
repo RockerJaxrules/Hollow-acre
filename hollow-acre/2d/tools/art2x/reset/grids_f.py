@@ -5347,6 +5347,9 @@ THRUST_AXE_N = [
          head=(0, 1)),
     dict(legs='crouch1', dy=1, arms=[_AN2L, _AXNG, ('an3r7', 'over')]),
 ]
+# P1 B4 axe N round 4 (a targeted round on the axe's frames 5-6, tools_f AXE['N']): her body is round 3's in every frame,
+# so round 3's table, kept for the record and as round 4's context (with tools_f.AXE_N_R3), is this same table
+THRUST_AXE_N_R3 = THRUST_AXE_N
 
 
 # ---- P1 B4 the AXE facing S, round 1 of the finished front swing (drill 18; concept round 5's E2, S 7.0 "ready to

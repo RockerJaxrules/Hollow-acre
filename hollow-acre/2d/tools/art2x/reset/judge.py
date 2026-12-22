@@ -677,8 +677,8 @@ def stump_shot_n(a, dx):
 
 
 # P1 B4 axe N round 3: the kept round shown under ours as context in the N stump view (round 2's critic folder showed round
-# 1's; round 3's shows round 2's)
-AXE_N_CONTEXT = 2
+# 1's; round 3's shows round 2's; round 4's, a targeted round on 5-6, shows round 3's)
+AXE_N_CONTEXT = 3
 
 
 def axe_n_round(b, n=AXE_N_CONTEXT):
@@ -719,8 +719,8 @@ def stump_views_n(b, clip, f, new, today, out):
     """the axe's N swing with the stump in the shot: <clip>_<b>_N_stump_1x/_4x.png (ours 16 px west of the stump over
     TODAY's on its centre line, on the plain light ground and on the farm's tilled soil, a tick under each frame at her
     frame's right edge), <clip>_<b>_N_soil_4x.png (ours on the soil with the stump) and <clip>_<b>_N_stump_gametiming.gif
-    (on the soil, at the game's timing). Axe N rounds 2-3: where the body keeps the context round (axe_n_round, AXE_N_CONTEXT:
-    round 3 shows round 2's), its swing is shown under ours as context, at the same spot, on both grounds, and as its own
+    (on the soil, at the game's timing). Axe N rounds 2-4: where the body keeps the context round (axe_n_round, AXE_N_CONTEXT:
+    round 4 shows round 3's), its swing is shown under ours as context, at the same spot, on both grounds, and as its own
     game-timing GIF (<clip>_<b>_N_round<n>_stump_gametiming.gif)"""
     ours = [stump_shot_n(a, STUMP_N_DX['new']) for a in new]
     tod = [stump_shot_n(a, STUMP_N_DX['today']) for a in today]
