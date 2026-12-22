@@ -677,17 +677,22 @@ def stump_shot_n(a, dx):
 
 
 # P1 B4 axe N round 3: the kept round shown under ours as context in the N stump view (round 2's critic folder showed round
-# 1's; round 3's shows round 2's; round 4's, a targeted round on 5-6, shows round 3's)
-AXE_N_CONTEXT = 3
+# 1's; round 3's shows round 2's; round 4's, a targeted round on 5-6, shows round 3's; round 5's shows round 4's)
+AXE_N_CONTEXT = 4
+# the names a kept finished round goes by where 'R<n>' is taken: tools_f.AXE_N_R4 is the PARKED working version from before
+# the finished swing (concepts_fb.parked reads it), so the finished round 4 is AXE_N_R4F on THRUST_AXE_N_R4F
+AXE_N_KEPT = {4: 'R4F'}
 
 
 def axe_n_round(b, n=AXE_N_CONTEXT):
-    """P1 B4 axe N: kept ROUND n's N swing (tools_<b>.AXE_N_R<n> on grids_<b>.THRUST_AXE_N_R<n>, both kept for the record),
-    composed in the game's order as sample.thrust_tool_rgba does (the smear back, the back part, the body, the front part,
-    the smear top); None where the body keeps no such round. Shown in the next round's critic folder as context only"""
+    """P1 B4 axe N: kept ROUND n's N swing (tools_<b>.AXE_N_R<n> on grids_<b>.THRUST_AXE_N_R<n>, both kept for the record;
+    round 4's as AXE_N_R4F on THRUST_AXE_N_R4F, AXE_N_KEPT), composed in the game's order as sample.thrust_tool_rgba does
+    (the smear back, the back part, the body, the front part, the smear top); None where the body keeps no such round.
+    Shown in the next round's critic folder as context only"""
     m = sample.tools_of(b)
-    tab = getattr(sample.BODIES[b], 'THRUST_AXE_N_R%d' % n, None)
-    axe = getattr(m, 'AXE_N_R%d' % n, None) if m else None
+    key = AXE_N_KEPT.get(n, 'R%d' % n)
+    tab = getattr(sample.BODIES[b], 'THRUST_AXE_N_' + key, None)
+    axe = getattr(m, 'AXE_N_' + key, None) if m else None
     if not tab or not axe:
         return None
     out = []
@@ -719,8 +724,8 @@ def stump_views_n(b, clip, f, new, today, out):
     """the axe's N swing with the stump in the shot: <clip>_<b>_N_stump_1x/_4x.png (ours 16 px west of the stump over
     TODAY's on its centre line, on the plain light ground and on the farm's tilled soil, a tick under each frame at her
     frame's right edge), <clip>_<b>_N_soil_4x.png (ours on the soil with the stump) and <clip>_<b>_N_stump_gametiming.gif
-    (on the soil, at the game's timing). Axe N rounds 2-4: where the body keeps the context round (axe_n_round, AXE_N_CONTEXT:
-    round 4 shows round 3's), its swing is shown under ours as context, at the same spot, on both grounds, and as its own
+    (on the soil, at the game's timing). Axe N rounds 2-5: where the body keeps the context round (axe_n_round, AXE_N_CONTEXT:
+    round 5 shows round 4's), its swing is shown under ours as context, at the same spot, on both grounds, and as its own
     game-timing GIF (<clip>_<b>_N_round<n>_stump_gametiming.gif)"""
     ours = [stump_shot_n(a, STUMP_N_DX['new']) for a in new]
     tod = [stump_shot_n(a, STUMP_N_DX['today']) for a in today]

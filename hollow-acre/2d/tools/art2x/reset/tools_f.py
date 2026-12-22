@@ -933,7 +933,10 @@ pppppppppppp..
 .....ppppp....
 .......pppp...
 .........pp..."""
-AXE['N'] = AXE_N_R3[:5] + [
+# round 4 is kept as AXE_N_R4F (on grids_f THRUST_AXE_N_R4F) for the record and as round 5's context in the critic's
+# views: the name AXE_N_R4 is the PARKED working version from before the finished swing (concepts_fb.parked reads it).
+# AXE['N'] is round 5, just below it
+AXE_N_R4F = AXE_N_R3[:5] + [
     dict(origin=(34, 19), back=_put(14, 21, [(_HXN_B_SUNK, 3, 4), (_N_BITE4, 6, 11), (_N_CHUNK4, 11, 0), (_N_CHUNK4R, 11, 17)]
                                     + _steps(4, 9, 2, 0) + _steps(3, 11, 2, 0) + _steps(2, 13, 3, 0) + _steps(1, 16, 2, 0)
                                     + _steps(0, 18, 3, 0)), front=None,
@@ -944,6 +947,46 @@ AXE['N'] = AXE_N_R3[:5] + [
                                     + _steps(0, 23, 3, 0)), front=None,
          tip=(44, 30), smear=None),   # 6
 ] + AXE_N_R3[7:]   # 7
+
+
+# ==================================================================================================================
+# THE AXE FACING N, ROUND 5, the last TARGETED round on frames 5 and 6 only (P1 B4; round 4's critics: A 5.5, BLOCKING the
+# wedge on 5: as a still a grey kerchief or hood on her hair, in grey fused with the steel into one oversized cleaver; B
+# 5.5, nothing blocking, the wedge a kerchief corner or a flag as a still; both: at 1x the V and the fresh wood a 2-4 px
+# tan smudge on the top's right edge, the chips pale specks). Frames 0-4 and 7 are round 4's entries unchanged (round 3's,
+# and grids_f's body table is round 3's); the coordinator's round 5 rulings, typed by hand at _HXN's size, the same stand:
+#   - NO SMEAR on 5. Every N smear drew a misread (round 2 a rake, round 3 a crescent moon, round 4 a kerchief): from
+#     behind the only room for one is over her hair, where any pale shape reads as something worn. The hit is carried by
+#     the 3 px drop, the bob's flick, the free arm swinging out, the rolled head and the leaning handle; no motion arc
+#     (frame 5 does not read as the axe resting).
+#   - THE BITE (5-6), the head and the handle where round 4 put them: the cut a darker V (_N_BITE5), the slit f a px wider
+#     where it meets the bit (row 32, columns 41-46, a px right of the handle to past the bit's outline; round 4's 41-45)
+#     over its 4 px point (row 33; round 4's 3 px); lit wood z only where the stump's own top is dark (between the handle
+#     and the slit, each side of the point, and right of the bit's lower corner on rows 30-31); no pale y lip: under the
+#     point the stump's own lit lip (rows 34-35) before its dark side.
+#   - CHIPS 3 x 2 wood SLIVERS (_N_SLIVER5: a lit face z on top, the underside u, a dark end f; S's and the hoe's fixed
+#     browns, no pale yellow), darker than the light ground: on 5 one up off the horn and one against the stump's dark
+#     flank, on 6 one higher, one up and to the left over the head and one further down the flank.
+#   - THE TIP on the edge's middle over the wood: 5-6 (44, 30).
+_N_BITE5 = """
+......zz
+.....zzz
+zffffff.
+.zffffz."""
+_N_SLIVER5 = 'zzf\nuuf'
+_N_SLIVER5R = 'fzz\nfuu'
+AXE['N'] = AXE_N_R4F[:5] + [
+    dict(origin=(34, 19), back=_put(14, 21, [(_HXN_B_SUNK, 3, 4), (_N_BITE5, 6, 11), (_N_SLIVER5, 11, 0),
+                                             (_N_SLIVER5R, 11, 18)]
+                                    + _steps(4, 9, 2, 0) + _steps(3, 11, 2, 0) + _steps(2, 13, 3, 0) + _steps(1, 16, 2, 0)
+                                    + _steps(0, 18, 3, 0)), front=None,
+         tip=(44, 30), smear=None),   # 5
+    dict(origin=(34, 14), back=_put(14, 29, [(_HXN_B_SUNK, 3, 9), (_N_BITE5, 6, 16), (_N_SLIVER5, 10, 0),
+                                             (_N_SLIVER5R, 5, 4), (_N_SLIVER5, 11, 27)]
+                                    + _steps(4, 14, 2, 0) + _steps(3, 16, 2, 0) + _steps(2, 18, 3, 0) + _steps(1, 21, 2, 0)
+                                    + _steps(0, 23, 3, 0)), front=None,
+         tip=(44, 30), smear=None),   # 6
+] + AXE_N_R4F[7:]   # 7
 
 
 PICK = {}

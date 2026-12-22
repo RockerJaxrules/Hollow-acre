@@ -5350,6 +5350,9 @@ THRUST_AXE_N = [
 # P1 B4 axe N round 4 (a targeted round on the axe's frames 5-6, tools_f AXE['N']): her body is round 3's in every frame,
 # so round 3's table, kept for the record and as round 4's context (with tools_f.AXE_N_R3), is this same table
 THRUST_AXE_N_R3 = THRUST_AXE_N
+# P1 B4 axe N round 5 (the last targeted round on 5-6): her body is still round 3's, so round 4's table, kept as round 5's
+# context (with tools_f.AXE_N_R4F: AXE_N_R4 is the parked working version from before the finished swing), is this one too
+THRUST_AXE_N_R4F = THRUST_AXE_N
 
 
 # ---- P1 B4 the AXE facing S, round 1 of the finished front swing (drill 18; concept round 5's E2, S 7.0 "ready to
