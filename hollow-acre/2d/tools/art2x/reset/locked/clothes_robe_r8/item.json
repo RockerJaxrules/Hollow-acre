@@ -1,0 +1,277 @@
+{
+ "facings": {
+  "E": {
+   "front": [
+    {
+     "origin": [
+      16,
+      37
+     ],
+     "rows": [
+      ".....ooooo.",
+      ".....oUUUTo",
+      "....oUUUTTo",
+      "...oUUUTTRo",
+      "..oUUTTTRo.",
+      ".oUUTTTRo..",
+      "oUUTTTRo...",
+      "oUTTTRRo...",
+      "oTTRnqqo...",
+      "oTTRo......",
+      ".oRRo......",
+      "..oRo......",
+      "...o......."
+     ]
+    }
+   ],
+   "origin": [
+    13,
+    37
+   ],
+   "rows": [
+    "......ooooooo.........",
+    "......oUUUUTToooooooo.",
+    "......oUUUTTTUUTqqno..",
+    "......oUUTTTTTTTqnmo..",
+    "......oUUTTTTTTRqnmo..",
+    "......oUTTTTTRRRqno...",
+    "......oUTTTTTRRRqnoo..",
+    ".....oqqqnnnnnmmoqqno.",
+    ".....onnnmmmmmlloqnmo.",
+    ".....oUTTTTTTRRRoqnmo.",
+    ".....oUTTTTTTRRRRoqno.",
+    "....oUUTTTTTTRRRRQoqno",
+    "....oUTTTTTTTRRRRQoqno",
+    "...oTTTTTTTTTRRRRRQoqo",
+    "...oTTTTTTTTTRRRRRQoo.",
+    "..oTTTTTTTTTTRRRRRRQo.",
+    "..oTTTTTTTTTTRRRRRRQo.",
+    "..oTTTTTTTTTTRRRRRRQo.",
+    "..oRRRRRRRRRRRRRRRRQo.",
+    "...ooooooooooooooooo.."
+   ]
+  },
+  "N": {
+   "front": [
+    {
+     "origin": [
+      10,
+      37
+     ],
+     "rows": [
+      ".....ooo.",
+      "....oUUTo",
+      "...oUUUTo",
+      "...oUUTTo",
+      "...oUUTRo",
+      "....oUTRo",
+      "...oUTRo.",
+      "...oUTRo.",
+      "..oUTTRQo",
+      ".oUTTTRQo",
+      "oqqqnnnmo",
+      ".oqnnnmo.",
+      "..o......"
+     ]
+    },
+    {
+     "origin": [
+      29,
+      37
+     ],
+     "rows": [
+      "..oooo...",
+      "oTTRRQo..",
+      ".oTRRRQo.",
+      ".oTRRRQo.",
+      "..oTRRRQo",
+      "...oTRRQo",
+      "...oTRRQo",
+      "...oqnRQo",
+      "...oqqnQo"
+     ]
+    }
+   ],
+   "origin": [
+    12,
+    37
+   ],
+   "rows": [
+    ".....oooo.......oooo....",
+    "....oqqqqooooooonmmo....",
+    "....oqqqqqqnnnnnmmmo....",
+    "....oUoqqqnnnnnmmoRo....",
+    ".....oUUoqnnnnmmoRQo....",
+    "......oUUUoooooTRRo.....",
+    "......oUUUTTTTTTRRo.....",
+    ".....oqqqqnnnnnmmmo.....",
+    ".....onnnnmmmmmlllo.....",
+    ".....oUUTTTTTRRRRRQo....",
+    ".....oUUTTTTTRRRRRQo....",
+    "....oUUTTTTTTRRRRRRQo...",
+    "....oUTTTTTTTRRRRRRQo...",
+    "....oTTTTTTTTRRRRRRQo...",
+    "....oTTTTTTTTRRRRRRQo...",
+    "...oTTTTTTTTTRRRRRRRQo..",
+    "...oTTTTTTTTTRRRRRRRQo..",
+    "...oTTTTTTTTTRRRRRRRQo..",
+    "...oRRRRRRRRRRRRRRRRQo..",
+    "....ooooooooooooooooo..."
+   ]
+  },
+  "S": {
+   "front": [
+    {
+     "origin": [
+      8,
+      37
+     ],
+     "rows": [
+      ".......oooo",
+      "......oUUUT",
+      ".....oUUUTT",
+      "....oUUTTTR",
+      "...oUUTTTRo",
+      "..oUUTTTRo.",
+      ".oUTTTTRo..",
+      ".oUTTTRqqo.",
+      "oUTTTRRnqo.",
+      "oTTRo......",
+      ".oTRRo.....",
+      "..oRo......",
+      "...o......."
+     ]
+    },
+    {
+     "origin": [
+      28,
+      38
+     ],
+     "rows": [
+      "..TRRQo...",
+      ".TTRRQQo..",
+      ".oTRRRQo..",
+      ".oTRRRQo..",
+      ".oTRRQo...",
+      "..oTRRQo..",
+      "..oTRRQo..",
+      ".oTTRRRQo.",
+      "oTTRRRRRQo",
+      "oqqqnnnnmo",
+      ".oqnnnnmo.",
+      "..o......."
+     ]
+    }
+   ],
+   "origin": [
+    12,
+    37
+   ],
+   "rows": [
+    ".....ooooo.....oooo.....",
+    "....oUUUqq.....nmTRo....",
+    "...oUUUTTqq...nmTTRo....",
+    "....oUUTTTqq.nmTTRRo....",
+    ".....oUTTTTqqRTTTRQo....",
+    "......oUTTTTqqRTRQo.....",
+    ".....oUTTTTTTqnRRQo.....",
+    ".....oqqqnnnoqqnonmo....",
+    ".....onnnmmmoqnmomlo....",
+    ".....oUTTTTToqnmoRRo....",
+    ".....oUTTTTToqnmoRRo....",
+    "....oUUTTTTToqnmoTRRo...",
+    "....oUTTTTTToqomoTRRo...",
+    "....oTTTTTTTToToTTRRo...",
+    "....oTTTTTTTTTqRTRRRo...",
+    "...oTTTTTTTTTTqRTTRRQo..",
+    "...oTTTTTTTTTTqRTTRRQo..",
+    "...oTTTTTTTTTTqRTTRRQo..",
+    "...oRRRRRRRRRRnQRRRRQo..",
+    "....ooooooooooooooooo..."
+   ]
+  },
+  "W": {
+   "front": [
+    {
+     "origin": [
+      22,
+      37
+     ],
+     "rows": [
+      ".ooooo.....",
+      "oUUUTo.....",
+      "oUUTTTo....",
+      "oUTTTTTo...",
+      ".oUTTTTTo..",
+      "..oUTTTTRo.",
+      "...oUTTTRRo",
+      "...oUTTTRRo",
+      "....oqqnRRo",
+      ".......oRRo",
+      "........oRo",
+      ".........o."
+     ]
+    }
+   ],
+   "origin": [
+    13,
+    37
+   ],
+   "rows": [
+    "...........ooooooo....",
+    "....oooooooTTTRRQo....",
+    "....oqqnUUTTTTRRQo....",
+    "....oqnmUTTTTTRRQo....",
+    "....oqnmTTTTTTRRQo....",
+    ".....oqnRTTTTTRRQo....",
+    "...oooqnUTTTTTRRQo....",
+    "..oqqnoqqnnnnnmmmlo...",
+    "..oqnmonnmmmmmllllo...",
+    "..oqnmoUTTTTTRRRRQo...",
+    "...oqnoUTTTTTTRRRRo...",
+    "..oqnoUUTTTTTTRRRRQo..",
+    "..oqnoUTTTTTTTRRRRQo..",
+    "..oqoUTTTTTTTTTRRRRQo.",
+    "...ooUTTTTTTTTTRRRRQo.",
+    "...oUTTTTTTTTTRRRRRRQo",
+    "...oUTTTTTTTTTRRRRRRQo",
+    "...oUTTTTTTTTTRRRRRRQo",
+    "...oRRRRRRRRRRRRRRRRQo",
+    "....ooooooooooooooooo."
+   ]
+  }
+ },
+ "item": "robe",
+ "keys": {
+  "Q": 1,
+  "R": 2,
+  "T": 3,
+  "U": 4
+ },
+ "keys2": {
+  "top2": {
+   "l": 1,
+   "m": 2,
+   "n": 3,
+   "q": 4
+  }
+ },
+ "look": [
+  "robe"
+ ],
+ "palette": {
+  "Q": "#30182a",
+  "R": "#6a2c42",
+  "T": "#9c4a58",
+  "U": "#c2726a",
+  "l": "#4e3a2e",
+  "m": "#8e7454",
+  "n": "#c4a674",
+  "o": "#2e1a01",
+  "q": "#e8d6a4"
+ },
+ "round": 8,
+ "sheet": "pl_top_robe",
+ "slot": "top",
+ "z": 40
+}
