@@ -422,9 +422,20 @@ LOOKS = {
     'raglan_r6_trousers_boots': ['raglan_r6', 'trousers', 'boots'],
     'western_r6_trousers_boots': ['western_r6', 'trousers', 'boots'],
     'uniform_r6_trousers_boots': ['uniform_r6', 'trousers', 'boots'],
+    # round 8: the polo, the raglan and the western redrawn (round 7's kept as the critic's context); three new tops, the
+    # blouse ('blousetop': 'blouse' in a look is her own sample blouse) and the pinafore with her trousers and boots, the
+    # robe alone over the bare base (it reaches her shins)
+    'polo_r7_trousers_boots': ['polo_r7', 'trousers', 'boots'],
+    'raglan_r7_trousers_boots': ['raglan_r7', 'trousers', 'boots'],
+    'western_r7_trousers_boots': ['western_r7', 'trousers', 'boots'],
+    'blousetop': ['blousetop'],
+    'blousetop_trousers_boots': ['blousetop', 'trousers', 'boots'],
+    'pinafore': ['pinafore'],
+    'pinafore_trousers_boots': ['pinafore', 'trousers', 'boots'],
+    'robe': ['robe'],
 }
 # the items with a hem over bare legs: the legs must part from it cleanly (check_hem)
-HEMMED = ('dress', 'skirt', 'nightgown', 'dress_r3', 'nightgown_r3', 'skirt_p', 'nightgown_r4')
+HEMMED = ('dress', 'skirt', 'nightgown', 'dress_r3', 'nightgown_r3', 'skirt_p', 'nightgown_r4', 'pinafore', 'robe')
 
 
 def gaps(c, m):
