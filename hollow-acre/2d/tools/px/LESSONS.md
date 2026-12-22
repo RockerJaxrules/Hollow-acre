@@ -5746,6 +5746,39 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   judge, and the logs): my code hunks filtered by line and checked on an export of HEAD with them only; the logs edited on
   HEAD's copies and the working copies alike, my patch built from HEAD's. The S stump view now writes its own context GIF,
   left out of the N folder by hand.
+- [P1 B4 axe N r3 critics, A N 5.5, B N 5.0 (hidden thrust_x 5.0 and 4.0); both beat today's and round 2; A nothing
+  BLOCKING, B BLOCKING the smear] **A smear whose two long edges bow the same way is a moon, whatever its fill: in grey a
+  sickle, at night a crescent moon over her head** **[repeated: style 2 r4d/r4e "a hard-edged crescent in the steel's
+  ramp read as an object"; S r1 critics "a thin smear bowing out reads as a SCYTHE"; axe r4 "head-wide over its last
+  third"]**: round 3's solid band along the arc, thickest mid-arc with a darker outer rim and narrowing into the head,
+  flashed as a swoosh at game speed and misread as a still. A wedge instead: widest at the head along its whole
+  trailing edge, the head's outline between, straight edges, no rim; check the outline alone.
+- [P1 B4 axe N r3 critics] **A slit with 1-2 px of lit lip before the stump's dark flank merges with it at 1x: the bit
+  lodged on the rim** **[repeated: N r2 critics "a bit whose slit lies on the near lip is lodged on the rim"]**; **a lift
+  all arm on one column is a torch** **[repeated: N r2 critics; S r1, S r3 critics "the chop's weight is in the body"]**;
+  **chips yellow specks, and the fist and cuff at rest a pale bracket in grey** **[repeated: S r1, S r2, N r1, N r2
+  critics]**.
+- [P1 B4 axe N r4, drafting; my own notes] **From behind, with nothing allowed above her hair, a head-wide smear can only
+  lie over her crown**: the hit head's top sits two rows under her hair's (23 against 21) and its upper-left edge is flush
+  with her hair from row 25 down, so behind her (z back) her hair hid all but a sliver narrowing TOWARD the head (the
+  wrong way for a wedge), a small flag. Over her crown (z top), a 1 px tip at (27, 23) to the head's whole upper-left edge
+  (6-7 px), straight edges, one solid p: a swoosh in the sequence, as a still a pale patch on her hair or a pennant
+  (pending the critics). A q tail over the hair read as a dark point (or a grey stripe on the light ground), a split
+  tail as a fishtail, a wedge reaching further over the crown as a headband.
+- [P1 B4 axe N r4, my own notes] **A bite reads where the wood round it is lit: where the target's own top is dark there,
+  paint the cut with the tool**: the stump's cut face is mid and dark rings (149,114,88 and 110,78,60) between a lit far
+  rim and a lit near lip, so a slit on the face merges at 1x however it is placed. A V (5 px over 3) in S's fixed
+  colours with lit z each side, the fresh y as a lip under its point and z beside the bit's lower corner reads as the
+  blade buried in a cut; without the stump (grey, night, the strips) the painted wood floats as tan bits under the head,
+  as the slit and the chips do. **Raising the hit head a row moves the handle's step onto her hair's outline**: kept a
+  px of wood between the handle and the slit (N r3's rule), its lit edge is covered for a row.
+- [P1 B4 axe N r4, tooling] **The moon test**: vrender.py's silhouette sheet draws the smear alone in flat black; two long
+  edges bowing the same way is a moon. A triangle fill was a planning underlay only, every row then typed by hand. Round
+  3 is kept as tools_f AXE_N_R3 with grids_f THRUST_AXE_N_R3 = THRUST_AXE_N (her body unchanged) and AXE_N_CONTEXT = 3.
+  **The axe's critic folder needs fresh sheets**: with the committed sheets (spr/sh/pl) the N and S rows are not drawn
+  and judge.py clip writes E and W only; `sheet.py write <dir>` then `judge.py clip thrust_axe <out> --dir f=<dir>` (f
+  only: --dir m adds HIM's sheets, which round 3's folder did not have) rebuilds judge/her_axe_N_r3's N files byte for
+  byte from HEAD.
 - [P1 B5 clothes r1, measured first] Sun Haven's skin-showing light clothes at native 1x (the seasonal Swimsuit and
   Summer outfits of Lynn, Anne and Kitty; the player items Tank_Top (red), Beach_Shorts and Cabin_Boy_Shorts; STUDY AND
   MEASURE ONLY, nothing traced or kept):
