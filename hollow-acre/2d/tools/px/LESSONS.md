@@ -6337,12 +6337,14 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   mark yet (its brim shadow is a see-through pixel, which the reset refuses), so the install needs one or drops it.
 - [P1 B7 hats r1, my own notes] **Alternating rows read as tiers**: the bucket's brim as seam, lit row, shade rows, lit
   rim read as two bands at 1x; two lit rows then one shade row before the lit rim read as one sloping brim.
-- [P1 B7 hats r1 critics, both, the cap facing S BLOCKING] [repeated: deer lock] **A cap's bill front on is a crescent
+- [P1 B7 hats r1 critics, both, the cap facing S BLOCKING] [repeated: deer lock] **[repeated: P1 B7 hats r2, the cap
+  BLOCKED again facing S]** **A cap's bill front on is a crescent
   lens, both its edges dipping to the middle**: a curved bill seen from above has its seam curving down about 2 rows and
   its front edge about 4, so it is 3 px deep in the middle (a lit top row, a base row, the shade row lowest between the
   eyes) and thin at its ends, which rise into the crown's foot. A level two-row band under the crown with the crown's
   corners past it reads as a flat cap; a level dark seam over a lit row reads as a band on a bowl (tried in round 2).
-- [P1 B7 hats r1 critics, both, the gap] **Material lives in even value steps of one hue**: palettes whose steps jumped
+- [P1 B7 hats r1 critics, both, the gap] **[repeated: P1 B7 hats r2, the materials lost at 1x]** **Material lives in
+  even value steps of one hue**: palettes whose steps jumped
   0.17-0.20 split every hat into two hard planes down the middle, whatever the drawing; five steps about 0.11 apart let
   a light patch round off. Light a crown as a convex patch at the upper left with the shade a crescent following the
   outline: a light/shade border running straight from the top to the foot reads as a ridge (a tent, a pith helmet, a
@@ -6381,3 +6383,33 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   must differ (the cap against the beanie: 35% apart facing N against round 1's 28%, but facing S still 19%, as round 1),
   the crown's width against the skull, each palette's largest step. A shape fix that reads at 8x can leave the 1x
   silhouette where it was: put that in the risks instead of claiming it.
+- [P1 B7 hats r2 critics, both, the gap] **At 1x a material is two or three planes and a few marks on its light/shade
+  border**: texture spread over a surface (the straw's strokes across the whole crown, a pie crust; the bucket's specks
+  and dashes, a pith helmet's perforations; the knit columns) speckles or vanishes at 1x even where it reads at 8x, and
+  crowns lit in soft blended steps read as no plane at all. Stardew-level hats use fewer, bigger value shapes: judge each
+  hat at 1x and in grey before the 8x sheet.
+- [P1 B7 hats r2 critics, both, the cap facing S BLOCKING again] **A bill front on is named by its top being the
+  lightest thing on the cap**: a pale row over a dark front row, under a crown as wide as the bill, reads as a newsboy's
+  band, in grey a band on a bowl. Light the crown only to the light step, give the bill's top two rows the shine, push the
+  bill past the crown's foot each side, dip its edge two rows between the eyes and keep the deep step to its very front
+  (round 3: the bill 0.79 against the crown's lightest 0.69). Side on a bill two rows thick is a stick: three at the root.
+- [P1 B7 hats r2 critics, the beanie side on] **A cuff 2 px past the crown's front is a visor's lip**: side on keep it 1 px
+  proud and flush with her brow; pull the crown's front back rather than push the cuff out. From the front a hem that dips
+  a pixel over the dark hair at the temples reads level: fill the dips with the cuff's lit step so the shape shows.
+- [P1 B7 hats r2 critics, the straw, passed] **A band follows the crown's round**: from the front a level, flat-topped
+  dark band reads as a block; its lower edge dips a pixel in the middle and its ends round into the crown.
+- [P1 B7 hats r3, my own notes] **Narrowing one hat can bring it nearer another**: the cap's crown 2 px narrower took the
+  cap from 19% to 16% apart from the beanie facing S; their heights then told them apart (the cap a row lower, the beanie a
+  row taller: 25%, and 43% facing N). Measure every pair after any outline change, not only the hat you changed.
+- [P1 B7 hats r3, my own notes] **A rim's step is picked at night before by eye**: on her bob the hair under a brim is
+  0.16-0.21 by moonlight and her shaded brow 0.31-0.36, so a rim touching both sits in the window between them (a mid
+  felt's base step 0.27, a mustard's light step 0.33) or above both (a dark felt's light binding, 0.44, in its band's
+  colour); a mid felt's shadow steps (0.20-0.25) sink into her hair, a dark felt's own shine (0.27) into her brow.
+- [P1 B7 hats r3, my own notes] **A direction item leans one way in every facing**: the beret's slouch and the witch's
+  lean go toward her left and back: the screen's right facing S and W, its left facing N and E (wearer_side).
+- [P1 B7 hats r3, my own notes] **Brimmed hats share an outline; their crowns tell them apart**: the straw, the cowboy and
+  the witch are 22% apart in silhouette, all brim; the round crown, the pinched one and the cone carry the difference, so
+  keep each crown's shape bold, and say so in the risks.
+- [P1 B7 hats r3, my own notes] **A head item's lock**: locked/hat_<id>_r<round> as the clothes locks: item.json (the rows,
+  the palette, the step keys and the marks), the sheet cells (the cut #ff00ff, the brim mark #00ffff) and the look on her
+  bob; hats.check_hat_locks holds them at 0 px (a planted pixel is caught).
