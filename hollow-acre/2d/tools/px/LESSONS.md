@@ -6152,6 +6152,52 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the blush; the HUD's level tier 0 mouth; the sweat's distance from the eye's white; the tears' length and edge; the
   ringed iris; the brows' inner-end travel and what lies over each brow px; the pallor's luma; one level blink line). Run
   on round 1's overlays (kept as R1) it flags the moustache, the chin touch, the blush and the unringed irises.
+- [P1 B9 faces r2 critics, sprite 5.0 and 5.0, HUD 5.5 and 5.5 (hidden calm heads 8.0 and 8.0, expressive 8.0 and
+  7.5); both beat today's and round 1; BLOCKING in both] **Raised level brows over a round O read as SURPRISE; fear is a
+  / \ slant over a stretched mouth** **[repeated: P1 B9 r1 critic B "t2 startled (surprise, not fear: no brow rises)";
+  it overturns "a scared O mouth under raised brows" (portraits, line 2388) and the fright's "an O mouth" (hurt r1-r2) at
+  this size]**: two brows lifted with their inner ends a row up and a px apart over the nose read as one raised arch, a
+  round eye ringed in white and a tall plum U as a gasp. Fear: each brow a straight line rising toward the middle (the
+  inner end 2 rows over the outer, the outer end on its calm row), a skin gap and a crease between the inner ends, and a
+  mouth wide and short, one dark row with a lip under it and its corners a row lower; the tall open mouth only for the
+  sob at the last tier.
+- [P1 B9 faces r2 critics, BLOCKING in both] **Sweat by the eye's white or on the lit edge reads as a rim light**
+  **[repeated: P1 B9 r1 critics "a sweat drop against the eye's white reads as a smeared, lopsided eye"]**: a near-white
+  bar one skin px from the white down the lit cheek's edge read as a highlight, a widened lopsided eye, and was gone at
+  night. A drop goes at the temple, 2+ px of skin from the white, in a pale blue with a darker blue edge on its shaded
+  side, never white.
+- [P1 B9 faces r2 critics] **Pallor by a light step reads as lit; drain the colour instead** **[repeated: P1i s0 critic
+  "drain its saturation"]**: the skin's light step over both cheeks, the shaded one too, read as a camera flash against
+  the top-left light and flattened the cheeks in grey. Pale is the warm accents gone (the lips and the nose tip to the
+  skin's base, the blush), the light kept where it was.
+- [P1 B9 faces r2 critics] **A wet lid the eye's width reads as glasses; tears need a blue edge to the jaw**: cool pale on
+  three sides of each iris read as pale blue panes at the HUD size; wet px go under the iris only. A white-cored tear with
+  a pale edge read as a white mark stopping mid-cheek: a mid-blue edge on the shaded side, run to the jaw's line. **A
+  fixed stare doesn't blink**: shut eyes over an open mouth read as a yawn or a wail. **Every change of about 1 px
+  vanishes at 1x** **[repeated: line 928, 2-3 px]**: at sprite size t0-t2 were one calm face.
+- [P1 B9 faces r3, my own notes] **With a fringe close over the brows, keep the lash on its row and open the eye inside
+  the lid**: raising the lash a row (round 2) pushes a slanted brow's outer end into the hair, since a brow needs a skin
+  row over the lash; a dark brow on the fringe's lit edge then reads as the hairline (a peaked, zigzag hairline). A row of
+  white over a 2x2 iris under the lash on its own row reads wide, and leaves rows for a 2-row slant on skin, with skin
+  over and under every brow px. Raising only the inner half of the lash with the brows read as pleading or sad, not
+  afraid; brows pinched with no skin gap read as one chevron, and a tongue of hair left between them as an M-shaped
+  hairline.
+- [P1 B9 faces r3, my own notes] **Water needs its own two colours, and sweat its own ground**: her sclera (luma 196) is
+  as light as her skin's base (208) in grey, so a tear or a drop in her whites has no edge; two fixed colours, a pale
+  lighter than the skin's base and a mid blue darker than it, keep an edge in colour, grey and night. A pale drop with
+  skin all round it sank in grey and at night (8 luma over the skin under the moon grade); on the temple's hairline, its
+  pale against the skin and its blue against the hair, it has the dark hair on two sides and shows. Tears straight under the irises framed the open mouth
+  like brackets: run them down outside the irises.
+- [P1 B9 faces r3, measured] **How much one head changes between two states at world size**: Sun Haven's world-sprite
+  blink strips (40x52, study only) change 9-23 px for a half-shut frame and 26-37 px for a shut one; round 3's tiers change
+  31, 36, 30 and 21 px (t4 without its tears) from the tier before, 2+ px in at least two of the brows, eyes and mouth
+  each time. A blink-sized change reads at 1x; most of it must be in the dark marks (brows, lash, mouth), not in the
+  whites, which sit at her skin's value.
+- [P1 B9 faces r3, tooling] **Measure a layer by what it adds, and run the new rulings on the old round**: faces.py check
+  finds the sweat and the tears as the px the layer adds over its tier (any round can be measured, whatever letters it
+  used), tests the chin shadow against the px a mouth typed (not the letters that differ), and runs every round 3 ruling
+  on round 2's overlays, which must break all seven groups (brows, mouth, eyes, sweat, tears, pallor, blinks); a ruling
+  round 2 passes is too weak.
 - [P1 B7 hats r1, measured first] How Sun Haven's worn PLAYER hats sit at this density
   (player_clothing_worn_FBLR/hats at their native size, F B L R, and npc_animations/Catherine_walk_hat_frames.png; STUDY
   AND MEASURE ONLY, nothing traced, copied or kept), beside what round 1 draws on her head (a 20 px skull, her bob 28 px

@@ -3,24 +3,26 @@
 
     python3 -I faces.py judge <folder>      (the folder: tools/art2x/judge/<name>, gitignored, or the scratchpad)
 
-Round 2 (judge/her_faces_r2; round 1 was judge/her_faces_r1). Writes, the sprites on a transparent ground, the HUD in
-its own box as the game shows it (fear378.js fearHudBuild: the #1a120c fill and its 1 px #5a3e22 ring) and as the bare cut:
-  sprite_1x.png / sprite_4x.png        rows: NEW (her idle S frame 0 with each fear state, this round), ROUND 1 (the same
-                                       states as round 1 drew them: faces_f.tier_r1, context), TODAY (the game as
+Round 3 (judge/her_faces_r3; round 2 was judge/her_faces_r2, round 1 judge/her_faces_r1). Writes, the sprites on a
+transparent ground, the HUD in its own box as the game shows it (fear378.js fearHudBuild: the #1a120c fill and its 1 px
+#5a3e22 ring) and as the bare cut:
+  sprite_1x.png / sprite_4x.png        rows: NEW (her idle S frame 0 with each fear state, this round), ROUND 2 (the same
+                                       states as round 2 drew them: faces_f.tier_r2, context), TODAY (the game as
                                        shipped: today's player, idle S frame 0, painted by today's fearSprFace), TODAY
                                        ?sh=1 (her frame as today's flag draws it: no fear face on a reset frame); columns
                                        tier 0, tier 1 glancing right and left, tier 2, tier 3 (its sweat), tier 4
                                        (without and with its tear)
-  sprite_grey_4x.png / _night_4x.png   NEW, ROUND 1 and TODAY, in grey and under the game's moon grade (core.grey,
+  sprite_grey_4x.png / _night_4x.png   NEW, ROUND 2 and TODAY, in grey and under the game's moon grade (core.grey,
                                        core.night)
-  face_8x.png                          NEW's and ROUND 1's faces, x14-33 y20-36, at 8x
-  hud_3x.png / hud_1x.png              rows NEW, ROUND 1, TODAY, TODAY ?sh=1 (today's painter on her reset frame);
-                                       columns every state the HUD shows: tiers 0-4, the blink at each, tier 1's glance
-                                       both ways, tier 3 with its sweat, tier 4 with and without its tear; 3x is the
-                                       game's own size (57x48 css px), in the box
+  face_8x.png                          NEW's and ROUND 2's faces, x14-33 y20-36, at 8x
+  hud_3x.png / hud_1x.png              rows NEW, ROUND 2, TODAY, TODAY ?sh=1 (today's painter on her reset frame);
+                                       columns every state the HUD shows: tiers 0-4, the blink at tiers 0-2 (from tier
+                                       3 a blink shows the open face), tier 1's glance both ways, tier 3 with its
+                                       sweat, tier 4 with and without its tear; 3x is the game's own size (57x48 css
+                                       px), in the box
   hud_cut_3x.png                       NEW's HUD cuts alone (no box), transparent
-  hud_grey_3x.png / hud_night_3x.png   NEW, ROUND 1 and TODAY in grey and under the moon grade
-  hud_game.gif                         NEW, ROUND 1 and TODAY side by side at 3x through tiers 0-4 at the game's timing
+  hud_grey_3x.png / hud_night_3x.png   NEW, ROUND 2 and TODAY in grey and under the moon grade
+  hud_game.gif                         NEW, ROUND 2 and TODAY side by side at 3x through tiers 0-4 at the game's timing
                                        (the blink 0.13 s, tier 1's glance flicking across, the shake from tier 3, tier
                                        4's tear on 1 s in 3.2)
 TODAY is rendered by the game's own painters, read only: src/fear378.js fearPaint and fearRestMouth, src/custom.js
@@ -124,9 +126,9 @@ def up(a, k):
 SPR_COLS = [('tier 0', dict(t=0))] + FF.SPRITE_STATES
 
 
-def r1(kw):
-    """a state as round 1 drew it (context)"""
-    return FA.rgba(FA.paste(FA.base(), FF.tier_r1(**kw)))
+def r2(kw):
+    """a state as round 2 drew it (context)"""
+    return FA.rgba(FA.paste(FA.base(), FF.tier_r2(**kw)))
 
 
 def write(out):
@@ -135,34 +137,34 @@ def write(out):
     tod0 = today_frame()
     # ---- the sprite
     new_s = [FA.rgba(FA.state(**kw)) for _, kw in SPR_COLS]
-    r1_s = [r1(kw) for _, kw in SPR_COLS]
+    r2_s = [r2(kw) for _, kw in SPR_COLS]
     tod_s = game_paint(tod0, TODAY_ANC, TODAY_SKIN, 1, [game_st(kw, True) for _, kw in SPR_COLS])
     sh1_s = [her0 for _ in SPR_COLS]                    # src/sh1.js: fearSprFace draws nothing on a reset frame
-    rows = ['NEW', 'ROUND 1', 'TODAY', 'TODAY ?sh=1']
+    rows = ['NEW', 'ROUND 2', 'TODAY', 'TODAY ?sh=1']
     cols = [n for n, _ in SPR_COLS]
     for k, tag in ((1, '1x'), (4, '4x')):
-        grid(rows, cols, [[up(a, k) for a in L] for L in (new_s, r1_s, tod_s, sh1_s)], 48, 64, k,
+        grid(rows, cols, [[up(a, k) for a in L] for L in (new_s, r2_s, tod_s, sh1_s)], 48, 64, k,
              lab_w=80 if k == 1 else 110).save(os.path.join(out, 'sprite_%s.png' % tag))
     for fn, tag in ((C.grey, 'grey'), (C.night, 'night')):
-        grid(rows[:3], cols, [[up(fn(a), 4) for a in L] for L in (new_s, r1_s, tod_s)], 48, 64, 4, lab_w=110,
+        grid(rows[:3], cols, [[up(fn(a), 4) for a in L] for L in (new_s, r2_s, tod_s)], 48, 64, 4, lab_w=110,
              ground=BG).save(os.path.join(out, 'sprite_%s_4x.png' % tag))
-    grid(rows[:2], cols, [[up(a[20:37, 14:34], 8) for a in L] for L in (new_s, r1_s)], 20, 17, 8, lab_w=70,
+    grid(rows[:2], cols, [[up(a[20:37, 14:34], 8) for a in L] for L in (new_s, r2_s)], 20, 17, 8, lab_w=70,
          ground=BG).save(os.path.join(out, 'face_8x.png'))
     # ---- the HUD
     hs = FF.HUD_STATES
     new_h = [cut(FA.rgba(FA.state(**kw)), HER_ANC) for _, kw in hs]
-    r1_h = [cut(r1(kw), HER_ANC) for _, kw in hs]
+    r2_h = [cut(r2(kw), HER_ANC) for _, kw in hs]
     tod_h = [cut(a, TODAY_ANC) for a in game_paint(tod0, TODAY_ANC, TODAY_SKIN, 1, [game_st(kw, False) for _, kw in hs])]
     sh1_h = [cut(a, HER_ANC) for a in game_paint(her0, HER_ANC, HER_SKIN, 0, [game_st(kw, False) for _, kw in hs])]
     hcols = [n for n, _ in hs]
-    grid(rows, hcols, [[boxed(h, 3) for h in L] for L in (new_h, r1_h, tod_h, sh1_h)], 19, 16, 3, lab_w=90,
+    grid(rows, hcols, [[boxed(h, 3) for h in L] for L in (new_h, r2_h, tod_h, sh1_h)], 19, 16, 3, lab_w=90,
          ground=BG).save(os.path.join(out, 'hud_3x.png'))
-    grid(rows, hcols, [[boxed(h, 1) for h in L] for L in (new_h, r1_h, tod_h, sh1_h)], 19, 16, 1, lab_w=80,
+    grid(rows, hcols, [[boxed(h, 1) for h in L] for L in (new_h, r2_h, tod_h, sh1_h)], 19, 16, 1, lab_w=80,
          ground=BG).save(os.path.join(out, 'hud_1x.png'))
     bare = [cut(FA.rgba(FA.state(**kw)), HER_ANC, box=False) for _, kw in hs]
     grid(['NEW'], hcols, [[up(h, 3) for h in bare]], 19, 16, 3, lab_w=40).save(os.path.join(out, 'hud_cut_3x.png'))
     for fn, tag in ((C.grey, 'grey'), (C.night, 'night')):
-        grid(rows[:3], hcols, [[boxed(fn(h), 3) for h in L] for L in (new_h, r1_h, tod_h)], 19, 16, 3, lab_w=60,
+        grid(rows[:3], hcols, [[boxed(fn(h), 3) for h in L] for L in (new_h, r2_h, tod_h)], 19, 16, 3, lab_w=60,
              ground=BG).save(os.path.join(out, 'hud_%s_3x.png' % tag))
     hud_gif(os.path.join(out, 'hud_game.gif'), her0, tod0)
     print('wrote', out)
@@ -192,11 +194,11 @@ def hud_gif(path, her0, tod0):
         im = Image.new('RGB', (3 * 61 + 40, 70), BG[:3])
         d = ImageDraw.Draw(im)
         d.text((4, 2), 'NEW   tier %d' % kw['t'], fill=INK[:3])
-        d.text((76, 2), 'ROUND 1', fill=INK[:3])
+        d.text((76, 2), 'ROUND 2', fill=INK[:3])
         d.text((148, 2), 'TODAY', fill=INK[:3])
         hk = dict(kw, hud=True)
         a = boxed(cut(FA.rgba(FA.state(**hk)), HER_ANC, sh), 3)
-        r = boxed(cut(r1(kw), HER_ANC, sh), 3)
+        r = boxed(cut(r2(dict(kw, hud=True)), HER_ANC, sh), 3)
         b = boxed(cut(tod[k], TODAY_ANC, sh), 3)
         im.paste(a, (4, 16), a)
         im.paste(r, (76, 16), r)
