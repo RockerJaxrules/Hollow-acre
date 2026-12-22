@@ -6221,6 +6221,42 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   used), tests the chin shadow against the px a mouth typed (not the letters that differ), and runs every round 3 ruling
   on round 2's overlays, which must break all seven groups (brows, mouth, eyes, sweat, tears, pallor, blinks); a ruling
   round 2 passes is too weak.
+- [P1 B9 faces r3 critics, sprite 5.0 and 5.0, HUD 5.5 and 5.5 (hidden calm heads 8.5 and 8.0, expressive 8.0 and
+  8.0); both beat today's and round 2, not by a full step; BLOCKING in both] **A square drop with dark hair on two sides
+  reads as a HAIR CLIP or a barrette** **[repeated: B9 r2 critics "sweat on the lit edge reads as a rim light"]**: a
+  2x2 pale-blue block with a mid-blue edge on the hairline read as a clip, a gem or the anime nervous sweat-drop at 1x,
+  3x and in grey. Sweat is a DROP (a 1 px tip over a 2 px bead) on forehead SKIN with skin on every side of it; lift a
+  hair px or two round it rather than let it touch the hair.
+- [P1 B9 faces r3 critics, BLOCKING (B)] **Single dark px touching only at their corners read as dots, stitches or a
+  beaded line; under a lifted band of forehead they read as a peaked, pushed-back hairline** **[repeated: B9 r1 critics
+  "a fringe can't stand in for brows"; line 928]**: a brow is ONE unbroken stroke, its outer 2 px on one row sharing an
+  edge and its inner px a row up beside them, in the lash's dark; lift only the skin right over it. Solid 2-4 px dark
+  strokes (brows, lid bars) are what move between faces at this size; single px and whites at the skin's value read only
+  at 8x.
+- [P1 B9 faces r3 critics, BLOCKING (A and B)] **An open mouth as a flat box with level corners is a gasp or a shout,
+  not a sob** **[repeated: B9 r2 critics "a round O reads as surprise"]**: a sob is an open, down-turned arch: a plum top
+  row under the nose, lip-pink under it, a px a row lower outside each end (the corners DROP), the chin's row clear.
+- [P1 B9 faces r3 critics] **An iris pressed into the eye's corner with white behind it is a sly side-eye; unease needs
+  the brows up at the inner ends and a softer glance**; **a tier that changes only whites and single px is the same face
+  at 1x**: a heavy outer lid (the lash a px thicker at its outer end) and the iris shrinking are what show a step at
+  world size; **dread is restraint**: a pressed mouth, a small fixed iris and knitted brows read as dread, the open
+  mouth and the white all round as cartoon alarm.
+- [P1 B9 faces r4, my own notes] **Under a low fringe the shaded temple has no room for a drop**: between the right
+  brow's outer end, the hair and the lash's row with the white under it, every 2 px bead touched the brow or the hair.
+  Raising the t3 brows a row (drawn in as well) freed the fringe tip beside the outer end for the bead, and lifting the
+  two hair px over and beside its tip gave skin on every side, at 3 px from the white. Measure where a layer must go on
+  THIS face before ruling its size: A's 4-row drop does not fit her forehead.
+- [P1 B9 faces r4, my own notes] **A soft glance: widen the iris toward the look, don't move it into the corner**: a 4 px
+  eye has no half-px move, so the iris grows a px toward the look with its dark core moved there, a px of white kept on
+  the far side. **Shadow the whites from below, not beside the nose**: the lower lid's corners in the skin's shadow lift
+  the whites' dark edge from 8-9 of 14 px to 10-11; inner-corner shadows beside the bridge read as a crease between the
+  eyes, then as dots of dirt; a full ring at t2 reads tired.
+- [P1 B9 faces r4, tooling] **Check the shape, not only the place**: faces.py check now tests that each brow is one
+  stroke (an edge shared by its outer 2 px, the inner px a row up beside them), that no run of 4+ hair px turns to skin,
+  that the sweat is water on skin with skin on every side and a 1 px tip over a 2 px bead, that the t3-t4 mouths are one
+  dark row with dropped corners, that the iris shrinks from t2 to t3 and the whites' edge is two-thirds darker in grey,
+  and that the t1 glance never leaves a 2 px run of white; run on round 3 it flags the clip, the dotted brows and band,
+  the t4 box, the level t3 corners and the eyes, and on round 2 every group.
 - [P1 B7 hats r1, measured first] How Sun Haven's worn PLAYER hats sit at this density
   (player_clothing_worn_FBLR/hats at their native size, F B L R, and npc_animations/Catherine_walk_hat_frames.png; STUDY
   AND MEASURE ONLY, nothing traced, copied or kept), beside what round 1 draws on her head (a 20 px skull, her bob 28 px
