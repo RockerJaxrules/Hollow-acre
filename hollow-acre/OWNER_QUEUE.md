@@ -586,4 +586,11 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   24. AXE FACING N, ROUND 5 (the last targeted round, decision 11): the smear is deleted. Every N smear drew a misread over
       her hair (a rake, a crescent moon, a kerchief); from behind, the drop, the hair's flick, the free arm and the
       rolled head carry the hit. If it is still blocked, the N row is parked and the S row installs alone.
+      - It PASSED (6.0 against 5.0, 6.0 against 5.5, nothing BLOCKING). Both axe rows are being locked and installed
+        behind ?sh=1.
+  25. FACES PLATEAU (decision 11): her fear faces scored 4.5-5.0 / 5.0 (round 1), then 5.0-5.5 / 5.5 for three rounds,
+      against Sun Haven heads at 8.0. They are PARKED at round 4 (it beats today's and every earlier round). The critics'
+      repeated point is the method: the Sun Haven heads change an expression with solid dark strokes of 2-4 px that read at
+      1x; ours used whites and single pixels. The faces come back CONCEPT-FIRST (dark-stroke expression options per tier,
+      a cold-read pick, then pixels) when a stream frees. The hair silhouettes restart now in the faces' stream.
 
