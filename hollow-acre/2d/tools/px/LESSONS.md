@@ -242,7 +242,7 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1f hair b4 r1, from behind] Lowering a tall top for the raised tools makes its back the close cuts' back (pompadour against slick 0.94,
   quiff against swept 0.90, cornrows against receding 0.92): give each back its own outline at the sides and nape (a roll wider than the
   slick's, a longer ducktail), not only a texture.
-- [P1h hats deer lock, the critic's 6.0] A peak drawn front on as a level band under the crown reads as a cap's band, and a back peak half
+- [P1h hats deer lock, the critic's 6.0] **[repeated: P1 B7 hats r1, the cap facing S BLOCKING]** A peak drawn front on as a level band under the crown reads as a cap's band, and a back peak half
   the front's length side on reads as a neck flap: a deerstalker's signature is two near-equal peaks side on, and front on a lit crescent (thin
   ends rising to the crown's foot, thickest at the middle) that curves down toward the camera.
 - [P1h hats deer lock, light in hspace] A lit patch placed in `hspace` lands on the screen's RIGHT facing E (hspace is mirrored there):
@@ -298,7 +298,7 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   3-4 px wide so its own step shows, two steps apart from what it tucks into.
 - [P1h hats b3 r2, the bucket] A brim whose front dip equals its side droop draws a LEVEL band and reads as a pork-pie: a bucket's brim is a
   frustum, its outer edge lower than its root in every facing (a skirt: the near half and the frustum's slanted sides only).
-- [P1h hats b3 r2, the boater] Where the tools cap a brim's side reach, sit the crown further back and narrow it, and keep the crown SHALLOW:
+- [P1h hats b3 r2, the boater] **[repeated: P1 B7 hats r1, the bucket]** Where the tools cap a brim's side reach, sit the crown further back and narrow it, and keep the crown SHALLOW:
   a tall crown over a short brim reads as a box. Then narrow the front so the side stays the longer view.
 - [P1h hats b3 r2, a mid canvas at night] By moonlight a mid canvas sits at the skin's value: part it at the edge with a LIT binding straight
   over the near-black row, no dark line between (a dark line beside dark hair parts nothing); light a crown at its own value (normals
@@ -342,7 +342,7 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1h/P1f paste, a one-frame flicker] A clean-up that runs over the whole layer whenever any pixel is cut recolours lone glints and edge
   steps far from the cut on that frame alone: clean only beside the cut (the cut's 8-neighbours), check that every pixel the clean-up changes
   lies beside it, and keep the old pass as the can-fail (measured on the installed hair: 1683 px over 1288 frames, all lone px).
-- [P1h hats b1 r2, 5.5, the cuffs] [repeated: P1g shoes r3, a cuff is a fold] A knit's cuff drawn as a dead-straight flat strip at the
+- [P1h hats b1 r2, 5.5, the cuffs] [repeated: P1g shoes r3, a cuff is a fold] **[repeated: P1 B7 hats r1, the beanie]** A knit's cuff drawn as a dead-straight flat strip at the
   light step reads as a separate sweatband, brighter than the face: draw it as a fold of the hat (its edges sagging 1-2 px at the middle
   front and back, lit on the left and darker on the right, its fill a step down, tinted toward the knit) with the night line under it.
 - [P1h hats b1 r2, the slouch 5, STANDARD 7] A slack that rises into a peak front and back but hangs behind side on is two hats: a
@@ -6245,3 +6245,47 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   mark yet (its brim shadow is a see-through pixel, which the reset refuses), so the install needs one or drops it.
 - [P1 B7 hats r1, my own notes] **Alternating rows read as tiers**: the bucket's brim as seam, lit row, shade rows, lit
   rim read as two bands at 1x; two lit rows then one shade row before the lit rim read as one sloping brim.
+- [P1 B7 hats r1 critics, both, the cap facing S BLOCKING] [repeated: deer lock] **A cap's bill front on is a crescent
+  lens, both its edges dipping to the middle**: a curved bill seen from above has its seam curving down about 2 rows and
+  its front edge about 4, so it is 3 px deep in the middle (a lit top row, a base row, the shade row lowest between the
+  eyes) and thin at its ends, which rise into the crown's foot. A level two-row band under the crown with the crown's
+  corners past it reads as a flat cap; a level dark seam over a lit row reads as a band on a bowl (tried in round 2).
+- [P1 B7 hats r1 critics, both, the gap] **Material lives in even value steps of one hue**: palettes whose steps jumped
+  0.17-0.20 split every hat into two hard planes down the middle, whatever the drawing; five steps about 0.11 apart let
+  a light patch round off. Light a crown as a convex patch at the upper left with the shade a crescent following the
+  outline: a light/shade border running straight from the top to the foot reads as a ridge (a tent, a pith helmet, a
+  lampshade).
+- [P1 B7 hats r1 critics, the straw] **Weave is short staggered strokes**: 2 px dashes offset row to row on the lit side
+  and along the light/shade border; 3-4 evenly spaced vertical streaks read as bread scoring, a field of pale strokes as
+  shine on a bun. The crown in the brim's own hue a step under it and as wide as the skull (3/4 of it perches); its shaded
+  side in the shadow step only, or it merges with a dark band in grey; a brim's ends 3 rows tall at the tip, never points.
+- [P1 B7 hats r1 critics, the beanie] [repeated: a cuff is a fold] **A knit cuff hugs the head**: front on its hem lower
+  at the temples and between the eyes than over them; side on its top and hem slanting two rows down toward the back,
+  its front on the brow's line; ribs 1 px apart at the sides and 2 in the middle; a pixel proud only (a band 2 px proud
+  of the crown reads as a flare). A 10 px flat top is a helmet's lid: dome it from a 6 px apex, with knit columns a step
+  down converging on the top.
+- [P1 B7 hats r1 critics, the bucket] [repeated: a tall crown over a short brim reads as a box] **A bucket's crown is a
+  short soft cylinder on a wider brim**: vertical sides, a flat top with rounded corners, the brim's root 2 px wider and
+  flaring a pixel every two rows. Round 2 tried a tapered dome crown: it ran straight into the bell and the whole hat read
+  as one cone (a lampshade, a coolie hat); the corner between the crown and the brim is what names it.
+- [P1 B7 hats r1 critics, the brim's shade] **A shade stops at the ramp's shadow step**: stepping the skin's shadow (2 to
+  1) or the hair's darks (C to B, B to A) lands a near-black row right under the brim's outline (two dark rows, heavy on
+  the bald head). Step only the lit steps (the skin's 4 and 3, the hair's F, E and D) and leave the shadow and deep steps
+  as they are; hats.py DEEP gates it.
+- [P1 B7 hats r2, my own notes] **An edge that meets two heads**: where a hat's edge lies on the bob's outline but in open
+  air over the bald head (narrower, and not symmetric: facing N a column narrower on the right than facing S), a fill
+  pixel there is open over one and an outline pixel doubles the other's line. Let the hat's own outline cover the head's
+  outline pixel (the same spot), or end the edge a row off it, and give a round hat its own lower edge per facing where
+  the heads differ. Keep a bill's lowest outline a skin row above her eye lids (row 27) or the two lines double.
+- [P1 B7 hats r2, my own notes] **A bill's shade row has two contacts at night**: the deep step parts the bill from her
+  lit face but sinks into her shaded hair at the temples (cap S: hair 0.078); deep over the face, a step lighter at the
+  hair-side ends parts both (skin 0.131, hair 0.133). Tightening the shade (no step into the hair's shadow) moved that
+  contact too: re-run the night check after any change to the shade map.
+- [P1 B7 hats r2, my own notes] **The brim's shade in the sheet** (OWNER_QUEUE decision 21): written #00ffff beside the
+  cut's #ff00ff (hats.BRIM_MARK); the composer never draws it and steps whatever the layers under it put there one step
+  down that layer's own ramp by its key's step (hats.STEP), never into a deep step.
+- [P1 B7 hats r2, my own notes] **Measure what the rulings ask, and report what did not move**: each hat's lower edge per
+  facing as runs (the bill lowest in the middle, the cuff's hem, the brim's front and ends), two hats' silhouettes that
+  must differ (the cap against the beanie: 35% apart facing N against round 1's 28%, but facing S still 19%, as round 1),
+  the crown's width against the skull, each palette's largest step. A shape fix that reads at 8x can leave the 1x
+  silhouette where it was: put that in the risks instead of claiming it.
