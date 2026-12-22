@@ -16,10 +16,13 @@ How a hat is worn here, as the game's composer wears it (src/wardrobe378.js wdCo
     left out, and the mark itself is never drawn. Under ?sh=1 a reset hat cuts only by its marks (src/sh1.js drops the
     old hats' top-row cut), so the marks are the whole cut;
   - THE BRIM'S SHADE (hats_f '-'): a mark that steps the pixel under it one step down its own ramp (the skin's or the
-    hair's: whatever is under the brim there, so it shades any hairstyle and the bald head alike). The game's composer
-    has no such mark yet (its own brim shadow is a see-through pixel, which the reset's rules refuse): the install needs
-    one (a second marker colour stepping the layers beneath through their keys' steps), or the marks are dropped (every
-    other pixel stays as it is). SHADE_ON turns them off in every view here.
+    hair's: whatever is under the brim there, so it shades any hairstyle and the bald head alike), never into a deep
+    step (STEP, DEEP: round 2; round 1's map, STEP_R1, stepped the skin's shadow and the hair's darks to near-black).
+    OWNER_QUEUE decision 21 gives it a second marker colour beside the cut: round 2's sheet cell writes it #00ffff
+    (BRIM_MARK, key_rgba), learned by the engine at the hats' install behind ?sh=1 (until then the marks are dropped
+    and every other pixel stays as it is). SHADE_ON turns them off in every view here;
+  - the round: RND (2) draws hats_f.HAT; rnd=1 draws hats_f.HAT_R1 with STEP_R1, as the critics saw round 1 (the
+    critic folder's context row).
 
 The checks:
   - each key: only its hat's letters (hats_f.HAT_PAL: the hat slot's I L O P S, the straw band's a d f h), the outline
@@ -39,7 +42,12 @@ The checks:
     touches her hair against that hair, each 0.08 or more by moonlight. The clothes' whole-figure measure (the hat's median
     against her skin's median in that facing) is printed beside it but not gated: a hat touches the skin only under its
     front, and from behind her only skin is her neck in shade (0.305), so no straw-coloured hat could clear both that and
-    her lit face facing S (0.418). Gated on her own look (her bob); over the bald head it is printed, not gated.
+    her lit face facing S (0.418). Gated on her own look (her bob); over the bald head it is printed, not gated;
+  - round 2's rulings measured (measures): the shade's steps never into a deep step (gated); each hat's lower edge per
+    facing (the cap's bill lowest in the middle, the beanie cuff's hem lower at the temples and slanting down toward
+    the back, each brim's front edge and ends); the cap's and the beanie's silhouettes apart facing S and N beside round
+    1's; the straw crown's width at its band against her skull; the bucket crown's height; each palette's value steps
+    (printed).
 Nothing is drawn here: every pixel is one typed in hats_f.py, hair_f.py or grids_f.py.
 """
 import os, sys
@@ -57,35 +65,56 @@ B = 'f'
 FACINGS = 'SENW'
 CUT, SHADE = '+', '-'
 MAGENTA = '#ff00ff'
+# THE BRIM'S SHADE MARK in the sheet (OWNER_QUEUE decision 21: "a second marker colour next to today's #ff00ff hair
+# cut", learned by the engine at the hats' install, behind ?sh=1): a hat key's '-' is written #00ffff. The composer then
+# never draws it, and steps whatever the layers under it put on that pixel one step down that layer's own ramp, by the
+# key's step (STEP below: the skin's light to its base, its base to its shadow; the hair's shine to its light, its light
+# to its base, its base to its shadow; a shadow or deep step stays), never into a deep step (a near-black row) and never
+# on the outline, an eye or the lip. Until the engine has it the marks are dropped (every other pixel stays as it is).
+BRIM_MARK = '#00ffff'
 SHADE_ON = True
 FACE_LETTERS = set('wgijp')
 HAIR_LETTERS = set('ABCDEF')
 SKIN_LETTERS = set('1234b')
-# the brim's shade: one step down the pixel's own ramp (the skin 4 3 2 1, the blush to the skin's shadow, the hair F E D C
-# B A); the outline, the eyes and the lip never change (the check keeps the shade off the eyes and the mouth)
-STEP = {'4': '3', '3': '2', '2': '1', '1': '1', 'b': '2',
-        'F': 'E', 'E': 'D', 'D': 'C', 'C': 'B', 'B': 'A', 'A': 'A'}
+# the brim's shade: one step down the pixel's own ramp, never into its deep steps (round 2: the critics read round 1's
+# skin shadow 2 -> 1 and hair C -> B, B -> A under the brims as a near-black row, heavy on the bald head): the skin's
+# light to its base, its base (and the blush) to its shadow; the hair's shine to its light, its light to its base, its
+# base to its shadow; a pixel already in a shadow or deep step stays (DEEP is never reached from another step); the
+# outline, the eyes and the lip never change (the check keeps the shade off the eyes and the mouth)
+STEP = {'4': '3', '3': '2', '2': '2', '1': '1', 'b': '2',
+        'F': 'E', 'E': 'D', 'D': 'C', 'C': 'C', 'B': 'B', 'A': 'A'}
+DEEP = {'1', 'A', 'B'}       # the skin's deep step and the hair's two darkest (near-black under a brim's outline)
+STEP_R1 = {'4': '3', '3': '2', '2': '1', '1': '1', 'b': '2',
+           'F': 'E', 'E': 'D', 'D': 'C', 'C': 'B', 'B': 'A', 'A': 'A'}
 EXTRA_HAIRS = ('short', 'crop', 'pixie', 'buzz')      # hair_f's round items: the cut's test beyond her bob
+RND = 2                 # the round drawn here: 2 (hats_f.HAT), or 1 (hats_f.HAT_R1, the critic folder's context row)
+
+
+def tables(rnd=None):
+    """(the hats, their palettes, the brim's shade steps) of round rnd (default RND)"""
+    if (rnd or RND) == 1:
+        return HT.HAT_R1, HT.HAT_PAL_R1, STEP_R1
+    return HT.HAT, HT.HAT_PAL, STEP
 
 
 def ids():
     return list(HT.HAT)
 
 
-def hat_letters(hid):
-    return set(HT.HAT_PAL[hid])
+def hat_letters(hid, rnd=None):
+    return set(tables(rnd)[1][hid])
 
 
-def pal(hid=None):
+def pal(hid=None, rnd=None):
     p = dict(C.PAL[B])
     if hid:
-        p.update(HT.HAT_PAL[hid])
+        p.update(tables(rnd)[1][hid])
     return p
 
 
-def key_chars(hid, f):
+def key_chars(hid, f, rnd=None):
     """the hat's key for facing f (rest) in frame space: its letters, the outline, the cut + and the shade -"""
-    x0, y0, rows = HT.HAT[hid][f]
+    x0, y0, rows = tables(rnd)[0][hid][f]
     return C.compose([(C.part(rows), x0, y0)])
 
 
@@ -96,17 +125,18 @@ def head_index(L, f):
     return i[0]
 
 
-def worn(hid, hair, f, shade=None):
+def worn(hid, hair, f, shade=None, rnd=None):
     """her idle frame 0 facing f with her head part replaced by the bald head, the hair item (hair.item: 'bob', 'bald'
     or a hair_f item) cut by the hat's marks, the hat over both and the brim's shade. -> (letters, who) where who names
     each pixel's layer ('base', 'hair', 'hat'); hid None: no hat"""
     shade = SHADE_ON if shade is None else shade
+    step = tables(rnd)[2]
     L = SM.idle_rest(B, f)
     i = head_index(L, f)
     assert not L[i + 1:], 'a part over the head'
     ch = C.compose(L[:i] + [H.bald(f)])
     who = np.where(ch != '.', 'base', '').astype('<U4')
-    k = key_chars(hid, f) if hid else np.full(ch.shape, '.', dtype='<U1')
+    k = key_chars(hid, f, rnd) if hid else np.full(ch.shape, '.', dtype='<U1')
     it = H.item(hair, f)
     if it:
         hc = C.compose([it])
@@ -116,29 +146,33 @@ def worn(hid, hair, f, shade=None):
     ch[hat], who[hat] = k[hat], 'hat'
     if shade:
         for y, x in zip(*np.nonzero(k == SHADE)):
-            if ch[y, x] in STEP:
-                ch[y, x] = STEP[ch[y, x]]
+            if ch[y, x] in step:
+                ch[y, x] = step[ch[y, x]]
     return ch, who
 
 
-def rgba(chars, hid=None):
-    return C.render(chars, pal(hid))
+def rgba(chars, hid=None, rnd=None):
+    return C.render(chars, pal(hid, rnd))
 
 
-def frame_rgba(hid, hair, f, shade=None):
-    return rgba(worn(hid, hair, f, shade)[0], hid)
+def frame_rgba(hid, hair, f, shade=None, rnd=None):
+    return rgba(worn(hid, hair, f, shade, rnd)[0], hid, rnd)
 
 
 def head_box(f):
     return H.head_box(f)
 
 
-def key_rgba(hid, f):
-    """the hat's sheet cell as the game reads it: the hat's colours, the cut in #ff00ff, the shade left out (no marker yet)"""
-    k = key_chars(hid, f)
-    p = pal(hid)
+def key_rgba(hid, f, rnd=None):
+    """the hat's sheet cell as the game reads it: the hat's colours, the cut in #ff00ff and (round 2 on) the brim's shade
+    in BRIM_MARK (decision 21); round 1's sheet cell leaves the shade out (it had no marker)"""
+    k = key_chars(hid, f, rnd)
+    p = pal(hid, rnd)
     p[CUT] = MAGENTA
-    return C.render(np.where(k == SHADE, '.', k), p)
+    if (rnd or RND) == 1:
+        return C.render(np.where(k == SHADE, '.', k), p)
+    p[SHADE] = BRIM_MARK
+    return C.render(k, p)
 
 
 # ---- checks
@@ -363,6 +397,74 @@ def nightcheck(quiet=False, hair='bob'):
     return bad
 
 
+def silhouette(hid, f, rnd=None):
+    """the hat's drawn pixels (its letters and outline; not the cut or the shade) in frame space"""
+    return ~np.isin(key_chars(hid, f, rnd), ['.', CUT, SHADE])
+
+
+def lower_edge(m):
+    """the silhouette's lowest row per column, as runs 'x0-x1:row'"""
+    runs, cur = [], None
+    for x in range(m.shape[1]):
+        ys = np.nonzero(m[:, x])[0]
+        if not len(ys):
+            continue
+        y = int(ys.max())
+        if cur and cur[2] == y and cur[1] == x - 1:
+            cur[1] = x
+        else:
+            cur = [x, x, y]
+            runs.append(cur)
+    return ' '.join('%d-%d:%d' % tuple(r) if r[0] != r[1] else '%d:%d' % (r[0], r[2]) for r in runs)
+
+
+def luma_hex(h):
+    return (0.299 * int(h[1:3], 16) + 0.587 * int(h[3:5], 16) + 0.114 * int(h[5:7], 16)) / 255.0
+
+
+def measures():
+    """round 2's rulings, measured (printed; the shade's steps gated): the brim's shade never into a deep step; each hat's
+    lower edge per facing; the cap's and the beanie's outlines apart facing S and N (round 1 beside it); the straw crown
+    against her skull; the bucket crown's height; the beanie cuff's step past the crown; each palette's value steps"""
+    bad = 0
+    into = sorted(k for k, v in STEP.items() if v in DEEP and v != k)
+    if into:
+        print('the brim\'s shade steps into a deep step from', into)
+        bad += 1
+    else:
+        print('the brim\'s shade: never into a deep step (%s stay as they are)' % ' '.join(sorted(DEEP)))
+    for hid in ids():
+        print('%s lower edge (x-range:row): %s' % (hid, '; '.join('%s %s' % (f, lower_edge(silhouette(hid, f)))
+                                                                    for f in FACINGS)))
+    for f in 'SN':
+        out = []
+        for rnd in (1, 2):
+            a, b = silhouette('cap', f, rnd), silhouette('beanie', f, rnd)
+            out.append('round %d %d px of %d (%.0f%%)' % (rnd, (a ^ b).sum(), (a | b).sum(), 100.0 * (a ^ b).sum() / (a | b).sum()))
+        print('cap against beanie facing %s, the silhouettes apart: %s' % (f, ', '.join(out)))
+    bl = C.compose([H.bald('S')]) != '.'
+    skull = max(int(bl[y].sum()) for y in range(26))            # over the ears (her ears' tops on row 26)
+    ears = max(int(bl[y].sum()) for y in range(bl.shape[0]))
+    for rnd in (1, 2):
+        k = key_chars('straw', 'S', rnd)
+        band = min(y for y in range(k.shape[0]) if np.isin(k[y], list('adfh')).any())
+        print('straw round %d: the crown %d px wide at its band (the band and its outline); her bald skull %d px over '
+              'the ears (%d with them)' % (rnd, int(np.isin(k[band], list('adfh')).sum()) + 2, skull, ears))
+    for rnd in (1, 2):
+        k = key_chars('bucket', 'S', rnd)
+        m = silhouette('bucket', 'S', rnd)
+        top = int(np.nonzero(m.any(1))[0].min())
+        seam = min(y for y in range(k.shape[0]) if (np.isin(k[y], ['I', 'L']).sum() >= 16))
+        print('bucket round %d: the crown %d rows from its top to the seam' % (rnd, seam - top))
+    for rnd in (1, 2):
+        pal_ = tables(rnd)[1]
+        print('values round %d: %s' % (rnd, '; '.join('%s %s (largest step %.2f)' % (
+            hid, ' '.join('%.2f' % luma_hex(pal_[hid][c]) for c in 'ILOPS' if c in pal_[hid]),
+            max(abs(luma_hex(pal_[hid][a]) - luma_hex(pal_[hid][b])) for a, b in zip('ILOP', 'LOPS')
+                if a in pal_[hid] and b in pal_[hid])) for hid in ids())))
+    return bad
+
+
 def check():
     bad = 0
     # with no hat the composition is her locked idle frame 0 (the bald head under her bob)
@@ -383,6 +485,7 @@ def check():
     print('the cut over hair_f\'s short family (%s; reported, not gated): %s' % (
         ', '.join(EXTRA_HAIRS), 'clean in every hat and facing' if not found else
         'problems in ' + ', '.join('%s %s' % k for k in sorted(found))))
+    bad += measures()
     return bad
 
 

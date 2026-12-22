@@ -5,8 +5,9 @@
 
 Writes, every view on a transparent ground (the critic's comparisons are transparent; an opaque ground read as a border):
   hats_f_1x.png / hats_f_4x.png        rows: the cap, the straw hat, the beanie and the bucket hat on her locked bob, then
-                                       the same four on her bald head (context: how each sits on the skull); columns S E N
-                                       W; each cell her locked idle frame 0 wearing the hat
+                                       the same four on her bald head (context: how each sits on the skull), then round 1's
+                                       four on her bob (context: hats_f.HAT_R1 as the critics scored it, hats.py rnd=1);
+                                       columns S E N W; each cell her locked idle frame 0 wearing the hat
   hats_f_grey_4x.png                   the same, in grey (core.grey)
   hats_f_night_4x.png                  the same, each frame standing on the game's own tilled soil under the moon grade
                                        (hair_judge.on_soil_night: the hat at night on the game's dark ground)
@@ -29,8 +30,8 @@ TODAY_ROW = HS.H.TODAY_ROW
 NAMES = {'cap': 'cap', 'straw': 'straw hat', 'beanie': 'beanie', 'bucket': 'bucket hat'}
 
 
-def frames(hid, hair):
-    return [HS.frame_rgba(hid, hair, f) for f in HS.FACINGS]
+def frames(hid, hair, rnd=None):
+    return [HS.frame_rgba(hid, hair, f, rnd=rnd) for f in HS.FACINGS]
 
 
 def today_frame(hid, f, hair='bob'):
@@ -59,8 +60,12 @@ def main(out):
         for h in ids:
             rows.append(frames(h, hair))
             labels.append(NAMES[h] if hair == 'bob' else '%s, bald (context)' % NAMES[h])
+    if HS.RND > 1:
+        for h in ids:
+            rows.append(frames(h, 'bob', rnd=HS.RND - 1))
+            labels.append('%s, round %d (context)' % (NAMES[h], HS.RND - 1))
     cols = list(HS.FACINGS)
-    tw = 120
+    tw = 140
     for s in (1, 4):
         HS.label_sheet(rows, labels, cols, s, tw=tw).save(os.path.join(out, 'hats_f_%dx.png' % s))
     HS.label_sheet([[C.grey(a) for a in r] for r in rows], labels, cols, 4, tw=tw).save(
