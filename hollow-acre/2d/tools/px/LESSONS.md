@@ -6097,6 +6097,39 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B5 clothes r7, tooling] **Seed a redraw from the round it replaces**: seed.py (scratchpad) copied round 6's five
   tops, every part named (body, front and neck parts per facing), into a round 7 section; put.py replaced a named block
   whole with its widths asserted; round 6's drawings stayed as '<id>_r6' for the critic's context rows.
+- [P1 B5 clothes r7, the critics] **A centred oval back ringed in shade is pillow shading: the light falls from the
+  screen-left shoulder blade**: facing N all five of round 7's backs were one shape, a rounded lit plane centred over the
+  shoulder blades with darker sides, and critic A read it as pillow shading against the top-left light (the panel read on
+  the polo and the uniform came from the same shape). The light starts on the left shoulder blade, open to the shoulder and
+  the left edge, and fades down and to the right into the shade step; each top's back its own shape.
+- [P1 B5 clothes r7, the critics] **A yoke thinner than 4 rows reads as a band**: round 7's western back yoke, a shallow V
+  two to three rows deep, read at 1x as a strip across the shoulders (BLOCKING), and its front yokes, two rows of tan over
+  the chest, as a bar. A back yoke is a plane, two rows at the sides and four or five at the centre; a front yoke's edge
+  can be a piped seam line instead of a band.
+- [P1 B5 clothes r8, measured first] Sun Haven's small player tops at native size (86 back views, and the Overall Top,
+  Peasant Sailor Shirt, Lily Blossom Robe, Lotus Kimono, Kimono and Wrapped Dress; study and measure only, nothing traced
+  or kept): their backs CENTRE the light (83 of 86 within 0.75 px of the middle, at 0.40 of the height) but never ring it in
+  shade (it reaches a side edge on 84 and the top two rows on 62); a bib with straps reads as a dark block over a light
+  shirt that shows at the shoulders and sleeves, the straps dark columns with a brass dot; a sailor or soft collar as light
+  flaps lying over the shoulders, 2-3 rows; a robe as a trim collar band 2-3 rows over the shoulders, a belt or obi 2-3 rows
+  with a knot or bow, sleeves widening to a bell, the wrap a diagonal edge down the front. Ours: the backs off-centre by
+  the ruling, open to the left shoulder and edge.
+- [P1 B5 clothes r8, my own notes] **Side on, a short sleeve's flare moves the silhouette only past her back**: the near
+  arm lies over the torso, so the polo's flared band changed its side-on outline 4 px from round 7 (polo/tee E 33 to 37, W
+  26 to 28), and facing S ending the sleeve at mid upper arm brought it a little toward the tee (29 to 23 garment px). A
+  band that flares needs two pixels past the sleeve to show at all.
+- [P1 B5 clothes r8, my own notes] **A collar, a puff and a ruffle don't name a long-sleeved top by its outline; a peplum
+  does**: the first blouse (the long tee's fit with a round collar, upper-arm puffs and wrist ruffles) came out 4-18 garment
+  px from the long tee (W 4/3: facing W the bob hides the puff); fitted at the waist and flaring two pixels over the hips
+  to a band two rows lower, 32-40 in every facing. The hem below her hands is the one place every facing shows.
+- [P1 B5 clothes r8, my own notes] **A darker trim ramp moves the hair contact**: the raglan's khaki a full step under the
+  green put the sleeve's top on the bob's dark strands facing W (0.026 by moonlight); lit along the bob to the khaki's light
+  step, 0.105. The robe's wine mid sat on the same strands (0.067) until lifted a notch. Pick a dark ramp on the night plate
+  in all four facings before drawing with it.
+- [P1 B5 clothes r8, tooling] **An item id must not be a sample piece's name**: in a look 'blouse', 'trousers' and 'boots'
+  are her own locked sample pieces (and the shorts' and skirt's locks are composed with 'blouse'), so the new blouse is
+  'blousetop' with GAME_ID 'blouse' (its lock folder and wardrobe id). shapes8.py (scratchpad) measures every pair with her
+  trousers and boots under each, the robe included.
 - [P1 B9 her fear faces and HUD head, measured first] Sun Haven's head crops (portraits/npc_face_icons, 265 native,
   about 30x30, crops of its world sprites; nine read pixel by pixel: Renee, Jordan, Stephen and Faeyon calm, Mateo wide-eyed,
   Slate tired, Frankie angry, Vivi and Maria crying) and its blink strips (npc_animations/*_blink_frames; STUDY AND
