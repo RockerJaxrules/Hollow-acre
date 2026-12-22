@@ -579,4 +579,11 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       - A hat's night check is measured where it touches her face and hair, not against her whole figure. A
         straw-coloured hat can't pass the whole-figure rule both facing S, against her lit face, and facing N, where
         only her shaded neck shows.
+  22. OWNER: "Is anything passes you show it to me." Every piece that passes is shown to the owner as soon as it passes
+      (a picture or a GIF of it in the game's own size, from every side it has). First shown: the straw hat (round 2).
+  23. HATS ROUND 3 adds three new hats (the cowboy hat, the beret, the witch hat) beside the three redraws, as clothes
+      rounds do, so the stream keeps moving through today's 29 hats.
+  24. AXE FACING N, ROUND 5 (the last targeted round, decision 11): the smear is deleted. Every N smear drew a misread over
+      her hair (a rake, a crescent moon, a kerchief); from behind, the drop, the hair's flick, the free arm and the
+      rolled head carry the hit. If it is still blocked, the N row is parked and the S row installs alone.
 
