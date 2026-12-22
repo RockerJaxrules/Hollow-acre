@@ -602,4 +602,9 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
         swing uses the axe's side-on body: the swing's path is already passed, only the tool and its target (a rock,
         placed by the axe's stump rules of decision 17) are new.
       - The man stays parked (decision 8 of the reset: a drill did not lift him); he returns after the tools.
+  27. PARKED BY THE PLATEAU RULE (decision 11), each at its best working version, which beats today's art:
+      - the RAGLAN tee (5.5 for three rounds, against a bar of 6.0), at round 8;
+      - the BUCKET hat (6.0 and 5.5 after two rounds with no gain, against 5.5 and 6.5), at round 3.
+      The WESTERN shirt and the BEANIE each get one last round. Passed so far in these streams: 15 garments (the polo,
+      the pinafore and the robe newest), the straw hat and the cowboy hat.
 
