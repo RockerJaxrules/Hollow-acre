@@ -697,6 +697,9 @@ def check():
 # 'longtee_r5' and 'shirt_r5', which their round 5 locks still hold). A fresh render matched judge/her_clothes_r6, every
 # file 0 px, and the adopted drawings render its polish rows 0 px. Locked at round 6, each look as the critics saw it: with
 # her trousers and boots.
+# Round 7's verdict: the TURTLENECK (critic A 6.0, B 6.0) and the UNIFORM (A 6.0, B 5.0) passed against the bar (the best
+# hidden top less 0.5: A 6.0, B 5.0; nothing BLOCKING; both beat today's). A fresh render matched judge/her_clothes_r7,
+# every file 0 px. Locked at round 7, each look as the critics saw it: with her trousers and boots.
 LOCKED = os.path.join(HERE, 'locked')
 # round 2's ruling (OWNER_QUEUE decision 18): the polish variants were adopted and locked again at round 2; round 1's
 # locks stay for the record. Each lock folder -> the drawing (clothes_f.ITEMS id) it holds; the folder and item.json name
@@ -705,12 +708,14 @@ ITEM_LOCKS = {'clothes_tank_r1': 'tank_r1', 'clothes_shorts_r1': 'shorts_r1', 'c
               'clothes_shorts_r2': 'shorts_r2', 'clothes_shorts_r3': 'shorts', 'clothes_skirt_r3': 'skirt',
               'clothes_dress_r4': 'dress', 'clothes_nightgown_r5': 'nightgown', 'clothes_tee_r5': 'tee',
               'clothes_longtee_r5': 'longtee_r5', 'clothes_shirt_r5': 'shirt_r5', 'clothes_sweater_r5': 'sweater',
-              'clothes_hoodie_r6': 'hoodie', 'clothes_longtee_r6': 'longtee', 'clothes_shirt_r6': 'shirt'}
+              'clothes_hoodie_r6': 'hoodie', 'clothes_longtee_r6': 'longtee', 'clothes_shirt_r6': 'shirt',
+              'clothes_turtleneck_r7': 'turtleneck', 'clothes_uniform_r7': 'uniform'}
 LOCK_LOOK = {'tank': ['tank', 'trousers', 'boots'], 'shorts': ['shorts', 'blouse', 'boots'],
              'skirt': ['skirt', 'blouse', 'boots'], 'dress': ['dress'], 'nightgown': ['nightgown'],
              'tee': ['tee', 'trousers', 'boots'], 'longtee': ['longtee', 'trousers', 'boots'],
              'shirt': ['shirt', 'trousers', 'boots'], 'sweater': ['sweater', 'trousers', 'boots'],
-             'hoodie': ['hoodie', 'trousers', 'boots']}
+             'hoodie': ['hoodie', 'trousers', 'boots'], 'turtleneck': ['turtleneck', 'trousers', 'boots'],
+             'uniform': ['uniform', 'trousers', 'boots']}
 
 
 def game_id(iid):

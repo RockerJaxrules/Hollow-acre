@@ -1,0 +1,272 @@
+{
+ "facings": {
+  "E": {
+   "front": [
+    {
+     "origin": [
+      18,
+      37
+     ],
+     "rows": [
+      "...oooo.",
+      "...oUUTo",
+      "...oUUTo",
+      "...oUTRo",
+      "..oUTRo.",
+      ".oUTRo..",
+      "oUTRo...",
+      "oTTRo...",
+      "oRQRo..."
+     ]
+    }
+   ],
+   "neck": [
+    {
+     "origin": [
+      22,
+      35
+     ],
+     "rows": [
+      "oUUUTTTTRo",
+      "oRRRRRRQQo",
+      "oUUTTTTRQo"
+     ]
+    }
+   ],
+   "origin": [
+    17,
+    37
+   ],
+   "rows": [
+    "..oooooRRRRRQoo..",
+    "..oUUUURRRRRQTTo.",
+    "..oUUUTTTTTTTTRo.",
+    "..oUUTTTTTTTTRRo.",
+    "..oUUTTTTTTTRRQo.",
+    "..oUUTTTTTTRRQo..",
+    "..oUUTTTTTRRQo...",
+    "..oUUTTTTTRRQo...",
+    "..oUUTTTTTRRQo...",
+    "..oUUTTTTTTRRQo..",
+    "..oTTRRRRRRRRQo..",
+    "..ooooooooooooo.."
+   ]
+  },
+  "N": {
+   "front": [
+    {
+     "origin": [
+      13,
+      37
+     ],
+     "rows": [
+      "..ooo.",
+      ".oUUTo",
+      ".oUUTo",
+      ".oUTRo",
+      ".oUTRo",
+      "..oTRo",
+      ".oTRo.",
+      ".oTRo.",
+      ".oTRo.",
+      ".oTRo.",
+      "oTRo..",
+      "oRQo.."
+     ]
+    },
+    {
+     "origin": [
+      29,
+      37
+     ],
+     "rows": [
+      "..oooo...",
+      "oTTTTRo..",
+      ".oTTTRQo.",
+      ".oTTRQo..",
+      "..oTTRQo.",
+      "...oTRQo.",
+      "....oTRQo",
+      "....oTRQo",
+      "...ooRQRo"
+     ]
+    }
+   ],
+   "neck": [
+    {
+     "origin": [
+      19,
+      34
+     ],
+     "rows": [
+      ".oUUUUTTRo.",
+      "oUUTTTTTRRo",
+      "oRRRRRRRQQo"
+     ]
+    }
+   ],
+   "origin": [
+    15,
+    37
+   ],
+   "rows": [
+    "..oooTTTTTTTRRooo.",
+    ".oTTTTTTTTTTTTRRo.",
+    ".oTTTUUUUTTTTTRQo.",
+    ".oTTUUUUUUUUTTRQo.",
+    "..oTUUUUUUUUTRRQo.",
+    "...oTUUUUUUTTRQo..",
+    "....oTUUUUTTRQo...",
+    "....oTTTTTTTRQo...",
+    "....oTTTTTTRRQo...",
+    "...oTTTTTTTRRRQo..",
+    "...oRRRRRRRRRQQo..",
+    "...ooooooooooooo.."
+   ]
+  },
+  "S": {
+   "front": [
+    {
+     "origin": [
+      11,
+      37
+     ],
+     "rows": [
+      "....oooo",
+      "....oUUU",
+      "...oUUUT",
+      "..oUTRo.",
+      "..oUTRo.",
+      ".oUTRo..",
+      "oUTRo...",
+      "oTRRo...",
+      "oRQRo..."
+     ]
+    },
+    {
+     "origin": [
+      30,
+      38
+     ],
+     "rows": [
+      "TRRQo.",
+      "TRRQQo",
+      "oTRQQo",
+      "oTRQo.",
+      "oTQo..",
+      ".oTQo.",
+      ".oRQo.",
+      ".oRQo.",
+      ".oRQo.",
+      "..oRQo",
+      "..oQRo"
+     ]
+    }
+   ],
+   "neck": [
+    {
+     "origin": [
+      20,
+      36
+     ],
+     "rows": [
+      "oUUUTTTRo"
+     ]
+    }
+   ],
+   "origin": [
+    15,
+    37
+   ],
+   "rows": [
+    "..ooooUTTTTRRooo..",
+    ".oUUUURRRRRRQTRRo.",
+    "oUUUUTTTTTTTTRRRo.",
+    ".oUUUTTTTTTTTRRQo.",
+    "..oUUTTTTTTTRRRQo.",
+    "...oUTTTTTRRRRQo..",
+    "....oTTTTTTRRQo...",
+    "....oTTTTTRRRQo...",
+    "....oTTTTTRRRQo...",
+    "...oTTTTTTRRRRQo..",
+    "...oRRRRRRRRRRQo..",
+    "...ooooooooooooo.."
+   ]
+  },
+  "W": {
+   "front": [
+    {
+     "origin": [
+      21,
+      37
+     ],
+     "rows": [
+      "..oooo....",
+      "..oUUTo...",
+      "..oUTTo...",
+      "..oUTTo...",
+      "...oUTTo..",
+      "....oUTRo.",
+      ".....oTRRo",
+      ".....oTRQo",
+      ".....oRQRo"
+     ]
+    }
+   ],
+   "neck": [
+    {
+     "origin": [
+      18,
+      35
+     ],
+     "rows": [
+      "oUUTTTTRo.",
+      "oRRRRRRQQo",
+      "oUTTTTRRQo"
+     ]
+    }
+   ],
+   "origin": [
+    15,
+    37
+   ],
+   "rows": [
+    "...ooTTTRRQooooo.",
+    "..oUUUTTTTTUUTRo.",
+    "..oUUUTTTTTTTTRo.",
+    "..oUUTTTTTTTTTRo.",
+    "..oUUTTTTTTTTRRo.",
+    "...oUTTTTTTRRQo..",
+    "....oUTTTTTRRQo..",
+    "....oUTTTTTRRQo..",
+    "....oUTTTTTRRQo..",
+    "...oUUTTTTTRRRQo.",
+    "...oTTRRRRRRRRQo.",
+    "...ooooooooooooo."
+   ]
+  }
+ },
+ "item": "turtleneck",
+ "keys": {
+  "Q": 1,
+  "R": 2,
+  "T": 3,
+  "U": 4
+ },
+ "look": [
+  "turtleneck",
+  "trousers",
+  "boots"
+ ],
+ "palette": {
+  "Q": "#2a3440",
+  "R": "#3e5a62",
+  "T": "#628a88",
+  "U": "#8eae9e",
+  "o": "#2e1a01"
+ },
+ "round": 7,
+ "sheet": "pl_top_turtleneck",
+ "slot": "top",
+ "z": 40
+}
