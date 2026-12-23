@@ -1,0 +1,498 @@
+#!/usr/bin/env python3
+"""people_t.py: the rest of the town's men on the reset's body, one careful round each (P3, breadth; artist B).
+
+    python3 -I people_t.py check [who,who]            grids, edges, soles, outlines apart, the walks, the sheets in the game
+    python3 -I people_t.py review <folder> [who,who]  the critic's folder for a group (brief.txt included)
+    python3 -I people_t.py install [who,who]          spr/v3/people/<id>.png and <id>_black.png (rows: walk N W S E, idle N W S E)
+
+Grids: people_t_g.py. Colours are named ramps in people_m's slots; mourning names other ramps for the same px. The rig (how a leg and an arm go
+through the eight steps, where a planted foot is on the ground) is one table for everybody; each man's body, head, hat, sleeves,
+hands, legs and boots are his own, and so are his stride, his bob and his roll (GAIT)."""
+import os
+import sys
+import numpy as np
+from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import core as C
+import people_m as P
+import people_m3_g as G
+import people_t_g as D
+from people_m_g import R
+
+T, mix = C.T, C.mix
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, '..', '..', '..', 'spr', 'v3', 'people')
+FW, FH, SOLE, GROUND = 48, 64, 61, 3
+WHO = ['gideon', 'abel', 'otto', 'dunn']
+
+# ---- colours --------------------------------------------------------------------------------------------------------
+r4 = lambda f, n, k=(1, 2, 3, 4): [T(f, n, i) for i in k]
+B1, B2, B3, B4 = r4('cloth', 'black')
+P.RAMPS.update({
+    # Gideon: dark-skinned, black hair cropped close, a saddle-leather apron over a soot-brown shirt, a red neckcloth
+    'skin.deep': [T('skin', 'brown', 1), mix(T('skin', 'brown', 2), T('skin', 'deep', 3), 0.4), mix(T('skin', 'brown', 3), T('skin', 'deep', 4), 0.4), mix(T('skin', 'brown', 4), T('skin', 'brown', 3), 0.3)],
+    'hair.black': [mix(T('hair', 'black', 1), '#0c0810', 0.35), T('hair', 'black', 1), T('hair', 'black', 2), T('hair', 'black', 3), T('hair', 'black', 4)],
+    'beard.black': [mix(T('hair', 'black', 1), '#0c0810', 0.2), T('hair', 'black', 2)],
+    'shirt.soot': [mix(T('cloth', 'brown', 1), B1, 0.55), mix(T('cloth', 'brown', 2), B2, 0.5), mix(T('cloth', 'brown', 3), B3, 0.5), mix(T('cloth', 'brown', 4), B4, 0.45)],
+    'leather.saddle': [mix(T('cloth', 'ochre', 1), T('cloth', 'brown', 1), 0.5), mix(T('cloth', 'ochre', 2), T('metal', 'rust', 3), 0.5), mix(T('cloth', 'ochre', 3), T('metal', 'rust', 4), 0.5), mix(T('cloth', 'ochre', 4), T('cloth', 'tan', 4), 0.45)],
+    'trousers.soot': [B1, mix(B2, T('cloth', 'navy', 2), 0.3), mix(B3, T('cloth', 'navy', 3), 0.3), mix(B4, T('cloth', 'grey', 2), 0.4)],
+    'wood.haft': [T('wood', 'mid', 1), T('wood', 'mid', 2), T('wood', 'mid', 3), T('wood', 'mid', 4), T('wood', 'light', 4)],
+    # Abel: a cream cap and apron white with flour, oat sleeves, cornflower trousers and garters
+    'cap.cream': [T('cloth', 'tan', 1), T('cloth', 'tan', 3), mix(T('cloth', 'tan', 4), T('cloth', 'tan', 3), 0.3), mix(T('cloth', 'tan', 5), T('cloth', 'tan', 4), 0.35), mix(T('cloth', 'white', 4), T('cloth', 'tan', 5), 0.3)],
+    'apron.flour': [mix(T('cloth', 'white', 1), T('cloth', 'grey', 1), 0.45), mix(T('cloth', 'white', 1), T('cloth', 'white', 2), 0.5), mix(T('cloth', 'white', 2), T('cloth', 'tan', 5), 0.4), mix(T('cloth', 'white', 4), T('cloth', 'tan', 5), 0.35)],
+    'shirt.oat': [mix(T('cloth', 'tan', 1), T('cloth', 'brown', 2), 0.3), mix(T('cloth', 'tan', 1), T('cloth', 'tan', 2), 0.5), mix(T('cloth', 'tan', 2), T('cloth', 'tan', 3), 0.6), T('cloth', 'tan', 4)],
+    'sacking': [T('cloth', 'tan', 1), mix(T('cloth', 'tan', 2), T('cloth', 'tan', 3), 0.5), mix(T('cloth', 'tan', 4), T('cloth', 'white', 2), 0.35), mix(T('cloth', 'tan', 5), T('cloth', 'white', 4), 0.3)],
+    'cornflower': [T('cloth', 'denim', 1), T('cloth', 'denim', 2), T('cloth', 'denim', 3), T('cloth', 'denim', 4)],
+    'stripe.blue': [T('cloth', 'denim', 1), T('cloth', 'denim', 3), T('cloth', 'denim', 4)],
+    'boots.floured': [mix(a, T('cloth', 'white', 2), 0.22) for a in P.RAMPS['boots.brown']],
+    # Otto: weathered, white-haired, everything knitted in mustard, sea-green rubber boots, a wicker creel
+    'skin.ruddy': [mix(T('skin', 'light', 1), T('cloth', 'red', 2), 0.15), mix(T('skin', 'light', 2), T('cloth', 'red', 4), 0.15), mix(T('skin', 'light', 3), T('skin', 'medium', 4), 0.3), T('skin', 'light', 4)],
+    'hair.white': [mix(T('hair', 'white', 1), T('hair', 'grey', 1), 0.5), mix(T('hair', 'white', 1), T('hair', 'white', 2), 0.35), mix(T('hair', 'white', 2), T('hair', 'white', 3), 0.5), T('hair', 'white', 4), T('hair', 'white', 5)],
+    'knit.mustard': [T('cloth', 'mustard', 1), T('cloth', 'mustard', 2), T('cloth', 'mustard', 3), T('cloth', 'mustard', 4)],
+    'cap.mustard': [mix(T('cloth', 'mustard', 1), T('cloth', 'brown', 1), 0.4), T('cloth', 'mustard', 2), T('cloth', 'mustard', 3), T('cloth', 'mustard', 4), T('cloth', 'mustard', 5)],
+    'rubber.sea': [mix(T('cloth', 'teal', 1), B1, 0.35), mix(T('cloth', 'teal', 2), B2, 0.25), T('cloth', 'teal', 3), mix(T('cloth', 'teal', 4), T('cloth', 'teal', 5), 0.4)],
+    'trousers.navy': [mix(T('cloth', 'navy', 1), B1, 0.4), T('cloth', 'navy', 2), T('cloth', 'navy', 3), T('cloth', 'navy', 4)],
+    'wicker': [T('cloth', 'brown', 1), T('cloth', 'brown', 3), T('cloth', 'tan', 3), T('cloth', 'tan', 4)],
+    # Dunn: a brown campaign hat, khaki, a dark tie, a gold star
+    'hat.umber': [T('cloth', 'brown', 1), T('cloth', 'brown', 2), T('cloth', 'brown', 3), T('cloth', 'brown', 4), T('cloth', 'tan', 3)],
+    'khaki': [mix(T('cloth', 'olive', 1), T('cloth', 'brown', 2), 0.5), mix(T('cloth', 'olive', 2), T('cloth', 'tan', 2), 0.55), mix(T('cloth', 'olive', 3), T('cloth', 'tan', 3), 0.6), mix(T('cloth', 'olive', 4), T('cloth', 'tan', 4), 0.65)],
+    'tie.umber': [T('cloth', 'brown', 1), T('cloth', 'brown', 2), T('cloth', 'brown', 3), T('cloth', 'brown', 4)],
+    'trousers.umber': [mix(T('cloth', 'brown', 1), B1, 0.5), mix(T('cloth', 'brown', 2), B2, 0.4), mix(T('cloth', 'brown', 3), B3, 0.35), mix(T('cloth', 'brown', 4), B4, 0.3)],
+    'star.gold': [T('metal', 'gold', 2), T('metal', 'gold', 3), T('metal', 'gold', 4)],
+    # mourning
+    'apron.black': ['#1d1922', B2, B3, mix(T('cloth', 'grey', 1), T('cloth', 'grey', 2), 0.5)],
+    'cap.black': ['#1d1922', B1, B2, B3, mix(B4, T('cloth', 'grey', 2), 0.4)],
+    'knit.black': ['#1d1922', B1, B3, mix(B4, T('cloth', 'grey', 2), 0.35)],
+    'star.dim': [B1, T('cloth', 'grey', 2), T('cloth', 'grey', 3)],
+})
+P.LOOK.update({
+    'gideon': {'skin': 'skin.deep', 'hair': 'hair.black', 'beard': 'beard.black', 'shirt': 'linen.white', 'trousers': 'trousers.soot', 'boots': 'boots.dark',
+               'coat': 'shirt.soot', 'collar': 'leather.saddle', 'hat': 'wood.haft', 'accent': 'kerchief.red'},
+    'abel': {'skin': 'skin.tan', 'hair': 'hair.dusty', 'beard': 'beard.dark', 'shirt': 'sacking', 'trousers': 'cornflower', 'boots': 'boots.floured',
+             'coat': 'shirt.oat', 'collar': 'apron.flour', 'hat': 'cap.cream', 'accent': 'stripe.blue'},
+    'otto': {'skin': 'skin.ruddy', 'hair': 'hair.white', 'beard': 'beard.dark', 'shirt': 'linen.white', 'trousers': 'trousers.navy', 'boots': 'rubber.sea',
+             'coat': 'knit.mustard', 'collar': 'wicker', 'hat': 'cap.mustard', 'accent': 'gold'},
+    'dunn': {'skin': 'skin.tan', 'hair': 'hair.dark', 'beard': 'beard.dark', 'shirt': 'linen.white', 'trousers': 'trousers.umber', 'boots': 'boots.dark',
+             'coat': 'khaki', 'collar': 'tie.umber', 'hat': 'hat.umber', 'accent': 'star.gold'},
+})
+P.FUNERAL.update({
+    'gideon': {'coat': 'coat.black', 'collar': 'apron.black', 'accent': 'band.black', 'trousers': 'trousers.black', 'boots': 'boots.black'},
+    'abel': {'coat': 'coat.black', 'collar': 'apron.black', 'trousers': 'trousers.black', 'boots': 'boots.black', 'hat': 'cap.black', 'accent': 'band.black', 'shirt': 'plaid.black'},
+    'otto': {'coat': 'knit.black', 'trousers': 'trousers.black', 'boots': 'boots.black', 'hat': 'cap.black'},
+    'dunn': {'coat': 'coat.black', 'collar': 'fleece.black', 'trousers': 'trousers.black', 'boots': 'boots.black', 'hat': 'cap.black', 'accent': 'star.dim'},
+})
+P.EYES.update({
+    'gideon': {'w': mix(T('cloth', 'white', 3), T('skin', 'brown', 4), 0.45), 'i': '#1a1015', 'j': T('cloth', 'brown', 2), 'p': mix(T('skin', 'brown', 2), T('cloth', 'red', 3), 0.35), '%': mix(T('skin', 'brown', 3), T('cloth', 'red', 3), 0.4),
+               '8': T('metal', 'iron', 3), '9': T('metal', 'iron', 5)},
+    'abel': {'8': T('cloth', 'mustard', 3), '9': T('cloth', 'mustard', 5), 'i': T('cloth', 'brown', 1), 'j': T('cloth', 'brown', 3), 'p': mix(P.RAMPS['skin.tan'][1], T('cloth', 'red', 2), 0.4)},
+    'otto': {'i': T('cloth', 'navy', 1), 'j': T('cloth', 'denim', 4), '7': mix(P.RAMPS['skin.ruddy'][2], T('cloth', 'red', 4), 0.4), '%': mix(P.RAMPS['skin.ruddy'][1], T('cloth', 'red', 2), 0.5),
+             '8': mix(T('cloth', 'denim', 3), T('cloth', 'grey', 3), 0.6), '9': mix(T('cloth', 'grey', 4), T('cloth', 'white', 4), 0.5)},
+    'dunn': {'i': T('cloth', 'brown', 1), 'j': mix(T('cloth', 'olive', 4), T('cloth', 'tan', 4), 0.4), 'p': mix(P.RAMPS['skin.tan'][1], T('cloth', 'red', 2), 0.35)},
+})
+TODAY = {w: w for w in WHO}
+
+# ---- parts ----------------------------------------------------------------------------------------------------------
+SWAP = str.maketrans('qmusNHZXyvxURPLCDBE', 'mqsuHNXZyxvRULPDCEB')
+
+
+def full(part):
+    x, y, rows = part
+    return 0, y, [('.' * x + r).ljust(FW, '.')[:FW] for r in rows]
+
+
+def flip(part, pivot=48, plain=()):
+    """E turned round for W: the px mirrored (x' = pivot - x) and, but for the rows in plain, each fill's light and dark steps exchanged"""
+    _, y0, rows = full(part)
+    out = []
+    for j, r in enumerate(rows):
+        new = ['.'] * FW
+        for x, c in enumerate(r):
+            if c != '.' and 0 <= pivot - x < FW:
+                new[pivot - x] = c
+        r = ''.join(new)
+        out.append(r if y0 + j in plain else r.translate(SWAP))
+    return 0, y0, out
+
+
+def closed(part, floor=SOLE):
+    """a part moved row by row, its line closed again: an empty px beside a fill becomes line"""
+    _, y0, rows = full(part)
+    g = [list(r) for r in ['.' * FW] + rows + ['.' * FW]]
+    src = [r[:] for r in g]
+    for y in range(1, len(g) - 1):
+        for x in range(FW):
+            if src[y][x] not in '.o':
+                for a, b in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                    if 0 <= x + a < FW and src[y + b][x + a] == '.' and y0 - 1 + y + b <= floor:
+                        g[y + b][x + a] = 'o'
+    return 0, y0 - 1, [''.join(r) for r in g]
+
+
+def bend(part, offs, drop=(), dy=0):
+    """a limb swung: every row goes offs[row - first] px sideways (the last value holds on), the rows in drop are taken out"""
+    _, y0, rows = full(part)
+    out = []
+    for j, r in enumerate(rows):
+        if j in drop:
+            continue
+        d = offs[min(j, len(offs) - 1)]
+        out.append(('.' * d + r)[:FW] if d >= 0 else (r[-d:] + '.' * -d))
+    return closed((0, y0 + dy, out))
+
+
+def g(who, name, f):
+    return getattr(D, '%s_%s_%s' % (who.upper(), name, f), None)
+
+
+def part(who, name, f):
+    """a part for a facing: typed for it, or (W) his E turned round, or (N) the front's arm seen from behind"""
+    p = g(who, name, f)
+    if f == 'W' and name in ('HEAD', 'HAT'):
+        e, fix = g(who, name, 'E'), p
+        if name == 'HAT':
+            p = G.turn(e) if who not in FLIP_HAT else flip(e)
+        else:
+            k = HAIRLINE[who]
+            a, b = split(e, k)
+            p = join(G.turn(a), flip(b, plain=range(k, 64))) if a[2] else flip(b, plain=range(k, 64))
+        return join(p, fix) if fix else p
+    if f == 'W' and p is None:
+        e = g(who, name, 'E')
+        return e and (G.turn(e) if name in ('ARM',) else flip(e))
+    if f == 'N' and p is None:
+        s = g(who, name, 'S')
+        if name == 'HAT':                                    # no badge on the back of a hat
+            x, y, rows = G.turn(s, 47)
+            return x, y, [r.translate(str.maketrans('vyx', 'III')) for r in rows]
+        return s and (G.turn(s, 47) if name.startswith('ARM') else flip(s, 47))
+    return p
+
+
+def split(p, k):
+    x, y, rows = full(p)
+    n = max(0, min(len(rows), k - y))
+    return (0, y, rows[:n]), (0, y + n, rows[n:])
+
+
+def join(a, b):
+    """b laid over a: a row of b replaces that row"""
+    _, y0, ra = full(a)
+    _, y1, rb = full(b)
+    d = {y0 + i: r for i, r in enumerate(ra)}
+    d.update({y1 + i: r for i, r in enumerate(rb)})
+    lo, hi = min(d), max(d)
+    return 0, lo, [d.get(y, '.' * FW) for y in range(lo, hi + 1)]
+
+
+HAIRLINE = {'gideon': 16, 'abel': 21, 'otto': 27, 'dunn': 21}          # facing W, the first row that is a face and not only hair
+FLIP_HAT = set()
+# what is drawn at rest, back to front
+REST = {
+    'gideon': {'S': 'BODY ARM_L TOOL ARM_R HEAD', 'E': 'TOOL ARM_FAR BODY ARM HEAD', 'N': 'BODY ARM_L TOOL ARM_R HEAD', 'W': 'ARM_FAR BODY TOOL ARM HEAD'},
+    'abel': {'S': 'ARM_L BODY SACK ARM_UP HEAD HAT', 'E': 'SACK BODY ARM HEAD HAT', 'N': 'ARM_L ARM_UP BODY SACK HEAD HAT', 'W': 'BODY HEAD HAT SACK ARM_UP'},
+    'otto': {'S': 'CREEL BODY ARM_L ARM_R HEAD HAT', 'E': 'CREEL BODY ARM HEAD HAT', 'N': 'BODY ARM_L ARM_R CREEL HEAD HAT', 'W': 'BODY CREEL ARM HEAD HAT'},
+    'dunn': {'S': 'BODY HEAD HAT', 'E': 'BODY ARM_X HEAD HAT', 'N': 'BODY HEAD HAT', 'W': 'BODY ARM_X HEAD HAT'},
+}
+# without what he carries (a funeral): the arm that held it hangs
+EMPTY = {'abel': {'S': 'ARM_L ARM_R BODY HEAD HAT', 'E': 'BODY ARM HEAD HAT', 'N': 'ARM_L ARM_R BODY HEAD HAT', 'W': 'BODY ARM HEAD HAT'}}
+BY_DAY = {'gideon': ('TOOL',), 'abel': ('SACK',), 'otto': ('CREEL',), 'dunn': ()}
+# a thing typed for one facing and set for another: who, name, facing -> (from, dx, dy)
+SET = {('gideon', 'TOOL', 'E'): ('S', -1, -1), ('gideon', 'TOOL', 'W'): ('S', -11, 0),
+       ('abel', 'SACK', 'E'): ('S', -27, 0), ('abel', 'SACK', 'W'): ('S', 0, 0), ('abel', 'ARM_UP', 'W'): ('W', 6, 0),
+       ('otto', 'CREEL', 'E'): ('S', -26, 0), ('otto', 'CREEL', 'W'): ('S', -7, 0)}
+
+
+def shifted(p, dx, dy=0):
+    x, y, rows = full(p)
+    return 0, y + dy, [('.' * dx + r)[:FW] if dx >= 0 else r[-dx:] + '.' * -dx for r in rows]
+
+
+def parts(who, f, black=False):
+    out, done = [], []
+    for n in (EMPTY.get(who, REST[who]) if black else REST[who])[f].split():
+        if black and n in BY_DAY[who]:
+            continue
+        if (who, n, f) in SET:
+            a, dx, dy = SET[who, n, f]
+            p = shifted(g(who, n, a), dx, dy)
+        else:
+            p = part(who, n, f)
+        if p is None:
+            continue
+        p = G.ink(p, face=n == 'HEAD' and f != 'N')
+        out.append((n, G.seam(p, done) if n[:3] in ('ARM', 'SAC', 'CRE', 'SPR') else p))
+        done.append(p)
+    return out
+
+
+def idle(who, f, k=0, black=False):
+    """0 rest, 1 and 2 a breath (the arms and what they carry settle 1 px), 3 the blink"""
+    L = []
+    for n, (x, y, rows) in parts(who, f, black):
+        if who == 'dunn' and k in (1, 2):                    # his arms are crossed: his head sinks
+            L.append((rows, x, y + (n in ('HEAD', 'HAT'))))
+            continue
+        L += [(rows, x, y + 1), (rows[:5], x, y)] if n[:3] == 'ARM' and k in (1, 2) else [(rows, x, y + (n == 'TOOL' and k in (1, 2)))]
+    b = g(who, 'BLINK', f) or (f == 'W' and g(who, 'BLINK', 'E') and flip(g(who, 'BLINK', 'E'), plain=range(64)))
+    if k == 3 and b:
+        L.append((b[2], b[0], b[1]))
+    return C.compose(L)
+
+
+
+
+# ---- the walk: one rig, eight steps, 3 px of ground a frame -------------------------------------------------------------
+# facing E, the left px of a leg's rows 50 to 57 (from x20) at each step, and which boot is under it: 1 the heel lands, 2 the weight comes
+# on, 3 under him, 4 behind, 5 the heel up with the toe still down, 6 to 8 through the air
+PATH = [((0, 1, 2, 3, 4, 5, 6, 6), 'HEEL', 0), ((0, 1, 2, 3, 3, 4, 4, 4), 'FLAT', 0), ((0, 0, 0, 1, 1, 1, 1, 1), 'FLAT', 0),
+        ((0, 0, 0, -1, -1, -2, -2, -2), 'FLAT', 0), ((0, 0, 0, -1, -2, -3, -4, -5), 'TOE', 0), ((0, 0, 0, -1, -3, -5, -6, -6), 'HANG', -1),
+        ((0, 0, 0, 0, -1, -1, -1, -1), 'HANG', -1), ((0, 1, 2, 3, 4, 4, 4, 4), 'HEEL', -1)]
+STEP = {'S': [62, 63, 60, 57, 56, 56, 58, 61], 'N': [56, 57, 60, 63, 63, 61, 58, 55]}        # facing us and away: the sole's row
+# an arm at his side, swung: px sideways for each row from the shoulder down (forward is +), and the rows its bend takes out
+SWING = {'mid': ((0,), ()), 'fwd1': ((0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4), ()), 'fwd2': ((0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8), (6, 9)),
+         'back1': ((0, 0, 0, 0, -1, -1, -2, -2, -3, -3, -4), ()), 'back2': ((0, 0, 0, -1, -2, -3, -4, -5, -6, -7, -7), (6, 9))}
+SIDE = ['back2', 'back1', 'mid', 'fwd1', 'fwd2', 'fwd1', 'mid', 'back1']       # the near arm, while the near leg goes 1 to 8
+FRONT = ['back', 'back', 'mid', 'fwd', 'fwd', 'fwd', 'mid', 'back']            # an arm facing us, while the leg on its side goes 1 to 8
+# frames a second; the body up and down by step; head and shoulders over the planted foot; how far the arms go (rows a raised one loses)
+GAIT = {'gideon': {'reach': 4, 'fps': 8, 'bob': (0, 1, 0, 0), 'roll': (0, -1, -1, 0, 0, 1, 1, 0), 'back': (6, 9)},
+        'abel': {'reach': 5, 'fps': 9, 'bob': (0, 1, 1, 0), 'roll': (0, 0, -1, -1, 0, 0, 1, 1), 'back': (6, 9)},
+        'otto': {'reach': 3, 'fps': 9, 'bob': (0, 1, 0, -1), 'roll': (-1, -2, -1, 0, 1, 2, 1, 0), 'back': (5, 8)},
+        'dunn': {'reach': 3, 'fps': 8, 'bob': (0, 0, 0, -1), 'roll': (0,) * 8, 'back': (6, 8, 10)}}
+WALKS = {'dunn': {'S': 'TORSO ARM_L ARM_R HEAD HAT', 'N': 'TORSO ARM_L ARM_R HEAD HAT', 'E': 'BODY ARM HEAD HAT', 'W': 'BODY ARM HEAD HAT'}}
+HIP = {'gideon': 49, 'abel': 52, 'otto': 52, 'dunn': 52}      # the last row of the body that goes on over the legs
+DIM = str.maketrans('NZq', 'MYn')
+
+
+def cut(p, a, b):
+    x, y, rows = full(p)
+    a, b = max(a, y), min(b, y + len(rows) - 1)
+    return 0, a, rows[a - y:b - y + 1] if b >= a else []
+
+
+def far(p):
+    import people_m_w as W
+    return W.far(p)
+
+
+def leg(who, i):
+    """one leg facing E at step i (0 to 7)"""
+    path, boot, dy = PATH[i]
+    top = HIP[who] - 2
+    _, y0, rows = full(join(g(who, 'LEG', 'E'), g(who, boot, 'E')))
+    out = []
+    for j, r in enumerate(rows):
+        d = path[max(0, min((y0 + j - top) * 7 // (57 - top), 7))]
+        out.append(('.' * d + r)[:FW] if d >= 0 else r[-d:] + '.' * -d)
+    if dy:                                                   # in the air the knee takes the row
+        del out[4]
+    return closed((0, y0, out))
+
+
+def foot(who, f, q, i):
+    """a leg facing us or away: planted (the standing one) or in the air, long enough to go up under the hem"""
+    air = i in (4, 5, 6) if q == 'L' else (i + 4) % 8 in (4, 5, 6)
+    body = full(g(who, 'BODY', f))
+    lo, hi = (0, 24) if q == 'L' else (24, FW)
+    only = lambda p: (0, p[1], ['.' * lo + r[lo:hi] + '.' * (FW - hi) for r in p[2]])
+    hip = HIP[who]
+    low = only(cut(body, hip + 1, SOLE))
+    if air:
+        a = full(g(who, 'AIR_L', f))
+        if q == 'R':
+            a = full(G.turn(a, 47))
+            a = a[0], a[1], [r.translate(DIM) for r in a[2]]
+        return 0, hip - 6, [low[2][0]] * (a[1] - hip + 6) + a[2]
+    return 0, hip - 6, [low[2][0]] * 7 + low[2]
+
+
+def walk(who, f, k, black=False):
+    """step k (1 to 8)"""
+    i, L = k - 1, []
+    gait = GAIT[who]
+    up, roll = gait['bob'][i % 4], gait['roll'][i]
+    names = (WALKS.get(who) or (EMPTY.get(who, REST[who]) if black else REST[who]))[f].split()
+    names = [n for n in names if not (black and n in BY_DAY[who]) and n != 'ARM_FAR']
+
+    def put(p, dx=0, dy=0, over=False, face=False):
+        p = shifted(G.ink(p, face=face), dx, dy)
+        if over:
+            p = G.seam(p, [(a, b, r) for r, a, b in L])
+        L.append((p[2], p[0], p[1]))
+
+    def thing(n):
+        if (who, n, f) in SET:
+            a, dx, dy = SET[who, n, f]
+            return shifted(g(who, n, a), dx, dy)
+        return part(who, n, f)
+    if f in 'EW':
+        face_w = (lambda p: G.turn(p)) if f == 'W' else (lambda p: p)
+        near, back = SIDE[i], SIDE[(i + 4) % 8]
+        arm = g(who, 'ARM', 'E')
+        drop = lambda a: len(SWING[a][1])
+        ahead = lambda a: (1 if f == 'E' else -1) * gait['reach'] * (a[:3] == 'fwd')      # the far shoulder comes round, so its hand shows
+
+        def tool(a):                                          # a hammer hangs from the fist wherever the fist goes
+            x = 21 + SWING[a][0][-1]
+            dx = (x if f == 'E' else 48 - x) - 39
+            return shifted(g(who, 'TOOL', 'S'), dx + (ahead(a) if f == 'E' else 0), 1 - drop(a) + up)
+        if who == 'gideon' and f == 'E' and 'TOOL' in names:
+            put(tool(back))
+        if not (who == 'abel' and not black and f == 'E'):    # Abel's far arm is up, round the sack
+            put(far(face_w(bend(arm, *SWING[back]))), ahead(back), up)
+        put(far(face_w(leg(who, (i + 4) % 8))))
+        put(face_w(leg(who, i)), over=True)
+        for n in names:
+            if n == 'BODY':
+                put(cut(part(who, n, f), 0, HIP[who]), 0, up)
+            elif n == 'ARM':
+                put(face_w(bend(arm, *SWING[near])), 0, up, True)
+            elif n == 'TOOL':
+                if f == 'W':
+                    put(tool(near))
+            else:
+                put(thing(n), 0, up, n in ('ARM_UP', 'SACK', 'CREEL'), n == 'HEAD')
+        return C.compose(L)
+    sole = {'L': STEP[f][i], 'R': STEP[f][(i + 4) % 8]}
+    for q in sorted('LR', key=lambda q: sole[q]):             # the leg nearer to us last
+        put(foot(who, f, q, i), 0, sole[q] - SOLE)
+    a = {'L': FRONT[i], 'R': FRONT[(i + 4) % 8]}
+    if f == 'N':                                              # from behind, the arm that goes back is the one that comes toward us
+        a = {q: {'back': 'fwd', 'fwd': 'back', 'mid': 'mid'}[v] for q, v in a.items()}
+    side = lambda n: n[-1] if f == 'S' else {'L': 'R', 'R': 'L'}[n[-1]]       # his ARM_L is on the viewer's right from behind
+    for n in names:
+        if n in ('BODY', 'TORSO'):
+            put(cut(part(who, n, f), 0, HIP[who]), 0, up)
+        elif n in ('ARM_L', 'ARM_R'):
+            pose = a[side(n)]
+            p = part(who, n, f)
+            s = 1 if side(n) == 'L' else -1
+            if pose == 'fwd':
+                p = bend(p, (0, 0, 0, 0, 0) + (s,) * 9)
+            elif pose == 'back':
+                p = bend(p, (0,), gait['back'])
+            put(p, 0, up, True)
+        elif n == 'TOOL':
+            pose = a['R' if f == 'S' else 'L']
+            s = -1 if f == 'S' else 1
+            put(thing(n), s if pose == 'fwd' else 0, up - (len(gait['back']) if pose == 'back' else 0))
+        else:
+            put(thing(n), roll if n in ('HEAD', 'HAT') else (min(roll, 0) if f == 'S' else max(roll, 0)) if n == 'SACK' else 0, up, n in ('SACK', 'ARM_UP', 'CREEL'), n == 'HEAD' and f != 'N')
+    return C.compose(L)
+
+
+def sealed(ch):
+    """where two parts part company and leave a fill open to the air, that px is line: its fill's dark one"""
+    ch = ch.copy()
+    for _ in range(2):
+        for x, y, c in P.edges(ch):
+            ch[y, x] = G.INK[G.SLOT[c]][1] if c in G.SLOT else 'o'
+    return ch
+
+
+def frame(who, f, k, clip='walk', black=False):
+    return sealed(walk(who, f, k, black) if clip == 'walk' and k else idle(who, f, k, black))
+
+
+def rgba(who, f, k=0, clip='idle', black=False):
+    return C.render(frame(who, f, k, clip, black), P.palette(who, black))
+
+
+# ---- the sheets in the game --------------------------------------------------------------------------------------------
+def sheet(who, black):
+    im = Image.new('RGBA', (9 * FW, 8 * FH), (0, 0, 0, 0))
+    for r, f in enumerate('NWSE'):
+        for k in range(9):
+            im.paste(Image.fromarray(rgba(who, f, k, 'walk', black)), (k * FW, r * FH))
+        for k in range(4):
+            im.paste(Image.fromarray(rgba(who, f, k, 'idle', black)), (k * FW, (4 + r) * FH))
+    return im
+
+
+def install(who, out=OUT):
+    os.makedirs(out, exist_ok=True)
+    for w in who:
+        for black, tail in ((False, ''), (True, '_black')):
+            sheet(w, black).save(os.path.join(out, w + tail + '.png'), optimize=True)
+            print('wrote', os.path.join(out, w + tail + '.png'))
+
+
+# ---- checks ---------------------------------------------------------------------------------------------------------------
+def planted(who, f, k):
+    """facing E or W: the first and last px on the ground"""
+    xs = np.where(frame(who, f, k)[SOLE] != '.')[0]
+    return [(int(r[0]), int(r[-1])) for r in np.split(xs, np.where(np.diff(xs) > 1)[0] + 1)] if len(xs) else []
+
+
+def check(who, sheets=True):
+    bad = 0
+
+    def fail(*a):
+        nonlocal bad
+        bad += 1
+        print('   FAIL', *a)
+    for w in who:
+        pals = [P.palette(w, b) for b in (False, True)]
+        size, firm = [], []
+        for f in 'SENW':
+            rest = frame(w, f, 0)
+            for black in (False, True):
+                for clip, k in [('idle', i) for i in range(4)] + [('walk', i) for i in range(1, 9)]:
+                    ch = frame(w, f, k, clip, black)
+                    miss = set(ch.ravel()) - set(pals[black]) - {'.'}
+                    if miss:
+                        fail(w, f, clip, k, 'letters with no colour', miss)
+                    e = P.edges(ch)
+                    if e:
+                        fail(w, f, clip, k, 'black' if black else '', 'a fill open to the outside', e[:6])
+                    ys, xs = np.nonzero(ch != '.')
+                    if ys.min() < 1 or xs.min() < 0 or (ch[:, 0] != '.').any() or (ch[:, -1] != '.').any():
+                        fail(w, f, clip, k, 'touches the frame\'s edge')
+                    if clip == 'idle' and ys.max() != SOLE:
+                        fail(w, f, clip, k, 'the soles are on row', ys.max())
+                    if clip == 'idle' and k and (f != 'N' or k != 3) and not (ch != frame(w, f, 0, 'idle', black)).any():
+                        fail(w, f, clip, k, 'does not move')
+            ys, xs = np.nonzero(rest != '.')
+            size.append('%s %d x %d' % (f, ys.max() - ys.min() + 1, xs.max() - xs.min() + 1))
+            op, side = np.pad(rest != '.', 1), ([], [])
+            for _, x, y, c in C.lint(rest, edge_ok=set()):
+                side[bool(op[y + 1, x + 2] and op[y + 2, x + 1])].append(P.lstar(pals[0][c]))
+            firm.append('%d/%d%%' % (100 * np.mean(np.array(side[0]) < 16), 100 * np.mean(np.array(side[1]) < 22)))
+            if np.mean(np.array(side[0]) < 16) < 0.85:
+                fail(w, f, 'the line lets go on his weight side', firm[-1])
+            if f in 'EW':                                    # the near foot, from the step it is flat to the step it leaves
+                s = 1 if f == 'E' else -1
+                back = [planted(w, f, k) for k in (2, 3, 4)]
+                heel = [(min(a for a, _ in r) if s == 1 else max(b for _, b in r)) for r in back[1:]]
+                if heel[0] - heel[1] != s * GROUND:
+                    fail(w, f, 'the planted foot slides', back)
+        print('%-7s %s; line, weight / lit side: %s; %d frames a second' % (w, ', '.join(size), ' '.join(firm), GAIT[w]['fps']))
+        if sheets:
+            for black, tail in ((False, ''), (True, '_black')):
+                q = os.path.join(OUT, w + tail + '.png')
+                if not os.path.exists(q) or (np.array(Image.open(q).convert('RGBA')) != np.array(sheet(w, black))).any():
+                    fail(w + tail + '.png is not what this file draws: run install')
+    print('outlines: how far apart each pair is')
+    others = [w for w in P.PEOPLE + WHO if w not in who] + ['her']
+    for f in 'SENW':
+        m = {w: (frame(w, f, 0) if w in WHO else P.her(f) if w == 'her' else P.frame(w, f)) != '.' for w in list(who) + others}
+        d = {(a, b): 100 * (1 - (m[a] & m[b]).sum() / (m[a] | m[b]).sum()) for i, a in enumerate(who) for b in list(who)[i + 1:] + others}
+        print('  %s nearest: %s' % (f, ', '.join('%s-%s %d%%' % (a, b, v) for (a, b), v in sorted(d.items(), key=lambda t: t[1])[:5])))
+        for k, v in d.items():
+            if v < 15:
+                fail(f, 'two outlines under 15% apart', k)
+    return bad
+
+
+if __name__ == '__main__':
+    cmd, rest = (sys.argv[1] if len(sys.argv) > 1 else ''), sys.argv[2:]
+    if cmd == 'check':
+        n = check(rest[0].split(',') if rest else WHO)
+        print('clean' if not n else '%d problems' % n)
+        sys.exit(1 if n else 0)
+    elif cmd == 'install':
+        install(rest[0].split(',') if rest else WHO)
+    elif cmd == 'review' and rest:
+        import people_t_judge as J
+        J.review(rest[0], rest[1].split(',') if len(rest) > 1 else WHO[:4])
+    else:
+        sys.exit(__doc__)

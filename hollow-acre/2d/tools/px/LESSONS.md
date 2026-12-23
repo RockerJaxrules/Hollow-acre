@@ -7389,6 +7389,14 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   (row 52 of 61) shin and shoe of the lifted leg show on every frame, facing us and away.
 - [P3 the men r4, verdict: two blind critics] **No main garment in the ground's own hue**: Silas's dark green coat sank into the grass by day and by night. Check
   a figure's largest colour against grass, earth and road before its ramp is made.
+- [P3 the town's men 1, my own notes] **Black hair that runs into a black beard is a HOOD.** Leave a band of skin between them, from the top of the ear to its
+  foot (a fade): Gideon's first head read as a balaclava from the front and a helmet from the side.
+- [P3 the town's men 1, my own notes] **A white cap, a moustache and a white apron are a COOK**; an ear of wheat in the cap is a feather, a striped cloth on
+  the shoulder a tea towel. A whole sack with a tied neck names the miller. Keep it upright: lying down, end on, it was a box.
+- [P3 the town's men 1, my own notes] **What a man needs typed once**: head, hat, body and legs in S, E and N, one arm for each side facing us, one side on, four
+  boots side on (flat, heel down, toe down, hanging) and two in the air. The rest is tables: a leg's px sideways a row and step, an arm's swing (the rows its
+  bend takes out). Close the line after every shift, then the walk costs minutes and nobody shares a body.
+- [P3 the town's men 1, measured] Two broad bearded men with a tool in the same hand were 11% apart in outline; three px more leg on one of them made it 19%.
 - [P4.9 creatures r5, the r4 verdict] **Hold the redraw to the old sheet feature by feature every round, not once.** Four rounds of small
   improvements had turned a short jagged mouth into a smile, a pole into a neck and stick ends into boots. Same crop, same scale, side by side.
 - [P4.9 creatures r5, the r4 verdict] **A collar is a band that runs from one edge of the neck to the other.** A red patch that stops in the
