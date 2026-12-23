@@ -172,3 +172,15 @@ Small studies of the basic forms everything is built from. Draw one, critique it
   her right temple down to her left with the lift at the front side on, the pixie 2 px over and highest at the back
   side on. check prints each option's height over her skull per column and where its volume sits, the shared outer
   crown edge per pair and the closest pair per facing. My pick: short A, crop B, pixie B, buzz A. Verdict: pending.
+- **20, k1** (P1 B4, her watering can facing S and N, concept-first as the axe was, OWNER_QUEUE decisions 16 and 26): the
+  whole 8-frame watering staged three ways per facing as flat silhouettes (`tools/art2x/reset/concepts_can.py`;
+  `concepts_can.py review <folder>` builds judge/her_can_concepts_r1, `verify` rebuilds it byte for byte, `notes`
+  prints the note per option): her body dark, the can mid grey, the engine's water light, drawn flat from each frame's
+  tip along the engine's own path. Facing S: SA her right hand, the can beside her hip three quarters to the camera; SB
+  both hands, centred, end on; SC her left hand, the locked side view swung in across her front, the rose on her toe.
+  Facing N: NA her right hand, held out beside her waist, lifted and tipped away, the rose the highest part; NB her arm
+  straight out, the locked side view tipped as side on; NC both hands, the can in front of her, half hidden. Found
+  first, in the engine: the watered square has no fixed place against her feet; facing S it lies wholly below her
+  frame (a 20-22 px fall); facing N it is behind her head and body, so every N option is shown at the game's own spot
+  and with the square at the axe's drawn spot (16 px east, 17 px north), as a proposal. My pick: SC facing S, NA with
+  the placement facing N. Verdict: pending.

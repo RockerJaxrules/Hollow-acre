@@ -6500,3 +6500,40 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B7 hats r3, my own notes] **A head item's lock**: locked/hat_<id>_r<round> as the clothes locks: item.json (the rows,
   the palette, the step keys and the marks), the sheet cells (the cut #ff00ff, the brim mark #00ffff) and the look on her
   bob; hats.check_hat_locks holds them at 0 px (a planted pixel is caught).
+- [P1 B4 can facing S and N, concepts r1, found in the game] **The watered square has no fixed place against her feet,
+  and facing S all of it lies below her frame**: the can has no walk-in. A tap stands her 0.78 m from the square's
+  middle on her own column (tapact.js tapStand: 25 px); the keyboard takes the square 0.8 m ahead of wherever she stands
+  (game.js targetTile), so its middle lies 10-42 px ahead and up to 16 px to either side. The square always holds a crop
+  (tileUse waters crops only), and it turns wet at 0.55 of the action, inside frame 4 of 8 even frames of 137.5 ms.
+  Facing S at the tap's spot the square is rows 69-100, under her 48x64 frame, so the lowest rose (rows 58-62) still
+  leaves the engine a 20-22 px fall: the stream, not the can, carries the last half of the picture. Today's aim is the
+  square's middle + (3, -3) whatever the rose's column; the stream's path goes sideways by the root of the way, so from
+  a rose 10 px off that column it shoots along her soles before it falls: facing S it should fall under the rose.
+- [P1 B4 can facing S and N, concepts r1, my own notes] **Facing N the square is hidden where the game stands her**: her
+  head is 26 px wide over a 32 px square, so at the tap's spot only a 3 px strip beside her hair and a 9 x 14 corner
+  beside her waist show, and that corner is where the can must be held. No staging can show the water landing on the
+  square there; every option missed it by 5-9 px. With the square at the axe's drawn spot facing N (16 px east and 17
+  px north of her feet, body_f.json tools._axe.target) its middle lies beside her right hip and a lifted can lands on
+  it. A placement for the can costs a side step on every square watered, many times a day, where the axe's costs one a
+  stump: weigh it against an aim rule in the engine before drawing for it.
+- [P1 B4 can facing S and N, concepts r1, my own notes] **From behind, where the water lands is the rose's row plus the
+  fall, so a pour away puts the rose UP the screen**: a can tipped as it is side on (the spout swinging down) cannot
+  hold its rose above her waist, so its water lands at her soles' row, on the ground beside her: the square to her
+  east, the sideways read the swings had **[repeated: concepts r1 "a head beside the boot is a sideways swipe"]**. Lifted
+  to her waist and tipped away, three quarters from behind, the rose is the highest part and the water falls 12 px past
+  the tank to rows 51-52, beyond her feet. The lift (7 px) is the move that shows from behind; the tip itself hardly
+  changes the flat outline.
+- [P1 B4 can facing S and N, concepts r1, my own drafting reads] **A can turned toward the camera loses the spout that
+  names it**: three quarters on with a 3 px spout it was a pot or a kettle with a handle (a handbag hanging from her
+  fist); a 5-6 px spout kinked off the tank's lower front with a flared rose brought the can back. End on it is a ball
+  on her belly, and tipped at the camera a goblet, the water starting between her boots. The locked side view names
+  the can at once, but with its outline left out its spout is a 2 px stick over her dark body and its rose 3 px. Level
+  across her lap at the ready, the spout points at her middle: the ready pose needs a look in the pixel pass.
+- [P1 B4 can facing S and N, concepts r1, tooling] concepts_can.py is concepts_fb's method on the can: flat B and T
+  frames, and the water drawn flat along the engine's own path from each frame's tip (never typed into a frame: check
+  refuses any third letter). The square she waters is marked on every picture (a faint step on the plain ground; the
+  game's highlight and the wet look from frame 4 on the soil), or "where it lands" cannot be judged. The light water all
+  but vanishes on the plain light ground **[repeated: concepts r2 "judge a smear on the game's own ground"]**: the soil
+  views and GIFs are the ones to judge. Only her body's small gaps (8 px or fewer, ringed by her body alone) are closed,
+  so the gap inside her arm on her hip and the handle's eye stay open. The brief asks for the cold read before it names
+  the tool; the written notes stay out of the critic's folder (`concepts_can.py notes`).
