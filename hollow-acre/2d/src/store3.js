@@ -110,8 +110,8 @@ function sto3Build(T,fresh){const d=STO3_DEF[T.k];if(!d)return null;sto3Unbuild(
   const o=obj(spr,T.x,T.z,{kind:d.wall||d.flat?'flat':'furn',room:T.room||undefined,night:d.night||null});o.n3=T.id;const M={T,o,rects:[],its:[]};
   if(!d.wall&&!d.flat){const [w,dd]=d.fp;addRect(T.x-w/2,T.z-dd,T.x+w/2,T.z-.02);M.rects.push(rects[rects.length-1]);}
   const it={x:T.x,z:T.z+(d.wall?1:.35),r:d.r||1.15,n3:T.id,on:()=>(S.room||null)===(T.room||null)&&!PLACE.on,label:()=>d.label?d.label(T):'Open',ok:()=>!d.can||d.can(T),act(){d.use?d.use(T):sto3Open(T);}};
-  interact.push(it);M.its.push(it);STO3.made.set(T.id,M);if(fresh)burst(T.x,T.z-.2,10,'#c8a070',1.1,.5,2);return M;}
-function sto3Unbuild(T){const M=STO3.made.get(T.id);if(!M)return;M.o.hide=true;let i=OBJ.indexOf(M.o);if(i>=0)OBJ.splice(i,1);
+  interact.push(it);M.its.push(it);STO3.made.set(T.id,M);if(d.made)d.made(T,M);if(fresh)burst(T.x,T.z-.2,10,'#c8a070',1.1,.5,2);return M;}
+function sto3Unbuild(T){const M=STO3.made.get(T.id);if(!M)return;const d=STO3_DEF[T.k];if(d&&d.gone)d.gone(T,M);M.o.hide=true;let i=OBJ.indexOf(M.o);if(i>=0)OBJ.splice(i,1);
   for(const r of M.rects){i=rects.indexOf(r);if(i>=0)rects.splice(i,1);}for(const q of M.its){i=interact.indexOf(q);if(i>=0)interact.splice(i,1);}STO3.made.delete(T.id);}
 function sto3Remove(T){sto3Unbuild(T);const A=sto3S().things,i=A.indexOf(T);if(i>=0)A.splice(i,1);}
 // back into the bag: an empty chest, or anything else as it is

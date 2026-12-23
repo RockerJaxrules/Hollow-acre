@@ -1,5 +1,5 @@
 /* The rebuild's crafting, storage and night-ready house, driven through the real game: clicks, taps and keys.
-   Usage: node tools/v3/test_craft.js <base url of the build> [part] [shots dir]     parts: store, storeph (a phone), bench, benchph, off; default all
+   Usage: node tools/v3/test_craft.js <base url of the build> [part] [shots dir]     parts: store, storeph (a phone), bench, benchph, night, nightph, off; default all
    Needs playwright (NODE_PATH) and the build served over http. Prints one line per check, and every page error. */
 const {chromium}=require('playwright');
 const BASE=process.argv[2]||'http://127.0.0.1:8925/bld/test2d_rel367.html',ONLY=process.argv[3]||'',SHOTS=process.argv[4]||'';
@@ -14,11 +14,11 @@ async function open(b,o={}){const W=o.w||1280,H=o.h||720;
   pg.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|net::ERR|favicon|fonts\.g|WebSocket/.test(m.text()))errs.push('console: '+m.text().slice(0,300));});
   const G={ctx,pg,errs,ev:c=>pg.evaluate(c=>__game.ev(c),c),shot:n=>SHOTS?pg.screenshot({path:SHOTS+'/'+n+'.png'}):0,
     load:async()=>{await pg.goto(BASE+(o.q===undefined?'?v3=1&sh=1':o.q),{timeout:120000});await pg.waitForFunction(()=>window.__game&&__game.S&&__game.S.mode==='title'&&!document.getElementById('loadScr'),null,{timeout:120000});},
-    // past the story's openings, standing in the yard on a clear morning
+    // past the story's openings (fresh: past chapter 1, whose beats hold the clock), standing in the yard on a clear morning
     calm:async(x=0,z=-5.5)=>{for(let r=0;r<3;r++){for(let k=0;k<14;k++){if(await G.ev("S.mode==='play'&&!STG"))break;await G.ev('STG&&stgEnd()');await pg.evaluate(()=>{try{__game.skip();}catch(e){}});await sleep(450);}
       await G.ev(`(()=>{S.readLetter=true;S.foundCabin=true;P.x=${x};P.z=${z};P.dir='S';P.fx=0;P.fz=1;P.anim=null;for(const e of document.querySelectorAll('.sheet:not([hidden])'))e.hidden=true;S.paused=false;
         for(const i of ['stgTap','stgBars','stgCap'])$(i)&&$(i).classList.remove('on');if(!STG&&cine&&cine.stage)cine=null;})()`);await sleep(600);}},
-    fresh:async()=>{await G.load();await pg.click('#begin');await sleep(700);await pg.click('#cGo');await sleep(900);await G.calm();},
+    fresh:async()=>{await G.load();await pg.click('#begin');await sleep(700);await pg.click('#cGo');await sleep(900);await G.calm();await G.ev("typeof st3Go==='function'&&st3Has()&&st3Go('promises')");await G.calm();},
     // (on a busy machine the emulated finger can stay down so long that the browser makes no click of it: only then, tap again)
     press:async s=>{const L=pg.locator(s).first();if(!o.mob)return L.click({timeout:5000});for(let i=0;i<3;i++){const c=await pg.evaluate(()=>{if(window.__ck===undefined){window.__ck=0;addEventListener('click',()=>{__ck++;},true);}return __ck;});
       await L.tap({timeout:5000});for(let k=0;k<8;k++){if(await pg.evaluate(()=>__ck)>c)return;await sleep(100);}}},
@@ -75,6 +75,35 @@ const bench=mob=>async b=>{const T=mob?'phone: ':'desktop: ';const G=await open(
   await G.press('#bn3Can');await G.pg.fill('#bn3Find','pla');await chk(G,T+'search and Can make',"$('bn3Grid').querySelectorAll('.c3').length===1");await G.press('#bn3Close');
   ok(T+'no page error',!G.errs.length,G.errs);await G.ctx.close();};
 PART.bench=bench(false);PART.benchph=bench(true);
+// the night things: set down, hung, filled, shut; what each does to the night; the morning after; saved and back
+const night=mob=>async b=>{const T=mob?'phone: ':'desktop: ';const G=await open(b,mob?{mob:true,w:390,h:844}:{});await G.fresh();const act=async()=>{const [X,Y]=await G.ev(`(()=>{const r=view.getBoundingClientRect();return [r.left+sx(P.x+P.fx*.4)*r.width/VW,r.top+(sz(P.z+P.fz*.4)-8)*r.height/VH];})()`);return mob?G.pg.touchscreen.tap(X,Y):G.pg.mouse.click(X,Y);};
+  // tap the lamp window, or the mirror, from the middle of the room, and wait for it to be done
+  const tapAt=async(x,z,done)=>{for(let r=0;r<3;r++){const [X,Y]=await G.ev(`(()=>{const R=ROOMS.cabin;P.x=R.ox+2.35;P.z=R.oz+1.9;P.dir='S';P.fx=0;P.fz=1;S.slotSel=0;TAP.auto=null;toastT=0;const r=view.getBoundingClientRect();return [r.left+sx(R.ox+${x})*r.width/VW,r.top+sz(R.oz+${z})*r.height/VH];})()`);await sleep(350);
+      if(mob)await G.pg.touchscreen.tap(X,Y);else await G.pg.mouse.click(X,Y);for(let i=0;i<14;i++){if(await G.ev(done))return 1;await sleep(150);}}return await G.ev("[S.mode,computeContext().label,JSON.stringify(nt3S())]");};
+  await G.ev("(()=>{S.day=5;S.hour=17.2;S.mode='play';addInv('lamp_oil',6);addInv('candle',1);addInv('plank',30);addInv('nails',30);addInv('cloth',6);addInv('fiber',9);addInv('copper_bar',9);addInv('iron_bar',9);for(const [k,n] of [['post',1],['rattle',1],['chimes',1],['oillamp',1],['walllamp',1],['candles3',1],['shutters',2],['curtains',1],['mcloth',1],['dbell',1]])sto3Give('N:'+k,n);syncSlots();nt3S().t=nt3Now();bn3S().leg=1;})()");
+  await chk(G,T+'every night thing has a recipe at its bench',"['b_farm3:rattle','b_forge:oillamp','b_forge:walllamp','b_forge:post','b_forge:dbell','b_forge:chimes','b_lamp:candles3','b_carp:shutters','b_sew:curtains','b_sew:mcloth','b_fire:stoke'].every(k=>{const [v,r]=k.split(':');return (vendors[v].rows()||[]).some(x=>x.k===r);})","JSON.stringify(['b_forge','b_carp','b_sew','b_lamp'].map(v=>vendors[v].rows().map(r=>r.k)))");
+  await G.set('N:post',2,-5.5);await G.set('N:rattle',4,-5.5);await G.set('N:chimes',-2,-5.5);
+  await chk(G,T+'post, rattle and chimes stand in the yard, and the crows have somewhere to be',"sto3Things().length===3&&S.charm===1&&!nt3Lit(2,-4)","JSON.stringify([sto3Things(),S.charm])");
+  await G.use(2,-5.5,20);await chk(G,T+'the post takes a jar of oil and lights: a ring it won’t cross',"sto3Things()[0].lit===1&&sto3Things()[0].oil>80&&inv('lamp_oil')===5&&nt3Lit(2,-4)&&!nt3Lit(2,4)&&(typeof kp3Lit!=='function'||(KP3.wl=null,kp3Lit(2,-4,0)))","JSON.stringify([sto3Things()[0],S.inv.lamp_oil])");
+  await G.ev('(S.hour=21.6)');await sleep(700);await G.shot('night_yard_'+(mob?'phone':'desk'));
+  const D=await G.ev('[doorPos.x,doorPos.z]');await G.ev(`(P.x=${D[0]},P.z=${D[1]}+1,S.slotSel=0)`);for(let i=0;i<12&&await G.ev('computeContext().label')!=='Hang the bell';i++)await sleep(150);await act();await chk(G,T+'the bell goes up by the front door',"nt3S().bell===1&&!sto3S().bag.dbell","[computeContext().label,JSON.stringify(sto3S().bag)]");
+  await G.ev(`(()=>{NT3.ring={};const w={x:${D[0]}+1,z:${D[1]}+1};NT3.keep=KP3.w;KP3.w=w;P.x=9;P.z=6;nt3Hear();KP3.w=NT3.keep;})()`);await chk(G,T+'when it comes near the door, the bell rings',"NT3.ring.bell>0&&/bell/i.test($('toast').textContent)","$('toast').textContent");
+  await G.ev("(()=>{NT3.ring={};const w={x:-2,z:-4};NT3.keep=KP3.w;KP3.w=w;nt3Hear();KP3.w=NT3.keep;})()");await chk(G,T+'chimes say which way',"/Chimes, to the (west|north)/.test($('toast').textContent)","$('toast').textContent");
+  await G.ev("(S.hour=18.2,enterRoom('cabin'))");await sleep(1600);const R=await G.ev('[ROOMS.cabin.ox,ROOMS.cabin.oz]');
+  await G.set('N:oillamp',R[0]+2.4,R[1]+3);await G.set('N:walllamp',R[0]+3.3,R[1]);await G.set('N:candles3',R[0]+2.6,R[1]+4.9);await chk(G,T+'three lamps in the house: floor, wall and candles',"sto3Things().filter(T=>T.room==='cabin').length===3","JSON.stringify(sto3Things().map(T=>[T.k,T.room]))");
+  for(const [x,z] of [[2.4,3],[2.6,4.9]])await G.use(R[0]+x,R[1]+z);await G.ev("nt3Use(sto3Things().find(T=>T.k==='walllamp'))");await chk(G,T+'lit',"sto3Things().filter(T=>T.lit).length===4","JSON.stringify(sto3Things())");
+  await G.ev("(typeof kp3S==='function'&&(kp3S().lamp.lit=1,kp3S().lamp.oil=14))");
+  const W=n=>`nt3W('cabin',0).${n}`;const h=[await tapAt(1.4,-1.8,W('s')),await tapAt(1.4,-1.8,"nt3W('cabin',1).s"),await tapAt(1.4,-1.8,W('c'))];ok(T+'tap the window: shutters on both, curtains on one',h.every(v=>v===1),h);
+  const c1=await tapAt(2.3,-.9,"!!(nt3S().mir.cabin&&nt3S().mir.cabin.on)");ok(T+'tap the mirror: the cloth goes over it',c1===1,c1);
+  const c2=await tapAt(1.4,-1.8,'nt3Shut()&&nt3Drawn()');ok(T+'tap the window again: closed for the night',c2===1&&await G.ev("!nt3Bare('cabin')"),c2);await sleep(500);await G.shot('night_room_'+(mob?'phone':'desk'));
+  if(await G.ev("typeof kp3Face==='function'")){await G.ev("(S.hour=23,kp3Face({}))");await chk(G,T+'shutters closed: nothing at the glass, only along the wood',"!KP3.f&&S.mode==='play'&&/shutters/.test($('toast').textContent)","[S.mode,$('toast').textContent]");}
+  await chk(G,T+'the Home rating counts lamps, warmth and what’s in it',"nt3Rate('cabin').light===2&&nt3Rate('cabin').n>=4","JSON.stringify(nt3Rate('cabin'))");
+  await G.ev('(S.hour=22.5)');await sleep(900);await G.ev("newDay('')");await sleep(5200);await G.calm(0,-2);
+  await chk(G,T+'a warm, lit room: you wake rested, and the first work is free',"(()=>{const e=S.energy;spend(4);const v=S.energy===e&&nt3S().rest===8;return v||(nt3S().rest<12&&nt3S().rest>=0&&S.energy===e);})()","JSON.stringify([nt3S(),S.energy])");
+  await chk(G,T+'the lamps burned the night down',"(()=>{const l=sto3Things().find(T=>T.k==='oillamp'),p=sto3Things().find(T=>T.k==='post');return l.oil<1&&p.lit&&p.oil<72;})()","JSON.stringify(sto3Things())");
+  await G.ev('saveGame(true)');await G.load();await G.pg.click('#cont');await sleep(1200);await chk(G,T+'saved and back: all six stand, the post still lit, the house as you left it',"sto3Things().length===6&&STO3.made.size===6&&lamps.filter(l=>l.n3).length===1&&nt3S().bell===1&&nt3S().win['cabin:0'].s===1&&S.charm===1","JSON.stringify([sto3S(),nt3S(),S.charm])");
+  ok(T+'no page error',!G.errs.length,G.errs);await G.ctx.close();};
+PART.night=night(false);PART.nightph=night(true);
 // the switch off: none of this is there, and nothing of it is saved
 PART.off=async b=>{const G=await open(b,{q:'?sh=1'});await G.fresh();
   await chk(G,'off: no new panel, no new part',("!$('sto3')&&!$('bn3')&&!V3.on&&!V3.parts.store&&!V3.parts.bench&&!V3.parts.night"));
