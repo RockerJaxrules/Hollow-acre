@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """tiles3.py: the town's paving as tiles that repeat without a seam (384 x 384): the footway's slabs, the square's setts, the tar.
 The colours and the way a stone is laid are the town pictures' own (tools/art2x/reset/town.py, lay()).
-And the store's four porch posts, cut out of its own pictures, so whoever stands on the boards is behind them.
+And what stands at the front of a porch, cut out of the house's own pictures, so whoever is on the boards is behind it: the store's
+four posts; Agnes's posts, rail, hanging lamp and the edge of the porch roof.
 
-  python3 tiles3.py <spr/v3>     writes tex_walk.png tex_setts.png tex_tar.png, store_posts*.png
+  python3 tiles3.py <spr/v3>     writes tex_walk.png tex_setts.png tex_tar.png, store_posts*.png, agnes_porch*.png
 """
 import os, sys
 import numpy as np
@@ -123,8 +124,44 @@ def posts(d):
         Image.fromarray(b).save(os.path.join(d, n.replace('store', 'store_posts') + '.png'), optimize=True)
 
 
+CREAM = [(246, 238, 212), (229, 216, 182), (203, 187, 155), (164, 147, 126)]
+
+
+def porch(d):
+    a = np.asarray(Image.open(os.path.join(d, 'agnes.png')).convert('RGBA')).astype(int)
+    out = np.abs(a[..., :3] - (46, 26, 1)).sum(2) < 12
+    cream = np.min([np.abs(a[..., :3] - c).sum(2) for c in CREAM], 0) < 12
+    green = (a[..., 1] > a[..., 0] + 4) & (a[..., 1] > a[..., 2] + 10)
+    m = np.zeros(out.shape, bool)
+    m[152:158, 112:252] = True                               # the roof's edge
+    for c in (115, 160, 239):                                # the posts, with the brackets at their heads
+        for y in range(158, 230):
+            for step in (-1, 1):
+                x = c
+                while abs(x - c) < 15 and cream[y, x]:
+                    m[y, x] = True
+                    x += step
+                if out[y, x] and abs(x - c) < 16:
+                    m[y, x] = True
+    m[206:211, 166:236] = True                               # the rail
+    m[223:227, 166:236] = True
+    for k in range(10):
+        m[211:223, 169 + 7 * k:173 + 7 * k] = True
+    m[218:236, 226:252] |= green[218:236, 226:252] | out[218:236, 226:252]     # the bush at its end
+    for y in range(157, 173):                                # the lamp on its hook: cap, glass, foot
+        w = 0 if y == 157 else y - 158 if y < 162 else 4 if y in (162, 170) else 2 if y == 172 else 3
+        m[y, 196 - w:198 + w] = True
+    m &= a[..., 3] > 0
+    for n in ('', '_lit', '_out'):
+        for q in ('', '_moon'):
+            b = np.asarray(Image.open(os.path.join(d, 'agnes' + n + q + '.png')).convert('RGBA')).copy()
+            b[~m] = 0
+            Image.fromarray(b).save(os.path.join(d, 'agnes_porch' + n + q + '.png'), optimize=True)
+
+
 if __name__ == '__main__':
     out = sys.argv[1]
     posts(out)
+    porch(out)
     for n, a in (('setts', lay(setts(74), SET, 75, .55, .30, .27, .56, .7)), ('walk', lay(flags(64), WLK, 65, .6, .5, .27)), ('tar', tar(66))):
         Image.fromarray(a.clip(0, 255).astype(np.uint8)).save(os.path.join(out, 'tex_%s.png' % n), optimize=True)
