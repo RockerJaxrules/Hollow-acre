@@ -7076,7 +7076,7 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   fails when the letters do not fill the columns, which caught every miscount at once. Shared parts at a pose's own
   offset give the Hollow twelve poses from 49 parts; lint each composed pose, since an offset opens edges the parts hide.
 
-## The townsfolk at her density (P3, reset/people_f.py; r1: Caitlyn and Agnes; pending the critic)
+## The townsfolk at her density (P3, reset/people_f.py; r1: Caitlyn and Agnes, 5.5-6.5, not passed; r2 pending)
 - [P3 people r1, measured first] Heads, crown line to chin line, facing S (Sun Haven's from npc_static_sprites on an 8x ruler, give
   or take a row; STUDY AND MEASURE ONLY, nothing traced, copied or kept):
 
@@ -7118,6 +7118,30 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   front of a bare-armed body needs its own outline all the way up, or it melts into the strap.
 - [P3 people r1, the walk] **An old woman's walk is what does not move**: hands folded, no arm swing, a bob of one row down and
   never up, the shoulders leaning a px over the planted foot and the hem a frame late.
+- [P3 people r1, the verdict] **A coloured lock that crosses the chest is a SLEEVE** (blocking, facing W; side on the far one is a
+  mitten, from behind a loose blob). Hair of another colour stays behind the shoulder in all four facings, and the arm shows whole.
+- [P3 people r1, the verdict] **A dye line on one level where the outline also steps out is a scarf.** Bring the colour in lock by
+  lock (r2: over 6 rows from behind), a px of a colour between the two, each lock ending in its own point.
+- [P3 people r1, the verdict] **What the best hidden townspeople had and ours lacked: layers a value apart, and a shine on every
+  lock at its own height.** One dark dress was one mass however many folds it had. A shawl at L57 between hair at L82 and a dress at
+  L33 split her in three; folds alone never did.
+- [P3 people r1, the verdict] **"The player in a wig" is the eyes, the mouth and the stance together**, not the hair: one hue of eye,
+  one smile and one easy stance were enough. r2 gives her grey eyes (L23 C5 against the player's green L35 C31), a one-sided
+  smile and the OTHER hand on the hip.
+- [P3 people r2, my own notes] **"The same outline from the front and behind" has to be MEASURED**: after a shawl and a raised hump N
+  still differed from S by 1.4% of the outline (2.4% before). It moved (5.3%) only when what a turn really changes was drawn: the bun
+  low on the back of a bowed head, the notch by the jaw closed by the back, the folded arms gone from the sides.
+- [P3 people r2, my own notes] **A stoop side on is one line from the nape to the hem.** Any waist pinch under a round back makes the
+  back a backpack; let the shawl fall straight past the waist.
+- [P3 people r2, the walk] **Lay the planted foot on the ground's own ruler**: add ground x frame to each frame's sole and read the
+  numbers (people_judge.py's ground_track). A planted foot must repeat the same two numbers, and the toe-off keep the toe's. Then
+  ask the engine for frames per METRE, not per second: 32 px / 3 px a frame = 10.7.
+- [P3 people r2, the walk] **From behind, the legs are the front's cycle played backwards** (the long leg is the trailing one), with heels
+  for toes; the same count starts both on the same foot.
+- [P3 people r2, the walk] **A rear leg tucked up out of sight is a peg-leg hop**: keep its shoe in view, 4 rows above the front
+  one at the contact, not 7. The price: facing S and N a foot goes back about 1 px a frame, so it still slides there.
+- [P3 people r2, tooling] Bare arms become sleeves without a redraw: swap the skin letters for wool above the wrist row, and lay typed
+  cardigan fronts on the torso part so they move with it in every frame.
 - [P3 the men r1, the head concept's verdict] **A beard's TOP EDGE is the mouth's expression**: higher at both ends than in the
   middle is a grin, whatever the lip does. Run the cheeks' skin lower at the sides than under the nose, so the edge arches;
   then a closed lip, 3 px facing S and 2 side on, a step darker than the shaded skin, with beard on every side of it. The same
