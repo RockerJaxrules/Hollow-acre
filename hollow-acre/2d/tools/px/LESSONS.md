@@ -7077,7 +7077,16 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   broken line of sky. A drop shows on slates and mud, nowhere else.
 - [P4 churchyard r2, both critics] **What still separates ours from the 8s is form that turns in the light.** Ours were clean flat fronts. Before any
   detail: one big lit side and one big shaded side on every building and crown, and round what is round. Measure the two sides.
-- [P4 town r1, my own drafts; pending] Fruit in a crate is whole fruits with dark between them, the pile lower than you think. In rows of dots
+- [P4 town r1, both critics] **One glint to a window, right across it, broken by the bars.** A pair of strokes in every pane is a pattern. And two
+  windows with the same stock are one window stamped twice: give each its own shelf.
+- [P4 town r1, both critics] **Noise cut at a level makes lizards of moss and camouflage of stains.** Give a stain its cause: moss lies as one low
+  cushion along the eave, rain runs DOWN a cloth in thin lines, leaves blow into one corner and are thin everywhere else.
+- [P4 town r1, both critics] **A table seen from above needs a pale top and a dark near edge,** or the cloth is a curtain. Food in a single row is a
+  shelf; stagger it, and stand nothing on a plate.
+- [P4 town r1, both critics] **A clue in the art has to be exact.** If the board rings one seat, one seat is empty, the seats a side match, and
+  nothing else on any table may look like a second one. Write the check that counts it.
+- [P4 town r1, both critics] The same fruit recoloured is not a potato. Two kinds of thing need two outlines.
+- [P4 town r1, my own drafts; the goods passed, 6.5 / 7] Fruit in a crate is whole fruits with dark between them, the pile lower than you think. In rows of dots
   it is a print; in one lumpy hump it is a cauliflower. A long table seen from above with a bench behind it is a park bench until
   something STANDS on it.
 - [P4 churchyard r2, my own drafts] A bench from above is its SEAT: boards of the same height as the back's read as one tall crate. Seat paler and
