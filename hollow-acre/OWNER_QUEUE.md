@@ -607,4 +607,9 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       - the BUCKET hat (6.0 and 5.5 after two rounds with no gain, against 5.5 and 6.5), at round 3.
       The WESTERN shirt and the BEANIE each get one last round. Passed so far in these streams: 15 garments (the polo,
       the pinafore and the robe newest), the straw hat and the cowboy hat.
+      - The WESTERN shirt passed on its last round (6.0 and 6.0 against 6.5), with the BLOUSE: 17 garments. Every top is
+        now passed or parked; the outerwear goes on (the apron, the cardigan and the vest redrawn; the jacket, the barn
+        coat and the overalls new).
+  28. HAIR SPLITS IN TWO (coordinator): the short cut and the buzz cut go from their picked silhouettes to finished
+      pixels; the crop and the pixie get a third concept round, because the critic could not tell them apart from the side.
 
