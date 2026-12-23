@@ -118,7 +118,7 @@ function cut3Play(id,done){const def=CUT3.scenes[id];if(!V3.on||!def)return fals
   if(CUT3.cur){CUT3.cur.after.push([id,done]);return true;}
   const U=cut3Ui(),M=cut3Real(def);
   const C=CUT3.cur={id,def,done,after:[],t:0,phase:'in',pt:0,i:-1,beats:def.beats.slice(),bt:0,act:{},cam:{x:0,z:0,k:1},shot:null,fade:{v:1,to:1,r:3},light:null,wx:'',mus:'',fx:[],shake:0,flash:0,flashC:'#000',
-    title:{v:0,to:0},say:null,ask:null,sel:0,ctlT:2.5,bars:0,real:M,frame:cut3Frame(),seq:[],save:null};
+    title:{v:0,to:0},up:0,upTo:0,upT:0,upCut:0,say:null,ask:null,sel:0,ctlT:2.5,bars:0,real:M,frame:cut3Frame(),seq:[],save:null};
   C.save={mode:S.mode,paused:S.paused,hour:S.hour,storm:S.storm,room:S.room,cine,H:H.vis,hid:[],npc:null,P:null};
   if(CUT3.black>0)CUT3.black=0;else C.fade.v=0;
   C.fade.r=1/.32;for(const k of ['hud','buttons','title','creator','hotbar','skip']){const e=$(k);if(e){C.save.hid.push([e,e.hidden]);}}
@@ -179,7 +179,7 @@ function cut3Beat(C){C.i++;C.bt=0;const b=C.beats[C.i];if(!b){cut3End(false);ret
   if(b.say)cut3Line(C,b.say);else if(b.ask)cut3Ask(C,b.ask);else if(!b.keep&&C.say)cut3Hush(C);}
 function cut3Cam(C,q){const p=cut3Tall(),x=p&&q.xp!==undefined?q.xp:q.x,z=p&&q.zp!==undefined?q.zp:q.z,k=p&&q.kp?q.kp:q.k;
   const to={x:x===undefined?C.cam.x:x,z:z===undefined?C.cam.z:z,k:k===undefined?C.cam.k:cut3Snap(k)};let T=q.t===undefined?1.4:q.t;if(q.on)to.on=q.on;
-  if(!T){Object.assign(C.cam,to);C.shot=null;return;}C.shot={a:Object.assign({},C.cam),b:to,t:0,T,e:cut3E[q.e||'soft']||cut3E.io};}
+  if(!T){Object.assign(C.cam,to);C.shot=null;C.upCut=1;C.upT=C.upTo=0;return;}C.shot={a:Object.assign({},C.cam),b:to,t:0,T,e:cut3E[q.e||'soft']||cut3E.io};}
 const CUT3_HR={dusk:18.3,late:18.9,night:19.55,dark:21,day:12,noon:12,gold:17.2,dawn:6.1,morn:8};   // the real place has the real hour's light: a light is a time of day there
 function cut3Light(C,l,T){if(C.real){const h=typeof l==='string'?CUT3_HR[l]:null;if(h)C.hr=T?{a:S.hour,b:h,t:0,T}:(S.hour=h,null);return;}C.lightA=C.light.slice();C.lightB=cut3LightOf(l);C.lightT=0;C.lightD=T||0;if(!T)C.light=C.lightB.slice();}
 // the pull-back: the set shrinks away under the camera while the painted wide shot, found behind the same spot, comes up through it
@@ -213,7 +213,15 @@ function cut3Answer(i){const C=CUT3.cur;if(!C||!C.ask||C.paused)return;const a=C
 function cut3Next(){const C=CUT3.cur;if(!C||C.phase!=='play'||C.paused)return;if(C.ask){if(C.askT>.25)cut3Answer(C.sel);return;}
   if(!C.say)return;if(!C.say.done){C.say.n=1e4;return;}if(C.say.wt>.12&&cut3Free(C))cut3Beat(C);else C.say.go=true;}
 function cut3Place(){const C=CUT3.cur,U=CUT3.ui;if(!C)return;const su=parseFloat(getComputedStyle(U.say).zoom)||1,q=innerHeight/VH,F=C.frame;let top;
-  const h=U.say.offsetHeight||130;if(cut3Tall()){top=(F.Y+F.H)*q/su+16;top=Math.min(top,innerHeight/su-h-14);}else top=innerHeight/su-h-Math.max(10,F.Y*q/su*.45);U.say.style.top=Math.round(top)+'px';}
+  const h=U.say.offsetHeight||130;if(cut3Tall()){top=(F.Y+F.H)*q/su+16;top=Math.min(top,innerHeight/su-h-14);}else top=innerHeight/su-h-Math.max(10,F.Y*q/su*.45);U.say.style.top=Math.round(top)+'px';C.boxY=top*su/q-F.Y;}
+// while somebody talks, the picture goes up until they stand on the words and not behind them: the speaker and whoever they stand with. Never so far
+// that a head goes out of the top. (On a phone held upright the words are under the picture, and it stays where it is.)
+function cut3Folk(C){const F=C.frame,k=C.cam.k,L=[],m=F.H*cut3Mid();for(const a of Object.values(C.act)){if(!a.vis||a.draw||!SPR[a.s])continue;const own=a.s===a.id?cut3Person(a.id):null,X=F.W/2+(a.x-C.cam.x)*PPM*k,Y=m+(a.z-C.cam.z)*PPM*k-a.lift*k,h=(own&&own.h||48)*k;if(X>0&&X<F.W&&Y>0&&Y-h<F.H)L.push({a,X,Y,top:Y-h});}return L;}
+function cut3Lift(C,dt){if(C.wide){C.up=C.upTo=C.upT=0;return;}
+  if((C.say||C.ask)&&C.boxY!==undefined){C.upT=2.2;const k=C.cam.k,L=cut3Folk(C),me=C.say&&L.find(q=>q.a.id===C.say.who),you=L.find(q=>q.a.id==='you'),fit=q=>{let f=-1e9,h=1e9;for(const p of q){f=Math.max(f,p.Y);h=Math.min(h,p.top);}return q.length?Math.max(0,Math.min(f+5*k-C.boxY,h-17*k)):0;};
+    C.upTo=Math.max(fit(me?L.filter(p=>Math.abs(p.X-me.X)<150*k&&Math.abs(p.Y-me.Y)<56*k):L),me?fit([me]):0,me&&you?fit([me,you]):0)/(PPM*k);}
+  else if((C.upT-=dt)<=0)C.upTo=0;
+  if(C.upCut){C.up=C.upTo;C.upCut=0;}else C.up+=(C.upTo-C.up)*(1-Math.exp(-dt*4.5));}
 
 // ---------------------------------------------------------------- time
 const cut3Free=C=>{const w=C.b&&C.b.wait;if(w===undefined)return true;for(const q of Array.isArray(w)?w:[w]){if(typeof q==='number'){if(C.bt<q)return false;}
@@ -237,8 +245,8 @@ function cut3Step(C,dt){C.t+=dt;C.pt+=dt;if(C.pre&&C.pre.length&&C.phase==='play
   for(const a of Object.values(C.act))cut3Move(a,dt);
   for(const q of C.fx){q.t+=dt;if(q.tick)q.tick(q,dt,C);}C.fx=C.fx.filter(q=>!(q.life&&q.t>q.life));
   if(C.set&&C.set.tick)C.set.tick(C,dt);if(C.def.tick)C.def.tick(C,dt);
-  cut3MusTick(C);
-  if(C.real){const y=C.act.you;if(y){P.x=C.o.x+y.x;P.z=C.o.z+y.z;}for(const [n] of C.save.npc)n.vis=false;H.vis=false;cine.cam.x=C.o.x+C.cam.x;cine.cam.z=C.o.z+C.cam.z+(.56-cut3RealY(C))*VH/PPM;camT.x=cine.cam.x;camT.z=cine.cam.z;}   // (at once: the game's own camera drifts to its mark, and a cut has to be a cut)
+  cut3MusTick(C);cut3Lift(C,dt);
+  if(C.real){const y=C.act.you;if(y){P.x=C.o.x+y.x;P.z=C.o.z+y.z;}for(const [n] of C.save.npc)n.vis=false;H.vis=false;cine.cam.x=C.o.x+C.cam.x;cine.cam.z=C.o.z+C.cam.z+C.up+(.56-cut3RealY(C))*VH/PPM;camT.x=cine.cam.x;camT.z=cine.cam.z;}   // (at once: the game's own camera drifts to its mark, and a cut has to be a cut)
   // the line types itself; then a tap, or (in a test) a moment
   if(C.say){const s=C.say;if(!s.done){const was=Math.floor(s.n);let sp=1;try{sp=SET7_TS[SET7.textSpeed]||1;}catch(e){}s.n+=dt*42*sp;if(s.n>=s.plain.length){s.n=s.plain.length;s.done=true;CUT3.ui.go.style.visibility='';}
       if(Math.floor(s.n)!==was){CUT3.ui.tx.innerHTML=typeof stgSlice==='function'?stgSlice(s.full,Math.floor(s.n)):s.plain.slice(0,Math.floor(s.n));if(Math.floor(s.n)%3===0)cut3Voice(C,s.who);}}
@@ -271,7 +279,7 @@ function cut3Close(C,sk){const sv=C.save,U=CUT3.ui;if(!CUT3.keepArt)for(const W 
 const CUT3_B={};   // the working canvases: the stage at the game's own pixels, and its light
 function cut3Buf(n,w,h){let c=CUT3_B[n];if(!c){c=CUT3_B[n]=document.createElement('canvas');c.g=c.getContext('2d');}if(c.width<w||c.height<h){c.width=Math.max(c.width,w);c.height=Math.max(c.height,h);}c.g.setTransform(1,0,0,1,0,0);c.g.globalAlpha=1;c.g.globalCompositeOperation='source-over';c.g.imageSmoothingEnabled=false;return c;}
 // where a spot on the set is in the frame, in game pixels
-function cut3Scr(C,x,z){const F=C.frame,k=C.cam.k;return [F.W/2+(x-C.cam.x)*PPM*k,F.H*cut3Mid()+(z-C.cam.z)*PPM*k];}
+function cut3Scr(C,x,z){const F=C.frame,k=C.cam.k;return [F.W/2+(x-C.cam.x)*PPM*k,F.H*cut3Mid()+(z-C.cam.z-C.up)*PPM*k];}
 function cut3Paint(){const C=CUT3.cur;if(!C)return;const U=CUT3.ui,F=C.frame=cut3Frame(),q=innerHeight/VH;
   if(C.vw!==VW||C.vh!==VH){C.vw=VW;C.vh=VH;if(C.say||C.ask)cut3Place();}
   const b=cut3E.io(C.bars);U.bt.style.height=Math.ceil(F.Y*q*b)+'px';U.bb.style.height=Math.ceil((VH-F.Y-F.H)*q*b)+'px';
@@ -300,7 +308,7 @@ function cut3RealShrink(C,g,k){const W=VW*SCALE,Hh=VH*SCALE;g.drawImage(view,0,0
 // the stage. anchor: [px,py] in the frame where the spot (x,z) of the set must stay (a pull-back's)
 function cut3Stage(C,G,k,sh,an,from){const F=C.frame,z=k,bw=Math.ceil(F.W/z)+4,bh=Math.ceil(F.H/z)+4,cs=CUT3.ui.cs,B=G?cut3Buf('a',bw,bh):cs,g=B.g,D=C.set;if(!G){const mw=F.W+4,mh=F.H+4;if(cs.width<bw||cs.height<bh||cs.width>mw+8){cs.width=Math.max(mw,bw);cs.height=Math.max(mh,bh);}g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;}
   // the buffer's top left corner on the set, in game pixels
-  let X0=C.cam.x*PPM-F.W/2/z,Y0=C.cam.z*PPM-F.H*cut3Mid()/z;if(an){X0=from[0]*PPM-an[0]/z;Y0=from[1]*PPM-an[1]/z;}C.vk=z;C.vx=X0+F.W/2/z;C.vy=Y0+F.H/2/z;
+  let X0=C.cam.x*PPM-F.W/2/z,Y0=(C.cam.z+C.up)*PPM-F.H*cut3Mid()/z;if(an){X0=from[0]*PPM-an[0]/z;Y0=from[1]*PPM-an[1]/z;}C.vk=z;C.vx=X0+F.W/2/z;C.vy=Y0+F.H/2/z;
   const ix=Math.floor(X0)-1,iy=Math.floor(Y0)-1,t=C.t;C.bx=ix;C.by=iy;C.bw=bw;C.bh=bh;
   g.fillStyle=D&&D.bg||'#0a090c';g.fillRect(0,0,bw,bh);const px=x=>Math.round(x*PPM)-ix,py=y=>Math.round(y*PPM)-iy;C.px=px;C.py=py;
   if(D&&D.c)g.drawImage(D.c,px(D.x0),py(D.z0));if(D&&D.under)D.under(g,C,t);
