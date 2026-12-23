@@ -645,8 +645,9 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
         | Chapter | Written | Built | Played through |
         |---|---|---|---|
         | 1 (the first evening, the road home) | in the bible | being built | no |
-        | 2 to 4 | being written | no | no |
-        | 5 to 12, the endings, the epilogue | no | no | no |
+        | 2 to 4 (61 quests and beats, 68 scenes, 1,168 lines; 2d/docs/script/) | yes | no | no |
+        | 5 to 8 | being written | no | no |
+        | 9 to 12, the endings, the epilogue | no | no | no |
   33. HATS PAUSED after round 4: none passed (the witch hat 7.0 and 6.5 against 7.0 and 7.5). The crop and the pixie paused after their
       third concept round. The verdicts are saved for when they resume.
   34. FEWER AT ONCE, SO SOMETHING GETS FINISHED (coordinator). Twenty-two workers used a whole 5-hour allowance in under half an
@@ -668,4 +669,8 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       carved, candle-lit pumpkin. The owner ruled "same creature" and the story bible says its look does not change, so the pumpkin stays
       and the story's words are changed to match. Its candle light moves onto its face at night: today the glow sits above the eyes and the
       face stays dark.
+  38. THE WRITER'S OWN ADDITIONS in chapters 2 to 4, which the owner can cut: the seventh pumpkin, a letter cut in each boundary stone, thirty
+      notches in the bench's leg, "E.H. and E.H." on the platform, and Grandpa's door key found inside the locked house.
+      TO FIX: the fair's crow shoot (fest324g.js) has a little girl as the target you mustn't hit. No child is ever near a gun: it becomes a
+      tin hen, in the new version and in today's game.
 

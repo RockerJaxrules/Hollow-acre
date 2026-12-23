@@ -1,0 +1,3374 @@
+[
+ {
+  "h": "@talk hollis ch2_hollis_wait",
+  "rows": [
+   [
+    "l",
+    "hollis",
+    "neutral",
+    "Under the bench. He’d say he was going to do the leg this weekend. It was always this weekend.",
+    null
+   ],
+   [
+    "l",
+    "wes",
+    "laughing",
+    "We’ve had a funeral, two weddings and a christening on that pew.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch2_hollis_done | garage",
+  "rows": [
+   [
+    "l",
+    "hollis",
+    "warm",
+    "There she is. (He turns it over.) He oiled it.",
+    null
+   ],
+   [
+    "l",
+    "hollis",
+    "neutral",
+    "Man borrows a jack for a year, and oils it.",
+    null
+   ],
+   [
+    "l",
+    "wes",
+    "laughing",
+    "Can the church have its seat back now?",
+    null
+   ],
+   [
+    "l",
+    "hollis",
+    "neutral",
+    "Bring your car round. I’ll look at her for nothing. It’ll be the car.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@talk hollis ch2_hollis_early",
+  "rows": [
+   [
+    "l",
+    "hollis",
+    "laughing",
+    "You did the leg first? He never did the leg first in his life.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch2_hollis_knock | farm_lane",
+  "rows": [
+   [
+    "l",
+    "hollis",
+    "neutral",
+    "I was passing.",
+    null
+   ],
+   [
+    "l",
+    "hollis",
+    "neutral",
+    "(He looks at the lane. It doesn’t go anywhere else.) I’m not in a hurry for it. I’ll wait here.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch2_car1_go | garage",
+  "rows": [
+   [
+    "l",
+    "hollis",
+    "warm",
+    "Plugs. Belt. Coil. She’s perfect. You could drive her to the sea.",
+    null
+   ],
+   [
+    "?",
+    "Come with me."
+   ],
+   [
+    "r",
+    "hollis",
+    "neutral",
+    "(He looks at the road.) I’ve things on.",
+    null
+   ],
+   [
+    "?",
+    "What do I owe you?"
+   ],
+   [
+    "r",
+    "hollis",
+    "neutral",
+    "Tell me how far you get.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch2_car1_back | farm_lane",
+  "rows": [
+   [
+    "l",
+    "hollis",
+    "neutral",
+    "(He’s at your gate, with the rope over his shoulder.) It’s the car.",
+    null
+   ],
+   [
+    "?",
+    "How did you know to wait here?"
+   ],
+   [
+    "r",
+    "hollis",
+    "neutral",
+    "I wasn’t waiting. I was standing.",
+    null
+   ],
+   [
+    "?",
+    "It’s not the car."
+   ],
+   [
+    "r",
+    "hollis",
+    "cold",
+    "It’s the car.",
+    null
+   ],
+   [
+    "l",
+    "hollis",
+    "warm",
+    "Here. For the gas. Don’t argue, I argue all day.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@talk ezra ch2_ezra_wait",
+  "rows": [
+   [
+    "l",
+    "ezra",
+    "neutral",
+    "They won’t come out while you’re looking at them. Turn your back. Give it a minute.",
+    null
+   ],
+   [
+    "l",
+    "ezra",
+    "warm",
+    "(To a hen.) You’d come out for me. Yes you would. Don’t show off.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch2_ezra_done | feed",
+  "rows": [
+   [
+    "l",
+    "ezra",
+    "warm",
+    "All three? Even the brown one? She must like the back of your head.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch2_tuck_bowl | feed",
+  "rows": [
+   [
+    "l",
+    "ezra",
+    "neutral",
+    "I’ve tried chicken. I’ve tried ham. I ate some of the ham.",
+    null
+   ],
+   [
+    "*",
+    "Tuck: chin on the ground. Set the tin bowl down. He looks at the bowl. He looks at you. He gets up, one leg at a time, and eats."
+   ],
+   [
+    "l",
+    "ezra",
+    "warm",
+    "Well. That’s his bowl. That’s all that was.",
+    null
+   ],
+   [
+    "l",
+    "ezra",
+    "neutral",
+    "If he growls, it’s not at you. Let him.",
+    null
+   ],
+   [
+    "?",
+    "What does he growl at?"
+   ],
+   [
+    "r",
+    "ezra",
+    "worried",
+    "(To Tuck.) You tell {them}. I’m not going to.",
+    null
+   ],
+   [
+    "?",
+    "He seems friendly."
+   ],
+   [
+    "r",
+    "ezra",
+    "warm",
+    "He is. He’s just not finished yet.",
+    null
+   ],
+   [
+    "l",
+    "ezra",
+    "warm",
+    "Go on, then. The both of you.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch2_ezra_knock | farm_yard",
+  "rows": [
+   [
+    "l",
+    "ezra",
+    "neutral",
+    "I brought them their feed. It’s paid for. It can’t sit there being paid for.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch2_rattle | feed",
+  "rows": [
+   [
+    "l",
+    "ezra",
+    "neutral",
+    "Crows’ll be on your turnips by Thursday. You want a rattle. Two planks and a tin lid.",
+    null
+   ],
+   [
+    "?",
+    "Would a scarecrow help?"
+   ],
+   [
+    "r",
+    "ezra",
+    "cold",
+    "Nobody in this valley makes scarecrows.",
+    null
+   ],
+   [
+    "?",
+    "There’s already a scarecrow."
+   ],
+   [
+    "r",
+    "ezra",
+    "cold",
+    "Nobody in this valley makes scarecrows.",
+    null
+   ],
+   [
+    "l",
+    "ezra",
+    "neutral",
+    "(To the hen.) Two planks and a tin lid. That’s what I said.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch2_gideon_done | forge",
+  "rows": [
+   [
+    "*",
+    "The tools hang on a nail. Over them, chalked on the beam: HOLLOW. The hoe has an edge you can see the window in."
+   ],
+   [
+    "l",
+    "gideon",
+    "neutral",
+    "(He doesn’t look up.) Tuesday.",
+    null
+   ],
+   [
+    "?",
+    "Thank you. They’re beautiful."
+   ],
+   [
+    "r",
+    "gideon",
+    "neutral",
+    "They’re sharp.",
+    null
+   ],
+   [
+    "?",
+    "It isn’t Tuesday."
+   ],
+   [
+    "r",
+    "gideon",
+    "neutral",
+    "It’s done, isn’t it.",
+    null
+   ],
+   [
+    "l",
+    "gideon",
+    "neutral",
+    "Better ones, bring copper.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@talk gideon ch2_gideon_hooks",
+  "rows": [
+   [
+    "l",
+    "gideon",
+    "cold",
+    "Not for sale.",
+    null
+   ],
+   [
+    "l",
+    "gideon",
+    "neutral",
+    "They were made for somebody. Nobody came.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@talk ida ch2_ida_wait",
+  "rows": [
+   [
+    "l",
+    "ida",
+    "warm",
+    "Six, dear. They’re behind his barn, in bed. You’ll see what I mean.",
+    null
+   ],
+   [
+    "l",
+    "ida",
+    "laughing",
+    "Twelve loaves, and I’ve nine. The Lord can do it with fewer, but He isn’t using my oven.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch2_ida_knock | farm_yard",
+  "rows": [
+   [
+    "l",
+    "ida",
+    "warm",
+    "I’ve brought the barrow. I thought, two of us, and we’ll be done by the time I’ve stopped talking.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@talk caitlyn ch2_cait_wait",
+  "rows": [
+   [
+    "l",
+    "caitlyn",
+    "warm",
+    "Saturday. No hurry. I’ve only told everyone.",
+    null
+   ],
+   [
+    "l",
+    "everett",
+    "neutral",
+    "The shelf’s got nine marks on it. From the turnips.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch2_cait_late | coyle_store",
+  "rows": [
+   [
+    "l",
+    "caitlyn",
+    "warm",
+    "I kept the shelf. (She moves a tin that was sitting on it.) That was just visiting.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@talk caitlyn ch2_cait_box",
+  "rows": [
+   [
+    "l",
+    "caitlyn",
+    "warm",
+    "Nine, in the box, by six. You know you’re allowed to come in, too.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@talk caitlyn ch2_cait_gift",
+  "rows": [
+   [
+    "l",
+    "caitlyn",
+    "laughing",
+    "I heard. The whole street heard. That’s what presents are for.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@talk agnes ch2_agnes_wait",
+  "rows": [
+   [
+    "l",
+    "agnes",
+    "warm",
+    "Three more, dear. I can hear how empty it is when I sit here.",
+    null
+   ],
+   [
+    "l",
+    "agnes",
+    "neutral",
+    "You needn’t run. It’s only October. It’s only ever October.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@talk agnes ch2_agnes_frost",
+  "rows": [
+   [
+    "l",
+    "agnes",
+    "warm",
+    "It was only frost. It was only on the inside.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch2_silas_wall | churchyard",
+  "rows": [
+   [
+    "l",
+    "silas",
+    "warm",
+    "Morning! Don’t mind this one. It’s for later.",
+    null
+   ],
+   [
+    "?",
+    "Who is it for?"
+   ],
+   [
+    "r",
+    "silas",
+    "warm",
+    "Nobody yet. October’s busy.",
+    null
+   ],
+   [
+    "?",
+    "You’re ahead of yourself."
+   ],
+   [
+    "r",
+    "silas",
+    "laughing",
+    "Nobody’s ever complained I was early.",
+    null
+   ],
+   [
+    "l",
+    "silas",
+    "neutral",
+    "He was to do the wall with me. Nine stones. It’s always the north side.",
+    null
+   ],
+   [
+    "l",
+    "silas",
+    "warm",
+    "You’ll want the big one first. They’re numbered. It’s the same nine, every year.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch2_silas_done | churchyard",
+  "rows": [
+   [
+    "l",
+    "silas",
+    "warm",
+    "There. That’ll hold till next October.",
+    null
+   ],
+   [
+    "l",
+    "silas",
+    "neutral",
+    "(He looks you up and down.) You’re just his length. You don’t mind, do you? It’s only habit.",
+    null
+   ],
+   [
+    "l",
+    "silas",
+    "warm",
+    "Have some worms. I’ve no shortage.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch2_prints_ask | coyle_store",
+  "rows": [
+   [
+    "l",
+    "everett",
+    "neutral",
+    "(He turns his notebook round.) Yours stop at the window too.",
+    null
+   ],
+   [
+    "l",
+    "everett",
+    "neutral",
+    "I saw them on Tuesday, from the bread truck. You weren’t up. They go all the way round.",
+    null
+   ],
+   [
+    "?",
+    "What do you think made them?"
+   ],
+   [
+    "r",
+    "everett",
+    "neutral",
+    "I don’t think yet. I measure first.",
+    null
+   ],
+   [
+    "?",
+    "Maybe it was a dog."
+   ],
+   [
+    "r",
+    "everett",
+    "neutral",
+    "A dog with two feet?",
+    null
+   ],
+   [
+    "l",
+    "everett",
+    "warm",
+    "Next time, lay a stick along one, and cut it to the length. In the morning. When it’s light.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch2_prints_stick | coyle_store",
+  "rows": [
+   [
+    "l",
+    "everett",
+    "neutral",
+    "(He lays it on the counter. He gets another stick from under the till, and lays that next to it.)",
+    null
+   ],
+   [
+    "l",
+    "everett",
+    "neutral",
+    "This one’s you. I did it off the mat. They’re the same.",
+    null
+   ],
+   [
+    "?",
+    "The same length?"
+   ],
+   [
+    "r",
+    "everett",
+    "neutral",
+    "The same everything. To the eighth of an inch.",
+    null
+   ],
+   [
+    "?",
+    "Then it must have been me."
+   ],
+   [
+    "r",
+    "everett",
+    "neutral",
+    "I thought of that. Were you out?",
+    null
+   ],
+   [
+    "l",
+    "caitlyn",
+    "worried",
+    "What are the sticks for?",
+    null
+   ],
+   [
+    "l",
+    "everett",
+    "neutral",
+    "Maths.",
+    null
+   ],
+   [
+    "l",
+    "everett",
+    "warm",
+    "I’ve put the stones on your map. There’s eight. People forget one.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch2_board | coyle_store",
+  "rows": [
+   [
+    "l",
+    "everett",
+    "neutral",
+    "Three new ones every morning. You take it down, you do it, you get paid.",
+    null
+   ],
+   [
+    "l",
+    "everett",
+    "neutral",
+    "Put the pin back in the same hole.",
+    null
+   ],
+   [
+    "?",
+    "Why the same hole?"
+   ],
+   [
+    "r",
+    "everett",
+    "neutral",
+    "So it’s only got the holes it’s got.",
+    null
+   ],
+   [
+    "?",
+    "Yes, sir."
+   ],
+   [
+    "r",
+    "everett",
+    "warm",
+    "Thank you.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch2_june_letter | post",
+  "rows": [
+   [
+    "l",
+    "june",
+    "warm",
+    "Selling up? I’m not reading it. I’m reading the envelope.",
+    null
+   ],
+   [
+    "l",
+    "june",
+    "neutral",
+    "I’ll stamp it for you. I can’t send it, but I’ll stamp it.",
+    null
+   ],
+   [
+    "?",
+    "Why can’t you send it?"
+   ],
+   [
+    "r",
+    "june",
+    "neutral",
+    "The van goes out at four. It’s back by five. It’s the same bag.",
+    null
+   ],
+   [
+    "?",
+    "When does it go?"
+   ],
+   [
+    "r",
+    "june",
+    "warm",
+    "Four o’clock, sharp. It’s back by five.",
+    null
+   ],
+   [
+    "*",
+    "She lifts the lid of a box under the counter. It’s full to the top with letters. She presses yours in, flat, and smooths it."
+   ],
+   [
+    "l",
+    "june",
+    "warm",
+    "There. It’s dry in there. I look after them.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch2_nell_measure | farm_yard",
+  "rows": [
+   [
+    "l",
+    "nell",
+    "neutral",
+    "(Her tape’s along your wall.) Eleven foot four. Eleven foot four. Hold that end.",
+    null
+   ],
+   [
+    "?",
+    "Good morning."
+   ],
+   [
+    "r",
+    "nell",
+    "warm",
+    "Is it? Hold it higher.",
+    null
+   ],
+   [
+    "?",
+    "Why are you measuring my house?"
+   ],
+   [
+    "r",
+    "nell",
+    "neutral",
+    "Because it was eleven foot four last year as well. I like to be sure.",
+    null
+   ],
+   [
+    "l",
+    "nell",
+    "neutral",
+    "He paid me for this roof in September. Then he wouldn’t let me on it. After the Harvest, he said.",
+    null
+   ],
+   [
+    "l",
+    "nell",
+    "warm",
+    "Well, it leaks now. Twenty planks. Twenty. I’ll start tomorrow.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch2_nell_done | farm_yard",
+  "rows": [
+   [
+    "l",
+    "nell",
+    "warm",
+    "There. Now it’s a house. Put your things where you like them.",
+    null
+   ],
+   [
+    "l",
+    "nell",
+    "neutral",
+    "Pick it up, turn it, set it down. If it’s green it fits. If it’s red it doesn’t.",
+    null
+   ],
+   [
+    "l",
+    "nell",
+    "neutral",
+    "Paper goes on one wall at a time. Do the wall you look at most.",
+    null
+   ],
+   [
+    "l",
+    "nell",
+    "worried",
+    "Shingles by your chimney are worn down. Smooth. Like a doorstep gets. (She winds in the tape.) Crows, I expect. Heavy ones.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch2_word | farm_lane",
+  "rows": [
+   [
+    "l",
+    "caitlyn",
+    "warm",
+    "Tomorrow’s the Supper. Four o’clock, on the square. You’re not to bring a thing.",
+    null
+   ],
+   [
+    "l",
+    "caitlyn",
+    "neutral",
+    "Bring a coat, though. There’s a walk, after. It’s an old custom. It’s nothing.",
+    null
+   ],
+   [
+    "?",
+    "What sort of walk?"
+   ],
+   [
+    "r",
+    "caitlyn",
+    "neutral",
+    "Round your hill, with a lamp. The town comes and watches. It’s nothing.",
+    null
+   ],
+   [
+    "?",
+    "You’ve said it’s nothing."
+   ],
+   [
+    "r",
+    "caitlyn",
+    "laughing",
+    "Have I? (She checks the rope on the box. She checked it already.) Well, it is.",
+    null
+   ],
+   [
+    "l",
+    "caitlyn",
+    "warm",
+    "Eat lunch anyway. Hale does a long grace.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@talk caitlyn ch2_word_wait",
+  "rows": [
+   [
+    "l",
+    "caitlyn",
+    "neutral",
+    "They’ve put the Supper back. They can’t sit down without the farm. That’s how they said it.",
+    null
+   ],
+   [
+    "l",
+    "caitlyn",
+    "worried",
+    "Tables are out, though. It’s fine. They’re under cloths.",
+    null
+   ],
+   [
+    "l",
+    "caitlyn",
+    "worried",
+    "Somebody’s put the glasses out as well. Nobody will say who.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch2_supper_plate | farmhouse",
+  "rows": [
+   [
+    "l",
+    "caitlyn",
+    "worried",
+    "I brought you a plate. They’re still sitting there. They haven’t started.",
+    null
+   ],
+   [
+    "l",
+    "caitlyn",
+    "warm",
+    "Come tomorrow. Please. The soup can’t take it.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch2_market_open | square",
+  "rows": [
+   [
+    "l",
+    "caitlyn",
+    "warm",
+    "You came! Half again for anything you grew. Today only. I’m being generous, and it hurts.",
+    null
+   ],
+   [
+    "l",
+    "caitlyn",
+    "neutral",
+    "That end table’s yours. Nine things, your best. Hale walks round at two.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@talk crowd ch2_market_over",
+  "rows": [
+   [
+    "l",
+    "orla",
+    "laughing",
+    "It’s jam. It’s always jam. One year I’ll bring a pie and you’ll all have to sit down.",
+    null
+   ],
+   [
+    "l",
+    "otto",
+    "laughing",
+    "That’s not a big fish. That’s a big fish’s nephew.",
+    null
+   ],
+   [
+    "l",
+    "cora",
+    "neutral",
+    "Hands behind your backs and look with your eyes. That means you as well, Mr. Lindqvist.",
+    null
+   ],
+   [
+    "l",
+    "hollis",
+    "neutral",
+    "I’m judging the gravy. Nobody asked me. I’m just doing it.",
+    null
+   ],
+   [
+    "l",
+    "hale",
+    "warm",
+    "I look for variety. A table should say what sort of year it was.",
+    null
+   ],
+   [
+    "l",
+    "abel",
+    "neutral",
+    "Good weight. (He puts the pumpkin down.) They’re all a good weight. They always are.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@talk hale ch2_market_judge",
+  "rows": [
+   [
+    "l",
+    "hale",
+    "warm",
+    "A fine table. He never entered, you know. He said it wasn’t his to show.",
+    null
+   ],
+   [
+    "l",
+    "hale",
+    "neutral",
+    "A close thing. Next year, perhaps. You’ll be here next year, won’t you?",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@own caitlyn ch2",
+  "rows": [
+   [
+    "l",
+    "caitlyn",
+    "warm",
+    "Eggs are in. Bread’s an hour. I’m here till six. If you need me, that’s where I’ll be, needing coffee.",
+    "morning"
+   ],
+   [
+    "l",
+    "caitlyn",
+    "worried",
+    "Did you eat? You’ve the face of somebody who had a cracker over the sink.",
+    "day"
+   ],
+   [
+    "l",
+    "caitlyn",
+    "laughing",
+    "There’s a hole on my shelf the exact shape of nine turnips. No pressure.",
+    "day"
+   ],
+   [
+    "l",
+    "caitlyn",
+    "neutral",
+    "(She’s looking at the porch light.) It’s on. I know it’s on.",
+    "evening"
+   ],
+   [
+    "l",
+    "caitlyn",
+    "laughing",
+    "(She’s come out to look at it again.) Don’t.",
+    "evening"
+   ],
+   [
+    "l",
+    "caitlyn",
+    "warm",
+    "Wet feet on the mat. Both of them. Thank you. You’re better trained than my brother.",
+    "rain"
+   ],
+   [
+    "l",
+    "caitlyn",
+    "laughing",
+    "Those turnips sold out! I bought four of them.",
+    "kept"
+   ],
+   [
+    "l",
+    "caitlyn",
+    "worried",
+    "(Through the door.) We’re shut. Are you all right? Then go home. Keep to the light bits.",
+    "dark"
+   ]
+  ]
+ },
+ {
+  "h": "@own everett ch2",
+  "rows": [
+   [
+    "l",
+    "everett",
+    "neutral",
+    "It’s four hundred and six steps to school. Four hundred and nine if I’m with Tobias.",
+    "morning"
+   ],
+   [
+    "l",
+    "everett",
+    "neutral",
+    "Eleven crows. I’d like it to be twelve, just once.",
+    "day"
+   ],
+   [
+    "l",
+    "everett",
+    "neutral",
+    "I’m writing down everything that’s the same every day. It’s a long list.",
+    "day"
+   ],
+   [
+    "l",
+    "everett",
+    "warm",
+    "Good afternoon, {name} Hollow. I say everyone’s whole name in the daytime. Somebody should.",
+    "day"
+   ],
+   [
+    "l",
+    "everett",
+    "neutral",
+    "I’m in by six. It isn’t a rule. It’s just what everybody does at the same time.",
+    "evening"
+   ],
+   [
+    "l",
+    "everett",
+    "warm",
+    "I like rain. You can see where people have been.",
+    "rain"
+   ],
+   [
+    "l",
+    "everett",
+    "neutral",
+    "He never brought ten. I asked him. He said then he’d have no reason to come back.",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "h": "@own tobias ch2",
+  "rows": [
+   [
+    "l",
+    "tobias",
+    "warm",
+    "I can whistle now! Listen. That was it.",
+    "morning"
+   ],
+   [
+    "l",
+    "tobias",
+    "warm",
+    "The tall man came, and the tall man stood... Bram knows the next bit. He wants a marble for it.",
+    "day"
+   ],
+   [
+    "l",
+    "tobias",
+    "worried",
+    "Cait says I can come to your farm when I’ve finished my sums. I’m never going to finish my sums.",
+    "day"
+   ],
+   [
+    "l",
+    "tobias",
+    "laughing",
+    "I’m last! I’m always last, so I have to run! Bye!",
+    "evening"
+   ],
+   [
+    "l",
+    "tobias",
+    "warm",
+    "I found a worm this long. I put him back. He had things to do.",
+    "rain"
+   ],
+   [
+    "l",
+    "tobias",
+    "neutral",
+    "We had your turnips. In soup. Again. It’s not your fault.",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "h": "@own hale ch2",
+  "rows": [
+   [
+    "l",
+    "hale",
+    "warm",
+    "Good morning. You slept, I hope. And the lamp burned well?",
+    "morning"
+   ],
+   [
+    "l",
+    "hale",
+    "warm",
+    "People wave to you. I don’t know if you’ve noticed. They don’t, as a rule, wave.",
+    "day"
+   ],
+   [
+    "l",
+    "hale",
+    "neutral",
+    "Fifty years I knew your grandfather, and I never once saw him sit down.",
+    "day"
+   ],
+   [
+    "l",
+    "hale",
+    "neutral",
+    "It’s nineteen minutes to eight. You’ll want to be nearer your own door than mine.",
+    "evening"
+   ],
+   [
+    "l",
+    "hale",
+    "neutral",
+    "The roof lets in over the third pew. Nobody’s ever mentioned it. We all just sit in the fourth.",
+    "rain"
+   ],
+   [
+    "l",
+    "hale",
+    "warm",
+    "You’ve been to half the town with his book. He’d have been pleased. He’d have told no one.",
+    "kept"
+   ],
+   [
+    "l",
+    "hale",
+    "neutral",
+    "(He lifts his lantern.) You have a light. Good. Home, then, if you please.",
+    "dark"
+   ]
+  ]
+ },
+ {
+  "h": "@own ida ch2",
+  "rows": [
+   [
+    "l",
+    "ida",
+    "warm",
+    "Have this. It’s the end of the loaf. The end’s the best bit, but we don’t tell people.",
+    "morning"
+   ],
+   [
+    "l",
+    "ida",
+    "warm",
+    "I’ve a pie in, a pie out, and a pie I’m not sure about. Which one do you want?",
+    "day"
+   ],
+   [
+    "l",
+    "ida",
+    "neutral",
+    "My brother says grace for four minutes. I put the potatoes on at Amen, minus three.",
+    "day"
+   ],
+   [
+    "l",
+    "ida",
+    "neutral",
+    "(She’s humming. She stops.) Was I? What was it? I never know what it is.",
+    "evening"
+   ],
+   [
+    "l",
+    "ida",
+    "warm",
+    "Come in, come in. Stand by the oven. You’ll steam, but you’ll steam warm.",
+    "rain"
+   ],
+   [
+    "l",
+    "ida",
+    "warm",
+    "How’s your bread, dear? If it’s flat, call it a cracker. I’ve done it for years.",
+    "kept"
+   ],
+   [
+    "l",
+    "ida",
+    "worried",
+    "(Through the kitchen door.) I’ll put a loaf on the step, dear. Take it once I’ve shut this.",
+    "dark"
+   ]
+  ]
+ },
+ {
+  "h": "@own agnes ch2",
+  "rows": [
+   [
+    "l",
+    "agnes",
+    "warm",
+    "You’re up early. So was he. He’d be coming back when other folk were getting up.",
+    "morning"
+   ],
+   [
+    "l",
+    "agnes",
+    "warm",
+    "Sit a minute. You don’t have to talk. I’ll talk to the needles and you can listen in.",
+    "day"
+   ],
+   [
+    "l",
+    "agnes",
+    "neutral",
+    "I count the porches, of an evening. It used to take me longer.",
+    "day"
+   ],
+   [
+    "l",
+    "agnes",
+    "neutral",
+    "That’s the light seen to. (She sits down.) That’s the day done, then.",
+    "evening"
+   ],
+   [
+    "l",
+    "agnes",
+    "warm",
+    "It’s good for the garden. I don’t have a garden. I like to be pleased for people.",
+    "rain"
+   ],
+   [
+    "l",
+    "agnes",
+    "warm",
+    "I’ve had a fire three nights running. I feel like the Queen of somewhere.",
+    "kept"
+   ],
+   [
+    "l",
+    "agnes",
+    "neutral",
+    "(From her chair, not getting up.) That’s far enough, dear. I can see you’re well. Good night.",
+    "dark"
+   ]
+  ]
+ },
+ {
+  "h": "@own hollis ch2",
+  "rows": [
+   [
+    "l",
+    "hollis",
+    "neutral",
+    "Coffee’s in the pot. It was in the pot yesterday too.",
+    "morning"
+   ],
+   [
+    "l",
+    "hollis",
+    "neutral",
+    "Wes says he can hear a rattle. Wes says a lot of things about rattles.",
+    "day"
+   ],
+   [
+    "l",
+    "hollis",
+    "neutral",
+    "I’ve had that bonnet up all day. There’s nothing wrong. I’m still looking.",
+    "day"
+   ],
+   [
+    "l",
+    "hollis",
+    "neutral",
+    "Shutting up at six. Not that anyone’s ever broken down after six.",
+    "evening"
+   ],
+   [
+    "l",
+    "hollis",
+    "warm",
+    "Good day to be under something.",
+    "rain"
+   ],
+   [
+    "l",
+    "hollis",
+    "warm",
+    "Got the truck up on that jack. First time in a year it’s sat level. I just looked at it.",
+    "kept"
+   ],
+   [
+    "l",
+    "hollis",
+    "cold",
+    "(Through the garage door.) Shop’s shut. Walk quick.",
+    "dark"
+   ]
+  ]
+ },
+ {
+  "h": "@own silas ch2",
+  "rows": [
+   [
+    "l",
+    "silas",
+    "warm",
+    "Lovely soft ground this morning. You could put a spoon in it.",
+    "morning"
+   ],
+   [
+    "l",
+    "silas",
+    "warm",
+    "I do them six foot four. People think that’s generous. It’s only so I don’t have to ask.",
+    "day"
+   ],
+   [
+    "l",
+    "silas",
+    "neutral",
+    "Your grandfather’s has settled very well. (He thinks about that.) Very quickly.",
+    "day"
+   ],
+   [
+    "l",
+    "silas",
+    "warm",
+    "We couldn’t find his hat, for the service. We looked all over. He’d never have gone out without it.",
+    "day"
+   ],
+   [
+    "l",
+    "silas",
+    "warm",
+    "Down tools at five. They’ll all still be here in the morning.",
+    "evening"
+   ],
+   [
+    "l",
+    "silas",
+    "neutral",
+    "I’ve to bail two of them out. That’s the trouble with being early.",
+    "rain"
+   ],
+   [
+    "l",
+    "silas",
+    "warm",
+    "Wall’s not moved a hair! I’ve been up to look at it twice.",
+    "kept"
+   ],
+   [
+    "l",
+    "silas",
+    "neutral",
+    "(He’s sitting on the churchyard step.) I’m only finishing my tea. You go on.",
+    "dark"
+   ]
+  ]
+ },
+ {
+  "h": "@own otto ch2",
+  "rows": [
+   [
+    "l",
+    "otto",
+    "laughing",
+    "You’ve just missed one. He was looking right at me. He had a hat on.",
+    "morning"
+   ],
+   [
+    "l",
+    "otto",
+    "laughing",
+    "The one that got away? He didn’t get away. I let him go. He’d a wife.",
+    "day"
+   ],
+   [
+    "l",
+    "otto",
+    "neutral",
+    "Still water today. (He’s looking at the shore.) I like it better with a bit of wind on.",
+    "day"
+   ],
+   [
+    "l",
+    "otto",
+    "neutral",
+    "That’s me done. I don’t fish past five. You can’t see what you’re looking at.",
+    "evening"
+   ],
+   [
+    "l",
+    "otto",
+    "warm",
+    "Best day for it! Nobody can see into the water, and it can’t see out.",
+    "rain"
+   ],
+   [
+    "l",
+    "otto",
+    "warm",
+    "He’d have hated today, you know. Sitting. He’d have found a fence to mend.",
+    "kept"
+   ],
+   [
+    "l",
+    "otto",
+    "cold",
+    "(Through the bait shop door.) Not by the water. Go round by the road.",
+    "dark"
+   ]
+  ]
+ },
+ {
+  "h": "@own ezra ch2",
+  "rows": [
+   [
+    "l",
+    "ezra",
+    "warm",
+    "(To the cow.) Say good morning. (He waits.) She says good morning.",
+    "morning"
+   ],
+   [
+    "l",
+    "ezra",
+    "neutral",
+    "You’ve cold hands, she says. She says it’s not a complaint.",
+    "day"
+   ],
+   [
+    "l",
+    "ezra",
+    "neutral",
+    "They’ve all come in early. There’s grass out there. (To them.) What’s wrong with the grass?",
+    "day"
+   ],
+   [
+    "l",
+    "ezra",
+    "neutral",
+    "I shut them in at five. They’re already in. I just shut it.",
+    "evening"
+   ],
+   [
+    "l",
+    "ezra",
+    "warm",
+    "Ducks are happy. That’s one of us.",
+    "rain"
+   ],
+   [
+    "l",
+    "ezra",
+    "warm",
+    "Is he eating? Is he on the bed? He’s allowed on the bed. He’ll tell you he isn’t.",
+    "kept"
+   ],
+   [
+    "l",
+    "ezra",
+    "worried",
+    "(From inside the barn.) Hush. Not you. (A long quiet.) All right. You can go by now.",
+    "dark"
+   ]
+  ]
+ },
+ {
+  "h": "@own gideon ch2",
+  "rows": [
+   [
+    "l",
+    "gideon",
+    "neutral",
+    "(He doesn’t look up.) Door.",
+    "morning"
+   ],
+   [
+    "l",
+    "gideon",
+    "neutral",
+    "(He doesn’t look up.) Mind the bucket.",
+    "day"
+   ],
+   [
+    "l",
+    "gideon",
+    "neutral",
+    "(He doesn’t look up.) You’re standing like him.",
+    "day"
+   ],
+   [
+    "l",
+    "gideon",
+    "neutral",
+    "(He doesn’t look up.) Fire’s down.",
+    "evening"
+   ],
+   [
+    "l",
+    "gideon",
+    "neutral",
+    "(He doesn’t look up.) Good. (He means the rain.)",
+    "rain"
+   ],
+   [
+    "l",
+    "gideon",
+    "neutral",
+    "(He doesn’t look up.) Hoe’s good? (He listens to you walk across the floor.) Hoe’s good.",
+    "kept"
+   ],
+   [
+    "l",
+    "gideon",
+    "neutral",
+    "(The hammer stops. It starts again when you’ve gone past.) No.",
+    "dark"
+   ]
+  ]
+ },
+ {
+  "h": "@own nell ch2",
+  "rows": [
+   [
+    "l",
+    "nell",
+    "neutral",
+    "Six foot two. Six foot two. That’s the ladder. I was checking on the ladder.",
+    "morning"
+   ],
+   [
+    "l",
+    "nell",
+    "warm",
+    "Everything in this town’s a quarter inch out. Same quarter inch. I find that restful.",
+    "day"
+   ],
+   [
+    "l",
+    "nell",
+    "neutral",
+    "Tables for the Supper, fourteen. Fourteen. And the one at the end.",
+    "day"
+   ],
+   [
+    "l",
+    "nell",
+    "neutral",
+    "I’ve sawdust in my tea. I’ve had worse in my tea.",
+    "evening"
+   ],
+   [
+    "l",
+    "nell",
+    "warm",
+    "Rain shows you where a roof’s lying to you.",
+    "rain"
+   ],
+   [
+    "l",
+    "nell",
+    "neutral",
+    "Eleven foot four. (She’s by your lane, tape out.) I was only passing.",
+    "kept"
+   ],
+   [
+    "l",
+    "nell",
+    "neutral",
+    "(Through her door.) Is that a knock or a hammer? Then leave it till it’s light.",
+    "dark"
+   ]
+  ]
+ },
+ {
+  "h": "@own june ch2",
+  "rows": [
+   [
+    "l",
+    "june",
+    "warm",
+    "Three for the store, one for the church, and one that’s only somebody’s address. No letter in it.",
+    "morning"
+   ],
+   [
+    "l",
+    "june",
+    "warm",
+    "You can tell a lot from an envelope. This one’s sorry about something.",
+    "day"
+   ],
+   [
+    "l",
+    "june",
+    "neutral",
+    "He sent one every autumn. Same name on the front. I got to know it better than my own.",
+    "day"
+   ],
+   [
+    "l",
+    "june",
+    "neutral",
+    "The van’s back. (She lifts the bag down.) Feels about the same.",
+    "evening"
+   ],
+   [
+    "l",
+    "june",
+    "laughing",
+    "The ink runs. Some of them read better.",
+    "rain"
+   ],
+   [
+    "l",
+    "june",
+    "warm",
+    "Everyone’s asking after you. I’ve started sorting you with the locals.",
+    "kept"
+   ],
+   [
+    "l",
+    "june",
+    "neutral",
+    "(Through the letter slot.) If it’s a letter, push it through. If it’s you, go home.",
+    "dark"
+   ]
+  ]
+ },
+ {
+  "h": "@own dunn ch2",
+  "rows": [
+   [
+    "l",
+    "dunn",
+    "warm",
+    "Quiet night. That’s what I’ve put. ‘Quiet night.’ Saves me looking for the pencil.",
+    "morning"
+   ],
+   [
+    "l",
+    "dunn",
+    "warm",
+    "You’ll have to register that dog. There’s a form. I’ll find it. I won’t, but I’ll look.",
+    "day"
+   ],
+   [
+    "l",
+    "dunn",
+    "neutral",
+    "You drove out west on Tuesday, I hear. (He turns a page.) Nice day for it.",
+    "day"
+   ],
+   [
+    "l",
+    "dunn",
+    "neutral",
+    "I do one lap at five. After that it’s all just weather.",
+    "evening"
+   ],
+   [
+    "l",
+    "dunn",
+    "warm",
+    "Rain keeps folk in. Best deputy I’ve got.",
+    "rain"
+   ],
+   [
+    "l",
+    "dunn",
+    "warm",
+    "Never had so few complaints. You’d think people had something to look forward to.",
+    "kept"
+   ],
+   [
+    "l",
+    "dunn",
+    "neutral",
+    "(He’s in his car, with the light on inside.) I didn’t see you. You didn’t see me. Go on home.",
+    "dark"
+   ]
+  ]
+ },
+ {
+  "h": "@own maud ch2",
+  "rows": [
+   [
+    "l",
+    "maud",
+    "neutral",
+    "If you want stone, knock on it first. If it knocks back, it’s a different sort of day.",
+    "morning"
+   ],
+   [
+    "l",
+    "maud",
+    "neutral",
+    "Limestone, slate, more limestone. Then a bit nobody can put a name to. We go round it.",
+    "day"
+   ],
+   [
+    "l",
+    "maud",
+    "neutral",
+    "Don’t stand there. (She points a foot to your left.) There.",
+    "day"
+   ],
+   [
+    "l",
+    "maud",
+    "neutral",
+    "Crew’s off at five. I’d let them work later. They won’t.",
+    "evening"
+   ],
+   [
+    "l",
+    "maud",
+    "neutral",
+    "Wet rock’s honest. You can see every line in it.",
+    "rain"
+   ],
+   [
+    "l",
+    "maud",
+    "warm",
+    "You put a bench leg in, I hear. Good. Most people talk about it.",
+    "kept"
+   ],
+   [
+    "l",
+    "maud",
+    "neutral",
+    "(From the hut window.) Quarry’s shut. It’s a hole. You don’t want a hole at night.",
+    "dark"
+   ]
+  ]
+ },
+ {
+  "h": "@own cora ch2",
+  "rows": [
+   [
+    "l",
+    "cora",
+    "neutral",
+    "It’s the third today. (She looks at her board.) I’d already written it. I must have come in early.",
+    "morning"
+   ],
+   [
+    "l",
+    "cora",
+    "warm",
+    "Nineteen on the roll, and nineteen here. I do like it when it comes out.",
+    "day"
+   ],
+   [
+    "l",
+    "cora",
+    "laughing",
+    "‘Can I.’ You can. ‘May I.’ You may. Take an apple, somebody left eleven.",
+    "day"
+   ],
+   [
+    "l",
+    "cora",
+    "neutral",
+    "Half past five. I walk the far ones home. I like to see the door shut.",
+    "evening"
+   ],
+   [
+    "l",
+    "cora",
+    "warm",
+    "No playtime. I’ve read them the same chapter four times and they won’t let me go on.",
+    "rain"
+   ],
+   [
+    "l",
+    "cora",
+    "warm",
+    "The children have drawn you. You have very long arms. It’s a compliment.",
+    "kept"
+   ],
+   [
+    "l",
+    "cora",
+    "worried",
+    "(Through the schoolhouse door.) I’m only marking. Please don’t stand at the window.",
+    "dark"
+   ]
+  ]
+ },
+ {
+  "h": "@own wes ch2",
+  "rows": [
+   [
+    "l",
+    "wes",
+    "neutral",
+    "I’ve got forty coins and a bag. That’s all you need. That’s what I read.",
+    "morning"
+   ],
+   [
+    "l",
+    "wes",
+    "neutral",
+    "You came from somewhere. What do people do there? Like, on a Thursday?",
+    "day"
+   ],
+   [
+    "l",
+    "wes",
+    "cold",
+    "I walked to the county line once. It took an hour. It took ten minutes to walk back.",
+    "day"
+   ],
+   [
+    "l",
+    "wes",
+    "neutral",
+    "I like the west road at five. You can sort of see it not going anywhere.",
+    "evening"
+   ],
+   [
+    "l",
+    "wes",
+    "cold",
+    "Great. Now it’s here, and it’s wet.",
+    "rain"
+   ],
+   [
+    "l",
+    "wes",
+    "warm",
+    "Hollis talks about you. He said four whole words. ‘Did the leg first.’",
+    "kept"
+   ],
+   [
+    "l",
+    "wes",
+    "neutral",
+    "(At his window.) Did you hear the train last night? Good. I thought it was just me.",
+    "dark"
+   ]
+  ]
+ },
+ {
+  "h": "@own abel ch2",
+  "rows": [
+   [
+    "l",
+    "abel",
+    "neutral",
+    "That’s a good loaf. (He lifts it.) Pound and three quarters. I’d say it was honest.",
+    "morning"
+   ],
+   [
+    "l",
+    "abel",
+    "neutral",
+    "I play for the Supper. Same six tunes. Nobody’s asked for a seventh.",
+    "day"
+   ],
+   [
+    "l",
+    "abel",
+    "neutral",
+    "Wheel’s stopped. (He listens.) No. Now it’s stopped.",
+    "evening"
+   ],
+   [
+    "l",
+    "abel",
+    "warm",
+    "River’s up. She’ll grind twice as fast and half as careful.",
+    "rain"
+   ],
+   [
+    "l",
+    "abel",
+    "warm",
+    "You’ve put a bit of weight on the place. It was getting light.",
+    "kept"
+   ],
+   [
+    "l",
+    "abel",
+    "neutral",
+    "(Through the mill door.) I’m not in. (A pause.) You can see I’m in. I’m not in.",
+    "dark"
+   ]
+  ]
+ },
+ {
+  "h": "@own della ch2",
+  "rows": [
+   [
+    "l",
+    "della",
+    "warm",
+    "When’s your birthday? I’ll remember it. I remember everybody’s. It’s a curse, and I buy a lot of cards.",
+    "morning"
+   ],
+   [
+    "l",
+    "della",
+    "neutral",
+    "Bend your knee. Now the other. You’ll do. That’s all most people want to hear.",
+    "day"
+   ],
+   [
+    "l",
+    "della",
+    "neutral",
+    "I’ve not delivered a baby since the spring. There’s not one due. I’ve stopped knitting for it.",
+    "day"
+   ],
+   [
+    "l",
+    "della",
+    "neutral",
+    "I go home at five now. Babies used to come at night. I used to like the walk.",
+    "evening"
+   ],
+   [
+    "l",
+    "della",
+    "warm",
+    "Keep your feet dry. That’s forty years of medicine, and I’ve just given it you for nothing.",
+    "rain"
+   ],
+   [
+    "l",
+    "della",
+    "warm",
+    "You’ve some colour! That’s work. Or it’s Agnes’s soup. Either way.",
+    "kept"
+   ],
+   [
+    "l",
+    "della",
+    "worried",
+    "(Through the door.) Is it your chest or your head? Then it’ll keep till morning, won’t it?",
+    "dark"
+   ]
+  ]
+ },
+ {
+  "h": "@own orla ch2",
+  "rows": [
+   [
+    "l",
+    "orla",
+    "laughing",
+    "If I drop off this ladder, tell people I was younger.",
+    "morning"
+   ],
+   [
+    "l",
+    "orla",
+    "warm",
+    "Take two. One for you, and one for whoever you’re avoiding.",
+    "day"
+   ],
+   [
+    "l",
+    "orla",
+    "laughing",
+    "My husband always said this orchard would be the death of him. It was a cart, actually.",
+    "day"
+   ],
+   [
+    "l",
+    "orla",
+    "neutral",
+    "Bram! In! (She counts one, on one finger.) Good.",
+    "evening"
+   ],
+   [
+    "l",
+    "orla",
+    "warm",
+    "They swell up in the rain. So do I.",
+    "rain"
+   ],
+   [
+    "l",
+    "orla",
+    "warm",
+    "They’ve stopped saying ‘that one at the farm’. You’re just ‘the farm’ now. That’s promotion.",
+    "kept"
+   ],
+   [
+    "l",
+    "orla",
+    "neutral",
+    "(From behind the orchard gate.) We’re shut, love. The trees are asleep, and so am I.",
+    "dark"
+   ]
+  ]
+ },
+ {
+  "h": "@own bram ch2",
+  "rows": [
+   [
+    "l",
+    "bram",
+    "warm",
+    "I can see your chimney from the top of that tree. I’m not supposed to know that.",
+    "morning"
+   ],
+   [
+    "l",
+    "bram",
+    "neutral",
+    "There’s a next bit to the tall man song. It costs a marble.",
+    "day"
+   ],
+   [
+    "l",
+    "bram",
+    "laughing",
+    "Everett says my map’s wrong. It’s not wrong. It’s just of a different valley.",
+    "day"
+   ],
+   [
+    "l",
+    "bram",
+    "neutral",
+    "Mum counts me. There’s only one of me. She still counts.",
+    "evening"
+   ],
+   [
+    "l",
+    "bram",
+    "cold",
+    "You can’t climb in the rain. I know because I did.",
+    "rain"
+   ],
+   [
+    "l",
+    "bram",
+    "warm",
+    "Can I have a go on your dog? Not on. With. Can I have a go with your dog?",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "h": "@own corwin ch2",
+  "rows": [
+   [
+    "l",
+    "corwin",
+    "warm",
+    "Good morning! Fill her up? No? Well, it’s here if she changes her mind.",
+    "morning"
+   ],
+   [
+    "l",
+    "corwin",
+    "warm",
+    "There’s a song coming on in a minute that you’ll know. Everybody knows this one.",
+    "day"
+   ],
+   [
+    "l",
+    "corwin",
+    "neutral",
+    "I had a customer Tuesday. Or I’d one coming Tuesday.",
+    "day"
+   ],
+   [
+    "l",
+    "corwin",
+    "neutral",
+    "I leave the sign on. If somebody was coming, that’s what they’d look for.",
+    "evening"
+   ],
+   [
+    "l",
+    "corwin",
+    "warm",
+    "Free car wash. That’s my one joke. You’ve had it now.",
+    "rain"
+   ],
+   [
+    "l",
+    "corwin",
+    "warm",
+    "You’re the farm! I sold your grandfather a can of lamp oil, first of every month. Always the first.",
+    "kept"
+   ],
+   [
+    "l",
+    "corwin",
+    "warm",
+    "(From inside, by the radio.) We’re open. We’re always open. Stay under the light, though, would you?",
+    "dark"
+   ]
+  ]
+ },
+ {
+  "h": "@own nan ch2",
+  "rows": [
+   [
+    "l",
+    "nan",
+    "neutral",
+    "Ferry’s not running. Rope’s gone. Don’t step on that, it’s the only bit that hasn’t.",
+    "morning"
+   ],
+   [
+    "l",
+    "nan",
+    "neutral",
+    "You can stand on the dock. You can’t lean on it.",
+    "day"
+   ],
+   [
+    "l",
+    "nan",
+    "neutral",
+    "Bridge went the night he did. That’s Wickham gone, till somebody builds.",
+    "day"
+   ],
+   [
+    "l",
+    "nan",
+    "neutral",
+    "Listen. (A bell, across the water.) That’s theirs. It’s not ours. You learn the difference.",
+    "evening"
+   ],
+   [
+    "l",
+    "nan",
+    "warm",
+    "Lake goes up, lake goes down. It’s never once asked me.",
+    "rain"
+   ],
+   [
+    "l",
+    "nan",
+    "neutral",
+    "You’re the one doing his book. Hm. (She moves a crate so you can sit.)",
+    "kept"
+   ],
+   [
+    "l",
+    "nan",
+    "cold",
+    "(From the loft window.) Off the dock. Now, please.",
+    "dark"
+   ]
+  ]
+ },
+ {
+  "h": "@own finn ch2",
+  "rows": [
+   [
+    "l",
+    "finn",
+    "warm",
+    "Seven. That was seven. Did you count seven?",
+    "morning"
+   ],
+   [
+    "l",
+    "finn",
+    "warm",
+    "You need a flat one. Flat like a biscuit. Nan says I’ve used up all the flat ones.",
+    "day"
+   ],
+   [
+    "l",
+    "finn",
+    "neutral",
+    "I throw them that way. Not that way. That way’s the steeple.",
+    "day"
+   ],
+   [
+    "l",
+    "finn",
+    "neutral",
+    "I’ve got to go up. She pulls the ladder in after me. It’s great.",
+    "evening"
+   ],
+   [
+    "l",
+    "finn",
+    "laughing",
+    "You can’t count skips in the rain! It’s ALL skips!",
+    "rain"
+   ],
+   [
+    "l",
+    "finn",
+    "warm",
+    "Nan let you sit on the crate? She doesn’t let anybody sit on the crate.",
+    "kept"
+   ]
+  ]
+ },
+ {
+  "h": "@own iris ch2",
+  "rows": [
+   [
+    "l",
+    "iris",
+    "neutral",
+    "(Pins in her mouth.) I came over for the funeral. Eleven black armbands. Then the bridge went. So.",
+    "morning"
+   ],
+   [
+    "l",
+    "iris",
+    "neutral",
+    "(Pins.) Hold your arm out. No. Like you’ve been told off.",
+    "day"
+   ],
+   [
+    "l",
+    "iris",
+    "warm",
+    "June’s let me have the room over the post. It’s very quiet. You can hear the letters.",
+    "day"
+   ],
+   [
+    "l",
+    "iris",
+    "neutral",
+    "I need the light for the small stitches. I do the big ones after five.",
+    "evening"
+   ],
+   [
+    "l",
+    "iris",
+    "warm",
+    "Wool smells like a wet sheep, and there’s a reason for that.",
+    "rain"
+   ],
+   [
+    "l",
+    "iris",
+    "warm",
+    "That coat’s his. I know my own hem. Bring it to me, I’ll let the shoulders out.",
+    "kept"
+   ],
+   [
+    "l",
+    "iris",
+    "neutral",
+    "(Through the door.) If it’s a button, slide it under. If it’s a sleeve, tomorrow.",
+    "dark"
+   ]
+  ]
+ },
+ {
+  "h": "@talk nell ch2_nell_post",
+  "rows": [
+   [
+    "l",
+    "nell",
+    "neutral",
+    "I don’t measure that.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch2_10a_garage | cut 10 | garage",
+  "rows": [
+   [
+    "*",
+    "1 cam: wide on the bay. A tow truck propped up at the front on a church pew and two hymn boxes. Two boots stick out from under it. Wes sits on a drum. | mus: Valley low | sfx: a ratchet | wait: 1.2"
+   ],
+   [
+    "l",
+    "wes",
+    "neutral",
+    "He’s under there. He’s always under there.",
+    null
+   ],
+   [
+    "l",
+    "hollis",
+    "neutral",
+    "(From under the truck.) If it knocks, it’s the car. If it doesn’t knock, it’s the car.",
+    null
+   ],
+   [
+    "?",
+    "I’ve come about your jack."
+   ],
+   [
+    "r",
+    "hollis",
+    "warm",
+    "(He slides out.) You’ve got it?",
+    null
+   ],
+   [
+    "?",
+    "Is that a church pew?"
+   ],
+   [
+    "r",
+    "hollis",
+    "neutral",
+    "(He slides out.) It’s on loan. So’s my jack. That’s how you end up with a pew.",
+    null
+   ],
+   [
+    "*",
+    "2 cam: two-shot, you and Hollis. | pose: hollis clasp (the rag) | wait: 0.4"
+   ],
+   [
+    "l",
+    "hollis",
+    "neutral",
+    "It’ll be under his workbench. That’s the short leg. The jack’s the leg.",
+    null
+   ],
+   [
+    "l",
+    "hollis",
+    "neutral",
+    "So you need a leg to get the jack. And you need a bench to make a leg.",
+    null
+   ],
+   [
+    "l",
+    "hollis",
+    "laughing",
+    "That’s not a riddle. That’s just him.",
+    null
+   ],
+   [
+    "l",
+    "hollis",
+    "warm",
+    "Use his. It’s better than mine. Two planks, saw them, kick it in.",
+    null
+   ],
+   [
+    "l",
+    "hollis",
+    "neutral",
+    "Everything’s fixable but October.",
+    null
+   ],
+   [
+    "*",
+    "3 pose: he slides back under. | sfx: a spanner dropped, a word we don’t hear | wait: 0.6"
+   ],
+   [
+    "l",
+    "wes",
+    "neutral",
+    "You get used to it.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch2_10b_feed | cut 10 | feed",
+  "rows": [
+   [
+    "*",
+    "1 cam: wide on the shop. Sacks, a counter, a hen on the counter. Ezra bends down to it, nose to beak. By the door a brown dog lies with a full bowl. | mus: Valley low | wait: 1.0"
+   ],
+   [
+    "l",
+    "ezra",
+    "neutral",
+    "(To the hen.) No. We’ve talked about this.",
+    null
+   ],
+   [
+    "l",
+    "ezra",
+    "neutral",
+    "(To you.) Not you. You’re all right. Shut the gate behind you.",
+    null
+   ],
+   [
+    "?",
+    "I’ve come for the hens’ feed."
+   ],
+   [
+    "r",
+    "ezra",
+    "warm",
+    "Good. They’ve been asking.",
+    null
+   ],
+   [
+    "?",
+    "Is she in trouble?"
+   ],
+   [
+    "r",
+    "ezra",
+    "neutral",
+    "She knows what she did.",
+    null
+   ],
+   [
+    "*",
+    "2 walk: Ezra to the sacks; pose: ezra push. Two sacks, a label on each: HOLLOW. | wait: walk"
+   ],
+   [
+    "l",
+    "ezra",
+    "neutral",
+    "Two sacks. He paid to the end of the month. He was always very exact about that.",
+    null
+   ],
+   [
+    "l",
+    "ezra",
+    "neutral",
+    "They’re shut up in your barn. I go up mornings. They’ll not come out for me.",
+    null
+   ],
+   [
+    "*",
+    "3 cam: the dog. He’s looking west, out of the door. | wait: 0.9"
+   ],
+   [
+    "l",
+    "ezra",
+    "worried",
+    "That’s his dog. He won’t eat. He’s waiting on someone.",
+    null
+   ],
+   [
+    "?",
+    "What’s his name?"
+   ],
+   [
+    "r",
+    "ezra",
+    "warm",
+    "Tuck. He knows it’s his. He’s just not answering to it at the moment.",
+    null
+   ],
+   [
+    "?",
+    "He looks well fed."
+   ],
+   [
+    "r",
+    "ezra",
+    "worried",
+    "That’s fur. (He crouches.) Isn’t it, Tuck. That’s all fur.",
+    null
+   ],
+   [
+    "*",
+    "4 cam: back to two. Tuck’s tail moves once at his name. | wait: 0.6"
+   ],
+   [
+    "l",
+    "ezra",
+    "neutral",
+    "Take the cart. Mind the wheel. It’s got opinions.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch2_10c_forge | cut 10 | forge",
+  "rows": [
+   [
+    "*",
+    "1 cam: from the door. His back, the fire, the hammer. Three strokes, a pause, three strokes. | sfx: hammer on iron | wait: 1.4"
+   ],
+   [
+    "l",
+    "gideon",
+    "neutral",
+    "(He doesn’t look up.) You’re in the light.",
+    null
+   ],
+   [
+    "*",
+    "2 walk: you, one step left. Put the tools on the bench. | sfx: wood on wood | wait: 0.6"
+   ],
+   [
+    "l",
+    "gideon",
+    "neutral",
+    "(He doesn’t look up.) That’s his hoe.",
+    null
+   ],
+   [
+    "?",
+    "How can you tell?"
+   ],
+   [
+    "r",
+    "gideon",
+    "neutral",
+    "Rivet.",
+    null
+   ],
+   [
+    "?",
+    "He asked you to sharpen them."
+   ],
+   [
+    "r",
+    "gideon",
+    "neutral",
+    "He asked in August.",
+    null
+   ],
+   [
+    "l",
+    "gideon",
+    "neutral",
+    "Leave it. Tuesday.",
+    null
+   ],
+   [
+    "*",
+    "3 cam: the calendar by the door. Whatever day it is, today is ringed: TUES. | wait: 0.9"
+   ],
+   [
+    "l",
+    "gideon",
+    "neutral",
+    "Bellows.",
+    null
+   ],
+   [
+    "*",
+    "4 dir: you look round. There’s nobody else. | emo: you ? | wait: 0.7"
+   ],
+   [
+    "l",
+    "gideon",
+    "neutral",
+    "You.",
+    null
+   ],
+   [
+    "*",
+    "The bellows, in play. Then:"
+   ],
+   [
+    "l",
+    "gideon",
+    "neutral",
+    "Good. Stop. Good.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch2_10d_kitchen | cut 10 | parsonage",
+  "rows": [
+   [
+    "*",
+    "1 cam: wide. Flour in the light. Nine loaves on the rack. Ida with her sleeves up, humming. | mus: Valley | sfx: the hum | wait: 1.2"
+   ],
+   [
+    "l",
+    "ida",
+    "warm",
+    "Mind the step, mind the pie, mind my elbows. Put them anywhere!",
+    null
+   ],
+   [
+    "*",
+    "2 walk: you, six trips in a cut; six pumpkins on the floor. | wait: 0.8"
+   ],
+   [
+    "l",
+    "ida",
+    "laughing",
+    "Six! He’d bring me five and a story.",
+    null
+   ],
+   [
+    "?",
+    "What was the story?"
+   ],
+   [
+    "r",
+    "ida",
+    "warm",
+    "Slugs, mostly.",
+    null
+   ],
+   [
+    "?",
+    "There was a seventh."
+   ],
+   [
+    "r",
+    "ida",
+    "neutral",
+    "(She stops humming.) You left that one, dear. Didn’t you?",
+    null
+   ],
+   [
+    "l",
+    "ida",
+    "warm",
+    "Well, you’ve arms. I need twelve loaves, and I’ve made nine.",
+    null
+   ],
+   [
+    "l",
+    "ida",
+    "warm",
+    "Knead it like you’re angry.",
+    null
+   ],
+   [
+    "?",
+    "I’m not angry."
+   ],
+   [
+    "r",
+    "ida",
+    "laughing",
+    "You came for a funeral and you can’t get home. Give it a minute.",
+    null
+   ],
+   [
+    "?",
+    "I’ve been saving it up."
+   ],
+   [
+    "r",
+    "ida",
+    "laughing",
+    "There we are! Not the table, dear. Just the dough.",
+    null
+   ],
+   [
+    "*",
+    "3 The kneading, in play. The hum comes back in time with it. Then a fade: the oven door, three loaves. | light: gold"
+   ],
+   [
+    "l",
+    "ida",
+    "warm",
+    "That’s bread. You can do that at home now, on that wicked stove.",
+    null
+   ],
+   [
+    "*",
+    "4 cam: close on her hands. She picks the best of the twelve, sets it on a plate by itself, and lays a cloth over it. | wait: 1.4"
+   ],
+   [
+    "l",
+    "ida",
+    "neutral",
+    "That one’s spoken for.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch2_10e_nine | cut 10 | coyle_store",
+  "rows": [
+   [
+    "*",
+    "1 cam: the counter. Everett at the till, writing. Caitlyn lines your turnips up on the wood. | mus: Valley | wait: 0.8"
+   ],
+   [
+    "l",
+    "caitlyn",
+    "warm",
+    "Nine. (She counts them again.) Nine. And they’re ugly. He’d be so proud.",
+    null
+   ],
+   [
+    "l",
+    "caitlyn",
+    "neutral",
+    "Nine every Saturday. I never once needed nine turnips.",
+    null
+   ],
+   [
+    "?",
+    "What did you do with them all?"
+   ],
+   [
+    "r",
+    "everett",
+    "cold",
+    "Soup.",
+    null
+   ],
+   [
+    "?",
+    "So why nine?"
+   ],
+   [
+    "r",
+    "everett",
+    "neutral",
+    "So he’d have to come in.",
+    null
+   ],
+   [
+    "*",
+    "2 emo: caitlyn ... | dir: she turns to the shelf and turns one turnip round. | wait: 0.9"
+   ],
+   [
+    "l",
+    "caitlyn",
+    "warm",
+    "Ninety coins. That’s the good price. That’s the Saturday price.",
+    null
+   ],
+   [
+    "l",
+    "caitlyn",
+    "warm",
+    "And while I’ve got you: start giving people things. Small things.",
+    null
+   ],
+   [
+    "l",
+    "caitlyn",
+    "warm",
+    "Two a week, or folk think you want something.",
+    null
+   ],
+   [
+    "?",
+    "What do people like?"
+   ],
+   [
+    "r",
+    "caitlyn",
+    "warm",
+    "Ask them about anything else, and listen.",
+    null
+   ],
+   [
+    "?",
+    "Would you like a turnip?"
+   ],
+   [
+    "r",
+    "caitlyn",
+    "laughing",
+    "Out. Get out of my shop.",
+    null
+   ],
+   [
+    "l",
+    "everett",
+    "neutral",
+    "She likes sunflowers. I didn’t say anything.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch2_10f_lamps | cut 10 | agnes_house",
+  "rows": [
+   [
+    "*",
+    "1 cam: the porch. The box, full. The lamp over the door, lit, in daylight. Agnes in her chair with her knitting. | light: gold | wait: 1.0"
+   ],
+   [
+    "l",
+    "agnes",
+    "warm",
+    "Listen to that. (She taps the box with her foot.) Full. It’s a different note.",
+    null
+   ],
+   [
+    "l",
+    "agnes",
+    "neutral",
+    "My hands aren’t much tonight. Would you see to the light for me?",
+    null
+   ],
+   [
+    "l",
+    "agnes",
+    "neutral",
+    "There’s a fresh lamp on the rail. Light it off the old one. Then blow the old one out.",
+    null
+   ],
+   [
+    "?",
+    "Couldn’t I use a match?"
+   ],
+   [
+    "r",
+    "agnes",
+    "neutral",
+    "You could. Then it’d be a different light.",
+    null
+   ],
+   [
+    "?",
+    "How long has this been going on?"
+   ],
+   [
+    "r",
+    "agnes",
+    "neutral",
+    "Thirty years. It’ll be longer tomorrow.",
+    null
+   ],
+   [
+    "l",
+    "agnes",
+    "neutral",
+    "Never let it go out. Not once.",
+    null
+   ],
+   [
+    "*",
+    "2 The lamps, in play: carry the flame three steps along the porch, out of the wind."
+   ],
+   [
+    "*",
+    "3 cam: the new lamp, hung. The old one smoking on the rail. Behind Agnes, down the hall, a shut door with light under it. | wait: 1.2"
+   ],
+   [
+    "l",
+    "agnes",
+    "warm",
+    "There. It doesn’t know the difference.",
+    null
+   ],
+   [
+    "*",
+    "4 pose: agnes give. Two jars of oil and a box of tapers. | wait: 0.5"
+   ],
+   [
+    "l",
+    "agnes",
+    "warm",
+    "Take those. A house with one lamp is a house with no lamp.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch2_10g_dock | cut 10 | pond",
+  "rows": [
+   [
+    "*",
+    "1 cam: the dock from the bank, low sun on the water. Otto on an upturned bucket, a line out. A second bucket next to him, empty. | mus: Valley low | sfx: frogs | wait: 1.2"
+   ],
+   [
+    "l",
+    "otto",
+    "laughing",
+    "Shh. I’ve one on here the size of a door.",
+    null
+   ],
+   [
+    "*",
+    "2 The float doesn’t move. | wait: 1.4"
+   ],
+   [
+    "l",
+    "otto",
+    "neutral",
+    "He’s thinking about it.",
+    null
+   ],
+   [
+    "?",
+    "I’m here instead of him."
+   ],
+   [
+    "r",
+    "otto",
+    "warm",
+    "Twelve years of next weeks. (He pushes the bucket over with his foot.) Sit down. You’ll do.",
+    null
+   ],
+   [
+    "?",
+    "What sort of door?"
+   ],
+   [
+    "r",
+    "otto",
+    "laughing",
+    "Barn.",
+    null
+   ],
+   [
+    "*",
+    "3 pose: otto give, the rod. | wait: 0.6"
+   ],
+   [
+    "l",
+    "otto",
+    "warm",
+    "That’s his rod. I kept it on my wall, so he’d see it when he came in to say no.",
+    null
+   ],
+   [
+    "l",
+    "otto",
+    "warm",
+    "Out past the lilies. Wait for the third tug. The first two are only manners.",
+    null
+   ],
+   [
+    "*",
+    "The fishing, in play. A perch, the length of your hand."
+   ],
+   [
+    "l",
+    "otto",
+    "laughing",
+    "Look at him! That’s a perch, that is. I’d one out of here once, as long as a—",
+    null
+   ],
+   [
+    "*",
+    "4 mus: stops. sfx: the frogs stop. Otto is looking at the water. The one frame (§5). | wait: 1.6"
+   ],
+   [
+    "l",
+    "otto",
+    "afraid",
+    "Bring your line in.",
+    null
+   ],
+   [
+    "?",
+    "What did you see?"
+   ],
+   [
+    "r",
+    "otto",
+    "neutral",
+    "Water. Bring your line in.",
+    null
+   ],
+   [
+    "?",
+    "As long as a what?"
+   ],
+   [
+    "r",
+    "otto",
+    "cold",
+    "It was a small fish. It was always a small fish.",
+    null
+   ],
+   [
+    "l",
+    "otto",
+    "neutral",
+    "Keep the rod. Go home by the road.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch2_11_supper | cut 11 | square",
+  "rows": [
+   [
+    "*",
+    "1 cam: wide from over the fountain, then a slow push in. Long tables, white cloths, lamps strung over them though it’s still light, the whole town sitting down. Abel on the fiddle. | mus: Supper | light: gold | wait: 2.2"
+   ],
+   [
+    "*",
+    "2 walk: you to the table. Caitlyn slaps the bench next to her. Everett is on the other side of the gap. | wait: walk"
+   ],
+   [
+    "l",
+    "caitlyn",
+    "warm",
+    "Here. I saved you this one. It’s between me and trouble.",
+    null
+   ],
+   [
+    "l",
+    "everett",
+    "neutral",
+    "I’m trouble.",
+    null
+   ],
+   [
+    "*",
+    "3 cam: the chalk board. Hale’s hand, close. It says HOLLOW ACRE. Under it is a smear where another name was. He writes {name} over the smear. | sfx: chalk | wait: 1.6"
+   ],
+   [
+    "*",
+    "4 cam: Caitlyn. Her hand closes on her fork. | emo: caitlyn ! | wait: 0.7"
+   ],
+   [
+    "l",
+    "hale",
+    "warm",
+    "There. Now we’re all down.",
+    null
+   ],
+   [
+    "?",
+    "Thank you for the place."
+   ],
+   [
+    "r",
+    "hale",
+    "warm",
+    "It was always going to be your place.",
+    null
+   ],
+   [
+    "?",
+    "You could just have said it."
+   ],
+   [
+    "r",
+    "hale",
+    "neutral",
+    "I find it’s better written.",
+    null
+   ],
+   [
+    "l",
+    "ida",
+    "warm",
+    "Eat, dear! There’s a great deal of it, and it won’t stay hot.",
+    null
+   ],
+   [
+    "*",
+    "5 cam: along the table, plate to plate, laughing faces, to the head. A chair, empty, pushed in close. In front of it a full plate, and a glass. | wait: 1.2"
+   ],
+   [
+    "*",
+    "6 The salt goes along the table, hand to hand. It stops at your hand. (Pass it: in play.) It goes up the far side, and somebody sets it down by the empty place. Nobody looks at the chair. | wait: 1.0"
+   ],
+   [
+    "l",
+    "everett",
+    "neutral",
+    "(He says it to his peas.) Nobody’s in that chair. They still pass it the salt.",
+    null
+   ],
+   [
+    "*",
+    "7 light: the gold goes amber. Hale stands. Benches scrape. | wait: 0.8"
+   ],
+   [
+    "l",
+    "hale",
+    "warm",
+    "To a good harvest.",
+    null
+   ],
+   [
+    "l",
+    "all",
+    "warm",
+    "A good harvest.",
+    null
+   ],
+   [
+    "l",
+    "hale",
+    "warm",
+    "And to the Keeper.",
+    null
+   ],
+   [
+    "*",
+    "8 mus: the fiddle stops in the middle of a bar. Every face at every table turns to you. They’re smiling. Hold it. | wait: 2.0"
+   ],
+   [
+    "l",
+    "all",
+    "neutral",
+    "The Keeper.",
+    null
+   ],
+   [
+    "?",
+    "I’m only here till the road opens."
+   ],
+   [
+    "r",
+    "hale",
+    "warm",
+    "Of course you are.",
+    null
+   ],
+   [
+    "?",
+    "I grow turnips."
+   ],
+   [
+    "r",
+    "hollis",
+    "neutral",
+    "So did he.",
+    null
+   ],
+   [
+    "*",
+    "9 mus: the fiddle starts again, where it left off. Everyone talks at once. Dunn is at the board with his sleeve pulled down over his hand, rubbing out the names. | wait: 1.0"
+   ],
+   [
+    "l",
+    "dunn",
+    "neutral",
+    "I’ll just get these down, before the rain.",
+    null
+   ],
+   [
+    "*",
+    "10 cam: up. There isn’t a cloud. | wait: 1.0"
+   ],
+   [
+    "l",
+    "cora",
+    "warm",
+    "Coats, children. I make it nineteen. I’ll make it nineteen at the door.",
+    null
+   ],
+   [
+    "l",
+    "tobias",
+    "worried",
+    "But there’s pie.",
+    null
+   ],
+   [
+    "l",
+    "caitlyn",
+    "warm",
+    "The pie’s going with you. Look. It’s got its own box.",
+    null
+   ],
+   [
+    "l",
+    "everett",
+    "neutral",
+    "It’s eight stones. Don’t lose count.",
+    null
+   ],
+   [
+    "*",
+    "11 walk: Cora and Wes, and the children two by two, up Main Street, still in daylight. Doors open. Doors shut. A lamp comes on in each window. | sfx: bolts, one after another | wait: 2.4"
+   ],
+   [
+    "*",
+    "12 cam: the head of the table. Ida lifts the plate from the empty place, and the covered loaf, and walks off by herself toward the farm road. Nobody watches her go. | mus: thins to one held note | wait: 2.0"
+   ],
+   [
+    "l",
+    "caitlyn",
+    "worried",
+    "(She puts a lamp in your hand, and turns up your collar.) It’s just a walk.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch2_12_bounds | cut 12 | bounds_path",
+  "rows": [
+   [
+    "*",
+    "1 cam: wide from behind the lane. Fifteen lanterns in a row along the fence, the grown-ups of the town with their coats on. Beyond them the hill, the eight stones, the post, all black against the last of the light. | mus: Dread, very low | light: dusk | wait: 2.0"
+   ],
+   [
+    "l",
+    "hale",
+    "neutral",
+    "Eight stones, and touch your lamp to each. The post stays on your right hand.",
+    null
+   ],
+   [
+    "l",
+    "hale",
+    "neutral",
+    "Then back the way you came. We’ll be here.",
+    null
+   ],
+   [
+    "l",
+    "caitlyn",
+    "worried",
+    "You’ll see our lights the whole time. Just look over, and count us.",
+    null
+   ],
+   [
+    "l",
+    "agnes",
+    "neutral",
+    "And if it goes quiet, look behind you.",
+    null
+   ],
+   [
+    "*",
+    "2 You step over the low fence. Tuck sits down on this side of it. | sfx: the crickets | wait: 0.8"
+   ],
+   [
+    "*",
+    "The eight stones and the way back, in play (§5)."
+   ],
+   [
+    "*",
+    "3 At the fence. One lantern left. It’s Agnes. In her other hand is another, unlit, with a dent in the lid. | mus: stops | wait: 1.0"
+   ],
+   [
+    "*",
+    "4 pose: she lights it from her own and holds it out. | light: the new flame, twice as wide | wait: 1.0"
+   ],
+   [
+    "l",
+    "agnes",
+    "neutral",
+    "This was his. It was in the corn. It was standing up.",
+    null
+   ],
+   [
+    "l",
+    "agnes",
+    "neutral",
+    "Never let it go out. Not once.",
+    null
+   ],
+   [
+    "*",
+    "5 walk: she goes. She doesn’t look at the hill. Your lit window, across the grass. | wait: 1.6"
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch2_13_back_door | cut 13 | farmhouse",
+  "rows": [
+   [
+    "*",
+    "1 cam: inside, from the bed. Grey light. Tuck standing at the back door, tail down, not making a sound. Under the door, a line of light with two gaps in it. | sfx: the clock | wait: 2.0"
+   ],
+   [
+    "*",
+    "2 In play: you cross the room and open the door."
+   ],
+   [
+    "*",
+    "3 cam: the doorway fills with it. In full, close, from the boards to the lintel: the two thin sticks, the long black coat, the bone hands hanging out of the sleeves, the torn collar, the wooden neck bent so the pumpkin fits under the frame. Its head is down. Its face is level with yours. The candle’s out, and a thread of smoke is still going up from it. It isn’t on anything. Hold. | sfx: nothing, not even the clock | wait: 1.8"
+   ],
+   [
+    "*",
+    "4 Hard cut. Noon. The same doorway: hens, sun, washing on the line. | sfx: hens, all at once | wait: 1.4"
+   ],
+   [
+    "*",
+    "5 cam: past the hens to the hill. It’s on its post, tied at the wrists. | wait: 1.2"
+   ],
+   [
+    "*",
+    "6 cam: down. Straw on the step. | wait: 1.0"
+   ],
+   [
+    "*",
+    "7 The card. Two: Grandpa’s Promises. | sfx: the church bell, once"
+   ]
+  ]
+ }
+]

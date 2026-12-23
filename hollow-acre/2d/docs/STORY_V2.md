@@ -78,7 +78,7 @@ Its look does not change. It is the same creature with the same art.
 | When | What happened | Where the player finds it |
 |---|---|---|
 | 1871 | Nine families come over the rim into an empty valley. The first winter something comes out of the rim woods: a hunger with no shape. Crops rot, stock goes missing, then people | Old Marrow's ruins (ch. 7) |
-| 1871 | Josiah Hollow builds a scarecrow on his hill acre and gives it something to wear: burlap, a coat, and **his family's name**. Named, the hunger takes a shape, a place and rules. It becomes the Hollow | the Covenant stone (ch. 7) |
+| 1871 | Josiah Hollow builds a scarecrow on his hill acre and gives it something to wear: a carved pumpkin for a head, a coat, and **his family's name**. Named, the hunger takes a shape, a place and rules. It becomes the Hollow | the Covenant stone (ch. 7) |
 | 1871 | **The Covenant**, cut in stone: the Hollows will keep it (a lamp, a share, a walk round the bounds); it will keep to its acre, and the valley will never know blight, flood or fever. And each autumn, at the Harvest, it is owed **one name** | the Covenant stone (ch. 7) |
 | 1880s-1950s | The Marrow & Northern Railway and Land Company (the Company) lays a line round the rim, sees the harvests and buys in. It brings strangers to be named in place of the town's own: adults, kept at its rest home at Greyfield. Its train, the No. 9, runs in a ring and never leaves; it sells false "passage out" to valley folk, who ride round and round | Greyfield Rest (ch. 5), the No. 9 (ch. 9) |
 | 1950s onward | The strangers stop coming. The town goes back to giving its own. One name each autumn, drawn by lot in the church. The store's MISSING board gets one poster a year | the MISSING board (ch. 4) |
@@ -473,7 +473,7 @@ hold what they need, with no locked rows. Being caught on Harvest Night is never
    dawn, the ones nobody living was waiting for come down Main Street, and Everett, in Coyle's doorway, says each of their
    names.
 4. Grandpa comes out last, bareheaded. You put his straw hat back on him. "Is it still October?"
-5. You say: "Hollow is my name. Give it back." The burlap sags, the straw blows out of it, and the corn lies down in one
+5. You say: "Hollow is my name. Give it back." The candle goes out, the pumpkin caves in, the straw blows out of the coat, and the corn lies down in one
    long wind. The lamps flare.
 6. **November.** Frost at dawn. The calendar page turns at last. Snow on the valley. In a last pull-back to the painted
    wide shot of the drive in, the No. 9 runs straight out past the junction at the Unlit Halt.
@@ -600,7 +600,7 @@ warm), **Dread** (a low held pad), **Train** (rail rhythm), **Harvest** (the fin
 | 35 | The town in the church | 11 | the meeting, at noon | Full pews; Hale at the front; Everett stands on his pew and says the posters' names; then one by one people stand (each a close-up); Ida; the vestry; the Book | 25 | Organ, then Harvest |
 | 36 | The ring of lamps | 12 | Harvest Night | **Pull-back** from above: the lamps going up round the field, beside Grandpa's rusted hooks; back down as you walk in; it at the post, still | 4 | Harvest |
 | 37 | The names | 12 | the reading | The first page in Everett's handwriting, close-up; each name: a close-up of whoever calls, then the person walking out into the light; Ruth to Agnes; Grandpa last. At dawn, Everett in Coyle's doorway saying names | as many as the names | Harvest |
-| 38 | Hollow is my name | 12 | after the names | The burlap sags; the straw blows out; the corn lies down in one wind; the lamps flare | 2 | Harvest (peak), then silence |
+| 38 | Hollow is my name | 12 | after the names | The candle goes out and the pumpkin caves in; the straw blows out; the corn lies down in one wind; the lamps flare | 2 | Harvest (peak), then silence |
 | 39 | November | epilogue | morning | Frost, the calendar page; **pull-back** to the drive-in's painted wide shot under snow, the train going out past the Unlit Halt; the epilogue shots | 0 | Valley (full) |
 | 40 | The letter | Part 2 hook | weeks later | Today's `ending_story.js`: June, the letter, the goodbye, the car | as now | as now |
 
