@@ -480,6 +480,7 @@ def lights(p, sky):
 UNLIT = {'store': ('store', lambda: T.store()), 'lamp': ('lamp', lambda: F.lamp()), 'lanterns': ('lanterns', lambda: T.lanterns()), }
 
 
+BURN = {}                                                                                                # a lamp turned down, in one place: (place, piece): how bright
 EMIT = {}                                                                                                # where a piece says itself which of its pixels burn
 
 
@@ -507,10 +508,13 @@ def grade(p, c, sky, who=True):
     ys, xs = np.mgrid[0:p.h, 0:p.w].astype(float)
     L = np.zeros((p.h, p.w))
     rough = field(p.w, p.h, 2, 72) * .035
-    for (x, y, hi, rx, ry, k) in lights(p, sky):
-        r = np.hypot((xs - x) / rx, (ys - y - 4) / ry) + rough
-        q = np.floor(np.clip(1.04 - r, 0, 1) ** 1.25 * 16) / 16
+    for (x, y, hi, rx, ry, k, *more) in lights(p, sky):
+        more = more[0] if more else {}
+        r = np.hypot((xs - x) / rx, (ys - y - 4) / ry) + rough * (0 if more.get('soft') else 1)
+        q = np.floor(np.clip(1.04 - r, 0, 1) ** 1.25 * 16) / 16 if not more.get('soft') else np.clip(1 - r, 0, 1) ** 1.6                       # soft: no edge to its pool at all
         near = np.exp(-((np.hypot(xs - x, (ys - y + hi) * .9)) / (rx * .56)) ** 1.5) * np.exp(-(np.abs(fr - y) / 60.0) ** 2) * (fr > 0)
+        if 'under' in more:                                                                              # it hangs under a roof, and can't light the top of it
+            near = near * (ys > more['under'])
         L = np.maximum(L, k * np.where(fr > 0, np.maximum(near * .9, q * .62 * (np.abs(fr - y) < 52)), q * .80))
     if p is ST:                                                                                          # what the windows throw on the boards, and on the goods set out there
         f = np.clip((ys - (p.y0 - T.TF + T.WF - 26)) / 26, 0, 1) * np.clip(1.25 - (ys - (p.y0 - T.TF + T.WF)) / 52, 0, 1)
@@ -545,6 +549,8 @@ def grade(p, c, sky, who=True):
             for b in T.BRK + T.DCK:                                                                       # brick and boards only catch the light, they don't give it
                 k &= ~(c.a[..., :3] == np.array(Y.rgb(b))).all(-1)
             q.a[k] = c.a[k]
+            if (p.name, n) in BURN:
+                q.a[k, :3] = (q.a[k, :3] * BURN[p.name, n]).astype(np.uint8)
             t = Image.new('RGBA', (p.w, p.h))
             paste(t, I(q), x, yy)
             t = np.asarray(t).astype(np.float32) / 255

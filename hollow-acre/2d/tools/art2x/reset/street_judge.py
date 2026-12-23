@@ -4,7 +4,8 @@
     python3 street_judge.py <folder of today's screenshots>            builds the folder
     python3 street_judge.py <the same> verify [tmp dir]                builds it again beside it and compares every file it wrote
 Every building has today's whole building beside it, today_<name>, at 1x and 4x. Study pictures are the coordinator's to add. The screenshots are
-today_agnes_day, today_agnes_night, today_post_day and today_post_night, 1280 x 720."""
+today_agnes_day, today_agnes_night, today_post_day and today_post_night, 1280 x 720. The folder has been judged; the pieces have had
+their last fixes since, so a verify will differ."""
 import filecmp, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)

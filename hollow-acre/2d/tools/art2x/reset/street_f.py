@@ -43,36 +43,49 @@ def boards(c, k, R, seed, step=6, base=3):
         c.r(a, y + 1, a, y + step - 2, R[base - 1], k)
 
 
-def gable_roof(c, ax, ay, half, fall, deep, R, seed, tl=4, tr=1, step=8):
+def slope(d, half, fall):
+    """how far a roof has come down at d from its ridge: steep at the top, easing out over the eave"""
+    t = d / half
+    return fall * (1.18 * t - .18 * t * t)
+
+
+def gable_roof(c, ax, ay, half, fall, deep, R, seed, tl=4, tr=1, step=7, worn=.5):
     """a roof seen from its gable end: the ridge runs away from us, up the picture; one slope is turned to the light, the other from it. Its courses lie
-    along the ridge, so they are upright here, each with its butt's shade on the outer side; the joints run down the slope. (ax, ay): the front of the ridge"""
+    along the ridge, so they stand upright here. Every shingle is its own: its butt a px or two long or short, its joint never in line with the next course's,
+    bleached in patches where the sun lies, slipped or gone here and there. Laid from the eave up, as a roofer does. (ax, ay): the front of the ridge"""
     ys, xs = grid(c.w, c.h)
     d = np.abs(xs - ax)
-    rake = ay + d * fall / half
-    u = np.floor(rake - ys)                                                                       # how far back from the front edge
+    u = np.floor(ay + slope(d, half, fall) - ys)                                                    # how far back from the front edge
     m = (d <= half) & (u >= 0) & (u <= deep)
     rng = np.random.default_rng(seed)
-    n = nz(c.w, c.h, 26, seed)
+    n = nz(c.w, c.h, 22, seed) + .5 * nz(c.w, c.h, 9, seed + 1)
     for s_ in (-1, 1):
         k = m & ((xs < ax) if s_ < 0 else (xs >= ax))
         t0 = tl if s_ < 0 else tr
-        ci = np.floor(d / step).astype(int)
-        for q in range(int(half // step) + 1):
-            row = k & (ci == q)
-            if not row.any():
-                continue
-            u0 = -int(rng.integers(0, 9))
+        c.on(k, R[max(0, t0 - 2)])
+        E = [0]
+        while E[-1] < half:
+            E.append(E[-1] + step + (-1, 0, 1, 0)[len(E) % 4])
+        for q in range(len(E) - 2, -1, -1):
+            d0, d1 = E[q], E[q + 1]
+            u0 = -int(rng.integers(0, 8))
             while u0 <= deep:
-                L = int(rng.integers(7, 13))
-                p = row & (u >= u0) & (u < u0 + L)
-                if p.any():
-                    v = float(n[p].mean())
-                    t = t0 + (v > .16) * (s_ > 0) - (v < -.16) * (s_ < 0) - (q * step > half * .78) * (s_ < 0) + (rng.random() < .10) - (rng.random() < .10)
+                L = int(rng.choice([5, 6, 7, 8, 10]))
+                o = int(rng.choice([-1, 0, 0, 1, 2]))
+                a = k & (u >= u0) & (u < u0 + L)
+                b = a & (d >= d0) & (d < d1 + o)
+                if b.any():
+                    v = float(n[b].mean())
+                    f = (d0 + d1) / 2 / half
+                    t = t0 + (v > .20) - (v < -.24) - (f > .72) * (s_ < 0) + (f > .62) * (s_ > 0) * (v > -.05) + (rng.random() < .08) - (rng.random() < .12)
                     t = int(np.clip(t, 0, 5))
-                    c.on(p, R[t])
-                    c.on(p & (u == u0), R[max(0, t - 1)])
+                    gone = rng.random() < .025 * worn * 2 and 0 < q < len(E) - 2
+                    c.on(b, R[t] if not gone else R[0])
+                    if s_ < 0 and v > .30:                                                                  # bleached along its upper edge
+                        c.on(b & (d < d0 + 3), M(R[t], R[min(5, t + 1)], .55))
+                    c.on(b & (u == u0), R[max(0, t - 1)])
+                    c.on(b & (np.floor(d) == d1 + o - 1) & (u > u0), R[max(0, t - 2)])
                 u0 += L
-            c.on(row & (np.floor(d) == (q + 1) * step - 1), R[max(0, t0 - 2)])
         c.on(k & (np.floor(d) == 1), R[min(5, t0 + 1)])
     c.on(m & (d < 1), R[5])
     c.on(m & (xs == ax + 2), R[max(0, tr - 1)])
@@ -82,7 +95,7 @@ def gable_roof(c, ax, ay, half, fall, deep, R, seed, tl=4, tr=1, step=8):
 def rakes(c, ax, ay, half, fall, wd, R, sh):
     """the two boards along the front of a gable, and the line of roof over them"""
     ys, xs = grid(c.w, c.h)
-    r0 = np.floor(ay + np.abs(xs - ax) * fall / half)
+    r0 = np.floor(ay + slope(np.abs(xs - ax), half, fall))
     for s_ in (-1, 1):
         k = (np.abs(xs - ax) <= half) & ((xs < ax) if s_ < 0 else (xs >= ax))
         c.on(k & (ys >= r0) & (ys < r0 + 2), sh[5 if s_ < 0 else 2])
@@ -111,12 +124,48 @@ def pane(c, x0, y0, x1, y1, lit_, hue=1):
     return g
 
 
+def under(c, foot, x0, x1):
+    """the dark where a wall meets the ground: earth, damp, no light"""
+    ys, xs = grid(c.w, c.h)
+    n = nz(c.w, c.h, 5, x0) * 3
+    k = (xs >= x0) & (xs <= x1) & (ys > foot - 3 + n) & (ys <= foot + 1)
+    c.on(k, '#33301f')
+    c.on(k & (ys > foot), '#4a4a2a')
+
+
+def shrub(c, cx, foot, rx, hi, seed, R=MOS):
+    """something growing against the wall and over it: sprig on sprig, its upper left in the sun, its foot in its own shade"""
+    rng = np.random.default_rng(300 + seed)
+    ys, xs = grid(c.w, c.h)
+    t = Cv(c.w, c.h)
+    P = [(rng.uniform(-1, 1), rng.uniform(0, 1)) for _ in range(int(rx * hi / 5))]
+    for (a, b) in sorted(P, key=lambda q: -q[1]):
+        if abs(a) > np.sqrt(max(0, 1 - b * b)) + .12:
+            continue
+        x, y = int(cx + a * rx) - 3, int(foot - b * hi) - 4
+        f = a * .8 - b * .9 + .25
+        i = 0 if f > .55 else 1 if f > -.2 else 2
+        q = Cv(c.w, c.h)
+        q.grid(x, y, (".cc.b..\nccbbba.\n.bbaba.\n..aa...", "..c....\n.cdcb..\ncbbbba.\n.aaba..", ".dc..\ncbbba\n.aba.")[int(rng.integers(0, 3))], {'a': R[max(0, i - 1)], 'b': R[i], 'c': R[min(3, i + 1)], 'd': R[min(3, i + 1)]})
+        e = ndi.binary_dilation(q.m, np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], bool)) & ~q.m & t.m
+        t.on(e & (ys > y + 2), M(R[0], OUT, .45))
+        t.over(q)
+    t.a[foot + 1:] = 0
+    W.ring_out(t)
+    c.over(t)
+
+
 AW, AH, ADX, AFT = 252, 252, 140, 236                                                         # Agnes's: her door's middle is x 140, and that is the house's foot point
 
 
 def agnes(lit_=False, lamp=True):
     """her house, its colours thinned the same way whatever is burning"""
     c = _agnes(lit_, lamp)
+    under(c, AFT, 100, 118)
+    under(c, AFT, 162, 244)
+    shrub(c, 105, AFT, 9, 13, 5)
+    shrub(c, 241, AFT + 1, 8, 15, 6)
+    shrub(c, 172, AFT + 2, 9, 8, 7)
     ref = Cv(AW * 2, AH)                                                                               # counted over the day's and the night's together
     ref.a[:, :AW], ref.a[:, AW:] = _agnes(False, True).a, _agnes(True, True).a
     Y.tidy(ref, [c], 8.0)
@@ -128,6 +177,11 @@ def agnes(lit_=False, lamp=True):
 def burns():
     """the parts of Agnes's house that give light: the porch lamp and the panes, not the wall they fall on"""
     return rect(AW, AH, 189, 160, 203, 172) | rect(AW, AH, 56, 104, 76, 132) | rect(AW, AH, 32, 160, 100, 203) | rect(AW, AH, 131, 166, 149, 182) | rect(AW, AH, 170, 163, 190, 195)
+
+
+def burns_post():
+    """and of the post office: the boxes under their lamp, the door's glass, the lamp on its bracket"""
+    return rect(PW, PH, 36, 134, 72, 167) | rect(PW, PH, 98, 139, 133, 147) | rect(PW, PH, 105, 157, 126, 175) | rect(PW, PH, 144, 141, 153, 151)
 
 
 def _agnes(lit_, lamp):
@@ -208,7 +262,7 @@ def _agnes(lit_, lamp):
     W.ring_out(g)
     c.over(g)
     m = gable_roof(c, 66, 52, 56, 53.5, 44, PLM, 31)
-    c.on(edge(m) & (ys < 52 + np.abs(xs - 66) * 53.5 / 56 - 1), OUT)
+    c.on(edge(m) & (ys < 52 + slope(np.abs(xs - 66), 56, 53.5) - 1), OUT)
     rakes(c, 66, 52, 56, 53.5, 5, CRM, PLM)
     c.box(62, 62, 70, 76, CRM[3])                                                                    # the king post in the peak
     c.r(63, 63, 63, 75, CRM[4])
@@ -242,7 +296,7 @@ yyyyyyyyyyy
 ..yyyyyyy..
 .yyyo.oyyy.
 .yo.....oo.
-""", {'s': CRM[1], 'y': '#f0d489' if not lit_ else '#a8784a', 'o': '#c39a4c' if not lit_ else '#8a5a3c'})
+""", {'s': CRM[1], 'y': '#b9a47c' if not lit_ else '#74523e', 'o': '#8f7c5c' if not lit_ else '#5a3c34'})
     c.box(x0 - 7, y1 + 2, x1 + 7, y1 + 6, CRM[3])
     c.r(x0 - 6, y1 + 3, x1 + 6, y1 + 3, CRM[4])
     c.r(x0 - 6, y1 + 5, x1 + 6, y1 + 5, CRM[1])
@@ -280,24 +334,45 @@ yyyyyyyyyyy
     b.r(66, 168, 67, 200, CRM[3])
     b.r(67, 168, 67, 200, CRM[1])
     if 1:                                                                                           # her table lamp stands in it
-        if lit_:
-            for (r_, q_) in ((17, 3), (9, 4)):
-                b.on(rect(w, h, 50, 168, 83, 200) & (np.hypot(xs - 74, ys - 189) < r_) & (np.abs(xs - 66.5) > 1) & (np.abs(ys - 183.5) > 1), DIM[q_])
-        P = {'o': OUT, 'a': '#8d5f58' if not lit_ else '#e8a64c', 'b': '#b98478' if not lit_ else '#fbd27a', 'c': BRS[1]}
-        b.grid(70, 187, "...ooo...\n..obbao..\n.obbbaao.\nobbbbaaao\nooooooooo\n...oco...\n...oco...\n..occco..\n..ooooo..\n", P, rect(w, h, 68, 185, 83, 200))
-    for (x0_, x1_, k_, lt) in ((35, 42, L_, 1), (90, 97, R_, 0)):                                         # and one in each slanting face
+        if lit_:                                                                                     # turned low: the lamp on the porch is the one she keeps
+            b.on(rect(w, h, 50, 168, 83, 200) & (np.hypot(xs - 75, ys - 192) > 19) & (np.abs(xs - 66.5) > 1) & (np.abs(ys - 183.5) > 1), DIM[1])
+        P = {'o': OUT, 'a': '#7e4f4c' if not lit_ else DIM[2], 'b': '#a87068' if not lit_ else DIM[3], 'c': BRS[1], 'd': BRS[2]}
+        b.grid(70, 186, """
+..ooooooo..
+..obbbbao..
+..obbbbao..
+.obbbbbbao.
+.obbbbbbao.
+.ooooooooo.
+....oco....
+....oco....
+...odcco...
+..odcccco..
+..ooooooo..
+""", P, rect(w, h, 68, 185, 83, 200))
+    for (x0_, x1_, k_, lt) in ((35, 42, L_, 1), (90, 97, R_, 0)):                                         # and one in each slanting face: glass, with lace at its inner side and the street in it
         e = k_ & (xs >= x0_ - 1) & (xs <= x1_ + 1) & (yy >= 167) & (yy < 202)
         g_ = k_ & (xs >= x0_) & (xs <= x1_) & (yy >= 168) & (yy < 201)
         b.on(e, OUT)
-        b.on(g_, (GLS[2] if lt else GLS[0]) if not lit_ else DIM[2 if lt else 1])
-        if not lit_ and lt:
-            b.on(g_ & (np.abs(xs + yy - 214) < 3), GLS[3])
+        if not lit_:
+            b.on(g_, GLS[1 if lt else 0])
+            b.on(g_ & (yy < 182 - (xs - x0_)), GLS[3 if lt else 1])                                             # the sky, high in it
+            b.on(g_ & (yy > 192) & (yy < 197), GLS[2 if lt else 1])                                             # and the far kerb
+        else:
+            b.on(g_, DIM[2 if lt else 1])
+            b.on(g_ & (yy < 174), DIM[1 if lt else 0])
+        lace = g_ & ((xs >= x1_ - 1) if lt else (xs <= x0_ + 1))
+        b.on(lace, (CRM[3 if lt else 1]) if not lit_ else DIM[3 if lt else 2])
         b.on(g_ & (np.floor(yy) == 183), CRM[4 if lt else 1])
+        b.on(g_ & (np.floor(yy) == 184), CRM[2 if lt else 0])
     for x in (X[1], X[2]):
         b.r(x, 163, x, 227, CRM[4] if x == X[1] else CRM[1])
         b.r(x + 1, 163, x + 1, 227, CRM[2] if x == X[1] else CLB[1])
     W.ring_out(b)
-    c.on(poly(w, h, [(101, 160), (111, 170), (111, 222), (101, 226)]), M(CLB[1], CLB[2], .5))                      # what it throws on the wall
+    sd = poly(w, h, [(101, 160), (111, 170), (111, 222), (101, 226)])                                      # what it throws on the wall, the boards still showing in it
+    c.on(sd, M(CLB[1], CLB[2], .5))
+    c.on(sd & ((ys - 92) % 6 == 0), CLB[2])
+    c.on(sd & ((ys - 92) % 6 == 5), CLB[1])
     c.over(b)
     r = Cv(w, h)                                                                                     # its roof: three planes too
     PL, PC, PR = poly(w, h, [(28, 158), (46, 146), (47, 165)]), poly(w, h, [(46, 146), (86, 146), (90, 165), (43, 165)]), poly(w, h, [(86, 146), (104, 158), (88, 165)])
@@ -369,7 +444,7 @@ yyyyyyyyyyy
     c.r(x0, 179, x1, 180, CRM[2])
     c.box(x0 - 6, 199, x1 + 6, 202, CRM[2])
     # ---- the rocking chair, under the light
-    c.grid(204, 178, """
+    c.grid(207, 186, """
 .ooo..........ooo.
 .odo..........oao.
 .oddooooooooooaao.
@@ -497,26 +572,42 @@ bcdcbbb
 bcbbabb
 .babbaa
 ..aaa..
+""", """
+.cd....
+ccb.dc.
+.bbbcba
+..ab.ba
+...aa..
+""", """
+..d..
+.dcb.
+ccbba
+.bba.
+..a..
 """)                                                                                                  # one sprig: its upper left in the sun, its underside in its own shade
     rng = np.random.default_rng(12)
     ro = Cv(w, h)
-    for q in range(30):                                                                                 # sprig over sprig, from the top down, broader toward the foot
-        t_ = q / 29
-        y = int(112 + t_ * 114)
-        for z in range(1 + (q % 2) * (t_ > .25) + (t_ > .6)):
-            x = int(17 + 3 * np.sin(t_ * 9) + rng.uniform(-1, 1) * (2 + 5 * t_) + z * 5 - 4 * (t_ > .6))
-            g_ = LEAF[1 if t_ < .3 or rng.random() < .4 else 0]
-            dk_ = x > 20
-            t = Cv(w, h)
-            t.grid(x, y, g_, {'a': MOS[0], 'b': MOS[0] if dk_ and z else MOS[1], 'c': MOS[1] if dk_ else MOS[2], 'd': MOS[2] if dk_ else MOS[3]})
-            e = ndi.binary_dilation(t.m, np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], bool)) & ~t.m & ro.m
-            ro.on(e & (ys > y + 2), M(MOS[0], OUT, .45))
-            ro.over(t)
-    ro.a[:, 34:] = 0
+    runs = [(int(17 + 4 * np.sin(q * .55) + rng.uniform(-2.5, 2.5)), int(113 + q * 4.1 + rng.uniform(-2, 2)), q / 27) for q in range(28)]
+    runs += [(int(20 + rng.uniform(0, 7)), int(158 + q * 6.5), .5 + q / 24) for q in range(11)]
+    runs += [(24 + q * 5, int(141 - 5 * np.sin(q * .8) + rng.uniform(-1, 1)), .1) for q in range(5)]                         # one long shoot, out along the wall over the bay
+    runs += [(8 + q * 3, int(214 + rng.uniform(-3, 3)), .9) for q in range(5)]
+    for (x, y, t_) in sorted(runs, key=lambda v: v[1]):                                                       # sprig over sprig, no two the same, with the wall showing through where it's young
+        if rng.random() < .16:
+            continue
+        g_ = LEAF[int(rng.choice([1, 2, 3])) if t_ < .35 or rng.random() < .45 else 0]
+        if rng.random() < .5:
+            g_ = '\n'.join(l.ljust(11, '.')[::-1] for l in g_.strip('\n').split('\n'))
+        dk_ = x > 20 and t_ > .3
+        t = Cv(w, h)
+        t.grid(x, y, g_, {'a': MOS[0], 'b': MOS[0] if dk_ and rng.random() < .5 else MOS[1], 'c': MOS[1] if dk_ else MOS[2], 'd': MOS[2] if dk_ else MOS[3]})
+        e = ndi.binary_dilation(t.m, np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], bool)) & ~t.m & ro.m
+        ro.on(e & (ys > y + 2), M(MOS[0], OUT, .45))
+        ro.over(t)
+    ro.a[:, 32:][156:] = 0
     ro.a[AFT:] = 0
     W.ring_out(ro)
     c.over(ro)
-    for (x, y) in ((15, 206), (24, 190), (15, 170), (23, 152), (17, 132)):
+    for (x, y) in ((13, 209), (24, 188), (14, 171), (26, 150), (17, 129), (38, 139)):
         c.grid(x, y, ".ooo.\nocbbo\nobabo\nobbao\n.ooo.", {'o': M(OUT, MOS[0], .4), 'a': RED[1], 'b': RED[3], 'c': '#f0a98c'})
     W.ring_out(c)
     return c
@@ -526,13 +617,26 @@ PW, PH, PDX, PFT = 232, 212, 116, 200                                           
 
 
 def post(lit_=False):
+    """the post office, its colours thinned the same way by day and by night"""
+    c = _post(lit_)
+    ref = Cv(PW * 2, PH)
+    ref.a[:, :PW], ref.a[:, PW:] = _post(False).a, _post(True).a
+    Y.tidy(ref, [c], 5.4)
+    return c
+
+
+def _post(lit_):
     """the post office: a false front with a letter over it, a porch box that stands out to the street, brass boxes in one window and what couldn't be sent in
     the other"""
     w, h = PW, PH
     c = Cv(w, h)
     ys, xs = grid(w, h)
     # ---- the roof behind the front: its ridge runs away from us
-    m = gable_roof(c, PDX, 66, 98, 44, 48, SLT, 51, tl=4, tr=1, step=9)
+    m = gable_roof(c, PDX, 66, 107, 48, 48, SLT, 51, tl=4, tr=1, step=8, worn=1)
+    q_ = np.floor(np.abs(xs - PDX))                                                                   # its eaves stand out past the walls: a thick edge of slate along each, bright to the light
+    c.on(m & (q_ >= 105) & (xs < PDX), SLT[5])
+    c.on(m & (q_ >= 105) & (xs > PDX), SLT[2])
+    c.on(m & (q_ == 104), SLT[0])
     c.on(edge(m), OUT)
     p = Cv(w, h)                                                                                    # the stove's pipe, round
     p.r(164, 22, 173, 66, IRN[2])
@@ -553,7 +657,8 @@ def post(lit_=False):
     c.r(160, 61, 177, 63, IRN[1])
     c.r(160, 61, 170, 61, IRN[3])
     # ---- the front
-    top = np.where(np.abs(xs - PDX) < 42, 76 - np.sqrt(np.clip(1 - ((xs - PDX) / 42) ** 2, 0, 1)) * 26, 84)       # flat at the sides, a half round in the middle
+    top = np.where(np.abs(xs - PDX) < 42, 76 - np.sqrt(np.clip(1 - ((xs - PDX) / 42) ** 2, 0, 1)) * 26, 84)
+    top = np.round(top)       # flat at the sides, a half round in the middle
     wl = (xs >= 14) & (xs <= 217) & (ys >= top) & (ys <= 194)
     f = Cv(w, h)
     boards(f, wl, YLW, 52)
@@ -631,14 +736,26 @@ ooooooooooooooooooooooooooo
         gl = rect(w, h, x0, 134, x1, 167)
         c.on(gl, GLS[1] if not lit_ else LIT[3])
         if not k_:                                                                                  # a wall of little brass doors
-            c.on(gl, '#3a2a24' if not lit_ else '#8a4a2c')
+            c.on(gl, '#3a2a24' if not lit_ else '#2e1c1a')
+            LMP = (44, 141)                                                                              # one lamp on a cord, and what it reaches
             for i, y in enumerate(range(135, 160, 6)):
                 for j, x in enumerate(range(x0 + 1, x1, 6)):
                     v = (i * 7 + j * 3) % 11
-                    c.r(x, y, x + 4, y + 4, (BRS[1] if v else '#1d1716') if not lit_ else (BRS[2] if v else '#5c2a1c'), gl)
-                    if v:
-                        c.r(x, y, x + 4, y, BRS[2] if not lit_ else BRS[3], gl)
-                        c.px(x + 2, y + 2, '#3a2a24', gl)
+                    f = np.hypot(x + 2 - LMP[0], (y + 2 - LMP[1]) * 1.1)
+                    q = 1 if not lit_ else 3 if f < 9 else 2 if f < 17 else 1 if f < 25 else 0
+                    B_ = ['#4a3226', *BRS[:3]] if lit_ else BRS
+                    if v in (0, 4, 8):                                                                    # an open hole, with letters in it or without
+                        c.r(x, y, x + 4, y + 4, '#1d1716', gl)
+                        if v:
+                            for z in range(3):                                                        # filed on edge, all one height
+                                c.r(x + 1 + z, y + 1, x + 1 + z, y + 4, (CRM[(3, 1, 2)[z]] if not lit_ else [CRM[0], CRM[1], CRM[3], CRM[4]][max(0, q - z % 2)]), gl)
+                        continue
+                    c.r(x, y, x + 4, y + 4, B_[q] if lit_ else BRS[1], gl)
+                    c.r(x, y, x + 4, y, (B_[min(3, q + 1)] if q < 3 else BRS[3]) if lit_ else BRS[2], gl)
+                    c.px(x + 2, y + 2, '#3a2a24', gl)
+            if lit_:
+                c.r(LMP[0], 134, LMP[0], 137, OUT, gl)
+                c.grid(LMP[0] - 3, 137, "..ooo..\n.ogggo.\nogggggo\n.lwwwl.\n..www..", {'o': OUT, 'g': '#46705a', 'l': LIT[3], 'w': '#fff6d0'}, gl)
             c.r(x0, 164, x1, 167, OAK[2] if not lit_ else OAK[3])
             c.r(x0, 164, x1, 164, OAK[4])
         else:                                                                                       # parcels nobody came for, up to the middle bar
@@ -655,12 +772,14 @@ ooooooooooooooooooooooooooo
         c.r((x0 + x1) // 2 + 1, 134, (x0 + x1) // 2 + 1, 167, CRM[1])
         c.r(x0, 145, x1, 145, CRM[3 - k_])
         c.r(x0, 146, x1, 146, CRM[1])
-        if not lit_:
-            for y in range(134, 160):                                                                    # one glint
-                if y in (145, 146, 151, 152):
-                    continue
-                X = x0 + 30 - (y - 134)
-                c.r(X, y, X + 3, y, GLS[3] if y < 146 else GLS[2], gl & (np.abs(xs - (x0 + x1) // 2 - .5) > 1.2))
+        if not lit0:                                                                                 # a different sky in each: here a broad band high up, there two thin strokes low down
+            bar = gl & (np.abs(xs - (x0 + x1) // 2 - .5) > 1.2) & (np.abs(ys - 145.5) > 1)
+            if not k_:
+                c.on(bar & (np.abs(xs + ys - (x0 + 151)) < 4) & (ys < 146), M(GLS[2], BRS[1], .25))
+            else:
+                c.on(bar & (np.abs(xs - x0 - 27 + (ys - 148) * .8) < 1.4) & (ys > 146) & (ys < 160), GLS[3])
+                c.on(bar & (np.abs(xs - x0 - 32 + (ys - 148) * .8) < .7) & (ys > 146) & (ys < 157), GLS[2])
+                c.on(bar & (ys < 141) & (xs > x0 + 20), GLS[2])
         c.box(x0 - 7, 170, x1 + 7, 174, CRM[3 - k_])
         c.r(x0 - 6, 171, x1 + 6, 171, CRM[4 - k_])
         c.r(x0 - 6, 173, x1 + 6, 173, CRM[1])
@@ -688,6 +807,10 @@ ooooooooooooooooooooooooooo
     v.r(130, 153, 131, 198, BLU[1])
     v.box(104, 156, 127, 176, GLS[1])
     gl = pane(v, 105, 157, 126, 175, lit_)
+    if not lit_:                                                                                      # the door has only the dark of the hall, and the top of a lamp in it
+        v.on(gl, GLS[0])
+        v.on(gl & (xs > 121), GLS[1])
+        v.r(105, 157, 126, 158, GLS[1])
     v.box(107, 168, 124, 174, CRM[3])                                                                    # SHUT, some days
     v.r(108, 169, 123, 169, CRM[4])
     v.r(110, 171, 121, 171, RED[2])
@@ -740,8 +863,13 @@ oooihhgo.
             c.r(x + 2, z, x + W_ - 2 - (z // 2) % 2, z, CRM[1])
         c.px(x + W_ // 2, y + 1, RED[2])
     W.ring_out(c)
+    under(c, 195, 13, 84)
+    under(c, 195, 148, 218)
     sod(c, 196, 95, 14, 82, tall=.7)
     sod(c, 196, 96, 150, 217, tall=.7)
+    shrub(c, 21, 197, 13, 25, 8)
+    shrub(c, 38, 198, 9, 11, 9)
+    shrub(c, 212, 197, 11, 17, 10)
     return c
 
 
@@ -776,38 +904,29 @@ def mailbox():
 
 
 def deadbox(full=True):
-    """June's dead-letter box: a bin in the post office's blue, a letter with a line through it painted on its face. full: the lid won't shut on them.
-    Canvas 48 x 46, foot 40"""
+    """June's dead-letter box: a bin in the post office's blue, UNSENT painted on it. full: the lid lies on the letters, askew. Canvas 48 x 46, foot 40"""
     c = Cv(48, 46)
-    y0 = 7 if full else 15
-    c.box(5, y0, 42, y0 + 5, BLU[2])                                                                 # the lid, and the slot in it
-    c.r(6, y0 + 1, 41, y0 + 1, BLU[4])
-    c.r(6, y0 + 4, 41, y0 + 4, BLU[1])
-    c.r(16, y0 + 2, 31, y0 + 3, OUT)
+    ys, xs = grid(48, 46)
     if full:
-        c.r(6, 13, 41, 20, '#1b1620')
-        for (x, y, a, k) in ((6, 14, 0, 0), (13, 11, 1, 1), (20, 13, 0, 0), (26, 11, 1, 0), (32, 13, 0, 1), (16, 16, 1, 0), (28, 16, 0, 0)):
+        c.r(8, 14, 39, 20, '#1b1620')
+        for (x, y, a, k) in ((5, 13, 0, 1), (17, 11, 0, 0), (31, 9, 1, 0), (10, 15, 1, 0), (24, 14, 0, 1), (33, 15, 0, 0), (3, 17, 1, 0)):
             c.grid(x, y, ("oooooooooo\noccccccccbo\nocdccccdcbo\noccddddccbo\nobbbbbbbbbo\nooooooooooo", ".ooooooooo.\nocccccccbo.\nocccrrcccbo\n.occrrcccbo\n.obbbbbbbbo\n..ooooooooo")[a], {'o': OUT, 'b': CRM[1 + (k == 0)], 'c': CRM[4 - k], 'd': CRM[1], 'r': RED[2]})
+    dy = np.round((42 - xs) * .16) if full else np.zeros_like(xs)                                          # the lid rides up on its right
+    y0 = 6 if full else 14
+    ld = (xs >= 5) & (xs <= 42) & (ys >= y0 + dy) & (ys <= y0 + dy + 6)
+    c.on(ld, BLU[2])
+    c.on(ld & (ys == y0 + dy + 1), BLU[4])
+    c.on(ld & (ys == y0 + dy + 5), BLU[1])
+    c.on(ld & (ys >= y0 + dy + 2) & (ys <= y0 + dy + 3) & (xs > 15) & (xs < 32), OUT)
+    c.on(ld & ((ys == y0 + dy) | (ys == y0 + dy + 6) | (xs == 5) | (xs == 42)), OUT)
     c.box(7, 20, 40, 40, BLU[2])
-    c.r(8, 21, 39, 21, BLU[3])
+    c.r(8, 21, 39, 21, BLU[1 if full else 3])
     c.r(8, 22, 10, 39, BLU[3])
     c.r(8, 22, 8, 39, BLU[4])
-    c.r(33, 22, 39, 39, BLU[1])
+    c.r(36, 22, 39, 39, BLU[1])
     c.r(8, 38, 39, 39, BLU[1])
-    c.grid(15, 24, """
-ooooooooooooooooo
-ocdccccccccccrrdo
-occddccccccrrddbo
-occccddccrrddbbbo
-occccccrrdbbbbbbo
-occccrrbbbbbbbbbo
-occrrbbbbbbbbbbbo
-orrbbbbbbbbbbbbbo
-ooooooooooooooooo
-""", {'o': OUT, 'c': CRM[4], 'b': CRM[3], 'd': CRM[1], 'r': RED[2]})
-    c.r(15, 35, 31, 35, CRM[2])                                                                       # a line of lettering too small to read
-    for x in range(18, 31, 4):
-        c.px(x, 35, BLU[1])
+    word(c, 24 - width('UNSENT') // 2, 26, 'UNSENT', CRM[4], BLU[0])
+    W.ring_out(c)
     return c
 
 
@@ -854,39 +973,84 @@ def trolley():
 
 
 def pots(v=0):
-    """chrysanthemums in clay, three pots. Canvas 46 x 38, foot 33"""
-    c = Cv(46, 38)
-    ys, xs = grid(46, 38)
-    H = (['#7a3420', '#b5562a', '#df8038', '#f6b45e'], ['#7c5a1e', '#b88a2c', '#e6b944', '#fbe08a'], ['#5c2440', '#8e3a5c', '#bd5f7e', '#e49aa6'])
-    for (cx, F_, rr, k) in (((32, 28, 8.5, 1), (14, 31, 9.5, 0), (34, 33, 6.5, 2)) if v == 0 else ((13, 28, 8.5, 2), (31, 32, 9.5, 1))):
-        t = Cv(46, 38)
-        a, z = int(cx - rr * .62), int(cx + rr * .62)
-        y0 = F_ - int(rr)
+    """asters and marigolds in clay: loose heads on their stalks, no two at one height, leaves over the rim, earth in the pot. Canvas 46 x 42, foot 37"""
+    c = Cv(46, 42)
+    ys, xs = grid(46, 42)
+    H = (['#8a3a22', '#d9742e', '#f6b45e', '#5c3420'], ['#a87420', '#e6b944', '#fbe08a', '#6a3e1c'], ['#74304e', '#bd5f7e', '#eaa9b4', '#c99a3c'])
+    HD = (".b.b.\nbbcbb\n.cyc.\nbbcbb\n.b.b.", ".bcb.\nbcbcb\nababa\n.yy..", ".c.\ncba\n.a.")                       # a head from the front, its petals apart; one from the side; a bud
+    for (cx, F_, W2, k, L) in (((33, 30, 7, 1, ((-6, -12, 0), (1, -17, 1), (3, -9, 0))), (13, 34, 9, 0, ((-9, -13, 1), (-3, -20, 0), (4, -15, 0), (-1, -11, 2), (7, -9, 1))), (34, 37, 6, 2, ((-5, -11, 0), (2, -13, 2), (3, -8, 1)))) if v == 0 else
+                               ((12, 32, 7, 2, ((-7, -11, 0), (-1, -18, 0), (4, -12, 1), (5, -16, 2))), (31, 36, 9, 1, ((-9, -12, 0), (-2, -19, 1), (4, -15, 0), (8, -10, 2), (-3, -10, 0))))):
+        t = Cv(46, 42)
+        hp = int(W2 * 1.15)
+        y0 = F_ - hp
         for y in range(y0, F_ + 1):
-            q = int((y - y0) * .22)
-            t.r(a + q, y, z - q, y, '#a85a3a')
-            t.r(a + q, y, a + q + 2, y, '#cf8058')
-            t.r(z - q - 2, y, z - q, y, '#7a3c2c')
-        t.r(a - 1, y0 - 2, z + 1, y0, '#b9683f')
-        t.r(a - 1, y0 - 2, cx, y0 - 2, '#dd9468')
-        t.r(z - 1, y0 - 1, z + 1, y0, '#7a3c2c')
-        cy = y0 - rr * .55
-        R = H[k]
-        n = nz(46, 38, 4, 80 + k + v * 5) * 1.6
-        m = np.hypot((xs - cx) / (rr + n), (ys - cy) / (rr * .74 + n * .7)) <= 1
-        f = (xs - cx) / rr + (ys - cy) / rr * 1.1
-        t.on(m, R[1])
-        t.on(m & (f < .25), R[2])
-        t.on(m & (f > .85), R[0])
-        rng = np.random.default_rng(70 + k + v * 9)
-        for i in range(int(rr * 4)):                                                                   # heads: a pale upper left, a dark notch between
-            x, y = int(cx + rng.uniform(-rr, rr)), int(cy + rng.uniform(-rr * .7, rr * .7))
-            if 0 < y < 36 and 0 < x < 44 and m[y, x]:
-                g = f[y, x]
-                t.grid(x, y, "ab\nbc", {'a': R[3] if g < 0 else R[2], 'b': R[2] if g < .4 else R[1], 'c': R[0] if g > -.3 else R[1]}, m)
-        for i in range(6):
-            x = int(cx + rng.uniform(-rr * .8, rr * .6))
-            t.grid(x, y0 - 3, "gh\n.g", {'g': MOS[0], 'h': MOS[2]})
+            q = int((y - y0) * .30)
+            a, z = cx - W2 + q, cx + W2 - 1 - q
+            t.r(a, y, z, y, '#a85a3a')
+            t.r(a, y, a + 2, y, '#cf8058')
+            t.r(z - 2, y, z, y, '#7a3c2c')
+        t.r(cx - W2 - 1, y0 - 2, cx + W2, y0 + 1, '#b9683f')
+        t.r(cx - W2 - 1, y0 + 1, cx + W2, y0 + 1, '#7a3c2c')
+        t.r(cx - W2 - 1, y0 - 2, cx + 1, y0 - 2, '#dd9468')
+        t.r(cx - W2 + 1, y0 - 3, cx + W2 - 2, y0 - 1, '#2e1f1c')                                               # earth, seen over the rim
+        t.r(cx - W2 + 2, y0 - 2, cx - 1, y0 - 2, '#54382c')
         W.ring_out(t)
         c.over(t)
+        g = Cv(46, 42)
+        for (dx, dy, _) in L:                                                                         # stalks, out of the middle of the pot
+            n = max(1, abs(dy))
+            for q in range(n):
+                g.px(int(round(cx + dx * .3 + (dx + 3 - dx * .3) * q / n)), y0 - 2 - int(q * abs(dy + 2) / n), MOS[1 if q % 3 else 2])
+        rng = np.random.default_rng(40 + k + v * 7)
+        for q in range(7):
+            x, y = int(cx + rng.uniform(-W2, W2 - 4)), int(y0 - 3 - rng.uniform(1, 8))
+            g.grid(x, y, (".cc.\ncbba\n.aa.", "cc..\n.bba\n..a.", "..cc\n.bb.\na...")[q % 3], {'a': MOS[0], 'b': MOS[1], 'c': MOS[2 + (x < cx - 2)]})
+        g.grid(cx - W2 - 2, y0 - 2, "..cb.\n.cb..\ncba..\nba...\na....", {'a': MOS[0], 'b': MOS[1], 'c': MOS[3]})                            # and leaves hanging over the rim
+        g.grid(cx + W2 - 3, y0 - 2, "bc..\n.bb.\n..ba\n...a", {'a': MOS[0], 'b': MOS[1], 'c': MOS[2]})
+        W.ring_out(g)
+        c.on(g.m & ~t.m, OUT)
+        c.over(g)
+        for (dx, dy, i) in sorted(L, key=lambda q: -q[2]):
+            h_ = Cv(46, 42)
+            R = H[k]
+            h_.grid(cx + dx, y0 + dy, HD[i], {'a': R[0], 'b': R[1], 'c': R[2], 'y': R[3]})
+            W.ring_out(h_)
+            c.over(h_)
+    return c
+
+
+def handlamp(lit_=True):
+    """the lantern she carries. Canvas 9 x 14, foot 13"""
+    c = Cv(9, 14)
+    c.grid(0, 0, """
+...ooo...
+..o...o..
+..o...o..
+.ooooooo.
+.oihhhgo.
+.ooooooo.
+.ouvvvuo.
+.ovwwwvo.
+.ovwwwvo.
+.ovwwwvo.
+.ouvvvuo.
+.ooooooo.
+.ohhhggo.
+.ooooooo.
+""", {'o': OUT, 'i': IRN[4], 'h': IRN[3], 'g': IRN[1], **({'u': LIT[1], 'v': LIT[3], 'w': '#fff6d0'} if lit_ else {'u': GLS[1], 'v': GLS[2], 'w': GLS[3]})})
+    return c
+
+
+def path():
+    """old slabs from the footway to a step, sunk and grown between. Flat on the ground: it goes under everything. Canvas 56 x 22, its middle the door's"""
+    c = Cv(56, 22)
+    ys, xs = grid(56, 22)
+    S_ = ['#676160', '#7d7671', '#8d867e', '#9d968b', '#b0a99b']
+    for (P, i) in (([(8, 1), (26, 0), (27, 9), (6, 10)], 2), ([(29, 0), (48, 1), (50, 9), (30, 10)], 3), ([(4, 12), (20, 12), (21, 20), (2, 20)], 3), ([(23, 12), (39, 11), (40, 21), (24, 21)], 2), ([(42, 11), (52, 11), (54, 19), (43, 20)], 1)):
+        k = poly(56, 22, P)
+        c.on(k, S_[i])
+        c.on(k & ~np.roll(k, 1, 0), S_[4])
+        c.on(k & ~np.roll(k, 1, 1), S_[min(4, i + 1)])
+        c.on(k & ~np.roll(k, -1, 0), S_[0])
+        c.on(k & (nz(56, 22, 5, 90 + i) > .2), S_[i - 1])
     return c
