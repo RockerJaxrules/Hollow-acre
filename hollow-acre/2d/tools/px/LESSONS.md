@@ -5004,9 +5004,11 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   6.0, 6.5, 6.5 and 7.0] **Light each mass once** [repeated: d1 "stroke texture"]: the best wigs light 3-4 big clumps
   once with a crisp shine; 1 px dashes over every part (crop, pixie) read as texture and make two cuts look alike at 1x
   (same width, same fringe band, same speckle). Tell two cuts apart by OUTLINE, FRINGE and VOLUME, not colour.
-- [P1 B6 hair r2 wig critic] **A lock ending at temple height pointing straight out reads as a wing**: end a flick
+- [P1 B6 hair r2 wig critic] **A lock ending at temple height pointing straight out reads as a wing** [repeated: hair
+  concepts r1, short A's flick tip 6 px out at shoulder height, BLOCKING S and N]: end a flick
   below the earlobe, angled down and out (1 out per 2 down), tapering 3 px to 1. **Creases evenly spaced from crown to
-  hem read as melon ribs** [repeated: r19 wicker, d1 spokes]. **A flat dark dome reads as a swim cap**: a buzz needs its
+  hem read as melon ribs** [repeated: r19 wicker, d1 spokes]. **A flat dark dome reads as a swim cap** [repeated: hair
+  concepts r1, buzz A and B side on, a straight diagonal hairline, BLOCKING]: a buzz needs its
   upper-left third lifted to the base with a few lit strokes, its outline stepping in above each ear, and the hair's
   own hue (B-heavy reads maroon).
 - [P1 B6 hair r3, measured first] How Sun Haven's short PLAYER wigs (player_clothing_worn_FBLR/wigs, F R B L at their
@@ -5093,6 +5095,67 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   fill against her skin; check prints the notches, the outline distances per option letter, over the 81 picks of one
   option per cut, and for the parked round 3, then rebuilds the critic folder byte for byte. The overlay draws each
   cut's outline in its own quarter of every pixel, so a shared edge shows all its colours.
+- [P1 B6 hair concepts r1 critic: picks short A 5.0, crop B 5.0, pixie B 5.0, buzz A 4.0; NOT told apart by outline
+  alone] **One shared crown sinks four different hems** [repeated: decision 16, "short, crop and pixie share one notched
+  crown"]: four cuts each standing 2 px over her skull on the same rows read as one hair from every side however their
+  napes, flicks and fringes differ; design each cut's CROWN LINE first (where the top's height sits and how high), then
+  its hem. A notch-free crown was not enough: round 1 cleared the notches and still shared the crown.
+- [P1 B6 hair concepts r1 critic] **From behind a V narrowing to two points is a heart or a shield; a round back on the
+  neck is a ball on a stalk**: crop A facing N read as a heart, crop B, crop C and pixie B as a shield, pixie A and buzz A
+  as a ball on a stalk; a crop takes a short, level, high taper, a pixie an uneven row of points across the nape, a buzz
+  a shallow V.
+- [P1 B6 hair concepts r1 critic] **A straight diagonal hairline side on is a swim cap**: a buzz's hairline in one slope
+  from the brow to the nape reads as a cap pulled on; stepping back at the temple to a sideburn in front of the ear, round
+  the ear and down to the nape reads as hair.
+- [P1 B6 hair concepts r1 critic] **Volume only where it names the cut**: Sun Haven's short hair stands 1-2 px out at the
+  sides and 2-5 px on top with smooth outlines (2-7 px only at lock tips), and its crowns are alike; volume added across
+  the board only makes every cut a bigger dome. Add 1-2 px where it defines the cut (a crop's swept side, a pixie's crown
+  and lock tips); the buzz tightest; the short's crown low.
+- [P1 B6 hair concepts r2, measured first] Sun Haven's short PLAYER wigs' CROWN LINES (player_clothing_worn_FBLR/wigs,
+  F R B L at native size, flat; STUDY AND MEASURE ONLY, nothing traced, copied or kept): the top line across the width,
+  where its highest point sits, the plateau within a row of the top, how fast it falls:
+
+  | wig | front | side (face to the right) | back |
+  |---|---|---|---|
+  | Student Windswept | peak 36-60 % of the width, plateau 28-76 %, one side falling 11 rows, the other 8 | just in front of centre (50-65 %) | 40-64 % |
+  | Snow Day Windswept | a NARROW central peak (47-53 %), falling 18 rows each side | at the FRONT (61-71 %) | a narrow 44-50 % |
+  | Pop Sensation Cool | an M (two bumps over a 1-2 row dip in the middle) | 36-54 % | the front's M |
+  | Pop Sensation Emo | the peak at ONE SIDE (27-31 %), spikes | at the BACK (24-28 %) | at one side (27-30 %) |
+  | Elvish Bob | an M round a bow | 54-62 % | wide, 28-68 % |
+  | Pop Sensation Weeb | a long FLAT plateau (32-64 %) | a wide flat top (25-70 %) | wide, 29-67 % |
+  | Heartthrob | (none) | centre-back (35-52 %) | wide and flat (28-77 %) with a nick |
+  | Battle Exchange Student, E-Battler | a central plateau (35-62 %); E-Battler very wide (17-82 %) with a dip in the middle | at the BACK (30-43 %, 29-41 %) | mirrors the front |
+
+  What it says: no two wigs share a crown line either. Each puts its top's height in its own place (the middle or one
+  side from the front, the front or the back side on) with its own shape (a narrow peak, a wide plateau, an M, a slope),
+  and holds it round the head (the back mirrors the front, the side says front or back). At her size (2 px over her
+  skull at most) that is a choice of 0, 1 or 2 px per part of the crown, and of WHERE the height sits.
+- [P1 B6 hair concepts r2, my own notes] **Three heights for four cuts: give each crown its own PLACE as well as its own
+  height**: with 0, 1 and 2 px to share, two cuts always meet at one height somewhere, and parallel crowns (0, 1, 2 all
+  round) read as one dome grown (round 1's buzz already sat 1 px inside and still shared the crown). Round 2's: the buzz
+  0 everywhere, the short 1 with its weight low (its long side, the lower back side on), the crop a slope to one side
+  with its lift at the front side on, the pixie 2 with its height at the back side on.
+- [P1 B6 hair concepts r2, my own notes] **A crop's lift that juts past the brow side on is a quiff**: my first crop B
+  side on stood 2-3 px in front of her forehead at the top; the front kept on the brow's line (1 px over) with the
+  height on top read as a swept crop [repeated: r2 "a man's undercut with a quiff jutting forward"].
+- [P1 B6 hair concepts r2, my own notes] **A pixie's back kept full to the nape is a bob**: my first pixie B side on held
+  the back 1 px over down to the nape and read as a bob or a helmet; the back curving in close under a full crown, the
+  nape in points, read as a pixie.
+- [P1 B6 hair concepts r2, my own notes] **Lock tips that stand straight out are spikes**: my first pixie B2 tips stood
+  2 px straight back and sideways (a duck tail side on, horns from behind) [repeated: concepts r1 "tips point up or
+  down, never straight out"]; 1 px over a 1-2 px notch, the edge sloping out a pixel per two rows down, read as pieces.
+  A flick's last row typed as a horizontal run reads as a spike too; end it in one tip pixel with the hem rising from it.
+- [P1 B6 hair concepts r2, my own notes] **Every close cut lies on her skull somewhere**: the crop's clipped side, the
+  pixie's close nape and the buzz all touch her skull side on or from behind, so their outer edges meet there; give the
+  crop's clipped sides 1 px (the buzz keeps 0) and let the pixie share only its nape. The cost moves: the crop's back-top
+  at 1 px meets the short's side on.
+- [P1 B6 hair concepts r2, tooling] **Count the shared crown on the OUTER edge**: an edge count that includes the hair's
+  line against her face counts every fringe and hairline as a shared crown; the outer edge (where the hair meets the
+  ground) is the silhouette the outline test reads. concepts_hair.py CONCEPTS2 (round 2; round 1's CONCEPTS kept and its
+  folder still rebuilt byte for byte): check prints per option its height over her skull per column and where the
+  crown's volume sits (her right, the middle, her left; the front or the back), the shared outer crown edge, crown and
+  whole distances per pair and the closest pair per facing (refined, alternatives, any pick of one option per cut);
+  crown_lines.png draws the outer edges with shared pixels black; closest_pairs.png shows each closest pair.
 - [P1 B4 rod, measured first] Sun Haven's one fisher at 1:1 (npc_animations/Peter_fish_frames.png: 17 frames of 54x56,
   the GIF at 250 ms a frame; STUDY AND MEASURE ONLY, nothing traced, copied or kept; INDEX.md lists no other fishing or
   casting strip), beside today's rod (src/toolfx.js drawRod and rodFrame, src/fish3.js fishDraw, spr/lpc/farmer_rod.json)

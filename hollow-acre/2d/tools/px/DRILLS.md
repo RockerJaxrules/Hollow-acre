@@ -157,4 +157,18 @@ Small studies of the basic forms everything is built from. Draw one, critique it
   sideburn, the fringe's angle and the asymmetry (PRACTICE_LOG has each). The folder: a cold sheet numbered in a mixed
   order, the line-up at 1x and 4x, the outline alone, and per option letter an overlay of the four cuts' outlines.
   Measured the same way: the parked round 3 notched the crown on short, crop and pixie in every facing; this round only
-  crop A (and crop B facing W). My pick: short A, crop A, pixie A, buzz C. Verdict: pending.
+  crop A (and crop B facing W). My pick: short A, crop A, pixie A, buzz C. Verdict (one blind critic): picks SHORT A
+  5.0, CROP B 5.0, PIXIE B 5.0, BUZZ A 4.0; the four NOT told apart by outline alone: they share ONE crown in every
+  facing and differ only at the hem. BLOCKING short A's flick at shoulder height (a wing, S and N), crop A facing N
+  (a heart), buzz A and B side on (a straight diagonal hairline: a swim cap). First fix: each pick its own CROWN LINE
+  within the 2 px allowance (crop B lifted on her right, pixie B fuller at the back, buzz A 1 px inside the others);
+  one shape change per pick (PRACTICE_LOG); volume only where it defines the cut. Hair then paused (decision 20).
+- **19, h2** (P1 B6, restarted in a freed stream, decision 25): the four picks refined, one shape change each, and one
+  alternative per cut that pushes the crown further (short A/A2, crop B/B2, pixie B/B2, buzz A/A2), flat, S E N W
+  (`concepts_hair.py review2 <folder>` builds judge/her_hair_concepts_r2; `check` rebuilds both rounds' folders byte
+  for byte). Measured first: LESSONS "P1 B6 hair concepts r2, measured first" (the wigs' crown lines: no two share
+  one; each puts its top's height in its own place and shape). Each cut its own crown, 0, 1 or 2 px over her skull
+  per part and WHERE: the buzz on her skull, the short 1 px over with its weight low, the crop a slope from 2 px over
+  her right temple down to her left with the lift at the front side on, the pixie 2 px over and highest at the back
+  side on. check prints each option's height over her skull per column and where its volume sits, the shared outer
+  crown edge per pair and the closest pair per facing. My pick: short A, crop B, pixie B, buzz A. Verdict: pending.
