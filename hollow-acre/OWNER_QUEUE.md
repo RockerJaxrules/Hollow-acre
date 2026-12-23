@@ -760,4 +760,13 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       My call: before round 4 both artists measure 20 or more of Sun Haven's own people each (jaw, arms, lids, hair outline, hues) and draw from
       the numbers, because both critics named the same gaps: boxy jaws, thick arms, helmet hair, too few colours. Hollis swaps his rag for a
       spanner, since nobody reads him as a mechanic.
+  53. THE CHURCHYARD, ROUND 2 (critic A / B, today's in brackets). The place: rain 7 / 6.5 (6 / 5.5), day 6.5 / 6 (4.5 / 4), night 7 / 7. The coffin passed again.
+      Nothing else reaches its bar, but all of it beats today's except the bench, so my call is that it goes into the rebuild now as
+      stand-ins (today's bench stays) and the artist moves on to the town's square and the store front.
+  54. THE MEN, ROUND 4: the man 6 / 6, Hale 5.5 / 5.5, Hollis 6 / 6, Silas 6 / 6 (bar 7 / 7.5). Half a point up in both critiques for all four, and still not passed.
+      MY CALL, BREADTH BEFORE DEPTH: everybody else in town still wears the old player's body, and one round from the new recipe beats today's by two points
+      or more. So each of them gets one careful round, straight in as stand-ins once two critics agree, and the last point towards the bar
+      comes afterwards for everyone together. The rule for passing doesn't change.
+  55. A SLOW PHONE LOST TAPS. The game timed a tap by when it got round to noticing it, so if the phone stalled for half a second the tap was thrown away.
+      Fixed for the whole game (a3621bde), not only the rebuild; it reaches the live site when the branch is next released.
 
