@@ -7310,3 +7310,25 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   difference to the clip's track: it caught every slip of a pixel. A finished frame hides the foot behind the other one.
 - [P4.9 creatures r4, tooling] Leaning a leg row by row opens its outline at the steps: close open pixels to outline in the builder, only
   below the belly, or the check fills up with one-pixel noise and hides a real hole.
+- [P3 the men r3, the verdict] Blind and shuffled, both critics put the new row first for all four, and none passed (bar 7.5; new 5 to 6,
+  round 2 4.5 to 5.5, today's 2.5 to 4). **A line in each cloth's own colour was not what won it**: they liked best the figures whose
+  weight side is held by one firm, warm, near-black line, and by night ours let a leg and a back sink into the grass.
+- [P3 the men r4, measured] 26 men of the study library, facing us, counted by script (study only; nothing of theirs is kept here):
+  **the jaw**: cheeks 18 to 20 px across, then 2 px less a row for the last 4 or 5 rows, so the last row of face is 8 to 12, about half
+  the cheek. Only the oldest full beards stay square (16 of 20). Ours in round 3: Hale 18 to the end, Hollis 20 for five rows and then 18,
+  16, 12; the man 21 to 17, then 13. That is the "jaw as wide as the skull".
+- [P3 the men r4, measured] **The line**: 21 of 25 have it at luma 27 to 37 on the left AND the right edge, the same near-black brown;
+  the lit side is not softer. Ours: 43 to 60 on the lit edge, 22 to 40 on the dark one.
+- [P3 the men r4, measured] **The head's edge** moves 0.4 to 0.75 px a row with 4 to 9 turns on men with short hair or a hat (up to 1.2 and 16
+  on wild hair). Ours are inside that, 0.6 to 0.75: it is the jaw, not the crown, that needed work.
+- [P3 the men r4, measured] **Values**: their skin runs about 105, 152, 204, 227 in luma, hair 29, 50, 68, 105, so the lightest hair stops
+  at or under the skin's shade; a dark beard sits at 50 to 76 with nothing between it and lit skin; a white one is lighter than the skin
+  and is parted from it by one grey line; dark rims are 29 to 47 round a lens of 230. Our skins' shade is 74 to 86: a cheek plane has to
+  be the second step (125 to 168), never the first.
+- [P3 the men r4, measured] **One accent**: strong colour (over 90 between a px's highest and lowest channel) covers 13% of the body in the middle case, from 1 to 34%, on cloth that
+  stays at 45. Ours had 0 to 5%: quiet everywhere, so nothing names the man.
+- [P3 the men r4, measured] **How far apart in outline**: laid foot on foot, any two of theirs differ by 28% in the middle case, and two of them by 3% (one body, two
+  caps). Ours differ by 23 to 54%, the man against Hale and Hollis the least (23 and 26). Their townsfolk are told apart by colour and
+  head; with four men we can do it with the pose as well.
+- [P3 the men, the sit] A sit facing us is the head 3 px lower, a lap in three lit rows, the knees' own light, and the feet where they stood. **What
+  says "sitting" side on is the far foot tucked back under the seat**; put ahead of the near one it read as a slide.
