@@ -1,0 +1,28 @@
+{
+ "piece": "yard_house_r2",
+ "round": 2,
+ "scores": "the polished house beside round 1: day 7 (6) / 7.5 (6.5), night 6.5 (5.5) / 7 (6); better in both",
+ "drawn_by": "yard2_f.py",
+ "files": {
+  "back": [
+   244,
+   222
+  ],
+  "front": [
+   244,
+   222
+  ],
+  "wing": [
+   244,
+   222
+  ],
+  "whole": [
+   244,
+   222
+  ],
+  "lamp": [
+   244,
+   222
+  ]
+ }
+}
