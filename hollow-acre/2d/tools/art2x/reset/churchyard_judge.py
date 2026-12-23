@@ -3,6 +3,7 @@
 
     python3 churchyard_judge.py <folder of today's screenshots>            builds the folder
     python3 churchyard_judge.py <the same> verify [tmp dir]                builds it again beside it and compares every file it wrote
+JUDGED: the folder stays as the critics had it. churchyard_f.py has had its four fixes since, so this no longer builds the same pictures.
 Round 1's pictures are kept in locked/churchyard_r1. Every piece has today's whole piece beside it, today_<name>, at 1x and 4x. Study pictures are the
 coordinator's to add."""
 import filecmp, os, sys

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""churchyard.py: the churchyard put together, ROUND 2. One plan for the funeral scene and for the play after it, in paces from the middle of
+"""churchyard.py: the churchyard put together, ROUND 2 and its four fixes. One plan for the funeral scene and for the play after it, in paces from the middle of
 the grave, so the two dress the same place.
 
   python3 churchyard.py show <dir> | check | export <dir>
@@ -83,13 +83,12 @@ def rows(state='open', lit_=False, who=True):
         k = 'caba'[i]
         A.append(('iron', FEN, piece('iron_' + k, lambda k=k: F.iron(k)), R + 12 + 64 * i - 5, FEN - F.BFOOT))
     A.append(('iron', FEN, piece('iron_end', lambda: F.iron('end')), R + 12 + 256 - 5, FEN - F.BFOOT))
-    for i in range(1, 4):                                                                                 # going away, three paces a bay; the first post is the run's own end
-        k = 'baba'[i]
+    for i in range(5):                                                                                   # going away, two paces a bay, up to the wall's foot
+        k = 'ababa'[i]
         v = piece('ironv_' + k, lambda k=k: F.iron_away(k))
-        if i == 3:                                                                                         # the last has no rail behind it: the wall is there
+        if i == 4:
             v = piece('ironv_last', lambda: last(v))
-        A.append(('iron_v', FEN - F.VBAY * i, v, R + 12 + 256 - 11, FEN - F.VBAY * i - 143))
-    A.append(('iron_v', FEN - 1, piece('ironv_near', near_), R + 12 + 256 - 11, FEN - 143))
+        A.append(('iron_v', FEN - 4 - F.VBAY * i, v, R + 12 + 256 - 11, FEN - 4 - F.VBAY * i - 111))
     for x in (L, R):
         A.append(('pier', FEN + 2, piece('pier', F.pier), x - 14, FEN + 2 - F.GAF))
     g = piece('gate_open', lambda: F.leaf_gate(True))
@@ -97,7 +96,8 @@ def rows(state='open', lit_=False, who=True):
     A += [('gate', FEN - 1, g, L + 9, FEN - 1 - F.GAF), ('gate', FEN - 1, mirror(g), R - 9 - g.w, FEN - 1 - F.GAF)]
     lm = piece('lamp' + '_lit' * lit_, lambda: F.lamp(lit_))
     A += [('lamp', y, lm, x - F.LAMPX, y - F.LAMPF) for (x, y) in LAMPS]
-    A.append(('bench', 446, piece('bench', F.bench), 186 - 38, 446 - 54))
+    b = piece('bench', bench_)
+    A.append(('bench', 446, b, 186 - b.w // 2, 446 - b.h + 1))
     if state != 'filled':
         A.append(('heap', 374, piece('heap', F.heap), 664 - 56, 374 - 68))
     if who:
@@ -106,18 +106,22 @@ def rows(state='open', lit_=False, who=True):
 
 
 def last(v):
+    """the last bay stops at the wall: 38 px of it"""
     c = Y.Cv(v.w, v.h)
     c.a = v.a.copy()
-    c.a[:F.VBAY] = 0
+    c.a[:111 - 74] = 0
+    c.a[:111 - 38, :7] = 0
+    c.a[:111 - 38, 16:] = 0
     return c
 
 
-def near_():
-    """the rail that leaves the front run's own end post"""
-    c = last(F.iron_away('a'))
-    c.a[:] = F.iron_away('a').a
-    c.a[F.VBAY + 6:] = 0
-    return c
+BENCH = os.path.join(HERE, '..', '..', '..', 'spr', 'lpc', 'obj', 'parkbench.png')                            # the game's own bench stays: ours didn't beat it
+
+
+def bench_():
+    a = np.asarray(Image.open(BENCH).convert('RGBA'))
+    b = np.nonzero(a[..., 3] > 0)
+    return _cv(a[b[0].min():b[0].max() + 1, b[1].min():b[1].max() + 1])
 
 
 def _cv(a):
@@ -141,7 +145,7 @@ def grave_top(im, state, wet=False):
     """over the grave: the coffin going down, the boards the bearers stand on. The ropes go last of all (ropes): the bearers hold them"""
     if state != 'down':
         return
-    c = piece('coffin', lambda: F.coffin(1))
+    c = piece('coffin', F.coffin)
     t = Image.new('RGBA', (VW, VH))
     paste(t, I(wetted(c, 'coffin') if wet else c), GX - 20, GY - 31 + 2)
     a = np.asarray(t).copy()
@@ -153,7 +157,7 @@ def grave_top(im, state, wet=False):
     paste(im, I(wetted(b, 'boards') if wet else b), GX - 62, GY - 64)
 
 
-BEAR = (('hollis', 'E', -57, -34), ('man', 'E', -58, 4), ('silas', 'W', 57, -34), ('man', 'W', 58, 4))        # finished people, there to hold the ropes: who, facing, their feet from the grave's middle
+BEAR = (('hollis', 'E', -57, -40), ('man', 'E', -56, 6), ('hollis', 'W', 57, -40), ('man', 'W', 56, 6))        # finished people, there to hold the ropes: who, facing, their feet from the grave's middle
 MEN = os.path.join(HERE, 'locked', 'people_m_r2')                                                           # the people's own artist keeps these; their first round stands in where the second isn't there yet
 if not os.path.isdir(MEN):
     MEN = MEN[:-1] + '1'
@@ -223,7 +227,8 @@ def pool(a, px, py, rx, ry, sd):
         for X in range(x0 + o, x0 + o + 3):
             if 0 <= y < VH and 0 <= X < VW and k[y, X] and y % 4:
                 a[y, X, :3] = Y.rgb(WTR[1])
-    for q, (fx, fy, R) in enumerate(((-.38, .0, 8.5), (.40, .15, 5.5))[:2 if rx > 20 else 1]):               # one ring opening, one just begun: each a lit lip with the dark of its trough inside
+    for q, (fx, fy, R) in enumerate(((-.36, .1, 7.0), (.40, .1, 7.0))[:2 if rx > 20 else 1]):               # one ring to a drop, all one size, whole: a lit lip with the dark of its trough inside
+        fx = 0 if rx <= 20 else fx
         cx, cy = px + fx * rx, py + fy * ry
         d = np.hypot(xs - cx, (ys - cy) * 2.2)
         a[k & (d < R - .8), :3] = Y.rgb(WTR[2])
@@ -395,8 +400,10 @@ def shadows(k=1.0, soft=False, who=True, state='open', night=False):
         S = np.zeros((m.shape[0] + 60, m.shape[1] + 60), bool)
         for q in range(L + 1):
             S[int(round(q * .34)) + (1 if soft else 0):, q:][:m.shape[0], :m.shape[1]] |= b
+        if n == 'church':                                                                               # no square corners in a shade
+            S = ndi.gaussian_filter(np.pad(S, 24).astype(float), 7)[24:-24, 24:-24] > .5
         if n == 'bench':                                                                                # the dark right under the seat
-            S[h - 6:h + 2, 7:70] = True
+            S[h - 6:h + 2, 5:c.w - 5] = True
         d = ndi.distance_transform_edt(S)
         A = np.where(S, np.where(d <= 1, al // 3, np.where(d <= 2, al * 2 // 3, al)), 0).astype(np.uint8)
         Y0, X0 = max(0, yy), max(0, x)
@@ -442,9 +449,15 @@ def wetted(c, n):
         amt = np.where(body & (L > hi), np.where(band, .52, .16), 0)
     else:
         amt = np.zeros(m.shape)
-        for q, v in ((1, .62), (2, .40)):
-            top = body & np.roll(out | ~m, q, 0) & ~(np.roll(out | ~m, q - 1, 0) if q > 1 else np.zeros_like(m))
-            amt = np.where(top & (f > -.25) & (L > 70), v, amt)
+        dark = np.zeros_like(m)
+        for q in (1, 2, 3, 4):                                                                          # wet stone and iron go darker where the rain sits
+            dark |= body & np.roll(out | ~m, q, 0)
+        dark &= (ys < c.h * .8) & (L > 60)
+        A = np.where(dark[..., None], A * np.array([.74, .77, .82]), A)
+        if n not in ('iron', 'gate', 'lamp'):                                                              # and one thin line of sky lies along the top, broken, on the lit side
+            one = body & np.roll(out | ~m, 2, 0) & ~np.roll(out | ~m, 1, 0) & (f > .02) & (L > 90)
+            one &= ys < np.nonzero(m)[0].min() + 14
+            amt = np.where(one, .55, 0)
     o.a[..., :3] = np.where(m[..., None], A + (P - A) * amt[..., None], A).astype(np.uint8)
     return o
 
@@ -453,11 +466,15 @@ def splashes(im, fr, state, seed=17):
     """where drops land: on stone, slate and timber a small crown; in the grass nothing shows but a spark"""
     rng = np.random.default_rng(seed)
     a = np.asarray(im).copy()
-    P, Q_ = Y.rgb('#e4ecee'), Y.rgb('#aebcc6')
+    P, Q_ = Y.rgb('#b9c4c9'), Y.rgb('#93a0a8')
     top = (fr > 0) & (np.roll(fr, 2, 0) != fr)                                                             # the upper edge of anything that stands
     ey, ex = np.nonzero(top)
-    pts = [(int(ex[i]), int(ey[i]), 1) for i in rng.permutation(len(ey))[:170]]
-    pts += [(int(rng.integers(4, VW - 4)), int(rng.integers(300, VH - 4)), 0) for _ in range(230)]
+    pts = [(int(ex[i]), int(ey[i]), 1) for i in rng.permutation(len(ey)) if ey[i] < 250 and ex[i] < 350][:26]                       # on the slates only: on a stone they were frost
+    w = path()
+    while len(pts) < 100:                                                                                 # and on the mud, where a drop shows
+        x, y = int(rng.integers(4, VW - 4)), int(rng.integers(300, VH - 4))
+        if w[y, x] > .6 and fr[y, x] == 0:
+            pts.append((x, y, 0))
     for (x, y, k) in pts:
         if not (4 < x < VW - 5 and 4 < y < VH - 3) or (state == 'down' and abs(x - GX) < 24 and abs(y - GY) < 34 and k == 0 and rng.random() < .5):
             continue
@@ -600,26 +617,22 @@ def pieces():
     """every piece by its export name: (canvas, foot, what it is)"""
     P = {'grave_open': (F.pit(), (62, 64), 'flat on the ground, its middle at the foot point; the opening is 50 x 76 about it'), 'grave_filled': (F.filled(), (62, 64), 'flat; the same middle'),
          'grave_filled_bare': (F.filled(False), (62, 64), 'flat, before the flowers'), 'coffin': (F.coffin(), (20, 31), "the lid's middle; draw it d x 30 px lower as it goes down, clipped to the opening"),
-         'grave_boards': (F.boards_(), (62, 64), 'over the coffin, under the bearers'), 'grave_ropes_up': (F.straps(.3), (78, 76), 'the coffin at the mouth; drawn last, over the bearers. straps(d) draws it for any depth: only the lower ends move'),
+         'grave_boards': (F.boards_(), (62, 64), 'over the coffin, under the bearers'), 'grave_ropes_up': (F.straps(.3), (78, 76), 'the coffin at the mouth; drawn last, over the bearers: their closed fists are in it. churchyard_f.straps(d, hands, fists=False) draws it for any depth and any hands'),
          'grave_ropes_down': (F.straps(1), (78, 76), 'the coffin at the bottom'), 'rope_coil': (F.coil(), (12, 16), 'the ropes taken up again'),
          'grave_heap': (F.heap(), (56, 68), 'the earth, a cloth over half, two spades'), 'grave_heap_bare': (F.heap(False, False), (56, 68), 'no cloth, no spades')}
-    P['coffin_b'] = (F.coffin(1), (20, 31), 'the same, its foot end in the lid\'s own wood: waiting beside the lock')
     for q in (0, 1):
         P['grave_ahead_' + 'ab'[q]] = (F.ahead(q), (46, 42), 'flat; dug ahead and boarded over, the opening 42 x 58 about its middle')
-        P['stone_block_%s_b' % 'ab'[q]] = (F.block(q, ('tree', 'urn')[q]), (F.SW // 2, F.SFOOT), 'one solid emblem: waiting beside the lock')
     for (k, f) in [(k, f) for k in ('side', 'back', 'us', 'half', 'hunch', 'mantle') for f in (0,)]:
         q, g = F.crow(k, f)
         P['crow_' + k] = (q, g, 'faces right or us; mirror it to face left')
     for n, f in MK.items():
-        f = {'block_a': lambda: F.block(0), 'block_b': lambda: F.block(1)}.get(n, f)
         P['stone_' + n if n[:4] != 'wood' else 'cross_' + n] = (f(), (F.SW // 2, F.SFOOT), '')
     for k in 'abc':
         P['iron_' + k] = (F.iron(k), (5, F.BFOOT), 'a bay of 64 px, its post at the foot point')
     P['iron_end'] = (F.iron('end'), (5, F.BFOOT), 'the last post')
     for k in 'ab':
-        P['iron_away_' + k] = (F.iron_away(k), (11, 143), 'a bay of 96 px (3 paces) going up the screen, its post at the near end, its rail reaching the next')
-    P['iron_away_last'] = (last(F.iron_away('a')), (11, 143), 'the far post, no rail behind it')
-    P['iron_away_near'] = (near_(), (11, 143), "only the rail, for where the run turns at the front run's end post")
+        P['iron_away_' + k] = (F.iron_away(k), (11, 111), 'a bay of 64 px (2 paces) going up the screen, its post at the near end')
+    P['iron_away_last'] = (last(F.iron_away('a')), (11, 111), 'the bay that stops at the wall: 38 px of rail and foot behind its post')
     P['gate_arch'] = (F.arch_sign(), (56, 112), 'oak, MARROW HOLLOW; its foot row is the piers\', and it goes behind them; the clear way under it is 66 px')
     P['gate_pier'] = (F.pier(), (14, F.GAF), 'one each side; the way through is 56 px')
     P['gate_leaf'] = (F.leaf_gate(), (2, F.GAF), 'shut; the other leaf is this one mirrored')
@@ -628,7 +641,6 @@ def pieces():
         P['wall_' + {'a': 'a', 'c': 'b', 'd': 'c', 'e': 'd', 'b': 'broken'}[k]] = (F.wall(k), (0, 43), '64 px a length, end to end; a crow stands 30 px above the foot row. One blank dressed stone, 14 x 11, for a small carved number: see number')
     P['church'] = (F.church(), (F.CDOOR, F.CHF), "the foot point is the door's middle; the walls stand on x -44 to 275 from it")
     P['church_lit'] = (F.church(True, NIGHTW), (F.CDOOR, F.CHF), 'the two windows by the tower lit')
-    P['bench'] = (F.bench(), (38, 54), '')
     P['lamp_post'] = (F.lamp(), (F.LAMPX, F.LAMPF), '')
     P['lamp_post_lit'] = (F.lamp(True), (F.LAMPX, F.LAMPF), 'the light sits 72 px above the foot')
     P['hill_tree'] = (F.hilltree(), (84, 164), 'crows sit at ' + ', '.join('(%d, %d)' % (x - 84, y - 164) for x, y, _, _ in F.PERCH) + ' from the foot')
@@ -706,8 +718,8 @@ def check():
     t(all(blank) and sum(r[0] == 'wall' for r in rows()) == 9, 'nine lengths of wall, a smooth blank stone in each, 12 x 9 clear')
     st = F.straps(.3)
     hy, hx = np.nonzero(st.m)
-    t(all(st.m[76 + b - 2:76 + b + 3, 78 + a - 2:78 + a + 3].any() for a, b in F.HANDS) and all(abs((GX + x) - (GX + h[0])) <= 16 and 10 <= (y - h[1]) <= 24 for (n, d, x, y), h in
-          zip(BEAR, F.HANDS[:1] + F.HANDS[1:2] + F.HANDS[2:3] + F.HANDS[3:])), 'each rope runs to a hand: %d bearers' % len(BEAR))
+    t(all(st.m[76 + b - 1:76 + b + 2, 78 + a - 1:78 + a + 2].all() for a, b in F.HANDS) and all(abs(x - h[0]) <= 5 and 11 <= (y - h[1]) <= 13 for (n, d, x, y), h in
+          zip(BEAR, F.HANDS)), 'each rope ends in a fist and each fist is on a hand: %d bearers' % len(BEAR))
     v = {k: view(k, s) for k, s in (('rain', 'down'), ('day', 'filled'), ('night', 'open'))}
     im = {k: lum(a) for k, a in v.items()}
     R_ = im['rain']
@@ -736,12 +748,12 @@ def check():
 # ---------------------------------------------------------------- for the builder
 def export(out):
     os.makedirs(out, exist_ok=True)
-    J = {'about': "The churchyard, round 2, waiting for the critics. 1 px = 1 game px, 32 px a pace. foot = the point that stands at (x, z). The place is laid out from the middle of the open "
+    J = {'about': "The churchyard, round 2 with its four fixes: stand-ins, over today's in every light. The bench stays the game's own (parkbench). 1 px = 1 game px, 32 px a pace. foot = the point that stands at (x, z). The place is laid out from the middle of the open "
                   "grave, in paces, x to the right and z toward us, so the funeral scene (src/cut3scenes.js) and the play after it can dress it the same way.", 'pieces': {}, 'place': {}}
     for n, (c, foot, note) in pieces().items():
         I(c).save(os.path.join(out, n + '.png'))
-        J['pieces'][n] = {'src': n + '.png', 'w': c.w, 'h': c.h, 'foot': list(foot), 'pending': 'round 2', **({'note': note} if note else {})}
-        if n in ('hill_tree', 'church', 'church_lit') or n.startswith(('stone', 'cross', 'gate', 'iron', 'lamp', 'bench', 'wall', 'crow')):
+        J['pieces'][n] = {'src': n + '.png', 'w': c.w, 'h': c.h, 'foot': list(foot), 'state': 'locked' if n == 'coffin' else 'stand-in', **({'note': note} if note else {})}
+        if n in ('hill_tree', 'church', 'church_lit') or n.startswith(('stone', 'cross', 'gate', 'iron', 'lamp', 'wall', 'crow')):
             m = Z.moon(c, 1.0)
             Image.fromarray(m).save(os.path.join(out, n + '_moon.png'))
             J['pieces'][n]['moon'] = n + '_moon.png'
@@ -749,7 +761,6 @@ def export(out):
     B['grave_open']['box'] = [-25, -38, 25, 38]
     B['church']['box'] = B['church_lit']['box'] = [-47, -60, 277, 0]
     B['church']['steps'] = B['church_lit']['steps'] = [-35, 0, 35, 9]
-    B['bench']['box'] = [-34, -16, 34, 0]
     B['grave_heap']['box'] = B['grave_heap_bare']['box'] = [-50, -16, 50, 0]
     B['hill_tree']['box'] = [-14, -8, 14, 0]
     for n in B:
@@ -758,7 +769,7 @@ def export(out):
             k = {'wall_a': 'a', 'wall_b': 'c', 'wall_c': 'd', 'wall_d': 'e', 'wall_broken': 'b'}[n]
             B[n]['number'] = [F.NUMB[k][0] + 1, F.NUMB[k][1] + 1, 12, 9]                                    # x, y on its canvas, w, h
         elif n.startswith('iron_away'):
-            B[n]['box'] = [-9, -6, 9, 0] if n.endswith('last') else [-6, -96, 6, 0]
+            B[n]['box'] = [-6, -38 if n.endswith('last') else -64, 6, 0]
         elif n in ('iron_a', 'iron_b', 'iron_c'):
             B[n]['box'] = [0, -8, 64, 0]
     pc = lambda x, y: [round((x - GX) / P32, 3), round((y - GY) / P32, 3)]
@@ -778,7 +789,7 @@ def export(out):
     pl['wall_x'] = [pc(268, 0)[0], pc(VW, 0)[0]]
     pl['crows_on_wall'] = [[pc(x, 0)[0], p, 'left' if f else 'right'] for x, p, f in CROWS]
     pl['wall_run'] = {'pieces': ['wall_' + {'a': 'a', 'c': 'b', 'd': 'c', 'e': 'd', 'b': 'broken'}[k] for k in 'dacbdaeca'], 'gap_x': [pc(460 + 24, 0)[0], pc(460 + 52, 0)[0]]}
-    pl['fence_away'] = {'bay_px': F.VBAY, 'x': pc(GATE + 42 + 12 + 256, 0)[0], 'post_feet_z': [pc(0, FEN - F.VBAY * i)[1] for i in range(4)]}
+    pl['fence_away'] = {'bay_px': F.VBAY, 'x': pc(GATE + 42 + 12 + 256, 0)[0], 'post_feet_z': [pc(0, FEN - 4 - F.VBAY * i)[1] for i in range(5)]}
     pl['paths'] = [{'points': [pc(*p) for p in pts], 'half_width_px': w} for pts, w in PATHS]
     pl['scene_origin'] = "the scene counts from the grave's foot: take 1.3 off every z here (CUT3_GR.z is -1.3)" 
     pl['play_origin'] = "the grave's middle is at [178.4, -42.2] in the valley today"

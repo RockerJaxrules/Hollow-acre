@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""churchyard_f.py: the churchyard's pixels, ROUND 2: the first place the player ever stands. Same rules as the farmhouse yard (yard_f.py on):
+"""churchyard_f.py: the churchyard's pixels, ROUND 2 and its four fixes: the first place the player ever stands. Same rules as the farmhouse yard (yard_f.py on):
 1 art px = 1 game px, 32 px a pace, light from the top left, one warm outline on things and none on the ground. Every pixel is typed or
 ruled by hand. The funeral scene (src/cut3scenes.js) and the play after it (src/story3.js) dress the same place, so the grave here is cut
 to their own opening: 50 x 76 px about its middle.
@@ -220,29 +220,44 @@ def boards_():
     return c
 
 
-HANDS = ((-45, -46), (-45, -14), (45, -46), (45, -14))                              # where the scene's bearers hold them, from the grave's middle
+HANDS = ((-53, -52), (-53, -6), (53, -52), (53, -6))                                # the bearers' closed fists, from the grave's middle: back, front, a side
 
 
-def straps(down=1.0, hands=HANDS, end=6):
-    """the two ropes with his weight on them: from the bearers' hands, over the grave's edge, straight down and under the coffin. Each is one tight
-    line a side with a hand's length hanging free. hands: the four holds, back then front on each side. Canvas 156 x 140, middle at (78, 76)"""
+def straps(down=1.0, hands=HANDS, end=5, fists=True):
+    """the two ropes with his weight on them: out of a closed fist, sagging a little, over the timber and down under the coffin's edge. Two px of rope, no
+    outline: it is lit along its top, and it throws a line of shade on the timber. hands: the four holds, back then front on each side. Canvas 156 x 140,
+    middle at (78, 76)"""
     c = Cv(156, 140)
     dp = 30 * down
     for i, (hx, hy) in enumerate(hands):
         s = -1 if hx < 0 else 1
         q = i % 2                                                                          # 0 the back rope, 1 the front one
-        yi = -GH / 2 + (18, 50)[q] + dp * .55
-        a, b = (78 + s * (14.5 - 2.5 * q), 76 + yi + 5), (78 + hx, 76 + hy)
-        n = int(max(abs(b[0] - a[0]), abs(b[1] - a[1])) * 2)
-        P = [(a[0] + (b[0] - a[0]) * t / n, a[1] + (b[1] - a[1]) * t / n + 1.2 * np.sin(np.pi * t / n)) for t in range(n + 1)]
-        P += [(b[0] + s * t * .22, b[1] + t) for t in range(end + 1)]                         # past the hands it just hangs
+        a = (hx, hy)
+        b = (s * (17 - 2 * q), -GH / 2 + (18, 50)[q] + dp * .55 + 1)
+        n = 220
+        P = [(78 + a[0] + (b[0] - a[0]) * t / n, 76 + a[1] + (b[1] - a[1]) * t / n + 5.0 * np.sin(np.pi * t / n)) for t in range(n + 1)]
+        by = {}
         for (x, y) in P:
-            c.r(int(round(x)) - 1, int(round(y)) - 1, int(round(x)) + 2, int(round(y)) + 2, OUT)
-        for t, (x, y) in enumerate(P):
-            k = (int(round(x)) * 2 + int(round(y))) % 5
-            X, Y_ = int(round(x)), int(round(y))
-            c.r(X, Y_, X + 1, Y_ + 1, '#b39a6e' if k > 1 else '#8b7350')
-            c.px(X, Y_, '#e3d0a4' if k > 1 else '#b39a6e')
+            by.setdefault(int(round(x)), []).append(int(round(y)))
+        for x, Y_ in by.items():
+            y0, y1 = min(Y_), max(Y_) + 1
+            if 25 <= abs(x - 78) <= 37:
+                c.r(x, y1 + 1, x, y1 + 1, '#4a3a38')
+            c.r(x, y0, x, y1, '#8d7350')
+            c.r(x, y0, x, max(y0, y1 - 1), '#d3bd8e' if x % 4 else '#ab9468')
+        X, Y0 = 78 + int(round(b[0])), 76 + int(round(b[1]))
+        c.r(X, Y0, X, Y0 + 2, '#5f4a36')                                                         # gone under him
+        x, y = 78 + hx, 76 + hy
+        for t in range(end + 3):                                                                # past the fist it just hangs
+            c.px(x + s * (1 + (t > 5)), y + t, '#c4ad7f' if t % 3 else '#8d7350')
+        if fists:
+            c.grid(x - 3, y - 2, """
+.oooo.
+osssdo
+osdsdo
+oddddo
+.oooo.
+""", {'o': OUT, 's': '#e2ab87', 'd': '#b67359'})
     return c
 
 
@@ -294,49 +309,34 @@ def heap(cloth=True, spades=True):
         c.grid(x, y, '.fe.\nfeed\n.dd.', {'f': STN[4], 'e': STN[3], 'd': STN[1]})
     W.calm(c)
     if cloth:                                                                                  # the canvas: over the right shoulder, its hem in folds, a corner turned back
-        CL = ['#2a383d', '#40565a', '#5a7571', '#7c978c', '#a9bcab']                              # oilcloth, once green: nothing else here is, so it can't be stone
+        CL = ['#2c3d42', '#41595b', '#5b7772', '#7b958a', '#a0b3a2']                              # oilcloth, once green: nothing else here is, so it can't be stone
         a = np.arange(WD)
-        FO = [(60, 57), (66, 67), (73, 78), (80, 88), (87, 97), (93, 105)]                          # the folds: where each leaves the ridge, where it meets the hem
-        bx = np.array([q for _, q in FO], float)
-        near = np.abs(a[:, None] - bx[None, :]).min(1)
-        hem = 63 + np.clip(3.2 - near * .75, 0, 3.2) - 10 * np.clip((62 - a) / 8, 0, 1) - 3 * np.clip((a - 100) / 6, 0, 1)      # it hangs lowest where a fold comes down
-        k = (m | np.roll(m, -2, 0) | np.roll(m, -3, 0) | np.roll(m, 1, 0)) & (xs > 56 - np.clip(ys - 34, 0, 30) * .16) & (ys < hem[None, :]) & (xs < 109)
-        k = ndi.binary_fill_holes(ndi.binary_opening(k, iterations=1))
-        tp = np.array([np.nonzero(k[:, x])[0].min() if k[:, x].any() else 0 for x in range(WD)])
-        t_ = np.clip((ys - tp[None, :]) / np.maximum(hem[None, :] - tp[None, :], 1), 0, 1)
-        c.on(k, CL[2])
-        c.on(k & (xs > 84 + 8 * t_), CL[1])
-        c.on(k & (t_ < .30) & (xs < 92), CL[3])                                                    # the ridge looks at the sky
-        for i, (xa, xb) in enumerate(FO):
-            for y in range(HT):
-                for x in range(WD):
-                    if not k[y, x] or t_[y, x] < .10 + .12 * (i % 2):
-                        continue
-                    d = x - (xa + (xb - xa) * t_[y, x])
-                    w_ = 1 + 2.6 * t_[y, x]
-                    if 0 <= d < w_ * .8:
-                        c.px(x, y, CL[0 if d < 1 and t_[y, x] > .35 else 1])
-                    elif -w_ <= d < 0:
-                        c.px(x, y, CL[4 if i < 3 and d >= -1.6 else 3])
-        h_ = k & ~np.roll(k, -4, 0)                                                              # the hem: a band turned under and stitched, an eyelet to each fold
-        c.on(h_ & ~np.roll(h_, 1, 0), CL[1])
-        c.on(h_ & np.roll(h_, 1, 0), CL[3])
-        c.on(h_ & np.roll(h_, 1, 0) & (xs > 90), CL[2])
+        hem = 62 + 1.8 * np.sin(a * .42) - 13 * np.clip((64 - a) / 11, 0, 1)
+        k = m | np.roll(m, -2, 0)
+        k &= (xs > 53 + (ys - 34) * .30) & (ys < hem[None, :]) & (xs < 108)
+        k = ndi.binary_opening(k, iterations=1)
+        ph = (xs - 58) * .40 - (ys - 34) * .012 * (xs - 74)                                       # folds hang from the ridge and spread toward the hem
+        dn = np.clip((ys - 36) / 22, 0, 1)
+        v = .46 - .55 * np.clip((xs - 66) / 44, -.4, 1) + (.10 + .42 * dn) * np.sin(ph) + .22 * (ys < 40)
+        tones(c, k, v, CL, (-.30, .06, .44, .80))
         e = k & ~np.roll(k, -1, 0)
-        c.on(e, CL[0])
-        for xb in (62, 72, 83, 92, 101):
-            y = np.nonzero(k[:, xb])[0]
+        h2 = k & ~np.roll(k, -3, 0) & ~e                                                         # a stitched hem, an eyelet every so often
+        c.on(h2, CL[3])
+        c.on(h2 & (xs > 88), CL[2])
+        c.on(e | (k & ~np.roll(k, 1, 1) & (ys > 44)), CL[0])
+        for x in range(60, 104, 9):
+            y = np.nonzero(k[:, x])[0]
             if len(y):
-                c.px(xb, y.max() - 2, OUT)
+                c.px(x, y.max() - 2, CL[0])
         c.on(np.roll(e, 1, 0) & m & ~k, EAR[0])
-        c.on(k & ~np.roll(k, 1, 1) & (ys > tp[None, :] + 2), CL[4])                                  # its near edge, turned up to the light
         c.on(k & ~np.roll(k, 1, 0), CL[4])
-        for (x, y, w_, h_2) in ((68, 33, 11, 7),):                                                    # one stone to hold it down
-            s_ = ((xs - x - w_ / 2) / (w_ / 2)) ** 2 + ((ys - y - h_2 / 2) / (h_2 / 2)) ** 2 <= 1.05
+        W.calm(c)
+        for (x, y, w_, h_) in ((70, 34, 10, 7), (90, 50, 8, 6)):                                       # and stones to hold it down
+            s_ = ((xs - x - w_ / 2) / (w_ / 2)) ** 2 + ((ys - y - h_ / 2) / (h_ / 2)) ** 2 <= 1.05
             c.on(ndi.binary_dilation(s_), OUT)
             c.on(s_, STN[3])
             c.on(s_ & (ys <= y + 2), STN[5])
-            c.on(s_ & (ys >= y + h_2 - 1), STN[1])
+            c.on(s_ & (ys >= y + h_ - 1), STN[1])
     body = Cv(WD, HT)
     body.over(c)
     W.ring_out(body)
@@ -385,12 +385,9 @@ def filled(flowers=True):
     v_ = .52 + np.maximum(lit(ndi.gaussian_filter(H, 2), .95), -.34) + lit(lumps(PW, PH, pts), .24) + nz(PW, PH, 13, 43) * .30
     tones(c, m, v_, EAR, (-.60, .04, .40, .84))
     c.on(m & (d > .86) & (u + .5 * v > .2) & (nz(PW, PH, 2, 49) + .5 * nz(PW, PH, 5, 50) > .02), EAR[2])                 # its lee side runs out into loose crumbs and ends no harder than it began
-    for (x, y, w, h, t) in ((49, 58, 11, 9, .3), (62, 74, 12, 10, -.25)):                                             # where the back of a spade patted it down: a lit edge and no more
-        k = (np.abs(xs - x - w / 2 - (ys - y) * t) < w / 2) & (ys >= y) & (ys < y + h) & m
-        c.on(k & (v_ > .1), EAR[3])
-        c.on(k & (ys == y), EAR[4])
-        c.on(k & ~np.roll(k, 1, 1) & (ys < y + h - 2), EAR[4])
-        c.on(k & ~np.roll(k, -1, 1) & (ys > y + 1), EAR[2])
+    cr = m & (np.abs((xs - 58) + (ys - 62) * .10 + 3 * np.sin(ys * .11)) < 2.6 + n * 5) & (ys > 38) & (ys < 88)             # the crest, where it takes the sky: one broken line of light and its breadth
+    c.on(cr, EAR[3])
+    c.on(cr & (xs - 57 + (ys - 62) * .10 + 3 * np.sin(ys * .11) < 0) & (nz(PW, PH, 5, 47) > -.16), EAR[4])
     W.calm(c)
     G_ = ('.dc.\ndccb\nbba.', 'dc.\nccb\n.ba', '.c\nbb', 'dccb\n.ba.', 'c\nb')
     P = {'d': EAR[4], 'c': EAR[3], 'b': EAR[2], 'a': EAR[1]}
@@ -887,72 +884,68 @@ oooooooo
     return t
 
 
-VBAY = 96
+VBAY = 64
 
 
 def iron_away(k='a'):
-    """a bay going away, three paces: a post whole and by itself on its own dressed stone, and behind it one thin straight rail over the grass to the next, two
-    short spikes on it. The rail is a third of the post's width, so neither is mistaken for the other. Canvas 24 x (96 + 50), post at x 11, foot
-    row 143; step 96"""
+    """a bay going away, two paces: the dressed foot runs up the picture with its top in the light; at the near end a post you can count, and between it
+    and the next only the thin rail with three plain picket tips. Canvas 24 x (64 + 50), post at x 11, foot row 111; step 64"""
     H = VBAY + 50
-    F = H - 3
     c = Cv(24, H)
+    F = H - 3
     ys, xs = grid(24, H)
-    far = F - VBAY
-    ya, yb = far + 2, F - 40                                                                     # from the far post's stone to behind this one's ball
-    c.r(9, ya, 13, yb, OUT)
-    c.r(10, ya, 10, yb, IRN[4])
-    c.r(11, ya, 11, yb, IRN[3])
-    c.r(12, ya, 12, yb, IRN[1])
-    for q in (1, 2):
-        y = int(ya + 2 + (yb - ya) * (q - .35) / 2)
-        if (k, q) == ('b', 1):                                                                    # one is gone: its stump
-            c.r(8, y, 14, y + 2, OUT)
-            c.r(9, y + 1, 13, y + 1, '#7d5138')
-            continue
-        c.grid(7, y - 7, """
-....o....
-...oio...
-...oho...
-..oihgo..
-..oihgo..
-...oho...
-.ooooooo.
-.oiihhgo.
-.ooooooo.
-""", {'o': OUT, 'i': IRN[4], 'h': IRN[3], 'g': IRN[1]})
+    n = nz(24, H, 5, 450 + ord(k))
+    f = (xs >= 6) & (xs <= 17) & (ys <= F - 5) & (ys >= F - 5 - VBAY)
+    e = (xs >= 6) & (xs <= 17) & (ys > F - 5) & (ys <= F)
+    c.on(f, STN[4])
+    c.on(f & (n > .15), STN[5])
+    c.on(f & (n < -.18), STN[3])
+    c.on(f & (xs >= 15), STN[2])
+    c.on(f & (xs == 6), STN[5])
+    c.on(e, STN[2])
+    c.on(e & (ys > F - 2), STN[1])
+    y = F - 36 - (4 if k == 'a' else -5)
+    c.r(6, y, 17, y, STN[1])
+    c.r(6, y + 1, 16, y + 1, STN[5])
+    m = (nz(24, H, 8, 460 + ord(k)) > .2) & (f | e)
+    c.on(m, MOS[1])
+    c.on(m & ~np.roll(m, 1, 0), MOS[2])
+    t = Cv(24, H)
+    t.over(c)
+    W.ring_out(t)
+    t.a[:F - 5 - VBAY] = 0
+    i = Cv(24, H)
+    for y in range(max(0, F - 31 - VBAY), F - 31):                                                   # the rail, seen along
+        i.r(10, y, 12, y, OUT)
+        i.px(11, y, IRN[3])
+    for q in (1, 2, 3):                                                                            # three tips, no knobs
+        y = F - 34 - q * 16
+        i.grid(9, y - 4, "..o..\n.oio.\noihgo\noihgo\n.ogo.\n.ooo.", {'o': OUT, 'i': IRN[4], 'h': IRN[3], 'g': IRN[1]})
     p = Cv(24, H)
-    b = standing(24, H, (xs >= 2) & (xs <= 20) & (ys >= F - 5) & (ys <= F), 7, STN, 470 + ord(k), F + 1, .5, wet=False)
-    p.over(b)
-    W.ring_out(p)
-    p.r(6, F - 34, 16, F - 8, OUT)                                                               # the post: 9 px of iron, a foot, a collar, a ball
-    p.r(7, F - 34, 8, F - 9, IRN[4])
-    p.r(9, F - 34, 11, F - 9, IRN[3])
-    p.r(12, F - 34, 13, F - 9, IRN[2])
-    p.r(14, F - 34, 15, F - 9, IRN[1])
-    p.r(4, F - 12, 18, F - 8, OUT)
-    p.r(5, F - 11, 17, F - 9, IRN[2])
-    p.r(5, F - 11, 13, F - 11, IRN[4])
-    p.r(14, F - 10, 17, F - 9, IRN[1])
-    p.grid(4, F - 46, """
-.....ooooo.....
-....oiihhgo....
-...oiiihhhgo...
-...oiihhhggo...
-...ohhhhgggo...
-....ohhgggo....
-.....ooooo.....
-...ooooooooo...
-..oiiihhhhggo..
-.oiiihhhhhgggo.
-.ooooooooooooo.
+    p.r(7, F - 36, 15, F - 5, OUT)                                                                  # the post: seven px of iron and a ball
+    p.r(8, F - 36, 9, F - 6, IRN[4])
+    p.r(10, F - 36, 11, F - 6, IRN[3])
+    p.r(12, F - 36, 13, F - 6, IRN[2])
+    p.r(14, F - 36, 14, F - 6, IRN[1])
+    p.grid(5, F - 46, """
+....ooooo....
+...oiihhgo...
+..oiiihhhgo..
+..oiihhhggo..
+..ohhhhgggo..
+...ohhgggo...
+....ooooo....
+..ooooooooo..
+.oiiihhhhggo.
+.ooooooooooo.
 """, {'o': OUT, 'i': IRN[4], 'h': IRN[3], 'g': IRN[1]})
-    if k == 'b':
-        p.r(8, F - 16, 8, F - 12, '#7d5138')
-        p.r(9, F - 14, 10, F - 12, '#5c3c30')
-    c.over(p)
-    sod(c, F, 47 + ord(k), 3, 19, tall=.8)
-    return c
+    p.r(6, F - 9, 16, F - 5, OUT)
+    p.r(7, F - 8, 15, F - 6, IRN[2])
+    p.r(7, F - 8, 12, F - 8, IRN[4])
+    t.over(i)
+    t.over(p)
+    sod(t, F, 47 + ord(k), 5, 18, tall=.6)
+    return t
 
 
 # ================================================================ the gate
@@ -1090,9 +1083,13 @@ def arch_sign(word='MARROW HOLLOW'):
     for s_ in (-1, 1):                                                                          # the posts it is pegged to
         x = mid + s_ * 42
         c.r(x - 5, F - 80, x + 5, F - 58, OUT)
-        c.r(x - 4, F - 79, x + 4, F - 58, OAK[2])
-        c.r(x - 4, F - 79, x - 2, F - 58, OAK[4])
-        c.r(x + 2, F - 79, x + 4, F - 58, OAK[1])
+        c.r(x - 4, F - 79, x + 4, F - 59, OAK[2])
+        c.r(x - 4, F - 79, x - 2, F - 59, OAK[4])
+        u = mid + s_ * 34                                                                           # an iron bracket: up off the pier's cap, its arm out under the board
+        c.r(u - 2, F - 78, u + 2, F - 58, OUT)
+        c.r(u - 1, F - 78, u, F - 59, IRN[3])
+        c.r(u + 1, F - 78, u + 1, F - 59, IRN[1])
+        c.r(x + 2, F - 79, x + 4, F - 59, OAK[1])
         c.r(x - 4, F - 79, x + 4, F - 78, OAK[1])
     band = (np.abs(xs - mid) <= 49) & (ys >= top(xs)) & (ys <= top(xs) + 15)
     band &= ~((np.abs(xs - mid) > 47) & ((ys < top(xs) + 2) | (ys > top(xs) + 13)))
@@ -1176,7 +1173,7 @@ def wall(k='a'):
         q += 1
     nx, ny = NUMB[k]                                                                             # one dressed stone a length, smooth and blank: the place for a small carved number
     t = (xs >= nx) & (xs < nx + 14) & (ys >= ny) & (ys < ny + 11)
-    c.on(ndi.binary_dilation(t, np.ones((3, 3))) & body, STN[0])
+    c.on(ndi.binary_dilation(t, np.ones((3, 3))) & body, STN[1])
     c.on(t, STN[3])
     c.on(t & (ys == ny), STN[4])
     c.on(t & (xs == nx), STN[4])
@@ -1304,7 +1301,7 @@ oooooooooooooo
     for x in (7, 21):
         c.grid(x, F - 57, ".oo.\noigo\nohgo\n.oo.", {'o': OUT, 'i': IRN[4], 'h': IRN[2], 'g': IRN[1]})
     P = {'o': OUT, 'i': IRN[4], 'h': IRN[2], 'g': IRN[1], 'm': IRN[3]}
-    P.update({'a': '#5d6b78', 'b': '#7f8f98', 'c': '#a9b6b8', 'f': '#4c4a50', 'w': '#6a5a48'} if not lit_ else {'a': '#d98a34', 'b': '#f0b04c', 'c': '#ffd98a', 'f': '#fff4cf', 'w': '#ffe9ae'})
+    P.update({'a': '#5d6b78', 'b': '#7f8f98', 'c': '#a9b6b8', 'f': '#8d979b', 'w': '#98a2a4', 'm': BRS[1]} if not lit_ else {'a': '#d98a34', 'b': '#f0b04c', 'c': '#ffd98a', 'f': '#fff4cf', 'w': '#ffe9ae', 'm': BRS[2]})                                    # one flame, a brass burner over it: no dark bar
     c.grid(7, F - 83, """
 ........oo........
 .......oimo.......
@@ -1316,14 +1313,14 @@ oooooooooooooo
 ...oihhhhhhhgggo..
 ..oiihhhhhhhhgggo.
 ..oooooooooooooooo
-...ocbbbohobbaao..
-...ocbbbohobbaao..
-...ocbbwohowbaao..
-...obbwfohofwbao..
-....obwfohofwao...
-....obwfohofwao...
-....obbwohowaao...
-....oobbohobaoo...
+...ocbbbbmmbbaao..
+...ocbbbbmmbbaao..
+...ocbbwwmmwbaao..
+...obbwffffffbao..
+....obwffffffao...
+....obwffffffao...
+....obbwffffaao...
+....oobbwwwbaoo...
 .....oooooooo.....
 .....oiihhggo.....
 ......oohhoo......
@@ -1751,21 +1748,22 @@ def church(lit_=False, lights=(1, 1, 0, 0)):
 # face us or half face us are drawn here to stand beside it.
 CRW = {'o': '#130e1a', 'a': '#262233', 'b': '#373650', 'c': '#525673', 'd': '#8089ab', 'p': '#635e66', 'q': '#a19a9c', 'e': '#f4dc94'}
 _CROW = {'us': """
-.....ooooo.....
-....occbbao....
-...ocdcbbaao...
-...ocebbbeao...
-...obbqqpbao...
-....obqppao....
-...occbpbbao...
-..occcbbbbaao..
-..ocdcbcbbaao..
-..obccbcbbaao..
-..obbcbbbaaao..
-...obbbbaaao...
-....obbaaao....
-.....oaaao.....
-.....p.op.p....
+......oooo......
+.....ocdbbo.....
+...oocbbebbo....
+.oqqppbbbbao....
+..oooobbbaao....
+.....ocbbaaoo...
+...oocdcbbbaaoo.
+..occdccbbbaaaao
+.oodccbcbbbaabao
+.obdcbccbbaabbao
+.obccbcbbbaabaao
+..obbbbbbaaaaao.
+...obbbbaaaaoo..
+....oobaaaoo....
+......oaao......
+.....pp.pp......
 """, 'half': """
 ......ooooo.....
 .....ocdbbao....
@@ -1783,19 +1781,20 @@ _CROW = {'us': """
 .oao..oooo......
 .oo...p..p......
 """, 'hunch': """
-...ooooooo...
-..occdbbbao..
-.ocdcbbbbaao.
-.ocebbbbeaao.
-ocbbbqqpbbaao
-occbbqppbbaao
-ocdcbbpbbbaao
-obccbbbbbbaao
-oabcbbcbbaaao
-.oabbbbbbaao.
-.ooaabbaaaoo.
-...ooaaaoo...
-....p..p.....
+....ooooo.......
+...ocdbbao......
+.ooobbebbao.....
+oqqppbbbbbaoo...
+.oooobbbbaabao..
+...occdbbaabbao.
+..occddcbbabbao.
+..ocdccbcbaabaao
+..obccbbbbaabaao
+..oabbbbbaaaaao.
+...oabbbaaaaaoo.
+....oaaaaaoooao.
+.....oooooo.ooo.
+......p..p......
 """, 'mantle': """
 .oo...............oo.
 ocbo.............obao
@@ -1813,7 +1812,7 @@ ocdbo...ooooo...obbao
 ........ooooo........
 ........p...p........
 """}
-CROWP = {'us': (15, 7), 'half': (16, 7), 'hunch': (13, 6), 'mantle': (21, 10)}
+CROWP = {'us': (15, 7), 'half': (16, 7), 'hunch': (13, 7), 'mantle': (21, 10)}
 
 
 def crow(pose, left=False):
