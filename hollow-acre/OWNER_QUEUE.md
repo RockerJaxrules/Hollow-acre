@@ -843,3 +843,6 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       runs; chapters 5, 6 and 7 are played one after another. Four old lines in people's houses that put a child near harm are rewritten.
   81. HER FACE IN EVERY MOOD: the code that paints worry and fear still aimed at the old face. On the new one it left a smudge on the chin and would have
       drawn a second mouth. Being fixed and tested.
+  82. CAITLYN'S CHAT PORTRAIT, ROUND 1: 4 / 4.5 against 5 / 5.5 for today's and 8 to 8.5 for the hidden ones, so it does not go in. What wins is the new
+      way of showing it: the figure stands on the talk box, without a frame. That is kept. The hair (a flat hood), the hands and the cloth are
+      practised on their own first; round 2 is drawn from a new outline, with her hand at her glasses.
