@@ -701,4 +701,8 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       yard. The normal game changes only on a pass. Caitlyn and Agnes, round 2: 6 / 6 and 6 / 6.5 (bars 7.5 and 7), so NOT PASSED, but better than
       today's and than round 1 in both. The artist's additions, which the owner can cut: Agnes's lavender shawl and bun ribbon, Caitlyn's belt and
       rolled cuffs, and her long black cardigan at the funeral.
+  43. THE YARD, ROUND 3: the polished house (day 7.5 / 7.5, night 7 / 7), well (7 / 7), block, box, fence across and the crisp night are adopted. Grass, its edge,
+      dirt, soil and the oak are short of their bars by 0.5 to 1.5 and beat today's, so they stand in behind ?v3=1. The bushes, the woodpile and the fence
+      going away don't beat today's, so today's stay. Round 4 is small; what still falls short is parked, and the artist moves to the churchyard,
+      the first place the player walks.
 
