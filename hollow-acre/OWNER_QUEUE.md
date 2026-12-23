@@ -835,3 +835,6 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   78. TUCK'S SIDE GROWL GOES IN as a stand-in. The first drawing of the new one was a dog at last (5.5 / 5.5) but its loose red patch could pass for a
       wound. Now it is one collar round his neck with a brass tag; after dark the red turns to plain leather and the tag catches a little light, in
       every pose, so nothing on him can be taken for blood.
+  79. HOLLIS'S GARAGE AND EZRA'S FEED SHOP, ROUND 1. Garage 6.5 / 7, feed shop 6.5 / 6.5, the garage at night 7 / 7.5 as a whole picture; the hidden
+      houses scored up to 8 / 9, so neither passes, but both beat today's in both critiques and go in after one fix pass. The dog's bed read as a
+      pie and is drawn new; calmer roofs; the truck's edges by hand; the feed shop shuts its doors after dark. Next: the parsonage and Gideon's forge.
