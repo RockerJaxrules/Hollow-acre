@@ -82,7 +82,17 @@ def has_walk(who, f):
 
 def walk_layers(who, f, k):
     """walk frame k (1-8, today's columns) as a layer list"""
-    return [(C.part(rows), x0, y0) for x0, y0, rows in P.WALK[who][f][k - 1]]
+    lib = dict({n: (x, y, r) for n, x, y, r in P.PARTS[who][f]}, **P.VARIANTS[who][f])
+    lib.update(P.STEPS[who][f])
+    out = []
+    for name, dx, dy, *cut in P.WALK[who][f][k - 1]:
+        x0, y0, rows = lib[name]
+        rows = C.part(rows)
+        if cut:
+            a, b = max(0, cut[0] - y0), cut[1] - y0 + 1
+            rows, y0 = rows[a:b], y0 + a
+        out.append((rows, x0 + dx, y0 + dy))
+    return out
 
 
 def walk_chars(who, f, k):
@@ -168,6 +178,25 @@ def check():
                         bad.append('%s: the breath moves the face (row %d)' % (tag, ys.min()))
                     if (c[59:] != rest[59:]).any():
                         bad.append('%s: the breath moves the feet' % tag)
+        for f in FACINGS:
+            if not has_walk(who, f):
+                continue
+            seen = [chars(who, f).tobytes()]
+            for k in range(1, 9):
+                c = walk_chars(who, f, k)
+                tag = '%s %s walk %d' % (who, f, k)
+                miss = {str(v) for v in np.unique(c)} - set(pal) - {'.'}
+                if miss:
+                    bad.append('%s: letters with no colour %s' % (tag, sorted(miss)))
+                    continue
+                bad += ['%s: open fill pixel %s at %d,%d' % (tag, e[3], e[1], e[2]) for e in C.lint(c, edge_ok=EDGE_OK)]
+                bad += ['%s: a speck %s at %d,%d' % (tag, e[2], e[0], e[1]) for e in lone(c)]
+                x0, y0, x1, y1 = box(c)
+                if x0 < 1 or x1 > FW - 2 or y0 < 2 or y1 > FH - 1 or y1 < SOLE - 2:
+                    bad.append('%s: past the frame, or off the ground (%d-%d, %d-%d)' % (tag, x0, x1, y0, y1))
+                if c.tobytes() in seen:
+                    bad.append('%s: a copy of another frame' % tag)
+                seen.append(c.tobytes())
         if set(pal) - used:
             bad.append('%s: letters never drawn %s' % (who, sorted(set(pal) - used)))
         if len({chars(who, f).tobytes() for f in FACINGS}) < 4 or (chars(who, 'W') == chars(who, 'E')[:, ::-1]).all():
@@ -203,6 +232,8 @@ def write(out):
             for k in range(4):
                 im.paste(Image.fromarray(rgba(who, f, k)), (k * FW, IDLE_ROW[f] * FH))
             im.paste(Image.fromarray(rgba(who, f)), (0, WALK_ROW[f] * FH))      # walk column 0 is idle column 0
+            for k in range(1, 9) if has_walk(who, f) else ():                   # a facing with no walk yet stays empty
+                im.paste(Image.fromarray(walk_rgba(who, f, k)), (k * FW, WALK_ROW[f] * FH))
         im.save(os.path.join(out, who + '.png'))
         print('wrote', os.path.join(out, who + '.png'))
 

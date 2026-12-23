@@ -6,8 +6,8 @@
   cold_1x / _4x               every person facing S and E in a mixed order, no names: the cold read
   <person>_1x / _4x           the new sprite over today's own, columns S E N W
   <person>_values_4x          the same sheet in four flat values; <person>_grey_4x in grey; <person>_night_4x under the moon grade
-  <person>_idle_4x, .gif      the idle's four frames (rest, the breath twice, the blink) facing S E N W; the loop at the game's 3 a second
-  <person>_walk_1x / _4x, gif the walk's 8 frames, new over today's, and its loops at the game's pace (only the facings drawn so far)
+  <person>_idle_4x, .gif      the idle's four frames (rest, the breath twice, the blink) facing S E N W; the loop as the game plays it (3 a second, one blink in three)
+  <person>_walk_1x / _4x, gif the walk's 8 frames, new over today's, and its loops at the town's 17 a second (only the facings drawn so far)
   outlines_1x / _4x           her and them as solid shapes, S E N W
   scale_1x / _3x              them beside her on the farm's grass, S and then E; the row under it the same people as today draws them
   funeral_1x / _3x            the line-up in black on the same grass, by day and under the moon grade (a swap of ramps, no redraw)
@@ -92,7 +92,7 @@ def main(out):
             grid([[fn(a) for a in r] for r in rows], labs, list(F), 4, 40).save(j('%s_%s_4x.png' % (name, tag)))
         idle = [[P.rgba(w, f, k) for k in range(4)] for f in F]
         grid(idle, list(F), ['rest', 'breath', 'breath', 'blink'], 4, 40).save(j(name + '_idle_4x.png'))
-        gif([[r[k] for k in (0, 1, 2, 1, 0, 1, 2, 3)] for r in idle], j(name + '_idle.gif'), 333)
+        gif([[r[k] for k in (0, 1, 2, 3, 0, 1, 2, 0, 0, 1, 2, 0)] for r in idle], j(name + '_idle.gif'), 333)
         walks = [f for f in F if P.has_walk(w, f)]
         if walks:
             rows, labs = [], []
@@ -101,8 +101,8 @@ def main(out):
                 labs += ['new ' + f, 'today']
             for s in (1, 4):
                 grid(rows, labs, [str(k) for k in range(1, 9)], s, 40).save(j('%s_walk_%dx.png' % (name, s)))
-            gif(rows[::2], j(name + '_walk.gif'), 100)
-            gif(rows[1::2], j(name + '_walk_today.gif'), 100)
+            gif(rows[::2], j(name + '_walk.gif'), 60)
+            gif(rows[1::2], j(name + '_walk_today.gif'), 60)
     people = [[P.her(f) for f in F]] + [[P.rgba(w, f) for f in F] for w in P.IDS]
     for s in (1, 4):
         grid([[solid(a) for a in r] for r in people], ['her'] + [P.NAMES[w] for w in P.IDS], list(F), s, 50).save(j('outlines_%dx.png' % s))

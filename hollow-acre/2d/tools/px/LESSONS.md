@@ -7077,19 +7077,20 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   offset give the Hollow twelve poses from 49 parts; lint each composed pose, since an offset opens edges the parts hide.
 
 ## The townsfolk at her density (P3, reset/people_f.py; r1: Caitlyn and Agnes; pending the critic)
-- [P3 people r1, measured first] Heads, crown line to chin line, facing S (Sun Haven's from npc_static_sprites on a 3x ruler, give
+- [P3 people r1, measured first] Heads, crown line to chin line, facing S (Sun Haven's from npc_static_sprites on an 8x ruler, give
   or take a row; STUDY AND MEASURE ONLY, nothing traced, copied or kept):
 
   | who | height | head rows | head against height | rows under the chin |
   |---|---|---|---|---|
-  | Judith (an old woman with a bun) | 48 | 29 with the bun, 21 without | 0.60 | 19 |
-  | Lynn, Renee, Opal, Allison | 46-48 | 26-29 | 0.56-0.61 | 19-21 |
+  | Judith (an old woman with a bun) | 48 | 30 with the bun, about 22 without | 0.62 | 18 |
+  | Lynn (a headscarf), Renee (a topknot), Amanda (ears) | 47-48 | 29 | 0.60 | 19 |
+  | Allison (no hat, no updo) | 44 | 24 | 0.55 | 20 |
   | the player (locked r21) | 46 | 20 | 0.43 | 26 |
   | **Caitlyn** | 46 | 20 | 0.43 | 26 |
   | **Agnes** | 45 with the bun | 20, 27 with it | 0.44, 0.60 | 18 |
 
-  Theirs are about 1.4 times ours. Matching HER costs face room: an eye is 4x3 px inside its lens, and a frame, a lid
-  and a brow each get one row. It buys six rows of body, where the clothes and the stance tell people apart.
+  Theirs are 1.2 to 1.5 times ours. Matching HER costs face room: an eye is 4x3 px inside its lens, and a frame, a lid
+  and a brow each get one row. It buys six or seven rows of body, where the clothes and the stance tell people apart.
 - [P3 people r1, my own notes] **A new person is the same head at another height, not another head size**: Agnes is small because
   her head sits eight rows lower over an 18-row body. A smaller head beside the player would have read as a child or as farther away.
 - [P3 people r1, my own notes] **A stoop needs a cue in every facing**: side on, the hump and the face hung forward of the toes;
@@ -7110,5 +7111,10 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   **[repeated: r12 "a scallop shell"]**: slant the lit bodies one way and keep the dark gap for the last three rows.
 - [P3 people r1, my own notes] **Dark brows over thin glasses make an old woman stern**: a warm grey one step off the skin is kind.
 - [P3 people r1, tooling] Draft in positioned runs (row, column, letters), print the full rows into the module: no ragged row in two
-  figures. people.py check also lists specks (a px with none of its own ramp beside it): nearly all are a covered part's one
+  figures. people.py check also lists specks (a px with none of its own ramp beside it; the walk had five): nearly all are a covered part's one
   px left showing at a join, which the edge lint can't see.
+- [P3 people r1, the walk] **Reuse the player's joint plan, change what the leg is made of**: her stride, bob and sway carried
+  over; only the boot's shaft became jeans to a two-row shoe, so eight frames were typing, not animation. A bare arm in
+  front of a bare-armed body needs its own outline all the way up, or it melts into the strap.
+- [P3 people r1, the walk] **An old woman's walk is what does not move**: hands folded, no arm swing, a bob of one row down and
+  never up, the shoulders leaning a px over the planted foot and the hem a frame late.
