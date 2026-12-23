@@ -514,7 +514,7 @@ def grade(p, c, sky, who=True):
         q = np.floor(np.clip(1.04 - r, 0, 1) ** 1.25 * 16) / 16 if not more.get('soft') else np.clip(1 - r, 0, 1) ** 1.6                       # soft: no edge to its pool at all
         near = np.exp(-((np.hypot(xs - x, (ys - y + hi) * .9)) / (rx * .56)) ** 1.5) * np.exp(-(np.abs(fr - y) / 60.0) ** 2) * (fr > 0)
         if 'under' in more:                                                                              # it hangs under a roof, and can't light the top of it
-            near = near * (ys > more['under'])
+            near = near * (more['under'](ys, xs) if callable(more['under']) else ys > more['under'])
         L = np.maximum(L, k * np.where(fr > 0, np.maximum(near * .9, q * .62 * (np.abs(fr - y) < 52)), q * .80))
     if p is ST:                                                                                          # what the windows throw on the boards, and on the goods set out there
         f = np.clip((ys - (p.y0 - T.TF + T.WF - 26)) / 26, 0, 1) * np.clip(1.25 - (ys - (p.y0 - T.TF + T.WF)) / 52, 0, 1)
