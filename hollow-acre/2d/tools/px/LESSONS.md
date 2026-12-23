@@ -7417,3 +7417,13 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   at 1x, where a row of small teeth said nothing.
 - [P4.9 creatures r5, my own notes] In a passing frame put the lifted knee well in front of the standing leg, with three px of ground between the
   shins, or the two sticks are one post.
+- [P3 the people, round 4: what the measured numbers changed, for the next townsperson] (1) TYPE THE FACE FROM THE CHIN UP, 5 to 7, 11,
+  13, 15, 15 px of skin, before any feature: the same eyes and hair on a cup read ten years apart from the same on a box. (2) THE WALK SIDE
+  ON IS ONE LEG IN EIGHT PHASES, typed once and used for both legs four frames apart (the far one in its own darker letters): contact, down,
+  planted, push, toe off, UNDER THE HIP, forward, reach. Then no foot can hang back and jump, and ground_track shows it. (3) A LONG SKIRT
+  HAS ONE HEM. Keep its bottom row whole in every frame and let it kick a px or two to the leading side; only the toes come out under it, and
+  the shoe in the air is a row higher, not longer. Two frames with both feet hidden are the same picture: put the far foot a px ahead, it
+  stands deeper. (4) TWO CLOTHES OF ONE HUE ARE ONE CLOTH at 1x: lavender over purple was one lump by day and by night, sea green over plum
+  reads at once. (5) A
+  drape is one lit edge crossing the body and a shadow under it; more lines are a leaf or a net. (6) A pace is part of a person: work out the
+  speed at which the drawn feet hold the ground (px a frame x frames a second / 32) and give THAT to the game, not the other way round.
