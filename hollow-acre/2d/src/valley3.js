@@ -21,7 +21,7 @@ const val3Named=(pre,L)=>Object.fromEntries(L.map((p,i)=>[pre+(i+1),p]));
   const G=[178.4,-42.2];   // the grave: its middle
   // the mourners stand round the grave in two arcs, open at the front so the camera sees the coffin go down; Hale at its head
   const near=val3Ring(G[0],G[1]+.2,3.1,2.1,11,Math.PI*.86,Math.PI*2.14),far=val3Ring(G[0],G[1]+.1,4.9,3.5,14,Math.PI*.9,Math.PI*2.1);
-  v3Marks('churchyard',Object.assign({view:[178.4,-42.6],grave:G,grave_edge:[178.4,-40.2],pastor:[178.4,-44.1],coffin:[178.4,-42.2],gate:[178,-35.2],in:[178,-36.8],start:[172,-33.6],you:[178.4,-40.7],silas:[175.9,-43.2],hollis:[181,-43.2],caitlyn:[181.2,-40.3],everett:[182.1,-40.5],bearer1:[176.6,-42.6],bearer2:[180.2,-42.6],shed:[186,-38.6],dug1:[173.6,-47],dug2:[171.8,-47]},
+  v3Marks('churchyard',Object.assign({view:[178.4,-42.6],grave:G,grave_edge:[178.4,-40.2],pastor:[178.4,-44.1],coffin:[178.4,-42.2],gate:[178,-35.2],in:[178,-36.8],start:[172,-33.6],you:[178.4,-40.7],silas:[175.9,-43.2],hollis:[181,-43.2],caitlyn:[181.2,-40.3],everett:[182.1,-40.5],bearer1:[176.6,-42.6],bearer2:[180.2,-42.6],shed:[186,-38.6],dug1:[191.2,-41],dug2:[193.6,-41]},
     val3Named('stand',near.concat(far)),val3Named('crow',[[171.6,-49.6],[173.4,-49.6],[175.2,-49.6],[177.6,-49.6],[179.2,-49.6],[181.6,-49.6],[183.5,-49.6],[185.4,-49.6]])));
   v3Marks('church',{door:[158,-32.9],step:[158,-32],stair_top:[152,-29.6],stair_foot:[151,-19.6],view:[156,-33.6]});
   v3Marks('parsonage',{door:[142,-30.9],step:[142,-30.2],view:[142,-32]});
@@ -75,12 +75,21 @@ function val3Plain(from,to,x0,x1,y0,y1){const m=SPR[from],im=m&&IMG[m.src];if(!i
   const at=(x,y)=>(y*m.fw+x)*4,lum=i=>a[i]*.3+a[i+1]*.59+a[i+2]*.11;for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=at(x,y);if(a[i+3]>200)L.push(lum(i));}if(!L.length)return;L.sort((p,q)=>p-q);const mid=L[(L.length*.62)|0];
   for(let y=y0;y<=y1;y++){let c0=null;for(let x=x0;x<=x1;x++){const i=at(x,y);if(a[i+3]<200)continue;if(Math.abs(lum(i)-mid)<16)c0=[a[i],a[i+1],a[i+2]];else if(c0){a[i]=c0[0];a[i+1]=c0[1];a[i+2]=c0[2];}}for(let x=x1;x>=x0;x--){const i=at(x,y);if(a[i+3]<200)continue;if(Math.abs(lum(i)-mid)<16)c0=[a[i],a[i+1],a[i+2]];else if(c0){a[i]=c0[0];a[i+1]=c0[1];a[i+2]=c0[2];}}}
   g.putImageData(D,0,0);IMG['mem:'+to]=c;SPR[to]=Object.assign({},m,{src:'mem:'+to});}
+// the farm's mailbox: today's, with the family's own name on its plate
+function val3Plate(){const m=SPR.mailbox,im=m&&IMG[m.src];if(!im||SPR.v3_mailbox)return;const c=document.createElement('canvas');c.width=m.fw;c.height=m.fh;const g=c.getContext('2d');g.drawImage(im,0,0);const px=(x,y)=>{const d=g.getImageData(x,y,1,1).data;return `rgb(${d[0]},${d[1]},${d[2]})`;},face=px(5,22),ink=px(7,22);g.fillStyle=face;g.fillRect(5,22,21,5);g.fillStyle=ink;let x=5;
+  for(const L of ['101,101,111,101,101','111,101,101,101,111','10,10,10,10,11','10,10,10,10,11','111,101,101,101,111','101,101,101,111,101']){const R=L.split(',');R.forEach((r,y)=>[...r].forEach((b,i)=>{if(b==='1')g.fillRect(x+i,22+y,1,1);}));x+=R[0].length+1;}
+  IMG['mem:v3_mailbox']=c;SPR.v3_mailbox=Object.assign({},m,{src:'mem:v3_mailbox'});}
+// a grave dug ahead, boarded over till it's wanted: old planks laid across it, a stone at each end so they stay
+function val3Boards(){const m=SPR.g_grave,im=m&&IMG[m.src];if(!im||SPR.v3_dug)return;const c=document.createElement('canvas');c.width=m.fw;c.height=m.fh;const g=c.getContext('2d');g.drawImage(im,0,0);const P=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(x,y,w,h);};
+  [[6,5,29,'#7c6248'],[13,4,30,'#6e5540'],[20,6,28,'#836a4e'],[27,4,29,'#74593f'],[34,5,30,'#7e654a'],[41,5,28,'#6a523c']].forEach(([x,y,h,k],i)=>{P(x,y,7,h,'#2a1c16');P(x,y+1,6,h-3,k);P(x,y+1,1,h-3,'#9a8264');P(x,y+h-3,6,1,'#4c3a2c');for(let j=0;j<4;j++){const v=y+3+(hash(i,j+60)*(h-8)|0);P(x+2+(hash(i,j+70)*3|0),v,1,2+(hash(j,i)*3|0),'#54402f');}P(x+2,y+3,1,1,'#2a1c16');P(x+2,y+h-6,1,1,'#2a1c16');});
+  for(const [x,y] of [[10,9],[36,24]]){P(x,y+1,9,6,'#2c2830');P(x+1,y,7,6,'#77727a');P(x+1,y,6,2,'#a09aa0');P(x+5,y+3,3,3,'#5a555e');}
+  IMG['mem:v3_dug']=c;SPR.v3_dug=Object.assign({},m,{src:'mem:v3_dug'});}
 // the eight boundary stones: each with its count cut in it, worn and mossed in its own way
 function val3Bounds(){const m=SPR.v3_bound;if(!m)return;for(let i=1;i<=8;i++){const c=document.createElement('canvas');c.width=m.fw;c.height=m.fh;const g=c.getContext('2d');g.drawImage(IMG[m.src],0,0);const n=i>5?i-5:i,cut=(x,y,h)=>{g.fillStyle='#4a474c';g.fillRect(x,y,1,h);g.fillStyle='rgba(214,208,204,.55)';g.fillRect(x+1,y+1,1,h-1);};
     if(i>5)for(let k=0;k<5;k++)cut(9+k*2,24+(hash(i,k)*2|0),5);for(let k=0;k<n;k++)cut(9+k*2,33+(hash(i,k+9)*2|0),6);
     const D=g.getImageData(0,0,m.fw,m.fh),a=D.data;for(let y=0;y<m.fh;y++)for(let x=0;x<m.fw;x++){const o=(y*m.fw+x)*4;if(a[o+3]<200||a[o]<60)continue;const v=t3Vn(x/5+i*13,y/4+i*7)+(y-30)*.012;if(v>.78){a[o]=a[o]*.45+42;a[o+1]=a[o+1]*.45+58;a[o+2]=a[o+2]*.45+18;}else if(v<.2){a[o]*=.86;a[o+1]*=.86;a[o+2]*=.88;}}g.putImageData(D,0,0);IMG['mem:v3_bound_'+i]=c;SPR['v3_bound_'+i]=Object.assign({},m,{src:'mem:v3_bound_'+i});}}
 // the share stone: a flat slab, worn in the middle, drawn here until its own art lands
-function val3Slab(){if(SPR.v3_share)return;const W=44,Hh=22,c=document.createElement('canvas');c.width=W;c.height=Hh;const g=c.getContext('2d');val3Plain('rg_mile','v3_bound0',8,20,24,30);val3Plain('v3_bound0','v3_bound',8,20,32,41);val3Bounds();val3Plain('mailbox','v3_mailbox',9,24,14,22);for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){const dx=(x-21.5)/21,dy=(y-9)/8.6,j=(hash(x>>2,y>>2)-.5)*.16,d=Math.pow(Math.abs(dx),2.6)+Math.pow(Math.abs(dy),2.6)+j,lo=Math.pow(Math.abs(dx),2.6)+Math.pow(Math.abs((y-13)/8.6),2.6)+j;
+function val3Slab(){if(SPR.v3_share)return;const W=44,Hh=22,c=document.createElement('canvas');c.width=W;c.height=Hh;const g=c.getContext('2d');val3Plain('rg_mile','v3_bound0',8,20,24,30);val3Plain('v3_bound0','v3_bound',8,20,32,41);val3Bounds();val3Plate();val3Boards();for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){const dx=(x-21.5)/21,dy=(y-9)/8.6,j=(hash(x>>2,y>>2)-.5)*.16,d=Math.pow(Math.abs(dx),2.6)+Math.pow(Math.abs(dy),2.6)+j,lo=Math.pow(Math.abs(dx),2.6)+Math.pow(Math.abs((y-13)/8.6),2.6)+j;
     if(d>1){if(lo<1){const n=.85+hash(x>>1,y)*.2;g.fillStyle=`rgb(${66*n|0},${62*n|0},${68*n|0})`;g.fillRect(x,y,1,1);}continue;}const w=Math.hypot(dx,dy*1.1),n=.92+hash(x>>1,y>>1)*.16,k=(w<.45?.84:1)*n*(d>.86?.72:1)*(dy<-.55?1.12:1);g.fillStyle=`rgb(${Math.min(255,138*k)|0},${Math.min(255,132*k)|0},${Math.min(255,128*k)|0})`;g.fillRect(x,y,1,1);}
   g.fillStyle='rgba(60,84,48,.7)';for(const [x,y,w] of [[4,12,5],[33,14,6],[28,3,4],[9,5,3]])g.fillRect(x,y,w,2);IMG['mem:v3_share']=c;SPR.v3_share={src:'mem:v3_share',fw:W,fh:Hh,ax:W/2,ay:14,foot:[0,0,0,0]};}
 // ---------------------------------------------------------------- the night at its full size, one dark pixel for one pixel of the drawing (night362.js
@@ -204,16 +213,19 @@ function val3Farm(){val3Slab();
   interact.push({x:-18.5,z:-22.8,r:1.3,label:()=>S.water>=S.waterMax?'Full':'Refill',ok:()=>S.water<S.waterMax,act(){S.water=S.waterMax;SFX.refill();toast('The can is full.',1.6);}});
   val3Say(-6.6,5.9,1.3,'Read','HOLLOW ACRE. E. Hollow, prop. Somebody has scratched a tally into the post.');
 }
+// what is written on a thing, read up close: this family's name, never the old valley's
+function val3Words(){{const _g=ruGraveWords;ruGraveWords=function(o){const w=_g.apply(this,arguments);return Object.assign({},w,{lines:w.lines.map(l=>l==='MARSH'?'THORNE':l)});};}
+  {const _s=ruSignWords;ruSignWords=function(o){const w=_s.apply(this,arguments);return w&&w.sub?Object.assign({},w,{sub:w.sub.map(l=>l.replace('E. MARSH','E. HOLLOW'))}):w;};}}
 // ---------------------------------------------------------------- Church Hill: the church, the parsonage, the churchyard
 function val3Hill(){const F='rgiron';
   fenceLine(169,-36,177,-36,0,F);fenceLine(179,-36,187.6,-36,0,F);fenceLine(169,-50.4,169,-36,0,F);fenceLine(187.6,-50.4,187.6,-36,0,F);val3Wall('stonewall',169,187.6,-50);   // the wall at the back is the crows'
   // the stones: rows along the back and down the west side, the middle left clear for the town to stand
-  for(let r=0;r<2;r++)for(let c=0;c<8;c++){const x=170.6+c*2.2+(r&1)*.6,z=-48.2+r*1.7;if(r===1&&c>1&&c<6||x>187)continue;if(Math.hypot(x-173.6,z+47)<1.5||Math.hypot(x-171.8,z+47)<1.5)continue;put('grave_'+((r*5+c*3)%4),x+hash(c,r)*.4,z+hash(r,c)*.3,.32);}
+  for(let r=0;r<2;r++)for(let c=0;c<8;c++){const x=170.6+c*2.2+(r&1)*.6,z=-48.2+r*1.7;if(r===1&&c>1&&c<6||x>187)continue;put('grave_'+((r*5+c*3)%4),x+hash(c,r)*.4,z+hash(r,c)*.3,.32);}
   for(const [i,x,z] of [[1,170.6,-43.6],[0,170.4,-41],[2,171.2,-38.6],[3,186.2,-44],[1,186.4,-41.6],[2,173.2,-38.2],[0,183.8,-37.8]])put('grave_'+i,x,z,.32);
-  obj('g_grave',178.4,-41.6,{kind:'flat',v3grave:1});for(const [x,z] of [[173.6,-46.6],[171.8,-46.6]])obj('g_grave',x,z,{kind:'flat'});   // Grandpa's, and two dug ahead ("October's busy")
+  obj('g_grave',178.4,-41.6,{kind:'flat',v3grave:1});for(const [x,z] of [[191.2,-40.6],[193.6,-40.6]]){obj(SPR.v3_dug?'v3_dug':'g_grave',x,z,{kind:'flat',v3dug:1});addRect(x-.8,z-.75,x+.55,z);}   // Grandpa's; and two dug ahead ("October's busy"), boarded over, in the new ground past the fence, never on one screen with his
   addRect(177.7,-42.5,179.1,-41.9);
   building('shed_b',185.6,-39.2,{porch:false,lit:false});val3Obj('g_coffins',182.6,-46.8);addRect(181.7,-47.3,183.5,-46.8);
-  for(const [n,x,z] of [['deadtree',170.4,-51.6],['deadoak',188.8,-46.6],['maple_red',165.8,-46.4],['oak_russet',148.6,-40.6],['maple_orange',134.6,-34.4],['pine_1',137,-43],['spruce_0',163.6,-51.2],['pine_4',156.4,-52.2],['spruce_1',150,-49.6],['maple_gold',190.4,-38.6],['birch_gold',134.4,-41.6],['pine_0',176,-53.4],['pine_3',183,-53.6]])val3Tree(n,x,z);
+  for(const [n,x,z] of [['deadtree',170.4,-51.6],['deadoak',188.8,-46.6],['maple_red',165.8,-46.4],['oak_russet',148.6,-40.6],['maple_orange',134.6,-34.4],['pine_1',137,-43],['spruce_0',163.6,-51.2],['pine_4',156.4,-52.2],['spruce_1',150,-49.6],['maple_gold',195.2,-46.4],['birch_gold',134.4,-41.6],['pine_0',176,-53.4],['pine_3',183,-53.6]])val3Tree(n,x,z);
   for(const [x,z] of [[154.6,-31],[161.6,-31.2],[149.6,-29],[176.2,-34.8],[179.8,-34.8],[147,-28.6]])lamp(x,z);
   val3Box('parkbench',164.6,-31.8);val3Box('parkbench',171.6,-34.2);val3Box('birdbath',146.8,-32.8);hedgeLine(137.6,-34.8,-29.6);val3Obj('gardenbed_b',138.6,-28.8,{kind:'flat'});val3Obj('vines',144.6,-31.38,{noCol:true});val3Obj('cellardoor',146,-31.2,{kind:'flat'});val3Obj('clothesline_b',134.8,-29.4);
   put('st_hill',149.2,-18.6,.12);put('st_church',149.8,-28.8,.12);
@@ -524,7 +536,7 @@ if(V3.on){
   VAL3.door=interact.find(i=>i.x===doorPos.x&&i.z===doorPos.z);doorPos.z=-10.3;val3Art();
   houseExterior=function(){};noteDrawables=function(){};   // the farmhouse is its own new picture, with the note on its door
   for(const o of [B,OLDB,NEWB])for(const [k,v] of [['x0',-282],['x1',318],['z0',-309],['z1',330]])Object.defineProperty(o,k,{get:()=>v,set(){},enumerable:true,configurable:true});   // the old lands build late and stretch these: not here
-  try{val3Map();}catch(e){console.error('v3 map',e);}val3Night();
+  try{val3Map();}catch(e){console.error('v3 map',e);}val3Night();val3Words();
   // the house's shadow is the one drawn for it, by the sun or by night
   {const _cs=castShadow;let sil=null;castShadow=function(o,X,Y){if(!o.v3fh)return _cs.apply(this,arguments);if(o.v3fh!==1||DX.sun&&DX.sun.lamp)return;const m=SPR.v3_farmhouse_shadow,im=IMG[m.src];if(!im)return;if(!DX.sun){if(nightK<.9)drawSpr('v3_farmhouse_shadow',X,Y,null,null,0,{alpha:1-nightK});return;}
     if(!sil){sil=document.createElement('canvas');sil.width=m.fw;sil.height=m.fh;const g=sil.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#0a1206';g.fillRect(0,0,m.fw,m.fh);g.globalCompositeOperation='source-over';for(let k=0;k<4;k++)g.drawImage(sil,0,0);}
