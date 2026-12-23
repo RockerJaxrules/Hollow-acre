@@ -104,19 +104,45 @@ def hollow_rgba(pose, f):
     return C.render(hollow(pose, f), G.HOLLOW_DAY if pose == 'post' else G.HOLLOW_PAL)
 
 
+CROW_POSES = {'perch': [('body', 0, 0), ('head', 0, 0)],
+              'turned': [('body', 0, 0), ('head_turned', 0, 0)],
+              'fly0': [('farwing_up', 0, 0), ('fly_body', 0, 0), ('wing_up', 0, 0)],
+              'fly1': [('farwing_level', 0, 0), ('fly_body', 0, 0), ('wing_level', 0, 0)],
+              'fly2': [('farwing_down', 0, -2), ('fly_body', 0, -2), ('wing_down', 0, -2)]}      # the body rises on the down beat
+TUCK_POSES = {('stand', 'E'): [('far_E', 0, 0), ('tail_E', 0, 2), ('body_E', 0, 2), ('hind_E', 0, 0), ('fore_E', 0, 0), ('head_E', 0, 4)],
+              ('sit', 'E'): [('sittail_E', 0, 0), ('sitfar_E', 0, 0), ('sit_E', 0, 0), ('head_E', -3, 2)],
+              ('growl', 'E'): [('far_E', 0, 0), ('growltail_E', 0, 2), ('body_E', 0, 2), ('hackles_E', 0, 0), ('hind_E', 0, 0),
+                               ('brace_E', 0, 0), ('growlcollar_E', 0, 0), ('growl_E', 0, 0)],
+              ('stand', 'S'): [('body_S', 0, 0), ('head_S', 0, 0)],
+              ('sit', 'S'): [('sit_S', 0, 0), ('head_S', 0, -2)],
+              ('growl', 'S'): [('growlbody_S', 0, 0), ('growl_S', 0, 0)]}
+
+
+def small(who, tab, parts):
+    w, h, _, _ = CELL[who]
+    c = np.full((h, w), '.', dtype='<U1')
+    for p, dx, dy in parts:
+        stamp(c, read(tab[p], p), dx, dy)
+    return c
+
+
 # ------------------------------------------------------------------------------------------------ the checks
-POSES = {'hollow': ('post', 'stand', 'step')}
-FACINGS = {'hollow': 'SENW'}
+POSES = {'hollow': ('post', 'stand', 'step'), 'crow': tuple(CROW_POSES), 'tuck': ('stand', 'sit', 'growl')}
+FACINGS = {'hollow': 'SENW', 'crow': 'E', 'tuck': 'SE'}
 TODAY = {'hollow': os.path.join(REPO, 'spr', 'lpc', 'hollow.png'), 'scare': os.path.join(REPO, 'spr', 'lpc', 'obj', 'scarecrow.png')}
-GLINT = {'hollow': set('xyz')}                     # the only letters that may stand as a single pixel (the candle's glow)
+GLINT = {'hollow': set('xyz'), 'crow': set('e'), 'tuck': set('wkm')}      # the letters that may stand alone (glow, eyes, teeth)
 
 
 def chars(who, pose, f):
-    return {'hollow': hollow}[who](pose, f)
+    if who == 'crow':
+        return small('crow', G.CROW, CROW_POSES[pose])
+    if who == 'tuck':
+        return small('tuck', G.TUCK, TUCK_POSES[pose, f])
+    return hollow(pose, f)
 
 
 def palette(who, pose):
-    return {'hollow': G.HOLLOW_DAY if pose == 'post' else G.HOLLOW_PAL}[who]
+    return {'hollow': G.HOLLOW_DAY if pose == 'post' else G.HOLLOW_PAL, 'crow': G.CROW_PAL, 'tuck': G.TUCK_PAL}[who]
 
 
 def rgba(who, pose, f):
@@ -185,8 +211,9 @@ def check(verbose=False):
                 if edge:
                     fail(who, p, f, 'fill open to the outside:', [(x, y, ch) for _, x, y, ch in edge][:12])
                 ln = lone(c, GLINT[who])
-                if len(ln) > .01 * op.sum():
-                    fail(who, p, f, '%d lone pixels (over 1%%)' % len(ln), ln[:10])
+                top = .01 if who == 'hollow' else .04          # (a small bird or a dog's face: the study's own are 1-7%)
+                if len(ln) > top * op.sum():
+                    fail(who, p, f, '%d lone pixels (over %d%%)' % (len(ln), 100 * top), ln[:10])
                 n = len(C.colours(c, pal))
                 if n > 26:
                     fail(who, p, f, n, 'colours (over 26)')

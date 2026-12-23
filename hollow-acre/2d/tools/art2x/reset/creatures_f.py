@@ -941,3 +941,350 @@ HOLLOW['ropetail'] = """
 88..90 47-49:ogo
 91 48-48:o
 """
+
+# ------------------------------------------------------------------------------------------------ A CROW
+# today's one crow (src/crows.js), at its own 24x20 cell, feet on row 17, facing right (the engine turns it round for the left,
+# so its light sits along the top of the back and the wing, never on one end). A tapered body, a real head, a thick pale beak,
+# one eye that catches the light; the folded wing is one plane with its top edge lit. Head turned, the same bird looks back over
+# its shoulder. In flight one body and two wings: the near wing a broad blade with a lit leading edge and fingered tips, the
+# far one a step darker; on the down beat the body rises two rows.
+CROW_PAL = {'o': OUTLINE, 'a': '#1d1a26', 'b': '#323143', 'c': '#4d5069', 'd': '#7f8aaa', 'p': '#635e66', 'q': '#a19a9c', 'e': '#f4dc94'}
+CROW = {}
+CROW['body'] = """
+8 7-19:od3c2b2ab3o
+9 6-19:od3c4b2ab2o
+10 5-19:oc4b5ab2ao
+11 4-18:obc3b5ab2ao
+12 3-17:ob6a3b2a2o
+13 2-16:ob4a4oba3o
+14 1-15:ob3a2o2a5o2
+15 1-6:oba2o2 9-13:o5
+16 2-4:o3 10-10:o 13-13:o
+17 9-11:o3 13-15:o3
+"""
+CROW['head'] = """
+1 14-17:o4
+2 13-18:oc3bo
+3 12-19:oc3b3o
+4 12-21:oc2b2ebo3
+5 11-23:ocb5aq3o2
+6 10-21:oc2b5ap2o
+7 8-20:o2c3b5ao2
+"""
+CROW['head_turned'] = """
+1 13-16:o4
+2 12-17:oc3bo
+3 11-18:oc3b3o
+4 9-18:o3ceb3ao
+5 7-19:o2q3cb5ao
+6 9-19:op2b6ao
+7 8-19:o2c3b5ao
+"""
+CROW['fly_body'] = """
+8 15-18:o4
+9 5-21:o10c2b2o3
+10 2-21:o3c5b5cbebq2o
+11 0-22:o2b4c3b8a2q2po
+12 0-21:ob4b9a5o3
+13 0-18:ob3a12o3
+14 0-15:oa2o3a8o2
+15 1-2:o2 6-13:o8
+"""
+CROW['wing_up'] = """
+0 4-6:o3
+1 3-7:oacdo
+2 2-8:oab2cdo
+3 2-9:oab3cdo
+4 1-10:oa2b4cdo
+5 2-11:oa2b4cdo
+6 3-12:oa2b4cdo
+7 4-13:oa2b4cdo
+8 5-14:oa2b4cdo
+9 6-14:oa2b3c2d
+10 7-14:oa2b3c2
+"""
+CROW['farwing_up'] = """
+1 11-13:o3
+2 10-14:oa3o
+3 10-15:oa4o
+4 11-15:oa3o
+5 11-16:oa4o
+6..7 12-16:oa3o
+8 13-16:oa2o
+"""
+CROW['wing_level'] = """
+11 8-14:ab3c2d
+12 7-14:oab3c2d
+13 6-14:oab4cdo
+14 5-13:oab4cdo
+15 3-12:o2ab4cdo
+16 2-11:oaoab3cdo
+17 2-10:oabob2cdo
+18 3-9:obobcdo
+19 4-4:o 6-8:o3
+"""
+CROW['farwing_level'] = """
+3 6-8:o3
+4 5-10:oa2bo2
+5 5-12:oa4bo2
+6 6-13:oa5bo
+7 7-14:oa5bo
+8 8-14:oa5o
+"""
+CROW['wing_down'] = """
+11 8-14:ab3c2d
+12 7-14:oab3c2d
+13..14 7-14:oab3cdo
+15..16 7-13:oab2cdo
+17 8-13:oabcdo
+18 8-12:oabco
+19 9-11:o3
+"""
+CROW['farwing_down'] = """
+13..15 13-17:oa3o
+16 14-17:oa2o
+17 14-16:oao
+18 15-15:o
+"""
+
+# ------------------------------------------------------------------------------------------------ TUCK, Grandpa's dog
+# new (STORY_V2 §6.2; the look follows the earlier proposal: a brown farm hound, a grey muzzle and brows, tan socks, a red
+# collar). 48x40, feet on row 37. OLD is the grey, the heavy lids, the head carried low and the short stiff legs; a farm dog is
+# the long drop ears and the plain collar with its brass tag. The growl is told by the outline: the head down in front of the
+# shoulders, the ears flat back, the hackles up along his spine, the tail straight out, the forelegs braced; then the teeth.
+TUCK_PAL = {'o': OUTLINE, 'B': '#4b2a22', 'C': '#78462d', 'D': '#a4683b', 'E': '#cb9454', 'G': '#8f8583', 'H': '#c6bcb1', 'I': '#f0e9dc',
+            'R': '#7d2a2c', 'r': '#bb453b', 't': '#e6b84e', 'w': '#fffaf0', 'k': '#8a5524', 'y': '#f2b63c', 'm': '#561a24'}
+TUCK = {}
+TUCK['head_E'] = """
+4 29-36:o8
+5 27-38:o2E6D2o2
+6 26-39:oE8D4o
+7 25-40:oC2E7D5o
+8 24-41:oC3oE5D3H3Do
+9 23-42:oDC3BD8C3D2o
+10 23-44:oD2C2BD8o3DH2o2
+11 23-45:oD2C2BD8wkoHI3o2
+12 23-46:oD2C2BD7CD2H2I3Go2
+13 23-46:oDC3BD6C2H4I3o3
+14 23-45:oDC3BD5C3H8o
+15 23-45:oC4BD3C4o7G2o
+16 24-44:oC3oC7H2G5o2
+17 25-42:oC2oB6G7o
+18 26-41:o3r7o6
+"""
+TUCK['body_E'] = """
+16 12-24:o13
+17 10-25:o2E10D4
+18 9-28:oE12D7
+19 8-36:oD2E10D8R7o
+20 8-36:oD4E6D10t2C3H2o
+21 8-36:oD9CD11t2CH3o
+22 8-36:oD9C2D12H4o
+23 8-36:oD8C3D12H4o
+24 8-35:oD8C4D11H3o
+25 8-35:oD7C6D8C2EH2o
+26 8-34:oD6C11B3D5o
+27 9-34:oD5Co11D6Co
+"""
+TUCK['hind_E'] = """
+30 9-16:oD4C2o
+31 8-15:oD4C2o
+32 8-14:oD3C2o
+33 8-13:oD3Co
+34 9-14:oD3Co
+35 9-15:oE3Do2
+36 9-16:oE4D2o
+37 10-15:o6
+"""
+TUCK['fore_E'] = """
+30 27-34:oD4C2o
+31 28-34:oD4Co
+32..34 28-33:oD3Co
+35 28-34:oE3Do2
+36 28-35:oE4D2o
+37 29-34:o6
+"""
+TUCK['far_E'] = """
+28..33 16-20:oC2Bo 22-26:oC2Bo
+34 16-21:oC2Bo2 22-27:oC2Bo2
+35 16-22:oD3CBo 22-28:oD3CBo
+36 17-21:o5 23-27:o5
+"""
+TUCK['tail_E'] = """
+17 7-10:o4
+18 6-10:oE2D2
+19 5-9:oE2Do
+20 4-8:oE2Do
+21..22 3-7:oEDCo
+23..24 2-6:oEDCo
+25 2-5:oDCo
+26 2-5:oEDo
+27 3-4:o2
+"""
+TUCK['sit_E'] = """
+17 19-24:o6
+18 17-30:o2E6D6
+19 16-32:oE7D8o
+20 15-33:oE7D10o
+21 14-33:oE7D5t2D2H2o
+22 13-33:oE7D6t2H4o
+23 12-33:oE7D9H4o
+24 11-33:oE6D3CD7H4o
+25 10-33:oE5D6CD6H4o
+26 9-33:oE4D9CD7H2o
+27 9-33:oE3D10C2D5E3o
+28 8-33:oE2D12C2D8o
+29 8-32:oED13C2BD6o
+30 8-32:oD14C2BoD5o
+31..32 8-32:oD14C2BoD4Co
+33 8-32:oD13C3BoD4Co
+34 8-32:oC2D10C4BoE4Co
+35 9-34:oC3B3oE6D2oE6D2o
+36 10-34:o7E6Do2E6D2o
+37 17-23:o7 26-33:o8
+"""
+TUCK['sitfar_E'] = """
+29..33 32-34:C2o
+34 33-36:C2o2
+35 33-37:C3Bo
+36 33-37:o5
+"""
+TUCK['sittail_E'] = """
+32 3-7:o5
+33 2-8:oE3D2o
+34 1-8:oE2D3Co
+35 1-9:oE3D3Co
+36 2-10:o9
+"""
+TUCK['growl_E'] = """
+14 29-37:o9
+15 27-39:o2E7D2o2
+16 25-41:o2E9D4o2
+17 22-42:o3C3E6D5H3o
+18 21-43:oC6BE4D3o4HD2o
+19 21-45:oBC5BD8y2oDH3o2
+20 22-46:o2B4oD7C3H2GI2o3
+21 24-46:o5D6C3H2GI3o3
+22 28-45:oD5C3H5I3o
+23 28-45:oC7ow2mw2mw2o
+24 28-45:oC7om2wm3wmo
+25 28-44:oC6BoH2G5o
+26 28-43:oB7G7o
+27 28-42:o15
+"""
+TUCK['hackles_E'] = """
+14 14-15:o2 19-20:o2 23-24:o2
+15 13-16:oCDo 18-21:oCDo 22-25:oCDo
+16 13-26:oC2DoC2DoC2D2o
+17 12-27:oC3D2C3D2C3Do
+18 11-29:oD2C3D2C3D2C3D2o
+"""
+TUCK['growltail_E'] = """
+13 1-3:o3
+14 0-5:oE2Do2
+15 0-7:oE3DCo2
+16 1-9:o2E3DCo2
+17 3-11:o2E3DCo2
+18 5-12:o2E3D2o
+19 7-11:o2D3
+"""
+TUCK['head_S'] = """
+8 19-28:o10
+9 16-31:o3E7D3o3
+10 14-33:o2C2E9D3C2o2
+11 13-34:oC4E8D4C4o
+12 12-35:oDC3oE7D5oC3Bo
+13 12-35:oDC3oDH3D4H3DoC3Bo
+14 12-35:oDC3oDC3D4C3DoC3Bo
+15 12-35:oDC3oDo3D4o3DoC3Bo
+16 12-35:oDC3oDwkoH4okwDoC3Bo
+17 12-35:oDC3oD2H2I4H2C2oC3Bo
+18 12-35:oDC3oDH3o4H3CoC3Bo
+19 12-35:oDC3oCH4o2H4CoC3Bo
+20 13-34:oC3oCHo3G2o3HCoC2Bo
+21 14-33:o5G10o5
+22 18-29:or7R3o
+"""
+TUCK['body_S'] = """
+22 15-32:oD16o
+23 14-33:oE4D4t2D4C4o
+24..25 14-33:oE3D3H6D3C3o
+26 14-33:oE3D4H4D4C3o
+27 14-33:oE3D4H3D4C4o
+28 14-33:oE3D3CB4CD3C3o
+29..33 14-33:oE3D2CoB4oD3C3o
+34 14-33:oE5CoC4oE4D2o
+35 13-34:oE6Do6E5D2o
+36 13-21:oE2oE2oDo 26-34:oE2oD2oDo
+37 14-20:o7 27-33:o7
+"""
+TUCK['sit_S'] = """
+20 17-30:oD12o
+21 16-31:oE4D2t2D4C2o
+22 15-32:oE4D3t2D4C3o
+23..24 15-32:oE3D2H6D3C2o
+25 14-33:oE4D2H6D3C3o
+26 12-35:o2ECE4D2H4D3C3BCo2
+27 11-36:oE3CE4D3H2D4C3BC3o
+28 10-37:oE4DCE3D2CB2CD3C2BC4Bo
+29..31 10-37:oE4DCE3D2oB2oD3C2BC4Bo
+32 10-37:oE3D2CE3D2oB2oD3C2BC4Bo
+33 10-37:oD5CE3D2oB2oD3C2BC4Bo
+34 10-37:oD5BE4CoB2oE4CBC4Bo
+35 9-38:oE5o2E5o4E4Do2D5o
+36 9-15:oE2oE2o 16-22:oE2oE2o 25-31:oE2oD2o 32-38:oD2oD2o
+37 10-14:o5 17-21:o5 26-30:o5 33-37:o5
+"""
+TUCK['growl_S'] = """
+13 19-28:o10
+14 16-31:o3E7D3o3
+15 14-33:o2C2E9D3C2o2
+16 11-36:o4C2BE7D5BC2o4
+17 10-37:oDC4BoDo2D6o2DoBC4Bo
+18 10-37:oC4Bo2Dy2o2D2o2y2Do2BC4o
+19 11-15:o5 17-30:oD4H4C4o 32-36:o5
+20 17-30:oD3H6C3o
+21 17-30:oD2H2o4H2C2o
+22 17-30:oD2H3o2H3C2o
+23 18-29:oCI3H2I3Co
+24 18-29:oCw2mw2mw2Co
+25 18-29:oCwm6wCo
+26 19-28:oGw2m2w2Go
+27 19-28:oG8o
+28 20-27:o8
+"""
+TUCK['growlbody_S'] = """
+8 23-24:o2
+9 22-25:oCDo
+10 19-20:o2 22-25:oCDo 27-28:o2
+11 18-29:oCDoC2D2oCDo
+12 17-30:oC2D2C2D2C2D2o
+13 16-31:oC3D8C3o
+14 15-32:oE3D10C3o
+15..18 14-33:oE4D10C4o
+19..28 14-33:oE3D11C4o
+29 13-34:oE4D2CB8CD2C2o
+30 13-34:oE3DCoB8oD3C2o
+31 13-34:oE3DCo2B6o2D3C2o
+32..33 12-18:oE3DCo 20-27:oB2o2B2o 29-35:oD3C2o
+34 11-18:oE4DCo 20-27:oC2o2C2o 29-36:oE3D3o
+35 11-18:oE5Do 20-27:o8 29-36:oE3D3o
+36 11-18:oE2oE2Do 29-36:oE2oD3o
+37 12-17:o6 30-35:o6
+"""
+TUCK['brace_E'] = """
+30 27-35:oD5C2o
+31 28-36:oD5C2o
+32 29-36:oD4C2o
+33 30-37:oD4C2o
+34 31-38:oE3D2o2
+35 32-39:oE4D2o
+36 32-40:oE5D2o
+37 33-39:o7
+"""
+TUCK['growlcollar_E'] = """
+21 25-28:o4
+22..26 25-27:Rr2
+27 26-28:t2o
+28 26-28:t2o
+"""
