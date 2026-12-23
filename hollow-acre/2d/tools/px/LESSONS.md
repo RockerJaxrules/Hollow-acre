@@ -6779,3 +6779,42 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   frame, the tip, the float against her and against the rod, the meter's cover on both sides, the line across her,
   and how far the bite and the fight move the tip; `verify` rebuilds the folder byte for byte; `notes` prints the note
   per option.
+- [P1 B4 can facing S and N, concepts r1 critic: SA 5, SB 2, SC 5.5; facing N at the game's own spot NA 3, NB 2.5, NC 3.5
+  (placed 5, 4, 5.5); SC and NC picked, neither ready] **Only a can seen side on shows its tip, and only a can held in
+  front of her says "in front of her"**: SC won facing S because it alone visibly tips (the tank turns); SA's can turned
+  to the camera only dipped its spout 5 px (she "stands still"); SB end on was a ball on her belly with the water from
+  her body (BLOCKING). From behind NC won because it alone reads as held in front of her. I had picked NA with the
+  placement: the lift read (7 px), the tip away did not ("no tip"), and its water left an upward spout as a dribble off
+  the top. **Water never leaves a spout that points up**: on the pour the rose's mouth is the can's lowest part.
+- [P1 B4 can facing S and N, concepts r1 critic] **A can whose spout lies across her is not a can**: SC's level spout
+  over her lap at the ready was a strap, and the can a HANDBAG (BLOCKING, on the frame held longest); tipped, its 2 px
+  spout over her dark leg vanished and left "a tipped box"; its rose on her toe put the pour on her foot. The same locked
+  side view wholly against the soil (NB) was named a watering can at once. Keep the WHOLE can, spout and rose, against
+  the ground outside her outline, the rose beside her boot, never on it **[repeated: concepts r1 "only what leaves her
+  outline reads"]**.
+- [P1 B4 can facing S and N, concepts r1 critic and decision 30] **A tool that works square after square gets no
+  placement**: all three facing N options watered bare ground while a square behind her head darkened (BLOCKING), and
+  the proposed spot was not worth a 16 px hop, wider than her torso, on every square. The art must land where the game
+  stands her: from behind, inside the part of the square that shows beside her waist (columns 32-39, rows 40-50).
+  **A flat water value is a cane**: one light line 20 px long read as a pole, a cord and a cane; show the engine's own
+  stream in its own colours, as the stump was shown in its own. **A critic may see only a GIF's first frame**: give the
+  motion on a contact sheet (the frames in a row, onion skins of the tool, the tip per frame), and keep the tool's name
+  out of every file name and every label in a picture, or the cold read is not cold.
+- [P1 B4 can facing S and N, concepts r2, my own notes] **From behind, the strip beside her waist leaves two places for
+  the can**: right of the strip with its spout back in toward her (the whole can shows; with today's engine numbers,
+  the tip + (3, 6), the water lands inside the strip), or left of it, in front of her, with its spout out (her body hides
+  the tank's left third and her hand; the stream must fall straight). Below the strip the spout would point up; above it
+  her fist would be over her ear. A can held by a handle over its top hangs 11 rows under her fist's top when tipped,
+  and her fist reaches about 11 px from her shoulder, so the rose's mouth cannot be higher than rows 43-44 and the water
+  lands on the strip's last two rows (49-50), in the highlight's corner.
+- [P1 B4 can facing S and N, concepts r2, my own notes] **Facing S the stream must end in the rose's column**: with the
+  rose on the soil beside her boot, today's aim (the square's middle + 3) pulls the stream's path in over her boot, the
+  toe the critic ruled out. **A deeper tip is not a clearer one**: at about 70 degrees the tank and the spout line up
+  into one bar from her hand to her boot, and the stream carries on the same line **[repeated: can r1 critics "one
+  straight bar down to ankle height, a slab or a third leg"]**; about 50 degrees keeps the kink between the tank and the
+  spout. What the bolder option adds is the low carry and the lift, not the angle.
+- [P1 B4 can facing S and N, concepts r2, tooling] Round 2's rules are checks (check2): the landing inside the strip, the
+  rose's mouth the can's lowest row on every pour frame, no tip moving more than 6 px a frame, and the stream's own
+  pixels (above where it lands) never on her figure or on the can; each caught a planted fault. The engine's stream is
+  ported once more in concepts_can.stream and compared with judge.py's port. A sheet's labels are part of the picture:
+  round 1's printed each option's line, which named the can.

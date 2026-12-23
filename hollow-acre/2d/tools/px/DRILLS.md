@@ -196,7 +196,12 @@ Small studies of the basic forms everything is built from. Draw one, critique it
   first, in the engine: the watered square has no fixed place against her feet; facing S it lies wholly below her
   frame (a 20-22 px fall); facing N it is behind her head and body, so every N option is shown at the game's own spot
   and with the square at the axe's drawn spot (16 px east, 17 px north), as a proposal. My pick: SC facing S, NA with
-  the placement facing N. Verdict: pending.
+  the placement facing N. Verdict (one blind critic, 1x on the soil): SA 5, SB 2, SC 5.5; facing N at the game's own
+  spot, then placed: NA 3 / 5, NB 2.5 / 4, NC 3.5 / 5.5; SC and NC picked, neither ready. BLOCKING: SB's water from her
+  body and its can a ball; every facing N option at the game's spot waters bare ground while a square behind her head
+  darkens; NB a sideways pour; SC's ready pose a handbag, its spout a strap over her lap. The placement is not worth a
+  16 px hop. Before pixels: SC with SA's visible spout, 4 px outward and 2 up, the rose on the soil near (31, 58); NC
+  restaged with NA's arm and lift, the can turned so its spout goes away and inward, the water landing near (36, 47).
 - **21, e1** (P1 B4, her hoe facing S and N, concept-first as the axe was, OWNER_QUEUE decisions 16 and 26; drill 18's
   method on a tool that bites the ground and drags): the whole 8-frame swing staged three ways per facing as flat
   silhouettes (`tools/art2x/reset/concepts_hoe.py`; `review <folder>` builds judge/her_hoe_concepts_r1, `verify`
@@ -249,3 +254,14 @@ Small studies of the basic forms everything is built from. Draw one, critique it
   Found while drawing: with no white allowed the lid bar can only frame the eye (thicker reads stern, lower tired), so
   the brows carry each 20, and only by changing rows; her forehead has three rows, so all three sets meet on the top
   row at t3. My pick: A1, A2, A3, A4. Verdict: pending.
+- **20, k2** (the coordinator's round 2 rulings, OWNER_QUEUE decision 30: no placement and no side hop for the can;
+  facing N the water inside the part of the square that shows beside her waist, columns 32-39, rows 40-50, from a spout
+  that tips down; the stream the engine's own; a contact sheet for the motion; a neutral folder name): two options a
+  facing, all 8 frames, where the game stands her today (`concepts_can.py review2 <folder>` builds judge/concept_k2).
+  Facing S, her left hand, the whole can side on against the soil with a spout that shows: SC2 (the critic's change,
+  tipped about 50 degrees, the rose beside her boot) and SD (carried low, lifted 7-8 px and tipped about 70 degrees).
+  Facing N, her right hand: NC2 (the whole can at her right, its spout back in toward her, the water between the can and
+  her waist, today's engine numbers) and ND (carried at her side, swung in front of her, the spout out past her side).
+  The water in the engine's own colours (stream(), toolfx.js waterStream ported), flowing in the GIFs; a contact sheet
+  per option with two onion skins. check2 holds the rulings (the landing inside the strip, the spout down on the pour, no
+  snap, the stream off her figure). My pick: SC2 facing S, NC2 facing N. Verdict: pending.
