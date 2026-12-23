@@ -42,6 +42,10 @@ const url=(process.argv[2]||'http://127.0.0.1:8921/test2d_rel367.html').replace(
   // the approved sightlines that must hold on one screen (20 x 11.25 paces)
   const sl=await ev(`(()=>{const w=v3At('farmhouse','window'),p=v3At('the_acre','post'),l=v3At('farm_lane','start');return [[Math.abs(w.x-p.x),Math.abs(w.z-p.z)],[Math.abs(l.x-p.x),Math.abs(l.z-p.z)],[scare.x-p.x,scare.z-p.z,scare.vis||typeof KP3!=='undefined']];})()`);
   say(sl[0][0]<=20&&sl[0][1]<=11.25,'sightline 1: the lamp window and the post on one screen',sl[0]);say(sl[1][0]<=20&&sl[1][1]<=12,'sightline 2: the post from where the lane meets Route 9',sl[1]);say(sl[2][0]===0&&sl[2][1]===0&&sl[2][2],'the scarecrow is on its post',sl[2]);
+  // its head stands clear against the yard: nothing drawn behind it (the view is flat, so this holds from the yard and the porch alike), and the eight stones go round it clockwise
+  const hd=await ev(`(()=>{const p=v3At('the_acre','post'),X=sx(p.x),Y=sz(p.z),o=[];for(const q of OBJ){if(q.room||q.hide||q.z>=p.z||Math.abs(q.x-p.x)>14||p.z-q.z>14)continue;const m=SPR[q.spr];if(!m)continue;const x=sx(q.x)-(m.ax===undefined?m.fw/2:m.ax),y=sz(q.z)-(m.ay===undefined?m.fh:m.ay);if(x<X+20&&x+m.fw>X-20&&y<Y-104&&y+m.fh>Y-156)o.push(q.spr+' '+q.x+','+q.z);}
+    const M=PLACE_MARKS.bounds_path,S8=OBJ.filter(q=>q.bound),A=[1,2,3,4,5,6,7,8].map(i=>Math.atan2(M['stone'+i][0]-p.x,-(M['stone'+i][1]+2.4)));let turn=0;for(let i=0;i<8;i++){const d=(A[(i+1)%8]-A[i]+6.2832*2)%6.2832;turn+=d;}return [o,S8.length,+(turn/6.2832).toFixed(2)];})()`);
+  say(hd[0].length===0,'nothing stands behind the scarecrow’s head',hd[0]);say(hd[1]===8&&hd[2]===1&&!('stone9' in await ev(`PLACE_MARKS.bounds_path`)),'eight stones, once round',hd.slice(1));
   // nothing of the old valley left standing out of doors
   const lf=await ev(`OBJ.filter(o=>o.x<600&&!o.room&&/^(sign:|cbridge|rg_motelsign|mineportal|car_wreck|phone_booth)/.test(o.spr||'')&&o.label===undefined).length`);say(lf===4,'nothing left of the old valley',lf);
   // the map in the menu is this valley's

@@ -116,29 +116,41 @@ const t3Lum=(r,g,b)=>r*.3+g*.59+b*.11;
 const T3LAY=[0,1,2,5,3,4,6];   // the order the kinds of ground lie in: the shoulder's gravel under the pavement and the tar
 // ---- the farm's own ground (the yard's new art: one flat tone of grass, one of trodden earth, and all the life strewn over it by where it lies,
 // always the same for the same spot). T3N.at(x,z): how much of it there is here, 0 (today's ground) to 1
-const T3N={at:null,ok:false,G:[128,132,63],lines:[],leaf:[]};
+const T3N={at:null,ok:false,G:[128,132,63],G1:[119,124,61],G2:[136,138,70],lines:[],leaf:[]};
 const t3Vn=(x,y)=>{const a=Math.floor(x),b=Math.floor(y),u=x-a,v=y-b,p=u*u*(3-2*u),q=v*v*(3-2*v);return (hash(a,b)*(1-p)+hash(a+1,b)*p)*(1-q)+(hash(a,b+1)*(1-p)+hash(a+1,b+1)*p)*q;};
 const t3Bare=w=>w===1||w===2||w===6||w===10||w===11;
 const t3Wob=(wx,wy)=>(t3Vn(wx/15+31,wy/15)-.5)*.42+(t3Vn(wx/4,wy/4+9)-.5)*.06;
 const t3Dirt=(wx,wy)=>{const X=Math.floor(wx/32),Z=Math.floor(wy/32),u=wx/32-X,v=wy/32-Z,f=(x,z)=>t3Bare(t3Way(x,z))||t3Way(x,z)===7||t3Way(x,z)===3?1:0;const s=f(X,Z)*(1-u)*(1-v)+f(X+1,Z)*u*(1-v)+f(X,Z+1)*(1-u)*v+f(X+1,Z+1)*u*v;return s>.999?1:s<.001?0:s+t3Wob(wx,wy);};
+// how thick the grass stands (over .62 it is a drift), and where the field turns drier: slow noises, read every 8 px and eased between
+const t3Thick=(wx,wy)=>(t3Vn(wx/74+3,wy/74+8)-.5)*1.5+.55*(t3Vn(wx/30,wy/30+40)-.5)*1.5;
+function t3Slow(X0,Y0,S){const n=(S>>3)+3,A=new Float32Array(n*n),B2=new Float32Array(n*n);for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=X0+(i-1)*8,y=Y0+(j-1)*8;A[j*n+i]=t3Thick(x,y);B2[j*n+i]=(t3Vn(x/92+60,y/92+7)-.5)*1.3+.45*(t3Vn(x/34+11,y/34)-.5)+.22*(t3Vn(x/9,y/9+70)-.5);}
+  const at=(F,x,y)=>{const u=(x-X0)/8+1,v=(y-Y0)/8+1,a=Math.max(0,Math.min(n-2,u|0)),b=Math.max(0,Math.min(n-2,v|0)),p=u-a,q=v-b,k=b*n+a;return (F[k]*(1-p)+F[k+1]*p)*(1-q)+(F[k+n]*(1-p)+F[k+n+1]*p)*q;};return {A,D:B2,at};}
 function t3Strew(g,x0,z0,N){let any=false;for(let j=0;j<=N&&!any;j+=2)for(let i=0;i<=N;i+=2)if(T3N.at(x0+i,z0+j)>.1){any=true;break;}if(!any)return;
-  const im=n=>SPR['v3_'+n]&&IMG[SPR['v3_'+n].src],tu=im('tufts'),st=im('stones'),lf=im('leaves');if(!tu)return;const X0=x0*32,Y0=z0*32,S=N*32,put=[];
+  const im=n=>SPR['v3_'+n]&&IMG[SPR['v3_'+n].src],tu=im('clumps'),st=im('stones'),lf=im('leaves');if(!tu)return;const X0=x0*32,Y0=z0*32,S=N*32,put=[];
   // per pace: 1 a trodden way close by, 2 a drop or water close by, 4 the old field; so most of the grass is strewn without looking closely
   const PM=N+4,pc=new Uint8Array(PM*PM).fill(255),near=(wx,wy)=>{const X=Math.floor(wx/32),Z=Math.floor(wy/32),i=X-x0+1,j=Z-z0+1;if(i<0||j<0||i>=PM||j>=PM)return 3;const q=j*PM+i;if(pc[q]===255){let v=0;const l=t3Lev(X,Z);for(let b=-5;b<=2;b++)for(let a=-1;a<=2;a++){const k=t3I(X+a,Z+b);if(k<0){v|=2;continue;}if(b>=-1&&T3.way[k])v|=T3.way[k]===11?5:1;if(T3.lev[k]!==l||T3.wat[k])v|=2;}pc[q]=v;}return pc[q];};
   const wild=(wx,wy)=>t3Way(Math.round(wx/32),Math.round(wy/32))===11,ok=(wx,wy)=>{const x=wx/32,z=wy/32;const w=near(wx,wy);return (!(w&1)||t3Dirt(wx,wy)<.5||wild(wx,wy))&&(!(w&2)||!t3InWet(x,z)&&!t3Rock(x,z));};
-  // ruts: two by two where the cart goes, fading in and out, a lit lip on the side the light comes from
+  // ruts: one cart, two wheels, that wander and bite and let go together; a lit lip here and there on the side the light comes from
+  for(const [kd,P] of T3.ways){if(kd!=='lane')continue;let run=0;for(let i=0;i+1<P.length;i++){const a=P[i],b=P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1])*32,r0=run;run+=L;if(Math.max(a[0],b[0])<x0-2||Math.min(a[0],b[0])>x0+N+2||Math.max(a[1],b[1])<z0-2||Math.min(a[1],b[1])>z0+N+2)continue;const ux=(b[0]-a[0])*32/L,uz=(b[1]-a[1])*32/L,up=Math.abs(uz)>Math.abs(ux);
+      for(let s=0;s<L;s+=.8){const t=r0+s,w0=4.2*Math.sin(t*.031)+2.6*Math.sin(t*.071+1)+1.1*Math.sin(t*.19),e=Math.max(0,Math.min(1,.62+.46*Math.sin(t*.043+.4)+.26*Math.sin(t*.11+2)));if(e<.14)continue;
+        for(const sd of [-1,1]){const o=sd*9.5+w0,wx=Math.round(a[0]*32+ux*s-uz*o),wy=Math.round(a[1]*32+uz*s+ux*o);if(wx<X0-4||wy<Y0-4||wx>X0+S+4||wy>Y0+S+4||T3N.at(wx/32,wy/32)<.6||t3Way(Math.round(wx/32),Math.round(wy/32))===7||t3Dirt(wx,wy)<.6)continue;
+          const w=Math.max(1,Math.round(3.4*e+.6*Math.sin(t*.5+sd))),h=w>>1,bar=(c,q,n)=>{g.fillStyle=c;up?g.fillRect(wx-X0-h+q,wy-Y0,n,1):g.fillRect(wx-X0,wy-Y0-h+q,1,n);};
+          bar('#a3825f',0,w);if(w>2&&t3Vn(wx/7,wy/7+52)>.36)bar('#937252',1,w-2);if(e>.55&&t3Vn(wx/8+51,wy/8)>.56)bar('#d2b690',w,1);}}}}
+  // the grass, in clumps of four sizes that lean every way: thick where the slow noises run high, along the banks of paths and the feet of fences, a sprig here and
+  // there in the open; they stand off from each other by their size, and are laid by row
+  const CX=9,CY=6;for(let b=Math.floor((Y0-4)/CY);b*CY<Y0+S+26;b++)for(let a=Math.floor((X0-22)/CX);a*CX<X0+S+22;a++){const h=hash(a*3+1,b*5+2),wx=a*CX+(hash(a,b+77)*8|0),wy=b*CY+(hash(a+51,b)*6|0),W=T3N.at(wx/32,wy/32);if(W<.3||hash(a*7,b*3)>W*1.25-.2)continue;
+    let v=Math.max(0,Math.min(1,(t3Thick(wx,wy)-.13)*3));const nr=near(wx,wy);
+    if(v<.75&&t3Vn(wx/26+90,wy/26)>.4){let e=0;if(nr&1)for(const [dx,dy] of [[0,-10],[0,9],[10,0],[-10,0]])if(t3Dirt(wx+dx,wy+dy)>=.5){e=.62;break;}if(!e)for(const l of T3N.lines)if(wx>l[0]*32-9&&wx<l[2]*32+9&&wy>l[1]*32-7&&wy<l[3]*32+8){e=.7;break;}v=Math.max(v,e);}
+    const old=nr&4&&wild(wx,wy);if(old)v*=.45;   // an old field: weeds come up through it in patches
+    const q=hash(a+9,b+13);let z;if(v>.75){z=q<.3?1:q<.76?2:3;if(h>(z===3?.4:z===2?.62:.8))continue;}else if(v>.3){z=q<.34?0:q<.82?1:2;if(h>v*.55)continue;}else{z=q<.55?0:1;if(h>(old?.012:.02))continue;}
+    if(!ok(wx,wy))continue;const dr=hash(b+4,a+31)<.075?4:-1;put.push([wy,wx,dr<0||z<1?z:4,(hash(a+17,b+5)*16|0)%16]);}
+  // and sprigs between the two ruts of a lane
   for(const [kd,P] of T3.ways){if(kd!=='lane')continue;for(let i=0;i+1<P.length;i++){const a=P[i],b=P[i+1];if(Math.max(a[0],b[0])<x0-2||Math.min(a[0],b[0])>x0+N+2||Math.max(a[1],b[1])<z0-2||Math.min(a[1],b[1])>z0+N+2)continue;const L=Math.hypot(b[0]-a[0],b[1]-a[1])*32,ux=(b[0]-a[0])*32/L,uz=(b[1]-a[1])*32/L;
-      for(let s=0;s<L;s++){const cx=a[0]*32+ux*s,cy=a[1]*32+uz*s;for(const sd of [-1,1]){const o=sd*10+Math.sin(cx*.021+cy*.017)*3,wx=Math.round(cx-uz*o),wy=Math.round(cy+ux*o),k=t3Vn(cx/46+sd*.13+7,cy/46)-.5;if(k<.02||wx<X0-3||wy<Y0-3||wx>X0+S+3||wy>Y0+S+3||T3N.at(wx/32,wy/32)<.6||t3Dirt(wx,wy)<.62)continue;const w=k<.05?1:k<.1?2:3;
-          g.fillStyle='#cbad83';g.fillRect(wx-X0+(w>1?1:0),wy-Y0-1,w,1);g.fillStyle=k<.05?'#a37b56':'#926c4f';g.fillRect(wx-X0,wy-Y0,w,w>2?2:1);if(w>2){g.fillStyle='#805c45';g.fillRect(wx-X0,wy-Y0+1,2,1);}}}}}
-  // the grass: thick where two slow noises run high, a broken strip along every edge, and the odd tuft in the open
-  const C=6;for(let b=Math.floor((Y0-2)/C);b*C<Y0+S+14;b++)for(let a=Math.floor((X0-8)/C);a*C<X0+S+8;a++){const h=hash(a*3+1,b*5+2),wx=a*C+(hash(a,b+77)*5|0),wy=b*C+(hash(a+51,b)*5|0),W=T3N.at(wx/32,wy/32);if(W<.3||hash(a*7,b*3)>W*1.25-.2)continue;
-    const n=(t3Vn(wx/74+3,wy/74+8)-.5)*2+.55*(t3Vn(wx/30,wy/30+40)-.5)*2;let p=n<.34?.011:n<.46?.3:n<.7?.58:.8,thick=n>=.46;
-    if(!thick&&t3Vn(wx/26+90,wy/26)>.42){let e=0;if(near(wx,wy)&1)for(const [dx,dy] of [[0,-10],[0,9],[10,0],[-10,0]])if(t3Dirt(wx+dx,wy+dy)>=.5){e=1;break;}if(!e)for(const l of T3N.lines)if(wx>l[0]*32-9&&wx<l[2]*32+9&&wy>l[1]*32-7&&wy<l[3]*32+8){e=.8;break;}if(e)p=.34*e;}
-    if(p>.1&&near(wx,wy)&4&&wild(wx,wy)){p=n<.62?.012:n<.8?.2:.45;thick=false;}   // an old field: weeds come up through it in patches
-    if(h>p||!ok(wx,wy))continue;const q=hash(a+9,b+13),dry=q<(thick?.1:.3)?1:0,c=thick?(hash(a,b*9)*4.4|0):2+(hash(a,b*9)*4|0);put.push([wy,wx,Math.min(5,c),dry]);}
-  put.sort((m,n)=>m[0]-n[0]);for(const [wy,wx,c,d] of put)g.drawImage(tu,c*12,d*11,12,11,wx-X0-6,wy-Y0-10,12,11);
-  // stones in ones to threes along the trodden edges, never in the middle
-  if(st)for(let b=Math.floor((Y0-20)/34);b*34<Y0+S+20;b++)for(let a=Math.floor((X0-20)/34);a*34<X0+S+20;a++){if(hash(a*5+3,b*7+1)>.5)continue;for(let t=0;t<7;t++){const wx=a*34+hash(a+t*3,b)*34|0,wy=b*34+hash(a,b+t*5)*34|0;if(T3N.at(wx/32,wy/32)<.6||!(near(wx,wy)&1))break;const f=t3Dirt(wx,wy);if(f<.52||f>.68&&!(f===1&&t<2&&wild(wx,wy))||t3Way(Math.round(wx/32),Math.round(wy/32))===7)continue;const n=1+(hash(a+8,b+8)*2.6|0);for(let k=0;k<n;k++)g.drawImage(st,(k?2+((hash(a+k,b)*3)|0):(hash(a,b+3)*2|0))*9,0,9,7,wx-X0-4+k*(6+(hash(k,a)*4|0)),wy-Y0-4+((hash(b,k)*5|0)-2)*k,9,7);break;}}
+      for(let s=4;s<L;s+=7){const cx=a[0]*32+ux*s,cy=a[1]*32+uz*s,h=hash(cx|0,cy|0);if(h>.62||t3Vn(cx/40+4,cy/40)<.42||T3N.at(cx/32,cy/32)<.6||t3Dirt(cx,cy)<.8)continue;put.push([cy+(h*7|0)-2,cx-uz*((h*23)%6-3)|0,h<.3?0:1,(h*97|0)%16]);}}}
+  put.sort((m,n)=>m[0]-n[0]);for(const [wy,wx,c,d] of put)g.drawImage(tu,d*40,c*26,40,26,wx-X0-20,(wy|0)-Y0-23,40,26);
+  // stones: here and there a big one with its crumbs on the bank of a path, never in a row
+  if(st)for(let b=Math.floor((Y0-20)/92);b*92<Y0+S+20;b++)for(let a=Math.floor((X0-20)/92);a*92<X0+S+20;a++){if(hash(a*5+3,b*7+1)>.62)continue;for(let t=0;t<12;t++){const wx=a*92+hash(a+t*3,b)*92|0,wy=b*92+hash(a,b+t*5)*92|0;if(T3N.at(wx/32,wy/32)<.6||!(near(wx,wy)&1))continue;const f=t3Dirt(wx,wy);if(f<.52||f>.74&&!(f===1&&t<4&&wild(wx,wy))||t3Way(Math.round(wx/32),Math.round(wy/32))===7)continue;
+        const ks=[[0,5,6],[2,4],[1,3,6],[4,5],[2,1,5],[3,6],[1,5]][(hash(a+8,b+8)*7|0)%7],tn=(hash(a,b+3)*3|0)%3,sd=hash(b,a)<.5?1:-1;ks.forEach((k,i)=>g.drawImage(st,k*11,(i<2?tn:(tn+1)%3)*8,11,8,wx-X0-5+Math.round(i*(5+hash(k,a)*3)*sd),wy-Y0-4+(i?(hash(b,k)*6|0)-2:0),11,8));break;}}
   // leaves: thick under the oaks and blown against things
   if(lf)for(const [x,z,rx,rz,n,sd] of T3N.leaf){if(x+rx<x0||x-rx>x0+N||z+rz<z0||z-rz>z0+N)continue;for(let k=0;k<n;k++){const an=hash(k*3+sd,sd)*6.283,r=Math.pow(hash(sd,k*7+3),.62),wx=(x+Math.cos(an)*rx*r)*32|0,wy=(z+Math.sin(an)*rz*r)*32|0;if(wx<X0-8||wx>X0+S+8||wy<Y0-8||wy>Y0+S+8||t3Rock(wx/32,wy/32)||t3InWet(wx/32,wy/32))continue;
       g.drawImage(lf,(r<.6?(hash(k,sd+5)*3|0):2+(hash(k,sd+5)*3|0))*7,(hash(k+4,sd)*3|0)*6,7,6,wx-X0-3,wy-Y0-3,7,6);}}}
@@ -153,7 +165,7 @@ function t3Ground(g,x0,z0,N){const tg=texData('grass');if(!tg)return null;const 
   // Route 9's middle line, only where its tar runs through this square
   const zw=new Float32Array(M*M);let zn=0;if(T3N.ok)for(let o=0;o<M*M;o++){zw[o]=T3N.at(x0+o%M,z0+((o/M)|0));if(zw[o]>zn)zn=zw[o];}
   const mid=[];if(anyRoad)for(const [kd,P,L] of T3.ways)if(kd==='road'){let s=0;for(let i=0;i+1<P.length;i++){const a=P[i],b=P[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(Math.max(a[0],b[0])>x0-3&&Math.min(a[0],b[0])<x0+N+3&&Math.max(a[1],b[1])>z0-3&&Math.min(a[1],b[1])<z0+N+3)mid.push([a[0],a[1],b[0],b[1],s,l]);s+=l;}}
-  const id=g.createImageData(CH,CH),D=id.data,wm=new Uint8Array(CH*CH);let anyW=0;
+  let slP=-1,slR=-1,slC=null;const X00=x0*32,SL=zn?t3Slow(X00,z0*32,CH):null;const id=g.createImageData(CH,CH),D=id.data,wm=new Uint8Array(CH*CH);let anyW=0;
   for(let py=0;py<CH;py++){const j=py>>5,v=((py&31)+.5)/32,wy=z0*32+py,ty=((wy%TP)+TP)%TP;
     for(let px=0;px<CH;px++){const i=px>>5,u=((px&31)+.5)/32,wx=x0*32+px,tx=((wx%TP)+TP)%TP,q=j*M+i;let top=-1,edge=1,gx=0,gy=0;
       const w00=(1-u)*(1-v),w10=u*(1-v),w01=(1-u)*v,w11=u*v,ZW=zn?zw[q]*w00+zw[q+1]*w10+zw[q+M]*w01+zw[q+M+1]*w11:0;
@@ -170,12 +182,14 @@ function t3Ground(g,x0,z0,N){const tg=texData('grass');if(!tg)return null;const 
         else if(top===3){if(edge<.05){const c=GPAL.dirt[0];r=c[0];gg=c[1];bb=c[2];}else if(edge<.1&&gy>0){r*=.82;gg*=.82;bb*=.82;}}
         else if(top===0&&edge<.09){if(hash(wx,wy)<1-edge/.09){r=tg[ti];gg=tg[ti+1];bb=tg[ti+2];}else if(edge<.03){r*=.86;gg*=.86;bb*=.86;}}}
       if(top===4&&mid.length){const X=wx/32,Z=wy/32;for(const m of mid){const dx=m[2]-m[0],dz=m[3]-m[1],t=((X-m[0])*dx+(Z-m[1])*dz)/(m[5]*m[5]||1);if(t<0||t>1)continue;if(Math.abs((X-m[0])*dz-(Z-m[1])*dx)/m[5]<.055&&(((m[4]+t*m[5])*32)%96)<50&&hash(wx>>1,wy>>1)>.14){const c=GPAL.line,k=.78+hash(wx>>1,wy)*.22;r=c[0]*k;gg=c[1]*k;bb=c[2]*k;}break;}}
-      if(ZW>0&&top<2){let c=T3N.G;const fw=top===1&&t3Way(x0+i,z0+j)===11;if(top===1){const e=edge;c=e<.09&&gy>0?(e<.035&&hash(wx>>1,wy>>1)<.34?[76,85,51]:[116,82,63]):e<.03&&gy<0?[203,173,131]:e<.028?[146,108,79]:e>.16&&t3Vn(wx/27+5,wy/19+2)+(t3Vn(wx/5,wy/5)-.5)*.08>(fw?.8:.66)?[189,154,112]:[175,135,95];
+      if(ZW>0&&top<2){let c=T3N.G;const fw=top===1&&t3Way(x0+i,z0+j)===11;if(top===1){const e=edge;c=e<.09&&gy>0?(e<.035&&hash(wx>>1,wy>>1)<.34?[76,85,51]:[115,86,63]):e<.03&&gy<0?[210,182,144]:e<.028?[147,114,82]:e>.16&&t3Vn(wx/27+5,wy/19+2)+(t3Vn(wx/5,wy/5)-.5)*.08>(fw?.8:.66)?[192,160,124]:[178,144,106];
           if(gy<0&&e<.05+.09*hash(wx>>1,77)&&hash(wx>>1,wy>>5)<.5)c=hash(wx,5)<.5?[100,107,56]:T3N.G;}
-        else if(hash(wx>>1,wy)<.0016)c=[115,121,60];
+        else{if(px>>1!==slP||py!==slR){slP=px>>1;slR=py;const bl=hash(wx>>1,wy>>4)*9;slC=SL.at(SL.A,wx,wy+bl)>.33?T3N.G1:SL.at(SL.D,wx,wy+bl*.8)>.09?T3N.G2:T3N.G;}c=slC;}   // (blades: each pair of columns ends a little higher or lower)
         const k=ZW>=1?1:ZW*ZW*(3-2*ZW);r=r*kr*(1-k)+c[0]*k;gg=gg*kg*(1-k)+c[1]*k;bb=bb*kb*(1-k)+c[2]*k;kr=kg=kb=1;}
       if(top===6&&edge>=.1){wm[py*CH+px]=1;anyW=1;}
       D[o]=Math.min(255,r*kr);D[o+1]=Math.min(255,gg*kg);D[o+2]=Math.min(255,bb*kb);D[o+3]=255;}}
+  if(zn)for(let k=0;k<2600;k++){const a=k*7+x0*131,b=k*3+z0*57,px=hash(a,b)*CH|0,py=hash(b+5,a+9)*CH|0,q=(py>>5)*M+(px>>5);if(zw[q]<1||corner[1][q]+corner[1][q+1]+corner[1][q+M]+corner[1][q+M+1]||corner[6][q]||corner[2][q]||corner[4][q]||corner[5][q])continue;const v=SL.at(SL.D,X00+px,z0*32+py)-SL.at(SL.A,X00+px,z0*32+py)*.6;if(hash(a+3,b+1)>Math.min(.8,Math.max(.05,Math.abs(v)*2.6-.1)))continue;
+    const c=v>0?[138,140,69]:hash(b,a)<.6?[121,126,60]:[124,129,61],L=2+(hash(a+1,b)*4|0),dx=hash(a,b+7)-.5;for(let i=0;i<L&&py-i>=0;i++){const X=Math.max(0,Math.min(CH-1,Math.round(px+dx*i))),o=((py-i)*CH+X)*4;D[o]=c[0];D[o+1]=c[1];D[o+2]=c[2];}}
   t3Relief(D,x0,z0,N,wm);g.putImageData(id,0,0);if(!anyW)return null;
   const mc=document.createElement('canvas');mc.width=CH;mc.height=CH;const mg=mc.getContext('2d'),md=mg.createImageData(CH,CH);for(let i=0;i<CH*CH;i++)if(wm[i])md.data[i*4+3]=255;mg.putImageData(md,0,0);return mc;}
 // ---------------------------------------------------------------- the drops: a rock face under each south edge, a grass lip on it, its shade at its foot; a
