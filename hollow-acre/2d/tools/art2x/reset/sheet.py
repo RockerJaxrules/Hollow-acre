@@ -365,11 +365,12 @@ def check_tool_locks(b):
 
 
 # ---- P1 B4: the tools installed per frame (P1_ROLLOUT §4.4 item 4), FROM THE LOCKS ONLY (no working tools module is read: tools_f.py
-# may be mid-edit). For each tool lock (TOOL_LOCKS: the axe E and W at round 4, the pick's at round 3, the hoe's at round 5, the
-# can's at round 1, the rod's E at round 2 and W at round 3):
+# may be mid-edit). For each tool lock (TOOL_LOCKS: the axe E and W at round 4, S at round 4 and N at round 5, the pick's at round
+# 3, the hoe's at round 5, the can's at round 1, the rod's E at round 2 and W at round 3):
 #   - its body frames, split into the layers by their letters (the parts say only which layer a pixel goes to, as for every lock), at
 #     that facing's thrust row (rows 12-15: N W S E) of that tool's OWN layer sheets (pl_<part>_<id>_<tool>_<b>), never the other
-#     tools' or the walking sheet's. The facings with no lock (the axe's S and N) stay empty there, so their rows are today's, whole;
+#     tools' or the walking sheet's. The facings with no lock (every tool's S and N but the axe's) stay empty there, so their rows
+#     are today's, whole;
 #   - its parts, in three per-frame tool sheets in the tool layout (432x256, rows 12-15, JSON {"rows":[12,16]}):
 #         pl_tool_<kind>_back_<b>    drawn before the body (src/main.js d.player: toolOverlay 'back')
 #         pl_tool_<kind>_front_<b>   drawn after it (toolOverlay 'front')
@@ -381,8 +382,14 @@ def check_tool_locks(b):
 #     reel greys), which never recolour, and the rod's its shaft ("shaft": its lit edge and dark side as drawn, recoloured by the
 #     rod's own level through toolfx.js ROD_COL, SHAFT_TOOLS). The can's and the rod's back and smear sheets list their frames and
 #     draw nothing (every can and rod frame is its front part), as the hoe's smear sheet does on the frames with no smear;
+#         pl_tool_<kind>_bite_<b>    (the axe S and N) the bite: the cut and the chips typed into a part for the stump at the spot
+#                                    the swing was drawn for, split out of that part by its letters (BITE) and drawn only when the
+#                                    swing hits such a stump there; its "z" per frame says which part it goes with ('front': after
+#                                    the front part, before a 'top' smear; 'back': after the back part; null where it has none);
 #   - each frame's tip (where hitFx throws its chips; the can's, the rose's mouth, where the engine's water starts; the rod's, its
-#     last pixel, where the engine's line and float start), with the frames' face anchors and head tops, in body_<b>.json "tools".
+#     last pixel, where the engine's line and float start), with the frames' face anchors and head tops, in body_<b>.json "tools";
+#     and (the axe S and N) where the swing was drawn to stand: "target" (per row, the target's anchor from hers, px), "over" (per
+#     row, the frames her front part, bite and 'top' smear draw over the target) and "bite" (the stump sprites the bite fits).
 # The game draws a tool row per frame only when the body's row and the tool's are both whole (src/sh1.js, the complete-row rule).
 # The colours as the locks were drawn (tools_f.py at the axe's round 4 lock, git 2078fee3): TOOL_PAL's keys at TOOL_PAL's colours
 # (src/toolfx.js; tool_keys_check() holds them to it), the reset's outline o and the haft's lit edge h. Pinned here, and each lock's
@@ -437,6 +444,24 @@ TOOL_ROW = B3A_ROW['thrust']
 # judge.py drew it for the critics. That holds only while each of their lock frames has a front part and no smear (a 'top' smear would
 # lie over the stream in the judge and under it in the game): tool_lock_frames() holds it
 WATER_TOOLS = ('can',)
+# P1 B4 axe S and N (the install): THE BITE. The S and N hit frames (5-6) carry the bite typed into the axe's part (S into its front
+# part, N into its back part): the slit, the fresh wood and the chips, painted for the farm's felled maple stump at the spot the swing
+# was drawn for. Over another target, or with none (a swing at a tree, at another stump, a weapon swing), those pixels would float as
+# tan bits under the head, so the install splits them into their own part, pl_tool_<kind>_bite_<b>, which the game draws only when the
+# swing hits a stump the bite fits at that spot (src/sh1.js). The bite is its letters: f (the slit, the bark corner, a sliver's dark
+# end), y and z (a chip's light and shaded wood, the cut's lit wood) and u (a sliver's underside). No head or haft pixel is typed in
+# them, and no bite pixel was typed over a head or haft pixel (measured on the locks' parts), so the part without them is exactly the
+# head and the haft, and the part plus the bite at its z is the lock again (check(), 0 px)
+BITE = {'axe': 'fyzu'}
+# where the swing was drawn to stand, as judge.py staged it for the critics (held to judge.py's own constants by check()): the target's
+# anchor from hers in px (facing S the stump's base 15 px under her feet, on her anchor's column: judge STUMP_DS['new']; facing N 16
+# px east of her anchor and 17 px north of her feet: STUMP_N_DX['new'], STUMP_N_DY), and the frames on which, facing S, her front
+# part, its bite and its 'top' smear are drawn over the stump, which is nearer the camera and otherwise draws over her (STUMP_OVER)
+TOOL_TARGET = {('axe', 'S'): (0, 15), ('axe', 'N'): (16, -17)}
+TOOL_OVER = {('axe', 'S'): (5, 6)}
+# the stump the bite was painted on (judge.py STUMP_PNG: the farm's felled maple, spr/lpc/obj, drawn at its anchor); the bite fits it
+# and every stump sprite the same in size, anchor and the place of every pixel (bite_targets(): today stump_of_maple_red too)
+BITE_ON = 'stump_of_maple_orange'
 
 
 def tool_keys_check():
@@ -615,19 +640,49 @@ def tool_install_diff(b, tlay, tlet, verbose=False):
     return bad
 
 
+def bite_of(tool, e):
+    """(the lock frame entry with the bite's letters taken out of its parts, the bite's rows, the part they came from) for a tool with
+    a bite (BITE); (e, None, None) for a frame without one. A bite in the smear, or in both parts, is refused"""
+    L = BITE.get(tool)
+    if not L:
+        return e, None, None
+    has = lambda rows: rows and any(ch in L for r in C.part(rows) for ch in r)
+    if e.get('smear') and has(e['smear'][2]):
+        raise SystemExit('%s: a bite letter in a smear (the bite goes with the back or the front part)' % tool)
+    out, bite, z = dict(e), None, None
+    for p in ('back', 'front'):
+        if has(e.get(p)):
+            if bite is not None:
+                raise SystemExit('%s: bite letters in both parts of a frame' % tool)
+            g = C.part(e[p])
+            out[p] = [''.join('.' if ch in L else ch for ch in r) for r in g]
+            bite, z = [''.join(ch if ch in L else '.' for ch in r) for r in g], p
+    return out, bite, z
+
+
+def tool_part_names(tool):
+    """a tool's per-frame parts: back, front, smear, and the bite where the tool has one (BITE)"""
+    return TOOL_PARTS + (('bite',) if tool in BITE else ())
+
+
 def tool_sheets(T):
     """the per-frame tool sheets of the tool locks: {(kind, part): [RGBA rows 12-15, {row: frames}, {row: [z per frame]} or None]}
-    and the tips {tool group: {row: [[x, y] per frame]}}"""
+    and the tips {tool group: {row: [[x, y] per frame]}}. The bite (BITE) is taken out of its part into its own sheet, its z the part
+    it goes with"""
     out, tips = {}, {}
     for (tool, f), fr in sorted(T.items()):
         r = TOOL_ROW[f]
         for k, (e, bp, cp) in enumerate(fr):
-            P = tool_parts_rgba(e)
-            for part in TOOL_PARTS:
-                S = out.setdefault((tool, part), [np.zeros((4 * FH, COLS * FW, 4), np.uint8), {}, {} if part == 'smear' else None])
+            e2, bite, bz = bite_of(tool, e)
+            P = tool_parts_rgba(e2)
+            P['bite'] = tool_cell(bite, *e['origin']) if bite else None
+            for part in tool_part_names(tool):
+                S = out.setdefault((tool, part), [np.zeros((4 * FH, COLS * FW, 4), np.uint8), {}, {} if part in ('smear', 'bite') else None])
                 S[1][r] = S[1].get(r, 0) | 1 << k
                 if part == 'smear':
                     S[2].setdefault(r, [None] * 8)[k] = e['smear'][3] if e.get('smear') else None
+                if part == 'bite':
+                    S[2].setdefault(r, [None] * 8)[k] = bz
                 if P[part] is not None:
                     S[0][(r - 12) * FH:(r - 11) * FH, k * FW:(k + 1) * FW] = P[part]
             tips.setdefault('_' + tool, {}).setdefault(r, [None] * 8)[k] = list(e['tip'])
@@ -635,7 +690,32 @@ def tool_sheets(T):
 
 
 def tool_sheet_names(b, T):
-    return ['pl_tool_%s_%s_%s' % (tool, part, b) for tool in sorted({t for t, _ in T}) for part in TOOL_PARTS]
+    return ['pl_tool_%s_%s_%s' % (tool, part, b) for tool in sorted({t for t, _ in T}) for part in tool_part_names(tool)]
+
+
+def bite_targets():
+    """the stump sprites the bite fits: BITE_ON and every stump sprite (spr/lpc/objects.json) the same in size, anchor and the place
+    of every pixel (its PNG's alpha), sorted"""
+    O = json.load(open(os.path.join(ROOT, 'spr', 'lpc', 'objects.json')))
+    geo = lambda n: (O[n].get('fw'), O[n].get('fh'), O[n].get('ax'), O[n].get('ay'))
+    mask = lambda n: np.array(Image.open(os.path.join(ROOT, O[n]['src'])).convert('RGBA'))[..., 3] > 0
+    ref, rm = geo(BITE_ON), mask(BITE_ON)
+    return sorted(n for n in O if n.startswith('stump') and geo(n) == ref and mask(n).shape == rm.shape and (mask(n) == rm).all())
+
+
+def tool_staging(T, tool):
+    """(the axe S and N) where the tool's locked swings were drawn to stand, for body_<b>.json "tools": "target" (per row, the target's
+    anchor from hers, px), "over" (per row, the frames drawn over the target) and "bite" (the stump sprites the bite fits); {} for a
+    tool with none"""
+    out = {}
+    for (t, f) in sorted(T):
+        if t == tool and (t, f) in TOOL_TARGET:
+            out.setdefault('target', {})[str(TOOL_ROW[f])] = list(TOOL_TARGET[(t, f)])
+            if (t, f) in TOOL_OVER:
+                out.setdefault('over', {})[str(TOOL_ROW[f])] = list(TOOL_OVER[(t, f)])
+    if out and tool in BITE:
+        out['bite'] = bite_targets()
+    return out
 
 
 def lock_png(f, name):
@@ -1111,7 +1191,7 @@ def write(outdir, b, install=False):
             js['z'] = {str(r): v for r, v in sorted(z.items())}
         json.dump(js, open(os.path.join(outdir, n + '.json'), 'w'), separators=(',', ':'), sort_keys=True)
         names.append(n)
-    tools = {t: {'letters': tlet[t], 'tip': tips.get(t, {})} for t in tlet}
+    tools = {t: {'letters': tlet[t], 'tip': tips.get(t, {}), 'staging': tool_staging(T, t[1:])} for t in tlet}
     json.dump(body_json(b, letters, table, tools), open(os.path.join(outdir, 'body_%s.json' % b), 'w'), separators=(',', ':'))
     return names
 
@@ -1126,7 +1206,8 @@ def body_json(b, letters, table, tools=None):
     sit on today's base); the head top per frame (holdDraw); the HUD crop box around idle S frame 0's face. Frames
     without art keep today's (the loader reads today's where this has none). P1 B4: "tools", per tool group drawn per
     frame ({group: {'letters', 'tip'}}): that group's own anchors and head tops for its rows 12-15 (as WD_ANC keeps 4 rows
-    a tool), and each frame's tip [x, y] in frame px (hitFx's chips; the water and the line later)"""
+    a tool), and each frame's tip [x, y] in frame px (hitFx's chips; the water and the line later); the axe's also where its S and N
+    swings were drawn to stand (tool_staging(): target, over, bite)"""
     farmer = json.load(open(os.path.join(ROOT, 'spr', 'lpc', 'farmer.json')))
     anc, top = anchors_of(b, letters, table)
     ch = letters['idle_S'][0]
@@ -1147,7 +1228,8 @@ def body_json(b, letters, table, tools=None):
         out['tools'] = {}
         for t, d in sorted(tools.items()):
             ta, tt = anchors_of(b, d['letters'], table)
-            out['tools'][t] = {'anc': ta, 'headTop': tt, 'tip': {str(r): v for r, v in sorted(d['tip'].items())}}
+            out['tools'][t] = dict({'anc': ta, 'headTop': tt, 'tip': {str(r): v for r, v in sorted(d['tip'].items())}},
+                                   **d.get('staging', {}))     # (the axe: its target, over and bite, tool_staging())
     return out
 
 
@@ -1258,7 +1340,7 @@ def check(b):
         tlay, tlet = tool_install(b, keys, table, T)
         d = tool_install_diff(b, tlay, tlet)
         sheets, tips = tool_sheets(T)
-        dt = 0
+        dt = db = nb = 0
         cellch = {(t, c): ch for t, F in tlet.items() for ch, cs in F.values() for c in cs}
         for (tool, f), fr in sorted(T.items()):
             t, r = '_' + tool, TOOL_ROW[f]
@@ -1266,13 +1348,32 @@ def check(b):
                 body = rgba_of(cellch[(t, (r, k))], b)
                 cell = lambda part: sheets[(tool, part)][0][(r - 12) * FH:(r - 11) * FH, k * FW:(k + 1) * FW]
                 z = sheets[(tool, 'smear')][2][r][k]
+                bz = sheets[(tool, 'bite')][2][r][k] if (tool, 'bite') in sheets else None
                 out = np.zeros_like(body)
-                for a in ([cell('smear')] if z == 'back' else []) + [cell('back'), body, cell('front')] + ([cell('smear')] if z == 'top' else []):
+                # the game's order: a 'back' smear, the back part, a 'back' bite, the body, the front part, a 'front' bite, a 'top' smear
+                for a in ([cell('smear')] if z == 'back' else []) + [cell('back')] + ([cell('bite')] if bz == 'back' else []) + \
+                        [body, cell('front')] + ([cell('bite')] if bz == 'front' else []) + ([cell('smear')] if z == 'top' else []):
                     out[a[..., 3] > 0] = a[a[..., 3] > 0]
                 dt += int((out != rgba_png(cp)).any(axis=2).sum())
                 dt += tips[t][r][k] != list(e['tip'])
+                # (the bite) drawn on no frame but its own (its z set exactly where it has pixels), and its part without it the
+                # head and the haft alone: the part with the bite left off over the body, then the bite, gives the lock again (above)
+                if (tool, 'bite') in sheets:
+                    has = bool(cell('bite')[..., 3].any())
+                    db += has != (bz is not None)
+                    nb += has
         kb = tool_keys_check()
-        bad += (d > 0) + (dt > 0) + len(kb)
+        # P1 B4 axe S and N: the staging written to body_<b>.json is judge.py's own (where the critics saw the stump, the frames drawn
+        # over it, the stump the bite was painted on), and the bite fits BITE_ON and the sprites the same as it
+        import judge as J
+        stg = TOOL_TARGET == {('axe', 'S'): (0, J.STUMP_DS['new']), ('axe', 'N'): (J.STUMP_N_DX['new'], -J.STUMP_N_DY)} and \
+            TOOL_OVER == {('axe', 'S'): tuple(J.STUMP_OVER)} and os.path.basename(J.STUMP_PNG) == BITE_ON + '.png'
+        bt = bite_targets()
+        bad += (d > 0) + (dt > 0) + len(kb) + db + (not stg) + (BITE_ON not in bt)
+        print('%s install tools: the bite (%s) on %d frames, drawn on no other: %s; the staging (target %s, over %s, the bite on %s) '
+              'judge.py\'s own: %s' % (b, ', '.join('%s %s' % (t, L) for t, L in sorted(BITE.items())), nb, 'yes' if not db else 'NO (%d)' % db,
+                                       {'%s %s' % k: v for k, v in sorted(TOOL_TARGET.items())}, {'%s %s' % k: v for k, v in sorted(TOOL_OVER.items())},
+                                       ', '.join(bt), 'yes' if stg else 'NO'))
         print('%s install tools: %s at %d cells (rows %s), composed from the installed layers against their body locks: %d px '
               'different; with the per-frame tool sheets against their composed locks: %d px different; tool keys against '
               'toolfx.js TOOL_PAL: %s' % (b, ', '.join('%s %s' % k for k in sorted(T)), sum(len(cs) for F in tlet.values() for _, cs in F.values()),

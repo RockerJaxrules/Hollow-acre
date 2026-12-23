@@ -5802,6 +5802,21 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   was shared again (the facing-N artist's work in progress in tools_f, grids_f and judge): the checks and the critic
   folder ran on an export of HEAD with my hunks only (a filtered patch), and the port was compared with the draft 0 px.
   judge.AXE_S_CONTEXT = 3 shows round 3 under ours.
+- [P1 B4 axe S r4 critics, A S 6.0, B S 6.0 (hidden thrust_x 5.5 and 3.5); nothing BLOCKING in either; both beat today's
+  and round 3; AXE S PASSES (round 3 and round 4)] **A smear fanned off the head as a lobe is a second blade**
+  **[repeated: axe r5 "keep the head brighter than the smear's end"]**: frame 5's head-sized grey wedge with a dark streak
+  read as a wider blade on the soil, in grey and at night (A), and merged with the head into one paler cleaver (B), while
+  on the light ground it almost vanished. A smear is a PATH: one unbroken pale band from where the last frame's blade was,
+  2 px down the outer side of the handle, widening to the head's width only under its trailing edge, a tone below the
+  head's mid over its last third, the head's dark outline unbroken where they meet, at least 3x as long as wide.
+- [P1 B4 axe S r4 critics] **A fist on the jaw with no handle showing is a hand at her cheek**: on 4 both critics saw a
+  hand at her jaw holding the head (at 50 ms it gets by); two or three rows of handle between the fist and the head say
+  it is a grip. **A frame that moves 1-2 px after a long hold is a hold, not anticipation** (frame 1 after the 460 ms rest);
+  a 1 px knee dip with the head dropping 2 px would make it one.
+- [P1 B4 axe S r4, the polish list for a later scored round] frame 5's smear as a path (A's fix with B's tone and outline
+  rule); frame 1 a 1 px knee dip with the head dropping 2 px; frame 4 two or three rows of handle between the fist and the
+  head; frame 2 the elbow 2 px lower (the folded arm a level bar, a bracket). Adopted only if a critic calls it better,
+  never if invisible at 1x.
 - [P1 B4 axe N r2 critics, A N 5.0, B N 5.0 (hidden thrust_x 4.5 and 4.5); both beat today's and round 1; A BLOCKING the
   smear, B nothing] **Dark streaks inside a pale smear are tines: a fork or rake in grey and at night, a feather or whisk
   on the light ground** **[repeated: axe r3 "strips a RAKE"; N r2 own notes "a 50% dither on a diagonal band a comb"]**:
@@ -5898,6 +5913,41 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   from before the finished swing (concepts_fb.parked reads it, so verify fails if it moves), so the finished round 4 is
   AXE_N_R4F on grids_f THRUST_AXE_N_R4F and judge.AXE_N_KEPT maps a round to its kept name. The coordinator adds the
   hidden files to a critic folder after the build; compare a new folder's file set less those.
+- [P1 B4 axe N r5 critics, A N 6.0, B N 6.0 (hidden thrust_x 5.0 and 5.5); nothing BLOCKING in either; both beat today's
+  and round 4; AXE N PASSES (rounds 4 and 5, the last targeted round)] **From behind, the body carries the hit: no smear
+  at all** **[repeated: N r4 critics A's first fix "a trail on a held frame reads as a thing"]**: with the wedge deleted,
+  frame 5 reads as a blow landing at game speed (the 3 px drop, the bob's flick, the free arm out); four rounds of smears
+  over her hair had each drawn something worn or held (a rake, a moon, a kerchief).
+- [P1 B4 axe N r5 critics] **3x2 slivers are still specks at 1x, and gone on the soil** **[repeated: N r1-r4 critics]**:
+  both critics' first fix again. **A cut at the stump's rim reads as lodged, not buried, at 1x.**
+- [P1 B4 axe N r5, the polish list for a later scored round] the chips to read as wood at 1x and on the soil; the bite
+  buried, not lodged in the rim, at 1x; the wind-up carried by the body as well as the arm (0-3); frames 0-1's forearm no
+  L bracket in grey. Adopted only if a critic calls it better, never if invisible at 1x.
+- [P1 B4 axe S and N, the install, found] **Paint typed for one target goes in its own part**: the S and N hit frames
+  carry the bite (the slit, the fresh wood, the chips) typed into the axe's part for the felled maple's stump at its spot,
+  so over any other target it floats as tan bits under the head. It is its letters (f y z u), no head or haft pixel is in
+  them and none was typed over one, so the split by letter is lossless: a fourth per-frame sheet, pl_tool_axe_bite_f,
+  its z the part it goes with ('front' facing S, before the 'top' smear; 'back' facing N), drawn only on her own chop at a
+  stump whose sprite matches the painted one in size, anchor and every pixel's place (stump_of_maple_orange and
+  stump_of_maple_red). body_f.json says the axe has one, so the set, and the complete-row rule, need it.
+- [P1 B4 axe S and N, the install, found] **A spot inside a collision circle needs the circle relaxed for her alone**:
+  facing S her spot is 0.37 m from the stump's middle, inside its circle (0.3-0.36 m round her 0.3 m), so game.js's walk
+  would stop her at the edge and the first move after the chop would push her out up to 0.23 m (a 7 px pop). Under the flag
+  the circle shrinks, for her only, to the spot's distance (never closer) until she is outside it again: she walks off
+  smoothly and walking into the stump holds her on the spot.
+- [P1 B4 axe S and N, the install, found] **A spot off the game's own walk-in line must pass that walk-in over**: facing N
+  the spot is 0.80 m from the circle's middle, past game.js's trigger at a felled tree's stump (its circle 0.3 m: 0.78 m),
+  so its walk-in would walk her on to today's 0.64 m, off the spot. The install walks her there itself (the game's own P.walkTo, input still cancels it), turns her to
+  the stump, puts her facing the way the row was drawn, and calls the chain with P.walkTo held, which game.js's wrapper skips.
+- [P1 B4 axe S and N, the install, found] **A draw-over is one drawable just after the target, and judge.py's view is its
+  truth**: facing S the stump (nearer the camera) draws over her; lifeDrawables adds one drawable at the stump's z + 1e-6
+  that redraws her front part, bite and smear from her own draw that frame, on 5-6 (body_f.json "over"). The world canvas
+  cut right after it equals judge.py's stump view at every pixel the view draws, on all 8 frames facing S and N (0 px):
+  stump_views.py rebuilds those views from the locks, so the critics' picture is the test.
+- [P1 B4 axe S and N, the install, found] **The engine's hit goes off only where the drawn one shows**: SH_OWNHIT 'bite':
+  hitFx throws no chips over a drawn bite, and still throws them from the drawn tip at a stump the bite doesn't fit, with
+  no stump, and facing E and W. **Name every new file in an overlay**: `*axe_f.*` missed pl_tool_axe_bite_f.*; one sheet
+  the index lists that 404s fails the whole fetch, and her look falls back to today's, whole.
 - [P1 B5 clothes r1, measured first] Sun Haven's skin-showing light clothes at native 1x (the seasonal Swimsuit and
   Summer outfits of Lynn, Anne and Kitty; the player items Tank_Top (red), Beach_Shorts and Cabin_Boy_Shorts; STUDY AND
   MEASURE ONLY, nothing traced or kept):

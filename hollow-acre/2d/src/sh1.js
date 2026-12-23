@@ -23,6 +23,13 @@
      once, over the drawn can; the rod has no metal grade: its shaft is recoloured by the rod's own level (S.rod) through ROD_COL, as
      today's drawRod is, its grip and reel never, and its tip, the rod's last pixel, is where the engine's line and float start (the
      fishing drives its frames, toolfx.js rodFrame). Any other tool row is today's, body and stamp, whole;
+   - the axe facing S and N (P1 B4) were drawn for a stump at one spot, so a swing at a stump walks her there (the game's own short walk,
+     body_<f|m>.json tools._axe.target): facing S the stump's base 15 px under her feet on her anchor's column, facing N 16 px west of its
+     centre line with its base 17 px north of her feet. Facing S the stump is nearer the camera and draws over her, so on the hit (5-6,
+     tools._axe.over) her front part, its bite and its smear are drawn again over it; facing N it draws first, behind her. The bite (the
+     cut and the chips, painted for the felled maple's stump there) is its own part, pl_tool_axe_bite_<f|m>, drawn only when the swing
+     hits a stump it fits (tools._axe.bite) at that spot; then hitFx throws no chips over it (SH_OWNHIT). A swing with no such stump
+     there (a tree, another stump, a weapon swing) draws the head and the haft alone, and hitFx throws its chips as before;
    - the sprite's fear face is not painted on a reset frame yet (its painters read today's face; the per-body grids come with the
      faces, P1 B9); the HUD face is cut from the reset frame at the body's own anchor;
    - with ?hd=1 as well, ?sh=1 wins for the player: no v2 sheets and no 2x player rows (the world stays 2x);
@@ -48,9 +55,12 @@ function shLoad(){if(!SH.on)return Promise.resolve();
 function shNameOf(l,tool,bd){const e=l.e;if(!e||!e.layer)return null;const b=e.layer;
   if(tool){const n=b+tool+'_'+bd;if(SH.spr[n])return n;if(!(e.v==='head'&&(tool==='_hoe'||tool==='_rod')))return null;}
   const n=b+'_'+bd;return SH.spr[n]?n:null;}
-const SH_TOOLS=['','_hoe','_can','_pick','_axe','_rod'],SH_TPARTS=['back','front','smear'];
-// a body's per-frame tool sheets for a tool group ('_axe': pl_tool_axe_back_<bd>, _front_, _smear_), or null unless all three are listed
-function shToolSet(t,bd){if(!t)return null;const k=t.slice(1),o={kind:k};for(const p of SH_TPARTS){const s=SH.spr['pl_tool_'+k+'_'+p+'_'+bd];if(!s||s.kind!==k)return null;o[p]=s;}return o;}
+const SH_TOOLS=['','_hoe','_can','_pick','_axe','_rod'],SH_TPARTS=['back','front','smear'],SH_TPARTS4=SH_TPARTS.concat('bite');
+// a body's per-frame tool sheets for a tool group ('_axe': pl_tool_axe_back_<bd>, _front_, _smear_), or null unless all three are listed;
+// (P1 B4 axe S and N) and its bite, _bite_, where the body's data gives the tool one (tools[t].bite): then the set is whole only with it
+function shToolSet(t,bd){if(!t)return null;const k=t.slice(1),o={kind:k};for(const p of SH_TPARTS){const s=SH.spr['pl_tool_'+k+'_'+p+'_'+bd];if(!s||s.kind!==k)return null;o[p]=s;}
+  const B=SH.body[bd],D=B&&B.tools&&B.tools[t];if(D&&D.bite){const s=SH.spr['pl_tool_'+k+'_bite_'+bd];if(!s||s.kind!==k)return null;o.bite=s;}return o;}
+const shParts=T=>T&&T.bite?SH_TPARTS4:SH_TPARTS;
 // ---- the complete-row rule. A row of the sheet is one clip in one facing, a loop the game plays through. It takes the reset art only when
 // every frame the game plays in it is drawn by every worn layer; else the whole row is today's, so no loop mixes the two styles (an idle
 // that went new rest, today's breath, new blink). A row's frames are the clip table's (farmer.json: its frame count from col 0), but the
@@ -77,7 +87,7 @@ function shPlan(w){if(!SH.on||!SH.idx||!w)return null;const bd=wdBodyOf(w)||'m',
       const rows=[];for(let r=0;r<29;r++)if(!t||(r>=12&&r<16))rows.push(r);
       for(const r of rows){const m=s.frames[r]|0;cover[r]=first?m:(cover[r]&m);}first=false;}
     if(!P)break;if(!n){for(const r in cover)cover[r]=0;}
-    if(t){const T=shToolSet(t,bd);if(T){for(const p of SH_TPARTS){for(let r=12;r<16;r++)cover[r]=(cover[r]|0)&(T[p].frames[r]|0);own.push(T[p].src);}P.tl[t]=T;}
+    if(t){const T=shToolSet(t,bd);if(T){for(const p of shParts(T)){for(let r=12;r<16;r++)cover[r]=(cover[r]|0)&(T[p].frames[r]|0);own.push(T[p].src);}P.tl[t]=T;}
       else if(!SH.force)for(const r in cover)cover[r]=0;}
     for(const r in cover){const need=shNeed(+r);if(((cover[r]|0)&need)!==need)cover[r]=0;}   // (the complete-row rule)
     P.per[t]=cover;
@@ -136,7 +146,9 @@ function shToolAt(nm,dir,f){const m=SPR[nm];if(!m||!m.toolKind||!m.clips||!m.cli
 // (P1 B4 hoe) the tools whose drawn frames carry their own hit: the hoe's strike and drag draw its clods, its trough and its lip, so hitFx's
 // clods (HIT_FX.hoe at the tip) would be a second set over the drawn bite. Its tip is noted (SH.own) and hitFx throws none from it; the
 // square is tilled and bursts as before (doTill), and on any row of today's hitFx throws as it always has
-const SH_OWNHIT={hoe:1};
+// (P1 B4 axe S and N) the axe's drawn hit is its bite (the cut and the chips): hitFx throws none from a tip whose frame draws it, and
+// throws as before from every other (the axe E and W, and the S and N swings that hit no stump the bite fits)
+const SH_OWNHIT={hoe:1,axe:'bite'};
 // (P1 B4 can) the tools whose tip starts the engine's water: the caller draws the stream (waterStream, the pour frames 3-6) from the tip each
 // layer returns (src/main.js d.player, coop.js), so the drawn can returns its tip, the rose's mouth, from one layer only, the front part's:
 // the stream is drawn once a frame, over the drawn can and her body, as judge.py drew it for the critics (every drawn can frame is a front
@@ -146,10 +158,39 @@ const SH_TIPAT={can:'front'};
 // (P1 B4 rod) the rod's tip, the rod's last pixel, is where the engine's line starts: the caller draws the line and the float once a frame
 // (fishDraw, src/main.js d.player, after both layers) from the tip the layers returned; every rod frame is a front part (no back part, no
 // smear: sheet.py's locks), so both layers return the same drawn tip. The rod's frames are the fishing's (toolfx.js rodFrame), never a timer
-function shToolDraw(g,R,ox,oy,layer,o){const S=R.S,gr=o&&o.grade||toolGrade(S.kind),lv=shRodLv(),zr=S.smear.z&&S.smear.z[R.row],z=zr&&zr[R.f];
+// (P1 B4 axe S and N) bite: draw the bite part too, with the part its z names (the S front part, the N back part), before a 'top' smear
+function shToolDraw(g,R,ox,oy,layer,o,bite){const S=R.S,gr=o&&o.grade||toolGrade(S.kind),lv=shRodLv(),zr=S.smear.z&&S.smear.z[R.row],z=zr&&zr[R.f];
+  const br=bite&&S.bite&&S.bite.z&&S.bite.z[R.row],bz=br&&br[R.f]||null;
   const put=s=>{const c=shToolCv(s,gr,lv);if(c)g.drawImage(c,R.f*WD_FW,(R.row-12)*WD_FH,WD_FW,WD_FH,ox,oy,WD_FW,WD_FH);else if(!SH.pend)shFetch([s.src]);};   // (no copy yet: decoded again)
-  if(layer==='back'){if(z==='back')put(S.smear);put(S.back);}else{put(S.front);if(z==='top')put(S.smear);}
-  if(!R.tip||(SH_TIPAT[S.kind]&&SH_TIPAT[S.kind]!==layer))return null;const tip=[ox+R.tip[0],oy+R.tip[1]];if(SH_OWNHIT[S.kind])SH.own.add(tip);return tip;}
+  if(layer==='back'){if(z==='back')put(S.smear);put(S.back);if(bz==='back')put(S.bite);}else{put(S.front);if(bz==='front')put(S.bite);if(z==='top')put(S.smear);}
+  if(!R.tip||(SH_TIPAT[S.kind]&&SH_TIPAT[S.kind]!==layer))return null;const tip=[ox+R.tip[0],oy+R.tip[1]],own=SH_OWNHIT[S.kind];if(own===1||own==='bite'&&bz)SH.own.add(tip);return tip;}
+// ---- (P1 B4 axe S and N) the stump the swing was drawn for. body_<f|m>.json tools._axe: "target" per row (the target's anchor from hers,
+// px: S [0, 15], N [16, -17]), "over" (S: frames 5-6, drawn over the stump) and "bite" (the stump sprites the bite fits: the felled
+// maple's, and the one the same in every pixel's place). SH.chop: the swing at a stump there ({o, dir, row, at, over, bite, anim})
+const SH_STUMP=o=>!!o&&(o.debris==='stump'||/^stump/.test(o.spr||''));
+// is she where the row was drawn to stand? (the stump's anchor and hers, in the world's pixels: sx and sz round each)
+const shAt=C=>Math.round(C.o.x*PPM)-Math.round(P.x*PPM)===C.at[0]&&Math.round(C.o.z*PPM)-Math.round(P.z*PPM)===C.at[1];
+// is this frame of the world's swing the chop at its stump? (the swing it started, the stump still standing, her facing and spot)
+const shChopOn=C=>!!(C&&P.anim&&P.anim===C.anim&&!C.o.hide&&P.dir===C.dir&&shAt(C));
+// the bite is drawn on her own sprite in the world only (never the maker's figure, a friend's, a picture), on the chop at a stump it fits
+const shBiteNow=(g,nm,R)=>{const C=SH.chop;return !!(C&&C.bite&&g===ctx2&&!SH.pv&&R.S.kind==='axe'&&nm==='farmer_axe'&&R.row===C.row&&shChopOn(C));};
+// a swing that will chop a stump in a facing the axe was drawn to stand for: where she stands for it (the spot), or null (today's way).
+// The target is the game's own (game.js's walk-in: the nearest thing with a collision circle within 1.8 m, ahead of her); her facing is
+// today's (toward it, as the act's faceTo and the walk-in's turn it), or the facing whose spot she already stands on
+function shChopAt(clip,t){if(clip!=='axe'||t||P.walkTo||P.anim||!SH.pl||typeof OBJ==='undefined'||!SPR.farmer_axe)return null;
+  if(P.weaponSwing&&performance.now()<(P.weaponSwingT||0))return null;   // (a weapon swing in the mine)
+  const B=SH.body[SH.pl.bd],T=B&&B.tools&&B.tools._axe;if(!T||!T.target)return null;
+  let best=null,bd=1.8;for(const o of OBJ){if(!o.col||o.hide)continue;const dx=o.col.x-P.x,dz=o.col.z-P.z,d=Math.hypot(dx,dz);if(d>bd||d<.01)continue;
+    if((dx*P.fx+dz*P.fz)/d<.6)continue;best=o;bd=d;}
+  if(!SH_STUMP(best))return null;
+  const spot=dir=>{const C=SPR.farmer_axe.clips.thrust[dir],row=C&&C[0],at=T.target[row];if(!Array.isArray(at)||!shToolAt('farmer_axe',dir,0))return null;
+    return {o:best,dir,row,at,over:T.over&&T.over[row]||null,bite:Array.isArray(T.bite)&&T.bite.includes(best.spr),
+      x:(Math.round(best.x*PPM)-at[0])/PPM,z:(Math.round(best.z*PPM)-at[1])/PPM};};
+  const S_=spot('S'),N_=spot('N'),on=C=>C&&Math.hypot(P.x-C.x,P.z-C.z)<.02;if(on(S_))return S_;if(on(N_))return N_;
+  const d=dirOf(best.x-P.x,best.z-P.z);return d==='S'?S_:d==='N'?N_:null;}
+// facing S her spot is inside the stump's collision circle (0.37 m from its middle, the circle 0.3-0.36 m round her 0.3 m): the walk
+// there and her moves after it keep her where she is, never pushed out and never let closer, until she is outside the circle again
+function shRelax(C){const c=C.o.col;if(!c)return;const d=Math.hypot(C.x-c.x,C.z-c.z);SH.relax=d<c.r+.3?{c,o:C.o,r0:c.r,d,done:false}:null;}
 // ---- a reset layer's colour map: each slot's keys go to the look's colour of that slot through v2's ramp (the hair through hairV2);
 // a slot at its first pick, or left unset, keeps the art's own colours. The outline and the fixed colours never change; a derived colour
 // (the blush, the lip) is mixed again from its slot's new step
@@ -207,7 +248,7 @@ if(SH.on&&typeof WD!=='undefined'){
     if(!shReady(P)){shFetch(P.srcs);return;}const W=WD_FW*9;shUse(P);
     if(m===511){const d=new ImageData(W,WD_FH);shCompose(P,w,tool,row,0,9,d.data);out.set(d.data);}
     else for(let c=0;c<9;c++)if(m>>c&1){const d=new ImageData(WD_FW,WD_FH);shCompose(P,w,tool,row,c,1,d.data);for(let y=0;y<WD_FH;y++)out.set(d.data.subarray(y*WD_FW*4,(y+1)*WD_FW*4),(y*W+c*WD_FW)*4);}
-    if(tool&&P.tl[tool]){for(const p of SH_TPARTS)shToolCopy(P.tl[tool][p]);if(fout&&fout.length===out.length)for(let c=0;c<9;c++)if(m>>c&1)for(let y=0;y<WD_FH;y++)fout.fill(0,(y*W+c*WD_FW)*4,(y*W+(c+1)*WD_FW)*4);
+    if(tool&&P.tl[tool]){for(const p of shParts(P.tl[tool]))shToolCopy(P.tl[tool][p]);if(fout&&fout.length===out.length)for(let c=0;c<9;c++)if(m>>c&1)for(let y=0;y<WD_FH;y++)fout.fill(0,(y*W+c*WD_FW)*4,(y*W+(c+1)*WD_FW)*4);
       SH.pvc={t:tool,row,P};}};
   if(typeof wduPreview==='function'){const _pv=wduPreview;wduPreview=function(){SH.pv=true;try{return _pv.apply(this,arguments);}finally{SH.pv=false;}};}
   // the default look in a new game's maker (shDefLook): when it opens, and each time the body is picked
@@ -226,7 +267,7 @@ if(SH.on&&typeof WD!=='undefined'){
         // (P1 B4) a tool row drawn per frame: no fists over it (the drawn fists hold the drawn haft), its tool sheets copied; the sheet
         // notes its plan, so toolOverlay knows its rows wherever it is drawn (your sprite, a friend's)
         if(t&&P.tl[t]){let any=0;for(let r=12;r<16;r++){const m=P.per[t][r]|0;any|=m;if(m&&s.f){const gf=s.f.getContext('2d');for(let c=0;c<9;c++)if(m>>c&1)gf.clearRect(c*WD_FW,r*WD_FH,WD_FW,WD_FH);}}
-          if(any)for(const p of SH_TPARTS)shToolCopy(P.tl[t][p]);}
+          if(any)for(const p of shParts(P.tl[t]))shToolCopy(P.tl[t][p]);}
         SH.cvP.set(s.c,P);}
       Object.defineProperty(res,'__sh',{value:P,enumerable:true,configurable:true});}catch(e){console.error&&console.error('reset art',e);}
     return res;};
@@ -249,12 +290,42 @@ if(SH.on&&typeof WD!=='undefined'){
   // (P1 B4) the tools: a row drawn per frame (shToolAt) gets the drawn tool, its tip and no fists; any other, today's stamp and fists. The
   // grip table (farmer_<tool>.json tool) is never changed: today's stamps, the weapon swing's and every other tool's read it as before
   if(typeof toolOverlay==='function'){const _to=toolOverlay;SH.base.toolOverlay=_to;
-    toolOverlay=function(g,nm,dir,f,ox,oy,layer,o){let R=null;try{R=shToolAt(nm,dir,f);}catch(e){}if(!R)return _to.apply(this,arguments);return shToolDraw(g,R,ox,oy,layer,o);};}
+    toolOverlay=function(g,nm,dir,f,ox,oy,layer,o){let R=null;try{R=shToolAt(nm,dir,f);}catch(e){}if(!R)return _to.apply(this,arguments);
+      // (P1 B4 axe S and N) the bite: o.bite forces it (the tests), else only on the chop at a stump it fits; her front part in the world is
+      // noted for the draw over the stump (below)
+      let bite=false;try{bite=o&&o.bite!==undefined?!!o.bite:shBiteNow(g,nm,R);}catch(e){}
+      if(g===ctx2&&layer==='front'&&!SH.pv&&nm==='farmer_'+R.S.kind)SH.last={st:SH.stamp,R,ox,oy,o,bite};
+      return shToolDraw(g,R,ox,oy,layer,o,bite);};}
   if(typeof fistOverlay==='function'){const _fo=fistOverlay;SH.base.fistOverlay=_fo;
     fistOverlay=function(g,nm,dir,f){let R=null;try{R=shToolAt(nm,dir,f);}catch(e){}if(R)return;return _fo.apply(this,arguments);};}
   // (P1 B4 hoe) hitFx: no clods from the tip of a row whose drawn frames carry their own (SH_OWNHIT); every other tip as before
   if(typeof hitFx==='function'){const _hf=hitFx;SH.base.hitFx=_hf;
     hitFx=function(g,kind,tip,f){if(tip&&SH.own.has(tip))return;return _hf.apply(this,arguments);};}
+  // (P1 B4 axe S and N) a swing at a stump in a facing drawn for one: the game walks her to the spot first (its own short walk, any input
+  // cancels it), puts her facing the way the row was drawn, then swings. The game's own walk-in (game.js) is passed over for it (it would
+  // walk her on to today's 0.64 m from the stump's middle: facing N that is off the spot). A walk that can't get her there swings today's way
+  SH.stamp=0;SH.chop=null;SH.relax=null;SH.last=null;
+  if(typeof startAnim==='function'){const _sa=startAnim;SH.base.startAnim=_sa;
+    startAnim=function(clip,dur,t,fire){let C=null;try{C=shChopAt(clip,t);}catch(e){C=null;}if(!C)return _sa.apply(this,arguments);
+      const self=this,args=arguments;
+      if(Math.hypot(P.x-C.x,P.z-C.z)>1e-6){shRelax(C);const W={x:C.x,z:C.z,t:0,then(){   // (turned to the stump again, as game.js's walk-in turns her)
+          if(Math.hypot(P.x-C.x,P.z-C.z)<.06){P.x=C.x;P.z=C.z;faceTo(C.o.x,C.o.z);startAnim.apply(self,args);}else{SH.relax=null;faceTo(C.o.x,C.o.z);_sa.apply(self,args);}}};
+        P.walkTo=W;if(SH.relax)SH.relax.w=W;return;}
+      if(SH.relax&&SH.relax.o===C.o)SH.relax.done=true;
+      P.dir=C.dir;P.fx=0;P.fz=C.dir==='S'?1:-1;
+      const W={x:P.x,z:P.z};P.walkTo=W;let r;try{r=_sa.apply(this,arguments);}finally{if(P.walkTo===W)P.walkTo=null;}   // (game.js's walk-in passed over)
+      SH.chop=P.anim?Object.assign(C,{anim:P.anim}):null;return r;};}
+  if(typeof collide==='function'){const _co=collide;SH.base.collide=_co;
+    collide=function(p,r){const X=SH.relax;if(p!==P||!X)return _co.apply(this,arguments);const c=X.c,d=Math.hypot(p.x-c.x,p.z-c.z);
+      if(!X.done&&P.walkTo!==X.w)X.done=true;   // (the walk there ended or was cancelled)
+      if(X.o.hide||X.done&&d>=X.r0+r-1e-6){SH.relax=null;return _co.apply(this,arguments);}
+      const was=c.r;c.r=Math.min(X.r0,Math.max(0,X.d-r-1e-4));try{return _co.apply(this,arguments);}finally{c.r=was;}};}
+  // facing S the stump is nearer the camera and draws over her: on the hit (tools._axe.over: 5-6) her front part, its bite and its smear
+  // are drawn again just after it, from where her own draw this frame put them (SH.last), as judge.py drew the critics' stump view
+  const shOverDraw=()=>{const L=SH.last,C=SH.chop;if(!L||L.st!==SH.stamp||!shChopOn(C)||!C.over||!C.over.includes(L.R.f)||L.R.row!==C.row)return;
+    try{shToolDraw(ctx2,L.R,L.ox,L.oy,'front',L.o,L.bite);}catch(e){}};
+  if(typeof lifeDrawables==='function'){const _ld=lifeDrawables;
+    lifeDrawables=function(D,t){const r=_ld.apply(this,arguments);try{SH.stamp++;const C=SH.chop;if(C&&C.over&&shChopOn(C)&&C.o.z>P.z)D.push({z:C.o.z+1e-6,mind:1,draw:shOverDraw});}catch(e){}return r;};}
   // ?hd=1 too: the player stays 1x (no v2 sheets, no 2x layer rows); the world keeps its 2x art
   if(typeof hdLoad==='function'&&HD.on){const _hl=hdLoad;hdLoad=function(){return _hl.apply(this,arguments).then(r=>{HD.pl2=null;for(const n of Object.keys(HD.spr))if(n.startsWith('pl_'))delete HD.spr[n];return r;});};}
 }

@@ -60,6 +60,17 @@
        lands, the bite comes and the strike starts the fight;
      - the anchors of her per-frame rows are body_f.json's tools (every other tool row today's); a female friend in her look swings
        the drawn tool too (0 px); the maker's figure draws it with no fists;
+     - THE AXE FACING S AND N (locked at rounds 4 and 5, drawn for a stump at one spot): their bite (the cut and the chips) is its own
+       part, pl_tool_axe_bite_f: with it the 16 frames are their composed locks (0 px), without it they differ exactly by the bite
+       sheet's pixels on S and N 5-6 and nowhere else; one frame taken from the bite sheet's index makes the whole S row today's;
+       the game's own chop (a felled maple's stump, makeDebris, its act) walks her to the spot (facing S the stump's base 15 px
+       under her feet on her column, facing N 16 px west of its centre line and 17 px north), faces her the way the row was drawn
+       and plays it per frame; facing S the stump draws after her and her front part, bite and smear again after it on 5-6, facing
+       N the stump first; the game's world canvas then holds judge.py's own stump view, 0 px, on every frame (stump_views.py, from
+       the locks); hitFx throws no chips over the drawn bite (SH_OWNHIT) and throws them, from the drawn tip, at a stump the bite
+       doesn't fit (another sprite: no bite, the same spot and draw-over) and with no stump; facing E today's walk-in and no bite;
+       facing S her spot is inside the stump's collision circle, so walking off she moves on smoothly (never pushed) and walking
+       into it she stays on the spot (never closer); with the flag off the chop stops her at today's spot;
    - THE DEFAULT LOOK (P1_ROLLOUT §5.6): in a new game's maker the male body opens in today's default; picking Female puts on her sample
      costume (no undo step), and the maker's figure draws her reset frames (idle S's four frames and walk S's nine, 0 px from their
      locks); back on Male, untouched, it is today's default again; Drive keeps her look in the look and the save and the world draws it;
@@ -103,6 +114,16 @@ const METALK=KINDS.filter(k=>k!=='rod');
 const TLATE=[...new Set(INST_T.filter(c=>!KINDS.includes(c[0].slice(1))).map(c=>c[0].slice(1)+' '+c[1]))];
 const TCELLS=INST_T.filter(c=>KINDS.includes(c[0].slice(1))).map(([t,f,row,col,body,comp,tip,z])=>({t,f,row,col,tip,z,body:png(path.join(__dirname,'reset',body)).d,comp:png(path.join(__dirname,'reset',comp)).d}));
 const TROWS={};for(const c of TCELLS)(TROWS[c.t]=TROWS[c.t]||[]).includes(c.row)||TROWS[c.t].push(c.row);
+// (P1 B4 axe S and N) a kind's per-frame parts: back, front, smear and, where the index lists one, its bite (the axe's: drawn only on
+// the stump it was painted for); her body's data (the axe's target, over and bite)
+const TPARTS=k=>['back','front','smear'].concat(IDX[`pl_tool_${k}_bite_f`]?['bite']:[]),NPF=KINDS.reduce((n,k)=>n+TPARTS(k).length,0);
+const BODY=JSON.parse(fs.readFileSync(path.join(__dirname,'..','..','spr','sh','pl','body_f.json'),'utf8'));
+const BITEPNG=IDX.pl_tool_axe_bite_f?png(path.join(__dirname,'..','..','spr','sh','pl','pl_tool_axe_bite_f.png')):null;
+// a composed axe S or N lock as drawn with no target: the bite sheet's pixels of that cell taken off (facing S the bite lay over the
+// body, so the body shows there; facing N the body lay over the bite, so nothing does); every other cell its composed lock
+const noBite=c=>{if(!BITEPNG||c.t!=='_axe'||!'SN'.includes(c.f))return c.comp;const o=c.comp.slice(),B=BITEPNG.d,BW=BITEPNG.w;
+  for(let y=0;y<64;y++)for(let x=0;x<48;x++){const j=(((c.row-12)*64+y)*BW+c.col*48+x)*4,i=(y*48+x)*4;if(!B[j+3]||!o[i+3]||o[i]!==B[j]||o[i+1]!==B[j+1]||o[i+2]!==B[j+2])continue;
+    for(let q=0;q<4;q++)o[i+q]=c.f==='S'?c.body[i+q]:0;}return o;};
 // the tool's key colours (TOOL_PAL's letters, as drawn) and the colours that never recolour: the haft's lit edge, the outline and every
 // fixed colour the index lists for her per-frame tool sheets (the hoe's clods c d, furrow u and smear p q)
 const TKEY={D:'#54341c',M:'#7c522e',L:'#b07e4c',s:'#3c404c',b:'#5c6270',m:'#969caa',l:'#ccd2de',e:'#f4f8fc'},
@@ -180,9 +201,16 @@ const MK=`window.__mk=window.__mk||{
 const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const i=(y*432+col*48+x)*4;o.push(px[i],px[i+1],px[i+2],px[i+3]);}return o;};
 (async()=>{const b=await chromium.launch();
   // ---- flag off
-  {const A=await page(b,'');const r=await A.ev(`({on:SH.on,wrapped:!!(SH.base.wdLayers||SH.base.toolOverlay||SH.base.fistOverlay),idx:SH.idx,spr:Object.keys(SH.spr).length})`);
+  {const A=await page(b,'');const r=await A.ev(`({on:SH.on,wrapped:!!(SH.base.wdLayers||SH.base.toolOverlay||SH.base.fistOverlay||SH.base.startAnim||SH.base.collide),idx:SH.idx,spr:Object.keys(SH.spr).length})`);
     ok('flag off: the module does nothing (no wrapper, no index)',r.on===false&&!r.wrapped&&!r.idx&&r.spr===0,r);
     await A.ev(HELP);await A.ev(`__sh.set(__sh.her()||{v:1,it:{hair:'bob',top:'blouse',bottom:'trousers',outer:'apron',shoes:'ridingboots'},pat:{},c:{}},'f');1`);await A.ev('__sh.ready()');await W(800);
+    // the chop at a stump from the north with the flag off: today's walk-in (0.34 m outside the stump's circle), facing S
+    const c=await A.ev(`(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));const openAt=(x,z)=>!circles.some(c=>Math.hypot(c.x-x,c.z-z)<2)&&!rects.some(q=>x>q.x0-2&&x<q.x1+2&&z>q.z0-2&&z<q.z1+2)&&!OBJ.some(o=>!o.hide&&o.kind!=='deco'&&o.kind!=='flat'&&Math.hypot(o.x-x,o.z-z)<2.2)&&!tileAt(Math.floor(x-FIELD.x0),Math.floor(z-FIELD.z0));
+      let at=null;for(let r=4;r<40&&!at;r+=.5)for(let a=0;a<6.28&&!at;a+=.2){const x=Math.round(Math.cos(a)*r*4)/4,z=Math.round((-4+Math.sin(a)*r)*4)/4;if(openAt(x,z))at=[x,z];}if(!at)return null;
+      const o=makeDebris('stump_of_maple_orange',at[0],at[1]),it=interact[interact.length-1];__game.tp(at[0],at[1]-1.1);await sl(700);faceTo(o.x,o.z);S.energy=100;it.act();
+      for(let k=0;k<80&&!P.anim;k++)await sl(20);const r={dir:P.dir,colD:+Math.hypot(P.x-o.col.x,P.z-o.col.z).toFixed(3),want:o.col.r+.34,px:Math.round(o.z*PPM)-Math.round(P.z*PPM)};for(let k=0;k<60&&P.anim;k++)await sl(20);
+      o.hide=true;const k=circles.indexOf(o.col);if(k>=0)circles.splice(k,1);return r;})()`);
+    ok('flag off: the chop at a stump from the north stops her where today\'s game does (0.34 m outside its circle, game.js), facing S',!!c&&c.dir==='S'&&Math.abs(c.colD-c.want)<.05,c);
     ok('flag off: nothing asked of spr/sh, even for her look',A.reqs.length===0,A.reqs);ok('flag off: no page errors',A.errs.length===0,A.errs);await A.ctx.close();}
   // ---- flag on
   const A=await page(b,'?sh=1');await A.ev(HELP);
@@ -210,14 +238,15 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
     for(const [row] of INST)inst[ROWOF[row]]++;const im={};for(const [row,col] of INST)im[row]=(im[row]|0)|1<<col;
     const same=JSON.stringify(Object.keys(WANT).map(k=>[k,got[k],inst[k],WANT[k]]).filter(([,a,b,c])=>a!==c||b!==c));
     console.log('  cells per clip and facing: '+Object.entries(got).filter(([,n])=>n).map(([k,n])=>k+' '+n).join(', ')+'; every other clip 0');
-    ok(`CELL COUNTS: her plan draws ${Object.values(got).reduce((a,b)=>a+b,0)} cells on the walking sheet, the install's ${INST.length} (idle 4, walk 9, run 8 a facing; slash E and W 6; thrust, slash S and N, hurt, spellcast and sit 0); on the tools' own rows only her per-frame tools' E and W (${KINDS.join(', ')}: 8 each, ${TCELLS.length} in sheet.py's tool install)`,
-      same==='[]'&&INST.length===96&&JSON.stringify(r.tools)===JSON.stringify(Object.fromEntries(['_hoe','_can','_pick','_axe','_rod'].map(t=>[t,TCELLS.filter(c=>c.t===t).length])))&&TCELLS.length===16*KINDS.length,{mismatch:same,tools:r.tools});
+    const rowsOK=KINDS.every(k=>JSON.stringify(TROWS['_'+k].slice().sort())===(k==='axe'?'[12,13,14,15]':'[13,15]'));
+    ok(`CELL COUNTS: her plan draws ${Object.values(got).reduce((a,b)=>a+b,0)} cells on the walking sheet, the install's ${INST.length} (idle 4, walk 9, run 8 a facing; slash E and W 6; thrust, slash S and N, hurt, spellcast and sit 0); on the tools' own rows only her per-frame tools' E and W and the axe's S and N (${KINDS.join(', ')}: 8 a row, ${TCELLS.length} in sheet.py's tool install)`,
+      same==='[]'&&INST.length===96&&JSON.stringify(r.tools)===JSON.stringify(Object.fromEntries(['_hoe','_can','_pick','_axe','_rod'].map(t=>[t,TCELLS.filter(c=>c.t===t).length])))&&TCELLS.length===16*KINDS.length+16&&rowsOK,{mismatch:same,tools:r.tools,rows:TROWS});
     const wm=JSON.stringify(Object.fromEntries(Object.entries(im).map(([k,v])=>[k,v]).sort((a,b)=>a[0]-b[0])));
     const LAYS=['pl_base','pl_bottom_trousers','pl_hair_bob','pl_outer_apron','pl_shoes_ridingboots','pl_top_blouse'],TJ=k=>JSON.stringify(Object.fromEntries(TROWS['_'+k].slice().sort((a,b)=>a-b).map(r=>[r,255])));
     const AXE=KINDS.flatMap(k=>LAYS.map(n=>`${n}_${k}_f ${TJ(k)}`)).sort().join();
-    ok(`CELL COUNTS: the index lists exactly her installed cells on each of her 6 walking sheets; of her 30 tool sheets only her ${6*KINDS.length} sheets of ${KINDS.join(' and ')} list anything (E and W, frames 0-7), and her ${3*KINDS.length} per-frame tool sheets (back, front, smear) list the same`,
+    ok(`CELL COUNTS: the index lists exactly her installed cells on each of her 6 walking sheets; of her 30 tool sheets only her ${6*KINDS.length} sheets of ${KINDS.join(' and ')} list anything (E and W, and the axe's S and N too, frames 0-7), and her ${NPF} per-frame tool sheets (back, front, smear; the axe's bite) list the same`,
       r.walk.length===6&&r.walk.every(([,f])=>JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(f)).filter(([,v])=>v).sort((a,b)=>a[0]-b[0])))===wm)&&r.tsh===30&&r.tdraw.sort().join()===AXE&&
-      r.pft.sort().join()===KINDS.flatMap(k=>['back','front','smear'].map(p=>`pl_tool_${k}_${p}_f ${TJ(k)} ${k}/${p}`+(p==='smear'?' z':''))).sort().join(),
+      r.pft.sort().join()===KINDS.flatMap(k=>TPARTS(k).map(p=>`pl_tool_${k}_${p}_f ${TJ(k)} ${k}/${p}`+(p==='smear'||p==='bite'?' z':''))).sort().join()&&NPF===3*KINDS.length+1,
       {walk:r.walk.map(([k,f])=>k+' '+f).slice(0,2),toolSheets:r.tsh,toolSheetsDrawing:r.tdraw,perFrame:r.pft});}
   // THE COMPLETE-ROW RULE: shNeed is the clip table's frames a row, the run's col 0 left out
   r=await A.ev(`Array.from({length:29},(_,r)=>shNeed(r))`);
@@ -298,16 +327,27 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
   {// THE TOOL LOCK CHECK: the game's composer (each tool's own sheet) and its swing drawing, against the composed locks: at iron (the
    // colours the art is drawn in) as drawn, and at each tool's own first grade (the axe and the pick iron; the hoe rust; the can tin) with
    // the metal keys at that grade's colours and every other pixel as drawn
-    const res=await A.ev(`(()=>{const o=[],iron=[];for(const [nm,d,f] of ${TC}){o.push(${SWING}(nm,d,f));iron.push(${SWING}(nm,d,f,false,{grade:'iron'}).px);}return {G:${PALS(KINDS)},o,iron,tc:SH.tc.size};})()`);
+    // (the axe S and N: their bite forced on, as on the chop at its stump; THE BITE below draws them without it)
+    const res=await A.ev(`(()=>{const o=[],iron=[];for(const [nm,d,f] of ${TC}){o.push(${SWING}(nm,d,f,false,{bite:true}));iron.push(${SWING}(nm,d,f,false,{grade:'iron',bite:true}).px);}return {G:${PALS(KINDS)},o,iron,tc:SH.tc.size};})()`);
     const body=await A.ev(`${JSON.stringify(TCELLS.map(c=>['farmer'+c.t,c.row,c.col]))}.map(([nm,r,c])=>__sh.frame(IMG[SPR[nm].src],r,c))`);
     let worst=0,wi=0,wb=0,out=0,tips=0,at=0;const bad=[];
     TCELLS.forEach((c,i)=>{const R=res.o[i],G=res.G[c.t.slice(1)],d=cmp(cell96(R.px),atGrade(c.comp,G.pal)),di=cmp(cell96(res.iron[i]),c.comp),db=cmp(body[i],c.body),o=out96(R.px)+out96(res.iron[i]),tp=JSON.stringify(R.tip)===JSON.stringify(c.tip);
       worst=Math.max(worst,d);wi=Math.max(wi,di);wb=Math.max(wb,db);out+=o;tips+=tp;at+=R.at;if(d||di||db||o||!tp||!R.at)bad.push(`${c.t} ${c.f}${c.col}: ${d} px at ${G.g}, ${di} at iron, body ${db}, ${o} outside, tip ${JSON.stringify(R.tip)} (${JSON.stringify(c.tip)})`);});
     const gs=KINDS.map(k=>k+' '+res.G[k].g).join(', ');
-    ok(`TOOL LOCK: her ${KINDS.join(' and ')} swing E and W through the game's composer and its swing drawing (toolOverlay back, the body, toolOverlay front, fistOverlay) gives each of the ${TCELLS.length} composed locks (back part, body, front part, smear on its z) with 0 px different, at iron as drawn and at each tool's first grade (${gs}) with only its metal keys at that grade; each tool sheet's body cells their body locks; nothing drawn outside her cell`,
-      KINDS.every(k=>res.G[k].g===res.G[k].first)&&KINDS.includes('axe')&&TCELLS.length===16*KINDS.length&&worst===0&&wi===0&&wb===0&&out===0&&bad.length===0,{grade:gs,worst,iron:wi,body:wb,outside:out,bad:bad.slice(0,6)});
-    ok(`TOOL LOCK: every frame of E and W is drawn per frame and returns the drawn tip (body_f.json tools, sheet.py's lock data); the per-frame sheets are kept as ${3*KINDS.length} copies`,
-      at===TCELLS.length&&tips===TCELLS.length&&res.tc===3*KINDS.length,{perFrame:at,tips,copies:res.tc});
+    ok(`TOOL LOCK: her ${KINDS.join(' and ')} swing E and W (and the axe's S and N, with its bite) through the game's composer and its swing drawing (toolOverlay back, the body, toolOverlay front, fistOverlay) gives each of the ${TCELLS.length} composed locks (back part, body, front part, smear on its z) with 0 px different, at iron as drawn and at each tool's first grade (${gs}) with only its metal keys at that grade; each tool sheet's body cells their body locks; nothing drawn outside her cell`,
+      KINDS.every(k=>res.G[k].g===res.G[k].first)&&KINDS.includes('axe')&&TCELLS.length===16*KINDS.length+16&&worst===0&&wi===0&&wb===0&&out===0&&bad.length===0,{grade:gs,worst,iron:wi,body:wb,outside:out,bad:bad.slice(0,6)});
+    ok(`TOOL LOCK: every frame of E and W (the axe's S and N too) is drawn per frame and returns the drawn tip (body_f.json tools, sheet.py's lock data); the per-frame sheets are kept as ${NPF} copies`,
+      at===TCELLS.length&&tips===TCELLS.length&&res.tc===NPF,{perFrame:at,tips,copies:res.tc});
+    // THE BITE (the axe S and N): drawn with no target (the default: the maker's figure, a friend, a swing at no stump), each axe frame
+    // differs from it drawn with the bite exactly at the bite sheet's opaque pixels of that cell (its kept copy), on S and N 5-6 only
+    {const r=await A.ev(`(()=>{const B=SH.spr.pl_tool_axe_bite_f,E=B&&SH.tc.get(B.src),o=[];if(!E)return null;const bc=E.c.getContext('2d');
+        for(const d of ['N','W','S','E'])for(let f=0;f<8;f++){const a=${SWING}('farmer_axe',d,f,false,{bite:false}).px,b=${SWING}('farmer_axe',d,f,false,{bite:true}).px,row=SPR.farmer_axe.clips.thrust[d][0],m=bc.getImageData(f*48,(row-12)*64,48,64).data;
+          // (a bite pixel the 'top' smear lies over is the smear's in both: covered)
+          let diff=0,bite=0,miss=0,cov=0;for(let y=0;y<64;y++)for(let x=0;x<48;x++){const i=((y+16)*96+x+24)*4,j=(y*48+x)*4,dd=a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2]||a[i+3]!==b[i+3];
+            if(dd)diff++;if(m[j+3]){bite++;if(!dd)cov++;else if(!(b[i]===m[j]&&b[i+1]===m[j+1]&&b[i+2]===m[j+2]))miss++;}else if(dd)miss++;}o.push([d,f,diff,bite,miss,cov]);}return o;})()`);
+      const on=r&&r.filter(x=>x[2]||x[3]).map(x=>x[0]+x[1]),bad=r&&r.filter(x=>x[4]||x[2]!==x[3]-x[5]||x[5]>x[3]/2);
+      ok('THE BITE: the axe\'s S and N frames drawn with no target differ from their composed locks exactly by the bite sheet\'s pixels, on S and N 5-6 only (the head and the haft never), and with it are the locks (above)',
+        !!r&&on.sort().join()==='N5,N6,S5,S6'&&bad.length===0&&r.filter(x=>x[2]).every(x=>x[2]>20),{on,bad:bad&&bad.slice(0,4),px:r&&r.filter(x=>x[3]).map(x=>x[0]+x[1]+' '+x[2]+' of '+x[3]+(x[5]?' ('+x[5]+' under the smear)':''))});}
     if(OUT)for(const k of KINDS){const sh=await A.ev(`(()=>{const c=document.createElement('canvas');c.width=96*8;c.height=96*4;const g=c.getContext('2d');['E','W','S','N'].forEach((d,i)=>{for(let f=0;f<8;f++){const R=${SWING}('farmer_${k}',d,f);g.putImageData(new ImageData(new Uint8ClampedArray(R.px),96,96),f*96,i*96);}});return c.toDataURL();})()`);
       fs.writeFileSync(path.join(OUT,`her_${k}_swing.png`),Buffer.from(sh.split(',')[1],'base64'));}}
   {// THE RECOLOUR: by the metal grade through TOOL_PAL's keys; the haft's lit edge, the wood, the outline and the fixed colours never.
@@ -315,7 +355,7 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
    // their 3rd; the can's level is its capacity, __sh.lv). The tools with a metal grade only: the rod's shaft goes by its level (below)
     const TCM=TCELLS.filter(c=>METALK.includes(c.t.slice(1))),TCMJ=JSON.stringify(TCM.map(c=>['farmer'+c.t,c.f,c.col]));
     for(const grade of ['steel','glass']){
-      const r=await A.ev(`(()=>{for(const k of ${JSON.stringify(METALK)})__sh.lv(k,TOOL_TIER[k].indexOf('${grade}')+1);const gs=${JSON.stringify(METALK)}.map(k=>toolGrade(k)),g=gs[0],pal=Object.assign({},TOOL_PAL,METAL[g]||{}),o=[];for(const [nm,d,f] of ${TCMJ})o.push(${SWING}(nm,d,f).px);
+      const r=await A.ev(`(()=>{for(const k of ${JSON.stringify(METALK)})__sh.lv(k,TOOL_TIER[k].indexOf('${grade}')+1);const gs=${JSON.stringify(METALK)}.map(k=>toolGrade(k)),g=gs[0],pal=Object.assign({},TOOL_PAL,METAL[g]||{}),o=[];for(const [nm,d,f] of ${TCMJ})o.push(${SWING}(nm,d,f,false,{bite:true}).px);
         return {g,gs,pal:Object.fromEntries(Object.keys(pal).map(k=>[k,'#'+pal[k].map(v=>v.toString(16).padStart(2,'0')).join('')])),o};})()`);
       const KEYOF=Object.fromEntries(Object.entries(TKEY).map(([k,h])=>[h,k]));let changed=0,wrong=0,stray=0,fixedSeen=0,fixedChanged=0;const per={};
       TCM.forEach((c,i)=>{const got=cell96(r.o[i]);for(let p=0;p<got.length;p+=4){if(!c.comp[p+3])continue;const a=hx(c.comp,p),g=hx(got,p);const k=KEYOF[a];
@@ -333,7 +373,7 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
         o.grip[t]=JSON.stringify(m.tool);}return o;})()`);
     let grip=true;for(const t of ['_hoe','_can','_pick','_axe','_rod']){const g=JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'..','..','spr','lpc','farmer'+t+'.json'),'utf8')).tool);if(r.grip[t]!==g)grip=false;}
     const notyet=['hoe','can','pick','rod'].filter(k=>!KINDS.includes(k));
-    ok(`S AND N FALL BACK WHOLE: every tool row with no lock installed (the ${KINDS.join(' and ')}'s S and N${notyet.length?', every row of the '+notyet.join(', '):''}) draws today's stamp and fists, the stamp path's own drawing pixel for pixel, its fists canvas today's (their body rows today's above)`,
+    ok(`S AND N FALL BACK WHOLE: every tool row with no lock installed (the ${KINDS.filter(k=>k!=='axe').join(' and ')}'s S and N${notyet.length?', every row of the '+notyet.join(', '):''}) draws today's stamp and fists, the stamp path's own drawing pixel for pixel, its fists canvas today's (their body rows today's above)`,
       r.diff===0&&r.at===0&&r.n===5*4*8-TCELLS.length&&r.fistsToday===r.fistsTodayN&&r.fistsAny>0,{n:r.n,diff:r.diff,perFrame:r.at,fists:[r.fistsToday,r.fistsTodayN,r.fistsAny]});
     ok('no fists over a row drawn per frame (her drawn fists hold the drawn haft): the fists canvas is empty there; the grip tables (farmer_<tool>.json tool) are today\'s',r.fistsInst===0&&grip,{fistsOnPerFrameRows:r.fistsInst,grip});}
   {// NO ROW MIXES STYLES: one frame taken from the axe smear sheet's index (E 5) makes the whole axe E row today's (body, stamp, fists); W stays per frame
@@ -345,6 +385,15 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
       s.frames[15]=was;SH.plans.clear();WD.sheets.clear();applyLook();await __sh.ready(true);o.back=[SH.pl.per._axe[13],SH.pl.per._axe[15],${SWING}('farmer_axe','E',5).at];return o;})()`);
     ok('NO ROW MIXES STYLES: the axe smear sheet\'s index without E 5 makes her whole axe E row today\'s (its 8 bodies, stamps and fists), while W stays drawn per frame; with the index put back E is per frame again',
       r.per[0]===255&&r.per[1]===0&&r.eBody===8&&r.eAt===0&&r.eStamp===8&&r.eFists===8&&r.wAt===8&&r.back[0]===255&&r.back[1]===255&&r.back[2],r);}
+  {// (the axe S and N) the bite is part of the set: one frame taken from the bite sheet's index (S 5) makes the whole axe S row today's
+   // (its 8 bodies and stamps), while N, E and W stay drawn per frame
+    const r=await A.ev(`(async()=>{const s=SH.spr.pl_tool_axe_bite_f;if(!s)return null;const was=s.frames[14];s.frames[14]=was&~(1<<5);SH.plans.clear();WD.sheets.clear();applyLook();await __sh.ready(true);
+      const T=__sh.today(S.look.w,'_axe'),I=IMG[SPR.farmer_axe.src],fr=(c,r,k)=>Array.from(c.getContext('2d').getImageData(k*48,r*64,48,64).data).join();
+      const o={per:[12,13,14,15].map(r=>SH.pl.per._axe[r]),sBody:0,sStamp:0,sAt:0,nAt:0};
+      for(let f=0;f<8;f++){if(fr(I,14,f)===fr(T,14,f))o.sBody++;const a=${SWING}('farmer_axe','S',f),b=${SWING}('farmer_axe','S',f,true);if(a.at)o.sAt++;if(a.px.join()===b.px.join())o.sStamp++;if(${SWING}('farmer_axe','N',f).at)o.nAt++;}
+      s.frames[14]=was;SH.plans.clear();WD.sheets.clear();applyLook();await __sh.ready(true);o.back=[12,13,14,15].map(r=>SH.pl.per._axe[r]);return o;})()`);
+    ok('NO ROW MIXES STYLES: the axe bite sheet\'s index without S 5 makes her whole axe S row today\'s (its 8 bodies and stamps), while N, E and W stay drawn per frame; with the index put back S is per frame again',
+      !!r&&r.per.join()==='255,255,0,255'&&r.sBody===8&&r.sStamp===8&&r.sAt===0&&r.nAt===8&&r.back.join()==='255,255,255,255',r);}
   {// THE TIP FEEDS hitFx: a swing in the world, facing E and W, at its strike (frame 5) and the frame after (6); and what hitFx draws from
    // it (drew: its opaque px on a clear canvas the world's size): the axe's and the pick's chips; none over the hoe's drawn clods, while
    // the hoe facing S (a row of today's) throws today's clods from today's tip. (Not the can: its tip starts the water, below)
@@ -352,7 +401,7 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
       const drew=(kind,tip,f)=>{const c=document.createElement('canvas');c.width=VW;c.height=VH;const g=c.getContext('2d');_h(g,kind,tip,f);const d=g.getImageData(0,0,VW,VH).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i])n++;return n;};
       hitFx=function(g,kind,tip,f){calls.push({kind,tip:tip&&tip.slice(),f,org:org&&org.slice(),drew:drew(kind,tip,f)});return _h.apply(this,arguments);};
       drawSpr=function(nm,x,y){if(/^farmer_/.test(nm))org=[Math.round(x-SPR[nm].ax),Math.round(y-SPR[nm].ay)];return _d.apply(this,arguments);};
-      const out={},today={};try{for(const kind of ${JSON.stringify(HITK)})for(const d of ['E','W'])for(const [k,f] of [[.6,5],[.8,6]]){calls.length=0;P.dir=d;P.anim={clip:kind,dur:100,t:k*100,fired:false,tgt:null};await sl(350);
+      const out={},today={};try{for(const kind of ${JSON.stringify(HITK)})for(const d of (kind==='axe'?['E','W','S','N']:['E','W']))for(const [k,f] of [[.6,5],[.8,6]]){calls.length=0;P.dir=d;P.anim={clip:kind,dur:100,t:k*100,fired:false,tgt:null};await sl(350);
           const c=calls.filter(c=>c.kind===kind&&c.f===f);const last=c[c.length-1]||null;let today=null;
           if(last&&last.org){const dc=document.createElement('canvas').getContext('2d');const t1=SH.base.toolOverlay(dc,'farmer_'+kind,d,f,last.org[0],last.org[1],'back'),t2=SH.base.toolOverlay(dc,'farmer_'+kind,d,f,last.org[0],last.org[1],'front');today=t2||t1;}
           out[kind+' '+d+f]={n:c.length,tip:last&&last.tip&&[last.tip[0]-last.org[0],last.tip[1]-last.org[1]],today:today&&last&&[+(today[0]-last.org[0]).toFixed(1),+(today[1]-last.org[1]).toFixed(1)],drew:last&&last.drew};}
@@ -362,10 +411,10 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
     const R=r.out,want={};for(const c of TCELLS)if((c.col===5||c.col===6)&&HITK.includes(c.t.slice(1)))want[c.t.slice(1)+' '+c.f+c.col]=c.tip;
     const good=Object.keys(want).every(k=>R[k]&&R[k].n>0&&JSON.stringify(R[k].tip)===JSON.stringify(want[k])&&R[k].tip[0]>=0&&R[k].tip[0]<48&&R[k].tip[1]>=0&&R[k].tip[1]<64);
     const reach=Object.keys(want).map(k=>R[k]&&R[k].today?Math.round(Math.hypot(R[k].today[0]-R[k].tip[0],R[k].today[1]-R[k].tip[1])):null);
-    ok(`THE TIP FEEDS hitFx: a ${HITK.join(' and ')} swing in the world facing E and W feeds hitFx at its strike and the frame after from the drawn edge (body_f.json's tip, inside her cell), not today's reach`,
-      good&&Object.keys(R).length===4*HITK.length&&reach.every(d=>d>=6),{got:R,want,todayFurtherBy:reach});
+    ok(`THE TIP FEEDS hitFx: a ${HITK.join(' and ')} swing in the world facing E and W (the axe S and N too) feeds hitFx at its strike and the frame after from the drawn edge (body_f.json's tip, inside her cell), not today's reach`,
+      good&&Object.keys(R).length===4*HITK.length+(HITK.includes('axe')?4:0)&&reach.every(d=>d>=6),{got:R,want,todayFurtherBy:reach});
     const own=Object.keys(R).filter(k=>k.startsWith('hoe ')),chips=Object.keys(R).filter(k=>!k.startsWith('hoe '));
-    ok(`THE DRAWN HOE'S HIT: the ${HITK.filter(k=>k!=='hoe').join(' and ')} throw their chips from the drawn edge; on her drawn hoe rows (E and W, 5 and 6) hitFx throws none of HIT_FX.hoe's clods over the drawn clods, trough and lip; the hoe's S row (today's) throws today's clods`,
+    ok(`THE DRAWN HOE'S HIT: the ${HITK.filter(k=>k!=='hoe').join(' and ')} throw their chips from the drawn edge (the axe's S and N with no stump to bite, so no bite drawn); on her drawn hoe rows (E and W, 5 and 6) hitFx throws none of HIT_FX.hoe's clods over the drawn clods, trough and lip; the hoe's S row (today's) throws today's clods`,
       KINDS.includes('hoe')&&own.length===4&&own.every(k=>R[k].drew===0)&&chips.length>0&&chips.every(k=>R[k].drew>0)&&['hoe S5','hoe S6'].every(k=>r.today[k]&&r.today[k].n>0&&!r.today[k].at&&r.today[k].drew>0),
       {drew:Object.fromEntries(Object.entries(R).map(([k,v])=>[k,v.drew])),today:r.today});}
   if(KINDS.includes('hoe')){// THE HOE STILL TILLS: the game's own action (doTill, at its own pace) facing E at a free square of soil
@@ -466,15 +515,92 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
         o.fight&&fs_(o.mg).join()==='5,6'&&o.mg.every(e=>e.mg)&&per.length===0&&o.after.state==='off'&&!o.after.mg&&o.after.rf===-1;});
     ok('THE ROD IN PLAY: the game\'s own fishing at the pond\'s edge facing E and W shows her drawn rod rows exactly where the fishing drives them (the power meter 1-3 by the power; the throw 4, 5, 6 from the release then the hold 7; a bite 6/7; the fight 5/6; never frame 0), every frame drawn per frame, and fishDraw\'s line and float start at the drawn tip (her cell + body_f.json\'s tip); the cast lands, the bite comes, the strike starts the fight',
       good,{sum,bad});}
+  {// (the axe S and N) the swing moves her head: her bob takes its own _axe sheet, whose rows 12 and 14 hold the swing's moved head (the
+   // composed locks above, 0 px, are her hair on her head through every drawn S and N frame)
+    const r=await A.ev(`({names:SH.base.wdLayers(S.look.w,'_axe').filter(l=>l.kind!=='toolf').map(l=>shNameOf(l,'_axe','f')),rows:SH.spr.pl_hair_bob_axe_f&&SH.spr.pl_hair_bob_axe_f.frames})`);
+    ok('THE AXE\'S HEAD ITEMS: under the flag her bob takes its own _axe sheet, which draws the S and N rows (12, 14) whole as well as E and W',r.names.includes('pl_hair_bob_axe_f')&&r.rows&&[12,13,14,15].every(k=>r.rows[k]===255),r);}
   {// the anchors of her per-frame rows, and a female friend in her look
     let r=await A.ev(`(()=>{const inst=${JSON.stringify(TROWS)},B=SH.body.f.tools,J=JSON.stringify;let mine=0,today=0;
       for(const t of ['_hoe','_can','_pick','_axe','_rod'])for(let row=12;row<16;row++)for(let c=0;c<8;c++){if(inst[t]&&inst[t].includes(row))mine+=J(wdAnchor(t,row,c))===J(B[t].anc[row][c]);else today+=J(wdAnchor(t,row,c))===J(SH.base.wdAnchor(t,row,c));}return {mine,today};})()`);
     ok('anchors: her per-frame tool rows take body_f.json\'s tools anchors; every other row of the hoe, the can, the pick, the axe and the rod today\'s',r.mine===TCELLS.length&&r.today===5*32-TCELLS.length,r);
     r=await A.ev(`(async()=>{const L=Object.assign({},lookMini(),{w:wdEnc(shSampleLook('f')),body:'f'}),k=lookKey(L);delete CO.sprites[k];let n=null;
       for(let i=0;i<80;i++){n=await peerSprite(L);if(n&&n!=='pending'&&IMG['mem:'+n+'_axe']&&SH.pend===null)break;await new Promise(r=>setTimeout(r,100));delete CO.sprites[k];}
-      const o=[];for(const [nm,d,f] of ${TC})o.push(${SWING}(n+nm.slice(6),d,f));return {n,o,G:${PALS(KINDS)}};})()`);
+      const o=[];for(const [nm,d,f] of ${TC})o.push(${SWING}(n+nm.slice(6),d,f,false,{bite:true}));return {n,o,G:${PALS(KINDS)}};})()`);
     let worst=0,at=0;TCELLS.forEach((c,i)=>{worst=Math.max(worst,cmp(cell96(r.o[i].px),atGrade(c.comp,r.G[c.t.slice(1)].pal))+out96(r.o[i].px));at+=r.o[i].at;});
-    ok(`a female friend in her look swings the drawn ${KINDS.join(' and ')} too (E and W, the ${TCELLS.length} composed locks at each tool's grade, 0 px; her fists left out)`,worst===0&&at===TCELLS.length,{n:r.n,worst,perFrame:at});}
+    ok(`a female friend in her look swings the drawn ${KINDS.join(' and ')} too (E and W, the axe's S and N with the bite forced, the ${TCELLS.length} composed locks at each tool's grade, 0 px; her fists left out)`,worst===0&&at===TCELLS.length,{n:r.n,worst,perFrame:at});
+    // a friend's swing in the world never draws the bite (only her own chop at its stump does): S and N 5-6 are the locks with no bite
+    {const fn=r.n,SN=TCELLS.filter(c=>c.t==='_axe'&&'SN'.includes(c.f)&&(c.col===5||c.col===6));
+      const q=await A.ev(`${JSON.stringify(SN.map(c=>[c.f,c.col]))}.map(([d,f])=>${SWING}(${JSON.stringify(fn)}+'_axe',d,f).px)`);let w=0;SN.forEach((c,i)=>{w=Math.max(w,cmp(cell96(q[i]),noBite(c)));});
+      ok('a friend\'s axe S and N hits in the world draw no bite (no target: the locks without the bite sheet\'s pixels, 0 px)',SN.length===4&&w===0&&SN.every(c=>cmp(noBite(c),c.comp)>20),{n:fn,worst:w});}}
+  if(KINDS.includes('axe')&&BODY.tools&&BODY.tools._axe&&BODY.tools._axe.target){// ---- THE AXE AT ITS STUMP (S and N): the game's own chop at a stump
+   // (makeDebris: a farm stump with its collision circle and its Chop act, here in the felled maple's sprite the bite was painted on),
+   // from a step away in the facing's direction; every world draw of her swing logged (the draws' order a frame, her spot against the
+   // stump's anchor in the world's pixels, the bite, hitFx), and the world canvas cut at each frame right after the last draw judge.py
+   // drew in its stump view (facing S the draw over the stump, facing N her front part), against that view (stump_views.py, from the
+   // locks), at every pixel it draws
+    const SV=JSON.parse(require('child_process').execFileSync('python3',['-I',path.join(__dirname,'reset','stump_views.py'),'--body','f'],{encoding:'utf8',maxBuffer:1<<28}));
+    const view=(f,k)=>SV.find(v=>v[0]===f&&v[1]===k);
+    const CHOP=`(async(spr,from)=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));__game.setHour&&__game.setHour(11);
+      // open ground near the farm: no collision shape or object within 2 m, no water, not the field
+      const openAt=(x,z)=>!circles.some(c=>Math.hypot(c.x-x,c.z-z)<2)&&!rects.some(q=>x>q.x0-2&&x<q.x1+2&&z>q.z0-2&&z<q.z1+2)&&!OBJ.some(o=>!o.hide&&o.kind!=='deco'&&o.kind!=='flat'&&Math.hypot(o.x-x,o.z-z)<2.2)
+        &&!(typeof waterAt==='function'&&(waterAt(x,z)||waterAt(x,z-1.5)||waterAt(x,z+1.5)||waterAt(x-1.5,z)||waterAt(x+1.5,z)))&&!tileAt(Math.floor(x-FIELD.x0),Math.floor(z-FIELD.z0));
+      let at=null;for(let r=4;r<40&&!at;r+=.5)for(let a=0;a<6.28&&!at;a+=.2){const x=Math.round(Math.cos(a)*r*4)/4,z=Math.round((-4+Math.sin(a)*r)*4)/4;if(openAt(x,z))at=[x,z];}if(!at)return null;
+      const o=makeDebris(spr,at[0],at[1]),it=interact[interact.length-1];window.__stump=o;const off={N:[0,-1.1],S:[0,1.1],W:[-1.1,0]}[from];
+      __game.tp(at[0]+off[0],at[1]+off[1]);await sl(700);faceTo(o.x,o.z);S.energy=100;
+      const log=[],snaps={},_d=drawSpr,_t=toolOverlay,_h=hitFx,_ld=lifeDrawables;let cur=null;
+      const snap=(w,h)=>{const L=SH.last;if(!L||!cur||snaps[cur.f])return;snaps[cur.f]=Array.from(ctx2.getImageData(L.ox-8,L.oy-8,w,h).data);};
+      lifeDrawables=function(D,t){log.push(['frame']);const r=_ld.apply(this,arguments);for(const d of D)if(d.mind&&Math.abs(d.z-(o.z+1e-6))<1e-9){const dr=d.draw;
+        d.draw=function(){const q=dr.apply(this,arguments);log.push(['over']);if(cur&&cur.dir==='S')snap(64,108);return q;};}return r;};
+      drawSpr=function(nm,x,y,clip,dir,f){if(nm==='farmer_axe'){cur={f:f|0,dir,at:!!shToolAt('farmer_axe',dir,f|0),spot:(Math.round(o.x*PPM)-Math.round(P.x*PPM))+','+(Math.round(o.z*PPM)-Math.round(P.z*PPM))+' '+dir};log.push(['body',cur]);}
+        if(nm===o.spr)log.push(['stump']);return _d.apply(this,arguments);};
+      toolOverlay=function(g,nm,dir,f,ox,oy,layer){const r=_t.apply(this,arguments);if(g===ctx2&&nm==='farmer_axe'){log.push([layer,!!(SH.last&&SH.last.bite)]);if(layer==='front'&&cur&&cur.dir==='N')snap(74,80);}return r;};
+      hitFx=function(g,kind,tip,f){const c=document.createElement('canvas');c.width=VW;c.height=VH;_h(c.getContext('2d'),kind,tip,f);const d=c.getContext('2d').getImageData(0,0,VW,VH).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i])n++;
+        log.push(['hitFx',f,n,tip&&SH.last?[tip[0]-SH.last.ox,tip[1]-SH.last.oy]:null]);return _h.apply(this,arguments);};
+      const from0=[+(P.x-o.x).toFixed(2),+(P.z-o.z).toFixed(2)];
+      try{it.act();for(let k=0;k<150&&!(P.anim&&P.anim.t>P.anim.dur*.97);k++)await sl(20);for(let k=0;k<40&&P.anim;k++)await sl(20);}
+      finally{drawSpr=_d;toolOverlay=_t;hitFx=_h;lifeDrawables=_ld;}
+      const F={};let seq=[],m=null;const flush=()=>{if(m){const e=F[m.f]=F[m.f]||{seq:[],spot:[],at:true,bite:[],hit:[]};const q=seq.join(' ');if(!e.seq.includes(q))e.seq.push(q);
+          if(!e.spot.includes(m.spot))e.spot.push(m.spot);e.at=e.at&&m.at;}seq=[];m=null;};
+      // (a frame's draws from its marker: her back part comes before her body, so the frame is named by the body drawn in it)
+      for(const e of log){if(e[0]==='frame'){flush();continue;}if(e[0]==='body')m=e[1];
+        seq.push(e[0]==='body'?'body':e[0]==='hitFx'?'hitFx':e[0]);if((e[0]==='front'||e[0]==='back')&&m){const E=F[m.f]=F[m.f]||{seq:[],spot:[],at:true,bite:[],hit:[]};if(!E.bite.includes(e[1]))E.bite.push(e[1]);}
+        if(e[0]==='hitFx'&&m){const E=F[m.f]=F[m.f]||{seq:[],spot:[],at:true,bite:[],hit:[]};E.hit.push(e[2]);E.tip=e[3];}}flush();
+      const col=o.col;return {spr:o.spr,from0,dir:P.dir,end:[Math.round(o.x*PPM)-Math.round(P.x*PPM),Math.round(o.z*PPM)-Math.round(P.z*PPM)],colD:+Math.hypot(P.x-col.x,P.z-col.z).toFixed(3),colR:col.r,
+        chop:!!SH.chop&&SH.chop.o===o,relax:!!SH.relax,F,snaps};})`;
+    const clean=`(()=>{const o=window.__stump;if(o){o.hide=true;const k=circles.indexOf(o.col);if(k>=0)circles.splice(k,1);}window.__stump=null;SH.chop=null;return 1;})()`;
+    await A.ev(`(()=>{const w=__sh.her();__sh.set(w,'f');__sh.lv('axe',1);return 1;})()`);await A.ev('__sh.ready(true)');
+    const T=BODY.tools._axe,res={};
+    for(const [k,spr,from] of [['S','stump_of_maple_orange','N'],['N','stump_of_maple_orange','S'],['S other','stump_oak','N'],['E','stump_of_maple_orange','W']]){
+      res[k]=await A.ev(`${CHOP}(${JSON.stringify(spr)},${JSON.stringify(from)})`);
+      if(k==='S'&&res[k]){// facing S her spot is inside the stump's collision circle: walking off north she moves on smoothly (never pushed), then the
+        // circle is whole again; walking back into the stump she stays on the spot (never closer, never pushed out)
+        res.relax=await A.ev(`(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms)),o=window.__stump,into=[],zs=[P.z];
+          for(let i=0;i<6;i++){P.walkTo={x:P.x,z:P.z+.08,t:0};await sl(60);into.push(Math.round(o.z*PPM)-Math.round(P.z*PPM));}   // (into the stump: south)
+          for(let i=0;i<16;i++){P.walkTo={x:P.x,z:P.z-.06,t:0};await sl(60);zs.push(P.z);}P.walkTo=null;   // (off north)
+          return {into,steps:zs.slice(1).map((z,i)=>+(z-zs[i]).toFixed(3)),cleared:!SH.relax,off:+Math.hypot(P.x-o.col.x,P.z-o.col.z).toFixed(3),r:o.col.r};})()`);}
+      await A.ev(clean);}
+    // the pixel truth: each frame's cut against judge.py's stump view, at every pixel the view draws (it has no ground)
+    const pix=(r,f)=>{if(!r)return null;const o={};for(const [k,px] of Object.entries(r.snaps)){const v=view(f,+k);if(!v)continue;let d=0,n=0;const W=v[2];
+        for(let i=0;i<v[5].length;i+=4){if(!v[5][i+3])continue;n++;if(px[i]!==v[5][i]||px[i+1]!==v[5][i+1]||px[i+2]!==v[5][i+2])d++;}o[k]=[d,n];}return o;};
+    const seqOK=(r,want,frames)=>frames.every(f=>r.F[f]&&r.F[f].seq.length&&r.F[f].seq.every(q=>q===want));
+    const ALL=[0,1,2,3,4,5,6,7];
+    for(const f of ['S','N']){const r=res[f],P_=pix(r,f),at=T.target[String(f==='S'?14:12)];
+      const spot=r&&ALL.every(k=>r.F[k]&&r.F[k].spot.join()===at.join()+' '+f&&r.F[k].at),order=r&&seqOK(r,f==='S'?'back body front hitFx stump over':'stump back body front hitFx',ALL);
+      const px=P_&&ALL.every(k=>P_[k]&&P_[k][0]===0&&P_[k][1]>400),bite=r&&ALL.every(k=>r.F[k].bite.join()==='true'),hit=r&&[5,6].every(k=>r.F[k].hit.length&&r.F[k].hit.every(n=>n===0));
+      ok(f==='S'?'THE AXE AT ITS STUMP, FACING S: the game\'s own chop at a felled maple\'s stump from the north walks her in to the spot it was drawn for (the stump\'s base 15 px under her feet, on her anchor\'s column), faces her S and plays the drawn row per frame; the stump draws after her and her front part, bite and smear again after it (on 5-6: body_f.json over); the world canvas is judge.py\'s stump view on every frame, 0 px; hitFx throws no chips over the drawn bite'
+                 :'THE AXE AT ITS STUMP, FACING N: the game\'s own chop at a felled maple\'s stump from the south walks her to the spot it was drawn for (16 px west of its centre line, its base 17 px north of her feet), faces her N and plays the drawn row per frame; the stump draws first, behind her, with no draw over it; the world canvas is judge.py\'s stump view on every frame, 0 px; the bite drawn with the back part; hitFx throws no chips over it',
+        !!r&&r.dir===f&&r.end.join()===at.join()&&r.chop&&spot&&order&&px&&bite&&hit&&(f==='S'?r.relax:!r.relax),
+        r&&{from:r.from0,end:r.end,dir:r.dir,colD:r.colD,chop:r.chop,relax:r.relax,spot,order,px:P_,bite,hit,seq:Object.fromEntries(ALL.map(k=>[k,r.F[k]&&r.F[k].seq]))});}
+    {const r=res['S other'];
+      ok('THE AXE AT ANOTHER STUMP, FACING S: a stump the bite doesn\'t fit (stump_oak) takes the same spot (15 px) and the same draw over it on 5-6, with no bite drawn; hitFx throws its chips on 5-6 from the drawn tip',
+        !!r&&r.dir==='S'&&r.end.join()==='0,15'&&r.chop&&seqOK(r,'back body front hitFx stump over',ALL)&&ALL.every(k=>r.F[k].bite.join()==='false')&&[5,6].every(k=>r.F[k].hit.some(n=>n>0)&&JSON.stringify(r.F[k].tip)==='[25,62]'),
+        r&&{end:r.end,dir:r.dir,hit:[5,6].map(k=>r.F[k]&&[r.F[k].hit,r.F[k].tip]),bite:ALL.map(k=>r.F[k]&&r.F[k].bite.join())});}
+    {const r=res.E,R=res.relax;
+      ok('THE AXE AT ITS STUMP, FACING E: today\'s walk-in (0.34 m outside the stump\'s circle, game.js), no spot of the S/N rows, no bite and no draw over it; hitFx throws its chips on 5-6',
+        !!r&&r.dir==='E'&&!r.chop&&Math.abs(r.colD-(r.colR+.34))<.05&&ALL.every(k=>r.F[k]&&r.F[k].at&&r.F[k].bite.join()==='false'&&r.F[k].seq.every(q=>!/over/.test(q)))&&[5,6].every(k=>r.F[k].hit.some(n=>n>0)),
+        r&&{colD:r.colD,want:r.colR+.34,dir:r.dir,chop:r.chop,hit:[5,6].map(k=>r.F[k]&&r.F[k].hit)});
+      ok('THE STUMP\'S CIRCLE, FACING S: from her spot inside it, walking into the stump she stays on the spot (15 px, never closer, never pushed out); walking off she moves on smoothly (every step the walk\'s own 0.06 m at most: a push out of the circle would add to it), and once outside it the circle is whole again',
+        !!R&&R.into.every(d=>d===15)&&R.steps.every(d=>d<-.03&&d>=-.065)&&R.cleared&&R.off>=R.r+.3-1e-3,R);}}
   ok('flag on: only spr/sh files requested, each under spr/sh/',A.reqs.every(u=>/^spr\/sh\//.test(u))&&A.reqs.length>0,A.reqs.slice(0,6));
   ok('flag on: no page errors',A.errs.length===0,A.errs);
   await A.ctx.close();
@@ -493,8 +619,13 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
     // the figure working the axe, facing E and W: her drawn swing (the 8 composed locks each, 0 px), no fists over it
     {let worst=0,n=0;const rows=[],G=await M.ev(PALS(KINDS));for(const k of KINDS)for(const d of ['E','W']){const F=await M.ev(`__mk.figT('_${k}','${d}',8)`);rows.push(F.row+' '+JSON.stringify(F.pvc));
         for(const c of TCELLS)if(c.t==='_'+k&&c.f===d){worst=Math.max(worst,cmp(F.o[c.col],atGrade(c.comp,G[k].pal)));n++;}}
-      ok(`default look: the maker's figure working the ${KINDS.join(' and ')} draws her drawn swing (E and W, the ${TCELLS.length} composed locks at each tool's grade, 0 px; no fists)`,
-        worst===0&&n===TCELLS.length&&rows.join()===KINDS.map(k=>`15 ["_${k}",15],13 ["_${k}",13]`).join(),{worst,frames:n,rows});}
+      ok(`default look: the maker's figure working the ${KINDS.join(' and ')} draws her drawn swing (E and W, the ${TCELLS.filter(c=>'EW'.includes(c.f)).length} composed locks at each tool's grade, 0 px; no fists)`,
+        worst===0&&n===TCELLS.filter(c=>'EW'.includes(c.f)).length&&rows.join()===KINDS.map(k=>`15 ["_${k}",15],13 ["_${k}",13]`).join(),{worst,frames:n,rows});}
+    // the figure working the axe facing S and N: her drawn swing as the world draws it with no target (no bite: the composed locks
+    // without the bite sheet's pixels), 0 px
+    {let worst=0,n=0;const rows=[];for(const d of ['S','N']){const F=await M.ev(`__mk.figT('_axe','${d}',8)`);rows.push(F.row+' '+JSON.stringify(F.pvc));
+        for(const c of TCELLS)if(c.t==='_axe'&&c.f===d){worst=Math.max(worst,cmp(F.o[c.col],noBite(c)));n++;}}
+      ok('default look: the maker\'s figure working the axe facing S and N draws her drawn swing with no bite (the composed locks without the bite sheet\'s pixels, 16 frames, 0 px; no fists)',worst===0&&n===16&&rows.join()==='14 ["_axe",14],12 ["_axe",12]',{worst,frames:n,rows});}
     await M.pg.click('#wdRoot [data-bd="m"]');await W(300);r=await M.ev(`({st:__mk.st(),def:__mk.def()})`);
     ok('default look: back on Male, untouched, it is today\'s default again',r.st.b==='m'&&r.st.enc===r.def&&r.st.hist===1,r.st);
     // a look you changed: picking the body leaves it alone
@@ -528,11 +659,11 @@ const cut=(px,col)=>{const o=[];for(let y=0;y<64;y++)for(let x=0;x<48;x++){const
       window.__held=()=>Object.keys(HD.img).filter(k=>k.startsWith('spr/sh/')).length+Object.keys(IMG).filter(k=>k.startsWith('spr/sh/')&&!HD.img[k]).length;return 1;})()`);
     await M.begin();await M.pg.click('#wdRoot [data-bd="f"]');await W(300);await M.pg.click('#cGo');await W(900);await M.ev('try{__game.skip()}catch(e){};1');
     const LAY=['pl_base','pl_bottom_trousers','pl_hair_bob','pl_outer_apron','pl_shoes_ridingboots','pl_top_blouse'];
-    const WALK=[...LAY.map(n=>n+'_f.png'),...KINDS.flatMap(k=>[...LAY.map(n=>`${n}_${k}_f.png`),...['back','front','smear'].map(p=>`pl_tool_${k}_${p}_f.png`)])].sort().join(),NS=6+9*KINDS.length;
+    const WALK=[...LAY.map(n=>n+'_f.png'),...KINDS.flatMap(k=>[...LAY.map(n=>`${n}_${k}_f.png`),...TPARTS(k).map(p=>`pl_tool_${k}_${p}_f.png`)])].sort().join(),NS=6+6*KINDS.length+NPF;
     const pngs=()=>M.reqs.filter(u=>/\.png/.test(u)).map(u=>u.replace(/^.*\/|\?.*$/g,'')).sort();
     let r=await M.ev(`(async()=>{const ok=await __sh.ready(true);return {ok,srcs:SH.pl.srcs.map(s=>s.replace(/^.*\\//,'')).sort().join(),peak:HD.peak,held:__held(),tools:Object.keys(SH.spr).filter(n=>/_(hoe|can|pick|axe|rod)_f$/.test(n)).length,copies:SH.tc.size};})()`);
-    ok(`memory: only the sheets with a frame to compose are fetched and decoded (her 6 walking sheets, and for each per-frame tool, ${KINDS.join(' and ')}, its 6 sheets and its 3 per-frame sheets; none of her ${30-6*KINDS.length} empty tool sheets), the per-frame sheets copied once (${3*KINDS.length})`,
-      r.ok&&pngs().join()===WALK&&r.srcs===WALK&&r.tools===30&&r.peak<=(6*1856+9*KINDS.length*256)*432*4&&r.copies===3*KINDS.length,{fetched:pngs(),plan:r.srcs,toolSheetsListed:r.tools,peakMB:+(r.peak/1048576).toFixed(1),held:r.held,copies:r.copies});
+    ok(`memory: only the sheets with a frame to compose are fetched and decoded (her 6 walking sheets, and for each per-frame tool, ${KINDS.join(' and ')}, its 6 sheets and its per-frame sheets, ${NPF} in all with the axe's bite; none of her ${30-6*KINDS.length} empty tool sheets), the per-frame sheets copied once (${NPF})`,
+      r.ok&&pngs().join()===WALK&&r.srcs===WALK&&r.tools===30&&r.peak<=(6*1856+(6*KINDS.length+NPF)*256)*432*4&&r.copies===NPF,{fetched:pngs(),plan:r.srcs,toolSheetsListed:r.tools,peakMB:+(r.peak/1048576).toFixed(1),held:r.held,copies:r.copies});
     // once no compose has read them for 3 s they are let go; her look still draws, and the HUD face is read back from the installed sheet
     r=await M.ev(`(async()=>{const t0=performance.now();while(performance.now()-t0<15000&&__held())await new Promise(r=>setTimeout(r,200));const ms=Math.round(performance.now()-t0),held=__held(),freed=SH.freed;
       FEAR.faces.clear();FEAR.faceKey=null;const got=HD.got;fearFaceDraw(0,{blink:false,glance:0,tear:false,sweat:false,shake:0},'mem');

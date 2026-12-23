@@ -28,12 +28,18 @@ P1 B4: the per-frame tool sheets, pl_tool_<kind>_<back|front|smear>_<f|m> (sheet
     colours of the sheet's keys, so a fixed colour must be no key's colour (it may be one of TOOL_PAL's other colours, as the
     can's rose greys are); and the rod's shaft, its lit edge and dark side ("shaft", exactly toolfx.js ROD_COL's first pair,
     recoloured by the rod's level, no key's, fixed or outline colour; every rod sheet lists it, no other tool's may);
-  - a kind's set is whole for its body: back, front and smear, each listing the same frames;
-  - the smear's z: 'top' or 'back' for each frame it draws pixels in (null for a frame with none);
+  - a kind's set is whole for its body: back, front and smear, each listing the same frames; and (the axe) its bite,
+    pl_tool_<kind>_bite_<f|m>, the cut and the chips the game draws only on the stump they were painted for, listing the same
+    frames, present exactly when the body's data gives the kind a "bite";
+  - the smear's z: 'top' or 'back' for each frame it draws pixels in (null for a frame with none); the bite's z: 'front' or
+    'back' (the part it goes with) for each frame it draws pixels in (null for a frame with none);
   - the body's data (body_<f|m>.json "tools") has a tip [x, y] inside the frame for every frame the set lists, and the anchors;
   - each row the set lists is listed by every one of that body's layer sheets of that tool that lists any frame there
-    (a noted mismatch only: the loader's complete-row rule then keeps the row today's, whole).
-Their index entries add the tool's kind, the part, (the smear) z and (the rod) its shaft.
+    (a noted mismatch only: the loader's complete-row rule then keeps the row today's, whole);
+  - (the axe S and N) where the swing was drawn to stand, in the body's data: "target" per row the set lists ([dx, dy], the
+    target's anchor from hers, px), "over" per row with a target (the frames drawn over it, 0-7), "bite" the stump sprites the
+    bite fits (each one of spr/lpc/objects.json's stumps).
+Their index entries add the tool's kind, the part, (the smear and the bite) z and (the rod) its shaft.
 """
 import glob, json, os, re, sys
 import numpy as np
@@ -46,8 +52,11 @@ PLDIR = os.path.join(SHDIR, 'pl')
 TODAY = os.path.join(G2D, 'spr', 'lpc', 'pl')
 FW, FH = 48, 64
 NAME = re.compile(r'^pl_(base|hair|beard|top|bottom|outer|shoes|hat|glasses|acc)(_[a-z0-9_]+?)??(_hoe|_can|_pick|_axe|_rod)?_(f|m)$')
-TOOLNAME = re.compile(r'^pl_tool_(hoe|can|pick|axe|rod)_(back|front|smear)_(f|m)$')
+TOOLNAME = re.compile(r'^pl_tool_(hoe|can|pick|axe|rod)_(back|front|smear|bite)_(f|m)$')
 TOOL_PARTS = ('back', 'front', 'smear')
+# (P1 B4 axe S and N) a kind's optional part: the bite, drawn only on the stump it was painted for, with the part its z names
+OPT_PARTS = ('bite',)
+Z_OF = {'smear': ('top', 'back'), 'bite': ('front', 'back')}
 
 
 def toolfx_pal():
@@ -259,7 +268,7 @@ def check_tool_sheet(n):
     if bad:
         errs.append('%s: %d colours not in its keys: %s' % (n, len(bad), ['#%02x%02x%02x' % c for c in sorted(bad)][:8]))
     z = js.get('z')
-    if part == 'smear':
+    if part in Z_OF:
         z = z or {}
         for r, v in fr.items():
             zr = z.get(str(r))
@@ -268,19 +277,38 @@ def check_tool_sheet(n):
                 continue
             for c in range(8):
                 has = px.get(r, 0) >> c & 1
-                if has and zr[c] not in ('top', 'back'):
-                    errs.append('%s: row %d frame %d draws a smear with z %r (top or back)' % (n, r, c, zr[c]))
+                if has and zr[c] not in Z_OF[part]:
+                    errs.append('%s: row %d frame %d draws a %s with z %r (%s)' % (n, r, c, part, zr[c], ' or '.join(Z_OF[part])))
                 if not has and zr[c] is not None:
-                    errs.append('%s: row %d frame %d has z %r and no smear' % (n, r, c, zr[c]))
+                    errs.append('%s: row %d frame %d has z %r and no %s' % (n, r, c, zr[c], part))
     elif z is not None:
-        errs.append('%s: z on a %s part (only the smear has a z)' % (n, part))
+        errs.append('%s: z on a %s part (only the smear and the bite have a z)' % (n, part))
     entry = {'src': 'spr/sh/pl/%s.png' % n, 'rows': [12, 16], 'frames': {str(r): v for r, v in sorted(fr.items())},
              'keys': keys, 'outline': js.get('outline', '#2e1a01'), 'fixed': js.get('fixed', []), 'tool': kind, 'part': part}
     if shaft is not None:
         entry['shaft'] = shaft
-    if part == 'smear':
+    if part in Z_OF:
         entry['z'] = z
     return entry, errs, notes
+
+
+def check_staging(kind, b, T, rows):
+    """(P1 B4 axe S and N) where a kind's swing was drawn to stand, in body_<b>.json tools._<kind>: "target" {row: [dx, dy]} for rows
+    the set lists, "over" {row: [frames 0-7]} for rows with a target, "bite" [stump sprites of spr/lpc/objects.json]"""
+    errs = []
+    tg, ov, bt = T.get('target'), T.get('over'), T.get('bite')
+    w = 'body_%s.json: tools._%s' % (b, kind)
+    if tg is not None and not (isinstance(tg, dict) and all(r in rows and isinstance(v, list) and len(v) == 2 and all(isinstance(q, int) for q in v)
+                                                            for r, v in tg.items())):
+        errs.append('%s: target %r (per row the set lists, [dx, dy] in px)' % (w, tg))
+    if ov is not None and not (isinstance(ov, dict) and all(r in (tg or {}) and isinstance(v, list) and all(isinstance(q, int) and 0 <= q < 8 for q in v)
+                                                            for r, v in ov.items())):
+        errs.append('%s: over %r (per row with a target, frames 0-7)' % (w, ov))
+    if bt is not None:
+        O = json.load(open(os.path.join(G2D, 'spr', 'lpc', 'objects.json')))
+        if not (isinstance(bt, list) and bt and all(isinstance(n, str) and n.startswith('stump') and n in O for n in bt)) or tg is None:
+            errs.append('%s: bite %r (the stump sprites it fits, with a target)' % (w, bt))
+    return errs
 
 
 def check_tool_sets(idx, bodies):
@@ -296,11 +324,16 @@ def check_tool_sets(idx, bodies):
         if miss:
             errs.append('pl_tool_%s_*_%s: no %s sheet' % (kind, b, '/'.join(miss)))
             continue
-        frs = {p: S[p]['frames'] for p in TOOL_PARTS}
+        frs = {p: S[p]['frames'] for p in TOOL_PARTS + OPT_PARTS if p in S}
         if len({json.dumps(v, sort_keys=True) for v in frs.values()}) > 1:
-            errs.append('pl_tool_%s_*_%s: back, front and smear list different frames %s' % (kind, b, frs))
+            errs.append('pl_tool_%s_*_%s: %s list different frames %s' % (kind, b, ', '.join(frs), frs))
         d = bodies.get(b)
         T = ((d or {}).get('tools') or {}).get('_' + kind) or {}
+        # (the axe S and N) the bite sheet exactly when the body's data gives the kind a bite, and the staging's form
+        if ('bite' in S) != ('bite' in T):
+            errs.append('pl_tool_%s_*_%s: %s' % (kind, b, 'a bite sheet, and body_%s.json gives the %s no bite' % (b, kind) if 'bite' in S
+                                                   else 'body_%s.json gives the %s a bite, and there is no bite sheet' % (b, kind)))
+        errs += check_staging(kind, b, T, frs['back'])
         for r, m in frs['back'].items():
             tip = (T.get('tip') or {}).get(r)
             anc = (T.get('anc') or {}).get(r) or {}
@@ -320,8 +353,9 @@ def check_tool_sets(idx, bodies):
                     v = int(e['frames'].get(r, 0))
                     if v and v & m != m:
                         notes.append('%s: row %s lists %s, its tool set %s (the row stays today\'s, whole)' % (n, r, bin(v), bin(m)))
-        notes.append('pl_tool_%s_*_%s: rows %s per frame (back, front, smear), tips and anchors in body_%s.json' % (
-            kind, b, ', '.join('%s %s' % (r, bin(m)) for r, m in sorted(frs['back'].items())), b))
+        notes.append('pl_tool_%s_*_%s: rows %s per frame (%s), tips and anchors%s in body_%s.json' % (
+            kind, b, ', '.join('%s %s' % (r, bin(m)) for r, m in sorted(frs['back'].items())), ', '.join(frs),
+            ', target, over and bite' if 'bite' in T else '', b))
     return errs, notes
 
 

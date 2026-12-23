@@ -408,6 +408,9 @@ colour slot and a step (core.body_palette), and the parts are pasted by tables. 
      split on the rod's own table): the rod moves her head on 1-6, so under the flag her bob takes it, and through the drawn
      rod rows her hair stays on her head as locked (test_sh1's tool lock check, 0 px). The rod's S and N rows stay today's,
      whole, and read the plain rows as today.
+   - **In use for the axe S and N (B4):** her bob's `_axe` sheet carries the S and N swings' own head as well (rows 12 and
+     14, from the S r4 and N r5 locks, split on the axe's own tables THRUST_AXE_S and THRUST_AXE_N), so through all four
+     drawn axe rows her hair stays on her head as locked (0 px).
 3. **Anchors.**
    - The per-body WD_ANC tables are generated from the base's eye and mouth letters.
    - fear378's sprite fear face is drawn from hand-placed per-body grids, as hudface2's H2F_ART was.
@@ -417,9 +420,10 @@ colour slot and a step (core.body_palette), and the parts are pasted by tables. 
    - Today's stamps stay as the fallback. They are rotated in 3° steps, and STANDARD §7 allows no rotation but 90°.
    - **Hooked up (B4: her axe E and W, from locked/thrust_axe_E_r4 and thrust_axe_W_r4; her pick E and W, from
      thrust_pick_E_r3 and thrust_pick_W_r3; her hoe E and W, from thrust_hoe_E_r5 and thrust_hoe_W_r5; her watering can E
-     and W, from thrust_can_E_r1 and thrust_can_W_r1; her fishing rod E and W, from thrust_rod_E_r2 and thrust_rod_W_r3).**
+     and W, from thrust_can_E_r1 and thrust_can_W_r1; her fishing rod E and W, from thrust_rod_E_r2 and thrust_rod_W_r3; her
+     axe S and N, from thrust_axe_S_r4 and thrust_axe_N_r5).**
      - `sheet.py write --install` reads the lock folders only (TOOL_LOCKS): the bodies go into that tool's own sheets
-       (`_axe`, `_pick`, `_hoe`, `_can`, `_rod`: rows 13 and 15), the parts into `pl_tool_<kind>_back_f`, `_front_f` and `_smear_f` (the
+       (`_axe`, `_pick`, `_hoe`, `_can`, `_rod`: rows 13 and 15; the axe's 12 and 14 too), the parts into `pl_tool_<kind>_back_f`, `_front_f` and `_smear_f` (the
        smear's z per frame in its JSON), the tips and the rows' anchors into body_f.json `tools._<kind>`. Keys are
        TOOL_PAL's letters. The outline and the fixed colours a tool's locks draw never recolour; each tool's JSON lists its
        own: `h` (#cc9e62) for the axe, the pick and the hoe, the hoe's clods `c` #c4a27a and `d` #866444, furrow `u`
@@ -434,8 +438,8 @@ colour slot and a step (core.body_palette), and the parts are pasted by tables. 
        sample's write keeps their rows empty, but the head table places their own tables too (TABLE_TOOLS), so their locks
        split on them.
      - The complete-row rule covers the tools: a tool row is drawn per frame only when the body's layers and the tool's
-       back, front and smear sheets all draw every frame of it. Otherwise the row is today's body and stamp, whole (the
-       axe's, the pick's, the hoe's, the can's and the rod's S and N today).
+       back, front and smear sheets (and the axe's bite sheet) all draw every frame of it. Otherwise the row is today's body
+       and stamp, whole (the pick's, the hoe's, the can's and the rod's S and N today).
      - On a per-frame row: no fistOverlay (the drawn fists hold the haft), and hitFx throws its chips from the drawn tip.
        The grip table is unchanged.
      - The hoe's drawn strike and drag carry their own hit (its clods, trough and lip). HIT_FX.hoe's clods at the tip would
@@ -465,6 +469,31 @@ colour slot and a step (core.body_palette), and the parts are pasted by tables. 
        both layers return the same drawn tip. The fishing drives the rows (toolfx.js rodFrame): 1-3 by the power meter,
        4-6 for 120 ms each from the release, then 7; a bite flicks 6/7, the fight 5/6; 0 is never shown. The rod's back
        and smear sheets list its frames and draw nothing.
+     - The axe facing S and N was drawn for a stump at one spot (OWNER_QUEUE decision 17), and the install stages her there.
+       body_f.json `tools._axe` holds it, held by sheet.py check to judge.py's own staging: `target` per row (the stump's
+       anchor from hers, px: S `[0, 15]`, its base 15 px under her feet on her column; N `[16, -17]`, her anchor 16 px west
+       of its centre line, its base 17 px north of her feet), `over` (S: frames 5-6) and `bite` (the stump sprites the
+       bite fits). Under the flag a swing at a stump in a facing with a target walks her to the spot first (the game's
+       own short walk; input cancels it), turns her to the stump and faces her the way the row was drawn; game.js's own
+       walk-in is passed over for it (facing N it would walk her on to 0.64 m, off the spot). Facing S the spot is inside
+       the stump's collision circle, so the circle is shrunk for her alone to the spot's distance until she is outside
+       it again: no push when she walks off, no closer when she walks in. Facing E and W, and with no such stump, the
+       swing is today's way.
+     - Facing S the stump is nearer the camera and draws over her; on the hit (`over`: 5-6) her front part, its bite and
+       its smear are drawn again just after it (one drawable at the stump's z, from her own draw that frame). Facing N
+       the stump draws first, behind her. The world canvas then holds judge.py's stump view at every pixel it draws, on
+       all 8 frames of both rows (test_sh1, from stump_views.py).
+     - THE BITE: the slit, the fresh wood and the chips the S and N hit frames carry (letters f, y, z, u) were typed for
+       the felled maple's stump at that spot. sheet.py splits them out of their part (S the front, N the back; the split
+       is lossless: no head or haft pixel is in them or under them) into `pl_tool_axe_bite_f`, its z per frame the part it
+       goes with (`front`, before a `top` smear; `back`). The game draws it only on her own chop at a stump whose sprite
+       is in `bite` (stump_of_maple_orange and stump_of_maple_red, the same in size, anchor and every pixel's place), at
+       the spot. At any other stump the swing keeps the spot and the draw-over and draws the head and the haft alone; a
+       weapon swing, a tree, the maker's figure and a friend's sprite never draw it.
+     - The axe's drawn hit is its bite: hitFx throws no chips from a tip whose frame draws it (SH_OWNHIT `axe: 'bite'`),
+       and throws as before from every other (E and W; S and N with no stump the bite fits). The stump's own burst and
+       hits are the game's, unchanged. The axe's fixed colours add the bite's: f #2a1c26, y #ecd29c, z #b08a52 and the
+       hoe's u #6e5034 (and the S smear's q #7a7674).
 5. **The HUD face.**
    - A 28x24 cut of idle S frame 0, shown at 2 css px per art px: 56x48 in today's 57x48 box.
    - It is composed in two passes, as hudface2.js does, with the fear tiers placed by hand.
