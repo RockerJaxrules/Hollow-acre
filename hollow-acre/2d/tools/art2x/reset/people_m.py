@@ -2,7 +2,7 @@
 """people_m.py: the men, redrawn on the reset's body (P3, "the people of the first evening", artist B).
 
     python3 -I people_m.py check [folder]     the grids, the face and mouth rulings, the outlines apart, the ramp swaps; then the
-                                              critic's folder rebuilt and compared byte for byte (default ../judge/people_m_r3)
+                                              critic's folder rebuilt and compared byte for byte (default ../judge/people_m_r4)
     python3 -I people_m.py review <folder>    write the critic's folder (brief.txt included)
 
 Who: the MAN and the townsmen drawn on his proportions (round 3's grids: people_m3_g.py; rounds 1 and 2: man_c.py, people_m_g.py). Each is
@@ -20,8 +20,8 @@ import man_c
 import people_m3_g as G3
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FOLDER = os.path.join(HERE, '..', 'judge', 'people_m_r3')
-ROUND2 = os.path.join(HERE, 'locked', 'people_m_r2')              # and round 2
+FOLDER = os.path.join(HERE, '..', 'judge', 'people_m_r4')
+ROUND3 = os.path.join(HERE, 'locked', 'people_m_r3')              # and round 3, as it stands in the game
 T, mix = C.T, C.mix
 
 # ---- ramps --------------------------------------------------------------------------------------------------------
@@ -45,14 +45,16 @@ RAMPS = {
     'coat.black': _black,
     'hat.black': [_black[0]] + _black,
     'trousers.black': ['#1d1922', T('cloth', 'black', 2), T('cloth', 'black', 3), T('cloth', 'black', 4)],
+    'trousers.ash': [T('cloth', 'black', 2), mix(T('cloth', 'grey', 1), T('cloth', 'black', 3), 0.3), mix(T('cloth', 'grey', 1), T('cloth', 'grey', 2), 0.5), T('cloth', 'grey', 2)],      # Hale's: a step off his coat, so his legs show
     'boots.black': ['#17151b', T('cloth', 'black', 2), T('cloth', 'black', 3), T('cloth', 'black', 4)],
+    'boots.worn': [mix(a, b, 0.5) for a, b in zip((T('cloth', 'black', 1), T('cloth', 'black', 2), T('cloth', 'black', 3), T('cloth', 'black', 4)), [_m[c] for c in 'WXYZ'])],      # Hale's: old brown shoes, off his trousers
     'linen.white': [T('cloth', 'white', 1), T('cloth', 'white', 2), T('cloth', 'white', 4), T('cloth', 'white', 5)],
     'band.red': [mix(T('cloth', 'red', 1), T('cloth', 'black', 1), 0.45), mix(T('cloth', 'red', 2), T('cloth', 'black', 2), 0.45), mix(T('cloth', 'red', 3), T('cloth', 'black', 3), 0.4)],
     # Hollis: a worn oxblood cap, a red neckerchief, a grey check, charcoal-brown canvas with dull buttons; hair near black
     'cap.oxblood': ['#371618', '#55272a', mix(T('cloth', 'oxblood', 3), T('cloth', 'brown', 3), 0.3), mix(T('cloth', 'oxblood', 4), T('cloth', 'brown', 4), 0.35), mix(T('cloth', 'oxblood', 4), T('cloth', 'tan', 4), 0.45)],
     'kerchief.red': [T('cloth', 'red', 1), mix(T('cloth', 'red', 2), T('cloth', 'red', 3), 0.6), T('cloth', 'red', 4)],
     'check.grey': [T('cloth', 'grey', 1), T('cloth', 'grey', 2), T('cloth', 'grey', 3), T('hair', 'grey', 4)],
-    'canvas.brown': [mix(T('cloth', 'brown', 1), T('cloth', 'black', 1), 0.65), mix(T('cloth', 'brown', 2), T('cloth', 'black', 2), 0.6),
+    'canvas.brown': [mix(T('cloth', 'brown', 1), T('cloth', 'black', 1), 0.4), mix(T('cloth', 'brown', 2), T('cloth', 'black', 3), 0.5),
                      mix(T('cloth', 'brown', 3), T('cloth', 'black', 4), 0.45), mix(T('cloth', 'brown', 4), T('cloth', 'grey', 3), 0.4)],
     'rag.blue': [mix(T('cloth', 'navy', 2), T('cloth', 'grey', 1), 0.5), mix(T('cloth', 'denim', 2), T('cloth', 'grey', 2), 0.45), mix(T('cloth', 'denim', 3), T('cloth', 'grey', 3), 0.5), mix(T('cloth', 'denim', 4), T('cloth', 'grey', 4), 0.5)],      # a cloth from the workshop
     'hair.dark': [mix(T('hair', 'brown', 1), T('hair', 'black', 1), 0.55), mix(T('hair', 'brown', 1), T('hair', 'black', 2), 0.35),
@@ -65,14 +67,19 @@ RAMPS = {
                   mix(mix(T('cloth', 'moss', 1), T('cloth', 'green', 2), 0.5), T('cloth', 'black', 2), 0.35),
                   mix(mix(T('cloth', 'moss', 3), T('cloth', 'green', 2), 0.45), T('cloth', 'black', 3), 0.35),
                   mix(mix(T('cloth', 'moss', 4), T('cloth', 'green', 4), 0.5), T('cloth', 'black', 4), 0.15)],
+    'coat.slate': [mix(T('cloth', 'navy', 1), T('cloth', 'black', 1), 0.55), mix(T('cloth', 'navy', 2), T('cloth', 'black', 2), 0.4),
+                   mix(T('cloth', 'navy', 3), T('cloth', 'grey', 2), 0.7), mix(T('cloth', 'denim', 4), T('cloth', 'grey', 3), 0.75)],      # cold, never the grass's own green
     'cap.charcoal': [T('cloth', 'black', 1), T('cloth', 'black', 2), mix(T('cloth', 'black', 2), T('cloth', 'black', 3), 0.7), T('cloth', 'black', 4), T('cloth', 'grey', 3)],
+    'wool.ochre': [mix(T('cloth', 'ochre', 1), T('cloth', 'brown', 1), 0.3), mix(T('cloth', 'ochre', 2), T('cloth', 'brown', 2), 0.25), mix(T('cloth', 'ochre', 3), T('cloth', 'tan', 3), 0.25), mix(T('cloth', 'ochre', 4), T('cloth', 'tan', 4), 0.3)],
     'wool.grey': [mix(T('cloth', 'grey', 1), T('cloth', 'grey', 2), 0.4), T('cloth', 'grey', 2), T('cloth', 'grey', 3), T('hair', 'grey', 4)],
-    'trousers.brown': [mix(T('cloth', 'brown', 1), T('cloth', 'black', 1), 0.3), mix(T('cloth', 'brown', 2), T('cloth', 'black', 2), 0.35), mix(T('cloth', 'brown', 3), T('cloth', 'black', 3), 0.35), mix(T('cloth', 'brown', 4), T('cloth', 'black', 4), 0.3)],
+    'trousers.brown': [mix(T('cloth', 'brown', 1), T('cloth', 'black', 2), 0.3), mix(T('cloth', 'brown', 2), T('cloth', 'grey', 1), 0.3), mix(T('cloth', 'brown', 3), T('cloth', 'grey', 1), 0.25), mix(T('cloth', 'brown', 4), T('cloth', 'grey', 2), 0.3)],      # they must hold on the grass by night
     'clay': [T('cloth', 'ochre', 1), T('cloth', 'ochre', 2), mix(T('cloth', 'ochre', 1), T('cloth', 'brown', 1), 0.5)],
     'boots.dark': [mix(T('wood', 'dark', 1), T('cloth', 'black', 1), 0.6), mix(T('wood', 'dark', 2), T('cloth', 'black', 1), 0.6),
                    mix(T('wood', 'dark', 3), T('cloth', 'black', 2), 0.5), mix(T('wood', 'dark', 4), T('cloth', 'black', 3), 0.5)],
     # mourning
     'fleece.black': [T('cloth', 'black', 1), T('cloth', 'grey', 1), mix(T('cloth', 'grey', 1), T('cloth', 'grey', 2), 0.7), T('hair', 'grey', 2)],
+    'fleece.dusk': [T('cloth', 'grey', 1), mix(T('cloth', 'grey', 1), T('cloth', 'grey', 2), 0.5), mix(T('cloth', 'grey', 2), T('cloth', 'grey', 3), 0.35), T('cloth', 'grey', 4)],      # the man's collar: one lighter edge
+    'canvas.black': ['#1d1922', T('cloth', 'black', 2), T('cloth', 'black', 3), mix(T('cloth', 'grey', 2), T('cloth', 'grey', 3), 0.4)],      # Hollis's bib: the same
     'plaid.black': ['#1d1922', T('cloth', 'black', 2), T('cloth', 'grey', 1), mix(T('cloth', 'grey', 1), T('cloth', 'grey', 2), 0.7)],
     'band.black': ['#1d1922', T('cloth', 'black', 2), T('cloth', 'black', 3)],
     # round 3: his beard goes with his hair, not with his jacket
@@ -82,18 +89,18 @@ RAMPS = {
 LOOK = {
     'man': {'skin': 'skin.tan', 'hair': 'hair.brown', 'beard': 'beard.brown', 'shirt': 'shirt.teal', 'trousers': 'jeans.faded',
             'boots': 'boots.brown', 'coat': 'jacket.oxblood', 'collar': 'fleece.cream', 'hat': 'straw', 'accent': 'gold'},
-    'hale': {'skin': 'skin.pale', 'hair': 'hair.grey', 'beard': 'beard.auburn', 'shirt': 'linen.white', 'trousers': 'trousers.black',
-             'boots': 'boots.black', 'coat': 'coat.black', 'collar': 'linen.white', 'hat': 'hat.black', 'accent': 'band.red'},
+    'hale': {'skin': 'skin.pale', 'hair': 'hair.grey', 'beard': 'beard.auburn', 'shirt': 'linen.white', 'trousers': 'trousers.ash',
+             'boots': 'boots.worn', 'coat': 'coat.black', 'collar': 'linen.white', 'hat': 'hat.black', 'accent': 'band.red'},
     'hollis': {'skin': 'skin.tan', 'hair': 'hair.dark', 'beard': 'beard.dark', 'shirt': 'linen.white', 'trousers': 'canvas.brown',
                'boots': 'boots.brown', 'coat': 'check.grey', 'collar': 'rag.blue', 'hat': 'cap.oxblood', 'accent': 'kerchief.red'},
     'silas': {'skin': 'skin.sallow', 'hair': 'hair.dusty', 'beard': 'beard.dark', 'shirt': 'linen.white', 'trousers': 'trousers.brown',
-              'boots': 'boots.dark', 'coat': 'coat.moss', 'collar': 'wool.grey', 'hat': 'cap.charcoal', 'accent': 'clay'},
+              'boots': 'boots.dark', 'coat': 'coat.slate', 'collar': 'wool.ochre', 'hat': 'cap.charcoal', 'accent': 'clay'},
 }
 # the funeral: the same drawings in mourning. Each black is its own ramp, so a coat, a collar and trousers still part
 FUNERAL = {
-    'man': {'coat': 'coat.black', 'collar': 'fleece.black', 'shirt': 'plaid.black', 'trousers': 'trousers.black', 'boots': 'boots.black'},
+    'man': {'coat': 'coat.black', 'collar': 'fleece.dusk', 'shirt': 'plaid.black', 'trousers': 'trousers.black', 'boots': 'boots.black'},
     'hale': {'accent': 'band.black'},
-    'hollis': {'coat': 'plaid.black', 'trousers': 'trousers.black', 'boots': 'boots.black', 'hat': 'hat.black', 'accent': 'band.black', 'collar': 'fleece.black'},
+    'hollis': {'coat': 'plaid.black', 'trousers': 'canvas.black', 'boots': 'boots.black', 'hat': 'hat.black', 'accent': 'band.black', 'collar': 'fleece.black'},
     'silas': {'coat': 'coat.black', 'collar': 'fleece.black', 'trousers': 'trousers.black', 'boots': 'boots.black', 'hat': 'hat.black'},
 }
 
@@ -102,23 +109,23 @@ FUNERAL = {
 EYES = {
     'man': {'w': mix(T('cloth', 'white', 4), T('skin', 'tan', 4), 0.3)},                     # tired: the whites dimmed
     'hale': {'w': T('cloth', 'white', 5), 'i': T('cloth', 'black', 1), 'j': T('hair', 'grey', 3), 'p': mix(T('skin', 'light', 2), T('skin', 'light', 1), 0.45),
-             '8': mix(T('cloth', 'brown', 1), T('cloth', 'black', 1), 0.5), '9': mix(T('cloth', 'brown', 3), T('cloth', 'black', 3), 0.4)},   # his Bible's cover
+             '8': mix(T('cloth', 'brown', 3), T('cloth', 'oxblood', 2), 0.35), '9': mix(T('cloth', 'brown', 4), T('cloth', 'oxblood', 4), 0.3)},   # his Bible's cover
     'hollis': {'g': T('skin', 'light', 5), 'i': C.OUTLINE, '7': mix(_m['3'], T('cloth', 'red', 4), 0.3),
-               'J': T('cloth', 'grey', 3)},       # and his ruddy cheeks
+               'J': T('cloth', 'grey', 3), '8': mix(T('metal', 'iron', 4), T('cloth', 'grey', 3), 0.5), '9': mix(T('metal', 'iron', 5), T('cloth', 'white', 3), 0.35)},       # and his ruddy cheeks; his spanner
     'silas': {'i': T('cloth', 'moss', 1), 'j': mix(T('cloth', 'moss', 4), T('cloth', 'tan', 4), 0.5),
               'p': mix(T('skin', 'medium', 2), T('skin', 'medium', 1), 0.6), '8': T('metal', 'iron', 3), '9': T('metal', 'iron', 4)},     # his spade
 }
 
 
 def line(ramp, black):
-    """a fill's own outline: on the lit side its deep step (L25 to 38), on the dark side its darkest (L15 to 22); black cloth 17 and 8"""
+    """a fill's own outline. The weight side is one firm, warm, near-black line (L10), whatever it bounds; the lit side keeps a little
+    of the fill's own colour (L19). Black cloth 14 and 7"""
     def at(h, want):
         a, b = (h, '#efe6da') if lstar(h) < want else (h, '#0c0810')
         return min((mix(a, b, t / 50) for t in range(51)), key=lambda c: abs(lstar(c) - want))
-    n = lstar(ramp[0])
     if black:
-        return [at(ramp[1], 17), '#17151b']
-    return [at(ramp[1] if n < 25 else ramp[0], min(38, max(25, n + 4))), at(ramp[0], min(22, max(15.5, n * 0.62)))]
+        return [at(ramp[1], 14), '#17151b']
+    return [at(mix(ramp[0], C.OUTLINE, 0.35), 19), at(mix(ramp[0], C.OUTLINE, 0.8), 10.5)]
 
 
 def palette(who, funeral=False):
@@ -144,7 +151,7 @@ TODAY_ROW = {'N': 8, 'W': 9, 'S': 10, 'E': 11}            # the idle rows of tod
 
 
 MEN = G3.men()
-SCENES = G3.without_spade()
+SCENES = {'silas': G3.without_spade(), 'hollis': G3.without_spanner()}
 
 
 def parts(who, f):
@@ -205,7 +212,7 @@ def draw(who, f, kind='colour', pose='rest'):
         ch, pal = her(f), C.PAL['f']
     else:
         black = kind.startswith('funeral')                                                       # Silas leaves the spade at home for it
-        ch, pal = C.compose(posed(SCENES[f], pose, G3.BLINK[who].get(f))) if black and who == 'silas' else frame(who, f, pose), palette(who, black)
+        ch, pal = C.compose(posed(SCENES[who][f], pose, G3.BLINK[who].get(f))) if black and who in SCENES else frame(who, f, pose), palette(who, black)
     if kind == 'outline':
         return C.render(ch, {k: DARK for k in pal})
     a = C.render(ch, values(pal) if kind == 'values' else pal)
@@ -219,7 +226,7 @@ def today(who, f):
 
 
 # ---- the critic's folder --------------------------------------------------------------------------------------------
-BRIEF = '''FOUR MEN, ROUND 3. World sprites for a farming game with a horror story, one art pixel per game unit, every pixel typed by
+BRIEF = '''FOUR MEN, ROUND 4. World sprites for a farming game with a horror story, one art pixel per game unit, every pixel typed by
 hand, seen at 1x on a 640 x 360 screen (shown enlarged on the player's display). Each frame is 48 x 64 px with the soles on one row; the
 light is top left in every facing. Columns run S (facing us), E, N (from behind), W, unless a sheet says otherwise.
 
@@ -232,15 +239,17 @@ order changes from sheet to sheet and nothing tells you which is which. Name a d
   2. Then each man. They should be: the PLAYER, a farmer in his thirties, tired, square, in a work jacket with a sheepskin collar (man);
      HALE, the pastor, old, upright and uneasy, his Bible in his hand (hale); HOLLIS, the mechanic, broad, gruff and kind (hollis);
      SILAS, the sexton who digs the graves, lean and tired (silas).
+     By day Hollis carries a spanner and Silas a spade: does each name his trade at 1x?
        <who>_1x, _4x      <who>_grey_1x, _4x      <who>_values_1x, _4x      <who>_night_1x, _4x (on grass by moonlight)      <who>_head_8x
      Score every row of <who>_4x out of 10 as a world sprite at this density: one score a facing (S, E, N, W) and one overall. Which row
      would you put in the game, and what does that row still lack?
   3. The body: does he stand like someone, with his weight on a leg, or like a post? Is there air where an arm leaves the side, and
-     does it read as air at 1x?
-  4. The line round him: does it belong to the hair, skin and cloth it bounds, lighter where the light falls and firm where the
-     weight is? Does any part dissolve into the grass, by day or by night?
+     does it read as air at 1x? Has a bent arm an elbow and a hand, or is it a loop? Do two men share a pose?
+  4. The line round him: is it firm and dark enough to hold him on the grass, by day and by night, or so heavy that it shuts him in?
+     Does any part dissolve?
   5. The hair, from behind above all: locks with a light of their own, or noise? What does the back of the head read as?
-  6. The face, S and in profile: is it only his (brow, eyes, nose, jaw)? The mouth: closed and calm at 1x?
+  6. The face, S and in profile: is it only his (brow, eyes, nose, jaw)? Does the jaw narrow to a chin, or is it as wide as the skull?
+     The mouth: closed and calm at 1x?
 
 PART TWO shows only the drawings now proposed. Finish Part One first.
 
@@ -248,30 +257,31 @@ PART TWO shows only the drawings now proposed. Finish Part One first.
      scale_on_grass_1x, _3x and _night: all beside her: one hand, one scale? She is finished and not judged.
   8. <who>_idle_1x, _4x: rest, breath, blink (S, E, W). Does the breath read? Is the blink a blink?
   9. walk_<who>_1x, _4x (hale, hollis, silas): standing, then the eight steps; rows S, E, N, W. Can you see both feet in every step? Does
-     each walk, or slide, or bounce? Is it his own walk? Score each walk out of 10. ground_track shows the feet, side on, where they
+     each walk, or slide, or hop on one leg? Do the arms, and what is in the hand, go with the step? Is it his own walk? Score each walk out of 10. ground_track shows the feet, side on, where they
      fall on the ground: a planted foot should stay between the same two lines.
- 10. funeral_1x, _4x: the same drawings in mourning, men across, facings down. Does anyone's shape or face sink into the black? Silas leaves
-     the spade at home for it (his walk shows him without).
+ 10. funeral_1x, _4x: the same drawings in mourning, men across, facings down. Does anyone's shape or face sink into the black? Can you still
+     see the bib and the sheepskin collar? They leave the spade and the spanner at home for it (Silas's walk shows him without, too).
+ 11. sit_1x, _4x: Hollis and Silas on a chair that isn't drawn; rows S, E, N, W. Do they sit?
 
 Give each man one FIRST FIX, name the best and the weakest facing of each, and mark anything BLOCKING. Don't soften anything.
 '''
 
 # Part One's order, sheet by sheet: n the new drawing, b the round before, t what the game draws today (the key is not in the folder)
-ORDER = {'man': {'': 'bnt', '_grey': 'tbn', '_values': 'nbt', '_night': 'tnb', '_head': 'ntb'},
-         'hale': {'': 'ntb', '_grey': 'bnt', '_values': 'tnb', '_night': 'btn', '_head': 'tbn'},
-         'hollis': {'': 'tbn', '_grey': 'nbt', '_values': 'btn', '_night': 'nbt', '_head': 'btn'},
-         'silas': {'': 'btn', '_grey': 'ntb', '_values': 'tbn', '_night': 'bnt', '_head': 'nbt'}}
-COLD = [('hollis', 'b'), ('silas', 'n'), ('man', 't'), ('hale', 'n'), ('man', 'b'), ('hollis', 't'), ('hale', 'b'), ('hollis', 'n'),
-        ('silas', 't'), ('man', 'n'), ('hale', 't'), ('silas', 'b')]
+ORDER = {'man': {'': 'bnt', '_grey': 'btn', '_values': 'ntb', '_night': 'ntb', '_head': 'nbt'},
+         'hale': {'': 'tnb', '_grey': 'nbt', '_values': 'bnt', '_night': 'tnb', '_head': 'tbn'},
+         'hollis': {'': 'tbn', '_grey': 'tnb', '_values': 'tbn', '_night': 'bnt', '_head': 'ntb'},
+         'silas': {'': 'tnb', '_grey': 'tbn', '_values': 'btn', '_night': 'nbt', '_head': 'tbn'}}
+COLD = [('hollis', 'b'), ('silas', 't'), ('hollis', 't'), ('hale', 't'), ('man', 't'), ('hale', 'n'), ('man', 'n'),
+        ('silas', 'n'), ('man', 'b'), ('silas', 'b'), ('hale', 'b'), ('hollis', 'n')]
 
 
 def drawing(which, who, f):
-    return {'n': draw, 'b': round2, 't': today}[which](who, f)
+    return {'n': draw, 'b': round3, 't': today}[which](who, f)
 
 
-def round2(who, f):
+def round3(who, f):
     i = 'SENW'.index(f)
-    return np.array(Image.open(os.path.join(ROUND2, who + '.png')).convert('RGBA').crop((i * C.FW, 0, (i + 1) * C.FW, C.FH)))
+    return np.array(Image.open(os.path.join(ROUND3, who + '.png')).convert('RGBA').crop((i * C.FW, 0, (i + 1) * C.FW, C.FH)))
 
 
 def three(a):
@@ -334,6 +344,7 @@ def review(out):
     save(on_grass([draw(w, 'S') for w in line]), p('scale_on_grass'), (1, 3))
     save(on_grass([draw(w, 'S') for w in line], night=True), p('scale_on_grass_night'), (1, 3))
     save(grid([[draw(w, f, 'funeral') for w in PEOPLE] for f in F]), p('funeral'))
+    save(grid([[W.rgba(w, f, k, 'sit') for w in ('hollis', 'silas') for k in (0, 1, 3)] for f in F]), p('sit'))
     W.strip(out)
     W.track(out)
     with open(p('brief.txt'), 'w') as fh:
@@ -344,7 +355,7 @@ def review(out):
 # each man's own eyes: the lid's row (None: rims or brows instead), the eye's rows, the columns, the glints in a facing
 EYE = {'man': (28, (29, 30), {'S': ((18, 21), (27, 30)), 'E': ((28, 30),), 'W': ((18, 20),)}, 1),       # lidded, one eye's glint out
        'hale': (None, (26, 27), {'S': ((18, 21), (26, 29)), 'E': ((28, 29),), 'W': ((19, 20),)}, 0),    # wide, looking past you
-       'hollis': (None, (27, 28), {'S': ((20, 21), (26, 27)), 'E': ((30, 31),), 'W': ((18, 19),)}, 2),  # two dark dots
+       'hollis': (None, (29, 30), {'S': ((20, 21), (26, 27)), 'E': ((30, 31),), 'W': ((18, 19),)}, 2),  # two dark dots
        'silas': (27, (28, 29), {'S': ((18, 21), (26, 29)), 'E': ((30, 32),), 'W': ((16, 18),)}, 0)}     # low lids
 
 
@@ -408,7 +419,7 @@ INKS = set(''.join(G3.INK.values()))
 
 def edges(ch):
     """the silhouette carries a line (any fill's own, people_m3_g.ink, or the soles') but where a shine breaks it: there a fill may meet
-    the air, only upward or to the left. Returns the px open anywhere else, and the share of the contour darker than L15 is contour()'s"""
+    the air, only upward or to the left. Returns the px open anywhere else"""
     op = np.pad(ch != '.', 1)
     out = []
     for _, x, y, c in C.lint(ch, edge_ok=INKS | {'o'}):
@@ -419,9 +430,12 @@ def edges(ch):
 
 
 def contour(who, f):
+    """how firm the line is, in per cent: the px under L16 on the weight side (open to the right or below), and under L22 on the lit one"""
     ch, pal = frame(who, f), palette(who)
-    e = [c for _, _, _, c in C.lint(ch, edge_ok=set())]
-    return 100 * sum(lstar(pal[c]) < 15 for c in e) / len(e)
+    op, side = np.pad(ch != '.', 1), ([], [])
+    for _, x, y, c in C.lint(ch, edge_ok=set()):
+        side[bool(op[y + 1, x + 2] and op[y + 2, x + 1])].append(lstar(pal[c]))
+    return 100 * np.mean(np.array(side[0]) < 16), 100 * np.mean(np.array(side[1]) < 22)
 
 
 def lone(ch, table, y1=37):
@@ -451,8 +465,8 @@ def check(folder=None):
             if e:
                 fail(w, f, 'a fill open to the outside', e[:12])
             dark[w, f] = contour(w, f)
-            if dark[w, f] >= 25 and w != 'hale':
-                fail(w, f, 'one dark line round him: %d%% of the contour is under L15' % dark[w, f])
+            if dark[w, f][0] < 85:
+                fail(w, f, 'the line lets go on his weight side: %d%% of it is under L16' % dark[w, f][0])
             n = lone(ch, values(pal))
             if n:
                 fail(w, f, 'lone px on the head', n)
@@ -480,7 +494,7 @@ def check(folder=None):
                 d = int((ch != rest).sum())
                 if (d == 0) != (k == 'blink' and f == 'N'):
                     fail(w, f, k, '%d px change' % d)
-    print('the contour under L15:  ' + ', '.join('%s %s' % (w, ' '.join('%d%%' % dark[w, f] for f in 'SENW')) for w in PEOPLE))
+    print('the line, weight side under L16 / lit side under L22:  ' + ', '.join('%s %s' % (w, ' '.join('%d/%d%%' % dark[w, f] for f in 'SENW')) for w in PEOPLE))
     print('outlines: how far apart each pair is, the whole figure')
     line = PEOPLE + ['her']
     for f in 'SENW':

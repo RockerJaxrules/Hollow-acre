@@ -7372,3 +7372,11 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   in each arm pose, drawn just under the arm, and never lower than the ground.
 - [P3 the men r4, my own notes] **A long coat hides whichever foot is higher up the screen, not only the one in the air.** Raise the hem on
   that side, and give trousers and shoes a step each off the coat, or he hops on one leg.
+
+- [P3 the men r4, verdict: two blind critics] **A tall crown, a red band and a white shirt front are an UNDERTAKER, whatever he carries.** A pastor:
+  a low round crown on a flat brim, no band, a collar with one white tab 4 px wide, and a Bible brown enough to part from the coat, its cross two px thick
+  and two px of page edge. Read the trade from the hat and the collar first; the thing in his hand only confirms it.
+- [P3 the men r4, verdict: two blind critics] **A coat past the knee makes a walk a hop.** Lifting the hem wasn't enough; with the hem at mid thigh
+  (row 52 of 61) shin and shoe of the lifted leg show on every frame, facing us and away.
+- [P3 the men r4, verdict: two blind critics] **No main garment in the ground's own hue**: Silas's dark green coat sank into the grass by day and by night. Check
+  a figure's largest colour against grass, earth and road before its ramp is made.

@@ -8,14 +8,14 @@
 // h: their height in px. fps: the walk's frames a second where the ground they cover isn't known (known, it is
 // fpm: that many frames to a metre of 32 px, 3 px a frame unless they say; ns: the same walking N and S). eye: where
 // their eyes glow at night, from the feet: the row, the eye facing W and E, and the two facing S if they aren't at -5 and 4. hand: the
-// hand that holds things, from the feet. sit:1 once there is a sit. book:1 if their sheet has a book in hand already
+// hand that holds things, from the feet. v: their own walking speed, metres a second, if today's doesn't suit their step. sit:1 once there is a sit. book:1 if their sheet has a book in hand already
 const PEOPLE3={
-  mae:pe3Row('mae',{h:46,fps:10,ns:13.3,eye:[-32,-5,5],hand:{S:[-9,-11],N:[10,-11],E:[0,-11],W:[1,-13]}}),
-  agnes:pe3Row('agnes',{h:43,fps:8,fpm:13.3,eye:[-23,-6,6],hand:{S:[0,-8],N:[0,-10],E:[7,-8],W:[-6,-8]}}),
+  mae:pe3Row('mae',{h:46,fps:10,ns:13.3,eye:[-32,-5,6],hand:{S:[-10,-11],N:[10,-11],E:[-2,-11],W:[-3,-11]}}),
+  agnes:pe3Row('agnes',{h:43,fps:8,fpm:13.3,v:.6,eye:[-24,-6,6],hand:{S:[0,-6],N:[0,-10],E:[8,-8],W:[-7,-8]}}),
   // stand-ins until the men pass their critics (drawn in reset/people_m_w.py)
-  hale:pe3Row('hale',{h:53,fps:7,eye:[-34,-5,5,-4,4],hand:{S:[-13,-11],N:[12,-11],E:[0,-10],W:[-5,-11]},book:1}),
-  hollis:pe3Row('hollis',{h:49,fps:9,eye:[-33,-6,6,-4,2],hand:{S:[15,-10],N:[-16,-10],E:[-4,-9],W:[-3,-9]},sit:1}),
-  silas:pe3Row('silas',{h:48,fps:8,eye:[-32,-7,7,-5,3],hand:{S:[-13,-9],N:[12,-9],E:[-3,-9],W:[-2,-9]},sit:1}),
+  hale:pe3Row('hale',{h:49,fps:7,eye:[-34,-5,5,-4,4],hand:{S:[-12,-11],N:[12,-11],E:[0,-10],W:[-4,-12]},book:1}),
+  hollis:pe3Row('hollis',{h:47,fps:9,eye:[-31,-6,6,-4,2],hand:{S:[15,-10],N:[-16,-10],E:[-2,-10],W:[-3,-12]},sit:1}),
+  silas:pe3Row('silas',{h:48,fps:8,eye:[-32,-7,7,-5,3],hand:{S:[-14,-9],N:[12,-9],E:[-10,-9],W:[-2,-10]},sit:1}),
 };
 function pe3Row(id,o){return Object.assign({s:'p3_'+id,black:'p3_'+id+'_black',fpm:10.7,walk:[1,8],idle:[4,3]},o);}   // (cut3.js reads this table too)
 const PE3={on:{},at:{}};   // on: whose pictures are in; at: the ground each has covered
@@ -32,6 +32,7 @@ function pe3Step(id,t,q){const n=npcById(id);if(!n||!n.vis||n.t!==t)return t*q.f
   const w=performance.now(),p=PE3.at[id]||(PE3.at[id]={f:0,x:n.x,z:n.z,w}),s=Math.hypot(n.x-p.x,n.z-p.z),k=Math.abs(n.z-p.z)>Math.abs(n.x-p.x)&&q.ns||q.fpm;if(s<1)p.f+=Math.min(s*k,(w-p.w)*.018);p.x=n.x;p.z=n.z;p.w=w;return p.f;}
 if(V3.on){
   {const _f=frameOf;frameOf=function(name,clip,t){const q=clip==='walk'&&PE3.on[name];return q?q.walk[0]+Math.floor(pe3Step(name,t,q))%q.walk[1]:_f.apply(this,arguments);};}
+  if(typeof npcSpeed==='function'){const _v=npcSpeed;npcSpeed=function(n){const q=n&&n.def&&PE3.on[n.def.id];return q&&q.v||_v.apply(this,arguments);};}
   // the drawn mourning clothes, where the recolour was asked for
   if(typeof cut3Skin==='function'){const _s=cut3Skin;cut3Skin=function(s,kind){const q=kind==='black'&&PE3.on[s];if(!q)return _s.apply(this,arguments);return q.blk||(q.blk={c:IMG[SPR[q.black].src],rows:Array.from({length:12},(_,i)=>i)});};}
   // nobody sits who has no sitting pose: they stand beside the chair, not on it

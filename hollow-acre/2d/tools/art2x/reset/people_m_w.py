@@ -5,7 +5,7 @@
   python3 -I people_m_w.py track <folder>   each step's feet laid on the ground's own ruler (a picture and the numbers)
   python3 -I people_m_w.py strip <folder>   the walks as strips, by day and in mourning
 
-HALE is stiff and slow: his coat hides his legs, the Bible never swings, only the shoes and the hem move. HOLLIS rolls: his
+HALE is stiff and slow: the Bible never swings; his coat ends at mid thigh, so both legs show facing us and away. HOLLIS rolls: his
 shoulders and head go over the planted foot. SILAS stoops: his head and shoulders lead, his arms hang. He leaves the spade
 at home: no sheet of his carries it. Stand-ins until the men pass their critics; the player is not in here.
 
@@ -29,7 +29,7 @@ OUT = os.path.join(HERE, '..', '..', '..', 'spr', 'v3', 'people')
 WHO = ['hale', 'hollis', 'silas']
 FW, FH, SOLE, GROUND = 48, 64, 61, 3
 FPS = {'hale': 7, 'hollis': 9, 'silas': 8}                  # frames a second at an even walk
-FAR = str.maketrans('NMHZYX', 'MHGYXW')
+FAR = str.maketrans('NMHZYXqnm432', 'MHGYXWnml321')
 
 # ---- the legs, facing E: the eight steps of one leg ------------------------------------------------------------------
 # 1 the heel lands, 2 the weight comes on, 3 under him, 4 behind, 5 the heel up, the toe still down, 6-8 through the air
@@ -298,94 +298,74 @@ SILAS_LEG = [R(t) for t in ("""
 HALE_SKIRT_E = {'long': R("""
 49 17 oqnnnnnnnmmmmmo
 50 16 oqqnnnnnnnmmmmmmo
-51 16 oqnnmnnnnnnmmmmmmo
-52 15 oqqnnmnnnnnnmmmmmmo
-53 14 ommmmmmmmmmmmlllllllo
-54 14 ooooooooooooooooooooo
+51 15 ommmmmmmmmmmllllllo
+52 15 ooooooooooooooooooo
 """), 'late': R("""
 49 17 oqnnnnnnnmmmmmo
-50 16 oqqnnnnnnnmmmmmmo
-51 16 oqnnmnnnnnnmmmmmo
-52 16 oqnnmnnnmnnmmmmmmo
-53 15 ommmmmmmmmmmlllllllo
-54 15 oooooooooooooooooooo
+50 16 oqnnmnnnnnnmmmmmo
+51 16 ommmmmmmmmmllllllo
+52 16 oooooooooooooooooo
 """), 'under': R("""
 49 17 oqnnnnnnnmmmmo
-50 16 oqqnnnnnnnmmmmmo
-51 16 oqnnnmnnnnnmmmmo
-52 16 oqnnnmnnnnnmmmmo
-53 16 ommmmmmmmmmllllmo
-54 16 ooooooooooooooooo
+50 16 oqnnnmnnnnnmmmmo
+51 16 ommmmmmmmmmllllo
+52 16 oooooooooooooooo
 """), 'on': R("""
 49 17 oqnnnnnnnmmmmo
-50 16 oqqnnnnnnnmmmmmmo
-51 16 oqnnmnnnnnnmmmmmmo
-52 16 oqnnmnnnnmnnmmmmmmo
-53 16 ommmmmmmmmmmllllllo
-54 16 ooooooooooooooooooo
+50 16 oqnnmnnnnnnmmmmo
+51 16 ommmmmmmmmmlllllo
+52 16 ooooooooooooooooo
 """)}
-# facing us it is open in front. The hem swings up on the side whose foot is in the air (L, R: viewer left and right), so that foot shows
+# facing us it is open in front. The hem swings up on the side whose foot is higher up the screen (L, R: viewer left and right), so that foot shows
 HALE_SKIRT_S = {'0': R("""
 49 17 olllllllllllmo
-50 16 oqqnnnnlnnnnmmmo
-51 16 oqqnnnloolnnmmmo
-52 16 oqqnnloHHGolnmmo
-53 15 ommmmloMHHGolmmmmo
-54 15 oooooooooooooooooo
+50 16 oqqnnnloolnnmmmo
+51 16 oqnnnloHHolnnmmo
+52 15 ooooooMHHGooooooo
 """), 'R': R("""
-49 17 olllllllllllmo
-50 16 oqqnnnnlnnnnmmmo
-51 16 oqqnnnloolnnmmmo
-52 15 oqqqnnloMHGolnmmo
-53 15 oqqqnnloMMHooooooo
-54 15 ooooooooooo
+49 17 ollllloooooooo
+50 16 oqqnnnlo
+51 15 oqqnnnlmo
+52 15 ooooooooo
 """), 'L': R("""
-49 17 olllllllllllmo
-50 16 oqqnnnnlnnnnmmmo
-51 16 oqqnnnloolnnmmmo
-52 16 oqqnnloHHHolnnmmo
-53 15 oooooooHHHGolnnnmo
-54 22 ooooooooooo
+49 17 oooooooolllllo
+50 24 olnnmmmo
+51 24 olnnmmmmo
+52 24 ooooooooo
 """)}
 HALE_SKIRT_N = {'0': R("""
 49 17 oqnnnnnlnnnmmo
-50 16 oqqnnnnnlnnnmmmo
-51 16 oqnnnnnnlnnnnmmo
-52 16 oqnnmnnnlnnmnmmo
-53 15 ommmmmmmmllmmmmllo
-54 15 oooooooooooooooooo
+50 16 oqqnnnnnlnnmmmmo
+51 15 ommmmmmmmllmmmmllo
+52 15 oooooooooooooooooo
 """), 'R': R("""
-49 17 oqnnnnnlnnnmmo
-50 16 oqqnnnnnlnnnmmmo
-51 16 oqnnnnnnlnnnnmmo
-52 16 oqnnmmnnlnnmnmmo
-53 15 ommmmmmmmlnooooooo
-54 15 ooooooooooo
+49 17 oqnnnnnooooooo
+50 16 oqqnnnnlo
+51 15 oqmmmmmllo
+52 15 oooooooooo
 """), 'L': R("""
-49 17 oqnnnnnlnnnmmo
-50 16 oqqnnnnnlnnnmmmo
-51 16 oqnnnnnnlnnnnmmo
-52 16 oqnnmnnnlnnmmnmo
-53 15 ooooooonllmmmmmllo
-54 22 ooooooooooo
+49 17 ooooooolnnnmmo
+50 23 olnnnmmmo
+51 23 olmmmmmllo
+52 23 oooooooooo
 """)}
 
 # ---- the feet and legs, facing us and away (the sole on row 61; moved up and down by the step) --------------------------
 # planted; and in the air: facing us it hangs behind him, toe down; facing away its sole and heel turn up to us
 FOOT = {
-    'hale': {'L': R("52-58 17 oMMHHo\n59 17 oZYYXo\n60 16 oZYYYXo\n61 16 ooooooo"),
-             'R': R("52-58 25 oHHGGo\n59 25 oYXXWo\n60 25 oYXXXWo\n61 25 ooooooo")},
+    'hale': {'L': R("48-58 17 oMMHHo\n59 17 oZYYXo\n60 16 oZYYYXo\n61 16 ooooooo"),
+             'R': R("48-58 25 oHHGGo\n59 25 oYXXWo\n60 25 oYXXXWo\n61 25 ooooooo")},
     'hollis': {'L': R("56 16 oHHHHHHGo\n57-58 15 oZYYYYXXo\n59 14 oZYYYYYXXo\n60 14 oZZYYYYXXo\n61 14 oooooooooo"),
                'R': R("56 24 oHHHHHGGo\n57-58 25 oXYYXXXWo\n59 25 oXYYXXXXWo\n60 25 oYYYXXXXWo\n61 25 oooooooooo")},
     'silas': {'L': R("57 18 oHHGo\n58 17 oZYXXo\n59 17 oxZYXXo\n60 16 oxyyxYxo\n61 16 oooooooo"),
               'R': R("57 25 oHGGo\n58 25 oYXXWo\n59 25 oYXXWvo\n60 25 oxxYxvvo\n61 25 oooooooo")},
 }
 AIR = {'S': {
-    'hale': {'L': R("52-57 17 oMMHHo\n58 17 oZYYXo\n59 17 oZYYXo\n60 17 oYYXoo\n61 18 ooo"), 'R': R("52-57 25 oHHGGo\n58 25 oYXXWo\n59 25 oYXXWo\n60 25 ooYXWo\n61 27 ooo")},
+    'hale': {'L': R("48-57 17 oMMHHo\n58 17 oZYYXo\n59 17 oZYYXo\n60 17 oYYXoo\n61 18 ooo"), 'R': R("48-57 25 oHHGGo\n58 25 oYXXWo\n59 25 oYXXWo\n60 25 ooYXWo\n61 27 ooo")},
     'hollis': {'L': R("56 16 oHHHHHHGo\n57-58 16 oZYYYXXo\n59 16 oZYYYXXo\n60 17 oYYXXo\n61 18 oooo"), 'R': R("56 24 oHHHHHGGo\n57-59 25 oYYXXXWo\n60 26 oYXXWo\n61 27 oooo")},
     'silas': {'L': R("57 18 oHHGo\n58 17 oZYXXo\n59 17 oZYXXo\n60 17 oxyyxo\n61 18 oooo"), 'R': R("57 25 oHGGo\n58-59 25 oYXXWo\n60 25 oxyxvo\n61 26 oooo")}},
     'N': {
-    'hale': {'L': R("52-56 17 oMMHHo\n57 17 oZYXXo\n58 17 oYYXXo\n59 17 oWWWWo\n60 17 oXWWWo\n61 18 oooo"), 'R': R("52-56 25 oHHGGo\n57 25 oYXXWo\n58 25 oYXXWo\n59 25 oWWWWo\n60 25 oXWWWo\n61 26 oooo")},
+    'hale': {'L': R("48-56 17 oMMHHo\n57 17 oZYXXo\n58 17 oYYXXo\n59 17 oZZYYo\n60 17 oYYYXo\n61 18 oooo"), 'R': R("48-56 25 oHHGGo\n57 25 oYXXWo\n58 25 oYXXWo\n59 25 oZYYYo\n60 25 oYYXXo\n61 26 oooo")},
     'hollis': {'L': R("55 16 oHHHHHHGo\n56 16 oZYYYXXo\n57 15 oZYYYYXXo\n58 15 oYYYYXXXo\n59 15 oWWWWWWWo\n60 15 oXXXWWWWo\n61 16 ooooooo"), 'R': R("55 24 oHHHHHGGo\n56 25 oYYXXXWo\n57 25 oYYYXXXWo\n58 25 oYYXXXXWo\n59 25 oWWWWWWWo\n60 25 oXXXWWWWo\n61 26 ooooooo")},
     'silas': {'L': R("56 18 oHHGo\n57 17 oZYXXo\n58 17 oYYXXo\n59 17 oxyyxo\n60 17 oWWWWo\n61 18 oooo"), 'R': R("56 25 oHGGo\n57-58 25 oYXXWo\n59 25 oxyxvo\n60 25 oWWWWo\n61 26 oooo")}}}
 LEG = {
@@ -398,7 +378,7 @@ STEP = {'S': [62, 63, 60, 57, 56, 56, 58, 61], 'N': [56, 57, 60, 63, 63, 61, 58,
 
 # ---- the arms ------------------------------------------------------------------------------------------------------------
 HOLLIS_SIDE = {n: R("39 19 oqqnnmo\n40-41 18 oqqqnnmo\n" + t) for n, t in {
-    'back2': """42 16 oqqnnnmo
+    'back2': """42 15 ooqqnnnmo
 43 14 oqqnnnoo
 44 12 ooqqnnnmo
 45 11 oqqnnnmo
@@ -519,6 +499,8 @@ SILAS_SIDE['far'] = R("""
 50 34 o21o
 51 35 oo
 """)
+# where Hollis's fist is on each of those (its left px and lowest row), so the spanner hangs from it
+HAND = {'back2': (8, 50), 'back1': (12, 51), 'mid': (19, 51), 'fwd1': (25, 51), 'fwd2': (28, 50), 'far': (35, 49)}
 # facing us: the arm that comes toward us is long and low, the one that goes back short and high. From behind the other way
 HOLLIS_FRONT = {'L': {'fwd': R("""
 38 11 ooo
@@ -678,17 +660,17 @@ def far(part):
     return x, y, [r.translate(FAR) for r in rows]
 
 
-def parts(who, f):
-    """a man's parts at rest, as the scenes use him: Silas without his spade"""
-    return FREE_SILAS[f] if who == 'silas' else P.parts(who, f)
+def parts(who, f, black=False):
+    """a man's parts at rest: Silas leaves his spade at home, and Hollis his spanner when he is in mourning"""
+    return EMPTY[who][f] if who in EMPTY and (black or who == 'silas') else P.parts(who, f)
 
 
-FREE_SILAS = G.without_spade()
+EMPTY = {'silas': G.without_spade(), 'hollis': G.without_spanner()}
 
 
-def idle(who, f, k):
+def idle(who, f, k, black=False):
     """0 rest, 1 and 2 a breath, 3 the blink"""
-    return C.compose(P.posed(parts(who, f), {3: 'blink', 0: 'rest'}.get(k, 'breath'), G.BLINK[who].get(f)))
+    return C.compose(P.posed(parts(who, f, black), {3: 'blink', 0: 'rest'}.get(k, 'breath'), G.BLINK[who].get(f)))
 
 
 SIT = G.sitting()
@@ -700,7 +682,7 @@ def sit(who, f, k):
     out = [(rows, x, y + (k in (1, 2) and n in head)) for n, (x, y, rows) in SIT[who][f]]
     if k == 3 and f in G.BLINK[who]:
         (x, y, rows), silas = G.BLINK[who][f], who == 'silas'
-        out.append((G.shift((x, y, rows), {'E': 2, 'W': -2}.get(f, 0) * silas)[2], 0, y + 3 + silas))
+        out.append((G.shift((x, y, rows), {'E': 2, 'W': -2}.get(f, 0) * silas)[2], 0, y + (4 if silas else 2)))
     return C.compose(out)
 
 
@@ -711,9 +693,9 @@ ROLL = [0, -1, -2, -1, 0, 1, 2, 1]                                              
 HIPS = [0, -1, -1, 0, 0, 1, 1, 0]
 
 
-def walk(who, f, k):
+def walk(who, f, k, black=False):
     """step k (1-8)"""
-    i, L, d = k - 1, [], dict(parts(who, f))
+    i, L, d = k - 1, [], dict(parts(who, f, black))
     up = BOB[who][i % 4]
 
     def put(part, dx=0, dy=0, over=False):
@@ -729,8 +711,14 @@ def walk(who, f, k):
         legs = {'hale': HALE_LEG, 'hollis': HOLLIS_LEG, 'silas': SILAS_LEG}[who]
         arms = {'hollis': HOLLIS_SIDE, 'silas': SILAS_SIDE}.get(who)
         lean = 1 if who == 'silas' else 0
-        if arms and i in (0, 1, 7):
+        ahead = i in (0, 1, 7)
+        if who == 'hollis' and f == 'E' and 'TOOL' in d and i not in (2, 6):      # the spanner is in his far hand
+            x, y = HAND['far' if ahead else SWING[(i + 4) % 8]]
+            put(d['TOOL'], x - 36 + (-1 if i in (1, 7) else 0), min(0, y - 50 + up))
+        if arms and ahead:
             put(turn(arms['far']), s * lean + (0 if i == 0 else -s), up)
+        elif arms:
+            put(turn(far(arms[SWING[(i + 4) % 8]])), s * lean, up)
         put(turn(far(legs[(i + 4) % 8])))
         if who == 'hollis':
             put((17, 52, ['@' * 16]) if f == 'E' else (16, 52, ['@' * 16]), 0, up)
@@ -738,12 +726,14 @@ def walk(who, f, k):
         if who == 'hale':
             put(turn(HALE_SKIRT_E[['long', 'late', 'under', 'on'][i % 4]]))
             put(cut(d['BODY'], 0, 48), 0, up)
-            put(d['BOOK'], 0, up)
-            put(d['ARM'], 0, up, True)
+            sway = s * (-1, -1, 0, 0, 1, 1, 0, 0)[i]                         # arm and Bible go a px with his step, a frame late
+            put(d['BOOK'], sway, BOB['hale'][(i - 1) % 4])
+            put(d['ARM'], sway, BOB['hale'][(i - 1) % 4], True)
         elif who == 'hollis':
             put(cut(d['BODY'], 0, 51), 0, up)
-            if f == 'W':
-                put(d['RAG'], 0, up)
+            if f == 'W' and 'TOOL' in d:                                     # in his near one
+                x, y = HAND[SWING[i]]
+                put(d['TOOL'], 42 - x - 18, min(0, y - 52 + up))
             put(turn(arms[SWING[i]]), 0, up, True)
         else:
             put(cut(d['BODY'], 44, 49), 0, up)
@@ -764,12 +754,13 @@ def walk(who, f, k):
         put(G.ink(foot), 0, dy)
     top = who == 'silas'
     if who == 'hale':
-        skirt = (HALE_SKIRT_S if f == 'S' else HALE_SKIRT_N)['L' if air['L'] else 'R' if air['R'] else '0']
+        skirt = (HALE_SKIRT_S if f == 'S' else HALE_SKIRT_N)['L' if sole['L'] < sole['R'] - 2 else 'R' if sole['R'] < sole['L'] - 2 else '0']
         for name, p in parts(who, f):
             if name == 'BODY':
                 put(G.ink(skirt))
                 p = cut(p, 0, 48)
-            put(p, 0, up)
+            late = BOB['hale'][(i - 1) % 4]
+            put(p, 0, up + (-1, -1, 0, 1, 1, 1, 0, -1)[i] if name == 'ARM_HANG' else late if name in ('BOOK', 'ARM_BOOK') else up)
         return C.compose(L)
     front = {'hollis': HOLLIS_FRONT, 'silas': SILAS_FRONT}[who]
     # his arms go against his legs. From behind, the arm that goes back is the one that comes toward us
@@ -777,12 +768,17 @@ def walk(who, f, k):
     if f == 'N':
         a = {q: {'back': 'fwd', 'fwd': 'back', 'mid': 'mid'}[v] for q, v in a.items()}
     sh, hp = (ROLL[i], HIPS[i]) if who == 'hollis' else (0, 0)
-    arms = lambda: [put(G.ink(front[q][a[q]]), sh, up, True) for q in 'LR']
+    holds = 'R' if f == 'S' else 'L'                            # Hollis's left hand, and the spanner in it
+
+    def arms():
+        if who == 'hollis' and 'TOOL' in d:
+            dx, dy = {'fwd': (-6, 1), 'mid': (-3, 0), 'back': (-3, -3)}[a[holds]]
+            put(d['TOOL'], (dx if f == 'S' else -dx) + sh, min(0, dy + up))
+        for q in 'LR':
+            put(G.ink(front[q][a[q]]), sh, up, True)
     if f == 'N':
         arms()
     put(cut(d['BODY'], 44, 51 if who == 'hollis' else 49), hp, up)
-    if who == 'hollis':
-        put(d['RAG'], hp, up)
     put(cut(d['BODY'], 0, 43), sh, up)
     if who == 'silas' and f == 'S':
         put(d['TAIL'], (0, 0, 1, 1, 0, 0, -1, -1)[i], up)
@@ -793,12 +789,12 @@ def walk(who, f, k):
     return C.compose(L)
 
 
-def frame(who, f, k, clip='walk'):
-    return sit(who, f, k) if clip == 'sit' else walk(who, f, k) if clip == 'walk' and k else idle(who, f, k)
+def frame(who, f, k, clip='walk', black=False):
+    return sit(who, f, k) if clip == 'sit' else walk(who, f, k, black) if clip == 'walk' and k else idle(who, f, k, black)
 
 
 def rgba(who, f, k, clip='walk', funeral=False):
-    return C.render(frame(who, f, k, clip), P.palette(who, funeral))
+    return C.render(frame(who, f, k, clip, funeral), P.palette(who, funeral))
 
 
 def install(out=OUT):
