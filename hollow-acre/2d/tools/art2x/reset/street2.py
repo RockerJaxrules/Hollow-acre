@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""street2.py: Hollis's garage and Ezra's feed shop, stood where they stand: ROUND 1. The garage at x 90 where Route 9 comes into town, on its own gravel;
+"""street2.py: Hollis's garage and Ezra's feed shop, stood where they stand: after round 1's fix pass. The garage at x 90 where Route 9 comes into town, on its own gravel;
 the feed shop at x 184, the last house on Main Street, its pen beside it. The shade and the light are town.py's; the ground is town.py's too, but for the
 gravel, the tar of Route 9 and the pen's earth.
 
@@ -41,13 +41,13 @@ def rows(p, sky='day', who=True):
         put(A, 'towtruck', piece('towtruck' if not lit_ else 'towtruck_alone', lambda: S.towtruck(not lit_)), 204, p.y0 + 26, 92, 104)
         put(A, 'drums', piece('drums', S.drums), p.x0 - 36, p.y0 + 11, 25, 41)
         put(A, 'tyres', piece('tyres', S.tyres), *p.at(95.2, 30.5), 28, 41)
-        put(A, 'pump', piece('pump', S.pump), *p.at(96.7, 31.0), 19, 86)
+        put(A, 'pump', piece('pump' + '_lit' * lit_, lambda: S.pump(lit_)), *p.at(96.7, 31.0), 19, 86)
         T_ = ((3, 152, 226), (6, 668, 214))
         B_ = (('gold', 2, 120, 262), ('green', 3, 724, 268), ('gold', 1, 610, 244))
     else:
         put(A, 'feed', piece('feed' + '_lit' * lit_, lambda: S.feed(lit_)), p.x0, p.y0, S.FDX, S.FFT)
-        put(A, 'feedcart', piece('feedcart', S.feedcart), p.x0 + 162, p.y0 + 14, 30, 60)
-        put(A, 'dogbed', piece('dogbed', S.dogbed), p.x0 + 56, p.y0 + 11, 28, 23)
+        put(A, 'feedcart', piece('feedcart', S.feedcart), p.x0 + 140, p.y0 + 14, 30, 60)
+        put(A, 'dogbed', piece('dogbed', S.dogbed), p.x0 + 71, p.y0 + 13, 54, 39)
         put(A, 'pumpkins', piece('pumpkins', T.pumpkins), p.x0 - 74, p.y0 + 11, 24, 30)
         put(A, 'planter', piece('planter', T.planter), *p.at(177.4, 21.5), piece('planter', T.planter).w // 2, foot(piece('planter', T.planter)))
         put(A, 'bales', piece('bales', S.bales), *p.at(189.9, 16.4), 34, 44)
@@ -95,8 +95,9 @@ def lights(p, sky):
     A = [(a + 14, b, 14, 58, 34, .62, {'soft': 1})]                                                                    # her own lantern: she can always be seen
     if p is GA:
         A += [(p.x0 - 76, p.y0 + 4, 104, 112, 62, .92, {'under': lambda ys, xs: (ys > p.y0 - S.GFT + 83 + S.arch(xs - p.x0 + S.GDX - S.AX)) & (np.abs(xs - p.x0 + S.GDX - S.AX) <= S.AR)})]
-    else:
-        A += [(p.x0, p.y0 + 2, 48, 78, 50, .90), (p.x0 + 82, p.y0, 40, 50, 30, .34)]
+        A += [(p.at(96.7, 31)[0], p.at(96.7, 31)[1], 72, 40, 24, .40, {'soft': 1})]                                          # and the pump's globe, turned low
+    else:                                                                                                # shut: the window, and what gets out between the doors
+        A += [(p.x0 + 83, p.y0 + 6, 42, 74, 44, .74, {'soft': 1}), (p.x0, p.y0 + 2, 30, 34, 20, .50, {'soft': 1})]
         A += [(x_ + F.LAMPX, y_, 72, 92, 46, .46, {'soft': 1}) for (n, y_, c, x_, yy) in rows(p, sky, False) if n == 'lamp']
     return A
 
@@ -105,8 +106,8 @@ def lights(p, sky):
 _rows, _lights = Q.rows, Q.lights
 Q.rows = lambda p, sky='day', who=True: rows(p, sky, who) if p in (GA, FE) else _rows(p, sky, who)
 Q.lights = lambda p, sky: lights(p, sky) if p in (GA, FE) else _lights(p, sky)
-Q.UNLIT.update({'garage': ('garage', lambda: S.garage()), 'feed': ('feed', lambda: S.feed())})
-Q.BURN.update({('feed', 'lamp'): .55})
+Q.UNLIT.update({'garage': ('garage', lambda: S.garage()), 'feed': ('feed', lambda: S.feed()), 'pump': ('pump', lambda: S.pump())})
+Q.BURN.update({('feed', 'lamp'): .45, ('garage', 'pump'): .46})
 Q.EMIT.update({'garage': S.burns_garage(), 'feed': S.burns_feed()})
 Q.HOUSE.update({'garage': (18, 286), 'feed': (24, 248)})
 Q.LONG.update({'garage': 40, 'feed': 44, 'towtruck': 18})
@@ -148,10 +149,17 @@ def ground_garage(p):
         k = g & (np.abs(xs - c_ + field(w, h, 9, 98) * 2) < 5.5) & (ys > 302)
         a[k & (field(w, h, 5, 99) > -.5)] = Y.rgb(M(GRV[3], GRV[2], .75))
         a[k & (np.abs(xs - c_ + field(w, h, 9, 98) * 2 - 5) < 1)] = Y.rgb(M(GRV[3], GRV[4], .8))
-    for (cx, cy, rx, ry) in ((350, 318, 17, 5), (374, 338, 9, 3.4), (330, 346, 6, 2.4), (612, 330, 13, 4), (250, 344, 20, 5)):        # oil
-        r = np.hypot((xs - cx) / rx, (ys - cy) / ry) + field(w, h, 6, 100) * .35
-        a[g & (r < 1)] = Y.rgb(M(GRV[2], GRV[1], .55))
-        a[g & (r < .62)] = Y.rgb(M(GRV[1], GRV[0], .5))
+    for (cx, cy, rx, ry, n, sd) in ((346, 316, 13, 4, 6, 1), (604, 334, 7, 3, 3, 2)):                                       # oil: where it was drained, where one stood and dripped; no edge to it
+        r = np.random.default_rng(800 + sd)
+        k = np.zeros((h, w))
+        for _ in range(n):
+            a_, q = r.uniform(0, 6.28), r.uniform(.2, 1.1)
+            k = np.maximum(k, 1 - np.hypot((xs - cx - np.cos(a_) * rx * q) / (rx * r.uniform(.3, .7)), (ys - cy - np.sin(a_) * ry * q) / (ry * r.uniform(.4, .8))))
+        k += field(w, h, 3, 100 + sd) * .22
+        a[g & (k > .02)] = Y.rgb(M(GRV[3], GRV[1], .45))
+        a[g & (k > .38)] = Y.rgb(M(GRV[2], GRV[1], .75))
+    for (x, y, n) in ((372, 322, 1), (381, 327, 2), (377, 333, 1), (390, 339, 2), (396, 347, 1), (408, 352, 1)):                    # and drips, away toward the road
+        a[y, x:x + n + 1] = Y.rgb(M(GRV[2], GRV[1], .75))
     pad = (xs > 420) & (xs < 464) & (ys >= 300) & (ys < 311)                                                 # a slab at the office door
     a[pad] = Y.rgb(Q.WLK[4])
     a[pad & (ys < 302)] = Y.rgb(Q.WLK[5])
@@ -241,10 +249,10 @@ def pieces():
     a, b = (S.GDX, S.GFT), (S.FDX, S.FFT)
     return {'garage': (S.garage(), a, 'by day, the bay open'), 'garage_lit': (S.garage(True), a, "shut for the night: a lamp over the board, a light on inside, and somebody standing behind the doors"),
             'towtruck': (S.towtruck(), (92, 104), "its front up on the church's pew and two hymn boxes; Hollis's boots"), 'towtruck_alone': (S.towtruck(False), (92, 104), 'nobody under it'),
-            'pump': (S.pump(), (19, 86), ''), 'pump_lit': (S.pump(True), (19, 86), 'its globe lit: at dusk, while the bay is open'), 'tyres': (S.tyres(), (28, 41), ''), 'drums': (S.drums(), (25, 41), 'Wes sits on the red one'),
-            'feed': (S.feed(), b, 'by day: a sack on the hoist, a hen on the counter'), 'feed_lit': (S.feed(True), b, 'by night: the hen gone in, an owl on the sill of the loft'),
+            'pump': (S.pump(), (19, 86), ''), 'pump_lit': (S.pump(True), (19, 86), 'its globe lit, turned low: from dusk'), 'tyres': (S.tyres(), (28, 41), ''), 'drums': (S.drums(), (25, 41), 'Wes sits on the red one'),
+            'feed': (S.feed(), b, 'by day: a sack on the hoist, a hen on the counter'), 'feed_lit': (S.feed(True), b, 'by night, shut: a light between the doors and in the seed window, an owl on the sill of the loft'),
             'feedcart': (S.feedcart(), (30, 60), 'the two sacks that are paid for'), 'feedcart_empty': (S.feedcart(False), (30, 60), ''), 'bales': (S.bales(), (34, 44), ''), 'bale': (S.bales(1), (34, 44), ''),
-            'dogbed': (S.dogbed(), (28, 23), "Tuck's place by the door, his bowl full"), 'dogbed_empty': (S.dogbed(False), (28, 23), 'the bowl empty'), 'trough': (S.trough(), (32, 29), '')}
+            'dogbed': (S.dogbed(), (54, 39), "a dog's place by the door: his bed, his bone, his bowl full, his lead tied to the peg with the collar open"), 'dogbed_empty': (S.dogbed(False), (54, 39), 'the bowl empty'), 'trough': (S.trough(), (32, 29), '')}
 
 
 def check():
@@ -285,8 +293,8 @@ def check():
     v = (at(GA, S.GDX, S.GFT, 70, 90, 84, 93).max(), at(GA, S.GDX, S.GFT, 78, 138, 94, 142).max(), at(GA, S.GDX, S.GFT, 40, 40, 110, 70).mean(), at(GA, S.GDX, S.GFT, 188, 152, 232, 174).mean())
     t(v[0] > v[1] > 3 * v[3] and v[2] < 30, 'at night by the garage: the lamp over the board %.0f, the doors\' glass %.0f, the roof over the lamp %.0f, the office %.0f' % v)
     lx, ly = FE.at(190.9, 22.5)
-    v = (at(FE, S.FDX, S.FFT, 116, 194, 156, 224).max(), N[FE][ly - 84:ly - 60, lx - 8:lx + 9].max(), at(FE, S.FDX, S.FFT, 126, 133, 138, 148).mean(), at(FE, S.FDX, S.FFT, 60, 50, 200, 70).mean())
-    t(v[0] > v[1] and v[2] < 60, 'at night by the feed shop: its door %.0f, the street lamp %.0f, the owl %.0f, the roof %.0f' % v)
+    v = (at(FE, S.FDX, S.FFT, 200, 194, 238, 224).max(), N[FE][ly - 84:ly - 60, lx - 8:lx + 9].max(), at(FE, S.FDX, S.FFT, 126, 133, 138, 148).mean(), at(FE, S.FDX, S.FFT, 60, 50, 200, 70).mean())
+    t(v[0] > v[1] and v[2] < 60, 'at night by the feed shop: its window %.0f, the street lamp %.0f, the owl %.0f, the roof %.0f' % v)
     e = GA.pc(GA.x0 - 136, 0)[0], GA.pc(GA.x0 + 134, 0)[0]
     t(e[1] < 95 and e[0] > 85, 'the garage stands from %.1f to %.1f; the pump is at 96.7' % e)
     e = FE.pc(FE.x0 - 118, 0)[0], FE.pc(FE.x0 + 118, 0)[0]
@@ -306,19 +314,20 @@ def check():
 
 
 BOX = {'garage': [-136, -60, 132, 0], 'garage_lit': [-136, -60, 132, 0], 'towtruck': [-88, -18, 84, 0], 'towtruck_alone': [-88, -18, 84, 0], 'pump': [-16, -8, 18, 0], 'pump_lit': [-16, -8, 18, 0], 'tyres': [-26, -12, 26, 0],
-       'drums': [-22, -10, 21, 0], 'feed': [-112, -60, 112, 0], 'feed_lit': [-112, -60, 112, 0], 'feedcart': [-26, -10, 24, 0], 'feedcart_empty': [-26, -10, 24, 0], 'bales': [-31, -20, 34, 0], 'bale': [-16, -14, 18, 0], 'trough': [-28, -14, 29, 0]}
+       'drums': [-22, -10, 21, 0], 'feed': [-112, -60, 112, 0], 'feed_lit': [-112, -60, 112, 0], 'feedcart': [-26, -10, 24, 0], 'feedcart_empty': [-26, -10, 24, 0], 'bales': [-31, -20, 34, 0], 'bale': [-16, -14, 18, 0], 'trough': [-28, -14, 29, 0], 'dogbed': [-22, -20, 40, 0], 'dogbed_empty': [-22, -20, 40, 0]}
 
 
 def export(out):
     os.makedirs(out, exist_ok=True)
-    J = {'about': "Hollis's garage and Ezra's feed shop, round 1, not judged yet. 1 px = 1 game px, 32 px a pace. foot = the point that stands at (x, z): the middle of the door. Places are in the valley's own paces.", 'pieces': {}, 'place': {}}
+    J = {'about': "Hollis's garage and Ezra's feed shop, after round 1's fix pass: stand-ins. 1 px = 1 game px, 32 px a pace. foot = the point that stands at (x, z): the middle of the door. Places are in the valley's own paces.", 'pieces': {}, 'place': {}}
     for n, (c, ft, note) in pieces().items():
         I(c).save(os.path.join(out, n + '.png'))
         Image.fromarray(Z.moon(c, 1.0)).save(os.path.join(out, n + '_moon.png'))
-        J['pieces'][n] = {'src': n + '.png', 'moon': n + '_moon.png', 'w': c.w, 'h': c.h, 'foot': list(ft), 'state': 'pending: round 1', **({'note': note} if note else {}), **({'box': BOX[n]} if n in BOX else {})}
+        J['pieces'][n] = {'src': n + '.png', 'moon': n + '_moon.png', 'w': c.w, 'h': c.h, 'foot': list(ft), 'state': 'stand-in', **({'note': note} if note else {}), **({'box': BOX[n]} if n in BOX else {})}
     B = J['pieces']
     B['garage_lit']['light'] = {'at_px': [-77, -111], 'pool': {'at_px': [-76, 4], 'half_width_px': 112, 'half_depth_px': 62}, 'not_above_px': 90 - S.GFT, 'note': 'the lamp over the board: it must not light the barrel of the roof, only what is under its red edge. The row given is the simple way; mine follows the curve (street2_f.arch)'}
-    B['feed_lit']['light'] = {'at_px': [0, -48], 'pool': {'at_px': [0, 2], 'half_width_px': 78, 'half_depth_px': 50}}
+    B['feed_lit']['light'] = {'at_px': [83, -42], 'pool': {'at_px': [83, 6], 'half_width_px': 74, 'half_depth_px': 44}, 'note': 'the window is the light; the doors are shut, and only a line of it gets out between them: a second small pool at 0, 2, 34 x 20, about two thirds as strong. Both with soft edges'}
+    B['pump_lit']['light'] = {'at_px': [0, -72], 'pool': {'at_px': [0, 0], 'half_width_px': 40, 'half_depth_px': 24}, 'note': 'low: under half the lamp over the board'}
     for p in (GA, FE):
         J['place'][p.name] = [[n] + p.pc(x + B[n]['foot'][0], y) for (n, y, c, x, yy) in rows(p, 'day', False) if n in B]
         GROUND(p).convert('RGB').save(os.path.join(out, 'ground_%s.png' % p.name))

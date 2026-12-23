@@ -52,35 +52,40 @@ def shade(c, k, deep=.70):
     c.a[k, :3] = np.clip(a[k] * np.array([deep, deep * .95, deep]) + np.array([4, 2, 6]), 0, 255).astype(np.uint8)
 
 
-def mossy(c, k, y0, courses, R, seed, amt=.5):
-    """moss on a shake roof, a shake at a time, thickest toward the gutter"""
+def mossy(c, k, y0, courses, R, seed, spots):
+    """moss on a shake roof, a shake at a time, where the wet stays: spots are (x, how far along, how many courses up from the gutter)"""
     ys, xs = grid(c.w, c.h)
-    g = nz(c.w, c.h, 16, seed)
     rng = np.random.default_rng(seed)
-    y = y0
-    for ci, ch in enumerate(courses):
-        x = -(ci * 5) % 9
+    y = y0 + sum(courses)
+    for ci in range(len(courses) - 1, -1, -1):
+        y -= courses[ci]
+        x, up = -(ci * 5) % 9, len(courses) - 1 - ci
         while x < c.w:
             w_ = int(rng.integers(6, 11))
-            if g[min(c.h - 1, y + 3), min(c.w - 1, x + 4)] > .55 - amt * ci / len(courses) and rng.random() < .75:
-                b = k & (ys >= y) & (ys < y + ch) & (xs >= x) & (xs < x + w_)
-                for q in range(6):
+            if any(abs(x + w_ / 2 - X) < rx * (1 - up / hi) + rng.uniform(-3, 3) and up < hi for (X, rx, hi) in spots):
+                b = k & (ys >= y) & (ys < y + courses[ci]) & (xs >= x) & (xs < x + w_)
+                for q in range(len(R)):
                     c.on(b & (c.a[..., :3] == np.array(Y.rgb(R[q]))).all(-1), M(R[q], MOS[min(3, q)], .5))
             x += w_
-        y += ch
 
 
-def laid(c, ax, ay, half, fn, deep, R, seed, tone, step=7, moss=0.0):
-    """a shingle roof seen from its gable end, whatever its line: fn(d) is how far it has come down at d from the ridge, tone(D, v) its light there. A shingle
-    at a time from the eave up, no butt or joint in line with the next, bleached here, mossed there, one gone. See street_f.gable_roof"""
+def laid(c, ax, ay, half, fn, deep, R, seed, tone, step=7, worn=None, moss=0.0, gone=()):
+    """a shingle roof seen from its gable end, whatever its line: fn(d) is how far it has come down at d from the ridge, tone(D) the light on that slope. A shingle
+    at a time from the eave up, no butt or joint in line with the next. THE SLOPE IS ONE TONE: one shingle in six strays half a step from it, no more. Wear is a
+    shape, worn(D, u) in half steps; moss gathers at the eave; gone: the places (D, u) where one has come off"""
     ys, xs = grid(c.w, c.h)
     D = xs - ax
     d = np.abs(D)
     u = np.floor(ay + fn(d) - ys)
     m = (d <= half) & (u >= 0) & (u <= deep)
     rng = np.random.default_rng(seed)
-    n = nz(c.w, c.h, 24, seed) + .5 * nz(c.w, c.h, 9, seed + 1)
     g = nz(c.w, c.h, 13, seed + 2)
+
+    def ink(t, wet):
+        t = float(np.clip(np.floor(t * 2 + .5) / 2, 0, 5))
+        i = min(4, int(t))
+        a = M(R[i], R[i + 1], t - i)
+        return M(a, M(MOS[min(3, i)], MOS[min(3, i + 1)], t - i), .55) if wet else a
     for s_ in (-1, 1):
         k = m & ((D < 0) if s_ < 0 else (D >= 0))
         c.on(k, R[1 if s_ < 0 else 0])
@@ -92,20 +97,19 @@ def laid(c, ax, ay, half, fn, deep, R, seed, tone, step=7, moss=0.0):
             u0 = -int(rng.integers(0, 8))
             while u0 <= deep:
                 L = int(rng.choice([5, 6, 7, 8, 10]))
-                o = int(rng.choice([-1, 0, 0, 1, 2]))
+                o = int(rng.choice([0, 0, 0, 1, 1]))
                 b = k & (u >= u0) & (u < u0 + L) & (d >= d0) & (d < d1 + o)
                 if b.any():
-                    v = float(n[b].mean())
-                    t = int(np.clip(round(tone(s_ * (d0 + d1) / 2, v) + (rng.random() < .08) - (rng.random() < .10)), 0, 5))
-                    if moss and float(g[b].mean()) > .30 - .22 * moss * (d0 / half) and rng.random() < .8:
-                        K = [M(R[q_], MOS[min(3, q_)], .62) for q_ in range(6)]
-                    else:
-                        K = R
-                    c.on(b, K[t] if rng.random() > .02 or q in (0, len(E) - 2) else R[0])
-                    if s_ < 0 and v > .28:
-                        c.on(b & (d < d0 + 3), M(K[t], K[min(5, t + 1)], .55))
-                    c.on(b & (u == u0), K[max(0, t - 1)])
-                    c.on(b & (np.floor(d) == d1 + o - 1) & (u > u0), K[max(0, t - 2)])
+                    X, U = s_ * (d0 + d1) / 2, u0 + L / 2
+                    T_ = tone(X)
+                    t = T_ + (.5 * np.round(worn(X, U)) if worn else 0) + float(rng.choice([-.5, 0, 0, 0, 0, 0]))
+                    wet = moss and (d0 - half * (1 - .24 * moss)) / (half * .24 * moss) + float(g[b].mean()) * .9 > .42
+                    c.on(b, ink(t, wet))
+                    c.on(b & (u == u0), ink(t - .8, wet))
+                    c.on(b & (np.floor(d) == d1 + o - 1), ink(T_ - 1.2, wet))
+                    if any(abs(X - a_) <= (d1 - d0) / 2 and u0 <= b_ < u0 + L for (a_, b_) in gone):
+                        c.on(b, R[0])
+                        c.on(b & (u == u0 + L - 1), ink(t - .5, 0))
                 u0 += L
     return m
 
@@ -162,42 +166,42 @@ def wash(c, k, seed, dark=0):
             c.r(x, y, x + 6, y + 2, t, k)
 
 
-def tin_sheets(c, m, u, D, half, seed, tone, wd=20, ln=12):
-    """old roofing tin over a curve, laid in rows from the front back, no lap in line with the next row's; its ribs run over with the roof, and rust starts at a
-    lap and runs down from it, the way the rain goes"""
+def tin_sheets(c, m, u, D, half, seed, tone, laps, ln=16):
+    """old roofing tin over a curve: long sheets, each bent right over it, side by side from the front back; its ribs run over with the roof. laps: for each row of
+    sheets, where one ends on the next. Rust starts at a lap and runs down from it in streaks, the way the rain goes"""
     rng = np.random.default_rng(seed)
-    n = nz(c.w, c.h, 26, seed) + .6 * nz(c.w, c.h, 9, seed + 1)
+
+    def ink(t):
+        t = float(np.clip(np.round(t * 2) / 2, 0, 5))
+        i = min(4, int(t))
+        return M(TIN[i], TIN[i + 1], t - i)
     d = np.abs(D)
-    for row in range(-1, 6):
-        u0 = row * ln + 5
-        X = int(-half) - int(rng.integers(0, wd))
-        while X < half:
-            w_ = wd + int(rng.integers(-5, 6))
-            k = m & (D >= X) & (D < X + w_) & (u >= u0) & (u < u0 + ln)
-            if k.any():
-                a = rng.random()
-                bias = .8 if a < .12 else -.6 if a > .86 else 0
-                t = np.clip(np.round(tone(D) + bias + n * .7 - .4 * ((u % 4) == 0)), 0, 5).astype(int)
-                for z in range(6):
-                    c.on(k & (t == z), TIN[z])
-                old = rng.random()
-                L = np.zeros(ln + 1)                                                                   # how far each streak has run
-                if old < .62:
-                    for q in range(ln + 1):
-                        L[q] = rng.uniform(0, 1) ** 1.6 * w_ * (1.3 if old < .22 else .55)
-                    L = np.convolve(np.pad(L, 1, mode='edge'), [.25, .5, .25], 'valid')
-                run = (d - (X if X >= 0 else -(X + w_))) if X >= 0 or X + w_ <= 0 else d
-                rs = k & (run < L[np.clip(u - u0, 0, ln).astype(int)])
-                deep = rs & (run < L[np.clip(u - u0, 0, ln).astype(int)] * .45)
-                for z in range(6):
-                    c.on(rs & (t == z), M(RST[min(3, max(0, z - 1))], TIN[z], .35))
-                    c.on(deep & (t == z), RST[min(3, max(0, z - 1 - ((z > 1) & False)))])
-                tl = np.clip(t - 2, 0, 5)
-                e = k & (u == u0)
-                lap = k & (np.floor(D) == X)
-                for z in range(6):
-                    c.on((e | lap) & (tl == z), TIN[z])
-            X += w_
+    t = tone(D)
+    rib, z = u % 4, np.round(np.clip(t, 0, 5) * 2)
+    for q in range(11):
+        k = m & (z == q)
+        c.on(k, ink(q / 2))
+        c.on(k & (rib == 0), ink(q / 2 - .5))
+        c.on(k & (rib == 1) & (D < 8), ink(q / 2 + .5))
+        c.on(k & (u % ln == ln - 1), ink(q / 2 - 1.5))                                                      # the edge of one row of sheets over the next
+    for row, S_ in enumerate(laps):
+        r = m & (u >= row * ln) & (u < row * ln + ln - 1)
+        for X in S_:
+            s_ = -1 if X < 0 else 1
+            for v in range(row * ln, row * ln + ln - 1):                                                    # streaks: each rib carries its own
+                if v % 4 == 0 or rng.random() < .30:
+                    continue
+                L = 3 + 26 * rng.random() ** 2.2
+                run = s_ * (D - X)
+                k = r & (u == v) & (run >= 0) & (run < L)
+                for q in range(11):
+                    f = k & (z == q)
+                    K = RST[int(np.clip(q / 2 - 1.6, 0, 3))]
+                    c.on(f, M(ink(q / 2), K, .55))
+                    c.on(f & (run < L * .5), K)
+            for q in range(11):
+                c.on(r & (np.floor(D) == X) & (z == q), ink(q / 2 - 2))
+                c.on(r & (np.floor(D) == X - s_) & (z == q), ink(q / 2 + .5))
 
 
 # ================================================================ the garage
@@ -216,7 +220,7 @@ def garage(lit_=False):
     c = _garage(lit_)
     ref = Cv(GW * 2, GH)
     ref.a[:, :GW], ref.a[:, GW:] = _garage(False).a, _garage(True).a
-    Y.tidy(ref, [c], 8.0)
+    Y.tidy(ref, [c], 7.4)
     under(c, GFT, 18, 32)
     under(c, GFT, 118, 140)
     under(c, GFT, 168, 288)
@@ -242,13 +246,13 @@ def _garage(lit_):
     wash(c, wl, 72)
     k = rect(w, h, 124, 82, 292, 124)
     v = np.where(k, ys - 82, 0)
-    n = nz(w, h, 30, 5)
+    QS = [SHK[0], M(SHK[1], SHK[2], .2), M(SHK[1], SHK[2], .55), M(SHK[2], SHK[3], .45), SHK[3]]                 # one roof, one tone; the sun has bleached a long patch under the ridge
 
     def tone(x, ci):
-        return np.clip(3 + 1.0 * (n[min(h - 1, 86 + ci * 7), min(w - 1, max(0, x))] > .10) - 1.0 * (n[min(h - 1, 86 + ci * 7), min(w - 1, max(0, x))] < -.24) - (x > 262 - ci * 4) + .2, 0, 4)
-    Y.shakes(c, k, v, tone, SHK[:5], (8, 10, 7, 9, 11, 8), (6, 7, 7, 7, 8, 8), 5)
-    mossy(c, k, 82, (6, 7, 7, 7, 8, 8), SHK, 9)
-    Y.drop(c, k & (xs < 156 + (ys - 82) * .5), [SHK[:5]], 1)                                                   # the barrel stands in its light
+        return 4 if ci < 3 - abs(x - 206) / 18 + (ci * 7 + x // 9) % 2 * .8 else 2 if x > 270 - ci * 4 else 3
+    Y.shakes(c, k, v, tone, QS, (8, 10, 7, 9, 11, 8), (6, 7, 7, 7, 8, 8), 5)
+    mossy(c, k, 82, (6, 7, 7, 7, 8, 8), QS, 9, ((254, 20, 3), (136, 16, 3), (190, 10, 1)))
+    shade(c, k & (xs < 156 + (ys - 82) * .5), .72)                                                   # the barrel stands in its light
     c.r(124, 82, 292, 83, SHK[5])
     c.r(124, 84, 292, 84, SHK[1])
     c.box(124, 124, 293, 129, TIN[3])                                                                   # its gutter, sagging where the bracket went
@@ -367,8 +371,9 @@ def _garage(lit_):
         H.on(hd & (t == q), TIN[q])
     H.on(hd & (np.floor(hx) % 5 == 0), TIN[2])
     H.on(hd & (np.floor(hx) % 5 == 1) & (ys < 139), TIN[5])
-    H.on(hd & (nz(w, h, 9, 78) > .30) & (ys > 132), RST[2])
-    H.on(hd & (nz(w, h, 9, 78) > .30) & (ys > 132) & (np.floor(hx) % 5 == 0), RST[1])
+    for (x, L, wd) in ((151, 6, 0), (161, 11, 1), (166, 5, 0), (206, 9, 0), (211, 12, 1), (216, 7, 1), (236, 8, 0)):                # rust, down from the nails
+        for q in range(L):
+            H.on(hd & (np.abs(np.floor(hx) - x - wd * (q < L * .6) * .5) <= wd * (q < L * .6) * .5) & (ys == 129 + q), RST[2 if q < L * .6 else 1])
     H.on(hd & (ys == 141), TIN[1])
     W.ring_out(H)
     c.over(H)
@@ -398,7 +403,7 @@ def _garage(lit_):
     u = np.floor(ay + arch(np.abs(D)) - ys)
     m = (np.abs(D) <= AR) & (u >= 0) & (u <= 48)
     R_ = Cv(w, h)
-    tin_sheets(R_, m, u, D, AR, 15, lambda d: 4.7 - 1.0 * np.abs(d / AR + .42) - 3.1 * np.clip(d / AR + .05, 0, 1) ** 1.15)
+    tin_sheets(R_, m, u, D, AR, 15, lambda d: 4.6 - 1.0 * np.abs(d / AR + .42) - 3.0 * np.clip(d / AR + .05, 0, 1) ** 1.15, ((-30, 26), (-6, 44), (-40, 18)))
     R_.on(m & (u >= 47) & (D < 10), TIN[5])
     vt = Cv(w, h)                                                                                       # the turning vent on its back
     e = ell(w, h, 84, 32, 8, 8)
@@ -500,8 +505,9 @@ def _garage(lit_):
         c.r(34, GFT - 2, 118, GFT - 1, DIM[4])                                                                # and the light under the doors, with two feet in it
         for x in (82, 91):
             c.r(x, GFT - 2, x + 5, GFT - 1, DRK[0])
-        c.r(73, 172, 79, 174, IRN[3])
-        c.r(75, 175, 77, 179, IRN[4])
+        for x in (70, 80):                                                                                # a pull on each of the middle leaves; whatever holds them is on his side
+            c.r(x, 168, x + 1, 176, IRN[1])
+            c.r(x, 168, x, 176, IRN[4])
     c.r(34, GFT, 118, GFT, STN[1])
     c.r(140, GFT, 168, GFT, STN[1])
     W.ring_out(c)
@@ -512,8 +518,9 @@ def _bay(c, B, xs, ys):
     """the bay by day: a bench along the back with a lamp over it, spanners on their board, an engine on a chain, the light lying in across the floor"""
     c.on(B, DRK[1])
     c.on(B & (ys < 140), DRK[0])
-    c.on(B & (np.hypot((xs - 64) / 36, (ys - 160) / 24) < 1), DRK[2])                                         # what the lamp reaches
-    c.on(B & (np.hypot((xs - 64) / 25, (ys - 158) / 17) < 1), DRK[3])
+    X = np.floor((xs - 34) / 6) * 6 + 37                                                                   # what the lamp reaches, a board of the back wall at a time
+    c.on(B & (np.hypot((X - 64) / 38, (ys - 158) / 26) < 1), DRK[2])
+    c.on(B & (xs % 6 == 4) & (ys > 139) & (ys < 190), DRK[0])
     c.box(42, 145, 88, 161, DRK[3])                                                                        # the board
     c.on(rect(c.w, c.h, 43, 146, 87, 160) & (np.hypot((xs - 64) / 20, (ys - 150) / 13) < 1), DRK[4])
     P = {'a': IRN[4], 'b': IRN[2], 'r': RED[2], 'o': OAK[3], 'k': DRK[0]}
@@ -533,162 +540,176 @@ def _bay(c, B, xs, ys):
         c.r(53, y + 1, 57, y + 1, IRN[4])
     c.r(66, 177, 82, 189, DRK[0])
     c.grid(66, 178, "..oooooo....\n.occccco....\nocooooccooo.\noco..occccco\nocooooccooco\n.occccco.oo.\n..oooooo....", {'o': OUT, 'c': IRN[2]})
-    c.grid(76, 162, "ooooooooo..\n.oaabbbbbo.\n..oobbooo..\n...obbo....\n..obbbbo...\n.oooooooo..\n...........", {'o': OUT, 'a': IRN[4], 'b': IRN[3]})   # the vice
+    c.grid(76, 162, "..oooooooo.\n.oaaaaaaaao\n.obbbbbbboo\n..ooobbo...\n....obbo...\n...oabbbo..\n..oabbbbbo.\n..obbbbbbo.\n..oooooooo.", {'o': OUT, 'a': IRN[4], 'b': IRN[3]})   # the small anvil, down on the bench
     for (x, y, K) in ((41, 163, (RED[1], RED[3])), (47, 165, ('#7a5a20', '#c08a34')), (53, 164, (IRN[1], IRN[3]))):
         c.box(x, y, x + 5, 170, K[0])
         c.r(x + 1, y + 1, x + 2, 169, K[1])
     for y in range(133, 151):                                                                             # the chain, and what's on it
         c.px(105 + y % 2, y, IRN[3 + y % 2])
-    c.grid(97, 150, """
-......ooo.......
-.....oa.ao......
-......oaao......
-..ooooooooooo...
-.obbbbbbbbbcco..
-.oabaabaabaccoo.
-oobbbbbbbbbccdco
-ocbcccccccccddco
-ooccdcdcdcdcdooo
-.ocddddddddddo..
-.oodcccccccdoo..
-...oddddddooo...
-....oooooo......
-""", {'o': OUT, 'a': IRN[4], 'b': IRN[3], 'c': IRN[2], 'd': IRN[1]})
+    c.grid(100, 150, """
+..ooooooo..
+.orrrrrddo.
+.orsssrddo.
+.orrrrrddo.
+..ooooooo..
+....oao....
+....oao....
+....oaao...
+.....oaao..
+......oaao.
+.oo....oao.
+oao....oao.
+oaao..oaao.
+.oaaaaabo..
+..obbbbo...
+...oooo....
+""", {'o': OUT, 'a': IRN[4], 'b': IRN[3], 'r': RED[3], 'd': RED[1], 's': YEL[4]})                                             # a chain hoist with nothing on its hook
     fl = B & (ys > 189)
     c.on(fl, DRK[2])
     c.on(fl & (ys > 192), M(DRK[3], STN[2], .4))
     c.on(fl & (ys > 196 - (xs - 34) * .02), STN[2])
     c.on(fl & (ys > 192) & (xs + (ys - 192) * 2 < 96) & (xs > 40), M(STN[3], CRM[2], .3))                          # the sun, let in at an angle
-    c.on(fl & (np.hypot((xs - 104) / 9, (ys - 197) / 2.6) < 1), DRK[1])                                       # and what the engine has dropped
     c.on(B & (xs < 36), DRK[0])
 
 
+def wheel(w, h, cx, cy, r=12.6):
+    """a truck's wheel: rubber, a red rim, its hub"""
+    ys, xs = grid(w, h)
+    n = Cv(w, h)
+    n.on(ell(w, h, cx, cy, r, r), '#221d24')
+    n.on(ell(w, h, cx, cy, r, r) & ~ell(w, h, cx, cy, r - 2, r - 2) & (xs + ys < cx + cy - 2), '#55505a')
+    n.on(ell(w, h, cx, cy, r - 5.6, r - 5.6), OXB[2])
+    n.on(ell(w, h, cx, cy, r - 5.6, r - 5.6) & (xs + ys < cx + cy - 2), OXB[4])
+    n.on(ell(w, h, cx, cy, 3, 3), IRN[4])
+    n.px(cx + 1, cy + 1, IRN[1])
+    W.ring_out(n)
+    return n
+
+
 def towtruck(boots=True):
-    """Hollis's tow truck, nose to the west, its front up on a church pew and two hymn boxes. boots: Hollis, under it. Canvas 192 x 116, foot 104"""
+    """Hollis's tow truck, nose to the west, its front wheel on two hymn books on a church pew. boots: Hollis, under it. Canvas 192 x 116, foot 104.
+    It is drawn tipped, not tipped after: every long edge steps a pixel in three, the boom one in two, and the round things are round"""
     w, h, G = 192, 116, 104
     ys, xs = grid(w, h)
-    t = Cv(w, h)                                                                                        # level, first; it is tipped after
-    b = 92                                                                                             # where its wheels would stand
-    t.r(18, b - 22, 160, b - 17, IRN[1])                                                                   # the frame
-    # the deck and its side
-    t.r(98, b - 40, 160, b - 33, IRN[2])
-    for x in range(98, 161, 8):
-        t.r(x, b - 40, x + 6, b - 34, IRN[3])
-        t.r(x, b - 40, x + 6, b - 40, IRN[4])
-    t.r(98, b - 33, 162, b - 18, YEL[2])
-    t.r(98, b - 33, 162, b - 32, YEL[4])
-    t.r(98, b - 20, 162, b - 18, YEL[0])
-    t.r(98, b - 26, 162, b - 26, YEL[1])
-    t.r(160, b - 31, 162, b - 26, RED[3])
-    # the cab
-    cab = poly(w, h, [(58, b - 20), (58, b - 40), (68, b - 66), (75, b - 70), (92, b - 70), (98, b - 66), (99, b - 20)])
-    t.on(cab, YEL[3])
-    t.on(cab & (xs > 88), YEL[2])
-    t.on(cab & (ys < b - 65), YEL[5])
-    t.on(cab & (ys >= b - 65) & (ys < b - 62), YEL[4])
-    t.on(cab & (ys == b - 62), YEL[1])
-    t.on(poly(w, h, [(61, b - 41), (69, b - 60), (72, b - 60), (72, b - 41)]), GLS[2])                              # windscreen, seen from the side
-    t.on(poly(w, h, [(61, b - 41), (69, b - 60), (70, b - 60), (64, b - 41)]), GLS[4])
-    t.r(76, b - 60, 92, b - 42, OUT)
-    t.r(77, b - 59, 91, b - 43, GLS[1])
-    g = rect(w, h, 77, b - 59, 91, b - 43)
-    t.on(g & (np.abs(xs + ys - (83 + b - 54)) < 2.6), GLS[3])
-    t.on(g & (np.abs(xs + ys - (92 + b - 54)) < 1), GLS[2])
-    t.r(73, b - 60, 73, b - 21, YEL[1])                                                                    # the door
-    t.r(95, b - 60, 95, b - 21, YEL[1])
-    t.r(74, b - 40, 94, b - 40, YEL[4])
-    t.r(88, b - 37, 92, b - 36, IRN[4])
-    # the bonnet: round, its top to the sky
-    bn = poly(w, h, [(16, b - 20), (15, b - 36), (18, b - 42), (30, b - 45), (59, b - 46), (59, b - 20)])
-    t.on(bn, YEL[3])
-    t.on(bn & (ys < b - 37), YEL[4])
-    t.on(bn & (ys < b - 42), YEL[5])
-    t.on(bn & (ys > b - 28), YEL[2])
-    t.r(30, b - 38, 56, b - 38, YEL[2])
-    for x in range(40, 56, 4):
-        t.r(x, b - 35, x + 1, b - 30, YEL[1])
-    t.r(13, b - 38, 16, b - 20, IRN[3])                                                                    # the grille, the lamp, the bumper
-    t.r(13, b - 38, 13, b - 20, IRN[4])
-    for y in range(b - 36, b - 20, 3):
-        t.r(14, y, 16, y, IRN[1])
-    # wings over the wheels, and the board between
-    for (cx, r0) in ((36, 17), (128, 16)):
-        k = (np.hypot(xs - cx, ys - (b - 13)) <= r0) & (ys < b - 12)
-        t.on(k, YEL[3])
-        t.on(k & (np.hypot(xs - cx, ys - (b - 13)) > r0 - 4) & (xs < cx + 5), YEL[5 if cx < 60 else 4])
-        t.on(k & (xs > cx + 7), YEL[2])
-        t.on((np.hypot(xs - cx, ys - (b - 13)) <= r0 - 5) & (ys < b - 8), '#1b1620')
-        t.on(k & (np.abs(np.hypot(xs - cx, ys - (b - 13)) - r0 + 5) < .6), YEL[1])
-    t.r(53, b - 17, 111, b - 14, IRN[2])
-    t.r(53, b - 17, 111, b - 17, IRN[4])
-    t.r(53, b - 14, 111, b - 14, IRN[0])
-    e = ell(w, h, 21, b - 31, 5, 5)
-    t.on(e, OUT)
-    t.on(ell(w, h, 21, b - 31, 4, 4), IRN[4])
-    t.on(ell(w, h, 20, b - 31, 2.6, 3.2), CRM[4])
-    t.r(7, b - 21, 22, b - 17, IRN[3])
-    t.r(7, b - 21, 22, b - 21, STN[5])
-    t.r(7, b - 17, 22, b - 17, IRN[1])
-    word(t, 80 - width("PRUITT'S") // 2, b - 33, "PRUITT'S", CRM[4], YEL[0])
-    # the lamp on its roof, the winch, the boom
-    t.box(78, b - 78, 88, b - 70, '#c65a14')
-    t.r(79, b - 77, 82, b - 71, '#ff9a24')
-    t.r(79, b - 77, 80, b - 75, '#ffe0a0')
-    t.box(102, b - 54, 117, b - 39, IRN[1])
-    for q in range(4):
-        t.r(104 + q * 3, b - 52, 105 + q * 3, b - 41, IRN[4] if q % 2 else OAK[3])
-    for (P, k, l) in ((((108, b - 42), (156, b - 74)), RED[1], RED[2]), (((112, b - 38), (160, b - 71)), RED[2], RED[4])):
-        (xa, ya), (xb, yb) = P
-        for q in range(97):
-            x, y = xa + (xb - xa) * q / 96, ya + (yb - ya) * q / 96
-            t.r(int(x), int(y), int(x) + 3, int(y) + 3, k)
-        for q in range(97):
-            x, y = xa + (xb - xa) * q / 96, ya + (yb - ya) * q / 96
-            t.px(int(x), int(y), l)
-    for q in range(40):                                                                                 # its strut
-        t.r(140 - q // 14, b - 58 + q // 2, 142 - q // 14, b - 58 + q // 2, RED[1])
-    t.r(156, b - 77, 163, b - 69, IRN[2])
-    t.r(157, b - 76, 160, b - 72, IRN[4])
-    t.r(162, b - 69, 162, b - 48, IRN[1])
-    t.grid(159, b - 48, "..aa.\n..aa.\n...a.\na..a.\naaaa.\n.aa..", {'a': IRN[4]})
-    # tip it: a column at a time, about the back wheel
-    O_ = 14                                                                                            # and stand it this far along, clear of the pew's end
-    c = Cv(w, h)
-    c.on(poly(w, h, [(40, G - 9), (150, G - 9), (156, G - 4), (150, G), (40, G)]), '#1f1a20')                                                                   # the dark under it
-    n = Cv(w, h)
-    bx, by = 128 + O_, G - 12
-    n.on(ell(w, h, bx, by, 12.6, 12.6), '#221d24')                                                          # the back wheel, on the ground
-    n.on(ell(w, h, bx, by, 12.6, 12.6) & ~ell(w, h, bx, by, 10.6, 10.6) & (xs + ys < bx + by - 2), '#55505a')
-    n.on(ell(w, h, bx, by, 7, 7), OXB[2])
-    n.on(ell(w, h, bx, by, 7, 7) & (xs + ys < bx + by - 2), OXB[4])
-    n.on(ell(w, h, bx, by, 3, 3), IRN[4])
-    n.px(bx + 1, by + 1, IRN[1])
-    W.ring_out(n)
+    b = 92                                                                                             # its own level, along the slope: V down from its roof, X along it
+    X = xs - 14
+    V = ys - 12 + np.floor((142 - xs) / 3 + .5)
+    AXB, AXF = (142, G - 12), (50, G - 42)                                                                 # the axles, as they stand
     r_ = Cv(w, h)
-    for x in range(w - O_):
-        s = 12 - int(round((128 - x) * .25))
-        col = t.a[:, x]
-        for y in range(h):
-            if col[y, 3] and 0 <= y + s < h:
-                r_.a[y + s, x + O_] = col[y]
+
+    def rv(x0, v0, x1, v1, col, k=None):
+        q = (X >= x0) & (X <= x1) & (V >= v0) & (V <= v1)
+        r_.on(q if k is None else q & k, col)
+    rv(18, b - 22, 160, b - 17, IRN[1])                                                                    # the frame
+    rv(98, b - 40, 160, b - 33, IRN[2])                                                                    # the deck and its side
+    for x in range(98, 161, 8):
+        rv(x, b - 40, min(160, x + 6), b - 34, IRN[3])
+        rv(x, b - 40, min(160, x + 6), b - 40, IRN[4])
+    rv(98, b - 33, 162, b - 18, YEL[2])
+    rv(98, b - 33, 162, b - 32, YEL[4])
+    rv(98, b - 26, 162, b - 26, YEL[1])
+    rv(98, b - 20, 162, b - 18, YEL[0])
+    rv(160, b - 31, 162, b - 27, RED[3])
+    lean = np.clip((V - (b - 68)) / 28, 0, 1) * 10                                                             # the windscreen's pillar
+    cab = (X >= 68 - lean) & (X <= 98) & (V >= b - 68) & (V <= b - 20) | (X >= 70) & (X <= 96) & (V >= b - 70) & (V < b - 68)
+    r_.on(cab, YEL[3])
+    r_.on(cab & (X > 90), YEL[2])
+    r_.on(cab & (V < b - 66), YEL[5])
+    r_.on(cab & (V >= b - 66) & (V < b - 63), YEL[4])
+    r_.on(cab & (V == b - 63), YEL[1])
+    ws = (X >= 71 - lean) & (X <= 72) & (V >= b - 60) & (V <= b - 42)
+    r_.on(ws, GLS[2])
+    r_.on(ws & (X < 73.4 - lean), GLS[4])
+    rv(76, b - 61, 92, b - 42, OUT)
+    g = (X >= 77) & (X <= 91) & (V >= b - 60) & (V <= b - 43)
+    r_.on(g, GLS[1])
+    r_.on(g & (np.abs(X + V - (83 + b - 54)) < 2.6), GLS[3])
+    r_.on(g & (np.abs(X + V - (92 + b - 54)) < 1), GLS[2])
+    for x in (74, 95):                                                                                    # its door
+        rv(x, b - 61, x, b - 21, YEL[1])
+    rv(75, b - 40, 94, b - 40, YEL[4])
+    rv(88, b - 37, 92, b - 36, IRN[4])
+    nose = np.where(X < 26, np.array([99, 8, 5, 4, 3, 2, 2, 1, 1, 1, 0, 0])[np.clip(X - 14, 0, 11).astype(int)], 0)          # the bonnet, one round corner
+    bn = (X >= 15) & (X <= 59) & (V >= b - 45 + nose) & (V <= b - 20)
+    r_.on(bn, YEL[3])
+    r_.on(bn & (V < b - 38), YEL[4])
+    r_.on(bn & (V < b - 43 + nose), YEL[5])
+    r_.on(bn & (V > b - 28), YEL[2])
+    rv(30, b - 38, 57, b - 38, YEL[2])
+    for x in range(40, 56, 4):
+        rv(x, b - 35, x + 1, b - 30, YEL[1])
+    rv(12, b - 37, 16, b - 20, IRN[2])                                                                     # the grille, the bumper
+    rv(12, b - 37, 13, b - 20, IRN[4])
+    for v in range(b - 35, b - 20, 3):
+        rv(13, v, 16, v, IRN[1])
+    rv(7, b - 22, 24, b - 17, IRN[3])
+    rv(7, b - 22, 24, b - 21, STN[5])
+    rv(7, b - 17, 24, b - 17, IRN[1])
+    rv(53, b - 17, 112, b - 14, IRN[2])                                                                     # the running board
+    rv(53, b - 17, 112, b - 17, IRN[4])
+    rv(53, b - 14, 112, b - 14, IRN[0])
+    for ((cx, cy), r0) in ((AXF, 17), (AXB, 17)):                                                             # wings, round over the wheels
+        r = np.hypot(xs - cx, ys - cy)
+        k = (r <= r0) & (V < b - 11)
+        r_.on(k, YEL[3])
+        r_.on(k & (r > r0 - 3.4) & (xs < cx + 6), YEL[5])
+        r_.on(k & (xs >= cx + 9), YEL[2])
+        r_.on((r <= r0 - 3.4) & (ys < cy + 9), '#1b1620')
+    l_ = (21 + 14, b - 31 + 12 - 35)                                                                         # its lamp
+    r_.on(ell(w, h, *l_, 5.4, 5.4), OUT)
+    r_.on(ell(w, h, *l_, 4.4, 4.4), IRN[4])
+    r_.on(ell(w, h, l_[0] - 1, l_[1], 3, 3.4), CRM[4])
+    t = "PRUITT'S"                                                                                      # each letter upright, the line of them stepping
+    x = 57 + 14
+    for ch in t:
+        y = b - 33 + 12 - int(np.floor((142 - x - 2) / 3 + .5))
+        word(r_, x, y, ch, '#fffaf0', YEL[0])
+        x += width(ch) + 1
+    y = b - 70 + 12 - 16                                                                                # the lamp on its roof, the winch
+    r_.box(91, y - 8, 101, y + 1, '#c65a14')
+    r_.r(92, y - 7, 95, y, '#ff9a24')
+    r_.r(92, y - 7, 93, y - 5, '#ffe0a0')
+    y = b - 40 + 12 - 8
+    r_.box(116, y - 14, 131, y + 1, IRN[1])
+    for q in range(4):
+        r_.r(118 + q * 3, y - 12, 119 + q * 3, y - 1, IRN[4] if q % 2 else OAK[3])
+    o = Cv(w, h)                                                                                        # the boom, dead straight
+    o.r(147, 46, 150, 67, RED[1])
+    o.r(147, 46, 147, 67, RED[3])
+    for x in range(121, 173):
+        y = 59 - (x - 121) // 2
+        o.r(x, y, x, y + 5, RED[2])
+        o.r(x, y, x, y + 1, RED[4])
+        o.r(x, y + 5, x, y + 5, RED[1])
+    W.ring_out(o)
+    r_.over(o)
+    r_.box(170, 28, 179, 38, IRN[2])
+    r_.r(171, 29, 175, 33, IRN[4])
+    r_.r(177, 39, 177, 56, IRN[1])
+    r_.grid(174, 57, "..aa.\n..aa.\n...a.\na..a.\naaaa.\n.aa..", {'a': IRN[4]})
     W.ring_out(r_)
-    # ---- what holds it up: a pew, end on end with us, the seat toward us
+    c = Cv(w, h)
+    c.on(poly(w, h, [(104, G - 20), (150, G - 9), (156, G - 4), (150, G), (99, G), (96, G - 5)]), '#1f1a20')                                 # the dark under it
+    # ---- what holds it up: a pew, end on end with us: its back, its seat, its foot
     p = Cv(w, h)
-    p.r(12, G - 34, 88, G - 20, OAK[1])
-    p.r(12, G - 34, 88, G - 33, OAK[3])
-    p.r(12, G - 15, 88, G - 1, OAK[1])
-    for x in range(14, 88, 9):
-        p.r(x, G - 12, x + 7, G - 3, OAK[2])
-        p.r(x, G - 12, x + 7, G - 12, OAK[3])
-        p.r(x, G - 12, x, G - 3, OAK[3])
-    p.r(10, G - 19, 90, G - 15, OAK[4])
-    p.r(10, G - 19, 90, G - 18, OAK[5])
-    p.r(10, G - 14, 90, G - 14, OAK[1])
+    p.r(12, G - 38, 88, G - 20, OAK[2])
+    p.r(12, G - 38, 88, G - 36, OAK[4])
+    for x in range(22, 88, 11):
+        p.r(x, G - 34, x, G - 21, OAK[1])
+    p.r(12, G - 21, 88, G - 20, OAK[1])
+    p.r(12, G - 12, 88, G - 1, OAK[1])
+    for x in range(14, 88, 11):
+        p.r(x, G - 9, x + 8, G - 3, OAK[2])
+        p.r(x, G - 9, x + 8, G - 9, OAK[0])
+    p.r(11, G - 19, 89, G - 14, OAK[5])                                                                      # the seat, polished by three hundred years of Sundays
+    p.r(11, G - 19, 89, G - 19, '#e6cda2')
+    p.r(11, G - 13, 89, G - 11, OAK[3])
+    p.r(11, G - 11, 89, G - 11, OAK[1])
     W.ring_out(p)
     E_ = []
     for (x, d) in ((3, 0), (84, 1)):                                                                       # its ends, carved: a finial on top, a cross cut in the side
         q = Cv(w, h)
-        q.grid(x, G - 46, """
+        q.grid(x, G - 48, """
 ....oooo....
 ...oeedco...
 ..oeedddco..
@@ -708,42 +729,51 @@ oedddoodddco
 oedddoodddco
 oeddddddddco
 """, {'o': OUT, 'c': OAK[2 - d], 'd': OAK[4 - d], 'e': OAK[5 - d]})
-        q.r(x, G - 28, x + 11, G, OUT)
-        q.r(x + 1, G - 28, x + 10, G - 1, OAK[4 - d])
-        q.r(x + 1, G - 28, x + 1, G - 1, OAK[5 - d])
-        q.r(x + 9, G - 28, x + 10, G - 1, OAK[2 - d])
+        q.r(x, G - 30, x + 11, G, OUT)
+        q.r(x + 1, G - 30, x + 10, G - 1, OAK[4 - d])
+        q.r(x + 1, G - 30, x + 1, G - 1, OAK[5 - d])
+        q.r(x + 9, G - 30, x + 10, G - 1, OAK[2 - d])
         q.r(x + 1, G - 5, x + 10, G - 4, OAK[1])
         q.r(x + 1, G - 3, x + 10, G - 1, OAK[3 - d])
         E_.append(q)
     c.over(p)
     c.over(E_[1])
     c.over(r_)
-    c.over(n)
-    k = r_.m & (np.hypot(xs - bx, ys - by - 1) > 11.2) & (ys < by + 2) & (xs > bx - 20) & (xs < bx + 20)                 # the back wing comes down over the top of its wheel
-    c.a[k] = r_.a[k]
+    # two books under the wheel: the big one spine to us, its pages showing at the end; a small one laid on it, pages to us
     x_ = Cv(w, h)
-    x_.on(ell(w, h, 50, G - 42, 6.5, 6.5), IRN[1])                                                           # the bare hub, and under it two hymn boxes
-    x_.on(ell(w, h, 50, G - 42, 6.5, 6.5) & (xs + ys < G + 6), IRN[3])
-    x_.on(ell(w, h, 50, G - 42, 2.4, 2.4), IRN[0])
-    W.ring_out(x_)
-    for (x, y, wd, hh, k) in ((38, G - 38, 26, 8, 1), (34, G - 30, 34, 11, 0)):
-        x_.box(x, y, x + wd, y + hh, (OXB[2], T.GRN[2])[k])
-        x_.r(x + 1, y + 1, x + wd - 1, y + 1, (OXB[4], T.GRN[4])[k])
-        x_.r(x + 1, y + hh - 1, x + wd - 1, y + hh - 1, (OXB[1], T.GRN[1])[k])
-        if not k:
-            word(x_, x + wd // 2 + 1 - width('HYMNS') // 2, y + 2, 'HYMNS', CRM[4])
-        else:
-            x_.r(x + 9, y + 3, x + 17, y + 5, BRS[2])
-            x_.r(x + 10, y + 4, x + 16, y + 4, BRS[0])
+    x_.box(28, G - 26, 72, G - 15, OXB[2])
+    x_.r(29, G - 25, 71, G - 25, OXB[4])
+    x_.r(29, G - 16, 71, G - 16, OXB[1])
+    for x in (31, 61):
+        x_.r(x, G - 25, x, G - 16, YEL[4])
+    word(x_, 46 - width('HYMNS') // 2, G - 24, 'HYMNS', CRM[4])
+    x_.r(64, G - 24, 71, G - 17, CRM[4])
+    for y in (G - 22, G - 19):
+        x_.r(64, y, 71, y, CRM[2])
+    x_.r(63, G - 25, 63, G - 16, OUT)
+    x_.r(33, G - 32, 67, G - 26, OUT)
+    x_.r(34, G - 31, 66, G - 31, T.GRN[4])
+    x_.r(35, G - 30, 66, G - 28, CRM[4])
+    x_.r(35, G - 29, 66, G - 29, CRM[2])
+    x_.r(34, G - 30, 34, G - 27, T.GRN[3])
+    x_.r(34, G - 27, 66, G - 27, T.GRN[2])
     c.over(x_)
+    for (cx, cy) in (AXF, AXB):
+        n = wheel(w, h, cx, cy + (0 if cy > 80 else -1), 12.2)
+        shade(n, (ys < cy - 5) & (np.hypot(xs - cx, ys - cy) > 7), .6)                                              # up under its wing
+        c.over(n)
     c.over(E_[0])
-    if boots:
+    if boots:                                                                                             # on his back, his feet to us
         o = Cv(w, h)
-        o.r(102, G - 10, 108, G - 4, '#3a4a5c')
-        o.r(112, G - 10, 118, G - 4, '#3a4a5c')
-        o.r(102, G - 10, 103, G - 4, '#587089')
-        o.r(112, G - 10, 113, G - 4, '#587089')
-        for (x, s_) in ((100, 1), (111, -1)):                                                                 # soles to us, toes out
+        for x in (102, 113):
+            o.r(x, G - 25, x + 6, G - 6, '#3a4a5c')
+            o.r(x, G - 25, x + 1, G - 6, '#587089')
+            o.r(x, G - 25, x + 6, G - 19, '#222b38')
+            o.r(x + 5, G - 18, x + 6, G - 6, '#2d3a49')
+            o.r(x, G - 9, x + 6, G - 9, '#6d88a2')
+        W.ring_out(o)
+        o.a[:G - 25] = 0
+        for (x, s_) in ((101, 1), (112, -1)):                                                                 # soles to us, toes out
             o.grid(x, G - 7, """
 ..oooooo.
 .obbbbcco
@@ -767,8 +797,11 @@ obaeaeaco
 .occcddo.
 ..ooooo..
 """, {'o': OUT, 'a': '#7a5a42', 'b': '#9c7656', 'c': '#543a2e', 'd': '#3e2a26', 'e': '#4a3228'})
+        k = r_.m & o.m & (ys < G - 14)
+        o.a[k] = 0
         c.over(o)
     c.a[G + 5:] = 0
+    Y.tidy(c, [c], 6.0)
     return c
 
 
@@ -829,7 +862,7 @@ def pump(lit_=False):
 
 
 def tyres():
-    """three laid flat and one that has leaned there so long there's grass in it. Canvas 58 x 46, foot 41"""
+    """three laid flat and one leaning; you can see the ground through it. Canvas 58 x 46, foot 41"""
     w, h, G = 58, 46, 41
     c = Cv(w, h)
     ys, xs = grid(w, h)
@@ -858,16 +891,11 @@ def tyres():
     r = np.hypot((xs - 43) / 11, (ys - G + 13) / 13.5)
     t.on(a & (r > .86) & (xs + ys < 43 + G - 20), K[4])
     t.on(a & (np.abs(r - .72) < .05), K[0])
-    i = ell(w, h, 43.5, G - 13, 5.4, 7.4)
-    t.on(i, '#5d5a3a')
-    t.on(i & (xs < 41), '#2d2a24')
-    t.on(i & (r < .5) & (r > .43), OUT)
+    i = ell(w, h, 43.5, G - 13, 6, 8.4)
+    t.on(i, '#0e0b12')                                                                                   # its far inside edge, dark
+    t.a[ell(w, h, 45, G - 12, 4.4, 6.8)] = 0                                                                # and through it, whatever is behind
     W.ring_out(t)
-    for (x, n_, d) in ((40, 11, -.2), (42, 14, 0), (44, 12, .2), (46, 10, .3), (43, 8, -.3)):
-        for q in range(n_):
-            t.px(int(x + d * q), G - 6 - q, MOS[1 + (q > 4) + (q > 9)])
     c.over(t)
-    sod(c, G, 14, 3, 54, tall=.8)
     return c
 
 
@@ -901,7 +929,6 @@ def drums():
         t.r(x + 3, y - hh, x + 5, y - hh + 1, OUT)
         W.ring_out(t)
         c.over(t)
-    sod(c, G, 24, 3, 28, tall=.8)
     return c
 
 
@@ -920,7 +947,7 @@ def feed(lit_=False):
     c = _feed(lit_)
     ref = Cv(FW * 2, FH)
     ref.a[:, :FW], ref.a[:, FW:] = _feed(False).a, _feed(True).a
-    Y.tidy(ref, [c], 7.4)
+    Y.tidy(ref, [c], 7.6)
     under(c, FFT, 84, 112)
     under(c, FFT, 162, 250)
     creeper(c)
@@ -936,7 +963,10 @@ def feed(lit_=False):
 
 
 def burns_feed():
-    return rect(FW, FH, 113, 191, 159, 246) | rect(FW, FH, 200, 194, 238, 224)
+    k = rect(FW, FH, 135, 196, 136, FFT - 5) | rect(FW, FH, 110, FFT - 3, 162, FFT - 3) | rect(FW, FH, 200, 194, 238, 223)
+    for (x, y0, y1) in ((117, 197, 205), (127, 224, 236), (147, 199, 213), (157, 225, 231)):
+        k |= rect(FW, FH, x, y0, x, y1)
+    return k
 
 
 def sunflower(c, x, foot, top, lean, sd):
@@ -1005,11 +1035,13 @@ def _feed(lit_):
     D = xs - FDX
     ay, half, deep = 82, 118, 44
 
-    def tone(D_, v):
+    def tone(D_):
         f = abs(D_) / half
-        base = (4.1 if f < .59 else 3.0) if D_ < 0 else (2.0 if f < .59 else 1.0)
-        return base + 1.0 * (v > .20) - .9 * (v < -.24)
-    m = laid(c, FDX, ay, half, gambrel, deep, BRN, 61, tone, step=8, moss=1.0)
+        return (4.0 if f < .59 else 3.3) if D_ < 0 else (2.0 if f < .59 else 1.0)
+
+    def worn(D_, u_):                                                                                    # bleached along the ridge on the weather side, in one long tongue; dark with wet at the eaves
+        return (1 if -44 + abs(u_ - 24) * 1.5 < D_ < 0 else 0) - (1 if abs(D_) > 104 else 0)
+    m = laid(c, FDX, ay, half, gambrel, deep, BRN, 61, tone, step=8, worn=worn, moss=.8, gone=((28, 20),))
     u = np.floor(ay + gambrel(D) - ys)
     for s_ in (-1, 1):
         kn = m & (np.floor(np.abs(D)) == 70) & ((D < 0) if s_ < 0 else (D > 0))
@@ -1158,25 +1190,36 @@ eeennnneeenn
     dr = rect(w, h, 114, 192, 157, FFT)
     c.on(dr, OUT)
     dr = rect(w, h, 115, 193, 156, FFT - 1)
-    _shop(c, dr, xs, ys, lit_)
-    # the half gate, and shut it behind you
-    c.box(114, 226, 157, 230, CRM[3])
-    c.r(115, 227, 156, 227, CRM[4])
-    c.box(114, 243, 157, 247, CRM[2])
-    c.r(115, 244, 156, 244, CRM[3])
-    for x in range(116, 155, 6):
-        c.box(x, 230, x + 3, 243, CRM[3])
-        c.r(x + 1, 231, x + 1, 242, CRM[4])
-    c.r(150, 228, 154, 229, IRN[2])
+    if not lit_:
+        _shop(c, dr, xs, ys)
+        c.r(114, 226, 157, 247, OXB[2])                                                                   # the half door, and shut it behind you: the same boards as the big ones, one brace
+        for x in range(119, 155, 6):
+            c.r(x, 229, x, 245, OXB[1])
+            c.r(x + 1, 229, x + 1, 245, OXB[3])
+        for q in range(36):
+            y = 243 - q * 13 // 35
+            c.r(118 + q, y - 1, 118 + q, y + 1, CRM[3])
+            c.px(118 + q, y - 1, CRM[4])
+            c.px(118 + q, y + 2, OXB[0])
+        for (xa, ya, xb, yb) in ((114, 230, 117, 247), (154, 230, 157, 247), (114, 244, 157, 247)):
+            c.r(xa, ya, xb, yb, CRM[3])
+            c.r(xa, ya, xa if xb - xa < 5 else xb, yb if xb - xa < 5 else ya, CRM[4])
+        c.r(114, 225, 157, 225, OUT)
+        c.r(114, 226, 157, 229, CRM[3])                                                                   # its top edge, worn by elbows
+        c.r(114, 226, 157, 226, '#fffaf0')
+        c.r(114, 229, 157, 229, CRM[1])
+        c.r(114, 248, 157, 248, OUT)
+        c.r(150, 231, 154, 232, IRN[1])
+        c.r(150, 231, 152, 231, IRN[4])
     c.r(112, FFT - 2, 160, FFT, STN[3])
     c.r(112, FFT - 2, 160, FFT - 2, STN[5])
     c.r(111, FFT + 1, 161, FFT + 1, OUT)
     c.r(111, FFT - 2, 111, FFT, OUT)
     c.r(161, FFT - 2, 161, FFT, OUT)
-    # its two doors, run back along their rail
+    # its two doors: run back along their rail by day, shut at dusk
     c.box(76, 187, 196, 190, IRN[2])
     c.r(77, 188, 195, 188, IRN[4])
-    for (x0, s_) in ((80, 0), (163, 1)):
+    for (x0, s_) in ((80, 0), (163, 1)) if not lit_ else ((106, 0), (136, 1)):
         c.box(x0, 191, x0 + 29, FFT - 3, OXB[3 - s_])
         for z in range(x0 + 1, x0 + 29, 5):
             c.r(z, 192, z, FFT - 4, OXB[2 - s_])
@@ -1193,6 +1236,13 @@ eeennnneeenn
         c.on(edge(rect(w, h, x0, 191, x0 + 29, FFT - 3)), OUT)
         for z in (x0 + 5, x0 + 23):
             c.box(z, 186, z + 3, 194, IRN[3])
+    if lit_:                                                                                             # somebody is still up: a line of it between the doors, and under them, and where a board has shrunk
+        c.r(135, 196, 136, FFT - 5, LIT[2])
+        c.r(135, 199, 135, 238, LIT[3])
+        c.r(110, FFT - 3, 162, FFT - 3, LIT[1])
+        c.r(122, FFT - 3, 150, FFT - 3, LIT[3])
+        for (x, y0, y1) in ((117, 197, 205), (127, 224, 236), (147, 199, 213), (157, 225, 231)):
+            c.r(x, y0, x, y1, LIT[1])
     # ---- the window
     x0, x1 = 200, 238
     c.box(x0 - 4, 190, x1 + 4, 226, CRM[2])
@@ -1200,18 +1250,22 @@ eeennnneeenn
     c.r(x0 - 3, 191, x0 - 3, 225, CRM[3])
     c.r(x0 - 1, 193, x1 + 1, 224, OUT)
     gl = rect(w, h, x0, 194, x1, 223)
-    c.on(gl, GLS[0] if not lit_ else DIM[1])
-    if lit_:
-        c.on(gl & (np.hypot(xs - 200, (ys - 204) * 1.3) < 26), DIM[2])
+    c.on(gl, GLS[0])
+    if lit_:                                                                                             # the lamp's behind the seed, to the left: it falls off along the shelf, no edge to it
+        q = np.clip(np.floor((np.hypot(xs - 206, (ys - 206) * 1.2) + nz(w, h, 4, 68) * 5) / 12), 0, 2).astype(int)
+        for z in range(3):
+            c.on(gl & (q == z), LIT[(3, 2, 1)[z]])
     for i, y in enumerate((203, 213)):                                                                      # seed, in packets
-        c.r(x0, y + 7, x1, y + 7, OAK[2])
+        c.r(x0, y + 7, x1, y + 7, OAK[2] if not lit_ else OAK[1])
         for j, x in enumerate(range(x0 + 1, x1 - 3, 6)):
             K = ('#a83c34', '#c08a34', '#5c7a44', '#507a76', '#8f5a78')[(i * 2 + j * 3) % 5]
-            if lit_:
-                K = M(K, DIM[0], .45)
-            c.r(x, y, x + 4, y + 6, CRM[3] if not lit_ else DIM[3 - (j > 2)], gl)
+            if lit_:                                                                                     # its back to the lamp
+                c.r(x, y, x + 4, y + 6, M(K, '#4a2a22', .62), gl)
+                c.r(x, y, x + 4, y, M(K, LIT[1], .6), gl)
+                continue
+            c.r(x, y, x + 4, y + 6, CRM[3], gl)
             c.r(x + 1, y + 2, x + 3, y + 4, K, gl)
-            c.r(x, y, x + 4, y, CRM[1] if not lit_ else DIM[1], gl)
+            c.r(x, y, x + 4, y, CRM[1], gl)
     if not lit_:
         c.on(gl & (np.abs(xs + ys * .8 - 372) < 2.6) & (ys < 211), GLS[2])
         c.on(gl & (np.abs(xs + ys * .8 - 380) < 1.0) & (ys < 208), GLS[3])
@@ -1261,24 +1315,24 @@ def _flat(w, h, x, y, sd):
     return t
 
 
-def _shop(c, k, xs, ys, lit_):
-    """what you can see of the shop over its gate: a lamp, shelves, sacks stood in a row, and a hen on the counter"""
-    K = DRK if not lit_ else [DIM[0], DIM[1], DIM[2], DIM[3], DIM[4]]
+def _shop(c, k, xs, ys):
+    """what you can see of the shop over its half door, by day: a lamp, shelves, sacks stood in a row, and a hen on the counter"""
+    K = DRK
     c.on(k, K[1])
-    c.on(k & (np.hypot((xs - 136) / 24, (ys - 208) / 20) < 1), K[2])
-    c.on(k & (np.hypot((xs - 136) / 15, (ys - 206) / 13) < 1), K[3])
+    X = np.floor((xs - 115) / 5) * 5 + 117                                                                 # the lamp reaches the back wall a board at a time
+    c.on(k & (np.hypot((X - 136) / 25, (ys - 206) / 20) < 1), K[2])
+    c.on(k & (np.hypot((X - 136) / 13, (ys - 207) / 13) < 1), M(K[2], K[3], .5))
+    c.on(k & (xs % 5 == 0) & (ys > 195), K[1])
     for y in (203, 212):
-        c.r(116, y, 126, y, OAK[3] if not lit_ else OAK[4], k)
+        c.r(116, y, 126, y, OAK[3], k)
         for x in (117, 121, 124):
             c.r(x, y - 5, x + 2, y - 1, ('#7a3430', '#8c7440', '#4a645c')[(x + y) % 3], k)
     c.r(136, 193, 136, 197, OUT, k)
     c.grid(131, 197, "...ooooo...\n..oggggdo..\n.ogggggddo.\nooooooooooo\n..vwwwwwv..\n...vwwwv...", {'o': OUT, 'g': T.GRN[4], 'd': T.GRN[2], 'w': '#fff6d0', 'v': LIT[3]}, k)
-    c.r(130, 219, 156, 226, OAK[3], k)                                                                      # the counter
-    c.r(130, 219, 156, 219, OAK[5], k)
-    c.r(130, 221, 156, 226, OAK[2], k)
+    c.r(130, 219, 156, 226, OAK[2], k)                                                                      # the counter
+    c.r(130, 219, 156, 220, OAK[5], k)
     c.r(129, 219, 129, 226, OUT, k)
-    if not lit_:
-        c.grid(138, 207, """
+    c.grid(138, 207, """
 ....rr.........
 ...orro.....o..
 ...oeeo....oeo.
@@ -1292,29 +1346,51 @@ def _shop(c, k, xs, ys, lit_):
 .......y.y.....
 ......yy.yy....
 """, {'o': OUT, 'r': RED[3], 'e': '#d9a05c', 'd': '#a8683a', 'k': OUT, 'y': BRS[2]}, k)
-    else:
-        c.grid(144, 212, ".aa.\nabba\nabba\nabba\n.aa.", {'a': IRN[3], 'b': '#fff0b4'}, k)
     for x in (116, 123):
-        c.grid(x, 215, ".cc..c\n..cc..\n.bbbb.\nbccbba\nbcbbba\nbcbbba\nbcbbba\nbbbbba\nbbbbba\nbbbbba\nbbbbba", {'a': '#7d6350', 'b': '#a88b6b', 'c': '#cbb08a'}, k)
+        c.grid(x, 214, ".cc..c\n..cc..\n.bbbb.\nbccbba\nbcbbba\nbcbbba\nbcbbba\nbbbbba\nbbbbba\nbbbbba\nbbbbba", {'a': '#7d6350', 'b': '#a88b6b', 'c': '#cbb08a'}, k)
 
 
 def feedcart(full=True):
-    """Ezra's handcart. One wheel has opinions. full: the two sacks that are paid for. Canvas 78 x 66, foot 60"""
+    """Ezra's handcart, tipped down on its handles: a deep box, one wheel this side and its fellow just showing. The wheel has opinions. full: the two sacks that
+    are paid for. Canvas 78 x 66, foot 60"""
     w, h, G = 78, 66, 60
     c = Cv(w, h)
     ys, xs = grid(w, h)
-    for q in range(34):                                                                                 # the shafts, down on the ground in front
-        x, y = 48 + q * .82, G - 19 + q * .42
-        c.r(int(x), int(y), int(x) + 1, int(y) + 2, OAK[3])
-        c.px(int(x), int(y), OAK[5])
-    c.r(74, G - 6, 76, G - 3, OAK[4])
-    c.r(62, G - 11, 63, G, OAK[2])                                                                        # its prop
+    f = Cv(w, h)                                                                                        # the far wheel, in the box's shade
+    f.on(ell(w, h, 34, G - 11, 10, 10) & ~ell(w, h, 34, G - 11, 7, 7), OAK[1])
+    W.ring_out(f)
+    c.over(f)
+    t = Cv(w, h)
+    for q in range(28):                                                                                 # the shafts, down on the ground in front, a bar across the end
+        x, y = 49 + q, G - 21 + q // 2
+        t.r(x, y, x, y + 2, OAK[3])
+        t.px(x, y, OAK[5])
+    t.r(73, G - 10, 76, G - 2, OAK[4])
+    t.r(73, G - 10, 73, G - 2, OAK[5])
+    t.r(60, G - 14, 62, G, OAK[2])                                                                        # its prop
+    t.r(60, G - 14, 60, G, OAK[3])
+    W.ring_out(t)
+    c.over(t)
+    b = Cv(w, h)                                                                                        # the box, its floor seen over the near side
+    b.on(poly(w, h, [(4, G - 25), (9, G - 34), (55, G - 34), (51, G - 25)]), OAK[1])
+    b.r(9, G - 34, 55, G - 33, OAK[4])
+    b.on(poly(w, h, [(10, G - 25), (14, G - 31), (51, G - 31), (47, G - 25)]), OAK[2])
+    for x in (20, 30, 40):
+        for q in range(6):
+            b.px(x + q // 2, G - 25 - q, OAK[0])
+    if not full:
+        for (x, y) in ((17, G - 28), (24, G - 27), (26, G - 29), (36, G - 28), (43, G - 27), (33, G - 30)):              # what the sacks let go
+            b.r(x, y, x + 1, y, HAY[3])
+    for q in range(10):                                                                                 # the two ends
+        b.r(4 + q // 2, G - 25 - q, 6 + q // 2, G - 25 - q, OAK[4])
+        b.r(50 + q // 2, G - 25 - q, 52 + q // 2, G - 25 - q, OAK[3])
+    W.ring_out(b)
+    c.over(b)
     if full:
-        s = Cv(w, h)
-        for (x, t_) in ((17, 0), (38, 1)):
+        for (x, t_) in ((18, 0), (39, 1)):
             p = Cv(w, h)
             S_ = ['#4e3b36', '#7d6350', '#a88b6b', '#cbb08a', '#e4d0aa', '#f3e6c8']
-            ht, hw, y = 36, 13, G - 17
+            ht, hw, y = 34, 12, G - 22
             uu = (y - ys) / ht
             prof = np.interp(uu, [0, .05, .22, .5, .68, .76, .80, .88, 1.0], [.84, .96, 1.0, .92, .62, .30, .28, .46, .52])
             qx = (xs - x - (t_ * 2 - 1) * uu * 1.5) / (hw * prof)
@@ -1329,38 +1405,44 @@ def feedcart(full=True):
                 p.on(m & (np.abs(qx - a - b_ * (.7 - uu)) < .055) & (uu > .46) & (uu < .72), S_[z])
             p.on(m & (uu > .735) & (uu < .80), '#6e4a34')
             W.ring_out(p)
-            s.over(p)
-        c.over(s)
-        c.box(9, G - 32, 45, G - 21, CRM[3])                                                                 # one label round the pair of them
-        c.r(10, G - 31, 44, G - 31, CRM[4])
-        c.r(10, G - 22, 44, G - 22, CRM[1])
-        word(c, 27 - width('HOLLOW') // 2, G - 30, 'HOLLOW', RED[1])
-    c.box(4, G - 19, 52, G - 12, OAK[3])                                                                    # the bed
-    c.r(5, G - 18, 51, G - 18, OAK[5])
-    c.r(5, G - 13, 51, G - 13, OAK[1])
-    for x in (6, 27, 48):
-        c.box(x, G - 23 + (x == 27) * 3, x + 3, G - 12, OAK[4])
-        c.r(x + 2, G - 21, x + 2, G - 13, OAK[2])
-    W.ring_out(c)
-    for (cx, tilt, k) in ((40, .10, 1), (18, -.22, 0)):                                                       # two wheels: a true one behind, and this
+            c.over(p)
+    s = Cv(w, h)                                                                                        # the near side: two boards and their irons
+    s.r(3, G - 26, 52, G - 13, OAK[3])
+    s.r(3, G - 26, 52, G - 25, OAK[5])
+    s.r(3, G - 19, 52, G - 19, OAK[1])
+    s.r(3, G - 18, 52, G - 18, OAK[4])
+    s.r(3, G - 13, 52, G - 13, OAK[1])
+    s.r(30, G - 25, 52, G - 20, M(OAK[3], OAK[2], .5))
+    s.r(38, G - 17, 52, G - 14, OAK[2])
+    for x in (6, 47):
+        s.r(x, G - 26, x + 2, G - 13, IRN[1])
+        s.r(x, G - 26, x, G - 13, IRN[3])
+    W.ring_out(s)
+    c.over(s)
+    if full:                                                                                            # one label round the pair of them
         t = Cv(w, h)
-        X, Y_ = (xs - cx), (ys - G + 11)
-        X = X - Y_ * tilt
-        r = np.hypot(X / (.86 if not k else .95), Y_)
-        ring = (r <= 11) & (r > 7.6)
-        t.on(ring, OAK[4 - k])
-        t.on(ring & (r > 9.6), IRN[2])
-        t.on(ring & (r > 9.6) & (X + Y_ < -5), IRN[4])
-        t.on(ring & (r <= 9.6) & (X + Y_ < -3), OAK[5 - k])
-        for q in range(4):
-            a = q * np.pi / 3 + .5
-            sp = (np.abs(X * np.sin(a) - Y_ * np.cos(a)) < .8) & (r <= 8.4)
-            if q < 3:
-                t.on(sp & ((Y_ < 0) | (q != 1) | (k == 1)), OAK[4 - k])                                              # a spoke short
-        t.on(r <= 2.6, IRN[2])
-        t.on(r <= 1.4, IRN[4])
+        t.r(10, G - 39, 46, G - 29, CRM[3])
+        t.r(10, G - 39, 46, G - 39, CRM[4])
+        t.r(10, G - 29, 46, G - 29, CRM[1])
+        word(t, 28 - width('HOLLOW') // 2, G - 38, 'HOLLOW', RED[1])
         W.ring_out(t)
         c.over(t)
+    t = Cv(w, h)                                                                                        # the wheel, out of true
+    cx, Y_ = 26, ys - G + 10
+    X = xs - cx + Y_ * .16
+    r = np.hypot(X, Y_)
+    ring = (r <= 10) & (r > 6.8)
+    t.on(ring, OAK[3])
+    t.on(ring & (r > 8.7), IRN[2])
+    t.on(ring & (r > 8.7) & (X + Y_ < -5), IRN[4])
+    t.on(ring & (r <= 8.7) & (X + Y_ < -3), OAK[5])
+    for q in range(3):
+        a = q * np.pi / 3 + .5
+        t.on((np.abs(X * np.sin(a) - Y_ * np.cos(a)) < .8) & (r <= 7.4) & ((Y_ < 0) | (q != 1)), OAK[4])                          # a spoke short
+    t.on(r <= 2.4, IRN[2])
+    t.on(r <= 1.2, IRN[4])
+    W.ring_out(t)
+    c.over(t)
     return c
 
 
@@ -1407,37 +1489,79 @@ def bales(v=0):
 
 
 def dogbed(full=True):
-    """by Bell's door: an old quilt rolled round and sewn for a dog, the shape of him worn in it, and his bowl, full since the funeral. Canvas 60 x 28, foot 23"""
-    w, h, G = 60, 28, 23
+    """by Bell's door: a padded ring with its front trodden down, a blanket still pushed up in it, a bone; his bowl, full since the funeral; and his lead, tied to
+    a peg by the door, the collar open at the end of it. Canvas 98 x 44, foot 39"""
+    w, h, G = 98, 44, 39
     c = Cv(w, h)
     ys, xs = grid(w, h)
-    K = ['#32191f', '#5c282c', '#863a36', '#a85043', '#c66f58']
-    a_ = np.arctan2((ys - 14) * 1.9, xs - 20)
-    r = np.hypot(xs - 20, (ys - 14) * 1.9)
-    o = (r < 17.4 + .8 * np.sin(a_ * 6 + .6)) & (ys <= G)
-    i_ = np.hypot(xs - 20, (ys - 12.4) * 2.2) < 10.6
-    c.on(o, K[2])
-    c.on(o & (ys < 9 - (xs - 20) * .10), K[4])                                                               # the roll, round: its top to the light, its front turned from it
-    c.on(o & (ys >= 9 - (xs - 20) * .10) & (ys < 17 - (xs - 20) * .10), K[3])
-    c.on(o & (ys > 20 - (xs - 20) * .06), K[1])
-    c.on(o & (np.abs(np.sin(a_ * 5 + .6)) < .16) & ~i_, K[1])                                               # its check: dark bands over the roll and a pale thread round it
-    c.on(o & (np.abs(r - 13.9) < .5) & ~i_, CRM[2])
-    c.on(i_, CRM[2])                                                                                    # lined with fleece, flat where he lies
-    c.on(i_ & (ys < 11), CRM[1])
-    c.on(i_ & (ys < 9), CRM[0])
-    c.on(i_ & (ys > 14), CRM[3])
-    for (x, y) in ((16, 14), (23, 13), (26, 14), (19, 15)):
-        c.px(x, y, '#8a5a3a')
-    W.ring_out(c)
+    K = ['#32191f', '#5c282c', '#863a36', '#a85043', '#c66f58', '#dc917a']
+    # the lead first: down from the post in one slack curve, along the ground, to the collar
+    l_ = Cv(w, h)
+    l_.r(3, 8, 8, 35, OAK[3])
+    l_.r(3, 8, 4, 35, OAK[4])
+    l_.r(8, 9, 8, 35, OAK[1])
+    l_.r(3, 7, 8, 8, OAK[5])
+    W.ring_out(l_)
+    P = [(6, 16), (8, 21), (9, 26), (12, 31), (17, 34), (23, 34), (28, 32), (32, 32)]
+    for ((xa, ya), (xb, yb)) in zip(P, P[1:]):
+        n = max(abs(xb - xa), abs(yb - ya))
+        for q in range(n + 1):
+            x, y = int(round(xa + (xb - xa) * q / n)), int(round(ya + (yb - ya) * q / n))
+            l_.r(x, y, x + 1, y + 1, RED[2])
+            l_.px(x, y, RED[4])
+    l_.grid(4, 11, ".bbb.\nba.cb\nb...b\nbc.cb\n.bbb.", {'a': IRN[4], 'b': IRN[3], 'c': IRN[2]})                                  # the ring in the peg
+    W.ring_out(l_)
+    c.over(l_)
+    # the bed: back roll high, sides coming round, the front pressed flat where he gets in
+    x0, y0 = 54, 26
+    a_ = np.arctan2((ys - y0) * 1.7, xs - x0)
+    r = np.hypot((xs - x0) / 22, (ys - y0) / 12.5)
+    o = Cv(w, h)
+    o.on(r <= 1, K[2])
+    hol = np.hypot((xs - x0) / 14.5, (ys - y0 - .5) / 7) <= 1
+    dip = (np.abs(xs - x0 + 1) < 10) & (ys > y0)                                                                 # the dip
+    o.on((r <= 1) & (ys < y0 - 5 + np.abs(xs - x0) * .12), K[4])
+    o.on((r <= 1) & (ys < y0 - 9 + np.abs(xs - x0) * .16), K[5])
+    o.on((r <= 1) & (xs < x0 - 12) & (ys >= y0 - 5) & (ys < y0 + 3), K[4])
+    o.on((r <= 1) & (xs > x0 + 13) & (ys >= y0 - 4), K[2])
+    o.on((r <= 1) & (ys > y0 + 8), K[1])
+    for q in (-2.62, -2.1, -1.57, -1.04, -.5, .25, 2.9):                                                             # where it's buttoned: the roll pinched between
+        o.on((r <= 1) & (r > .62) & (np.abs(np.angle(np.exp(1j * (a_ - q)))) < .055), K[1])
+    o.on(hol, OUT)
+    ins = np.hypot((xs - x0) / 13.5, (ys - y0 - .5) / 6) <= 1
+    o.on(ins, CRM[0])                                                                                   # deep at the back, in the roll's shade
+    o.on(ins & (ys > y0 - 2), CRM[1])
+    o.on(ins & (ys > y0 + 1), CRM[2])
+    o.on((r <= 1) & dip & (ys > y0 + 5.5), K[3])                                                               # the front of it, low
+    o.on((r <= 1) & dip & (ys > y0 + 5.5) & (ys < y0 + 8), K[4])
+    o.on((r <= 1) & dip & (ys > y0 + 10), K[1])
+    W.ring_out(o)
+    b = Cv(w, h)                                                                                        # the blanket: somebody's old plaid, half over the side
+    q = poly(w, h, [(58, 15), (74, 17), (77, 25), (74, 33), (66, 32), (62, 27), (56, 24)])
+    b.on(q, '#4e6a72')
+    b.on(q & (xs + ys < 84), '#7396a0')
+    b.on(q & (np.floor(xs - ys * .3) % 7 == 0), '#c9b98c')
+    b.on(q & (np.floor(ys + xs * .3) % 7 == 0), '#c9b98c')
+    b.on(q & (np.floor(xs - ys * .3) % 7 == 3), '#33474f')
+    b.on(q & (ys - xs * .1 > 24.5), '#33474f')
+    for x in (66, 69, 72):
+        b.px(x, 33, '#c9b98c')
+    W.ring_out(b)
+    o.over(b)
+    o.grid(43, 24, "ooo.....ooo\nowwo...owwo\nowwwoooewwo\n.owwwwwwwo.\n.oeeeeeeeo.\nowweoooweeo\noweo...oeeo\n.oo.....oo.", {'o': OUT, 'w': '#fffaf0', 'e': CRM[2]})                     # his bone
+    c.over(o)
+    k = Cv(w, h)                                                                                        # the collar, unbuckled, its tag up
+    k.grid(29, 28, "...oooooo...\n.oorrrrrroo.\norrooooooreo\norro....orro\n.orro..ooo..\n..ooo.oyyo..\n......oyzo..\n.......oo...", {'o': OUT, 'r': RED[2], 'e': RED[4], 'y': BRS[3], 'z': BRS[2]})
+    c.over(k)
     t = Cv(w, h)
-    b = poly(w, h, [(41, 17), (57, 17), (54, G), (44, G)])
+    b = poly(w, h, [(79, 31), (95, 31), (92, G - 1), (82, G - 1)])
     t.on(b, IRN[3])
-    t.r(41, 17, 46, G, IRN[4], b)
-    t.r(53, 17, 57, G, IRN[2], b)
-    t.on(T.ell(w, h, 49, 17, 7.6, 2.4), IRN[4])
-    t.on(T.ell(w, h, 49, 17, 6.4, 1.6), IRN[1])
+    t.r(79, 31, 84, G, IRN[4], b)
+    t.r(91, 31, 95, G, IRN[2], b)
+    t.on(T.ell(w, h, 87, 31, 7.6, 2.4), IRN[4])
+    t.on(T.ell(w, h, 87, 31, 6.4, 1.6), IRN[1])
     if full:
-        k = T.ell(w, h, 49, 15.8, 5.8, 2.6)
+        k = T.ell(w, h, 87, 29.8, 5.8, 2.6)
         t.on(k, '#7a4a30')
         t.on(k & (nz(w, h, 2, 9) > .05), '#a8703f')
         t.on(k & (nz(w, h, 2, 9) > .4), '#c8925a')
@@ -1472,5 +1596,4 @@ def trough():
     c.grid(46, 10, "b.aab\n.abb.\nb.b..", {'a': '#a8743a', 'b': '#74492c'})                                       # one leaf, brown
     c.r(16, 11, 26, 11, GLS[4])
     W.ring_out(c)
-    sod(c, G, 61, 5, 58, tall=.8)
     return c
