@@ -1,0 +1,130 @@
+{
+ "brim_mark": "#00ffff",
+ "cut": "#ff00ff",
+ "facings": {
+  "E": {
+   "origin": [
+    0,
+    10
+   ],
+   "rows": [
+    ".................ooooo..........................",
+    "................oPPPPPooo.......................",
+    "...............oPPPPPPPPPoooooo.................",
+    "...............oPPPPPPPOOOOOLLLo................",
+    "...............oPPPPPPOOOOOOLLIo................",
+    "...............oPPPPPPOOOOOOLLIo................",
+    "......+++++++++oPPPPPOOOOOOOLLIo+++++...........",
+    "......++++++++oPPPPPOOOOOOOOOLLIo++++...........",
+    "......+++++++ohhhhfffffffffffdddao+++...........",
+    "......+ooooooofffffffffffffffddaaooooooo........",
+    "......oSPPPPPoooooooooooooooooooooPPOOOLo.......",
+    "......oSSPPPPPPPPPPPPPPPPPPPOOOOOOOOOLLLIo......",
+    "......oOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOo......",
+    "......oooooooooooooooooooooooooooooooooooo......",
+    "...........................-------.............."
+   ]
+  },
+  "N": {
+   "origin": [
+    0,
+    10
+   ],
+   "rows": [
+    "..................oooo....oooo..................",
+    ".................oPPPPooooOOOLo.................",
+    "................oPPPPPPOOOOOOLLo................",
+    "...............oPPPPPPPOOOOOOLLIo...............",
+    "...............oPPPPPPOOOOOOOLLIo...............",
+    "......oo.......oPPPPPOOOOOOOOLLIo.......oo......",
+    "......oSo++++++oPPPPPOOOOOOOOLLIo++++++oLo......",
+    "......oSPo++++oPPPPPOOOOOOOOOLLLIo++++oOLo......",
+    "......oSPPo++ohhhhffffffffffffdddao++oOLLo......",
+    "......oSPPPoooffffffffffffffdddaaaoooPOLLo......",
+    "......oSPPPPPooooooooooooooooooooooPPOOLOo......",
+    "......-oOSSSSPPPPPPPPPPPPPPPPOOOOOOLLLLOo-......",
+    ".......-oOSSSSPPPPPPPPPPPPPPOOOOOOLLLLOo-.......",
+    "........-oOOOOOOOOOOOOOOOOOOOOOOOOOOOOo-........",
+    ".........-oooooooooooooooooooooooooooo-.........",
+    "..........----------------------------.........."
+   ]
+  },
+  "S": {
+   "origin": [
+    0,
+    10
+   ],
+   "rows": [
+    "..................oooo....oooo..................",
+    ".................oPPPPooooOOOLo.................",
+    "................oPPPPPPLOOOOOLLo................",
+    "...............oPPPPPPPLOOOOOLLIo...............",
+    "...............oPPPPPPOLOOOOOLLIo...............",
+    "......oo.......oPPPPPOOLOOOOOLLIo.......oo......",
+    "......oSo++++++oPPPPPOOOOOOOOLLIo++++++oLo......",
+    "......oSPo++++oPPPPPOOOOOOOOOLLLIo++++oOLo......",
+    "......oSPPo++ohhhhffffffffffffdddao++oOLLo......",
+    "......oSPPPoooffffffffffffffdddaaaoooPOLLo......",
+    "......oSPPPPPooooooooooooooooooooooPPOOLOo......",
+    "......-oOSSSSPPPPPPPPPPPPPPPPOOOOOOLLLLOo-......",
+    ".......-oOSSSSPPPPPPPPPPPPPPOOOOOOLLLLOo-.......",
+    "........-oOOOOOOOOOOOOOOOOOOOOOOOOOOOOo-........",
+    ".........-oooooooooooooooooooooooooooo-.........",
+    "..........----------------------------.........."
+   ]
+  },
+  "W": {
+   "origin": [
+    0,
+    10
+   ],
+   "rows": [
+    "..........................ooooo.................",
+    ".......................oooPOOOLo................",
+    ".................ooooooPPPPOOOLLo...............",
+    "................oPPPPPPPOOOOOLLIo...............",
+    "................oPPPPPPOOOOOOLLIo...............",
+    "................oPPPPPPOOOOOOLLIo...............",
+    "...........+++++oPPPPPOOOOOOOLLIo+++++++++......",
+    "...........++++oPPPPPOOOOOOOOOLLIo++++++++......",
+    "...........+++ohhhhfffffffffffdddao+++++++......",
+    "........ooooooofffffffffffffffddaaooooooo+......",
+    ".......oSPPPPPoooooooooooooooooooooPPOOOLo......",
+    "......oSSPPPPPPPPPPPPPPPPPPPOOOOOOOOOLLLIo......",
+    "......oOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOo......",
+    "......oooooooooooooooooooooooooooooooooooo......",
+    "..............-------..........................."
+   ]
+  }
+ },
+ "item": "cowboy",
+ "keys": {
+  "I": 1,
+  "L": 2,
+  "O": 3,
+  "P": 4,
+  "S": 5
+ },
+ "keys2": {
+  "a": 1,
+  "d": 2,
+  "f": 3,
+  "h": 4
+ },
+ "look": "her locked idle frame 0 over her bob",
+ "palette": {
+  "I": "#5a3d32",
+  "L": "#825c45",
+  "O": "#a57f5a",
+  "P": "#b89867",
+  "S": "#ceaf7a",
+  "a": "#3b2320",
+  "d": "#503026",
+  "f": "#63402c",
+  "h": "#856244"
+ },
+ "round": 3,
+ "sheet": "pl_hat_cowboy",
+ "slot": "hat",
+ "z": 80
+}

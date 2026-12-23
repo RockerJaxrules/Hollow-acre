@@ -4,11 +4,12 @@
     python3 -I hats.py judge <folder>        (the folder: tools/art2x/judge/<name>, gitignored, or the scratchpad)
 
 Writes, every view on a transparent ground (the critic's comparisons are transparent; an opaque ground read as a border):
-  hats_f_1x.png / hats_f_4x.png        rows (round 3): the cap, the beanie and the bucket hat on her locked bob, each over
-                                       its round 2 row (context: hats_f.HAT_R2 as the critics scored it, hats.py rnd=2);
-                                       the cowboy hat, the beret and the witch hat (new); the straw hat as locked at round 2
-                                       (context); the six judged hats on her bald head (context: how each sits on the
-                                       skull); columns S E N W; each cell her locked idle frame 0 wearing the hat
+  hats_f_1x.png / hats_f_4x.png        rows (round 4): the cap, the beanie, the witch hat and the beret on her locked bob,
+                                       each over its round 3 row (context: hats_f.HAT_R3 as the critics scored it, hats.py
+                                       rnd=3); the fedora, the top hat and the hardhat (new); the straw hat as locked at
+                                       round 2 and the cowboy hat as locked at round 3 (context); the seven judged hats on
+                                       her bald head (context: how each sits on the skull); columns S E N W; each cell her
+                                       locked idle frame 0 wearing the hat (the bucket hat is parked at round 3: not shown)
   hats_f_grey_4x.png                   the same, in grey (core.grey)
   hats_f_night_4x.png                  the same, each frame standing on the game's own tilled soil under the moon grade
                                        (hair_judge.on_soil_night: the hat at night on the game's dark ground)
@@ -30,7 +31,7 @@ import hair_judge as HJ
 TODAY = HS.H.TODAY
 TODAY_ROW = HS.H.TODAY_ROW
 NAMES = {'cap': 'cap', 'straw': 'straw hat', 'beanie': 'beanie', 'bucket': 'bucket hat', 'cowboy': 'cowboy hat',
-         'beret': 'beret', 'witch': 'witch hat'}
+         'beret': 'beret', 'witch': 'witch hat', 'fedora': 'fedora', 'top': 'top hat', 'hardhat': 'hardhat'}
 
 
 def frames(hid, hair, rnd=None):
@@ -55,12 +56,12 @@ def today_frame(hid, f, hair='bob'):
     return np.array(out)
 
 
-# round 3's folder (P1 B7 round 3 rulings): the three redrawn hats each over its round 2 row (context), the three new
-# hats in their own rows, the straw as a locked context row, then the six judged hats on her bald head (context);
-# today_vs_new for all six
-REDRAWN = ('cap', 'beanie', 'bucket')
-NEW = ('cowboy', 'beret', 'witch')
-LOCKED = ('straw',)
+# round 4's folder (P1 B7 round 4 rulings): the four redrawn hats each over its round 3 row (context), the three new
+# hats in their own rows, the straw and the cowboy as locked context rows, then the seven judged hats on her bald head
+# (context); today_vs_new for all seven. The bucket hat is parked at round 3 (the plateau rule) and is not shown.
+REDRAWN = ('cap', 'beanie', 'witch', 'beret')
+NEW = ('fedora', 'top', 'hardhat')
+LOCKED = ('straw', 'cowboy')
 
 
 def main(out):

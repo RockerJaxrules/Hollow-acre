@@ -22,9 +22,10 @@ How a hat is worn here, as the game's composer wears it (src/wardrobe378.js wdCo
     OWNER_QUEUE decision 21 gives it a second marker colour beside the cut: round 2's sheet cell writes it #00ffff
     (BRIM_MARK, key_rgba), learned by the engine at the hats' install behind ?sh=1 (until then the marks are dropped
     and every other pixel stays as it is). SHADE_ON turns them off in every view here;
-  - the round: RND (3) draws hats_f.HAT; rnd=2 draws hats_f.HAT_R2 and rnd=1 hats_f.HAT_R1 (with STEP_R1), as the
-    critics saw them (the critic folder's context rows);
-  - the locks: a hat that passed is held in locked/hat_<id>_r<round> (HAT_LOCKS: the straw at round 2), its drawing, data
+  - the round: RND (4) draws hats_f.HAT; rnd=3 draws hats_f.HAT_R3, rnd=2 hats_f.HAT_R2 and rnd=1 hats_f.HAT_R1 (with
+    STEP_R1), as the critics saw them (the critic folders' context rows);
+  - the locks: a hat that passed is held in locked/hat_<id>_r<round> (HAT_LOCKS: the straw at round 2, the cowboy at
+    round 3), its drawing, data
     and look at 0 px (check_hat_locks, part of check).
 
 The checks:
@@ -48,9 +49,9 @@ The checks:
     her lit face facing S (0.418). Gated on her own look (her bob); over the bald head it is printed, not gated;
   - the rulings measured (measures): the shade's steps never into a deep step (gated); each hat's lower edge per facing
     (the cap's bill lowest in the middle, the beanie cuff's hem, each brim's front edge and ends); the cap's and the
-    beanie's silhouettes apart facing S and N (round 2 beside round 3); every pair of hats apart in every facing; the
-    straw crown against her skull; the bucket crown's height; the cap's bill against its crown in value; each palette's
-    value steps (printed).
+    beanie's silhouettes apart facing S and N (round 3 beside round 4); every pair of hats apart in every facing, and the
+    new hats against the cowboy and the witch; the straw crown against her skull; the bucket crown's height; the cap's
+    bill facing S column by column (its depth and its seam's row); each palette's value steps (printed).
 Nothing is drawn here: every pixel is one typed in hats_f.py, hair_f.py or grids_f.py.
 """
 import os, sys
@@ -90,7 +91,7 @@ DEEP = {'1', 'A', 'B'}       # the skin's deep step and the hair's two darkest (
 STEP_R1 = {'4': '3', '3': '2', '2': '1', '1': '1', 'b': '2',
            'F': 'E', 'E': 'D', 'D': 'C', 'C': 'B', 'B': 'A', 'A': 'A'}
 EXTRA_HAIRS = ('short', 'crop', 'pixie', 'buzz')      # hair_f's round items: the cut's test beyond her bob
-RND = 3                 # the round drawn here: 3 (hats_f.HAT); 2 (hats_f.HAT_R2) and 1 (hats_f.HAT_R1) for the context rows
+RND = 4                 # the round drawn here: 4 (hats_f.HAT); 3, 2 and 1 (hats_f.HAT_R3, _R2, _R1) for the context rows
 
 
 def tables(rnd=None):
@@ -100,6 +101,8 @@ def tables(rnd=None):
         return HT.HAT_R1, HT.HAT_PAL_R1, STEP_R1
     if r == 2:
         return HT.HAT_R2, HT.HAT_PAL_R2, STEP
+    if r == 3:
+        return HT.HAT_R3, HT.HAT_PAL_R3, STEP
     return HT.HAT, HT.HAT_PAL, STEP
 
 
@@ -430,9 +433,10 @@ def luma_hex(h):
 
 def measures():
     """the rulings, measured (printed; the shade's steps gated): the brim's shade never into a deep step; each hat's lower
-    edge per facing; the cap's and the beanie's outlines apart facing S and N (round 2 beside round 3); every pair of hats
-    apart in every facing (round 3: each new hat its own outline); the straw crown against her skull; the bucket crown's
-    height; each palette's value steps"""
+    edge per facing; the cap's and the beanie's outlines apart facing S and N (round 3 beside round 4); every pair of hats
+    apart in every facing, and round 4's new hats against the cowboy and the witch (each new hat its own outline); the
+    straw crown against her skull; the bucket crown's height; the cap's bill facing S (round 4: a crescent, its seam not a
+    level row); each palette's value steps"""
     bad = 0
     into = sorted(k for k, v in STEP.items() if v in DEEP and v != k)
     if into:
@@ -446,12 +450,16 @@ def measures():
     apart = lambda a, b: 100.0 * (a ^ b).sum() / (a | b).sum()
     for f in 'SN':
         print('cap against beanie facing %s, the silhouettes apart: %s' % (f, ', '.join(
-            'round %d %.0f%%' % (rnd, apart(silhouette('cap', f, rnd), silhouette('beanie', f, rnd))) for rnd in (2, 3))))
+            'round %d %.0f%%' % (rnd, apart(silhouette('cap', f, rnd), silhouette('beanie', f, rnd))) for rnd in (3, 4))))
     for f in FACINGS:
         sil = {h: silhouette(h, f) for h in ids()}
         pairs = sorted((apart(sil[a], sil[b]), a, b) for i, a in enumerate(ids()) for b in ids()[i + 1:])
         print('facing %s, every pair of hats apart (closest first): %s' % (
             f, ', '.join('%s-%s %.0f%%' % (a, b, d) for d, a, b in pairs[:5])))
+    for hid in ('fedora', 'top', 'hardhat'):
+        print('%s against the cowboy and the witch, the silhouettes apart: %s' % (hid, '; '.join(
+            '%s %.0f%% %.0f%%' % (f, apart(silhouette(hid, f), silhouette('cowboy', f)),
+                                  apart(silhouette(hid, f), silhouette('witch', f))) for f in FACINGS)))
     bl = C.compose([H.bald('S')]) != '.'
     skull = max(int(bl[y].sum()) for y in range(26))            # over the ears (her ears' tops on row 26)
     ears = max(int(bl[y].sum()) for y in range(bl.shape[0]))
@@ -465,13 +473,27 @@ def measures():
         top = int(np.nonzero(m.any(1))[0].min())
         seam = min(y for y in range(k.shape[0]) if (np.isin(k[y], ['I', 'L', 'o']).sum() >= 20))
         print('bucket round %d: the crown %d rows from its top to the seam' % (rnd, seam - top))
-    k, p = key_chars('cap', 'S'), pal('cap')
-    crown = [luma_hex(p[c]) for c in k[:21].ravel() if c in 'ILOPS']
-    bill = [luma_hex(p[c]) for c in k[22:24, 17:31].ravel() if c in 'ILOPS']
-    dark = [x for x in range(48) if (k[:, x] == 'I').any() and max(y for y in range(48) if k[y, x] == 'I') > 23]
-    print('cap facing S: the bill\'s top two rows (rows 22-23, x17-30) mean %.2f, the crown\'s lightest %.2f, its mean %.2f; '
-          'the dark front row on x%d-%d' % (np.mean(bill), max(crown), np.mean(crown), min(dark), max(dark)))
-    for rnd in (2, 3):
+    # the cap's bill facing S, column by column up from its lowest outline: its depth (the underside, then the bill's lit
+    # top, to the seam: a seam step after the lit top ends it) and the seam's row; the crown's widest row against it
+    k, m = key_chars('cap', 'S'), silhouette('cap', 'S')
+    depth, seam = {}, {}
+    for x in range(48):
+        ys = np.nonzero(m[:, x])[0]
+        if not len(ys) or ys.max() < 21:
+            continue
+        y, n, lit = int(ys.max()), 0, False
+        while y >= 0 and k[y, x] == 'o':
+            y -= 1
+        while y >= 0 and k[y, x] in 'SPI' and not (lit and k[y, x] == 'I'):
+            lit = lit or k[y, x] in 'SP'
+            n, y = n + 1, y - 1
+        depth[x], seam[x] = n, y
+    crown = [x for x in range(48) if m[:19, x].any()]               # the crown above the bill's tips (row 19 on)
+    print('cap facing S, the bill: x%d-%d against the crown\'s x%d-%d (%d and %d px past it); its depth by column %s; '
+          'the seam on rows %s' % (min(depth), max(depth), min(crown), max(crown), min(crown) - min(depth),
+                                   max(depth) - max(crown), ''.join(str(depth[x]) for x in sorted(depth)),
+                                   ''.join(str(seam[x] % 10) for x in sorted(seam))))
+    for rnd in (3, 4):
         pal_ = tables(rnd)[1]
         print('values round %d: %s' % (rnd, '; '.join('%s %s (largest step %.2f)' % (
             hid, ' '.join('%.2f' % luma_hex(pal_[hid][c]) for c in 'ILOPS' if c in pal_[hid]),
@@ -492,8 +514,11 @@ def measures():
 # Round 2's verdict: the STRAW hat passed (critic A 7.0, B 6.5, against the bar of the best hidden hat less 0.5, 6.5 in
 # both; nothing BLOCKING; both beat today's); a fresh render matched judge/her_hats_r2's straw rows (her bob and her bald
 # head, S E N W) 0 px. Locked at round 2 (hat_straw_r2), its look as the critics saw it: on her bob.
+# Round 3's verdict: the COWBOY hat passed (critic A 6.5 against a bar of 5.5, B 6.5 against 6.5; nothing BLOCKING;
+# both beat today's); a fresh render matched judge/her_hats_r3's cowboy rows (her bob and her bald head) 0 px. Locked
+# at round 3 (hat_cowboy_r3), on her bob.
 LOCKED = os.path.join(HERE, 'locked')
-HAT_LOCKS = {'hat_straw_r2': 'straw'}       # lock folder -> the drawing (hats_f.HAT id) it holds
+HAT_LOCKS = {'hat_straw_r2': 'straw', 'hat_cowboy_r3': 'cowboy'}       # lock folder -> the drawing (hats_f.HAT id)
 KEYS = {'I': 1, 'L': 2, 'O': 3, 'P': 4, 'S': 5}
 KEYS2 = {'a': 1, 'd': 2, 'f': 3, 'h': 4}
 
