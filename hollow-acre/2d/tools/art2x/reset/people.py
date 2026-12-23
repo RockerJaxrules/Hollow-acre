@@ -76,6 +76,23 @@ def rgba(who, f, k=0, look='day'):
     return C.render(chars(who, f, k), palette(who, look))
 
 
+def has_walk(who, f):
+    return f in getattr(P, 'WALK', {}).get(who, {})
+
+
+def walk_layers(who, f, k):
+    """walk frame k (1-8, today's columns) as a layer list"""
+    return [(C.part(rows), x0, y0) for x0, y0, rows in P.WALK[who][f][k - 1]]
+
+
+def walk_chars(who, f, k):
+    return C.compose(walk_layers(who, f, k))
+
+
+def walk_rgba(who, f, k, look='day'):
+    return C.render(walk_chars(who, f, k), palette(who, look))
+
+
 def her(f='S'):
     return np.array(Image.open(os.path.join(HERE, 'locked', 'her_r21_idle_%s.png' % f)).convert('RGBA'))
 

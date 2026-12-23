@@ -7075,3 +7075,40 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P4.9 creatures r1, tooling] Type big figures as rows of runs with both end columns ("88 36-59:odc2rc4b2r2ab5a4o"): the reader
   fails when the letters do not fill the columns, which caught every miscount at once. Shared parts at a pose's own
   offset give the Hollow twelve poses from 49 parts; lint each composed pose, since an offset opens edges the parts hide.
+
+## The townsfolk at her density (P3, reset/people_f.py; r1: Caitlyn and Agnes; pending the critic)
+- [P3 people r1, measured first] Heads, crown line to chin line, facing S (Sun Haven's from npc_static_sprites on a 3x ruler, give
+  or take a row; STUDY AND MEASURE ONLY, nothing traced, copied or kept):
+
+  | who | height | head rows | head against height | rows under the chin |
+  |---|---|---|---|---|
+  | Judith (an old woman with a bun) | 48 | 29 with the bun, 21 without | 0.60 | 19 |
+  | Lynn, Renee, Opal, Allison | 46-48 | 26-29 | 0.56-0.61 | 19-21 |
+  | the player (locked r21) | 46 | 20 | 0.43 | 26 |
+  | **Caitlyn** | 46 | 20 | 0.43 | 26 |
+  | **Agnes** | 45 with the bun | 20, 27 with it | 0.44, 0.60 | 18 |
+
+  Theirs are about 1.4 times ours. Matching HER costs face room: an eye is 4x3 px inside its lens, and a frame, a lid
+  and a brow each get one row. It buys six rows of body, where the clothes and the stance tell people apart.
+- [P3 people r1, my own notes] **A new person is the same head at another height, not another head size**: Agnes is small because
+  her head sits eight rows lower over an 18-row body. A smaller head beside the player would have read as a child or as farther away.
+- [P3 people r1, my own notes] **A stoop needs a cue in every facing**: side on, the hump and the face hung forward of the toes;
+  facing S, the chin's line laid over the collar with the shoulders risen beside the jaw and no neck at all; from behind, the
+  hump and the collar drawn OVER the nape (the body after the head).
+- [P3 people r1, my own notes] **An updo needs a bare nape and bare ears** or it is a bob with a ball on it: side on, bring the back
+  of the hair in a column a row from the ear down; from behind, let skin show each side of a narrowing hairline.
+- [P3 people r1, my own notes] **Black frames: solid on top and at the sides, a step lighter underneath.** Rimmed evenly in black, two
+  6x5 lenses ring the eyes; with the lower rim lighter and three px of skin between them under a one-row bridge they
+  read as square glasses at 1x. The top rim is the lash line, so no lash row is drawn under it.
+- [P3 people r1, my own notes] **Closed eyes behind glasses: lit lids and one dark lash row at the bottom of the lens.** The player's
+  shaded lid (skin step 2) inside a dark frame reads as red eyes.
+- [P3 people r1, my own notes] **Long hair: one length in front of a shoulder, one behind.** Both in front hide the arms and the
+  clothes behind a curtain; split, the strap, one whole arm and the ends all read, and each facing gets its own outline.
+  Decide which side first, then hold it through all four facings.
+- [P3 people r1, my own notes] **A two-colour dye changes over in tongues 2 px wide, over three rows**; single px alternating are
+  speckle. Pink ends as rounded lit bodies with a dark gap at each side read as a bunch of balloons from behind
+  **[repeated: r12 "a scallop shell"]**: slant the lit bodies one way and keep the dark gap for the last three rows.
+- [P3 people r1, my own notes] **Dark brows over thin glasses make an old woman stern**: a warm grey one step off the skin is kind.
+- [P3 people r1, tooling] Draft in positioned runs (row, column, letters), print the full rows into the module: no ragged row in two
+  figures. people.py check also lists specks (a px with none of its own ramp beside it): nearly all are a covered part's one
+  px left showing at a join, which the edge lint can't see.
