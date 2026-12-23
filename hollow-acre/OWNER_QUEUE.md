@@ -664,4 +664,8 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       - THE FENCE's run across: 5.5 and 5.5, against 5 and 5.
       The grass, dirt, soil and the fence going away did not pass and are being redrawn, with the first tree, a bush, the woodpile, the
       chopping block and the shipping box.
+  37. THE HOLLOW KEEPS ITS CARVED PUMPKIN HEAD (coordinator). The new story's text sometimes calls its face burlap; the game's creature has a
+      carved, candle-lit pumpkin. The owner ruled "same creature" and the story bible says its look does not change, so the pumpkin stays
+      and the story's words are changed to match. Its candle light moves onto its face at night: today the glow sits above the eyes and the
+      face stays dark.
 
