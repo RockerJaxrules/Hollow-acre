@@ -201,7 +201,10 @@ function val3House(){const {x,z}=VAL3_HOUSE,box=(a,b,c,d)=>addRect(x+a/PPM,z+b/P
   PORCH_DECKS.push({x0:x-122/PPM,x1:x+13/PPM,z0:z-31/PPM,z1:z-10/PPM,h:0,sx:9e3,shw:0,sz0:0,sz1:z-6/PPM},{x0:x-49/PPM,x1:x-13/PPM,z0:z-10/PPM,z1:z+8/PPM,h:0,sx:9e3,shw:0,sz0:0,sz1:z+8/PPM});}   // boards underfoot
 // where the farm's own new ground lies: the yard, the field and the lane, thinning into the old grass over a few paces (the road is its edge to the south)
 const val3Zone=(x,z)=>{const w=(t3Vn(x/5+3,z/5)-.5)*4,d=Math.min((x-141+w)/6,(198+w-x)/5,(z+64+w)/6,(-22.6+w*.4-z)/3);return d<=0?0:d>=1?1:d;};   // and the churchyard's, on its hill
-T3N.at=(x,z)=>{if(x>140&&x<204&&z<-21&&z>-72)return val3Zone(x,z);if(x<-62||x>34||z<-52||z>12)return 0;const w=(t3Vn(x/5+3,z/5)-.5)*5,d=Math.min((x+56+w)/7,(28+w-x)/7,(z+46+w)/7,(9-z)/1.5);return d<=0?0:d>=1?1:d;};
+// and the way down from it: the stair, the lane and what lies either side as far as Main Street, a screen wide
+const V3DOWN=[[154,-33],[151,-29],[151,-19],[149,-11],[147,-1],[146,11],[146,19]];
+const val3Down=(x,z)=>{let d=99;for(let i=0;i+1<V3DOWN.length;i++){const p=V3DOWN[i],q=V3DOWN[i+1],ux=q[0]-p[0],uz=q[1]-p[1],t=clamp(((x-p[0])*ux+(z-p[1])*uz)/(ux*ux+uz*uz),0,1);d=Math.min(d,Math.hypot(x-p[0]-ux*t,z-p[1]-uz*t));}const w=(t3Vn(x/5+3,z/5)-.5)*4;return clamp(Math.min((17+w-d)/5,(21-z)/1.5),0,1);};
+T3N.at=(x,z)=>{if(x>126&&x<204&&z<21&&z>-72){const a=x>140&&z<-21?val3Zone(x,z):0,b=x<176&&z>-52?val3Down(x,z):0;return a>b?a:b;}if(x<-62||x>34||z<-52||z>12)return 0;const w=(t3Vn(x/5+3,z/5)-.5)*5,d=Math.min((x+56+w)/7,(28+w-x)/7,(z+46+w)/7,(9-z)/1.5);return d<=0?0:d>=1?1:d;};
 const val3ChLit=()=>S.hour>=17&&S.hour<=24||S.hour<1;   // Hale keeps a lamp in there till late
 const V3NEWOAK={maple_orange:1,maple_red:1,oak_russet:1};
 // a tree on the farm's new ground is drawn from the new oaks, no two beside each other alike; its leaves lie under it
@@ -312,7 +315,7 @@ function val3Town(){
   // the houses' own yards: hedges, a clothesline, beds, a mean fence
   hedgeLine(96.6,-1,5);hedgeLine(102.6,-1,5);hedgeLine(130.6,-1.6,3.4);hedgeLine(134.6,-1.6,3.4);fenceLine(168.6,5.6,171,5.6,0,'picket');fenceLine(173,5.6,176,5.6,0,'picket');fenceLine(96.4,48.6,99,48.6);fenceLine(101,48.6,104.6,48.6);val3Obj('clothesline',107.4,46);val3Obj('clothesline_b',192,8);val3Obj('gardenbed',103.4,47.4,{kind:'flat'});val3Obj('gardenbed_b',175.6,4.6,{kind:'flat'});val3Box('birdbath',169.4,4.4);val3Obj('wheel',187.4,64);val3Obj('tarp',98.2,4.58,{noCol:true});for(let k=0;k<9;k++)obj('weeds_'+(k&1),95.4+(k*29%7),6+(k*41%5)*.5,{kind:'deco2'});
   // street trees, never in a row
-  for(const [n,x,z] of [['maple_orange',99.6,13.6],['oak_green',122.4,16.8],['maple_gold',146.8,16.4],['oak_russet',161.8,16.4],['maple_red',177.4,12.8],['birch_gold',133,17],['maple_red',137.6,34.6],['maple_gold',163.4,33.8],['oak_russet',136.4,49.8],['maple_orange',165.4,48.4],['maple_green',112.4,39.4],['willow',133.6,58.2],['willow',112.6,66],['birch_green',139.4,64.6],['oak_green',106,36.4],['maple_orange',93.6,40.4],['oak_russet',190,48.8],['maple_red',182.4,34.6],['apple_tree',195.6,40.2],['maple_gold',148.6,57],['maple_orange',157.6,74.6],['oak_green',172,71],['maple_red',119.6,-1.6],['birch_gold',146,-3.4],['maple_gold',157,-6],['oak_russet',132.8,-8.4],['maple_orange',164.6,-2],['maple_green',178.6,-2.4],['pine_1',110.4,2.4],['maple_orange',86.8,20.6],['oak_russet',80.6,24.8]])val3Tree(n,x,z);
+  for(const [n,x,z] of [['maple_orange',99.6,13.6],['oak_green',122.4,16.8],['maple_gold',151.2,8.4],['oak_russet',161.8,16.4],['maple_red',177.4,12.8],['birch_gold',133,17],['maple_red',137.6,34.6],['maple_gold',163.4,33.8],['oak_russet',136.4,49.8],['maple_orange',165.4,48.4],['maple_green',112.4,39.4],['willow',133.6,58.2],['willow',112.6,66],['birch_green',139.4,64.6],['oak_green',106,36.4],['maple_orange',93.6,40.4],['oak_russet',190,48.8],['maple_red',182.4,34.6],['apple_tree',195.6,40.2],['maple_gold',148.6,57],['maple_orange',157.6,74.6],['oak_green',172,71],['maple_red',119.6,-1.6],['maple_orange',142.4,-4.4],['maple_gold',157,-6],['oak_russet',132.8,-8.4],['maple_orange',164.6,-2],['maple_green',178.6,-2.4],['pine_1',110.4,2.4],['maple_orange',86.8,20.6],['oak_russet',80.6,24.8]])val3Tree(n,x,z);
 }
 // ================================================================ beyond the town
 // a barrier that belongs there: boulders, juniper and spruce too close to push through, along a line
@@ -478,7 +481,7 @@ function val3Occ(){const g=VAL3.occ=new Uint8Array(T3.w*T3.h),nv=VAL3.nav=new Ui
   for(const h of HOUSES)box(g,h.x-h.w/2-1.6,h.z-7,h.x+h.w/2+1.6,h.z+2.4,1);
   for(const [a,b,c,d] of [[198,28,206,38],[218,30,228,41],[292,-64,303,-54],[305,258,317,268]])box(g,a,b,c,d,1);   // the bridge's ends, the two halts' platforms
   const R=.34;for(const q of rects)if(q.x0<600)box(nv,q.x0-R,q.z0-R,q.x1+R,q.z1+R,1);for(const c of circles)if(c.x<600)box(nv,c.x-c.r-R,c.z-c.r-R,c.x+c.r+R,c.z+c.r+R,1);
-  for(const s of segs)if(s.x1<600){const n=Math.max(1,Math.ceil(Math.hypot(s.x2-s.x1,s.z2-s.z1)*2));for(let i=0;i<=n;i++){const x=lerp(s.x1,s.x2,i/n),z=lerp(s.z1,s.z2,i/n),m=(s.r||.15)+R;box(nv,x-m,z-m,x+m,z+m,1);box(g,x-1,z-1,x+1,z+1,1);}}}
+  for(const s of segs)if(s.x1<600){const n=Math.max(1,Math.ceil(Math.hypot(s.x2-s.x1,s.z2-s.z1)*2));for(let i=0;i<=n;i++){const x=lerp(s.x1,s.x2,i/n),z=lerp(s.z1,s.z2,i/n),m=(s.r||.15)+R,h=Math.abs(s.z2-s.z1)<Math.abs(s.x2-s.x1),u=h?x:Math.round(x),v=h?Math.round(z):z;box(nv,Math.min(x-m,u),Math.min(z-m,v),Math.max(x+m,u),Math.max(z+m,v),1);box(g,x-1,z-1,x+1,z+1,1);}}}
 const val3Key=(i,j)=>i+','+j;
 function val3Grow(i,j){const W=VAL3.W,x0=i*W,z0=j*W,o0=OBJ.length,c0=circles.length,n0=interact.length,trees=[],D=T3.plan;
   const day=S.v3&&S.v3.val&&S.v3.val.cut||{};
@@ -492,8 +495,9 @@ function val3Grow(i,j){const W=VAL3.W,x0=i*W,z0=j*W,o0=OBJ.length,c0=circles.len
     if(!sp||x>160&&x<196&&z<-33.5&&z>-57||val3Hit(x,z)||!t3Free(x,z,1.5))continue;tree(sp,x,z,hash(a*29+7,b*31+11));}
   // the ground's own small things, gathered by slow noises so they come in drifts
   const s2=1.5,near=(x,z,fn)=>fn(x+1.6,z)||fn(x-1.6,z)||fn(x,z+1.6)||fn(x,z-1.6);
-  for(let a=Math.ceil(x0/s2);a*s2<x0+W;a++)for(let b=Math.ceil(z0/s2);b*s2<z0+W;b++){const h=hash(a*17+9,b*7+3),q=hash(a*3+1,b*41+8),x=a*s2+(q-.5),z=b*s2+(hash(a,b*3)-.5),d=t3Dist(x,z);if(d==='corn'||x>146&&x<204&&z<-23&&T3N.at(x,z)>.4||val3Hit(x,z)||!t3Free(x,z,.5))continue;
-    const wood=LAYERS.dark(Math.round(x),Math.round(z)),wat=near(x,z,(u,v)=>t3Wet(u,v)),edge=near(x,z,(u,v)=>t3Way(u,v)),dr=fbm(x*.13+7,z*.13+21);
+  for(let a=Math.ceil(x0/s2);a*s2<x0+W;a++)for(let b=Math.ceil(z0/s2);b*s2<z0+W;b++){const h=hash(a*17+9,b*7+3),q=hash(a*3+1,b*41+8),x=a*s2+(q-.5),z=b*s2+(hash(a,b*3)-.5),d=t3Dist(x,z);if(d==='corn'||val3Hit(x,z)||!t3Free(x,z,.5))continue;
+    const wood=LAYERS.dark(Math.round(x),Math.round(z)),wat=near(x,z,(u,v)=>t3Wet(u,v)),edge=near(x,z,(u,v)=>t3Way(u,v)),dr=fbm(x*.13+7,z*.13+21),nw=!wat&&T3N.at(x,z)>.35;
+    if(nw&&(!wood||x>160&&x<190&&z>-48&&z<-37))continue;   // (the new ground draws its own grass, stones and leaves)
     const an=(s,ph)=>obj(s,x,z,{kind:'anim',grass:1,fps:1.4,ph:q*2});
     if(wat){if(h<.42){if(SPR.reeds)an('reeds');}else if(h<.46)obj(q<.5?'rock_0':'rock_1',x,z,{kind:'deco2'});continue;}
     if(wood){if(d==='pine'||d==='rim'){if(h<.05)an('fern_green');else if(h<.062){val3Obj('juniper',x,z,{kind:'bush'});circles.push({x,z:z-.15,r:.5});}else if(h<.07)obj('rock_1',x,z,{kind:'deco2'});}

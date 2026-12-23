@@ -214,7 +214,7 @@ function t3Relief(D,x0,z0,N,wm){let lo=9,hi=-9;for(let z=z0-6;z<=z0+N+2;z++)for(
           else if(way===2){const t=(((z0*32+sy)%7)+7)%7,c=t<4?[150,142,132]:t===4?[112,104,98]:[62,56,58],n=.9+hash(wx>>2,py>>1)*.16;P1(px,sy,c[0]*n,c[1]*n,c[2]*n);wm[sy*CH+px]=0;}
           else if(way===1){mul(px,sy,.8+.2*k/len);}
           else if(sft){const j=hash(wx>>1,7)*4;if(k<3+j){mul(px,sy,.9);}else{const q=k/len,c=q<.35?[126,98,54]:q<.7?[98,72,42]:[70,50,34],n=.86+hash(wx>>1,py>>1)*.26;P1(px,sy,c[0]*n,c[1]*n,c[2]*n);if(hash(wx,py>>2)>.86)P1(px,sy,150,128,66);}}
-          else{let row=k<8?k:(face<52?60-1-face:8+((k-8)%36));row=Math.max(0,Math.min(59,row));const o=(row*64+sc)*4,lip=k<8;if(C[o+3]>40){const q=lip?[1,1,1]:rk;P1(px,sy,Math.min(255,C[o]*q[0]),Math.min(255,C[o+1]*q[1]),Math.min(255,C[o+2]*q[2]));wm[sy*CH+px]=0;}}}
+          else{let row=k<8?k:(face<52?60-1-face:8+((k-8)%36));row=Math.max(0,Math.min(59,row));const o=(row*64+sc)*4,lip=k<8;if(C[o+3]>40){const q=lip?[1,1,1]:rk;if(lip&&C[o+1]>C[o]+4&&T3N.ok&&T3N.at(wx/32,z0+sy/32)>.5){const l=(C[o]+C[o+1]*2+C[o+2])/4/104,g=T3N.G;P1(px,sy,Math.min(158,g[0]*l),Math.min(162,g[1]*l),Math.min(92,g[2]*l));wm[sy*CH+px]=0;continue;}P1(px,sy,Math.min(255,C[o]*q[0]),Math.min(255,C[o+1]*q[1]),Math.min(255,C[o+2]*q[2]));wm[sy*CH+px]=0;}}}
         if(face===0)stp=way===1||sft?3:9;}
       else if(stp>0){if(sy>=0&&sy<CH)mul(px,sy,1-.05*stp);stp--;}}}
   // the sides: the high ground's edge is a dark lip two pixels wide, and it throws its shadow a few pixels to the east
