@@ -6997,7 +6997,7 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   side. A piece that lies on the hair's own volume (the strap, the bow) is drawn for one hair: over the bald head it
   is reported, not gated, and every other hair will need its own key or a rule that keeps it on the head.
 
-## The new world at 1x (P4, the farmhouse yard, reset/yard_f.py, yard2_f.py, yard3_f.py; house, well, fence across, block and box pass; r3 pending)
+## The new world at 1x (P4, the farmhouse yard, reset/yard_f.py, yard2_f.py, yard3_f.py, yard4_f.py; house, well, fence across, block, box and the night pass; r4 pending)
 - [P4 yard r1, both critics; r2] **A soft oval on flat grass is a stain, or a shadow with nothing casting it** (4.5, BLOCKING
   in one). The field is one flat tone, but its life is DRIFTS of filled 7-9 px tufts, dark root and pale tip, close at the
   heart, loose at the rim, thick against fences, walls and paths. Flat with ticks alone is empty, not calm.
@@ -7051,6 +7051,16 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P4 yard r2, both critics] One pebble along a bank is a string of beads; a rut that stops dead is a bar; a ridge that runs on is a plank.
   Group, taper, break. Logs in black gaps float: rest each in the notch of two.
 - [P4 yard r3, my own drafts] A vegetable on its side in a dark box is an eyeball; a round log end past a roof's edge is a ball on the roof.
+- [P4 yard r3, both critics; r4] **The edge of a crown is made of leaves**: smooth lumps with dark cracks between them lost to every hidden
+  tree and shrub (6 / 5.5). Build it from single leaves, dark first and lit over them, and every border comes out leaf-shaped;
+  shade, not a line, between two masses. All leaves pointing outward is a sea urchin; a gold bush with gold shade is a heap of
+  straw (leave green in its shade).
+- [P4 yard r3, both critics; r4] **A fence going away needs two rails side by side with ground between them.** Two rails overlapped under a post
+  are one jointed pole (BLOCKING). High rail one side in the light, low one the other side in shade, far ends on the post's face,
+  near ends behind its head, 3 px of ground at least in every row, long bays.
+- [P4 yard r3, both critics; r4] **What stands behind a rail must show its feet through it**, or it stands on the rail (the rocker, the boots).
+- [P4 yard r3, both critics; r4] A pile of equal rounds is a wall of cabbages, and skulls at night: three sizes, split halves, black gaps, sawn ends
+  dimmer than anything lit. A check drawn from a log's heart is a clock's hand: open it at the bark.
 - [P4 yard r2, my own drafts] A tree from a seed: move the crown's lobes, the lean and the limbs, not only the leaves, and measure two
   seeds by outline overlap AND the difference inside; fill the holes of sky a leaf stamp leaves by chance.
 - [P4.9 creatures r1, measured first (study and measure only)] How a thin figure, a bird and a dog read in this many pixels, at native

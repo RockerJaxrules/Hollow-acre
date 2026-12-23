@@ -276,3 +276,11 @@ Small studies of the basic forms everything is built from. Draw one, critique it
   brim lifted until it hid the crown (a cone), silver temples in dark hair (a headband side on), a teal ribbon (a boater),
   a cap widest at the top (an officer's), brows resting on the lids (a mask), a V hairline. My pick: C, then D. Verdict:
   pending.
+- **25, l1** (P4 the farmhouse yard, before round 4: both critics named leaf-shaped edges as the gap to every hidden tree and shrub): one
+  ball of leaves, 32 px, and one three-lobed bush, three ways on one light (`reset/yard4_f.py leaves()`, way = shingle, rosette, dash). Studied
+  first, by eye and measure only: a good crown has no dark cracks; its borders between tones are leaves, its lit rim has no black line, its low
+  third is in its own shade. SHINGLE: leaves 3-5 px long, each a lit half and an under half, dark ones laid first, lit ones over them. ROSETTE: the
+  same with a third of them in whorls of five round a dark eye. DASH: two-tone strokes only. Found on the way: every leaf pointing out from the
+  middle is a sea urchin, so inside they hang every way and only the rim points out; one step between a leaf's halves everywhere is noise, so the
+  light and the shade stay quiet and the drawing is where they meet. WINNER: shingle for bushes (two sizes, big ones on the rim), rosette for the
+  oak (whorls break up a crown 150 px wide). Dash went to wool. Verdict: in round 4's folder, pending.
