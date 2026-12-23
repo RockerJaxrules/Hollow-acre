@@ -3,7 +3,7 @@
    false, and calls nothing, when there is no such scene.
    A scene is data (cut3scenes.js): the set it plays on, the people with their marks, and a list of beats played one after another. A beat
    starts everything it names at once, then holds until what it says is over:
-     cam:{x,z,k,t,e}     the camera moves there: k zoom, t seconds (0: a cut), e ease. kp: the zoom on an upright phone, xp, zp the same
+     cam:{x,z,k,t,e}     the camera moves there: k zoom, t seconds (0: a cut), e ease. kp: the zoom on an upright phone, xp, zp the same; up:0 keeps the picture where it is while they talk
      at:{id:[x,z,dir]}   put someone there · walk:{id:[[x,z],...]} walks that path (sp:{id:paces a second}, face:{id:dir} once there)
      dir, pose, emo, hold  {id:value}: turns, poses (CUT3_POSE), a sign over the head, a thing in the hand
      say:[who,text,face]   a line, typed, with the speaker's portrait; it waits for a tap, a key or A
@@ -137,6 +137,7 @@ function cut3Open(C){for(const [e] of C.save.hid)e.hidden=true;try{ui.obj.hidden
   C.phase='play';C.pt=0;C.fade.v=1;C.fade.to=C.def.open==='dark'?1:0;C.fade.r=1/(C.def.fadeIn||.9);
   if(C.real){const o=C.real.cut;C.o={x:o[0]!==undefined?o[0]:o.x,z:o[1]!==undefined?o[1]:o.z};C.save.npc=npcs.map(n=>[n,n.vis]);C.save.P=P.sit||null;C.save.at=[P.x,P.z];S.storm=false;H.vis=false;if(C.def.hour!==undefined)S.hour=C.def.hour;
     if(C.real.room!==undefined)S.room=C.real.room;
+    for(const L of [typeof WILD!=='undefined'&&WILD,typeof WEYES!=='undefined'&&WEYES])if(L){const w=L.splice(0);(C.save.undo=C.save.undo||[]).push(()=>{L.length=0;L.push(...w);});}   // the valley's animals stand still while a scene runs: they are out of it, and where they were when it ends
     if(!CUT3.crow&&typeof kp3CrowDraw==='function'){CUT3.crow=1;const _k=kp3CrowDraw;kp3CrowDraw=function(D){if(!(CUT3.cur&&CUT3.cur.def.post))_k(D);};}   // a scene with a `post` of its own puts the scarecrow there itself (cut3Post)
     // and what the story keeps standing about for play (a parked car, the truck, what its people hold) waits: the scene brings its own
     if(!CUT3.life&&typeof lifeDrawables==='function'){CUT3.life=1;const _l=lifeDrawables;lifeDrawables=function(){if(!(CUT3.cur&&CUT3.cur.real)||typeof ST3==='undefined')return _l.apply(this,arguments);
@@ -185,7 +186,7 @@ function cut3Beat(C){C.i++;C.bt=0;const b=C.beats[C.i];if(!b){cut3End(false);ret
   if(b.run)b.run(C);
   if(CUT3.cur!==C||C.b!==b)return;
   if(b.say)cut3Line(C,b.say);else if(b.ask)cut3Ask(C,b.ask);else if(!b.keep&&C.say)cut3Hush(C);}
-function cut3Cam(C,q){const p=cut3Tall(),x=p&&q.xp!==undefined?q.xp:q.x,z=p&&q.zp!==undefined?q.zp:q.z,k=p&&q.kp?q.kp:q.k;
+function cut3Cam(C,q){C.still=q.up===0;const p=cut3Tall(),x=p&&q.xp!==undefined?q.xp:q.x,z=p&&q.zp!==undefined?q.zp:q.z,k=p&&q.kp?q.kp:q.k;
   const to={x:x===undefined?C.cam.x:x,z:z===undefined?C.cam.z:z,k:k===undefined?C.cam.k:cut3Snap(k)};let T=q.t===undefined?1.4:q.t;if(q.on)to.on=q.on;
   if(!T){Object.assign(C.cam,to);C.shot=null;C.upCut=1;C.upT=C.upTo=0;return;}C.shot={a:Object.assign({},C.cam),b:to,t:0,T,e:cut3E[q.e||'soft']||cut3E.io};}
 const CUT3_HR={dusk:18.3,late:18.9,night:19.55,dark:21,day:12,noon:12,gold:17.2,dawn:6.1,morn:8};   // the real place has the real hour's light: a light is a time of day there
@@ -227,7 +228,7 @@ function cut3Place(){const C=CUT3.cur,U=CUT3.ui;if(!C)return;const su=parseFloat
 function cut3Folk(C){const F=C.frame,k=C.cam.k,L=[],m=F.H*cut3Mid();for(const a of Object.values(C.act)){if(!a.vis||a.draw||!SPR[a.s])continue;const own=a.s===a.id?cut3Person(a.id):null,X=F.W/2+(a.x-C.cam.x)*PPM*k,Y=m+(a.z-C.cam.z)*PPM*k-a.lift*k,h=(own&&own.h||48)*k;if(X>0&&X<F.W&&Y>0&&Y-h<F.H)L.push({a,X,Y,top:Y-h});}return L;}
 function cut3Lift(C,dt){if(C.wide){C.up=C.upTo=C.upT=0;return;}
   if((C.say||C.ask)&&C.boxY!==undefined){C.upT=2.2;const k=C.cam.k,L=cut3Folk(C),me=C.say&&L.find(q=>q.a.id===C.say.who),you=L.find(q=>q.a.id==='you'),fit=q=>{let f=-1e9,h=1e9;for(const p of q){f=Math.max(f,p.Y);h=Math.min(h,p.top);}return q.length?Math.max(0,Math.min(f+5*k-C.boxY,h-17*k)):0;};
-    C.upTo=Math.max(fit(me?L.filter(p=>Math.abs(p.X-me.X)<150*k&&Math.abs(p.Y-me.Y)<56*k):L),me?fit([me]):0,me&&you?fit([me,you]):0)/(PPM*k);}
+    C.upTo=C.still&&!cut3Tall()?0:Math.max(fit(me?L.filter(p=>Math.abs(p.X-me.X)<150*k&&Math.abs(p.Y-me.Y)<56*k):L),me?fit([me]):0,me&&you?fit([me,you]):0)/(PPM*k);}
   else if((C.upT-=dt)<=0)C.upTo=0;
   if(C.upCut){C.up=C.upTo;C.upCut=0;}else C.up+=(C.upTo-C.up)*(1-Math.exp(-dt*4.5));}
 

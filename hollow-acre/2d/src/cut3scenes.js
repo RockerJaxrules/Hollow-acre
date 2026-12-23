@@ -203,7 +203,7 @@ CUT3.scenes.funeral={place:'churchyard',mark:'grave',off:[0,1.3],need:'plan',hou
   {say:['agnes','“You might say his name, Pastor.”','sad'],dir:{hale:'W'}},
   {wait:.7,emo:{hale:'...'}},
   {say:['hale','“He knows his name. So do we.”','think'],dir:{hale:'S'}},
-  {cam:{x:0,z:-1.5,k:1.5,t:1.6,zp:-1.4},sfx:'rope',pose:{hollis:'give',silas:'give',gideon:'give',abel:'give'},wait:.6},
+  {cam:{x:0,z:-2.1,k:1.25,t:1.6,zp:-1.4,kp:1.5,up:0},sfx:'rope',pose:{hollis:'give',silas:'give',gideon:'give',abel:'give'},wait:.6},
   {run(C){C.low=[0,.62,2.2,C.t];},sfx:'rope',wait:2.1},
   {sfx:'coffin',shake:.16,run(C){C.low=null;C.jolt=C.t;},emo:{hollis:'!'},wait:1.1},
   {say:['hollis','“Easy, your end.”','surprised'],dir:{hollis:'E'}},
@@ -218,7 +218,7 @@ CUT3.scenes.funeral={place:'churchyard',mark:'grave',off:[0,1.3],need:'plan',hou
     if(C.jolt!==undefined&&C.jolt!==null){const u=C.t-C.jolt;q.x=5*Math.exp(-u*3.2)*Math.cos(u*15);q.k=9*Math.exp(-u*3)*Math.cos(u*13);q.d=.62-Math.max(0,.07*Math.sin(Math.min(1,u/.3)*3.14));if(u>1.6){C.jolt=null;q.k=0;}}}};
 CUT3.scenes.his_chin={place:'churchyard',mark:'grave',off:[0,1.3],need:'plan',hour:10.4,set:'churchyard',light:'rain',look:'grey',wx:'drizzle',mus:'organ',cast:Object.assign({you:{at:[.1,1.35,'N']}},CUT3_MOURN,{hale:{at:[-1.6,-4,'E'],hold:null},hollis:{at:[-2.4,.7,'N'],skin:'black'},silas:{at:[2.95,-2.6,'S'],skin:'black'},gideon:{at:[-6.25,.75,'E'],skin:'black'},abel:{at:[4.05,1.15,'W'],skin:'black'}}),beats:[
   {fx:[cut3WallCrows,cut3Coffin],run(C){C.cof={d:1,x:0,k:0,rope:0};C.north=true;C.act.pip.kid=1;cut3Hill(C);C.earth=[[-6,2],[-1,5],[3,3],[7,8],[-9,9],[1,11]];},cam:{x:.6,z:.2,k:1,t:0},wait:.8},
-  {walk:{mae:[[2.9,.55],[1.4,.95]]},face:{mae:'W'},sp:1.9,cam:{x:.9,z:.95,k:1.5,t:1.8},wait:'walk'},
+  {walk:{mae:[[2.9,.55],[1.4,.95]]},face:{mae:'W'},sp:1.9,cam:{x:.9,z:.2,k:1.5,t:1.8,zp:.95},wait:'walk'},
   {dir:{you:'E'},wait:.5},
   {say:['mae','“You’re his. You’ve got his chin.”','sad']},
   {walk:{pip:[[3.4,.45],[2.6,.75]]},face:{pip:'W'},sp:2.4,wait:'walk'},
