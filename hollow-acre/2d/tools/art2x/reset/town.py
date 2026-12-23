@@ -285,18 +285,19 @@ def blown(drifts, seed, w, h):
 KERB, ROAD, FAR = 378, 384, 522                                                     # Main Street's rows on its canvas
 
 
-def ground_store(p):
+def ground_store(p, sd=0):
+    """Main Street before one house: grass, the footway, its kerb, the tar. sd: another stretch of the same street"""
     w, h = p.w, p.h
     ys, xs = np.mgrid[0:h, 0:w].astype(float)
-    rng = np.random.default_rng(61)
-    e = 296 + field(w, h, 20, 62) * 6
-    hard = (ys > e) & (ys < FAR + 34 + field(w, h, 20, 63) * 6)
-    a = grass(p, hard, 610)
-    k = flags(w, h, 64, (25, 29), (38, 60))
+    rng = np.random.default_rng(61 + sd)
+    e = 296 + field(w, h, 20, 62 + sd) * 6
+    hard = (ys > e) & (ys < FAR + 34 + field(w, h, 20, 63 + sd) * 6)
+    a = grass(p, hard, 610 + sd)
+    k = flags(w, h, 64 + sd, (25, 29), (38, 60))
     walk = hard & ((ys < KERB) | (ys >= FAR + 6))
-    j = lay(a, walk, k, WLK, 65, broad=90, joint=.6, chip=.5, moss=.24)
+    j = lay(a, walk, k, WLK, 65 + sd, broad=90, joint=.6, chip=.5, moss=.24)
     for (x, y, n, s) in ((186, 352, 26, 1), (560, 330, 34, 2), (700, 366, 24, 3)):                               # a crack here and there, wandering
-        r = np.random.default_rng(600 + s)
+        r = np.random.default_rng(600 + s + sd)
         X, V = float(x), float(y)
         for q in range(n):
             if walk[int(V), int(X)]:
@@ -314,26 +315,26 @@ def ground_store(p):
             a[y0 + 6:y0 + 8] = Y.rgb(TAR[0])
     # tar: one long calm surface, the wheels' two paths a shade lighter, a patch, cracks
     tar = (ys >= ROAD + 2) & (ys < FAR)
-    t = field(w, h, 120, 66) * 1.6 + ndi.uniform_filter1d(field(w, h, 9, 67), 41, axis=1) * 1.2
+    t = field(w, h, 120, 66 + sd) * 1.6 + ndi.uniform_filter1d(field(w, h, 9, 67 + sd), 41, axis=1) * 1.2
     a[tar] = Y.rgb(TAR[3])
     a[tar & (t < -.3)] = Y.rgb(M(TAR[3], TAR[2], .4))
-    wh = np.minimum.reduce([np.abs(ys - q) for q in (410, 434, 474, 498)]) + field(w, h, 60, 68) * 5 < 5
+    wh = np.minimum.reduce([np.abs(ys - q) for q in (410, 434, 474, 498)]) + field(w, h, 60, 68 + sd) * 5 < 5
     a[tar & wh] = Y.rgb(M(TAR[3], TAR[4], .35))
-    a[tar & wh & (ndi.uniform_filter1d(field(w, h, 9, 69), 61, axis=1) > .05)] = Y.rgb(M(TAR[3], TAR[4], .7))
+    a[tar & wh & (ndi.uniform_filter1d(field(w, h, 9, 69 + sd), 61, axis=1) > .05)] = Y.rgb(M(TAR[3], TAR[4], .7))
     for q in range(90):                                                                                  # grit, only where no wheel goes
         x, y = int(rng.integers(4, w - 4)), int(rng.integers(ROAD + 4, FAR - 2))
         if not wh[y, x]:
             a[y, x:x + int(rng.integers(1, 3))] = Y.rgb(TAR[5] if q % 3 else TAR[1])
     for q in range(-1, 9):                                                                                # the middle line, a good deal of it gone
         x0 = 40 + q * 104
-        s = (xs >= x0) & (xs < x0 + 46) & (np.abs(ys - 453) < 1.6) & (field(w, h, 4, 70) + .5 * field(w, h, 2, 71) > -.12)
+        s = (xs >= x0) & (xs < x0 + 46) & (np.abs(ys - 453) < 1.6) & (field(w, h, 4, 70 + sd) + .5 * field(w, h, 2, 71 + sd) > -.12)
         a[s & tar] = Y.rgb('#a08848')
         a[s & tar & (ys < 452.5)] = Y.rgb('#bda35a')
-    pt = (xs > 520) & (xs < 610) & (ys > 462 + field(w, h, 11, 72) * 3) & (ys < 494)
+    pt = (xs > 520) & (xs < 610) & (ys > 462 + field(w, h, 11, 72 + sd) * 3) & (ys < 494)
     a[pt & tar] = Y.rgb(TAR[2])
     a[pt & tar & ~np.roll(pt, 1, 0)] = Y.rgb(TAR[1])
     for (x, y, n, s) in ((160, 396, 90, 4), (300, 480, 120, 5), (640, 410, 70, 6), (610, 398, 30, 7)):
-        r = np.random.default_rng(600 + s)
+        r = np.random.default_rng(600 + s + sd)
         X, V = float(x), float(y)
         for q in range(n):
             if 0 <= X < w and tar[int(V), int(X)]:
@@ -341,8 +342,8 @@ def ground_store(p):
             X, V = X + r.choice([1, 1, 0]), V + r.choice([-1, 0, 1, 1])
     fringe(a, hard & (ys < 310), rng)
     im = Image.fromarray(a).convert('RGBA')
-    L = clumps(p, ((90, 268, 280, 292, .8, 9), (560, 262, 800, 292, .8, 9)), hard | (np.abs(xs - 416) < 130) & (ys > 200) & (ys < 300), 620)
-    L += blown(((200, 390, 120, 5, 34), (610, 389, 90, 5, 22), (430, 392, 60, 4, 8), (210, 290, 90, 26, 26), (660, 280, 100, 28, 26), (300, 330, 60, 16, 7), (720, 340, 60, 20, 8), (560, 304, 16, 5, 9)), 63, w, h)
+    L = clumps(p, ((90, 268, 280, 292, .8, 9), (560, 262, 800, 292, .8, 9)), hard | (np.abs(xs - 416) < 130) & (ys > 200) & (ys < 300), 620 + sd)
+    L += blown(((200, 390, 120, 5, 34), (610, 389, 90, 5, 22), (430, 392, 60, 4, 8), (210, 290, 90, 26, 26), (660, 280, 100, 28, 26), (300, 330, 60, 16, 7), (720, 340, 60, 20, 8), (560, 304, 16, 5, 9)), 63 + sd, w, h)
     for (_, t, x, y) in sorted(L, key=lambda q: q[0]):
         paste(im, t, x, y)
     return im
@@ -409,6 +410,7 @@ def GROUND(p):
 
 # ---------------------------------------------------------------- shade and light
 FEET = {'lamp': 5, 'oak': 9, 'fountain': 14, 'her': 4, 'man': 4, 'goods': 0, 'lanterns': 6, 'table': 22, 'form': 6, 'bench': 9, 'stall': 12, 'board': 6, 'bush': 8}
+HOUSE = {'store': (14, 274)}                                                                         # the houses: their walls, left and right, for the shade they throw
 LONG = {'oak': 40, 'store': 44, 'fountain': 16, 'table': 8, 'form': 4, 'stall': 26, 'lanterns': 14, 'bush': 10}
 
 
@@ -425,9 +427,9 @@ def shadows(p, sky, who=True):
         b = m.copy()
         b[:max(0, h - ft + 1)] = False
         b[h + 1:] = False
-        if n == 'store':
+        if n in HOUSE:
             b = np.zeros_like(m)
-            b[h - 74:h - 2, 14:274] = True
+            b[h - 74:h - 2, HOUSE[n][0]:HOUSE[n][1]] = True
         top = h - np.nonzero(m)[0].min()
         L = int(LONG.get(n, np.clip(top * .42, 5, 44)) * k)
         S = np.zeros((m.shape[0] + 80, m.shape[1] + 90), bool)
@@ -436,7 +438,7 @@ def shadows(p, sky, who=True):
         if n in ('table', 'form', 'bench', 'stall'):                                                          # the dark right under it
             x_ = np.nonzero(b.any(0))[0]
             S[h - (18 if n in ('table', 'stall') else 5):h + 2, x_.min() + 3:x_.max() - 2] = True
-        if n == 'store':
+        if n in HOUSE:
             S = ndi.gaussian_filter(S.astype(float), 3) > .5
         d = ndi.distance_transform_edt(S)
         A = np.where(S, np.where(d <= 1, al // 3, np.where(d <= 2, al * 2 // 3, al)), 0).astype(np.uint8)
@@ -478,10 +480,13 @@ def lights(p, sky):
 UNLIT = {'store': ('store', lambda: T.store()), 'lamp': ('lamp', lambda: F.lamp()), 'lanterns': ('lanterns', lambda: T.lanterns()), }
 
 
+EMIT = {}                                                                                                # where a piece says itself which of its pixels burn
+
+
 def moon(p, sky, who):
     e, k = np.zeros((p.h, p.w, 3), np.float32), np.zeros((p.h, p.w), np.float32)
     for (n, y, c, x, yy) in sorted(rows(p, sky, who), key=lambda r: r[1]):
-        if n in ('store', 'lamp'):
+        if n == 'lamp' or n in HOUSE:
             c = piece(*UNLIT[n])
         a, m = Z.moon(c, 1.0), c.m
         t, w = Image.new('RGBA', (p.w, p.h)), Image.new('RGBA', (p.w, p.h))
@@ -490,7 +495,7 @@ def moon(p, sky, who):
         t, w = np.asarray(t), np.asarray(w)
         h = t[..., 3] > 0
         e[h] = t[h][:, :3] / 255
-        k[h] = w[h][:, 0] / 255 * (.34 + .66 * np.clip((y - 180) / 320, 0, 1)) * (.7 if n in ('store', 'oak') else 1)
+        k[h] = w[h][:, 0] / 255 * (.34 + .66 * np.clip((y - 180) / 320, 0, 1)) * (.7 if n == 'oak' or n in HOUSE else 1)
     return e, k
 
 
@@ -535,6 +540,8 @@ def grade(p, c, sky, who=True):
                 continue
             q = Y.Cv(c.w, c.h)
             k = ((c.a != u.a).any(-1) if u is not None else np.arange(c.h)[:, None] < 16) & (c.a[..., 0].astype(int) > c.a[..., 2].astype(int) + 30) & c.m       # of a table only the flames burn
+            if n in EMIT:
+                k &= EMIT[n]
             for b in T.BRK + T.DCK:                                                                       # brick and boards only catch the light, they don't give it
                 k &= ~(c.a[..., :3] == np.array(Y.rgb(b))).all(-1)
             q.a[k] = c.a[k]
