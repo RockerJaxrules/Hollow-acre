@@ -726,6 +726,10 @@ def check():
 # matched judge/her_clothes_r8, every file 0 px. Locked at round 8, each look as the critics saw it: the polo and the
 # pinafore with her trousers and boots, the robe alone over the bare base. The RAGLAN plateaued (5.5 in both for three
 # rounds) and is PARKED at round 8 as the working version (no lock).
+# Round 9's verdict: the WESTERN (critic A 6.0, B 6.0) and the BLOUSE (6.0, 6.0) passed against the bar (6.0 in both;
+# nothing BLOCKING; both beat today's). A fresh render from a clean export of HEAD matched judge/her_clothes_r9, every file
+# 0 px. Locked at round 9 with her trousers and boots; the blouse's lock folder takes its wardrobe id (clothes_blouse_r9,
+# drawing 'blousetop'). The everyday tops are done (the raglan parked).
 LOCKED = os.path.join(HERE, 'locked')
 # round 2's ruling (OWNER_QUEUE decision 18): the polish variants were adopted and locked again at round 2; round 1's
 # locks stay for the record. Each lock folder -> the drawing (clothes_f.ITEMS id) it holds; the folder and item.json name
@@ -736,14 +740,16 @@ ITEM_LOCKS = {'clothes_tank_r1': 'tank_r1', 'clothes_shorts_r1': 'shorts_r1', 'c
               'clothes_longtee_r5': 'longtee_r5', 'clothes_shirt_r5': 'shirt_r5', 'clothes_sweater_r5': 'sweater',
               'clothes_hoodie_r6': 'hoodie', 'clothes_longtee_r6': 'longtee', 'clothes_shirt_r6': 'shirt',
               'clothes_turtleneck_r7': 'turtleneck', 'clothes_uniform_r7': 'uniform',
-              'clothes_polo_r8': 'polo', 'clothes_pinafore_r8': 'pinafore', 'clothes_robe_r8': 'robe'}
+              'clothes_polo_r8': 'polo', 'clothes_pinafore_r8': 'pinafore', 'clothes_robe_r8': 'robe',
+              'clothes_western_r9': 'western', 'clothes_blouse_r9': 'blousetop'}
 LOCK_LOOK = {'tank': ['tank', 'trousers', 'boots'], 'shorts': ['shorts', 'blouse', 'boots'],
              'skirt': ['skirt', 'blouse', 'boots'], 'dress': ['dress'], 'nightgown': ['nightgown'],
              'tee': ['tee', 'trousers', 'boots'], 'longtee': ['longtee', 'trousers', 'boots'],
              'shirt': ['shirt', 'trousers', 'boots'], 'sweater': ['sweater', 'trousers', 'boots'],
              'hoodie': ['hoodie', 'trousers', 'boots'], 'turtleneck': ['turtleneck', 'trousers', 'boots'],
              'uniform': ['uniform', 'trousers', 'boots'], 'polo': ['polo', 'trousers', 'boots'],
-             'pinafore': ['pinafore', 'trousers', 'boots'], 'robe': ['robe']}
+             'pinafore': ['pinafore', 'trousers', 'boots'], 'robe': ['robe'],
+             'western': ['western', 'trousers', 'boots'], 'blouse': ['blouse', 'trousers', 'boots']}
 
 
 def game_id(iid):
