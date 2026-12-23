@@ -59,6 +59,7 @@ const st3Lit=()=>{try{if(v3Has('keep3')&&typeof kp3Lamp==='function')return !!(k
 // how to do a thing, on what the player is holding
 const st3Pad=()=>{try{return typeof gpPadMode==='function'&&gpPadMode();}catch(e){return false;}};
 const ST3_HOW={walk:()=>st3Pad()?'Left stick to walk.':TOUCH?'Drag to walk.':'WASD to walk, Shift to run.',use:()=>st3Pad()?'Press A.':TOUCH?'Tap it.':'Press X, or right-click.',
+  door:()=>st3Pad()?'Go to the door and press A.':TOUCH?'Tap the door to open it.':'Go to the door and press X.',
   talk:()=>st3Pad()?'Press A to talk.':TOUCH?'Tap someone to talk.':'X, or right-click, to talk.',
   tool:k=>{const i=slotOf(k),w=TOOL_NAME[k];return st3Pad()?`Pick the ${w} with the bumpers, then press X on`:TOUCH?`Tap the ${w}, then tap`:`${i>=0?'Press '+slotKey(i):'Pick'} for the ${w}, then click`;}};
 
@@ -143,7 +144,7 @@ const ST3_BEATS=[
       ST3.busy=true;tk3Say(q,()=>{ST3.busy=false;S.coins+=20;SFX.coin&&SFX.coin();try{S.friend.mae=Math.max(100,S.friend.mae||0);}catch(e){}st3Odd('turned');st3Say('Twenty coins on account.',2.6);st3TruckOut();st3Go('split');},{scene:true});}},
   {id:'split',step:'kindling',h:[16.8,17.6],stage(re){if(re){st3Clear(true);ST3.truck=null;}},goal(){const n=st3S().f.logs||0;return n<5?['Kindling',`${ST3_HOW.tool('axe')} the stump. ${n} of 5 logs split.`,st3To(ST3_P.stump())]:['Kindling','Tie the kindling up. '+ST3_HOW.use(),st3To(ST3_P.stump())];}},
   {id:'dusk',step:'will',h:[18.7,19.1],stage(re){st3Clear(true);ST3.truck=null;ST3.near={};const a=ST3_P.lane(),b=ST3_P.porch();st3Put('hale',a.x,a.z+4,'N',{lamp:1,sp:1.9,fix:0});if(re){const c=ST3.cast.hale;c.x=b.x;c.z=b.z;c.dir='S';}else st3Walk('hale',b.x,b.z,{face:'S'});},
-    goal(){const c=ST3.cast.hale;if(S.room)return ['The will','There’s a knock at the door.',st3To(ST3_P.porch())];return ['The will',c&&c.go?'Somebody’s coming up the lane with a lantern. Meet him on the porch.':'Pastor Hale is on the porch.',c];},
+    goal(){const c=ST3.cast.hale;if(S.room)return ['The will','A knock. '+ST3_HOW.door(),st3To(ST3_P.porch())];return ['The will',c&&c.go?'Somebody’s coming up the lane with a lantern. Meet him on the porch.':'Pastor Hale is on the porch.',c];},
     tick(dt){const c=ST3.cast.hale;if(!c)return;if(S.room){ST3.near.kn=(ST3.near.kn||1)-dt;if(ST3.near.kn<=0&&!c.go){ST3.near.kn=5;for(let i=0;i<3;i++)setTimeout(()=>SFX.thud(0,.22),i*230);}return;}
       if(!c.go&&st3Near(c,3.6)&&S.hour<18.3)S.hour=Math.min(18.31,S.hour+dt*.7);if(!c.go&&st3Near(c,3.6)&&S.hour>=18.3)st3Scene('the_will',()=>{const s=st3S();s.f.will=1;s.f.turned=1;ST3.turn=1;st3Odd('said','turned');if(!ST3.near.left)st3HaleGoes();st3Look(ST3_P.post(),1.6,()=>st3Go('bed'));},{cam:ST3_P.porch(),on:e=>{if(e==='crows')st3CrowsUp();if(e==='leave')st3HaleGoes();}});}},
   {id:'bed',step:'night1',h:[19.2,20.1],stage(re){if(re)st3Clear(true);if(st3S().f.free)this.free=1;},goal(){const f=st3S().f;if(f.free&&S.hour<18.5)return ['Hollow Acre','The day’s yours. Nine turnip seeds want planting. Bed’s there when you’re done.',null];
@@ -234,6 +235,12 @@ function st3Strip(){if(ST3.stripped===interact.length)return;const at=[[crossPos
   for(const f of (typeof finds!=='undefined'?finds:[]))at.push([f.x,f.z]);for(const a of altars)at.push([a.x,a.z+.5]);
   for(let i=interact.length-1;i>=0;i--){const it=interact[i];if(it.v3)continue;if(it.story===true||it.cat||at.some(a=>Math.abs(a[0]-it.x)<.02&&Math.abs(a[1]-it.z)<.02))interact.splice(i,1);}ST3.stripped=interact.length;}
 // a cold stove is only good for kicking: what else can be done at it waits till it's lit
+// a room's doorway: you can tap it, or the marker over it, or the dark just past it, and you walk out; X does it too when the goal points there
+const st3DoorAt=()=>{const R=S.room&&ROOMS[S.room];return R&&R.door!==undefined?{x:R.ox+R.door,z:R.oz+R.d-.35,end:R.oz+R.d}:null;};
+const st3AtDoor=p=>{const d=st3DoorAt();return !!(p&&d&&Math.hypot(p.x-d.x,p.z-d.z)<.15);};
+function st3Leave(){P.fx=0;P.fz=1;P.dir='S';leaveRoom();}
+const ST3_OUT={v3:1,r:.7,on:()=>!!S.room,label:()=>'Go out',ok:()=>true,act:()=>st3Leave()};
+const ST3_NEAR=new Set(['earth','house','tools','split','bed']);
 function st3Cold(){const p=st3Stove();for(const it of interact){if(it.v3||it.v3cold||Math.hypot(it.x-p.x,it.z-p.z)>1.1)continue;const on=it.on;it.v3cold=1;it.on=function(){return !(st3Has()&&!st3S().f.stove)&&(!on||on.apply(this,arguments));};}}
 function st3Use(o){const g=o.at;delete o.at;o.v3=1;o.dyn=true;o.ok=o.ok||(()=>true);Object.defineProperties(o,{x:{get(){const p=g();return p?p.x:1e6;}},z:{get(){const p=g();return p?p.z:1e6;}}});interact.unshift(o);}
 function st3Notice(ev,d){if(ST3['n_'+ev]===S.day)return;ST3['n_'+ev]=S.day;v3Tell(ev,d);}
@@ -254,10 +261,18 @@ if(V3.on){
   st3Use({at:()=>st3Stove(),r:1.4,on:()=>st3Has()&&S.room==='cabin'&&!st3S().f.stove,label:()=>'Kick the stove',act(){const p=st3Stove();faceTo(p.x,p.z);SFX.thud(0,.5);cam.shake=Math.max(cam.shake,.35);
     setTimeout(()=>{SFX.ignite&&SFX.ignite();burst(p.x,p.z+.3,18,'#ff9a40',1.1,.9,2);st3S().f.stove=1;st3Say('It sulks. Then it catches.',2.4);st3Save();},420);}});
   st3Use({at:()=>st3LampAt(),r:1.5,on:()=>st3Has()&&S.room==='cabin'&&!v3Has('keep3')&&!st3Lit()&&!!st3S().f.stove,label:()=>'Light the lamp',act(){SFX.ignite&&SFX.ignite();st3S().f.lamp=1;v3Tell('lamp',{lit:true});st3Say('The lamp in the window. It looks out at the hill.',2.8);st3Save();}});
-  st3Use({at:()=>st3Table(),r:1.5,on:()=>st3Has()&&S.room==='cabin',label:()=>'Order book',act(){const f=st3S().f;if(f.book){st3Book();return;}
+  st3Use({at:()=>st3Table(),r:1.5,on:()=>st3Has()&&S.room==='cabin',label:()=>'Order book',act(){const f=st3S().f;if(f.book){st3Book();return;}{const p=st3Table();faceTo(p.x,p.z);}
     tk3Say([{t:'His cup is still on the table. There’s a skin on the tea.'},{t:'Beside it, a green order book, soft at the corners.'}],()=>{f.book=1;SFX.page&&SFX.page();ST3.busy=true;openNote(tk3BookHtml(st3S(),''),'Keep it with you',()=>{ST3.busy=false;ST3.t=0;st3Save();st3Say(TOUCH?'Your order book is in the menu, under Journal.':'Your order book: press J.',3);});});}});
-  st3Use({at:()=>st3Rm('cabin',(ROOMS.cabin.door||3)-1.3,(ROOMS.cabin.d||6)-.5),r:.8,on:()=>st3Has()&&S.room==='cabin'&&!st3S().f.hook,label:()=>'Look',act(){st3S().f.hook=1;tk3Say([{t:'A coat hook by the door, with nothing on it. The wall is paler where a coat used to hang.'}]);}});
+  st3Use({at:()=>st3Rm('cabin',(ROOMS.cabin.door||3)-1.3,(ROOMS.cabin.d||6)-.5),r:.4,on:()=>st3Has()&&S.room==='cabin'&&!st3S().f.hook&&!st3AtDoor(st3Goal()[2]),label:()=>'Look',act(){st3S().f.hook=1;tk3Say([{t:'A coat hook by the door, with nothing on it. The wall is paler where a coat used to hang.'}]);}});
   st3Use({at:ST3_P.shed,r:1.7,on:beat('tools'),label:()=>'Take his tools',act(){const s=st3S();s.tools={hoe:1,can:1,pick:1,axe:1};S.water=0;SFX.coin&&SFX.coin();try{syncSlots();renderHotbar();}catch(e){}st3Say('His hoe, his can, his axe and his pick. The handles are worn to somebody’s hands.',3.6);st3Go('grow');}});
+  // the thing the goal line asks for comes first, whichever way you face: anywhere you can stand near it, X (or the button) is that and not the
+  // desk, the bed or the chair beside it. Without this you had to look straight at the middle of the table from more than a pace off
+  {const _c=computeContext;computeContext=function(){const c=_c.apply(this,arguments);if(!st3Has()||S.mode!=='play'||ST3.busy||!ST3.b)return c;const g=st3Goal()[2];if(!g)return c;const d=Math.hypot(P.x-g.x,P.z-g.z);
+    if(st3AtDoor(g))return d<1.3?{label:'Go out',ok:true,act:st3Leave}:c;if(!ST3_NEAR.has(ST3.b.id))return c;if(d>3.3)return c;
+    const L=S.room==='cabin'?st3LampAt():null,lamp=!!L&&Math.hypot(L.x-g.x,L.z-g.z)<.1;let best=null,bd=.6;for(const it of interact){if(it.npc!==undefined||!it.label||(!it.v3&&!S.room)||(it.on&&!it.on()))continue;const l=it.label(),q=lamp&&/lamp/i.test(l)?0:Math.hypot(it.x-g.x,it.z-g.z)+(it.v3||l==='Sleep'?0:.3);if(q<bd){bd=q;best=it;}}
+    return best&&d<Math.max((best.r||1)+.3,1.95)?{label:best.label(),ok:best.ok(),act:best.act}:c;};}
+  {const _t=tapTarget;tapTarget=function(wx,wz){const T=_t.apply(this,arguments),d=S.mode==='play'&&st3DoorAt();if(!d)return T;const g=st3Has()&&ST3.b&&st3AtDoor(st3Goal()[2]),dx=Math.abs(wx-d.x);if(dx>.95||wz<d.end-(g?2.1:.9)||wz>d.end+1.6)return T;
+    if(T&&T.kind==='item'&&wz<d.end-.1&&!(g&&dx<.4)&&(T.it.npc!==undefined||Math.hypot(T.x-wx,T.z-wz)<.45))return T;return {kind:'item',it:ST3_OUT,x:d.x,z:d.z,r:.3,reach:.75};};}
   const chop=()=>st3Has()&&!S.room&&!!st3S().tools.axe&&!st3S().f.tied&&!ST3.busy&&ST3.b&&ST3.b.i>=ST3_BY.split.i;
   st3Use({at:ST3_P.stump,r:1.7,on:()=>chop()&&(st3S().f.logs||0)<5,label:()=>'Chop a log',act(){const p=ST3_P.stump(),f=st3S().f;faceTo(p.x,p.z);startAnim('axe',.72,null,()=>{f.logs=(f.logs||0)+1;ST3.chop=performance.now();SFX.thud(0,.4);burst(p.x,p.z-.2,12,'#d8a860',1.4,.9,2);if(f.logs>=5)st3Save();});}});
   st3Use({at:ST3_P.stump,r:1.7,on:()=>chop()&&(st3S().f.logs||0)>=5,label:()=>'Tie the kindling',act(){st3S().f.tied=1;addInv('kindling',1);SFX.plant&&SFX.plant();st3Say('A bundle of kindling, for Agnes.',2.6);if(ST3.b.id==='split')st3Go('dusk');else st3Save();}});
