@@ -65,17 +65,17 @@ def tilt(head, stem, dx, dy, tipped=TILT):
 
 
 def post_head(pose, f):
-    """the head on the post. post: lolled forward, the face in its own shadow. house: turned over its shoulder to the farmhouse
-    (up and to the left of the post), further round than a neck goes. lane: up, and facing whoever comes up the lane"""
+    """the head on the post. post: lolled forward, the face in its own shadow. house: turned over its shoulder and tipped up to
+    the farmhouse (up and to the left of the post): the crown rolled away, only the edge of the face left. lane: up, and facing whoever comes up the lane"""
     if pose == 'lane':
-        return tilt('head_S', 'stem_S', 0, 3)
+        return tilt('head_S', 'stem_S', 0, 0)
     if pose == 'house':
-        x = {'S': 5, 'N': 5, 'E': 10}[f]
-        return [('head_W', x, 2), ('stem_N', x - 7, 0)]
+        x = {'S': -3, 'N': -3, 'E': 1}[f]
+        return [('head_house', x, 2), ('stem_house', x, 2)]
     if f == 'S':
         return [('head_S_bow', 0, 0), ('stem_bow', 0, 0)]
     if f == 'N':
-        return tilt('head_N', 'stem_N', 2, 4)
+        return tilt('head_N', 'stem_N', 2, 0)
     return [('head_%s_bow' % f, -2 if f == 'E' else 2, 2), ('stem_%s_bow' % f, -2 if f == 'E' else 2, 2)]
 
 
@@ -87,9 +87,9 @@ def hollow_parts(pose, f):
         if pose == 'stand':
             return [('leg_L', 0, 0), ('leg_R', 0, 0)] + back + [('neck', 0, 0), (coat, 0, 0), ('hand_L', 0, 0), ('hand_R', 0, 2),
                     ('arm_L', 0, 0), ('arm_R', 0, 0), (head, 0, 0 if f == 'S' else -2), (stem, 0, 0 if f == 'S' else -2)]
-        if pose == 'step' and f == 'S':      # the near stick comes through the coat's split; one shoulder down, the other hand out; the head low
+        if pose == 'step' and f == 'S':      # the near stick comes through the coat's split; one shoulder down, the other claw out at us; the head low
             return [('stepfar_S', 0, 0), ('collar_back', -2, 4), ('neck', -2, 0, (54, 70)), ('coat_step_S', 0, 0), ('stepleg_S', 0, 0),
-                    ('hand_R', 2, 8), ('arm_R', 2, 6), ('stephand_L', 0, 0), ('steparm_L', 0, 0)] + tilt(head, stem, -3, 9)
+                    ('hand_R', 2, 8), ('arm_R', 2, 6), ('steparm_L', 0, 0), ('stephand_L', 0, 0)] + tilt(head, stem, -3, 9)
         if pose == 'step':                   # going away: the near stick pushing off, one arm held out as if the bar were still in it
             return [('stepfar_N', 0, 0), ('stepleg_N', 0, 0), ('neck', 2, 0), ('posthand_R', -1, 3), ('sleeve_R', 1, 2), ('coat_step_N', 0, 0),
                     ('hand_L', 0, 7), ('arm_L', 0, 6)] + tilt(head, stem, 3, 8)
@@ -190,13 +190,13 @@ def today_hollow(pose, f):
     return np.array(im.convert('RGBA').crop((k * 96, r * 176, k * 96 + 96, r * 176 + 176)))
 
 
-def round1(who, pose, f):
-    """round 1's own frame of the pose (locked/creatures_r1: one sheet each, rows the poses, columns the facings), or None"""
-    rows, cols = {'hollow': (('post', 'stand', 'step'), 'SENW'), 'crow': (tuple(CROW_POSES), 'E'), 'tuck': (('stand', 'sit', 'growl'), 'SE')}[who]
-    if pose not in rows:
+def earlier(who, pose, f, n=2):
+    """round n's own frame of the pose (locked/creatures_r<n>: one sheet each, rows the poses, columns the facings), or None"""
+    rows, cols = {'hollow': (('post', 'stand', 'step') if n == 1 else ('post', 'house', 'lane', 'stand', 'step'), 'SENW'), 'crow': (tuple(CROW_POSES), 'E'), 'tuck': (('stand', 'sit', 'growl'), 'SE')}[who]
+    if pose not in rows or f not in ONLY.get(pose, f):
         return None
     w, h, _, _ = CELL[who]
-    im = Image.open(os.path.join(HERE, 'locked', 'creatures_r1', who + '.png')).convert('RGBA')
+    im = Image.open(os.path.join(HERE, 'locked', 'creatures_r%d' % n, who + '.png')).convert('RGBA')
     x, y = cols.index(f) * w, rows.index(pose) * h
     return np.array(im.crop((x, y, x + w, y + h)))
 
@@ -313,7 +313,7 @@ def night_game(img, lantern=None, eyes=(), glow=None, moon=.0945):
     """full night as the game lights it (src/night362.js, src/main.js, src/lantern.js; read only): the light map is black but
     for the lantern's pool (radius 10 m, squashed .78, the flame's falloff) and the Hollow's eye glow (radius 10); the frame is
     multiplied by it, then the moonlit grade (blue, squared, a full moon with a lantern in the hand) is added. glow: per pixel, how
-    much of its own colour the engine would draw on the glow layer (0: none; NOT in the game today; the install would add it)"""
+    much of each of its own three colours the engine would draw on the glow layer (0: none; NOT in the game today; the install would add it)"""
     h, w = img.shape[:2]
     yy, xx = np.mgrid[0:h, 0:w].astype(float)
     L = np.zeros((h, w, 3))
@@ -334,7 +334,7 @@ def night_game(img, lantern=None, eyes=(), glow=None, moon=.0945):
     g = 255 * moon
     out += cold * cold / 255 * np.array((g, g, g * 1.08)) / 255 + np.array((.35, .5, 1))
     if glow is not None:
-        out = np.where(glow[..., None] > 0, img * glow[..., None], out)
+        out = np.where(glow > 0, img * glow, out)
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
@@ -360,16 +360,23 @@ def her(f='S'):
     return HS.frame_rgba(None, 'bob', f)
 
 
-def hollow_scene(dists, f, pose='stand', candle=False, art=None, w=None, h=260):
+def heat(d):
+    """creatures_f.HOLLOW_HEAT at a distance: the lights' strength, the face's own colour"""
+    m = [t[0] for t in G.HOLLOW_HEAT]
+    return np.interp(d, m, [t[1] for t in G.HOLLOW_HEAT]), np.array([np.interp(d, m, [t[2][k] for t in G.HOLLOW_HEAT]) for k in range(3)])
+
+
+def hollow_scene(dists, f, pose='stand', candle=False, art=None, w=None, h=260, hot=None):
     """night on the farm: her with her tin lantern (standing S), the Hollow at each distance (metres) to her side, facing her or
     f. candle: the carved face drawn on the light layer and its light moved onto it (creatures_f.HOLLOW_CANDLE, for the
-    install); without it the scene is the game's light as it is today. art: another RGBA maker (today's)"""
+    install), burning hotter as it nears; without it the scene is the game's light as it is today. art: another RGBA maker
+    (today's, an earlier round's); hot: that round's own heat"""
     w = w or 2 * 24 + 32 * int(max(dists) + 3)
     img = farm_ground(w, h)
     hx, hy = 60, h - 40
     foot_shadow(img, hx, hy, 9)
     over(img, her('S'), hx - 24, hy - 60)
-    glow = np.zeros((h, w))
+    glow = np.zeros((h, w, 3))
     eyes = []
     _, _, ax, ay = CELL['hollow']
     for d in dists:
@@ -377,20 +384,21 @@ def hollow_scene(dists, f, pose='stand', candle=False, art=None, w=None, h=260):
         a = (art or (lambda p, q: rgba('hollow', p, q)))(pose, f)
         foot_shadow(img, x, y, 16)
         over(img, a, x - ax, y - ay)
-        dim = 1
+        dim, tint = (hot or heat)(d)
         if f != 'N' and pose not in DAY:
             if candle:
-                dim = np.interp(d, *zip(*G.HOLLOW_DIM)) if art is None else 1
                 sx, sy = (G.HOLLOW_STOOP[f] if art is None else (3, 5)) if pose == 'step' else (0, 0)
-                for tab in (G.HOLLOW_CANDLE, G.HOLLOW_SPILL)[:2 if art is None else 1]:
-                    gx, gy, gr, col, k = tab[f]
+                for gx, gy, gr, col, k in (G.HOLLOW_CANDLE[f], G.HOLLOW_SPILL[f]):
                     eyes.append((x + gx + sx, y + gy + sy, gr, col, k * dim))
+                if pose == 'step' and f == 'S' and art is None:
+                    gx, gy, gr, col, k = G.HOLLOW_CLAW
+                    eyes.append((x + gx, y + gy, gr, col, k * dim))
             else:
                 eyes.append((x + dict(E=1, W=-1).get(f, 0) * 9, y - 146, 10, (255, 90, 20), .9))     # main.js, today's place
         if candle:
             lit = [C.hexrgb(G.HOLLOW_PAL[ch]) for ch in 'xyz']
             Y, X = np.nonzero(np.any([(a[..., :3] == q).all(-1) for q in lit], 0) & (a[..., 3] > 0))
-            glow[Y + y - ay, X + x - ax] = dim if f != 'N' else 0
+            glow[Y + y - ay, X + x - ax] = tint if f != 'N' else 0
     return night_game(img, (hx + .0, hy + 10, hx + 6, hy - 10), eyes, glow if candle else None)
 
 

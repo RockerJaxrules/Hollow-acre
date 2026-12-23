@@ -5,10 +5,10 @@
 
   hollow_1x / _4x, hollow_grey_4x, hollow_night_4x     the Hollow: rows post, house, lane, stand, step; columns S E N W; transparent
                                                        (night: on the farm's own grass under the moon grade)
-  hollow_rounds_1x / _4x       each redrawn pose three deep: this round, round 1 (locked/creatures_r1), today's
+  hollow_rounds_1x / _4x       each redrawn pose three deep: this round, round 2 (locked/creatures_r2), today's
   hollow_scale_1x / _3x        by day on the farm's grass, her locked idle frame beside it, for its size
   hollow_lantern_1x / _3x      full night as the game lights it (creatures.night_game): she stands in her lantern's pool, the Hollow
-                               at three distances: this round standing W, standing S and stepping S, round 1, today's in its light
+                               at three distances: this round standing S, stepping S and standing W, round 2, today's in its light
   crow_*, tuck_*, *_rounds_*   the same sheets for the crow (one row) and Tuck (rows S, E); crow_fly.gif the beat at the game's pace
   scale_all_1x / _3x           all three beside her on the farm's grass
 Nothing from any reference library is copied here; the comparisons are added by the coordinator. The brief is by hand.
@@ -103,14 +103,14 @@ def both(a, out, name, big=3):
 
 
 def rounds(who, cols, rows, s, tw):
-    """rows: (label, [(pose, facing) or None, ...]); each row three deep: this round, round 1, today's. An empty layer is left out"""
+    """rows: (label, [(pose, facing) or None, ...]); each row three deep: this round, round 2, today's. An empty layer is left out"""
     def today(p, f):
         if who == 'crow':
             return today_crow('perch' if p == 'turned' else p)
         return K.today_hollow(p, f) if who == 'hollow' else None
     R, L = [], []
     for lab, cells in rows:
-        for nm, fn in (('this round', K.rgba), ('round 1', K.round1), ('today', None)):
+        for nm, fn in (('this round', K.rgba), ('round 2', K.earlier), ('today', None)):
             r = [None if c is None else (fn(who, *c) if fn else today(*c)) for c in cells]
             if any(a is not None for a in r):
                 R.append(r)
@@ -156,9 +156,10 @@ def main(out):
             (K.rgba('hollow', 'post', 'S'), H, 356, 14, 0)]
     both(day(allr, 412, 196, 182), out, 'scale_all')
     D = [3, 5.5, 9]
-    old = lambda p, f: K.round1('hollow', p, f)
-    both(np.vstack([K.hollow_scene(D, 'W', candle=True, h=236), K.hollow_scene(D, 'S', candle=True, h=236), K.hollow_scene(D, 'S', 'step', candle=True, h=236),
-                    K.hollow_scene(D, 'S', candle=True, art=old, h=236), K.hollow_scene(D, 'S', art=K.today_hollow, h=236)]), out, 'hollow_lantern')
+    old = lambda p, f: K.earlier('hollow', p, f)
+    was = lambda d: (np.interp(d, D, (1, .84, .66)), np.full(3, np.interp(d, D, (1, .84, .66))))      # (round 2's own dimming)
+    both(np.vstack([K.hollow_scene(D, 'S', candle=True, h=236), K.hollow_scene(D, 'S', 'step', candle=True, h=236), K.hollow_scene(D, 'W', candle=True, h=236),
+                    K.hollow_scene(D, 'S', candle=True, art=old, hot=was, h=236), K.hollow_scene(D, 'S', art=K.today_hollow, h=236)]), out, 'hollow_lantern')
     fr = []
     for p in ('fly0', 'fly1', 'fly2', 'fly1'):
         g = K.farm_ground(40, 32)
