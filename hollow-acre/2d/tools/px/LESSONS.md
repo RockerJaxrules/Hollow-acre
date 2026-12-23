@@ -7442,3 +7442,18 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   moustache. Let the rib be a change of plane there, and keep the rind's own colour between eye and mouth.
 - [P4.9 creatures, the r5 verdict] **Breathing in lifts the head; it never lowers it onto the collar.** One px down hid the whole band.
 - [P4.9 creatures, the r5 verdict] A tail seen from behind hangs to one side and comes out past the body, or it is a trunk between two ears.
+- [P3 the town's men 1, verdict: two blind critics] **Six or seven rows of lift is a peg-leg's hop, four is a step**, and the boot in the air keeps the
+  planted one's full width, one row shorter and rounded under the toe: narrowed to a point it was a stump. Facing us and away a planted foot then goes
+  1 px a frame, so the row in people3.js needs its own frames to a metre (ns 13.3, Caitlyn's).
+- [P3 the town's men 1, verdict: two blind critics] **In the passing step the foot in the air trails 4 px behind the planted one, 2 rows up**: drawn level
+  with it, one boot hides the other and he has one leg.
+- [P3 the town's men 1, verdict: two blind critics] **A moustache that curls round a pale notch is a shouting mouth.** One solid wedge under the nose, its
+  lower edge falling away to the back, and plain skin under it. Under white whiskers a lip is a gnome's: two lobes over it and one dark gap.
+- [P3 the town's men 1, verdict: two blind critics] **A load is carried only if a hand and a shoulder are seen under it, in every facing.** Behind his head
+  Abel's sack floated; with the near fist on its corner it weighs.
+- [P3 the town's men 1, my own notes] **A fish's tail in a basket**: narrow lobes that go up are ears (a cat, then a hare). Lobes that go out sideways, 11 px
+  wide over a stalk of 2, a white belly, a blue back, spots.
+- [P3 the town's men 1, my own notes] **Huge is shoulders, not height**: 2 px a side and 2 rows up beside the beard, so the head sinks between them,
+  did more than any row of leg. A heavy tool hangs still while the other arm swings.
+- [P3 the town's men 1, my own notes] **A sit is a lap and two arms.** The standing body cut under the ribs, 3 px lower, his own head on it, a lap in S, N and E
+  (thighs 4 rows, the far foot the same boot 7 px back and a step darker): three small grids a man, and he sits in every scene.

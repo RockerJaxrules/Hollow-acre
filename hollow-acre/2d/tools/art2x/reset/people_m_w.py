@@ -9,8 +9,8 @@ HALE is stiff and slow: the Bible never swings; his coat ends at mid thigh, so b
 shoulders and head go over the planted foot. SILAS stoops: his head and shoulders lead, his arms hang. He leaves the spade
 at home: no sheet of his carries it. Stand-ins until the men pass their critics; the player is not in here.
 
-One ground speed, 3 px a frame, in every facing: a planted foot goes back 3 px a frame, so it keeps its place on the ground (facing us
-or away that is up or down the screen). The foot in the air stays in view, toe down facing us, its sole to us facing away.
+Side on the ground goes 3 px a frame and a planted foot keeps its place on it. Facing us and away a planted foot goes 1 px a frame
+and slides (the price of keeping the foot in the air in view, 4 rows up at most). Its toe is down facing us, its sole to us facing away.
 Legs and arms are typed once, facing E. A far leg is the same drawing one step darker (FAR). Facing W a part's outline is
 turned round and its light stays on the left (people_m3_g.turn): no face, book or scarf is made that way.
 """
@@ -94,12 +94,15 @@ HALE_LEG = [R(t) for t in ("""
 59 15 oZYYXXo
 60 16 oooooo
 """, """
-52 20 oMMHo
-53 19 oMMHo
-54-57 18 oMMHo
-58 17 oZYYXXoo
-59 17 oZYYYXXXo
-60 17 ooooooooo
+52 21 oMMHo
+53 20 oMMHo
+54 19 oMMHo
+55 18 oMMHo
+56 17 oMMHo
+57 16 oZYYXo
+58 16 oZYYXXXo
+59 16 oZYYYXXo
+60 17 ooooooo
 """, """
 52 23 oMMHo
 53 24 oMMHo
@@ -184,14 +187,14 @@ HOLLIS_LEG = [R(t) for t in ("""
 """, """
 50 20 oNMMMMHHHHo
 51 20 oNMMMMHHHHo
-52 20 oNMMMMHHHo
-53 20 oNMMMHHHo
-54 19 oHHHHHHGo
-55 19 oZYYYYXXo
-56 19 oZYYYYXXXoo
-57 19 oZYYYYYXXXXo
-58 19 oZZYYYYYXXXo
-59 19 oooooooooooo
+52 19 oNMMMMHHHo
+53 18 oNMMMHHHo
+54 16 ooHHHHHGo
+55 15 oZYYYYXXo
+56 15 oZYYYYXXXoo
+57 15 oZYYYYYXXXXo
+58 15 oZZYYYYYXXXo
+59 16 ooooooooooo
 """, """
 50 20 oNMMMMHHHHo
 51 22 oNMMMMHHHo
@@ -272,14 +275,16 @@ SILAS_LEG = [R(t) for t in ("""
 59 14 ooyxYXXo
 60 16 oooooo
 """, """
-49-52 20 oNMHo
-53 20 oNMHo
-54 19 oNHHo
-55 18 oHHGo
-56 18 oZYXXo
-57 18 oxYXXXoo
-58 17 oyxxYXXXvo
-59 17 oooooooooo
+49-50 21 oNMHo
+51 20 oNMHo
+52 19 oNMHo
+53 18 oNMHo
+54 17 oNHHo
+55 16 oHHGo
+56 15 oZYXXo
+57 15 oxYXXXoo
+58 14 oyxxYXXXvo
+59 15 ooooooooo
 """, """
 49-50 20 oNMHo
 51 21 oNMHo
@@ -372,9 +377,9 @@ LEG = {
     'hollis': {'L': R("51-52 14 oNNNMMMMHHo\n53 14 ooNMMMMHHHo\n54-60 16 oNMMMMHHo"), 'R': R("51-53 24 oMMMMHHHGo\n54-60 24 oMMMHHHGo")},
     'silas': {'L': R("49-60 18 oNMHo"), 'R': R("49-60 25 oMHGo")},
 }
-# the sole's row by step. The ground goes 3 px a frame: from step 2 to step 4 the planted sole goes with it, up the screen when he faces
-# us, down when he faces away; step 1 is the heel landing. Steps 5 to 7 are in the air
-STEP = {'S': [62, 63, 60, 57, 56, 56, 58, 61], 'N': [56, 57, 60, 63, 63, 61, 58, 55]}
+# the sole's row by step, for every man facing us and away (people_t.py walks by this table too). Steps 1 to 5 are on the ground, 6 to 8 in the
+# air: the foot in the air is never more than 4 rows over the other one (more is a peg-leg's hop). The planted foot goes a px a frame
+STEP = {'S': [62, 61, 60, 59, 58, 58, 58, 60], 'N': [58, 59, 60, 61, 62, 61, 59, 58]}
 
 # ---- the arms ------------------------------------------------------------------------------------------------------------
 HOLLIS_SIDE = {n: R("39 19 oqqnnmo\n40-41 18 oqqqnnmo\n" + t) for n, t in {
@@ -845,7 +850,7 @@ def track(out):
                 text.append('  frame %d  %s' % (k + 1, '  '.join('%d-%d' % (p + x, q + x) for p, q in runs(who, f, k + 1))))
             rows.append(im)
         for f in 'SN':
-            text.append('%s facing %s: the sole\'s row by step %s: 3 px a frame from step 2 to step 4, then in the air' % (who, f, STEP[f]))
+            text.append('%s facing %s: the sole\'s row by step %s: a px a frame from step 1 to step 5, then in the air' % (who, f, STEP[f]))
     pad = [np.pad(r, ((0, 0), (0, 6), (0, 0)), constant_values=110) for r in rows]
     im = Image.fromarray(np.vstack([np.hstack(pad[i:i + 2]) for i in range(0, len(pad), 2)]))
     im.resize((im.width * s, im.height * s), Image.NEAREST).save(os.path.join(out, 'ground_track_4x.png'))

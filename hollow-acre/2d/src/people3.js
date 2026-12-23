@@ -12,10 +12,14 @@
 const PEOPLE3={
   mae:pe3Row('mae',{h:46,fps:10,ns:13.3,eye:[-32,-5,6],hand:{S:[-10,-11],N:[10,-11],E:[-2,-11],W:[-3,-11]}}),
   agnes:pe3Row('agnes',{h:43,fps:8,fpm:13.3,v:.6,eye:[-24,-6,6],hand:{S:[0,-6],N:[0,-10],E:[8,-8],W:[-7,-8]}}),
-  // stand-ins until the men pass their critics (drawn in reset/people_m_w.py)
-  hale:pe3Row('hale',{h:49,fps:7,eye:[-34,-5,5,-4,4],hand:{S:[-12,-11],N:[12,-11],E:[0,-10],W:[-4,-12]},book:1}),
-  hollis:pe3Row('hollis',{h:47,fps:9,eye:[-31,-6,6,-4,2],hand:{S:[15,-10],N:[-16,-10],E:[-2,-10],W:[-3,-12]},sit:1}),
-  silas:pe3Row('silas',{h:48,fps:8,eye:[-32,-7,7,-5,3],hand:{S:[-14,-9],N:[12,-9],E:[-10,-9],W:[-2,-10]},sit:1}),
+  // stand-ins until the men pass their critics (drawn in reset/people_m_w.py, the town's men in people_t.py)
+  hale:pe3Row('hale',{h:49,fps:7,ns:13.3,eye:[-34,-5,5,-4,4],hand:{S:[-12,-11],N:[12,-11],E:[0,-10],W:[-4,-12]},book:1}),
+  hollis:pe3Row('hollis',{h:47,fps:9,ns:13.3,eye:[-31,-6,6,-4,2],hand:{S:[15,-10],N:[-16,-10],E:[-2,-10],W:[-3,-12]},sit:1}),
+  silas:pe3Row('silas',{h:48,fps:8,ns:13.3,eye:[-32,-7,7,-5,3],hand:{S:[-14,-9],N:[12,-9],E:[-10,-9],W:[-2,-10]},sit:1}),
+  gideon:pe3Row('gideon',{h:49,fps:8,ns:13.3,eye:[-34,-8,7,-4,3],hand:{S:[-17,-12],N:[16,-12],E:[-4,-12],W:[-14,-13]},sit:1}),
+  abel:pe3Row('abel',{h:48,fps:9,ns:13.3,eye:[-32,-7,6,-5,3],hand:{S:[-15,-9],N:[14,-9],E:[-2,-9],W:[2,-9]}}),
+  otto:pe3Row('otto',{h:44,fps:9,ns:13.3,eye:[-29,-7,6,-4,3],hand:{S:[-15,-10],N:[14,-10],E:[-2,-10],W:[2,-10]},sit:1}),
+  dunn:pe3Row('dunn',{h:54,fps:8,ns:13.3,eye:[-34,-5,4,-5,3],hand:{S:[6,-13],N:[12,-12],E:[9,-15],W:[-9,-15]},sit:1}),
 };
 function pe3Row(id,o){return Object.assign({s:'p3_'+id,black:'p3_'+id+'_black',fpm:10.7,walk:[1,8],idle:[4,3]},o);}   // (cut3.js reads this table too)
 const PE3={on:{},at:{}};   // on: whose pictures are in; at: the ground each has covered
