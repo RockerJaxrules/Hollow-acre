@@ -187,9 +187,9 @@ const TILE_TOOLS=new Set(['hoe','can','seed','fert','pick']);
   addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;if(!onWorld(e)){TAP.mouse=null;return;}TAP.mouse={x:e.clientX,y:e.clientY};},{passive:true});
   addEventListener('pointerleave',()=>{TAP.mouse=null;});
   addEventListener('pointerdown',e=>{if(!onWorld(e))return;if(PLACE&&PLACE.on)return;if(e.pointerType==='mouse'&&e.button!==0&&e.button!==2)return;A.init&&A.init();
-    down={x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId,btn:e.button};});
+    down={x:e.clientX,y:e.clientY,t:e.timeStamp,id:e.pointerId,btn:e.button};});   // when the finger touched, not when a slow phone got round to it
   addEventListener('pointerup',e=>{const d0=down;down=null;if(!d0||e.pointerId!==d0.id)return;if(PLACE&&PLACE.on)return;if(S.mode!=='play'||S.paused)return;
-    if(Math.hypot(e.clientX-d0.x,e.clientY-d0.y)>14||performance.now()-d0.t>420)return;
+    if(Math.hypot(e.clientX-d0.x,e.clientY-d0.y)>14||e.timeStamp-d0.t>420)return;
     const right=e.pointerType==='mouse'&&d0.btn===2;
     if(fishing()&&!right){if(!P.anim)fishAct();return;}if(P.anim||(typeof MG!=='undefined'&&MG.on))return;
     const [wx,wz]=screenToWorld(e.clientX,e.clientY);const T=tapTarget(wx,wz);
