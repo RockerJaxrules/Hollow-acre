@@ -1,0 +1,3431 @@
+[
+ {
+  "h": "@scene ep_her_letters | farmhouse",
+  "rows": [
+   [
+    "*",
+    "He’s got his glasses on, and he isn’t looking at the page. He’s looking at your mouth. | mus: Valley, piano | wait: 1.2"
+   ],
+   [
+    "l",
+    "elias",
+    "neutral",
+    "Go back a bit. What sort of window?",
+    null
+   ],
+   [
+    "?",
+    "‘It looks up a mountain. It’s got a good sill.’"
+   ],
+   [
+    "r",
+    "elias",
+    "warm",
+    "A good sill. (He nods for some time.) She’d have a plant on that.",
+    null
+   ],
+   [
+    "?",
+    "It doesn’t give the measurements."
+   ],
+   [
+    "r",
+    "elias",
+    "warm",
+    "She’d have told me. She’d have paced it. (He nods for some time.) She’d have a plant on that.",
+    null
+   ],
+   [
+    "l",
+    "elias",
+    "neutral",
+    "I thought she’d be cross. Forty-five years, I’ve been getting ready for her to be cross.",
+    null
+   ],
+   [
+    "?",
+    "She asked you to come."
+   ],
+   [
+    "r",
+    "elias",
+    "neutral",
+    "I know. (He’s got the envelope against his front.) I couldn’t have left it, kid. Who’d have done the lamp?",
+    null
+   ],
+   [
+    "?",
+    "She wrote three times. That’s quite cross."
+   ],
+   [
+    "r",
+    "elias",
+    "laughing",
+    "That’s *furious*, for her. (He’s got the envelope against his front.) I couldn’t have left it, though. Who’d have done the lamp?",
+    null
+   ],
+   [
+    "l",
+    "elias",
+    "neutral",
+    "Give me the pen. (He writes one line. He turns it so you can see.)",
+    null
+   ],
+   [
+    "*",
+    "*There’s a window here too. E.* | hold: 2.4"
+   ]
+  ]
+ },
+ {
+  "h": "@scene ep_first_bag | post",
+  "rows": [
+   [
+    "*",
+    "The counter. The box, with its slot. The dead-letter crate, with its lid off, and there’s nothing in it. | wait: 1.2"
+   ],
+   [
+    "l",
+    "june",
+    "neutral",
+    "That’s all of them. Out. Thirty years. (She’s holding the sack like a baby.) I don’t know what goes in the box, now.",
+    null
+   ],
+   [
+    "l",
+    "caitlyn",
+    "warm",
+    "This does. (It’s an inch thick. It’s got string round it.) It’s only the first bit.",
+    null
+   ],
+   [
+    "?",
+    "And this. Coldwater. Please."
+   ],
+   [
+    "r",
+    "june",
+    "warm",
+    "(She weighs it. She stamps it. She does it so gently it doesn’t take, and does it again.) That’s gone, then.",
+    null
+   ],
+   [
+    "?",
+    "Is it extra, for a mountain?"
+   ],
+   [
+    "r",
+    "june",
+    "laughing",
+    "It’s *uphill*! (She stamps it. She does it so gently it doesn’t take, and does it again.) That’s gone, then.",
+    null
+   ],
+   [
+    "l",
+    "june",
+    "afraid",
+    "I’ve never said that before. (She says it again.) That’s gone.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@talk crowd ep_platform",
+  "rows": [
+   [
+    "l",
+    "wes",
+    "warm",
+    "I’ve got a ticket! Return! I’m going one stop and I’m coming *back*! I’ve got a job on!",
+    null
+   ],
+   [
+    "l",
+    "rook",
+    "neutral",
+    "The landlord’s given up the lease. (He’s got his punch in his hand. He puts it away.) One’s rather at a loose end.",
+    null
+   ],
+   [
+    "l",
+    "rook",
+    "neutral",
+    "We call at Tallowbridge. (He’s reading it.) At Fallow Bridge. At... I don’t believe I’ve ever *called* anywhere.",
+    null
+   ],
+   [
+    "l",
+    "emmanuel",
+    "neutral",
+    "(One foot on the step. One foot on the platform. He leans.) It doesn’t move. (He’s delighted.) It’s just *there*.",
+    null
+   ],
+   [
+    "l",
+    "jean",
+    "neutral",
+    "Somebody’s singing my song. (She’s stopped, with a tray.) That’s verse nine. She’s got verse nine *wrong*.",
+    null
+   ],
+   [
+    "l",
+    "ada",
+    "laughing",
+    "(From the bench.) Then come and sing it *right*! You’ve had the time!",
+    null
+   ],
+   [
+    "l",
+    "gedge",
+    "neutral",
+    "I seem to have had a long lie-down. (He’s got a bandage in a bow, and a cup of tea.) Did I miss lunch?",
+    null
+   ],
+   [
+    "l",
+    "hargis",
+    "neutral",
+    "I said I’d get off tomorrow. (He looks at the platform. He looks at his watch.) Well. It’s tomorrow.",
+    null
+   ],
+   [
+    "l",
+    "lyman",
+    "warm",
+    "(He’s stood in front of Ida. He raps on the bench.) *Faster*, Ida. If you like.",
+    null
+   ],
+   [
+    "l",
+    "ida",
+    "laughing",
+    "(She’s got both hands over her face.) Oh, you dreadful old man, I *was* going faster!",
+    null
+   ],
+   [
+    "l",
+    "hester",
+    "warm",
+    "I’ll have the buffet open to the sea, dear. Is there still a sea? We’ll find out.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ep_points | marrow_halt",
+  "rows": [
+   [
+    "l",
+    "dunn",
+    "neutral",
+    "It’s never been thrown. My dad oiled it, every Sunday, in case. I’ve oiled it. In *case*.",
+    null
+   ],
+   [
+    "l",
+    "harlan",
+    "neutral",
+    "Well, go on, son. It won’t bite.",
+    null
+   ],
+   [
+    "?",
+    "Together."
+   ],
+   [
+    "r",
+    "dunn",
+    "neutral",
+    "On three. (He’s got his badge straight.) One. Two.",
+    null
+   ],
+   [
+    "?",
+    "Is there a form?"
+   ],
+   [
+    "r",
+    "dunn",
+    "warm",
+    "There is. I’ve filled it in. It says ‘Yes.’ On three. One. Two.",
+    null
+   ],
+   [
+    "*",
+    "The lever comes over like a door in a house you’d thought was shut up. Down the line, a long way off, a green light. | sfx: iron | wait: 2.4"
+   ],
+   [
+    "l",
+    "dunn",
+    "warm",
+    "(To the clipboard.) Opened.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ep_the_hole | churchyard",
+  "rows": [
+   [
+    "*",
+    "Grandpa’s on a kitchen chair, at the edge, with a mug. | mus: Valley, light | wait: 1.0"
+   ],
+   [
+    "l",
+    "elias",
+    "neutral",
+    "That’s a lovely hole. I’m sorry to have put you to it.",
+    null
+   ],
+   [
+    "l",
+    "silas",
+    "warm",
+    "It was a pleasure. It’s a shame to waste it. You’re *sure*?",
+    null
+   ],
+   [
+    "l",
+    "elias",
+    "neutral",
+    "Not today.",
+    null
+   ],
+   [
+    "?",
+    "I cried at this, you know."
+   ],
+   [
+    "r",
+    "elias",
+    "neutral",
+    "Did you? (He looks down it.) I’m sorry, kid. I’d have sent a note.",
+    null
+   ],
+   [
+    "?",
+    "The egg sandwiches were good."
+   ],
+   [
+    "r",
+    "elias",
+    "neutral",
+    "I heard there was *ham*. (He looks down it.) I’m sorry, kid. I’d have sent a note.",
+    null
+   ],
+   [
+    "*",
+    "You shovel. It takes a while. Silas pats it flat with his hat, as promised. | wait: play"
+   ],
+   [
+    "l",
+    "silas",
+    "laughing",
+    "What do I do with the *stone*?",
+    null
+   ],
+   [
+    "l",
+    "elias",
+    "neutral",
+    "Lay it flat, by my back door. It’s a good step. (He finishes his tea.) I never liked the font.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@talk elias ep_the_jobs",
+  "rows": [
+   [
+    "l",
+    "elias",
+    "neutral",
+    "Nobody’s plowed this since 1871. (He’s got a handful of it.) Smell that. No, *smell* it. That’s what all the fuss was about.",
+    null
+   ],
+   [
+    "l",
+    "elias",
+    "warm",
+    "Straight’s not important. Straight’s for people with neighbors.",
+    null
+   ],
+   [
+    "l",
+    "elias",
+    "neutral",
+    "Nell’s made this for two. I never asked her. (The bench. He sits at one end of it.) It’s got the road in it.",
+    null
+   ],
+   [
+    "l",
+    "elias",
+    "neutral",
+    "I cut our letters on the last one. She said it was vandalism, and she held the lamp.",
+    null
+   ],
+   [
+    "l",
+    "elias",
+    "neutral",
+    "You’ve put a turnip where I’d have put a bean. (He’s got the order book.) No. No, I see it. That’s better.",
+    null
+   ],
+   [
+    "l",
+    "elias",
+    "warm",
+    "Caitlyn’s been up. She’s told me I’m thin. I said I’ve been in a *field*. She said that’s no excuse.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@talk everett ep_elias_shelf",
+  "rows": [
+   [
+    "l",
+    "everett",
+    "neutral",
+    "You put up my shelf. (To Elias.) It’s still up.",
+    null
+   ],
+   [
+    "l",
+    "elias",
+    "neutral",
+    "You asked me what was on the hill. You were six. I said, ‘Write it down.’ (He shakes Everett’s hand.) And you did.",
+    null
+   ],
+   [
+    "l",
+    "everett",
+    "warm",
+    "(Going, on the way home. To himself.) It was ‘and you *did*’. It wasn’t just ‘you did’.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ep_the_map | coyle_store",
+  "rows": [
+   [
+    "*",
+    "A tin of peaches, a tin of peaches, a stapler, Tobias’s elbow. It’s as big as the counter. It’s got everything on it. | wait: 1.4"
+   ],
+   [
+    "l",
+    "everett",
+    "neutral",
+    "I’ve taken off the Strange Things. I’ve kept them, in a folder. But they’re not *on* it.",
+    null
+   ],
+   [
+    "?",
+    "There’s no tall man."
+   ],
+   [
+    "r",
+    "everett",
+    "neutral",
+    "No. I got as far as his hat. Then I thought, that isn’t where he is. He isn’t anywhere.",
+    null
+   ],
+   [
+    "?",
+    "You’ve missed a bit."
+   ],
+   [
+    "r",
+    "everett",
+    "neutral",
+    "That’s the hill. I did his hat. Then I thought, that isn’t where he is. He isn’t anywhere.",
+    null
+   ],
+   [
+    "l",
+    "everett",
+    "neutral",
+    "So it’s just white. It’s yours. You can say what goes there. I’ve got all the colors.",
+    null
+   ],
+   [
+    "*",
+    "In play: a tree. A pumpkin. A bench. *Nothing, thanks.* | wait: play"
+   ],
+   [
+    "l",
+    "everett",
+    "warm",
+    "(He draws it. He uses the eraser once, very lightly.) There. I’ve got to start on the next bit, now.",
+    null
+   ],
+   [
+    "?",
+    "What’s the next bit?"
+   ],
+   [
+    "r",
+    "everett",
+    "neutral",
+    "(He turns it over. The other side’s blank.) Everything after the edge.",
+    null
+   ],
+   [
+    "?",
+    "You’ve run out of valley."
+   ],
+   [
+    "r",
+    "everett",
+    "neutral",
+    "I know! (He turns it over. The other side’s blank.) So it’s everything after the edge.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ep_the_sign | the pull-off on Route 9",
+  "rows": [
+   [
+    "*",
+    "MARROW HOLLOW, and the back of it, and the road going on. He’s turned the engine off. | mus: Wind, but nicely | wait: 1.4"
+   ],
+   [
+    "l",
+    "hollis",
+    "neutral",
+    "I’ve not seen it from here. (He walks round it. He walks round it again.) It’s a bit small.",
+    null
+   ],
+   [
+    "?",
+    "You drove straight out."
+   ],
+   [
+    "r",
+    "hollis",
+    "neutral",
+    "I had the sun on my left. (He’s checking.) And it stayed there. And then it was *behind* me.",
+    null
+   ],
+   [
+    "?",
+    "It was the car."
+   ],
+   [
+    "r",
+    "hollis",
+    "laughing",
+    "It was *not* the... (He sits down on the step of the truck. He laughs till he has to hold on to it.)",
+    null
+   ],
+   [
+    "*",
+    "He’s brought a brush. On the back, for people going the other way: COME BACK. He looks at it. He adds something. | wait: 2.0"
+   ],
+   [
+    "*",
+    "*COME BACK. (YOU CAN.)* | hold: 2.0"
+   ]
+  ]
+ },
+ {
+  "h": "@scene ep_fallow_bridge | main_street",
+  "rows": [
+   [
+    "l",
+    "corwin",
+    "neutral",
+    "I only came in for directions. (He’s got the keys. He’s shaking your hand.) I’ve had them now. Thank you very much.",
+    null
+   ],
+   [
+    "l",
+    "arkle",
+    "afraid",
+    "(In the passenger seat.) Is it meant to be *this* low?",
+    null
+   ],
+   [
+    "?",
+    "Will you come back?"
+   ],
+   [
+    "r",
+    "corwin",
+    "warm",
+    "Will I! I’ve left the kettle on. (He has.) Somebody’s got to be here if someone else wants directions.",
+    null
+   ],
+   [
+    "?",
+    "Left at the falls, isn’t it?"
+   ],
+   [
+    "r",
+    "corwin",
+    "laughing",
+    "It’s *straight on*! It was always straight on! (He’s left the kettle on.) I’ll be back. Somebody’s got to be here.",
+    null
+   ],
+   [
+    "*",
+    "It goes up the hill, past the sign. It doesn’t come down the other side. You wait, to be sure. | wait: 2.6"
+   ]
+  ]
+ },
+ {
+  "h": "@own caitlyn ep",
+  "rows": [
+   [
+    "l",
+    "caitlyn",
+    "warm",
+    "It’s stuck to my *eyelashes*! What do you do with it? Is it food? (She’s got her tongue out.)",
+    "nov"
+   ],
+   [
+    "l",
+    "caitlyn",
+    "neutral",
+    "We ran out of candles. I went to be frightened, and I couldn’t find where I’d put it.",
+    "winter"
+   ],
+   [
+    "l",
+    "caitlyn",
+    "warm",
+    "There’s a thing coming up by the step. I didn’t plant it. I’m not having it moved.",
+    "spring"
+   ],
+   [
+    "l",
+    "caitlyn",
+    "laughing",
+    "Nobody told me about *summer*! It goes on till NINE! What are you supposed to DO with it all?",
+    "summer"
+   ],
+   [
+    "l",
+    "caitlyn",
+    "neutral",
+    "That smell. (She stops in the door.) No, it’s just leaves. It’s just *leaves*. They do smell nice.",
+    "fall"
+   ],
+   [
+    "l",
+    "caitlyn",
+    "warm",
+    "I’ve had one back! She’s cut her hair! (She’s waving it.) I’m on forty-one. She’s on six. She was never a *writer*.",
+    "day"
+   ],
+   [
+    "l",
+    "caitlyn",
+    "warm",
+    "I forgot to lock it. Last night. I came down, and it was just shut, like a door.",
+    "evening"
+   ],
+   [
+    "l",
+    "caitlyn",
+    "laughing",
+    "{name}! {name}! (Right across the street.) I don’t want anything! I just like *doing* it!",
+    "night"
+   ]
+  ]
+ },
+ {
+  "h": "@own everett ep",
+  "rows": [
+   [
+    "l",
+    "everett",
+    "neutral",
+    "It’s six-sided. Every one. I’ve done eleven. They melt while I’m drawing the fifth side.",
+    "nov"
+   ],
+   [
+    "l",
+    "everett",
+    "neutral",
+    "Ice is only water that’s stopped. I’ve put that in the folder, but I don’t think it’s Strange.",
+    "winter"
+   ],
+   [
+    "l",
+    "everett",
+    "neutral",
+    "I’ve had to get a new notebook. This one’s just called ‘Things’.",
+    "spring"
+   ],
+   [
+    "l",
+    "everett",
+    "warm",
+    "I’ve been over the edge! It’s more road! I’ve done four miles of it. There’s a shop that sells *maps*.",
+    "summer"
+   ],
+   [
+    "l",
+    "everett",
+    "neutral",
+    "It’s the first time I’ve seen this one twice. October. It’s got a different number of days left.",
+    "fall"
+   ],
+   [
+    "l",
+    "everett",
+    "neutral",
+    "I didn’t say them this morning. I got to school, and I’d been thinking about lunch.",
+    "day"
+   ],
+   [
+    "l",
+    "everett",
+    "warm",
+    "Ruth says my sevens look like ones. She’s right. Nobody’d ever read them before.",
+    "evening"
+   ],
+   [
+    "l",
+    "everett",
+    "neutral",
+    "I’m allowed out till half past seven. I don’t actually want to. I just like having it.",
+    "evening2"
+   ]
+  ]
+ },
+ {
+  "h": "@own tobias ep",
+  "rows": [
+   [
+    "l",
+    "tobias",
+    "laughing",
+    "It’s FREE! It just comes DOWN! You can have as MUCH as you WANT!",
+    "nov"
+   ],
+   [
+    "l",
+    "tobias",
+    "warm",
+    "I made a man out of it. He’s not tall. I made him *short*. On purpose.",
+    "winter"
+   ],
+   [
+    "l",
+    "tobias",
+    "neutral",
+    "There’s a lamb and it fell over. And then it got up. And then it fell over. I like it.",
+    "spring"
+   ],
+   [
+    "l",
+    "tobias",
+    "warm",
+    "I’ve got a new tooth, and a brown nose, and I can swim. I can swim to *Finn*.",
+    "summer"
+   ],
+   [
+    "l",
+    "tobias",
+    "neutral",
+    "We’re doing the song for the show. Everyone knows it now. It’s got nine verses. Bram’s put a cow in.",
+    "fall"
+   ],
+   [
+    "l",
+    "tobias",
+    "warm",
+    "We did all the birthdays. All of them. There was a hundred and thirteen candles, and Hob had a *bucket*.",
+    "day"
+   ],
+   [
+    "l",
+    "tobias",
+    "neutral",
+    "Bram calls me in now. From *his* house. He just shouts, and I shout back. It’s not even for anything.",
+    "evening"
+   ],
+   [
+    "l",
+    "tobias",
+    "neutral",
+    "It’s just rain! It’s not the *start* of anything!",
+    "rain"
+   ]
+  ]
+ },
+ {
+  "h": "@own hale ep",
+  "rows": [
+   [
+    "l",
+    "hale",
+    "neutral",
+    "I had a sermon for the first Sunday of November. My grandfather wrote it. Nobody’d ever got to give it.",
+    "nov"
+   ],
+   [
+    "l",
+    "hale",
+    "warm",
+    "I’m warm. I’ve been given nine scarves. I’d have thought, if anything, it’d go the other way.",
+    "winter"
+   ],
+   [
+    "l",
+    "hale",
+    "neutral",
+    "I’ve four weddings, and I’ve had to look up the words. Two couples have waited a very long time.",
+    "spring"
+   ],
+   [
+    "l",
+    "hale",
+    "neutral",
+    "I’ve put the hat in a glass case, in the porch. Empty. People ought to be able to see it.",
+    "summer"
+   ],
+   [
+    "l",
+    "hale",
+    "neutral",
+    "I sleep, in October. I thought I’d be made to stop. I keep waiting for somebody to say.",
+    "fall"
+   ],
+   [
+    "l",
+    "hale",
+    "warm",
+    "Good morning, {name}. (He’s across the road. He’s put his bag down to do it.) Good morning!",
+    "day"
+   ],
+   [
+    "l",
+    "hale",
+    "neutral",
+    "I ring it at eight. It just means eight. A good many people have said they’d miss it.",
+    "evening"
+   ],
+   [
+    "l",
+    "hale",
+    "warm",
+    "Good night, Agnes! Good night, Silas! Good night, Ruth! (He’s going down the street. He’s doing every one.)",
+    "night"
+   ]
+  ]
+ },
+ {
+  "h": "@own ida ep",
+  "rows": [
+   [
+    "l",
+    "ida",
+    "laughing",
+    "I played for the skaters! Nobody’s ever *moved* to it before! They went round and round!",
+    "nov"
+   ],
+   [
+    "l",
+    "ida",
+    "warm",
+    "It’s only soup, dear. But there’s thirty of them come for it, and it’s *hot*, and nobody’s got a list.",
+    "winter"
+   ],
+   [
+    "l",
+    "ida",
+    "neutral",
+    "He’s bought me a new hymn book. My brother. He’s crossed out the two. He asked if I’d mind.",
+    "spring"
+   ],
+   [
+    "l",
+    "ida",
+    "warm",
+    "We’ve had the organ out on the grass. It took Gideon and Job, and it’s got a bee in it.",
+    "summer"
+   ],
+   [
+    "l",
+    "ida",
+    "neutral",
+    "There’s the Supper. The plate stays on the table now. It goes round. It comes back *empty*.",
+    "fall"
+   ],
+   [
+    "l",
+    "ida",
+    "warm",
+    "Eleven, for tea. It’s every Sunday. I’ve had to buy a *table*. Sit down, dear, there’s always one over.",
+    "day"
+   ],
+   [
+    "l",
+    "ida",
+    "neutral",
+    "That lid’s never shut now. People just come in and hit it.",
+    "evening"
+   ],
+   [
+    "l",
+    "ida",
+    "warm",
+    "(The big doors are open.) That’s Mr. Lyman, on the duets. He’s come for a week. It’s been a *month*.",
+    "night"
+   ]
+  ]
+ },
+ {
+  "h": "@own agnes ep",
+  "rows": [
+   [
+    "l",
+    "agnes",
+    "warm",
+    "She’d never seen snow. She said, ‘Did you *make* it?’ I said yes, dear.",
+    "nov"
+   ],
+   [
+    "l",
+    "agnes",
+    "neutral",
+    "I’ve a cold. She brought it home from school. It’s *disgusting*. I’m so pleased.",
+    "winter"
+   ],
+   [
+    "l",
+    "agnes",
+    "neutral",
+    "She’s let down two hems since Christmas. I marked it on the door. There was a mark there already.",
+    "spring"
+   ],
+   [
+    "l",
+    "agnes",
+    "warm",
+    "She’s out. I don’t know where. Up a tree. She’ll come in when she’s hungry. (She sits down.) Isn’t it *awful*?",
+    "summer"
+   ],
+   [
+    "l",
+    "agnes",
+    "neutral",
+    "They’re picking the corn, Tuesday. She said, can she help? I said, take a coat.",
+    "fall"
+   ],
+   [
+    "l",
+    "agnes",
+    "neutral",
+    "I read to her out of the old one. She said, ‘I’ve *had* this.’ So we’ve joined the library.",
+    "day"
+   ],
+   [
+    "l",
+    "agnes",
+    "warm",
+    "Every light in the house, dear. She leaves them *all on*. I go round after her, turning them off.",
+    "evening"
+   ],
+   [
+    "l",
+    "agnes",
+    "warm",
+    "Ruth! (She waits. A window goes up, somewhere.) No, it’s all right! I’m only calling!",
+    "night"
+   ]
+  ]
+ },
+ {
+  "h": "@own hollis ep",
+  "rows": [
+   [
+    "l",
+    "hollis",
+    "neutral",
+    "It won’t start. (He’s got his hand on it.) It’s the *cold*. It’s just the cold. (He pats it.) Good girl.",
+    "nov"
+   ],
+   [
+    "l",
+    "hollis",
+    "warm",
+    "I’ve been out of the valley nine times. I’ve been to buy a *bolt*. I could’ve had it sent.",
+    "winter"
+   ],
+   [
+    "l",
+    "hollis",
+    "neutral",
+    "I’ve sold four cars. They went off up the hill, and none of them came back. It’s a terrible business.",
+    "spring"
+   ],
+   [
+    "l",
+    "hollis",
+    "neutral",
+    "I had the hood up, and a fellow stopped. A *stranger*. He said, ‘Having trouble?’ I said, ‘No.’",
+    "summer"
+   ],
+   [
+    "l",
+    "hollis",
+    "neutral",
+    "I took Granddad to see the sea. He looked at it. He said, ‘Who’s that addressed to?’",
+    "fall"
+   ],
+   [
+    "l",
+    "hollis",
+    "neutral",
+    "It’s the car. (He’s listening to it.) No, this time it really is the car.",
+    "day"
+   ],
+   [
+    "l",
+    "hollis",
+    "warm",
+    "We’ve the forty poles on the street, now, with a string between. Bulbs. June picked the colors.",
+    "evening"
+   ],
+   [
+    "l",
+    "hollis",
+    "warm",
+    "Evening, {name}! (He’s under a truck. He’s known you by your feet.) Pass me that. No. The *other* that.",
+    "night"
+   ]
+  ]
+ },
+ {
+  "h": "@own silas ep",
+  "rows": [
+   [
+    "l",
+    "silas",
+    "neutral",
+    "You can’t get a spade in. It’s like *iron*. I’ve had to tell everyone to hang on.",
+    "nov"
+   ],
+   [
+    "l",
+    "silas",
+    "warm",
+    "I’m learning the fiddle. I’d the evenings free. It sounds like something I’d have buried.",
+    "winter"
+   ],
+   [
+    "l",
+    "silas",
+    "neutral",
+    "I’ve put in potatoes. In the ten. I took the stones up, and I thought, well, it’s *dug*.",
+    "spring"
+   ],
+   [
+    "l",
+    "silas",
+    "warm",
+    "Eighty-four, she was. In her sleep. With the window open. Now *that’s* what I call a funeral.",
+    "summer"
+   ],
+   [
+    "l",
+    "silas",
+    "neutral",
+    "I still get one ready, October. I sit in it with a sandwich. Then I fill it in.",
+    "fall"
+   ],
+   [
+    "l",
+    "silas",
+    "warm",
+    "There’s ten men come up to look at their own graves. They *criticize*. ‘I’d not have had an angel.’",
+    "day"
+   ],
+   [
+    "l",
+    "silas",
+    "neutral",
+    "It’s gone so quiet, my end. I’ve had to join things.",
+    "evening"
+   ],
+   [
+    "l",
+    "silas",
+    "laughing",
+    "Ezra! Ezra! (Over the wall.) Somebody’s let your cow in the churchyard! She’s eating *Mrs. Potter*!",
+    "night"
+   ]
+  ]
+ },
+ {
+  "h": "@own otto ep",
+  "rows": [
+   [
+    "l",
+    "otto",
+    "neutral",
+    "It’s got a *lid* on! (The pond.) You have to knock a hole! Nils fell in it. I’ve never been so happy.",
+    "nov"
+   ],
+   [
+    "l",
+    "otto",
+    "warm",
+    "You sit on a bucket, and you look down a hole. You can say *anything*. Nobody can check.",
+    "winter"
+   ],
+   [
+    "l",
+    "otto",
+    "neutral",
+    "Four pounds. (He’s holding it up. It’s really four pounds.) No one’s here! Why’s there no one *here*?",
+    "spring"
+   ],
+   [
+    "l",
+    "otto",
+    "warm",
+    "He’s better than me again. He told a fellow it had *antlers*. The fellow wrote it down.",
+    "summer"
+   ],
+   [
+    "l",
+    "otto",
+    "neutral",
+    "I’ve got my bench turned round. I look at it all day. It’s a pond with an old man in.",
+    "fall"
+   ],
+   [
+    "l",
+    "otto",
+    "neutral",
+    "That’s my reflection. (He takes his hat off to it.) He wants a shave.",
+    "day"
+   ],
+   [
+    "l",
+    "otto",
+    "warm",
+    "Supper’s burnt. We were talking.",
+    "evening"
+   ],
+   [
+    "l",
+    "otto",
+    "laughing",
+    "NILS! (Over the water. It comes back: ‘WHAT?’) NOTHING! (He’s beside himself.) He can’t stand it!",
+    "night"
+   ]
+  ]
+ },
+ {
+  "h": "@own ezra ep",
+  "rows": [
+   [
+    "l",
+    "ezra",
+    "warm",
+    "(To the cow.) It’s called snow. (She looks at him.) I don’t know. Lick it.",
+    "nov"
+   ],
+   [
+    "l",
+    "ezra",
+    "neutral",
+    "They all want to be in the kitchen. Mum’s let them. There’s a horse in there.",
+    "winter"
+   ],
+   [
+    "l",
+    "ezra",
+    "warm",
+    "Nineteen lambs. Mum named them. I had to go and stand behind the barn a minute.",
+    "spring"
+   ],
+   [
+    "l",
+    "ezra",
+    "neutral",
+    "(To you.) Lovely day. (He stops.) I said that to *you*. I didn’t say it to him first.",
+    "summer"
+   ],
+   [
+    "l",
+    "ezra",
+    "neutral",
+    "They’re all lying down any old how. In a field. Pointing every way there is.",
+    "fall"
+   ],
+   [
+    "l",
+    "ezra",
+    "neutral",
+    "(To Tuck.) How’s he keeping? (To you.) He says you could go out more.",
+    "day"
+   ],
+   [
+    "l",
+    "ezra",
+    "warm",
+    "Mum hears me come in. She says, ‘Boots.’ Before I’ve got them on the mat. She just *hears* them.",
+    "evening"
+   ],
+   [
+    "l",
+    "ezra",
+    "warm",
+    "Come on! Come on, Buttercup! Come on, Gertie! (They’re coming, all bells.) Every one’s got its own again!",
+    "night"
+   ]
+  ]
+ },
+ {
+  "h": "@own gideon ep",
+  "rows": [
+   [
+    "l",
+    "gideon",
+    "neutral",
+    "(He’s outside. He’s looking up at it, coming down.) Good.",
+    "nov"
+   ],
+   [
+    "l",
+    "gideon",
+    "neutral",
+    "Skates. (He’s made forty pair.) Job sharpened them.",
+    "winter"
+   ],
+   [
+    "l",
+    "gideon",
+    "neutral",
+    "(He looks up.) Swallows. In the forge.",
+    "spring"
+   ],
+   [
+    "l",
+    "gideon",
+    "neutral",
+    "(There’s a chair next to the anvil. There’s a man in it.) He says faster.",
+    "summer"
+   ],
+   [
+    "l",
+    "gideon",
+    "neutral",
+    "Weather vane. (It’s you. You’re on the roof.) Pig was taken.",
+    "fall"
+   ],
+   [
+    "l",
+    "gideon",
+    "warm",
+    "(He looks straight at you. He’s got gray eyes.) Morning.",
+    "day"
+   ],
+   [
+    "l",
+    "gideon",
+    "neutral",
+    "(He’s melted something down. He’s made it into spoons.) That was the hat pin.",
+    "evening"
+   ],
+   [
+    "l",
+    "gideon",
+    "warm",
+    "Night, {name}. (That’s two words. He thinks.) Mind the ice.",
+    "night"
+   ]
+  ]
+ },
+ {
+  "h": "@own nell ep",
+  "rows": [
+   [
+    "l",
+    "nell",
+    "neutral",
+    "It’s November the second. I’ve been *saying*. It was the second yesterday when you all said it was the first.",
+    "nov"
+   ],
+   [
+    "l",
+    "nell",
+    "neutral",
+    "It’s three foot six, the snow. Three foot six. Roy says three foot. He just *looked* at it.",
+    "winter"
+   ],
+   [
+    "l",
+    "nell",
+    "neutral",
+    "Forty green doors to do, in Wickham. You measure one, he says, and then you know. You *don’t* know.",
+    "spring"
+   ],
+   [
+    "l",
+    "nell",
+    "warm",
+    "He was right about the barn. I’m not telling him. I’ve measured it twice. He was right.",
+    "summer"
+   ],
+   [
+    "l",
+    "nell",
+    "neutral",
+    "I built a thing yesterday without a drawing. It’s a shelf. It’s a bit off. I *like* it.",
+    "fall"
+   ],
+   [
+    "l",
+    "nell",
+    "neutral",
+    "Good morning. (You wait.) No, that was all. Just the once. I’m trying it.",
+    "day"
+   ],
+   [
+    "l",
+    "nell",
+    "warm",
+    "That bench on your hill. I said, ‘What width?’ Roy said, ‘You know how two people sit.’ I did.",
+    "evening"
+   ],
+   [
+    "l",
+    "nell",
+    "laughing",
+    "Roy! *Roy!* (From up a ladder.) He says he heard me the first time! I hadn’t *started*!",
+    "night"
+   ]
+  ]
+ },
+ {
+  "h": "@own june ep",
+  "rows": [
+   [
+    "l",
+    "june",
+    "neutral",
+    "I had a letter for somebody in Tallowbridge, and I put it in a bag, and it *went*.",
+    "nov"
+   ],
+   [
+    "l",
+    "june",
+    "neutral",
+    "Late. It’s *late*! There’s snow on the line! I’ve waited my whole life to say the mail’s late!",
+    "winter"
+   ],
+   [
+    "l",
+    "june",
+    "warm",
+    "There’s a postcard. It’s got a palm tree on. It says, ‘Fell, P. I got off. Quite well.’",
+    "spring"
+   ],
+   [
+    "l",
+    "june",
+    "warm",
+    "Granddad does the west and I do the east, and we meet at the bridge and have an egg.",
+    "summer"
+   ],
+   [
+    "l",
+    "june",
+    "neutral",
+    "I don’t look for it, every day. The Coldwater one. I look for it most days.",
+    "fall"
+   ],
+   [
+    "l",
+    "june",
+    "neutral",
+    "That’s yours. That’s yours. That’s a *catalog*. (She holds it up to the light.) What’s a *blender*?",
+    "day"
+   ],
+   [
+    "l",
+    "june",
+    "warm",
+    "I’ve a drawer that says DEAD LETTERS. I keep seed packets in it.",
+    "evening"
+   ],
+   [
+    "l",
+    "june",
+    "warm",
+    "I’m shut! (She opens the door.) Go on, then. Who’s it to?",
+    "night"
+   ]
+  ]
+ },
+ {
+  "h": "@own dunn ep",
+  "rows": [
+   [
+    "l",
+    "dunn",
+    "neutral",
+    "I arrested a snowman. He was in the road. He’s out on bail.",
+    "nov"
+   ],
+   [
+    "l",
+    "dunn",
+    "neutral",
+    "Somebody *stole* something. A hen. I ran the whole length of the street. It was *wonderful*.",
+    "winter"
+   ],
+   [
+    "l",
+    "dunn",
+    "warm",
+    "I wrote it up. (He shows you. It’s got a date, and it’s signed, and it’s the same day.) There.",
+    "spring"
+   ],
+   [
+    "l",
+    "dunn",
+    "neutral",
+    "I took a week off. I went to Tallowbridge, and I sat in their sheriff’s office. We compared clips.",
+    "summer"
+   ],
+   [
+    "l",
+    "dunn",
+    "neutral",
+    "Dad’s asked for the job back, Tuesdays. We split it. He does the shouting.",
+    "fall"
+   ],
+   [
+    "l",
+    "dunn",
+    "warm",
+    "No cases. (He’s got his feet up. He takes them down.) I’ll walk round again. Just to look at it.",
+    "day"
+   ],
+   [
+    "l",
+    "dunn",
+    "neutral",
+    "I log the train out and I log it in. It says ‘Out.’ It says ‘In.’ It doesn’t get old.",
+    "evening"
+   ],
+   [
+    "l",
+    "dunn",
+    "neutral",
+    "Evening, {name}. Nothing to report. (He takes a breath of it.) I love saying that. It’s *true*.",
+    "night"
+   ]
+  ]
+ },
+ {
+  "h": "@own maud ep",
+  "rows": [
+   [
+    "l",
+    "maud",
+    "neutral",
+    "Quarry’s shut. Snow. (She’s got a sled.) Get on.",
+    "nov"
+   ],
+   [
+    "l",
+    "maud",
+    "neutral",
+    "We’ve a stove in the cutting shed, and Saul’s got his feet on it. He says it’s out. The *stove*.",
+    "winter"
+   ],
+   [
+    "l",
+    "maud",
+    "neutral",
+    "Water’s up. Gerald’s got moss. It suits him.",
+    "spring"
+   ],
+   [
+    "l",
+    "maud",
+    "warm",
+    "I went to a dance. (She dares you.) I stood by the wall. It was a good wall.",
+    "summer"
+   ],
+   [
+    "l",
+    "maud",
+    "neutral",
+    "We’re cutting a new one. For the green. A hundred and thirteen names, and room at the bottom for *weather*.",
+    "fall"
+   ],
+   [
+    "l",
+    "maud",
+    "neutral",
+    "Nine chimneys going, up top. That Job’s hinges. That Enoch’s a terrible cook.",
+    "day"
+   ],
+   [
+    "l",
+    "maud",
+    "warm",
+    "I’ve had people in. Twice. One of them asked could they come again. I said, I suppose so. (She’s glowing.)",
+    "evening"
+   ],
+   [
+    "l",
+    "maud",
+    "neutral",
+    "Saul! That lamp’s crooked! (A long way off: ‘It’s the HILL!’) Hah!",
+    "night"
+   ]
+  ]
+ },
+ {
+  "h": "@own cora ep",
+  "rows": [
+   [
+    "l",
+    "cora",
+    "neutral",
+    "I’ve let them out. All of them. I said it was geography. (There’s a snowball in her hand.)",
+    "nov"
+   ],
+   [
+    "l",
+    "cora",
+    "warm",
+    "Twenty-one coats on twenty-one pegs. I go and look at them, in lessons. I say I’m fetching chalk.",
+    "winter"
+   ],
+   [
+    "l",
+    "cora",
+    "neutral",
+    "We’re doing the past tense. It’s taking them a while to see what it’s *for*.",
+    "spring"
+   ],
+   [
+    "l",
+    "cora",
+    "warm",
+    "There’s a *holiday*. There’s never been one. I gave them six weeks. What do *I* do?",
+    "summer"
+   ],
+   [
+    "l",
+    "cora",
+    "neutral",
+    "Edwin’s eleven. He’s told everybody in the street. Then he asked if he could be twelve next.",
+    "fall"
+   ],
+   [
+    "l",
+    "cora",
+    "neutral",
+    "That corner of the board? It’s where I put who’s got a birthday. It’s always got somebody.",
+    "day"
+   ],
+   [
+    "l",
+    "cora",
+    "neutral",
+    "I’ve put TO BE COLLECTED back on the jar. He’s collected it. He’s lost two already.",
+    "evening"
+   ],
+   [
+    "l",
+    "cora",
+    "warm",
+    "Edwin Vance! It’s past *eight*! (At a bedroom window. She’s never been so pleased.) I can *see* that flashlight!",
+    "night"
+   ]
+  ]
+ },
+ {
+  "h": "@own wes ep",
+  "rows": [
+   [
+    "l",
+    "wes",
+    "warm",
+    "I went to Tallowbridge! It’s all right! It’s got a shop! I was home by *four*!",
+    "nov"
+   ],
+   [
+    "l",
+    "wes",
+    "neutral",
+    "Stationmaster. It’s on the *door*. It’s only small. Emmanuel did the lettering.",
+    "winter"
+   ],
+   [
+    "l",
+    "wes",
+    "neutral",
+    "I’ve been to eleven places. I send Dad a postcard from each. I’m usually home before it is.",
+    "spring"
+   ],
+   [
+    "l",
+    "wes",
+    "warm",
+    "Vera’s coming with me, Saturday. To see a *printing works*. She picked it. I don’t mind it.",
+    "summer"
+   ],
+   [
+    "l",
+    "wes",
+    "neutral",
+    "I thought I’d go, and that’d be it. I didn’t know you could go and *then* come back.",
+    "fall"
+   ],
+   [
+    "l",
+    "wes",
+    "neutral",
+    "On time. (He’s got a watch.) It’s *never* been on time. It didn’t used to have one.",
+    "day"
+   ],
+   [
+    "l",
+    "wes",
+    "neutral",
+    "Grandad waves the flag, and Dad logs it, and I shout. We don’t really need three.",
+    "evening"
+   ],
+   [
+    "l",
+    "wes",
+    "laughing",
+    "All aboard! Tallowbridge, Fallow Bridge, and all stations! (There’s one cat on the platform.) Mind the DOORS!",
+    "night"
+   ]
+  ]
+ },
+ {
+  "h": "@own abel ep",
+  "rows": [
+   [
+    "l",
+    "abel",
+    "warm",
+    "I weighed some. Snow. It was nothing, and then it was water, and then it was four ounces.",
+    "nov"
+   ],
+   [
+    "l",
+    "abel",
+    "neutral",
+    "The wheel’s froze. We’ve been sat here, him and me. I couldn’t tell you what about.",
+    "winter"
+   ],
+   [
+    "l",
+    "abel",
+    "neutral",
+    "He does the stones and I do the sacks. I hadn’t known I’d been doing two men’s work.",
+    "spring"
+   ],
+   [
+    "l",
+    "abel",
+    "warm",
+    "He’s teaching me an eighth one. (The whistle.) There was always an eighth. He’d been saving it.",
+    "summer"
+   ],
+   [
+    "l",
+    "abel",
+    "neutral",
+    "Good year. It weighed out *right*. I did it again. I’ve never had it come right before.",
+    "fall"
+   ],
+   [
+    "l",
+    "abel",
+    "neutral",
+    "I don’t put a bit over any more. (He puts a bit over.) That’s just for you.",
+    "day"
+   ],
+   [
+    "l",
+    "abel",
+    "warm",
+    "Two chairs. I’d only ever had the one out.",
+    "evening"
+   ],
+   [
+    "l",
+    "abel",
+    "neutral",
+    "(There’s a tune from the mill, and another one a third above it.) That’s us. That’s us going home.",
+    "night"
+   ]
+  ]
+ },
+ {
+  "h": "@own della ep",
+  "rows": [
+   [
+    "l",
+    "della",
+    "cold",
+    "Vests. All of you. I’ve got a hundred and thirteen new chests to think about.",
+    "nov"
+   ],
+   [
+    "l",
+    "della",
+    "warm",
+    "Twins! In the *snow*! I walked it! I got there in *nine minutes*! I’ve missed this!",
+    "winter"
+   ],
+   [
+    "l",
+    "della",
+    "neutral",
+    "I’ve been a midwife forty years, and I’ve never been asked so many questions by the *father*.",
+    "spring"
+   ],
+   [
+    "l",
+    "della",
+    "warm",
+    "Three more. The town’s going to need a longer street.",
+    "summer"
+   ],
+   [
+    "l",
+    "della",
+    "neutral",
+    "They’re all looking well. In October! I’d thought gray was just how people came.",
+    "fall"
+   ],
+   [
+    "l",
+    "della",
+    "neutral",
+    "Give me your hand. (She turns it over.) That’s farm. That’s farm. That’s *ink*. You’re writing letters. Good.",
+    "day"
+   ],
+   [
+    "l",
+    "della",
+    "neutral",
+    "I had the one bag for coming and the one for going. I’ve lost track which is which.",
+    "evening"
+   ],
+   [
+    "l",
+    "della",
+    "neutral",
+    "(Her bag, her stick, her light, going at a run.) Can’t stop! It’s a *Thorne*! They’re always early!",
+    "night"
+   ]
+  ]
+ },
+ {
+  "h": "@own orla ep",
+  "rows": [
+   [
+    "l",
+    "orla",
+    "warm",
+    "Hettie’s put blankets round the trees. Not round *me*. The trees.",
+    "nov"
+   ],
+   [
+    "l",
+    "orla",
+    "neutral",
+    "I’ve done a joke about snow. It’s not finished. It needs to settle.",
+    "winter"
+   ],
+   [
+    "l",
+    "orla",
+    "laughing",
+    "Blossom! It’s *pink*! Nobody ever told me what they were FOR!",
+    "spring"
+   ],
+   [
+    "l",
+    "orla",
+    "neutral",
+    "I’ve changed the will. It’s gone in a drawer. I couldn’t find anything funny to put in it.",
+    "summer"
+   ],
+   [
+    "l",
+    "orla",
+    "warm",
+    "We lost one tree and picked eleven ton. That’s the whole of what we lost. One tree.",
+    "fall"
+   ],
+   [
+    "l",
+    "orla",
+    "laughing",
+    "What did the apple say to the undertaker? *Not today!* Hettie gave it me. It’s the *pause*.",
+    "day"
+   ],
+   [
+    "l",
+    "orla",
+    "neutral",
+    "Bram’s told me one I didn’t know. I’ve had to go and sit down.",
+    "evening"
+   ],
+   [
+    "l",
+    "orla",
+    "laughing",
+    "BRAM! IN! (Four orchards off: ‘WHY?’) NO REASON! (To you.) He hates that. I do it hourly.",
+    "night"
+   ]
+  ]
+ },
+ {
+  "h": "@own bram ep",
+  "rows": [
+   [
+    "l",
+    "bram",
+    "warm",
+    "You can put it down people’s *necks*! Why did nobody SAY?",
+    "nov"
+   ],
+   [
+    "l",
+    "bram",
+    "neutral",
+    "I hit Hale. With a snowball. He just stood there. And then he made one!",
+    "winter"
+   ],
+   [
+    "l",
+    "bram",
+    "neutral",
+    "I’m up it to look at the blossom. I’m not hiding. You can tell people.",
+    "spring"
+   ],
+   [
+    "l",
+    "bram",
+    "warm",
+    "We’ve built a thing in the lake. Me and Edwin. It’s a boat. It’s *mostly* a boat.",
+    "summer"
+   ],
+   [
+    "l",
+    "bram",
+    "neutral",
+    "Mom let me carve the pumpkins. I did one with a tongue out. I did one that’s Hale.",
+    "fall"
+   ],
+   [
+    "l",
+    "bram",
+    "neutral",
+    "Everett’s got me doing a map of trees. I’ve done a hundred and four. I’ve been up *all* of them.",
+    "day"
+   ],
+   [
+    "l",
+    "bram",
+    "neutral",
+    "It’s stupid. I’m allowed out later, and now there’s nothing to be out later *than*.",
+    "evening"
+   ],
+   [
+    "l",
+    "bram",
+    "warm",
+    "It’s marbles, indoors, if it’s wet. Edwin’s won eleven of mine. He *lends* me them back.",
+    "rain"
+   ]
+  ]
+ },
+ {
+  "h": "@own corwin ep",
+  "rows": [
+   [
+    "l",
+    "corwin",
+    "warm",
+    "November! I’ve heard of this! We had these at home!",
+    "nov"
+   ],
+   [
+    "l",
+    "corwin",
+    "neutral",
+    "I got a snow globe, for the till. It’s got a town in it. I’ve put it under the counter.",
+    "winter"
+   ],
+   [
+    "l",
+    "corwin",
+    "warm",
+    "I had a customer. He bought gas, and a peach, and he drove off. I *waved*. He’s never coming back!",
+    "spring"
+   ],
+   [
+    "l",
+    "corwin",
+    "neutral",
+    "I was home Sunday. She calls me in for my tea. I’m fifty-eight. I *run*.",
+    "summer"
+   ],
+   [
+    "l",
+    "corwin",
+    "neutral",
+    "I know what day it is. Ask me. (You ask him.) *Thursday*. (He’s so proud.) It was Wednesday yesterday.",
+    "fall"
+   ],
+   [
+    "l",
+    "corwin",
+    "warm",
+    "People stop. They say, ‘Where are we?’ And I *tell* them. I’ve got a leaflet.",
+    "day"
+   ],
+   [
+    "l",
+    "corwin",
+    "neutral",
+    "I turned the sign off, to go to bed. Then I put it on in the morning. Imagine.",
+    "evening"
+   ],
+   [
+    "l",
+    "corwin",
+    "warm",
+    "You all right there? You lost? (You’re not.) Oh! It’s you, {name}! Come in anyway!",
+    "night"
+   ]
+  ]
+ },
+ {
+  "h": "@own nan ep",
+  "rows": [
+   [
+    "l",
+    "nan",
+    "neutral",
+    "You can *walk* on it. (She’s standing on the lake. She’s furious.) What do they want *me* for?",
+    "nov"
+   ],
+   [
+    "l",
+    "nan",
+    "neutral",
+    "Dad’s fishing over the church. He says they come up to look at the lamp. It’s rather nice, looking down.",
+    "winter"
+   ],
+   [
+    "l",
+    "nan",
+    "neutral",
+    "Every light still lit, down there. I don’t tell them the day any more. I think they’ve got a calendar.",
+    "spring"
+   ],
+   [
+    "l",
+    "nan",
+    "warm",
+    "Forty people swimming. Over *that*. I’ve gone hoarse shouting at them.",
+    "summer"
+   ],
+   [
+    "l",
+    "nan",
+    "neutral",
+    "I did one of my own. A float. It’s got nobody’s face on. It’s just red.",
+    "fall"
+   ],
+   [
+    "l",
+    "nan",
+    "neutral",
+    "I left the door open all night. The house was *freezing*. It was only weather.",
+    "day"
+   ],
+   [
+    "l",
+    "nan",
+    "neutral",
+    "He goes to bed at nine. He’s thirty-four. I’ve told him he’ll feel it when he’s my age.",
+    "evening"
+   ],
+   [
+    "l",
+    "nan",
+    "warm",
+    "Finn! Tea! (She breathes in.) *Jory*! Tea! (To you.) Two of them. In one *boat*. God help me.",
+    "night"
+   ]
+  ]
+ },
+ {
+  "h": "@own finn ep",
+  "rows": [
+   [
+    "l",
+    "finn",
+    "neutral",
+    "They just *slide*. On the ice. For ever. I don’t know if it counts.",
+    "nov"
+   ],
+   [
+    "l",
+    "finn",
+    "neutral",
+    "Great-grandad fell in. He went, ‘Oh, not *again*.’ We laughed so much we nearly fell in.",
+    "winter"
+   ],
+   [
+    "l",
+    "finn",
+    "warm",
+    "FIFTEEN! That’s the record! It’s the record for *anybody*, ever, and he was in his *socks*!",
+    "spring"
+   ],
+   [
+    "l",
+    "finn",
+    "warm",
+    "I can see all the way down. There’s a fish asleep in the pulpit. It’s there every day.",
+    "summer"
+   ],
+   [
+    "l",
+    "finn",
+    "neutral",
+    "I’ve got a map! It’s Everett’s! He’s put me on it! It says ‘Finn (usually)’.",
+    "fall"
+   ],
+   [
+    "l",
+    "finn",
+    "neutral",
+    "Miss Quay wrote to me, from the buffet. She says the sea’s got *waves*. How do you skip on *that*?",
+    "day"
+   ],
+   [
+    "l",
+    "finn",
+    "neutral",
+    "Nan’s stopped looking at the door. She looks at the kettle.",
+    "evening"
+   ],
+   [
+    "l",
+    "finn",
+    "warm",
+    "It’s all rings, and it’s just rain. I still think he’s good, though.",
+    "rain"
+   ]
+  ]
+ },
+ {
+  "h": "@own iris ep",
+  "rows": [
+   [
+    "l",
+    "iris",
+    "neutral",
+    "(Pins.) Put your *arms* in it. It’s no use over your shoulders. It’s what they’re *for*, sleeves.",
+    "nov"
+   ],
+   [
+    "l",
+    "iris",
+    "warm",
+    "I’ve sold a coat to Tallowbridge. Somebody’s walking about in it who doesn’t know any of us.",
+    "winter"
+   ],
+   [
+    "l",
+    "iris",
+    "neutral",
+    "I had to buy *yellow*. I’ve never had call for it. I’ve been stroking the bolt.",
+    "spring"
+   ],
+   [
+    "l",
+    "iris",
+    "laughing",
+    "(No pins at all.) It’s too *hot* for clothes. I don’t know what to tell you. I’m ruined.",
+    "summer"
+   ],
+   [
+    "l",
+    "iris",
+    "neutral",
+    "Mercy wants that coat’s sleeves turned up. I said, ‘It’s a hundred and fifty.’ She said, ‘So am I.’",
+    "fall"
+   ],
+   [
+    "l",
+    "iris",
+    "neutral",
+    "(Pins.) You’ve filled out. Good. I’m letting out the whole valley.",
+    "day"
+   ],
+   [
+    "l",
+    "iris",
+    "neutral",
+    "I walked over the bridge to post a letter. I’d got home before I noticed there’d been a river.",
+    "evening"
+   ],
+   [
+    "l",
+    "iris",
+    "warm",
+    "Hettie! Your hem! (Right down the street.) It’s *down*! It’s no good hiding it, dear, I know my own hems!",
+    "night"
+   ]
+  ]
+ },
+ {
+  "h": "@own tess ep",
+  "rows": [
+   [
+    "l",
+    "tess",
+    "warm",
+    "Good morning! Nothing’s gone! And there’s *more*! There’s white on everything! Who left all this?",
+    "nov"
+   ],
+   [
+    "l",
+    "tess",
+    "warm",
+    "They still sleep here, some of them. They’ve got houses. I said, ‘You’ve got houses.’ They said, ‘It’s *quiet*.’",
+    "winter"
+   ],
+   [
+    "l",
+    "tess",
+    "neutral",
+    "I had an empty chair at breakfast. She’d slept in. She’d just *slept in*.",
+    "spring"
+   ],
+   [
+    "l",
+    "tess",
+    "warm",
+    "Found: a couple from Tallowbridge. In the garden. They’d *booked*.",
+    "summer"
+   ],
+   [
+    "l",
+    "tess",
+    "neutral",
+    "There’s a story chair, by the fire. You could sit in it. You could tell us about the lake again.",
+    "fall"
+   ],
+   [
+    "l",
+    "tess",
+    "neutral",
+    "The street lamps are back up. On a switch. Hob does it at ten. He does it with his *nose*.",
+    "day"
+   ],
+   [
+    "l",
+    "tess",
+    "neutral",
+    "I let a lamp go out, by accident. I looked at it a bit. Then I put the kettle on.",
+    "evening"
+   ],
+   [
+    "l",
+    "tess",
+    "warm",
+    "Hob! It’s stopped at the *moon* again! Come and look at it! (He comes and looks at it.)",
+    "night"
+   ]
+  ]
+ },
+ {
+  "h": "@own hob ep",
+  "rows": [
+   [
+    "l",
+    "hob",
+    "neutral",
+    "Hot. (He’s holding out a ladle.) It’s what it’s *for*, isn’t it? This weather. It’s soup’s *weather*.",
+    "nov"
+   ],
+   [
+    "l",
+    "hob",
+    "warm",
+    "That’s fourteen mouths since Sunday. (He counts the bowls.) I’d have wept, once. I’ve got a bigger spoon.",
+    "winter"
+   ],
+   [
+    "l",
+    "hob",
+    "neutral",
+    "Peas. *Green* ones. I didn’t cook them. I just looked at them, and ate them.",
+    "spring"
+   ],
+   [
+    "l",
+    "hob",
+    "neutral",
+    "It’s cold soup. Don’t tell anyone. It’s from abroad.",
+    "summer"
+   ],
+   [
+    "l",
+    "hob",
+    "neutral",
+    "Didn’t open a single can. All month. There’s four thousand cans down there. I’ve started a *wall*.",
+    "fall"
+   ],
+   [
+    "l",
+    "hob",
+    "neutral",
+    "(He’s sat down.) I’ve sat down. (He’s as surprised as you are.)",
+    "day"
+   ],
+   [
+    "l",
+    "hob",
+    "neutral",
+    "I took the spoon out. Overnight. I went to look at it in the morning, and it was still *stew*.",
+    "evening"
+   ],
+   [
+    "l",
+    "hob",
+    "warm",
+    "(Leaning in the doorway in his apron, looking up.) They’ve been there the whole time, have they? *Those*?",
+    "night"
+   ]
+  ]
+ },
+ {
+  "h": "@own lyle ep",
+  "rows": [
+   [
+    "l",
+    "lyle",
+    "laughing",
+    "I’ve got a *cold*! A real one! My nose is *red*! Feel my forehead! It’s *entirely ordinary*!",
+    "nov"
+   ],
+   [
+    "l",
+    "lyle",
+    "neutral",
+    "Eleven house calls. On *foot*. In that. I fell over twice. Nobody took any notice at all!",
+    "winter"
+   ],
+   [
+    "l",
+    "lyle",
+    "warm",
+    "I’ve had the brass plate off. It said ‘Company’. There’s a better sort of brass underneath.",
+    "spring"
+   ],
+   [
+    "l",
+    "lyle",
+    "neutral",
+    "We’ve made it a hospital. Greyfield. A real one. The windows open. I had them open *all* of them.",
+    "summer"
+   ],
+   [
+    "l",
+    "lyle",
+    "neutral",
+    "I’d a nosebleed, and I’d forgotten about it by lunch. By *lunch*!",
+    "fall"
+   ],
+   [
+    "l",
+    "lyle",
+    "warm",
+    "(The bag. It’s got a sandwich in it, and bandages, and a comic.) What? It’s a *bag*.",
+    "day"
+   ],
+   [
+    "l",
+    "lyle",
+    "neutral",
+    "Vera’s out. I don’t know till when. I’ve sat down with a book. I’m on page one. I’m *on* it.",
+    "evening"
+   ],
+   [
+    "l",
+    "lyle",
+    "warm",
+    "Good night! No, I’m *walking*! For no reason! It’s *bracing*! Good night, {name}!",
+    "night"
+   ]
+  ]
+ },
+ {
+  "h": "@own vera ep",
+  "rows": [
+   [
+    "l",
+    "vera",
+    "neutral",
+    "SNOW. That’s it. That’s the headline. I’ve nothing to add. I ran out of S.",
+    "nov"
+   ],
+   [
+    "l",
+    "vera",
+    "warm",
+    "We’ve got readers in TALLOWBRIDGE. Somebody wrote in to COMPLAIN. I’ve framed it.",
+    "winter"
+   ],
+   [
+    "l",
+    "vera",
+    "neutral",
+    "I had three things happen on one day. I had to put one on PAGE TWO.",
+    "spring"
+   ],
+   [
+    "l",
+    "vera",
+    "neutral",
+    "I’m going to see the works. With Wes. It’s a professional visit. Don’t put your face like that.",
+    "summer"
+   ],
+   [
+    "l",
+    "vera",
+    "neutral",
+    "There’s a paper on a MOUNTAIN, he says. They do weather, and who fell down what. I’ve written to them.",
+    "fall"
+   ],
+   [
+    "l",
+    "vera",
+    "warm",
+    "I run a column for the ones who came back. It’s called WHAT’S A ZIPPER.",
+    "day"
+   ],
+   [
+    "l",
+    "vera",
+    "neutral",
+    "Dad didn’t ask where I was. I had to come in and STAND there.",
+    "evening"
+   ],
+   [
+    "l",
+    "vera",
+    "neutral",
+    "I’m doing the weather. It’s going to rain. It’s raining. I’ve got a very good record.",
+    "rain"
+   ]
+  ]
+ },
+ {
+  "h": "@own quinn ep",
+  "rows": [
+   [
+    "l",
+    "quinn",
+    "neutral",
+    "I’ve slept nine nights running. People say I look different. I think it’s that I’m not holding on to anything.",
+    "nov"
+   ],
+   [
+    "l",
+    "quinn",
+    "warm",
+    "It froze. The bell. It wouldn’t ring, for a whole day, and nothing happened. I sat and looked at it.",
+    "winter"
+   ],
+   [
+    "l",
+    "quinn",
+    "neutral",
+    "I ring it Sundays, and if there’s a baby. I rang it Tuesday for no reason. I had to apologize.",
+    "spring"
+   ],
+   [
+    "l",
+    "quinn",
+    "warm",
+    "I’ve been bricklaying. It’s not good. It’s a wall for sitting on. You don’t have to *defend* it.",
+    "summer"
+   ],
+   [
+    "l",
+    "quinn",
+    "neutral",
+    "There’s always another way. I went a different way home, last night. There’s a *duck pond*.",
+    "fall"
+   ],
+   [
+    "l",
+    "quinn",
+    "neutral",
+    "Is it eleven? I’ve no idea. I’ve no *idea*. Isn’t it lovely?",
+    "day"
+   ],
+   [
+    "l",
+    "quinn",
+    "neutral",
+    "Hale comes over Thursdays. We play checkers. He owns up when he’s cheated. It’s exhausting.",
+    "evening"
+   ],
+   [
+    "l",
+    "quinn",
+    "warm",
+    "Ada! (Up the tower stairs.) That’s *enough*! It’s gone *ten*! (Fourteen verses.) She can’t hear me. She *can*.",
+    "night"
+   ]
+  ]
+ },
+ {
+  "h": "@own moss ep",
+  "rows": [
+   [
+    "l",
+    "moss",
+    "warm",
+    "Come and see. Come and *see*. It’s all written *down*! Every one! A mouse went to a *party*!",
+    "nov"
+   ],
+   [
+    "l",
+    "moss",
+    "neutral",
+    "You’ve been to the well twice, and stopped in the middle to look up. It’s all in the snow.",
+    "winter"
+   ],
+   [
+    "l",
+    "moss",
+    "neutral",
+    "Deer. Walking straight across that hill. Not round. *Across*. She stopped and ate something.",
+    "spring"
+   ],
+   [
+    "l",
+    "moss",
+    "neutral",
+    "You can’t read grass. I’ve had the summer off. I sat with Agnes.",
+    "summer"
+   ],
+   [
+    "l",
+    "moss",
+    "neutral",
+    "One set. Down off the hill. (He lets you wait.) It’s a badger. He’s left-handed.",
+    "fall"
+   ],
+   [
+    "l",
+    "moss",
+    "neutral",
+    "I still look, mornings. For two round holes. I find a good many worms.",
+    "day"
+   ],
+   [
+    "l",
+    "moss",
+    "neutral",
+    "Little boots by big ones, all the way up to the school. That’s my favorite thing in the book.",
+    "evening"
+   ],
+   [
+    "l",
+    "moss",
+    "warm",
+    "(Agnes’s step. He’s got his boots off.) I’m stopping a bit. (He’s pink.) I wiped them.",
+    "night"
+   ]
+  ]
+ },
+ {
+  "h": "@own ada ep",
+  "rows": [
+   [
+    "l",
+    "ada",
+    "neutral",
+    "It’s gone all *soft*. The noise. Somebody’s put a blanket on it.",
+    "nov"
+   ],
+   [
+    "l",
+    "ada",
+    "warm",
+    "Jean’s staying! We’ve got fifteen verses! There was one we’d *both* got wrong!",
+    "winter"
+   ],
+   [
+    "l",
+    "ada",
+    "warm",
+    "There’s a new bird. No, there’s *four*. That one’s showing off. That’s *you*, that is, in a tree, that’s Bram.",
+    "spring"
+   ],
+   [
+    "l",
+    "ada",
+    "neutral",
+    "They’ve a bed by the window, at that house. I said, ‘Is it open?’ I went and *felt*. It’s open.",
+    "summer"
+   ],
+   [
+    "l",
+    "ada",
+    "neutral",
+    "That corn sounds like corn. Dry. A bit gossipy. I’ve no complaints.",
+    "fall"
+   ],
+   [
+    "l",
+    "ada",
+    "neutral",
+    "You’ve new boots. The left one’s louder. (She listens.) You’ve had good news. You’re putting your heels down.",
+    "day"
+   ],
+   [
+    "l",
+    "ada",
+    "warm",
+    "It *was* quiet, just now. I sat in it. It was only nobody talking.",
+    "evening"
+   ],
+   [
+    "l",
+    "ada",
+    "laughing",
+    "{name}! I know it’s you! You’re *breathing*! Come up and do the low part! It’s only the one note!",
+    "night"
+   ]
+  ]
+ },
+ {
+  "h": "@own ruth ep",
+  "rows": [
+   [
+    "l",
+    "ruth",
+    "neutral",
+    "I’m nine. I’m going to be ten in March. It’s *ages* off.",
+    "day"
+   ],
+   [
+    "l",
+    "ruth",
+    "warm",
+    "I made a snow angel, and Everett drew round it. He says it’s evidence.",
+    "winter"
+   ],
+   [
+    "l",
+    "ruth",
+    "neutral",
+    "She cries if I put my own shoes on. I’ve told her. I’m just going to *school*.",
+    "spring"
+   ],
+   [
+    "l",
+    "ruth",
+    "warm",
+    "I can do eleven skips. With Finn. He says it’s because I’ve got small hands.",
+    "summer"
+   ],
+   [
+    "l",
+    "ruth",
+    "neutral",
+    "I’m picking, Tuesday. You get a nickel a row, and you get to ride on top going home.",
+    "fall"
+   ],
+   [
+    "l",
+    "ruth",
+    "warm",
+    "I can reach all the switches. Watch. (She can.) Mom goes round after me and does them the other way.",
+    "evening"
+   ]
+  ]
+ },
+ {
+  "h": "@own edwin ep",
+  "rows": [
+   [
+    "l",
+    "edwin",
+    "neutral",
+    "Bram says he’s older. *I* say I was born first. So I get the top bunk.",
+    "day"
+   ],
+   [
+    "l",
+    "edwin",
+    "laughing",
+    "You can roll it! It gets BIGGER! It’s the best marble there’s ever BEEN!",
+    "winter"
+   ],
+   [
+    "l",
+    "edwin",
+    "neutral",
+    "Miss Vance is my niece. I’m not allowed to say it in class. I can say it at dinner.",
+    "spring"
+   ],
+   [
+    "l",
+    "edwin",
+    "warm",
+    "There’s something called a *bicycle bell*. I’ve got one. I haven’t got the bicycle.",
+    "summer"
+   ],
+   [
+    "l",
+    "edwin",
+    "neutral",
+    "I’m eleven! It was yesterday. I’m going to do twelve next.",
+    "fall"
+   ],
+   [
+    "l",
+    "edwin",
+    "neutral",
+    "I said, ‘Five more minutes.’ And she *gave* me them. I don’t know what to do with them.",
+    "evening"
+   ]
+  ]
+ },
+ {
+  "h": "@own nils ep",
+  "rows": [
+   [
+    "l",
+    "nils",
+    "warm",
+    "He’s told you about the pike? It was a *boot*. I was there. It was *my* boot.",
+    "day"
+   ],
+   [
+    "l",
+    "nils",
+    "laughing",
+    "I fell through! I went straight through! He got hold of my collar before I’d even got my hat wet!",
+    "winter"
+   ],
+   [
+    "l",
+    "nils",
+    "neutral",
+    "I’m twenty-three. He’s done me a cake. He did the number in *worms*.",
+    "spring"
+   ],
+   [
+    "l",
+    "nils",
+    "neutral",
+    "There’s a girl at the inn with buttoned boots. I said I was a sea captain. She said, ‘Which sea?’",
+    "summer"
+   ],
+   [
+    "l",
+    "nils",
+    "neutral",
+    "He sits facing the pond, all day. I said, ‘What’s in there?’ He said, ‘Nothing.’ He’s ever so pleased.",
+    "fall"
+   ],
+   [
+    "l",
+    "nils",
+    "warm",
+    "I let him win. Don’t tell him.",
+    "evening"
+   ]
+  ]
+ },
+ {
+  "h": "@own walter ep",
+  "rows": [
+   [
+    "l",
+    "walter",
+    "neutral",
+    "He weighs everything. I used to just heft it, and say. He’s more accurate. I’m *nicer*.",
+    "day"
+   ],
+   [
+    "l",
+    "walter",
+    "neutral",
+    "The wheel’s stopped. You can hear the mice. They’ve been waiting to say something.",
+    "winter"
+   ],
+   [
+    "l",
+    "walter",
+    "warm",
+    "I said, ‘You ought to have had children.’ He said, ‘I had the mill.’ I said, ‘So did I.’",
+    "spring"
+   ],
+   [
+    "l",
+    "walter",
+    "neutral",
+    "Slow. That’s what it is. That’s what all the good ones are, that he plays. I never taught him that.",
+    "summer"
+   ],
+   [
+    "l",
+    "walter",
+    "warm",
+    "First sack of the year. It’s warm. Put your arm in. Go on. Right up to the elbow.",
+    "fall"
+   ],
+   [
+    "l",
+    "walter",
+    "neutral",
+    "Two n’s. (He’s reading the mill door.) He’s done it right. He’s gone over it, every year.",
+    "evening"
+   ]
+  ]
+ },
+ {
+  "h": "@own harlan ep",
+  "rows": [
+   [
+    "l",
+    "harlan",
+    "neutral",
+    "He takes his hat off to people. I never taught him that. That’s his mother.",
+    "day"
+   ],
+   [
+    "l",
+    "harlan",
+    "neutral",
+    "I’ve read all his write-ups. There’s a hundred. He’s got a nice way with a missing cat.",
+    "winter"
+   ],
+   [
+    "l",
+    "harlan",
+    "neutral",
+    "I held that gate for Mrs. Hollow. I never told a soul. I had to tell *somebody*. I told Tuck.",
+    "spring"
+   ],
+   [
+    "l",
+    "harlan",
+    "warm",
+    "My grandson’s got a flag, and a whistle, and a girl who SHOUTS. He’ll do.",
+    "summer"
+   ],
+   [
+    "l",
+    "harlan",
+    "neutral",
+    "Quiet. (He’s looking down the street.) I don’t trust it. (He looks again.) No, I do. I do trust it.",
+    "fall"
+   ],
+   [
+    "l",
+    "harlan",
+    "neutral",
+    "I take my glasses off, evenings. I know what it all looks like. It’s nice blurry.",
+    "evening"
+   ]
+  ]
+ },
+ {
+  "h": "@own jory ep",
+  "rows": [
+   [
+    "l",
+    "jory",
+    "neutral",
+    "She shouts at me. She’s sixty-eight. She says, ‘Dad, your *hat*.’ I put my hat on.",
+    "day"
+   ],
+   [
+    "l",
+    "jory",
+    "warm",
+    "Forty of them, all along the rail, drying. Finn painted. There’s one with a mustache.",
+    "winter"
+   ],
+   [
+    "l",
+    "jory",
+    "neutral",
+    "I went out for a lamp. That’s all it was. I only went out to see to the lamp.",
+    "spring"
+   ],
+   [
+    "l",
+    "jory",
+    "warm",
+    "She let me row. She sat in the back with her arms folded, and by the island she’d stopped steering.",
+    "summer"
+   ],
+   [
+    "l",
+    "jory",
+    "neutral",
+    "That door sticks. I’ve planed it. It shuts with one finger, now. She’s shut it about forty times.",
+    "fall"
+   ],
+   [
+    "l",
+    "jory",
+    "neutral",
+    "You can see the church. All lit up. I was baptized in there. It’s got a *trout* in it.",
+    "evening"
+   ]
+  ]
+ },
+ {
+  "h": "@own hettie ep",
+  "rows": [
+   [
+    "l",
+    "hettie",
+    "neutral",
+    "That one’s scab. That one’s canker. That one’s a *telephone pole*, dear.",
+    "day"
+   ],
+   [
+    "l",
+    "hettie",
+    "neutral",
+    "You prune when it’s asleep. Then you say sorry. Orla says sorry *first*.",
+    "winter"
+   ],
+   [
+    "l",
+    "hettie",
+    "warm",
+    "I’d forgotten it did this. (The blossom. She’s got her hat off.) I’d forgotten it did this for *nothing*.",
+    "spring"
+   ],
+   [
+    "l",
+    "hettie",
+    "neutral",
+    "She’s funnier than me. I’d never say. She’d put the prices up.",
+    "summer"
+   ],
+   [
+    "l",
+    "hettie",
+    "warm",
+    "Six seconds. (She’s holding a corer, and an apple, and there’s a queue of children.) I’m warming *up*.",
+    "fall"
+   ],
+   [
+    "l",
+    "hettie",
+    "neutral",
+    "There’s one tree she’s let go. I’ve sat under it every night. It’s the best one.",
+    "evening"
+   ]
+  ]
+ },
+ {
+  "h": "@own saul ep",
+  "rows": [
+   [
+    "l",
+    "saul",
+    "neutral",
+    "That’s out. (Your gate.) That’s out. (Your chimney.) *That’s* dead right. (Your dog.)",
+    "day"
+   ],
+   [
+    "l",
+    "saul",
+    "neutral",
+    "Icicles. Now *those* are plumb.",
+    "winter"
+   ],
+   [
+    "l",
+    "saul",
+    "neutral",
+    "She’s named a crane Gerald. I asked her who Gerald was. She said, ‘Company.’",
+    "spring"
+   ],
+   [
+    "l",
+    "saul",
+    "neutral",
+    "I’ve a hundred feet of wall to do, up top. No mortar. You just listen to what the stone wants.",
+    "summer"
+   ],
+   [
+    "l",
+    "saul",
+    "neutral",
+    "That’s where the words are. I’ve been up to look. They’re cut lovely. You’d never think what they said.",
+    "fall"
+   ],
+   [
+    "l",
+    "saul",
+    "warm",
+    "She laughs like her mother. I didn’t know she did it. I fell off a wall.",
+    "evening"
+   ]
+  ]
+ },
+ {
+  "h": "@own marian ep",
+  "rows": [
+   [
+    "l",
+    "marian",
+    "warm",
+    "(She’s got her eyes shut.) That’s Gertie. That’s the gray. That’s my son, being kind to a hen.",
+    "day"
+   ],
+   [
+    "l",
+    "marian",
+    "neutral",
+    "There’s a horse in my kitchen. I let it in. I can’t now remember why I thought it shouldn’t be.",
+    "winter"
+   ],
+   [
+    "l",
+    "marian",
+    "neutral",
+    "He talks to them. I always did. I’d go in the barn, and tell them about *him*.",
+    "spring"
+   ],
+   [
+    "l",
+    "marian",
+    "warm",
+    "New bell. Hear it? It’s a bit sharp. She’s a bit sharp.",
+    "summer"
+   ],
+   [
+    "l",
+    "marian",
+    "neutral",
+    "One hum, the lot of them, when they’re settled. You can’t hear it indoors. I come out for it.",
+    "fall"
+   ],
+   [
+    "l",
+    "marian",
+    "neutral",
+    "Shh. (You listen.) There. That’s all of them in. That’s the last one. *Now* you can go to bed.",
+    "evening"
+   ]
+  ]
+ },
+ {
+  "h": "@own amos ep",
+  "rows": [
+   [
+    "l",
+    "amos",
+    "neutral",
+    "Eleven letters, and I’d two left. I’ve done them. One was a bill. I *paid* it.",
+    "day"
+   ],
+   [
+    "l",
+    "amos",
+    "neutral",
+    "Neither snow. (He’s up to his waist in it.) I’d often wondered.",
+    "winter"
+   ],
+   [
+    "l",
+    "amos",
+    "warm",
+    "A dog bit me. It’s the first time in fifty years. I felt I was *back*.",
+    "spring"
+   ],
+   [
+    "l",
+    "amos",
+    "neutral",
+    "June drives it, in a truck. I said, ‘How do you hear the gates?’ So I walk alongside.",
+    "summer"
+   ],
+   [
+    "l",
+    "amos",
+    "neutral",
+    "There’s a hook in that office with my name over it. She’d never moved it. She’d *dusted* it.",
+    "fall"
+   ],
+   [
+    "l",
+    "amos",
+    "neutral",
+    "West round’s done. (He hangs his cap up. He gives it a pat.) That’s the best noise there is. Cap on a hook.",
+    "evening"
+   ]
+  ]
+ },
+ {
+  "h": "@own arkle ep",
+  "rows": [
+   [
+    "l",
+    "arkle",
+    "cold",
+    "I’d a gray mare called Duchess, and I want to know what’s been *done* about it.",
+    "day"
+   ],
+   [
+    "l",
+    "arkle",
+    "neutral",
+    "He says it does forty miles in an hour. I said, ‘What does it do when it wants a *rest*?’",
+    "winter"
+   ],
+   [
+    "l",
+    "arkle",
+    "warm",
+    "Ezra’s lent me one. She’s not Duchess. She’s willing. We go to Fallow Bridge and back. It takes all *day*.",
+    "spring"
+   ],
+   [
+    "l",
+    "arkle",
+    "neutral",
+    "There’s a road over my house. I stood on it. A man gave me a nickel.",
+    "summer"
+   ],
+   [
+    "l",
+    "arkle",
+    "warm",
+    "That boy gave me a paper with my name on. It’s a bit bent. It’s in my top pocket.",
+    "fall"
+   ],
+   [
+    "l",
+    "arkle",
+    "neutral",
+    "*Forty* miles. I’d have been home for my supper. I’d have only just missed it.",
+    "evening"
+   ]
+  ]
+ },
+ {
+  "h": "@own mercy ep",
+  "rows": [
+   [
+    "l",
+    "mercy",
+    "neutral",
+    "I was making bread. (She’s got flour on her.) I’ve just finished it. It took a while to prove.",
+    "day"
+   ],
+   [
+    "l",
+    "mercy",
+    "neutral",
+    "Nine families came up here to be on their own. By the second winter they’d fallen out about a *goat*.",
+    "winter"
+   ],
+   [
+    "l",
+    "mercy",
+    "neutral",
+    "He wasn’t a bad man, my brother. He was hungry. You’d be surprised what you’ll sign.",
+    "spring"
+   ],
+   [
+    "l",
+    "mercy",
+    "warm",
+    "That girl with the printing machine asked what I thought of zippers. I’m *for* them.",
+    "summer"
+   ],
+   [
+    "l",
+    "mercy",
+    "neutral",
+    "It’s a good coat. I’d two years’ eggs in that coat. He’d no right to put it on a *stick*.",
+    "fall"
+   ],
+   [
+    "l",
+    "mercy",
+    "neutral",
+    "You’ve got his chin. (She looks at it.) It’s all right. It looks better on you.",
+    "evening"
+   ]
+  ]
+ },
+ {
+  "h": "@own elias ep",
+  "rows": [
+   [
+    "l",
+    "elias",
+    "neutral",
+    "I’m not doing anything. I’m having a sit. I haven’t had a sit since I was thirty-five.",
+    "day"
+   ],
+   [
+    "l",
+    "elias",
+    "warm",
+    "You’ve painted it. It wanted painting. I was always *going* to.",
+    "day2"
+   ],
+   [
+    "l",
+    "elias",
+    "neutral",
+    "It gets dark early, doesn’t it? It’s very good at it. I’d never thought of it as *good* at it.",
+    "day3"
+   ],
+   [
+    "l",
+    "elias",
+    "neutral",
+    "Hear that? Crickets have stopped. (He leans back.) It’s just the cold. They’ve gone to *bed*.",
+    "evening"
+   ],
+   [
+    "l",
+    "elias",
+    "neutral",
+    "Two o’clock. (The whistle, a long way off, going away.) There she goes. Listen to it. It doesn’t come round.",
+    "night"
+   ],
+   [
+    "l",
+    "elias",
+    "warm",
+    "That’s the bucket under the left corner. That’s the bucket under the right. You’ve fixed the *middle* one.",
+    "rain"
+   ]
+  ]
+ },
+ {
+  "h": "@scene ep_39_page | cut 39 | farmhouse",
+  "rows": [
+   [
+    "*",
+    "1 cam: the bedroom window, from the bed. There’s something on the glass. It’s ferns. It’s stars. It’s frost. | mus: none | light: morn | hold: 2.6"
+   ],
+   [
+    "*",
+    "2 cam: your breath. You look at it. You do it again. | wait: 1.6"
+   ],
+   [
+    "*",
+    "3 cam: the calendar. OCTOBER, soft with thumbs. And above it, a hundred and fifty years of torn-off stubs, as thick as a hymn book, all from the same month. | wait: 2.2"
+   ],
+   [
+    "*",
+    "4 In play: turn it. | wait: play"
+   ],
+   [
+    "*",
+    "5 cam: close. The page comes over. NOVEMBER. A picture of a hill, with snow on. | mus: Valley, the whole of it | hold: 2.6"
+   ],
+   [
+    "*",
+    "6 cam: the door. Tuck puts one paw out. He takes it back. He puts it out again. He’s gone: a brown dog going round and round a white yard. | wait: 3.0"
+   ],
+   [
+    "*",
+    "7 cam: Main Street. Doors opening. People coming out in their nightclothes, and standing there with their hands held out. | hold: 3.4"
+   ]
+  ]
+ },
+ {
+  "h": "@scene ep_39_train | cut 39 | marrow_halt",
+  "rows": [
+   [
+    "*",
+    "1 cam: the platform. The bag of letters goes up. An arm takes it. The doors. A green light. | mus: Valley | light: morn | wait: 2.0"
+   ],
+   [
+    "*",
+    "2 cam: along the windows as they start to move. Whoever you helped is waving. Mr. Hargis has got off, and he’s waving it *out*. | wait: 2.8"
+   ],
+   [
+    "*",
+    "3 cam: **pull back.** The painted shot from the drive in, the very same: the pull-off, the spire, the river, the falls, the lake. There’s snow on all of it. A line of smoke, coming round the rim. | wait: 3.6"
+   ],
+   [
+    "*",
+    "4 It gets to the place where the track goes on round. It doesn’t go round. It goes **straight out**, along a line with one lamp on it, and over the edge of the picture. | mus: Valley, full | hold: 4.6"
+   ],
+   [
+    "*",
+    "5 A whistle. It’s going away. | wait: 2.0"
+   ]
+  ]
+ },
+ {
+  "h": "@scene ep_39_everybody | cut 39 | the valley",
+  "rows": [
+   [
+    "*",
+    "Three or four seconds each, no more. Leave out any the player hasn’t earned. | mus: Valley, all of it, and Harvest underneath | wait: play"
+   ],
+   [
+    "*",
+    "1 Dusk, in the snow. Porches, one after another, coming on, and somebody under each. | light: lamps"
+   ],
+   [
+    "*",
+    "2 Agnes and Ruth, on their step, not doing anything. One lamp. A blue ribbon."
+   ],
+   [
+    "*",
+    "3 Silas, asleep on a flat square of new turf, with his hat over his eyes and a robin on his boot."
+   ],
+   [
+    "*",
+    "4 A church window with one plain pane. Hale and Ida, washing up. She flicks him."
+   ],
+   [
+    "*",
+    "5 Two old men and a young one round a hole in the ice, all lying."
+   ],
+   [
+    "*",
+    "6 The mill; two chairs. The forge; two hammers. The bridge; two people measuring it, not agreeing."
+   ],
+   [
+    "*",
+    "7 *(For each gift you took home.)* A cap on a hook. A bob on a nail. A bell on a cow. A marble, rolling."
+   ],
+   [
+    "*",
+    "8 Nine chimneys on the plateau, smoking. Someone’s carrying in a goat."
+   ],
+   [
+    "*",
+    "9 The Lantern. The breakfast table. Every chair."
+   ],
+   [
+    "*",
+    "10 The drowned church, from above, through the ice: lit up like a cake."
+   ],
+   [
+    "*",
+    "11 The store. The till lamp. Caitlyn’s writing. She stops, and laughs at something she’s put, and writes it again bigger."
+   ],
+   [
+    "*",
+    "12 A map on a counter, four corners held down. Two boys and a girl with their chins on it."
+   ],
+   [
+    "*",
+    "13 *(If you married.)* Your porch. Two on the step. One’s got the other’s scarf."
+   ],
+   [
+    "*",
+    "14 Your table. Everybody who was ever kind to you. There’s a chair by the stove, moved four inches, and nobody’s sat in it, and there’s a dog asleep underneath. | hold: 4.0"
+   ],
+   [
+    "*",
+    "15 The window, from the lane. The lamp isn’t lit. It’s morning. | mus: ends | hold: 3.0"
+   ],
+   [
+    "*",
+    "**HOLLOW ACRE.** *A game by Jaxon Charlton.*"
+   ]
+  ]
+ },
+ {
+  "h": "@scene ep_only_dark | farmhouse, the porch",
+  "rows": [
+   [
+    "*",
+    "1 cam: from the yard. Two on a step, and a dog across both. Snow. The light’s going. | mus: none | light: dusk | wait: 2.2"
+   ],
+   [
+    "l",
+    "elias",
+    "neutral",
+    "I’d have been up by now. I’d have done the oil, and the wick, and looked at the hill.",
+    null
+   ],
+   [
+    "?",
+    "What was it like?"
+   ],
+   [
+    "r",
+    "elias",
+    "neutral",
+    "Long. (He thinks about being fairer.) There were some lovely evenings, mind. I’d forgotten to look at them.",
+    null
+   ],
+   [
+    "?",
+    "You’d have burnt the soup."
+   ],
+   [
+    "r",
+    "elias",
+    "warm",
+    "I *always* burnt the soup. (He’s looking at the sky.) There were some lovely evenings, mind. I’d forgotten to look.",
+    null
+   ],
+   [
+    "*",
+    "2 It gets darker. Down the lane the porches start to come on. You get up. You’ve got your hand on the match tin before you know it. | wait: 2.2"
+   ],
+   [
+    "l",
+    "elias",
+    "neutral",
+    "Leave it.",
+    null
+   ],
+   [
+    "*",
+    "3 You look at him. | hold: 1.6"
+   ],
+   [
+    "l",
+    "elias",
+    "warm",
+    "It’s only dark.",
+    null
+   ],
+   [
+    "*",
+    "4 pose: you sit down. | wait: 1.4"
+   ],
+   [
+    "*",
+    "5 cam: from the lane. The house, with no lamp in the window, for the first time in the whole game. It looks like anybody’s. Somebody laughs, on the step. | mus: Valley, piano | hold: 4.0"
+   ]
+  ]
+ },
+ {
+  "h": "@scene ep_the_cup | farmhouse",
+  "rows": [
+   [
+    "*",
+    "1 cam: the kitchen, from the stairs. The stove’s lit. The chair’s empty. It’s been pushed in. | mus: none | light: morn | wait: 2.4"
+   ],
+   [
+    "*",
+    "2 cam: the table. A cup. An E on it. There’s steam. | hold: 3.0"
+   ],
+   [
+    "*",
+    "3 cam: the hook. The coat. The hat, set on it the way you’re meant to. | wait: 1.8"
+   ],
+   [
+    "*",
+    "4 The door’s on the latch. Tuck’s on the step, sitting very straight. One line of boots goes across the snow to the gate. It isn’t in any hurry. It stops to look at something. At the gate, it’s just snow. | wait: 3.4"
+   ],
+   [
+    "*",
+    "5 Tuck looks a bit longer. He gets up, and comes in, and lies down under the table. | wait: 2.0"
+   ],
+   [
+    "*",
+    "6 In play: sit down. Drink it. | wait: play"
+   ],
+   [
+    "*",
+    "7 cam: the order book, open. All his jobs, ticked. The last one’s *Keep the lamp lit.* He’s ticked that too. Underneath, in pencil: *Turnip was the right idea.* | mus: Valley, one phrase | hold: 3.2"
+   ]
+  ]
+ },
+ {
+  "h": "@scene ep_40_letter | cut 40 | farm_lane",
+  "rows": [
+   [
+    "*",
+    "1 cam: your gate, by day. June’s walked up. She’s left the truck at the bottom. She’s got one letter, and she’s holding it by the edges. | mus: Valley, one hand | light: day | wait: 1.8"
+   ],
+   [
+    "l",
+    "june",
+    "neutral",
+    "It’s Coldwater. (She sees your face.) It’s not her writing. I’m so sorry. I looked. It’s not hers.",
+    null
+   ],
+   [
+    "?",
+    "Thank you for walking up."
+   ],
+   [
+    "r",
+    "june",
+    "neutral",
+    "You don’t put a thing like that in a box. (She holds it out.) I’ll be by the gate. I’ll not be listening.",
+    null
+   ],
+   [
+    "?",
+    "It’s not a bill, is it?"
+   ],
+   [
+    "r",
+    "june",
+    "neutral",
+    "I’d have brought a bill in the truck. (She holds it out.) I’ll be by the gate. I’ll not be listening.",
+    null
+   ],
+   [
+    "*",
+    "2 **From here it’s the scene the game has.** R. Kessler has written. Your grandmother went up to the old workings, on her own. The pass is closing. The company’s yours now. | wait: as now"
+   ],
+   [
+    "*",
+    "3 *(If you married.)* **The goodbye, in the yard, as now.** | wait: as now"
+   ],
+   [
+    "*",
+    "4 The car. Route 9. The sign goes by, and its back comes into the mirror: COME BACK. (YOU CAN.) | mus: Wind | wait: 2.6"
+   ],
+   [
+    "*",
+    "5 The top of the rise. You’ve done this before. You wait for the bend that brings you home. | hold: 2.4"
+   ],
+   [
+    "*",
+    "6 There isn’t one. It’s just road, going up. There’s snow on the top of something, a long way off. | mus: as now | hold: 3.0"
+   ]
+  ]
+ }
+]
