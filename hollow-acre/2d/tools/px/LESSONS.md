@@ -6946,3 +6946,31 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   edge, a ring's corner on the jaw) is flagged by a pair test; acc.py flags only runs of 2 px or more lying side by
   side. A piece that lies on the hair's own volume (the strap, the bow) is drawn for one hair: over the bald head it
   is reported, not gated, and every other hair will need its own key or a rule that keeps it on the head.
+
+## The new world at 1x (P4, the farmhouse yard, reset/yard_f.py; r1 pending the critic)
+- [P4 yard r1, measured first] **The field is one flat tone**: Sun Haven's grass is flat, with a 4 px tuft about every 40 px,
+  and its soft dark patches are drifts of 2-4 px blades, solid at the heart and loose at the rim. All the life is decals;
+  the tile holds only tufts, so nothing marks its repeat. This is what "too gritty" asked for.
+- [P4 yard r1, measured first] **A big roof is one plane with one lit patch**: joints one step under the shake, a dark row
+  under each butt, the lit patch stepped along the shakes. Its houses hold 2.5-4.8 % lone pixels, so that is the grit cap.
+- [P4 yard r1, my own drafts] **Rust in separate spikes up from the eave reads as carrots or flames**: a low, broad band
+  whose top edge falls away slowly, the seams standing over it.
+- [P4 yard r1, my own drafts] **A creeper is not a column of leaf balls** (nuts, then a topiary, a corn cob): a few masses of
+  different widths with the wall and the bare vine showing between them, gold at the top and rust at the foot, single
+  leaves off the edge. Leaves laid on a regular step line up into diagonal ropes: scatter them.
+- [P4 yard r1, my own drafts] **Full dark lines along every furrow read as deck planks**, worst beside a real deck: break the
+  bed and the lit crest into 2 px crumbs, let whole stretches go quiet, round the plot's corners.
+- [P4 yard r1, my own drafts] **A roof's ridge cap that stands over its slopes reads as a chimney pipe**: end it in the
+  slopes' own angle, with a dark line on its shaded side only.
+- [P4 yard r1, my own drafts] **A lean is whole-pixel steps, so hide each step behind a level part** (a sill, a hood, a rake):
+  shifted at any other row, every upright on the wall jogs at once and it reads as a glitch.
+- [P4 yard r1] **The story window gets the only fresh paint and the only light**: white trim on a weathered house by day; at
+  night its panes in ambers picked by hand (the ramps stop short of lamplight), its pool on the ground less saturated than
+  the glass, or the dirt outshines it. Check both: brightness 1.5x the rest, and red over blue.
+- [P4 yard r1] **The sun's shadows go with the sun**: a house's day shadow under its own lit window at night looks like dirt.
+- [P4 yard r1] A house people stand in front of and inside of is three layers (the back with the porch floor, the posts and
+  rails, the front room), each with its own sort row; prove it with four figures drawn between them.
+- [P4 yard r1, tooling] Water on tilled soil is a layer clipped to the dry square, keyed by WET neighbours: 16 + 16 squares do
+  what 256 would. A second Lab pass merging colours under 6.5 apart took the house from 89 to 62 with nothing lost.
+- [P4 yard r1, tooling] After a commit through a private index, the shared index still holds the old tree, so new files show
+  as deleted there and the next stream's commit would drop them: `git add` your own paths in the shared index at once.
