@@ -687,4 +687,10 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
         light come first.
       - In the rebuild only (?v3=1), a new piece that beats today's in both critiques may stand in before it passes, so the new house doesn't
         stand on the old grass. It is still replaced by its passing version. In the normal game nothing changes until it passes.
+  41. THE TOWNSFOLK, ROUND 1 (two blind critics each): Caitlyn 6 / 5.5, Agnes 6.5 / 6.5, the man 5.5 / 5.5, Hale 5.5 / 5.5, Hollis 6 / 5.5, Silas 6 / 5. The
+      best hidden townspeople: 7.5 and 8, so NONE PASSES. All that have an old version beat it, and all share the player's scale.
+      - HOLLIS LOOKED LIKE MARIO to both critics (red cap, blue overalls, dark beard; all from today's Hollis). His overalls become oil-stained
+        charcoal-brown and his cap a worn, darker red. The owner can overturn this.
+      - Caitlyn's likeness to her photos comes first: grey-green eyes, but clearly not the player's green.
+      - Hale gets a pastor's collar tab and a small Bible, so he isn't mistaken for the gravedigger. Silas goes back to being thin.
 
