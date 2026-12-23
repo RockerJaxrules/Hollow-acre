@@ -13,9 +13,9 @@ const PEOPLE3={
   mae:pe3Row('mae',{h:46,fps:10,ns:13.3,eye:[-32,-5,5],hand:{S:[-9,-11],N:[10,-11],E:[0,-11],W:[1,-13]}}),
   agnes:pe3Row('agnes',{h:43,fps:8,fpm:13.3,eye:[-23,-6,6],hand:{S:[0,-8],N:[0,-10],E:[7,-8],W:[-6,-8]}}),
   // stand-ins until the men pass their critics (drawn in reset/people_m_w.py)
-  hale:pe3Row('hale',{h:53,fps:7,eye:[-34,-5,5,-4,4],hand:{S:[-8,-12],N:[0,-13],E:[4,-12],W:[-6,-12]},book:1}),
-  hollis:pe3Row('hollis',{h:49,fps:9,eye:[-33,-6,6,-4,2],hand:{S:[-12,-10],N:[12,-10],E:[4,-12],W:[-4,-12]}}),
-  silas:pe3Row('silas',{h:48,fps:8,eye:[-32,-7,7,-5,3],hand:{S:[-11,-10],N:[10,-10],E:[-2,-10],W:[2,-10]}}),
+  hale:pe3Row('hale',{h:53,fps:7,eye:[-34,-5,5,-4,4],hand:{S:[-13,-11],N:[12,-11],E:[0,-10],W:[-5,-11]},book:1}),
+  hollis:pe3Row('hollis',{h:49,fps:9,eye:[-33,-6,6,-4,2],hand:{S:[15,-10],N:[-16,-10],E:[-4,-9],W:[-3,-9]},sit:1}),
+  silas:pe3Row('silas',{h:48,fps:8,eye:[-32,-7,7,-5,3],hand:{S:[-13,-9],N:[12,-9],E:[-3,-9],W:[-2,-9]},sit:1}),
 };
 function pe3Row(id,o){return Object.assign({s:'p3_'+id,black:'p3_'+id+'_black',fpm:10.7,walk:[1,8],idle:[4,3]},o);}   // (cut3.js reads this table too)
 const PE3={on:{},at:{}};   // on: whose pictures are in; at: the ground each has covered
