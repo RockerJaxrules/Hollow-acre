@@ -42,6 +42,17 @@ const CUT3_H={
 function cut3Crow(g,X,Y,p,d){if(p!=='N'&&p!=='S'){g.drawImage(crwCanvas(p,d<0),X-12,Y-17);return;}const Q=['#08060a','#1c1a24','#2e2c3a','#4a4a5e'];
   for(const [x,y,w,c] of [[-2,-13,4,0],[-3,-12,6,0],[-3,-11,6,0],[-4,-10,8,0],[-5,-9,10,0],[-5,-8,10,0],[-5,-7,10,0],[-5,-6,10,0],[-4,-5,8,0],[-4,-4,8,0],[-3,-3,6,0],[-2,-2,1,0],[1,-2,1,0],[-2,-12,4,1],[-2,-11,4,1],[-2,-10,4,1],[-4,-9,8,1],[-4,-8,8,1],[-4,-7,8,1],[-4,-6,8,1],[-3,-5,6,1],[-3,-4,6,1]])cut3P(g,X+x,Y+y,w,1,Q[c]);
   if(p==='N'){cut3P(g,X-4,Y-8,2,3,Q[2]);cut3P(g,X-1,Y-12,1,2,Q[2]);cut3P(g,X-1,Y-6,2,5,Q[0]);cut3P(g,X-1,Y-5,1,4,Q[2]);}else{cut3P(g,X-1,Y-11,2,2,'#5a5a64');cut3P(g,X-2,Y-12,1,1,'#c8c8d8');cut3P(g,X+1,Y-12,1,1,'#c8c8d8');cut3P(g,X-3,Y-8,2,2,Q[2]);}}
+// the scarecrow on its post, for a scene that has it (C.post): S as it stands by day, N its back to us, W its head round to the house, T its back to
+// us and its head right round to face us. It is never seen to move: it changes behind a cut
+const CUT3_POST={};
+function cut3PostCv(v){if(CUT3_POST[v])return CUT3_POST[v];const sc=IMG[SPR.scarecrow.src],ho=SPR.hollow&&IMG[SPR.hollow.src];if(!sc||!sc.width)return null;const c=cut3Mk(96,176),g=c.g,b=v==='S'?0:176;
+  if(v==='S'||v==='N'||!ho||!ho.width)g.drawImage(sc,0,b,96,176,0,0,96,176);
+  else{g.drawImage(sc,45,352+45,6,13,45,45,6,13);g.drawImage(sc,0,b+57,96,119,0,57,96,119);const w=v==='W';g.drawImage(ho,0,(w?5:6)*176+10,96,w?36:38,w?4:0,10,96,w?36:38);   // the head is the Hollow's own, with no light in it
+    const d=g.getImageData(0,0,96,64),a=d.data;for(let i=0;i<a.length;i+=4)if(a[i+3]&&a[i]>190&&a[i+1]>95&&!(a[i]<200&&a[i+2]>60)){const lo=a[i+2]<70;a[i]=lo?30:12;a[i+1]=lo?12:6;a[i+2]=lo?22:14;}g.putImageData(d,0,0);}
+  return CUT3_POST[v]=c;}
+const cut3Post=(x,z)=>({key:'post',x,z,life:1e9,draw(g,X,Y,t,C){const c=cut3PostCv(C.post||'S');cut3P(g,X-9,Y-2,18,4,'rgba(8,6,12,.35)');if(c)g.drawImage(c,X-48,Y-171);
+  if(C.birds!==0)for(const [i,dx,h] of [[0,-31,93],[1,25,93],[2,-1,149]])cut3Crow(g,X+dx,Y-h,Math.sin(t*1.1+i*2.4)>.9?'peck':'perch',i===1?-1:1);},
+  glow(C){if(C.post==='T')cut3Glow(C,x,z,146,52,[255,206,160],.42);else if(C.post==='W')cut3Glow(C,x,z,146,44,[255,196,140],.26);}});
 // crows going up off a place and away, each on its own beat
 function cut3Flock(n,o){const L=[];for(let i=0;i<n;i++)L.push({x:o.x+(hash(i,71)-.5)*o.w,y:0,vx:(o.vx||0)+(hash(i,73)-.5)*5,vy:3.4+hash(i,79)*3.6,d:hash(i,83)*(o.spread||.5),ph:hash(i,89)*4});
   return {key:'flock',x:0,z:o.z,over:1,life:o.life||4.5,draw(g,X,Y,t,C,f){for(const c of L){const u=f.t-c.d;if(u<0){if(o.sit)cut3Crow(g,C.px(c.x),C.py(o.z)-(o.up||0),'perch',c.vx);continue;}const e=u*u*.5+u*.5,x=C.px(c.x+c.vx*u),y=C.py(o.z)-(o.up||0)-Math.round((c.vy*u+e*1.4)*PPM);if(y>-30)cut3Crow(g,x,y,crwFlap(f.t,c.ph),c.vx);}}};}
@@ -198,12 +209,12 @@ CUT3.sets.yard={x0:-19,z0:-11,bg:'#20301f',
       cut3Dress(g,X,Z,[-18,-6,22,18],330,(x,z)=>lane(x,z)>-.2||hill(x,z)>-.1||(Math.abs(x)<4&&Math.abs(z)<1.3),.3);
       for(let i=0;i<220;i++){const a=cut3Hn(i,3)*6.28,r=Math.sqrt(cut3Hn(i,4)),x=8+Math.cos(a)*6.4*r,z=5.3+Math.sin(a)*4.2*r;if(walk(x,z)>-.1)continue;const h=4+cut3Hn(i,5)*5;for(let k=0;k<h;k++)cut3P(g,X(x)+(k>h*.6?(i&1?1:-1):0),Z(z)-k,1,1,k>h*.6?'#d8b45a':k>2?'#a8803a':'#5a4a22');}});},
   props:[...[['back',-34],['front',-9],['wing',0]].map(([k,d])=>({draw(g,x,y,t,C){const n='v3_farmhouse_'+k;if(!SPR[n]||!IMG[SPR[n].src]){if(k==='wing'){drawSpr('cabin_s0',x-31,y,null,null,0,{ctx:g});if(!C.lampOff)drawSpr('cabin_s0_n',x-31,y,null,null,0,{ctx:g});}return;}drawSpr(k==='wing'&&!C.lampOff&&SPR[n+'_n']?n+'_n':n,x,y,null,null,0,{ctx:g});},x:.97,z:-.6+d/PPM})),{s:'maple_orange',x:-6.4,z:-4.8},{s:'maple_gold',x:5.6,z:-7},{s:'maple_red',x:-1.8,z:-9.2},{s:'oak_russet',x:9.2,z:-7.4},{s:'maple_green',x:12.4,z:-7},{s:'spruce_0',x:-10.4,z:-9.6},{s:'oak_green',x:-15,z:7},{s:'maple_red',x:-12.4,z:9.8},{s:'maple_orange',x:19,z:10.8},
-    {s:'well',x:-8,z:.8},{s:'in_barrack',x:-4.4,z:-1.5},{s:'shed_b',n:'shed_b_n',na:0,x:14,z:-3.2},{s:'hay',x:17.4,z:-1.2},{s:'pumpkin',x:-1.7,z:-.45},{s:'pumpkin_b',x:2.7,z:-.55},{s:'bush_red',x:-14.6,z:6.8},{s:'bush_gold',x:4.4,z:-4.8},{s:'bush_green',x:-7.4,z:-3},
+    {s:SPR.v3_well?'v3_well':'well',x:-8,z:1.4},{s:SPR.v3_woodpile?'v3_woodpile':'logs',x:6.5,z:-.1},{s:SPR.v3_chopping_block?'v3_chopping_block':'stump',x:6,z:1.8},{s:'in_barrack',x:-4.4,z:-1.5},{s:'shed_b',n:'shed_b_n',na:0,x:14,z:-3.2},{s:'hay',x:17.4,z:-1.2},{s:'pumpkin',x:-1.7,z:-.45},{s:'pumpkin_b',x:2.7,z:-.55},{s:'bush_red',x:-14.6,z:6.8},{s:'bush_gold',x:4.4,z:-4.8},{s:'bush_green',x:-7.4,z:-3},
     ...[0,1,2].map(i=>({s:'fence_h',x:-3-(i+1)*2.25-.4,z:14})),...[0,1,2,3,4].map(i=>({s:'fence_h',x:-2.4+i*2.25,z:14})),{s:'sign:HOLLOW ACRE',x:-6.4,z:13.4},
-    ...[[8,.4],[13.3,2.2],[14.6,5.6],[13.3,9],[8,10.6],[2.8,9],[1.4,5.6],[2.8,2.2]].map(([x,z])=>({s:SPR.v3_bound?'v3_bound':'rg_mile',x,z})),{s:'scarecrow',clip:'idle',dir:'S',x:8,z:4.8}],
+    ...[[8,.4],[13.3,2.2],[14.6,5.6],[13.3,9],[8,10.6],[2.8,9],[1.4,5.6],[2.8,2.2]].map(([x,z])=>({s:SPR.v3_bound?'v3_bound':'rg_mile',x,z}))],
   glow(C,t){if(C.lampOff)return;const f=cut3Flick(t),n=.35+C.night*.65;cut3Glow(C,2.87,-.6,46,120*n,[255,190,104],.95*f*n);cut3Glow(C,2.8,.7,0,120*n,[255,170,88],.6*f*n);}};
-CUT3.scenes.the_will={place:'farmhouse',mark:'step',hour:18.2,set:'yard',light:[158,120,140],mus:'valley',fadeIn:1.1,cast:{you:{at:[-.35,.45,'S']},hale:{at:[-3.6,8.6,'N']}},beats:[
-  {run(C){C.act.hale.low=1;},cam:{x:.9,z:3,k:1,t:0,xp:-1.2,zp:3},wait:.9},
+CUT3.scenes.the_will={place:'farmhouse',mark:'step',hour:18.2,post:1,set:'yard',light:[158,120,140],mus:'valley',fadeIn:1.1,cast:{you:{at:[-.35,.45,'S']},hale:{at:[-3.6,8.6,'N']}},beats:[
+  {run(C){C.act.hale.low=1;C.post='N';},fx:cut3Post(8,5.4),cam:{x:.9,z:3,k:1,t:0,xp:-1.2,zp:3},wait:.9},
   {walk:{hale:[[-3,5.8],[-1.1,2.9],[.85,1]]},sp:2.1,face:{hale:'W'},cam:{x:.25,z:-1.3,k:2,t:4.2,e:'io',kp:1.5},wait:'walk'},
   {dir:{you:'E'},wait:.35},
   {say:['hale','“Good evening. I won’t come in. It’s a short paper.”']},
@@ -224,15 +235,17 @@ CUT3.scenes.the_will={place:'farmhouse',mark:'step',hour:18.2,set:'yard',light:[
   {say:['hale','“{name} Hollow keeps Hollow Acre now.”','wrong']},
   {wait:.45},{sfx:'crows',wait:.3},{emo:{hale:'!',you:'!'},dir:{you:'E'},wait:.55},   // heard, and then seen
   {card:'acre_dusk',w:{up:0},run(C){C.wide.w={up:C.t+.5};cut3PanTo(C,{x:396,y:232,z:1,t:3,p:{x:396,y:256}});},sfx:'crows',wait:2.9},
-  {card:null,emo:{hale:null,you:null},wait:.5},
+  {card:null,run(C){C.birds=0;},emo:{hale:null,you:null},wait:.5},
   {dir:{hale:'W',you:'E'},cam:{x:.6,z:-1.35,k:2,t:0},say:['you','“Why did you say it like that?”','think']},
   {say:['hale','“Habit. Keep the lamp lit.”','scared']},
   {dir:{hale:'S'},wait:.3},{sfx:'match',hold:{hale:CUT3_H.lantern},wait:.7},
   {walk:{hale:[[1,1.6],[-1.4,3.6],[-3.3,6.2],[-3.9,10],[-3.9,17]]},sp:3.3,dir:{you:'S'},cam:{x:-1.2,z:3.4,k:1,t:3.4,e:'io',xp:-1.6},light:'night',lt:5,wait:4.6},
-  // the music stops in the middle of what it was saying
-  {card:'acre_night',w:{none:1},mus:'',mt:.02,run(C){cut3PanTo(C,{x:396,y:248,z:1.5,t:7,e:'io',p:{x:396,y:262}});},wait:2.1},
-  {flash:'#000',ft:.16,sfx:['low','creak'],run(C){C.wide.w={none:1,turn:1};},wait:.2},
-  {mus:'wind',wait:4}]};
+  // the music stops in the middle of what it was saying. You're still looking down the lane after his light; the house is on your left hand, the post on your right
+  {mus:'',mt:.02,run(C){C.act.hale.vis=false;},cam:{x:4.1,z:1.7,k:1,t:0,xp:3.9},wait:2.6},
+  {flash:'#000',ft:.2,sfx:'creak',run(C){C.post='W';},wait:1.5},   // its head has come round to the house
+  {emo:{you:'!'},dir:{you:'E'},wait:1.1},
+  {flash:'#000',ft:.3,sfx:['low','creak'],run(C){C.post='T';C.act.you.emo=null;},cam:{x:7.6,z:1.9,k:2,t:0},wait:.25},   // and then to you
+  {mus:'wind',cam:{x:7.8,z:1.5,k:2.5,t:6.5,e:'lin'},wait:4.2}]};
 
 // ---------------------------------------------------------------- Coyle's, the day of the funeral: the lamps lit at noon. [0,0]: inside the door
 CUT3.sets.coyles={x0:-6.875,z0:-10.62,bg:'#0c0810',c0:'room_store',make(){const c=cut3Mk(440,368);drawSpr('room_store',0,0,null,null,0,{ctx:c.g});return c;},

@@ -133,6 +133,7 @@ function cut3Open(C){for(const [e] of C.save.hid)e.hidden=true;try{ui.obj.hidden
   C.phase='play';C.pt=0;C.fade.v=1;C.fade.to=C.def.open==='dark'?1:0;C.fade.r=1/(C.def.fadeIn||.9);
   if(C.real){const o=C.real.cut;C.o={x:o[0]!==undefined?o[0]:o.x,z:o[1]!==undefined?o[1]:o.z};C.save.npc=npcs.map(n=>[n,n.vis]);C.save.P=P.sit||null;C.save.at=[P.x,P.z];S.storm=false;H.vis=false;if(C.def.hour!==undefined)S.hour=C.def.hour;
     if(C.real.room!==undefined)S.room=C.real.room;
+    if(!CUT3.crow&&typeof kp3CrowDraw==='function'){CUT3.crow=1;const _k=kp3CrowDraw;kp3CrowDraw=function(D){if(!(CUT3.cur&&CUT3.cur.def.post))_k(D);};}   // a scene with a `post` of its own puts the scarecrow there itself (cut3Post)
     cine.cam={x:C.o.x,z:C.o.z};cine.drawables=D=>cut3Drawables(C,D);cine.light=L=>cut3RealLight(C,L);}
   else cine.custom=()=>{};   // (the engine draws nothing: the scene has its own canvas)
   C.hour=C.def.hour;C.light=C.lightA=C.lightB=C.def.light?cut3LightOf(C.def.light):[255,255,255];C.wx=C.def.wx||'';
