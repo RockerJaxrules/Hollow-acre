@@ -673,4 +673,10 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       notches in the bench's leg, "E.H. and E.H." on the platform, and Grandpa's door key found inside the locked house.
       FIXED: the fair's crow shoot had a little girl as the target you mustn't hit. She is now a white tin hen (fest324g.js, fest324.js), and
       the dark red wash when she was hit is gone. Same rules: she costs 3 points.
+  39. THE TOWNSFOLK START NOW (the owner, on the funeral scene: "a lot of the people are using the old player design").
+      - They had been waiting until after the first evening. Now they go beside it, in the order that evening needs them: Caitlyn and Agnes
+        on the redrawn woman's proportions; the man, then Pastor Hale, Hollis and Silas on his; Everett on a child's body of his own; then the
+        rest of the town.
+      - Same people, redrawn at the player's scale. Until a person passes, today's art stays in the game.
+      - Her axe facing front and back is in the game behind ?sh=1 (c955ce51; the full gate passed).
 
