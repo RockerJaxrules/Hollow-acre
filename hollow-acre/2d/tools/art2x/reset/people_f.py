@@ -34,8 +34,8 @@ RAMPS, LOOKS, PARTS, VARIANTS, IDLE, STEPS, WALK, DRESS = {}, {}, {}, {}, {}, {}
 #             own shine at its own height. A one-sided smile, one brow line, the eyes grey (clearly not the player's green)
 #   glasses   two square rings, 6 x 5, the top rim and the sides black, the lower rim a step lighter so the eyes are not
 #             ringed; three px of skin between them under a one-row bridge; the arm runs back into the hair side on
-#   lengths   to the hips, parted by the shoulders: the most of it down her back, one lock on each side forward over the tank (from
-#             the side the near one lies in front of the arm). The pink comes in lock by lock at staggered heights with a peach
+#   lengths   to the hips, down her back and behind both arms, so the tank stays one dark block from the armpit to the belt; facing S
+#             one strand comes forward over her right shoulder. The pink comes in lock by lock at staggered heights with a peach
 #             px between, and every lock ends in a point clear of the next
 #   body      her own stance: the thumb of her LEFT hand in her belt, the elbow out with grass inside it, the right arm hanging
 #             with a black hair tie; the weight on her left leg, the right one out to the side. A modest scoop with wide straps,
@@ -183,25 +183,10 @@ RUUTTUTTTTRQ.
 .RUUUTUTTRRQ.
 aacaaddcaaaa.
 """),
-        ('lockr', 28, 37, """
-ACDEEDDA
-ACDEEDA.
-ACDEDA..
-BDhDA...
-shhhA...
-suhr....
-suur....
-suur....
-suvr....
-suvr....
-sutr....
-.str....
-..r.....
-"""),
         ('armr', 28, 38, """
 ......mm....
 ......32m...
-.....332m...
+.....e32m...
 .....e332m..
 ......e432m.
 .......e432m
@@ -213,6 +198,11 @@ e433322m....
 e43322m.....
 e3232m......
 .mmmm.......
+"""),
+        ('tuck', 29, 37, """
+ACDEEDA
+.AACDCA
+...AAA.
 """),
         ('arml', 11, 38, """
 .e44..
@@ -365,21 +355,6 @@ e4432m..
 ...m322m
 ....mmm.
 """),
-        ('lock', 19, 37, """
-BDEEDCA.
-.BEFDCA.
-..BEEDA.
-...BEDhA
-...BDhhA
-...shuhr
-...suuhr
-...suutr
-....suur
-....suvr
-....sutr
-.....str
-......r.
-"""),
     ],
     'N': [
         ('arml', 9, 38, """
@@ -502,17 +477,17 @@ oooooWZZZZYYYXXo
 .....ooooooooooo
 """),
         ('torso', 18, 37, """
-..m333UTTTTTR
-.e4333UUTTTTR
+..m3333TTTTTR
+.e4333UTTTTTR
 e43333TTTTTTR
-e433UUTTTTTTR
-RUUUTTTTTTTRQ
-RUUTTUTTTTTRQ
-.RUUTTTTTTRQ.
+e433UTTTTTTTR
+RUUTTTTTTTTRQ
+RUTTTTTTTTTRQ
+.RUTTTTTTTRQ.
 ..RUTTTTTTRQ.
-..RUUTTTTRRQ.
-..RUUTTTTRRQ.
-.RUUUTTTTRRQ.
+..RUTTTTTRRQ.
+..RUTTTTTRRQ.
+.RUUTTTTTRRQ.
 .adcaaacaaaa.
 """),
         ('head', 15, 16, """
@@ -572,20 +547,6 @@ e44332m...
 .e3322m...
 ..mmmm....
 """),
-        ('lock', 21, 37, """
-...BDEEDA
-..BEEDCA.
-.BEEDA...
-BEDhA....
-BDhhA....
-shuhr....
-suuhr....
-suuvr....
-suvr.....
-suur.....
-str......
-.rr......
-"""),
     ],
 }
 VARIANTS['mae'] = {
@@ -598,7 +559,7 @@ AAAA.....AAAA
         'armr_b': (28, 38, """
 ......mm....
 ......32m...
-.....332m...
+.....e32m...
 .....e332m..
 .....e332m..
 ......e432m.
@@ -606,7 +567,7 @@ AAAA.....AAAA
 .......e432m
 ......e4322m
 ....e4332mm.
-e433332mm...
+..e4332mm...
 e43322m.....
 e3232m......
 .mmmm.......
@@ -630,22 +591,6 @@ BEFEDCA..
 .....sutr
 .....str.
 ......rr.
-"""),
-        'lockr_b': (28, 37, """
-ACDEEDDA
-ACDEEDA.
-ACDEDA..
-BDhDA...
-shhhA...
-shhhA...
-suhr....
-suur....
-suur....
-suvr....
-suvr....
-sutr....
-.str....
-..r.....
 """),
     },
     'E': {
@@ -674,22 +619,6 @@ suuhhDEEhtr.
 ........sutr
 ........str.
 .........rr.
-"""),
-        'lock_b': (19, 37, """
-BDEEDCA.
-.BEFDCA.
-..BEEDA.
-...BEDhA
-...BDhhA
-...BDhhA
-...shuhr
-...suuhr
-...suutr
-....suur
-....suvr
-....sutr
-.....str
-......r.
 """),
     },
     'N': {
@@ -769,31 +698,16 @@ AABCDEEDDDBA
 ........rsr.
 .........r..
 """),
-        'lock_b': (21, 37, """
-...BDEEDA
-..BEEDCA.
-.BEEDA...
-BEDhA....
-BDhhA....
-BDhhA....
-shuhr....
-suuhr....
-suuvr....
-suvr.....
-suur.....
-str......
-.rr......
-"""),
     },
 }
 # the breath: frame 1 the hanging arm settles a row and the elbow of the other sinks; frame 2 the lengths follow a row lower
 IDLE['mae'] = {
     'S': {1: {'arml': ('arml', 0, 1), 'armr': ('armr_b', 0, 0)},
-          2: {'arml': ('arml', 0, 1), 'armr': ('armr_b', 0, 0), 'lockl': ('lockl_b', 0, 0), 'lockr': ('lockr_b', 0, 0)}, 3: 'blink'},
-    'E': {1: {'arm': ('arm', 0, 1)}, 2: {'arm': ('arm', 0, 1), 'tail': ('tail_b', 0, 0), 'lock': ('lock_b', 0, 0)}, 3: 'blink'},
+          2: {'arml': ('arml', 0, 1), 'armr': ('armr_b', 0, 0), 'lockl': ('lockl_b', 0, 0)}, 3: 'blink'},
+    'E': {1: {'arm': ('arm', 0, 1)}, 2: {'arm': ('arm', 0, 1), 'tail': ('tail_b', 0, 0)}, 3: 'blink'},
     'N': {1: {'armr': ('armr', 0, 1), 'arml': ('arml_b', 0, 0)},
           2: {'armr': ('armr', 0, 1), 'arml': ('arml_b', 0, 0), 'tail': ('tail_b', 0, 0)}, 3: {}},
-    'W': {1: {'arm': ('arm_b', 0, 0)}, 2: {'arm': ('arm_b', 0, 0), 'tail': ('tail_b', 0, 0), 'lock': ('lock_b', 0, 0)}, 3: 'blink'},
+    'W': {1: {'arm': ('arm_b', 0, 0)}, 2: {'arm': ('arm_b', 0, 0), 'tail': ('tail_b', 0, 0)}, 3: 'blink'},
 }
 # the walk, on the player's bob and sway with legs of her own. S and N: one leg typed in 8 phases and set down for either side;
 # a planted foot comes back 2 rows a frame, a lifted one stays in view, 2 to 7 rows up beside it. Side
@@ -1683,24 +1597,24 @@ e322m...
 }
 WALK['mae'] = {
     'S': [
-        [('leg4', 24, 0), ('leg0', 17, 0), ('hips', 0, 0), ('torso', 0, 0, 37, 42), ('torso', 0, 0, 43, 46), ('torso', 0, 0, 47, 48), ('lockr', 0, 0, 36, 38), ('lockr', 0, 0, 39, 42), ('lockr', -1, 0, 43, 56), ('armr_fwd2', 0, 0), ('arml_back2', 0, 0), ('lockl', 0, 0, 36, 38), ('lockl', 0, 0, 39, 42), ('lockl', -1, 0, 43, 56), ('head', 0, 0)],
-        [('leg5', 23, 0), ('leg1', 17, 0), ('hips', -1, 1), ('torso', 1, 1, 37, 42), ('torso', 0, 1, 43, 46), ('torso', -1, 1, 47, 48), ('lockr', 1, 1, 36, 38), ('lockr', 0, 1, 39, 42), ('lockr', 0, 1, 43, 56), ('armr_fwd1', 1, 1), ('arml_back1', 1, 1), ('lockl', 1, 1, 36, 38), ('lockl', 0, 1, 39, 42), ('lockl', 0, 1, 43, 56), ('head', 1, 1)],
-        [('leg6', 23, 0), ('leg2', 17, 0), ('hips', -1, 0), ('torso', 1, 0, 37, 42), ('torso', 0, 0, 43, 46), ('torso', -1, 0, 47, 48), ('lockr', 1, 0, 36, 38), ('lockr', 1, 0, 39, 42), ('lockr', 0, 0, 43, 56), ('armr_mid', 1, 0), ('arml_mid', 1, 0), ('lockl', 1, 0, 36, 38), ('lockl', 1, 0, 39, 42), ('lockl', 0, 0, 43, 56), ('head', 1, 0)],
-        [('leg7', 23, 0), ('leg3', 17, 0), ('hips', 0, -1), ('torso', 0, -1, 37, 42), ('torso', 0, -1, 43, 46), ('torso', 0, -1, 47, 48), ('lockr', 0, -1, 36, 38), ('lockr', 1, -1, 39, 42), ('lockr', 1, -1, 43, 56), ('armr_back1', 0, -1), ('arml_fwd1', 0, -1), ('lockl', 0, -1, 36, 38), ('lockl', 1, -1, 39, 42), ('lockl', 1, -1, 43, 56), ('head', 0, -1)],
-        [('leg4', 16, 0), ('leg0', 23, 0), ('hips', 0, 0), ('torso', 0, 0, 37, 42), ('torso', 0, 0, 43, 46), ('torso', 0, 0, 47, 48), ('lockr', 0, 0, 36, 38), ('lockr', 0, 0, 39, 42), ('lockr', 1, 0, 43, 56), ('armr_back2', 0, 0), ('arml_fwd2', 0, 0), ('lockl', 0, 0, 36, 38), ('lockl', 0, 0, 39, 42), ('lockl', 1, 0, 43, 56), ('head', 0, 0)],
-        [('leg5', 17, 0), ('leg1', 23, 0), ('hips', 1, 1), ('torso', -1, 1, 37, 42), ('torso', 0, 1, 43, 46), ('torso', 1, 1, 47, 48), ('lockr', -1, 1, 36, 38), ('lockr', 0, 1, 39, 42), ('lockr', 0, 1, 43, 56), ('armr_back1', -1, 1), ('arml_fwd1', -1, 1), ('lockl', -1, 1, 36, 38), ('lockl', 0, 1, 39, 42), ('lockl', 0, 1, 43, 56), ('head', -1, 1)],
-        [('leg6', 17, 0), ('leg2', 23, 0), ('hips', 1, 0), ('torso', -1, 0, 37, 42), ('torso', 0, 0, 43, 46), ('torso', 1, 0, 47, 48), ('lockr', -1, 0, 36, 38), ('lockr', -1, 0, 39, 42), ('lockr', 0, 0, 43, 56), ('armr_mid', -1, 0), ('arml_mid', -1, 0), ('lockl', -1, 0, 36, 38), ('lockl', -1, 0, 39, 42), ('lockl', 0, 0, 43, 56), ('head', -1, 0)],
-        [('leg7', 17, 0), ('leg3', 23, 0), ('hips', 0, -1), ('torso', 0, -1, 37, 42), ('torso', 0, -1, 43, 46), ('torso', 0, -1, 47, 48), ('lockr', 0, -1, 36, 38), ('lockr', -1, -1, 39, 42), ('lockr', -1, -1, 43, 56), ('armr_fwd1', 0, -1), ('arml_back1', 0, -1), ('lockl', 0, -1, 36, 38), ('lockl', -1, -1, 39, 42), ('lockl', -1, -1, 43, 56), ('head', 0, -1)],
+        [('leg4', 24, 0), ('leg0', 17, 0), ('hips', 0, 0), ('torso', 0, 0, 37, 42), ('torso', 0, 0, 43, 46), ('torso', 0, 0, 47, 48), ('armr_fwd2', 0, 0), ('tuck', 0, 0), ('arml_back2', 0, 0), ('lockl', 0, 0, 36, 38), ('lockl', 0, 0, 39, 42), ('lockl', -1, 0, 43, 56), ('head', 0, 0)],
+        [('leg5', 23, 0), ('leg1', 17, 0), ('hips', -1, 1), ('torso', 1, 1, 37, 42), ('torso', 0, 1, 43, 46), ('torso', -1, 1, 47, 48), ('armr_fwd1', 1, 1), ('tuck', 1, 1), ('arml_back1', 1, 1), ('lockl', 1, 1, 36, 38), ('lockl', 0, 1, 39, 42), ('lockl', 0, 1, 43, 56), ('head', 1, 1)],
+        [('leg6', 23, 0), ('leg2', 17, 0), ('hips', -1, 0), ('torso', 1, 0, 37, 42), ('torso', 0, 0, 43, 46), ('torso', -1, 0, 47, 48), ('armr_mid', 1, 0), ('tuck', 1, 0), ('arml_mid', 1, 0), ('lockl', 1, 0, 36, 38), ('lockl', 1, 0, 39, 42), ('lockl', 0, 0, 43, 56), ('head', 1, 0)],
+        [('leg7', 23, 0), ('leg3', 17, 0), ('hips', 0, -1), ('torso', 0, -1, 37, 42), ('torso', 0, -1, 43, 46), ('torso', 0, -1, 47, 48), ('armr_back1', 0, -1), ('tuck', 0, -1), ('arml_fwd1', 0, -1), ('lockl', 0, -1, 36, 38), ('lockl', 1, -1, 39, 42), ('lockl', 1, -1, 43, 56), ('head', 0, -1)],
+        [('leg4', 16, 0), ('leg0', 23, 0), ('hips', 0, 0), ('torso', 0, 0, 37, 42), ('torso', 0, 0, 43, 46), ('torso', 0, 0, 47, 48), ('armr_back2', 0, 0), ('tuck', 0, 0), ('arml_fwd2', 0, 0), ('lockl', 0, 0, 36, 38), ('lockl', 0, 0, 39, 42), ('lockl', 1, 0, 43, 56), ('head', 0, 0)],
+        [('leg5', 17, 0), ('leg1', 23, 0), ('hips', 1, 1), ('torso', -1, 1, 37, 42), ('torso', 0, 1, 43, 46), ('torso', 1, 1, 47, 48), ('armr_back1', -1, 1), ('tuck', -1, 1), ('arml_fwd1', -1, 1), ('lockl', -1, 1, 36, 38), ('lockl', 0, 1, 39, 42), ('lockl', 0, 1, 43, 56), ('head', -1, 1)],
+        [('leg6', 17, 0), ('leg2', 23, 0), ('hips', 1, 0), ('torso', -1, 0, 37, 42), ('torso', 0, 0, 43, 46), ('torso', 1, 0, 47, 48), ('armr_mid', -1, 0), ('tuck', -1, 0), ('arml_mid', -1, 0), ('lockl', -1, 0, 36, 38), ('lockl', -1, 0, 39, 42), ('lockl', 0, 0, 43, 56), ('head', -1, 0)],
+        [('leg7', 17, 0), ('leg3', 23, 0), ('hips', 0, -1), ('torso', 0, -1, 37, 42), ('torso', 0, -1, 43, 46), ('torso', 0, -1, 47, 48), ('armr_fwd1', 0, -1), ('tuck', 0, -1), ('arml_back1', 0, -1), ('lockl', 0, -1, 36, 38), ('lockl', -1, -1, 39, 42), ('lockl', -1, -1, 43, 56), ('head', 0, -1)],
     ],
     'E': [
-        [('far_fwd', 1, 0), ('legs1', 0, 0), ('torso', 0, 0), ('head', 0, 0), ('tail', 0, 0, 36, 42), ('tail', 0, 0, 43, 47), ('tail', -1, 0, 48, 56), ('near_back2', 0, 0), ('lock', 0, 0, 36, 42), ('lock', 0, 0, 43, 47), ('lock', -1, 0, 48, 56)],
-        [('far_fwd', 0, 1), ('legs2', 0, 0), ('torso', 0, 1), ('head', 0, 1), ('tail', 0, 1, 36, 42), ('tail', -1, 1, 43, 47), ('tail', -1, 1, 48, 56), ('near_back1', 0, 1), ('lock', 0, 1, 36, 42), ('lock', -1, 1, 43, 47), ('lock', -1, 1, 48, 56)],
-        [('legs3', 0, 0), ('torso', 0, 0), ('head', 0, 0), ('tail', 0, 0, 36, 42), ('tail', -1, 0, 43, 47), ('tail', -2, 0, 48, 56), ('near_mid', 0, 0), ('lock', 0, 0, 36, 42), ('lock', -1, 0, 43, 47), ('lock', -2, 0, 48, 56)],
-        [('legs4', 0, 0), ('torso', 0, -1), ('head', 0, -1), ('tail', 0, -1, 36, 42), ('tail', 0, -1, 43, 47), ('tail', -1, -1, 48, 56), ('near_fwd1', 0, -1), ('lock', 0, -1, 36, 42), ('lock', 0, -1, 43, 47), ('lock', -1, -1, 48, 56)],
-        [('legs5', 0, 0), ('torso', 0, 0), ('head', 0, 0), ('tail', 0, 0, 36, 42), ('tail', 0, 0, 43, 47), ('tail', -1, 0, 48, 56), ('near_fwd2', 0, 0), ('lock', 0, 0, 36, 42), ('lock', 0, 0, 43, 47), ('lock', -1, 0, 48, 56)],
-        [('legs6', 0, 0), ('torso', 0, 1), ('head', 0, 1), ('tail', 0, 1, 36, 42), ('tail', -1, 1, 43, 47), ('tail', -1, 1, 48, 56), ('near_fwd1', 0, 1), ('lock', 0, 1, 36, 42), ('lock', -1, 1, 43, 47), ('lock', -1, 1, 48, 56)],
-        [('legs7', 0, 0), ('torso', 0, 0), ('head', 0, 0), ('tail', 0, 0, 36, 42), ('tail', -1, 0, 43, 47), ('tail', -2, 0, 48, 56), ('near_mid', 0, 0), ('lock', 0, 0, 36, 42), ('lock', -1, 0, 43, 47), ('lock', -2, 0, 48, 56)],
-        [('far_fwd', 0, -1), ('legs8', 0, 0), ('torso', 0, -1), ('head', 0, -1), ('tail', 0, -1, 36, 42), ('tail', 0, -1, 43, 47), ('tail', -1, -1, 48, 56), ('near_back1', 0, -1), ('lock', 0, -1, 36, 42), ('lock', 0, -1, 43, 47), ('lock', -1, -1, 48, 56)],
+        [('far_fwd', 1, 0), ('legs1', 0, 0), ('torso', 0, 0), ('head', 0, 0), ('tail', 0, 0, 36, 42), ('tail', 0, 0, 43, 47), ('tail', -1, 0, 48, 56), ('near_back2', 0, 0)],
+        [('far_fwd', 0, 1), ('legs2', 0, 0), ('torso', 0, 1), ('head', 0, 1), ('tail', 0, 1, 36, 42), ('tail', -1, 1, 43, 47), ('tail', -1, 1, 48, 56), ('near_back1', 0, 1)],
+        [('legs3', 0, 0), ('torso', 0, 0), ('head', 0, 0), ('tail', 0, 0, 36, 42), ('tail', -1, 0, 43, 47), ('tail', -2, 0, 48, 56), ('near_mid', 0, 0)],
+        [('legs4', 0, 0), ('torso', 0, -1), ('head', 0, -1), ('tail', 0, -1, 36, 42), ('tail', 0, -1, 43, 47), ('tail', -1, -1, 48, 56), ('near_fwd1', 0, -1)],
+        [('legs5', 0, 0), ('torso', 0, 0), ('head', 0, 0), ('tail', 0, 0, 36, 42), ('tail', 0, 0, 43, 47), ('tail', -1, 0, 48, 56), ('near_fwd2', 0, 0)],
+        [('legs6', 0, 0), ('torso', 0, 1), ('head', 0, 1), ('tail', 0, 1, 36, 42), ('tail', -1, 1, 43, 47), ('tail', -1, 1, 48, 56), ('near_fwd1', 0, 1)],
+        [('legs7', 0, 0), ('torso', 0, 0), ('head', 0, 0), ('tail', 0, 0, 36, 42), ('tail', -1, 0, 43, 47), ('tail', -2, 0, 48, 56), ('near_mid', 0, 0)],
+        [('far_fwd', 0, -1), ('legs8', 0, 0), ('torso', 0, -1), ('head', 0, -1), ('tail', 0, -1, 36, 42), ('tail', 0, -1, 43, 47), ('tail', -1, -1, 48, 56), ('near_back1', 0, -1)],
     ],
     'N': [
         [('arml_back1', 0, -1), ('armr_mid', 0, 1), ('leg4', 24, 0), ('leg0', 17, 0), ('hips', 0, 0), ('torso', 0, 0, 37, 42), ('torso', 0, 0, 43, 46), ('torso', 0, 0, 47, 48), ('head', 0, 0), ('tail', 0, 0, 36, 38), ('tail', 0, 0, 39, 42), ('tail', 1, 0, 43, 56)],
@@ -1713,14 +1627,14 @@ WALK['mae'] = {
         [('arml_back1', 0, -1), ('armr_mid', 0, 0), ('leg5', 23, 0), ('leg1', 17, 0), ('hips', 0, -1), ('torso', 0, -1, 37, 42), ('torso', 0, -1, 43, 46), ('torso', 0, -1, 47, 48), ('head', 0, -1), ('tail', 0, -1, 36, 38), ('tail', 1, -1, 39, 42), ('tail', 1, -1, 43, 56)],
     ],
     'W': [
-        [('far_fwd', -1, 0), ('legs1', 0, 0), ('torso', 0, 0), ('head', 0, 0), ('tail', 0, 0, 36, 42), ('tail', 0, 0, 43, 47), ('tail', 1, 0, 48, 56), ('near_back2', 0, 0), ('lock', 0, 0, 36, 42), ('lock', 0, 0, 43, 47), ('lock', 1, 0, 48, 56)],
-        [('far_fwd', 0, 1), ('legs2', 0, 0), ('torso', 0, 1), ('head', 0, 1), ('tail', 0, 1, 36, 42), ('tail', 1, 1, 43, 47), ('tail', 1, 1, 48, 56), ('near_back1', 0, 1), ('lock', 0, 1, 36, 42), ('lock', 1, 1, 43, 47), ('lock', 1, 1, 48, 56)],
-        [('legs3', 0, 0), ('torso', 0, 0), ('head', 0, 0), ('tail', 0, 0, 36, 42), ('tail', 1, 0, 43, 47), ('tail', 2, 0, 48, 56), ('near_mid', 0, 0), ('lock', 0, 0, 36, 42), ('lock', 1, 0, 43, 47), ('lock', 2, 0, 48, 56)],
-        [('legs4', 0, 0), ('torso', 0, -1), ('head', 0, -1), ('tail', 0, -1, 36, 42), ('tail', 0, -1, 43, 47), ('tail', 1, -1, 48, 56), ('near_fwd1', 0, -1), ('lock', 0, -1, 36, 42), ('lock', 0, -1, 43, 47), ('lock', 1, -1, 48, 56)],
-        [('legs5', 0, 0), ('torso', 0, 0), ('head', 0, 0), ('tail', 0, 0, 36, 42), ('tail', 0, 0, 43, 47), ('tail', 1, 0, 48, 56), ('near_fwd2', 0, 0), ('lock', 0, 0, 36, 42), ('lock', 0, 0, 43, 47), ('lock', 1, 0, 48, 56)],
-        [('legs6', 0, 0), ('torso', 0, 1), ('head', 0, 1), ('tail', 0, 1, 36, 42), ('tail', 1, 1, 43, 47), ('tail', 1, 1, 48, 56), ('near_fwd1', 0, 1), ('lock', 0, 1, 36, 42), ('lock', 1, 1, 43, 47), ('lock', 1, 1, 48, 56)],
-        [('legs7', 0, 0), ('torso', 0, 0), ('head', 0, 0), ('tail', 0, 0, 36, 42), ('tail', 1, 0, 43, 47), ('tail', 2, 0, 48, 56), ('near_mid', 0, 0), ('lock', 0, 0, 36, 42), ('lock', 1, 0, 43, 47), ('lock', 2, 0, 48, 56)],
-        [('far_fwd', 0, -1), ('legs8', 0, 0), ('torso', 0, -1), ('head', 0, -1), ('tail', 0, -1, 36, 42), ('tail', 0, -1, 43, 47), ('tail', 1, -1, 48, 56), ('near_back1', 0, -1), ('lock', 0, -1, 36, 42), ('lock', 0, -1, 43, 47), ('lock', 1, -1, 48, 56)],
+        [('far_fwd', -1, 0), ('legs1', 0, 0), ('torso', 0, 0), ('head', 0, 0), ('tail', 0, 0, 36, 42), ('tail', 0, 0, 43, 47), ('tail', 1, 0, 48, 56), ('near_back2', 0, 0)],
+        [('far_fwd', 0, 1), ('legs2', 0, 0), ('torso', 0, 1), ('head', 0, 1), ('tail', 0, 1, 36, 42), ('tail', 1, 1, 43, 47), ('tail', 1, 1, 48, 56), ('near_back1', 0, 1)],
+        [('legs3', 0, 0), ('torso', 0, 0), ('head', 0, 0), ('tail', 0, 0, 36, 42), ('tail', 1, 0, 43, 47), ('tail', 2, 0, 48, 56), ('near_mid', 0, 0)],
+        [('legs4', 0, 0), ('torso', 0, -1), ('head', 0, -1), ('tail', 0, -1, 36, 42), ('tail', 0, -1, 43, 47), ('tail', 1, -1, 48, 56), ('near_fwd1', 0, -1)],
+        [('legs5', 0, 0), ('torso', 0, 0), ('head', 0, 0), ('tail', 0, 0, 36, 42), ('tail', 0, 0, 43, 47), ('tail', 1, 0, 48, 56), ('near_fwd2', 0, 0)],
+        [('legs6', 0, 0), ('torso', 0, 1), ('head', 0, 1), ('tail', 0, 1, 36, 42), ('tail', 1, 1, 43, 47), ('tail', 1, 1, 48, 56), ('near_fwd1', 0, 1)],
+        [('legs7', 0, 0), ('torso', 0, 0), ('head', 0, 0), ('tail', 0, 0, 36, 42), ('tail', 1, 0, 43, 47), ('tail', 2, 0, 48, 56), ('near_mid', 0, 0)],
+        [('far_fwd', 0, -1), ('legs8', 0, 0), ('torso', 0, -1), ('head', 0, -1), ('tail', 0, -1, 36, 42), ('tail', 0, -1, 43, 47), ('tail', 1, -1, 48, 56), ('near_back1', 0, -1)],
     ],
 }
 
