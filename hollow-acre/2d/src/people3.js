@@ -11,7 +11,7 @@
 // hand that holds things, from the feet. v: their own walking speed, metres a second, if today's doesn't suit their step. sit:1 once there is a sit. book:1 if their sheet has a book in hand already
 const PEOPLE3={
   mae:pe3Row('mae',{h:46,fps:10,ns:13.3,eye:[-32,-5,6],hand:{S:[-10,-11],N:[10,-11],E:[-2,-11],W:[-3,-11]}}),
-  agnes:pe3Row('agnes',{h:43,fps:8,fpm:13.3,v:.6,eye:[-24,-6,6],hand:{S:[0,-6],N:[0,-10],E:[8,-8],W:[-7,-8]}}),
+  agnes:pe3Row('agnes',{h:43,fps:8,fpm:13.3,ns:19,v:.6,eye:[-24,-6,6],hand:{S:[0,-8],N:[0,-10],E:[7,-10],W:[-6,-10]}}),
   // stand-ins until the men pass their critics (drawn in reset/people_m_w.py, the town's men in people_t.py)
   hale:pe3Row('hale',{h:49,fps:7,ns:13.3,eye:[-34,-5,5,-4,4],hand:{S:[-12,-11],N:[12,-11],E:[0,-10],W:[-4,-12]},book:1}),
   hollis:pe3Row('hollis',{h:47,fps:9,ns:13.3,eye:[-31,-6,6,-4,2],hand:{S:[15,-10],N:[-16,-10],E:[-2,-10],W:[-3,-12]},sit:1}),

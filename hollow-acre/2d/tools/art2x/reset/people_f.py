@@ -66,7 +66,7 @@ RAMPS['mae'] = {
 LOOKS['mae'] = {
     # the funeral: black over black, so every piece keeps a light left edge and the trousers sit a value over the top
     'funeral': {'top': {'Q': '#141218', 'R': '#1d1b23', 'T': '#292731', 'U': '#5d596a'},
-                'jeans': {'l': '#17151b', 'G': '#1f1d26', 'H': '#35323e', 'M': '#4d4957', 'N': '#7f7a8c', 'n': '#8f8a9c'},
+                'jeans': {'l': '#1b1920', 'G': '#2b2933', 'H': '#4b4754', 'M': '#6a6574', 'N': '#938ea0', 'n': '#a29dac'},
                 'belt': {'a': '#17151a', 'c': '#4a4654', 'd': '#b9b4bd'},
                 'shoes': {'W': '#17151b', 'X': '#2a2731', 'Y': '#4c4856', 'Z': '#9490a2'},
                 'tips': {'r': '#46293e', 's': '#74486a', 't': '#9a6582', 'u': '#b78799', 'v': '#cfb0b6', 'h': '#cf9f88'}},      # the pink quieter
@@ -92,7 +92,7 @@ DRESS['mae'] = {
 .OPPPPPq...qPPPPOI.
 .SPPPPPq...qPPPPOI.
 SPPOPPqI..qPPOPPPOI
-OqqqqqSI..SqqqqqqSI
+OPPPPPOI..OPPPPPPOI
 IIIIIIII..IIIIIIIII
 """),
         'E': (16, 38, """
@@ -111,7 +111,7 @@ IIIIIIII..IIIIIIIII
 .SPPPPPPPPPq.
 .SPPOPPPPPPqI
 SPPPOPPPPPPqI
-SqqqqqqqqqqqI
+SPPPPPPPPPPPI
 IIIIIIIIIIIII
 """),
         'N': (16, 38, """
@@ -130,30 +130,30 @@ IIIIIIIIIIIII
 .OSPPPOPPPPPPPOI
 OSPPPPIPPPPPPPOI
 OSPPPPIPPPPPPPOI
-OqqqqSISqqqqqqSI
+OSPPPOIPPPPPPPOI
 IIIIIIIIIIIIIIII
 """),
-        'W': (21, 38, """
-...qPPPPOI...
-...qPPPPOI...
-..qPPPPPOI...
-..qPPPPPOI...
-..qPPPPPOI...
-..qPPPPOI....
-..qPPPPOI....
-..qPPPPPOI...
-..qPPPPPOI...
-.qPPPPPPOI...
-.qPPPPPPOI...
-.qPPPPPPPOI..
-.qPPPPPPPOI..
-qPPPOPPPPOI..
-qPPPOPPPPPOI.
-OqqqqqqqqqSI.
-IIIIIIIIIIIII
+        'W': (20, 38, """
+....qPPPPOI...
+....qPPPPOI...
+...qPPPPPOI...
+...qPPPPPOI...
+...qPPPPPOI...
+...qPPPPOI....
+...qPPPPOI....
+...qPPPPPOI...
+...qPPPPPOI...
+..qPPPPPPOI...
+..qPPPPPPOI...
+..qPPPPPPPOI..
+..qPPPPPPPOI..
+.qPPPOPPPPOI..
+OqPPOPPPPPOI..
+.SPPPPPPPPPOI.
+.IIIIIIIIIIIII
 """),
     }, 'sleeve': {'4': 'S', '3': 'P', '2': 'O', '1': 'I', 'e': 'O', 'm': 'I'},
-        'hand': {'S': {'armr': 49, 'armr_b': 49}, 'N': {'arml': 60, 'arml_b': 60}, 'W': {'arm': 46, 'arm_b': 46}}},
+        'hand': {'S': {'armr': 49, 'armr_b': 49}, 'N': {'arml': 60, 'arml_b': 60}, 'W': {'arm': 48, 'arm_b': 48}}},
 }
 PARTS['mae'] = {
     'S': [
@@ -186,62 +186,64 @@ RUUTTUTTTTRQ.
 .RUUUTUTTRRQ.
 aacaaddcaaaa.
 """),
-        ('armr', 29, 38, """
-..332m..
-..3332m.
-..e332m.
-...e332m
-...e332m
-...e332m
-...e332m
-...e332m
-...e32m.
-...e32m.
-..e332m.
-.e4332m.
-e4332m..
-e3322m..
-.mmmm...
+        ('armr', 28, 38, """
+...332m...
+...3332m..
+....e332m.
+.....e32m.
+.....e32m.
+.....e32m.
+.....e432m
+.....e332m
+....e43mm.
+...e32m...
+..e32m....
+e433m.....
+e432m.....
+e322m.....
+.mmm......
 """),
-        ('tuck', 31, 37, """
-ACDEEDA.
-...BDEDA
-.....BAA
+        ('tuck', 26, 37, """
+....BDEEDCA
+...BDEFEDA.
+...BEFEDA..
+..BEEEDA...
+..BhEEuA...
+.suEuEr....
+.suEutr....
+.suEtr.....
+suvtr......
+.srr.......
 """),
         ('arml', 12, 38, """
-.e44..
-e443..
-e443m.
-e443m.
-e443m.
-e432m.
-e432m.
-.e32m.
-.e42m.
-.ekkm.
-e432m.
-e4432m
-e4332m
-.e322m
-..mmm.
+.e44.
+e443.
+e443m
+e43m.
+e43m.
+e43m.
+e43m.
+e32m.
+e42m.
+ekkm.
+e432m
+e433m
+e432m
+.e22m
+..mm.
 """),
         ('lockl', 12, 37, """
-BEFEEDCA..
-.BEFEEDA..
-..BEFEDA..
-...BEFEDA.
-....BEDhA.
-....shhhr.
-....suhur.
-....suuhr.
-....suvur.
-.....suvr.
-.....suutr
-......suvr
-......sutr
-.......str
-.......sr.
-........r.
+BEFEEDCA...
+.BEFEEDA...
+..BEFEDA...
+...BEEhDA..
+....BuEEhA.
+.....suEuhr
+.....suuEtr
+......suvtr
+......suutr
+.......sutr
+........sr.
 """),
         ('head', 11, 16, """
 ..........BVVVBBAA.........
@@ -260,8 +262,8 @@ BEFEEDCA..
 .BDCCBkwii3k343k3iiwkBDCA..
 ..DDCBKwjj3K343K3jjwKBCCA..
 ..BDCB3KKKK33423KKKK3BCA...
-..BDCB3bb3p3333p33bb2BCA...
-.BEDCB233333LLLp33332BDA...
+..BDCB3bb33p333p3bb2BCA....
+.BEDCB233333LLL333332BDA...
 BEEDCAe3333323333322mACDA..
 BEFEDCAe23333333322mABCEDA.
 .BEFEDCAemm23322mmmABCDEDCA
@@ -324,15 +326,15 @@ BEEEDDCDEDCAA2mmmmmmm....
         ('tail', 10, 37, """
 BEFEDDCDEDCA
 VFEDDCDEEDCA
-BhhDDCDEEDCA
-shhDCDEEDhA.
-suhhDCDEhhr.
-suuhhDEEhtr.
-.suvuhhhutr.
-.suvutshutr.
-.stvutshutr.
-..suvutsutr.
-..stuutsutr.
+BFEDDCDEEDCA
+BEhDDCDEEDhA
+BuhDDCEEDhhr
+suEhDCEEhhtr
+.suEuhEDhutr
+.suEutEhuutr
+.stuvtEututr
+..suvutEutr.
+..stuuthutr.
 ...suutrutr.
 ....surruutr
 .....rrsuutr
@@ -342,59 +344,59 @@ suuhhDEEhtr.
 .........rr.
 """),
         ('arm', 18, 37, """
-.eee....
-e443m...
-e443m...
-e443m...
-e432m...
-e432m...
-.e432m..
-.e432m..
-..e32m..
-..ekkm..
-..e42m..
-..e432m.
-..e4332m
-..e4332m
-...e322m
-....mmm.
+.eee...
+e443m..
+e443m..
+e443m..
+e43m...
+e43m...
+.e32m..
+.e32m..
+..e32m.
+..ekkm.
+..e42m.
+..e432m
+..e433m
+..e432m
+...e22m
+....mm.
 """),
     ],
     'N': [
-        ('arml', 12, 38, """
-..e433..
-.e4433..
-.e443m..
-e443m...
-e443m...
-e443m...
-e432m...
-e432m...
-.e42m...
-.e42m...
-.e432m..
-.e4332m.
-..e3322m
-...m222m
-....mmm.
+        ('arml', 13, 38, """
+.e43.
+e443.
+e443m
+e43m.
+e43m.
+e43m.
+e43m.
+e32m.
+e32m.
+e42m.
+e432m
+e433m
+e432m
+.e22m
+..mm.
 """),
         ('armr', 31, 37, """
-mmm...
-3332m.
-33332m
-e3332m
-.e332m
-.e332m
-.e322m
-.e322m
-.e32m.
-.e32m.
-.ekkm.
-.e322m
-.e322m
-.e322m
-..e2m.
-...m..
+mmm....
+3332m..
+33332m.
+.e432m.
+..e43m.
+..e43m.
+..e43m.
+..e43m.
+..e43m.
+..e42m.
+..ekkm.
+..e43m.
+..e443m
+..e432m
+...e2m.
+....m..
 """),
         ('legs', 17, 49, """
 .GNMMHlMMMMHGl.....
@@ -453,12 +455,12 @@ BEEEDCCDEFFEDCBCDEEDCA
 BDEEDCCDEFFEDCBCDEEDCA
 .BhEEDCCDEFEDCBCDEhCA.
 ..shhDCCDEFEDCBCDhhur.
-...suhhDCDEFEDCBhhuur.
-....suuhhCDEFEDChhuur.
-....suvuthCDEEDhuuutr.
-....suvuuthDEEDhsuutr.
-....stuvutshEEhtsuutr.
-....suuvuttshhuttsutr.
+...suhhDCDEFEDCBhhur..
+....suuhhCDEFEDChhur..
+....suvuthCDEEDhuutr..
+....suvuuthDEEDhsutr..
+....stuvutshEEhtsutr..
+....suuvuttshhuttstr..
 .....suvuttsuuvutstr..
 .....stuuttsuvutrstr..
 ......suuttrsuvutrr...
@@ -486,10 +488,10 @@ oooooWZZZZYYYXXo
 .....ooooooooooo
 """),
         ('torso', 18, 37, """
-..m3333TTTTTR
-.e4333UTTTTTR
-e43333TTTTTTR
-e433UTTTTTTTR
+..m333TTTTTR.
+.e433TTTTTTR.
+e433UTTTTTTR.
+RUUTTTTTTTTR.
 RUUTTTTTTTTRQ
 RUTTTTTTTTTRQ
 .RUTTTTTTTRQ.
@@ -541,22 +543,22 @@ AABCDEEDDDBA
 ........rsr.
 .........r..
 """),
-        ('arm', 19, 37, """
-....eee...
-...e443m..
-...e443m..
-...e4432m.
-....e443m.
-....e4432m
-.....e432m
-.....e432m
-....e432m.
-...e42m...
-..e42m....
-.e432m....
-e4432m....
-e4332m....
-.mmmm.....
+        ('arm', 20, 37, """
+.....eee.
+....e43m.
+....e43m.
+....e43m.
+....e43m.
+....e43m.
+.....e32m
+.....e32m
+....e32m.
+...e32m..
+..e32m...
+.e432m...
+e433m....
+e432m....
+.mmm.....
 """),
     ],
 }
@@ -564,65 +566,60 @@ VARIANTS['mae'] = {
     'S': {
         'blink': (18, 28, """
 3333.....3333
-mmmm.....mmmm
 3333.....3333
+mmmm.....mmmm
 """),
-        'armr_b': (29, 38, """
-..mmm...
-..332mm.
-..3332m.
-..e332m.
-...e332m
-...e332m
-...e332m
-...e332m
-...e332m
-...e32m.
-..e332m.
-.e4332m.
-e4332m..
-e3322m..
-.mmmm...
+        'armr_b': (28, 38, """
+...332m...
+...3332m..
+....e332m.
+.....e32m.
+.....e32m.
+.....e32m.
+.....e32m.
+.....e432m
+.....e33mm
+...ee3mm..
+..e32m....
+e433m.....
+e432m.....
+e322m.....
+.mmm......
 """),
         'lockl_b': (12, 37, """
-BEFEEDCA..
-.BEFEEDA..
-..BEFEDA..
-...BEFEDA.
-....BEDhA.
-....shhhr.
-....shhhr.
-....suhur.
-....suuhr.
-....suvur.
-.....suvr.
-.....suutr
-......suvr
-......sutr
-.......str
-.......sr.
-........r.
+BEFEEDCA...
+.BEFEEDA...
+..BEFEDA...
+...BEEhDA..
+....BuEEhA.
+.....suEuhr
+.....suEuhr
+.....suuEtr
+......suvtr
+......suutr
+.......sutr
+........sr.
 """),
     },
     'E': {
         'blink': (28, 28, """
 3333
-mmmm
 3333
+mmmm
 """),
         'tail_b': (10, 37, """
 BEFEDDCDEDCA
 VFEDDCDEEDCA
-BhhDDCDEEDCA
-shhDCDEEDhA.
-suhhDCDEhhr.
-suuhhDEEhtr.
-suuhhDEEhtr.
-.suvuhhhutr.
-.suvutshutr.
-.stvutshutr.
-..suvutsutr.
-..stuutsutr.
+BFEDDCDEEDCA
+BEhDDCDEEDhA
+BuhDDCEEDhhr
+suEhDCEEhhtr
+suEhDCEEhhtr
+.suEuhEDhutr
+.suEutEhuutr
+.stuvtEututr
+..suvutEutr.
+..stuuthutr.
 ...suutrutr.
 ....surruutr
 .....rrsuutr
@@ -633,34 +630,34 @@ suuhhDEEhtr.
 """),
     },
     'N': {
-        'arml_b': (12, 39, """
-..e433..
-.e4433..
-.e443m..
-e443m...
-e443m...
-e443m...
-e432m...
-e432m...
-.e42m...
-.e432m..
-.e4332m.
-..e3322m
-...m222m
-....mmm.
+        'arml_b': (13, 39, """
+.e43.
+e443.
+e443m
+e43m.
+e43m.
+e43m.
+e43m.
+e32m.
+e42m.
+e432m
+e433m
+e432m
+.e22m
+..mm.
 """),
         'tail_b': (13, 37, """
 BEEEDCCDEFFEDCBCDEEDCA
 BDEEDCCDEFFEDCBCDEEDCA
 .BhEEDCCDEFEDCBCDEhCA.
 ..shhDCCDEFEDCBCDhhur.
-...suhhDCDEFEDCBhhuur.
-....suuhhCDEFEDChhuur.
-....suuhhCDEFEDChhuur.
-....suvuthCDEEDhuuutr.
-....suvuuthDEEDhsuutr.
-....stuvutshEEhtsuutr.
-....suuvuttshhuttsutr.
+...suhhDCDEFEDCBhhur..
+....suuhhCDEFEDChhur..
+....suuhhCDEFEDChhur..
+....suvuthCDEEDhuutr..
+....suvuuthDEEDhsutr..
+....stuvutshEEhtsutr..
+....suuvuttshhuttstr..
 .....suvuttsuuvutstr..
 .....stuuttsuvutrstr..
 ......suuttrsuvutrr...
@@ -674,24 +671,24 @@ BDEEDCCDEFFEDCBCDEEDCA
     'W': {
         'blink': (18, 28, """
 3333
-mmmm
 3333
+mmmm
 """),
-        'arm_b': (19, 38, """
-....eee...
-...e443m..
-...e443m..
-...e4432m.
-....e443m.
-....e4432m
-.....e432m
-.....e432m
-....e42m..
-..e432m...
-.e432m....
-e4432m....
-e4332m....
-.mmmm.....
+        'arm_b': (20, 38, """
+.....eee.
+....e43m.
+....e43m.
+....e43m.
+....e43m.
+....e43m.
+.....e32m
+....e32m.
+...e32m..
+..e32m...
+.e432m...
+e433m....
+e432m....
+.mmm.....
 """),
         'tail_b': (25, 37, """
 AABCDEEDDDBA
@@ -735,6 +732,7 @@ STEPS['mae'] = {
 .GNMMHGl
 .GNMMHGl
 .GNMMHGl
+.GNMMHGl
 .GNNMHGl
 .GNNMMHl
 .GNMMMHl
@@ -747,6 +745,7 @@ WZZZYYXo
 oooooooo
 """),
         'leg1': (0, 50, """
+.GNMMHGl
 .GNMMHGl
 .GNMMHGl
 .GNNMHGl
@@ -762,6 +761,7 @@ oooooooo
         'leg2': (1, 50, """
 GNMMHGl
 GNMMHGl
+GNMMHGl
 GNNMHGl
 GNMMHGl
 GnnNMHl
@@ -773,6 +773,7 @@ ooooooo
         'leg3': (1, 50, """
 GNMMHGl
 GNMMHGl
+GNMMHGl
 GnnNHGl
 GMHHHGl
 WZYYXXo
@@ -782,6 +783,7 @@ ooooooo
         'leg4': (1, 50, """
 GMMHHGl
 GNMMHGl
+GNMMHGl
 GNNMHGl
 GMHHGGl
 WZYYXXo
@@ -790,6 +792,7 @@ ooooooo
 """),
         'leg5': (1, 49, """
 GNMMHGl
+GNNMHGl
 GNNMHGl
 GNNMMHl
 GNMMHGl
@@ -801,6 +804,7 @@ ooooooo
         'leg6': (1, 49, """
 GNMMHGl
 GNNMHGl
+GNNMHGl
 GNNMMHl
 GNMMHGl
 GnnNHGl
@@ -811,6 +815,7 @@ ooooooo
 """),
         'leg7': (0, 50, """
 .GNMMHGl
+.GNNMHGl
 .GNNMHGl
 .GNNMMHl
 .GNMMHGl
@@ -828,161 +833,162 @@ GNNMMMllNMMHGl
 .GNMMMllNMMHGl
 """),
         'arml_mid': (12, 38, """
+.e44.
+e443.
+e443m
+e43m.
+e43m.
+e43m.
+e32m.
+e32m.
+e42m.
+ekkm.
+e432m
+e433m
+e432m
+.e22m
+..mm.
+"""),
+        'arml_fwd1': (12, 38, """
 .e44..
 e443..
 e443m.
-e443m.
-e443m.
-e432m.
-e432m.
+e43m..
+e43m..
+e43m..
+.e32m.
 .e32m.
 .e42m.
 .ekkm.
-e432m.
-e4432m
-e4332m
-.e322m
-..mmm.
+.e432m
+.e443m
+.e432m
+..e22m
+...mm.
 """),
-        'arml_fwd1': (12, 38, """
+        'arml_fwd2': (12, 38, """
 .e44...
 e443...
 e443m..
-e443m..
-e443m..
-e432m..
-.e432m.
-.e432m.
+e43m...
+e43m...
+.e43m..
+.e32m..
+..e32m.
 ..e42m.
 ..ekkm.
-.e443m.
-.e4432m
-.e4432m
-..e332m
-...mmm.
+..e432m
+..e443m
+..e443m
+...e22m
+....mm.
 """),
-        'arml_fwd2': (12, 38, """
-.e44....
-e443....
-e443m...
-e443m...
-e443m...
-.e443m..
-.e432m..
-..e432m.
-...e42m.
-...ekkm.
-..e443m.
-..e4432m
-..e4432m
-...e332m
-....mmm.
+        'arml_back1': (12, 38, """
+.e44.
+e443.
+e443m
+e43m.
+e43m.
+e32m.
+e32m.
+e32m.
+ekkm.
+e432m
+e332m
+.e22m
+..mm.
 """),
-        'arml_back1': (11, 38, """
-..e44.
-.e443.
-.e443m
-.e443m
-.e432m
-.e432m
-.e42m.
-.e42m.
-.ekkm.
-e432m.
-e4332m
-e332m.
-.mmm..
-"""),
-        'arml_back2': (11, 38, """
-..e44.
-.e443.
-.e443m
-.e443m
-.e432m
-.e42m.
-.e42m.
-.ekkm.
-e432m.
-e4332m
-e322m.
-.mmm..
+        'arml_back2': (12, 38, """
+.e44.
+e443.
+e443m
+e43m.
+e32m.
+e32m.
+e32m.
+ekkm.
+e332m
+e322m
+.mmm.
 """),
         'armr_mid': (31, 38, """
 332m..
 3332m.
+.e332m
+..e32m
+..e32m
+..e32m
+..e32m
+..e32m
+..e32m
+..e22m
+.e332m
+.e432m
+.e332m
+.e22m.
+..mm..
+"""),
+        'armr_fwd1': (31, 38, """
+332m..
+3332m.
+.e332m
+..e32m
+..e32m
+..e32m
+.e32m.
+.e32m.
+.e32m.
+.e22m.
 e332m.
-.e332m
-.e332m
-.e332m
-.e332m
-.e332m
-..e32m
-..e32m
-.e332m
-.e332m
-.e332m
-..e2m.
-...m..
+e432m.
+e332m.
+e22m..
+.mm...
 """),
-        'armr_fwd1': (29, 38, """
-..332m..
-..3332m.
-..e332m.
-...e332m
-...e332m
-...e332m
-...e332m
-..e332m.
-..e32m..
-.e32m...
-e432m...
-e4332m..
-e4332m..
-.e322m..
-..mmm...
-"""),
-        'armr_fwd2': (27, 38, """
-....332m..
-....3332m.
-....e332m.
-.....e332m
-.....e332m
-....e332m.
-....e332m.
-...e332m..
-...e32m...
-..e32m....
-e4332m....
-e4332m....
-e3322m....
-.mmmm.....
+        'armr_fwd2': (30, 38, """
+.332m..
+.3332m.
+..e332m
+...e32m
+...e32m
+..e32m.
+..e32m.
+.e32m..
+.e32m..
+.e22m..
+e332m..
+e432m..
+e432m..
+e22m...
+.mm....
 """),
         'armr_back1': (31, 38, """
-332m...
-3332m..
-e332m..
-.e332m.
-.e332m.
-..e332m
-..e32m.
-..e32m.
-..e332m
-..e332m
-..e322m
-...mmm.
+332m..
+3332m.
+.e332m
+..e32m
+..e32m
+..e32m
+..e32m
+..e32m
+..e22m
+.e332m
+.e322m
+.e22m.
+..mm..
 """),
         'armr_back2': (31, 38, """
-332m...
-3332m..
-e332m..
-.e332m.
-..e332m
-..e32m.
-..e32m.
-..e332m
-..e332m
-..e322m
-...mmm.
+332m..
+3332m.
+.e332m
+..e32m
+..e22m
+..e22m
+..e22m
+..e22m
+.e322m
+.e222m
+..mmm.
 """),
     },
     'E': {
@@ -1152,31 +1158,31 @@ WYXXXo.......
 WYYXXXo......
 .oooooo......
 """),
-        'near6': (20, 50, """
-..GNNMMMHl
-..GNNMMHl.
-...GNNMMHl
-...GNMMHl.
-..GNMMHl..
-.GNMMHl...
-GnnNMHl...
-GMHHHGl...
-WZZYYXo...
-WZZZYYXo..
-.oooooooo.
+        'near6': (17, 50, """
+.....GNNMMMHl.
+......GNNMMHl.
+.......GNNMMHl
+.......GNNMMHl
+......GNNMMHl.
+.....GNNMMHl..
+....GnnNMHl...
+...GMHHHGl....
+.WWYXWo.......
+WZZYYXo.......
+.oooooo.......
 """),
-        'farl6': (20, 50, """
-..GHHHHHGl
-..GHHHHGl.
-...GHHHHGl
-...GHHHGl.
-..GHHHGl..
-.GHHHGl...
-GMMHHGl...
-GHGGGGl...
-WYYXXXo...
-WYYYXXXo..
-.oooooooo.
+        'farl6': (17, 50, """
+.....GHHHHHGl.
+......GHHHHGl.
+.......GHHHHGl
+.......GHHHHGl
+......GHHHHGl.
+.....GHHHHGl..
+....GMMHHGl...
+...GHGGGGl....
+.WWXXWo.......
+WYYXXXo.......
+.oooooo.......
 """),
         'near7': (22, 50, """
 GNNMMMHl...
@@ -1214,10 +1220,10 @@ GNNMMMMHHl.
 e443m...
 e443m...
 e443m...
-e432m...
-e432m...
-.e432m..
-.e432m..
+e42m....
+e42m....
+.e42m...
+.e42m...
 ..e32m..
 ..e42m..
 ..ekkm..
@@ -1232,10 +1238,10 @@ e432m...
 e443m.....
 e443m.....
 e443m.....
-e432m.....
-.e432m....
-.e432m....
-..e432m...
+e42m......
+.e42m.....
+.e42m.....
+..e42m....
 ...e42m...
 ....e42m..
 ....ekkm..
@@ -1249,10 +1255,10 @@ e432m.....
 e443m.......
 e443m.......
 e443m.......
-.e443m......
-.e432m......
-..e432m.....
-...e432m....
+.e43m.......
+.e42m.......
+..e42m......
+...e42m.....
 ....e42m....
 .....e42m...
 .....ekkm...
@@ -1266,10 +1272,10 @@ e443m.......
 ....e433m
 ....e433m
 ....e432m
-....e332m
-...e332m.
-...e332m.
-..e332m..
+....e32m.
+...e32m..
+...e32m..
+..e32m...
 ..e42m...
 .e42m....
 .ekkm....
@@ -1283,9 +1289,9 @@ e4332m...
 ......e433m
 ......e433m
 .....e432m.
-.....e332m.
-....e332m..
-....e332m..
+.....e32m..
+....e32m...
+....e32m...
 ...e42m....
 ..e42m.....
 ..ekkm.....
@@ -1296,8 +1302,8 @@ e4332m.....
 """),
         'far_fwd': (27, 43, """
 mmmm.....
-m322m....
-.m322m...
+m32m.....
+.m32m....
 ..m32m...
 ...m32m..
 ...m332m.
@@ -1308,6 +1314,7 @@ m322m....
     },
     'N': {
         'leg0': (0, 50, """
+.GNMMHGl
 .GNMMHGl
 .GNMMHGl
 .GNMMHGl
@@ -1325,6 +1332,7 @@ oooooooo
         'leg1': (0, 50, """
 .GNMMHGl
 .GNMMHGl
+.GNMMHGl
 .GNNMHGl
 .GNNMMHl
 .GNMMHGl
@@ -1338,6 +1346,7 @@ oooooooo
         'leg2': (1, 50, """
 GNMMHGl
 GNMMHGl
+GNMMHGl
 GNNMHGl
 GNMMHGl
 GnnNMHl
@@ -1349,6 +1358,7 @@ ooooooo
         'leg3': (1, 50, """
 GNMMHGl
 GNMMHGl
+GNMMHGl
 GnnNHGl
 GMHHHGl
 WYYXXXo
@@ -1358,6 +1368,7 @@ ooooooo
         'leg4': (1, 50, """
 GMMHHGl
 GNMMHGl
+GNMMHGl
 GNNMHGl
 GMHHGGl
 WYYXXXo
@@ -1366,6 +1377,7 @@ ooooooo
 """),
         'leg5': (1, 49, """
 GNMMHGl
+GNNMHGl
 GNNMHGl
 GNNMMHl
 GNMMHGl
@@ -1377,6 +1389,7 @@ ooooooo
         'leg6': (1, 49, """
 GNMMHGl
 GNNMHGl
+GNNMHGl
 GNNMMHl
 GNMMHGl
 GnnNHGl
@@ -1387,6 +1400,7 @@ ooooooo
 """),
         'leg7': (0, 50, """
 .GNMMHGl
+.GNNMHGl
 .GNNMHGl
 .GNNMMHl
 .GNMMHGl
@@ -1404,67 +1418,68 @@ GNMMMMlNMMMHGl
 GNMMMHlNMMMHGl
 """),
         'arml_mid': (12, 38, """
-.e44..
-e443..
-e443m.
-e443m.
-e443m.
-e432m.
-e432m.
-.e32m.
-.e42m.
-.e42m.
-e432m.
-e4432m
-e4332m
-.e322m
-..mmm.
+.e44.
+e443.
+e443m
+e43m.
+e43m.
+e43m.
+e32m.
+e32m.
+e42m.
+e42m.
+e432m
+e433m
+e432m
+.e22m
+..mm.
 """),
         'armr_mid': (31, 38, """
 332m..
 3332m.
-e332m.
 .e332m
-.e332m
-.e332m
-.e332m
-.e332m
+..e32m
+..e32m
+..e32m
+..e32m
+..e32m
 ..e32m
 ..ekkm
 .e332m
+.e432m
 .e332m
-.e332m
-..e2m.
-...m..
+.e22m.
+..mm..
 """),
-        'arml_back1': (11, 38, """
-..e44.
-.e443.
-.e443m
-.e443m
-.e432m
-.e432m
-.e42m.
-.e42m.
-.e42m.
-e432m.
-e4332m
-e332m.
-.mmm..
+        'arml_back1': (12, 38, """
+.e44.
+e443.
+e443m
+e43m.
+e43m.
+e32m.
+e32m.
+e32m.
+e42m.
+e432m
+e332m
+.e22m
+..mm.
 """),
         'armr_back1': (31, 38, """
-332m...
-3332m..
-e332m..
-.e332m.
-.e332m.
-..e332m
-..e32m.
-..e32m.
-..ekkkm
-..e332m
-..e322m
-...mmm.
+332m..
+3332m.
+.e332m
+..e32m
+..e32m
+..e32m
+..e32m
+..e32m
+..ekkm
+.e332m
+.e322m
+.e22m.
+..mm..
 """),
     },
     'W': {
@@ -1634,31 +1649,31 @@ GHHHHHGl.....
 ......WYYXXXo
 ......oooooo.
 """),
-        'near6': (20, 50, """
-GNNMMMHl..
-.GNNMMHl..
-GNNMMHl...
-.GNMMHl...
-..GNMMHl..
-...GNMMHl.
-...GnnNMHl
-...GMHHHGl
-...WZZYYXo
-..WZZZYYXo
-.oooooooo.
+        'near6': (19, 50, """
+.GNNMMMHl.....
+.GNNMMHl......
+GNNMMHl.......
+GNNMMHl.......
+.GNNMMHl......
+..GNNMMHl.....
+...GnnNMHl....
+....GMHHHGl...
+.......WWYXWo.
+.......WZZYYXo
+.......oooooo.
 """),
-        'farl6': (20, 50, """
-GHHHHHGl..
-.GHHHHGl..
-GHHHHGl...
-.GHHHGl...
-..GHHHGl..
-...GHHHGl.
-...GMMHHGl
-...GHGGGGl
-...WYYXXXo
-..WYYYXXXo
-.oooooooo.
+        'farl6': (19, 50, """
+.GHHHHHGl.....
+.GHHHHGl......
+GHHHHGl.......
+GHHHHGl.......
+.GHHHHGl......
+..GHHHHGl.....
+...GMMHHGl....
+....GHGGGGl...
+.......WWXXWo.
+.......WYYXXXo
+.......oooooo.
 """),
         'near7': (17, 50, """
 ...GNNMMMHl
@@ -1696,10 +1711,10 @@ GNNMMMMHHHl
 ...e443m
 ...e443m
 ...e443m
-...e432m
-...e432m
-..e432m.
-..e432m.
+....e42m
+....e42m
+...e42m.
+...e42m.
 ..e32m..
 ..e42m..
 ..e42m..
@@ -1714,10 +1729,10 @@ e322m...
 .....e443m
 .....e443m
 .....e443m
-.....e432m
-....e432m.
-....e432m.
-...e432m..
+......e42m
+.....e42m.
+.....e42m.
+....e42m..
 ...e42m...
 ..e42m....
 ..e42m....
@@ -1731,10 +1746,10 @@ e332m.....
 .......e443m
 .......e443m
 .......e443m
-......e443m.
-......e432m.
-.....e432m..
-....e432m...
+.......e43m.
+.......e42m.
+......e42m..
+.....e42m...
 ....e42m....
 ...e42m.....
 ...e42m.....
@@ -1748,10 +1763,10 @@ e332m.......
 e433m....
 e433m....
 e432m....
-e332m....
-.e332m...
-.e332m...
-..e332m..
+.e32m....
+..e32m...
+..e32m...
+...e32m..
 ...e42m..
 ....e42m.
 ....e42m.
@@ -1765,9 +1780,9 @@ e332m....
 e433m......
 e433m......
 .e432m.....
-.e332m.....
-..e332m....
-..e332m....
+..e32m.....
+...e32m....
+...e32m....
 ....e42m...
 .....e42m..
 .....e42m..
@@ -1778,8 +1793,8 @@ e433m......
 """),
         'far_fwd': (14, 43, """
 .....mmmm
-....m322m
-...m322m.
+.....m32m
+....m32m.
 ...m32m..
 ..mkkm...
 .m332m...
@@ -1791,44 +1806,44 @@ m222m....
 }
 WALK['mae'] = {
     'S': [
-        [('leg4', 24, 0), ('leg0', 17, 0), ('hips', 0, 0), ('torso', 0, 0, 37, 42), ('torso', 0, 0, 43, 46), ('torso', 0, 0, 47, 48), ('armr_fwd2', 0, 0), ('tuck', 0, 0), ('arml_back2', 0, 0), ('lockl', 0, 0, 36, 38), ('lockl', 0, 0, 39, 42), ('lockl', -1, 0, 43, 56), ('head', 0, 0)],
-        [('leg5', 23, 0), ('leg1', 17, 0), ('hips', -1, 1), ('torso', 1, 1, 37, 42), ('torso', 0, 1, 43, 46), ('torso', -1, 1, 47, 48), ('armr_fwd1', 1, 1), ('tuck', 1, 1), ('arml_back1', 1, 1), ('lockl', 1, 1, 36, 38), ('lockl', 0, 1, 39, 42), ('lockl', 0, 1, 43, 56), ('head', 1, 1)],
-        [('leg6', 23, 0), ('leg2', 17, 0), ('hips', -1, 0), ('torso', 1, 0, 37, 42), ('torso', 0, 0, 43, 46), ('torso', -1, 0, 47, 48), ('armr_mid', 1, 0), ('tuck', 1, 0), ('arml_mid', 1, 0), ('lockl', 1, 0, 36, 38), ('lockl', 1, 0, 39, 42), ('lockl', 0, 0, 43, 56), ('head', 1, 0)],
-        [('leg7', 23, 0), ('leg3', 17, 0), ('hips', 0, -1), ('torso', 0, -1, 37, 42), ('torso', 0, -1, 43, 46), ('torso', 0, -1, 47, 48), ('armr_back1', 0, -1), ('tuck', 0, -1), ('arml_fwd1', 0, -1), ('lockl', 0, -1, 36, 38), ('lockl', 1, -1, 39, 42), ('lockl', 1, -1, 43, 56), ('head', 0, -1)],
-        [('leg4', 16, 0), ('leg0', 23, 0), ('hips', 0, 0), ('torso', 0, 0, 37, 42), ('torso', 0, 0, 43, 46), ('torso', 0, 0, 47, 48), ('armr_back2', 0, 0), ('tuck', 0, 0), ('arml_fwd2', 0, 0), ('lockl', 0, 0, 36, 38), ('lockl', 0, 0, 39, 42), ('lockl', 1, 0, 43, 56), ('head', 0, 0)],
-        [('leg5', 17, 0), ('leg1', 23, 0), ('hips', 1, 1), ('torso', -1, 1, 37, 42), ('torso', 0, 1, 43, 46), ('torso', 1, 1, 47, 48), ('armr_back1', -1, 1), ('tuck', -1, 1), ('arml_fwd1', -1, 1), ('lockl', -1, 1, 36, 38), ('lockl', 0, 1, 39, 42), ('lockl', 0, 1, 43, 56), ('head', -1, 1)],
-        [('leg6', 17, 0), ('leg2', 23, 0), ('hips', 1, 0), ('torso', -1, 0, 37, 42), ('torso', 0, 0, 43, 46), ('torso', 1, 0, 47, 48), ('armr_mid', -1, 0), ('tuck', -1, 0), ('arml_mid', -1, 0), ('lockl', -1, 0, 36, 38), ('lockl', -1, 0, 39, 42), ('lockl', 0, 0, 43, 56), ('head', -1, 0)],
-        [('leg7', 17, 0), ('leg3', 23, 0), ('hips', 0, -1), ('torso', 0, -1, 37, 42), ('torso', 0, -1, 43, 46), ('torso', 0, -1, 47, 48), ('armr_fwd1', 0, -1), ('tuck', 0, -1), ('arml_back1', 0, -1), ('lockl', 0, -1, 36, 38), ('lockl', -1, -1, 39, 42), ('lockl', -1, -1, 43, 56), ('head', 0, -1)],
+        [('leg4', 24, 0), ('leg0', 17, 0), ('hips', 0, 1), ('torso', 0, 1, 37, 42), ('torso', 0, 1, 43, 46), ('torso', 0, 1, 47, 48), ('armr_fwd2', 0, 1), ('tuck', 0, 1), ('arml_back2', 0, 1), ('lockl', 0, 1, 36, 38), ('lockl', 0, 1, 39, 42), ('lockl', -1, 1, 43, 56), ('head', 0, 1)],
+        [('leg5', 23, 0), ('leg1', 17, 0), ('hips', -1, 0), ('torso', 1, 0, 37, 42), ('torso', 0, 0, 43, 46), ('torso', -1, 0, 47, 48), ('armr_fwd1', 1, 0), ('tuck', 1, 0), ('arml_back1', 1, 0), ('lockl', 1, 0, 36, 38), ('lockl', 0, 0, 39, 42), ('lockl', 0, 0, 43, 56), ('head', 1, 0)],
+        [('leg6', 23, 0), ('leg2', 17, 0), ('hips', -1, -1), ('torso', 1, -1, 37, 42), ('torso', 0, -1, 43, 46), ('torso', -1, -1, 47, 48), ('armr_mid', 1, -1), ('tuck', 1, -1), ('arml_mid', 1, -1), ('lockl', 1, -1, 36, 38), ('lockl', 1, -1, 39, 42), ('lockl', 0, -1, 43, 56), ('head', 1, -1)],
+        [('leg7', 23, 0), ('leg3', 17, 0), ('hips', 0, 0), ('torso', 0, 0, 37, 42), ('torso', 0, 0, 43, 46), ('torso', 0, 0, 47, 48), ('armr_back1', 0, 0), ('tuck', 0, 0), ('arml_fwd1', 0, 0), ('lockl', 0, 0, 36, 38), ('lockl', 1, 0, 39, 42), ('lockl', 1, 0, 43, 56), ('head', 0, 0)],
+        [('leg4', 16, 0), ('leg0', 23, 0), ('hips', 0, 1), ('torso', 0, 1, 37, 42), ('torso', 0, 1, 43, 46), ('torso', 0, 1, 47, 48), ('armr_back2', 0, 1), ('tuck', 0, 1), ('arml_fwd2', 0, 1), ('lockl', 0, 1, 36, 38), ('lockl', 0, 1, 39, 42), ('lockl', 1, 1, 43, 56), ('head', 0, 1)],
+        [('leg5', 17, 0), ('leg1', 23, 0), ('hips', 1, 0), ('torso', -1, 0, 37, 42), ('torso', 0, 0, 43, 46), ('torso', 1, 0, 47, 48), ('armr_back1', -1, 0), ('tuck', -1, 0), ('arml_fwd1', -1, 0), ('lockl', -1, 0, 36, 38), ('lockl', 0, 0, 39, 42), ('lockl', 0, 0, 43, 56), ('head', -1, 0)],
+        [('leg6', 17, 0), ('leg2', 23, 0), ('hips', 1, -1), ('torso', -1, -1, 37, 42), ('torso', 0, -1, 43, 46), ('torso', 1, -1, 47, 48), ('armr_mid', -1, -1), ('tuck', -1, -1), ('arml_mid', -1, -1), ('lockl', -1, -1, 36, 38), ('lockl', -1, -1, 39, 42), ('lockl', 0, -1, 43, 56), ('head', -1, -1)],
+        [('leg7', 17, 0), ('leg3', 23, 0), ('hips', 0, 0), ('torso', 0, 0, 37, 42), ('torso', 0, 0, 43, 46), ('torso', 0, 0, 47, 48), ('armr_fwd1', 0, 0), ('tuck', 0, 0), ('arml_back1', 0, 0), ('lockl', 0, 0, 36, 38), ('lockl', -1, 0, 39, 42), ('lockl', -1, 0, 43, 56), ('head', 0, 0)],
     ],
     'E': [
-        [('farl4', 0, 0), ('far_fwd', 1, 0), ('hips', 0, 0), ('near0', 0, 0), ('torso', 0, 0), ('head', 0, 0), ('tail', 0, 0, 36, 42), ('tail', 0, 0, 43, 47), ('tail', -1, 0, 48, 56), ('arm_back2', 0, 0)],
-        [('farl5', 0, 0), ('far_fwd', 0, 1), ('hips', 0, 0), ('near1', 0, 0), ('torso', 0, 1), ('head', 0, 1), ('tail', 0, 1, 36, 42), ('tail', -1, 1, 43, 47), ('tail', -1, 1, 48, 56), ('arm_back1', 0, 1)],
-        [('farl6', 0, 0), ('hips', 0, 0), ('near2', 0, 0), ('torso', 0, 0), ('head', 0, 0), ('tail', 0, 0, 36, 42), ('tail', -1, 0, 43, 47), ('tail', -2, 0, 48, 56), ('arm_mid', 0, 0)],
-        [('farl7', 0, 0), ('hips', 0, 0), ('near3', 0, 0), ('torso', 0, -1), ('head', 0, -1), ('tail', 0, -1, 36, 42), ('tail', 0, -1, 43, 47), ('tail', -1, -1, 48, 56), ('arm_fwd1', 0, -1)],
-        [('farl0', 0, 0), ('hips', 0, 0), ('near4', 0, 0), ('torso', 0, 0), ('head', 0, 0), ('tail', 0, 0, 36, 42), ('tail', 0, 0, 43, 47), ('tail', -1, 0, 48, 56), ('arm_fwd2', 0, 0)],
-        [('farl1', 0, 0), ('hips', 0, 0), ('near5', 0, 0), ('torso', 0, 1), ('head', 0, 1), ('tail', 0, 1, 36, 42), ('tail', -1, 1, 43, 47), ('tail', -1, 1, 48, 56), ('arm_fwd1', 0, 1)],
-        [('farl2', 0, 0), ('hips', 0, 0), ('near6', 0, 0), ('torso', 0, 0), ('head', 0, 0), ('tail', 0, 0, 36, 42), ('tail', -1, 0, 43, 47), ('tail', -2, 0, 48, 56), ('arm_mid', 0, 0)],
-        [('farl3', 0, 0), ('far_fwd', 0, -1), ('hips', 0, 0), ('near7', 0, 0), ('torso', 0, -1), ('head', 0, -1), ('tail', 0, -1, 36, 42), ('tail', 0, -1, 43, 47), ('tail', -1, -1, 48, 56), ('arm_back1', 0, -1)],
+        [('farl4', 0, 0), ('far_fwd', 1, 1), ('hips', 0, 0), ('near0', 0, 0), ('torso', 0, 1), ('head', 0, 1), ('tail', 0, 1, 36, 42), ('tail', 0, 1, 43, 47), ('tail', -1, 1, 48, 56), ('arm_back2', 0, 1)],
+        [('farl5', 0, 0), ('far_fwd', 0, 0), ('hips', 0, 0), ('near1', 0, 0), ('torso', 0, 0), ('head', 0, 0), ('tail', 0, 0, 36, 42), ('tail', -1, 0, 43, 47), ('tail', -1, 0, 48, 56), ('arm_back1', 0, 0)],
+        [('farl6', 0, 0), ('hips', 0, 0), ('near2', 0, 0), ('torso', 0, -1), ('head', 0, -1), ('tail', 0, -1, 36, 42), ('tail', -1, -1, 43, 47), ('tail', -2, -1, 48, 56), ('arm_mid', 0, -1)],
+        [('farl7', 0, 0), ('hips', 0, 0), ('near3', 0, 0), ('torso', 0, 0), ('head', 0, 0), ('tail', 0, 0, 36, 42), ('tail', 0, 0, 43, 47), ('tail', -1, 0, 48, 56), ('arm_fwd1', 0, 0)],
+        [('farl0', 0, 0), ('hips', 0, 0), ('near4', 0, 0), ('torso', 0, 1), ('head', 0, 1), ('tail', 0, 1, 36, 42), ('tail', 0, 1, 43, 47), ('tail', -1, 1, 48, 56), ('arm_fwd2', 0, 1)],
+        [('farl1', 0, 0), ('hips', 0, 0), ('near5', 0, 0), ('torso', 0, 0), ('head', 0, 0), ('tail', 0, 0, 36, 42), ('tail', -1, 0, 43, 47), ('tail', -1, 0, 48, 56), ('arm_fwd1', 0, 0)],
+        [('farl2', 0, 0), ('hips', 0, 0), ('near6', 0, 0), ('torso', 0, -1), ('head', 0, -1), ('tail', 0, -1, 36, 42), ('tail', -1, -1, 43, 47), ('tail', -2, -1, 48, 56), ('arm_mid', 0, -1)],
+        [('farl3', 0, 0), ('far_fwd', 0, 0), ('hips', 0, 0), ('near7', 0, 0), ('torso', 0, 0), ('head', 0, 0), ('tail', 0, 0, 36, 42), ('tail', 0, 0, 43, 47), ('tail', -1, 0, 48, 56), ('arm_back1', 0, 0)],
     ],
     'N': [
-        [('arml_back1', 0, -1), ('armr_mid', 0, 1), ('leg4', 24, 0), ('leg0', 17, 0), ('hips', 0, 0), ('torso', 0, 0, 37, 42), ('torso', 0, 0, 43, 46), ('torso', 0, 0, 47, 48), ('head', 0, 0), ('tail', 0, 0, 36, 38), ('tail', 0, 0, 39, 42), ('tail', 1, 0, 43, 56)],
-        [('arml_back1', -1, 1), ('armr_mid', -1, 2), ('leg7', 17, 0), ('leg3', 23, 0), ('hips', 1, 1), ('torso', -1, 1, 37, 42), ('torso', 0, 1, 43, 46), ('torso', 1, 1, 47, 48), ('head', -1, 1), ('tail', -1, 1, 36, 38), ('tail', 0, 1, 39, 42), ('tail', 0, 1, 43, 56)],
-        [('arml_mid', -1, 0), ('armr_mid', -1, 0), ('leg6', 17, 0), ('leg2', 23, 0), ('hips', 1, 0), ('torso', -1, 0, 37, 42), ('torso', 0, 0, 43, 46), ('torso', 1, 0, 47, 48), ('head', -1, 0), ('tail', -1, 0, 36, 38), ('tail', -1, 0, 39, 42), ('tail', 0, 0, 43, 56)],
-        [('arml_mid', 0, 0), ('armr_back1', 0, -1), ('leg5', 17, 0), ('leg1', 23, 0), ('hips', 0, -1), ('torso', 0, -1, 37, 42), ('torso', 0, -1, 43, 46), ('torso', 0, -1, 47, 48), ('head', 0, -1), ('tail', 0, -1, 36, 38), ('tail', -1, -1, 39, 42), ('tail', -1, -1, 43, 56)],
-        [('arml_mid', 0, 1), ('armr_back1', 0, -1), ('leg4', 16, 0), ('leg0', 23, 0), ('hips', 0, 0), ('torso', 0, 0, 37, 42), ('torso', 0, 0, 43, 46), ('torso', 0, 0, 47, 48), ('head', 0, 0), ('tail', 0, 0, 36, 38), ('tail', 0, 0, 39, 42), ('tail', -1, 0, 43, 56)],
-        [('arml_mid', 1, 2), ('armr_back1', 1, 1), ('leg7', 23, 0), ('leg3', 17, 0), ('hips', -1, 1), ('torso', 1, 1, 37, 42), ('torso', 0, 1, 43, 46), ('torso', -1, 1, 47, 48), ('head', 1, 1), ('tail', 1, 1, 36, 38), ('tail', 0, 1, 39, 42), ('tail', 0, 1, 43, 56)],
-        [('arml_mid', 1, 0), ('armr_mid', 1, 0), ('leg6', 23, 0), ('leg2', 17, 0), ('hips', -1, 0), ('torso', 1, 0, 37, 42), ('torso', 0, 0, 43, 46), ('torso', -1, 0, 47, 48), ('head', 1, 0), ('tail', 1, 0, 36, 38), ('tail', 1, 0, 39, 42), ('tail', 0, 0, 43, 56)],
-        [('arml_back1', 0, -1), ('armr_mid', 0, 0), ('leg5', 23, 0), ('leg1', 17, 0), ('hips', 0, -1), ('torso', 0, -1, 37, 42), ('torso', 0, -1, 43, 46), ('torso', 0, -1, 47, 48), ('head', 0, -1), ('tail', 0, -1, 36, 38), ('tail', 1, -1, 39, 42), ('tail', 1, -1, 43, 56)],
+        [('arml_back1', 0, 0), ('armr_mid', 0, 2), ('leg4', 24, 0), ('leg0', 17, 0), ('hips', 0, 1), ('torso', 0, 1, 37, 42), ('torso', 0, 1, 43, 46), ('torso', 0, 1, 47, 48), ('head', 0, 1), ('tail', 0, 1, 36, 38), ('tail', 0, 1, 39, 42), ('tail', 1, 1, 43, 56)],
+        [('arml_back1', -1, 0), ('armr_mid', -1, 1), ('leg7', 17, 0), ('leg3', 23, 0), ('hips', 1, 0), ('torso', -1, 0, 37, 42), ('torso', 0, 0, 43, 46), ('torso', 1, 0, 47, 48), ('head', -1, 0), ('tail', -1, 0, 36, 38), ('tail', 0, 0, 39, 42), ('tail', 0, 0, 43, 56)],
+        [('arml_mid', -1, -1), ('armr_mid', -1, -1), ('leg6', 17, 0), ('leg2', 23, 0), ('hips', 1, -1), ('torso', -1, -1, 37, 42), ('torso', 0, -1, 43, 46), ('torso', 1, -1, 47, 48), ('head', -1, -1), ('tail', -1, -1, 36, 38), ('tail', -1, -1, 39, 42), ('tail', 0, -1, 43, 56)],
+        [('arml_mid', 0, 1), ('armr_back1', 0, 0), ('leg5', 17, 0), ('leg1', 23, 0), ('hips', 0, 0), ('torso', 0, 0, 37, 42), ('torso', 0, 0, 43, 46), ('torso', 0, 0, 47, 48), ('head', 0, 0), ('tail', 0, 0, 36, 38), ('tail', -1, 0, 39, 42), ('tail', -1, 0, 43, 56)],
+        [('arml_mid', 0, 2), ('armr_back1', 0, 0), ('leg4', 16, 0), ('leg0', 23, 0), ('hips', 0, 1), ('torso', 0, 1, 37, 42), ('torso', 0, 1, 43, 46), ('torso', 0, 1, 47, 48), ('head', 0, 1), ('tail', 0, 1, 36, 38), ('tail', 0, 1, 39, 42), ('tail', -1, 1, 43, 56)],
+        [('arml_mid', 1, 1), ('armr_back1', 1, 0), ('leg7', 23, 0), ('leg3', 17, 0), ('hips', -1, 0), ('torso', 1, 0, 37, 42), ('torso', 0, 0, 43, 46), ('torso', -1, 0, 47, 48), ('head', 1, 0), ('tail', 1, 0, 36, 38), ('tail', 0, 0, 39, 42), ('tail', 0, 0, 43, 56)],
+        [('arml_mid', 1, -1), ('armr_mid', 1, -1), ('leg6', 23, 0), ('leg2', 17, 0), ('hips', -1, -1), ('torso', 1, -1, 37, 42), ('torso', 0, -1, 43, 46), ('torso', -1, -1, 47, 48), ('head', 1, -1), ('tail', 1, -1, 36, 38), ('tail', 1, -1, 39, 42), ('tail', 0, -1, 43, 56)],
+        [('arml_back1', 0, 0), ('armr_mid', 0, 1), ('leg5', 23, 0), ('leg1', 17, 0), ('hips', 0, 0), ('torso', 0, 0, 37, 42), ('torso', 0, 0, 43, 46), ('torso', 0, 0, 47, 48), ('head', 0, 0), ('tail', 0, 0, 36, 38), ('tail', 1, 0, 39, 42), ('tail', 1, 0, 43, 56)],
     ],
     'W': [
-        [('farl4', 0, 0), ('far_fwd', -1, 0), ('hips', 0, 0), ('near0', 0, 0), ('torso', 0, 0), ('head', 0, 0), ('tail', 0, 0, 36, 42), ('tail', 0, 0, 43, 47), ('tail', 1, 0, 48, 56), ('arm_back2', 0, 0)],
-        [('farl5', 0, 0), ('far_fwd', 0, 1), ('hips', 0, 0), ('near1', 0, 0), ('torso', 0, 1), ('head', 0, 1), ('tail', 0, 1, 36, 42), ('tail', 1, 1, 43, 47), ('tail', 1, 1, 48, 56), ('arm_back1', 0, 1)],
-        [('farl6', 0, 0), ('hips', 0, 0), ('near2', 0, 0), ('torso', 0, 0), ('head', 0, 0), ('tail', 0, 0, 36, 42), ('tail', 1, 0, 43, 47), ('tail', 2, 0, 48, 56), ('arm_mid', 0, 0)],
-        [('farl7', 0, 0), ('hips', 0, 0), ('near3', 0, 0), ('torso', 0, -1), ('head', 0, -1), ('tail', 0, -1, 36, 42), ('tail', 0, -1, 43, 47), ('tail', 1, -1, 48, 56), ('arm_fwd1', 0, -1)],
-        [('farl0', 0, 0), ('hips', 0, 0), ('near4', 0, 0), ('torso', 0, 0), ('head', 0, 0), ('tail', 0, 0, 36, 42), ('tail', 0, 0, 43, 47), ('tail', 1, 0, 48, 56), ('arm_fwd2', 0, 0)],
-        [('farl1', 0, 0), ('hips', 0, 0), ('near5', 0, 0), ('torso', 0, 1), ('head', 0, 1), ('tail', 0, 1, 36, 42), ('tail', 1, 1, 43, 47), ('tail', 1, 1, 48, 56), ('arm_fwd1', 0, 1)],
-        [('farl2', 0, 0), ('hips', 0, 0), ('near6', 0, 0), ('torso', 0, 0), ('head', 0, 0), ('tail', 0, 0, 36, 42), ('tail', 1, 0, 43, 47), ('tail', 2, 0, 48, 56), ('arm_mid', 0, 0)],
-        [('farl3', 0, 0), ('far_fwd', 0, -1), ('hips', 0, 0), ('near7', 0, 0), ('torso', 0, -1), ('head', 0, -1), ('tail', 0, -1, 36, 42), ('tail', 0, -1, 43, 47), ('tail', 1, -1, 48, 56), ('arm_back1', 0, -1)],
+        [('farl4', 0, 0), ('far_fwd', -1, 1), ('hips', 0, 0), ('near0', 0, 0), ('torso', 0, 1), ('head', 0, 1), ('tail', 0, 1, 36, 42), ('tail', 0, 1, 43, 47), ('tail', 1, 1, 48, 56), ('arm_back2', 0, 1)],
+        [('farl5', 0, 0), ('far_fwd', 0, 0), ('hips', 0, 0), ('near1', 0, 0), ('torso', 0, 0), ('head', 0, 0), ('tail', 0, 0, 36, 42), ('tail', 1, 0, 43, 47), ('tail', 1, 0, 48, 56), ('arm_back1', 0, 0)],
+        [('farl6', 0, 0), ('hips', 0, 0), ('near2', 0, 0), ('torso', 0, -1), ('head', 0, -1), ('tail', 0, -1, 36, 42), ('tail', 1, -1, 43, 47), ('tail', 2, -1, 48, 56), ('arm_mid', 0, -1)],
+        [('farl7', 0, 0), ('hips', 0, 0), ('near3', 0, 0), ('torso', 0, 0), ('head', 0, 0), ('tail', 0, 0, 36, 42), ('tail', 0, 0, 43, 47), ('tail', 1, 0, 48, 56), ('arm_fwd1', 0, 0)],
+        [('farl0', 0, 0), ('hips', 0, 0), ('near4', 0, 0), ('torso', 0, 1), ('head', 0, 1), ('tail', 0, 1, 36, 42), ('tail', 0, 1, 43, 47), ('tail', 1, 1, 48, 56), ('arm_fwd2', 0, 1)],
+        [('farl1', 0, 0), ('hips', 0, 0), ('near5', 0, 0), ('torso', 0, 0), ('head', 0, 0), ('tail', 0, 0, 36, 42), ('tail', 1, 0, 43, 47), ('tail', 1, 0, 48, 56), ('arm_fwd1', 0, 0)],
+        [('farl2', 0, 0), ('hips', 0, 0), ('near6', 0, 0), ('torso', 0, -1), ('head', 0, -1), ('tail', 0, -1, 36, 42), ('tail', 1, -1, 43, 47), ('tail', 2, -1, 48, 56), ('arm_mid', 0, -1)],
+        [('farl3', 0, 0), ('far_fwd', 0, 0), ('hips', 0, 0), ('near7', 0, 0), ('torso', 0, 0), ('head', 0, 0), ('tail', 0, 0, 36, 42), ('tail', 0, 0, 43, 47), ('tail', 1, 0, 48, 56), ('arm_back1', 0, 0)],
     ],
 }
 
@@ -1861,11 +1876,12 @@ RAMPS['agnes'] = {
     'shawl': {'a': '#1f3a46', 'c': '#38646c', 'd': '#5f9694', 'f': '#a2cbbb'},                         # sea green wool, her second colour
     'brooch': {'u': '#ecc466', 'v': '#9a6a2c'},
     'collar': {'x': '#b7b0c4', 'y': '#f4ede0'},
-    'shoes': {'W': '#1f1a26', 'X': '#332c3a', 'Y': '#4e4452', 'Z': '#7d7078'},
+    'shoes': {'W': '#241712', 'X': '#4a3026', 'Y': '#74503a', 'Z': '#a9805c'},
 }
 LOOKS['agnes'] = {
-    'funeral': {'dress': {'l': '#141218', 'm': '#25222c', 'n': '#35313c', 'q': '#565160', 'h': '#726c7e'},        # black, the collar greyer
-                'shawl': {'a': '#17151b', 'c': '#37333f', 'd': '#504b5a', 'f': '#7d7788'},                 # charcoal wool
+    'funeral': {'dress': {'l': '#141218', 'm': '#221f28', 'n': '#2f2b36', 'q': '#4b4656', 'h': '#676172'},        # black, the collar greyer
+                'shawl': {'a': '#1b1920', 'c': '#474350', 'd': '#676172', 'f': '#97909f'},                 # charcoal wool, a step over the dress
+                'shoes': {'W': '#141116', 'X': '#2a2731', 'Y': '#4c4856', 'Z': '#8f8a9c'},
                 'brooch': {'u': '#c9c4ce', 'v': '#6a6575'}, 'collar': {'x': '#8f8a9c', 'y': '#cfc9cc'}},
 }
 PARTS['agnes'] = {
@@ -1873,33 +1889,32 @@ PARTS['agnes'] = {
         ('neck', 19, 45, """
 aaaaaaaaaaa
 """),
-        ('skirt', 14, 54, """
-.mqqnnnnnnnnnnnnnnml.
-.mhqnnnmnnnnnmnnnnml.
-.mhqnnnmnnnnnmnnnnml.
-mhqqnnnmnnnnnnmnnnnml
-mhqqnnnmnnnnnnnmnnnml
-mqqnnnmmnnnnnnnmmnnml
-mmmWZYXXlllllWZYXXlll
-...ooooo.....ooooo...
+        ('skirt', 15, 53, """
+.mqnnnnnnnnnnnnnnl.
+.mhqnnnmnnnnmnnnnl.
+mhqqnnnmnnnnnmnnnml
+mhqqnnnmnnnnnmnnnml
+mmmmmmmmlllllllllll
+...BDCB....WZYYXo..
+..WZYYXo...WZYYXo..
+..WZYYXo...oooooo..
+..oooooo...........
 """),
-        ('body', 14, 41, """
-..cc.............aa..
-.cfddd.........dddca.
-cffddd........ddddcca
-ffddd.........ddddcca
-ffddddyyyyyyyyydddcca
-cfdddcyyyyyyyyxfddcca
-cfddddcyyyyyxfddddcca
-cfddddccyuufddddddcca
-cfdddddccuvfddddddcca
-cfdddccfffddddcdddcca
-cfdccfffdddddcddddcca
-cfcfffddddddcddddccca
-cffddddaaaaaaaddddcca
-.accddayy4433yxaddca.
-.maaaaamr222smaaaaal.
-.........sss.........
+        ('body', 15, 41, """
+..c.............a..
+.cfdd.........ddda.
+cffdd........ddddca
+ffdddyyyyyyyyydddca
+cfddcyyyyyyyyxfddca
+cfdddcyyyyyyxfdddca
+cfdddccyuufddddddca
+cfddddccuvfddddddca
+cfddccfffddddcdddca
+cfcffddddddcddddcca
+cffdddaaaaaaaddddca
+.acddayy4433yxadda.
+.maaaamr222smaaaal.
+........sss........
 """),
         ('head', 12, 19, """
 ..........BBBBA..........
@@ -1939,32 +1954,31 @@ ss2.........
 ....222222..
 ........22ss
 """),
-        ('skirt', 14, 54, """
-..qqnnnnnnnnnnnnnml.
-.mhqqnaaaannnmnnnml.
-.mhqqnnnmnnnnmnnnml.
-.mhqqnnnmnnnnmnnnml.
-mhqqnnnmnnnnnmnnnnml
-mqqnnnmmnnnnnmmnnnml
-mmmmmmWXXllllWZZYXXo
-......oooo...ooooooo
+        ('skirt', 15, 53, """
+.qnnnnnnnnnnnnnl..
+mhqqnnnnnnnnqnnnl.
+mhqnnnnnnnnnnqnnnl
+mhqnnnnnnnnnnqnnnl
+mmmmmmmlllllllllll
+.WXXW..BCDB.......
+.WXXXW.WZYYWW.....
+.ooooo.WZZYYXo....
+.......ooooooo....
 """),
-        ('body', 13, 40, """
-....cccc.............
-..ccfdccc............
-..cffddyyx...........
-.cfffddddyyx.........
-.fffddddddyyyyx......
-cffddddddddyyyyyxa...
-cffddddddddddfyxfda..
-cffdddcddddddddfdda..
-cffddcfdddddddddfda..
-cffddcfddddddddfcnl..
-cfdddcfdddddddffcnml.
-.cfddcfdddddddfcqnnml
-.cfddcfdddfcqnnyx432s
-..acddcdddfcnnmyx321s
-..maacccccaannmlllsss
+        ('body', 15, 40, """
+...ccc.............
+..cfccc............
+..cfdyyx...........
+.cffdddyyx.........
+.ffdddddyyyyx......
+cffddddddyyyyyxa...
+cffddddddddfyxfda..
+cffdfdddddddddfda..
+cfddfdddddddffcnml.
+.cfdfdddddddfcqnnml
+.cfdfdddfcqnnyx432s
+..adcdddfcnnmyx321s
+..maccccaannmlllsss
 """),
         ('head', 12, 19, """
 .......BBBBA............
@@ -2019,35 +2033,34 @@ r222CBCCCDDDDDDCCCBBC222s
 ..rrrBBBBBCCCCCBBBBBsss..
 .....BBBBBBBBBBBBBBB.....
 """),
-        ('skirt', 14, 53, """
-..qnnnnnnnnnnnnnnnl..
-.mqnnnnnnnnnnnnnnnml.
-.mhqnnnmnnnnnnmnnnml.
-.mhqnnnmnnnnnnmnnnml.
-mhqqnnnmnnnnnnnmnnnml
-mhqnnnnmnnnnnnnmnnnml
-mqqnnnmmnnnnnnnmmnnml
-mmmWYXXWlllllWYXXWlll
-...ooooo.....ooooo...
+        ('skirt', 15, 53, """
+.mqnnnnnnnnnnnnnnl.
+mhqnnnmnnnnnnmnnnml
+mhqnnnmnnnnnnmnnnml
+mhqnnnmnnnnnnmnnnml
+mmmmmmmmlllllllllll
+..WYXXWo...BDCB....
+..WYXXWo..WYXXWo...
+..oooooo..WYXXWo...
+..........oooooo...
 """),
-        ('body', 14, 38, """
-.....cddddddddca.....
-....cffdddddddcca....
-..cffffdddddddddcca..
-.cffffdddddddddddcca.
-cfffddddddddddddddcca
-cffdddcddddddddcdddca
-cffddcfddddddddcddcca
-cffddcfdddddcdddcdcca
-cfddcffdddddcfdddcdca
-cfddcffddddddcfddcdca
-cfddcffddddddcfdddcca
-cfdccfdddddddcfdddcca
-acfdcfddddddddcfddcca
-macccfddddddddcfddcal
-mqaaacfddddddddcccaml
-.mqnnaacffddddcaanml.
-.mqnnnnaaaaaaannnnml.
+        ('body', 15, 38, """
+....cddddddddca....
+...cfffdddddddca...
+..cffffddddddddca..
+.cffffdddddddddcca.
+cffffdddddddddddcca
+cfffddddcdddddddcca
+cffdddddcfddddcddca
+cffddddcffdddcfddca
+acffdddcfddddcfddca
+macffddcfddddcfdcal
+mqacffdcfdddcfdcanl
+mqnacffddddcfdcannl
+mqnnacffddddcannnml
+mhqnnacffdcannnnnml
+mhqnnnacfcannnnmnml
+mhqnnnnacannnnnmnml
 """),
     ],
     'W': [
@@ -2058,32 +2071,31 @@ mqaaacfddddddddcccaml
 ..222222....
 ss22........
 """),
-        ('skirt', 16, 54, """
-mnnnnnnnnnnnnnnnml..
-.mqqnnnmnnnaaaannml.
-.mhqnnnmnnnnmnnnnml.
-.mhqnnnmnnnnnmnnnml.
-mhqqnnnmnnnnnmnnnnml
-mqqnnnmmnnnnnmmnnnml
-WZZYYXllllWXXlllllll
-ooooooo...oooo......
+        ('skirt', 16, 53, """
+..mnnnnnnnnnnnnnl.
+.mhqnnqnnnnnnnnnml
+mhqnnqnnnnnnnnnnml
+mhqnnqnnnnnnnnnnml
+mmmmmmmmllllllllll
+........BDCB..WXXW
+.....WWWZYXo.WXXXW
+.....WZZYYXo.ooooo
+.....ooooooo......
 """),
         ('body', 16, 40, """
-.............dcca....
-............fddddca..
-...........yxfdddca..
-.........yyxfddddcca.
-......yyyyxfdddddcca.
-...cfyyyyxfddddddddca
-..cffxyyfdddddddddcca
-..cfdfdddddddddcdddca
-..cfdddddddddddcfddca
-..mnffdddddddddcfddca
-.mqnffdddddddddcfddca
-mqnnffdddddddcfddcca.
-r443yxnqffddddcfddca.
-r332yxnnccdddddcdca..
-sssllmnnaacccccaaal..
+.............dc....
+............fddca..
+...........yxfdca..
+.........yyxfddcca.
+......yyyyxfdddcca.
+...cfyyyyxfddddddca
+..cffxyyfdddddddcca
+..cfddddddddddcddca
+.mqnffddddddddcddca
+mqnnffdddddddcdcca.
+r443yxnqffddddfdca.
+r332yxnnccddddcca..
+sssllmnnaaccccaal..
 """),
         ('head', 14, 19, """
 ............BBBBA.......
@@ -2123,40 +2135,36 @@ VARIANTS['agnes'] = {
 VVVV.....VVVV
 3333.....3333
 """),
-        'body_b': (14, 42, """
-..cc.............aa..
-.cfddd.........dddca.
-cffddd........ddddcca
-ffddd.........ddddcca
-ffddddyyyyyyyyydddcca
-cfdddcyyyyyyyyxfddcca
-cfddddcyyyyyxfddddcca
-cfddddccyuufddddddcca
-cfdddccfffddddcdddcca
-cfdccfffdddddcddddcca
-cfcfffddddddcddddccca
-cffddddaaaaaaaddddcca
-.accddayy4433yxaddca.
-.maaaaamr222smaaaaal.
-.........sss.........
+        'body_b': (15, 42, """
+..c.............a..
+.cfdd.........ddda.
+cffdd........ddddca
+ffdddyyyyyyyyydddca
+cfddcyyyyyyyyxfddca
+cfdddcyyyyyyxfdddca
+cfdddccyuufddddddca
+cfddddccuvfddddddca
+cfcffddddddcddddcca
+cffdddaaaaaaaddddca
+.acddayy4433yxadda.
+.maaaamr222smaaaal.
+........sss........
 """),
-        'body_c': (14, 42, """
-..cc.............aa..
-.cfddd.........dddca.
-cffddd........ddddcca
-ffddd.........ddddcca
-ffddddyyyyyyyyydddcca
-cfdddcyyyyyyyyxfddcca
-cfddddcyyyyyxfddddcca
-cfddddccyuufddddddcca
-cfdddddccuvfddddddcca
-cfdddccfffddddcdddcca
-cfdccfffdddddcddddcca
-cfcfffddddddcddddccca
-cffddddaaaaaaaddddcca
-.accddayy4433yxaddca.
-.maaaaamr222smaaaaal.
-.........sss.........
+        'body_c': (15, 42, """
+..c.............a..
+.cfdd.........ddda.
+cffdd........ddddca
+ffdddyyyyyyyyydddca
+cfddcyyyyyyyyxfddca
+cfdddcyyyyyyxfdddca
+cfdddccyuufddddddca
+cfddddccuvfddddddca
+cfddccfffddddcdddca
+cfcffddddddcddddcca
+cffdddaaaaaaaddddca
+.acddayy4433yxadda.
+.maaaamr222smaaaal.
+........sss........
 """),
     },
     'E': {
@@ -2165,77 +2173,71 @@ cffddddaaaaaaaddddcca
 VVVV
 3333
 """),
-        'body_b': (13, 41, """
-....cccc.............
-..ccfdccc............
-..cffddyyx...........
-.cfffddddyyx.........
-.fffddddddyyyyx......
-cffddddddddyyyyyxa...
-cffddddddddddfyxfda..
-cffdddcddddddddfdda..
-cffddcfdddddddddfda..
-cfdddcfdddddddffcnml.
-.cfddcfdddddddfcqnnml
-.cfddcfdddfcqnnyx432s
-..acddcdddfcnnmyx321s
-..maacccccaannmlllsss
+        'body_b': (15, 41, """
+...ccc.............
+..cfccc............
+..cfdyyx...........
+.cffdddyyx.........
+.ffdddddyyyyx......
+cffddddddyyyyyxa...
+cffddddddddfyxfda..
+cffdfdddddddddfda..
+cfddfdddddddffcnml.
+.cfdfdddfcqnnyx432s
+..adcdddfcnnmyx321s
+..maccccaannmlllsss
 """),
-        'body_c': (13, 41, """
-....cccc.............
-..ccfdccc............
-..cffddyyx...........
-.cfffddddyyx.........
-.fffddddddyyyyx......
-cffddddddddyyyyyxa...
-cffddddddddddfyxfda..
-cffdddcddddddddfdda..
-cffddcfdddddddddfda..
-cffddcfddddddddfcnl..
-cfdddcfdddddddffcnml.
-.cfddcfdddddddfcqnnml
-.cfddcfdddfcqnnyx432s
-..acddcdddfcnnmyx321s
-..maacccccaannmlllsss
+        'body_c': (15, 41, """
+...ccc.............
+..cfccc............
+..cfdyyx...........
+.cffdddyyx.........
+.ffdddddyyyyx......
+cffddddddyyyyyxa...
+cffddddddddfyxfda..
+cffdfdddddddddfda..
+cfddfdddddddffcnml.
+.cfdfdddddddfcqnnml
+.cfdfdddfcqnnyx432s
+..adcdddfcnnmyx321s
+..maccccaannmlllsss
 """),
     },
     'N': {
-        'body_b': (14, 39, """
-.....cddddddddca.....
-....cffdddddddcca....
-..cffffdddddddddcca..
-.cffffdddddddddddcca.
-cfffddddddddddddddcca
-cffdddcddddddddcdddca
-cffddcfddddddddcddcca
-cffddcfdddddcdddcdcca
-cfddcffdddddcfdddcdca
-cfddcffddddddcfddcdca
-cfddcffddddddcfdddcca
-acfdcfddddddddcfddcca
-macccfddddddddcfddcal
-mqaaacfddddddddcccaml
-.mqnnaacffddddcaanml.
-.mqnnnnaaaaaaannnnml.
+        'body_b': (15, 39, """
+....cddddddddca....
+...cfffdddddddca...
+..cffffddddddddca..
+.cffffdddddddddcca.
+cffffdddddddddddcca
+cfffddddcdddddddcca
+cffdddddcfddddcddca
+cffddddcffdddcfddca
+acffdddcfddddcfddca
+macffddcfddddcfdcal
+mqacffdcfdddcfdcanl
+mqnnacffddddcannnml
+mhqnnacffdcannnnnml
+mhqnnnacfcannnnmnml
+mhqnnnnacannnnnmnml
 """),
-        'body_c': (14, 39, """
-.....cddddddddca.....
-....cffdddddddcca....
-..cffffdddddddddcca..
-.cffffdddddddddddcca.
-cfffddddddddddddddcca
-cffdddcddddddddcdddca
-cffddcfddddddddcddcca
-cffddcfdddddcdddcdcca
-cfddcffdddddcfdddcdca
-cfddcffddddddcfddcdca
-cfddcffddddddcfdddcca
-cfdccfdddddddcfdddcca
-acfdcfddddddddcfddcca
-macccfddddddddcfddcal
-mqaaacfddddddddcccaml
-.mqnnaacffddddcaanml.
-.mqnnnnaaaaaaannnnml.
+        'body_c': (15, 39, """
+....cddddddddca....
+...cfffdddddddca...
+..cffffddddddddca..
+.cffffdddddddddcca.
+cffffdddddddddddcca
+cfffddddcdddddddcca
+cffdddddcfddddcddca
+cffddddcffdddcfddca
+acffdddcfddddcfddca
+macffddcfddddcfdcal
+mqacffdcfdddcfdcanl
+mqnacffddddcfdcannl
+mqnnacffddddcannnml
+mhqnnacffdcannnnnml
+mhqnnnacfcannnnmnml
+mhqnnnnacannnnnmnml
 """),
     },
     'W': {
@@ -2245,37 +2247,33 @@ VVVV
 3333
 """),
         'body_b': (16, 41, """
-.............dcca....
-............fddddca..
-...........yxfdddca..
-.........yyxfddddcca.
-......yyyyxfdddddcca.
-...cfyyyyxfddddddddca
-..cffxyyfdddddddddcca
-..cfdfdddddddddcdddca
-..cfdddddddddddcfddca
-.mqnffdddddddddcfddca
-mqnnffdddddddcfddcca.
-r443yxnqffddddcfddca.
-r332yxnnccdddddcdca..
-sssllmnnaacccccaaal..
+.............dc....
+............fddca..
+...........yxfdca..
+.........yyxfddcca.
+......yyyyxfdddcca.
+...cfyyyyxfddddddca
+..cffxyyfdddddddcca
+..cfddddddddddcddca
+.mqnffddddddddcddca
+r443yxnqffddddfdca.
+r332yxnnccddddcca..
+sssllmnnaaccccaal..
 """),
         'body_c': (16, 41, """
-.............dcca....
-............fddddca..
-...........yxfdddca..
-.........yyxfddddcca.
-......yyyyxfdddddcca.
-...cfyyyyxfddddddddca
-..cffxyyfdddddddddcca
-..cfdfdddddddddcdddca
-..cfdddddddddddcfddca
-..mnffdddddddddcfddca
-.mqnffdddddddddcfddca
-mqnnffdddddddcfddcca.
-r443yxnqffddddcfddca.
-r332yxnnccdddddcdca..
-sssllmnnaacccccaaal..
+.............dc....
+............fddca..
+...........yxfdca..
+.........yyxfddcca.
+......yyyyxfdddcca.
+...cfyyyyxfddddddca
+..cffxyyfdddddddcca
+..cfddddddddddcddca
+.mqnffddddddddcddca
+mqnnffdddddddcdcca.
+r443yxnqffddddfdca.
+r332yxnnccddddcca..
+sssllmnnaaccccaal..
 """),
     },
 }
@@ -2291,229 +2289,244 @@ IDLE['agnes'] = {
 # frame and the lifted one is under the skirt; side on a planted shoe goes back 2.4 px a frame (Caitlyn's 3) and the hem is pushed out by the knee
 STEPS['agnes'] = {
     'S': {
-        'skirt_rest': (14, 54, """
-.mqqnnnnnnnnnnnnnnml.
-.mhqnnnmnnnnnmnnnnml.
-.mhqnnnmnnnnnmnnnnml.
-mhqqnnnmnnnnnnmnnnnml
-mhqqnnnmnnnnnnnmnnnml
-mmmmmmlllllllllllllll
+        'skirt_rest': (15, 53, """
+.mqnnnnnnnnnnnnnnl.
+.mhqnnnmnnnnmnnnnl.
+mhqqnnnmnnnnnmnnnml
+mhqqnnnmnnnnnmnnnml
+mmmmmmmmlllllllllll
 """),
-        'skirt_l': (13, 54, """
-..mqqnnnnnnnnnnnnnnml.
-..mhqqnnnmnnnnmnnnnml.
-.mhqqqnnnmnnnnmnnnnml.
-.mhhqqnnnmnnnnnmnnnnml
-mhhqqqnnnmnnnnnmnnnnml
-mmmmmmmlllllllllllllll
+        'skirt_l': (14, 53, """
+..mqnnnnnnnnnnnnnnl.
+..mhqnnnmnnnnmnnnnl.
+.mhqqnnnmnnnnmnnnnml
+mhhqqnnnmnnnnnmlllll
+mmmmmmmllllllll.....
 """),
-        'skirt_r': (14, 54, """
-.mqqnnnnnnnnnnnnnnml..
-.mqnnnmnnnnmqqnnnnml..
-.mqnnnmnnnnmqhqnnnnml.
-mqnnnnmnnnnmqhqqnnnml.
-mqnnnnmnnnnnmqhqqnnnml
-mmmmmmllllllllllllllll
+        'skirt_r': (15, 53, """
+.mqnnnnnnnnnnnnnnl..
+.mqnnnmnnnnmqnnnnl..
+mqnnnmnnnnmqhqnnnml.
+mmmmmmnnnnmqhqqnnnnl
+.....mllllllllllllll
 """),
-        'shoe_toe': (0, 58, """
-.WWWW.
+        'shoe_down': (0, 56, """
+.BDCB.
+.BDCB.
+.BDCB.
+WZYYXo
 WZYYXo
 oooooo
 """),
-        'shoe_tip': (0, 58, """
+        'shoe_up': (0, 56, """
+.BDCB.
 WZYYXo
-oooooo
+.oooo.
 """),
     },
     'E': {
-        'skirt_rest': (15, 54, """
-.qqnnnnnnnnnnnnnml.
-mhqqnaaaannnmnnnml.
-mhqqnnnmnnnnmnnnml.
-mhqqnnnmnnnnmnnnml.
-mhqqnnnmnnnnnmnnnml
-mmmmmmlllllllllllll
+        'skirt_rest': (15, 53, """
+.qnnnnnnnnnnnnnl..
+mhqqnnnnnnnnqnnnl.
+mhqnnnnnnnnnnqnnnl
+mhqnnnnnnnnnnqnnnl
+mmmmmmmlllllllllll
 """),
-        'skirt_step': (14, 54, """
-..qqnnnnnnnnnnnnnml...
-.mhqqnaaaannnmnnnml...
-.mhqqnnnmnnnnmqnnnml..
-mhqqnnnmnnnnnmqnnnml..
-mhqqnnnmnnnnnnmqnnnml.
-mmmmmmllllllllllllllll
+        'skirt_step': (14, 53, """
+..qnnnnnnnnnnnnnl....
+.mhqqnnnnnnnnqqnnll..
+mhqqnnnnnnnnnnqqnnnl.
+mhhqnnnnnnnnnnnqqnnnl
+mmmmmmmmlllllllllllll
 """),
-        'near_heel': (0, 57, """
-.WZYXXo.
-.WZYXXo.
-WZYXXXXo
-WZZYYoo.
-ooooo...
+        'near_heel': (0, 56, """
+..BDCB..
+..BDCB..
+..BDCB..
+.WZYYXWo
+WZZYYXo.
+oooooo..
 """),
-        'far_heel': (0, 57, """
-.oXXWWo.
-.oXXWWo.
-oXXWWWWo
-oXXXXoo.
-ooooo...
+        'far_heel': (0, 56, """
+..ABBA..
+..ABBA..
+..ABBA..
+.WXXXWWo
+WXXXXWo.
+oooooo..
 """),
-        'near_flat': (0, 57, """
-WZYXXo..
-WZYXXo..
-WZYXXXo.
+        'near_flat': (0, 56, """
+.BDCB...
+.BDCB...
+.BDCB...
+WZYYYWW.
 WZZYYXXo
 oooooooo
 """),
-        'far_flat': (0, 57, """
-oXXWWo..
-oXXWWo..
-oXXWWWo.
-oXXXXWWo
+        'far_flat': (0, 56, """
+.ABBA...
+.ABBA...
+.ABBA...
+WXXXXWW.
+WXXXXWWo
 oooooooo
 """),
-        'near_toe': (0, 57, """
+        'near_toe': (0, 56, """
+BDCB....
+BDCB....
+BDCB....
 WZYXo...
-WZYXo...
-WZZYXo..
-.WZYYXo.
+WWZYXWo.
 ..ooooo.
 """),
-        'far_toe': (0, 57, """
-oXXWo...
-oXXWo...
-oXXXWo..
-.oXXXWo.
+        'far_toe': (0, 56, """
+ABBA....
+ABBA....
+ABBA....
+WXXWo...
+WWXXWWo.
 ..ooooo.
 """),
-        'near_pass': (0, 59, """
-WZYXXo..
-WZYYXXo.
-ooooooo.
+        'near_pass': (0, 56, """
+BDCB....
+BDCB....
+WZYYWo..
+.WZYYXWo
+..ooooo.
 """),
-        'far_pass': (0, 59, """
-oXXWWo..
-oXXXWWo.
-ooooooo.
+        'far_pass': (0, 56, """
+ABBA....
+ABBA....
+WXXXWo..
+.WXXXWWo
+..ooooo.
 """),
     },
     'N': {
-        'skirt_rest': (14, 53, """
-..qnnnnnnnnnnnnnnnl..
-.mqnnnnnnnnnnnnnnnml.
-.mhqnnnmnnnnnnmnnnml.
-.mhqnnnmnnnnnnmnnnml.
-mhqqnnnmnnnnnnnmnnnml
-mhqnnnnmnnnnnnnmnnnml
-mmmmmmlllllllllllllll
+        'skirt_rest': (15, 53, """
+.mqnnnnnnnnnnnnnnl.
+mhqnnnmnnnnnnmnnnml
+mhqnnnmnnnnnnmnnnml
+mhqnnnmnnnnnnmnnnml
+mmmmmmmmlllllllllll
 """),
-        'skirt_l': (13, 53, """
-...qnnnnnnnnnnnnnnnl..
-..mqnnnnnnnnnnnnnnnml.
-..mhqqnnnmnnnnmnnnnml.
-.mhqqqnnnmnnnnmnnnnml.
-.mhhqqnnnmnnnnnmnnnnml
-mhhqqqnnnmnnnnnmnnnnml
-mmmmmmmlllllllllllllll
+        'skirt_l': (14, 53, """
+..mqnnnnnnnnnnnnnnl.
+.mhqnnnmnnnnnmnnnnml
+.mhqqnnnmnnnnnmnnnml
+mhhqqnnnmnnnnnmlllll
+mmmmmmmllllllll.....
 """),
-        'skirt_r': (14, 53, """
-..qnnnnnnnnnnnnnnnl...
-.mqnnnnnnnnnnnnnnnml..
-.mqnnnmnnnnmqqnnnnml..
-.mqnnnmnnnnmqhqnnnnml.
-mqnnnnmnnnnmqhqqnnnml.
-mqnnnnmnnnnnmqhqqnnnml
-mmmmmmllllllllllllllll
+        'skirt_r': (15, 53, """
+.mqnnnnnnnnnnnnnnl..
+mqnnnnmnnnnmqnnnnml.
+mqnnnmnnnnmqhqnnnml.
+mmmmmmnnnnmqhqqnnnnl
+.....mllllllllllllll
 """),
-        'shoe_toe': (0, 58, """
-.WWWW.
-WYXXXo
+        'shoe_down': (0, 56, """
+.BDCB.
+.BDCB.
+.BDCB.
+WYXXWo
+WYXXWo
 oooooo
 """),
-        'shoe_tip': (0, 58, """
-WYXXXo
-oooooo
+        'shoe_up': (0, 56, """
+.BDCB.
+WYXXWo
+.oooo.
 """),
     },
     'W': {
-        'skirt_rest': (16, 54, """
-mnnnnnnnnnnnnnnnml.
-.mqqnnnmnnnaaaannml
-.mhqnnnmnnnnmnnnnml
-.mhqnnnmnnnnnmnnnml
-mhqqnnnmnnnnnmnnnml
-mmmmmmlllllllllllll
+        'skirt_rest': (16, 53, """
+..mnnnnnnnnnnnnnl.
+.mhqnnqnnnnnnnnnml
+mhqnnqnnnnnnnnnnml
+mhqnnqnnnnnnnnnnml
+mmmmmmmmllllllllll
 """),
-        'skirt_step': (14, 54, """
-..mnnnnnnnnnnnnnnnml..
-...mqqnnnmnnnaaaannml.
-..mhqqnnnmnnnnmnnnnml.
-..mhhqqnnnmnnnnmnnnnml
-.mhqqqnnnmnnnnnmnnnnml
-mmmmmmmlllllllllllllll
+        'skirt_step': (14, 53, """
+....mnnnnnnnnnnnnnl..
+..mmqqnnqnnnnnnnnnml.
+.mhqqnnnqnnnnnnnnnnml
+mhhqqnnnqnnnnnnnnnnml
+mmmmmmmmmllllllllllll
 """),
-        'near_heel': (0, 57, """
-.WZYXXo.
-.WZYXXo.
-WZYXXXXo
-.ooZZYYo
-...ooooo
-"""),
-        'far_heel': (0, 57, """
-.oXXWWo.
-.oXXWWo.
-oXXWWWWo
-.ooXXXXo
-...ooooo
-"""),
-        'near_flat': (0, 57, """
-..WZYXXo
-..WZYXXo
-.WZYXXXo
-WZZYYXXo
-oooooooo
-"""),
-        'far_flat': (0, 57, """
-..oXXWWo
-..oXXWWo
-.oXXWWWo
-oXXXXWWo
-oooooooo
-"""),
-        'near_toe': (0, 57, """
-...WZYXo
-...WZYXo
-..WZZYXo
-.WZYYXo.
-.ooooo..
-"""),
-        'far_toe': (0, 57, """
-...oXXWo
-...oXXWo
-..oXXXWo
-.oXXXWo.
-.ooooo..
-"""),
-        'near_pass': (0, 59, """
-..WZYXXo
+        'near_heel': (0, 56, """
+..BDCB..
+..BDCB..
+..BDCB..
+WWWZYXo.
 .WZYYXXo
-.ooooooo
+..oooooo
 """),
-        'far_pass': (0, 59, """
-..oXXWWo
-.oXXXWWo
-.ooooooo
+        'far_heel': (0, 56, """
+..ABBA..
+..ABBA..
+..ABBA..
+WWWXXWo.
+.WXXXWWo
+..oooooo
+"""),
+        'near_flat': (0, 56, """
+...BDCB.
+...BDCB.
+...BDCB.
+WWWZZYXo
+WZZYYYXo
+oooooooo
+"""),
+        'far_flat': (0, 56, """
+...ABBA.
+...ABBA.
+...ABBA.
+WWWXXXWo
+WXXXXXWo
+oooooooo
+"""),
+        'near_toe': (0, 56, """
+....BDCB
+....BDCB
+....BDCB
+...WZYXo
+.WWZYXo.
+.ooooo..
+"""),
+        'far_toe': (0, 56, """
+....ABBA
+....ABBA
+....ABBA
+...WXXWo
+.WWXXWo.
+.ooooo..
+"""),
+        'near_pass': (0, 56, """
+....BDCB
+....BDCB
+..WWZYXo
+.WZZYYo.
+.ooooo..
+"""),
+        'far_pass': (0, 56, """
+....ABBA
+....ABBA
+..WWXXWo
+.WXXXXo.
+.ooooo..
 """),
     },
 }
 WALK['agnes'] = {
     'S': [
-        [('neck', 0, 0), ('shoe_toe', 17, 2), ('shoe_tip', 27, 1), ('skirt_l', 0, 0), ('body', 0, 0), ('head', 0, 0)],
-        [('neck', -1, 1), ('shoe_tip', 17, 2), ('shoe_tip', 27, 1), ('skirt_l', -1, 1), ('body', -1, 1), ('head', -1, 1)],
-        [('neck', -1, 0), ('shoe_tip', 17, 2), ('shoe_tip', 27, 1), ('skirt_rest', -1, 0), ('body', -1, 0), ('head', -1, 0)],
-        [('neck', 0, 0), ('shoe_tip', 17, 1), ('shoe_tip', 27, 2), ('skirt_r', 0, 0), ('body', 0, 0), ('head', 0, 0)],
-        [('neck', 0, 0), ('shoe_tip', 17, 1), ('shoe_toe', 27, 2), ('skirt_r', 0, 0), ('body', 0, 0), ('head', 0, 0)],
-        [('neck', 1, 1), ('shoe_tip', 17, 1), ('shoe_tip', 27, 2), ('skirt_r', 1, 1), ('body', 1, 1), ('head', 1, 1)],
-        [('neck', 1, 0), ('shoe_tip', 17, 1), ('shoe_tip', 27, 2), ('skirt_rest', 1, 0), ('body', 1, 0), ('head', 1, 0)],
-        [('neck', 0, 0), ('shoe_tip', 17, 2), ('shoe_tip', 27, 1), ('skirt_l', 0, 0), ('body', 0, 0), ('head', 0, 0)],
+        [('neck', 0, 0), ('shoe_down', 17, 1), ('shoe_up', 27, 0), ('skirt_l', 0, 0), ('body', 0, 0), ('head', 0, 0)],
+        [('neck', -1, 1), ('shoe_down', 17, 0), ('shoe_up', 27, 0), ('skirt_l', -1, 1), ('body', -1, 1), ('head', -1, 1)],
+        [('neck', -1, 0), ('shoe_down', 17, -1), ('shoe_up', 27, 1), ('skirt_rest', -1, 0), ('body', -1, 0), ('head', -1, 0)],
+        [('neck', 0, 0), ('shoe_up', 17, 0), ('shoe_down', 27, 0), ('skirt_r', 0, 0), ('body', 0, 0), ('head', 0, 0)],
+        [('neck', 0, 0), ('shoe_up', 17, 0), ('shoe_down', 27, 1), ('skirt_r', 0, 0), ('body', 0, 0), ('head', 0, 0)],
+        [('neck', 1, 1), ('shoe_up', 17, 0), ('shoe_down', 27, 0), ('skirt_r', 1, 1), ('body', 1, 1), ('head', 1, 1)],
+        [('neck', 1, 0), ('shoe_up', 17, 1), ('shoe_down', 27, -1), ('skirt_rest', 1, 0), ('body', 1, 0), ('head', 1, 0)],
+        [('neck', 0, 0), ('shoe_down', 17, 0), ('shoe_up', 27, 0), ('skirt_l', 0, 0), ('body', 0, 0), ('head', 0, 0)],
     ],
     'E': [
         [('neck', 0, 0), ('far_toe', 16, 0), ('near_heel', 25, 0), ('skirt_step', 0, 0), ('body', 0, 0), ('head', 0, 0)],
@@ -2526,14 +2539,14 @@ WALK['agnes'] = {
         [('neck', 0, 0), ('far_flat', 19, 0), ('near_heel', 23, 0), ('skirt_step', 0, 0), ('body', 0, 0), ('head', 0, 0)],
     ],
     'N': [
-        [('head', 0, 0), ('shoe_toe', 17, 2), ('shoe_tip', 27, 1), ('skirt_l', 0, 0), ('body', 0, 0)],
-        [('head', 1, 1), ('shoe_tip', 17, 2), ('shoe_tip', 27, 1), ('skirt_l', 1, 1), ('body', 1, 1)],
-        [('head', 1, 0), ('shoe_tip', 17, 1), ('shoe_tip', 27, 2), ('skirt_rest', 1, 0), ('body', 1, 0)],
-        [('head', 0, 0), ('shoe_tip', 17, 1), ('shoe_tip', 27, 2), ('skirt_r', 0, 0), ('body', 0, 0)],
-        [('head', 0, 0), ('shoe_tip', 17, 1), ('shoe_toe', 27, 2), ('skirt_r', 0, 0), ('body', 0, 0)],
-        [('head', -1, 1), ('shoe_tip', 17, 1), ('shoe_tip', 27, 2), ('skirt_r', -1, 1), ('body', -1, 1)],
-        [('head', -1, 0), ('shoe_tip', 17, 2), ('shoe_tip', 27, 1), ('skirt_rest', -1, 0), ('body', -1, 0)],
-        [('head', 0, 0), ('shoe_tip', 17, 2), ('shoe_tip', 27, 1), ('skirt_l', 0, 0), ('body', 0, 0)],
+        [('head', 0, 0), ('shoe_down', 17, 1), ('shoe_up', 27, 0), ('skirt_l', 0, 0), ('body', 0, 0)],
+        [('head', 1, 1), ('shoe_down', 17, 0), ('shoe_up', 27, 0), ('skirt_l', 1, 1), ('body', 1, 1)],
+        [('head', 1, 0), ('shoe_up', 17, 1), ('shoe_down', 27, -1), ('skirt_rest', 1, 0), ('body', 1, 0)],
+        [('head', 0, 0), ('shoe_up', 17, 0), ('shoe_down', 27, 0), ('skirt_r', 0, 0), ('body', 0, 0)],
+        [('head', 0, 0), ('shoe_up', 17, 0), ('shoe_down', 27, 1), ('skirt_r', 0, 0), ('body', 0, 0)],
+        [('head', -1, 1), ('shoe_up', 17, 0), ('shoe_down', 27, 0), ('skirt_r', -1, 1), ('body', -1, 1)],
+        [('head', -1, 0), ('shoe_down', 17, -1), ('shoe_up', 27, 1), ('skirt_rest', -1, 0), ('body', -1, 0)],
+        [('head', 0, 0), ('shoe_down', 17, 0), ('shoe_up', 27, 0), ('skirt_l', 0, 0), ('body', 0, 0)],
     ],
     'W': [
         [('neck', 0, 0), ('far_toe', 26, 0), ('near_heel', 17, 0), ('skirt_step', 0, 0), ('body', 0, 0), ('head', 0, 0)],
