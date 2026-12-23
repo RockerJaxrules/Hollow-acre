@@ -29,7 +29,7 @@ const FLAWS={
   quinn:{habit:'He copies the same verse over and over, and each time one word comes out wrong.',flaw:'He stopped believing a long time ago and keeps taking the collection all the same.'},
   silas:{habit:'He roots through the bins at dusk for small white things, and pockets them before you can look.',flaw:'He robs the fresh graves of their teeth and calls it tidying up.'},
   tess:{habit:'She whispers the day’s gossip to her cat before she will tell a living soul.',flaw:'She can twist a kind word into a cruel one by suppertime and feel she did you a favour.'},
-  vera:{habit:'She sets every clock in the house five minutes fast and will not say why.',flaw:'She would rather be feared than crossed, and she has held the same grudge for forty years.'},
+  vera:{habit:'She sets every clock in the house five minutes fast and will not say why.',flaw:'She would rather be feared than crossed, and she has held the same grudge since she was six.'},
   wes:{habit:'He practises other people’s signatures on the backs of old receipts.',flaw:'He lies first, by reflex, and works out the reason for it afterward.'},
   hale:{habit:'He stands with his nose almost against the rock on the green and does not blink.',flaw:'He has known for years what lies under this town, and chose, every Sunday, to preach comfort instead.'},
   mae:{habit:'She keeps a packed bag under the store counter and checks its latch without noticing she’s doing it.',flaw:'She has planned to leave this valley a hundred times and never once made it past the bridge.'},

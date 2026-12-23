@@ -827,3 +827,8 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       and nothing is exaggerated. Vera (16) and every child stay fully covered; the older women dress their age.
   75. THE FIRST EVENING PASSES on a clean build of 10b1f158 on a computer and on a phone held both ways, with no errors. The next playtest waits for the
       evening and chapter 2's errands in one sitting, a save made in the middle of an errand, and the walk down to the square.
+  76. WHO THE YOUNG WOMEN ARE, now that every woman has a written age (STORY_V2 6.3): Caitlyn 25, June 26, Iris 38, Nell 39. The script makes Cora 51,
+      Tess 52 and Maud 45, so they are good-looking women of their own age with ordinary necklines. Vera (16) and Ruth (9) stay fully covered. Vera's
+      old line about a grudge held "for forty years" now says "since she was six".
+  77. CLOSING THE GAME IN THE MIDDLE OF A SCENE that takes something from you could leave four of chapter 2's errands unfinishable, two of them main ones
+      (shown on a stand-in save). It has to be fixed, and tested by closing the game in each of those scenes, before the next playtest.
