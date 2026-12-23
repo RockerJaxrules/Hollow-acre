@@ -77,6 +77,9 @@ function kp3House(){const h=HOUSES[0];if(!h||!h.e||h.e.room)return;h.lit=false;c
 const kp3Glow=(r,g,b)=>r>190&&g>95&&!(r<200&&b>60);
 const KP3_ROW={N:0,W:1,S:2,E:3};
 // v: which way it faces (S N NW NE SW SE), 'f'+N W S E for standing free on its own two sticks; lit: the candle in its head
+// where things sit on the drawings, in their own pixels: sideways from the middle, and up from the feet. New drawings set these to their own.
+// head: by facing N W S E; near: how high, and how much further to the side, when it's bent over you; bar: where crows perch; hung: where your things are tied
+const KP3_ART={head:{0:[0,146],1:[-9,146],2:[0,146],3:[9,146]},near:[122,4],bar:[[0,-31,93],[1,25,93],[2,-1,149]],hung:[30,96]},KP3_HEAD=KP3_ART.head;
 // v: S its everyday self on the post, L on the post with its head up, at the lane or at you (S until there's a drawing of it), N its back, NW NE SW SE its head turned; f+N W S E standing free
 function kp3CrowCv(v,lit){if(v==='L')v='S';const key='crow'+v+(lit?1:0);if(KP3.art.has(key))return KP3.art.get(key);const sc=IMG[SPR.scarecrow&&SPR.scarecrow.src],ho=IMG[SPR.hollow&&SPR.hollow.src];if(!sc||!ho||!sc.width||!ho.width)return null;
   const c=document.createElement('canvas');c.width=96;c.height=176;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;
@@ -114,7 +117,7 @@ function kp3CrowDraw(D){if(S.room||S.mode==='title'){KP3.a=0;return;}const k=kp3
   KP3.a=0;if(!on||!onScreen(q.x,q.z-2.4,80))return;const al=kp3Fov(q.x,q.z),c=kp3CrowCv(KP3.face||'S',KP3.lit);if(!c||al<=0)return;KP3.a=al;kp3Trace('crow',q.x,q.z,(KP3.face||'S'),al);
   D.push({z:q.z,mind:1,draw(){const X=Math.round(sx(q.x)),Y=Math.round(sz(q.z));ctx2.globalAlpha=al;shadow(X,Y,8);ctx2.drawImage(c,X-48,Y-171);ctx2.globalAlpha=1;if(home)kp3HungDraw(X,Y,al);
     // crows on the bar, while it's a thing they'll sit on. Come close and they all look at you, at once
-    if(kp3Crows()){const near=Math.hypot(P.x-q.x,P.z-q.z)<4.4,t=performance.now()/1000;for(const [i,dx,h] of [[0,-31,93],[1,25,93],[2,-1,149]]){if(i===1&&k.hung)continue;const pose=near?'look':Math.sin(t*1.1+i*2.4)>.9?'peck':'perch',dir=near?(P.x+.01>=q.x+dx/PPM?1:-1):i===1?-1:1;crwDraw(X+dx,Y-(KP3.face==='N'&&i===2?6:0),pose,dir,h,1,false);}}}});}
+    if(kp3Crows()){const near=Math.hypot(P.x-q.x,P.z-q.z)<4.4,t=performance.now()/1000;for(const [i,dx,h] of KP3_ART.bar){if(i===1&&k.hung)continue;const pose=near?'look':Math.sin(t*1.1+i*2.4)>.9?'peck':'perch',dir=near?(P.x+.01>=q.x+dx/PPM?1:-1):i===1?-1:1;crwDraw(X+dx,Y-(KP3.face==='N'&&i===2?6:0),pose,dir,h,1,false);}}}});}
 function kp3Crows(){const st=kp3St(),k=kp3S();if(S.hour<6.4||S.hour>=19||k.near>0||KP3.gone)return false;if(kp3Ch()===1)return st?!(st.f&&st.f.will)||S.day>1:S.day>1||S.hour<18.5;return k.log[S.day-1]!==0;}
 
 // ================= the first night: the train, and the prints
@@ -182,7 +185,7 @@ function kp3Morning(ok){const k=kp3S(),c=kp3Ch();if(c<3)return;if(ok&&!k.seen.ke
 // ================= something of yours, on its post
 const KP3_HUNG={glove:['your glove',['..kkk...','.kbbbk..','.kbBbkk.','.kbBbbk.','kkbBbbk.','kbkbbbk.','kbbbbbk.','.kbbbk..','.krrrk..','.kkkkk..']],hat:['your hat',['...kkkkk...','..kyyYyyk..','..kyYYyyk..','..krrrrrk..','kkyyYyyyykk','kyyyyyyyyyk','.kkkkkkkkk.']],can:['your watering can',['.....kkk..','kk..kwwwk.','kwkkgggGk.','.kwgggGGkk','..kgggGgkw','..kggGggkw','..kgggggk.','..kkkkkkk.']]};
 const KP3_HPAL={k:'#1a1010',b:'#6a4a30',B:'#94704a',r:'#8a3a2c',y:'#b8914a',Y:'#dcb868',g:'#6a7680',G:'#a0aeb4',w:'#4a545c'};
-function kp3HungDraw(X,Y,al){const h=kp3S().hung,d=h&&KP3_HUNG[h.k];if(!d)return;ctx2.globalAlpha=al;ctx2.fillStyle='#a88f5c';ctx2.fillRect(X+30,Y-96,1,8);d[1].forEach((r,y)=>{for(let x=0;x<r.length;x++)if(KP3_HPAL[r[x]]){ctx2.fillStyle=KP3_HPAL[r[x]];ctx2.fillRect(X+30-(r.length>>1)+x,Y-88+y,1,1);}});ctx2.globalAlpha=1;}
+function kp3HungDraw(X,Y,al){const h=kp3S().hung,d=h&&KP3_HUNG[h.k],[a,b]=KP3_ART.hung;if(!d)return;ctx2.globalAlpha=al;ctx2.fillStyle='#a88f5c';ctx2.fillRect(X+a,Y-b,1,8);d[1].forEach((r,y)=>{for(let x=0;x<r.length;x++)if(KP3_HPAL[r[x]]){ctx2.fillStyle=KP3_HPAL[r[x]];ctx2.fillRect(X+a-(r.length>>1)+x,Y-b+8+y,1,1);}});ctx2.globalAlpha=1;}
 function kp3HungTake(){const k=kp3S(),h=k.hung;if(!h)return;startAnim('grab',.6,KP3P.post(),()=>{if(!k.hung)return;k.hung=null;kp3Say(h.k==='can'?'You untie your watering can. It’s empty.':h.k==='hat'?'You untie your hat. There’s straw in it.':'You untie your glove. It’s been tied very neatly.',3);SFX.page&&SFX.page();});}
 
 // ================= the small lamp on the HUD: lit or not, and how much of the night is in it
@@ -296,10 +299,9 @@ function kp3Reset(){document.documentElement.classList.remove('kp3face');Object.
 // ================= how the hunt looks: the thing itself, its candle, the dark at your back, your shadow lying the wrong way
 function kp3WDraw(D){const W=KP3.w;if(!W||S.room||S.mode==='title')return;const m=SPR.hollow,im=m&&IMG[m.src];if(!im||!im.width)return;const al=onScreen(W.x,W.z-2.4,90)?kp3Fov(W.x,W.z):0;KP3.wa=al;if(al<=0){if(W.eyeT>0&&W.stk){const k=Math.min(1,W.eyeT*4,(1.1-W.eyeT)*5),r=4+W.row%4;kp3Trace('sticks',W.x,W.z,'s',k);D.push({z:W.z,mind:1,draw(){ctx2.globalAlpha=k;ctx2.drawImage(im,0,r*176+134,96,42,Math.round(sx(W.x))-48,Math.round(sz(W.z))-(m.ay||171)+134,96,42);ctx2.globalAlpha=1;}});}return;}kp3Trace('walk',W.x,W.z,W.row+'/'+W.f,al);
   D.push({z:W.z,mind:1,draw(){const X=Math.round(sx(W.x)),Y=Math.round(sz(W.z));ctx2.globalAlpha=al;shadow(X,Y,9);ctx2.drawImage(im,W.f*96,W.row*176,96,176,X-48,Y-(m.ay||171),96,176);ctx2.globalAlpha=1;}});}
-const KP3_HEAD={0:[0,146],1:[-9,146],2:[0,146],3:[9,146]};
 function kp3HuntLight(t,L){const W=KP3.w,fl=.86+.09*Math.sin(t*9.3)+.05*Math.sin(t*15.1);
   if(KP3.lit&&KP3.a>0&&KP3.at){const X=sx(KP3.at.x),Y=sz(KP3.at.z)-141;glowAt(X,Y,26,[255,150,50],.7*L*fl*KP3.a);}
-  if(!W)return;const r=W.row%4,[hx,hy]=KP3_HEAD[r],X=sx(W.x)+(W.row>=16&&r%2?hx*4:hx),Y=sz(W.z)-(W.row>=16?122:hy);
+  if(!W)return;const r=W.row%4,[hx,hy]=KP3_ART.head[r],X=sx(W.x)+(W.row>=16&&r%2?hx*KP3_ART.near[1]:hx),Y=sz(W.z)-(W.row>=16?KP3_ART.near[0]:hy);
   if(KP3.wa>0){if(r){glowAt(X,Y,13,[255,190,90],.95*L*fl*KP3.wa);glowAt(X,Y,64,[255,120,40],.4*L*fl*KP3.wa);}glowAt(sx(W.x),sz(W.z)-60,70,[120,96,150],.16*L*KP3.wa);}
   else if(W.eyeT>0&&W.stk){const k=Math.min(1,W.eyeT*4,(1.1-W.eyeT)*5);glowAt(sx(W.x),sz(W.z)-8,30,[214,150,84],.62*k);glowAt(sx(W.x),sz(W.z)-2,12,[230,170,100],.4*k);}
   else if(W.eyeT>0&&!W.stk&&onScreen(W.x,W.z-4.4,0)){const k=Math.min(1,W.eyeT*5,(.78-W.eyeT)*8);kp3Trace('eyes',W.x,W.z,'e',k);glowAt(X-6,Y,6,[255,150,50],k);glowAt(X+6,Y+3,5,[255,130,40],.9*k);glowAt(X-6,Y,2.4,[255,240,190],k);glowAt(X+6,Y+3,2,[255,230,170],k);}}
