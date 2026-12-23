@@ -790,3 +790,8 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       shoes, no hats, glasses or jewellery, and nothing for the male body). Any other pick turns the whole figure back to the old sprite. Seventeen
       clothes and two hats have already passed standing still and only need their walk. Three streams run now, breadth before depth as for the town:
       the passed clothes in motion, the hairstyles six at a time, and glasses, jewellery and makeup. Then hats, shoes and coats, then the male body.
+  63. AGNES'S HOUSE AND THE POST OFFICE, ROUND 1. Passed: all four whole pictures, by day and by night. The buildings on their own go in as stand-ins
+      after a fix pass: the roofs are too ruled, the flower pots look like cupcakes, and at night her porch lantern must be the strongest light,
+      because it is the one she keeps. Next: the garage, the feed shop, the forge and the parsonage.
+  64. THE MAKER'S FIRST ACCESSORIES AND SIX COATS. Round glasses, shades, eyepatch, hoops, scarf and bow, and the cardigan, overalls, vest, apron, jacket
+      and barn coat, all beat today's in both critiques. Each goes in after one fix pass. None is at Sun Haven's level yet.
