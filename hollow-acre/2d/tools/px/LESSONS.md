@@ -7085,11 +7085,18 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   shelf; stagger it, and stand nothing on a plate.
 - [P4 town r1, both critics] **A clue in the art has to be exact.** If the board rings one seat, one seat is empty, the seats a side match, and
   nothing else on any table may look like a second one. Write the check that counts it.
-- [P4 street r1, my own drafts; pending] A gable end seen from above: carry the front rake straight UP the picture by the building's depth. That gives
-  one lit slope and one shaded one for nothing; its courses stand upright, the joints run down the slope.
-- [P4 street r1, my own drafts; pending] When one light matters to the story, turn every other light near it DOWN, and say which pixels burn: the wall
+- [P4 street r1, both critics; the pictures passed 7 / 7] A gable end seen from above: carry the front rake straight UP the picture by the building's
+  depth. That gives one lit slope and one shaded one for nothing. **But courses in ruled columns are metal panels:** lay it a shingle at a time from the
+  eave up, each butt a px or two long or short, no joint in line with the next, sunlit patches, one gone here and there, the slope easing over the eave.
+- [P4 street r1, both critics; the rule for every house from here on] What the best hidden houses still have over ours: **roofs that turn and weather,
+  and planting that overlaps the wall.** Shrubs over the foot of the wall, a dark line where it meets the ground, slabs to the step.
+- [P4 street r1, both critics; BLOCKING] **A smooth coloured dome in a pot is a cupcake.** Heads on their own stalks at different heights, leaves over
+  the rim, earth showing.
+- [P4 street r1, both critics] A lamp with a domed shade is a mushroom; give it straight sides and a base. A letter crossed out with one slanting line
+  is a graph; write the word.
+- [P4 street r1, both critics] When one light matters to the story, turn every other light near it DOWN, and say which pixels burn: the wall
   a lamp falls on is not a lamp.
-- [P4 street r1, my own drafts; pending] Iron straps and a lock on a box make it a treasure chest, whatever sticks out of it. Paint on it what it is for.
+- [P4 street r1, my own drafts] Iron straps and a lock on a box make it a treasure chest, whatever sticks out of it. Paint on it what it is for.
 - [P4 town r2, both critics] **White on cream is gone in grey.** Plates and candles need a cloth two steps under them, a grey rim, a dark wick.
 - [P4 town r2, both critics] **Something set down on a gap hides the gap; something set down on a plate makes one.** Keep food off every place, and
   check it by its box.
