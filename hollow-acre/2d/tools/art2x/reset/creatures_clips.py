@@ -2,6 +2,8 @@
 """creatures_clips.py: the creatures' clips, put together from the parts typed in creatures_f.py.
 
     python3 -I creatures_clips.py check     every frame (lint, colours, lone pixels, no frame twice running) and every walk's planted feet
+    python3 -I creatures_clips.py install     the game's pictures (spr/v3/creatures/*.png) and the table between the two marks in
+                                              src/creatures3.js: where each picture is, the clips' times and ground, the candle
 A frame is (parts, ms): parts as in creatures.py, each with an optional last dict: flip (the part mirrored in its cell, its lit and
 half letters changing places so the light stays at the left), swap (letters for letters), lean (each row one pixel further over
 than the last, up to that many), lift (that many rows of the leg folded away above the paw). Where a leaned leg leaves a pixel
@@ -9,10 +11,11 @@ open to the outside, that pixel turns to outline (Tuck's legs only: shut()).
 TRACK: the ground covered from each frame to the next, in px. The engine plays a walk by the ground covered, so a planted foot
 stays where it is put; check() measures it on the drawn legs.
 """
-import os, sys
+import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import numpy as np
+from PIL import Image
 import core as C
 import creatures as K
 import creatures_f as G
@@ -278,6 +281,146 @@ TUCK = {
               'S': [(K.TUCK_POSES['growl', 'S'], 120), ([('growlbody_S', 0, 0), ('growl_S', 0, 3)], 120)]},
 }
 CLIPS = {'hollow': {'idle': 'NWSE', 'walk': 'NWSE', 'off': 'S'}, 'crow': {k: 'E' for k in CROW}, 'tuck': {k: ''.join(v) for k, v in TUCK.items()}}
+# ================================================================================================ the game's pictures
+def on_post(body, head):
+    """a body on the post with another head"""
+    return [p for p in K.hollow_parts('post', body) if not p[0].startswith(('head', 'stem'))] + head
+
+
+def post(v):
+    """the post as the hunt asks for it (src/keep3.js, kp3FaceWant): S its everyday self, L the head up at the lane, N its back, NW NE SW SE the
+    head turned (the body its back to us for the N ones); T, for a scene: its back to us and its head right round to face us"""
+    if v in 'SN':
+        return K.hollow_parts('post', v)
+    return {'L': lambda: K.hollow_parts('lane', 'S'), 'NW': lambda: K.hollow_parts('house', 'N'), 'NE': lambda: on_post('N', [('head_house_NE', 0, 0)]),
+            'SW': lambda: on_post('S', [('head_W', 5, 0), ('stem_N', -2, -2)]), 'SE': lambda: on_post('S', [('head_E', -5, 0), ('stem_S', 2, -2)]),
+            'T': lambda: on_post('N', K.tilt('head_S', 'stem_S', 0, 0))}[v]()
+
+
+POSTS = ('S', 'L', 'N', 'NW', 'NE', 'SW', 'SE', 'T')
+GLOW = 'xyz'
+# drawn, but not in the game until they pass: the engine gets the standing pose in their place
+HOLD = {('hollow', 'walk', 'S'), ('hollow', 'step', 'S'), ('tuck', 'growl', 'E')}
+
+
+def hollow_sheet():
+    """the game's sheet, 8 across: {(row, column): (letters, palette)}. Rows 0-3 walk N W S E; 4-7 standing N W S E (0 dead still, 1-3 the
+    creak); 8 the post by day, 9 the same with the candle lit; 10 standing with the candle out (N W S E), the bare post, one arm loose, in
+    front of its post; 16-19 the close step N W S E, where the hunt looks for it"""
+    out = {}
+    for r, f in enumerate('NWSE'):
+        w, still = [draw('hollow', hollow_walk(i, f)) for i in range(8)], draw('hollow', hollow_idle(0, f))
+        for i in range(8):
+            out[r, i] = (still if ('hollow', 'walk', f) in HOLD else w[i], G.HOLLOW_PAL)
+        for i in range(4):
+            out[4 + r, i] = (draw('hollow', hollow_idle(i, f)), G.HOLLOW_PAL)
+            out[16 + r, i] = (still if ('hollow', 'step', f) in HOLD else w[(7, 0, 0, 1)[i]], G.HOLLOW_PAL)
+        out[10, r] = (out[4 + r, 0][0], G.HOLLOW_DAY)
+    for i, v in enumerate(POSTS):
+        c = draw('hollow', post(v))
+        out[8, i] = (c, G.HOLLOW_DAY)
+        out[9, i] = (draw('hollow', post('L' if v == 'S' else v)), G.HOLLOW_PAL)
+    out[10, 4] = (draw('hollow', hollow_off(5)), G.HOLLOW_DAY)
+    out[10, 5] = (draw('hollow', hollow_off(3)), G.HOLLOW_PAL)
+    out[10, 6] = (draw('hollow', hollow_off(4)), G.HOLLOW_PAL)
+    return out
+
+
+def candles(cells):
+    """where the candle burns in each cell, from the feet: creatures_f.HOLLOW_CANDLE for the way it faces, moved as the lit holes moved"""
+    def mid(c):
+        ys, xs = np.nonzero(np.isin(c, list(GLOW)))
+        return None if len(xs) == 0 else ((xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2)
+    still = {f: mid(cells[4 + r, 0][0]) for r, f in enumerate('NWSE')}
+    out = {}
+    for (r, i), (c, pal) in cells.items():
+        m = mid(c)
+        if m is None or pal is not G.HOLLOW_PAL:
+            continue
+        f = {0: 'N', 1: 'W', 2: 'S', 3: 'E'}[r % 4] if r not in (9, 10) else 'S' if r == 10 else {'NW': 'W', 'SW': 'W', 'NE': 'E', 'SE': 'E'}.get(POSTS[i], 'S')
+        x, y = G.HOLLOW_CANDLE[f][:2]
+        out['%d/%d' % (r, i)] = [int(round(x + m[0] - still[f][0])), int(round(y + m[1] - still[f][1])), 'WSE'.index(f)]
+    return out
+
+
+SCARE = (('S',) * 4, ('N',) * 4, ('S', 'S', 'L', 'L1', 'L1', 'L1'))       # today's scarecrow.png: S and N dead still, and the head coming up
+CROW_POSE = {'perch': CROW['perch'][0][0], 'peck': CROW['peck'][1][0], 'look': K.CROW_POSES['turned'], 'fly0': K.CROW_POSES['fly0'],
+             'fly1': K.CROW_POSES['fly1'], 'fly2': K.CROW_POSES['fly2'], 'lean': CROW['peck'][0][0], 'hop': CROW['hop'][1][0], 'crouch': CROW['hop'][0][0]}
+
+
+def sheet(cells, w, h, cols, rows):
+    im = np.zeros((rows * h, cols * w, 4), np.uint8)
+    for (r, i), a in cells.items():
+        im[r * h:r * h + h, i * w:i * w + w] = a
+    return im
+
+
+def pictures():
+    """{name: RGBA}, and the engine's table"""
+    H = hollow_sheet()
+    P, T = {}, {}
+    P['hollow'] = sheet({k: C.render(c, pal) for k, (c, pal) in H.items()}, 96, 176, 8, 20)
+    lit = {k: C.render(np.where(np.isin(c, list(GLOW)), c, '.'), pal) for k, (c, pal) in H.items() if pal is G.HOLLOW_PAL and np.isin(c, list(GLOW)).any()}
+    P['hollow_lit'] = sheet(lit, 96, 176, 8, 20)
+    day = lambda v: C.render(*((H[8, POSTS.index(v)]) if len(v) < 2 else H[9, POSTS.index(v[0])]))
+    P['scarecrow'] = sheet({(r, i): day(v) for r, vs in enumerate(SCARE) for i, v in enumerate(vs)}, 96, 176, 6, 3)
+    T['candle'] = candles(H)
+    T['lights'] = {'candle': [list(G.HOLLOW_CANDLE[f][2:]) for f in 'WSE'], 'spill': [[G.HOLLOW_SPILL[f][0] - G.HOLLOW_CANDLE[f][0], G.HOLLOW_SPILL[f][1] - G.HOLLOW_CANDLE[f][1]]
+                   + list(G.HOLLOW_SPILL[f][2:]) for f in 'WSE'], 'claw': None if ('hollow', 'step', 'S') in HOLD else list(G.HOLLOW_CLAW), 'heat': [list(h) for h in G.HOLLOW_HEAT]}
+    T['post'] = list(POSTS)
+    P['crow'] = sheet({(0, i): C.render(draw('crow', p), G.CROW_PAL) for i, p in enumerate(CROW_POSE.values())}, 24, 20, len(CROW_POSE), 1)
+    T['crow'] = list(CROW_POSE)
+    cells, T['tuck'], r = {}, {}, 0
+    for clip, fs in TUCK.items():
+        T['tuck'][clip] = {'ms': [ms for _, _, ms in frames('tuck', clip, 'E' if 'E' in fs else fs[0])], 'px': (TRACK.get(('tuck', clip, 'E')) or [0])[0], 'row': {}}
+        for f in fs:
+            if ('tuck', clip, f) in HOLD:
+                continue
+            fr = rgba('tuck', clip, f)
+            for g in ('E', 'W') if f == 'E' else (f,):
+                for i, a in enumerate(fr):
+                    cells[r, i] = a[:, ::-1] if g == 'W' else a
+                T['tuck'][clip]['row'][g] = [r, len(fr)] + ([TRACK['tuck', clip, f][0]] if clip == 'walk' else [])
+                r += 1
+    P['tuck'] = sheet(cells, 48, 40, 8, r)
+    return P, T
+
+
+GAME = os.path.join(K.REPO, 'spr', 'v3', 'creatures')
+JS = os.path.join(K.REPO, 'src', 'creatures3.js')
+MARK = ('/* made by tools/art2x/reset/creatures_clips.py install */ const CRT3_T=', '; /* end */')
+
+
+def table(T):
+    return json.dumps(T, separators=(',', ':'), default=lambda v: v.item())
+
+
+def install():
+    P, T = pictures()
+    os.makedirs(GAME, exist_ok=True)
+    for n, a in P.items():
+        Image.fromarray(a).save(os.path.join(GAME, n + '.png'), optimize=True)
+    s = open(JS).read()
+    a, b = s.index(MARK[0]) + len(MARK[0]), s.index(MARK[1])
+    open(JS, 'w').write(s[:a] + table(T) + s[b:])
+    print('wrote', {n: a.shape[:2][::-1] for n, a in P.items()}, 'and the table (%d letters)' % len(table(T)))
+
+
+def installed():
+    """what differs between the game's own copies and the drawings"""
+    if not os.path.exists(JS):
+        return []
+    P, T = pictures()
+    bad = []
+    for n, a in P.items():
+        f = os.path.join(GAME, n + '.png')
+        if not os.path.exists(f) or (np.array(Image.open(f).convert('RGBA')).shape != a.shape) or (np.array(Image.open(f).convert('RGBA')) != a).any():
+            bad.append('spr/v3/creatures/%s.png is not the drawing' % n)
+    if MARK[0] + table(T) + MARK[1] not in open(JS).read():
+        bad.append('the table in src/creatures3.js is not the drawings\'')
+    return bad
+
+
 LOOPS = ('walk', 'trot', 'fly', 'tail', 'growl')      # played round and round: the last frame is followed by the first
 # px of ground from frame i to the next. Tuck toward us and away lifts his paws in place: his ground there is a pace that looks right, not a held foot
 TRACK = {('hollow', 'walk', 'E'): (7, 8, 7, 8) * 2, ('hollow', 'walk', 'W'): (7, 8, 7, 8) * 2, ('hollow', 'walk', 'S'): (3, 3, 4, 3) * 2,
@@ -330,6 +473,12 @@ def check():
                 same = [i for i in range(0 if clip in LOOPS else 1, len(fr)) if (fr[i][0] == fr[i - 1][0]).all() and fr[i][1] is fr[i - 1][1]]
                 if len(fr) > 1 and same:
                     fail(who, clip, f, 'frames the same as the one before:', same)
+    for v in POSTS:
+        e = C.lint(draw('hollow', post(v)), edge_ok={'o'})
+        if e:
+            fail('hollow on its post', v, 'fill open to the outside:', [(int(x), int(y), str(ch)) for _, x, y, ch in e][:8])
+    for t in installed():
+        fail(t + ': run install')
     # the planted feet: from each phase on the ground to the next, the foot goes back by just the ground covered
     legs = [('hollow', 'walk', f, lambda p, f=f: side_leg(p, f, False), 'x', 4, 1 if f == 'E' else -1) for f in 'EW']
     legs += [('hollow', 'walk', 'S', lambda p: [front_leg(p, True)], 'y', 5, 1), ('hollow', 'walk', 'N', lambda p: [back_leg(p, True)], 'y', 5, -1)]
@@ -348,4 +497,6 @@ if __name__ == '__main__':
     cmd = sys.argv[1] if len(sys.argv) > 1 else 'check'
     if cmd == 'check':
         sys.exit(check())
+    if cmd == 'install':
+        sys.exit(install())
     sys.exit(__doc__)

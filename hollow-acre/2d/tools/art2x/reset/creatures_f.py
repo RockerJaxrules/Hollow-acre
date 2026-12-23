@@ -2192,3 +2192,40 @@ HOLLOW['hand_W2'] = """
 137 41-49:oso5so
 138 42-42:o 45-45:o 48-48:o
 """
+HOLLOW['head_house_NE'] = """
+12 35-38:o4
+13 35-40:oj2io2
+14 35-41:oj3i2o
+15 36-43:oj3i2o2
+16 37-44:oj4i2o
+17 38-45:oj4i2o 47-60:o14
+18 38-63:o2j4i2omn9m4o3
+19 39-65:oj3i3o2m2n9m5o2
+20 39-66:o2mojiojiomn6ln5m4o
+21 37-67:o2m4ln5kmn6lm7xmo
+22 36-68:omn2m3lmn5kmn6lm6xzmo
+23 35-69:omln4m2lmn5kmn5mlm4xz2xmo
+24 34-69:omn2ln5mln5mkmn6lm3xz3xo
+25 33-70:omn3ln5mln6mkmn6lm2xz3xmo
+26 32-70:omn4ln5mln6mkmn5mlmxz5mo
+27 31-71:omn4ln6mln6mkmn5mlmxz5xmo
+28 30-71:om2n4ln6mln6mkm2n3m2lm3x5mo
+29 30-71:om2n4ln5m2ln5m2km7km4l5o
+30 30-71:om2n5ln5m2ln4m3km7km3l5o
+31 30-71:om3n4ln4m3kn3m4km6lkm2l6o
+32 30-70:om3n3mln3m4km7km5l2kl7o
+33 30-70:om4n2m2km6km7km4l8k2lo
+34 30-70:om8km6km6lkm3l5kxz2xz2o
+35 30-69:olm7km6km5l2km2l4kxz2xlxzo
+36 30-68:olm7km5lkm4l3kl5kxz3x2ko
+37 30-67:ol2m7km4lkm2l5kl4kxzx2k3o
+38 31-66:ol3m5km2l3kl7kl5k6o
+39 31-65:ol4m4lkl4kl6kl4k7o
+40 31-64:ol9kl4kl5k2l2k7o2
+41 32-62:ol8k2l3kl4k11o
+42 33-61:ol6k4l2k15o
+43 34-60:ok2l5k17o2
+44 35-58:ok3l3k15o2
+45 36-56:o3k16o2
+46 39-54:o16
+"""

@@ -1,0 +1,87 @@
+/* ================= the redrawn creatures, behind ?v3=1 (docs/V3_BUILD.md; drawn in tools/art2x/reset/creatures_f.py, put together in
+   creatures_clips.py): the Hollow (on its post, standing, walking), the crows, and Tuck, Grandpa's dog. Stand-ins until they pass their critics.
+   Their pictures are loose files in spr/v3/creatures/, written with the table below by `python3 -I creatures_clips.py install`; nothing
+   here says where a drawing is by hand. Each creature's pictures go in together or not at all: until then, or if one is missing, it is
+   today's, whole. The hunt is src/keep3.js's: this file only gives it pictures and light, through the names it already calls. It never
+   sees a body change while it can be looked at, so the pictures wait for a moment when nothing of it is on the screen. The switch off: no
+   request, nothing wrapped. ================= */
+/* made by tools/art2x/reset/creatures_clips.py install */ const CRT3_T={"candle":{"1/0":[-25,-132,0],"1/1":[-25,-132,0],"1/2":[-25,-134,0],"1/3":[-25,-134,0],"1/4":[-25,-133,0],"1/5":[-25,-133,0],"1/6":[-25,-134,0],"1/7":[-25,-132,0],"5/0":[-15,-138,0],"17/0":[-25,-132,0],"5/1":[-15,-138,0],"17/1":[-25,-132,0],"5/2":[-16,-137,0],"17/2":[-25,-132,0],"5/3":[-17,-136,0],"17/3":[-25,-132,0],"2/0":[0,-134,1],"2/1":[0,-134,1],"2/2":[0,-134,1],"2/3":[0,-134,1],"2/4":[0,-134,1],"2/5":[0,-134,1],"2/6":[0,-134,1],"2/7":[0,-134,1],"6/0":[0,-134,1],"18/0":[0,-134,1],"6/1":[0,-134,1],"18/1":[0,-134,1],"6/2":[0,-134,1],"18/2":[0,-134,1],"6/3":[-1,-134,1],"18/3":[0,-134,1],"3/0":[25,-132,2],"3/1":[25,-132,2],"3/2":[25,-134,2],"3/3":[25,-134,2],"3/4":[25,-133,2],"3/5":[25,-133,2],"3/6":[25,-134,2],"3/7":[25,-132,2],"7/0":[15,-138,2],"19/0":[25,-132,2],"7/1":[15,-138,2],"19/1":[25,-132,2],"7/2":[16,-137,2],"19/2":[25,-132,2],"7/3":[17,-136,2],"19/3":[25,-132,2],"9/0":[-1,-134,1],"9/1":[-1,-134,1],"9/3":[-20,-142,0],"9/4":[20,-142,2],"9/5":[-10,-138,0],"9/6":[10,-138,2],"9/7":[-1,-134,1],"10/5":[-1,-134,1],"10/6":[0,-134,1]},"lights":{"candle":[[22,[255,128,44],0.85],[26,[255,128,44],0.85],[22,[255,128,44],0.85]],"spill":[[13,34,13,[255,116,40],0.38],[0,28,17,[255,116,40],0.42],[-13,34,13,[255,116,40],0.38]],"claw":null,"heat":[[1.5,1.3,[1,1,1]],[3,1.12,[1,0.96,0.86]],[5.5,0.72,[0.9,0.6,0.34]],[9,0.42,[0.62,0.32,0.14]]]},"post":["S","L","N","NW","NE","SW","SE","T"],"crow":["perch","peck","look","fly0","fly1","fly2","lean","hop","crouch"],"tuck":{"stand":{"ms":[900,900],"px":0,"row":{"S":[0,2],"E":[1,2],"W":[2,2],"N":[3,2]}},"tail":{"ms":[160,130,160,130],"px":0,"row":{"E":[4,4],"W":[5,4],"N":[6,4]}},"walk":{"ms":[120,120,120,120,120,120,120,120],"px":2,"row":{"E":[7,8,2],"W":[8,8,2],"S":[9,4,3],"N":[10,4,3]}},"trot":{"ms":[90,90,90,90,90,90],"px":4,"row":{"E":[11,6],"W":[12,6]}},"sit":{"ms":[160,160,1200,1200],"px":0,"row":{"E":[13,4],"W":[14,4],"S":[15,3]}},"lie":{"ms":[260,220,1600,1500],"px":0,"row":{"E":[16,4],"W":[17,4]}},"growl":{"ms":[120,120],"px":0,"row":{"S":[18,2]}}}}; /* end */
+const CRT3={on:{},cv:new Map(),burn:null,burnK:''};   // on: whose pictures are in; cv: cells cut out of the sheets
+const CRT3_FILES={hollow:['hollow','hollow_lit','scarecrow'],crow:['crow'],tuck:['tuck']};
+const crt3Src=f=>'spr/v3/creatures/'+f+'.png';
+// a cell of a sheet as a canvas of its own (flip: mirrored)
+function crt3Cut(f,w,h,col,row,flip){const key=[f,col,row,flip?1:0].join();let c=CRT3.cv.get(key);if(c)return c;c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');if(flip){g.translate(w,0);g.scale(-1,1);}
+  g.drawImage(IMG[crt3Src(f)],col*w,row*h,w,h,0,0,w,h);CRT3.cv.set(key,c);return c;}
+
+// ================= the Hollow. Its sheet keeps today's rows (walk 0-3, standing 4-7, close 16-19, in the order N W S E), so whoever reads it by row finds it
+// where a post pose is: v as src/keep3.js asks (S L N NW NE SW SE; T, its head right round, for a scene; f+N W S E standing free), lit: the candle in its head
+function crt3Post(v,lit){if(v[0]==='f'){const r='NWSE'.indexOf(v[1]);return lit?[4+r,0]:[10,r];}const i=CRT3_T.post.indexOf(v);return [lit?9:8,i<0?1:i];}
+function crt3HollowIn(){const src=crt3Src('hollow'),R=(a,n)=>({N:[a,n],W:[a+1,n],S:[a+2,n],E:[a+3,n]}),up=R(4,1),near=R(16,4);
+  // it stands dead still: idle is one frame. The little it can do for a scene is 'creak'. A pose nobody has redrawn is its standing one
+  Object.assign(SPR.hollow,{src,fw:96,fh:176,ax:48,ay:171,clips:{walk:R(0,8),idle:up,creak:R(4,4),lunge:near,thrust:near,slash:near,crawl:up,sit:up,scream:up,spellcast:up,hurt:{S:[6,1]}}});
+  delete SPR.scarecrow.px;Object.assign(SPR.scarecrow,{src:crt3Src('scarecrow'),fw:96,fh:176,ax:48,ay:171});CRT3.on.hollow=1;
+  // whatever was cut out of the old ones is forgotten
+  const drop=(m,re)=>{for(const k of [...m.keys()])if(re.test(k))m.delete(k);};
+  if(typeof KP3!=='undefined')drop(KP3.art,/^(crow|post$|lit)/);
+  // where things are on the new drawing, for what the hunt draws itself: the glints of its eyes, the crows' feet on the bar (the third's on its head: CRT3_CROWN)
+  if(typeof KP3_ART!=='undefined'){Object.assign(KP3_ART.head,{0:[0,146],1:[-15,138],2:[0,134],3:[15,138]});Object.assign(KP3_ART,{near:[132,1.67],bar:[[0,-31,96],[1,25,96],[2,-1,149]]});}
+  if(typeof CUT3_TINT!=='undefined')drop(CUT3_TINT,/^(hollow|scarecrow),/);if(typeof CUT3_POST!=='undefined')for(const k of Object.keys(CUT3_POST))delete CUT3_POST[k];
+  for(const k of Object.keys(SILF))if(/^(hollow|scarecrow)/.test(k))delete SILF[k];if(typeof S98!=='undefined')S98.scareWet=null;}
+// where a crow stands on its head, by how the head is turned: on the crown, clear of the stem
+const CRT3_CROWN={S:[-1,149],L:[-7,154],N:[-7,148],NW:[-4,154],NE:[5,154],SW:[7,155],SE:[-8,155]};
+// is any of it on the screen now? Then its new pictures wait
+const crt3Seen=()=>typeof KP3!=='undefined'&&S.mode!=='title'&&(KP3.a>0||KP3.wa>0||!!cine);
+
+// how the candle burns at a distance: a dull ember where it stands off, a fire close to you. [the lights' strength, the face's own colour]
+function crt3Heat(d){const H=CRT3_T.lights.heat;let i=0;while(i<H.length-2&&d>H[i+1][0])i++;const a=H[i],b=H[i+1],u=clamp((d-a[0])/(b[0]-a[0]),0,1),m=(p,q)=>p+(q-p)*u;return [m(a[1],b[1]),a[2].map((v,k)=>m(v,b[2][k]))];}
+// the lit holes of a cell over the dark, at the colour of that heat
+function crt3Burn(row,col,x,z,a){if(!CRT3_T.candle[row+'/'+col]||a<=0)return;const t=crt3Heat(Math.hypot(P.x-x,P.z-z))[1].map(v=>Math.round(v*51)*5),k=[row,col,t].join();
+  let c=CRT3.burn;if(!c){c=CRT3.burn=document.createElement('canvas');c.width=96;c.height=96;}
+  if(CRT3.burnK!==k){CRT3.burnK=k;const g=c.getContext('2d'),im=IMG[crt3Src('hollow_lit')],put=()=>g.drawImage(im,col*96,row*176,96,96,0,0,96,96);g.globalCompositeOperation='source-over';g.clearRect(0,0,96,96);put();
+    g.globalCompositeOperation='multiply';g.fillStyle='rgb('+t+')';g.fillRect(0,0,96,96);g.globalCompositeOperation='destination-in';put();}
+  ctx2.save();ctx2.globalAlpha=clamp(a,0,1);ctx2.drawImage(c,Math.round(sx(x))-48,Math.round(sz(z))-171);ctx2.restore();}
+// and its light in the dark round it: the face, the collar under it
+function crt3Glow(row,col,x,z,a){const q=CRT3_T.candle[row+'/'+col];if(!q||a<=0)return;const T=CRT3_T.lights,k=a*crt3Heat(Math.hypot(P.x-x,P.z-z))[0],X=sx(x)+q[0],Y=sz(z)+q[1],c=T.candle[q[2]],s=T.spill[q[2]];
+  glowAt(X,Y,c[0],c[1],Math.min(1,c[2]*k));glowAt(X+s[0],Y+s[1],s[2],s[3],Math.min(1,s[4]*k));
+  if(T.claw&&row===18){const w=T.claw;glowAt(sx(x)+w[0],sz(z)+w[1],w[2],w[3],Math.min(1,w[4]*k));}}
+
+// ================= Tuck, for whoever places him (a chapter): this file puts him nowhere. dir N W S E; t: seconds since the clip began, or for walk and trot
+// the metres he has covered, so his paws keep to the ground. o: {ctx, alpha, back: sitting or lying down played backwards, to get up}.
+// Clips: stand, tail, walk, trot, sit, lie, growl. A facing that isn't drawn is the nearest that is
+const tuck3Has=()=>!!CRT3.on.tuck;
+const TUCK3_ELSE={trot:'walk',sit:'stand',growl:'stand',tail:'stand'};
+// how long he takes to sit or lie down, in seconds
+function tuck3Len(clip){const q=CRT3_T.tuck[clip];return q&&(clip==='sit'||clip==='lie')?q.ms.slice(0,-2).reduce((a,b)=>a+b,0)/1000:0;}
+function tuck3Frame(clip,dir,t,back){const T=CRT3_T.tuck;let q=T[clip]||T.stand;if(!q.row[dir]){if(clip==='lie')dir='E';else q=T[TUCK3_ELSE[clip]]||T.stand;}const r=q.row[dir],n=r[1];t=Math.max(0,t||0);
+  if(q.px)return [r[0],Math.floor(t*PPM/(r[2]||q.px))%n];
+  // down, then breathing; or loops
+  const ms=q.ms.slice(q.ms.length-n),down=q===T.sit||q===T.lie;let u=t*1000;
+  if(down&&back){for(let i=n-2;i>0;i--){u-=ms[i-1];if(u<0)return [r[0],i-1];}return [r[0],0];}
+  if(down){for(let i=0;i<n-2;i++){u-=ms[i];if(u<0)return [r[0],i];}return [r[0],n-2+(u%(ms[n-2]+ms[n-1])<ms[n-2]?0:1)];}
+  u%=ms.reduce((a,b)=>a+b,0);for(let i=0;i<n;i++){u-=ms[i];if(u<0)return [r[0],i];}return [r[0],0];}
+function tuck3Draw(X,Y,clip,dir,t,o){if(!CRT3.on.tuck)return false;o=o||{};const g=o.ctx||ctx2,[r,f]=tuck3Frame(clip,dir||'S',t,o.back);if(o.alpha!==undefined)g.globalAlpha=o.alpha;
+  g.drawImage(IMG[crt3Src('tuck')],f*48,r*40,48,40,Math.round(X)-24,Math.round(Y)-37,48,40);if(o.alpha!==undefined)g.globalAlpha=1;return true;}
+
+function crt3Load(who){const L=CRT3_FILES[who];let left=L.length;
+  const all=()=>{if(who==='hollow'){if(!SPR.hollow||!SPR.scarecrow)return;if(crt3Seen()){setTimeout(all,300);return;}crt3HollowIn();}else CRT3.on[who]=1;};
+  for(const f of L){const src=crt3Src(f),im=new Image();im.onload=()=>{IMG[src]=im;if(!--left)all();};
+    im.onerror=()=>{if(typeof PACK!=='undefined'&&PACK[src]&&im.src!==PACK[src]){im.src=PACK[src];return;}console.warn('no art: '+src);};im.src=src+'?b='+BUILD_ID;}}
+if(V3.on){
+  if(typeof kp3CrowCv==='function'){
+    {const _c=kp3CrowCv;kp3CrowCv=function(v,lit){if(!CRT3.on.hollow)return _c.apply(this,arguments);const key='crow'+v+(lit?1:0);let c=KP3.art.get(key);if(!c){const q=crt3Post(v,lit);KP3.art.set(key,c=crt3Cut('hollow',96,176,q[1],q[0]));}if(CRT3_CROWN[v]&&typeof KP3_ART!=='undefined')KP3_ART.bar[2]=[2,...CRT3_CROWN[v]];return c;};}
+    {const _p=kp3PostCv;kp3PostCv=function(){return CRT3.on.hollow?crt3Cut('hollow',96,176,4,10):_p.apply(this,arguments);};}
+    {const _k=kp3Candle;kp3Candle=function(){if(!CRT3.on.hollow)return _k.apply(this,arguments);if(S.room)return;const W=KP3.w,t=performance.now()/1000,a=(.82+.1*Math.sin(t*9.3)+.08*Math.sin(t*15.1))*clamp(nightK*1.6+.25,0,1);
+      if(W&&KP3.wa>0)crt3Burn(W.row,W.f,W.x,W.z,KP3.wa*a);if(KP3.lit&&KP3.a>0&&KP3.at){const q=crt3Post(KP3.face||'S',1);crt3Burn(q[0],q[1],KP3.at.x,KP3.at.z,KP3.a*a);}};}
+    // on the light layer: its own candle in place of the hunt's round glow. What the hunt shows of it when it can't be seen (the glint of its eyes, its sticks) stays the hunt's
+    {const _h=kp3HuntLight;kp3HuntLight=function(t,L){if(!CRT3.on.hollow)return _h.apply(this,arguments);const W=KP3.w,a=L*(.86+.09*Math.sin(t*9.3)+.05*Math.sin(t*15.1)),lit=KP3.lit;
+      if(lit&&KP3.a>0&&KP3.at){const q=crt3Post(KP3.face||'S',1);crt3Glow(q[0],q[1],KP3.at.x,KP3.at.z,a*KP3.a);}
+      if(!W)return;if(KP3.wa>0){crt3Glow(W.row,W.f,W.x,W.z,a*KP3.wa);glowAt(sx(W.x),sz(W.z)-60,70,[120,96,150],.16*L*KP3.wa);return;}
+      KP3.lit=0;try{_h.apply(this,arguments);}finally{KP3.lit=lit;}};}
+  }
+  if(typeof cut3PostCv==='function'){const _c=cut3PostCv;cut3PostCv=function(v){if(!CRT3.on.hollow)return _c.apply(this,arguments);const [r,c]=crt3Post(v==='W'?'NW':v);return crt3Cut('hollow',96,176,c,r);};}
+  // the crows, wherever crows.js draws one. Looking back, the bill is at the tail's end: so that it still points the way it was asked to, the bird is turned round
+  {const _c=crwCanvas;crwCanvas=function(pose,flip){const i=CRT3.on.crow?CRT3_T.crow.indexOf(pose):-1;return i<0?_c.apply(this,arguments):crt3Cut('crow',24,20,i,0,flip);};}
+  {const _d=crwDraw;crwDraw=function(X,Y,pose,dir,...r){return _d.call(this,X,Y,pose,CRT3.on.crow&&pose==='look'?-dir:dir,...r);};}
+  for(const who of Object.keys(CRT3_FILES))crt3Load(who);
+  v3Part('creatures3');
+}
