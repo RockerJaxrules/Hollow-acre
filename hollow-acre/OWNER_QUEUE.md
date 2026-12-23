@@ -849,3 +849,8 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   83. CORWIN, FINN, DR ASHBY AND BROTHER QUINN, ROUND 1. Shown mixed with today's, without names, both critics chose the new drawing of all four; they go in
       after one fix pass. Finn's skipping stone looked like a knife, so it becomes a round pebble in his fist; Quinn must look fifty-four and like a
       plain country preacher, not a bishop; Dr Ashby's bag stays in his hand; Corwin gets thinner.
+  84. SIX COATS FOR THE MAKER, ROUND 1. None passes yet (4.5 to 6 against 6 to 7 for the hidden coats). The peacoat, the open shirt, the trench coat and the
+      raincoat beat today's in both critiques and go in behind the switch after one fix pass; the puffer and the shawl are drawn again. The lesson for
+      every coat: its own sleeve, cuff and hem in the outline, instead of one body at three lengths.
+  85. HER FRIGHTENED FACE: on the new, shorter face the open mouths of the two strongest moods ran into the chin's line and looked like a beard. The new face
+      gets mouths of its own that leave the chin free; the old face keeps its own.
