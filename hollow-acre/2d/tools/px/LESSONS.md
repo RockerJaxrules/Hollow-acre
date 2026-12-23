@@ -6997,7 +6997,7 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   side. A piece that lies on the hair's own volume (the strap, the bow) is drawn for one hair: over the bald head it
   is reported, not gated, and every other hair will need its own key or a rule that keeps it on the head.
 
-## The new world at 1x (P4, the farmhouse yard, reset/yard_f.py, yard2_f.py, yard3_f.py, yard4_f.py, yard5_f.py; house, well, fence across, block, box, standing shadows, dusk and night pass; the churchyard's r1, churchyard_f.py, pending)
+## The new world at 1x (P4, the farmhouse yard, reset/yard_f.py, yard2_f.py, yard3_f.py, yard4_f.py, yard5_f.py; house, well, fence across, block, box, standing shadows, dusk and night pass; the churchyard's stones and coffin, churchyard_f.py; its r2 pending)
 - [P4 yard r1, both critics; r2] **A soft oval on flat grass is a stain, or a shadow with nothing casting it** (4.5, BLOCKING
   in one). The field is one flat tone, but its life is DRIFTS of filled 7-9 px tufts, dark root and pale tip, close at the
   heart, loose at the rim, thick against fences, walls and paths. Flat with ticks alone is empty, not calm.
@@ -7067,6 +7067,15 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P4 yard r4, both critics; churchyard r1] **Thick grass set by a flattened spacing (1.75 to 1) falls into combed rows.** Space clumps nearly round (1.2 to 1),
   mix the sizes in one drift, leave holes. A path wears in the middle and gives up at its end; it never starts at full strength.
 - [P4 yard r4] A piece can't be judged against today's if today's is cropped or missing: put the WHOLE of it in the folder, 1x and 4x.
+- [P4 churchyard r1, both critics; r2 pending] **Iron going away from us: a post is a thing by itself.** A foot stone, a rail and spikes all in one
+  unbroken column are a drainpipe. Break the column: wide post, thin rail (a third of it), grass on both sides, three paces between.
+- [P4 churchyard r1, both critics; r2 pending] **A mound with one even ring round it is a loaf.** A true oval, the dark side running out into crumbs,
+  clods lying where they rolled. A straight dark edge down one side makes a box of anything soft.
+- [P4 churchyard r1, both critics] **A rope that ends in the air holds nothing.** Draw it tight, one straight line, from the weight to a hand.
+- [P4 churchyard r2, my own drafts] A bench from above is its SEAT: boards of the same height as the back's read as one tall crate. Seat paler and
+  wider than the back, gaps in the back you see grass through. In a puddle draw ONE whole ring; three broken ones are letters.
+- [P4 churchyard r2] A lit version differs from the unlit one where it is DARK too: take light only from pixels that are warm, and look at the
+  whole building at night, not only the frame.
 - [P4 churchyard r1, my own drafts] A stone wall in level courses is brick: lay the big stones first at any height, then wedge small ones into what
   is left. A pale folded cloth on a heap is a boulder: give it a colour no stone has, a hem and stones to hold it down. Sample
   a contrast where nothing else lies, or you measure the rope.
