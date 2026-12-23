@@ -636,4 +636,17 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
         switches over.
       - To make room, the people streams finish the round they are on, and most of them then pause: hats, hair, glasses and
         the man's head. Going on: the tools facing front and back, and the clothes in motion, because playing needs them.
+  32. OWNER: "You have to make the new story you planned as well don't forget it". The WHOLE approved story (2d/docs/STORY_V2.md,
+      twelve chapters, five endings, the epilogue) gets built, not only its opening.
+      - One builder makes it playable in order, starting with the first evening.
+      - A second story worker writes the full scripts ahead of the builder, chapter by chapter, in 2d/docs/script/, so no
+        chapter waits for its words.
+      - Progress is tracked here, chapter by chapter: written / built / played through.
+        | Chapter | Written | Built | Played through |
+        |---|---|---|---|
+        | 1 (the first evening, the road home) | in the bible | being built | no |
+        | 2 to 4 | being written | no | no |
+        | 5 to 12, the endings, the epilogue | no | no | no |
+  33. HATS PAUSED after round 4: none passed (the witch hat 7.0 and 6.5 against 7.0 and 7.5). The crop and the pixie paused after their
+      third concept round. The verdicts are saved for when they resume.
 
