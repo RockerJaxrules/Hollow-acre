@@ -171,7 +171,20 @@ Small studies of the basic forms everything is built from. Draw one, critique it
   per part and WHERE: the buzz on her skull, the short 1 px over with its weight low, the crop a slope from 2 px over
   her right temple down to her left with the lift at the front side on, the pixie 2 px over and highest at the back
   side on. check prints each option's height over her skull per column and where its volume sits, the shared outer
-  crown edge per pair and the closest pair per facing. My pick: short A, crop B, pixie B, buzz A. Verdict: pending.
+  crown edge per pair and the closest pair per facing. My pick: short A, crop B, pixie B, buzz A. Verdict (one blind
+  critic): picks SHORT A 5.5, CROP B 5.0, PIXIE B2 5.5, BUZZ A 5.0, none at 6; parted by outline facing S, facing E
+  only by a 1 px bump (crop and pixie), NOT facing N (pixie and buzz a larger and a smaller ball) or W (crop and pixie
+  the same rounded cap); at 1x short's 1 px against pixie's 2 px does not show. BLOCKING short A2 a wing, short A and
+  A2 facing W a bowl-cut fringe edge, crop B facing E a quiff (the knob and the curl), buzz A facing S a skullcap.
+  First fix: pixie B2 from behind. Short A and buzz A go to pixels (hair_f.py, another artist); crop and pixie to a
+  third concept pass.
+- **19, h3** (P1 B6, crop and pixie only, short A and buzz A fixed as context): the crop a WEDGE (low at the back and
+  on her left, rising 2 px over 4 px to a flat top over her right side and the front; no knob, no curl; a high nape),
+  the pixie's long side carried ROUND THE BACK (right ear covered, left out, longest at the front, three staggered
+  nape tufts, one lock end on one side); two options each, A3 refined and B3 bolder (`concepts_hair.py review3
+  <folder>` builds judge/her_hair_concepts_r3; `check` rebuilds all three rounds' folders byte for byte). Measured: the
+  three pairs round 2 could not part, round 2's picks against A3: crop and pixie facing E 66 -> 99 px, facing W
+  63 -> 80, pixie and buzz facing N 73 -> 95. My pick: crop A3, pixie A3. Verdict: pending.
 - **20, k1** (P1 B4, her watering can facing S and N, concept-first as the axe was, OWNER_QUEUE decisions 16 and 26): the
   whole 8-frame watering staged three ways per facing as flat silhouettes (`tools/art2x/reset/concepts_can.py`;
   `concepts_can.py review <folder>` builds judge/her_can_concepts_r1, `verify` rebuilds it byte for byte, `notes`

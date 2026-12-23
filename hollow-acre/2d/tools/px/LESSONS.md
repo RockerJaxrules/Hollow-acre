@@ -5156,6 +5156,39 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   crown's volume sits (her right, the middle, her left; the front or the back), the shared outer crown edge, crown and
   whole distances per pair and the closest pair per facing (refined, alternatives, any pick of one option per cut);
   crown_lines.png draws the outer edges with shared pixels black; closest_pairs.png shows each closest pair.
+- [P1 B6 hair concepts r2 critic: picks short A 5.5, crop B 5.0, pixie B2 5.5, buzz A 5.0; parted facing S, facing E by
+  a 1 px bump, not facing N or W] **A 1 px difference in crown height does not show at 1x** [repeated: concepts r1 "one
+  shared crown sinks four different hems", d3 "a 1 px nick is faint at 1x"]: short's 1 px over against pixie's 2 px did
+  not read; only the crop's tilt and the buzz's smaller skull showed. Part close cuts by WHERE the hair ends and which
+  side is long (an ear covered or out, a nape high or low, a front tip or a back crown), not by height on the crown.
+- [P1 B6 hair concepts r2 critic] **A knob at the front of a lifted top plus a curl at the temple is a quiff**: crop B
+  side on read as a boy's quiff; the lift as a wedge rising 2 px over 4 px to a flat top whose corner follows the head
+  round, the side ending clean over the temple.
+- [P1 B6 hair concepts r2 critic] **A level hair edge from the brow to behind the ear side on is a bowl-cut fringe**
+  [repeated: r1 "a crop with a straight fringe reads as a bowl cut", d3 "a level hair edge over the brow reads as a
+  brim"]: short A facing W (the tuck lost); slope the edge down and back from the parting to behind the ear.
+- [P1 B6 hair concepts r2 critic] **A buzz hairline running parallel to the crown is a skullcap**: buzz A facing S; a
+  soft corner at each temple breaks it.
+- [P1 B6 hair concepts r2 critic] **Two full round backs are a larger and a smaller ball; mirrored notches are a
+  pattern**: pixie and buzz from behind could not be parted, pixie B2's notches stood level on both sides; break the
+  pixie's back with asymmetry (one ear under the hair, one out; cut high on one side) and nape tufts ending on different
+  rows, and keep any lock end to one side.
+- [P1 B6 hair concepts r2 critic] **From her clipped side a crop's lift is hidden**: crop and pixie facing W were one
+  rounded cap; what parted them in round 3 was where each ends side on (the crop's back of crown on her skull and its
+  nape high, the pixie's back crown full and its tufts low), not the 1 px lift.
+- [P1 B6 hair concepts r3, my own notes] **A pixie carried round the back drifts toward the bob**: my first round 3 pixie
+  ran to the jaw side on and its long side stood a pixel outside the ear, short A's own line; ending the long side at the
+  cheek (longest at the front, climbing to the nape), lying ON the ear (its outline the ear's own) and keeping the lowest
+  point in the nape tufts kept it a pixie, apart from short A's jaw and flick.
+- [P1 B6 hair concepts r3, my own notes] **A crop's high corner from behind is a box when square and an egg when
+  round**: a square corner with a straight side read as a tilted box; the round corner was round 2's egg; a flat top, a
+  straight 2-over-4 slope and a one-pixel bevel sit between.
+- [P1 B6 hair concepts r3, my own notes] **Measure the named pairs against the last round, then look**: my first round 3
+  had crop and pixie facing W at 58 px against round 2's 63 although both backs had changed; they were still the same
+  1 px over her skull side on. Moving the crop's back of crown onto her skull and its nape up two rows took it to 80.
+- [P1 B6 hair concepts r3, tooling] concepts_hair.py CONCEPTS3 (round 3, crop and pixie only) reads through T3 (short A
+  and buzz A from CONCEPTS2, never redrawn); check prints per set the distances per pair, the three named pairs and the
+  closest pair; named_pairs.png draws the pairs a verdict could not part; all three rounds' folders rebuild byte for byte.
 - [P1 B4 rod, measured first] Sun Haven's one fisher at 1:1 (npc_animations/Peter_fish_frames.png: 17 frames of 54x56,
   the GIF at 250 ms a frame; STUDY AND MEASURE ONLY, nothing traced, copied or kept; INDEX.md lists no other fishing or
   casting strip), beside today's rod (src/toolfx.js drawRod and rodFrame, src/fish3.js fishDraw, spr/lpc/farmer_rod.json)
