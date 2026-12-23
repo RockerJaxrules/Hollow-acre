@@ -283,4 +283,5 @@ Small studies of the basic forms everything is built from. Draw one, critique it
   same with a third of them in whorls of five round a dark eye. DASH: two-tone strokes only. Found on the way: every leaf pointing out from the
   middle is a sea urchin, so inside they hang every way and only the rim points out; one step between a leaf's halves everywhere is noise, so the
   light and the shade stay quiet and the drawing is where they meet. WINNER: shingle for bushes (two sizes, big ones on the rim), rosette for the
-  oak (whorls break up a crown 150 px wide). Dash went to wool. Verdict: in round 4's folder, pending.
+  oak (whorls break up a crown 150 px wide). Dash went to wool. Verdict: it worked. Oak 7 / 7 (6.5 / 6 before)
+  against a best hidden tree of 7.5 / 7.5, bushes 6.5 / 6.5 (6 / 5.5 before).
