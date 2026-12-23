@@ -31,11 +31,11 @@ const val3Named=(pre,L)=>Object.fromEntries(L.map((p,i)=>[pre+(i+1),p]));
   v3Marks('coyle_home',{door:[116,21],step:[116,21.7]});
   v3Marks('square',{view:[150,42],fountain:[150,38],board:[143.4,39],table1:[145.5,42.2],table2:[150,42.2],table3:[154.5,42.2],table4:[145.5,45.4],table5:[150,45.4],table6:[154.5,45.4],stage:[150,47.6]});
   v3Marks('farm_lane',{sign:[-6.6,5.4],gate:[-3.9,5.7],start:[-3.9,8.4],road:[-3.9,8.4],view:[1,1.4],post_view:[2.2,1.2],mailbox:[-2.2,5.5],in:[-5.2,3.4]});
-  v3Marks('farmhouse',{door:[0,-8.9],step:[0,-8.2],porch1:[-1.5,-8.2],porch2:[1.5,-8.2],porch3:[-2.6,-7.7],window:[1.9,-9.4],lamp:[1.9,-9.4],view:[1,-8],prints:[2,-7.6],
+  v3Marks('farmhouse',{door:[0,-10.1],step:[0,-8.8],porch:[1.06,-9.96],porch1:[-2.16,-9.96],porch2:[1.06,-9.96],porch3:[-.53,-9.96],porch4:[.31,-9.96],chair:[-1.23,-9.9],window:[2.85,-9.4],lamp:[2.85,-9.4],view:[1,-8],prints:[2.85,-8.6],
     get in_door(){const R=ROOMS.cabin;return R?[R.ox+(R.door||3),R.oz+(R.d||6)-.7]:null;},get in_stove(){return val3Furn('cabin',/stove/);},get in_table(){return val3Furn('cabin',/table|desk/);},get in_bed(){return val3Furn('cabin',/bed/,1.3,-.2);},
     get in_window(){const R=ROOMS.cabin;return R?[R.ox+(R.w||6)*.5,R.oz+.85]:null;},get in_hook(){const R=ROOMS.cabin;return R?[R.ox+.8,R.oz+(R.d||6)-1.1]:null;},get in_view(){const R=ROOMS.cabin;return R?[R.ox+(R.w||6)/2,R.oz+(R.d||6)/2]:null;}});
-  v3Marks('farm_yard',{truck:[-9.6,-3.4],caitlyn:[-7.4,-3.6],everett:[-6.6,-2.6],box:[-7.8,3.9],box_stand:[-7.8,4.7],well:[-8,-7.4],well_stand:[-8,-6.3],shed:[14,-10.9],shed_stand:[14,-10.2],barn:[-16,-12.9],stump:[5.8,-7.6],woodpile:[5.2,-9.1],view:[-2,-6]});
-  v3Marks('farm_field',{gate:[-20,-22.2],stand1:[-22.5,-25.5],stand2:[-21.4,-24.4],teacher:[-20.4,-25],pump:[-18.2,-22.8],pump_stand:[-18.2,-21.9],corner:[-25,-28],view:[-24,-26]});
+  v3Marks('farm_yard',{truck:[-9.6,-3.4],caitlyn:[-7.4,-3.6],everett:[-6.6,-2.6],box:[-7.8,3.9],box_stand:[-7.8,4.7],well:[-8,-7.4],well_stand:[-8,-6.3],shed:[14,-10.9],shed_stand:[14,-10.2],barn:[-16,-12.9],stump:[6,-7],woodpile:[6.5,-8.9],view:[-2,-6]});
+  v3Marks('farm_field',{gate:[-24.8,-21.8],stand1:[-26.4,-24.6],stand2:[-25,-24],teacher:[-23.2,-24.4],pump:[-18.6,-23],pump_stand:[-18.8,-22.4],corner:[-25,-28],view:[-24,-26]});
   v3Marks('the_acre',{post:[8,-3.4],share:[8,-2.7],stand:[8,-1.9],foot:[8,-1.6],view:[4.5,-4.4],crow1:[7.2,-3.4],crow2:[8.8,-3.4]});
   v3Marks('bounds_path',{stone1:[8,-8],stone2:[13.7,-6.4],stone3:[16,-2.4],stone4:[13.7,1.6],stone5:[8,3.2],stone6:[2.3,1.6],stone7:[0,-2.4],stone8:[2.3,-6.4],view:[8,-2.4]});
   // the rest of the town and beyond: a door and a step at least, so a scene or an errand can always find its feet
@@ -66,27 +66,45 @@ function val3Plain(from,to,x0,x1,y0,y1){const m=SPR[from],im=m&&IMG[m.src];if(!i
 function val3Slab(){if(SPR.v3_share)return;const W=44,Hh=22,c=document.createElement('canvas');c.width=W;c.height=Hh;const g=c.getContext('2d');val3Plain('rg_mile','v3_bound',7,23,6,26);val3Plain('mailbox','v3_mailbox',9,24,14,22);for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){const dx=(x-21.5)/21,dy=(y-9)/8.6,j=(hash(x>>2,y>>2)-.5)*.16,d=Math.pow(Math.abs(dx),2.6)+Math.pow(Math.abs(dy),2.6)+j,lo=Math.pow(Math.abs(dx),2.6)+Math.pow(Math.abs((y-13)/8.6),2.6)+j;
     if(d>1){if(lo<1){const n=.85+hash(x>>1,y)*.2;g.fillStyle=`rgb(${66*n|0},${62*n|0},${68*n|0})`;g.fillRect(x,y,1,1);}continue;}const w=Math.hypot(dx,dy*1.1),n=.92+hash(x>>1,y>>1)*.16,k=(w<.45?.84:1)*n*(d>.86?.72:1)*(dy<-.55?1.12:1);g.fillStyle=`rgb(${Math.min(255,138*k)|0},${Math.min(255,132*k)|0},${Math.min(255,128*k)|0})`;g.fillRect(x,y,1,1);}
   g.fillStyle='rgba(60,84,48,.7)';for(const [x,y,w] of [[4,12,5],[33,14,6],[28,3,4],[9,5,3]])g.fillRect(x,y,w,2);IMG['mem:v3_share']=c;SPR.v3_share={src:'mem:v3_share',fw:W,fh:Hh,ax:W/2,ay:14,foot:[0,0,0,0]};}
+// ---------------------------------------------------------------- the yard's own new art (spr/v3, loose files): the farmhouse in its layers, the well, the split-rail fence
+const VAL3_ART={farmhouse_back:[244,222,122,172,[-3.72,-1.25,.41,.09]],farmhouse_front:[244,222,122,197,[-3.75,-.5,.45,0]],farmhouse_wing:[244,222,122,206,[.44,-1.44,3.28,0]],farmhouse_lamp:[244,222,122,206],farmhouse_shadow:[278,256,122,206],
+  well:[74,92,34,87,[-.875,-.56,.875,0]],fence_h_a:[78,38,5,35],fence_h_b:[78,38,5,35],fence_h_c:[78,38,5,35],fence_h_down:[78,38,5,35],fence_end:[12,38,5,35],fence_v_a:[16,102,8,99],fence_v_b:[16,102,8,99]};
+const VAL3_HOUSE={x:.97,z:-9.4};   // the foot of its picture: its door comes out over x 0
+function val3Art(){let left=2;const done=k=>{if(k!=='farmhouse_wing'&&k!=='farmhouse_lamp'||--left)return;   // the wing with its lamp lit, for the dark (keep3.js finds the window in it)
+    const a=IMG['spr/v3/farmhouse_wing.png'],b=IMG['spr/v3/farmhouse_lamp.png'];if(!a||!b)return;const c=document.createElement('canvas');c.width=244;c.height=222;const g=c.getContext('2d');g.drawImage(a,0,0);g.drawImage(b,0,0);IMG['mem:v3_farmhouse_wing_n']=c;SPR.v3_farmhouse_wing_n=Object.assign({},SPR.v3_farmhouse_wing,{src:'mem:v3_farmhouse_wing_n'});};
+  for(const [k,q] of Object.entries(VAL3_ART)){const src='spr/v3/'+k+'.png';SPR['v3_'+k]={src,fw:q[0],fh:q[1],ax:q[2],ay:q[3],foot:q[4]||[0,0,0,0]};const im=new Image();im.onload=()=>{IMG[src]=im;done(k);};im.onerror=()=>{if(typeof PACK!=='undefined'&&PACK[src]&&im.src!==PACK[src]){im.src=PACK[src];return;}console.warn('no art: '+src);done(k);};im.src=src+'?b='+BUILD_ID;}
+  Object.assign(SPR.v3_farmhouse_wing,{bw:7.6,chim:[-93,-198]});}
+// back, porch, front room: three pictures of one house, each sorted where it stands, so you go up the steps and stand on the porch between them
+function val3House(){const {x,z}=VAL3_HOUSE,box=(a,b,c,d)=>addRect(x+a/PPM,z+b/PPM,x+c/PPM,z+d/PPM);
+  VAL3.fh=[obj('v3_farmhouse_wing',x,z,{kind:'bld',noCol:1,noSteps:1,v3fh:1}),obj('v3_farmhouse_back',x,z-34/PPM,{kind:'bld',noCol:1,noSteps:1,v3fh:2}),obj('v3_farmhouse_front',x,z-9/PPM,{kind:'prop',noCol:1,noSteps:1,v3fh:2})];
+  HOUSES.unshift({e:VAL3.fh[0],x,z,lit:false,w:7.6});
+  box(-119,-74,13,-31);box(14,-46,105,0);box(-122,-14,-53,-6);box(-10,-14,13,-6);box(-122,-34,-117,-6);box(-79,-30,-62,-23);
+  PORCH_DECKS.push({x0:x-122/PPM,x1:x+13/PPM,z0:z-31/PPM,z1:z-10/PPM,h:0,sx:9e3,shw:0,sz0:0,sz1:z-6/PPM},{x0:x-49/PPM,x1:x-13/PPM,z0:z-10/PPM,z1:z+8/PPM,h:0,sx:9e3,shw:0,sz0:0,sz1:z+8/PPM});}   // boards underfoot
+// a run of split rail: posts two paces apart, so runs are an even number of paces long; b: which picture lies crooked ('down': a rail has dropped)
+function val3Rail(x1,z1,x2,z2,b){addSeg(x1,z1,x2,z2,.14);fenceDefs.push([x1,z1,x2,z2]);const F=(s,x,z)=>obj('v3_fence_'+s,x,z,{kind:'fence',noCol:1});
+  if(Math.abs(x2-x1)<Math.abs(z2-z1)){for(let z=Math.max(z1,z2),e=Math.min(z1,z2);z>e+.5;z-=2)F('v_'+(hash(x1*3|0,z|0)<.5?'a':'b'),x1,z);return;}
+  const n=Math.round((x2-x1)/2),dn=b?((hash(x1|0,z1|0)*(n-1))|0)+1:-1;for(let i=0;i<n;i++)F(i===dn?'h_down':'h_'+'abc'[(hash((x1|0)+i*7,z1|0)*3)|0],x1+i*2,z1);F('end',x2,z1);}
 // ---------------------------------------------------------------- Hollow Acre: the house, its yard, the Acre, the field, the lane
 function val3Farm(){val3Slab();
   // the shipping box at the gate, the sign, the mailbox, the gate itself
   put('crate',-7.8,4,0,{kind:'bin'});addRect(-8.3,3.4,-7.3,4);put('signpost',-6.6,5.4,.2,{label:'HOLLOW ACRE'});put(SPR.v3_mailbox?'v3_mailbox':'mailbox',-2.2,5.5,.15);
-  fenceLine(-19,5.3,-7.4,5.3);fenceLine(-2.6,5.3,-.6,5.3);
+  val3Rail(-19.4,5.3,-7.4,5.3);val3Rail(-2.6,5.3,-.6,5.3);
   // the yard: the well, the tool shed, the woodpile and its stump, the hen barn
-  put('well',-8,-7.4);addCircle(-8,-7.9,1.05);put('barrel',-4.1,-9.55,.33);put('barrel',-4.75,-9.95,.33);put('sacks',-5.35,-8.9);put('firewood',5.2,-9.5);addRect(4.5,-10,5.9,-9.4);put('choppingblock',5.8,-8.2,.3);
+  obj('v3_well',-8,-7.4,{kind:'prop',noCol:1});addRect(-8.875,-7.96,-7.125,-7.4);val3House();put('barrel',-4.1,-9.55,.33);put('barrel',-4.75,-9.95,.33);put('sacks',-5.35,-8.9);put('firewood',6.5,-9.5);addRect(5.8,-10,7.2,-9.4);put('choppingblock',6,-7.7,.3);
   building('shed',14,-11.4,{porch:false,lit:false});building('barn_b',-16,-13.4,{porch:false,lit:false});put('silo',-11.2,-15.4,.8);put('hay',-19.4,-10.6);addRect(-20.1,-11.8,-18.7,-10.6);put('hay',-21,-9.8);addRect(-21.7,-11,-20.3,-9.8);put('cart',18.4,-10.4);addRect(17.2,-11,19.6,-10.4);
-  fenceLine(-21,-8.6,-14.6,-8.6);fenceLine(-21,-8.6,-21,-4.6);fenceLine(-21,-4.6,-13,-4.6);fenceLine(-13,-8.2,-13,-4.6);
-  put('pumpkin',-1.6,-8.75,.2);put('jack',1.5,-8.75,.2,{glow:1});put('pumpkin_b',2.6,-8.9,.2);
+  val3Rail(-21,-8.6,-15,-8.6,'c');val3Rail(-21,-8.6,-21,-4.6);val3Rail(-21,-4.6,-13,-4.6);val3Rail(-13,-8.6,-13,-4.6);
+  put('pumpkin',-1.1,-9.02,.2);put('jack',1.05,-9.02,.2,{glow:1});put('pumpkin_b',-1.75,-9.1,.2);
   // two old trees by the house, a stand behind it, the big oak
   for(const [n,x,z] of [['maple_orange',-6.4,-13],['maple_gold',5.6,-15.2],['maple_red',-1.8,-17.4],['oak_russet',8.8,-17],['oak_green',-20,-1.2],['maple_red',-12.4,1.6],['oak_russet',20.8,-13.2],['maple_orange',19.6,2.6],['pine_1',-24.4,-6],['pine_3',-25.6,-12.4],['spruce_0',-10.4,-19.6],['maple_green',12.4,-16.2]])val3Tree(n,x,z);
-  for(const [s,x,z] of [['red',-14.6,-1.4],['red',11.2,4],['gold',3.2,-13.6],['green',-7.8,-12],['green',10.6,-12.6]]){obj('bush_'+s,x,z,{kind:'bush'});addCircle(x,z-.15,.5);}
+  for(const [s,x,z] of [['red',-14.6,-1.4],['red',11.2,4],['gold',6.6,-12.4],['green',-7.8,-12],['green',10.6,-12.6]]){obj('bush_'+s,x,z,{kind:'bush'});addCircle(x,z-.15,.5);}
   // the Acre: never ploughed. The post's crown is the scarecrow's (scare); a flat stone at its foot; eight stones round it
   obj('v3_share',8,-2.55,{kind:'flat',v3share:1});
   for(let i=1;i<=8;i++){const p=PLACE_MARKS.bounds_path['stone'+i],o=obj(SPR.v3_bound?'v3_bound':'rg_mile',p[0],p[1],{kind:'prop',bound:i});addCircle(o.x,o.z-.1,.24);}
   for(let k=0;k<130;k++){const a=hash(k,411)*6.283,r=Math.sqrt(hash(k,412)),x=8+Math.cos(a)*6.2*r,z=-2.4+Math.sin(a)*3.9*r;if(Math.hypot(x-8,(z+2.9)*1.2)<1.5)continue;obj('tgold',x,z,{kind:'anim',grass:1,fps:1.4,ph:hash(k,413)*2});}
   // the field: fenced, a gap for its gate at the corner nearest the house, a pump and a trough beside it
-  const F=FIELD,x0=F.x0-.6,x1=F.x0+F.w+.6,z0=F.z0-.6,z1=F.z0+F.h+.7;fenceLine(x0,z0,x1,z0);fenceLine(x0,z0,x0,z1);fenceLine(x1,z0,x1,z1);fenceLine(x0,z1,-22.4,z1);fenceLine(-19.2,z1,x1,z1);
-  put('windpump',-16.6,-23.4,.45);obj('blades',-16.6,-23.38,{kind:'anim',fps:6,yoff:135});val3Box('barrel',-18.2,-23.2);val3Obj('bucket',-17.5,-22.9);val3Box('l35_plough',-16.4,-27);put('hay',-47.6,-26,0);addRect(-48.3,-27.2,-46.9,-26);
-  interact.push({x:-18.2,z:-22.4,r:1.3,label:()=>S.water>=S.waterMax?'Full':'Refill',ok:()=>S.water<S.waterMax,act(){S.water=S.waterMax;SFX.refill();toast('The can is full.',1.6);}});
+  const F=FIELD,x0=F.x0-.8,x1=x0+28,z0=F.z0-.8,z1=z0+14;val3Rail(x0,z0,x1,z0);val3Rail(x0,z0,x0,z1);val3Rail(x1,z0,x1,z1);val3Rail(x0,z1,x0+20,z1,'b');val3Rail(x0+22,z1,x1,z1);
+  put('windpump',-16.4,-23.4,.45);obj('blades',-16.4,-23.38,{kind:'anim',fps:6,yoff:135});val3Box('barrel',-18.4,-23.2);val3Obj('bucket',-18.95,-22.95);val3Box('l35_plough',-16.4,-27);put('hay',-47.6,-26,0);addRect(-48.3,-27.2,-46.9,-26);
+  interact.push({x:-18.5,z:-22.8,r:1.3,label:()=>S.water>=S.waterMax?'Full':'Refill',ok:()=>S.water<S.waterMax,act(){S.water=S.waterMax;SFX.refill();toast('The can is full.',1.6);}});
   val3Say(-6.6,5.9,1.3,'Read','HOLLOW ACRE. E. Hollow, prop. Somebody has scratched a tally into the post.');
 }
 // ---------------------------------------------------------------- Church Hill: the church, the parsonage, the churchyard
@@ -206,12 +224,12 @@ const V3PL={square:[150,44,3],graves:[178,-38.8,2],dock:[126,60.2,.2],board:[143
   treetop:[80,86,3],mill:[139,4.4,1.2],mill_step:[139,4,.6],river:[203,8,1],quarry:[36,-162,3],quarry_road:[66,-134,1],pump:[-147,30.6,.8],lake_dock:[187,112.4,.5],tithe:[139,4,1],hollow:[99,14,1],millroad:[44,56,3],wk_square:[240,37.2,3],wk_ferry:[188,112.6,.6],wk_river:[222,41,.8],wk_lane:[246,39,5],wk_woods:[262,46,2],wk_gardens:[236,54,2],wk_board:[236,36.4,.6],wk_road:[257,39,2],
   fest:[150,44,4.6],pond:[123,56.8,1.4],market:[141.6,41.8,.6],well_court:[150,39.8,1],trash:[122.4,21.4,.15],lap_a:[136,31,.4],lap_b:[166,31,.4],lap_c:[165.4,49.6,.4],lap_d:[136,49.6,.4],stall_shop:[141.8,40.4,.4],green_bench:[136.8,41.8,.4],farmporch:[1.7,-7.6,.4],farmfield:[-24,-26,1.6],
   rg_birches:[-150,-110,1],rg_greyfield:[254,-3,1],rg_resdock:[187,112.4,.6],rg_marrow:[30,-232,1],rg_ridge:[216,-166,1.2],rg_fen:[238,-60,1],rg_county:[-244,18,1]};
-function val3Sweep(){const house=o=>o.kind==='bld'&&Math.abs(o.x)<.6&&Math.abs(o.z+9.4)<.4,inside=x=>x>=600;
+function val3Sweep(){const inside=x=>x>=600;
   const keep=(arr,fn)=>{const k=arr.filter(fn);arr.length=0;for(const q of k)arr.push(q);};
-  keep(OBJ,o=>o.room||inside(o.x)||house(o));keep(circles,c=>inside(c.x));keep(segs,s=>inside(Math.min(s.x1,s.x2)));keep(rects,q=>inside(q.x0)||(q.x0>-3.4&&q.x1<3.4&&q.z0>-13&&q.z1<-8.8));keep(lamps,l=>inside(l.x));keep(HOUSES,h=>house(h.e));
+  keep(OBJ,o=>o.room||inside(o.x));keep(circles,c=>inside(c.x));keep(segs,s=>inside(Math.min(s.x1,s.x2)));keep(rects,q=>inside(q.x0));keep(lamps,l=>inside(l.x));keep(HOUSES,h=>h.e&&h.e.room);
   keep(interact,it=>{if(it.npc!==undefined||it.mush||it.cat||it.dyn||(it.x===0&&it.z===0)||it.v3)return true;if(it.x>=600)return true;const d=Object.getOwnPropertyDescriptor(it,'x');if(d&&d.get)return true;
     if(Math.abs(it.x-VAL3.old.well.x)<.1&&Math.abs(it.z-VAL3.old.well.z-.6)<.2){it.x=-8;it.z=-6.8;return true;}if(Math.abs(it.x-VAL3.old.bin.x)<.1&&Math.abs(it.z-VAL3.old.bin.z)<.2){it.x=-7.8;it.z=4.1;return true;}
-    const p=val3To(it.x,it.z);if(!p||(it.x===-3.6))return false;let l='';try{l=String(it.label());}catch(e){}if(/^(Chop|Break|Pull|Pick up|Milestone|Look)/.test(l))return false;it.x=p[0];it.z=p[1];if(l==='Enter')it.r=Math.max(it.r,1.15);return true;});
+    if(it===VAL3.door){it.z=doorPos.z;it.r=1.25;return true;}const p=val3To(it.x,it.z);if(!p||(it.x===-3.6))return false;let l='';try{l=String(it.label());}catch(e){}if(/^(Chop|Break|Pull|Pick up|Milestone|Look)/.test(l))return false;it.x=p[0];it.z=p[1];if(l==='Enter')it.r=Math.max(it.r,1.15);return true;});
   BLOCK.length=0;fenceDefs.length=0;crows.length=0;PORCH_DECKS.length=0;pageEnts.length=0;altars.length=0;if(typeof DOCKS!=='undefined')DOCKS.length=0;CGRID.dirty=true;}
 function val3Boot(){if(VAL3.built)return;const t0=performance.now();VAL3.trees=[];
   if(typeof LIGHTS!=='undefined'){}val3Sweep();
@@ -220,7 +238,7 @@ function val3Boot(){if(VAL3.built)return;const t0=performance.now();VAL3.trees=[
   for(const h of Object.values(HOMES)){const p=val3To(h.door[0],h.door[1]);if(p)h.door=p;}for(const J of Object.values(INDOOR)){const p=val3To(J.door[0],J.door[1]);if(p)J.door=p;}
   for(const R of Object.values(ROOMS))if(R.out&&R.out.x<600){const p=val3To(R.out.x,R.out.z);if(p)R.out={x:p[0],z:p[1]};}
   for(const k of Object.keys(PL)){const p=V3PL[k]||(k.startsWith('f2_')?[PL[k][0]+101.5,PL[k][1]+39.2,PL[k][2]]:null)||(q=>q&&[q[0],q[1],PL[k][2]])(val3To(PL[k][0],PL[k][1]))||V3PL.square;PL[k]=p.slice();}
-  Object.assign(PL.church,{0:158,1:-31.6});
+  Object.assign(PL.church,{0:158,1:-31.6});ROOMS.cabin.out={x:0,z:-9.95};if(HOMES.farm)HOMES.farm.door=[0,-9.95];if(PL.farmporch)PL.farmporch=[.7,-9.96,.2];
   ALTAR_POS.length=0;autoCollide();val3Occ();val3Chop(VAL3.trees);
   for(const [x,z] of [PLACE_MARKS.the_acre.crow1,PLACE_MARKS.the_acre.crow2,...['crow2','crow4','crow5','crow7'].map(k=>PLACE_MARKS.churchyard[k]),[-24,-27],[150,37]])crows.push({x,z,hx:x,hz:z,y:0,state:'perch',t:0,vx:0,vz:0});
   VAL3.built=true;chunks.clear();_litFeet=null;placeScarecrow(S.day);spawnMushrooms();camT.x=0;camT.z=-4;cam.x=0;cam.z=-4;val3Near(true);VAL3.ms=Math.round(performance.now()-t0);}
@@ -228,6 +246,9 @@ if(V3.on){
   // the rooms move out past the rim (today's start at x 300, where the new valley's east woods stand), and everything set in them with them
   for(const R of Object.values(ROOMS)){R.ox+=1000;if(R.out&&R.out.x>=290)R.out.x+=1000;}
   for(const it of interact){const d=Object.getOwnPropertyDescriptor(it,'x');if(d&&'value' in d&&it.x>=290)it.x+=1000;}
+  VAL3.door=interact.find(i=>i.x===doorPos.x&&i.z===doorPos.z);doorPos.z=-10.3;val3Art();
+  houseExterior=function(){};noteDrawables=function(){};   // the farmhouse is its own new picture, with the note on its door
+  {const _cs=castShadow;castShadow=function(o,X,Y){if(o.v3fh&&!DX.sun){if(o.v3fh===1)drawSpr('v3_farmhouse_shadow',X,Y);return;}return _cs.apply(this,arguments);};}
   VAL3.old={well:Object.assign({},wellPos),bin:Object.assign({},binPos)};
   // the farm's own spots, and the old valley's marks out of the way (they are looked at every frame by today's code)
   Object.assign(wellPos,{x:-8,z:-7.4});Object.assign(binPos,{x:-7.8,z:4});Object.assign(farmSignPos,{x:-6.6,z:5.4});Object.assign(squarePos,{x:150,z:42.6});Object.assign(boardPos,{x:143.4,z:37.8});
@@ -253,7 +274,7 @@ if(V3.on){
   {const _pn=placeNPCs;placeNPCs=function(){const r=_pn.apply(this,arguments);if(!VAL3.built)val3Boot();
       // nobody stands in the road facing your farm any more: after dark they are at home
       if(S.hour>=20)for(const n of npcs){const L=LIFE[n.def.id];if(!L)continue;n.route=null;goInside(n);n.target='home';}return r;};}
-  {const _rn=render;render=function(dt,now){try{val3Near();}catch(e){if(!VAL3.err){VAL3.err=1;console.error('valley',e);}}return _rn.apply(this,arguments);};}
+  {const _rn=render;render=function(dt,now){try{val3Near();if(VAL3.fh)VAL3.fh[2].kind=P.z<VAL3_HOUSE.z-2.2?'bld':'prop';}catch(e){if(!VAL3.err){VAL3.err=1;console.error('valley',e);}}return _rn.apply(this,arguments);};}
   // the Deep Corn's edges are open to you; a few paces in, the rows turn you round and you come out where you went in (VAL3.cornOpen lets you through)
   {const _u=update;update=function(dt){const r=_u.apply(this,arguments);if(S.room||S.mode!=='play'||VAL3.cornOpen)return r;const x=P.x,z=P.z;if(t3Dist(x,z)!=='corn'||t3Way(x,z)){VAL3.lx=x;VAL3.lz=z;return r;}
       if(!VAL3.turn&&VAL3.lx!==undefined&&[[6,0],[-6,0],[0,6],[0,-6]].every(([a,b])=>t3Dist(x+a,z+b)==='corn'&&!t3Way(x+a,z+b))){VAL3.turn=1;S.mode='trans';fade(1);setTimeout(()=>{const dx=VAL3.lx-x,dz=VAL3.lz-z,d=Math.hypot(dx,dz)||1;P.x=VAL3.lx;P.z=VAL3.lz;P.fx=dx/d;P.fz=dz/d;P.dir=dirOf(dx,dz);S.mode='play';VAL3.turn=0;fade(0);toast('The rows turn you round. You come out where you went in.',3);},520);}return r;};}
