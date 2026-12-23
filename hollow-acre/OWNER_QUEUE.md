@@ -854,3 +854,6 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       every coat: its own sleeve, cuff and hem in the outline, instead of one body at three lengths.
   85. HER FRIGHTENED FACE: on the new, shorter face the open mouths of the two strongest moods ran into the chin's line and looked like a beard. The new face
       gets mouths of its own that leave the chin free; the old face keeps its own.
+  86. THE HARVEST SUPPER ON THE NEW SQUARE is in the rebuild, with the walk from the churchyard. Children at the tables drink from their own small cups,
+      never from the grown-ups' mugs. The scenes' big smooth close-ups (the toast, the hand at the chalkboard) don't match the pixel art: until
+      they're drawn at the game's own size, the camera stays on the square.
