@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
 """concepts_hair.py: concept-first SILHOUETTE thumbnails for HER four short hairs (P1 B6 hair, restarted concept first).
 
-    python3 -I concepts_hair.py check [judge dir]       every grid of both rounds typed right (rows in order, no
+    python3 -I concepts_hair.py check [judge dir]       every grid of the three rounds typed right (rows in order, no
                                                         overlap), inside her head part's box, off her eyes and mouth,
                                                         lint clean on her idle frame 0, no doubled outline; prints round
                                                         1's notches and outline distances (each option set, the worst of
-                                                        the 81 picks, the parked round 3 hairs measured the same way) and
-                                                        round 2's crown lines, crown and outline distances and closest
-                                                        pairs; then REBUILDS both critic folders into scratch folders and
-                                                        compares them byte for byte with <judge dir>/her_hair_concepts_r1
-                                                        and _r2 (the hand-written briefs left out). Exit 1 on a problem
+                                                        the 81 picks, the parked round 3 hairs measured the same way),
+                                                        round 2's and round 3's crown lines, crown and outline distances
+                                                        and closest pairs; then REBUILDS the three critic folders into
+                                                        scratch folders and compares them byte for byte with <judge dir>/
+                                                        her_hair_concepts_r1, _r2 and _r3 (the hand-written briefs left
+                                                        out). Exit 1 on a problem
     python3 -I concepts_hair.py review <folder>         round 1's critic folder (below)
     python3 -I concepts_hair.py review2 <folder>        round 2's critic folder (ROUND 2, below)
-    python3 -I concepts_hair.py show <cut> <opt> <S|E|N|W> [r1|r2]   one grid as letters with a ruler (for typing);
-                                                        round 2 by default (opt A, A2, B or B2); r1 for round 1's A-C
+    python3 -I concepts_hair.py review3 <folder>        round 3's critic folder (ROUND 3, below)
+    python3 -I concepts_hair.py show <cut> <opt> <S|E|N|W> [r1|r2|r3]   one grid as letters with a ruler (for
+                                                        typing); round 2 by default (opt A, A2, B or B2); r1 for round
+                                                        1's A-C; r3 for round 3's crop and pixie A3, B3
 
 Why: the woman's four short hairs (short, crop, pixie, buzz) were PARKED after three rounds and three drills
 (OWNER_QUEUE decision 16). Both final critics named one cause: short, crop and pixie shared ONE notched crown silhouette
@@ -103,6 +106,22 @@ a choice of 0, 1 or 2 px per part of the crown, so each cut takes its own place:
 The crown is measured as the rows 16-23 (the top to the temples); check prints each pick's height over her skull per
 column, the crown and outline distances per pair, the outline pixels two cuts share on the crown, and the closest pair
 per facing (the four refined picks, the four alternatives, and any pick of one option per cut).
+
+ROUND 3 (CONCEPTS3, judge/her_hair_concepts_r3): crop and pixie only. Round 2's blind critic picked short A 5.5, crop B
+5.0, pixie B2 5.5 and buzz A 5.0; short A and buzz A went to pixels (hair_f.py, another artist), so here they are FIXED
+context drawn from CONCEPTS2, never redrawn. The four were told apart by outline facing S and E, but E only by a 1 px
+bump between crop and pixie, N not at all (pixie and buzz a larger and a smaller ball) and W not at all (crop and pixie
+the same rounded cap: her clipped side hides the lift). Its changes: the crop a WEDGE rising 2 px over 4 px instead of
+the front knob and temple curl (a quiff facing S and E, a lopsided egg from behind); the pixie's long fringe side
+carried ROUND THE BACK (her right ear covered, her left out) with STAGGERED nape tufts (no mirrored notches, not a ball
+from behind, not a mushroom side on); crop and pixie apart facing E and W, and the pixie from the buzz facing N, by
+SHAPE, not by a 1 px bump. Two options per cut: A3 refines the round 2 pick, B3 is a bolder alternative.
+Round 3's shapes: the crop low at the back and on her left, high and flat over the front and her right, the ears out,
+the nape level and high; the pixie high at the back of the crown, longest at the front of her right side and climbing
+to short staggered tufts at the nape, the right ear under hair and the left ear out, so from behind it is lopsided where
+the buzz is round. check prints round 3's crown lines and, for each of the two sets (each with short A and buzz A), the
+distances per pair, the three named pairs (crop and pixie facing E and W, pixie and buzz facing N) and the closest pair
+per facing.
 """
 import os, sys, itertools, tempfile, filecmp
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -139,6 +158,14 @@ ORDER2 = [k for pair in zip(REFINED, ALTERNATIVE) for k in pair]
 COLD2 = [('crop', 'B2'), ('buzz', 'A'), ('short', 'A2'), ('pixie', 'B'), ('buzz', 'A2'), ('crop', 'B'),
          ('pixie', 'B2'), ('short', 'A')]
 CROWN = (16, 24)                    # the crown's rows: her hair's top (16) to the temples (23)
+# round 3: crop and pixie only, two options each, beside round 2's short A and buzz A, fixed (gone to pixels)
+FOLDER3 = 'her_hair_concepts_r3'
+FIXED = (('short', 'A'), ('buzz', 'A'))
+OPTS3 = (('crop', 'A3'), ('crop', 'B3'), ('pixie', 'A3'), ('pixie', 'B3'))
+SETS3 = (('refined', (('short', 'A'), ('crop', 'A3'), ('pixie', 'A3'), ('buzz', 'A'))),
+         ('bolder', (('short', 'A'), ('crop', 'B3'), ('pixie', 'B3'), ('buzz', 'A'))))
+COLD3 = [('pixie', 'B3'), ('crop', 'A3'), ('pixie', 'A3'), ('crop', 'B3')]
+NAMED3 = (('E', 'crop', 'pixie'), ('W', 'crop', 'pixie'), ('N', 'pixie', 'buzz'))
 
 # ---- the concepts: every row typed by hand ------------------------------------------------------------------------
 # Her head, for typing (frame coordinates). Facing S: the skull's outline from row 18 (x19-28) to x12-35 at the ears
@@ -1881,6 +1908,347 @@ CONCEPTS2 = {
 }
 
 
+# ---- round 3: crop and pixie only, every row typed by hand (short A and buzz A stay as CONCEPTS2 has them) ----------
+CONCEPTS3 = {
+    ('crop', 'A3'): {
+        'line': 'the wedge (round 2\'s crop B without its front knob and temple curl): the top rises 2 px over 4 px from '
+                'her skull on her left to a flat top 2 px over her skull on her right, its corner following her head '
+                'round (no knob); her right side ends clean over the temple, above the ear (no curl); her left side '
+                'clipped close; both ears out; the forehead open under a slanting edge. Side on the same wedge rises from '
+                'the back of the crown (on her skull) to the flat top over the front, the front on her brow\'s line, the '
+                'back clipped 1 px over, a short sideburn. From behind the slope across the top to the flat top and a '
+                'squarer corner on her right, the sides close, a short, level, high taper at the nape.',
+        'soft': False,
+        'S': """
+16 19-22
+17 17-24
+18 16-30
+19 15-31
+20 14-32
+21 13-33
+22 13-27 31-33
+23 13-22 31-33
+24 14-18 32-33
+25 15-17 32-33
+26 32-33
+27 31-32
+""",
+        'E': """
+16 23-26
+17 21-27
+18 19-28
+19 17-29
+20 16-30
+21 15-31
+22 15-31
+23 14-31
+24 14-30
+25 14-28
+26 14-19 25-27
+27 14-19 25-26
+28 14-19
+29 15-18
+30 16-17
+""",
+        'N': """
+16 23-30
+17 21-31
+18 17-32
+19 16-32
+20 15-32
+21 14-32
+22 14-32
+23 13-32
+24 13-32
+25 13-32
+26 13-33
+27 15-31
+28 15-31
+29 15-31
+30 16-30
+31 18-28
+""",
+        'W': """
+16 23-26
+17 22-28
+18 21-30
+19 20-32
+20 19-33
+21 18-34
+22 18-34
+23 18-34
+24 18-34
+25 21-34
+26 23-24 30-34
+27 23-24 30-34
+28 30-34
+29 30-33
+30 31-32
+""",
+    },
+    ('crop', 'B3'): {
+        'line': 'the wedge with a swept fringe: A3\'s top, sides and back, but the top\'s high side falls forward as a '
+                'fringe swept from her left parting across her right brow to the temple, lying down (not lifted), so only '
+                'her left temple shows the forehead; side on the front comes a little lower down the brow; from behind as '
+                'A3.',
+        'soft': False,
+        'S': """
+16 19-22
+17 17-24
+18 16-30
+19 15-31
+20 14-32
+21 13-33
+22 13-29 31-33
+23 13-27 32-33
+24 14-24 32-33
+25 15-21 32-33
+26 16-17 32-33
+27 31-32
+""",
+        'E': """
+16 23-26
+17 21-27
+18 19-28
+19 17-29
+20 16-30
+21 15-31
+22 15-32
+23 14-32
+24 14-31
+25 14-29
+26 14-19 25-27
+27 14-19 25-26
+28 14-19
+29 15-18
+30 16-17
+""",
+        'N': """
+16 23-30
+17 21-31
+18 17-32
+19 16-32
+20 15-32
+21 14-32
+22 14-32
+23 13-32
+24 13-32
+25 13-32
+26 13-33
+27 15-31
+28 15-31
+29 15-31
+30 16-30
+31 18-28
+""",
+        'W': """
+16 23-26
+17 22-28
+18 21-30
+19 20-32
+20 19-33
+21 18-34
+22 18-34
+23 18-34
+24 18-34
+25 21-34
+26 23-24 30-34
+27 23-24 30-34
+28 30-34
+29 30-33
+30 31-32
+""",
+    },
+    ('pixie', 'A3'): {
+        'line': 'the long side carried round the back (round 2\'s pixie B2: the full crown highest at the back with one '
+                'lock end side on, the long steep fringe to the jaw line on her right): her RIGHT ear covered, the hair '
+                'lying over it, longest at the front and climbing toward the back, so side on its lower edge slopes up '
+                'from the fringe\'s tip at the cheek to a short nape; her LEFT side close, the left ear out with a wisp '
+                'before it. From behind cut high behind her left ear, over her right ear, and three nape tufts ending on '
+                'different rows; one lock end on her left side only (no mirrored notches).',
+        'soft': False,
+        'S': """
+16 19-28
+17 17-30
+18 16-31
+19 15-32
+20 14-33
+21 14-33
+22 14-34
+23 13-30 33
+24 13-28 33
+25 13-25 33
+26 12-17 22-23 32-33
+27 12-16 32
+28 12-16 32
+29 12-16
+30 12-16
+31 12-13 15-16
+32 15-16
+33 16
+""",
+        'E': """
+16 17-23
+17 16-25
+18 15-27
+19 14-28
+20 14-29
+21 13-30
+22 15-31
+23 15-32
+24 15-32
+25 15-31
+26 15-30
+27 15-27
+28 15-27
+29 15-26
+30 15-26
+31 16-17 19-26
+32 21-25
+33 24
+""",
+        'N': """
+16 19-27
+17 17-29
+18 15-31
+19 14-32
+20 14-32
+21 13-33
+22 13-33
+23 15-33
+24 14-33
+25 14-33
+26 14-33
+27 15-34
+28 16-34
+29 16-34
+30 17-34
+31 18-34
+32 19-33
+33 20-22 24-26 28-32
+34 24-26 28-30
+35 25
+""",
+        'W': """
+16 26-32
+17 24-33
+18 22-34
+19 21-35
+20 20-35
+21 19-36
+22 18-34
+23 17-34
+24 17-35
+25 18-35
+26 20-24 30-35
+27 21-24 30-35
+28 22-24 30-35
+29 22-24 30-35
+30 23-24 30-35
+31 30-34
+32 29-34
+33 28-30 32-34
+34 29 33
+35 33
+""",
+    },
+    ('pixie', 'B3'): {
+        'line': 'bolder pieces and asymmetry: A3 with two lock ends at the back of the crown side on, the long side\'s '
+                'lower edge in three tufts, the nape tufts a row longer, and her left side cut closer (no wisp before the '
+                'left ear, the hair behind it cut higher, a short sideburn).',
+        'soft': False,
+        'S': """
+16 19-28
+17 17-30
+18 16-31
+19 15-32
+20 14-33
+21 14-33
+22 14-34
+23 13-30 33
+24 13-28 33
+25 13-25 33
+26 12-17 22-23 33
+27 12-16
+28 12-16
+29 12-16
+30 12-16
+31 12-13 15-16
+32 12 15-16
+33 16
+34 16
+""",
+        'E': """
+16 17-23
+17 16-25
+18 15-27
+19 14-28
+20 14-29
+21 13-30
+22 15-31
+23 14-32
+24 13-32
+25 15-31
+26 15-30
+27 15-27
+28 15-27
+29 15-26
+30 15-26
+31 15-16 18-26
+32 16 19-20 22-26
+33 20 23-25
+34 24
+""",
+        'N': """
+16 19-27
+17 17-29
+18 15-31
+19 14-32
+20 14-32
+21 13-33
+22 15-33
+23 14-33
+24 14-33
+25 15-33
+26 15-33
+27 16-34
+28 17-34
+29 18-34
+30 18-34
+31 19-34
+32 20-34
+33 21-23 25-27 29-34
+34 26-27 30-31 33-34
+35 26 34
+""",
+        'W': """
+16 26-32
+17 24-33
+18 22-34
+19 21-35
+20 20-35
+21 19-36
+22 18-34
+23 17-35
+24 17-36
+25 18-34
+26 20-22 30-34
+27 21-22 30-34
+28 30-34
+29 30-34
+30 30-34
+31 30-34
+32 29-34
+33 28-30 32-34
+34 29 33-34
+35 34
+""",
+    },
+}
+# the table round 3's sheets read: the two fixed cuts from round 2 and round 3's own options (no key is shared)
+T3 = dict([(k, CONCEPTS2[k]) for k in FIXED] + list(CONCEPTS3.items()))
+
+
 # ---- reading a grid --------------------------------------------------------------------------------------------------
 def parse(text):
     """a typed grid -> (the shape's pixels, the pixels forced to the outline, the pixels forced to fill). Rows go top
@@ -2107,11 +2475,13 @@ def volume_at(reg, f):
     return '%s (%+.1f px), %d px over' % (where, dx, sum(over.values())), high
 
 
-def closest(picks, f):
-    """the pair of picks whose hair lies closest facing f: (all px apart, crown px apart, shared crown edge px, a, b)"""
+def closest(picks, f, table=None):
+    """the pair of picks whose hair lies closest facing f: (all px apart, crown px apart, shared crown edge px, a, b).
+    table: CONCEPTS2 by default, T3 for round 3"""
+    T = CONCEPTS2 if table is None else table
     best = None
     for a, b in itertools.combinations(picks, 2):
-        sh, cr, al = crown_apart(region(a[0], a[1], f, CONCEPTS2), region(b[0], b[1], f, CONCEPTS2), f)
+        sh, cr, al = crown_apart(region(a[0], a[1], f, T), region(b[0], b[1], f, T), f)
         if best is None or (al, cr) < best[:2]:
             best = (al, cr, sh, a, b)
     return best
@@ -2149,6 +2519,58 @@ def distances2():
     for f in FACINGS:
         c = any_pick_closest(f)
         print('  any pick of one option per cut (16), facing %s closest %s %s and %s %s: %d px (crown %d, shared %d)' %
+              ((f,) + c[3] + c[4] + (c[0], c[1], c[2])))
+
+
+def picks3():
+    """every round 3 pick: short A and buzz A with one crop option and one pixie option (2 x 2 = 4 picks)"""
+    return [(FIXED[0], c, p, FIXED[1]) for c in OPTS3[:2] for p in OPTS3[2:]]
+
+
+def any_pick_closest3(f):
+    best = None
+    for pick in picks3():
+        c = closest(pick, f, T3)
+        if best is None or c[:2] < best[:2]:
+            best = c
+    return best
+
+
+def named3(picks):
+    """the three pairs round 2's critic could not part: crop and pixie facing E and W, pixie and buzz facing N, as
+    (facing, a, b, (shared outer crown edge, crown px apart, all px apart))"""
+    out = []
+    for f, ca, cb in NAMED3:
+        a = [k for k in picks if k[0] == ca][0]
+        b = [k for k in picks if k[0] == cb][0]
+        out.append((f, a, b, crown_apart(region(a[0], a[1], f, T3), region(b[0], b[1], f, T3), f)))
+    return out
+
+
+def distances3():
+    """round 3's measures, printed"""
+    print('crown lines: px over her skull\'s top per column (- under it), and where the crown\'s volume sits')
+    for f in FACINGS:
+        for k in OPTS3:
+            reg = region(k[0], k[1], f, T3)
+            where, high = volume_at(reg, f)
+            print('  %s %-5s %-2s %s  top %d over, volume %s' % (f, k[0], k[1], crown_line(reg, f), high, where))
+    for name, picks in SETS3:
+        print('the %s set (%s): per pair shared outer crown edge px / crown px apart (rows %d-%d) / all px apart' %
+              ((name, ', '.join('%s %s' % k for k in picks)) + (CROWN[0], CROWN[1] - 1)))
+        for f in FACINGS:
+            cells = []
+            for a, b in itertools.combinations(picks, 2):
+                sh, cr, al = crown_apart(region(a[0], a[1], f, T3), region(b[0], b[1], f, T3), f)
+                cells.append('%s-%s %2d/%2d/%3d' % (a[0][:2], b[0][:2], sh, cr, al))
+            c = closest(picks, f, T3)
+            print('  %s  %s  closest %s %s and %s %s: %d px (crown %d, shared crown edge %d)' %
+                  ((f, '  '.join(cells)) + c[3] + c[4] + (c[0], c[1], c[2])))
+        print('  named pairs: ' + '; '.join('%s %s %s and %s %s %d px apart (crown %d, shared crown edge %d)' %
+                                            ((f,) + a + b + (v[2], v[1], v[0])) for f, a, b, v in named3(picks)))
+    for f in FACINGS:
+        c = any_pick_closest3(f)
+        print('  any of the four picks, facing %s closest %s %s and %s %s: %d px (crown %d, shared %d)' %
               ((f,) + c[3] + c[4] + (c[0], c[1], c[2])))
 
 
@@ -2230,8 +2652,16 @@ def check(judge=JUDGE):
               'each once')
         bad += 1
     distances2()
+    print('ROUND 3 (CONCEPTS3, %s; short A and buzz A fixed from round 2)' % FOLDER3)
+    bad += check_table(T3, OPTS3)
+    if set(CONCEPTS3) != set(OPTS3) or sorted(COLD3) != sorted(OPTS3) or set(T3) != set(OPTS3) | set(FIXED):
+        print('round 3 is not crop and pixie A3 and B3 beside the fixed short A and buzz A, or the cold sheet does not '
+              'list each once')
+        bad += 1
+    distances3()
     bad += rebuild(judge, FOLDER, review)
     bad += rebuild(judge, FOLDER2, review2)
+    bad += rebuild(judge, FOLDER3, review3)
     return bad
 
 
@@ -2377,21 +2807,24 @@ def outer(reg, f):
     return reg & near
 
 
-def crown_sheet(scale=10):
+def crown_sheet(scale=10, blocks=None, table=None, legend=None):
     """the crown lines: per facing, each cut's OUTER edge (where its hair meets the ground) in its own colour at full
     pixel, black where two or more cuts' outer edges meet on one pixel; her bald head faint under them. Top block the
-    four refined picks, under it the alternatives"""
+    four refined picks, under it the alternatives (round 3 passes its two sets, T3 and its legend)"""
+    blocks = blocks or (('refined', REFINED), ('alternatives', ALTERNATIVE))
+    T = CONCEPTS2 if table is None else table
+    legend = legend or [(c, '%s %s (top) / %s (bottom)' % (c, o, o2)) for (c, o), (_, o2) in zip(REFINED, ALTERNATIVE)]
     y0, y1, x0, x1 = 14, 38, 6, 42
     cw, ch = (x1 - x0) * scale, (y1 - y0) * scale
     W = 12 + 4 * (cw + 12)
     Ht = 2 * (ch + 34) + 40
     out = Image.new('RGBA', (W, Ht), (255, 255, 255, 255))
     d = ImageDraw.Draw(out)
-    for b, (name, picks) in enumerate((('refined', REFINED), ('alternatives', ALTERNATIVE))):
+    for b, (name, picks) in enumerate(blocks):
         oy = 4 + b * (ch + 34)
         for j, f in enumerate(FACINGS):
             bl = bald(f)
-            edges = [(c, outer(region(c, o, f, CONCEPTS2), f)) for c, o in picks]
+            edges = [(c, outer(region(c, o, f, T), f)) for c, o in picks]
             ox = 12 + j * (cw + 12)
             d.text((ox, oy), 'facing %s, %s: outer edges; black: shared' % (f, name),
                    fill=(0, 0, 0, 255))
@@ -2408,14 +2841,14 @@ def crown_sheet(scale=10):
                     px, py = ox + (x - x0) * scale, oy + 14 + (y - y0) * scale
                     d.rectangle([px, py, px + scale - 2, py + scale - 2], fill=col)
     ly, lx = Ht - 22, 12
-    for (c, o), (_, o2) in zip(REFINED, ALTERNATIVE):
+    for c, text in legend:
         d.rectangle([lx, ly, lx + 14, ly + 14], fill=CUT_COLOUR[c])
-        d.text((lx + 20, ly + 2), '%s %s (top) / %s (bottom)' % (c, o, o2), fill=(0, 0, 0, 255))
+        d.text((lx + 20, ly + 2), text, fill=(0, 0, 0, 255))
         lx += 250
     return out
 
 
-def closest_sheet(scale=4):
+def closest_sheet(scale=4, rows=None, table=None):
     """the measured closest pair per facing: the top row among the four refined picks, the bottom row over every pick
     of one option per cut. Each cell: the two hairs alone (dark over her head in a mid grey) and where they differ
     (a pixel only the first covers in its colour, only the second in its colour, both a dark grey)"""
@@ -2423,16 +2856,17 @@ def closest_sheet(scale=4):
     tw, th = (x1 - x0) * scale, (y1 - y0) * scale
     cell = 3 * (tw + 4) + 8
     W = 12 + 4 * cell
-    Ht = 2 * (th + 60) + 10
+    rows = rows or (('the refined picks', lambda f: closest(REFINED, f)),
+                    ('any pick of one option per cut', any_pick_closest))
+    T = CONCEPTS2 if table is None else table
+    Ht = len(rows) * (th + 60) + 10
     out = Image.new('RGBA', (W, Ht), (200, 196, 188, 255))
     d = ImageDraw.Draw(out)
-    rows = (('the refined picks', lambda f: closest(REFINED, f)),
-            ('any pick of one option per cut', any_pick_closest))
     for r, (name, find) in enumerate(rows):
         oy = 6 + r * (th + 60)
         for j, f in enumerate(FACINGS):
             al, cr, sh, a, b = find(f)
-            ra, rb = region(a[0], a[1], f, CONCEPTS2), region(b[0], b[1], f, CONCEPTS2)
+            ra, rb = region(a[0], a[1], f, T), region(b[0], b[1], f, T)
             ox = 12 + j * cell
             d.text((ox, oy), 'facing %s, %s:' % (f, name), fill=(40, 36, 44, 255))
             d.text((ox, oy + 12), '%s %s and %s %s, %d px apart' % (a + b + (al,)), fill=(40, 36, 44, 255))
@@ -2482,8 +2916,77 @@ def review2(out):
     closest_sheet().save(os.path.join(out, 'closest_pairs.png'))
 
 
+def named_sheet(scale=4):
+    """round 3's named pairs per set: crop and pixie facing E and W, pixie and buzz facing N. Each cell: the two hairs
+    alone (dark over her head in a mid grey) and where they differ (only the first in its colour, only the second in its
+    colour, both a dark grey), with the pixels apart"""
+    y0, y1, x0, x1 = HEAD_CROP
+    tw, th = (x1 - x0) * scale, (y1 - y0) * scale
+    cell = 3 * (tw + 4) + 8
+    W = 12 + len(NAMED3) * cell
+    Ht = len(SETS3) * (th + 60) + 10
+    out = Image.new('RGBA', (W, Ht), (200, 196, 188, 255))
+    d = ImageDraw.Draw(out)
+    for r, (name, picks) in enumerate(SETS3):
+        oy = 6 + r * (th + 60)
+        for j, (f, a, b, (sh, cr, al)) in enumerate(named3(picks)):
+            ra, rb = region(a[0], a[1], f, T3), region(b[0], b[1], f, T3)
+            ox = 12 + j * cell
+            d.text((ox, oy), 'facing %s, the %s set:' % (f, name), fill=(40, 36, 44, 255))
+            d.text((ox, oy + 12), '%s %s and %s %s, %d px apart' % (a + b + (al,)), fill=(40, 36, 44, 255))
+            d.text((ox, oy + 24), '(crown rows %d-%d: %d apart, %d outer edge px shared)' % (CROWN[0], CROWN[1] - 1,
+                                                                                         cr, sh),
+                   fill=(40, 36, 44, 255))
+            diff = outline_only(None, f)
+            diff[ra & ~rb, :3] = CUT_COLOUR[a[0]]
+            diff[rb & ~ra, :3] = CUT_COLOUR[b[0]]
+            diff[ra & rb, :3] = (60, 56, 58)
+            for k, t in enumerate((outline_only(ra, f), outline_only(rb, f), diff)):
+                im = Image.fromarray(t[y0:y1, x0:x1], 'RGBA').resize((tw, th), Image.NEAREST)
+                out.alpha_composite(im, (ox + k * (tw + 4), oy + 38))
+    return out
+
+
+def review3(out):
+    """round 3's critic folder: crop and pixie, two options each, beside the fixed short A and buzz A"""
+    os.makedirs(out, exist_ok=True)
+    rows_k = [FIXED[0]] + list(OPTS3) + [FIXED[1]]
+    frames = {k: [on_ground(worn(k[0], k[1], f, T3)) for f in FACINGS] for k in rows_k}
+    context = [on_ground(bald(f)) for f in FACINGS]
+    # the cold sheet: the four options in a fixed mixed order, numbered only
+    cold = [frames[k] for k in COLD3]
+    for s in (1, 4):
+        labelled(cold, ['%d' % (i + 1) for i in range(len(COLD3))], s,
+                 crop=None if s == 1 else HEAD_CROP, lw=24).save(os.path.join(out, 'cold_%dx.png' % s))
+    # the line-up: the four options between the two fixed cuts (context, not scored), her bald head last
+    labs = ['%s %s (fixed)' % FIXED[0]] + ['%s %s' % k for k in OPTS3] + ['%s %s (fixed)' % FIXED[1], 'bald (context)']
+    rows = [frames[k] for k in rows_k] + [context]
+    for s in (1, 4):
+        labelled(rows, labs, s, lw=96).save(os.path.join(out, 'lineup_%dx.png' % s))
+    labelled(rows, labs, 4, crop=HEAD_CROP, lw=96).save(os.path.join(out, 'heads_4x.png'))
+    # each set of four side by side
+    for name, picks in SETS3:
+        labelled([frames[k] for k in picks], ['%s %s' % k for k in picks], 4,
+                 crop=HEAD_CROP).save(os.path.join(out, 'set_%s_4x.png' % name))
+    # the outline alone
+    sil = [[outline_only(region(k[0], k[1], f, T3), f) for f in FACINGS] for k in rows_k] + \
+          [[outline_only(None, f) for f in FACINGS]]
+    for s in (1, 4):
+        labelled(sil, labs, s, crop=HEAD_CROP, lw=96).save(os.path.join(out, 'outline_only_%dx.png' % s))
+    # the overlays (each set with the fixed two), the crown lines, the named pairs and the closest pairs
+    for name, picks in SETS3:
+        overlay(None, picks=picks, table=T3, title=name).save(os.path.join(out, 'overlay_%s.png' % name))
+    legend = [('short', 'short A (fixed, both)'), ('crop', 'crop A3 (top) / B3 (bottom)'),
+              ('pixie', 'pixie A3 (top) / B3 (bottom)'), ('buzz', 'buzz A (fixed, both)')]
+    crown_sheet(blocks=SETS3, table=T3, legend=legend).save(os.path.join(out, 'crown_lines.png'))
+    named_sheet().save(os.path.join(out, 'named_pairs.png'))
+    closest_sheet(rows=[('the %s set' % name, (lambda p: lambda f: closest(p, f, T3))(picks)) for name, picks in SETS3]
+                  + [('any of the four picks', any_pick_closest3)], table=T3).save(os.path.join(out,
+                                                                                         'closest_pairs.png'))
+
+
 def show(cut, opt, f, rnd='r2'):
-    table = CONCEPTS2 if rnd == 'r2' else None
+    table = {'r1': None, 'r2': CONCEPTS2, 'r3': T3}[rnd]
     ch = worn(cut, opt, f, table)
     h = hair(cut, opt, f, table)
     print('    ' + ''.join(str(x // 10) for x in range(C.FW)))
@@ -2503,5 +3006,7 @@ if __name__ == '__main__':
         review(sys.argv[2])
     elif cmd == 'review2':
         review2(sys.argv[2])
+    elif cmd == 'review3':
+        review3(sys.argv[2])
     elif cmd == 'show':
         show(*sys.argv[2:6])
