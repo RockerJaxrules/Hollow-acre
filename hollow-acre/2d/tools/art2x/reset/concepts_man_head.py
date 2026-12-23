@@ -32,8 +32,8 @@ and a jaw corner.
 
 Measured first (Sun Haven's men standing, native 1x; STUDY AND MEASURE ONLY, nothing traced, copied or kept here):
 the table is in LESSONS, "Reset man's head, measured first". In short: a man's head is 0.50-0.62 of his height and 1.0-1.8
-times his body's width; the lid bars are 4-6 px long and 3-4 px apart; a brow is 4-6 px long and 1-3 rows thick, one
-solid mark; a hat covers 0.36-0.60 of the head (the parked hat 0.52, a single skin row over the lids); and each man is ONE
+times his body's width; the lid bars are 4-6 px long and 2-6 px apart; a brow is 3-6 px long and 1-3 rows thick, one
+solid mark; a hat covers 0.36-0.46 of the head and leaves 3 rows over the brows (the parked hat 0.52, one row over the lids); and each man is ONE
 shape at 1x: a mane, a bald dome over a white moustache, a full beard under dark brows, a low cap.
 """
 import os, sys

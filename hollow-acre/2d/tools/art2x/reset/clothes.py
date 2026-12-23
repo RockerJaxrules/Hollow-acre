@@ -443,6 +443,18 @@ LOOKS = {
     'cardigan_tee_trousers_boots': ['cardigan', 'tee', 'trousers', 'boots'],
     'vest': ['vest'],
     'vest_longtee_trousers_boots': ['vest', 'longtee', 'trousers', 'boots'],
+    # round 10: the apron (now over the long tee), the cardigan and the vest redrawn (round 9's kept as the critic's
+    # context, each over its round 9 top); three new outerwear items over their tops
+    'apron_r9_tee_trousers_boots': ['apron_r9', 'tee', 'trousers', 'boots'],
+    'cardigan_r9_tee_trousers_boots': ['cardigan_r9', 'tee', 'trousers', 'boots'],
+    'vest_r9_longtee_trousers_boots': ['vest_r9', 'longtee', 'trousers', 'boots'],
+    'apron_longtee_trousers_boots': ['apron', 'longtee', 'trousers', 'boots'],
+    'jacket': ['jacket'],
+    'jacket_tee_trousers_boots': ['jacket', 'tee', 'trousers', 'boots'],
+    'barncoat': ['barncoat'],
+    'barncoat_tee_trousers_boots': ['barncoat', 'tee', 'trousers', 'boots'],
+    'overalls': ['overalls'],
+    'overalls_longtee_trousers_boots': ['overalls', 'longtee', 'trousers', 'boots'],
 }
 # the items with a hem over bare legs: the legs must part from it cleanly (check_hem)
 HEMMED = ('dress', 'skirt', 'nightgown', 'dress_r3', 'nightgown_r3', 'skirt_p', 'nightgown_r4', 'pinafore', 'robe')

@@ -3,24 +3,23 @@
 
     python3 -I clothes.py judge <folder>      (the folder: tools/art2x/judge/<name>, gitignored, or the scratchpad)
 
-Round 9 (judge/her_clothes_r9). Writes, every view on a transparent ground (the critic's comparisons are transparent; an
-opaque ground read as a border):
-  clothes_f_1x.png / clothes_f_4x.png        rows: the western and the blouse redrawn at round 9, each under round 8's
-                                             drawing as context, with her trousers and boots; then the three new OUTERWEAR
-                                             items, each over its top (the apron and the cardigan over the tee, the vest
-                                             over the long tee) with her trousers and boots; columns S E N W; each cell her
-                                             locked figure at rest (idle frame 0) wearing the look over the bare base, her
-                                             locked bob over it
+Round 10 (judge/her_clothes_r10). Writes, every view on a transparent ground (the critic's comparisons are transparent;
+an opaque ground read as a border):
+  clothes_f_1x.png / clothes_f_4x.png        rows: the apron, the cardigan and the vest redrawn at round 10, each under round
+                                             9's drawing as context; then the three new outerwear items, the jacket, the barn
+                                             coat and the overalls; each over its top (clothes_f.OUTER_OVER) with her
+                                             trousers and boots; columns S E N W; each cell her locked figure at rest (idle
+                                             frame 0) wearing the look over the bare base, her locked bob over it
   clothes_f_grey_4x.png / _night_4x.png      the same, in grey and under the game's moon grade (core.grey, core.night)
   today_vs_new_1x.png / _4x.png              per item, ours S E N W beside TODAY's same item worn at rest S E N W (the
-                                             shipped 1x sheets, read only), with today's trousers, riding boots and bob (and
-                                             today's tee or long tee under an outer)
-  items_4x.png                               the five alone over the bare base
+                                             shipped 1x sheets, read only) over today's same top, with today's trousers,
+                                             riding boots and bob
+  items_4x.png                               the six alone over the bare base
   bodies_8x.png                              the main sheet's looks cropped to the body (x6-42, y30-62), at 8x
-  outlines_1x.png / outlines_4x.png          the five and every passed top in flat value: her figure with her trousers,
+  outlines_1x.png / outlines_4x.png          the six and every passed top in flat value: her figure with her trousers,
                                              boots and bob one light grey, the item's layer one dark value, and under an
                                              outer its top a mid grey; rows the items, columns S E N W (told apart by shape)
-Round 8's writer made judge/her_clothes_r8; round 7's judge/her_clothes_r7.
+Round 9's writer made judge/her_clothes_r9; round 8's judge/her_clothes_r8.
 Her trousers, blouse and boots are her locked sample pieces as her parts draw them (under the apron where it covered them:
 clothes.sample_whole); nothing is drawn here. Nothing from any reference library is copied here; the comparisons are
 added by the coordinator. The brief is by hand.
@@ -31,24 +30,30 @@ import core as C
 import clothes as CL
 import clothes_f as CF
 
-REDRAWN = [('western', 'western', 'western'), ('blouse', 'blousetop', 'blouse')]
-# the outerwear: (label, id, its look, how it is worn, today's top under it)
-NEW = [('apron', 'apron', 'apron_tee_trousers_boots', ' over the tee + trousers, boots', 'tee'),
-       ('cardigan', 'cardigan', 'cardigan_tee_trousers_boots', ' over the tee + trousers, boots', 'tee'),
-       ('vest', 'vest', 'vest_longtee_trousers_boots', ' over the long tee + trousers, boots', 'longtee')]
+def _over(i):
+    return CF.OUTER_OVER[i]
+
+
+_HOW = {'tee': 'the tee', 'longtee': 'the long tee'}
+REDRAWN = ['apron', 'cardigan', 'vest']
+NEW = ['jacket', 'barncoat', 'overalls']
+_LAB = {'barncoat': 'barn coat'}
 ROWS = []
-for lab, i, _ in REDRAWN:
-    ROWS += [('%s round 8 + trousers, boots' % lab, '%s_r8_trousers_boots' % i),
-             ('%s round 9 + trousers, boots' % lab, '%s_trousers_boots' % i)]
-ROWS += [('%s round 1%s' % (lab, how), look) for lab, i, look, how, _ in NEW]
+for i in REDRAWN:
+    for r, iid in ((9, i + '_r9'), (10, i)):
+        t = _over(iid)
+        ROWS.append(('%s round %d over %s + trousers, boots' % (_LAB.get(i, i), r, _HOW[t]),
+                     '%s_%s_trousers_boots' % (iid, t)))
+ROWS += [('%s round 1 over %s + trousers, boots' % (_LAB.get(i, i), _HOW[_over(i)]), '%s_%s_trousers_boots' % (i, _over(i)))
+         for i in NEW]
 # today's side wears today's bob, as ours wears her locked bob (the hair is its own item on both); in the game's order
 _TB = ['pl_shoes_ridingboots', 'pl_bottom_trousers']
-TODAY = [(lab, '%s_trousers_boots' % i, _TB + ['pl_top_%s' % t, 'pl_hair_bob']) for lab, i, t in REDRAWN] + \
-        [(lab, look, _TB + ['pl_top_%s' % top, 'pl_outer_%s' % lab, 'pl_hair_bob']) for lab, i, look, how, top in NEW]
-ALONE = [i for _, i, _ in REDRAWN] + [i for _, i, _, _, _ in NEW]
-# the five, then every passed top, for the outlines sheet
-OUTLINE_TOPS = ALONE + ['polo', 'pinafore', 'robe', 'turtleneck', 'uniform', 'hoodie', 'tee', 'longtee', 'shirt',
-                        'sweater', 'tank']
+TODAY = [(_LAB.get(i, i), '%s_%s_trousers_boots' % (i, _over(i)), _TB + ['pl_top_%s' % _over(i), 'pl_outer_%s' % i, 'pl_hair_bob'])
+         for i in REDRAWN + NEW]
+ALONE = REDRAWN + NEW
+# the six, then every passed top, for the outlines sheet
+OUTLINE_TOPS = ALONE + ['western', 'blousetop', 'polo', 'pinafore', 'robe', 'turtleneck', 'uniform', 'hoodie', 'tee',
+                        'longtee', 'shirt', 'sweater', 'tank']
 # the polish rows: per item, the look it is worn in (as the main sheet) and alone
 POLISH_LOOK = {'tank': ['trousers', 'boots'], 'shorts': ['blouse', 'boots'], 'skirt': ['blouse', 'boots'],
                'longtee': ['trousers', 'boots'], 'shirt': ['trousers', 'boots']}

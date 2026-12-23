@@ -5516,3 +5516,607 @@ ITEM_SLOT['vest'] = ('outer', 'pl_outer_vest', _OUTER_SLOT)
 # ochre (hue 45, its deep a warm brown): its mid a step over the moss tee by moonlight, far under her skin
 ITEM_PAL['vest'] = {'r': '#2a1420', 's': '#4e1e2c', 't': '#74303a', 'u': '#9a4c4a'}
 OUTER_OVER['vest'] = 'longtee'
+
+
+# ======================================================================================================================
+# ROUND 10 (P1 B5). Round 9's verdict: the WESTERN (critic A 6.0, B 6.0) and the BLOUSE (6.0, 6.0) passed against the bar
+# (6.0 in both) and are locked at round 9 (locked/clothes_western_r9, clothes_blouse_r9): the everyday tops are done (the
+# raglan parked). The VEST (A 5.5, B 6.0), the CARDIGAN (5.5, 5.0, BLOCKED in B: its dark bands merged into the outline, a
+# coat) and the APRON (5.0, 5.0, BLOCKED in both: side on a strap and a boxed bow, a harness) are redrawn; round 9's
+# drawings stay as '<id>_r9', the critic's context. And three new outerwear items, round 1 of each: the JACKET, the BARN
+# COAT and the OVERALLS. Shared notes (round 10 rulings): folds are SHAPES, 2-3 px tapered planes, never one ruled 1 px
+# diagonal; trims 2 px or more; side views designed (the W views placed by mirror from E, relit, then checked by eye).
+for _g in ('apron', 'cardigan', 'vest'):
+    ITEMS[_g + '_r9'], ITEM_PAL[_g + '_r9'], ITEM_SLOT[_g + '_r9'] = ITEMS[_g], ITEM_PAL[_g], ITEM_SLOT[_g]
+    if _g in ITEM_FRONT:
+        ITEM_FRONT[_g + '_r9'] = ITEM_FRONT[_g]
+    GAME_ID[_g + '_r9'] = _g
+    OUTER_OVER[_g + '_r9'] = OUTER_OVER[_g]
+
+# ---- THE APRON, round 2 (both critics BLOCKING: a HARNESS, a front strap and a boxed bow behind the hip; side on the panel a
+# 2 px column; facing S a dark slot under the chin; N the bow without loops; at night on her arms' value). Rust duck canvas
+# over the LONG TEE (oatmeal: by moonlight the rust's shade where it touches the long tee is a step under it, and the apron
+# a step under her arms). Facing S the bib's top a lit hem (no dark slot), the straps 2 px, a 2-row tie band, the panel to
+# the knee with a fold as a tapered shade plane pulled from the hand on her hip, a 2-row hem band over a deep row. Side on
+# the bib lies on her chest and the panel WRAPS five pixels over the near thigh as a lit plane with its hem band and NO
+# outline on its inner edge; the bow two small loops lying ON her back with two 2 px tails. Facing N the neck strap across
+# the nape, the tie band, two small loops either side of a knot, two 2 px tails.
+_APRON10_S = (17, 38, """
+...u.....s.....
+...ut....ts....
+...utuuuuuts...
+..osutttttssso.
+..osutttttssso.
+..osttttttssso.
+.oosttttttssso.
+ouuuuuttttttsso
+ottttssssssssro
+.outtttttttsso.
+.ouustttttttso.
+.outssttttttso.
+.otusssttttsso.
+.ottussstttsso.
+.ouuuuuuuuutto.
+.otttttttttsso.
+.ossssssssssso.
+..ooooooooooo..
+""")
+_APRON10_N = (17, 37, """
+....uuuuuuu....
+....ttttttt....
+...............
+...............
+...............
+...............
+...............
+...tuu...uut...
+.ouuuuurtttsso.
+.otttttrssssso.
+.....us.ts.....
+.....us.ts.....
+.....us.ts.....
+.....oo.oo.....
+""")
+_APRON10_E = (16, 38, """
+...........ut.....
+............ut....
+............uuuto.
+............tttso.
+...........tttso..
+...........tttso..
+...uu......tttso..
+...uuuuuuuuttttso.
+..ousssssssssssso.
+..ouu....utttso...
+..ous....utttso...
+..ous....utttso...
+...oo....utttso...
+.........utttso...
+.........utttso...
+.........uuuuto...
+.........ssssso...
+.........oooooo...
+""")
+_APRON10_W = (16, 38, """
+.....ts...........
+....ts............
+.otsss............
+.outtt............
+..outtt...........
+..outtt...........
+..outtt......uu...
+.outtttssssssuu...
+.ouuuuuuuuuuuuuo..
+..outtts.....uuo..
+..outtts.....uuo..
+..outtts.....uuo..
+..outtts.....oo...
+..outtts..........
+..outtts..........
+..otssss..........
+..ouuuuu..........
+..oooooo..........
+""")
+ITEMS['apron'] = {'S': _APRON10_S, 'E': _APRON10_E, 'N': _APRON10_N, 'W': _APRON10_W}
+ITEM_PAL['apron'] = {'r': '#3a2018', 's': '#5e3424', 't': '#844c30', 'u': '#b07448'}
+OUTER_OVER['apron'] = 'longtee'
+
+# ---- THE CARDIGAN, round 2 (critic B BLOCKING facing S: the bands in the shade step merged into the outline, a coat; side on
+# a closed grey knit dress; N a flat slab with one scratch; critic A: a long dark open jacket, not knit, N merging into the
+# trousers). A slate-blue heather knit a step lighter than round 1's charcoal (apart from her plum trousers in grey and by
+# moonlight), over the TEE. The front bands 2 px in the light step, a full step LIGHTER than the body, with rib ticks; the rib
+# hem and cuffs 2-row bands in the light step with ticks. Side on the front pulled back from the chest: the band two pixels
+# behind the front, the tee showing between them (open, not a dress). Facing S one fold as a tapered shade plane pulled
+# toward the hand on her hip; facing N the light on the left blade fading down the left edge, a tapered shade plane pulled
+# toward the hand on her right hip, the lit rib hem.
+_CARDI10_S = (15, 37, """
+..ooooo.....oooo..
+.outtuo.....outso.
+outttuu.....uutso.
+.outttuu...uutsso.
+..otttut...tutsso.
+..otttuu...uutsso.
+..ottsut...tutsso.
+..otssuu...uutsso.
+..osssut...tutsso.
+..osttuu...uutsso.
+..otttut...tutsso.
+..otttuu...uutsso.
+..otttut...tutsso.
+..otttuu...uutsso.
+..otttut...tutsso.
+..oututu...ututto.
+..oututu...ututto.
+..oooooo...oooooo.
+""")
+_CARDI10_N = (15, 37, """
+..oooo.......oooo.
+.ouuuuooooooottso.
+.ouuuuuuttttttsso.
+.ouuuuuuttttttsso.
+..ouuuuuttttttsso.
+...ouuuuttttttso..
+...ouuutttttttso..
+...ouuttttsttsso..
+...outttttsstsso..
+...ottttttssstso..
+...otttttttsssso..
+...ottttttttssso..
+...ottttttttssso..
+...ottttttttssso..
+...ottttttttssso..
+...outututututso..
+...outututututso..
+...ooooooooooooo..
+""")
+_CARDI10_E = (16, 37, """
+...ooooooo........
+..ouuuuttuo.......
+..ouutttttuuo.....
+..outtttttuuo.....
+..outttttsuuo.....
+..outtttssuto.....
+..outtttssuuo.....
+..outtttssuto.....
+..outtttssuuo.....
+..outtttssuto.....
+..outtttssuuo.....
+..outtttssuto.....
+..outtttssuuo.....
+..outtttssuto.....
+..outtttssuuo.....
+.oututututuuo.....
+.oututututuuo.....
+.oooooooooooo.....
+""")
+_CARDI10_W = (16, 37, """
+........ooooooo...
+.......outtsssso..
+.....ouutttttsso..
+.....ouuttttttso..
+.....ouuutttttso..
+.....otuuuttttso..
+.....ouuuuttttso..
+.....otuuuttttso..
+.....ouuuuttttso..
+.....otuuuttttso..
+.....ouuuuttttso..
+.....otuuuttttso..
+.....ouuuuttttso..
+.....otuuuttttso..
+.....ouuuuttttso..
+.....ouututututuo.
+.....ouututututuo.
+.....oooooooooooo.
+""")
+_CARDI10_FRONT_S0 = (9, 37, """
+......oooo
+.....ouuut
+....ouuutt
+...ouuttso
+..ouuttso.
+.ouuttso..
+outttso...
+oututuo...
+oututuo...
+.ooo......
+""")
+_CARDI10_FRONT_S1 = (29, 38, """
+.ttsso..
+tttssso.
+otttsso.
+ottsso..
+otssro..
+.otsso..
+.otsso..
+.otsso..
+.otssro.
+.oututo.
+.oututo.
+""")
+_CARDI10_FRONT_E0 = (16, 37, """
+.....ooooo.
+.....ouuuto
+....ouuutto
+...ouuuttso
+..ouuttso..
+.ouuttso...
+outttso....
+oututuo....
+oututuo....
+.oooo......
+""")
+_CARDI10_FRONT_W0 = (22, 37, """
+.ooooo.....
+ouuuto.....
+ouuttso....
+ouutttso...
+.ouuttsso..
+..ouuttso..
+...outttso.
+....oututuo
+....oututuo
+.........o.
+""")
+_CARDI10_FRONT_N0 = (11, 37, """
+....ooo.
+...ouuto
+..ouuuto
+..ouuuto
+..ouutto
+...outto
+..outso.
+..outso.
+..outso.
+..otsso.
+.oututo.
+.oututo.
+""")
+_CARDI10_FRONT_N1 = (29, 37, """
+..oooo...
+outttso..
+.outttso.
+.otttsso.
+..otttsso
+...ottsso
+...otssso
+...oututo
+...oututo
+""")
+ITEMS['cardigan'] = {'S': _CARDI10_S, 'E': _CARDI10_E, 'N': _CARDI10_N, 'W': _CARDI10_W}
+ITEM_FRONT['cardigan'] = {'S': [_CARDI10_FRONT_S0, _CARDI10_FRONT_S1], 'E': [_CARDI10_FRONT_E0],
+                          'N': [_CARDI10_FRONT_N0, _CARDI10_FRONT_N1], 'W': [_CARDI10_FRONT_W0]}
+ITEM_PAL['cardigan'] = {'r': '#222a3c', 's': '#3a4660', 't': '#5a6680', 'u': '#c2cadc'}
+
+# ---- THE VEST, round 2 (critic A 5.5, B 6.0; facing N a red panel over a pale waistband, the half-belt invisible and the
+# long tee's hem reading as the belt; side on a red chest patch). Facing N the back to the long tee's hem (covering it), a
+# 2-row HALF-BELT in the light step with a buckle (its deep step), a shade row under it, the left shoulder blade lit; facing S
+# the sides to the hip, the points two rows under them, one fold as a tapered shade plane pulled from the front edge toward
+# the hand on her hip; side on the back to the hip, the armhole's edge lit before the sleeve (a vest over a sleeve), the front
+# point under the long tee's hem line. Oxblood over the long tee, its shoulders lit where the bob lies on them.
+_VEST10_S = (15, 37, """
+...ooo.......ooo..
+..ouuuo.....ouuso.
+..ouuuto...ouuuso.
+..ouuttuo.ottuuso.
+..outtttuottttuso.
+...outtttrtttsso..
+...outsttrtttsso..
+...otssttrtttsso..
+...osssttrtttsso..
+...otttttrtttsso..
+...otttttrtttsso..
+...oottttottsoo...
+.....otttottso....
+......ottotso.....
+.......oo.oo......
+""")
+_VEST10_N = (15, 37, """
+..oooo.......oooo.
+.osuuuooooooossso.
+.osuuuuuttttttsso.
+.osuuuutttttttsso.
+..osuuuuttttttsso.
+...ouuutttttttso..
+...osutttttttsso..
+...osttuuuuurtso..
+...osttuuuuursso..
+...otsssssssssso..
+...otttttttsssso..
+...otttttttsssso..
+...otttttttsssso..
+...ooooooooooooo..
+""")
+_VEST10_E = (16, 37, """
+....ooooo.........
+...ouuuuto........
+...ouuuttto.......
+...ouutttttuo.....
+...outttttttuo....
+...outtttttttsuo..
+...outtttttttsso..
+...outtttttttsso..
+...outtttttttsso..
+...outtttttttsso..
+...outtttttttsso..
+...oooottttttsso..
+.......ootttsso...
+.........ootso....
+...........ooo....
+""")
+_VEST10_W = (16, 37, """
+.........ooooo....
+........otsusso...
+.......otttsuso...
+.....outttttuuo...
+....outttttttuo...
+..ouuttttttttso...
+..ouuttttttttso...
+..ouuttttttttso...
+..ouuttttttttso...
+..ouuttttttttso...
+..ouuttttttttso...
+..ouuttttttoooo...
+...ouutttoo.......
+....outoo.........
+....ooo...........
+""")
+ITEMS['vest'] = {'S': _VEST10_S, 'E': _VEST10_E, 'N': _VEST10_N, 'W': _VEST10_W}
+
+# ---- THE JACKET, round 1 (new; outerwear; today's pl_outer_jacket: open, long sleeves, a collar, hip length). Worn over the
+# TEE with her trousers and boots. An olive bomber, CLOSED by a 2 px zip (its lit edge over its dark line), CROPPED at the
+# waist on a 2-row rib band in the light step (the tee showing under it, where the sweater runs to the hip), the body bloused
+# a pixel over the band, a rib stand collar round the neck, full sleeves gathered into lit rib cuffs. Told apart by its
+# outline: the crop at the waist, the collar standing round the neck; from behind the collar's rib across the nape, the light
+# on the left blade, a tapered shade plane pulled toward the hand on her right hip, the rib band.
+_JACKET_S = (14, 37, """
+......outututo......
+..ouuttututututsso..
+.ouuutttturttttssso.
+.ouuttttturttttssso.
+.outttttturtttsssso.
+.ottstttturtttsssso.
+..osstttturtttssso..
+...ouutuutuutuuto...
+...outuutuutuutuo...
+...oooooooooooooo...
+""")
+_JACKET_N = (15, 37, """
+..oooo.......oooo.
+.ouuuututututttso.
+.ouuuuuutttttttso.
+.ouuuuutttttttsso.
+..ouuuutttttttsso.
+..ouutttttsstssso.
+..outttttsssstsso.
+...ouutuutuutuuo..
+...outuutuutuuto..
+...ooooooooooooo..
+""")
+_JACKET_E = (16, 37, """
+...ooooooo........
+..ouuuuttttttuo...
+.ouuuttttttttsuuo.
+.outtttttttttsuuo.
+.outtttttttttsuuo.
+.outtttttttssuuo..
+.outtttttttssuuo..
+..ouutuutuutuuo...
+..outuutuutuuto...
+..ooooooooooooo...
+""")
+_JACKET_W = (16, 37, """
+........ooooooo...
+...outtttttsssso..
+.ouuuttttttttssso.
+.ouuuttttttttttso.
+.ouuuttttttttttso.
+..ouuuuttttttttso.
+..ouuuuttttttttso.
+...ouutuutuutuuo..
+...otuutuutuutuo..
+...ooooooooooooo..
+""")
+_JACKET_FRONT_N0 = (11, 37, """
+....ooo.
+...ouuto
+..ouuuto
+..ouuuto
+..ouutto
+...outto
+..outso.
+..outso.
+..outso.
+..otsso.
+.outuo..
+.outuo..
+""")
+ITEMS['jacket'] = {'S': _JACKET_S, 'E': _JACKET_E, 'N': _JACKET_N, 'W': _JACKET_W}
+ITEM_FRONT['jacket'] = dict(ITEM_FRONT['cardigan'], N=[_JACKET_FRONT_N0, _CARDI10_FRONT_N1])
+ITEM_SLOT['jacket'] = ('outer', 'pl_outer_jacket', _OUTER_SLOT)
+ITEM_PAL['jacket'] = {'r': '#262a1a', 's': '#3e4426', 't': '#5e6838', 'u': '#aab26c'}
+OUTER_OVER['jacket'] = 'tee'
+
+# ---- THE BARN COAT, round 1 (new; outerwear; today's pl_outer_barncoat: open, a contrasting corduroy collar, flap pockets,
+# hip length). Worn over the TEE with her trousers and boots. A brown duck canvas coat, CLOSED down a placket (its lit edge
+# over its dark line), BOXY and straight from the shoulders to the upper thigh (no waist), a corduroy collar in a second ramp
+# ('outer2', l m n q): from the front two points spread on the upper chest, from behind a rounded collar dipping at the nape;
+# two patch pockets at the hips, each flap a lit top over a shade line (no outline bars); straight sleeves to lit cuffs. Told
+# apart by its outline: the length and the boxy straight sides (the jacket is cropped and bloused, the cardigan open).
+_BARN_S = (15, 37, """
+..ooooo.....oooo..
+.oqqnno....onnmmo.
+otqqnnmo..omnnmso.
+.ouuqnmo..omnotso.
+.ouutttturttttsso.
+.outtttttuttttsso.
+.otstttturttttsso.
+.osstttturttttsso.
+.ostttturtttttsso.
+.otttttturttttsso.
+.ouuuuuturtuuuuso.
+.osssssturtssssso.
+.otttttturtttttso.
+.otttttturttttsso.
+.otttttturttttsso.
+.osssssssrsssssso.
+.oooooooooooooooo.
+""")
+_BARN_N = (15, 37, """
+..oooo.......oooo.
+.oqqqqooooooonnmo.
+.oqqqqnnnnnnmmmso.
+.ouuoqnnnnmmotsso.
+.ouuutonnmotttsso.
+.ouuuttooottttsso.
+.ouutttttttsttsso.
+.outtttttttsstsso.
+.otttttttttssstso.
+.otttttttttttssso.
+.ottttttttttsssso.
+.ottttttttttsssso.
+.ottttttttttsssso.
+.ottttttttttsssso.
+.ottttttttttsssso.
+.osssssssssssssso.
+.oooooooooooooooo.
+""")
+_BARN_E = (16, 37, """
+...ooooooo........
+..oqqqnnmoqqnno...
+.ouuuttttttqqno...
+.ouuttttttttnno...
+.outttttttttuo....
+.outtttttttssuo...
+.outtttttttssuo...
+.outtttttttssuo...
+.outtttttttssuo...
+.outtttttttssuo...
+.outttttuuuusuo...
+.outttttsssssso...
+.outtttttttssuo...
+.outtttttttssuo...
+.outtttttttssuo...
+.osssssssssssso...
+.oooooooooooooo...
+""")
+_BARN_W = (16, 37, """
+........ooooooo...
+...ommmmomnnqqqo..
+...ommmttttttuuuo.
+...ommttttttttuuo.
+....outttttttttuo.
+...ouuuttttttttso.
+...ouuuttttttttso.
+...ouuuttttttttso.
+...ouuuttttttttso.
+...ouuuttttttttso.
+...ouuuuuutttttso.
+...ouuuuuutttttso.
+...ouuuttttttttso.
+...ouuuttttttttso.
+...ouuuttttttttso.
+...ouuuuuuuuuuuuo.
+...oooooooooooooo.
+""")
+ITEMS['barncoat'] = {'S': _BARN_S, 'E': _BARN_E, 'N': _BARN_N, 'W': _BARN_W}
+ITEM_FRONT['barncoat'] = dict(ITEM_FRONT['cardigan'])
+ITEM_SLOT['barncoat'] = ('outer', 'pl_outer_barncoat', dict(_OUTER_SLOT, outer2=('outer2', 'cloth', {'l': 1, 'm': 2, 'n': 3, 'q': 4})))
+ITEM_PAL['barncoat'] = {'r': '#2e2218', 's': '#4a3826', 't': '#6e5638', 'u': '#9a7c52',
+                        'l': '#4a3c28', 'm': '#76603e', 'n': '#a08658', 'q': '#c4ae7e'}
+OUTER_OVER['barncoat'] = 'tee'
+
+# ---- THE OVERALLS, round 1 (new; outerwear; today's pl_outer_overalls: a bib and straps over a top, the legs over the
+# trousers). Worn over the LONG TEE, with her boots; the legs cover her trousers. Dark denim: a bib from the bust to the waist
+# with a lit top hem and a pocket (a lit top), 2 px straps over the shoulders (crossing on the back into the back panel, so
+# they read as part of the garment, not a harness), legs a pixel wider than her trousers parted by one inseam line, a 2-row
+# lit turned cuff at the boot tops. Told apart by its outline: the legs to the boots (no other outer reaches below the hip
+# but the apron's panel to the knee), the bib and straps.
+_OVERALLS_S = (15, 38, """
+....uu.......uu...
+....uu.......ut...
+....ut.......ts...
+...ouuuuuuuuutso..
+...outtuuuuutsso..
+...otttttttttsso..
+...otttttttttsso..
+...ostttttttttso..
+..ouuuuuttttttsso.
+..ottttttttttttso.
+..ottttttttttttso.
+.outttttotttttsso.
+.outttttotttttsso.
+.outttttotttttsso.
+.outttttotttttsso.
+.outttttotttttsso.
+.ouuuuuuouuuuutto.
+.ottttttotttttsso.
+.oooooooooooooooo.
+""")
+_OVERALLS_N = (15, 38, """
+....ut.......ts...
+.....ut.....ts....
+......ut...ts.....
+.......ut.ts......
+........uts.......
+.......tsut.......
+...o..ts..ut...o..
+..ouuuuuuuuuuuso..
+..otttttttttttsso.
+..otttttttttttsso.
+..otttttttttttsso.
+.outttttotttttsso.
+.outttttotttttsso.
+.outttttotttttsso.
+.outttttotttttsso.
+.outttttotttttsso.
+.ouuuuuuouuuuutto.
+.ottttttotttttsso.
+.oooooooooooooooo.
+""")
+_OVERALLS_E = (16, 38, """
+.........ut.......
+....uu....ut......
+....uu.....ut.....
+....uu.....uuuto..
+....uu.....uttso..
+....uu.....uttso..
+....uu.....uttso..
+..ouuuuuuuuuuuso..
+..outttttttttsso..
+..outttttttttsso..
+..outttttttttsso..
+..outttttttttso...
+..outttttttttso...
+..outtsutttttso...
+..outtsutttttso...
+..outtoutttttso...
+..ouuuoouuuuuuo...
+..otttoottttsso...
+..ooooooooooooo...
+""")
+_OVERALLS_W = (16, 38, """
+.......ts.........
+......ts....uu....
+.....ts.....uu....
+..otsss.....uu....
+..outts.....uu....
+..outts.....uu....
+..outts.....uu....
+..oussssssssssuo..
+..ouutttttttttuo..
+..ouutttttttttuo..
+..ouutttttttttuo..
+...outttttttttuo..
+...outttttttttuo..
+...outttttsuttuo..
+...outttttsuttuo..
+...outttttsottuo..
+...ossssssoossuo..
+...ouuttttoottto..
+...ooooooooooooo..
+""")
+ITEMS['overalls'] = {'S': _OVERALLS_S, 'E': _OVERALLS_E, 'N': _OVERALLS_N, 'W': _OVERALLS_W}
+ITEM_SLOT['overalls'] = ('outer', 'pl_outer_overalls', _OUTER_SLOT)
+ITEM_PAL['overalls'] = {'r': '#161c2c', 's': '#283656', 't': '#3c5078', 'u': '#566c94'}
+OUTER_OVER['overalls'] = 'longtee'
