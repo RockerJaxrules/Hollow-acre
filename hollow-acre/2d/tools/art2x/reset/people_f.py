@@ -1,5 +1,5 @@
 """The townsfolk redrawn at her density (P3 of the reset), round 1: the people of the first evening on the women's side,
-Caitlyn. Every pixel typed by hand, on HER locked proportions
+Caitlyn and Agnes. Every pixel typed by hand, on HER locked proportions
 (her_r21: the head 20 rows from crown to chin line, the face centred on x24, the soles on y61, the frame 48x64, the anchor
 (24, 60)), under her light (top left), her outline (#2e1a01) and her way of drawing an eye.
 
@@ -589,4 +589,428 @@ IDLE['mae'] = {
     'N': {1: {'armr': ('armr', 0, 1), 'arml': ('arml', 0, 1)},
           2: {'armr': ('armr', 0, 1), 'arml': ('arml', 0, 1), 'tail': ('tail_b', 0, 0)}, 3: {}},
     'W': {1: {'arm': ('arm', 0, 1)}, 2: {'arm': ('arm', 0, 1), 'tail': ('tail_b', 0, 0)}, 3: 'blink'},
+}
+
+# ======================================================================================================================
+# AGNES (id agnes, about 80): small and stooped, white hair in a high bun, glasses, a purple dress with a pale collar and
+# cuffs, dark shoes. Who she is at 1x: the bun, the head sunk between the shoulders, the hands folded in front.
+#   height    her head is the player's own size, but it sits 8 rows lower (the crown without the bun on y24, the player's on y16);
+#             with the bun she stands 45 rows, her body 18 rows under the chin where the player's has 26
+#   stoop     facing S the chin's line lies over the collar and the shoulders rise beside the jaw, no neck; side on the back
+#             is a round hump and the face hangs forward of the toes (the nose 7 px past the shoe); from behind the hump
+#             and the collar cover the nape
+#   head      the hair swept up to the bun from every side, the ears bare, the nape's skin showing under it from behind (a
+#             bob with a bun on it is another hairdo); pale brows, a heavy lid over a small eye, soft lines from the nose to
+#             the mouth, the lips thin
+#   glasses   thin round rims in slate, not Caitlyn's square black ones
+#   dress     plum purple to the ankle, long sleeves, gathers under the folded hands, a lit hem; a pale round collar
+# ======================================================================================================================
+_SA = {'1': SKIN_PEACH[1], '2': '#d58c74', '3': '#f3c4a2', '4': '#fde0bd'}          # the player's, a little paler and cooler
+RAMPS['agnes'] = {
+    'skin': dict(_SA, b=mix(_SA['3'], T('cloth', 'red', 4), 0.30), p=mix(_SA['2'], T('cloth', 'red', 2), 0.55)),
+    'eye': {'w': T('glass', 'glass', 3), 'g': T('cloth', 'white', 5), 'i': '#33507e', 'j': '#7fa6cc'},          # blue
+    'hair': {'A': '#3d3846', 'B': '#76728a', 'C': '#a5a3b5', 'D': '#cfccd2', 'E': '#eeeae4', 'F': '#fffdf6',    # white, cool shades
+             'V': '#5a3a3c', 'e': '#c9b3ad'},
+    'glasses': {'k': '#35384a'},
+    'dress': {'l': '#271a3d', 'm': '#422b61', 'n': '#5f4086', 'q': '#835ca8'},
+    'collar': {'x': '#b7b0c4', 'y': '#f4ede0'},
+    'shoes': {'W': '#1f1a26', 'X': '#332c3a', 'Y': '#4e4452', 'Z': '#7d7078'},
+}
+LOOKS['agnes'] = {
+    'funeral': {'dress': {'l': '#141218', 'm': '#25222c', 'n': '#38343f', 'q': '#5a5563'},        # black, the collar greyer
+                'collar': {'x': '#8f8a9c', 'y': '#cfc9cc'}},
+}
+PARTS['agnes'] = {
+    'S': [
+        ('neck', 15, 42, """
+oo...............oo
+.oo1111111111111oo.
+..oo11111111111oo..
+"""),
+        ('skirt', 13, 53, """
+..oqnmqnnllllnnmnnmlo..
+.oqqnmqnnmnnnmnnmnmmlo.
+oqqnnmqqnmmnnnmnnnmnmlo
+oqqqnmqqnnmnnnmmnnmnmlo
+oqqqnnqqqnnnnnnnnnmmmlo
+.ooooZYXXoooooYXXWoooo.
+....oZYXXo...oYXXWo....
+....oZYXXo...oYXXWo....
+....oooooo...oooooo....
+"""),
+        ('body', 12, 41, """
+..oo.................oo..
+.oqqn...............nmmo.
+oqqnnyy...........xxnnmmo
+oqqnmlyyyyyxlyyyyxxlnmmlo
+oqqnmlnxyyxnnnxyxxnlnmmlo
+oqqnmlqnnnnnnnnmmmmlnmmlo
+oqqnmlqnnnnnmnnmmmmlnmmlo
+oqqnnmlnnnnnmnnmmmlnnmmlo
+oqqqnnnmlnnnmnnmmlnnnmmlo
+onqqqnnnyy43332xxnnnnnmlo
+.omnnnnnyx43232xxnnnmmlo.
+..ollmmmlo3212olmmmmllo..
+"""),
+        ('head', 12, 17, """
+..........ooooo..........
+........ooEFFEDoo........
+.......oEFFECEDDCo.......
+.......oEFEDCEEDCo.......
+.......oEEDCEEDDBo.......
+.......oDDCCDDDCBo.......
+.....oooBCCCCCCBBooo.....
+...ooDEFEEDDCDDEEDDCoo...
+..oDEFFEEDDDCDDEEEDDDCo..
+.oDEFFEEDDDCDDDEEEDDDCCo.
+.oEFFEEDDDCCBCCDDEEDDCCo.
+oDEFEDCCB2222222BCCDEDCBo
+oDEEDCB23444433332BCDDCBo
+oDEDCB2344444333332BCDCBo
+oDEDCB3eee44333eee2BCDCBo
+oDDCB3kkkk33433kkkk2BCDBo
+o33CBk3333k343k3333kBC22o
+o32CBkVVVVkkkkkVVVVkBC12o
+o321Bkwgjwk343kwgjwkB112o
+o4321k2ii2k343k2ii2k112o.
+.oo233kkkk33423kkkk221o..
+...o3bbb323333323bbb2o...
+...o33b32p33333p23b32o...
+....o23333ppppp33332o....
+....o223333222333222o....
+.....oo22333333222oo.....
+.......ooooooooooo.......
+"""),
+    ],
+    'E': [
+        ('neck', 19, 40, """
+oo1.........
+..o11.......
+...o1111....
+....11111...
+........11oo
+"""),
+        ('skirt', 12, 53, """
+..oqqnmqnnnmnnnmmlo...
+.oqqnnmqqnnmnnnnmmlo..
+.oqqqnmqqnnmnnnnnmmlo.
+oqqqnnmqqnnnmnnnnmmmlo
+oqqqqnqqqnnnnnnnnmmmlo
+.oooooWXoooZYXXoooooo.
+.....oWXXXoZYXXXo.....
+.....oWXXXoZZYYXXo....
+.....ooooooooooooo....
+"""),
+        ('body', 11, 40, """
+.....oooyyx............
+...ooqqnyyyx...........
+..oqqnnnyyyyyx.........
+.oqqnnnnmxyyyyyxxo.....
+.oqqnnlqqqnnmlxyyxno...
+oqqnnnlqqqnnmlnnxmmo...
+oqqnnnlqqqnnmlnnnmmo...
+oqnnnmlqqnnnmlnnnnmo...
+oqnnnmlqqnnnnmlnnnmmo..
+.onnnmlqqqnnnnnmmlmooo.
+..onnmlnqqnnnnnnmyx432o
+..onnmmlmnnnnnnmmyx321o
+...onnmmllllllllllmooo.
+"""),
+        ('head', 12, 17, """
+.......ooooo.............
+.....ooEFFEDoo...........
+....oEFFECEDDCo..........
+....oEFEDCEEDCo..........
+....oEEDCEEDDBo..........
+....oDDCCDDDCBo..........
+....ooCBBCCCCBooooo......
+...ooDEDCCDEEEDDDCoo.....
+..oDEEDDCDEFFEEDDDDCo....
+.oDEEDDCDEFFEEEDDDDCCo...
+.oEEDDCDDEFFEEDDDCCB2o...
+oDEEDCDDEEFEEDDCCB234o...
+oDEDDCDDEEEEDDCB23344o...
+oDEDCCDDEEEDDCB233444o...
+oDDDCCDEEEDDCB2333eee4o..
+oDDCCDDEEDDCB2333kkk34o..
+.oDCCDDEDCB33233k333k4o..
+.oCCDDDDCB3232kkkVVVk4o..
+..oCDDDCCB321333kwgik34o.
+...oCDDCBA232333k2ijk332o
+....oCCBA22333333kkk3332o
+.....ooo12233bbb333332oo.
+.......oo1223bb3233ppo...
+..........122333233333o..
+...........11223333332o..
+.............11o233332o..
+................oooooo...
+"""),
+    ],
+    'N': [
+        ('neck', 18, 40, """
+o22222222211o
+o22222222211o
+"""),
+        ('head', 12, 17, """
+..........ooooo..........
+........ooEFFEDoo........
+.......oEFFEDEDDCo.......
+.......oEFEDCDEDCo.......
+.......oEEDDCEEDBo.......
+.......oDDCDDCDCBo.......
+.....oooBCCBCCBCBooo.....
+...ooDEFEDDCDCDEEDDCoo...
+..oDEFFEEDDCDCDEEEDDDCo..
+.oDEFFEEDDDCDDCDEEEDDDCo.
+.oEFFEEDDDCDDDCDDEEDDDCo.
+oDEFFEDDDCDDDDDCDDEEDDCBo
+oDEFEEDDDCDDDDDCDDEEDDCBo
+oDEEEDDDCCDDDDDCCDDEDDCBo
+oDEEDDDDCDDDDDDDCDDEDCCBo
+oDDEDDDCCDDDDDDDCCDDDCCBo
+o33CDDDDCDDDDDDDDCDDCB22o
+o32BDDDCCDDDDDDDDCCDCB12o
+o212BDDCDDDDDDDDCDCCB112o
+.o222BCDCDDDDDDCDCCB112o.
+..oo22BCDCDDDDCDCCB11oo..
+....o22BCCDCDCCBBB11o....
+.....o222BBBBBBB211o.....
+"""),
+        ('skirt', 13, 53, """
+..oqnmqnnmnnnnnmnnmlo..
+.oqqnmqnnmnnnmnnmnmmlo.
+oqqnnmqqnmmnnnmnnnmnmlo
+oqqqnmqqnnmnnnmmnnmnmlo
+oqqqnnqqqnnnnnnnnnmmmlo
+.ooooYXXXoooooXXXWoooo.
+....oYXXXo...oXXXWo....
+....oYXXXo...oXXXWo....
+....oooooo...oooooo....
+"""),
+        ('body', 12, 40, """
+..oooooyyyyyyyyyxxooooo..
+.oqqqnxyyyyyyyyyxxxnnmmo.
+oqqqnnqxxxxxxxxxxxnnnnmmo
+oqqnnlqqqnnnnnnnmmmlnnmmo
+oqqnnlqqnnnnnnnnmmmlnnmmo
+oqqnnlqqnnnnnnnnmmmlnnmmo
+oqqnmlqqnnnnnnnmmmmlnmmlo
+oqqnmlqnnnnnnnnmmmmlnmmlo
+oqqnnmlqnnnnnnnmmmlnnmmlo
+onqnnmlqnnnnnnnmmmlnnmmlo
+.olnnmmlqnnnnnmmmlnmmllo.
+..ollmmlqnnnnnnmmlmmllo..
+...olllnnnnnnnnmmmlllo...
+"""),
+    ],
+    'W': [
+        ('neck', 20, 40, """
+.......1oo
+......11o.
+.111111o..
+.11111....
+oo111.....
+"""),
+        ('skirt', 16, 53, """
+..ooqqnmqnnnmnnnmmlo..
+.oqqnnnmqqnnmnnnnmmlo.
+oqqqnnnmqqnnmnnnnmmlo.
+oqqqnnnmqqnnnmnnnmmmlo
+oqqqqnnnqqqnnnnnnmmmlo
+.ooooooZYYXoooXWooooo.
+....oZYYXXoXXXWo......
+....oZZYYXXoXXXWo.....
+....ooooooooooooo.....
+"""),
+        ('body', 16, 40, """
+............xyyooo....
+...........xyyynmmoo..
+.........xyyyyynnnmmo.
+....onxyyyyyxqnnnmmo..
+...onxyyxlqqqnnmlnmmo.
+...onqxnnlqqqnnmlnnmmo
+...oqqnnnlqqqnnmlnnmmo
+...oqnnnnlqqnnnmlnnmmo
+..oqqnnnlqqnnnnmlnnmmo
+.oooqlqqqnnnnnnmlnmmo.
+o443yyqnnnnnnmmlnmmo..
+o332xynnnnnnmmlmmmo...
+.ooonllllllllllmmmo...
+"""),
+        ('head', 13, 17, """
+.............ooooo.......
+...........ooEFFEDoo.....
+..........oEFFEDCDDCo....
+..........oEFEDCDDCCo....
+..........oEEDDCDDCBo....
+..........oDDCDDCDCBo....
+......oooooDCCCCBBCoo....
+.....ooDEFFEDDDCCDCDoo...
+....oDEFFFEEDDDCDDDDCCo..
+...oDEFFFEEDDDDCDDDDDCCo.
+...o3BDEFFEEDDDDCDDDDCCo.
+...o443BCDEEEEDDDCDDDDCBo
+...o44433BCDEEEDDDCDDDCBo
+...o444333BCDEEDDDDCDDCBo
+..o4eee4333BCDEEDDCCDDCBo
+..o43kkk3333BCDEDDDCCDCBo
+..o4k333k33233BCDDDCCDCo.
+..o4kVVVkkk2323BCDDDCCBo.
+.o44kigwk3332123BCDDCBo..
+o434kji2k3332232ABCDCo...
+o4333kkk333333222ABCCo...
+.oo3333333bbb33221ooo....
+...opp3323bb33221oo......
+..o433332333332211.......
+...o43333333332211.......
+...o233332o11............
+...oooooo................
+"""),
+    ],
+}
+VARIANTS['agnes'] = {
+    'S': {
+        'body_b': (12, 42, """
+..oo.................oo..
+.oqqn...............nmmo.
+oqqnnyy...........xxnnmmo
+oqqnmlyyyyyxlyyyyxxlnmmlo
+oqqnmlnxyyxnnnxyxxnlnmmlo
+oqqnmlqnnnnnnnnmmmmlnmmlo
+oqqnnmlnnnnnmnnmmmlnnmmlo
+oqqqnnnmlnnnmnnmmlnnnmmlo
+onqqqnnnyy43332xxnnnnnmlo
+.omnnnnnyx43232xxnnnmmlo.
+..ollmmmlo3212olmmmmllo..
+"""),
+        'body_c': (12, 42, """
+..oo.................oo..
+.oqqn...............nmmo.
+oqqnnyy...........xxnnmmo
+oqqnmlyyyyyxlyyyyxxlnmmlo
+oqqnmlnxyyxnnnxyxxnlnmmlo
+oqqnmlqnnnnnnnnmmmmlnmmlo
+oqqnmlqnnnnnmnnmmmmlnmmlo
+oqqnnmlnnnnnmnnmmmlnnmmlo
+oqqqnnnmlnnnmnnmmlnnnmmlo
+onqqqnnnyy43332xxnnnnnmlo
+.omnnnnnyx43232xxnnnmmlo.
+..ollmmmlo3212olmmmmllo..
+"""),
+        'blink': (18, 34, """
+3333.....3333
+2222.....2222
+VVVV.....VVVV
+"""),
+    },
+    'E': {
+        'body_b': (11, 41, """
+.....oooyyx............
+...ooqqnyyyx...........
+..oqqnnnyyyyyx.........
+.oqqnnnnmxyyyyyxxo.....
+.oqqnnlqqqnnmlxyyxno...
+oqqnnnlqqqnnmlnnxmmo...
+oqqnnnlqqqnnmlnnnmmo...
+oqnnnmlqqnnnnmlnnnmmo..
+.onnnmlqqqnnnnnmmlmooo.
+..onnmlnqqnnnnnnmyx432o
+..onnmmlmnnnnnnmmyx321o
+...onnmmllllllllllmooo.
+"""),
+        'body_c': (11, 41, """
+.....oooyyx............
+...ooqqnyyyx...........
+..oqqnnnyyyyyx.........
+.oqqnnnnmxyyyyyxxo.....
+.oqqnnlqqqnnmlxyyxno...
+oqqnnnlqqqnnmlnnxmmo...
+oqqnnnlqqqnnmlnnnmmo...
+oqnnnmlqqnnnmlnnnnmo...
+oqnnnmlqqnnnnmlnnnmmo..
+.onnnmlqqqnnnnnmmlmooo.
+..onnmlnqqnnnnnnmyx432o
+..onnmmlmnnnnnnmmyx321o
+...onnmmllllllllllmooo.
+"""),
+        'blink': (29, 34, """
+333
+222
+VVV
+"""),
+    },
+    'N': {
+        'body_b': (12, 41, """
+..oooooyyyyyyyyyxxooooo..
+.oqqqnxyyyyyyyyyxxxnnmmo.
+oqqqnnqxxxxxxxxxxxnnnnmmo
+oqqnnlqqqnnnnnnnmmmlnnmmo
+oqqnnlqqnnnnnnnnmmmlnnmmo
+oqqnnlqqnnnnnnnnmmmlnnmmo
+oqqnmlqqnnnnnnnmmmmlnmmlo
+oqqnnmlqnnnnnnnmmmlnnmmlo
+onqnnmlqnnnnnnnmmmlnnmmlo
+.olnnmmlqnnnnnmmmlnmmllo.
+..ollmmlqnnnnnnmmlmmllo..
+...olllnnnnnnnnmmmlllo...
+"""),
+        'body_c': (12, 41, """
+..oooooyyyyyyyyyxxooooo..
+.oqqqnxyyyyyyyyyxxxnnmmo.
+oqqqnnqxxxxxxxxxxxnnnnmmo
+oqqnnlqqqnnnnnnnmmmlnnmmo
+oqqnnlqqnnnnnnnnmmmlnnmmo
+oqqnnlqqnnnnnnnnmmmlnnmmo
+oqqnmlqqnnnnnnnmmmmlnmmlo
+oqqnmlqnnnnnnnnmmmmlnmmlo
+oqqnnmlqnnnnnnnmmmlnnmmlo
+onqnnmlqnnnnnnnmmmlnnmmlo
+.olnnmmlqnnnnnmmmlnmmllo.
+..ollmmlqnnnnnnmmlmmllo..
+...olllnnnnnnnnmmmlllo...
+"""),
+    },
+    'W': {
+        'body_b': (16, 41, """
+............xyyooo....
+...........xyyynmmoo..
+.........xyyyyynnnmmo.
+....onxyyyyyxqnnnmmo..
+...onxyyxlqqqnnmlnmmo.
+...onqxnnlqqqnnmlnnmmo
+...oqqnnnlqqqnnmlnnmmo
+..oqqnnnlqqnnnnmlnnmmo
+.oooqlqqqnnnnnnmlnmmo.
+o443yyqnnnnnnmmlnmmo..
+o332xynnnnnnmmlmmmo...
+.ooonllllllllllmmmo...
+"""),
+        'body_c': (16, 41, """
+............xyyooo....
+...........xyyynmmoo..
+.........xyyyyynnnmmo.
+....onxyyyyyxqnnnmmo..
+...onxyyxlqqqnnmlnmmo.
+...onqxnnlqqqnnmlnnmmo
+...oqqnnnlqqqnnmlnnmmo
+...oqnnnnlqqnnnmlnnmmo
+..oqqnnnlqqnnnnmlnnmmo
+.oooqlqqqnnnnnnmlnmmo.
+o443yyqnnnnnnmmlnmmo..
+o332xynnnnnnmmlmmmo...
+.ooonllllllllllmmmo...
+"""),
+        'blink': (18, 34, """
+333
+222
+VVV
+"""),
+    },
+}
+# the breath: frame 1 the shoulders and the collar sink a row, the hands hold; frame 2 the arms and the hands follow
+IDLE['agnes'] = {
+    'S': {1: {'body': ('body_b', 0, 0)}, 2: {'body': ('body_c', 0, 0)}, 3: 'blink'},
+    'E': {1: {'body': ('body_b', 0, 0)}, 2: {'body': ('body_c', 0, 0)}, 3: 'blink'},
+    'N': {1: {'body': ('body_b', 0, 0)}, 2: {'body': ('body_c', 0, 0)}, 3: {}},
+    'W': {1: {'body': ('body_b', 0, 0)}, 2: {'body': ('body_c', 0, 0)}, 3: 'blink'},
 }
