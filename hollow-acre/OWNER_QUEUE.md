@@ -723,9 +723,11 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       portraits are the reference, full and at their size, and the pass is within 0.5 of the best of them in both critiques. Adult women
       as already ruled; children never. Each needs the script's six faces: neutral, warm, laughing, worried, afraid, cold.
   46. THE YARD, ROUND 4 (critic A / B; bar: within 0.5 of the best hidden piece of the same kind in the same critique). Adopted: the house 7.5 / 7.5 by day, dusk
-      and night, the well 7 / 7, the chopping block 7 / 7, how things stand 6.5 / 6.5, the fence across 6.5 / 6. The oak 7 / 7 (bar 7 / 7) reaches the bar;
-      today's oak was cropped in the critics' picture, so the two whole oaks are being compared before it is called a pass. Stand-ins
+      and night, the well 7 / 7, the chopping block 7 / 7, how things stand 6.5 / 6.5, the fence across 6.5 / 6. THE OAK PASSED: 7 / 7 (bar 7 / 7), and
+      two more blind critics, given both oaks whole, scored it 7 / 7 against today's 5 / 5. Small polish later: its trunk ends in a plug, not roots. Stand-ins
       behind ?v3=1: the bushes 6.5 / 6.5 (now better than today's), grass edge 6.5 / 6.5, grass 6 / 5.5, dirt 5.5 / 6, soil 6 / 6. One more targeted
       round: the fence going away 5 / 5 and the woodpile 6.5 / 6 (only ties today's for one critic). The grounds are parked (two rounds
       under 0.5) until the churchyard, which comes next.
+  47. CAITLYN AND AGNES ARE IN THE REBUILT GAME (?v3=1) as stand-ins: the valley, the rooms and the cutscenes, with their own walks and drawn mourning clothes.
+      Hale, Hollis and Silas are being added the same way. Nobody new can sit yet, so they stand beside their chairs.
 
