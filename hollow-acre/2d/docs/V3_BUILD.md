@@ -38,6 +38,7 @@ day 2's road home (8-9), then the promises of chapter 2.
 | Crafting and the house | `store3.js`, `bench3.js`, `night3.js` | storage, the bench screen and its queue, the night things, the Home rating |
 | The redrawn people | `people3.js`, `spr/v3/people/` | one line a person: their new sheets in place of today's wherever they are drawn, their step (frames to a metre, `ns` where N and S differ) and their drawn mourning clothes (art: `tools/art2x/reset/people_f.py`) |
 | The redrawn creatures | `creatures3.js`, `spr/v3/creatures/` | the Hollow's pictures and candle for the hunt and the scenes (the hunt itself is `keep3.js`), the crows, and Tuck's `tuck3Draw` for the chapter that places him. Pictures and table are written by `tools/art2x/reset/creatures_clips.py install`; test: `tools/v3/test_creatures.js` |
+| The chapters | `chap3.js`, `docs/script/CHxx.q.json`, `tools/v3/mkscript.py`, `spr/v3/script/` | plays the written script: quests, the one goal line, everyday talk, who stands where. A chapter is data: its words come from `CHxx.json`, its quests, places and hours from `CHxx.q.json` (checked by hand); `python3 tools/v3/mkscript.py` makes the file the game fetches. Test: `tools/v3/test_chap.js` |
 
 - `tools/build_release.py` `V3FILES` lists the files in load order; a file not written yet is left out. The whole game is one
   script scope, so every top-level name must be unique: start yours with your part's prefix (`t3`, `val3`, `st3`, `tk3`,
@@ -56,9 +57,10 @@ day 2's road home (8-9), then the promises of chapter 2.
 | `kp3Lamp()` | keep3.js | `{lit, oil}` for the farmhouse window |
 | `kp3Kept(day)` | keep3.js | whether the Hollow was kept that night |
 | `sto3Count(item)` / `sto3Take(item, n)` | store3.js | what the farm's chests hold, and taking from them |
+| `cp3Is(cond)` / `cp3F(flag)` | chap3.js | whether a condition of the chapters' tables holds; whether a flag of the script is set. `st3Is` / `st3Done` answer for the script's quest ids too |
 
 Notices (`v3Tell` / `v3On`): `newgame`, `step` {id}, `scene` {id, phase}, `dusk`, `night`, `dawn` {day}, `lamp` {lit}, `share`, `bounds`
-{stone}, `gift` {id}, `craft` {item, n}, `lesson` {id}.
+{stone}, `gift` {id}, `craft` {item, n}, `lesson` {id}, `house` {k, step}, `chapter` {n}, `quest` {id, phase: 'open' | 'step' | 'done', i}.
 
 ## Rules that always hold
 

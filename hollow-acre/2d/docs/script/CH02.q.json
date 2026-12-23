@@ -1,9 +1,12 @@
 {
 "t": "Grandpa’s Promises",
-"card": ["Two", "Grandpa’s Promises"],
+"card": ["Two", "Grandpa’s Promises", "ch2_13_back_door/2"],
 "kept": ["mae", "hollis", "agnes", "ida", "ezra", "gideon"],
 "start": {"flag": ["ch2"], "call": "hens0"},
-"idle": "Keep Grandpa’s promises. The order book says who’s waiting.",
+"mend": ["ch2_nell_measure", "ch2_nell_done"],
+  "dog": {"is": "tuck"},
+  "fests": {"7": {"to": 15}},
+  "idle": "Keep Grandpa’s promises. The order book says who’s waiting.",
 "hours": {
  "hollis": [[7, 18, "garage"]], "wes": [[7, 17, "garage"]], "ezra": [[7, 17, "feed"]], "gideon": [[7, 17.5, "forge"]], "ida": [[8, 16.5, "home"]],
  "june": [[9, 17, "home"]], "silas": [[8, 16.5, "graves"]], "otto": [[5.5, 11, "dock"], [15, 18, "dock"]], "mae": [[7, 18.5, "store"]], "pip": [[15, 18, "store"]],
@@ -86,9 +89,9 @@
 {"id": "ch2_promise_otto", "keep": "otto", "mine": "Something was behind me in the water. There was nothing behind me.",
  "steps": [
   {"do": "talk", "who": "otto", "h": [[6, 11], [15, 18]], "g": "Go fishing with Otto, at the pond. He’s waited twelve years.", "play": "ch2_10g_dock", "fx": {"call": "rod"}},
-  {"do": "tug", "at": ["pond", "dock_end", 0.9, 0], "g": "Cast out, and wait for the third tug.", "low": [["otto", "l", "“Gone! I’d one do that to me in the spring. As long as a church pew, he was.”"]], "play": "ch2_10g_dock/2", "fx": {"odd": "pond", "heart": {"otto": 100}, "give": {"P:fish": 1}, "flag": ["pond"]}}]},
+  {"do": "tug", "at": ["pond", "dock_end", 0.9, 0], "g": "Cast out, and wait for the third tug.", "low": [["otto", "l", "“Gone! I’d one do that to me in the spring. As long as a church pew, he was.”"]], "play": "ch2_10g_dock/2", "fx": {"fear": 14, "odd": "pond", "heart": {"otto": 100}, "give": {"P:fish": 1}, "flag": ["pond"]}}]},
 
-{"id": "ch2_supper_word", "gate": {"all": [{"kept": 4}, {"flag": "picked"}, {"day": [6]}]}, "mine": "Four o’clock, on the square. Bring a coat.",
+{"id": "ch2_supper_word", "night": 1, "gate": {"all": [{"kept": 4}, {"flag": "picked"}, {"day": [6]}]}, "mine": "Four o’clock, on the square. Bring a coat.",
  "steps": [
   {"do": "talk", "who": "mae", "h": [17.4, 20.5], "at": ["farm_lane", "gate"], "g": "Caitlyn’s truck stops at your gate at six. Talk to her.", "play": "ch2_word", "fx": {"mark": "supper", "give": {"I:coat3": 1}, "say": "The Harvest Supper is tomorrow. Four o’clock, on the square."}}]},
 
@@ -98,19 +101,19 @@
   {"do": "use", "at": ["square", "head", 0.9, 0.6], "label": "Pass the salt", "g": "Pass the salt. It’s stopped at your hand.", "tell": ["It goes up the far side, hand to hand. Somebody sets it down by the empty place. Nobody looks at the chair."], "play": "ch2_11_supper/2", "fx": {"energy": 1, "odd": "keeper", "hour": 18.65, "to": ["farm_lane", "gate"]}}],
  "knock": {"since": ["supper", 1], "h": [20, 22], "who": "mae", "at": ["farmhouse", "step"], "step": 0, "play": "ch2_supper_plate", "again": 1, "fx": {"mark": "supper"}}},
 
-{"id": "ch2_bounds", "gate": {"done": "ch2_supper"}, "mine": "It never moved. I never saw it move.",
+{"id": "ch2_bounds", "night": 1, "gate": {"done": "ch2_supper"}, "mine": "It never moved. I never saw it move.",
  "steps": [
   {"do": "go", "at": ["the_acre", "stile"], "r": 2.4, "h": [17.5, 22], "hold": 19.4, "g": "Step over the low fence. The town’s come to watch.", "play": "ch2_12_bounds"},
   {"do": "until", "is": {"any": [{"is": "stones"}, {"is": "walked"}]}, "at": {"is": "stone"}, "hold": 20.4, "h": [17.5, 22], "g": "Touch your lamp to the stones, in order. {n} of 8. The post stays on your right.", "count": "stones"},
-  {"do": "until", "is": {"is": "walked"}, "at": ["farmhouse", "step"], "g": "Go back the way you came."},
-  {"do": "talk", "who": "agnes", "at": ["farmhouse", "step", 1.4, 1.1], "g": "Agnes is still there, with a lantern in each hand.", "play": "ch2_12_bounds/2", "fx": {"give": {"I:keeper_lantern": 1}, "odd": "bounds", "flag": ["keeper_lantern"], "mark": "bounds", "say": "The Keeper’s lantern."}}]},
+  {"do": "until", "is": {"any": [{"is": "walked"}, {"near": [["farm_lane", "stand7"], 7]}]}, "at": ["the_acre", "stile"], "g": "Go back the way you came."},
+  {"do": "talk", "who": "agnes", "at": ["farm_lane", "stand7"], "g": "Agnes is still there, with a lantern in each hand.", "play": "ch2_12_bounds/2", "fx": {"give": {"I:keeper_lantern": 1}, "odd": "bounds", "flag": ["keeper_lantern"], "mark": "bounds", "say": "The Keeper’s lantern."}}]},
 
-{"id": "ch2_back_door", "gate": {"all": [{"done": "ch2_bounds"}, {"since": ["bounds", 1]}]}, "mine": "It was at the door. At noon it was on the hill. There’s straw on my step.", "wake": "cabin",
+{"id": "ch2_back_door", "night": 1, "gate": {"all": [{"done": "ch2_bounds"}, {"since": ["bounds", 1]}]}, "mine": "It was at the door. At noon it was on the hill. There’s straw on my step.", "wake": "cabin",
  "steps": [
   {"do": "use", "at": {"is": "backdoor"}, "hold": 6.66, "label": "Open the back door", "g": "Tuck wants the back door.", "play": "ch2_13_back_door", "then": "bdoor", "fx": {"hour": 12, "odd": "bdoor", "card": 1}}]},
 
 {"id": "ch2_first_chest", "gate": {"is": "bench"},
- "steps": [{"do": "until", "is": {"thing": ["chest", 1]}, "at": {"is": "bench"}, "g": "Make a chest from his pattern. Set it down where you want it."}]},
+ "steps": [{"do": "until", "is": {"thing": ["chest", 1]}, "at": {"is": "bench"}, "has": {"I:plank": 6}, "g": "Make a chest from his pattern. Set it down where you want it."}]},
 
 {"id": "ch2_car_1", "gate": {"after": ["ch2_promise_hollis", 1]}, "mine": "Perfect. Then it stopped at my gate, as if it was tired.",
  "steps": [
@@ -121,7 +124,8 @@
 {"id": "ch2_crow_rattle", "gate": {"done": "ch2_promise_ezra"},
  "steps": [
   {"do": "talk", "who": "ezra", "h": [7, 17], "g": "Ezra has something to say about crows.", "play": "ch2_rattle", "fx": {"teach": "farm", "heart": {"ezra": 40}}},
-  {"do": "until", "is": {"thing": ["rattle", 1]}, "at": {"is": "bench"}, "g": "Make a crow rattle at the farm bench. Stand it by the turnips."}]},
+  {"do": "until", "is": {"bench": "farm"}, "at": {"is": "bench"}, "has": {"I:plank": 4, "I:nails": 10}, "g": "Build a farm bench at Grandpa’s workbench, and set it down."},
+  {"do": "until", "is": {"thing": ["rattle", 1]}, "at": {"is": "farmbench"}, "has": {"I:plank": 2, "I:nails": 4}, "g": "Make a crow rattle at the farm bench. Stand it by the turnips."}]},
 
 {"id": "ch2_promise_agnes", "gate": {"day": [3]}, "mine": "The lamp gets changed. The light doesn’t.",
  "wait": {"agnes": "ch2_agnes_wait"}, "later": {"agnes": "ch2_agnes_frost"},
@@ -133,7 +137,7 @@
 {"id": "ch2_promise_silas", "keep": "silas", "mine": "The same nine stones every year. He’s numbered them.",
  "steps": [
   {"do": "talk", "who": "silas", "h": [8, 16.5], "g": "Help Silas with the churchyard wall. Nine stones, north side.", "play": "ch2_silas_wall"},
-  {"do": "use", "at": [["churchyard", "grave", -6.4, -5.6], ["churchyard", "grave", -5, -5.6], ["churchyard", "grave", -3.6, -5.6], ["churchyard", "grave", -2.2, -5.6], ["churchyard", "grave", -0.8, -5.6], ["churchyard", "grave", 0.6, -5.6], ["churchyard", "grave", 2, -5.6], ["churchyard", "grave", 3.4, -5.6], ["churchyard", "grave", 4.8, -5.6]], "n": 9, "h": [6, 20], "label": "Fit the stone", "anim": "plant", "sfx": "thud", "g": "Fit the stones. They’re numbered. {n} of 9."},
+  {"do": "use", "at": {"row": ["churchyard", "wall", 9]}, "n": 9, "h": [6, 20], "label": "Fit the stone", "anim": "plant", "sfx": "thud", "g": "Fit the stones. They’re numbered. {n} of 9."},
   {"do": "talk", "who": "silas", "h": [8, 16.5], "g": "Tell Silas the wall’s done.", "play": "ch2_silas_done", "fx": {"give": {"I:worms": 12}, "heart": {"silas": 100}, "say": "A dozen worms."}}]},
 
 {"id": "ch2_everett_prints", "gate": {"day": [3]}, "mine": "The same as mine. To the eighth of an inch.",
@@ -152,15 +156,13 @@
   {"do": "use", "at": {"r": "home_june", "spr": "in_table", "dx": 0, "dz": 0.8}, "h": [9, 17], "label": "Write to the land agent", "g": "Write to the land agent, at the post office.", "play": [["", "Pen, paper, and a bottle of ink that’s mostly rust."], ["?", [["To whom it may concern,", [["", "You write it out plainly. The house, the barn, the field. You leave out the hill."]]], ["Please.", [["", "You look at the word for a while. Then you write the rest under it."]]]]]]},
   {"do": "talk", "who": "june", "h": [9, 17], "g": "Give the letter to June.", "play": "ch2_june_letter", "fx": {"give": {"I:stamps": 1}, "heart": {"june": 100}, "say": "A book of stamps."}}]},
 
-{"id": "ch2_nell_mend", "gate": {"day": [4]}, "mine": "He paid her for the roof and then wouldn’t let her on it.",
- "steps": [
-  {"do": "talk", "who": "nell", "at": ["farm_yard", "well", 3.2, 1.4], "h": [6, 12], "g": "Nell’s in your yard, measuring your house.", "play": "ch2_nell_measure"},
-  {"do": "use", "at": ["farmhouse", "door", -3.4, 1.6], "need": {"I:plank": 20}, "take": {"I:plank": 20}, "label": "Stack the planks", "sfx": "thud", "g": "Twenty planks for Nell. Stack them by the ladder."},
-  {"do": "until", "is": {"after": 2}, "idle": 1, "g": "Let Nell work."},
-  {"do": "talk", "who": "nell", "at": ["farm_yard", "well", 3.2, 1.4], "h": [6, 18], "g": "Nell’s done. She’s winding in her tape.", "play": "ch2_nell_done", "fx": {"flag": ["mended"], "heart": {"nell": 100}}},
-  {"do": "until", "opt": 1, "is": {"more": {"furn": 1}}, "g": "Put something on the wall."}]},
-
-{"id": "ch2_market", "gate": {"day": [7, 7]}, "until": {"day": [7, 7], "h": [6, 15.2]},
+{"id": "ch2_nell_mend", "gate": {"day": [4]}, "mine": "He paid her for the roof and then wouldn’t let her on it.", "steps": [
+    {"do": "until", "is": {"house": ["mend", 1]}, "at": {"is": "nell"}, "if": {"is": "nell"}, "h": [7, 17.5], "g": "Nell’s in your yard, measuring your house."},
+    {"do": "until", "is": {"house": ["mend", 2]}, "at": {"is": "planks"}, "has": {"I:plank": 1}, "count": "planks", "g": "Twenty planks for Nell. Stack them by the ladder. {n} of 20."},
+    {"do": "until", "is": {"house": ["mend", 3]}, "idle": 1, "g": "Let Nell work."},
+    {"do": "until", "is": {"house": ["mend", 4]}, "at": {"is": "nell"}, "if": {"is": "nell"}, "h": [6, 17.5], "g": "Nell’s done. She’s winding in her tape.", "fx": {"flag": ["mended"], "heart": {"nell": 40}}},
+    {"do": "until", "opt": 1, "is": {"house": ["mend", 5]}, "at": {"is": "wall"}, "g": "Put something on the wall."}]},
+  {"id": "ch2_market", "gate": {"day": [7, 7]}, "until": {"day": [7, 7], "h": [6, 15.2]},
  "wait": {"orla": "ch2_market_over", "otto": "ch2_market_over", "cora": "ch2_market_over", "hollis": "ch2_market_over", "hale": "ch2_market_over", "abel": "ch2_market_over"},
  "steps": [
   {"do": "go", "at": ["square", "view"], "r": 9, "h": [9, 15], "g": "The Harvest Market’s on the square.", "play": "ch2_market_open"},
@@ -171,9 +173,8 @@
  {"who": "mae", "at": ["farm_lane", "gate"], "dir": "S", "if": {"step": ["ch2_supper_word", 0], "h": [17.4, 20.6]}},
  {"who": "agnes", "at": ["agnes_house", "porch"], "dir": "S", "if": {"step": ["ch2_promise_agnes", 1, 2], "h": [9, 19]}},
  {"who": "hollis", "at": ["farm_lane", "gate", 2.2, 0], "dir": "S", "if": {"step": ["ch2_car_1", 2]}},
- {"who": "nell", "at": ["farm_yard", "well", 3.2, 1.4], "dir": "N", "if": {"any": [{"step": ["ch2_nell_mend", 0], "h": [6, 12]}, {"step": ["ch2_nell_mend", 3], "h": [6, 18]}]}},
  {"who": ["agnes", "hale", "mae", "ida", "hollis", "silas", "gideon", "nell", "ezra", "otto", "june", "dunn", "orla", "abel", "della"], "at": ["farm_lane", "stand"], "dir": "N", "lamp": 1, "thin": [15, 15, 15, 15, 15, 14, 14, 12, 6], "if": {"step": ["ch2_bounds", 0, 2]}},
- {"who": "agnes", "at": ["farmhouse", "step", 1.4, 1.1], "dir": "W", "lamp": 1, "if": {"step": ["ch2_bounds", 3]}}
+ {"who": "agnes", "at": ["farm_lane", "stand7"], "dir": "N", "lamp": 1, "if": {"step": ["ch2_bounds", 3]}}
 ],
 "gather": {"key": "fest", "who": ["agnes", "hale", "mae", "ida", "hollis", "silas", "gideon", "nell", "ezra", "otto", "june", "dunn", "orla", "abel", "della", "wes", "cora", "pip", "tobias", "bram", "maud"], "if": {"any": [{"day": [7, 7], "h": [9, 15.4]}, {"step": ["ch2_supper", 0, 1], "h": [15.4, 22]}]}},
 "props": [
@@ -211,7 +212,7 @@
 "beats": [
  {"if": {"day": [3, 6], "h": [6, 7.5], "out": 1}, "daily": 1, "say": ["The scarecrow’s a pace nearer the house. Where it stood there’s a round of dead grass."], "only": {"is": "nearer"}},
  {"if": {"day": [3, 3], "h": [21, 21.6]}, "say": ["The hens go quiet, all at once."]},
- {"if": {"done": "ch2_tuck", "h": [19, 22], "near": [["farmhouse", "door"], 12]}, "say": ["Tuck goes once round the house, inside the light.", "He sits down facing the hill. He growls, low, one time. Then he puts his chin on his paws."]},
+ {"if": {"done": "ch2_tuck", "h": [19, 22], "near": [["farmhouse", "door"], 12]}, "dog": "growl", "say": ["Tuck goes once round the house, inside the light.", "He sits down facing the hill. He growls, low, one time. Then he puts his chin on his paws."]},
  {"if": {"day": [5, 5], "h": [6, 9], "out": 1}, "say": ["First frost. The yard’s white, except one patch under your window: round, the size of two feet together."]},
  {"if": {"day": [5, 5], "h": [17.6, 19], "out": 1}, "sfx": "caw", "say": ["The crows go over, all of them, not calling. They won’t land on the hill tonight. They sit along your roof instead."]},
  {"if": {"day": [6, 6], "h": [19, 20]}, "sfx": "thud", "say": ["A hammer, in town. One. It stops at eight."]}

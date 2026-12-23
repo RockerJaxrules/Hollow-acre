@@ -113,7 +113,7 @@ def build(name, I):
     for q in Q:
         x = I.get(q['id']);
         if not x: raise SystemExit('%s.q.json: %s is not in INDEX.md' % (name, q['id']))
-        q.setdefault('t', x['t'])
+        q.setdefault('t', x['t'].replace("'", '’'))
         if x['main']: q['main'] = 1
     D.update(T); D['q'] = Q; D['b'] = B; D['o'] = O; check(name, D, I)
     odd = sorted({r[0] for P in O.values() for r in P} - WHEN - set(D.get('when', {})))
