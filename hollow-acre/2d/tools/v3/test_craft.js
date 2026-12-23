@@ -1,0 +1,58 @@
+/* The rebuild's crafting, storage and night-ready house, driven through the real game: clicks, taps and keys.
+   Usage: node tools/v3/test_craft.js <base url of the build> [part] [shots dir]     parts: store, storeph (a phone), off; default all
+   Needs playwright (NODE_PATH) and the build served over http. Prints one line per check, and every page error. */
+const {chromium}=require('playwright');
+const BASE=process.argv[2]||'http://127.0.0.1:8925/bld/test2d_rel367.html',ONLY=process.argv[3]||'',SHOTS=process.argv[4]||'';
+let bad=0,n=0;const ok=(what,v,got)=>{n++;if(!v)bad++;console.log((v?'ok   ':'FAIL ')+what+(v?'':'  got '+JSON.stringify(got)));};
+// a check in the game: true within a few seconds (a tap lands a moment after it's sent), else what it was
+const chk=async(G,what,expr,got)=>{let v=false;for(let i=0;i<30&&!v;i++){try{v=await G.ev(expr);}catch(e){v=false;}if(!v)await sleep(150);}ok(what,v,v?0:await G.ev(got||expr).catch(e=>String(e)));};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function open(b,o={}){const W=o.w||1280,H=o.h||720;
+  const ctx=await b.newContext(o.mob?{viewport:{width:W,height:H},deviceScaleFactor:2,isMobile:true,hasTouch:true}:{viewport:{width:W,height:H},deviceScaleFactor:1});
+  await ctx.route(/fonts\.googleapis|nostr|relay|degmods|peerjs|trystero|version\.json/,r=>r.abort());const pg=await ctx.newPage(),errs=[];
+  pg.on('pageerror',e=>errs.push(String(e.stack||e.message).slice(0,300)));
+  pg.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|net::ERR|favicon|fonts\.g|WebSocket/.test(m.text()))errs.push('console: '+m.text().slice(0,300));});
+  const G={ctx,pg,errs,ev:c=>pg.evaluate(c=>__game.ev(c),c),shot:n=>SHOTS?pg.screenshot({path:SHOTS+'/'+n+'.png'}):0,
+    load:async()=>{await pg.goto(BASE+(o.q===undefined?'?v3=1&sh=1':o.q),{timeout:120000});await pg.waitForFunction(()=>window.__game&&__game.S&&__game.S.mode==='title'&&!document.getElementById('loadScr'),null,{timeout:120000});},
+    // past the story's openings, standing in the yard on a clear morning
+    calm:async(x=0,z=-5.5)=>{for(let r=0;r<3;r++){for(let k=0;k<14;k++){if(await G.ev("S.mode==='play'&&!STG"))break;await G.ev('STG&&stgEnd()');await pg.evaluate(()=>{try{__game.skip();}catch(e){}});await sleep(450);}
+      await G.ev(`(()=>{S.readLetter=true;S.foundCabin=true;P.x=${x};P.z=${z};P.dir='S';P.fx=0;P.fz=1;P.anim=null;for(const e of document.querySelectorAll('.sheet:not([hidden])'))e.hidden=true;S.paused=false;
+        for(const i of ['stgTap','stgBars','stgCap'])$(i)&&$(i).classList.remove('on');if(!STG&&cine&&cine.stage)cine=null;})()`);await sleep(600);}},
+    fresh:async()=>{await G.load();await pg.click('#begin');await sleep(700);await pg.click('#cGo');await sleep(900);await G.calm();},
+    // (on a busy machine the emulated finger can stay down so long that the browser makes no click of it: only then, tap again)
+    press:async s=>{const L=pg.locator(s).first();if(!o.mob)return L.click({timeout:5000});for(let i=0;i<3;i++){const c=await pg.evaluate(()=>{if(window.__ck===undefined){window.__ck=0;addEventListener('click',()=>{__ck++;},true);}return __ck;});
+      await L.tap({timeout:5000});for(let k=0;k<8;k++){if(await pg.evaluate(()=>__ck)>c)return;await sleep(100);}}},
+    // stand at a thing and use it the way a player does: a tap or a click on it in the world
+    use:async(x,z,up=10)=>{await G.ev(`(()=>{P.x=${x};P.z=${z}+.75;P.dir='N';P.fx=0;P.fz=-1;S.slotSel=0;TAP.auto=null;})()`);await sleep(500);
+      const [X,Y]=await G.ev(`(()=>{const r=view.getBoundingClientRect();return [r.left+sx(${x})*r.width/VW,r.top+(sz(${z})-${up})*r.height/VH];})()`);if(o.mob)await pg.touchscreen.tap(X,Y);else await pg.mouse.click(X,Y);await sleep(600);},
+    // hold a thing and set it down at x,z
+    set:async(key,x,z)=>{await G.ev(`holdItem('${key}')`);for(let i=0;i<20&&!await G.ev('PLACE.on');i++)await sleep(150);await G.ev(`(()=>{PLACE.x=${x};PLACE.z=${z};PLACE.manual=true;})()`);await sleep(200);
+      if(o.mob)await pg.locator('#placeOk').tap();else await pg.keyboard.press('Enter');await sleep(400);if(await G.ev('PLACE.on')){await G.ev('placeCancel()');await sleep(200);}}};
+  return G;}
+const PART={};
+const store=mob=>async b=>{{const T=mob?'phone: ':'desktop: ';const G=await open(b,mob?{mob:true,w:390,h:844}:{});await G.fresh();
+  await G.ev(`(()=>{addInv('wood',42);addInv('stone',12);addInv('coal',4);S.basket.push({kind:'turnip',value:6},{kind:'turnip',value:12});iqAdd('stone',3,2);sto3Give('N:chest',1);syncSlots();})()`);
+  await G.set('N:chest',1,-5.5);await chk(G,T+'a chest is set down',('sto3Things().length===1&&!S.paused'),'JSON.stringify(sto3S())');
+  await G.use(1,-5.5);await chk(G,T+'touching it opens it',("!$('sto3').hidden"));
+  const cell=n=>`#sto3Bag .s[aria-label^="${n}"]`;for(const k of ['Wood','Stone','Turnip ×'])await G.press(cell(k));
+  await chk(G,T+'three stacks go in',("sto3Count('wood')===42&&sto3Count('stone')===12&&sto3Count('turnip')===2&&inv('wood')===0&&!S.basket.length"),'JSON.stringify([S.inv,S.basket.length,sto3Things()[0].s])');
+  await G.shot('store_'+(mob?'phone':'desk'));
+  await G.ev("(addInv('wood',7),sto3Paint())");await G.press('#sto3Put');await chk(G,T+'Put away tops up what it has, and leaves the rest',("sto3Count('wood')===49&&inv('coal')===4&&!sto3Count('coal')"));
+  await G.press('#sto3Step');await G.press('#sto3Box .s[aria-label^="Wood"]');await chk(G,T+'half a stack comes out',("inv('wood')===25&&sto3Count('wood')===24"),"[inv('wood'),sto3Count('wood')]");
+  await chk(G,T+'the benches can take from it',("sto3Take('wood',4)===4&&sto3Count('wood')===20&&sto3Take('gem',1)===0"));
+  await G.press('#sto3All');await chk(G,T+'Take all, with grades and values kept',("inv('stone')===12&&S.iq.stone[3]===2&&S.basket.map(b=>b.value).sort().join()==='12,6'&&!sto3Used(STO3.open)"));
+  await G.ev("(()=>{sto3PutLoad(STO3.open,{key:'I:gem',n:2});STO3.keep=S.bagSize;S.bagSize=S.slots.filter(Boolean).length;S.slots=S.slots.filter(Boolean).concat(new Array(36).fill(null)).slice(0,36);sto3Paint();})()");await G.press('#sto3Box .s[aria-label^="Hollow"]');
+  await chk(G,T+'a full bag: it stays in the chest and says so',("sto3Count('gem')===2&&!inv('gem')&&/bag is full/.test($('sto3Say').textContent)"),"$('sto3Say').textContent");await G.ev('S.bagSize=STO3.keep');
+  await G.press('#sto3Col [data-c=sage]');await G.pg.fill('#sto3Name','Seeds & bits');await G.press('#sto3Close');await chk(G,T+'it closes',("$('sto3').hidden&&!S.paused"));
+  if(!mob){await G.use(1,-5.5);await G.pg.keyboard.press('ArrowDown');await G.pg.keyboard.press('ArrowDown');const f=await G.ev("document.activeElement&&$('sto3').contains(document.activeElement)");await G.pg.keyboard.press('Escape');ok(T+'the arrow keys move in it, Esc closes it',f&&await G.ev("$('sto3').hidden"));}
+  await G.ev('saveGame(true)');await G.load();await G.pg.click('#cont');await sleep(1200);
+  await chk(G,T+'saved and back: the chest, its name, colour and stacks',("sto3Things().length===1&&sto3Name(sto3Things()[0])==='Seeds & bits'&&sto3Things()[0].col==='sage'&&sto3Count('gem')===2&&STO3.made.size===1"),'JSON.stringify(sto3S())');
+  ok(T+'no page error',!G.errs.length,G.errs);await G.ctx.close();}};
+PART.store=store(false);PART.storeph=store(true);
+// the switch off: none of this is there, and nothing of it is saved
+PART.off=async b=>{const G=await open(b,{q:'?sh=1'});await G.fresh();
+  await chk(G,'off: no new panel, no new part',("!$('sto3')&&!$('bn3')&&!V3.on&&!Object.keys(V3.parts).length"));
+  await chk(G,'off: today’s benches and Craft page',("BENCHES.some(b=>b[0]==='weapon')&&!CRAFT.some(c=>c[0]==='chest')&&(openCraft('craft'),!$('craft').hidden&&$('crGrid').children.length===vendors.craft.rows().length)"));
+  await G.ev("($('crClose').click(),saveGame(true))");await chk(G,'off: no new key in the save',("!('v3' in readSave().S)"));ok('off: no page error',!G.errs.length,G.errs);await G.ctx.close();};
+(async()=>{const b=await chromium.launch();try{for(const k of Object.keys(PART))if(!ONLY||ONLY==='all'||ONLY===k)await PART[k](b);}catch(e){bad++;console.log('FAIL stopped: '+(e.stack||e).slice(0,600));}
+  await b.close();console.log(`${n-bad}/${n} passed`);process.exit(bad?1:0);})();
