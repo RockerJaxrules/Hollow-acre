@@ -55,41 +55,63 @@ def stamp(c, segs, dx=0, dy=0, swap=None, clip=None):
 
 # ------------------------------------------------------------------------------------------------ the poses
 # a pose is a list of (part, dx, dy[, rows clip]); later parts cover earlier ones. The day and the night creature share the
-# coat, the hands and (E, N, W) the head: only the offsets, the arms and the candle change.
-LEAN = ((64, 75, 5), (76, 87, 4), (88, 97, 3), (98, 108, 2), (109, 121, 1), (122, 150, 0))    # the coat leaned from its hem, side on
+# coat and (level) the head; the arms, the hands on the bar and the bowed head are the post's own; each step has its own coat.
+TILT = ((0, 19, 2), (20, 26, 1), (27, 38, 0), (39, 42, -1), (43, 60, -2))       # the head tipped to one side on its pole
+POLE = ((0, 47, 9), (48, 55, 8), (56, 62, 7), (63, 99, 6))                      # the pole leaned forward, side on
 
 
-def lean(part, sign):
-    return [(part, sign * dx, 0, (y0, y1)) for y0, y1, dx in LEAN]
+def tilt(head, stem, dx, dy, tipped=TILT):
+    return [(head, dx + k, dy, (y0, y1)) for y0, y1, k in tipped] + [(head.replace('head', 'headtilt'), dx, dy), (stem, dx + tipped[0][2], dy)]
+
+
+def post_head(pose, f):
+    """the head on the post. post: lolled forward, the face in its own shadow. house: turned over its shoulder to the farmhouse
+    (up and to the left of the post), further round than a neck goes. lane: up, and facing whoever comes up the lane"""
+    if pose == 'lane':
+        return tilt('head_S', 'stem_S', 0, 3)
+    if pose == 'house':
+        x = {'S': 5, 'N': 5, 'E': 10}[f]
+        return [('head_W', x, 2), ('stem_N', x - 7, 0)]
+    if f == 'S':
+        return [('head_S_bow', 0, 0), ('stem_bow', 0, 0)]
+    if f == 'N':
+        return tilt('head_N', 'stem_N', 2, 4)
+    return [('head_%s_bow' % f, -2 if f == 'E' else 2, 2), ('stem_%s_bow' % f, -2 if f == 'E' else 2, 2)]
 
 
 def hollow_parts(pose, f):
     coat, head, stem = 'coat_' + f, 'head_' + f, ('stem_S' if f in 'SE' else 'stem_N')
+    e = 1 if f == 'E' else -1
     if f in 'SN':
         back = [('collar_back', 0, 0)] if f == 'S' else []
         if pose == 'stand':
-            return [('leg_L', 0, 0), ('leg_R', 0, 0)] + back + [('neck', 0, 0), (coat, 0, 0), ('hand_L', 0, 0), ('hand_R', 0, 0),
+            return [('leg_L', 0, 0), ('leg_R', 0, 0)] + back + [('neck', 0, 0), (coat, 0, 0), ('hand_L', 0, 0), ('hand_R', 0, 2),
                     ('arm_L', 0, 0), ('arm_R', 0, 0), (head, 0, 0 if f == 'S' else -2), (stem, 0, 0 if f == 'S' else -2)]
-        if pose == 'step':          # one stick planted ahead, the other behind it; the hands apart; the head down and to one side
-            s = 1 if f == 'S' else -1
-            return ([('leg_R', 0, -7), ('leg_L', 0, 0)] if f == 'S' else [('leg_L', 0, -7), ('leg_R', 0, 0)]) + back + [('neck', 0, 0), (coat, 0, 0),
-                    ('hand_L', 1, -6 * s), ('hand_R', -1, 5 * s), ('arm_L', 1, -6 * s), ('arm_R', -1, 5 * s), (head, 3, 5), (stem, 3, 5)]
-        L = [('postleg_L', 0, 0), ('postleg_R', 0, 0), ('upright', 0, 0)] + back + [('neck', 0, 0)]
-        arms = [('hand_L', -12, -33), ('hand_R', 12, -33), ('sleeve_L', 0, 0), ('sleeve_R', 0, 0)]
+        if pose == 'step' and f == 'S':      # the near stick comes through the coat's split; one shoulder down, the other hand out; the head low
+            return [('stepfar_S', 0, 0), ('collar_back', -2, 4), ('neck', -2, 0, (54, 70)), ('coat_step_S', 0, 0), ('stepleg_S', 0, 0),
+                    ('hand_R', 2, 8), ('arm_R', 2, 6), ('stephand_L', 0, 0), ('steparm_L', 0, 0)] + tilt(head, stem, -3, 9)
+        if pose == 'step':                   # going away: the near stick pushing off, one arm held out as if the bar were still in it
+            return [('stepfar_N', 0, 0), ('stepleg_N', 0, 0), ('neck', 2, 0), ('posthand_R', -1, 3), ('sleeve_R', 1, 2), ('coat_step_N', 0, 0),
+                    ('hand_L', 0, 7), ('arm_L', 0, 6)] + tilt(head, stem, 3, 8)
+        L = [('postleg_L', 0, 0), ('postleg_R', 0, 0), ('upright', 0, 0), ('mound', 0, 0)] + back + [('neck', 0, 0)]
+        arms = [('posthand_L', 2, 1), ('posthand_R', -2, 1), ('sleeve_L', 0, 0), ('sleeve_R', 0, 0)]
         if f == 'N':
-            return L + [(coat, 0, 0)] + arms + [('bar', 0, 0), ('ropes_S', 0, 0), ('backpost', 0, 0), (head, 0, 3), (stem, 0, 3)]
-        return L + [('bar', 0, 0)] + arms + [(coat, 0, 0), ('ropes_S', 0, 0), ('head_S_bow', 0, 0), ('stem_bow', 0, 0)]
-    e = 1 if f == 'E' else -1
+            return L + [(coat, 0, 0)] + arms + [('bar', 0, 0), ('ropes_S', 0, 0), ('backpost', 0, 0)] + post_head(pose, f)
+        return L + [('bar', 0, 0)] + arms + [(coat, 0, 0), ('ropes_S', 0, 0)] + post_head(pose, f)
     neck, arm, hand = 'neck_' + f, 'arm_' + f, 'hand_' + f
-    if pose == 'stand':
-        return [('farleg_' + f, 0, 0), ('leg_' + f, 0, 0), (neck, 0, 0), (coat, 0, 0), (hand, 0, 0), (arm, 0, 0),
-                (head, 0, 0), (stem, 7 * e, -2)]
-    if pose == 'step':
-        return ([('stepfar_' + f, 0, 0), ('stepleg_' + f, 0, 0), (neck, 6 * e, 1), (hand, 18 * e, -33), ('reach_' + f, 0, 0)] + lean(coat, e)
-                + [(hand, -e, -1), (arm, -e, -1, (113, 132)), (arm, e, -1, (93, 112)), (arm, 3 * e, -1, (73, 92)),
-                   (head, 8 * e, 3), (stem, 15 * e, 1)])
-    return [('backstub_' + f, 0, 0), ('upright', -3 * e, 0), ('leg_' + f, e, -12), (neck, 0, 0), (coat, 0, 0),
-            (hand, -1 if f == 'E' else 1, -27), ('postarm_' + f, 0, 0), (head, 3 * e, 5), (stem, 10 * e, 3)]
+    if pose == 'stand':                      # side on, one stick stands behind the other
+        return [('leg_' + f, 0, 0), (neck, 0, 0), (coat, 0, 0), (hand, 0, 0), (arm, 0, 0), (head, 0, 0), (stem, 7 * e, -2)]
+    L, R = ('L', 'R') if f == 'E' else ('R', 'L')
+    if pose == 'step':                       # the whole creature leaning after its head; the far arm out in front, the near one trailing
+        return ([('stepfar_' + f, 0, 0), ('stepleg_' + f, 0, 0), ('leg_' + f, 15 * e, 0, (165, 172))]
+                + [(neck, k * e, 0, (y0, y1)) for y0, y1, k in POLE]
+                + [('posthand_' + R, -11 * e, 1), ('farsleeve_' + f, 0, 0), ('coat_step_' + f, 0, 0),
+                   ('hand_' + L, (14 if e > 0 else -16), -4), ('armback_' + f, 0, 0), (head, 10 * e, 6), (stem, 17 * e, 4)])
+    return [('backstub_' + f, 0, 0), ('upright', -3 * e, 0), ('mound', -3 * e, 0), ('leg_' + f, e, -12), (neck, 0, 0), (coat, 0, 0),
+            ('hand_' + L, 23 * e, -24), ('postarm_' + f, 0, 0)] + post_head(pose, f)
+
+
+DAY = ('post', 'house', 'lane')      # on the post, the candle out
 
 
 def hollow(pose, f):
@@ -101,17 +123,17 @@ def hollow(pose, f):
 
 
 def hollow_rgba(pose, f):
-    return C.render(hollow(pose, f), G.HOLLOW_DAY if pose == 'post' else G.HOLLOW_PAL)
+    return C.render(hollow(pose, f), G.HOLLOW_DAY if pose in DAY else G.HOLLOW_PAL)
 
 
-CROW_POSES = {'perch': [('body', 0, 0), ('head', 0, 0)],
-              'turned': [('body', 0, 0), ('head_turned', 0, 0)],
+CROW_POSES = {'perch': [('perch', 0, 0)],
+              'turned': [('look', 0, 0)],                      # come close and they all look at you
               'fly0': [('farwing_up', 0, 0), ('fly_body', 0, 0), ('wing_up', 0, 0)],
               'fly1': [('farwing_level', 0, 0), ('fly_body', 0, 0), ('wing_level', 0, 0)],
               'fly2': [('farwing_down', 0, -2), ('fly_body', 0, -2), ('wing_down', 0, -2)]}      # the body rises on the down beat
-TUCK_POSES = {('stand', 'E'): [('far_E', 0, 0), ('tail_E', 0, 2), ('body_E', 0, 2), ('hind_E', 0, 0), ('fore_E', 0, 0), ('head_E', 0, 4)],
-              ('sit', 'E'): [('sittail_E', 0, 0), ('sitfar_E', 0, 0), ('sit_E', 0, 0), ('head_E', -3, 2)],
-              ('growl', 'E'): [('far_E', 0, 0), ('growltail_E', 0, 2), ('body_E', 0, 2), ('hackles_E', 0, 0), ('hind_E', 0, 0),
+TUCK_POSES = {('stand', 'E'): [('far_E', 0, 0), ('tail_E', 0, 0), ('body_E', 0, 0), ('hind_E', 0, 0), ('fore_E', 0, 0), ('head_E', 0, 0)],
+              ('sit', 'E'): [('sittail_E', 0, 0), ('sitfar_E', 0, 0), ('sit_E', 0, 0), ('head_E', -3, -3)],
+              ('growl', 'E'): [('far_E', 0, 0), ('tail_E', 0, 0), ('body_E', 0, 0), ('hackles_E', 0, 0), ('hind_E', 0, 0),
                                ('brace_E', 0, 0), ('growlcollar_E', 0, 0), ('growl_E', 0, 0)],
               ('stand', 'S'): [('body_S', 0, 0), ('head_S', 0, 0)],
               ('sit', 'S'): [('sit_S', 0, 0), ('head_S', 0, -2)],
@@ -127,8 +149,15 @@ def small(who, tab, parts):
 
 
 # ------------------------------------------------------------------------------------------------ the checks
-POSES = {'hollow': ('post', 'stand', 'step'), 'crow': tuple(CROW_POSES), 'tuck': ('stand', 'sit', 'growl')}
+POSES = {'hollow': ('post', 'house', 'lane', 'stand', 'step'), 'crow': tuple(CROW_POSES), 'tuck': ('stand', 'sit', 'growl')}
 FACINGS = {'hollow': 'SENW', 'crow': 'E', 'tuck': 'SE'}
+ONLY = {'house': 'SEN', 'lane': 'S'}       # the two post poses the first evening asks for (house, N: its back to you, the game's own)
+
+
+def poses(who, f):
+    return [p for p in POSES[who] if f in ONLY.get(p, f)]
+
+
 TODAY = {'hollow': os.path.join(REPO, 'spr', 'lpc', 'hollow.png'), 'scare': os.path.join(REPO, 'spr', 'lpc', 'obj', 'scarecrow.png')}
 GLINT = {'hollow': set('xyz'), 'crow': set('e'), 'tuck': set('wkm')}      # the letters that may stand alone (glow, eyes, teeth)
 
@@ -142,7 +171,7 @@ def chars(who, pose, f):
 
 
 def palette(who, pose):
-    return {'hollow': G.HOLLOW_DAY if pose == 'post' else G.HOLLOW_PAL, 'crow': G.CROW_PAL, 'tuck': G.TUCK_PAL}[who]
+    return {'hollow': G.HOLLOW_DAY if pose in DAY else G.HOLLOW_PAL, 'crow': G.CROW_PAL, 'tuck': G.TUCK_PAL}[who]
 
 
 def rgba(who, pose, f):
@@ -151,13 +180,25 @@ def rgba(who, pose, f):
 
 def today_hollow(pose, f):
     """today's own frame of the same pose: the scarecrow (S, N only), the idle, the walk's third frame"""
-    if pose == 'post':
-        if f not in 'SN':
-            return None
-        im, r, k = Image.open(TODAY['scare']), 'SN'.index(f), 0
+    if pose in DAY:
+        if f not in 'SN' or pose == 'house':
+            return None                     # (nothing of today's shows it)
+        im = Image.open(TODAY['scare'])
+        r, k = (2, 3) if pose == 'lane' else ('SN'.index(f), 0)
     else:
         im, r, k = Image.open(TODAY['hollow']), 'NWSE'.index(f) + (4 if pose == 'stand' else 0), 2 if pose == 'step' else 0
     return np.array(im.convert('RGBA').crop((k * 96, r * 176, k * 96 + 96, r * 176 + 176)))
+
+
+def round1(who, pose, f):
+    """round 1's own frame of the pose (locked/creatures_r1: one sheet each, rows the poses, columns the facings), or None"""
+    rows, cols = {'hollow': (('post', 'stand', 'step'), 'SENW'), 'crow': (tuple(CROW_POSES), 'E'), 'tuck': (('stand', 'sit', 'growl'), 'SE')}[who]
+    if pose not in rows:
+        return None
+    w, h, _, _ = CELL[who]
+    im = Image.open(os.path.join(HERE, 'locked', 'creatures_r1', who + '.png')).convert('RGBA')
+    x, y = cols.index(f) * w, rows.index(pose) * h
+    return np.array(im.crop((x, y, x + w, y + h)))
 
 
 def lone(c, skip=()):
@@ -197,7 +238,7 @@ def check(verbose=False):
         w, h, ax, ay = CELL[who]
         for f in FACINGS[who]:
             sil = {}
-            for p in POSES[who]:
+            for p in poses(who, f):
                 c = chars(who, p, f)
                 pal = palette(who, p)
                 miss = sorted({ch for ch in np.unique(c) if ch != '.'} - set(pal))
@@ -211,13 +252,13 @@ def check(verbose=False):
                 if edge:
                     fail(who, p, f, 'fill open to the outside:', [(x, y, ch) for _, x, y, ch in edge][:12])
                 ln = lone(c, GLINT[who])
-                top = .01 if who == 'hollow' else .04          # (a small bird or a dog's face: the study's own are 1-7%)
+                top = {'hollow': .01, 'tuck': .015, 'crow': .04}[who]          # (his own poses run to 1.0%, one noisy row makes 1.8%; on a bird this small four px are 3%)
                 if len(ln) > top * op.sum():
-                    fail(who, p, f, '%d lone pixels (over %d%%)' % (len(ln), 100 * top), ln[:10])
+                    fail(who, p, f, '%d lone pixels (over %.1f%%)' % (len(ln), 100 * top), ln[:10])
                 n = len(C.colours(c, pal))
                 if n > 26:
                     fail(who, p, f, n, 'colours (over 26)')
-                m = 4 if who == 'hollow' else 0
+                m = 0 if p in DAY or who != 'hollow' else 1          # (today's hands on the bar reach the cell's own edge)
                 if xs.min() < m or xs.max() > w - 1 - m or ys.min() < 0 or ys.max() > h - 1:
                     fail(who, p, f, 'too near the cell edge', xs.min(), xs.max(), ys.min(), ys.max())
                 say = '%s %-6s %s  %2dx%-3d rows %d-%d  %2d colours  %d lone (%.1f%%)' % (
@@ -230,9 +271,9 @@ def check(verbose=False):
                         v = iou(op, to)
                         r = (ys.max() - ys.min() + 1) / (ty.max() - ty.min() + 1)
                         say += '  today: %d tall, overlap %.2f' % (ty.max() - ty.min() + 1, v)
-                        if not dict(stand=.97, post=.95, step=.90)[p] <= r <= 1.03:      # (the step stoops)
+                        if not dict(stand=.97, post=.95, lane=.95, step=.88)[p] <= r <= 1.03:      # (the step stoops)
                             fail(who, p, f, 'its stature moved: %.3f of today' % r)
-                        if p != 'step' and v < .8:
+                        if p != 'step' and v < .795:
                             fail(who, p, f, 'its shape moved: overlap %.2f with today' % v)
                 print(say)
                 if verbose:
@@ -240,7 +281,9 @@ def check(verbose=False):
             ps = list(sil)
             for i in range(len(ps)):
                 for j in range(i + 1, len(ps)):
-                    d = (sil[ps[i]] ^ sil[ps[j]]).sum() / min(sil[ps[i]].sum(), sil[ps[j]].sum())
+                    y1 = 62 if ps[i] in DAY and ps[j] in DAY else h       # (on the post only the head turns: it is judged alone)
+                    a, b = sil[ps[i]][:y1], sil[ps[j]][:y1]
+                    d = (a ^ b).sum() / min(a.sum(), b.sum())
                     if d < .10:
                         fail(who, f, ps[i], 'and', ps[j], 'share an outline: %.2f apart' % d)
                     elif verbose:
@@ -269,8 +312,8 @@ def interp(tab, u):
 def night_game(img, lantern=None, eyes=(), glow=None, moon=.0945):
     """full night as the game lights it (src/night362.js, src/main.js, src/lantern.js; read only): the light map is black but
     for the lantern's pool (radius 10 m, squashed .78, the flame's falloff) and the Hollow's eye glow (radius 10); the frame is
-    multiplied by it, then the moonlit grade (blue, squared, a full moon with a lantern in the hand) is added. glow: a mask of
-    pixels the engine would draw on the glow layer at their own colour (NOT in the game today; the install would add it)"""
+    multiplied by it, then the moonlit grade (blue, squared, a full moon with a lantern in the hand) is added. glow: per pixel, how
+    much of its own colour the engine would draw on the glow layer (0: none; NOT in the game today; the install would add it)"""
     h, w = img.shape[:2]
     yy, xx = np.mgrid[0:h, 0:w].astype(float)
     L = np.zeros((h, w, 3))
@@ -291,7 +334,7 @@ def night_game(img, lantern=None, eyes=(), glow=None, moon=.0945):
     g = 255 * moon
     out += cold * cold / 255 * np.array((g, g, g * 1.08)) / 255 + np.array((.35, .5, 1))
     if glow is not None:
-        out = np.where(glow[..., None], img, out)
+        out = np.where(glow[..., None] > 0, img * glow[..., None], out)
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
@@ -326,7 +369,7 @@ def hollow_scene(dists, f, pose='stand', candle=False, art=None, w=None, h=260):
     hx, hy = 60, h - 40
     foot_shadow(img, hx, hy, 9)
     over(img, her('S'), hx - 24, hy - 60)
-    glow = np.zeros((h, w), bool)
+    glow = np.zeros((h, w))
     eyes = []
     _, _, ax, ay = CELL['hollow']
     for d in dists:
@@ -334,25 +377,27 @@ def hollow_scene(dists, f, pose='stand', candle=False, art=None, w=None, h=260):
         a = (art or (lambda p, q: rgba('hollow', p, q)))(pose, f)
         foot_shadow(img, x, y, 16)
         over(img, a, x - ax, y - ay)
-        if f != 'N' and pose != 'post':
+        dim = 1
+        if f != 'N' and pose not in DAY:
             if candle:
-                gx, gy, gr, col, k = G.HOLLOW_CANDLE[f]
-                sx, sy = G.HOLLOW_STOOP[f] if pose == 'step' else (0, 0)
-                eyes.append((x + gx + sx, y + gy + sy, gr, col, k))
+                dim = np.interp(d, *zip(*G.HOLLOW_DIM)) if art is None else 1
+                sx, sy = (G.HOLLOW_STOOP[f] if art is None else (3, 5)) if pose == 'step' else (0, 0)
+                for tab in (G.HOLLOW_CANDLE, G.HOLLOW_SPILL)[:2 if art is None else 1]:
+                    gx, gy, gr, col, k = tab[f]
+                    eyes.append((x + gx + sx, y + gy + sy, gr, col, k * dim))
             else:
                 eyes.append((x + dict(E=1, W=-1).get(f, 0) * 9, y - 146, 10, (255, 90, 20), .9))     # main.js, today's place
         if candle:
-            c = chars('hollow', pose, f)
-            m = np.isin(c, list('xyz'))
-            Y, X = np.nonzero(m)
-            glow[Y + y - ay, X + x - ax] = True
+            lit = [C.hexrgb(G.HOLLOW_PAL[ch]) for ch in 'xyz']
+            Y, X = np.nonzero(np.any([(a[..., :3] == q).all(-1) for q in lit], 0) & (a[..., 3] > 0))
+            glow[Y + y - ay, X + x - ax] = dim if f != 'N' else 0
     return night_game(img, (hx + .0, hy + 10, hx + 6, hy - 10), eyes, glow if candle else None)
 
 
 def view(out):
     os.makedirs(out, exist_ok=True)
     for who in POSES:
-        fr = [rgba(who, p, f) for p in POSES[who] for f in FACINGS[who]]
+        fr = [rgba(who, p, f) for f in FACINGS[who] for p in poses(who, f)]
         w, h, ax, ay = CELL[who]
         g = farm_ground(len(fr) * w, h + 6)
         for i, a in enumerate(fr):

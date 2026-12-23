@@ -7141,3 +7141,21 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P3 the men r1, tooling] **A commit from a private index leaves the SHARED index a commit behind**: your own files show there as
   staged deletions or reversions, and the next commit anyone makes through it undoes yours. `git update-index --refresh` does
   not mend it. After the commit: `git reset -q HEAD -- <your own paths>` (paths only), then `git status --short -- <paths>` is empty.
+- [P4.9 creatures r2, the verdict] **Same creature: a high overlap number does not prove it.** Round 1 overlapped today's by 0.82-0.89
+  and had still tidied away the lolling head, the splayed claws and the thin legs, which were the menace. Put today's frame
+  beside yours at 8x and go feature by feature BEFORE any score; the number only catches a part that moved.
+- [P4.9 creatures r2, the verdict] **A step toward us is five things at once**: the near leg longer, larger and planted lower; the hem
+  split and swung; one shoulder down; the opposite hand up; the head pushed down and forward. One foot two rows lower is standing.
+- [P4.9 creatures r2, my own notes] **A raised arm with a limp wrist is a teapot.** Point it at us: a short sleeve, a cuff facing us,
+  a hand half as big again with the fingers hooked down. And a near leg that is thick all the way down is an elephant's: keep the
+  stick, enlarge only the foot.
+- [P4.9 creatures r2, the verdict] **Ears that stand out are horns, and hackles over the skull are a crown.** In a growl facing us the
+  ears lie on the skull, the head hangs below the shoulders, and the hackles are ONE low ragged ridge behind them.
+- [P4.9 creatures r2, my own notes] **Two letters taking turns read as a chequerboard** on ropes, hackles and feathers: a rope is one
+  colour with a lit end, a ridge is one dark mass with an uneven edge.
+- [P4.9 creatures r2, my own notes] **A light at full strength at every distance is a lamp.** Dim a lit face with distance and spill
+  a little on what is under it; then the shape below belongs to the face.
+- [P4.9 creatures r2, tooling] A planted fault proves something only if the run reached the check: six faults "failed" in an export that
+  lacked a file, and one passed for another because of cached bytecode. Read the FAIL line, not the exit code; run with -B.
+- [P4.9 creatures r2, tooling] Cutting a module at a heading also cuts parts a script had appended below it. Keep each part under
+  its own section, and list the parts the poses need before writing the file.

@@ -8,23 +8,26 @@ Rows and columns are the frame's own (the Hollow: today's 96x176 cell, anchor 48
 Tuck: 48x40, feet 24,37).
 
 THE HOLLOW is today's creature (spr/lpc/hollow.png and spr/lpc/obj/scarecrow.png), redrawn, not redesigned (the owner: "same
-creature"). Its features, read off today's frames at 8x and kept:
-  1  the head a carved PUMPKIN, squat (39 px wide, 30 tall), five lobes, burnt orange falling to plum-brown on the right, with a
-     crooked green stem;
+creature"; OWNER_QUEUE 37). Its features, read off today's frames at 8x and kept:
+  1  the head a carved PUMPKIN, squat (39 px wide, 30 tall), lopsided and lobed, burnt orange falling to plum-brown on the right,
+     with a crooked green stem;
   2  the face CARVED and lit from inside: two tall uneven triangles, inner corners low (a scowl), the right one higher and
-     bigger, over one wide grin that follows the pumpkin's lower rim, a few teeth left in it; the light is the brightest thing;
+     bigger, over one wide grin with a jaw of lit rind under it, a few teeth left in it; the light is the brightest thing;
   3  the neck a bare wooden POLE, 21 px of it: far too long, the head carried on it like a head on a stake;
   4  a high torn collar with two raised points;
-  5  a long ragged coat, near-black violet, narrow falling shoulders flaring to a torn hem, a cool lavender edge only where the
-     light strikes (its left edges), a dried dark seam down the front;
-  6  sleeves too long, hanging clear of the body, ending in bare BONE hands, the fingers spread, at the hem;
-  7  legs two thin wooden STICKS on wooden feet;
+  5  a long ragged coat, near-black violet, narrow falling shoulders flaring to a torn hem with its dark lining showing in the
+     arches, a cool lavender edge only where the light strikes (its left edges), a dried seam down the front hardly redder than
+     the cloth; the folds rise from the hem and die out: no strip runs the coat's height;
+  6  sleeves too long, hanging clear of the body, ending in bare grey-bone CLAWS: jointed, crooked, fanned wide, at the hem;
+  7  legs two THIN sticks, side on the one behind the other, on feet of two wooden slats;
   8  its size: 161 px, three and a half times the player;
-  9  by day on its POST: a crossbar behind the shoulders, the sleeves lashed to it with rope, the forearms hanging, the pumpkin
-     slumped on its short neck with the candle OUT (the carving dark), the sticks dangling off the ground beside a thick post.
-The day and the night creature are the SAME drawings: one coat, one pair of hands, one head per facing. By day the candle is out
-(HOLLOW_DAY: the three light letters x y z become the dark of the hole and its cut wall), the arms are on the bar and the head
-is down; at night the arms hang, the head is up and lit, and the post is gone.
+  9  by day on its POST: a crossbar behind the shoulders, each sleeve held to it by two thin ties, the forearms hanging out and
+     down with the claws splayed along their line, and the head LOLLED forward: the crown toward you, the stem in the middle of
+     it, one eye left to see and the other going round the edge, no grin.
+The candle is out by day (HOLLOW_DAY: the letters x y z become the dark of the hole and its cut wall). The coat, the pole and the
+level head are the same drawings by day and by night; the bowed heads are the post's own.
+Round 2 also has two poses for the first evening: "house", the head turned over its shoulder to the farmhouse (up and to the
+left of the post), and "lane", the head up and tipped, facing whoever comes up the lane. The step has a coat of its own per facing.
 """
 from core import mix, ramp, OUTLINE
 
@@ -35,7 +38,7 @@ HOLLOW_PAL = {
     'o': OUTLINE,
     # the coat: near-black violet, three steps and the lavender edge (today's own hues and values, 450 colours down to four)
     'a': '#191420', 'b': '#2b2535', 'c': '#454054', 'd': '#8277b0',
-    'r': T('cloth', 'oxblood', 1),                       # the dried seam
+    'r': '#2c0f20',                                      # the dried seam: near-black plum, barely redder than the coat
     # the rind: capped under the candle (LESSONS A0 r2b: the light source must be the brightest thing)
     'k': '#451a20', 'l': '#6e2f24', 'm': '#974a26', 'n': '#bd6f38',
     # the candle: the cut's lit wall, the glow, the flame
@@ -43,7 +46,7 @@ HOLLOW_PAL = {
     # wood: dark, mid, lit
     'u': T('wood', 'dark', 1), 'v': T('wood', 'dark', 3), 'w': '#93694a',
     # bone: shade, mid, lit
-    's': '#6d6674', 't': '#aaa39f', 'q': '#e3dccb',
+    's': '#5b5467', 't': '#8d868c', 'q': '#c0b7af',
     # rope: shade, lit
     'g': '#8a6a50', 'f': '#c9b089',
     # the stem
@@ -56,10 +59,16 @@ HOLLOW_DAY = dict(HOLLOW_PAL, z='#170c12', y='#170c12', x='#5a2620')
 # puts today's eye glow 9 px to the side and 146 px up, ten rows over the eyes; the face is 134-138 px up); the letters x y z are
 # the pixels to draw on that layer at their own colour. HOLLOW_STOOP: how far the head moves on the step
 HOLLOW_CANDLE = {'S': (0, -134, 26, (255, 128, 44), .85), 'E': (15, -138, 22, (255, 128, 44), .85), 'W': (-15, -138, 22, (255, 128, 44), .85)}
-HOLLOW_STOOP = {'S': (3, 5), 'N': (3, 5), 'E': (8, 3), 'W': (-8, 3)}
+# HOLLOW_SPILL: a second, weaker pool of the same light on the collar and the top of the pole's shadow. HOLLOW_DIM: both lights and
+# the face's own pixels are scaled by this with the distance from you in metres (full within an arm's reach or two, down at its
+# stand-off of 9 m), so far off it is a low coal in the dark and close to it burns
+HOLLOW_SPILL = {'S': (0, -106, 17, (255, 116, 40), .42), 'E': (2, -104, 13, (255, 116, 40), .38), 'W': (-2, -104, 13, (255, 116, 40), .38)}
+HOLLOW_DIM = ((3, 1.0), (5.5, .84), (9, .66))
+HOLLOW_STOOP = {'S': (-3, 9), 'N': (3, 8), 'E': (10, 6), 'W': (-10, 6)}
 
 HOLLOW = {}
 
+# the head, level: stand, step (tipped by creatures.TILT), and on the post turned to the house or the lane
 HOLLOW['stem_S'] = """
 12 50-54:o5
 13 49-55:oj2i3o
@@ -81,14 +90,15 @@ HOLLOW['stem_N'] = """
 19 45-50:oijoio
 """
 HOLLOW['head_S'] = """
-17 39-54:o16
-18 36-57:o3n3ln2ln2m2lmlklo3
-19 34-59:o2n5ln3ln2m2lm2lkl2ko2
-20 33-60:on5ln4ln3m3lm3lkl2ko
-21 32-61:omn4ln4mln3m3lm4lkl2ko
-22 31-62:omn4ln4mln3m4lm4l2kl2ko
-23 30-62:omn3mln4m2ln2m5lm4l2kl2ko
-24 30-63:omn3mln3m3ln2m5km5l2kl2ko
+16 51-57:o7
+17 38-45:o8 49-59:o2m2lm2l2o2
+18 35-61:o3n3ln2mlk3m2lm3lml2ko2
+19 33-61:o2n5ln3m2lm2lm3lm2lklko2
+20 32-62:omn5ln4ln3m3lm4lkl2k2o
+21 31-62:omn5ln4mln3m3lm4lkl2k2o
+22 31-63:omn4ln4mln3m4lm4l2kl2k2o
+23 30-64:omn3mln4m2ln2m5lm4l2kl3k2o
+24 30-64:omn3mln3m3ln2m5km5l2kl2k2o
 25 29-64:om2n2mln3m4lnm6km4l3kl3ko
 26 28-64:om2n2mln3m4ln2m6km5l3kl2ko
 27 28-65:om2n2mln2m5ln2m6km5l3kl3ko
@@ -105,12 +115,13 @@ HOLLOW['head_S'] = """
 38 29-62:ol2m2lyz8km3lkz4y2x2lkyxo
 39 30-61:olxklx2y2z6km2lkzy2x3l2kzyo
 40 31-60:oyxkl2x4y3zkml2kx2l3k2z2yo
-41 32-59:oyz3k2l4x2lml4k3z4yo
-42 33-58:oyz5l3k7l3z4yo
-43 34-57:oxyz4l2z7l2z4xo
-44 35-56:o2xyz5l3z6yxo2
-45 37-54:o2lx2y2x2y3x3lo2
-46 39-52:o14
+41 31-60:oxyzk2l4x2l2m2l4k3z4yxo
+42 32-59:oxyz4k4l6k4z4yxo
+43 33-58:olxyz3k2z4k2z7yxlo
+44 34-57:olx2yz9l2z3yx2lo
+45 35-56:olm2x12m3lko
+46 36-55:ol2m7l5k3o2
+47 37-54:o18
 """
 HOLLOW['head_E'] = """
 15 47-62:o16
@@ -204,39 +215,156 @@ HOLLOW['head_N'] = """
 45 41-58:o2k4l6k4o2
 46 43-56:o14
 """
-# by day, facing you: the same pumpkin tipped forward on its pole. More of the crown shows, the stem comes toward you, the
-# carving slides down to the lower rim; the grin is all but hidden (the head hangs over it)
-HOLLOW['head_S_bow'] = """
-21 39-54:o16
-22 36-57:o3n4ln3lm3lmlko3
-23 34-59:o2n5ln4lm4lm3l2ko2
-24 33-60:on6ln4ln2m3lm4lkl2o
-25 32-61:omn6ln4ln2m3lm4lkl2ko
-26 31-62:omn6lmn3mln2m3lm4lkml2ko
-27 30-62:omn6mlmn3mlnm3lm5lkml2ko
-28 30-63:omn5m2ln3mln2m3lm5lmlkml2o
-29 29-64:omn6mln4mln2m3lm5lm2lkl2ko
-30 28-64:om2n5m2ln3m2ln2m4lm5lmlkl2ko
-31 28-65:om2n5m2ln3m2ln2m4lm5lmlkl2k2o
-32..33 27-65:om3n4m2ln3m3lnm5lm6l2kl2k2o
-34 27-65:om3n3m3ln2m4lm6lm6l2kl2k2o
-35 27-65:om5nm2lm7lm6lm6l2kl2k2o
-36 27-65:om7lm8lm6lm6l2kl2k2o
-37 27-65:olm5lm3zkm5lm5lkz2lm2l2kl2k2o
-38 27-64:olm5lm3z2km4lm5kz3lm2l2klk2o
-39 28-64:olm4lm2z3km4lm5kz4lml2klk2o
-40 28-63:olm4lmlz4km3lm4kz5l4klko
-41 28-63:ol2m3l2z6km2lm4kz6l3klko
-42 29-62:ol2m2l2z7kmlm3kz7l3k2o
-43 30-61:ol2ml3xz7km2lkz4x3l2k2o
-44 31-60:ol5x5z3kl3kz2x2l4k2o
-45 32-59:okzl9xl11kzko
-46 33-58:oz3k2l14k2z3o
-47 34-57:oxz5l2z5l2z6xo
-48 35-56:o2x3z12x3o2
-49 37-54:o2k3l8k3o2
-50 39-52:o14
+HOLLOW['headtilt_S'] = """
+20 34-34:o
+38 61-61:o
+42 57-57:o
 """
+HOLLOW['headtilt_N'] = """
+20 37-37:o
+27 31-31:o
+38 65-65:o
+42 60-60:o
+"""
+
+# the head on the post, lolled forward: crown to us, one eye left to see
+HOLLOW['head_S_bow'] = """
+22 40-50:o11
+23 38-52:o2n8ln2o2
+24 37-58:olmn7mln2m2o6
+25 33-59:o5lmn7mln3m4l2o2
+26 32-59:omn4mlmn6mln3m4l2ko
+27 31-60:omn5m2lmn5mln2m5l3ko
+28 31-60:omn6mlmn4m2lnm6l3ko
+29 31-60:omn6m2lmn2m2lm7l2k2lo
+30 30-61:olmn5m3lk7m4k3m2l2ko
+31 29-61:ol4m7lk7lk3m5l2ko
+32 29-62:omn3l5m2lk8lm6l3k2o
+33 29-63:omn6l5k7lm8l3k2o
+34 29-64:omn8m3lk5lk2m8l3k2o
+35 28-65:omn9m3lm2lm3lk3m6l3k3o
+36 28-65:omn8m2lm4lm7k3m4l2k3o
+37 27-65:omn8m2ln2m3lm8k4l3k4o
+38 27-64:omn6m3lmn2m3lm10k4l2k2o
+39 26-64:om2zxn4m3lmn2m3lm11k4lk2o
+40 26-63:olz2xn4m2lm2n2m3lm10l2k5o
+41 26-63:olz3xn3m2lm2n2m3lm9l3k5o
+42 26-62:olz3xn2m2lm3n2m3lm8l3k5o
+43 27-62:oz4xm3lm8lm7l4k5o
+44 28-61:oz3xm2lm6xzmlm7l4k4o
+45 29-61:o2xl3m6xz2mlm6l4k5o
+46 31-60:ol2m6xz3mlm6l4k4o
+47 31-60:om7xz4mlm5l4k5o
+48 32-60:om5xz5l2m5l4k5o
+49 32-59:om4xz6l2m4l4k5o
+50 33-59:ol3xz6l2m3l4k6o
+51 33-58:ol4x3z3l8k6o
+52 34-57:o2l10k9o3
+53 36-54:o6k7o6
+54 41-49:o9
+"""
+HOLLOW['stem_bow'] = """
+28 43-46:o4
+29 42-47:oj3io
+30 41-47:oj4io
+31 41-47:oj3i2o
+32 41-47:oj2i3o
+33 42-46:oi3o
+34 43-45:o3
+"""
+HOLLOW['head_E_bow'] = """
+18 54-64:o11
+19 50-67:o4n8m2o4
+20 47-69:o3n7m5l3m3o2
+21 45-70:o2n6m4l5n3m3lo2
+22 43-71:o2n6m3l3n5m5l3o2
+23 42-72:on6m2l3n6m4l2m3lk2o
+24 41-73:on6m2l2n7m3l2m5l3ko
+25 40-73:omn5m2l2n7m3l2m6l3ko
+26 39-74:omn5m2l2n7m3l2m6l4k2o
+27 39-74:omn5ml2n7m3l2m7l4k2o
+28 38-75:omn5m2ln7m3l2m7l5k3o
+29 38-75:omn5ml2n6m4lm8l5k3o
+30 37-75:om2n4ml2n7m3l2m7l6k3o
+31 37-75:om2n4mln7m4lm8l6k3o
+32 37-75:om2n3m2ln6m5lm7l7k3o
+33 37-75:olm2n2ml2n6m4lm7l8k3o
+34 37-74:olm4l2n6m5lm7l8k2o
+35 37-74:olm4ln6m6lm7l8k2o
+36 38-74:olm3ln5m6l2m7l2zxl4k2o
+37 38-74:olm3ln4m7lm7l2z2xl3k3o
+38 38-73:olm3ln3m8lm6l2z4xl2k2o
+39 39-73:olm2lm11lm4l2z6xlkz2o
+40 39-73:olm2lm11lm2l2z7xl2z3o
+41 40-72:olml2m10l2z10xlz3o
+42 40-72:olml2m10lkz9xl2xz2o
+43 41-71:ol3m9l2kz8xl3x2o
+44 42-70:ol3m8l2kz6xl4k2o
+45 42-70:ol3m7l3k2z4xl5k2o
+46 43-69:ol4m4l5k2z2xl5k2o
+47 44-68:ol5xz3l4x2l5k3o
+48 45-67:ok3xz6lz4xk5o
+49 46-66:o2k2z10xk3o3
+50 48-64:o3x8k2o4
+51 50-61:o12
+"""
+HOLLOW['stem_E_bow'] = """
+16 72-75:o4
+17 71-76:oj3io
+18 70-76:oj3i2o
+19 69-75:oj3i2o
+20 68-74:oj2i3o
+21 67-73:oj2i2o2
+22 67-71:o2i2o
+23 68-70:o3
+"""
+HOLLOW['head_W_bow'] = """
+18 31-41:o11
+19 28-45:o4m2n8o4
+20 26-48:o2n3l2n8m5o3
+21 25-50:o2n3l2n6l4m7o2
+22 24-52:o2l2n5l2n5l2m6l3o2
+23 23-53:omln6l2n6ml2m6l4o
+24 22-54:om2ln5l2n7m2l2m6l4o
+25 22-55:om3ln5l2n7m2l2m6l4o
+26 21-56:om4ln6l2n6m3l2m5l5o
+27 21-56:om4l2n6l2n6m3l2m5l4o
+28 20-57:om5l2n6l2n6m4lm5l4ko
+29 20-57:om6ln7l2n5m4l2m4l4ko
+30 20-58:om6ln7l2n5m5lm4l4k2o
+31 20-58:om6l2n6mln5m5lm4l4k2o
+32 20-58:om7ln5m2l2n3m6lm3l5k2o
+33 20-58:olm6ln4m4ln2m7l2m2l5k2o
+34..35 21-58:olm6lm8lm8l2m2l4k3o
+36 21-57:olm5xzlm7lm7l3ml4k3o
+37 21-57:olm5xz2lm6lm7l3ml4k3o
+38 22-57:olm3xz4lm6lm6l3ml4k3o
+39 22-56:oz2klxz6lm4lm6l7k3o
+40 22-56:oz3l2xz7lm2l2m5l7k3o
+41 23-55:oz3lxz10l2m4l7k3o
+42 23-55:oz2xl2xz9klm4l7k3o
+43 24-54:ox2l3xz8kl2m3l6k3o
+44 25-53:ol6xz6kl10k3o
+45 25-53:ol7xz4k2l9k4o
+46 26-52:ol7xz2k2l9k4o
+47 27-51:ol8x2l4z3xk5o
+48 28-50:ok5xz4lz6xk3o
+49 29-49:o3k3xz10k2o2
+50 31-47:o4k2x8o3
+51 34-45:o12
+"""
+HOLLOW['stem_W_bow'] = """
+16 20-23:o4
+17 19-24:oj3io
+18 19-25:oj3i2o
+19 20-26:oj3i2o
+20 21-27:oj2i3o
+21 22-28:o2j2i2o
+22 24-28:oi2o2
+23 25-27:o3
+"""
+
+# the pole it is carried on; the collar's far side behind it
 HOLLOW['neck'] = """
 44..49 45-50:ovu3o
 50..53 45-50:owvu2o
@@ -261,11 +389,12 @@ HOLLOW['neck_W'] = """
 57..59 41-46:owv2uo
 60..70 42-47:owv2uo
 """
-# the collar's far side, behind the pole
 HOLLOW['collar_back'] = """
 66 43-52:o10
 67..70 43-52:a10
 """
+
+# the coat
 HOLLOW['coat_S'] = """
 64 42-42:o 53-53:o
 65 41-43:odo 52-54:oco
@@ -273,370 +402,381 @@ HOLLOW['coat_S'] = """
 68 41-45:odcbo 50-54:ob2ao
 69 40-46:odc2bao 49-55:ob3a2o
 70 40-55:odc3b2o2b3a3o
-71..73 40-55:odc4br2b3a3o
-74..78 39-56:odc5br2ab3a3o
-79..83 38-57:odc6br2ab3a4o
-84..87 37-58:odc6b2r2ab4a4o
-88 36-59:odc2rc4b2r2ab5a4o
-89 36-59:odc2arc3b2r2ab5a4o
-90 36-59:odc3arc2b2r2ab5a4o
-91 36-59:odc4a2cb2r2ab5a4o
-92 35-60:odc6ab3r2ab6a4o
-93..95 35-60:odc7b3r2ab6a4o
-96..99 34-61:odc7b4r2ab6a5o
-100..104 33-62:odc7b5r2ab6a6o
-105..107 32-63:od2c6b6r2ab6a7o
-108 32-63:od2c6b6r2ab3ab2a7o
-109 32-63:od2c6b6r2ab3a2ba7o
-110 31-64:od2c6b2ab4r2ab4a2a8o
-111..114 31-64:od2c6b2ab4r2ab6a8o
-115..118 30-65:od2c6b2a2b4r2ab5a3b3a4o
-119..122 29-66:od2c6b3a2b4r2ab5a3b4a4o
-123..126 28-67:od2c6b4a2b4r2ab5a3b5a4o
-127..128 27-68:od2c5b5a3b4r2ab5a3b6a4o
-129..131 27-68:od2c3ac2b4a2b5r2ab5a2b4ab2a4o
-132..133 27-68:od2c3oc2b4a2b5r2ab5a2b4ob2a4o
-134 27-68:od2c3oc2b4oab5r2ab5aob4ob2a4o
-135..136 27-32:od2c2o 34-39:ocb3o 41-55:ob5r2ab5o 57-60:ob2o 62-68:oba4o
-137 27-32:od2c2o 35-39:ob2ao 41-55:ob4or2ab4ao 57-60:ob2o 62-68:oba4o
-138 28-32:odc2o 35-39:ob2ao 42-45:ob2o 47-54:orab3ao 57-60:ob2o 62-68:oba4o
-139 28-32:odc2o 35-38:obao 42-45:ob2o 48-53:oab2ao 57-60:ob2o 63-68:oba3o
-140 28-32:odc2o 36-37:o2 42-45:ob2o 49-52:obao 58-60:oao 63-68:oba3o
-141 28-31:odco 42-44:obo 50-51:o2 59-59:o 63-67:oba2o
-142 28-31:odco 42-44:oao 63-67:oba2o
-143 28-31:odco 43-43:o 63-66:obao
-144 28-30:odo 63-66:obao
-145 28-30:odo 64-66:oao
-146 29-29:o 64-66:oao
-147 65-65:o
+71..73 40-55:odc5r2b4a2o
+74..76 39-56:odc6r2b4a3o
+77..79 39-56:od2c5r2b4a3o
+80..82 38-57:od2c6r2b5a3o
+83..84 38-57:odc8r2b4a3o
+85..87 37-58:odc9r2b4a4o
+88 36-59:odc4ac5r2b4a5o
+89 36-59:odc3a2c5r2b4a5o
+90 36-59:odc2a2c6b6a5o
+91 36-59:odc2ac7b6a5o
+92..93 35-60:odc11rb4a7o
+94..96 35-60:odc11r2b3a7o
+97..99 34-61:od2c7bc3r2b3a8o
+100..102 34-61:od2c6b2c3r2b3a8o
+103..104 33-62:od2c7b2c2r3b3a5ba3o
+105..107 33-62:od2c6b3c2r3b2a6ba3o
+108..110 32-63:od2c7b3c2r3b2a6b2a3o
+111..113 31-64:od2c7b4cbr3ba7b2a4o
+114..116 31-64:odc8b4cbr3a8b3a3o
+117..119 30-65:odc3bc4b6r4a7b4a4o
+120..122 29-66:odc3b2c3b7r4a7b5a4o
+123..125 28-67:od2c2b3c3b7r4a7b5a5o
+126..129 27-68:od2c2b4c2b8r4a7b6a5o
+130..132 27-68:od2cb5cb9r4a7b6a5o
+133 27-68:od2cb5o3b7r4a7b6a5o
+134 27-68:od2cb4oa5ob4r4a6oab5a5o
+135..136 27-68:od2cb3oa6ob4r4a5oa2ob4a5o
+137 27-68:od2cb3oa5o2b4r3a5o2a2ob4a5o
+138 28-39:od2b3oa4o 41-54:ob4r3a5o 56-67:o3b4a4o
+139 28-38:od2b3oa3o 41-54:ob4r3a5o 58-67:ob4a4o
+140 28-37:od2b3o4 41-53:ob4r2oa4o 58-67:ob4a4o
+141 29-33:odb2o 41-47:ob4ro 49-52:oa2o 58-66:ob3a4o
+142 29-33:odb2o 42-46:ob3o 50-51:o2 59-65:ob2a3o
+143 30-33:odbo 43-45:obo 59-65:ob2a3o
+144 30-33:odbo 44-44:o 60-64:oba2o
+145 30-32:odo 60-64:oba2o
+146 31-31:o 61-63:oao
+147 62-62:o
 """
 HOLLOW['coat_N'] = """
-63 42-42:o 53-53:o
-64 41-43:odo 52-54:oao
-65 41-54:odco8bao
-66..67 41-54:odc4b4a3o
-68 40-55:odc4b5a4o
-69 40-55:oda13o
-70..73 40-55:odc5b4a4o
-74..78 39-56:odc5b5a5o
-79..83 38-57:odc5b3ab4a4o
-84..87 37-58:odc5b4ab5a4o
-88..91 36-59:odc6b4ab5a5o
-92..95 35-60:odc6b5ab6a5o
-96..99 34-61:odc6b6ab6a6o
-100..104 33-62:odc6b7a2b6a6o
-105 32-63:od2c5b8a2b4aba7o
-106 32-63:od2c5b8a2b3a2ba7o
-107 32-63:od2c5b8a2b2a2b2a7o
-108 32-63:od2c5b8a2b2ab3a7o
-109 32-63:od2c5b8a2b6a7o
-110..114 31-64:od2c5b3ab5a2b6a8o
-115..118 30-65:od2c5b3a2b5a2b5a3b3a4o
-119..122 29-66:od2c5b4a2b5a2b5a3b4a4o
-123..126 28-67:od2c5b5a2b5a2b5a3b5a4o
-127..128 27-68:od2c5b5a3b5a2b5a3b6a4o
-129..131 27-68:od2c3acb4a2b7a2b5a2b4ab2a4o
-132..133 27-68:od2c3ocb4a2b7a2b5a2b4ob2a4o
-134 27-68:od2c3ocb4aob7a2b5aob4ob2a4o
-135..136 27-32:od2c2o 34-39:ob3ao 41-55:ob6a2b4ao 57-60:ob2o 62-68:oba4o
-137 27-32:od2c2o 34-38:ob2ao 41-55:ob5aoab4ao 57-60:ob2o 62-68:oba4o
-138 27-32:od2c2o 35-38:obao 42-47:ob3ao 49-55:ob3a2o 57-60:ob2o 62-68:oba4o
-139 28-32:odc2o 35-38:obao 42-47:ob3ao 50-54:ob2ao 57-60:ob2o 63-68:oba3o
-140 28-32:odc2o 36-37:o2 43-46:obao 50-54:ob2ao 58-59:o2 63-68:oba3o
-141 28-32:odc2o 43-46:obao 51-53:oao 63-67:oba2o
-142 28-31:odco 44-45:o2 52-52:o 63-66:obao
-143 28-31:odco 63-66:obao
-144 28-31:odco 64-66:oao
-145 28-30:odo 65-65:o
-146 28-30:odo
-147 29-29:o
+64 42-42:o 53-53:o
+65 41-43:odo 52-54:oco
+66..67 41-44:odco 51-54:obao
+68 41-45:odcbo 50-54:ob2ao
+69 40-55:odc3bo4b3a2o
+70 40-55:odc4b6a3o
+71..73 40-55:odc5b5a3o
+74..76 39-56:odc6b5a4o
+77..79 39-56:od2c5b5a4o
+80..83 38-57:odc8b5a4o
+84..87 37-58:odc9b6a4o
+88..91 36-59:odc10b5a6o
+92..94 35-60:od2c9b6a7o
+95..96 35-60:od2c3bc6b5a7o
+97..99 34-61:od2c4bc6b5a4ba3o
+100..102 34-61:od2c3b2c6b5a4b2a2o
+103..104 33-62:od2c4b2c6b5a4b2a3o
+105..107 33-62:od2c3b3c5b5a5b2a3o
+108..110 32-63:od2c4b3c5b5a5b3a3o
+111..113 31-64:od2c4b4c5bab4a5b3a3o
+114..116 31-64:odc4b5c5ba2b3a5b4a2o
+117..119 30-65:odc4b6c4ba3b3a5b4a3o
+120..122 29-66:odc4b7c4ba4b3a4b5a3o
+123..125 28-67:od2c3b8c4ba4b3a5b5a3o
+126..129 27-68:od2c3b9c3ba5b3a5b5a4o
+130..132 27-68:od2c2b10c3ba5b3a5b5a4o
+133 27-68:od2cb5o3b2c3b2a4b3a4b6a5o
+134 27-68:od2cb4oa5oc2b2a4b3a3oab5a5o
+135..136 27-68:od2cb3oa6oc2b2a4b3a2oa2ob4a5o
+137 27-68:od2cb3oa5o2c2b2a4b3ao2a2ob4a5o
+138 28-39:od2b3oa4o 41-54:oc2b2a4b3ao 56-67:o3b4a4o
+139 28-38:od2b3oa3o 41-54:oc2b2a4b3ao 58-67:ob4a4o
+140 28-37:od2b3o4 41-53:ocb3a3ob3o 58-67:ob4a4o
+141 29-33:odb2o 41-48:ocb3a2o 50-52:obo 58-66:ob3a4o
+142 29-33:odb2o 42-47:ob3ao 51-51:o 59-65:ob2a3o
+143 30-33:odbo 43-46:ob2o 59-65:ob2a3o
+144 30-33:odbo 44-45:o2 60-64:oba2o
+145 30-32:odo 60-64:oba2o
+146 31-31:o 61-63:oao
+147 62-62:o
 """
 HOLLOW['coat_E'] = """
-65 46-47:o2
-66 45-48:odco 53-55:o3
-67 45-49:odcbo 52-55:obao
-68 45-55:odc2bo2b2ao
-69..70 45-55:odc2b3a3o
-71..76 44-56:odc3b3a4o
-77..80 43-56:odc4b3a4o
-81..84 42-57:odc4b4a5o
-85..88 41-57:odc5b4a5o
-89..92 40-57:odc5b5a5o
-93..98 39-58:odc5b6a6o
-99..102 38-58:odc6b6a6o
-103..106 37-59:od2c5b7a7o
-107..109 36-60:od2c5b8a8o
-110..113 35-60:od2c5b9a8o
-114..117 34-60:od2c5b10a8o
-118..123 33-60:od2c5b3a2b6a8o
-124..127 32-61:od2c5b4a2b6a9o
-128..132 31-61:od2c5b5a2b6a9o
-133 31-61:od2c4ob4a2b6a10o
-134 31-61:od2c3aob4a2b6a3oa6o
-135..136 31-37:od2c2ao 39-53:ob3a2b5a3o 55-61:oa5o
-137 31-36:od2cao 40-52:ob2a2b4a3o 55-61:oa5o
-138 32-36:odcao 40-52:ob2a2b4a3o 55-60:oa4o
-139 32-36:odcao 41-51:oba2b4a2o 56-60:oa3o
-140 32-35:odao 41-51:oba2b2o2a2o 56-60:oa3o
-141 32-35:odao 42-46:oa2bo 49-50:o2 57-60:oa2o
-142 33-35:oao 43-45:oao 57-60:oa2o
-143 33-35:oao 44-44:o 58-59:o2
-144 34-34:o
+64 54-54:o
+65 53-55:oco
+66 46-47:o2 53-55:oco
+67 45-48:odco 52-55:ocbo
+68 45-49:odc2o 52-55:ocbo
+69 45-55:odc3o3cbo
+70 45-55:odc4bcbao
+71..73 44-55:odc4b2a3o
+74..77 44-56:odc4b2a4o
+78..80 43-56:odc5b2a4o
+81..84 42-57:od2c5b2a5o
+85..88 41-57:odc6b3a5o
+89..91 40-57:od2c6b3a5o
+92..94 39-58:od2c6b4a6o
+95..97 39-58:odc4bc2b4a6o
+98..100 38-58:od2c3b2c2b4a6o
+101..103 37-59:od2c4b2c2b4a7o
+104..106 37-59:od2c3b3c2b4a7o
+107..109 36-60:od2c4b3c2b4a3ba4o
+110..112 35-60:od2c4b4c2b4a3b2a3o
+113..116 35-60:od2c3b5c2b4a3b2a3o
+117..119 34-61:od2c3b6c2b4a4b2a3o
+120..122 33-61:od2c3b7c2b3a5b3a2o
+123..125 32-61:od2c3b7cb4a6b3a2o
+126..128 32-62:od2c2b8cb4a6b3a3o
+129..131 31-62:od2c3b12a7b3a3o
+132 31-62:od2c2b2o2b9a7b3a3o
+133 31-37:od2c2bo 39-62:ob9a7b3a3o
+134 31-36:od2c2o 39-62:odb8a3o2a2b3a3o
+135 31-35:od2co 39-62:odcb7a2oa2oab3a3o
+136 32-35:odco 39-62:odcb7a2oa2oab3a3o
+137 32-34:odo 39-53:odcb7ao4 55-61:ob3a2o
+138 33-33:o 39-49:odcb7o 55-61:ob3a2o
+139 39-48:odcb6o 56-61:ob2a2o
+140 39-47:odcb2ob2o 56-60:ob2ao
+141 39-43:odcbo 45-46:o2 56-60:ob2ao
+142 39-43:odcbo 57-60:obao
+143 39-42:odco 57-59:obo
+144 39-42:odco 58-58:o
+145..146 39-42:odco
+147..148 40-42:oco
+149 41-41:o
 """
 HOLLOW['coat_W'] = """
-65 48-49:o2
-66 40-42:o3 47-50:obao
-67 40-43:odco 46-50:ob2ao
-68 40-50:odc2o2b2a2o
-69..70 40-50:odc3b3a2o
-71..76 39-51:odc3b4a3o
-77..80 39-52:odc3b5a3o
-81..84 38-53:odc4b5a4o
-85..88 38-54:odc4b6a4o
-89..92 38-55:odc4b6a5o
-93..98 37-56:odc4b7a6o
-99..102 37-57:odc4b8a6o
-103..106 36-58:odc5b8a7o
-107..109 35-59:odc5b9a8o
-110..113 35-60:odc5b9a9o
-114..117 35-61:odc5b6a2b5a6o
-118..123 35-62:odc5b6a2b5a7o
-124..127 34-63:odc5b7a2b6a7o
-128..132 34-64:odc5b7a3b6a7o
-133 34-64:odc4b8a3b6ob3a3o
-134 34-64:odc4bob6a3b6ob3a3o
-135..136 34-40:odc3bo 42-56:ob5a3b5o 58-64:ob2a3o
-137 34-40:odc3bo 43-55:ob4a3b4o 59-64:oba3o
-138 35-40:odc2bo 43-55:ob4a3b4o 59-63:oba2o
-139 35-39:odcbo 44-54:ob3a3b3o 59-63:oba2o
-140 35-39:odcbo 44-54:ob2o2a2b3o 60-63:oa2o
-141 35-38:odbo 45-46:o2 49-53:oab2o 60-63:oa2o
-142 35-38:odbo 50-52:obo 60-62:oao
-143 36-37:o2 51-51:o 60-62:oao
-144 61-61:o
+64 41-41:o
+65 40-42:odo
+66 40-42:odo 48-49:o2
+67 40-43:odco 47-50:obao
+68 40-43:odco 46-50:ob2ao
+69 40-50:odc2o3b2ao
+70 40-50:odc4b2a2o
+71..73 40-51:odc4b3a2o
+74..77 39-51:odc4b3a3o
+78..80 39-52:odc5b3a3o
+81..84 38-53:odc6b3a4o
+85..88 38-54:odc6b3a5o
+89..91 38-55:odc7b3a5o
+92..94 37-56:od2c6b4a6o
+95..97 37-56:odc3bc4b4a5o
+98..100 37-57:odc3b2c3b4a6o
+101..103 36-58:od2c3b2c4b4a6o
+104..106 36-58:odc3b3c4b4a3ba2o
+107..109 35-59:od2c3b3c4b4a3b2a2o
+110..112 35-60:od2c3b4c3b4a3b3a2o
+113..116 35-60:odc3b5c3b4a4b3ao
+117..119 34-61:od2c3b6c2b4a4b3a2o
+120..122 34-62:odc3b7c2b3a5b4a2o
+123..125 34-63:odc3b7cb4a5b4a3o
+126..128 33-63:od2c2b8cb4a5b4a3o
+129..131 33-64:odc3b12a6b5a3o
+132 33-64:odc3b9a9o2b3a3o
+133 33-56:odc3b9a9o 58-64:ob2a3o
+134 33-56:odc3b2a2o2b6a6o 59-64:oba3o
+135 33-56:odc3b2aoa2ob5a6o 60-64:oa3o
+136 33-56:odc3b2aoa2ob5a6o 60-63:oa2o
+137 34-40:oc2b3o 42-56:o4b5a5o 61-63:oao
+138 34-40:oc2b3o 46-56:ob4a5o 62-62:o
+139 34-39:oc2b2o 47-56:ob3a5o
+140 35-39:ocb2o 48-56:ob2oa4o
+141 35-39:ocb2o 49-50:o2 52-56:oa3o
+142 35-38:ocbo 52-56:oa3o
+143 36-38:obo 53-56:oa2o
+144 37-37:o 53-56:oa2o
+145..146 53-56:oa2o
+147..148 53-55:oao
+149 54-54:o
 """
+
+# the arms and the bare claws, standing
 HOLLOW['arm_L'] = """
 74 38-41:o4
 75 36-41:o2dc2a
-76..77 35-41:od2c2ba
+76 35-41:od2c2ba
+77 34-41:od2c2b2a
 78..79 34-41:odc3b2a
-80 33-41:odc3b3a
-81 33-40:odc3b2a
-82..83 32-40:odc3b3a
-84..85 31-39:odc3b3a
-86..87 30-38:odc3b3a
-88..89 29-37:odc3b3a
-90..91 28-36:odc3b3a
-92 28-35:odc2b3a
-93 27-35:odc3b3a
-94 27-34:odc2b3a
-95 26-34:odc3b2ao
-96 26-33:odc2b2ao
-97..98 25-32:odc2b2ao
-99 25-31:odc2bao
-100 24-31:odc2ba2o
-101 23-31:odc2a2b2o
-102 23-30:odac2bao
-103 23-30:odc3bao
-104 24-30:odc2bao
-105 23-30:odc2b2ao
-106..110 23-29:odc2bao
-111 22-29:odc2b2ao
-112..115 22-28:odc2bao
-116..122 21-27:odc2bao
-123..124 20-27:odc3bao
-125 20-26:odcobao
-126 21-22:o2 24-26:o3
+80 33-41:od2c2b3a
+81..82 33-40:odc3b2a
+83..84 32-40:odc3b3a
+85 31-39:od2c2b3a
+86..87 31-39:odc3b3a
+88 30-38:od2c2b3a
+89..90 30-38:odc2b3a2
+91 29-37:od2c2b2a2
+92 28-36:od2c2b2a2
+93..94 28-35:odc2b2ao
+95 27-34:od2c2bao
+96..97 26-33:odc2b2ao
+98 25-33:od2c2b2ao
+99..100 24-32:od2c2b2ao
+101..102 23-32:od2c2b3ao
+103 23-32:oa2c3b2ao
+104 23-31:odca2b2ao
+105 23-30:odc2abao
+106..109 23-29:odc2bao
+110..115 22-28:odc2bao
+116..120 22-27:odcbao
+121..122 21-27:od2cbao
+123..124 20-27:od2c2bao
+125 20-28:od2c2b2ao
+126 19-28:odcoc2obao
+127 20-21:o2 23-24:o2 26-27:o2
 """
 HOLLOW['arm_R'] = """
 74 54-57:o4
 75 54-59:adb2o2
-76..77 54-60:adcb2ao
-78..79 54-61:adcb2a2o
-80 54-62:adcb3a2o
-81 55-62:adcb2a2o
-82..83 55-63:adcb3a2o
-84..85 56-64:adcb3a2o
-86..87 57-65:adcb3a2o
-88..89 58-66:adcb3a2o
-90..91 59-67:adcb3a2o
-92 60-67:adcb2a2o
-93 60-68:adcb3a2o
-94 61-68:adcb2a2o
-95 61-69:odcb3a2o
-96 62-69:odcb2a2o
-97..98 63-70:odcb2a2o
-99 64-70:odb2a2o
-100 64-71:oda2b2ao
-101 64-72:odba2b2ao
-102 65-72:odb2abao
-103 65-72:odb3a2o
-104 65-71:odb2a2o
-105 65-72:odb3a2o
-106..110 66-72:odb2a2o
-111 66-73:odb3a2o
-112..115 67-73:ocb2a2o
-116..122 68-74:ocb2a2o
+76 54-60:adcb2ao
+77..79 54-61:adc2b2ao
+80 54-62:adc2b2a2o
+81..82 55-62:adc2b2ao
+83..84 55-63:adc2b2a2o
+85..87 56-64:adc2b2a2o
+88..90 57-65:adc2b2a2o
+91 58-66:adc2b2a2o
+92..93 59-67:adc2b2a2o
+94 60-67:adc2b2ao
+95 61-68:odc2b2ao
+96..97 62-69:odc2b2ao
+98..99 63-70:odc2b2ao
+100 64-71:odc2b2ao
+101..102 65-72:odc2b2ao
+103..104 65-73:odc2b2a2o
+105..107 65-74:odc2b3a2o
+108 65-74:obcb2a4o
+109 66-74:ocb3a3o
+110..113 67-74:ocb2a3o
+114..122 68-74:ocb2a2o
 123..124 68-75:ocb3a2o
-125 69-75:oaob2ao
-126 69-71:o3 73-74:o2
+125..126 68-76:oc2b3a2o
+127 68-77:ocbob2oa2o
+128 69-70:o2 72-73:o2 75-76:o2
 """
-# bare bone hands, the fingers spread; their own drawing, hung at either wrist (by day the same hands hang off the bar)
 HOLLOW['hand_L'] = """
 125 21-26:otqtso
-126 21-26:oq2tso
-127 20-26:oqtqtso
-128 20-27:oqtqt2so
-129 19-27:oq2tqt2so
-130 18-28:oqtqtqt2s2o
-131 18-28:oqoqototoso
-132..133 17-28:oqo2qototoso
-134 17-27:oqo2qototo2
-135 16-18:oqo 20-26:oqototo
-136 16-18:oto 20-26:ototoso
-137 16-18:oto 20-26:ototoso
-138 16-18:oso 20-25:ototo2
-139 17-17:o 20-24:osoto
-140 21-24:o2so
-141 23-23:o
+126 20-26:oq2t2so
+127 19-27:oqtqt2s2o
+128 18-27:oqtqt2qtso
+129 17-28:oqtqt2qts2to
+130 16-29:oqtoqt3s2otso
+131 15-30:oqtoqtoqotso2tso
+132 14-26:oqto2qo2qo2to 28-30:oto
+133 13-30:oqso2qto2to2tso2to
+134 13-15:oto 17-19:oto 21-23:oto 25-30:oto2so
+135 13-15:oso 16-19:oqto 20-23:oqto 25-29:oqto2
+136 14-18:osoto 20-22:oto 26-28:oto
+137 15-18:o2so 20-22:oto 26-28:oso
+138 17-19:oso 20-22:oso 25-27:oso
+139 18-18:o 21-23:oso 26-26:o
+140 22-22:o
 """
 HOLLOW['hand_R'] = """
-125 69-74:oqt2so
-126 69-74:oqt2so
-127 69-75:oqt2s2o
-128 68-75:osqt2s2o
-129 68-76:otq2t2s2o
-130 67-77:otq2tqt2s2o
-131 67-77:otoqototoso
-132..133 67-78:otoqototo2so
-134 68-78:o2qototo2so
-135 69-75:oqototo 77-79:oso
-136..137 69-75:ototoso 77-79:oso
-138 70-75:o2toso 77-79:oso
-139 71-75:otoso 78-78:o
-140 71-74:oso2
-141 72-72:o
-"""
-HOLLOW['leg_L'] = """
-132..149 41-44:owvo
-150 40-45:ow2vuo
-151 40-45:ovwvuo
-152 40-45:ov2u2o
-153..168 41-44:owvo
-169 40-45:o2wvo2
-170 40-45:ow2vuo
-171 40-45:ov2u2o
-172 40-45:o6
-"""
-HOLLOW['leg_R'] = """
-132..149 51-54:owvo
-150 50-55:ow2vuo
-151 50-55:ovwvuo
-152 50-55:ov2u2o
-153..168 51-54:owvo
-169 50-55:o2wvo2
-170 50-55:ow2vuo
-171 50-55:ov2u2o
-172 50-55:o6
+125 69-74:otqtso
+126 69-75:oqt2s2o
+127 68-76:oqtqt2s2o
+128 68-77:oqt2qt2s2o
+129 67-78:otqt2qt2s3o
+130 66-79:oqtoqtqts2otso
+131 65-80:oqto2qtototsotso
+132 65-67:oqo 69-81:oqo2to2to2tso
+133 65-82:oqo2qto2to2tso2tso
+134 65-70:oto2to 72-74:oto 76-78:oso 80-82:oso
+135 66-70:o2qto 72-75:oqto 76-79:otso 80-82:oso
+136 67-69:oto 73-75:oto 77-81:ososo
+137 67-69:oso 73-75:oto 77-80:oso2
+138 68-70:oso 73-75:oto 76-78:oso
+139 69-69:o 72-74:oto 77-77:o
+140 72-74:oso
+141 73-73:o
 """
 HOLLOW['arm_E'] = """
-73 48-53:c3b2a
-74..78 47-53:adc2b2a
-79..84 46-52:adc2b2a
-85..92 45-51:adc2b2a
-93..112 44-50:adc2b2a
-113..118 45-51:adc2b2a
-119..123 46-52:adc2b2a
-124..128 47-53:adc2b2a
-129..130 46-54:odc3b2ao
-131 46-54:odcobaoao
-132 47-48:o2 50-51:o2 53-53:o
+82 50-52:b3
+83..88 48-53:ac2b2a
+89..98 48-54:ac2b3a
+99..106 47-53:ac2b3a
+107..118 47-52:acb3a
+119..126 47-54:acb5a
+127 46-55:acb6ao
+128 46-55:oc2b5ao
+129 46-55:ocbob3obo
+130 47-48:o2 50-52:o3 54-54:o
 """
 HOLLOW['arm_W'] = """
-73 42-47:c3b2a
-74..78 42-48:adc2b2a
-79..84 43-49:adc2b2a
-85..92 44-50:adc2b2a
-93..112 45-51:adc2b2a
-113..118 44-50:adc2b2a
-119..123 43-49:adc2b2a
-124..128 42-48:adc2b2a
-129..130 41-49:odc3b2ao
-131 41-49:odocbobao
-132 42-42:o 44-45:o2 47-48:o2
+82 43-45:b3
+83..88 42-47:ac2b2a
+89..98 41-47:ac2b3a
+99..106 42-48:ac2b3a
+107..118 43-48:acb3a
+119..126 41-48:acb5a
+127 40-49:ocb6ao
+128 40-49:oc2b5ao
+129 40-49:obob3obao
+130 41-41:o 43-45:o3 47-48:o2
 """
 HOLLOW['hand_E'] = """
-130..131 48-53:oqt2so
-132 48-54:oq2t2so
-133 47-54:oq2t2s2o
-134 47-55:oqtqt2s2o
-135..136 47-55:oqototoso
-137..138 46-55:oqo2totoso
-139 46-55:oto2totoso
-140 46-54:oto2toso2
-141 46-48:oto 49-53:otoso
-142 46-48:oso 49-53:ososo
-143 47-47:o 49-53:o3so
-144 52-52:o
+128 48-53:oqt2so
+129 47-53:oqtqtso
+130 47-54:oqtqt2so
+131 46-54:oqtqtqtso
+132 45-55:oqtoqotsoto
+133 45-55:oto2to2toto
+134 45-54:oqtoqto2to
+135..136 46-54:oto2to2to
+137 46-54:oso2to2so
+138 47-47:o 49-51:oso 53-53:o
+139 50-50:o
 """
 HOLLOW['hand_W'] = """
-130..131 42-47:oqt2so
-132 41-47:oq2t2so
-133 41-48:oq2t3so
-134 40-48:oq2tqt2so
-135..136 40-48:otoqototo
-137..138 40-49:otoqoto2so
-139 40-49:otototo2so
-140 41-49:o2toto2so
-141 42-46:ototo 47-49:oso
-142 42-46:ososo 47-49:oso
-143 42-46:oso3 48-48:o
-144 43-43:o
-"""
-# side on the feet are flat wooden soles, two slats, toes the way it faces; the far leg a step darker and a row or two up
-HOLLOW['leg_E'] = """
-130..149 46-50:owvuo
-150 45-50:ow2vuo
-151 45-50:owv2uo
-152 45-50:o2v2uo
-153..165 46-50:owvuo
-166 46-54:owvuo5
-167 45-55:ow3v5uo
-168 45-55:ov9o
-169 45-55:ou9o
-170 45-55:ov8uo
-171 46-54:o9
-"""
-HOLLOW['farleg_E'] = """
-130..162 52-55:ovuo
-163 52-59:ovuo5
-164 51-60:ov6u2o
-165 51-60:ou8o
-166 52-59:o8
-"""
-HOLLOW['leg_W'] = """
-130..149 45-49:owvuo
-150 45-50:owv2uo
-151 45-50:owv2uo
-152 45-50:owvu2o
-153..165 45-49:owvuo
-166 41-49:o5wvuo
-167 40-50:ow3v5uo
-168 40-50:ov9o
-169 40-50:ou9o
-170 40-50:ov8uo
-171 41-49:o9
-"""
-HOLLOW['farleg_W'] = """
-130..162 40-43:ovuo
-163 36-43:o5vuo
-164 35-44:ov6u2o
-165 35-44:ou8o
-166 36-43:o8
+128 42-47:oqt2so
+129 42-48:oqtqtso
+130 41-48:oqtqt2so
+131 41-49:oqtqtqtso
+132 40-50:otoqtototso
+133 40-50:ototo2to2to
+134 41-50:oto2qtotso
+135..136 41-49:oto2to2to
+137 41-49:oso2to2so
+138 42-42:o 44-46:oso 48-48:o
+139 45-45:o
 """
 
-# ---- the post, by day. The bar lies behind the shoulders, the sleeves are lashed to it, the upright shows under the coat with the
-# sticks dangling beside it, clear of the ground
+# two thin sticks
+HOLLOW['leg_L'] = """
+132..147 41-44:owvo
+148 40-44:ow2vo
+149 40-44:ov2uo
+150..166 40-43:owvo
+167 40-44:owv2o
+168 39-44:o2wvuo
+169 39-44:ow2vuo
+170 39-44:ov3uo
+171 39-44:ovu3o
+172 40-43:o4
+"""
+HOLLOW['leg_R'] = """
+132..153 51-54:owvo
+154 51-55:owv2o
+155 51-55:ov2uo
+156..167 52-55:owvo
+168 52-56:owv2o
+169 52-57:ow2vuo
+170 52-57:ov3uo
+171 52-57:ov2u2o
+172 53-56:o4
+"""
+HOLLOW['leg_E'] = """
+134..149 46-49:owvo
+150 46-50:owv2o
+151 46-50:ov2uo
+152..164 47-50:owvo
+165 46-50:ow2vo
+166 45-55:ow2v2o6
+167 45-56:ow2vuw4v2o
+168 45-56:owv2uv5uo
+169 45-55:owv2uo6
+170 45-56:owv2uw3v3o
+171 45-56:ov3u2v4uo
+172 46-55:o10
+"""
+HOLLOW['leg_W'] = """
+134..149 46-49:owvo
+150 45-49:ow2vo
+151 45-49:ov2uo
+152..164 45-48:owvo
+165 45-49:owv2o
+166 40-50:o6w2vuo
+167 39-50:ow5vuv2uo
+168 39-50:ov5uv3uo
+169 40-50:o6v3uo
+170 39-50:ow4vuv3uo
+171 39-50:ov4u3v2uo
+172 40-49:o10
+"""
+
+# the post: the bar, the upright set in the ground, the sleeves over it, the claws along the forearm's own line
 HOLLOW['bar'] = """
 75 7-88:o82
 76 6-89:owuw79uo
@@ -646,116 +786,143 @@ HOLLOW['bar'] = """
 80 7-88:o82
 """
 HOLLOW['upright'] = """
-132..142 44-51:ow2v2u2o
-143 44-51:ow2vu3o
-144..150 44-51:ow2v2u2o
+132..146 44-51:ov2u4o
+147..150 44-51:owv3u2o
 151 44-51:owvwvu2o
 152 44-51:ow2uvu2o
 153 44-51:owvuvu2o
-154..166 44-51:ow2v2u2o
-167 44-51:owv3u2o
-168 44-51:ov4u2o
-169 44-51:ov3u3o
-170 45-50:ov2u2o
-171 46-49:o4
+154..169 44-51:owv3u2o
+"""
+HOLLOW['mound'] = """
+169 41-43:o3 52-54:o3
+170 39-56:o2v2uou6ouvuo2
+171 38-57:ou2v3u8v2u3o
+172 39-56:o18
 """
 HOLLOW['postleg_L'] = """
-132..155 41-44:owvo
-156 40-44:ow2vo
-157 40-44:ov2uo
-158 41-44:o4
+132..146 41-44:owvo
+147 40-44:ow2vo
+148..157 40-43:owvo
+158 39-43:o2wvo
+159 39-43:owv2o
+160 39-43:ov2uo
+161 40-42:o3
 """
 HOLLOW['postleg_R'] = """
-132..157 51-54:owvo
-158 51-55:ow2vo
-159 51-55:ov2uo
-160 51-54:o4
+132..150 51-54:owvo
+151 51-55:owv2o
+152..161 52-55:owvo
+162 52-56:owv2o
+163 52-56:ov2uo
+164 53-55:o3
 """
 HOLLOW['sleeve_L'] = """
-74 33-40:o8
-75 27-40:o6d4c4
-76 23-40:o4d6c8
-77 21-40:o2d4c8b6
-78 20-40:od2c7b11
-79 19-40:odc5b13a2
-80 18-40:odc4b8a9
-81 17-40:odc4b5a5o8
-82 16-33:odc4b4a2o6
-83 15-28:odc4b3a2o3
-84 14-26:odc3b4a2o2
-85 13-25:odc3b4a2o2
-86 12-24:odc3b4a2o2
-87 11-23:odc3b4a2o2
-88 10-21:odc3b4a2o
-89 9-20:odc3b4a2o
-90 8-19:odc3b4a2o
-91 7-18:odc3b4a2o
-92 6-17:odc3b4a2o
-93 6-17:o2c2ob2o2a2o
-94 7-8:o2 11-12:o2 15-16:o2
+74 34-40:o7
+75 28-40:o6d3c4
+76 24-40:o4d6c7
+77 22-40:o2d4c9b4
+78 20-40:o2d3c8b8
+79 19-40:od2c7b6a6
+80 18-40:od2c6b7a7
+81 17-40:od2c5b6a10
+82 16-40:od2c5b5a7o5
+83 15-36:od2c4b5a6o4
+84 14-33:od2c4b4a4o5
+85 13-29:od2c3b4a4o3
+86 13-27:odc4b4a3o2
+87 12-26:od2c3b4a3o2
+88 11-25:od2c3b3a4o2
+89 10-24:odc3b4a4o2
+90 9-22:odc3b4a4o
+91 8-21:od2c3b4a3o
+92 7-20:od2c2b4a4o
+93 6-19:od2cob3oa4o
+94 7-9:o3 11-13:o3 15-18:oa2o
+95 16-17:o2
 """
 HOLLOW['sleeve_R'] = """
-74 55-62:o8
-75 55-68:c4d4o6
-76 55-72:b4c6d4o4
-77 55-74:b8c8b2o2
-78 55-75:b12c5b3o
-79 55-76:a4b10c4b3o
-80 55-77:a10b7c3b2o
-81 55-78:o8a5b6c2b2o
-82 62-79:o6a2b5c2b2o
-83 67-80:o3a2b5cb2o
-84 69-81:o2a2b4cb3o
-85 70-82:o2a2b4cb3o
-86 71-83:o2a2b4cb3o
-87 72-84:o2a2b4cb3o
-88 74-85:oa2b4cb3o
-89 75-86:oa2b4cb3o
-90 76-87:oa2b4cb3o
-91 77-88:oa2b4cb3o
-92 78-89:oa2b4cb3o
-93 78-89:oa2o2b2ob2o2
-94 79-80:o2 83-84:o2 86-87:o2
+74 55-61:o7
+75 55-67:c4d3o6
+76 55-71:c7d6o4
+77 55-73:b4c9d4o2
+78 55-75:b8c8d3o2
+79 55-76:a6b6c8bo
+80 55-77:a7b7c7bo
+81 55-78:a10b5c6b2o
+82 55-79:o5a7b4c6b2o
+83 59-80:o4a6b4c5b2o
+84 62-81:o5a4b4c4b2o
+85 66-82:o3a4b3c4b2o
+86 68-82:o2a3b4c3b2o
+87 69-83:o2a3b3c4b2o
+88 70-84:o2a3b3c3b3o
+89 71-85:o2a3b3c3b3o
+90 73-86:oa3b3c3b3o
+91 74-87:oa3b3c3b3o
+92 75-88:oa3b3c3b3o
+93 76-89:oa4ob3ocb2o
+94 77-80:oa2o 82-84:o3 86-88:o3
+95 78-79:o2
+"""
+HOLLOW['posthand_L'] = """
+92 7-14:o2qtqtso
+93 6-13:oqtqt2so
+94 3-13:o3qtqtqtso
+95 2-14:oqt2qt2qt2s2o
+96 1-14:oqto2qt3sts2o
+97 1-14:oto2qtoqtots2o
+98 0-14:oto2qto2qoqsoso
+99 0-5:osoqto 6-14:oqtoqo2to
+100 1-4:o2to 6-14:oto2to2to
+101 2-14:oto2qto2qtoso
+102 2-7:oso2to 10-13:oto2
+103 2-7:oso2to 10-12:oto
+104 3-3:o 5-7:oso 10-12:oso
+105 5-7:oso 10-12:oso
+106 6-6:o 11-11:o
+"""
+HOLLOW['posthand_R'] = """
+92 81-88:oqtqtso2
+93 82-89:oqtqts2o
+94 82-92:oqtqtqtso3
+95 81-93:oqt2qt2qts3o
+96 81-94:oqt2st3so2tso
+97 81-94:oqt2oqtotso2so
+98 81-95:otoqtoto2tso2so
+99 81-89:oto2qotso 90-95:otsoso
+100 81-89:oto2to2so 91-94:oso2
+101 81-93:otoqto2tso2so
+102 82-85:o2to 88-93:oto2so
+103 83-85:oto 88-93:oto2so
+104 83-85:oto 88-90:oso 92-92:o
+105 83-85:oso 88-90:oso
+106 83-85:oso 89-89:o
+107 84-84:o
 """
 HOLLOW['ropes_S'] = """
-73 24-26:o3 69-71:o3
-74 23-27:of2go 68-72:of2go
-75 23-27:ofgfo 68-72:ofgfo
-76 23-27:of2go 68-72:of2go
-77 23-27:ogfgo 68-72:ogfgo
-78 23-27:of2go 68-72:of2go
-79 23-27:ofgfo 68-72:ofgfo
-80 23-27:of2go 68-72:of2go
-81 23-27:ogfgo 68-72:ogfgo
-82 23-28:of2goo 67-72:oof2go
-83 24-29:o3fgo 66-71:ogfo3
-84 27-29:ogo 66-68:ogo
-85 28-28:o 67-67:o
-"""
-HOLLOW['stem_bow'] = """
-18 48-51:o4
-19 47-52:oj3io
-20 46-52:oj3i2o
-21..22 46-51:oj2i2o
-23 45-51:oj3i2o
-24 44-51:oj3i3o
-25 43-52:o2j3i3o2
-26 43-52:oj2oi2oi2o
-27 44-45:o2 47-48:o2 50-51:o2
+73 25-26:o2 69-70:o2
+74 15-16:o2 24-27:of2o 68-71:of2o 79-80:o2
+75..77 14-17:ofgo 24-27:ofgo 68-71:ofgo 78-81:ofgo
+78 14-17:ofgo 24-27:og2o 68-71:ofgo 78-81:ofgo
+79..80 14-17:ofgo 24-27:ofgo 68-71:ofgo 78-81:ofgo
+81 14-17:og2o 24-27:ofgo 68-71:ofgo 78-81:og2o
+82 14-17:o4 24-27:ofgo 68-71:og2o 78-81:o4
+83 24-27:of2o 69-70:o2
+84 24-26:ogo
+85 25-25:o
 """
 HOLLOW['backpost'] = """
 62 46-49:o4
-63 45-50:owv2uo
-64..72 45-50:owv2uo
-73 43-52:o2f2gf2go2
-74 43-52:ofgof2ogfo
-75 43-52:ogfgogfg2o
-76 43-52:o2gfgfg2o2
-77 43-52:o2fgf2go3
-78 43-52:ofgfogfgfo
-79 43-52:ofgo2f2ogo
-80 43-52:o3gf2go3
-81 44-51:o2fg2fo2
+63..72 45-50:owv2uo
+73 44-51:o8
+74 43-52:of2go2f2go
+75 43-52:ogf2gf2g2o
+76 43-52:o2gf3g2o2
+77 43-52:o2gf2g2o3
+78 43-52:ogf3gfg2o
+79 43-52:of2g3f2go
+80 43-52:og2o3g3o
+81 43-52:o10
 82..88 45-50:owv2uo
 89 45-50:ovuvuo
 90 45-50:owvuvo
@@ -763,48 +930,6 @@ HOLLOW['backpost'] = """
 103 45-50:ov2u2o
 104 46-49:ov2o
 105 47-48:o2
-"""
-HOLLOW['postarm_E'] = """
-73 46-54:o9
-74 45-55:ow8uo
-75 45-55:owv6wuo
-76 45-55:owvw4vwuo
-77 45-55:owvwv2wvwuo
-78 45-55:owvwvuwvwuo
-79 45-55:owvw4vwuo
-80 45-55:owv6wuo
-81 45-55:ow2v4u2uo
-82 45-55:ou9o
-83 44-55:odo9o
-84 44-54:ofgf2gf2gfo
-85 44-53:ogf2gf2gfo
-86 44-53:o2dcb3ao2
-87..92 44-52:odc2b2a2o
-93..101 45-52:odc2b2ao
-102 44-53:odc3b2a2o
-103 44-53:odcob2oa2o
-104 45-46:o2 48-49:o2 51-52:o2
-"""
-HOLLOW['postarm_W'] = """
-73 41-49:o9
-74 40-50:ow8uo
-75 40-50:owv6wuo
-76 40-50:owvw4vwuo
-77 40-50:owvwv2wvwuo
-78 40-50:owvwvuwvwuo
-79 40-50:owvw4vwuo
-80 40-50:owv6wuo
-81 40-50:ow2v4u2uo
-82 40-50:ou9o
-83 40-51:o10ao
-84 41-51:ofgf2gf2gfo
-85 42-51:ofgf2gf2go
-86 42-51:o2dcb3ao2
-87..92 43-51:odc2b2a2o
-93..101 43-50:odc2b2ao
-102 42-51:odc3b2a2o
-103 42-51:oc2ob2oa2o
-104 43-44:o2 46-47:o2 49-50:o2
 """
 HOLLOW['backstub_E'] = """
 62 41-44:o4
@@ -816,338 +941,731 @@ HOLLOW['backstub_W'] = """
 63..76 50-55:owv2uo
 77 50-55:o6
 """
+HOLLOW['postarm_E'] = """
+72 47-52:o6
+73 45-54:o2d4c2o2
+74 44-55:od2c5b2ao
+75 44-55:odc2o6bo
+76 44-55:odc2ow3vobo
+77 44-55:odcbowuwvobo
+78 44-55:odcbow2uvobo
+79 44-55:odb2ov2u2oao
+80 44-55:odb2o6ao
+81 44-54:odc2b3a3o
+82 44-53:ofgf2gf2go
+83 44-53:og2fg2fg2o
+84 44-53:o2dc2b2ao2
+85..90 45-52:odc2b2ao
+91..98 44-51:odc2b2ao
+99 43-51:odc2b3ao
+100..101 42-51:od2c2b3ao
+102 42-52:odcoc2boa2o
+103 43-44:o2 46-48:o3 50-51:o2
+"""
+HOLLOW['postarm_W'] = """
+72 43-48:o6
+73 41-50:o2d4c2o2
+74 40-51:od2c5b2ao
+75 40-51:odo6cbao
+76 40-51:odow3vocbao
+77 40-51:odowuwvocbao
+78 40-51:odow2uvocbao
+79 40-51:ocov2u2ob2ao
+80 40-51:oco6b2ao
+81 41-51:oc3b3a3o
+82 42-51:ofgf2gf2go
+83 42-51:og2fg2fg2o
+84 42-51:o2dc2b2ao2
+85..90 43-50:odc2b2ao
+91..98 44-51:odc2b2ao
+99 44-52:odc2b3ao
+100..101 44-53:od2c2b3ao
+102 43-53:odcoc2boa2o
+103 44-45:o2 47-49:o3 51-52:o2
+"""
+
+# the step toward us: the coat split by the near stick, one shoulder down, the other claw out
+HOLLOW['coat_step_S'] = """
+66 41-41:o
+67 40-42:odo
+68 40-43:odco
+69 40-44:odcbo 52-53:o2
+70 39-44:odc2bo 51-54:ob2o
+71 39-45:odc2b2o 50-54:ob2ao
+72 39-46:odc3bao 49-55:ob3a2o
+73 39-55:odc4b2o2b3a3o
+74..76 38-56:odc7r2b4a3o
+77..79 38-57:odc7r2b4a4o
+80..82 37-58:od2c7r2b5a4o
+83..85 36-59:odc9r2b5a5o
+86..88 36-60:odc9r2b5a6o
+89..91 35-61:od2c9r2b5a7o
+92..94 35-62:odc10r2b5a8o
+95..97 34-62:od2c8bcr2b5a8o
+98..100 33-63:od2c8b2cr2b5a9o
+101..103 32-64:od2c8b3cr3b4a10o
+104..106 31-65:od2c8b4cr3b4a11o
+107..109 30-66:od2c3bc5b4cr3b4a6b2a4o
+110..111 29-66:od2c3b2c5b5r3b4a6b3a3o
+112..113 28-67:od2c3b3c5b4r2oaorb3a5b3a4o
+114..115 27-67:od2c3b3c5b5roa3orb3a4b3a4o
+116..117 26-68:od2c3b4c5b4roa5orb3a3b4a4o
+118..119 25-68:od2c3b4c5b5oa7orb3a2b4a4o
+120..121 24-69:od2c3b5c4b6oa8orb3a2b4a4o
+122..123 23-69:od2c3b5c4b6oa10orb3a2b3a4o
+124..125 23-69:od2c2b6c4b6oa11orb3a2b3a3o
+126..127 22-70:od2c2b7c3b6oa13orb3a2b3a3o
+128..129 22-70:od2c2b7c3b6oa14orb3a2b2a3o
+130..131 21-70:od2c2b7c3b6oa16orb3a6o
+132..133 21-70:od2c2b7c3b6oa17orb2a6o
+134 21-70:od2c2b5o3c2b6oa5o3a9orb2a6o
+135 21-31:od2c2b5o 33-47:oc2b6oa4o 50-70:oa9orb2a6o
+136 21-31:od2c2b5o 33-46:oc2b6oa3o 51-70:oa8orb2a6o
+137 22-31:odc2b5o 33-45:oc2b6o4 52-70:oa6o2rb2a6o
+138 22-30:odc2b4o 33-42:ocb7o 53-58:o6 60-70:orb2a6o
+139 22-30:odc2b4o 34-42:ob7o 61-70:ob2a6o
+140 22-29:odc2b3o 34-41:ob6o 62-70:oba6o
+141 23-29:oc2b3o 35-41:ob5o 63-69:oa5o
+142 23-28:oc2b2o 35-40:ob4o 63-69:oa5o
+143 23-28:oc2b2o 36-40:ob3o 64-69:oa4o
+144 24-28:ocb2o 37-39:obo 65-69:oa3o
+145 24-27:ocbo 38-38:o 66-68:oao
+146 25-27:oco 67-67:o
+147 26-26:o
+"""
+HOLLOW['stepleg_S'] = """
+118..124 48-51:ovuo
+125..131 49-53:owvuo
+132..139 50-54:owvuo
+140 50-55:ow2vuo
+141..142 49-56:ow2v2u2o
+143 49-56:owvuvu2o
+144 50-56:ov3u2o
+145 51-56:ov2u2o
+146..153 52-57:ow2vuo
+154..162 53-58:ow2vuo
+163..166 53-59:ow2v2uo
+167 52-60:o2w2v2u2o
+168 51-61:o2w2v3u3o
+169 50-62:ow3v4u4o
+170 49-63:ow4v5u4o
+171 49-63:ow3v6u4o
+172 49-63:owv2uv4uvu3o
+173 49-63:ov3uv3u2vu3o
+174 49-63:o2u3ou4ou2o2
+175 50-62:o13
+"""
+HOLLOW['stepfar_S'] = """
+130..142 37-40:ovuo
+143..147 36-39:ovuo
+148 35-39:ov2uo
+149..156 35-38:ovuo
+157 34-38:o2vuo
+158 33-38:o2v2uo
+159 32-37:o2v2uo
+160 32-36:ov2uo
+161 32-35:o4
+"""
+HOLLOW['steparm_L'] = """
+75 36-40:o5
+76 34-40:o2d2c2b
+77 33-40:od2c3b2
+78 32-40:od2c3b3
+79 31-40:od2c3b3a
+80 29-39:o2d2c3b3a
+81 28-38:od2c4b3a
+82 27-38:od2c4b3a2
+83 25-37:o2d2c4b3a2
+84 24-36:od3c4b3ao
+85 22-35:o2d2c5b3ao
+86 21-34:od3c5b3ao
+87 19-33:o2d3c5b3ao
+88 18-32:od3c6b3ao
+89 16-31:o2d3c6b3ao
+90 15-30:od4c5b4ao
+91 14-29:od3c6b4ao
+92 13-28:od3c5b5ao
+93 12-27:od2c6b5ao
+94 11-26:od2c5b5a2o
+95 10-26:od2c5b5a3o
+96 9-25:od2c5b5a3o
+97 8-25:od2c5b6a3o
+98 8-25:od2c4b6a4o
+99 8-25:odc4b6a5o
+100 8-25:oc3ob5oa6o
+101 9-11:o3 13-17:o5 19-24:oa4o
+102 20-23:oa2o
+103 21-22:o2
+"""
+HOLLOW['stephand_L'] = """
+100 11-20:oq2tqt2s2o
+101 10-21:oq2t2qt2s3o
+102 9-22:oq2t2q2t3s3o
+103 8-23:oq3t2q2t2sts3o
+104 7-25:oq3tsq2t2sqt2s2to2
+105 6-26:oq2tsoq2t2soqts2oqtso
+106 5-27:oq2tso2q2tso2qtso2qt2so
+107 4-9:oq2tso 10-15:oq2tso 17-21:oqtso 23-28:oqt2so
+108 3-8:oq2tso 10-14:oqtso 17-21:oqtso 24-29:oqt2so
+109 2-7:oq2tso 9-14:oq2tso 16-21:oq2tso 25-29:oqtso
+110 2-6:oqtso 9-13:oqtso 16-20:oqtso 25-30:oq2tso
+111 2-5:oqto 9-12:oqto 16-19:oqto 26-30:oqtso
+112 2-5:oqto 8-11:oqto 16-19:oqto 27-30:oqto
+113 2-5:ot2o 8-11:oqto 16-19:oqto 27-30:oqto
+114 3-6:otso 8-11:oqto 17-20:oqto 27-30:ot2o
+115 3-6:otso 8-11:ot2o 17-20:oqto 27-30:otso
+116 4-6:oto 8-11:otso 17-20:ot2o 26-29:otso
+117 4-6:oso 9-12:otso 17-20:otso 26-28:oso
+118 5-5:o 9-11:oso 18-21:otso 27-27:o
+119 9-11:oso 18-20:oto
+120 10-10:o 18-20:oso
+121 19-19:o
+"""
+
+# the step away
+HOLLOW['coat_step_N'] = """
+66 55-55:o
+67 54-56:oco
+68 42-42:o 53-56:ocbo
+69 41-43:odo 52-56:ocb2o
+70 41-44:odco 51-57:ocb3ao
+71 41-57:odc2o6b4a2o
+72 40-57:odc4b7a4o
+73..75 40-58:odc5b7a4o
+76..78 39-58:odc6b7a4o
+79..81 39-59:od2c6b6a5o
+82..85 38-60:odc9b6a5o
+86..88 38-61:odc9b6a6o
+89..91 37-62:od2c9b6a7o
+92..94 37-63:od2c9b7a7o
+95..97 36-64:od2c4bc5b7a8o
+98..100 36-64:od2c3b2c5b7a4b2a2o
+101..103 35-65:od2c4b2c5b7a4b3a2o
+104..106 35-66:od2c3b3c5b7a5b3a2o
+107..109 34-67:od2c4b3c5b7a5b4a2o
+110..112 34-68:od2c3b4c5b4ab3a5b4a2o
+113..115 33-69:od2c4b4c5b3a2b3a5b4a3o
+116..118 33-70:od2c3b5c5b3a3b3a5b4a3o
+119..121 32-71:od2c3b6c4b3a4b3a5b5a3o
+122..124 32-72:odc3b7c4b3a5b3a5b5a3o
+125..127 31-73:odc4b7c4b3a5b3a5b5a4o
+128..130 31-74:odc4b7c3b4a6b3a5b5a4o
+131 31-74:odc3b2o2b5c3b4a6b3a5b5a3o
+132 31-37:odc2b2o 39-74:ob5c3b4a6b3a5b5a3o
+133 32-37:oc2b2o 40-75:ob4c3b4a6b3a5b5a4o
+134 32-36:oc2bo 40-75:ob4c3b4a6b3a5b5a4o
+135 33-36:ocbo 41-75:ob3c3b4a5oa4oa3b5a4o
+136 34-35:o2 41-75:ob3c3b4a5oa4oa3b5a4o
+137 42-75:ob2c2b4a5oa5oa3b5a4o
+138 42-61:ob2c2b4a4o7 63-75:oa2b5a4o
+139 43-54:obc2b4a3o 63-75:oa2b5a4o
+140 43-53:obc2b3a3o 64-75:oab5a4o
+141 44-52:oc2b3a2o 64-75:oab5a4o
+142 45-51:ocb3ao 65-75:ob5a4o
+143 46-50:ob3o 65-75:ob5a4o
+144 47-49:o3 66-75:ob4a4o
+145 67-75:ob3a4o
+146 67-74:ob3a3o
+147 68-74:ob2a3o
+148 69-73:oba2o
+149 70-72:oao
+150 71-71:o
+"""
+HOLLOW['stepleg_N'] = """
+128..143 39-43:owvuo
+144 38-43:ow2vuo
+145 37-44:ow2v2u2o
+146 37-44:owvuvu2o
+147 37-43:ov3u2o
+148 37-42:ov2u2o
+149..163 36-41:ow2vuo
+164..166 36-42:ow2v2uo
+167 35-43:o2w2v2u2o
+168 34-44:o2w2v3u3o
+169 33-45:ow3v4u4o
+170 33-46:ow3v5u4o
+171 33-46:ow2v2uv3uvu2o
+172 33-46:o2u3ou4ouo2
+173 35-45:o11
+"""
+HOLLOW['stepfar_N'] = """
+136..146 54-57:ovuo
+147 54-58:ov2uo
+148..157 55-58:ovuo
+158 55-59:ov2uo
+159 55-60:ov2u2o
+160 55-60:ovu3o
+161 56-59:o4
+"""
+
+# the step side on
+HOLLOW['coat_step_E'] = """
+65 60-60:o
+66 52-53:o2 59-61:oco
+67 51-54:odco 58-61:ocbo
+68 51-55:odc2o 58-61:ocbo
+69 51-61:odc3o3cbo
+70 50-61:odc5bcbao
+71..73 50-61:odc4b2a3o
+74..76 49-61:odc4b2a4o
+77..79 48-62:od2c5b2a4o
+80..82 47-62:od2c5b3a4o
+83..85 46-62:od2c6b3a4o
+86..88 45-63:od2c7b3a5o
+89..91 44-63:od2c4bc3b3a5o
+92..94 43-63:od2c4b2c3b3a5o
+95..97 42-64:od2c4b3c3b3a6o
+98..100 41-64:od2c4b3c4b3a6o
+101..103 40-64:od2c4b4c4b3a6o
+104..106 39-65:od2c4b5c4b3a3b2a2o
+107..109 38-65:od2c4b6c3b3a3b3a2o
+110..112 37-65:od2c4b7c3b3a3b3a2o
+113..115 36-65:od2c4b7c3b3a4b3a2o
+116 34-66:o2d2c4b8c3b3a4b4a2o
+117..118 34-66:od3c4b8c3b3a4b4a2o
+119..121 33-66:od3c4b9c2b3a5b4a2o
+122 31-66:o2d2c5b10cb3a5b4a3o
+123..124 31-66:od3c5b10cb3a5b4a3o
+125..127 30-66:od3c5b14a6b4a3o
+128..129 29-66:od3c5b14a7b4a3o
+130 28-66:od3c5b2o3b10a7b4a3o
+131 28-38:od3c5bo 41-66:ob10a7b4a3o
+132 28-37:od3c4bo 41-66:ob10a7b4a3o
+133 28-36:od3c4o 41-66:ob10a3o2a2b4a3o
+134 28-35:od3c3o 41-66:ob9a3oa3ob4a3o
+135 28-34:od3c2o 41-66:ob9a3oa3ob4a3o
+136 28-33:od3co 42-66:ob8a2oa4ob4a3o
+137 28-32:od3o 42-52:ob8ao 53-66:o6b4a3o
+138 28-31:od2o 43-51:ob7o 59-66:ob3a3o
+139 29-31:odo 43-50:ob6o 59-66:ob3a3o
+140 30-30:o 44-49:ob4o 60-66:ob2a3o
+141 44-48:ob3o 60-65:ob2a2o
+142 45-47:obo 61-65:oba2o
+143 46-46:o 62-64:oao
+144 63-63:o
+"""
 HOLLOW['stepleg_E'] = """
-128..132 47-51:owvuo
-133..135 48-52:owvuo
-136..137 49-53:owvuo
-138..140 50-54:owvuo
-141..143 51-55:owvuo
-144..145 52-56:owvuo
-146..147 53-57:owvuo
-148 52-58:ow2vu2o
-149 52-58:owv3uo
-150 53-59:o2v2u2o
-151 54-58:owvuo
-152..153 55-59:owvuo
-154..156 56-60:owvuo
-157..159 57-61:owvuo
-160..161 58-62:owvuo
-162..165 59-63:owvuo
-166 59-67:owvuo5
-167 58-68:ow3v5uo
-168 58-68:ov9o
-169 58-68:ou9o
-170 58-68:ov8uo
-171 59-67:o9
+128..130 48-51:owvo
+131..133 49-52:owvo
+134..136 50-53:owvo
+137..139 51-54:owvo
+140..142 52-55:owvo
+143..145 53-56:owvo
+146 53-57:ow2vo
+147 54-58:ow2vo
+148 54-59:ov2u2o
+149 55-59:o2wvo
+150..151 56-59:owvo
+152..154 57-60:owvo
+155..157 58-61:owvo
+158..160 59-62:owvo
+161..163 60-63:owvo
+164 61-64:owvo
 """
 HOLLOW['stepfar_E'] = """
-128..132 48-51:ovuo
-133..135 47-50:ovuo
-136..138 46-49:ovuo
-139..141 45-48:ovuo
-142..144 44-47:ovuo
-145..147 43-46:ovuo
-148..150 42-45:ovuo
-151..153 41-44:ovuo
-154..156 40-43:ovuo
-157..159 39-42:ovuo
-160..162 38-41:ovuo
-163 37-44:o2vuo4
-164 36-45:ov6u2o
-165 36-45:ou8o
-166 37-44:o8
+128..130 46-49:ovuo
+131..133 45-48:ovuo
+134..136 44-47:ovuo
+137..139 43-46:ovuo
+140..142 42-45:ovuo
+143 41-45:ov2uo
+144..146 41-44:ovuo
+147..148 40-43:ovuo
+149..150 39-42:ovuo
+151..152 38-41:ovuo
+153..154 37-40:ovuo
+155..156 36-39:ovuo
+157..158 35-38:ovuo
+159 34-37:ovuo
+160 33-38:o2vuo2
+161 33-39:ov3uo2
+162 33-41:ov2uv3o2
+163 34-43:ou2v4uo2
+164 35-44:o2u2v3u2o
+165 37-45:o3v2u2o2
+166 40-44:o5
+"""
+HOLLOW['farsleeve_E'] = """
+78 58-64:o7
+79 58-65:c3b3o2
+80 58-66:c3b4o2
+81 58-67:b2c3b3o2
+82 58-68:b3c3b3o2
+83 59-69:a2b2c3b2o2
+84 60-70:a3b2c3bo2
+85 61-71:a3b2c3b2o
+86 61-71:oa3b2c2b2o
+87 62-72:oa3b2c2b2o
+88 63-73:oa3b2c2b2o
+89 64-74:oa3b2c2b2o
+90 65-75:oa3b2c2b2o
+91 66-76:oa3b2c2b2o
+92 67-77:oa3b2c2b2o
+93 67-78:oa2ob2oc2b2o
+94 68-69:o2 71-72:o2 74-77:o4
+"""
+HOLLOW['armback_E'] = """
+80 54-56:cb2
+81..82 53-57:ac2b2
+83..85 52-57:ac2b2a
+86..88 51-56:ac2b2a
+89..91 50-55:ac2b2a
+92..94 49-54:ac2b2a
+95..97 48-53:ac2b2a
+98..100 47-52:ac2b2a
+101..102 46-51:ac2b2a
+103..104 45-50:acb3a
+105..106 44-49:acb3a
+107..108 43-48:acb3a
+109..110 42-47:acb3a
+111..112 41-46:acb3a
+113..114 40-45:acb3a
+115..116 39-44:acb3a
+117..118 38-44:oc2b2ao
+119..120 37-43:oc2b2ao
+121 36-43:ocb4ao
+122 36-43:ocobobao
+123 37-37:o 39-39:o 41-42:o2
+"""
+HOLLOW['coat_step_W'] = """
+65 35-35:o
+66 34-36:odo 42-43:o2
+67 34-37:odco 41-44:obao
+68 34-37:odco 40-44:ob2ao
+69 34-44:odc2o3b2ao
+70 34-45:odc5b2a2o
+71..73 34-45:odc4b3a2o
+74..76 34-46:odc4b3a3o
+77..79 33-47:odc6b3a3o
+80..82 33-48:odc6b3a4o
+83..85 33-49:odc7b3a4o
+86..88 32-50:od2c7b3a5o
+89..91 32-51:odc4bc4b3a5o
+92..94 32-52:odc4b2c4b3a5o
+95..97 31-53:od2c4b2c4b4a5o
+98..100 31-54:odc4b3c4b4a3ba2o
+101..103 31-55:odc4b3c4b4a3b2a2o
+104..106 30-56:od2c4b4c4b4a3b2a2o
+107..109 30-57:odc4b5c4b4a3b3a2o
+110..112 30-58:odc4b6c3b4a4b3a2o
+113..115 30-59:odc4b6c3b4a4b4a2o
+116 29-61:od2c4b7c3b4a4b5ao2
+117..118 29-61:od2c4b7c3b4a4b5a2o
+119..121 29-62:odc4b8c3b4a4b5a3o
+122 29-64:odc4b9c2b4a5b6a2o2
+123..124 29-64:odc4b9c2b4a5b6a3o
+125..127 29-65:odc4b14a6b7a3o
+128..129 29-66:odc4b14a7b7a3o
+130 29-67:odc4b10a9o3b5a5o
+131 29-54:odc4b10a9o 57-67:ob4a5o
+132 29-54:odc4b10a9o 58-67:ob3a5o
+133 29-54:odc4b2a2o2b6a7o 59-67:ob2a5o
+134 29-54:odc4b2oa3ob5a7o 60-67:oba5o
+135 29-54:odc4b2oa3ob5a7o 61-67:oa5o
+136 29-53:odc4b2oa4ob4a6o 62-67:oa4o
+137 29-53:odc4b2o6b4a6o 63-67:oa3o
+138 29-36:odc3b2o 43-52:o2b2a5o 64-67:oa2o
+139 29-36:odc3b2o 45-52:oba5o 64-66:oao
+140 29-35:odc3bo 46-51:oa4o 65-65:o
+141 30-35:oc3bo 47-51:oa3o
+142 30-34:oc2bo 48-50:oao
+143 31-33:oco 49-49:o
+144 32-32:o
 """
 HOLLOW['stepleg_W'] = """
-128..132 44-48:owvuo
-133..135 43-47:owvuo
-136..137 42-46:owvuo
-138..140 41-45:owvuo
-141..143 40-44:owvuo
-144..145 39-43:owvuo
-146..147 38-42:owvuo
-148 37-43:ow2v2uo
-149 37-43:owv3uo
-150 36-42:owv2u2o
-151 37-41:owvuo
-152..153 36-40:owvuo
-154..156 35-39:owvuo
-157..159 34-38:owvuo
-160..161 33-37:owvuo
-162..165 32-36:owvuo
-166 28-36:o5wvuo
-167 27-37:ow3v5uo
-168 27-37:ov9o
-169 27-37:ou9o
-170 27-37:ov8uo
-171 28-36:o9
+128..130 44-47:owvo
+131..133 43-46:owvo
+134..136 42-45:owvo
+137..139 41-44:owvo
+140..142 40-43:owvo
+143..145 39-42:owvo
+146 38-42:ow2vo
+147 37-41:ow2vo
+148 36-41:ov2u2o
+149 36-40:owvo2
+150..151 36-39:owvo
+152..154 35-38:owvo
+155..157 34-37:owvo
+158..160 33-36:owvo
+161..163 32-35:owvo
+164 31-34:owvo
 """
 HOLLOW['stepfar_W'] = """
-128..132 44-47:ovuo
-133..135 45-48:ovuo
-136..138 46-49:ovuo
-139..141 47-50:ovuo
-142..144 48-51:ovuo
-145..147 49-52:ovuo
-148..150 50-53:ovuo
-151..153 51-54:ovuo
-154..156 52-55:ovuo
-157..159 53-56:ovuo
-160..162 54-57:ovuo
-163 51-58:o4vuo2
-164 50-59:ov6u2o
-165 50-59:ou8o
-166 51-58:o8
+128..130 46-49:ovuo
+131..133 47-50:ovuo
+134..136 48-51:ovuo
+137..139 49-52:ovuo
+140..142 50-53:ovuo
+143 50-54:ov2uo
+144..146 51-54:ovuo
+147..148 52-55:ovuo
+149..150 53-56:ovuo
+151..152 54-57:ovuo
+153..154 55-58:ovuo
+155..156 56-59:ovuo
+157..158 57-60:ovuo
+159 58-61:ovuo
+160 57-62:o2vuo2
+161 56-62:o2uv2uo
+162 54-62:o2v3uv2o
+163 52-61:o2uv4u2o
+164 51-60:ou2v3u2o2
+165 50-58:o2u2v2o3
+166 51-55:o5
 """
-HOLLOW['reach_E'] = """
-84 54-58:o5
-85 54-60:b2c3o2
-86 54-62:b4c3o2
-87 54-64:b5c4o2
-88 54-65:a2b5c3bo
-89 54-67:a4b4c3bo2
-90 54-68:a6b4c2bao
-91 54-69:a8b4cbao
-92 54-70:o3a7b4cbo
-93 57-71:o3a4b5cbo
-94 60-71:o3a3b3cbo
-95 62-72:o2a3b3cbo
-96 63-72:o2a2b3cbo
-97 64-73:oa2b3cbao
-98 64-73:oa2o2b2o3
-99 65-66:o2 69-70:o2
+HOLLOW['farsleeve_W'] = """
+78 31-37:o7
+79 30-37:o2d2c4
+80 29-37:o2d2c5
+81 28-37:o2d2c4b2
+82 27-37:o2d2c4b3
+83 26-36:o2d2c3b2a2
+84 25-35:o2d2c3b2a2
+85 24-34:od2c3b3a2
+86 24-34:od2c3b2a2o
+87 23-33:od2c3b2a2o
+88 22-32:od2c3b2a2o
+89 21-31:od2c3b2a2o
+90 20-30:od2c3b2a2o
+91 19-29:od2c3b2a2o
+92 18-28:od2c3b2a2o
+93 17-28:od2cob2oa3o
+94 18-20:o3 22-23:o2 25-27:o3
 """
-HOLLOW['reach_W'] = """
-84 37-41:o5
-85 35-41:o2dc2b2
-86 33-41:o2dc3b3
-87 31-41:o2dc4b4
-88 30-41:odc4b4a2
-89 28-41:o2dc4b4a3
-90 27-41:odc4b4a5
-91 26-41:odc4b4a6
-92 25-41:odc3b4a5o3
-93 24-38:odc3b4a3o3
-94 24-35:odc3b3ao3
-95 23-33:odc3b3ao2
-96 23-32:odc2b3ao2
-97 22-31:odc3b2a2o
-98 22-31:o3c2o2a2o
-99 25-26:o2 29-30:o2
+HOLLOW['armback_W'] = """
+80 39-41:cb2
+81..82 38-42:ac2b2
+83..85 38-43:ac2b2a
+86..88 39-44:ac2b2a
+89..91 40-45:ac2b2a
+92..94 41-46:ac2b2a
+95..97 42-47:ac2b2a
+98..100 43-48:ac2b2a
+101..102 44-49:ac2b2a
+103..104 45-50:ac2b2a
+105..106 46-51:ac2b2a
+107..108 47-52:ac2b2a
+109..110 48-53:ac2b2a
+111..112 49-54:ac2b2a
+113..114 50-55:acb3a
+115..116 51-56:acb3a
+117..118 51-57:oacb2ao
+119..120 52-58:oacb2ao
+121 52-59:oacb3ao
+122 52-59:ocobobao
+123 53-53:o 55-55:o 57-58:o2
 """
-HOLLOW['ropetail'] = """
-83 47-49:ofo
-84..86 47-49:ogo
-87 47-49:ofo
-88..90 47-49:ogo
-91 48-48:o
-"""
+
+
 
 # ------------------------------------------------------------------------------------------------ A CROW
 # today's one crow (src/crows.js), at its own 24x20 cell, feet on row 17, facing right (the engine turns it round for the left,
-# so its light sits along the top of the back and the wing, never on one end). A tapered body, a real head, a thick pale beak,
-# one eye that catches the light; the folded wing is one plane with its top edge lit. Head turned, the same bird looks back over
-# its shoulder. In flight one body and two wings: the near wing a broad blade with a lit leading edge and fingered tips, the
-# far one a step darker; on the down beat the body rises two rows.
+# so its light sits along the top of the back and the wing, never on one end), and at its size (perched 19x11 px, today's 17x11).
+# A thick bill with a hooked point, the same in flight; one eye that catches the light. Turned (you have come close) it stands up
+# tall and looks back over its shoulder: its own drawing. In flight one body and two wings: the near wing a broad blade with a
+# lit leading edge and two finger feathers, the far one a step darker; on the down beat the body rises two rows.
 CROW_PAL = {'o': OUTLINE, 'a': '#1d1a26', 'b': '#323143', 'c': '#4d5069', 'd': '#7f8aaa', 'p': '#635e66', 'q': '#a19a9c', 'e': '#f4dc94'}
 CROW = {}
-CROW['body'] = """
-8 7-19:od3c2b2ab3o
-9 6-19:od3c4b2ab2o
-10 5-19:oc4b5ab2ao
-11 4-18:obc3b5ab2ao
-12 3-17:ob6a3b2a2o
-13 2-16:ob4a4oba3o
-14 1-15:ob3a2o2a5o2
-15 1-6:oba2o2 9-13:o5
-16 2-4:o3 10-10:o 13-13:o
-17 9-11:o3 13-15:o3
+CROW['perch'] = """
+7 15-18:o4
+8 14-20:oc2b2o2
+9 12-21:o2c2bebqo2
+10 10-22:o2c2b4aq2po
+11 8-21:o2c2d2b4ao3
+12 7-19:oc2d2c2b3a2o
+13 6-18:oc2b6a3o
+14 5-17:ob3a2b3a3o
+15 4-16:ob2a2oa6o
+16 4-8:oa2o2 10-15:o6
+17 5-6:o2 11-12:o2 14-15:o2
 """
-CROW['head'] = """
-1 14-17:o4
-2 13-18:oc3bo
-3 12-19:oc3b3o
-4 12-21:oc2b2ebo3
-5 11-23:ocb5aq3o2
-6 10-21:oc2b5ap2o
-7 8-20:o2c3b5ao2
-"""
-CROW['head_turned'] = """
-1 13-16:o4
-2 12-17:oc3bo
-3 11-18:oc3b3o
-4 9-18:o3ceb3ao
-5 7-19:o2q3cb5ao
-6 9-19:op2b6ao
-7 8-19:o2c3b5ao
+CROW['look'] = """
+4 11-14:o4
+5 9-15:o2c2b2o
+6 7-16:o2qceb3ao
+7 6-16:opq2cb4ao
+8 6-16:o4c2b3ao
+9 9-17:oc2b3a2o
+10 8-17:ocd2b4ao
+11 8-17:ocd2b3a2o
+12 7-17:oc2db4a2o
+13 7-17:ocb5a3o
+14 6-16:ob6a3o
+15 5-15:ob2a2oa4o
+16 5-9:oa2o2 11-14:o4
+17 6-7:o2 11-12:o2 14-15:o2
 """
 CROW['fly_body'] = """
 8 15-18:o4
-9 5-21:o10c2b2o3
-10 2-21:o3c5b5cbebq2o
-11 0-22:o2b4c3b8a2q2po
-12 0-21:ob4b9a5o3
-13 0-18:ob3a12o3
-14 0-15:oa2o3a8o2
-15 1-2:o2 6-13:o8
+9 7-20:o8c2b2o2
+10 3-21:o4b4c5bebqo2
+11 2-22:ob9c2b4aq2po
+12 2-21:oa3b8a5o3
+13 3-18:o4a9o3
+14 7-15:o9
 """
 CROW['wing_up'] = """
-0 4-6:o3
-1 3-7:oacdo
-2 2-8:oab2cdo
-3 2-9:oab3cdo
-4 1-10:oa2b4cdo
-5 2-11:oa2b4cdo
-6 3-12:oa2b4cdo
-7 4-13:oa2b4cdo
-8 5-14:oa2b4cdo
-9 6-14:oa2b3c2d
-10 7-14:oa2b3c2
+0 3-4:o2 7-8:o2
+1 2-5:ocbo 6-9:ocbo
+2 2-5:ocbo 6-10:odcbo
+3 3-11:ocb2dcb2o
+4 4-12:ocb2dcb2o
+5 4-13:ocb2d2cb2o
+6 5-14:ocb2dc2b2o
+7 6-14:ocb2dcb2o
+8 7-15:ocb2c2b2o
+9 8-15:ob3cb2o
+10 9-14:ab4a
 """
 CROW['farwing_up'] = """
-1 11-13:o3
-2 10-14:oa3o
-3 10-15:oa4o
-4 11-15:oa3o
-5 11-16:oa4o
-6..7 12-16:oa3o
-8 13-16:oa2o
+1 16-19:o4
+2 15-20:oab2ao
+3 14-20:oa2b2ao
+4 14-19:oa2bao
+5 13-18:oa3bo
+6 13-17:oa3o
+7 12-16:oa3o
+8 12-15:oa2o
 """
 CROW['wing_level'] = """
-11 8-14:ab3c2d
-12 7-14:oab3c2d
-13 6-14:oab4cdo
-14 5-13:oab4cdo
-15 3-12:o2ab4cdo
-16 2-11:oaoab3cdo
-17 2-10:oabob2cdo
-18 3-9:obobcdo
-19 4-4:o 6-8:o3
+3 1-4:o4
+4 0-7:od3o4
+5 1-10:o3d4o3
+6 1-12:o4c4d2o2
+7 0-13:oc3bc5d2o2
+8 1-14:o4b6c2bo
+9 5-15:o2b8o
+10 7-15:o3b5o
+11 10-14:a5
 """
 CROW['farwing_level'] = """
-3 6-8:o3
-4 5-10:oa2bo2
-5 5-12:oa4bo2
-6 6-13:oa5bo
-7 7-14:oa5bo
-8 8-14:oa5o
+3 9-12:o4
+4 8-14:oa4o2
+5 10-15:a5o
+6 12-16:a4o
+7 13-16:a3o
 """
 CROW['wing_down'] = """
-11 8-14:ab3c2d
-12 7-14:oab3c2d
-13..14 7-14:oab3cdo
-15..16 7-13:oab2cdo
-17 8-13:oabcdo
-18 8-12:oabco
-19 9-11:o3
+10 9-14:c2b3a
+11 8-15:oc2b3ao
+12 7-15:oc2b4ao
+13 6-14:oc2b4ao
+14 5-13:oc2b4ao
+15 4-12:oc2b4ao
+16 3-11:ocb2ab2ao
+17 3-10:ocbo2bao
+18 2-5:ocbo 7-10:obao
+19 2-5:ocbo 7-9:obo
+20 3-4:o2 8-8:o
 """
 CROW['farwing_down'] = """
-13..15 13-17:oa3o
-16 14-17:oa2o
-17 14-16:oao
-18 15-15:o
+11 12-17:a5o
+12 12-17:oa4o
+13 13-17:oa3o
+14..15 13-17:oaoao
+16 14-14:o 16-16:o
 """
-
 # ------------------------------------------------------------------------------------------------ TUCK, Grandpa's dog
 # new (STORY_V2 §6.2; the look follows the earlier proposal: a brown farm hound, a grey muzzle and brows, tan socks, a red
-# collar). 48x40, feet on row 37. OLD is the grey, the heavy lids, the head carried low and the short stiff legs; a farm dog is
+# collar). 48x40, feet on row 37. OLD is the dull coat, the grey of the long muzzle, the brows and the paws, the heavy lids, the
+# head carried at the height of the back, the back sagging, the belly hanging, the legs thin and the tail down; a farm dog is
 # the long drop ears and the plain collar with its brass tag. The growl is told by the outline: the head down in front of the
-# shoulders, the ears flat back, the hackles up along his spine, the tail straight out, the forelegs braced; then the teeth.
-TUCK_PAL = {'o': OUTLINE, 'B': '#4b2a22', 'C': '#78462d', 'D': '#a4683b', 'E': '#cb9454', 'G': '#8f8583', 'H': '#c6bcb1', 'I': '#f0e9dc',
-            'R': '#7d2a2c', 'r': '#bb453b', 't': '#e6b84e', 'w': '#fffaf0', 'k': '#8a5524', 'y': '#f2b63c', 'm': '#561a24'}
+# shoulders and lower than them, the ears flat back, one ragged ridge of hackles, the forelegs braced, the jaw dropped out of the
+# head's outline; then the teeth. The eyes are the same brown in every pose.
+TUCK_PAL = {'o': OUTLINE, 'B': '#3d2a26', 'C': '#5f4235', 'D': '#856247', 'E': '#a98760', 'G': '#857c7a', 'H': '#b9b0a5', 'I': '#e4dccd',
+            'R': '#7d2a2c', 'r': '#bb453b', 't': '#e6b84e', 'w': '#fffaf0', 'k': '#8a5524', 'm': '#561a24'}
 TUCK = {}
 TUCK['head_E'] = """
-4 29-36:o8
-5 27-38:o2E6D2o2
-6 26-39:oE8D4o
-7 25-40:oC2E7D5o
-8 24-41:oC3oE5D3H3Do
-9 23-42:oDC3BD8C3D2o
-10 23-44:oD2C2BD8o3DH2o2
-11 23-45:oD2C2BD8wkoHI3o2
-12 23-46:oD2C2BD7CD2H2I3Go2
-13 23-46:oDC3BD6C2H4I3o3
-14 23-45:oDC3BD5C3H8o
-15 23-45:oC4BD3C4o7G2o
-16 24-44:oC3oC7H2G5o2
-17 25-42:oC2oB6G7o
-18 26-41:o3r7o6
+12 31-36:o6
+13 29-38:o2E4D2o2
+14 28-39:oE5D5o
+15 27-41:oC2E4D3H2Do2
+16 26-43:oC4BD4o2DH2o3
+17 25-45:oC5BD4koDH3I2o2
+18 25-46:oC5BD5CH5Io3
+19 25-46:oC5BD4CH7o3
+20 25-45:oC5BD3CG2H5Go2
+21 25-44:oC5BD2Co10
+22 25-43:oC4B2C3G6o3
+23 26-40:oC3B2C2o7
+24 26-33:oC2B2o3
+25 27-30:o4
 """
 TUCK['body_E'] = """
-16 12-24:o13
-17 10-25:o2E10D4
-18 9-28:oE12D7
-19 8-36:oD2E10D8R7o
-20 8-36:oD4E6D10t2C3H2o
-21 8-36:oD9CD11t2CH3o
-22 8-36:oD9C2D12H4o
-23 8-36:oD8C3D12H4o
-24 8-35:oD8C4D11H3o
-25 8-35:oD7C6D8C2EH2o
-26 8-34:oD6C11B3D5o
-27 9-34:oD5Co11D6Co
+16 23-30:o8
+17 10-15:o6 20-30:o3E6D2
+18 8-30:o2E5Do4E6D5
+19 7-30:oE6D4E5D8
+20 7-30:oE4D6E3D10
+21 7-31:oD14CD2CD6
+22 7-33:oCD12C2D2CD8
+23 7-34:oC2D11C2D2C2D7o
+24 7-36:oC2D10C3D2C3D5r3o
+25 8-36:oC2D8C9D3r4Ro
+26 8-36:oC3D6C10D2r3tH2o
+27 8-35:oC4D4C10D4H4o
+28 8-34:oC17D4H4o
+29 8-33:oD4C2oC10D4H3o
+30 8-32:oD3C2o3C6o3D4C2o
+31 8-13:oD2C2o 17-22:o6 25-31:oD3C2o
 """
 TUCK['hind_E'] = """
-30 9-16:oD4C2o
-31 8-15:oD4C2o
-32 8-14:oD3C2o
-33 8-13:oD3Co
-34 9-14:oD3Co
-35 9-15:oE3Do2
-36 9-16:oE4D2o
-37 10-15:o6
+32 8-12:oD2Co
+33..34 9-12:oDCo
+35 9-13:oD2Co
+36 9-14:oH3Go
+37 10-13:o4
 """
 TUCK['fore_E'] = """
-30 27-34:oD4C2o
-31 28-34:oD4Co
-32..34 28-33:oD3Co
-35 28-34:oE3Do2
-36 28-35:oE4D2o
-37 29-34:o6
+32..35 26-30:oD2Co
+36 26-31:oH3Go
+37 27-30:o4
 """
 TUCK['far_E'] = """
-28..33 16-20:oC2Bo 22-26:oC2Bo
-34 16-21:oC2Bo2 22-27:oC2Bo2
-35 16-22:oD3CBo 22-28:oD3CBo
-36 17-21:o5 23-27:o5
+29..35 14-17:oCBo 22-25:oCBo
+36 14-18:oG2Bo 22-26:oG2Bo
+37 15-17:o3 23-25:o3
 """
 TUCK['tail_E'] = """
-17 7-10:o4
-18 6-10:oE2D2
-19 5-9:oE2Do
-20 4-8:oE2Do
-21..22 3-7:oEDCo
-23..24 2-6:oEDCo
-25 2-5:oDCo
-26 2-5:oEDo
-27 3-4:o2
+18 6-8:o3
+19 5-8:oE2D
+20 4-7:oE2o
+21 3-7:oE2Do
+22..23 3-6:oEDo
+24..26 3-6:oDCo
+27 3-5:oDo
+28 4-4:o
 """
 TUCK['sit_E'] = """
-17 19-24:o6
-18 17-30:o2E6D6
-19 16-32:oE7D8o
-20 15-33:oE7D10o
-21 14-33:oE7D5t2D2H2o
-22 13-33:oE7D6t2H4o
-23 12-33:oE7D9H4o
-24 11-33:oE6D3CD7H4o
-25 10-33:oE5D6CD6H4o
-26 9-33:oE4D9CD7H2o
-27 9-33:oE3D10C2D5E3o
-28 8-33:oE2D12C2D8o
-29 8-32:oED13C2BD6o
-30 8-32:oD14C2BoD5o
-31..32 8-32:oD14C2BoD4Co
-33 8-32:oD13C3BoD4Co
-34 8-32:oC2D10C4BoE4Co
-35 9-34:oC3B3oE6D2oE6D2o
-36 10-34:o7E6Do2E6D2o
-37 17-23:o7 26-33:o8
+13 19-24:o6
+14 17-26:o2E5D3
+15 16-27:oE6D5
+16 15-27:oE6D6
+17 14-27:oE6D7
+18 14-28:oE5D9
+19 13-28:oE5D10
+20 13-30:oE4D13
+21 12-33:oE4D12r4o
+22 12-33:oE3D13r3Ro
+23 11-33:oE3D13tH4o
+24 11-32:oE3D8CD4H4o
+25 10-32:oE3D8C2D4H4o
+26 10-31:oE2D9C2D4H3o
+27 9-31:oE2D9C3D4H3o
+28 9-31:oED10C3D5C2o
+29 8-31:oED4E3D3C3oD4C3o
+30 8-30:oD3E5D4C2oD4C2o
+31 8-29:oD2E6D4C2oD3C2o
+32..33 8-28:oD2E5D5C2oD2C2o
+34 8-28:oC2D9C3oD2C2o
+35 8-28:oC3D8C2o2D2C2o
+36 9-28:o3C2H5G2o3H3Go
+37 12-20:o9 24-27:o4
 """
 TUCK['sitfar_E'] = """
-29..33 32-34:C2o
-34 33-36:C2o2
-35 33-37:C3Bo
-36 33-37:o5
+29..35 28-32:CB3o
+36 28-32:G2B2o
+37 28-31:o4
 """
 TUCK['sittail_E'] = """
 32 3-7:o5
@@ -1156,135 +1674,130 @@ TUCK['sittail_E'] = """
 35 1-9:oE3D3Co
 36 2-10:o9
 """
-TUCK['growl_E'] = """
-14 29-37:o9
-15 27-39:o2E7D2o2
-16 25-41:o2E9D4o2
-17 22-42:o3C3E6D5H3o
-18 21-43:oC6BE4D3o4HD2o
-19 21-45:oBC5BD8y2oDH3o2
-20 22-46:o2B4oD7C3H2GI2o3
-21 24-46:o5D6C3H2GI3o3
-22 28-45:oD5C3H5I3o
-23 28-45:oC7ow2mw2mw2o
-24 28-45:oC7om2wm3wmo
-25 28-44:oC6BoH2G5o
-26 28-43:oB7G7o
-27 28-42:o15
-"""
 TUCK['hackles_E'] = """
-14 14-15:o2 19-20:o2 23-24:o2
-15 13-16:oCDo 18-21:oCDo 22-25:oCDo
-16 13-26:oC2DoC2DoC2D2o
-17 12-27:oC3D2C3D2C3Do
-18 11-29:oD2C3D2C3D2C3D2o
+13 24-25:o2
+14 17-18:o2 23-26:oC2o
+15 13-29:o4C2o4C4o3
+16 12-30:oC17o
+17 11-30:oDC16D2
+18 14-22:D9
 """
-TUCK['growltail_E'] = """
-13 1-3:o3
-14 0-5:oE2Do2
-15 0-7:oE3DCo2
-16 1-9:o2E3DCo2
-17 3-11:o2E3DCo2
-18 5-12:o2E3D2o
-19 7-11:o2D3
-"""
-TUCK['head_S'] = """
-8 19-28:o10
-9 16-31:o3E7D3o3
-10 14-33:o2C2E9D3C2o2
-11 13-34:oC4E8D4C4o
-12 12-35:oDC3oE7D5oC3Bo
-13 12-35:oDC3oDH3D4H3DoC3Bo
-14 12-35:oDC3oDC3D4C3DoC3Bo
-15 12-35:oDC3oDo3D4o3DoC3Bo
-16 12-35:oDC3oDwkoH4okwDoC3Bo
-17 12-35:oDC3oD2H2I4H2C2oC3Bo
-18 12-35:oDC3oDH3o4H3CoC3Bo
-19 12-35:oDC3oCH4o2H4CoC3Bo
-20 13-34:oC3oCHo3G2o3HCoC2Bo
-21 14-33:o5G10o5
-22 18-29:or7R3o
-"""
-TUCK['body_S'] = """
-22 15-32:oD16o
-23 14-33:oE4D4t2D4C4o
-24..25 14-33:oE3D3H6D3C3o
-26 14-33:oE3D4H4D4C3o
-27 14-33:oE3D4H3D4C4o
-28 14-33:oE3D3CB4CD3C3o
-29..33 14-33:oE3D2CoB4oD3C3o
-34 14-33:oE5CoC4oE4D2o
-35 13-34:oE6Do6E5D2o
-36 13-21:oE2oE2oDo 26-34:oE2oD2oDo
-37 14-20:o7 27-33:o7
-"""
-TUCK['sit_S'] = """
-20 17-30:oD12o
-21 16-31:oE4D2t2D4C2o
-22 15-32:oE4D3t2D4C3o
-23..24 15-32:oE3D2H6D3C2o
-25 14-33:oE4D2H6D3C3o
-26 12-35:o2ECE4D2H4D3C3BCo2
-27 11-36:oE3CE4D3H2D4C3BC3o
-28 10-37:oE4DCE3D2CB2CD3C2BC4Bo
-29..31 10-37:oE4DCE3D2oB2oD3C2BC4Bo
-32 10-37:oE3D2CE3D2oB2oD3C2BC4Bo
-33 10-37:oD5CE3D2oB2oD3C2BC4Bo
-34 10-37:oD5BE4CoB2oE4CBC4Bo
-35 9-38:oE5o2E5o4E4Do2D5o
-36 9-15:oE2oE2o 16-22:oE2oE2o 25-31:oE2oD2o 32-38:oD2oD2o
-37 10-14:o5 17-21:o5 26-30:o5 33-37:o5
-"""
-TUCK['growl_S'] = """
-13 19-28:o10
-14 16-31:o3E7D3o3
-15 14-33:o2C2E9D3C2o2
-16 11-36:o4C2BE7D5BC2o4
-17 10-37:oDC4BoDo2D6o2DoBC4Bo
-18 10-37:oC4Bo2Dy2o2D2o2y2Do2BC4o
-19 11-15:o5 17-30:oD4H4C4o 32-36:o5
-20 17-30:oD3H6C3o
-21 17-30:oD2H2o4H2C2o
-22 17-30:oD2H3o2H3C2o
-23 18-29:oCI3H2I3Co
-24 18-29:oCw2mw2mw2Co
-25 18-29:oCwm6wCo
-26 19-28:oGw2m2w2Go
-27 19-28:oG8o
-28 20-27:o8
-"""
-TUCK['growlbody_S'] = """
-8 23-24:o2
-9 22-25:oCDo
-10 19-20:o2 22-25:oCDo 27-28:o2
-11 18-29:oCDoC2D2oCDo
-12 17-30:oC2D2C2D2C2D2o
-13 16-31:oC3D8C3o
-14 15-32:oE3D10C3o
-15..18 14-33:oE4D10C4o
-19..28 14-33:oE3D11C4o
-29 13-34:oE4D2CB8CD2C2o
-30 13-34:oE3DCoB8oD3C2o
-31 13-34:oE3DCo2B6o2D3C2o
-32..33 12-18:oE3DCo 20-27:oB2o2B2o 29-35:oD3C2o
-34 11-18:oE4DCo 20-27:oC2o2C2o 29-36:oE3D3o
-35 11-18:oE5Do 20-27:o8 29-36:oE3D3o
-36 11-18:oE2oE2Do 29-36:oE2oD3o
-37 12-17:o6 30-35:o6
-"""
-TUCK['brace_E'] = """
-30 27-35:oD5C2o
-31 28-36:oD5C2o
-32 29-36:oD4C2o
-33 30-37:oD4C2o
-34 31-38:oE3D2o2
-35 32-39:oE4D2o
-36 32-40:oE5D2o
-37 33-39:o7
+TUCK['growl_E'] = """
+17 31-37:o7
+18 29-39:o2E5D2o2
+19 27-41:o2E5D3H2Do2
+20 24-43:o3C5D3o3DCDo3
+21 23-45:oC7BD4wkoCH3o3
+22 23-46:oC6B2D5C2GH4o3
+23 24-46:oB6oD4C2GH5o3
+24 25-45:o6D5Co9
+25 29-44:oD5Comwmw2mwo
+26 29-43:oD4C2om6o
+27 29-43:oD3C3omwm2wmo
+28 29-43:oC5o2G6o
+29 30-42:o6G6o
+30 35-41:o7
 """
 TUCK['growlcollar_E'] = """
-21 25-28:o4
-22..26 25-27:Rr2
-27 26-28:t2o
-28 26-28:t2o
+25..26 26-27:rR
+27..28 27-28:rR
+29 28-29:rR
+30 28-29:Rt
+31 29-29:t
+"""
+TUCK['brace_E'] = """
+29 26-33:D5C2o
+30 26-33:oD4C2o
+31 27-33:oD3C2o
+32 26-34:o3D3C2o
+33 29-34:oD3Co
+34..35 30-35:oD2C2o
+36 30-36:oH4Go
+37 31-35:o5
+"""
+TUCK['head_S'] = """
+10 20-27:o8
+11 17-30:o3E5D3o3
+12 15-32:o2C2E6D4C2o2
+13 14-33:oC3oE6D4oC3o
+14 13-34:oC4oEH3EDH3DoC3Bo
+15 13-34:oC4oDo3D2o3DoC3Bo
+16 13-34:oC4oDwkCD2CkwDoC3Bo
+17 13-34:oC4oD2H6D2oC3Bo
+18 13-34:oC4oDH3I2H3CoC3Bo
+19..20 13-34:oC4oCH2o4G2CoC3Bo
+21 13-34:oC4o2H3o2G3o2C3Bo
+22 13-34:oC3Bo2G2o4G2o2C2B2o
+23 14-33:oB3o3G6o3B3o
+24 15-17:o3 21-26:o6 30-32:o3
+"""
+TUCK['body_S'] = """
+23 17-30:oD12o
+24 17-30:or7R5o
+25 16-31:oE3D3t2D3C3o
+26 15-32:oE3D3H4D3C3o
+27..28 15-32:oE3D2H6D2C3o
+29 15-32:oE2D3H6D2C3o
+30 15-32:oE2D3CH4CD2C3o
+31 15-32:oE2D2oB6oDC3o
+32 16-31:oED2oB6oDC2o
+33 16-31:oED2oB2o2B2oDC2o
+34 16-31:oED2oG2o2G2oDC2o
+35 16-22:oED2o3 25-31:o3DC2o
+36 15-21:oH4Go 26-32:oH3G2o
+37 16-20:o5 27-31:o5
+"""
+TUCK['sit_S'] = """
+21 17-30:oD12o
+22 17-30:or7R5o
+23 16-31:oE3D3t2D3C3o
+24 15-32:oE3D3H4D3C3o
+25 14-33:oE3D3H6D3C3o
+26 13-34:oE4D3H6D3C4o
+27 11-36:o2E4CD3H6D3BC4o2
+28 10-37:oE5C2ED2CH4CD3B2C5o
+29..32 9-38:oE6C2ED2oB4oD3B2C6o
+33 9-38:oD3E3C2ED2oB4oD3B2C6o
+34 9-38:oD5C2oED2oB4oD2CoB2C5o
+35 8-39:oH5Go3ED2o2B2o2D2Co3H5Go
+36 9-14:o6 16-31:oH4Go4H3G2o 33-38:o6
+37 17-21:o5 26-30:o5
+"""
+TUCK['growlbody_S'] = """
+11 24-25:o2
+12 17-18:o2 23-26:oC2o
+13 15-31:o2C2o4C4o5
+14 13-32:o2E3C11D2o2
+15 12-33:oE5D10C5o
+16 11-34:oE5D11C6o
+17..19 10-35:oE5D12C7o
+20..21 10-35:oE4D3C17o
+22..24 10-35:oE3D3B12C6o
+25..27 9-36:oE3D3B14C6o
+28..29 8-37:oE3D3oB14oC6o
+30 8-15:oE2D4o 16-29:o14 30-37:oC6o
+31..33 8-14:oE2D3o 31-37:oC5o
+34..35 8-13:oE2D2o 32-37:oC4o
+36 7-14:oH4G2o 31-38:oH3G3o
+37 8-13:o6 32-37:o6
+"""
+TUCK['growl_S'] = """
+16 19-26:o8
+17 17-28:o2E5D3o2
+18 15-30:o2CE5D4C2o2
+19 14-31:oC2BE4C2D4BC2o
+20 13-32:oC2B2o2D2C2D2o2B2C2o
+21 13-32:oCB2oDo2DC2Do2DoB2Co
+22 14-31:o3DwkoHG2HokwDo3
+23 16-29:oD2CH2G2H2CD2o
+24 15-30:oD2GH2o4H2GC2o
+25 14-31:oCDGH3o4H3GC2o
+26 14-31:oC2oG2HGo2GHG2oC2o
+27 14-31:oCowmw2mw2mw2mwoCo
+28 14-31:oCowm10woCo
+29 14-31:oCom2wm6wm2oCo
+30 15-30:o2mwmw2m2w2mwmo2
+31 16-29:oG12o
+32 17-28:oG10o
+33 18-27:o10
 """

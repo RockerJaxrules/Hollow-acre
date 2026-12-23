@@ -3,16 +3,14 @@
 
     python3 -I creatures.py judge <folder>      (tools/art2x/judge/<name>, gitignored, or the scratchpad)
 
-  hollow_1x / _4x, hollow_grey_4x, hollow_night_4x     the Hollow: rows post, stand, step; columns S E N W; transparent (night: on
-                                                       the farm's own grass under the moon grade)
+  hollow_1x / _4x, hollow_grey_4x, hollow_night_4x     the Hollow: rows post, house, lane, stand, step; columns S E N W; transparent
+                                                       (night: on the farm's own grass under the moon grade)
+  hollow_rounds_1x / _4x       each redrawn pose three deep: this round, round 1 (locked/creatures_r1), today's
   hollow_scale_1x / _3x        by day on the farm's grass, her locked idle frame beside it, for its size
   hollow_lantern_1x / _3x      full night as the game lights it (creatures.night_game): she stands in her lantern's pool, the Hollow
-                               at three distances. Top row the light as the game places it today, second row the same drawing with
-                               the candle on the light layer, third row today's creature in today's light
-  crow_*, tuck_*               the same sheets for the crow (one row) and Tuck (rows S, E); crow_fly.gif the beat at the game's pace
+                               at three distances: this round standing W, standing S and stepping S, round 1, today's in its light
+  crow_*, tuck_*, *_rounds_*   the same sheets for the crow (one row) and Tuck (rows S, E); crow_fly.gif the beat at the game's pace
   scale_all_1x / _3x           all three beside her on the farm's grass
-  today_vs_new_1x / _4x        the Hollow's frames beside today's own; the crow's beside today's bird (painted by src/crows.js's own
-                               rules, ported here); Tuck has no version today
 Nothing from any reference library is copied here; the comparisons are added by the coordinator. The brief is by hand.
 """
 import os
@@ -104,38 +102,63 @@ def both(a, out, name, big=3):
     im.resize((im.width * big, im.height * big), Image.NEAREST).save(os.path.join(out, '%s_%dx.png' % (name, big)))
 
 
+def rounds(who, cols, rows, s, tw):
+    """rows: (label, [(pose, facing) or None, ...]); each row three deep: this round, round 1, today's. An empty layer is left out"""
+    def today(p, f):
+        if who == 'crow':
+            return today_crow('perch' if p == 'turned' else p)
+        return K.today_hollow(p, f) if who == 'hollow' else None
+    R, L = [], []
+    for lab, cells in rows:
+        for nm, fn in (('this round', K.rgba), ('round 1', K.round1), ('today', None)):
+            r = [None if c is None else (fn(who, *c) if fn else today(*c)) for c in cells]
+            if any(a is not None for a in r):
+                R.append(r)
+                L.append((lab + '\n' if lab else '') + nm)
+    return grid(R, L, cols if s > 1 or who == 'hollow' else [''] * len(cols), s, tw)
+
+
 def main(out):
     os.makedirs(out, exist_ok=True)
+    fly = ['perched', 'turned', 'flight 1', 'flight 2', 'flight 3']
+    dog = ['standing', 'sitting', 'growl']
+    names = {'post': 'on its post', 'house': 'its head to\nthe house', 'lane': 'facing\nthe lane', 'stand': 'standing', 'step': 'a close step'}
+
+    def has(p, f):
+        return p in K.poses('hollow', f)
     sets = {
-        'hollow': ([[K.rgba('hollow', p, f) for f in 'SENW'] for p in K.POSES['hollow']], ['on its post', 'standing', 'a close step'], list('SENW')),
-        'crow': ([[K.rgba('crow', p, 'E') for p in K.POSES['crow']]], ['crow'], ['perched', 'turned', 'flight 1', 'flight 2', 'flight 3']),
-        'tuck': ([[K.rgba('tuck', p, f) for p in K.POSES['tuck']] for f in 'SE'], ['S', 'E'], ['standing', 'sitting', 'growl']),
+        'hollow': ([[K.rgba('hollow', p, f) if has(p, f) else None for f in 'SENW'] for p in K.POSES['hollow']],
+                   [names[p] for p in K.POSES['hollow']], list('SENW')),
+        'crow': ([[K.rgba('crow', p, 'E') for p in K.POSES['crow']]], ['crow'], fly),
+        'tuck': ([[K.rgba('tuck', p, f) for p in K.POSES['tuck']] for f in 'SE'], ['S', 'E'], dog),
     }
     for who, (rows, labs, cols) in sets.items():
         tw = 80 if who == 'hollow' else 40
+        each = lambda fn: [[None if a is None else fn(a) for a in r] for r in rows]
         for s in (1, 4):
             cc = cols if s > 1 or who == 'hollow' else [''] * len(cols)
             grid(rows, labs, cc, s, tw).save(os.path.join(out, '%s_%dx.png' % (who, s)))
-        grid([[C.grey(a) for a in r] for r in rows], labs, cols, 4, tw).save(os.path.join(out, who + '_grey_4x.png'))
-        grid([[on_grass_night(a) for a in r] for r in rows], labs, cols, 4, tw).save(os.path.join(out, who + '_night_4x.png'))
+        grid(each(C.grey), labs, cols, 4, tw).save(os.path.join(out, who + '_grey_4x.png'))
+        grid(each(on_grass_night), labs, cols, 4, tw).save(os.path.join(out, who + '_night_4x.png'))
+    for s in (1, 4):
+        rounds('hollow', list('SENW'), [(names[p], [(p, f) if has(p, f) else None for f in 'SENW']) for p in K.POSES['hollow']], s, 80).save(
+            os.path.join(out, 'hollow_rounds_%dx.png' % s))
+        rounds('crow', fly, [('', [(p, 'E') for p in K.POSES['crow']])], s, 70).save(os.path.join(out, 'crow_rounds_%dx.png' % s))
+        rounds('tuck', dog, [(f, [(p, f) for p in K.POSES['tuck']]) for f in 'SE'], s, 70).save(os.path.join(out, 'tuck_rounds_%dx.png' % s))
     her, HA = K.her('S'), (24, 60)
     H, T, B = (48, 171), (24, 37), (12, 17)
-    row = [(her, HA, 30, 9, 0)] + [(K.rgba('hollow', p, 'S'), H, 100 + i * 100, 15, 0) for i, p in enumerate(K.POSES['hollow'])]
-    both(day(row, 360, 196, 182), out, 'hollow_scale')
-    allr = [(her, HA, 30, 9, 0), (K.rgba('tuck', 'sit', 'S'), T, 72, 13, 0), (K.rgba('tuck', 'stand', 'E'), T, 118, 15, 0),
-            (K.rgba('tuck', 'growl', 'E'), T, 170, 15, 0), (K.rgba('crow', 'perch', 'E'), B, 214, 4, 0), (K.rgba('crow', 'turned', 'E'), B, 240, 4, 0),
-            (K.rgba('crow', 'fly0', 'E'), B, 150, 0, 70), (K.rgba('crow', 'fly1', 'E'), B, 184, 0, 84), (K.rgba('crow', 'fly2', 'E'), B, 218, 0, 74),
-            (K.rgba('hollow', 'post', 'S'), H, 304, 14, 0)]
-    both(day(allr, 356, 196, 182), out, 'scale_all')
-    D = [3, 5.5, 8.5]
-    both(np.vstack([K.hollow_scene(D, 'W'), K.hollow_scene(D, 'W', candle=True), K.hollow_scene(D, 'W', art=K.today_hollow)]), out, 'hollow_lantern')
-    tv = [[K.rgba('hollow', p, f) for f in 'SENW'] + [K.today_hollow(p, f) for f in 'SENW'] for p in K.POSES['hollow']]
-    cols = ['new ' + f for f in 'SENW'] + ['today ' + f for f in 'SENW']
-    ct = [[K.rgba('crow', p, 'E') for p in K.POSES['crow']], [today_crow('perch' if p == 'turned' else p) for p in K.POSES['crow']]]
-    for s in (1, 4):
-        grid(tv, ['on its post', 'standing', 'a step'], cols, s, 80).save(os.path.join(out, 'today_vs_new_hollow_%dx.png' % s))
-        grid(ct, ['new', 'today'], ['perched', 'turned', 'flight 1', 'flight 2', 'flight 3'] if s > 1 else [''] * 5, s, 50).save(
-            os.path.join(out, 'today_vs_new_crow_%dx.png' % s))
+    row = [(her, HA, 30, 9, 0)] + [(K.rgba('hollow', p, 'S'), H, 104 + i * 98, 15, 0) for i, p in enumerate(K.POSES['hollow'])]
+    both(day(row, 556, 196, 182), out, 'hollow_scale')
+    allr = [(her, HA, 30, 9, 0), (K.rgba('tuck', 'sit', 'S'), T, 76, 15, 0), (K.rgba('tuck', 'stand', 'E'), T, 124, 17, 0),
+            (K.rgba('tuck', 'growl', 'E'), T, 176, 17, 0), (K.rgba('tuck', 'growl', 'S'), T, 226, 16, 0),
+            (K.rgba('crow', 'perch', 'E'), B, 264, 8, 0), (K.rgba('crow', 'turned', 'E'), B, 290, 7, 0),
+            (K.rgba('crow', 'fly0', 'E'), B, 150, 0, 70), (K.rgba('crow', 'fly1', 'E'), B, 190, 0, 90), (K.rgba('crow', 'fly2', 'E'), B, 230, 0, 74),
+            (K.rgba('hollow', 'post', 'S'), H, 356, 14, 0)]
+    both(day(allr, 412, 196, 182), out, 'scale_all')
+    D = [3, 5.5, 9]
+    old = lambda p, f: K.round1('hollow', p, f)
+    both(np.vstack([K.hollow_scene(D, 'W', candle=True, h=236), K.hollow_scene(D, 'S', candle=True, h=236), K.hollow_scene(D, 'S', 'step', candle=True, h=236),
+                    K.hollow_scene(D, 'S', candle=True, art=old, h=236), K.hollow_scene(D, 'S', art=K.today_hollow, h=236)]), out, 'hollow_lantern')
     fr = []
     for p in ('fly0', 'fly1', 'fly2', 'fly1'):
         g = K.farm_ground(40, 32)
