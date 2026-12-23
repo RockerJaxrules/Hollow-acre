@@ -7085,6 +7085,11 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   shelf; stagger it, and stand nothing on a plate.
 - [P4 town r1, both critics] **A clue in the art has to be exact.** If the board rings one seat, one seat is empty, the seats a side match, and
   nothing else on any table may look like a second one. Write the check that counts it.
+- [P4 street r1, my own drafts; pending] A gable end seen from above: carry the front rake straight UP the picture by the building's depth. That gives
+  one lit slope and one shaded one for nothing; its courses stand upright, the joints run down the slope.
+- [P4 street r1, my own drafts; pending] When one light matters to the story, turn every other light near it DOWN, and say which pixels burn: the wall
+  a lamp falls on is not a lamp.
+- [P4 street r1, my own drafts; pending] Iron straps and a lock on a box make it a treasure chest, whatever sticks out of it. Paint on it what it is for.
 - [P4 town r2, both critics] **White on cream is gone in grey.** Plates and candles need a cloth two steps under them, a grey rim, a dark wick.
 - [P4 town r2, both critics] **Something set down on a gap hides the gap; something set down on a plate makes one.** Keep food off every place, and
   check it by its box.
