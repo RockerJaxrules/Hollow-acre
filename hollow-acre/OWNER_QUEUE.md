@@ -846,3 +846,6 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   82. CAITLYN'S CHAT PORTRAIT, ROUND 1: 4 / 4.5 against 5 / 5.5 for today's and 8 to 8.5 for the hidden ones, so it does not go in. What wins is the new
       way of showing it: the figure stands on the talk box, without a frame. That is kept. The hair (a flat hood), the hands and the cloth are
       practised on their own first; round 2 is drawn from a new outline, with her hand at her glasses.
+  83. CORWIN, FINN, DR ASHBY AND BROTHER QUINN, ROUND 1. Shown mixed with today's, without names, both critics chose the new drawing of all four; they go in
+      after one fix pass. Finn's skipping stone looked like a knife, so it becomes a round pebble in his fist; Quinn must look fifty-four and like a
+      plain country preacher, not a bishop; Dr Ashby's bag stays in his hand; Corwin gets thinner.
