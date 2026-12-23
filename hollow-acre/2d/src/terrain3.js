@@ -86,7 +86,11 @@ function t3Build(){if(T3.ready)return;const n=T3.w*T3.h,D=T3.plan=t3Plan();T3.le
   {const f=T3.dn.indexOf('fen');for(let j=0;j<T3.h;j++)for(let i=0;i<T3.w;i++){const k=j*T3.w+i;if(T3.dis[k]===f&&!T3.wat[k]&&T3.lev[k]<0&&fbm(i*.12+3,j*.12+8)>.53)T3.wat[k]=3;}}   // the Fen's black pools
   // a road, a lane or a footbridge crosses a stream dry; the boards cross the river and the pools
   for(let k=0;k<n;k++)if(T3.wat[k]){const w=T3.way[k];if(w&&w!==T3W.rail&&!(T3.wat[k]===2)){T3.dry=T3.dry||new Uint8Array(n);T3.dry[k]=1;}}
+  // the planks themselves, a quarter pace at a time: a slanting footbridge carries you over all of its width, not only over the whole paces under it
+  T3.deck=new Set();for(const [kd,P] of T3.ways){if(kd==='rail'||kd==='ferry'||kd==='bridge')continue;const hw=T3HW[kd]+.1;for(let i=0;i+1<P.length;i++){const a=P[i],b=P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!L)continue;const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;
+    for(let s=0;s<L;s+=.2){const x=a[0]+ux*s,z=a[1]+uz*s,w=t3At(T3.wat,x,z,0)||t3At(T3.wat,x+ux,z+uz,0)||t3At(T3.wat,x-ux,z-uz,0);if(w!==1&&w!==3)continue;for(let q=-hw;q<=hw;q+=.2)T3.deck.add(t3DK(x-uz*q,z+ux*q));}}}
   T3.ready=true;}
+const t3DK=(x,z)=>Math.round((x-T3.x0)*4)*8192+Math.round((z-T3.z0)*4);
 const T3ORD=[0,1,2,3,4,5,2,8,6,7,2,3];   // which way wins where two meet (by T3W)
 const t3At=(g,x,z,d)=>{const k=t3I(x,z);return k<0?d:g[k];};
 const t3Lev=(x,z)=>t3At(T3.lev,x,z,3),t3Way=(x,z)=>t3At(T3.way,x,z,0),t3Dist=(x,z)=>{const k=t3I(x,z);return k<0?'rim':T3.dn[T3.dis[k]];};
@@ -95,7 +99,7 @@ const t3Wet=(x,z)=>{const k=t3I(x,z);return k<0?0:(T3.dry&&T3.dry[k]?0:T3.wat[k]
 function t3Patch(x0,z0,x1,z1,v,rag){for(let z=Math.floor(z0-1);z<=Math.ceil(z1+1);z++)for(let x=Math.floor(x0-1);x<=Math.ceil(x1+1);x++){const j=rag?(fbm(x*.6,z*.6)-.5)*rag*2:0;if(x<x0+j||x>x1-j||z<z0+j||z>z1-j)continue;const k=t3I(x,z);if(k>=0&&(T3ORD[T3.way[k]]||0)<=Math.max(3,T3ORD[v]||0))T3.way[k]=v;}}
 // how much of the ground round a point is of a kind, smoothly between the grid's paces (the picture's edges and the feet agree)
 function t3Mix(x,z,fn){const x0=Math.floor(x),z0=Math.floor(z),u=x-x0,v=z-z0;return (fn(x0,z0)?1:0)*(1-u)*(1-v)+(fn(x0+1,z0)?1:0)*u*(1-v)+(fn(x0,z0+1)?1:0)*(1-u)*v+(fn(x0+1,z0+1)?1:0)*u*v;}
-const t3InWet=(x,z)=>t3Mix(x,z,(a,b)=>t3Wet(a,b)>0)>=.5;
+const t3InWet=(x,z)=>t3Mix(x,z,(a,b)=>t3Wet(a,b)>0)>=.5&&!(T3.deck&&T3.deck.has(t3DK(x,z)));
 // a drop's face hangs below the high ground's edge, T3.FACE paces for each level; you can't stand on it, nor step off its lip
 function t3Lv(x,z){const x0=Math.floor(x),z0=Math.floor(z),u=x-x0,v=z-z0,a=t3Lev(x0,z0),b=t3Lev(x0+1,z0),c=t3Lev(x0,z0+1),d=t3Lev(x0+1,z0+1);if(a===b&&a===c&&a===d)return a;
   let r=-2;for(let k=-1;k<=3;k++){const m=(a>=k)*(1-u)*(1-v)+(b>=k)*u*(1-v)+(c>=k)*(1-u)*v+(d>=k)*u*v;if(m>=.5)r=k;}return r;}
