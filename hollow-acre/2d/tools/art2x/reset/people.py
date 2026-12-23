@@ -48,7 +48,25 @@ def palette(who, look='day'):
     return pal
 
 
-def layers(who, f, k=0):
+def dressed(who, f, name, part, look):
+    """a part as a look wears it: the part, with its sleeves if the look has sleeves, and what lies over it"""
+    d = getattr(P, 'DRESS', {}).get(who, {}).get(look.partition('+')[0])
+    rows, x0, y0 = part
+    if not d:
+        return [part]
+    if name == 'torso':
+        x, y, over = d['over'][f]
+        return [part, (C.part(over), x, y)]
+    if name.startswith(('arm', 'near', 'far')):
+        band = [j for j, r in enumerate(rows) if 'k' in r]
+        n = d['hand'].get(f, {}).get(name, 99) - y0
+        n = n if n < len(rows) else band[0] if band else len(rows) - 5
+        swap = str.maketrans(d['sleeve'])
+        return [([r.translate(swap) if j < n else r for j, r in enumerate(rows)], x0, y0)]
+    return [part]
+
+
+def layers(who, f, k=0, look='day'):
     """the idle's frame k as a layer list (core.compose)"""
     move = P.IDLE[who][f].get(k, {}) if k else {}
     blink = move == 'blink'
@@ -56,51 +74,56 @@ def layers(who, f, k=0):
     var = P.VARIANTS[who][f]
     out = []
     for name, x0, y0, rows in P.PARTS[who][f]:
+        dx = dy = 0
         if name in move:
             to, dx, dy = move[name]
             if to != name:
                 x0, y0, rows = var[to]
-            x0, y0 = x0 + dx, y0 + dy
-        out.append((C.part(rows), x0, y0))
+                name = to
+        out += [(r, x + dx, y + dy) for r, x, y in dressed(who, f, name, (C.part(rows), x0, y0), look)]
     if blink:
         x0, y0, rows = var['blink']
         out.append((C.part(rows), x0, y0))
     return out
 
 
-def chars(who, f, k=0):
-    return C.compose(layers(who, f, k))
+def chars(who, f, k=0, look='day'):
+    return C.compose(layers(who, f, k, look))
 
 
 def rgba(who, f, k=0, look='day'):
-    return C.render(chars(who, f, k), palette(who, look))
+    return C.render(chars(who, f, k, look), palette(who, look))
 
 
 def has_walk(who, f):
     return f in getattr(P, 'WALK', {}).get(who, {})
 
 
-def walk_layers(who, f, k):
+def walk_layers(who, f, k, look='day'):
     """walk frame k (1-8, today's columns) as a layer list"""
     lib = dict({n: (x, y, r) for n, x, y, r in P.PARTS[who][f]}, **P.VARIANTS[who][f])
     lib.update(P.STEPS[who][f])
     out = []
     for name, dx, dy, *cut in P.WALK[who][f][k - 1]:
         x0, y0, rows = lib[name]
-        rows = C.part(rows)
-        if cut:
-            a, b = max(0, cut[0] - y0), cut[1] - y0 + 1
-            rows, y0 = rows[a:b], y0 + a
-        out.append((rows, x0 + dx, y0 + dy))
+        end = y0 + len(C.part(rows)) - 1
+        for i, (rows, x0, y0) in enumerate(dressed(who, f, name, (C.part(rows), x0, y0), look)):
+            if cut:
+                a, b = max(0, cut[0] - y0), max(0, cut[1] - y0 + 1)
+                if i and cut[1] >= end:           # what hangs below the top's hem goes with the hem
+                    b = len(rows)
+                rows, y0 = rows[a:b], y0 + a
+            if rows:
+                out.append((rows, x0 + dx, y0 + dy))
     return out
 
 
-def walk_chars(who, f, k):
-    return C.compose(walk_layers(who, f, k))
+def walk_chars(who, f, k, look='day'):
+    return C.compose(walk_layers(who, f, k, look))
 
 
 def walk_rgba(who, f, k, look='day'):
-    return C.render(walk_chars(who, f, k), palette(who, look))
+    return C.render(walk_chars(who, f, k, look), palette(who, look))
 
 
 def her(f='S'):
@@ -122,7 +145,7 @@ def box(a):
 
 def lone(c):
     """a fill pixel with no 8-neighbour of its own letter or of a letter beside it on its ramp is a speck"""
-    ramps = ['1234bpL', 'ABCDEFVe', 'rstuv', 'QRTU', 'GHMN', 'WXYZ', 'lmnq', 'xy', 'kK', 'wgij']
+    ramps = ['1234bpL', 'ABCDEFVehrstuv', 'QRTU', 'GHMNn' if 'M' in c else 'lmnq', 'WXYZ', 'xy', 'kK', 'wgij', 'acd', 'IOPS']
     of = {}
     for r in ramps:
         for ch in r:
@@ -150,9 +173,12 @@ def check():
         used = set()
         for f in FACINGS:
             rest = chars(who, f)
-            for k in range(4):
-                c = chars(who, f, k)
-                tag = '%s %s idle %d' % (who, f, k)
+            for k in range(8):
+                look = 'day' if k < 4 else 'funeral'
+                k %= 4
+                c = chars(who, f, k, look)
+                rest = chars(who, f, 0, look)
+                tag = '%s %s idle %d %s' % (who, f, k, look)
                 miss = {str(v) for v in np.unique(c)} - set(pal) - {'.'}
                 if miss:
                     bad.append('%s: letters with no colour %s' % (tag, sorted(miss)))
@@ -182,9 +208,11 @@ def check():
             if not has_walk(who, f):
                 continue
             seen = [chars(who, f).tobytes()]
-            for k in range(1, 9):
-                c = walk_chars(who, f, k)
-                tag = '%s %s walk %d' % (who, f, k)
+            for k in range(1, 17):
+                look = 'day' if k < 9 else 'funeral'
+                k = (k - 1) % 8 + 1
+                c = walk_chars(who, f, k, look)
+                tag = '%s %s walk %d %s' % (who, f, k, look)
                 miss = {str(v) for v in np.unique(c)} - set(pal) - {'.'}
                 if miss:
                     bad.append('%s: letters with no colour %s' % (tag, sorted(miss)))
@@ -194,9 +222,10 @@ def check():
                 x0, y0, x1, y1 = box(c)
                 if x0 < 1 or x1 > FW - 2 or y0 < 2 or y1 > FH - 1 or y1 < SOLE - 2:
                     bad.append('%s: past the frame, or off the ground (%d-%d, %d-%d)' % (tag, x0, x1, y0, y1))
-                if c.tobytes() in seen:
+                if look == 'day' and c.tobytes() in seen:
                     bad.append('%s: a copy of another frame' % tag)
                 seen.append(c.tobytes())
+                used |= {str(v) for v in np.unique(c)} - {'.'}
         if set(pal) - used:
             bad.append('%s: letters never drawn %s' % (who, sorted(set(pal) - used)))
         if len({chars(who, f).tobytes() for f in FACINGS}) < 4 or (chars(who, 'W') == chars(who, 'E')[:, ::-1]).all():
