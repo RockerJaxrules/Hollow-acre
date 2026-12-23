@@ -238,7 +238,7 @@ function cut3Step(C,dt){C.t+=dt;C.pt+=dt;if(C.pre&&C.pre.length&&C.phase==='play
   for(const q of C.fx){q.t+=dt;if(q.tick)q.tick(q,dt,C);}C.fx=C.fx.filter(q=>!(q.life&&q.t>q.life));
   if(C.set&&C.set.tick)C.set.tick(C,dt);if(C.def.tick)C.def.tick(C,dt);
   cut3MusTick(C);
-  if(C.real){const y=C.act.you;if(y){P.x=C.o.x+y.x;P.z=C.o.z+y.z;}for(const [n] of C.save.npc)n.vis=false;H.vis=false;cine.cam.x=C.o.x+C.cam.x;cine.cam.z=C.o.z+C.cam.z+(.56-cut3RealY(C))*VH/PPM;}
+  if(C.real){const y=C.act.you;if(y){P.x=C.o.x+y.x;P.z=C.o.z+y.z;}for(const [n] of C.save.npc)n.vis=false;H.vis=false;cine.cam.x=C.o.x+C.cam.x;cine.cam.z=C.o.z+C.cam.z+(.56-cut3RealY(C))*VH/PPM;camT.x=cine.cam.x;camT.z=cine.cam.z;}   // (at once: the game's own camera drifts to its mark, and a cut has to be a cut)
   // the line types itself; then a tap, or (in a test) a moment
   if(C.say){const s=C.say;if(!s.done){const was=Math.floor(s.n);let sp=1;try{sp=SET7_TS[SET7.textSpeed]||1;}catch(e){}s.n+=dt*42*sp;if(s.n>=s.plain.length){s.n=s.plain.length;s.done=true;CUT3.ui.go.style.visibility='';}
       if(Math.floor(s.n)!==was){CUT3.ui.tx.innerHTML=typeof stgSlice==='function'?stgSlice(s.full,Math.floor(s.n)):s.plain.slice(0,Math.floor(s.n));if(Math.floor(s.n)%3===0)cut3Voice(C,s.who);}}
@@ -330,15 +330,28 @@ function cut3Glow(C,x,z,up,r,col,a){const g=C.lg;if(!g)return;cut3GlowPx(g,C.px(
 function cut3GlowPx(g,X,Y,r,col,a){const q=g.createRadialGradient(X,Y,0,X,Y,r),c=col.join();q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(.45,`rgba(${c},${a*.45})`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.fillRect(X-r,Y-r,r*2,r*2);}
 const cut3Flick=t=>.94+.04*Math.sin(t*9.7)+.03*Math.sin(t*23.1+1);
 
+// ---- the redrawn people: one line each in people3.js. PEOPLE3[id]={s: their sheet, black: the same in the mourning clothes drawn for them, fpm: walk
+// frames to a metre, walk:[first frame, how many], idle:[how many, a second], the fourth a blink, seen one time in three (no idle: the walk's frame 0, held), h: how tall in px, hand:{S:[x,y],...} the
+// right hand from the feet, poses:{kneel:[clip,[frames],seconds a frame],...}}. cut3Person(id,black) gives that line back with `use`, the sheet to draw
+// now, or null while today's is the one (nobody has drawn them yet, or the picture isn't in). A pose nobody has drawn for them: they stand
+const cut3Has=n=>{const m=n&&SPR[n],im=m&&m.clips&&IMG[m.src];return !!(im&&im.width);};
+function cut3Person(id,black){const T=CUT3.people||(typeof PEOPLE3!=='undefined'?PEOPLE3:null),o=T&&T[id];if(!o||!cut3Has(o.s))return null;const b=!!black&&cut3Has(o.black);return Object.assign({},o,{use:b?o.black:o.s,black:b});}
+const cut3Hand=a=>{const o=a&&a.id&&cut3Person(a.id),h=o&&o.hand||CUT3_HAND;return h[a.dir]||CUT3_HAND[a.dir]||CUT3_HAND.S;};
+function cut3FrmOwn(a,o,C){const F=SPR[o.use].clips,w=o.walk||[1,8],n=o.idle&&F.idle?o.idle:null;let c,f;const p=a.pose,q=p&&(o.poses&&o.poses[p.n]||(F[p.c]?[p.c,p.f,p.sp]:null));
+  if(q&&F[q[0]]){c=q[0];const L=q[1],i=Math.floor(p.t/(q[2]||.2));f=p.once||p.n==='kneel'||p.n==='head'?L[Math.min(L.length-1,i)]:L[i%L.length];}
+  else if((a.clip==='walk'||a.clip==='run')&&F.walk){c='walk';f=w[0]+Math.floor(a.d*(o.fpm||5.4))%w[1];}
+  else if(n){c='idle';const i=Math.floor(a.t*n[1]+a.ph);f=i%n[0];if(n[0]===4&&f===3&&Math.floor(i/4)%3)f=0;}else{c='walk';f=0;}
+  const k=F[c]||F.walk,d=k[a.dir]?a.dir:'S';return [c,d,f%(k[d]||[0,1])[1]];}
+
 // ---- one person
 function cut3Frm(a,m,C){const F=m.clips;let c,f;if(a.pose&&F[a.pose.c]){c=a.pose.c;const p=a.pose,i=Math.floor(p.t/p.sp);f=p.f[p.once?Math.min(p.f.length-1,i):p.f.length>2&&(p.n==='kneel'||p.n==='head')?Math.min(p.f.length-1,i):i%p.f.length];}
   else if(a.clip==='run'&&F.run){c='run';f=1+Math.floor(a.d*3.4)%8;}else if(a.clip==='walk'||a.clip==='run'){c='walk';f=1+Math.floor(a.d*5.4)%8;}else{c=F.idle?'idle':'walk';f=c==='idle'?Math.floor(a.t*(1.6+a.ph*.12)+a.ph)%4:0;}
   const q=F[c]||F.idle||F.walk,d=q[a.dir]?a.dir:'S';return [c,d,f%(q[d]||[0,1])[1]];}
-function cut3Who(g,a,x,y,C){if(a.draw){a.draw(g,x,y,C.t,C,a);return;}const m=SPR[a.s];if(!m)return;const [c,d,f]=cut3Frm(a,m,C);y-=a.lift;
+function cut3Who(g,a,x,y,C){if(a.draw){a.draw(g,x,y,C.t,C,a);return;}const own=a.s===a.id?cut3Person(a.id,a.skin==='black'):null,nm=own?own.use:a.s,m=SPR[nm];if(!m)return;const [c,d,f]=own?cut3FrmOwn(a,own,C):cut3Frm(a,m,C);y-=a.lift;
   if(a.sh){g.fillStyle='rgba(14,10,20,.32)';g.beginPath();g.ellipse(x,y+1,10,4,0,0,6.3);g.fill();}
   const h=a.hold;if(h&&h.back)h.back(g,x,y,C,a,d,f);
-  const sk=a.skin?cut3Skin(a.s,a.skin):null;if(sk){const r=(m.clips[c][d]||m.clips[c].S)[0],q=sk.rows[r];if(q!==undefined){if(a.alpha<1)g.globalAlpha=a.alpha;g.drawImage(sk.c,f*m.fw,q*m.fh,m.fw,m.fh,Math.round(x-m.ax),Math.round(y-m.ay),m.fw,m.fh);g.globalAlpha=1;}else drawSpr(a.s,x,y,c,d,f,{ctx:g});}
-  else drawSpr(a.s,x,y,c,d,f,a.alpha<1?{ctx:g,alpha:a.alpha}:{ctx:g});
+  const sk=a.skin&&!(own&&(own.black||m.fw!==48))?cut3Skin(nm,a.skin):null;if(sk){const r=(m.clips[c][d]||m.clips[c].S)[0],q=sk.rows[r];if(q!==undefined){if(a.alpha<1)g.globalAlpha=a.alpha;g.drawImage(sk.c,f*m.fw,q*m.fh,m.fw,m.fh,Math.round(x-m.ax),Math.round(y-m.ay),m.fw,m.fh);g.globalAlpha=1;}else drawSpr(nm,x,y,c,d,f,{ctx:g});}
+  else drawSpr(nm,x,y,c,d,f,a.alpha<1?{ctx:g,alpha:a.alpha}:{ctx:g});
   if(h&&h.front)h.front(g,x,y,C,a,d,f);}
 // clothes for the day: 'black' (mourning), or a function(r,g,b,x,y) -> colour. Skin and hair keep their colours: they are read off the head
 // first. Only the rows a scene plays are made: standing, walking, kneeling and the hand to the chin
@@ -355,7 +368,7 @@ function cut3Skin(s,kind){const key=s+':'+(typeof kind==='string'?kind:kind.n);l
       const red=d[i]>120&&d[i+1]<d[i]*.42;if(fy<t0+16&&!(cap&&fy<t0+10))continue;if(!red&&keep.has(hx(i))&&d[i]>=d[i+2]*.85&&d[i]>70)continue;const l=d[i]*.3+d[i+1]*.55+d[i+2]*.15,q=R[Math.min(5,Math.floor(l/38))];d[i]=q[0];d[i+1]=q[1];d[i+2]=q[2];}}
   g.putImageData(id,0,0);k={c,rows};CUT3.skins.set(key,k);return k;}
 // the sign over a head, and the little one while someone speaks
-function cut3Sign(g,a,x,y,C){const top=a.top||(SPR[a.s]&&a.s!=='farmer'?50:48),sp=C.say&&C.say.who===a.id;
+function cut3Sign(g,a,x,y,C){const own=a.s===a.id?cut3Person(a.id):null,top=a.top||(own&&own.h?own.h+2:0)||(SPR[a.s]&&a.s!=='farmer'?50:48),sp=C.say&&C.say.who===a.id;
   if(a.emo){const e=a.emo,u=Math.min(1,e.t*7),hop=e.t<.3?Math.round(Math.sin(e.t/.3*3.14)*4):0,Y=y-top-13-hop,al=e.t>1.9?1-(e.t-1.9)/.3:1;g.globalAlpha=cut3Cl(al*u,0,1);cut3Bub(g,x-7,Y,15,13);cut3Ico(g,e.k,x,Y+6);g.globalAlpha=1;return;}
   if(sp&&!C.say.done){const Y=y-top-9,n=Math.floor(C.t*5)%4;cut3Bub(g,x-7,Y,15,9);g.fillStyle='#5a3418';for(let i=0;i<3;i++)if(i<n||n===3)g.fillRect(x-4+i*4,Y+3,2,2);}}
 function cut3Bub(g,x,y,w,h){g.fillStyle='#1a0e06';g.fillRect(x+1,y-1,w-2,h+2);g.fillRect(x-1,y+1,w+2,h-2);g.fillRect(x,y,w,h);g.fillStyle='#f4e6c8';g.fillRect(x+1,y,w-2,h);g.fillRect(x,y+1,w,h-2);const m=x+(w>>1);g.fillStyle='#1a0e06';g.fillRect(m-2,y+h+1,5,1);g.fillRect(m-1,y+h+2,3,1);g.fillRect(m,y+h+3,1,1);g.fillStyle='#f4e6c8';g.fillRect(m-1,y+h,3,1);g.fillRect(m,y+h+1,1,1);}

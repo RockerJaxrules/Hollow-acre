@@ -20,6 +20,12 @@ async function run(b,name,o){const ctx=await b.newContext(o);await ctx.route(/fo
     const lines=await ev(`(()=>{let n=0;const w=L=>{for(const b of L){if(b.say)n++;if(b.ask)n++,w(b.ask[0][1]||[]);}};w(CUT3.scenes[${JSON.stringify(id)}].beats);return n;})()`);ok(lines<=25,`${id}: ${lines} lines`);
     console.log(`  ${name} ${id}: ${T} s, ${lines} lines`);}
   const till=async(c,ms)=>{const t=Date.now();while(Date.now()-t<(ms||15000)){if(await ev('!!('+c+')'))return true;await pg.waitForTimeout(100);}return false;};   // (a phone's picture is slow to draw on a machine with no graphics card)
+  // on the real ground a cut is a cut: two frames after one, the game's camera is where the scene put it
+  if(ids.includes('the_will')){const cc=JSON.parse(await pg.evaluate(()=>new Promise(r=>{const E=s=>__game.ev(s);E("CUT3.auto=1;S.mode='play';cut3Play('the_will',()=>{})");for(let i=0;i<6000&&E('CUT3.cur&&CUT3.cur.i<CUT3.cur.beats.length-1');i++)E('cut3Tick(1/30)');requestAnimationFrame(()=>requestAnimationFrame(()=>r(E("JSON.stringify([CUT3.cur?1:0,CUT3.cur&&CUT3.cur.cam.k,cam.x-CUT3.cur.o.x,CUT3.cur.cam.x])")))) ;})));
+    ok(cc[0]===1&&cc[1]>=2&&Math.abs(cc[2]-cc[3])<.05,name+' a cut slides: '+JSON.stringify(cc));await ev('(()=>{cut3Skip();for(let i=0;i<90&&CUT3.cur;i++)cut3Tick(1/30);})()');}
+  // a redrawn person: their own sheet, stride and black clothes when they're in; today's while they aren't
+  const pp=JSON.parse(await ev(`(()=>{const P=CUT3.people={},a={id:'mae',s:'mae',clip:'walk',dir:'E',d:.3,t:0,ph:0,pose:null};P.mae={s:'nobody'};const none=cut3Person('mae');P.mae={s:'cora',fpm:10.7,walk:[1,8],h:46};const one=cut3Person('mae',true),w=cut3FrmOwn(a,one);P.mae.black='ida';const b=cut3Person('mae',true);a.clip='idle';const i=cut3FrmOwn(a,one);CUT3.people=null;return JSON.stringify([none,one&&one.use,one&&one.black,w,b&&b.use,b&&b.black,i]);})()`));
+  ok(JSON.stringify(pp)==='[null,"cora",false,["walk","E",4],"ida",true,["walk","E",0]]',name+' a redrawn person: '+JSON.stringify(pp));
   // by hand: a tap or a key goes on, Esc tapped pauses, held it skips, and a scene over the game gives the controls back
   await ev(`CUT3.manual=false,CUT3.auto=0,S.paused=false,S.mode='play',window.__n=[],cut3Play('his_chin',s=>window.__n.push(s))`);
   await pg.waitForFunction(()=>__game.ev('!!(CUT3.cur&&CUT3.cur.say&&CUT3.cur.say.done)'),null,{timeout:45000}).catch(()=>ok(0,name+' no line came up'));const i0=await ev('CUT3.cur?CUT3.cur.i:-1');await pg.waitForTimeout(300);

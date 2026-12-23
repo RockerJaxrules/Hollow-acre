@@ -28,14 +28,14 @@ const CUT3_H={
       const R=a.kid?17:20,Q=['#0c0a10','#181520','#25212e','#35303f','#4a4456'];for(let j=0;j<13;j++){const u=1-j/13,w=Math.round(R*Math.sqrt(1-u*u));for(let i=-w;i<=w;i++){const f=i/(w+.01),p=Math.abs(((f*2+4)%1)-.5);let k=2-(f*1.6)-(j-4)*.12+(p>.42?-1.2:0);if(f<-.2&&f>-.7&&j<6&&j>1)k+=1;if(j===12&&((i+80)%9)<2)continue;
           cut3P(g,x0+i,Y-12+j,1,1,Math.abs(i)===w||j===0?Q[0]:Q[cut3Cl(Math.round(k),0,4)]);}}cut3P(g,x0,Y-14,1,2,Q[0]);}},
   // a lit lantern hanging from the hand, swinging as he walks
-  lantern:{on:true,at(a){const h=CUT3_HAND[a.dir],s=a.clip==='walk'?Math.sin(a.d*8.5)*2:0;return [h[0]+(a.dir==='E'?5:a.dir==='W'?-5:2)+s,h[1]+1];},
+  lantern:{on:true,at(a){const h=cut3Hand(a),s=a.clip==='walk'?Math.sin(a.d*8.5)*2:0;return [h[0]+(a.dir==='E'?5:a.dir==='W'?-5:2)+s,h[1]+1];},
     draw(g,x,y,C,a){const [hx,hy]=CUT3_H.lantern.at(a),X=Math.round(x+hx),Y=Math.round(y+hy),on=a.lamp!==0;cut3P(g,X-1,Y,3,1,'#1a1410');cut3P(g,X-2,Y+1,1,3,'#1a1410');cut3P(g,X+2,Y+1,1,3,'#1a1410');cut3P(g,X-3,Y+3,7,2,'#2a2018');cut3P(g,X-3,Y+5,7,6,'#1a1410');cut3P(g,X-2,Y+5,5,6,on?'#ffb84a':'#3a3a44');if(on){cut3P(g,X-1,Y+6,3,4,'#ffe9a8');cut3P(g,X,Y+7,1,3,'#fffbe6');}cut3P(g,X-3,Y+11,7,2,'#2a2018');},
     back(g,x,y,C,a){if(a.dir==='N')this.draw(g,x,y,C,a);},front(g,x,y,C,a){if(a.dir!=='N')this.draw(g,x,y,C,a);},
     glow(C,a,t){if(a.lamp===0)return;const f=cut3Flick(t)*(a.lamp===undefined?1:a.lamp),[hx,hy]=this.at(a);cut3Glow(C,a.x+hx/PPM,a.z,-hy-8,20,[255,214,150],.6*f);cut3Glow(C,a.x+hx/PPM,a.z,4,118*(.97+.03*f),[255,176,92],.85*f);}},
   // a sheet of paper held up to read; an open book the same way
   paper:{front(g,x,y,C,a){const Y=y-(a.low?21:24),s=a.dir==='N'?0:1;if(!s)return;const X=x+(a.dir==='E'?6:a.dir==='W'?-14:-5);cut3P(g,X-1,Y-1,11,13,'#3a2a1c');cut3P(g,X,Y,9,11,'#e8dcc0');cut3P(g,X,Y,9,1,'#fff6dc');for(let i=0;i<4;i++)cut3P(g,X+1,Y+2+i*2,i===3?4:7,1,'#8a7a64');cut3P(g,X+7,Y+1,2,10,'#d0c2a2');}},
   book:{front(g,x,y,C,a){if(a.dir==='N')return;const X=x-8,Y=y-25;cut3P(g,X-1,Y,18,10,'#1a0e0c');cut3P(g,X,Y+1,16,8,'#5a1e1a');cut3P(g,X+1,Y-1,7,9,'#e0d4b8');cut3P(g,X+8,Y-1,7,9,'#efe6cc');cut3P(g,X+7,Y,2,8,'#b8a888');for(let i=0;i<3;i++){cut3P(g,X+2,Y+1+i*2,5,1,'#8a7a64');cut3P(g,X+10,Y+1+i*2,4,1,'#8a7a64');}}},
-  mug:{front(g,x,y,C,a){if(a.dir==='N')return;const h=CUT3_HAND[a.dir],X=x+h[0]-(a.dir==='S'?3:0),Y=y+h[1]-5;cut3P(g,X-2,Y,6,6,'#2a1a10');cut3P(g,X-1,Y+1,4,4,'#c8b898');cut3P(g,X-1,Y+1,4,1,'#5a3018');cut3P(g,X-1,Y+2,1,3,'#efe6d0');}},
+  mug:{front(g,x,y,C,a){if(a.dir==='N')return;const h=cut3Hand(a),X=x+h[0]-(a.dir==='S'?3:0),Y=y+h[1]-5;cut3P(g,X-2,Y,6,6,'#2a1a10');cut3P(g,X-1,Y+1,4,4,'#c8b898');cut3P(g,X-1,Y+1,4,1,'#5a3018');cut3P(g,X-1,Y+2,1,3,'#efe6d0');}},
   plate:{front(g,x,y,C,a){if(a.dir==='N')return;const X=x+(a.dir==='E'?7:a.dir==='W'?-7:0),Y=y-19;cut3P(g,X-6,Y,13,3,'#2a1a10');cut3P(g,X-5,Y,11,2,'#e8e0d0');cut3P(g,X-3,Y-3,7,3,'#a8642a');cut3P(g,X-2,Y-4,5,1,'#d89a4a');cut3P(g,X-3,Y-1,7,1,'#7a3a1a');}}
 };
 // a crow, seen from the side (crows.js), or from behind or in front
