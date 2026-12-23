@@ -437,8 +437,8 @@ LOOKS = {
     # worn over its top (clothes_f.OUTER_OVER: the apron and the cardigan the tee, the vest the long tee) with her trousers and boots, and alone over the bare base
     'western_r8_trousers_boots': ['western_r8', 'trousers', 'boots'],
     'blousetop_r8_trousers_boots': ['blousetop_r8', 'trousers', 'boots'],
-    'apron': ['apron'],
-    'apron_tee_trousers_boots': ['apron', 'tee', 'trousers', 'boots'],
+    'apronwear': ['apronwear'],
+    'apronwear_tee_trousers_boots': ['apronwear', 'tee', 'trousers', 'boots'],
     'cardigan': ['cardigan'],
     'cardigan_tee_trousers_boots': ['cardigan', 'tee', 'trousers', 'boots'],
     'vest': ['vest'],
@@ -448,7 +448,7 @@ LOOKS = {
     'apron_r9_tee_trousers_boots': ['apron_r9', 'tee', 'trousers', 'boots'],
     'cardigan_r9_tee_trousers_boots': ['cardigan_r9', 'tee', 'trousers', 'boots'],
     'vest_r9_longtee_trousers_boots': ['vest_r9', 'longtee', 'trousers', 'boots'],
-    'apron_longtee_trousers_boots': ['apron', 'longtee', 'trousers', 'boots'],
+    'apronwear_longtee_trousers_boots': ['apronwear', 'longtee', 'trousers', 'boots'],
     'jacket': ['jacket'],
     'jacket_tee_trousers_boots': ['jacket', 'tee', 'trousers', 'boots'],
     'barncoat': ['barncoat'],
@@ -757,7 +757,7 @@ ITEM_LOCKS = {'clothes_tank_r1': 'tank_r1', 'clothes_shorts_r1': 'shorts_r1', 'c
 # the six outers of round 10 are STAND-INS, not passes (OWNER_QUEUE 64, breadth before depth): each beat today's in both
 # critiques and went in after one fix pass with no judging round. Locked so the walk can be drawn from them; a later round
 # toward the bar locks again under a new round, as the polish variants did.
-ITEM_LOCKS.update({'clothes_apron_r10': 'apron', 'clothes_cardigan_r10': 'cardigan', 'clothes_vest_r10': 'vest',
+ITEM_LOCKS.update({'clothes_apron_r10': 'apronwear', 'clothes_cardigan_r10': 'cardigan', 'clothes_vest_r10': 'vest',
                    'clothes_jacket_r10': 'jacket', 'clothes_barncoat_r10': 'barncoat', 'clothes_overalls_r10': 'overalls'})
 STAND_IN_LOCKS = {'clothes_apron_r10', 'clothes_cardigan_r10', 'clothes_vest_r10', 'clothes_jacket_r10',
                   'clothes_barncoat_r10', 'clothes_overalls_r10'}

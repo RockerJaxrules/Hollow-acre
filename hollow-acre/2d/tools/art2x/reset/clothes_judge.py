@@ -35,12 +35,12 @@ def _over(i):
 
 
 _HOW = {'tee': 'the tee', 'longtee': 'the long tee'}
-REDRAWN = ['apron', 'cardigan', 'vest']
+REDRAWN = ['apronwear', 'cardigan', 'vest']     # the maker's apron is the drawing 'apronwear' (game id 'apron')
 NEW = ['jacket', 'barncoat', 'overalls']
-_LAB = {'barncoat': 'barn coat'}
+_LAB = {'barncoat': 'barn coat', 'apronwear': 'apron'}
 ROWS = []
 for i in REDRAWN:
-    for r, iid in ((9, i + '_r9'), (10, i)):
+    for r, iid in ((9, CL.game_id(i) + '_r9'), (10, i)):
         t = _over(iid)
         ROWS.append(('%s round %d over %s + trousers, boots' % (_LAB.get(i, i), r, _HOW[t]),
                      '%s_%s_trousers_boots' % (iid, t)))
@@ -48,7 +48,7 @@ ROWS += [('%s round 1 over %s + trousers, boots' % (_LAB.get(i, i), _HOW[_over(i
          for i in NEW]
 # today's side wears today's bob, as ours wears her locked bob (the hair is its own item on both); in the game's order
 _TB = ['pl_shoes_ridingboots', 'pl_bottom_trousers']
-TODAY = [(_LAB.get(i, i), '%s_%s_trousers_boots' % (i, _over(i)), _TB + ['pl_top_%s' % _over(i), 'pl_outer_%s' % i, 'pl_hair_bob'])
+TODAY = [(_LAB.get(i, i), '%s_%s_trousers_boots' % (i, _over(i)), _TB + ['pl_top_%s' % _over(i), 'pl_outer_%s' % CL.game_id(i), 'pl_hair_bob'])
          for i in REDRAWN + NEW]
 ALONE = REDRAWN + NEW
 # the six, then every passed top, for the outlines sheet

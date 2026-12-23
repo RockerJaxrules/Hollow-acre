@@ -5619,9 +5619,16 @@ outtttuts..u......
 .ouutttso..o......
 ..oooooo..........
 """)
-ITEMS['apron'] = {'S': _APRON10_S, 'E': _APRON10_E, 'N': _APRON10_N, 'W': _APRON10_W}
-ITEM_PAL['apron'] = {'r': '#3a2018', 's': '#5e3424', 't': '#844c30', 'u': '#b07448'}
-OUTER_OVER['apron'] = 'longtee'
+# The maker's apron is the drawing 'apronwear', game id 'apron', as 'blousetop' is 'blouse'. In her frames, 'apron' names
+# her own sample costume's apron (garment_motion.py OWN), which owns the sheet pl_outer_apron_f. Round 9's apron stays
+# 'apron_r9'. The id 'apron' is free here: in a look of clothes.py it names no sample piece.
+ITEMS['apronwear'] = {'S': _APRON10_S, 'E': _APRON10_E, 'N': _APRON10_N, 'W': _APRON10_W}
+ITEM_SLOT['apronwear'] = ITEM_SLOT.pop('apron')
+ITEM_PAL['apronwear'] = {'r': '#3a2018', 's': '#5e3424', 't': '#844c30', 'u': '#b07448'}
+OUTER_OVER['apronwear'] = 'longtee'
+GAME_ID['apronwear'] = 'apron'
+for _t in (ITEMS, ITEM_PAL, OUTER_OVER):
+    _t.pop('apron', None)
 
 # ---- THE CARDIGAN (round 2 + fix pass; the critics: a dark line between the tee and the band, the tee showing beside the
 # band side on, a pale patch on the back). Slate-blue heather over the TEE. Facing S as round 2. Side on the front band runs
