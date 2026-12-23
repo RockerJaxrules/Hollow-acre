@@ -6997,7 +6997,7 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   side. A piece that lies on the hair's own volume (the strap, the bow) is drawn for one hair: over the bald head it
   is reported, not gated, and every other hair will need its own key or a rule that keeps it on the head.
 
-## The new world at 1x (P4, the farmhouse yard, reset/yard_f.py and yard2_f.py; r1 judged: house, well and fence across pass; r2 pending)
+## The new world at 1x (P4, the farmhouse yard, reset/yard_f.py, yard2_f.py, yard3_f.py; house, well, fence across, block and box pass; r3 pending)
 - [P4 yard r1, both critics; r2] **A soft oval on flat grass is a stain, or a shadow with nothing casting it** (4.5, BLOCKING
   in one). The field is one flat tone, but its life is DRIFTS of filled 7-9 px tufts, dark root and pale tip, close at the
   heart, loose at the rim, thick against fences, walls and paths. Flat with ticks alone is empty, not calm.
@@ -7031,12 +7031,26 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   a wall. Pale top planes, dark risers, the wall behind a step into shade; quiet seams, or the floor becomes more steps.
 - [P4 yard r1, both critics] A thing's shadow has the thing's shape (a gable throws a gable); a hard box is a hole. A hood seen
   face on is a sign: show two slopes and a ridge.
-- [P4 yard r1, both critics] **Night: dim is not blurred.** What is out of the lamp's reach keeps a 1 px cold edge on its lit
-  outline, hidden by whatever stands in front and gone where the lamp reaches. Dusk: warmth only on what faces the light,
-  violet elsewhere; one warm wash over all of it is mustard.
+- [P4 yard r1-r2, both critics; r3] **Night: dim is not blurred, and an outline is not the cure.** A 1 px cold edge round everything,
+  equally bright, is a wireframe (6, first fix in both). Draw the dark itself crisp, a dim blue drawing; then an edge only on
+  turns to the upper left, broken, dimmer with distance, on whole silhouettes (inside a well it makes a floating eye).
+- [P4 yard r2, both critics; r3] **A light must never end on a ruler's line**: ours stopped at the eave and at the wall's foot, because
+  each surface had its own mask. Fade it board by board, slant and break its edge on the ground, light a standing thing by
+  the ground at its foot. Check: the biggest jump between two rows that holds over 24 px (.176, now .069).
+- [P4 yard r1-r2] Dusk: warmth only on what faces the light, violet elsewhere; one warm wash is mustard, and pale grass tips turn to
+  sparks, so the ground takes under half the warmth.
 - [P4 yard r2, my own drafts] A fence going away: the rail about half the post's width, lit on the light's side, no dark streak down
   it, the post tops wide and pale. A run that must meet a corner needs a short bay (cut the rail's top), or its rail crosses
   the corner post.
+- [P4 yard r2, both critics; r3] **Leaves: four or five big light and dark masses first, texture second.** Marks laid evenly over a
+  crown comb into rows (6 / 6). Each bundle its own step of the ramp, a ball with a light cap, a dark underside, leafy
+  borders and a dark gap behind it; marks last, few, none in the light. A slope of light across a bundle makes a rock;
+  three equal round bundles make pompoms, so give the bush a dark core and one bundle that leads.
+- [P4 yard r2, both critics; r3] **One tuft stamped everywhere is a comb**, and pale tips on all of it out-shout the props in grey. Sizes
+  from a sprig to a double clump, tips on the lit side of some, the ground under a drift in the drift's own tone.
+- [P4 yard r2, both critics] One pebble along a bank is a string of beads; a rut that stops dead is a bar; a ridge that runs on is a plank.
+  Group, taper, break. Logs in black gaps float: rest each in the notch of two.
+- [P4 yard r3, my own drafts] A vegetable on its side in a dark box is an eyeball; a round log end past a roof's edge is a ball on the roof.
 - [P4 yard r2, my own drafts] A tree from a seed: move the crown's lobes, the lean and the limbs, not only the leaves, and measure two
   seeds by outline overlap AND the difference inside; fill the holes of sky a leaf stamp leaves by chance.
 - [P4.9 creatures r1, measured first (study and measure only)] How a thin figure, a bird and a dog read in this many pixels, at native
