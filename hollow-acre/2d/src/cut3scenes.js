@@ -141,22 +141,32 @@ for(const k of ['dusk','night','day','dawn'])CUT3.wides['acre_'+k]={w:760,h:560,
 
 // ---------------------------------------------------------------- the churchyard. [0,0]: the foot of the grave
 const CUT3_GR={x:0,z:-1.3,w:50,h:76};   // the grave: its middle in paces, its size in px
+// where everything stands, by the churchyard's own plan (its artist's churchyard.json, `place`), less 1.3: this scene counts from the grave's foot and the plan
+// from its middle. Once the valley's hill is laid out by the same plan (its mark `plan`), the funeral and his_chin play there and this set is only a stand-in
+const CUT3_YARD={wall:-5.925,fence:3.388,gate:1.312,stones:[[2,-3.188,-4.488],[2,-1.375,-4.675],[1,2.312,-4.612],[3,4.625,-4.675],[2,7.125,-4.55],[1,8.625,-4.362],[0,-5.312,.012],[2,-3.375,.262],[1,-7.25,-.175],[1,4.5,.012],[2,6.25,.262],[0,8.188,-.112],[2,5.25,2.262],[1,7.188,2.138],[1,-5.312,2.825],[3,-8.125,2.888],[2,-10.5,2.762]],
+  lamps:[[-2.312,4.45],[2.312,4.45],[-3.938,-1.8]],crows:[[-4.188,'E'],[-3.188,'S'],[-2.562,'W'],[-1.938,'S'],[1.438,'E'],[2.312,'S'],[5.062,'W'],[5.938,'S'],[6.438,'E'],[8.438,'S']]};
+const cut3Yard=()=>{const M=typeof PLACE_MARKS!=='undefined'&&PLACE_MARKS.churchyard;return !!(M&&M.plan);};
+const cut3Pier=x=>({x,z:CUT3_YARD.fence+.06,draw(g,X,Y){cut3P(g,X-7,Y-2,16,4,'rgba(8,6,12,.35)');cut3P(g,X-6,Y-50,12,50,'#14121a');cut3P(g,X-5,Y-49,10,48,'#5c5a62');cut3P(g,X-5,Y-49,3,48,'#7e7c82');cut3P(g,X+3,Y-49,2,48,'#403e48');for(let j=0;j<6;j++)cut3P(g,X-5,Y-42+j*8,10,1,'#34323c');cut3P(g,X-8,Y-54,16,6,'#14121a');cut3P(g,X-7,Y-53,14,4,'#8c8a8e');cut3P(g,X-3,Y-60,6,7,'#14121a');cut3P(g,X-2,Y-59,4,5,'#6c6a72');}});
 CUT3.sets.churchyard={x0:-15,z0:-14,bg:'#2c3a26',
-  make(){const way=cut3Way([[-6.4,-5],[-5.4,-1.2],[-3,2.2],[.4,3.4],[1,12]],.95);return cut3Ground(30,26,-15,-14,'grass',[['dirt',way,1],['dirt',(x,z)=>Math.min(1.5-Math.abs(x-.2),1.9-Math.abs(z+1.2)),1.2]],(g,X,Z)=>{
+  make(){const A=cut3Way([[-13.4,-1.9],[-13,-.3],[-10.9,1],[-7.4,1.6],[-3.4,1.7],[0,1.9]],.55),B=cut3Way([[0,6.4],[0,4],[.06,2.4],[0,.3]],.7),R=cut3Way([[-16,5.7],[16,5.6]],.8),way=(x,z)=>Math.max(A(x,z),B(x,z),R(x,z));return cut3Ground(30,26,-15,-14,'grass',[['dirt',way,1],['dirt',(x,z)=>Math.min(1.5-Math.abs(x-.2),1.9-Math.abs(z+1.2)),1.2]],(g,X,Z)=>{
       cut3Dress(g,X,Z,[-15,-5,15,12],230,(x,z)=>way(x,z)>-.3||(Math.abs(x)<2.2&&z>-3.6&&z<1),.4);
       // the grave itself, cut square into turned earth, and the earth out of it
-      const G=CUT3_GR,x=X(G.x)-G.w/2,y=Z(G.z)-G.h/2;for(let i=0;i<420;i++){const a=hash(i,5)*6.28,r=hash(i,7);cut3P(g,Math.round(x+G.w/2+Math.cos(a)*(G.w*.5+r*15)),Math.round(y+G.h/2+Math.sin(a)*(G.h*.5+r*11)),2+(i%3),2,['#3a2416','#50341f','#6a4a2c','#2c1a10'][i&3]);}
-      cut3P(g,x-3,y-3,G.w+6,G.h+6,'#2a1810');cut3P(g,x,y,G.w,G.h,'#0a0608');});},
-  props:[{s:'church',x:-7.2,z:-5.1},{s:'maple_red',x:9.6,z:-5.6},{s:'oak_russet',x:-12.6,z:-2.6},{s:'deadtree',x:4.6,z:-6.3},{s:'maple_orange',x:13,z:-1},{s:'spruce_0',x:7.2,z:-7},{s:'spruce_1',x:11.6,z:-7.2},
-    ...[0,1,2,3,4,5].map(i=>({s:i===2?'stonewall_b':'stonewall',x:.2+i*2.18,z:-4.5})),{s:'stonewall',x:13.3,z:-4.5},
-    {s:'grave_1',x:-10,z:1.4},{s:'grave_0',x:-8,z:2.6},{s:'grave_2',x:-9.4,z:4.4},{s:'grave_3',x:5.9,z:1.9},{s:'grave_1',x:8.2,z:1.2},{s:'grave_2',x:7.3,z:3.9},{s:'grave_0',x:-5.8,z:4.9},{s:'grave_1',x:5,z:4.6},{s:'grave_1',x:9.9,z:3.2},{s:'grave_0',x:10.6,z:-1.8},
-    {s:'maple_red',x:-9.6,z:8.4},{s:'oak_russet',x:8.6,z:8.8},
-    // the heap, with a cloth thrown over half of it and the spades in it
-    {x:6.6,z:-2.7,draw(g,x,y){cut3P(g,x+15,y-43,2,28,'#1a0e08');cut3P(g,x+14,y-43,2,28,'#8a6238');cut3P(g,x+11,y-45,8,3,'#5a3c22');
-      for(let i=-46;i<=46;i++){const h=Math.round((20*Math.pow(Math.cos(i/46*1.5),.8)+4*Math.sin(i*.23)+3*Math.sin(i*.61+2))*(Math.abs(i)>43?.4:1)),b=Math.round(4*Math.cos(i/46*1.5));for(let j=-h;j<=b;j++){const n=hash(i>>1,(j+60)>>1),k=(j<-h+4?2:j<-h*.45?1:0)+(n>.75?1:n<.2?-1:0)-(i>22?1:0);cut3P(g,x+i,y+j,1,1,j===-h?'#24140c':['#2c1a10','#3a2416','#50341f','#6a4a2c','#80603a'][cut3Cl(1+k,0,4)]);}}}}],
-  crows:[[1.1,'S'],[2,'E'],[3.35,'S'],[5.3,'W'],[6.1,'S'],[7.4,'E'],[8.35,'S'],[9.6,'W'],[10.3,'S'],[11.7,'E'],[12.6,'S']]};
-// the crows on the wall: each its own way, until they all look one way
-const cut3WallCrows={key:'crows',x:0,z:-4.44,draw(g,X,Y,t,C,f){CUT3.sets.churchyard.crows.forEach(([x,d],i)=>{const u=(t*.5+hash(i,3)*7)%5,p=C.north?'N':d==='S'?(u<.7?'peck':'S'):u<.5?'peck':u<1?'look':'perch';cut3Crow(g,C.px(x),Y-33,p,d==='W'?-1:1);});}};
+      cut3Pit(g,X(CUT3_GR.x),Z(CUT3_GR.z));});},
+  props:[{s:'church',x:-10.3,z:-2.05},{s:'maple_red',x:9.6,z:-7},{s:'deadtree',x:3.69,z:-6.74},{s:'maple_orange',x:13,z:-1},{s:'spruce_0',x:7.2,z:-8.4},{s:'spruce_1',x:11.6,z:-8.6},{s:'oak_russet',x:-3.4,z:-8.8},
+    ...[0,1,2,3,4,5,6,7].map(i=>({s:i===4?'stonewall_b':'stonewall',x:-7.25+i*2.18,z:CUT3_YARD.wall})),...CUT3_YARD.stones.map(([n,x,z])=>({s:'grave_'+n,x,z})),
+    // the iron across the front, open at the gate, and up the far side to the wall
+    ...[0,1,2,3,4,5,6].map(i=>({s:'rgiron_h',x:-CUT3_YARD.gate-2-i*2,z:CUT3_YARD.fence})),...[0,1,2,3].map(i=>({s:'rgiron_h',x:CUT3_YARD.gate+i*2,z:CUT3_YARD.fence})),...[0,1,2,3,4,5,6,7,8,9].map(i=>({s:'rgiron_v',x:9.4,z:CUT3_YARD.fence-i})),cut3Pier(-CUT3_YARD.gate),cut3Pier(CUT3_YARD.gate),
+    ...CUT3_YARD.lamps.map(([x,z])=>({s:'lamp',x,z})),{s:'parkbench',x:-9.8,z:-.55},{s:'maple_red',x:-9.6,z:8.6},{s:'oak_russet',x:8.6,z:9},
+    // the heap, with a cloth thrown over half of it and the spades in it. (x 6.6 is how story3.js finds it; it stands at 5.4, there and here)
+    {x:6.6,z:-2.7,draw(g,x,y,t,C){if(C)x-=Math.round(1.2*PPM);else if(cut3Yard())return;cut3P(g,x+15,y-43,2,28,'#1a0e08');cut3P(g,x+14,y-43,2,28,'#8a6238');cut3P(g,x+11,y-45,8,3,'#5a3c22');
+      for(let i=-46;i<=46;i++){const h=Math.round((20*Math.pow(Math.cos(i/46*1.5),.8)+4*Math.sin(i*.23)+3*Math.sin(i*.61+2))*(Math.abs(i)>43?.4:1)),b=Math.round(4*Math.cos(i/46*1.5));for(let j=-h;j<=b;j++){const n=hash(i>>1,(j+60)>>1),k=(j<-h+4?2:j<-h*.45?1:0)+(n>.75?1:n<.2?-1:0)-(i>22?1:0);cut3P(g,x+i,y+j,1,1,j===-h?'#24140c':['#2c1a10','#3a2416','#50341f','#6a4a2c','#80603a'][cut3Cl(1+k,0,4)]);}}}}]};
+const cut3Pit=(g,X,Y)=>{const G=CUT3_GR,x=X-G.w/2,y=Y-G.h/2;for(let i=0;i<420;i++){const a=hash(i,5)*6.28,r=hash(i,7);cut3P(g,Math.round(x+G.w/2+Math.cos(a)*(G.w*.5+r*15)),Math.round(y+G.h/2+Math.sin(a)*(G.h*.5+r*11)),2+(i%3),2,['#3a2416','#50341f','#6a4a2c','#2c1a10'][i&3]);}cut3P(g,x-3,y-3,G.w+6,G.h+6,'#2a1810');cut3P(g,x,y,G.w,G.h,'#0a0608');};
+// on the valley's own hill: the closed grave there waits, and so do its crows, for the scene's own
+const cut3Hill=C=>{if(!C.real)return;const o=C.o;C.save.undo=C.save.undo||[];for(const q of OBJ)if(q.v3grave&&!q.hide){q.hide=true;C.save.out.push(q);}
+  if(typeof crows!=='undefined')for(const c of crows)if(Math.hypot(c.x-o.x,c.z-o.z)<18){const x=c.x;c.x=x+1e5;C.save.undo.push(()=>{c.x=x;});}
+  C.fx.push({key:'pit',t:0,ground:1,x:CUT3_GR.x,z:CUT3_GR.z,life:1e9,draw(g,X,Y){cut3Pit(g,X,Y);}});};
+// the crows on the wall: each its own way, until they all look one way. On the hill they sit at its crow marks
+const cut3WallCrows={key:'crows',x:0,z:CUT3_YARD.wall+.06,draw(g,X,Y,t,C,f){const L=CUT3_YARD.crows,M=C.real&&PLACE_MARKS.churchyard;L.forEach(([x0,d],i)=>{const m=M&&M['crow'+(i+1)],x=m?(m[0]!==undefined?m[0]:m.x)-C.o.x:x0,u=(t*.5+hash(i,3)*7)%5,p=C.north?'N':d==='S'?(u<.7?'peck':'S'):u<.5?'peck':u<1?'look':'perch';cut3Crow(g,C.px(x),Y-(M?30:33),p,d==='W'?-1:1);});}};
 // the coffin on its ropes. C.cof: {d how deep 0..1, x px aside, k tilt, rope}
 const cut3Coffin={key:'coffin',x:CUT3_GR.x,z:CUT3_GR.z,dz:-1.4,draw(g,X,Y,t,C){const q=C.cof,G=CUT3_GR,x0=X-G.w/2,y0=Y-G.h/2,dp=Math.round(q.d*30),m=SPR.in_coffin,im=IMG[m.src];
     g.save();g.beginPath();g.rect(x0,y0-(q.d<=0?60:0),G.w,G.h+(q.d<=0?60:0));g.clip();
@@ -170,11 +180,11 @@ const cut3Coffin={key:'coffin',x:CUT3_GR.x,z:CUT3_GR.z,dz:-1.4,draw(g,X,Y,t,C){c
     g.restore();
     if(q.rope)for(const [r,l] of [[18,'gideon'],[50,'hollis']]){const yy=y0+r+dp*.55;g.fillStyle='#c8b088';for(const s2 of [-1,1])for(let i=0;i<=16;i++){const u=i/16,xx=X+s2*(G.w/2+20)*(1-u)+s2*(w*.45)*u+(q.x*u),y1=(y0+r-26)*(1-u)+(yy)*u+Math.sin(u*3.14)*3;g.fillRect(Math.round(xx),Math.round(y1),2,2);}}}};
 const CUT3_MOURN={hale:{at:[0,-3.5,'S'],hold:CUT3_H.book},gideon:{at:[-1.75,-1.9,'E'],skin:'black'},hollis:{at:[-1.8,-.75,'E'],skin:'black'},abel:{at:[1.75,-1.9,'W'],skin:'black'},silas:{at:[1.8,-.75,'W'],skin:'black'},
-  agnes:{at:[-2.3,-3.1,'S'],skin:'black',hold:CUT3_H.umbrella},ida:{at:[-3.3,-2.4,'E'],skin:'black'},otto:{at:[-4.4,-2.9,'E'],skin:'black',hold:CUT3_H.umbrella},nell:{at:[-3.7,-1.1,'E'],skin:'black'},dunn:{at:[-4.9,-1.5,'E'],skin:'black'},orla:{at:[-4.2,.1,'E'],skin:'black',hold:CUT3_H.umbrella},
-  cora:{at:[2.3,-3.5,'S'],skin:'black'},mae:{at:[3,-1.5,'W'],skin:'black'},pip:{at:[3.95,-1.35,'W'],skin:'black',hold:CUT3_H.umbrella},tobias:{at:[3.45,-.55,'W'],skin:'black'},ezra:{at:[4.8,-2.1,'W'],skin:'black'},june:{at:[4.9,-.7,'W'],skin:'black',hold:CUT3_H.umbrella},wes:{at:[5.7,-1.5,'W'],skin:'black'},della:{at:[4.3,.35,'W'],skin:'black'}};
-CUT3.scenes.funeral={place:'churchyard',set:'churchyard',light:'rain',look:'grey',wx:'drizzle',mus:'organ',fadeIn:1.8,cast:Object.assign({you:{at:[.9,9.4,'N']}},CUT3_MOURN),beats:[
-  {fx:[cut3WallCrows,cut3Coffin],run(C){C.cof={d:0,x:0,k:0,rope:1};C.north=false;C.act.pip.kid=1;},cam:{x:-1.6,z:-5,k:1,t:0,xp:-1.2,zp:-6}},
-  {cam:{x:0,z:-1.7,k:1,t:5.6,e:'io',zp:-1.4},walk:{you:[[.9,3.6],[.1,1.35]]},sp:1.5,face:{you:'N'},wait:[5,'walk']},
+  agnes:{at:[-2.3,-3.1,'S'],skin:'black',hold:CUT3_H.umbrella},ida:{at:[-3.2,-2.45,'E'],skin:'black'},otto:{at:[-4.85,-1.15,'E'],skin:'black',hold:CUT3_H.umbrella},nell:{at:[-3.1,-1.15,'E'],skin:'black'},dunn:{at:[-5.95,-.95,'E'],skin:'black'},orla:{at:[-4.35,.2,'E'],skin:'black',hold:CUT3_H.umbrella},
+  cora:{at:[2.3,-3.5,'S'],skin:'black'},mae:{at:[3,-1.5,'W'],skin:'black'},pip:{at:[3.95,-1.35,'W'],skin:'black',hold:CUT3_H.umbrella},tobias:{at:[3.45,-.55,'W'],skin:'black'},ezra:{at:[4.8,-2.1,'W'],skin:'black'},june:{at:[6.35,-.85,'W'],skin:'black',hold:CUT3_H.umbrella},wes:{at:[5.75,-1.75,'W'],skin:'black'},della:{at:[5.35,.35,'W'],skin:'black'}};
+CUT3.scenes.funeral={place:'churchyard',mark:'grave',off:[0,1.3],need:'plan',hour:10.4,set:'churchyard',light:'rain',look:'grey',wx:'drizzle',mus:'organ',fadeIn:1.8,cast:Object.assign({you:{at:[0,7,'N']}},CUT3_MOURN),beats:[
+  {fx:[cut3WallCrows,cut3Coffin],run(C){C.cof={d:0,x:0,k:0,rope:1};C.north=false;C.act.pip.kid=1;cut3Hill(C);},cam:{x:-.8,z:2.3,k:1,t:0,xp:0,zp:1.6},wait:.5},   // in at the gate, and up to the grave with you
+  {cam:{x:0,z:-1.7,k:1,t:5.6,e:'io',zp:-1.4},walk:{you:[[0,3],[.1,1.35]]},sp:1.5,face:{you:'N'},wait:[5,'walk']},
   {say:['hale','“...our brother, who kept us. He was up before any of us, and he was up after all of us.”','sad']},
   {say:['agnes','“You might say his name, Pastor.”','sad'],dir:{hale:'W',ida:'N'}},
   {wait:.7,emo:{hale:'...'}},
@@ -186,24 +196,24 @@ CUT3.scenes.funeral={place:'churchyard',set:'churchyard',light:'rain',look:'grey
   {say:['silas','“I am being easy.”','think']},
   {emo:{hollis:'...',silas:'...'},wait:1.5},   // it weighs nothing: they both know it, and neither says so
   {run(C){C.low=[.62,1,1.6,C.t];},sfx:'rope',wait:1.7},
-  {mus:'',mt:.05,run(C){C.cof.rope=0;},pose:{hollis:null,silas:null,gideon:null,abel:null},cam:{x:5.6,z:-4.3,k:1.5,t:0,xp:4.4},wait:1.7},
+  {mus:'',mt:.05,run(C){C.cof.rope=0;},pose:{hollis:null,silas:null,gideon:null,abel:null},cam:{x:4.4,z:-5.6,k:1.5,t:0,xp:4.2},wait:1.7},
   {sfx:'heads',run(C){C.north=true;},wait:2},   // one cut, and every head is turned
   {cam:{x:0,z:-1.6,k:1,t:0},mus:'organ',wait:.7},
   {say:['hale','“A handful of earth, each of us. Family first.”','sad'],walk:{hollis:[-2.5,-.3],silas:[2.5,-.2],gideon:[-2.7,-1.75],abel:[2.65,-2.1]},face:{hollis:'E',silas:'W',gideon:'E',abel:'W'}}],
   tick(C,dt){const q=C.cof;if(!q)return;if(C.low){const [a,b,T,t0]=C.low,u=cut3Cl((C.t-t0)/T,0,1);q.d=a+(b-a)*u;q.x=Math.sin(C.t*2.1)*1.2;}
     if(C.jolt!==undefined&&C.jolt!==null){const u=C.t-C.jolt;q.x=5*Math.exp(-u*3.2)*Math.cos(u*15);q.k=9*Math.exp(-u*3)*Math.cos(u*13);q.d=.62-Math.max(0,.07*Math.sin(Math.min(1,u/.3)*3.14));if(u>1.6){C.jolt=null;q.k=0;}}}};
-CUT3.scenes.his_chin={place:'churchyard',set:'churchyard',light:'rain',look:'grey',wx:'drizzle',mus:'organ',cast:Object.assign({you:{at:[.1,1.35,'N']}},CUT3_MOURN,{hale:{at:[-1.6,-4,'E'],hold:null},hollis:{at:[-3,.6,'N'],skin:'black'},silas:{at:[3.2,-2.9,'S'],skin:'black'},gideon:{at:[-5.4,.6,'E'],skin:'black'},abel:{at:[4.9,.9,'W'],skin:'black'}}),beats:[
-  {fx:[cut3WallCrows,cut3Coffin],run(C){C.cof={d:1,x:0,k:0,rope:0};C.north=true;C.act.pip.kid=1;C.earth=[[-6,2],[-1,5],[3,3],[7,8],[-9,9],[1,11]];},cam:{x:.6,z:.2,k:1,t:0},wait:.8},
-  {walk:{mae:[[2.9,.9],[1.35,1.5]]},face:{mae:'W'},sp:1.9,cam:{x:.9,z:.95,k:1.5,t:1.8},wait:'walk'},
+CUT3.scenes.his_chin={place:'churchyard',mark:'grave',off:[0,1.3],need:'plan',hour:10.4,set:'churchyard',light:'rain',look:'grey',wx:'drizzle',mus:'organ',cast:Object.assign({you:{at:[.1,1.35,'N']}},CUT3_MOURN,{hale:{at:[-1.6,-4,'E'],hold:null},hollis:{at:[-2.4,.7,'N'],skin:'black'},silas:{at:[2.95,-2.6,'S'],skin:'black'},gideon:{at:[-6.25,.75,'E'],skin:'black'},abel:{at:[4.05,1.15,'W'],skin:'black'}}),beats:[
+  {fx:[cut3WallCrows,cut3Coffin],run(C){C.cof={d:1,x:0,k:0,rope:0};C.north=true;C.act.pip.kid=1;cut3Hill(C);C.earth=[[-6,2],[-1,5],[3,3],[7,8],[-9,9],[1,11]];},cam:{x:.6,z:.2,k:1,t:0},wait:.8},
+  {walk:{mae:[[2.9,.55],[1.4,.95]]},face:{mae:'W'},sp:1.9,cam:{x:.9,z:.95,k:1.5,t:1.8},wait:'walk'},
   {dir:{you:'E'},wait:.5},
   {say:['mae','“You’re his. You’ve got his chin.”','sad']},
-  {walk:{pip:[[3.4,.8],[2.55,1.2]]},face:{pip:'W'},sp:2.4,wait:'walk'},
+  {walk:{pip:[[3.4,.45],[2.6,.75]]},face:{pip:'W'},sp:2.4,wait:'walk'},
   {say:['pip','“Is it true he died in the—”','think']},
   {say:['mae','“Everett.”','angry'],dir:{mae:'E'},emo:{pip:'!'}},
   {say:['pip','“I was only asking.”','neutral'],dir:{pip:'S'}},
   {dir:{mae:'W'},ask:[['“He can ask.”',[{say:['mae','“Oh, he will. Give him a minute.”','happy'],dir:{pip:'W'}}]],['“It was good of you to come.”',[{say:['mae','“Everybody came. He’d have hidden in the barn.”','happy']}]]]},
   {say:['mae','“There’s a wake at mine. Hot food, warm stove. Follow me down.”','happy']},
-  {walk:{mae:[[1.2,4.4]],pip:[[2.2,2.4],[1.9,4]]},sp:1.8,wait:1.1},{dir:{you:'S'},wait:.9}]};
+  {walk:{mae:[[.5,2.3],[0,3],[0,5.4]],pip:[[1.2,2.3],[.1,3],[.1,5.2]]},sp:1.8,wait:1.4},{dir:{you:'S'},wait:.9}]};
 // ---------------------------------------------------------------- the farmhouse and its yard, laid out as the valley's is. [0,0]: the porch step
 const cut3Hour=(day,n)=>C=>cut3Cl(C.night*1.5+(n||0),0,1);
 CUT3.sets.yard={x0:-19,z0:-11,bg:'#20301f',

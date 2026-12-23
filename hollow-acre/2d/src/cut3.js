@@ -115,7 +115,7 @@ function cut3Pause(on){const C=CUT3.cur;if(!C||!!C.paused===!!on||C.phase==='out
 function cut3PauseSel(C){CUT3.ui.rs.classList.toggle('on',!C.pz);CUT3.ui.sc.classList.toggle('on',!!C.pz);}
 
 // ---------------------------------------------------------------- playing one
-function cut3Real(def){if(CUT3.stage||!def.place||!def.mark||typeof PLACE_MARKS==='undefined'||!PLACE_MARKS[def.place])return null;try{const p=PLACE_MARKS[def.place][def.mark];return p?{cut:p,room:def.room}:null;}catch(e){return null;}}   // (CUT3.stage: on its own set, for a test)
+function cut3Real(def){if(CUT3.stage||!def.place||!def.mark||typeof PLACE_MARKS==='undefined'||!PLACE_MARKS[def.place])return null;try{const M=PLACE_MARKS[def.place],p=M[def.mark],o=def.off;if(!p||def.need&&!M[def.need])return null;return {cut:o?[(p[0]!==undefined?p[0]:p.x)+o[0],(p[1]!==undefined?p[1]:p.z)+o[1]]:p,room:def.room};}catch(e){return null;}}   // (CUT3.stage: on its own set, for a test. `off`: the scene counts from this far off its mark. `need`: only once the place has that mark too)
 function cut3Play(id,done){const def=CUT3.scenes[id];if(!V3.on||!def)return false;
   if(CUT3.cur){CUT3.cur.after.push([id,done]);return true;}
   const M=cut3Real(def);if(def.real&&!M)return false;const U=cut3Ui();   // `real`: only on the valley's own ground, there is no set to fall back on
@@ -269,7 +269,7 @@ function cut3Skip(){const C=CUT3.cur;if(!C||C.phase==='out')return;cut3End(true)
 function cut3End(sk){const C=CUT3.cur;if(!C||C.phase==='out')return;if(C.phase==='in')cut3In0(C);C.phase='out';C.skipped=!!sk;C.fade.to=1;C.fade.r=1/(sk?.28:C.def.fadeOut||.6);cut3Hush(C);C.title.to=0;cut3Mus(C,'',sk?.3:1);cut3Quiet(C);}
 function cut3In0(C){for(const [e] of C.save.hid)e.hidden=true;try{ui.obj.hidden=true;ui.arrow.style.display='none';}catch(e){}}
 function cut3Close(C,sk){const sv=C.save,U=CUT3.ui;if(!CUT3.keepArt)for(const W of Object.values(CUT3.wides))if(W.used){W.L=W.A=null;W.used=0;}cut3Mus(C,'',.05);cut3Quiet(C);
-  if(C.real){if(sv.at){P.x=sv.at[0];P.z=sv.at[1];}for(const [n,v] of sv.npc||[])n.vis=v;S.room=sv.room;}for(const o of sv.out)o.hide=false;H.vis=sv.H;S.hour=sv.hour;S.storm=sv.storm;view.style.transform='';
+  if(C.real){if(sv.at){P.x=sv.at[0];P.z=sv.at[1];}for(const [n,v] of sv.npc||[])n.vis=v;S.room=sv.room;}for(const o of sv.out)o.hide=false;for(const f of sv.undo||[])f();H.vis=sv.H;S.hour=sv.hour;S.storm=sv.storm;view.style.transform='';
   cine=null;S.mode=/^(play|title)$/.test(sv.mode)?sv.mode:'play';S.paused=sv.paused;cam.shake=0;flashT=0;
   for(const [e,h] of sv.hid)e.hidden=h;try{ui.toast.style.visibility='';ui.obj.hidden=sv.obj[0];ui.arrow.style.display=sv.obj[1];}catch(e){}
   try{keysClear();joy.x=joy.y=0;}catch(e){}
@@ -403,7 +403,9 @@ function cut3Drawables(C,D){const o=C.o,t=C.t;C.px=x=>Math.round(sx(o.x+x));C.py
   for(const a of Object.values(C.act))if(a.vis)D.push({z:o.z+a.z+(a.dz||0),mind:1,draw(){cut3Who(ctx2,a,C.px(a.x),C.py(a.z),C);}});
   for(const f of C.fx)if(f.draw)D.push({z:f.ground?-1e6:f.over?1e6:o.z+(f.z||0)+(f.dz||0),mind:1,draw(){f.draw(ctx2,C.px(f.x||0),C.py(f.z||0),t,C,f);}});
   D.push({z:1.1e6,mind:1,draw(){nightUI(()=>{for(const a of Object.values(C.act))if(a.vis)cut3Sign(ctx2,a,C.px(a.x),C.py(a.z)-a.lift,C);});}});
-  if(C.wx&&C.wx!=='mist')D.push({z:9e5,mind:1,draw(){cut3Wx(ctx2,C,VW,VH,t,cam.px,cam.pz,1);}});}
+  const wet=typeof ST3!=='undefined'&&ST3.wet>.75;   // (on the day of the funeral the story lays the grey and the drizzle over everything itself)
+  if(C.def.look==='grey'&&!wet)D.push({z:8.9e5,mind:1,draw(){ctx2.globalCompositeOperation='multiply';ctx2.fillStyle='rgb(176,188,204)';ctx2.fillRect(0,0,VW,VH);ctx2.globalCompositeOperation='source-over';}});
+  if(C.wx&&C.wx!=='mist'&&!wet)D.push({z:9e5,mind:1,draw(){cut3Wx(ctx2,C,VW,VH,t,cam.px,cam.pz,1);}});}
 function cut3RealLight(C){C.lg=lctx;for(const f of C.fx)if(f.glow)f.glow(C,C.t,f);for(const a of Object.values(C.act))if(a.vis&&a.hold&&a.hold.glow)a.hold.glow(C,a,C.t);}
 
 // ---- a painted wide shot: layers back to front, {c,x,y,p} a picture or {p,draw(g,t,C,w)} something that moves. p is how near a layer is: 0 the
