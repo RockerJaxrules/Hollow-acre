@@ -850,8 +850,8 @@ CUT3.scenes['ch2_10d_kitchen/2']={real:1,room:'home_hale',mark:[0,0],out:CUT3_HO
   {fx:CUT3_KIT.concat(cut3SixP()),run(C){C.pk=6;C.knead=1;cut3Pose(C.act.you,'push');cut3Pose(C.act.ida,'push');},sfx:'hum',cam:{x:3.4,z:3,k:2,t:0,kp:1.5,xp:3},wait:2.2},
   {fade:[1,.5],wait:.7},{sfx:['creak',['latch']],run(C){C.loaves=12;C.pl=1;C.knead=0;C.act.you.pose=C.act.ida.pose=null;},at:{you:[3.3,3.7,'N'],ida:[5.3,1.65,'N']},light:'gold',cam:{x:4.4,z:1.95,k:1.5,t:0},wait:.4},{fade:[0,.6],wait:.8},
   {dir:{ida:'S'},say:['ida','“That’s bread. You can do that at home now, on that wicked stove.”','happy']},
-  {dir:{ida:'N'},wait:.8},{hold:{ida:CUT3_H.loaf},run(C){C.loaves=11;},dir:{ida:'W',you:'W'},wait:.5},{walk:{ida:[[4.6,2.2],[2.05,2.9]]},sp:1.4,face:{ida:'S'},cam:{x:2.6,z:2.8,k:2,t:2.2,e:'io'},wait:'walk'},
-  {pose:{ida:'give'},wait:.3},{hold:{ida:null},pose:{ida:null},run(C){C.pl=2;},sfx:'clink',wait:1.1},{pose:{ida:'give'},wait:.35},{pose:{ida:null},run(C){C.pl=3;},sfx:'cloth',mus:'',mt:1.5,wait:1.4},
+  {dir:{ida:'N'},wait:.8},{hold:{ida:CUT3_H.loaf},run(C){C.loaves=11;},dir:{ida:'W',you:'W'},wait:.5},{walk:{ida:[[4.6,2.2],[2.05,3.12]]},sp:1.4,face:{ida:'S'},cam:{x:2.6,z:2.8,k:2,t:2.2,e:'io'},wait:'walk'},
+  {cam:{x:2.1,z:2.88,k:3,t:1.1,e:'io',kp:2.5},wait:.3},{hold:{ida:null},pose:{ida:null},run(C){C.pl=2;},sfx:'clink',wait:1.3},{pose:{ida:'give'},wait:.35},{pose:{ida:null},run(C){C.pl=3;},sfx:'cloth',mus:'',mt:1.5,wait:1.4},
   {say:['ida','“That one’s spoken for.”','neutral']},{wait:.7}]};
 
 // 10e. Nine turnips on Caitlyn's counter
