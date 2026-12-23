@@ -21,7 +21,7 @@ const val3Named=(pre,L)=>Object.fromEntries(L.map((p,i)=>[pre+(i+1),p]));
   const G=[178.4,-42.2];   // the grave: its middle
   // the mourners stand round the grave in two arcs, open at the front so the camera sees the coffin go down; Hale at its head
   const near=val3Ring(G[0],G[1]+.2,3.1,2.1,11,Math.PI*.86,Math.PI*2.14),far=val3Ring(G[0],G[1]+.1,4.9,3.5,14,Math.PI*.9,Math.PI*2.1);
-  v3Marks('churchyard',Object.assign({view:[178.4,-42.6],grave:G,grave_edge:[178.4,-40.2],pastor:[178.4,-44.1],coffin:[178.4,-42.2],gate:[178,-35.2],in:[178,-36.8],start:[172,-33.6],you:[178.4,-40.7],silas:[175.9,-43.2],hollis:[181,-43.2],caitlyn:[181.2,-40.3],everett:[182.1,-40.5],bearer1:[176.6,-42.6],bearer2:[180.2,-42.6],shed:[186,-38.6],dug1:[191.2,-41],dug2:[193.6,-41]},
+  v3Marks('churchyard',Object.assign({view:[178.4,-42.6],grave:G,grave_edge:[178.4,-40.2],pastor:[178.4,-44.1],coffin:[178.4,-42.2],gate:[178,-35.2],in:[178,-36.8],start:[172,-33.6],you:[178.4,-40.7],silas:[175.9,-43.2],hollis:[181,-43.2],caitlyn:[181.2,-40.3],everett:[182.1,-40.5],bearer1:[176.6,-42.6],bearer2:[180.2,-42.6],shed:[186,-38.6],dug1:[188.9,-51.8],dug2:[188.9,-54]},
     val3Named('stand',near.concat(far)),val3Named('crow',[[171.6,-49.6],[173.4,-49.6],[175.2,-49.6],[177.6,-49.6],[179.2,-49.6],[181.6,-49.6],[183.5,-49.6],[185.4,-49.6]])));
   v3Marks('church',{door:[158,-32.9],step:[158,-32],stair_top:[152,-29.6],stair_foot:[151,-19.6],view:[156,-33.6]});
   v3Marks('parsonage',{door:[142,-30.9],step:[142,-30.2],view:[142,-32]});
@@ -161,6 +161,7 @@ function val3Night(){
 // ---------------------------------------------------------------- the yard's own new art (spr/v3, loose files): the farmhouse in its layers, the well, the split-rail fence
 const VAL3_ART={farmhouse_back:[244,222,122,172,[-3.72,-1.25,.41,.09]],farmhouse_front:[244,222,122,197,[-3.75,-.5,.45,0]],farmhouse_wing:[244,222,122,206,[.44,-1.44,3.28,0]],farmhouse_lamp:[244,222,122,206],farmhouse_shadow:[334,282,122,206],
   well:[74,92,34,87,[-.875,-.56,.875,0]],well_shadow:[75,39,28,18],woodpile:[74,50,36,44,[-1,-.312,1,0]],woodpile_shadow:[78,26,32,9],chopping_block:[56,50,22,45,[-.5,-.312,.5,0]],chopping_block_shadow:[48,26,18,12],shipping_box:[60,58,30,53,[-.75,-.375,.75,0]],shipping_box_shadow:[64,26,25,10],
+  tex_soil_dry:[320,256,0,0],soil_mask:[512,288,0,0],soil_shade:[512,288,0,0],soil_wet_mask:[512,288,0,0],
   clumps:[640,130,20,23],stones:[77,24,0,0],leaves:[35,18,0,0],oak_shadow:[190,90,78,34],fence_h_a:[80,38,6,35],fence_h_b:[80,38,6,35],fence_h_c:[80,38,6,35],fence_h_down:[80,38,6,35],fence_end:[14,38,6,35],fence_v_a:[18,102,7,99],fence_v_b:[18,102,7,99]};for(let i=1;i<=8;i++)VAL3_ART['oak_'+i]=[176,184,88,176,[-.406,-.281,.406,.062]];for(const c of ['gold','green'])for(const v of 'abc')VAL3_ART['bush_'+c+'_'+v]=[56,46,28,41,[-.625,-.281,.625,0]];
 // (a line of moon on each, for the night: the same size, laid over the dark in the piece's own place)
 for(const k of Object.keys(VAL3_ART))if(/^(farmhouse_(back|wing)|well|woodpile|chopping_block|shipping_box|fence_(h_.+|v_.|end)|oak_\d|bush_.+)$/.test(k))VAL3_ART[k+'_moon']=VAL3_ART[k].slice(0,4);
@@ -185,6 +186,16 @@ const V3NEWOAK={maple_orange:1,maple_red:1,oak_russet:1};
 // a tree on the farm's new ground is drawn from the new oaks, no two beside each other alike; its leaves lie under it
 const V3BUSH={bush_gold:'gold',bush_red:'gold',sumac:'gold',bush_green:'green',elder:'green',holly:'green',juniper:'green'};
 const val3Oak=(s,x,z)=>T3N.at(x,z)<=.5?s:V3NEWOAK[s]?'v3_oak_'+(1+((hash(x*3|0,z*5|0)*8)|0)%8):V3BUSH[s]?'v3_bush_'+V3BUSH[s]+'_'+'abc'[(hash(x*7|0,z*3|0)*3|0)%3]:s;
+// the farm's field, tilled: long furrows that run on from square to square, sampled from one big piece of turned earth, with ragged edges; water darkens it and stops short of a dry neighbour
+const V3SOIL={d:null,no:0,dry:['#573c36','#6b4a3c','#805b45','#986f51','#ab8462'],wet:['#35262d','#443234','#543d3b','#664b45','#7c5f56']};
+function val3SoilData(){if(V3SOIL.d||V3SOIL.no)return V3SOIL.d;const D={};for(const n of ['tex_soil_dry','soil_mask','soil_shade','soil_wet_mask']){const m=SPR['v3_'+n],im=m&&IMG[m.src];if(!im||!im.width)return null;const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);const a=g.getImageData(0,0,c.width,c.height).data,o=new Uint8Array(c.width*c.height);for(let i=0;i<o.length;i++)o[i]=a[i*4];D[n]={w:c.width,o};}
+  const hex=L=>L.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));D.dry=hex(V3SOIL.dry);D.wet=hex(V3SOIL.wet);return V3SOIL.d=D;}
+function val3Soil(){const _t=soilTile;soilTile=function(i,j,up,dn,lf,rt,wet){const F=FIELD,D=i>=0&&j>=0&&i<F.w&&j<F.h?val3SoilData():null;if(!D)return _t.apply(this,arguments);
+    const W=(a,b)=>{const q=tileAt(i+a,j+b);return !!(q&&q.tilled&&((q.crop&&q.crop.watered)||q.wet));},ed=(up?1:0)+(dn?2:0)+(lf?4:0)+(rt?8:0),wn=wet?(W(0,-1)?1:0)+(W(0,1)?2:0)+(W(-1,0)?4:0)+(W(1,0)?8:0):-1,key='v3:'+i+','+j+','+ed+','+wn;let c=SOIL_CACHE.get(key);if(c)return c;if(SOIL_CACHE.size>4000)SOIL_CACHE.clear();
+    c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d'),im=g.createImageData(32,32),o=im.data,r=((j%3)*3+i%3)*32,tx=(i%10)*32,ty=(j%8)*32;
+    for(let y=0;y<32;y++)for(let x=0;x<32;x++){const a=(r+y)*512+ed*32+x;if(!D.soil_mask.o[a])continue;const L=D.tex_soil_dry.o[(ty+y)*320+tx+x];let t=0;for(let k=1;k<5;k++)if(Math.abs(D.dry[k][0]-L)<Math.abs(D.dry[t][0]-L))t=k;t=Math.max(0,Math.min(4,t+Math.trunc((D.soil_shade.o[a]-128)/40)));
+      const q=(wn>=0&&D.soil_wet_mask.o[(r+y)*512+wn*32+x]?D.wet:D.dry)[t],p=(y*32+x)*4;o[p]=q[0];o[p+1]=q[1];o[p+2]=q[2];o[p+3]=255;}
+    g.putImageData(im,0,0);SOIL_CACHE.set(key,c);return c;};}
 function val3Bushes(){for(const o of OBJ)if(!o.room&&o.kind==='bush'&&V3BUSH[o.spr])o.spr=val3Oak(o.spr,o.x,o.z);}   // the farm's bushes: gold and green, three of each
 // a run of split rail: posts two paces apart, so runs are an even number of paces long; b: which picture lies crooked ('down': a rail has dropped)
 function val3Rail(x1,z1,x2,z2,b){addSeg(x1,z1,x2,z2,.14);fenceDefs.push([x1,z1,x2,z2]);const F=(s,x,z)=>obj('v3_fence_'+s,x,z,{kind:'fence',noCol:1});
@@ -222,10 +233,10 @@ function val3Hill(){const F='rgiron';
   // the stones: rows along the back and down the west side, the middle left clear for the town to stand
   for(let r=0;r<2;r++)for(let c=0;c<8;c++){const x=170.6+c*2.2+(r&1)*.6,z=-48.2+r*1.7;if(r===1&&c>1&&c<6||x>187)continue;put('grave_'+((r*5+c*3)%4),x+hash(c,r)*.4,z+hash(r,c)*.3,.32);}
   for(const [i,x,z] of [[1,170.6,-43.6],[0,170.4,-41],[2,171.2,-38.6],[3,186.2,-44],[1,186.4,-41.6],[2,173.2,-38.2],[0,183.8,-37.8]])put('grave_'+i,x,z,.32);
-  obj('g_grave',178.4,-41.6,{kind:'flat',v3grave:1});for(const [x,z] of [[191.2,-40.6],[193.6,-40.6]]){obj(SPR.v3_dug?'v3_dug':'g_grave',x,z,{kind:'flat',v3dug:1});addRect(x-.8,z-.75,x+.55,z);}   // Grandpa's; and two dug ahead ("October's busy"), boarded over, in the new ground past the fence, never on one screen with his
+  obj('g_grave',178.4,-41.6,{kind:'flat',v3grave:1});for(const [x,z] of [[188.9,-51.4],[188.9,-53.6]]){obj(SPR.v3_dug?'v3_dug':'g_grave',x,z,{kind:'flat',v3dug:1});addRect(x-.8,z-.75,x+.55,z);}   // Grandpa's; and two dug ahead ("October's busy"), boarded over, in the new ground behind the yard's far corner: from his graveside no screen shows them, wide or tall
   addRect(177.7,-42.5,179.1,-41.9);
   building('shed_b',185.6,-39.2,{porch:false,lit:false});val3Obj('g_coffins',182.6,-46.8);addRect(181.7,-47.3,183.5,-46.8);
-  for(const [n,x,z] of [['deadtree',170.4,-51.6],['deadoak',188.8,-46.6],['maple_red',165.8,-46.4],['oak_russet',148.6,-40.6],['maple_orange',134.6,-34.4],['pine_1',137,-43],['spruce_0',163.6,-51.2],['pine_4',156.4,-52.2],['spruce_1',150,-49.6],['maple_gold',195.2,-46.4],['birch_gold',134.4,-41.6],['pine_0',176,-53.4],['pine_3',183,-53.6]])val3Tree(n,x,z);
+  for(const [n,x,z] of [['deadtree',170.4,-51.6],['deadoak',193.4,-46.2],['maple_red',165.8,-46.4],['oak_russet',148.6,-40.6],['maple_orange',134.6,-34.4],['pine_1',137,-43],['spruce_0',163.6,-51.2],['pine_4',156.4,-52.2],['spruce_1',150,-49.6],['maple_gold',190.4,-38.6],['birch_gold',134.4,-41.6],['pine_0',176,-53.4],['pine_3',183,-53.6]])val3Tree(n,x,z);
   for(const [x,z] of [[154.6,-31],[161.6,-31.2],[149.6,-29],[176.2,-34.8],[179.8,-34.8],[147,-28.6]])lamp(x,z);
   val3Box('parkbench',164.6,-31.8);val3Box('parkbench',171.6,-34.2);val3Box('birdbath',146.8,-32.8);hedgeLine(137.6,-34.8,-29.6);val3Obj('gardenbed_b',138.6,-28.8,{kind:'flat'});val3Obj('vines',144.6,-31.38,{noCol:true});val3Obj('cellardoor',146,-31.2,{kind:'flat'});val3Obj('clothesline_b',134.8,-29.4);
   put('st_hill',149.2,-18.6,.12);put('st_church',149.8,-28.8,.12);
@@ -536,7 +547,7 @@ if(V3.on){
   VAL3.door=interact.find(i=>i.x===doorPos.x&&i.z===doorPos.z);doorPos.z=-10.3;val3Art();
   houseExterior=function(){};noteDrawables=function(){};   // the farmhouse is its own new picture, with the note on its door
   for(const o of [B,OLDB,NEWB])for(const [k,v] of [['x0',-282],['x1',318],['z0',-309],['z1',330]])Object.defineProperty(o,k,{get:()=>v,set(){},enumerable:true,configurable:true});   // the old lands build late and stretch these: not here
-  try{val3Map();}catch(e){console.error('v3 map',e);}val3Night();val3Words();
+  try{val3Map();}catch(e){console.error('v3 map',e);}val3Night();val3Words();val3Soil();
   // the house's shadow is the one drawn for it, by the sun or by night
   {const _cs=castShadow;let sil=null;castShadow=function(o,X,Y){if(!o.v3fh)return _cs.apply(this,arguments);if(o.v3fh!==1||DX.sun&&DX.sun.lamp)return;const m=SPR.v3_farmhouse_shadow,im=IMG[m.src];if(!im)return;if(!DX.sun){if(nightK<.9)drawSpr('v3_farmhouse_shadow',X,Y,null,null,0,{alpha:1-nightK});return;}
     if(!sil){sil=document.createElement('canvas');sil.width=m.fw;sil.height=m.fh;const g=sil.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#0a1206';g.fillRect(0,0,m.fw,m.fh);g.globalCompositeOperation='source-over';for(let k=0;k<4;k++)g.drawImage(sil,0,0);}
