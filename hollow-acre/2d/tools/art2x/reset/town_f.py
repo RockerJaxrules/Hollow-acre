@@ -797,16 +797,31 @@ oheeeaao
 oheeeaao
 .oeeaao.
 ..oooo..
-""", {'a': '#5d707c', 'e': '#8fa3ac', 'h': '#d3dcdd'}), 'corn': ("""
-.g...oooooooo..
-gfgooddcddcdcoo
-.gfgdcddcddcdbo
-ggfgdddcddcdbbo
-.gggooooooooooo
-""", {'c': '#cfa445', 'd': '#f2da8a', 'b': '#97702c', 'g': '#7f9a55', 'f': '#577540'})}
+""", {'a': '#5d707c', 'e': '#8fa3ac', 'h': '#d3dcdd'}), 'cheese': ("""
+....oooooooo....
+..ooddddddddoo..
+.oddddddddddddo.
+odddddddoddddddo
+ocdddddoeoddddco
+obccccoeefocccbo
+obbbboeeeffobbbo
+.oobboeeeffobo..
+...ooooooooooo..
+""", {'a': '#7a3f20', 'b': '#b5602c', 'c': '#d9a03c', 'd': '#f2cf74', 'e': '#fbe9b0', 'f': '#cfa445'}), 'bowl': ("""
+...orroro..
+..orsrrsro.
+.oooooooooo
+.ohbbbbbbao
+..ohbbbbao.
+...obbbao..
+....oooo...
+""", {'r': RED[2], 's': RED[4], 'h': '#d3dcdd', 'b': '#8fa3ac', 'a': '#5d707c'})}
 CLOTH = ((['#8a7466', '#b5a084', '#d6c5a2', '#efe4c6', '#fdf7e4'], RED[2]), (['#4f5a4a', '#74836a', '#98a882', '#cbd6b0', '#e9efd2'], '#3f5a44'), (['#735528', '#a37f3e', '#c9a656', '#edd894', '#fcf0c4'], '#8a5426'))
-SPREAD = ((('jug', 15, 5), ('bird', 38, 7), ('bread', 64, 3), ('corn', 92, 5)), (('pie', 13, 6), ('squash', 45, 3), ('jug', 71, 5), ('bread', 91, 6)), (('bread', 13, 4), ('corn', 42, 7), ('squash', 62, 5), ('pie', 93, 6)))
-WICKS = ((33, 84), (34, 84), (33, 84))
+# what stands on each: (food, its left edge, its foot row). Two spreads to a cloth. Nothing stands on a plate: the big things have the middle, the small ones the gaps
+SPREAD = (((('jug', 55, 32), ('bird', 60, 39), ('pie', 14, 37), ('bowl', 32, 47), ('cheese', 86, 38)), (('bread', 14, 38), ('jug', 55, 32), ('bird', 64, 39), ('bowl', 82, 47), ('pie', 92, 38))),
+          ((('cheese', 13, 37), ('jug', 34, 47), ('pie', 43, 38), ('squash', 63, 39), ('bread', 90, 37)), (('squash', 13, 38), ('bird', 40, 39), ('bowl', 57, 47), ('cheese', 65, 37), ('jug', 84, 47), ('pie', 94, 38))),
+          ((('bread', 13, 37), ('jug', 55, 32), ('cheese', 36, 39), ('pie', 63, 37), ('bowl', 82, 47), ('squash', 88, 38)), (('pie', 13, 38), ('bowl', 32, 47), ('cheese', 40, 37), ('squash', 63, 39), ('jug', 84, 47), ('bread', 91, 37))))
+WICKS = (33, 84)
 PLACES = (17, 42, 67, 92)
 
 
@@ -818,16 +833,16 @@ def candle(c, x, foot, lit_, cream=True):
     c.r(x - 1, foot - 14, x + 2, foot - 2, OUT)
     c.r(x, foot - 5, x + 1, foot - 2, BRS[2])
     c.px(x, foot - 4, BRS[3])
-    c.r(x, foot - 13, x + 1, foot - 6, CRM[4])
-    c.r(x + 1, foot - 12, x + 1, foot - 6, CRM[2])
-    c.px(x, foot - 15, OUT)
+    c.r(x, foot - 13, x, foot - 6, '#fffdf2')
+    c.r(x + 1, foot - 13, x + 1, foot - 6, CRM[2])
+    c.r(x, foot - 16, x, foot - 14, OUT)                                                                 # the wick, black from last time
     if lit_:
         c.grid(x - 2, foot - 23, "..oo..\n..oo..\n.ouvo.\nouvvo.\nouwwuo\nouwwuo\n.owwo.\n..oo..", {'o': '#a83c1c', 'u': '#f08a2c', 'v': '#ffd45c', 'w': '#fffbe0'})
 
 
-def table(state='bare', v=0, gap=False):
+def table(state='bare', v=0, gap=False, two=False):
     """a long table for eight: planks on two trestles. bare (with what nobody carried home); laid (a cloth, places, the food down the middle, candles out); lit
-    (the candles burning). v: 0 to 2, three cloths and three spreads. gap: the one table with a place not laid, the second on the near side: the place
+    (the candles burning). v: 0 to 2, three cloths; two: the second of that cloth's two spreads. gap: the one table with a place not laid, the second on the near side: the place
     ringed on the board. 108 px long. Canvas 128 x 76, foot 70: the top is lit from above, its near edge is in shade"""
     w, h, FT = 128, 76, 70
     c = Cv(w, h)
@@ -854,28 +869,35 @@ def table(state='bare', v=0, gap=False):
     if state != 'bare':
         K, hem = CLOTH[v]
         cl = rect(w, h, 14, y0 - 1, 113, y1)
-        c.on(cl, K[4])
-        c.on(cl & (xs > 80 + (ys - y0) * .5), M(K[3], K[4], .5))                                                # the far end of it, a breath darker
+        top = np.full((h, w), 2)
+        if state == 'lit':                                                                               # each candle has its own round of light, and the cloth goes back to dusk beyond it
+            d = np.minimum(*[np.hypot(xs - x - .5, (ys - 30) * 1.35) for x in WICKS]) + nz(w, h, 6, 60 + v) * 5
+            top = np.select([d < 10, d < 19, d < 31], [4, 3, 2], 1)
+        for q in range(1, 5):
+            c.on(cl & (top == q), K[q])
+        if state == 'laid':
+            c.on(cl & (xs > 80 + (ys - y0) * .5), M(K[1], K[2], .6))                                              # the far end of it, a breath darker
+            c.on(cl & (ys < y0 + 2) & (xs < 80), K[3])
         for x in (39, 64, 89):                                                                         # ironed folds
-            c.r(x, y0 - 1, x, y1, K[3])
+            c.on(cl & (xs == x), M(K[1], K[2], .45) if state == 'laid' else K[1])
         hang = np.zeros_like(cl)
         for x in range(14, 114):
             d = 9 + int(round(1.5 * np.sin(x * .33 + v) + 1.2 * np.sin(x * .13 + 1 + v)))
             hang[y1 + 1:y1 + 1 + d, x] = True
         f = np.sin(xs * .33 + v) + .5 * np.sin(xs * .71 + 1) - (xs > 80) * .5
-        c.on(hang, M(K[1], K[2], .5))                                                                     # the fall of it is in shade: the top lies flat
-        c.on(hang & (f > .6), K[2])
-        c.on(hang & (f < -.7), M(K[0], K[1], .55))
-        c.on(hang & ~np.roll(hang, 1, 0), M(K[0], K[1], .3))
+        c.on(hang, M(K[0], K[1], .55))                                                                     # the fall of it is in shade: the top lies flat
+        c.on(hang & (f > .6), K[1])
+        c.on(hang & (f < -.7), K[0])
+        c.on(hang & ~np.roll(hang, 1, 0), K[0])
         c.on(hang & ~np.roll(hang, -3, 0) & np.roll(hang, -1, 0), M(hem, OUT, .15))
-        c.on(cl & (ys == y0), M(hem, K[4], .45))
+        c.on(cl & (ys == y0), M(hem, K[2], .35))
         for i, x in enumerate(PLACES):                                                                    # four a side, the near ones not set quite straight
             for (py, u) in ((y0 + 2, 0), (y1 - 9, 3)):
                 if gap and u and i == 1:
                     continue
                 q = x + u
-                c.r(q + 3, py + 7, q + 10, py + 7, K[2])                                                      # what the plate throws: down, and to the right
-                c.r(q + 10, py + 3, q + 11, py + 6, K[2])
+                c.r(q + 3, py + 7, q + 10, py + 7, K[0])                                                      # what the plate throws: down, and to the right
+                c.r(q + 10, py + 3, q + 11, py + 6, K[0])
                 c.grid(q, py, """
 ...ooooo...
 .oohhhhhoo.
@@ -884,15 +906,16 @@ ohbbbbbbbao
 ohbbbbbbeao
 .oehbbeaao.
 ...ooooo...
-""", {'o': M(K[0], K[1], .6), 'a': '#93a0aa', 'e': '#c3cbcc', 'h': '#ffffff', 'b': '#eef0ea'})
-                c.r(q - 2, py + 1, q - 2, py + 5, STN[2])
-        for (n, x, dy) in SPREAD[v]:                                                                      # the food, set down where there was room
+""", {'o': '#6c7681', 'a': '#93a0aa', 'e': '#c3cbcc', 'h': '#ffffff', 'b': '#eef0ea'})
+                c.r(q - 2, py + 1, q - 2, py + 3, '#e3e7e4')                                                         # the knife: a blade, and a dark handle
+                c.r(q - 2, py + 4, q - 2, py + 6, '#4a3a3a')
+        for (n, x, ft) in SPREAD[v][two]:
             g, P = FOOD[n]
             G_ = g.strip('\n').split('\n')
-            hgt, wd, ft = len(G_), max(map(len, G_)), 34 + dy
-            c.on(rect(w, h, x + 2, ft - 1, x + wd + 1, ft + 1) & cl, K[2])
+            hgt, wd = len(G_), max(map(len, G_))
+            c.on(rect(w, h, x + 2, ft - 1, x + wd, ft) & cl, K[0])
             c.grid(x, ft - hgt, g, {'o': OUT, **P})
-        for x in WICKS[v]:
+        for x in WICKS:
             candle(c, x, 31, state == 'lit')
     else:                                                                                                # what nobody carried home, different on each: the cloth folded, a jug, plates in a pile
         X = (76, None, 22)[v]
@@ -912,7 +935,7 @@ ohbbbbbbeao
             for q in range(4):
                 c.grid(26, 36 - q * 2, "...oooooooo...\n.oohhhhhhhhoo.\nohhbbbbbbbbhao\n.oohhhhhhaaoo.\n...oooooooo...", {'o': OUT if q == 0 else '#6f757c', 'a': '#93a0aa', 'h': '#e3e7e4', 'b': '#f8f8f3'})
             candle(c, 84, 38, False)
-    Y.tidy(c, [c], 7.0)
+    Y.tidy(c, [c], 7.8)
     W.ring_out(c)
     return c
 
@@ -936,8 +959,8 @@ def form():
     return c
 
 
-def lanterns(lit_=False):
-    """two poles and a string of paper lamps between them. Canvas 164 x 128, feet at row 122, the poles 144 px apart at x 10 and 154"""
+def lanterns(lit_=False, v=0):
+    """two poles and a string of paper lamps between them, tied on with a turn of rope. v: 0 or 1, two strings that aren't the same. Canvas 164 x 128, feet at row 122, the poles 144 px apart at x 10 and 154"""
     w, h, FT = 164, 128, 122
     c = Cv(w, h)
     for x in (10, 154):
@@ -952,16 +975,29 @@ def lanterns(lit_=False):
         c.box(x - 3, 5, x + 2, 9, OAK[4])
         for q in range(4):
             c.r(x - 2, 30 + q * 21, x + 1, 30 + q * 21, OAK[1])
-    y = lambda x: 12 + 20 * (1 - ((x - 82) / 72) ** 2)
+        c.r(x - 3, FT + 1, x + 7, FT + 1, '#3a3438')                                                           # where it stands on the stones
+        c.r(x + 4, FT, x + 6, FT, '#3a3438')
+    L = (((24, 0, 0), (43, 1, 1), (63, 2, 0), (82, 0, 1), (101, 1, 0), (121, 2, 1), (140, 0, 0)), ((25, 2, 0), (45, 0, 1), (66, 1, 0), (85, 2, 0), (105, 1, 1), (125, 0, 0), (141, 2, 0)))[v]       # (where, which paper, big)
+    sag = (20, 17)[v]
+    y = lambda x: 12 + sag * (1 - ((x - 82) / 72) ** 2) + (0, 1.5)[v] * np.sin((x - 10) / 144 * 2 * np.pi)
     rope = Cv(c.w, c.h)
     for x in range(14, 151):
         rope.px(x, int(round(y(x))) + 1, '#a07c54' if x < 100 and x % 5 else '#6a4c36')
-    for x in (24, 43, 63, 82, 101, 121, 140):
+    for (x, _, _) in L:
         rope.r(x, int(round(y(x))) + 1, x, int(round(y(x))) + 2, '#6a4c36')
     W.ring_out(rope)
     c.over(rope)
-    for q, x in enumerate((24, 43, 63, 82, 101, 121, 140)):
-        lamp_(c, x, int(round(y(x))) + 2, q % 2 == 1 or q == 3, (0, 1, 2, 0, 1, 2, 0)[q] if q != 3 else 0, lit_)
+    for (x, s_) in ((10, 1), (154, -1)):                                                                  # two turns round the pole, a knot, a tail
+        k = Cv(c.w, c.h)
+        k.r(x - 3, 13, x + 2, 13, '#c29a68')
+        k.r(x - 3, 15, x + 2, 15, '#a07c54')
+        k.r(x + (1 if s_ > 0 else -4), 13, x + (3 if s_ > 0 else -2), 16, '#c29a68')
+        k.px(x + (3 if s_ > 0 else -2), 16, '#6a4c36')
+        k.r(x + (2 if s_ > 0 else -3), 17, x + (2 if s_ > 0 else -3), 20, '#a07c54')
+        W.ring_out(k)
+        c.over(k)
+    for (x, hue, big) in L:
+        lamp_(c, x, int(round(y(x))) + 2, big, hue, lit_)
     return c
 
 
@@ -991,7 +1027,7 @@ def lamp_(c, x, y, big, hue, lit_):
         f = u * .95 + v * .35
         t = np.select([f < -.62, f < -.12, f < .42, f < .80], [4, 3, 2, 1], 0)
         t = np.where((u < -.8) & (t == 4), 3, t)
-    hoop = (np.floor(ys - y - 4 + np.round(1.2 * (1 - u ** 2)) * np.sign(v + .01)) % 3 == 1)                       # the hoops bow with the paper: up above the middle, down below it
+    hoop = np.floor(ys - y - 4 - (3.2 if big else 2.4) * np.sqrt(np.clip(1 - u ** 2, 0, 1)) + 8) % 3 == 0                 # the hoops go round the ball: seen a little from above, each hangs lowest in its middle
     t = np.where(hoop, np.maximum(0, t - 1), t)
     for q in range(5):
         c.on(m & (t == q), R[q])

@@ -5,7 +5,8 @@ pieces, was built by this file as it stood then.
     python3 town_judge.py <folder of today's screenshots>            builds the folder
     python3 town_judge.py <the same> verify [tmp dir]                builds it again beside it and compares every file it wrote
 Every piece has today's whole piece beside it, today_<name>, at 1x and 4x. Study pictures are the coordinator's to add. The screenshots are
-today_square_day and today_square_dusk, 1280 x 720. What round 1 looked like is in locked/town_r1."""
+today_square_day and today_square_dusk, 1280 x 720. What round 1 looked like is in locked/town_r1,
+and the lanterns as they passed are in locked/town_r2. The folder has been judged; the pieces have had their last small fixes since, so a verify will differ."""
 import filecmp, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
