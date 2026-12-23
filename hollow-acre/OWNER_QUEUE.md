@@ -707,4 +707,7 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       dirt, soil and the oak are short of their bars by 0.5 to 1.5 and beat today's, so they stand in behind ?v3=1. The bushes, the woodpile and the fence
       going away don't beat today's, so today's stay. Round 4 is small; what still falls short is parked, and the artist moves to the churchyard,
       the first place the player walks.
+  44. THE CREATURES, ROUND 3: the Hollow 6.5 / 6.5 (bar 7 in both), the crow 5.5 / 5, Tuck 5.5 / 5.5. NONE PASSES. The Hollow beats today's by 1.5 to 2 points in both,
+      and both critics say it is the same creature, so it stands in behind ?v3=1 once it can move. The crow and Tuck go in when their one blocking pose each is
+      fixed: the crow's look back, and Tuck's front growl, where his red collar looks like a wound.
 
