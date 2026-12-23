@@ -832,3 +832,6 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       old line about a grudge held "for forty years" now says "since she was six".
   77. CLOSING THE GAME IN THE MIDDLE OF A SCENE that takes something from you could leave four of chapter 2's errands unfinishable, two of them main ones
       (shown on a stand-in save). It has to be fixed, and tested by closing the game in each of those scenes, before the next playtest.
+  78. TUCK'S SIDE GROWL GOES IN as a stand-in. The first drawing of the new one was a dog at last (5.5 / 5.5) but its loose red patch could pass for a
+      wound. Now it is one collar round his neck with a brass tag; after dark the red turns to plain leather and the tag catches a little light, in
+      every pose, so nothing on him can be taken for blood.
