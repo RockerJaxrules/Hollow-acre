@@ -265,3 +265,14 @@ Small studies of the basic forms everything is built from. Draw one, critique it
   The water in the engine's own colours (stream(), toolfx.js waterStream ported), flowing in the GIFs; a contact sheet
   per option with two onion skins. check2 holds the rulings (the landing inside the strip, the spout down on the pour, no
   snap, the stream off her figure). My pick: SC2 facing S, NC2 facing N. Verdict: pending.
+- **24, m1** (the man's HEAD, restarted concept-first after nine polish rounds, a drill and a costume redesign held him at
+  7.5; OWNER_QUEUE decisions 1, 2, 8 and 29): four heads on his parked body, idle S and E, in three values plus skin and
+  the same pixels in flat colour (`tools/art2x/reset/concepts_man_head.py`; `review <folder>` builds
+  judge/man_head_concepts_r1, `check` holds the misread rulings and rebuilds the folder byte for byte, `notes` prints the
+  misread list, the risks and the pick, `parked <png>` sets the parked head beside them for us). Written first: every
+  misread his head has had, by cause, and seven Sun Haven men measured; the parked hat's edge sat one row over the lids,
+  so no brow or brim shadow had a row to live on. A the hat pushed back; B iron-grey hair over black brows; C a full short
+  beard; D a low flat cap, heavy brows and stubble. One face build for all, so only the idea differs. Tried and dropped: a
+  brim lifted until it hid the crown (a cone), silver temples in dark hair (a headband side on), a teal ribbon (a boater),
+  a cap widest at the top (an officer's), brows resting on the lids (a mask), a V hairline. My pick: C, then D. Verdict:
+  pending.

@@ -6818,3 +6818,55 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   pixels (above where it lands) never on her figure or on the can; each caught a planted fault. The engine's stream is
   ported once more in concepts_can.stream and compared with judge.py's port. A sheet's labels are part of the picture:
   round 1's printed each option's line, which named the can.
+- [Reset man's head, measured first] Sun Haven's men standing (npc_static_sprites at native 1x, STUDY AND MEASURE ONLY,
+  nothing traced, copied or kept) beside his parked head (reset man r5) and this round's four:
+
+  | man | size | the head (chin's outline included) | head against body width | lid bar, gap between them | brow | what covers the head | what names him at 1x |
+  |---|---|---|---|---|---|---|---|
+  | Liam | 34x47 | 29 rows, 0.62 | 33 over 18 | 5 px, 4 | 4 px, 1 row, half under the hair | hair to the brows | the mane, 8 px past the skull a side |
+  | Albert | 24x41 | 22, 0.54 | 24 (ears) over 20 | 4 px, 6 | 5 px, 2 rows, white | nothing: a bald dome | the bare dome, white brows and moustache |
+  | Harold | 27x41 | 24, 0.59 | 23 over 21 | 5 px, 3 | 3-5 px, 3 rows, run into the lids | a hat, 11 rows (0.46), then 3 rows of shade | the white moustache, 13 px across, under a hat |
+  | Thorian | 31x56 | 32, 0.57 | 29 over 30 | 5-6 px, 2-3 | 5-6 px, 3 rows | hair to the brows | the dark moustache and brows under light hair |
+  | Rocky | 25x50 | 29, 0.58 | 25 over 24 | 5 px, 4 | 4 px, 1 row | hair to a high hairline | a full beard, 7 rows deep, the lip a 4-5 px lighter patch |
+  | Solon | 24x44 | 22, 0.50 | 24 (ears) over 22 | 5 px, 4 | 5-6 px, 2 rows, the outer ends down | nothing: bald | a dark beard 8 rows deep under dark brows |
+  | Ernest | 26x50 | 25, 0.50 | 26 (side hair) over 15 | 5 px, 4 | 6 px, 2 rows, grey | a flat cap 22 wide, 9 rows (0.36), then 3 rows of forehead | the low cap and the grey side hair |
+  | **him, parked** | 30x47 | 21, 0.45 | 30 (brim), skull 18, no ears, over 29 | 2 px, the other 2 in hair brown, 3 | those 2 brown px, on the lid's own row | the hat, 11 rows (0.52), then 1 row | nothing but the hat |
+  | **A / B / C / D** | 47-53 tall | 28 / 23 / 22 / 24, 0.53 / 0.48 / 0.48 / 0.49 | 36 (brim) / 24 / 24 / 26, ears, over 29 | 4 px, 5 | 5 px, 1 row (D 4 + 3 px, 2 rows, the outer ends down) | A 12 rows (0.43), then 6 to the lids; D 10 (0.42), then 4 | the hat / the grey hair / the beard / the cap |
+
+  What it says: a man is ONE big mark on the head (a mane, a dome, a beard, a moustache, a cap); brows and lids are solid
+  bars of 4-6 px; and a hat leaves three rows or more between its edge and the brows.
+- [Reset man's head, the misread list] Every misread his head has had, by cause (concepts_man_head.py notes, with the
+  rounds): short hair ending level or flaring past the temples (a brim, a mushroom cap), one shine band on one dome (a
+  helmet), tufts pointing up (horns, a fin, a tricorn), a mop with side points or a lifted front (young, anime, a
+  pompadour), a bulge at the back of the skull (a bun, a topknot, a mullet), side hair near the skin's value (shaved);
+  from behind a fan, a dome or a flat-bottomed block (a shuttlecock, a ball on a stalk, a goblet, a bucket); a pinched
+  dark crown (a cowboy hat), a flat brim with a coloured band (a boater), brim tips curled 2-4 px (ears, horns); a thick
+  lid over the iris (sleepy), a smile on one side (smug), a lower lip plus one turned-down corner (a sulk), no solid mark
+  at all (blank). **Read together, the face's misreads share one cause: the parked hat's edge sat one row over the lids,
+  so a brow, a brim's shadow and a lash line had no rows to live on, and each fix pushed another out.**
+- [Reset man's head, concepts r1, my own notes] **A face under a hat needs four rows between the hat's edge and the lids**:
+  one of shade, one or two of brow, one of lit skin. With them the brow and the brim's shadow both read at 1x without
+  touching anything (option D); lift the hat rather than squeeze the face.
+- [Reset man's head, concepts r1, my own drafting reads] **What made him a grown man was structure, not lines**
+  **[repeated: 2x player r2 "a man's head reads adult from structure"]**: ears 2 px past the skull each side, a square jaw
+  a row deeper than hers, solid 5 px brows a skin row over the lid bars, eyes two rows tall over a shaded lower lid. A
+  brow in two rows resting on the lid bar was an eye socket or a mask; a symmetric V in the hairline a vampire's peak.
+- [Reset man's head, concepts r1, my own drafting reads] **A hat pushed back needs its crown and its band facing S**: with
+  the crown hidden behind a lifted brim it was a cone (a paddy hat, a mushroom); a round crown over a dark band, the brim
+  an arch with its dark underside on the hair, reads as a farm hat. Side on, a line from high in front to low behind says
+  pushed back at once. A teal ribbon on it was a boater **[repeated: r14]**.
+- [Reset man's head, concepts r1, my own drafting reads] **A flat cap is widest low, over the ears; widest at the top it is
+  an officer's cap**, and a full dark seam between the crown and the peak is that cap's band: let the crown roll onto the
+  peak, the seam only at its ends.
+- [Reset man's head, concepts r1, my own drafting reads] **A light streak between two dark masses side on is a hat band**:
+  silver temples swept back over the ear read as a headband or a clipped fade, in grey as shaved; making ALL the hair
+  iron grey, two value steps under the skin, reads as grey hair from every side.
+- [Reset man's head, concepts r1, my own drafting reads] **A beard is one mass with one opening**: the lip as 5 px of
+  shaded skin (lit skin was teeth); side on keep a beard px in front of the lip (a lip on the outline is a tongue); skin at
+  the ears and temples between it and the hair. **A profile's furthest point is the nose, two rows under the eye**: a chin
+  as far out was an underbite.
+- [Reset man's head, concepts r1, tooling] One grid, two renders: every letter has a value (dark, mid, light, two skins)
+  and a master-ramp colour, so the values sheet and the flat colour sheet can't disagree. `check` holds the misread list
+  as rulings on the drawn face (solid lid bars and brows, a skin row between them and over the brow, no hair or outline
+  colour round the mouth, a glint with dark beside and under it, the ears, no hair over a hat, his body unchanged below
+  the collar) and rebuilds the critic's folder, brief included, byte for byte.
