@@ -40,7 +40,7 @@ function t3Plan(){const FL=t3Pl('56,140 100,96 170,84 214,98 236,120 290,126 350
   DI=DI.map((q,i)=>[q[0],/meadow|rim|valley|acre/.test(q[0])?q[1]:R_(q[1],q[0]==='corn'?5:11,i*2.1)]);DI[2][1]=R_(FL,6,4.4);
   // the woods: what grows there, where, how thickly
   const WD=[['pine olive russet pine pine',all,.92],['birch birch birchgold birch birchgold',Q('56,140 100,96 170,84 214,100 232,140 216,196 170,230 110,236 66,212'),.9],['burnt burnt burnt dead pine',Q('214,0 452,0 446,100 410,118 350,118 290,120 236,112 214,94'),.32],
-    ['pine pine olive pine',Q('448,104 500,86 548,104 568,150 556,192 520,200 470,190 454,140'),.92],['russet olive russet pine olive',Q('200,230 236,246 232,300 220,330 196,300'),.75],['dead dead willow dead bush',Q('496,186 548,186 558,250 548,310 500,310 488,250'),.26],
+    ['pine pine pine pine',Q('448,104 500,86 548,104 568,150 556,192 520,200 470,190 454,140'),.92],['russet olive russet pine olive',Q('200,230 236,246 232,300 220,330 196,300'),.75],['dead dead willow dead bush',Q('496,186 548,186 558,250 548,310 500,310 488,250'),.26],
     ['rot dead rot dead olive',Q('130,470 230,452 262,500 240,560 170,572 120,536'),.62],['apple apple apple dead apple',Q('330,350 380,346 392,400 350,420 322,396'),.34],['russet olive russet pine',Q('80,400 160,390 230,420 240,460 130,470 80,450'),.7],
     ['olive russet pine',Q('420,400 450,420 448,480 424,500 400,470'),.5],['olive russet willow',Q('540,380 566,380 570,470 560,540 546,520 548,440'),.6]].map((q,i)=>[q[0].split(' '),i===0?q[1]:R_(q[1],10,i*1.9),q[2]]);
   // the ways. Route 9 keeps the plan's line but bows round Pruitt's garage and runs straight past the shops, so every shop front meets the

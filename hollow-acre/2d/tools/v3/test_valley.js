@@ -10,10 +10,11 @@ const url=(process.argv[2]||'http://127.0.0.1:8921/test2d_rel367.html').replace(
   // an old farm on this machine: it must come through untouched
   await pg.addInitScript(()=>{if(!localStorage.getItem('hollowSave1'))localStorage.setItem('hollowSave1',JSON.stringify({v:1,t:1,S:{day:9,coins:77,look:{name:'Old'}},tiles:[],altars:[],mid:null}));});
   await pg.goto(url+'?v3=1&sh=1',{timeout:120000});await pg.waitForFunction(()=>window.__game&&__game.S&&__game.S.mode==='title'&&!document.getElementById('loadScr'),null,{timeout:90000});
-  const old=await pg.evaluate(()=>localStorage.getItem('hollowSave1'));
+  const old=await pg.evaluate(()=>localStorage.getItem('hollowSave1'));say(await pg.evaluate(()=>!!document.getElementById('v3Old')&&!document.getElementById('cont')),'an old farm is not offered here, and the title says it is safe');
   await pg.click('#begin');await pg.waitForTimeout(600);if(await pg.$('#cGo'))await pg.click('#cGo');await pg.waitForTimeout(1500);
   // the story's own opening may take over from here: this test is about the ground, so it goes on from the churchyard whatever is playing
-  await ev(`S.paused=true;if(typeof cine!=='undefined'&&cine){cine=null;}S.mode='play';1`);
+  for(let i=0;i<60&&await ev(`typeof CUT3!=='undefined'&&CUT3.cur?(CUT3.speed=6,cut3Skip(),1):0`);i++)await pg.waitForTimeout(250);
+  await ev(`S.paused=true;if(typeof cine!=='undefined'&&cine){cine=null;}S.mode='play';if(S.v3&&S.v3.story){S.v3.story.step='';if(typeof st3Clear==='function')st3Clear(true);}1`);   // (the story stands aside)
   say(await ev(`Object.keys(PLACES).every(k=>!!v3At(k))`),'every place id is on the table',await ev(`Object.keys(PLACES).length`));
   say(await ev(`Object.keys(PLACE_MARKS).every(k=>PLACES[k])`),'every marked place is one of them',await ev(`Object.keys(PLACE_MARKS).length`));
   // a walk: follow the way on foot from here to a mark, keys held, until within reach; says how far short it stopped
@@ -43,6 +44,8 @@ const url=(process.argv[2]||'http://127.0.0.1:8921/test2d_rel367.html').replace(
   say(sl[0][0]<=20&&sl[0][1]<=11.25,'sightline 1: the lamp window and the post on one screen',sl[0]);say(sl[1][0]<=20&&sl[1][1]<=12,'sightline 2: the post from where the lane meets Route 9',sl[1]);say(sl[2][0]===0&&sl[2][1]===0&&sl[2][2],'the scarecrow is on its post',sl[2]);
   // nothing of the old valley left standing out of doors
   const lf=await ev(`OBJ.filter(o=>o.x<600&&!o.room&&/^(sign:|cbridge|rg_motelsign|mineportal|car_wreck|phone_booth)/.test(o.spr||'')&&o.label===undefined).length`);say(lf===4,'nothing left of the old valley',lf);
+  // the map in the menu is this valley's
+  const mp=await ev(`[B.x0,B.x1,B.z0,B.z1,ROADS.length>60&&ROADS.every(q=>q[0]>-300&&q[0]<320),MAP_PLACES.every(p=>p[0]==='Your car'||p[1]>-282&&p[1]<318),REGIONS.length]`);say(mp[0]===-282&&mp[1]===318&&mp[2]===-309&&mp[3]===330&&mp[4]&&mp[5]&&mp[6]===17,'the map is the new valley’s',mp);
   // what is shut until its chapter, and what opens it. A flood on foot from the farm, half a pace at a time
   const reach=()=>ev(`(()=>{const W=T3.w*2,H_=T3.h*2,n=W*H_,seen=new Uint8Array(n),rim=!((S.v3.val.open)||{}).rim,ok=k=>{const x=(k%W)/2+T3.x0+.25,z=((k/W)|0)/2+T3.z0+.25,q=t3I(Math.round(x),Math.round(z));if(q<0||t3Stop(x,z)||VAL3.nav[q])return 0;const d=T3.dn[T3.dis[q]];return d==='corn'&&!T3.way[q]||rim&&T3.lev[q]===3&&(!T3.way[q]||T3.way[q]===T3W.rail)&&d!=='ash'&&!(x<-236&&z>-2&&z<32)?0:1;},I=(x,z)=>Math.round((z-T3.z0)*2)*W+Math.round((x-T3.x0)*2);
     let q=[I(0,-6)];seen[q[0]]=1;while(q.length){const nx=[];for(const k of q)for(const d of [1,-1,W,-W]){const j=k+d;if(j>=0&&j<n&&!seen[j]&&ok(j)){seen[j]=1;nx.push(j);}}q=nx;}
@@ -58,7 +61,7 @@ const url=(process.argv[2]||'http://127.0.0.1:8921/test2d_rel367.html').replace(
   // no stretch of open country without something to see: the farthest any walkable spot is from the nearest thing set out by hand or found
   const em=await ev(`(()=>{const C=12,g=new Set();for(const o of OBJ)if(!o.room&&o.x<600&&!o.hide)g.add(Math.floor(o.x/C)+','+Math.floor(o.z/C));const no=[];let n=0;for(let i=Math.floor(-240/C);i*C<290;i++)for(let j=Math.floor(-290/C);j*C<290;j++){const x=(i+.5)*C,z=(j+.5)*C;if(t3InWet(x,z)||t3Rock(x,z)||t3Dist(x,z)==='corn'||t3I(Math.round(x),Math.round(z))<0)continue;n++;let ok=false;for(let a=-1;a<=1&&!ok;a++)for(let b=-1;b<=1;b++)if(g.has((i+a)+','+(j+b)))ok=true;if(!ok)no.push([Math.round(x),Math.round(z)]);}return [n,no.length,no.slice(0,8)];})()`);say(em[1]<em[0]*.01,'something set out within a screen of everywhere you can walk',em);
   // save, reload, continue: the same spot; the old farm as it was
-  await ev(`P.x=4;P.z=-7;S.paused=false;S.coins=33;1`);const sv=await ev(`[saveGame(true),SAVE_KEY]`);const wrote=await pg.evaluate(k=>!!localStorage.getItem(k),sv[1]);
+  await ev(`P.x=4;P.z=-7;S.paused=false;S.coins=33;if(S.v3.story){S.v3.story.step='ch2';S.v3.story.beat='promises';}1`);const sv=await ev(`[saveGame(true),SAVE_KEY]`);const wrote=await pg.evaluate(k=>!!localStorage.getItem(k),sv[1]);
   say(await pg.evaluate(o=>localStorage.getItem('hollowSave1')===o,old),'the old farm’s save is untouched');
   if(sv[0]&&/v3$/.test(sv[1])){await pg.goto(url+'?v3=1&sh=1',{timeout:120000});await pg.waitForFunction(()=>window.__game&&__game.S&&__game.S.mode==='title'&&!document.getElementById('loadScr'),null,{timeout:90000});await pg.click('#cont');await pg.waitForTimeout(1200);
     const r=await ev(`[S.coins,+P.x.toFixed(1),+P.z.toFixed(1),S.mode,!!(S.v3&&S.v3.val)]`);say(r[0]===33&&Math.abs(r[1]-4)<1&&Math.abs(r[2]+7)<1&&r[4],'save and continue in the new valley',r);}
