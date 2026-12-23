@@ -184,3 +184,20 @@ Small studies of the basic forms everything is built from. Draw one, critique it
   frame (a 20-22 px fall); facing N it is behind her head and body, so every N option is shown at the game's own spot
   and with the square at the axe's drawn spot (16 px east, 17 px north), as a proposal. My pick: SC facing S, NA with
   the placement facing N. Verdict: pending.
+- **21, e1** (P1 B4, her hoe facing S and N, concept-first as the axe was, OWNER_QUEUE decisions 16 and 26; drill 18's
+  method on a tool that bites the ground and drags): the whole 8-frame swing staged three ways per facing as flat
+  silhouettes (`tools/art2x/reset/concepts_hoe.py`; `review <folder>` builds judge/her_hoe_concepts_r1, `verify`
+  rebuilds it byte for byte, `notes` prints the note per option): her body dark, the hoe mid grey (the locked side-on
+  hoe's own drawings and the parked plate on its face, placed, never redrawn), the ground mark (a dark cut, turned soil
+  in the hoe's two clod tones) on 5-6; no smear. Per option a flat strip, a soil strip and a game-timing GIF on the
+  farm's own ground with the square at the tap's stand (TODAY) and at the option's proposed spot (PLACED), and a
+  tool-path picture. Facing S: SA both hands, the plate on its face, landing centred in front of her boots; SB both
+  hands, the locked side views across her apron, landing in front of and outside her right boot, a 3 px drag; SC her
+  right hand alone, the side-on hoe out to her right, a 5 px pull. Facing N: NA both hands, the "7" up beside her
+  shoulder, the rest view down beside her right knee; NB her right hand alone on the passed axe's path, the "7" raised
+  over her shoulder and landing beside her hair; NC both hands, the "7" set down beside her shoulder and dragged 9 px
+  down her side. Found first, in the engine: the square has no fixed place against her feet; facing S a blade kept in
+  her frame lands within 3 px of her soles and 6 rows short of the square at the tap's stand; facing N every landing
+  that shows is past the square's right edge. So each option is shown with and without a walk-in spot (facing S the
+  square's near edge at her heels; facing N she stands 18 px west of its middle line). My pick: SB facing S, NA facing
+  N, each with its spot. Verdict: pending.

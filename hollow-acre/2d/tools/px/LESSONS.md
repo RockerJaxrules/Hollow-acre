@@ -6537,3 +6537,48 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   views and GIFs are the ones to judge. Only her body's small gaps (8 px or fewer, ringed by her body alone) are closed,
   so the gap inside her arm on her hip and the handle's eye stay open. The brief asks for the cold read before it names
   the tool; the written notes stay out of the critic's folder (`concepts_can.py notes`).
+- [P1 B4 hoe facing S and N, concepts r1, found in the game] **The square she tills has no fixed place against her feet,
+  and the frame decides what a blade can reach**: game.js targetTile takes the square holding the point 0.8 m ahead of her
+  and 0.1 m south (32 px a metre, a square 32 px), so with the keys its middle lies 13-45 px ahead of her feet and up to
+  16 px to either side; a tap walks her to tapact.js tapStand, 0.78 m (25 px) from its middle, straight N, S, W or E of it.
+  The till fires at 0.55 of the swing, the first moment of frame 5 (main.js TH[4]), and the square is repainted whole
+  (soilTile), under the game's pale marker (hlTile). Facing S her 48x64 frame ends 3 rows under her soles: a blade kept in
+  the frame lands within 3 px of her feet, and at the tap's stand the square starts on row 69, 6 rows past it. Facing N
+  the square is behind her body (rows 19-50, columns 8-39): only a 5-9 px margin of it shows beside her hips. The locked
+  side-on hoe needs no placement because its blade lands 21 px ahead of her, inside the square at the tap's stand.
+- [P1 B4 hoe facing S and N, concepts r1, my own notes] **Facing S nothing long fits beside her head, so the hoe's lift
+  stays under her chin**: the tip of her bob stands out to column 6 on rows 31-36 and her hair's edge is column 10 above
+  it, which leaves columns 0-7; the hoe's "7" is 14 wide and its handle runs down and IN, across her face. A handle
+  upright beside her hair with the plate at its top is the flag the side-on rounds already drew. So the wind-up facing S
+  is the "7" held out beside her right arm, its top 2 px under the tip of her bob: a lift of 16 px, lower and shorter
+  than the axe's, as the side-on hoe's is.
+- [P1 B4 hoe facing S and N, concepts r1, my own drafting reads] **A plate on its face under a slanted handle is a bell or
+  a bag in flat values, and in line with a long handle a broom or a spade**: the honest front view of a hoe (the plate
+  hung from the end of a handle that points at the camera) has no L in it. What names the hoe from the front and from
+  behind is the locked side views placed beside her: the plate hung under the end of a shallow handle, and the "7". **One
+  hand on a shallow handle to a head on the ground beside her is a golf club or a hockey stick** (pending the critic).
+- [P1 B4 hoe facing S and N, concepts r1, my own notes] **From behind, up the screen is away, so the locked side views
+  already are the back views**: the "7" (the plate hung off the top end of a handle rising out of her fist) is the hoe
+  reaching forward and to her right with its blade down on the ground ahead, and the rest view (the plate hung under the
+  end of a shallow handle) is the blade down beside her. The frame leaves 10-12 columns at her right, the "7" is 14 wide,
+  so the lower end of its handle and her fist are always under her figure; only the rest view, low beside her hip where
+  she is narrow (columns 18-30), shows its handle from her fist. **Every landing that can be seen is at columns 39-47,
+  past the square's right edge at the tap's stand**: seen from behind, a visible hit on the square needs her to stand to
+  one side of it (18 px west puts the whole plate on it), as the axe's stump did (decision 17).
+- [P1 B4 hoe facing S and N, concepts r1, my own notes] **Facing S the blade is on the square only if she stands on its
+  lip**: with the square's near edge at her heels (its middle 14 px under her feet) a blade on rows 58-63 lies wholly on
+  it and her boots stand on its first rows; at the tap's stand it lands 6 rows short of it. A blade that lands outside
+  her right boot (clear of both boots, so nothing sits on her toes) also needs the square 13 px to her right, which
+  stands her on its corner.
+- [P1 B4 hoe facing S and N, concepts r1, tooling] reset/concepts_hoe.py (modelled on concepts_fb.py, importing nothing
+  from it): the options are lists of placed locked drawings, 2 px handle staircases between typed end points and arm
+  blocks, so a frame is one line. **Close only the small gaps inside her figure** (6 px or fewer): filling every hole her
+  body bounds also filled the opening between a raised arm and her hair, a lump on her side. **A raised arm that returns
+  to her hair closes a loop** [repeated: fb concepts r2 "jug handle", r5 "a loop on her head"]: the elbow out at shoulder
+  height and the forearm in behind her hair at once. **A wind-up straight above the landing is a path on one column**
+  [repeated: fb concepts r2, r3 "pumps up and down"]: the top of the lift 3-4 px in toward her, so the strike goes out
+  and down. The soil views draw what the game draws: the farm's dirt texture read in its own colours, soilTile ported
+  for a square with no tilled neighbour (ragged edges, the bank's shade, the crumb rim), the pale marker, the square
+  repainted from frame 5 on; each option at the tap's stand (TODAY) and at its proposed spot (PLACED). `check` prints
+  the blade's path and how much of the plate lies on the square both ways; `verify` rebuilds the folder byte for byte;
+  `notes` prints the note per option.
