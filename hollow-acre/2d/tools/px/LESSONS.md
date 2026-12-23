@@ -6250,6 +6250,24 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B5 clothes r9, tooling] **Her torso mirrors at x' = 49 - x, her arms at 48 - x**: a side view placed by mirror from
   the other side lands a pixel off on the arms; mirrored rows must be relit (the light falls on her back facing E and her
   front facing W) with the edge bands kept lit, then linted: two contacts moved (the apron's tails against her W leg).
+- [P1 B5 clothes r9, the critics] **A ruled 1 px diagonal is a crease drawn with a ruler, and a 1 px trim vanishes**: round
+  9's apron, cardigan and blouse each carried one 1 px diagonal fold across a mid-tone field, and their 1 px trims vanished at
+  1x where a hidden top's 2-row band and cuffs survived. A fold is a tapered plane, 2-3 px, widening as it leaves the pull; a
+  trim is 2 px or more.
+- [P1 B5 clothes r9, the critics] **Side on, a strap and a boxed bow make a harness**: the apron's strap across the shoulder,
+  its 2 px panel column and its bow outlined as a box behind the hip read as a harness and a pouch (BLOCKING in both). Side on
+  the panel wraps the front of the near thigh as a lit plane with no outline on its inner edge, and a bow lies on the back as
+  two small loops.
+- [P1 B5 clothes r9, the critics] **A band in the shade step beside the outline merges into it**: the cardigan's front bands
+  in its shade step read as a thick outline, a coat; a band one step lighter than the body names an open knit.
+- [P1 B5 clothes r10, my own notes] **A lit band beside a lit top needs the light step far up**: facing W the light falls on
+  her front, so the tee's front there is its light step (0.323 by moonlight); the cardigan's bands, lighter than its body,
+  cleared it only with the light step lifted to 0.409. A light step lifted for the night can turn the whole knit pale by day.
+- [P1 B5 clothes r10, my own notes] **A rib band ticked evenly sits on its own mid**: the jacket's band alternating its light
+  and mid steps took the mid's value where it touched the tee's hem; two lit pixels to one tick (uut) keep it a light band.
+- [P1 B5 clothes r10, tooling] **Place every row by x, not by counting**: round 9's rows were typed as whole strings and a
+  third of the first builds came out a column off; round 10 places each row's segments at explicit x positions (gen10.py,
+  scratchpad), asserted inside the part, and no width went wrong.
 - [P1 B9 her fear faces and HUD head, measured first] Sun Haven's head crops (portraits/npc_face_icons, 265 native,
   about 30x30, crops of its world sprites; nine read pixel by pixel: Renee, Jordan, Stephen and Faeyon calm, Mateo wide-eyed,
   Slate tired, Frankie angry, Vivi and Maria crying) and its blink strips (npc_animations/*_blink_frames; STUDY AND
@@ -6870,3 +6888,61 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   as rulings on the drawn face (solid lid bars and brows, a skin row between them and over the brow, no hair or outline
   colour round the mouth, a glint with dark beside and under it, the ears, no hair over a hat, his body unchanged below
   the collar) and rebuilds the critic's folder, brief included, byte for byte.
+- [P1 B8 acc r1, measured first] How Sun Haven's worn glasses, earrings, scarves, eye patches and bows sit at this
+  density (player_clothing_worn_FBLR/hats and /accessories and the fandom copies, at their native size; NPC world
+  sprites wearing glasses, npc_static_sprites; STUDY AND MEASURE ONLY, nothing traced, copied or kept), beside what
+  round 1 draws on her (her face 15 px wide between her bob's sides, her eyes 4 px wide on rows 27-30 and 3 px apart):
+
+  | piece | size (w x h) | how it is built | the eyes | side on, from behind | colours, outline |
+  |---|---|---|---|---|---|
+  | Pop Sensation Singer glasses (F L R) | each lens 7x5 with its rim, the pair 16 wide | a 1 px rim in the outline colour round an opaque violet lens with a 2 px pink streak; a 2 px bridge at the lenses' top | hidden (tinted lenses) | one lens 6x5 and a temple arm of 3 px of outline from its top corner; no back view | 8-9, #2e1a01 |
+  | Star glasses (F L R) | 24x11, each star 10-11 | a gold rim 1-2 px, grey lenses with a white glint px | hidden | one star 10x11, no arm | 7, #2e1a01 |
+  | Levi's shades (NPC, front) | each lens 7x6 with its rim, the pair 16 of a 20 px face | a 1 px outline round a slate lens (#585a70, L .36) whose top row is pale (#aeb1d4, .71); 2 px of skin between the lenses, a 4 px bridge row at their middle | hidden | | 3 on the glasses |
+  | Bernard's and Charlotte's glasses (NPC, front) | each lens 6-7 x 5 | a 1 px dark rim top and bottom (gold px at the temples and the bridge), the lens a pale blue-white (#dee7f6, #afbdd5) 5x3 | the eye redrawn as 1-3 dark px inside the pale lens | | |
+  | Amanda's and Granny's glasses (NPC, front) | lenses 4x2 and 2x2, rims 1 px | worn low on the nose, UNDER the eyes, a blue-grey or pale cyan lens with one glint px | untouched, above the rims | | |
+  | Star earrings (F L R; no back view) | 6x6 each | a 1 px outline all round, two tones inside (4x3) | | from the front one at each side, their inner edges 16 px apart, at the jaw's height beside the hair; side on one; from behind none drawn | 3, #2e1a01 |
+  | Golden silk scarf (F) | the wrap 14x6, a tail tip 4x5 apart from it | a crescent under the chin, its ends rising 1-2 rows up the neck's sides, four tones with the light on its upper left | | (front only) | 5, #2e1a01 |
+  | Snow Day ninja scarf (F B L R) | 13x7 | only the tail: a 3 px band in two tones inside a 1 px outline, streaming to one side | | the same band from every side | 3, #2e1a01 |
+  | Eye patch (F B L R) | F 21x15: the patch 9x8 with its outline | the patch three greys, its top row the lightest, its middle the darkest; the strap 4 px on the diagonal (outline, two fill, outline) at about 1:2 from the top of the head down to the patch and 2-3 px on past it | one eye covered whole, the brow too | near side (L) the patch 8x7 and a loop (an arc over the crown, an arc round the back); far side (R) only an arc of strap 22x7, 3 px thick; from behind (B) one diagonal strap 21x15 | 4-5, #2a1800 |
+  | Spooky hair bow (F) | 29x15 | two loops about 10x13 each and a 7 px knot, wider than the head; the outline and three reds, one highlight spot a loop | | (front only) | 9 |
+  | **ours, round 1** | round 14x6 (each ring 6x6); shades 14x6 (each lens 5x4 under a top bar); patch 7x6, strap 2 px; hoop 6x6 with a 2x2 hole; scarf wrap 14x5, long tail 3 px wide and 6 rows, short tail 2 px and 4 rows; bow 11x7 | 1 px pewter rims lit on the upper left; lenses with no rim on the nose's side; the strap a deep row over a dark underside; the ring 1 px of gold in a 1 px outline; the wrap a level lap with one fold to a knot 3.5 px left of her middle; loops 5 rows deep pinched to a 2-row knot | round: her 20 eye px all show inside the rings; shades: all hidden, 3 px of skin and a bridge between the lenses, one glint | the arms run back under her hair; hoops from behind under her hair; the scarf from behind two rolls; the strap one diagonal from behind and from her right; the bow not seen from her right | 4-6 a piece with the outline, #2e1a01 |
+
+  What it says: Sun Haven's glasses rims are 1 px, in the outline colour or a dark; it never draws an eye through a
+  lens at full size (the eye is redrawn as a dot in a pale lens, or the glasses sit under the eyes, or the lens is
+  opaque); shades are a mid-dark slate, not black, with a pale reflection along the top; a temple arm side on is 3 px
+  of outline from the lens's top corner; an earring is 6x6 with a full outline and is not drawn from behind; a scarf's
+  wrap is a 14 px crescent in four tones and its tail a 3 px outlined band; an eye patch's strap is 3-4 px with both
+  edges outlined; a hair bow is wider than the head.
+- [P1 B8 acc r1, my own notes] **What her hair hides belongs to the item, in a part drawn under the hair**: a temple
+  arm, an earring seen from behind and a scarf's turn at the nape are typed in an under-hair part (acc_f.ACC_U, depth
+  64), so the bob covers them a whole pixel at a time and the bald head shows the item whole, with no mask per hair
+  (today's engine has it for one facing: underHairN). The item's own edge pixels beside a lock of hair go there too:
+  over the bald head they are its outline, over the bob the hair's own outline covers them and no line doubles.
+- [P1 B8 acc r1, my own notes] **Her brows are hair at the contact**: the rims lie one row under her brows (the hair's
+  base step), so the hair beside them measures 0.163 by moonlight, not the temples' 0.095: a rim must sit between that
+  and her lit skin (0.418), in the window 0.243-0.338; the iron ramp's base (0.238) failed at 0.076 and a quarter mix
+  toward glass (0.28) passes both (0.118 and 0.138).
+- [P1 B8 acc r1, my own notes] **No value parts an item from both her hair and her skin by moonlight**: her hair runs
+  0.08-0.25 and her skin 0.31-0.45, and gold sits on her skin (0.35 against 0.31-0.42): a small item touching both is
+  parted by its own dark edge. The rule here, as CLOTHES2's for head pieces: 0.08 at each contact, or no fill pixel of
+  the item 4-beside what it touches (the outline all along). What shows through a ring's hole is not a contact.
+- [P1 B8 acc r1, my own notes] **Two lenses stay two with skin between them**: shades rimmed all round stand 1 px
+  apart on a 15 px face and fuse into a band (a blindfold); with no rim on the nose's side, 3 px of skin and a
+  one-row bridge show. One glint on the lens nearer the light: a glint on each is two white pupils.
+- [P1 B8 acc r1, my own notes] **A strap over her hair is darker than the hair's shadow step**: facing W the strap
+  runs over her back hair's shadow (0.163), where black leather's own deep step (0.083) measured 0.080; mixed a third
+  toward the outline (0.075) it clears every facing (0.091-0.137).
+- [P1 B8 acc r1, my own notes] **A scarf's knot sits off her middle, and its lap keeps its own lower edge**: a knot
+  on her middle with tails under it is a tie; 3.5 px toward her left it is a scarf. A lap that sags into the short
+  tail makes one triangle (a kerchief, a bib): the lap's outline stays between them. From behind one mass under the
+  hair is a hood; two rolls (light over dark, twice) under a dark top edge read as wrapped cloth.
+- [P1 B8 acc r1, my own notes] **Her bob is narrower from behind than from the front**: at the lobes' height it is as
+  wide as her bald head, so hoops hang past it; centred on the lobes only an edge showed (a bar on one side, two px
+  on the other), 1 px further out the left shows whole and the right as a half ring.
+- [P1 B8 acc r1, my own notes] **A bow's pinch needs two rows**: loops four rows deep on a two-row knot dip one row
+  top and bottom and read as a rectangle; five rows deep, the top dips two and it reads as a bow. A pale ribbon sits
+  over her hair's light step by moonlight (0.112 facing S and W); beside her hair's shine it is parted by its edge.
+- [P1 B8 acc r1, tooling] **A join is not a doubled line**: one outline ending on another (a strap at the head's
+  edge, a ring's corner on the jaw) is flagged by a pair test; acc.py flags only runs of 2 px or more lying side by
+  side. A piece that lies on the hair's own volume (the strap, the bow) is drawn for one hair: over the bald head it
+  is reported, not gated, and every other hair will need its own key or a rule that keeps it on the head.
