@@ -612,4 +612,15 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
         coat and the overalls new).
   28. HAIR SPLITS IN TWO (coordinator): the short cut and the buzz cut go from their picked silhouettes to finished
       pixels; the crop and the pixie get a third concept round, because the critic could not tell them apart from the side.
+  29. OWNER: "Swarm more". Four streams are added, for fifteen in all. That is about what this machine's four processor
+      cores and its disk can carry without the checks slowing each other down:
+      - the BOTTOMS AND SHOES (work trousers, the long and pleated skirts; shoes, sneakers, wellies);
+      - the passed GARMENTS IN MOTION (the walk first): nothing worn can go into the game until its moving frames exist;
+      - the MEDIUM HAIRS, concept-first (bob's neighbours: lob, bangs, shaggy, wavy);
+      - the MAN'S HEAD, concept-first. This changes decision 26, which held him back until the tools were done: the
+        critic's repeated gap was his face and the finish of his head, so only the head is redesigned.
+  30. NO SIDE HOP FOR THE CAN AND THE HOE (coordinator). The axe steps her to one side once per stump. The can and the hoe
+      work square after square, so a 16 px hop each time would feel broken. Their front and back art must read where the
+      game stands her today. From behind, her body hides most of the square, so the water or the blade must land in the part
+      that shows, beside her waist and inside the square, never on the ground outside it.
 
