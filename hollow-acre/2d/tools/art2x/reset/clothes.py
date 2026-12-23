@@ -754,6 +754,13 @@ ITEM_LOCKS = {'clothes_tank_r1': 'tank_r1', 'clothes_shorts_r1': 'shorts_r1', 'c
               'clothes_turtleneck_r7': 'turtleneck', 'clothes_uniform_r7': 'uniform',
               'clothes_polo_r8': 'polo', 'clothes_pinafore_r8': 'pinafore', 'clothes_robe_r8': 'robe',
               'clothes_western_r9': 'western', 'clothes_blouse_r9': 'blousetop'}
+# the six outers of round 10 are STAND-INS, not passes (OWNER_QUEUE 64, breadth before depth): each beat today's in both
+# critiques and went in after one fix pass with no judging round. Locked so the walk can be drawn from them; a later round
+# toward the bar locks again under a new round, as the polish variants did.
+ITEM_LOCKS.update({'clothes_apron_r10': 'apron', 'clothes_cardigan_r10': 'cardigan', 'clothes_vest_r10': 'vest',
+                   'clothes_jacket_r10': 'jacket', 'clothes_barncoat_r10': 'barncoat', 'clothes_overalls_r10': 'overalls'})
+STAND_IN_LOCKS = {'clothes_apron_r10', 'clothes_cardigan_r10', 'clothes_vest_r10', 'clothes_jacket_r10',
+                  'clothes_barncoat_r10', 'clothes_overalls_r10'}
 LOCK_LOOK = {'tank': ['tank', 'trousers', 'boots'], 'shorts': ['shorts', 'blouse', 'boots'],
              'skirt': ['skirt', 'blouse', 'boots'], 'dress': ['dress'], 'nightgown': ['nightgown'],
              'tee': ['tee', 'trousers', 'boots'], 'longtee': ['longtee', 'trousers', 'boots'],
@@ -761,7 +768,12 @@ LOCK_LOOK = {'tank': ['tank', 'trousers', 'boots'], 'shorts': ['shorts', 'blouse
              'hoodie': ['hoodie', 'trousers', 'boots'], 'turtleneck': ['turtleneck', 'trousers', 'boots'],
              'uniform': ['uniform', 'trousers', 'boots'], 'polo': ['polo', 'trousers', 'boots'],
              'pinafore': ['pinafore', 'trousers', 'boots'], 'robe': ['robe'],
-             'western': ['western', 'trousers', 'boots'], 'blouse': ['blouse', 'trousers', 'boots']}
+             'western': ['western', 'trousers', 'boots'], 'blouse': ['blouse', 'trousers', 'boots'],
+             # an outer's look is the outer over the top it was drawn for (clothes_f.OUTER_OVER)
+             'apron': ['apron', 'longtee', 'trousers', 'boots'], 'cardigan': ['cardigan', 'tee', 'trousers', 'boots'],
+             'vest': ['vest', 'longtee', 'trousers', 'boots'], 'jacket': ['jacket', 'tee', 'trousers', 'boots'],
+             'barncoat': ['barncoat', 'tee', 'trousers', 'boots'],
+             'overalls': ['overalls', 'longtee', 'trousers', 'boots']}
 
 
 def game_id(iid):

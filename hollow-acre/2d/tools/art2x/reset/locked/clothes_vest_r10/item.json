@@ -1,0 +1,171 @@
+{
+ "facings": {
+  "E": {
+   "front": [
+    {
+     "origin": [
+      21,
+      38
+     ],
+     "rows": [
+      "ouuuto",
+      "otttso"
+     ]
+    }
+   ],
+   "origin": [
+    16,
+    37
+   ],
+   "rows": [
+    "....ooooo.........",
+    "...ouuuuto........",
+    "...ouuuttto.......",
+    "...ouutttttuo.....",
+    "...outttttttuo....",
+    "...ouutttttttsuo..",
+    "...ouutttttttsso..",
+    "...ouutttttttsso..",
+    "...ouutttttttsso..",
+    "...ouutttttttsso..",
+    "...ouutttttttsso..",
+    "...oooottttttsso..",
+    ".......ootttsso...",
+    ".........ootso....",
+    "...........ooo...."
+   ]
+  },
+  "N": {
+   "origin": [
+    15,
+    37
+   ],
+   "rows": [
+    "..oooo.......oooo.",
+    ".osuuuooooooossso.",
+    ".osuuuuuttttttsso.",
+    ".osuuuutttttttsso.",
+    "..osuuuuttttttsso.",
+    "...ouuutttttttso..",
+    "...osutttttttsso..",
+    "...ouuuuuruuuuto..",
+    "...otuuuuruuutso..",
+    "...otsssssssssso..",
+    "...otttttttsssso..",
+    "...otttttttsssso..",
+    "...otttttttsssso..",
+    "...ooooooooooooo.."
+   ]
+  },
+  "S": {
+   "front": [
+    {
+     "origin": [
+      18,
+      37
+     ],
+     "rows": [
+      "ooo",
+      "ouu",
+      "ouu",
+      ".ou",
+      ".ou"
+     ]
+    },
+    {
+     "origin": [
+      28,
+      37
+     ],
+     "rows": [
+      "ooo",
+      "uto",
+      "uto",
+      "uo.",
+      "uo."
+     ]
+    }
+   ],
+   "origin": [
+    15,
+    37
+   ],
+   "rows": [
+    "...ooo.......ooo..",
+    "..ouuuo.....ouuso.",
+    "..ouuuto...ouuuso.",
+    "..ouuttuo.ottuuso.",
+    "..outtttuottttuso.",
+    "...ouuuttrtttsso..",
+    "...ouusttrtttsso..",
+    "...oussttrtttsso..",
+    "...ouusttrtttsso..",
+    "...ouutttrtttsso..",
+    "...ouutttrtttsso..",
+    "...oottttottsoo...",
+    ".....otttottso....",
+    "......ottotso.....",
+    ".......oo.oo......"
+   ]
+  },
+  "W": {
+   "front": [
+    {
+     "origin": [
+      22,
+      38
+     ],
+     "rows": [
+      "ouuuto",
+      "otttso"
+     ]
+    }
+   ],
+   "origin": [
+    16,
+    37
+   ],
+   "rows": [
+    ".........ooooo....",
+    "........otsusso...",
+    ".......otttsuso...",
+    ".....outttttuuo...",
+    "....outttttttuo...",
+    "..ouutttttttsso...",
+    "..ouutttttttsso...",
+    "..ouutttttttsso...",
+    "..ouutttttttsso...",
+    "..ouutttttttsso...",
+    "..ouutttttttsso...",
+    "..ouuttttttoooo...",
+    "...ouutttoo.......",
+    "....outoo.........",
+    "....ooo..........."
+   ]
+  }
+ },
+ "item": "vest",
+ "keys": {
+  "r": 1,
+  "s": 2,
+  "t": 3,
+  "u": 4
+ },
+ "look": [
+  "vest",
+  "longtee",
+  "trousers",
+  "boots"
+ ],
+ "palette": {
+  "o": "#2e1a01",
+  "r": "#2a1420",
+  "s": "#4e1e2c",
+  "t": "#74303a",
+  "u": "#b0605c"
+ },
+ "round": 10,
+ "sheet": "pl_outer_vest",
+ "slot": "outer",
+ "z": 50
+}
