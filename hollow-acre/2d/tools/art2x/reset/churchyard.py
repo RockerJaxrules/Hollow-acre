@@ -418,7 +418,7 @@ _SL = [Y.rgb(c) for c in F.SLA]
 
 
 def wetted(c, n):
-    """the same piece with rain on it: whatever looks up at the sky takes the sky's own pale colour, in crisp short strokes, never a wash"""
+    """the same piece with rain on it: stone and iron go darker along their tops with one thin line of sky; timber and slate take the sky's pale in crisp short strokes, never a wash"""
     if n in ('her', 'man', 'crow', 'iron_v', 'tree'):
         return c
     o = Y.Cv(c.w, c.h)
@@ -463,7 +463,7 @@ def wetted(c, n):
 
 
 def splashes(im, fr, state, seed=17):
-    """where drops land: on stone, slate and timber a small crown; in the grass nothing shows but a spark"""
+    """where drops land: a small crown on the slates, a spark on the mud; on a stone or a fence it reads as frost, so nothing there"""
     rng = np.random.default_rng(seed)
     a = np.asarray(im).copy()
     P, Q_ = Y.rgb('#b9c4c9'), Y.rgb('#93a0a8')
@@ -795,7 +795,7 @@ def export(out):
     pl['play_origin'] = "the grave's middle is at [178.4, -42.2] in the valley today"
     J['ground'] = {'grass': GR, 'dry path': DR, 'wet path': WETD, 'how': 'churchyard.ground(): broad quiet patches with broken edges, single strokes lying every way, clumps set by a round spacing (never flatter than '
                    '1.2 to 1, or they fall into rows). churchyard.path(): how much each spot is walked on; it wears in the middle, frays at the sides and gives up at its end.'}
-    J['light'] = {'wet': "churchyard.wetted(): what looks up at the sky takes #c9d5dc in short strokes; churchyard.pool(): the puddles; churchyard.splashes(): a small crown on stone, slate and timber", 'rain': "multiply by [176, 188, 204] (the scene's own) x 1.06 after taking .16 of the colour out; no sun, so no cast shadows: 3 px of dark at the right of each foot", 'night': 'churchyard.grade()',
+    J['light'] = {'wet': "churchyard.wetted(): the top four px of stone and iron go darker (x .74 .77 .82) with one thin broken line of #c9d5dc; timber and slate take it in short strokes; churchyard.pool(): the puddles; churchyard.splashes(): a small crown on the slates, a spark on the mud, none on stone or fence", 'rain': "multiply by [176, 188, 204] (the scene's own) x 1.06 after taking .16 of the colour out; no sun, so no cast shadows: 3 px of dark at the right of each foot", 'night': 'churchyard.grade()',
                   'edge at night': '*_moon.png screened over the dark, times .30 at the back wall up to 1 at the front fence, so the far things recede'}
     for wet in (0, 1):
         GROUND(bool(wet)).convert('RGB').save(os.path.join(out, 'churchyard_ground%s.png' % ('_wet' * wet)))
