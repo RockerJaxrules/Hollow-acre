@@ -55,7 +55,7 @@ const F2_SPOTS={market:['f2_tables','f2_tables','f2_apples','fest','fest'],weigh
 {const _px=placeXY;placeXY=function(key,n){if(typeof key==='string'&&key.startsWith('f2_')&&PL[key]){const p=PL[key],i=npcs.indexOf(n),a=i*2.39,r=p[2]*(.4+(i%3)*.3);return [p[0]+Math.cos(a)*r,p[1]+Math.sin(a)*r*.6];}return _px.apply(this,arguments);};}
 const F2_SAY={f2_bell:['Gideon rang it three times last year. Three!','Swing from the hips, not the arms.','It’s rigged. Everybody knows it’s rigged.','Go on, hit it like it owes you money.'],
   f2_toss:['Nell glues the back pegs. I’d swear to it.','Aim for the front row and take your one ticket.','Five coins a go and I still haven’t won the jar.'],
-  f2_crows:['Don’t hit the little girl. Moss says never hit the little girl.','Ping! Did you hear that? Ping!','The gold one comes round last. Wait for it.'],
+  f2_crows:['Don’t hit the white hen. Moss says never hit the white hen.','Ping! Did you hear that? Ping!','The gold one comes round last. Wait for it.'],
   f2_cards:['Ada told me I’d marry a fisherman. Then she said, “Not for long.”','She can’t see the cards. She doesn’t need to.','I won’t sit at her table. Not after last year.'],
   f2_tables:['Orla’s jam again. Every year, the jam.','Hale picks the one with the most kinds of thing. Variety, he calls it.','Look at the shine on those eggs.'],
   f2_apples:['Hold your breath and go deep!','Finn got four. Four! The boy’s half fish.','Nobody takes the one at the bottom. You know why.'],

@@ -1,7 +1,7 @@
 /* ================= t324 the festival games, played on the minigame stage (320x180, the same hands, judging and tries as the
    making games), in front of the fair: a late October afternoon in the square, bunting and lanterns, the town at your back.
    RING TOSS (aim, then hold for the throw and let go: front pegs 1, middle 2, back 3), RING THE BELL (catch the swing at the
-   top of the gauge), the CROW SHOOT (tin crows on three rails; never the girl), APPLE BOBBING (hold to go under, come up with
+   top of the gauge), the CROW SHOOT (tin crows on three rails; never the tin hen), APPLE BOBBING (hold to go under, come up with
    an apple in your teeth, mind your breath; leave the black one), and PUMPKIN CARVING (draw the face with the knife; the town
    judges eyes, mouth, teeth and how even it is). And the weigh-in, shown on the scale. ================= */
 const F2G={skipped:false},F2R={};
@@ -141,7 +141,7 @@ S4.f2bell=(sp,K)=>{const g=K.g,N=3;const st={sw:0,ph:0,swing:null,puck:null,best
     auto(dt,AP){const a=m4ai(this,AP,dt);const d=!st.swing&&!st.puck&&(st.needle||0)>.93&&Math.cos(st.ph)<0;AP.I={x:160,y:90,down:d,pressed:d&&!AP._d,released:!d&&AP._d,raw:d};AP._d=d;AP.hand=[40,140];AP.press=d;},
     quiet(){},stop(){}};};
 // ---------------------------------------------------------------- THE CROW SHOOT
-S4.f2crows=(sp,K)=>{const g=K.g,TIME=24;const st={t:0,end:0,cx:160,cy:90,shots:[],tg:[],pts:0,hits:0,girl:0,spawn:0,shotsLeft:16,look:0,gT:2.5};
+S4.f2crows=(sp,K)=>{const g=K.g,TIME=24;const st={t:0,end:0,cx:160,cy:90,shots:[],tg:[],pts:0,hits:0,hen:0,spawn:0,shotsLeft:16,gT:2.5};
   const RAILS=[{y:62,d:1,sp:40},{y:96,d:-1,sp:50},{y:130,d:1,sp:60}];
   // a tin crow cut-out, side on: drawn from a pixel pattern so it reads as a bird at any size; dark edge, lit top, a red-painted eye
   // (t300) side on: the head up front with a heavy beak, the back sloping down into a long tail, the folded wing, the legs on the peg
@@ -155,27 +155,27 @@ S4.f2crows=(sp,K)=>{const g=K.g,TIME=24;const st={t:0,end:0,cx:160,cy:90,shots:[
     for(let j=0;j<H;j++)for(let i=0;i<W;i++){const ch=PAT[j][i];if(ch==='.')continue;const xx=flip?x+10-i:x-11+i,yy=y-H+j;
       K.px(xx,yy,1,1,ch==='#'?'#141418':ch==='h'?C[5]:ch==='m'?C[3]:ch==='w'?C[2]:ch==='d'?C[1]:ch==='b'?(gold?'#8a5a10':'#c88a2a'):ch==='e'?'#c8302a':C[3]);}
     K.px(x-1,y,2,4,'#3a2a1a');};
-  const GIRL=['...rr.rr...','....rrr....','..hhhhhhh..','.hhffffffh.','.hfeffeffh.','.hfffffffh.','..hffmffh..','...ffff....','....dd.....','.a.dddd.a..','.a.dddd.a..','..ddddddd..','..ddddddd..','.ddddddddd.','ddddddddddd','...l...l...','...l...l...'];
-  const girl=(x,y,down,look)=>{if(down){K.px(x-6,y-3,12,3,'#d8d4cc');K.px(x-1,y,2,4,'#3a2a1a');return;}const H=GIRL.length;
-    for(let j=0;j<H;j++)for(let i=0;i<11;i++){const ch=GIRL[j][i];const col={r:'#a8283a',h:'#2a1a14',f:'#f0e0d4',e:'#0a0606',m:'#6a2a2a',d:'#e8e4dc',a:'#f0e0d4',l:'#4a3a30'}[ch];
-      if(col)K.px(x-5+i+(ch==='e'?look:0),y-H+j,1,1,col);}
-    K.px(x-5,y-H+11,1,4,'#ffffff');K.px(x-1,y,2,4,'#3a2a1a');};
-  return {title:'Crow shoot',how:K.fine?'Move the sight with the mouse (or W A S D) and click (or press Space) to shoot. Tin crows 1, gold crows 3. Sixteen stones. Do not hit the little girl.':'Drag the sight and tap to shoot. Tin crows 1, gold crows 3. Sixteen stones. Do not hit the little girl.',hint:'Shoot the crows. Never the girl.',st,
+  // the one you mustn't hit: Moss's white tin hen, side on like the crows, so the pale body and the red comb part her from them at a glance
+  const HEN=['...........r.r..','..........rrrr..','..........#hh#..','.#.......#hheh#.','#h#......#hhhhyy','#hh#....#hhhhr#.','#hhh####hhhhhr#.','.#hhhhwwwhhhh#..','.#hhhwwwwwhhh#..','..#mhwwwwhhm#...','...#mmhhhmm#....','....##mmm##.....','......y.y.......','......y.y.......'];
+  const hen=(x,y,down,flip)=>{if(down){K.px(x-7,y-3,14,3,'#d8d4cc');K.px(x-7,y-3,14,1,'#ffffff');K.px(x-1,y,2,4,'#3a2a1a');return;}const H=HEN.length;
+    for(let j=0;j<H;j++)for(let i=0;i<16;i++){const col={'#':'#3a2a24',r:'#c8302a',h:'#f0ece0',w:'#cfc6b4',m:'#a89c88',e:'#141014',y:'#d89a2a'}[HEN[j][i]];if(col)K.px(flip?x+8-i:x-8+i,y-H+j,1,1,col);}
+    K.px(x-1,y,2,4,'#3a2a1a');};
+  return {title:'Crow shoot',how:K.fine?'Move the sight with the mouse (or W A S D) and click (or press Space) to shoot. Tin crows 1, gold crows 3. Sixteen stones. Do not hit the white hen.':'Drag the sight and tap to shoot. Tin crows 1, gold crows 3. Sixteen stones. Do not hit the white hen.',hint:'Shoot the crows. Never the hen.',st,
     update(dt,I){st.t+=dt;if(st.end){st.end+=dt;if(st.end>1.2){st.done=true;st.score=M4.cl(st.pts/16,0,1);F2R.crows={pts:st.pts};}return;}
       if(I.ax||I.ay){st.cx=M4.cl(st.cx+I.ax*150*dt,20,300);st.cy=M4.cl(st.cy+I.ay*120*dt,30,150);}else{st.cx+=(I.x-st.cx)*Math.min(1,dt*18);st.cy+=(I.y-st.cy)*Math.min(1,dt*18);}
       // each rail carries a steady file of targets, nose to tail, like the chain in a real gallery
       if(!st.filled){st.filled=1;RAILS.forEach((R,r)=>{for(let x=10+Math.random()*20;x<320;x+=30+Math.random()*44)st.tg.push({r,x,kind:Math.random()<.12?'gold':'tin',down:0,sp:R.sp,flip:Math.random()<.35,pose:Math.random()<.35});});}
       for(let r=0;r<3;r++){const R=RAILS[r],on=st.tg.filter(q=>q.r===r);const edge=R.d>0?Math.min(...on.map(q=>q.x),999):Math.max(...on.map(q=>q.x),-999);
-        if(R.d>0?edge>30+((st.t*37|0)%40):edge<290-((st.t*37|0)%40)){st.gT-=0;const girl=st.gT<=0&&r===1&&!st.tg.some(q=>q.kind==='girl');if(girl)st.gT=4+Math.random()*2;
-          st.tg.push({r,x:R.d>0?-14:334,kind:girl?'girl':Math.random()<.12?'gold':'tin',down:0,sp:R.sp*(1+st.t/TIME*.4),flip:Math.random()<.35,pose:Math.random()<.35});}}
+        if(R.d>0?edge>30+((st.t*37|0)%40):edge<290-((st.t*37|0)%40)){st.gT-=0;const hn=st.gT<=0&&r===1&&!st.tg.some(q=>q.kind==='hen');if(hn)st.gT=4+Math.random()*2;
+          st.tg.push({r,x:R.d>0?-14:334,kind:hn?'hen':Math.random()<.12?'gold':'tin',down:0,sp:R.sp*(1+st.t/TIME*.4),flip:Math.random()<.35,pose:Math.random()<.35});}}
       st.gT-=dt;
       for(const q of st.tg){q.x+=RAILS[q.r].d*q.sp*dt;if(q.down)q.down+=dt;}st.tg=st.tg.filter(q=>q.x>-20&&q.x<340);for(const q of st.tg)if(q.down>2.2)q.down=0;   // knocked-down crows swing back up further along
       if(I.pressed&&st.shotsLeft>0){st.shotsLeft--;st.shots.push({x0:160,y0:172,x1:st.cx,y1:st.cy,u:0});A.tone(300,.08,'square',.03,{slide:900});A.hiss(.06,.15,'highpass',2400);}
-      for(const s of st.shots){s.u+=dt*7;if(s.u>=1&&!s.done){s.done=1;let hit=null;for(const q of st.tg){if(q.down)continue;const R=RAILS[q.r];const h=q.kind==='girl'?22:16;if(Math.abs(s.x1-q.x)<9&&s.y1<R.y+2&&s.y1>R.y-h-2){hit=q;break;}}
-          if(hit){hit.down=.001;if(hit.kind==='girl'){st.pts=Math.max(0,st.pts-3);st.girl++;K.flash=.5;K.shk=.3;A.tone(90,.8,'sawtooth',.06,{slide:50,filter:['lowpass',600]});A.hiss(.6,.2,'bandpass',300,{q:2});K.judge(0,hit.x,RAILS[hit.r].y-30,true);st.look=1.6;}
+      for(const s of st.shots){s.u+=dt*7;if(s.u>=1&&!s.done){s.done=1;let hit=null;for(const q of st.tg){if(q.down)continue;const R=RAILS[q.r];if(Math.abs(s.x1-q.x)<9&&s.y1<R.y+2&&s.y1>R.y-18){hit=q;break;}}
+          if(hit){hit.down=.001;if(hit.kind==='hen'){st.pts=Math.max(0,st.pts-3);st.hen++;K.flash=.5;K.shk=.3;A.tone(90,.8,'sawtooth',.06,{slide:50,filter:['lowpass',600]});A.hiss(.6,.2,'bandpass',300,{q:2});K.judge(0,hit.x,RAILS[hit.r].y-30,true);}
             else{const v=hit.kind==='gold'?3:1;st.pts+=v;st.hits++;MS.tink(v===3?1:.4);K.judge(v===3?1:.7,hit.x,RAILS[hit.r].y-30);K.emit(hit.x,RAILS[hit.r].y-8,6,{c:['#b8bcc4','#ffffff'],v:60,g:160,life:.4});}}
           else{K.emit(s.x1,s.y1,3,{c:['#8a7a62'],v:30,g:120,life:.3});A.tone(140,.05,'square',.02);}}}
-      st.shots=st.shots.filter(s=>s.u<1.3);if(st.look>0)st.look-=dt;
+      st.shots=st.shots.filter(s=>s.u<1.3);
       if((st.shotsLeft<=0&&!st.shots.some(s=>!s.done))||st.t>TIME)st.end=.001;},
     draw(t){// the gallery: a dark back wall with planks, three rails, the striped awning above, the counter in front
       for(let y=30;y<142;y++){const k=((y-30)>>3)%3;K.px(14,y,292,1,['#6a4a30','#5e422a','#735236'][k]);if((y-30)%8===0)K.px(14,y,292,1,'#4a3220');}for(let x=14;x<306;x+=36)K.px(x,30,1,112,'#4a3220');
@@ -184,12 +184,11 @@ S4.f2crows=(sp,K)=>{const g=K.g,TIME=24;const st={t:0,end:0,cx:160,cy:90,shots:[
       for(const R of RAILS){K.px(0,R.y+4,320,3,'#5a4632');K.px(0,R.y+4,320,1,'#a08460');K.px(0,R.y+7,320,1,'#2a1c12');for(let x=20;x<320;x+=60){K.px(x,R.y+7,3,6,'#3a2a1a');K.px(x,R.y+7,1,6,'#6a5034');}
         for(let x=((st.t*R.sp*R.d)%12+12)%12;x<320;x+=12)K.px(x,R.y+5,2,1,'#3a2a1a');}
       // (t300) a hit crow tips back on its peg over a few frames with a tin spark, then lies flat
-      for(const q of st.tg){const R=RAILS[q.r];if(q.kind==='girl'){girl(Math.round(q.x),R.y+4,q.down>0,st.look>0?(q.x<st.cx?1:-1):0);continue;}
+      for(const q of st.tg){const R=RAILS[q.r];if(q.kind==='hen'){hen(Math.round(q.x),R.y+4,q.down>0,R.d<0);continue;}
         const fl=(RAILS[q.r].d<0)!==!!q.flip,x=Math.round(q.x),y=R.y+4;
         if(q.down>0&&q.down<.18){const u=q.down/.18;g.save();g.translate(x,y);g.rotate((fl?1:-1)*u*1.45);g.translate(-x,-y);crow(x,y,q.kind==='gold',false,fl,q.pose);g.restore();
           if(u<.6){const sx=x,sy=y-9;K.px(sx-4,sy,9,1,'#ffffff');K.px(sx,sy-4,1,9,'#ffffff');K.px(sx-2,sy-2,1,1,'#fff4c0');K.px(sx+2,sy+2,1,1,'#fff4c0');K.glow(sx,sy,10,'255,250,220',.6*(1-u));}}
         else crow(x,y,q.kind==='gold',q.down>0,fl,q.pose);}
-      if(st.look>0){K.pa(0,0,320,180,'#2a0008',Math.min(.35,st.look*.2));}
       K.plank(0,146,320,10,CA_P.wood,7);K.px(0,156,320,24,'#3a2414');
       // the slingshot and the stones in flight
       // (t300) the slingshot leans toward the sight; its two rubber bands run back to the leather pouch, drawn back toward you with a stone
@@ -208,7 +207,7 @@ S4.f2crows=(sp,K)=>{const g=K.g,TIME=24;const st={t:0,end:0,cx:160,cy:90,shots:[
         const [x,y]=at(s.u);K.px(x-z/2-.5,y-z/2-.5,z+1,z+1,'#2a2420');K.px(x-z/2,y-z/2,z,z,'#8a8070');K.px(x-z/2,y-z/2,Math.max(1,z-2),1,'#e0d8c8');}   /* (t300) a 3-4 px stone with a short trail, shrinking as it goes */
       const X=Math.round(st.cx),Y=Math.round(st.cy);K.px(X-7,Y,5,1,'#ffd27a');K.px(X+3,Y,5,1,'#ffd27a');K.px(X,Y-7,1,5,'#ffd27a');K.px(X,Y+3,1,5,'#ffd27a');K.px(X,Y,1,1,'#fff4c0');},
     hud(){K.label(`STONES ${st.shotsLeft}`,40,8,'#f4ecd8','l');K.label(`POINTS ${st.pts}`,130,8,'#ffd27a','l');K.label(`${Math.max(0,Math.ceil(TIME-st.t))}`,290,8,'#f4ecd8','r');K.meter(Math.min(1,st.t/TIME),st.hits/Math.max(1,16-st.shotsLeft));},
-    auto(dt,AP){const a=m4ai(this,AP,dt);const q=st.tg.find(q=>!q.down&&q.kind!=='girl'&&q.x>60&&q.x<260);if(q){const R=RAILS[q.r];a.x+=(q.x+RAILS[q.r].d*q.sp*.14-a.x)*Math.min(1,dt*10);a.y+=(R.y-8-a.y)*Math.min(1,dt*10);}
+    auto(dt,AP){const a=m4ai(this,AP,dt);const q=st.tg.find(q=>!q.down&&q.kind!=='hen'&&q.x>60&&q.x<260);if(q){const R=RAILS[q.r];a.x+=(q.x+RAILS[q.r].d*q.sp*.14-a.x)*Math.min(1,dt*10);a.y+=(R.y-8-a.y)*Math.min(1,dt*10);}
       const near=q&&Math.abs(a.x-(q.x+RAILS[q.r].d*q.sp*.14))<4;const d=near&&(st.t*3%1)<.5;AP.I={x:a.x,y:a.y,down:d,pressed:d&&!AP._d,raw:d};AP._d=d;AP.hand=[a.x,a.y];AP.press=d;},
     quiet(){},stop(){}};};
 // ---------------------------------------------------------------- APPLE BOBBING

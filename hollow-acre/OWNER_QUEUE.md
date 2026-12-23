@@ -671,6 +671,6 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       face stays dark.
   38. THE WRITER'S OWN ADDITIONS in chapters 2 to 4, which the owner can cut: the seventh pumpkin, a letter cut in each boundary stone, thirty
       notches in the bench's leg, "E.H. and E.H." on the platform, and Grandpa's door key found inside the locked house.
-      TO FIX: the fair's crow shoot (fest324g.js) has a little girl as the target you mustn't hit. No child is ever near a gun: it becomes a
-      tin hen, in the new version and in today's game.
+      FIXED: the fair's crow shoot had a little girl as the target you mustn't hit. She is now a white tin hen (fest324g.js, fest324.js), and
+      the dark red wash when she was hit is gone. Same rules: she costs 3 points.
 
