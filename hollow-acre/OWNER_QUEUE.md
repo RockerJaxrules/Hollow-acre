@@ -744,4 +744,13 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       for twenty planks and no coins, and that opens Decorate (try before you buy, one wall or the room, undo, see it by night, paint the
       outside). Still to do: trying shop furniture at Coyle's, log and stone walls (need art), final pictures for the shutters, curtains, chimes, rattle,
       mirror cloth, door bell and Nell's scaffold; and nobody has played from New game to her job yet.
+  50. THE CHURCHYARD, ROUND 1 (critic A / B; bar in brackets). PASSED: the headstones 7 / 7.5 (7 / 6.5) and the coffin 7 / 7 (6.5 / 5.5). The yard's side fence
+      5.5 / 5.5 (5.5 / 5) reaches its bar, but against a fence I assembled from Sun Haven's own posts, so it is used and not shown off.
+      Stand-ins: the church 7 / 7.5 (8 / 8), lamp 7 / 7 (7.5 / 7), ground 7 / 7, railings, wall, tree, open grave, crosses, earth heap, and the
+      yard's woodpile 6.5 / 6.5 (7 / 7). Redrawn next: the railings going away, the closed grave, the bench (worse than today's), and rain
+      that looks wet. My calls: Grandpa is ELIAS Hollow (I had written Harold); the gate's sign says MARROW HOLLOW and never GREYFIELD,
+      which is the Company's house in chapter 5; Silas's two graves dug ahead stay, boarded over, because chapter 4 needs them.
+      The first playtest goes out on today's churchyard.
+  51. THE KEEPER'S CHORES, THE HUNT, THE WINDOW, THE GIFTS AND EVERETT'S PAGES 1 TO 5 AND 8 ARE BUILT (?v3=1), on a computer and a phone. Pages 6 and 7 come with
+      later chapters. Co-op is not tested yet for any of the rebuild.
 
