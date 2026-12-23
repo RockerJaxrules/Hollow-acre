@@ -1,0 +1,221 @@
+/* ================= the new valley's ground, ?v3=1 only (docs/V3_BUILD.md; tools/art2x/world/LAYOUT_PLAN_V3.md). The approved valley is data
+   (tools/art2x/world/w1v3_world.py: levels, water, roads, districts, woods), copied here in its own paces and moved by T3.X, T3.Z so Grandpa's
+   farmhouse stands at (0,-9.4). It is laid once onto a grid, one number for every pace of the valley, and everything else asks the grid:
+   - what is underfoot (LAYERS and terr, which the footsteps, the crops and the townsfolk's paths already ask);
+   - the picture of the ground, painted 8 x 8 paces at a time as you come near, each district in its own colours;
+   - what stops you: water, a rock face, the edge of a drop. A road, a ramp or a stair that crosses a drop lets you through.
+   With the switch off this file defines its names and touches nothing.
+     t3Lev(x,z)   the level there (-2 to 3)        t3Way(x,z)   the kind of road (T3W), 0 for none
+     t3Dist(x,z)  the district's name              t3Stop(x,z)  true where the ground itself stops you (water, a face)
+     t3Free(x,z,m) open ground with m paces clear of roads, water and faces      t3Redo()  paint the ground again (a bridge mended)
+   ================= */
+const T3={on:V3.on,X:-282,Z:-309.4,W:600,H:640,x0:-292,z0:-320,w:622,h:662,FACE:1.55,pass:[],ready:false};
+const T3W={path:1,lane:2,gravel:3,walk:4,cobble:5,yard:6,tar:7,stair:8,board:9,rail:10,field:11};
+const t3I=(x,z)=>{const i=Math.round(x)-T3.x0,j=Math.round(z)-T3.z0;return (i<0||j<0||i>=T3.w||j>=T3.h)?-1:j*T3.w+i;};
+// ---------------------------------------------------------------- the plan (its own paces: x east 0-600, y south 0-640)
+function t3Blob(cx,cy,rx,ry,seed,n,wob){n=n||28;wob=wob||.16;seed=seed||0;const o=[];for(let k=0;k<n;k++){const a=2*Math.PI*k/n,r=1+wob*Math.sin(a*3+seed)+wob*.6*Math.sin(a*5+seed*2.3)+wob*.3*Math.sin(a*9+seed*1.7);o.push([cx+Math.cos(a)*rx*r,cy+Math.sin(a)*ry*r]);}return o;}
+function t3Rough(P,amp,seed,step){step=step||7;const o=[],n=P.length;for(let i=0;i<n;i++){const [x0,y0]=P[i],[x1,y1]=P[(i+1)%n],L=Math.hypot(x1-x0,y1-y0),k=Math.max(1,Math.floor(L/step)),nx=L?-(y1-y0)/L:0,ny=L?(x1-x0)/L:0;
+  for(let j=0;j<k;j++){const t=j/k,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t;let d=(Math.sin(x*.061+seed)+Math.sin(y*.053+seed*1.7))*.5*amp+(Math.sin(x*.19+y*.07+seed*2.9)+Math.sin(y*.17-x*.05+seed))*.25*amp;if(j===0)d*=.3;o.push([x+nx*d,y+ny*d]);}}return o;}
+const t3Pl=s=>s.trim().split(/\s+/).map(q=>q.split(',').map(Number));
+function t3Plan(){const FL=t3Pl('56,140 100,96 170,84 214,98 236,120 290,126 350,124 410,122 448,104 500,86 548,104 570,150 574,220 566,300 576,380 566,460 574,530 548,590 470,606 380,598 300,612 210,600 120,598 64,566 34,500 30,420 42,350 30,280 36,200');
+  const all=t3Pl('0,0 600,0 600,640 0,640'),B_=t3Blob,R_=t3Rough,Q=t3Pl;
+  let LV=[[3,all],
+    [2,Q('46,150 96,104 170,94 210,108 228,130 300,136 420,132 452,114 504,98 544,116 562,156 566,226 558,300 568,380 558,460 566,528 540,580 468,596 380,588 300,600 210,590 124,588 74,558 44,500 40,420 52,350 40,280 46,206')],
+    [0,Q('84,190 130,150 190,150 240,150 300,150 380,146 452,140 510,132 540,160 548,230 540,300 548,380 536,460 540,520 516,566 450,574 380,566 300,576 210,566 130,560 90,530 70,470 70,410 80,350 70,290 76,236')],
+    [2,Q('60,120 180,110 214,128 200,190 150,220 100,230 64,210')],[2,Q('452,120 548,112 556,170 520,200 470,190')],
+    [1,B_(290,307,7,4.5,.6),'soft'],
+    [1,Q('410,252 470,248 478,272 450,286 414,282')],[1,Q('150,300 210,296 232,330 214,372 160,380 138,344')],[1,Q('470,440 548,430 560,470 548,560 520,572 486,520')],
+    [-1,Q('502,196 544,192 552,250 540,300 506,304 494,250')],[-1,Q('150,520 260,506 380,512 470,540 500,570 380,572 260,578 150,566')],
+    [-1,B_(196,540,26,18,1.1)],[-2,B_(198,544,16,10,1.1)],[1,B_(330,150,26,15,2.2)],[0,B_(330,153,19,11,2.2)],[-1,B_(330,155,12,7,2.2)],[-2,B_(330,157,6,4,2.2)]];
+  LV=LV.map((q,i)=>[q[0],i<3||i===5?q[1]:R_(q[1],5.5,i*1.3),q[2]]);LV[1][1]=R_(LV[1][1],7,1.1);LV[2][1]=R_(LV[2][1],7,2.3);
+  const RV='330,40,1.4 336,60,1.6 348,80,1.8 364,100,2 376,116,2.4 380,128,3.4 386,140,3 398,160,2.8 418,180,2.9 440,200,3 462,222,3.1 478,248,3.2 488,276,3.3 492,304,3.4 494,330,3.5 496,352,3.6 500,378,3.7 504,404,3.9 508,426,4.4';
+  const ST=['520,568,1.4 480,572,1.5 420,560,1.5 360,552,1.5 300,548,1.4 250,548,1.3 214,546,1.2','148,26,.9 150,60,1 148,110,1.1 150,150,1.1 166,190,1.2 190,230,1.2 226,262,1.2 262,274,1.2 330,274,1.3 384,297,1.3 420,294,1.3 452,296,1.4 478,306,1.5 492,316,1.6','526,210,1 516,240,1.1 508,266,1.2 494,290,1.3'];
+  const LK=[Q('470,422 502,416 540,420 556,450 552,494 540,530 528,556 500,560 472,540 458,500 450,460'),B_(383,136,10,5.5,.2),B_(330,34,6,4,.4),B_(408,374,12,7,1.7),B_(330,157,5,3,2.2)];
+  const IS=[B_(520,470,7,5,2.6),B_(490,500,4,3,3.9),B_(534,512,5,3.5,1.2)];
+  let DI=[['meadow',all],['rim',all],['valley',FL],['birch',Q('56,140 100,96 170,84 214,100 236,140 220,200 170,236 110,240 66,216')],['ash',Q('214,0 452,0 448,104 410,122 350,124 290,126 236,118 214,96')],
+    ['pine',Q('448,104 500,86 548,104 570,150 560,196 520,206 470,196 452,140')],['quarry',Q('290,128 376,128 372,176 330,182 296,170')],['farm',Q('230,252 290,246 330,262 334,298 318,312 290,338 250,336 228,300')],
+    ['acre',B_(290,307,10,6.5,.6)],['corn',Q('306,300 330,280 326,220 340,196 374,184 404,196 418,236 410,262 396,300 378,334 340,344 310,336')],['town',Q('388,250 476,244 486,300 480,352 440,386 392,386 380,330 396,300')],
+    ['wickham',Q('498,318 546,314 556,360 530,384 500,380')],['fen',Q('496,186 548,186 558,250 548,310 500,310 488,250')],['drowned',Q('440,400 560,404 570,470 558,572 480,580 444,520')],
+    ['dry',Q('30,260 110,250 160,270 150,340 100,380 40,384')],['orchard',Q('330,350 380,346 392,400 350,420 322,396')],['rot',Q('130,470 230,452 262,500 240,560 170,572 120,536')],['lowfield',Q('240,506 380,506 470,530 500,572 380,578 262,582 240,560')]];
+  DI=DI.map((q,i)=>[q[0],/meadow|rim|valley|acre/.test(q[0])?q[1]:R_(q[1],q[0]==='corn'?5:11,i*2.1)]);DI[2][1]=R_(FL,6,4.4);
+  // the woods: what grows there, where, how thickly
+  const WD=[['pine olive russet pine pine',all,.92],['birch birch birchgold birch birchgold',Q('56,140 100,96 170,84 214,100 232,140 216,196 170,230 110,236 66,212'),.9],['burnt burnt burnt dead pine',Q('214,0 452,0 446,100 410,118 350,118 290,120 236,112 214,94'),.32],
+    ['pine pine olive pine',Q('448,104 500,86 548,104 568,150 556,192 520,200 470,190 454,140'),.92],['russet olive russet pine olive',Q('200,230 236,246 232,300 220,330 196,300'),.75],['dead dead willow dead bush',Q('496,186 548,186 558,250 548,310 500,310 488,250'),.26],
+    ['rot dead rot dead olive',Q('130,470 230,452 262,500 240,560 170,572 120,536'),.62],['apple apple apple dead apple',Q('330,350 380,346 392,400 350,420 322,396'),.34],['russet olive russet pine',Q('80,400 160,390 230,420 240,460 130,470 80,450'),.7],
+    ['olive russet pine',Q('420,400 450,420 448,480 424,500 400,470'),.5],['olive russet willow',Q('540,380 566,380 570,470 560,540 546,520 548,440'),.6]].map((q,i)=>[q[0].split(' '),i===0?q[1]:R_(q[1],10,i*1.9),q[2]]);
+  // the ways. Route 9 keeps the plan's line but bows round Pruitt's garage and runs straight past the shops, so every shop front meets the
+  // pavement; the stair up Church Hill climbs from the end of its lane, and the bounds path keeps clear of the farmhouse's step
+  const RD=[['road','0,330 24,328 40,318 56,330 44,344 66,352 100,346 140,344 180,350 230,352 262,320 280,317 300,317.4 320,322 350,338 364,343 377,343 385,338.6 391,334.6 396,333.9 440,333.9 470,333.9 476,333.4'],
+    ['lane','278,303 276,310 278,316.6'],['path','282,312.6 290,314 298,312.6 300.4,307 298.4,301.4 290,299.9 285,300.6 281,303.6 280.4,308 282,312.6'],
+    ['lane','262,320 256,300 264,262 300,240 326,200 360,184 380,170'],['lane','391,332 391,312 402,292 420,262 440,228 460,206'],['lane','320,322 330,380 360,420 400,440 440,424 462,420'],
+    ['lane','230,352 200,400 190,450 200,500 240,520 300,528 380,530 440,520 470,540'],['lane','180,350 150,300 130,250 130,200'],['stair','380,170 392,156 398,140 402,126 396,114 400,100'],
+    ['path','400,100 380,86 350,74 330,60 320,44'],['path','350,74 300,80 270,92 300,112'],['lane','476,332.6 490,336 500,344'],['board','484,342 506,346'],['lane','506,346 520,346 536,348 548,350'],['lane','530,346 534,320 540,303'],
+    ['board','526,300 520,270 530,244 518,220'],['lane','476,332 500,300 520,260'],['lane','548,350 556,330 560,300'],['stair','560,300 572,280 566,262 580,246'],
+    ['lane','412,334 412,352 420,364'],['lane','446,334 448,356 436,372'],['lane','428,334 429,310 431,294 433,289'],['stair','433,289 434,280'],['path','434,280 440,277.4 450,276.6 459,275.4'],['path','434,280 424,279.6'],
+    ['rail','30,120 80,60 160,40 230,30 300,20 380,22 450,30 520,40 575,80 586,160 584,260 586,360 588,460 582,560 540,618 460,626 380,622 300,628 210,624 120,620 50,590 16,500 12,420 14,330 12,240 16,170 30,120'],['rail','588,560 600,580'],
+    // the farm's own: the yard to the field, the hen barn and the shed
+    ['path','277,301.6 268,297.4 262,291 256,288'],['path','284,301 296,299']].map(q=>[q[0],Q(q[1])]);
+  return {FL,LV,RV:Q(RV),ST:ST.map(Q),LK,IS,DI,WD,RD};}
+// ---------------------------------------------------------------- the grid
+const t3G=p=>p.map(q=>[q[0]+T3.X,q[1]+T3.Z]);   // the plan's paces to the game's
+function t3Rows(P,fn){let a=1e9,b=-1e9;for(const p of P){a=Math.min(a,p[1]);b=Math.max(b,p[1]);}   // every whole pace inside a polygon, a row at a time
+  for(let j=Math.max(0,Math.ceil(a)-T3.z0);j<=Math.min(T3.h-1,Math.floor(b)-T3.z0);j++){const z=j+T3.z0+1e-4,xs=[];for(let i=0,n=P.length;i<n;i++){const p=P[i],q=P[(i+1)%n];if((p[1]>z)!==(q[1]>z))xs.push(p[0]+(z-p[1])/(q[1]-p[1])*(q[0]-p[0]));}
+    xs.sort((m,n)=>m-n);for(let k=0;k+1<xs.length;k+=2)for(let i=Math.max(0,Math.ceil(xs[k])-T3.x0),e=Math.min(T3.w-1,Math.floor(xs[k+1])-T3.x0);i<=e;i++)fn(j*T3.w+i);}}
+function t3Line(P,m,fn){for(let i=0;i+1<P.length;i++){const p=P[i],q=P[i+1],x0=Math.floor(Math.min(p[0],q[0])-m),x1=Math.ceil(Math.max(p[0],q[0])+m),z0=Math.floor(Math.min(p[1],q[1])-m),z1=Math.ceil(Math.max(p[1],q[1])+m);
+    for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const k=t3I(x,z);if(k<0)continue;const d=segDist(x,z,p[0],p[1],q[0],q[1]);if(d<=m)fn(k,d,x,z,i);}}}
+// a long straight run between two of the plan's points wanders a little, less toward its ends, so no lane is ruled
+function t3Wander(P,amp,seed){const o=[];for(let i=0;i+1<P.length;i++){const [x0,z0]=P[i],[x1,z1]=P[i+1],L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L/4)),nx=-(z1-z0)/(L||1),nz=(x1-x0)/(L||1);
+    for(let k=0;k<n;k++){const t=k/n,s=Math.sin(Math.PI*t),d=L<14?0:(fbm((x0+(x1-x0)*t)*.07+seed,(z0+(z1-z0)*t)*.07)-.5)*2*amp*s;o.push([x0+(x1-x0)*t+nx*d,z0+(z1-z0)*t+nz*d]);}}o.push(P[P.length-1]);return o;}
+const T3HW={road:1.75,lane:1.15,path:.8,stair:1.25,board:1.2,rail:1.4};
+function t3Build(){if(T3.ready)return;const n=T3.w*T3.h,D=T3.plan=t3Plan();T3.lev=new Int8Array(n).fill(3);T3.way=new Uint8Array(n);T3.dis=new Uint8Array(n);T3.wat=new Uint8Array(n);T3.wood=new Uint8Array(n);T3.can=new Uint8Array(n);T3.soft=new Uint8Array(n);
+  for(const [lv,P,s] of D.LV)t3Rows(t3G(P),k=>{T3.lev[k]=lv;T3.soft[k]=s?1:0;});
+  T3.dn=D.DI.map(q=>q[0]);D.DI.forEach(([,P],i)=>t3Rows(t3G(P),k=>{T3.dis[k]=i;}));
+  D.WD.forEach(([,P],i)=>t3Rows(t3G(P),k=>{T3.wood[k]=i+1;}));t3Rows(t3G(D.FL),k=>{if(T3.wood[k]===1)T3.wood[k]=0;});   // the rim's woods stop at the valley floor
+  // the ways, each the kind of ground it is walked on; a pace either side of a way that crosses a drop is a way through it (T3.can)
+  T3.ways=D.RD.map(([k,P],i)=>[k,k==='rail'||i===2?t3G(P):k==='road'?t3Wander(t3G(P.slice(0,11)),1.4,i*3.7).concat(t3G(P.slice(11))):t3Wander(t3G(P),1.5,i*3.7)]);
+  const set=(k,v,o)=>{const w=T3.way[k];if(!w||o>=(T3ORD[w]||0))T3.way[k]=v;};
+  for(const [kd,P] of T3.ways){const hw=T3HW[kd],v={road:T3W.tar,lane:T3W.lane,path:T3W.path,stair:T3W.stair,board:T3W.board,rail:T3W.rail}[kd];
+    t3Line(P,hw+2.2,(k,d,x,z)=>{const j=kd==='road'||kd==='board'||kd==='stair'?0:(fbm(x*.7,z*.7)-.5)*.7;
+      if(d<hw+j)set(k,v,T3ORD[v]);else if(kd==='road'&&d<hw+1.05)set(k,x>107&&x<194&&z<32?T3W.walk:T3W.gravel,T3ORD[T3W.gravel]);
+      if(kd!=='rail'&&d<hw+.75)T3.can[k]=1;});}
+  // water: the river and its streams, the lakes less their islands
+  const wet=(P,v)=>{for(let i=0;i+1<P.length;i++){const a=P[i],b=P[i+1],m=Math.max(a[2],b[2]);t3Line([[a[0]+T3.X,a[1]+T3.Z],[b[0]+T3.X,b[1]+T3.Z]],m+1,(k,d,x,z)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,t=clamp(((x-T3.X-a[0])*(b[0]-a[0])+(z-T3.Z-a[1])*(b[1]-a[1]))/(L*L),0,1),w=a[2]+(b[2]-a[2])*t;if(d<w+(fbm(x*.35,z*.35)-.5)*.9)T3.wat[k]=v;});}};
+  wet(D.RV,1);for(const s of D.ST)wet(s,1);D.LK.forEach((P,i)=>t3Rows(t3G(P),k=>{T3.wat[k]=i===0?2:1;}));for(const P of D.IS)t3Rows(t3G(P),k=>{T3.wat[k]=0;});
+  {const f=T3.dn.indexOf('fen');for(let j=0;j<T3.h;j++)for(let i=0;i<T3.w;i++){const k=j*T3.w+i;if(T3.dis[k]===f&&!T3.wat[k]&&T3.lev[k]<0&&fbm(i*.12+3,j*.12+8)>.53)T3.wat[k]=3;}}   // the Fen's black pools
+  // a road, a lane or a footbridge crosses a stream dry; the boards cross the river and the pools
+  for(let k=0;k<n;k++)if(T3.wat[k]){const w=T3.way[k];if(w&&w!==T3W.rail&&!(T3.wat[k]===2)){T3.dry=T3.dry||new Uint8Array(n);T3.dry[k]=1;}}
+  T3.ready=true;}
+const T3ORD=[0,1,2,3,4,5,2,8,6,7,2,3];   // which way wins where two meet (by T3W)
+const t3At=(g,x,z,d)=>{const k=t3I(x,z);return k<0?d:g[k];};
+const t3Lev=(x,z)=>t3At(T3.lev,x,z,3),t3Way=(x,z)=>t3At(T3.way,x,z,0),t3Dist=(x,z)=>{const k=t3I(x,z);return k<0?'rim':T3.dn[T3.dis[k]];};
+const t3Wet=(x,z)=>{const k=t3I(x,z);return k<0?0:(T3.dry&&T3.dry[k]?0:T3.wat[k]);};
+// paint a patch of ground a kind of way (the square's cobbles, a yard), before the grid is read by anything else
+function t3Patch(x0,z0,x1,z1,v,rag){for(let z=Math.floor(z0-1);z<=Math.ceil(z1+1);z++)for(let x=Math.floor(x0-1);x<=Math.ceil(x1+1);x++){const j=rag?(fbm(x*.6,z*.6)-.5)*rag*2:0;if(x<x0+j||x>x1-j||z<z0+j||z>z1-j)continue;const k=t3I(x,z);if(k>=0&&(T3ORD[T3.way[k]]||0)<=Math.max(3,T3ORD[v]||0))T3.way[k]=v;}}
+// how much of the ground round a point is of a kind, smoothly between the grid's paces (the picture's edges and the feet agree)
+function t3Mix(x,z,fn){const x0=Math.floor(x),z0=Math.floor(z),u=x-x0,v=z-z0;return (fn(x0,z0)?1:0)*(1-u)*(1-v)+(fn(x0+1,z0)?1:0)*u*(1-v)+(fn(x0,z0+1)?1:0)*(1-u)*v+(fn(x0+1,z0+1)?1:0)*u*v;}
+const t3InWet=(x,z)=>t3Mix(x,z,(a,b)=>t3Wet(a,b)>0)>=.5;
+// a drop's face hangs below the high ground's edge, T3.FACE paces for each level; you can't stand on it, nor step off its lip
+function t3Lv(x,z){const x0=Math.floor(x),z0=Math.floor(z),u=x-x0,v=z-z0,a=t3Lev(x0,z0),b=t3Lev(x0+1,z0),c=t3Lev(x0,z0+1),d=t3Lev(x0+1,z0+1);if(a===b&&a===c&&a===d)return a;
+  let r=-2;for(let k=-1;k<=3;k++){const m=(a>=k)*(1-u)*(1-v)+(b>=k)*u*(1-v)+(c>=k)*(1-u)*v+(d>=k)*u*v;if(m>=.5)r=k;}return r;}
+const t3Soft=(x,z)=>t3At(T3.soft,x,z,0)||t3At(T3.soft,x-1,z,0)||t3At(T3.soft,x+1,z,0)||t3At(T3.soft,x,z-1,0)||t3At(T3.soft,x,z-2,0)||t3At(T3.soft,x,z+1,0);
+function t3Face(x,z){const h=t3Lv(x,z);for(let k=.25;k<=T3.FACE*3+.1;k+=.5){const u=t3Lv(x,z-k);if(u>h&&k<=(u-h)*T3.FACE)return true;}return t3Lv(x-.35,z)!==h||t3Lv(x+.35,z)!==h||t3Lv(x,z+.35)!==h;}
+function t3Rock(x,z){const k=t3I(x,z);if(k<0)return true;const a=T3.lev[k];   // (most of the valley is level: look closely only near a drop)
+  let near=false;for(let dz=-5;dz<=1&&!near;dz++)for(let dx=-1;dx<=1;dx++){const q=t3I(x+dx,z+dz);if(q>=0&&T3.lev[q]!==a){near=true;break;}}
+  return near&&!T3.can[k]&&!t3Soft(x,z)&&t3Face(x,z);}
+const t3Stop=(x,z)=>t3InWet(x,z)||t3Rock(x,z);
+function t3Free(x,z,m){m=m||0;const r=Math.ceil(m);for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){if(Math.hypot(dx,dz)>m+.6)continue;const k=t3I(x+dx,z+dz);if(k<0||T3.way[k]||T3.wat[k])return false;}return !t3Rock(x,z)&&!t3Rock(x,z+.6);}
+// ---------------------------------------------------------------- the ground's colours, district by district: the grass and the forest floor of
+// today's textures, taken toward each district's own hue (how much of red, green and blue)
+const T3TINT={meadow:[1,1,1],valley:[1,1,1],farm:[1.1,1.05,.9],acre:[1.95,1.42,.9],corn:[1.25,1.0,.8],town:[.98,.98,.96],wickham:[.86,1,.98],birch:[1.5,1.28,.72],ash:[.98,.8,1.55],pine:[.62,.84,.98],quarry:[1.3,1.15,1.35],
+  fen:[.7,.84,1.35],drowned:[.8,.96,1.08],dry:[1.75,1.28,.85],orchard:[1.25,1.12,.78],rot:[1.35,.76,.78],lowfield:[1.85,1.36,.75],rim:[.68,.82,.92]};
+const T3WET={1:[1,1,1],2:[.62,.6,1.02],3:[.42,.46,.5]};
+const t3Black=()=>{if(!T3.blk){const c=document.createElement('canvas');c.width=CH;c.height=CH;const g=c.getContext('2d');g.fillStyle='#0a090c';g.fillRect(0,0,CH,CH);T3.blk=c;}return T3.blk;};
+const t3Lum=(r,g,b)=>r*.3+g*.59+b*.11;
+function t3Ground(g,x0,z0,N){const tg=texData('grass');if(!tg)return null;const TX=['forest','dirt','stone','walk','tar','gravel','water'],tl=TX.map(texData),NL=7,M=N+1;
+  // each pace corner: its layers, its tint
+  const corner=TX.map(()=>new Uint8Array(M*M)),tn=new Float32Array(M*M*3),wt=new Uint8Array(M*M);let anyRoad=false;
+  for(let j=0;j<M;j++)for(let i=0;i<M;i++){const x=x0+i,z=z0+j,o=j*M+i,w=t3Way(x,z),wa=t3Wet(x,z);
+    if(LAYERS.dark(x,z))corner[0][o]=1;if(w===1||w===2||w===6||w===10||w===11)corner[1][o]=1;if(w===5||w===8)corner[2][o]=1;if(w===4)corner[3][o]=1;if(w===7){corner[4][o]=1;anyRoad=true;}if(w===3||w===7||w===10||t3Dist(x,z)==='quarry'&&fbm(x*.21+4,z*.21)>.4)corner[5][o]=w===7?0:1;if(w===7)corner[3][o]=0;
+    if(w===4||w===3||w===5)corner[1][o]=1;if(w===7){corner[1][o]=1;corner[3][o]=x>107&&x<194&&z<32?1:0;corner[5][o]=corner[3][o]?0:1;}
+    if(wa){corner[6][o]=1;wt[o]=wa;}
+    const c=T3TINT[t3Dist(x+(fbm(x*.23+9,z*.23)-.5)*7,z+(fbm(x*.23,z*.23+5)-.5)*7)]||T3TINT.valley,v=.93+fbm(x*.09+31,z*.09)*.16;tn[o*3]=c[0]*v;tn[o*3+1]=c[1]*v;tn[o*3+2]=c[2]*v;}
+  // Route 9's middle line, only where its tar runs through this square
+  const mid=[];if(anyRoad)for(const [kd,P,L] of T3.ways)if(kd==='road'){let s=0;for(let i=0;i+1<P.length;i++){const a=P[i],b=P[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(Math.max(a[0],b[0])>x0-3&&Math.min(a[0],b[0])<x0+N+3&&Math.max(a[1],b[1])>z0-3&&Math.min(a[1],b[1])<z0+N+3)mid.push([a[0],a[1],b[0],b[1],s,l]);s+=l;}}
+  const id=g.createImageData(CH,CH),D=id.data,wm=new Uint8Array(CH*CH);let anyW=0;
+  for(let py=0;py<CH;py++){const j=py>>5,v=((py&31)+.5)/32,wy=z0*32+py,ty=((wy%TP)+TP)%TP;
+    for(let px=0;px<CH;px++){const i=px>>5,u=((px&31)+.5)/32,wx=x0*32+px,tx=((wx%TP)+TP)%TP,q=j*M+i;let top=-1,edge=1,gx=0,gy=0;
+      const w00=(1-u)*(1-v),w10=u*(1-v),w01=(1-u)*v,w11=u*v;
+      for(let l=0;l<NL;l++){const c=corner[l],a=c[q],b=c[q+1],e=c[q+M],d=c[q+M+1],s4=a+b+e+d;if(!s4)continue;if(s4===4){top=l;edge=1;continue;}
+        const f=a*w00+b*w10+e*w01+d*w11+(jnoise(wx+l*97,wy+l*53)-.5)*(l===3||l===4?.05:.34);if(f>=.5){top=l;edge=f-.5;gy=(e+d)-(a+b);gx=(b+d)-(a+e);}}
+      const o=(py*CH+px)*4,ti=(ty*TP+tx)*4,T=top<0?tg:(tl[top]||tg);let r=T[ti],gg=T[ti+1],bb=T[ti+2],kr=tn[q*3]*w00+tn[q*3+3]*w10+tn[(q+M)*3]*w01+tn[(q+M)*3+3]*w11,kg=tn[q*3+1]*w00+tn[q*3+4]*w10+tn[(q+M)*3+1]*w01+tn[(q+M)*3+4]*w11,kb=tn[q*3+2]*w00+tn[q*3+5]*w10+tn[(q+M)*3+2]*w01+tn[(q+M)*3+5]*w11;
+      if(top===6){const t=T3WET[wt[q]||wt[q+1]||wt[q+M]||wt[q+M+1]||1];kr=t[0];kg=t[1];kb=t[2];}
+      else if(top>0){kr=1+(kr-1)*(top===5?.55:.22);kg=1+(kg-1)*(top===5?.55:.22);kb=1+(kb-1)*(top===5?.55:.22);}
+      if(top>=0&&edge<1){
+        if(top===1||top===2||top===5){if(edge<.07){const c=top===1?GPAL.dirt[1]:GPAL.stone[1];r=c[0];gg=c[1];bb=c[2];if(hash(wx,wy)>.62&&gy<=0){r=tg[ti]*kr;gg=tg[ti+1]*kg;bb=tg[ti+2]*kb;}}
+          else if(edge<.17&&gy>0){r*=.74;gg*=.74;bb*=.74;}else if(edge<.13&&gx>0){r*=.84;gg*=.84;bb*=.84;}else if(edge<.12&&gy<0){r*=1.1;gg*=1.1;bb*=1.08;}}
+        else if(top===6){if(edge<.06){const c=GPAL.dirt[2];r=c[0];gg=c[1];bb=c[2];}else if(edge<.1){const c=GPAL.dirt[1];r=c[0];gg=c[1];bb=c[2];}else if(edge<.22&&gy>0){r*=.68;gg*=.72;bb*=.8;}else if(edge<.15){const c=GPAL.wet[(wx+wy)%5===0?1:0];r=c[0];gg=c[1];bb=c[2];}}
+        else if(top===4){if(edge<.045&&corner[3][q]+corner[3][q+1]+corner[3][q+M]+corner[3][q+M+1]){const c=GPAL.curb[gy<0?0:1];r=c[0];gg=c[1];bb=c[2];}else if(edge<.085){const c=GPAL.gutter;r=c[0];gg=c[1];bb=c[2];}}
+        else if(top===3){if(edge<.05){const c=GPAL.dirt[0];r=c[0];gg=c[1];bb=c[2];}else if(edge<.1&&gy>0){r*=.82;gg*=.82;bb*=.82;}}
+        else if(top===0&&edge<.09){if(hash(wx,wy)<1-edge/.09){r=tg[ti];gg=tg[ti+1];bb=tg[ti+2];}else if(edge<.03){r*=.86;gg*=.86;bb*=.86;}}}
+      if(top===4&&mid.length){const X=wx/32,Z=wy/32;for(const m of mid){const dx=m[2]-m[0],dz=m[3]-m[1],t=((X-m[0])*dx+(Z-m[1])*dz)/(m[5]*m[5]||1);if(t<0||t>1)continue;if(Math.abs((X-m[0])*dz-(Z-m[1])*dx)/m[5]<.055&&(((m[4]+t*m[5])*32)%96)<50&&hash(wx>>1,wy>>1)>.14){const c=GPAL.line,k=.78+hash(wx>>1,wy)*.22;r=c[0]*k;gg=c[1]*k;bb=c[2]*k;}break;}}
+      if(top===6&&edge>=.1){wm[py*CH+px]=1;anyW=1;}
+      D[o]=Math.min(255,r*kr);D[o+1]=Math.min(255,gg*kg);D[o+2]=Math.min(255,bb*kb);D[o+3]=255;}}
+  t3Relief(D,x0,z0,N,wm);g.putImageData(id,0,0);if(!anyW)return null;
+  const mc=document.createElement('canvas');mc.width=CH;mc.height=CH;const mg=mc.getContext('2d'),md=mg.createImageData(CH,CH);for(let i=0;i<CH*CH;i++)if(wm[i])md.data[i*4+3]=255;mg.putImageData(md,0,0);return mc;}
+// ---------------------------------------------------------------- the drops: a rock face under each south edge, a grass lip on it, its shade at its foot; a
+// dark lip and a shadow along the other sides. The Acre's is a low turf bank. Where a stair climbs a face its treads are cut into it;
+// a lane or the road goes through on a ramp of its own ground.
+const T3ROCK={quarry:[1.35,1.3,1.22],ash:[.72,.68,.74],birch:[1.1,1.05,.95],pine:[.82,.92,.98],fen:[.7,.82,.85],rot:[1.05,.78,.7],lowfield:[1.15,1,.8],dry:[1.2,1.02,.82],drowned:[.8,.88,1],town:[1.05,1,.95]};
+let _t3Cliff=null;function t3Cliff(){if(_t3Cliff)return _t3Cliff;const m=SPR.cliff,im=m&&IMG[m.src];if(!im)return null;const c=document.createElement('canvas');c.width=64;c.height=60;const q=c.getContext('2d');q.drawImage(im,0,0,64,60,0,0,64,60);return _t3Cliff=q.getImageData(0,0,64,60).data;}
+function t3Relief(D,x0,z0,N,wm){let lo=9,hi=-9;for(let z=z0-6;z<=z0+N+2;z++)for(let x=x0-1;x<=x0+N+1;x++){const l=t3Lev(x,z);if(l<lo)lo=l;if(l>hi)hi=l;}if(lo===hi)return;const C=t3Cliff();if(!C)return;
+  const UP=6*32,H=CH+UP+34,W=CH+8,L=new Int8Array(W*H).fill(lo),M=N+3,Z0=z0-6,X0=x0;   // (4 px either side, so a side edge is found at the square's own edge)
+  // the level of every pixel, its edge wandering like the grass's
+  const cn=(x,z)=>t3Lev(x,z);
+  for(let j=Math.floor(0);j<H/32;j++)for(let i=-1;i<=N;i++){const x=X0+i,z=Z0+j,a=cn(x,z),b=cn(x+1,z),c=cn(x,z+1),d=cn(x+1,z+1),same=a===b&&a===c&&a===d;
+    for(let v=0;v<32;v++){const py=j*32+v;if(py>=H)break;for(let u=0;u<32;u++){const px=i*32+u+4;if(px<0||px>=W)continue;if(same){L[py*W+px]=a;continue;}
+        const fu=(u+.5)/32,fv=(v+.5)/32,nz=(jnoise(x*32+u+411,z*32+v+77)-.5)*.3;let r=lo;for(let k=lo+1;k<=hi;k++){const m=(a>=k)*(1-fu)*(1-fv)+(b>=k)*fu*(1-fv)+(c>=k)*(1-fu)*fv+(d>=k)*fu*fv+nz;if(m>=.5)r=k;}L[py*W+px]=r;}}}
+  const P1=(px,py,r,g,b)=>{const o=(py*CH+px)*4;D[o]=r;D[o+1]=g;D[o+2]=b;},mul=(px,py,k)=>{const o=(py*CH+px)*4;D[o]*=k;D[o+1]*=k;D[o+2]*=k;};
+  for(let px=0;px<CH;px++){const X=px+4;let face=0,len=0,top=0,sft=0,way=0,stp=0,rk=null;
+    for(let py=1;py<H;py++){const a=L[(py-1)*W+X],b=L[py*W+X],sy=py-UP;
+      if(b>a){face=0;if(sy>=0&&sy<CH){const wx=x0+px/32,wz=z0+sy/32;if(!t3At(T3.can,wx,wz,0)&&!t3Soft(wx,wz)){mul(px,sy,.55);if(sy+1<CH)mul(px,sy+1,1.16);}else mul(px,sy,.86);}}
+      if(b<a){const wx=x0+px/32,wz=Z0+py/32;sft=t3Soft(wx,wz-.5)?1:0;const w=t3Way(wx,wz),cn_=t3At(T3.can,wx,wz,0)||t3At(T3.can,wx,wz+1,0);way=cn_?(w===8||t3Way(wx,wz+1)===8||t3Way(wx-1,wz)===8||t3Way(wx+1,wz)===8||t3Way(wx,wz-1)===8?2:1):0;len=Math.round((a-b)*(sft?.62:T3.FACE)*32);face=len;top=py;stp=0;rk=T3ROCK[t3Dist(wx,wz-1)]||[1,1,1];}
+      if(face>0){const k=py-top;face--;if(sy>=0&&sy<CH){const wx=x0*32+px,sc=((wx%64)+64)%64;
+          if(way===2){const t=(((z0*32+sy)%7)+7)%7,c=t<4?[150,142,132]:t===4?[112,104,98]:[62,56,58],n=.9+hash(wx>>2,py>>1)*.16;P1(px,sy,c[0]*n,c[1]*n,c[2]*n);wm[sy*CH+px]=0;}
+          else if(way===1){mul(px,sy,.8+.2*k/len);}
+          else if(sft){const j=hash(wx>>1,7)*4;if(k<3+j){mul(px,sy,.9);}else{const q=k/len,c=q<.35?[126,98,54]:q<.7?[98,72,42]:[70,50,34],n=.86+hash(wx>>1,py>>1)*.26;P1(px,sy,c[0]*n,c[1]*n,c[2]*n);if(hash(wx,py>>2)>.86)P1(px,sy,150,128,66);}}
+          else{let row=k<8?k:(face<52?60-1-face:8+((k-8)%36));row=Math.max(0,Math.min(59,row));const o=(row*64+sc)*4,lip=k<8;if(C[o+3]>40){const q=lip?[1,1,1]:rk;P1(px,sy,Math.min(255,C[o]*q[0]),Math.min(255,C[o+1]*q[1]),Math.min(255,C[o+2]*q[2]));wm[sy*CH+px]=0;}}}
+        if(face===0)stp=way===1||sft?3:9;}
+      else if(stp>0){if(sy>=0&&sy<CH)mul(px,sy,1-.05*stp);stp--;}}}
+  // the sides: the high ground's edge is a dark lip two pixels wide, and it throws its shadow a few pixels to the east
+  for(let py=0;py<CH;py++){const Y=(py+UP)*W;for(let px=0;px<CH;px++){const X=px+4,h=L[Y+X],l=L[Y+X-1],r=L[Y+X+1];if(h===l&&h===r&&h===L[Y+X-3])continue;const wx=x0+px/32,wz=z0+py/32;if(t3At(T3.can,wx,wz,0))continue;const s=t3Soft(wx,wz);
+      if(h>l||h>r)mul(px,py,s?.84:.5);else if(h<l||h<L[Y+X-3])mul(px,py,s?.9:.72);}}}
+// ---------------------------------------------------------------- one square of ground, with what lies on it
+let _t3Feet=null;
+function t3Chunk(cx,cz){const k=cx+','+cz;let c=chunks.get(k);if(c){if(c.used!==FRAME_NO){c.used=FRAME_NO;chunks.delete(k);chunks.set(k,c);}return c;}
+  c=document.createElement('canvas');c.width=CH;c.height=CH;const g=c.getContext('2d',{willReadFrequently:false});g.imageSmoothingEnabled=false;const N=CH/32,x0=cx*N,z0=cz*N;c.wm=t3Ground(g,x0,z0,N);
+  const im=n=>SPR[n]&&IMG[SPR[n].src],lit=im('litter'),grit=im('dirt_grit'),dec=im('decor'),rock=(x,z)=>t3Lv(x,z)!==t3Lv(x,z-1.6)||t3Lv(x,z)!==t3Lv(x,z-3.4);
+  if(lit){const cw=SPR.litter.fw,ch=SPR.litter.fh;for(let j=-2;j<N+2;j++)for(let i=-2;i<N+2;i++){const X=x0+i,Z=z0+j;if(!LAYERS.dark(X,Z)||t3Way(X,Z)||t3Wet(X,Z)||t3Way(X+1,Z)||t3Way(X-1,Z))continue;const h=hash(X*13+5,Z*7+11),dr=fbm(X*.16+40,Z*.16+17),p=dr>.64?.62:dr>.55?.46:dr>.47?.3:.06;if(h>p||rock(X,Z))continue;
+      const d=t3Dist(X,Z);if(d==='ash'||d==='fen')continue;const r=hash(X+31,Z+17),q=hash(X*3+1,Z*5+2),pk=(a,n)=>a+((q*n)|0)%n,leafy=d!=='pine'&&d!=='rim';
+      const v=dr>.6&&leafy?(r<.45?pk(29,4):r<.8?pk(6,4):r<.9?pk(18,3):pk(23,3)):dr>.5&&leafy?(r<.4?pk(10,4):r<.65?pk(14,4):r<.85?pk(0,6):pk(18,3)):(r<.4?pk(26,3):r<.7?pk(23,3):r<.85?pk(18,3):pk(21,2));
+      g.drawImage(lit,v*cw,0,cw,ch,i*32+4+((hash(X,Z+3)*24)|0)-(cw>>1),j*32+4+((hash(X+5,Z)*24)|0)-(ch>>1),cw,ch);}}
+  if(grit){const gw=SPR.dirt_grit.fw,gh=SPR.dirt_grit.fh,nc=Math.round(grit.width/gw);for(let j=-1;j<N+1;j++)for(let i=-1;i<N+1;i++){const X=x0+i,Z=z0+j,w=t3Way(X,Z);if(w!==1&&w!==2&&w!==6)continue;const h=hash(X*11+3,Z*13+7),nr=!t3Way(X+1,Z)||!t3Way(X-1,Z)||!t3Way(X,Z+1)||!t3Way(X,Z-1);if(h>(nr?.34:.07))continue;
+      g.drawImage(grit,((hash(X+19,Z+23)*nc)|0)*gw,0,gw,gh,i*32+((hash(X,Z+31)*22)|0)-(gw>>1),j*32+((hash(X+37,Z)*22)|0)-(gh>>1),gw,gh);}}
+  if(dec){for(let j=0;j<N;j++)for(let i=0;i<N;i++){const X=x0+i,Z=z0+j;if(t3Way(X,Z)||t3Way(X+1,Z)||t3Way(X,Z+1)||t3Way(X+1,Z+1)||t3Wet(X,Z)||t3Wet(X+1,Z+1)||t3Wet(X+1,Z)||t3Wet(X,Z+1)||LAYERS.dark(X,Z)||rock(X,Z)||rock(X,Z+1))continue;
+      const h=hash(X*7+3,Z*5+1),nr=t3Way(X-1,Z)||t3Way(X+2,Z)||t3Way(X,Z-1)||t3Way(X,Z+2)||LAYERS.dark(X,Z+2)||LAYERS.dark(X+2,Z),dn=t3Dist(X,Z);if(dn==='ash'&&h<.9||h<(nr?.62:dn==='town'?.86:.8))continue;
+      const r=hash(X+2,Z+9),v=r<.45?(r*6.6|0)%3:r<.62?3+(r*10|0)%2:r<.82&&dn!=='fen'&&dn!=='rot'?5+(r*10|0)%2:7;g.drawImage(dec,v*16,0,16,16,i*32+((hash(X,Z+3)*16)|0),j*32+((hash(X+5,Z)*16)|0),16,16);}}
+  t3Rails(g,x0,z0,N);t3Decks(g,c,x0,z0,N);for(const f of T3.paint||[])try{f(g,x0,z0,N,c);}catch(e){}
+  chunkKeep(k,c);return c;}
+// the No. 9's line on the rim: sleepers square to it, two rails
+function t3Rails(g,x0,z0,N){for(const [kd,P] of T3.ways){if(kd!=='rail')continue;for(let i=0;i+1<P.length;i++){const a=P[i],b=P[i+1];if(Math.max(a[0],b[0])<x0-2||Math.min(a[0],b[0])>x0+N+2||Math.max(a[1],b[1])<z0-2||Math.min(a[1],b[1])>z0+N+2)continue;const L=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;
+      for(let s=0;s<L;s+=.42){const x=a[0]+ux*s,z=a[1]+uz*s;if(x<x0-2||x>x0+N+2||z<z0-2||z>z0+N+2)continue;const n=.8+hash(s*50|0,i)*.3;g.strokeStyle=`rgb(${74*n|0},${54*n|0},${40*n|0})`;g.lineWidth=5;g.beginPath();g.moveTo((x-uz*.85-x0)*32,(z+ux*.85-z0)*32);g.lineTo((x+uz*.85-x0)*32,(z-ux*.85-z0)*32);g.stroke();}
+      for(const sd of [-1,1])for(const [w,col] of [[4,'#241e22'],[2,'#a8a6ac']]){g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo((a[0]-uz*.5*sd-x0)*32,(a[1]+ux*.5*sd-z0)*32);g.lineTo((b[0]-uz*.5*sd-x0)*32,(b[1]+ux*.5*sd-z0)*32);g.stroke();}}}}
+// planks where a way crosses water: across a stream a footbridge as wide as its lane, and the boardwalk's own boards
+function t3Decks(g,c,x0,z0,N){let any=false;for(let j=-1;j<=N;j++)for(let i=-1;i<=N;i++){const k=t3I(x0+i,z0+j);if(k>=0&&((T3.dry&&T3.dry[k])||T3.way[k]===T3W.board))any=true;}if(!any)return;
+  const wg=c.wm&&c.wm.getContext('2d');
+  for(const [kd,P] of T3.ways){if(kd==='rail'||kd==='ferry')continue;const hw=T3HW[kd]+.12;for(let i=0;i+1<P.length;i++){const a=P[i],b=P[i+1];if(Math.max(a[0],b[0])<x0-3||Math.min(a[0],b[0])>x0+N+3||Math.max(a[1],b[1])<z0-3||Math.min(a[1],b[1])>z0+N+3)continue;const L=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;
+      for(let s=0;s<L;s+=.25){const x=a[0]+ux*s,z=a[1]+uz*s;const near=kd==='board'||t3At(T3.wat,x,z,0)||t3At(T3.wat,x+ux,z+uz,0)||t3At(T3.wat,x-ux,z-uz,0);if(!near)continue;const n=.78+hash((s*4)|0,i+7)*.3,dk=((s*4)|0)%9===4?.8:1;
+        const q=(w,col,o)=>{o.strokeStyle=col;o.lineWidth=w;o.beginPath();o.moveTo((x-uz*hw-x0)*32,(z+ux*hw-z0)*32);o.lineTo((x+uz*hw-x0)*32,(z-ux*hw-z0)*32);o.stroke();};
+        q(9,`rgb(${44},${30},${22})`,g);q(6.5,`rgb(${112*n*dk|0},${80*n*dk|0},${52*n*dk|0})`,g);if(wg){wg.globalCompositeOperation='destination-out';q(10,'#000',wg);wg.globalCompositeOperation='source-over';}}}}}
+function t3Redo(){chunks.clear();}
+// ---------------------------------------------------------------- the switch: the game asks the new ground from here on
+if(T3.on){t3Build();
+  LAYERS.water=(x,z)=>t3Wet(x,z)>0;LAYERS.tar=(x,z)=>t3Way(x,z)===7;LAYERS.walk=(x,z)=>t3Way(x,z)===4;LAYERS.gravel=(x,z)=>t3Way(x,z)===3;LAYERS.stone=(x,z)=>{const w=t3Way(x,z);return w===4||w===5||w===7||w===8;};
+  LAYERS.dirt=(x,z)=>{const w=t3Way(x,z);return w===1||w===2||w===3||w===6||w===10||w===11;};
+  LAYERS.dark=(x,z)=>{const k=t3I(x,z);if(k<0)return true;const w=T3.wood[k];if(!w)return false;const d=T3.plan.WD[w-1][2];return d>=.5&&fbm(x*.17+70,z*.17)>(d>.8?.3:.42);};
+  terr=function(x,z){if(t3Wet(x,z))return 'water';if(LAYERS.stone(x,z))return 'stone';if(LAYERS.dirt(x,z))return 'dirt';return 'grass';};
+  B.x0=-282;B.x1=318;B.z0=-309;B.z1=330;
+  const _ch=chunk;chunk=function(cx,cz){if(S.room||cx*(CH/32)>=600)return t3Black();return t3Chunk(cx,cz);};T3.oldChunk=_ch;
+  // what stops you: today's circles, boxes and lines, then the ground itself (t3Stop); the old valley's ponds and creeks no longer do.
+  // Pushed off the water or a face, you are put back on the nearest open ground, toward where you came from when that is as near
+  collide=function(p,r){const A=cgNear(p.x,p.z,r+1.2);
+    for(const c of A.c){const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz),m=c.r+r;if(d<m&&d>1e-5){p.x=c.x+dx/d*m;p.z=c.z+dz/d*m;}}
+    for(const q of A.r){const cx=clamp(p.x,q.x0,q.x1),cz=clamp(p.z,q.z0,q.z1),dx=p.x-cx,dz=p.z-cz,d=Math.hypot(dx,dz);if(d<r){if(d>1e-5){p.x=cx+dx/d*r;p.z=cz+dz/d*r;}else{const l=p.x-q.x0,rr=q.x1-p.x,t=p.z-q.z0,bb=q.z1-p.z,mn=Math.min(l,rr,t,bb);if(mn===l)p.x=q.x0-r;else if(mn===rr)p.x=q.x1+r;else if(mn===t)p.z=q.z0-r;else p.z=q.z1+r;}}}
+    for(const s of A.s){const dx=s.x2-s.x1,dz=s.z2-s.z1,L=dx*dx+dz*dz||1,t=clamp(((p.x-s.x1)*dx+(p.z-s.z1)*dz)/L,0,1),cx=s.x1+dx*t,cz=s.z1+dz*t,ex=p.x-cx,ez=p.z-cz,d=Math.hypot(ex,ez),m=s.r+r;if(d<m&&d>1e-5){p.x=cx+ex/d*m;p.z=cz+ez/d*m;}}
+    if(p.x>=600)return;p.x=clamp(p.x,B.x0+1,B.x1-1);p.z=clamp(p.z,B.z0+1,B.z1-1);
+    if(!t3Stop(p.x,p.z)){p._t3x=p.x;p._t3z=p.z;return;}
+    const lx=p._t3x,lz=p._t3z;if(lx!==undefined&&Math.hypot(lx-p.x,lz-p.z)<.7){if(!t3Stop(p.x,lz)){p.z=lz;return;}if(!t3Stop(lx,p.z)){p.x=lx;return;}p.x=lx;p.z=lz;return;}
+    for(let rr=.25;rr<7;rr+=.25)for(let a=0;a<16;a++){const x=p.x+Math.cos(a/8*Math.PI)*rr,z=p.z+Math.sin(a/8*Math.PI)*rr;if(!t3Stop(x,z)){p.x=x;p.z=z;p._t3x=x;p._t3z=z;return;}}};
+  if(typeof SH!=='undefined'){const _co=collide;SH.base&&(SH.base.collide=_co);   // (sh1.js lets her stand closer to the one trunk she is cutting: the same rule over the new ground)
+    collide=function(p,r){const X=SH.relax;if(p!==P||!X)return _co.apply(this,arguments);const c=X.c,d=Math.hypot(p.x-c.x,p.z-c.z);if(!X.done&&P.walkTo!==X.w)X.done=true;if(X.o.hide||X.done&&d>=X.r0+r-1e-6){SH.relax=null;return _co.apply(this,arguments);}
+      const was=c.r;c.r=Math.min(X.r0,Math.max(0,X.d-r-1e-4));try{return _co.apply(this,arguments);}finally{c.r=was;}};}
+  v3Part('terrain');}
