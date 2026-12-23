@@ -16,9 +16,14 @@ WHAT = {
     'wes': 'WES, seventeen, the sheriff\'s son, apprentice at the garage: all legs, slouching, bored, good at his work (wes)',
     'tobias': 'TOBIAS, nine, somebody\'s little brother: loud, scruffy, never still (tobias)',
     'bram': 'BRAM, a boy of twelve, a farmer\'s son: climbs trees, draws what he sees from them, forgets his shoes (bram)',
+    'corwin': 'CORWIN, who keeps the filling station by the lake, about fifty: thin, polite, a few decades behind the times, never sleeps (corwin)',
+    'finn': 'FINN, nine, a grandmother\'s boy from the river: cheerful, always down at the water (finn)',
+    'lyle': 'DR ASHBY, about sixty, the doctor for two villages: upright, tidy, on his rounds (lyle)',
+    'quinn': 'BROTHER QUINN, fifty-four, a lay preacher at a village chapel: quiet, wary, given to prayer (quinn)',
 }
 BY_DAY = {'gideon': 'Gideon a hammer', 'abel': 'Abel a sack of flour', 'otto': 'Otto a creel with a fish in it',
-          'ezra': 'Ezra a white hen', 'wes': 'Wes a rag in his back pocket', 'bram': 'Bram a drawing pad'}
+          'ezra': 'Ezra a white hen', 'wes': 'Wes a rag in his back pocket', 'bram': 'Bram a drawing pad',
+          'corwin': 'Corwin a petrol can', 'finn': 'Finn a flat stone', 'lyle': 'Dr Ashby his bag', 'quinn': 'Brother Quinn a cross on a cord'}
 BRIEF = '''THE TOWN'S MEN, GROUP %(n)s, ROUND 1: %(names)s. World sprites for a farming game with a horror story, one art pixel per game unit,
 every pixel typed by hand, seen at 1x on a 640 x 360 screen (shown enlarged on the player's display). Each frame is 48 x 64 px with the soles
 on one row; the light is top left in every facing. Columns run S (facing us), E, N (from behind), W, unless a sheet says otherwise.
@@ -53,9 +58,12 @@ Give each man one FIRST FIX, name the best and the weakest facing of each, and m
 ORDER = {'gideon': {'': 'tn', '_night': 'nt', '_head': 'tn'}, 'abel': {'': 'nt', '_night': 'nt', '_head': 'tn'},
          'otto': {'': 'nt', '_night': 'tn', '_head': 'nt'}, 'dunn': {'': 'tn', '_night': 'tn', '_head': 'nt'},
          'ezra': {'': 'nt', '_night': 'tn', '_head': 'tn'}, 'wes': {'': 'tn', '_night': 'tn', '_head': 'nt'},
-         'tobias': {'': 'tn', '_night': 'nt', '_head': 'nt'}, 'bram': {'': 'nt', '_night': 'nt', '_head': 'tn'}}
+         'tobias': {'': 'tn', '_night': 'nt', '_head': 'nt'}, 'bram': {'': 'nt', '_night': 'nt', '_head': 'tn'},
+         'corwin': {'': 'tn', '_night': 'nt', '_head': 'nt'}, 'finn': {'': 'nt', '_night': 'nt', '_head': 'tn'},
+         'lyle': {'': 'nt', '_night': 'tn', '_head': 'tn'}, 'quinn': {'': 'tn', '_night': 'tn', '_head': 'nt'}}
 COLD = [('otto', 't'), ('dunn', 'n'), ('gideon', 'n'), ('abel', 't'), ('dunn', 't'), ('otto', 'n'), ('abel', 'n'), ('gideon', 't'),
-        ('bram', 'n'), ('wes', 't'), ('ezra', 't'), ('tobias', 'n'), ('wes', 'n'), ('bram', 't'), ('tobias', 't'), ('ezra', 'n')]
+        ('bram', 'n'), ('wes', 't'), ('ezra', 't'), ('tobias', 'n'), ('wes', 'n'), ('bram', 't'), ('tobias', 't'), ('ezra', 'n'),
+        ('finn', 't'), ('quinn', 'n'), ('corwin', 't'), ('lyle', 'n'), ('quinn', 't'), ('corwin', 'n'), ('lyle', 't'), ('finn', 'n')]
 
 
 def today(who, f):
@@ -93,5 +101,5 @@ def review(out, who):
     P.save(P.on_grass(line, night=True), p('scale_on_grass_night'), (1, 3))
     P.save(P.grid([[M.rgba(w, f, 0, 'idle', True) for w in who] for f in F]), p('funeral'))
     with open(p('brief.txt'), 'w') as fh:
-        fh.write(BRIEF % {'n': M.WHO.index(who[0]) // 4 + 1, 'earlier': {0: 'four', 4: 'eight'}[len(first)], 'names': ', '.join(w.upper() for w in who), 'cold': 2 * len(who), 'what': '\n'.join('       ' + WHAT[w] for w in who),
+        fh.write(BRIEF % {'n': M.WHO.index(who[0]) // 4 + 1, 'earlier': {0: 'four', 4: 'eight', 8: 'twelve'}[len(first)], 'names': ', '.join(w.upper() for w in who), 'cold': 2 * len(who), 'what': '\n'.join('       ' + WHAT[w] for w in who),
                           'day': 'By day they have with them: ' + ', '.join(BY_DAY[w] for w in who if w in BY_DAY)})

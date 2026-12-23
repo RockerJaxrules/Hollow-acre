@@ -7630,6 +7630,11 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the pattern almost goes. Hair is five or six big locks; even strokes are straw.
 - [P3 the town's men 2, my own notes] **A blow seen from behind is three places for the hammer**: on the iron over his head, up, and HANGING DOWN HIS BACK from a bent
   elbow. The last one sells it: up and down alone differ by 8 px and read as a wave. He stretches a px as it goes back and drops one as it lands.
+- [P3 the town's men 3, my own notes] **Hair to the jaw over a long coat is a woman in a dress**, whatever the face does. Ears, a shaved nape and a grey jaw
+  make him a man again; a coloured coat needs them more than a black one.
+- [P3 the town's men 3, my own notes] **A thing he carries is placed by his hand in EACH facing.** Turned round with the drawing it hangs a foot in front of him side
+  on. And it hangs: a can that stands on the ground sinks into it when he breathes.
+- [P3 the town's men 3, my own notes] **Grey at the temples is a step off the hair, not off the metal**: two cold light px in dark hair are headphones.
 - [P4.9 creatures, r6] **A failed pose is drawn from its bare outline, not from itself.** The side growl was mended twice and stayed a boar. Typed as one flat
   outline beside his stand and a boar, it was a dog on the second try: a dip behind the skull, a stop at the brow, a narrowing muzzle, a tucked belly, a
   stiff tail. No colour before the outline reads.
