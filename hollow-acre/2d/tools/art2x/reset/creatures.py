@@ -101,7 +101,7 @@ def hollow_parts(pose, f):
         return L + [('bar', 0, 0)] + arms + [(coat, 0, 0), ('ropes_S', 0, 0)] + post_head(pose, f)
     neck, arm, hand = 'neck_' + f, 'arm_' + f, 'hand_' + f
     if pose == 'stand':                      # side on, one stick stands behind the other
-        return [('leg_' + f, 0, 0), (neck, 0, 0), (coat, 0, 0), (hand, 0, 0), (arm, 0, 0), (head, 0, 0), (stem, 7 * e, -2)]
+        return [('legfar_' + f, 0, 0), ('leg_' + f, 0, 0), (neck, 0, 0), (coat, 0, 0), (hand, 0, 0), (arm, 0, 0), (head, 0, 0), (stem, 7 * e, -2)]
     L, R = ('L', 'R') if f == 'E' else ('R', 'L')
     return [('backstub_' + f, 0, 0), ('upright', -3 * e, 0), ('mound', -3 * e, 0), ('leg_' + f, e, -12), (neck, 0, 0), (coat, 0, 0),
             ('hand_' + L, 23 * e, -24), ('postarm_' + f, 0, 0)] + post_head(pose, f)
@@ -129,11 +129,11 @@ CROW_POSES = {'perch': [('legs', 0, 0), ('perch', 0, -1), ('head_R', 0, -1)],
               'turned': [('legs', 0, 0), ('perch', 0, -1), ('head_L', 0, 0)],      # come close and they all look back at you
               'fly0': [('farwing_up', 0, 0), ('fly_body', 0, 0), ('wing_up', 0, 0)],
               'fly1': [('farwing_level', 0, 0), ('fly_body', 0, 0), ('wing_level', 0, 0)],
-              'fly2': [('farwing_down', 0, -2), ('fly_body', 0, -2), ('tail_fan', 0, -2), ('wing_down', 0, -2)]}      # the body rises on the down beat
+              'fly2': [('farwing_down', 0, -2), ('fly_body', 0, -2), ('wing_down', 0, -2)]}      # the body rises on the down beat
 TUCK_POSES = {('stand', 'E'): [('far_E', 0, 0), ('tail_E', 0, 0), ('body_E', 0, 0), ('hind_E', 0, 0), ('hip_E', 0, 0), ('fore_E', 0, 0), ('head_E', 0, 2)],
               ('sit', 'E'): [('sittail_E', 0, 0), ('sitfar_E', 0, 0), ('sit_E', 0, 0), ('head_E', -3, -3)],
               ('growl', 'E'): [('far_E', 0, 0), ('tailstiff_E', 0, 0), ('body_E', 0, 0), ('hackles_E', 0, 0), ('hind_E', 0, 0),
-                               ('brace_E', 0, 0), ('growlcollar_E', 0, 0), ('growl_E', 0, 0)],
+                               ('brace_E', 0, 0), ('growl_E', 0, 0), ('growlcollar_E', 0, 0)],
               ('stand', 'S'): [('body_S', 0, 0), ('head_S', 0, 0)],
               ('sit', 'S'): [('sit_S', 0, 0), ('head_S', 0, -2)],
               ('growl', 'S'): [('growlbody_S', 0, 0), ('growl_S', 0, 2)]}

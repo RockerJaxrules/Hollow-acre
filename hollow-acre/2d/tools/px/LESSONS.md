@@ -7432,3 +7432,13 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   reads at once. (5) A
   drape is one lit edge crossing the body and a shadow under it; more lines are a leaf or a net. (6) A pace is part of a person: work out the
   speed at which the drawn feet hold the ground (px a frame x frames a second / 32) and give THAT to the game, not the other way round.
+- [P4.9 creatures, the r5 verdict] **Red on an animal belongs where a collar can be: level, under the jaw, with the tag bright.** The same band run
+  slantwise over the shoulder was read as a gash by both critics, whole edges or not. (Corrects r5's "a collar is a band edge to edge".)
+- [P4.9 creatures, the r5 verdict] **Spikes along the whole back make a boar.** Hackles are one low ragged ridge behind the neck, a px or two high,
+  with the back's own outline before and after it.
+- [P4.9 creatures, the r5 verdict] **A thing that comes at you is a new drawing each frame, longer, lower and bigger.** The same arm moved a pixel
+  is a stiff arm. The same goes for a sleeve seen from the front in a walk: 5 px longer forward, 5 shorter back.
+- [P4.9 creatures, the r5 verdict] **A dark line that crosses a face becomes hair.** A pumpkin's rib between the eyes was a fringe and the shaded lip a
+  moustache. Let the rib be a change of plane there, and keep the rind's own colour between eye and mouth.
+- [P4.9 creatures, the r5 verdict] **Breathing in lifts the head; it never lowers it onto the collar.** One px down hid the whole band.
+- [P4.9 creatures, the r5 verdict] A tail seen from behind hangs to one side and comes out past the body, or it is a trunk between two ears.

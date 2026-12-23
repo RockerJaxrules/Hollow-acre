@@ -42,7 +42,7 @@ HOLLOW_PAL = {
     'a': '#191420', 'b': '#2b2535', 'c': '#454054', 'd': '#8277b0',
     'r': '#2c0f20',                                      # the dried seam: near-black plum, barely redder than the coat
     # the rind: capped under the candle (LESSONS A0 r2b: the light source must be the brightest thing)
-    'k': '#3f181d', 'l': '#642b22', 'm': '#894425', 'n': '#ab6635',
+    'k': '#451a16', 'l': '#6d2f1b', 'm': '#8c4823', 'n': '#ae6934',
     # the candle: the cut's lit wall, the glow, the flame
     'x': '#dd6f1e', 'y': '#ffb83e', 'z': '#fff0b4',
     # wood: dark, mid, lit
@@ -137,30 +137,30 @@ HOLLOW['head_E'] = """
 17 42-65:o2n6m4km3kl5o2
 18 41-66:on6lm4lkm4kl5ko
 19 40-67:on5ln2m4lkm4lkl4k2o
-20 39-68:on4k2n3m4lkm4lkl4k3o
-21 38-69:on5ln4m3lkm5l2kl4k3o
-22 38-70:on4ln4m4lkm5l2kl4k4o
+20 39-68:on4k2n3m4lkm4l6k3o
+21 38-69:on5ln4m3lkm5l7k3o
+22 38-70:on4ln4m4lkm5l7k4o
 23 37-71:on4ln4m5lkm5l2kl5k4o
 24 37-71:on4ln3m6lkm5l2kl5k4o
-25 36-72:on4ln4m5lkm6l3kl4k5o
-26 36-73:on3mln3m6lkm6l3kl4kyk4o
-27 35-73:omn3ln3m7lkm6l3kl4kyxk3o
-28 35-73:omn3ln2m8lkm5kykl2kl3kzyk3o
-29 35-73:om2n2lm5km4lkm5kzykl2kl2k2zyxko
-30 36-73:om3lm4k2m4lkm5kz2yk2l4kz2yko
+25 36-72:on4ln4m5lkm6l8k5o
+26 36-73:on3mln3m6lkm6l8kyk4o
+27 35-73:omn3ln3m7lkm6l8kyxk3o
+28 35-73:omn3ln2m8lkm5kykl6kzyk3o
+29 35-73:om2n2lm5km4lkm5kzykl5k2zyxko
+30 36-73:om3lm4k2m4lkm5kz2ykl5kz2yko
 31 37-72:om2lm4km5lkm5kz3ykl5kzyo
 32 37-72:om2lm10lkm4lkz4ykl4ky2o
 33 36-72:om3lm9l2km3l2kz5ykl3k2xo
 34 36-72:olm2lm8l3km3l2kz6ykl2k3o
 35 37-71:olm2lm7l3km2l2kyz6yxk4o
 36 37-70:olmlm6l4k2ml3kx2y3zy2k4o
-37 38-69:ol3m4l4k3ml3kx7k4o
-38 39-68:ol3m3l4k3l4k11o
-39 40-68:ol8k5lkzk11o
-40 41-68:ol8k4lkz2k4zk5o
-41 42-68:o2l6k4lkz2yk2yzyk2yxo
-42 44-67:o2l3k5lkyz2y2z3y3o
-43 46-66:o2k5l4kx2y2x4o
+37 38-69:ol3m4l4k3ml3kx7kl2ko
+38 39-68:ol3m3l4k3l13k2o
+39 40-68:ol8k5lkzkl8k2o
+40 41-68:ol8k4lkz2k3l3k4o
+41 42-68:o2l6k4lkz3yk2lk2y2xo
+42 44-67:o2l3k5lkyz3y7o
+43 46-66:o2k5l4kxy3x4o
 44 48-65:o18
 """
 HOLLOW['head_W'] = """
@@ -170,14 +170,14 @@ HOLLOW['head_W'] = """
 18 29-54:on6ln3mkm4lkm2l3ko
 19 28-55:on6ln4lkm5l2kml3ko
 20 27-56:on7ln4lkn2m4l2k2l3ko
-21 26-57:on7ln4m2lkn2m4l2kl4ko
-22 25-57:on7mln4m2lkn3m3l3kl3ko
-23..24 24-58:on2mn5mln3m3lkn3m5l2kl2k2o
+21 26-57:on7mn4m2lkn2m4l2kl4ko
+22 25-57:on7m2n4m2lkn3m3l3kl3ko
+23..24 24-58:on2mn5m2n3m3lkn3m5l2kl2k2o
 25 23-59:on3mn4mln4m4lkn3m4l3kl2k2o
 26 22-59:on3kykn3mln3m5lkn3m4l3kl2k2o
 27 22-60:on2kxykn2m2ln3m5lkn3m5l3kl2k2o
 28 22-60:on2kyzkm3lm2kykm4lkn2m6l3kl2k2o
-29 22-60:onxyzk2m2lm2kyzkm4lkm8l3kl2k2o
+29 22-60:onxyzk2m5kyzkm4lkm8l3kl2k2o
 30 22-59:omyz2km4lkyz2km4lkm6k2l3kl2ko
 31 23-58:oyzkm5kyz3km4lkm7l4kl2o
 32 23-58:oy2km4kyz4km4lkm6l5kl2o
@@ -186,12 +186,12 @@ HOLLOW['head_W'] = """
 35 24-58:om3kxyz6yklm2lkm4l6k4o
 36 25-58:om2kxy2zy3x2kl4k2l8k4o2
 37 26-57:omlkx8kl4k3l8k3o
-38 27-56:ok11l4k3l7k3o
-39 27-55:ok11zklk4l7k2o
-40 27-54:ok5zk4z2klk4l6k2o
-41 27-53:oxyk2yzyk2yz2klk2l8o2
-42 28-51:oy3z3y2z2yklk2l6o2
-43 29-49:ox4y2x2kl4k5o2
+38 27-56:oklm8l4k4l7k3o
+39 27-55:okl2m5l2kzklk4l7k2o
+40 27-54:ok4l3k3z2klk4l6k2o
+41 27-53:oxy2k2lk2yz3klk2l8o2
+42 28-51:oy7z3yklk2l6o2
+43 29-49:ox4y3xkl4k5o2
 44 30-47:o18
 """
 HOLLOW['head_N'] = """
@@ -633,24 +633,27 @@ HOLLOW['arm_L'] = """
 88 30-38:od2c2b3a
 89..90 30-38:odc2b3a2
 91 29-37:od2c2b2a2
-92 28-36:od2c2b2a2
-93..94 28-35:odc2b2ao
-95 27-34:od2c2bao
-96..97 26-33:odc2b2ao
-98 25-33:od2c2b2ao
-99..100 24-32:od2c2b2ao
-101..102 23-32:od2c2b3ao
-103 23-32:oa2c3b2ao
-104 23-31:odca2b2ao
-105 23-30:odc2abao
-106..109 23-29:odc2bao
-110..115 22-28:odc2bao
-116..120 22-27:odcbao
-121..122 21-27:od2cbao
-123..124 20-27:od2c2bao
-125 20-28:od2c2b2ao
-126 19-28:odcoc2obao
-127 20-21:o2 23-24:o2 26-27:o2
+92 29-36:odc2b2a2
+93 28-36:od2c2b2ao
+94..95 28-35:odc2b2ao
+96 27-35:od2c2b2ao
+97 27-34:odc2b2ao
+98 26-34:od2c2b2ao
+99 26-33:odc2b2ao
+100 25-33:od2c2b2ao
+101..102 25-33:odc2b3ao
+103 25-33:oa2c3bao
+104 25-34:odca2b2ao2
+105 25-33:odc2abao2
+106..109 25-32:odc2bao2
+110..115 24-31:odc2bao2
+116..117 24-30:odcbao2
+118..120 24-29:odcbao
+121..122 23-29:od2cbao
+123..124 22-29:od2c2bao
+125 22-30:od2c2b2ao
+126 21-30:odcoc2obao
+127 22-23:o2 25-26:o2 28-29:o2
 """
 HOLLOW['arm_R'] = """
 74 54-57:o4
@@ -663,59 +666,60 @@ HOLLOW['arm_R'] = """
 85..87 56-64:adc2b2a2o
 88..90 57-65:adc2b2a2o
 91 58-66:adc2b2a2o
-92..93 59-67:adc2b2a2o
-94 60-67:adc2b2ao
-95 61-68:odc2b2ao
-96..97 62-69:odc2b2ao
-98..99 63-70:odc2b2ao
-100 64-71:odc2b2ao
-101..102 65-72:odc2b2ao
-103..104 65-73:odc2b2a2o
-105..107 65-74:odc2b3a2o
-108 65-74:obcb2a4o
-109 66-74:ocb3a3o
-110..113 67-74:ocb2a3o
-114..122 68-74:ocb2a2o
-123..124 68-75:ocb3a2o
-125..126 68-76:oc2b3a2o
-127 68-77:ocbob2oa2o
-128 69-70:o2 72-73:o2 75-76:o2
+92..94 59-67:adc2b2a2o
+95 60-67:adc2b2ao
+96 60-68:odc2b2a2o
+97 61-68:odc2b2ao
+98 61-69:odc2b2a2o
+99 62-69:odc2b2ao
+100 61-70:o2dc2b2a2o
+101..102 62-70:o2dc2b2ao
+103..104 63-71:odc2b2a2o
+105..107 63-72:odc2b3a2o
+108 63-72:obcb2a4o
+109 63-71:ocb3a3o
+110..113 64-71:ocb2a3o
+114..122 65-71:ocb2a2o
+123..124 65-72:ocb3a2o
+125..126 65-73:oc2b3a2o
+127 65-74:ocbob2oa2o
+128 66-67:o2 69-70:o2 72-73:o2
 """
 HOLLOW['hand_L'] = """
-125 21-26:otqtso
-126 20-26:oq2t2so
-127 19-27:oqtqt2s2o
-128 18-28:oqtqt2qts2o
-129 17-30:oqt2qtqtqtsto2
-130 16-31:oqtoqtoqtoqsotso
-131 15-31:oqtoqto2qtoqsotso
-132 14-31:oqto2qto2qto2qsoto
-133 13-16:oqso 18-31:oqto2qto2qsoto
-134 13-15:oto 18-20:oqo 22-24:oqo 27-31:oqoto
-135 13-15:oto 17-19:oto 22-24:oto 27-31:otoso
-136 13-15:oso 17-19:oto 22-24:oto 27-30:otoo
-137 13-15:oso 17-19:oso 22-24:oto 26-28:oto
-138 14-14:o 17-19:oso 22-24:oso 26-28:oso
-139 18-18:o 22-24:oso 27-27:o
-140 23-23:o
+125 23-28:otqtso
+126 22-28:oq2t2so
+127 22-29:oqtqt2so
+128 21-30:oqtqtqt2so
+129 21-31:oqtqtqtqtso
+130 20-32:oqtoqtqtoqtso
+131 20-32:oqoqtoqtoqsto
+132 19-32:oqtoqtoqtoqoto
+133 19-21:oqo 23-32:oqo2qto2to
+134 18-21:oqto 23-25:oqo 27-32:oqo2to
+135 18-20:oto 22-25:oqto 27-32:oqo2so
+136 18-20:oto 22-24:oto 27-29:oto 31-31:o
+137 18-20:oso 22-24:oto 27-29:oto
+138 19-21:oso 23-25:oso 27-29:oso
+139 20-20:o 23-25:oso 27-29:oso
+140 24-24:o 28-28:o
 """
 HOLLOW['hand_R'] = """
-125 69-74:otqtso
-126 69-75:oqt2s2o
-127 68-76:oqtqt2s2o
-128 67-77:otqtqt2qtso
-129 66-78:otsqtqtqt2s2o
-130 64-79:oqtoqtoqtoqtoqso
-131 64-80:oqsoqtoqto2qtoqso
-132 64-81:otoqso2qto2qto2qso
-133 64-77:otoqso2qto2qto 79-82:oqso
-134 64-68:otoqo 70-72:oqo 75-77:oqo 80-82:oto
-135 64-68:osoto 70-72:oto 76-78:oto 80-82:oto
-136 65-68:o2to 70-72:oto 76-78:oto 80-82:oso
-137 67-72:oto2to 76-78:oso 80-82:oso
-138 67-72:oso2so 76-78:oso 81-81:o
-139 68-68:o 70-72:oso 77-77:o
-140 71-71:o
+125 68-73:otqtso
+126 68-74:oqt2s2o
+127 67-74:oqtqt2so
+128 66-75:oqt2qtqtso
+129 65-76:oqtqtqtqtqso
+130 64-77:oqtoqtqtoqtoso
+131 64-78:oqtoqtoqtoqtoso
+132 64-78:oqo2qtoqtoqtoso
+133 64-78:oto2qto2qo3qto
+134 64-69:oto2qo 71-73:oqo 75-78:o2to
+135 64-69:oso2qo 71-74:oqto 76-78:oto
+136 65-65:o 67-69:oto 72-74:oto 76-78:oto
+137 67-69:oto 72-74:oto 76-78:oso
+138 67-69:oso 71-73:oso 75-77:oso
+139 67-69:oso 71-73:oso 76-76:o
+140 68-68:o 72-72:o
 """
 HOLLOW['arm_E'] = """
 73 48-52:ad2ca
@@ -742,30 +746,32 @@ HOLLOW['arm_W'] = """
 130 41-41:o 43-45:o3 47-48:o2
 """
 HOLLOW['hand_E'] = """
-128 48-53:oqt2so
-129 47-53:oqtqtso
-130 47-54:oqtqt2so
-131 46-54:oqtqtqtso
-132 45-55:oqtoqotsoto
-133 45-55:oto2to2toto
-134 45-54:oqtoqto2to
-135..136 46-54:oto2to2to
-137 46-54:oso2to2so
-138 47-47:o 49-51:oso 53-53:o
-139 50-50:o
+128 48-52:oqtso
+129 48-53:oqt2so
+130 47-53:oqtqtso
+131 47-54:oqtqt2so
+132 46-54:oqtoqtoso
+133 46-54:oqo2qo2to
+134 46-48:oto 50-54:oqoto
+135 46-48:oto 50-54:oqoso
+136 46-48:oso 50-52:oto 54-54:o
+137 47-49:oso 51-53:oto
+138 48-48:o 51-53:oso
+139 52-52:o
 """
 HOLLOW['hand_W'] = """
-128 42-47:oqt2so
-129 42-48:oqtqtso
-130 41-48:oqtqt2so
-131 41-49:oqtqtqtso
-132 40-50:otoqtototso
-133 40-50:ototo2to2to
-134 41-50:oto2qtotso
-135..136 41-49:oto2to2to
-137 41-49:oso2to2so
-138 42-42:o 44-46:oso 48-48:o
-139 45-45:o
+128 43-47:oqtso
+129 42-47:oqt2so
+130 42-48:oqtqtso
+131 41-48:oqtqt2so
+132 41-49:oqtoqtoso
+133 41-49:oto2qo2to
+134 41-45:otoqo 47-49:oto
+135 41-45:osoqo 47-49:oto
+136 41-41:o 43-45:oto 47-49:oso
+137 42-44:oto 46-48:oso
+138 42-44:oso 47-47:o
+139 43-43:o
 """
 
 # two thin sticks
@@ -1200,11 +1206,11 @@ CROW['perch'] = """
 """
 CROW['fly_body'] = """
 8 15-18:o4
-9 7-20:o8c2b2o2
-10 3-21:o4b4c5bebqo2
-11 2-22:ob9c2b4aq2po
-12 2-21:oa3b8a5o3
-13 3-18:o4a9o3
+9 9-20:o6c2b2o2
+10 4-21:o5b2c5bebqo2
+11 2-22:o2b8c2b4aq2po
+12 1-21:ob2a3b7a5o3
+13 2-18:o5a9o3
 14 7-15:o9
 """
 CROW['wing_up'] = """
@@ -1381,13 +1387,10 @@ TUCK['sittail_E'] = """
 36 2-10:o9
 """
 TUCK['hackles_E'] = """
-12 20-20:o
-13 15-15:o 19-21:oDo 24-24:o
-14 14-16:oDo 18-25:oDC2o2Do 28-29:o2
-15 13-30:oDC2oDC3oDC2o2DCo
-16 12-31:oDC3DC4DC4DC3o
-17 11-30:o2C17o
-18 13-26:D14
+15 20-21:o2 24-25:o2 29-30:o2
+16 17-31:o3C2o2C2o3C2o
+17 16-31:oC14o
+18 17-29:D2C2D2C2D2C2D
 """
 TUCK['growl_E'] = """
 17 31-37:o7
@@ -1395,29 +1398,22 @@ TUCK['growl_E'] = """
 19 27-41:o2E5D3H2Do2
 20 24-43:o3C5D3o3DCDo3
 21 23-45:oC7BD4wkoCH3o3
-22 23-46:oC6B2D5C2GH4o3
-23 24-46:oB6oD4C2GH4Go3
-24 25-45:o6D5Co2H3G2o2
-25 29-44:oD5Com2w2o4
-26 29-41:oD4C2om2w2o
-27 29-41:oD4C2om3wo
-28 29-40:oD4C2om3o 43-44:o2
-29 29-40:oD3C3om3o 42-45:ow2o
-30 29-45:oC6oG2m2o2w2o
-31 30-45:oC5oG8o
-32 31-44:o6G7o
-33 37-43:o7
+22 23-46:oC6B2D5C2H2CH2o3
+23 24-46:oB6oD5C2GC2HGo3
+24 25-46:o6D6Co9
+25 29-46:oD7Cow2mw2mwo
+26 29-46:oD6C2om2w2mw2o
+27 29-46:oD5C2G2o8
+28 30-45:o6G8o2
+29 35-43:o9
 """
 TUCK['growlcollar_E'] = """
-18 21-24:Br2B
-19..20 20-23:Br2B
-21..22 20-23:BrRB
-23 20-24:Br2RB
-24 21-25:Br3B
-25 22-28:Br5R
-26 23-28:Br3R2
-27 24-28:Bt2B2
-28 25-26:t2
+26 27-32:D2B2C2
+27 27-34:D2oBC4
+28 27-36:D2or6R
+29 29-36:oR2rt2Ro
+30 30-36:o3t2o2
+31 32-34:o3
 """
 TUCK['brace_E'] = """
 29 26-33:D5C2o
@@ -1521,16 +1517,15 @@ CROW['head_R'] = """
 11 19-21:o3
 """
 CROW['head_L'] = """
-5 14-17:o4
-6 13-18:oc2b2o
-7 10-18:o3ceb3o
-8 9-18:opq2cb3ao
-9 10-20:o3cb3ao3
-10 13-21:cb4c2bo
-11 15-21:b5ao
-12 16-21:b3a2o
-13 17-20:a3o
-14 17-19:o3
+3 13-16:o4
+4 11-17:o2cb3o
+5 9-18:o2qceb4o
+6 8-18:opq2b5ao
+7 9-18:o4b4ao
+8 13-18:ob3ao
+9 12-19:ocb4ao
+10 11-19:c2b5ao
+11 11-19:cb5a2o
 """
 TUCK['tailstiff_E'] = """
 19 5-7:o3
@@ -1582,31 +1577,26 @@ HOLLOW['walk3_E'] = """
 161..164 40-43:owvo
 """
 HOLLOW['walk5_E'] = """
-128..131 47-50:owvo
-132..136 48-51:owvo
-137..141 49-52:owvo
-142..144 50-53:owvo
-145 49-53:ow2vo
-146 48-53:ow2v2o
-147 47-52:ow2v2o
-148 46-51:ow2v2o
-149 45-50:ow2v2o
-150 44-49:ow2v2o
-151 43-48:ow2v2o
-152 42-47:ow2v2o
-153 41-46:ow2v2o
-154 40-45:ow2v2o
-155 39-44:ow2v2o
-156 38-43:ow2v2o
-157 37-42:ow2v2o
-158 36-41:ow2v2o
-159 35-40:ow2v2o
-160 35-40:owv2uo
-161 36-40:ov2uo
-162 36-41:o2v2uo
-163 38-42:ov2uo
-164 39-43:o2vuo
-165 41-43:o3
+128..133 47-50:owvo
+134..140 48-51:owvo
+141..145 49-52:owvo
+146 48-52:o2wvo
+147 47-52:ow3vo
+148 45-52:o2w2v3o
+149 44-52:ow3v3uo
+150 42-51:o2w3v2uo2
+151 41-49:ow3v2uo2
+152 40-47:ow3v2uo
+153 38-46:o2w3v2uo
+154 37-45:ow3v2uo2
+155 36-43:ow3v2uo
+156 35-42:ow2v2uo2
+157 35-40:owv2uo
+158..160 35-39:owvuo
+161..162 36-40:owvuo
+163 36-41:owv2uo
+164 37-41:o2vuo
+165 39-40:o2
 """
 HOLLOW['walk6_E'] = """
 128..129 48-51:owvo
@@ -1670,34 +1660,34 @@ HOLLOW['ropes_loose'] = """
 89 16-16:o
 """
 HOLLOW['hand_L2'] = """
-125 21-26:otqtso
-126 20-26:oq2t2so
-127 19-27:oqtqt2s2o
-128 18-28:oqtqt2qts2o
-129 17-30:oqt2qtqtqtsto2
-130 16-31:oqtoqtoqtoqsotso
-131 15-31:oqtoqto2qtoqsotso
-132 14-31:oqto2qto2qto2qsoto
-133 13-16:oqso 18-31:oqto2qto2qsoto
-134 13-15:oto 18-20:oqo 22-24:oqo 27-31:oqoto
-135 13-15:oto 17-19:oto 22-24:oto 27-31:otoso
-136 13-15:oso 17-19:oto 22-24:oso 27-30:otoo
-137 13-15:oso 17-19:oso 23-23:o 26-28:oto
-138 14-14:o 17-19:oso 26-28:oso
-139 18-18:o 27-27:o
+125 23-28:otqtso
+126 22-28:oq2t2so
+127 22-29:oqtqt2so
+128 21-30:oqtqtqt2so
+129 21-31:oqtqtqtqtso
+130 20-32:oqtoqtqtoqtso
+131 20-32:oqoqtoqtoqsto
+132 19-32:oqtoqtoqtoqoto
+133 19-21:oqo 23-32:oqo2qto2to
+134 18-21:oqto 23-25:oqo 27-32:oso2to
+135 18-20:oto 22-25:oqto 28-32:o3so
+136 18-20:oto 22-24:oto 30-30:o
+137 18-20:oso 22-24:oto
+138 19-21:oso 23-25:oso
+139 20-20:o 24-24:o
 """
 HOLLOW['hand_E2'] = """
-128 48-53:oqt2so
-129 47-53:oqtqtso
-130 47-54:oqtqt2so
-131 46-54:oqtqtqtso
-132 45-55:oqtoqotsoto
-133 45-55:oto2to2toto
-134 45-54:oqtoqto2to
-135 46-54:oto2to2to
-136 46-54:oto2so2to
-137 46-53:oso2o2so
-138 47-47:o 53-53:o
+128 48-52:oqtso
+129 48-53:oqt2so
+130 47-53:oqtqtso
+131 47-54:oqtqt2so
+132 46-54:oqtoqtoso
+133 46-54:oqo2qo2to
+134 46-48:oto 50-54:osoto
+135 46-48:oto 51-54:o2so
+136 46-48:oso 53-53:o
+137 47-49:oso
+138 48-48:o
 """
 CROW['peck'] = """
 8 3-6:o4
@@ -1834,11 +1824,14 @@ TUCK['legs_N_R'] = """
 37 15-20:o6
 """
 TUCK['tail_N'] = """
-26 22-24:o3
-27 21-24:oE2o
-28..33 21-25:oEDCo
-34 22-24:oDo
-35 23-23:o
+25 23-24:o2
+26 22-26:oEDo2 35-36:o2
+27 22-28:oE2D2o2 34-37:oEDo
+28 22-30:oE3D3o2 33-37:oE2Do
+29 23-37:oE3D4o2E2D2o
+30 24-36:o2E3D4ED2o
+31 26-35:o2E5Do2
+32 28-33:o6
 """
 CROW['head_P'] = """
 8 14-17:o4
@@ -1848,17 +1841,17 @@ CROW['head_P'] = """
 12 18-21:o4
 """
 HOLLOW['hand_W2'] = """
-128 42-47:oqt2so
-129 42-48:oqtqtso
-130 41-48:oqtqt2so
-131 41-49:oqtqtqtso
-132 40-50:otoqtototso
-133 40-50:ototo2to2to
-134 41-50:oto2qtotso
-135 41-49:oto2to2to
-136 41-49:oto2so2to
-137 41-49:oso5so
-138 42-42:o 45-45:o 48-48:o
+128 43-47:oqtso
+129 42-47:oqt2so
+130 42-48:oqtqtso
+131 41-48:oqtqt2so
+132 41-49:oqtoqtoso
+133 41-49:oto2qo2to
+134 41-45:otoso 47-49:oto
+135 41-44:oso2 47-49:oto
+136 42-42:o 47-49:oso
+137 46-48:oso
+138 47-47:o
 """
 HOLLOW['head_house_NE'] = """
 12 35-38:o4
@@ -1900,14 +1893,14 @@ HOLLOW['head_house_NE'] = """
 HOLLOW['claw_palm'] = """
 93 17-24:o8
 94 16-25:oq5t3o
-95 15-26:oq6t4o
-96 14-27:oq5t7o
-97 14-27:oq4t7so
-98 14-27:oq3t3s3t3o
-99..101 14-27:oq3t2s5t2o
-102 14-27:oq2t3s4t3o
-103 15-26:oq2t6s2o
-104 16-25:oq2t4s2o
+95 15-26:oq7t3o
+96 14-27:oq8t4o
+97 14-27:oq9t2so
+98..99 14-27:oq2tq4tqt2so
+100 14-27:oq2tq4sqt2so
+101..102 14-27:oq2sq3tsqt2so
+103 15-26:oqsq3tsqtso
+104 16-25:oq4tqtso
 105 17-24:o8
 """
 HOLLOW['claw_little'] = """
@@ -1992,14 +1985,15 @@ TUCK['liecollar_E'] = """
 35 23-25:BRB
 """
 CROW['crouch'] = """
-10 16-19:o4
-11 10-21:o6cb3o2
-12 6-22:o4c2d2c2b2ebqo2
-13 4-23:o2b2c2d2c2b5aq2po
-14 3-22:ob13a3o3
-15 3-19:oa2ba12o
-16 4-18:o15
-17 11-12:o2 14-15:o2
+9 16-19:o4
+10 10-21:o6cb3o2
+11 6-22:o4c2d2c2b2ebqo2
+12 4-23:o2b2c2d2c2b5aq2po
+13 3-22:ob13a3o3
+14 3-19:oa2ba12o
+15 4-19:o16
+16 11-11:o 15-15:o
+17 10-11:o2 14-15:o2
 """
 CROW['legs_push'] = """
 15..16 12-12:o 14-14:o
@@ -2015,11 +2009,288 @@ CROW['wing_half'] = """
 9 9-16:ob6a
 10 10-15:ob4a
 """
-CROW['tail_fan'] = """
-9 0-3:o4
-10 0-6:ob3o3
-11 0-6:ob6
-12 0-6:oa2b4
-13 0-6:oa6
-14 1-6:o6
+HOLLOW['legfar_E'] = """
+126..153 50-51:uo
+154 50-52:u2o
+155 50-52:vuo
+156..165 50-51:uo
+166 50-56:u2o5
+167 50-57:v5u2o
+168 50-57:u7o
+169 50-57:o8
+"""
+HOLLOW['legfar_W'] = """
+126..149 44-45:ou
+150..151 43-45:ovu
+152..153 43-44:ou
+154 42-44:ovu
+155 42-44:ou2
+156..165 43-44:ou
+166 38-44:o5u2
+167 37-44:ov6u
+168 37-44:ou7
+169 37-44:o8
+"""
+HOLLOW['steparm_L7'] = """
+75 36-40:o5
+76 34-40:o2d2c2b
+77 33-40:od2c4b
+78 32-40:od2c4b2
+79 31-40:od2c5b2
+80 30-40:od2c5b3
+81 29-40:od2c5b3a
+82 28-40:od2c6b3a
+83 27-41:od2c6b4ao
+84 25-41:o2d2c6b5ao
+85 23-41:o2d5c6b4ao
+86 21-40:o2d3a3d4c3b3ao
+87 20-39:od2a9d2c2b2ao
+88 19-38:oda13dcb2o
+89..91 18-37:oda15cbo
+92 18-37:oca15cbo
+93 18-36:oca14cbo
+94 19-36:oca12c2bo
+95 20-35:oc2a9c2bo
+96 21-34:o2c10o2
+97 23-32:o10
+"""
+HOLLOW['claw7_palm'] = """
+88 22-27:o6
+89 21-28:oq4t2o
+90 20-29:oq5t3o
+91 20-29:oq6t2o
+92..93 20-29:oq2tq2tqto
+94 20-29:oq2sq2sqso
+95 21-28:oqsqtsqo
+96 22-27:o6
+"""
+HOLLOW['claw7_little'] = """
+89 18-20:o3
+90 16-20:o2q2t
+91 15-20:oq2t2o
+92 14-19:oq2to2
+93 13-17:oqto2
+94 12-15:oqto
+95 12-14:oqo
+96 11-14:oqto
+97..98 11-13:oqo
+99 12-12:o
+"""
+HOLLOW['claw7_thumb'] = """
+89 29-31:o3
+90 28-33:q3to2
+91 28-34:tq3tso
+92 29-35:o2q2tso
+93 31-35:o2qto
+94 33-36:oqto
+95..96 34-36:oqo
+97 35-35:o
+"""
+HOLLOW['claw7_ring'] = """
+94 19-22:oq2o
+95 19-22:oqto
+96 18-22:oq2to
+97 18-21:oqto
+98 17-21:oq2to
+99 17-20:oqto
+100 16-20:oq2to
+101 16-19:oqto
+102 15-19:oq2to
+103 15-18:oqto
+104..105 14-17:oqto
+106 14-16:oqo
+107 13-15:oqo
+108 13-14:o2
+"""
+HOLLOW['claw7_middle'] = """
+95..103 22-25:oqto
+104 22-25:oqso
+105..107 22-25:oqto
+108..110 22-24:oqo
+111 23-23:o
+"""
+HOLLOW['claw7_index'] = """
+94 26-29:oq2o
+95 26-29:oqto
+96..97 27-30:oqto
+98..99 28-31:oqto
+100..101 29-32:oqto
+102..103 30-33:oqto
+104 31-34:oqso
+105 31-34:oqto
+106..107 32-35:oqto
+108..109 33-35:oqo
+110 34-34:o
+"""
+HOLLOW['steparm_L1'] = """
+75 36-40:o5
+76 34-40:o2d2c2b
+77 33-40:od2c4b
+78 32-40:od2c4b2
+79 31-40:od2c5b2
+80 30-40:od2c6b2
+81 29-40:od2c6b3
+82 28-40:od2c7b3
+83 27-41:od2c8b3o
+84 26-41:od2c8b3ao
+85 25-41:od2c9b3ao
+86 24-41:od2c9b4ao
+87 23-41:od2c9b5ao
+88 22-41:od2c10b5ao
+89 21-41:od2c11b4a2o
+90 19-41:o2d2c12b4a2o
+91 17-40:o2d7c9b4ao
+92 15-40:o2d11c7b4ao
+93 13-40:o2d4a7d5c3b5ao
+94 12-39:od4a13d3cb4ao
+95 11-39:od3a17d2cb3ao
+96 10-39:od2a21dcb2ao
+97 10-38:oda23dcbo
+98 9-38:od2a24cbo
+99..102 9-38:oda25cbo
+103 9-38:oca25cbo
+104..105 10-37:oca23cbo
+106 11-37:oca21c2bo
+107 12-36:oc2a18c2bo
+108 13-35:oc3a14c3bo
+109 15-34:o2c6a4c5bo2
+110 17-32:o3c9b2o2
+111 20-29:o10
+"""
+HOLLOW['claw1_palm'] = """
+98 17-24:o8
+99 15-26:o2q6t2o2
+100 14-27:oq9t3o
+101 13-28:oq11t3o
+102 13-29:oq12t3o
+103 12-29:oq13t2so
+104..105 12-29:oq4tq5tq2t2so
+106 12-29:oq3tsq5tq2t2so
+107..108 12-29:oq3tsq4tsq2t2so
+109 12-29:oq3tsq4tsq2ts2o
+110 12-29:oq2t2sq4tsqt2s2o
+111 13-28:oqt2sq3t2sqt2so
+112 14-27:oqtsq3t2sqtso
+113 15-26:o12
+"""
+HOLLOW['claw1_little'] = """
+101 11-15:o5
+102 9-15:o2q5
+103 8-15:oq5t2
+104 7-15:oq4t4
+105 6-15:oq3t2so3
+106 5-12:oq3t2so
+107 4-11:oq3tso2
+108 4-9:oq2tso
+109 3-8:oq2tso
+110 3-7:oq2to
+111 2-7:oq2tso
+112..113 2-6:oq2to
+114 2-5:oqto
+115 1-5:oq2to
+116..117 1-4:oqto
+118..119 1-3:oqo
+120 2-2:o
+"""
+HOLLOW['claw1_thumb'] = """
+101 27-30:o4
+102 27-32:q4o2
+103 27-34:q6to
+104 27-35:tq5t2o
+105 27-36:t2q5tso
+106 29-37:o2q4tso
+107 31-38:oq3t2so
+108 32-38:oq3tso
+109 33-39:oq2t2so
+110 34-39:oq2tso
+111 34-40:oq3tso
+112 35-40:oq2tso
+113 36-40:oq2to
+114 36-41:oq2tso
+115 37-41:oq2to
+116..117 38-41:oqto
+118..119 39-41:oqo
+120 40-40:o
+"""
+HOLLOW['claw1_ring'] = """
+108..110 12-17:oq3to
+111..113 11-16:oq3to
+114 10-15:oq3to
+115..116 10-16:oq3tso
+117 9-16:oq3t2so
+118 9-15:oq3tso
+119 9-15:oq2tso2
+120..121 8-13:oq3to
+122 8-12:oq2to
+123 7-12:oq3to
+124..125 7-11:oq2to
+126 6-11:oq3to
+127 6-11:oq2tso
+128 6-10:oq2to
+129..130 5-9:oq2to
+131 5-8:oqto
+132 4-8:oq2to
+133..134 4-7:oqto
+135 4-6:oqo
+136..137 3-5:oqo
+138 4-4:o
+"""
+HOLLOW['claw1_middle'] = """
+110..119 18-23:oq3to
+120..121 17-23:oq3tso
+122 17-23:oq2t2so
+123..131 17-22:oq3to
+132 17-21:oq2to
+133..134 17-22:oq2tso
+135..140 18-21:oqto
+141..143 18-20:oqo
+144 19-19:o
+"""
+HOLLOW['claw1_index'] = """
+109..111 25-30:oq3to
+112..114 26-31:oq3to
+115 27-32:oq3to
+116..117 27-33:oq3tso
+118 28-34:oq2t2so
+119 28-34:oq3tso
+120..121 29-34:oq3to
+122 30-34:oq2to
+123..124 30-35:oq3to
+125 31-35:oq2to
+126 31-36:oq3to
+127..128 32-36:oq2to
+129 32-37:oq2tso
+130..131 33-38:oq2tso
+132..133 34-37:oqto
+134 34-38:oq2to
+135..136 35-38:oqto
+137..138 36-38:oqo
+139 37-37:o
+"""
+TUCK['tailmid_N'] = """
+25 23-24:o2
+26..27 22-25:oEDo
+28 21-25:oE2Do
+29 21-25:oED2o
+30 21-25:oEDCo
+31 22-25:oDCo
+32 22-24:oDo
+33 23-23:o
+"""
+TUCK['tailleft_N'] = """
+25 22-23:o2
+26 10-11:o2 20-24:o2EDo
+27 9-12:oE2o 18-24:o2E2D2o
+28 9-13:oE3o 16-24:o2E3D3o
+29 9-23:oE4o2E4D3o
+30 10-22:oE7D3o2
+31 11-20:o2D6o2
+32 13-18:o6
+"""
+TUCK['sitneck_S'] = """
+20 18-19:o2 28-29:o2
+"""
+TUCK['stretch_E'] = """
+29 14-14:o
+30..31 8-13:oD2C2o 25-31:oD3C2o
 """
