@@ -778,3 +778,10 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   58. THE LAMP IN THE WINDOW COULDN'T BE TOUCHED FROM CLOSE BY. Standing right next to it on a phone, tapping the lamp did nothing and the story
       stopped there. The lamp moves its spot to your hand so that the use key finds it, and the finger was looking in the old place. It now has a
       place of its own for a finger. Found by the phone playthrough, from one standing spot in the cabin.
+  59. THE FIRST PLAYTEST IS OUT (private to you, built from 84c6d024): the new story from New game to the first morning, on a computer or a phone.
+      Not in it: the new churchyard, the town square, the newest townsfolk and creatures, the new chat portraits, and playing with friends. New
+      versions go to the same page.
+  60. THE HOLLOW'S STANDING ART PASSED, and so did the paper lanterns. The Hollow is the same creature drawn cleaner; its second foot side on, its
+      hands and its orange are being pulled back closer to today's. Its reaching claw stays, because both critics read it as reaching.
+  61. GIDEON, ABEL, OTTO AND DUNN beat today's in both critiques and go in as stand-ins once four misreads are fixed (Dunn's side face looks like
+      shouting, Otto's fish like scissors, nothing holds Abel's sack, and everyone's lifted foot hops). Next: Ezra, Wes, Tobias and Bram.
