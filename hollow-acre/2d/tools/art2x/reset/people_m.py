@@ -45,14 +45,25 @@ RAMPS = {
     'boots.black': [T('cloth', 'black', 1), T('cloth', 'black', 2), T('cloth', 'black', 3), T('cloth', 'black', 4)],
     'linen.white': [T('cloth', 'white', 1), T('cloth', 'white', 2), T('cloth', 'white', 4), T('cloth', 'white', 5)],
     'band.red': [T('cloth', 'red', 1), T('cloth', 'red', 2), T('cloth', 'red', 3)],
+    # Hollis: the cap and the neckerchief in one true red (hand-picked: no master ramp is as saturated as today's cap), blue
+    # denim, a grey plaid, hair and beard near black
+    'cap.red': ['#5c1520', '#8a2427', '#b0342c', '#c9503a', '#e28a62'], 'kerchief.red': ['#8a2427', '#b0342c', '#d0573c'],
+    'plaid.grey': [T('cloth', 'grey', 1), T('cloth', 'grey', 2), T('cloth', 'grey', 3), T('hair', 'grey', 4)],
+    'denim.blue': [T('hair', 'blue', 1), T('hair', 'blue', 2), mix(T('hair', 'blue', 3), T('cloth', 'denim', 3), 0.4),
+                   mix(T('hair', 'blue', 4), T('cloth', 'denim', 4), 0.5)],
+    'hair.dark': [mix(T('hair', 'brown', 1), C.OUTLINE, 0.5), mix(T('hair', 'brown', 1), T('hair', 'black', 2), 0.35),
+                  mix(T('hair', 'brown', 2), T('hair', 'black', 2), 0.35), T('hair', 'brown', 3), T('hair', 'brown', 4)],
+    'beard.dark': [mix(T('hair', 'brown', 1), C.OUTLINE, 0.5), mix(T('hair', 'brown', 2), T('hair', 'brown', 1), 0.45)],
 }
 LOOK = {
     'man': {'skin': 'skin.tan', 'hair': 'hair.brown', 'beard': 'beard.auburn', 'shirt': 'shirt.teal', 'trousers': 'jeans.faded',
             'boots': 'boots.brown', 'coat': 'jacket.oxblood', 'collar': 'fleece.cream', 'hat': 'straw', 'accent': 'gold'},
     'hale': {'skin': 'skin.pale', 'hair': 'hair.white', 'beard': 'beard.auburn', 'shirt': 'linen.white', 'trousers': 'trousers.black',
              'boots': 'boots.black', 'coat': 'coat.black', 'collar': 'linen.white', 'hat': 'hat.black', 'accent': 'band.red'},
+    'hollis': {'skin': 'skin.tan', 'hair': 'hair.dark', 'beard': 'beard.dark', 'shirt': 'linen.white', 'trousers': 'denim.blue',
+               'boots': 'boots.brown', 'coat': 'plaid.grey', 'collar': 'linen.white', 'hat': 'cap.red', 'accent': 'kerchief.red'},
 }
-FUNERAL = {'man': {}, 'hale': {}}
+FUNERAL = {'man': {}, 'hale': {}, 'hollis': {}}
 
 
 def palette(who, funeral=False):
@@ -67,9 +78,9 @@ def palette(who, funeral=False):
     return p
 
 
-PEOPLE = ['man', 'hale']                          # in the order they were drawn
+PEOPLE = ['man', 'hale', 'hollis']                          # in the order they were drawn
 MIXED = ['man']                           # the cold-read sheet's order, left to right (told to the coordinator, not in the brief)
-TODAY = {'hale': 'hale'}                                # spr/lpc/<id>: the figure the game has now (the man is the player: no row of his own)
+TODAY = {'hale': 'hale', 'hollis': 'hollis'}                                # spr/lpc/<id>: the figure the game has now (the man is the player: no row of his own)
 LPC = os.path.join(HERE, '..', '..', '..', 'spr', 'lpc')
 TODAY_ROW = {'N': 8, 'W': 9, 'S': 10, 'E': 11}            # the idle rows of today's sheets, frame 0
 
@@ -195,7 +206,8 @@ def review(out):
 
 # ---- checks ---------------------------------------------------------------------------------------------------------
 LIDS = {'man': (27, {'S': ((18, 21), (27, 30)), 'E': ((28, 30),), 'W': ((18, 20),)}),      # the row and the columns
-        'hale': (26, {'S': ((18, 21), (27, 30)), 'E': ((28, 30),), 'W': ((18, 20),)})}
+        'hale': (26, {'S': ((18, 21), (27, 30)), 'E': ((28, 30),), 'W': ((18, 20),)}),
+        'hollis': (27, {'S': ((18, 21), (27, 30)), 'E': ((28, 30),), 'W': ((18, 20),)})}
 BEARD = '56'
 
 
