@@ -7067,11 +7067,19 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P4 yard r4, both critics; churchyard r1] **Thick grass set by a flattened spacing (1.75 to 1) falls into combed rows.** Space clumps nearly round (1.2 to 1),
   mix the sizes in one drift, leave holes. A path wears in the middle and gives up at its end; it never starts at full strength.
 - [P4 yard r4] A piece can't be judged against today's if today's is cropped or missing: put the WHOLE of it in the folder, 1x and 4x.
-- [P4 churchyard r1, both critics; r2 pending] **Iron going away from us: a post is a thing by itself.** A foot stone, a rail and spikes all in one
+- [P4 churchyard r1, both critics; r2: the critics still liked r1's better, on its stone foot, once the knobs went and a post stood clear every second pace] **Iron going away from us: a post is a thing by itself.** A foot stone, a rail and spikes all in one
   unbroken column are a drainpipe. Break the column: wide post, thin rail (a third of it), grass on both sides, three paces between.
-- [P4 churchyard r1, both critics; r2 pending] **A mound with one even ring round it is a loaf.** A true oval, the dark side running out into crumbs,
+- [P4 churchyard r1, both critics; r2 6 / 5.5] **A mound with one even ring round it is a loaf.** A true oval, the dark side running out into crumbs,
   clods lying where they rolled. A straight dark edge down one side makes a box of anything soft.
-- [P4 churchyard r1, both critics] **A rope that ends in the air holds nothing.** Draw it tight, one straight line, from the weight to a hand.
+- [P4 churchyard r1 and r2, both critics] **A rope that ends in the air holds nothing, and a tight outlined one is a cane.** Two px, no outline, lit
+  along its top, SAGGING, out of a closed fist that lies on the hand, with its line of shade on whatever it crosses.
+- [P4 churchyard r2, both critics] **White specks on wet stone are frost.** Wet is DARKER: take the top few px down a step and leave one thin
+  broken line of sky. A drop shows on slates and mud, nowhere else.
+- [P4 churchyard r2, both critics] **What still separates ours from the 8s is form that turns in the light.** Ours were clean flat fronts. Before any
+  detail: one big lit side and one big shaded side on every building and crown, and round what is round. Measure the two sides.
+- [P4 town r1, my own drafts; pending] Fruit in a crate is whole fruits with dark between them, the pile lower than you think. In rows of dots
+  it is a print; in one lumpy hump it is a cauliflower. A long table seen from above with a bench behind it is a park bench until
+  something STANDS on it.
 - [P4 churchyard r2, my own drafts] A bench from above is its SEAT: boards of the same height as the back's read as one tall crate. Seat paler and
   wider than the back, gaps in the back you see grass through. In a puddle draw ONE whole ring; three broken ones are letters.
 - [P4 churchyard r2] A lit version differs from the unlit one where it is DARK too: take light only from pixels that are warm, and look at the
