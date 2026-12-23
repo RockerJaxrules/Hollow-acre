@@ -31,7 +31,39 @@ SOLE = 61                                                 # the soles' outline r
 # the head's own rows, crown line to chin line (a bun or a hat apart), and the eye box a blink may change
 HEAD = {'mae': (16, 35), 'agnes': (24, 43)}
 EYES = {'mae': (28, 30), 'agnes': (34, 36)}
-EDGE_OK = set('oABrWGQl1')                       # what may lie on the silhouette: the outline, or a lit edge's deep step
+# THE LINE (LESSONS, "P3 people r3, THE LINE"): what may lie on the silhouette: each material's deep steps, and, for one or two px
+# at a time on the lit side only (left, or on top), a plain fill
+LINE = {'mae': set('oemABVrsQRlGakWIO'), 'agnes': set('orsABalmWck')}
+BREAK = {'mae': set('CDEF4uvSn'), 'agnes': set('CDEF4dfq')}
+DARK = 15, 0.35                                    # at most this share of the contour may be darker than L15
+
+
+def line(who, c):
+    """what breaks the rule of the line in a frame: (what, x, y, letter)"""
+    op = np.pad(c != '.', 1)
+    free, bad = np.zeros(c.shape, bool), []
+    for y in range(FH):
+        for x in range(FW):
+            if c[y, x] == '.' or c[y, x] in LINE[who]:
+                continue
+            up, down, left, right = (not op[y + 1 + j, x + 1 + i] for j, i in ((-1, 0), (1, 0), (0, -1), (0, 1)))
+            if right or down or (up or left) and c[y, x] not in BREAK[who]:
+                bad.append(('open fill', x, y, str(c[y, x])))
+            free[y, x] = up or left
+    for y, x in zip(*np.where(free)):                  # a run of more than two in a column, a row or a slant
+        for j, i in ((0, 1), (1, 0), (1, 1), (1, -1)):
+            if all(0 <= y + j * n < FH and 0 <= x + i * n < FW and free[y + j * n, x + i * n] for n in (1, 2)):
+                bad.append(('the line open for three px', int(x), int(y), str(c[y, x])))
+    return bad
+
+
+def dark(a):
+    """the share of the contour (rgba) darker than L15"""
+    m = np.pad(a[..., 3] > 0, 1)
+    e = m[1:-1, 1:-1] & ~(m[:-2, 1:-1] & m[2:, 1:-1] & m[1:-1, :-2] & m[1:-1, 2:])
+    v = a[e][:, :3] / 255.0
+    v = np.where(v > 0.04045, ((v + 0.055) / 1.055) ** 2.4, v / 12.92) @ np.array([0.2126, 0.7152, 0.0722])
+    return float((np.where(v > 0.008856, 116 * np.cbrt(v) - 16, 903.3 * v) < DARK[0]).mean())
 
 
 def palette(who, look='day'):
@@ -147,8 +179,8 @@ def box(a):
 
 def lone(c):
     """a fill pixel with no 8-neighbour of its own letter or of a letter beside it on its ramp is a speck"""
-    hers = 'M' in c                          # Caitlyn's letters: the peach px h is hair, n her cuff
-    ramps = ['1234bpL', 'ABCDEFVe' + 'hrstuv' * hers, 'QRTU', 'GHMNn' if hers else 'lmnqh', 'WXYZ', 'xy', 'kK', 'wgij', 'acdf', 'IOPS']
+    hers = 't' in c                          # Caitlyn's letters (her pink is in every frame): the peach px h is hair, n her cuff
+    ramps = ['1234bpL' + ('em' if hers else 'rs'), 'ABCDEFV' + ('hrstuv' if hers else 'e'), 'QRTU', 'GHMNnl' if hers else 'lmnqh', 'WXYZ', 'xy', 'kK', 'wgij', 'acdf', 'IOPS']
     of = {}
     for r in ramps:
         for ch in r:
@@ -160,7 +192,8 @@ def lone(c):
             if ch in '.o':
                 continue
             near = [c[y + j, x + i] for j in (-1, 0, 1) for i in (-1, 0, 1) if i or j]
-            if not any(n in of[ch] for n in near):
+            seam = LINE['mae' if hers else 'agnes'] - set('S')              # a px of the line on the line is no speck
+            if not any(n in of[ch] or ch in seam and n in seam for n in near):
                 out.append((x, y, str(ch)))
     return out
 
@@ -187,7 +220,7 @@ def check():
                     bad.append('%s: letters with no colour %s' % (tag, sorted(miss)))
                     continue
                 used |= {str(v) for v in np.unique(c)} - {'.'}
-                bad += ['%s: open fill pixel %s at %d,%d' % (tag, e[3], e[1], e[2]) for e in C.lint(c, edge_ok=EDGE_OK)]
+                bad += ['%s: %s, %s at %d,%d' % (tag, e[0], e[3], e[1], e[2]) for e in line(who, c)]
                 bad += ['%s: a speck %s at %d,%d' % (tag, e[2], e[0], e[1]) for e in lone(c)]
                 x0, y0, x1, y1 = box(c)
                 if y1 != SOLE:
@@ -221,10 +254,10 @@ def check():
                 if miss:
                     bad.append('%s: letters with no colour %s' % (tag, sorted(miss)))
                     continue
-                bad += ['%s: open fill pixel %s at %d,%d' % (tag, e[3], e[1], e[2]) for e in C.lint(c, edge_ok=EDGE_OK)]
+                bad += ['%s: %s, %s at %d,%d' % (tag, e[0], e[3], e[1], e[2]) for e in line(who, c)]
                 bad += ['%s: a speck %s at %d,%d' % (tag, e[2], e[0], e[1]) for e in lone(c)]
                 x0, y0, x1, y1 = box(c)
-                if x0 < 1 or x1 > FW - 2 or y0 < 2 or y1 > FH - 1 or y1 < SOLE - 2:
+                if x0 < 1 or x1 > FW - 2 or y0 < 2 or y1 > FH - 1 or y1 < SOLE - 3:                 # the planted foot comes back up the frame (S and N)
                     bad.append('%s: past the frame, or off the ground (%d-%d, %d-%d)' % (tag, x0, x1, y0, y1))
                 if look == 'day' and c.tobytes() in seen:
                     bad.append('%s: a copy of another frame' % tag)
@@ -235,8 +268,10 @@ def check():
         if len({chars(who, f).tobytes() for f in FACINGS}) < 4 or (chars(who, 'W') == chars(who, 'E')[:, ::-1]).all():
             bad.append('%s: a facing is a copy of another' % who)
         n = {f: len(C.colours(chars(who, f), pal)) for f in FACINGS}
-        print('%-9s letters %d, colours a frame %s, breath px %s, blink px %s' % (
-            NAMES[who], len(used), n, {f: [int((chars(who, f, k) != chars(who, f)).sum()) for k in (1, 2)] for f in FACINGS},
+        share = {f: round(dark(rgba(who, f)), 2) for f in FACINGS}
+        bad += ['%s %s: %d%% of the contour is near black' % (who, f, 100 * v) for f, v in share.items() if v > DARK[1]]
+        print('%-9s letters %d, colours a frame %s, near-black contour %s, breath px %s, blink px %s' % (
+            NAMES[who], len(used), n, share, {f: [int((chars(who, f, k) != chars(who, f)).sum()) for k in (1, 2)] for f in FACINGS},
             {f: int((chars(who, f, 3) != chars(who, f)).sum()) for f in FACINGS}))
     for b in bad:
         print('  BAD', b)
