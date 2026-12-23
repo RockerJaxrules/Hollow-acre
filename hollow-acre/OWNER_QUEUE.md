@@ -679,4 +679,12 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
         rest of the town.
       - Same people, redrawn at the player's scale. Until a person passes, today's art stays in the game.
       - Her axe facing front and back is in the game behind ?sh=1 (c955ce51; the full gate passed).
+  40. THE YARD, ROUND 2 (two blind critics):
+      - PASSED: the CHOPPING BLOCK with its axe (6.5 / 7 against 6.5 / 7) and the SHIPPING BOX (6.5 / 6.5 against 7 / 7).
+      - BETTER: the farmhouse (7 / 7.5 by day, 6.5 / 7 at night), its shadow and the well (7 / 7) in their polished versions, which replace
+        round 1's.
+      - NOT YET: the grass, dirt, soil, oak, bushes and woodpile. All rose or are new; round 3 redraws them. The night's blue edges and the lamp's
+        light come first.
+      - In the rebuild only (?v3=1), a new piece that beats today's in both critiques may stand in before it passes, so the new house doesn't
+        stand on the old grass. It is still replaced by its passing version. In the normal game nothing changes until it passes.
 
