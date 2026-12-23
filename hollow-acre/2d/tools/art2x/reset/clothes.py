@@ -4,8 +4,8 @@ views and the critic folder (P1 B5).
 
     python3 -I clothes.py check                 the base and every item (below); exit 1 on a problem
     python3 -I clothes.py view <outdir>         working views (1x, 4x, grey, night) of the looks
-    python3 -I clothes.py judge <folder>        the critic folder (clothes_judge.py). Write it to judge/ (gitignored) or the
-                                                scratchpad
+    python3 -I clothes.py judge <folder> [b1|r10]  the critic folder (clothes_judge.py; batch b1 unless named). Write it to
+                                                judge/ (gitignored) or the scratchpad
     python3 -I clothes.py night                 the night and grey value gaps of every item's first pick (nightcheck)
     python3 -I clothes.py lock <id> <round>     write the item's lock folder (locked/clothes_<id>_r<round>; never over one)
 
@@ -456,8 +456,14 @@ LOOKS = {
     'overalls': ['overalls'],
     'overalls_longtee_trousers_boots': ['overalls', 'longtee', 'trousers', 'boots'],
 }
+# batch b1 (breadth before depth): the maker's coats with no new drawing yet, each alone and over the top it is drawn for
+B1 = ['puffer', 'peacoat', 'shawl', 'openshirt', 'trench', 'raincoat']
+for _i in B1:
+    LOOKS[_i] = [_i]
+    LOOKS['%s_%s_trousers_boots' % (_i, CF.OUTER_OVER[_i])] = [_i, CF.OUTER_OVER[_i], 'trousers', 'boots']
 # the items with a hem over bare legs: the legs must part from it cleanly (check_hem)
-HEMMED = ('dress', 'skirt', 'nightgown', 'dress_r3', 'nightgown_r3', 'skirt_p', 'nightgown_r4', 'pinafore', 'robe')
+HEMMED = ('dress', 'skirt', 'nightgown', 'dress_r3', 'nightgown_r3', 'skirt_p', 'nightgown_r4', 'pinafore', 'robe',
+          'trench', 'raincoat')
 
 
 def gaps(c, m):
@@ -986,4 +992,4 @@ if __name__ == '__main__':
         write_lock(sys.argv[2], int(sys.argv[3]))
     elif cmd == 'judge':
         import clothes_judge
-        clothes_judge.main(sys.argv[2])
+        clothes_judge.main(sys.argv[2], *sys.argv[3:4])
