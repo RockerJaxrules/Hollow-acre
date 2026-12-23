@@ -252,7 +252,7 @@ def check(verbose=False):
                 if edge:
                     fail(who, p, f, 'fill open to the outside:', [(x, y, ch) for _, x, y, ch in edge][:12])
                 ln = lone(c, GLINT[who])
-                top = {'hollow': .01, 'tuck': .015, 'crow': .04}[who]          # (his own poses run to 1.0%, one noisy row makes 1.8%; on a bird this small four px are 3%)
+                top = {'hollow': .01, 'tuck': .015, 'crow': .04}[who]          # (his own poses run to 1.3%, one broken row makes 1.9%, a handful of specks still passes: look; on a bird this small four px are 3%)
                 if len(ln) > top * op.sum():
                     fail(who, p, f, '%d lone pixels (over %.1f%%)' % (len(ln), 100 * top), ln[:10])
                 n = len(C.colours(c, pal))

@@ -7213,3 +7213,20 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   no fault: 3 of my plants were "missed" for that. Before blaming a check, see that the planted px shows.
 - [P3 the men r2, tooling] I had typed a figure into a docstring before measuring it (20-33%); measured, it was 17-68%, and it was
   the wrong box as well. Measure first, then write the number.
+- [P4.9 creatures r3, the r2 verdict] **Redrawing a creature tidies it.** Both critics called it the same creature and both missed the
+  same things: lumps, shreds, points, a dirty colour in the light. Print today's outline as a letter map beside yours and copy
+  the irregularities as a list (each dent, each rag's length) before you plan the planes.
+- [P4.9 creatures r3, my own notes] **A hem of equal slits is a comb.** Two or three broad rags, a few single threads, no two the same
+  length, and the dark lining in the gaps.
+- [P4.9 creatures r3, my own notes] **A folded arm is polite; a short sleeve with its open cuff facing us reaches.** Thin spread fingers
+  read as a spider or as roots: a broad palm first, then four thick fingers that hook down and end in one pixel.
+- [P4.9 creatures r3, my own notes] **When a pose falls just under a gate, move the drawing.** Two heads sat three rows low; raising
+  them brought the overlap back, and they looked better too.
+- [P4.9 creatures r3, my own notes] **Dim a lit face by colour, not by grey**: ember far, amber halfway, fire near. A little of that light
+  on the reaching hand also parts the step from standing at the far distance.
+- [P4.9 creatures r3, the r2 verdict] **Red on a slant at the neck is a wound.** A collar is a level band with its tag and a shadow line
+  under it. Over a lowered head it must lie on the neck with coat on both sides of it, or it is a cap.
+- [P4.9 creatures r3, the r2 verdict] **A bird looking back is the same bird**: keep the body and tail to the pixel and turn only the head.
+  In level flight the wing is one bow over a short body with sky between them; two parallel bars are two slabs.
+- [P4.9 creatures r3, tooling] A fault that gets through is either a loose gate or a weak fault: count what it added before touching
+  the gate. And one caught for a short row says nothing about the noise it was meant to test.
