@@ -7118,3 +7118,26 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   front of a bare-armed body needs its own outline all the way up, or it melts into the strap.
 - [P3 people r1, the walk] **An old woman's walk is what does not move**: hands folded, no arm swing, a bob of one row down and
   never up, the shoulders leaning a px over the planted foot and the hem a frame late.
+- [P3 the men r1, the head concept's verdict] **A beard's TOP EDGE is the mouth's expression**: higher at both ends than in the
+  middle is a grin, whatever the lip does. Run the cheeks' skin lower at the sides than under the nose, so the edge arches;
+  then a closed lip, 3 px facing S and 2 side on, a step darker than the shaded skin, with beard on every side of it. The same
+  holds for stubble: a first Silas with bare skin round his mouth smiled in grey.
+- [P3 the men r1, my own notes] **From behind, a strip of neck between dark hair and a coloured cloth reads as a MOUTH, and two
+  short dark strokes above it as eyes** (Hollis, Hale): no paired marks on a back of the head; the hair in uneven tips down to
+  the cloth, or a level nape with two whole rows of neck and a collar straight under it. A head that narrows to the neck in
+  one slope is a goblet **[repeated: r15]**: keep the skull's width to the ears' foot, then round the corners in two rows.
+- [P3 the men r1, my own notes] **Give each man one line for his whole body before any detail**: upright (hat, folded hands,
+  straight coat), broad (elbows out), bowed (sloping shoulders, a coat widening down, the head forward), and the player open.
+  Today's four men share one body and differ by hat and colour.
+- [P3 the men r1, my own notes] **A lean man in a big cap and a long coat is a BOY**: a round face, no visible stubble and a cap
+  24 px wide made Silas twelve. A narrower face, stubble over the whole jaw, bags under the eyes and a cap 22 px wide aged him.
+- [P3 the men r1, my own notes] **A peak facing us**: on a cloth cap narrower than the crown and lit; on a stiff cap a px wider than
+  the crown, its seam bowing DOWN over the brow. A straight seam across is a woollen hat's turn-up.
+- [P3 the men r1, my own notes] An accent under a chin wants one plain shape: two teal panels either side of bare skin are a bow tie.
+  A level line at the hem (a shirt tail) carries the same colour in all four facings.
+- [P3 the men r1, measured] Our heads match HER (she shares the screen), so they sit at the small end of Sun Haven's men (22-32 rows
+  tall, 23-33 px wide on figures 41-56 tall): 22 to 24 px wide, 22 rows bare. The cost: brows 1 row deep where theirs run to 3,
+  a mouth of one row, and glasses that leave the brow a single row over the rims. So the body and the hat carry who he is.
+- [P3 the men r1, tooling] **A commit from a private index leaves the SHARED index a commit behind**: your own files show there as
+  staged deletions or reversions, and the next commit anyone makes through it undoes yours. `git update-index --refresh` does
+  not mend it. After the commit: `git reset -q HEAD -- <your own paths>` (paths only), then `git status --short -- <paths>` is empty.

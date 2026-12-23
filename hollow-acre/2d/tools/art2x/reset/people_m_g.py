@@ -727,6 +727,24 @@ SILAS_ARMS_W = R("""
 """)
 
 
+# ---- the blink ---------------------------------------------------------------------------------------------------
+# pasted over the resting frame: the lid down in the skin's shade, the lashes one solid stroke on the eye's lowest row, so
+# a shut eye is not a missing one. Hale's stay lit inside his rims (a shaded lid in a dark frame reads as a red eye). Nothing facing N
+_BLINK_S = """
+27 18 3333 27 3333
+28 18 o2222 26 2222o
+29 19 oooo 26 oooo
+"""
+BLINK = {
+    'man': {'S': R(_BLINK_S), 'E': R("27 28 333\n28 28 222\n29 28 ooo"), 'W': R("27 18 333\n28 18 222\n29 18 ooo")},
+    'hollis': {'S': R(_BLINK_S), 'E': R("27 28 333\n28 28 222\n29 28 ooo"), 'W': R("27 18 333\n28 18 222\n29 18 ooo")},
+    'hale': {'S': R("26 18 3333 27 3333\n27 18 3333 27 3333\n28 18 oooo 27 oooo"),
+             'E': R("26 28 333\n27 28 333\n28 28 ooo"), 'W': R("26 18 333\n27 18 333\n28 18 ooo")},
+    'silas': {'S': R("26 18 3333 27 3333\n27 18 o2222 26 2222o\n28 19 oooo 26 oooo"),
+              'E': R("26 30 333\n27 30 222\n28 30 ooo"), 'W': R("26 16 333\n27 16 222\n28 16 ooo")},
+}
+
+
 def figure(who):
     hat = lambda f: globals().get('%s_HAT_%s' % (who, f)) or globals()[who + '_HAT']
     return {f: [globals()[n] for n in ('%s_%s_%s' % (who, part, f) for part in ('BODY', 'ARMS', 'HEAD')) if n in globals()] + [hat(f)] for f in 'SENW'}

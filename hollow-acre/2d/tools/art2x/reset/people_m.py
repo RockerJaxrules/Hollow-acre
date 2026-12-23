@@ -66,6 +66,10 @@ RAMPS = {
     'trousers.brown': [T('cloth', 'brown', 1), mix(T('cloth', 'brown', 1), T('cloth', 'brown', 2), 0.5), T('cloth', 'brown', 2), T('cloth', 'brown', 3)],
     'boots.dark': [mix(T('wood', 'dark', 1), T('cloth', 'black', 1), 0.6), mix(T('wood', 'dark', 2), T('cloth', 'black', 1), 0.6),
                    mix(T('wood', 'dark', 3), T('cloth', 'black', 2), 0.5), mix(T('wood', 'dark', 4), T('cloth', 'black', 3), 0.5)],
+    # mourning
+    'fleece.black': [T('cloth', 'black', 2), T('cloth', 'grey', 1), mix(T('cloth', 'grey', 1), T('cloth', 'grey', 2), 0.7), T('hair', 'grey', 2)],
+    'plaid.black': [T('cloth', 'black', 1), T('cloth', 'black', 2), T('cloth', 'grey', 1), mix(T('cloth', 'grey', 1), T('cloth', 'grey', 2), 0.7)],
+    'band.black': [T('cloth', 'black', 1), T('cloth', 'black', 2), T('cloth', 'black', 3)],
     'beard.dark': [mix(T('hair', 'brown', 1), C.OUTLINE, 0.5), mix(T('hair', 'brown', 2), T('hair', 'brown', 1), 0.45)],
 }
 LOOK = {
@@ -78,7 +82,13 @@ LOOK = {
     'silas': {'skin': 'skin.sallow', 'hair': 'hair.dusty', 'beard': 'beard.dark', 'shirt': 'linen.white', 'trousers': 'trousers.brown',
               'boots': 'boots.dark', 'coat': 'coat.moss', 'collar': 'wool.grey', 'hat': 'cap.charcoal', 'accent': 'gold'},
 }
-FUNERAL = {'man': {}, 'hale': {}, 'hollis': {}, 'silas': {}}
+# the funeral: the same drawings in mourning. Each black is its own ramp, so a coat, a collar and trousers still part
+FUNERAL = {
+    'man': {'coat': 'coat.black', 'collar': 'fleece.black', 'shirt': 'plaid.black', 'trousers': 'trousers.black', 'boots': 'boots.black'},
+    'hale': {'accent': 'band.black'},
+    'hollis': {'coat': 'plaid.black', 'trousers': 'trousers.black', 'boots': 'boots.black', 'hat': 'hat.black', 'accent': 'band.black'},
+    'silas': {'coat': 'coat.black', 'collar': 'fleece.black', 'trousers': 'trousers.black', 'boots': 'boots.black', 'hat': 'hat.black'},
+}
 
 
 def palette(who, funeral=False):
@@ -95,20 +105,31 @@ def palette(who, funeral=False):
 
 
 PEOPLE = ['man', 'hale', 'hollis', 'silas']                          # in the order they were drawn
-MIXED = ['man']                           # the cold-read sheet's order, left to right (told to the coordinator, not in the brief)
+MIXED = ['silas', 'man', 'hale', 'hollis']                           # the cold-read sheet's order, left to right (told to the coordinator, not in the brief)
 TODAY = {'hale': 'hale', 'hollis': 'hollis', 'silas': 'silas'}                                # spr/lpc/<id>: the figure the game has now (the man is the player: no row of his own)
 LPC = os.path.join(HERE, '..', '..', '..', 'spr', 'lpc')
 TODAY_ROW = {'N': 8, 'W': 9, 'S': 10, 'E': 11}            # the idle rows of today's sheets, frame 0
 
 
-def layers(who, f):
+def layers(who, f, pose='rest'):
+    """pose: rest; breath (the arms, or the scarf's end where the hands are in the pockets, settle 1 px: their first row is
+    kept where it was, so the shoulder does not open); blink (the lids shut)"""
     if who == 'man':
-        return man_c.layers(f)
-    return [(rows, x, y) for x, y, rows in G.GRIDS[who][f]]
+        L = man_c.layers(f, 1 if pose == 'breath' else 0)
+    else:
+        parts = G.GRIDS[who][f]
+        L = [(rows, x, y) for x, y, rows in parts]
+        if pose == 'breath' and len(parts) == 4:
+            rows, x, y = L[1]
+            L[1:2] = [(rows, x, y + 1), (rows[:1], x, y)]
+    if pose == 'blink' and f in G.BLINK[who]:
+        x, y, rows = G.BLINK[who][f]
+        L = L + [(rows, x, y)]
+    return L
 
 
-def frame(who, f):
-    return C.compose(layers(who, f))
+def frame(who, f, pose='rest'):
+    return C.compose(layers(who, f, pose))
 
 
 # ---- drawing ------------------------------------------------------------------------------------------------------
@@ -139,12 +160,12 @@ def values(pal):
     return v
 
 
-def draw(who, f, kind='colour'):
+def draw(who, f, kind='colour', pose='rest'):
     """kind: colour, values, grey, outline, funeral, funeral_grey"""
     if who == 'her':
         ch, pal = her(f), C.PAL['f']
     else:
-        ch, pal = frame(who, f), palette(who, kind.startswith('funeral'))
+        ch, pal = frame(who, f, pose), palette(who, kind.startswith('funeral'))
     if kind == 'outline':
         return C.render(ch, {k: DARK for k in pal})
     a = C.render(ch, values(pal) if kind == 'values' else pal)
@@ -159,16 +180,33 @@ def today(who, f, grey=False):
 
 
 # ---- the critic's folder --------------------------------------------------------------------------------------------
-BRIEF = '''THE MEN, ROUND 1, standing in four facings (S, E, N, W). Pixel art for a farming game with a horror story, seen at 1x on a 640 x 360
-screen. The light comes from the top left in every facing. Each man is 48 x 64 px with his soles on one row.
+BRIEF = '''FOUR MEN, ROUND 1, standing, in four facings. Pixel art for a farming game with a horror story, seen at 1x on a 640 x 360 screen
+(shown enlarged on the player's display). Each frame is 48 x 64 px with the soles on one row; the light is top left in every facing.
+Every sheet's rows or columns run S (facing us), E, N (from behind), W.
 
-Judge at 1x first, cold, before the 4x sheets.
-1. Cold read (cold_read_1x): for each figure, who is he? Age, trade, mood, in one line each. What do you see that is not meant?
-2. Each facing: does the back read as a man from behind, and as the same man?
-3. The faces: is each mouth closed and calm? Do the eyes and brows read at 1x?
-4. Finish at 4x: outline, light, cloth, hands, boots. Name the px or the row where something fails.
-5. Beside the woman on the grass (scale_on_grass): are they drawn by one hand, at one scale?
-Score each man out of 10. Any misread at 1x is BLOCKING: say what it reads as and what causes it.
+FIRST, COLD, at 1x and before anything else: cold_read_1x.png, four men in four facings.
+  A. Each man in one line: who is he, how old, what does he do, what mood is he in?
+  B. Anything you see that can't be meant (an animal, an object, a child, a woman, another trade, another period). At 1x a misread
+     is BLOCKING: say which man, which facing, what it reads as and which px cause it.
+  C. Which two are easiest to mix up, and in which facing?
+
+THEN, man by man. They should be: the PLAYER, a farmer in his thirties (man); HALE, the pastor, old, upright, uneasy (hale); HOLLIS,
+the mechanic, broad, gruff and kind (hollis); SILAS, the sexton who digs the graves, lean and tired (silas).
+  <who>_1x, _4x               his four facings; for the three townsmen the row under them is the same person as the game shows him today
+  <who>_values_grey_1x, _4x   the same in three values plus skin, then in grey (and today's in grey)
+  <who>_head_8x               the four heads
+  <who>_idle_1x, _4x          rest, breath, blink (S, E, W)
+  D. Is he the same person as today, better drawn? What of him got lost?
+  E. The mouth: closed and calm in values and in grey at 1x? The eyes, the brows?
+  F. From behind: a man, and this man? What does the back of the head read as?
+  G. Finish at 4x: outline, light, cloth, hands, boots.
+
+TOGETHER.
+  outlines_1x, _4x                shapes alone, with the woman who is the other player character: does each have his own?
+  scale_on_grass_1x, _3x          all beside her on the farm's grass, by day; ..._night by moonlight: one hand, one scale?
+  funeral_1x, _4x                 the same drawings in mourning: does anyone's shape or face sink into the black?
+
+Give each man a score out of 10 and one FIRST FIX, and name the best and the weakest facing of each. Don't soften anything.
 '''
 
 
@@ -210,6 +248,7 @@ def review(out):
         save(grid([[draw(w, f, 'values') for f in F], [C.grey(a) for a in new]] +
                   ([[today(w, f, True) for f in F]] if w in TODAY else [])), p(w + '_values_grey'))
         save(grid([new], (0, 2, 48, 44)), p(w + '_head'), (8,))
+        save(grid([[draw(w, f, pose=k) for k in ('rest', 'breath', 'blink')] for f in 'SEW']), p(w + '_idle'))
     save(grid([[draw(w, f) for w in MIXED] for f in F]), p('cold_read'))
     line = PEOPLE + ['her']
     save(grid([[draw(w, f, 'outline') for w in line] for f in F]), p('outlines'))
@@ -225,7 +264,6 @@ LIDS = {'man': (27, {'S': ((18, 21), (27, 30)), 'E': ((28, 30),), 'W': ((18, 20)
         'hale': (26, {'S': ((18, 21), (27, 30)), 'E': ((28, 30),), 'W': ((18, 20),)}),
         'hollis': (27, {'S': ((18, 21), (27, 30)), 'E': ((28, 30),), 'W': ((18, 20),)}),
         'silas': (26, {'S': ((18, 21), (27, 30)), 'E': ((30, 32),), 'W': ((16, 18),)})}
-BEARD = '56'
 
 
 def face(who, f):
@@ -243,21 +281,28 @@ def face(who, f):
     return bad
 
 
-def mouth(f):
-    """the man's: a closed lip in the beard (3 px, 2 side on), darker than his shaded skin, and a moustache that never turns up"""
-    ch, bad, pal = frame('man', f), [], palette('man')
-    lips = [(int(y), int(x)) for y, x in np.argwhere(ch == '%')]
-    if len(lips) != {'S': 3}.get(f, 2) or len({y for y, _ in lips}) != 1:
-        bad.append('the lip is %d px on %d rows' % (len(lips), len({y for y, _ in lips})))
-    if not 34 <= lstar(pal['%']) <= lstar(pal['2']) - 6:
-        bad.append('the lip is L* %.0f: pale, or lost in the beard' % lstar(pal['%']))
-    open_ = [(x, y) for y, x in lips for j in (-1, 0, 1) for i in (-1, 0, 1) if ch[y + j, x + i] in '1234w']
-    if open_:
-        bad.append('skin or white touches the lip: an open mouth, at %s' % open_)
-    if f == 'S':
-        top = {x: min(y for y in range(30, 37) if ch[y, x] in BEARD) for x in range(17, 31)}
+# the lip's letter, its px facing S and side on, and what may touch it (the beard, the stubble; for a shaven man, skin)
+MOUTH = {'man': ('%', 3, 2, '56o'), 'hollis': ('%', 3, 2, '56o'), 'silas': ('p', 4, 2, '0o'), 'hale': ('p', 5, 2, '32o')}
+
+
+def mouth(who, f):
+    """a closed mouth: one level row, nothing pale or hair-coloured touching it, and in a beard or stubble a lip darker than
+    the shaded skin under a moustache whose ends never turn up (an open grin was the head concepts' BLOCKING fault)"""
+    ch, bad, pal = frame(who, f), [], palette(who)
+    lip, front, side, near = MOUTH[who]
+    px = [(int(y), int(x)) for y, x in np.argwhere(ch == lip)]
+    if len(px) != (front if f == 'S' else side) or len({y for y, _ in px}) != 1:
+        return ['the lip is %d px on %d rows' % (len(px), len({y for y, _ in px}))]
+    if not 34 <= lstar(pal[lip]) <= lstar(pal['2']) - 5:
+        bad.append('the lip is L* %.0f beside shaded skin of %.0f: pale, or lost' % (lstar(pal[lip]), lstar(pal['2'])))
+    by = sorted({str(ch[y + j, x + i]) for y, x in px for j in (-1, 0, 1) for i in (-1, 0, 1)} - set(near + lip + '.'))
+    if by:
+        bad.append('%s touches the lip: an open mouth or a moustache by accident' % by)
+    if f == 'S' and who != 'hale':
+        fur = near.replace('o', '')
+        top = {x: min(y for y in range(30, 37) if ch[y, x] in fur) for x in range(18, 30)}         # x30 on is the jaw
         mid = min(top[x] for x in range(22, 27))
-        up = [x for x in (17, 18, 19, 20, 28, 29, 30) if top[x] < mid]
+        up = [x for x in (18, 19, 20, 28, 29) if top[x] < mid]
         if up:
             bad.append('the moustache turns up at its ends (a grin), x%s' % up)
     return bad
@@ -301,9 +346,20 @@ def check(folder=None):
             if f in 'SN' and not 22.5 <= (fx.min() + fx.max()) / 2 <= 25.5:
                 fail(w, f, 'the feet stand at x %.1f, not under the anchor' % ((fx.min() + fx.max()) / 2))
         print('%-8s %s' % (w, ', '.join('%s %d tall, %d wide' % ((f,) + size(frame(w, f))) for f in 'SENW')))
-    for f in 'SEW':
-        for t in mouth(f):
-            fail('man', f, t)
+    for w in PEOPLE:
+        for f in 'SEW':
+            for t in mouth(w, f):
+                fail(w, f, t)
+        for f in 'SENW':
+            rest = frame(w, f)
+            for k in ('breath', 'blink'):
+                ch = frame(w, f, k)
+                e = C.lint(ch, edge_ok=C.EDGE_OK | set('5'))
+                if e or (ch[60:] != rest[60:]).any():
+                    fail(w, f, k, 'open to the outside, or the feet move', [t[1:] for t in e][:8])
+                d = int((ch != rest).sum())
+                if (d == 0) != (k == 'blink' and f == 'N' or k == 'breath' and w == 'silas' and f == 'N'):
+                    fail(w, f, k, '%d px change' % d)
     print('outlines: how far apart each pair is, the whole figure')
     line = PEOPLE + ['her']
     for f in 'SENW':

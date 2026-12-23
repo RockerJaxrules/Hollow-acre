@@ -151,9 +151,13 @@ def body(f):
 HEADS = {'S': HEAD_S, 'E': HEAD_E, 'N': HEAD_N, 'W': HEAD_W}
 
 
-def layers(f):
+# the breath: each arm settles 1 px (its cap stays under the collar)
+ARMS = {'S': (11, 30), 'E': (M.ARM_EN_REST_AT[0],), 'N': (8, 30), 'W': (21,)}          # the arm parts, by their column
+
+
+def layers(f, breath=0):
     x, y, rows = HEADS[f]
-    L = body(f) + [(C.part(rows), x, y)]
+    L = [(r, a, b + (breath if a in ARMS[f] and b in (37, 38) else 0)) for r, a, b in body(f)] + [(C.part(rows), x, y)]
     if f == 'N':                       # from behind the collar stands behind the neck: over the head
         L.append(sample.P(M.COLLAR_N))
     return L
