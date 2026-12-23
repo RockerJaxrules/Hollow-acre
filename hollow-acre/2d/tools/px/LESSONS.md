@@ -6458,12 +6458,14 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B7 hats r1, my own notes] **Alternating rows read as tiers**: the bucket's brim as seam, lit row, shade rows, lit
   rim read as two bands at 1x; two lit rows then one shade row before the lit rim read as one sloping brim.
 - [P1 B7 hats r1 critics, both, the cap facing S BLOCKING] [repeated: deer lock] **[repeated: P1 B7 hats r2, the cap
-  BLOCKED again facing S]** **A cap's bill front on is a crescent
+  BLOCKED again facing S]** **[repeated: P1 B7 hats r3, an even pale band across the crown's foot, its seam level]** **A
+  cap's bill front on is a crescent
   lens, both its edges dipping to the middle**: a curved bill seen from above has its seam curving down about 2 rows and
   its front edge about 4, so it is 3 px deep in the middle (a lit top row, a base row, the shade row lowest between the
   eyes) and thin at its ends, which rise into the crown's foot. A level two-row band under the crown with the crown's
   corners past it reads as a flat cap; a level dark seam over a lit row reads as a band on a bowl (tried in round 2).
-- [P1 B7 hats r1 critics, both, the gap] **[repeated: P1 B7 hats r2, the materials lost at 1x]** **Material lives in
+- [P1 B7 hats r1 critics, both, the gap] **[repeated: P1 B7 hats r2, the materials lost at 1x]** **[repeated: P1 B7
+  hats r3, each material a flat field and one lit patch; knit and cloth gone at 1x]** **Material lives in
   even value steps of one hue**: palettes whose steps jumped
   0.17-0.20 split every hat into two hard planes down the middle, whatever the drawing; five steps about 0.11 apart let
   a light patch round off. Light a crown as a convex patch at the upper left with the shade a crescent following the
@@ -6472,8 +6474,10 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B7 hats r1 critics, the straw] **Weave is short staggered strokes**: 2 px dashes offset row to row on the lit side
   and along the light/shade border; 3-4 evenly spaced vertical streaks read as bread scoring, a field of pale strokes as
   shine on a bun. The crown in the brim's own hue a step under it and as wide as the skull (3/4 of it perches); its shaded
-  side in the shadow step only, or it merges with a dark band in grey; a brim's ends 3 rows tall at the tip, never points.
-- [P1 B7 hats r1 critics, the beanie] [repeated: a cuff is a fold] **A knit cuff hugs the head**: front on its hem lower
+  side in the shadow step only, or it merges with a dark band in grey; a brim's ends 3 rows tall at the tip, never points
+  **[repeated: P1 B7 hats r3, the cowboy's curled tips points of outline: horns]**.
+- [P1 B7 hats r1 critics, the beanie] [repeated: a cuff is a fold] **[repeated: P1 B7 hats r3, the cuff's ribs left
+  out: a sweatband side on, a swim cap from behind]** **A knit cuff hugs the head**: front on its hem lower
   at the temples and between the eyes than over them; side on its top and hem slanting two rows down toward the back,
   its front on the brow's line; ribs 1 px apart at the sides and 2 in the middle; a pixel proud only (a band 2 px proud
   of the crown reads as a flare). A 10 px flat top is a helmet's lid: dome it from a 6 px apex, with knit columns a step
@@ -6486,7 +6490,8 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   1) or the hair's darks (C to B, B to A) lands a near-black row right under the brim's outline (two dark rows, heavy on
   the bald head). Step only the lit steps (the skin's 4 and 3, the hair's F, E and D) and leave the shadow and deep steps
   as they are; hats.py DEEP gates it.
-- [P1 B7 hats r2, my own notes] **An edge that meets two heads**: where a hat's edge lies on the bob's outline but in open
+- [P1 B7 hats r2, my own notes] **[repeated: P1 B7 hats r4, the top hat's brim tips beside the bob's outline, the
+  cap's crescent ends on the bald head's]** **An edge that meets two heads**: where a hat's edge lies on the bob's outline but in open
   air over the bald head (narrower, and not symmetric: facing N a column narrower on the right than facing S), a fill
   pixel there is open over one and an outline pixel doubles the other's line. Let the hat's own outline cover the head's
   outline pixel (the same spot), or end the edge a row off it, and give a round hat its own lower edge per facing where
@@ -6533,6 +6538,37 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B7 hats r3, my own notes] **A head item's lock**: locked/hat_<id>_r<round> as the clothes locks: item.json (the rows,
   the palette, the step keys and the marks), the sheet cells (the cut #ff00ff, the brim mark #00ffff) and the look on her
   bob; hats.check_hat_locks holds them at 0 px (a planted pixel is caught).
+- [P1 B7 hats r3 critics, both, the beret BLOCKING] **A beret is a soft puff that slouches, never a disc**: a level oval
+  wider than the head with its stalk centred reads as a plate, a pot lid, a pancake or a toadstool from every side, and
+  showing the slouch in one facing is not enough. ~1.2x the skull, at most 2 px past the hair, its top raised away from
+  the slouch, its body dropped 3-4 rows over one ear and toward the back in EVERY facing, the stalk off its centre, a dark
+  underside where it overhangs, a band hugging the head.
+- [P1 B7 hats r3 critics, A, the gap] **A brim is shown by its dark underside and the shade it throws**: a brim drawn as a
+  thin lit lens has no thickness at 1x; give every brim a dark underside row over its outline and a shade row on the
+  hair and brow under it, both readable at game size.
+- [P1 B7 hats r3 critics, both, the witch] **A crumple breaks the light, not only the outline**: a cone lit on one side
+  with its light/shade border straight from tip to band reads as two clean planes (a cardboard ridge, a wizard's cone);
+  fold it once about two-thirds up, the tip bending over with its own light on its upper side, so the border breaks
+  there. **Two parallel gold lines read as two bands**: a hat takes one accent line; a brim's edge goes in the felt's own
+  light step.
+- [P1 B7 hats r3, the bucket, parked] **Two rounds with no gain park a hat** (decision 11): the bucket's 6.0/6.0, 6.0/6.0,
+  6.0/5.5; it waits at round 3 while the stream moves on.
+- [P1 B7 hats r4, my own notes] **A dark underside meets the night gate through one outline row**: under a brim the hair
+  is shaded to 0.16-0.21 by moonlight, and the underside row is 2 px from it, so the underside must sit at 0.08 or under
+  (a ramp's deep step mixed toward the outline: 0.07 reads as a deep shadow and passes) or the contact must be carried by
+  a lighter piece (a band, a lit edge); a deep step at 0.08-0.18 fails. The witch's plum 1 missed by 0.001; a deeper plum
+  (#271c34, 0.068) parts it.
+- [P1 B7 hats r4, my own notes] **Keep a light band 3 rows above skin**: the beret's light band stepping down toward its
+  lobe came within 2 px of the bob's parting and read 0.022 from that skin by moonlight; a row higher it has no contact,
+  and the lobe's deep underside carries the skin contact (0.126). The contact is a median of every pixel within 2 px, so
+  count what lies there before choosing the step.
+- [P1 B7 hats r4, my own drafting reads] **A puff is soft edges and a hanging lobe**: a beret drafted with 45-degree
+  staircase sides and a vertical lobe read as a hard faceted helmet; a soft dip by the stalk, a lobe hanging past the
+  band's line with a lit fold ridge and an occlusion edge where it crosses the band read as cloth. A level band under the
+  puff is fine where the lobe breaks the lower edge.
+- [P1 B7 hats r4, my own notes] **Measure a new hat against the ones it could be taken for, and fix the nearest**: the
+  fedora's 5-row crown sat 21% from the cap side on (the closest pair); two more crown rows took it to 27-28%, leaving the
+  cowboy (22% side on, both brims) its nearest: a fedora's crown height and its snap brim are what part it.
 - [P1 B4 can facing S and N, concepts r1, found in the game] **The watered square has no fixed place against her feet,
   and facing S all of it lies below her frame**: the can has no walk-in. A tap stands her 0.78 m from the square's
   middle on her own column (tapact.js tapStand: 25 px); the keyboard takes the square 0.8 m ahead of wherever she stands
