@@ -1,0 +1,430 @@
+/* ================= the cutscene player, behind ?v3=1 (docs/V3_BUILD.md; docs/STORY_V2.md §10). cut3Play(id,done) plays one scene;
+   done(skipped) runs once, at its end or on a skip, with the screen black, so whatever comes next can set its stage unseen. It returns
+   false, and calls nothing, when there is no such scene.
+   A scene is data (cut3scenes.js): the set it plays on, the people with their marks, and a list of beats played one after another. A beat
+   starts everything it names at once, then holds until what it says is over:
+     cam:{x,z,k,t,e}     the camera moves there: k zoom, t seconds (0: a cut), e ease. kp: the zoom on an upright phone, xp, zp the same
+     at:{id:[x,z,dir]}   put someone there · walk:{id:[[x,z],...]} walks that path (sp:{id:paces a second}, face:{id:dir} once there)
+     dir, pose, emo, hold  {id:value}: turns, poses (CUT3_POSE), a sign over the head, a thing in the hand
+     say:[who,text,face]   a line, typed, with the speaker's portrait; it waits for a tap, a key or A
+     ask:[[answer,beats],...]  two answers, then the beats that answer them
+     set, wide, card     the set; the painted wide shot the camera pulls back to (from:{x,z} the thing on the set that stays put); a close-up
+     sfx, mus, light, wx, shake, flash, fade, fx, off, title, run(C)  sounds, music, the light, the weather, and the rest
+     wait                seconds, 'walk', 'cam', 'wide', 'fade', or a list of them
+   Where it plays: on a set of its own, drawn from the game's sprites into its own canvas, so nothing of the world moves, is hidden or has to be
+   put back. When the valley has the real place (PLACE_MARKS[place].cut: the spot a scene's [0,0] lands on), the same beats play there
+   instead, in the world, with the townsfolk out of the way until it ends.
+   Tap, click, Space, Enter, E or A: on. Hold Esc, Start or the button: skip. Tap Esc, P, or the pause button: pause; so does leaving the
+   page. ================= */
+const CUT3={scenes:{},sets:{},wides:{},cur:null,ui:null,black:0,speed:1,auto:0,pick:0,manual:false,skins:new Map(),errs:0};
+const CUT3_POSE={reach:['slash',[1,2],.14],kneel:['slash',[1,2,3],.16],earth:['slash',[1,2,3,3,2,1,0],.17,1],up:['hurt',[0,1,0,1],.3],point:['hurt',[1],.2],hush:['spellcast',[0],.2],clasp:['hurt',[4],.2],
+  head:['spellcast',[1,2,3],.16],sit:['sit',[0,1],.9],give:['slash',[1],.2],push:['thrust',[1,2,3,4],.12],write:['spellcast',[0,1],.35]};
+const cut3E={lin:u=>u,io:u=>u*u*(3-2*u),out:u=>1-(1-u)*(1-u)*(1-u),in:u=>u*u*u,soft:u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2};
+const cut3Cl=(v,a,b)=>v<a?a:v>b?b:v,cut3Dir=(dx,dz)=>Math.abs(dx)>Math.abs(dz)*1.05?(dx>0?'E':'W'):(dz>0?'S':'N');
+const cut3Tall=()=>VH>VW*1.12;
+const cut3Mid=()=>cut3Tall()?.5:.44;   // where the camera's spot sits in the frame: higher on a wide screen, over the words
+const cut3Less=k=>{try{return !!SET7[k];}catch(e){return false;}};
+// the picture's own frame inside the screen, in game pixels: the letterbox's height on a wide screen; on an upright phone the picture sits high
+// and the words go under it
+function cut3Frame(){const W=VW;if(cut3Tall()){const H=Math.min(Math.round(W*1.34),VH-150);return {W,H,Y:Math.round((VH-H)*.3)};}
+  const b=Math.round(VH*.08);return {W,H:VH-b*2,Y:b};}
+// a zoom that lands on whole screen pixels
+const cut3Snap=k=>Math.max(1,Math.round(SCALE*k))/SCALE;
+const cut3Name=()=>{try{if(typeof tk3Name==='function')return tk3Name();}catch(e){}return ((S.look&&S.look.name)||'').trim()||'Wren';};
+const cut3Fill=s=>{s=String(s).replace(/\{name\}/g,()=>cut3Name());try{return typeof prText==='function'?prText(s):s;}catch(e){return s;}};
+
+// ---------------------------------------------------------------- the screen: a canvas of its own, the bars, the words, the buttons
+function cut3Ui(){if(CUT3.ui)return CUT3.ui;const old=$('cut3');if(old)old.remove();
+  if(!$('cut3Css')){const s=document.createElement('style');s.id='cut3Css';document.head.appendChild(s);}
+  $('cut3Css').textContent=`
+#cut3{position:fixed;inset:0;z-index:900;overflow:hidden;display:none;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;font-family:'Hollow Pixel',ui-monospace,monospace;-webkit-font-smoothing:none}
+#cut3.on{display:block}
+#cut3C,#cut3S{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;display:none}#cut3S{transform-origin:0 0;will-change:transform}
+#cut3V{position:absolute;left:0;right:0;display:none;pointer-events:none;background:radial-gradient(ellipse 72% 72%,rgba(8,4,10,0) 45%,rgba(8,4,10,.62) 100%)}
+#cut3 .bar{position:absolute;left:0;right:0;background:#050406;height:0}#cut3 .bar.t{top:0}#cut3 .bar.b{bottom:0}
+#cut3Fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+#cut3Title{position:absolute;left:0;right:0;text-align:center;color:#f0a040;opacity:0;pointer-events:none;line-height:1;text-shadow:.09em .09em 0 #1a0e06}
+#cut3Title small{display:block;color:#d8c8a0;font-size:.3em;letter-spacing:.3em;margin-top:.9em;text-shadow:.12em .12em 0 #1a0e06}
+#cut3Say{position:absolute;left:50%;transform:translateX(-50%);width:min(94vw,740px);display:none;gap:14px;align-items:stretch;box-sizing:border-box;padding:12px 14px;color:#f4e6c8;background:#2a1a0e;
+  box-shadow:0 0 0 2px #1a0e06,0 0 0 5px #c89858,0 0 0 7px #1a0e06,0 10px 30px rgba(0,0,0,.5);font-size:18px;line-height:1.35;zoom:var(--su,1)}
+#cut3Say.on{display:flex}#cut3Say.rt{flex-direction:row-reverse}
+#cut3Say .face{flex:none;width:112px;height:112px;align-self:center;background:linear-gradient(#e0b070,#b07a44);box-shadow:0 0 0 2px #1a0e06,0 0 0 4px #c89858,0 0 0 6px #1a0e06;margin:5px;overflow:hidden}
+#cut3Say .face canvas{width:112px;height:112px;image-rendering:pixelated;display:block}
+#cut3Say.dusk .face{background:linear-gradient(#54405e,#2a1e34)}#cut3Say.grey .face{background:linear-gradient(#a89a88,#6e6054)}
+#cut3Say.none .face{display:none}
+#cut3Say .in{flex:1;min-width:0;display:flex;flex-direction:column;min-height:92px}
+#cut3Say .nm{color:#ffd27a;font-size:15px;letter-spacing:.05em;margin-bottom:5px}
+#cut3Say .tx{flex:1;text-wrap:pretty}#cut3Say .go{position:absolute;right:12px;bottom:7px;color:#e8923f;font-size:14px;height:16px;animation:cut3Go .9s steps(2) infinite}#cut3Say.rt .go{right:auto;left:12px}@keyframes cut3Go{50%{transform:translateY(2px)}}
+#cut3Say .ans{display:flex;flex-direction:column;gap:9px;margin-top:4px}
+#cut3Say .ans button{font:inherit;color:#f4e6c8;background:#3a2414;border:0;text-align:left;padding:10px 14px;min-height:44px;cursor:pointer;box-shadow:inset 0 0 0 2px #1a0e06,inset 0 0 0 4px #7a5430}
+#cut3Say .ans button.on{background:#a04a22;box-shadow:inset 0 0 0 2px #1a0e06,inset 0 0 0 4px #ffd27a}
+#cut3Ctl{position:absolute;right:calc(env(safe-area-inset-right,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 8px);display:flex;gap:8px;opacity:0;transition:opacity .35s;zoom:var(--su,1)}
+#cut3Ctl.show{opacity:1}
+#cut3Ctl button{position:relative;font:14px/1 'Hollow Pixel',monospace;color:#f4e6c8;background:rgba(42,26,14,.86);border:0;min-height:36px;padding:0 14px;cursor:pointer;box-shadow:inset 0 0 0 2px #1a0e06,inset 0 0 0 3px #7a5430;overflow:hidden;touch-action:none}
+#cut3Ctl button i{position:absolute;left:3px;top:3px;bottom:3px;width:0;background:#b8521c}#cut3Ctl button span{position:relative;pointer-events:none}
+#cut3Pause{position:absolute;inset:0;background:rgba(6,4,8,.72);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#ffd27a;font-size:24px}
+#cut3Pause.on{display:flex}#cut3Pause button{font:17px/1 'Hollow Pixel',monospace;color:#f4e6c8;background:#3a2414;border:0;min-width:220px;min-height:46px;cursor:pointer;box-shadow:inset 0 0 0 2px #1a0e06,inset 0 0 0 4px #7a5430}
+#cut3Pause button.on{background:#a04a22;box-shadow:inset 0 0 0 2px #1a0e06,inset 0 0 0 4px #ffd27a}
+@media (max-width:600px),(max-height:480px){#cut3Say{font-size:16px;padding:9px 11px;gap:10px}#cut3Say .face,#cut3Say .face canvas{width:84px;height:84px}#cut3Say .in{min-height:74px}#cut3Say .nm{font-size:14px;margin-bottom:3px}}
+body.gp-pad #cut3{cursor:none}`;
+  const r=document.createElement('div');r.id='cut3';
+  r.innerHTML='<canvas id="cut3C"></canvas><canvas id="cut3S"></canvas><div id="cut3V"></div><div id="cut3Fade"></div><div class="bar t"></div><div class="bar b"></div><div id="cut3Title"></div>'+
+    '<div id="cut3Say"><div class="face"><canvas width="128" height="128"></canvas></div><div class="in"><div class="nm"></div><div class="tx"></div><div class="ans"></div></div><div class="go">▼</div></div>'+
+    '<div id="cut3Ctl"><button type="button" class="pz" aria-label="Pause"><span>II</span></button><button type="button" class="sk"><i></i><span>Hold to skip</span></button></div>'+
+    '<div id="cut3Pause"><div>Paused</div><button type="button" class="rs">Go on</button><button type="button" class="sc">Skip this scene</button></div>';
+  document.body.appendChild(r);const q=s=>r.querySelector(s);
+  const U=CUT3.ui={r,cv:q('#cut3C'),cs:q('#cut3S'),vg:q('#cut3V'),fade:q('#cut3Fade'),bt:q('.bar.t'),bb:q('.bar.b'),title:q('#cut3Title'),say:q('#cut3Say'),face:q('.face canvas'),nm:q('.nm'),tx:q('.tx'),ans:q('.ans'),go:q('.go'),
+    ctl:q('#cut3Ctl'),pz:q('.pz'),sk:q('.sk'),skI:q('.sk i'),skT:q('.sk span'),pause:q('#cut3Pause'),rs:q('.rs'),sc:q('.sc')};
+  U.g=U.cv.getContext('2d');U.cs.g=U.cs.getContext('2d');
+  const stop=e=>e.stopPropagation();for(const ev of ['touchstart','touchmove','touchend','mousedown','mouseup','click','contextmenu','wheel'])r.addEventListener(ev,stop,{passive:true});
+  r.addEventListener('contextmenu',e=>e.preventDefault());
+  r.addEventListener('pointerdown',e=>{e.stopPropagation();const C=CUT3.cur;cut3CtlShow();try{A.init&&A.init();}catch(_){}
+    if(!C||C.paused||(e.target.closest&&e.target.closest('button')))return;e.preventDefault();cut3Next();});
+  r.addEventListener('pointermove',()=>cut3CtlShow());
+  U.sk.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();cut3CtlShow();if(CUT3.cur)CUT3.cur.holdBtn=true;try{U.sk.setPointerCapture(e.pointerId);}catch(_){}});
+  for(const ev of ['pointerup','pointercancel','lostpointercapture'])U.sk.addEventListener(ev,()=>{if(CUT3.cur)CUT3.cur.holdBtn=false;});
+  U.pz.addEventListener('click',()=>cut3Pause(true));U.rs.addEventListener('click',()=>cut3Pause(false));U.sc.addEventListener('click',()=>{cut3Pause(false);cut3Skip();});
+  return U;}
+function cut3CtlShow(){const C=CUT3.cur;if(C)C.ctlT=2.6;}
+// the keys, heard before anything else in the game while a scene is on
+function cut3Key(e){const C=CUT3.cur;if(!C)return;const dn=e.type==='keydown';e.stopImmediatePropagation();
+  if(/^(F\d+|Tab)$/.test(e.code||''))return;e.preventDefault();
+  if(e.code==='Escape'){if(dn){if(!C.esc){C.esc=true;C.escT=0;cut3CtlShow();}}else if(C.esc){C.esc=false;if(C.escT<.35)cut3Pause(!C.paused);}return;}
+  if(!dn||e.repeat)return;cut3CtlShow();
+  if(C.paused){if(/^(ArrowUp|ArrowDown|KeyW|KeyS)$/.test(e.code)){C.pz=C.pz?0:1;cut3PauseSel(C);}else if(/^(Space|Enter|KeyE|KeyP)$/.test(e.code)){const sk=C.pz&&e.code!=='KeyP';cut3Pause(false);if(sk)cut3Skip();}return;}
+  if(e.code==='KeyP'){cut3Pause(true);return;}
+  if(C.ask){const m=/^(?:Digit|Numpad)([1-9])$/.exec(e.code);if(m&&C.ask[m[1]-1]){cut3Answer(m[1]-1);return;}
+    if(/^(ArrowUp|KeyW|ArrowDown|KeyS)$/.test(e.code)){C.sel=(C.sel+1)%C.ask.length;cut3AskSel(C);return;}}
+  if(/^(Space|Enter|NumpadEnter|KeyE|KeyX)$/.test(e.code))cut3Next();}
+if(V3.on){for(const ev of ['keydown','keyup'])window.addEventListener(ev,e=>cut3Key(e),true);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&CUT3.cur&&!CUT3.manual)cut3Pause(true);});}
+// the pad: A and B come as Space (gamepad361.js, a cutscene's keys); the answers' up and down, and holding Start or Back, are read here
+function cut3Pad(C,dt){let on=false,B=[];try{on=typeof GP!=='undefined'&&GP.on&&GP.mode==='pad';B=on?GP_CUR:[];}catch(e){}
+  const pv=C.pad||[],ed=i=>B[i]&&!pv[i];
+  if(on){let ax=0;try{const p=gpPad();ax=p?gpStick(p,0)[1]:0;}catch(e){}const st=ax>.6?1:ax<-.6?-1:0,mv=ed(12)||ed(13)||(st&&!C.padSt);C.padSt=st;
+    if(mv){if(C.paused){C.pz=C.pz?0:1;cut3PauseSel(C);}else if(C.ask){C.sel=(C.sel+1)%C.ask.length;cut3AskSel(C);}}}
+  C.pad=B.slice();C.padHold=on&&!!(B[9]||B[8]);if(C.padHold)cut3CtlShow();
+  const t=on?'pad':'kb';if(C.ctlFor!==t){C.ctlFor=t;const U=CUT3.ui;U.skT.innerHTML=on?gpFmt('Hold {START} to skip'):TOUCH?'Hold to skip':'Hold Esc to skip';U.go.innerHTML=on?gpGlyph('a'):'▼';}
+  // holding fills the button
+  if(C.esc)C.escT+=dt;const h=C.holdBtn||C.padHold||(C.esc&&C.escT>.2);if(h)C.ctlT=2;C.holdT=h?(C.holdT||0)+dt:Math.max(0,(C.holdT||0)-dt*3);
+  CUT3.ui.skI.style.width='calc('+Math.round(cut3Cl(C.holdT/.75,0,1)*100)+'% - 6px)';if(C.holdT>=.75){C.holdT=0;C.holdBtn=false;C.esc=false;cut3Pause(false);cut3Skip();}}
+function cut3Pause(on){const C=CUT3.cur;if(!C||!!C.paused===!!on||C.phase==='out')return;C.paused=!!on;C.pz=0;CUT3.ui.pause.classList.toggle('on',C.paused);cut3PauseSel(C);
+  try{if(A.ctx){if(on)A.ctx.suspend();else A.ctx.resume();}}catch(e){}}
+function cut3PauseSel(C){CUT3.ui.rs.classList.toggle('on',!C.pz);CUT3.ui.sc.classList.toggle('on',!!C.pz);}
+
+// ---------------------------------------------------------------- playing one
+function cut3Real(def){const m=def.place&&typeof PLACE_MARKS!=='undefined'&&PLACE_MARKS[def.place];return m&&m.cut?m:null;}
+function cut3Play(id,done){const def=CUT3.scenes[id];if(!V3.on||!def)return false;
+  if(CUT3.cur){CUT3.cur.after.push([id,done]);return true;}
+  const U=cut3Ui(),M=cut3Real(def);
+  const C=CUT3.cur={id,def,done,after:[],t:0,phase:'in',pt:0,i:-1,beats:def.beats.slice(),bt:0,act:{},cam:{x:0,z:0,k:1},shot:null,fade:{v:1,to:1,r:3},light:null,wx:'',mus:'',fx:[],shake:0,flash:0,flashC:'#000',
+    title:{v:0,to:0},say:null,ask:null,sel:0,ctlT:2.5,bars:0,real:M,frame:cut3Frame(),seq:[],save:null};
+  C.save={mode:S.mode,paused:S.paused,hour:S.hour,storm:S.storm,room:S.room,cine,H:H.vis,hid:[],npc:null,P:null};
+  if(CUT3.black>0)CUT3.black=0;else C.fade.v=0;
+  C.fade.r=1/.32;for(const k of ['hud','buttons','title','creator','hotbar','skip']){const e=$(k);if(e){C.save.hid.push([e,e.hidden]);}}
+  try{C.save.obj=[ui.obj.hidden,ui.arrow.style.display];}catch(e){}
+  S.mode='cine';S.paused=false;
+  cine={cut3:true,get hidePlayer(){return C.phase!=='in';},update(dt){if(!CUT3.manual)cut3Tick(dt);}};
+  U.r.classList.add('on');U.say.classList.remove('on');U.title.style.opacity=0;U.pause.classList.remove('on');
+  try{keysClear();joy.x=joy.y=0;if(joy.id!==null)joy.id=null;$('joy').classList.remove('on');}catch(e){}
+  cut3Paint();return true;}
+// the game's own view goes dark first, then the stage is set behind the black
+function cut3Open(C){for(const [e] of C.save.hid)e.hidden=true;try{ui.obj.hidden=true;ui.arrow.style.display='none';}catch(e){}
+  C.phase='play';C.pt=0;C.fade.v=1;C.fade.to=C.def.open==='dark'?1:0;C.fade.r=1/(C.def.fadeIn||.9);
+  if(C.real){const o=C.real.cut;C.o={x:o[0]!==undefined?o[0]:o.x,z:o[1]!==undefined?o[1]:o.z};C.save.npc=npcs.map(n=>[n,n.vis]);C.save.P=P.sit||null;S.storm=false;H.vis=false;if(C.def.hour!==undefined)S.hour=C.def.hour;
+    if(C.real.room!==undefined)S.room=C.real.room;
+    cine.cam={x:C.o.x,z:C.o.z};cine.drawables=D=>cut3Drawables(C,D);cine.light=L=>cut3RealLight(C,L);}
+  else cine.custom=()=>{};   // (the engine draws nothing: the scene has its own canvas)
+  C.hour=C.def.hour;C.light=C.lightA=C.lightB=C.def.light?cut3LightOf(C.def.light):[255,255,255];C.wx=C.def.wx||'';
+  if(C.def.set)cut3Set(C,C.def.set);
+  for(const [id,a] of Object.entries(C.def.cast||{}))cut3Actor(C,id,a);
+  if(C.def.mus)cut3Mus(C,C.def.mus);cut3Beat(C);}
+const CUT3_AMB={day:[255,252,244],rain:[176,188,204],morn:[236,224,214],noon:[255,250,238],lamps:[214,176,140],gold:[255,214,160],dusk:[176,116,116],late:[104,84,118],night:[44,50,88],dark:[24,28,56],dawn:[150,140,168]};
+const cut3LightOf=l=>typeof l==='string'?CUT3_AMB[l]||CUT3_AMB.day:l;
+function cut3Set(C,n){const D=CUT3.sets[n];if(!D)throw new Error('no set '+n);C.set=D;C.setN=n;if(!C.real&&D.make&&!D.c)D.c=D.make();if(D.enter)D.enter(C);C.props=(D.props||[]).slice();}
+function cut3Actor(C,id,a){const o=C.act[id]={id,s:a.s||(id==='you'?'farmer':id),x:a.at?a.at[0]:0,z:a.at?a.at[1]:0,dir:a.at&&a.at[2]||'S',clip:'idle',t:Math.random()*3,path:null,sp:a.sp||1.5,d:0,ph:Math.random()*4,pose:null,emo:null,
+    hold:a.hold||null,vis:a.vis!==false,skin:a.skin||null,lift:a.lift||0,alpha:a.alpha===undefined?1:a.alpha,sh:a.sh!==false};
+  if(a.pose)cut3Pose(o,a.pose);return o;}
+function cut3Pose(a,p){if(!p){a.pose=null;return;}const q=typeof p==='string'?CUT3_POSE[p]:p;if(!q)return;a.pose={c:q[0],f:q[1],sp:q[2]||.15,once:q[3]||0,t:0,n:typeof p==='string'?p:''};}
+const cut3XZ=(C,p)=>typeof p==='string'?(C.act[p]?[C.act[p].x,C.act[p].z]:(C.set&&C.set.marks&&C.set.marks[p])||[0,0]):p;
+// a beat: everything it names starts now
+function cut3Beat(C){C.i++;C.bt=0;const b=C.beats[C.i];if(!b){cut3End(false);return;}C.b=b;
+  if(b.set){cut3Set(C,b.set);if(b.clear)C.act={};}
+  if(b.cast)for(const [id,a] of Object.entries(b.cast))cut3Actor(C,id,a);
+  if(b.gone)for(const id of [].concat(b.gone))delete C.act[id];
+  if(b.at)for(const [id,p] of Object.entries(b.at)){const a=C.act[id]||cut3Actor(C,id,{});a.x=p[0];a.z=p[1];if(p[2])a.dir=p[2];a.path=null;a.clip='idle';a.vis=true;}
+  if(b.dir)for(const [id,d] of Object.entries(b.dir)){const a=C.act[id];if(a){a.dir=d;if(!a.path)a.clip='idle';}}
+  if(b.walk)for(const [id,p] of Object.entries(b.walk)){const a=C.act[id];if(!a)continue;a.path=(Array.isArray(p[0])?p:[p]).map(q=>q.slice());a.sp=(b.sp&&(typeof b.sp==='number'?b.sp:b.sp[id]))||1.6;a.face=b.face&&b.face[id]||null;a.pose=null;}
+  if(b.pose)for(const [id,p] of Object.entries(b.pose))if(C.act[id])cut3Pose(C.act[id],p);
+  if(b.hold)for(const [id,p] of Object.entries(b.hold))if(C.act[id])C.act[id].hold=p||null;
+  if(b.skin)for(const [id,p] of Object.entries(b.skin))if(C.act[id])C.act[id].skin=p||null;
+  if(b.emo)for(const [id,k] of Object.entries(b.emo))if(C.act[id])C.act[id].emo=k?{k,t:0}:null;
+  if(b.cam)cut3Cam(C,b.cam);
+  if(b.wide!==undefined)cut3Wide(C,b);
+  if(b.card!==undefined)cut3Card(C,b);
+  if(b.light)cut3Light(C,b.light,b.lt);
+  if(b.wx!==undefined)C.wx=b.wx;
+  if(b.mus!==undefined)cut3Mus(C,b.mus,b.mt);
+  if(b.sfx)for(const s of (Array.isArray(b.sfx)?b.sfx:[b.sfx]))cut3Sfx(C,s);
+  if(b.shake&&!cut3Less('lessMotion'))C.shake=Math.max(C.shake,b.shake);
+  if(b.flash){const l=cut3Less('lessFlash');C.flash=l&&b.flash!=='#000'?0:(b.ft||.12);C.flashC=b.flash;}
+  if(b.fade){C.fade.to=b.fade[0];C.fade.r=1/Math.max(.01,b.fade[1]||.6);if(!b.fade[1])C.fade.v=b.fade[0];}
+  if(b.fx)for(const f of [].concat(b.fx))C.fx.push(Object.assign({t:0},f));
+  if(b.off)for(const k of [].concat(b.off))C.fx=C.fx.filter(f=>f.key!==k);
+  if(b.title!==undefined)cut3Title(C,b.title);
+  if(b.run)b.run(C);
+  if(CUT3.cur!==C||C.b!==b)return;
+  if(b.say)cut3Line(C,b.say);else if(b.ask)cut3Ask(C,b.ask);else if(!b.keep&&C.say)cut3Hush(C);}
+function cut3Cam(C,q){const p=cut3Tall(),x=p&&q.xp!==undefined?q.xp:q.x,z=p&&q.zp!==undefined?q.zp:q.z,k=p&&q.kp?q.kp:q.k;
+  const to={x:x===undefined?C.cam.x:x,z:z===undefined?C.cam.z:z,k:k===undefined?C.cam.k:cut3Snap(k)};let T=q.t===undefined?1.4:q.t;if(q.on)to.on=q.on;
+  if(!T){Object.assign(C.cam,to);C.shot=null;return;}C.shot={a:Object.assign({},C.cam),b:to,t:0,T,e:cut3E[q.e||'soft']||cut3E.io};}
+function cut3Light(C,l,T){C.lightA=C.light.slice();C.lightB=cut3LightOf(l);C.lightT=0;C.lightD=T||0;if(!T)C.light=C.lightB.slice();}
+// the pull-back: the set shrinks away under the camera while the painted wide shot, found behind the same spot, comes up through it
+function cut3Wide(C,b){if(b.wide){const W=CUT3.wides[b.wide];if(!W)throw new Error('no wide '+b.wide);cut3WideMake(W,C);const v=cut3Tall()&&W.tall||W.rest;
+    C.wide={W,n:b.wide,dir:1,t:0,T:b.t||0,from:b.from||[0,0],z0:b.z0||W.z0||2.6,k0:C.cam.k,v:Object.assign({},v),w:b.w||{},pan:null};if(!b.t)C.wide.t=C.wide.T=1e-6;}
+  else if(C.wide){if(b.t)Object.assign(C.wide,{dir:-1,t:0,T:b.t,from:b.from||C.wide.from});else{C.wide=null;}}}
+function cut3WideMake(W,C){if(W.L)return;W.L=W.make();}
+// a wide shot's (or a close-up's) own slow move while it holds: {pan:{x,y,z,t,e}}
+function cut3Card(C,b){if(!b.card){C.wide=null;return;}cut3Wide(C,{wide:b.card,t:0,w:b.w});}
+function cut3PanTo(C,q){const w=C.wide;if(!w)return;w.pan={a:Object.assign({},w.v),b:Object.assign({},w.v,cut3Tall()&&q.p?q.p:q),t:0,T:q.t||3,e:cut3E[q.e||'soft']};}
+function cut3Title(C,t){const U=CUT3.ui;if(!t){C.title.to=0;return;}U.title.innerHTML=t;C.title.to=1;}
+
+// ---------------------------------------------------------------- the words
+function cut3Line(C,s){const U=CUT3.ui,[who,text,face]=s;C.say={who,full:cut3Fill(text),n:0,done:false,wt:0};C.ask=null;U.ans.innerHTML='';U.ans.style.display='none';U.tx.style.display='';
+  C.say.plain=C.say.full.replace(/<[^>]+>/g,'');U.tx.textContent='';const n=npcs.find(q=>q.def.id===who);
+  U.nm.textContent=who==='you'?cut3Name():CUT3.names&&CUT3.names[who]||(n?n.def.name:'');U.nm.style.display=U.nm.textContent?'':'none';
+  cut3Face(C,who,face||'neutral');const a=C.act[who];U.say.classList.toggle('rt',!!a&&!C.wide&&cut3Scr(C,a.x,a.z)[0]>C.frame.W*.56);
+  U.say.classList.add('on');U.go.style.visibility='hidden';cut3Place();}
+function cut3Face(C,who,expr){const U=CUT3.ui,g=U.face.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,128,128);let ok=false;
+  if(who!=='you'&&PORTHD.ready&&PORTHD.row[who]!==undefined){const im=PORTHD.imgs[C.def.port||'day']||PORTHD.imgs.day,e=Math.max(0,PORTRAITS_HD.expr.indexOf(expr)),w=PORTRAITS_HD.pw,h=PORTRAITS_HD.ph;if(im){g.drawImage(im,e*w,PORTHD.row[who]*h,w,h,0,0,128,128);ok=true;}}
+  U.say.classList.toggle('none',!ok);U.say.classList.toggle('dusk',C.def.look==='dusk');U.say.classList.toggle('grey',C.def.look==='grey');}
+function cut3Hush(C){C.say=null;C.ask=null;CUT3.ui.say.classList.remove('on');}
+function cut3Ask(C,L){const U=CUT3.ui;C.ask=L;C.sel=0;C.say=null;C.askT=0;U.say.classList.add('on','none');U.say.classList.remove('rt');U.nm.style.display='none';U.tx.style.display='none';U.go.style.visibility='hidden';U.ans.style.display='';U.ans.innerHTML='';
+  L.forEach((a,i)=>{const b=document.createElement('button');b.type='button';b.textContent=cut3Fill(a[0]);b.addEventListener('click',()=>cut3Answer(i));b.addEventListener('pointerenter',()=>{C.sel=i;cut3AskSel(C);});U.ans.appendChild(b);});
+  cut3AskSel(C);cut3Place();}
+function cut3AskSel(C){[...CUT3.ui.ans.children].forEach((b,i)=>b.classList.toggle('on',i===C.sel));}
+function cut3Answer(i){const C=CUT3.cur;if(!C||!C.ask||C.paused)return;const a=C.ask[i];cut3Sfx(C,'page');cut3Hush(C);C.beats.splice(C.i+1,0,...(a[1]||[]));cut3Beat(C);}
+// on: finish the line, then the next beat. A tap while something is only moving hurries nothing: the moves are the scene
+function cut3Next(){const C=CUT3.cur;if(!C||C.phase!=='play'||C.paused)return;if(C.ask){if(C.askT>.25)cut3Answer(C.sel);return;}
+  if(!C.say)return;if(!C.say.done){C.say.n=1e4;return;}if(C.say.wt>.12&&cut3Free(C))cut3Beat(C);else C.say.go=true;}
+function cut3Place(){const C=CUT3.cur,U=CUT3.ui;if(!C)return;const su=parseFloat(getComputedStyle(U.say).zoom)||1,q=innerHeight/VH,F=C.frame;let top;
+  const h=U.say.offsetHeight||130;if(cut3Tall()){top=(F.Y+F.H)*q/su+16;top=Math.min(top,innerHeight/su-h-14);}else top=innerHeight/su-h-Math.max(10,F.Y*q/su*.45);U.say.style.top=Math.round(top)+'px';}
+
+// ---------------------------------------------------------------- time
+const cut3Free=C=>{const w=C.b&&C.b.wait;if(w===undefined)return true;for(const q of Array.isArray(w)?w:[w]){if(typeof q==='number'){if(C.bt<q)return false;}
+    else if(q==='walk'){for(const a of Object.values(C.act))if(a.path)return false;}else if(q==='cam'){if(C.shot)return false;}else if(q==='wide'){if(C.wide&&(C.wide.t<C.wide.T||C.wide.pan))return false;}
+    else if(q==='fade'){if(C.fade.v!==C.fade.to)return false;}else if(typeof q==='function'&&!q(C))return false;}return true;};
+function cut3Tick(dt){const C=CUT3.cur;if(!C)return;try{cut3Pad(C,dt);if(CUT3.cur!==C)return;const U=CUT3.ui;
+    C.ctlT-=dt;U.ctl.classList.toggle('show',C.ctlT>0);if(!C.paused){dt*=CUT3.speed;cut3Step(C,dt);}if(CUT3.cur===C)cut3Paint();}
+  catch(e){CUT3.errs++;try{console.error('cut3 '+C.id,e);}catch(_){}if(CUT3.cur===C)cut3Close(C,true);}}   // (a broken scene never leaves the player stuck in it)
+function cut3Step(C,dt){C.t+=dt;C.pt+=dt;const f=C.fade;f.v=f.v<f.to?Math.min(f.to,f.v+dt*f.r):Math.max(f.to,f.v-dt*f.r);
+  const want=C.phase==='out'?0:1;C.bars+=cut3Cl(want-C.bars,-dt*2.2,dt*2.2);
+  if(C.phase==='in'){f.to=1;if(f.v>=1)cut3Open(C);return;}
+  if(C.phase==='out'){if(f.v>=1)cut3Close(C,C.skipped);return;}
+  C.bt+=dt;
+  if(C.shot){const s=C.shot;s.t+=dt;const u=s.e(cut3Cl(s.t/s.T,0,1));let bx=s.b.x,bz=s.b.z;C.cam.x=s.a.x+(bx-s.a.x)*u;C.cam.z=s.a.z+(bz-s.a.z)*u;C.cam.k=s.a.k*Math.pow(s.b.k/s.a.k,u);if(s.t>=s.T)C.shot=null;}
+  if(C.wide){const w=C.wide;w.t+=dt;if(w.pan){const p=w.pan;p.t+=dt;const u=p.e(cut3Cl(p.t/p.T,0,1));for(const k of ['x','y','z'])w.v[k]=p.a[k]+(p.b[k]-p.a[k])*u;if(p.t>=p.T)w.pan=null;}
+    if(w.W.tick)w.W.tick(C,w,dt);if(w.dir<0&&w.t>=w.T)C.wide=null;}
+  if(C.lightD){C.lightT+=dt;const u=cut3Cl(C.lightT/C.lightD,0,1);C.light=C.lightA.map((v,i)=>v+(C.lightB[i]-v)*u);if(u>=1)C.lightD=0;}
+  if(C.shake>0)C.shake=Math.max(0,C.shake-dt);if(C.flash>0)C.flash-=dt;
+  const T=C.title;T.v+=cut3Cl(T.to-T.v,-dt*1.1,dt*.7);
+  for(const a of Object.values(C.act))cut3Move(a,dt);
+  for(const q of C.fx){q.t+=dt;if(q.tick)q.tick(q,dt,C);}C.fx=C.fx.filter(q=>!(q.life&&q.t>q.life));
+  if(C.set&&C.set.tick)C.set.tick(C,dt);if(C.def.tick)C.def.tick(C,dt);
+  cut3MusTick(C);
+  if(C.real){for(const [n] of C.save.npc)n.vis=false;H.vis=false;cine.cam.x=C.o.x+C.cam.x;cine.cam.z=C.o.z+C.cam.z;}
+  // the line types itself; then a tap, or (in a test) a moment
+  if(C.say){const s=C.say;if(!s.done){const was=Math.floor(s.n);let sp=1;try{sp=SET7_TS[SET7.textSpeed]||1;}catch(e){}s.n+=dt*42*sp;if(s.n>=s.plain.length){s.n=s.plain.length;s.done=true;CUT3.ui.go.style.visibility='';}
+      if(Math.floor(s.n)!==was){CUT3.ui.tx.innerHTML=typeof stgSlice==='function'?stgSlice(s.full,Math.floor(s.n)):s.plain.slice(0,Math.floor(s.n));if(Math.floor(s.n)%3===0)cut3Voice(C,s.who);}}
+    else{s.wt+=dt;if((s.go||(CUT3.auto&&s.wt>CUT3.auto))&&cut3Free(C))cut3Beat(C);}}
+  else if(C.ask){C.askT+=dt;if(CUT3.auto&&C.askT>CUT3.auto)cut3Answer(Math.min(CUT3.pick,C.ask.length-1));}
+  else{let n=0;while(CUT3.cur===C&&C.phase==='play'&&!C.say&&!C.ask&&cut3Free(C)&&n++<60)cut3Beat(C);}}
+function cut3Move(a,dt){a.t+=dt;if(a.pose){a.pose.t+=dt;if(a.pose.once&&a.pose.t>a.pose.sp*a.pose.f.length)a.pose=null;}if(a.emo){a.emo.t+=dt;if(a.emo.t>2.2)a.emo=null;}
+  if(!a.path)return;let left=a.sp*dt,go=true;while(left>0&&a.path&&go){const q=a.path[0],dx=q[0]-a.x,dz=q[1]-a.z,d=Math.hypot(dx,dz);
+    if(d<=left+1e-6){a.x=q[0];a.z=q[1];a.d+=d;left-=d;if(q[2])a.dir=q[2];a.path.shift();if(!a.path.length){a.path=null;a.clip='idle';if(a.face)a.dir=a.face;if(a.then){const f=a.then;a.then=null;f(a);}go=false;}}
+    else{a.x+=dx/d*left;a.z+=dz/d*left;a.d+=left;a.dir=cut3Dir(dx,dz);left=0;a.clip=a.sp>3.2?'run':'walk';}}}
+
+// ---------------------------------------------------------------- the end, and a skip: the same place either way
+function cut3Skip(){const C=CUT3.cur;if(!C||C.phase==='out')return;cut3End(true);}
+function cut3End(sk){const C=CUT3.cur;if(!C||C.phase==='out')return;if(C.phase==='in')cut3In0(C);C.phase='out';C.skipped=!!sk;C.fade.to=1;C.fade.r=1/(sk?.28:C.def.fadeOut||.6);cut3Hush(C);C.title.to=0;cut3Mus(C,'',sk?.3:1);cut3Quiet(C);}
+function cut3In0(C){for(const [e] of C.save.hid)e.hidden=true;try{ui.obj.hidden=true;ui.arrow.style.display='none';}catch(e){}}
+function cut3Close(C,sk){const sv=C.save,U=CUT3.ui;cut3Mus(C,'',.05);cut3Quiet(C);
+  if(C.real){for(const [n,v] of sv.npc||[])n.vis=v;S.room=sv.room;}H.vis=sv.H;S.hour=sv.hour;S.storm=sv.storm;view.style.transform='';
+  cine=null;S.mode=/^(play|title)$/.test(sv.mode)?sv.mode:'play';S.paused=sv.paused;cam.shake=0;flashT=0;
+  for(const [e,h] of sv.hid)e.hidden=h;try{ui.obj.hidden=sv.obj[0];ui.arrow.style.display=sv.obj[1];}catch(e){}
+  try{keysClear();joy.x=joy.y=0;}catch(e){}
+  for(const D of Object.values(CUT3.sets))if(D.c&&!D.keepC)D.c=null;for(const W of Object.values(CUT3.wides))W.L=null;CUT3.skins.clear();   // the painted pictures are let go
+  U.say.classList.remove('on');U.pause.classList.remove('on');U.title.style.opacity=0;U.ctl.classList.remove('show');U.bt.style.height=U.bb.style.height='0';U.cv.style.display=U.cs.style.display=U.vg.style.display='none';U.cv.width=U.cv.height=U.cs.width=U.cs.height=1;
+  CUT3.cur=null;CUT3.black=1;U.fade.style.opacity=1;
+  const fin=[[C.done]].concat(C.after.map(a=>[null,a]));try{if(C.done)C.done(!!sk);}catch(e){try{console.error('cut3 done '+C.id,e);}catch(_){}}
+  for(const [id,dn] of C.after)cut3Play(id,dn);
+  // nothing came straight after: the black lifts off the game
+  if(!CUT3.cur){U.r.style.pointerEvents='none';let t=performance.now();const lift=now=>{if(CUT3.cur){U.r.style.pointerEvents='';return;}CUT3.black=Math.max(0,1-Math.max(0,now-t-60)/500);U.fade.style.opacity=CUT3.black;if(CUT3.black>0)requestAnimationFrame(lift);else{U.r.classList.remove('on');U.r.style.pointerEvents='';}};requestAnimationFrame(lift);}}
+
+// ---------------------------------------------------------------- drawing
+const CUT3_B={};   // the working canvases: the stage at the game's own pixels, and its light
+function cut3Buf(n,w,h){let c=CUT3_B[n];if(!c){c=CUT3_B[n]=document.createElement('canvas');c.g=c.getContext('2d');}if(c.width<w||c.height<h){c.width=Math.max(c.width,w);c.height=Math.max(c.height,h);}c.g.setTransform(1,0,0,1,0,0);c.g.globalAlpha=1;c.g.globalCompositeOperation='source-over';c.g.imageSmoothingEnabled=false;return c;}
+// where a spot on the set is in the frame, in game pixels
+function cut3Scr(C,x,z){const F=C.frame,k=C.cam.k;return [F.W/2+(x-C.cam.x)*PPM*k,F.H*cut3Mid()+(z-C.cam.z)*PPM*k];}
+function cut3Paint(){const C=CUT3.cur;if(!C)return;const U=CUT3.ui,F=C.frame=cut3Frame(),q=innerHeight/VH;
+  if(C.vw!==VW||C.vh!==VH){C.vw=VW;C.vh=VH;if(C.say||C.ask)cut3Place();}
+  const b=cut3E.io(C.bars);U.bt.style.height=Math.ceil(F.Y*q*b)+'px';U.bb.style.height=Math.ceil((VH-F.Y-F.H)*q*b)+'px';
+  U.fade.style.opacity=C.flash>0&&C.phase==='play'?1:C.fade.v;U.fade.style.background=C.flash>0&&C.phase==='play'?C.flashC:'#000';
+  U.title.style.opacity=C.title.v;if(C.title.v>0){const fs=cut3Tall()?Math.round(innerWidth*.13):Math.round(innerHeight*.13);U.title.style.fontSize=fs+'px';U.title.style.top=Math.round((F.Y+F.H*(cut3Tall()?.16:.13))*q)+'px';}
+  if(C.phase==='in'||!C.light)return;   // (skipped before the stage was even set)
+  const pure=!C.wide,sty=(e,v)=>{if(e.style.display!==v)e.style.display=v;};sty(U.cs,pure&&!C.real?'block':'none');sty(U.vg,pure?'block':'none');if(pure)sty(U.cv,'none');
+  if(pure){U.vg.style.top=F.Y*q+'px';U.vg.style.height=F.H*q+'px';}
+  if(C.real&&pure){const k=C.cam.k;view.style.transformOrigin='50% 56%';view.style.transform=k!==1?`scale(${k.toFixed(4)})`:'';return;}
+  if(pure){cut3Stage(C,null,C.cam.k,cut3Shk(C));return;}
+  const cv=U.cv,W=VW*SCALE,Hh=VH*SCALE;if(cv.width!==W||cv.height!==Hh){cv.width=W;cv.height=Hh;}if(cv.style.display!=='block')cv.style.display='block';cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';
+  const g=U.g;g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.globalAlpha=1;g.fillStyle='#050406';g.fillRect(0,0,W,Hh);
+  const w=C.wide;let mix=0,u=1;{u=cut3Cl(w.t/w.T,0,1);if(w.dir<0)u=1-u;mix=cut3Cl((u-.16)/.4,0,1);mix=mix*mix*(3-2*mix);}
+  const sh=cut3Shk(C);{const e=cut3E.soft(u),R=w.v,z=Math.pow(w.z0,1-e)*Math.pow(R.z||1,e),sp=C.real?null:cut3Scr(C,w.from[0],w.from[1]),an=w.W.anchor||[w.W.w/2,w.W.h/2];
+    // the spot that stays put: from its place on the set to its place in the painting
+    const x0=sp?sp[0]:F.W/2,y0=sp?sp[1]:F.H*.5;
+    const V={x:R.x+(an[0]-(x0-F.W/2)/z-R.x)*(1-e),y:R.y+(an[1]-(y0-F.H/2)/z-R.y)*(1-e),z};
+    if(mix<1){const ks=C.cam.k*z/w.z0;if(!C.real)cut3Stage(C,g,ks,sh,[x0,y0],w.from);else cut3RealShrink(C,g,z/w.z0);}
+    if(mix>0)cut3WideDraw(C,g,w,V,mix,sh);}}
+function cut3Shk(C){if(!(C.shake>0))return [0,0];const s=Math.ceil(C.shake*9);return [Math.round((Math.random()*2-1)*s)*SCALE,Math.round((Math.random()*2-1)*s)*SCALE];}
+// the real place, as the engine drew it, shrinking away under a pull-back
+function cut3RealShrink(C,g,k){const W=VW*SCALE,Hh=VH*SCALE;g.drawImage(view,0,0,view.width,view.height,W/2-W*k/2,Hh*.5-Hh*k*.5,W*k,Hh*k);}
+// the stage. anchor: [px,py] in the frame where the spot (x,z) of the set must stay (a pull-back's)
+function cut3Stage(C,G,k,sh,an,from){const F=C.frame,z=k,bw=Math.ceil(F.W/z)+4,bh=Math.ceil(F.H/z)+4,cs=CUT3.ui.cs,B=G?cut3Buf('a',bw,bh):cs,g=B.g,D=C.set;if(!G){const mw=F.W+4,mh=F.H+4;if(cs.width<bw||cs.height<bh||cs.width>mw+8){cs.width=Math.max(mw,bw);cs.height=Math.max(mh,bh);}g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;}
+  // the buffer's top left corner on the set, in game pixels
+  let X0=C.cam.x*PPM-F.W/2/z,Y0=C.cam.z*PPM-F.H*cut3Mid()/z;if(an){X0=from[0]*PPM-an[0]/z;Y0=from[1]*PPM-an[1]/z;}
+  const ix=Math.floor(X0)-1,iy=Math.floor(Y0)-1,t=C.t;C.bx=ix;C.by=iy;C.bw=bw;C.bh=bh;
+  g.fillStyle=D&&D.bg||'#0a090c';g.fillRect(0,0,bw,bh);const px=x=>Math.round(x*PPM)-ix,py=y=>Math.round(y*PPM)-iy;C.px=px;C.py=py;
+  if(D&&D.c)g.drawImage(D.c,px(D.x0),py(D.z0));if(D&&D.under)D.under(g,C,t);
+  for(const f of C.fx)if(f.ground)f.draw(g,px(f.x||0),py(f.z||0),t,C,f);
+  const L=[];for(const p of C.props||[]){if(p.if&&!p.if(C))continue;const x=px(p.x);if(x<-420||x>bw+420)continue;L.push([p.z+(p.dz||0),0,p]);}
+  for(const a of Object.values(C.act))if(a.vis)L.push([a.z+(a.dz||0),1,a]);for(const f of C.fx)if(f.draw&&!f.ground&&!f.over)L.push([(f.z||0)+(f.dz||0),2,f]);
+  L.sort((a,b)=>a[0]-b[0]);
+  for(const [,k2,o] of L){const x=px(o.x||0),y=py(o.z||0);if(k2===0){if(o.draw)o.draw(g,x,y,t,C,o);else{drawSpr(o.s,x,y-(o.lift||0),o.clip,o.dir||'S',o.f||0,{ctx:g,flip:o.flip,scale:o.scale,alpha:o.alpha});if(o.n&&SPR[o.n])drawSpr(o.n,x,y-(o.lift||0),null,null,0,{ctx:g,flip:o.flip,scale:o.scale,alpha:typeof o.na==='function'?o.na(C):o.na===undefined?1:o.na});}}
+    else if(k2===1)cut3Who(g,o,x,y,C);else o.draw(g,x,y,t,C,o);}
+  cut3Wx(g,C,bw,bh,t,ix,iy,0);
+  // the light: the hour's own, with every lamp in it
+  const lit=C.light,dark=(lit[0]+lit[1]+lit[2])/3;C.night=cut3Cl((190-dark)/140,0,1);
+  if(dark<253){const Q=cut3Buf('l',bw,bh),lg=Q.g;lg.fillStyle=`rgb(${lit[0]|0},${lit[1]|0},${lit[2]|0})`;lg.fillRect(0,0,bw,bh);lg.globalCompositeOperation='lighter';C.lg=lg;
+    if(D&&D.glow)D.glow(C,t);for(const f of C.fx)if(f.glow)f.glow(C,t,f);for(const a of Object.values(C.act))if(a.vis&&a.hold&&a.hold.glow)a.hold.glow(C,a,t);
+    lg.globalCompositeOperation='source-over';g.globalCompositeOperation='multiply';g.drawImage(Q,0,0,bw,bh,0,0,bw,bh);g.globalCompositeOperation='source-over';}
+  if(D&&D.over)D.over(g,C,t);for(const f of C.fx)if(f.over)f.draw(g,px(f.x||0),py(f.z||0),t,C,f);
+  cut3Wx(g,C,bw,bh,t,ix,iy,1);
+  for(const a of Object.values(C.act))if(a.vis)cut3Sign(g,a,px(a.x),py(a.z)-a.lift,C);
+  const S2=SCALE*z,ox=Math.round((ix-X0)*S2)+sh[0],oy=Math.round((iy-Y0)*S2)+sh[1];
+  if(!G){const u=innerWidth/(VW*SCALE);B.style.width=B.width+'px';B.style.height=B.height+'px';B.style.transform=`translate(${(ox*u).toFixed(3)}px,${((F.Y*SCALE+oy)*u).toFixed(3)}px) scale(${(S2*u).toFixed(5)})`;return;}
+  G.drawImage(B,0,0,bw,bh,ox,F.Y*SCALE+oy,Math.round(bw*S2),Math.round(bh*S2));
+  cut3Vig(G,F,.5+.18*C.night);}
+function cut3Vig(G,F,a){const k=F.W+'x'+F.H+a.toFixed(1);let v=CUT3.vig;if(!v||v.k!==k){const c=document.createElement('canvas');c.width=F.W>>1;c.height=F.H>>1;const g=c.getContext('2d'),r=g.createRadialGradient(c.width/2,c.height/2,Math.min(c.width,c.height)*.42,c.width/2,c.height/2,Math.max(c.width,c.height)*.72);r.addColorStop(0,'rgba(8,4,10,0)');r.addColorStop(1,`rgba(8,4,10,${a})`);g.fillStyle=r;g.fillRect(0,0,c.width,c.height);v=CUT3.vig={c,k};}
+  G.imageSmoothingEnabled=true;G.drawImage(v.c,0,F.Y*SCALE,F.W*SCALE,F.H*SCALE);G.imageSmoothingEnabled=false;}
+// a lamp's light on the set (paces, lifted up px; r in px)
+function cut3Glow(C,x,z,up,r,col,a){const g=C.lg;if(!g)return;cut3GlowPx(g,C.px(x),C.py(z)-up,r,col,a);}
+function cut3GlowPx(g,X,Y,r,col,a){const q=g.createRadialGradient(X,Y,0,X,Y,r),c=col.join();q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(.45,`rgba(${c},${a*.45})`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.fillRect(X-r,Y-r,r*2,r*2);}
+const cut3Flick=t=>.94+.04*Math.sin(t*9.7)+.03*Math.sin(t*23.1+1);
+
+// ---- one person
+function cut3Frm(a,m,C){const F=m.clips;let c,f;if(a.pose&&F[a.pose.c]){c=a.pose.c;const p=a.pose,i=Math.floor(p.t/p.sp);f=p.f[p.once?Math.min(p.f.length-1,i):p.f.length>2&&(p.n==='kneel'||p.n==='head')?Math.min(p.f.length-1,i):i%p.f.length];}
+  else if(a.clip==='run'&&F.run){c='run';f=1+Math.floor(a.d*3.4)%8;}else if(a.clip==='walk'||a.clip==='run'){c='walk';f=1+Math.floor(a.d*5.4)%8;}else{c=F.idle?'idle':'walk';f=c==='idle'?Math.floor(a.t*(1.6+a.ph*.12)+a.ph)%4:0;}
+  const q=F[c]||F.idle||F.walk,d=q[a.dir]?a.dir:'S';return [c,d,f%(q[d]||[0,1])[1]];}
+function cut3Who(g,a,x,y,C){if(a.draw){a.draw(g,x,y,C.t,C,a);return;}const m=SPR[a.s];if(!m)return;const [c,d,f]=cut3Frm(a,m,C);y-=a.lift;
+  if(a.sh){g.fillStyle='rgba(14,10,20,.32)';g.beginPath();g.ellipse(x,y+1,10,4,0,0,6.3);g.fill();}
+  const h=a.hold;if(h&&h.back)h.back(g,x,y,C,a,d,f);
+  const sk=a.skin?cut3Skin(a.s,a.skin):null;if(sk){const r=(m.clips[c][d]||m.clips[c].S)[0],q=sk.rows[r];if(q!==undefined){if(a.alpha<1)g.globalAlpha=a.alpha;g.drawImage(sk.c,f*m.fw,q*m.fh,m.fw,m.fh,Math.round(x-m.ax),Math.round(y-m.ay),m.fw,m.fh);g.globalAlpha=1;}else drawSpr(a.s,x,y,c,d,f,{ctx:g});}
+  else drawSpr(a.s,x,y,c,d,f,a.alpha<1?{ctx:g,alpha:a.alpha}:{ctx:g});
+  if(h&&h.front)h.front(g,x,y,C,a,d,f);}
+// clothes for the day: 'black' (mourning), or a function(r,g,b,x,y) -> colour. Skin and hair keep their colours: they are read off the head
+// first. Only the rows a scene plays are made: standing, walking, kneeling and the hand to the chin
+function cut3Skin(s,kind){const key=s+':'+(typeof kind==='string'?kind:kind.n);let k=CUT3.skins.get(key);if(k!==undefined)return k;const m=SPR[s],im=m&&IMG[m.src];if(!im||!m.clips)return null;
+  const rs=[];for(const c of ['walk','idle','slash','spellcast','hurt','sit'])for(const v of Object.values(m.clips[c]||{}))if(!rs.includes(v[0]))rs.push(v[0]);
+  const c=document.createElement('canvas'),W=m.fw*9,Hh=m.fh;c.width=W;c.height=rs.length*Hh;const g=c.getContext('2d',{willReadFrequently:true}),rows={};rs.forEach((r,i)=>{rows[r]=i;g.drawImage(im,0,r*Hh,W,Hh,0,i*Hh,W,Hh);});
+  const id=g.getImageData(0,0,c.width,c.height),d=id.data;const keep=new Set(),hx=(i)=>d[i]<<16|d[i+1]<<8|d[i+2];
+  // the head's colours: the whole head of the standing frame, but its hat stays with the clothes when it is black already
+  // the face's and the hair's own colours: read off the standing figure, front and back, under any hat
+  const rd=(d0,y0,y1)=>{const b=rows[(m.clips.idle||m.clips.walk)[d0][0]]*Hh;for(let y=y0;y<y1;y++)for(let x=14;x<35;x++){const i=((b+y)*W+x)*4;if(d[i+3]>200)keep.add(hx(i));}};let t0=0;{const b=rows[(m.clips.idle||m.clips.walk).S[0]]*Hh;while(t0<40&&d[((b+t0)*W+24)*4+3]<200)t0++;}
+  const cap=s==='hollis'||s==='otto',top=t0+(cap?10:7);rd('S',top,t0+17);rd('N',top,t0+15);   // (measured from the top of the head: a child's is lower)   // (a red cap and a yellow one, black for the day)
+  const R=['#0e0c14','#17141f','#211e2b','#2e2a3a','#3e3a4c','#55516a'].map(q=>[parseInt(q.slice(1,3),16),parseInt(q.slice(3,5),16),parseInt(q.slice(5,7),16)]);
+  for(let y=0;y<c.height;y++){const fy=y%Hh;for(let x=0;x<W;x++){const i=(y*W+x)*4;if(d[i+3]<40)continue;if(typeof kind==='function'){const q=kind(d[i],d[i+1],d[i+2],x%m.fw,fy);if(q){d[i]=q[0];d[i+1]=q[1];d[i+2]=q[2];}continue;}
+      const red=d[i]>120&&d[i+1]<d[i]*.42;if(fy<t0+16&&!(cap&&fy<t0+10))continue;if(!red&&keep.has(hx(i))&&d[i]>=d[i+2]*.85&&d[i]>70)continue;const l=d[i]*.3+d[i+1]*.55+d[i+2]*.15,q=R[Math.min(5,Math.floor(l/38))];d[i]=q[0];d[i+1]=q[1];d[i+2]=q[2];}}
+  g.putImageData(id,0,0);k={c,rows};CUT3.skins.set(key,k);return k;}
+// the sign over a head, and the little one while someone speaks
+function cut3Sign(g,a,x,y,C){const top=a.top||(SPR[a.s]&&a.s!=='farmer'?50:48),sp=C.say&&C.say.who===a.id;
+  if(a.emo){const e=a.emo,u=Math.min(1,e.t*7),hop=e.t<.3?Math.round(Math.sin(e.t/.3*3.14)*4):0,Y=y-top-13-hop,al=e.t>1.9?1-(e.t-1.9)/.3:1;g.globalAlpha=cut3Cl(al*u,0,1);cut3Bub(g,x-7,Y,15,13);cut3Ico(g,e.k,x,Y+6);g.globalAlpha=1;return;}
+  if(sp&&!C.say.done){const Y=y-top-9,n=Math.floor(C.t*5)%4;cut3Bub(g,x-7,Y,15,9);g.fillStyle='#5a3418';for(let i=0;i<3;i++)if(i<n||n===3)g.fillRect(x-4+i*4,Y+3,2,2);}}
+function cut3Bub(g,x,y,w,h){g.fillStyle='#1a0e06';g.fillRect(x+1,y-1,w-2,h+2);g.fillRect(x-1,y+1,w+2,h-2);g.fillRect(x,y,w,h);g.fillStyle='#f4e6c8';g.fillRect(x+1,y,w-2,h);g.fillRect(x,y+1,w,h-2);const m=x+(w>>1);g.fillStyle='#1a0e06';g.fillRect(m-2,y+h+1,5,1);g.fillRect(m-1,y+h+2,3,1);g.fillRect(m,y+h+3,1,1);g.fillStyle='#f4e6c8';g.fillRect(m-1,y+h,3,1);g.fillRect(m,y+h+1,1,1);}
+const CUT3_ICO={'!':['.##.','.##.','.##.','.##.','....','.##.','#a02818'],'?':['###.','..##','.##.','.#..','....','.#..','#3a2a50'],'...':['......','......','......','##.##.##','##.##.##','......','#5a3418'],
+  tear:['..#..','..#..','.###.','#####','#####','.###.','#2a5aa0'],heart:['.#.#.','#####','#####','.###.','..#..','.....','#b02848'],note:['..###','..#.#','..#..','###..','###..','.....','#3a5a2a'],look:['.###.','#...#','#.#.#','#...#','.###.','.....','#5a3418']};
+function cut3Ico(g,k,x,y){const q=CUT3_ICO[k];if(!q)return;const w=q.reduce((m,r)=>Math.max(m,r[0]==='#'&&r.length===7&&/[0-9a-f]{6}/.test(r)?0:r.length),0);g.fillStyle=q[6];for(let j=0;j<6;j++)for(let i=0;i<q[j].length;i++)if(q[j][i]==='#')g.fillRect(x-(w>>1)+i,y-3+j,1,1);}
+
+// ---- the weather over the set: pass 0 under the light, pass 1 over it
+function cut3Wx(g,C,w,h,t,ix,iy,pass){const k=C.wx;if(!k)return;
+  if((k==='drizzle'||k==='rain')&&pass===1){const n=Math.round(w*h/(k==='rain'?1100:2300)),H2=h+60;g.fillStyle=k==='rain'?'rgba(190,206,230,.5)':'rgba(206,216,232,.36)';
+    for(let i=0;i<n;i++){const s=300+hash(i,3)*160,wx=hash(i,11)*w*3,y=((hash(i,7)*H2*4+t*s)%H2)-30,x=((wx-ix-y*.22+t*9)%w+w)%w;g.fillRect(Math.round(x),Math.round(y),1,k==='rain'?7:5);}
+    g.fillStyle='rgba(210,220,236,.4)';for(let i=0;i<n*.7;i++){const c=Math.floor(t*2.2+hash(i,5)),p=(t*2.2+hash(i,5))%1,X=((hash(i*3+c,17)*w*2-ix)%w+w)%w,Y=((hash(i*7+c,23)*h*2-iy)%h+h)%h,r=1+Math.floor(p*3);if(p>.5)continue;g.fillRect(Math.round(X)-r,Math.round(Y),1,1);g.fillRect(Math.round(X)+r,Math.round(Y),1,1);g.fillRect(Math.round(X),Math.round(Y)-1,1,1);}}
+  if(k==='leaves'&&pass===0)for(let i=0;i<Math.round(w*h/14000);i++){const sp=16+hash(i,3)*18,y=((hash(i,7)*(h+40)+t*sp-iy)%(h+40)+h+40)%(h+40)-20,x=((hash(i,11)*w*2+Math.sin(t*1.3+i)*14+t*11-ix)%w+w)%w;g.fillStyle=['#b8521c','#d88a30','#8a3a1a','#c8a040'][i&3];g.fillRect(Math.round(x),Math.round(y),Math.sin(t*4+i)>0?3:2,2);}
+  if((k==='mist'||k==='drizzle')&&pass===1&&fogTex){g.globalAlpha=k==='mist'?.55:.28;const ox=((-ix-t*7)%256+256)%256,oy=((-iy)%256+256)%256;for(let y=oy-256;y<h;y+=256)for(let x=ox-256;x<w;x+=256)g.drawImage(fogTex,Math.round(x),Math.round(y));g.globalAlpha=1;}}
+
+// ---- in the real place: the same people, sorted with the world; its own night, with the scene's lamps in it
+function cut3Drawables(C,D){const o=C.o,t=C.t;C.px=x=>Math.round(sx(o.x+x));C.py=z=>Math.round(sz(o.z+z));C.bw=VW;C.bh=VH;C.bx=0;C.by=0;
+  for(const a of Object.values(C.act))if(a.vis)D.push({z:o.z+a.z+(a.dz||0),mind:1,draw(){cut3Who(ctx2,a,C.px(a.x),C.py(a.z),C);}});
+  for(const f of C.fx)if(f.draw)D.push({z:f.ground?-1e6:f.over?1e6:o.z+(f.z||0)+(f.dz||0),mind:1,draw(){f.draw(ctx2,C.px(f.x||0),C.py(f.z||0),t,C,f);}});
+  D.push({z:1.1e6,mind:1,draw(){nightUI(()=>{for(const a of Object.values(C.act))if(a.vis)cut3Sign(ctx2,a,C.px(a.x),C.py(a.z)-a.lift,C);});}});
+  if(C.wx&&C.wx!=='mist')D.push({z:9e5,mind:1,draw(){cut3Wx(ctx2,C,VW,VH,t,cam.px,cam.pz,1);}});}
+function cut3RealLight(C){C.lg=lctx;for(const f of C.fx)if(f.glow)f.glow(C,C.t,f);for(const a of Object.values(C.act))if(a.vis&&a.hold&&a.hold.glow)a.hold.glow(C,a,C.t);}
+
+// ---- a painted wide shot: layers back to front, {c,x,y,p} a picture or {p,draw(g,t,C,w)} something that moves. p is how near a layer is: 0 the
+// sky, 1 what the camera is looking at, more than 1 closer than that; the near ones slide and grow more as the camera moves (v: {x,y,z})
+function cut3WideDraw(C,G,w,V,mix,sh){const F=C.frame,W=w.W,cx=W.rest.x,cy=W.rest.y;G.save();G.globalAlpha=mix;G.beginPath();G.rect(0,F.Y*SCALE,F.W*SCALE,F.H*SCALE);G.clip();
+  for(const L of W.L){const p=L.p,k=SCALE*(1+(V.z-1)*Math.min(1.6,p)),X=(cx+(V.x-cx)*p),Y=(cy+(V.y-cy)*p);
+    const tx=Math.round(F.W/2*SCALE-X*k)+sh[0],ty=Math.round((F.Y+F.H/2)*SCALE-Y*k)+sh[1];
+    if(L.c){const dr=L.dx?Math.round((L.dx*C.t*k)%(L.c.width*k)):0;G.globalAlpha=mix*(L.a===undefined?1:typeof L.a==='function'?L.a(C,w):L.a);if(L.add)G.globalCompositeOperation=L.add;
+      const wk=Math.round(L.c.width*k),hk=Math.round(L.c.height*k),x=tx+Math.round((L.x||0)*k)+dr,y=ty+Math.round((L.y||0)*k);G.drawImage(L.c,x,y,wk,hk);if(L.dx){G.drawImage(L.c,x-wk,y,wk,hk);G.drawImage(L.c,x+wk,y,wk,hk);}G.globalCompositeOperation='source-over';}
+    if(L.draw){G.save();G.globalAlpha=mix;G.setTransform(k,0,0,k,tx,ty);G.imageSmoothingEnabled=false;L.draw(G,C.t,C,w);G.restore();}}
+  G.restore();G.imageSmoothingEnabled=false;if(W.vig!==0){G.globalAlpha=mix;cut3Vig(G,F,W.vig||.5);G.globalAlpha=1;}}
+
+// ---------------------------------------------------------------- sound: the game's own effects, a few of the scenes' own, and music by its cue's
+// name, a plain stand-in for each until the audio part has the real ones (a mus3Play(cue) of theirs is used instead when there is one)
+const CUT3_SFX={
+  match(){A.hiss(.12,.12,'highpass',3200,{a:.004});A.hiss(.7,.16,'bandpass',1500,{slide:3400,q:1.2,a:.06,delay:.1});},
+  flame(){A.hiss(.9,.09,'bandpass',620,{slide:1500,q:1.2,a:.2,verb:true});A.tone(110,1.3,'sine',.08,{verb:true,a:.15});},
+  glass(){A.tone(2300,.5,'sine',.045,{verb:true});A.tone(3150,.32,'sine',.025,{delay:.03,verb:true});},
+  cloth(){A.hiss(.32,.07,'bandpass',900,{slide:500,q:.8,a:.05});},latch(){A.tone(180,.09,'square',.06,{filter:['lowpass',900]});A.hiss(.06,.12,'bandpass',1700,{delay:.05});},
+  creak(){A.tone(250,.6,'sawtooth',.03,{slide:180,filter:['bandpass',800,5]});},gravel(){A.hiss(.9,.13,'bandpass',1500,{q:.7,wobble:true,a:.05});},
+  foot(){A.hiss(.07,.05,'lowpass',600+Math.random()*300);},snuff(){A.hiss(.35,.08,'bandpass',900,{slide:260,a:.01,verb:true});A.tone(70,1.8,'sine',.12,{slide:44,verb:true});},
+  brake(){A.tone(1500,.5,'sawtooth',.02,{slide:1100,filter:['bandpass',1700,6]});A.hiss(.6,.1,'bandpass',900,{slide:300,a:.02});},splash(){A.hiss(.45,.12,'bandpass',1200,{slide:400,q:1});},
+  rope(){A.tone(140,.45,'sawtooth',.045,{slide:110,filter:['bandpass',500,6]});A.hiss(.4,.04,'bandpass',500,{q:3,wobble:true});},
+  coffin(){A.tone(128,.5,'triangle',.34,{slide:92});A.tone(212,.35,'sine',.16,{slide:170,verb:true});A.hiss(.1,.2,'lowpass',900,{a:.002});A.tone(122,.3,'triangle',.14,{delay:.24,slide:96});},   // hollow: a cupboard, not a man
+  earth(){A.hiss(.3,.14,'lowpass',700,{wobble:true});A.tone(110,.2,'triangle',.08,{delay:.12});},
+  heads(){A.hiss(.1,.13,'bandpass',2400,{q:2,a:.003});A.tone(47,1.8,'sine',.3,{slide:36});},caw(){SFX.caw(Math.random()*1.2-.6);},
+  crows(){for(let i=0;i<26;i++)A.hiss(.07,.05+Math.random()*.05,'bandpass',500+Math.random()*700,{delay:i*.055+Math.random()*.05,pan:Math.random()*1.4-.7,q:1});for(let i=0;i<4;i++)A.tone(600+Math.random()*90,.22,'sawtooth',.045,{delay:.3+i*.33,slide:430,pan:Math.random()*1.4-.7,filter:['bandpass',1300,2]});},
+  whistle(){for(const [f,v] of [[277,.05],[349,.045],[415,.04],[523,.03]])A.tone(f,3.2,'triangle',v,{a:.3,slide:f*.97,verb:true,filter:['lowpass',900]});},
+  murmur(){for(let i=0;i<14;i++)A.tone(120+Math.random()*160,.18+Math.random()*.2,'sawtooth',.008,{delay:i*.13+Math.random()*.1,slide:110+Math.random()*120,pan:Math.random()*1.4-.7,filter:['bandpass',500+Math.random()*500,2]});},
+  bell1(){for(const [f,v,d] of [[196,.13,5],[541,.05,3.5],[98,.08,5]])A.tone(f,d,'sine',v,{verb:true,a:.005});},doorbell(){A.tone(2100,.5,'sine',.05,{verb:true});A.tone(1660,.7,'sine',.045,{delay:.16,verb:true});},
+  horn2(){A.tone(330,.35,'square',.035,{filter:['lowpass',900]});A.tone(415,.35,'square',.03,{filter:['lowpass',900]});},
+  stall(){for(let i=0;i<5;i++)A.tone(70-i*6,.14,'sawtooth',.12,{delay:i*.17,filter:['lowpass',320]});A.hiss(.9,.07,'lowpass',500,{delay:.8,slide:120});},crank(){for(let i=0;i<7;i++)A.tone(82+(i&1)*14,.09,'sawtooth',.08,{delay:i*.11,filter:['lowpass',420]});},
+  low(){A.tone(41,4.6,'sine',.34,{a:1.1,verb:true});A.tone(61.7,4.6,'triangle',.05,{a:1.4,verb:true});},clink(){A.tone(1900+Math.random()*600,.22,'sine',.03,{verb:true});},chalk(){for(let i=0;i<5;i++)A.hiss(.09,.06,'bandpass',3000+Math.random()*900,{delay:i*.14,q:4});}
+};
+function cut3Sfx(C,s){if(!A.ok||CUT3.mute)return;try{const n=Array.isArray(s)?s[0]:s,a=Array.isArray(s)?s.slice(1):[];if(n==='engine'){SFX.engine(a[0]!==0);C.eng=a[0]!==0;return;}const f=CUT3_SFX[n]||SFX[n];if(f)f.apply(SFX,a);}catch(e){}}
+function cut3Quiet(C){if(C.eng){C.eng=false;try{SFX.engine(false);}catch(e){}}}
+function cut3Voice(C,who){if(!A.ok||CUT3.mute)return;const f={mae:270,pip:330,hale:128,hollis:112,silas:104,agnes:232,ida:250,tobias:345,otto:122,ezra:140,gideon:98,you:210}[who]||180;A.tone(f*(1+Math.random()*.1),.045,'triangle',.022,{filter:['lowpass',1200]});}
+const cut3N=n=>440*Math.pow(2,(n-69)/12);
+// each cue: beats a minute, and what sounds on beat i (v(note, length, kind, volume, delay))
+const CUT3_MUS={
+  wind:{b:12,p(i,v,C){if(A.ok)A.hiss(5.4,.05+.02*Math.sin(i*1.7),'bandpass',320+140*Math.sin(i*2.3),{a:1.8,q:.8});}},
+  valley:{b:92,p(i,v){const Ch=[[43,55,59,62],[40,55,59,64],[36,52,55,64],[38,54,57,62]][(i>>3)&3],k=i&7;if(k===0)v(Ch[0],2.6,'triangle',.1);v([Ch[1],Ch[2],Ch[3],Ch[2],Ch[1]+12,Ch[3],Ch[2],Ch[3]][k],1.3,'pluck',.05);
+    const m=[74,0,71,0,0,72,74,0, 76,0,74,0,71,0,0,0, 72,0,0,74,76,0,79,0, 78,0,76,0,74,0,0,0][i&31];if(m&&(i&64||i>15))v(m,1.6,'pluck',.045);}},
+  organ:{b:40,p(i,v){const Ch=[[45,57,60,64],[41,57,60,65],[38,53,57,62],[40,56,59,64]][(i>>1)&3];if(!(i&1))for(const n of Ch){v(n,3.3,'organ',.028);}}},
+  supper:{b:216,p(i,v){const k=i%6,b=(i/6|0)%8,Ch=[43,43,48,43,43,40,45,50][b];if(k===0)v(Ch,.5,'pluck',.12);if(k===3)v(Ch+7,.4,'pluck',.08);if(k===2||k===5)v(Ch+16,.2,'pluck',.04);
+    const M=[67,71,74,79,78,74, 76,74,71,67,69,71, 72,76,79,84,83,79, 79,74,71,69,67,0, 67,71,74,79,78,79, 76,79,76,74,71,67, 69,71,72,74,72,71, 69,66,62,66,69,72][i%48];if(M)v(M,.24,'fiddle',.034);}},
+  dread:{b:14,p(i,v){v(33,5.6,'pad',.09);v(34,5.6,'pad',.05);if(i%3===2)v(81,2.4,'sine',.006);if(i&1)v(45,3.2,'pad',.03,1.4);}},
+  train:{b:150,p(i,v){if(A.ok&&(i&3)<2)A.hiss(.09,.06,'lowpass',420+(i&1)*160);if(!(i&15))v(31,3,'pad',.06);}},
+  harvest:{b:72,p(i,v){const Ch=[[43,59,62,67],[48,60,64,67],[40,59,64,67],[38,57,62,66]][(i>>2)&3];if(!(i&3)){v(Ch[0],3.6,'triangle',.12);for(const n of Ch.slice(1))v(n,3.4,'pad',.03);}const m=[79,0,83,81,79,0,76,0,74,0,79,0,81,0,0,0][i&15];if(m)v(m,1.8,'pluck',.06);}}
+};
+function cut3Mus(C,n,T){if(C.mus===n)return;if(C.mg){const g=C.mg;C.mg=null;try{g.gain.cancelScheduledValues(A.ctx.currentTime);g.gain.setTargetAtTime(0,A.ctx.currentTime,(T===undefined?.9:T)/3);setTimeout(()=>{try{g.disconnect();}catch(e){}},((T||.9)+3)*1000);}catch(e){}}
+  C.mus=n;C.mi=0;C.mt=0;if(typeof mus3Play==='function'){try{mus3Play(n);C.mus3=1;}catch(e){}return;}}
+function cut3MusTick(C){const M=CUT3_MUS[C.mus];if(!M||!A.ok||!A.ctx||CUT3.mute||C.mus3||CUT3.manual)return;const c=A.ctx;if(!C.mg){C.mg=c.createGain();C.mg.gain.value=1;C.mg.connect(A.b7Music||A.master);const w=c.createGain();w.gain.value=C.mus==='organ'?.9:.4;C.mg.connect(w);w.connect(A.verb);C.mt=c.currentTime+.05;C.mi=0;}
+  const st=60/M.b;while(C.mt<c.currentTime+.25){const t0=C.mt,out=C.mg;M.p(C.mi++,(n,d,k,vol,dl)=>cut3Play1(out,cut3N(n),d,k,vol,t0+(dl||0)),C);C.mt+=st;if(C.mt<c.currentTime-1)C.mt=c.currentTime;}}
+function cut3Play1(out,f,d,k,vol,t){const c=A.ctx,o=c.createOscillator(),g=c.createGain(),fl=c.createBiquadFilter();fl.type='lowpass';let a=.008;
+  if(k==='pluck'){o.type='triangle';fl.frequency.setValueAtTime(Math.min(6000,f*7),t);fl.frequency.exponentialRampToValueAtTime(f*1.6,t+d*.5);}
+  else if(k==='organ'){o.type='square';fl.frequency.value=620;a=.18;const o2=c.createOscillator();o2.type='sine';o2.frequency.value=f*2;const g2=c.createGain();g2.gain.value=.5;o2.connect(g2);g2.connect(g);o2.start(t);o2.stop(t+d+.4);}
+  else if(k==='fiddle'){o.type='sawtooth';fl.type='bandpass';fl.frequency.value=1500;fl.Q.value=.8;a=.035;const lf=c.createOscillator(),lg=c.createGain();lf.frequency.value=5.8;lg.gain.value=f*.006;lf.connect(lg);lg.connect(o.frequency);lf.start(t);lf.stop(t+d+.2);}
+  else if(k==='pad'){o.type='sawtooth';fl.frequency.value=Math.min(420,f*3.2);a=d*.35;}else{o.type=k||'sine';fl.frequency.value=2400;}
+  o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+a);g.gain.setValueAtTime(vol,t+Math.max(a,k==='pluck'||k==='triangle'?a:d*.6));g.gain.exponentialRampToValueAtTime(.0001,t+d+.2);o.connect(fl);fl.connect(g);g.connect(out);o.start(t);o.stop(t+d+.3);}
