@@ -753,4 +753,11 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       The first playtest goes out on today's churchyard.
   51. THE KEEPER'S CHORES, THE HUNT, THE WINDOW, THE GIFTS AND EVERETT'S PAGES 1 TO 5 AND 8 ARE BUILT (?v3=1), on a computer and a phone. Pages 6 and 7 come with
       later chapters. Co-op is not tested yet for any of the rebuild.
+      Correction to 50: today's churchyard never had a GREYFIELD sign. The picture was Greyfield's own gate, 80 paces away. What WAS wrong is that the farm's mailbox, its
+      sign and some headstones said MARSH, the old valley's owner; they are fixed (f11f6f35).
+  52. PEOPLE, ROUND 3 (critic A / B). Nobody passes; all six beat today's in both critiques, so round 3 is what the first playtest shows.
+      Caitlyn 5.5 / 6 and Agnes 6 / 6 (bar 7.5 / 7); the man player 5 / 6, Hale 5.5 / 5.5, Hollis 5.5 / 6, Silas 5 / 5.5 (bar 7.5 / 7.5).
+      My call: before round 4 both artists measure 20 or more of Sun Haven's own people each (jaw, arms, lids, hair outline, hues) and draw from
+      the numbers, because both critics named the same gaps: boxy jaws, thick arms, helmet hair, too few colours. Hollis swaps his rag for a
+      spanner, since nobody reads him as a mechanic.
 
