@@ -7389,3 +7389,16 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   (row 52 of 61) shin and shoe of the lifted leg show on every frame, facing us and away.
 - [P3 the men r4, verdict: two blind critics] **No main garment in the ground's own hue**: Silas's dark green coat sank into the grass by day and by night. Check
   a figure's largest colour against grass, earth and road before its ramp is made.
+- [P4.9 creatures r5, the r4 verdict] **Hold the redraw to the old sheet feature by feature every round, not once.** Four rounds of small
+  improvements had turned a short jagged mouth into a smile, a pole into a neck and stick ends into boots. Same crop, same scale, side by side.
+- [P4.9 creatures r5, the r4 verdict] **A collar is a band that runs from one edge of the neck to the other.** A red patch that stops in the
+  fur is a wound wherever it sits; the same red, unbroken, with a dark edge on both sides and the tag under it, is a collar. (Replaces r4's "red
+  above the throat is a wound".)
+- [P4.9 creatures r5, the r4 verdict] **A hand that reaches at us: the palm covers the mouth of the sleeve.** Any dark ellipse left showing under
+  the palm becomes a bowl in the hand. Fingers out and down, no two the same length.
+- [P4.9 creatures r5, the r4 verdict] **A still coat over walking legs reads as frozen, not as eerie.** Two or three px of trailing hem and arms that
+  swing against the legs are enough. (Corrects r4's "move only what carries it".)
+- [P4.9 creatures r5, my own notes] An open mouth is an outline, not a texture: a notch of background between the jaws and two long teeth say growl
+  at 1x, where a row of small teeth said nothing.
+- [P4.9 creatures r5, my own notes] In a passing frame put the lifted knee well in front of the standing leg, with three px of ground between the
+  shins, or the two sticks are one post.

@@ -5,10 +5,10 @@
 
   hollow_1x / _4x, hollow_grey_4x, hollow_night_4x     the Hollow: rows post, house, lane, stand, step; columns S E N W; transparent
                                                        (night: on the farm's own grass under the moon grade)
-  hollow_rounds_1x / _4x       each redrawn pose three deep: this round, round 3 (locked/creatures_r3), today's
+  hollow_rounds_1x / _4x       each redrawn pose three deep: this round, round 4 (locked/creatures_r4), today's
   hollow_scale_1x / _3x        by day on the farm's grass, her locked idle frame beside it, for its size
   hollow_lantern_1x / _3x      full night as the game lights it (creatures.night_game): she stands in her lantern's pool, the Hollow
-                               at three distances: this round standing S, stepping S and standing W, round 3, today's in its light
+                               at four distances: this round standing S, stepping S and stepping W, round 4, today's in its light
   crow_*, tuck_*, *_rounds_*   the same sheets for the crow (one row) and Tuck (rows S, E); crow_fly.gif the beat at the game's pace
   scale_all_1x / _3x           all three beside her on the farm's grass
   hollow_walk_1x / _3x         the walk frame by frame, S E N W, each over today's; hollow_idle_*, hollow_off_* the standing idle and
@@ -107,14 +107,14 @@ def both(a, out, name, big=3):
 
 
 def rounds(who, cols, rows, s, tw):
-    """rows: (label, [(pose, facing) or None, ...]); each row three deep: this round, round 3, today's. An empty layer is left out"""
+    """rows: (label, [(pose, facing) or None, ...]); each row three deep: this round, round 4, today's. An empty layer is left out"""
     def today(p, f):
         if who == 'crow':
             return today_crow('perch' if p == 'turned' else p)
         return K.today_hollow(p, f) if who == 'hollow' else None
     R, L = [], []
     for lab, cells in rows:
-        for nm, fn in (('this round', K.rgba), ('round 3', K.earlier), ('today', None)):
+        for nm, fn in (('this round', K.rgba), ('round 4', K.earlier), ('today', None)):
             r = [None if c is None else (fn(who, *c) if fn else today(*c)) for c in cells]
             if any(a is not None for a in r):
                 R.append(r)
@@ -161,6 +161,7 @@ def clips(out):
         R += [Q.rgba('hollow', 'walk', f), [old[r:r + 176, i * 96:i * 96 + 96] for i in range(8)]]
         L += [f + '\nthis round', f + '\ntoday']
     save(R, L, 8, 'hollow_walk', 3, 70)
+    save([Q.rgba('hollow', 'reach', 'S')], ['S'], 3, 'hollow_reach', 3, 20)
     save([Q.rgba('hollow', 'idle', f) for f in 'SENW'], list('SENW'), 4, 'hollow_idle', 3, 20)
     save([Q.rgba('hollow', 'off', 'S')], ['S'], 6, 'hollow_off', 3, 20)
     for who, names in (('tuck', {'stand': 'breath', 'tail': 'tail', 'walk': 'walk', 'trot': 'trot', 'sit': 'sits', 'lie': 'lies down', 'growl': 'growl'}),
@@ -170,6 +171,7 @@ def clips(out):
     for f in 'SENW':
         gif(out, 'hollow', 'walk', f, loops=2)
     gif(out, 'hollow', 'idle', 'S')
+    gif(out, 'hollow', 'reach', 'S', back=True)
     gif(out, 'hollow', 'off', 'S', back=True)
     for k, fs, back in (('walk', 'ESN', False), ('trot', 'E', False), ('tail', 'E', False), ('sit', 'E', True), ('lie', 'E', True), ('growl', 'ES', False)):
         for f in fs:
@@ -215,9 +217,9 @@ def main(out):
             (K.rgba('crow', 'fly0', 'E'), B, 150, 0, 70), (K.rgba('crow', 'fly1', 'E'), B, 190, 0, 90), (K.rgba('crow', 'fly2', 'E'), B, 230, 0, 74),
             (K.rgba('hollow', 'post', 'S'), H, 356, 14, 0)]
     both(day(allr, 412, 196, 182), out, 'scale_all')
-    D = [3, 5.5, 9]
+    D = [1.7, 3.4, 5.5, 9]
     old = lambda p, f: K.earlier('hollow', p, f)
-    both(np.vstack([K.hollow_scene(D, 'S', candle=True, h=236), K.hollow_scene(D, 'S', 'step', candle=True, h=236), K.hollow_scene(D, 'W', candle=True, h=236),
+    both(np.vstack([K.hollow_scene(D, 'S', candle=True, h=236), K.hollow_scene(D, 'S', 'step', candle=True, h=236), K.hollow_scene(D, 'W', 'step', candle=True, h=236),
                     K.hollow_scene(D, 'S', candle=True, art=old, h=236), K.hollow_scene(D, 'S', art=K.today_hollow, h=236)]), out, 'hollow_lantern')
     clips(out)
     print('wrote', sorted(os.listdir(out)))

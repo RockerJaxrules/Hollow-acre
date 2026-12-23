@@ -79,6 +79,10 @@ def post_head(pose, f):
     return [('head_%s_bow' % f, -2 if f == 'E' else 2, 2), ('stem_%s_bow' % f, -2 if f == 'E' else 2, 2)]
 
 
+# the claw it holds out as it closes on you: the palm over the cuff's mouth, the fingers toward us and down
+CLAW = [('claw_%s' % n, 0, 0) for n in ('palm', 'little', 'thumb', 'ring', 'index', 'middle')]
+
+
 def hollow_parts(pose, f):
     coat, head, stem = 'coat_' + f, 'head_' + f, ('stem_S' if f in 'SE' else 'stem_N')
     e = 1 if f == 'E' else -1
@@ -89,10 +93,7 @@ def hollow_parts(pose, f):
                     ('arm_L', 0, 0), ('arm_R', 0, 0), (head, 0, 0 if f == 'S' else -2), (stem, 0, 0 if f == 'S' else -2)]
         if pose == 'step' and f == 'S':      # the near stick comes through the coat's split; one shoulder down, the other claw out at us; the head low
             return [('stepfar_S', 0, 0), ('collar_back', -2, 4), ('neck', -2, 0, (54, 70)), ('coat_step_S', 0, 0), ('stepleg_S', 0, 0),
-                    ('hand_R', 2, 8), ('arm_R', 2, 6), ('steparm_L', 0, 0), ('stephand_L', 0, 0)] + tilt(head, stem, -3, 9)
-        if pose == 'step':                   # going away: the near stick pushing off, one arm held out as if the bar were still in it
-            return [('stepfar_N', 0, 0), ('stepleg_N', 0, 0), ('neck', 2, 0), ('posthand_R', -1, 3), ('sleeve_R', 1, 2), ('coat_step_N', 0, 0),
-                    ('hand_L', 0, 7), ('arm_L', 0, 6)] + tilt(head, stem, 3, 8)
+                    ('hand_R', 2, 8), ('arm_R', 2, 6), ('steparm_L', 0, 0)] + CLAW + tilt(head, stem, -3, 9)
         L = [('postleg_L', 0, 0), ('postleg_R', 0, 0), ('upright', 0, 0), ('mound', 0, 0)] + back + [('neck', 0, 0)]
         arms = [('posthand_L', 2, 1), ('posthand_R', -2, 1), ('sleeve_L', 0, 0), ('sleeve_R', 0, 0)]
         if f == 'N':
@@ -102,11 +103,6 @@ def hollow_parts(pose, f):
     if pose == 'stand':                      # side on, one stick stands behind the other
         return [('leg_' + f, 0, 0), (neck, 0, 0), (coat, 0, 0), (hand, 0, 0), (arm, 0, 0), (head, 0, 0), (stem, 7 * e, -2)]
     L, R = ('L', 'R') if f == 'E' else ('R', 'L')
-    if pose == 'step':                       # the whole creature leaning after its head; the far arm out in front, the near one trailing
-        return ([('stepfar_' + f, 0, 0), ('stepleg_' + f, 0, 0), ('leg_' + f, 15 * e, 0, (165, 172))]
-                + [(neck, k * e, 0, (y0, y1)) for y0, y1, k in POLE]
-                + [('posthand_' + R, -11 * e, 1), ('farsleeve_' + f, 0, 0), ('coat_step_' + f, 0, 0),
-                   ('hand_' + L, (14 if e > 0 else -16), -4), ('armback_' + f, 0, 0), (head, 10 * e, 6), (stem, 17 * e, 4)])
     return [('backstub_' + f, 0, 0), ('upright', -3 * e, 0), ('mound', -3 * e, 0), ('leg_' + f, e, -12), (neck, 0, 0), (coat, 0, 0),
             ('hand_' + L, 23 * e, -24), ('postarm_' + f, 0, 0)] + post_head(pose, f)
 
@@ -115,6 +111,9 @@ DAY = ('post', 'house', 'lane')      # on the post, the candle out
 
 
 def hollow(pose, f):
+    if pose == 'step' and f != 'S':          # the walk's own first frame
+        import creatures_clips as W
+        return W.frames('hollow', 'walk', f)[0][0]
     w, h, _, _ = CELL['hollow']
     c = np.full((h, w), '.', dtype='<U1')
     for p, dx, dy, *clip in hollow_parts(pose, f):
@@ -130,7 +129,7 @@ CROW_POSES = {'perch': [('legs', 0, 0), ('perch', 0, -1), ('head_R', 0, -1)],
               'turned': [('legs', 0, 0), ('perch', 0, -1), ('head_L', 0, 0)],      # come close and they all look back at you
               'fly0': [('farwing_up', 0, 0), ('fly_body', 0, 0), ('wing_up', 0, 0)],
               'fly1': [('farwing_level', 0, 0), ('fly_body', 0, 0), ('wing_level', 0, 0)],
-              'fly2': [('farwing_down', 0, -2), ('fly_body', 0, -2), ('wing_down', 0, -2)]}      # the body rises on the down beat
+              'fly2': [('farwing_down', 0, -2), ('fly_body', 0, -2), ('tail_fan', 0, -2), ('wing_down', 0, -2)]}      # the body rises on the down beat
 TUCK_POSES = {('stand', 'E'): [('far_E', 0, 0), ('tail_E', 0, 0), ('body_E', 0, 0), ('hind_E', 0, 0), ('hip_E', 0, 0), ('fore_E', 0, 0), ('head_E', 0, 2)],
               ('sit', 'E'): [('sittail_E', 0, 0), ('sitfar_E', 0, 0), ('sit_E', 0, 0), ('head_E', -3, -3)],
               ('growl', 'E'): [('far_E', 0, 0), ('tailstiff_E', 0, 0), ('body_E', 0, 0), ('hackles_E', 0, 0), ('hind_E', 0, 0),
@@ -190,7 +189,7 @@ def today_hollow(pose, f):
     return np.array(im.convert('RGBA').crop((k * 96, r * 176, k * 96 + 96, r * 176 + 176)))
 
 
-def earlier(who, pose, f, n=3):
+def earlier(who, pose, f, n=4):
     """round n's own frame of the pose (locked/creatures_r<n>: one sheet each, rows the poses, columns the facings), or None"""
     rows, cols = {'hollow': (('post', 'stand', 'step') if n == 1 else ('post', 'house', 'lane', 'stand', 'step'), 'SENW'), 'crow': (tuple(CROW_POSES), 'E'), 'tuck': (('stand', 'sit', 'growl'), 'SE')}[who]
     if pose not in rows or f not in ONLY.get(pose, f):
@@ -390,9 +389,12 @@ def hollow_scene(dists, f, pose='stand', candle=False, art=None, w=None, h=260, 
                 sx, sy = (G.HOLLOW_STOOP[f] if art is None else (3, 5)) if pose == 'step' else (0, 0)
                 for gx, gy, gr, col, k in (G.HOLLOW_CANDLE[f], G.HOLLOW_SPILL[f]):
                     eyes.append((x + gx + sx, y + gy + sy, gr, col, k * dim))
-                if pose == 'step' and f == 'S' and art is None:
-                    gx, gy, gr, col, k = G.HOLLOW_CLAW
-                    eyes.append((x + gx, y + gy, gr, col, k * dim))
+                if art is None:
+                    near = np.interp(d, [q[0] for q in G.HOLLOW_NEAR], [q[1] for q in G.HOLLOW_NEAR])
+                    body = G.HOLLOW_BODY[f]
+                    if pose == 'step' and f == 'S':          # (the claw is held up, out of the left hand's pool)
+                        body = (body[0], G.HOLLOW_CLAW, body[2])
+                    eyes += [(x + gx, y + gy, gr, col, k * near) for gx, gy, gr, col, k in body]
             else:
                 eyes.append((x + dict(E=1, W=-1).get(f, 0) * 9, y - 146, 10, (255, 90, 20), .9))     # main.js, today's place
         if candle:

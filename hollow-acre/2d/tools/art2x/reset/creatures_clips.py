@@ -6,8 +6,8 @@
                                               src/creatures3.js: where each picture is, the clips' times and ground, the candle
 A frame is (parts, ms): parts as in creatures.py, each with an optional last dict: flip (the part mirrored in its cell, its lit and
 half letters changing places so the light stays at the left), swap (letters for letters), lean (each row one pixel further over
-than the last, up to that many), lift (that many rows of the leg folded away above the paw). Where a leaned leg leaves a pixel
-open to the outside, that pixel turns to outline (Tuck's legs only: shut()).
+than the last, up to that many), swing (row, row, n: hung from the first row, n pixels over by the second), lift (that many rows of the leg folded away above the paw). Where a leaned leg leaves a pixel
+open to the outside, that pixel turns to outline (Tuck's legs, the Hollow's sleeves and hem: shut()).
 TRACK: the ground covered from each frame to the next, in px. The engine plays a walk by the ground covered, so a planted foot
 stays where it is put; check() measures it on the drawn legs.
 """
@@ -42,14 +42,17 @@ def draw(who, parts):
         if op.get('lean'):
             n, y0 = op['lean'], min(s[0] for s in segs)
             segs = [(y, x + (1 if n > 0 else -1) * min(y - y0, abs(n)), t) for y, x, t in segs]
+        if op.get('swing'):
+            y0, y1, n = op['swing']
+            segs = [(y, x + int(round(n * min(1, max(0, (y - y0) / (y1 - y0))))), t) for y, x, t in segs]
         K.stamp(c, segs, dx, dy, swap=op.get('swap'))
     return c
 
 
-def shut(c):
-    """an open pixel of a leaned leg becomes outline"""
+def shut(c, top=29):
+    """an open pixel of a leaned leg, or of a swung sleeve or hem, becomes outline"""
     for _, x, y, ch in C.lint(c, edge_ok={'o'}):
-        if y >= 29:
+        if y >= top:
             c[y, x] = 'o'
     return c
 
@@ -61,7 +64,7 @@ def shut(c):
 FOOT = (165, 172)                                # leg_E's own foot
 SIDE = {0: [('stepleg_E', 0, 0), ('leg_E', 15, 0, FOOT)], 1: [('walk1_E', 0, 0), ('leg_E', 8, 0, FOOT)], 2: [('walk2_E', 0, 0), ('leg_E', 0, 0)],
         3: [('walk3_E', 0, 0), ('leg_E', -7, 0, FOOT)], 4: [('stepfar_E', 0, 0, {'swap': NEAR})], 5: [('walk5_E', 0, 0)],
-        6: [('walk6_E', 0, 0), ('leg_E', 2, -6, FOOT)], 7: [('walk7_E', 0, 0), ('leg_E', 13, -4, FOOT)]}
+        6: [('walk6_E', 0, 0), ('leg_E', 7, -6, FOOT)], 7: [('walk7_E', 0, 0), ('leg_E', 13, -4, FOOT)]}
 FOOT_X = {0: 15, 1: 8, 2: 0, 3: -7, 4: -15}      # where the planted foot is, side on, phase by phase
 
 
@@ -82,21 +85,24 @@ def side_leg(phase, f, far):
     return L
 
 
+# the arms hang and swing against the legs, the hem comes after: ARM how far forward the near arm's hand is (the far one's goes the
+# other way), HEM how far the coat's ragged edge hangs back, BOB how far the body sinks as a foot is set down
+ARM = (-8, -6, 0, 5, 8, 6, 0, -5)
+HEM = (0, -2, -3, -1) * 2
+BOB = (1, 0, -1, 0) * 2
+FAR_CLOTH = {'d': 'c', 'c': 'b', 'b': 'a'}
+FAR_BONE = {'q': 't', 't': 's'}
+
+
 def hollow_walk(i, f):
     if f in 'EW':
-        e = 1 if f == 'E' else -1
-        L, R = ('L', 'R') if f == 'E' else ('R', 'L')
-        legs = side_leg((i + 4) % 8, f, True) + side_leg(i, f, False)
-        head = [('head_' + f, 10 * e, 6), ('stem_S' if f == 'E' else 'stem_N', 17 * e, 4)]
-        if i in (7, 0, 1):                       # the arm that was on the bar out in front, the other trailing
-            if i == 0:
-                return K.hollow_parts('step', f)
-            return (legs + [('neck_' + f, k * e, 0, (y0, y1)) for y0, y1, k in K.POLE] + [('posthand_' + R, -11 * e, 1), ('farsleeve_' + f, 0, 0),
-                    ('coat_step_' + f, 0, 0), ('hand_' + L, 14 if e > 0 else -16, -4), ('armback_' + f, 0, 0)] + head)
-        up = 1 if i in (2, 3, 6) else 0          # the body rides over the straight stick
-        d = 6 * e
-        return (legs + [('neck_' + f, (k - 1) * e, 0, (y0, y1)) for y0, y1, k in K.POLE] + [('coat_' + f, d, -up), ('hand_' + f, d, -up), ('arm_' + f, d, -up),
-                ('head_' + f, 10 * e, 5 - up), ('stem_S' if f == 'E' else 'stem_N', 17 * e, 3 - up)])
+        e, arm, by = 1 if f == 'E' else -1, ARM[i], BOB[i]
+        cloth, hand, x = 'arm_' + f, 'hand_' + f, 3 * e
+        out = 9 if arm < -6 else -arm          # (the arm coming forward goes further than the one going back)
+        far = [(hand, x + (4 + out) * e, by - 1 - (out > 6), {'swap': FAR_BONE}), (cloth, x + 3 * e, by - 1, {'swap': FAR_CLOTH, 'swing': (76, 126, (out + 1) * e)})]
+        near = [(hand, x + arm * e, by - (abs(arm) > 6)), (cloth, x, by, {'swing': (76, 126, arm * e)})]
+        return (side_leg((i + 4) % 8, f, True) + side_leg(i, f, False) + [('neck_' + f, (k - 3) * e, 0, (y0, y1)) for y0, y1, k in K.POLE] + far
+                + [('coat_' + f, x, by, {'swing': (96, 142, HEM[i] * e)})] + near + [('head_' + f, 7 * e, by), ('stem_S' if f == 'E' else 'stem_N', 14 * e, by - 2)])
     if f == 'S':
         return hollow_walk_S(i)
     return hollow_walk_N(i)
@@ -117,18 +123,24 @@ def front_leg(phase, right):
     return (n, 0, dy, {'flip': not right})
 
 
+SWING = (3, 2, 0, -2, -3, -2, 0, 2)              # to and fro: the arm across from the forward leg comes forward with it
+
+
 def hollow_walk_S(i):
+    k, by, sway = SWING[i], BOB[i] + 1, (-1, -1, 0, 1, 1, 1, 0, -1)[i]
+    A, B = front_leg(i, True), front_leg((i + 4) % 8, False)
+    return (([B, A] if i in (6, 7, 0, 1) else [A, B]) + [('collar_back', 0, by), ('neck', 0, 0), ('coat_S', 0, by, {'swing': (96, 142, -k * 2 // 3)}),
+            ('hand_L', k, by + k), ('hand_R', k, by + 2 - k), ('arm_L', 0, by + k, {'swing': (80, 126, k)}), ('arm_R', 0, by - k, {'swing': (80, 126, k)}),
+            ('head_S', sway, by), ('stem_S', sway, by)])
+
+
+def hollow_reach_S(i):
+    """the last steps toward us (i: 7, 0 or 1 of the walk): one shoulder down, the claw held out, the head low"""
     if i == 0:
         return K.hollow_parts('step', 'S')
     A, B = front_leg(i, True), front_leg((i + 4) % 8, False)
-    bob = {1: 8, 2: 7, 3: 7, 4: 8, 5: 8, 6: 7, 7: 8}[i]
-    head = K.tilt('head_S', 'stem_S', -3 if i in (7, 1) else -2 if i in (2, 6) else -1, bob)
-    if i in (7, 1):                              # one shoulder down, the claw up
-        return ([B, ('collar_back', -2, 4), ('neck', -2, 0, (54, 70)), ('coat_step_S', 0, 0), A, ('hand_R', 2, 8), ('arm_R', 2, 6),
-                 ('steparm_L', 0, 0), ('stephand_L', 0, 0)] + head)
-    legs = [B, A] if i in (2, 6) else [A, B]
-    arm = [('posthand_L', 2, 7), ('sleeve_L', 0, 6)] if i in (2, 6) else [('hand_L', 0, 4), ('arm_L', 0, 4)]
-    return (legs + [('collar_back', 0, 3), ('neck', -1, 0, (54, 70)), ('coat_S', 0, 3), ('hand_R', 0, 6), ('arm_R', 0, 4)] + arm + head)
+    return ([B, ('collar_back', -2, 4), ('neck', -2, 0, (54, 70)), ('coat_step_S', 0, 0), A, ('hand_R', 2, 8), ('arm_R', 2, 6),
+             ('steparm_L', 0, 0)] + [(n, x, y + 1, *r) for n, x, y, *r in K.CLAW] + K.tilt('head_S', 'stem_S', -3, 8))
 
 
 BACK = {0: ('stepfar_N', 0, 0), 1: ('stepfar_N', 0, 3), 2: ('leg_L', 0, -4), 3: ('stepleg_N', 0, -2), 4: ('stepleg_N', 0, 0), 5: ('stepleg_N', 0, -5), 6: ('leg_L', 0, -8), 7: ('stepfar_N', 0, -3)}
@@ -145,16 +157,10 @@ def back_leg(phase, right):
 
 
 def hollow_walk_N(i):
-    if i == 0:
-        return K.hollow_parts('step', 'N')
-    A, B = back_leg(i, True), back_leg((i + 4) % 8, False)
-    bob = {1: 7, 2: 6, 3: 6, 4: 7, 5: 7, 6: 6, 7: 7}[i]
-    head = K.tilt('head_N', 'stem_N', 3 if i in (7, 1) else 2, bob)
-    if i in (7, 1):
-        return ([A, B, ('neck', 2, 0), ('posthand_R', -1, 3), ('sleeve_R', 1, 2), ('coat_step_N', 0, 0), ('hand_L', 0, 7), ('arm_L', 0, 6)] + head)
-    arm = [('posthand_R', -2, 6), ('sleeve_R', 0, 5)] if i in (2, 6) else [('hand_R', 0, 5), ('arm_R', 0, 3)]
-    body = [('neck', 1, 0), ('coat_N', 0, 2), ('hand_L', 0, 4), ('arm_L', 0, 4)]
-    return [A, B] + (arm + body if i in (2, 6) else body + arm) + head
+    k, by, sway = SWING[i], BOB[i] + 1, (1, 1, 0, -1, -1, -1, 0, 1)[i]
+    return ([back_leg(i, True), back_leg((i + 4) % 8, False), ('neck', 0, 0), ('coat_N', 0, by, {'swing': (96, 142, k * 2 // 3)}),
+             ('hand_L', k, by - k), ('hand_R', k, by + 2 + k), ('arm_L', 0, by - k, {'swing': (80, 126, k)}), ('arm_R', 0, by + k, {'swing': (80, 126, k)}),
+             ('head_N', sway, by - 2), ('stem_N', sway, by - 2)])
 
 
 # standing: dead still. The hunt uses frame 0 and nothing else; the rest is for the story's scenes, never for the game's own
@@ -209,8 +215,8 @@ CROW = {
     'hop': [([('legs', 0, 0), ('perch', 0, 0), ('head_R', 0, 0)], 80), ([('legs', 0, -4), ('perch', 0, -5), ('head_R', 0, -5)], 110), ([('legs', 0, 0), ('perch', 0, 0), ('head_R', 0, 0)], 80)],
     'fly': [(K.CROW_POSES[p], 100) for p in ('fly0', 'fly1', 'fly2', 'fly1')],
 }
-CROW['off'] = [([('legs', 0, 0), ('perch', 0, 0), ('head_R', 0, 0)], 120), (K.CROW_POSES['fly0'], 90), (K.CROW_POSES['fly2'], 100), (K.CROW_POSES['fly0'], 90)]
-CROW_LIFT = {'off': (0, 2, 9, 14), 'hop': (0, 0, 0)}        # how high the engine carries it, frame by frame
+CROW['off'] = [([('crouch', 0, 0)], 140), ([('legs_push', 0, 0), ('perch', 0, -2), ('head_R', 0, -2), ('wing_half', 0, -2)], 80), (K.CROW_POSES['fly0'], 90), (K.CROW_POSES['fly2'], 100), (K.CROW_POSES['fly0'], 90)]
+CROW_LIFT = {'off': (0, 0, 5, 12, 17), 'hop': (0, 0, 0)}        # how high the engine carries it, frame by frame
 CROW_TRACK = {'hop': (0, 6, 0)}
 
 
@@ -218,7 +224,9 @@ def frames(who, clip, f):
     """[(letters, palette, ms)]"""
     if who == 'hollow':
         if clip == 'walk':
-            return [(draw(who, hollow_walk(i, f)), G.HOLLOW_PAL, 170) for i in range(8)]
+            return [(shut(draw(who, hollow_walk(i, f)), 70), G.HOLLOW_PAL, 170) for i in range(8)]
+        if clip == 'reach':
+            return [(draw(who, hollow_reach_S(i)), G.HOLLOW_PAL, 170) for i in (7, 0, 1)]
         if clip == 'idle':
             return [(draw(who, hollow_idle(i, f)), G.HOLLOW_PAL, IDLE_MS[i]) for i in range(4)]
         if clip == 'off':
@@ -248,7 +256,7 @@ def tuck_side(near_hind, near_fore, far_hind, far_fore, gait, bob, nod, tail=0):
 
 STAND_E = K.TUCK_POSES['stand', 'E']
 SIT_E, SIT_S = K.TUCK_POSES['sit', 'E'], K.TUCK_POSES['sit', 'S']
-LIE = [('lie_E', 0, 0), ('head_E', 0, 11), ('lid_E', 0, 11)]
+LIE = [('lie_E', 0, 0), ('liecollar_E', 0, 0), ('head_E', 0, 11), ('lid_E', 0, 11)]
 
 
 def tail(name):
@@ -275,12 +283,12 @@ TUCK = {
     'trot': {'E': [(tuck_side(i + 3, i, i, i + 3, JOG, 1 if i % 3 == 2 else 0, 0, -1), 90) for i in range(6)]},
     'sit': {'E': [(STAND_E, 160), ([('farfore_E', 0, 0), ('tail_E', 1, 6), ('crouch_E', 0, 0), ('fore_E', 0, 0), ('head_E', -1, 0)], 160), (SIT_E, 1200), (nod(SIT_E), 1200)],
             'S': [(on(None, 'S'), 160), (SIT_S, 1200), (nod(SIT_S), 1200)]},
-    'lie': {'E': [(SIT_E, 260), ([('lie_E', 0, 0), ('head_E', 0, 6)], 220), (LIE, 1600),
+    'lie': {'E': [(SIT_E, 260), ([('lie_E', 0, 0), ('liecollar_E', 0, 0), ('head_E', 0, 6)], 220), (LIE, 1600),
                   ([('lie_E', 0, -1, (24, 30)), ('lie_E', 0, 0, (30, 37))] + LIE[1:], 1500)]},
-    'growl': {'E': [(K.TUCK_POSES['growl', 'E'], 120), (K.TUCK_POSES['growl', 'E'] + [('growl_E', 0, 1, (26, 30))], 120)],
+    'growl': {'E': [(K.TUCK_POSES['growl', 'E'], 120), (K.TUCK_POSES['growl', 'E'] + [('growl_E', 0, 1, (27, 33))], 120)],
               'S': [(K.TUCK_POSES['growl', 'S'], 120), ([('growlbody_S', 0, 0), ('growl_S', 0, 3)], 120)]},
 }
-CLIPS = {'hollow': {'idle': 'NWSE', 'walk': 'NWSE', 'off': 'S'}, 'crow': {k: 'E' for k in CROW}, 'tuck': {k: ''.join(v) for k, v in TUCK.items()}}
+CLIPS = {'hollow': {'idle': 'NWSE', 'walk': 'NWSE', 'reach': 'S', 'off': 'S'}, 'crow': {k: 'E' for k in CROW}, 'tuck': {k: ''.join(v) for k, v in TUCK.items()}}
 # ================================================================================================ the game's pictures
 def on_post(body, head):
     """a body on the post with another head"""
@@ -309,12 +317,13 @@ def hollow_sheet():
     front of its post; 16-19 the close step N W S E, where the hunt looks for it"""
     out = {}
     for r, f in enumerate('NWSE'):
-        w, still = [draw('hollow', hollow_walk(i, f)) for i in range(8)], draw('hollow', hollow_idle(0, f))
+        w, still = [c for c, _, _ in frames('hollow', 'walk', f)], draw('hollow', hollow_idle(0, f))
         for i in range(8):
             out[r, i] = (still if ('hollow', 'walk', f) in HOLD else w[i], G.HOLLOW_PAL)
         for i in range(4):
             out[4 + r, i] = (draw('hollow', hollow_idle(i, f)), G.HOLLOW_PAL)
-            out[16 + r, i] = (still if ('hollow', 'step', f) in HOLD else w[(7, 0, 0, 1)[i]], G.HOLLOW_PAL)
+            near = w if f != 'S' else {n: draw('hollow', hollow_reach_S(n)) for n in (7, 0, 1)}
+            out[16 + r, i] = (still if ('hollow', 'step', f) in HOLD else near[(7, 0, 0, 1)[i]], G.HOLLOW_PAL)
         out[10, r] = (out[4 + r, 0][0], G.HOLLOW_DAY)
     for i, v in enumerate(POSTS):
         c = draw('hollow', post(v))
@@ -345,7 +354,7 @@ def candles(cells):
 
 SCARE = (('S',) * 4, ('N',) * 4, ('S', 'S', 'L', 'L1', 'L1', 'L1'))       # today's scarecrow.png: S and N dead still, and the head coming up
 CROW_POSE = {'perch': CROW['perch'][0][0], 'peck': CROW['peck'][1][0], 'look': K.CROW_POSES['turned'], 'fly0': K.CROW_POSES['fly0'],
-             'fly1': K.CROW_POSES['fly1'], 'fly2': K.CROW_POSES['fly2'], 'lean': CROW['peck'][0][0], 'hop': CROW['hop'][1][0], 'crouch': CROW['hop'][0][0]}
+             'fly1': K.CROW_POSES['fly1'], 'fly2': K.CROW_POSES['fly2'], 'lean': CROW['peck'][0][0], 'hop': CROW['hop'][1][0], 'crouch': CROW['off'][0][0], 'push': CROW['off'][1][0]}
 
 
 def sheet(cells, w, h, cols, rows):
@@ -366,7 +375,8 @@ def pictures():
     P['scarecrow'] = sheet({(r, i): day(v) for r, vs in enumerate(SCARE) for i, v in enumerate(vs)}, 96, 176, 6, 3)
     T['candle'] = candles(H)
     T['lights'] = {'candle': [list(G.HOLLOW_CANDLE[f][2:]) for f in 'WSE'], 'spill': [[G.HOLLOW_SPILL[f][0] - G.HOLLOW_CANDLE[f][0], G.HOLLOW_SPILL[f][1] - G.HOLLOW_CANDLE[f][1]]
-                   + list(G.HOLLOW_SPILL[f][2:]) for f in 'WSE'], 'claw': None if ('hollow', 'step', 'S') in HOLD else list(G.HOLLOW_CLAW), 'heat': [list(h) for h in G.HOLLOW_HEAT]}
+                   + list(G.HOLLOW_SPILL[f][2:]) for f in 'WSE'], 'claw': None if ('hollow', 'step', 'S') in HOLD else list(G.HOLLOW_CLAW),
+                   'body': [[list(p) for p in G.HOLLOW_BODY[f]] for f in 'WSE'], 'near': [list(p) for p in G.HOLLOW_NEAR], 'heat': [list(h) for h in G.HOLLOW_HEAT]}
     T['post'] = list(POSTS)
     P['crow'] = sheet({(0, i): C.render(draw('crow', p), G.CROW_PAL) for i, p in enumerate(CROW_POSE.values())}, 24, 20, len(CROW_POSE), 1)
     T['crow'] = list(CROW_POSE)
