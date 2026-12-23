@@ -433,6 +433,16 @@ LOOKS = {
     'pinafore': ['pinafore'],
     'pinafore_trousers_boots': ['pinafore', 'trousers', 'boots'],
     'robe': ['robe'],
+    # round 9: the western and the blouse redrawn (round 8's kept as the critic's context); three new OUTERWEAR items, each
+    # worn over its top (clothes_f.OUTER_OVER: the apron and the cardigan the tee, the vest the long tee) with her trousers and boots, and alone over the bare base
+    'western_r8_trousers_boots': ['western_r8', 'trousers', 'boots'],
+    'blousetop_r8_trousers_boots': ['blousetop_r8', 'trousers', 'boots'],
+    'apron': ['apron'],
+    'apron_tee_trousers_boots': ['apron', 'tee', 'trousers', 'boots'],
+    'cardigan': ['cardigan'],
+    'cardigan_tee_trousers_boots': ['cardigan', 'tee', 'trousers', 'boots'],
+    'vest': ['vest'],
+    'vest_longtee_trousers_boots': ['vest', 'longtee', 'trousers', 'boots'],
 }
 # the items with a hem over bare legs: the legs must part from it cleanly (check_hem)
 HEMMED = ('dress', 'skirt', 'nightgown', 'dress_r3', 'nightgown_r3', 'skirt_p', 'nightgown_r4', 'pinafore', 'robe')
@@ -863,7 +873,31 @@ def nightcheck(quiet=False):
                     iid, f, gi, gs, gap, '' if hg is None else ', against the hair where they touch %.3f' % hg,
                     np.median(g[lay]), np.median(g[skin]), '' if ok else '  FAIL'))
             bad += not ok
-    return bad + base_night(quiet)
+    return bad + outer_night(quiet) + base_night(quiet)
+
+
+def outer_night(quiet=False):
+    """an outerwear item (clothes_f.OUTER_OVER) against the top it is worn over, where they touch: the outer's fill and the
+    top's fill within 2 px of each other (the outlines left out), medians 0.08 or more apart by moonlight (round 9's ruling:
+    night apart from the top under it as well as her skin and hair)"""
+    bad = 0
+    for iid, top in sorted(getattr(CF, 'OUTER_OVER', {}).items()):
+        for f in FACINGS:
+            if f not in CF.ITEMS[iid]:
+                continue
+            ch, who = paint(f, [iid, top])
+            n = luma(C.night(look_rgba(f, [iid, top])))
+            o, t = (who == iid) & (ch != 'o'), (who == top) & (ch != 'o')
+            a, b = o & dilate(t, 2), t & dilate(o, 2)
+            if a.sum() < 3 or b.sum() < 3:
+                continue
+            gap = abs(np.median(n[a]) - np.median(n[b]))
+            ok = gap >= 0.08
+            if not quiet or not ok:
+                print('night %s %s over the %s where they touch: %.3f against %.3f, gap %.3f%s' % (
+                    iid, f, top, np.median(n[a]), np.median(n[b]), gap, '' if ok else '  FAIL'))
+            bad += not ok
+    return bad
 
 
 # the bare base at night: round 1's underclothes were 0.146-0.203 under her skin by medians, yet both critics saw them

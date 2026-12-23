@@ -4906,3 +4906,613 @@ ITEM_SLOT['robe'] = ('top', 'pl_top_robe', {'top': ('top', 'cloth', {'Q': 1, 'R'
 ITEM_PAL['robe'] = {'Q': '#30182a', 'R': '#6a2c42', 'T': '#9c4a58', 'U': '#c2726a',
                     'l': '#4e3a2e', 'm': '#8e7454', 'n': '#c4a674', 'q': '#e8d6a4'}
 ONE_PIECE = ONE_PIECE | {'robe'}
+
+
+# ======================================================================================================================
+# ROUND 9 (P1 B5). Round 8's verdict: the POLO (critic A 6.0, B 6.0), the PINAFORE (6.0, 6.0) and the ROBE (6.0, 6.5) passed
+# against the bar (the best hidden top less 0.5: 6.0 in both) and are locked at round 8 (locked/clothes_polo_r8,
+# clothes_pinafore_r8, clothes_robe_r8). The RAGLAN plateaued (5.5 in both for three rounds) and is PARKED at round 8 as the
+# working version. The WESTERN (A 5.5, B 6.0; its last round) and the BLOUSE (5.5, 5.5) are redrawn; round 8's drawings stay
+# as '<id>_r8', the critic's context. And three new OUTERWEAR items, round 1 of each, in the outer slot (her apron's letters
+# r s t u, depth 50, over the top): the APRON, the CARDIGAN and the VEST, each worn over the TEE (OUTER_OVER).
+# Shared notes (round 9 rulings): the light is not a formula: no back with a straight 45 degree light edge or parallel
+# diagonal bands; the light from the left shoulder fades through the mid step along a fold, each back its own shape; where
+# the hand is on her hip, one fold pulled toward it; trims a step down from full brightness, never brighter than her face.
+for _g in ('western', 'blousetop'):
+    ITEMS[_g + '_r8'], ITEM_FRONT[_g + '_r8'] = ITEMS[_g], ITEM_FRONT[_g]
+    ITEM_PAL[_g + '_r8'], ITEM_SLOT[_g + '_r8'] = ITEM_PAL[_g], ITEM_SLOT[_g]
+    if _g in ITEM_NECK:
+        ITEM_NECK[_g + '_r8'] = ITEM_NECK[_g]
+    GAME_ID[_g + '_r8'] = GAME_ID.get(_g, _g)
+# an outerwear item's slot (her sample's outer: the apron, keyed r s t u) and the top it is worn over
+_OUTER_SLOT = {'outer': ('outer', 'cloth', {'r': 1, 's': 2, 't': 3, 'u': 4})}
+OUTER_OVER = {}
+
+# ---- THE WESTERN, round 9 (its last round; critic A: facing N a lighter tan triangle under a darker band, the tip of a
+# neckerchief, as round 6; facing S the 1 px piping V a necklace; side on the cuffs and the elbow spikes; critic B: E the
+# single tan diagonal a bag strap). Facing N the back yoke ONE plane in the buckskin's base step across the full shoulder
+# width, the same step at the sides and the point, its lower edge a LIT SEAM (the light step) with the denim straight under
+# it (no dark line), two rows at the sides and four at the point; under it the denim lit from the left blade and fading
+# through its mid step, one fold pulled toward the hand on her right hip (no straight 45 degree edge). In front no tan
+# line: each front yoke's edge a quiet seam in the denim's shade step, the yoke above it lit (S, E, W). Side on the back
+# yoke one plane with the same lit seam; the cuffs rounded, a pixel past the forearm, no corner spikes.
+_WEST9_N = (15, 37, """
+..oooUUUUTTTRRooo.
+.onnnooooooooonno.
+.onnnnnnnnnnnnnno.
+.oqqqqnnnnnnnqqqo.
+..oUUUqqnnnqqTRQo.
+...oUUUTqqqTTRQo..
+....oUUTTTTTRQo...
+....oUTTTTTRRQo...
+....oTTTTRTRRQo...
+...oTTTTTTRTRRQo..
+...oTTTTTRRRTRQo..
+...oooTTTRRRRooo..
+.....oTTRRRRRo....
+......ooooooo.....
+""")
+_WEST9_S = (15, 37, """
+..ooooo.....oooo..
+.oqqqUUo...oUTnmo.
+oqqUUUUUo.oUUTTmo.
+.oqUUTRRo.oRRTTTo.
+..oRRUUUTRTTTRRRo.
+...oTRUUTRTTRTRo..
+....oTRUURTRRQo...
+....oTTRURRTRQo...
+....oTTTTRTTRQo...
+...oTTTTTRTTRRQo..
+...oTTTTRRRRRRQo..
+...oooTTTRTTTooo..
+.....oTTTRTTRo....
+......ooooooo.....
+""")
+_WEST9_E = (17, 36, """
+....oUU..........
+..oooTTo.....ooo.
+..oqqnnnnoooooooo
+..oqnnnnURUUTTTo.
+..onnnnqTTRUTTRo.
+..onnqTTTTTRUTRo.
+..oqUTTTTTTRURo..
+..oUUTTTTTRRRo...
+..oUUTTTTTRRRo...
+..oUUTTTTTRRRo...
+..oUUTTTTTTRRRo..
+..oTTRRRRRRRRRo..
+..oTTRooooooRRo..
+..oTTRo....oRRo..
+..oTRo.....oooo..
+..ooo............
+""")
+_WEST9_W = (15, 36, """
+...........UUo...
+...ooo.....oTToo.
+..ooooooonnnnnmo.
+..oTUUUURUnnnnmo.
+..oUUUURTTTnnnmo.
+..oUUURTTTTTnnmo.
+...oUURTTTTTTnmo.
+....oRTTTTTTRRQo.
+....oUTTTTTTRRQo.
+....oUTTTTTTRRQo.
+....oUTTTTTTRRQo.
+...oUUTTTTTTRRQo.
+...oTRRRRRRRRRQo.
+...oTTooooooTTQo.
+...oTTo....oTTQo.
+...oooo.....oTQo.
+.............ooo.
+""")
+_WEST9_FRONT_E0 = (15, 37, """
+......ooooo.
+......oUUUTo
+.....oUUUTTo
+.....oUUTTRo
+....oUUTTRo.
+...oUUTTRo..
+..oRRRRRo...
+.oUUTqTRo...
+.oTTTRRQo...
+..oooo......
+""")
+_WEST9_FRONT_W0 = (21, 37, """
+..ooooo.....
+..oUUUTo....
+..oUUTTRo...
+..oUTTTRo...
+...oUTTRRo..
+....oUTTRoo.
+.....oRRRRRo
+.....oUTqTRo
+.....oTTRRQo
+.......oooo.
+""")
+ITEMS['western'] = {'S': _WEST9_S, 'E': _WEST9_E, 'N': _WEST9_N, 'W': _WEST9_W}
+ITEM_FRONT['western'] = dict(ITEM_FRONT['western_r8'], E=[_WEST9_FRONT_E0], W=[_WEST9_FRONT_W0])
+
+# ---- THE BLOUSE, round 2 (both critics 5.5; critic B's first fix: the celadon's steps too close, the cream collar at her
+# skin's value in grey so the neckline looks bare; critic A: the green on her skin's value at night, the cream ruffle merging
+# with the hand on her hip in grey, facing N the collar a scarf, the outline facing N near the western's). The celadon a step
+# down with a deeper shade step; the collar EDGED in that shade step (no outline ring), so cloth, collar and skin part in
+# grey; the trim a step down (never brighter than her face) and the wrist ruffles in its mid steps. Facing N a small
+# rounded collar hugging the nape and dipping at its centre (no band to the shoulders); the back's light from the left blade
+# wandering down the left edge, one fold pulled toward the hand on her right hip; the peplum flaring three pixels each side
+# to a band two rows lower than round 1's. Side on the collar one row behind the neck, edged, no lump at the nape.
+_BLOUSE9_S = (15, 37, """
+..ooooo.....oooo..
+.oUUqqnR....Rqnmo.
+oUURqqnnmRqqnmRRo.
+.oUURnnmRTRnmRRRo.
+..oUURRRTTTRRTRQo.
+...oUTURTTTURRQo..
+...oTTURTTTTRRQo..
+...oTTTRTTTTRRQo..
+...oTTTTTTTRRRQo..
+..oUTTTTTTTTRRRQo.
+..oUTTRTTTTTRRRQo.
+.oUTTTRTTTTTRRRQQo
+.oUTTTRTTTTRRRRRQo
+.oUUUURUUUURUURRQo
+..ooooooooooooooo.
+""")
+_BLOUSE9_E = (17, 37, """
+..ooooooo........
+..oRnnmmRoooooooo
+..oUUUTTTRnnnmmo.
+..oUUTTTTTRnnmmo.
+..oUUTTTTTTRRRRo.
+..oUUTTTTTRRRRo..
+..oUUTTTTTRRRQo..
+..oUUTTTTTRRRQo..
+..oUUTTTTTRRRQo..
+.oUUTTTTTTRRRRQo.
+.oUTTRTTTTTRRRQo.
+oUUTTRTTTTTRRRRQo
+oUTTTRTTTTRRRRRQo
+oUUUURUUUURUURRQo
+.ooooooooooooooo.
+""")
+_BLOUSE9_W = (15, 37, """
+.........ooooooo..
+..oooooooRnnmmRo..
+..onnnmRTTTTRRQo..
+..onnmmRTTTTRRQo..
+..oRRRRUTTTTRRQo..
+...oRRRTTTTTRRQo..
+...oUUTTTTTRRRQo..
+...oUUTTTTTRRRQo..
+...oUUTTTTTRRRQo..
+..oUUTTTTTTRRRRQo.
+..oUTTRTTTTTRRRQo.
+.oUUTTRTTTTTRRRRQo
+.oUTTTRTTTTRRRRRQo
+.oUUUURUUUURUURRQo
+..ooooooooooooooo.
+""")
+_BLOUSE9_N = (15, 37, """
+..oooo.......oooo..
+.oUUUUoooooooTRRo..
+.oUUURqqnnnmmRTRo..
+.oUUUURqnnnmRTRQo..
+..oUUUTRnnmRTTRQo..
+...oUUUTRRRTTRQo...
+...oUUUTTTTTRRQo...
+...oUUTTTTTTRRQo...
+...oUTTTTTRTRRQo...
+..oUTTTTTTTRTRRQo..
+..oTTTTTTTTTRTRQo..
+.oUTTTTTTTTRRTRQQo.
+.oTTTTTTTTTRRRRQQo.
+oUUUUURUUURRRTRRQQo
+oRRRRRRRRRRRRRRRRQo
+.ooooooooooooooooo.
+""")
+_BLOUSE9_FRONT_S0 = (9, 37, """
+......oooo
+....ooUUUT
+...oUUUUTT
+..oUUUTTRo
+..oUTTRRo.
+...oRRRo..
+..oUTRo...
+.oUTTRo...
+onmnmno...
+omoo......
+.o........
+""")
+_BLOUSE9_FRONT_S1 = (29, 38, """
+.TTRRQo..
+TTTRRRQo.
+oTTRRRQo.
+oTRRRQo..
+.oRRQo...
+.oRRQo...
+.oRRQo...
+.oRRQo...
+.oRRQoo..
+.omnmnmo.
+omnmnmno.
+""")
+_BLOUSE9_FRONT_E0 = (17, 37, """
+....ooooo.
+...oUUUUTo
+.oUUUUUTTo
+.oUUUUTTRo
+..oUTTRRo.
+...oRRRo..
+..oUTRo...
+.oUTTRo...
+onmnmno...
+omo.......
+.o........
+""")
+_BLOUSE9_FRONT_N0 = (11, 37, """
+....ooo.
+...oUUTo
+..oUUUTo
+.oUUUTTo
+.oUUTTRo
+.ooooRRo
+...oURo.
+...oUTo.
+...oTRo.
+..ooTRo.
+.onmnmo.
+.omnmno.
+""")
+_BLOUSE9_FRONT_N1 = (29, 37, """
+..oooo...
+oTTTTRoo.
+.oTTTRRQo
+.oTTRRRQo
+..oTRRRQo
+....oRRRo
+....oTRQo
+....onmno
+....omnmo
+""")
+_BLOUSE9_FRONT_W0 = (22, 37, """
+.ooooo.....
+oUUUTTo....
+oUUTTTTRRo.
+oUTTTTRRRo.
+.oUTTRRRo..
+...oRRRo...
+....oTRRo..
+....oTTRRo.
+.....onmnmo
+........omo
+.........o.
+""")
+ITEMS['blousetop'] = {'S': _BLOUSE9_S, 'E': _BLOUSE9_E, 'N': _BLOUSE9_N, 'W': _BLOUSE9_W}
+ITEM_FRONT['blousetop'] = {'S': [_BLOUSE9_FRONT_S0, _BLOUSE9_FRONT_S1], 'E': [_BLOUSE9_FRONT_E0],
+                           'N': [_BLOUSE9_FRONT_N1, _BLOUSE9_FRONT_N0], 'W': [_BLOUSE9_FRONT_W0]}
+# the celadon a step down with a deeper shade step; the cream trim a step down (its light under her face's light)
+ITEM_PAL['blousetop'] = {'Q': '#1e2a30', 'R': '#344c4a', 'T': '#5a7a6c', 'U': '#82a08c',
+                         'l': '#4a3c3a', 'm': '#8a7c6e', 'n': '#bfb29a', 'q': '#ddd2b8'}
+
+# ---- THE APRON, round 1 (new; outerwear; today's pl_outer_apron: a bib and a skirt panel to the knee, straps crossed on
+# the back). Worn over the TEE with her trousers and boots. A work apron in natural canvas: a bib on a strap round the neck,
+# its top edge an outline over the tee, a skirt panel hanging straight to the knee (no flare: it is not a skirt), a lit hem
+# band over a deep row, one fold pulled from the hand on her hip across the panel; tied at the waist, the ties knotted in a
+# bow at the back with two tails hanging. Told apart by its outline: from behind only the bow and its tails at her waist
+# (her trousers show under it, where a skirt or a pinafore would hang); side on the panel standing a pixel off the front of
+# her legs to the knee (its bib lying on her chest) and the bow standing out three pixels behind her back.
+_APRON_S = (17, 38, """
+...t.....s.....
+...ut....ts....
+...utooooots...
+..ouuuuutttso..
+..outtttttsso..
+..otttttttsso..
+.oottttttsssoo.
+ouuuuutttttttso
+.outttttttttso.
+.ouusttttttsso.
+.ottustttttsso.
+.otttusttttsso.
+.ottttustttsso.
+.otttttusttsso.
+.otttttttttsso.
+.ouuuuuuuuutto.
+.ossssssssssso.
+..ooooooooooo..
+""")
+_APRON_N = (17, 44, """
+..oo.ooooo.oo..
+.ottouuttsosso.
+.otsouttssosso.
+..oooutotsooo..
+....outotso....
+....outotso....
+....oto.oso....
+.....o...o.....
+""")
+_APRON_E = (16, 38, """
+............u......
+............ut.....
+.............utso..
+.............utso..
+............utso...
+............utso...
+ooo.........utso...
+outotttttttttttso..
+otsosssssssssssso..
+.outo........ouso..
+.outo........ouso..
+.outo........ouso..
+.outo........ouso..
+..oo.........ouso..
+.............ouso..
+.............ouuo..
+.............osso..
+.............oooo..
+""")
+_APRON_W = (15, 38, """
+......s............
+.....ts............
+..outs.............
+..outs.............
+...outs............
+...outs............
+...outs.........ooo
+..outttttttttttotso
+..ouuuuuuuuuuuuouto
+..ouso.........otso
+..ouso.........otso
+..ouso.........otso
+..ouso.........otso
+..ouso..........oo.
+..ouso.............
+..osso.............
+..ouuo.............
+..oooo.............
+""")
+ITEMS['apron'] = {'S': _APRON_S, 'E': _APRON_E, 'N': _APRON_N, 'W': _APRON_W}
+ITEM_SLOT['apron'] = ('outer', 'pl_outer_apron', _OUTER_SLOT)
+# natural canvas: a warm flax, its shade a step toward violet; light enough to part from the moss tee by moonlight
+ITEM_PAL['apron'] = {'r': '#5c4a3e', 's': '#8c7862', 't': '#b8a484', 'u': '#d8c8a4'}
+OUTER_OVER['apron'] = 'tee'
+
+# ---- THE CARDIGAN, round 1 (new; outerwear; today's pl_outer_cardigan: open down the front with a button band, long
+# sleeves, hip length). Worn over the TEE with her trousers and boots. A long charcoal heather knit (to the upper thigh) worn open: two fronts each
+# edged in a lit 2 px band from the neck to the hem, the tee showing between them (the trousers' waist under the tee's
+# hem); long sleeves a pixel looser than her arm to a 2-row rib cuff at the wrist; a 2-row rib hem five rows under the tee's,
+# a pixel looser; one fold pulled from the bust toward the hand on her hip. Told apart by its outline: the open front (a
+# gap down the middle facing S, the tee's edge in front of the band side on), the rib hem past the tee's, the long sleeves
+# over the tee's short ones. From behind the light on the left shoulder blade wandering down the left edge, a fold pulled
+# toward the hand on her right hip, the rib hem.
+_CARDI_S = (15, 37, """
+..ooooo.....oooo..
+.outtuo.....outso.
+outttss.....sstso.
+.outttss...sstsso.
+..otttss...sstsso.
+..otttss...sstsso.
+..ottuss...sstsso.
+..otusss...sstsso.
+..oustss...sstsso.
+..otttss...sstsso.
+..otttss...sstsso.
+..otttss...sstsso.
+..otttss...sstsso.
+..otttss...sstsso.
+..otttss...sstsso.
+..ostsss...sstsro.
+..ostsss...sstsro.
+..oooooo...oooooo.
+""")
+_CARDI_FRONT_S0 = (9, 37, """
+......oooo
+.....ouuut
+....ouuutt
+...ouuttso
+..ouuttso.
+.ouuttso..
+outttso...
+oststso...
+oststso...
+.ooo......
+""")
+_CARDI_FRONT_S1 = (29, 38, """
+.ttsso..
+tttssso.
+otttsso.
+ottsso..
+otssro..
+.otsso..
+.otsso..
+.otsso..
+.otssro.
+.oststo.
+.oststo.
+""")
+_CARDI_N = (15, 37, """
+..oooo.......oooo.
+.ouuuuooooooottso.
+.ouuuuuuttttttsso.
+.ouuuuuuttttttsso.
+..ouuuuuttttttsso.
+...ouuuuttttttso..
+...ouuutttttttso..
+...ouuttsutttsso..
+...outtttsuttsso..
+...ottttttsutsso..
+...otttttttsusso..
+...ottttttsstsso..
+...ottttttsstsso..
+...ottttttsstsso..
+...ottttttsstsso..
+...ostststststso..
+...ostststststso..
+...ooooooooooooo..
+""")
+_CARDI_FRONT_N0 = (11, 37, """
+....ooo.
+...ouuto
+..ouuuto
+..ouuuto
+..ouutto
+...outto
+..outso.
+..outso.
+..outso.
+..otsso.
+.oststo.
+.oststo.
+""")
+_CARDI_FRONT_N1 = (29, 37, """
+..oooo...
+outttso..
+.outttso.
+.otttsso.
+..otttsso
+...ottsso
+...otssso
+...oststo
+...oststo
+""")
+_CARDI_E = (16, 37, """
+...ooooooo........
+..ouuuuttso.......
+..ouutttttsso.....
+..outttttttsso....
+..outttttttssso...
+..outtttttsssso...
+..outtttttsssso...
+..outtttttsssso...
+..outtttttsssso...
+..outtttttsssso...
+..outtttttsssso...
+..outtttttsssso...
+..outtttttsssso...
+..outtttttsssso...
+..outtttttsssso...
+.ostststststsso...
+.ostststststsso...
+.ooooooooooooo....
+""")
+_CARDI_W = (16, 37, """
+........ooooooo...
+.......osttsssso..
+.....osstttttsso..
+....osstttttttso..
+...ossutttttttso..
+...ossuuttttttso..
+...ossuuttttttso..
+...ossuuttttttso..
+...ossuuttttttso..
+...ossuuttttttso..
+...ossuuttttttso..
+...ossuuttttttso..
+...ossuuttttttso..
+...ossuuttttttso..
+...ossuuttttttso..
+...osstututututuo.
+...osstututututuo.
+....ooooooooooooo.
+""")
+_CARDI_FRONT_E0 = (16, 37, """
+.....ooooo.
+.....ouuuto
+....ouuutto
+...ouuuttso
+..ouuttso..
+.ouuttso...
+outttso....
+oststso....
+oststso....
+.oooo......
+""")
+_CARDI_FRONT_W0 = (22, 37, """
+.ooooo.....
+ouuuto.....
+ouuttso....
+ouutttso...
+.ouuttsso..
+..ouuttso..
+...outttso.
+....oststso
+....oststso
+.........o.
+""")
+ITEMS['cardigan'] = {'S': _CARDI_S, 'E': _CARDI_E, 'N': _CARDI_N, 'W': _CARDI_W}
+ITEM_FRONT['cardigan'] = {'S': [_CARDI_FRONT_S0, _CARDI_FRONT_S1], 'E': [_CARDI_FRONT_E0],
+                          'N': [_CARDI_FRONT_N0, _CARDI_FRONT_N1], 'W': [_CARDI_FRONT_W0]}
+ITEM_SLOT['cardigan'] = ('outer', 'pl_outer_cardigan', _OUTER_SLOT)
+# a charcoal heather knit, leaning violet: dark enough to part from the moss tee by moonlight, its light step lit along
+# the bob
+ITEM_PAL['cardigan'] = {'r': '#26222c', 's': '#3e3a48', 't': '#5a5666', 'u': '#7e7a88'}
+OUTER_OVER['cardigan'] = 'tee'
+
+# ---- THE VEST, round 1 (new; outerwear; today's pl_outer_vest: sleeveless, open down the front, hip length). Worn over the
+# LONG TEE (oatmeal: over the moss tee no vest value parted from both the tee and her skin by moonlight) with her
+# trousers and boots. A fitted waistcoat in oxblood: sleeveless (the tee's sleeves out of its armholes), a V to
+# the bust with a lit lapel edge, closed below it on a front edge, waist length, the long tee hanging under it, the hem
+# dropping to two POINTS at the centre front with a notch between them; one fold from the front edge toward the hand on her hip. From behind
+# a half-belt across the waist (a lit top over a shade row, no outline bars), the light on the left shoulder blade. Side on
+# the V's lapel at the chest and the front point under the hem.
+_VEST_S = (15, 37, """
+...ooo.......ooo..
+..ouuuo.....ouuso.
+..ouuuto...ouuuso.
+..ouuttuo.ottuuso.
+..outtttuottttuso.
+...outtttrtttsso..
+...ottustrtttsso..
+...otusttrttssso..
+...oustttrtttsso..
+...oottttottsoo...
+.....otttottso....
+......ottotso.....
+.......oo.oo......
+""")
+_VEST_N = (15, 37, """
+..oooo.......oooo.
+.osuuuooooooostso.
+.osuuuuutttttssso.
+.osuuuuttttttssso.
+..osuuuuttttttsso.
+...ouuutttttttso..
+...osutttttttsso..
+...osttuuuuuttso..
+...osttssssstsso..
+...ooooooooooooo..
+""")
+_VEST_E = (16, 37, """
+....ooooo.........
+...ouuuuto........
+...ouuuttto.......
+...ouutttttuo.....
+...outtttttttuo...
+...outtttttttsuo..
+...outtttttttsso..
+...outtttttttsso..
+...outtttttttsso..
+...oooottttttsso..
+.......ootttsso...
+.........ootso....
+...........ooo....
+""")
+_VEST_W = (16, 37, """
+.........ooooo....
+........otsusso...
+.......otttsuso...
+.....outttttuuo...
+...outtttttttuo...
+..ouuttttttttso...
+..ouuttttttttso...
+..ouuttttttttso...
+..ouuttttttttso...
+..ouuttttttoooo...
+...ouutttoo.......
+....outoo.........
+....ooo...........
+""")
+ITEMS['vest'] = {'S': _VEST_S, 'E': _VEST_E, 'N': _VEST_N, 'W': _VEST_W}
+ITEM_SLOT['vest'] = ('outer', 'pl_outer_vest', _OUTER_SLOT)
+# ochre (hue 45, its deep a warm brown): its mid a step over the moss tee by moonlight, far under her skin
+ITEM_PAL['vest'] = {'r': '#2a1420', 's': '#4e1e2c', 't': '#74303a', 'u': '#9a4c4a'}
+OUTER_OVER['vest'] = 'longtee'
