@@ -107,7 +107,7 @@ const TK3_STEP={
 const TK3_OWN={
   mae:['“Eggs are fresh. Bread’s yesterday’s. I’m honest about bread.”','“I checked the porch light. Then I checked it again. Don’t count, it’s rude.”','“He used to stand right there and read me the backs of the seed packets. Like I’d never seen one.”'],
   hale:['“The bell is at eight. I don’t believe I’ve ever been late.”','“You’re sleeping, I hope. And the lamp?”','“People here are glad of you. I’d like you to know that.”'],
-  agnes:['“Thirty years, that light’s been on. You get used to buying bulbs.”','“You walk like him. Not the legs. The stopping.”','“I’ve soup on. I always make for two. It’s only a habit.”'],
+  agnes:['“Thirty years, that light’s been on. You get used to buying wicks.”','“You walk like him. Not the legs. The stopping.”','“I’ve soup on. I always make for two. It’s only a habit.”'],
   hollis:['“It’s the car.”','“Everything’s fixable but October.”','“You hear a knock in the engine, bring it in. You hear a knock at the door, it’s after eight, leave it.”'],
   silas:['“October’s busy.”','“That one? That’s for later.”','“Ground’s softer on the north side. It’s all the same ground, mind.”'],
   ida:['“My brother rings that bell to the second. I time the bread by him.”','“Take a loaf. Take two. That’s a big kitchen to be alone in.”','“I play the low notes for the church and the high ones for me.”'],
