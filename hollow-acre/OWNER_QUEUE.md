@@ -739,4 +739,9 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       It gets one last try, then it goes. FIRST in round 5: both say its side view has drifted from the owner's design (a long friendly smile
       where today's is short and jagged, a thicker neck, boots for sticks), and the design must not change, so that is put back.
       Tuck's collar looked like a cut in the side growl: held back until it is a plain band again. Tuck belongs to chapter 2.
+  49. CRAFTING, STORAGE, THE HOUSE AT NIGHT AND DECORATE ARE BUILT (?v3=1; its builder's tests pass on a computer and a phone, and I re-ran the house at night). Chests keep
+      what's in them when you move them; the benches use what's in your chests. Chapter 2's "Eleven foot four" is in: Nell mends the house
+      for twenty planks and no coins, and that opens Decorate (try before you buy, one wall or the room, undo, see it by night, paint the
+      outside). Still to do: trying shop furniture at Coyle's, log and stone walls (need art), final pictures for the shutters, curtains, chimes, rattle,
+      mirror cloth, door bell and Nell's scaffold; and nobody has played from New game to her job yet.
 
