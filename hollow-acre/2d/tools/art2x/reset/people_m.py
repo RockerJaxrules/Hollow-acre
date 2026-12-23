@@ -20,7 +20,7 @@ import man_c
 import people_m_g as G
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FOLDER = os.path.join(HERE, '..', 'judge', 'people_m_r2')
+FOLDER = os.path.join(HERE, '..', 'judge', 'people_m_r3')
 ROUND1 = os.path.join(HERE, 'locked', 'people_m_r1')              # round 1 as it was judged (S E N W, 48x64 each): read only
 T, mix = C.T, C.mix
 
@@ -45,7 +45,7 @@ RAMPS = {
     'trousers.black': [T('cloth', 'black', 1), T('cloth', 'black', 2), T('cloth', 'black', 3), T('cloth', 'black', 4)],
     'boots.black': [T('cloth', 'black', 1), T('cloth', 'black', 2), T('cloth', 'black', 3), T('cloth', 'black', 4)],
     'linen.white': [T('cloth', 'white', 1), T('cloth', 'white', 2), T('cloth', 'white', 4), T('cloth', 'white', 5)],
-    'band.red': [T('cloth', 'red', 1), T('cloth', 'red', 2), T('cloth', 'red', 3)],
+    'band.red': [mix(T('cloth', 'red', 1), T('cloth', 'black', 1), 0.45), mix(T('cloth', 'red', 2), T('cloth', 'black', 2), 0.45), mix(T('cloth', 'red', 3), T('cloth', 'black', 3), 0.4)],
     # Hollis: a worn oxblood cap, a red neckerchief, a grey check, charcoal-brown canvas with dull buttons; hair near black
     'cap.oxblood': ['#371618', '#55272a', mix(T('cloth', 'oxblood', 3), T('cloth', 'brown', 3), 0.3), mix(T('cloth', 'oxblood', 4), T('cloth', 'brown', 4), 0.35), mix(T('cloth', 'oxblood', 4), T('cloth', 'tan', 4), 0.45)],
     'kerchief.red': [T('cloth', 'red', 1), mix(T('cloth', 'red', 2), T('cloth', 'red', 3), 0.6), T('cloth', 'red', 4)],
@@ -97,7 +97,8 @@ FUNERAL = {
 # each man's own eyes: the whites, the iris in two steps, the glint; and his lip
 EYES = {
     'man': {'w': mix(T('cloth', 'white', 4), T('skin', 'tan', 4), 0.3)},                     # tired: the whites dimmed
-    'hale': {'w': T('cloth', 'white', 5), 'i': T('cloth', 'black', 1), 'j': T('hair', 'grey', 3), 'p': mix(T('skin', 'light', 2), T('skin', 'light', 1), 0.45)},
+    'hale': {'w': T('cloth', 'white', 5), 'i': T('cloth', 'black', 1), 'j': T('hair', 'grey', 3), 'p': mix(T('skin', 'light', 2), T('skin', 'light', 1), 0.45),
+             '8': mix(T('cloth', 'brown', 1), T('cloth', 'black', 1), 0.5), '9': mix(T('cloth', 'brown', 3), T('cloth', 'black', 3), 0.4)},   # his Bible's cover
     'hollis': {'g': T('skin', 'light', 5), 'i': C.OUTLINE, '7': mix(_m['3'], T('cloth', 'red', 4), 0.3),
                'J': T('cloth', 'grey', 3)},       # and his ruddy cheeks
     'silas': {'i': T('cloth', 'moss', 1), 'j': mix(T('cloth', 'moss', 4), T('cloth', 'tan', 4), 0.5),
@@ -292,7 +293,7 @@ def review(out):
 # ---- checks ---------------------------------------------------------------------------------------------------------
 # each man's own eyes: the lid's row (None: rims or brows instead), the eye's rows, the columns, the glints in a facing
 EYE = {'man': (27, (28, 29), {'S': ((18, 21), (27, 30)), 'E': ((28, 30),), 'W': ((18, 20),)}, 1),       # lidded, one eye's glint out
-       'hale': (None, (26, 27), {'S': ((18, 21), (26, 29)), 'E': ((27, 29),), 'W': ((19, 21),)}, 0),    # wide, looking past you
+       'hale': (None, (26, 27), {'S': ((18, 21), (26, 29)), 'E': ((28, 29),), 'W': ((19, 20),)}, 0),    # wide, looking past you
        'hollis': (None, (27, 28), {'S': ((20, 21), (26, 27)), 'E': ((30, 31),), 'W': ((18, 19),)}, 2),  # two dark dots
        'silas': (27, (28, 28), {'S': ((18, 21), (26, 29)), 'E': ((30, 32),), 'W': ((16, 18),)}, 0)}     # slits
 

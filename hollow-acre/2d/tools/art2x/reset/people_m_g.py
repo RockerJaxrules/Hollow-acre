@@ -37,43 +37,46 @@ def R(text):
 
 
 # ==================================================================================================================
-# PASTOR HALE. The upright line: a tall black hat with a thin red band, shaggy grey hair hanging to a wide square jaw, square
-# dark glasses, brows pinched up in the middle and a look that goes past you (he is uneasy). A black coat to the calf, a white
-# tab in its dark collar, a small black Bible held in front, its page edges pale. The narrowest man and the tallest.
+# PASTOR HALE. The upright line: a black hat with a dull red band, grey hair cropped at the ear, a wide square jaw, square dark
+# glasses, brows pinched up in the middle and a look that goes past you (he is uneasy). A black coat to the calf, a wide white
+# collar, a Bible held in front of him, its dark cover outward with a cream cross, in every facing that shows his front or
+# side. The narrowest man and the tallest. (Rounds 1 and 2: an undertaker with "something pale"; hair to the jaw an old
+# woman's bob.)
 # ==================================================================================================================
 HALE_HAT = R("""
-5 18 oooooooooooo
-6 16 ooPOOOOOOLLLLIoo
-7-8 16 IPSPOOOOOOLLLLIo
-9-13 17 IPSPOOOOOLLLIo      | the crown waisted a px: a stovepipe, not a bucket
+9 18 oooooooooooo
+10 16 ooPOOOOOOLLLLIoo
+11 16 IPSPOOOOOOLLLLIo
+12-13 17 IPSPOOOOOLLLIo      | the crown waisted a px: a stovepipe, not a bucket
 14-16 17 IPPPOOOOOLLLIo
-17 17 ovvyyyyyyyxxxo        | the red band
+17 17 ovvyyyyyyyxxxo        | the band
 18 14 ooo 17 oyyyyyyxxxxxxo 31 ooo
 19 12 ooPPPOOOOOOOOOOOOLLLLLoo
 20 11 oPPOOOOOOOOOOOOOLLLLLLLIIo
 21 12 oooooooooooooooooooooooo
 """)
 HALE_HEAD_S = R("""
-22 13 oEDBC222222222222CDCBo      | the brim's shade
-23 12 BEDDBC333BB33BB333CDCBBo      | the brows pinched up in the middle: uneasy
-24 12 BEDDBCBBB333333BBBCDCBBo
-25 12 BEDCBKKKKKK33KKKKKKCCBBo      | square dark rims
-26 12 BEDCBKwwijKKKKwwijKCCBBo      | he looks past you, never at you
-27 12 BDDCBK2wiiK33K2wiiKCBBBo
-28 12 BDDBCK2222K34K2222KCCBBo
-29 12 oDCBoKKKKKK34KKKKKKCBCBo
-30 13 oCDB32333334223332CCBo
-31 13 oCBC33233322333232BBBo         | his strands hang to the jaw, uneven
-32 13 oCB333233pppp333232BBo         | the lips thin and dull, pressed
-33 13 oBo3333332222333322o
-34 14 oo3333333333333321o     | a wide square jaw
+22 14 BED22222222222222CBo      | the brim's shade
+23 13 BEDC3333BB33BB3333CCBo      | the brows pinched up in the middle: uneasy
+24 13 BEDC3BBB333333BBB3CCBo
+25 13 BDCBKKKKKK33KKKKKKCBBo      | square dark rims
+26 12 132CBKwwijKKKKwwijKBB21o      | he looks past you, never at you; the hair stops at his ears
+27 12 1332BK2wiiK33K2wiiKB221o
+28 12 13233K2222K34K2222K3221o
+29 13 oo33KKKKKK34KKKKKK32oo
+30 15 o3333333342233322o
+31 15 o3333333223333322o
+32 15 o333333pppp333322o          | the lips thin and dull, pressed
+33 15 o3333333223333322o
+34 15 oo33333333333322oo  | a wide square jaw
 35 16 oooooooooooooooo
 """)
 HALE_BODY_S = R("""
-36 17 oqnllttttllmlo                | the white tab in a dark collar
-37 15 ooqqnnlttttlnnmmoo
-38 14 oqqqnnnlsssslnnmmmlo
-39-40 17 lqnnnnnlnnnmml
+36 17 oqtttttttttsmo                | a wide white collar, its tab below
+37 15 ooqqltttttttslmmoo
+38 14 oqqqnnnlttttlnnmmmlo
+39 17 lqnnnssssnnmml
+40 17 lqnnnnnlnnnmml
 41 17 lqnnnnqlnnnmml                | a button
 42-49 17 lqnnnnnlnnnmml
 50 17 oqnnnnnlnnnmmo
@@ -93,32 +96,32 @@ HALE_ARMS_S = R("""
 39 14 oqn 31 mlo
 40-43 14 lqnl 30 lmmo
 44 14 lqnno 29 onmlo
-45 14 lqqnl 28 lnnmlo
-46 15 oqnl 28 lnmlo
-47 15 oollo 28 olloo
-42 19 oooooooooo                  | the Bible: a black cover, a pale cross, the page edges pale at its side and foot
-43 19 lllllllloo
-44 19 llllslllto
-45 19 443ssslltl
-46 19 4332slll32
-47 19 o322slll3321
-48 19 ostttttt221o
-49 19 oooooooooooo
+45 14 lqqno 29 onmlo
+41 19 oooooooooo                  | the Bible: a dark cover outward, a cream cross 3 x 5, the pages only an edge
+42 19 o9999998so
+43 19 o988t888so
+44 19 o98ttt88so
+45 19 o988t888so
+46 14 oqqoo4988t8883oonlo
+47 15 olo43888t8833olo
+48 16 oo4388888833oo
+49 17 oo2ssssssss2oo
+50 19 ooooooooo
 """)
 HALE_HEAD_N = R("""
-22 13 oEDDDDCDDDDDDCDDDCCCBo      | shaggy: strands of uneven length, tapering down on to the collar (cut level it was a mushroom)
+22 14 BEDDDDCDDDDDDCDDCCBo      | cropped: ears and neck clear, short tips on the nape
 23 13 BEDDDDCDDDDDCDDDDCCCBo
-24-25 13 BEDDCDDDDCDDDDCDDDCCBo
-26 12 BEDCDDDDCDDDDCDDDDCDCBBo
-27 12 BDDCDDDDCDDDDCDDDDCDCBBo
-28 12 BDDCDDCDDDCDDDDCDDCCCBBo
-29 13 BDCDDCDDDCDDCDCDDCCBBo
-30 13 BCDDCCDDCCDDCDDDCCBBBo
-31 14 oCDDCCDDCCDDCCDDCBBo
-32 14 oBCDCBCDDCBCDDCBCBBo
-33 14 oBoCBBCDCBBCDCBB1oBo
-34 16 oBB1CDB1BCDB11Bo
-35 17 oB11CB11BC111o
+24 13 BEDDCDDDDCDDDDCDDDCCBo
+25 13 BDDCDDDDCDDDDCDDDDCBBo
+26 12 o3BDDCDDDCDDDDCDDDCCBB2o
+27 12 o32BDCDDDCDDDDCDDCCBB21o
+28 12 oo2BCDDCDDDCDDDCDCCBB1oo
+29 14 oBCCDCCDDCCDDCCCBBBo
+30 15 oBBCBCCBCCBBCCBBBo
+31 16 o2BB2BB22BB2BB1o
+32-33 17 o222222222211o
+34 17 o122222222111o
+35 17 o111111111111o
 """)
 HALE_BODY_N = R("""
 36 18 ouuttttttsso
@@ -151,24 +154,24 @@ HALE_ARMS_N = R("""
 46 15 ooo 30 ooo
 """)
 HALE_HEAD_E = R("""
-22 14 BEDDCDDDDCC2222222o
-23 14 BEDDCDDDDDC3333BB3o         | the brow climbs toward the nose
-24 14 BEDCDDDCDDC33BB333o
-25 14 BDDCDDDCDDC3KKKKK3o
-26 14 BDDCDDCDDCKKKwwiK3o         | the arm of his glasses to the ear
-27 14 BCDCDDCDCC32K2wiK3oo
-28 14 BCDCCDCDCB332KKKKK33o
-29 15 oCDCBDCB32333333334o
-30 15 oCBCoCBB2333233322oo
-31 15 oBooBB23333233332o
-32 15 oo 19 oB223333333ppo
-33 20 o22233333333o
-34 20 o11222333333o
-35 20 o1122oooooooo
+22 15 BEDDCDDDCC2222222o
+23 15 BEDCDDDDCC3333BB3o         | the brow climbs toward the nose
+24 15 BDDCDDCDC333BB333o
+25 15 BDCDDDCDB33KKKKK3o
+26 15 BDCDB44KKKKKwwiK3o  | the arm of his glasses to the ear
+27 15 oCCDB421333KKwiK3oo
+28 16 oCCB321333KKKKK333o
+29 17 oBCB1133333333334o
+30 18 oBB233333333322o
+31 19 o223333333332o
+32 19 o2223333333ppo
+33 19 o1222333333333o
+34 19 o111222333333o
+35 19 o1122ooooooooo
 """)
 HALE_BODY_E = R("""
-36 19 oqnlltto
-37 17 ooqqnnlltsloo
+36 19 otttttso
+37 17 ooqqlttttsooo
 38 16 oqqqnnnnnmmmmlo
 39-41 17 lqqnnnnnnmmmmlo
 42-44 17 lqnnnnnnnnmmmlo
@@ -188,38 +191,43 @@ HALE_BODY_E = R("""
 61 17 ooooooooooooooo
 """)
 HALE_ARMS_E = R("""
-39-42 19 lqqnnml
-43 19 lqqnnmll
-44 19 lqqqnnnnll
-41 32 oooooo
-42 32 oqttmo                   | the Bible end on: two black covers, the pale pages between them
-43-47 32 omttlo
-48 32 omsslo
-45 20 lqqqnnnnno4332
-46 21 llnnnnmmo4332
-47 23 lllllllo322
-48 29 oo322
-49 31 ooooooo
+41 25 ooooooooo                  | the Bible against his chest, its cover to us
+42 25 o9999998o
+43 25 o988t888o
+44 25 o98ttt88o
+45 25 o988t888o
+46 25 o988t888o
+47 25 o988t888o
+48 25 ossssssso
+49 25 ooooooooo
+39-43 19 lqqnnml
+44 19 lqqnnnl
+45 19 lqqqnnl
+46 20 lqqnnnl
+47 20 llnnnnno
+48 22 llnnn4333o
+49 24 ooo43322o
+50 27 ooooo
 """)
 HALE_HEAD_W = R("""
-22 16 12222222CCDDDDCDDBo
-23 16 13BB3333CDDDDDCDDBo
-24 16 1433BB33CDDCDDDCDBo
-25 16 13KKKKK3CDDCDDDCCBo
-26 16 13KiwwKKKCDDCDDCCBo
-27 15 oo3Kiw2K23CCDCDDCCBo
-28 14 o33KKKKK233BCDCDCCCBo
-29 14 o43333333333BCDBCDBo
-30 15 o222333233322BBCoBo
-31 16 o23333233332BBooBo
-32 16 opp333333322Bo 32 oo
-33 16 o33333333222o
-34 16 o33333322211o
-35 16 oooooooo2211o
+22 16 12222222CCDDDCDDBo
+23 16 13BB3333CCDDDDCDBo
+24 16 1433BB33BCDCDDCDBo
+25 16 13KKKKK33BDCDDDCBo
+26 16 13KiwwKKKK42BDDCBo
+27 15 oo3KiwKK333421BDCCo
+28 14 o333KKKKK333321BCCo
+29 14 o4333333333321BCBo
+30 15 o223333333332BBo
+31 16 o333333333322o
+32 16 opp3333333222o
+33 16 o333333332221o
+34 16 o333333322111o
+35 16 ooooooooo2211o
 """)
 HALE_BODY_W = R("""
-36 21 ottllnmoo
-37 19 oolstllnmmmoo
+36 22 ottttsso
+37 19 oolttttsnmmoo
 38 18 oqqqnnnnnmmmmlo
 39-41 17 lqqnnnnnnmmmmlo
 42-44 17 lqnnnnnnnnmmmlo
@@ -239,18 +247,23 @@ HALE_BODY_W = R("""
 61 17 ooooooooooooooo
 """)
 HALE_ARMS_W = R("""
-39-42 23 lqnnmml
-43 22 llqnnmml
-44 19 lllnnnnmml
-41 11 oooooo
-42 11 oqttmo
-43-47 11 omttlo
-48 11 omsslo
-45 15 4332onnnnnmmml
-46 15 4332onnnmmmll
-47 15 3221ollllll
-48 15 221oo
-49 11 ooooooo
+41 15 ooooooooo
+42 15 o9999998o
+43 15 o988t888o
+44 15 o98ttt88o
+45 15 o988t888o
+46 15 o988t888o
+47 15 o988t888o
+48 15 ossssssso
+49 15 ooooooooo
+39-43 23 lqnnmml
+44 23 lnnnmml
+45 23 lnnmmml
+46 22 lnnnmml
+47 21 onnnnmll
+48 17 o4333nnnll
+49 16 o43322ooo
+50 17 ooooo
 """)
 
 # ==================================================================================================================
