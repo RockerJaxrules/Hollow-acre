@@ -1,5 +1,5 @@
 /* The rebuild's crafting, storage and night-ready house, driven through the real game: clicks, taps and keys.
-   Usage: node tools/v3/test_craft.js <base url of the build> [part] [shots dir]     parts: store, storeph (a phone), bench, benchph, night, nightph, deco, decoph, off; default all
+   Usage: node tools/v3/test_craft.js <base url of the build> [part] [shots dir]     parts: store, storeph (a phone), bench, benchph, night, nightph, deco, decoph, mend, mendph, off; default all
    Needs playwright (NODE_PATH) and the build served over http. Prints one line per check, and every page error. */
 const {chromium}=require('playwright');
 const BASE=process.argv[2]||'http://127.0.0.1:8925/bld/test2d_rel367.html',ONLY=process.argv[3]||'',SHOTS=process.argv[4]||'';
@@ -133,6 +133,27 @@ const deco=mob=>async b=>{const T=mob?'phone: ':'desktop: ';const G=await open(b
   await chk(G,T+'saved and back: paper, curtains, chair, the painted house',"dc3Walls('cabin').join()==='sage,sage,sage'&&nt3W('cabin',1).c===1&&S.furnPlaced.length===1&&dc3O().out.wall==='sage'&&dc3O().out.door==='red'&&S.coins===150","JSON.stringify([dc3Walls('cabin'),nt3S(),S.furnPlaced,S.coins])");
   await chk(G,T+'the house is still painted',"IMG['spr/v3/farmhouse_wing.png'].tagName==='CANVAS'");ok(T+'no page error',!G.errs.length,G.errs);await G.ctx.close();};
 PART.deco=deco(false);PART.decoph=deco(true);
+// chapter 2, "Eleven foot four": Nell measures, twenty planks, two nights, and Decorate opens
+const mend=mob=>async b=>{const T=mob?'phone: ':'desktop: ';const G=await open(b,mob?{mob:true,w:390,h:844}:{});await G.fresh();const nm=n=>n+(mob?'_phone':'_desk');
+  // read what's said, to its end, by tapping through it
+  const said=async()=>{const L=[];for(let i=0;i<60;i++){const q=await G.ev("TK3.on?[TK3.i,(TK3.q[TK3.i]||{}).t||'',!!TK3.pick]:null");if(!q)break;if(q[2]){if(mob)await G.pg.locator('#tk3 .ch button').first().tap({timeout:1500}).catch(()=>{});else await G.pg.keyboard.press('Digit1');await sleep(250);continue;}if(!L.some(l=>l[0]===q[0]))L.push(q);if(mob)await G.pg.locator('#tk3 .go').tap({timeout:1500}).catch(()=>{});else await G.pg.keyboard.press('Space');await sleep(220);}return L.map(l=>l[1]).join(' ');};
+  const nell=async()=>{const q=await G.ev("(()=>{const n=npcById('nell');return [n.x,n.z];})()");await G.use(q[0],q[1],24);};
+  await G.ev("(()=>{S.day=3;S.hour=8;nt3S().t=nt3Now();const T={id:sto3S().n++,k:'chest',x:ROOMS.cabin.ox+5.4,z:ROOMS.cabin.oz+1.4,room:'cabin',s:[{key:'I:stone',n:7}]};sto3S().things.push(T);sto3Build(T);})()");await sleep(900);
+  await chk(G,T+'day 3: she isn’t there yet, and the house can’t be ordered',"!NM3.on&&nm3S().s===0&&vendors.v_carp.rows().some(r=>r.k==='house'&&!r.can)","JSON.stringify([NM3.on,nm3S()])");
+  await G.ev('(S.day=4,S.hour=8,1)');await chk(G,T+'day 4, from seven: Nell’s in the yard',"NM3.on&&npcById('nell').vis&&Math.abs(npcById('nell').x-NM3.at[0])<.1","JSON.stringify([NM3.on,npcById('nell').x,npcById('nell').vis,nm3Story()])");
+  await nell();await chk(G,T+'talk to her: she’s measuring your wall',"TK3.on");const a=await said();ok(T+'her own words, to the end',/Hold it higher/.test(a)&&/Twenty planks\. Twenty\./.test(a),a);
+  await chk(G,T+'the goal says what she wants',"nm3S().s===1&&/Twenty planks for Nell/.test(objective()[1])","JSON.stringify([nm3S(),objective()])");
+  await G.ev("(addInv('plank',8),syncSlots(),1)");await G.use(...(await G.ev('NM3.pile')),8);await chk(G,T+'eight planks by the ladder',"nm3S().n===8&&!inv('plank')&&/8 of 20/.test(objective()[1])","JSON.stringify([nm3S(),inv('plank'),computeContext().label])");await G.shot(nm('mend_stack'));
+  await G.ev("(addInv('plank',15),syncSlots(),1)");await G.use(...(await G.ev('NM3.pile')),8);await chk(G,T+'and the rest: twenty, no more, and she has the job',"nm3S().s===2&&inv('plank')===3&&S.house.build&&S.house.build.done===6&&!NM3.on","JSON.stringify([nm3S(),inv('plank'),S.house.build])");
+  await G.ev("newDay('')");await sleep(4500);await G.calm(2,-8.3);await chk(G,T+'a night on: the scaffold’s up, and the goal says to let her work',"S.day===5&&!!S.house.build&&nm3S().s===2&&/Let Nell work/.test(objective()[1])",'JSON.stringify([S.day,nm3S(),objective()])');await G.shot(nm('mend_scaffold'));await G.ev("newDay('')");await sleep(4500);await G.calm(2,-5.5);
+  await chk(G,T+'two mornings later: mended, no note on the table, Nell in the yard',"S.day===6&&houseTier()===1&&nm3S().s===3&&NM3.on&&$('note').hidden","JSON.stringify([S.day,houseTier(),nm3S(),NM3.on,$('note').hidden])");
+  await chk(G,T+'the chest in the house is still yours, full, and clear of the new things',"(()=>{const T=sto3Things()[0],M=STO3.made.get(T.id),q=M.rects[0];return T.s[0].n===7&&!rects.some(r=>r!==q&&r.x1>q.x0+.05&&r.x0<q.x1-.05&&r.z1>q.z0+.05&&r.z0<q.z1-.05);})()","JSON.stringify(sto3Things())");
+  await nell();const c=await said();ok(T+'she shows you round it',/Now it’s a house/.test(c)&&/Heavy ones/.test(c),c);await chk(G,T+'a calendar for the wall, and the last goal',"nm3S().s===4&&sto3S().bag.calendar===1&&/on the wall/.test(objective()[1])","JSON.stringify([nm3S(),sto3S().bag,objective()])");
+  await G.ev("(enterRoom('cabin'),1)");await sleep(1600);await G.press('#btnDecor');await chk(G,T+'Decorate opens',"DC3.on");await G.press('#dc3 .cards [data-a="N:calendar"]');await G.ev('(PLACE.x=ROOMS.cabin.ox+3.3,PLACE.manual=true,1)');await sleep(300);await G.shot(nm('mend_hang'));
+  ok(T+'the placing bar fits the screen',await G.ev("[...document.querySelectorAll('#placeBar button')].every(b=>{const r=b.getBoundingClientRect();return !r.width||r.right<=innerWidth-4;})"));if(mob)await G.pg.locator('#placeOk').tap();else await G.pg.keyboard.press('Enter');await sleep(400);await G.press('#dc3 .dn');
+  await chk(G,T+'it’s on the wall: done',"nm3S().s===5&&sto3Things().some(T=>T.k==='calendar'&&T.room==='cabin')&&!/Eleven foot/.test(objective()[0])","JSON.stringify([nm3S(),sto3Things(),objective()])");
+  await G.ev('saveGame(true)');await G.load();await G.pg.click('#cont');await sleep(1500);await chk(G,T+'saved and back',"nm3S().s===5&&houseTier()===1&&sto3Things().length===2","JSON.stringify([nm3S(),houseTier(),sto3Things().length])");ok(T+'no page error',!G.errs.length,G.errs);await G.ctx.close();};
+PART.mend=mend(false);PART.mendph=mend(true);
 // the switch off: none of this is there, and nothing of it is saved
 PART.off=async b=>{const G=await open(b,{q:'?sh=1'});await G.fresh();
   await chk(G,'off: no new panel, no new part',("!$('sto3')&&!$('bn3')&&!V3.on&&!V3.parts.store&&!V3.parts.bench&&!V3.parts.night"));
