@@ -6318,6 +6318,24 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B5 clothes r10, tooling] **Place every row by x, not by counting**: round 9's rows were typed as whole strings and a
   third of the first builds came out a column off; round 10 places each row's segments at explicit x positions (gen10.py,
   scratchpad), asserted inside the part, and no width went wrong.
+- [P1 B5 clothes r10, the critics] **A band of even light squares is a knitted pattern, and a top under a crop is a second
+  hem**: the jacket's rib ticked light and mid across its whole width read as a pattern in both critiques, and the tee below
+  the crop as another hem. A rib band is plain (a light row over a mid row). The life goes above it: two or three UNEVEN
+  gathers where the body blouses one or two pixels over the band.
+- [P1 B5 clothes r10, the critics] **A bow from behind is two loops and a knot, never a band**: any line across the back at
+  the waist (a tie band, or a row of outline joining the loops) turns a bow into a tool belt. What reads: two outlined
+  triangular loops, a shadow inside each, either side of an outlined knot that sits LOWER than the loops' tops, with two
+  tails of uneven length from under the knot. Side on, an apron panel with a vertical lit back edge and a lit hem row is a
+  box (a pouch). Narrow it at the waist, let its back edge step back as it falls, and round its front corner.
+- [P1 B5 clothes r10, my own notes] **A rib's ticks go on the band's outer edge**: ticks on the inner column put a dotted
+  dark line between the band and the top it frames (the cardigan's "dark line between tee and band"). On the outer edge,
+  the pale band meets the top directly.
+- [P1 B5 clothes r10, my own notes] **A mirrored side view moves the shade step onto the lit side**: relighting E to W swaps
+  the light and shade steps, so the cardigan's shade beside its front band came out in the band's own pale step, and the band
+  read 4 px wide. After every mirror, look at what lands next to a trim, and set the body there to the mid step by hand.
+- [P1 B5 clothes r10, tooling] **A fix pass replaces its round's sections in place**: appending the fixed sections after
+  round 10's left every drawing defined twice in the file. Replacing round 10's item sections in HEAD's text keeps one
+  definition each, makes the commit's diff exactly the fix, and leaves round 10's drawings in git history.
 - [P1 B9 her fear faces and HUD head, measured first] Sun Haven's head crops (portraits/npc_face_icons, 265 native,
   about 30x30, crops of its world sprites; nine read pixel by pixel: Renee, Jordan, Stephen and Faeyon calm, Mateo wide-eyed,
   Slate tired, Frankie angry, Vivi and Maria crying) and its blink strips (npc_animations/*_blink_frames; STUDY AND
