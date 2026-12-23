@@ -7,10 +7,14 @@
    standing: never today's sheet for a moment. The switch off: no request, nothing wrapped. ================= */
 // h: their height in px. fps: the walk's frames a second where the ground they cover isn't known (known, it is 3 px a frame). eye: where
 // their eyes glow at night, from the feet: the row, the eye facing W and E, and the two facing S if they aren't at -5 and 4. hand: the
-// hand that holds things, from the feet. sit:1 once there is a sit
+// hand that holds things, from the feet. sit:1 once there is a sit. book:1 if their sheet has a book in hand already
 const PEOPLE3={
   mae:pe3Row('mae',{h:46,fps:10,eye:[-32,-5,5],hand:{S:[-9,-11],N:[10,-11],E:[0,-11],W:[1,-13]}}),
   agnes:pe3Row('agnes',{h:45,fps:8,eye:[-25,-6,6],hand:{S:[0,-10],N:[0,-12],E:[7,-9],W:[-6,-9]}}),
+  // stand-ins until the men pass their critics (drawn in reset/people_m_w.py)
+  hale:pe3Row('hale',{h:53,fps:7,eye:[-34,-5,5,-4,4],hand:{S:[-8,-12],N:[0,-13],E:[4,-12],W:[-6,-12]},book:1}),
+  hollis:pe3Row('hollis',{h:49,fps:9,eye:[-33,-6,6,-4,2],hand:{S:[-12,-10],N:[12,-10],E:[4,-12],W:[-4,-12]}}),
+  silas:pe3Row('silas',{h:48,fps:8,eye:[-32,-7,7,-5,3],hand:{S:[-11,-10],N:[10,-10],E:[-2,-10],W:[2,-10]}}),
 };
 function pe3Row(id,o){return Object.assign({s:'p3_'+id,black:'p3_'+id+'_black',fpm:10.7,walk:[1,8],idle:[4,3]},o);}   // (cut3.js reads this table too)
 const PE3={on:{},at:{}};   // on: whose pictures are in; at: the ground each has covered
@@ -35,6 +39,8 @@ if(V3.on){
   {const _e=npcEyePts;npcEyePts=function(n,X,Y){const fr=n&&n._fr,q=fr&&PE3.on[fr[0]];if(!q)return _e.apply(this,arguments);const d=fr[2]||'S',y=Math.round(Y)+q.eye[0],x=Math.round(X);
     return d==='N'?[]:d==='S'?[[x+(q.eye[3]===undefined?-5:q.eye[3]),y],[x+(q.eye[4]===undefined?4:q.eye[4]),y]]:[[x+q.eye[d==='W'?1:2],y]];};}
   {const _m=mindNPCOver;mindNPCOver=function(n,X,Y){const q=PE3.on[n.def.id];return _m.call(this,n,X,q?Y+q.eye[0]+34:Y);};}
+  // a scene's book isn't drawn over one their own sheet has in hand
+  if(typeof CUT3_H!=='undefined'&&CUT3_H.book&&CUT3_H.book.front){const _b=CUT3_H.book.front;CUT3_H.book.front=function(g,x,y,C,a){const q=a&&PE3.on[a.id];if(!(q&&q.book))_b.apply(this,arguments);};}
   for(const id of Object.keys(PEOPLE3))pe3Load(id);
   v3Part('people3');
 }

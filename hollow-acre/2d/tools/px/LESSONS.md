@@ -7263,3 +7263,9 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   In level flight the wing is one bow over a short body with sky between them; two parallel bars are two slabs.
 - [P4.9 creatures r3, tooling] A fault that gets through is either a loose gate or a weak fault: count what it added before touching
   the gate. And one caught for a short row says nothing about the noise it was meant to test.
+- [P3 the men r3, the book] **What a man holds must name itself from every side.** Pale pages read as "something pale"; a dark cover with a
+  cream cross reads as a Bible at once, side on too. And look at it in the scene: the cutscene drew its own open book over it.
+- [P3 the men r3, the walk] **Lift the back foot and it must still be seen.** Facing us, a rear foot hidden behind the coat or the front leg
+  leaves one post: keep it in view a few rows up and behind.
+- [P3 the men r3, tooling] A part typed facing E can serve W if only its outline is turned round and its colours keep their order: the light
+  stays on the left. Fine for legs and sleeves in shade bands; never for a face, a book or a scarf.
