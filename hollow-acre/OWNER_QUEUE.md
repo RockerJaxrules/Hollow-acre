@@ -800,3 +800,6 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       Next: Everett, then the other women.
   66. CHAPTER 3, THE LAMP IN THE WINDOW, STARTS. The builder of the Hollow's nights makes it, because the lamp, the stare and the hunt are its heart,
       while the chapter builder finishes chapter 2. A player who only wants to farm must have quiet nights.
+  67. THE FIRST NEW CLOTHES THAT MOVE. Passed walking: the tee and the skirt. The shirt, sweater, hoodie and shorts beat today's in both critiques and go
+      in as stand-ins after a fix pass. The run comes next for these six, before more garments: a player runs all the time, and must not change
+      sprite when she starts to run.
