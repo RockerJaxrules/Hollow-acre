@@ -25,7 +25,7 @@ import people as P
 from creatures_judge import grid
 
 F = 'SENW'
-PREV = 'ed266159'                              # the round before, read from git
+PREV = '389ea55e'                              # the round before, read from git
 FPS = {'mae': 10, 'agnes': 8}                  # the walk's frames a second
 # px of ground a frame, as the game steps them (src/people3.js: fpm and ns, frames to a metre of 32 px)
 GROUND = {'mae': {'E': 3, 'W': 3, 'S': 2.4, 'N': 2.4}, 'agnes': dict.fromkeys('SENW', 2.4)}

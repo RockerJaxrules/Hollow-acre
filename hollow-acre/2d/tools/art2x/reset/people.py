@@ -29,12 +29,12 @@ IDLE_ROW = {'N': 8, 'W': 9, 'S': 10, 'E': 11}            # today's rows (farmer.
 WALK_ROW = {'N': 0, 'W': 1, 'S': 2, 'E': 3}
 SOLE = 61                                                 # the soles' outline row, hers
 # the head's own rows, crown line to chin line (a bun or a hat apart), and the eye box a blink may change
-HEAD = {'mae': (16, 35), 'agnes': (26, 45)}
-EYES = {'mae': (28, 30), 'agnes': (36, 38)}
+HEAD = {'mae': (16, 36), 'agnes': (26, 45)}
+EYES = {'mae': (28, 30), 'agnes': (35, 37)}
 # THE LINE (LESSONS, "P3 people r3, THE LINE"): what may lie on the silhouette: each material's deep steps, and, for one or two px
 # at a time on the lit side only (left, or on top), a plain fill
 LINE = {'mae': set('oemABVrsQRlGakWIO'), 'agnes': set('orsABalmWck')}
-BREAK = {'mae': set('CDEF4uvSn'), 'agnes': set('CDEF4dfq')}
+BREAK = {'mae': set('CDEF4uvSnq'), 'agnes': set('CDEF4dfq')}
 DARK = 15, 0.35                                    # at most this share of the contour may be darker than L15
 
 
@@ -180,7 +180,7 @@ def box(a):
 def lone(c):
     """a fill pixel with no 8-neighbour of its own letter or of a letter beside it on its ramp is a speck"""
     hers = 't' in c                          # Caitlyn's letters (her pink is in every frame): the peach px h is hair, n her cuff
-    ramps = ['1234bpL' + ('em' if hers else 'rs'), 'ABCDEFV' + ('hrstuv' if hers else 'e'), 'QRTU', 'GHMNnl' if hers else 'lmnqh', 'WXYZ', 'xy', 'kK', 'wgij', 'acdf', 'IOPS']
+    ramps = ['1234bpL' + ('em' if hers else 'rs'), 'ABCDEFV' + ('hrstuv' if hers else 'e'), 'QRTU', 'GHMNnl' if hers else 'lmnqh', 'WXYZ' if hers else 'WXYZuv', 'xy', 'kK', 'wgij', 'acdf', 'IOPS' + ('q' if hers else '')]
     of = {}
     for r in ramps:
         for ch in r:
