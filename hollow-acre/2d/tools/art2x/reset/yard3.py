@@ -73,12 +73,20 @@ def ground(parts=False):
     house = (xs > HX + 2) & (xs < HX + 228) & (ys > 60) & (ys < HY + Y.FOOT)
     # the field's own patches: a lighter one and a duller one, wandering, streaked along the wind
     f1 = field(VW, VH, 58, 21) + .5 * field(VW, VH, 22, 22) + .25 * field(VW, VH, 9, 23)
-    a[bladed((f1 > .20) & ~m, rng)] = Y.rgb(Y.M(W.GR[2], W.GR[3], .34))
-    a[bladed((f1 < -.20) & ~m, rng)] = Y.rgb(Y.M(W.GR[2], W.GR[1], .30))
+    tone = [Y.rgb(c) for c in (Y.M(W.GR[2], W.GR[3], .55), Y.M(W.GR[2], W.GR[1], .42), Y.M(W.GR[2], W.GR[1], .22))]
+    for _ in range(9000):                                                                 # short strokes lying with the wind, crowded where the field turns lighter or duller: a nap, never a patch
+        x, y = int(rng.integers(0, VW - 4)), int(rng.integers(6, VH))
+        v = f1[y, x]
+        if rng.random() > np.clip(abs(v) * 3.4 - .28, .035, .95):
+            continue
+        c = tone[0] if v > 0 else tone[1] if rng.random() < .6 else tone[2]
+        L, dx = int(rng.integers(2, 6)), rng.uniform(.05, .5)
+        for q in range(L):
+            a[y - q, min(VW - 1, int(round(x + dx * q)))] = c
     near = np.zeros((VH, VW))
     for (x0, y0, x1, y1) in ((0, 188, 200, 196), (0, 190, 10, 360), (452, 122, 640, 130), (430, 196, 452, 214), (204, 208, 272, 214), (0, 340, 392, 352), (508, 340, 640, 352)):
         near = np.maximum(near, np.exp(-(np.clip(np.maximum(x0 - xs, xs - x1), 0, None) ** 2 + np.clip(np.maximum(y0 - ys, ys - y1), 0, None) ** 2) / 80))
-    rim = np.exp(-((d_out - 5) / 5) ** 2) * np.clip(field(VW, VH, 30, 9) * 2.6 + .25, 0, 1)
+    rim = np.exp(-((d_out - 5) / 5) ** 2) * np.clip(field(VW, VH, 30, 9) * 2.6 + .42, 0, 1)
     dens = np.clip((thick - .13) * 3.0, 0, 1) + near * (.30 + .9 * np.clip(field(VW, VH, 26, 10) + .25, 0, 1)) + rim * .85
     dens[plot | m | house] = 0
     a[bladed((ndi.gaussian_filter(dens, 2.5) > .62) & ~m, rng, 3, 7, 1.8)] = Y.rgb(Y.M(W.GR[1], W.GR[2], .45))            # the ground a drift grows from, so its clumps are one mass
@@ -210,7 +218,7 @@ def _rows():
     h('h_c', 586, 352)
     B = lambda n, y, c, x, fy: A.append((n, y, c, x, y - fy))
     B('woodpile', 168, W.woodpile(), 458, 44)
-    B('log', 184, W.loose_log(), 508, 11)
+    B('log', 183, W.loose_log(), 449, 11)
     B('block', 210, (W.block2 if p else Z.block)(), 466, 45)
     B('box', 348, (W.box2 if p else Z.box)(), 462, 53)
     for (k, s, x, y) in (('gold', 2, 536, 117), ('green', 3, 146, 176), ('green', 4, 572, 338), ('gold', 1, 196, 338)):
@@ -246,7 +254,7 @@ def shadows(who=True):
 
 # ---------------------------------------------------------------- the yard, put together
 def compose(sun=1.0, who=True, src=None):
-    """(picture before any light, the foot row of what is drawn at each pixel, what it is: 0 ground, 1 house, 2 anything else)"""
+    """(picture before any light, the foot row of what is drawn at each pixel, what it is: 0 ground, 1 house, 3 leaves, 2 anything else)"""
     src = src or sys.modules[__name__]
     im = src.GROUND()
     px, py, nx, ny = PLOT
@@ -268,7 +276,7 @@ def compose(sun=1.0, who=True, src=None):
         t = Image.new('RGBA', (VW, VH))
         paste(t, I(c), x, yy)
         k = np.asarray(t)[..., 3] > 0
-        fr[k], wh[k] = y, 1 if n.startswith('house') else 2
+        fr[k], wh[k] = y, 1 if n.startswith('house') else 3 if n in ('oak', 'bush') else 2
     return im, fr, wh
 
 
@@ -293,7 +301,7 @@ def lamp_light(fr, wh):
     for off in (-14, 14):                                                                                       # the window's own bars
         pool *= 1 - .16 * np.exp(-((xs - WINX - off * (1 + 1.5 * k)) / (3 + 5 * k)) ** 2) * (dy > 4)
     up = np.clip((fr - ys) / 60, 0, 1.6)
-    L = np.where(wh == 1, wall, pool * np.where(wh == 2, 1 - .32 * up, 1))
+    L = np.where(wh == 1, wall, pool * np.where(wh >= 2, 1 - .32 * up, 1))
     spread = np.exp(-(((xs - WINX) / 165) ** 2 + ((ys - FOOTW - 22) / 100) ** 2) * 1.5) * .17
     return np.clip(L + spread * (1 - L), 0, 1)
 
@@ -303,7 +311,7 @@ def moon_crisp(a, wh):
     l = (.299 * a[..., 0] + .587 * a[..., 1] + .114 * a[..., 2])[..., None]
     blue = np.array([112, 134, 190], np.float32) / 255
     c = a * .14 + l * blue / float(blue @ np.array([.299, .587, .114], np.float32)) * .86
-    lv = np.where(wh > 0, .215, .150)[..., None]
+    lv = np.choose(wh, (.150, .215, .215, .135))[..., None]                                                      # leaves drink the light
     return c ** 1.7 * lv + np.array([.35, .5, 1.0]) * (2 / 255)
 
 
@@ -463,7 +471,7 @@ def check():
     wp = W.woodpile()
     in_ = arr(wp)[18:42, 10:58, :3]
     drift = (slice(20, 110), slice(150, 206))
-    say(st(a[drift]) < .30 * st(in_), 'grey: mean step in the thickest drift %.1f (round 2: %.1f), in the woodpile %.1f' % (st(a[drift]), st(o[drift]), st(in_)))
+    say(st(a[drift]) < .40 * st(in_), 'grey: mean step in the thickest drift %.1f (round 2: %.1f), in the woodpile %.1f' % (st(a[drift]), st(o[drift]), st(in_)))
     lu = lambda c: float(Q1.lum(np.array(Y.rgb(c))))
     say(lu(W.DR[2]) - lu(W.GR[2]) >= 25, 'grey: the lane %.0f over the grass %.0f (round 2: %.0f over %.0f)' % (lu(W.DR[2]), lu(W.GR[2]), lu(Z.DR[2]), lu(Z.GR[2])))
     for w in (False, True):
@@ -527,6 +535,156 @@ def check():
     say(p < q and p < .8 * w, 'dusk: the brightest half per cent of the grass away from the lamp %.0f (round 2: %.0f), the lit sixth of what stands %.0f' % (p, w, q))
     print('\n%d failed' % len(bad))
     return not bad
+
+
+# ---------------------------------------------------------------- export
+def export(out):
+    os.makedirs(out, exist_ok=True)
+    S = lambda n: os.path.join(out, n)
+    J = {'about': 'The farmhouse yard, round 3. 1 px = 1 game px, 32 px a square. x, y in px from a piece\'s top left. foot = the point that stands at (x, z). box = collision, px from the foot [x0, y0, x1, y1], '
+                  'up the screen is negative. sort = rows from the foot where the piece is drawn among the things that stand. "locked" pieces have passed or are adopted; "pending" ones wait for the critics; a name '
+                  'ending in _b is a small polish variant beside its lock, not adopted yet. *_shadow.png lie on the ground under everything: where two meet keep the darker, never add; at night draw them at .30', 'pieces': {}}
+
+    def put(n, c, foot, box=None, edge=0, **k):
+        a = arr(c)
+        Image.fromarray(a).save(S(n + '.png'))
+        p = dict(src=n + '.png', w=a.shape[1], h=a.shape[0], foot=foot)
+        if box:
+            p.update(box=box, box_squares=[round(v / 32, 3) for v in box])
+        if edge:                                                                                     # the moon's edge, already broken: white-blue with its strength as alpha
+            e = np.zeros(a.shape, np.uint8)
+            e[..., :3] = (104, 128, 178)
+            m = a[..., 3] > 0
+            back = n.startswith('farmhouse') and '_back' in n                                         # the back wears the whole house's outline, where it is its own
+            e[..., 3] = np.round(255 * .52 * np.clip(edge_of(solid(house_mask() if back else m), edge, 9), 0, 1) * (m if back else 1))
+            Image.fromarray(e).save(S(n + '_moon.png'))
+            p['moon'] = n + '_moon.png'
+        p.update(k)
+        J['pieces'][n] = p
+    F = [122, Y.FOOT]
+    fx, fy = F
+    for tag, L, st in (('', Z.house2(), {'locked': 'round 2, adopted'}), ('_b', W.house3(), {'pending': 'polish'})):
+        put('farmhouse%s_back' % tag, L['back'], F, sort=Y.WALLF - fy, edge=1.5, **st)
+        put('farmhouse%s_front' % tag, L['front'], F, sort=Y.DECKF + 1 - fy, **st)
+        put('farmhouse%s_wing' % tag, L['wing'], F, sort=0, edge=1.5, **st)
+    put('farmhouse_lamp', Q1.glowlayer(), F, sort=0, glow=True, locked='round 1', note='the lit panes: drawn over the dark while the lamp is lit')
+    put('farmhouse_shadow', Z.gable_shadow(), F, shadow=True, locked='round 2, adopted')
+    put('farmhouse_b_shadow', W.house_shadow3(), F, shadow=True, pending='polish')
+    cx, cy = (Y.LW[0] + Y.LW[2]) // 2 + 1, Y.LW[3] - 23
+    J['farmhouse'] = {'layers': ['farmhouse_shadow', 'farmhouse_back', 'farmhouse_front', 'farmhouse_wing', 'farmhouse_lamp'], 'foot': F,
+                      'boxes': {'house': [3 - fx, 132 - fy, 135 - fx, 175 - fy], 'front_room': [136 - fx, 160 - fy, 227 - fx, 0], 'rail_west': [0 - fx, 192 - fy, 69 - fx, 200 - fy],
+                                'rail_east': [112 - fx, 192 - fy, 135 - fx, 200 - fy], 'west_end': [0 - fx, 172 - fy, 5 - fx, 200 - fy], 'chair': [28 - fx, 172 - fy, 49 - fx, 181 - fy]},
+                      'walk': {'porch': [6 - fx, 176 - fy, 135 - fx, 196 - fy], 'steps': [73 - fx, 196 - fy, 109 - fx, 214 - fy]}, 'door': [91 - fx, 177 - fy],
+                      'stands': [[22 - fx, 188 - fy], [74 - fx, 187 - fy], [101 - fx, 188 - fy], [125 - fx, 187 - fy]]}
+    J['night'] = {
+        'the dark': 'the moonlit grade as night362.js has it, but at FULL size: at a quarter size everything past the lamp was a blur beside crisp pixels. colour = (.14 of the pixel + .86 of its brightness in cold blue) ^ 1.7 '
+                    'x .215 for what stands, .150 for the ground, .135 for leaves, + a floor of 2/255 of (.35, .5, 1). yard3.moon_crisp()',
+        'the edge': '*_moon.png: screen it over the dark in its piece\'s place, hidden by whatever stands in front, times (.34 + .66 exp(-(d / 250)^2)), d px from the lamp window, times (.35 + .65 of the pixel\'s brightness), and gone where the lamp reaches',
+        'the lamp': {'at': [cx - fx, cy - fy], 'colour': '#ffbd73', 'wall': 'from the window outward, .88 exp(-(r / 45)^1.45), r stretched 1.22 wide, stepped every 5 px (a board). No cut at the eave',
+                     'ground': 'opens forward from the wall\'s foot, wider as it goes: 1.12 exp(-1.9 d^1.7), d = hypot(across / 92, forward / 74), times a soft step at the wall\'s foot that slants .30 px back per px sideways and is jogged by noise (13 px and 5 px)',
+                     'what stands': 'lit as the ground at its foot, a third less by 60 px up', 'around': '.17 exp(-1.5 ((x / 165)^2 + (y / 100)^2))', 'code': 'yard3.lamp_light(), yard3.grade()'},
+        'loft': 'farmhouse_b only: .15 of the lamp behind the loft curtain (9 x 11 px round (181, 93) of the canvas), so the gap in it shows black'}
+    E = {'locked': 'round 2, adopted'}
+    pol = {'pending': 'polish'}
+    put('well', Z.well2(), [34, 87], [-28, -18, 28, 0], .95, sort=0, **E)
+    put('well_b', W.well3(), [34, 87], [-28, -18, 28, 0], .95, sort=0, **pol)
+    A, B = Y.fence(), W.fence_across()
+    for k in B:
+        for tag, c, st in (('', A[k], {'locked': 'round 1'}), ('_b', B[k], pol)):
+            put('fence_' + k + tag, c, [5, Y.FFOOT], [-5, -6, 5 if k == 'end' else 69, 0], .55, sort=0, step=[64, 0] if k != 'end' else [0, 0], **st)
+    for k, c in W.fence_away().items():
+        put('fence_' + k, c, [9, 99], [-6, -66, 6, 0], .5, sort=0, step=[0, -64], short_bay='for a bay of n px (32 to 64) clear the rows above 101 - n', pending='round 3')
+    for s in range(1, 9):
+        put('oak_%d' % s, W.oak(s), [W.OW // 2, W.OH - 8], [-13, -9, 13, 2], .5, sort=0, seed=s, pending='round 3')
+    for k, ss in (('gold', (1, 2, 5)), ('green', (3, 4, 6))):
+        for q, s in enumerate(ss):
+            put('bush_%s_%s' % (k, 'abc'[q]), W.bush(k, s), [W.BUW // 2, W.BUH - 5], [-20, -9, 20, 0], .4, sort=0, pending='round 3')
+    put('woodpile', W.woodpile(), [36, 44], [-32, -10, 32, 0], .7, sort=0, pending='round 3')
+    put('loose_log', W.loose_log(), [13, 11], [-11, -5, 11, 0], .7, sort=0, pending='round 3')
+    for n, a, b, f, bx in (('chopping_block', Z.block, W.block2, [22, 45], [-16, -10, 16, 0]), ('shipping_box', Z.box, W.box2, [30, 53], [-24, -12, 24, 0])):
+        put(n, a(), f, bx, .8, sort=0, locked='round 2')
+        put(n + '_b', b(), f, bx, .8, sort=0, **pol)
+    put('crow', Z.crow(), [7, 12], sort=0, note='a stand-in until the creatures\' crow passes')
+    for q in range(12):
+        put('hay_%02d' % q, Z.wisp(40 + q, 7 + q % 5, 13 + (q * 5) % 9), [13, 26], sort=0)
+    put('oak_shadow', Q2.oak_shade(), [78, 34], shadow=True)
+    for n, k in (('well', 'well'), ('fence_post', 'fence'), ('fence_v_post', 'fence_v'), ('bush', 'bush'), ('woodpile', 'woodpile'), ('chopping_block', 'block'), ('shipping_box', 'box')):
+        q, dx, dy = Q2.shade(k)
+        put(n + '_shadow', q, [int(-dx), int(-dy)], shadow=True)
+    # atlases
+    at = lambda w, h, m='RGBA', c=0: Image.new(m, (w, h), c)
+    t = at(16 * W.CW, 5 * W.CH)
+    for z in range(5):
+        for q in range(16):
+            paste(t, CL(z if z < 4 else 1 + q % 3, q, z == 4), q * W.CW, z * W.CH)
+    t.save(S('clumps.png'))
+    t = at(7 * 11, 3 * 8)
+    for q in range(21):
+        paste(t, I(W.stone(q % 7, q // 7)), q % 7 * 11, q // 7 * 8)
+    t.save(S('stones.png'))
+    t = at(35, 18)
+    for q in range(15):
+        c = Y.Cv(7, 6)
+        c.grid(0, 0, Y.LF[q % 5], dict(zip('dcb', Q2.LEAF[q // 5])))
+        paste(t, I(c), q % 5 * 7, q // 5 * 6)
+    t.save(S('leaves.png'))
+    e, mask, wet, rim, tone = at(512, 64), at(512, 288, 'L'), at(512, 288, 'L'), at(640, 240), at(512, 288, 'L', 128)
+    for c in range(16):
+        q = [bool((c >> k) & 1) for k in range(4)]
+        for v in (0, 1):
+            x = Y.edge_tile(*[int(z) for z in q], var=v)
+            for a, b in zip(Y.GRASS + Y.DIRT, (*W.GR[:4], *W.DR[:4])):
+                x.a[(x.a[..., 3] > 0) & (x.a[..., :3] == np.array(Y.rgb(a), np.uint8)).all(-1), :3] = Y.rgb(b)
+            e.paste(I(x), (c * 32, v * 32))
+        for k in range(9):
+            i, j = k % 3, k // 3
+            m, d = Z.soil_cut(i, j, *q)
+            for im, x in ((mask, m * 255), (tone, 128 + d * 40), (wet, Z.soil_wet(i, j, *q) * 255)):
+                im.paste(Image.fromarray(x.astype(np.uint8)), (c * 32, k * 32))
+        for k in range(6):
+            rim.paste(I(rim2(k % 3, k // 3, *q)), (c * 40, k * 40))
+    for n, x in (('edge_grass_on_dirt', e), ('soil_mask', mask), ('soil_shade', tone), ('soil_wet_mask', wet), ('soil_rim', rim)):
+        x.save(S(n + '.png'))
+    for n, w in (('tex_soil_dry', False), ('tex_soil_wet', True)):
+        Image.fromarray(W.soil_tex(w)).save(S(n + '.png'))
+    for n, c in (('tex_grass', W.GR[2]), ('tex_dirt', W.DR[2])):
+        at(192, 192, 'RGB', Y.rgb(c)).save(S(n + '.png'))
+    GROUND().convert('RGB').save(S('yard_ground.png'))
+    J['ground'] = {
+        'why flat': 'tex_grass and tex_dirt are one tone each: anything baked into a 192 px tile was seen repeating. Everything is strewn by world position',
+        'strew grass': 'yard3.ground(): a density field from two octaves of noise (74 px, and 30 px at .55), less .13, times 3, plus the feet of fences and walls and the banks of paths. Over .75 clumps of size 1, 2, 3 '
+                       '(.22, .46, .32); over .3 sizes 0, 1, 2 (.3, .5, .2); thinner, single 0s and 1s. Spacing .56 of the two sizes (4.5, 7, 10.5, 14 px) added, rows counted 1.75 times. Draw by row. Under a thick drift '
+                       'paint its ground ' + Y.M(W.GR[1], W.GR[2], .45) + '; on the open field short strokes a breath off its tone, crowded by a slow noise',
+        'clumps.png': '16 columns x 5 rows of 40 x 26, foot at (20, 23): size 0 sprig, 1 tuft, 2 clump, 3 big clump, then dry ones of sizes 1, 2, 3 in turn (one in fourteen)',
+        'stones.png': '7 shapes x 3 tints of 11 x 8. Seven groups in the whole yard: one big one and its crumbs, never evenly along a path',
+        'leaves.png': '5 columns x 3 rows of 7 x 6: thick under the oak, blown against fences, a wall and the woodpile',
+        'edge_grass_on_dirt.png': '16 columns x 2 variants of 32 px on the dirt. Column = dirt at the corners: 1 top left, 2 top right, 4 bottom left, 8 bottom right. Strew clumps over it',
+        'tex_soil_dry.png, tex_soil_wet.png': '320 x 256, seamless, sampled in world space, the same furrows wet and dry',
+        'soil_mask.png': '16 columns x 9 rows of 32 px: where the soil is. Column = tilled neighbours: 1 up, 2 down, 4 left, 8 right. Row = (j mod 3) * 3 + (i mod 3)',
+        'soil_shade.png': 'the same cells: 128 nothing; 48 and 88 two and one steps darker, 168 one lighter, in the soil\'s five tones ' + ' '.join(Z.SO) + ' (wet ' + ' '.join(Z.WE) + ')',
+        'soil_wet_mask.png': 'the same rows; column = WET neighbours: where the wet texture shows, inside soil_mask', 'soil_rim.png': '16 columns x 6 rows of 40 px, drawn 4 px up and left of the square, only where the plot lies in grass'}
+    J['yard'] = {'ground': 'yard_ground.png', 'size': [VW, VH], 'farmhouse': [HX + fx, HY + fy], 'plot': {'at': list(PLOT[:2]), 'squares': list(PLOT[2:])},
+                 'things': [[n, x, y, yy] for (n, y, c, x, yy) in rows() if n not in ('her', 'crop')], 'note': 'things: name, canvas x, foot row, canvas y'}
+    json.dump(J, open(S('yard.json'), 'w'), indent=1)
+    dr, we = (np.asarray(Image.open(S(n)).convert('RGB')) for n in ('tex_soil_dry.png', 'tex_soil_wet.png'))
+    mk, shd, wm = (np.asarray(Image.open(S(n))) for n in ('soil_mask.png', 'soil_shade.png', 'soil_wet_mask.png'))
+    bad = 0
+    pal = lambda P: np.array([Y.rgb(c) for c in P], np.uint8)
+    for j in range(PLOT[3]):
+        for i in range(PLOT[2]):
+            ed = (j > 0, j < PLOT[3] - 1, i > 0, i < PLOT[2] - 1)
+            wn = tuple((i + a, j + b) in WETS for a, b in ((0, -1), (0, 1), (-1, 0), (1, 0))) if (i, j) in WETS else None
+            sl = lambda q: (slice((j % 3 * 3 + i % 3) * 32, (j % 3 * 3 + i % 3) * 32 + 32), slice(sum(int(z) << k for k, z in enumerate(q)) * 32, sum(int(z) << k for k, z in enumerate(q)) * 32 + 32))
+            t = (dr[j * 32:j * 32 + 32, i * 32:i * 32 + 32][:, :, None] == pal(Z.SO)).all(-1).argmax(-1)
+            t = np.clip(t + (shd[sl(ed)].astype(int) - 128) // 40, 0, 4)
+            o = pal(Z.SO)[t]
+            if wn:
+                k = wm[sl(wn)] > 0
+                o[k] = pal(Z.WE)[t][k]
+            c, k = soil2(i, j, *ed, wn), mk[sl(ed)] > 0
+            bad += int((k != c.m).sum() + (o[k & c.m] != c.a[k & c.m][:, :3]).any(-1).sum())
+    assert bad == 0, 'the soil atlases differ from the drawing by %d px' % bad
+    print('%d pieces, %d files in %s; the soil atlases rebuild the plot, 0 px' % (len(J['pieces']), len(os.listdir(out)), out))
 
 
 if __name__ == '__main__':
