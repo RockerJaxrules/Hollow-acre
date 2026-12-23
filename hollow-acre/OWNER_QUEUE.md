@@ -816,3 +816,6 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       once that one thing is redrawn. Next: bun, fringe, wavy, pigtails, side part and a braid.
   72. TUCK EATS, LEANS AND LIES DOWN FACING YOU. All three go in after a fix pass. His growl from the side looked like a boar twice, so it's drawn new,
       not patched. Awake and asleep must be told apart at night, because his watching warns the player.
+  73. EVERETT, IDA, JUNE AND CORA, ROUND 1. Shown mixed with today's, without names, both critics chose the new drawing of all four. June goes in now; Ida
+      needs a neck side on, Everett a softer nose and slightly longer legs so that he reads as twelve, and Cora and Ida both feet when they walk
+      towards you. Their sprites keep the modest neckline of your later rule; the lower one belongs to the chat portraits. Next: Nell, Orla, Della, Maud.
