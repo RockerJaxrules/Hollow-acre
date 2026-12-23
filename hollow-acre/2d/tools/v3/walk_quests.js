@@ -48,6 +48,7 @@ const CHAP=read('chap3.js'),FXK=new Set([...((CHAP.match(/function cp3Fx\([\s\S]
 // what stands behind a gate of the valley: [what has to be open, how far]
 const BEHIND={wickham:['bridge',3],fen:['bridge',3],greyfield:['greyfield',1],old_marrow:['stair',1],rim_road:['rim',1],marrow_halt:['rim',1],unlit_halt:['rim',1],rim_line:['stair',1]};
 const NOTGATED={old_marrow:['lookout','tower'],greyfield:['gate','boards'],rim_road:['gate','stand','view']};
+const W0ROOMS=[...ROOMS];
 // anything a farm can make, grow, find or buy: there's always another. The rest is the story's own, and there's only one
 const COMMON=/^(P:|S:|I:(wood|stone|fiber|copper|iron|coal|plank|nails|copper_bar|iron_bar|lamp_oil|candle|cloth|rope|kindling|limestone|worms|bait|bread|flour|mc_flour|stamps|taper|milk|egg|moss|windfall)$)/;
 
@@ -55,7 +56,7 @@ let bad=0,notes=0;const out=[],fail=(c,t)=>{bad++;out.push('  FAIL '+c+': '+t);}
 
 // ---------------------------------------------------------------- the engine, in a world of stand-ins
 function world(D,who,done,opt){
-  const Q=[],log=[],facts={},W={log,facts,items:{},asked:null,unknown:new Set(),calls:new Set(),fxs:new Set()};
+  const Q=[],log=[],facts={},W={log,facts,newc:new Set(),items:{},asked:null,unknown:new Set(),calls:new Set(),fxs:new Set()};
   const ctx=vm.createContext({console:{log(){},warn(t,e){log.push('warn '+t+(e?' '+e:''));},error(t,e){log.push('error '+t+' '+(e&&e.message||e||''));}},Math,JSON,Object,Array,String,Number,Map,Set,Promise,RegExp,Error,isNaN,performance,
     setTimeout:f=>{Q.push(f);return Q.length;},clearTimeout(){},setInterval:()=>0,clearInterval(){},fetch:()=>new Promise(()=>{}),BUILD_ID:'walk',TOUCH:false,document:{addEventListener(){},createElement:()=>({style:{}}),head:{appendChild(){}},querySelectorAll:()=>[]}});
   ctx.window=ctx;ctx.W=W;ctx.Q=Q;
@@ -82,12 +83,15 @@ function world(D,who,done,opt){
     CP3_C.ripe=v=>!!W.facts['ripe.'+v];CP3_C.more=o=>Object.keys(o).every(k=>W.facts['more.'+k+'.'+cp3S().start+'.'+o[k]]);CP3_C.house=([k,n])=>(W.facts['house.'+k]|0)>=n;CP3_C.thing=([k,n])=>(W.facts['thing.'+k]|0)>=n;CP3_C.bench=v=>!!W.facts['bench.'+v];CP3_C.kept=n=>cp3Kept()>=n;`);
   W.S=()=>run('S');W.fill=n=>{const b=W.S().basket;while(b.length<n)b.push({kind:'turnip',value:1});};W.run=run;W.ctx=ctx;W.flush=()=>{let n=0;while(Q.length&&n++<9999)Q.shift()();};
   W.facts['is.bench']=W.facts.bench=D.ch>2?1:0;W.second=who==='main';
+  for(const r of W0ROOMS)run(`ROOMS[${JSON.stringify(r)}]={w:10,d:8,ox:0,oz:0,out:{x:0,z:0}}`);
   for(const id of done)run(`cp3S().done[${JSON.stringify(id)}]=${opt.day-1}`);
   ctx.__D=D;ctx.__day=opt.day;run(`S.day=__day;S.hour=6.3;cp3S().ch=${D.ch};for(const k of ${JSON.stringify(opt.flags)})S.v3.chap.f[k]=1;CP3.D[${D.ch}]=__D;for(const k in __D.odd||{})TK3_ODD[k]=__D.odd[k];`);
   return W;}
 
 // a condition the player can go and make true: made, grown, built, seen to. True if it holds afterwards
-const TIME=new Set(['day','h','after','since','out','room']);
+// words still to be built that mean the calendar, and can't be hurried
+const NEWC={mday:'([a,b])=>{const d=(S.day-1)%31+1;return d>=a&&d<=b;}'};
+const TIME=new Set(['mday','day','h','after','since','out','room']);
 function make(W,c,q,built){if(!c)return true;if(Array.isArray(c))return c.some(x=>make(W,x,q,built));let ok=true;
   for(const k in c){const v=c[k];W.ctx.__c={[k]:v};W.ctx.__q=q;const has=W.has.c.includes(k);if(has&&W.run('cp3Is(__c,__q)'))continue;
     if(k==='any'){ok=v.some(x=>make(W,x,q,built))&&ok;continue;}if(k==='all'){ok=v.every(x=>make(W,x,q,built))&&ok;continue;}
@@ -96,7 +100,8 @@ function make(W,c,q,built){if(!c)return true;if(Array.isArray(c))return c.some(x
     if(k==='ripe'){W.facts['ripe.'+v]=1;continue;}if(k==='thing'||k==='house'){W.facts[k+'.'+v[0]]=Math.max(W.facts[k+'.'+v[0]]|0,v[1]);continue;}if(k==='bench'){W.facts['bench.'+v]=1;continue;}
     if(k==='more'){for(const j in v)W.facts['more.'+j+'.'+W.run('cp3S().start')+'.'+v[j]]=1;continue;}if(k==='near'){W.run(`(()=>{const p=cp3Pos(__c.near[0]);S.room=cp3Room(__c.near[0]);P.x=p.x;P.z=p.z;})()`);continue;}
     if(k==='seen'){W.run(`cp3S().seen[__c.seen]=S.day`);continue;}
-    if(!has){W.unknown.add('word '+k);if(!built(k)){ok=false;continue;}W.run(`(()=>{const k=${JSON.stringify(k)};CP3_C[k]=CP3_C[k]||(v=>!!W.facts[k+'.'+JSON.stringify(v)]);W.has.c.includes(k)||W.has.c.push(k);W.facts[k+'.'+JSON.stringify(__c[k])]=1;})()`);continue;}
+    if(!has||W.newc.has(k)){W.unknown.add('word '+k);if(!built(k)){ok=false;continue;}if(!has){W.newc.add(k);W.has.c.push(k);W.run(`CP3_C[${JSON.stringify(k)}]=${NEWC[k]||`v=>typeof v==='number'?(W.facts[${JSON.stringify(k)}]||0)>=v:!!W.facts[${JSON.stringify(k)}+'.'+JSON.stringify(v)]`}`);if(W.run('cp3Is(__c,__q)'))continue;}
+      if(NEWC[k]){ok=false;continue;}if(typeof v==='number')W.facts[k]=Math.max(W.facts[k]|0,v);else W.facts[k+'.'+JSON.stringify(v)]=1;continue;}
     ok=false;}
   return ok;}
 const words=(x,f,p='')=>{if(Array.isArray(x))x.forEach(v=>words(v,f,p));else if(x&&typeof x==='object')for(const k in x){f(k,x[k],p,x);words(x[k],f,k);}};
@@ -107,7 +112,7 @@ function play(D,who,prev,o){const done=who==='main'?prev.main:prev.all,W=world(D
   const built=w=>!TODAY&&(o.need(w)),R_={end:0,stuck:'',opened:{},closed:{},seen:{},lost:[],reload:0,at:{},mid:new Set(),W},S=()=>W.S(),run=W.run,byId={};for(const q of D.q)byId[q.id]=q;
   const slow=()=>{const at=W.log.length;run('CP3.err=0;try{cp3Slow();}catch(e){W.err=String(e.message);}');W.flush();if(W.err){const e=W.err;W.err='';if(!R_.err){R_.err=e;fail(D.ch+' '+who,'the engine throws: '+e);}}};
   if(who==='has'){for(const q of D.q)for(const s of q.steps){for(const g of [s.need,s.has,s.each])for(const k in g||{})if(COMMON.test(k))W.items[k]=Math.max(W.items[k]|0,99);for(const c of [s.skip,s.is])if(c)words({c},(k,v)=>{if(k==='is'||k==='bench'||k==='ripe'||k==='thing'||k==='house')if(k!=='house')make(W,{[k]:v},q,built);});}W.fill(30);}
-  const main=q=>!!q.main,opens={},wait={},N=o.days,first=o.day,count={};let chapter=0;
+  const main=q=>!!q.main,opens={},wait={},N=o.days+(who==='late'?7*D.q.filter(q=>q.main).reduce((n,q)=>n+q.steps.length,0):0),first=o.day,count={};let chapter=0;
   const open=()=>run('cp3Open().map(e=>[e.q.id,e.st.i,JSON.stringify(e.st)])');const quest=id=>byId[id]||(W.ctx.__i=id,run('cp3All().find(q=>q.id===__i)'));
   // a save, and the page loaded again: the same errands, at the same steps
   const reload=()=>{const a=JSON.stringify(open().map(e=>e.slice(0,2)));W.ctx.__s=JSON.stringify(S());run('S=JSON.parse(__s);CP3.busy=false;CP3.tug=null;CP3.cur=null;CP3.away=0;CP3.kn=null;ST3.cast={};CP3.put={};CP3.pos.clear();');const b=JSON.stringify(open().map(e=>e.slice(0,2)));if(a!==b){fail(D.ch+' '+who,'a save comes back to something else: '+a+' -> '+b);}R_.reload++;};
@@ -196,7 +201,7 @@ function chapter(name,prev){const D=table(name),c=name;if(D.err){fail(c,'mkscrip
   const mids=uniq(['all','main','late','has'].flatMap(w=>[...res[w].mid]));if(mids.length)fail(c,'closed in the middle of the scene, and opened again, these can’t be finished: '+mids.join(', '));
   const quick=play(D,'quick',prev,Object.assign({},o,{last:''})),qd=new Set(quick.done),lost=D.q.filter(q=>!qd.has(q.id)&&!(q.steps[quick.at[q.id]]||{}).opt).map(q=>q.id);
   if(lost.length)note(c,`a player who does everything as it comes still loses ${lost.length} when the chapter turns: ${lost.join(', ')}`);
-  for(const [k,L] of [['beats',D.beats||[]],['cast',D.cast||[]],['props',D.props||[]],['looks',D.looks||[]]])L.forEach((x,i)=>{if(!['all','main','late','has'].some(w=>res[w].seen[k+i]))note(c,`${k} ${i+1} never comes up: ${JSON.stringify(x.if||x.say||x.label||x.spr).slice(0,140)}`);});
+  for(const [k,L] of [['beats',D.beats||[]],['cast',D.cast||[]],['props',D.props||[]],['looks',D.looks||[]]])L.forEach((x,i)=>{if(x.if&&x.if.no&&prev.flags.has?.(x.if.no)||[...prev.flags].includes(x.if&&x.if.no))return;   /* for a player who never did something in an earlier chapter: these four all have */if(!['all','main','late','has'].some(w=>res[w].seen[k+i]))note(c,`${k} ${i+1} never comes up: ${JSON.stringify(x.if||x.say||x.label||x.spr).slice(0,140)}`);});
   for(const t in D.when||{})if(!['all','main','late','has'].some(w=>res[w].seen['when '+t]))note(c,`nobody ever says the everyday lines marked “${t}”`);
   for(const q of D.q)if(q.knock&&!res.late.seen['knock '+q.id])note(c,`${q.id}: nobody ever comes to knock, for a player who leaves it`);
   if(miss.size)out.push('  waits for builders: '+[...miss].join(', '));

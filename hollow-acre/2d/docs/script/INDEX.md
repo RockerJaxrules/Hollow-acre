@@ -86,6 +86,7 @@ Every quest from chapter 2 to the end, in play order: its id, what has to be tru
 | | id | Title | Gate | Unlocks |
 |---|---|---|---|---|
 | ● | `ch4_big_harvest` | A hundred and fifty | chapter 3's card; **150 shipped** ends it | `ch4_board`, next day |
+| ○ | `ch4_fifty`, `ch4_hundred` | On the tailgate | fifty shipped; a hundred | seeds; 60 coins |
 | ● | `ch4_board` | No room | then | the last ten names; `ch4_box` |
 | ● | `ch4_box` | A box of nothing | then, next day | `ch4_floorboard` |
 | ● | `ch4_floorboard` | What Tuck was lying on | then, at home | **the diary**; the next four |
@@ -95,7 +96,7 @@ Every quest from chapter 2 to the end, in play order: its id, what has to be tru
 | ● | `ch4_the_corn` | The corn, at night | the first sleep after the diary | |
 | ○ | `ch4_lamp_brass` | The seam | chapter 3 | two nights to a fill; bells |
 | ○ | `ch4_posts_and_bells` | Things that ring | the brass lamp, or `ch4_car_3` | posts, door bell, chimes |
-| ○ | `ch4_car_3` | It's not the car | `ch3_car_2` | Hollis builds |
+| ○ | `ch4_car_3` | It's not the car | chapter 4, day 2 | Hollis builds |
 | ○ | `ch4_land_office` | A form for it | chapter 4 | land to buy |
 | ○ | `ch4_gift_marble`, `ch4_gift_glasses`, `ch4_gift_key` | Nearer | two kept nights each | *Edwin Vance*, *Harlan Dunn*; the spare key |
 | ○ | `ch4_lantern_dance` | The Lantern Dance | the 21st | |

@@ -8,21 +8,36 @@
     "warm",
     "I’ve put you on the tailgate. In chalk. It’s not a competition. Orla’s asked me what her number is.",
     null
-   ],
+   ]
+  ]
+ },
+ {
+  "h": "@talk caitlyn ch4_ship_50",
+  "rows": [
    [
     "l",
     "caitlyn",
     "laughing",
     "Fifty! I drove round the square with that showing.",
     null
-   ],
+   ]
+  ]
+ },
+ {
+  "h": "@talk caitlyn ch4_ship_100",
+  "rows": [
    [
     "l",
     "caitlyn",
     "warm",
     "A hundred. I’ve had to move the tins. Nobody bought the tins anyway.",
     null
-   ],
+   ]
+  ]
+ },
+ {
+  "h": "@talk caitlyn ch4_ship_quiet",
+  "rows": [
    [
     "l",
     "caitlyn",
@@ -99,6 +114,25 @@
     "l",
     "everett",
     "neutral",
+    "Some of those have got family. I didn’t put which.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@talk everett ch4_board_three",
+  "rows": [
+   [
+    "l",
+    "everett",
+    "neutral",
+    "That’s ten. I did them neatly, so you can take them out with you. I can’t take the board out.",
+    null
+   ],
+   [
+    "l",
+    "everett",
+    "neutral",
     "You’ve had three of them already. Look. Amos. Nils. Walter. You got those yourself.",
     null
    ]
@@ -130,33 +164,19 @@
     "l",
     "silas",
     "neutral",
-    "I thought you’d have been up by now. (He’s got his hat in his hand.) I’d sooner tell you than have you wonder.",
+    "I thought you’d have been up by now. (He’s got his hat in his hand.) Come up, would you? I’d sooner tell you than have you wonder.",
     null
    ]
   ]
  },
  {
-  "h": "@talk caitlyn ch4_cait_after",
+  "h": "@talk agnes ch4_agnes_coat",
   "rows": [
    [
     "l",
-    "caitlyn",
+    "agnes",
     "neutral",
-    "He could do birds, you know. With his hands, on that wall. He did me a heron.",
-    null
-   ],
-   [
-    "l",
-    "caitlyn",
-    "warm",
-    "He cheated at cards. Badly. You’d let him, and he’d be thrilled, and he’d tell you how he did it.",
-    null
-   ],
-   [
-    "l",
-    "caitlyn",
-    "worried",
-    "Don’t you start. If your knees hurt, you tell me. You tell me first.",
+    "I was coming to see you. I’ve been coming since ten. (She puts a rusted hook in your hand.) Somebody dropped this. It wasn’t you.",
     null
    ]
   ]
@@ -774,6 +794,27 @@
  {
   "h": "@own caitlyn ch4",
   "rows": [
+   [
+    "l",
+    "caitlyn",
+    "neutral",
+    "He could do birds, you know. With his hands, on that wall. He did me a heron.",
+    "knew"
+   ],
+   [
+    "l",
+    "caitlyn",
+    "warm",
+    "He cheated at cards. Badly. You’d let him, and he’d be thrilled, and he’d tell you how he did it.",
+    "knew"
+   ],
+   [
+    "l",
+    "caitlyn",
+    "worried",
+    "Don’t you start. If your knees hurt, you tell me. You tell me first.",
+    "knew"
+   ],
    [
     "l",
     "caitlyn",
@@ -2306,7 +2347,7 @@
    ],
    [
     "*",
-    "6 sfx: the truck door. He lets the notices down, last one first, and puts each pin back in its own hole. | wait: 1.2"
+    "6 sfx: the truck door. In play: let the notices down, last one first. Each pin goes back in its own hole. | wait: play"
    ],
    [
     "l",
@@ -2726,6 +2767,10 @@
     "3 cam: up your own lane, from the house side, past the well, the car comes at walking pace and stops at the inside of your gate. Hollis has both hands on the wheel. He turns the engine off. He doesn’t get out. | wait: 2.4"
    ],
    [
+    "*",
+    "4 In play: go and see if he’s all right. | wait: play"
+   ],
+   [
     "l",
     "hollis",
     "neutral",
@@ -2741,7 +2786,7 @@
    ],
    [
     "*",
-    "4 He gets out. He shuts the door very gently. He puts his hand flat on the bonnet. | wait: 1.6"
+    "5 He gets out. He shuts the door very gently. He puts his hand flat on the bonnet. | wait: 1.6"
    ],
    [
     "l",
