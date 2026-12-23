@@ -785,3 +785,8 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       hands and its orange are being pulled back closer to today's. Its reaching claw stays, because both critics read it as reaching.
   61. GIDEON, ABEL, OTTO AND DUNN beat today's in both critiques and go in as stand-ins once four misreads are fixed (Dunn's side face looks like
       shouting, Otto's fish like scissors, nothing holds Abel's sack, and everyone's lifted foot hops). Next: Ezra, Wes, Tobias and Bram.
+  62. THE CHARACTER MAKER STARTS AGAIN. It was paused so the first evening could be finished. Measured in the playtest: skin, eye, hair and cloth
+      colours work on the new art, but only one outfit is drawn in it (2 of 42 hairstyles, 1 of 23 tops, 1 of 6 bottoms, 1 of 13 outerwear, 1 of 4
+      shoes, no hats, glasses or jewellery, and nothing for the male body). Any other pick turns the whole figure back to the old sprite. Seventeen
+      clothes and two hats have already passed standing still and only need their walk. Three streams run now, breadth before depth as for the town:
+      the passed clothes in motion, the hairstyles six at a time, and glasses, jewellery and makeup. Then hats, shoes and coats, then the male body.
