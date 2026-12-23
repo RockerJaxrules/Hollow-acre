@@ -9,6 +9,7 @@
 // fpm: that many frames to a metre of 32 px, 3 px a frame unless they say; ns: the same walking N and S). eye: where
 // their eyes glow at night, from the feet: the row, the eye facing W and E, and the two facing S if they aren't at -5 and 4. hand: the
 // hand that holds things, from the feet. v: their own walking speed, metres a second, if today's doesn't suit their step. sit:1 once there is a sit. book:1 if their sheet has a book in hand already
+// (fiddle:1 the same). clips: more of their sheet's rows, {name:{N:[row, how many],...}}, after the sit; poses: which of them a scene's pose is, {pose:[clip,[frames],seconds a frame]}
 const PEOPLE3={
   mae:pe3Row('mae',{h:46,fps:10,ns:13.3,eye:[-32,-5,6],hand:{S:[-10,-11],N:[10,-11],E:[-2,-11],W:[-3,-11]}}),
   agnes:pe3Row('agnes',{h:43,fps:8,fpm:13.3,ns:19,v:.6,eye:[-24,-6,6],hand:{S:[0,-8],N:[0,-10],E:[7,-10],W:[-6,-10]}}),
@@ -16,16 +17,23 @@ const PEOPLE3={
   hale:pe3Row('hale',{h:49,fps:7,ns:13.3,eye:[-34,-5,5,-4,4],hand:{S:[-12,-11],N:[12,-11],E:[0,-10],W:[-4,-12]},book:1}),
   hollis:pe3Row('hollis',{h:47,fps:9,ns:13.3,eye:[-31,-6,6,-4,2],hand:{S:[15,-10],N:[-16,-10],E:[-2,-10],W:[-3,-12]},sit:1}),
   silas:pe3Row('silas',{h:48,fps:8,ns:13.3,eye:[-32,-7,7,-5,3],hand:{S:[-14,-9],N:[12,-9],E:[-10,-9],W:[-2,-10]},sit:1}),
-  gideon:pe3Row('gideon',{h:49,fps:8,ns:13.3,eye:[-34,-8,7,-4,3],hand:{S:[-17,-12],N:[16,-12],E:[-4,-12],W:[-14,-13]},sit:1}),
-  abel:pe3Row('abel',{h:48,fps:9,ns:13.3,eye:[-32,-7,6,-5,3],hand:{S:[-15,-9],N:[14,-9],E:[-2,-9],W:[2,-9]}}),
+  gideon:pe3Row('gideon',{h:49,fps:8,ns:13.3,eye:[-34,-8,7,-4,3],hand:{S:[-17,-12],N:[16,-12],E:[-4,-12],W:[-14,-13]},sit:1,
+    clips:{hammer:{N:[12,6],W:[5,1],S:[6,1],E:[7,1]}},poses:{blow:['hammer',[0,1,2,3,4,5],.075]}}),   // at the anvil, his back to us: the fourth lands, the last lies on the iron
+  abel:pe3Row('abel',{h:48,fps:9,ns:13.3,eye:[-32,-7,6,-5,3],hand:{S:[-15,-9],N:[14,-9],E:[-2,-9],W:[2,-9]},fiddle:1,
+    clips:{free:{N:[8,4],W:[9,4],S:[10,4],E:[11,4]},play:{S:[12,6],N:[8,1],W:[9,1],E:[11,1]}},   // without his sack; and with his own fiddle, four strokes, the bow still, the blink
+    poses:{free:['free',[0,1,2,0,0,1,2,0,0,1,2,3],.33],play:['play',[0,1,2,3],.14],fiddle:['play',[4,4,4,4,4,4,4,4,4,5],.3]}}),
   otto:pe3Row('otto',{h:44,fps:9,ns:13.3,eye:[-29,-7,6,-4,3],hand:{S:[-15,-10],N:[14,-10],E:[-2,-10],W:[2,-10]},sit:1}),
   dunn:pe3Row('dunn',{h:54,fps:8,ns:13.3,eye:[-34,-5,4,-5,3],hand:{S:[6,-13],N:[12,-12],E:[9,-15],W:[-9,-15]},sit:1}),
+  ezra:pe3Row('ezra',{h:47,fps:8,ns:13.3,eye:[-32,-9,8,-4,3],hand:{S:[-11,-10],N:[10,-10],E:[-3,-10],W:[3,-10]},sit:1}),
+  wes:pe3Row('wes',{h:52,fps:8,ns:13.3,eye:[-36,-6,5,-4,3],hand:{S:[-5,-11],N:[4,-11],E:[0,-11],W:[3,-11]},sit:1}),
+  tobias:pe3Row('tobias',{h:42,fps:11,ns:13.3,eye:[-25,-8,7,-5,3],hand:{S:[-12,-6],N:[10,-6],E:[-2,-6],W:[2,-6]},sit:1}),
+  bram:pe3Row('bram',{h:46,fps:10,ns:13.3,eye:[-30,-8,7,-4,4],hand:{S:[-14,-12],N:[12,-12],E:[-2,-12],W:[2,-12]},sit:1}),
   // the town's women and Everett, stand-ins too (people_w.py)
   june:pe3Row('june',{h:47,fps:12,ns:13.3,eye:[-35,-8,8],hand:{S:[-11,-12],N:[9,-13],E:[-3,-13],W:[2,-13]}}),
 };
 function pe3Row(id,o){return Object.assign({s:'p3_'+id,black:'p3_'+id+'_black',fpm:10.7,walk:[1,8],idle:[4,3]},o);}   // (cut3.js reads this table too)
 const PE3={on:{},at:{}};   // on: whose pictures are in; at: the ground each has covered
-function pe3Meta(q,src){const R=(a,n)=>({N:[a,n],W:[a+1,n],S:[a+2,n],E:[a+3,n]});return {src,fw:48,fh:64,ax:24,ay:60,clips:Object.assign({walk:R(0,9),idle:R(4,4)},q.sit?{sit:R(8,4)}:{})};}
+function pe3Meta(q,src){const R=(a,n)=>({N:[a,n],W:[a+1,n],S:[a+2,n],E:[a+3,n]});return {src,fw:48,fh:64,ax:24,ay:60,clips:Object.assign({walk:R(0,9),idle:R(4,4)},q.sit?{sit:R(8,4)}:{},q.clips)};}
 // both pictures are in: the game's own entry for them is the new sheet from now on, and what was cut from the old one is forgotten
 function pe3In(id){const q=PEOPLE3[id],m=SPR[id];if(!m||PE3.on[id])return;delete m.hands;Object.assign(m,pe3Meta(q,SPR[q.s].src));PE3.on[id]=q;
   const drop=(o,k0)=>{for(const k of Object.keys(o))if(k.startsWith(k0))delete o[k];};
@@ -40,15 +48,15 @@ if(V3.on){
   {const _f=frameOf;frameOf=function(name,clip,t){const q=clip==='walk'&&PE3.on[name];return q?q.walk[0]+Math.floor(pe3Step(name,t,q))%q.walk[1]:_f.apply(this,arguments);};}
   if(typeof npcSpeed==='function'){const _v=npcSpeed;npcSpeed=function(n){const q=n&&n.def&&PE3.on[n.def.id];return q&&q.v||_v.apply(this,arguments);};}
   // the drawn mourning clothes, where the recolour was asked for
-  if(typeof cut3Skin==='function'){const _s=cut3Skin;cut3Skin=function(s,kind){const q=kind==='black'&&PE3.on[s];if(!q)return _s.apply(this,arguments);return q.blk||(q.blk={c:IMG[SPR[q.black].src],rows:Array.from({length:12},(_,i)=>i)});};}
+  if(typeof cut3Skin==='function'){const _s=cut3Skin;cut3Skin=function(s,kind){const q=kind==='black'&&PE3.on[s];if(!q)return _s.apply(this,arguments);return q.blk||(q.blk={c:IMG[SPR[q.black].src],rows:Array.from({length:16},(_,i)=>i)});};}
   // nobody sits who has no sitting pose: they stand beside the chair, not on it
   {const _n=npcSeats;npcSeats=function(){_n.apply(this,arguments);for(const n of npcs){const q=n._seat&&PE3.on[n.def.id];if(q&&!q.sit)n._seat=null;}};}
   // the night's red eyes on their own eyes, and the pale blank of a bad night over their own face
   {const _e=npcEyePts;npcEyePts=function(n,X,Y){const fr=n&&n._fr,q=fr&&PE3.on[fr[0]];if(!q)return _e.apply(this,arguments);const d=fr[2]||'S',y=Math.round(Y)+q.eye[0],x=Math.round(X);
     return d==='N'?[]:d==='S'?[[x+(q.eye[3]===undefined?-5:q.eye[3]),y],[x+(q.eye[4]===undefined?4:q.eye[4]),y]]:[[x+q.eye[d==='W'?1:2],y]];};}
   {const _m=mindNPCOver;mindNPCOver=function(n,X,Y){const q=PE3.on[n.def.id];return _m.call(this,n,X,q?Y+q.eye[0]+34:Y);};}
-  // a scene's book isn't drawn over one their own sheet has in hand
-  if(typeof CUT3_H!=='undefined'&&CUT3_H.book&&CUT3_H.book.front){const _b=CUT3_H.book.front;CUT3_H.book.front=function(g,x,y,C,a){const q=a&&PE3.on[a.id];if(!(q&&q.book))_b.apply(this,arguments);};}
+  // a scene's book (or fiddle) isn't drawn over one their own sheet has in hand; Abel's is there while he plays it
+  if(typeof CUT3_H!=='undefined')for(const k of ['book','fiddle'])if(CUT3_H[k]&&CUT3_H[k].front){const _b=CUT3_H[k].front;CUT3_H[k].front=function(g,x,y,C,a){const q=a&&PE3.on[a.id];if(!(q&&q[k]&&(k==='book'||a.pose&&q.poses[a.pose.n]&&q.poses[a.pose.n][0]==='play')))_b.apply(this,arguments);};}
   for(const id of Object.keys(PEOPLE3))pe3Load(id);
   v3Part('people3');
 }
