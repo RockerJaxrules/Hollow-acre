@@ -406,6 +406,35 @@ Ruby, Gedge, Hargis, Stroud).
 **Tuck** (approved), Grandpa's old farm dog. Ezra has been keeping him. He comes home with you in ch. 2, and he growls when
 the Hollow is near (a fair tell, and company on the farm). Rule: Tuck is never hurt.
 
+### 6.3 How old the women and girls are
+
+For whoever draws them. **Said** means a line in the script gives it or adds up to it; **open** means nothing does, and
+this is a plain age for the job. One sum fixes several: nobody has been drawn since Ruth, thirty years ago, so anyone who
+remembers a relative being drawn was already there, and old enough to remember, more than thirty years back.
+
+| Who | Age | From |
+|---|---|---|
+| Ruth Abernathy | **9** (a child) | Said, all through: she comes back as old as she went |
+| Vera Ashby | **16** (a child) | Said: "I said I'm *sixteen*" (ch. 11) |
+| Caitlyn Coyle | **25** | Said: nine in the photograph, sixteen years ago (ch. 3, 10) |
+| June Pruitt | **26** | Her twenties were settled already; the number is open |
+| Iris Vale | **38** | Open. She sold Elias black cloth "every October", so she has been grown for a good many of them (ch. 3) |
+| Nell Hartley | **39** | Her thirties were settled already, and it has to be the end of them: her brother Roy "taught me all of it", and he was drawn before Ruth, when she was eight at most (ch. 5) |
+| Ruby (the No. 9) | **40** | Open: only a name in the list of passengers so far |
+| Lottie Gaines (the No. 9) | **44** | The train plan says her forties; the number is open |
+| Maud Thorne | **45** | Open, but not under forty: she remembers her uncle Saul well (ch. 7, 12) |
+| Ida Hale | **50** | Said, near enough: she has played for the names since she was nineteen, so since before Ruth (ch. 11) |
+| Cora Vance | **51** | Said: "I'm fifty-one" (ch. 4) |
+| Tess Harlow | **52** | Open, but about this: thirty years at the inn with Hob, and she knew Quinn, who is fifty-four, at nineteen (ch. 5) |
+| Orla Quill | **58** | Said: "I'm fifty-eight. I ran like a hare" (ch. 5). Bram, 12, is hers |
+| Della Fenn | **62** | Said, near enough: a midwife for forty years (epilogue) |
+| Odile Rand (the No. 9) | **66** | Open: a widow taking her husband home (ch. 9) |
+| Nan Pike | **68** | Said: eight when her father was drawn, sixty years ago; he is thirty-four and "about half her age" (ch. 11, 12, epilogue) |
+| Agnes Abernathy | **74** | Said: "I'm seventy-four. She's nine" (ch. 11) |
+| Ada Kerrigan | **82** | Said: twenty-two in the register, and sixty years cross about a shoe (ch. 5) |
+
+Dr Ashby is a man, Lyle. Caitlyn's sister Caitie-Lynn is eighteen in the photograph and would be thirty-four now.
+
 ---
 
 ## 7. The No. 9's place in the story
