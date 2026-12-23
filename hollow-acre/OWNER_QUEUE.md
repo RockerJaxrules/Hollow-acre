@@ -811,3 +811,8 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       beats them in both critiques.
   70. CHAPTERS 4 TO 7 START AS QUEST DATA. The writer turns the finished script into the tables the chapter engine plays, and lists every place, prop,
       scene and pose they still need, so that the builders can start on those before the story gets there. Chapters 8 to 12 and the endings follow.
+  71. HAIR, GROUP 1. Seven new styles, and all beat today's in both critiques. Long, crop and short go in after a small fix pass. The ponytail (loose from
+      the front), the buzz cut (looks bald in blonde and grey), the curls (roof shingles from behind) and the afro (a pinecone from behind) go in
+      once that one thing is redrawn. Next: bun, fringe, wavy, pigtails, side part and a braid.
+  72. TUCK EATS, LEANS AND LIES DOWN FACING YOU. All three go in after a fix pass. His growl from the side looked like a boar twice, so it's drawn new,
+      not patched. Awake and asleep must be told apart at night, because his watching warns the player.
