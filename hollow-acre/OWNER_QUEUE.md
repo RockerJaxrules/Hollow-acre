@@ -819,3 +819,11 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   73. EVERETT, IDA, JUNE AND CORA, ROUND 1. Shown mixed with today's, without names, both critics chose the new drawing of all four. June goes in now; Ida
       needs a neck side on, Everett a softer nose and slightly longer legs so that he reads as twelve, and Cora and Ida both feet when they walk
       towards you. Their sprites keep the modest neckline of your later rule; the lower one belongs to the chat portraits. Next: Nell, Orla, Della, Maud.
+  74. THE YOUNG WOMEN (owner: "Don't forget that the young women are meant to be hot with good cleavage and I mean the young adult ones not children
+      obviously but realistic"). This is the newest word and replaces "modest in the sprites" for them. The young adult women are drawn attractive,
+      with a natural figure and an open or low neckline, in their walking sprites and their chat portraits. Realistic: natural proportions, everyday
+      clothes that suit their work, ordinary poses, nothing sexual. Only women with a written adult age get it: Caitlyn (25), June, Nell so far; Tess,
+      Iris, Cora and Maud once the writer has given them one. Caitlyn follows a real person's photos, so she keeps the ordinary tank top already agreed
+      and nothing is exaggerated. Vera (16) and every child stay fully covered; the older women dress their age.
+  75. THE FIRST EVENING PASSES on a clean build of 10b1f158 on a computer and on a phone held both ways, with no errors. The next playtest waits for the
+      evening and chapter 2's errands in one sitting, a save made in the middle of an errand, and the walk down to the square.
