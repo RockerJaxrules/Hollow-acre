@@ -7212,10 +7212,36 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   shin. A long hem hides exactly those rows: end it at the knee, or lift it a row over the raised foot.
 - [P3 people r3] **A checker for the line**: every contour px is a deep step of its own material, or a plain fill for at most two px on the left
   or top; and the share of near-black px in one number. It found dozens of places where a sway or a breath had pulled a part off its cover.
-- [P3 people r3] **Two locks forward, the rest behind** solved long hair from the front: pink on the black top reads better than pink on grass,
-  and nothing hangs from the elbow. **Small and slight means narrower than her own head**: with the body wider than the head an old
-  woman is a dumpling at any height.
+- [P3 people r3, corrected by its critics] **Bright hair never crosses a dark top.** Two pink locks forward over a black
+  tank read as a pink top at 1x, in E and W above all. Long hair goes down the back and BEHIND the near arm; facing us one
+  strand may come forward, over the arm's side of the chest; the garment stays one block from armpit to belt.
 - [P3 people r3] A head that nods a frame after the body opens a row between chin and collar: the neck must be typed under both.
+- [P3 the people, SUN HAVEN'S TOWN MEASURED, for every townsperson] 26 to 30 of their standing townspeople facing us (human,
+  40 to 52 px tall) and 15 of their walks side on, measured px by px; study only, nothing traced. Ours are round 3's.
+  Widths are the fill between the lines. Check a new person against these before a critic does:
+  1. **THE FACE IS A CUP, not a box.** Skin widths from the chin row up: **4, 10, 12, 14, 14** (the women, almost without
+     exception; the widest 16). The men 4 to 8, 10, 12 to 14, 14, 14. The line steps in 3 px a side on the last row and one px a
+     side on each row above. Ours: Caitlyn 9, 15, 15, 15, 15; Agnes 11, 15, 17, 17, 17; the player 8, 11, 14, 14. The chin sits
+     at .56 of the height, 5 or 6 rows under the eyes.
+  2. **SIDE ON, the front edge against the nose's tip**, four rows above it to six below: **-1 -1 -1 0 | 0 | -1 -1 -2 -2 -3
+     -5** (medians). The nose is ONE px, two rows tall; the lips one px behind it, the chin two, and then it runs back under. Agnes had -3 at the
+     lips and -2 at the chin: a mouth that caves in under a nose is what reads as a witch.
+  3. **THE ARM: sleeve or upper arm 3 px of fill, the wrist 2, the hand 3** (with its lines 5, 4, 5), against 3 to 4 for the thigh.
+     The wrist is one or two rows and it is what makes the hand a hand. Caitlyn had 4, 3, 4, 4 against a thigh of 5.
+  4. **THE LID CARRIES THE LOOK.** About 12 px under L22 at each eye, the pupil among them: the upper lash 3 to 4 px wide and TWO rows
+     deep on the eye's own top, one dark px down the outer side, a row of plain skin, then the brow, 1 to 4 px. The eye itself is 3 px wide
+     and 2 or 3 tall. Of their six with glasses five wear them LOW: lash and eye are whole ABOVE the
+     frame, a cool lens with one glint under them; the sixth has full frames and a brow bar for a lash. Ours had a frame and no lid.
+     The mouth beside such eyes is 2 to 4 px, one soft step of the skin; Caitlyn's was 5 of dark red.
+  5. **HAIR STEPS.** The outline moves on 34 of the 64 rows of its two sides (35 to 43 for curls), and the longest straight stretch is
+     6 rows (medians). Caitlyn moved on 22 with 9 straight, Agnes on 18 with 9. Light hair is 4 or 5 steps with the shade turning COOL
+     or red and never only darker: blonde L81 h71, 64 h69, 48 h52, 29 h42; white L98, 84 h95, 69 h90, 52 h3, 32 h295.
+  6. **FOUR COLOUR FAMILIES in the clothes** (median 4 of red, orange, gold, green, blue, purple, light, grey, dark, each
+     6% or more): 23 of 29 have four or more, nobody one. A light one (collar, cuff, apron, blouse) lies against the main dark
+     one at the chest or the waist. Agnes was .90 purple and nothing else. The clothes run over 47 L steps, light to dark.
+  7. **THEY STAND EVEN; ONE THING BREAKS THEM.** The figure and its mirror differ by 7% (median; 20% at the top of it). A pose
+     isn't what makes them somebody: of 42, 15 have a hat, a scarf, a band or goggles, 5 a knot of hair on top, 7 hair that flies off in
+     tufts, 6 a thing in hand or on the back (two of them a cane), and 12, ten of them men, none of these. Caitlyn's hand on hip differed by 29%.
 - [P3 the men r1, the head concept's verdict] **A beard's TOP EDGE is the mouth's expression**: higher at both ends than in the
   middle is a grin, whatever the lip does. Run the cheeks' skin lower at the sides than under the nose, so the edge arches;
   then a closed lip, 3 px facing S and 2 side on, a step darker than the shaded skin, with beard on every side of it. The same
