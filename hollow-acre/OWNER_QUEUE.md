@@ -697,4 +697,8 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
         charcoal-brown and his cap a worn, darker red. The owner can overturn this.
       - Caitlyn's likeness to her photos comes first: grey-green eyes, but clearly not the player's green.
       - Hale gets a pastor's collar tab and a small Bible, so he isn't mistaken for the gravedigger. Silas goes back to being thin.
+  42. THE TOWNSFOLK AS STAND-INS: a townsperson who beats today's in both critiques goes into the rebuild (?v3=1) before passing, as decision 40 does for the
+      yard. The normal game changes only on a pass. Caitlyn and Agnes, round 2: 6 / 6 and 6 / 6.5 (bars 7.5 and 7), so NOT PASSED, but better than
+      today's and than round 1 in both. The artist's additions, which the owner can cut: Agnes's lavender shawl and bun ribbon, Caitlyn's belt and
+      rolled cuffs, and her long black cardigan at the funeral.
 
