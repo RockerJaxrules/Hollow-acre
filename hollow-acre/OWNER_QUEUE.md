@@ -649,4 +649,13 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
         | 5 to 12, the endings, the epilogue | no | no | no |
   33. HATS PAUSED after round 4: none passed (the witch hat 7.0 and 6.5 against 7.0 and 7.5). The crop and the pixie paused after their
       third concept round. The verdicts are saved for when they resume.
+  34. FEWER AT ONCE, SO SOMETHING GETS FINISHED (coordinator). Twenty-two workers used a whole 5-hour allowance in under half an
+      hour, and nearly all of them stopped in the middle of a step. From here about nine run at once:
+      - the new valley, the story's opening, the cutscenes, the Keeper and the Hollow, crafting, the scripts for chapters 2 to 4,
+        the creatures' art and the farmhouse yard, so every part of the game keeps moving;
+      - the axe's install, which is nearly done.
+      The character art waits until the first evening can be played. Then the tools come back first, facing front and back. All its
+      verdicts are saved.
+  35. THE MAN'S NEW HEAD: option C, cropped brown hair and a full short beard (6.0; the others 5.5, 4.5, 4.0). It is a rough concept,
+      not a pass. His mouth must be closed first (it can read as a grin), then he is drawn in full.
 
