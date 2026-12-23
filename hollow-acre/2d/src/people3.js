@@ -5,12 +5,13 @@
    A new person: draw them, `python3 -I people.py install <2d>/spr/v3/people`, and add one line here. Nothing else.
    Until both of a person's pictures are in, or if one is missing, they are today's sprite, whole. A pose nobody has drawn yet is their
    standing: never today's sheet for a moment. The switch off: no request, nothing wrapped. ================= */
-// h: their height in px. fps: the walk's frames a second where the ground they cover isn't known (known, it is 3 px a frame). eye: where
+// h: their height in px. fps: the walk's frames a second where the ground they cover isn't known (known, it is
+// fpm: that many frames to a metre of 32 px, 3 px a frame unless they say; ns: the same walking N and S). eye: where
 // their eyes glow at night, from the feet: the row, the eye facing W and E, and the two facing S if they aren't at -5 and 4. hand: the
 // hand that holds things, from the feet. sit:1 once there is a sit. book:1 if their sheet has a book in hand already
 const PEOPLE3={
-  mae:pe3Row('mae',{h:46,fps:10,eye:[-32,-5,5],hand:{S:[-9,-11],N:[10,-11],E:[0,-11],W:[1,-13]}}),
-  agnes:pe3Row('agnes',{h:45,fps:8,eye:[-25,-6,6],hand:{S:[0,-10],N:[0,-12],E:[7,-9],W:[-6,-9]}}),
+  mae:pe3Row('mae',{h:46,fps:10,ns:13.3,eye:[-32,-5,5],hand:{S:[-9,-11],N:[10,-11],E:[0,-11],W:[1,-13]}}),
+  agnes:pe3Row('agnes',{h:43,fps:8,fpm:13.3,eye:[-23,-6,6],hand:{S:[0,-8],N:[0,-10],E:[7,-8],W:[-6,-8]}}),
   // stand-ins until the men pass their critics (drawn in reset/people_m_w.py)
   hale:pe3Row('hale',{h:53,fps:7,eye:[-34,-5,5,-4,4],hand:{S:[-8,-12],N:[0,-13],E:[4,-12],W:[-6,-12]},book:1}),
   hollis:pe3Row('hollis',{h:49,fps:9,eye:[-33,-6,6,-4,2],hand:{S:[-12,-10],N:[12,-10],E:[4,-12],W:[-4,-12]}}),
@@ -28,7 +29,7 @@ function pe3Load(id){const q=PEOPLE3[id];let left=2;for(const [n,f] of [[q.s,id]
 // the walk's frame, by the ground they really cover, so a planted foot stays where it is put. Hurried along faster than about 1.7 m a second
 // (the story walks its guides at 2.4) the legs would blur: never more than 18 frames a second, about today's pace, and the feet slip a little
 function pe3Step(id,t,q){const n=npcById(id);if(!n||!n.vis||n.t!==t)return t*q.fps;
-  const w=performance.now(),p=PE3.at[id]||(PE3.at[id]={f:0,x:n.x,z:n.z,w}),s=Math.hypot(n.x-p.x,n.z-p.z);if(s<1)p.f+=Math.min(s*q.fpm,(w-p.w)*.018);p.x=n.x;p.z=n.z;p.w=w;return p.f;}
+  const w=performance.now(),p=PE3.at[id]||(PE3.at[id]={f:0,x:n.x,z:n.z,w}),s=Math.hypot(n.x-p.x,n.z-p.z),k=Math.abs(n.z-p.z)>Math.abs(n.x-p.x)&&q.ns||q.fpm;if(s<1)p.f+=Math.min(s*k,(w-p.w)*.018);p.x=n.x;p.z=n.z;p.w=w;return p.f;}
 if(V3.on){
   {const _f=frameOf;frameOf=function(name,clip,t){const q=clip==='walk'&&PE3.on[name];return q?q.walk[0]+Math.floor(pe3Step(name,t,q))%q.walk[1]:_f.apply(this,arguments);};}
   // the drawn mourning clothes, where the recolour was asked for

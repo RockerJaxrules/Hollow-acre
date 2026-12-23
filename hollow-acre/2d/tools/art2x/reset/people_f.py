@@ -187,12 +187,12 @@ aacaaddcaaaa.
 ACDEEDDA
 ACDEEDA.
 ACDEDA..
-BCDEA...
-BDEDA...
-BhDA....
-shhr....
+BDhDA...
+shhhA...
 suhr....
 suur....
+suur....
+suvr....
 suvr....
 sutr....
 .str....
@@ -235,11 +235,11 @@ e4332m
 BEFEDCA..
 .BEFEDA..
 ..BFEDCA.
-...BEEDA.
-...BEDCA.
 ...BEDhA.
 ...BDhhA.
 ...shuhr.
+...suuhr.
+...suhur.
 ...suhur.
 ...suvur.
 ...suvtr.
@@ -330,12 +330,12 @@ BEEEDDCDEDCAmm2211m.....
         ('tail', 10, 37, """
 BEFEDDCDEDCA
 VFEDDCDEEDCA
-EFEDDCDEEDCA
-BhEDCDEEDCA.
+BhhDDCDEEDCA
 shhDCDEEDhA.
-suhhDCEEhhr.
-.suuhhEEhtr.
-.suvuthhutr.
+suhhDCDEhhr.
+suuhhDEEhtr.
+.suvuhhhutr.
+.suvutshutr.
 .stvutshutr.
 ..suvutsutr.
 ..stuutsutr.
@@ -369,11 +369,11 @@ e4432m..
 BDEEDCA.
 .BEFDCA.
 ..BEEDA.
-...BEDCA
 ...BEDhA
 ...BDhhA
 ...shuhr
 ...suuhr
+...suutr
 ....suur
 ....suvr
 ....sutr
@@ -467,15 +467,15 @@ BEFFEDCCDEFFEDCBCDEEDCBA
         ('tail', 13, 37, """
 BEEEDCCDEFFEDCBCDEEDCA
 BDEEDCCDEFFEDCBCDEEDCA
-.BEEEDCCDEFEDCBCDEDCA.
-..BEEDCCDEFEDCBCDEDCA.
-...BEhDCCDEFEDCBCDEhA.
-....shhhDCDEFEDCBChhr.
-....suuhhCDEFEDCBhuhr.
-....suvuthCDEEDChuutr.
+.BhEEDCCDEFEDCBCDEhCA.
+..shhDCCDEFEDCBCDhhur.
+...suhhDCDEFEDCBhhuur.
+....suuhhCDEFEDChhuur.
+....suvuthCDEEDhuuutr.
 ....suvuuthDEEDhsuutr.
 ....stuvutshEEhtsuutr.
-.....suvuttsuhutsutr..
+....suuvuttshhuttsutr.
+.....suvuttsuuvutstr..
 .....stuuttsuvutrstr..
 ......suuttrsuvutrr...
 .......suttrsuvutr....
@@ -540,13 +540,13 @@ e43kjj3k3333ABDDDCCDDBA
 """),
         ('tail', 25, 37, """
 AABCDEEDDDBA
-.ABCDEEDChBA
-.ABCDEFDChhA
-.ABChEFEDhur
-..rhhDEEhuur
+.ABCDEEDhhhA
+.ABChEFEhhur
+.ArhhDEEhuur
 ..rsthEEtuur
 ..rstuhhtuvr
-..rstuuhtuur
+..rstuuhtuvr
+..rstuuutuur
 ...rsuvustur
 ...rsuvusttr
 ...rstuvutsr
@@ -576,11 +576,11 @@ e44332m...
 ...BDEEDA
 ..BEEDCA.
 .BEEDA...
-BEDCA....
 BEDhA....
 BDhhA....
 shuhr....
 suuhr....
+suuvr....
 suvr.....
 suur.....
 str......
@@ -615,12 +615,12 @@ e3232m......
 BEFEDCA..
 .BEFEDA..
 ..BFEDCA.
-...BEEDA.
-...BEDCA.
-...BEDhA.
 ...BEDhA.
 ...BDhhA.
 ...shuhr.
+...shuhr.
+...suuhr.
+...suhur.
 ...suhur.
 ...suvur.
 ...suvtr.
@@ -635,13 +635,13 @@ BEFEDCA..
 ACDEEDDA
 ACDEEDA.
 ACDEDA..
-BCDEA...
-BDEDA...
-BDEDA...
-BhDA....
-shhr....
+BDhDA...
+shhhA...
+shhhA...
 suhr....
 suur....
+suur....
+suvr....
 suvr....
 sutr....
 .str....
@@ -657,13 +657,13 @@ AAA
         'tail_b': (10, 37, """
 BEFEDDCDEDCA
 VFEDDCDEEDCA
-EFEDDCDEEDCA
-BhEDCDEEDCA.
+BhhDDCDEEDCA
 shhDCDEEDhA.
-suhhDCEEhhr.
-suhhDCEEhhr.
-.suuhhEEhtr.
-.suvuthhutr.
+suhhDCDEhhr.
+suuhhDEEhtr.
+suuhhDEEhtr.
+.suvuhhhutr.
+.suvutshutr.
 .stvutshutr.
 ..suvutsutr.
 ..stuutsutr.
@@ -679,12 +679,12 @@ suhhDCEEhhr.
 BDEEDCA.
 .BEFDCA.
 ..BEEDA.
-...BEDCA
 ...BEDhA
-...BEDhA
+...BDhhA
 ...BDhhA
 ...shuhr
 ...suuhr
+...suutr
 ....suur
 ....suvr
 ....sutr
@@ -709,16 +709,16 @@ e4332m..
         'tail_b': (13, 37, """
 BEEEDCCDEFFEDCBCDEEDCA
 BDEEDCCDEFFEDCBCDEEDCA
-.BEEEDCCDEFEDCBCDEDCA.
-..BEEDCCDEFEDCBCDEDCA.
-...BEhDCCDEFEDCBCDEhA.
-....shhhDCDEFEDCBChhr.
-....shhhDCDEFEDCBChhr.
-....suuhhCDEFEDCBhuhr.
-....suvuthCDEEDChuutr.
+.BhEEDCCDEFEDCBCDEhCA.
+..shhDCCDEFEDCBCDhhur.
+...suhhDCDEFEDCBhhuur.
+....suuhhCDEFEDChhuur.
+....suuhhCDEFEDChhuur.
+....suvuthCDEEDhuuutr.
 ....suvuuthDEEDhsuutr.
 ....stuvutshEEhtsuutr.
-.....suvuttsuhutsutr..
+....suuvuttshhuttsutr.
+.....suvuttsuuvutstr..
 .....stuuttsuvutrstr..
 ......suuttrsuvutrr...
 .......suttrsuvutr....
@@ -751,14 +751,14 @@ e44332m...
 """),
         'tail_b': (25, 37, """
 AABCDEEDDDBA
-.ABCDEEDChBA
-.ABCDEFDChhA
-.ABChEFEDhur
-..rhhDEEhuur
-..rhhDEEhuur
+.ABCDEEDhhhA
+.ABChEFEhhur
+.ArhhDEEhuur
+..rsthEEtuur
 ..rsthEEtuur
 ..rstuhhtuvr
-..rstuuhtuur
+..rstuuhtuvr
+..rstuuutuur
 ...rsuvustur
 ...rsuvusttr
 ...rstuvutsr
@@ -773,12 +773,12 @@ AABCDEEDDDBA
 ...BDEEDA
 ..BEEDCA.
 .BEEDA...
-BEDCA....
 BEDhA....
-BEDhA....
+BDhhA....
 BDhhA....
 shuhr....
 suuhr....
+suuvr....
 suvr.....
 suur.....
 str......
@@ -1780,7 +1780,7 @@ mmmmZYXXlllllYXXWll
 cffdc...........cddda
 fffddc.........cdddca
 fffdddc.......cdddcca
-cffdcyyyyyxyyyyyydcca
+cffdcyyyyyxyyyycdddca
 cffddfcyyxnxyycdddcca
 cfddddffcxnxcdddddcca
 cfdddddffcacdddddccca
@@ -2013,7 +2013,7 @@ VVVV.....VVVV
 cffdc...........cddda
 fffddc.........cdddca
 fffdddc.......cdddcca
-cffdcyyyyyxyyyyyydcca
+cffdcyyyyyxyyyycdddca
 cffddfcyyxnxyycdddcca
 cfddddffcxnxcdddddcca
 cfdcddddddffcacddcdca
@@ -2028,7 +2028,7 @@ mqnncanyy43332xxacnml
 cffdc...........cddda
 fffddc.........cdddca
 fffdddc.......cdddcca
-cffdcyyyyyxyyyyyydcca
+cffdcyyyyyxyyyycdddca
 cffddfcyyxnxyycdddcca
 cfddddffcxnxcdddddcca
 cfdddddffcacdddddccca
@@ -2166,7 +2166,7 @@ IDLE['agnes'] = {
 }
 # the walk: slow short steps, 8 frames a second. The hands stay folded, the body dips on each step and the head nods and sways a
 # frame after it. S and N: a planted foot comes back a row a frame, and the hem hangs a row higher over the lifted one, which
-# stays in sight; side on a planted shoe goes back 2 px a frame and the hem is pushed out by the knee
+# stays in sight; side on a planted shoe goes back 2.4 px a frame (Caitlyn's 3) and the hem is pushed out by the knee
 STEPS['agnes'] = {
     'S': {
         'skirt_rest': (15, 55, """
@@ -2369,43 +2369,43 @@ oooooooo
 }
 WALK['agnes'] = {
     'S': [
-        [('neck', 0, 0), ('shoe_up', 27, -1), ('shoe_down', 19, 0), ('skirt_l', 0, 0), ('body', 0, 0), ('head', 0, 0)],
-        [('neck', -1, 1), ('shoe_up', 27, -2), ('shoe_down', 19, -1), ('skirt_l', -1, 1), ('body', -1, 1), ('head', 0, 0)],
+        [('neck', 0, 0), ('shoe_up', 27, -1), ('shoe_down', 19, 1), ('skirt_l', 0, 0), ('body', 0, 0), ('head', 0, 0)],
+        [('neck', -1, 1), ('shoe_up', 27, -2), ('shoe_down', 19, 0), ('skirt_l', -1, 1), ('body', -1, 1), ('head', 0, 0)],
         [('neck', -1, 0), ('shoe_up', 27, -2), ('shoe_down', 19, -2), ('skirt_rest', -1, 0), ('body', -1, 0), ('head', -1, 1)],
         [('neck', 0, 0), ('shoe_down', 27, -1), ('shoe_down', 19, -3), ('skirt_r', 0, 0), ('body', 0, 0), ('head', -1, 0)],
-        [('neck', 0, 0), ('shoe_up', 18, -1), ('shoe_down', 26, 0), ('skirt_r', 0, 0), ('body', 0, 0), ('head', 0, 0)],
-        [('neck', 1, 1), ('shoe_up', 18, -2), ('shoe_down', 26, -1), ('skirt_r', 1, 1), ('body', 1, 1), ('head', 0, 0)],
+        [('neck', 0, 0), ('shoe_up', 18, -1), ('shoe_down', 26, 1), ('skirt_r', 0, 0), ('body', 0, 0), ('head', 0, 0)],
+        [('neck', 1, 1), ('shoe_up', 18, -2), ('shoe_down', 26, 0), ('skirt_r', 1, 1), ('body', 1, 1), ('head', 0, 0)],
         [('neck', 1, 0), ('shoe_up', 18, -2), ('shoe_down', 26, -2), ('skirt_rest', 1, 0), ('body', 1, 0), ('head', 1, 1)],
         [('neck', 0, 0), ('shoe_down', 18, -1), ('shoe_down', 26, -3), ('skirt_l', 0, 0), ('body', 0, 0), ('head', 1, 0)],
     ],
     'E': [
-        [('neck', 0, 0), ('far_toe', 16, 0), ('near_heel', 24, 0), ('skirt_step', 0, 0), ('body', 0, 0), ('head', 0, 0)],
-        [('neck', 0, 1), ('far_toe', 16, 0), ('near_flat', 22, 0), ('skirt_rest', 0, 1), ('body', 0, 1), ('head', 0, 0)],
-        [('neck', 0, 0), ('far_pass', 18, 0), ('near_flat', 20, 0), ('skirt_rest', 0, 0), ('body', 0, 0), ('head', 0, 1)],
-        [('neck', 0, 0), ('far_heel', 22, 0), ('near_flat', 18, 0), ('skirt_step', 0, 0), ('body', 0, 0), ('head', 0, 0)],
-        [('neck', 0, 0), ('far_heel', 24, 0), ('near_toe', 16, 0), ('skirt_step', 0, 0), ('body', 0, 0), ('head', 0, 0)],
-        [('neck', 0, 1), ('far_flat', 22, 0), ('near_toe', 16, 0), ('skirt_rest', 0, 1), ('body', 0, 1), ('head', 0, 0)],
-        [('neck', 0, 0), ('far_flat', 20, 0), ('near_pass', 18, 0), ('skirt_rest', 0, 0), ('body', 0, 0), ('head', 0, 1)],
-        [('neck', 0, 0), ('far_flat', 18, 0), ('near_heel', 22, 0), ('skirt_step', 0, 0), ('body', 0, 0), ('head', 0, 0)],
+        [('neck', 0, 0), ('far_toe', 15, 0), ('near_heel', 25, 0), ('skirt_step', 0, 0), ('body', 0, 0), ('head', 0, 0)],
+        [('neck', 0, 1), ('far_toe', 16, 0), ('near_flat', 23, 0), ('skirt_rest', 0, 1), ('body', 0, 1), ('head', 0, 0)],
+        [('neck', 0, 0), ('far_pass', 19, 0), ('near_flat', 20, 0), ('skirt_rest', 0, 0), ('body', 0, 0), ('head', 0, 1)],
+        [('neck', 0, 0), ('far_heel', 23, 0), ('near_flat', 18, 0), ('skirt_step', 0, 0), ('body', 0, 0), ('head', 0, 0)],
+        [('neck', 0, 0), ('far_heel', 25, 0), ('near_toe', 15, 0), ('skirt_step', 0, 0), ('body', 0, 0), ('head', 0, 0)],
+        [('neck', 0, 1), ('far_flat', 23, 0), ('near_toe', 16, 0), ('skirt_rest', 0, 1), ('body', 0, 1), ('head', 0, 0)],
+        [('neck', 0, 0), ('far_flat', 20, 0), ('near_pass', 19, 0), ('skirt_rest', 0, 0), ('body', 0, 0), ('head', 0, 1)],
+        [('neck', 0, 0), ('far_flat', 18, 0), ('near_heel', 23, 0), ('skirt_step', 0, 0), ('body', 0, 0), ('head', 0, 0)],
     ],
     'N': [
-        [('head', 0, 0), ('shoe_up', 27, -1), ('shoe_down', 19, 0), ('skirt_l', 0, 0), ('body', 0, 0)],
+        [('head', 0, 0), ('shoe_up', 27, -1), ('shoe_down', 19, 1), ('skirt_l', 0, 0), ('body', 0, 0)],
         [('head', 0, 0), ('shoe_down', 18, -1), ('shoe_down', 26, -3), ('skirt_l', 1, 1), ('body', 1, 1)],
         [('head', 1, 1), ('shoe_up', 18, -2), ('shoe_down', 26, -2), ('skirt_rest', 1, 0), ('body', 1, 0)],
-        [('head', 1, 0), ('shoe_up', 18, -2), ('shoe_down', 26, -1), ('skirt_r', 0, 0), ('body', 0, 0)],
-        [('head', 0, 0), ('shoe_up', 18, -1), ('shoe_down', 26, 0), ('skirt_r', 0, 0), ('body', 0, 0)],
+        [('head', 1, 0), ('shoe_up', 18, -2), ('shoe_down', 26, 0), ('skirt_r', 0, 0), ('body', 0, 0)],
+        [('head', 0, 0), ('shoe_up', 18, -1), ('shoe_down', 26, 1), ('skirt_r', 0, 0), ('body', 0, 0)],
         [('head', 0, 0), ('shoe_down', 27, -1), ('shoe_down', 19, -3), ('skirt_r', -1, 1), ('body', -1, 1)],
         [('head', -1, 1), ('shoe_up', 27, -2), ('shoe_down', 19, -2), ('skirt_rest', -1, 0), ('body', -1, 0)],
-        [('head', -1, 0), ('shoe_up', 27, -2), ('shoe_down', 19, -1), ('skirt_l', 0, 0), ('body', 0, 0)],
+        [('head', -1, 0), ('shoe_up', 27, -2), ('shoe_down', 19, 0), ('skirt_l', 0, 0), ('body', 0, 0)],
     ],
     'W': [
-        [('neck', 0, 0), ('far_toe', 26, 0), ('near_heel', 18, 0), ('skirt_step', 0, 0), ('body', 0, 0), ('head', 0, 0)],
-        [('neck', 0, 1), ('far_toe', 26, 0), ('near_flat', 20, 0), ('skirt_rest', 0, 1), ('body', 0, 1), ('head', 0, 0)],
-        [('neck', 0, 0), ('far_pass', 24, 0), ('near_flat', 22, 0), ('skirt_rest', 0, 0), ('body', 0, 0), ('head', 0, 1)],
-        [('neck', 0, 0), ('far_heel', 20, 0), ('near_flat', 24, 0), ('skirt_step', 0, 0), ('body', 0, 0), ('head', 0, 0)],
-        [('neck', 0, 0), ('far_heel', 18, 0), ('near_toe', 26, 0), ('skirt_step', 0, 0), ('body', 0, 0), ('head', 0, 0)],
-        [('neck', 0, 1), ('far_flat', 20, 0), ('near_toe', 26, 0), ('skirt_rest', 0, 1), ('body', 0, 1), ('head', 0, 0)],
-        [('neck', 0, 0), ('far_flat', 22, 0), ('near_pass', 24, 0), ('skirt_rest', 0, 0), ('body', 0, 0), ('head', 0, 1)],
-        [('neck', 0, 0), ('far_flat', 24, 0), ('near_heel', 20, 0), ('skirt_step', 0, 0), ('body', 0, 0), ('head', 0, 0)],
+        [('neck', 0, 0), ('far_toe', 27, 0), ('near_heel', 17, 0), ('skirt_step', 0, 0), ('body', 0, 0), ('head', 0, 0)],
+        [('neck', 0, 1), ('far_toe', 26, 0), ('near_flat', 19, 0), ('skirt_rest', 0, 1), ('body', 0, 1), ('head', 0, 0)],
+        [('neck', 0, 0), ('far_pass', 23, 0), ('near_flat', 22, 0), ('skirt_rest', 0, 0), ('body', 0, 0), ('head', 0, 1)],
+        [('neck', 0, 0), ('far_heel', 19, 0), ('near_flat', 24, 0), ('skirt_step', 0, 0), ('body', 0, 0), ('head', 0, 0)],
+        [('neck', 0, 0), ('far_heel', 17, 0), ('near_toe', 27, 0), ('skirt_step', 0, 0), ('body', 0, 0), ('head', 0, 0)],
+        [('neck', 0, 1), ('far_flat', 19, 0), ('near_toe', 26, 0), ('skirt_rest', 0, 1), ('body', 0, 1), ('head', 0, 0)],
+        [('neck', 0, 0), ('far_flat', 22, 0), ('near_pass', 23, 0), ('skirt_rest', 0, 0), ('body', 0, 0), ('head', 0, 1)],
+        [('neck', 0, 0), ('far_flat', 24, 0), ('near_heel', 19, 0), ('skirt_step', 0, 0), ('body', 0, 0), ('head', 0, 0)],
     ],
 }

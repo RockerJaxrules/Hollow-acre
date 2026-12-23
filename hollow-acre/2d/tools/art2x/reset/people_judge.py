@@ -8,7 +8,8 @@
   <person>_values_4x          the same sheet in four flat values; <person>_grey_4x in grey; <person>_night_4x under the moon grade
   <person>_idle_4x, .gif      the idle's four frames (rest, the breath twice, the blink) facing S E N W; the loop as the game plays it (3 a second, one blink in three)
   <person>_walk_1x / _4x      the walk's 8 frames facing S E N W, each new row over the round before's (where it had one)
-  <person>_walk.gif           the four walks at the frame rate asked for (FPS), the farm's grass going by at GROUND px a frame, so a sliding foot shows
+  <person>_walk_SN.gif, _EW   the walks at the frame rate asked for (FPS), the farm's grass going by at GROUND px a frame, so a sliding foot shows
+  <person>_today_1x / _4x     today's own sprite, every frame whole: standing and the walk's eight, facing S E N W
   ground_track_4x, .txt       side on, the feet of each frame laid where they fall on the ground: a planted foot stays between the same two lines
   outlines_1x / _4x           her and them as solid shapes, S E N W
   scale_1x / _3x              them beside her on the farm's grass, S and then E; then the round before, then today's
@@ -24,9 +25,10 @@ import people as P
 from creatures_judge import grid
 
 F = 'SENW'
-PREV = 'e5e464f4'                              # the round before, read from git
+PREV = 'ed266159'                              # the round before, read from git
 FPS = {'mae': 10, 'agnes': 8}                  # the walk's frames a second
-GROUND = 3                                     # px of ground a frame, both: 0.94 and 0.75 metres a second (32 px a metre)
+# px of ground a frame, as the game steps them (src/people3.js: fpm and ns, frames to a metre of 32 px)
+GROUND = {'mae': {'E': 3, 'W': 3, 'S': 2.4, 'N': 2.4}, 'agnes': dict.fromkeys('SENW', 2.4)}
 
 
 def before():
@@ -43,14 +45,14 @@ def before():
     return m
 
 
-def loop(who, path, s=3):
-    """the four walks side by side, the ground going by under each: 64 frames, one turn of the 192 px grass"""
+def loop(who, faces, path, s=3):
+    """two walks side by side, the ground going by under each: whole walks, until the 192 px grass has come round"""
     d = {'S': (0, 1), 'E': (1, 0), 'N': (0, -1), 'W': (-1, 0)}
-    fr = []
-    for k in range(64):
+    fr, px = [], GROUND[who][faces[0]]
+    for k in range(int(round(192 / px))):
         out = []
-        for f in F:
-            g = K.farm_ground(56, 72, (d[f][0] * GROUND * k) % 192, (d[f][1] * GROUND * k) % 192)
+        for f in faces:
+            g = K.farm_ground(56, 72, int(round(d[f][0] * px * k)) % 192, int(round(d[f][1] * px * k)) % 192)
             K.foot_shadow(g, 28, 64, 9)
             K.over(g, P.walk_rgba(who, f, k % 8 + 1), 4, 4)
             out.append(g)
@@ -60,17 +62,18 @@ def loop(who, path, s=3):
 
 
 def track(out):
-    """side on: each frame's feet at their place on the ground, one row a frame, a line every GROUND px"""
+    """side on: each frame's feet at their place on the ground, one row a frame, a line for each frame's ground"""
     s, rows, text = 4, [], []
     for who in P.IDS:
         for f in 'EW':
-            g = 1 if f == 'E' else -1
-            im = np.full((8 * 9, 48 + 7 * GROUND, 3), 236, np.uint8)
-            im[:, ::GROUND] = (214, 210, 202)
+            g, px = 1 if f == 'E' else -1, GROUND[who][f]
+            far = int(round(7 * px))
+            im = np.full((8 * 9, 48 + far, 3), 236, np.uint8)
+            im[:, [int(round(i * px)) for i in range(int((47 + far) / px))]] = (214, 210, 202)
             soles = []
             for k in range(8):
                 a = P.walk_rgba(who, f, k + 1)[55:63]
-                x = g * GROUND * k + (0 if g > 0 else 7 * GROUND)
+                x = int(round(px * k)) if g > 0 else far - int(round(px * k))
                 cell = im[k * 9:k * 9 + 8, x:x + 48]
                 m = a[..., 3] > 0
                 cell[m] = a[..., :3][m]
@@ -78,12 +81,12 @@ def track(out):
                 runs = [(int(r[0]), int(r[-1])) for r in np.split(xs, np.where(np.diff(xs) > 1)[0] + 1)] if len(xs) else []
                 soles.append([(p + x, q + x) for p, q in runs])
             rows.append(im)
-            text.append('%s facing %s, %d px of ground a frame, %d frames a second (%.2f m/s): what touches the ground (first and last px '
-                        'on the ground\'s own ruler), frame by frame' % (P.NAMES[who], f, GROUND, FPS[who], GROUND * FPS[who] / 32))
+            text.append('%s facing %s, %g px of ground a frame, %d frames a second (%.2f m/s): what touches the ground (first and last px '
+                        'on the ground\'s own ruler), frame by frame' % (P.NAMES[who], f, px, FPS[who], px * FPS[who] / 32))
             text += ['  frame %d  %s' % (k + 1, '  '.join('%d-%d' % r for r in v)) for k, v in enumerate(soles)]
         for f in 'SN':
             v = [int(np.where((P.walk_chars(who, f, k) != '.').any(1))[0].max()) for k in range(1, 9)]
-            text.append('%s facing %s: the lower sole\'s row by frame %s' % (P.NAMES[who], f, v))
+            text.append('%s facing %s, %g px of ground a frame: the lower sole\'s row by frame %s' % (P.NAMES[who], f, GROUND[who][f], v))
     w = max(r.shape[1] for r in rows)
     pad = [np.pad(r, ((0, 0), (0, w + 6 - r.shape[1]), (0, 0)), constant_values=110) for r in rows]
     im = Image.fromarray(np.vstack([np.hstack(pad[i:i + 2] + ([] if i + 1 < len(pad) else [pad[i]])) for i in range(0, len(pad), 2)]))
@@ -169,7 +172,11 @@ def main(out):
                     labs.append(tag + f)
         for s in (1, 4):
             grid(rows, labs, [str(k) for k in range(1, 9)], s, 48).save(j('%s_walk_%dx.png' % (name, s)))
-        loop(w, j(name + '_walk.gif'))
+        for faces in ('SN', 'EW'):
+            loop(w, faces, j('%s_walk_%s.gif' % (name, faces)))
+        own = [[P.today(w, f)] + [P.today(w, f, k, 'walk') for k in range(1, 9)] for f in F]
+        for s in (1, 4):
+            grid(own, list(F), ['stand'] + [str(k) for k in range(1, 9)], s, 40).save(j('%s_today_%dx.png' % (name, s)))
     track(out)
     people = [[P.her(f) for f in F]] + [[P.rgba(w, f) for f in F] for w in P.IDS]
     for s in (1, 4):
