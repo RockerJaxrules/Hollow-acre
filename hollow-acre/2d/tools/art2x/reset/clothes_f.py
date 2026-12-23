@@ -6235,29 +6235,29 @@ ITEM_SLOT['puffer'] = ('outer', 'pl_outer_puffer', _OUTER_SLOT)
 ITEM_PAL['puffer'] = {'r': '#3a1610', 's': '#6e2a1e', 't': '#a8442e', 'u': '#d4704e'}
 OUTER_OVER['puffer'] = 'tee'
 
-# ---- THE PEACOAT, round 1 (batch b1). Navy wool over the LONG TEE, double-breasted, thigh length: wide lapels in the light
-# step open on the long tee to a V at the chest, a notch where the collar meets each lapel; the front edge left of centre to
-# the hem (a lit edge over a dark line); two columns of brass buttons (the second ramp, outer2); a slanted pocket welt each
-# side as a short tapered shade; full sleeves (the jacket's). From behind a broad collar across the shoulders over a shade
-# row, the left blade lit, a centre seam to a vent at the hem. Side on the collar at the nape, the lapel lit at the chest,
-# two buttons on the front edge.
+# ---- THE PEACOAT, round 1 + fix pass (batch b1; a stand-in after one fix pass). Navy wool over the LONG TEE,
+# double-breasted, thigh length: the overlap off-centre to her right (a shadow under the edge and its lit face), wide lapels
+# in the light step open on the long tee down to the chest with a notch at the collar, two columns of brass buttons either
+# side of the centre (the second ramp, outer2). Its own sleeve: a turned-back cuff (the fold a dark line across, a lit row, a
+# shade row with a brass button). From behind a broad collar across the shoulders over a shade row, the left blade lit, a
+# centre seam to a vent. Side on a lapel band down the front edge over the long tee, two buttons, the hem in shade.
 _PEA_S = (15, 37, """
 ..ooooo.....oooo..
 .otuuuu.....uuuso.
-.ottuuu.....uutso.
-.ottouuu....uuoso.
-.ottttuu...uutsso.
-.otttttuu..uttsso.
-.outttturtttttsso.
-.outtnturttttnsso.
-.outtlturttttlsso.
-.outttturttttssso.
-.outstturttsstsso.
-.outstturttsstsso.
-.outtnturtttsnsso.
-.outtlturtttslsso.
-.outttturttssssso.
-.ossssssrssssssso.
+.ottuuu....uuuuso.
+.ottouu...uuuuoso.
+.otttu..uuuuttsso.
+.otttu.uuuutttsso.
+.ottruuuutttttsso.
+.outrutttttttssso.
+.outruntttttnssso.
+.outrultttttlssso.
+.outruttttttsssso.
+.outrutttttssssso.
+.outruntttttnssso.
+.outrultttttlssso.
+.outrutttttttssso.
+.ossrusssssssssso.
 .oooooooooooooooo.
 """)
 _PEA_N = (15, 37, """
@@ -6283,39 +6283,88 @@ _PEA_E = (16, 37, """
 ...ooooooo........
 ..ouuutttttuuso...
 .ouuutttttuuuso...
-.ossssssssouuso...
-.outtttttttuuo....
-.outttttttttsso...
-.outttttttttsso...
-.outttttttttnso...
-.outttttttttlso...
-.outttttttttsso...
-.outttttssttsso...
-.outttttssttsso...
-.outttttttttnso...
-.outtttttttslso...
-.outtttttttssso...
-.osssssssssssso...
-.oooooooooooooo...
+.osssssssstuuuo...
+.outttttttttuuuo..
+.outtttttttttuuo..
+.outtttttttttuuo..
+.outtttttttttuuo..
+.outtttttttttuuo..
+.outttttttttssso..
+.outttttttttsnso..
+.outtttttttsslso..
+.outttttttttssso..
+.outttttttttsnso..
+.outttttttttslso..
+.ossssssssssssso..
+.ooooooooooooooo..
 """)
 _PEA_W = (16, 37, """
 ........ooooooo...
 ...ouuutttttuuuo..
 ...ouuuutttttuuuo.
-...ouuuouuuuuuuuo.
-....ouuttttttttso.
-...ouutttttttttso.
-...ouutttttttttso.
-...ountttttttttso.
-...oultttttttttso.
-...ouutttttttttso.
-...ouuttuutttttso.
-...ouuttuutttttso.
-...ountttttttttso.
-...ouluttttttttso.
-...ouuuttttttttso.
-...ouuuuuuuuuuuuo.
-...oooooooooooooo.
+...ouuutuuuuuuuuo.
+..ouuutttttttttso.
+..ouuttttttttttso.
+..ouuttttttttttso.
+..ouuttttttttttso.
+..ouuttttttttttso.
+..ouuutttttttttso.
+..ounutttttttttso.
+..ouluuttttttttso.
+..ouuutttttttttso.
+..ounutttttttttso.
+..oulutttttttttso.
+..ossssssssssssso.
+..ooooooooooooooo.
+""")
+_PEA_FRONT_E0 = (16, 37, """
+.....ooooo.
+.....ouuuto
+....ouuutto
+...ouuuttso
+..ouuttso..
+.ouuttso...
+ooooooo....
+ouuuuuo....
+osnssso....
+.oooo......
+""")
+_PEA_FRONT_N0 = (11, 37, """
+....ooo.
+...ouuto
+..ouuuto
+..ouuuto
+..ouutto
+...outto
+..outso.
+..outso.
+..outso.
+..ooooo.
+.ouuuuo.
+.osnsso.
+""")
+_PEA_FRONT_N1 = (29, 37, """
+..oooo...
+outttso..
+.outttso.
+.otttsso.
+..otttsso
+...ottsso
+...oooooo
+...ouuuuo
+...osnsso
+""")
+_PEA_FRONT_S0 = (9, 37, """
+......oooo
+.....ouuut
+....ouuutt
+...ouuttso
+..ouuttso.
+.ouuttso..
+ooooooo...
+ouuuuuo...
+osnssso...
+.ooo......
 """)
 _PEA_FRONT_S1 = (29, 38, """
 .uutso..
@@ -6326,9 +6375,9 @@ otssro..
 .otsso..
 .otsso..
 .otsso..
-.otssro.
-.oututo.
-.oututo.
+.oooooo.
+.ouuuuo.
+.osnsso.
 """)
 _PEA_FRONT_W0 = (22, 37, """
 .ooooo.....
@@ -6337,13 +6386,13 @@ ouuuuto....
 ouuuutto...
 .ouuuuuto..
 ..ouuuuto..
-...outttso.
-....oututuo
-....oututuo
+...ooooooo.
+....ouuuuuo
+....osnssso
 .........o.
 """)
 ITEMS['peacoat'] = {'S': _PEA_S, 'E': _PEA_E, 'N': _PEA_N, 'W': _PEA_W}
-ITEM_FRONT['peacoat'] = dict(ITEM_FRONT['jacket'], S=[_CARDI10_FRONT_S0, _PEA_FRONT_S1], W=[_PEA_FRONT_W0])
+ITEM_FRONT['peacoat'] = {'S': [_PEA_FRONT_S0, _PEA_FRONT_S1], 'E': [_PEA_FRONT_E0], 'N': [_PEA_FRONT_N0, _PEA_FRONT_N1], 'W': [_PEA_FRONT_W0]}
 ITEM_SLOT['peacoat'] = ('outer', 'pl_outer_peacoat', dict(_OUTER_SLOT, outer2=('outer2', 'cloth', {'l': 1, 'm': 2, 'n': 3, 'q': 4})))
 ITEM_PAL['peacoat'] = {'r': '#161a28', 's': '#262e44', 't': '#3a4258', 'u': '#56648a',
                        'l': '#6a5426', 'm': '#8a7438', 'n': '#d0b060', 'q': '#e8d080'}
@@ -6470,12 +6519,12 @@ ITEM_PAL['shawl'] = {'r': '#2a1014', 's': '#441a1e', 't': '#6a3030', 'u': '#9a50
                      'l': '#8a7a5c', 'm': '#b0a07c', 'n': '#d0c0a0', 'q': '#e8dcc0'}
 OUTER_OVER['shawl'] = 'longtee'
 
-# ---- THE OPEN SHIRT, round 1 (batch b1). An off-white overshirt worn open over the TEE: a pointed collar lying open on the
+# ---- THE OPEN SHIRT, round 1 + fix pass (batch b1; a stand-in after one fix pass). An off-white overshirt worn open over the TEE: a pointed collar lying open on the
 # chest (its points lit, a shade line under them), 2 px lit placket edges meeting the tee directly (no dark line), a chest
 # pocket (a lit flap over a shade line), a fold toward the hand on her hip, a shirttail hem (the corners rounded, the sides
-# higher than the front panels); the cardigan's sleeves into plain buttoned cuffs (a lit row over a mid row). From behind
-# a lit collar band, a yoke across the shoulders over a seam in the shade step, a box pleat under it, the light from the
-# left blade, the shirttail lower at the centre. Side on the collar at the nape and its point at the chest, the front edge
+# higher than the front panels); its own sleeves ROLLED to the elbow (a lit roll a pixel proud of the sleeve, her forearm
+# bare under it). From behind a lit collar band, a yoke across the shoulders over a soft seam, a box pleat with one soft
+# fold beside it, the light from the left blade, the shirttail curving lower at the centre. Side on the collar at the nape and its point at the chest, the front edge
 # pulled back so the tee shows ahead of it, the tails longer at the back and the front than at the side.
 _OSHIRT_S = (15, 37, """
 ..ooooo.....oooo..
@@ -6498,18 +6547,18 @@ _OSHIRT_N = (15, 37, """
 ..oooo.......oooo.
 .ouuuuuuuuuuuutto.
 .ouuuuuuuuuuuttso.
-.ouuuuuuuuuuuttto.
-.osuuuuuuuuutttso.
-.osssssssssssssso.
-.ouuuuuusuuuussso.
-.ouuuuuusuuusssso.
-.ouuuuuusuuuussso.
-.ouuuuuusuuuussso.
-.ouuuuussuuuussso.
-.ouuuuussuuusssso.
-.ouuuusssuuusssso.
-..osssssssssso....
-...ooooooooooo....
+.ouuuuuuuuuuuuuto.
+.ottttttttttttsso.
+.ouuuuuutuuuuuuso.
+.ouuuuuutuuuuuuso.
+.ouuuuuutuutuuuso.
+.ouuuuuutuutuuuso.
+.ouuuuuutuuttuuso.
+.ouuuuuutuuttuuso.
+.ouuuuuutuutttuso.
+..ouuuuutuutttso..
+...ouuuuuuuutto...
+....oooooooooo....
 """)
 _OSHIRT_E = (16, 37, """
 ...ooooooo........
@@ -6551,11 +6600,8 @@ _OSHIRT_FRONT_S0 = (9, 37, """
 ....ouuutt
 ...ouuttso
 ..ouuttso.
-.ouuttso..
-outttso...
-ouuuuuo...
-ottttto...
-.ooo......
+.ouuuuuo..
+oooooooo..
 """)
 _OSHIRT_FRONT_S1 = (29, 38, """
 .ttsso..
@@ -6563,12 +6609,8 @@ tttssso.
 otttsso.
 ottsso..
 otssro..
-.otsso..
-.otsso..
-.otsso..
-.otssro.
-.ouuuuo.
-.otttto.
+.ouuuo..
+oooooo..
 """)
 _OSHIRT_FRONT_E0 = (16, 37, """
 .....ooooo.
@@ -6576,11 +6618,8 @@ _OSHIRT_FRONT_E0 = (16, 37, """
 ....ouuutto
 ...ouuuttso
 ..ouuttso..
-.ouuttso...
-outttso....
-ouuuuuo....
-ottttto....
-.oooo......
+.ouuuuuo...
+oooooooo...
 """)
 _OSHIRT_FRONT_W0 = (22, 37, """
 .ooooo.....
@@ -6588,11 +6627,8 @@ ouuuto.....
 ouuttso....
 ouutttso...
 .ouuttsso..
-..ouuttso..
-...outttso.
-....ouuuuuo
-....ottttto
-.........o.
+..ouuuuuo..
+.oooooooo..
 """)
 _OSHIRT_FRONT_N0 = (11, 37, """
 ....ooo.
@@ -6601,23 +6637,17 @@ _OSHIRT_FRONT_N0 = (11, 37, """
 ..ouuuto
 ..ouutto
 ...outto
-..outso.
-..outso.
-..outso.
-..otsso.
-.ouuuuo.
-.otttto.
+..ouuuo.
+.oooooo.
 """)
 _OSHIRT_FRONT_N1 = (29, 37, """
 ..oooo...
-ousssso..
-.ousssso.
-.ossssso.
-..ossssso
-...osssso
-...osssso
+outttso..
+.outttso.
+.otttsso.
+..otttsso
 ...ouuuuo
-...osssso
+..ooooooo
 """)
 ITEMS['openshirt'] = {'S': _OSHIRT_S, 'E': _OSHIRT_E, 'N': _OSHIRT_N, 'W': _OSHIRT_W}
 ITEM_FRONT['openshirt'] = {'S': [_OSHIRT_FRONT_S0, _OSHIRT_FRONT_S1], 'E': [_OSHIRT_FRONT_E0],
@@ -6626,12 +6656,13 @@ ITEM_SLOT['openshirt'] = ('outer', 'pl_outer_openshirt', _OUTER_SLOT)
 ITEM_PAL['openshirt'] = {'r': '#4a453c', 's': '#6c665a', 't': '#a49e90', 'u': '#d4cec0'}
 OUTER_OVER['openshirt'] = 'tee'
 
-# ---- THE TRENCH COAT, round 1 (batch b1). Khaki gabardine over the TEE, to the boot tops (her boots under the hem):
+# ---- THE TRENCH COAT, round 1 + fix pass (batch b1; a stand-in after one fix pass). Khaki gabardine over the TEE, to the
+# boot tops (her boots under the hem), the front parting in a small inverted V at the hem (her legs show: a coat, not a dress):
 # double-breasted, wide lapels in the light step open on the tee to a V at the chest with a notch at the collar, the front
-# edge left of centre, a belt at the waist in a darker second ramp (outer2) with a lit buckle and the coat bloused over it,
-# the skirt flaring a pixel each side, a fold from the hand on her hip as a tapered shade plane; full sleeves (the
-# jacket's). From behind a storm flap across the shoulders (lit from the left blade, its edge a shade row), the belt across
-# the back, a vent up the skirt (a dark line with its lit edge). Side on the collar at the nape, the lapel at the chest, the
+# edge left of centre, a belt at the waist in a clearly darker second ramp (outer2) with a bright buckle and the coat
+# bloused over it, the skirt flaring a pixel each side, one soft fold from the hand on her hip; its own sleeves, a strap at
+# the cuff in the belt's dark with a bright buckle. From behind the storm flap a lit plane on the shoulders, the belt across
+# the back to a buckle, a vent up the skirt (a dark line with its lit edge). Side on the collar at the nape, the lapel at the chest, the
 # belt to its buckle at the front, the skirt flaring at the back and the front.
 _TRENCH_S = (14, 37, """
 ...ooooo.....oooo...
@@ -6645,28 +6676,28 @@ _TRENCH_S = (14, 37, """
 ..outttturttttssso..
 ..onnnnnqqmmmmmllo..
 ..ommmmmqllllllllo..
-..outttturtttsssso..
-..outttturttstssso..
-.outtttturtttsttsso.
-.outtttturttssttsso.
-.outtttturtssttssso.
-.outttttursstttssso.
-.outttttursttttssso.
-.osssssssrsssssssso.
-.oooooooooooooooooo.
+..outttturttttssso..
+..outttturttttssso..
+.outtttturttttsssso.
+.outtttturttttsssso.
+.outtttturtttssssso.
+.outtttturtttssssso.
+.outttto..ottssssso.
+.osssso....osssssso.
+.oooooo....oooooooo.
 """)
 _TRENCH_N = (14, 37, """
 ...oooo.......oooo..
 ..ouuuuutttttttsso..
 ..ouuuuttttttttsso..
 ..ouuuttttttttssso..
-..oussssssssssssro..
+..ouuuutttttttssso..
 ..ouuuutttttttssso..
 ..ouuuutttttttssso..
 ..ouuuttttttttssso..
 ..ouuutttttttsssso..
-..onnnnmmmmmmmmllo..
-..ommmmllllllllllo..
+..onnnnmmmqqmmmllo..
+..ommmmlllqllllllo..
 ..ouutttttttttssso..
 ..ouutttttttttssso..
 .ouuttttttruttttsso.
@@ -6721,110 +6752,269 @@ _TRENCH_W = (15, 37, """
 ..outttttttttttttto.
 ..ooooooooooooooooo.
 """)
+_TRENCH_FRONT_E0 = (16, 37, """
+.....ooooo.
+.....ouuuto
+....ouuutto
+...ouuuttso
+..ouuttso..
+.ouuttso...
+outttso....
+ottttto....
+ollllqo....
+.oooo......
+""")
+_TRENCH_FRONT_N0 = (11, 37, """
+....ooo.
+...ouuto
+..ouuuto
+..ouuuto
+..ouutto
+...outto
+..outso.
+..outso.
+..outso.
+..otsso.
+.otttto.
+.olllqo.
+""")
+_TRENCH_FRONT_N1 = (29, 37, """
+..oooo...
+outttso..
+.outttso.
+.otttsso.
+..otttsso
+...ottsso
+...otssso
+...otttto
+...olllqo
+""")
+_TRENCH_FRONT_S0 = (9, 37, """
+......oooo
+.....ouuut
+....ouuutt
+...ouuttso
+..ouuttso.
+.ouuttso..
+outttso...
+ottttto...
+ollllqo...
+.ooo......
+""")
+_TRENCH_FRONT_S1 = (29, 38, """
+.ttsso..
+tttssso.
+otttsso.
+ottsso..
+otssro..
+.otsso..
+.otsso..
+.otsso..
+.otssro.
+.otttto.
+.olllqo.
+""")
+_TRENCH_FRONT_W0 = (22, 37, """
+.ooooo.....
+ouuuto.....
+ouuttso....
+ouutttso...
+.ouuttsso..
+..ouuttso..
+...outttso.
+....ottttto
+....ollllqo
+.........o.
+""")
 ITEMS['trench'] = {'S': _TRENCH_S, 'E': _TRENCH_E, 'N': _TRENCH_N, 'W': _TRENCH_W}
-ITEM_FRONT['trench'] = dict(ITEM_FRONT['jacket'])
+ITEM_FRONT['trench'] = {'S': [_TRENCH_FRONT_S0, _TRENCH_FRONT_S1], 'E': [_TRENCH_FRONT_E0], 'N': [_TRENCH_FRONT_N0, _TRENCH_FRONT_N1], 'W': [_TRENCH_FRONT_W0]}
 ITEM_SLOT['trench'] = ('outer', 'pl_outer_trench', dict(_OUTER_SLOT, outer2=('outer2', 'cloth', {'l': 1, 'm': 2, 'n': 3, 'q': 4})))
 ITEM_PAL['trench'] = {'r': '#3e3220', 's': '#5e4c32', 't': '#7e6a48', 'u': '#e0cc9c',
-                      'l': '#3a2e1e', 'm': '#5a4830', 'n': '#7e6a48', 'q': '#c8b080'}
+                      'l': '#2a2016', 'm': '#3e3020', 'n': '#5a4830', 'q': '#f0dc98'}
 OUTER_OVER['trench'] = 'tee'
 
-# ---- THE RAINCOAT, round 1 (batch b1). An ochre oilskin slicker over the LONG TEE, closed to the throat, to the boot tops
-# (her boots under the hem), A-line: the hood's rim round the neck, a 2 px placket, a sheen down the lit front (a 2 px streak
-# narrowing as it falls), a fold from the hand on her hip; full sleeves (the jacket's). From behind the hood lying on the
-# upper back, outlined, lit from the left, its opening a dark slit under its rim, its lower edge curving (not a band
-# across the back); the skirt flaring. Side on the hood standing out behind the neck, its opening dark, the skirt flaring at
-# the back and the front.
-_RAIN_S = (14, 36, """
-....oooo.....ooo....
-...ouuut.....tuso...
-..ouusssuutttsssso..
-..outtttturtttttso..
-..otuuttturttttsso..
-..otuuttturttttsso..
-..otuuttturttttsso..
-..otuuttturttttsso..
-..otutttturttttsso..
-..otutttturttttsso..
-..otutttturtttssso..
-..otutttturttsssso..
-..otutttturttstsso..
-..otutttturtsttsso..
-.oututttturtsttssso.
-.oututttturssttssso.
-.oututttturstttssso.
-.outttttturttttssso.
-.outttttturttttssso.
-.osssssssrsssssssso.
-.oooooooooooooooooo.
+# ---- THE RAINCOAT, round 1 + fix pass (batch b1; a stand-in after one fix pass; critic A had it BLOCKING: facing W a blank
+# slab, side on the hood a second shoulder, from behind the trench's outline). An ochre oilskin slicker over the LONG TEE,
+# closed to the throat, to the boot tops, flaring three pixels each side by the hem: the hood's rim round the neck showing
+# its lining (a teal second ramp, outer2), a 2 px placket, a sheen down the lit front broken in two, a fold from the hand on
+# her hip; its own sleeves flaring at the cuff (lit, then mid). From behind the hood's top rising over her nape (painted
+# after her head) and the hood lying down the upper back, outlined, its opening dark and lined, its lower edge curving to a
+# tip; the skirt flaring. Side on the hood a lobe lying down the back from the nape (its mouth dark and lined, its tip
+# down), the placket a lit edge over a dark line near the front, one broken fold of sheen (two lit streaks), the hem in shade.
+_RAIN_S = (13, 36, """
+.....oooo.....ooo.....
+....onnnm.....mmlo....
+...ouusssuutttsssso...
+...outtttturtttttso...
+...otuuttturttttsso...
+...otuuttturttttsso...
+...otuuttturttttsso...
+...otuuttturttttsso...
+...otuuttturttttsso...
+...otttttturttttsso...
+...otttttturtttssso...
+...ottuttturttsssso...
+...ottuttturttsssso...
+...ottuttturttsssso...
+..outtuttturtttsssso..
+..outtuttturtttsssso..
+.outtttttturttttsssso.
+.outtttttturttttsssso.
+.outtttttturttttsssso.
+ossssssssssrssssssssso
+oooooooooooooooooooooo
 """)
-_RAIN_N = (14, 37, """
-...ooooooooooooo....
-..ouuuuuuuttttttso..
-..ouourrrrrrrtosso..
-..ououuuutttttosso..
-..ououuttttttsosso..
-..ououttttttssosso..
-..ouuotttttssotsso..
-..ouuuossssotttsso..
-..ouuuuoooottttsso..
-..ouuuutttttttssso..
-..ouuuutttttttssso..
-..ouuuttttttttssso..
-..ouuuttttttttssso..
-.ouuuttttttttttssso.
-.ouuuttttttttttssso.
-.ouutttttttttttssso.
-.ouutttttttttttssso.
-.ouutttttttttttssso.
-.osssssssssssssssso.
-.oooooooooooooooooo.
+_RAIN_N = (13, 37, """
+....oooouuuutttoooo...
+...ouuouuuuutttotso...
+...ouonrrrrrrrmosso...
+...ououuuuttttsosso...
+...ououutttttssosso...
+...ouuouttttssotsso...
+...ouuuotttssottsso...
+...ouuuuosssottssso...
+...ouuuuuoootttssso...
+...ouuuutttttttssso...
+...ouuuutttttttssso...
+...ouuuutttttttssso...
+...ouuuutttttttssso...
+..ouuuttttttttttssso..
+..ouuuttttttttttssso..
+.ouutttttttttttttssso.
+.ouutttttttttttttssso.
+.ouutttttttttttttssso.
+osssssssssssssssssssso
+oooooooooooooooooooooo
 """)
-_RAIN_E = (15, 37, """
-..oooooooo..........
-.ouuuotttttttttsso..
-ouuurotttttttttsso..
-ouusoutttttttttsso..
-outsoutttttttttsso..
-.otsouttttttttsso...
-..ooutttttttttsso...
-..outtttttttttsso...
-..outtttttttttsso...
-..outtttttttttsso...
-..outtttttttttsso...
-..outtttttttttsso...
-..outttttttttssso...
-.outttttttttttsso...
-.outtttttttttssso...
-.outttttttttttssso..
-.outttttttttttssso..
-.outttttttttttssso..
-.ossssssssssssssso..
-.ooooooooooooooooo..
+_RAIN_E = (14, 37, """
+...oooooooo...........
+..oqqnotttttttttsso...
+.ouqnoutttttttturso...
+.ouunoutttttttturso...
+.ouutoutttttttturso...
+.outsoutttttttturso...
+..otsoutttttttturso...
+...osouttuutttturso...
+...outttuuttttturso...
+...outttuuttttturso...
+...outttuuttttturso...
+...outttttttttturso...
+...outtttuutttturso...
+..outttttuutttturso...
+..outttttuutttturso...
+.outttttttuutttursso..
+.outtttttttttttursso..
+.outtttttttttttursso..
+.ossssssssssssssssso..
+.ooooooooooooooooooo..
 """)
-_RAIN_W = (15, 37, """
-..........oooooooo..
-..ouutttttttttouuuo.
-..ouutttttttttoruuuo
-..outtttttttttsouuuo
-..outtttttttttsoutuo
-...outttttttttsouto.
-...outtttttttttsoo..
-...outttttttttttso..
-...outttttttttttso..
-...outttttttttttso..
-...outttttttttttso..
-...outttttttttttso..
-...outttttttttttso..
-...outtttttttttttso.
-...outtttttttttttso.
-..outttttttttttttso.
-..outttttttttttttso.
-..outttttttttttttso.
-..outttttttttttttto.
-..ooooooooooooooooo.
+_RAIN_W = (14, 37, """
+...........oooooooo...
+...ouutttttttttonqqo..
+...ouruttttttttsonquo.
+...ouruttttttttsonuuo.
+...ouruttttttttsotuuo.
+...ouruttttttttsoutuo.
+...ouruttttttttsouto..
+...ouruttttuuttsouo...
+...ourutttttuutttso...
+...ourutttttuutttso...
+...ourutttttuutttso...
+...ouruttttttttttso...
+...ouruttttuuttttso...
+...ouruttttuutttttso..
+...ouruttttuutttttso..
+..ouurutttuutttttttso.
+..ouuruttttttttttttso.
+..ouuruttttttttttttso.
+..ossssssssssssssssso.
+..ooooooooooooooooooo.
+""")
+_RAIN_NECK_N = (19, 35, """
+.oooooooo.
+ouuuutttso
+""")
+_RAIN_FRONT_E0 = (15, 37, """
+......ooooo..
+......ouuuto.
+.....ouuutto.
+....ouuuttso.
+...ouuttso...
+..ouuttso....
+ooutttsoo....
+ouuuuuuuo....
+ottttttto....
+ooooooooo....
+""")
+_RAIN_FRONT_N0 = (10, 37, """
+.....ooo..
+....ouuto.
+...ouuuto.
+...ouuuto.
+...ouutto.
+....outto.
+...outso..
+...outso..
+...outso..
+.oootssoo.
+.ouuuuuuo.
+.otttttto.
+.oooooooo.
+""")
+_RAIN_FRONT_N1 = (28, 37, """
+...oooo....
+.outttso...
+..outttso..
+..otttsso..
+...otttsso.
+....ottsso.
+...ootssso.
+...ouuuuuo.
+...ottttto.
+...ooooooo.
+""")
+_RAIN_FRONT_S0 = (8, 37, """
+.......oooo.
+......ouuut.
+.....ouuutt.
+....ouuttso.
+...ouuttso..
+..ouuttso...
+ooutttsoo...
+ouuuuuuuo...
+ottttttto...
+ooooooooo...
+""")
+_RAIN_FRONT_S1 = (28, 38, """
+..ttsso...
+.tttssso..
+.otttsso..
+.ottsso...
+.otssro...
+..otsso...
+..otsso...
+..otsso...
+.ootssroo.
+.ouuuuuuo.
+.otttttto.
+.oooooooo.
+""")
+_RAIN_FRONT_W0 = (21, 37, """
+..ooooo......
+.ouuuto......
+.ouuttso.....
+.ouutttso....
+..ouuttsso...
+...ouuttso...
+....outttsooo
+....ouuuuuuuo
+....ottttttto
+....ooooooooo
 """)
 ITEMS['raincoat'] = {'S': _RAIN_S, 'E': _RAIN_E, 'N': _RAIN_N, 'W': _RAIN_W}
-ITEM_FRONT['raincoat'] = dict(ITEM_FRONT['jacket'])
-ITEM_SLOT['raincoat'] = ('outer', 'pl_outer_raincoat', _OUTER_SLOT)
-ITEM_PAL['raincoat'] = {'r': '#3a2c0a', 's': '#6a5014', 't': '#8e701e', 'u': '#d0ac40'}
+ITEM_FRONT['raincoat'] = {'S': [_RAIN_FRONT_S0, _RAIN_FRONT_S1], 'E': [_RAIN_FRONT_E0], 'N': [_RAIN_FRONT_N0, _RAIN_FRONT_N1], 'W': [_RAIN_FRONT_W0]}
+ITEM_NECK['raincoat'] = {'N': [_RAIN_NECK_N]}
+ITEM_SLOT['raincoat'] = ('outer', 'pl_outer_raincoat', dict(_OUTER_SLOT, outer2=('outer2', 'cloth', {'l': 1, 'm': 2, 'n': 3, 'q': 4})))
+ITEM_PAL['raincoat'] = {'r': '#3a2c0a', 's': '#6a5014', 't': '#8e701e', 'u': '#d0ac40',
+                        'l': '#1e2e2e', 'm': '#2e4848', 'n': '#4a6c6a', 'q': '#6e908c'}
 OUTER_OVER['raincoat'] = 'longtee'
