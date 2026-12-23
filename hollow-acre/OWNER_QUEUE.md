@@ -716,4 +716,10 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   44. THE CREATURES, ROUND 3: the Hollow 6.5 / 6.5 (bar 7 in both), the crow 5.5 / 5, Tuck 5.5 / 5.5. NONE PASSES. The Hollow beats today's by 1.5 to 2 points in both,
       and both critics say it is the same creature, so it stands in behind ?v3=1 once it can move. The crow and Tuck go in when their one blocking pose each is
       fixed: the crow's look back, and Tuck's front growl, where his red collar looks like a wound.
+  45. THE CHAT PORTRAITS ARE STILL TO BE REDRAWN, ALL OF THEM (owner, Dec 23, checking they weren't forgotten; not wanted right now). The ones in the game and
+      in the new cutscenes are the old ones. They wait for the people, because a portrait has to match the redrawn person: Hollis's dark
+      red cap, Agnes's shawl, Caitlyn's hair and grey eyes, Hale's grey hair. Order: Caitlyn first, as soon as her sprite is settled,
+      then the first evening's faces (Hale, Everett, Agnes, Hollis, Silas, Ida, the player), then the rest of the town. Sun Haven's own chat
+      portraits are the reference, full and at their size, and the pass is within 0.5 of the best of them in both critiques. Adult women
+      as already ruled; children never. Each needs the script's six faces: neutral, warm, laughing, worried, afraid, cold.
 
