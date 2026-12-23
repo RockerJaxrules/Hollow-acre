@@ -6,9 +6,11 @@ from behind), as the axe's front and back swings were staged (concepts_fb.py; OW
                                                      every tip on the can; prints the can's flat pixels per frame, what
                                                      changes frame to frame, and where the water lands against the tile
     python3 -I concepts_can.py review <folder>       round 1's critic folder (see review)
+    python3 -I concepts_can.py review2 <folder>      round 2's critic folder (see review2)
     python3 -I concepts_can.py verify <judge dir>    rebuild every round's folder and compare it byte for byte with
-                                                     <judge dir>/her_can_concepts_r<n> (the hand-written brief left out)
-    python3 -I concepts_can.py notes                 the written note per option (the tilt, where the water lands, what
+                                                     <judge dir>/her_can_concepts_r1 and <judge dir>/concept_k2 (round
+                                                     2's folder has a neutral name; the hand-written briefs left out)
+    python3 -I concepts_can.py notes [1|2]           the written note per option (the tilt, where the water lands, what
                                                      the engine would need)
     python3 -I concepts_can.py show <id> <k>         one frame printed as text with a ruler (for typing the layers)
 
@@ -47,6 +49,15 @@ THE GEOMETRY, read from the engine (src/, read only):
   - behind the reset flag the engine already walks her to a drawn spot for the axe (decision 17; body_f.json tools._axe
     target: facing N the stump's anchor 16 px east and 17 px north of her feet). Facing N every option is shown TWICE: at
     the game's own spot, and with the can's square at that same spot (the PROPOSED placement; nothing assumes it)
+
+Round 2 (after round 1's critic: SA 5, SB 2, SC 5.5; NA 3, NB 2.5, NC 3.5 where the game stands her; SC and NC picked,
+neither ready; OWNER_QUEUE decision 30: no placement and no side hop for the can): two options a facing, drawn only where
+the game stands her today (ROUND 2 below). Facing S the whole can stays against the soil outside her hip with a spout
+that shows, the rose beside her boot (SC2 the critic's change, SD lifted and tipped right over). Facing N the water lands
+INSIDE the part of the square that shows beside her waist, from a spout that tips DOWN (NC2 the whole can at her right
+with its spout back in toward her; ND the can swung in front of her, its spout out past her side). The water is no longer
+flat: it is the engine's own stream in its own colours (toolfx.js waterStream ported, stream()), flowing in the GIFs. A
+contact sheet per option (frames 0-7, two onion skins, the frames at 1x) shows the motion without playing a GIF.
 
 Round 1, the options (the note per option is in OPTIONS and printed by `notes`):
   facing S   SA  her right hand, the can beside her right hip, turned three quarters to the camera, tipped in and down
@@ -625,18 +636,18 @@ def soil_tile(i, j, wet=False):
     return _SOIL[(i, j, wet)]
 
 
-def tile_box(f, placed):
+def tile_box(f, placed, pad=None):
     """the watered square's top left on the shot's canvas"""
     cx, cy = tile_at(f, placed)
-    return cx - 16 + PAD[f][0], cy - 16 + PAD[f][1]
+    return cx - 16 + (pad or PAD)[f][0], cy - 16 + (pad or PAD)[f][1]
 
 
-def soil_ground(f, placed, wet):
+def soil_ground(f, placed, wet, pad=None):
     """the shot's canvas as the farm's tilled soil, the watered square on the squares' own grid (wet once the action has
     fired) inside the game's highlight (main.js hlTile: a cream line round the square, a dark line inside it)"""
-    L, T_, R, B_ = PAD[f]
+    L, T_, R, B_ = (pad or PAD)[f]
     W, H = C.FW + L + R, C.FH + T_ + B_
-    bx, by = tile_box(f, placed)
+    bx, by = tile_box(f, placed, pad)
     g = np.zeros((H, W, 4), np.uint8)
     for y in range(H):
         for x in range(W):
@@ -653,13 +664,13 @@ def soil_ground(f, placed, wet):
     return g
 
 
-def flat_ground(f, placed):
+def flat_ground(f, placed, pad=None):
     """the shot's canvas as the plain light ground, the watered square a faint step darker"""
-    L, T_, R, B_ = PAD[f]
+    L, T_, R, B_ = (pad or PAD)[f]
     g = np.zeros((C.FH + T_ + B_, C.FW + L + R, 4), np.uint8)
     g[..., :3] = C.hexrgb(GROUND)
     g[..., 3] = 255
-    bx, by = tile_box(f, placed)
+    bx, by = tile_box(f, placed, pad)
     g[max(0, by):by + 32, max(0, bx):bx + 32, :3] = C.hexrgb(TILE)
     return g
 
@@ -677,10 +688,10 @@ BACK = (150, 146, 140, 255)
 INK = (20, 18, 24, 255)
 
 
-def row_sheet(rows, labels, scale, f, gap=2, under=None):
+def row_sheet(rows, labels, scale, f, gap=2, under=None, pad=None):
     """rows of shots (RGBA, one facing's canvas) on a grey backing, a label over each row; a short dark tick left of every
     shot at her frame's last row and one under it at each side of her frame; under: a line of text under each shot"""
-    L, T_, R, B_ = PAD[f]
+    L, T_, R, B_ = (pad or PAD)[f]
     h, w = rows[0][0].shape[:2]
     lab = 12 if scale >= 2 else 10
     foot = (gap * scale + (10 if under else 0))
@@ -777,7 +788,7 @@ def review(out):
         row_sheet(per[f][1], per[f][2], 4, f).save(os.path.join(out, 'facing_%s_all_soil_4x.png' % f))
 
 
-ROUNDS = ((1, review),)
+ROUNDS = ((1, 'her_can_concepts_r1', lambda o: review(o)), (2, 'concept_k2', lambda o: review2(o)))
 
 
 def verify(judge):
@@ -785,8 +796,8 @@ def verify(judge):
     <judge>/her_can_concepts_r<n> (brief.txt is written by hand and left out)"""
     import tempfile, filecmp
     bad = 0
-    for n, fn in ROUNDS:
-        have = os.path.join(judge, 'her_can_concepts_r%d' % n)
+    for n, name, fn in ROUNDS:
+        have = os.path.join(judge, name)
         if not os.path.isdir(have):
             print('r%d: no folder %s' % (n, have)); bad += 1
             continue
@@ -848,6 +859,7 @@ def check():
                         tag, ay - tip[1], ax, ay, 'ON' if inside else 'OFF', ax - cx, ay - cy)
             print(line)
             prev = c
+    bad += check2()
     print('check: %s' % ('FAILED, %d' % bad if bad else 'clean'))
     return bad
 
@@ -859,16 +871,569 @@ def show(chars, y0=0, y1=None):
         print('%2d  %s' % (y, ''.join(chars[y])))
 
 
+# ======================================================================================================================
+# ROUND 2 (after round 1's critic: SA 5, SB 2, SC 5.5; NA 3, NB 2.5, NC 3.5 at the game's own spot; SC and NC picked,
+# neither ready). The coordinator's rulings (OWNER_QUEUE decision 30): NO placement and no side hop, the can works square
+# after square, so everything is drawn where the game stands her today; facing N the water must land INSIDE the part of
+# the square that shows beside her waist (columns 32-39, rows 40-50), from a spout that tips DOWN; the stream is the
+# engine's own, in its own colours; a contact sheet shows the motion a GIF's first frame cannot.
+#   facing S   SC2  SC with the critic's change: the whole can against the soil outside her left hip, a visible spout
+#                   with a flared rose, the rose beside her boot near (31, 58), never on her toe; the tip eased; her
+#                   shoulders and head go into the pour
+#              SD   bolder, mine: carried low on a straight arm, LIFTED to her waist and tipped about 70 degrees, the
+#                   tank nearly on end and the spout hanging straight down to the rose beside her boot; her knees give
+#                   2 px and her shoulders 2
+#   facing N   NC2  the critic's untested alternative: her right arm out and up, the whole can at the frame's right edge
+#                   turned so its spout comes back IN toward her, tipped down; the rose under her forearm, the water
+#                   falling between the can and her waist onto the strip (today's engine numbers, tip + (3, 6))
+#              ND   mine: carried at her side in full view, then swung IN FRONT of her (her body hides her hand and
+#                   the tank's left part); the spout reaches out past her right side and tips down onto the strip
+# The side views for facing S are typed here flat with the spout the critic asked for (SA's: 2 px thick, kinked off the
+# tank, a flared rose); the tank is the locked side view's own footprint, turned as it turns side on.
+# ======================================================================================================================
+PAD2 = {'S': (8, 0, 8, 44), 'N': (8, 8, 8, 8)}
+STRIP_N = (32, 40, 39, 50)          # the part of the square that shows beside her waist facing N: columns, rows (decision 30)
+VIEW['P0'] = (flat("""
+..........TTTT...
+.........TT..TT..
+.........T....T..
+........TTTTTTTTT
+........TTTTTTTTT
+TT......TTTTTTTTT
+TTT....TTTTTTTTTT
+TTTT.TTTTTTTTTTTT
+.TTTTTT.TTTTTTTTT
+..TTT...TTTTTTTTT
+.........TTTTTTT.
+"""), (0, 6), (10, -2))
+VIEW['P25'] = (flat("""
+.....................
+.....................
+.....................
+........TTT...TT.....
+........TTT.TTTT.....
+..........TTTTTTT....
+........TTTTTTTTT....
+......TTTTTTTTTTTT...
+......TTTTTTTTTTTT...
+.TT....TTTTTTTTTTTT..
+TTTT...TTTTTTTTTT....
+TTTTTTTTTTTTTTT......
+TTTTTTTTTTTTT........
+TTTT.....TT..........
+.TT..................
+"""), (1, 14), (8, 0))
+VIEW['P50'] = (flat("""
+....................
+....................
+............T.......
+...........TTT......
+......TTT.TTTTT.....
+......TT.TTTTTTTT...
+........TTTTTTTTTT..
+.......TTTTTTTTTTT..
+.......TTTTTTTTTT...
+......TTTTTTTTTT....
+.......TTTTTTTT.....
+......TTTTTTTT......
+....TTTTTTTTT.......
+...TTT....TT........
+.TTTTT..............
+TTTTTT..............
+.TTTT...............
+"""), (2, 16), (5, 0))
+VIEW['P70'] = (flat("""
+...........T....
+..........TTT...
+....TT...TTTTT..
+....TTT.TTTTTTT.
+......TTTTTTTTT.
+......TTTTTTTTT.
+.....TTTTTTTTT..
+.....TTTTTTTTT..
+....TTTTTTTTT...
+....TTTTTTTT....
+...TTTTTTTTT....
+...TTTTTTTT.....
+...TTTTTTT......
+...TTT..........
+..TTT...........
+..TTT...........
+.TTTTT..........
+TTTTTT..........
+.TTTT...........
+"""), (2, 18), (3, 0))
+# facing N, three quarters from behind, the spout going away and IN toward her (to the screen's left): level, it rises to
+# the rose; tipped, it lies level, then points down and in, the rose's mouth the lowest part of the can
+VIEW['L0'] = (flat("""
+.TT............
+TTTT....TTTT...
+.TTT...TT..TT..
+..TT.TTTTTTTTT.
+...TTTTTTTTTTT.
+....TTTTTTTTTT.
+....TTTTTTTTTT.
+.....TTTTTTTTT.
+.....TTTTTTTTT.
+.....TTTTTTTTT.
+......TTTTTTT..
+"""), (1, 1), (8, -1))
+VIEW['L15'] = (flat("""
+........TTTT...
+.......TT..TT..
+......TTTTTTTTT
+.....TTTTTTTTTT
+.TT..TTTTTTTTTT
+TTTTTTTTTTTTTTT
+TTTTTTTTTTTTTT.
+.TT..TTTTTTTTT.
+.....TTTTTTTTT.
+......TTTTTTT..
+"""), (0, 6), (8, -2))
+VIEW['L30'] = (flat("""
+......TTTT.....
+.....TT..TT....
+......TTTTTTTT.
+.....TTTTTTTTTT
+.....TTTTTTTTTT
+....TTTTTTTTTTT
+..TTTTTTTTTTTT.
+.TTTTTTTTTTTTT.
+TTTT.TTTTTTTT..
+TTTT..TTTTTT...
+.TT............
+"""), (1, 10), (6, -2))
+# facing N, the same turned the other way and further from the camera (the spout going away and a little OUT, so short):
+# for the can held in front of her, its tank half behind her
+VIEW['D15'] = (flat("""
+....TTTT.....
+...TT..TT....
+.TTTTTTTT....
+TTTTTTTTTT.TT
+TTTTTTTTTTTTT
+TTTTTTTTTTTTT
+TTTTTTTTTT.TT
+.TTTTTTTTT...
+.TTTTTTTTT...
+..TTTTTTT....
+"""), (12, 6), (4, -2))
+VIEW['D30'] = (flat("""
+....TTTT.....
+...TT..TT....
+.TTTTTTTT....
+TTTTTTTTTT...
+TTTTTTTTTT...
+TTTTTTTTTTT..
+.TTTTTTTTTTT.
+.TTTTTTTTTTTT
+..TTTTTTT.TTT
+...TTTTT..TTT
+...........T.
+"""), (11, 10), (4, -2))
+
+
+def limb(a, b, z='top', w=3):
+    """an arm from a to b (frame px), w px thick, in B: a layer at (0, 0)"""
+    rows = [['.'] * C.FW for _ in range(C.FH)]
+    n = 2 * max(abs(b[0] - a[0]), abs(b[1] - a[1])) + 1
+    for i in range(n + 1):
+        x, y = jr(a[0] + (b[0] - a[0]) * i / n), jr(a[1] + (b[1] - a[1]) * i / n)
+        for yy in range(y - w // 2, y - w // 2 + w):
+            for xx in range(x - w // 2, x - w // 2 + w):
+                if 0 <= xx < C.FW and 0 <= yy < C.FH:
+                    rows[yy][xx] = 'B'
+    return (z, 0, 0, [''.join(r) for r in rows])
+
+
+def held(f, view, x0, y0, shoulder, z='top', hand=True, **bodyspec):
+    """a round 2 frame: her body (bodyspec: k, arms, and any lean, bow or give typed for the option), the can's view at
+    (x0, y0), and, when her hand shows, her fist on its handle and her arm from the shoulder to it"""
+    k = bodyspec.pop('k')
+    arms = bodyspec.pop('arms', [])
+    parts = []
+    if hand:
+        fx, fy = VIEW[view][2]
+        parts.append(limb(shoulder, (x0 + fx + 1, y0 + fy + 1)))
+    return fr(body(f, k, arms, **bodyspec), *parts, can(view, x0, y0, z=z, fist=FIST if hand else None))
+
+
+_IN1 = [(0, 6, 1), (6, 10, 0), (10, 12, 0)]          # her shoulders a pixel toward the can (the screen's right)
+_IN2 = [(0, 6, 2), (6, 10, 1), (10, 12, 0)]          # two, the waist following one
+_SH_S = (32, 39)                                     # her left shoulder facing S (the screen's right)
+_SH_N = (32, 39)                                     # her right shoulder from behind
+
+
+def _s2(k, view, x0, y0, **spec):
+    return held('S', view, x0, y0, _SH_S, k=k, arms=['cansl'], **spec)
+
+
+option('SC2', 'S', 'SC2  her left hand, the can side on outside her hip, tipped in beside her boot',
+       'Her left hand (the screen\'s right); the can is seen SIDE ON and stays wholly against the soil, outside her '
+       'hip. At the ready it hangs level, its spout pointing in and its rose just touching the edge of her apron '
+       '(never across her lap). THE TILT: about 27 degrees on 2, about 50 on 3-6: her hand comes in to her waist, the '
+       'tank stands on its corner, the spout (2 px thick, kinked off the tank) points down and in, and the flared rose '
+       'ends beside her left boot (rows 56-60), on the soil, never on her toe; its mouth moves 1, 4 and 4 px a frame '
+       '(eased). Her body: her shoulders go a pixel toward the can from 2, her head dips a pixel on 3-5, her knees '
+       'give a pixel on 4-5 and the can sinks one more on 5. THE WATER: the engine\'s stream falls 22-24 px straight down '
+       'from the rose (32, 58-60) to '
+       'the square\'s middle row, 8 px right of its middle, on the square. THE ENGINE: facing S the stream must end in '
+       'the ROSE\'S COLUMN (today it ends at the square\'s middle + 3 whatever the rose\'s column, and from this rose '
+       'its path would run in over her boot first).',
+       [_s2(0, 'P0', 30, 45), _s2(1, 'P0', 30, 44), _s2(2, 'P25', 30, 40, torso=_IN1),
+        _s2(3, 'P50', 30, 42, torso=_IN1, head=(0, 1)), _s2(4, 'P50', 30, 43, torso=_IN1, head=(0, 1)),
+        _s2(5, 'P50', 30, 44, torso=_IN1, head=(0, 1)), _s2(6, 'P50', 30, 42, torso=_IN1),
+        _s2(7, 'P25', 30, 42)])
+
+option('SD', 'S', 'SD  her left hand, carried low, lifted to her waist and tipped right over',
+       'Bolder. Her left hand (the screen\'s right); the can side on against the soil, as SC2. At the ready it is '
+       'CARRIED LOW on a straight arm beside her thigh. She LIFTS it 7-8 px to her waist (1-3) and tips it RIGHT OVER. '
+       'THE TILT: about 27 degrees on 2, 50 on 3 and 6, about 70 on 4-5: the tank stands nearly on end and the spout '
+       'hangs straight down to the flared rose beside her left boot (rows 59-62), the lowest thing in the frame. Her '
+       'body: her shoulders go 1 px toward the can on 2, 3 and 6 and 2 px on 4-5; her head dips a pixel on 3-6; her '
+       'knees give 1 px on 3 and 6 and 2 px on 4-5. THE WATER: the engine\'s stream falls 20-25 px straight down from '
+       'the rose (32-33, 57-62) to the square\'s middle row, 8-9 px right of its middle, on the square. THE ENGINE: as '
+       'SC2 (the stream ends in the rose\'s column).',
+       [_s2(0, 'P0', 30, 48), _s2(1, 'P0', 30, 45), _s2(2, 'P25', 30, 39, torso=_IN1),
+        _s2(3, 'P50', 30, 41, torso=_IN1, head=(0, 1), legs='crouch1', dy=1),
+        _s2(4, 'P70', 31, 43, torso=_IN2, head=(0, 1), legs='crouch2', dy=2),
+        _s2(5, 'P70', 31, 44, torso=_IN2, head=(0, 1), legs='crouch2', dy=2),
+        _s2(6, 'P50', 30, 42, torso=_IN1, head=(0, 1), legs='crouch1', dy=1),
+        _s2(7, 'P25', 30, 43)])
+
+
+def _n2(k, view, x0, y0, **spec):
+    return held('N', view, x0, y0, _SH_N, z='back', k=k, arms=['cannl'], **spec)
+
+
+option('NC2', 'N', 'NC2  her right arm out and up, the whole can at her right, its spout back in toward her',
+       'Her right hand; the whole can clear of her at the frame\'s right edge, seen three quarters from behind and '
+       'turned so its spout comes back IN toward her. At the ready it hangs beside her hip, the spout rising to the '
+       'rose by her waist. She lifts it 10 px, her arm out and up (her fist a little above her shoulder). THE TILT: the '
+       'spout level on 2, then DOWN and in on 3-6, the rose\'s mouth the lowest part of the can (rows 42-44), under her '
+       'forearm, 3-4 px from her waist. THE WATER: the engine\'s stream falls 6 px from the rose (33-34, 43-44) to '
+       '(36-37, 49-50), between the can and her waist: INSIDE the part of the square that shows (columns 32-39, rows 40-50), '
+       'at the game\'s own spot. THE ENGINE: nothing new (today\'s facing N numbers, the tip + (3, 6)); no placement.',
+       [_n2(0, 'L0', 31, 43), _n2(1, 'L0', 32, 39), _n2(2, 'L15', 32, 36), _n2(3, 'L30', 33, 33),
+        _n2(4, 'L30', 33, 34), _n2(5, 'L30', 32, 34), _n2(6, 'L30', 33, 33), _n2(7, 'L15', 32, 38)])
+
+
+def _nd(k, view, x0, y0, hand=True, **spec):
+    return held('N', view, x0, y0, _SH_N, z='back', hand=hand, k=k, arms=['cannl'], **spec)
+
+
+option('ND', 'N', 'ND  carried at her right side, then swung in front of her, the spout out past her side',
+       'Mine. Her right hand. At the ready the whole can hangs in view beside her right hip, the spout rising away '
+       'and out. She lifts it and swings it IN FRONT of her, where a pour away from the camera really is: her body '
+       'hides her hand and the left third of the tank (her right arm goes out of sight in front of her). THE TILT: the '
+       'spout level on 2, then DOWN and out on 3-6, the rose\'s mouth the lowest part (rows 42-44), 7-9 px right of '
+       'her waist. THE WATER: the engine\'s stream falls 6 px straight down from the rose (37-38, 43-44) to (37-38, '
+       '49-50): '
+       'INSIDE the part of the square that shows, at its right edge, at the game\'s own spot. THE ENGINE: facing N the '
+       'stream must fall STRAIGHT under the rose (today it ends 3 px to the right, which here is outside the square); '
+       'no placement.',
+       [_nd(0, 'R0', 31, 45), _nd(1, 'R0', 30, 41), _nd(2, 'D15', 28, 36, hand=False),
+        _nd(3, 'D30', 27, 33, hand=False), _nd(4, 'D30', 27, 34, hand=False), _nd(5, 'D30', 26, 34, hand=False),
+        _nd(6, 'D30', 27, 33, hand=False), _nd(7, 'R0', 30, 42)])
+
+ROUND2 = ('SC2', 'SD', 'NC2', 'ND')
+N_FALL = {'NC2': (3, 6), 'ND': (0, 6)}              # the stream's end from the tip facing N (today: (3, 6))
+BLUE = {'mid': (122, 184, 224), 'pale': (230, 244, 255), 'deep': (74, 134, 184), 'rim': (60, 110, 156),
+        'pool': (168, 212, 240), 'damp': (28, 16, 8)}
+
+
+def aim2(oid, k):
+    """where the engine's stream ends for a round 2 frame, at the game's own spot. Facing S: the square's middle row - 3
+    (main.js wto) in the ROSE'S OWN COLUMN (today: the middle + 3). Facing N: the tip + N_FALL (today: + (3, 6))"""
+    o = OPTIONS[oid]
+    tx, ty = o['frames'][k]['tip']
+    if o['f'] == 'S':
+        return tx, tile_at('S')[1] - 3
+    return tx + N_FALL[oid][0], ty + N_FALL[oid][1]
+
+
+def _fill(dst, x, y, w, h, rgb, a=1.0):
+    """a canvas fillRect at 1x onto an opaque RGBA array (source-over)"""
+    H, W = dst.shape[:2]
+    x0, y0, x1, y1 = max(0, x), max(0, y), min(W, x + w), min(H, y + h)
+    if x1 > x0 and y1 > y0:
+        reg = dst[y0:y1, x0:x1, :3].astype(float)
+        dst[y0:y1, x0:x1, :3] = np.round(np.array(rgb, float) * a + reg * (1 - a)).astype(np.uint8)
+
+
+def stream(dst, frm, to, t):
+    """src/toolfx.js waterStream(g, from, to, t) at 1x, in the engine's own colours, onto an opaque canvas: the dark wet
+    patch where it lands; the stream, 2 px wide, a run of dabs up to 3 px tall along the path (x by the root of the way,
+    y by its square) in the mid blue, every fourth dab pale and the pale ones running down it as t goes, the right
+    column of each dab a deeper blue; the pale puddle line; two 2 px drops hopping out to the sides"""
+    (x0, y0), (x1, y1) = frm, to
+    ph = int(math.floor(t * 13)) % 4
+    x1, y1 = x1 + [0, 1, 0, -1][ph], y1 + [0, 1, 1, 0][ph]
+    _fill(dst, jr(x1) - 4, jr(y1), 9, 2, BLUE['damp'], .32)
+    _fill(dst, jr(x1) - 3, jr(y1) + 2, 7, 1, BLUE['damp'], .32)
+    n = max(16, math.ceil(math.hypot(x1 - x0, y1 - y0) / 1.5))
+    for i in range(n):
+        u = ((i / n) + t * 2.2) % 1
+        x, y = x0 + (x1 - x0) * math.sqrt(u), y0 + (y1 - y0) * u * u
+        hh = max(1, min(3, jr(y1) - jr(y)))
+        _fill(dst, jr(x), jr(y), 2, hh, BLUE['pale'] if (i + int(math.floor(t * 13.3))) % 4 == 0 else BLUE['mid'])
+        if hh > 1:
+            _fill(dst, jr(x) + 1, jr(y) + 1, 1, hh - 1, BLUE['deep'])
+    k = (t * 6) % 1
+    _fill(dst, jr(x1) - 2, jr(y1) + 1, 5, 1, BLUE['pool'])
+    _fill(dst, jr(x1) - 1, jr(y1), 3, 1, BLUE['mid'])
+    for d in (-1, 1):
+        dx = jr(x1 + d * (2 + k * 4)) - (1 if d < 0 else 0)
+        dy = jr(y1 - 1 - math.sin(k * math.pi) * 3)
+        _fill(dst, dx, dy, 2, 2, BLUE['mid'])
+        _fill(dst, dx, dy, 1, 1, BLUE['pale'])
+        _fill(dst, dx, dy + 1, 2, 1, BLUE['rim'])
+
+
+def game_t(k, part=0.0):
+    """the engine's stream clock on frame k, `part` of the way through it: main.js wt = t + f * .15"""
+    return (k + part) * 1.1 / 8 + k * .15
+
+
+def shot2(oid, k, soil=True, part=0.0, wet=None):
+    """a round 2 frame as the game shows it at its own spot: the ground (the farm's soil with the square in its
+    highlight, wet once the action has fired, or the plain ground with the square a faint step), her flat body and the
+    flat can, and on the pour frames the engine's stream in its own colours from the frame's tip"""
+    f = OPTIONS[oid]['f']
+    L, T_, R, B_ = PAD2[f]
+    c, tip = frame(oid, k)
+    big = np.full((C.FH + T_ + B_, C.FW + L + R), '.', dtype='<U1')
+    big[T_:T_ + C.FH, L:L + C.FW] = c
+    wet = (k >= WET_FROM) if wet is None else wet
+    out = on(soil_ground(f, False, wet, PAD2) if soil else flat_ground(f, False, PAD2), big)
+    if k in POUR:
+        ax, ay = aim2(oid, k)
+        stream(out, (tip[0] + L, tip[1] + T_), (ax + L, ay + T_), game_t(k, part))
+    return out
+
+
+ONION_ROWS = {'S': (28, 68), 'N': (24, 64)}         # the rows of her frame an onion skin shows (her waist to the ground)
+ONION_INK = [(255, 255, 255), (255, 214, 0), (255, 128, 0), (224, 33, 138), (112, 64, 224)]
+
+
+def onion(oid, ks, scale=8):
+    """the can's travel over frames ks in one picture, the lower half of her frame on the plain ground at `scale`: her
+    body and the can as on the LAST of them, flat; the can of each earlier frame as its outline in that frame's own
+    colour; each frame's tip as a dot in its colour -> (RGBA, [(k, colour, tip)])"""
+    f = OPTIONS[oid]['f']
+    L, T_, R, B_ = PAD2[f]
+    y0, y1 = ONION_ROWS[f]
+    cl, _ = frame(oid, ks[-1])
+    big = np.full((C.FH + T_ + B_, C.FW + L + R), '.', dtype='<U1')
+    big[T_:T_ + C.FH, L:L + C.FW] = cl
+    g = on(flat_ground(f, False, PAD2), big)
+    key = []
+    for j, k in enumerate(ks):
+        c, tip = frame(oid, k)
+        ink = ONION_INK[j + len(ONION_INK) - len(ks)]
+        key.append((k, ink, tip))
+        if k == ks[-1]:
+            continue
+        m = np.zeros((C.FH + 2, C.FW + 2), bool)
+        m[1:-1, 1:-1] = c == 'T'
+        edge = m[1:-1, 1:-1] & ~(m[:-2, 1:-1] & m[2:, 1:-1] & m[1:-1, :-2] & m[1:-1, 2:])
+        g[T_:T_ + C.FH, L:L + C.FW][edge, :3] = ink
+    g = g[T_ + y0:T_ + y1]
+    im = Image.fromarray(g, 'RGBA').resize((g.shape[1] * scale, g.shape[0] * scale), Image.NEAREST)
+    d = ImageDraw.Draw(im)
+    for k, ink, (tx, ty) in key:
+        x, y = (tx + L) * scale, (ty - y0) * scale
+        d.rectangle((x, y, x + scale - 1, y + scale - 1), fill=ink + (255,), outline=INK)
+    return np.array(im), key
+
+
+def contact(oid):
+    """the motion on one sheet, for a reader who cannot play a GIF: frames 0-7 at 4x on the soil, numbered, the pour
+    frames marked "blue"; under them two onion skins at 8x (the way in, 0-3, and the hold and the way back, 3-7: the thing she holds
+    as on the last frame, each earlier frame's as an outline in its own colour, every frame's marked point as a dot,
+    with a key) and the eight frames at 1x, the real size"""
+    f = OPTIONS[oid]['f']
+    shots = [shot2(oid, k) for k in ALL]
+    h, w = shots[0].shape[:2]
+    sc, gap, lab = 4, 8, 12
+    skins = [onion(oid, (0, 1, 2, 3)), onion(oid, (3, 4, 5, 6, 7))]
+    oh, ow = skins[0][0].shape[:2]
+    W = 6 + 8 * (w * sc + gap)
+    H = 4 + lab + lab + h * sc + gap + lab + oh + 5 * lab + gap
+    out = Image.new('RGBA', (W, H), BACK)
+    d = ImageDraw.Draw(out)
+    # (the sheets name neither the tool nor the action: the critic reads them cold)
+    d.text((6, 3), '%s    frames 0-7 on the soil, 4x; each is shown 137.5 ms; the blue shape is drawn by the game on '
+           '3-6; the square turns dark from 4' % oid, fill=INK)
+    y = 4 + lab
+    for k, a in enumerate(shots):
+        x = 6 + k * (w * sc + gap)
+        d.text((x, y - 1), '%d%s' % (k, '  (held 400 ms between actions)' if k == 0 else '  blue' if k in POUR else ''),
+               fill=INK)
+        out.alpha_composite(Image.fromarray(a, 'RGBA').resize((w * sc, h * sc), Image.NEAREST), (x, y + lab))
+    y += lab + h * sc + gap
+    x = 6
+    for (a, key), txt in zip(skins, ('the way in, frames 0-3, 8x (her waist to the ground)',
+                                     'the hold and the way back, frames 3-7, 8x')):
+        d.text((x, y - 1), txt, fill=INK)
+        out.alpha_composite(Image.fromarray(a, 'RGBA'), (x, y + lab))
+        for j, (k, ink, tip) in enumerate(key):
+            ky = y + lab + oh + 2 + j * lab
+            d.rectangle((x, ky + 2, x + 7, ky + 9), fill=ink + (255,), outline=INK)
+            d.text((x + 12, ky), 'frame %d%s: the marked point at (%d, %d)' % (
+                k, ', drawn solid' if j == len(key) - 1 else ', its outline', tip[0], tip[1]), fill=INK)
+        x += ow + gap
+    d.text((x, y - 1), 'frames 0-7 at 1x, the real size', fill=INK)
+    for k, a in enumerate(shots):
+        out.alpha_composite(Image.fromarray(a, 'RGBA'), (x + k * (w + 2), y + lab))
+    return out
+
+
+def tips_sheet2(oid, scale=4):
+    """the point the engine's stream starts from in each frame (a magenta ring, its place in her frame written under
+    each picture), on the plain ground without the stream"""
+    f = OPTIONS[oid]['f']
+    L, T_, R, B_ = PAD2[f]
+    shots, under = [], []
+    for k in ALL:
+        c, tip = frame(oid, k)
+        big = np.full((C.FH + T_ + B_, C.FW + L + R), '.', dtype='<U1')
+        big[T_:T_ + C.FH, L:L + C.FW] = c
+        shots.append(on(flat_ground(f, False, PAD2), big))
+        under.append('%d: (%d, %d)%s' % (k, tip[0], tip[1], ' blue' if k in POUR else ''))
+    im = row_sheet([shots], ['%s    the marked point per frame, 0-7 (where the blue shape starts on 3-6)' % oid],
+                   scale, f, under=[under], pad=PAD2)
+    d = ImageDraw.Draw(im)
+    w = (C.FW + L + R) * scale
+    for k in ALL:
+        tx, ty = OPTIONS[oid]['frames'][k]['tip']
+        x, y = 6 + k * (w + 2 * scale) + (tx + L) * scale, 4 + 12 + (ty + T_) * scale
+        for r in (2, 3):
+            d.rectangle((x - r, y - r, x + scale + r - 1, y + scale + r - 1), outline=MARK, width=1)
+    return im
+
+
+def gif2(oid, path, scale, sub=4):
+    """the action on the soil at the game's timing; each pour frame in `sub` steps so the engine's stream flows"""
+    ims, durs = [], []
+    for k in ALL:
+        steps = sub if k in POUR else 1
+        for j in range(steps):
+            a = shot2(oid, k, part=j / steps, wet=(k > WET_FROM or (k == WET_FROM and j >= 1)))
+            ims.append(Image.fromarray(a, 'RGBA').convert('RGB').resize((a.shape[1] * scale, a.shape[0] * scale),
+                                                                        Image.NEAREST))
+            durs.append(((40, 30, 40, 30)[j] if steps > 1 else CAN_MS[k]) + (CAN_REST_MS if k == 0 else 0))
+    ims[0].save(path, save_all=True, append_images=ims[1:], duration=durs, loop=0, disposal=2)
+
+
+def review2(out):
+    """round 2's critic folder, judge/concept_k2 (no name in it says what the tool or the effect is). Per option:
+    k2_<id>_contact_4x.png (the motion on one sheet: frames 0-7 on the soil, two onion skins, the frames at 1x),
+    k2_<id>_strip_1x/4x.png (frames 0-7 on the plain ground), k2_<id>_soil_1x/4x.png (on the farm's soil),
+    k2_<id>_points_4x.png (the stream's start per frame) and k2_<id>_gametiming_1x/4x.gif. Per facing:
+    k2_facing_<S|N>_soil_1x/4x.png (both options' rows). Everything at the game's own spot"""
+    os.makedirs(out, exist_ok=True)
+    per = {'S': ([], []), 'N': ([], [])}
+    for oid in ROUND2:
+        f = OPTIONS[oid]['f']
+        label = ['%s    frames 0-7, where the game stands her today' % oid]
+        soil = [shot2(oid, k) for k in ALL]
+        plain = [shot2(oid, k, soil=False) for k in ALL]
+        for sc in (1, 4):
+            row_sheet([plain], label, sc, f, pad=PAD2).save(os.path.join(out, 'k2_%s_strip_%dx.png' % (oid, sc)))
+            row_sheet([soil], label, sc, f, pad=PAD2).save(os.path.join(out, 'k2_%s_soil_%dx.png' % (oid, sc)))
+            gif2(oid, os.path.join(out, 'k2_%s_gametiming_%dx.gif' % (oid, sc)), sc)
+        contact(oid).save(os.path.join(out, 'k2_%s_contact_4x.png' % oid))
+        tips_sheet2(oid).save(os.path.join(out, 'k2_%s_points_4x.png' % oid))
+        per[f][0].append(soil)
+        per[f][1].extend(label)
+    for f in 'SN':
+        for sc in (1, 4):
+            row_sheet(per[f][0], per[f][1], sc, f, pad=PAD2).save(os.path.join(out, 'k2_facing_%s_soil_%dx.png' % (f, sc)))
+
+
+def check2():
+    """round 2's own rules: every frame in B and T, every tip on the can, the can off her face and under her head; the
+    stream never crosses her figure or the can; facing S it lands on the square; facing N INSIDE the part of the square
+    that shows beside her waist (STRIP_N); on the pour the rose's mouth is the can's lowest row (a spout tipped down);
+    no frame moves the tip more than 6 px (no snap)"""
+    bad = 0
+    try:
+        import judge
+        a = np.zeros((40, 40, 4), np.uint8); a[..., :3] = 90; a[..., 3] = 255
+        b = a.copy()
+        stream(a, (10, 5), (14, 30), 1.234)
+        judge.water_stream(b, (10, 5), (14, 30), 1.234)
+        same = (a[..., :3] == b[..., :3]).all()
+        print('stream: %s judge.py\'s port of toolfx.js waterStream' % ('the same as' if same else 'DIFFERENT from'))
+        bad += not same
+    except Exception as e:
+        print('stream: judge.py not compared (%s)' % type(e).__name__)
+    for oid in ROUND2:
+        o = OPTIONS[oid]
+        f = o['f']
+        L, T_, R, B_ = PAD2[f]
+        print('%s' % o['line'])
+        prev, ptip = frame(oid, 7)
+        for k in ALL:
+            c, tip = frame(oid, k)
+            ty, tx = np.nonzero(c == 'T')
+            say = []
+            if set(np.unique(c)) - set('.BT'):
+                say.append('letters %s' % (set(np.unique(c)) - set('.BT')))
+            if not ((abs(ty - tip[1]) <= 1) & (abs(tx - tip[0]) <= 1)).any():
+                say.append('the tip is not on the can')
+            if f == 'S' and (c[FACE_S[1]:FACE_S[3] + 1, FACE_S[0]:FACE_S[2] + 1] == 'T').any():
+                say.append('the can lies on her face')
+            if ty.min() < HEAD_ROWS - 8:
+                say.append('the can reaches row %d, beside her head' % ty.min())
+            step = math.hypot(tip[0] - ptip[0], tip[1] - ptip[1])
+            if step > 6.5:
+                say.append('the tip snaps %.1f px' % step)
+            line = '  %d: can %3d px (rows %d-%d, columns %d-%d), tip (%d, %d) moved %.1f, %3d px changed' % (
+                k, (c == 'T').sum(), ty.min(), ty.max(), tx.min(), tx.max(), tip[0], tip[1], step, (c != prev).sum())
+            if k in POUR:
+                if tip[1] < ty.max():
+                    say.append('the rose\'s mouth (row %d) is not the can\'s lowest row (%d)' % (tip[1], ty.max()))
+                ax, ay = aim2(oid, k)
+                cx, cy = tile_at(f)
+                blank = np.zeros((C.FH + T_ + B_, C.FW + L + R, 4), np.uint8); blank[..., 3] = 255
+                drawn = blank.copy()
+                stream(drawn, (tip[0] + L, tip[1] + T_), (ax + L, ay + T_), game_t(k))
+                wet = (drawn[..., :3] != 0).any(-1)[T_:T_ + C.FH, L:L + C.FW]
+                wet[max(0, ay - 1):] = False        # the stream itself: the splash and the wet patch lie where it lands
+                over = int((wet & (c == 'B')).sum()), int((wet & (c == 'T') & ~((abs(np.indices(c.shape)[0] - tip[1]) <= 1)
+                                                                                & (abs(np.indices(c.shape)[1] - tip[0]) <= 2))).sum())
+                if over[0]:
+                    say.append('the stream crosses her figure (%d px)' % over[0])
+                if over[1]:
+                    say.append('the stream crosses the can (%d px)' % over[1])
+                if f == 'S':
+                    ok = abs(ax - cx + .5) <= 16 and abs(ay - cy + .5) <= 16
+                    where = 'on the square' if ok else 'OFF the square'
+                else:
+                    ok = STRIP_N[0] <= ax <= STRIP_N[2] - 1 and STRIP_N[1] <= ay <= STRIP_N[3]
+                    where = 'inside the strip that shows' if ok else 'OUTSIDE the strip that shows'
+                if not ok:
+                    say.append('the water lands at (%d, %d), %s' % (ax, ay, where))
+                line += '; falls %d px to (%d, %d), %s' % (ay - tip[1], ax, ay, where)
+            print(line + (''.join('  !! ' + s for s in say)))
+            bad += len(say)
+            prev, ptip = c, tip
+    return bad
+
+
 if __name__ == '__main__':
     cmd = sys.argv[1]
     if cmd == 'check':
         sys.exit(1 if check() else 0)
     elif cmd == 'review':
         review(sys.argv[2])
+    elif cmd == 'review2':
+        review2(sys.argv[2])
     elif cmd == 'verify':
         sys.exit(1 if verify(sys.argv[2]) else 0)
     elif cmd == 'notes':
-        for oid in ROUND1:
+        for oid in (ROUND2 if sys.argv[2:] == ['2'] else ROUND1 if sys.argv[2:] == ['1'] else ROUND1 + ROUND2):
             print('%s\n    %s\n' % (OPTIONS[oid]['line'], OPTIONS[oid]['note']))
     elif cmd == 'show':
         show(frame(sys.argv[2], int(sys.argv[3]))[0], 14)
