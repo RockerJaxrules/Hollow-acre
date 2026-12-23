@@ -6997,10 +6997,12 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   side. A piece that lies on the hair's own volume (the strap, the bow) is drawn for one hair: over the bald head it
   is reported, not gated, and every other hair will need its own key or a rule that keeps it on the head.
 
-## The new world at 1x (P4, the farmhouse yard, reset/yard_f.py; r1 pending the critic)
-- [P4 yard r1, measured first] **The field is one flat tone**: Sun Haven's grass is flat, with a 4 px tuft about every 40 px,
-  and its soft dark patches are drifts of 2-4 px blades, solid at the heart and loose at the rim. All the life is decals;
-  the tile holds only tufts, so nothing marks its repeat. This is what "too gritty" asked for.
+## The new world at 1x (P4, the farmhouse yard, reset/yard_f.py and yard2_f.py; r1 judged: house, well and fence across pass; r2 pending)
+- [P4 yard r1, both critics; r2] **A soft oval on flat grass is a stain, or a shadow with nothing casting it** (4.5, BLOCKING
+  in one). The field is one flat tone, but its life is DRIFTS of filled 7-9 px tufts, dark root and pale tip, close at the
+  heart, loose at the rim, thick against fences, walls and paths. Flat with ticks alone is empty, not calm.
+- [P4 yard r1, both critics; r2] **Nothing baked into a 192 px tile is safe on a 640 px screen**: ticks and blotches were both seen
+  coming round. Keep the tile flat and strew by world position; check it (the best match at any shift: .55 failed, .12 now).
 - [P4 yard r1, measured first] **A big roof is one plane with one lit patch**: joints one step under the shake, a dark row
   under each butt, the lit patch stepped along the shakes. Its houses hold 2.5-4.8 % lone pixels, so that is the grit cap.
 - [P4 yard r1, my own drafts] **Rust in separate spikes up from the eave reads as carrots or flames**: a low, broad band
@@ -7008,8 +7010,9 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P4 yard r1, my own drafts] **A creeper is not a column of leaf balls** (nuts, then a topiary, a corn cob): a few masses of
   different widths with the wall and the bare vine showing between them, gold at the top and rust at the foot, single
   leaves off the edge. Leaves laid on a regular step line up into diagonal ropes: scatter them.
-- [P4 yard r1, my own drafts] **Full dark lines along every furrow read as deck planks**, worst beside a real deck: break the
-  bed and the lit crest into 2 px crumbs, let whole stretches go quiet, round the plot's corners.
+- [P4 yard r1, both critics; r2 drafts] **Tilled soil is ridges, not dashes**: dashes on a flat fill were the loudest ground and
+  its pale wet ones spilled rice. Each ridge a row of low, uneven heaps with a lit crest, a quiet face and a shaded trough,
+  5-30 px wide. A dark nick between heaps makes planks with joints; every heap's flank shaded makes cobbles.
 - [P4 yard r1, my own drafts] **A roof's ridge cap that stands over its slopes reads as a chimney pipe**: end it in the
   slopes' own angle, with a dark line on its shaded side only.
 - [P4 yard r1, my own drafts] **A lean is whole-pixel steps, so hide each step behind a level part** (a sill, a hood, a rake):
@@ -7024,6 +7027,18 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   what 256 would. A second Lab pass merging colours under 6.5 apart took the house from 89 to 62 with nothing lost.
 - [P4 yard r1, tooling] After a commit through a private index, the shared index still holds the old tree, so new files show
   as deleted there and the next stream's commit would drop them: `git add` your own paths in the shared index at once.
+- [P4 yard r1, both critics] **A floor seen from above needs a colour of its own**: a deck in the siding's boards hangs the door on
+  a wall. Pale top planes, dark risers, the wall behind a step into shade; quiet seams, or the floor becomes more steps.
+- [P4 yard r1, both critics] A thing's shadow has the thing's shape (a gable throws a gable); a hard box is a hole. A hood seen
+  face on is a sign: show two slopes and a ridge.
+- [P4 yard r1, both critics] **Night: dim is not blurred.** What is out of the lamp's reach keeps a 1 px cold edge on its lit
+  outline, hidden by whatever stands in front and gone where the lamp reaches. Dusk: warmth only on what faces the light,
+  violet elsewhere; one warm wash over all of it is mustard.
+- [P4 yard r2, my own drafts] A fence going away: the rail about half the post's width, lit on the light's side, no dark streak down
+  it, the post tops wide and pale. A run that must meet a corner needs a short bay (cut the rail's top), or its rail crosses
+  the corner post.
+- [P4 yard r2, my own drafts] A tree from a seed: move the crown's lobes, the lean and the limbs, not only the leaves, and measure two
+  seeds by outline overlap AND the difference inside; fill the holes of sky a leaf stamp leaves by chance.
 - [P4.9 creatures r1, measured first (study and measure only)] How a thin figure, a bird and a dog read in this many pixels, at native
   size; "single" is a pixel with no neighbour of its own colour, values are the inside's 10th to 90th percentile of luma:
 
