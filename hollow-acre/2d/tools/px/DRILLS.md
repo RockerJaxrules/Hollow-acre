@@ -201,3 +201,20 @@ Small studies of the basic forms everything is built from. Draw one, critique it
   that shows is past the square's right edge. So each option is shown with and without a walk-in spot (facing S the
   square's near edge at her heels; facing N she stands 18 px west of its middle line). My pick: SB facing S, NA facing
   N, each with its spot. Verdict: pending.
+- **22, r1** (P1 B4, her fishing rod facing S and N, concept-first as the axe was, OWNER_QUEUE decisions 16 and 26; drill
+  18's method on a tool the ENGINE finishes: the line and float are drawn by the game from the drawn tip): the whole
+  cast, frames 0-7, staged three ways per facing as flat silhouettes (`tools/art2x/reset/concepts_rod.py`; `review
+  <folder>` builds judge/her_rod_concepts_r1, `verify` rebuilds it byte for byte, `notes` prints the note per option):
+  her body one value, the rod a second, the engine's line a third, drawn from each frame's tip as fishDraw draws it;
+  the float, the ripples, the power meter and the water and bank the game's own, in their own colours (two stills cut
+  from the running game at the pond's north and south banks). Per option a strip on the light ground and on the water's
+  tone, the cast and the bite and fight as GIFs at the game's timing at the water's edge, and a picture of the tip per
+  frame. Facing S: A tipped down at the water (her right hand, the tip low outside her right boot, the line running
+  on); B shortened (both hands, a flick from the hip, held level, the tip at waist height); C swung out and up (her
+  left side, about 60 degrees across the tip of her hair, the tip beside her head, the line falling to the float).
+  Facing N: A steep beside her head (the fist outside her right hip, the tip over her head's height); B leant in behind
+  her head (both hands hidden, only the rod's top showing over her crown); C swung out to the side at 45 degrees (the
+  line doubling back, a V). Found first, in the engine: the projection draws a rod pointing at the camera as a dot and
+  one pointing away as an upright that never moves; the power meter stands where a wind-up on the right is; the line
+  and float are drawn last, over her; facing N a short cast lands the float in her hair. My pick: C facing S, A facing
+  N. Verdict: pending.

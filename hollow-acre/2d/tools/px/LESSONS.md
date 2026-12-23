@@ -6582,3 +6582,57 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   repainted from frame 5 on; each option at the tap's stand (TODAY) and at its proposed spot (PLACED). `check` prints
   the blade's path and how much of the plate lies on the square both ways; `verify` rebuilds the folder byte for byte;
   `notes` prints the note per option.
+- [P1 B4 rod facing S and N, concepts r1, found in the game] **The projection hides a rod that points at the camera and
+  freezes one that points away** (src/world.js: screen y = z x 32, heights drawn 1:1): pointing at the camera and up at
+  45 degrees a rod draws as a DOT (its reach toward the camera goes down the screen as far as its height goes up), at
+  the side-on hold's 58 degrees a 7 px stub; pointing away it draws straight UP at 1.0 to 1.4 times its length at any
+  angle, so from behind the whip forward and the bite's dip do not move a pixel. A front or back cast is always a
+  cheat to one side: facing S tip it down at the water, shorten it, or swing it out and up; facing N stand it steep
+  beside her head, lean it in behind her head, or swing it out. From behind a bite can only be drawn as the top of the
+  rod BOWING toward the float.
+- [P1 B4 rod facing S and N, concepts r1, found in the game] **The power meter stands where a rod wound up on the right
+  is** (fish2.js fishMeter, drawn by fishDraw at X+16, Y-60: columns 39-48, rows -1 to 39 of her frame): it covered 25
+  px of the hanging float and 20-27 px of the rod on every wind-up drawn up the right of the picture, and nothing on
+  the left or under row 40. Wind up on the left, or low, or the option asks the engine to move the meter (check counts
+  both sides). **The line and float are drawn last, over her** (main.js d.player): right facing S, where the water is
+  in front of her; facing N the rod, line and float are beyond her and need the rod's back layer. **Facing N a short
+  cast lands the float in her hair**: the weakest cast is 1.33 m (43 px: row 17 of her frame), the no-water fallback
+  0.9 m (row 31); her hair is rows 16-35. It needs 1.6 m (52 px) to clear her crown with its ripples. And the float
+  always lands on her centre line, so the line runs from the tip back toward column 24 whatever side the rod is on.
+- [P1 B4 rod facing S and N, concepts r1, my own notes] **The hanging float makes a lollipop of any rod within 30
+  degrees of upright** [repeated: rod r1 critics "a float hanging from an upright rod's tip is a lollipop or a torch"]:
+  while the power builds the engine hangs the float, 5 px wide, 9 px under the tip, so it lies ON a near-upright shaft
+  (11-13 px of the float on or next to the rod in the first drafts; 0-6 once every wind-up leaned 30 degrees or more).
+  Beside her head only 10 columns are free, so a 30 degree lean fits only from a fist at the front of her shoulder or at
+  her hip: the axe's raised arm (the elbow out, the fist by her ear) leaves 6 columns and stands the rod upright.
+- [P1 B4 rod facing S and N, concepts r1, my own notes] **The 48 px cell makes every front and back rod short**: with 10
+  free columns beside her head and 17 beside her legs a rod held level is 13 px, at 45 degrees 14-18, at 60 degrees 22;
+  only steeper than 70 does it reach the side-on rod's 23. As a 1 px line in flat value it was a string and the whole
+  picture a woman holding thread: the flat rod is 2 px to within 4 px of its tip, 3 px over the grip, with a solid 3x3
+  reel, the weight the finished rod has with its outline.
+- [P1 B4 rod facing S and N, concepts r1, my own notes] **On water the read is the ANGLE between rod and line at the
+  tip**: in the game the rod is a light line (gold in a dark outline) and the line a white one, on navy (L* 23-24), so
+  thickness, the float and the kink at the tip are all that part them. Tipped down at the water the line leaves at
+  about 70 degrees and runs on the same way: at 1x one bent line, a whip or a leash. Held level it leaves at a right
+  angle. Swung out and up (facing S) it doubles back past 120 degrees and falls to the float: the fishing pictogram.
+  From behind a steep rod and its line are one bent line too, and a rod at 45 degrees with the line doubling back up
+  is a V that can be a kite string. **Flat dark cannot be judged on the pond**: her dark value (L* 15.6) vanishes on
+  the water, so on the water's tone and in the scenes she is the light shape (L* 59), the rod a step lighter (L* 78)
+  and the line the engine's near-white; a rod at L* 87 merged with the line into one string.
+- [P1 B4 rod facing S and N, concepts r1, my own notes] **A bite's flick needs the tip to move 5 px or more**: the first
+  drafts' 6/7 moved it 1.4 to 3.2 px from behind (invisible at 110 ms); bowing the top third toward the float moves it
+  5 px with the fist still. Facing S the dip is 7 to 10 px for free (the tip drops toward the water). 5 stands higher
+  than the hold and bowed, 6 lower: the fight's 5/6 is then a pump and the bite's 6/7 a tug, on the same three frames
+  the cast uses for the whip, the follow-through and the hold, as side on.
+- [P1 B4 rod facing S and N, concepts r1, tooling] reset/concepts_rod.py (modelled on concepts_fb.py, importing
+  nothing from it): a rod is a typed path of 1 px steps ('2u e 3u q': run lengths of the eight directions), an arm a
+  list of typed spans, so a frame is two lines. The engine's line, float, ripples, wake and meter are ported read only
+  (fish3.js fishDraw, toolfx.js fishLine, fish2.js fishFloat, fishRipples, fishMeter) and drawn from each frame's tip,
+  never typed into a frame. **The water and bank are stills cut from the running game** through its own test hook
+  (window.__game.ev: the player's sprite not drawn, her foot shadow kept), saved beside the file
+  (concepts_rod_bank_S.png, _N.png), so verify needs no browser. **No file name or sheet label names the tool or the
+  action** [repeated: can concepts r1 "the cold read asked before the tool is named"]: the first folder's files began
+  rod_ and its GIFs were _cast and _bite_fight; they are facing_<S|N>_<A|B|C>_throw, _flicks, _ends. `check` prints, per
+  frame, the tip, the float against her and against the rod, the meter's cover on both sides, the line across her,
+  and how far the bite and the fight move the tip; `verify` rebuilds the folder byte for byte; `notes` prints the note
+  per option.
