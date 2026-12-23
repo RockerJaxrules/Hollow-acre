@@ -729,5 +729,8 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       round: the fence going away 5 / 5 and the woodpile 6.5 / 6 (only ties today's for one critic). The grounds are parked (two rounds
       under 0.5) until the churchyard, which comes next.
   47. CAITLYN AND AGNES ARE IN THE REBUILT GAME (?v3=1) as stand-ins: the valley, the rooms and the cutscenes, with their own walks and drawn mourning clothes.
-      Hale, Hollis and Silas are being added the same way. Nobody new can sit yet, so they stand beside their chairs.
+      Hale, Hollis and Silas are in the same way (96fa3835). Nobody new can sit yet, so they stand beside their chairs. The first evening plays from New
+      game to the first morning on a computer with nothing moved by hand (d5fc8107). Held upright, a phone needs its last fixes first: tapping
+      a door does nothing (dragging through it works), the lamp's gauge covers the goal line, the leave-full-screen button covers "Hold to skip",
+      and the face at the window paints a second grin under the sill.
 
