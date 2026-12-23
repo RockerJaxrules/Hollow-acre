@@ -722,4 +722,10 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       then the first evening's faces (Hale, Everett, Agnes, Hollis, Silas, Ida, the player), then the rest of the town. Sun Haven's own chat
       portraits are the reference, full and at their size, and the pass is within 0.5 of the best of them in both critiques. Adult women
       as already ruled; children never. Each needs the script's six faces: neutral, warm, laughing, worried, afraid, cold.
+  46. THE YARD, ROUND 4 (critic A / B; bar: within 0.5 of the best hidden piece of the same kind in the same critique). Adopted: the house 7.5 / 7.5 by day, dusk
+      and night, the well 7 / 7, the chopping block 7 / 7, how things stand 6.5 / 6.5, the fence across 6.5 / 6. The oak 7 / 7 (bar 7 / 7) reaches the bar;
+      today's oak was cropped in the critics' picture, so the two whole oaks are being compared before it is called a pass. Stand-ins
+      behind ?v3=1: the bushes 6.5 / 6.5 (now better than today's), grass edge 6.5 / 6.5, grass 6 / 5.5, dirt 5.5 / 6, soil 6 / 6. One more targeted
+      round: the fence going away 5 / 5 and the woodpile 6.5 / 6 (only ties today's for one critic). The grounds are parked (two rounds
+      under 0.5) until the churchyard, which comes next.
 
