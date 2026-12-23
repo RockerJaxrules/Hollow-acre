@@ -806,3 +806,8 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   68. EZRA, WES, TOBIAS AND BRAM, ROUND 1. Shown mixed with today's, without labels, both critics chose the new drawing of all four. They go in as
       stand-ins after a fix pass: a gap at Bram's neck when he walks, Ezra's white hen running into his white beard, and Wes looking like a grown
       man instead of seventeen. Bram gets taller, so that he reads as twelve beside Tobias, nine. Then the other men and boys of chapters 2 and 3.
+  69. THE CHAT PORTRAITS START, because Caitlyn's sprite is settled (decision 45). Caitlyn first, in three faces, drawn at the reference's own size with
+      every pixel typed; then Hale, Everett, Agnes, Hollis, Silas, Ida, the player and the rest of the town. Today's stay in until one passes or
+      beats them in both critiques.
+  70. CHAPTERS 4 TO 7 START AS QUEST DATA. The writer turns the finished script into the tables the chapter engine plays, and lists every place, prop,
+      scene and pose they still need, so that the builders can start on those before the story gets there. Chapters 8 to 12 and the endings follow.
