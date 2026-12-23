@@ -1,0 +1,303 @@
+#!/usr/bin/env python3
+"""people_m.py: the men, redrawn on the reset's body (P3, "the people of the first evening", artist B).
+
+    python3 -I people_m.py check [folder]     the grids, the face and mouth rulings, the outlines apart, the ramp swaps; then the
+                                              critic's folder rebuilt and compared byte for byte (default ../judge/people_m_r1)
+    python3 -I people_m.py review <folder>    write the critic's folder (brief.txt included)
+
+Who: the MAN (man_c.py: head option C on his jacket body) and the townsmen drawn on his proportions (people_m_g.py). Each is
+layers of hand-typed letters in the game's 48x64 frame (anchor 24,60, soles on row 61), composed by core.py.
+
+COLOURS ARE NAMED RAMPS. A letter is a SLOT and a step (SLOTS); a person's look names one ramp per slot (LOOK); the
+funeral's black clothes are the same drawings with other ramps named (FUNERAL). Nobody's pixels change."""
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import numpy as np
+from PIL import Image
+import core as C
+import man_c
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+FOLDER = os.path.join(HERE, '..', 'judge', 'people_m_r1')
+T, mix = C.T, C.mix
+
+# ---- ramps --------------------------------------------------------------------------------------------------------
+SLOTS = {'skin': '1234', 'hair': 'BCDEF', 'beard': '56', 'shirt': 'QRTU', 'trousers': 'GHMN', 'boots': 'WXYZ',
+         'coat': 'lmnq', 'collar': 'rstu', 'hat': 'ILOPS', 'accent': 'xyv'}
+_m = man_c.PAL
+RAMPS = {
+    # the man's own (core.PAL['m'], man_c)
+    'skin.tan': [_m[c] for c in '1234'], 'hair.brown': [_m[c] for c in 'BCDEF'], 'beard.auburn': [_m[c] for c in '56'],
+    'shirt.teal': [_m[c] for c in 'QRTU'], 'jeans.faded': [_m[c] for c in 'GHMN'], 'boots.brown': [_m[c] for c in 'WXYZ'],
+    'jacket.oxblood': [_m[c] for c in 'lmnq'], 'fleece.cream': [_m[c] for c in 'rstu'], 'straw': [_m[c] for c in 'ILOPS'],
+    'gold': [_m[c] for c in 'xyv'],
+}
+LOOK = {
+    'man': {'skin': 'skin.tan', 'hair': 'hair.brown', 'beard': 'beard.auburn', 'shirt': 'shirt.teal', 'trousers': 'jeans.faded',
+            'boots': 'boots.brown', 'coat': 'jacket.oxblood', 'collar': 'fleece.cream', 'hat': 'straw', 'accent': 'gold'},
+}
+FUNERAL = {'man': {}}
+
+
+def palette(who, funeral=False):
+    """a person's letters -> colours: the shared letters (the outline, the eyes), then every slot's named ramp"""
+    p = dict(_m)
+    look = dict(LOOK[who], **(FUNERAL[who] if funeral else {}))
+    for slot, letters in SLOTS.items():
+        p.update(zip(letters, RAMPS[look[slot]]))
+    p['%'] = mix(mix(p['2'], T('cloth', 'red', 2), 0.42), p['6'], 0.15)
+    return p
+
+
+PEOPLE = ['man']                          # in the order they were drawn
+MIXED = ['man']                           # the cold-read sheet's order, left to right (told to the coordinator, not in the brief)
+TODAY = {}                                # spr/lpc/<id>: the figure the game has now (the man is the player: no row of his own)
+LPC = os.path.join(HERE, '..', '..', '..', 'spr', 'lpc')
+TODAY_ROW = {'N': 8, 'W': 9, 'S': 10, 'E': 11}            # the idle rows of today's sheets, frame 0
+
+
+def layers(who, f):
+    return man_c.layers(f)
+
+
+def frame(who, f):
+    return C.compose(layers(who, f))
+
+
+# ---- drawing ------------------------------------------------------------------------------------------------------
+_HER = {}
+
+
+def her(f):
+    """her locked idle, read only"""
+    if not _HER:
+        import sample
+        _HER.update(sample.build('f'))
+    return _HER['idle_' + f]
+
+
+def lstar(h):
+    r, g, b = [(v / 255 / 12.92 if v / 255 <= 0.04045 else ((v / 255 + 0.055) / 1.055) ** 2.4) for v in C.hexrgb(h)]
+    y = 0.2126 * r + 0.7152 * g + 0.0722 * b
+    return 116 * y ** (1 / 3) - 16 if y > 0.008856 else 903.3 * y
+
+
+DARK, MID, LIGHT, SKIN, SKIN2 = '#2a2530', '#7c7479', '#d9d2c6', '#dfa27c', '#b06f55'     # the concept rounds' values
+
+
+def values(pal):
+    """letters -> three values plus skin in two steps, by L* (33 and under dark, 66 and over light)"""
+    v = {ch: (DARK if lstar(h) < 33.5 else LIGHT if lstar(h) >= 65.5 else MID) for ch, h in pal.items()}
+    v.update({'3': SKIN, '4': SKIN, '2': SKIN2, '1': SKIN2, 'w': LIGHT, 'g': LIGHT, 'i': DARK, 'j': MID})
+    return v
+
+
+def draw(who, f, kind='colour'):
+    """kind: colour, values, grey, outline, funeral, funeral_grey"""
+    if who == 'her':
+        ch, pal = her(f), C.PAL['f']
+    else:
+        ch, pal = frame(who, f), palette(who, kind.startswith('funeral'))
+    if kind == 'outline':
+        return C.render(ch, {k: DARK for k in pal})
+    a = C.render(ch, values(pal) if kind == 'values' else pal)
+    return C.grey(a) if kind.endswith('grey') else a
+
+
+def today(who, f, grey=False):
+    im = Image.open(os.path.join(LPC, TODAY[who] + '.png')).convert('RGBA')
+    y = TODAY_ROW[f] * C.FH
+    a = np.array(im.crop((0, y, C.FW, y + C.FH)))
+    return C.grey(a) if grey else a
+
+
+# ---- the critic's folder --------------------------------------------------------------------------------------------
+BRIEF = '''THE MEN, ROUND 1, standing in four facings (S, E, N, W). Pixel art for a farming game with a horror story, seen at 1x on a 640 x 360
+screen. The light comes from the top left in every facing. Each man is 48 x 64 px with his soles on one row.
+
+Judge at 1x first, cold, before the 4x sheets.
+1. Cold read (cold_read_1x): for each figure, who is he? Age, trade, mood, in one line each. What do you see that is not meant?
+2. Each facing: does the back read as a man from behind, and as the same man?
+3. The faces: is each mouth closed and calm? Do the eyes and brows read at 1x?
+4. Finish at 4x: outline, light, cloth, hands, boots. Name the px or the row where something fails.
+5. Beside the woman on the grass (scale_on_grass): are they drawn by one hand, at one scale?
+Score each man out of 10. Any misread at 1x is BLOCKING: say what it reads as and what causes it.
+'''
+
+
+def grid(rows, crop=None, pad=2, bg=(0, 0, 0, 0)):
+    """rows of frames (RGBA; None leaves a gap) -> one image, on a transparent ground unless told otherwise"""
+    x0, y0, x1, y1 = crop or (0, 0, C.FW, C.FH)
+    w, h = x1 - x0, y1 - y0
+    im = Image.new('RGBA', (pad + max(len(r) for r in rows) * (w + pad), pad + len(rows) * (h + pad)), bg)
+    for j, r in enumerate(rows):
+        for i, a in enumerate(r):
+            if a is not None:
+                im.alpha_composite(Image.fromarray(a[y0:y1, x0:x1].copy(), 'RGBA'), (pad + i * (w + pad), pad + j * (h + pad)))
+    return im
+
+
+def save(im, out, scales=(1, 4)):
+    for s in scales:
+        im.resize((im.width * s, im.height * s), Image.NEAREST).save('%s_%dx.png' % (out, s))
+
+
+def on_grass(row, night=False, step=44):
+    """a line of figures standing on the farm's own grass (spr/lpc/obj/tex_grass.png, read only), at the game's size"""
+    w, h = step * len(row) + 12, 76
+    t = np.array(Image.open(os.path.join(LPC, 'obj', 'tex_grass.png')).convert('RGB'))
+    yy, xx = np.mgrid[0:h, 0:w]
+    im = Image.fromarray(np.dstack([t[yy % t.shape[0], xx % t.shape[1]], np.full((h, w), 255, np.uint8)]), 'RGBA')
+    for i, a in enumerate(row):
+        im.alpha_composite(Image.fromarray(a, 'RGBA'), (4 + i * step, 6))
+    return Image.fromarray(C.night(np.array(im)), 'RGBA') if night else im
+
+
+def review(out):
+    os.makedirs(out, exist_ok=True)
+    p = lambda n: os.path.join(out, n)
+    F = 'SENW'
+    for w in PEOPLE:
+        new = [draw(w, f) for f in F]
+        save(grid([new] + ([[today(w, f) for f in F]] if w in TODAY else [])), p(w))
+        save(grid([[draw(w, f, 'values') for f in F], [C.grey(a) for a in new]] +
+                  ([[today(w, f, True) for f in F]] if w in TODAY else [])), p(w + '_values_grey'))
+        save(grid([new], (0, 2, 48, 44)), p(w + '_head'), (8,))
+    save(grid([[draw(w, f) for w in MIXED] for f in F]), p('cold_read'))
+    line = PEOPLE + ['her']
+    save(grid([[draw(w, f, 'outline') for w in line] for f in F]), p('outlines'))
+    save(on_grass([draw(w, 'S') for w in line]), p('scale_on_grass'), (1, 3))
+    save(on_grass([draw(w, 'S') for w in line], night=True), p('scale_on_grass_night'), (1, 3))
+    save(grid([[draw(w, f, 'funeral') for w in PEOPLE] for f in F]), p('funeral'))
+    with open(p('brief.txt'), 'w') as fh:
+        fh.write(BRIEF)
+
+
+# ---- checks ---------------------------------------------------------------------------------------------------------
+LIDS = {'man': (27, {'S': ((18, 21), (27, 30)), 'E': ((28, 30),), 'W': ((18, 20),)})}      # the row and the columns
+BEARD = '56'
+
+
+def face(who, f):
+    """the eyes: each lid one solid stroke, one glint with the iris's dark beside or under it"""
+    ch, bad = frame(who, f), []
+    y, cols = LIDS[who]
+    for a, b in cols.get(f, ()):
+        if set(ch[y, a:b + 1]) != {'o'}:
+            bad.append('the lid on x%d-%d is not one solid stroke: %s' % (a, b, ''.join(ch[y, a:b + 1])))
+        g = [(yy, x) for yy in (y + 1, y + 2) for x in range(a - 1, b + 3) if ch[yy, x] == 'g']
+        if len(g) != 1:
+            bad.append('%d glints under the lid on x%d-%d' % (len(g), a, b))
+        elif 'i' not in (ch[g[0][0] + 1, g[0][1]], ch[g[0][0], g[0][1] - 1], ch[g[0][0], g[0][1] + 1]):
+            bad.append('the glint has no dark iris beside or under it')
+    return bad
+
+
+def mouth(f):
+    """the man's: a closed lip in the beard (3 px, 2 side on), darker than his shaded skin, and a moustache that never turns up"""
+    ch, bad, pal = frame('man', f), [], palette('man')
+    lips = [(int(y), int(x)) for y, x in np.argwhere(ch == '%')]
+    if len(lips) != {'S': 3}.get(f, 2) or len({y for y, _ in lips}) != 1:
+        bad.append('the lip is %d px on %d rows' % (len(lips), len({y for y, _ in lips})))
+    if not 34 <= lstar(pal['%']) <= lstar(pal['2']) - 6:
+        bad.append('the lip is L* %.0f: pale, or lost in the beard' % lstar(pal['%']))
+    open_ = [(x, y) for y, x in lips for j in (-1, 0, 1) for i in (-1, 0, 1) if ch[y + j, x + i] in '1234w']
+    if open_:
+        bad.append('skin or white touches the lip: an open mouth, at %s' % open_)
+    if f == 'S':
+        top = {x: min(y for y in range(30, 37) if ch[y, x] in BEARD) for x in range(17, 31)}
+        mid = min(top[x] for x in range(22, 27))
+        up = [x for x in (17, 18, 19, 20, 28, 29, 30) if top[x] < mid]
+        if up:
+            bad.append('the moustache turns up at its ends (a grin), x%s' % up)
+    return bad
+
+
+def lone(ch, table, y1=37):
+    """a head pixel whose value no neighbour shares (the eyes, the lip and the glasses left out): speckle"""
+    v = np.array([[table.get(c, '') for c in r] for r in ch])
+    return [(x, y, str(ch[y, x])) for y in range(y1) for x in range(C.FW) if v[y, x] and ch[y, x] not in 'wgijpKz%' and not any(
+        0 <= y + j < C.FH and 0 <= x + i < C.FW and v[y + j, x + i] == v[y, x]
+        for j in (-1, 0, 1) for i in (-1, 0, 1) if i or j)]
+
+
+def check(folder=None):
+    bad = 0
+
+    def fail(*a):
+        nonlocal bad
+        bad += 1
+        print('   FAIL', *a)
+    print('%-8s %s' % ('her', ', '.join('%s %d tall, %d wide' % ((f,) + size(her(f))) for f in 'SENW')))
+    for w in PEOPLE:
+        pal = palette(w)
+        for f in 'SENW':
+            ch = frame(w, f)
+            miss = set(ch.ravel()) - set(pal) - {'.'}
+            if miss:
+                fail(w, f, 'letters with no colour', miss)
+            e = C.lint(ch, edge_ok=C.EDGE_OK | set('5'))
+            if e:
+                fail(w, f, 'a fill open to the outside', [t[1:] for t in e][:8])
+            n = lone(ch, values(pal))
+            if n:
+                fail(w, f, 'lone px on the head', n)
+            for t in face(w, f):
+                fail(w, f, t)
+            ys, xs = np.nonzero(ch != '.')
+            if ys.max() != 61:
+                fail(w, f, 'the soles are on row %d, not 61' % ys.max())
+            fx = xs[ys >= 60]
+            if f in 'SN' and not 22.5 <= (fx.min() + fx.max()) / 2 <= 25.5:
+                fail(w, f, 'the feet stand at x %.1f, not under the anchor' % ((fx.min() + fx.max()) / 2))
+        print('%-8s %s' % (w, ', '.join('%s %d tall, %d wide' % ((f,) + size(frame(w, f))) for f in 'SENW')))
+    for f in 'SEW':
+        for t in mouth(f):
+            fail('man', f, t)
+    print('outlines: how far apart each pair is, the whole figure')
+    line = PEOPLE + ['her']
+    for f in 'SENW':
+        m = {w: (frame(w, f) if w != 'her' else her(f)) != '.' for w in line}
+        d = {(a, b): 100 * (1 - (m[a] & m[b]).sum() / (m[a] | m[b]).sum()) for i, a in enumerate(line) for b in line[i + 1:]}
+        print('  %s ' % f + ', '.join('%s-%s %d%%' % (a, b, round(v)) for (a, b), v in d.items()))
+        near = [k for k, v in d.items() if v < 15]
+        if near:
+            fail(f, 'two outlines under 15% apart', near)
+    for w in PEOPLE:                        # the funeral is a ramp swap: the same slots, every ramp the slot's length
+        for slot, name in list(LOOK[w].items()) + list(FUNERAL[w].items()):
+            if len(RAMPS[name]) != len(SLOTS[slot]):
+                fail(w, slot, name, 'has %d steps for %d letters' % (len(RAMPS[name]), len(SLOTS[slot])))
+    folder = folder or FOLDER
+    if not os.path.isdir(folder):
+        print('no critic folder at', folder, '(build it with review)')
+        return bad
+    import filecmp
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        review(tmp)
+        mine, theirs = sorted(os.listdir(tmp)), sorted(os.listdir(folder))
+        diff = [n for n in mine if n not in theirs or not filecmp.cmp(os.path.join(tmp, n), os.path.join(folder, n), shallow=False)]
+        extra = [n for n in theirs if n not in mine]
+        if diff or extra:
+            fail('the folder: different or missing %s, not ours %s' % (diff, extra))
+        else:
+            print('the critic folder: %d files rebuilt, all the same byte for byte' % len(mine))
+    return bad
+
+
+def size(ch):
+    ys, xs = np.nonzero(ch != '.')
+    return int(ys.max() - ys.min() + 1), int(xs.max() - xs.min() + 1)
+
+
+if __name__ == '__main__':
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ''
+    if cmd == 'check':
+        n = check(sys.argv[2] if len(sys.argv) > 2 else None)
+        print('clean' if not n else '%d problems' % n)
+        sys.exit(1 if n else 0)
+    elif cmd == 'review' and len(sys.argv) > 2:
+        review(sys.argv[2])
+    else:
+        sys.exit(__doc__)
