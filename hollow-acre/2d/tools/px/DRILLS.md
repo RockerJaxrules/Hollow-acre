@@ -231,3 +231,21 @@ Small studies of the basic forms everything is built from. Draw one, critique it
   one pointing away as an upright that never moves; the power meter stands where a wind-up on the right is; the line
   and float are drawn last, over her; facing N a short cast lands the float in her hair. My pick: C facing S, A facing
   N. Verdict: pending.
+- **23, f1** (P1 B9, her fear faces, after four pixel rounds plateaued at sprite 5.0-5.5 and HUD 5.5 against hidden
+  heads at 8.0 and were parked at round 4, OWNER_QUEUE decision 25, on one cause both critics named in every round: the
+  hidden heads change an expression with SOLID DARK STROKES of 2-4 px that read at 1x, ours changed whites, pinks and
+  single px under a fringe on the brow line): an expression drawn ONLY with dark strokes (the outline's dark, the mouth's
+  plum, her skin's shadow: a brow or the fringe's own edge lifted as one clump, the lid bar, the mouth line), three
+  options per tier, t1 uneasy to t4 breaking, on her locked face, no whites, glints, sweat or tears, every tier 20+
+  dark px from the one before (`tools/art2x/reset/concepts_faces.py`; `concepts_faces.py review <folder>` builds
+  judge/her_faces_concepts_r1, `check` counts the dark px per tier and rebuilds the folder byte for byte). Passes when
+  the critic's cold read names each pick as its tier's fear at 1x, the four picks rise as dread, nothing BLOCKING; then
+  pixel round 5 on the picks. Measured first: LESSONS "P1 B9 faces concepts r1, measured first" (an expressive Sun
+  Haven head moves 18-30 dark px: most at the lid bars, then the brows, least at the mouth). The three sets: A through
+  the BROWS (near-black brows on bare skin under a fringe lifted once, their inner ends climbing, a small pressed
+  mouth); B through the FRINGE AND THE EYES (the fringe's own edge re-cut as one dark stroke that lifts a row a tier,
+  framed eyes, a mouth that shrinks to nothing); C through the MOUTH (A's brows in the softer plum, the mouth turning
+  down, widening and opening into a sob). Dark px per tier: A 20, 20, 20, 28; B 20, 22, 21, 22; C 20, 20, 24, 26.
+  Found while drawing: with no white allowed the lid bar can only frame the eye (thicker reads stern, lower tired), so
+  the brows carry each 20, and only by changing rows; her forehead has three rows, so all three sets meet on the top
+  row at t3. My pick: A1, A2, A3, A4. Verdict: pending.

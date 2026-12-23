@@ -6410,6 +6410,80 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   dark row with dropped corners, that the iris shrinks from t2 to t3 and the whites' edge is two-thirds darker in grey,
   and that the t1 glance never leaves a 2 px run of white; run on round 3 it flags the clip, the dotted brows and band,
   the t4 box, the level t3 corners and the eyes, and on round 2 every group.
+- [P1 B9 faces r4 critics, sprite 5.0 and 5.5, HUD 5.5 and 5.5 (hidden calm heads 8.0 and 8.0, expressive 8.0 and
+  8.0); both beat today's and round 3 by less than a point; BLOCKING in both; the fourth round, a PLATEAU: PARKED]
+  **A tier must change 20+ dark pixels to read at 1x on the sprite** **[repeated: portraits r2 "2-3 px each, or it
+  disappears at 1x"; B9 r2 critics "every change of about 1 px vanishes at 1x"; B9 r3 critics "a tier that changes only
+  whites and single px is the same face at 1x"]**: t1 (3 px brows in the hair's deep on y24-25, merged with the fringe)
+  and t2 (the same brows gone from B to o and 2 lid px) were t0's face at 1x and in grey in both critiques, though each
+  changed 22 px from the tier before: the count that matters is the DARK px. Critic B's fix for t2 moved about 25 (solid
+  near-black brows on forehead skin with the inner end 2 rows over the outer, a 4 px deep-plum mouth with its ends
+  dropped). Whites (196 against her skin's 208), pinks, greens and single px count for nothing at 1x.
+- [P1 B9 faces r4 critics, BLOCKING (B)] **Heavy outer lids over low irises read TIRED** **[repeated: B9 r3 critics
+  "the t2 blink tired, not pressed shut"]**: round 4's ruling, from a round 3 note, put a heavy outer lid on t2 (the
+  lash a px thicker at its outer end); over her own iris it read tired or glum at the HUD's size, the tier dipped, and
+  the plain shut blink under it read asleep. A lid that comes DOWN is tiredness; fear holds the lid up, so the step at
+  t2 belongs to the brows and the mouth.
+- [P1 B9 faces r4 critics, BLOCKING in both] **A sweat-drop on a cartoon face reads comic-nervous; dread is quiet**
+  **[repeated: B9 r3 critics "the anime nervous sweat-drop", "dread is restraint"; B9 r2 and r3: a rim light, a hair
+  clip]**: the bead redrawn as a drop on forehead skin read on the HUD as the anime sweat-drop (comic, not dread) and on
+  the sprite as a blue fleck in her hair (the hair px lifted round it in the skin's shadow read as lit hair), and was
+  gone in grey and at night. Three rounds, three shapes, three misreads: the sweat goes on skin well clear of the hair,
+  or it is dropped.
+- [P1 B9 faces r4 critics] **A corner dropped in the skin's shadow is lost at 1x and 3x: turn a mouth down in the plum**
+  **[repeated: B9 r3 critics "an open mouth as a flat box with level corners is a gasp"]**: the sob's 4 px plum top over
+  lip-pink with one shadow px outside each end still read as a flat box, a gasp. The turn-down is an upside-down U in
+  the plum itself (a top row, a plum px a row lower each side), narrowed if it wails. **When three rounds each gain
+  under half a point, the method is wrong, not the pixels**: both critics named one cause in every round (solid dark
+  strokes against whites and single px); the fix is a concept round on that cause, not a fifth polish.
+- [P1 B9 faces concepts r1, measured first] Sun Haven's head icons (portraits/npc_face_icons at native size, 20-30 px
+  heads; STUDY AND MEASURE ONLY, nothing traced, copied or kept), how many DARK px sit elsewhere on an expressive head
+  than on a calm one, and where:
+
+  | head | brows | lid bars and eye | mouth | dark px moved or added |
+  |---|---|---|---|---|
+  | calm (Renee, Jordan, Faeyon, Nim, Vitas Varnas) | 3-4 px each, level, one shadow row between brow and lid (Faeyon none) | a bar 4-5 px in one row (8-11 in two on Nim and Faeyon), 1-2 corner px | 2-4 px in a MID tone, no dark px | (the base) |
+  | frightened, wide-eyed (Mateo) | 4-5 px each in the dark, slanted: the inner end 2 rows over the outer, one skin row left over the lid | the bar 8 px in two rows, a 2x2 dark outer corner, 2-5 dark px under the eye: about 17 round each eye against 5-8 | 2 px, mid tone | about 8 at the brows, 18-22 at the lids: 26-30 |
+  | crying (Solon) | 10-13 px each in two rows (calm men 4) | 8 px each (5) | open, 4 px mid tone | about 21 |
+  | crying, eyes shut (Vivi) | under the hair | ONE 12 px dark bar across both eyes, 6 lash ticks under it: about 23 on the eye rows against 8-10 for two open eyes | up to 4 dark px | about 14-18 |
+
+  What it says: an expressive head moves 18-30 dark px, most at the LID BARS (10-22), then the BROWS (6-15: the whole
+  stroke re-angled two rows end to end, or doubled), least at the MOUTH (0-4). The lid bars do it by doubling, by dark
+  corners or by shutting, round an eye whose white shows; a concept that may not touch the whites cannot use them.
+- [P1 B9 faces concepts r1, my own notes] **Without the whites a lid bar can only frame the eye: thicker reads stern,
+  lower reads tired** **[repeated: B9 r4 critics "heavy outer lids read tired"; B9 r2 "a 4x4 white round a 2x2 iris
+  reads as goggles"]**: in the drafts a second lid row over her lash (a slab, or a 3 px dome as on the wide-eyed study
+  head) read as a heavy brow sitting on the eye; a dark bar across the iris's foot as a hard squint or glasses, a ring
+  of it as goggles or eyeliner. What a lid stroke can add is 2-6 px: the lash lengthened to the eye's width, a bracket
+  down the outer side, a lower outer corner (a rounder, wider-looking eye). So on her the BROWS carry each tier's 20.
+- [P1 B9 faces concepts r1, my own notes] **Her skin's shadow is a salmon: as a stroke it reads as make-up, never as a
+  line** **[repeated: B9 r2 "beside her auburn the skin's shadow reads as a lit lock"; B9 r4 "a full ring at t2 reads
+  tired"]**: a shadow row between brow and lash (the socket row every calm study head has) read as pink eyeshadow, the
+  plum under the eye as cried-red lids. The shadow serves as a mouth's soft inside, a dimple under a pressed mouth, one
+  dropped corner and a line under the iris at the last tier; it adds to a tier's count without adding to its 1x read.
+- [P1 B9 faces concepts r1, my own notes] **Under her fringe a brow has three rows, and a tier only moves 20 dark px
+  when the stroke changes rows**: the tips' row (y25), the fringe's last row lifted (y24) and the parting's wedge (y23,
+  y22 opened). A 4 px brow that tilts on its rows moves 4-8 px; moved up a row it moves 12-16. Every ladder therefore
+  climbs, and all three sets meet on the same top row at t3. A third lifted row (three rows of bare forehead) read as a
+  receding hairline; the fringe's edge re-cut LEVEL in the dark as straight-cut bangs, stern; inner ends drawn in to a
+  1 px gap as one chevron **[repeated: B9 r3 "brows pinched with no skin gap read as one chevron"]**: keep 3 px of
+  skin between the inner ends and take the slant from the rows.
+- [P1 B9 faces concepts r1, my own notes] **Her jaw is 8 px wide: a mouth is 4 px, 5 across the axis at most**: a 6 px
+  line or arch looked heavy on her chin, and its end at (27,33) touches the jaw's outline at (28,34) (her mouth sits
+  half a px right of the face's axis; 5 px at x22-26 is centred on it and clear of the outline). Corners dropped onto
+  the chin's row join the chin's outline: a turn-down takes the row under the nose for its top **[repeated: B9 r2 "a
+  face this short has three rows for an open mouth"]**. A crooked or wavering 6 px line is unreadable at this size.
+- [P1 B9 faces concepts r1, my own notes] **A brow in the mouth's plum is softer and an auburn's own, but needs bare
+  skin on every side**: plum (luma 79) against her skin (208) reads as a natural brow at the HUD's size where the
+  lash's dark (29) reads as drawn on; against the fringe's shadow step (83) it is invisible, so it cannot run under or
+  over the hair, and at 1x it is the faintest mark on the face.
+- [P1 B9 faces concepts r1, tooling] concepts_faces.py: an option is ONE window of her face typed whole with '.' for
+  her own pixels, so the source shows only the strokes. check counts the dark px by letter (a px whose letter differs
+  and is, before or after, o, 1, 2 or one of the fringe's dark steps), prints them by region (forehead, lids, mouth) and
+  with the shadow-only px apart, and refuses any change to an eye, white, glint or blush px. Its mouth rules (no plum
+  against the outline, no lip-pink left) caught two real faults while drawing; its brow rules (mirrored, one stroke,
+  never sloping down to the nose, 3 px between the inner ends) hold the misreads the earlier rounds drew. The cold
+  sheets number the twelve in a mixed order, sprite and HUD alike.
 - [P1 B7 hats r1, measured first] How Sun Haven's worn PLAYER hats sit at this density
   (player_clothing_worn_FBLR/hats at their native size, F B L R, and npc_animations/Catherine_walk_hat_frames.png; STUDY
   AND MEASURE ONLY, nothing traced, copied or kept), beside what round 1 draws on her head (a 20 px skull, her bob 28 px
