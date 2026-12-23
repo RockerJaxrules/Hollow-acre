@@ -29,8 +29,8 @@ IDLE_ROW = {'N': 8, 'W': 9, 'S': 10, 'E': 11}            # today's rows (farmer.
 WALK_ROW = {'N': 0, 'W': 1, 'S': 2, 'E': 3}
 SOLE = 61                                                 # the soles' outline row, hers
 # the head's own rows, crown line to chin line (a bun or a hat apart), and the eye box a blink may change
-HEAD = {'mae': (16, 35), 'agnes': (24, 43)}
-EYES = {'mae': (28, 30), 'agnes': (34, 36)}
+HEAD = {'mae': (16, 35), 'agnes': (26, 45)}
+EYES = {'mae': (28, 30), 'agnes': (36, 38)}
 # THE LINE (LESSONS, "P3 people r3, THE LINE"): what may lie on the silhouette: each material's deep steps, and, for one or two px
 # at a time on the lit side only (left, or on top), a plain fill
 LINE = {'mae': set('oemABVrsQRlGakWIO'), 'agnes': set('orsABalmWck')}
