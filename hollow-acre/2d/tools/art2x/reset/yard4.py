@@ -4,6 +4,9 @@ locked from them here (the house, the well, the block, the box and the run acros
 
     python3 yard4.py lock               writes locked/yard_{house,well,block,box,fence,night}_r3 (never over one)
     python3 yard4.py locks              compares every lock of the yard with a fresh drawing
+    python3 yard4.py show <outdir>      the yard by day, dusk and night at 2x
+    python3 yard4.py check              the locks, repeats, seams, outlines, the gap between the rails, the leafy edges, the light
+    python3 yard4.py export <outdir>    PNG + yard.json for the valley builder
 Nothing here writes into spr/."""
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -278,18 +281,13 @@ def contact():
     return out
 
 
-_S = []
-
-
 def shadows(who=True):
-    old = Q2.rows, Z.gable_shadow, Q2.FEET['fence_v']
-    if not _S:
-        _S.append(W.house_shadow3())
-    Q2.rows, Z.gable_shadow, Q2.FEET['fence_v'] = rows, (lambda: _S[0]), 12
+    old = Q2.rows, Q2.FEET['fence_v']                                                       # the house's shadow is round 2's lock
+    Q2.rows, Q2.FEET['fence_v'] = rows, 12
     try:
         s = Q2.shadows(who)
     finally:
-        Q2.rows, Z.gable_shadow, Q2.FEET['fence_v'] = old
+        Q2.rows, Q2.FEET['fence_v'] = old
     # the rails going away throw a thin line of shade each, to the right
     for (n, y, c, x, yy) in rows():
         if n == 'fence_v':
@@ -308,11 +306,7 @@ def shadows(who=True):
     return s
 
 
-soil2 = X4.soil2
-
-
-def rim2(i, j, *ed):
-    return Q3.rim2(i, j, *ed)
+soil2, rim2 = X4.soil2, Q3.rim2
 
 
 def compose(sun=1.0, who=True):
@@ -473,12 +467,75 @@ def check():
     return not bad
 
 
+# ---------------------------------------------------------------- export
+class _Over:
+    """a module with some of its names answered by others"""
+
+    def __init__(self, mod, **k):
+        self.__dict__.update(k)
+        self.__dict__['_mod'] = mod
+
+    def __getattr__(self, n):
+        return getattr(self._mod, n)
+
+
+def export(out):
+    """round 3's export with this round's pieces in it. The names stay: what is adopted takes the plain name, a correction waiting for the critics
+    ends in _b, the rest is pending"""
+    names = ('clump', 'soil_tex', 'soil2', 'oak', 'bush', 'woodpile', 'loose_log', 'fence_away', 'fence_across', 'DR')
+    new = {n: getattr(X4, n) for n in names}
+    new.update(house3=X4.house4, well3=X4.well4, block2=X4.block3)
+    put = {'W': _Over(W, **new), 'Z': _Over(Z, house2=W.house3, well2=W.well3, block=W.block2, box=W.box2), 'Y': _Over(Y, fence=W.fence_across),
+           'CL': CL, 'GROUND': GROUND, 'rows': rows, 'soil2': X4.soil2, 'rim2': rim2, 'house_mask': house_mask}
+    old = {k: getattr(Q3, k) for k in put}
+    try:
+        for k, v in put.items():
+            setattr(Q3, k, v)
+        Q3.export(out)
+    finally:
+        for k, v in old.items():
+            setattr(Q3, k, v)
+    J = json.load(open(os.path.join(out, 'yard.json')))
+    P = J['pieces']
+    for n in ('farmhouse_b_shadow', 'shipping_box_b'):                                       # no variant of these: the lock stands
+        for f in (P[n]['src'], P[n].get('moon')):
+            if f:
+                os.remove(os.path.join(out, f))
+        del P[n]
+    F = X4.fence_across()
+    for n, p in P.items():
+        if n.endswith('_b') and n[:6] == 'fence_' and n[6:-2] in F:
+            p['foot'] = [5 + (F[n[6:-2]].w in (80, 14)), Y.FFOOT]
+        if n[:7] == 'fence_v' and 'shadow' not in n:
+            p.update(foot=[12, X4.FBAY + 35], box=[-6, -X4.FBAY - 2, 6, 0], box_squares=[-.188, round(-(X4.FBAY + 2) / 32, 3), .188, 0], step=[0, -X4.FBAY],
+                     short_bay='call yard4_f.fence_away(bay) for another length: the rails end on the far post, so they cannot be cut short')
+        if 'locked' in p:
+            p['locked'] = 'round 2, adopted' if n == 'farmhouse_shadow' else 'round 1' if n == 'farmhouse_lamp' else 'round 3, adopted'
+        elif p.get('pending') == 'polish':
+            p['pending'] = 'round 4, a correction beside its lock'
+        elif 'pending' in p:
+            p['pending'] = 'round 4'
+    J['about'] = J['about'].replace('round 3', 'round 4').replace('a small polish variant beside its lock, not adopted yet', 'a correction beside its lock, not adopted yet')
+    N = J['night']
+    N['round 4, pending'] = {'boards': "the front room's wall takes the larger of the lamp and .80 exp(-(r / 54)^1.7), r stretched 1.25 wide",
+                             'dusk': 'the wall under the porch roof faces no light: its share of the evening sun is .22', 'sawn ends': 'woodpile, loose log and block: the moonlit colour x .70',
+                             'contact': 'yard4.contact(): under the foot of the well, box, woodpile, block and log two dark rows at .52 and two at .30, a touch to the right, on the shadow layer (keep the darker)',
+                             'rails': "the going-away rails throw a thin shade, their own shape moved 5 px right and 4 down, at 58 of 255", 'code': 'yard4.grade(), yard4.shadows()'}
+    J['ground']['round 4'] = 'yard4.ground(): a second tone under the field ' + Y.M(W.GR[2], '#94934f', .42) + ' in broad patches (noise of 92, 34 and 9 px) with bladed edges; clumps and strokes lean every way; two ruts 19 px apart along the lane, sprigs between them'
+    json.dump(J, open(os.path.join(out, 'yard.json'), 'w'), indent=1)
+    miss = [f for p in P.values() for f in (p['src'], p.get('moon')) if f and not os.path.exists(os.path.join(out, f))]
+    assert not miss, miss
+    print('%d pieces, %d files' % (len(P), len(os.listdir(out))))
+
+
 if __name__ == '__main__':
     c = sys.argv[1] if len(sys.argv) > 1 else 'locks'
     if c == 'lock':
         lock()
     elif c == 'check':
         sys.exit(0 if check() else 1)
+    elif c == 'export':
+        export(sys.argv[2])
     elif c == 'show':
         show(sys.argv[2])
     else:
