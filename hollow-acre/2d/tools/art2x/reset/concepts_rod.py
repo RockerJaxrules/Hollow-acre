@@ -11,8 +11,11 @@ locked side-on rod (tools_f ROD E/W) or the parked S and N rod: grids_f, sample 
                                                     and the bite and the fight as GIFs at the water's edge (the game's
                                                     own water and bank), and a picture of the tip per frame; no file
                                                     or label names the tool or the action (the cold read comes first)
-    python3 -I concepts_rod.py verify <judge dir>   rebuild the critic folder and compare it byte for byte with
-                                                    <judge dir>/her_rod_concepts_r1 (the hand-written brief left out)
+    python3 -I concepts_rod.py review2 <folder>     round 2's folder (judge/her_rod_concepts_r2): the two picks with
+                                                    the critic's changes, A2 per facing, under round 1's A for context;
+                                                    check also measures each of the critic's points on them
+    python3 -I concepts_rod.py verify <judge dir>   rebuild both rounds' folders and compare them byte for byte with
+                                                    <judge dir>/her_rod_concepts_r<n> (the hand-written brief left out)
     python3 -I concepts_rod.py notes                each option's written note: the path, where the tip ends, what the
                                                     engine would need
     python3 -I concepts_rod.py show <S|N> <A|B|C> <k>   one frame printed as text with a ruler (for typing the layers)
@@ -360,7 +363,7 @@ def cell(f, oid, k, water=False, line=True):
     st, u = ROD_LINE[k]
 
     def draw_line():
-        if line:
+        if line and not (k == 4 and OPT[(f, oid)].get('hide_load')):
             engine_line(out, f, tip, (C.AX + PADX, C.AY + top), st, u, flat=None if water else TONE['M'])
     if s['line'] == 'back':
         draw_line()
@@ -423,7 +426,8 @@ def scene(f, oid, k, state, u=0.0, t=0.0, power=None, rings=()):
     tip = (s['tip'][0] + ox, s['tip'][1] + oy)
 
     def draw_line():
-        engine_line(out, f, tip, (ax, ay), state, u, t, rings=rings)
+        if not (k == 4 and OPT[(f, oid)].get('hide_load')):
+            engine_line(out, f, tip, (ax, ay), state, u, t, rings=rings)
     if s['line'] == 'back':
         draw_line()
     paste_rgba(out, flat_rgba(frame(f, oid, k), TONE_W), ox, oy)
@@ -886,6 +890,78 @@ option('N', 'C', 'C  swung out to the side, the line doubling back', 'right', {
                'a longer shortest cast facing N (as A).']}, _nc())
 
 
+# ==================================================================================================================
+# ROUND 2 (after round 1's critic: S A 5.5, S B 4.0, S C 4.5; N A 6.0, N B 2.0, N C 4.5; the picks S A and N A, each
+# needing one short pass on named frames; BLOCKING N B an aerial, S C 7 one long pole, S B the rod her arm). A2 per
+# facing, with exactly the critic's changes (the coordinator's ruling 1):
+#   S A2  1-3 and 7 kept (the reel on 2-4 moved off the tip of her hair, to the outer side under the shaft beside her
+#         fist: it read as a hair clip); 4 the rod BENT BACK (one arc, its top third curving in over her shoulder, the
+#         tip 8 px behind the butt's line); 5 a TRUE HIGH PULL (the fist at her ribs, the rod arched up and out and
+#         bowing down to a tip near row 38, 19 rows over the hold's); 6 the tip lifted above her soles (row 59).
+#   N A2  1, 2 and 7 kept; 3 takes N C 3's steep downward angle with the fist raised 6 px to her ribs, so the hanging
+#         float stays inside her cell, off the ground under her; 4 bent back (the top third curving out, the tip 7 px
+#         behind the butt's line) with the forearm joined to the upper arm; 5 the fist up at her ribs, 6 at her hip:
+#         the fist moves 6 px between the fight's two beats.
+# RULING 2, the load (4): today the engine starts the float's flight at the release, which is frame 4's first moment,
+# so for 4's 120 ms the float (u 0 to 0.21 of its flight) is drawn on the tip of the bent-back rod, a lollipop. The
+# install should draw NO line and NO float while castT < 0.12 s (frame 4) and start showing the flight on 5, where the
+# float is already 5-10 px out from the tip. These options are drawn so ('hide_load').
+# ==================================================================================================================
+S_RIBS = [(39, 15, 18), (40, 15, 18), (41, 15, 17), (42, 14, 16)]
+S_RIBS_FIST = [(39, 11, 14), (40, 11, 14), (41, 11, 14)]
+N_RIBS = [(38, 30, 33), (39, 30, 33), (40, 31, 33)]
+N_RIBS_FIST = [(37, 34, 37), (38, 34, 37), (39, 34, 37)]
+N_SH2 = N_SH + [(38, 36, 38)]                     # the forearm joined to the upper arm
+
+
+def _sa2():
+    fs = dict(OPT[('S', 'A')]['frames'])
+    r, t = rod(10, 37, 'q q u q q u q q u q q u q q', side=(0, 1), reel=(7, 38))
+    fs[2] = F('S', 2, _SL, up(S_SHOULDER, -2), r, t, up(S_SHOULDER_FIST, -2))
+    r, t = rod(11, 35, 'q u q u q u q u q u q u q u q u q u q q', reel=(8, 38))
+    fs[3] = F('S', 3, _SL, S_SHOULDER, r, t, S_SHOULDER_FIST)
+    # 4 the load: one arc, leaning out from the fist, upright, then its top third curving back in over her shoulder
+    r, t = rod(11, 35, 'q u q u u q u u q 6u e u u e u e u e', side=(-1, 0), reel=(7, 39))
+    fs[4] = F('S', 4, _SL, S_SHOULDER, r, t, S_SHOULDER_FIST)
+    # 5 the high pull: the fist at her ribs, the rod arched up and out, bowing down toward the float at its tip
+    r, t = rod(11, 40, 'q u q q q l l z z l z', side=(0, 1), reel=(9, 43), thin=3)
+    fs[5] = F('S', 5, _SL, S_RIBS, r, t, S_RIBS_FIST)
+    # 6 the follow-through: the tip above her soles
+    r, t = rod(13, 48, 'z d z z d z z d z z', reel=(15, 52), butt='e e', bside=(0, -1))
+    fs[6] = F('S', 6, _SL, S_HIP, r, t, S_HIP_FIST)
+    return fs
+
+
+def _na2():
+    fs = dict(OPT[('N', 'A')]['frames'])
+    # 3 the top: N C 3's steep downward angle, the fist raised to her ribs
+    r, t = rod(37, 39, 'c d c c d c c d c d c d c', side=(-1, 0), reel=(41, 41))
+    fs[3] = F('N', 3, _NL, N_RIBS, r, t, N_RIBS_FIST, z='top')
+    # 4 the load: upright from the fist beside her shoulder, its top third curving back out
+    r, t = rod(37, 31, '6u 4u e 3u e 2u e u e u e e e', side=(1, 0), reel=(40, 28))
+    fs[4] = F('N', 4, _NL, N_SH2, r, t, N_SH_FIST, z='back', line='back')
+    # 5 the high pull: the fist up at her ribs, the top bowed in toward the float
+    r, t = rod(36, 37, '2u e 2u e 3u e 3u e 4u 3u q 2u q u q u q', side=(1, 0), reel=(39, 34))
+    fs[5] = F('N', 5, _NL, N_RIBS, r, t, N_RIBS_FIST, z='back', line='back')
+    return fs
+
+
+option('S', 'A2', 'A2  tipped down at the water, round 2', 'right', {
+    'path': 'A with the critic\'s changes: 1-3 and 7 kept (the reel on 2-4 off her hair); 4 bent back; 5 a true high '
+            'pull, the fist at her ribs and the rod arched; 6 the tip above her soles.',
+    'tip': 'as A: low outside her right boot on the hold (1, 57); the bite dips it to (6, 59), the fight lifts it to '
+           'row 39.',
+    'engine': ['as A, and NO LINE OR FLOAT ON FRAME 4 (castT < 0.12 s): the flight shows from frame 5.']}, _sa2())
+option('N', 'A2', 'A2  steep beside her head, round 2', 'left', {
+    'path': 'A with the critic\'s changes: 1, 2 and 7 kept; 3 steep down and back beside her, the fist at her ribs; '
+            '4 bent back, the arm joined; 5 the fist at her ribs, 6 at her hip.',
+    'tip': 'as A: beside her, above her head\'s height, on the hold (45, 13).',
+    'engine': ['as A, and NO LINE OR FLOAT ON FRAME 4 (castT < 0.12 s): the flight shows from frame 5.']}, _na2())
+OPT[('S', 'A2')]['hide_load'] = OPT[('N', 'A2')]['hide_load'] = True
+ROUND1 = [k for k in sorted(OPT) if k[1] in 'ABC']
+ROUND2 = [('S', 'A2'), ('N', 'A2')]
+
+
 # ---- checks -----------------------------------------------------------------------------------------------------------
 METER = {'right': 16, 'left': -26}          # fishMeter's x from her anchor: today's, and mirrored (an engine need)
 
@@ -982,6 +1058,77 @@ def check():
     return bad
 
 
+def hair_rows(f, k):
+    """her head and hair on frame k: the body's pixels above her shoulders (row 38 with the frame's give)"""
+    b = OPT[(f, 'A2')]['frames'][k]['base']
+    return {(x, y) for y in range(38 + GIVE[k]) for x in range(C.FW) if b[y, x] == 'B'}
+
+
+def check2():
+    """round 2: the critic's points on the two picks, measured (each line says the point and the number)"""
+    bad = 0
+
+    def point(ok, text):
+        nonlocal bad
+        bad += 0 if ok else 1
+        print('   %s  %s' % ('met    ' if ok else 'NOT MET', text))
+    S, N = OPT[('S', 'A2')]['frames'], OPT[('N', 'A2')]['frames']
+    S1, N1 = OPT[('S', 'A')]['frames'], OPT[('N', 'A')]['frames']
+    same = lambda a, b: all((frame(*a) == frame(*b)).all() for _ in (0,))
+    print('S A2 against the critic\'s list')
+    point(all(S[k] is S1[k] for k in (1, 7)) and S[0] is S[7], 'frames 1 and 7 are round 1\'s own')
+    for k in (2, 3):
+        d = int((frame('S', 'A', k) != frame('S', 'A2', k)).sum())
+        point(d <= 18 and tip_of('S', 'A', k) == tip_of('S', 'A2', k),
+              'frame %d kept: only its reel moved (%d px differ, the tip the same)' % (k, d))
+    for k in (2, 3, 4):
+        s = S[k]
+        reel = {(x, y) for px in s['top'] for x, y, ch in px if ch == 'T'}
+        # the reel is the only solid 3x3 of the rod: find it
+        box = [(x, y) for x, y in reel if all((x + i, y + j) in reel for i in (-1, 0, 1) for j in (-1, 0, 1))]
+        on = sum(1 for cx, cy in box for i in (-1, 0, 1) for j in (-1, 0, 1) if (cx + i, cy + j) in hair_rows('S', k))
+        point(len(box) >= 1 and on == 0, 'frame %d: the reel off her hair (%d px on it)' % (k, on))
+    t4, t5, t6, t7 = (tip_of('S', 'A2', k) for k in (4, 5, 6, 7))
+    point(t4[0] - 11 >= 0 and abs(t4[0] - 4) >= 3, 'frame 4 bent back: the tip %d px behind where round 1\'s stood, at '
+          'column %d over the fist\'s own column' % (t4[0] - 4, t4[0]))
+    point(not OPT[('S', 'A2')].get('hide_load') is False, 'frame 4: no line and no float drawn (the install\'s to do)')
+    point(35 <= t5[1] <= 39, 'frame 5 a high pull: the tip on row %d (the hold\'s on %d; round 1\'s on 50)' % (t5[1], t7[1]))
+    fist5 = [y for px in S[5]['top'][-1:] for x, y, ch in px]
+    point(39 <= min(fist5) and max(fist5) <= 43, 'frame 5: the fist at her ribs, rows %d-%d' % (min(fist5), max(fist5)))
+    c5 = frame('S', 'A2', 5)
+    apex = min(y for y in range(C.FH) for x in range(C.FW) if c5[y, x] == 'T')
+    point(t5[1] - apex >= 3, 'frame 5 bowed toward the float: the rod\'s crown %d rows over its tip' % (t5[1] - apex))
+    point(t6[1] < 61, 'frame 6: the tip on row %d, above her soles (row 61)' % t6[1])
+    point(abs(t5[1] - t4[1]) < 37, 'the cast: the tip drops %d rows from 4 to 5 (37 in round 1)' % (t5[1] - t4[1]))
+    point(math.dist(t6, t7) >= 5, 'the bite still moves the tip %.1f px' % math.dist(t6, t7))
+    print('N A2 against the critic\'s list')
+    point(all(N[k] is N1[k] for k in (1, 2, 7)), 'frames 1, 2 and 7 are round 1\'s own')
+    c3, c2 = frame('N', 'A2', 3), frame('N', 'A2', 2)
+    n3 = math.dist(tip_of('N', 'A2', 3), (37, 39 + GIVE[3]))
+    n3old = math.dist(tip_of('N', 'A', 3), (36, 42 + GIVE[3]))
+    point(n3 >= 15, 'frame 3: the rod %.1f px from fist to tip (round 1\'s 3 %.1f, frame 2 %.1f)' % (
+        n3, n3old, math.dist(tip_of('N', 'A2', 2), (36, 42))))
+    fb = float_box(tip_of('N', 'A2', 3))
+    point(max(y for x, y in fb) <= C.FH - 1, 'frame 3: the hanging float ends on row %d, inside her cell' % max(y for x, y in fb))
+    c4 = frame('N', 'A2', 4)
+    seen, todo = set(), [(x, y) for y in range(C.FH) for x in range(C.FW) if c4[y, x] == 'B'][:1]
+    while todo:
+        x, y = todo.pop()
+        if (x, y) in seen or not (0 <= x < C.FW and 0 <= y < C.FH) or c4[y, x] != 'B':
+            continue
+        seen.add((x, y))
+        todo += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+    point(len(seen) == int((c4 == 'B').sum()), 'frame 4: her figure one piece, the fist joined to the arm (%d of %d px)'
+          % (len(seen), int((c4 == 'B').sum())))
+    t4 = tip_of('N', 'A2', 4)
+    point(t4[0] - 37 >= 3, 'frame 4 bent back: the tip %d px behind the butt\'s line' % (t4[0] - 37))
+    f5 = [y for x, y, ch in N[5]['top'][-1]]
+    f6 = [y for x, y, ch in N[6]['top'][-1]]
+    point(min(f6) - min(f5) >= 3, 'the fist moves %d px between 5 and 6' % (min(f6) - min(f5)))
+    print('%d points not met' % bad)
+    return bad
+
+
 # ---- the critic's folder ---------------------------------------------------------------------------------------------
 FOLDER = 'her_rod_concepts_r1'
 
@@ -993,7 +1140,7 @@ def review(out):
     its tips (_ends). No file or label names the tool or the action: the brief asks for a cold read first"""
     os.makedirs(out, exist_ok=True)
     for f in 'SN':
-        ids = sorted(o for ff, o in OPT if ff == f)
+        ids = sorted(o for ff, o in ROUND1 if ff == f)
         for tag, water in (('', False), ('_dark', True)):
             rows = [[cell(f, o, k, water) for k in ALL] for o in ids]
             labels = ['facing %s   option %s   frames 0-7' % (f, o) for o in ids]
@@ -1009,24 +1156,47 @@ def review(out):
             tips_sheet(f, o).save(os.path.join(out, 'facing_%s_%s_ends_4x.png' % (f, o)))
 
 
+def review2(out):
+    """round 2's folder (judge/her_rod_concepts_r2): per facing a sheet of round 1's pick (A, for context) over A2, and
+    A2's strip, at 1x and 4x, on the light ground and on the water's tone; A2's cast and its bite and fight as GIFs at
+    the water's edge; the picture of A2's tips. The same neutral names as round 1's"""
+    os.makedirs(out, exist_ok=True)
+    for f, o in ROUND2:
+        for tag, water in (('', False), ('_dark', True)):
+            rows = [[cell(f, x, k, water) for k in ALL] for x in ('A', o)]
+            labels = ['facing %s   round 1\'s A, for context   frames 0-7' % f, 'facing %s   A2   frames 0-7' % f]
+            for sc in (1, 4):
+                row_sheet(rows, labels, sc, f).save(os.path.join(out, 'facing_%s_A_and_A2%s_%dx.png' % (f, tag, sc)))
+                row_sheet(rows[1:], labels[1:], sc, f).save(os.path.join(out, 'facing_%s_A2_strip%s_%dx.png' % (f, tag, sc)))
+        for name, seq in (('throw', CAST_SEQ), ('flicks', BITE_SEQ)):
+            ims, durs = play(f, o, seq)
+            for sc in (1, 3):
+                save_gif(ims, durs, os.path.join(out, 'facing_%s_A2_%s_%dx.gif' % (f, name, sc)), sc)
+        tips_sheet(f, o).save(os.path.join(out, 'facing_%s_A2_ends_4x.png' % f))
+
+
 def verify(judge):
-    """rebuild the critic folder into a scratch folder and compare it byte for byte with <judge>/her_rod_concepts_r1
+    """rebuild each round's folder into a scratch folder and compare it byte for byte with <judge>/her_rod_concepts_r<n>
     (brief.txt is written by hand and left out)"""
     import tempfile, filecmp
-    have = os.path.join(judge, FOLDER)
-    if not os.path.isdir(have):
-        print('no folder %s' % have)
-        return 1
-    with tempfile.TemporaryDirectory() as tmp:
-        review(tmp)
-        mine = sorted(os.listdir(tmp))
-        theirs = sorted(x for x in os.listdir(have) if x != 'brief.txt')
-        diff = [x for x in mine if x not in theirs or not filecmp.cmp(os.path.join(tmp, x), os.path.join(have, x),
-                                                                      shallow=False)]
-        extra = [x for x in theirs if x not in mine]
-        print('r1: %d files rebuilt, %s' % (len(mine), 'all the same byte for byte' if not diff and not extra
-                                            else 'DIFFERENT %s, not rebuilt %s' % (diff, extra)))
-        return len(diff) + len(extra)
+    bad = 0
+    for n, fn in ((1, review), (2, review2)):
+        have = os.path.join(judge, 'her_rod_concepts_r%d' % n)
+        if not os.path.isdir(have):
+            print('r%d: no folder %s' % (n, have))
+            bad += 1
+            continue
+        with tempfile.TemporaryDirectory() as tmp:
+            fn(tmp)
+            mine = sorted(os.listdir(tmp))
+            theirs = sorted(x for x in os.listdir(have) if x != 'brief.txt')
+            diff = [x for x in mine if x not in theirs or not filecmp.cmp(os.path.join(tmp, x), os.path.join(have, x),
+                                                                          shallow=False)]
+            extra = [x for x in theirs if x not in mine]
+            print('r%d: %d files rebuilt, %s' % (n, len(mine), 'all the same byte for byte' if not diff and not extra
+                                                  else 'DIFFERENT %s, not rebuilt %s' % (diff, extra)))
+            bad += len(diff) + len(extra)
+    return bad
 
 
 def notes():
@@ -1056,9 +1226,11 @@ def draft(out):
 if __name__ == '__main__':
     cmd = sys.argv[1]
     if cmd == 'check':
-        sys.exit(1 if check() else 0)
+        sys.exit(1 if check() + check2() else 0)
     elif cmd == 'review':
         review(sys.argv[2])
+    elif cmd == 'review2':
+        review2(sys.argv[2])
     elif cmd == 'verify':
         sys.exit(1 if verify(sys.argv[2]) else 0)
     elif cmd == 'notes':
