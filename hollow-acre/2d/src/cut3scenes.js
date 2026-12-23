@@ -507,6 +507,14 @@ function cut3Lit(g,CB,HB,W,H,Ls){const M=cut3Buf('m',W,H),b=M.g;b.globalComposit
 CUT3.wides.pegs={w:760,h:560,anchor:[380,280],rest:{x:404,y:262,z:1},tall:{x:412,y:290,z:1},vig:.8,make:cut3PegMake};
 
 // ---- the lantern, on the boards by the door; a hand comes down for it, and the light goes with it
+// the lantern in its parts (m: by firelight or by the moon; hand: whose, a sleeve and a skin; dent: the lid's knocked in on one side)
+function cut3LanParts(out,m,hand,dent){const w=m==='warm';
+    const T=cut3Ras(180,240),ir=w?cut3Rmp('#140c0c','#33241e','#5e4634','#94724c','#d0a868','#fbe0a0'):cut3Rmp('#04050a','#0a0c16','#121624','#1c2236','#2a344e','#42506e'),cx=90;
+    cut3Turn(T,cx,196,234,y=>y<5?34+y:y<30?40-(y>26?0:0):44,ir,{sp:1,ly:.3});cut3Turn(T,cx,182,196,y=>y<4?22:26+y*.4,ir,{sp:1});cut3Turn(T,cx,78,96,y=>14+y*.9,ir,{sp:1,ly:.7});cut3Turn(T,cx,58,78,y=>y<4?12:18,ir,{sp:1});for(const s of [-1,1])for(let y=76;y<200;y++){const e=s*(37+3*Math.sin((y-76)/124*3.14));for(let i=0;i<4;i++)T.set(cx+e+i*s,y,ir[i===0?1:i===3?0:s<0?4:2]);}
+    out['lan'+m]=dent?cut3Dent(T.done(),ir):T.done();const g2=cut3Ras(180,240);cut3Turn(g2,cx,96,184,y=>15+Math.sin(Math.min(1,y/88)*3.14)*17,w?cut3Rmp('#c87830','#f0a848','#ffd078','#ffecb0','#fffbe4'):cut3Rmp('#1a2236','#28324a','#3a4864','#566a8a','#7e94b4'),{a:w?.22:.14,sp:1,su:-.5,b:.5});out['gl'+m]=g2.done();
+    const b=cut3Ras(180,120);for(let i=0;i<=80;i++){const a=i/80*3.14159,x=cx-Math.cos(a)*42,y=100-Math.sin(a)*72;for(let q=0;q<3;q++)b.set(x+(Math.abs(Math.cos(a))>.7?q:0),y+(Math.abs(Math.cos(a))>.7?0:q),ir[q===0?4:q===1?3:0]);}cut3Turn(b,cx,24,36,y=>16,w?CUT3_WL.warm:CUT3_WL.cool,{sp:1});out['bail'+m]=b.done();
+    const e=cut3Ras(220,260);cut3Limbs(e,CUT3_GRIP,hand,70,200,0,1.12,w?-.15:-.2,w?.95:-.9);out['hand'+m]=e.done();}
+function cut3Dent(c,ir){const g=c.getContext('2d'),q=k=>'rgb('+(Array.isArray(ir[k])?ir[k]:cut3Hx(ir[k])).map(v=>Math.round(v)).join()+')';for(let y=0;y<15;y++){const d=Math.round(8*Math.sin(Math.min(1,(y+1)/15)*3.14));g.clearRect(90+19-d,57+y,20,1);g.fillStyle=q(0);g.fillRect(90+18-d,57+y,1,1);g.fillStyle=q(y<8?1:4);g.fillRect(90+18-d-3,57+y,3,1);}g.fillStyle=q(5);g.fillRect(90+6,72,11,1);g.fillStyle=q(1);g.fillRect(90+3,60,5,1);g.fillRect(90+5,61,4,1);return c;}
 function* cut3LanMake(){const W=760,H=560,out={},LX=378,LY=408;
   for(const m of ['cool','warm']){const w=m==='warm',R=cut3Ras(W,H),PL=w?cut3Rmp('#24100a','#442010','#6c3a1c','#925628','#b87a3c','#dca45c'):cut3Rmp('#05060b','#090a13','#0f111d','#161a2a','#1f263a','#2a344c'),DR=w?cut3Rmp('#0c1614','#16302c','#24504a','#3a7268','#5c9486'):cut3Rmp('#04070b','#080d14','#0d1520','#142030','#1d2e42');
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(y<300){if(x>206&&x<560){const c=(x-206)%59;let v=.52+(cut3Vn(x/3,y/44)-.5)*.34-Math.abs(x-LX)/900;if(c<3)v-=.36;if(y>112&&y<140)v+=(y<116?.26:y>136?-.3:.1);if(y>288)v=.05;R.set(x,y,R.q(DR,cut3Cl(v,0,.99),x,y,.6));}
@@ -515,11 +523,7 @@ function* cut3LanMake(){const W=760,H=560,out={},LX=378,LY=408;
     // a pair of boots by the wall
     const bt=w?cut3Rmp('#120a0a','#2a1814','#4c2e22','#7a4e34','#a87450'):cut3Rmp('#04050a','#090a13','#10121f','#181d2d','#232b40');for(const x0 of [606,640])for(let y=0;y<86;y++)for(let x=0;x<46;x++){const leg=y<58&&x>18&&x<42,ft=y>=48&&x>(y>62?0:12-(y-48)*.8)&&x<42;if(!leg&&!ft)continue;let v=.6-(x-18)/60+(cut3Vn((x0+x)/4,y/6)-.5)*.3;if(y>80)v=.05;if(y>75&&y<78)v-=.3;if(y<4)v+=.2;R.set(x0+x-(x0>610?6:0),278+y,R.q(bt,cut3Cl(v,0,.99),x0+x,y,.5));}
     out['room'+m]=R.done();yield;
-    const T=cut3Ras(180,240),ir=w?cut3Rmp('#140c0c','#33241e','#5e4634','#94724c','#d0a868','#fbe0a0'):cut3Rmp('#04050a','#0a0c16','#121624','#1c2236','#2a344e','#42506e'),cx=90;
-    cut3Turn(T,cx,196,234,y=>y<5?34+y:y<30?40-(y>26?0:0):44,ir,{sp:1,ly:.3});cut3Turn(T,cx,182,196,y=>y<4?22:26+y*.4,ir,{sp:1});cut3Turn(T,cx,78,96,y=>14+y*.9,ir,{sp:1,ly:.7});cut3Turn(T,cx,58,78,y=>y<4?12:18,ir,{sp:1});for(const s of [-1,1])for(let y=76;y<200;y++){const e=s*(37+3*Math.sin((y-76)/124*3.14));for(let i=0;i<4;i++)T.set(cx+e+i*s,y,ir[i===0?1:i===3?0:s<0?4:2]);}
-    out['lan'+m]=T.done();const g2=cut3Ras(180,240);cut3Turn(g2,cx,96,184,y=>15+Math.sin(Math.min(1,y/88)*3.14)*17,w?cut3Rmp('#c87830','#f0a848','#ffd078','#ffecb0','#fffbe4'):cut3Rmp('#1a2236','#28324a','#3a4864','#566a8a','#7e94b4'),{a:w?.22:.14,sp:1,su:-.5,b:.5});out['gl'+m]=g2.done();
-    const b=cut3Ras(180,120);for(let i=0;i<=80;i++){const a=i/80*3.14159,x=cx-Math.cos(a)*42,y=100-Math.sin(a)*72;for(let q=0;q<3;q++)b.set(x+(Math.abs(Math.cos(a))>.7?q:0),y+(Math.abs(Math.cos(a))>.7?0:q),ir[q===0?4:q===1?3:0]);}cut3Turn(b,cx,24,36,y=>16,w?CUT3_WL.warm:CUT3_WL.cool,{sp:1});out['bail'+m]=b.done();
-    const e=cut3Ras(220,260);cut3Limbs(e,CUT3_GRIP,m,70,200,0,1.12,w?-.15:-.2,w?.95:-.9);out['hand'+m]=e.done();yield;}
+    cut3LanParts(out,m,m);yield;}
   CUT3.wides.lantern_up.A=out;return [{p:1,draw(g,t,C,q){const A=CUT3.wides.lantern_up.A,T=(q.w||{}).t0===undefined?((q.w||{}).at||0):C.t-q.w.t0,L=T<1.9?0:Math.pow(T-1.9,1.7)*150,sw=T<1.9?0:Math.sin((T-1.9)*4.2)*Math.min(16,(T-1.9)*16),X=LX+sw,Y=LY-L,hd=T<1.75?-300+300*cut3E.io(cut3Cl((T-.5)/1.15,0,1)):0,f=cut3Flick(t);
       const put=(m,b)=>{b.drawImage(A['room'+m],0,0);const k=cut3Cl(1-L/240,0,1);b.globalAlpha=.5*k;b.fillStyle='#050308';b.beginPath();b.ellipse(LX+sw*.4,LY+2,58,11,0,0,6.3);b.fill();b.globalAlpha=1;b.drawImage(A['bail'+m],Math.round(X-90),Math.round(Y-234-6+(T<1.75?20-20*cut3Cl((T-1.5)/.25,0,1):0)));b.drawImage(A['lan'+m],Math.round(X-90),Math.round(Y-234));cut3Flame(b,Math.round(X),Math.round(Y-50),Math.round(34*f),t,-sw*.3);b.drawImage(A['gl'+m],Math.round(X-90),Math.round(Y-234));if(T>.5)b.drawImage(A['hand'+m],Math.round(X-70),Math.round(Y-210-200+hd));};
       const HB=cut3Buf('h',W,H),CB=cut3Buf('c',W,H);put('warm',HB.g);put('cool',CB.g);
@@ -826,4 +830,154 @@ CUT3.scenes['ch2_11_supper/2']={real:1,place:'square',mark:'view',hour:17.05,out
   {run(C){C.headGone=1;},hold:{ida:CUT3_H.plate},sfx:'clink',wait:.9},{walk:{ida:[[-8.2,5.2],[-15,5.4]]},sp:1.35,cam:{x:-8.4,z:3.2,k:1,t:5,e:'io'},wait:4.2},
   {flash:'#000',ft:.15,light:'dusk',run(C){const p=(id,x,z,d)=>{const a=C.act[id];a.x=x;a.z=z;a.dir=d;a.pose=null;};p('mae',.95,5.5,'W');p('you',-.2,5.55,'E');},hold:{mae:CUT3_H.lantern},cam:{x:.35,z:4.7,k:3,t:0,kp:2},wait:1},{hold:{mae:null,you:CUT3_H.lantern},sfx:'latch',wait:1},{pose:{mae:'give'},wait:.7},{pose:{mae:null},wait:.2},
   {say:['mae','“It’s just a walk.”','sad']},{wait:1}]};
+
+// ---------------------------------------------------------------- Walking the Bounds. [0,0] is the valley's own middle, so every number here is a place on the farm.
+// First the town at the fence, then (your lamp to the eight stones is in play) one lantern left there, and his
+CUT3.wides.bounds={w:760,h:560,anchor:[380,420],rest:{x:380,y:326,z:1},tall:{x:210,y:310,z:1},vig:.5,make(){const L=cut3PovMake('dusk'),H=CUT3_HOUR.dusk,F=cut3Ras(900,560),who=['ezra','otto','ida','bram','gideon','silas','hale','mae','agnes','hollis','june','dunn','nell','orla','maud'];
+    // the low fence, the lane's near side, and the town along it with its back to us
+    for(let i=-1;i<31;i++){const x=i*30+Math.round(cut3Hn(i,41)*4);for(let j=0;j<27;j++)for(let k=0;k<4;k++)F.set(x+k,421+j,k===0&&j>1?cut3Mix(cut3Hx(H.rim),H.tree[1],.55):H.tree[j<2?2:0]);}
+    for(const y0 of [426,436])for(let x=0;x<900;x++){const y=y0+Math.round(Math.sin(x*.05+y0)*.8);F.set(x,y,cut3Mix(cut3Hx(H.rim),H.tree[1],.62));F.set(x,y+1,H.tree[1]);F.set(x,y+2,H.tree[0]);}
+    return [L[0],L[1],L[2],L[3],{p:1,draw(g,t){const X=396,Y=352;cut3Put(g,cut3Tint('scarecrow','idle','S',0,'#241c30',H.rim),X,Y);for(const [x,y,d] of [[-31,-93,1],[25,-93,-1],[-1,-149,1],[-74,3,1],[78,2,-1]])cut3Crow(g,X+x,Y+y,Math.sin(t*.9+x)>.93?'look':'perch',d);}},L[5],{c:F.done(),p:1.06,x:-70},
+      {p:1.06,draw(g,t){who.forEach((id,i)=>{const x=380+(i-7)*41,y=460+(i&1)*7,q=cut3Person(id),b=cut3Tint(q?q.use:id,'idle','N',0,'#3a2c40',H.rim),f=cut3Flick(t+i*1.7);cut3P(g,x-10,y-2,20,4,'rgba(8,5,14,.5)');cut3Put(g,b,x,y);
+          const lx=x+15,ly=y-17;cut3P(g,lx-2,ly-7,1,4,'#0c0810');cut3P(g,lx+2,ly-7,1,4,'#0c0810');cut3P(g,lx-3,ly-4,7,2,'#1a1210');cut3P(g,lx-3,ly-2,7,7,'#1a1210');cut3P(g,lx-2,ly-2,5,6,'#ffb84a');cut3P(g,lx-1,ly-1,3,4,'#ffeeb0');cut3P(g,lx-3,ly+4,7,2,'#1a1210');
+          g.save();g.globalCompositeOperation='lighter';for(const [r,a] of [[46,.2*f],[15,.34*f]]){const G=g.createRadialGradient(lx,ly,0,lx,ly,r);G.addColorStop(0,`rgba(255,176,84,${a})`);G.addColorStop(.5,`rgba(255,140,60,${a*.4})`);G.addColorStop(1,'rgba(255,120,40,0)');g.fillStyle=G;g.fillRect(lx-r,ly-r,r*2,r*2);}g.restore();});}}];}};
+// Agnes's hands, close: her own lantern, and his, dark, with the lid knocked in. She lights it from hers. w.w.t0: she begins
+CUT3_SK.agW=CUT3_SK.warm;CUT3_SK.agC=CUT3_SK.cool;CUT3_SHT.agW=CUT3_SHT.warm;CUT3_SHT.agC=CUT3_SHT.cool;CUT3_WL.agW=cut3Rmp('#1c0e1e','#3a2040','#5a3860','#7e5486','#a87cac','#cca4cc');CUT3_WL.agC=cut3Rmp('#07060e','#0d0c1a','#151428','#1e1e38','#2a2c4a','#38405c');
+CUT3.wides.his_lantern={w:760,h:560,anchor:[380,320],rest:{x:380,y:306,z:1},tall:{x:400,y:300,z:1},vig:.75,make(){const W=760,H=560,A={},B={},out={};
+    for(const m of ['cool','warm']){const w=m==='warm',R=cut3Ras(W,H),K=w?cut3Rmp('#0c0a14','#161222','#241a2c','#3a2834','#5a3c38','#7e5840'):cut3Rmp('#04050c','#070a15','#0b1020','#10172c','#182238','#222f48'),h=x=>312-46*Math.exp(-(((x-150)/170)**2))+cut3Fbm(x/70,4,3)*16-8;
+      for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=h(x),d=y-t;R.set(x,y,R.q(K,cut3Cl(d<0?.62-y/900+(cut3Vn(x/140,y/16)-.5)*.16:(d<2?.42:.12+d/620+(cut3Vn(x/5,y/9)-.5)*.3+(cut3Fbm(x/40,y/18,2)-.5)*.3),0,.99),x,y,1));}
+      for(let i=0;i<900;i++){const x=cut3Hn(i,51)*W,y=360+cut3Hn(i,52)*200,n=5+cut3Hn(i,53)*(y-330)*.09,l=cut3Hn(i,54)-.5;for(let k=0;k<n;k++)R.set(x+l*k*.7,y-k,K[Math.min(5,1+Math.floor(k/n*3+(w?1:0)))]);}
+      // far off across the grass: the house, one window lit
+      for(let y=0;y<30;y++)for(let x=-22;x<=22;x++)if(y>14||Math.abs(x)<8+y)R.set(618+x,h(618)-28+y,K[y<14?1:0]);for(let y=0;y<9;y++)for(let x=0;x<8;x++)R.set(612+x,h(618)-10+y,x===4||y===4?cut3Hx('#7a4a20'):cut3Hx('#ffc860'));
+      out[m]=R.done();cut3LanParts(A,m,w?'agW':'agC');cut3LanParts(B,m,w?'agW':'agC',1);}
+    return [{p:1,draw(g,t,C,q){const T=(q.w||{}).t0===undefined?((q.w||{}).at||0):C.t-q.w.t0,mv=cut3E.io(cut3Cl((T-.9)/1.1,0,1))*(1-cut3E.io(cut3Cl((T-2.9)/1.2,0,1))),X1=236+mv*142,Y1=432-mv*26,X2=500,Y2=438+Math.sin(t*1.1)*1.5,on=cut3Cl((T-2.15)/.9,0,1),f=cut3Flick(t),f2=cut3Flick(t*1.13+4);
+      const put=(m,b)=>{b.drawImage(out[m],0,0);for(const [P,X,Y,k] of [[B,X2,Y2,1],[A,X1,Y1,0]]){b.drawImage(P['bail'+m],Math.round(X-90),Math.round(Y-234));b.drawImage(P['lan'+m],Math.round(X-90),Math.round(Y-234));
+          if(!k)cut3Flame(b,Math.round(X),Math.round(Y-50),Math.round(30*f),t,mv*.2);else if(on>0){b.save();b.translate(Math.round(X),0);b.scale(2,1);cut3Flame(b,0,Math.round(Y-50),Math.round((8+34*on)*f2),t,0);b.restore();}
+          b.drawImage(P['gl'+m],Math.round(X-90),Math.round(Y-234));b.save();if(!k){b.translate(Math.round(X)*2,0);b.scale(-1,1);}b.drawImage(P['hand'+m],Math.round(X-70),Math.round(Y-404));b.restore();}};
+      const HB=cut3Buf('h',W,H),CB=cut3Buf('c',W,H);put('warm',HB.g);put('cool',CB.g);const on2=on*on*(3-2*on);cut3Lit(g,CB,HB,W,H,[[X1,Y1-66,215*f,.9],[X2,Y2-66,430*on2*f2,1]]);
+      g.save();g.globalCompositeOperation='lighter';for(const [x,y,r,a] of [[X1,Y1-66,90,.3*f],[X2,Y2-66,210,.42*on2*f2]]){const G=g.createRadialGradient(x,y,0,x,y,r);G.addColorStop(0,`rgba(255,190,96,${a})`);G.addColorStop(.4,`rgba(255,150,64,${a*.35})`);G.addColorStop(1,'rgba(255,120,40,0)');g.fillStyle=G;g.fillRect(0,0,W,H);}g.restore();}}];}};
+// Tuck, by his own pictures if they're in (creatures3.js), or the plain dog chapter 3 has till then
+const cut3Tuck=(g,x,y,t,C,a)=>{const mv=a.clip==='walk';if(typeof tuck3Has==='function'&&tuck3Has()){tuck3Draw(x,y,mv?'trot':a.sat?'sit':'stand',a.dir,mv?a.d:a.sat?C.t-a.sat:C.t,{ctx:g});return;}const f=a.dir==='W'?-1:1,R=(X,Y,w,h,c)=>cut3P(g,x+(f>0?X:-X-w),y+Y,w,h,c),K='#24140c',A='#7a4a26',B='#9a6436',D='#55301a';cut3P(g,x-13,y-2,26,4,'rgba(8,6,12,.35)');
+  if(a.sat){R(-7,-18,12,18,K);R(-6,-17,10,16,A);R(-6,-17,4,9,B);R(1,-24,9,9,K);R(2,-23,7,7,A);R(2,-24,3,6,D);R(9,-20,4,4,K);R(6,-21,1,1,'#f4e8c8');R(-11,-3,5,3,K);R(1,-2,3,2,D);return;}
+  const w=mv?Math.floor(a.d*4)%2:0;R(-12,-15,20,9,K);R(-11,-14,18,7,A);R(-11,-14,18,2,B);for(const [X,q] of [[-11,w],[-7,1-w],[3,w],[6,1-w]])R(X,-7,3,q?6:7,K);R(6,-21,10,9,K);R(7,-20,7,7,A);R(7,-21,3,7,D);R(14,-17,4,4,K);R(11,-18,1,1,'#f4e8c8');R(-16,-17,5,3,K);};
+const cut3HasTuck=()=>typeof cp3F!=='function'||typeof cp3D!=='function'||!cp3D()||!!cp3F('tuck');
+CUT3_H.pair=Object.assign({},CUT3_H.lantern,{draw(g,x,y,C,a){CUT3_H.lantern.draw(g,x,y,C,a);const s=a.lamp;a.lamp=0;CUT3_H.lantern.draw(g,x+(a.dir==='W'?13:-13),y+1,C,a);a.lamp=s;}});   // hers, and a dark one in the other hand
+CUT3_H.his=Object.assign({},CUT3_H.lantern,{glow(C,a,t){const f=cut3Flick(t),[hx,hy]=this.at(a);cut3Glow(C,a.x+hx/PPM,a.z,-hy-8,34,[255,220,160],.7*f);cut3Glow(C,a.x+hx/PPM,a.z,4,236*(.97+.03*f),[255,180,96],.95*f);}});   // his: twice as wide
+const cut3Row=()=>{const r={};['ezra','otto','ida','bram','gideon'].forEach((id,i)=>{r[id]={at:[-6+i*1.5,6.5+(i&1)*.5,'N'],hold:CUT3_H.lantern};});['hollis','june','dunn','nell','orla','maud','silas'].forEach((id,i)=>{r[id]={at:[7.6+i*1.4,6.5+(i&1)*.5,'N'],hold:CUT3_H.lantern};});return r;};
+CUT3.scenes['ch2_12_bounds']={real:1,place:'farm_lane',mark:'view',off:[-1,-1.4],hour:18.67,mus:'dread',fadeIn:1.2,cast:Object.assign(cut3Row(),{you:{at:[3.5,6.4,'W'],hold:CUT3_H.lantern},hale:{at:[2,6.45,'E'],hold:CUT3_H.lantern},mae:{at:[4.9,6.35,'W'],hold:CUT3_H.lantern},agnes:{at:[6.2,6.5,'W'],hold:CUT3_H.lantern},tuck:{at:[3,7.1,'E'],draw:cut3Tuck}}),beats:[
+  {card:'bounds',run(C){if(!cut3HasTuck())delete C.act.tuck;cut3PanTo(C,cut3Tall()?{x:540,y:310,z:1,t:5,e:'io'}:{x:384,y:326,z:1.02,t:6,e:'lin'});},wait:cut3Tall()?4.6:3.4},
+  {flash:'#000',ft:.15,card:'',cam:{x:3.6,z:5.5,k:2,t:0},wait:.7},{say:['hale','“Eight stones, and touch your lamp to each. The post stays on your right hand.”','neutral']},{say:['hale','“Then back the way you came. We’ll be here.”','neutral']},
+  {dir:{you:'E'},wait:.3},{say:['mae','“You’ll see our lights the whole time. Just look over, and count us.”','worried'],emo:{mae:'look'}},{say:['agnes','“And if it goes quiet, look behind you.”','neutral']},
+  {dir:{you:'N',hale:'N',mae:'N',agnes:'N'},wait:.6},{walk:{you:[[3.9,4.6],[4.4,2.6],[4.7,1.3]],tuck:[[3.9,5.2],[4.1,3.3]]},sp:1.5,face:{tuck:'E'},cam:{x:4.6,z:2.2,k:1.5,t:3.4,e:'io'},wait:2.1},
+  {mus:'dread',sfx:'cloth',wait:.5},{run(C){const a=C.act.tuck;if(a)a.sat=C.t;},wait:'walk'},{emo:{tuck:'...'},sfx:['cricket',['cricket']],wait:1.6}]};
+CUT3.scenes['ch2_12_bounds/2']={real:1,place:'farm_lane',mark:'view',off:[-1,-1.4],hour:19.5,mus:'dread',fadeIn:.8,cast:{you:{at:[4.7,2.6,'S'],hold:CUT3_H.lantern},agnes:{at:[2.9,6.4,'N'],hold:CUT3_H.pair},tuck:{at:[4.2,3.4,'S'],draw:cut3Tuck}},beats:[
+  {pre:['his_lantern','last_night'],run(C){if(!cut3HasTuck())delete C.act.tuck;},cam:{x:3.6,z:4.4,k:1,t:0},walk:{you:[[4.4,4.8],[4.3,6.35]],tuck:[[4.7,4.6],[5.4,6.6]]},sp:1.5,face:{you:'W',tuck:'W'},wait:1.2},{mus:'',mt:1.2,cam:{x:3.6,z:5.6,k:2,t:2.2,e:'io'},wait:'walk'},{dir:{agnes:'E'},wait:1},
+  {flash:'#000',ft:.12,card:'his_lantern',run(C){C.wide.w={t0:C.t};cut3PanTo(C,{x:404,y:300,z:1.1,t:6,e:'lin'});},wait:2},{sfx:'flame',wait:2.4},
+  {flash:'#000',ft:.12,card:'',hold:{agnes:CUT3_H.lantern,you:CUT3_H.his},cam:{x:3.6,z:5.6,k:2,t:0},wait:.6},
+  {say:['agnes','“This was his. It was in the corn. It was standing up.”','neutral']},{say:['agnes','“Never let it go out. Not once.”','neutral']},{wait:.5},
+  // she doesn't look at the hill
+  {walk:{agnes:[[1.6,7.4],[-6,8]]},sp:1.15,cam:{x:2.6,z:5.8,k:1.5,t:3,e:'io'},wait:3.2},{dir:{you:'N',tuck:'E'},wait:.5},
+  {flash:'#000',ft:.15,card:'last_night',run(C){C.wide.w={alone:1,out:1,dim:.25,t0:C.t-60};Object.assign(C.wide.v,cut3Tall()?{x:366,y:470,z:1.4}:{x:330,y:470,z:1.4});cut3PanTo(C,cut3Tall()?{x:366,y:470,z:1.5,t:4}:{x:326,y:474,z:1.5,t:4});},wait:2.6}]};
+
+// ---------------------------------------------------------------- the back door, at first light and at noon. No words, no music, and nothing jumps
+Object.assign(CUT3_SFX,{clock(n){for(let i=0;i<(n||3);i++)A.tone(i&1?1500:1850,.03,'square',.012,{delay:i*.92});},
+  hens(){for(let i=0;i<9;i++)A.tone(430+Math.random()*160,.07+(i%3===2?.12:0),'sawtooth',.02,{delay:.02+i*.16+Math.random()*.06,pan:Math.random()*1.2-.6});}});
+const cut3InP=(P,x,y)=>{let k=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [a,b]=P[i],[c,d]=P[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)k=!k;}return k;};
+// a stick, a bone, a rail: from here to there, thick to thin, round
+function cut3Rod(R,x0,y0,x1,y1,w0,w1,rm,lx,ly){const L=Math.hypot(x1-x0,y1-y0)||1,nx=-(y1-y0)/L,ny=(x1-x0)/L,W=Math.max(w0,w1)+1;for(let y=Math.floor(Math.min(y0,y1)-W);y<=Math.max(y0,y1)+W;y++)for(let x=Math.floor(Math.min(x0,x1)-W);x<=Math.max(x0,x1)+W;x++){const u=cut3Cl(((x-x0)*(x1-x0)+(y-y0)*(y1-y0))/(L*L),0,1),w=w0+(w1-w0)*u,dx=x-(x0+(x1-x0)*u),dy=y-(y0+(y1-y0)*u),d=Math.hypot(dx,dy);if(d>w)continue;const s=(dx*nx+dy*ny)/w,v=d>w-1?0:.42+.4*(s*(nx*(lx||-.5)+ny*(ly||-.6)))+(cut3Hn(Math.round(u*L)>>1,Math.round(s*3))-.5)*.2;R.set(x,y,rm[cut3Cl(Math.floor(v*rm.length),0,rm.length-1)]);}}
+const CUT3_BD={x0:300,x1:462,y0:126,y1:412};   // the doorway: its two sides, the lintel, the boards
+function* cut3DoorMake(mode){const W=760,H=560,B=CUT3_BD,noon=mode==='noon',R=cut3Ras(W,H),
+    SKY=noon?cut3Rmp('#5a94c4','#74a8d0','#94c0dc','#b4d4e2','#d2e4e2','#e8ecd8'):cut3Rmp('#66707e','#7a848f','#8f989f','#a5acae','#bbc0bd','#cfd1c9'),
+    GR=noon?cut3Rmp('#46501e','#66702a','#8a8a38','#ae9f48','#d0ba62','#e8d684'):cut3Rmp('#474f50','#565e5c','#676e6a','#7a807a','#8e938b','#a2a59c'),
+    PL=noon?cut3Rmp('#1c100c','#34200f','#523418','#724c26','#946a38','#b88c50'):cut3Rmp('#05060a','#0a0b13','#11131e','#191c2a','#232838','#303648'),
+    FR=noon?cut3Rmp('#2a1a10','#4a3220','#745434','#a07c50','#caa674','#f0d6a0'):cut3Rmp('#0b0c14','#171a26','#262b3a','#3a4152','#566072','#7c8794'),
+    LF=noon?cut3Rmp('#0e201c','#1c3a34','#2c564c','#407468','#5c9484'):cut3Rmp('#05080c','#0a1017','#101a23','#182631','#233542');
+  // out of doors
+  const g0=x=>318+cut3Fbm(x/50,7,3)*12-6;
+  for(let y=B.y0;y<B.y1;y++)for(let x=B.x0;x<B.x1;x++){const g=g0(x);let c;if(y<g){c=R.q(SKY,cut3Cl(.08+(y-B.y0)/(g-B.y0)*.86+(cut3Fbm(x/60,y/16,3)-.5)*(noon?.3:.5),0,.99),x,y,1);}else c=R.q(GR,cut3Cl(noon?.32+(y-g)/190+(cut3Vn(x/5,y/7)-.5)*.5+(cut3Fbm(x/30,y/12,2)-.5)*.3:.86-(y-g)/130+(cut3Vn(x/5,y/8)-.5)*.3,0,.99),x,y,.9);R.set(x,y,c);}
+  yield;
+  // the wood behind the field
+  for(let i=0;i<26;i++){const x=B.x0-10+cut3Hn(i,61)*186,y=316+cut3Hn(i,62)*8,r=9+cut3Hn(i,63)*9;const T=cut3Ras(60,70);T.tree(30,64,r,noon?(cut3Hn(i,64)>.5?cut3Rmp('#5a2a14','#8c4a1e','#b8702c','#dc9a44'):cut3Rmp('#2a3c1e','#40582a','#5e7638','#84944c')):cut3Rmp('#6c757c','#788188','#868e92','#949b9c'),i,cut3Hn(i,65)>.7?1:0);for(let v=0;v<70;v++)for(let u=0;u<60;u++){const o=(v*60+u)*4,X=x-30+u|0,Y=y-64+v|0;if(T.D[o+3]&&X>=B.x0&&X<B.x1&&Y>=B.y0&&Y<B.y1)R.set(X,Y,[T.D[o],T.D[o+1],T.D[o+2]]);}}
+  // the wall this side: boards, a shelf, a coat hook; the frame, and the door swung in against the wall
+  for(let y=0;y<B.y1+8;y++)for(let x=0;x<W;x++){if(x>=B.x0&&x<B.x1&&y>=B.y0&&y<B.y1)continue;const e=Math.max(B.x0-x,x-B.x1+1,B.y0-y),near=Math.exp(-e/120);if(e<=17&&y<B.y1){let v=.36+(cut3Vn(x/(y<B.y0?30:3),y/(y<B.y0?3:30))-.5)*.3+(e<4?(noon?.34:.44):0)-(e>14?.3:0);R.set(x,y,R.q(FR,cut3Cl(v,0,.99),x,y,.7));continue;}
+      const c=((x%47)+47)%47;let v=.26+near*(noon?.3:.2)+(cut3Vn((x-c)*.7+cut3Vn(x/9,y/60)*3,y/34)-.5)*.3+(cut3Vn(x/2,y/40)-.5)*.2;if(c<2)v-=.3;else if(c===2)v+=.12;if(y>B.y1-26)v+=y<B.y1-22?.16:-.06;R.set(x,y,R.q(PL,cut3Cl(v,0,.99),x,y,.8));}
+  yield;
+  {const x0=204,x1=296;for(let x=x0;x<x1;x++){const u=(x1-x)/(x1-x0),t=B.y0-u*20,b=B.y1+u*32;for(let y=Math.round(t);y<b;y++){const q=(y-t)/(b-t),c=(u*3.02)%1;let v=.4+(cut3Vn(x/2+Math.floor(u*3)*9,y/36)-.5)*.34+(u<.12?.26:0);if(c<.05)v-=.4;if(q>.12&&q<.2||q>.78&&q<.86)v+=.14-(Math.abs(q-.12)<.012||Math.abs(q-.78)<.012?-.2:0);if(q<.008||q>.992||u>.975)v=.04;R.set(x,y,R.q(LF,cut3Cl(v,0,.99),x,y,.6));}}for(let y=0;y<16;y++)for(let x=0;x<9;x++)if(Math.hypot(x-4,(y-7)*.7)<4.6)R.set(212+x,276+y,FR[y<5?5:y<11?3:1]);}
+  // the floor, and the light lying on it
+  for(let y=B.y1;y<H;y++)for(let x=0;x<W;x++){const d=(y-B.y1)/(H-B.y1),f=Math.pow(d,.75)*5,row=Math.floor(f),fr=f%1,cx=381,wd=81+d*96,in0=cut3Cl((wd-Math.abs(x-cx-d*14))/9,0,1);let v=.3+(cut3Vn((x+row*131)/60,y/2)-.5)*.34+in0*(noon?.42:.34)*(1-d*.55);if(fr<.05+.02/(d+.2)*.3)v-=.3;if((((x-cx)/(1+d*.8)+row*83)%190+190)%190<1.6)v-=.3;
+      if(!noon&&in0>0){const u=(x-cx-d*14)/(1+d*1.2),leg=Math.abs(Math.abs(u)-15)<4,body=d>.2&&Math.abs(u)<34+d*20;if(leg&&d<.26||body)v-=in0*.3;}
+      R.set(x,y,R.q(d<.012?FR:PL,cut3Cl(d<.012?.7:v,0,.99),x,y,.8));}
+  yield;
+  if(noon){   // straw, on the sill and the step, and trodden in
+    const s=cut3Rmp('#6a4a18','#a87c2c','#dcae4c','#f8dc88');for(let i=0;i<120;i++){const a=(cut3Hn(i,71)-.5)*1.7+(cut3Hn(i,72)>.5?0:3.14),L=8+cut3Hn(i,73)*17,x=381+(cut3Hn(i,74)+cut3Hn(i,75)-1)*92,y=B.y1-9+Math.pow(cut3Hn(i,76),1.6)*48;for(let k=0;k<L;k++){const X=x+Math.cos(a)*k,Y=y+Math.sin(a)*k*.42+(cut3Hn(i,77)-.5)*k*k*.01;R.mix(X+1,Y+2,[20,12,8],.5);R.set(X,Y,s[cut3Cl(1+Math.floor(cut3Hn(i,k>>2)*3),0,3)]);R.set(X,Y+1,s[0]);}}}
+  else cut3Hollow1(R);
+  const out=R.done();
+  return noon?[{p:1,c:out},{p:1,draw:cut3Yard12},{p:1,c:cut3NoonFront(out)}]:[{p:1,c:out},{p:1,draw(g,t){   // the thread of smoke, and nothing else
+    for(let i=0;i<70;i++){const u=i/70,y=172-i*.86,x=394+Math.sin(u*7-t*1.1)*u*9+Math.sin(u*17-t*1.9)*u*3;if(y<B.y0+1)break;const a=(1-u)*.62;cut3P(g,Math.round(x),Math.round(y),u<.3?1:2,1,`rgba(222,226,224,${a.toFixed(2)})`);}
+    for(let i=0;i<46;i++){const u=i/46,y=B.y0-2-i*.9,x=396+Math.sin((u+.6)*7-t*1.1)*(6+u*14);cut3P(g,Math.round(x),Math.round(y),2+(u>.5?1:0),1,`rgba(150,160,172,${((1-u)*.28).toFixed(2)})`);}}}];}
+// what stands in it, as creatures_f.py draws it (the slant of the eyes, the long thin mouth, the coat with its dark red seam). It is too tall for the door: the
+// neck has folded over twice to bring the head in under the frame. Two sticks, a coat, bones for hands; behind it the light, so what we see is mostly edge
+function cut3Hollow1(R){const B=CUT3_BD,CT=cut3Rmp('#07050b','#0d0a13','#15111d','#1f1a2a','#2c2638','#453d5a','#7f7a98'),ST=cut3Rmp('#0b0706','#1d120d','#352218','#523826','#7a5a40'),BN=cut3Rmp('#1a1618','#48403f','#7c7269','#a89d8c','#ccc3b0','#e6dfcd'),PK=cut3Rmp('#0c0505','#1f0c0b','#351411','#4e2016','#69301b','#844526','#a8774c'),SM=cut3Rmp('#12180c','#24301a','#3c4c28','#5c6c42'),cx=381;
+  // the legs: two sticks, a knot in each, a clubbed end. They stand on the sill
+  for(const [x0,x1] of [[366,361],[396,401]]){cut3Rod(R,x0,352,x1,B.y1-5,3.3,2.7,ST,.7,-.3);cut3Rod(R,x0+(x1-x0)*.45-1,379,x0+(x1-x0)*.45+1,382,4,3.8,ST,.7,-.3);cut3Rod(R,x1-1,B.y1-5,x1+1,B.y1-4,3.8,3.8,ST,.6,-.5);}
+  // the sleeves: down, out at the elbow, and down again, longer than arms are
+  const arm=s=>{const A=[[cx+s*37,268],[cx+s*66,306],[cx+s*61,352]];cut3Rod(R,...A[0],...A[1],11,8,CT,s*.2,-.8);cut3Rod(R,...A[1],...A[2],8.4,7,CT,s*.9,-.2);for(let i=-7;i<=7;i++){const L=cut3Hn(i+20,s+9)*8;for(let k=0;k<L;k++)R.set(A[2][0]+i,356+k,CT[k>L-2?1:3]);}
+    for(let i=0;i<=40;i++){const u=i/40,P=u<.45?[A[0][0]+(A[1][0]-A[0][0])*u/.45+s*7.5,A[0][1]+(A[1][1]-A[0][1])*u/.45-6+u*8]:[A[1][0]+(A[2][0]-A[1][0])*(u-.45)/.55+s*7.4,A[1][1]+(A[2][1]-A[1][1])*(u-.45)/.55];if(cut3Hn(i,s+4)>.12)for(let k=0;k<2;k++)R.set(P[0],P[1]+k,CT[6]);}
+    const hx=A[2][0],hy=356;cut3Rod(R,hx,hy-3,hx-s,hy+9,3.4,3.2,BN,.5,-.6);for(let k=0;k<4;k++){const a=(k-1.4)*3.1*s,x0=hx-s+a*.7,y0=hy+9,x1=x0+a*.55,y1=y0+11+(k===1||k===2?2:0),x2=x1+a*.16,y2=y1+10,x3=x2-s*2.4,y3=y2+7;cut3Rod(R,x0,y0,x1,y1,2,1.6,BN,.5,-.6);cut3Rod(R,x1,y1+1,x2,y2,1.8,1.4,BN,.5,-.6);cut3Rod(R,x2,y2+1,x3,y3,1.5,.6,BN,.5,-.6);}cut3Rod(R,hx-s*4,hy+4,hx-s*11,hy+14,1.9,1.4,BN,.5,-.6);cut3Rod(R,hx-s*11,hy+15,hx-s*12,hy+24,1.5,.6,BN,.5,-.6);};
+  arm(-1);arm(1);
+  // the coat: narrow at the shoulder, long, hanging in folds; its hem in rags
+  const sh=y=>{const u=(y-254)/118;return u<0?0:Math.min(1,Math.sqrt(u*7))*(36+u*17);};
+  for(let y=250;y<394;y++)for(let x=306;x<458;x++){const dx=x-cx,w=sh(y);if(Math.abs(dx)>w)continue;const rag=Math.abs(((x+6)%19)-9.5)/9.5,hem=358+rag*22*(.5+cut3Vn(x/19,3))+cut3Hn(x>>1,8)*4-(Math.abs(dx)<8?16:0);if(y>hem)continue;const fold=cut3Vn(dx/(6+(y-250)*.03)+20,y/190),edge=w-Math.abs(dx);let v=.3+(fold-.5)*.7+(dx<0?.05:-.08)+(cut3Vn(x/2,y/4)-.5)*.12-(y<280?(280-y)*.007:0);if(edge<1.7)v=.92;else if(edge<4)v+=.16;let c=R.q(CT,cut3Cl(v,0,.99),x,y,.7);if(y>286&&dx>-1&&dx<6-(y-250)*.012)c=[[24,8,14],[44,14,26],[58,20,34]][dx<1?0:cut3Vn(x/2,y/9)>.5?2:1];if(y>hem-2)c=CT[Math.abs(dx)>w*.5?5:3];R.set(x,y,c);}
+  // the neck: up out of the collar, over to one side as far as it goes, and back. It has split where it turns
+  const N=[[383,270],[393,250],[421,234],[426,226],[416,217],[388,202]];for(let i=1;i<N.length;i++)cut3Rod(R,...N[i-1],...N[i],6.4,6.2,ST,.3,-.75);for(const [x,y,a,b] of [[426,230,438,235],[427,226,440,222],[424,222,434,212],[404,246,407,254]])cut3Rod(R,x,y,a,b,2.3,.7,ST,.4,-.6);cut3Rod(R,419,230,424,226,1,1,[[8,4,4],[8,4,4]]);cut3Rod(R,398,243,412,236,.8,.8,[[8,4,4],[8,4,4]]);
+  // the collar, torn: points of it standing up round nothing
+  for(const P of [[[343,280],[346,246],[355,262],[360,240],[374,268],[380,290]],[[382,290],[388,268],[398,258],[402,250],[409,264],[416,244],[420,280]]])for(let y=236;y<292;y++)for(let x=338;x<426;x++)if(cut3InP(P,x,y)){const e=!cut3InP(P,x-1,y-2)||!cut3InP(P,x+2,y-1);R.set(x,y,e?CT[y<270?6:5]:R.q(CT,cut3Cl(.34+(cut3Vn(x/5,y/9)-.5)*.5-(y>272?.1:0),0,.99),x,y));}
+  // the head, on one side and hung forward: we see down onto it. The stem is bent over against the lintel
+  const hx=370,hy=180,rx=52,ry=43,a=-.2,ca=Math.cos(a),sa=Math.sin(a),F=p=>[hx+p[0]*ca-p[1]*sa,hy+p[0]*sa+p[1]*ca],
+    holes=[[[-37,-21],[-6,3],[-14,8],[-34,5]],[[33,-23],[38,3],[15,9],[7,4]],[[-45,6],[-37,14],[-29,14],[-27,20],[-18,20],[-16,15],[-9,15],[-7,21],[6,21],[8,17],[15,17],[17,21],[28,17],[43,5],[38,18],[28,26],[20,27],[18,32],[9,33],[7,29],[1,29],[-1,34],[-15,32],[-17,27],[-28,26],[-39,18]]].map(P=>P.map(F)),In=(x,y)=>holes.some(P=>cut3InP(P,x,y));
+  for(let y=hy-62;y<=hy+62;y++)for(let x=hx-62;x<=hx+62;x++){const X=(x-hx)*ca+(y-hy)*sa,Y=-(x-hx)*sa+(y-hy)*ca,u=X/rx,q=X/(rx*(.62+.38*cut3Cl((Y/ry+1.05)*1.1,0,1))),rib=Math.cos(Math.asin(cut3Cl(q,-1,1))*7.2),k=1-.055*(1-rib)*(Y<0?1:.6),v0=Y/(ry*k),r=u*u+v0*v0;if(r>1)continue;const e=1-Math.sqrt(r);
+    // lit from behind: dark in the face, a cold line round the crown
+    let v=.42+rib*.12-v0*.2-(u>.1?(u-.1)*.34:0)+(cut3Vn(x/8,y/10)-.5)*.2+(cut3Hn(x,y)-.5)*.07;if(rib<-.8)v-=.17;let c;
+    if(In(x,y)){const lip=!In(x-1,y-3)||!In(x+1,y-2),low=!In(x,y+2);c=low?PK[3]:lip?PK[1]:[4,2,4];}else c=R.q(PK,cut3Cl(v,0,.94),x,y,.8);
+    if(e<.035)c=v0<.25?cut3Mix(c,[176,180,178],.62):PK[0];else if(e<.075&&v0<-.1)c=cut3Mix(c,[150,150,146],.3);R.set(x,y,c);}
+  const [sx0,sy0]=F([4,-39]);cut3Rod(R,sx0,sy0+3,sx0+3,B.y0+5,6,5,SM,-.4,-.6);cut3Rod(R,sx0+3,B.y0+4,sx0+15,B.y0+4,4.6,4,SM,-.2,-.8);for(let i=0;i<7;i++)cut3Rod(R,sx0,sy0+3,sx0+(i-3)*6,sy0+7+Math.abs(i-3)*1.4,2.2,.8,SM,-.3,-.7);
+  // the lintel is in front of all that
+  for(let x=B.x0;x<B.x1;x++)for(let y=B.y0-3;y<B.y0+1;y++)R.mix(x,y,[70,78,92],.8);}
+// noon: the washing, and the hens. (the frame of the doorway is laid over them again)
+const cut3NoonFront=c=>{const q=cut3Mk(c.width,c.height),B=CUT3_BD;q.g.drawImage(c,0,0);q.g.clearRect(B.x0,B.y0,B.x1-B.x0,B.y1-B.y0-12);return q;};
+function cut3Yard12(g,t){const B=CUT3_BD,ln=x=>214+Math.round(9*Math.sin((x-B.x0)/162*3.14));for(let x=B.x0;x<B.x1;x++)cut3P(g,x,ln(x),1,1,'#4a3c30');for(const [x0,w,h,c,k] of [[306,58,74,['#f8f4e6','#e4dcc8','#c8c0b0'],0],[372,34,52,['#c8402c','#a42c20','#7c201a'],1],[414,46,66,['#e8ecee','#c8d0d8','#a4b0bc'],0]])for(let i=0;i<w;i++){const x=x0+i,s=Math.sin(t*1.5+x*.07),y0=ln(x)+1,L=h+Math.round(s*4),q=Math.sin(x*.32+t*1.5);if(k&&(i<8||i>25)&&true){cut3P(g,x,y0+2,1,20+(s*2|0),c[q>.3?1:2]);continue;}cut3P(g,x,y0,1,L,c[q>.35?0:q>-.45?1:2]);cut3P(g,x,y0+L-1,1,1,c[2]);if(i===3||i===w-4)cut3P(g,x-1,y0-3,2,5,'#8a6a40');}
+  const m=SPR.chicken,im=m&&IMG[m.src];if(im)for(const [x,y,s,f,p] of [[322,398,3,1,0],[352,372,2,-1,1.4],[418,404,3,-1,2.3],[442,374,2,1,3.1],[388,366,2,1,.7]]){const pk=((t*.8+p)%2.4)<.7,F=Math.floor(t*(pk?6:1.4)+p)%Math.max(1,Math.floor(im.width/m.fw)),b=pk?2:0;cut3P(g,x-6*s/2,y-1,6*s,2,'rgba(30,30,10,.4)');g.save();g.translate(x,y-m.fh*s+s+b);g.scale(f*s,s);g.drawImage(im,F*m.fw,0,m.fw,m.fh,-m.fw/2,0,m.fw,m.fh);g.restore();}}
+CUT3.wides.back_dawn={w:760,h:560,anchor:[381,270],rest:{x:381,y:273,z:1},tall:{x:381,y:290,z:1.25},vig:.5,make:()=>cut3DoorMake('dawn')};
+CUT3.wides.back_noon={w:760,h:560,anchor:[381,270],rest:{x:381,y:273,z:1},tall:{x:381,y:290,z:1.25},vig:.35,make:()=>cut3DoorMake('noon')};
+// Tuck, near to, in that light: an old hound with long ears and a grey muzzle, his head low and his tail down
+function cut3Tuck1(R,X,Y){const D=cut3Rmp('#050508','#0b0a0f','#131015','#1d181c','#292225','#3a3133','#564b4a'),far=[[[-46,-34],[-28,-34],[-34,-16],[-31,-5],[-26,-2],[-41,-2],[-43,-16]],[[30,-36],[44,-34],[41,-13],[44,-5],[47,-2],[32,-2],[32,-16]]],
+    near=[[[-59,-55],[-65,-44],[-68,-24],[-63,-10],[-59,-9],[-60,-24],[-58,-38],[-50,-48]],[[-60,-52],[-48,-62],[-28,-61],[-6,-57],[14,-60],[30,-66],[42,-48],[36,-30],[20,-21],[-4,-23],[-28,-30],[-48,-28],[-60,-38]],[[-61,-50],[-42,-50],[-33,-34],[-44,-18],[-43,-6],[-36,-3],[-35,0],[-54,0],[-55,-14],[-62,-28]],[[15,-40],[36,-40],[33,-14],[35,-5],[41,-3],[41,0],[22,0],[22,-14]]],
+    head=[[22,-64],[33,-75],[47,-77],[57,-71],[62,-63],[78,-57],[83,-53],[82,-47],[70,-43],[56,-43],[45,-39],[31,-44]],ear=[[31,-72],[42,-71],[47,-60],[45,-42],[38,-33],[30,-37],[26,-52]],any=(L,x,y)=>L.some(P=>cut3InP(P,x,y)),near2=[...near,head];
+  for(let y=-3;y<5;y++)for(let x=-72;x<60;x++)if((x+6)*(x+6)/4000+y*y/18<1)R.mix(X+x,Y+y,[4,4,8],.55);
+  for(let y=-82;y<=0;y++)for(let x=-72;x<88;x++){const n=any(near2,x,y),f=!n&&any(far,x,y);if(!n&&!f)continue;const L=n?near2:far,out=(a,b)=>!any(L,x+a,y+b),h=cut3InP(head,x,y),e=h&&cut3InP(ear,x,y)||cut3InP(ear,x,y);
+    let v=(f?.16:.34)+(cut3Vn((x+y*.4)/3,y/7)-.5)*.3+x/420+(y<-46&&!h?.08:0);if(h)v+=x>58?.26:.06;if(e)v-=.2;if(out(-1,0)||out(1,0)||out(0,-1)||out(0,1))v=.02;else if((out(3,0)||out(3,2))&&(x>20||f===false&&x>-40&&y>-24))v=.94;else if(out(0,-2)&&x>-50)v+=.14;
+    let c=R.q(D,cut3Cl(v,0,.99),x+80,y+90,.7);if(e&&cut3InP(ear,x,y)&&!cut3InP(ear,x+1,y+1))c=D[0];if(!e&&n&&Math.abs((x-30)*.75-(y+42)*-.62)<1.4&&y>-60&&y<-34&&x>18&&x<44)c=[66,18,22];if(x>78&&y<-47&&y>-57)c=[6,6,10];if(Math.hypot(x-55,(y+61)*1.2)<1.8)c=y<-61?[120,128,130]:[4,4,6];R.set(X+x,Y+y,c);}}
+// from the bed: the shut door, grey light under it, and two places where there isn't any. Tuck, not making a sound
+CUT3.wides.back_shut={w:760,h:560,anchor:[400,300],rest:{x:392,y:300,z:1},tall:{x:392,y:300,z:1},vig:.5,make(){const W=760,H=560,R=cut3Ras(W,H),PL=cut3Rmp('#04050a','#080911','#0d0f1a','#141725','#1d2232','#2a3042'),DR=cut3Rmp('#04070b','#080d13','#0d151e','#14202b','#1e2e3a'),FL=cut3Rmp('#05060b','#0a0c14','#11141f','#1a1f2d','#272e3e','#3c4656','#66717c','#a2a9a8'),dx0=338,dx1=462,dy0=136,fy=356;
+    for(let y=0;y<fy;y++)for(let x=0;x<W;x++){const e=Math.max(dx0-x,x-dx1+1,dy0-y);if(e<=0){const c=(x-dx0)%31;let v=.42+(cut3Vn(x/2.4,y/34)-.5)*.32;if(c<2)v-=.34;if(y-dy0>26&&y-dy0<44||y-dy0>160&&y-dy0<178)v+=(y-dy0===27||y-dy0===161)?.3:.12;v+=Math.max(0,1-(fy-y)/26)*.22;R.set(x,y,R.q(DR,cut3Cl(v,0,.99),x,y,.6));continue;}
+        if(e<13){R.set(x,y,R.q(PL,cut3Cl(.56+(cut3Vn(x/(y<dy0?26:3),y/(y<dy0?3:26))-.5)*.3-(e>10?.4:0),0,.99),x,y,.6));continue;}const c=((x%43)+43)%43;let v=.36+(cut3Vn(x/2.4,y/40)-.5)*.3+(cut3Vn((x-c)*.9,1)-.5)*.16-Math.abs(x-400)/2200;if(c<2)v-=.3;if(y>fy-18)v+=y<fy-15?.18:0;R.set(x,y,R.q(PL,cut3Cl(v,0,.99),x,y,.8));}
+    for(let y=0;y<7;y++)for(let x=0;x<7;x++)if(Math.hypot(x-3,y-3)<3.6)R.set(dx0+10+x,252+y,FL[y<3?6:3]);
+    // the light: a line under the door, and what gets past it on the boards. Two sticks stand in it
+    const gap=x=>Math.abs(x-386)<4.6||Math.abs(x-416)<4.6;
+    for(let y=fy;y<H;y++)for(let x=0;x<W;x++){const d=(y-fy)/(H-fy),f=Math.pow(d,.72)*6,fr=f%1,row=Math.floor(f),sx=400+(x-400)/(1+d*1.5);let v=.3+(cut3Vn((x+row*97)/56,y/2)-.5)*.3-Math.abs(x-400)/1700-d*.08;if(fr<.05)v-=.22;if((((x-400)/(1+d*.9)+row*71)%170+170)%170<1.6)v-=.2;
+        if(sx>dx0&&sx<dx1&&!(Math.abs(sx-386)<4.6+d*7||Math.abs(sx-416)<4.6+d*7))v+=Math.exp(-d*9)*.62*cut3Cl(Math.min(sx-dx0,dx1-sx)/10,0,1);if(d<.012)v=.1;R.set(x,y,R.q(FL,cut3Cl(v,0,.99),x,y,.8));}
+    for(let x=dx0+1;x<dx1-1;x++)if(!gap(x)){R.set(x,fy-3,[176,184,184]);R.set(x,fy-2,[226,230,222]);R.set(x,fy-1,[196,202,198]);}else for(let j=1;j<4;j++)R.set(x,fy-j,[6,7,10]);
+    // a clock on the wall
+    for(let y=-19;y<=19;y++)for(let x=-19;x<=19;x++){const d=Math.hypot(x,y);if(d<18.6)R.set(560+x,196+y,d>15?PL[d>17?0:5]:cut3Hx(x+y<-6?'#6a7484':'#566070'));}for(let i=0;i<12;i++)R.set(560+Math.sin(i*.5236)*12.4,196-Math.cos(i*.5236)*12.4,[14,16,24]);cut3Rod(R,560,196,560-7,196+4,1.4,1,[[10,12,18],[10,12,18]]);cut3Rod(R,560,196,560+3,196-11,1.2,.8,[[10,12,18],[10,12,18]]);
+    // the foot of the bed, close and dark, and the quilt over your feet
+    const Q=cut3Ras(900,H),q=cut3Rmp('#06060c','#0c0c17','#141524','#1f2133','#2c3046','#3c425a');for(let x=0;x<900;x++){const t=486-26*Math.exp(-(((x-330)/74)**2))-24*Math.exp(-(((x-548)/80)**2))+cut3Vn(x/30,2)*6;for(let y=Math.round(t);y<H;y++){const a=Math.floor((x+(y-t)*.3)/38),b=Math.floor((y-t+cut3Vn(x/40,5)*8)/30);let v=.34+((a+b)&1?.16:-.04)+(cut3Vn(x/6,y/6)-.5)*.16+(y-t<3?.34:0)-(y-t)/260;R_set(Q,x,y,R.q(q,cut3Cl(v,0,.99),x,y,.8));}}
+    function R_set(o,x,y,c){o.set(x,y,c);}
+    const pB=(x,y,w,h,v)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)Q.set(x+i,y+j,R.q(PL,cut3Cl((v?.3+.4*Math.sin((i+.5)/w*3.14):.34+(j<3?.4:0))+(cut3Vn((x+i)/(v?2:20),(y+j)/(v?20:2))-.5)*.2-(i===0||i===w-1&&v?.5:0),0,.99),x+i,y+j,.6));};pB(150,470,600,15,0);pB(132,424,20,140,1);pB(748,424,20,140,1);pB(128,414,28,12,0);pB(744,414,28,12,0);
+    cut3Tuck1(R,300,420);
+    return [{p:1,c:R.done()},{p:1.12,c:Q.done(),x:-70}];}};
+CUT3.scenes['ch2_13_back_door']={set:'black',light:'day',fadeIn:1.6,cast:{},beats:[{card:'back_shut',pre:['back_dawn'],sfx:[['clock',5]],run(C){cut3PanTo(C,cut3Tall()?{x:380,y:310,z:1.08,t:7,e:'lin'}:{x:392,y:306,z:1.1,t:7,e:'lin'});},wait:2.2},{wait:2.4}]};
+CUT3.scenes['ch2_13_back_door/2']={set:'black',light:'day',fadeIn:.15,cast:{},beats:[{card:'back_dawn',pre:['back_noon','acre_day'],mus:'',wait:3},
+  {flash:'#fff6dc',ft:.14,card:'back_noon',sfx:'hens',wait:2.2},{card:'acre_day',flash:'#000',ft:.1,run(C){C.wide.w={};Object.assign(C.wide.v,cut3Tall()?{x:396,y:300,z:1.1}:{x:396,y:300,z:1.1});cut3PanTo(C,{x:396,y:288,z:1.5,t:2.6,e:'io'});},wait:2.6},
+  {card:'back_noon',flash:'#000',ft:.1,run(C){Object.assign(C.wide.v,cut3Tall()?{x:381,y:300,z:1.3}:{x:381,y:300,z:1.2});cut3PanTo(C,cut3Tall()?{x:381,y:420,z:1.7,t:1.5}:{x:381,y:420,z:2,t:1.5});},wait:2.8},
+  {flash:'#000',ft:.2,card:'',wait:.4},{title:'Two<br><span style="font-size:.52em">Grandpa’s Promises</span>',sfx:'bell1',wait:3.2},{title:'',wait:1.2}]};
 v3Part('cut3');
