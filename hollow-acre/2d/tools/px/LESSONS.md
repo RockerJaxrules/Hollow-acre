@@ -7193,11 +7193,20 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   5. **Air, two px or more**: grass between elbow and waist and between hanging arm and waist, the legs apart from the thigh down, a
      lock that ends in a point clear of the body. One px of grass reads as a stray light px.
   6. The same edge keeps its colour in every frame of the walk; a swinging limb does not swap its line.
-  Checks: under a quarter of the contour darker than L15 (the drill 23%, round 2 100%), and beside the player she must still look drawn
+  Checks: under a quarter of the contour darker than L15 (the drill 23%, round 2 100%; a dark dress may reach a third), and beside the player she must still look drawn
   by the same hand. Measured for honesty: of 304 Sun Haven townspeople the middle one has 94% of its contour that dark, and only the top
   tenth carry a light line on a tenth of it. So this is what our critics ask for and what the liveliest few do, not the habit there.
 - [P3 people r3, the drill] **Weight on one leg, the other foot turned out, is worth more than any shading**: the same body with parallel
   legs was a post.
+- [P3 people r3, the walk to us and away] **Type ONE leg in eight phases and set it down for either side**, half a walk apart: four planted
+  rows (62, 60, 58, 56: the foot comes back up the frame) and four lifted ones (56, 56, 57, 60), always with a shoe in view beside the other
+  shin. A long hem hides exactly those rows: end it at the knee, or lift it a row over the raised foot.
+- [P3 people r3] **A checker for the line**: every contour px is a deep step of its own material, or a plain fill for at most two px on the left
+  or top; and the share of near-black px in one number. It found dozens of places where a sway or a breath had pulled a part off its cover.
+- [P3 people r3] **Two locks forward, the rest behind** solved long hair from the front: pink on the black top reads better than pink on grass,
+  and nothing hangs from the elbow. **Small and slight means narrower than her own head**: with the body wider than the head an old
+  woman is a dumpling at any height.
+- [P3 people r3] A head that nods a frame after the body opens a row between chin and collar: the neck must be typed under both.
 - [P3 the men r1, the head concept's verdict] **A beard's TOP EDGE is the mouth's expression**: higher at both ends than in the
   middle is a grin, whatever the lip does. Run the cheeks' skin lower at the sides than under the nose, so the edge arches;
   then a closed lip, 3 px facing S and 2 side on, a step darker than the shaded skin, with beard on every side of it. The same
