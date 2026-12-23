@@ -775,3 +775,6 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   57. THE STORE AND THE SQUARE, ROUND 1. Passed: the goods on the porch, and three whole pictures (the store by day, the store at night, the supper at
       dusk). Everything else beats today's in both critiques and goes in as a stand-in, except the string lanterns, which only tied: today's stay until
       ours are better. The seat missing from the supper is drawn at one table only, the one ringed on the board, so the clue is fair.
+  58. THE LAMP IN THE WINDOW COULDN'T BE TOUCHED FROM CLOSE BY. Standing right next to it on a phone, tapping the lamp did nothing and the story
+      stopped there. The lamp moves its spot to your hand so that the use key finds it, and the finger was looking in the old place. It now has a
+      place of its own for a finger. Found by the phone playthrough, from one standing spot in the cabin.

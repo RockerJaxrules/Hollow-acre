@@ -493,6 +493,7 @@ function kp3Use(o){const g=o.at;delete o.at;o.v3=1;o.dyn=true;o.ok=o.ok||(()=>tr
 if(V3.on){
   // the lamp: from the floor by the bed. When it wants you, it is the first thing your hand goes to
   kp3Use({r:1.25,on:()=>S.room==='cabin'&&!(kp3St()&&!st3Done('home')&&!(kp3St().f||{}).stove),
+    finger:()=>kp3LampAt(),
     at(){const p=kp3LampAt();if(!p)return null;return kp3LampWants()&&Math.hypot(P.x-p.x,P.z-p.z)<1.2?{x:P.x+P.fx*.1,z:P.z+P.fz*.1}:p;},
     label:()=>{const L=kp3S().lamp;return !L.lit?'Light the lamp':kp3LampWants()?'Fill the lamp':'The lamp';},act:kp3LampAct});
   kp3Use({r:1.35,on:()=>!S.room&&kp3Ch()>=2&&!!kp3ShareHas()&&!kp3Share().laid&&S.hour>=6,at:()=>KP3P.share(),label:()=>`Lay the ${kp3Name(kp3ShareHas())} on the stone`,act:kp3ShareAct});

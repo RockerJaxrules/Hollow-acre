@@ -33,7 +33,8 @@ function tapTarget(wx,wz){
     const L=MINE.ladder;if(L&&!L.hide&&Math.hypot(L.x-wx,L.z-wz)<.7)return {kind:'ladder',x:L.x,z:L.z,r:.7};
     let bo=null,bd=.62;for(const o of MINE.ores||[]){if(o.hide)continue;const d=Math.hypot(o.x-wx,(o.z-.2)-wz);if(d<bd){bd=d;bo=o;}}if(bo)return {kind:'ore',o:bo,x:bo.x,z:bo.z,r:.85};}
   let best=null,bd=1e9;for(const it of interact){if(it.on&&!it.on())continue;if(it.npc!==undefined&&npcs[it.npc]){it.x=npcs[it.npc].x;it.z=npcs[it.npc].z;}
-    if(!isFinite(it.x)||!isFinite(it.z))continue;const up=(it.z-.3)-wz;const d=Math.hypot(it.x-wx,up>0?up*.55:up);if(d<Math.max(.75,(it.r||1)*.6)&&d<bd){bd=d;best=it;}}
+    if(!isFinite(it.x)||!isFinite(it.z))continue;// a thing that comes to your hand when you stand by it (the lamp in the window) still stands where it's drawn: that's where a finger goes
+    const f=it.finger&&it.finger(),ix=f?f.x:it.x,iz=f?f.z:it.z;const up=(iz-.3)-wz;const d=Math.hypot(ix-wx,up>0?up*.55:up);if(d<Math.max(.75,(it.r||1)*.6)&&d<bd){bd=d;best=it;}}
   // a hoe, can or seeds over a free tile works that tile: a stone or weed on the next tile (its tap box reaches up over its sprite)
   // used to win the tap, and you had to break it before you could till beside it
   if(best&&['hoe','can','seed','fert'].includes(heldKind())){const tt=tileAtW(wx,wz);if(tt&&!(tt.debris&&!tt.debris.hide)&&!(Math.abs(best.x-tt.x)<.5&&Math.abs(best.z-tt.z)<.5))best=null;}
