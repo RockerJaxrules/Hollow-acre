@@ -195,7 +195,47 @@ oooooooo
 occccbbo
 obbbbbao
 oooooooo
-""", 8), 'lamp': ("""
+""", 8), 'pail': ("""
+..ooo..
+.o...o.
+ooooooo
+ocbbbao
+.ocbao.
+.obbao.
+.ooooo.
+""", 7), 'boot': ("""
+.oooo..
+.ocbo..
+.ocbo..
+.obbo..
+.obbooo
+.obbbbo
+.oooooo
+""", 7), 'hat': ("""
+...oooo...
+..occbbo..
+..obbbao..
+oooaaaaooo
+ocbbbbbbao
+.oooooooo.
+""", 10), 'kettle': ("""
+..oooo...
+.o....o..
+.oooooo..
+ocbbbaooo
+ocbbbaaao
+obbbbaoo.
+.ooooo...
+""", 9), 'broom': ("""
+.oo.
+.oo.
+.oo.
+.oo.
+occo
+ocbo
+obbo
+oooo
+""", 4), 'lamp': ("""
 ..o..
 .occ.
 .ocbo
@@ -214,9 +254,12 @@ def put(c, k, x, foot, pal, clip=None):
     c.grid(x, foot - len(R) + 1, g, {'o': '#1b1620', 'a': a, 'b': b, 'c': d, 'd': CRM[3], 'g': '#5d7440'}, clip)
 
 
-def shop_window(c, x0, y0, x1, y1, seed, lit_):
+STOCK = {'food': (('jar', 'tin', 'jar', 'loaf', 'jar', 'tin', 'jar'), ('tin', 'jar', 'bolt', 'jar', 'tin', 'jar'), ('pump', 'loaf', 'pump', 'loaf', 'pump')),
+         'dry': (('kettle', 'lamp', 'hat', 'lamp', 'pail'), ('boot', 'boot', 'broom', 'pail', 'broom', 'boot', 'boot'), ('bolt', 'pump', 'bolt', 'bolt', 'pump'))}
+
+
+def shop_window(c, x0, y0, x1, y1, stock, lit_):
     """a display window: three tall panes, what's for sale standing in it, the street's light across the glass"""
-    rng = np.random.default_rng(seed)
     c.box(x0 - 3, y0 - 3, x1 + 3, y1 + 3, GRN[3])
     c.r(x0 - 2, y0 - 2, x1 + 2, y0 - 2, GRN[4])
     c.r(x0 - 2, y0 - 2, x0 - 2, y1 + 2, GRN[4])
@@ -230,40 +273,27 @@ def shop_window(c, x0, y0, x1, y1, seed, lit_):
         c.on(g & (np.hypot((xs - (x0 + x1) / 2) / 30, (ys - y0 - 8) / 13) < 1), LIT[3])
     sh = y0 + 14                                                                                # a shelf across, and the window's own floor
     c.r(x0, sh, x1, sh + 1, '#4a352c' if not lit_ else LIT[0], g)
-    x = x0 + 2
-    q = seed
-    while x < x1 - 4:
-        k = ('jar', 'tin', 'jar', 'loaf', 'tin', 'lamp', 'jar', 'bolt')[q % 8]
-        w = GOODS[k][1]
-        if x + w <= x1:
-            put(c, k, x, sh - 1, GP[(q * 3 + 1) % 5], g)
-        x += w + 1 + (q * 5) % 3
-        q += 1
-    x = x0 + 3
-    while x < x1 - 5:                                                                             # a second row on a step behind
-        k = ('tin', 'jar', 'tin', 'bolt', 'jar', 'lamp')[q % 6]
-        if x + GOODS[k][1] <= x1:
-            put(c, k, x, y1 - 7, GP[(q * 2 + 1) % 5], g)
-        x += GOODS[k][1] + 1 + q % 2
-        q += 1
     c.r(x0, y1 - 6, x1, y1 - 5, '#6d5446' if not lit_ else LIT[1], g)
-    x = x0 + 1
-    while x < x1 - 7:
-        k = ('pump', 'pump', 'loaf', 'pump', 'bolt')[q % 5]
-        put(c, k, x, y1 - (q % 2), (PUM[1], PUM[2], PUM[3]) if k == 'pump' else GP[(q * 2) % 5], g)
-        x += GOODS[k][1] + (q % 3)
-        q += 1
+    for row, (L, foot) in enumerate(zip(STOCK[stock], (sh - 1, y1 - 7, y1))):                               # each window has its own things in it
+        free = (x1 - x0 + 1) - sum(GOODS[k][1] for k in L)
+        step = free / (len(L) + 1)
+        x = x0 + step
+        for q, k in enumerate(L):
+            pal = (PUM[1], PUM[2], PUM[3]) if k == 'pump' else ('#7c4a22', '#c08a44', '#ecc88a') if k in ('loaf', 'hat', 'broom') else ('#4a2c22', '#7a4a34', '#a87450') if k == 'boot' else ('#5d707c', '#8fa3ac', '#d3dcdd') if k in ('pail', 'kettle') else GP[(q * 2 + row) % 5]
+            put(c, k, int(round(x)), foot, pal, g)
+            x += GOODS[k][1] + step
     w3 = (x1 - x0 + 1) // 3
     for i in (1, 2):
         c.r(x0 + w3 * i, y0, x0 + w3 * i + 1, y1, GRN[2])
         c.r(x0 + w3 * i, y0, x0 + w3 * i, y1, GRN[3])
-    if not lit_:                                                                                 # one slanting pane of sky on each light of glass, broken where the goods are dark
-        for i in range(3):
-            a = x0 + w3 * i + 4
-            for y in range(y0 + 1, y0 + 13):
-                X = a + 12 - (y - y0)
-                c.r(X, y, X + 2, y, GLS[3], g & (np.abs(xs - x0 - w3 * i - w3 / 2) < w3 / 2 - 1) & (y % 3 > 0))
-                c.px(X + 5, y, GLS[3], g & (np.abs(xs - x0 - w3 * i - w3 / 2) < w3 / 2 - 1))
+    if not lit_:                                                                                 # one glint to a window, right across it, broken by the bars and the shelf
+        for y in range(y0 + 1, y1):
+            X = x0 + 40 - (y - y0)
+            if (y - y0) in (9, 10, 14, 15, 16, 23):
+                continue
+            k_ = g & (np.abs((xs - x0) % w3 - .5) > 1)
+            c.r(X, y, X + 3, y, GLS[3] if y < y0 + 12 else GLS[2], k_)
+            c.px(X + 6, y, GLS[2], k_)
     c.box(x0 - 5, y1 + 2, x1 + 5, y1 + 6, GRN[4])                                                    # the sill
     c.r(x0 - 4, y1 + 5, x1 + 4, y1 + 5, GRN[2])
 
@@ -348,10 +378,11 @@ ooooooooooooo
     c.on(rf & (ys == RG + 3), SHK[1])
     for x in range(56, 240, 23):
         c.r(x, RG, x, RG + 2, SHK[2], rf)
-    mo = ndi.binary_opening(rf & (nz(TW, TH, 15, 70) + .7 * nz(TW, TH, 4, 71) + (ys - EV) / 34 > .10), np.ones((1, 2)))    # moss along the eave
+    hm = np.clip(nz(TW, TH, 26, 70)[0] * 13 + nz(TW, TH, 7, 71)[0] * 5 + (xs[0] > 196) * 2.2 + .6, 0, 7)           # moss: one low cushion lying along the eave, thicker where the sun doesn't reach
+    mo = rf & (ys > EV - hm) & (hm > 1.2)
     c.on(mo, MOS[1])
-    c.on(mo & ~np.roll(mo, 1, 0), MOS[2])
-    c.on(mo & (nz(TW, TH, 3, 72) < -.15), MOS[0])
+    c.on(mo & ~np.roll(mo, 1, 0) & (nz(TW, TH, 5, 72) > -.2), MOS[2])
+    c.on(mo & (ys >= EV - 1), MOS[0])
     c.on(edge(rf), OUT)
     c.box(3, EV, 284, EV + 5, CRM[2])                                                                 # the gutter board
     c.r(4, EV + 1, 283, EV + 1, CRM[4])
@@ -414,7 +445,7 @@ ooooooooooooo
         c.r(x + 3, 156, x + 4, WF - 12, GRN[2])
         c.box(x - 2, WF - 8, x + 9, WF, GRN[3])
         c.r(x - 1, WF - 7, x + 8, WF - 7, GRN[4])
-    for (a, b, sd) in ((54, 104, 3), (184, 234, 12)):
+    for (a, b, sd) in ((54, 104, 'food'), (184, 234, 'dry')):
         shop_window(c, a, 156, b, 187, sd, lit_)
         for q in range(2):                                                                        # panels under it
             x = a - 4 + q * 30
@@ -496,7 +527,11 @@ ooooooooooooo
         aw.px(x, T1 + 1, R[1])
         aw.px(x, T1 + h, R[1])
     aw.on(rect(TW, TH, 0, T0, TW - 1, T0) & aw.m, CRM[2])
-    aw.on(aw.m & (nz(TW, TH, 5, 80) > .43) & (ys < T1), M(CRM[2], MOS[1], .35))                         # weather in the cloth
+    for (u, a, b) in ((2.35, 2, 9), (2.7, 1, 5), (8.4, 3, 12), (12.6, 1, 6), (16.3, 2, 8)):                     # rain has run down it here and there, on the pale stripes
+        for y in range(T0 + a, T0 + b):
+            f = (y - T0) / (T1 - T0)
+            xl, xr = 38 - 8 * f, 249 + 8 * f
+            aw.px(int(xl + (xr - xl) * u / 19), y, M(CRM[1], CRM[2], .6))
     W.ring_out(aw)
     c.over(aw)
     # ---- the boardwalk
@@ -573,7 +608,7 @@ ooooooooooooo
             c.grid(x, y, ('.b\nab', 'bc\nab', 'ab.\n.a.', 'b\na')[int(rng.integers(0, 4))], {'a': MOS[0], 'b': MOS[1], 'c': MOS[2]})
     # the outline of the whole
     W.ring_out(c)
-    Y.tidy(c, [c], 5.2)
+    Y.tidy(c, [c], 6.4)
     sod(c, TF, 90, 9, 108, tall=.7)
     sod(c, TF, 91, 180, 278, tall=.7)
     return c
@@ -604,6 +639,8 @@ def fountain():
     dn = ys - (cy + ry * np.sqrt(np.clip(1 - ((xs - cx) / rx) ** 2, 0, 1)))                              # how far down the wall
     c.on(fr, STN[2])
     a18 = ang + np.where(dn < 8, 0, 9)
+    th = np.degrees(np.arccos(np.clip((xs - cx) / rx, -1, 1)))                                             # how far round the drum, whatever the height: its joints stand upright and close up at the sides
+    a18 = th + np.where(dn < 8, 0, 9)
     k_ = np.floor(a18 / 18).astype(int)
     for q in range(-1, 22):
         t = STN[4] if q * 18 > 124 else STN[3] if q * 18 > 88 else STN[2] if q * 18 > 50 else M(STN[1], STN[2], .35)               # a drum: it turns from the light in four broad faces
@@ -611,13 +648,13 @@ def fountain():
         c.on(g, t)
         c.on(g & (np.floor(dn) == (1)), M(t, STN[4], .5))
         c.on(g & ((q * 7) % 5 == 1), M(t, STN[2], .5))
-    c.on(fr & (a18 % 18 < 1.3), STN[1])
+    c.on(fr & (k_ != np.roll(k_, 1, 1)), STN[1])
     c.on(fr & (np.floor(dn) == 8), STN[1])
     c.on(fr & (dn > 14), STN[4])                                                                        # a plinth course
     c.on(fr & (np.floor(dn) == 14), STN[1])
     c.on(fr & (dn > 14) & (ang < 88), STN[3])
     c.on(fr & (dn > 14) & (ang < 50), STN[2])
-    c.on(fr & (dn > 14) & (ang % 24 < 1), STN[1])
+    c.on(fr & (dn > 14) & (np.floor((th + 5) / 15) != np.roll(np.floor((th + 5) / 15), 1, 1)), STN[1])
     # the rim, from above
     inn = ell(w, h, cx, cy - 1, rx - 9, ry - 6)
     c.on(top, STN[4])
@@ -637,12 +674,13 @@ def fountain():
     c.on(fl & (nz(w, h, 9, 24) < -.2), '#574b44')
     c.on(fl & (xs < cx - 6) & (np.abs(ys - cy - 6) < 6) & (nz(w, h, 4, 25) > .22), '#4d4442')
     rng = np.random.default_rng(31)
-    for i in range(80):                                                                                  # leaves drifted against the near side
-        t_ = rng.uniform(.2, 2.6)
-        q = 1 - abs(rng.normal(0, .22))
-        x, y = int(cx + np.cos(t_) * (rx - 14) * q), int(cy + 3 + np.sin(t_) * (ry - 12) * q)
-        L = [('#7a3a24', '#b5602c', '#d98a3c'), ('#7d5a24', '#c09238', '#e4bd5e'), ('#5e2a28', '#93402f', '#bf5c3c')][int(rng.integers(0, 3))]
-        c.grid(x, y, Y.LF[int(rng.integers(0, 5))], dict(zip('dcb', L)), fl)
+    for (t0, sd, n, wd) in ((.62, .20, 62, .17), (1.25, .30, 26, .10), (2.45, .10, 9, .06)):                      # leaves gone brown, blown into one corner and thin everywhere else
+        for i in range(n):
+            t_ = rng.normal(t0, sd)
+            q = 1 - abs(rng.normal(0, wd))
+            x, y = int(cx + np.cos(t_) * (rx - 14) * q), int(cy + 3 + np.sin(t_) * (ry - 12) * q)
+            L = [('#4e3226', '#7a4c30', '#a06c40'), ('#5c4228', '#8c6a3a', '#b08e52'), ('#4a2a26', '#74402f', '#985a3c'), ('#6a3a22', '#a5612f', '#c98a48')][int(rng.integers(0, 4 if i % 3 == 0 else 3))]
+            c.grid(x, y, Y.LF[int(rng.integers(0, 5))], dict(zip('dcb', L)), fl)
     # the stem and the bowl
     p = Cv(w, h)
     def col(x0, x1, y0, y1):
@@ -766,103 +804,115 @@ gfgooddcddcdcoo
 ggfgdddcddcdbbo
 .gggooooooooooo
 """, {'c': '#cfa445', 'd': '#f2da8a', 'b': '#97702c', 'g': '#7f9a55', 'f': '#577540'})}
-CLOTH = ((CRM, RED[2]), (['#57604e', '#7d8a68', '#a2ae86', '#bfc99f', '#d6ddb8'], CRM[4]), (['#7a6238', '#b0904e', '#d2b56c', '#e7cf8e', '#f3e3b2'], '#8a5426'))
-SPREAD = ((('jug', 16), ('bird', 53), ('bread', 90)), (('pie', 18), ('squash', 54), ('jug', 92), ('corn', 101)), (('bread', 14), ('corn', 37), ('pie', 58), ('squash', 88)))
+CLOTH = ((['#8a7466', '#b5a084', '#d6c5a2', '#efe4c6', '#fdf7e4'], RED[2]), (['#4f5a4a', '#74836a', '#98a882', '#cbd6b0', '#e9efd2'], '#3f5a44'), (['#735528', '#a37f3e', '#c9a656', '#edd894', '#fcf0c4'], '#8a5426'))
+SPREAD = ((('jug', 15, 5), ('bird', 38, 7), ('bread', 64, 3), ('corn', 92, 5)), (('pie', 13, 6), ('squash', 45, 3), ('jug', 71, 5), ('bread', 91, 6)), (('bread', 13, 4), ('corn', 42, 7), ('squash', 62, 5), ('pie', 93, 6)))
+WICKS = ((33, 84), (34, 84), (33, 84))
+PLACES = (17, 42, 67, 92)
 
 
-def table(state='bare', v=0):
-    """a long table for eight: planks on two trestles. bare (with what nobody carried home); laid (a cloth, places, the food down the middle, candles out); lit (the candles burning).
-    v: 0 to 2, three cloths and three spreads, so no two side by side are the same. 108 px long. Canvas 128 x 68, foot 62"""
-    w, h, FT = 128, 68, 62
+def candle(c, x, foot, lit_, cream=True):
+    """one in a brass stick, tall enough that its flame stands clear of the table"""
+    c.r(x - 3, foot - 2, x + 4, foot, OUT)
+    c.r(x - 2, foot - 1, x + 3, foot - 1, BRS[1])
+    c.r(x - 2, foot - 1, x, foot - 1, BRS[3])
+    c.r(x - 1, foot - 14, x + 2, foot - 2, OUT)
+    c.r(x, foot - 5, x + 1, foot - 2, BRS[2])
+    c.px(x, foot - 4, BRS[3])
+    c.r(x, foot - 13, x + 1, foot - 6, CRM[4])
+    c.r(x + 1, foot - 12, x + 1, foot - 6, CRM[2])
+    c.px(x, foot - 15, OUT)
+    if lit_:
+        c.grid(x - 2, foot - 23, "..oo..\n..oo..\n.ouvo.\nouvvo.\nouwwuo\nouwwuo\n.owwo.\n..oo..", {'o': '#a83c1c', 'u': '#f08a2c', 'v': '#ffd45c', 'w': '#fffbe0'})
+
+
+def table(state='bare', v=0, gap=False):
+    """a long table for eight: planks on two trestles. bare (with what nobody carried home); laid (a cloth, places, the food down the middle, candles out); lit
+    (the candles burning). v: 0 to 2, three cloths and three spreads. gap: the one table with a place not laid, the second on the near side: the place
+    ringed on the board. 108 px long. Canvas 128 x 76, foot 70: the top is lit from above, its near edge is in shade"""
+    w, h, FT = 128, 76, 70
     c = Cv(w, h)
     ys, xs = grid(w, h)
-    y0, y1 = 14, 42                                                                                      # the top, seen from above
-    for x in (24, 98):                                                                                 # trestles
-        c.on(poly(w, h, [(x - 6, FT), (x - 1, 40), (x + 3, 40), (x - 2, FT)]), OAK[2])
-        c.on(poly(w, h, [(x + 4, FT), (x - 1, 40), (x + 3, 40), (x + 8, FT)]), OAK[3])
-        c.r(x - 3, 53, x + 5, 54, OAK[1])
-    c.r(10, y0, 117, y1, OAK[4])
-    c.r(76, y0, 117, y1, M(OAK[3], OAK[4], .5))
-    for q, y in enumerate((14, 21, 28, 35)):
-        c.r(10, y, 117, y, OAK[5])
-        c.r(10, y + 6, 117, y + 6, OAK[2])
-        for z in range(6):
+    y0, y1 = 18, 49                                                                                      # the top, seen from above
+    for x in (24, 98):                                                                                  # trestles
+        c.on(poly(w, h, [(x - 6, FT), (x - 1, 46), (x + 3, 46), (x - 2, FT)]), OAK[1])
+        c.on(poly(w, h, [(x + 4, FT), (x - 1, 46), (x + 3, 46), (x + 8, FT)]), OAK[2])
+        c.r(x - 3, 61, x + 5, 62, OAK[0])
+    c.r(10, y0, 117, y1, OAK[5])
+    c.r(78, y0, 117, y1, M(OAK[4], OAK[5], .6))
+    for q, y in enumerate((18, 26, 34, 42)):
+        c.r(10, y + 7, 117, y + 7, OAK[2])
+        for z in range(5):
             a = 13 + (z * 29 + q * 13) % 90
-            c.r(a, y + 1 + (z + q) % 4, a + 9 + z % 4, y + 1 + (z + q) % 4, OAK[3 if (z + q) % 2 else 5])
-    c.r(10, y1 + 1, 117, y1 + 5, OAK[2])
-    c.r(10, y1 + 1, 117, y1 + 1, OAK[1])
-    c.r(10, y1 + 5, 117, y1 + 5, OAK[1])
+            c.r(a, y + 2 + (z + q) % 4, a + 9 + z % 4, y + 2 + (z + q) % 4, OAK[4] if (z + q) % 3 else OAK[3])
     for x in (10, 113):                                                                                # the cleats that hold the planks together
-        c.r(x, y0, x + 4, y1, OAK[3])
+        c.r(x, y0, x + 4, y1, OAK[4])
         c.r(x, y0, x, y1, OAK[5])
-        c.r(x + 4 if x < 50 else x, y0, x + 4 if x < 50 else x, y1, OAK[1])
+        c.r(x + 4 if x < 50 else x, y0, x + 4 if x < 50 else x, y1, OAK[2])
+    c.r(10, y1 + 1, 117, y1 + 6, OAK[1])                                                                 # its edge, from the light
+    c.r(10, y1 + 1, 117, y1 + 1, OAK[0])
+    c.r(10, y1 + 2, 74, y1 + 2, OAK[2])
     if state != 'bare':
         K, hem = CLOTH[v]
-        cl = rect(w, h, 14, y0 - 1, 113, y1 + 1)
+        cl = rect(w, h, 14, y0 - 1, 113, y1)
         c.on(cl, K[4])
-        c.on(cl & (xs > 78 + (ys - y0) * .5), M(K[3], K[4], .45))                                                # the far end of it, a breath darker
+        c.on(cl & (xs > 80 + (ys - y0) * .5), M(K[3], K[4], .5))                                                # the far end of it, a breath darker
         for x in (39, 64, 89):                                                                         # ironed folds
-            c.r(x, y0 - 1, x, y1 + 1, K[3])
+            c.r(x, y0 - 1, x, y1, K[3])
         hang = np.zeros_like(cl)
         for x in range(14, 114):
             d = 9 + int(round(1.5 * np.sin(x * .33 + v) + 1.2 * np.sin(x * .13 + 1 + v)))
-            hang[y1 + 2:y1 + 2 + d, x] = True
-        f = np.sin(xs * .33 + v) + .5 * np.sin(xs * .71 + 1) - (xs > 84) * .4
-        c.on(hang, K[2])
-        c.on(hang & (f > .5), K[3])
-        c.on(hang & (f < -.75), K[1])
-        c.on(hang & ~np.roll(hang, 1, 0), K[3])
-        c.on(hang & ~np.roll(hang, -3, 0) & np.roll(hang, -1, 0), hem)
-        c.on(cl & (ys == y0), M(hem, K[4], .35))
-        for i, x in enumerate((17, 42, 67, 92)):                                                          # eight places, the near ones not set quite straight
-            for (py, u) in ((y0 + 2, 0), (y1 - 8, 3)):
-                if (i + v * 3 + u) % 11 == 5:
+            hang[y1 + 1:y1 + 1 + d, x] = True
+        f = np.sin(xs * .33 + v) + .5 * np.sin(xs * .71 + 1) - (xs > 80) * .5
+        c.on(hang, M(K[1], K[2], .5))                                                                     # the fall of it is in shade: the top lies flat
+        c.on(hang & (f > .6), K[2])
+        c.on(hang & (f < -.7), M(K[0], K[1], .55))
+        c.on(hang & ~np.roll(hang, 1, 0), M(K[0], K[1], .3))
+        c.on(hang & ~np.roll(hang, -3, 0) & np.roll(hang, -1, 0), M(hem, OUT, .15))
+        c.on(cl & (ys == y0), M(hem, K[4], .45))
+        for i, x in enumerate(PLACES):                                                                    # four a side, the near ones not set quite straight
+            for (py, u) in ((y0 + 2, 0), (y1 - 9, 3)):
+                if gap and u and i == 1:
                     continue
-                c.grid(x + u, py, """
+                q = x + u
+                c.r(q + 3, py + 7, q + 10, py + 7, K[2])                                                      # what the plate throws: down, and to the right
+                c.r(q + 10, py + 3, q + 11, py + 6, K[2])
+                c.grid(q, py, """
 ...ooooo...
 .oohhhhhoo.
-ohhbbbbbhho
+ohhbbbbbeao
 ohbbbbbbbao
-ohhbbbbbhao
-.oohhhhaoo.
+ohbbbbbbeao
+.oehbbeaao.
 ...ooooo...
-""", {'o': K[1], 'a': '#b9c0c4', 'h': '#e3e7e4', 'b': '#f8f8f3'})
-                c.r(x + u - 2, py + 1, x + u - 2, py + 5, STN[2])
-                c.r(x + u + 12, py + 1, x + u + 12, py + 5, STN[2])
-        for (n, x) in SPREAD[v]:
-            x = 13 + int(round((x - 14) * .87))
+""", {'o': M(K[0], K[1], .6), 'a': '#93a0aa', 'e': '#c3cbcc', 'h': '#ffffff', 'b': '#eef0ea'})
+                c.r(q - 2, py + 1, q - 2, py + 5, STN[2])
+        for (n, x, dy) in SPREAD[v]:                                                                      # the food, set down where there was room
             g, P = FOOD[n]
-            hgt = len(g.strip('\n').split('\n'))
-            wd = max(len(q) for q in g.strip('\n').split('\n'))
-            c.on(rect(w, h, x + 1, 32, x + wd, 33) & cl, K[2])                                                  # what it stands in
-            c.grid(x, 33 - hgt, g, {'o': OUT, **P})
-    if state == 'bare':                                                                                  # what nobody carried home, different on each: the cloth folded, a jug, plates in a pile
-        X = (78, None, 22)[v]
+            G_ = g.strip('\n').split('\n')
+            hgt, wd, ft = len(G_), max(map(len, G_)), 34 + dy
+            c.on(rect(w, h, x + 2, ft - 1, x + wd + 1, ft + 1) & cl, K[2])
+            c.grid(x, ft - hgt, g, {'o': OUT, **P})
+        for x in WICKS[v]:
+            candle(c, x, 31, state == 'lit')
+    else:                                                                                                # what nobody carried home, different on each: the cloth folded, a jug, plates in a pile
+        X = (76, None, 22)[v]
         if X:
-            c.r(X + 2, 34, X + 26, 35, OAK[2])
-            c.box(X, 20, X + 23, 33, CLOTH[v][0][4])
-            c.r(X + 1, 29, X + 22, 32, CLOTH[v][0][2])
-            c.r(X + 1, 28, X + 22, 28, CLOTH[v][0][1])
-            c.r(X + 1, 31, X + 22, 31, CLOTH[v][1])
-            c.r(X + 14, 21, X + 22, 27, CLOTH[v][0][3])
+            c.r(X + 2, 38, X + 26, 40, OAK[3])
+            c.box(X, 24, X + 23, 38, CLOTH[v][0][4])
+            c.r(X + 1, 34, X + 22, 37, CLOTH[v][0][2])
+            c.r(X + 1, 33, X + 22, 33, CLOTH[v][0][1])
+            c.r(X + 1, 36, X + 22, 36, CLOTH[v][1])
+            c.r(X + 14, 25, X + 22, 32, CLOTH[v][0][3])
         if v != 1:
-            X = (52, 0, 88)[v]
-            c.r(X + 2, 33, X + 9, 34, OAK[2])
-            c.grid(X, 23, FOOD['jug'][0], {'o': OUT, **FOOD['jug'][1]})
+            X = (50, 0, 88)[v]
+            c.r(X + 2, 43, X + 10, 44, OAK[3])
+            c.grid(X, 34, FOOD['jug'][0], {'o': OUT, **FOOD['jug'][1]})
         else:
-            c.r(28, 35, 43, 36, OAK[2])
+            c.r(28, 42, 43, 43, OAK[3])
             for q in range(4):
-                c.grid(26, 29 - q * 2, "...oooooooo...\n.oohhhhhhhhoo.\nohhbbbbbbbbhao\n.oohhhhhhaaoo.\n...oooooooo...", {'o': OUT if q == 0 else '#6f757c', 'a': '#b9c0c4', 'h': '#e3e7e4', 'b': '#f8f8f3'})
-    for x in ((40, 72), (41, 74), (102, 72))[v] if state != 'bare' else ((38,), (84,), ())[v]:                                  # candles
-        c.r(x - 1, 20, x + 2, 30, OUT)
-        c.r(x, 21, x + 1, 28, CRM[4])
-        c.r(x + 1, 21, x + 1, 28, CRM[2])
-        c.r(x - 3, 29, x + 4, 32, OUT)
-        c.r(x - 2, 30, x + 3, 31, BRS[1])
-        c.r(x - 2, 30, x + 1, 30, BRS[3])
-        c.px(x, 19, OUT)
-        if state == 'lit':
-            c.grid(x - 1, 14, ".uv.\n.vv.\nuvvu\nuwwu\n.wu.", {'u': LIT[2], 'v': LIT[3], 'w': LIT[4]})
+                c.grid(26, 36 - q * 2, "...oooooooo...\n.oohhhhhhhhoo.\nohhbbbbbbbbhao\n.oohhhhhhaaoo.\n...oooooooo...", {'o': OUT if q == 0 else '#6f757c', 'a': '#93a0aa', 'h': '#e3e7e4', 'b': '#f8f8f3'})
+            candle(c, 84, 38, False)
+    Y.tidy(c, [c], 7.0)
     W.ring_out(c)
     return c
 
@@ -902,32 +952,60 @@ def lanterns(lit_=False):
         c.box(x - 3, 5, x + 2, 9, OAK[4])
         for q in range(4):
             c.r(x - 2, 30 + q * 21, x + 1, 30 + q * 21, OAK[1])
-    y = lambda x: 13 + 22 * (1 - ((x - 82) / 72) ** 2)
-    for x in range(12, 153):
-        c.r(x, int(round(y(x))), x, int(round(y(x))) + (abs(x - 82) > 40), OUT)
-    C = [(CRM[1], CRM[2], CRM[3], CRM[4]), (RED[0], RED[1], RED[2], RED[3]), (PUM[0], PUM[1], PUM[2], PUM[3])]
-    L = [(LIT[1], LIT[2], LIT[3], LIT[4]), (RED[2], '#e0703c', PUM[3], LIT[3]), (PUM[1], PUM[2], LIT[2], LIT[3])]
-    for i, x in enumerate(range(22, 146, 15)):
-        a, b, d, e = (L if lit_ else C)[i % 3]
-        Y0 = int(round(y(x))) + 1
-        c.grid(x - 5, Y0, """
-....o......
-...ooooo...
-..obbdbbo..
-.obddeddbo.
-oabdeeedbao
-oabdeeedbao
-oabdeeedbao
-.oabdedbao.
-..oabdbao..
-...ooooo...
-....o.o....
-""", {'o': OUT, 'a': a, 'b': b, 'd': d, 'e': e})
+    y = lambda x: 12 + 20 * (1 - ((x - 82) / 72) ** 2)
+    rope = Cv(c.w, c.h)
+    for x in range(14, 151):
+        rope.px(x, int(round(y(x))) + 1, '#a07c54' if x < 100 and x % 5 else '#6a4c36')
+    for x in (24, 43, 63, 82, 101, 121, 140):
+        rope.r(x, int(round(y(x))) + 1, x, int(round(y(x))) + 2, '#6a4c36')
+    W.ring_out(rope)
+    c.over(rope)
+    for q, x in enumerate((24, 43, 63, 82, 101, 121, 140)):
+        lamp_(c, x, int(round(y(x))) + 2, q % 2 == 1 or q == 3, (0, 1, 2, 0, 1, 2, 0)[q] if q != 3 else 0, lit_)
     return c
 
 
+PAPER = (['#7d6852', '#b59a74', '#dcc79a', '#f3e7c4', '#fffbe8'], ['#4a1c22', '#7f2b2c', '#b04236', '#d5664a', '#f0a07a'], ['#5c2a1c', '#a0501f', '#d67a2c', '#eea04a', '#fbd08a'])
+GLOW = (['#c98a3c', '#eab558', '#fbd984', '#fff0b4', '#fffcd8'], ['#93301f', '#cf4f2a', '#ee7f3e', '#fbb45c', '#ffe9a4'], ['#a8521c', '#e07e28', '#f6a840', '#fdd272', '#fff2b8'])
+
+
+def lamp_(c, x, y, big, hue, lit_):
+    """one paper lamp on its loop: a dark cap, a fat body of paper over hoops, a cap below and a tassel. By day the light is on its left cheek; lit, it burns
+    from the middle and its hoops show"""
+    R = (GLOW if lit_ else PAPER)[hue]
+    rx, ry = (7.6, 7.4) if big else (5.6, 5.2)
+    H = int(round(ry * 2))
+    cw = 3 if big else 2
+    ys, xs = grid(c.w, c.h)
+    cy = y + 4 + ry - .5
+    m = ((np.abs(xs - x) / rx) ** 2.3 + (np.abs(ys - cy) / ry) ** 2.3) <= 1
+    m &= (ys >= y + 4) & (ys < y + 4 + H)
+    o = ndi.binary_dilation(m, np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], bool)) & ~m
+    c.on(o, OUT)
+    u = (xs - x) / rx
+    v = (ys - cy) / ry
+    if lit_:
+        f = np.hypot(u + .12, v * .9)
+        t = np.select([f < .34, f < .62, f < .86], [4, 3, 2], 1)
+    else:
+        f = u * .95 + v * .35
+        t = np.select([f < -.62, f < -.12, f < .42, f < .80], [4, 3, 2, 1], 0)
+        t = np.where((u < -.8) & (t == 4), 3, t)
+    hoop = (np.floor(ys - y - 4 + np.round(1.2 * (1 - u ** 2)) * np.sign(v + .01)) % 3 == 1)                       # the hoops bow with the paper: up above the middle, down below it
+    t = np.where(hoop, np.maximum(0, t - 1), t)
+    for q in range(5):
+        c.on(m & (t == q), R[q])
+    for (a, b) in ((y + 1, y + 3), (y + 4 + H - 1, y + 4 + H + 1)):                                          # the caps
+        c.r(x - cw - 1, a, x + cw + 1, b, OUT)
+        c.r(x - cw, a + 1, x + cw, a + 1, '#7a5636')
+        c.r(x - cw, a + 1, x - 1, a + 1, '#b98a54')
+    e = y + 4 + H + 2
+    c.r(x - 1, e, x + 1, e + (3 if big else 2), OUT)
+    c.r(x, e, x, e + (2 if big else 1), RED[3] if hue != 1 else GLD[2])
+
+
 def chalkboard():
-    """the seating, chalked: a slate on an easel, the six tables drawn on it with a mark at every place, and one place ringed. Canvas 76 x 84, foot 78"""
+    """the seating, chalked: a slate on an easel, the six tables drawn on it as they stand, four marks a side, and one place ringed by hand. Canvas 76 x 84, foot 78"""
     w, h, FT = 76, 84, 78
     c = Cv(w, h)
     for (a, b) in ((14, 6), (60, 68)):
@@ -943,16 +1021,25 @@ def chalkboard():
     c.on(sl & (nz(w, h, 9, 51) > .27), '#3b4744')
     c.on(edge(sl), OUT)
     K, K2 = '#e9ebe2', '#a9b4ac'
-    word(c, 38 - width('SUPPER') // 2, 15, 'SUPPER', K)
-    c.r(16, 24, 59, 24, K2)
-    for x in (13, 31, 49):
-        for y in (29, 42):
-            c.r(x, y, x + 13, y + 5, K)
-            c.r(x + 1, y + 1, x + 12, y + 4, '#2a3331')
-            for q in range(3):
-                c.r(x + 1 + q * 5, y - 2, x + 2 + q * 5, y - 2, K2)
-                c.r(x + 1 + q * 5, y + 8, x + 2 + q * 5, y + 8, K2)
-    c.grid(35, 48, ".kkkk.\nk....k\nk....k\nk....k\n.kkkk.", {'k': PUM[3]})                                      # yours
+    word(c, 38 - width('SUPPER') // 2, 14, 'SUPPER', K)
+    c.r(16, 22, 59, 22, K2)
+    for x in (12, 30, 48):
+        for y in (27, 41):
+            c.r(x, y, x + 15, y + 5, K)
+            c.r(x + 1, y + 1, x + 14, y + 4, '#2a3331')
+            for q in range(4):                                                                              # four a side, as the tables are laid
+                c.r(x + 1 + q * 4, y - 2, x + 2 + q * 4, y - 2, K2)
+                c.r(x + 1 + q * 4, y + 7, x + 2 + q * 4, y + 7, K2)
+    c.grid(30, 44, """
+....kkkkk..k
+..kk.....kk.
+.k.......kk.
+k..........k
+k..........k
+k.........k.
+.kk......k..
+...kkkkkk...
+""", {'k': '#ffb347'})                                                                                    # yours: the middle table of the near row, the second seat on its near side
     c.r(8, 61, 67, 63, OAK[4])                                                                          # the ledge, chalk on it
     c.r(8, 63, 67, 63, OAK[1])
     c.r(20, 60, 24, 61, '#f4f4ec')
@@ -986,6 +1073,55 @@ bbbbbbbbbbaa.
 .bbbbbbaaaa..
 ...aaaaaa....
 """}
+
+
+SPUDS = ("""
+..bbbb..
+.bddbbb.
+bddbbbbb
+bbbbebba
+.bbbbaa.
+...aa...
+""", """
+.bbb....
+bddbbb..
+bdbbbbbb
+bbebbbba
+.bbbbaa.
+...aaa..
+""", """
+..bbb.
+.bddbb
+bddbeb
+bbbbba
+bbbba.
+.baa..
+""", """
+.bbb.
+bddbb
+bbbea
+.baa.
+""")
+
+
+def spuds(c, x0, x1, base, ramp, seed=0):
+    """potatoes: no two alike, tipped in anyhow, the heap lower on one side"""
+    rng = np.random.default_rng(seed)
+    mid, hw = (x0 + x1) / 2, (x1 - x0) / 2
+    R = []
+    for (row, n) in ((2, 2), (1, 4), (0, 5)):
+        for q in range(n):
+            g = SPUDS[(q * 3 + row * 2 + seed) % 4]
+            G_ = g.strip('\n').split('\n')
+            x = mid + (q - (n - 1) / 2) * (6.3 if n > 2 else 9) - (3 if row == 2 else 0) + rng.uniform(-1, 1) - len(G_[1]) / 2
+            R.append((row, x, base - row * 4 - len(G_) + 1 + int(rng.integers(-1, 2)) * (row > 0), g, bool(rng.random() < .5)))
+    for (row, x, y, g, flip) in R:
+        k = 0 if (x + 3 - mid) / hw > .45 else 1
+        t = Cv(c.w, c.h)
+        t.grid(int(round(np.clip(x, x0, x1 - 6))), y, g, {'a': ramp[k], 'b': ramp[k + 1], 'd': ramp[k + 2], 'e': ramp[k]})
+        e = ndi.binary_dilation(t.m, np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], bool)) & ~t.m & c.m
+        c.on(e, M(OUT, ramp[0], .45))
+        c.over(t)
 
 
 def mound(c, x0, x1, base, hi, ramp, seed=0, kind='round'):
@@ -1028,7 +1164,14 @@ def stall(kind='apples'):
     c.r(12, 34, 95, FT - 30, '#2b1f22')                                                                    # the dark at the back of it
     for x in (22, 80):
         c.r(x, 34, x + 3, FT - 30, OAK[1])
-    for q in range(3):                                                                                  # what hangs there
+    if kind == 'squash':                                                                                # maize in braids, herbs drying, a lantern
+        for (x, n) in ((31, 4), (42, 3)):
+            c.r(x + 2, 38, x + 2, 42, OAK[3])
+            for q in range(n):
+                c.grid(x, 42 + q * 4, ".gg..\ncdcd.\ndcdbo\n.cbo.", {'c': GLD[2], 'd': GLD[3], 'b': GLD[1], 'g': '#7f9a55', 'o': '#4a3a24'})
+        for x in (56, 68):
+            c.grid(x, 38, "...k...\n..kkk..\n..gkg..\n.gghgg.\n.ghggf.\nghggfgf\ng.gff.f\n..g.f..", {'k': OAK[3], 'g': '#64803f', 'h': '#94ab5c', 'f': '#3a5230'})
+    for q in range(3 if kind != 'squash' else 0):                                                        # what hangs there
         c.grid(34 + q * 14, 40, "..k..\n..k..\n.uvu.\nuvvvu\nuuvuu\n.uuu.", {'k': OAK[3], 'u': ('#9a6a3a', RED[1], '#7c8a4a')[q], 'v': ('#cf9a54', RED[2], '#a4b064')[q]})
     c.r(8, FT - 34, 99, FT - 24, OAK[4])                                                                  # the counter from above
     c.r(8, FT - 34, 99, FT - 34, OAK[5])
@@ -1044,15 +1187,36 @@ def stall(kind='apples'):
         c.r(x + 1, FT - 28, x + 25, FT - 28, OAK[1])
         c.box(x + 8, FT - 33, x + 18, FT - 28, CRM[3])
         c.r(x + 10, FT - 31, x + 16, FT - 31, OUT)
-    for i, x in enumerate(range(8, 100, 12)):                                                              # its front
-        k = 0 if x < 40 else 1 if x < 76 else 2                                                       # the front turns from the light in three breadths
-        c.r(x, FT - 23, min(99, x + 11), FT - 2, OAK[3 - (k == 2)] if k != 1 else M(OAK[2], OAK[3], .55))
-        c.r(x, FT - 23, x, FT - 2, OAK[4 - (k == 2)])
-        c.r(min(99, x + 11), FT - 23, min(99, x + 11), FT - 2, OAK[1])
-        c.r(x + 4, FT - 18 + (i * 5) % 7, x + 4, FT - 9 + (i * 5) % 7, OAK[1])
-    c.r(8, FT - 23, 99, FT - 20, OAK[1])
-    c.r(8, FT - 9, 99, FT - 7, OAK[2])
-    c.r(8, FT - 9, 74, FT - 9, OAK[4])
+    if kind == 'squash':                                                                                # this one's front is planks laid long, a sack cloth hung over it with a gourd on it, and a basket left at its foot
+        for q, y in enumerate((FT - 23, FT - 16, FT - 9)):
+            c.r(8, y, 99, y + 6 - (q == 2), OAK[3])
+            c.r(66, y, 99, y + 6 - (q == 2), OAK[2])
+            c.r(8, y, 65, y, OAK[4])
+            c.r(8, y + 6 - (q == 2), 99, y + 6 - (q == 2), OAK[1])
+            for z in range(4):
+                a = 12 + (z * 23 + q * 17) % 78
+                c.r(a, y + 3, a + 8, y + 3, OAK[2] if a < 60 else OAK[1])
+        c.r(8, FT - 23, 99, FT - 21, OAK[1])
+        k = rect(w, h, 34, FT - 25, 73, FT - 5) & (ys < FT - 6 + np.round(1.3 * np.sin(xs * .5)))
+        B_ = ['#5a463a', '#8a7058', '#b2977a', '#cfb898', '#e6d5b6']
+        c.on(k, B_[3])
+        c.on(k & (np.sin(xs * .42) > .75), B_[4])
+        c.on(k & (np.sin(xs * .42) < -.7), B_[2])
+        c.on(k & (xs > 62), B_[2])
+        c.on(k & (xs > 62) & (np.sin(xs * .42) < -.3), B_[1])
+        c.on(k & (ys < FT - 22), B_[4])
+        c.on(edge(k), OUT)
+        c.grid(44, FT - 21, FOOD['squash'][0], {'o': OUT, **FOOD['squash'][1]})
+    else:
+        for i, x in enumerate(range(8, 100, 12)):                                                              # its front
+            k = 0 if x < 40 else 1 if x < 76 else 2                                                       # the front turns from the light in three breadths
+            c.r(x, FT - 23, min(99, x + 11), FT - 2, OAK[3 - (k == 2)] if k != 1 else M(OAK[2], OAK[3], .55))
+            c.r(x, FT - 23, x, FT - 2, OAK[4 - (k == 2)])
+            c.r(min(99, x + 11), FT - 23, min(99, x + 11), FT - 2, OAK[1])
+            c.r(x + 4, FT - 18 + (i * 5) % 7, x + 4, FT - 9 + (i * 5) % 7, OAK[1])
+        c.r(8, FT - 23, 99, FT - 20, OAK[1])
+        c.r(8, FT - 9, 99, FT - 7, OAK[2])
+        c.r(8, FT - 9, 74, FT - 9, OAK[4])
     for x in (6, 97):
         c.r(x, 28, x + 4, FT, OAK[3])
         c.r(x, 28, x + 1, FT, OAK[4])
@@ -1128,7 +1292,10 @@ def crate(fill='apples'):
     c.box(3, 7, 34, 18, '#2b1f22')
     g = rect(w, h, 5, 5, 32, 17)
     t = Cv(w, h)
-    mound(t, 4, 33, 19, 11, HEAPS[{'apples': 'apple', 'potatoes': 'potato'}[fill]], 40 + len(fill))
+    if fill == 'potatoes':
+        spuds(t, 4, 33, 18, HEAPS['potato'], 3)
+    else:
+        mound(t, 4, 33, 19, 11, HEAPS['apple'], 40 + len(fill))
     W.ring_out(t)
     c.over(t)
     c.box(2, 16, 35, FT, OAK[2])
@@ -1221,77 +1388,128 @@ def planter():
     b = barrel(0)
     c.a[18:37, 3:35] = b.a[16:35]
     c.a[:18] = 0
+    ys, xs = grid(w, h)
+    n = nz(w, h, 4, 8) * 3
+    m = ((xs - 18.5) / (15 + n)) ** 2 + ((ys - 15) / (10 + n * .7)) ** 2 <= 1                                      # one round mass of leaf, its left shoulder in the light
+    m &= ys < 22
+    f = (xs - 18) / 15 + (ys - 13) / 11 * .7 + nz(w, h, 3, 9) * .5
+    c.on(m, MOS[1])
+    c.on(m & (f < -.35), MOS[2])
+    c.on(m & (f < -.8), M(MOS[2], '#c2cc74', .4))
+    c.on(m & (f > .35), MOS[0])
+    c.on(m & (f > .9), M(MOS[0], OUT, .4))
     rng = np.random.default_rng(8)
-    pts = sorted([(int(rng.normal(18, 7)), int(rng.normal(13, 4))) for _ in range(95)], key=lambda p: p[1])
-    for (x, y) in pts:
-        if 3 < x < 33 and 4 < y < 21:
-            c.grid(x, y, ('.b\nab', 'b.\nba', 'bc\nab')[int(rng.integers(0, 3))], {'a': MOS[0], 'b': MOS[1], 'c': MOS[2]})
-    for q, (x, y) in enumerate(((7, 9), (12, 5), (18, 3), (24, 6), (29, 10), (10, 13), (16, 10), (22, 12), (27, 15), (14, 16), (20, 17), (7, 16))):
-        a, b_ = (('#8d6a9a', '#c4a0cc'), (RED[2], RED[4]), (PUM[3], PUM[4]))[(q * 2) % 3 if q % 4 else 0]
-        c.grid(x, y, ".b.\nbyb\n.a.", {'a': a, 'b': b_, 'y': GLD[2]})
+    for q in range(26):                                                                                 # leaves over its edges and one by one in it
+        x, y = int(rng.uniform(5, 31)), int(rng.uniform(6, 20))
+        if m[y, x]:
+            v = float(f[y, x])
+            c.grid(x, y, ('.b\nba', 'b.\nab', 'bb\n.a')[q % 3], {'a': MOS[1] if v < 0 else MOS[0], 'b': MOS[2] if v < .3 else MOS[1]})
+    for (x, y, k) in ((5, 9, 0), (14, 3, 1), (23, 8, 2), (14, 13, 0)):                                        # four blooms you can count
+        a, b_, d = (('#8a4f92', '#b67fc0', '#dfb4e0'), ('#b0762c', '#ecb44c', '#fbe39a'), (RED[1], RED[3], RED[4]))[k]
+        c.grid(x, y, """
+..ooooo..
+.oddodbo.
+oddbbbbbo
+odbbyybbo
+oobyzybao
+obbbyybao
+.obaobao.
+..ooooo..
+""", {'o': M(OUT, MOS[0], .5), 'a': a, 'b': b_, 'd': d, 'y': GLD[1], 'z': GLD[3]})
     W.ring_out(c)
     return c
 
 
 def hydrant():
-    """Canvas 24 x 34, foot 30"""
-    c = Cv(24, 34)
-    c.grid(3, 3, """
-......ooo.......
-.....obbdo......
-....obccbdo.....
-...ooooooooo....
-...obccbbddo....
-..oooooooooooo..
-...obcbbddo.....
-...obcbbddo.....
-.oooobbbdoooo...
-obcoobgbdoobdo..
-obcobggbdoobdo..
-.ooooobbdoooo...
-...obcbbddo.....
-...obcbbddo.....
-...obcbbddo.....
-...obcbbddo.....
-...obcbbddo.....
-...obcbbddo.....
-...obcbbddo.....
-..oooooooooooo..
-..obccbbbbddo...
-..ooooooooooo...
-.obccbbbbbdddo..
-.ooooooooooooo..
-""", {'o': OUT, 'b': RED[2], 'c': RED[4], 'd': RED[1], 'g': IRN[3]})
-    sod(c, 27, 98, 5, 15, tall=.6)
+    """a hydrant, its big outlet to the front and a small one each side. Canvas 28 x 36, foot 32"""
+    c = Cv(28, 36)
+    c.grid(3, 2, """
+.........ooo..........
+........oddeo.........
+......ooooooooo.......
+.....obddccbbaao......
+....obddcccbbbaao.....
+....ooooooooooooo.....
+...oddcccccbbbbaao....
+...ooooooooooooooo....
+.....oddccbbbaao......
+.....oddccbbbaao......
+..ooooddccbbbaaoooo...
+.obdooddooooobaoobao..
+.odcooooeeeeeoaoobao..
+.odcooooeghhgeooobao..
+.obdoodoehffheoaobao..
+..ooooodehffheoaoooo..
+.....oddeghhgeoao.....
+.....oddoeeeeoaao.....
+.....oddcooooaaao.....
+.....oddccbbbaao......
+.....oddccbbbaao......
+.....oddccbbbaao......
+.....oddccbbbaao......
+.....oddccbbbaao......
+....ooooooooooooo.....
+...oddcccccbbbbaao....
+...obbbbbbbaaaaaao....
+...ooooooooooooooo....
+..oddcccccccbbbbaao...
+..obbbbbbbbaaaaaaao...
+..ooooooooooooooooo...
+""", {'o': OUT, 'a': RED[1], 'b': RED[2], 'c': RED[3], 'd': RED[4], 'e': IRN[2], 'g': IRN[3], 'h': IRN[4], 'f': IRN[1]})
     return c
 
 
 def memorial():
-    """the names of those the town sent away: an obelisk on three steps, a bronze plate gone green. Canvas 56 x 116, foot 110"""
+    """the names of those the town sent away: an obelisk on three steps, a bronze plate gone green, flowers somebody keeps up. Canvas 56 x 116, foot 110"""
     w, h, FT = 56, 116, 110
     c = Cv(w, h)
+    ys, xs = grid(w, h)
     for q, (hw, y0, y1) in enumerate(((23, FT - 7, FT), (19, FT - 15, FT - 8), (15, FT - 24, FT - 16))):
-        b = standing(w, h, rect(w, h, 28 - hw, y0, 27 + hw, y1), 5, STN, 700 + q, y1 + 1, .6 if q == 0 else 0, wet=q == 0)
+        b = Cv(w, h)
+        k = rect(w, h, 28 - hw, y0, 27 + hw, y1)
+        edge_ = 27 + hw - int(hw * .5)                                                                       # the corner: front to the light, end from it
+        b.on(k, STN[4])
+        b.on(k & (nz(w, h, 9, 700 + q) > .16), M(STN[4], STN[3], .5))
+        b.on(k & (xs > edge_), STN[2])
+        b.on(k & (ys < y0 + 2), STN[5])
+        b.on(k & (ys < y0 + 2) & (xs > edge_), STN[3])
+        b.on(k & (ys == y1), STN[2])
+        b.on(k & (ys == y1) & (xs > edge_), STN[1])
         W.ring_out(b)
         c.over(b)
-    ys, xs = grid(w, h)
-    sh = poly(w, h, [(17, FT - 27), (21, 18), (28, 6), (35, 18), (39, FT - 27)])
+    top, bot = 17, FT - 25                                                                               # the shaft: straight sides, one hard corner from the cap to the step
+    k_ = np.clip((ys - top) / (bot - top), 0, 1)
+    xl, xr, xe = 21 - 5 * k_, 34 + 5 * k_, 30 + 2.6 * k_
+    sh = (ys >= top) & (ys <= bot) & (xs >= np.round(xl)) & (xs <= np.round(xr))
+    cap = (ys < top) & (ys >= 5) & (xs >= np.round(29.5 - (ys - 5) * .75)) & (xs <= np.round(29.5 + (ys - 5) * .42))
     t = Cv(w, h)
-    t.on(sh, STN[4])
-    t.on(sh & (xs > 27 + (ys - 6) * .02), STN[3])
-    e = 28 + (ys - 18) * (11 / 65)
-    t.on(sh & (xs > e - 3 + (ys < 18) * 0), STN[2])
-    t.on(sh & ~np.roll(sh, 1, 1), STN[5])
-    n = nz(w, h, 8, 44)
-    t.on(sh & (n > .22) & (xs < 30), STN[5])
-    t.on(sh & (n < -.24), M(STN[3], STN[2], .5))
-    t.on(sh & (ys > 17) & (ys < 19), STN[2])
+    t.on(sh | cap, STN[4])
+    n = nz(w, h, 11, 44)
+    t.on(sh & (n > .2), M(STN[4], STN[5], .5))
+    t.on(sh & (n < -.24), M(STN[4], STN[3], .5))
+    t.on(sh & (xs > xe), STN[2])
+    t.on(sh & (xs > xe) & (n < -.1), M(STN[1], STN[2], .55))
+    t.on(sh & (xs == np.round(xl)), STN[5])
+    t.on(cap & (xs <= 30), STN[5])
+    t.on(cap & (xs > 30), STN[3])
+    t.on(sh & (ys == top), STN[2])
     W.ring_out(t)
     c.over(t)
-    c.box(19, 50, 36, 74, '#4c6a5a')
-    c.r(20, 51, 35, 51, '#86a48c')
-    c.r(20, 51, 20, 73, '#6b8a76')
-    rng = np.random.default_rng(6)
-    F.carve(c, rect(w, h, 21, 52, 34, 73), 22, 34, (54, 57, 60, 63, 66, 69), '#22352f', '#6b8a76', rng, jit=2)
+    c.box(20, 48, 31, 73, '#4c6a5a')
+    c.r(21, 49, 30, 49, '#86a48c')
+    c.r(21, 49, 21, 72, '#6b8a76')
+    for q, y in enumerate((52, 55, 58, 61, 64, 67)):
+        for (a, b) in (((23, 25), (27, 29)), ((23, 26), (28, 29)), ((23, 24), (26, 29)))[q % 3]:
+            c.r(a, y, b, y, '#22352f')
+    m = (nz(w, h, 7, 45) + .5 * nz(w, h, 3, 46) > .16) & c.m & ((ys > FT - 6) | (ys > FT - 14) & (xs > 38))
+    c.on(m & (c.a[..., :3] != np.array(Y.rgb(OUT))).any(-1), MOS[1])
+    c.on(m & ~np.roll(m, 1, 0) & (c.a[..., :3] != np.array(Y.rgb(OUT))).any(-1), MOS[2])
+    for (x, y, a, b) in ((8, 91, RED[2], RED[4]), (12, 88, CRM[3], '#ffffff'), (16, 92, '#c98a2c', '#fbd98a'), (20, 89, RED[2], RED[4]), (13, 95, CRM[3], '#ffffff')):      # flowers, standing in a jar's worth of green on the step
+        c.r(x + 1, y + 3, x + 1, FT - 8, '#3a5230')
+        c.px(x, y + 6, '#64803f')
+        c.px(x + 2, y + 5, '#64803f')
+        c.grid(x - 1, y - 1, ".ooo.\nobbao\nobyao\noaaao\n.ooo.", {'o': OUT, 'a': a, 'b': b, 'y': GLD[2]})
     sod(c, FT, 99, 5, 50, tall=.7)
     return c
+
+

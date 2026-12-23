@@ -64,6 +64,7 @@ GOODS = (('barrel1', 52, 221), ('crate_apples', 84, 219), ('crate_potatoes', 207
 PEOPLE = {'store': (('her', 452, 344),), 'square': (('her', 408, 424),)}
 SUP = (('hollis', 'S', 322, 336), ('hale', 'S', 606, 336), ('silas', 'E', 436, 316), ('man', 'W', 706, 424))              # finished people, for the supper
 TX, TZ = (145.5, 150, 154.5), (42.4, 45.6)
+RINGED = (1, 1)                                                                            # the middle table of the near row, as the board has it
 
 
 def man(n, d):
@@ -87,11 +88,11 @@ def rows(p, sky='day', who=True):
             c = piece(n, {'barrel1': lambda: T.barrel(1), 'crate_apples': lambda: T.crate('apples'), 'crate_potatoes': lambda: T.crate('potatoes'), 'pumpkins': T.pumpkins}[n])
             b = np.nonzero(c.m)
             A.append(('goods', p.y0 + .5, c, p.x0 - T.MID + x - int(b[1].min() + b[1].max()) // 2, p.y0 - T.TF + y - int(b[0].max())))
-        put(A, 'sacks', piece('sacks', T.sacks), *p.at(110.6, 21.0), 26, 40)
+        put(A, 'sacks', piece('sacks', T.sacks), *p.at(110.92, 20.64), 26, 40)
         put(A, 'hydrant', piece('hydrant', T.hydrant), *p.at(123.4, 22.3), piece('hydrant', T.hydrant).w // 2, foot(piece('hydrant', T.hydrant)))
         put(A, 'planter', piece('planter', T.planter), *p.at(121.4, 21.5), piece('planter', T.planter).w // 2, foot(piece('planter', T.planter)))
-        for x in (107.4, 121.9 + 3.4):
-            put(A, 'lamp', lamp, *p.at(x, 22.5), F.LAMPX, F.LAMPF)
+        for x in (107.4, 121.9 + 3.4):                                                       # out at night: the store is the lit place
+            put(A, 'lamp', piece('lamp', lambda: F.lamp(False)), *p.at(x, 22.5), F.LAMPX, F.LAMPF)
         for (sd, x, y) in ((3, 196, 258), (5, 668, 248)):
             put(A, 'oak', piece('oak%d' % sd, lambda: X4.oak(sd)), x, y, X4.OW // 2, X4.OH - 8)
         for (k, sd, x, y) in (('gold', 1, 252, 276), ('gold', 3, 594, 270), ('gold', 2, 756, 276), ('gold', 5, 108, 274)):
@@ -112,10 +113,11 @@ def rows(p, sky='day', who=True):
         for i, x in enumerate(TX):
             for j, z in enumerate(TZ):
                 v = (i + j * 2) % 3
-                t_ = piece('table_%s%d' % (st, v), lambda: T.table(st, v))
+                gp = st != 'bare' and (i, j) == RINGED                                              # the one with a place not laid
+                t_ = piece('table_%s%d%s' % (st, v, 'g' * gp), lambda: T.table(st, v, gp))
                 X, y = p.at(x, z)
-                put(A, 'table', t_, X, y, 64, 62)
-                put(A, 'form', f_, X, y - 38, 60, 20)
+                put(A, 'table', t_, X, y, 64, 70)
+                put(A, 'form', f_, X, y - 42, 60, 20)
                 put(A, 'form', f_, X, y + 14, 60, 20)
         ln = piece('lanterns' + '_lit' * (sky == 'dusk'), lambda: T.lanterns(sky == 'dusk'))
         for x in (145.5, 154.5):
@@ -123,8 +125,8 @@ def rows(p, sky='day', who=True):
         for x in TX:
             put(A, 'lanterns', ln, *p.at(x, 48.8), 82, 122)
         put(A, 'memorial', piece('memorial', T.memorial), *p.at(163, 37.4), 28, 110)
-        put(A, 'barrel', piece('barrel1', lambda: T.barrel(1)), *p.at(157, 40.1), piece('barrel1').w // 2, foot(piece('barrel1')))
-        put(A, 'crate', piece('crate_potatoes', lambda: T.crate('potatoes')), *p.at(142.9, 40.6), piece('crate_potatoes').w // 2, foot(piece('crate_potatoes')))
+        put(A, 'barrel', piece('barrel1', lambda: T.barrel(1)), *p.at(157.9, 40.7), piece('barrel1').w // 2, foot(piece('barrel1')))
+        put(A, 'crate', piece('crate_potatoes', lambda: T.crate('potatoes')), *p.at(142.1, 41.0), piece('crate_potatoes').w // 2, foot(piece('crate_potatoes')))
         for (sd, x, z) in ((3, 141.0, 36.5), (5, 157.6, 36.2)):
             put(A, 'oak', piece('oak%d' % sd, lambda: X4.oak(sd)), *p.at(x, z), X4.OW // 2, X4.OH - 8)
         if who and sky == 'dusk':
@@ -462,12 +464,12 @@ def lights(p, sky):
     """(x, the ground under it, how high, how wide, how deep, how strong)"""
     A = []
     for (n, y, c, x, yy) in rows(p, sky, False):
-        if n == 'lamp':
+        if n == 'lamp' and p is SQ:
             A.append((x + F.LAMPX, y, 72, 104, 54, .92))
         elif n == 'store':
             A += [(p.x0 - 74, y - 6, 60, 108, 66, .74), (p.x0 + 73, y - 6, 60, 108, 66, .74), (p.x0, y - 8, 74, 92, 78, .86)]
         elif n == 'lanterns' and sky == 'dusk':
-            A.append((x + 82, y + 26, 96, 112, 58, .78))
+            A.append((x + 82, y - 20, 96, 96, 50, 1.2))
         elif n == 'table' and sky == 'dusk':
             A.append((x + 64, y + 6, 40, 84, 36, .80))
     return A
@@ -526,7 +528,7 @@ def grade(p, c, sky, who=True):
         t = np.asarray(t).astype(np.float32) / 255
         g[t[..., 3] > 0] = 0
         if n in UNLIT or n == 'table' and sky == 'dusk':
-            u = piece(*UNLIT[n]) if n in UNLIT else piece('un%d' % id(c), lambda: T.table('laid', [v for v in range(3) if _C.get('table_lit%d' % v) is c][0]))
+            u = piece(*UNLIT[n]) if n in UNLIT else piece('un%d' % id(c), lambda: T.table('laid', *[(v, g) for v in range(3) for g in (0, 1) if _C.get('table_lit%d%s' % (v, 'g' * g)) is c][0]))
             if u is c:
                 continue
             q = Y.Cv(c.w, c.h)
@@ -570,11 +572,13 @@ def pieces():
     c = T.fountain()
     P['fountain'] = (c, (66, foot(c)), 'dry; its middle is 30 px above the foot row')
     for v in range(3):
-        P['table_laid_' + 'abc'[v]] = (T.table('laid', v), (64, 62), 'the supper; candles out')
-        P['table_lit_' + 'abc'[v]] = (T.table('lit', v), (64, 62), 'candles burning')
+        P['table_laid_' + 'abc'[v]] = (T.table('laid', v), (64, 70), 'the supper; candles out')
+        P['table_lit_' + 'abc'[v]] = (T.table('lit', v), (64, 70), 'candles burning')
+    for q in ('laid', 'lit'):
+        P['table_%s_ringed' % q] = (T.table(q, 0, True), (64, 70), 'the ONE table with a place not laid: the middle one of the near row, the second seat on its near side, as the board has it ringed')
     for v in range(3):
-        P['table_bare_' + 'abc'[v]] = (T.table('bare', v), (64, 62), '108 px long; the night after')
-    P['form'] = (T.form(), (60, 20), 'the bench for it: one with its foot row 38 px above the table\'s, one 14 px below')
+        P['table_bare_' + 'abc'[v]] = (T.table('bare', v), (64, 70), '108 px long; the night after')
+    P['form'] = (T.form(), (60, 20), 'the bench for it: one with its foot row 42 px above the table\'s, one 14 px below')
     for q in (0, 1):
         P['lanterns' + '_lit' * q] = (T.lanterns(bool(q)), (82, 122), 'poles 72 px each side of the foot point; two strings side by side share a pole')
     P['chalkboard'] = (T.chalkboard(), (38, 78), 'SUPPER, the six tables, one place ringed')
@@ -652,6 +656,14 @@ def check():
                 paste(im, I(c2), X2, yy2)
                 o |= np.asarray(im)[..., 3] > 0
         hid[k] = float((f & o).sum() / f.sum())
+    a, b = T.table('laid', 0), T.table('laid', 0, True)
+    df = np.nonzero((a.a != b.a).any(-1))
+    t(df[1].min() > T.PLACES[1] and df[1].max() < T.PLACES[2] + 3 and df[0].min() > 34 and sum(r[2] is _C.get('table_laid0g') for r in rows(SQ, 'day', False)) == 1, 'one table in the square, and only one, has a place not laid: px %d-%d' % (df[1].min(), df[1].max()))
+    po = [r[3] + q for r in rows(SQ, 'day', False) if r[0] == 'lanterns' and r[1] < 400 for q in (10, 154)]
+    st = [(r[0], r[3] + int(np.nonzero(r[2].m)[1].min()), r[3] + int(np.nonzero(r[2].m)[1].max())) for r in rows(SQ, 'day', False) if r[0] in ('crate', 'barrel')]
+    t(all(q < a - 5 or q > b + 5 for q in po for _, a, b in st), 'the lantern poles stand clear of the crate and the barrel')
+    lk = {f[:-4]: int((np.asarray(Image.open(os.path.join(HERE, 'locked', 'town_goods_r1', f))) != P[f[:-4]][0].a).any(-1).sum()) for f in sorted(os.listdir(os.path.join(HERE, 'locked', 'town_goods_r1')))}
+    t(not any(lk.values()), 'the goods that passed are as they passed: %s' % lk)
     t(max(hid.values()) < .02, 'nothing hangs over the chalk board or the fountain: ' + ', '.join('%s %.3f' % q for q in hid.items()))
     v = {(p.name, s): lum(view(p, s)) for p, s in FRAMES}
     d = v['store', 'day']
@@ -676,13 +688,19 @@ def check():
 
 
 # ---------------------------------------------------------------- for the builder
+def STATE(n):
+    if n.startswith('lanterns'):
+        return "keep today's: f_lanterns stays until these are judged again"
+    return 'passed' if n in ('barrel', 'barrel_apples', 'crate_apples', 'crate_potatoes', 'sacks', 'pumpkins') else 'stand-in'
+
+
 def export(out):
     os.makedirs(out, exist_ok=True)
-    J = {'about': "Coyle's store on Main Street and the square, round 1, waiting for the critics. 1 px = 1 game px, 32 px a pace. foot = the point that stands at (x, z). Places are in the valley's own paces.", 'pieces': {}, 'place': {}}
+    J = {'about': "Coyle's store on Main Street and the square, after the critics' first round. state: 'passed' is adopted, 'stand-in' goes in behind ?v3=1, 'keep today's' does not go in yet. 1 px = 1 game px, 32 px a pace. foot = the point that stands at (x, z). Places are in the valley's own paces.", 'pieces': {}, 'place': {}}
     for n, (c, ft, note) in pieces().items():
         I(c).save(os.path.join(out, n + '.png'))
         Image.fromarray(Z.moon(c, 1.0)).save(os.path.join(out, n + '_moon.png'))
-        J['pieces'][n] = {'src': n + '.png', 'moon': n + '_moon.png', 'w': c.w, 'h': c.h, 'foot': list(ft), 'pending': 'round 1', **({'note': note} if note else {})}
+        J['pieces'][n] = {'src': n + '.png', 'moon': n + '_moon.png', 'w': c.w, 'h': c.h, 'foot': list(ft), 'state': STATE(n), **({'note': note} if note else {})}
     B = J['pieces']
     for n in ('store', 'store_lit'):
         B[n]['box'] = [-129, -90, 128, -32]
@@ -691,17 +709,27 @@ def export(out):
     B['fountain']['box'] = [-60, -48, 60, 0]
     for n in B:
         if n.startswith('table'):
-            B[n]['box'] = [-54, -16, 54, 0]
+            B[n]['box'] = [-54, -20, 54, 0]
         elif n.startswith('stall'):
             B[n]['box'] = [-48, -14, 48, 0]
     names = {'oak': 'the yard\'s oak', 'bush': 'the yard\'s bush', 'lamp': 'lamp_post (the churchyard\'s)', 'bench': 'parkbench'}
+    RW = {p: rows(p, 'day', False) for p in (ST, SQ)}
+    ids = {id(v): k for k, v in _C.items()}
+
+    def named(n, c):
+        k = ids.get(id(c), '')
+        if n == 'table':                                                                                 # which cloth stands where, and which one has the place not laid
+            return 'table_laid_ringed' if k.endswith('g') else 'table_laid_' + 'abc'[int(k[-1])]
+        return {'barrel1': 'barrel_apples'}.get(k, k) if n in ('barrel', 'crate', 'stall') else names.get(n, n)
     for p in (ST, SQ):
-        J['place'][p.name] = [[names.get(n, n)] + p.pc(x + ox, y) for (n, y, c, x, yy) in rows(p, 'day', False) if n != 'goods' for ox in [c.w / 2]]
+        J['place'][p.name] = [[named(n, c)] + p.pc(x + ox, y) for (n, y, c, x, yy) in RW[p] if n != 'goods' for ox in [c.w / 2]]
         GROUND(p).convert('RGB').save(os.path.join(out, 'ground_%s.png' % p.name))
     J['place']['porch_goods_px'] = {'from': "the store's foot point: middle of the piece, its foot row", 'at': [[{'barrel1': 'barrel_apples'}.get(n, n), x - T.MID, y - T.TF] for n, x, y in GOODS], 'draw': 'right after the store, before anyone in front of it'}
     J['ground'] = {'pictures': {'ground_store.png': {'pace': [ST.ox, ST.oz], 'at_px': [ST.x0, ST.y0]}, 'ground_square.png': {'pace': [SQ.ox, SQ.oz], 'at_px': [SQ.x0, SQ.y0]}}, 'footway': WLK, 'road': TAR, 'setts': SET,
                    'how': 'town.flags(), town.setts() and town.lay(): broad breadths of tone first, each stone a little its own, joints that come and go'}
-    J['light'] = {'how': 'town.lights() gives every source: x, the ground under it, its height, how wide and deep its pool, how strong. town.grade() is dusk and night'}
+    B['lanterns_lit']['pool'] = {'at_px': [0, -20], 'half_width_px': 96, 'half_depth_px': 50, 'strength': 1}
+    J['place']['tables_by_hour'] = 'day: table_laid_*; dusk: table_lit_* with the same letter (table_lit_ringed for table_laid_ringed); after the supper: table_bare_*'
+    J['light'] = {'off_at_night': {'lamps': [[107.4, 22.5], [121.6, 22.5]], 'note': 'the paces they stand at in valley3.js; my picture has the second at 125.3, clear of the porch', 'why': "the two street lamps by the store are out at night, so the store is the lit place"}, 'how': 'town.lights() gives every source: x, the ground under it, its height, how wide and deep its pool, how strong. town.grade() is dusk and night'}
     json.dump(J, open(os.path.join(out, 'town.json'), 'w'), indent=1)
     miss = [f for q in B.values() for f in (q['src'], q['moon']) if not os.path.exists(os.path.join(out, f))]
     assert not miss, miss
