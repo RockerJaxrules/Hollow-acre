@@ -1,6 +1,6 @@
 /* The Keeper and the Hollow (src/keep3.js, src/gifts3.js), played in a readable build with the clock run fast: `update` is stepped by hand, a
    thirtieth of a second at a time, so a night takes a second or two.  It works with the other parts of the rebuild there or not.
-   Usage: node test_keep.js <url of the build, without a query> [part ...] [--shots <folder>]   parts: off lamp share kept hunt still feet window night gifts pad phone gauge (all when none is named) */
+   Usage: node test_keep.js <url of the build, without a query> [part ...] [--shots <folder>]   parts: off lamp share kept hunt still feet window scene night gifts pad phone gauge (all when none is named) */
 const {chromium}=require('playwright');
 const A=process.argv.slice(2),url=A.find(a=>/^http/.test(a))||'http://127.0.0.1:8924/test2d_rel367.html',si=A.indexOf('--shots'),SH=si>=0?A[si+1]:null;
 const want=A.filter((a,i)=>!/^http|^--/.test(a)&&i!==si+1),has=p=>!want.length||want.includes(p);
@@ -37,7 +37,7 @@ let bad=0;const ok=(c,m,x)=>{if(!c)bad++;console.log((c?'  ok   ':'  FAIL ')+m+(
     r=await pg.J("saveGame(true);JSON.stringify(readSave().S.v3.keep.lamp)");ok(/"lit":1/.test(r),'it is in the save',r);}
   // a farm at any chapter, day and hour, for the rest
   const farm=async()=>{const pg=await open('?v3=1&sh=1');await fresh(pg);await pg.J(`KT.at=(ch,day,h,o)=>{v3Tell('chapter',{n:ch});S.day=day;S.hour=h;S.room=null;S.mode='play';S.paused=false;kp3Reset();KP3.day=day;KP3.h0=h;const k=kp3S();Object.assign(k,{near:0,miss:0,share:null,b:null,hung:null,face:null,stared:0,caughtDay:0,round:[],log:{}},o||{});k.lamp.lit=0;k.lamp.oil=14;S.fuel=75;S.basket=[];KP3.bn=0;sputT=0;__n.length=0;fade(0);};
-    v3On('hollow',d=>__n.push('hollow '+d.phase));KT.pick=k=>{S.basket.push({kind:k,value:9});SFX.harvest();};KT.key=async()=>{};1`);return pg;};
+    v3On('hollow',d=>__n.push('hollow '+d.phase));KT.pick=k=>{S.basket.push({kind:k,value:9});SFX.harvest();};KT.key=async()=>{};KT.sc={};for(const q of ['ch3_15_face','ch3_15_face/2'])if(CUT3.scenes[q]){KT.sc[q]=CUT3.scenes[q];delete CUT3.scenes[q];}1`);return pg;};   // (scene 15 is put by: the parts here test the short way in and out, and 'scene' the join)
   const X=async(pg,ms)=>{await pg.waitForTimeout(250);await pg.keyboard.press('KeyX');await pg.waitForTimeout(ms||1100);};
   if(has('share')){console.log('the share, and the bounds');const pg=await farm();
     await pg.J("KT.at(3,9,17.6);KT.pick('turnip');KT.pick('pumpkin');const q=KP3P.share();KT.go(q.x,q.z+1,'N');1");await pg.waitForTimeout(300);let r=await pg.J('ctx.label');ok(r==='Lay the turnip on the stone','the first thing you picked is the one it asks for',r);
@@ -94,6 +94,17 @@ let bad=0;const ok=(c,m,x)=>{if(!c)bad++;console.log((c?'  ok   ':'  FAIL ')+m+(
     await pg.J("KT.at(3,30,22.4);S.room='cabin';kp3S().lamp.oil=.3;kp3SetLit(1);KT.go(ROOMS.cabin.ox+2,ROOMS.cabin.oz+2.4,'S');KT.sec(40);1");r=await pg.J("S.mode+(KP3.f?1:0)");ok(r==='cine1','the lamp runs dry in the night, and it comes',r);
     // out of the window scene: the phone held upright
     await pg.setViewportSize({width:390,height:844});await pg.waitForTimeout(5200);await pg.shot('window_phone');r=await pg.J("[...document.querySelectorAll('#kp3Eyes button')].every(b=>{const q=b.getBoundingClientRect();return q.width>=100&&q.height>=48&&q.left>=0&&q.right<=innerWidth&&q.bottom<=innerHeight;})");ok(r===true,'both eye buttons are on the screen, big enough for a thumb',r);await pg.context().close();}
+  if(has('scene')){console.log('scene 15 round the stare');const pg=await farm();
+    const hold="KT.stare=()=>{for(let i=0;i<9000&&KP3.f&&KP3.f.ph==='stare';i++){const f=KP3.f;f.L=[f.dx,f.dy];f.wet=0;cine.update(1/30);}};KT.t=[];const _cp=cut3Play;cut3Play=function(id,d){KT.t.push(id);return _cp(id,d);};";
+    let r=await pg.J("window.__real=Object.keys(KT.sc).length;for(const q of ['ch3_15_face','ch3_15_face/2'])CUT3.scenes[q]=KT.sc[q]||{set:'yard',cast:{},beats:[{wait:1}]};"+hold+"KT.at(3,20,23,{miss:3,held:0});delete kp3S().seen.face;S.room='cabin';const p=kp3LampAt();KT.go(p.x,p.z,'N');KT.sec(12);const a=KT.t.length;KT.sec(2);JSON.stringify([a,KT.t,!!KP3.f,S.mode,KP3.hs===null])");
+    ok(r==='[0,["ch3_15_face"],false,"cine",true]','the first time, the scene plays where the tap would be, and the stare waits for it',r);
+    const skip=async()=>{await pg.waitForTimeout(500);await pg.J("cut3Skip();1");await pg.waitForFunction(()=>__game.ev("!CUT3.cur"),null,{timeout:20000});};
+    await skip();r=await pg.J("JSON.stringify([KP3.f&&KP3.f.ph,KP3.f&&KP3.f.imm>1,KP3.f&&KP3.f.msg,S.mode,$('fade').style.opacity,KP3F.ui.style.display])");ok(r==='["stare",true,"Don’t look away.","cine","0","flex"]','skipped or not, it cuts to the stare',r);
+    r=await pg.J("KT.stare();JSON.stringify([KT.t,!!CUT3.cur,KP3F.ui.style.display])");ok(r==='[["ch3_15_face","ch3_15_face/2"],true,"none"]','held to the end the first time: the second half',r);
+    await pg.J("window.__room=0;const _fe=kp3FaceEnd;kp3FaceEnd=function(h){_fe(h);if(getComputedStyle($('fade')).opacity!=='1')__room=1;};1");await skip();await pg.waitForFunction(()=>__game.ev("S.mode==='play'"),null,{timeout:30000});r=await pg.J("JSON.stringify([S.day,kp3Kept(20),kp3S().held,!!kp3S().hung,window.__room,$('hud').hidden,KP3.f])");ok(r==='[21,true,1,false,0,false,null]','and then it’s morning, a kept night, with no look at the room between',r);
+    r=await pg.J("KT.t.length=0;KT.at(3,24,23,{miss:3});S.room='cabin';{const p=kp3LampAt();KT.go(p.x,p.z,'N');}KT.sec(16);const a=[KT.t.length,KP3.f&&KP3.f.ph];while(KP3.f.ph==='in')cine.update(1/30);KT.stare();JSON.stringify([a,KT.t.length,KP3.f.ph])");ok(r==='[[0,"in"],0,"dawn"]','later nights keep the short way in and out',r);
+    await pg.waitForFunction(()=>__game.ev("S.mode==='play'"),null,{timeout:30000});
+    r=await pg.J("KT.at(3,27,22,{miss:3});delete kp3S().seen.face;S.room='cabin';KT.b=[S.mode,kp3First(),KT.t.join()];JSON.stringify(KT.b)");ok(r==='["play",true,"ch3_15_face"]','lying down the first time goes by the scene too',r);await skip();r=await pg.J("KP3.f&&KP3.f.ph");ok(r==='stare','and on to the stare',r);await pg.context().close();}
   if(has('gauge')){console.log('the lamp’s gauge, and the goal line');const pg=await farm();
     const G={one:'<b>The will</b> There’s a knock at the door.',two:'<b>The will</b> The lawyer’s on the step, and he’s brought the will. Go out and hear it read.',three:'<b>Night</b> Light the lamp in the window, lay the first thing you picked on the flat stone, and go round the eight stones with your lantern before dark.'};
     for(const [w,h] of [[360,640],[390,844],[430,932],[844,390],[740,360],[1280,720]]){await pg.setViewportSize({width:w,height:h});await pg.J("KT.at(3,14,18.6);kp3S().seen.lit=1;S.lantern=true;S.basket=[{kind:'turnip',value:9},{kind:'pumpkin',value:30}];updateHud();1");await pg.waitForTimeout(700);const bad=[],ln=[];

@@ -336,7 +336,11 @@ function kp3House0(dt,lv){const k=kp3S();
   if(!due){if(KP3.hs)KP3.hs=null;return;}
   const h=KP3.hs||(KP3.hs={t:0,n:0});h.t+=dt;HZ4.quiet=1;const at=(t,n,f)=>{if(h.t>t&&h.n===n){h.n++;f();}};
   at(4,0,()=>kp3Say('The crickets have stopped.',2.4));at(8,1,()=>{kp3Say('A light goes along the wall outside, from one window to the next.',3.4,true);h.g=h.t;});
-  at(13,2,()=>{if(A.ok){A.tone(1900,.05,'sine',.07,{});A.tone(2600,.09,'sine',.03,{delay:.01});}});at(14.6,3,()=>kp3Face({}));}
+  at(13,2,()=>{if(kp3First())return;if(A.ok){A.tone(1900,.05,'sine',.07,{});A.tone(2600,.09,'sine',.03,{delay:.01});}});at(14.6,3,()=>kp3Face({}));}
+// the first time it comes, and the first time you hold it till the sun's up, are scene 15 (cut3scenes.js): the stare goes between. No such scene, or it can't play: my own short way in and out
+const kp3Scene=(id,done)=>v3Has('cut3')&&!!CUT3.scenes[id]&&cut3Play(id,done);
+function kp3First(){if(kp3S().seen.face||!kp3Scene('ch3_15_face',()=>kp3Face({cut:1})))return false;KP3.hs=null;return true;}
+function kp3Dark(v){const e=$('fade');e.style.transition='none';e.style.opacity=v;void e.offsetWidth;e.style.transition='';}   // black, or not, at once
 // the light walking past, seen from the room
 function kp3GlowIn(L){const h=KP3.hs;if(!h||!h.g||S.room!=='cabin')return;const R=ROOMS.cabin,u=(h.t-h.g)/6;if(u>1.2)return;const W=((SPR[R.shell||'room_cabin']||{}).room||{}).windows||[],s=kp3Sill();for(const w of W.length?W:[[s.x-R.ox,0]]){const x=R.ox+w[0],k=Math.max(0,1-Math.abs((R.ox+R.w)-(R.w+1)*u-x)/1.6);if(k>0){glowAt(sx(x),sz(R.oz)-52,30,[255,170,70],.9*k*L);glowAt(sx(x),sz(R.oz)-20,90,[255,130,50],.4*k*L);}}}
 
@@ -358,13 +362,14 @@ function kp3FaceCv(){if(KP3F.face)return KP3F.face;const {W,H}=SC,b=scareBase(),
   return KP3F.face={base,lit,mask,all};}
 // (its edges close in by themselves, so the page's own dark ring for a high fear waits: the two together would cover its eyes)
 function kp3Face(o){o=o||{};if(S.mode!=='play'&&!o.force)return false;const k=kp3S(),short=typeof fearMode==='function'&&fearMode()!=='full';k.seen.face=k.seen.face||S.day;KP3.hs=null;k.lamp.lit=0;KP3.chipK='';
-  const F=KP3.f={t:o.t||0,T:o.T||(short?30:70),short,n:o.n||0,ph:o.again?'stare':'in',pt:0,L:[0,0],off:0,imm:0,wet:0,lid:[0,0],lidAt:[-9,-9],eye:[0,0],cand:1,near:0,vx:0,vy:0,dx:0,dy:0,h0:o.again?k.face.h0:S.hour,shk:0,crk:[],ptr:null,kb:0,pi:0,msg:'',msgT:0,done:o.done,save:0,blk:0,pad:[]};
+  const F=KP3.f={t:o.t||0,T:o.T||(short?30:70),short,n:o.n||0,ph:o.again||o.cut?'stare':'in',pt:0,L:[0,0],off:0,imm:0,wet:0,lid:[0,0],lidAt:[-9,-9],eye:[0,0],cand:1,near:0,vx:0,vy:0,dx:0,dy:0,h0:o.again?k.face.h0:S.hour,shk:0,crk:[],ptr:null,kb:0,pi:0,msg:'',msgT:0,done:o.done,save:0,blk:0,pad:[]};
   document.documentElement.classList.add('kp3face');F.near=F.n;for(let i=0;i<F.n;i++)F.crk.push(i);k.face={day:S.day,t:F.t,n:F.n,h0:F.h0};S.mode='play';if(!o.again)try{saveGame(true);}catch(e){}S.mode='cine';for(const q in keys)keys[q]=false;try{$('hud').hidden=true;$('buttons').hidden=true;$('skip').hidden=true;}catch(e){}
   F.pulls=[[.18,1,.35,'knock'],[.44,-1,.2,short?'':'stool'],[.68,.2,1,'tuck']].filter(q=>q[3]);
   if(!KP3F.ui){const u=KP3F.ui=document.createElement('div');u.id='kp3Eyes';u.innerHTML='<button type="button"></button><button type="button"></button>';const st=document.createElement('style');st.textContent='.kp3face #fearVig{opacity:0!important}#kp3Eyes{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:none;justify-content:space-between;padding:0 16px;z-index:30;pointer-events:none}#kp3Eyes button{pointer-events:auto;min-width:118px;min-height:54px;font:16px/1.1 "Hollow Pixel",monospace;color:#d8c8a8;background:rgba(18,12,10,.82);border:0;box-shadow:0 0 0 2px #0a0606,0 0 0 4px #5a4026;touch-action:none}#kp3Eyes button.go{color:#fff2c8;box-shadow:0 0 0 2px #0a0606,0 0 0 4px #e0a040}#kp3Eyes button small{display:block;font-size:12px;color:#94836a;margin-top:3px}';document.head.appendChild(st);document.body.appendChild(u);
     [...u.children].forEach((b,i)=>{b.setAttribute('aria-label',i?'Blink your right eye':'Blink your left eye');b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();kp3Lid(i);});b.addEventListener('click',e=>{e.stopPropagation();if(e.detail===0)kp3Lid(i);});b.addEventListener('contextmenu',e=>e.preventDefault());});}
   const pad=typeof GP!=='undefined'&&GP.mode==='pad',hint=pad?['LB','RB']:TOUCH?['','']:['Q','E'];[...KP3F.ui.children].forEach((b,i)=>b.innerHTML=(i?'Right eye':'Left eye')+(hint[i]?`<small>${hint[i]}</small>`:''));KP3F.ui.style.display='flex';
-  cine={kp3:1,hidePlayer:true,update:kp3FaceStep,custom:kp3FaceDraw};if(!o.again){A.ok&&A.hiss(.9,.05,'bandpass',420,{q:2});v3Tell('hollow',{phase:'face'});}fade(0);return true;}
+  cine={kp3:1,hidePlayer:true,update:kp3FaceStep,custom:kp3FaceDraw};if(!o.again){A.ok&&A.hiss(.9,.05,'bandpass',420,{q:2});v3Tell('hollow',{phase:'face'});}if(o.cut){kp3FaceOn(F);kp3Dark(0);}else fade(0);return true;}
+function kp3FaceOn(F){F.ph='stare';F.pt=0;F.imm=2.5;if(A.ok){A.tone(41,3.2,'sawtooth',.09,{filter:['lowpass',190],verb:true});A.tone(58.3,3,'sine',.12,{verb:true});}cam.shake=.2;fearAdd(12,'scare');kp3FaceMsg('Don’t look away.',3.4);}
 function kp3FaceMsg(m,t){const F=KP3.f;F.msg=m;F.msgT=t||3;}
 // where you're looking, on the picture: the cursor, your thumb, or the arrows and the stick
 function kp3FacePtr(e){const F=KP3.f;if(!F||S.mode!=='cine'||!cine||!cine.kp3||e.target&&e.target.closest&&e.target.closest('#kp3Eyes'))return;
@@ -382,7 +387,7 @@ function kp3FaceEnd(held){document.documentElement.classList.remove('kp3face');c
 function kp3FaceStep(dt){const F=KP3.f;if(!F||S.paused)return;F.pt+=dt;F.msgT-=dt;const k=kp3S();
   if(F.ph==='in'){   // black; a light comes up on the curtain, swinging a little, as if somebody were walking up with a lantern; one tap; and then the curtain isn't there
     if(F.pt>3.1&&!F.tap){F.tap=1;A.ok&&(A.tone(1900,.05,'sine',.08,{}),A.tone(2700,.1,'sine',.03,{delay:.01}));}
-    if(F.pt>4.3){F.ph='stare';F.pt=0;F.imm=2.5;if(A.ok){A.tone(41,3.2,'sawtooth',.09,{filter:['lowpass',190],verb:true});A.tone(58.3,3,'sine',.12,{verb:true});}cam.shake=.2;fearAdd(12,'scare');kp3FaceMsg('Don’t look away.',3.4);}return;}
+    if(F.pt>4.3)kp3FaceOn(F);return;}
   if(F.ph==='lost'){if(F.pt>.9)kp3FaceEnd(false);return;}
   if(F.ph==='dawn'){if(F.pt>1.2&&!F.hen){F.hen=1;A.ok&&(A.tone(520,.12,'square',.02,{slide:640}),A.tone(610,.3,'square',.02,{slide:430,delay:.16}));}if(F.pt>6.4)kp3FaceEnd(true);return;}
   // ---- the stare
@@ -403,7 +408,7 @@ function kp3FaceStep(dt){const F=KP3.f;if(!F||S.paused)return;F.pt+=dt;F.msgT-=d
   F.wet=Math.min(1.35,F.wet+dt/(F.short?16:12.5));if(F.wet>.62&&!F.asked){F.asked=1;kp3FaceMsg('Your eyes are watering. Blink one eye at a time.',4);}if(F.wet>=1.34)kp3Slip('You blinked.');
   if((F.hb=(F.hb||0)-dt)<=0){F.hb=on?1.05-.12*F.n:.5;A.ok&&A.tone(48,.15,'sine',.05+.03*F.n,{});}if(!on&&(F.gl=(F.gl||0)-dt)<=0){F.gl=.34;A.ok&&A.tone(3100,.02,'square',.012);}
   fearAdd(dt*(on?.45:1.6),'dark');[...KP3F.ui.children].forEach((b,i)=>b.classList.toggle('go',F.wet>.55&&!(F.eye[i]&&F.pt-F.eye[i]<5)));
-  if(F.t>=F.T){F.ph='dawn';F.pt=0;KP3F.ui.style.display='none';F.msgT=0;}}
+  if(F.t>=F.T){F.ph='dawn';F.pt=0;KP3F.ui.style.display='none';F.msgT=0;if(!k.held)kp3Scene('ch3_15_face/2',()=>{kp3Dark(1);kp3FaceEnd(true);});}}
 // ---- drawn at half size and doubled, like the rest of the close work
 function kp3FaceDraw(g0){const F=KP3.f;if(!F){g0.fillStyle='#000';g0.fillRect(0,0,VW,VH);return;}const w=Math.ceil(VW/2),h=Math.ceil(VH/2);let c=KP3F.cv;if(!c||c.width!==w||c.height!==h){c=KP3F.cv=document.createElement('canvas');c.width=w;c.height=h;}const g=c.getContext('2d');g.imageSmoothingEnabled=false;
   const now=performance.now()/1000,p=clamp(F.t/F.T,0,1),dawn=F.ph==='dawn'?1:clamp((p-.7)/.3,0,1),fl=.92+.05*Math.sin(now*9)+.03*Math.sin(now*17.3),stare=F.ph==='stare';
@@ -527,7 +532,7 @@ if(V3.on){
   {const _s=sleep;sleep=function(){if(S.mode!=='play')return;const k=kp3S(),L=k.lamp,c=kp3Ch(),short=!L.lit||L.oil<kp3ToDawn()-.05;
       if(c>=2&&short&&KP3.asked!==S.day&&S.hour>=12){KP3.asked=S.day;askFirst(L.lit?`There’s only ${Math.max(1,Math.round(L.oil))} hours of oil in the window lamp.`:'The lamp in the window is out.','Go to bed','Get up',()=>sleep(),null);return;}
       const seam=kp3Seam()&&L.lit,lv4=c>=3&&!L.lit&&k.miss+1+(c>=4?1:0)>=4;
-      if(kp3FaceOk()&&S.room==='cabin'&&(seam||lv4||(L.lit&&short))){const at=seam||!L.lit?25.67:Math.min(25.9,Math.max(KP3_DUSK,S.hour)+L.oil);S.mode='trans';fade(1);setTimeout(()=>{if(L.lit)v3Tell('lamp',{lit:false,dry:true});L.lit=0;L.oil=0;KP3.dry=S.day;S.hour=Math.max(S.hour,at);S.mode='play';kp3Face({why:seam?'seam':'bed'});},1300);return;}
+      if(kp3FaceOk()&&S.room==='cabin'&&(seam||lv4||(L.lit&&short))){const at=seam||!L.lit?25.67:Math.min(25.9,Math.max(KP3_DUSK,S.hour)+L.oil);S.mode='trans';fade(1);setTimeout(()=>{if(L.lit)v3Tell('lamp',{lit:false,dry:true});L.lit=0;L.oil=0;KP3.dry=S.day;S.hour=Math.max(S.hour,at);S.mode='play';if(!kp3First())kp3Face({why:seam?'seam':'bed'});},1300);return;}
       return _s.apply(this,arguments);};}
   // a night slept through: the lamp burns on without you, and the train goes by (night one's own telling is the story's)
   {const _n=newDay;newDay=function(){const L=kp3S().lamp,h=S.hour,all=kp3Bn()===8,ok=kp3Reckon();if(L.lit&&h>=12){L.oil=Math.max(0,L.oil-(30-Math.max(KP3_DUSK,h)));if(L.oil<=0)L.lit=0;}
