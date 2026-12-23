@@ -7229,9 +7229,24 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the rim, earth showing.
 - [P4 street r1, both critics] A lamp with a domed shade is a mushroom; give it straight sides and a base. A letter crossed out with one slanting line
   is a graph; write the word.
-- [P4 street2 r1, my own drafts; pending] **Moss and rust cut from noise are camouflage.** Moss takes whole shingles, more toward the gutter; rust
+- [P4 street2 r1, both critics] **STAGGER THE PIECES, NEVER PATCH THE TONES PIECE BY PIECE: WEAR IS A SHAPE.** This completes the staggered-roof rule. A
+  roof whose shingles each take their own light and dark is camouflage, however well they are laid. One slope is one tone; one shingle in six may stray half
+  a step; the butts and joints carry the pattern, a step under the slope and no more; the middle of a slope is the quietest part of it. Wear is one long
+  tongue of bleach under the ridge, damp in a band at the eave, moss gathered at the eave or in the valley where the wet stays, one shingle gone.
+- [P4 street2 r1, both critics] Short staggered sheets of tin over a vault read as stone blocks. Real sheets are long and bend right over it: two laps to a
+  row, ribs that run with the curve, rust in thin streaks down from a lap.
+- [P4 street2 r1, both critics] **Don't tip a finished drawing.** Shearing or turning pixels breaks every edge that already sloped, and the letters with it.
+  Work out the slope first and draw in it: long edges step one in three or one in two, round things stay round, each letter stands upright and the line of
+  them steps.
+- [P4 street2 r1, both critics] What holds a thing up has to be read before the thing does. A bare hub half hidden is a grey ball: put the wheel on. Books
+  need cream page edges, a seat needs a bright clear top, boots need shins.
+- [P4 street2 r1, one critic each, both BLOCKING] A dog's bed is a padded ring with a DIPPED FRONT, a dark hollow, and something of his in it. A full ellipse
+  is a pie. An absence needs a second witness: the lead tied up, with the collar open.
+- [P4 street2 r1, both critics] Grass stamped round every prop's foot is a stamp. Leave it off things that get moved. Night pictures must keep the story's
+  rules: nobody opens after dark, so the doors are shut and the light is in the cracks.
+- [P4 street2 r1, my own drafts; the critics said it harder, above] **Moss and rust cut from noise are camouflage.** Moss takes whole shingles, more toward the gutter; rust
   starts at a lap and runs the way the rain goes, each streak its own length.
-- [P4 street2 r1, my own drafts; pending] A pale face with two dark eyes under a rope is a hanging skeleton. Sit an owl on something, warm all of it, and
+- [P4 street2 r1, my own draft; no critic tripped on it after the fix] A pale face with two dark eyes under a rope is a hanging skeleton. Sit an owl on something, warm all of it, and
   leave nothing over its head.
 - [P4 street r1, both critics] When one light matters to the story, turn every other light near it DOWN, and say which pixels burn: the wall
   a lamp falls on is not a lamp.
