@@ -219,7 +219,7 @@ addEventListener('keydown',e=>{if(e.repeat||S.mode!=='play')return;const k=e.cod
 #hotbar .slot.on{box-shadow:inset 0 0 0 2px #1a0e06,inset 0 0 0 4px #8a5a2a,inset 0 0 0 6px #5a3818!important}`;document.head.appendChild(css);
   const b=document.createElement('button');b.id='btnUse';b.className='btn';b.setAttribute('aria-label','Use what you are holding');b.innerHTML='<img alt=""><span class="l">Use</span><span class="n"></span>';
   $('buttons').appendChild(b);press(b,useFront);
-  setInterval(()=>{const it=selectedItem();const im=b.querySelector('img');const src=it?iconOf(it.icon):'';if(im._src!==src){im._src=src;if(src)im.src=src;else im.removeAttribute('src');}
+  setInterval(()=>{const it=selectedItem();const im=b.querySelector('img');const src=it?iconOf(it.icon):'';if(im._src!==src){im._src=src;im.style.display=src?'':'none';if(src)im.src=src;else im.removeAttribute('src');}
     {const _l=b.querySelector('.l'),_t=fishing()?(fish.state==='bite'?'Strike!':fish.state==='power'?'Cast':fish.state==='reel'?'Reel':'Wait…'):it?(it.type==='T'?'Use':it.type==='S'?'Plant':it.food?'Hold':'Use'):'Hand';if(_l.textContent!==_t)_l.textContent=_t;}
     {const _n=b.querySelector('.n'),_v=String(it&&it.id==='can'?S.water:'');if(_n.textContent!==_v)_n.textContent=_v;}},150);}  /* (t349) write only on change: the label was rewritten 7 times a second, which made the button blink on phones */
 // seeds planted in soil you've already watered start the day watered
