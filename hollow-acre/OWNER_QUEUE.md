@@ -646,8 +646,8 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
         |---|---|---|---|
         | 1 (the first evening, the road home) | in the bible | being built | no |
         | 2 to 4 (61 quests and beats, 68 scenes, 1,168 lines; 2d/docs/script/) | yes | no | no |
-        | 5 to 8 | being written | no | no |
-        | 9 to 12, the endings, the epilogue | no | no | no |
+        | 5 to 8 (61 quests, 79 scenes, 1,718 lines; 2d/docs/script/) | yes | no | no |
+        | 9 to 12, the endings, the epilogue | being written | no | no |
   33. HATS PAUSED after round 4: none passed (the witch hat 7.0 and 6.5 against 7.0 and 7.5). The crop and the pixie paused after their
       third concept round. The verdicts are saved for when they resume.
   34. FEWER AT ONCE, SO SOMETHING GETS FINISHED (coordinator). Twenty-two workers used a whole 5-hour allowance in under half an
@@ -673,6 +673,10 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       notches in the bench's leg, "E.H. and E.H." on the platform, and Grandpa's door key found inside the locked house.
       FIXED: the fair's crow shoot had a little girl as the target you mustn't hit. She is now a white tin hen (fest324g.js, fest324.js), and
       the dark red wash when she was hit is gone. Same rules: she costs 3 points.
+      In chapters 5 to 8, also the writer's own, and the owner can cut any: two townspeople's parents and a cook as the last three at
+      Greyfield; Dr. Ashby's unused ticket; Agnes keeping Grandma's key for forty years; the nine houses' turns with names; Grandpa's nine
+      laid fires; Caitlyn's red scarf stopping the train; the Hollow packing your suitcase; Conductor Rook (a new character, needs art);
+      Ruth's ribbon, found ironed in your hand and tied to Agnes's lamp (nothing is shown or said about what happened to her).
   39. THE TOWNSFOLK START NOW (the owner, on the funeral scene: "a lot of the people are using the old player design").
       - They had been waiting until after the first evening. Now they go beside it, in the order that evening needs them: Caitlyn and Agnes
         on the redrawn woman's proportions; the man, then Pastor Hale, Hollis and Silas on his; Everett on a child's body of his own; then the
