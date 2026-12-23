@@ -7630,3 +7630,18 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the pattern almost goes. Hair is five or six big locks; even strokes are straw.
 - [P3 the town's men 2, my own notes] **A blow seen from behind is three places for the hammer**: on the iron over his head, up, and HANGING DOWN HIS BACK from a bent
   elbow. The last one sells it: up and down alone differ by 8 px and read as a wave. He stretches a px as it goes back and drops one as it lands.
+- [P4.9 creatures, r6] **A failed pose is drawn from its bare outline, not from itself.** The side growl was mended twice and stayed a boar. Typed as one flat
+  outline beside his stand and a boar, it was a dog on the second try: a dip behind the skull, a stop at the brow, a narrowing muzzle, a tucked belly, a
+  stiff tail. No colour before the outline reads.
+- [P4.9 creatures, r6] **A collar is an unbroken band round a neck you can see, with the tag hanging at the throat.** One width, one place, in every frame.
+  A short red block beside teeth is a wound. (Goes further than r5's "level, under the jaw".)
+- [P4.9 creatures, r6] **Red doesn't survive the night grade: it goes maroon, and brass goes grey.** No palette fixes that (#ffb428 comes out 95, 95, 92).
+  Draw those pixels again in a night colour, in the same draw call so whatever stands in front still covers them, and put a 4 px light on the metal.
+  A 7 px light made him a dog with a lantern.
+- [P4.9 creatures, r6] **Judge the night in the running game's own frames.** The model night sheet greyed the brass that the game lights.
+- [P4.9 creatures, r6] **A muzzle thrown up is a howl,** whatever the body does. Leaning was drawn side on three times and never read; sat facing us, tipped
+  over, eyes shut, it read the first time. One flat upright edge where he touches; the head ends lower than it began.
+- [P4.9 creatures, r6] **Lying facing us, the body goes off to one side under ONE back line,** the haunch drawn inside it. Straight behind the head it is a
+  dome, and a dome with a red arc is a hat.
+- [P4.9 creatures, r6] **Two poses that differ only by the eyes are one pose at 1x.** Awake is the head up off the paws first, then the eyes.
+- [P4.9 creatures, r6] A turned drawing is lit from the wrong side. Type the second one, or say why it may be a mirror.

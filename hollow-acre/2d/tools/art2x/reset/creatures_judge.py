@@ -223,3 +223,56 @@ def main(out):
                     K.hollow_scene(D, 'S', candle=True, art=old, h=236), K.hollow_scene(D, 'S', art=K.today_hollow, h=236)]), out, 'hollow_lantern')
     clips(out)
     print('wrote', sorted(os.listdir(out)))
+
+
+def dog(out):
+    """round 6, Tuck alone: he eats, he leans on somebody, he lies facing us (asleep, and watching); and the side growl drawn again after
+    round 5. The same sheets, small; the poses beside her and by themselves; each clip at the game's pace"""
+    os.makedirs(out, exist_ok=True)
+    rows = [('eats', 'eat', 'E'), ('leans, on\nhis left', 'lean', 'E'), ('leans, on\nhis right', 'lean', 'W'), ('lies down\nfacing us', 'lie', 'S'), ('lies,\nwatching', 'watch', 'S'),
+            ('growl, side\n(redrawn)', 'growl', 'E')]
+    clip = lambda c, f: [a[:, ::-1] for a in Q.rgba('tuck', c, 'E')] if f == 'W' else Q.rgba('tuck', c, f)      # W is E mirrored, as in the game
+    fr = [clip(c, f) for _, c, f in rows]
+    n, lab = max(len(a) for a in fr), [r[0] for r in rows]
+    for s in (1, 4):
+        grid(fr, lab if s > 1 else [''] * len(lab), [str(i) for i in range(n)] if s > 1 else [''] * n, s, 84 if s > 1 else 4).save(os.path.join(out, 'tuck_new_%dx.png' % s))
+    for nm, fn in (('grey', C.grey), ('night', on_grass_night)):
+        grid([[fn(a) for a in r] for r in fr], lab, [str(i) for i in range(n)], 4, 84).save(os.path.join(out, 'tuck_new_%s_4x.png' % nm))
+    her, HA, T, at = K.her('S'), (24, 60), (24, 37), 22
+    P = lambda c, f, i: clip(c, f)[i]
+    row = [(her, HA, 62, 9, 0), (P('lean', 'E', 2), T, 62 - at, 15, 0), (her, HA, 132, 9, 0), (P('lean', 'W', 2), T, 132 + at, 15, 0),
+           (P('eat', 'E', 0), T, 212, 17, 0), (P('eat', 'E', 5), T, 272, 17, 0), (P('lie', 'S', 2), T, 330, 17, 0), (P('watch', 'S', 0), T, 382, 17, 0)]
+    old = [(P('stand', 'E', 0), T, 40, 17, 0), (P('sit', 'E', 2), T, 96, 15, 0), (P('sit', 'S', 1), T, 150, 15, 0), (P('lie', 'E', 2), T, 206, 17, 0),
+           (P('growl', 'E', 0), T, 268, 17, 0), (P('growl', 'S', 0), T, 326, 16, 0), (P('stand', 'N', 0), T, 382, 13, 0)]
+    both(np.vstack([day(row, 420, 84, 74), day(old, 420, 60, 52)]), out, 'tuck_farm')
+    for c, f, back in (('eat', 'E', False), ('lie', 'S', True), ('watch', 'S', False), ('growl', 'E', False)):
+        gif(out, 'tuck', c, f, back=back)
+    ims, F = [], Q.frames('tuck', 'lean', 'E')
+    order = [0, 1, 2, 3, 2, 1]
+    for i in order:
+        g = day([(her, HA, 52, 9, 0), (C.render(*F[i][:2]), T, 52 - at, 15, 0)], 84, 78, 68)
+        ims.append(Image.fromarray(g).resize((84 * 4, 78 * 4), Image.NEAREST))
+    ims[0].save(os.path.join(out, 'tuck_lean_E.gif'), save_all=True, append_images=ims[1:], duration=[F[i][2] for i in order], loop=0)
+    print('wrote', sorted(os.listdir(out)))
+
+
+def growl(out):
+    """his growl side on, by itself: the bare outline in one flat colour first, then the sheets, beside his own standing picture and the front growl"""
+    os.makedirs(out, exist_ok=True)
+    R = lambda c, f, i: Q.rgba('tuck', c, f)[i]
+    cells, names = [R('stand', 'E', 0), R('growl', 'E', 0), R('growl', 'E', 1), R('growl', 'S', 0), R('growl', 'S', 1)], ['stands', 'growls, 0', 'growls, 1', 'front, 0', 'front, 1']
+
+    def flat(a):
+        b = a.copy()
+        b[a[..., 3] > 0] = (40, 34, 40, 255)
+        return b
+    for s in (1, 4):
+        lab = lambda t: [t] if s > 1 else ['']
+        grid([[flat(a) for a in cells[:3]]], lab('outline'), names[:3] if s > 1 else [''] * 3, s, 60 if s > 1 else 4).save(os.path.join(out, 'growl_outline_%dx.png' % s))
+        grid([cells], lab('Tuck'), names if s > 1 else [''] * 5, s, 60 if s > 1 else 4).save(os.path.join(out, 'growl_%dx.png' % s))
+    grid([[C.grey(a) for a in cells]], ['grey'], names, 4, 60).save(os.path.join(out, 'growl_grey_4x.png'))      # night: the game's own frames, his collar changes there
+    T, W = (24, 37), lambda a: a[:, ::-1]
+    row = [(cells[0], T, 34, 17, 0), (cells[1], T, 92, 18, 0), (K.her('S'), (24, 60), 146, 9, 0), (W(cells[2]), T, 204, 18, 0), (cells[3], T, 258, 16, 0)]
+    both(day(row, 292, 84, 74), out, 'growl_farm')
+    gif(out, 'tuck', 'growl', 'E')
+    print('wrote', sorted(os.listdir(out)))

@@ -271,8 +271,35 @@ def tail(name):
     return [((name, 0, 0) if p[0] == 'tail_E' else p) for p in STAND_E]
 
 
-def nod(parts, d=1):
-    return [((p[0], p[1], p[2] + d) if p[0].startswith('head_') else p) for p in parts]
+BREATH_E = [('lie_E', 0, -1, (24, 30)), ('lie_E', 0, 0, (30, 37))]
+UP_E = [('lie_E', 0, 0), ('watchneck_E', 0, 0), ('head_E', 0, 6)]                       # down, his head still up
+# on the way down: the sitting dog with four rows out of his legs
+CROUCH_E = [(p[0], p[1], p[2] + 4) + (({'drop': (33, -4)},) if p[0] in ('sit_E', 'sitfar_E') else ()) for p in SIT_E if p[0] != 'sittail_E'] + [('sittail_E', 0, 0)]
+CROUCH_S = [('sit_S', 0, 4, {'drop': (33, -4)}), ('head_S', -2, 3)]
+LIE_S = [('lie_S', 0, 0), ('liecollar_S', 0, 0), ('headlie_S', -6, 0)]
+BREATH_S = [('lie_S', 0, -1, (18, 23)), ('lie_S', 0, 0, (23, 37))] + LIE_S[1:]
+
+
+def awake(parts):
+    """lying facing us, on watch: the head up off the paws, clear of the back, his eyes wide, the collar across his chest"""
+    return parts[:-2] + [('forelie_S', 0, 2, (29, 33)), ('forelie_S', 0, 0, (36, 37)), ('head_S', -6, 8), ('awake_S', -6, 8)]
+
+
+def eat(*head, wag='tail_E'):
+    return [p for p in tail(wag) if p[0] != 'head_E'] + [('bowl_back', 0, 0)] + list(head) + [('bowl_front', 0, 0)]
+
+
+LEAN = [('lean_S', 0, 0), ('headlean_S', 0, 0)]
+LEAN_W = [('leanW_S', 0, 0), ('headleanW_S', 0, 0)]        # the other way: a drawing of its own, for the light
+EAT, EAT2 = eat(('eat_E', 0, 0)), eat(('eat_E', 0, 0, (17, 22)), ('eat_E', 0, 1, (21, 22)), ('eat_E', 0, 2, (22, 33)), wag='tailmid_E')
+HALFWAY = eat(('halfcollar_E', 0, 0), ('head_E', 0, 5))
+LOOK, LOOK2 = eat(('head_E', 0, 2)), eat(('head_E', 0, 1))         # he stops, and looks up
+
+GROWL2 = [('growldog_E', 0, 0, (31, 37)), ('growldog_E', 0, 1, (12, 29)), ('growlgap_E', 0, 0), ('hackles2_E', 0, 1), ('growlhead_E', 0, 1)]
+
+
+def nod(parts, d=1, dx=0):
+    return [((p[0], p[1] + dx, p[2] + d) if p[0].startswith('head') else p) for p in parts]
 
 
 def on(legs, f, dy=0, dx=0, tail='tail_N'):
@@ -291,10 +318,16 @@ TUCK = {
     'trot': {'E': [(tuck_side(i + 3, i, i, i + 3, JOG, BOUNCE[i % 3], (-1, 0, 0)[i % 3], (-1, -1, 1)[i % 3]), 90) for i in range(6)]},
     'sit': {'E': [(STAND_E, 160), ([('farfore_E', 0, 0), ('tail_E', 1, 6), ('crouch_E', 0, 0), ('fore_E', 0, 0), ('head_E', -1, 0)], 160), (SIT_E, 1200), (nod(SIT_E), 1200)],
             'S': [(on(None, 'S'), 160), (SIT_S, 1200), ([('sitneck_S', 0, 0)] + nod(SIT_S, -1), 1200)]},
-    'lie': {'E': [(SIT_E, 260), ([('lie_E', 0, 0), ('liecollar_E', 0, 0), ('head_E', 0, 6)], 220), (LIE, 1600),
-                  ([('lie_E', 0, -1, (24, 30)), ('lie_E', 0, 0, (30, 37))] + LIE[1:], 1500)]},
-    'growl': {'E': [(K.TUCK_POSES['growl', 'E'], 120), (K.TUCK_POSES['growl', 'E'][:-2] + [('growlcollar_E', 0, 0), ('growl_E', 0, 1), ('growlcollar_E', 0, 1)], 120)],
-              'S': [(K.TUCK_POSES['growl', 'S'], 120), ([('growlbody_S', 0, 0), ('growl_S', 0, 3)], 120)]},
+    'lie': {'E': [(SIT_E, 240), (CROUCH_E, 180), (UP_E, 240), (LIE, 1600), (BREATH_E + LIE[1:], 1500)],
+            'S': [(SIT_S, 240), (CROUCH_S, 180), ([('lie_S', 0, 0), ('forelie_S', 0, 0), ('head_S', -6, 6)], 240), (LIE_S, 1600), (BREATH_S, 1500)]},
+    'eat': {'E': [(EAT, 220), (EAT2, 180), (EAT, 220), (EAT2, 180), (HALFWAY, 150), (LOOK, 700), (LOOK2, 260), (HALFWAY, 150)]},
+    'lean': {'E': [(SIT_S, 220), (SIT_S[:-1] + [('headlean_S', -4, -2)], 220), (LEAN, 1800), (LEAN[:1] + nod(LEAN[1:], -1), 1500)],
+             'W': [(SIT_S, 220), (SIT_S[:-1] + [('headleanW_S', 4, -2)], 220), (LEAN_W, 1800), (LEAN_W[:1] + nod(LEAN_W[1:], -1), 1500)]},
+    'bowl': {'E': [([('bowl_back', 0, 0), ('bowl_front', 0, 0)], 1000)]}, 'empty': {'E': [([('bowl_empty', 0, 0), ('bowl_front', 0, 0)], 1000)]},
+    'watch': {'E': [(UP_E + [('awake_E', 0, 6)], 1600), (BREATH_E + UP_E[1:] + [('awake_E', 0, 6)], 1500)],
+              'S': [(awake(LIE_S), 1600), (awake(BREATH_S), 1500)]},
+    'growl': {'E': [(K.TUCK_POSES['growl', 'E'], 200), (GROWL2, 140)],      # the shoulders sink, the head comes on, the hackles rise
+              'S': [(K.TUCK_POSES['growl', 'S'], 200), ([('growlbody_S', 0, 0), ('growl_S', 0, 3)], 140)]},
 }
 CLIPS = {'hollow': {'idle': 'NWSE', 'walk': 'NWSE', 'reach': 'S', 'off': 'S'}, 'crow': {k: 'E' for k in CROW}, 'tuck': {k: ''.join(v) for k, v in TUCK.items()}}
 # ================================================================================================ the game's pictures
@@ -315,8 +348,9 @@ def post(v):
 
 POSTS = ('S', 'L', 'N', 'NW', 'NE', 'SW', 'SE', 'T')
 GLOW = 'xyz'
-# drawn, but not in the game until they pass: the engine gets the standing pose in their place
-HOLD = {('hollow', 'step', 'S')}
+# drawn, but not in the game until they pass: the engine gets the standing pose in their place. (who, clip, facing); none now. A clip of Tuck's with every
+# facing held isn't in the table at all, and he stands instead
+HOLD = set()
 
 
 def hollow_sheet():
@@ -388,19 +422,31 @@ def pictures():
     T['post'] = list(POSTS)
     P['crow'] = sheet({(0, i): C.render(draw('crow', p), G.CROW_PAL) for i, p in enumerate(CROW_POSE.values())}, 24, 20, len(CROW_POSE), 1)
     T['crow'] = list(CROW_POSE)
-    cells, T['tuck'], r = {}, {}, 0
+    cells, dark, T['tuck'], T['tag'], r = {}, {}, {}, [], 0
     for clip, fs in TUCK.items():
         T['tuck'][clip] = {'ms': [ms for _, _, ms in frames('tuck', clip, 'E' if 'E' in fs else fs[0])], 'px': (TRACK.get(('tuck', clip, 'E')) or [0])[0], 'row': {}}
         for f in fs:
             if ('tuck', clip, f) in HOLD:
                 continue
             fr = rgba('tuck', clip, f)
-            for g in ('E', 'W') if f == 'E' else (f,):
-                for i, a in enumerate(fr):
-                    cells[r, i] = a[:, ::-1] if g == 'W' else a
+            for g in ('E', 'W') if f == 'E' and 'W' not in fs else (f,):
+                T['tag'].append([])
+                for i, (a, (c, _, _)) in enumerate(zip(fr, frames('tuck', clip, f))):
+                    turn = g != f
+                    n = C.render(np.where(np.isin(c, list(G.TUCK_NIGHT)), c, '.'), G.TUCK_NIGHT)
+                    cells[r, i], dark[r, i] = (a[:, ::-1], n[:, ::-1]) if turn else (a, n)
+                    q = np.argwhere(c[:, ::-1] == 't' if turn else c == 't')       # where the tag is, for its glint in the dark
+                    T['tag'][-1].append([int(q[:, 1].mean() + .5), int(q[:, 0].mean() + .5)] if len(q) else 0)
+                    if clip == 'watch':                             # and his eyes, when he's on watch: they catch the light
+                        for x in (range(48),) if f == 'E' else (range(24 - 6), range(24 - 6, 48)):
+                            e = [(v[1], v[0]) for v in np.argwhere((c[:, ::-1] if turn else c) == 'w') if v[1] in x]
+                            T['tag'][-1][-1] += [int(np.mean([v[0] for v in e]) + .5), e[0][1]]
                 T['tuck'][clip]['row'][g] = [r, len(fr)] + ([TRACK['tuck', clip, f][0]] if clip == 'walk' else [])
                 r += 1
+        if not T['tuck'][clip]['row']:
+            del T['tuck'][clip]
     P['tuck'] = sheet(cells, 48, 40, 8, r)
+    P['tuck_night'] = sheet(dark, 48, 40, 8, r)
     return P, T
 
 

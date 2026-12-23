@@ -3,7 +3,7 @@
 
     python3 -I creatures.py check            every pose: the letters, the lint, the outline, colours, the locks between day and night
     python3 -I creatures.py view <outdir>    working views: 1x, 4x, grey and night of every pose
-    python3 -I creatures.py judge <folder>   the critic folder (creatures_judge.py)
+    python3 -I creatures.py judge <folder> [dog | growl]   the critic folder (creatures_judge.py); dog: Tuck's round 6 alone; growl: that pose alone
 Nothing is drawn here: every pixel is one typed in creatures_f.py.
 """
 import os, re, sys
@@ -132,8 +132,7 @@ CROW_POSES = {'perch': [('legs', 0, 0), ('perch', 0, -1), ('head_R', 0, -1)],
               'fly2': [('farwing_down', 0, -2), ('fly_body', 0, -2), ('wing_down', 0, -2)]}      # the body rises on the down beat
 TUCK_POSES = {('stand', 'E'): [('far_E', 0, 0), ('tail_E', 0, 0), ('body_E', 0, 0), ('hind_E', 0, 0), ('hip_E', 0, 0), ('fore_E', 0, 0), ('head_E', 0, 2)],
               ('sit', 'E'): [('sittail_E', 0, 0), ('sitfar_E', 0, 0), ('sit_E', 0, 0), ('head_E', -3, -3)],
-              ('growl', 'E'): [('far_E', 0, 0), ('tailstiff_E', 0, 0), ('body_E', 0, 0), ('hackles_E', 0, 0), ('hind_E', 0, 0),
-                               ('brace_E', 0, 0), ('growl_E', 0, 0), ('growlcollar_E', 0, 0)],
+              ('growl', 'E'): [('growldog_E', 0, 0), ('hackles_E', 0, 0), ('growlhead_E', -1, 0)],
               ('stand', 'S'): [('body_S', 0, 0), ('head_S', 0, 0)],
               ('sit', 'S'): [('sit_S', 0, 0), ('head_S', 0, -2)],
               ('growl', 'S'): [('growlbody_S', 0, 0), ('growl_S', 0, 2)]}
@@ -428,6 +427,6 @@ if __name__ == '__main__':
         view(sys.argv[2])
     elif cmd == 'judge':
         import creatures_judge
-        creatures_judge.main(sys.argv[2])
+        getattr(creatures_judge, (sys.argv + ['main'])[3])(sys.argv[2])
     else:
         sys.exit(__doc__)
