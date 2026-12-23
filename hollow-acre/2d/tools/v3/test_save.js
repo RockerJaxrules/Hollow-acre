@@ -2,16 +2,25 @@
    Usage: node test_save.js <parent build url> <this build url>     (both over http, no query; needs playwright)
    1. An old farm (its save, its _morning copy, its look) is made on the PARENT build.
    2. That farm is opened on both builds, switch off: the same farm comes up, and saving writes the same keys with the same contents.
+   0. Switch off, a new game's first minute, played on both builds from the same dice: the same save, goal and words at the end.
    3. It is left lying beside a new ?v3=1 game that is played, saved, slept and reloaded: its three keys stay byte for byte the same. */
 const {chromium}=require('playwright');const [A,B]=process.argv.slice(2);const bad=[],errs=[];
 const KEYS=['hollowSave1','hollowSave1_morning','hollowLook'];
 (async()=>{const b=await chromium.launch();
-  const page=async(url,store)=>{console.error('open',url.replace(/.*\/\/[^/]*/,''),Math.round(process.uptime())+'s');const ctx=await b.newContext({viewport:{width:1280,height:720}});await ctx.route(/fonts\.googleapis|nostr|relay|degmods|peerjs|trystero|version\.json/,r=>r.abort());
+  const page=async(url,store,dice)=>{console.error('open',url.replace(/.*\/\/[^/]*/,''),Math.round(process.uptime())+'s');const ctx=await b.newContext({viewport:{width:1280,height:720}});await ctx.route(/fonts\.googleapis|nostr|relay|degmods|peerjs|trystero|version\.json/,r=>r.abort());
+    if(dice)await ctx.addInitScript(()=>{let q=777;Math.random=()=>{q=(q+0x6D2B79F5)|0;let t=Math.imul(q^q>>>15,1|q);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};});
     if(store)await ctx.addInitScript(o=>{if(!sessionStorage.getItem('__in')){sessionStorage.setItem('__in','1');for(const k in o)localStorage.setItem(k,o[k]);}},store);
     const pg=await ctx.newPage();pg.on('pageerror',e=>errs.push(String(e.message).slice(0,200)));await open(pg,url);return pg;};
   const open=async(pg,url)=>{await pg.goto(url,{timeout:120000});await pg.waitForFunction(()=>window.__game&&__game.S&&__game.S.mode==='title'&&!document.getElementById('loadScr'),null,{timeout:120000});};
   const ev=(pg,c)=>pg.evaluate(c=>{const v=__game.ev(c);return v===undefined?null:JSON.parse(JSON.stringify(v));},c);
   const all=pg=>pg.evaluate(()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k]=localStorage.getItem(k);}return o;});
+  // 0. the first minute, from the same dice
+  const minute=async url=>{const pg=await page(url,null,true);await pg.click('#begin');await pg.waitForTimeout(700);await pg.click('#cGo');await pg.waitForTimeout(900);
+    const r=await ev(pg,`(()=>{__game.skip();const now0=performance.now.bind(performance);let T=1e6;performance.now=()=>T;const D=Date.now;Date.now=()=>1.7e12+T;let q=12345;Math.random=()=>{q=(q+0x6D2B79F5)|0;let t=Math.imul(q^q>>>15,1|q);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};
+      const first=saveData();const words=[];for(const n of npcs){n.x=60;n.z=0;n.route=null;}P.x=0;P.z=-7;for(let i=0;i<3600;i++){T+=1000/60;update(1/60);const t=$('toast').textContent;if(words[words.length-1]!==t)words.push(t);}const s=saveData(true);performance.now=now0;Date.now=D;S.paused=true;
+      return {keys:Object.keys(s.S).sort().join(),day:s.S.day,hour:+s.S.hour.toFixed(3),coins:s.S.coins,seeds:s.S.seeds,tut:s.S.tut||null,obj:ui.obj.textContent,mode:S.mode,on:[...document.querySelectorAll('body>*')].filter(e=>e.id&&!e.hidden&&getComputedStyle(e).display!=='none').map(e=>e.id).sort().join(' '),used:interact.length,things:OBJ.length};})()`);await pg.context().close();return r;};
+  const mA=await minute(A),mB=await minute(B),md=Object.keys(mA).filter(k=>JSON.stringify(mA[k])!==JSON.stringify(mB[k]));if(md.length)bad.push('first minute: '+md.map(k=>k+' '+JSON.stringify(mA[k]).slice(0,300)+' / '+JSON.stringify(mB[k]).slice(0,300)).join('; '));
+  console.log('first minute, both builds: day',mB.day,'hour',mB.hour,'| goal',JSON.stringify(mB.obj),'| differs in',md.length?md.join(' '):'nothing');if(process.argv.includes('--minute')){console.log('bad',JSON.stringify(bad),'errs',JSON.stringify(errs));await b.close();process.exit(bad.length?1:0);}
   // 1. the old farm
   let pg=await page(A);await pg.click('#begin');await pg.waitForTimeout(700);await pg.fill('#cName','Old Farm').catch(()=>{});await pg.click('#cGo');await pg.waitForTimeout(900);
   await ev(pg,`(()=>{__game.skip();S.day=12;S.coins=345;S.seeds.turnip=7;S.woodPile=31;for(let i=0;i<6;i++){tiles[i].tilled=true;tiles[i].crop={type:'turnip',stage:1,growth:1,watered:true};}S.paused=true;saveGame();localStorage.setItem(SAVE_KEY+'_morning',localStorage.getItem(SAVE_KEY));return 1})()`);
