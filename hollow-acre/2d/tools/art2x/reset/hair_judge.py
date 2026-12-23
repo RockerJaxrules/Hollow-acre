@@ -28,6 +28,19 @@ Writes, every view on a transparent ground (the critic's comparisons are transpa
   hair_d3_grey_4x.png                  the same in grey
   hair_d3_night_4x.png                 each frame on the game's own tilled soil under the moon grade, as d2's
   heads_4x.png / heads_8x.png          the heads alone, cropped (x4-43, y12-45; H's taller top starts at y13)
+    python3 -I hair.py b1 <folder>           the breadth round, group 1 (tools/art2x/judge/her_hair_b1): hair_f.GROUP_B1
+  hair_b1_1x.png / hair_b1_4x.png      rows: the group's six styles, then (extra) the swept short, then her bald head and her
+                                       locked bob as context; columns S E N W; each cell her locked idle frame 0 wearing it
+                                       (4x: cropped to her head, shoulders and the longest hair)
+  today_vs_new_1x.png / _4x.png        per style, ours S E N W beside TODAY's whole sprite of the same style at rest
+                                       (spr/lpc/pl: today's base under today's pl_hair_<maker's id>, idle frame 0, whole figure)
+  hair_b1_grey_4x.png / _night_4x.png  the styles in grey; and standing on the game's tilled soil under the moon grade
+  colours_day_3x.png / _night_3x.png   each style facing S and N in five hair colours (black, blonde, red, grey, a dyed
+                                       blue), recoloured as the game does (hair.dyed_pal: v2's hair ramp on the keys A-F,
+                                       the outline never), by day and on the soil at night
+  walk_S_3x.png, walk_E_3x.png, walk_N_3x.png   each style through her locked walk's eight frames, the bald head and the
+                                       style placed by the head table (hair.motion_frames), so the critic sees it hold
+  parked_4x.png                        the parked round 3 versions of the styles that have one (context, not scored)
 Nothing from any reference library is copied here; the comparisons are added by the coordinator. The brief is by hand.
 """
 import os
@@ -40,7 +53,7 @@ ORDER_CONTEXT = ['bald', 'bob']
 
 
 def items():
-    return H.ids() + ORDER_CONTEXT
+    return H.round_ids() + ORDER_CONTEXT
 
 
 def frames(hid):
@@ -118,4 +131,47 @@ def drill(out, which='d3'):
     heads = [[a[y0:y1, x0:x1] for a in r] for r in rows]
     for s in (4, 8):
         H.label_sheet(heads, labels, cols, s, tw=110).save(os.path.join(out, 'heads_%dx.png' % s))
+    print('wrote', sorted(os.listdir(out)))
+
+
+def b1(out, which='b1'):
+    """the breadth round's critic folder (group 1): see the module's docstring"""
+    import hair_f as HF
+    os.makedirs(out, exist_ok=True)
+    grp, extra = list(getattr(HF, 'GROUP_' + which.upper())), list(getattr(HF, 'EXTRA_' + which.upper(), ()))
+    name = lambda h: HF.MAKER_ID.get(h, h)
+    ids = grp + extra + ORDER_CONTEXT
+    labels = [name(h) for h in grp] + ['extra: %s' % name(h) for h in extra] + ['%s (context)' % h for h in ORDER_CONTEXT]
+    cols = list(H.FACINGS)
+    rows = [frames(h) for h in ids]
+    x0, y0, x1, y1 = 2, 8, 46, 52                       # her head, her shoulders and the longest hair
+    crop = lambda r: [a[y0:y1, x0:x1] for a in r]
+    H.label_sheet(rows, labels, cols, 1, tw=96).save(os.path.join(out, 'hair_%s_1x.png' % which))
+    H.label_sheet([crop(r) for r in rows], labels, cols, 4, tw=96).save(os.path.join(out, 'hair_%s_4x.png' % which))
+    H.label_sheet([crop([C.grey(a) for a in r]) for r in rows], labels, cols, 4, tw=96).save(
+        os.path.join(out, 'hair_%s_grey_4x.png' % which))
+    H.label_sheet([crop([on_soil_night(a) for a in r]) for r in rows], labels, cols, 4, tw=96).save(
+        os.path.join(out, 'hair_%s_night_4x.png' % which))
+    # ours beside today's whole sprite of the same style (the maker's id)
+    st = grp + extra
+    tv = [frames(h) + [H.today_frame(h, f) for f in H.FACINGS] for h in st]
+    tcols = ['new ' + f for f in cols] + ['today ' + f for f in cols]
+    for s in (1, 4):
+        H.label_sheet(tv, [name(h) for h in st], tcols, s, tw=96).save(os.path.join(out, 'today_vs_new_%dx.png' % s))
+    # five hair colours, facing S and N, by day and by night
+    ccols = ['%s %s' % (n, f) for f in 'SN' for n, _ in H.HAIR_COLOURS]
+    day = [[H.frame_dyed(h, f, hx)[y0:y1, x0:x1] for f in 'SN' for _, hx in H.HAIR_COLOURS] for h in st]
+    H.label_sheet(day, [name(h) for h in st], ccols, 3, tw=96).save(os.path.join(out, 'colours_day_3x.png'))
+    ngt = [[on_soil_night(H.frame_dyed(h, f, hx))[y0:y1, x0:x1] for f in 'SN' for _, hx in H.HAIR_COLOURS] for h in st]
+    H.label_sheet(ngt, [name(h) for h in st], ccols, 3, tw=96).save(os.path.join(out, 'colours_night_3x.png'))
+    # through the walk, by the head table
+    mf = {h: H.motion_frames(h) for h in st}
+    for f in 'SEN':
+        names = ['walk_%s_%d' % (f, k) for k in range(1, 9)]
+        wr = [[H.rgba(mf[h][n][0]) for n in names] for h in st]
+        H.label_sheet(wr, [name(h) for h in st], [str(k) for k in range(1, 9)], 3, tw=96).save(
+            os.path.join(out, 'walk_%s_3x.png' % f))
+    pk = [h for h in st if h in HF.PARKED_OF]
+    H.label_sheet([crop(frames(HF.PARKED_OF[h])) for h in pk], ['%s, round 3 (parked)' % name(h) for h in pk], cols, 4,
+                  tw=150).save(os.path.join(out, 'parked_4x.png'))
     print('wrote', sorted(os.listdir(out)))

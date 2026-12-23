@@ -6,6 +6,10 @@
                                              locked bob; columns S E N W), each item beside today's same item worn at
                                              rest, grey and night views. Write it to judge/ (gitignored) or the scratchpad
     python3 -I hair.py view <outdir> [ids]   working views (1x, 4x, grey, night) of the given items
+    python3 -I hair.py b1 <folder>           the breadth round's critic folder (hair_judge.b1): hair_f.GROUP_B1, six styles
+                                             S E N W, each beside TODAY's whole sprite, grey, night, five hair colours by
+                                             day and by night, heads, and each style through the walk
+    python3 -I hair.py motion [ids]          the motion check alone (below), on the given styles (default GROUP_B1)
     python3 -I hair.py drill <folder> [d3]   the hair drill's critic folder (hair_judge.drill): d3 (the default) short_dG,
                                              short_dH, S and N, with d2's short_dE as context; d2 short_dE, short_dF with
                                              d1's short_dA as context (d2 and d3: the night view on the game's soil); d1
@@ -25,6 +29,12 @@ The checks:
     doubled outline (an outline pixel of the item beside an outline pixel of the bald head with no fill between them
     along the item's edge: two dark rows), and the item never covers her eyes (w g i j) or her mouth (p);
   - her idle frame 0 in each facing, worn with each item, passes core.lint (no fill open to the outside).
+  - motion (the breadth rounds' styles, hair_f.GROUP_B1 and EXTRA_B1): a style is drawn once per head key and placed by
+    the head's table (sheet.head_table), so each is worn through EVERY frame the sample has (idle, walk, run, thrust, slash,
+    hurt, sit: the bald head and the style in place of her head part, moved by that frame's offset; the rest keys' drawings
+    at every key) and compared with the same frame under her locked bob: no hole (an empty pixel enclosed by the figure) that
+    the locked frame has not, no fill pixel open to the outside, the head still joined to the body, and nothing off the frame;
+  - a style bigger than her head part's box keeps to the family's box (hair_f.BOX_OF).
 The drill items (hair_f.FACINGS_OF) are checked in their own facings only, and an item with its own outline letter
 (hair_f.OUTLINE_OF: the drill's short_dC to short_dH and, from round 3, the four round items outline their silhouette
 in the hair's darkest step A, as Sun Haven outlines a hair in its own dark; the coordinator's ruling for every hair
@@ -116,15 +126,23 @@ def today_frame(hid, f):
     r = TODAY_ROW[f]
     base = Image.open(os.path.join(TODAY, 'pl_base.png')).convert('RGBA').crop((0, r * 64, 48, r * 64 + 64))
     if hid != 'bald':
-        hair = Image.open(os.path.join(TODAY, 'pl_hair_%s.png' % hid)).convert('RGBA').crop((0, r * 64, 48, r * 64 + 64))
+        mid = getattr(HF, 'MAKER_ID', {}).get(hid, hid)                    # the style's id in the maker
+        hair = Image.open(os.path.join(TODAY, 'pl_hair_%s.png' % mid)).convert('RGBA').crop((0, r * 64, 48, r * 64 + 64))
         base.alpha_composite(hair)
     return np.array(base)
 
 
 # ---- checks
 def ids():
-    """the round items (drawn in all four facings); the drill items are drill_ids()"""
+    """the items drawn in all four facings (the parked round 3 four, then the breadth rounds' styles); the drill items are
+    drill_ids()"""
     return [h for h in getattr(HF, 'HAIR', {}) if h not in getattr(HF, 'FACINGS_OF', {})]
+
+
+def round_ids():
+    """the parked round 3 items (hair_judge.main's rows): the four that are not a breadth round's"""
+    b = set(group_ids())
+    return [h for h in ids() if h not in b]
 
 
 def drill_ids():
@@ -186,9 +204,14 @@ def check_item(hid):
             continue
         rows, x0, y0 = it
         bx, by, bw, bh = head_box(f)
+        big = getattr(HF, 'BOX_OF', {}).get(hid)
+        if big:
+            bx, by, bw, bh = big[0], big[1], big[2] - big[0] + 1, big[3] - big[1] + 1
         rise = getattr(HF, 'RISE_OF', {}).get(hid, 0)
-        if x0 < bx or y0 < by - rise or x0 + len(rows[0]) > bx + bw or y0 + len(rows) > by + bh:
-            print(hid, f, 'outside her head part\'s box', (x0, y0, len(rows[0]), len(rows)), (bx, by, bw, bh),
+        ys_, xs_ = np.nonzero(C.compose([(rows, x0, y0)]) != '.')
+        px = (int(xs_.min()), int(ys_.min()), int(xs_.max()), int(ys_.max()))       # the drawn pixels' own extent
+        if px[0] < bx or px[1] < by - rise or px[2] >= bx + bw or px[3] >= by + bh:
+            print(hid, f, 'outside her head part\'s box', px, (bx, by, bw, bh),
                   'rising %d' % rise if rise else '')
             bad += 1
         own = C.compose([(rows, x0, y0)])
@@ -280,6 +303,140 @@ def doubled(head, own, bl, d):
     return not (open_(y, x) and open_(yy, xx))
 
 
+# ---- recolour: the game maps a hair sheet's keys A-F (steps 0-5) onto the look's hair colour through v2's hair ramp
+# (wardrobe378.js hairV2; its Python twin hd_index.ramp2), the outline o never; at her first pick the art is as drawn
+HAIR_COLOURS = (('black', '#14100e'), ('blonde', '#d8c27a'), ('red', '#8a2e1a'), ('grey', '#9a9aa0'), ('dyed blue', '#3a4a6a'))
+
+
+def dyed_pal(hexcol):
+    """her palette with the hair letters A-F in the game's ramp for that hair colour"""
+    sys.path.insert(0, os.path.abspath(os.path.join(HERE, '..')))
+    import hd_index as HD
+    P = dict(C.PAL[B])
+    if hexcol.lower() != P['D'].lower():
+        R = HD.ramp2(C.hexrgb(hexcol), 'hair')
+        for k, c in zip('ABCDEF', R):
+            P[k] = '#%02x%02x%02x' % tuple(int(v) for v in c)
+    return P
+
+
+def frame_dyed(hid, f, hexcol):
+    """her idle frame 0 wearing the item in another hair colour: only the ITEM's pixels take the dyed ramp (her brows are
+    the base's own keys, not the hair's, so they stay)"""
+    fr = C.compose(frame(hid, f))
+    a = rgba(fr)
+    it = item(hid, f)
+    if it is not None:
+        own = C.compose([it])
+        d = C.render(fr, dyed_pal(hexcol))
+        m = own != '.'
+        a[m] = d[m]
+    return a
+
+
+def motion_frames(hid):
+    """name -> (letters under the style, letters under her locked bob, facing): every frame the sample has, the head part
+    replaced by the bald head and the style at the frame's own offset (sheet.head_table)"""
+    frames = SM.frames(B)
+    table = SH.head_table(B)
+    parts = SH.head_key_parts(B)
+    out = {}
+    for name, layers in frames.items():
+        key, dx, dy = table[name]
+        f = key.split('_')[0]
+        rows = parts[key]['head'][0]
+        i = [k for k, l in enumerate(layers) if l[0] == rows]
+        assert len(i) == 1, (name, key, i)
+        worn = [(r, x0 + dx, y0 + dy) for r, x0, y0 in head_layers(hid, f)]
+        out[name] = (C.compose(layers[:i[0]] + worn + layers[i[0] + 1:]), C.compose(layers), f, (dx, dy))
+    return out
+
+
+def holes(ch):
+    """the empty pixels the figure encloses (not reached from the frame's border through empty pixels, 4-neighbour)"""
+    h, w = ch.shape
+    em = ch == '.'
+    seen = np.zeros_like(em)
+    st = [(y, x) for y in range(h) for x in (0, w - 1) if em[y, x]] + [(y, x) for x in range(w) for y in (0, h - 1) if em[y, x]]
+    for p in st:
+        seen[p] = True
+    while st:
+        y, x = st.pop()
+        for yy, xx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+            if 0 <= yy < h and 0 <= xx < w and em[yy, xx] and not seen[yy, xx]:
+                seen[yy, xx] = True
+                st.append((yy, xx))
+    return em & ~seen
+
+
+def check_motion(hid, verbose=False):
+    """a style through every frame. Fails on: a hole the style makes standing still (idle: an enclosed empty pixel 4-next to
+    the style that the locked frame has not; a hem notch, up to 3 px between two tips right over her body, is allowed: the breath lowers her shoulders a row under it), any of
+    the style's fill open to the outside, the head not joined to the body, the style off the frame. Counted, not failed:
+    the pockets of air under her jaw and beside her neck that a moving frame closes (her bob covered them), and fill pixels
+    of her BODY that her bob used to cover (her raised hands over a lower crown): those are the body's to outline before
+    any style but her bob is installed."""
+    bad = 0
+    n = 0
+    worst, pockets, bare, notches = [], 0, {}, 0
+    for name, (ch, lock, f, (dx, dy)) in sorted(motion_frames(hid).items()):
+        n += 1
+        x0, y0, rows = HF.HAIR[hid][f]
+        if y0 + dy < 0 or x0 + dx < 0 or x0 + dx + len(C.part(rows)[0]) > C.FW:
+            worst.append((name, 'the style leaves the frame', []))
+        it = C.compose([(C.part(rows), x0 + dx, y0 + dy)]) != '.'
+        hd = C.compose([(r, a + dx, b + dy) for r, a, b in head_layers(hid, f)]) != '.'
+        new = holes(ch) & ~holes(lock)
+        near = np.zeros_like(it)
+        near[1:, :] |= it[:-1, :]; near[:-1, :] |= it[1:, :]; near[:, 1:] |= it[:, :-1]; near[:, :-1] |= it[:, 1:]
+        # the new holes, one connected pocket at a time
+        todo = {(int(y), int(x)) for y, x in np.argwhere(new)}
+        while todo:
+            comp, st = [], [todo.pop()]
+            while st:
+                y, x = st.pop()
+                comp.append((y, x))
+                for q in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                    if q in todo:
+                        todo.discard(q); st.append(q)
+            if not any(near[y, x] for y, x in comp) or not name.startswith('idle_'):
+                pockets += 1                      # a pocket of air under her jaw or beside her neck that a moving frame's
+                                                  # shoulders, arm or the style's ends close: counted, not failed
+            elif len(comp) <= 3 and any(it[y, x - 1] and it[y, x + 1] for y, x in comp if 0 < x < C.FW - 1) and \
+                    any(ch[y + 1, x] != '.' and not it[y + 1, x] for y, x in comp):
+                notches += 1                      # a hem notch between two tips, over her body
+            else:
+                worst.append((name, 'a hole beside the style', [(x, y) for y, x in comp][:6]))
+        base = {(a, b, d) for _, a, b, d in C.lint(lock)}
+        for _, x, y, c in C.lint(ch):
+            if (x, y, c) not in base:
+                if it[y, x]:
+                    worst.append((name, 'the style\'s fill open to the outside', [(x, y, c)]))
+                else:
+                    bare.setdefault(name.rsplit('_', 1)[0], set()).add(name)
+        body = (ch != '.') & ~hd
+        j = (hd[1:, :] & body[:-1, :]).any() or (hd[:-1, :] & body[1:, :]).any() or (hd[:, 1:] & body[:, :-1]).any() or \
+            (hd[:, :-1] & body[:, 1:]).any()
+        if not j:
+            worst.append((name, 'the head is not joined to the body', []))
+    for w in worst:
+        print(hid, *w)
+    bad += len(worst)
+    if not bad:
+        print('%s: worn through %d frames (idle, walk, run, thrust, slash, hurt, sit) by the head table: no hole beside the '
+              'style, none of its fill open to the outside, the head joined to the body, inside the frame%s%s%s'
+              % (hid, n, '; %d hem notches over her body' % notches if notches else '',
+                 '; %d pockets of air under her jaw or beside her neck in moving frames' % pockets if pockets else '',
+                 '; her body\'s fill her bob covered, bare in %s' % ', '.join('%s (%d)' % (k, len(v)) for k, v in sorted(bare.items()))
+                 if bare else ''))
+    return bad
+
+
+def group_ids(which='b1', extra=True):
+    g = list(getattr(HF, 'GROUP_' + which.upper(), ()))
+    return g + (list(getattr(HF, 'EXTRA_' + which.upper(), ())) if extra else [])
+
+
 def check():
     bad = check_bald()
     # her locked bob through the same composition is her locked idle frame 0
@@ -291,6 +448,8 @@ def check():
         bad += n > 0
     for hid in ids() + drill_ids():
         bad += check_item(hid)
+    for hid in group_ids():
+        bad += check_motion(hid)
     return bad
 
 
@@ -335,6 +494,11 @@ if __name__ == '__main__':
     elif cmd == 'judge':
         import hair_judge
         hair_judge.main(sys.argv[2])
+    elif cmd == 'b1':
+        import hair_judge
+        hair_judge.b1(sys.argv[2])
+    elif cmd == 'motion':
+        sys.exit(1 if sum(check_motion(h) for h in (sys.argv[2].split(',') if len(sys.argv) > 2 else group_ids())) else 0)
     elif cmd == 'drill':
         import hair_judge
         hair_judge.drill(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else 'd3')
