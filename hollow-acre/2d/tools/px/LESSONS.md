@@ -7165,6 +7165,10 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   the rim, earth showing.
 - [P4 street r1, both critics] A lamp with a domed shade is a mushroom; give it straight sides and a base. A letter crossed out with one slanting line
   is a graph; write the word.
+- [P4 street2 r1, my own drafts; pending] **Moss and rust cut from noise are camouflage.** Moss takes whole shingles, more toward the gutter; rust
+  starts at a lap and runs the way the rain goes, each streak its own length.
+- [P4 street2 r1, my own drafts; pending] A pale face with two dark eyes under a rope is a hanging skeleton. Sit an owl on something, warm all of it, and
+  leave nothing over its head.
 - [P4 street r1, both critics] When one light matters to the story, turn every other light near it DOWN, and say which pixels burn: the wall
   a lamp falls on is not a lamp.
 - [P4 street r1, my own drafts] Iron straps and a lock on a box make it a treasure chest, whatever sticks out of it. Paint on it what it is for.
