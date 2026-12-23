@@ -21,6 +21,7 @@ from PIL import Image
 import core as C
 import people as Q
 import people_w_g as D
+from people_m_w import STEP                                # facing us and away: the sole's row, the town's one table
 
 FW, FH, SOLE = 48, 64, 61
 WHO = [w for w in D.WHO if w in D.GRIDS]
@@ -166,6 +167,11 @@ def worn(who, f, n, look):
     return part(who, f, n)
 
 
+def going(who, f, n, look):
+    """a part as it is worn on the walk: a hand that rests on a hip comes off it (typed as 'WALK part')"""
+    return (look != 'day' and part(who, f, 'BLACK ' + n)) or part(who, f, 'WALK ' + n) or worn(who, f, n, look)
+
+
 def idle(who, f, k=0, look='day'):
     """0 rest, 1 and 2 a breath (the arms settle a px, then the hair or the cloth that hangs), 3 the blink"""
     L = []
@@ -196,13 +202,12 @@ def idle(who, f, k=0, look='day'):
 # comes on, 3 under her, 4 behind, 5 the heel up with the toe still down, 6 to 8 through the air (7 under the hip)
 PATH = [((0, 1, 2, 3, 4, 5, 6, 6), 'heel', 0), ((0, 1, 2, 3, 3, 4, 4, 4), 'flat', 0), ((0, 0, 0, 1, 1, 1, 1, 1), 'flat', 0),
         ((0, 0, 0, -1, -1, -2, -2, -2), 'flat', 0), ((0, 0, 0, -1, -2, -3, -4, -5), 'toe', 0), ((0, 0, 0, -1, -3, -5, -6, -6), 'hang', 1),
-        ((0, 0, 1, 1, 1, 0, 0, 0), 'hang', 1), ((0, 1, 2, 3, 4, 4, 4, 4), 'heel', 1)]
-STEP = {'S': [62, 61, 60, 58, 57, 57, 58, 60], 'N': [57, 58, 60, 61, 62, 60, 58, 57]}   # the sole's row of the leg on the viewer's left
+        ((0, 0, 1, 1, 1, 0, 0, 0), 'hang', 1), ((0, 1, 2, 3, 4, 4, 4, 4), 'flat', 1)]
 SWING = {'mid': ((0,), ()), 'fwd1': ((0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4), ()), 'fwd2': ((0, 0, 0, 1, 2, 3, 4, 5, 5, 6, 6), (6,)),
          'back1': ((0, 0, 0, 0, -1, -1, -2, -2, -3, -3, -4), ()), 'back2': ((0, 0, 0, -1, -2, -3, -4, -4, -5, -5, -5), (6,))}
 SIDE = ['back2', 'back1', 'mid', 'fwd1', 'fwd2', 'fwd1', 'mid', 'back1']
 FRONT = ['back', 'back', 'mid', 'fwd', 'fwd', 'fwd', 'mid', 'back']
-GAIT = {'fps': 10, 'bob': (1, 0, -1, 0), 'roll': (0, 0, 0, 0, 0, 0, 0, 0), 'sway': (0, 0, 0, 0, 0, 0, 0, 0), 'reach': 3, 'drop': (5, 7), 'small': 0}
+GAIT = {'fps': 10, 'bob': (1, 0, -1, 0), 'roll': (0, 0, 0, 0, 0, 0, 0, 0), 'sway': (0, 0, 0, 0, 0, 0, 0, 0), 'reach': 3, 'drop': (5, 7), 'small': 0, 'low': 0}
 
 
 def gait(who):
@@ -230,8 +235,8 @@ def side_leg(who, f, i, look='day', dark=False):
 def front_leg(who, f, side, i):
     """a leg facing us or away at step i, on the viewer's left ('l') or right"""
     G = GR[who]
-    row = STEP[f][i if side == 'l' else (i + 4) % 8]
-    leg = part(who, f, 'leg' + side) or part(who, 'S', 'leg' + side)
+    row = max(STEP[f][i if side == 'l' else (i + 4) % 8], gait(who)['low'])      # (low: a hem hides a foot that is lifted higher)
+    leg = part(who, f, 'WALK leg' + side) or part(who, f, 'leg' + side) or part(who, 'S', 'leg' + side)
     air = part(who, f, 'air' + side) if row < 59 else None
     p = full(air or leg)
     y = row - len(p[2]) + 1
@@ -247,7 +252,7 @@ def walk(who, f, k, look='day'):
         s = 1 if f == 'E' else -1
         small = lambda a: a.replace('2', '1') if g['small'] else a
         near, back = small(SIDE[i]), small(SIDE[(i + 4) % 8])
-        arm = GR[who].get('E arm')
+        arm = going(who, 'E', 'arm', look)
         turn = (lambda p: west(p)) if f == 'W' else (lambda p: p)
         for n in todo:
             if n == 'armf' and (f == 'E' and 'W arm' in GR[who] or not arm):
@@ -262,7 +267,7 @@ def walk(who, f, k, look='day'):
             elif n == 'arm' and not (f == 'W' and 'W arm' in GR[who]) and n not in g.get('still', ()):      # (an arm that carries is typed for W, and still)
                 L.append(moved(turn(bend(arm, *SWING[near])), 0, up))
             else:
-                p = part(who, f, '%s%d' % (n, i % 4 + 1)) or worn(who, f, n, look)
+                p = part(who, f, '%s%d' % (n, i % 4 + 1)) or going(who, f, n, look)
                 if p:
                     L.append(moved(p, s * g.get('lean', 0) * (n in ('head', 'hat')), up))
         return compose(L)
@@ -280,13 +285,13 @@ def walk(who, f, k, look='day'):
                 pose = 'mid'
             if f == 'N':
                 pose = {'back': 'fwd', 'fwd': 'back', 'mid': 'mid'}[pose]
-            p = worn(who, f, n, look)
+            p = going(who, f, n, look)
             if p:
                 t = 1 if side[n] == 'l' else -1
                 p = bend(p, (0, 0, 0, 0, 0) + (t,) * 12) if pose == 'fwd' else bend(p, (0,), g['drop']) if pose == 'back' else p
                 L.append(moved(p, sway, up))
         else:
-            p = part(who, f, '%s%d' % (n, i % 4 + 1)) or worn(who, f, n, look)
+            p = part(who, f, '%s%d' % (n, i % 4 + 1)) or going(who, f, n, look)
             if p:
                 L.append(moved(p, sway + roll * (n in ('head', 'hat')), up))
     return compose(L)

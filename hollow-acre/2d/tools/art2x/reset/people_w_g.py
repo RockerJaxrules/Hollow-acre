@@ -6,7 +6,7 @@ shoes X R Y Z, eyes k w i j b, rims q z, a pin v u, an odd colour h t s, soles o
 from people_f import SKIN_PEACH, T, mix
 
 OUTLINE = '#2e1a01'
-WHO = ['pip', 'ida', 'june', 'cora']
+WHO = ['pip', 'ida', 'june', 'cora', 'nell', 'orla', 'della', 'maud']
 GRIDS, COLOURS, BLACK, GAIT, ORDER, BLACK_SKIP = {}, {}, {}, {}, {}, {}
 FAIR = {'r': '#4a2018', 'e': '#7a3a2c', '1': SKIN_PEACH[1], '2': SKIN_PEACH[2]}
 # the town's mourning: black cloth in three near ramps, so a coat keeps its edge on a skirt
@@ -21,7 +21,7 @@ BOOT = dict(zip('XRYZ', ('#141116', '#2a2731', '#46424f', '#8a8698')))
 # his notebook sticking out and one hand on it.
 # ======================================================================================================================
 COLOURS['pip'] = dict(FAIR, **{
-    '3': '#f3c09c', '4': '#fde0b8', 'p': '#e08e78', 'L': '#a8483e',
+    '3': '#f3c09c', '4': '#fde0b8', 'p': '#eba686', 'L': '#a8483e',
     'A': '#3f2417', 'B': '#5e3822', 'C': '#754826', 'D': '#976535', 'E': '#bd8c4c', 'F': '#dfb573',
     'G': '#1c3d2d', 'H': '#25593f', 'I': '#2f8259', 'J': '#55ab78',
     'M': '#3a2012', 'N': '#6b4222', 'P': '#9a6633', 'Q': '#cf9a55',
@@ -30,10 +30,10 @@ COLOURS['pip'] = dict(FAIR, **{
     'X': '#21140f', 'R': '#38231a', 'Y': '#5a3a28', 'Z': '#96684a',
     'k': '#2a1a1c', 'w': '#e6ebe6', 'i': '#3b2517', 'j': '#7d5431', 'b': '#5d3a22',
     'q': '#2c2b3b', 'v': '#4b3478', 'u': '#8a68bd', 'h': '#6e2328', 't': '#b2413c'})
-BLACK['pip'] = dict({k: COAL[k] for k in 'GHIJ'}, **ASH, **BOOT, **{'v': '#26232d', 'u': '#5d596a', 'M': '#1d1714', 'N': '#3a2e28', 'P': '#5a4a40', 'Q': '#8a7666', 'T': '#1b1920', 'U': '#46424f', 'V': '#6d6878', 'W': '#a19bab'})
-GAIT['pip'] = {'fps': 12, 'bob': (1, 0, -1, 0), 'roll': (0, 0, 0, 0, 0, 0, 0, 0), 'reach': 2, 'drop': (5,), 'hip': 52, 'small': 1, 'still': ()}
+BLACK['pip'] = dict({k: COAL[k] for k in 'GHIJ'}, **ASH, **BOOT, **{'v': '#26232d', 'u': '#5d596a', 'M': '#241c18', 'N': '#54443a', 'P': '#7a6654', 'Q': '#a48e74', 'T': '#1b1920', 'U': '#46424f', 'V': '#6d6878', 'W': '#a19bab'})
+GAIT['pip'] = {'fps': 12, 'bob': (1, 0, -1, 0), 'roll': (0, 0, 0, 0, 0, 0, 0, 0), 'reach': 2, 'drop': (5,), 'hip': 50, 'small': 1, 'still': ()}
 GRIDS['pip'] = """
-@S head 12 23
+@S head 12 21
 ..........BB............
 .........BEFB.BB........
 ......BBBDEEBBDEB.......
@@ -54,11 +54,11 @@ GRIDS['pip'] = """
 ....e3333L3333L3322r....
 .....e3333LLLL3222r.....
 .......e33322222r.......
-@S blink 18 35
+@S blink 18 33
 3333....3333
-3333....3333
-kkkk....kkkk
-@S body 17 42
+b33b....b33b
+3bb3....3bb3
+@S body 17 40
 ....TUUUUT....
 ..HTVWWVVVTG..
 .HJTVVVVUUTIG.
@@ -73,7 +73,9 @@ HIHHHHHHHHPNHG
 GHHHHHHHHHHPNG
 .acfdddadddcc.
 .acfddcaddcca.
-@S legl 17 54
+@S WALK legl 17 52
+.cfddca.
+.cfddca.
 .cfddca.
 .cfddca.
 .cfddca.
@@ -82,7 +84,9 @@ GHHHHHHHHHHPNG
 .XZYYYX.
 XZYYYRX.
 ooooooo.
-@S legr 23 54
+@S WALK legr 23 52
+.cfddca.
+.cfddca.
 .cfddca.
 .cfddca.
 .cfddca.
@@ -91,7 +95,30 @@ ooooooo.
 .XZYYRX.
 .XZYYYRX
 .ooooooo
-@S airl 17 52
+@S legl 16 52
+..cfddca.
+..cfddca.
+..cfddca.
+..cfddca.
+.cfddca..
+.cffdca..
+..uuva...
+.XZYYYX..
+XZYYYRX..
+ooooooo..
+@S legr 23 52
+.cfddca..
+.cfddca..
+.cfddca..
+.cfddca..
+.cfddca..
+.cffdca..
+..uuva...
+.XZYYRX..
+.XZYYYRX.
+.ooooooo.
+@S airl 17 51
+.cfddca.
 .cfddca.
 .cfddca.
 .cffdca.
@@ -99,7 +126,8 @@ ooooooo.
 .XYYYRX.
 .XRYRRX.
 ..oooo..
-@S airr 23 52
+@S airr 23 51
+.cfddca.
 .cfddca.
 .cfddca.
 .cffdca.
@@ -107,7 +135,7 @@ ooooooo.
 .XYYYRX.
 .XRYRRX.
 ..oooo..
-@S armr 13 44
+@S armr 13 43
 ..HJI
 .HJIG
 .HJIG
@@ -120,7 +148,7 @@ HJIHG
 .e43r
 .e33r
 ..rr.
-@S arml 28 44
+@S arml 28 42
 IHG...
 IIHG..
 IIIHG.
@@ -132,7 +160,7 @@ HIIIHG
 e433r.
 .r32r.
 ..rr..
-@S bag 28 49
+@S bag 28 47
 ..htww..
 ..htww..
 .MMMMMM.
@@ -142,7 +170,7 @@ MNPPPNNM
 MPNWNPNM
 MPPNPPNM
 .MMMMMM.
-@E head 12 23
+@E head 12 21
 .......BB...............
 ......BEFBBB............
 ....BBDEEBDEBBB.........
@@ -156,18 +184,18 @@ BDDDEEEDDDCCDDDDC3334r..
 BCDDDDDDDCCCDDCC3bbb4r..
 BCDDDDDDCCCA3CC3qqqq4r..
 BCCDDDDCCCe4qqqq3wkkqr..
-BCCCDDDCCAe3233q3wjiq3r.
-.BCCDDCCCAe2133q3wjiq43r
-.BCCCDCCAA233333qqqq33r.
-..BCCCCAA233pp333333Lr..
-...BCCAA2233pp33332Lr...
-....AAAA2222333333r.....
-........rr2222222r......
-@E blink 28 35
+BCCCDDDCCAe3233q3wjiqr..
+.BCCDDCCCAe2233q3wjiq4r.
+.BCCCDCCAAe2333qqqq33r..
+..BCCCCAAAe233333333Lr..
+...BCCAAA.e2223333333r..
+....AAAA..e222233333r...
+...........ee22222rr....
+@E blink 28 33
 3333
-3333
-3kkk
-@E body 16 42
+3b33
+33bb
+@E body 16 40
 ...TUUUUT.....
 ..HTVWWVVTG...
 ..HTTVVVVUTG..
@@ -182,7 +210,7 @@ HIHHHHHHHHHHG.
 GHHHHHHHHHHG..
 .cffdddddcca..
 .cffdddddcca..
-@E arm 19 45
+@E arm 19 43
 ..HJI.
 .HJIIG
 .HJIIG
@@ -194,7 +222,9 @@ GHHHHHHHHHHG..
 ..e43r
 ..e33r
 ...rr.
-@E leg 20 52
+@E leg 20 50
+cffddca
+cffddca
 cffddca
 cffddca
 cffddca
@@ -221,7 +251,7 @@ cfffdca
 .XYYYYYX.
 ..XRYYYRX
 ....oooo.
-@W bag 19 49
+@W bag 19 47
 ...htww...
 ...htww...
 .MMMMMMMM.
@@ -231,7 +261,7 @@ MNPPPPPNNM
 MPNNWWNNNM
 MPPPNNPPNM
 .MMMMMMMM.
-@W FIX body 20 43
+@W FIX body 20 41
 .......N....
 ......PN....
 .....PN.....
@@ -239,28 +269,28 @@ MPPPNNPPNM
 ....PN......
 ...PN.......
 ...PN.......
-@N head 12 23
+@N head 12 21
 ............BB..........
 .......BB..BFEB.........
 ......BDEBBDEEDBB.......
-....BBDEEEEDDEEEDDBAA...
-...BDEEFFEEDDEEEEDDCAA..
-..BDEEFFFEEDDEFFEEDDCCA.
-..BDEEFFEEEDDEEFEEDDCCA.
-.BDDEEEEEEDDDEEEEEDDCCA.
-.BDDEEEEEDDCDDEEEDDCCCA.
-.BDDDEEEDDDCDDDEEDDCCCA.
-.BCDDDEDDDCCDDDDEDCCCCA.
-.BCDDDDDDCCCDDDDDDCCCCA.
-.BCCDDDDDCCCCDDDDDCCCA..
-.e3CDDDDCCCCCDDDDCCCA2r.
-.e32CDDDCCACCCDDDCCCA1r.
-..e2CCDDCCACCCDDCCCA1r..
-....BCCDDCACCCDDCCA.....
-.....BCCDCACCDCCAA......
-......ABCABACCBAA.......
+....BBDEEEEDEEFEDDBAA...
+...BDEEFFEEDEFFEEDDCAA..
+..BDEEFFEEDDEEFEEEDDCCA.
+..BDEEFEEDCDDEEEEEDDCCA.
+.BDDEEEEDDCCDDEEEEDDCCA.
+.BDDEEEDDCDDDDDEEDDCCCA.
+.BDDDEDDCDDEEDDDDDDCCCA.
+.BCDDDDCCDEEDDDCDDDDCCA.
+.BCDDDCCDDEEDDCDDDDDCCA.
+.BCCDDCDDDDDDCCDDDDCCCA.
+.e3CDCCDDDDDDCDDDDCCA2r.
+.e32CCCDDDDDCCDDDCCCA1r.
+..e2CDCCDDDCCDDDCCDCr...
+....BDDCCDDCBCDDCCCA....
+.....BCCBCDCABCCABCA....
+......BA.BCA..BA..A.....
 .......TUVVVUUT.........
-@N body 17 42
+@N body 17 40
 ....UVVVVU....
 ..HTVWVVVVUG..
 .HJTTUUUUTTNG.
@@ -275,7 +305,9 @@ HINPHHHHHHHHHG
 GNPHHHHHHHHHGG
 .acfdddadddcc.
 .acfddcaddcca.
-@N legl 17 54
+@N legl 17 52
+.cfddca.
+.cfddca.
 .cfddca.
 .cfddca.
 .cfddca.
@@ -284,7 +316,9 @@ GNPHHHHHHHHHGG
 .XZYYYX.
 .XYYYRX.
 .oooooo.
-@N legr 23 54
+@N legr 23 52
+.cfddca.
+.cfddca.
 .cfddca.
 .cfddca.
 .cfddca.
@@ -293,7 +327,7 @@ GNPHHHHHHHHHGG
 .XZYYRX.
 .XYYYRX.
 .oooooo.
-@N armr 30 44
+@N armr 30 42
 IHG..
 IIHG.
 IIHG.
@@ -306,7 +340,7 @@ HHHG.
 e32r.
 e32r.
 .rr..
-@N arml 14 44
+@N arml 14 42
 ..HJI
 .HJIH
 HJIIG
@@ -318,7 +352,7 @@ HJIH.
 .e43r
 .e33r
 ..rr.
-@N bag 12 49
+@N bag 12 47
 ..wwth..
 ..wwth..
 .MMMMMM.
@@ -672,9 +706,9 @@ IHI..H
 """
 
 # ======================================================================================================================
-# JUNE PRUITT (id june), her twenties, carries the mail. Who she is at 1x: a navy postman's cap over copper hair, one thick plait over
-# her shoulder, a red neckerchief, a pale canvas mailbag nearly as wide as she is, tall brown boots, and a letter held out to you.
-# In mourning the bag and the letter stay at the post office.
+# JUNE PRUITT (id june), a woman in her twenties, carries the mail. Who she is at 1x: a navy postman's cap over copper hair, one thick plait over
+# her shoulder, a red band at her neck and her shirt open at the collar, a pale canvas mailbag nearly as wide as she is, tall brown boots, and a letter held out to you.
+# In mourning the bag and the letter stay at the post office and the coat is buttoned to the neck.
 # ======================================================================================================================
 COLOURS['june'] = dict(FAIR, **{
     '3': '#f2bd98', '4': '#fddcb6', 'p': '#e39070', 'L': '#ad4a42',
@@ -732,6 +766,24 @@ GRIDS['june'] = """
 kkk332333kkk
 @S body 10 32
 ..........e122221r..........
+..........vuuuuuvv..........
+.......GHHWe3333rVHHG.......
+......HJJIWe3443rVItHG......
+......HJIIIW3pp3VItthG......
+......HJIIIIW33VItthHG......
+......HJIIIIHWVItthIHG......
+......HJIIIIHIItthIIHG......
+.......HIIIIHstthIIHG.......
+.......HJIIIItthIIIHG.......
+.......HJIIItthIIIIHG.......
+......HJIIItthsIIIIIHG......
+......HJIItthIHIIIIIIHG.....
+.......HJtthIIHIIIIIIHG.....
+......HJJthIIIHIIIIIIIHG....
+......HJIhIIIIHIIIIIHIHG....
+......GHHGHHHHGHHHHHGHHG....
+@S BLACK body 10 32
+..........e122221r..........
 ..........vuuuuuuv..........
 .......GHHvuuuuvvvHHG.......
 ......HJJIIvuuvIIIItHG......
@@ -743,15 +795,15 @@ kkk332333kkk
 .......HJIIIItthIIIHG.......
 .......HJIIItthIIIIHG.......
 ......HJIIItthsIIIIIHG......
-......HJIItthIHIIIIIHG......
-......HJItthIIHIIIIIHG......
-.....HJJtthIIIHIIIIIIHG.....
-.....HJIthIIIIHIIIIHIHG.....
-.....GHHGHHHHHGHHHHGHHG.....
-@S low 17 49
+......HJIItthIHIIIIIIHG.....
+.......HJtthIIHIIIIIIHG.....
+......HJJthIIIHIIIIIIIHG....
+......HJIhIIIIHIIIIIHIHG....
+......GHHGHHHHGHHHHHGHHG....
+@S low 18 49
 cfdddddaddddca
 cfddddaacfddca
-@S legl 16 49
+@S WALK legl 16 49
 .cfddca.
 .cfddca.
 .cfddca.
@@ -765,7 +817,35 @@ cfddddaacfddca
 XZYYYYRX
 XZYYYRRX
 oooooooo
-@S legr 24 49
+@S WALK legr 24 49
+.cfddca.
+.cfddca.
+.cfddca.
+.cfddca.
+.cffdca.
+.XZZYYX.
+.XZYYRX.
+.XZYYRX.
+.XZYYRX.
+.XZYYYX.
+XZYYYYRX
+XZYYYRRX
+oooooooo
+@S legl 14 49
+...cfddca.
+...cfddca.
+...cfddca.
+..cfddca..
+..cffdca..
+.XZZYYX...
+.XZYYRX...
+.XZYYRX...
+.XZYYRX...
+.XZYYYX...
+XZYYYYRX..
+XZYYYRRX..
+oooooooo..
+@S legr 25 49
 .cfddca.
 .cfddca.
 .cfddca.
@@ -801,7 +881,7 @@ oooooooo
 .XYYYRX.
 .XRYRRX.
 ..oooo..
-@S bag 7 41
+@S bag 7 42
 .TTT........
 TWWWT.TTT...
 TWVWWTWWWT..
@@ -818,7 +898,7 @@ MQPPPPPPPNNM
 MNPPPPPNNNNM
 .MNNPPNNNNM.
 ..MMMMMMMM..
-@S armr 11 35
+@S armr 11 36
 ...HJJ
 ..HJJI
 ..HJII
@@ -873,11 +953,11 @@ HIIIHG
 ...BEDDDCCDDCBe44233kkkk3r..
 ...BDDDCCDDDCBe41423kwij34r.
 ...BDDDCCDDCBAe434233wjj34r.
-....BDDCCDDCB.e2433ppp333r..
-....BCDDCDDCB.e2233pp333Lr..
-.....BCDDDCB...r22333333r...
-......BEDDCB...r2223333r....
-.......BEDDCB..rr22222r.....
+....BDDCCDDCBAe2433ppp333r..
+....BCDDCDDCBAe2233pp333Lr..
+.....BCDDDCBe11r22333333r...
+......BEDDCBe11r2223333r....
+.......BEDDCBe1rr22222r.....
 .........BEFDCA.............
 ...........BDDCEA...........
 ............BCEFDA..........
@@ -898,6 +978,26 @@ HIIIHG
 3333
 3kkk
 @E body 14 32
+.......e1122r.......
+.......vuuuuv.......
+.....GHWe3333rG.....
+....HJJIWV333rIG....
+...HJJIIIIWV3tIHG...
+...HJIIIIIIthIIHG...
+...HJIIIIItthIIHG...
+...HJIIIItthIIIHG...
+...HJIIItthIIIHG....
+....HJItthIIIIHG....
+....HJtthIIIIIHG....
+....HtthIIIIIIHG....
+....HthIIIIIIIHG....
+...HJJIIIIIIIIIHG...
+...HJIIIHIIIIIIHG...
+...HJIIIHIIIIIIHG...
+...GHHHHGHHHHHHGG...
+....cffddddddcca....
+....cffddddddcca....
+@E BLACK body 14 32
 .......e1122r.......
 .......vuuuuv.......
 .....GHvuuuuuvG.....
@@ -931,10 +1031,9 @@ XZZYYYX
 .XYYYYYYX
 .oooooooo
 @E heel 20 58
-........X.
-.XZYYYYYYX
-.XYYYYRXo.
-.oooo.....
+.XZYYYYX.
+.XYYYYYYX
+.oooooRo.
 @E toe 20 57
 .XYYX....
 .XZYYYX..
@@ -977,14 +1076,36 @@ HJIIHG
 ..e43r
 ..e33r
 ...rr.
-@E back 29 39
-...TTTTT
-...TWWVT
-HIITWvVT
-HIVe4WVT
-GHUe3rTT
-...rr...
+@E back 29 37
+.....TTTT
+....TWWWT
+....TWvWT
+...TWWUT.
+HHHe4WWT.
+IIVe433T.
+IIVe33r..
+GGGrrr...
 @W body 17 32
+.....e2211r.....
+.....vuuuuv.....
+...He3333rVHG...
+..HJe333VTItIG..
+.HJIe3VTIIthIHG.
+.HJIIIIIIthIIHG.
+.HJIIIIItthIIHG.
+.HJIIIItthIIIHG.
+..HJItthIIIIIHG.
+..HtthIIIIIIHG..
+..HthIIIIIIIHG..
+..HJIIIIIIIIHG..
+..HJIIIIIIIIHG..
+.HJJIIIIIIIIIHG.
+.HJIIIIIIHIIIHG.
+.HJIIIIIIHIIIHG.
+.GHHHHHHHGHHHGG.
+..cffddddddcca..
+..cffddddddcca..
+@W BLACK body 17 32
 .....e2211r.....
 .....vuuuuv.....
 ...HvuuuuuvHG...
@@ -1055,18 +1176,21 @@ TTTTTrrTHIIIIIIHG...
 .....GqqqqqqqqqqqqqqqqG.....
 ....BGqqqqqqqqqqqqqqqqGA....
 ...BEDCCCCCCCCCCCCCCCCDCA...
-..BEFEDDDEEEDDDDDEEDDDDCCA..
-..BEFEDDEEFEEDDDEEEDDDDCCA..
-..BEEDDDEEFFEEDDDEEEDDDCCA..
-..BDEDDDDEEFFEEDDDEEEDDCCA..
-..BDDCDDDDEEFEEDDDDEEEDCCA..
-...BDDCCDDDEEEEDDDDDEEEDCA..
-...BCDDDCCDDDEEEDDDDDEEDCA..
-....eBCDDDCCDDDDDDDDEEFDCA..
-.....eeBBCDDDDCCCDDDEFFDCA..
-.........eBBBCCCCDDDEEFDCA..
-..........e1222BBBCDDEDCA...
-...................BDDCA....
+..BEFEDCDEEFDDCDDEEDCDDCCA..
+..BEFEDDCDEEFDDCDDEEDCDDCA..
+..BEEDDDDCDEEFDDCDDEEDCDCA..
+..BDDCDDDDCDEEFDDCDDEDCDCA..
+..BDEDCCDDDCDEEFDDCDEDCDCA..
+...BDEEDCCDDCDDEEFDCDEDCCA..
+....BDDEEDCCDCDDEEDCDEDCCA..
+....eBCDDEEDCCCDDEEDCDDCA...
+.....eeBCCDDEEDCCDDEDCDCA...
+........e1BBCCDDEDCCDDCA....
+..........e122BBCCDDCCAA....
+..................BCCDCA....
+..................BEFDCA....
+..................BDDCEA....
+...................BCEFA....
 ....................BDCA....
 .....................BA.....
 @N body 10 32
