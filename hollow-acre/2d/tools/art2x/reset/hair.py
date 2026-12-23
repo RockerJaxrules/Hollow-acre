@@ -6,7 +6,8 @@
                                              locked bob; columns S E N W), each item beside today's same item worn at
                                              rest, grey and night views. Write it to judge/ (gitignored) or the scratchpad
     python3 -I hair.py view <outdir> [ids]   working views (1x, 4x, grey, night) of the given items
-    python3 -I hair.py b1 <folder>           the breadth round's critic folder (hair_judge.b1): hair_f.GROUP_B1, six styles
+    python3 -I hair.py b1 <folder> [b1fix]   the breadth round's critic folder (hair_judge.b1): hair_f.GROUP_B1 (b1fix: the
+                                             three of GROUP_B1FIX after their fix pass), six styles
                                              S E N W, each beside TODAY's whole sprite, grey, night, five hair colours by
                                              day and by night, heads, and each style through the walk
     python3 -I hair.py motion [ids]          the motion check alone (below), on the given styles (default GROUP_B1)
@@ -496,7 +497,7 @@ if __name__ == '__main__':
         hair_judge.main(sys.argv[2])
     elif cmd == 'b1':
         import hair_judge
-        hair_judge.b1(sys.argv[2])
+        hair_judge.b1(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else 'b1')
     elif cmd == 'motion':
         sys.exit(1 if sum(check_motion(h) for h in (sys.argv[2].split(',') if len(sys.argv) > 2 else group_ids())) else 0)
     elif cmd == 'drill':
