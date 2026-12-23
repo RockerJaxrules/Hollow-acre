@@ -5189,6 +5189,59 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B6 hair concepts r3, tooling] concepts_hair.py CONCEPTS3 (round 3, crop and pixie only) reads through T3 (short A
   and buzz A from CONCEPTS2, never redrawn); check prints per set the distances per pair, the three named pairs and the
   closest pair; named_pairs.png draws the pairs a verdict could not part; all three rounds' folders rebuild byte for byte.
+- [P1 B6 hair b1, found first] **No second hair can be installed behind ?sh=1 yet**: spr/sh/pl/pl_base_*_f.png holds
+  only the face her bob leaves showing (no scalp, no ears), the garment sheets are cut away where her bob covers them,
+  and sheet.py's LAYERS names one hair layer ('pl_hair_bob'). Before any other style goes in: the base carries the bald
+  head (hair_f.BALD) at every head key, and the split stops cutting garments by the hair. src/sh1.js needs no change
+  (shNameOf finds 'pl_hair_<id>_<body>' in the index by itself).
+- [P1 B6 hair b1, found] **A redrawn style takes a NEW id, never a parked key**: hats.EXTRA_HAIRS and
+  concepts_hair.parked_region read hair_f.HAIR['short' | 'crop' | 'pixie' | 'buzz'] as the parked round 3 art, so the
+  breadth round's versions are 'crop_b1', 'buzz_b1' and 'short_b1' with hair_f.MAKER_ID naming the maker's id; the file
+  only grows, and sheet.py, concepts_hair.py and hats.py checks stay byte for byte identical.
+- [P1 B6 hair b1, my own notes] **Type a big style as runs, then tones per run**: the place of every pixel typed as
+  'y x0-x1 ...' runs, its tone typed as one letter group per run, the outline the shape's own border recoloured by the
+  concept rule read against her bald HEAD alone (her body counts as ground, so a length over a shoulder keeps its
+  outline). 20 grids of up to 30 by 35 px without one drifted row: a miscounted run is refused by name.
+- [P1 B6 hair b1, my own notes] **A hair pixel cannot be outline to the ground and fill to her jaw at once**: beside her
+  jaw, ear or neck with the ground on another side it doubles her line (the ponytail's tail by the jaw, a long length
+  by the neck); cover her outline pixel with the hair, or give the pixel hair below it so it is inside.
+- [P1 B6 hair b1, my own notes] **A see-through slit between a tail and the head is a gap, not a gap between locks**: one
+  empty column between the ponytail and the back of the head failed the gap check and would flicker over any ground; a
+  column of the tuck step A reads as the same parting.
+- [P1 B6 hair b1, my own notes] **A buzz hairline darker than the dome is a cap's rim**: the hairline pixels in the
+  dome's own tone or a step lighter read as hair ending; no outline across her skin, a soft corner at each temple.
+- [P1 B6 hair b1, my own notes] **Speckle is not an afro and tiers are not curls** [repeated: "even hatching reads as a
+  pattern"]: an afro typed as scattered 1 px tones read as noise; soft lobes (a lit top left, a shadow crescent lower
+  right, a lumpy outline) read as a puffed mass. The deep step B drawn all round each lobe quilts it (a tortoise shell):
+  keep B to the shade side and the hem. Curl clumps whose gaps line up from tier to tier read as scales or shingles:
+  stagger the gaps between tiers.
+- [P1 B6 hair b1, my own notes] **Long hair on one layer over the clothes**: from the front a length in front of each
+  shoulder (it cannot pass behind her body), side on a strand before the ear and the fall behind her back, outside her
+  torso's columns; the pixel between a front length and her neck must be hair, or a hole shows beside the neck.
+- [P1 B6 hair b1, tooling] **Wear every style through every frame by the head table** (hair.py motion, in check): 158
+  frames (idle, walk, run, thrust, slash, hurt, sit), the bald head and the style in place of her head part at the frame's
+  offset, compared with the same frame under her bob. It found, under every style lower than her bob at the crown, her
+  raised hands in thrust S and N frames 2-4 as fill with no outline (her body's, typed under the bob: to outline before
+  an install), and pockets of air under her jaw in moving frames that her bob used to cover (counted, not failed).
+  hair.dyed_pal recolours the keys A-F as the game does (hd_index.ramp2, hairV2's twin) for the colour sheets.
+- [P1 B6 hair b1, the brief] **"Belongs beside Sun Haven?" names the comparison**: my brief asked it and named Sun Haven's
+  density; the coordinator rewrote both lines ("0-10 as world-sprite pixel art at this density"). A brief names no
+  comparison anywhere, the score line included.
+- [P1 B6 hair b1 critics: long 6.5 / 6, crop 6 / 5.5, short 6 / 5.5, buzz 5.5 / 6, ponytail 5.5 / 5, curly 5 / 5, afro
+  5 / 5; all beat today's in both; ponytail, buzz, curly and afro BLOCKING] **Equal cells are a pinecone, level courses
+  are shingles** [repeated: "even hatching reads as a pattern", my own note above]: lobes or curl tabs of one size in rows
+  blocked the afro (N, E, W) and the curly (N, E) in both critiques. An afro is three to five big soft masses at the upper
+  left fading into quiet shadow, detail only at the rim; curls are five to seven UNEQUAL S-shaped ringlets from crown to
+  hem. For every style: a few locks of unequal width tapering to points, the shine breaking across them; no equal cells,
+  no flat planes, no ruler-straight hem.
+- [P1 B6 hair b1 critics] **A buzz must hold in every pale colour on every skin**: in blonde by day and night and in grey
+  at night the buzz matched her skin and read bald, which the owner ruled out. Its tones sit a clipped step darker,
+  strongest at the hairline; test every hair colour on every skin before the folder is built.
+- [P1 B6 hair b1 critics] **A tail must be attached to something in every facing**: the ponytail's tail beside the jaw
+  facing S hung from nothing and the gathered bump read as a topknot; start it behind the ear or leave it out in S.
+- [P1 B6 hair b1 critics] **A long back with no locks is a cape**: one curtain with a split read as an empty slab; three
+  or four unequal tapering locks and an uneven hem. **From behind two styles must part by outline alone** (crop and buzz
+  nearly matched in W), and **black and blue sink into the dark at night from behind**: keep one lit edge.
 - [P1 B4 rod, measured first] Sun Haven's one fisher at 1:1 (npc_animations/Peter_fish_frames.png: 17 frames of 54x56,
   the GIF at 250 ms a frame; STUDY AND MEASURE ONLY, nothing traced, copied or kept; INDEX.md lists no other fishing or
   casting strip), beside today's rod (src/toolfx.js drawRod and rodFrame, src/fish3.js fishDraw, spr/lpc/farmer_rod.json)
