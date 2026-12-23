@@ -12,7 +12,7 @@
      sfx, mus, light, wx, shake, flash, fade, fx, off, title, run(C)  sounds, music, the light, the weather, and the rest
      wait                seconds, 'walk', 'cam', 'wide', 'fade', or a list of them
    Where it plays: on a set of its own, drawn from the game's sprites into its own canvas, so nothing of the world moves, is hidden or has to be
-   put back. When the valley has the real place (PLACE_MARKS[place].cut: the spot a scene's [0,0] lands on), the same beats play there
+   put back. When the valley has the real place (a scene's place and mark: the spot its [0,0] lands on), the same beats play there
    instead, in the world, with the townsfolk out of the way until it ends.
    Tap, click, Space, Enter, E or A: on. Hold Esc, Start or the button: skip. Tap Esc, P, or the pause button: pause; so does leaving the
    page. ================= */
@@ -113,7 +113,7 @@ function cut3Pause(on){const C=CUT3.cur;if(!C||!!C.paused===!!on||C.phase==='out
 function cut3PauseSel(C){CUT3.ui.rs.classList.toggle('on',!C.pz);CUT3.ui.sc.classList.toggle('on',!!C.pz);}
 
 // ---------------------------------------------------------------- playing one
-function cut3Real(def){const m=def.place&&typeof PLACE_MARKS!=='undefined'&&PLACE_MARKS[def.place];return m&&m.cut?m:null;}
+function cut3Real(def){if(CUT3.stage||!def.place||!def.mark||typeof PLACE_MARKS==='undefined'||!PLACE_MARKS[def.place])return null;try{const p=PLACE_MARKS[def.place][def.mark];return p?{cut:p,room:def.room}:null;}catch(e){return null;}}   // (CUT3.stage: on its own set, for a test)
 function cut3Play(id,done){const def=CUT3.scenes[id];if(!V3.on||!def)return false;
   if(CUT3.cur){CUT3.cur.after.push([id,done]);return true;}
   const U=cut3Ui(),M=cut3Real(def);
@@ -131,7 +131,7 @@ function cut3Play(id,done){const def=CUT3.scenes[id];if(!V3.on||!def)return fals
 // the game's own view goes dark first, then the stage is set behind the black
 function cut3Open(C){for(const [e] of C.save.hid)e.hidden=true;try{ui.obj.hidden=true;ui.arrow.style.display='none';}catch(e){}
   C.phase='play';C.pt=0;C.fade.v=1;C.fade.to=C.def.open==='dark'?1:0;C.fade.r=1/(C.def.fadeIn||.9);
-  if(C.real){const o=C.real.cut;C.o={x:o[0]!==undefined?o[0]:o.x,z:o[1]!==undefined?o[1]:o.z};C.save.npc=npcs.map(n=>[n,n.vis]);C.save.P=P.sit||null;S.storm=false;H.vis=false;if(C.def.hour!==undefined)S.hour=C.def.hour;
+  if(C.real){const o=C.real.cut;C.o={x:o[0]!==undefined?o[0]:o.x,z:o[1]!==undefined?o[1]:o.z};C.save.npc=npcs.map(n=>[n,n.vis]);C.save.P=P.sit||null;C.save.at=[P.x,P.z];S.storm=false;H.vis=false;if(C.def.hour!==undefined)S.hour=C.def.hour;
     if(C.real.room!==undefined)S.room=C.real.room;
     cine.cam={x:C.o.x,z:C.o.z};cine.drawables=D=>cut3Drawables(C,D);cine.light=L=>cut3RealLight(C,L);}
   else cine.custom=()=>{};   // (the engine draws nothing: the scene has its own canvas)
@@ -179,7 +179,8 @@ function cut3Beat(C){C.i++;C.bt=0;const b=C.beats[C.i];if(!b){cut3End(false);ret
 function cut3Cam(C,q){const p=cut3Tall(),x=p&&q.xp!==undefined?q.xp:q.x,z=p&&q.zp!==undefined?q.zp:q.z,k=p&&q.kp?q.kp:q.k;
   const to={x:x===undefined?C.cam.x:x,z:z===undefined?C.cam.z:z,k:k===undefined?C.cam.k:cut3Snap(k)};let T=q.t===undefined?1.4:q.t;if(q.on)to.on=q.on;
   if(!T){Object.assign(C.cam,to);C.shot=null;return;}C.shot={a:Object.assign({},C.cam),b:to,t:0,T,e:cut3E[q.e||'soft']||cut3E.io};}
-function cut3Light(C,l,T){C.lightA=C.light.slice();C.lightB=cut3LightOf(l);C.lightT=0;C.lightD=T||0;if(!T)C.light=C.lightB.slice();}
+const CUT3_HR={dusk:18.3,late:18.9,night:19.55,dark:21,day:12,noon:12,gold:17.2,dawn:6.1,morn:8};   // the real place has the real hour's light: a light is a time of day there
+function cut3Light(C,l,T){if(C.real){const h=typeof l==='string'?CUT3_HR[l]:null;if(h)C.hr=T?{a:S.hour,b:h,t:0,T}:(S.hour=h,null);return;}C.lightA=C.light.slice();C.lightB=cut3LightOf(l);C.lightT=0;C.lightD=T||0;if(!T)C.light=C.lightB.slice();}
 // the pull-back: the set shrinks away under the camera while the painted wide shot, found behind the same spot, comes up through it
 function cut3Wide(C,b){if(b.wide){const W=CUT3.wides[b.wide];if(!W)throw new Error('no wide '+b.wide);cut3WideMake(W);W.used=1;const v=cut3Tall()&&W.tall||W.rest;
     C.wide={W,n:b.wide,dir:1,t:0,T:b.t||0,from:b.from||[0,0],z0:b.z0||W.z0||2.6,k0:C.cam.k,v:Object.assign({},v),w:b.w||{},pan:null};if(!b.t)C.wide.t=C.wide.T=1e-6;}
@@ -228,6 +229,7 @@ function cut3Step(C,dt){C.t+=dt;C.pt+=dt;if(C.pre&&C.pre.length&&C.phase==='play
   if(C.shot){const s=C.shot;s.t+=dt;const u=s.e(cut3Cl(s.t/s.T,0,1));let bx=s.b.x,bz=s.b.z;C.cam.x=s.a.x+(bx-s.a.x)*u;C.cam.z=s.a.z+(bz-s.a.z)*u;C.cam.k=s.a.k*Math.pow(s.b.k/s.a.k,u);if(s.t>=s.T)C.shot=null;}
   if(C.wide){const w=C.wide;w.t+=dt;if(w.pan){const p=w.pan;p.t+=dt;const u=p.e(cut3Cl(p.t/p.T,0,1));for(const k of ['x','y','z'])w.v[k]=p.a[k]+(p.b[k]-p.a[k])*u;if(p.t>=p.T)w.pan=null;}
     if(w.W.tick)w.W.tick(C,w,dt);if(w.dir<0&&w.t>=w.T)C.wide=null;}
+  if(C.hr){const q=C.hr;q.t+=dt;S.hour=q.a+(q.b-q.a)*cut3Cl(q.t/q.T,0,1);if(q.t>=q.T)C.hr=null;}
   if(C.lightD){C.lightT+=dt;const u=cut3Cl(C.lightT/C.lightD,0,1);C.light=C.lightA.map((v,i)=>v+(C.lightB[i]-v)*u);if(u>=1)C.lightD=0;}
   if(C.shake>0)C.shake=Math.max(0,C.shake-dt);if(C.flash>0)C.flash-=dt;
   const T=C.title;T.v+=cut3Cl(T.to-T.v,-dt*1.1,dt*.7);
@@ -235,7 +237,7 @@ function cut3Step(C,dt){C.t+=dt;C.pt+=dt;if(C.pre&&C.pre.length&&C.phase==='play
   for(const q of C.fx){q.t+=dt;if(q.tick)q.tick(q,dt,C);}C.fx=C.fx.filter(q=>!(q.life&&q.t>q.life));
   if(C.set&&C.set.tick)C.set.tick(C,dt);if(C.def.tick)C.def.tick(C,dt);
   cut3MusTick(C);
-  if(C.real){for(const [n] of C.save.npc)n.vis=false;H.vis=false;cine.cam.x=C.o.x+C.cam.x;cine.cam.z=C.o.z+C.cam.z;}
+  if(C.real){const y=C.act.you;if(y){P.x=C.o.x+y.x;P.z=C.o.z+y.z;}for(const [n] of C.save.npc)n.vis=false;H.vis=false;cine.cam.x=C.o.x+C.cam.x;cine.cam.z=C.o.z+C.cam.z+(.56-cut3RealY(C))*VH/PPM;}
   // the line types itself; then a tap, or (in a test) a moment
   if(C.say){const s=C.say;if(!s.done){const was=Math.floor(s.n);let sp=1;try{sp=SET7_TS[SET7.textSpeed]||1;}catch(e){}s.n+=dt*42*sp;if(s.n>=s.plain.length){s.n=s.plain.length;s.done=true;CUT3.ui.go.style.visibility='';}
       if(Math.floor(s.n)!==was){CUT3.ui.tx.innerHTML=typeof stgSlice==='function'?stgSlice(s.full,Math.floor(s.n)):s.plain.slice(0,Math.floor(s.n));if(Math.floor(s.n)%3===0)cut3Voice(C,s.who);}}
@@ -252,7 +254,7 @@ function cut3Skip(){const C=CUT3.cur;if(!C||C.phase==='out')return;cut3End(true)
 function cut3End(sk){const C=CUT3.cur;if(!C||C.phase==='out')return;if(C.phase==='in')cut3In0(C);C.phase='out';C.skipped=!!sk;C.fade.to=1;C.fade.r=1/(sk?.28:C.def.fadeOut||.6);cut3Hush(C);C.title.to=0;cut3Mus(C,'',sk?.3:1);cut3Quiet(C);}
 function cut3In0(C){for(const [e] of C.save.hid)e.hidden=true;try{ui.obj.hidden=true;ui.arrow.style.display='none';}catch(e){}}
 function cut3Close(C,sk){const sv=C.save,U=CUT3.ui;if(!CUT3.keepArt)for(const W of Object.values(CUT3.wides))if(W.used){W.L=W.A=null;W.used=0;}cut3Mus(C,'',.05);cut3Quiet(C);
-  if(C.real){for(const [n,v] of sv.npc||[])n.vis=v;S.room=sv.room;}H.vis=sv.H;S.hour=sv.hour;S.storm=sv.storm;view.style.transform='';
+  if(C.real){if(sv.at){P.x=sv.at[0];P.z=sv.at[1];}for(const [n,v] of sv.npc||[])n.vis=v;S.room=sv.room;}H.vis=sv.H;S.hour=sv.hour;S.storm=sv.storm;view.style.transform='';
   cine=null;S.mode=/^(play|title)$/.test(sv.mode)?sv.mode:'play';S.paused=sv.paused;cam.shake=0;flashT=0;
   for(const [e,h] of sv.hid)e.hidden=h;try{ui.obj.hidden=sv.obj[0];ui.arrow.style.display=sv.obj[1];}catch(e){}
   try{keysClear();joy.x=joy.y=0;}catch(e){}
@@ -277,7 +279,7 @@ function cut3Paint(){const C=CUT3.cur;if(!C)return;const U=CUT3.ui,F=C.frame=cut
   if(C.phase==='in'||!C.light)return;   // (skipped before the stage was even set)
   const pure=!C.wide,sty=(e,v)=>{if(e.style.display!==v)e.style.display=v;};sty(U.cs,pure&&!C.real?'block':'none');sty(U.vg,pure?'block':'none');if(pure)sty(U.cv,'none');
   if(pure){U.vg.style.top=F.Y*q+'px';U.vg.style.height=F.H*q+'px';}
-  if(C.real&&pure){const k=C.cam.k;view.style.transformOrigin='50% 56%';view.style.transform=k!==1?`scale(${k.toFixed(4)})`:'';return;}
+  if(C.real&&pure){const k=C.cam.k;view.style.transformOrigin='50% '+(cut3RealY(C)*100).toFixed(2)+'%';view.style.transform=k!==1?`scale(${k.toFixed(4)})`:'';return;}
   if(pure){cut3Stage(C,null,C.cam.k,cut3Shk(C));return;}
   const cv=U.cv,W=VW*SCALE,Hh=VH*SCALE;if(cv.width!==W||cv.height!==Hh){cv.width=W;cv.height=Hh;}if(cv.style.display!=='block')cv.style.display='block';cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';
   const g=U.g;g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.globalAlpha=1;g.fillStyle='#050406';g.fillRect(0,0,W,Hh);
@@ -289,6 +291,8 @@ function cut3Paint(){const C=CUT3.cur;if(!C)return;const U=CUT3.ui,F=C.frame=cut
     if(mix<1){const ks=C.cam.k*z/w.z0;if(!C.real)cut3Stage(C,g,ks,sh,[F.W/2+(an[0]-V.x)*z,F.H/2+(an[1]-V.y)*z],w.from);else cut3RealShrink(C,g,z/w.z0);}
     if(mix>=1)cut3WideDraw(C,g,w,V,1,sh);
     else if(mix>0){const B=cut3Buf('w',W,Hh);cut3WideDraw(C,B.g,w,V,1,sh);g.globalAlpha=mix;g.drawImage(B,0,F.Y*SCALE,W,F.H*SCALE,0,F.Y*SCALE,W,F.H*SCALE);g.globalAlpha=1;}}}   // (the whole picture comes up at once, not a layer at a time)
+// how far down the screen the camera's spot sits, in the real place
+const cut3RealY=C=>{const F=C.frame||cut3Frame();return (F.Y+F.H*cut3Mid())/VH;};
 function cut3Shk(C){if(!(C.shake>0))return [0,0];const s=Math.ceil(C.shake*9);return [Math.round((Math.random()*2-1)*s)*SCALE,Math.round((Math.random()*2-1)*s)*SCALE];}
 // the real place, as the engine drew it, shrinking away under a pull-back
 function cut3RealShrink(C,g,k){const W=VW*SCALE,Hh=VH*SCALE;g.drawImage(view,0,0,view.width,view.height,W/2-W*k/2,Hh*.5-Hh*k*.5,W*k,Hh*k);}
