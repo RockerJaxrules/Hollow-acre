@@ -7173,6 +7173,22 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   reflections and shadows follow by themselves; what must be told are the caches by name, the eye places and the step.
 - [P3 people r3, the install] **Step by the ground covered, with a ceiling**: 3 px a frame is 10.7 frames a metre, but the story leads
   people at 2.4 m/s, which would be 26 frames a second, a blur. Over 18 a second the feet may slip.
+- [P3 people r3, THE LINE, the rule for every townsperson] Drilled on Caitlyn S, three versions beside round 2 at 1x on the grass, by day
+  and night. Colouring the line alone softens her and changes no silhouette; opening the body alone gives life inside a sticker's rim;
+  both together won. Type it so:
+  1. **The line belongs to the fill it bounds**: hair, skin, cloth and shoe each have their own, never one colour round the figure.
+     Skin L32 lit and L18 shaded, blonde 37-44 and 21, pink 41 and 24, denim 25 and 14, black cloth 17 and 8.
+  2. **Two strengths by the light**: on the left and on top the fill's deep step (L25-45); on the right and underneath its darkest (L8-24).
+  3. **It breaks on the upper left**: where a shine reaches the edge, one or two px a lock carry the fill itself, no line at all.
+  4. **#2e1a01 (L11) stays only where weight sits**: the soles. Under the chin and between two limbs use the fill's own darkest step.
+  5. **Air, two px or more**: grass between elbow and waist and between hanging arm and waist, the legs apart from the thigh down, a
+     lock that ends in a point clear of the body. One px of grass reads as a stray light px.
+  6. The same edge keeps its colour in every frame of the walk; a swinging limb does not swap its line.
+  Checks: under a quarter of the contour darker than L15 (the drill 23%, round 2 100%), and beside the player she must still look drawn
+  by the same hand. Measured for honesty: of 304 Sun Haven townspeople the middle one has 94% of its contour that dark, and only the top
+  tenth carry a light line on a tenth of it. So this is what our critics ask for and what the liveliest few do, not the habit there.
+- [P3 people r3, the drill] **Weight on one leg, the other foot turned out, is worth more than any shading**: the same body with parallel
+  legs was a post.
 - [P3 the men r1, the head concept's verdict] **A beard's TOP EDGE is the mouth's expression**: higher at both ends than in the
   middle is a grin, whatever the lip does. Run the cheeks' skin lower at the sides than under the nose, so the edge arches;
   then a closed lip, 3 px facing S and 2 side on, a step darker than the shaded skin, with beard on every side of it. The same
