@@ -1,5 +1,5 @@
 /* The rebuild's crafting, storage and night-ready house, driven through the real game: clicks, taps and keys.
-   Usage: node tools/v3/test_craft.js <base url of the build> [part] [shots dir]     parts: store, storeph (a phone), off; default all
+   Usage: node tools/v3/test_craft.js <base url of the build> [part] [shots dir]     parts: store, storeph (a phone), bench, benchph, off; default all
    Needs playwright (NODE_PATH) and the build served over http. Prints one line per check, and every page error. */
 const {chromium}=require('playwright');
 const BASE=process.argv[2]||'http://127.0.0.1:8925/bld/test2d_rel367.html',ONLY=process.argv[3]||'',SHOTS=process.argv[4]||'';
@@ -49,10 +49,36 @@ const store=mob=>async b=>{{const T=mob?'phone: ':'desktop: ';const G=await open
   await chk(G,T+'saved and back: the chest, its name, colour and stacks',("sto3Things().length===1&&sto3Name(sto3Things()[0])==='Seeds & bits'&&sto3Things()[0].col==='sage'&&sto3Count('gem')===2&&STO3.made.size===1"),'JSON.stringify(sto3S())');
   ok(T+'no page error',!G.errs.length,G.errs);await G.ctx.close();}};
 PART.store=store(false);PART.storeph=store(true);
+// the bench: by hand, set going and walked away from, collected, from a chest, run out, a full bag, saved mid-queue
+const bench=mob=>async b=>{const T=mob?'phone: ':'desktop: ';const G=await open(b,mob?{mob:true,w:390,h:844}:{});await G.fresh();
+  const card=async k=>{if(mob&&await G.ev("BN3.el.classList.contains('pick')"))await G.press('#bn3Back');await G.press(`#bn3Grid [data-k="${k}"]`);},W=await G.ev('[BENCH_POS.work.x,BENCH_POS.work.z]');
+  const at=()=>G.use(W[0],W[1],24),hand=async k=>{await card(k);await G.press('#bn3Hand');await sleep(500);await G.press('#mg4Skip');for(let i=0;i<40&&await G.ev('BN3.busy');i++)await sleep(150);};
+  await G.ev("(()=>{S.day=2;S.hour=8;addInv('wood',12);syncSlots();})()");await at();await chk(G,T+'touching Grandpa’s workbench opens it, a leg short',"!$('bn3').hidden&&/leg short/.test($('bn3Sub').textContent)&&$('craft').hidden");
+  await hand('b_work:plank');await chk(G,T+'planks by hand: the making game, then two from a log',"inv('plank')>=2&&inv('wood')<=11&&$('bn3Pop').classList.contains('on')","JSON.stringify([S.inv.plank,S.inv.wood,BN3.busy])");await G.shot('bench_pop_'+(mob?'phone':'desk'));await sleep(2000);
+  await chk(G,T+'a chest waits for the bench’s leg',"BN3.rows.find(x=>x.key==='b_work:chest').s.st==='lock'");
+  await hand('b_work:leg');await chk(G,T+'the leg goes in: his jack and the old leg are yours',"bn3Stands()&&inv('jack')===1&&inv('old_leg')===1&&!BN3.rows.some(x=>x.r.k==='leg')");
+  await G.ev("(addInv('plank',16-inv('plank')),addInv('fiber',6),bn3Paint())");
+  await card('b_work:plank');await G.press('#bn3More');await G.press('#bn3More');await G.press('#bn3Go');await card('b_work:chest');await G.shot('bench_'+(mob?'phone':'desk'));await G.press('#bn3Go');await card('craft:rope');await G.press('#bn3Go');
+  await chk(G,T+'three jobs set going, one after another, and paid for',"bn3Q('work').length===3&&inv('plank')===10&&inv('fiber')===0&&Math.abs(bn3Q('work')[1].s-bn3Q('work')[0].s-.75)<.001","JSON.stringify([bn3Q('work').map(e=>[e.k,e.n,e.s]),S.inv.plank,S.inv.fiber])");
+  await chk(G,T+'a fourth has to wait',"$('bn3Go')?$('bn3Go').disabled:true");await G.shot('bench_queue_'+(mob?'phone':'desk'));await G.press('#bn3Close');
+  await G.ev('(P.x=0,P.z=2,saveGame(true))');await G.load();await G.pg.click('#cont');await sleep(1200);await G.calm(0,2);
+  await chk(G,T+'saved and back mid-queue: still three, still running',"bn3Q('work').length===3&&!bn3Any('work')&&S.benches.work&&OBJ.filter(o=>o.spr==='in_bench'&&!o.room&&!o.hide).length===1","JSON.stringify(bn3S().q)");
+  await G.ev("(S.hour+=1)");await G.ev(`(P.x=${W[0]},P.z=${W[1]}+3)`);await sleep(900);await G.shot('bench_world_'+(mob?'phone':'desk'));await at();
+  await chk(G,T+'the planks are done: touching the bench takes them, the chest goes on',"$('bn3').hidden&&inv('plank')===16&&bn3Q('work').length===2","JSON.stringify([S.inv.plank,bn3Q('work').length,$('bn3').hidden])");
+  await G.ev("(S.hour+=3,STO3.b=S.bagSize,syncSlots(),S.bagSize=S.slots.filter(Boolean).length,S.slots=S.slots.filter(Boolean).concat(new Array(36).fill(null)).slice(0,36))");await at();
+  await chk(G,T+'a full bag: it waits on the bench',"bn3Shelf('work').length===2&&!inv('rope')&&!bn3Q('work').length","JSON.stringify([bn3S(),S.bagSize])");await G.ev('S.bagSize=STO3.b');await at();
+  await chk(G,T+'with room again, it comes off',"inv('rope')===1&&sto3S().bag.chest===1&&!bn3Any('work')","JSON.stringify([bn3S().shelf,sto3S().bag])");
+  await G.ev("(()=>{takeInv('wood',inv('wood'));takeInv('plank',inv('plank'));const T={id:sto3S().n++,k:'chest',x:3,z:-5.5,room:null,s:[{key:'I:wood',n:5}]};sto3S().bag={};sto3S().things.push(T);sto3Build(T);})()");await at();await card('b_work:plank');
+  await chk(G,T+'it says where the wood is',"/5 in Chest/.test($('bn3Side').textContent)","$('bn3Side').textContent");await G.press('#bn3Max');await G.press('#bn3Go');await chk(G,T+'and takes it from the chest',"!sto3Count('wood')&&bn3Q('work')[0].n===5");
+  await card('b_work:plank');await chk(G,T+'out of wood: no button, and what’s missing',"!$('bn3Hand')&&/Needs 1 wood/i.test($('bn3Side').textContent)&&/woodpile/.test($('bn3Side').textContent)","$('bn3Side').textContent");
+  if(mob)await G.press('#bn3Back');await G.press('#bn3Q [data-q]');await G.press('#bn3Q [data-q]');await chk(G,T+'two taps stop a job, and the wood comes back',"!bn3Q('work').length&&inv('wood')===5","JSON.stringify([bn3Q('work').length,S.inv.wood])");
+  await G.press('#bn3Can');await G.pg.fill('#bn3Find','pla');await chk(G,T+'search and Can make',"$('bn3Grid').querySelectorAll('.c3').length===1");await G.press('#bn3Close');
+  ok(T+'no page error',!G.errs.length,G.errs);await G.ctx.close();};
+PART.bench=bench(false);PART.benchph=bench(true);
 // the switch off: none of this is there, and nothing of it is saved
 PART.off=async b=>{const G=await open(b,{q:'?sh=1'});await G.fresh();
-  await chk(G,'off: no new panel, no new part',("!$('sto3')&&!$('bn3')&&!V3.on&&!Object.keys(V3.parts).length"));
-  await chk(G,'off: today’s benches and Craft page',("BENCHES.some(b=>b[0]==='weapon')&&!CRAFT.some(c=>c[0]==='chest')&&(openCraft('craft'),!$('craft').hidden&&$('crGrid').children.length===vendors.craft.rows().length)"));
+  await chk(G,'off: no new panel, no new part',("!$('sto3')&&!$('bn3')&&!V3.on&&!V3.parts.store&&!V3.parts.bench&&!V3.parts.night"));
+  await chk(G,'off: today’s benches and Craft page',("BENCHES.some(b=>b[0]==='weapon')&&!BENCHES.some(b=>b[0]==='work')&&!ITEMS.nails&&(openCraft('craft'),!$('craft').hidden&&$('crGrid').children.length===vendors.craft.rows().length)"));
   await G.ev("($('crClose').click(),saveGame(true))");await chk(G,'off: no new key in the save',("!('v3' in readSave().S)"));ok('off: no page error',!G.errs.length,G.errs);await G.ctx.close();};
 (async()=>{const b=await chromium.launch();try{for(const k of Object.keys(PART))if(!ONLY||ONLY==='all'||ONLY===k)await PART[k](b);}catch(e){bad++;console.log('FAIL stopped: '+(e.stack||e).slice(0,600));}
   await b.close();console.log(`${n-bad}/${n} passed`);process.exit(bad?1:0);})();

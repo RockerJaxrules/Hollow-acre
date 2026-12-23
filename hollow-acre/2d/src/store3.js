@@ -29,7 +29,7 @@ function sto3Out(key,n){const id=sto3Id(key),t=key[0],L={key,n:0};n=Math.min(n,s
     const plain=Math.max(0,inv(id)-g[1]-g[2]-g[3]);let m=Math.min(left,plain);left-=m;q[0]=m;g[0]=Math.max(0,g[0]-m);
     for(let s=1;s<4&&left>0;s++){m=Math.min(left,g[s]);g[s]-=m;q[s]=m;left-=m;}
     S.inv[id]=Math.max(0,inv(id)-n);if(typeof iqTrim==='function')iqTrim(id);L.n=n;if(q[1]+q[2]+q[3])L.q=q;}
-  else if(t==='P'){L.b=[];for(let i=S.basket.length-1;i>=0&&L.b.length<n;i--)if(S.basket[i].kind===id)L.b.push(S.basket.splice(i,1)[0]);L.n=L.b.length;}
+  else if(t==='P'){L.b=[];for(let i=S.basket.length-1;i>=0&&L.b.length<n;i--)if(bMatch(S.basket[i],id))L.b.push(S.basket.splice(i,1)[0]);L.n=L.b.length;}
   else if(t==='S'){S.seeds[id]-=n;L.n=n;}
   else{const A=t==='F'?S.furnBag:t==='K'?S.benchBag:null;
     if(A){for(let i=A.length-1;i>=0&&L.n<n;i--)if(A[i]===id){A.splice(i,1);L.n++;}}
@@ -74,8 +74,6 @@ if(V3.on){
 Object.assign(ITEMS,{plank:{name:'Planks',icon:'plank3',sell:2,desc:'Sawn at Grandpa’s workbench. Furniture, shutters and chests start here.'}});
 if(typeof cicoMake==='function')cicoMake('plank3',(p,poly)=>{for(const [y,a,b,c] of [[7,'#c89a5e','#a8763e','#6c401f'],[14,'#d8ae72','#b6824a','#7a4a24'],[21,'#bc8c52','#9a6a36','#5e3818']]){
   p(4,y,24,6,b);p(4,y,24,2,a);p(4,y+5,24,1,c);p(4,y,2,6,a);p(9,y+3,6,1,c);p(18,y+2,5,1,c);p(26,y,2,6,c);}});
-// the first chest is made by hand, from the bag's Craft page
-CRAFT.push(['chest','Chest',{wood:12},'Holds 24 stacks. Set it down anywhere on the farm or at home.',()=>sto3Give('N:chest',1)]);CRAFT_ICON.chest='in_hopechest';
 // ---------------------------------------------------------------- a thing in the bag
 {const _ii=itemInfo;itemInfo=function(key){if(!key||key[0]!=='N'||key[1]!==':')return _ii.apply(this,arguments);const id=key.slice(2),d=STO3_DEF[id];if(!d)return null;
     return {key,type:'K',id:'n3:'+id,name:d.name,desc:d.desc+(d.hold?' '+d.hold:' Hold it to set it down.'),icon:d.icon||d.spr,qty:sto3S().bag[id]||0};};}
