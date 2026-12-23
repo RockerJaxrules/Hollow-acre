@@ -498,10 +498,238 @@ HOLLIS_ARMS_W = R("""
 52 28 oooo
 """)
 
+# ==================================================================================================================
+# SILAS CRANE. The bowed line: a lean man with his head forward and his hands deep in his pockets, a wide flat cap, a grey
+# scarf with one end hanging, a long dark green coat widening to the hem. A day's stubble, brows down at the outer ends.
+# ==================================================================================================================
+SILAS_HAT_S = R("""
+14 19 oooooooooo
+15 16 oooPPPOOOOLLLooo
+16 14 ooPPPPOOOOOOOLLLLIoo
+17 13 oPPPPPOOOOOOOOLLLLLLIo
+18 13 oPPPPOOOOOOOOOOLLLLIIo
+19 13 ooIIIILLLLLLLLLLIIIIoo        | the crown sags over the peak
+20 13 oooSSSPPPPPPPPOOOOOooo        | the peak, narrower than the crown and lit
+21 15 oPPPPPPOOOOOOOOLLo
+22 16 oooooooooooooooo
+""")
+SILAS_HEAD_S = R("""
+21 13 oB 33 Bo
+22 14 oB 32 Bo
+23 14 oB2222222222222222Bo
+24 14 oB33BBBB33333BBBB2Bo
+25 14 oB3B3333333333333BBo          | the brows' outer ends hang a row
+26 13 o2B33oooo33333oooo2B2o
+27 13 o2B33owgiw333wgiwo2B1o
+28 13 o20333wiiw333wiiw2001o
+29 14 o003222233322222200o          | the bags under his eyes
+30 15 o0033333222333300o            | the cheeks' skin lower at the sides than under the nose (no smile)
+31 15 o0033300000003300o            | stubble: the upper lip, the jaw, the chin
+32 16 o03000000000000o
+33 16 o00000pppp00000o              | the mouth, level
+34 17 o000000000000o
+35 18 oo00000000oo
+36 20 oooooooo
+""")
+SILAS_BODY_S = R("""
+36 16 oout 28 tsoo
+37 15 ouutttttttttttssro
+38 14 ouutttttttttttsssrro
+39 14 oosssssssssssrrrrroo
+40 15 oqoooooooooooooomo            | the shoulders slope: a px in under the scarf
+41 14 oqqnnnnnnnlnnmmmmmlo
+42-47 14 oqnlnnnnnnlnnmmlmmlo
+48 14 ollllnnnnnlnnmmllllo          | the cuffs, a sliver of wrist, the pockets
+49 14 o432lnnnnnlnnmml321o
+50 14 oollllnnnnlnnmlllloo
+51 15 oqnnnnnnnlnnmmmmlo
+52 15 oqqnnnnnnlnnnmmmlo
+53 14 oqqnnnnnnnlnnnmmmmlo
+54 14 oqqnnmnnnnonnmmlmmlo
+55 14 oqqnnmnnnoHonmmlmmlo
+56 13 oqqnnmnnnnoHonnmmlmmlo
+57 13 ommmmmmmmmoHommmmmlllo
+58 13 oooooooooooooooooooooo
+59 16 oZYYXXo 25 oYXXWWo
+60 15 oZYYYXXo 25 oYXXXWWo
+61 15 oooooooo 25 oooooooo
+""")
+SILAS_ARMS_S = R("""
+40-42 26 ottso                      | the scarf's end, off the middle: it is no tie
+43 26 osrro
+44 26 ottso
+45 26 osrro
+46 26 ottso
+47 26 ooooo
+""")
+SILAS_HAT_N = R("""
+14 19 oooooooooo
+15 16 oooPPPOOOOLLLooo
+16 14 ooPPPPOOOOOOOLLLLIoo
+17 13 oPPPPPOOOOOOOOLLLLLLIo
+18 13 oPPPPOOOOOOOOOOLLLLIIo
+19 13 oPPPOOOOOOOOOOOOLLLIIo
+20 13 ooOOOOOOOOOOLLLLLLIIoo
+21 14 oIIIIIIIIIIIIIIIIIIo
+22 15 oooooooooooooooooo
+""")
+SILAS_HEAD_N = R("""
+22 14 oC 32 Bo
+23 14 oCCCCCCCCCCCCCCCBBBo
+24-25 14 oDCCCCCCCCCCCCCCBBBo
+26 13 o2BCCCCCCCCCCCCCCBBB2o
+27 13 o2BCCCCCCCCCCCCCCBBB1o
+28 13 o20BCCCCCCCCCCCCBBB01o
+29 14 oo0BCCCCCCCCCCBBB0oo
+30 15 o0BCCCCCCCCCCBBB0o
+31 15 o00BBCCCCCCBBBB00o
+32-33 16 o02222222222110o
+34 16 o02222222221110o
+""")
+SILAS_BODY_N = R("""
+35 16 oouuutttttttssoo
+36 15 ouuutttttttttsssro
+37 14 ouuttttttttttssssrro
+38 14 ouutttttttttttsssrro
+39 14 oossssssssssssrrrroo
+40 15 oqoooooooooooooomo
+41 14 oqqnnnnnnnmnnmmmmmlo
+42-48 14 oqnlnnnnnnmnnmmlmmlo
+49 14 oqnollllllllllllomlo          | the half belt
+50 14 ooolnnnnnnmnnmmllooo
+51 15 oqnnnnnnnmnnmmmmlo
+52 15 oqqnnnnnnmnnnmmmlo
+53 14 oqqnnnnnnnmnnnmmmmlo
+54-55 14 oqqnnmnnnnonnmmlmmlo          | the vent
+56 13 oqqnnmnnnnnonnnmmlmmlo
+57 13 ommmmmmmmmmommmmmmlllo
+58 13 oooooooooooooooooooooo
+59 16 oZYYXXo 25 oYXXWWo
+60 15 oZYYYXXo 25 oYXXXWWo
+61 15 oooooooo 25 oooooooo
+""")
+SILAS_HAT_E = R("""
+15 22 oooooooooo
+16 18 ooooPPPOOOOOLLoo
+17 16 ooPPPPOOOOOOOLLLLoo
+18 15 oPPPPOOOOOOOOOLLLLIoo
+19 15 oPPPOOOOOOOOOLLLLLIPPoo
+20 15 ooOOOOOOOLLLLLLIIIPPPPOo
+21 16 ooIIIIIIIIIIIIoooOOLLLo
+22 17 oooooooooooooo 33 ooooo
+""")
+SILAS_HEAD_E = R("""
+22 17 oooooooooooooooooo
+23 17 oCCCCCCCB22222222o
+24 17 oDCCCCCCB333BBBB3o
+25 17 oDCCCCCB333B33333o
+26 18 oCCCCB333333ooo3o
+27 18 oBCCCB323333wgi3o
+28 19 oBCCB233333wii33o
+29 20 oBBB003332223333o
+30 21 o0000033333322o
+31 21 o200000330000o
+32 22 o000000000ppo
+33 22 o00000000000o
+34 22 o1100000000o
+35 22 o1112ooooooo
+""")
+SILAS_BODY_E = R("""
+34 19 ooo
+35 18 ouutt
+36 17 ouuttttttttssro
+37 16 ouutttttttttssrro
+38 16 ouuttttttttsssrro
+39 15 ooosssttttttssrrroo
+40 15 oqqqooooooooonmlo
+41-45 14 oqqqnnnnnnnmmmmmlo         | the bowed back
+46-48 15 oqqqnnnnnnmmmmmlo
+49-50 15 oqqnnnnnnnmmmmmlo
+51-53 15 oqqnnnnnnnnmmmmmlo
+54-55 14 oqqnnnnnnnnnmmmmmllo
+56 13 oqqnnnnmnnnnnmmmmmllo
+57 13 ommmmmmmmmmmmlllllllo
+58 13 ooooooooooooooooooooo
+59 18 oZYYXXWWoo
+60 18 oZYYYXXXXWWo
+61 18 oooooooooooo
+""")
+SILAS_ARMS_E = R("""
+40 27 ottso
+41 27 ottso
+42 19 lqqnnl 27 osrro
+43 18 lqqnnml 27 ottso
+44 18 lqqnnml 27 osrro
+45 18 lqqnnml 27 ooooo
+46 18 lqqnnml
+47 19 lqqnnml
+48 20 lllllll
+49 21 l4332l
+50 21 lllllll
+""")
+SILAS_HAT_W = R("""
+15 17 oooooooooo
+16 15 ooPPPPOOOOLLoooo
+17 14 ooPPPPOOOOOOOLLLLoo
+18 13 ooPPPPPOOOOOOOLLLLLIo
+19 11 ooPPIPPPPOOOOOOOLLLLLIo
+20 10 oPPPPOIIIOOOOOLLLLLLLIoo
+21 10 oPPPOoooIIIIIIIIIIIIIoo
+22 11 ooooo 18 oooooooooooooo
+""")
+SILAS_HEAD_W = R("""
+22 14 oooooooooooooooooo
+23 14 o22222222BCCCCCCBo
+24 14 o3BBBB333BCCCCCCBo
+25 14 o43333B333BCCCCCBo
+26 14 o3ooo333333BCCCBo
+27 14 o3giw333323BCCCBo
+28 13 o33iiw333332BCCBo
+29 12 o433322233300BBBo
+30 13 o2233333300000o
+31 14 o000033000002o
+32 14 opp000000000o
+33 14 o00000000000o
+34 15 o0000000011o
+35 15 oooooooo211o
+""")
+SILAS_BODY_W = R("""
+34 26 ooo
+35 25 ttsro
+36 17 ouuttttttttssro
+37 16 ouutttttttttssrro
+38 16 ouuttttttttsssrro
+39 15 oouuttttttssssrrroo
+40 17 oqnooooooooonmmlo
+41-45 17 oqqqnnnnnnnmmmmmlo
+46-50 17 oqqqnnnnnnmmmmmlo
+51-53 16 oqqqnnnnnnnmmmmmlo
+54-55 15 oqqqnnnnnnnnmmmmmllo
+56 15 oqqqnnnnmnnnnmmmmmllo
+57 15 ommmmmmmmmmmmlllllllo
+58 15 ooooooooooooooooooooo
+59 20 oZYYXXWWWo
+60 18 ooZYYYXXXWWo
+61 18 oooooooooooo
+""")
+SILAS_ARMS_W = R("""
+40 17 ottso
+41 17 ottso
+42 17 osrro 24 lqnnml
+43 17 ottso 24 lqnnmml
+44 17 osrro 24 lqnnmml
+45 17 ooooo 24 lqnnmml
+46 24 lqnnmml
+47 23 lqnnmml
+48 22 lllllll
+49 22 l4321l
+50 21 lllllll
+""")
+
 
 def figure(who):
     hat = lambda f: globals().get('%s_HAT_%s' % (who, f)) or globals()[who + '_HAT']
-    return {f: [globals()['%s_%s_%s' % (who, part, f)] for part in ('BODY', 'ARMS', 'HEAD')] + [hat(f)] for f in 'SENW'}
+    return {f: [globals()[n] for n in ('%s_%s_%s' % (who, part, f) for part in ('BODY', 'ARMS', 'HEAD')) if n in globals()] + [hat(f)] for f in 'SENW'}
 
 
-GRIDS = {'hale': figure('HALE'), 'hollis': figure('HOLLIS')}
+GRIDS = {'hale': figure('HALE'), 'hollis': figure('HOLLIS'), 'silas': figure('SILAS')}
