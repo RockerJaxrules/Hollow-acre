@@ -838,3 +838,8 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   79. HOLLIS'S GARAGE AND EZRA'S FEED SHOP, ROUND 1. Garage 6.5 / 7, feed shop 6.5 / 6.5, the garage at night 7 / 7.5 as a whole picture; the hidden
       houses scored up to 8 / 9, so neither passes, but both beat today's in both critiques and go in after one fix pass. The dog's bed read as a
       pie and is drawn new; calmer roofs; the truck's edges by hand; the feed shop shuts its doors after dark. Next: the parsonage and Gideon's forge.
+  80. CHAPTER 4'S QUESTS ARE WRITTEN as data (22 errands, nine corkboard jobs) and a checker plays them to the end with a save after every step; the game
+      itself can't play it yet. Decided: errands still open carry over when a chapter ends, so nothing is lost; October has its 31 days while the story
+      runs; chapters 5, 6 and 7 are played one after another. Four old lines in people's houses that put a child near harm are rewritten.
+  81. HER FACE IN EVERY MOOD: the code that paints worry and fear still aimed at the old face. On the new one it left a smudge on the chin and would have
+      drawn a second mouth. Being fixed and tested.
