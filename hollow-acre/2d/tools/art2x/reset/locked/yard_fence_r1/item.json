@@ -1,0 +1,28 @@
+{
+ "piece": "yard_fence_r1",
+ "round": 1,
+ "scores": "the fence's run across: 5.5 / 5.5; the hidden post 5 / 5",
+ "drawn_by": "yard_f.py",
+ "files": {
+  "h_a": [
+   78,
+   38
+  ],
+  "h_b": [
+   78,
+   38
+  ],
+  "h_c": [
+   78,
+   38
+  ],
+  "h_down": [
+   78,
+   38
+  ],
+  "end": [
+   12,
+   38
+  ]
+ }
+}

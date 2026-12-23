@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""yard.py: composes the farmhouse yard from yard_f.py's pieces at the game's own camera (640 x 360 game pixels, shown at 2x),
+"""yard.py: ROUND 1's yard, kept as it was judged (its locks are read from here). Composes the farmhouse yard from yard_f.py's pieces at the game's own camera (640 x 360 game pixels, shown at 2x),
 lights it by day, at dusk and at night, checks the pieces and exports them.
 
     python3 yard.py show <outdir>       the yard by day, dusk, night and in grey, at 2x
