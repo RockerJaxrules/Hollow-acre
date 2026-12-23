@@ -1,0 +1,16 @@
+{
+ "piece": "yard_light_r4",
+ "round": 4,
+ "scores": "dusk and night as yard4.grade() lights them: 7.5 / 7.5 each. They hold round 4's stand-ins too, so they change when those do",
+ "drawn_by": "yard4.py",
+ "files": {
+  "dusk": [
+   640,
+   360
+  ],
+  "night": [
+   640,
+   360
+  ]
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "piece": "yard_fence_r4",
+ "round": 4,
+ "scores": "the run across, its posts of different heights: 6.5 / 6",
+ "drawn_by": "yard4_f.py",
+ "files": {
+  "end": [
+   14,
+   38
+  ],
+  "h_a": [
+   78,
+   38
+  ],
+  "h_b": [
+   80,
+   38
+  ],
+  "h_c": [
+   80,
+   38
+  ],
+  "h_down": [
+   80,
+   38
+  ]
+ }
+}
