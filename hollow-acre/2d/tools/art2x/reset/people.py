@@ -7,6 +7,8 @@
     python3 -I people.py view <outdir>       working views: 1x, 4x, grey and night
     python3 -I people.py write <outdir>      each person's sheet in today's layout (spr/lpc/<id>.png: 432x1856, 48x64 frames), only
                                              the rows drawn so far, for the install step; nothing is installed here
+    python3 -I people.py install <outdir>    the two sheets the game draws behind ?v3=1 (src/people3.js, spr/v3/people): each person by
+                                             day and in mourning, 9x8 frames: walk N W S E (standing, 1-8), idle N W S E
     python3 -I people.py judge <folder>      the critic folder (people_judge.py)
 Nothing is drawn here: every pixel is one typed in people_f.py.
 """
@@ -269,6 +271,20 @@ def write(out):
         print('wrote', os.path.join(out, who + '.png'))
 
 
+def install(out):
+    os.makedirs(out, exist_ok=True)
+    for who in IDS:
+        for look, tail in (('day', ''), ('funeral', '_black')):
+            im = Image.new('RGBA', (COLS * FW, 8 * FH), (0, 0, 0, 0))
+            for r, f in enumerate('NWSE'):
+                for k in range(9):
+                    im.paste(Image.fromarray(walk_rgba(who, f, k, look) if k else rgba(who, f, 0, look)), (k * FW, r * FH))
+                for k in range(4):
+                    im.paste(Image.fromarray(rgba(who, f, k, look)), (k * FW, (4 + r) * FH))
+            im.save(os.path.join(out, who + tail + '.png'), optimize=True)
+            print('wrote', os.path.join(out, who + tail + '.png'))
+
+
 def view(out):
     os.makedirs(out, exist_ok=True)
     rows = [[her(f) for f in FACINGS]] + [[rgba(w, f) for f in FACINGS] for w in IDS]
@@ -289,4 +305,4 @@ if __name__ == '__main__':
         import people_judge
         people_judge.main(sys.argv[2])
     else:
-        {'view': view, 'write': write}[cmd](sys.argv[2])
+        {'view': view, 'write': write, 'install': install}[cmd](sys.argv[2])

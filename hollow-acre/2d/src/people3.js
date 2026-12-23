@@ -1,0 +1,40 @@
+/* ================= the redrawn townsfolk, behind ?v3=1 (docs/V3_BUILD.md; drawn in tools/art2x/reset/people_f.py). Each stands in for
+   today's sprite everywhere it is drawn (the valley, rooms, cutscenes, their face on the map and in the lists), with their own step,
+   height and drawn mourning clothes. Their sheets are loose files, spr/v3/people/<id>.png and <id>_black.png: 48x64 frames, the feet at
+   24,60; rows walk N W S E (standing, then eight steps), then idle N W S E (rest, breath, breath, blink); a sit, once drawn, is four more.
+   A new person: draw them, `python3 -I people.py install <2d>/spr/v3/people`, and add one line here. Nothing else.
+   Until both of a person's pictures are in, or if one is missing, they are today's sprite, whole. A pose nobody has drawn yet is their
+   standing: never today's sheet for a moment. The switch off: no request, nothing wrapped. ================= */
+// h: their height in px. fps: the walk's frames a second where the ground they cover isn't known (known, it is 3 px a frame). eye: where
+// their eyes glow at night, from the feet: the row, the eye facing W and E, and the two facing S if they aren't at -5 and 4. hand: the
+// hand that holds things, from the feet. sit:1 once there is a sit
+const PEOPLE3={
+  mae:pe3Row('mae',{h:46,fps:10,eye:[-32,-5,5],hand:{S:[-9,-11],N:[10,-11],E:[0,-11],W:[1,-13]}}),
+  agnes:pe3Row('agnes',{h:45,fps:8,eye:[-25,-6,6],hand:{S:[0,-10],N:[0,-12],E:[7,-9],W:[-6,-9]}}),
+};
+function pe3Row(id,o){return Object.assign({s:'p3_'+id,black:'p3_'+id+'_black',fpm:10.7,walk:[1,8],idle:[4,3]},o);}   // (cut3.js reads this table too)
+const PE3={on:{},at:{}};   // on: whose pictures are in; at: the ground each has covered
+function pe3Meta(q,src){const R=(a,n)=>({N:[a,n],W:[a+1,n],S:[a+2,n],E:[a+3,n]});return {src,fw:48,fh:64,ax:24,ay:60,clips:Object.assign({walk:R(0,9),idle:R(4,4)},q.sit?{sit:R(8,4)}:{})};}
+// both pictures are in: the game's own entry for them is the new sheet from now on, and what was cut from the old one is forgotten
+function pe3In(id){const q=PEOPLE3[id],m=SPR[id];if(!m||PE3.on[id])return;delete m.hands;Object.assign(m,pe3Meta(q,SPR[q.s].src));PE3.on[id]=q;
+  const drop=(o,k0)=>{for(const k of Object.keys(o))if(k.startsWith(k0))delete o[k];};
+  drop(SILF,id);drop(M6HEAD_C,id+'|');if(typeof F2SL!=='undefined')delete F2SL[id];if(typeof CUT3!=='undefined'&&CUT3.skins)for(const k of [...CUT3.skins.keys()])if(k.startsWith(id+':'))CUT3.skins.delete(k);}
+function pe3Load(id){const q=PEOPLE3[id];let left=2;for(const [n,f] of [[q.s,id],[q.black,id+'_black']]){const src='spr/v3/people/'+f+'.png';SPR[n]=pe3Meta(q,src);const im=new Image();
+  im.onload=()=>{IMG[src]=im;if(!--left)pe3In(id);};im.onerror=()=>{if(typeof PACK!=='undefined'&&PACK[src]&&im.src!==PACK[src]){im.src=PACK[src];return;}console.warn('no art: '+src);};im.src=src+'?b='+BUILD_ID;}}
+// the walk's frame, by the ground they really cover, so a planted foot stays where it is put. Hurried along faster than about 1.7 m a second
+// (the story walks its guides at 2.4) the legs would blur: never more than 18 frames a second, about today's pace, and the feet slip a little
+function pe3Step(id,t,q){const n=npcById(id);if(!n||!n.vis||n.t!==t)return t*q.fps;
+  const w=performance.now(),p=PE3.at[id]||(PE3.at[id]={f:0,x:n.x,z:n.z,w}),s=Math.hypot(n.x-p.x,n.z-p.z);if(s<1)p.f+=Math.min(s*q.fpm,(w-p.w)*.018);p.x=n.x;p.z=n.z;p.w=w;return p.f;}
+if(V3.on){
+  {const _f=frameOf;frameOf=function(name,clip,t){const q=clip==='walk'&&PE3.on[name];return q?q.walk[0]+Math.floor(pe3Step(name,t,q))%q.walk[1]:_f.apply(this,arguments);};}
+  // the drawn mourning clothes, where the recolour was asked for
+  if(typeof cut3Skin==='function'){const _s=cut3Skin;cut3Skin=function(s,kind){const q=kind==='black'&&PE3.on[s];if(!q)return _s.apply(this,arguments);return q.blk||(q.blk={c:IMG[SPR[q.black].src],rows:Array.from({length:12},(_,i)=>i)});};}
+  // nobody sits who has no sitting pose: they stand beside the chair, not on it
+  {const _n=npcSeats;npcSeats=function(){_n.apply(this,arguments);for(const n of npcs){const q=n._seat&&PE3.on[n.def.id];if(q&&!q.sit)n._seat=null;}};}
+  // the night's red eyes on their own eyes, and the pale blank of a bad night over their own face
+  {const _e=npcEyePts;npcEyePts=function(n,X,Y){const fr=n&&n._fr,q=fr&&PE3.on[fr[0]];if(!q)return _e.apply(this,arguments);const d=fr[2]||'S',y=Math.round(Y)+q.eye[0],x=Math.round(X);
+    return d==='N'?[]:d==='S'?[[x+(q.eye[3]===undefined?-5:q.eye[3]),y],[x+(q.eye[4]===undefined?4:q.eye[4]),y]]:[[x+q.eye[d==='W'?1:2],y]];};}
+  {const _m=mindNPCOver;mindNPCOver=function(n,X,Y){const q=PE3.on[n.def.id];return _m.call(this,n,X,q?Y+q.eye[0]+34:Y);};}
+  for(const id of Object.keys(PEOPLE3))pe3Load(id);
+  v3Part('people3');
+}

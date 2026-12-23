@@ -36,6 +36,7 @@ day 2's road home (8-9), then the promises of chapter 2.
 | The cutscenes | `cut3.js` (the player), `cut3scenes.js` | the scenes, the camera, the skip |
 | The Keeper and the Hollow | `keep3.js`, `gifts3.js` | the lamp, the share, the bounds, the hunt, the gifts, Everett's rules |
 | Crafting and the house | `store3.js`, `bench3.js`, `night3.js` | storage, the bench screen and its queue, the night things, the Home rating |
+| The redrawn people | `people3.js`, `spr/v3/people/` | one line a person: their new sheets in place of today's wherever they are drawn, their step and their drawn mourning clothes (art: `tools/art2x/reset/people_f.py`) |
 
 - `tools/build_release.py` `V3FILES` lists the files in load order; a file not written yet is left out. The whole game is one
   script scope, so every top-level name must be unique: start yours with your part's prefix (`t3`, `val3`, `st3`, `tk3`,
