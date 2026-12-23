@@ -795,3 +795,8 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       because it is the one she keeps. Next: the garage, the feed shop, the forge and the parsonage.
   64. THE MAKER'S FIRST ACCESSORIES AND SIX COATS. Round glasses, shades, eyepatch, hoops, scarf and bow, and the cardigan, overalls, vest, apron, jacket
       and barn coat, all beat today's in both critiques. Each goes in after one fix pass. None is at Sun Haven's level yet.
+  65. CAITLYN AND AGNES, ROUND 4. Both beat today's in both critiques and stay in as stand-ins. The pink ends of Caitlyn's hair read as a bag at her hip,
+      so they get one last fix pass; Agnes needs feet that show. After that they are parked, and the last points come later with everybody.
+      Next: Everett, then the other women.
+  66. CHAPTER 3, THE LAMP IN THE WINDOW, STARTS. The builder of the Hollow's nights makes it, because the lamp, the stare and the hunt are its heart,
+      while the chapter builder finishes chapter 2. A player who only wants to farm must have quiet nights.
