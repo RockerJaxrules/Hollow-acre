@@ -18,7 +18,7 @@
    page. ================= */
 const CUT3={scenes:{},sets:{},wides:{},cur:null,ui:null,black:0,speed:1,auto:0,pick:0,manual:false,skins:new Map(),errs:0};
 const CUT3_POSE={reach:['slash',[1,2],.14],kneel:['slash',[1,2,3],.16],earth:['slash',[1,2,3,3,2,1,0],.17,1],up:['hurt',[0,1,0,1],.3],point:['hurt',[1],.2],hush:['spellcast',[0],.2],clasp:['hurt',[4],.2],
-  head:['spellcast',[1,2,3],.16],sit:['sit',[0,1],.9],give:['slash',[1],.2],push:['thrust',[1,2,3,4],.12],write:['spellcast',[0,1],.35]};
+  head:['spellcast',[1,2,3],.16],sit:['sit',[0,1],.9],give:['slash',[1],.2],eat:['slash',[0,0,0,0,1,1,0,0,0],.28],push:['thrust',[1,2,3,4],.12],write:['spellcast',[0,1],.35]};
 const cut3E={lin:u=>u,io:u=>u*u*(3-2*u),out:u=>1-(1-u)*(1-u)*(1-u),in:u=>u*u*u,soft:u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2};
 const cut3Cl=(v,a,b)=>v<a?a:v>b?b:v,cut3Dir=(dx,dz)=>Math.abs(dx)>Math.abs(dz)*1.05?(dx>0?'E':'W'):(dz>0?'S':'N');
 const cut3Tall=()=>VH>VW*1.12;
@@ -408,6 +408,7 @@ function cut3Voice(C,who){if(!A.ok||CUT3.mute)return;const f={mae:270,pip:330,ha
 const cut3N=n=>440*Math.pow(2,(n-69)/12);
 // each cue: beats a minute, and what sounds on beat i (v(note, length, kind, volume, delay))
 const CUT3_MUS={
+  murmur:{b:33,own:1,p(){CUT3_SFX.murmur();}},   // a room full of people talking (not music: it stays this file's)
   wind:{b:12,p(i,v,C){if(A.ok)A.hiss(5.4,.05+.02*Math.sin(i*1.7),'bandpass',320+140*Math.sin(i*2.3),{a:1.8,q:.8});}},
   valley:{b:92,p(i,v){const Ch=[[43,55,59,62],[40,55,59,64],[36,52,55,64],[38,54,57,62]][(i>>3)&3],k=i&7;if(k===0)v(Ch[0],2.6,'triangle',.1);v([Ch[1],Ch[2],Ch[3],Ch[2],Ch[1]+12,Ch[3],Ch[2],Ch[3]][k],1.3,'pluck',.05);
     const m=[74,0,71,0,0,72,74,0, 76,0,74,0,71,0,0,0, 72,0,0,74,76,0,79,0, 78,0,76,0,74,0,0,0][i&31];if(m&&(i&64||i>15))v(m,1.6,'pluck',.045);}},
@@ -419,7 +420,7 @@ const CUT3_MUS={
   harvest:{b:72,p(i,v){const Ch=[[43,59,62,67],[48,60,64,67],[40,59,64,67],[38,57,62,66]][(i>>2)&3];if(!(i&3)){v(Ch[0],3.6,'triangle',.12);for(const n of Ch.slice(1))v(n,3.4,'pad',.03);}const m=[79,0,83,81,79,0,76,0,74,0,79,0,81,0,0,0][i&15];if(m)v(m,1.8,'pluck',.06);}}
 };
 function cut3Mus(C,n,T){if(C.mus===n)return;if(C.mg){const g=C.mg;C.mg=null;try{g.gain.cancelScheduledValues(A.ctx.currentTime);g.gain.setTargetAtTime(0,A.ctx.currentTime,(T===undefined?.9:T)/3);setTimeout(()=>{try{g.disconnect();}catch(e){}},((T||.9)+3)*1000);}catch(e){}}
-  C.mus=n;C.mi=0;C.mt=0;if(typeof mus3Play==='function'){try{mus3Play(n);C.mus3=1;}catch(e){}return;}}
+  C.mus=n;C.mi=0;C.mt=0;const own=CUT3_MUS[n]&&CUT3_MUS[n].own;C.mus3=0;if(typeof mus3Play==='function'){try{mus3Play(own?'':n);C.mus3=own?0:1;}catch(e){}}}
 function cut3MusTick(C){const M=CUT3_MUS[C.mus];if(!M||!A.ok||!A.ctx||CUT3.mute||C.mus3||CUT3.manual)return;const c=A.ctx;if(!C.mg){C.mg=c.createGain();C.mg.gain.value=1;C.mg.connect(A.b7Music||A.master);const w=c.createGain();w.gain.value=C.mus==='organ'?.9:.4;C.mg.connect(w);w.connect(A.verb);C.mt=c.currentTime+.05;C.mi=0;}
   const st=60/M.b;while(C.mt<c.currentTime+.25){const t0=C.mt,out=C.mg;M.p(C.mi++,(n,d,k,vol,dl)=>cut3Play1(out,cut3N(n),d,k,vol,t0+(dl||0)),C);C.mt+=st;if(C.mt<c.currentTime-1)C.mt=c.currentTime;}}
 function cut3Play1(out,f,d,k,vol,t){const c=A.ctx,o=c.createOscillator(),g=c.createGain(),fl=c.createBiquadFilter();fl.type='lowpass';let a=.008;
