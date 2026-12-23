@@ -77,7 +77,8 @@ function kp3House(){const h=HOUSES[0];if(!h||!h.e||h.e.room)return;h.lit=false;c
 const kp3Glow=(r,g,b)=>r>190&&g>95&&!(r<200&&b>60);
 const KP3_ROW={N:0,W:1,S:2,E:3};
 // v: which way it faces (S N NW NE SW SE), 'f'+N W S E for standing free on its own two sticks; lit: the candle in its head
-function kp3CrowCv(v,lit){const key='crow'+v+(lit?1:0);if(KP3.art.has(key))return KP3.art.get(key);const sc=IMG[SPR.scarecrow&&SPR.scarecrow.src],ho=IMG[SPR.hollow&&SPR.hollow.src];if(!sc||!ho||!sc.width||!ho.width)return null;
+// v: S its everyday self on the post, L on the post with its head up, at the lane or at you (S until there's a drawing of it), N its back, NW NE SW SE its head turned; f+N W S E standing free
+function kp3CrowCv(v,lit){if(v==='L')v='S';const key='crow'+v+(lit?1:0);if(KP3.art.has(key))return KP3.art.get(key);const sc=IMG[SPR.scarecrow&&SPR.scarecrow.src],ho=IMG[SPR.hollow&&SPR.hollow.src];if(!sc||!ho||!sc.width||!ho.width)return null;
   const c=document.createElement('canvas');c.width=96;c.height=176;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;
   const dark=()=>{if(lit)return;const d=g.getImageData(0,0,96,64),a=d.data;for(let i=0;i<a.length;i+=4)if(a[i+3]&&kp3Glow(a[i],a[i+1],a[i+2])){const lo=a[i+2]<70;a[i]=lo?44:20;a[i+1]=lo?16:9;a[i+2]=lo?30:20;}g.putImageData(d,0,0);};
   if(v[0]==='f'){g.drawImage(ho,0,(4+KP3_ROW[v[1]])*176,96,176,0,0,96,176);dark();}
@@ -94,8 +95,8 @@ function kp3PostCv(){if(KP3.art.has('post'))return KP3.art.get('post');const c=d
 // which way it stands: at the lane in the morning; round with its back to you once Caitlyn's truck has been; after the will its head is at your window
 function kp3FaceWant(){const st=kp3St(),p=KP3.at||KP3P.post(),w=KP3P.win(),k=kp3S();const house=()=>Math.abs(p.x-w.x)<1.4?'N':(p.x>w.x?'NW':'NE');
   if(k.near>=5)return 'fW';if(k.near>0)return Math.abs(p.x-w.x)<1.6?'fN':p.x>w.x?'fW':'fE';
-  if(KP3.eye){const dx=P.x-p.x,dz=P.z-p.z;return dz<-1?(dx<0?'NW':'NE'):Math.abs(dx)<2.2?'S':dx<0?'SW':'SE';}   // the first walk round the stones: it faces you
-  if(st&&kp3Ch()===1)return st.f&&(st.f.will||st3Done('will'))?house():st3Done('home')?'N':'S';if(!st&&S.day===1)return S.hour>=18.5?house():'S';
+  if(KP3.eye){const dx=P.x-p.x,dz=P.z-p.z;return dz<-1?(dx<0?'NW':'NE'):Math.abs(dx)<2.2?'L':dx<0?'SW':'SE';}   // the first walk round the stones: it faces you
+  if(st&&kp3Ch()===1)return st.f&&(st.f.will||st3Done('will'))?house():st3Done('home')?'N':'L';if(!st&&S.day===1)return S.hour>=18.5?house():'L';
   return k.log[S.day-1]===0||S.day===2?house():'S';}
 // could any of it be on the screen, standing there? A wider margin than the drawing's, so the view moving a step never catches it out
 const kp3Vis=(x,z)=>!S.room&&onScreen(x,z-2.4,118)&&kp3Fov(x,z)>0;const kp3Shown=p=>kp3Vis(p.x,p.z);
@@ -107,7 +108,7 @@ function kp3Crow(){const k=kp3S(),q=kp3Spot(k.near);if(!KP3.at)KP3.at=q;
   scare.vis=false;const seen=!KP3.gone&&kp3Shown(KP3.at);
   if(!seen&&(KP3.at.x!==q.x||KP3.at.z!==q.z)&&!kp3Shown(q))KP3.at=q;   // it changes places, and turns, only while it isn't on the screen
   const want=kp3FaceWant();if(KP3.face===null||(want!==KP3.face&&!kp3Shown(KP3.at)))KP3.face=want;
-  if(kp3Shown(KP3.at)&&!KP3.gone&&Math.hypot(P.x-KP3.at.x,P.z-KP3.at.z)<13)kp3Hint(KP3.face==='S'?'facing':'turned');}
+  if(kp3Shown(KP3.at)&&!KP3.gone&&Math.hypot(P.x-KP3.at.x,P.z-KP3.at.z)<13)kp3Hint(KP3.face==='S'||KP3.face==='L'?'facing':'turned');}
 function kp3CrowDraw(D){if(S.room||S.mode==='title'){KP3.a=0;return;}const k=kp3S(),p=KP3P.post(),q=KP3.at,on=!!q&&!KP3.gone,home=on&&!k.near;
   if(!home&&onScreen(p.x,p.z-2.4,80)){const al=kp3Fov(p.x,p.z),c=kp3PostCv();if(al>0)D.push({z:p.z,mind:1,draw(){const X=Math.round(sx(p.x)),Y=Math.round(sz(p.z));ctx2.globalAlpha=al;shadow(X,Y,5);ctx2.drawImage(c,X-48,Y-171);ctx2.globalAlpha=1;kp3HungDraw(X,Y,al);}});}
   KP3.a=0;if(!on||!onScreen(q.x,q.z-2.4,80))return;const al=kp3Fov(q.x,q.z),c=kp3CrowCv(KP3.face||'S',KP3.lit);if(!c||al<=0)return;KP3.a=al;kp3Trace('crow',q.x,q.z,(KP3.face||'S'),al);
@@ -185,11 +186,14 @@ function kp3HungDraw(X,Y,al){const h=kp3S().hung,d=h&&KP3_HUNG[h.k];if(!d)return
 function kp3HungTake(){const k=kp3S(),h=k.hung;if(!h)return;startAnim('grab',.6,KP3P.post(),()=>{if(!k.hung)return;k.hung=null;kp3Say(h.k==='can'?'You untie your watering can. It’s empty.':h.k==='hat'?'You untie your hat. There’s straw in it.':'You untie your glove. It’s been tied very neatly.',3);SFX.page&&SFX.page();});}
 
 // ================= the small lamp on the HUD: lit or not, and how much of the night is in it
+// where it goes: under the day panel, or under whatever is already there (on a phone held upright the goal runs right across, up to three lines of it, with your chips below)
+function kp3ChipAt(r){const x=Math.round(r.left)+4,W=44,H=42;let y=Math.round(r.bottom)+9;const L=[];for(const n of document.querySelectorAll('#objective,#inv>*,#stat,#fsX')){const b=n.getBoundingClientRect();if(b.width&&b.height)L.push(b);}
+  for(let i=0;i<6;i++){const b=L.find(b=>b.left<x+W+5&&b.right>x-5&&b.top<y+H+5&&b.bottom>y-5);if(!b)break;y=Math.round(b.bottom)+10;}return [x,y];}
 function kp3Chip(){const hud=$('hud'),ck=$('clock');if(!hud||!ck)return;let e=KP3.chip;if(!e){e=KP3.chip=document.createElement('button');e.type='button';e.id='cLamp';e.title='The lamp in the window';e.setAttribute('aria-label','The lamp in the window');e.innerHTML='<canvas width="11" height="14"></canvas><i><b></b></i>';
     const st=document.createElement('style');st.textContent='#cLamp{position:fixed;display:none;gap:7px;align-items:center;padding:5px 8px;border:0;margin:0;background:#2a1a0e;box-shadow:0 0 0 2px #1a0e06,0 0 0 4px #b8762c;cursor:pointer;pointer-events:auto;z-index:20}#cLamp canvas{width:22px;height:28px;image-rendering:pixelated;flex:none}#cLamp i{display:block;width:6px;height:26px;background:#120c08;box-shadow:0 0 0 1px #5a4026;position:relative;overflow:hidden}#cLamp b{position:absolute;left:0;right:0;bottom:0;background:#e0a040}#cLamp.out b{background:#6a5640}#cLamp.low b{background:#c8402a}#cLamp.low canvas{animation:kp3b .9s steps(2) infinite}@keyframes kp3b{50%{opacity:.4}}';document.head.appendChild(st);
     e.addEventListener('click',ev=>{ev.stopPropagation();const L=kp3S().lamp;if(typeof gf3Book==='function'&&S.mode==='play'&&!S.paused){e.blur();gf3Book('tonight');return;}kp3Say(L.lit?(L.oil>=kp3ToDawn()?'The window lamp’s lit. There’s oil in it to see the morning.':`The window lamp’s lit. About ${Math.max(1,Math.round(L.oil))} hours of oil left in it.`):'The window lamp’s out.',2.6);e.blur();});hud.appendChild(e);}
-  const L=kp3S().lamp,known=!!kp3S().seen.lit,r=ck.getBoundingClientRect(),low=L.lit&&S.hour>=KP3_DUSK&&L.oil<kp3ToDawn()-.05,k=[known,L.lit,Math.ceil(L.oil/KP3_FULL*18),low,Math.round(r.left),Math.round(r.bottom)].join();if(k===KP3.chipK||!r.width)return;KP3.chipK=k;
-  e.style.display=known?'flex':'none';e.style.left=Math.round(r.left)+4+'px';e.style.top=Math.round(r.bottom)+9+'px';e.classList.toggle('out',!L.lit);e.classList.toggle('low',!!low);const c=e.firstChild,g=c.getContext('2d');g.clearRect(0,0,11,14);g.drawImage(kp3TinCv(L.lit),0,0);e.querySelector('b').style.height=Math.round(clamp(L.oil/KP3_FULL,0,1)*100)+'%';}
+  const L=kp3S().lamp,known=!!kp3S().seen.lit,r=ck.getBoundingClientRect(),low=L.lit&&S.hour>=KP3_DUSK&&L.oil<kp3ToDawn()-.05,at=known&&r.width?kp3ChipAt(r):[0,0],k=[known,L.lit,Math.ceil(L.oil/KP3_FULL*18),low,at].join();if(k===KP3.chipK||!r.width)return;KP3.chipK=k;
+  e.style.display=known?'flex':'none';e.style.left=at[0]+'px';e.style.top=at[1]+'px';e.classList.toggle('out',!L.lit);e.classList.toggle('low',!!low);const c=e.firstChild,g=c.getContext('2d');g.clearRect(0,0,11,14);g.drawImage(kp3TinCv(L.lit),0,0);e.querySelector('b').style.height=Math.round(clamp(L.oil/KP3_FULL,0,1)*100)+'%';}
 
 // ================= the hunt. It is one thing, standing somewhere, and you can only hold it: while any of it is drawn it is a picture, one place
 // and one pose. When none of it is, it walks: round to where you aren't looking, and in, as far as the light lets it.
@@ -287,7 +291,7 @@ function kp3Caught(W){if(S.mode!=='play')return;const k=kp3S();S.mode='scare';S.
   setTimeout(()=>fade(1),340);setTimeout(()=>{const e=S.energyMax;k.hung=k.hung||{k:['glove','hat','can'][(k.caught-1)%3],day:S.day};const d=KP3P.door();S.room=null;newDay(home?'You wake in your bed at dawn, on top of the covers. There’s straw in it.':'You wake at dawn, where you fell. There’s straw down your collar.',home?[d.x,d.z+1.3]:[at.x,at.z]);S.energy=Math.round(e*.5);S.hp=Math.max(S.hp,1);kp3Slot();try{updateHud();}catch(x){}
     fade(0);S.mode='play';v3Tell('dawn',{day:S.day,caught:1});setTimeout(()=>{if(S.mode==='play'&&k.hung)kp3Say(`${KP3_HUNG[k.hung.k][0].replace(/^y/,'Y')} is hanging on its post.`,3.6);},6200);try{saveGame(true);}catch(x){}},2300);}
 function kp3Slot(){if(kp3S().hung&&kp3S().hung.k==='can')S.water=0;}
-function kp3Reset(){Object.assign(KP3,{at:null,face:null,w:null,walk:null,gone:0,eye:0,lit:0,dusk1:0,blind:0,fov:0,lock:0,wait:null,wl:null,say:null,bl:{},hs:null});HZ4.quiet=0;HZ4.gutT=0;}
+function kp3Reset(){document.documentElement.classList.remove('kp3face');Object.assign(KP3,{at:null,face:null,w:null,walk:null,gone:0,eye:0,lit:0,dusk1:0,blind:0,fov:0,lock:0,wait:null,wl:null,say:null,bl:{},hs:null});HZ4.quiet=0;HZ4.gutT=0;}
 
 // ================= how the hunt looks: the thing itself, its candle, the dark at your back, your shadow lying the wrong way
 function kp3WDraw(D){const W=KP3.w;if(!W||S.room||S.mode==='title')return;const m=SPR.hollow,im=m&&IMG[m.src];if(!im||!im.width)return;const al=onScreen(W.x,W.z-2.4,90)?kp3Fov(W.x,W.z):0;KP3.wa=al;if(al<=0){if(W.eyeT>0&&W.stk){const k=Math.min(1,W.eyeT*4,(1.1-W.eyeT)*5),r=4+W.row%4;kp3Trace('sticks',W.x,W.z,'s',k);D.push({z:W.z,mind:1,draw(){ctx2.globalAlpha=k;ctx2.drawImage(im,0,r*176+134,96,42,Math.round(sx(W.x))-48,Math.round(sz(W.z))-(m.ay||171)+134,96,42);ctx2.globalAlpha=1;}});}return;}kp3Trace('walk',W.x,W.z,W.row+'/'+W.f,al);
@@ -297,11 +301,12 @@ function kp3HuntLight(t,L){const W=KP3.w,fl=.86+.09*Math.sin(t*9.3)+.05*Math.sin
   if(KP3.lit&&KP3.a>0&&KP3.at){const X=sx(KP3.at.x),Y=sz(KP3.at.z)-141;glowAt(X,Y,26,[255,150,50],.7*L*fl*KP3.a);}
   if(!W)return;const r=W.row%4,[hx,hy]=KP3_HEAD[r],X=sx(W.x)+(W.row>=16&&r%2?hx*4:hx),Y=sz(W.z)-(W.row>=16?122:hy);
   if(KP3.wa>0){if(r){glowAt(X,Y,13,[255,190,90],.95*L*fl*KP3.wa);glowAt(X,Y,64,[255,120,40],.4*L*fl*KP3.wa);}glowAt(sx(W.x),sz(W.z)-60,70,[120,96,150],.16*L*KP3.wa);}
+  else if(W.eyeT>0&&W.stk){const k=Math.min(1,W.eyeT*4,(1.1-W.eyeT)*5);glowAt(sx(W.x),sz(W.z)-8,30,[214,150,84],.62*k);glowAt(sx(W.x),sz(W.z)-2,12,[230,170,100],.4*k);}
   else if(W.eyeT>0&&!W.stk&&onScreen(W.x,W.z-4.4,0)){const k=Math.min(1,W.eyeT*5,(.78-W.eyeT)*8);kp3Trace('eyes',W.x,W.z,'e',k);glowAt(X-6,Y,6,[255,150,50],k);glowAt(X+6,Y+3,5,[255,130,40],.9*k);glowAt(X-6,Y,2.4,[255,240,190],k);glowAt(X+6,Y+3,2,[255,230,170],k);}}
 // the candle in its head, drawn over the dark: only the cut holes, nothing round them
 function kp3LitCv(row,f){const key='lit'+row+'/'+f;if(KP3.art.has(key))return KP3.art.get(key);const m=SPR.hollow,im=m&&IMG[m.src];if(!im||!im.width)return null;const c=document.createElement('canvas');c.width=96;c.height=80;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,f*96,row*176,96,80,0,0,96,80);const d=g.getImageData(0,0,96,80),a=d.data;let n=0;for(let i=0;i<a.length;i+=4)if(a[i+3]&&a[i]>200&&a[i+1]>112)n++;else a[i+3]=0;g.putImageData(d,0,0);KP3.art.set(key,n?c:null);return n?c:null;}
 function kp3Candle(){const W=KP3.w,t=performance.now()/1000,fl=.82+.1*Math.sin(t*9.3)+.08*Math.sin(t*15.1);const at=(row,f,x,z,a)=>{const c=kp3LitCv(row,f);if(!c||a<=0)return;ctx2.save();ctx2.globalAlpha=a*fl*clamp(nightK*1.6+.25,0,1);ctx2.drawImage(c,Math.round(sx(x))-48,Math.round(sz(z))-171);ctx2.restore();};
-  if(W&&!S.room&&KP3.wa>0)at(W.row,W.f,W.x,W.z,KP3.wa);if(KP3.lit&&KP3.a>0&&KP3.at&&KP3.face!=='N'){const v=KP3.face||'S',r=v==='S'?6:v[1]==='E'?7:5,c=kp3LitCv(r,0);if(c){ctx2.save();ctx2.globalAlpha=KP3.a*fl*clamp(nightK*1.6+.25,0,1);ctx2.drawImage(c,Math.round(sx(KP3.at.x))-48+(r===7?-4:r===5?4:0),Math.round(sz(KP3.at.z))-171);ctx2.restore();}}}
+  if(W&&!S.room&&KP3.wa>0)at(W.row,W.f,W.x,W.z,KP3.wa);if(KP3.lit&&KP3.a>0&&KP3.at&&KP3.face!=='N'){const v=KP3.face||'S',r=v==='S'||v==='L'?6:v[1]==='E'?7:5,c=kp3LitCv(r,0);if(c){ctx2.save();ctx2.globalAlpha=KP3.a*fl*clamp(nightK*1.6+.25,0,1);ctx2.drawImage(c,Math.round(sx(KP3.at.x))-48+(r===7?-4:r===5?4:0),Math.round(sz(KP3.at.z))-171);ctx2.restore();}}}
 // your shadow, thrown by the candle behind you: long and soft while it's far, short and black when it isn't
 function kp3Shadow(){const W=KP3.w;if(!W||S.room)return;const d=Math.hypot(P.x-W.x,P.z-W.z);if(d>9.5||kp3Vis(W.x,W.z)||!(KP3.walk||W.mode==='come'))return;const u=1-d/9.5,l=(1.1+d*.42)*PPM,a=Math.atan2(P.z-W.z,P.x-W.x),X=sx(P.x),Y=sz(P.z);
   ctx2.save();ctx2.translate(X,Y-1);ctx2.scale(1,.82);ctx2.rotate(a);const al=.2+.5*u;for(let i=0;i<3;i++){const e=(2-i)*(1.6-u);ctx2.fillStyle=`rgba(8,6,14,${(al/2.4).toFixed(3)})`;ctx2.beginPath();ctx2.moveTo(0,-4-e);ctx2.lineTo(l*.72,-8-e*2);ctx2.lineTo(l*.8,-3.5-e);ctx2.lineTo(l*.8,3.5+e);ctx2.lineTo(l*.72,8+e*2);ctx2.lineTo(0,4+e);ctx2.fill();ctx2.beginPath();ctx2.ellipse(l*.9,0,l*.11+3+e,5.5+e,0,0,6.3);ctx2.fill();}ctx2.restore();}
@@ -310,6 +315,10 @@ function kp3ShadeCv(){if(KP3.art.has('shade'))return KP3.art.get('shade');const 
 function kp3Shade(){if(S.mode!=='title'&&S.mode!=='cine'&&!S.room)kp3Candle();if(KP3.fov<=.02||S.room||S.mode==='title'||S.mode==='cine')return;const r=Math.hypot(VW,VH)*1.02,a=kp3Bearing();KP3.sa=KP3.sa==null?a:KP3.sa+hzWrap(a-KP3.sa)*.35;ctx2.save();ctx2.translate(sx(P.x),sz(P.z)-14);ctx2.rotate(KP3.sa);ctx2.imageSmoothingEnabled=true;ctx2.globalAlpha=KP3.fov*(.62+.2*nightK);ctx2.drawImage(kp3ShadeCv(),-r,-r,r*2,r*2);ctx2.restore();
   if(KP3.blind>0){ctx2.fillStyle=`rgba(4,3,8,${Math.min(.94,KP3.blind*4)})`;ctx2.fillRect(0,0,VW,VH);}
   const v=KP3.say;if(v){const u=(performance.now()-v.at)/1000;if(u>3.6)KP3.say=null;else{const X=clamp(sx(v.x),70,VW-70),Y=clamp(sz(v.z)-60,40,VH-60);ctx2.save();ctx2.font='10px "Hollow Pixel",monospace';ctx2.textAlign='center';ctx2.globalAlpha=Math.min(1,u*2,(3.6-u)*1.4)*.9;ctx2.fillStyle='#0a0810';for(const [i,j] of [[-1,0],[1,0],[0,1],[0,-1]])ctx2.fillText(v.t,X+i,Y+j);ctx2.fillStyle='#b9b2c6';ctx2.fillText(v.t,X,Y);ctx2.restore();}}}
+
+// you turn round, and the view lifts to take all of it in, from the ground up; turn away and it settles back
+function kp3Cam(fx,fz){const W=KP3.w,n=performance.now(),dt=Math.min(.05,(n-(KP3.camT||n))/1000);KP3.camT=n;let x=0,z=0;if(W&&S.mode==='play'&&!S.room&&kp3Vis(W.x,W.z)){const hz=Math.min(3.1,Math.max(0,(70-((W.z-fz)*PPM+VH*.56-171))/PPM));z=-hz;x=clamp((W.x-fx)*.22,-1.6,1.6);}
+  const c=KP3.cam||(KP3.cam=[0,0]),k=1-Math.exp(-dt*(x||z?3.4:2.2));c[0]+=(x-c[0])*k;c[1]+=(z-c[1])*k;if(!x&&!z&&Math.abs(c[0])+Math.abs(c[1])<.02)c[0]=c[1]=0;return c[0]||c[1]?[fx+c[0],fz+c[1]]:null;}
 
 // ================= the face at the glass (CH03.md, scene 15). The lamp's out, and it's come to the window. You hold it there with your eyes until it's light
 // when it comes: the lamp dies while you're in, or you've let it go four nights and the window's dark, or the one night the lamp's own seam gives out
@@ -344,11 +353,12 @@ function kp3FaceCv(){if(KP3F.face)return KP3F.face;const {W,H}=SC,b=scareBase(),
   const l=lit.getContext('2d'),w2=l.createRadialGradient(96,176,6,96,150,100);w2.addColorStop(0,'#e88a2c');w2.addColorStop(.5,'#b4531a');w2.addColorStop(1,'#6a240c');const gr=l.createRadialGradient(96,178,5,96,152,98);gr.addColorStop(0,'#fff8d4');gr.addColorStop(.25,'#ffdc70');gr.addColorStop(.6,'#f89a28');gr.addColorStop(1,'#c4480e');
   all.forEach(q=>{l.save();l.beginPath();q.forEach(([x,y],i)=>i?l.lineTo(x,y):l.moveTo(x,y));l.closePath();l.clip();l.fillStyle=w2;l.fillRect(0,0,W,H);l.fillStyle=gr;poly(l,q.map(([x,y])=>[x+(x<96?3:-3),y+(q===M?4:5)]));l.restore();});
   return KP3F.face={base,lit,mask,all};}
+// (its edges close in by themselves, so the page's own dark ring for a high fear waits: the two together would cover its eyes)
 function kp3Face(o){o=o||{};if(S.mode!=='play'&&!o.force)return false;const k=kp3S(),short=typeof fearMode==='function'&&fearMode()!=='full';k.seen.face=k.seen.face||S.day;KP3.hs=null;k.lamp.lit=0;KP3.chipK='';
   const F=KP3.f={t:o.t||0,T:o.T||(short?30:70),short,n:o.n||0,ph:o.again?'stare':'in',pt:0,L:[0,0],off:0,imm:0,wet:0,lid:[0,0],lidAt:[-9,-9],eye:[0,0],cand:1,near:0,vx:0,vy:0,dx:0,dy:0,h0:o.again?k.face.h0:S.hour,shk:0,crk:[],ptr:null,kb:0,pi:0,msg:'',msgT:0,done:o.done,save:0,blk:0,pad:[]};
-  F.near=F.n;for(let i=0;i<F.n;i++)F.crk.push(i);k.face={day:S.day,t:F.t,n:F.n,h0:F.h0};S.mode='play';if(!o.again)try{saveGame(true);}catch(e){}S.mode='cine';for(const q in keys)keys[q]=false;try{$('hud').hidden=true;$('buttons').hidden=true;$('skip').hidden=true;}catch(e){}
+  document.documentElement.classList.add('kp3face');F.near=F.n;for(let i=0;i<F.n;i++)F.crk.push(i);k.face={day:S.day,t:F.t,n:F.n,h0:F.h0};S.mode='play';if(!o.again)try{saveGame(true);}catch(e){}S.mode='cine';for(const q in keys)keys[q]=false;try{$('hud').hidden=true;$('buttons').hidden=true;$('skip').hidden=true;}catch(e){}
   F.pulls=[[.18,1,.35,'knock'],[.44,-1,.2,short?'':'stool'],[.68,.2,1,'tuck']].filter(q=>q[3]);
-  if(!KP3F.ui){const u=KP3F.ui=document.createElement('div');u.id='kp3Eyes';u.innerHTML='<button type="button"></button><button type="button"></button>';const st=document.createElement('style');st.textContent='#kp3Eyes{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:none;justify-content:space-between;padding:0 16px;z-index:30;pointer-events:none}#kp3Eyes button{pointer-events:auto;min-width:118px;min-height:54px;font:16px/1.1 "Hollow Pixel",monospace;color:#d8c8a8;background:rgba(18,12,10,.82);border:0;box-shadow:0 0 0 2px #0a0606,0 0 0 4px #5a4026;touch-action:none}#kp3Eyes button.go{color:#fff2c8;box-shadow:0 0 0 2px #0a0606,0 0 0 4px #e0a040}#kp3Eyes button small{display:block;font-size:12px;color:#94836a;margin-top:3px}';document.head.appendChild(st);document.body.appendChild(u);
+  if(!KP3F.ui){const u=KP3F.ui=document.createElement('div');u.id='kp3Eyes';u.innerHTML='<button type="button"></button><button type="button"></button>';const st=document.createElement('style');st.textContent='.kp3face #fearVig{opacity:0!important}#kp3Eyes{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:none;justify-content:space-between;padding:0 16px;z-index:30;pointer-events:none}#kp3Eyes button{pointer-events:auto;min-width:118px;min-height:54px;font:16px/1.1 "Hollow Pixel",monospace;color:#d8c8a8;background:rgba(18,12,10,.82);border:0;box-shadow:0 0 0 2px #0a0606,0 0 0 4px #5a4026;touch-action:none}#kp3Eyes button.go{color:#fff2c8;box-shadow:0 0 0 2px #0a0606,0 0 0 4px #e0a040}#kp3Eyes button small{display:block;font-size:12px;color:#94836a;margin-top:3px}';document.head.appendChild(st);document.body.appendChild(u);
     [...u.children].forEach((b,i)=>{b.setAttribute('aria-label',i?'Blink your right eye':'Blink your left eye');b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();kp3Lid(i);});b.addEventListener('click',e=>{e.stopPropagation();if(e.detail===0)kp3Lid(i);});b.addEventListener('contextmenu',e=>e.preventDefault());});}
   const pad=typeof GP!=='undefined'&&GP.mode==='pad',hint=pad?['LB','RB']:TOUCH?['','']:['Q','E'];[...KP3F.ui.children].forEach((b,i)=>b.innerHTML=(i?'Right eye':'Left eye')+(hint[i]?`<small>${hint[i]}</small>`:''));KP3F.ui.style.display='flex';
   cine={kp3:1,hidePlayer:true,update:kp3FaceStep,custom:kp3FaceDraw};if(!o.again){A.ok&&A.hiss(.9,.05,'bandpass',420,{q:2});v3Tell('hollow',{phase:'face'});}fade(0);return true;}
@@ -363,7 +373,7 @@ function kp3Lid(i){const F=KP3.f;if(!F||F.ph!=='stare')return;const now=F.pt;if(
 // you looked away, or blinked: it's nearer, and there's a crack in a pane. The third time is the last you know
 function kp3Slip(why){const F=KP3.f;if(F.imm>0)return;F.n++;F.imm=2.2;F.off=0;F.shk=.5;F.wet=Math.min(F.wet,.3);F.eye=[0,0];F.blk=.22;F.crk.push(F.n-1);if(A.ok){for(let i=0;i<4;i++)A.tone(2400+Math.random()*900,.04,'square',.03,{delay:i*.07+Math.random()*.03});A.tone(46,.9,'sine',.16,{});}fearAdd(14,'scare');
   if(F.n>=3){F.ph='lost';F.pt=0;return;}kp3FaceMsg(F.n===1?(why||'')+' It’s closer.':'Don’t look away again.',2.6);}
-function kp3FaceEnd(held){const k=kp3S(),F=KP3.f;k.face=null;KP3.f=null;cine=null;KP3F.ui.style.display='none';KP3.seam=0;$('hud').hidden=false;$('buttons').hidden=false;
+function kp3FaceEnd(held){document.documentElement.classList.remove('kp3face');const k=kp3S(),F=KP3.f;k.face=null;KP3.f=null;cine=null;KP3F.ui.style.display='none';KP3.seam=0;$('hud').hidden=false;$('buttons').hidden=false;
   if(held){k.stared=S.day;k.held=(k.held||0)+1;k.seen.wax=S.day+1;v3Tell('hollow',{phase:'held'});S.mode='trans';fade(1);setTimeout(()=>{const d=KP3P.door();S.room=null;newDay('It was at the glass till the sun came up.',[d.x,d.z+1.3]);S.energy=Math.round(S.energyMax*.6);try{updateHud();}catch(e){}fade(0);S.mode='play';v3Tell('dawn',{day:S.day,held:1});try{saveGame(true);}catch(e){}F&&F.done&&F.done(true);},900);}
   else{S.mode='play';kp3Caught(null);F&&F.done&&F.done(false);}}
 function kp3FaceStep(dt){const F=KP3.f;if(!F||S.paused)return;F.pt+=dt;F.msgT-=dt;const k=kp3S();
@@ -381,7 +391,7 @@ function kp3FaceStep(dt){const F=KP3.f;if(!F||S.paused)return;F.pt+=dt;F.msgT-=d
   // what pulls: a sound first, then the view drifts toward it
   const P0=F.pulls[F.pi];if(P0&&F.t>P0[0]*F.T){F.pi++;F.pull={t:0,x:P0[1],y:P0[2],k:P0[3]};if(A.ok){if(P0[3]==='knock')for(let i=0;i<3;i++)A.tone(96,.12,'sine',.22,{delay:i*.55,pan:.7});else if(P0[3]==='stool'){A.hiss(.09,.25,'lowpass',900,{pan:-.7});A.tone(120,.2,'square',.05,{pan:-.7});A.hiss(.07,.12,'lowpass',700,{pan:-.7,delay:.22});}else for(let i=0;i<4;i++)A.tone(560,.34,'triangle',.028,{slide:690,delay:i*.5});}
     kp3FaceMsg({knock:'Three knocks, at the door behind you.',stool:'Behind you, the stool falls over.',tuck:'Something whines, by your legs. Then it stops.'}[P0[3]],3.2);}
-  let tx=Math.sin(F.t*.61)*.1+Math.sin(F.t*1.37)*.05,ty=Math.sin(F.t*.83+1)*.07;if(F.pull){const q=F.pull;q.t+=dt;const u=clamp((q.t-.5)/1.6,0,1)*clamp((6.4-q.t)/1.6,0,1);tx-=q.x*u*.62;ty-=q.y*u*.5;if(q.t>6.5)F.pull=null;}
+  const tall=VH>VW;let tx=(Math.sin(F.t*.61)*.1+Math.sin(F.t*1.37)*.05)*(tall?.4:1),ty=Math.sin(F.t*.83+1)*(tall?.05:.07);if(F.pull){const q=F.pull;q.t+=dt;const u=clamp((q.t-.5)/1.6,0,1)*clamp((6.4-q.t)/1.6,0,1);if(tall){tx-=q.x*u*.04;ty+=(q.x<0?1:-1)*u*.32;}else{tx-=q.x*u*.62;ty-=q.y*u*.5;}if(q.t>6.5)F.pull=null;}
   F.dx+=(tx-F.dx)*Math.min(1,dt*2.6);F.dy+=(ty-F.dy)*Math.min(1,dt*2.6);
   // are you on it?
   const ax=(F.L[0]-F.dx)*(VW>VH?VW/VH:1),ay=(F.L[1]-F.dy)*(VH>VW?VH/VW:1),on=Math.hypot(ax,ay)<.52+.06*F.n;F.on=on;
@@ -395,10 +405,10 @@ function kp3FaceStep(dt){const F=KP3.f;if(!F||S.paused)return;F.pt+=dt;F.msgT-=d
 function kp3FaceDraw(g0){const F=KP3.f;if(!F){g0.fillStyle='#000';g0.fillRect(0,0,VW,VH);return;}const w=Math.ceil(VW/2),h=Math.ceil(VH/2);let c=KP3F.cv;if(!c||c.width!==w||c.height!==h){c=KP3F.cv=document.createElement('canvas');c.width=w;c.height=h;}const g=c.getContext('2d');g.imageSmoothingEnabled=false;
   const now=performance.now()/1000,p=clamp(F.t/F.T,0,1),dawn=F.ph==='dawn'?1:clamp((p-.7)/.3,0,1),fl=.92+.05*Math.sin(now*9)+.03*Math.sin(now*17.3),stare=F.ph==='stare';
   let cn=F.ph==='in'?0:F.ph==='lost'?0:F.ph==='dawn'?Math.max(0,.06-F.pt*.1):F.cand;cn*=fl;const sh=F.shk>0?Math.round((Math.random()-.5)*F.shk*8):0;
-  const tall=h>w,ox=Math.round((stare||F.ph==='lost'?F.dx*w*.5:0)+sh),oy=Math.round((stare||F.ph==='lost'?F.dy*h*.5:0)-(tall?h*.06:0)),cx=w/2+ox,cy=h*.47+oy;
+  const tall=h>w,sl=tall?11:15,ww=Math.round(tall?Math.min(w-2*sl-20,h*.6):Math.min(w*.6,h*1.04)),wh=Math.round(Math.min(ww*(tall?1.18:.86),h*.86)),room=tall?(w-ww)/2-sl-4:1e9,ox=Math.round(clamp((stare||F.ph==='lost'?F.dx*w*.5:0)+sh,-room,room)),oy=Math.round((stare||F.ph==='lost'?F.dy*h*.5:0)-(tall?h*.06:0)),cx=w/2+ox,cy=h*.47+oy;
   // the room: a wall with no light on it but what comes through the glass
   const lum=Math.max(cn*.5,dawn*.5);g.fillStyle=`rgb(${8+lum*44|0},${6+lum*24|0},${9+lum*16+dawn*12|0})`;g.fillRect(0,0,w,h);for(let y=0;y<h;y+=9){g.fillStyle=`rgba(0,0,0,.28)`;g.fillRect(0,y+((oy%9)+9)%9,w,1);}
-  const near=F.near,ww=Math.round(Math.min(w*(tall?.84:.6),h*1.04)),wh=Math.round(Math.min(ww*(tall?1.18:.86),h*.86)),x0=Math.round(cx-ww/2),y0=Math.round(cy-wh/2);
+  const near=F.near,x0=Math.round(cx-ww/2),y0=Math.round(cy-wh/2);
   // outside the glass
   g.save();g.beginPath();g.rect(x0,y0,ww,wh);g.clip();const mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k|0),sk=k=>k<.5?mix([5,6,14],[52,58,74],k*2):mix([52,58,74],[214,170,160],k*2-1),lo=mix([4,5,10],[240,190,150],dawn);const sg=g.createLinearGradient(0,y0,0,y0+wh);sg.addColorStop(0,`rgb(${sk(dawn*.72)})`);sg.addColorStop(1,`rgb(${lo})`);g.fillStyle=sg;g.fillRect(x0,y0,ww,wh);
   const gone=F.ph==='dawn'&&F.pt>3;
@@ -422,9 +432,9 @@ function kp3FaceDraw(g0){const F=KP3.f;if(!F){g0.fillStyle='#000';g0.fillRect(0,
   g.restore();
   // the frame, the bars, the sill with the dead lamp on it
   const fr=(x,y,W_,H_)=>{const k=.3+lum*1.5;g.fillStyle=`rgb(${Math.min(120,62*k)|0},${Math.min(90,42*k)|0},${Math.min(70,30*k)|0})`;g.fillRect(x,y,W_,H_);g.fillStyle='rgba(0,0,0,.45)';g.fillRect(x,y+H_-1,W_,1);g.fillRect(x+W_-1,y,1,H_);};
-  fr(x0-9,y0-9,ww+18,9);fr(x0-9,y0,9,wh);fr(x0+ww,y0,9,wh);fr(x0+(ww>>1)-2,y0,4,wh);fr(x0,y0+(wh>>1)-2,ww,4);fr(x0-15,y0+wh,ww+30,8);const tin=kp3TinCv(0);g.drawImage(tin,x0+ww-26,y0+wh-26,22,28);
-  // the grin it throws on your blanket
-  const by=y0+wh+16;if(by<h){g.fillStyle=`rgb(${14+lum*60|0},${12+lum*36|0},${18+lum*34|0})`;g.fillRect(0,by,w,h-by);for(let x=-20;x<w+20;x+=16){g.fillStyle='rgba(0,0,0,.22)';g.fillRect(x+((ox%16)+16)%16,by,1,h-by);}if(cn>.05&&F.ph!=='in'){g.save();g.beginPath();g.rect(0,by,w,h-by);g.clip();g.globalAlpha=.55*Math.min(1,cn);const fc=kp3FaceCv();g.globalCompositeOperation='lighter';g.drawImage(fc.lit,18,136,156,72,cx-ww*.66,by+(h-by>90?10:-6),ww*1.32,Math.min(ww*.7,Math.max(24,h-by+4)));g.restore();}}
+  fr(x0-9,y0-9,ww+18,9);fr(x0-9,y0,9,wh);fr(x0+ww,y0,9,wh);fr(x0+(ww>>1)-2,y0,4,wh);fr(x0,y0+(wh>>1)-2,ww,4);fr(x0-sl,y0+wh,ww+sl*2,8);const tin=kp3TinCv(0);g.drawImage(tin,x0+ww-26,y0+wh-26,22,28);
+  // what its candle throws on your blanket: warm and shapeless, and thinner as the candle goes down
+  const by=y0+wh+16;if(by<h){g.fillStyle=`rgb(${14+lum*60|0},${12+lum*36|0},${18+lum*34|0})`;g.fillRect(0,by,w,h-by);for(let x=-20;x<w+20;x+=16){g.fillStyle='rgba(0,0,0,.22)';g.fillRect(x+((ox%16)+16)%16,by,1,h-by);}if(cn>.05&&F.ph!=='in'){const R=ww*.8,q=g.createRadialGradient(0,0,0,0,0,R),a=.3*Math.min(1,cn);q.addColorStop(0,`rgba(255,150,60,${a})`);q.addColorStop(.5,`rgba(220,100,34,${a*.45})`);q.addColorStop(1,'rgba(160,60,20,0)');g.save();g.beginPath();g.rect(0,by,w,h-by);g.clip();g.translate(cx,by);g.scale(1,.62);g.fillStyle=q;g.fillRect(-R,0,R*2,R);g.restore();}}
   // your own eyes: the edges close in, the water, the lids
   const vg=g.createRadialGradient(w/2,h/2,Math.min(w,h)*(.5-.16*(stare?p:0)-.04*F.n),w/2,h/2,Math.hypot(w,h)*.56);vg.addColorStop(0,'rgba(2,1,4,0)');vg.addColorStop(1,`rgba(2,1,4,${F.ph==='dawn'?.5:.94})`);g.fillStyle=vg;g.fillRect(0,0,w,h);
   g0.imageSmoothingEnabled=false;g0.globalAlpha=1;g0.drawImage(c,0,0,w,h,0,0,w*2,h*2);
@@ -502,6 +512,7 @@ if(V3.on){
   {const _i=interiorLight;interiorLight=function(L){_i.apply(this,arguments);if(S.room!=='cabin')return;kp3GlowIn(L);const f=kp3Flame(performance.now()/1000),s=kp3Sill();if(!f||!s)return;const X=sx(s.x),Y=sz(s.z)-46;glowAt(X,Y,18,[255,236,180],.95*L*f);glowAt(X,Y+16,130,[255,184,100],.62*L*f);};}
   {const _m=mindScreen;mindScreen=function(){const r=_m.apply(this,arguments);kp3Shade();return r;};}
   {const _a=startAnim;startAnim=function(c){try{if((c==='hoe'||c==='axe'||c==='pick')&&KP3.w&&KP3.w.d<3&&kp3Vis(KP3.w.x,KP3.w.z)&&!KP3.walk){const k=kp3S(),n=!k.seen.swung;k.seen.swung=k.seen.swung||S.day;setTimeout(()=>{A.ok&&A.tone(90,.2,'sine',.12,{});for(let i=0;i<7;i++)parts.push({x:KP3.w?KP3.w.x:P.x,z:KP3.w?KP3.w.z:P.z,y:1.6,vx:(Math.random()-.5)*1.6,vz:.3,vy:1,t:0,life:1,col:'#b8944c',size:2});if(n)kp3Say('It’s like hitting a sack. It doesn’t even turn its head.',3);},420);}}catch(e){}return _a.apply(this,arguments);};}
+  {const _w=typeof w52Cam==='function'?w52Cam:null;w52Cam=function(fx,fz){const c=_w&&_w.apply(this,arguments);return c||kp3Cam(fx,fz);};}
   if(typeof tk3Pick==='function'){const _p=tk3Pick;tk3Pick=function(i){try{const c=TK3.pick&&TK3.pick[i];if(c&&!S.room&&S.mode==='play'){const k=kp3S(),t=String(c[0]).replace(/<[^>]*>|[“”"]/g,'').trim();k.said=(k.said||[]).filter(x=>x!==t);if(t.length<44)k.said.push(t);while(k.said.length>14)k.said.shift();}}catch(e){}return _p.apply(this,arguments);};}
   v3On('chapter',d=>{if(d&&d.n)kp3S().ch=d.n;});
   v3On('scene',d=>{if(d&&d.id==='the_will'&&d.phase==='end')kp3Hint('crows');});
