@@ -7325,10 +7325,16 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   at or under the skin's shade; a dark beard sits at 50 to 76 with nothing between it and lit skin; a white one is lighter than the skin
   and is parted from it by one grey line; dark rims are 29 to 47 round a lens of 230. Our skins' shade is 74 to 86: a cheek plane has to
   be the second step (125 to 168), never the first.
-- [P3 the men r4, measured] **One accent**: strong colour (over 90 between a px's highest and lowest channel) covers 13% of the body in the middle case, from 1 to 34%, on cloth that
+- [P3 the men r4, measured] **One accent**: strong colour (over 90 between a px's highest and lowest channel) covers 14% of the body in the middle case, from 1 to 34%, on cloth that
   stays at 45. Ours had 0 to 5%: quiet everywhere, so nothing names the man.
 - [P3 the men r4, measured] **How far apart in outline**: laid foot on foot, any two of theirs differ by 28% in the middle case, and two of them by 3% (one body, two
   caps). Ours differ by 23 to 54%, the man against Hale and Hollis the least (23 and 26). Their townsfolk are told apart by colour and
   head; with four men we can do it with the pose as well.
 - [P3 the men, the sit] A sit facing us is the head 3 px lower, a lap in three lit rows, the knees' own light, and the feet where they stood. **What
   says "sitting" side on is the far foot tucked back under the seat**; put ahead of the near one it read as a slide.
+- [P3 the men r4, my own notes] **A bent arm is two straight pieces and a corner**: the upper arm goes out a px a row, the elbow is one px that
+  sticks out over a flat underside, and the forearm comes back level. A curve of even width is a rubber loop, whatever its shading.
+- [P3 the men r4, my own notes] **What hangs from a hand must follow the hand through the walk**: one drawing, one table of where the fist is
+  in each arm pose, drawn just under the arm, and never lower than the ground.
+- [P3 the men r4, my own notes] **A long coat hides whichever foot is higher up the screen, not only the one in the air.** Raise the hem on
+  that side, and give trousers and shoes a step each off the coat, or he hops on one leg.
