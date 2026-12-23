@@ -126,12 +126,12 @@ def hollow_rgba(pose, f):
     return C.render(hollow(pose, f), G.HOLLOW_DAY if pose in DAY else G.HOLLOW_PAL)
 
 
-CROW_POSES = {'perch': [('perch', 0, 0), ('head_R', 0, 0)],
-              'turned': [('perch', 0, 0), ('head_L', 0, 0)],      # come close and they all look back at you
+CROW_POSES = {'perch': [('legs', 0, 0), ('perch', 0, -1), ('head_R', 0, -1)],
+              'turned': [('legs', 0, 0), ('perch', 0, -1), ('head_L', 0, 0)],      # come close and they all look back at you
               'fly0': [('farwing_up', 0, 0), ('fly_body', 0, 0), ('wing_up', 0, 0)],
-              'fly1': [('farwing_level', 0, 0), ('glide_body', 0, 0), ('wing_level', 0, 0)],
+              'fly1': [('farwing_level', 0, 0), ('fly_body', 0, 0), ('wing_level', 0, 0)],
               'fly2': [('farwing_down', 0, -2), ('fly_body', 0, -2), ('wing_down', 0, -2)]}      # the body rises on the down beat
-TUCK_POSES = {('stand', 'E'): [('far_E', 0, 0), ('tail_E', 0, 0), ('body_E', 0, 0), ('hind_E', 0, 0), ('fore_E', 0, 0), ('head_E', 0, 0)],
+TUCK_POSES = {('stand', 'E'): [('far_E', 0, 0), ('tail_E', 0, 0), ('body_E', 0, 0), ('hind_E', 0, 0), ('hip_E', 0, 0), ('fore_E', 0, 0), ('head_E', 0, 2)],
               ('sit', 'E'): [('sittail_E', 0, 0), ('sitfar_E', 0, 0), ('sit_E', 0, 0), ('head_E', -3, -3)],
               ('growl', 'E'): [('far_E', 0, 0), ('tailstiff_E', 0, 0), ('body_E', 0, 0), ('hackles_E', 0, 0), ('hind_E', 0, 0),
                                ('brace_E', 0, 0), ('growlcollar_E', 0, 0), ('growl_E', 0, 0)],
@@ -190,7 +190,7 @@ def today_hollow(pose, f):
     return np.array(im.convert('RGBA').crop((k * 96, r * 176, k * 96 + 96, r * 176 + 176)))
 
 
-def earlier(who, pose, f, n=2):
+def earlier(who, pose, f, n=3):
     """round n's own frame of the pose (locked/creatures_r<n>: one sheet each, rows the poses, columns the facings), or None"""
     rows, cols = {'hollow': (('post', 'stand', 'step') if n == 1 else ('post', 'house', 'lane', 'stand', 'step'), 'SENW'), 'crow': (tuple(CROW_POSES), 'E'), 'tuck': (('stand', 'sit', 'growl'), 'SE')}[who]
     if pose not in rows or f not in ONLY.get(pose, f):
