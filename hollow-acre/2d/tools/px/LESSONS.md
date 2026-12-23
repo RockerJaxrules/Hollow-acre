@@ -7100,7 +7100,7 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   fails when the letters do not fill the columns, which caught every miscount at once. Shared parts at a pose's own
   offset give the Hollow twelve poses from 49 parts; lint each composed pose, since an offset opens edges the parts hide.
 
-## The townsfolk at her density (P3, reset/people_f.py; r1: Caitlyn and Agnes, 5.5-6.5, not passed; r2 pending)
+## The townsfolk at her density (P3, reset/people_f.py; r1 and r2: Caitlyn and Agnes, 5.5-6.5, not passed; r3 pending)
 - [P3 people r1, measured first] Heads, crown line to chin line, facing S (Sun Haven's from npc_static_sprites on an 8x ruler, give
   or take a row; STUDY AND MEASURE ONLY, nothing traced, copied or kept):
 
@@ -7166,6 +7166,13 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   one at the contact, not 7. The price: facing S and N a foot goes back about 1 px a frame, so it still slides there.
 - [P3 people r2, tooling] Bare arms become sleeves without a redraw: swap the skin letters for wool above the wrist row, and lay typed
   cardigan fronts on the torso part so they move with it in every frame.
+- [P3 people r2, the verdict] **A bare forearm across a waist is a bare midriff** (blocking, side on): skin beside skin-warm cloth joins
+  up. Keep the hand at the back of the hip, and show the top in front of the arm, behind it, and right down to the belt.
+- [P3 people r3, the install] **A new sheet swaps in whole**: same frame size, feet and columns as today's, the clips nobody has drawn
+  taken OUT of its list (every drawer already falls back to standing), and only once all its pictures are in. Then maps, lists,
+  reflections and shadows follow by themselves; what must be told are the caches by name, the eye places and the step.
+- [P3 people r3, the install] **Step by the ground covered, with a ceiling**: 3 px a frame is 10.7 frames a metre, but the story leads
+  people at 2.4 m/s, which would be 26 frames a second, a blur. Over 18 a second the feet may slip.
 - [P3 the men r1, the head concept's verdict] **A beard's TOP EDGE is the mouth's expression**: higher at both ends than in the
   middle is a grin, whatever the lip does. Run the cheeks' skin lower at the sides than under the nose, so the edge arches;
   then a closed lip, 3 px facing S and 2 side on, a step darker than the shaded skin, with beard on every side of it. The same
