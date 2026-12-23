@@ -733,4 +733,10 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       game to the first morning on a computer with nothing moved by hand (d5fc8107). Held upright, a phone needs its last fixes first: tapping
       a door does nothing (dragging through it works), the lamp's gauge covers the goal line, the leave-full-screen button covers "Hold to skip",
       and the face at the window paints a second grin under the sill.
+  48. THE CREATURES, ROUND 4 (critic A / B; bar in brackets), the first time they move. The Hollow 6.5 / 6.5 still, 5.5 / 5.5 moving (7 / 7); the crow 6.5 / 6
+      and 5.5 / 5.5 (6.5 / 6.5), one critic's half point from passing; Tuck 6 / 6 and 5.5 / 5 (6.5 / 6.5). The Hollow and the crow beat today's
+      in both, so they stand in behind ?v3=1, without the front step and front walk: both critics see the claw holding up a bowl.
+      It gets one last try, then it goes. FIRST in round 5: both say its side view has drifted from the owner's design (a long friendly smile
+      where today's is short and jagged, a thicker neck, boots for sticks), and the design must not change, so that is put back.
+      Tuck's collar looked like a cut in the side growl: held back until it is a plain band again. Tuck belongs to chapter 2.
 
