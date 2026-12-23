@@ -145,7 +145,8 @@ def box(a):
 
 def lone(c):
     """a fill pixel with no 8-neighbour of its own letter or of a letter beside it on its ramp is a speck"""
-    ramps = ['1234bpL', 'ABCDEFVehrstuv', 'QRTU', 'GHMNn' if 'M' in c else 'lmnq', 'WXYZ', 'xy', 'kK', 'wgij', 'acd', 'IOPS']
+    hers = 'M' in c                          # Caitlyn's letters: the peach px h is hair, n her cuff
+    ramps = ['1234bpL', 'ABCDEFVe' + 'hrstuv' * hers, 'QRTU', 'GHMNn' if hers else 'lmnqh', 'WXYZ', 'xy', 'kK', 'wgij', 'acdf', 'IOPS']
     of = {}
     for r in ramps:
         for ch in r:
@@ -200,8 +201,9 @@ def check():
                     ys = np.where(d)[0]
                     if not d.any():
                         bad.append('%s: no breath' % tag)
-                    elif ys.min() < HEAD[who][1] - (4 if f != 'S' else 3):
-                        bad.append('%s: the breath moves the face (row %d)' % (tag, ys.min()))
+                    head = C.compose([(C.part(r), x, y) for n, x, y, r in P.PARTS[who][f] if n == 'head']) != '.'
+                    if (d & head)[:HEAD[who][1] - (8 if f == 'N' else 0)].any():      # from behind her back stands before the nape
+                        bad.append('%s: the breath moves the head (row %d)' % (tag, np.where(d & head)[0].min()))
                     if (c[59:] != rest[59:]).any():
                         bad.append('%s: the breath moves the feet' % tag)
         for f in FACINGS:
