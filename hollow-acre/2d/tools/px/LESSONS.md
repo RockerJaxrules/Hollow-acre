@@ -2820,6 +2820,70 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P2 drill hands r5, 6.5 / 5.5 beside SH 7] The critic's gap, verbatim: "Sun Haven builds a hand from its structure: a thumb, a knuckle
   ridge, fingers that touch and turn with the form". Fingers fanned at even steps read as a rake: the ring and little fingers close up to
   the middle, the little finger shorter; tips must not end in one column (stagger them on a curve); a lone dark px on skin reads as a mole.
+- **[COORDINATOR, P2 restart, OWNER_QUEUE decisions 45 and 69]** The chat portraits are redrawn from scratch and TYPED,
+  at the reference's own native size, as the sprites are: what failed before was shapes lit by formulas. The owner's word
+  stands ("look at the sun haven chat sprites they need to look more like those ones"); the pass is within 0.5 of the best
+  hidden bust in both critiques. For the adult women the face comes first: eyes, hair, a living expression.
+- [P2 busts typed r1 (Caitlyn), measured first] Sun Haven's chat busts at native size (portraits/busts: Lynn, Iris, Lucia,
+  Anne, Catherine, Kitty, Xyla, Zaria and four men, Fall and Summer clothes; STUDY AND MEASURE ONLY, nothing traced, copied
+  or kept):
+
+  | measure | the reference | Caitlyn, round 1 |
+  |---|---|---|
+  | native figure | women 97-202 x 176-237 px (plain figures, no hat or prop, 97-128 x 188-197); 13-27k opaque px | 91 x 195 in a 128 x 200 cell, 14.2k px |
+  | what shows, the turn | crown to the upper thigh; three-quarter head and body, the far eye foreshortened (8 px to 13) | the same, turned to the right |
+  | head | 67-80 px with hair, 0.35-0.37 of the height, 70-80 wide | 71 px, 0.36, 78 wide |
+  | face | hairline to chin 39-48, 30-38 wide at the eyes; BROW TO CHIN only 42-45% of the head | 47 by 39; 31 of 71 px, 44% |
+  | eyes | 10-14 px with the lash flick, 6-9 rows; a 2 px dark lash bar, an iris in 3-4 tones, 1-2 white px | 12 and 9 px, 8 rows |
+  | brows, mouth, nose | brows 10-12 px, 1-2 thick, 2-4 rows over the lash, the hair's colour; mouth 9-10 px, two dark lines and the lips; the nose a shadow and one white px | 9-10 px, 2 thick, 3 rows; 10 px |
+  | the line | one dark warm brown (#2a1800 / #2e1a01, luma 27-29) on 75-100% of the silhouette, coloured darks on a few parts; dark px 12-28% of the figure, 75-290 per 1000 INSIDE it (median about 120) | #2e1a01 between forms; 26% with her black top, 228 per 1000 |
+  | colours | 34-91 a bust (median about 65) | 36 |
+  | skin | 5-6 tones, luma 232 down to 130: highlight 23%, light 13%, base 14%, then salmon and rose shadows | 5 (light, base, soft, shadow, deep) |
+  | blonde hair (Iris) | a near-black line, deep L70 10%, shadow L111 8%, base L143 25%, light L179 34%, shine L226 8%: wide ribbons, dark lines between, chunky pale patches | her sprite's six steps; three ribbons a side |
+  | dark cloth, hands, body | cloth 4 tones (luma 45-136); hands 16-28 px, fingers 3-4 px, the line between every finger; shoulders about 77 px across, 44 at the chest, 40 at the waist | 4 tones; 16 px, 3 px; 65 (91 with her arms), 50, 34 |
+
+  What it says: a bust is a big head (over a third of the picture) on a small turned body; the features sit LOW under a
+  tall crown; a material is 4-6 flat tones with hard edges; one warm near-black line goes all round, and as many dark
+  pixels again run inside the figure as on its edge.
+- [P2 busts typed r1, my own notes] **The features sit low: brow to chin is under half the head** **[repeated: P2a bust r2
+  "the brow 42-45% up from the chin"]**: my first typed head put the brows 56% up (a forehead of 12 rows under 16 of hair)
+  and read as a long, stern face on a thin neck. With the crown at y5, the brows at y43 and the chin at y75 (31 of 71 px)
+  the same shapes read as the reference's kind of head. Fix the five rows (crown, hairline, brow, lash, chin) from the
+  table before typing a face.
+- [P2 busts typed r1, my own notes] **In a three-quarter face the chin goes under the mouth, and the mouth under the far
+  side of the nose**: a jaw typed symmetric about the face's middle left the mouth (shifted with the turn) hanging over
+  one side of a pointed chin. The near jaw is the long line, the far one short and steep.
+- [P2 busts typed r1, my own notes] **Her glasses set the eye's box, and the brows live over the frame**: a square frame
+  2 px thick round a lens of 14 x 9 leaves the eye 12 x 8 at most, the lash right under the top bar. The brows sit two
+  rows over the frame and carry most of a face (warm: a row up and arched, 73 px; worried: a slant three rows tall,
+  35 px), the lower lid and the lash's inner end the rest; the mouth moves 3 px in width and 1-2 rows at its corners.
+- [P2 busts typed r1, my own notes] **A black top lit as two ovals with a lit crescent on each reads as rubber**
+  **[repeated: P2a r1 "a black top shaded from two bust volumes makes rings of ovals"]**: one lit plane down her near
+  side from the strap to the hip, the far crest a short patch, a two-row fold under each side of the chest and the
+  folds her hand pulls at the waist read as cotton. The lit edge step belongs on the strap only.
+- [P2 busts typed r1, my own notes] **A dark wedge typed alone on a lock is a fleck** **[repeated: P2 drill hair r5
+  "darks are shapes, not marks"]**: four near-black wedges where one ribbon tucks under the next read as burn marks at
+  6x and at 1x. The tuck stays in the line's own deep step, two px wide for four rows. A crest of light typed across
+  two ribbons (five rows on a slant) reads as a wave where a wavy outline did not.
+- [P2 busts typed r1, my own notes] **At its native size a bust wants 2 screen px an art px on a computer**: at 1 px the
+  whole bust is 128 x 200 on a 1280 x 720 screen and her face 39 px wide, smaller than the head in today's 112 px
+  square. Standing on the talk box's top edge at 2 px (256 x 400, the box's square removed, the words from its left
+  edge) it reads like the reference in play; on an upright phone 1 css px an art px (2 device px) is right. The game's
+  box scales by 1.059 at 720p, so the square shows today's 128 px portrait at uneven pixels: a bust must be drawn at
+  whole device px outside that zoom.
+- [P2 busts typed r1, tooling] bust_f.py types a bust as PARTS on a 128 x 200 cell: big planes as runs ('@y', then
+  'x0-x1' a row, 'L:x0-x1' for another letter, '*n' to repeat a row), features as letter grids (the eyes with the
+  glasses, the nose, the mouth, one grid a face). A part names its FORM; bust.py draws the line between forms after the
+  last part (a pixel on the figure's edge, or against a form painted before its own), so an arm joins its shoulder with
+  no seam and a strand lies on the chest with a line, and no line is typed twice. 'over' parts recolour only the
+  letters they name, so a shade never spills onto a neighbour or a line. check prints the figure's numbers beside the
+  reference's, tests that a face changes only inside the face's box and that its brows, eyes and mouth each move, and
+  rebuilds the critic folder byte for byte; the talk-box pictures are made on stills of the running game kept in the
+  folder (one browser run a round).
+- [P2 busts typed r1, tooling, MY MISTAKE] **Never write `open(p, 'w').write(f(open(p).read()))`**: Python opens the file
+  for writing, and empties it, before it reads it. My log script did that to the working LESSONS.md, which every stream
+  shares: I restored it from HEAD at once, but any lines another stream had typed and not yet committed were gone. On a
+  shared file read into a variable first, check its length, then write; and commit your own hunks soon after typing them.
 
 ## Faces and makeup on a 48x64 walker (wardrobe #378, Nov 28: r1 5/10, r2 4.5/10, the survivors shipped)
 - A mark on a face must keep about 2 value steps of contrast on BOTH light and dark skin. A fixed colour that reads on pale skin vanishes on dark skin (brows, shadow, ink) and a pale one vanishes on light skin (scars, metal). Push each pixel's brightness away from the skin pixel it lands on: dark marks always darker, scars always lighter, never flip a dark mark to grey.

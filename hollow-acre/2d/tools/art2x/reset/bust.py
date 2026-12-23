@@ -6,8 +6,8 @@
                                               concept pose composes; prints the figure's own numbers beside the
                                               reference's (size, colours, the line) and the typed measures; then REBUILDS
                                               the critic folder into a scratch folder and compares it byte for byte with
-                                              <judge dir>/port_c_r1 (the hand-written brief and the game's stills left
-                                              out). Exit 1 on a problem
+                                              <judge dir>/port_c_r1 (the hand-written brief, the game's stills and the
+                                              coordinator's hidden pieces left out). Exit 1 on a problem
     python3 -I bust.py judge <id> <folder>    the critic's folder: the concept sheet, the bust in each face at 1x and
                                               4x, the faces close, grey and under the moon grade, today's whole portrait,
                                               and the talk box: the game's own frame with today's portrait and THE
@@ -349,7 +349,8 @@ def check(judge_dir=JUDGE):
             if not os.path.isdir(have):
                 print('rebuilt %d files; no %s to compare with' % (len(mine), have))
                 continue
-            keep = {'brief.txt', 'stills.json'} | {x for x in os.listdir(have) if x.startswith('still_')}
+            # left out: the hand-written brief, the game's stills, and the hidden pieces the coordinator adds (piece_*)
+            keep = {'brief.txt', 'stills.json'} | {x for x in os.listdir(have) if x.startswith(('still_', 'piece_'))}
             theirs = sorted(x for x in os.listdir(have) if x not in keep)
             diff = [x for x in mine if x not in theirs or not filecmp.cmp(os.path.join(tmp, x), os.path.join(have, x), shallow=False)]
             extra = [x for x in theirs if x not in mine]
