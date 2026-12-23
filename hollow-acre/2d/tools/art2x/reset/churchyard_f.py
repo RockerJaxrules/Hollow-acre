@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""churchyard_f.py: the churchyard's pixels, ROUND 1: the first place the player ever stands. Same rules as the farmhouse yard (yard_f.py on):
+"""churchyard_f.py: the churchyard's pixels, ROUND 2: the first place the player ever stands. Same rules as the farmhouse yard (yard_f.py on):
 1 art px = 1 game px, 32 px a pace, light from the top left, one warm outline on things and none on the ground. Every pixel is typed or
 ruled by hand. The funeral scene (src/cut3scenes.js) and the play after it (src/story3.js) dress the same place, so the grave here is cut
 to their own opening: 50 x 76 px about its middle.
@@ -129,7 +129,7 @@ def pit(wet=True):
 COFW, COFH = 40, 70
 
 
-def coffin():
+def coffin(foot=0):
     """his coffin from above and from its foot: shouldered, oiled oak, a brass plate with nothing on it and three handles a side. Canvas 40 x 70,
     its lid's middle at (20, 31); the foot end's face is the last nine rows"""
     c = Cv(COFW, COFH)
@@ -171,8 +171,18 @@ def coffin():
     for (x, y, s) in ((4, 24, -1), (6, 36, -1), (8, 48, -1), (35, 24, 1), (33, 36, 1), (31, 48, 1)):       # handles
         c.r(x - (s < 0), y, x + (s > 0), y + 4, BRS[1])
         c.px(x, y, BRS[3] if s < 0 else BRS[2])
+    if foot:                                                                                   # its foot end is the same wood as its lid, two boards deep, with its own handle
+        f = low & (ys >= 60) & (ys <= 66)
+        c.a[low & (ys > 66)] = 0
+        c.on(f, COF[3])
+        c.on(f & (xs < 20), COF[4])
+        c.on(f & (ys == 60), COF[1])
+        c.on(f & (ys == 61), COF[4])
+        c.on(f & (ys == 66), COF[2])
+        c.r(16, 63, 23, 63, BRS[1])
+        c.r(16, 62, 23, 62, BRS[3])
     W.ring_out(c)
-    c.on(edge(c.m) & (ys >= 67), OUT)
+    c.on(edge(c.m) & (ys >= (65 if foot else 67)), OUT)
     return c
 
 
@@ -210,23 +220,29 @@ def boards_():
     return c
 
 
-def straps(down=1.0, held=None):
-    """the ropes under the coffin. held None: nobody holds them; each lies flat across the board, over the edge and straight down beside the
-    coffin, its end left on the grass. held (dx, dy): taut to the bearers' hands, that far from the grave's side. Canvas and middle as the
-    pit's (held ropes run off it: pass a wider one)"""
-    c = Cv(PW, PH)
-    dp = int(30 * down)
-    for q, y in enumerate((PY + 17, PY + 47)):
-        for s in (-1, 1):
-            xe = 62 + s * (GW // 2)                                                         # the grave's edge
-            if held:
-                strap(c, [(62 + s * (15 - 2 * q), y + dp * .6), (xe + s * held[0], y + held[1])])
-                continue
-            strap(c, [(xe - s * 3, y + 1), (xe - s * 4, y + 9 + dp // 3)])                     # down into the dark
-            w = (1, -1, 0, 2)[q * 2 + (s > 0)]
-            strap(c, [(xe - s * 3, y), (xe + s * 3, y - 1), (xe + s * 13, y - 1)])
-            u = np.linspace(0, 1, 14)                                                       # the end left lying: it wanders off over the grass, no two alike
-            strap(c, [(xe + s * (13 + 17 * k), y - 1 + (7 + 3 * w) * k ** 2 + (2.6 + w * .5) * np.sin(k * (5.2 + w))) for k in u])
+HANDS = ((-45, -46), (-45, -14), (45, -46), (45, -14))                              # where the scene's bearers hold them, from the grave's middle
+
+
+def straps(down=1.0, hands=HANDS, end=6):
+    """the two ropes with his weight on them: from the bearers' hands, over the grave's edge, straight down and under the coffin. Each is one tight
+    line a side with a hand's length hanging free. hands: the four holds, back then front on each side. Canvas 156 x 140, middle at (78, 76)"""
+    c = Cv(156, 140)
+    dp = 30 * down
+    for i, (hx, hy) in enumerate(hands):
+        s = -1 if hx < 0 else 1
+        q = i % 2                                                                          # 0 the back rope, 1 the front one
+        yi = -GH / 2 + (18, 50)[q] + dp * .55
+        a, b = (78 + s * (14.5 - 2.5 * q), 76 + yi + 5), (78 + hx, 76 + hy)
+        n = int(max(abs(b[0] - a[0]), abs(b[1] - a[1])) * 2)
+        P = [(a[0] + (b[0] - a[0]) * t / n, a[1] + (b[1] - a[1]) * t / n + 1.2 * np.sin(np.pi * t / n)) for t in range(n + 1)]
+        P += [(b[0] + s * t * .22, b[1] + t) for t in range(end + 1)]                         # past the hands it just hangs
+        for (x, y) in P:
+            c.r(int(round(x)) - 1, int(round(y)) - 1, int(round(x)) + 2, int(round(y)) + 2, OUT)
+        for t, (x, y) in enumerate(P):
+            k = (int(round(x)) * 2 + int(round(y))) % 5
+            X, Y_ = int(round(x)), int(round(y))
+            c.r(X, Y_, X + 1, Y_ + 1, '#b39a6e' if k > 1 else '#8b7350')
+            c.px(X, Y_, '#e3d0a4' if k > 1 else '#b39a6e')
     return c
 
 
@@ -278,34 +294,49 @@ def heap(cloth=True, spades=True):
         c.grid(x, y, '.fe.\nfeed\n.dd.', {'f': STN[4], 'e': STN[3], 'd': STN[1]})
     W.calm(c)
     if cloth:                                                                                  # the canvas: over the right shoulder, its hem in folds, a corner turned back
-        CL = ['#2c3d42', '#41595b', '#5b7772', '#7b958a', '#a0b3a2']                              # oilcloth, once green: nothing else here is, so it can't be stone
+        CL = ['#2a383d', '#40565a', '#5a7571', '#7c978c', '#a9bcab']                              # oilcloth, once green: nothing else here is, so it can't be stone
         a = np.arange(WD)
-        hem = 62 + 1.8 * np.sin(a * .42) - 13 * np.clip((64 - a) / 11, 0, 1)
-        k = m | np.roll(m, -2, 0)
-        k &= (xs > 53 + (ys - 34) * .30) & (ys < hem[None, :]) & (xs < 108)
-        k = ndi.binary_opening(k, iterations=1)
-        ph = (xs - 58) * .40 - (ys - 34) * .012 * (xs - 74)                                       # folds hang from the ridge and spread toward the hem
-        dn = np.clip((ys - 36) / 22, 0, 1)
-        v = .46 - .55 * np.clip((xs - 66) / 44, -.4, 1) + (.10 + .42 * dn) * np.sin(ph) + .22 * (ys < 40)
-        tones(c, k, v, CL, (-.30, .06, .44, .80))
+        FO = [(60, 57), (66, 67), (73, 78), (80, 88), (87, 97), (93, 105)]                          # the folds: where each leaves the ridge, where it meets the hem
+        bx = np.array([q for _, q in FO], float)
+        near = np.abs(a[:, None] - bx[None, :]).min(1)
+        hem = 63 + np.clip(3.2 - near * .75, 0, 3.2) - 10 * np.clip((62 - a) / 8, 0, 1) - 3 * np.clip((a - 100) / 6, 0, 1)      # it hangs lowest where a fold comes down
+        k = (m | np.roll(m, -2, 0) | np.roll(m, -3, 0) | np.roll(m, 1, 0)) & (xs > 56 - np.clip(ys - 34, 0, 30) * .16) & (ys < hem[None, :]) & (xs < 109)
+        k = ndi.binary_fill_holes(ndi.binary_opening(k, iterations=1))
+        tp = np.array([np.nonzero(k[:, x])[0].min() if k[:, x].any() else 0 for x in range(WD)])
+        t_ = np.clip((ys - tp[None, :]) / np.maximum(hem[None, :] - tp[None, :], 1), 0, 1)
+        c.on(k, CL[2])
+        c.on(k & (xs > 84 + 8 * t_), CL[1])
+        c.on(k & (t_ < .30) & (xs < 92), CL[3])                                                    # the ridge looks at the sky
+        for i, (xa, xb) in enumerate(FO):
+            for y in range(HT):
+                for x in range(WD):
+                    if not k[y, x] or t_[y, x] < .10 + .12 * (i % 2):
+                        continue
+                    d = x - (xa + (xb - xa) * t_[y, x])
+                    w_ = 1 + 2.6 * t_[y, x]
+                    if 0 <= d < w_ * .8:
+                        c.px(x, y, CL[0 if d < 1 and t_[y, x] > .35 else 1])
+                    elif -w_ <= d < 0:
+                        c.px(x, y, CL[4 if i < 3 and d >= -1.6 else 3])
+        h_ = k & ~np.roll(k, -4, 0)                                                              # the hem: a band turned under and stitched, an eyelet to each fold
+        c.on(h_ & ~np.roll(h_, 1, 0), CL[1])
+        c.on(h_ & np.roll(h_, 1, 0), CL[3])
+        c.on(h_ & np.roll(h_, 1, 0) & (xs > 90), CL[2])
         e = k & ~np.roll(k, -1, 0)
-        h2 = k & ~np.roll(k, -3, 0) & ~e                                                         # a stitched hem, an eyelet every so often
-        c.on(h2, CL[3])
-        c.on(h2 & (xs > 88), CL[2])
-        c.on(e | (k & ~np.roll(k, 1, 1) & (ys > 44)), CL[0])
-        for x in range(60, 104, 9):
-            y = np.nonzero(k[:, x])[0]
+        c.on(e, CL[0])
+        for xb in (62, 72, 83, 92, 101):
+            y = np.nonzero(k[:, xb])[0]
             if len(y):
-                c.px(x, y.max() - 2, CL[0])
+                c.px(xb, y.max() - 2, OUT)
         c.on(np.roll(e, 1, 0) & m & ~k, EAR[0])
+        c.on(k & ~np.roll(k, 1, 1) & (ys > tp[None, :] + 2), CL[4])                                  # its near edge, turned up to the light
         c.on(k & ~np.roll(k, 1, 0), CL[4])
-        W.calm(c)
-        for (x, y, w_, h_) in ((70, 34, 10, 7), (90, 50, 8, 6)):                                       # and stones to hold it down
-            s_ = ((xs - x - w_ / 2) / (w_ / 2)) ** 2 + ((ys - y - h_ / 2) / (h_ / 2)) ** 2 <= 1.05
+        for (x, y, w_, h_2) in ((68, 33, 11, 7),):                                                    # one stone to hold it down
+            s_ = ((xs - x - w_ / 2) / (w_ / 2)) ** 2 + ((ys - y - h_2 / 2) / (h_2 / 2)) ** 2 <= 1.05
             c.on(ndi.binary_dilation(s_), OUT)
             c.on(s_, STN[3])
             c.on(s_ & (ys <= y + 2), STN[5])
-            c.on(s_ & (ys >= y + h_ - 1), STN[1])
+            c.on(s_ & (ys >= y + h_2 - 1), STN[1])
     body = Cv(WD, HT)
     body.over(c)
     W.ring_out(body)
@@ -332,34 +363,45 @@ def heap(cloth=True, spades=True):
 
 
 def filled(flowers=True):
-    """the grave closed: a long low mound of new earth, flowers laid at its head. Canvas and middle as the pit's; nothing stands over it, so
-    it lies flat with the ground"""
+    """the grave closed: a low mound of new earth, shorter than she is across, sloping off every way, with the clods that rolled lying in the grass and the
+    spade's flat marks on it; flowers at its head. Canvas and middle as the pit's; nothing stands over it, so it lies flat with the ground"""
     c = Cv(PW, PH)
     ys, xs = grid(PW, PH)
-    n = nz(PW, PH, 9, 41) * 5
-    u, v = (xs - 62) / 27, (ys - 64) / 41
-    d = (np.abs(u) ** 3 + np.abs(v) ** 5) ** (1 / 4)
-    sk = (np.abs((xs - 62) / 38) ** 2.4 + np.abs((ys - 64) / 49) ** 3) + n * .05 < 1
-    c.on(sk, EAR[3])
-    c.on(sk & (nz(PW, PH, 6, 42) > .12), EAR[2])
-    m = d + n * .012 < 1
     rng = np.random.default_rng(9)
+    n = nz(PW, PH, 11, 41) + .55 * nz(PW, PH, 4, 40)
+    u, v = (xs - 62) / 21, (ys - 65) / 35
+    d = (np.abs(u) ** 2.1 + np.abs(v) ** 2.3) ** (1 / 2.2) + n * .17
+    skirt = (d < 1.34) & (nz(PW, PH, 5, 44) + .7 * nz(PW, PH, 2, 45) > (d - 1.05) * 1.9 - .16 - .22 * (u + .4 * v))                        # loose earth thinning into the grass: no ring
+    c.on(skirt, EAR[3])
+    c.on(skirt & (nz(PW, PH, 4, 46) > .10), EAR[2])
+    m = d < 1
+    H = np.where(m, (1 - np.clip(d, 0, 1) ** 2) * 8, 0)
     pts = []
-    for _ in range(260):
-        x, y = rng.uniform(33, 91), rng.uniform(20, 107)
+    for _ in range(190):
+        x, y = rng.uniform(38, 86), rng.uniform(28, 102)
         if m[int(y), int(x)]:
-            r = rng.choice([1.8, 2.6, 3.4], p=[.4, .4, .2])
-            pts.append((x, y, r, r * .8))
-    H = lumps(PW, PH, pts)
-    v = .44 - .62 * u * np.abs(u) - .30 * v + lit(H, .30) + nz(PW, PH, 12, 43) * .3
-    tones(c, m, v, EAR, (-.14, .12, .42, .84))
-    c.on(m & (np.roll(m, -2, 0) & ~m), EAR[0])
-    e = ndi.binary_dilation(m) & ~m & (xs > 50) & ((xs > 80) | (ys > 90))
-    c.on(e, EAR[0])
+            r = rng.choice([1.6, 2.3, 3.2], p=[.45, .37, .18])
+            pts.append((x, y, r, r * .7))
+    v_ = .52 + np.maximum(lit(ndi.gaussian_filter(H, 2), .95), -.34) + lit(lumps(PW, PH, pts), .24) + nz(PW, PH, 13, 43) * .30
+    tones(c, m, v_, EAR, (-.60, .04, .40, .84))
+    c.on(m & (d > .86) & (u + .5 * v > .2) & (nz(PW, PH, 2, 49) + .5 * nz(PW, PH, 5, 50) > .02), EAR[2])                 # its lee side runs out into loose crumbs and ends no harder than it began
+    for (x, y, w, h, t) in ((49, 58, 11, 9, .3), (62, 74, 12, 10, -.25)):                                             # where the back of a spade patted it down: a lit edge and no more
+        k = (np.abs(xs - x - w / 2 - (ys - y) * t) < w / 2) & (ys >= y) & (ys < y + h) & m
+        c.on(k & (v_ > .1), EAR[3])
+        c.on(k & (ys == y), EAR[4])
+        c.on(k & ~np.roll(k, 1, 1) & (ys < y + h - 2), EAR[4])
+        c.on(k & ~np.roll(k, -1, 1) & (ys > y + 1), EAR[2])
     W.calm(c)
+    G_ = ('.dc.\ndccb\nbba.', 'dc.\nccb\n.ba', '.c\nbb', 'dccb\n.ba.', 'c\nb')
+    P = {'d': EAR[4], 'c': EAR[3], 'b': EAR[2], 'a': EAR[1]}
+    for i in range(40):                                                                                              # what rolled: near the foot and the right side most
+        a = rng.uniform(0, 6.283)
+        r = 1.10 + rng.exponential(.20)
+        x, y = 62 + np.cos(a) * 21 * r, 65 + np.sin(a) * 35 * min(r, 1.5)
+        c.grid(int(x), int(y), G_[int(rng.integers(0, 5 if r > 1.3 else 4))], P)
     if flowers:                                                                                # what they had: asters and late roses, tied with string
         G = {'s': '#3d5230', 't': '#5d7440', 'w': '#ece4d0', 'v': '#c9bfae', 'p': '#8d6a9a', 'q': '#b48fbd', 'r': '#9a3438', 'R': '#c4524a', 'y': '#e0b04a', 'k': '#c9b083', 'o': OUT}
-        c.grid(49, 34, """
+        c.grid(47, 36, """
 ....pp..ww......
 ..pqyqpwwyw.rr..
 ..ppqpwwvw.rRRr.
@@ -372,7 +414,7 @@ wwywtsstspp.rrt.
 ......tsst......
 .....ts.ts......
 """, G)
-        c.grid(66, 41, """
+        c.grid(65, 44, """
 ..rr....
 .rRRr.ww
 .rRRrwwyw
@@ -382,6 +424,72 @@ wwywtsstspp.rrt.
 ....sts.
 ...ts..s
 """, G)
+    return c
+
+
+AW, AH = 92, 84
+
+
+def rock(c, x, y, v=0):
+    """a field stone about 18 x 13, three planes of it: the top in the light, a face, a dark side"""
+    P = ([(3, 5), (7, 1), (13, 0), (18, 4), (19, 9), (15, 13), (5, 13), (1, 10)], [(1, 7), (4, 2), (10, 0), (16, 2), (19, 7), (17, 12), (8, 14), (2, 12)])[v % 2]
+    T = ([(4, 5), (7, 2), (13, 1), (17, 4), (11, 7), (6, 7)], [(3, 6), (5, 3), (10, 1), (15, 3), (14, 6), (7, 8)])[v % 2]
+    S = ([(17, 4), (18, 9), (15, 12), (12, 12), (12, 7)], [(16, 3), (18, 7), (16, 11), (11, 13), (13, 7)])[v % 2]
+    mv = lambda Q: poly(c.w, c.h, [(x + a, y + b) for a, b in Q])
+    m = mv(P)
+    c.on(ndi.binary_dilation(m), OUT)
+    c.on(m, STN[3])
+    c.on(mv(S) & m, STN[2])
+    c.on(mv(T) & m, STN[5])
+    c.r(x + 5, y + 10, x + 8, y + 10, STN[2])
+
+
+def ahead(v=0):
+    """a grave dug ahead of need and boarded over: old planks across it on two bearers, a stone on them so the wind leaves them alone, the turned earth gone
+    to weed; one board is short, and there it's black. Flat, middle at (46, 42), the opening under it 42 x 58"""
+    c = Cv(AW, AH)
+    ys, xs = grid(AW, AH)
+    d = np.hypot(np.clip(np.abs(xs - 46) - 21, 0, None), np.clip(np.abs(ys - 42) - 29, 0, None) * 1.1)
+    n = nz(AW, AH, 13, 60 + v) * 11 + nz(AW, AH, 4, 61 + v) * 5
+    c.on(d + n < 9, EAR[3])
+    c.on((d + n < 9) & (nz(AW, AH, 6, 62 + v) > .06), EAR[2])
+    c.on(d < 2, EAR[1])
+    c.on((np.abs(xs - 46) <= 21) & (np.abs(ys - 42) <= 29), '#130d12')
+    c.on((np.abs(xs - 46) <= 21) & (ys >= 13) & (ys < 19), EAR[0])
+    D = ['#3a3034', '#5b4d49', '#776759', '#93826c', '#af9d82']
+    b = Cv(AW, AH)
+    rng = np.random.default_rng(66 + v)
+    y = 10
+    for i in range(7):                                                                         # seven planks, none cut to the same length
+        h = (9, 8, 10, 8, 9, 9, 8)[(i + v * 3) % 7]
+        xa, xb = 17 + int(rng.integers(-3, 4)), 75 + int(rng.integers(-3, 4))
+        if i == (4, 2)[v]:
+            xb = 56
+        tilt = rng.uniform(-1.6, 1.6)
+        for x in range(xa, xb + 1):
+            Y0 = y + int(round(tilt * (x - 46) / 29))
+            b.r(x, Y0, x, Y0 + h - 1, OUT)
+            b.r(x, Y0 + 1, x, Y0 + h - 2, D[3 if (i + v) % 3 else 2])
+            b.px(x, Y0 + 1, D[4])
+            b.px(x, Y0 + h - 2, D[1])
+            for q in range(2, h - 2):
+                if np.sin(x * .19 + q * 2.6 + i * 4.1 + v) + .6 * np.sin(x * .47 + i * 1.7 + q) > .92:
+                    b.px(x, Y0 + q, D[2 if (i + v) % 3 else 1])
+        for x in (xa, xb):
+            Y0 = y + int(round(tilt * (x - 46) / 29))
+            b.r(x, Y0, x, Y0 + h - 1, OUT)
+        for x in (24, 68):
+            if x < xb - 2:
+                Y0 = y + int(round(tilt * (x - 46) / 29))
+                b.px(x, Y0 + 3, D[0])
+        y += h
+    c.over(b)
+    rock(c, (30, 46)[v], (24, 38)[v], v)                                                        # the stone
+    for i in range(34):                                                                         # weeds have had time
+        a = rng.uniform(0, 6.283)
+        x, yy = int(46 + np.cos(a) * rng.uniform(30, 38)), int(43 + np.sin(a) * rng.uniform(33, 38))
+        for q in range(int(rng.integers(2, 7))):
+            c.px(x + int(q * rng.uniform(-.4, .4)), yy - q, W.GR[min(3, q)])
     return c
 
 
@@ -519,7 +627,34 @@ def slab(v=0):
     return c
 
 
-def block(v=0):
+EMB = {'tree': """
+...aaaaa...
+..aaaaaaa..
+.aaaaaaaaa.
+.aaaaaaaaa.
+.aaaaaaaaa.
+..aaaaaaa..
+....aaa....
+.....a.....
+.....a.....
+....aaa....
+..aaaaaaa..
+""", 'urn': """
+....aaa....
+...aaaaa...
+....aaa....
+.aaaaaaaaa.
+..aaaaaaa..
+.aaaaaaaaa.
+.aaaaaaaaa.
+..aaaaaaa..
+...aaaaa...
+....aaa....
+..aaaaaaa..
+"""}
+
+
+def block(v=0, emblem=None):
     """a family's stone: broad, low, on a plinth, a sheaf of corn cut in the middle and a column of lettering each side. v 0 kept, 1 let go"""
     ys, xs = grid(SW, SH)
     cx = 30
@@ -535,7 +670,17 @@ def block(v=0):
     c.on(P & f, M(STN[3], STN[2], .35))
     c.on(P & ~np.roll(P, 1, 0) | P & ~np.roll(P, 1, 1), dk)
     c.on(P & ~np.roll(P, -1, 0) | P & ~np.roll(P, -1, 1), lt)
-    c.grid(cx - 5, top + 9, """
+    if emblem:                                                                                # one thing cut deep, its far lip in shade and its near one lit
+        g = Cv(SW, SH)
+        g.grid(cx - 5, top + 8, EMB[emblem], {'a': dk})
+        e = g.m
+        c.on(np.roll(np.roll(e, 1, 0), 1, 1) & ~e & P, lt)
+        c.on(e, dk)
+        c.on(e & ~np.roll(e, 1, 0), STN[0])
+        c.on(e & ~np.roll(e, 1, 1), STN[0])
+        c.on(e & ~np.roll(e, -1, 0), STN[2])
+    else:
+        c.grid(cx - 5, top + 9, """
 .a.a.a.a.a.
 abababababa
 babababab.b
@@ -742,53 +887,72 @@ oooooooo
     return t
 
 
-VBAY = 64
+VBAY = 96
 
 
 def iron_away(k='a'):
-    """a bay going away: the foot runs up the picture with its top in the light; the uprights stand on it one behind another, their spears a
-    row of small lights up the line of the rail. A post at the near end. Canvas 20 x (64 + 46), post at x 9, foot row 107; step 64"""
-    H = VBAY + FBH
-    c = Cv(20, H)
+    """a bay going away, three paces: a post whole and by itself on its own dressed stone, and behind it one thin straight rail over the grass to the next, two
+    short spikes on it. The rail is a third of the post's width, so neither is mistaken for the other. Canvas 24 x (96 + 50), post at x 11, foot
+    row 143; step 96"""
+    H = VBAY + 50
     F = H - 3
-    ys, xs = grid(20, H)
-    n = nz(20, H, 5, 450 + ord(k))
-    f = (xs >= 4) & (xs <= 15) & (ys <= F - 5) & (ys >= F - 5 - VBAY + (0))
-    e = (xs >= 4) & (xs <= 15) & (ys > F - 5) & (ys <= F)
-    c.on(f, STN[4])
-    c.on(f & (n > .15), STN[5])
-    c.on(f & (n < -.18), STN[3])
-    c.on(f & (xs >= 13), STN[2])
-    c.on(f & (xs == 4), STN[5])
-    c.on(e, STN[2])
-    c.on(e & (ys > F - 2), STN[1])
-    for y in (F - 24 - (3 if k == 'a' else -4), F - 50):
-        c.r(4, y, 15, y, STN[1])
-        c.r(4, y + 1, 14, y + 1, STN[5])
-    m = (nz(20, H, 8, 460 + ord(k)) > .2) & (f | e)
-    c.on(m, MOS[1])
-    c.on(m & ~np.roll(m, 1, 0), MOS[2])
-    t = Cv(20, H)
-    t.over(c)
-    W.ring_out(t)
-    t.a[:F - 5 - VBAY] = 0
-    # the rails, seen along: one line; every upright's spear above it, its shadowed length below shows only on the foot's near edge
-    i = Cv(20, H)
-    for y in range(F - 31 - VBAY, F - 30):
-        i.r(8, y, 10, y, OUT)
-        i.px(9, y, IRN[2])
-    for q in range(5, 0, -1):
-        y = F - 4 - int(round(q * 12.8)) + 4
-        i.grid(7, y - 34, SPEAR, {'o': OUT, 'i': IRN[4], 'h': IRN[3], 'g': IRN[1]})
-    p = Cv(20, H)
-    q = iron('end')
-    p.a[F - BFOOT:F - BFOOT + FBH, 4:18] = q.a
-    k_ = np.zeros((H, 20), bool)
-    k_[F - 5:] = True
-    p.a[k_] = 0
-    t.over(i)
-    t.over(p)
-    return t
+    c = Cv(24, H)
+    ys, xs = grid(24, H)
+    far = F - VBAY
+    ya, yb = far + 2, F - 40                                                                     # from the far post's stone to behind this one's ball
+    c.r(9, ya, 13, yb, OUT)
+    c.r(10, ya, 10, yb, IRN[4])
+    c.r(11, ya, 11, yb, IRN[3])
+    c.r(12, ya, 12, yb, IRN[1])
+    for q in (1, 2):
+        y = int(ya + 2 + (yb - ya) * (q - .35) / 2)
+        if (k, q) == ('b', 1):                                                                    # one is gone: its stump
+            c.r(8, y, 14, y + 2, OUT)
+            c.r(9, y + 1, 13, y + 1, '#7d5138')
+            continue
+        c.grid(7, y - 7, """
+....o....
+...oio...
+...oho...
+..oihgo..
+..oihgo..
+...oho...
+.ooooooo.
+.oiihhgo.
+.ooooooo.
+""", {'o': OUT, 'i': IRN[4], 'h': IRN[3], 'g': IRN[1]})
+    p = Cv(24, H)
+    b = standing(24, H, (xs >= 2) & (xs <= 20) & (ys >= F - 5) & (ys <= F), 7, STN, 470 + ord(k), F + 1, .5, wet=False)
+    p.over(b)
+    W.ring_out(p)
+    p.r(6, F - 34, 16, F - 8, OUT)                                                               # the post: 9 px of iron, a foot, a collar, a ball
+    p.r(7, F - 34, 8, F - 9, IRN[4])
+    p.r(9, F - 34, 11, F - 9, IRN[3])
+    p.r(12, F - 34, 13, F - 9, IRN[2])
+    p.r(14, F - 34, 15, F - 9, IRN[1])
+    p.r(4, F - 12, 18, F - 8, OUT)
+    p.r(5, F - 11, 17, F - 9, IRN[2])
+    p.r(5, F - 11, 13, F - 11, IRN[4])
+    p.r(14, F - 10, 17, F - 9, IRN[1])
+    p.grid(4, F - 46, """
+.....ooooo.....
+....oiihhgo....
+...oiiihhhgo...
+...oiihhhggo...
+...ohhhhgggo...
+....ohhgggo....
+.....ooooo.....
+...ooooooooo...
+..oiiihhhhggo..
+.oiiihhhhhgggo.
+.ooooooooooooo.
+""", {'o': OUT, 'i': IRN[4], 'h': IRN[3], 'g': IRN[1]})
+    if k == 'b':
+        p.r(8, F - 16, 8, F - 12, '#7d5138')
+        p.r(9, F - 14, 10, F - 12, '#5c3c30')
+    c.over(p)
+    sod(c, F, 47 + ord(k), 3, 19, tall=.8)
+    return c
 
 
 # ================================================================ the gate
@@ -842,10 +1006,125 @@ def leaf_gate(open_=False):
         c.r(x, top(max(0, x - 1)) - 3, x + 3, GAF - 1, OUT)
         c.r(x + 1, top(max(0, x - 1)) - 2, x + 1, GAF - 2, IRN[3])
         c.r(x + 2, top(max(0, x - 1)) - 2, x + 2, GAF - 2, IRN[1])
+    x = wd - 4                                                                                # the latch: a plate on the stile, a ring to lift it by
+    c.r(x - 1, GAF - 33, wd + 4, GAF - 26, OUT)
+    c.r(x, GAF - 32, wd + 3, GAF - 27, IRN[2])
+    c.r(x, GAF - 32, wd + 3, GAF - 32, IRN[4])
+    c.r(x + 1, GAF - 30, x + 4, GAF - 27, BRS[1])
+    c.r(x + 2, GAF - 29, x + 3, GAF - 28, OUT)
+    c.r(x + 1, GAF - 30, x + 3, GAF - 30, BRS[3])
+    return c
+
+
+FONT = {'M': """
+b...b
+bb.bb
+bbbbb
+b.b.b
+b...b
+b...b
+b...b
+""", 'A': """
+.bb.
+b..b
+b..b
+bbbb
+b..b
+b..b
+b..b
+""", 'R': """
+bbb.
+b..b
+b..b
+bbb.
+bb..
+b.b.
+b..b
+""", 'O': """
+.bb.
+b..b
+b..b
+b..b
+b..b
+b..b
+.bb.
+""", 'W': """
+b...b
+b...b
+b...b
+b.b.b
+bbbbb
+bb.bb
+b...b
+""", 'H': """
+b..b
+b..b
+b..b
+bbbb
+b..b
+b..b
+b..b
+""", 'L': """
+b...
+b...
+b...
+b...
+b...
+b...
+bbbb
+"""}
+ARW, ARH = 112, 116
+
+
+OAK = ['#3b2a26', '#5e4334', '#7a5941', '#97714f', '#b48e66', '#d0b088']
+
+
+def arch_sign(word='MARROW HOLLOW'):
+    """the gate's arch: one oak board, steam-bent and pegged to a post behind each pier, the town's name cut into it and painted. Nothing iron or black about it: Greyfield's
+    gate is black iron on brick, and nobody should take one for the other. Canvas 112 x 116, foot row 112 (the piers' own), its middle at x 56"""
+    c = Cv(ARW, ARH)
+    ys, xs = grid(ARW, ARH)
+    F = 112
+    mid = 56
+    top = lambda x: F - 100 + 17 * np.clip(np.abs(x - mid) / 44, 0, 1.2) ** 2
+    for s_ in (-1, 1):                                                                          # the posts it is pegged to
+        x = mid + s_ * 42
+        c.r(x - 5, F - 80, x + 5, F - 58, OUT)
+        c.r(x - 4, F - 79, x + 4, F - 58, OAK[2])
+        c.r(x - 4, F - 79, x - 2, F - 58, OAK[4])
+        c.r(x + 2, F - 79, x + 4, F - 58, OAK[1])
+        c.r(x - 4, F - 79, x + 4, F - 78, OAK[1])
+    band = (np.abs(xs - mid) <= 49) & (ys >= top(xs)) & (ys <= top(xs) + 15)
+    band &= ~((np.abs(xs - mid) > 47) & ((ys < top(xs) + 2) | (ys > top(xs) + 13)))
+    c.on(ndi.binary_dilation(band), OUT)
+    c.on(band, OAK[2])
+    g = np.sin((ys - top(xs)) * 1.9 + xs * .07) + .6 * np.sin(xs * .31 + (ys - top(xs)) * 2.7)
+    c.on(band & (g > 1.05), OAK[1])
+    c.on(band & (g < -1.1), OAK[3])
+    c.on(band & (ys < top(xs) + 2), OAK[4])
+    c.on(band & (ys < top(xs) + 1), OAK[5])
+    c.on(band & (ys > top(xs) + 13), OAK[1])
+    for x in (mid - 42, mid + 42):                                                               # the pegs
+        c.r(x - 1, int(top(x)) + 7, x, int(top(x)) + 8, OAK[0])
+        c.px(x - 1, int(top(x)) + 7, OAK[5])
+    n = sum(len(FONT[ch].strip('\n').split('\n')[0]) + 1 if ch != ' ' else 4 for ch in word) - 1
+    x = mid - n // 2
+    for ch in word:
+        if ch == ' ':
+            x += 4
+            continue
+        w_ = len(FONT[ch].strip('\n').split('\n')[0])
+        y = int(round(float(top(x + w_ / 2)))) + 4
+        c.grid(x + 1, y + 1, FONT[ch], {'b': OAK[0]}, band)
+        c.grid(x, y, FONT[ch], {'b': '#f2e8cc'})
+        x += w_ + 1
     return c
 
 
 # ================================================================ the wall the crows sit on
+NUMB = {'a': (26, 25), 'c': (12, 26), 'd': (38, 25), 'e': (22, 26), 'b': (7, 25)}                       # where each length's blank stone sits: its left, its top; the face is 14 x 11
+
+
 def wall(k='a'):
     """field stone laid dry, 64 px a length, a rough coping. b has a gap where the coping is down and the stones lie at its foot. Canvas 66 x 48,
     foot row 43"""
@@ -857,7 +1136,7 @@ def wall(k='a'):
     if k == 'b':
         for (yb, xa, xb) in ((F - 18, 25, 51), (F - 11, 31, 44)):                                              # it went course by course
             body &= ~((ys < yb) & (xs >= xa) & (xs <= xb))
-    c.on(body, STN[0])
+    c.on(body, M(STN[1], STN[2], .25))
     pal = [M(STN[2], STN[3], .5), STN[3], STN[2], M(STN[3], CLAY[3], .14), M(STN[2], SLT[2], .4)]
     use = np.zeros_like(body)                                                                     # field stone: big ones first, no two rows level, small ones wedged into what is left
     def stone_(x, y, w, h):
@@ -895,7 +1174,17 @@ def wall(k='a'):
             c.on((xs == x + w - 1) & (ys >= F - 30 + dy) & (ys <= F - 24), STN[0])
         x += w
         q += 1
+    nx, ny = NUMB[k]                                                                             # one dressed stone a length, smooth and blank: the place for a small carved number
+    t = (xs >= nx) & (xs < nx + 14) & (ys >= ny) & (ys < ny + 11)
+    c.on(ndi.binary_dilation(t, np.ones((3, 3))) & body, STN[0])
+    c.on(t, STN[3])
+    c.on(t & (ys == ny), STN[4])
+    c.on(t & (xs == nx), STN[4])
+    c.on(t & (ys == ny + 10), STN[1])
+    c.on(t & (xs == nx + 13), STN[2])
+    keep = ndi.binary_dilation(t, np.ones((3, 3)))
     m = (nz(WW, WH, 8, 620 + ord(k)) > .2) & c.m & (ys < F - 21) | (nz(WW, WH, 7, 630 + ord(k)) > .24) & c.m & (ys > F - 7)
+    m &= ~keep
     c.on(m, MOS[1])
     c.on(m & ~np.roll(m, 1, 0), MOS[2])
     c.on(m & ~np.roll(m, -1, 0), MOS[0])
@@ -916,54 +1205,65 @@ def wall(k='a'):
 
 # ================================================================ the bench, the lamp, the tree on the hill
 def bench():
-    """the bench where people wait: grey slats on iron ends, the grass seen between them, one slat newer than the rest, the seat worn pale.
-    Canvas 68 x 48, foot row 44"""
-    c = Cv(68, 48)
-    F = 44
-    G = ['#40352f', '#62544a', '#84725f', '#a08d75', '#bfab8f']
-    N = ['#4a2f22', '#75543c', '#98775a', '#b39070', '#ccac86']
+    """the bench where people wait: three slats for the back, a seat as deep as a lap, iron ends that curl over into arms, front legs you can count and the dark
+    under it. Canvas 76 x 60, foot row 54"""
+    c = Cv(76, 60)
+    F = 54
+    G = ['#3b2a26', '#5e4334', '#805f47', '#a17d5c', '#bf9b74', '#d8b88e']
+    ys, xs = grid(76, 60)
 
-    def slat(x0, x1, y, h, P, k):
+    def slat(x0, x1, y, h, t, k):
         c.r(x0, y - 1, x1, y + h, OUT)
-        c.r(x0, y, x1, y + h - 1, P[2])
-        c.r(x0, y, x1, y, P[4])
-        c.r(x0, y + h - 1, x1, y + h - 1, P[1])
-        for q in range(3):
-            a = x0 + 4 + (q * 17 + k * 9) % (x1 - x0 - 14)
-            c.r(a, y + 1, a + 7 + k % 3, y + 1, P[3] if q % 2 else P[1])
-    slat(6, 61, F - 35, 5, G, 0)                                                              # the back: two slats, daylight between
-    slat(6, 61, F - 26, 5, N, 1)
-    S = [G[1], G[2], G[3], '#cfbea1', '#e0d1b4']                                                # the seat, seen from above: worn, wet, the lightest thing on it
-    c.r(4, F - 18, 63, F - 5, OUT)
-    for q, y in enumerate((F - 17, F - 13)):
-        c.r(5, y, 62, y + 2, S[3])
-        c.r(5, y, 62, y, S[4])
-        c.r(5, y + 3, 62, y + 3, S[0])
-        for k in range(4):
-            a = 9 + (k * 14 + q * 8) % 46
-            c.r(a, y + 1, a + 6, y + 1, S[2])
-    c.r(5, F - 9, 62, F - 6, G[2])                                                             # its front edge
-    c.r(5, F - 9, 62, F - 9, G[3])
-    c.r(5, F - 6, 62, F - 6, G[1])
-    i = Cv(68, 48)
-    for x in (3, 61):                                                                         # iron ends: a back post, an arm that comes forward, a front leg
-        i.r(x, F - 38, x + 3, F - 18, IRN[2])
-        i.r(x, F - 38, x, F - 18, IRN[3])
-        i.r(x + 3, F - 38, x + 3, F - 18, IRN[1])
-        i.r(x - 1, F - 40, x + 4, F - 39, IRN[3])
-        i.r(x - 1, F - 40, x + 3, F - 40, IRN[4])
-        i.r(x - 1, F - 24, x + 4, F - 15, IRN[3])
-        i.r(x - 1, F - 24, x + 4, F - 23, IRN[4])
-        i.r(x + 4, F - 23, x + 4, F - 15, IRN[1])
-        i.r(x, F - 14, x + 3, F, IRN[2])
-        i.r(x, F - 14, x, F, IRN[3])
-        i.r(x + 3, F - 14, x + 3, F, IRN[1])
+        c.r(x0, y, x1, y + h - 1, G[t])
+        c.r(x0, y, x1, y, G[t + 1])
+        c.r(x0, y + h - 1, x1, y + h - 1, G[t - 1])
+        for q in range(4):
+            a = x0 + 3 + (q * 15 + k * 11) % (x1 - x0 - 12)
+            c.r(a, y + 1 + (q + k) % max(1, h - 2), a + 6 + (q * k) % 5, y + 1 + (q + k) % max(1, h - 2), G[t - 1] if (q + k) % 3 else G[t + 1])
+        for x in (x0 + 5, x1 - 5):
+            c.px(x, y + h // 2, G[0])
+    for x in (13, 60):                                                                        # the back legs, in the dark under the seat
+        c.r(x - 1, F - 14, x + 3, F - 5, OUT)
+        c.r(x, F - 14, x + 2, F - 6, IRN[0])
+    c.r(8, F - 11, 67, F - 8, '#241a20')
+    for (y, k) in ((F - 49, 0), (F - 41, 1), (F - 33, 2)):                                         # the back leans away from the light; you see the grass between its slats
+        slat(9, 66, y, 5, 2, k)
+    c.r(6, F - 27, 69, F - 11, OUT)                                                                # the seat from above, as deep as a lap: four boards, the front one worn palest
+    for q, y in enumerate((F - 26, F - 22, F - 18, F - 14)):
+        t = 3 if q < 2 else 4
+        c.r(5, y, 70, y + 2, G[t])
+        c.r(5, y + 3, 70, y + 3, G[1])
+        c.r(5, y, 70, y, G[min(5, t + 1)])
+        for z in range(4):
+            a = 9 + (z * 17 + q * 7) % 52
+            c.r(a, y + 1 + (z + q) % 2, a + 5 + z * q % 5, y + 1 + (z + q) % 2, G[t - 1])
+        c.px(9, y + 1, G[0])
+        c.px(66, y + 1, G[0])
+    c.r(5, F - 26, 70, F - 26, G[2])                                                                # the back slats' shade along it
+    c.r(5, F - 11, 70, F - 9, G[2])                                                                 # its front edge
+    c.r(5, F - 9, 70, F - 9, G[1])
+    c.r(5, F - 8, 70, F - 8, OUT)
+    c.r(4, F - 26, 4, F - 8, OUT)
+    c.r(71, F - 26, 71, F - 8, OUT)
+    i = Cv(76, 60)
+    for x, d in ((4, 0), (68, 1)):
+        i.r(x + 1, F - 50, x + 2, F - 28, IRN[3])                                                    # the back post, a curl on it
+        i.r(x + 2, F - 50, x + 2, F - 28, IRN[2])
+        i.grid(x - 1, F - 53, ".ihg.\nihghg\n.hgg.", {'i': IRN[4], 'h': IRN[3], 'g': IRN[1]})
+        i.r(x, F - 37, x + 3, F - 35, IRN[4])                                                       # the arm: out over the seat toward us, down in a curl
+        i.r(x, F - 34, x + 3, F - 20, IRN[3])
+        i.r(x, F - 34, x, F - 20, IRN[4])
+        i.r(x + 3, F - 34, x + 3, F - 20, IRN[1])
+        i.grid(x - 1, F - 20, "ihhhgg\nihgghg\n.hhgg.", {'i': IRN[4], 'h': IRN[3], 'g': IRN[1]})
+        i.r(x + 1, F - 17, x + 2, F, IRN[3])                                                        # the front leg and its foot
+        i.r(x + 2, F - 17, x + 2, F, IRN[1])
         i.r(x - 1, F - 1, x + 4, F, IRN[1])
+        i.r(x - 1, F - 1, x + 2, F - 1, IRN[3])
     W.ring_out(i)
     c.over(i)
-    c.a[46:] = 0
-    sod(c, F, 81, 1, 8, tall=.6)
-    sod(c, F, 82, 59, 66, tall=.6)
+    c.a[F + 2:] = 0
+    sod(c, F, 81, 2, 9, tall=.7)
+    sod(c, F, 82, 66, 73, tall=.7)
     return c
 
 
@@ -998,10 +1298,10 @@ oooooooooooooo
     c.r(17, F - 62, 17, F - 14, IRN[1])
     for y in (F - 24, F - 44, F - 60):
         c.grid(11, y, ".oooooooo.\noihhhhhggo\n.oooooooo.", {'o': OUT, 'i': IRN[4], 'h': IRN[2], 'g': IRN[1]})
-    c.r(5, F - 56, 26, F - 53, OUT)
-    c.r(6, F - 55, 25, F - 55, IRN[3])
-    c.r(6, F - 54, 25, F - 54, IRN[1])
-    for x in (4, 25):
+    c.r(9, F - 56, 22, F - 53, OUT)
+    c.r(9, F - 55, 22, F - 55, IRN[3])
+    c.r(9, F - 54, 22, F - 54, IRN[1])
+    for x in (7, 21):
         c.grid(x, F - 57, ".oo.\noigo\nohgo\n.oo.", {'o': OUT, 'i': IRN[4], 'h': IRN[2], 'g': IRN[1]})
     P = {'o': OUT, 'i': IRN[4], 'h': IRN[2], 'g': IRN[1], 'm': IRN[3]}
     P.update({'a': '#5d6b78', 'b': '#7f8f98', 'c': '#a9b6b8', 'f': '#4c4a50', 'w': '#6a5a48'} if not lit_ else {'a': '#d98a34', 'b': '#f0b04c', 'c': '#ffd98a', 'f': '#fff4cf', 'w': '#ffe9ae'})
@@ -1042,12 +1342,16 @@ def hilltree(crows=False):
     c = Cv(HTW, HTH)
     ys, xs = grid(HTW, HTH)
     fx, fy = 84, 164
-    limbs = [([(86, 100), (66, 76), (38, 62), (12, 60)], 8.5, 2.2), ([(84, 92), (74, 58), (58, 34), (52, 14)], 8, 2), ([(90, 88), (102, 60), (100, 34), (108, 8)], 8, 2),
-             ([(92, 98), (116, 78), (138, 74), (158, 58)], 7, 1.8)]
-    twigs = [([(38, 62), (28, 48), (24, 34)], 3, 1), ([(52, 68), (40, 78), (26, 82)], 3, 1), ([(20, 60), (10, 50), (6, 40)], 2, 1), ([(24, 34), (16, 26), (15, 16)], 1.6, .8), ([(28, 48), (36, 38), (37, 26)], 2, .8),
+    limbs = [([(86, 100), (66, 76), (38, 62), (12, 60)], 8.5, 1.3), ([(84, 92), (74, 58), (58, 34), (52, 14)], 8, 1.1), ([(90, 88), (102, 60), (100, 34), (108, 8)], 8, 1.1),
+             ([(92, 98), (116, 78), (138, 74), (158, 58)], 7, 1.1)]
+    twigs = [([(38, 62), (28, 48), (24, 34)], 3, 1), ([(52, 68), (40, 78), (26, 82)], 2.8, .7), ([(20, 60), (10, 50), (6, 40)], 2, 1), ([(24, 34), (16, 26), (15, 16)], 1.6, .8), ([(28, 48), (36, 38), (37, 26)], 2, .8),
              ([(68, 48), (78, 34), (78, 18)], 3, 1), ([(56, 28), (42, 20), (36, 8)], 2.4, .9), ([(78, 34), (86, 26), (88, 14)], 1.8, .8), ([(100, 40), (116, 28), (124, 14)], 3, 1), ([(116, 28), (130, 26), (138, 18)], 2, .8),
              ([(104, 22), (96, 12), (96, 4)], 1.8, .8), ([(130, 75), (142, 88), (154, 90)], 2.6, .9), ([(126, 76), (132, 60), (130, 46)], 2.6, .9), ([(146, 68), (150, 52), (148, 42)], 1.9, .8), ([(132, 60), (142, 50), (146, 34)], 1.6, .8)]
-    for q, (P, a, b) in enumerate(twigs + limbs):
+    fine = [([(12, 60), (5, 57), (2, 51)], 1.1, .5), ([(18, 60), (13, 67), (6, 70)], 1.1, .5), ([(24, 34), (29, 24), (28, 16)], 1.0, .5), ([(37, 26), (42, 20), (42, 13)], .9, .5), ([(52, 16), (48, 8), (43, 4)], 1.0, .5),
+            ([(53, 20), (60, 12), (61, 5)], 1.0, .5), ([(78, 20), (73, 12), (73, 7)], .9, .5), ([(108, 12), (114, 6), (115, 3)], 1.0, .5), ([(107, 14), (101, 7), (103, 3)], .9, .5), ([(124, 16), (129, 9), (129, 5)], .9, .5),
+            ([(138, 20), (147, 16), (150, 11)], .9, .5), ([(156, 59), (162, 54), (164, 47)], 1.0, .5), ([(152, 90), (159, 88), (163, 83)], .9, .5), ([(146, 36), (151, 28), (150, 22)], .9, .5), ([(130, 48), (126, 41), (127, 36)], .9, .5),
+            ([(28, 82), (20, 80), (15, 84)], .9, .5), ([(26, 82), (22, 89), (17, 91)], .9, .5), ([(148, 90), (153, 96), (159, 98)], .9, .5)]
+    for q, (P, a, b) in enumerate(fine + twigs + limbs):
         Z.limb(c, P, a, b, 40 + q)
     Z.bole(c, fx, fy, 88, 92, 7)
     # grey it: bark gone silver where it is stripped, violet in the shade
@@ -1068,16 +1372,13 @@ def hilltree(crows=False):
     W.ring_out(c)
     sod(c, fy, 77, fx - 22, fx + 22)
     if crows:
-        for (x, y, f) in PERCH:
-            q = Z.crow().a
-            q = q[:, ::-1] if f else q
-            t = Cv(HTW, HTH)
-            t.a[y - 12:y - 12 + q.shape[0], x - 7:x - 7 + q.shape[1]] = q
-            c.over(t)
+        for (x, y, p, f) in PERCH:
+            q, g = crow(p, f)
+            c.over(q, x - g[0], y - g[1])
     return c
 
 
-PERCH = [(20, 57, 0), (50, 62, 1), (124, 73, 0), (136, 72, 1), (28, 81, 0)]                                       # where a crow can sit on it: its feet, and which way
+PERCH = [(22, 56, 'half', 1), (50, 61, 'us', 0), (120, 73, 'hunch', 0), (142, 69, 'side', 1), (34, 77, 'back', 0)]            # where a crow can sit on it: its feet, how, turned to the left
 
 
 # ================================================================ the church
@@ -1089,7 +1390,7 @@ DRD = ['#2f1519', '#52232a', '#75333a', '#934a48', '#b06a5c']                   
 LED = '#22202c'
 
 
-def lancet(c, x, y, w, h, lit_=False, seed=0):
+def lancet(c, x, y, w, h, lit_=False, seed=0, pane=9, out=False):
     """a pointed window: a pale moulding, a sill, small leaded panes. x, y its frame's top left"""
     ys, xs = grid(c.w, c.h)
     cx = x + (w - 1) / 2
@@ -1110,15 +1411,15 @@ def lancet(c, x, y, w, h, lit_=False, seed=0):
     rng = np.random.default_rng(800 + seed)
     D = ['#2c3550', '#3a4a66', '#5a2f3e', '#7d4143', '#8c6c3c', '#33524c'] if not lit_ else ['#c06a34', '#e49a44', '#a8432f', '#d8643a', '#ffd070', '#9c8a48']
     u, v = (xs - cx + ys - y), (ys - y - xs + cx)
-    a, b = np.floor(u / 6), np.floor(v / 6)
+    a, b = np.floor(u / pane), np.floor(v / pane)
     for i in np.unique(a[g]):
         for j in np.unique(b[g]):
             k = g & (a == i) & (b == j)
             if k.any():
-                t = D[int(rng.choice(6, p=[.27, .25, .15, .12, .09, .12]))]
+                t = D[int((3 * i + 5 * j + seed) % 6) if (i + j) % 2 and not out else int(i + seed) % 2]                    # two blues for the ground, one colour in every other pane
                 c.on(k, t)
-                c.on(k & ((u % 6) < 2) & ((v % 6) > 3.5) & (rng.random() < .4), M(t, '#dfe6e2' if not lit_ else '#fff2c0', .4))
-    c.on(g & ((u % 6 < 1) | (v % 6 < 1)), LED if not lit_ else '#5a2a24')
+                c.on(k & ((u % pane) > 1) & ((u % pane) < 4) & ((v % pane) > pane - 4) & (rng.random() < .55), M(t, '#dfe6e2' if not lit_ else '#fff2c0', .35))
+    c.on(g & ((u % pane < 1) | (v % pane < 1)), LED if not lit_ else '#5a2a24')
     c.r(x + 3, y + int(h * .62), x + w - 4, y + int(h * .62), CLB[1], g)
     c.r(x - 3, y + h, x + w + 2, y + h + 3, OUT)
     c.r(x - 2, y + h, x + w + 1, y + h + 1, CLB[5])
@@ -1164,7 +1465,7 @@ def crust(c, k, y1, seed, up):
     c.on(k & np.roll(m, 1, 0) & ~m, SLA[0])
 
 
-def church(lit_=False):
+def church(lit_=False, lights=(1, 1, 0, 0)):
     """the church on the hill from the yard's side: the bell tower with the door in its foot, the nave's long flank with four pointed windows, the
     vestry leaning on its far end. Canvas 344 x 376, foot row 360, steps down to 369"""
     c = Cv(CHW, CHH)
@@ -1224,7 +1525,7 @@ def church(lit_=False):
     c.r(NX1 - 5, EAV, NX1, EAV + 14, CLB[1])
     c.r(NX1 + 1, EAV, NX1 + 1, F - 9, OUT)
     for q in range(4):
-        lancet(c, 126 + q * 38, F - 77, 21, 50, lit_, q)
+        lancet(c, 126 + q * 38, F - 77, 21, 50, lit_ and lights[q], q, out=lit_ and not lights[q])                 # no lamp behind it at night: no colour in it either
     rf = box(TX1 - 2, RDG, NX1 + 6, EAV + 1)
     tone = lambda x, ci: 2 + (ci < 2) * 1 + ((x * 7 + ci * 13) % 11 == 0) - ((x * 5 + ci * 3) % 13 == 0) + (.0 if x < 230 else -.0) - (ci > 9) * 0
     Y.shakes(c, rf, ys - RDG - 5, tone, SLA, (7, 9, 8, 10, 7, 11, 8), (7,) * 13, 3)
@@ -1235,8 +1536,17 @@ def church(lit_=False):
         c.r(x, y, x + w, y + h, SLA[1])
         c.r(x, y, x + w, y + h - 1, '#8d8f8c')
         c.r(x, y, x + w, y + 1, '#b5b5aa')
-        for u in range(x + 6, x + w, 7):
-            c.r(u, y, u, y + h - 1, '#6f7274')
+        c.r(x + w - 1, y, x + w, y + h - 1, '#6f7274')
+        c.r(x, y + h - 1, x + w, y + h - 1, '#6f7274')
+        c.r(x + w // 2, y + 2, x + w // 2, y + h - 1, '#6f7274')
+        c.r(x + w // 2 + 1, y + 2, x + w // 2 + 1, y + h - 2, '#a3a49d')
+        for u in range(x + 2, x + w - 1, 4):                                                       # nailed all round
+            c.px(u, y + 2, '#3b3d45')
+            c.px(u, y + h - 2, '#3b3d45')
+        for u in range(y + 2, y + h - 1, 4):
+            c.px(x + 1, u, '#3b3d45')
+            c.px(x + w - 2, u, '#3b3d45')
+        c.r(x + 3, y + h - 1, x + 4, y + h + 1, '#6b4a3a')                                          # and it has run
     for (x, y) in ((186, RDG + 26), (260, RDG + 54), (240, RDG + 19)):                                  # slates gone
         c.r(x, y, x + 8, y + 5, SLA[0])
         c.r(x + 1, y + 5, x + 7, y + 5, CLAY[1])
@@ -1434,3 +1744,92 @@ def church(lit_=False):
     sod(c, F, 96, CDOOR + 37, VX1 + 1, tall=1.0)
     Y.tidy(c, [c], 4.0)
     return c
+
+
+# ================================================================ the crows: what is watching
+# The bird is the one the farm already has (locked/creatures_r3/crow.png, side on, its feet at 12, 17 of a 24 x 20 cell) in its own colours; the poses that
+# face us or half face us are drawn here to stand beside it.
+CRW = {'o': '#130e1a', 'a': '#262233', 'b': '#373650', 'c': '#525673', 'd': '#8089ab', 'p': '#635e66', 'q': '#a19a9c', 'e': '#f4dc94'}
+_CROW = {'us': """
+.....ooooo.....
+....occbbao....
+...ocdcbbaao...
+...ocebbbeao...
+...obbqqpbao...
+....obqppao....
+...occbpbbao...
+..occcbbbbaao..
+..ocdcbcbbaao..
+..obccbcbbaao..
+..obbcbbbaaao..
+...obbbbaaao...
+....obbaaao....
+.....oaaao.....
+.....p.op.p....
+""", 'half': """
+......ooooo.....
+.....ocdbbao....
+....ocdcbbbao...
+....occbebbaoo..
+....obbbbqqqqpo.
+....occbbbpppo..
+...ocdcbbbaao...
+..ocddcbbbbao...
+..occdccbbbaao..
+..obccdcbbbaao..
+..oabccbbbaaao..
+..oaabbbbaaao...
+.oaaooaaaaoo....
+.oao..oooo......
+.oo...p..p......
+""", 'hunch': """
+...ooooooo...
+..occdbbbao..
+.ocdcbbbbaao.
+.ocebbbbeaao.
+ocbbbqqpbbaao
+occbbqppbbaao
+ocdcbbpbbbaao
+obccbbbbbbaao
+oabcbbcbbaaao
+.oabbbbbbaao.
+.ooaabbaaaoo.
+...ooaaaoo...
+....p..p.....
+""", 'mantle': """
+.oo...............oo.
+ocbo.............obao
+ocdbo...ooooo...obbao
+.ocdbo.ocdbbao.obbbao
+.occdboocbbbaoobbbao.
+..occdbobebbeobbbbao.
+..occcdbbbqqpbbbbao..
+...occcbbbqppbbbaao..
+...ooccdbbbbbbbbaoo..
+....oooccbbbbaaoo....
+......obcbbbaao......
+......oabbbaaao......
+.......oaaaaao.......
+........ooooo........
+........p...p........
+"""}
+CROWP = {'us': (15, 7), 'half': (16, 7), 'hunch': (13, 6), 'mantle': (21, 10)}
+
+
+def crow(pose, left=False):
+    """(canvas, the point its feet stand on). side, back: the farm's own crow, looking right and looking back over its shoulder; us, half, hunch, mantle: these"""
+    if pose in ('side', 'back'):
+        from PIL import Image
+        a = np.asarray(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'locked', 'creatures_r3', 'crow.png')).convert('RGBA'))[20 * (pose == 'back'):][:20]
+        c = Cv(24, 20)
+        c.a = a.copy()
+        f = (12, 17)
+    else:
+        R = _CROW[pose].strip('\n').split('\n')
+        c = Cv(max(map(len, R)), len(R))
+        c.grid(0, 0, _CROW[pose], CRW)
+        f = (CROWP[pose][1], len(R) - 1)
+    if left:
+        c.a = c.a[:, ::-1].copy()
+        f = (c.w - 1 - f[0], f[1])
+    return c, f
