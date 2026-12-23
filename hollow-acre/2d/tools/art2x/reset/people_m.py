@@ -17,6 +17,7 @@ import numpy as np
 from PIL import Image
 import core as C
 import man_c
+import people_m_g as G
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FOLDER = os.path.join(HERE, '..', 'judge', 'people_m_r1')
@@ -26,18 +27,32 @@ T, mix = C.T, C.mix
 SLOTS = {'skin': '1234', 'hair': 'BCDEF', 'beard': '56', 'shirt': 'QRTU', 'trousers': 'GHMN', 'boots': 'WXYZ',
          'coat': 'lmnq', 'collar': 'rstu', 'hat': 'ILOPS', 'accent': 'xyv'}
 _m = man_c.PAL
+# a true black, a breath of navy in it: the warm outline still reads round it, and no step looks like a blue coat
+_black = [mix(T('cloth', 'black', 1), T('cloth', 'navy', 1), 0.3), mix(T('cloth', 'black', 2), T('cloth', 'navy', 1), 0.35),
+          mix(T('cloth', 'black', 3), T('cloth', 'navy', 1), 0.3), mix(T('cloth', 'black', 4), T('cloth', 'navy', 4), 0.3)]
 RAMPS = {
     # the man's own (core.PAL['m'], man_c)
     'skin.tan': [_m[c] for c in '1234'], 'hair.brown': [_m[c] for c in 'BCDEF'], 'beard.auburn': [_m[c] for c in '56'],
     'shirt.teal': [_m[c] for c in 'QRTU'], 'jeans.faded': [_m[c] for c in 'GHMN'], 'boots.brown': [_m[c] for c in 'WXYZ'],
     'jacket.oxblood': [_m[c] for c in 'lmnq'], 'fleece.cream': [_m[c] for c in 'rstu'], 'straw': [_m[c] for c in 'ILOPS'],
     'gold': [_m[c] for c in 'xyv'],
+    # Hale: pale, white-haired, in black
+    'skin.pale': [T('skin', 'light', 1), T('skin', 'light', 2), T('skin', 'light', 3), T('skin', 'light', 5)],
+    'hair.white': [T('hair', 'white', 1), T('hair', 'white', 2), T('hair', 'white', 3), T('hair', 'white', 4), T('hair', 'white', 5)],
+    'coat.black': _black,
+    'hat.black': [_black[0]] + _black,
+    'trousers.black': [T('cloth', 'black', 1), T('cloth', 'black', 2), T('cloth', 'black', 3), T('cloth', 'black', 4)],
+    'boots.black': [T('cloth', 'black', 1), T('cloth', 'black', 2), T('cloth', 'black', 3), T('cloth', 'black', 4)],
+    'linen.white': [T('cloth', 'white', 1), T('cloth', 'white', 2), T('cloth', 'white', 4), T('cloth', 'white', 5)],
+    'band.red': [T('cloth', 'red', 1), T('cloth', 'red', 2), T('cloth', 'red', 3)],
 }
 LOOK = {
     'man': {'skin': 'skin.tan', 'hair': 'hair.brown', 'beard': 'beard.auburn', 'shirt': 'shirt.teal', 'trousers': 'jeans.faded',
             'boots': 'boots.brown', 'coat': 'jacket.oxblood', 'collar': 'fleece.cream', 'hat': 'straw', 'accent': 'gold'},
+    'hale': {'skin': 'skin.pale', 'hair': 'hair.white', 'beard': 'beard.auburn', 'shirt': 'linen.white', 'trousers': 'trousers.black',
+             'boots': 'boots.black', 'coat': 'coat.black', 'collar': 'linen.white', 'hat': 'hat.black', 'accent': 'band.red'},
 }
-FUNERAL = {'man': {}}
+FUNERAL = {'man': {}, 'hale': {}}
 
 
 def palette(who, funeral=False):
@@ -46,19 +61,23 @@ def palette(who, funeral=False):
     look = dict(LOOK[who], **(FUNERAL[who] if funeral else {}))
     for slot, letters in SLOTS.items():
         p.update(zip(letters, RAMPS[look[slot]]))
+    p['K'] = mix(T('metal', 'iron', 1), T('metal', 'iron', 2), 0.45)                      # the rims of glasses
+    p['p'] = mix(p['2'], T('cloth', 'red', 2), 0.42)
     p['%'] = mix(mix(p['2'], T('cloth', 'red', 2), 0.42), p['6'], 0.15)
     return p
 
 
-PEOPLE = ['man']                          # in the order they were drawn
+PEOPLE = ['man', 'hale']                          # in the order they were drawn
 MIXED = ['man']                           # the cold-read sheet's order, left to right (told to the coordinator, not in the brief)
-TODAY = {}                                # spr/lpc/<id>: the figure the game has now (the man is the player: no row of his own)
+TODAY = {'hale': 'hale'}                                # spr/lpc/<id>: the figure the game has now (the man is the player: no row of his own)
 LPC = os.path.join(HERE, '..', '..', '..', 'spr', 'lpc')
 TODAY_ROW = {'N': 8, 'W': 9, 'S': 10, 'E': 11}            # the idle rows of today's sheets, frame 0
 
 
 def layers(who, f):
-    return man_c.layers(f)
+    if who == 'man':
+        return man_c.layers(f)
+    return [(rows, x, y) for x, y, rows in G.GRIDS[who][f]]
 
 
 def frame(who, f):
@@ -175,7 +194,8 @@ def review(out):
 
 
 # ---- checks ---------------------------------------------------------------------------------------------------------
-LIDS = {'man': (27, {'S': ((18, 21), (27, 30)), 'E': ((28, 30),), 'W': ((18, 20),)})}      # the row and the columns
+LIDS = {'man': (27, {'S': ((18, 21), (27, 30)), 'E': ((28, 30),), 'W': ((18, 20),)}),      # the row and the columns
+        'hale': (26, {'S': ((18, 21), (27, 30)), 'E': ((28, 30),), 'W': ((18, 20),)})}
 BEARD = '56'
 
 
