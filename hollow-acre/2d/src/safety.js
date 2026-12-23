@@ -8,4 +8,7 @@
 // phones: taps and pinches never zoom the page (iOS ignores the viewport's no-zoom, so the gestures are stopped by hand)
 {addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});
   addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});
-  let lastEnd=0;addEventListener('touchend',e=>{const now=performance.now();if(now-lastEnd<320&&!(e.target&&e.target.closest&&e.target.closest('input,textarea,select')))e.preventDefault();lastEnd=now;},{passive:false});}
+  // the page itself refuses the double-tap zoom, so a quick second tap on a button is still a tap (cancelling it here lost every "Next"
+  // pressed within a third of a second of the last). Only bare ground, with nothing on it to press, is still stopped by hand
+  document.documentElement.style.touchAction='manipulation';
+  let lastEnd=0;addEventListener('touchend',e=>{const now=performance.now(),t=e.target;if(now-lastEnd<320&&(t===document.body||t===document.documentElement||(t&&t.id==='c')))e.preventDefault();lastEnd=now;},{passive:false});}

@@ -769,4 +769,9 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       comes afterwards for everyone together. The rule for passing doesn't change.
   55. A SLOW PHONE LOST TAPS. The game timed a tap by when it got round to noticing it, so if the phone stalled for half a second the tap was thrown away.
       Fixed for the whole game (a3621bde), not only the rebuild; it reaches the live site when the branch is next released.
-
+  56. QUICK TAPS ON BUTTONS WERE THROWN AWAY. To stop a phone zooming on a double tap, the game cancelled any second tap within a third of a
+      second, anywhere, so tapping quickly through people's talk (or buying five of something) lost most of the taps. The page itself now refuses the
+      zoom, and only bare ground is still guarded. Nine fast taps: the old game counted one, the new one counts nine. Whole game, not only the rebuild.
+  57. THE STORE AND THE SQUARE, ROUND 1. Passed: the goods on the porch, and three whole pictures (the store by day, the store at night, the supper at
+      dusk). Everything else beats today's in both critiques and goes in as a stand-in, except the string lanterns, which only tied: today's stay until
+      ours are better. The seat missing from the supper is drawn at one table only, the one ringed on the board, so the clue is fair.
