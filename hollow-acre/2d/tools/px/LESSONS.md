@@ -6193,6 +6193,30 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   are her own locked sample pieces (and the shorts' and skirt's locks are composed with 'blouse'), so the new blouse is
   'blousetop' with GAME_ID 'blouse' (its lock folder and wardrobe id). shapes8.py (scratchpad) measures every pair with her
   trousers and boots under each, the robe included.
+- [P1 B5 clothes r8, the critics] **The light is not a formula**: round 8's polo, raglan and blouse backs used one hard
+  diagonal staircase, a straight 45 degree light edge or parallel diagonal bands (half-panels, banding). The light from the
+  left shoulder fades through the mid step along a fold, its edge wandering, with a fold pulled toward the hand on her hip;
+  each back its own shape.
+- [P1 B5 clothes r8, the critics] **A trim at full brightness competes with her face**: the robe's gold and the blouse's
+  cream were the brightest things on her, and in grey the blouse's collar sat on her skin's value (the neckline looked bare)
+  and its ruffle merged with the hand on her hip. A trim a step down, edged in the cloth's shade step instead of an outline
+  ring, parts cloth, trim and skin.
+- [P1 B5 clothes r9, my own notes] **Over a mid top, an outer must be light or dark, and then it meets her skin or her
+  hair**: where an outer touches a top, the top sits 0.18-0.32 by moonlight, so the outer must sit under 0.10 or over 0.36;
+  a light outer then meets her skin from behind (0.305), a dark one the bob's strands (0.095). The canvas apron passes light
+  (from behind it is only its ties), the charcoal cardigan dark with its light step along the bob and its front bands in the
+  shade step; no vest value passed over the moss tee, so the vest goes over the long tee with its shoulders lit where the
+  bob lies. clothes.py now checks each outer against its top (outer_night).
+- [P1 B5 clothes r9, my own notes] **Side on, an apron's bib lies on the chest**: a bib standing off the chest from the bust
+  to the knee read as a plank; laid on the chest (its front edge on the chest's outline) with a 2 px panel hanging off the
+  thighs from the waist, it reads as cloth.
+- [P1 B5 clothes r9, my own notes] **Two sleeveless shapes share an outline**: the vest's own layer stays 15-19 px from the
+  tank's facing S, E and W whatever its length; it reads by the long-sleeved top under it, its V and its points, so the
+  outlines sheet shows the top under an outer in a mid grey. And a hip-length cardigan from behind is the long tee (16 px);
+  three rows longer it parts (55).
+- [P1 B5 clothes r9, tooling] **Her torso mirrors at x' = 49 - x, her arms at 48 - x**: a side view placed by mirror from
+  the other side lands a pixel off on the arms; mirrored rows must be relit (the light falls on her back facing E and her
+  front facing W) with the edge bands kept lit, then linted: two contacts moved (the apron's tails against her W leg).
 - [P1 B9 her fear faces and HUD head, measured first] Sun Haven's head crops (portraits/npc_face_icons, 265 native,
   about 30x30, crops of its world sprites; nine read pixel by pixel: Renee, Jordan, Stephen and Faeyon calm, Mateo wide-eyed,
   Slate tired, Frankie angry, Vivi and Maria crying) and its blink strips (npc_animations/*_blink_frames; STUDY AND
