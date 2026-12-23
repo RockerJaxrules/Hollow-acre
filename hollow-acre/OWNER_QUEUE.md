@@ -803,3 +803,6 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   67. THE FIRST NEW CLOTHES THAT MOVE. Passed walking: the tee and the skirt. The shirt, sweater, hoodie and shorts beat today's in both critiques and go
       in as stand-ins after a fix pass. The run comes next for these six, before more garments: a player runs all the time, and must not change
       sprite when she starts to run.
+  68. EZRA, WES, TOBIAS AND BRAM, ROUND 1. Shown mixed with today's, without labels, both critics chose the new drawing of all four. They go in as
+      stand-ins after a fix pass: a gap at Bram's neck when he walks, Ezra's white hen running into his white beard, and Wes looking like a grown
+      man instead of seventeen. Bram gets taller, so that he reads as twelve beside Tobias, nine. Then the other men and boys of chapters 2 and 3.
