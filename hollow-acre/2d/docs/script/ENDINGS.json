@@ -1,0 +1,691 @@
+[
+ {
+  "h": "@talk everett end_big_can",
+  "rows": [
+   [
+    "l",
+    "everett",
+    "neutral",
+    "That’s the big can. (He’s looking at it.) That’s not for lamps, tonight. They’ve been done.",
+    null
+   ],
+   [
+    "l",
+    "everett",
+    "neutral",
+    "It’s not a hedge. I thought it was, for ages. It’s the door. It’s the only one it’s got.",
+    null
+   ],
+   [
+    "l",
+    "everett",
+    "neutral",
+    "If you burn a door down, you haven’t opened it. You’ve just not got a door.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@talk dunn end_down_as_here",
+  "rows": [
+   [
+    "l",
+    "dunn",
+    "neutral",
+    "I’ve got everybody written down as where they’ll be tonight. I’ve got you down as here.",
+    null
+   ],
+   [
+    "l",
+    "dunn",
+    "neutral",
+    "Four times, I went. I got as far as my own office. (He looks at his hands.) So don’t you be clever.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene end_agnes_gap | the_acre, the gap",
+  "rows": [
+   [
+    "l",
+    "agnes",
+    "neutral",
+    "That’s his lantern. (She puts a finger on the dent.) You’ve got a look of him, going in with that.",
+    null
+   ],
+   [
+    "?",
+    "I could do what he did."
+   ],
+   [
+    "r",
+    "agnes",
+    "neutral",
+    "You could. You’d be very good. You don’t have to be him, dear. That’s what we’ve all come for.",
+    null
+   ],
+   [
+    "?",
+    "It’s just the walk."
+   ],
+   [
+    "r",
+    "agnes",
+    "warm",
+    "It’s a very good walk. You don’t have to be him, dear. That’s what we’ve all come for.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene end_hollis_can | farm_lane, the gate",
+  "rows": [
+   [
+    "l",
+    "hollis",
+    "neutral",
+    "What’s that for? (He knows what it’s for. He’s holding his hand out.) Leave that with me.",
+    null
+   ],
+   [
+    "?",
+    "Here."
+   ],
+   [
+    "r",
+    "hollis",
+    "neutral",
+    "Thanks. (He puts it down on the far side of the truck. He’s quite careful how he breathes.) Go on up.",
+    null
+   ],
+   [
+    "?",
+    "I’ll hang on to it."
+   ],
+   [
+    "r",
+    "hollis",
+    "cold",
+    "They’re *in* there. (He doesn’t stop you. He’s not somebody who stops people.) My granddad’s in there.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene end_dunn_lane | farm_lane, the end of it",
+  "rows": [
+   [
+    "l",
+    "dunn",
+    "neutral",
+    "Evening. (He’s wound the window down.) It’s that way.",
+    null
+   ],
+   [
+    "?",
+    "I know. I’m just getting some air."
+   ],
+   [
+    "r",
+    "dunn",
+    "neutral",
+    "There’s plenty up there. (He’s looking straight in front of him.) They won’t start without you.",
+    null
+   ],
+   [
+    "?",
+    "I’ve got a ticket."
+   ],
+   [
+    "r",
+    "dunn",
+    "neutral",
+    "I know you have. (He’s looking straight in front of him.) They won’t start without you. That’s all I’ll say.",
+    null
+   ],
+   [
+    "*",
+    "If you walk on, he doesn’t stop you. He turns his headlights on, so you can see where you’re going. | wait: 1.6"
+   ]
+  ]
+ },
+ {
+  "h": "@scene end_rook_gate | marrow_halt",
+  "rows": [
+   [
+    "l",
+    "rook",
+    "warm",
+    "Good evening. We’ve been keeping it for you. (There isn’t a hole in it.) They all come back for it.",
+    null
+   ],
+   [
+    "l",
+    "rook",
+    "neutral",
+    "One way. It’s quite comfortable. You’d not hear a thing.",
+    null
+   ],
+   [
+    "?",
+    "What about them? (The hill.)"
+   ],
+   [
+    "r",
+    "rook",
+    "neutral",
+    "(He looks. There’s a ring of lamps, very small.) They’ll go home at dawn, I expect. People do.",
+    null
+   ],
+   [
+    "?",
+    "Is there a buffet?"
+   ],
+   [
+    "r",
+    "rook",
+    "warm",
+    "Until eleven. (He looks where you’re looking. A ring of lamps, very small.) They’ll go home at dawn, I expect.",
+    null
+   ],
+   [
+    "*",
+    "*One way. Everybody’s waiting on the hill. Get on?* **Go back** · Get on"
+   ],
+   [
+    "l",
+    "rook",
+    "neutral",
+    "(If you go back.) Ah. (He puts it in his waistcoat.) Then I don’t think I’ll be wanted much longer. Mind the step.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene end_no_light | deep_corn, the edge",
+  "rows": [
+   [
+    "*",
+    "You hang the lantern on a hook. Tuck sits down on your foot. All of him. | wait: 1.4"
+   ],
+   [
+    "l",
+    "caitlyn",
+    "neutral",
+    "(Behind you, a way off.) You’ve left your lamp! (She’s laughing.) You’d forget your own...",
+    null
+   ],
+   [
+    "*",
+    "*It’s dark in there. Go in without a light?* **Pick it up** · Go in"
+   ],
+   [
+    "*",
+    "One row. You can see it, behind you, burning straight up. | wait: play"
+   ],
+   [
+    "l",
+    "caitlyn",
+    "worried",
+    "Hey. Hey! You’ve left your *lamp*.",
+    null
+   ],
+   [
+    "*",
+    "Two rows. It’s a coin. | wait: play"
+   ],
+   [
+    "l",
+    "caitlyn",
+    "afraid",
+    "Come back. Don’t be funny. It isn’t funny. Come *back* here.",
+    null
+   ],
+   [
+    "*",
+    "Three. A pinhole. **You can still go back to it.** | hold: 2.4"
+   ]
+  ]
+ },
+ {
+  "h": "@talk crowd end_keeper_after",
+  "rows": [
+   [
+    "l",
+    "caitlyn",
+    "warm",
+    "You look tired. (She’s putting more in the bag than you paid for.) No. It suits you. It doesn’t. Eat that.",
+    null
+   ],
+   [
+    "l",
+    "everett",
+    "neutral",
+    "I haven’t thrown it away. (The notebook.) I say them in the mornings, still. It’s no trouble.",
+    null
+   ],
+   [
+    "l",
+    "tobias",
+    "neutral",
+    "*And they put on the lamps, and the tall man went home.* (He looks up the hill.) Only it didn’t.",
+    null
+   ],
+   [
+    "l",
+    "hale",
+    "neutral",
+    "You’re very good at it. (He can’t look at you.) I said that once before.",
+    null
+   ],
+   [
+    "l",
+    "agnes",
+    "neutral",
+    "I put mine on when you put yours on, dear. I can see it from the sink. I always will.",
+    null
+   ],
+   [
+    "l",
+    "hollis",
+    "neutral",
+    "I’ve left the poles up. They’re good poles.",
+    null
+   ],
+   [
+    "l",
+    "silas",
+    "neutral",
+    "I’ve put the lantern hook back, in the shed. It looked bare.",
+    null
+   ],
+   [
+    "l",
+    "ida",
+    "neutral",
+    "I play it slow again. I noticed on Sunday. I noticed halfway through.",
+    null
+   ],
+   [
+    "l",
+    "otto",
+    "neutral",
+    "Four pounds. (He’s quiet.) No, it wasn’t. I’ve nobody to tell it to who’d catch me.",
+    null
+   ],
+   [
+    "l",
+    "gideon",
+    "neutral",
+    "(He doesn’t look up.) Hook all right?",
+    null
+   ],
+   [
+    "l",
+    "nan",
+    "neutral",
+    "I can wait. (She’s holding a door.) I’ve got the knack of it.",
+    null
+   ],
+   [
+    "l",
+    "dunn",
+    "neutral",
+    "I haven’t closed them. I haven’t *closed* them. I’ve put them in a drawer I can get at.",
+    null
+   ],
+   [
+    "l",
+    "quinn",
+    "neutral",
+    "There’s always another way. (He’s rather tired.) It doesn’t go off. It’ll keep.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene end_keeper_scene | the_acre, then farmhouse",
+  "rows": [
+   [
+    "*",
+    "1 cam: your hand. The bracket. The lantern goes on, with the small clink it always makes. | mus: Harvest stops, halfway through a note | light: lamps | wait: 2.0"
+   ],
+   [
+    "*",
+    "2 cam: it, close. Its head comes up. | hold: 1.6"
+   ],
+   [
+    "l",
+    "caitlyn",
+    "neutral",
+    "What are you doing? (She’s come in from the left.) What’s that? What are you *doing*?",
+    null
+   ],
+   [
+    "?",
+    "It’ll be quiet. You’ll be safe. All of you."
+   ],
+   [
+    "r",
+    "caitlyn",
+    "afraid",
+    "I don’t want to be *safe*, I want... (She stops. She looks at Agnes.) Oh, don’t.",
+    null
+   ],
+   [
+    "?",
+    "Somebody’s got to do the lamp."
+   ],
+   [
+    "r",
+    "caitlyn",
+    "afraid",
+    "We were *all* doing the lamp! (She stops. She looks at Agnes.) Oh, don’t.",
+    null
+   ],
+   [
+    "l",
+    "hale",
+    "neutral",
+    "(He’s taken off his hat. He hates it. He says it.) Keeps Hollow Acre now.",
+    null
+   ],
+   [
+    "*",
+    "3 cam: from above. One of the forty lamps turns round, and goes away down the hill. Then the next. They don’t hurry. | mus: Wind | wait: 3.4"
+   ],
+   [
+    "l",
+    "agnes",
+    "neutral",
+    "(She’s last. She’s got the ribbon in her hand.) Good night, dear. You’ve been so kind.",
+    null
+   ],
+   [
+    "*",
+    "4 Black. Then a window, from outside. The same window, from the same place, as the first thing you ever saw in this game. Rain. | light: night | wait: 2.0"
+   ],
+   [
+    "*",
+    "5 cam: a hand on the lamp. It’s an old hand. Yours. The hair’s gray. The coat on the hook’s yours too. | mus: Valley, very slow | wait: 2.4"
+   ],
+   [
+    "*",
+    "6 On the sill, a letter. The stamp’s got a mountain on it. It’s been read a good many times. The drawer’s opened, and it goes in, on top of nothing. | sfx: a drawer | wait: 2.4"
+   ],
+   [
+    "l",
+    "everett",
+    "warm",
+    "(From the door. He’s forty. He’s got his own key, a lantern, a beard, and a can of oil.) You’re four minutes early.",
+    null
+   ],
+   [
+    "?",
+    "You didn’t have to come up."
+   ],
+   [
+    "r",
+    "everett",
+    "neutral",
+    "I know. (He puts the can down where it goes.) It’s on my way.",
+    null
+   ],
+   [
+    "?",
+    "You’ve gone gray."
+   ],
+   [
+    "r",
+    "everett",
+    "neutral",
+    "So’ve you. (He puts the can down where it goes.) It’s on my way.",
+    null
+   ],
+   [
+    "l",
+    "everett",
+    "neutral",
+    "(He’s got the notebook under his arm. It’s held together with tape.) I’ve still got it. Whenever you like.",
+    null
+   ],
+   [
+    "*",
+    "7 You look at it. You look at the lamp. | hold: 2.6"
+   ],
+   [
+    "*",
+    "8 You light it. | sfx: a match | wait: 1.8"
+   ],
+   [
+    "*",
+    "9 cam: back, and back, down the lane. One window. And on the hill, facing it, one small light, answering. | mus: Valley, unfinished | hold: 3.6"
+   ]
+  ]
+ },
+ {
+  "h": "@scene end_burning_scene | the_acre, then main_street",
+  "rows": [
+   [
+    "l",
+    "hollis",
+    "cold",
+    "(At the gap.) Out. Everybody. Come on. (He counts them past him, every one, with his hand.) That’s all of us.",
+    null
+   ],
+   [
+    "*",
+    "1 cam: the match. | mus: none | light: night | wait: 1.8"
+   ],
+   [
+    "l",
+    "agnes",
+    "neutral",
+    "(Not loud. The other side of the gate.) Don’t, dear.",
+    null
+   ],
+   [
+    "*",
+    "2 The whole hill. It goes up without a sound, for a moment, like a curtain being lifted. | light: fire | sfx: then the sound | hold: 3.0"
+   ],
+   [
+    "*",
+    "3 cam: through it. The post. It’s looking at you. The candle in it’s very small, and there’s no telling it from the rest, and then there isn’t one. | wait: 2.6"
+   ],
+   [
+    "*",
+    "4 It takes four minutes. Nobody moves. Nobody comes out. Nan’s still holding her hand as if there was a door in it. | mus: Dread, one note, fading | wait: 3.0"
+   ],
+   [
+    "*",
+    "5 Morning. It’s gray to the trees, and quite flat. There’s a hole where the post was. There’s nothing in the ash. You’ve looked. There’s nothing in it at all. | light: morn | mus: none | wait: 2.8"
+   ],
+   [
+    "l",
+    "hollis",
+    "neutral",
+    "I drove out. (He’s got his keys in his hand.) I went straight out. It’s just a road. (He says it again.) It’s just a road.",
+    null
+   ],
+   [
+    "*",
+    "6 cam: the store. Everett’s at the counter. He’s got the notebook, shut. Caitlyn’s beside him. | wait: 1.6"
+   ],
+   [
+    "?",
+    "I had to."
+   ],
+   [
+    "r",
+    "everett",
+    "neutral",
+    "I know. It can’t take anybody now. That’s true. That’s a good thing. (He squares it up with the edge.)",
+    null
+   ],
+   [
+    "?",
+    "Well. That’s that done."
+   ],
+   [
+    "r",
+    "everett",
+    "neutral",
+    "Yes. It can’t take anybody now. That’s true. (He squares it up with the edge.)",
+    null
+   ],
+   [
+    "l",
+    "everett",
+    "neutral",
+    "I think I’ll still say them. It isn’t for anything.",
+    null
+   ],
+   [
+    "*",
+    "7 cam: evening. Main Street, from the end of your lane. Every porch has its lamp on. They’ve put them on out of habit. | mus: Valley, one hand | light: dusk | wait: 2.2"
+   ],
+   [
+    "*",
+    "8 One goes out. Silas’s. Then the next. Otto’s. Nan’s, far off. There’s nobody to leave them on for. | wait: 3.4"
+   ],
+   [
+    "*",
+    "9 Agnes comes out. She’s got the ribbon round her wrist. She reaches up. She stands there with her hand on it for a long time. She turns it down. | hold: 3.6"
+   ],
+   [
+    "*",
+    "10 One’s left. The store’s. Caitlyn’s in the window. She looks at it. She leaves it on. | mus: ends | hold: 2.8"
+   ]
+  ]
+ },
+ {
+  "h": "@scene end_last_train_scene | n9, then the Unlit Halt, then coyle_store",
+  "rows": [
+   [
+    "*",
+    "1 cam: a seat. A window. You. The lamp on the table has a pink shade. | mus: Train | light: lamps | wait: 1.8"
+   ],
+   [
+    "l",
+    "rook",
+    "neutral",
+    "(Going by.) Next stop’s yours. Do mind the step. There isn’t one.",
+    null
+   ],
+   [
+    "*",
+    "2 cam: the glass. The valley, below. The river. The store: one square of light. And the hill, with a ring of lamps on it, and a gap in the ring. | wait: 3.0"
+   ],
+   [
+    "*",
+    "3 In the ring, a long way off, one of them lifts up. It stays up. It’s on the left. | hold: 2.4"
+   ],
+   [
+    "?",
+    "(Look.)"
+   ],
+   [
+    "*",
+    "You look till the trees come."
+   ],
+   [
+    "?",
+    "(Pull the blind.)"
+   ],
+   [
+    "*",
+    "You pull the blind. You can see it through the blind."
+   ],
+   [
+    "*",
+    "4 The Unlit Halt. The doors. Snow in the air, or ash, or moths. A thread of red wool on a post. The train doesn’t wait. | sfx: the whistle, going | mus: none | wait: 2.6"
+   ],
+   [
+    "*",
+    "5 cam: a track, running into the dark. One lamp, very far along it. It’s the way she went. You’ve got one bag. | walk: you, along it | wait: 3.0"
+   ],
+   [
+    "*",
+    "6 Black. | wait: 1.4"
+   ],
+   [
+    "*",
+    "7 cam: the store. Morning. A calendar: the 31st. A hand turns the page, and it’s the 1st. Of October. | light: morn | sfx: paper | wait: 2.4"
+   ],
+   [
+    "l",
+    "caitlyn",
+    "neutral",
+    "(Out of sight. To somebody.) No. No, they’ll have had a reason. (A pause.) Do you want eggs?",
+    null
+   ],
+   [
+    "*",
+    "8 cam: the corkboard. Somebody’s straightened everything up. In the middle there’s a fresh white sheet, dead straight. There’s nothing on it. A roll of tape hangs from the pin. | mus: none | hold: 4.0"
+   ]
+  ]
+ },
+ {
+  "h": "@scene end_taken_scene | deep_corn, then coyle_store",
+  "rows": [
+   [
+    "*",
+    "1 The pinhole goes. | mus: none | light: dark | wait: 2.0"
+   ],
+   [
+    "*",
+    "2 sfx: you, walking. Something close by moves politely to one side. | wait: 2.4"
+   ],
+   [
+    "*",
+    "3 It gets a bit lighter. It isn’t a light. There are grown men and women in the rows, with their backs to you, a hand’s breadth apart, going on for ever. There’s a space. | wait: 2.6"
+   ],
+   [
+    "*",
+    "4 It’s about your size. | hold: 2.2"
+   ],
+   [
+    "*",
+    "5 You stand in it. It’s not cold. One of your hands goes a little way behind you, and opens. | wait: 2.4"
+   ],
+   [
+    "*",
+    "6 cam: the corkboard. By day. A sheet, dead straight. MISSING. **{name} HOLLOW.** It isn’t a very good likeness. Somebody took trouble over it. | light: morn | hold: 3.6"
+   ],
+   [
+    "*",
+    "7 The credits. They’re short. At the end of them, over black, footsteps on a road. | wait: 2.0"
+   ],
+   [
+    "l",
+    "everett",
+    "neutral",
+    "(By day. He’s walking. He’s quite brisk.) ...Marian Bell. Ruth Abernathy. {name} Hollow.",
+    null
+   ],
+   [
+    "*",
+    "8 A stalk, moved aside. | sfx: corn | wait: 1.6"
+   ],
+   [
+    "l",
+    "everett",
+    "neutral",
+    "(The next day.) Ruth Abernathy. {name} Hollow. (He stops walking.) {name}?",
+    null
+   ],
+   [
+    "*",
+    "9 White. | wait: 1.2"
+   ],
+   [
+    "l",
+    "caitlyn",
+    "warm",
+    "(She’s got you by the shoulder. It’s your own step. It’s dusk. There’s a lamp in her hand.) You nodded *off*! *Now*? Come *on*!",
+    null
+   ]
+  ]
+ }
+]
