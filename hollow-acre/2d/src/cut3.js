@@ -86,6 +86,8 @@ body.gp-pad #cut3{cursor:none}`;
   U.pz.addEventListener('click',()=>cut3Pause(true));U.rs.addEventListener('click',()=>cut3Pause(false));U.sc.addEventListener('click',()=>{cut3Pause(false);cut3Skip();});
   return U;}
 function cut3CtlShow(){const C=CUT3.cur;if(C)C.ctlT=2.6;}
+// in full screen the game's own X has the corner (fsx.js), whatever its size: the two buttons stand to its left, clear of a thumb
+function cut3CtlAt(){const U=CUT3.ui,x=$('fsX'),q=x&&x.getBoundingClientRect(),v=q&&q.width&&q.left>innerWidth/2?((innerWidth-q.left+12)/(+getComputedStyle(U.ctl).zoom||1)).toFixed(1)+'px':'';if(U.ctl.style.right!==v)U.ctl.style.right=v;}
 // the keys, heard before anything else in the game while a scene is on
 function cut3Key(e){const C=CUT3.cur;if(!C)return;const dn=e.type==='keydown';e.stopImmediatePropagation();
   if(/^(F\d+|Tab)$/.test(e.code||''))return;e.preventDefault();
@@ -116,10 +118,10 @@ function cut3PauseSel(C){CUT3.ui.rs.classList.toggle('on',!C.pz);CUT3.ui.sc.clas
 function cut3Real(def){if(CUT3.stage||!def.place||!def.mark||typeof PLACE_MARKS==='undefined'||!PLACE_MARKS[def.place])return null;try{const p=PLACE_MARKS[def.place][def.mark];return p?{cut:p,room:def.room}:null;}catch(e){return null;}}   // (CUT3.stage: on its own set, for a test)
 function cut3Play(id,done){const def=CUT3.scenes[id];if(!V3.on||!def)return false;
   if(CUT3.cur){CUT3.cur.after.push([id,done]);return true;}
-  const U=cut3Ui(),M=cut3Real(def);
+  const M=cut3Real(def);if(def.real&&!M)return false;const U=cut3Ui();   // `real`: only on the valley's own ground, there is no set to fall back on
   const C=CUT3.cur={id,def,done,after:[],t:0,phase:'in',pt:0,i:-1,beats:def.beats.slice(),bt:0,act:{},cam:{x:0,z:0,k:1},shot:null,fade:{v:1,to:1,r:3},light:null,wx:'',mus:'',fx:[],shake:0,flash:0,flashC:'#000',
     title:{v:0,to:0},up:0,upTo:0,upT:0,upCut:0,say:null,ask:null,sel:0,ctlT:2.5,bars:0,real:M,frame:cut3Frame(),seq:[],save:null};
-  C.save={mode:S.mode,paused:S.paused,hour:S.hour,storm:S.storm,room:S.room,cine,H:H.vis,hid:[],npc:null,P:null};
+  C.save={mode:S.mode,paused:S.paused,hour:S.hour,storm:S.storm,room:S.room,cine,H:H.vis,hid:[],out:[],npc:null,P:null};
   if(CUT3.black>0)CUT3.black=0;else C.fade.v=0;
   C.fade.r=1/.32;for(const k of ['hud','buttons','title','creator','hotbar','skip']){const e=$(k);if(e){C.save.hid.push([e,e.hidden]);}}
   try{C.save.obj=[ui.obj.hidden,ui.arrow.style.display];}catch(e){}
@@ -129,11 +131,15 @@ function cut3Play(id,done){const def=CUT3.scenes[id];if(!V3.on||!def)return fals
   try{keysClear();joy.x=joy.y=0;if(joy.id!==null)joy.id=null;$('joy').classList.remove('on');}catch(e){}
   cut3Paint();return true;}
 // the game's own view goes dark first, then the stage is set behind the black
-function cut3Open(C){for(const [e] of C.save.hid)e.hidden=true;try{ui.obj.hidden=true;ui.arrow.style.display='none';}catch(e){}
+function cut3Open(C){for(const [e] of C.save.hid)e.hidden=true;try{ui.obj.hidden=true;ui.arrow.style.display='none';ui.toast.style.visibility='hidden';}catch(e){}   // (nor does a line of the game's own show through)
   C.phase='play';C.pt=0;C.fade.v=1;C.fade.to=C.def.open==='dark'?1:0;C.fade.r=1/(C.def.fadeIn||.9);
   if(C.real){const o=C.real.cut;C.o={x:o[0]!==undefined?o[0]:o.x,z:o[1]!==undefined?o[1]:o.z};C.save.npc=npcs.map(n=>[n,n.vis]);C.save.P=P.sit||null;C.save.at=[P.x,P.z];S.storm=false;H.vis=false;if(C.def.hour!==undefined)S.hour=C.def.hour;
     if(C.real.room!==undefined)S.room=C.real.room;
     if(!CUT3.crow&&typeof kp3CrowDraw==='function'){CUT3.crow=1;const _k=kp3CrowDraw;kp3CrowDraw=function(D){if(!(CUT3.cur&&CUT3.cur.def.post))_k(D);};}   // a scene with a `post` of its own puts the scarecrow there itself (cut3Post)
+    // and what the story keeps standing about for play (a parked car, the truck, what its people hold) waits: the scene brings its own
+    if(!CUT3.life&&typeof lifeDrawables==='function'){CUT3.life=1;const _l=lifeDrawables;lifeDrawables=function(){if(!(CUT3.cur&&CUT3.cur.real)||typeof ST3==='undefined')return _l.apply(this,arguments);
+      const v=[ST3.cast,ST3.truck,ST3.b];ST3.cast={};ST3.truck=ST3.b=null;try{return _l.apply(this,arguments);}finally{[ST3.cast,ST3.truck,ST3.b]=v;}};}
+    for(const [n,x,z] of C.def.out||[])for(const o of OBJ)if(o.spr===n&&!o.hide&&Math.hypot(o.x-x,o.z-z)<1.5){o.hide=true;C.save.out.push(o);}   // what stands in the picture's way, left out while it runs
     cine.cam={x:C.o.x,z:C.o.z};cine.drawables=D=>cut3Drawables(C,D);cine.light=L=>cut3RealLight(C,L);}
   else cine.custom=()=>{};   // (the engine draws nothing: the scene has its own canvas)
   C.hour=C.def.hour;C.light=C.lightA=C.lightB=C.def.light?cut3LightOf(C.def.light):[255,255,255];C.wx=C.def.wx||'';
@@ -201,7 +207,7 @@ function cut3Line(C,s){const U=CUT3.ui,[who,text,face]=s;C.say={who,full:cut3Fil
   cut3Face(C,who,face||'neutral');const a=C.act[who];U.say.classList.toggle('rt',!!a&&!C.wide&&cut3Scr(C,a.x,a.z)[0]>C.frame.W*.56);
   U.say.classList.add('on');U.go.style.visibility='hidden';cut3Place();}
 function cut3Face(C,who,expr){const U=CUT3.ui,g=U.face.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,128,128);let ok=false;
-  if(who!=='you'&&PORTHD.ready&&PORTHD.row[who]!==undefined){const im=PORTHD.imgs[C.def.port||'day']||PORTHD.imgs.day,e=Math.max(0,PORTRAITS_HD.expr.indexOf(expr)),w=PORTRAITS_HD.pw,h=PORTRAITS_HD.ph;if(im){g.drawImage(im,e*w,PORTHD.row[who]*h,w,h,0,0,128,128);ok=true;}}
+  if(who!=='you'&&expr!=='none'&&PORTHD.ready&&PORTHD.row[who]!==undefined){const im=PORTHD.imgs[C.def.port||'day']||PORTHD.imgs.day,e=Math.max(0,PORTRAITS_HD.expr.indexOf(expr)),w=PORTRAITS_HD.pw,h=PORTRAITS_HD.ph;if(im){g.drawImage(im,e*w,PORTHD.row[who]*h,w,h,0,0,128,128);ok=true;}}
   U.say.classList.toggle('none',!ok);U.say.classList.toggle('dusk',C.def.look==='dusk');U.say.classList.toggle('grey',C.def.look==='grey');}
 function cut3Hush(C){C.say=null;C.ask=null;CUT3.ui.say.classList.remove('on');}
 function cut3Ask(C,L){const U=CUT3.ui;C.ask=L;C.sel=0;C.say=null;C.askT=0;U.say.classList.add('on','none');U.say.classList.remove('rt');U.nm.style.display='none';U.tx.style.display='none';U.go.style.visibility='hidden';U.ans.style.display='';U.ans.innerHTML='';
@@ -228,7 +234,7 @@ const cut3Free=C=>{const w=C.b&&C.b.wait;if(w===undefined)return true;for(const 
     else if(q==='walk'){for(const a of Object.values(C.act))if(a.path)return false;}else if(q==='cam'){if(C.shot)return false;}else if(q==='wide'){if(C.wide&&(C.wide.t<C.wide.T||C.wide.pan))return false;}
     else if(q==='fade'){if(C.fade.v!==C.fade.to)return false;}else if(typeof q==='function'&&!q(C))return false;}return true;};
 function cut3Tick(dt){const C=CUT3.cur;if(!C)return;try{cut3Pad(C,dt);if(CUT3.cur!==C)return;const U=CUT3.ui;
-    C.ctlT-=dt;U.ctl.classList.toggle('show',C.ctlT>0);if(!C.paused){dt*=CUT3.speed;cut3Step(C,dt);}if(CUT3.cur===C)cut3Paint();}
+    C.ctlT-=dt;U.ctl.classList.toggle('show',C.ctlT>0);if(!((C.ctlN=(C.ctlN||0)+1)&7)||C.ctlN===1)cut3CtlAt();if(!C.paused){dt*=CUT3.speed;cut3Step(C,dt);}if(CUT3.cur===C)cut3Paint();}
   catch(e){CUT3.errs++;try{console.error('cut3 '+C.id,e);}catch(_){}if(CUT3.cur===C)cut3Close(C,true);}}   // (a broken scene never leaves the player stuck in it)
 function cut3Step(C,dt){C.t+=dt;C.pt+=dt;if(C.pre&&C.pre.length&&C.phase==='play'){const W=CUT3.wides[C.pre[0]];if(!W||cut3WideMake(W,3))C.pre.shift();}const f=C.fade;f.v=f.v<f.to?Math.min(f.to,f.v+dt*f.r):Math.max(f.to,f.v-dt*f.r);
   const want=C.phase==='out'?0:1;C.bars+=cut3Cl(want-C.bars,-dt*2.2,dt*2.2);
@@ -263,9 +269,9 @@ function cut3Skip(){const C=CUT3.cur;if(!C||C.phase==='out')return;cut3End(true)
 function cut3End(sk){const C=CUT3.cur;if(!C||C.phase==='out')return;if(C.phase==='in')cut3In0(C);C.phase='out';C.skipped=!!sk;C.fade.to=1;C.fade.r=1/(sk?.28:C.def.fadeOut||.6);cut3Hush(C);C.title.to=0;cut3Mus(C,'',sk?.3:1);cut3Quiet(C);}
 function cut3In0(C){for(const [e] of C.save.hid)e.hidden=true;try{ui.obj.hidden=true;ui.arrow.style.display='none';}catch(e){}}
 function cut3Close(C,sk){const sv=C.save,U=CUT3.ui;if(!CUT3.keepArt)for(const W of Object.values(CUT3.wides))if(W.used){W.L=W.A=null;W.used=0;}cut3Mus(C,'',.05);cut3Quiet(C);
-  if(C.real){if(sv.at){P.x=sv.at[0];P.z=sv.at[1];}for(const [n,v] of sv.npc||[])n.vis=v;S.room=sv.room;}H.vis=sv.H;S.hour=sv.hour;S.storm=sv.storm;view.style.transform='';
+  if(C.real){if(sv.at){P.x=sv.at[0];P.z=sv.at[1];}for(const [n,v] of sv.npc||[])n.vis=v;S.room=sv.room;}for(const o of sv.out)o.hide=false;H.vis=sv.H;S.hour=sv.hour;S.storm=sv.storm;view.style.transform='';
   cine=null;S.mode=/^(play|title)$/.test(sv.mode)?sv.mode:'play';S.paused=sv.paused;cam.shake=0;flashT=0;
-  for(const [e,h] of sv.hid)e.hidden=h;try{ui.obj.hidden=sv.obj[0];ui.arrow.style.display=sv.obj[1];}catch(e){}
+  for(const [e,h] of sv.hid)e.hidden=h;try{ui.toast.style.visibility='';ui.obj.hidden=sv.obj[0];ui.arrow.style.display=sv.obj[1];}catch(e){}
   try{keysClear();joy.x=joy.y=0;}catch(e){}
   for(const D of Object.values(CUT3.sets))if(D.c&&!D.keepC)D.c=null;for(const W of Object.values(CUT3.wides))W.L=null;CUT3.skins.clear();   // the painted pictures are let go
   U.say.classList.remove('on');U.pause.classList.remove('on');U.title.style.opacity=0;U.ctl.classList.remove('show');U.bt.style.height=U.bb.style.height='0';U.cv.style.display=U.cs.style.display=U.vg.style.display='none';U.cv.width=U.cv.height=U.cs.width=U.cs.height=1;

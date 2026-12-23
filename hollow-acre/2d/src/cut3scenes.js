@@ -1,7 +1,10 @@
 /* ================= the scenes, behind ?v3=1 (docs/STORY_V2.md §10; the player and the shape of a scene: cut3.js). First the kit the sets are
    built with, then the sets, the painted wide shots and close-ups, and the scenes in the story's order. Every position is in paces from the
    scene's own [0,0]; a scene's place and mark put that spot on the real ground. The bible's own lines are kept word for word; the rest are in
-   the story part's voices (talk3.js). ================= */
+   the story part's voices (talk3.js).
+   Play picks up where a scene leaves off with these, so they keep their names and shapes (story3.js calls them): cut3Skin(sprite,'black') and
+   cut3Person(id,true), the day's black; CUT3_GR and cut3Coffin.draw, the grave and the coffin down in it; CUT3_MOURN and a scene's own cast, who
+   stands where; CUT3_H, what they hold; cut3Wx, the drizzle; sets.churchyard.props, the heap of earth. ================= */
 // ---------------------------------------------------------------- the kit
 const cut3Mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;c.g=g;return c;};
 // a set's ground: the game's own ground pictures, one region over another. layers: [picture, f(x,z)], f more than 0 inside, about the paces in from
@@ -214,7 +217,7 @@ CUT3.sets.yard={x0:-19,z0:-11,bg:'#20301f',
     ...[[8,.4],[13.3,2.2],[14.6,5.6],[13.3,9],[8,10.6],[2.8,9],[1.4,5.6],[2.8,2.2]].map(([x,z])=>({s:SPR.v3_bound?'v3_bound':'rg_mile',x,z}))],
   glow(C,t){if(C.lampOff)return;const f=cut3Flick(t),n=.35+C.night*.65;cut3Glow(C,2.87,-.6,46,120*n,[255,190,104],.95*f*n);cut3Glow(C,2.8,.7,0,120*n,[255,170,88],.6*f*n);}};
 // what is read off a page has the page's own single marks; what is said has double ones, never one inside the other
-CUT3.scenes.the_will={place:'farmhouse',mark:'step',hour:18.2,post:1,set:'yard',light:[158,120,140],mus:'valley',fadeIn:1.1,cast:{you:{at:[-.35,.45,'S']},hale:{at:[-3.6,8.6,'N']}},beats:[
+CUT3.scenes.the_will={place:'farmhouse',mark:'step',hour:18.2,post:1,out:[['v3_bound',8,-8]],set:'yard',light:[158,120,140],mus:'valley',fadeIn:1.1,cast:{you:{at:[-.35,.45,'S']},hale:{at:[-3.6,8.6,'N']}},beats:[
   {run(C){C.act.hale.low=1;C.post='N';},fx:cut3Post(8,5.4),cam:{x:.9,z:3,k:1,t:0,xp:-1.2,zp:3},wait:.9},
   {walk:{hale:[[-3,5.8],[-1.1,2.9],[.85,1]]},sp:2.1,face:{hale:'W'},cam:{x:.25,z:-1.3,k:2,t:4.2,e:'io',kp:1.5},wait:'walk'},
   {dir:{you:'E'},wait:.35},
@@ -349,8 +352,8 @@ function cut3RimCast(g,t,C){if(C.setN!=='rim')return;const [ax,ay]=CUT3.wides.va
 CUT3.wides.valley_rain={w:900,h:640,anchor:[420,492],rest:{x:450,y:316,z:1},tall:{x:470,y:330,z:1},z0:2,vig:.42,make:cut3ValleyMake};
 // ---------------------------------------------------------------- the drive in. The car: its fifteen turns (one every nine degrees from up and to the right
 // round to straight down the page), a little lift and settle over the bumps, and spray off the wet
-const cut3Car=o=>Object.assign({yaw:0,by:0,hw:0,sh:false,draw(g,x,y,t,C,a){const f=cut3Cl(Math.round(4+a.yaw/9),0,14),v=a.v||0,b=v>.5?(Math.floor(t*11)%5===0?1:0):0;drawSpr('car_east',x,y-b+Math.round(a.by||0),'yaw','S',f,{ctx:g});
-  if(v>2)for(let i=0;i<14;i++){const u=(t*3.2+cut3Hn(i,3))%1,r=a.yaw*Math.PI/180,bx=-Math.cos(r)*58,bz=-Math.sin(r)*52;cut3P(g,Math.round(x+bx-Math.cos(r)*u*34+(cut3Hn(i,4)-.5)*26*Math.abs(Math.sin(r))),Math.round(y+16+bz-Math.sin(r)*u*30-Math.sin(u*3.14)*(5+cut3Hn(i,5)*9)),2,1,i&1?'rgba(214,224,226,.8)':'rgba(168,182,190,.7)');}}},o);
+const cut3Car=o=>Object.assign({yaw:0,by:0,hw:0,sh:false,draw(g,x,y,t,C,a){const f=cut3Cl(Math.round(4+a.yaw/9),0,14),v=a.v||0,b=v>.5?(Math.floor(t*11)%5===0?1:0):0;{const W=Math.cos(a.yaw*Math.PI/180)<-.05,q=W?180-((a.yaw%360)+360)%360:a.yaw;drawSpr('car_east',x,y-b+Math.round(a.by||0),'yaw','S',W?cut3Cl(Math.round(4+q/9),0,14):f,{ctx:g,flip:W});}
+  if(v>2)for(let i=0;i<14;i++){const u=(t*3.2+cut3Hn(i,3))%1,r=a.yaw*Math.PI/180,bx=-Math.cos(r)*58,bz=-Math.sin(r)*52;cut3P(g,Math.round(x+bx-Math.cos(r)*u*34+(cut3Hn(i,4)-.5)*26*Math.abs(Math.sin(r))),Math.round(y+16+bz-Math.sin(r)*u*30-Math.sin(u*3.14)*(5+cut3Hn(i,5)*9)),2,1,a.dry?(i&1?'rgba(196,170,130,.5)':'rgba(150,126,96,.45)'):i&1?'rgba(214,224,226,.8)':'rgba(168,182,190,.7)');}}},o);
 CUT3.sets.rim={x0:0,z0:0,bg:'#3c3e48',under(g,C,t){const W=CUT3.wides.valley_rain,[ax,ay]=W.anchor,k=C.vk||1,cx=W.rest.x,cy=W.rest.y,VX=ax+C.vx,VY=ay+C.vy,bx=Math.round(C.vx)-C.bx,by=Math.round(C.vy)-C.by;cut3WideMake(W);
     for(const L of W.L){if(L.draw===cut3RimCast||L.p>1.2)continue;const s=(1+(k-1)*Math.min(1.6,L.p))/k,X=cx+(VX-cx)*L.p,Y=cy+(VY-cy)*L.p;g.save();g.setTransform(s,0,0,s,Math.round(bx-X*s),Math.round(by-Y*s));if(L.c){if(L.add)g.globalCompositeOperation=L.add;g.drawImage(L.c,(L.x||0)+(L.dx?Math.round(L.dx*t):0),L.y||0);if(L.dx)g.drawImage(L.c,(L.x||0)+Math.round(L.dx*t)-L.c.width*Math.sign(L.dx),L.y||0);}else L.draw(g,t,C,{});g.restore();}}};
 CUT3.sets.ramp={x0:-24,z0:-15,bg:'#2c3a26',road:[[-26,-5],[-9,-5],[-3.6,-4.3],[.6,-2.2],[3,1.2],[3.8,5],[3.9,30]],
@@ -589,4 +592,115 @@ CUT3.scenes.last_lamp={set:'black',light:'day',mus:'wind',fadeIn:1.8,cast:{},bea
   {run(C){C.wide.w.alone=1;C.wide.w.dim=cut3Ease(1,.34,3.2);cut3PanTo(C,{x:324,y:374,z:1,t:5.6,e:'io',p:{x:404,y:356}});},wait:1.6},
   {title:'Hollow Acre',wait:5.4},{title:'',wait:1.1}],
   tick(C,dt){if(C.step===undefined||C.step===null)return;C.step+=dt;if(C.step>.43){C.step=0;cut3Sfx(C,'foot');}}};
+// ---------------------------------------------------------------- hoe, seed, water: the truck in the yard. Everett has seen something and says so; she
+// won't look, and changes the subject. [0,0] is the farmhouse step, as in the will
+const cut3TruckFx={key:'truck',x:-9.6,z:5.4,dz:.55,life:1e9,draw(g,X,Y){const im=typeof st3TruckArt==='function'?st3TruckArt():null;g.fillStyle='rgba(10,14,8,.34)';g.beginPath();g.ellipse(X,Y+16,66,8,0,0,7);g.fill();if(im)g.drawImage(im,X-66,Y-42);}};
+// a boy's arm, out straight, at something: nobody's side view has one
+CUT3_H.aim={front(g,x,y,C,a){const d=a.dir==='W'?-1:1,R=(i,j,w,h,c)=>cut3P(g,d>0?x+i:x-i-w,y+j,w,h,c);if(a.dir==='N'||a.dir==='S')return;R(2,-22,6,5,'#17301d');R(2,-21,6,3,'#3c7f4a');R(2,-19,6,1,'#2a5a36');R(8,-22,7,4,'#3a2018');R(8,-21,7,2,'#ecc0a0');R(8,-20,7,1,'#c08e6c');R(15,-22,4,3,'#3a2018');R(15,-21,3,1,'#ecc0a0');}};
+CUT3.scenes.hoe_seed_water={place:'farmhouse',mark:'step',hour:15.4,post:1,out:[['v3_bound',8,-8]],set:'yard',light:'day',mus:'valley',fadeIn:.9,cast:{you:{at:[-1.4,5.6,'W']},mae:{at:[-9.3,6.35,'S'],hold:CUT3_H.plate},pip:{at:[-7.9,6.5,'E']}},beats:[
+  {run(C){C.post='N';C.lampOff=1;},fx:[cut3TruckFx,cut3Post(8,5.4)],cam:{x:-6.2,z:4.6,k:1,t:0},walk:{you:[[-3,6.5],[-4.7,6.75]]},sp:2.2,face:{you:'W'},wait:.9},
+  {cam:{x:-7.2,z:4.75,k:2,t:3,e:'io',xp:-6.9,kp:1.5},dir:{mae:'E'},emo:{mae:'heart'},wait:'walk'},
+  {walk:{mae:[[-8.4,7.15],[-6.4,7]]},sp:1.9,face:{mae:'E'},wait:'walk'},
+  {say:['mae','“Leftovers. Groceries. Don’t argue, it’s mostly pie.”','happy']},
+  {pose:{mae:'give'},wait:.35},{hold:{mae:null,you:CUT3_H.plate},sfx:'cloth',pose:{mae:null},wait:.7},
+  {say:['mae','“He had me down for nine turnips by Saturday, and I’m not crossing it out.”','happy']},
+  {dir:{mae:'S'},wait:.4},
+  {say:['mae','“Hoe, seed, water. That’s all farming is. The rest is weather.”','happy']},
+  // all this while he has been looking the other way
+  {cam:{x:-7.6,z:4.75,k:2,t:1.4,xp:-7.2,kp:1.5},wait:.7},{hold:{pip:CUT3_H.aim},wait:.7},
+  {say:['pip','“It was facing the road this morning.”','think']},
+  {dir:{you:'E'},wait:.5},
+  {mus:'wind',mt:.6,cam:{x:7.6,z:2.2,k:2,t:0},wait:.2},{cam:{x:7.6,z:1.9,k:2,t:3,e:'lin'},sfx:'low',wait:2.5},
+  {cam:{x:-7.6,z:4.75,k:2,t:0,xp:-7.2,kp:1.5},dir:{you:'W',mae:'S'},wait:.75},
+  {say:['mae','“Everett. Truck.”','angry']},   // she doesn't look where he's pointing
+  {hold:{pip:null},wait:.5},{dir:{pip:'W'},wait:.5},{dir:{pip:'E'},wait:.7},
+  {walk:{pip:[[-7.1,6.1],[-7.1,5.1],[-8.9,4.85]]},sp:1.7,wait:'walk'},{gone:['pip'],sfx:'latch',wait:.6},
+  {dir:{mae:'E'},wait:.5},{mus:'valley',mt:2,wait:.3},
+  {say:['mae','“His tools are in the shed. I’ll lean on the truck and be no help at all.”','happy']},
+  {walk:{mae:[[-8.2,7.05],[-9.5,6.35]]},sp:1.8,face:{mae:'S'},wait:'walk'},{pose:{mae:'clasp'},cam:{x:-6.2,z:4.6,k:1,t:2.6,e:'io'},wait:1.9}]};
+// ---------------------------------------------------------------- the road home: west on Route 9, on the real road. [0,0]: the road under the county line
+// Hollis's tow truck, nose to the west, seen from above like the car: hood, cab, a flat steel deck with the winch and the boom on it
+let cut3TowC=null;
+function cut3Tow(){if(cut3TowC)return cut3TowC;const c=cut3Mk(204,124),g=c.g,O='#140c0c',Y=['#3a2410','#6e4a18','#a8741e','#cc9632','#e8bf62'],S=['#1c1c26','#343642','#545866','#7c8290','#a8aebc'],b=(x,y,w,h,k)=>cut3P(g,x,y,w,h,k),poly=(k,...P)=>{g.fillStyle=k;let y0=1e9,y1=-1e9;for(const p of P){y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);}
+    for(let y=y0;y<y1;y++){const xs=[];for(let i=0;i<P.length;i++){const a=P[i],q=P[(i+1)%P.length];if((a[1]<=y)!==(q[1]<=y))xs.push(a[0]+(y-a[1])/(q[1]-a[1])*(q[0]-a[0]));}xs.sort((m,n)=>m-n);for(let i=0;i+1<xs.length;i+=2)g.fillRect(Math.round(xs[i]),y,Math.max(1,Math.round(xs[i+1])-Math.round(xs[i])),1);}};
+  b(10,55,172,40,O);                                                                                              // the whole of it, in its outline
+  b(12,57,50,21,Y[3]);b(12,57,50,2,Y[4]);b(12,66,50,1,Y[2]);b(34,59,2,17,Y[2]);b(12,76,50,2,Y[2]);               // the hood
+  b(12,78,56,15,Y[1]);b(12,78,56,2,Y[2]);b(12,86,56,1,S[3]);b(12,90,56,3,Y[0]);                                   // its side
+  b(6,62,6,32,O);b(7,63,4,30,S[3]);b(7,63,2,30,S[4]);b(12,63,2,6,'#ffe9a8');b(12,72,2,5,'#ffe9a8');               // bumper and lamps
+  poly(O,[56,60],[66,21],[112,21],[114,95],[62,95],[56,80]);poly('#5a7a92',[59,60],[68,24],[70,50],[64,76],[59,76]);poly('#8fb2c4',[61,58],[68,28],[68,36],[63,60]);   // the windscreen
+  b(69,24,42,26,Y[3]);b(69,24,42,2,Y[4]);b(69,24,2,26,Y[4]);b(109,24,2,26,Y[2]);b(72,38,36,1,Y[2]);                 // the roof of the cab
+  poly('#1a2434',[71,51],[108,51],[108,71],[66,71]);poly('#33506a',[76,51],[84,51],[72,71],[68,71]);b(88,51,2,20,Y[1]);poly('#33506a',[96,51],[100,51],[92,71],[90,71]);
+  b(65,71,46,22,Y[1]);b(65,71,46,2,Y[3]);b(80,75,6,1,S[4]);b(65,90,46,3,Y[0]);  // its door
+  b(83,15,14,10,O);b(84,16,12,8,'#7a3a08');b(85,16,10,6,'#ff9a24');b(86,17,4,3,'#ffe0a0');                         // the lamp on the roof
+  b(114,57,67,21,S[1]);for(let i=0;i<8;i++){b(116+i*8,59,7,17,S[2]);b(116+i*8,59,7,1,S[3]);}b(114,57,67,2,S[4]);   // the deck
+  b(114,78,67,15,Y[1]);b(114,78,67,2,Y[3]);b(114,90,67,3,Y[0]);b(180,64,3,28,S[2]);b(178,80,3,5,'#c8302a');
+  g.font='8px "Hollow Pixel",monospace';g.fillStyle=O;g.fillText('PRUITT’S',69,88);g.fillStyle='#f6e6bc';g.fillText('PRUITT’S',68,87);
+  b(118,44,18,20,O);b(119,45,16,18,S[1]);for(let i=0;i<4;i++)b(121+i*3,47,2,13,i&1?S[3]:'#8a5a34');b(117,50,2,6,S[4]);   // the winch, its cable wound on
+  const beam=(x0,y0,x1,y1,w,k)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let i=0;i<=n;i++)b(Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n),w,w,k);};
+  beam(158,72,163,34,5,O);beam(159,72,164,34,3,'#7a2a22');beam(134,66,184,18,6,O);beam(135,67,185,19,4,'#8a3026');beam(135,67,185,19,1,'#c45a42');beam(134,74,186,24,5,O);beam(135,75,187,25,3,'#6a2420');   // the boom
+  b(184,18,7,7,O);b(185,19,5,5,S[4]);b(188,25,1,34,'#0c0a0e');b(186,58,5,3,S[3]);b(186,61,2,6,S[3]);b(188,65,4,2,S[3]);b(190,62,2,4,S[3]);   // the cable and its hook
+  for(const x of [40,146]){g.fillStyle=O;g.beginPath();g.arc(x,95,14,0,7);g.fill();g.fillStyle='#26222a';g.beginPath();g.arc(x,95,12,0,7);g.fill();g.fillStyle='#4a4650';g.beginPath();g.arc(x,95,7,0,7);g.fill();g.fillStyle=S[4];g.beginPath();g.arc(x,95,4,0,7);g.fill();b(x-1,94,2,2,O);b(x-5,88,4,1,'#6a6672');}
+  // hard edges, like the rest of the game
+  const d=g.getImageData(0,0,204,124),a=d.data;for(let i=3;i<a.length;i+=4)a[i]=a[i]>120?255:0;g.putImageData(d,0,0);return cut3TowC=c;}
+const cut3TowAt=(x,z,o)=>Object.assign({key:'tow',x,z,dz:.5,life:1e9,draw(g,X,Y,t){g.fillStyle='rgba(10,10,14,.32)';g.beginPath();g.ellipse(X+2,Y+2,88,9,0,0,7);g.fill();g.drawImage(cut3Tow(),X-100,Y-108);const u=(t*1.3)%1;if(u<.5)cut3P(g,X-16,Y-93,12,8,'#ffc860');},
+  glow(C,t){const u=(t*1.3)%1;cut3Glow(C,x-.3,z,88,u<.5?70:20,[255,170,70],.5);}},o||{});
+// the places it goes by, in the world's own paces
+const CUT3_R9=(x,z)=>[x+252,z-15.4],CUT3_W9={garage:[[116,25],[111,25.6],[105,29.6],[97,34],[84,34],[70,29],[60,25]],motel:[[-140,35],[-180,37],[-214,43]],county:[[-224,21],[-232,15],[-240,9],[-256,19],[-284,21]],farm:[[60,25],[40,13],[20,8.4],[0,8],[-18,11],[-34,26]]};
+// one of them: the car comes to world x at the start of the shot, the ground there made ready under the black of the cut
+function cut3Leg(C,n,x,sp,cx,cz,k){const P=CUT3_W9[n].map(q=>CUT3_R9(q[0],q[1])),X=x+252;let d=0;for(let i=1;i<P.length;i++){const L=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if((P[i][0]-X)*(P[i-1][0]-X)<=0){d+=L*(P[i-1][0]-X)/(P[i-1][0]-P[i][0]);break;}d+=L;}
+  C.ride={d,sp,p:P,hold:1};C.brk=0;C.act.car.v=sp;cut3Ride(C,0);const c=CUT3_R9(cx,cz);C.cam.x=c[0];C.cam.z=c[1];C.cam.k=k||1.5;C.shot=null;
+  if(C.real&&typeof val3Near==='function'&&VAL3.built){cam.x=camT.x=cx;cam.z=camT.z=cz;val3Near(true);}}
+// the crack: one shape, drawn the same in both places, with the same weed in the same fork of it
+const CUT3_CRK=[[[-30,-7],[-24,-3],[-19,-4],[-13,1],[-6,0],[-1,5],[6,4],[12,9],[19,8],[27,12]],[[-6,0],[-2,-6],[3,-8],[6,-13],[13,-15]],[[6,4],[10,0],[16,-1],[20,-5]],[[-13,1],[-16,7],[-13,12]],[[12,9],[11,14],[14,18]]];
+const cut3Crack=(x,z)=>({key:'crack',x,z,dz:-3,life:1e9,draw(g,X,Y){for(const c of [['rgba(150,146,150,.34)',1,1,1],['#08070a',0,0,1]])CUT3_CRK.forEach((L,k)=>{for(let i=1;i<L.length;i++){const [a,b]=L[i-1],[p,q]=L[i],n=Math.max(Math.abs(p-a),Math.abs(q-b));for(let j=0;j<=n;j++)cut3P(g,X+Math.round(a+(p-a)*j/n)+c[1],Y+Math.round((b+(q-b)*j/n)*.8)+c[2],k?1:2,k?1:2,c[0]);}});
+  for(const [i,j,h,c] of [[-8,-1,7,'#5c6c2c'],[-6,0,9,'#7c8c3c'],[-4,-1,6,'#4c5a26'],[-7,0,4,'#98a04a'],[-3,0,4,'#6a7a34']])cut3P(g,X+i,Y+j-h,1,h,c);cut3P(g,X-6,Y-11,2,2,'#d8b04a');}});
+CUT3.scenes.road_home={real:1,place:'route9_w',mark:'road',set:'ramp',light:'day',hour:9.2,mus:'',fadeIn:.7,out:[['tar_crack_c',-255.4,17],['tar_crack_c',2.6,7.9]],cast:{you:{at:[0,0,'S'],vis:false},car:cut3Car({at:[0,0,'W'],dry:1})},beats:[
+  {fx:[cut3Crack(...CUT3_R9(-255.4,17)),cut3Crack(...CUT3_R9(2.6,7.9))],run(C){cut3Leg(C,'garage',101,9.5,91,31.4);},sfx:[['engine',1]],wait:2.6},
+  {flash:'#000',ft:.14,run(C){cut3Leg(C,'motel',-159,11,-173,32.6,1);},wait:2.5},
+  {flash:'#000',ft:.14,run(C){cut3Leg(C,'county',-236.5,9,-250.4,12.7,1);},wait:2.9},
+  // and up ahead: a sign that ought to be behind you
+  {flash:'#000',ft:.14,mus:'wind',run(C){cut3Leg(C,'farm',22,10,20,7);C.ride.hold=0;},wait:.9},
+  {run(C){C.brk=4.9;C.ride.hold=1;const p=CUT3_R9(cut3Tall()?.2:-1.2,5.9);cut3Cam(C,{x:p[0],z:p[1],k:1.5,t:1.9,e:'soft'});},sfx:'brake',wait:1.9},
+  {sfx:'low',wait:2.2},
+  // again, faster
+  {flash:'#000',ft:.12,run(C){cut3Leg(C,'motel',-164,15,-173,32.6,1);},sfx:[['engine',1]],wait:1.2},
+  {flash:'#000',ft:.12,run(C){cut3Leg(C,'county',-240,14,-250.4,12.7,1);},wait:1.3},
+  // the crack in the road at the county line; and the same crack, at the gate
+  {flash:'#000',ft:.12,run(C){cut3Leg(C,'county',-248,9.5,-255.4,16.6,2);},wait:.75},{sfx:'bump',wait:.75},
+  {flash:'#000',ft:.12,run(C){cut3Leg(C,'farm',10,8,2.6,7.5,2);C.brk=1.2;},wait:.8},{sfx:'bump',wait:.6},
+  // the engine dies, and it rolls to a stop at the gate it left by
+  {sfx:[['engine',0],'stall'],run(C){C.act.car.sput=C.t;C.brk=4.4;const p=CUT3_R9(cut3Tall()?-3.7:-2.2,6.5);cut3Cam(C,{x:p[0],z:p[1],k:1.5,t:2.2,e:'soft'});},wait:3},
+  {sfx:'stall',run(C){C.act.car.sput=C.t;},wait:1.7},
+  {sfx:'latch',run(C){const c=C.act.car,y=C.act.you;y.vis=true;y.x=c.x+.3;y.z=c.z+1.15;y.dir='S';C.free=1;},wait:.5},{dir:{you:'W'},wait:1.9},
+  {fade:[1,2.4],wait:.7},
+  {run(C){const c=C.act.car,y=C.act.you;y.x=c.x+.5;y.z=c.z+1.5;y.dir='W';cut3Actor(C,'hollis',{at:[c.x-3.7,c.z+.75,'E']});cut3Pose(C.act.hollis,'kneel');C.fx.push(Object.assign({t:0},cut3TowAt(c.x+(cut3Tall()?5.4:7.4),c.z+.15)));const T=cut3Tall(),p=[c.x-(T?1.5:.9),c.z-1.1];Object.assign(C.cam,{x:p[0],z:p[1],k:T?1.5:2});C.shot=null;},fade:[0,1.6],sfx:'clink',wait:1.7},
+  {sfx:'clink',wait:.9},{pose:{hollis:null},dir:{hollis:'E'},wait:.6},
+  {say:['hollis','“It’s the car.”']},
+  {dir:{hollis:'W'},wait:1.5},   // he looks up the road, the way you were going
+  {say:['hollis','“Road’s funny in October. It’ll let you go after the Harvest.”','sad']},
+  {run(C){const c=C.act.car;cut3Cam(C,{x:c.x+2.1,z:c.z-1.9,k:cut3Tall()?.95:1,t:3.4,e:'io'});},wait:3.6}],
+  tick(C,dt){const c=C.act.car,y=C.act.you,r=C.ride;if(!c||!r)return;if(C.brk)r.sp=Math.max(0,r.sp-C.brk*dt);c.v=r.sp;if(r.sp>0||r.y===undefined)cut3Ride(C,dt);if(c.sput!==undefined){const w=C.t-c.sput;c.by=w<1.1?Math.sin(w*34)*2.2*Math.exp(-w*2.6):0;}if(!C.free){y.x=c.x;y.z=c.z;}}};
+
+// ---------------------------------------------------------------- after the Harvest: the third to say it. Hollis has, and Caitlyn has; Agnes says the same words, and
+// goes on looking at you. No music. [0,0]: her porch
+CUT3_H.sticks={front(g,x,y,C,a){if(a.dir==='N')return;const q=cut3Person(a.id),w=q&&q.hand&&cut3Hand(a),X=x+(w?(a.dir==='E'?6:a.dir==='W'?-6:0):a.dir==='E'?5:a.dir==='W'?-5:0),Y=y+(w?w[1]-5:-22);for(let i=0;i<7;i++)cut3P(g,X-9+(i%3),Y+i,18-((i*5)%4),1,['#4a3020','#7a5232','#94683e','#5c3c24','#86603a','#6a4628','#3a2418'][i]);cut3P(g,X-4,Y-1,2,9,'#d8c08a');cut3P(g,X+3,Y-1,2,9,'#d8c08a');cut3P(g,X-1,Y+3,2,1,'#d8c08a');}};
+// her face, as near as you'd stand: her own portrait, with her front door behind it
+CUT3.wides.agnes_face={w:420,h:260,anchor:[210,110],rest:{x:210,y:98,z:2.5},tall:{x:210,y:94,z:3.2},vig:.62,make(){const W=420,H=260,R=cut3Ras(W,H),B=cut3Rmp('#1e1a26','#37313e','#574e58','#7a6e70','#9c8f88','#b8aa9c'),D=cut3Rmp('#120c12','#261620','#3e222c','#5a3038','#744048');
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const s=Math.min(1,Math.hypot((x-210)/250,(y-90)/190));
+      if(x>128&&x<292){const e=Math.min(x-128,291-x);if(e<9){R.set(x,y,R.q(B,cut3Cl(.62-s*.3+(e===1?.18:e===8?-.34:0)+(cut3Vn(x*.6,y*.07)-.5)*.12,0,.99),x,y,.5));continue;}
+        const px=(x-137)%74,py=(y+34)%92,inP=px>10&&px<64&&py>10&&py<82,ed=inP&&(px===11||py===11)?-.2:inP&&(px===63||py===81)?.18:0;R.set(x,y,R.q(D,cut3Cl(.56-s*.34+ed+(inP?-.05:0)+(cut3Vn(x*.7,y*.05)-.5)*.16,0,.99),x,y,.5));continue;}
+      const b=y%15;R.set(x,y,R.q(B,cut3Cl(.68-s*.42+(b===0?-.4:b===1?.14:b>12?-.08:0)+(cut3Vn(x*.05,y*.8)-.5)*.14,0,.99),x,y,.5));}
+    const c=R.done();return[{p:.7,c},{p:1,draw(g,t,C,w){const im=PORTHD.ready&&(PORTHD.imgs.day),r=im?PORTHD.row.agnes:undefined;g.imageSmoothingEnabled=false;const f=g.createRadialGradient(210,96,20,210,96,118);f.addColorStop(0,'rgba(10,6,14,.5)');f.addColorStop(1,'rgba(10,6,14,0)');g.fillStyle=f;g.fillRect(80,0,260,260);
+      if(r!==undefined){const e=Math.max(0,PORTRAITS_HD.expr.indexOf(w.w&&w.w.face||'neutral'));g.drawImage(im,e*128,r*128,128,128,146,40+(w.w&&w.w.still?0:Math.round(Math.sin(t*1.7)*.5)),128,128);for(let y=168;y<260;y++)g.drawImage(im,e*128,r*128+127,128,1,146,y,128,1);}}}];}};
+CUT3.scenes.after_harvest={place:'agnes_house',mark:'porch',set:'yard',light:'day',mus:'',fadeIn:.8,cast:{you:{at:[3,4.2,'W'],hold:CUT3_H.sticks},agnes:{at:[0,0,'S']}},beats:[
+  {pre:['agnes_face'],cam:{x:.6,z:-.2,k:1,t:0},walk:{you:[[.6,2.4],[.05,1.45]]},sp:1.9,face:{you:'N'},wait:.8},
+  {cam:{x:.2,z:-.8,k:2,t:2.6,e:'io'},wait:'walk'},{wait:.3},
+  {pose:{you:'give'},wait:.35},{hold:{you:null,agnes:CUT3_H.sticks},sfx:'cloth',pose:{you:null},wait:1.1},
+  {say:['agnes','“Oh. You tied it the way he did.”','cry']},
+  {dir:{agnes:'E'},wait:1},   // along the road
+  {say:['agnes','“You went out on the road this morning. I saw you go by. And then I saw you go by.”','think']},
+  {wait:.5},{dir:{agnes:'S'},wait:.8},
+  {card:'agnes_face',run(C){C.wide.w={};cut3PanTo(C,{x:210,y:cut3Tall()?92:97,z:cut3Tall()?3.6:3.1,t:13,e:'lin'});},wait:.9},
+  {say:['agnes','“It’ll let you go after the Harvest.”','none']},
+  {run(C){C.wide.w={still:1};},wait:5.2}]};   // she goes on looking at you. She doesn't seem to know she's stopped talking
 v3Part('cut3');

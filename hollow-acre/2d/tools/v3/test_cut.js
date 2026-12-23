@@ -16,7 +16,7 @@ async function run(b,name,o){const ctx=await b.newContext(o);await ctx.route(/fo
   const ids=(await ev('Object.keys(CUT3.scenes).join()')).split(',').filter(k=>!only.length||only.includes(k)),t0=Date.now();
   for(const id of ids){const go=async(at,pick)=>{const r=JSON.parse(await ev(`__step(${JSON.stringify(id)},${at},${pick||0})`)),{a,z}=r;
       ok(r.n===1&&!r.stuck,`${name} ${id} at ${at}: done ${r.n} times, stuck ${r.stuck}`);ok(r.sk===(at>=0),`${name} ${id} at ${at}: skipped=${r.sk}`);ok(z===a,`${name} ${id} at ${at}: not the same game after\n    ${a}\n    ${z}`);return r;};
-    const full=await go(-1,0),T=full.t;await go(-1,1);if(await ev(`!!CUT3.scenes[${JSON.stringify(id)}].mark`)){await ev('CUT3.stage=1');await go(-1,0);await ev('CUT3.stage=0');}await go(0);await go(T*.5);await go(Math.max(.1,T-1.2));
+    const full=await go(-1,0),T=full.t;await go(-1,1);if(await ev(`(d=>!!d.mark&&!d.real)(CUT3.scenes[${JSON.stringify(id)}])`)){await ev('CUT3.stage=1');await go(-1,0);await ev('CUT3.stage=0');}await go(0);await go(T*.5);await go(Math.max(.1,T-1.2));
     const lines=await ev(`(()=>{let n=0;const w=L=>{for(const b of L){if(b.say)n++;if(b.ask)n++,w(b.ask[0][1]||[]);}};w(CUT3.scenes[${JSON.stringify(id)}].beats);return n;})()`);ok(lines<=25,`${id}: ${lines} lines`);
     console.log(`  ${name} ${id}: ${T} s, ${lines} lines`);}
   const till=async(c,ms)=>{const t=Date.now();while(Date.now()-t<(ms||15000)){if(await ev('!!('+c+')'))return true;await pg.waitForTimeout(100);}return false;};   // (a phone's picture is slow to draw on a machine with no graphics card)
@@ -29,6 +29,12 @@ async function run(b,name,o){const ctx=await b.newContext(o);await ctx.route(/fo
   // a redrawn person: their own sheet, stride and black clothes when they're in; today's while they aren't
   const pp=JSON.parse(await ev(`(()=>{const P=CUT3.people={},a={id:'mae',s:'mae',clip:'walk',dir:'E',d:.3,t:0,ph:0,pose:null};P.mae={s:'nobody'};const none=cut3Person('mae');P.mae={s:'cora',fpm:10.7,walk:[1,8],h:46};const one=cut3Person('mae',true),w=cut3FrmOwn(a,one);P.mae.black='ida';const b=cut3Person('mae',true);a.clip='idle';const i=cut3FrmOwn(a,one);CUT3.people=null;return JSON.stringify([none,one&&one.use,one&&one.black,w,b&&b.use,b&&b.black,i]);})()`));
   ok(JSON.stringify(pp)==='[null,"cora",false,["walk","E",4],"ida",true,["walk","E",0]]',name+' a redrawn person: '+JSON.stringify(pp));
+  // in full screen the corner's X and the scene's two buttons keep apart, and a thumb on "skip" is on "skip"
+  {const fs=on=>pg.evaluate(on=>{if(on)Object.defineProperty(document,'fullscreenElement',{configurable:true,get:()=>document.body});else delete document.fullscreenElement;document.dispatchEvent(new Event('webkitfullscreenchange'));},on);await fs(true);const vp=pg.viewportSize();
+    for(const [w,h] of [[vp.width,vp.height],[vp.height,vp.width]]){if(!o.hasTouch&&w<h)continue;await pg.setViewportSize({width:w,height:h});await ev(`CUT3.manual=false,CUT3.auto=0,S.paused=false,S.mode='play',CUT3.cur||cut3Play('his_chin',()=>{})`);await till(`CUT3.cur&&CUT3.cur.phase==='play'&&CUT3.cur.ctlN>12`,30000);const n0=await ev('CUT3.cur.ctlN');await till(`CUT3.cur.ctlN>${n0}+16`);
+      const q=JSON.parse(await ev(`(()=>{cut3CtlShow();const R=e=>{const b=e.getBoundingClientRect();return [b.left,b.top,b.right,b.bottom].map(Math.round);},s=R(CUT3.ui.sk),e=document.elementFromPoint((s[0]+s[2])/2,(s[1]+s[3])/2);return JSON.stringify([R($('fsX')),R(CUT3.ui.ctl),!!(e&&e.closest('.sk'))]);})()`)),[x,c,hit]=q;
+      ok(x[2]-x[0]>10&&c[0]>=0&&c[2]<=x[0]-6&&hit,`${name} ${w}x${h}: the X and the buttons: ${JSON.stringify(q)}`);console.log(`  ${name} ${w}x${h}: ${x[0]-c[2]} px between the buttons and the X`);}
+    await pg.setViewportSize(vp);await ev('(()=>{cut3Skip();})()');await till('!CUT3.cur',20000);await fs(false);}
   // by hand: a tap or a key goes on, Esc tapped pauses, held it skips, and a scene over the game gives the controls back
   await ev(`CUT3.manual=false,CUT3.auto=0,S.paused=false,S.mode='play',window.__n=[],cut3Play('his_chin',s=>window.__n.push(s))`);
   await pg.waitForFunction(()=>__game.ev('!!(CUT3.cur&&CUT3.cur.say&&CUT3.cur.say.done)'),null,{timeout:45000}).catch(()=>ok(0,name+' no line came up'));const i0=await ev('CUT3.cur?CUT3.cur.i:-1');await pg.waitForTimeout(300);
