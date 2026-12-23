@@ -658,4 +658,10 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       verdicts are saved.
   35. THE MAN'S NEW HEAD: option C, cropped brown hair and a full short beard (6.0; the others 5.5, 4.5, 4.0). It is a rough concept,
       not a pass. His mouth must be closed first (it can read as a grin), then he is drawn in full.
+  36. THE NEW WORLD'S FIRST PASSES (the farmhouse yard, round 1, two blind critics):
+      - GRANDPA'S FARMHOUSE, day and night: 7.5 / 7 and 7 / 7, against Sun Haven houses at 7 and 7.5;
+      - THE WELL: 6.5 and 6.5, against 5.5 and 6;
+      - THE FENCE's run across: 5.5 and 5.5, against 5 and 5.
+      The grass, dirt, soil and the fence going away did not pass and are being redrawn, with the first tree, a bush, the woodpile, the
+      chopping block and the shipping box.
 
