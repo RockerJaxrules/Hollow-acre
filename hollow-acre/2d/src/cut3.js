@@ -17,7 +17,7 @@
    Tap, click, Space, Enter, E or A: on. Hold Esc, Start or the button: skip. Tap Esc, P, or the pause button: pause; so does leaving the
    page. ================= */
 const CUT3={scenes:{},sets:{},wides:{},cur:null,ui:null,black:0,speed:1,auto:0,pick:0,manual:false,skins:new Map(),errs:0};
-const CUT3_POSE={reach:['slash',[1,2],.14],kneel:['slash',[1,2,3],.16],earth:['slash',[1,2,3,3,2,1,0],.17,1],up:['hurt',[0,1,0,1],.3],point:['hurt',[1],.2],hush:['spellcast',[0],.2],clasp:['hurt',[4],.2],
+const CUT3_POSE={reach:['slash',[1,2],.14],kneel:['slash',[1,2,3],.16],earth:['slash',[1,2,3,3,2,1,0],.17,1],up:['hurt',[0,1,0,1],.3],point:['hurt',[1],.2],hush:['spellcast',[0],.2],clasp:['hurt',[4],.2],blow:['slash',[0,1,2,3,4,5],.075,1],play:['idle',[0,1,2,3],.4],fiddle:['idle',[0,1,2,3],.4],free:['idle',[0,1,2,3],.4],
   head:['spellcast',[1,2,3],.16],sit:['sit',[0,1],.9],give:['slash',[1],.2],eat:['slash',[0,0,0,0,1,1,0,0,0],.28],push:['thrust',[1,2,3,4],.12],write:['spellcast',[0,1],.35]};
 const cut3E={lin:u=>u,io:u=>u*u*(3-2*u),out:u=>1-(1-u)*(1-u)*(1-u),in:u=>u*u*u,soft:u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2};
 const cut3Cl=(v,a,b)=>v<a?a:v>b?b:v,cut3Dir=(dx,dz)=>Math.abs(dx)>Math.abs(dz)*1.05?(dx>0?'E':'W'):(dz>0?'S':'N');
