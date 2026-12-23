@@ -7085,6 +7085,13 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   shelf; stagger it, and stand nothing on a plate.
 - [P4 town r1, both critics] **A clue in the art has to be exact.** If the board rings one seat, one seat is empty, the seats a side match, and
   nothing else on any table may look like a second one. Write the check that counts it.
+- [P4 town r2, both critics] **White on cream is gone in grey.** Plates and candles need a cloth two steps under them, a grey rim, a dark wick.
+- [P4 town r2, both critics] **Something set down on a gap hides the gap; something set down on a plate makes one.** Keep food off every place, and
+  check it by its box.
+- [P4 town r2, both critics] **One even light over a table washes three cloths into one.** Give each candle its own round of light, let the cloth fall
+  back to its own colour beyond it, and put the pool on the ground on the side the candles stand. The lamps stay brighter than what they light.
+- [P4 town r2, both critics; lanterns passed 7 / 6.5] A paper lantern: a cap, a fat ball, hoops that go ROUND it (each hangs lowest in its middle),
+  two sizes, three papers, and no two strings the same.
 - [P4 town r1, both critics] The same fruit recoloured is not a potato. Two kinds of thing need two outlines.
 - [P4 town r1, my own drafts; the goods passed, 6.5 / 7] Fruit in a crate is whole fruits with dark between them, the pile lower than you think. In rows of dots
   it is a print; in one lumpy hump it is a cauliflower. A long table seen from above with a bench behind it is a park bench until
