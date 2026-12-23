@@ -767,6 +767,11 @@ ITEM_LOCKS.update({'clothes_apron_r10': 'apronwear', 'clothes_cardigan_r10': 'ca
                    'clothes_jacket_r10': 'jacket', 'clothes_barncoat_r10': 'barncoat', 'clothes_overalls_r10': 'overalls'})
 STAND_IN_LOCKS = {'clothes_apron_r10', 'clothes_cardigan_r10', 'clothes_vest_r10', 'clothes_jacket_r10',
                   'clothes_barncoat_r10', 'clothes_overalls_r10'}
+# batch b1's peacoat, open shirt, trench coat and raincoat: stand-ins too (each beat today's in both critiques at its round 1
+# and went in after one fix pass with no judging round)
+ITEM_LOCKS.update({'clothes_peacoat_r1': 'peacoat', 'clothes_openshirt_r1': 'openshirt', 'clothes_trench_r1': 'trench',
+                   'clothes_raincoat_r1': 'raincoat'})
+STAND_IN_LOCKS |= {'clothes_peacoat_r1', 'clothes_openshirt_r1', 'clothes_trench_r1', 'clothes_raincoat_r1'}
 LOCK_LOOK = {'tank': ['tank', 'trousers', 'boots'], 'shorts': ['shorts', 'blouse', 'boots'],
              'skirt': ['skirt', 'blouse', 'boots'], 'dress': ['dress'], 'nightgown': ['nightgown'],
              'tee': ['tee', 'trousers', 'boots'], 'longtee': ['longtee', 'trousers', 'boots'],
@@ -779,7 +784,9 @@ LOCK_LOOK = {'tank': ['tank', 'trousers', 'boots'], 'shorts': ['shorts', 'blouse
              'apron': ['apron', 'longtee', 'trousers', 'boots'], 'cardigan': ['cardigan', 'tee', 'trousers', 'boots'],
              'vest': ['vest', 'longtee', 'trousers', 'boots'], 'jacket': ['jacket', 'tee', 'trousers', 'boots'],
              'barncoat': ['barncoat', 'tee', 'trousers', 'boots'],
-             'overalls': ['overalls', 'longtee', 'trousers', 'boots']}
+             'overalls': ['overalls', 'longtee', 'trousers', 'boots'],
+             'peacoat': ['peacoat', 'longtee', 'trousers', 'boots'], 'openshirt': ['openshirt', 'tee', 'trousers', 'boots'],
+             'trench': ['trench', 'tee', 'trousers', 'boots'], 'raincoat': ['raincoat', 'longtee', 'trousers', 'boots']}
 
 
 def game_id(iid):
