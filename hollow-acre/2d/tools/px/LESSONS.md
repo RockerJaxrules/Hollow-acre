@@ -7555,3 +7555,14 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   weight shift costs the walk nothing.
 - [P3 the town's men 2, my own notes] **A blind sheet's brief mustn't say what the new drawing carries**: the hammer and the hen named the row. That line
   belongs in part two.
+- [P3 the town's men 2, verdict: two blind critics] **When the body goes down a px in a walk, the head goes with it.** One nod the other way opened a row of
+  grass at the neck in two steps out of eight. Let a script look for the ground between the crown and the belt, in every frame of every sheet (people_t.py gaps).
+- [P3 the town's men 2, verdict: two blind critics] **Two white things that touch are one white thing** (a hen under a beard). Give the second one a grey-cream
+  of its own, 3 px of dark cloth between them, and its own pose: a hen upright on an arm is a raised fist, level with the tail up she is a hen.
+- [P3 the town's men 2, verdict: two blind critics] **Youth is a small head on long legs, narrow shoulders and one of them down.** Hands on hips make a farmer;
+  hair wide at the nape makes a woman from behind: a short nape with the neck seen under it.
+- [P3 the town's men 2, verdict: two blind critics] **Boys of three ages need three heights AND three stances**: all the growing is leg.
+- [P3 the town's men 2, verdict: two blind critics] **Plaid is broken patches of two shades, not a grid**; in mourning black the grid turns into padded armour, so
+  the pattern almost goes. Hair is five or six big locks; even strokes are straw.
+- [P3 the town's men 2, my own notes] **A blow seen from behind is three places for the hammer**: on the iron over his head, up, and HANGING DOWN HIS BACK from a bent
+  elbow. The last one sells it: up and down alone differ by 8 px and read as a wave. He stretches a px as it goes back and drops one as it lands.
