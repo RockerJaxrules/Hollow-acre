@@ -7197,3 +7197,19 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   lacked a file, and one passed for another because of cached bytecode. Read the FAIL line, not the exit code; run with -B.
 - [P4.9 creatures r2, tooling] Cutting a module at a heading also cuts parts a script had appended below it. Keep each part under
   its own section, and list the parts the poses need before writing the file.
+- [P3 the men r2, both critics of r1] **Four men drawn by one hand get ONE FACE MASK** unless each is given his own KIND of eye, not
+  his own eye colour: lidded with a glint, wide in rims, two dark dots under thick brows, slits under heavy lids. Then the brows,
+  the nose and the jaw. Measure it: the eyes and brows of the three who shared the mask were 4-23% apart; four kinds are 49-86%.
+- [P3 the men r2, both critics of r1] **A famous likeness is a SET of cues** (red cap, blue dungarees, gold buttons, heavy facial
+  hair, a red neck). Break the set at its loudest pair, the two hues, and keep what is his: the cap, beard, check and neckerchief.
+- [P3 the men r2, both critics of r1] **Pale cloth from arm to arm is a SHIRT, and what lies under it turns into straps.** A collar
+  stops well inside the shoulders (19 of 29 px), ends in one curve, and shades warm: cool flecks in cream are tears.
+- [P3 the men r2, my own notes] **The trade is an object with its own edge**: a book, a spade, a rag. A book side on needs a dark cover
+  on BOTH sides of the pale pages; with one cover it was a white mug at 1x.
+- [P3 the men r2, my own notes] Stubble only on the jaw's two sides bowls the skin above it: a SMILE again, the same fault as r1's
+  moustache. Hollow the cheeks with the skin's shade, and let the stubble arch over the mouth.
+- [P3 the men r2, my own notes] Hair cut level under a hat is a mushroom from behind. Taper it on to the collar, no two tips level.
+- [P3 the men r2, tooling] A fault planted under another layer changes nothing on screen, and one that bares an allowed edge letter is
+  no fault: 3 of my plants were "missed" for that. Before blaming a check, see that the planted px shows.
+- [P3 the men r2, tooling] I had typed a figure into a docstring before measuring it (20-33%); measured, it was 17-68%, and it was
+  the wrong box as well. Measure first, then write the number.
