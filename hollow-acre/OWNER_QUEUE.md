@@ -647,7 +647,8 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
         | 1 (the first evening, the road home) | in the bible | being built | no |
         | 2 to 4 (61 quests and beats, 68 scenes, 1,168 lines; 2d/docs/script/) | yes | no | no |
         | 5 to 8 (61 quests, 79 scenes, 1,718 lines; 2d/docs/script/) | yes | no | no |
-        | 9 to 12, the endings, the epilogue | being written | no | no |
+        | 9 to 12, five endings, the epilogue (70 quests, 90 scenes, 1,683 lines) | yes | no | no |
+        | The order of all 200 quest ids: 2d/docs/script/INDEX.md | yes | | |
   33. HATS PAUSED after round 4: none passed (the witch hat 7.0 and 6.5 against 7.0 and 7.5). The crop and the pixie paused after their
       third concept round. The verdicts are saved for when they resume.
   34. FEWER AT ONCE, SO SOMETHING GETS FINISHED (coordinator). Twenty-two workers used a whole 5-hour allowance in under half an
@@ -677,6 +678,11 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       Greyfield; Dr. Ashby's unused ticket; Agnes keeping Grandma's key for forty years; the nine houses' turns with names; Grandpa's nine
       laid fires; Caitlyn's red scarf stopping the train; the Hollow packing your suitcase; Conductor Rook (a new character, needs art);
       Ruth's ribbon, found ironed in your hand and tied to Agnes's lamp (nothing is shown or said about what happened to her).
+      In chapters 9 to 12, the endings and the epilogue, also the writer's own, and the owner can cut any: the train's passengers don't age; Rook punches the
+      ticket H-O-L-L-O-W, a letter a day; Hale has already pencilled your name in the Book and rubs it out with Everett's eraser; the Hollow loses a
+      voice with each person who comes home; in The Burning nobody is in the fire, but nobody ever comes home; in Taken, Everett saying
+      your name brings you back to dusk; Grandpa has only a few days after he comes back (from the approved bible); a story chair at the
+      inn replays the frightening nights. Ruth (9) and Edwin (10) come home safe, as they went in; nothing says or shows more.
   39. THE TOWNSFOLK START NOW (the owner, on the funeral scene: "a lot of the people are using the old player design").
       - They had been waiting until after the first evening. Now they go beside it, in the order that evening needs them: Caitlyn and Agnes
         on the redrawn woman's proportions; the man, then Pastor Hale, Hollis and Silas on his; Everett on a child's body of his own; then the
