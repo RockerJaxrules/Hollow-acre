@@ -6974,3 +6974,39 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   what 256 would. A second Lab pass merging colours under 6.5 apart took the house from 89 to 62 with nothing lost.
 - [P4 yard r1, tooling] After a commit through a private index, the shared index still holds the old tree, so new files show
   as deleted there and the next stream's commit would drop them: `git add` your own paths in the shared index at once.
+- [P4.9 creatures r1, measured first (study and measure only)] How a thin figure, a bird and a dog read in this many pixels, at native
+  size; "single" is a pixel with no neighbour of its own colour, values are the inside's 10th to 90th percentile of luma:
+
+  | piece | size | colours | single px | values | what carries it |
+  |---|---|---|---|---|---|
+  | Shadeclaw (hooded thing) | 28x33 | 5 | 0% | .11-.55 | near-black cloth in 3 planes, one pale plane on the lit shoulder, two pale eyes in the dark |
+  | Grimmy (reaper) | 33x28 | 11 | 2.3% | .10-.77 | dark blue robe, the skull the one light shape |
+  | Pumpkin_Head | 41x38 | 9 | 2.1% | .11-.48 | the carving DARK in a mid rind, a lit lip on the cut |
+  | Nevermore (raven) | 35x36 | 10 | 2.6% | .11-.29 | one dark mass, a long pale beak, bare outline legs |
+  | Corvil (small crow) | 23x22 | 19 | 3.2% | .11-.41 | the same, the wing's top edge a step lighter |
+  | Dark_Brown_Buppy (dog) | 33x25 | 6 | 1.6% | .10-.46 | the head 2/3 of the length, a drop ear a step darker, one eye with a glint |
+  | Thunder, Vix (dog, fox) | 46-50x36 | 7-19 | 2-4% | .11-.98 | big head, muzzle and chest in the light step |
+  | TODAY's Hollow | 43-60x161-166 | 304-454 | 11-18% | .04-.48 | the same planes under noise |
+  | ours: Hollow, crow, Tuck | 43-88x154-162, 23x17, 24-47x24-32 | 17-22, 8, 11-14 | under 1%, 0.5-1.5%, 0.2-1.5% | .09-.51, .11-.32, .11-.73 | |
+
+  Every edge pixel is the one outline. So today's creature did not need a new design, only its planes: 450 colours to 22.
+- [P4.9 creatures r1] **"Same creature" is a feature list first, then a number**: write down every feature at 8x, keep today's row
+  widths as the plan, and check height and overlap against today's frame. Ours stand at 0.82-0.89 overlap and look new.
+- [P4.9 creatures r1] **When a brief and the owner's ruling disagree on a look, today's frame decides.** The brief said a burlap face;
+  the creature has a carved pumpkin, and the ruling is that it does not change.
+- [P4.9 creatures r1] **Day and night from one drawing: put the candle out in the palette.** The three light letters become the hole's
+  dark and its cut wall; no pixel of the head is redrawn. Only facing you does the slump need its own head, or the scarecrow
+  looks awake.
+- [P4.9 creatures r1, found in the game] **The Hollow's eye glow misses its face**: it is put 146 px up and 9 px to the side, ten rows
+  over the carving, so at night the rind behind the eye glows red and the face is dark (three metres off or eight). Lit cuts must
+  be on the light layer: then the face is the only thing seen, and the shape under it is found a moment later.
+- [P4.9 creatures r1] A stem in the middle of a bowed pumpkin's forehead reads as a nose; set at the crown's top edge, foreshortened,
+  with the ribs fanning from it, the head reads as tipped. **A bar's end framed in pale rope reads as a belt buckle**: show the sawn
+  end bare and put the lashing under it.
+- [P4.9 creatures r1] **A growl facing you is a gorilla if the muzzle is as wide as the skull and the forelegs hang outside it**: taper
+  the muzzle in two steps, tuck the legs under the shoulders, lay the ears back, stand the hackles up behind the head.
+- [P4.9 creatures r1] **Old, on a dog, is the lid**: a round eye with a glint is a pup however grey the muzzle; a skin-shade lid row
+  over a two-row eye ages him. A small pale chest patch under a tag reads as a medal: make it a bib as wide as the collar.
+- [P4.9 creatures r1, tooling] Type big figures as rows of runs with both end columns ("88 36-59:odc2rc4b2r2ab5a4o"): the reader
+  fails when the letters do not fill the columns, which caught every miscount at once. Shared parts at a pose's own
+  offset give the Hollow twelve poses from 49 parts; lint each composed pose, since an offset opens edges the parts hide.
