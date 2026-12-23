@@ -7269,3 +7269,17 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   leaves one post: keep it in view a few rows up and behind.
 - [P3 the men r3, tooling] A part typed facing E can serve W if only its outline is turned round and its colours keep their order: the light
   stays on the left. Fine for legs and sleeves in shade bands; never for a face, a book or a scarf.
+- [P4.9 creatures r4, the r3 verdict] **Red anywhere above the throat of an animal is a wound**, even where a real collar would show.
+  Hide it behind the ear or the hackles and let the tag say collar.
+- [P4.9 creatures r4, the r3 verdict] **A bird that looks back needs its bill against the sky.** Raise the neck until the bill leaves the
+  body's outline; at this size a bill inside the body is not there.
+- [P4.9 creatures r4, my own notes] **An open hand: straight spread fingers wave, parallel hooked ones are canes.** Fingers that bow out
+  from a broad palm and close toward one point are a grasp.
+- [P4.9 creatures r4, my own notes] **A walk of a thing that is not alive: move only what carries it.** Eight leg shapes, two coats, a head that
+  follows one px late. A swinging coat and swinging arms made it a person in a costume.
+- [P4.9 creatures r4, my own notes] **Type a leg by its phase, not by its frame.** One table of phases (planted from front to back, then lifted)
+  serves both legs half a round apart, the far one a step darker, and the planted part of it IS the ground track.
+- [P4.9 creatures r4, tooling] **Check a walk on its legs alone.** Draw one leg through its planted phases, find its sole, and hold the
+  difference to the clip's track: it caught every slip of a pixel. A finished frame hides the foot behind the other one.
+- [P4.9 creatures r4, tooling] Leaning a leg row by row opens its outline at the steps: close open pixels to outline in the builder, only
+  below the belly, or the check fills up with one-pixel noise and hides a real hole.

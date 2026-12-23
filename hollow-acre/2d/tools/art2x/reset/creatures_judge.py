@@ -11,6 +11,9 @@
                                at three distances: this round standing S, stepping S and standing W, round 3, today's in its light
   crow_*, tuck_*, *_rounds_*   the same sheets for the crow (one row) and Tuck (rows S, E); crow_fly.gif the beat at the game's pace
   scale_all_1x / _3x           all three beside her on the farm's grass
+  hollow_walk_1x / _3x         the walk frame by frame, S E N W, each over today's; hollow_idle_*, hollow_off_* the standing idle and
+                               coming off the post; tuck_clips_*, crow_clips_* every clip of theirs, a row each
+  *.gif                        each clip at the game's pace, the ground going by under a walk by the clip's own track
 Nothing from any reference library is copied here; the comparisons are added by the coordinator. The brief is by hand.
 """
 import os
@@ -18,6 +21,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 import core as C
 import creatures as K
+import creatures_clips as Q
 
 BG = (0, 0, 0, 0)
 
@@ -118,6 +122,62 @@ def rounds(who, cols, rows, s, tw):
     return grid(R, L, cols if s > 1 or who == 'hollow' else [''] * len(cols), s, tw)
 
 
+WAY = {'E': (1, 0), 'W': (-1, 0), 'S': (0, 1), 'N': (0, -1)}
+
+
+def gif(out, who, clip, f, back=False, loops=1):
+    """the clip as the game plays it. A walk stays in the middle and the ground goes by under it, by the clip's own track"""
+    w, h, ax, ay = K.CELL[who]
+    fr, tr = Q.frames(who, clip, f), Q.TRACK.get((who, clip, f))
+    lift = Q.CROW_LIFT.get(clip) if who == 'crow' else None
+    order = [i for _ in range(loops) for i in range(len(fr))]
+    if back:
+        order += order[-2:0:-1]
+    big, W, H = {'hollow': 2, 'tuck': 4, 'crow': 5}[who], w + 24, h + 24
+    x = y = 0
+    ims, ms = [], []
+    for i in order:
+        c, pal, t = fr[i]
+        g = K.farm_ground(W, H, x, y)
+        up = lift[i] if lift else 0
+        if not (who == 'hollow' and clip == 'off' and i == 5):
+            K.foot_shadow(g, 12 + ax, 12 + ay + 2, w // 7)
+        K.over(g, C.render(c, pal), 12, 12 - up)
+        ims.append(Image.fromarray(g.astype(np.uint8)).resize((W * big, H * big), Image.NEAREST))
+        ms.append(t or 900)
+        if tr:
+            x, y = x + WAY[f][0] * tr[i], y + WAY[f][1] * tr[i]
+    ims[0].save(os.path.join(out, '%s_%s_%s.gif' % (who, clip, f)), save_all=True, append_images=ims[1:], duration=ms, loop=0)
+
+
+def clips(out):
+    def save(rows, labs, n, name, big, tw):
+        for s in (1, big):
+            grid(rows, labs, [str(i) for i in range(n)], s, tw).save(os.path.join(out, '%s_%dx.png' % (name, s)))
+    R, L = [], []
+    old = np.array(Image.open(K.TODAY['hollow']).convert('RGBA'))
+    for f in 'SENW':
+        r = 'NWSE'.index(f) * 176
+        R += [Q.rgba('hollow', 'walk', f), [old[r:r + 176, i * 96:i * 96 + 96] for i in range(8)]]
+        L += [f + '\nthis round', f + '\ntoday']
+    save(R, L, 8, 'hollow_walk', 3, 70)
+    save([Q.rgba('hollow', 'idle', f) for f in 'SENW'], list('SENW'), 4, 'hollow_idle', 3, 20)
+    save([Q.rgba('hollow', 'off', 'S')], ['S'], 6, 'hollow_off', 3, 20)
+    for who, names in (('tuck', {'stand': 'breath', 'tail': 'tail', 'walk': 'walk', 'trot': 'trot', 'sit': 'sits', 'lie': 'lies down', 'growl': 'growl'}),
+                       ('crow', {'peck': 'peck', 'hop': 'hop', 'off': 'takes off', 'fly': 'flies'})):
+        rows = [(Q.rgba(who, k, f), n + ' ' + f) for k, n in names.items() for f in Q.CLIPS[who][k]]
+        save([a for a, _ in rows], [b for _, b in rows], max(len(a) for a, _ in rows), who + '_clips', 4, 76)
+    for f in 'SENW':
+        gif(out, 'hollow', 'walk', f, loops=2)
+    gif(out, 'hollow', 'idle', 'S')
+    gif(out, 'hollow', 'off', 'S', back=True)
+    for k, fs, back in (('walk', 'ESN', False), ('trot', 'E', False), ('tail', 'E', False), ('sit', 'E', True), ('lie', 'E', True), ('growl', 'ES', False)):
+        for f in fs:
+            gif(out, 'tuck', k, f, back=back)
+    for k in ('peck', 'hop', 'off', 'fly'):
+        gif(out, 'crow', k, 'E')
+
+
 def main(out):
     os.makedirs(out, exist_ok=True)
     fly = ['perched', 'turned', 'flight 1', 'flight 2', 'flight 3']
@@ -159,10 +219,5 @@ def main(out):
     old = lambda p, f: K.earlier('hollow', p, f)
     both(np.vstack([K.hollow_scene(D, 'S', candle=True, h=236), K.hollow_scene(D, 'S', 'step', candle=True, h=236), K.hollow_scene(D, 'W', candle=True, h=236),
                     K.hollow_scene(D, 'S', candle=True, art=old, h=236), K.hollow_scene(D, 'S', art=K.today_hollow, h=236)]), out, 'hollow_lantern')
-    fr = []
-    for p in ('fly0', 'fly1', 'fly2', 'fly1'):
-        g = K.farm_ground(40, 32)
-        K.over(g, K.rgba('crow', p, 'E'), 8, 6)
-        fr.append(Image.fromarray(g.astype(np.uint8)).resize((160, 128), Image.NEAREST))
-    fr[0].save(os.path.join(out, 'crow_fly.gif'), save_all=True, append_images=fr[1:], duration=100, loop=0)
+    clips(out)
     print('wrote', sorted(os.listdir(out)))

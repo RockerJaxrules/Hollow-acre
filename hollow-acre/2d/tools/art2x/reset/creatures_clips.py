@@ -1,0 +1,351 @@
+#!/usr/bin/env python3
+"""creatures_clips.py: the creatures' clips, put together from the parts typed in creatures_f.py.
+
+    python3 -I creatures_clips.py check     every frame (lint, colours, lone pixels, no frame twice running) and every walk's planted feet
+A frame is (parts, ms): parts as in creatures.py, each with an optional last dict: flip (the part mirrored in its cell, its lit and
+half letters changing places so the light stays at the left), swap (letters for letters), lean (each row one pixel further over
+than the last, up to that many), lift (that many rows of the leg folded away above the paw). Where a leaned leg leaves a pixel
+open to the outside, that pixel turns to outline (Tuck's legs only: shut()).
+TRACK: the ground covered from each frame to the next, in px. The engine plays a walk by the ground covered, so a planted foot
+stays where it is put; check() measures it on the drawn legs.
+"""
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import numpy as np
+import core as C
+import creatures as K
+import creatures_f as G
+
+TAB = {'hollow': G.HOLLOW, 'crow': G.CROW, 'tuck': G.TUCK}
+LR = {'w': 'v', 'v': 'w'}                      # a stick mirrored: the lit letter back to the left
+FAR = {'w': 'v', 'v': 'u'}                     # the far stick, a step darker
+NEAR = {'v': 'w', 'u': 'v'}
+
+
+def draw(who, parts):
+    w, h, _, _ = K.CELL[who]
+    c = np.full((h, w), '.', dtype='<U1')
+    for name, dx, dy, *rest in parts:
+        clip = next((r for r in rest if isinstance(r, tuple)), None)
+        op = next((r for r in rest if isinstance(r, dict)), {})
+        segs = [(y, x, t) for y, x, t in K.read(TAB[who][name], name) if not clip or clip[0] <= y <= clip[1]]
+        if op.get('flip'):
+            segs = [(y, w - x - len(t), ''.join(LR.get(q, q) for q in t[::-1])) for y, x, t in segs]
+        if op.get('lift'):                      # rows taken out just above the paw (its last three)
+            ys = sorted({s[0] for s in segs})
+            gone = ys[-3 - op['lift']:-3]
+            segs = [(y - (op['lift'] if y > gone[-1] else 0), x, t) for y, x, t in segs if y not in gone]
+        if op.get('lean'):
+            n, y0 = op['lean'], min(s[0] for s in segs)
+            segs = [(y, x + (1 if n > 0 else -1) * min(y - y0, abs(n)), t) for y, x, t in segs]
+        K.stamp(c, segs, dx, dy, swap=op.get('swap'))
+    return c
+
+
+def shut(c):
+    """an open pixel of a leaned leg becomes outline"""
+    for _, x, y, ch in C.lint(c, edge_ok={'o'}):
+        if y >= 29:
+            c[y, x] = 'o'
+    return c
+
+
+# ================================================================================================ THE HOLLOW
+# It walks as it hangs: the sticks do all the work, the coat and the head go along above them, one arm is held out as if the bar
+# were still in it and only comes down as that side falls back. Eight frames, frame 0 the close step of the stills. One leg's round:
+# 0 set down in front, 1 2 3 under the body and behind, 4 pushing off, 5 folded up behind, 6 passing, 7 reaching.
+FOOT = (165, 172)                                # leg_E's own foot
+SIDE = {0: [('stepleg_E', 0, 0), ('leg_E', 15, 0, FOOT)], 1: [('walk1_E', 0, 0), ('leg_E', 8, 0, FOOT)], 2: [('walk2_E', 0, 0), ('leg_E', 0, 0)],
+        3: [('walk3_E', 0, 0), ('leg_E', -7, 0, FOOT)], 4: [('stepfar_E', 0, 0, {'swap': NEAR})], 5: [('walk5_E', 0, 0)],
+        6: [('walk6_E', 0, 0), ('leg_E', 2, -6, FOOT)], 7: [('walk7_E', 0, 0), ('leg_E', 13, -4, FOOT)]}
+FOOT_X = {0: 15, 1: 8, 2: 0, 3: -7, 4: -15}      # where the planted foot is, side on, phase by phase
+
+
+def also(p, **more):
+    """the part with more options"""
+    op = dict(next((r for r in p if isinstance(r, dict)), {}))
+    for k, v in more.items():
+        op[k] = {**{a: v.get(b, b) for a, b in op.get(k, {}).items()}, **{a: b for a, b in v.items() if a not in op.get(k, {})}} if k == 'swap' else v
+    return tuple(r for r in p if not isinstance(r, dict)) + (op,)
+
+
+def side_leg(phase, f, far):
+    L = SIDE[phase]
+    if far:
+        L = [also(p, swap=FAR) for p in L]
+    if f == 'W':
+        L = [(p[0], -p[1]) + also(p, flip=True)[2:] for p in L]
+    return L
+
+
+def hollow_walk(i, f):
+    if f in 'EW':
+        e = 1 if f == 'E' else -1
+        L, R = ('L', 'R') if f == 'E' else ('R', 'L')
+        legs = side_leg((i + 4) % 8, f, True) + side_leg(i, f, False)
+        head = [('head_' + f, 10 * e, 6), ('stem_S' if f == 'E' else 'stem_N', 17 * e, 4)]
+        if i in (7, 0, 1):                       # the arm that was on the bar out in front, the other trailing
+            if i == 0:
+                return K.hollow_parts('step', f)
+            return (legs + [('neck_' + f, k * e, 0, (y0, y1)) for y0, y1, k in K.POLE] + [('posthand_' + R, -11 * e, 1), ('farsleeve_' + f, 0, 0),
+                    ('coat_step_' + f, 0, 0), ('hand_' + L, 14 if e > 0 else -16, -4), ('armback_' + f, 0, 0)] + head)
+        up = 1 if i in (2, 3, 6) else 0          # the body rides over the straight stick
+        d = 6 * e
+        return (legs + [('neck_' + f, (k - 1) * e, 0, (y0, y1)) for y0, y1, k in K.POLE] + [('coat_' + f, d, -up), ('hand_' + f, d, -up), ('arm_' + f, d, -up),
+                ('head_' + f, 10 * e, 5 - up), ('stem_S' if f == 'E' else 'stem_N', 17 * e, 3 - up)])
+    if f == 'S':
+        return hollow_walk_S(i)
+    return hollow_walk_N(i)
+
+
+# toward us and away the ground is foreshortened by nothing (the camera looks straight down on it), but a stick can only be so long: the
+# feet cover 13 px from front to back, so the walk covers 26 px a round this way and 60 side on
+FRONT = {0: ('stepleg_S', 0, 0), 1: ('stepleg_S', 0, -3), 2: ('leg_R', 0, -4), 3: ('stepfar_S', 0, 3), 4: ('stepfar_S', 0, 0), 5: ('stepfar_S', 0, -3), 6: ('leg_R', 0, -8), 7: ('stepleg_S', 0, -5)}
+
+
+def front_leg(phase, right):
+    """toward us. right: the stick at the viewer's right"""
+    n, dx, dy = FRONT[phase]
+    if n == 'stepfar_S':                         # typed at the viewer's left
+        return (n, 0, dy, {'swap': NEAR, 'flip': right})
+    if n == 'leg_R':
+        return ('leg_R' if right else 'leg_L', 0, dy)
+    return (n, 0, dy, {'flip': not right})
+
+
+def hollow_walk_S(i):
+    if i == 0:
+        return K.hollow_parts('step', 'S')
+    A, B = front_leg(i, True), front_leg((i + 4) % 8, False)
+    bob = {1: 8, 2: 7, 3: 7, 4: 8, 5: 8, 6: 7, 7: 8}[i]
+    head = K.tilt('head_S', 'stem_S', -3 if i in (7, 1) else -2 if i in (2, 6) else -1, bob)
+    if i in (7, 1):                              # one shoulder down, the claw up
+        return ([B, ('collar_back', -2, 4), ('neck', -2, 0, (54, 70)), ('coat_step_S', 0, 0), A, ('hand_R', 2, 8), ('arm_R', 2, 6),
+                 ('steparm_L', 0, 0), ('stephand_L', 0, 0)] + head)
+    legs = [B, A] if i in (2, 6) else [A, B]
+    arm = [('posthand_L', 2, 7), ('sleeve_L', 0, 6)] if i in (2, 6) else [('hand_L', 0, 4), ('arm_L', 0, 4)]
+    return (legs + [('collar_back', 0, 3), ('neck', -1, 0, (54, 70)), ('coat_S', 0, 3), ('hand_R', 0, 6), ('arm_R', 0, 4)] + arm + head)
+
+
+BACK = {0: ('stepfar_N', 0, 0), 1: ('stepfar_N', 0, 3), 2: ('leg_L', 0, -4), 3: ('stepleg_N', 0, -2), 4: ('stepleg_N', 0, 0), 5: ('stepleg_N', 0, -5), 6: ('leg_L', 0, -8), 7: ('stepfar_N', 0, -3)}
+
+
+def back_leg(phase, right):
+    """away from us. right: the stick at the viewer's right"""
+    n, dx, dy = BACK[phase]
+    if n == 'stepfar_N':                         # typed at the viewer's right
+        return (n, 0, dy, {'swap': NEAR, 'flip': not right})
+    if n == 'leg_L':
+        return ('leg_R' if right else 'leg_L', 0, dy)
+    return (n, 0, dy, {'flip': right})
+
+
+def hollow_walk_N(i):
+    if i == 0:
+        return K.hollow_parts('step', 'N')
+    A, B = back_leg(i, True), back_leg((i + 4) % 8, False)
+    bob = {1: 7, 2: 6, 3: 6, 4: 7, 5: 7, 6: 6, 7: 7}[i]
+    head = K.tilt('head_N', 'stem_N', 3 if i in (7, 1) else 2, bob)
+    if i in (7, 1):
+        return ([A, B, ('neck', 2, 0), ('posthand_R', -1, 3), ('sleeve_R', 1, 2), ('coat_step_N', 0, 0), ('hand_L', 0, 7), ('arm_L', 0, 6)] + head)
+    arm = [('posthand_R', -2, 6), ('sleeve_R', 0, 5)] if i in (2, 6) else [('hand_R', 0, 5), ('arm_R', 0, 3)]
+    body = [('neck', 1, 0), ('coat_N', 0, 2), ('hand_L', 0, 4), ('arm_L', 0, 4)]
+    return [A, B] + (arm + body if i in (2, 6) else body + arm) + head
+
+
+# standing: dead still. The hunt uses frame 0 and nothing else; the rest is for the story's scenes, never for the game's own
+# standing: a finger draws in and lets go; much later the head goes over, one pixel at a time, and stays there, and comes back
+HALF = ((0, 26, 1), (27, 60, 0))
+
+
+def hollow_idle(i, f):
+    still = K.hollow_parts('stand', f)
+    if i == 1:
+        n = {'S': 'hand_L', 'N': 'hand_L', 'E': 'hand_E', 'W': 'hand_W'}[f]
+        return [((n + '2',) + p[1:] if p[0] == n else p) for p in still]
+    if i in (2, 3):
+        if f in 'SN':
+            dy = 0 if f == 'S' else -2
+            t = [(p if p[0].startswith('headtilt') is False else None) for p in K.tilt('head_' + f, 'stem_' + f, 0, dy, HALF if i == 2 else K.TILT)]
+            return still[:-2] + (t if i == 2 else K.tilt('head_' + f, 'stem_' + f, 0, dy)) if i == 3 else still[:-2] + [p for p in t if p]
+        e = 1 if f == 'E' else -1
+        return still[:-2] + [('head_' + f, e * (i - 1), i - 1), (still[-1][0], still[-1][1] + e * (i - 1), still[-1][2] + i - 1)]
+    return still
+
+
+IDLE_MS = (2600, 260, 180, 1900)                 # still, the finger, the head going over, the head over
+
+# off its post, for the story's scenes: the head comes up; the candle lights; one arm is out of its rope; it stands in front of the
+# post; it steps. Going back on it is the same, backwards. The post it leaves is a drawing of its own
+BARE = [('upright', 0, 0), ('mound', 0, 0), ('bare_top', 0, 0), ('bar', 0, 0), ('backpost', 0, 0, (73, 81)), ('ropes_loose', 0, 0)]
+
+
+def hollow_off(i):
+    if i == 0:
+        return K.hollow_parts('post', 'S')
+    if i in (1, 2):
+        return K.hollow_parts('lane', 'S')
+    if i == 3:                                   # its right arm down out of the rope, the other still tied
+        L = [p for p in K.hollow_parts('lane', 'S') if p[0] not in ('posthand_L', 'sleeve_L', 'ropes_S')]
+        k = [p[0] for p in L].index('coat_S') + 1
+        return L[:k] + [('ropes_loose', 0, 0, (73, 89)), ('hand_L', 0, 0), ('arm_L', 0, 0)] + L[k:]
+    if i == 4:
+        return BARE + K.hollow_parts('stand', 'S')
+    return BARE
+
+
+OFF_MS = (900, 700, 500, 420, 600, 0)
+OFF_DAY = (0, 1)                                 # the frames with the candle out
+
+# ================================================================================================ the crow
+CROW = {
+    'perch': [([('legs', 0, 0), ('perch', 0, -1), ('head_R', 0, -1)], 900)],
+    'look': [(K.CROW_POSES['turned'], 900)],
+    'peck': [([('legs', 0, 0), ('perch', 0, -1), ('head_P', 0, 0)], 90), ([('peck', 0, 0)], 130), ([('legs', 0, 0), ('perch', 0, -1), ('head_P', 0, 0)], 90)],
+    'hop': [([('legs', 0, 0), ('perch', 0, 0), ('head_R', 0, 0)], 80), ([('legs', 0, -4), ('perch', 0, -5), ('head_R', 0, -5)], 110), ([('legs', 0, 0), ('perch', 0, 0), ('head_R', 0, 0)], 80)],
+    'fly': [(K.CROW_POSES[p], 100) for p in ('fly0', 'fly1', 'fly2', 'fly1')],
+}
+CROW['off'] = [([('legs', 0, 0), ('perch', 0, 0), ('head_R', 0, 0)], 120), (K.CROW_POSES['fly0'], 90), (K.CROW_POSES['fly2'], 100), (K.CROW_POSES['fly0'], 90)]
+CROW_LIFT = {'off': (0, 2, 9, 14), 'hop': (0, 0, 0)}        # how high the engine carries it, frame by frame
+CROW_TRACK = {'hop': (0, 6, 0)}
+
+
+def frames(who, clip, f):
+    """[(letters, palette, ms)]"""
+    if who == 'hollow':
+        if clip == 'walk':
+            return [(draw(who, hollow_walk(i, f)), G.HOLLOW_PAL, 170) for i in range(8)]
+        if clip == 'idle':
+            return [(draw(who, hollow_idle(i, f)), G.HOLLOW_PAL, IDLE_MS[i]) for i in range(4)]
+        if clip == 'off':
+            return [(draw(who, hollow_off(i)), G.HOLLOW_DAY if i in OFF_DAY else G.HOLLOW_PAL, OFF_MS[i]) for i in range(6)]
+    if who == 'crow':
+        return [(draw(who, p), G.CROW_PAL, ms) for p, ms in CROW[clip]]
+    side = f == 'E' and clip in ('walk', 'trot')
+    return [(shut(draw(who, p)) if side else draw(who, p), G.TUCK_PAL, ms) for p, ms in TUCK[clip][f]]
+
+
+# ================================================================================================ Tuck
+# an old dog. Side on he walks on four beats (near hind, near fore, far hind, far fore), 2 px a frame; he trots on two, a pair of
+# legs across the body at a time, 4 px a frame. A paw's place under him, phase by phase, and how far it is folded up:
+PACE = {0: (4, 0), 1: (2, 0), 2: (0, 0), 3: (-2, 0), 4: (-4, 0), 5: (-3, 2), 6: (0, 2), 7: (3, 1)}
+JOG = {0: (4, 0), 1: (0, 0), 2: (-4, 0), 3: (-3, 2), 4: (0, 2), 5: (3, 2)}
+
+
+def paw(name, gait, phase):
+    dx, up = gait[phase % len(gait)]
+    return (name, 0, 0, {'lean': dx, 'lift': up})
+
+
+def tuck_side(near_hind, near_fore, far_hind, far_fore, gait, bob, nod, tail=0):
+    return [paw('farhind_E', gait, far_hind), paw('farfore_E', gait, far_fore), ('tail_E', 0, tail - bob), ('body_E', 0, 0, (31, 31)), ('body_E', 0, -bob), ('hip_E', 0, -bob),
+            paw('hind_E', gait, near_hind), paw('fore_E', gait, near_fore), ('head_E', 0, 2 + nod - bob)]
+
+
+STAND_E = K.TUCK_POSES['stand', 'E']
+SIT_E, SIT_S = K.TUCK_POSES['sit', 'E'], K.TUCK_POSES['sit', 'S']
+LIE = [('lie_E', 0, 0), ('head_E', 0, 11), ('lid_E', 0, 11)]
+
+
+def tail(name):
+    return [((name, 0, 0) if p[0] == 'tail_E' else p) for p in STAND_E]
+
+
+def nod(parts, d=1):
+    return [((p[0], p[1], p[2] + d) if p[0].startswith('head_') else p) for p in parts]
+
+
+def on(legs, f, dy=0, dx=0):
+    """from the front and from behind: the body over one of the drawn sets of legs, the tail to one side"""
+    L = [('body_' + f, 0, 0, (32, 32)), ('body_' + f, 0, dy, (22, 32)), ((legs, 0, 0) if legs else ('body_' + f, 0, 0, (33, 37)))]
+    return L + ([('tail_N', dx, dy)] if f == 'N' else []) + [('head_' + f, 0, dy)]
+
+
+TUCK = {
+    'stand': {'S': [(on(None, 'S'), 900), (nod(on(None, 'S')), 900)], 'E': [(STAND_E, 900), (nod(STAND_E), 900)], 'N': [(on(None, 'N'), 900), (nod(on(None, 'N')), 900)]},
+    'tail': {'E': [(STAND_E, 160), (tail('tailmid_E'), 130), (tail('tailup_E'), 160), (tail('tailmid_E'), 130)],
+             'N': [(on(None, 'N', 0, -2), 150), (on(None, 'N'), 110), (on(None, 'N', 0, 2), 150), (on(None, 'N'), 110)]},
+    'walk': {'E': [(tuck_side(i, i - 2, i - 4, i - 6, PACE, 0, 1 if i % 4 in (1, 2) else 0, 1 if i % 4 > 1 else 0), 120) for i in range(8)],
+             'S': [(on(None, 'S'), 150), (on('legs_S_L', 'S', -1), 150), (on(None, 'S'), 150), (on('legs_S_R', 'S', -1), 150)],
+             'N': [(on(None, 'N', 0, -1), 150), (on('legs_N_L', 'N', -1, 0), 150), (on(None, 'N', 0, 1), 150), (on('legs_N_R', 'N', -1, 0), 150)]},
+    'trot': {'E': [(tuck_side(i + 3, i, i, i + 3, JOG, 1 if i % 3 == 2 else 0, 0, -1), 90) for i in range(6)]},
+    'sit': {'E': [(STAND_E, 160), ([('farfore_E', 0, 0), ('tail_E', 1, 6), ('crouch_E', 0, 0), ('fore_E', 0, 0), ('head_E', -1, 0)], 160), (SIT_E, 1200), (nod(SIT_E), 1200)],
+            'S': [(on(None, 'S'), 160), (SIT_S, 1200), (nod(SIT_S), 1200)]},
+    'lie': {'E': [(SIT_E, 260), ([('lie_E', 0, 0), ('head_E', 0, 6)], 220), (LIE, 1600),
+                  ([('lie_E', 0, -1, (24, 30)), ('lie_E', 0, 0, (30, 37))] + LIE[1:], 1500)]},
+    'growl': {'E': [(K.TUCK_POSES['growl', 'E'], 120), (K.TUCK_POSES['growl', 'E'] + [('growl_E', 0, 1, (26, 30))], 120)],
+              'S': [(K.TUCK_POSES['growl', 'S'], 120), ([('growlbody_S', 0, 0), ('growl_S', 0, 3)], 120)]},
+}
+CLIPS = {'hollow': {'idle': 'NWSE', 'walk': 'NWSE', 'off': 'S'}, 'crow': {k: 'E' for k in CROW}, 'tuck': {k: ''.join(v) for k, v in TUCK.items()}}
+LOOPS = ('walk', 'trot', 'fly', 'tail', 'growl')      # played round and round: the last frame is followed by the first
+# px of ground from frame i to the next. Tuck toward us and away lifts his paws in place: his ground there is a pace that looks right, not a held foot
+TRACK = {('hollow', 'walk', 'E'): (7, 8, 7, 8) * 2, ('hollow', 'walk', 'W'): (7, 8, 7, 8) * 2, ('hollow', 'walk', 'S'): (3, 3, 4, 3) * 2,
+         ('hollow', 'walk', 'N'): (3, 4, 3, 2) * 2, ('tuck', 'walk', 'E'): (2,) * 8, ('tuck', 'trot', 'E'): (4,) * 6,
+         ('tuck', 'walk', 'S'): (3,) * 4, ('tuck', 'walk', 'N'): (3,) * 4, ('crow', 'hop', 'E'): (3, 3, 0)}
+
+
+def rgba(who, clip, f):
+    return [C.render(c, pal) for c, pal, _ in frames(who, clip, f)]
+
+
+def sole(who, parts, axis, side=1):
+    """where a leg stands: side on, the first column of its lowest filled row (from the front of the foot when it faces left); to and fro, that row"""
+    c = draw(who, parts)
+    ys, xs = np.nonzero((c != '.') & (c != 'o'))
+    if axis == 'y':
+        return ys.max()
+    row = xs[ys == ys.max()]
+    return row.min() if side > 0 else row.max()
+
+
+def check():
+    bad = 0
+
+    def fail(*a):
+        nonlocal bad
+        bad += 1
+        print('FAIL', *a)
+    n = 0
+    for who in CLIPS:
+        w, h, _, _ = K.CELL[who]
+        for clip, fs in CLIPS[who].items():
+            for f in fs:
+                fr = frames(who, clip, f)
+                for i, (c, pal, ms) in enumerate(fr):
+                    n += 1
+                    miss = sorted({ch for ch in np.unique(c) if ch != '.'} - set(pal))
+                    if miss:
+                        fail(who, clip, f, i, 'letters with no colour', miss)
+                        continue
+                    e = C.lint(c, edge_ok={'o'})
+                    if e:
+                        fail(who, clip, f, i, 'fill open to the outside:', [(int(x), int(y), str(ch)) for _, x, y, ch in e][:8])
+                    ln = K.lone(c, K.GLINT[who])
+                    if len(ln) > {'hollow': .01, 'tuck': .02, 'crow': .04}[who] * (c != '.').sum():
+                        fail(who, clip, f, i, len(ln), 'lone pixels')
+                    ys, xs = np.nonzero(c != '.')
+                    if clip == 'walk' and who == 'hollow' and not (xs.min() > 0 and xs.max() < w - 1):
+                        fail(who, clip, f, i, 'too near the cell edge')
+                same = [i for i in range(0 if clip in LOOPS else 1, len(fr)) if (fr[i][0] == fr[i - 1][0]).all() and fr[i][1] is fr[i - 1][1]]
+                if len(fr) > 1 and same:
+                    fail(who, clip, f, 'frames the same as the one before:', same)
+    # the planted feet: from each phase on the ground to the next, the foot goes back by just the ground covered
+    legs = [('hollow', 'walk', f, lambda p, f=f: side_leg(p, f, False), 'x', 4, 1 if f == 'E' else -1) for f in 'EW']
+    legs += [('hollow', 'walk', 'S', lambda p: [front_leg(p, True)], 'y', 5, 1), ('hollow', 'walk', 'N', lambda p: [back_leg(p, True)], 'y', 5, -1)]
+    legs += [('tuck', 'walk', 'E', lambda p, n=n_: [paw(n, PACE, p)], 'x', 5, 1) for n_ in ('fore_E', 'hind_E', 'farfore_E', 'farhind_E')]
+    legs += [('tuck', 'trot', 'E', lambda p, n=n_: [paw(n, JOG, p)], 'x', 3, 1) for n_ in ('fore_E', 'hind_E', 'farfore_E', 'farhind_E')]
+    for who, clip, f, leg, axis, k, sign in legs:
+        at = [sole(who, leg(p), axis, sign) for p in range(k)]
+        slip = [abs(sign * (at[p] - at[p + 1]) - TRACK[who, clip, f][p]) for p in range(k - 1)]
+        if max(slip) > 0:
+            fail(who, clip, f, 'a planted foot slips', [int(v) for v in slip], 'px:', [int(a) for a in at])
+    print('creatures clips check: %d frames,' % n, 'clean' if not bad else '%d problem(s)' % bad)
+    return 1 if bad else 0
+
+
+if __name__ == '__main__':
+    cmd = sys.argv[1] if len(sys.argv) > 1 else 'check'
+    if cmd == 'check':
+        sys.exit(check())
+    sys.exit(__doc__)
