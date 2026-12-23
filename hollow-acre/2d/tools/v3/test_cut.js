@@ -21,7 +21,7 @@ async function run(b,name,o){const ctx=await b.newContext(o);await ctx.route(/fo
     console.log(`  ${name} ${id}: ${T} s, ${lines} lines`);}
   const till=async(c,ms)=>{const t=Date.now();while(Date.now()-t<(ms||15000)){if(await ev('!!('+c+')'))return true;await pg.waitForTimeout(100);}return false;};   // (a phone's picture is slow to draw on a machine with no graphics card)
   // by hand: a tap or a key goes on, Esc tapped pauses, held it skips, and a scene over the game gives the controls back
-  await ev(`CUT3.manual=false,CUT3.auto=0,S.paused=false,S.mode='play',window.__n=[],cut3Play(${JSON.stringify(ids.includes('his_chin')?'his_chin':ids[0])},s=>window.__n.push(s))`);
+  await ev(`CUT3.manual=false,CUT3.auto=0,S.paused=false,S.mode='play',window.__n=[],cut3Play('his_chin',s=>window.__n.push(s))`);
   await pg.waitForFunction(()=>__game.ev('!!(CUT3.cur&&CUT3.cur.say&&CUT3.cur.say.done)'),null,{timeout:45000}).catch(()=>ok(0,name+' no line came up'));const i0=await ev('CUT3.cur?CUT3.cur.i:-1');await pg.waitForTimeout(300);
   if(o.hasTouch)await pg.touchscreen.tap(180,300);else await pg.keyboard.press('Space');ok(await till(`CUT3.cur&&CUT3.cur.i>${i0}`),name+' a tap did not go on '+JSON.stringify([await pg.evaluate(()=>{const e=document.elementFromPoint(180,300);return e&&(e.id||e.className)}),await ev(`JSON.stringify(CUT3.cur?[CUT3.cur.i,CUT3.cur.phase,!!CUT3.cur.paused,CUT3.cur.say,CUT3.cur.t]:0)`)]));
   if(!o.hasTouch){await pg.keyboard.press('Escape');await pg.waitForTimeout(200);ok(await ev('CUT3.cur.paused'),'Esc did not pause');await pg.keyboard.press('Escape');await pg.waitForTimeout(200);ok(!(await ev('CUT3.cur.paused')),'Esc did not go on');

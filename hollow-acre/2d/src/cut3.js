@@ -144,7 +144,7 @@ const cut3LightOf=l=>typeof l==='string'?CUT3_AMB[l]||CUT3_AMB.day:l;
 function cut3Set(C,n){const D=CUT3.sets[n];if(!D)throw new Error('no set '+n);C.set=D;C.setN=n;if(!C.real&&D.make&&!D.c)D.c=D.make();if(D.enter)D.enter(C);C.props=(D.props||[]).slice();}
 function cut3Actor(C,id,a){const o=C.act[id]={id,s:a.s||(id==='you'?'farmer':id),x:a.at?a.at[0]:0,z:a.at?a.at[1]:0,dir:a.at&&a.at[2]||'S',clip:'idle',t:Math.random()*3,path:null,sp:a.sp||1.5,d:0,ph:Math.random()*4,pose:null,emo:null,
     hold:a.hold||null,vis:a.vis!==false,skin:a.skin||null,lift:a.lift||0,alpha:a.alpha===undefined?1:a.alpha,sh:a.sh!==false};
-  if(a.pose)cut3Pose(o,a.pose);return o;}
+  for(const k in a)if(!(k in o)&&k!=='at')o[k]=a[k];if(a.pose)cut3Pose(o,a.pose);return o;}
 function cut3Pose(a,p){if(!p){a.pose=null;return;}const q=typeof p==='string'?CUT3_POSE[p]:p;if(!q)return;a.pose={c:q[0],f:q[1],sp:q[2]||.15,once:q[3]||0,t:0,n:typeof p==='string'?p:''};}
 const cut3XZ=(C,p)=>typeof p==='string'?(C.act[p]?[C.act[p].x,C.act[p].z]:(C.set&&C.set.marks&&C.set.marks[p])||[0,0]):p;
 // a beat: everything it names starts now
@@ -172,6 +172,7 @@ function cut3Beat(C){C.i++;C.bt=0;const b=C.beats[C.i];if(!b){cut3End(false);ret
   if(b.fx)for(const f of [].concat(b.fx))C.fx.push(Object.assign({t:0},f));
   if(b.off)for(const k of [].concat(b.off))C.fx=C.fx.filter(f=>f.key!==k);
   if(b.title!==undefined)cut3Title(C,b.title);
+  if(b.pre)C.pre=[].concat(b.pre);
   if(b.run)b.run(C);
   if(CUT3.cur!==C||C.b!==b)return;
   if(b.say)cut3Line(C,b.say);else if(b.ask)cut3Ask(C,b.ask);else if(!b.keep&&C.say)cut3Hush(C);}
@@ -180,10 +181,12 @@ function cut3Cam(C,q){const p=cut3Tall(),x=p&&q.xp!==undefined?q.xp:q.x,z=p&&q.z
   if(!T){Object.assign(C.cam,to);C.shot=null;return;}C.shot={a:Object.assign({},C.cam),b:to,t:0,T,e:cut3E[q.e||'soft']||cut3E.io};}
 function cut3Light(C,l,T){C.lightA=C.light.slice();C.lightB=cut3LightOf(l);C.lightT=0;C.lightD=T||0;if(!T)C.light=C.lightB.slice();}
 // the pull-back: the set shrinks away under the camera while the painted wide shot, found behind the same spot, comes up through it
-function cut3Wide(C,b){if(b.wide){const W=CUT3.wides[b.wide];if(!W)throw new Error('no wide '+b.wide);cut3WideMake(W,C);const v=cut3Tall()&&W.tall||W.rest;
+function cut3Wide(C,b){if(b.wide){const W=CUT3.wides[b.wide];if(!W)throw new Error('no wide '+b.wide);cut3WideMake(W);const v=cut3Tall()&&W.tall||W.rest;
     C.wide={W,n:b.wide,dir:1,t:0,T:b.t||0,from:b.from||[0,0],z0:b.z0||W.z0||2.6,k0:C.cam.k,v:Object.assign({},v),w:b.w||{},pan:null};if(!b.t)C.wide.t=C.wide.T=1e-6;}
   else if(C.wide){if(b.t)Object.assign(C.wide,{dir:-1,t:0,T:b.t,from:b.from||C.wide.from});else{C.wide=null;}}}
-function cut3WideMake(W,C){if(W.L)return;W.L=W.make();}
+// a painting may be made a piece at a time (make is a generator): a scene asks for the next one early ({pre:name}) and it is painted in the
+// gaps between frames; whatever is still missing when it is wanted is finished then, under the black
+function cut3WideMake(W,ms){if(W.L)return true;if(!W.g){const q=W.make();if(Array.isArray(q)){W.L=q;return true;}W.g=q;}const t0=performance.now();for(;;){const n=W.g.next();if(n.done){W.L=n.value;W.g=null;return true;}if(typeof ms==='number'&&performance.now()-t0>ms)return false;}}
 // a wide shot's (or a close-up's) own slow move while it holds: {pan:{x,y,z,t,e}}
 function cut3Card(C,b){if(!b.card){C.wide=null;return;}cut3Wide(C,{wide:b.card,t:0,w:b.w});}
 function cut3PanTo(C,q){const w=C.wide;if(!w)return;w.pan={a:Object.assign({},w.v),b:Object.assign({},w.v,cut3Tall()&&q.p?q.p:q),t:0,T:q.t||3,e:cut3E[q.e||'soft']};}
@@ -217,7 +220,7 @@ const cut3Free=C=>{const w=C.b&&C.b.wait;if(w===undefined)return true;for(const 
 function cut3Tick(dt){const C=CUT3.cur;if(!C)return;try{cut3Pad(C,dt);if(CUT3.cur!==C)return;const U=CUT3.ui;
     C.ctlT-=dt;U.ctl.classList.toggle('show',C.ctlT>0);if(!C.paused){dt*=CUT3.speed;cut3Step(C,dt);}if(CUT3.cur===C)cut3Paint();}
   catch(e){CUT3.errs++;try{console.error('cut3 '+C.id,e);}catch(_){}if(CUT3.cur===C)cut3Close(C,true);}}   // (a broken scene never leaves the player stuck in it)
-function cut3Step(C,dt){C.t+=dt;C.pt+=dt;const f=C.fade;f.v=f.v<f.to?Math.min(f.to,f.v+dt*f.r):Math.max(f.to,f.v-dt*f.r);
+function cut3Step(C,dt){C.t+=dt;C.pt+=dt;if(C.pre&&C.pre.length&&C.phase==='play'){const W=CUT3.wides[C.pre[0]];if(!W||cut3WideMake(W,3))C.pre.shift();}const f=C.fade;f.v=f.v<f.to?Math.min(f.to,f.v+dt*f.r):Math.max(f.to,f.v-dt*f.r);
   const want=C.phase==='out'?0:1;C.bars+=cut3Cl(want-C.bars,-dt*2.2,dt*2.2);
   if(C.phase==='in'){f.to=1;if(f.v>=1)cut3Open(C);return;}
   if(C.phase==='out'){if(f.v>=1)cut3Close(C,C.skipped);return;}
@@ -283,15 +286,16 @@ function cut3Paint(){const C=CUT3.cur;if(!C)return;const U=CUT3.ui,F=C.frame=cut
     // the spot that stays put: from its place on the set to its place in the painting
     const x0=sp?sp[0]:F.W/2,y0=sp?sp[1]:F.H*.5;
     const V={x:R.x+(an[0]-(x0-F.W/2)/z-R.x)*(1-e),y:R.y+(an[1]-(y0-F.H/2)/z-R.y)*(1-e),z};
-    if(mix<1){const ks=C.cam.k*z/w.z0;if(!C.real)cut3Stage(C,g,ks,sh,[x0,y0],w.from);else cut3RealShrink(C,g,z/w.z0);}
-    if(mix>0)cut3WideDraw(C,g,w,V,mix,sh);}}
+    if(mix<1){const ks=C.cam.k*z/w.z0;if(!C.real)cut3Stage(C,g,ks,sh,[F.W/2+(an[0]-V.x)*z,F.H/2+(an[1]-V.y)*z],w.from);else cut3RealShrink(C,g,z/w.z0);}
+    if(mix>=1)cut3WideDraw(C,g,w,V,1,sh);
+    else if(mix>0){const B=cut3Buf('w',W,Hh);cut3WideDraw(C,B.g,w,V,1,sh);g.globalAlpha=mix;g.drawImage(B,0,F.Y*SCALE,W,F.H*SCALE,0,F.Y*SCALE,W,F.H*SCALE);g.globalAlpha=1;}}}   // (the whole picture comes up at once, not a layer at a time)
 function cut3Shk(C){if(!(C.shake>0))return [0,0];const s=Math.ceil(C.shake*9);return [Math.round((Math.random()*2-1)*s)*SCALE,Math.round((Math.random()*2-1)*s)*SCALE];}
 // the real place, as the engine drew it, shrinking away under a pull-back
 function cut3RealShrink(C,g,k){const W=VW*SCALE,Hh=VH*SCALE;g.drawImage(view,0,0,view.width,view.height,W/2-W*k/2,Hh*.5-Hh*k*.5,W*k,Hh*k);}
 // the stage. anchor: [px,py] in the frame where the spot (x,z) of the set must stay (a pull-back's)
 function cut3Stage(C,G,k,sh,an,from){const F=C.frame,z=k,bw=Math.ceil(F.W/z)+4,bh=Math.ceil(F.H/z)+4,cs=CUT3.ui.cs,B=G?cut3Buf('a',bw,bh):cs,g=B.g,D=C.set;if(!G){const mw=F.W+4,mh=F.H+4;if(cs.width<bw||cs.height<bh||cs.width>mw+8){cs.width=Math.max(mw,bw);cs.height=Math.max(mh,bh);}g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;}
   // the buffer's top left corner on the set, in game pixels
-  let X0=C.cam.x*PPM-F.W/2/z,Y0=C.cam.z*PPM-F.H*cut3Mid()/z;if(an){X0=from[0]*PPM-an[0]/z;Y0=from[1]*PPM-an[1]/z;}
+  let X0=C.cam.x*PPM-F.W/2/z,Y0=C.cam.z*PPM-F.H*cut3Mid()/z;if(an){X0=from[0]*PPM-an[0]/z;Y0=from[1]*PPM-an[1]/z;}C.vk=z;C.vx=X0+F.W/2/z;C.vy=Y0+F.H/2/z;
   const ix=Math.floor(X0)-1,iy=Math.floor(Y0)-1,t=C.t;C.bx=ix;C.by=iy;C.bw=bw;C.bh=bh;
   g.fillStyle=D&&D.bg||'#0a090c';g.fillRect(0,0,bw,bh);const px=x=>Math.round(x*PPM)-ix,py=y=>Math.round(y*PPM)-iy;C.px=px;C.py=py;
   if(D&&D.c)g.drawImage(D.c,px(D.x0),py(D.z0));if(D&&D.under)D.under(g,C,t);
