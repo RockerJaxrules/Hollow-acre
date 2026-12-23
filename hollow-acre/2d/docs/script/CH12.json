@@ -1067,7 +1067,7 @@
     "l",
     "della",
     "neutral",
-    "(Your back door, sleeves up, forty blankets.) Send them to me one at a time, and don’t let them talk.",
+    "(Your back door, sleeves up, forty blankets.) Send them down to me. I’ll have them warm before they’ve sat down.",
     "ring"
    ],
    [
@@ -2380,14 +2380,14 @@
     "l",
     "ruth",
     "neutral",
-    "Somebody kept saying me. In the mornings. (She’s holding still.) It was loudest by the school.",
+    "Somebody else was calling me, too. (She’s holding still.) From down by the shop.",
     null
    ],
    [
     "l",
     "agnes",
     "warm",
-    "That’ll have been Everett, dear. You’ll like him. There. (She turns her round.) Your tea’s on the table.",
+    "That’ll be Everett, dear. He does it every morning. There. (She turns her round.) Your tea’s on the table.",
     null
    ],
    [
@@ -2681,21 +2681,21 @@
     "l",
     "ruth",
     "neutral",
-    "It was *you*. In the mornings.",
+    "It was *you*. At the window. You called me.",
     null
    ],
    [
     "l",
     "everett",
     "neutral",
-    "(He goes pink. He goes very pink.) I didn’t know if it went anywhere.",
+    "(He goes pink. He goes very pink.) I didn’t know if it went that far.",
     null
    ],
    [
     "l",
     "ruth",
     "neutral",
-    "It did. (She thinks.) You always did me last.",
+    "It did. (She thinks.) You did me last.",
     null
    ],
    [
