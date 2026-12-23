@@ -63,9 +63,9 @@ const ST3_HOW={walk:()=>st3Pad()?'Left stick to walk.':TOUCH?'Drag to walk.':'WA
   talk:()=>st3Pad()?'Press A to talk.':TOUCH?'Tap someone to talk.':'X, or right-click, to talk.',
   tool:k=>{const i=slotOf(k),w=TOOL_NAME[k];return st3Pad()?`Pick the ${w} with the bumpers, then press X on`:TOUCH?`Tap the ${w}, then tap`:`${i>=0?'Press '+slotKey(i):'Pick'} for the ${w}, then click`;}};
 
-// ---- the nine squares: the clearest three by three near the door, cleared of weeds
+// ---- the nine squares: three by three just inside the gate, as clear as can be had there (they are cleared of weeds anyway: a clearer patch across the field isn't worth the walk)
 function st3Nine(){const f=st3S().f;if(!f.nine){let best=null,bs=1e9;const free=t=>t&&!t.gh&&!(t.debris&&!t.debris.hide)&&!t.crop;const p=st3Mark('farm_field','gate')?st3At('farm_field','gate'):ST3_P.door();
-    for(const t of tiles){if(t.gh)continue;let c=0,ok=true;for(let i=0;i<3&&ok;i++)for(let j=0;j<3;j++){const q=tileAt(t.i+i,t.j+j);if(!q||q.gh||Math.abs(q.x-t.x-i)>.1){ok=false;break;}if(!free(q))c+=3;}if(!ok)continue;c+=Math.hypot(t.x+1-p.x,t.z+1-p.z)*.4;if(c<bs){bs=c;best=t;}}
+    for(const t of tiles){if(t.gh)continue;let c=0,ok=true;for(let i=0;i<3&&ok;i++)for(let j=0;j<3;j++){const q=tileAt(t.i+i,t.j+j);if(!q||q.gh||Math.abs(q.x-t.x-i)>.1){ok=false;break;}if(!free(q))c+=1;}if(!ok)continue;c+=Math.hypot(t.x+1-p.x,t.z+1-p.z)*.8;if(c<bs){bs=c;best=t;}}
     f.nine=best?[best.i,best.j]:[0,0];}
   const [a,b]=f.nine,L=[];for(let j=0;j<3;j++)for(let i=0;i<3;i++){const t=tileAt(a+i,b+j);if(t)L.push(t);}return L;}
 function st3ClearNine(){for(const t of st3Nine()){const o=t.debris;if(o&&!o.hide){o.hide=true;if(o.col){const k=circles.indexOf(o.col);if(k>=0)circles.splice(k,1);}}}}
@@ -147,21 +147,31 @@ const ST3_BEATS=[
     goal(){const c=ST3.cast.hale;if(S.room)return ['The will','A knock. '+ST3_HOW.door(),st3To(ST3_P.porch())];return ['The will',c&&c.go?'Somebody’s coming up the lane with a lantern. Meet him on the porch.':'Pastor Hale is on the porch.',c];},
     tick(dt){const c=ST3.cast.hale;if(!c)return;if(S.room){ST3.near.kn=(ST3.near.kn||1)-dt;if(ST3.near.kn<=0&&!c.go){ST3.near.kn=5;for(let i=0;i<3;i++)setTimeout(()=>SFX.thud(0,.22),i*230);}return;}
       if(!c.go&&st3Near(c,3.6)&&S.hour<18.3)S.hour=Math.min(18.31,S.hour+dt*.7);if(!c.go&&st3Near(c,3.6)&&S.hour>=18.3)st3Scene('the_will',()=>{const s=st3S();s.f.will=1;s.f.turned=1;ST3.turn=1;st3Odd('said','turned');if(!ST3.near.left)st3HaleGoes();st3Look(ST3_P.post(),1.6,()=>st3Go('bed'));},{cam:ST3_P.porch(),on:e=>{if(e==='crows')st3CrowsUp();if(e==='leave')st3HaleGoes();}});}},
-  {id:'bed',step:'night1',h:[19.2,20.1],stage(re){if(re)st3Clear(true);if(st3S().f.free)this.free=1;},goal(){const f=st3S().f;if(f.free&&S.hour<18.5)return ['Hollow Acre','The day’s yours. Nine turnip seeds want planting. Bed’s there when you’re done.',null];
+  {id:'bed',step:'night1',h:[19.2,20.1],stage(re){if(re)st3Clear(true);if(st3S().f.free)this.free=1;},goal(){const f=st3S().f;if(f.free&&S.hour<18.5)return ['Hollow Acre',S.seeds.turnip>0?'The day’s yours. Nine turnip seeds want planting. Bed’s there when you’re done.':'The day’s yours. The turnips are in and the lamp’s lit. Bed’s there when you’re done.',null];
       if(!st3Lit())return ['Night','Light the lamp in the window.',st3To(st3LampAt(),'cabin')];return ['Night','Keep the lamp lit. Go to bed. '+(S.room==='cabin'?ST3_HOW.use():''),st3To(st3Bed(),'cabin')];}},
   {id:'prints',step:'day2',h:[6.2,7.4],stage(){st3Clear(false);},goal:()=>['Morning',S.room?'It’s light. Go outside.':'There are footprints in the dew. Follow them round.',st3To(st3PrintEnd())]},
   {id:'car',step:'road',h:[6.4,10],stage(){st3Clear(false);},goal:()=>['Going home','That’s enough of that. The car’s at the gate: drive home.',st3To(ST3_P.car())]},
   {id:'towed',step:'road',h:[9,14],stage(){st3Clear(false);const c=ST3_P.car();st3Put('hollis',c.x-1.8,c.z+1.2,'E',{fix:0});const m=st3Rm('store',14,2.2);st3Put('mae',m.x,m.z,'S',{fix:0});},goal:()=>['Going home','Caitlyn will know about the road. She’ll be at the store.',st3To(st3Rm('store',14,2.2),'store')]},
-  {id:'agnes3',step:'road',h:[9.5,17],stage(){st3Clear(false);const a=ST3_P.agnes();st3Put('agnes',a.x,a.z,'S',{});},goal:()=>['Kindling','Take Agnes her kindling. The house with the porch light on.',st3To(ST3_P.agnes())]},
+  {id:'agnes3',step:'road',h:[9.5,17],stage(){st3Clear(false);const a=ST3_P.agnes();st3Put('agnes',a.x,a.z,'S',{});},
+    // no bundle in the bag (lost, or put away): the stump at home will always give another
+    tick(){const f=st3S().f;if(f.tied&&inv('kindling')<1&&!ST3.busy&&!TK3.on&&!st3S().kept.agnes){f.tied=0;f.logs=0;}},
+    goal(){const n=st3S().f.logs||0;if(inv('kindling')<1)return ['Kindling',n<5?`Agnes needs kindling. ${ST3_HOW.tool('axe')} the stump at home. ${n} of 5.`:'Tie the kindling up. '+ST3_HOW.use(),st3To(ST3_P.stump())];
+      return ['Kindling','Take Agnes her kindling. The house with the porch light on.',st3To(ST3_P.agnes())];}},
   {id:'promises',step:'ch2',stage(){st3Clear(false);},goal(){return ST3_CH2();}}];
 const ST3_BY={};ST3_BEATS.forEach((b,i)=>{b.i=i;ST3_BY[b.id]=b;});
 // the rooms a beat's own line is right in. In any other, the goal is the way out: its line says so and the marker stands on that room's door
-const ST3_ROOMS={wake:['store'],wake2:['store'],lane:['store'],house:['cabin'],truck:['cabin'],dusk:['cabin'],bed:['cabin'],prints:['cabin'],car:['cabin'],towed:['store']};
+const ST3_ROOMS={wake:['store'],wake2:['store'],lane:['store'],house:['cabin'],truck:['cabin'],dusk:['cabin'],bed:['cabin'],prints:['cabin'],car:['cabin'],towed:['store'],agnes3:['store'],promises:['cabin']};
 function st3Goal(){const b=ST3.b,g=b&&b.goal?b.goal():['','',null];if(!S.room||!g[2]||(ST3_ROOMS[b.id]||[]).includes(S.room))return g;const R=ROOMS[S.room];return R?[g[0],'Not in here. Go back out through the door.',{x:R.ox+R.door,z:R.oz+R.d-.35,out:1}]:g;}
 // which doors are open: with the whole town on the hill, or at Coyle's, the rest are shut
 function st3Shut(k){const s=S.v3.story;if(s.f.free||st3Done('will')||k==='cabin'||S.room)return '';if(k==='store')return st3Is('funeral')&&s.beat!=='follow'?'Shut. A card in the window: “Back after the funeral.”':ST3_BEATS.indexOf(ST3_BY[s.beat])>ST3_BY.lane.i?'Shut. She’s gone home early, for once.':'';
   return st3Is('funeral')?'Locked. Everybody’s up at the grave.':'Locked. Everybody’s still at Coyle’s.';}
-let ST3_CH2=()=>{const s=st3S(),n=Object.keys(s.kept).length;return ['Grandpa’s promises',`${n} of 6 kept. The order book says who’s waiting.`,null];};
+// the days after the chapter's card, until chap3.js has its own goal: his field, his lamp, bed, and a day that's yours
+let ST3_CH2=()=>{const s=st3S(),n=Object.keys(s.kept).length;
+  if(S.hour>=17.9||S.hour<5)return st3Lit()?['Night','Keep the lamp lit. Go to bed. '+(S.room==='cabin'?ST3_HOW.use():''),st3To(st3Bed(),'cabin')]:['Night','Light the lamp in the window.',st3To(st3LampAt(),'cabin')];
+  const near=q=>st3Nine().filter(q).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0],ripe=near(t=>t.crop&&t.crop.stage>=3),dry=near(t=>t.crop&&!t.crop.watered&&t.crop.stage<3);
+  if(ripe)return ['The farm','The turnips are ready. Pull them up. '+ST3_HOW.use(),st3To(ripe)];
+  if(dry&&s.tools.can){if(S.water>0)return ['The farm',ST3_HOW.tool('can')+' the turnips. They’re dry again.',st3To(dry)];const w=ST3_P.well();return ['The farm','The turnips are dry. '+(w.pump?'Fill the can at the windpump. ':'Fill the can at the well. ')+ST3_HOW.use(),st3To(w)];}
+  return ['Grandpa’s promises',`${n} of 6 kept. The day’s yours till dark.`,null];};
 const st3Stove=()=>st3Obj('cabin','in_stove','in_stove2','in_range')||st3Rm('cabin',4.9,.95);
 const st3Table=()=>st3Obj('cabin','in_table')||st3Rm('cabin',4.2,3.4);
 const st3Bed=()=>{const o=st3Obj('cabin','in_bed','in_bedbrass');return o?{x:o.x,z:o.z+.3}:st3Rm('cabin',1.3,2.9);};
@@ -198,7 +208,9 @@ function st3Talk(n){if(!st3Has())return false;const s=st3S(),f=s.f,id=n.def.id,b
   if(b==='towed'&&id==='hollis'){tk3Say([{w:id,t:'“Nothing wrong with her. That’s what bothers me.”',x:'think'},{w:id,t:'“Ask at the store. She’ll tell you the same.”'}]);return true;}
   if(b==='towed'&&id==='mae'){tk3Say([{w:id,t:'“You tried the road.” She puts the kettle on without asking.',x:'sad'},{w:id,t:ST3_SAME},{t:'She says it to the kettle.'},{w:id,t:'“Take Agnes that kindling while you’re here. She’ll give you soup. Let her.”',x:'happy'}],()=>st3Go('agnes3'));return true;}
   if(b==='agnes3'&&id==='agnes'){const has=(typeof inv==='function'&&inv('kindling')>0);if(!has){tk3Say([{w:id,t:'“He did my kindling every October, before the frost.”'},{w:id,t:'“There’s no hurry, dear. It’s only that it’s October.”'}]);return true;}
-    tk3Say([{w:id,t:'“Oh. You tied it the way he did.”',x:'cry'},{w:id,t:'“You went out on the road this morning. I saw you go by. And then I saw you go by.”',x:'think'},{w:id,t:ST3_SAME,x:'neutral',ev:'same'},{t:'She goes on looking at you. She doesn’t seem to know she’s stopped talking.'}],()=>{takeInv('kindling');s.kept.agnes=S.day;st3Odd('same');try{addFriend('agnes',100);}catch(e){}st3Card('One','The Funeral',()=>st3Go('promises'));},{});return true;}
+    const after=()=>{takeInv('kindling');s.kept.agnes=S.day;st3Odd('same');try{addFriend('agnes',100);}catch(e){}st3Card('One','The Funeral',()=>st3Go('promises'));};
+    if(v3Has('cut3')&&typeof CUT3!=='undefined'&&CUT3.scenes.after_harvest)st3Scene('after_harvest',after);
+    else tk3Say([{w:id,t:'“Oh. You tied it the way he did.”',x:'cry'},{w:id,t:'“You went out on the road this morning. I saw you go by. And then I saw you go by.”',x:'think'},{w:id,t:ST3_SAME,x:'neutral',ev:'same'},{t:'She goes on looking at you. She doesn’t seem to know she’s stopped talking.'}],after,{});return true;}
   return false;}
 function st3Card(k,t,done){try{const c=$('chCard');c.querySelector('.k').textContent='Chapter '+k;c.querySelector('.t').textContent=t;c.classList.remove('on');void c.offsetWidth;c.classList.add('on');SFX.bell&&SFX.bell();setTimeout(()=>c.classList.remove('on'),5200);}catch(e){}done&&done();}
 
@@ -224,7 +236,11 @@ function st3Start(){if(ST3.begun)return;ST3.begun=true;try{if(typeof KP!=='undef
   const s=st3S();if(ST3.bday)s.bday=ST3.bday;if(ST3.skip){st3Skipped();return;}
   s.step='funeral';s.beat='up';const p=ST3_P.start();P.x=p.x;P.z=p.z;if(v3Has('cut3'))st3Scene('drive_in',()=>st3Go('up'));else st3Go('up');}
 // "Skip the opening": noon at the farm, the will read, the tools in hand and his watch in your pocket
-function st3Skipped(){const s=st3S();S.hour=12;S.seeds.turnip=9;S.water=S.waterMax;s.tools={hoe:1,can:1,pick:1,axe:1};Object.assign(s.f,{map:1,note:1,stove:1,lamp:1,book:1,will:1,free:1,skipped:1,wake:1});S.readLetter=true;S.coins+=20;addInv('watch3',1);try{S.friend.mae=100;}catch(e){}
+// "Skip the opening": noon of the first day, with everything the evening gives already given or done: his tools, the nine squares dug, sown and
+// watered, the lamp lit, the book read and written in, the will, the kindling split and tied. Nothing later asks for what you never had
+function st3Skipped(){const s=st3S();S.hour=12;S.water=S.waterMax;S.seeds.turnip=0;st3ClearNine();for(const t of st3Nine()){t.tilled=true;t.crop={type:'turnip',stage:0,growth:0,watered:true,pop:0};}S.everTilled=S.everPlanted=S.everWatered=true;
+  if(typeof kp3SetLit==='function')kp3SetLit(1,true);st3Odd('light','crows','tall','said','turned');s.f.turned=1;ST3.turn=1;
+  s.tools={hoe:1,can:1,pick:1,axe:1};Object.assign(s.f,{map:1,note:1,stove:1,lamp:1,book:1,will:1,free:1,skipped:1,wake:1,logs:5,tied:1});S.readLetter=true;S.coins+=20;addInv('watch3',1);addInv('kindling',1);try{S.friend.mae=100;}catch(e){}
   const d=ST3_P.door();P.x=d.x;P.z=d.z+1.4;P.dir='S';P.fx=0;P.fz=1;st3Go('bed');st3Say('Noon. The will’s been read. The farm is yours, if you keep it through the Harvest.',4.5);}
 
 // ---- the old story never runs
@@ -268,9 +284,11 @@ if(V3.on){
   // the thing the goal line asks for comes first, whichever way you face: anywhere you can stand near it, X (or the button) is that and not the
   // desk, the bed or the chair beside it. Without this you had to look straight at the middle of the table from more than a pace off
   {const _c=computeContext;computeContext=function(){const c=_c.apply(this,arguments);if(!st3Has()||S.mode!=='play'||ST3.busy||!ST3.b)return c;const g=st3Goal()[2];if(!g)return c;const d=Math.hypot(P.x-g.x,P.z-g.z);
-    if(st3AtDoor(g))return d<1.3?{label:'Go out',ok:true,act:st3Leave}:c;if(!ST3_NEAR.has(ST3.b.id))return c;if(d>3.3)return c;
+    if(st3AtDoor(g))return d<1.3?{label:'Go out',ok:true,act:st3Leave}:c;if(!ST3_NEAR.has(ST3.b.id)&&!(ST3.b.id==='promises'&&S.room==='cabin')&&!(ST3.b.id==='agnes3'&&inv('kindling')<1))return c;if(d>3.3)return c;
     const L=S.room==='cabin'?st3LampAt():null,lamp=!!L&&Math.hypot(L.x-g.x,L.z-g.z)<.1;let best=null,bd=.6;for(const it of interact){if(it.npc!==undefined||!it.label||(!it.v3&&!S.room)||(it.on&&!it.on()))continue;const l=it.label(),q=lamp&&/lamp/i.test(l)?0:Math.hypot(it.x-g.x,it.z-g.z)+(it.v3||l==='Sleep'?0:.3);if(q<bd){bd=q;best=it;}}
     return best&&d<Math.max((best.r||1)+.3,1.95)?{label:best.label(),ok:best.ok(),act:best.act}:c;};}
+  // what today's townsfolk call out as you pass (“Lovely day for it.” by an open grave; the drawing) is not this story's
+  {const _o=rxOverheard;rxOverheard=function(){if(st3Has()){RX.bub.length=0;return;}return _o.apply(this,arguments);};}
   {const _t=tapTarget;tapTarget=function(wx,wz){const T=_t.apply(this,arguments),d=S.mode==='play'&&st3DoorAt();if(!d)return T;const g=st3Has()&&ST3.b&&st3AtDoor(st3Goal()[2]),dx=Math.abs(wx-d.x);if(dx>.95||wz<d.end-(g?2.1:.9)||wz>d.end+1.6)return T;
     if(T&&T.kind==='item'&&wz<d.end-.1&&!(g&&dx<.4)&&(T.it.npc!==undefined||Math.hypot(T.x-wx,T.z-wz)<.45))return T;return {kind:'item',it:ST3_OUT,x:d.x,z:d.z,r:.3,reach:.75};};}
   const chop=()=>st3Has()&&!S.room&&!!st3S().tools.axe&&!st3S().f.tied&&!ST3.busy&&ST3.b&&ST3.b.i>=ST3_BY.split.i;
