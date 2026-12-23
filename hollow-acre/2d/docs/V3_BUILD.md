@@ -1,0 +1,78 @@
+# Building the new Hollow Acre: how the parts fit together
+
+The owner approved the new story (docs/STORY_V2.md), the new valley (tools/art2x/world/LAYOUT_PLAN_V3.md) and the new
+crafting and house (docs/SYSTEMS_V2.md). This is the contract for building them side by side.
+
+## The switch
+
+- Everything is behind **`?v3=1`** (`src/v3.js`, `V3.on`). With it off, the game is exactly as before: no new request, no
+  wrapper that changes anything, no new key in a save. Every part proves that before each commit.
+- The new character art has its own switch, `?sh=1`. Play the rebuild with both: `?v3=1&sh=1`.
+- The rebuild's own save is one object, **`S.v3`** (`v3S()`). Each part keeps to its own key inside it (`v3S().story`,
+  `.keep`, `.store`, ...). Old saves are never changed or deleted.
+
+## First goal: the first evening, playable
+
+One path from **New game** to **the first morning** (STORY_V2 §3.1, 0:00 to 0:30, then night one):
+
+1. the last lamp and the drive in (cutscenes 1-2);
+2. the funeral, then Caitlyn and Everett (3-4);
+3. the wake at Coyle's: say hello to three people, get Everett's map and the turnip seed (5);
+4. the lane home, the farmhouse, the stove, the window lamp, Grandpa's order book;
+5. Caitlyn's truck and the farming lesson (6), then the kindling;
+6. the will at dusk (7);
+7. night one, and the ring of prints in the dew.
+
+A part is useful as soon as its piece of that path works, even rough. Finish the path first, then go deeper. After it:
+day 2's road home (8-9), then the promises of chapter 2.
+
+## Who owns what
+
+| Part | Files | Owns |
+|---|---|---|
+| The switch | `v3.js`, `place2.js` (the table) | the notice board, the place ids |
+| The valley | `terrain3.js`, `valley3.js`, `PLACE_MARKS` | ground, levels, water, roads, collision, buildings and interiors where the ids say, walking routes for townsfolk |
+| The story | `story3.js`, `talk3.js` | the order book, quests, who says what, the day's schedule for the first evening |
+| The cutscenes | `cut3.js` (the player), `cut3scenes.js` | the scenes, the camera, the skip |
+| The Keeper and the Hollow | `keep3.js`, `gifts3.js` | the lamp, the share, the bounds, the hunt, the gifts, Everett's rules |
+| Crafting and the house | `store3.js`, `bench3.js`, `night3.js` | storage, the bench screen and its queue, the night things, the Home rating |
+
+- `tools/build_release.py` `V3FILES` lists the files in load order; a file not written yet is left out. The whole game is one
+  script scope, so every top-level name must be unique: start yours with your part's prefix (`t3`, `val3`, `st3`, `tk3`,
+  `cut3`, `kp3`, `gf3`, `sto3`, `bn3`, `nt3`).
+- Never edit another part's file. If you need something from it, use the calls below, and guard them with `v3Has('part')` so
+  yours works alone.
+- Today's files in `src/` are shared. Prefer wrapping a function from your own file, inside `if(V3.on)`, over editing it.
+
+## Calls between the parts
+
+| Call | From | Does |
+|---|---|---|
+| `v3At(id, mark)` | place2.js | `{x,z}` of a place, or of a mark in it (`door`, `stand1`..., `view`); null if unknown |
+| `cut3Play(id, done)` | cut3.js | plays scene `id` ('last_lamp', 'drive_in', 'funeral', 'his_chin', 'wake', 'hoe_seed_water', 'the_will', 'road_home', ...); `done(skipped)` runs once, at the end or on a skip |
+| `st3Is(step)` / `st3Done(step)` | story3.js | whether the story is at, or past, a step ('funeral', 'wake', 'home', 'lesson', 'kindling', 'will', 'night1', 'day2') |
+| `kp3Lamp()` | keep3.js | `{lit, oil}` for the farmhouse window |
+| `kp3Kept(day)` | keep3.js | whether the Hollow was kept that night |
+| `sto3Count(item)` / `sto3Take(item, n)` | store3.js | what the farm's chests hold, and taking from them |
+
+Notices (`v3Tell` / `v3On`): `newgame`, `step` {id}, `scene` {id, phase}, `dusk`, `night`, `dawn` {day}, `lamp` {lit}, `share`, `bounds`
+{stone}, `gift` {id}, `craft` {item, n}, `lesson` {id}.
+
+## Rules that always hold
+
+- **Children:** never hurt or shown in danger, never near gore, no romance. Everett is never in danger. A child taken is only ever
+  offscreen and implied, in the past.
+- Nothing sexual, no real people or places, no brand names. Gore only where the story asks, never tied to children.
+- Text: short lines, plain words, in the voices of STORY_V2. At most 25 lines in a scene.
+- It must work on a phone held either way, with a controller, and in co-op (a guest without the switch is refused politely; the full
+  co-op pass comes later).
+- Today's art stands in until the new art lands. Never block on art.
+- `src/ending_*.js`, `hollow-acre/unreal/**`, `PART2_*.md` and `SEQUEL_NOTES.md` are off-limits.
+
+## Checks before a commit
+
+1. The build is clean (`tools/art2x` gate build; scratchpad only).
+2. `node tools/smoke.js` with the switch off, and with `?v3=1&sh=1`: no page error in either.
+3. Flag off: the title, a new game's first minute and a save round trip are the same as the parent commit's.
+4. Your part's own test, `tools/v3/test_<part>.js`, driven through the real game (keys and clicks, not just calls).
+5. Watch it play: look at your own screenshots, on a desktop and a phone size.

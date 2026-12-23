@@ -623,4 +623,17 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       work square after square, so a 16 px hop each time would feel broken. Their front and back art must read where the
       game stands her today. From behind, her body hides most of the square, so the water or the blade must land in the part
       that shows, beside her waist and inside the square, never on the ground outside it.
+  31. OWNER: "Just keep on swarming I want to be able to play it soon", then: "we need to work on gameplay sorry creatures
+      all that stuff the new world cutscenes and you haven't worked on all that yet so just don't only do one part like the
+      people at once multitask". ("Sorry" is read as "story".) This changes how the work runs: every part of the game moves at
+      the same time. It replaces the order of SH_PARITY_PLAN §9 (player, then townsfolk, then world).
+      - PLAYABLE COMES FIRST. A private test page carries the newest art, and is updated as parts land. First goal: the new
+        story's first evening, from New game to the first morning, playable from start to finish, in today's art where the new
+        art isn't ready.
+      - Seven streams are added: the new valley; the new story's opening; its cutscenes; the Keeper and the Hollow's hunt; the
+        new crafting and storage; the creatures' art; the world's art (the farmhouse yard first).
+      - All the new code is behind one switch, ?v3=1 (2d/docs/V3_BUILD.md). Today's game stays as it is until the owner
+        switches over.
+      - To make room, the people streams finish the round they are on, and most of them then pause: hats, hair, glasses and
+        the man's head. Going on: the tools facing front and back, and the clothes in motion, because playing needs them.
 
