@@ -17,13 +17,25 @@ const val3Furn=(room,re,dx,dz)=>{const R=ROOMS[room];if(!R)return null;const o=O
 const val3Room=(room,lx,lz)=>{const R=ROOMS[room];return R?[R.ox+lx,R.oz+lz]:null;};
 const val3Ring=(cx,cz,rx,rz,n,a0,a1)=>{const o=[];for(let i=0;i<n;i++){const a=a0+(a1-a0)*(n>1?i/(n-1):0);o.push([+(cx+Math.cos(a)*rx).toFixed(2),+(cz+Math.sin(a)*rz).toFixed(2)]);}return o;};
 const val3Named=(pre,L)=>Object.fromEntries(L.map((p,i)=>[pre+(i+1),p]));
+// the churchyard's plan, its artist's own (churchyard.json, `place`): paces from the grave's middle, x to the right and z toward the camera. The funeral scene counts from it too
+const V3CY={g:[178.4,-42.2],door:[-13.438,-.75],wall:-4.625,wall0:-7.25,run:'c a b broken c a d a b'.split(' '),gap:[-.5,.375],fence:4.688,left:-15.75,right:9.688,away:4.562,gate:1.312,
+  stones:[['stone_slab_c',-3.562,-3.188],['stone_cross_a',-2,-3.25],['stone_slab_a',2.438,-3.375],['stone_block_b',6.25,-3.375],['cross_wood_a',7.812,-3.188],['stone_slab_b',9.188,-3.25],['stone_block_a',-5.312,1.312],['cross_wood_b',-3.375,1.562],['stone_slab_a',-7.25,1.125],['stone_cross_b',4.5,1.312],
+    ['stone_slab_c',6.438,1.312],['stone_block_a',8.375,1.125],['cross_wood_a',5.688,3.625],['stone_slab_b',7.625,3.438],['stone_slab_a',-5.312,4.125],['stone_block_b',-8.125,4.188],['stone_slab_c',-10.5,4.062]],
+  heap:[5.125,-1.438],tree:[3.688,-5.438],bench:[-9.812,.812],lamps:[[-2.312,5.75],[2.312,5.75],[-2.5,-.688]],crows:[-4.312,-3.25,-2.375,-1.75,1.125,1.75,2.5,5.125,5.938,6.75,8.562],trail:[[-.062,-4.938],[0,-4],[-.562,-3.062],[-.688,-2.188],[-.25,-1.375]],
+  num:{a:[27,26],b:[13,27],c:[39,26],d:[23,27],broken:[8,26]},ahead:[[-32.8,-8.2],[-30.3,-7.9]]};
+const v3Cy=(x,z)=>[+(V3CY.g[0]+x).toFixed(3),+(V3CY.g[1]+z).toFixed(3)];
+// somewhere to stand near a wished-for spot: clear of the stones, the lamps, the heap and the church
+const v3CyStand=q=>{const C=V3CY,bad=(x,z)=>{const X=x-C.g[0],Z=z-C.g[1];return Math.abs(X)<1.35&&Math.abs(Z)<1.75||Math.abs(X-C.heap[0])<2&&Z>C.heap[1]-.95&&Z<C.heap[1]+.5||Z<C.wall+.6||X<-4.3&&Z<-.3||C.stones.some(([n,a,b])=>Math.hypot(X-a,(Z-b)*1.2)<(/block/.test(n)?1.1:.8))||C.lamps.some(([a,b])=>Math.hypot(X-a,Z-b)<.6);};
+  for(let r=0;r<4;r+=.2)for(let k=0;k<(r?16:1);k++){const a=k/16*6.283,x=q[0]+Math.cos(a)*r,z=q[1]+Math.sin(a)*r;if(!bad(x,z)&&!v3CyStand.had.some(p=>Math.hypot(p[0]-x,p[1]-z)<.72)){const o=[+x.toFixed(2),+z.toFixed(2)];v3CyStand.had.push(o);return o;}}return q;};v3CyStand.had=[];
 { // ---- the first evening's places (positions in paces; +z is toward the camera)
-  const G=[178.4,-42.2];   // the grave: its middle
+  const G=V3CY.g;   // the grave: its middle
   // the mourners stand round the grave in two arcs, open at the front so the camera sees the coffin go down; Hale at its head
   const near=val3Ring(G[0],G[1]+.2,3.1,2.1,11,Math.PI*.86,Math.PI*2.14),far=val3Ring(G[0],G[1]+.1,4.9,3.5,14,Math.PI*.9,Math.PI*2.1);
-  v3Marks('churchyard',Object.assign({view:[178.4,-42.6],grave:G,grave_edge:[178.4,-40.2],pastor:[178.4,-44.1],coffin:[178.4,-42.2],gate:[178,-35.2],in:[178,-36.8],start:[172,-33.6],you:[178.4,-40.7],silas:[175.9,-43.2],hollis:[181,-43.2],caitlyn:[181.2,-40.3],everett:[182.1,-40.5],bearer1:[176.6,-42.6],bearer2:[180.2,-42.6],shed:[186,-38.6],dug1:[188.9,-51.8],dug2:[188.9,-54]},
-    val3Named('stand',near.concat(far)),val3Named('crow',[[171.6,-49.6],[173.4,-49.6],[175.2,-49.6],[177.6,-49.6],[179.2,-49.6],[181.6,-49.6],[183.5,-49.6],[185.4,-49.6]])));
-  v3Marks('church',{door:[158,-32.9],step:[158,-32],stair_top:[152,-29.6],stair_foot:[151,-19.6],view:[156,-33.6]});
+  v3Marks('churchyard',Object.assign({view:[178.4,-42.6],plan:G,grave:G,grave_edge:[178.4,-40.2],pastor:[178.4,-44.1],coffin:G,gate:[178.4,-36.7],in:[178.4,-38.6],start:[172,-33.6],you:[178.4,-40.7],silas:[175.9,-44.1],hollis:[180.6,-43.2],caitlyn:[181.2,-40.1],everett:[180.2,-39.4],bearer1:[176.62,-42.6],bearer2:[180.2,-42.2],shed:[192.6,-40.8],heap:v3Cy(...V3CY.heap),
+      dug1:v3Cy(V3CY.ahead[0][0],V3CY.ahead[0][1]+1.7),dug2:v3Cy(V3CY.ahead[1][0],V3CY.ahead[1][1]+1.7)},
+    val3Named('stand',near.concat(far).map(v3CyStand)),val3Named('crow',V3CY.crows.map(x=>v3Cy(x,V3CY.wall))),
+    val3Named('wall',V3CY.run.map((k,i)=>v3Cy(Math.min(9.2,V3CY.wall0+i*2+(V3CY.num[k][0]+6)/32),V3CY.wall+.5)))));   // wall1 to wall9: under each length's numbered stone
+  {const d=v3Cy(...V3CY.door);v3Marks('church',{door:[d[0],d[1]+.5],step:[d[0],d[1]+1.4],stair_top:[152,-29.6],stair_foot:[151,-19.6],view:[d[0]-1,-43.6]});}
   v3Marks('parsonage',{door:[142,-30.9],step:[142,-30.2],view:[142,-32]});
   v3Marks('coyle_store',{door:[116,21],step:[116,21.7],porch1:[113.4,21.7],porch2:[118.6,21.7],light:[118.4,20.9],truck:[122.6,23],view:[116,21.4],back:[116,15.4],
     get in_door(){const R=ROOMS.store;return R?[R.ox+(R.door||R.w/2||6.5),R.oz+(R.d||8)-.7]:null;},get in_counter(){return val3Furn('store',/counter/);},get in_till(){return val3Furn('store',/counter/,0,-.9);},
@@ -56,13 +68,13 @@ const val3Named=(pre,L)=>Object.fromEntries(L.map((p,i)=>[pre+(i+1),p]));
   v3Marks('pond',{dock:[126,60.4],dock_end:[126,61.8],shop:[114.6,56.4],step:[114.6,57.1],view:[126,61]});
 }
 // ---------------------------------------------------------------- where each old front stands now: [old x, old z, new x, new z, half width]
-const V3MOVE=[[0,-9.4,0,-9.4,3.4],[28,-9.6,116,20.6,5.4],[38,-9.2,128,20.6,3.2],[57.4,-10.8,154,19.6,5.2],[68,-11.4,170,20.6,5.2],[38.5,-28.4,142,-31.4,3.2],[50,-28.2,158,-33.4,5.2],[61.5,-27.4,126,2.6,3.7],[25.5,22.2,188,40.6,2.8],
+const V3MOVE=[[0,-9.4,0,-9.4,3.4],[28,-9.6,116,20.6,5.4],[38,-9.2,128,20.6,3.2],[57.4,-10.8,154,19.6,5.2],[68,-11.4,170,20.6,5.2],[38.5,-28.4,142,-31.4,3.2],[50,-28.2,164.962,-42.95,5.2],[61.5,-27.4,126,2.6,3.7],[25.5,22.2,188,40.6,2.8],
   [33,21.2,100,45.6,3.2],[46.4,25.6,178,52.6,4.2],[58.5,24.8,138,20.6,3.7],[31.6,9.8,122,42.6,3.2],[68.4,8.6,164,64.6,3.2],[24.6,8.8,114.6,56,2.8],[50.5,44,184,20.6,3.2],[-36,-10.6,90,30.6,4.2],[-46,-9.6,104,20.6,3.2],
   [40,44,66,83.6,2.8],[6,96,139,2.6,3.2],[156,-26,35,-168.8,3.6],[203.13,-9.6,-150,29,5],[106.5,43.4,230,30.6,5],[115.4,43.4,241,30.6,3.2],[132.6,43.4,257.4,30.6,3.2],[140,43.4,250,50.6,3.2],[103.5,57.4,186,110.6,2.8],[124,35.4,238,10.6,5],[111,57.4,233,50.6,3.2],
   [-138,-16.6,-182,30.6,5.4],[-205,52.6,258,-7.4,6.6],[-200.25,193.4,234,-87.4,2.6],[168,-138.6,218,-169.4,2.8]];
 // the buildings: [sprite, x, front z, options]
 const V3B=[['store',116,20.6,{jack:1}],['postoffice',128,20.6,{porch:false}],['h_dunn',138,20.6,{}],['townhall',154,19.6,{porch:false}],['tavern',170,20.6,{porch:false}],['shop_feed',184,20.6,{}],['h_widow',104,20.6,{jack:1}],['garage',90,30.6,{lit:true}],
-  ['church',158,-33.4,{}],['house_b',142,-31.4,{}],['shop_forge',122,42.6,{porch:false}],['schoolhouse',178,52.6,{jack:1}],['shop_carp',164,64.6,{porch:false}],['shop_bait',114.6,56,{}],['h_vance',188,40.6,{}],['h_lindqvist',100,45.6,{jack:1}],['house_d',126,2.6,{}],['h_fenn',139,2.6,{}],
+  ['v3_church',164.962,-42.95,{porch:false,lit:false}],['house_b',142,-31.4,{}],['shop_forge',122,42.6,{porch:false}],['schoolhouse',178,52.6,{jack:1}],['shop_carp',164,64.6,{porch:false}],['shop_bait',114.6,56,{}],['h_vance',188,40.6,{}],['h_lindqvist',100,45.6,{jack:1}],['house_d',126,2.6,{}],['h_fenn',139,2.6,{}],
   ['house_c2',172,2.6,{jack:1}],['house_b2',185,5.6,{}],['house_a2',99,4.6,{lit:false}],['h_harlan',146,70.6,{}],['house_d2',181,73.6,{jack:1}],['house_c',190,62.6,{}],
   ['inn',230,30.6,{lit:true}],['wk_house_a',241,30.6,{lit:true}],['wk_house_b',257.4,30.6,{lit:true}],['wk_house_d',250,50.6,{lit:true}],['wk_ward',233,50.6,{lit:true}],['wk_chapel',238,10.6,{lit:true}],['wk_pike',186,110.6,{lit:true}],['rg_home',258,-7.4,{porch:false,lit:false}],['rg_hut',234,-87.4,{porch:false,lit:true}],['h_thorne',35,-168.8,{lit:true}],['rg_logcabin',218,-169.4,{porch:false,lit:true}]];
 const val3Obj=(s,x,z,o)=>obj(s,x,z,Object.assign({kind:'prop'},o||{}));
@@ -79,17 +91,12 @@ function val3Plain(from,to,x0,x1,y0,y1){const m=SPR[from],im=m&&IMG[m.src];if(!i
 function val3Plate(){const m=SPR.mailbox,im=m&&IMG[m.src];if(!im||SPR.v3_mailbox)return;const c=document.createElement('canvas');c.width=m.fw;c.height=m.fh;const g=c.getContext('2d');g.drawImage(im,0,0);const px=(x,y)=>{const d=g.getImageData(x,y,1,1).data;return `rgb(${d[0]},${d[1]},${d[2]})`;},face=px(5,22),ink=px(7,22);g.fillStyle=face;g.fillRect(5,22,21,5);g.fillStyle=ink;let x=5;
   for(const L of ['101,101,111,101,101','111,101,101,101,111','10,10,10,10,11','10,10,10,10,11','111,101,101,101,111','101,101,101,111,101']){const R=L.split(',');R.forEach((r,y)=>[...r].forEach((b,i)=>{if(b==='1')g.fillRect(x+i,22+y,1,1);}));x+=R[0].length+1;}
   IMG['mem:v3_mailbox']=c;SPR.v3_mailbox=Object.assign({},m,{src:'mem:v3_mailbox'});}
-// a grave dug ahead, boarded over till it's wanted: old planks laid across it, a stone at each end so they stay
-function val3Boards(){const m=SPR.g_grave,im=m&&IMG[m.src];if(!im||SPR.v3_dug)return;const c=document.createElement('canvas');c.width=m.fw;c.height=m.fh;const g=c.getContext('2d');g.drawImage(im,0,0);const P=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(x,y,w,h);};
-  [[6,5,29,'#7c6248'],[13,4,30,'#6e5540'],[20,6,28,'#836a4e'],[27,4,29,'#74593f'],[34,5,30,'#7e654a'],[41,5,28,'#6a523c']].forEach(([x,y,h,k],i)=>{P(x,y,7,h,'#2a1c16');P(x,y+1,6,h-3,k);P(x,y+1,1,h-3,'#9a8264');P(x,y+h-3,6,1,'#4c3a2c');for(let j=0;j<4;j++){const v=y+3+(hash(i,j+60)*(h-8)|0);P(x+2+(hash(i,j+70)*3|0),v,1,2+(hash(j,i)*3|0),'#54402f');}P(x+2,y+3,1,1,'#2a1c16');P(x+2,y+h-6,1,1,'#2a1c16');});
-  for(const [x,y] of [[10,9],[36,24]]){P(x,y+1,9,6,'#2c2830');P(x+1,y,7,6,'#77727a');P(x+1,y,6,2,'#a09aa0');P(x+5,y+3,3,3,'#5a555e');}
-  IMG['mem:v3_dug']=c;SPR.v3_dug=Object.assign({},m,{src:'mem:v3_dug'});}
 // the eight boundary stones: each with its count cut in it, worn and mossed in its own way
 function val3Bounds(){const m=SPR.v3_bound;if(!m)return;for(let i=1;i<=8;i++){const c=document.createElement('canvas');c.width=m.fw;c.height=m.fh;const g=c.getContext('2d');g.drawImage(IMG[m.src],0,0);const n=i>5?i-5:i,cut=(x,y,h)=>{g.fillStyle='#4a474c';g.fillRect(x,y,1,h);g.fillStyle='rgba(214,208,204,.55)';g.fillRect(x+1,y+1,1,h-1);};
     if(i>5)for(let k=0;k<5;k++)cut(9+k*2,24+(hash(i,k)*2|0),5);for(let k=0;k<n;k++)cut(9+k*2,33+(hash(i,k+9)*2|0),6);
     const D=g.getImageData(0,0,m.fw,m.fh),a=D.data;for(let y=0;y<m.fh;y++)for(let x=0;x<m.fw;x++){const o=(y*m.fw+x)*4;if(a[o+3]<200||a[o]<60)continue;const v=t3Vn(x/5+i*13,y/4+i*7)+(y-30)*.012;if(v>.78){a[o]=a[o]*.45+42;a[o+1]=a[o+1]*.45+58;a[o+2]=a[o+2]*.45+18;}else if(v<.2){a[o]*=.86;a[o+1]*=.86;a[o+2]*=.88;}}g.putImageData(D,0,0);IMG['mem:v3_bound_'+i]=c;SPR['v3_bound_'+i]=Object.assign({},m,{src:'mem:v3_bound_'+i});}}
 // the share stone: a flat slab, worn in the middle, drawn here until its own art lands
-function val3Slab(){if(SPR.v3_share)return;const W=44,Hh=22,c=document.createElement('canvas');c.width=W;c.height=Hh;const g=c.getContext('2d');val3Plain('rg_mile','v3_bound0',8,20,24,30);val3Plain('v3_bound0','v3_bound',8,20,32,41);val3Bounds();val3Plate();val3Boards();for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){const dx=(x-21.5)/21,dy=(y-9)/8.6,j=(hash(x>>2,y>>2)-.5)*.16,d=Math.pow(Math.abs(dx),2.6)+Math.pow(Math.abs(dy),2.6)+j,lo=Math.pow(Math.abs(dx),2.6)+Math.pow(Math.abs((y-13)/8.6),2.6)+j;
+function val3Slab(){if(SPR.v3_share)return;const W=44,Hh=22,c=document.createElement('canvas');c.width=W;c.height=Hh;const g=c.getContext('2d');val3Plain('rg_mile','v3_bound0',8,20,24,30);val3Plain('v3_bound0','v3_bound',8,20,32,41);val3Bounds();val3Plate();for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){const dx=(x-21.5)/21,dy=(y-9)/8.6,j=(hash(x>>2,y>>2)-.5)*.16,d=Math.pow(Math.abs(dx),2.6)+Math.pow(Math.abs(dy),2.6)+j,lo=Math.pow(Math.abs(dx),2.6)+Math.pow(Math.abs((y-13)/8.6),2.6)+j;
     if(d>1){if(lo<1){const n=.85+hash(x>>1,y)*.2;g.fillStyle=`rgb(${66*n|0},${62*n|0},${68*n|0})`;g.fillRect(x,y,1,1);}continue;}const w=Math.hypot(dx,dy*1.1),n=.92+hash(x>>1,y>>1)*.16,k=(w<.45?.84:1)*n*(d>.86?.72:1)*(dy<-.55?1.12:1);g.fillStyle=`rgb(${Math.min(255,138*k)|0},${Math.min(255,132*k)|0},${Math.min(255,128*k)|0})`;g.fillRect(x,y,1,1);}
   g.fillStyle='rgba(60,84,48,.7)';for(const [x,y,w] of [[4,12,5],[33,14,6],[28,3,4],[9,5,3]])g.fillRect(x,y,w,2);IMG['mem:v3_share']=c;SPR.v3_share={src:'mem:v3_share',fw:W,fh:Hh,ax:W/2,ay:14,foot:[0,0,0,0]};}
 // ---------------------------------------------------------------- the night at its full size, one dark pixel for one pixel of the drawing (night362.js
@@ -153,6 +160,14 @@ function val3Night(){
     const w=V3N.at,l=V3N.lamp;ctx2.save();if(m>.002&&V3N.C){ctx2.globalCompositeOperation='lighter';ctx2.globalAlpha=DK;ctx2.drawImage(V3N.C,0,0);}
     if(w&&l&&V3N.a>0){ctx2.globalCompositeOperation='screen';ctx2.globalAlpha=Math.min(1,V3N.a*DK);ctx2.drawImage(l.bloom,w.X-l.x,w.Y-l.y);}ctx2.restore();};}
   // the lamp in the window (the Keeper's part says whether it burns, and how high): its light is this one instead of the round glow
+  // the street lamps' pools: amber enough that grass under them stays grass, not olive
+  {const C=[[0,[255,206,156]],[.3,[255,180,120]],[.7,[246,150,92]],[1,[212,122,76]]];nightLamp=function(X,footY,bulbY,a){nightPool(lctx,X,footY-4,3.6*PPM,.95*a,C,.7);glowAt(X,bulbY+8,70,[255,176,112],.3*a);glowAt(X,bulbY,14,[255,230,184],.9*a);};}
+  // the board over the churchyard's gate, MARROW HOLLOW. Its oak hangs just where a face is when you stand inside, by his grave: it goes clear while you're behind it
+  {let a=1,was=0;const _l=lifeDrawables;lifeDrawables=function(D,t){_l.apply(this,arguments);if(S.room||S.mode==='title')return;const x=V3CY.g[0],z=V3CY.g[1]+4.72;if(!onScreen(x,z,140))return;const n=performance.now(),d=Math.min(.1,(n-was)/1000);was=n;
+    const to=Math.abs(P.x-x)<2.2&&P.z<z-.15&&P.z>z-3.4?.15:1;a+=(to-a)*(1-Math.exp(-d*9));if(Math.abs(to-a)<.01)a=to;D.push({z,mind:1,draw(){drawSpr('v3_gate_arch',sx(x),sz(z),null,null,0,a<1?{alpha:a}:undefined);}});};}
+  // the church at night: a lamp left burning behind two of its windows, the fan over the door and the round one; what falls out of them lies on the grass
+  {const _l=lifeLight;lifeLight=function(t,L){const r=_l.apply(this,arguments);if(S.room||S.mode==='title'||L<.05||!val3ChLit())return r;const X=sx(PLACE_MARKS.church.door[0]),Y=sz(PLACE_MARKS.church.door[1]-.5);if(X<-420||X>VW+160||Y<-90||Y>VH+260)return r;
+    for(const [x,y,q,a] of [[80,-50,20,.95],[118,-50,20,.95],[80,-34,15,.7],[118,-34,15,.7],[1,-68,24,.95],[1,-121,19,.95]])glowAt(X+x,Y+y,q,[255,206,140],a*L);for(const x of [80,118])glowAt(X+x+3,Y+16,34,[240,150,92],.42*L);glowAt(X+1,Y+12,40,[240,150,92],.34*L);return r;};}
   let hung=false;const hang=()=>{hung=true;{const _i=interiorLight;interiorLight=function(L){const r=_i.apply(this,arguments),k=NIGHT.dk||0;if(!S.room&&V3N.on&&k>0){lctx.globalCompositeOperation='multiply';lctx.fillStyle=`rgb(255,${255-14*k|0},${255-44*k|0})`;lctx.fillRect(0,0,VW,VH);lctx.globalCompositeOperation='lighter';}return r;};}   // close to a flame the light runs to white and grass turns green: it stays amber
     const _l=lifeLight;lifeLight=function(t,L){const w=typeof KP3!=='undefined'&&KP3.win,h=HOUSES[0];V3N.a=0;V3N.at=null;if(!V3N.on||!w||!h||S.room||S.mode==='title'||typeof kp3Flame!=='function')return _l.apply(this,arguments);
     if(!V3N.lamp)V3N.lamp=val3NLamp();if(!V3N.lamp)return _l.apply(this,arguments);KP3.win=null;try{_l.apply(this,arguments);}finally{KP3.win=w;}
@@ -163,17 +178,21 @@ const VAL3_ART={farmhouse_back:[244,222,122,172,[-3.72,-1.25,.41,.09]],farmhouse
   well:[74,92,34,87,[-.875,-.56,.875,0]],well_shadow:[75,39,28,18],woodpile:[74,50,36,44,[-1,-.312,1,0]],woodpile_shadow:[78,26,32,9],chopping_block:[56,50,22,45,[-.5,-.312,.5,0]],chopping_block_shadow:[48,26,18,12],shipping_box:[60,58,30,53,[-.75,-.375,.75,0]],shipping_box_shadow:[64,26,25,10],
   tex_soil_dry:[320,256,0,0],soil_mask:[512,288,0,0],soil_shade:[512,288,0,0],soil_wet_mask:[512,288,0,0],
   clumps:[640,130,20,23],stones:[77,24,0,0],leaves:[35,18,0,0],oak_shadow:[190,90,78,34],fence_h_a:[80,38,6,35],fence_h_b:[80,38,6,35],fence_h_c:[80,38,6,35],fence_h_down:[80,38,6,35],fence_end:[14,38,6,35],fence_v_a:[18,102,7,99],fence_v_b:[18,102,7,99]};for(let i=1;i<=8;i++)VAL3_ART['oak_'+i]=[176,184,88,176,[-.406,-.281,.406,.062]];for(const c of ['gold','green'])for(const v of 'abc')VAL3_ART['bush_'+c+'_'+v]=[56,46,28,41,[-.625,-.281,.625,0]];
+Object.assign(VAL3_ART,{church:[344,376,56,360,[-1.47,-1.875,8.66,0]],church_lit:[344,376,56,360,[-1.47,-1.875,8.66,0]],gate_arch:[112,116,56,112],gate_pier:[28,84,14,80],gate_leaf_open:[36,84,2,80],iron_end:[14,46,5,43],hill_tree:[168,172,84,164],lamp_post:[32,92,16,88],lamp_post_lit:[32,92,16,88],
+  grave_open:[124,128,62,64],grave_filled:[124,128,62,64],grave_heap:[112,76,56,68],grave_ahead_a:[92,84,46,42],grave_ahead_b:[92,84,46,42],coffin:[40,70,20,31],grave_boards:[124,128,62,64]});
+for(const k of 'abc')VAL3_ART['iron_'+k]=[78,46,5,43];for(const k of ['a','b','last'])VAL3_ART['iron_away_'+k]=[24,114,11,111];for(const k of ['a','b','c','d','broken'])VAL3_ART['wall_'+k]=[66,48,0,43];
+for(const k of ['stone_slab_a','stone_slab_b','stone_slab_c','stone_block_a','stone_block_b','stone_cross_a','stone_cross_b','cross_wood_a','cross_wood_b'])VAL3_ART[k]=[60,64,30,58];
 // (a line of moon on each, for the night: the same size, laid over the dark in the piece's own place)
-for(const k of Object.keys(VAL3_ART))if(/^(farmhouse_(back|wing)|well|woodpile|chopping_block|shipping_box|fence_(h_.+|v_.|end)|oak_\d|bush_.+)$/.test(k))VAL3_ART[k+'_moon']=VAL3_ART[k].slice(0,4);
+for(const k of Object.keys(VAL3_ART))if(/^(farmhouse_(back|wing)|well|woodpile|chopping_block|shipping_box|fence_(h_.+|v_.|end)|oak_\d|bush_.+|church|church_lit|iron_.+|gate_.+|wall_.+|stone_.+|cross_wood_.|lamp_post|lamp_post_lit|hill_tree)$/.test(k))VAL3_ART[k+'_moon']=VAL3_ART[k].slice(0,4);
 const VAL3_HOUSE={x:.97,z:-9.4};   // the foot of its picture: its door comes out over x 0
 // where a heavy thing meets the ground: a few dark rows right under its foot, a touch to the right, painted into its own picture (the moon's sheet is only made the same size)
 function val3Under(k,src,q){const w=q[0]+6,h=q[1]+5,cv=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;},c=cv(),g=c.getContext('2d'),im=IMG[src];if(!/_moon$/.test(k)){const s=cv(),t=s.getContext('2d'),y0=q[3]-12;t.drawImage(im,0,y0,q[0],14,0,y0,q[0],14);t.globalCompositeOperation='source-in';t.fillStyle='#261a2c';t.fillRect(0,0,w,h);
     for(const [a,L] of [[.26,[[1,3],[3,3],[4,2]]],[.4,[[0,1],[1,2],[2,1]]]]){const u=cv(),v=u.getContext('2d');for(const [x,y] of L)v.drawImage(s,x,y);g.globalAlpha=a;g.drawImage(u,0,0);}g.globalAlpha=1;const m=SPR['v3_'+k];m.src='mem:v3_'+k;m.fw=w;m.fh=h;IMG[m.src]=c;}
   else IMG[src]=c;g.drawImage(im,0,0);}
-function val3Art(){let left=2,all=Object.keys(VAL3_ART).length;const done=k=>{if(!--all||k==='clumps'){T3N.ok=true;t3Redo();}if(k!=='farmhouse_wing'&&k!=='farmhouse_lamp'||--left)return;   // the wing with its lamp lit, for the dark (keep3.js finds the window in it)
+function val3Art(){let left=2,all=Object.keys(VAL3_ART).length;const done=k=>{if(!--all||k==='clumps'){T3N.ok=true;t3Redo();}if(!all)val3CyArt();if(k!=='farmhouse_wing'&&k!=='farmhouse_lamp'||--left)return;   // the wing with its lamp lit, for the dark (keep3.js finds the window in it)
     const a=IMG['spr/v3/farmhouse_wing.png'],b=IMG['spr/v3/farmhouse_lamp.png'];if(!a||!b)return;const c=document.createElement('canvas');c.width=244;c.height=222;const g=c.getContext('2d');g.drawImage(a,0,0);g.drawImage(b,0,0);IMG['mem:v3_farmhouse_wing_n']=c;SPR.v3_farmhouse_wing_n=Object.assign({},SPR.v3_farmhouse_wing,{src:'mem:v3_farmhouse_wing_n'});};
   for(const [k,q] of Object.entries(VAL3_ART)){const src='spr/v3/'+k+'.png';SPR['v3_'+k]={src,fw:q[0],fh:q[1],ax:q[2],ay:q[3],foot:q[4]||[0,0,0,0]};if(VAL3_ART[k+'_moon'])SPR['v3_'+k].moon='spr/v3/'+k+'_moon.png';const im=new Image();im.onload=()=>{IMG[src]=im;if(/^(well|woodpile|chopping_block|shipping_box)(_moon)?$/.test(k))val3Under(k,src,q);done(k);};im.onerror=()=>{if(typeof PACK!=='undefined'&&PACK[src]&&im.src!==PACK[src]){im.src=PACK[src];return;}console.warn('no art: '+src);done(k);};im.src=src+'?b='+BUILD_ID;}
-  Object.assign(SPR.v3_farmhouse_wing,{bw:7.6,chim:[-93,-198]});}
+  SPR.v3_church_n=SPR.v3_church_lit;Object.assign(SPR.v3_farmhouse_wing,{bw:7.6,chim:[-93,-198]});}
 // back, porch, front room: three pictures of one house, each sorted where it stands, so you go up the steps and stand on the porch between them
 function val3House(){const {x,z}=VAL3_HOUSE,box=(a,b,c,d)=>addRect(x+a/PPM,z+b/PPM,x+c/PPM,z+d/PPM);
   VAL3.fh=[obj('v3_farmhouse_wing',x,z,{kind:'bld',noCol:1,noSteps:1,v3fh:1}),obj('v3_farmhouse_back',x,z-34/PPM,{kind:'bld',noCol:1,noSteps:1,v3fh:2}),obj('v3_farmhouse_front',x,z-9/PPM,{kind:'prop',noCol:1,noSteps:1,v3fh:2})];
@@ -181,7 +200,9 @@ function val3House(){const {x,z}=VAL3_HOUSE,box=(a,b,c,d)=>addRect(x+a/PPM,z+b/P
   box(-119,-74,13,-31);box(14,-46,105,0);box(-122,-14,-53,-6);box(-10,-14,13,-6);box(-122,-34,-117,-6);box(-79,-30,-62,-23);
   PORCH_DECKS.push({x0:x-122/PPM,x1:x+13/PPM,z0:z-31/PPM,z1:z-10/PPM,h:0,sx:9e3,shw:0,sz0:0,sz1:z-6/PPM},{x0:x-49/PPM,x1:x-13/PPM,z0:z-10/PPM,z1:z+8/PPM,h:0,sx:9e3,shw:0,sz0:0,sz1:z+8/PPM});}   // boards underfoot
 // where the farm's own new ground lies: the yard, the field and the lane, thinning into the old grass over a few paces (the road is its edge to the south)
-T3N.at=(x,z)=>{if(x<-62||x>34||z<-52||z>12)return 0;const w=(t3Vn(x/5+3,z/5)-.5)*5,d=Math.min((x+56+w)/7,(28+w-x)/7,(z+46+w)/7,(9-z)/1.5);return d<=0?0:d>=1?1:d;};
+const val3Zone=(x,z)=>{const w=(t3Vn(x/5+3,z/5)-.5)*4,d=Math.min((x-141+w)/6,(198+w-x)/5,(z+64+w)/6,(-22.6+w*.4-z)/3);return d<=0?0:d>=1?1:d;};   // and the churchyard's, on its hill
+T3N.at=(x,z)=>{if(x>140&&x<204&&z<-21&&z>-72)return val3Zone(x,z);if(x<-62||x>34||z<-52||z>12)return 0;const w=(t3Vn(x/5+3,z/5)-.5)*5,d=Math.min((x+56+w)/7,(28+w-x)/7,(z+46+w)/7,(9-z)/1.5);return d<=0?0:d>=1?1:d;};
+const val3ChLit=()=>S.hour>=17&&S.hour<=24||S.hour<1;   // Hale keeps a lamp in there till late
 const V3NEWOAK={maple_orange:1,maple_red:1,oak_russet:1};
 // a tree on the farm's new ground is drawn from the new oaks, no two beside each other alike; its leaves lie under it
 const V3BUSH={bush_gold:'gold',bush_red:'gold',sumac:'gold',bush_green:'green',elder:'green',holly:'green',juniper:'green'};
@@ -226,22 +247,45 @@ function val3Farm(){val3Slab();
 }
 // what is written on a thing, read up close: this family's name, never the old valley's
 function val3Words(){{const _g=ruGraveWords;ruGraveWords=function(o){const w=_g.apply(this,arguments);return Object.assign({},w,{lines:w.lines.map(l=>l==='MARSH'?'THORNE':l)});};}
+  {const _k=ruKind;ruKind=function(o){const m=/^v3_(stone_slab|stone_block|stone_cross|cross_wood)/.exec(o.spr||'');return m?{stone_slab:'stone',stone_block:'slab',stone_cross:'cross',cross_wood:'cross'}[m[1]]:_k.apply(this,arguments);};}
+  {const _c=crwDraw;crwDraw=function(x,y,f,dir,h){return _c.call(this,x,!S.room&&(f==='perch'||f==='peck')&&Math.abs(y-sz(V3CY.g[1]+V3CY.wall+.03))<1.5&&x>sx(V3CY.g[0]+V3CY.wall0)&&x<sx(V3CY.g[0]+11)?y-30:y,f,dir,h);};}   // (a crow on the wall sits on its coping)
   {const _s=ruSignWords;ruSignWords=function(o){const w=_s.apply(this,arguments);return w&&w.sub?Object.assign({},w,{sub:w.sub.map(l=>l.replace('E. MARSH','E. HOLLOW'))}):w;};}}
 // ---------------------------------------------------------------- Church Hill: the church, the parsonage, the churchyard
-function val3Hill(){const F='rgiron';
-  fenceLine(169,-36,177,-36,0,F);fenceLine(179,-36,187.6,-36,0,F);fenceLine(169,-50.4,169,-36,0,F);fenceLine(187.6,-50.4,187.6,-36,0,F);val3Wall('stonewall',169,187.6,-50);   // the wall at the back is the crows'
-  // the stones: rows along the back and down the west side, the middle left clear for the town to stand
-  for(let r=0;r<2;r++)for(let c=0;c<8;c++){const x=170.6+c*2.2+(r&1)*.6,z=-48.2+r*1.7;if(r===1&&c>1&&c<6||x>187)continue;put('grave_'+((r*5+c*3)%4),x+hash(c,r)*.4,z+hash(r,c)*.3,.32);}
-  for(const [i,x,z] of [[1,170.6,-43.6],[0,170.4,-41],[2,171.2,-38.6],[3,186.2,-44],[1,186.4,-41.6],[2,173.2,-38.2],[0,183.8,-37.8]])put('grave_'+i,x,z,.32);
-  obj('g_grave',178.4,-41.6,{kind:'flat',v3grave:1});for(const [x,z] of [[188.9,-51.4],[188.9,-53.6]]){obj(SPR.v3_dug?'v3_dug':'g_grave',x,z,{kind:'flat',v3dug:1});addRect(x-.8,z-.75,x+.55,z);}   // Grandpa's; and two dug ahead ("October's busy"), boarded over, in the new ground behind the yard's far corner: from his graveside no screen shows them, wide or tall
-  addRect(177.7,-42.5,179.1,-41.9);
-  building('shed_b',185.6,-39.2,{porch:false,lit:false});val3Obj('g_coffins',182.6,-46.8);addRect(181.7,-47.3,183.5,-46.8);
-  for(const [n,x,z] of [['deadtree',170.4,-51.6],['deadoak',193.4,-46.2],['maple_red',165.8,-46.4],['oak_russet',148.6,-40.6],['maple_orange',134.6,-34.4],['pine_1',137,-43],['spruce_0',163.6,-51.2],['pine_4',156.4,-52.2],['spruce_1',150,-49.6],['maple_gold',190.4,-38.6],['birch_gold',134.4,-41.6],['pine_0',176,-53.4],['pine_3',183,-53.6]])val3Tree(n,x,z);
-  for(const [x,z] of [[154.6,-31],[161.6,-31.2],[149.6,-29],[176.2,-34.8],[179.8,-34.8],[147,-28.6]])lamp(x,z);
-  val3Box('parkbench',164.6,-31.8);val3Box('parkbench',171.6,-34.2);val3Box('birdbath',146.8,-32.8);hedgeLine(137.6,-34.8,-29.6);val3Obj('gardenbed_b',138.6,-28.8,{kind:'flat'});val3Obj('vines',144.6,-31.38,{noCol:true});val3Obj('cellardoor',146,-31.2,{kind:'flat'});val3Obj('clothesline_b',134.8,-29.4);
+function val3Hill(){const C=V3CY,G=C.g,O=(n,x,z,o)=>obj('v3_'+n,G[0]+x,G[1]+z,Object.assign({kind:'prop',noCol:1},o||{})),box=(a,b,c,d)=>addRect(G[0]+a,G[1]+b,G[0]+c,G[1]+d);
+  // the wall at the back is the crows'. Each length has one dressed stone with a small number cut in it: Silas's nine. It has a gap, and something uses it
+  C.run.forEach((k,i)=>O(SPR['v3_wall_n'+(i+1)]?'wall_n'+(i+1):'wall_'+k,C.wall0+i*2,C.wall,{v3wall:i+1,v3k:k}));box(C.wall0,C.wall-.34,C.gap[0],C.wall);box(C.gap[1],C.wall-.34,C.wall0+18,C.wall);
+  // iron across the front, up the far side to the wall, and round to the church on the near one; the gate in it, and a way through under the church's own door
+  const bay=(x,k)=>O('iron_'+k,x,C.fence,{kind:'fence'}),run=(a,b)=>{addSeg(G[0]+a,G[1]+C.fence,G[0]+b,G[1]+C.fence,.14);fenceDefs.push([G[0]+a,G[1]+C.fence,G[0]+b,G[1]+C.fence]);T3N.lines.push([G[0]+a,G[1]+C.fence,G[0]+b,G[1]+C.fence]);};
+  for(let i=0;i<5;i++)bay(-3.75-i*2,'abaca'[i]);bay(-15.75,'c');bay(-13.75,'end');run(-15.75,-13.75);run(-11.75,-1.75);for(let i=0;i<4;i++)bay(1.688+i*2,'caba'[i]);bay(9.688,'end');run(1.688,9.688);
+  const side=(x,n)=>{for(let i=0;i<n;i++)O('iron_away_'+(i===n-1?'last':'ab'[i&1]),x,C.away-2*i);const e=C.away-2*(n-1)-38/32;addSeg(G[0]+x,G[1]+C.fence,G[0]+x,G[1]+e,.14);fenceDefs.push([G[0]+x,G[1]+C.fence,G[0]+x,G[1]+e]);};side(C.right,5);side(C.left,3);
+  for(const x of [-C.gate,C.gate]){O('gate_pier',x,4.75);addCircle(G[0]+x,G[1]+4.68,.36);}O('gate_leaf_open',-.969,4.656,{shw:0});O(SPR.v3_gate_leaf_open_r?'gate_leaf_open_r':'gate_leaf_open',.969,4.656,{shw:0});
+  for(const [n,x,z] of C.stones){O(n,x,z,{v3stone:1,shw:/block/.test(n)?26:/wood/.test(n)?8:15});const w=/block/.test(n)?.8:/wood/.test(n)?.2:.36;box(x-w,z-.32,x+w,z);}
+  for(const [x,z] of C.lamps){lamp(G[0]+x,G[1]+z);const l=lamps[lamps.length-1];l.dead=false;l.e.spr='v3_lamp_post';l.e.night='v3_lamp_post_lit';}
+  O('hill_tree',...C.tree,{kind:'tree'});addCircle(G[0]+C.tree[0],G[1]+C.tree[1]-.1,.4);val3Box('parkbench',G[0]+C.bench[0],G[1]+C.bench[1]);val3Trail();
+  // his grave (the story opens and fills it) and the earth out of it; and two dug ahead ("October's busy"), boarded over, at the back of the hill beyond the church: further off than the widest screen is wide, so none ever shows them with his
+  obj('v3_grave_open',G[0],G[1],{kind:'flat',v3grave:1});VAL3.heap=O('grave_heap',...C.heap);C.ahead.forEach(([x,z],i)=>{O('grave_ahead_'+'ab'[i],x,z,{kind:'flat',v3dug:1});box(x-.66,z-.9,x+.66,z+.9);});
+  VAL3.church=OBJ.find(o=>o.spr==='v3_church');building('shed_b',192.6,-41.6,{porch:false,lit:false});val3Obj('g_coffins',189.9,-44.6);addRect(189,-45.1,190.8,-44.6);   // Silas's shed, on the new ground
+  for(const [n,x,z] of [['deadoak',192.8,-47.6],['maple_red',157.6,-39.4],['oak_russet',148.6,-40.6],['maple_orange',134.6,-34.4],['pine_1',137,-43],['spruce_0',163.6,-51.2],['pine_4',156.4,-52.2],['spruce_1',150,-49.6],['maple_gold',191.4,-35.4],['birch_gold',134.4,-41.6],['pine_0',176,-53.4],['pine_3',182.4,-54.2]])val3Tree(n,x,z);
+  for(const [x,z] of [[156.2,-33.6],[163.4,-33.8],[149.6,-29],[147,-28.6]])lamp(x,z);
+  val3Box('parkbench',160,-34.6);val3Box('birdbath',146.8,-32.8);hedgeLine(137.6,-34.8,-29.6);val3Obj('gardenbed_b',138.6,-28.8,{kind:'flat'});val3Obj('vines',144.6,-31.38,{noCol:true});val3Obj('cellardoor',146,-31.2,{kind:'flat'});val3Obj('clothesline_b',134.8,-29.4);
   put('st_hill',149.2,-18.6,.12);put('st_church',149.8,-28.8,.12);
   for(const [x,z] of [[153.4,-20.4],[148.4,-20]])lamp(x,z);
 }
+// the yard's own footpaths, one square wide: the gate to the grave, the grave to the church door, and the way in under the door; and the ring the whole town trod round him
+function val3Trod(){const G=V3CY.g,no=new Set(V3CY.lamps.map(([x,z])=>t3I(G[0]+x,G[1]+z))),set=(x,z)=>{const k=t3I(x,z);if(k>=0&&!T3.wat[k]&&!no.has(k))T3.way[k]=T3W.path;},row=(x0,x1,z)=>{for(let x=x0;x<=x1;x++)set(x,z);},col=(x,z0,z1)=>{for(let z=z0;z<=z1;z++)set(x,z);};
+  col(178,-41,-35);col(179,-41,-35);row(165,178,-39);col(165,-43,-39);col(166,-39,-35);for(let z=-46;z<=-39;z++)for(let x=174;x<=183;x++)if(Math.hypot((x-G[0])/2.5,(z-G[1]-.2)/2.5)<1+(hash(x*7,z*5)-.5)*.3)set(x,z);}
+// where something comes through the wall's gap and goes back, often enough to flatten the grass: to his grave
+function val3Trail(){const T=V3CY.trail.slice(0,4),c=document.createElement('canvas');c.width=64;c.height=132;const g=c.getContext('2d'),X=q=>32+(q+.34)*32,Y=q=>(q+5.1)*32;for(let i=0;i+1<T.length;i++)for(let k=0;k<70;k++){const u=k/70,x=X(T[i][0]+(T[i+1][0]-T[i][0])*u),y=Y(T[i][1]+(T[i+1][1]-T[i][1])*u),h=hash(i*91+k,7),w=(hash(k,i*13)-.5)*13;if(h>.86)continue;g.fillStyle=Math.abs(w)<3.6?(h<.4?'#937252':'#8a7a4e'):(h<.45?'#80734a':'#6f763b');g.fillRect(Math.round(x+w),Math.round(y),2+(h*4|0),1);}
+  IMG['mem:v3_trail']=c;SPR.v3_trail={src:'mem:v3_trail',fw:64,fh:132,ax:32,ay:0,foot:[0,0,0,0]};obj('v3_trail',V3CY.g[0]-.34,V3CY.g[1]-5.1,{kind:'flat'});}
+// what is painted onto the pieces themselves: the numbers one to nine on the wall's dressed stones, and the gate's other leaf
+function val3CyArt(){const D=['010110010010111','110001010100111','110001010001110','101101111001001','111100110001110','011100111101111','111001010010010','111101111101111','111101111001110'];
+  const mk=(from,to,fn)=>{for(const e of ['','_moon']){const m=SPR['v3_'+from],im=IMG['spr/v3/'+from+e+'.png'];if(!im)continue;const c=document.createElement('canvas');c.width=m.fw;c.height=m.fh;const g=c.getContext('2d');fn(g,im,e,m);IMG['mem:v3_'+to+e]=c;if(!e)SPR['v3_'+to]=Object.assign({},m,{src:'mem:v3_'+to,moon:'mem:v3_'+to+'_moon'});}};
+  V3CY.run.forEach((k,i)=>mk('wall_'+k,'wall_n'+(i+1),(g,im,e)=>{g.drawImage(im,0,0);if(e)return;const [x,y]=V3CY.num[k];[...D[i]].forEach((b,j)=>{if(b!=='1')return;const X=x+5+j%3,Y=y+2+(j/3|0);g.fillStyle='rgba(226,222,214,.55)';g.fillRect(X+1,Y+1,1,1);});[...D[i]].forEach((b,j)=>{if(b==='1'){g.fillStyle='#38343e';g.fillRect(x+5+j%3,y+2+(j/3|0),1,1);}});}));
+  mk('gate_leaf_open','gate_leaf_open_r',(g,im,e,m)=>{g.translate(m.fw,0);g.scale(-1,1);g.drawImage(im,0,0);});if(SPR.v3_gate_leaf_open_r)SPR.v3_gate_leaf_open_r.ax=34;
+  if(VAL3.built)for(const o of OBJ){if(o.v3wall&&SPR['v3_wall_n'+o.v3wall])o.spr='v3_wall_n'+o.v3wall;if(o.spr==='v3_gate_leaf_open'&&o.x>V3CY.g[0])o.spr='v3_gate_leaf_open_r';}}
+// the story draws his grave: open with the coffin down in it, then filled. Here with the new pictures; and the earth stands beside it only while it's open
+function val3Grave(){const _a=typeof st3GraveArt==='function'&&st3GraveArt;if(!_a)return;const K={};st3GraveArt=function(open,earth){const I=n=>IMG['spr/v3/'+n+'.png'];if(!open)return I('grave_filled')||_a.apply(this,arguments);const k='o'+!!earth;if(K[k])return K[k];const a=I('grave_open'),b=I('coffin');if(!a||!b)return _a.apply(this,arguments);
+    const c=document.createElement('canvas');c.width=124;c.height=128;const g=c.getContext('2d');g.drawImage(a,0,0);g.save();g.beginPath();g.rect(37,26,50,76);g.clip();g.drawImage(b,42,63);g.fillStyle='rgba(6,3,8,.42)';g.fillRect(37,26,50,76);if(earth)for(let i=0;i<16;i++){g.fillStyle=i%3?'#6a4a2c':'#80603a';g.fillRect(46+(i*11)%31,70+(i*7)%26,3,2);}g.restore();return K[k]=c;};}
 // ---------------------------------------------------------------- Marrow Hollow: Main Street, the square, the lanes, the pond
 function val3Town(){
   for(const x of [100.4,107.4,121.6,133.4,144.2,160.4,176.6,190])lamp(x,22.5);for(const x of [105.6,117,128.6,140,157.4,169.6,182])lamp(x,27.2);
@@ -445,10 +489,10 @@ function val3Grow(i,j){const W=VAL3.W,x0=i*W,z0=j*W,o0=OBJ.length,c0=circles.len
     const w=T3.wood[k],d=T3.dn[T3.dis[k]];let sp=null;if(d==='corn'||d==='acre')continue;
     if(w){const [mix,,dn]=D.WD[w-1],gap=fbm(x*.08+w*9,z*.08);if(h3<dn*(gap<.36?.35:1))sp=mix[(hash(a*5,b*23)*mix.length)|0];}
     else if(d!=='lowfield'){const gr=fbm(x*.055+50,z*.055+20),p=d==='town'?.0:gr>.66?.42:gr>.58?.14:.018;if(h3<p){const L=V3OPEN[d]||V3OPEN.valley;sp=L[(hash(a*5,b*23)*L.length)|0];}}
-    if(!sp||val3Hit(x,z)||!t3Free(x,z,1.5))continue;tree(sp,x,z,hash(a*29+7,b*31+11));}
+    if(!sp||x>160&&x<196&&z<-33.5&&z>-57||val3Hit(x,z)||!t3Free(x,z,1.5))continue;tree(sp,x,z,hash(a*29+7,b*31+11));}
   // the ground's own small things, gathered by slow noises so they come in drifts
   const s2=1.5,near=(x,z,fn)=>fn(x+1.6,z)||fn(x-1.6,z)||fn(x,z+1.6)||fn(x,z-1.6);
-  for(let a=Math.ceil(x0/s2);a*s2<x0+W;a++)for(let b=Math.ceil(z0/s2);b*s2<z0+W;b++){const h=hash(a*17+9,b*7+3),q=hash(a*3+1,b*41+8),x=a*s2+(q-.5),z=b*s2+(hash(a,b*3)-.5),d=t3Dist(x,z);if(d==='corn'||val3Hit(x,z)||!t3Free(x,z,.5))continue;
+  for(let a=Math.ceil(x0/s2);a*s2<x0+W;a++)for(let b=Math.ceil(z0/s2);b*s2<z0+W;b++){const h=hash(a*17+9,b*7+3),q=hash(a*3+1,b*41+8),x=a*s2+(q-.5),z=b*s2+(hash(a,b*3)-.5),d=t3Dist(x,z);if(d==='corn'||x>146&&x<204&&z<-23&&T3N.at(x,z)>.4||val3Hit(x,z)||!t3Free(x,z,.5))continue;
     const wood=LAYERS.dark(Math.round(x),Math.round(z)),wat=near(x,z,(u,v)=>t3Wet(u,v)),edge=near(x,z,(u,v)=>t3Way(u,v)),dr=fbm(x*.13+7,z*.13+21);
     const an=(s,ph)=>obj(s,x,z,{kind:'anim',grass:1,fps:1.4,ph:q*2});
     if(wat){if(h<.42){if(SPR.reeds)an('reeds');}else if(h<.46)obj(q<.5?'rock_0':'rock_1',x,z,{kind:'deco2'});continue;}
@@ -498,7 +542,7 @@ if(V3.on){const _rs=readSave;readSave=function(){const d=_rs.apply(this,argument
   try{const b=$('begin');if(b&&localStorage.getItem(SAVE_KEY.replace(/\|v3$/,''))){const p=document.createElement('p');p.id='v3Old';p.textContent='Your old farm is safe, just as you left it. This is a new valley, so you start fresh here.';p.style.cssText='margin:10px auto 0;max-width:30em;font-size:15px;line-height:1.4;color:#d8c8a8;text-align:center';b.insertAdjacentElement('afterend',p);}}catch(e){}}
 // what stood by an old front goes to the new one by the same step; anything else of the old valley has no place now
 function val3To(x,z){for(const m of V3MOVE)if(Math.abs(x-m[0])<=m[4]&&z-m[1]>=-4.6&&z-m[1]<=2.6)return [x-m[0]+m[2],z-m[1]+m[3]];return null;}
-const V3PL={square:[150,44,3],graves:[178,-38.8,2],dock:[126,60.2,.2],board:[143.4,38.9,.8],booth:[121,22.2,.4],farmgate:[-4,6.4,.6],road_w:[62,27.6,1.2],bake:[141,48,.5],courtyard:[136.8,42.4,2],corn:[99,12,1.4],farmlane:[-4.8,1.6,.8],bridge:[207,29.4,.6],pen:[190.6,21.4,1],lane:[146,12,1.6],orchard:[74,78,5],orchard_gate:[62,70,1],
+const V3PL={square:[150,44,3],graves:[178.4,-39.2,1.1],dock:[126,60.2,.2],board:[143.4,38.9,.8],booth:[121,22.2,.4],farmgate:[-4,6.4,.6],road_w:[62,27.6,1.2],bake:[141,48,.5],courtyard:[136.8,42.4,2],corn:[99,12,1.4],farmlane:[-4.8,1.6,.8],bridge:[207,29.4,.6],pen:[190.6,21.4,1],lane:[146,12,1.6],orchard:[74,78,5],orchard_gate:[62,70,1],
   treetop:[80,86,3],mill:[139,4.4,1.2],mill_step:[139,4,.6],river:[203,8,1],quarry:[36,-162,3],quarry_road:[66,-134,1],pump:[-147,30.6,.8],lake_dock:[187,112.4,.5],tithe:[139,4,1],hollow:[99,14,1],millroad:[44,56,3],wk_square:[240,37.2,3],wk_ferry:[188,112.6,.6],wk_river:[222,41,.8],wk_lane:[246,39,5],wk_woods:[262,46,2],wk_gardens:[236,54,2],wk_board:[236,36.4,.6],wk_road:[257,39,2],
   fest:[150,44,4.6],pond:[123,56.8,1.4],market:[141.6,41.8,.6],well_court:[150,39.8,1],trash:[122.4,21.4,.15],lap_a:[136,31,.4],lap_b:[166,31,.4],lap_c:[165.4,49.6,.4],lap_d:[136,49.6,.4],stall_shop:[141.8,40.4,.4],green_bench:[136.8,41.8,.4],farmporch:[1.7,-7.6,.4],farmfield:[-24,-26,1.6],
   rg_birches:[-150,-110,1],rg_greyfield:[254,-3,1],rg_resdock:[187,112.4,.6],rg_marrow:[30,-232,1],rg_ridge:[216,-166,1.2],rg_fen:[238,-60,1],rg_county:[-244,18,1]};
@@ -531,9 +575,9 @@ function val3Boot(){if(VAL3.built)return;const t0=performance.now();VAL3.trees=[
   for(const h of Object.values(HOMES)){const p=val3To(h.door[0],h.door[1]);if(p)h.door=p;}for(const J of Object.values(INDOOR)){const p=val3To(J.door[0],J.door[1]);if(p)J.door=p;}
   for(const R of Object.values(ROOMS))if(R.out&&R.out.x<600){const p=val3To(R.out.x,R.out.z);if(p)R.out={x:p[0],z:p[1]};}
   for(const k of Object.keys(PL)){const p=V3PL[k]||(k.startsWith('f2_')?[PL[k][0]+101.5,PL[k][1]+39.2,PL[k][2]]:null)||(q=>q&&[q[0],q[1],PL[k][2]])(val3To(PL[k][0],PL[k][1]))||V3PL.square;PL[k]=p.slice();}
-  Object.assign(PL.church,{0:158,1:-31.6});ROOMS.cabin.out={x:0,z:-9.95};if(HOMES.farm)HOMES.farm.door=[0,-9.95];if(PL.farmporch)PL.farmporch=[.7,-9.96,.2];
+  Object.assign(PL.church,{0:PLACE_MARKS.church.step[0],1:PLACE_MARKS.church.step[1]});ROOMS.cabin.out={x:0,z:-9.95};if(HOMES.farm)HOMES.farm.door=[0,-9.95];if(PL.farmporch)PL.farmporch=[.7,-9.96,.2];
   ALTAR_POS.length=0;autoCollide();val3Occ();val3Chop(VAL3.trees);
-  for(const [x,z] of [PLACE_MARKS.the_acre.crow1,PLACE_MARKS.the_acre.crow2,...['crow2','crow4','crow5','crow7'].map(k=>PLACE_MARKS.churchyard[k]),[-24,-27],[150,37]])crows.push({x,z,hx:x,hz:z,y:0,state:'perch',t:0,vx:0,vz:0});
+  for(const [x,z] of [PLACE_MARKS.the_acre.crow1,PLACE_MARKS.the_acre.crow2,...['crow1','crow3','crow6','crow8','crow10'].map(k=>[PLACE_MARKS.churchyard[k][0],PLACE_MARKS.churchyard[k][1]+.03]),[-24,-27],[150,37]])crows.push({x,z,hx:x,hz:z,y:0,state:'perch',t:0,vx:0,vz:0});
   VAL3.built=true;chunks.clear();_litFeet=null;placeScarecrow(S.day);spawnMushrooms();camT.x=0;camT.z=-4;cam.x=0;cam.z=-4;val3Near(true);VAL3.ms=Math.round(performance.now()-t0);}
 if(V3.on){
   // the rooms move out past the rim (today's start at x 300, where the new valley's east woods stand), and everything set in them with them
@@ -547,9 +591,9 @@ if(V3.on){
   VAL3.door=interact.find(i=>i.x===doorPos.x&&i.z===doorPos.z);doorPos.z=-10.3;val3Art();
   houseExterior=function(){};noteDrawables=function(){};   // the farmhouse is its own new picture, with the note on its door
   for(const o of [B,OLDB,NEWB])for(const [k,v] of [['x0',-282],['x1',318],['z0',-309],['z1',330]])Object.defineProperty(o,k,{get:()=>v,set(){},enumerable:true,configurable:true});   // the old lands build late and stretch these: not here
-  try{val3Map();}catch(e){console.error('v3 map',e);}val3Night();val3Words();val3Soil();
+  try{val3Map();}catch(e){console.error('v3 map',e);}val3Night();val3Words();val3Soil();val3Grave();
   // the house's shadow is the one drawn for it, by the sun or by night
-  {const _cs=castShadow;let sil=null;castShadow=function(o,X,Y){if(!o.v3fh)return _cs.apply(this,arguments);if(o.v3fh!==1||DX.sun&&DX.sun.lamp)return;const m=SPR.v3_farmhouse_shadow,im=IMG[m.src];if(!im)return;if(!DX.sun){if(nightK<.9)drawSpr('v3_farmhouse_shadow',X,Y,null,null,0,{alpha:1-nightK});return;}
+  {const _cs=castShadow;let sil=null;castShadow=function(o,X,Y){if(o.shw!==undefined&&!DX.sun){if(o.shw){ctx2.fillStyle='rgba(8,16,6,.3)';ctx2.beginPath();ctx2.ellipse(X+o.shw*.3,Y+1,o.shw,o.shw*.24,0,0,Math.PI*2);ctx2.fill();}return;}if(!o.v3fh)return _cs.apply(this,arguments);if(o.v3fh!==1||DX.sun&&DX.sun.lamp)return;const m=SPR.v3_farmhouse_shadow,im=IMG[m.src];if(!im)return;if(!DX.sun){if(nightK<.9)drawSpr('v3_farmhouse_shadow',X,Y,null,null,0,{alpha:1-nightK});return;}
     if(!sil){sil=document.createElement('canvas');sil.width=m.fw;sil.height=m.fh;const g=sil.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#0a1206';g.fillRect(0,0,m.fw,m.fh);g.globalCompositeOperation='source-over';for(let k=0;k<4;k++)g.drawImage(sil,0,0);}
     const g=DX.sg;g.setTransform(1,0,0,1,0,0);g.drawImage(sil,Math.round(X)-m.ax,Math.round(Y)-m.ay);};}
   VAL3.old={well:Object.assign({},wellPos),bin:Object.assign({},binPos)};
@@ -562,7 +606,7 @@ if(V3.on){
   t3Patch(-8.6,-9,8.4,-6.6,T3W.yard,.9);t3Patch(-9.4,-8.6,-6,-5.6,T3W.yard,.5);t3Patch(12.4,-11.4,16,-9.8,T3W.yard,.5);t3Patch(-20.6,-13,-13.4,-5,T3W.yard,.8);t3Patch(-45.4,-35.4,-18.6,-22.8,T3W.field,.4);
   t3Patch(139,36,161,49,T3W.cobble,.5);for(const x of [150])t3Patch(x-2,30,x+2,37,T3W.cobble,.3);t3Patch(144,26,148,34,T3W.lane,.3);
   for(const [x0,x1] of [[100,194]])t3Patch(x0,20.4,x1,23,T3W.walk,0);t3Patch(84,30.2,99,32,T3W.gravel,.6);t3Patch(118,42.6,128,45,T3W.yard,.6);t3Patch(157,64.8,168,67.6,T3W.yard,.7);t3Patch(110.6,56,119,58.4,T3W.yard,.6);t3Patch(123.8,56,128.4,58.4,T3W.yard,.4);t3Patch(173.4,52.8,183,56.4,T3W.yard,.8);t3Patch(188,15,194,20.4,T3W.yard,.5);
-  t3Patch(153.4,-33.2,162.6,-31.6,T3W.cobble,.3);t3Patch(140.6,-31.2,143.4,-29.4,T3W.path,.2);t3Patch(177.2,-41,179.6,-35.6,T3W.path,.2);
+  t3Patch(140.6,-31.2,143.4,-29.4,T3W.path,.2);val3Trod();
   for(const P of [[[130,44],[127,50],[126,56]],[[126,56],[115,57.4]],[[166,46.6],[172,52],[178,54]],[[154,62.6],[158,66],[164,66]],[[146,8],[139,3.4]],[[146,8],[126,3.6]],[[146.6,2],[158,4.4],[172,3.6]],[[172,3.6],[185,6.6]],[[126,3.6],[112,5.6],[99,5.4]],[[130,40],[116,41],[102,46.2]],[[116,41],[112,46],[113,56]],[[166,46.6],[178,42],[188,41.6]],[[178,54],[186,60],[190,63.4]],[[164,66],[172,72],[181,74.4]],[[154,62.6],[148,68],[146,71.4]]])t3Line(P,2,(k,d,x,z)=>{if(d<.78+(fbm(x*.7,z*.7)-.5)*.6&&!T3.way[k]&&!T3.wat[k])T3.way[k]=T3W.path;});
   // the dock is planks over the pond
   for(let z=56;z<=62;z++)for(let x=125;x<=127;x++){const k=t3I(x,z);if(T3.wat[k]){T3.dry=T3.dry||new Uint8Array(T3.w*T3.h);T3.dry[k]=x===126?1:0;}}Object.assign(fishSpot,{x:126,z:61.6});
@@ -577,7 +621,7 @@ if(V3.on){
   {const _pn=placeNPCs;placeNPCs=function(){const r=_pn.apply(this,arguments);if(!VAL3.built)val3Boot();
       // nobody stands in the road facing your farm any more: after dark they are at home
       if(S.hour>=20)for(const n of npcs){const L=LIFE[n.def.id];if(!L)continue;n.route=null;goInside(n);n.target='home';}return r;};}
-  {const _rn=render;render=function(dt,now){try{val3Near();if(VAL3.fh)VAL3.fh[2].kind=P.z<VAL3_HOUSE.z-2.2?'bld':'prop';}catch(e){if(!VAL3.err){VAL3.err=1;console.error('valley',e);}}return _rn.apply(this,arguments);};}
+  {const _rn=render;render=function(dt,now){try{val3Near();if(VAL3.church)VAL3.church.night=val3ChLit()?'v3_church_n':null;if(VAL3.heap){const st=S.v3&&S.v3.story;VAL3.heap.hide=!(st&&st.step==='funeral');}if(VAL3.fh)VAL3.fh[2].kind=P.z<VAL3_HOUSE.z-2.2?'bld':'prop';}catch(e){if(!VAL3.err){VAL3.err=1;console.error('valley',e);}}return _rn.apply(this,arguments);};}
   // the Deep Corn's edges are open to you; a few paces in, the rows turn you round and you come out where you went in (VAL3.cornOpen lets you
   // through). The woods on the rim do the same until the Company gate stands open (Old Marrow's ash is not the rim's)
   const shut=(x,z)=>{const k=t3I(x,z);if(k<0)return '';const d=T3.dn[T3.dis[k]];if(d==='corn')return VAL3.cornOpen||T3.way[k]?'':'corn';return T3.lev[k]===3&&(!T3.way[k]||T3.way[k]===T3W.rail)&&d!=='ash'&&!(x<-236&&z>-2&&z<32)&&!((S.v3&&S.v3.val&&S.v3.val.open)||{}).rim?'rim':'';};
