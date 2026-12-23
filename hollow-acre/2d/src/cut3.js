@@ -181,7 +181,7 @@ function cut3Cam(C,q){const p=cut3Tall(),x=p&&q.xp!==undefined?q.xp:q.x,z=p&&q.z
   if(!T){Object.assign(C.cam,to);C.shot=null;return;}C.shot={a:Object.assign({},C.cam),b:to,t:0,T,e:cut3E[q.e||'soft']||cut3E.io};}
 function cut3Light(C,l,T){C.lightA=C.light.slice();C.lightB=cut3LightOf(l);C.lightT=0;C.lightD=T||0;if(!T)C.light=C.lightB.slice();}
 // the pull-back: the set shrinks away under the camera while the painted wide shot, found behind the same spot, comes up through it
-function cut3Wide(C,b){if(b.wide){const W=CUT3.wides[b.wide];if(!W)throw new Error('no wide '+b.wide);cut3WideMake(W);const v=cut3Tall()&&W.tall||W.rest;
+function cut3Wide(C,b){if(b.wide){const W=CUT3.wides[b.wide];if(!W)throw new Error('no wide '+b.wide);cut3WideMake(W);W.used=1;const v=cut3Tall()&&W.tall||W.rest;
     C.wide={W,n:b.wide,dir:1,t:0,T:b.t||0,from:b.from||[0,0],z0:b.z0||W.z0||2.6,k0:C.cam.k,v:Object.assign({},v),w:b.w||{},pan:null};if(!b.t)C.wide.t=C.wide.T=1e-6;}
   else if(C.wide){if(b.t)Object.assign(C.wide,{dir:-1,t:0,T:b.t,from:b.from||C.wide.from});else{C.wide=null;}}}
 // a painting may be made a piece at a time (make is a generator): a scene asks for the next one early ({pre:name}) and it is painted in the
@@ -251,7 +251,7 @@ function cut3Move(a,dt){a.t+=dt;if(a.pose){a.pose.t+=dt;if(a.pose.once&&a.pose.t
 function cut3Skip(){const C=CUT3.cur;if(!C||C.phase==='out')return;cut3End(true);}
 function cut3End(sk){const C=CUT3.cur;if(!C||C.phase==='out')return;if(C.phase==='in')cut3In0(C);C.phase='out';C.skipped=!!sk;C.fade.to=1;C.fade.r=1/(sk?.28:C.def.fadeOut||.6);cut3Hush(C);C.title.to=0;cut3Mus(C,'',sk?.3:1);cut3Quiet(C);}
 function cut3In0(C){for(const [e] of C.save.hid)e.hidden=true;try{ui.obj.hidden=true;ui.arrow.style.display='none';}catch(e){}}
-function cut3Close(C,sk){const sv=C.save,U=CUT3.ui;cut3Mus(C,'',.05);cut3Quiet(C);
+function cut3Close(C,sk){const sv=C.save,U=CUT3.ui;if(!CUT3.keepArt)for(const W of Object.values(CUT3.wides))if(W.used){W.L=W.A=null;W.used=0;}cut3Mus(C,'',.05);cut3Quiet(C);
   if(C.real){for(const [n,v] of sv.npc||[])n.vis=v;S.room=sv.room;}H.vis=sv.H;S.hour=sv.hour;S.storm=sv.storm;view.style.transform='';
   cine=null;S.mode=/^(play|title)$/.test(sv.mode)?sv.mode:'play';S.paused=sv.paused;cam.shake=0;flashT=0;
   for(const [e,h] of sv.hid)e.hidden=h;try{ui.obj.hidden=sv.obj[0];ui.arrow.style.display=sv.obj[1];}catch(e){}
