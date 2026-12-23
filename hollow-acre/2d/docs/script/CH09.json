@@ -1,0 +1,1789 @@
+[
+ {
+  "h": "@scene ch9_roll_1 | Third, day 1",
+  "rows": [
+   [
+    "l",
+    "rook",
+    "warm",
+    "Dr. Ashby. And bearer. Good morning. (Click.) Breakfast for Third at half past eight.",
+    null
+   ],
+   [
+    "l",
+    "rook",
+    "neutral",
+    "I’ve no name down for the bearer. (The pencil’s waiting.)",
+    null
+   ],
+   [
+    "?",
+    "I’d rather not say."
+   ],
+   [
+    "r",
+    "rook",
+    "warm",
+    "As you like. There’s plenty of time.",
+    null
+   ],
+   [
+    "?",
+    "Bearer. It’s a family name."
+   ],
+   [
+    "r",
+    "rook",
+    "warm",
+    "A very old one. (He doesn’t write it down.) There’s plenty of time.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch9_roll_2 | Third, day 2",
+  "rows": [
+   [
+    "l",
+    "rook",
+    "warm",
+    "Dr. Ashby, and bearer. (Click.) Mr. Gedge was taken poorly, and set down at a halt for the doctor.",
+    null
+   ],
+   [
+    "?",
+    "What halt?"
+   ],
+   [
+    "r",
+    "rook",
+    "neutral",
+    "A good one.",
+    null
+   ],
+   [
+    "?",
+    "I’m the doctor."
+   ],
+   [
+    "r",
+    "rook",
+    "warm",
+    "Then you’ll know he’s in good hands.",
+    null
+   ],
+   [
+    "*",
+    "Nobody in the car looks up. Hester’s got a cup in her hand. | wait: 1.2"
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch9_roll_3 | Third, day 3",
+  "rows": [
+   [
+    "l",
+    "rook",
+    "warm",
+    "Good morning, both. (Click.) Mr. Hargis got off at Tallowbridge.",
+    null
+   ],
+   [
+    "?",
+    "He was at dinner after Tallowbridge."
+   ],
+   [
+    "r",
+    "rook",
+    "neutral",
+    "Was he? He must have been very quick.",
+    null
+   ],
+   [
+    "?",
+    "We haven’t stopped."
+   ],
+   [
+    "r",
+    "rook",
+    "neutral",
+    "No. He must have been very quick.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch9_roll_4 | Third, day 4",
+  "rows": [
+   [
+    "l",
+    "rook",
+    "warm",
+    "(Click.) Mr. Fell’s gone forward. A little unwell. He asks to be remembered to you all.",
+    null
+   ],
+   [
+    "?",
+    "By who?"
+   ],
+   [
+    "r",
+    "rook",
+    "neutral",
+    "(He looks at you, quite kindly.) That’s just the trouble, isn’t it?",
+    null
+   ],
+   [
+    "?",
+    "He left his razor."
+   ],
+   [
+    "r",
+    "rook",
+    "neutral",
+    "He won’t be needing it. (He sees your face.) He’s growing a beard.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch9_roll_5 | Third, day 5",
+  "rows": [
+   [
+    "l",
+    "rook",
+    "neutral",
+    "(Click. It’s harder than usual.) Mr. Pitt got off where he wanted to.",
+    null
+   ],
+   [
+    "?",
+    "He did, didn’t he?"
+   ],
+   [
+    "r",
+    "rook",
+    "cold",
+    "One does see it. Now and again. It doesn’t do to encourage it.",
+    null
+   ],
+   [
+    "?",
+    "You sound sorry."
+   ],
+   [
+    "r",
+    "rook",
+    "cold",
+    "I’m sorry about the timetable. We were four minutes late into nowhere.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch9_roll_6 | Third, day 6",
+  "rows": [
+   [
+    "*",
+    "If everybody you moved is at breakfast, he stops at each of them, and looks, and makes a very small mark. If not, he goes by the empty seat:"
+   ],
+   [
+    "l",
+    "rook",
+    "neutral",
+    "They’ve changed trains. (Click.) That’s your ticket finished, I think. Do look.",
+    null
+   ],
+   [
+    "*",
+    "You look. *HOLLOW.* It’s very neat. He’s got a good eye for the spacing. | hold: 1.8"
+   ],
+   [
+    "?",
+    "I never told you that."
+   ],
+   [
+    "r",
+    "rook",
+    "warm",
+    "No. You were very careful. (He touches his cap.) You’ve got his chin.",
+    null
+   ],
+   [
+    "?",
+    "You’ve spelled it right."
+   ],
+   [
+    "r",
+    "rook",
+    "warm",
+    "One likes to. (He touches his cap.) You’ve got his chin.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch9_porter | Third, day 1",
+  "rows": [
+   [
+    "l",
+    "emmanuel",
+    "warm",
+    "Emmanuel Osei. Porter. Timetable’s on the board at the end of every car. Read it twice.",
+    null
+   ],
+   [
+    "l",
+    "emmanuel",
+    "neutral",
+    "Eleven years, I’ve been on. I’ve never missed the bell. (He’s giving you a tray.) You’re not busy.",
+    null
+   ],
+   [
+    "?",
+    "Who’s it for?"
+   ],
+   [
+    "r",
+    "emmanuel",
+    "neutral",
+    "Mr. Gedge, the guard. Two cars up. Black, three sugars. Shut the doors behind you.",
+    null
+   ],
+   [
+    "?",
+    "I’m a doctor."
+   ],
+   [
+    "r",
+    "emmanuel",
+    "laughing",
+    "Then you’ll have steady hands. The guard, two cars up. Black, three sugars. Shut the doors behind you.",
+    null
+   ],
+   [
+    "l",
+    "emmanuel",
+    "neutral",
+    "Shut them, and try the bolt. I mean every one. I don’t mean anything by it.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch9_gedge | the dining car, day 1",
+  "rows": [
+   [
+    "l",
+    "gedge",
+    "warm",
+    "Is that three? (He tastes it.) That’s three. You can stay.",
+    null
+   ],
+   [
+    "?",
+    "Where’s the next stop?"
+   ],
+   [
+    "r",
+    "gedge",
+    "neutral",
+    "Tomorrow. (He thinks.) It’s always been tomorrow. I’d have to look it up.",
+    null
+   ],
+   [
+    "?",
+    "I counted four."
+   ],
+   [
+    "r",
+    "gedge",
+    "laughing",
+    "You’re no doctor! A doctor’d have told me two.",
+    null
+   ],
+   [
+    "l",
+    "gedge",
+    "neutral",
+    "I’ve a wife at Fallow Cross. She’ll have the light on. (He taps his cap with the teaspoon.) I get off tomorrow.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch9_pie | Third, night 1",
+  "rows": [
+   [
+    "l",
+    "emmanuel",
+    "neutral",
+    "Somebody made this for you. (He’s looking at the crimping.) That’s thumbs. That’s somebody’s real thumbs.",
+    null
+   ],
+   [
+    "?",
+    "Have half."
+   ],
+   [
+    "r",
+    "emmanuel",
+    "warm",
+    "(He has half. He eats it standing, and then he sits down.) I’ve not sat down in a while.",
+    null
+   ],
+   [
+    "?",
+    "I’m not allowed to say what’s in it."
+   ],
+   [
+    "r",
+    "emmanuel",
+    "laughing",
+    "Then I won’t ask! (He has half. He sits down to it.) I’ve not sat down in a while.",
+    null
+   ],
+   [
+    "l",
+    "emmanuel",
+    "neutral",
+    "Berth four’s got a false back. Push where it’s shiny. If you don’t like the night, get in there.",
+    null
+   ],
+   [
+    "l",
+    "emmanuel",
+    "neutral",
+    "I’d not think less of you. I’m in there myself, half the time, with my knees up.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch9_jean | the galley",
+  "rows": [
+   [
+    "*",
+    "You hear her before you see her. It’s a song about a boat. The boat’s on its ninth verse."
+   ],
+   [
+    "l",
+    "jean",
+    "warm",
+    "Mind yourself, it’s all elbows in here. You want feeding? You look like you want feeding.",
+    null
+   ],
+   [
+    "?",
+    "Ada says she’s well."
+   ],
+   [
+    "r",
+    "jean",
+    "laughing",
+    "Does she? She was all chest when I left! That’s last week. Did somebody get her a coat?",
+    null
+   ],
+   [
+    "?",
+    "You’re the one with the boat."
+   ],
+   [
+    "r",
+    "jean",
+    "laughing",
+    "Everybody’s got a boat, love! Who told you that? Ada? Is she up? She was all chest, last week!",
+    null
+   ],
+   [
+    "*",
+    "She’s twenty-four. She’s got flour to the elbows. There’s a calendar on the galley wall. It says 1951. | hold: 1.6"
+   ],
+   [
+    "?",
+    "She got a coat. She’s on her own front step."
+   ],
+   [
+    "r",
+    "jean",
+    "warm",
+    "Well, good. (She goes back to the dough.) You tell her I’ll write. I get off tomorrow.",
+    null
+   ],
+   [
+    "?",
+    "How long have you been on here, Jean?"
+   ],
+   [
+    "r",
+    "jean",
+    "neutral",
+    "Six days. (She’s stopped kneading.) No. It’s been six days since... (She starts kneading.) I get off tomorrow.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch9_hester | the buffet, day 2",
+  "rows": [
+   [
+    "l",
+    "hester",
+    "neutral",
+    "I went for a week. To my sister’s. I took the good umbrella. (She’s drying a cup that’s dry.)",
+    null
+   ],
+   [
+    "?",
+    "When was that?"
+   ],
+   [
+    "r",
+    "hester",
+    "neutral",
+    "I say I rode it once before, when I was young. As if I’d got off in between.",
+    null
+   ],
+   [
+    "?",
+    "It’s a long week."
+   ],
+   [
+    "r",
+    "hester",
+    "laughing",
+    "It is, isn’t it? (She puts the cup down.) I say I rode it once before. As if I’d got off in between.",
+    null
+   ],
+   [
+    "l",
+    "hester",
+    "warm",
+    "You put me on your list, love. (She’s seen it.) Look at that writing. Who’s teaching {them} to write like that?",
+    null
+   ],
+   [
+    "?",
+    "He’s twelve."
+   ],
+   [
+    "r",
+    "hester",
+    "neutral",
+    "Is he? (She straightens it on the counter with one finger.) Quay’s with a Q. He’s got it right.",
+    null
+   ],
+   [
+    "?",
+    "He uses a ruler."
+   ],
+   [
+    "r",
+    "hester",
+    "neutral",
+    "You can tell. (She straightens it on the counter with one finger.) Quay’s with a Q. He’s got it right.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@talk crowd ch9_passengers",
+  "rows": [
+   [
+    "l",
+    "hargis",
+    "warm",
+    "Arthur Hargis. Laying track. They sent for navvies. I’m up at five, to look at their points.",
+    null
+   ],
+   [
+    "l",
+    "hargis",
+    "neutral",
+    "Funny line, this. (He’s got his ear to the floor.) Listen. It’s all the one curve. It never straightens out.",
+    null
+   ],
+   [
+    "l",
+    "fell",
+    "warm",
+    "Percy Fell. Sit down. When did somebody last do the back? (He sees it.) Was it a relation?",
+    null
+   ],
+   [
+    "l",
+    "fell",
+    "neutral",
+    "They never grow, my regulars. I do them Tuesday, I do them Tuesday, and they’re no longer.",
+    null
+   ],
+   [
+    "l",
+    "thrale",
+    "neutral",
+    "Constance Thrale. Telegraph. (She’s tapping the glass.) I’m not nervous. I’m talking. It’s only that nobody’s on.",
+    null
+   ],
+   [
+    "l",
+    "rand",
+    "warm",
+    "You’ll excuse the place, dear. It’s for my husband. (It’s an urn. It’s got a napkin.) He’s a slow eater.",
+    null
+   ],
+   [
+    "l",
+    "bellweather",
+    "neutral",
+    "(He’s got a case of brushes open. He doesn’t sell you one. He opens his mouth. He shuts it. He shakes his head.)",
+    null
+   ],
+   [
+    "l",
+    "winifred",
+    "neutral",
+    "(On her knees, with a bucket, at the kitchen end.) Not till eight, love. It’s only soup. It’s always only soup.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@talk rook ch9_true_ask",
+  "rows": [
+   [
+    "l",
+    "rook",
+    "warm",
+    "Fifteen hundred. One question. It’s in the by-laws. I’m obliged.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch9_trolley | Third, day 2",
+  "rows": [
+   [
+    "*",
+    "Seven o’clock’s gone. She’s got three sugars out, in a row, on the counter. She’s looking at them. | wait: 1.4"
+   ],
+   [
+    "l",
+    "hester",
+    "neutral",
+    "He’d have been up for it by now.",
+    null
+   ],
+   [
+    "?",
+    "I’m sorry, Hester."
+   ],
+   [
+    "r",
+    "hester",
+    "neutral",
+    "We don’t say. (She puts them back in the tin, one at a time.) You’ll have to push. My hands are being silly.",
+    null
+   ],
+   [
+    "?",
+    "I’ll push. You shout."
+   ],
+   [
+    "r",
+    "hester",
+    "warm",
+    "I do the shouting. That’s right. (She puts them back in the tin, one at a time.) My hands are being silly.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@talk emmanuel ch9_mail_ask",
+  "rows": [
+   [
+    "l",
+    "emmanuel",
+    "neutral",
+    "You’ve a sack with you. That’s a proper post-office sack. Can you sort? There’s nobody sorts, since Tuesday.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch9_lyman | the lounge, day 4",
+  "rows": [
+   [
+    "*",
+    "Somebody’s playing the same eight bars. He stops at the same place. He says \"Slower,\" under his breath, and goes back."
+   ],
+   [
+    "l",
+    "lyman",
+    "warm",
+    "Would you turn for me? I’m only at the bottom of the page. I’ve been there all week.",
+    null
+   ],
+   [
+    "?",
+    "Ida’s still got your music."
+   ],
+   [
+    "r",
+    "lyman",
+    "neutral",
+    "Ida Hale? She’s nine. She’s got hands like a carpenter. She’ll be very good. Did she keep it up?",
+    null
+   ],
+   [
+    "?",
+    "‘Slower, Ida.’"
+   ],
+   [
+    "r",
+    "lyman",
+    "laughing",
+    "You know Ida! She gallops! She’s nine, she’s got hands like a carpenter. Did she keep it up?",
+    null
+   ],
+   [
+    "?",
+    "She plays every Sunday."
+   ],
+   [
+    "r",
+    "lyman",
+    "warm",
+    "*Does* she? (He’s quite still.) Then I expect I’m late. (He looks at the page.) Would you turn?",
+    null
+   ],
+   [
+    "?",
+    "She’s stopped galloping."
+   ],
+   [
+    "r",
+    "lyman",
+    "warm",
+    "Has she? (He’s quite still.) That takes years. (He looks at the page.) Would you turn?",
+    null
+   ],
+   [
+    "*",
+    "You turn. There’s nothing on the next page. He plays it. It’s lovely. | mus: piano, a hymn, slowly | wait: 2.4"
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch9_horace | a vestibule, day 4",
+  "rows": [
+   [
+    "l",
+    "horace",
+    "neutral",
+    "Hold that lamp down. There. (He’s got his hand on a big iron wheel, the way you’d hold a horse’s nose.) That’s a brake.",
+    null
+   ],
+   [
+    "?",
+    "What stops it?"
+   ],
+   [
+    "r",
+    "horace",
+    "neutral",
+    "A red light. Or a man who’s decided to. I’ve been both, in a manner of speaking.",
+    null
+   ],
+   [
+    "?",
+    "I’ve seen a brake."
+   ],
+   [
+    "r",
+    "horace",
+    "neutral",
+    "You’ve seen a *handle*. That’s a red light, that is, or a man who’s decided to.",
+    null
+   ],
+   [
+    "l",
+    "horace",
+    "neutral",
+    "There’s a halt that’s not on the board. I set a lady down there. She gave me a peppermint.",
+    null
+   ],
+   [
+    "l",
+    "horace",
+    "neutral",
+    "And a girl, not so long back. She’d been crying on somebody else’s letters. Tough as a boot.",
+    null
+   ],
+   [
+    "?",
+    "Did they get out?"
+   ],
+   [
+    "r",
+    "horace",
+    "neutral",
+    "They walked at a lamp. I never saw them walk back. (He sniffs.) Four minutes, each. It cost me my whistle.",
+    null
+   ],
+   [
+    "?",
+    "You could have gone yourself."
+   ],
+   [
+    "r",
+    "horace",
+    "neutral",
+    "I could. (He sniffs.) It’s a funny thing. You’ll hold a door all your life for other people.",
+    null
+   ],
+   [
+    "l",
+    "horace",
+    "neutral",
+    "One o’clock. It’ll stand there twenty minutes, tonight, because I’ve done something to it. Be at the back.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@talk horace ch9_horace_bunk",
+  "rows": [
+   [
+    "l",
+    "horace",
+    "neutral",
+    "(He’s got his cap on, and his coat, and a clean collar.) I wondered if you’d see me to the door.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch9_stroud | the baggage car, day 5",
+  "rows": [
+   [
+    "l",
+    "stroud",
+    "worried",
+    "Fifty-one. Fifty-two. (He goes back.) Fifty-one. *Fifty-two*. There’s fifty-one on the sheet.",
+    null
+   ],
+   [
+    "?",
+    "Can I help?"
+   ],
+   [
+    "r",
+    "stroud",
+    "worried",
+    "You could stop it being fifty-two.",
+    null
+   ],
+   [
+    "?",
+    "Have you tried counting faster?"
+   ],
+   [
+    "r",
+    "stroud",
+    "worried",
+    "I’ve tried counting *slower*. I’ve tried counting with my eyes shut.",
+    null
+   ],
+   [
+    "*",
+    "In play: count them with him. It’s yours. The one on the end, with the neat straps. You left it in your berth. | wait: play"
+   ],
+   [
+    "l",
+    "stroud",
+    "neutral",
+    "That’s not on any sheet. It’s got corn in it. (He puts the lid down, and wipes his hands.) Take it away. Please.",
+    null
+   ],
+   [
+    "?",
+    "What are the big books?"
+   ],
+   [
+    "r",
+    "stroud",
+    "neutral",
+    "The Company’s. In and out. Nobody’s asked in seventy years. I don’t know what else you’d do.",
+    null
+   ],
+   [
+    "?",
+    "You keep a tidy car."
+   ],
+   [
+    "r",
+    "stroud",
+    "neutral",
+    "I keep the *books*. (He’s looking at the shelf.) Nobody’s asked in seventy years. I don’t know what else you’d do.",
+    null
+   ],
+   [
+    "l",
+    "stroud",
+    "neutral",
+    "There’s a page for Marrow Hollow. It’s a long page. (He’s looking at the door.) He does his rounds at eleven.",
+    null
+   ],
+   [
+    "l",
+    "stroud",
+    "neutral",
+    "I’ll have it out of the binding by eleven. Then I’m going to sit somewhere with a lot of lamps.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch9_manifest | the baggage car, 23:00",
+  "rows": [
+   [
+    "*",
+    "It’s cut out, very clean, with a razor. A long sheet, folded in eight. He gives it to you with both hands. | wait: 1.0"
+   ],
+   [
+    "l",
+    "stroud",
+    "afraid",
+    "It’s the same names they had at the house. But look at the end. That’s ours. They never had that.",
+    null
+   ],
+   [
+    "*",
+    "Close. *No. · Name · Trade · From · Called.* And a sixth: ***Answers to.*** | hold: 2.0"
+   ],
+   [
+    "*",
+    "*Thos. Arkle: Tam. Sarah Pell: Sally. Jno. Reed: Jack. Wm. Oakes: Not Bill.* All the way down. | hold: 1.8"
+   ],
+   [
+    "?",
+    "Why would you need that?"
+   ],
+   [
+    "r",
+    "stroud",
+    "neutral",
+    "A man doesn’t turn round for what’s on his ticket. You’d to know what his mother called him.",
+    null
+   ],
+   [
+    "?",
+    "‘Not Bill.’"
+   ],
+   [
+    "r",
+    "stroud",
+    "neutral",
+    "He was very firm about it. (He isn’t smiling.) You’d to know what his mother called him.",
+    null
+   ],
+   [
+    "*",
+    "Click. It’s a long way up the train. Click. Click. | sfx: a punch"
+   ],
+   [
+    "l",
+    "stroud",
+    "afraid",
+    "That’s him. That’s me done. (He’s got his hat.) Sixty-nine. I ticked them. I used a nice pen.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch9_move_three | Third and the sleeper",
+  "rows": [
+   [
+    "*",
+    "**Miss Thrale** has her hands over her ears. She won’t open for a voice. Tap on the glass, as she does: tap, tap-tap. In play: three taps she’s been doing all week."
+   ],
+   [
+    "l",
+    "thrale",
+    "afraid",
+    "(The door’s open an inch.) Somebody’s *on*. You’re on. Where do you want me?",
+    null
+   ],
+   [
+    "*",
+    "**Mr. Bellweather** is sitting up in bed with his hat on. He shakes his head. In play: hold out a humbug. He looks at it for a long time. He takes it. | wait: play"
+   ],
+   [
+    "l",
+    "bellweather",
+    "neutral",
+    "(It’s in his cheek. He’s got his case.) Peppermint. (It’s the first thing he’s said since you got on.) Thank you.",
+    null
+   ],
+   [
+    "*",
+    "**Mrs. Rand** won’t go without him. In play: carry the urn. It’s heavy. You can’t run with it, and you can’t hold a lamp. She holds the lamp. | wait: play"
+   ],
+   [
+    "l",
+    "rand",
+    "warm",
+    "Mind his handles, dear. He was always one for a midnight walk.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@talk jean ch9_galley_full",
+  "rows": [
+   [
+    "l",
+    "jean",
+    "warm",
+    "Well, squash up. Who’s peeling? (She’s singing already. It’s the tenth verse.) He won’t come in here. I’ve the oven on.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@talk rook ch9_rounds_met",
+  "rows": [
+   [
+    "l",
+    "rook",
+    "warm",
+    "After you, Doctor. (He’s holding the door.) Berths, please. It’s quite late. I’ll see you along.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@talk emmanuel ch9_4409_after",
+  "rows": [
+   [
+    "l",
+    "emmanuel",
+    "neutral",
+    "It keeps them. That’s what it was sent for. (He’s folding a blanket. He’s got a pile of blankets.) They want keeping *warm*.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@own rook ch9",
+  "rows": [
+   [
+    "l",
+    "rook",
+    "warm",
+    "The left-hand side’s the better view, this morning. This evening it’s the other one. It balances.",
+    "d1"
+   ],
+   [
+    "l",
+    "rook",
+    "neutral",
+    "Do mind the wet floor.",
+    "d2"
+   ],
+   [
+    "l",
+    "rook",
+    "warm",
+    "You sort very well. One hears you did Marrow Hollow. (He smiles.) It isn’t a stop.",
+    "d3"
+   ],
+   [
+    "l",
+    "rook",
+    "neutral",
+    "Mr. Pitt’s polished his buttons. (He’s watching him, down the car.) Now what would he do that for?",
+    "d4"
+   ],
+   [
+    "l",
+    "rook",
+    "neutral",
+    "I’m checking the doors tonight. I do like everybody to be where I’ve written them.",
+    "d5"
+   ],
+   [
+    "l",
+    "rook",
+    "warm",
+    "You’ll be sorry to leave us. They generally are. They generally find they’ve forgotten something.",
+    "d6"
+   ]
+  ]
+ },
+ {
+  "h": "@own emmanuel ch9",
+  "rows": [
+   [
+    "l",
+    "emmanuel",
+    "warm",
+    "You’ve unpacked. People don’t, much. They say, ‘It’s only the one night.’",
+    "d1"
+   ],
+   [
+    "l",
+    "emmanuel",
+    "neutral",
+    "I’ve done his bunk. (Mr. Gedge’s.) I’ve done it with the corners. In case.",
+    "d2"
+   ],
+   [
+    "l",
+    "emmanuel",
+    "neutral",
+    "It’s a good sack, that. (June’s.) Somebody’s darned it. Somebody thinks a good deal of that sack.",
+    "d3"
+   ],
+   [
+    "l",
+    "emmanuel",
+    "warm",
+    "I ring the bell so they know it’s morning. If I didn’t, I don’t believe it would be.",
+    "d4"
+   ],
+   [
+    "l",
+    "emmanuel",
+    "neutral",
+    "There’s a light in a house, by that bridge. Every evening. I look for it. I’m fond of it.",
+    "d5"
+   ],
+   [
+    "l",
+    "emmanuel",
+    "neutral",
+    "I’m not sad. I say good-bye very well. I’ve just never had to watch anybody use it.",
+    "d6"
+   ]
+  ]
+ },
+ {
+  "h": "@own hester ch9",
+  "rows": [
+   [
+    "l",
+    "hester",
+    "warm",
+    "Tea’s a penny. Don’t touch the urn, it bites. You’ve a good coat. Somebody’s sewn your name in it.",
+    "d1"
+   ],
+   [
+    "l",
+    "hester",
+    "neutral",
+    "Bun? (She’s giving you two.) One for later. One for if later’s worse.",
+    "d2"
+   ],
+   [
+    "l",
+    "hester",
+    "neutral",
+    "He used to do my fringe. (Mr. Fell.) He’d say, ‘Going anywhere nice?’ And I’d say, ‘My sister’s.’",
+    "d3"
+   ],
+   [
+    "l",
+    "hester",
+    "warm",
+    "I found the umbrella. It was behind the urn. It’s still got the ticket on from the shop.",
+    "d4"
+   ],
+   [
+    "l",
+    "hester",
+    "neutral",
+    "Don’t you go out for anything tonight, love. (She puts a tin in your pocket.) That’s if you do.",
+    "d5"
+   ],
+   [
+    "l",
+    "hester",
+    "neutral",
+    "What’s it like, where that lamp is? (She’s looking out.) Is it a nice house? Do they have people in?",
+    "d6"
+   ]
+  ]
+ },
+ {
+  "h": "@own winifred ch9",
+  "rows": [
+   [
+    "l",
+    "winifred",
+    "neutral",
+    "I do the floors. (She’s got a brush. She’s got a very clean floor.) Somebody spills something, every night.",
+    "d1"
+   ],
+   [
+    "l",
+    "winifred",
+    "neutral",
+    "Cold water. For soup. Never hot, or it sets.",
+    "d2"
+   ],
+   [
+    "l",
+    "winifred",
+    "warm",
+    "I found a button! (It’s a guard’s button.) I’m keeping that in my apron, for when he wants it.",
+    "d3"
+   ],
+   [
+    "l",
+    "winifred",
+    "neutral",
+    "They never leave their boots untidy. Isn’t that strange? They’re always side by side.",
+    "d4"
+   ],
+   [
+    "l",
+    "winifred",
+    "neutral",
+    "I did the baggage car. Mr. Stroud was talking to a shelf.",
+    "d5"
+   ],
+   [
+    "l",
+    "winifred",
+    "neutral",
+    "No soup last night. (She’s sat back on her heels.) First time. I didn’t know what to do with my bucket.",
+    "d6"
+   ]
+  ]
+ },
+ {
+  "h": "@own bastien ch9",
+  "rows": [
+   [
+    "l",
+    "bastien",
+    "neutral",
+    "It is a stew. It was a stew yesterday. I put out bowls. I count them back in.",
+    "d1"
+   ],
+   [
+    "l",
+    "bastien",
+    "neutral",
+    "One bowl back. (He’s holding it.) I have washed a clean bowl.",
+    "d2"
+   ],
+   [
+    "l",
+    "bastien",
+    "warm",
+    "My girl sings. Always the boat. I tell her, sink it. She says, ‘Chef, it’s only the ninth verse.’",
+    "d3"
+   ],
+   [
+    "l",
+    "bastien",
+    "neutral",
+    "I had a restaurant. It had a door on the street. You could see people deciding.",
+    "d4"
+   ],
+   [
+    "l",
+    "bastien",
+    "neutral",
+    "Tonight I leave the oven on. I don’t say why. It is for bread.",
+    "d5"
+   ],
+   [
+    "l",
+    "bastien",
+    "warm",
+    "You will eat. I have done an egg. There is one egg. I have thought about it a good deal.",
+    "d6"
+   ]
+  ]
+ },
+ {
+  "h": "@own jean ch9",
+  "rows": [
+   [
+    "l",
+    "jean",
+    "laughing",
+    "There’s fourteen verses, and it only sinks in the last one! So I never do the last one.",
+    "d1"
+   ],
+   [
+    "l",
+    "jean",
+    "neutral",
+    "Me and Ada, where I was before, we’d fold sheets and not say anything. Oh, it was nice.",
+    "d2"
+   ],
+   [
+    "l",
+    "jean",
+    "warm",
+    "Pass me that. No, that. You’re no cook. Whose thumbs did that pie?",
+    "d3"
+   ],
+   [
+    "l",
+    "jean",
+    "neutral",
+    "I asked what the house was for. They said, ‘That’s a question, for a cook.’ So I got my hat.",
+    "d4"
+   ],
+   [
+    "l",
+    "jean",
+    "warm",
+    "Come and sit in here, if it’s bad. It’s all elbows, but it’s warm.",
+    "d5"
+   ],
+   [
+    "l",
+    "jean",
+    "neutral",
+    "I looked at my hands this morning. They’re the same. (She’s looking at them.) They ought to be a *bit* different.",
+    "d6"
+   ]
+  ]
+ },
+ {
+  "h": "@own lyman ch9",
+  "rows": [
+   [
+    "l",
+    "lyman",
+    "warm",
+    "You don’t play? A pity. You’ve the back for it.",
+    "d1"
+   ],
+   [
+    "l",
+    "lyman",
+    "neutral",
+    "I’m to give lessons, where I’m going. It’s a school. By the sea, I think. I had it written down.",
+    "d2"
+   ],
+   [
+    "l",
+    "lyman",
+    "neutral",
+    "He hums, the porter. It’s a sixth out. I’d never say.",
+    "d3"
+   ],
+   [
+    "l",
+    "lyman",
+    "warm",
+    "I hear a bell, some afternoons. A long way down. It’s a flat A, and it’s always on time.",
+    "d4"
+   ],
+   [
+    "l",
+    "lyman",
+    "neutral",
+    "I shan’t play tonight. It’s a very *good* piano for being heard from a distance.",
+    "d5"
+   ],
+   [
+    "l",
+    "lyman",
+    "warm",
+    "Tell her, ‘Faster, if she likes.’ Tell her I’ve changed my mind.",
+    "d6"
+   ]
+  ]
+ },
+ {
+  "h": "@own thrale ch9",
+  "rows": [
+   [
+    "l",
+    "thrale",
+    "neutral",
+    "I’d a post at Fallow Cross. I was to start Monday. I’ve my own pencil.",
+    "d1"
+   ],
+   [
+    "l",
+    "thrale",
+    "neutral",
+    "I thought I had somebody, in the night. Three knocks. But it wasn’t *saying* anything.",
+    "d2"
+   ],
+   [
+    "l",
+    "thrale",
+    "warm",
+    "(Tap, tap-tap.) That’s ‘Are you there’. It’s what you send when you’ve nothing to send.",
+    "d3"
+   ],
+   [
+    "l",
+    "thrale",
+    "neutral",
+    "The wires go along beside us all day. I’ve counted the poles. I get to the end, and there’s one.",
+    "d4"
+   ],
+   [
+    "l",
+    "thrale",
+    "worried",
+    "If you hear me tapping tonight, it’s only me. I’ll stop if you tap back.",
+    "d5"
+   ],
+   [
+    "l",
+    "thrale",
+    "warm",
+    "Somebody answered! After all that! I don’t mind so much, now, about Monday.",
+    "d6"
+   ]
+  ]
+ },
+ {
+  "h": "@own bellweather ch9",
+  "rows": [
+   [
+    "l",
+    "bellweather",
+    "neutral",
+    "(He tips his hat. He’s got a good hat. He points at his mouth, and shakes his head, as if it were locked.)",
+    "d1"
+   ],
+   [
+    "l",
+    "bellweather",
+    "neutral",
+    "(He’s written you a card: *BRUSHES. ALL PURPOSES.* On the back: *what floor is she cleaning*)",
+    "d2"
+   ],
+   [
+    "l",
+    "bellweather",
+    "neutral",
+    "(He’s moved to the side with the wall behind it.)",
+    "d3"
+   ],
+   [
+    "l",
+    "bellweather",
+    "neutral",
+    "(A card: *I called out for him. the guard. it came to look who was calling. so I don’t now*)",
+    "d4"
+   ],
+   [
+    "l",
+    "bellweather",
+    "neutral",
+    "(He gives you a brush. It’s a very good brush. He won’t take anything for it.)",
+    "d5"
+   ],
+   [
+    "l",
+    "bellweather",
+    "warm",
+    "Boar bristle. (He’s as surprised as you are.) It’s boar bristle. It’ll last you all your life.",
+    "d6"
+   ]
+  ]
+ },
+ {
+  "h": "@own rand ch9",
+  "rows": [
+   [
+    "l",
+    "rand",
+    "warm",
+    "He proposed on a train. He got off for flowers, and it went. I said yes out of a window!",
+    "d1"
+   ],
+   [
+    "l",
+    "rand",
+    "neutral",
+    "He’d have had something to say about that soup.",
+    "d2"
+   ],
+   [
+    "l",
+    "rand",
+    "warm",
+    "You sort letters. That’s nice work. I’ve one I never posted. I had him right there, so I told him.",
+    "d3"
+   ],
+   [
+    "l",
+    "rand",
+    "neutral",
+    "I’m taking him home. It’s only over the hill. I can’t think why it’s such a long way over.",
+    "d4"
+   ],
+   [
+    "l",
+    "rand",
+    "neutral",
+    "Two places, please. Always two. It’s the one who’s left who has to mind the manners.",
+    "d5"
+   ],
+   [
+    "l",
+    "rand",
+    "warm",
+    "He was thirsty, after all that. (Two cups. They’re both empty. She’s quite serene.) So was I, dear.",
+    "d6"
+   ]
+  ]
+ },
+ {
+  "h": "@talk crowd ch9_while_theyre_here",
+  "rows": [
+   [
+    "l",
+    "gedge",
+    "neutral",
+    "You’ll see me go by at ten with the lamp. If you don’t see me, it’s not ten.",
+    null
+   ],
+   [
+    "l",
+    "hargis",
+    "neutral",
+    "Whoever set those points never meant anybody to go anywhere. (Dinner, day 2. He has seconds.) I’ll tell them tomorrow.",
+    null
+   ],
+   [
+    "l",
+    "fell",
+    "neutral",
+    "You’d look well in a parting. (Day 3. He’s stropping a razor.) Tomorrow. First thing. I’ll put you down for nine.",
+    null
+   ],
+   [
+    "l",
+    "horace",
+    "neutral",
+    "It’s a good night to walk. (Day 4. There’s a very hard frost.) Dry underfoot.",
+    null
+   ],
+   [
+    "l",
+    "stroud",
+    "neutral",
+    "I’m going to have a boiled egg. (Day 6. He’s in the galley, between two lamps.) I’m going to have it with the top *off*.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch9_28_berth | cut 28 | the No. 9",
+  "rows": [
+   [
+    "*",
+    "1 cam: a door shuts behind you, by itself, softly. Lamplight. Plush. It’s warm. | mus: Train, low, all wheels | light: lamps | wait: 1.4"
+   ],
+   [
+    "*",
+    "2 cam: close. His punch, and your ticket. Click. A small round of card falls on the carpet, and he picks it up. | sfx: a click | wait: 1.4"
+   ],
+   [
+    "l",
+    "rook",
+    "neutral",
+    "That’s to say you’re aboard. (He puts the round in his waistcoat pocket.) And the bearer’s name? For the list.",
+    null
+   ],
+   [
+    "?",
+    "Just ‘bearer.’"
+   ],
+   [
+    "r",
+    "rook",
+    "warm",
+    "Just as you like. There’s plenty of time.",
+    null
+   ],
+   [
+    "?",
+    "I’ll have a think."
+   ],
+   [
+    "r",
+    "rook",
+    "warm",
+    "Do. There’s plenty of time.",
+    null
+   ],
+   [
+    "l",
+    "emmanuel",
+    "warm",
+    "(He’s got your bags. All of them, on one arm.) Mind your feet. They’ve all got their boots out.",
+    null
+   ],
+   [
+    "*",
+    "3 walk: down a dark corridor, curtains both sides. Snoring. A hand hanging out of one. He tucks it back in without stopping. | wait: 2.4"
+   ],
+   [
+    "*",
+    "4 cam: a brass plate. **197.** A made bed, the corner turned down. A case on the rack above it. | hold: 1.6"
+   ],
+   [
+    "l",
+    "emmanuel",
+    "neutral",
+    "That was on here already. I thought you’d sent it ahead.",
+    null
+   ],
+   [
+    "l",
+    "emmanuel",
+    "neutral",
+    "Nobody has this one. It’s always kept. I’ve done the sheets every week for eleven years.",
+    null
+   ],
+   [
+    "*",
+    "5 pose: you lie down. You put your lantern on the shelf. It lights the wood, from the side. | wait: 1.4"
+   ],
+   [
+    "*",
+    "6 cam: close. Scratched in the panel, by a careful person lying on their left side: *E.H.* And under it, *yes, it’s a window.* | mus: Valley, four notes | hold: 2.4"
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch9_29_letters | cut 29 | the mail car",
+  "rows": [
+   [
+    "*",
+    "1 cam: hands, sorting. Yours. *Tallowbridge. Fallow Cross. Tallowbridge.* Each one flicked, and gone. | mus: Valley, quiet | sfx: paper | light: day | wait: 1.6"
+   ],
+   [
+    "*",
+    "2 cam: you’ve stopped. A small plain envelope. *Mr. E. Hollow, Hollow Acre, Marrow Hollow.* It’s the writing in your berth. | hold: 1.8"
+   ],
+   [
+    "l",
+    "emmanuel",
+    "neutral",
+    "That one goes in the hamper. We don’t stop there.",
+    null
+   ],
+   [
+    "?",
+    "You stopped for me."
+   ],
+   [
+    "r",
+    "emmanuel",
+    "neutral",
+    "(He’s thinking about it.) We did, didn’t we?",
+    null
+   ],
+   [
+    "?",
+    "How big’s the hamper?"
+   ],
+   [
+    "r",
+    "emmanuel",
+    "neutral",
+    "(He looks at it. He’s never looked at it before.) It’s quite a big hamper.",
+    null
+   ],
+   [
+    "*",
+    "3 pose: you kneel. You lift the lid. It’s full to the top. Two hands’ writing: small and plain, and big and round. | wait: 1.8"
+   ],
+   [
+    "*",
+    "4 cam: along the big round ones. *Miss C. Coyle. Miss C. Coyle. Miss C. Coyle.* The dots on the i’s are circles, and then, a year or two down, they aren’t. | hold: 2.4"
+   ],
+   [
+    "l",
+    "emmanuel",
+    "afraid",
+    "Somebody’ll have been waiting for those.",
+    null
+   ],
+   [
+    "*",
+    "5 You shake out June’s sack. It takes them all. It’s twenty pounds, near enough. | mus: Valley, one phrase, whole | wait: 2.0"
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch9_30_halt | cut 30 | the Unlit Halt",
+  "rows": [
+   [
+    "*",
+    "1 cam: from the rear platform. No board. No lamp. Bare trees, white with frost. The rails shine off into the ring, both ways. | mus: none | light: dark | wait: 1.8"
+   ],
+   [
+    "*",
+    "2 cam: and there’s another pair of rails. They’re brown. They go straight on, into the trees, and don’t bend. | mus: Dread, one held note | hold: 1.8"
+   ],
+   [
+    "*",
+    "3 cam: along them, a very long way off: a light. One. It’s yellow, and it isn’t moving. | mus: the Dread note turns into Valley’s first | hold: 2.2"
+   ],
+   [
+    "l",
+    "horace",
+    "warm",
+    "Well. This is me. (He does up his top button.) Somebody’s left that on for somebody.",
+    null
+   ],
+   [
+    "*",
+    "4 walk: he goes down the platform. He steps off the end of it, down on to the brown rails, like a man getting off a bus. | wait: 2.2"
+   ],
+   [
+    "?",
+    "Mind how you go."
+   ],
+   [
+    "*",
+    "He puts a hand up. He doesn’t look round. He’s whistling. It’s quite loud."
+   ],
+   [
+    "?",
+    "You’ve forgotten your whistle!"
+   ],
+   [
+    "*",
+    "He puts a hand up. He doesn’t look round. He’s whistling. It’s quite loud."
+   ],
+   [
+    "*",
+    "5 cam: his back, getting smaller, between you and the light. Then the light, by itself. | wait: 2.6"
+   ],
+   [
+    "l",
+    "horace",
+    "neutral",
+    "(From a long way off, to nobody.) Oh, it’s *cold*!",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch9_31_ring | cut 31 | marrow_halt",
+  "rows": [
+   [
+    "*",
+    "1 cam: your window. Grey. Trees going by. They’re going by slower. A cup on the shelf stops rattling. | mus: Train, thinning | light: dawn | wait: 2.0"
+   ],
+   [
+    "*",
+    "2 cam: a red light goes past the glass. | sfx: brakes | wait: 1.4"
+   ],
+   [
+    "*",
+    "3 cam: a board slides into the window from the right, a letter at a time. *M. MAR. MARROW H.* It stops when it fits. | hold: 2.4"
+   ],
+   [
+    "*",
+    "4 cam: the corridor. They’ve all got their hats on: Hester, Jean, Mr. Lyman, Miss Thrale. They’re looking at the open door. Not one of them moves. | wait: 2.2"
+   ],
+   [
+    "*",
+    "5 pose: Rook, on the platform, with the little step. He straightens it. | wait: 1.2"
+   ],
+   [
+    "l",
+    "rook",
+    "neutral",
+    "Marrow Halt. (He looks at his watch. He’s not pleased with it.) So it is.",
+    null
+   ],
+   [
+    "*",
+    "6 You step down. It’s cold. It smells of leaves. It’s the first thing in six days that’s smelled of anything. | mus: Wind | wait: 1.8"
+   ],
+   [
+    "l",
+    "rook",
+    "warm",
+    "You’ll want this. (A new ticket. There isn’t a hole in it.) They all come back for it.",
+    null
+   ],
+   [
+    "*",
+    "7 cam: behind him in the door, Emmanuel, with your trunk on his shoulder. He puts it down on the platform. His foot’s six inches off the ground. He looks at the six inches. He puts his foot back. | hold: 2.2"
+   ],
+   [
+    "*",
+    "8 The whistle. It goes. All the windows go by, and there’s a face at every one, and one hand up, tapping: tap, tap-tap. | mus: Train, going | wait: 2.4"
+   ],
+   [
+    "*",
+    "9 cam: the rails. The end of the train. Then the place where the train was: and a man in a hat, on the far platform bench, asleep, with a lever handle across his knees and his boots on a brake lamp. | wait: 1.8"
+   ],
+   [
+    "*",
+    "The chapter card: **Nine: The No. 9.**"
+   ]
+  ]
+ },
+ {
+  "h": "@scene ch9_dunn_wakes | marrow_halt",
+  "rows": [
+   [
+    "l",
+    "dunn",
+    "neutral",
+    "(He’s up. He’s straight.) I wasn’t asleep. (He looks at the red light. He looks at you.) Did it stop?",
+    null
+   ],
+   [
+    "?",
+    "It stopped."
+   ],
+   [
+    "r",
+    "dunn",
+    "warm",
+    "Well. (He’s got hold of your arm. He’s just holding on to it.) I wrote you down as due.",
+    null
+   ],
+   [
+    "?",
+    "No, I jumped."
+   ],
+   [
+    "r",
+    "dunn",
+    "laughing",
+    "You did not! (He’s got hold of your arm. He’s just holding on to it.) I wrote you down as due.",
+    null
+   ],
+   [
+    "l",
+    "dunn",
+    "neutral",
+    "I’ve had that lit every night. It went straight by me. I thought, I’ll stay till it’s sick of me.",
+    null
+   ],
+   [
+    "l",
+    "dunn",
+    "neutral",
+    "It went out. Your lamp. Last night. Everybody’s all right. (He takes his hat off.) She wants to tell you herself.",
+    null
+   ]
+  ]
+ }
+]
