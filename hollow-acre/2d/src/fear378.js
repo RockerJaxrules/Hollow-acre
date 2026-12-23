@@ -95,15 +95,23 @@ function fearPaint(px,A,dir,st){const cx=A[0],hy=A[1],shut=!!(A[2]&1),side=dir==
     pale();return;}
   // ---- facing you. Each band moves brows, lids and mouth together. Marks keep two value steps from the skin under them, so they
   // read on dark skin too. The skin beside a pixel is used to paint a feature out (never the mouth's own shade, which is a skin shade).
-  const M0=g(0,7);const skinAt=(dx,dy)=>{for(const [ax,ay] of [[0,-1],[0,1],[-1,0],[1,0],[0,-2]]){const c=g(dx+ax,dy+ay);if(isSk(c)&&!eq(c,M0))return c;}return null;};
+  // the reset art's face (sh1.js, ?sh=1) has the same mouth one row higher: found by its own shape (two lip pixels, a corner a row above
+  // at each end), so a row still in today's art keeps today's place. At rest it stays as drawn
+  const mo=typeof SH!=='undefined'&&SH.on&&eq(g(0,6),g(1,6))&&eq(g(-1,5),g(0,6))&&eq(g(2,5),g(0,6))&&!eq(g(0,5),g(0,6))?1:0;
+  const M0=g(0,7-mo);const skinAt=(dx,dy)=>{for(const [ax,ay] of [[0,-1],[0,1],[-1,0],[1,0],[0,-2]]){const c=g(dx+ax,dy+ay);if(isSk(c)&&!eq(c,M0))return c;}return null;};
   const lum=c=>.299*c[0]+.587*c[1]+.114*c[2];
   const dk=(c,dx,dy,min)=>{const b=skinAt(dx,dy)||g(dx,dy)||c;let k=[c[0],c[1],c[2]];for(let n=0;n<14&&lum(b)-lum(k)<min;n++)k=k.map(v=>Math.round(v*.8));return [...k,255];};
   const X=(m,dx)=>m?1-dx:dx,W=[...FEAR_WHITE,255],TEETH=[234,228,214,255];
   // the mouth: the grin's corners go (at rest too); uneasy pulls it thin to one side; scared stretches it over the teeth;
   // terrified drops it open over the teeth; breaking opens it wide with the corners down
-  if(M0&&M0[3]&&!eq(M0,g(0,6))&&eq(M0,g(1,7))){for(const dx of [-1,2]){const c=g(dx,6);if(eq(c,M0))s(dx,6,skinAt(dx,6));}
-    const md=(dx,dy)=>s(dx,dy,dk(FEAR_MOUTH,dx,dy,70)),tt=(dx,dy)=>s(dx,dy,TEETH);
-    if(t===0)for(const dx of [0,1])s(dx,7,dk(M0,dx,7,48));
+  if(M0&&M0[3]&&!eq(M0,g(0,6-mo))&&eq(M0,g(1,7-mo))&&!(mo&&t===0)){for(const dx of [-1,2]){const c=g(dx,6-mo);if(eq(c,M0))s(dx,6-mo,skinAt(dx,6-mo));}
+    const md=(dx,dy)=>s(dx,dy-mo,dk(FEAR_MOUTH,dx,dy-mo,70)),tt=(dx,dy)=>s(dx,dy-mo,TEETH);
+    // the reset face has ONE row of chin under the lips: its mouths keep to the lips' two rows (a third ran into the chin's line, like a beard)
+    if(mo){if(t===1){for(const dx of [0,1,(st.glance||1)>0?2:-1])md(dx,7);}
+      else if(t===2){for(const dx of [-1,0,1,2])md(dx,7);tt(0,6);tt(1,6);}
+      else if(t===3){for(const dx of [-1,2])md(dx,6);tt(0,6);tt(1,6);for(const dx of [-1,0,1,2])md(dx,7);}
+      else{md(0,6);md(1,6);md(-1,7);md(2,7);for(const dx of [0,1])s(dx,6,M0);}}
+    else if(t===0)for(const dx of [0,1])s(dx,7,dk(M0,dx,7,48));
     else if(t===1){const sd=(st.glance||1)>0?2:-1;for(const dx of [0,1,sd])md(dx,7);md(sd,8);}
     else if(t===2){for(const dx of [-1,0,1,2])md(dx,7);tt(0,6);tt(1,6);}
     else if(t===3){md(-1,6);tt(0,6);tt(1,6);md(2,6);for(const dx of [-1,0,1,2])md(dx,7);md(0,8);md(1,8);}
@@ -121,6 +129,8 @@ function fearPaint(px,A,dir,st){const cx=A[0],hy=A[1],shut=!!(A[2]&1),side=dir==
   if(st.blink){for(const m of [0,1])for(const dx of [-5,-4,-3]){const sk=skinAt(X(m,dx),-1)||skinAt(X(m,dx),3);if(sk){s(X(m,dx),0,sk);s(X(m,dx),1,sk);}if(lash&&!isSk(lash))s(X(m,dx),2,dk(lash,X(m,dx),3,50));}}
   else if(t===1){// a wary look aside: the iris on that side of each eye, white on the other
     const gl=st.glance||1;for(const m of [0,1]){const toward=(gl>0)===(m===1)?-4:-3,away=toward===-4?-3:-4;s(X(m,toward),1,dark);s(X(m,toward),2,iris);s(X(m,away),1,W);s(X(m,away),2,W);}}
+  else if(mo&&t>=2&&t<=3){// the reset face: the lash line stays where it is on both eyes and the white opens under it (and under the iris when terrified)
+    for(const m of [0,1])for(const dx of [-4,-3]){s(X(m,dx),1,W);if(t===3)s(X(m,dx),3,W);}}
   else if(t>=2&&t<=3){// wide open: white shows above the iris (and below it when terrified); the lashes go up a row
     for(const m of [0,1]){for(const dx of [-5,-4,-3]){const c=g(X(m,dx),-1);if(isSk(c)&&lash&&!isSk(lash))s(X(m,dx),-1,dk(lash,X(m,dx),-1,50));}
       s(X(m,-4),0,W);s(X(m,-3),0,W);if(isSk(g(X(m,-5),0)))s(X(m,-5),0,skinAt(X(m,-5),1)||g(X(m,-5),0));if(t===3){s(X(m,-4),3,W);s(X(m,-3),3,W);}}}
