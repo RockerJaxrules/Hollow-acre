@@ -7464,3 +7464,19 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   did more than any row of leg. A heavy tool hangs still while the other arm swings.
 - [P3 the town's men 1, my own notes] **A sit is a lap and two arms.** The standing body cut under the ribs, 3 px lower, his own head on it, a lap in S, N and E
   (thighs 4 rows, the far foot the same boot 7 px back and a step darker): three small grids a man, and he sits in every scene.
+- [P3 the people, round 4's verdict] (1) **HAIR COLOUR THAT CHANGES MUST RUN IN STREAKS, NEVER STOP AT AN EDGE.** Pink ends on one side only, cut off by the
+  arm and the hip, read as a bag to both critics. Three or four strands of the first colour run on into the second, each to its own length;
+  the ends taper to points, on both sides, with a px or two of air or dark cloth before the arm. (2) AN ARM IS THINNER THAN A LEG AT 1x: 2 px
+  of fill to the wrist and 3 for the hand; a bent one needs a corner at the elbow, a smooth curve is a jug handle. (3) UNDER A SKIRT SHOW 3 PX OF FOOT in
+  a colour that isn't the hem's (a pale stocking, a brown shoe), one foot a row ahead. A hem on its shoes is a slab, and a slab sits and
+  slides. (4) FACING US, THE BODY IS LOWEST WHEN THE FEET ARE APART and highest as they pass (+1, 0, -1, 0): the legs squash half as much,
+  for nothing. (5) A closed eye behind glasses is one bar: put the lid on the rim's own row, not across the middle of the lens.
+- [P3 the town's men 2, my own notes] **A small thing worn on a boy's head turns into something else at 1x**: a pencil behind the ear is an elf's gold
+  ear, a leaf is a sprout, a hair clip or a horn, wherever it sits. Tell who he is with the hands and the feet: a drawing pad 11 px wide, bare feet.
+- [P3 the town's men 2, my own notes] **A dark brow 1 px over a dark lash is a scowl**: on a child the brow is a mid hair tone, or hides in the fringe.
+- [P3 the town's men 2, my own notes] **Legs of six rows can't lift a boot four**: only the sole is left under the shorts. Three, and the body goes down a
+  px in one step only.
+- [P3 the town's men 2, my own notes] **Bow legs, a slouch, a toe turned in: the standing legs are typed on the body, the walking pair apart** (LEGS), so a
+  weight shift costs the walk nothing.
+- [P3 the town's men 2, my own notes] **A blind sheet's brief mustn't say what the new drawing carries**: the hammer and the hen named the row. That line
+  belongs in part two.
