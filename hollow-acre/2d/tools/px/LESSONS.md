@@ -7998,3 +7998,12 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B4 hoe facing S and N, finished frames r1, tooling] A part's box counts its outline: `sample.py check` refused the
   plate a row under the frame and a column past it. reset/hoe_sn_judge.py builds the neutral folder (K ours, M today's,
   the same views for both, the game's ground from concepts_hoe's ports) and verifies it byte for byte.
+- [P4.9 creatures, r9-r10] **One animal has one face.** Side on hers was white and turned to you it was brown, so looking round read as another cow. Draw
+  the face from the front first, then carry the same marks into the profile: cheek, blaze, muzzle, the light rim round the eye.
+- [P4.9 creatures, r10] A grazing head is known by what stands out from it: both horns clear of the poll, an ear to the side, a square muzzle on a short deep
+  face. Without them a cow with her head down is a horse.
+- [P4.9 creatures, r10] A fold or a limb's contour drawn across a dark patch is a pale scratch, and reads as a scar. End the line where the patch begins.
+- [P4.9 creatures, r10] In a side-on walk the lifted leg has to be clear of the one beside it. Shift it 2 to 5 px while it is in the air; only a planted hoof
+  is held to the ground.
+- [P4.9 creatures] **A scratch script that writes into the art files must do it under `if __name__ == '__main__'`.** An old one with a common name was imported by
+  mistake and put a discarded growl back into Tuck. The check caught it, because it compares every sheet with its drawing.
