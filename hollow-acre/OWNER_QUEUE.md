@@ -889,3 +889,15 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   94. HER AXE AND PICK FACING US AND AWAY get one common redraw of the arm: her upper arm in the axe's frames, which I had passed, is about twice its length.
   95. THE PARSONAGE AND THE FORGE PASS after their fix pass (each says who lives there before you read a word; at night three fingers hold the parsonage's
       upstairs curtain). THE DORMITORY of chapter 5 loses its doll's cot, cradle, rocking horse and small pegs: only grown-ups were ever sent there.
+  96. THE FIRST SIX MEN PASS after their fix pass (Gideon, Hollis, Silas, Abel, Hale, Otto). Of the next seven, HOB, MOSS, DUNN AND TOBIAS score level with the
+      reference's own men in both critiques (7 to 8.5) and pass once their arms and steps are put right; QUINN, EZRA AND CORWIN stand in after the same fixes
+      and come back for one short round. Tobias must read as nine: smaller, rounder eyes, no smirk, nothing that looks like a bruise.
+  97. JUNE AND NELL PASS on my own look against the same bar, on the shared profile the women now have (a forehead, a small nose, a chin of its own). June's
+      bag hangs from a strap so that both hands are free; Nell holds her saw in her own fist.
+  98. EZRA'S SHEEP PASS (6.5 and 7 against the other game's own sheep, 6 and 6.5); HIS GOAT stands in (6.5 and 6.5 against its 7 and 8) after one pass.
+  99. HER OWN CLOTHES FACING AWAY keep a plain waistband; the apron's strings belong to the wardrobe's apron only, so nothing shows behind her that she isn't
+      wearing. EVERETT is drawn three rows taller: beside the player he read as six, not twelve.
+  100. THE PLAYTEST PAGE was updated with the story through chapter 2. The whole first evening passes on a desktop, with a controller, and on a phone held
+      upright and sideways.
+  101. THE NORMAL GAME'S OLD SCENES lose their painted arms too: the wedding's crowd turns and leaves fall; in the church the hand on your shoulder becomes a
+      dark shape in the pew behind you that is gone when you turn (no face, nobody else reacts).
