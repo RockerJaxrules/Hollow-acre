@@ -44,12 +44,14 @@ function kp3Fill(){const L=kp3S().lamp;let from='';
   if(!from)return '';L.oil=KP3_FULL;SFX.refill&&SFX.refill();return from;}
 function kp3SetLit(on,quiet){const L=kp3S().lamp;on=on?1:0;if(L.lit===on)return;L.lit=on;if(on&&!quiet)SFX.ignite&&SFX.ignite();KP3.chipK='';KP3.warn=0;v3Tell('lamp',{lit:!!on});}
 function kp3LampAct(){const k=kp3S(),L=k.lamp,need=Math.min(KP3_FULL-1,kp3ToDawn());const sl=kp3Sill();if(sl)faceTo(sl.x,sl.z);
-  if(k.seen.wax===S.day&&!k.seen.waxed){k.seen.waxed=1;kp3Say('A run of cold wax, down the glass. Your lamp burns oil. The wax is on the inside.',4);return;}
-  if(L.lit){if(L.oil>=need){kp3Say(kp3Weeps()?'It’ll burn till morning. There’s a dark ring on the sill, under it.':'It’ll burn till morning.',2.6);return;}const f=kp3Fill();kp3Say(f?'You fill the lamp. '+f:'It won’t last till morning, and there’s no oil in the house.',3,!f);if(!f)SFX.deny&&SFX.deny();return;}
+  // the morning after the face: wax on the glass. You notice it; it never stands in for lighting the lamp (that touch lights it, and the line comes after)
+  const wax=k.seen.wax===S.day&&!k.seen.waxed,see=()=>{k.seen.waxed=1;kp3Say('A run of cold wax, down the glass. Your lamp burns oil. The wax is on the inside.',4);};if(wax&&!kp3LampWants()){see();return;}
+  if(L.lit){if(L.oil>=need){kp3Say(kp3Weeps()?'It’ll burn till morning. There’s a dark ring on the sill, under it.':'It’ll burn till morning.',2.6);return;}const f=kp3Fill();kp3Say(f?'You fill the lamp. '+f:'It won’t last till morning, and there’s no oil in the house. Coyle’s sells it.',3,!f);if(!f)SFX.deny&&SFX.deny();return;}
   let f='';if(L.oil<Math.max(.3,need)&&kp3OilHas())f=kp3Fill();
-  if(L.oil<.05){kp3Say('The lamp’s dry, and there’s no oil in the house.',3,true);SFX.deny&&SFX.deny();return;}
+  if(L.oil<.05){kp3Say('The lamp’s dry, and there’s no oil in the house. Coyle’s sells it.',3,true);SFX.deny&&SFX.deny();return;}
   kp3SetLit(1);const first=!k.seen.lit;k.seen.lit=k.seen.lit||S.day;
   kp3Say(first?'The lamp in the window. It looks out at the hill.':L.oil<need?`Lit. There’s only ${Math.max(1,Math.round(L.oil))} hours in it.`:f?'Lit, and full. '+f:'The lamp’s lit.',3);
+  if(wax)setTimeout(()=>{if(S.mode==='play'&&S.room==='cabin'&&!k.seen.waxed)see();},3200);
   try{if(S.mode==='play')saveGame(true);}catch(e){}}
 const kp3LampWants=()=>{const L=kp3S().lamp;return !L.lit?S.hour>=15||!!(kp3St()&&!st3Done('home')):L.oil<Math.min(KP3_FULL-1,kp3ToDawn())&&kp3OilHas()>0;};
 // it burns by the clock, and gutters before it dies, so you can see it coming from the yard
@@ -172,15 +174,19 @@ function kp3Walk1(n){KP3.dusk1=S.day;kp3Say([,'A letter, worn nearly smooth. An 
   if(n===8){KP3.walk={t:0,i:0,seenT:0,un:0,no:0,from:KP3P.door()};KP3.blind=.55;sputT=Math.max(sputT,.5);KP3.gone=1;v3Tell('bounds',{stone:8,n:8,done:true});v3Tell('hollow',{phase:'gone'});setTimeout(()=>{if(KP3.walk){kp3Say('The post is empty. The ropes are still tied.',3.4,true);fearAdd(10,'dark');}},900);}}
 
 // ================= kept or not. The night is told once, at dawn
+// chapter 3 begins at noon, and Agnes has till ten the next morning to be found: until she's told you what he did, a night costs you a pace and no more
+const kp3Taught=()=>typeof cp3Ch!=='function'||cp3Ch()!==3||!!cp3F('taught3');
 function kp3NightKept(){const k=kp3S(),L=k.lamp,h=S.hour,c=kp3Ch();const lamp=k.stared===S.day||(!!L.lit&&(h<12||L.oil>=30-Math.max(KP3_DUSK,h)-.05));if(k.caughtDay===S.day)return false;return c===1?lamp:c===2?!!kp3Share().laid||k.seen.walk===S.day:lamp&&!kp3Owed();}
 function kp3Reckon(){const k=kp3S(),c=kp3Ch(),d=S.day,ok=kp3NightKept(),all=kp3Bn()===8;k.log[d]=ok?1:0;
   if(c===2)k.near=all||k.seen.walk?0:ok?k.near:d<2?0:Math.min(4,k.near+1);
+  else if(!kp3Taught())k.near=ok?0:1;
   else if(c>=3){if(ok){k.near=0;k.miss=0;k.kept=(k.kept||0)+1;k.good=(k.good||0)+(all?1.5:1);}else{k.miss++;k.near=k.miss>=5&&c>=4?5:Math.min(4,k.miss);}}
   if(k.near&&c>=2){k.round=k.round||[];const q=kp3Spot(k.near);k.round.push([+q.x.toFixed(2),+q.z.toFixed(2),d+1]);while(k.round.length>6)k.round.shift();}
   for(const x in k.log)if(x<d-40)delete k.log[x];return ok;}
 // what the morning says, only when it's something you'd see for yourself from the door
-function kp3Morning(ok){const k=kp3S(),c=kp3Ch();if(c<3)return;if(ok&&!k.seen.kept){k.seen.kept=S.day;kp3Say('The stone on the hill is bare, and clean.',3.4);}
-  else if(k.near&&!k.seen['n'+k.near]){k.seen['n'+k.near]=S.day;kp3Say([,'The scarecrow’s nearer the house than it was.','It’s off the hill. There’s a round of dead grass where it stood.','It’s in the yard.','It’s at the window. It’s facing in.','It isn’t on the hill. It isn’t in the yard.'][k.near],3.6);}}
+// (it's remembered as the day turns, since the face at the glass waits on it; the words wait until you're free to read them)
+function kp3Morning(ok){const k=kp3S(),c=kp3Ch(),say=(t,n)=>{let i=0;const f=()=>{if(S.mode==='play'&&!S.paused&&!(typeof TK3!=='undefined'&&TK3.on))kp3Say(t,n);else if(i++<40)setTimeout(f,700);};setTimeout(f,2600);};if(c<3)return;if(ok&&!k.seen.kept&&kp3Taught()){k.seen.kept=S.day;say('The stone on the hill is bare, and clean.',3.4);}
+  else if(k.near&&!k.seen['n'+k.near]){k.seen['n'+k.near]=S.day;say([,'The scarecrow’s nearer the house than it was.','It’s off the hill. There’s a round of dead grass where it stood.','It’s in the yard.','It’s at the window. It’s facing in.','It isn’t on the hill. It isn’t in the yard.'][k.near],3.6);}}
 
 // ================= something of yours, on its post
 const KP3_HUNG={glove:['your glove',['..kkk...','.kbbbk..','.kbBbkk.','.kbBbbk.','kkbBbbk.','kbkbbbk.','kbbbbbk.','.kbbbk..','.krrrk..','.kkkkk..']],hat:['your hat',['...kkkkk...','..kyyYyyk..','..kyYYyyk..','..krrrrrk..','kkyyYyyyykk','kyyyyyyyyyk','.kkkkkkkkk.']],can:['your watering can',['.....kkk..','kk..kwwwk.','kwkkgggGk.','.kwgggGGkk','..kgggGgkw','..kggGggkw','..kgggggk.','..kkkkkkk.']]};
@@ -203,7 +209,7 @@ function kp3Chip(){const hud=$('hud'),ck=$('clock');if(!hud||!ck)return;let e=KP
 //   level 0 a kept night, or before chapter 3: it stays on its post      1 the lamp's lit but its share's still owed: off its post, on the hill
 //   2 the second night unkept: on the farm, outside your light           3 the third: behind you, and it'll take you      4 on: bolder, and at the window
 // After midnight a neglected night is one worse. Light the lamp and it goes home, whatever the hour
-function kp3Level(){const k=kp3S(),c=kp3Ch();if(c<3||S.hour<20.4||S.bound||KP3.quiet||k.stared===S.day||k.caughtDay===S.day)return 0;const owed=kp3Owed();if(k.lamp.lit)return owed?1:0;
+function kp3Level(){const k=kp3S(),c=kp3Ch();if(c<3||S.hour<20.4||!kp3Taught()||S.bound||KP3.quiet||k.stared===S.day||k.caughtDay===S.day)return 0;const owed=kp3Owed();if(k.lamp.lit)return owed?1:0;
   const n=k.miss+1+(c>=4?1:0);return n<2?0:Math.min(4,n+(S.hour>=24?1:0));}
 // its own ground: the farm. From chapter 4, on the worst nights, the town too
 const kp3Land=(x,z)=>{const h=v3At('farmhouse');return Math.hypot(x-h.x,z-h.z)<44||(kp3Ch()>=4&&kp3Level()>=4);};
@@ -325,7 +331,7 @@ function kp3Cam(fx,fz){const W=KP3.w,n=performance.now(),dt=Math.min(.05,(n-(KP3
 
 // ================= the face at the glass (CH03.md, scene 15). The lamp's out, and it's come to the window. You hold it there with your eyes until it's light
 // when it comes: the lamp dies while you're in, or you've let it go four nights and the window's dark, or the one night the lamp's own seam gives out
-const kp3FaceOk=()=>{const k=kp3S();return kp3Ch()>=3&&k.stared!==S.day&&k.caughtDay!==S.day&&!S.bound&&!KP3.quiet;};
+const kp3FaceOk=()=>{const k=kp3S();return kp3Ch()>=3&&kp3Taught()&&k.stared!==S.day&&k.caughtDay!==S.day&&!S.bound&&!KP3.quiet;};
 // the seam: in chapter 3, the second night after the first one kept. The lamp weeps for two days first, and it can't be your fault
 const kp3Seam=()=>{const k=kp3S();return kp3Ch()===3&&!k.seen.face&&k.seen.kept&&S.day>=k.seen.kept+1&&!k.seen.seamOff;};
 const kp3Weeps=()=>{const k=kp3S();return kp3Ch()===3&&!!k.seen.lit&&!k.seen.face&&!!k.seen.kept;};
@@ -536,6 +542,6 @@ if(V3.on){
       return _s.apply(this,arguments);};}
   // a night slept through: the lamp burns on without you, and the train goes by (night one's own telling is the story's)
   {const _n=newDay;newDay=function(){const L=kp3S().lamp,h=S.hour,all=kp3Bn()===8,ok=kp3Reckon();if(L.lit&&h>=12){L.oil=Math.max(0,L.oil-(30-Math.max(KP3_DUSK,h)));if(L.oil<=0)L.lit=0;}
-      const a=[...arguments];if(!kp3St()&&/scarecrow|knocked|by the ankle|^$/i.test(a[0]||''))a[0]=`Day ${S.day+1}.`;const r=_n.apply(this,a);KP3.h0=S.hour;KP3.day=S.day;KP3.chipK='';kp3Reset();kp3Hint('whistle');v3Tell('kept',{day:S.day-1,ok,all});setTimeout(()=>{if(S.mode==='play')kp3Morning(ok);},2600);if(kp3S().bdoor===S.day-1)setTimeout(()=>{if(S.mode==='play')kp3BackDoor();},700);return r;};}
+      const a=[...arguments];if(!kp3St()&&/scarecrow|knocked|by the ankle|^$/i.test(a[0]||''))a[0]=`Day ${S.day+1}.`;const r=_n.apply(this,a);KP3.h0=S.hour;KP3.day=S.day;KP3.chipK='';kp3Reset();kp3Hint('whistle');v3Tell('kept',{day:S.day-1,ok,all});kp3Morning(ok);if(kp3S().bdoor===S.day-1)setTimeout(()=>{if(S.mode==='play')kp3BackDoor();},700);return r;};}
   {const _g=loadGame;loadGame=function(){kp3Reset();KP3.h0=null;KP3.day=0;KP3.chipK='';return _g.apply(this,arguments);};}
   v3Part('keep3');window.__kp3={share:kp3ShareAct,touch:kp3Touch,reckon:kp3Reckon,S:kp3S,K:KP3,P:KP3P,lamp:kp3Lamp,face:kp3Face,lid:kp3Lid,level:kp3Level,hunt:kp3Hunt,kept:kp3Kept,near:kp3Near,ch:kp3Ch,at:kp3LampAt,act:kp3LampAct,tick:kp3Tick};}

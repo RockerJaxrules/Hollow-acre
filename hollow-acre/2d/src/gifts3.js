@@ -40,7 +40,7 @@ const GF3_ART={
 function gf3Cv(i){return typeof CICO!=='undefined'?CICO['gf3_'+i]:null;}
 
 // ================= left at dawn, after a kept night. The first after one; the rest after two more each. The bounds count for half a night
-function gf3Dawn(d){const g=gf3S();if(!d||!d.ok||kp3Ch()<3)return;g.cr+=d.all?1.5:1;const n=GF3_LIST[g.n];if(!n||g.cur||kp3Ch()<n.ch||g.cr<(g.n?2:1))return;g.cr=0;g.cur={i:g.n,day:S.day};g.n++;v3Tell('gift',{id:n.id,phase:'left'});}
+function gf3Dawn(d){const g=gf3S();if(!d||!d.ok||kp3Ch()<3||!kp3Taught())return;g.cr+=d.all?1.5:1;const n=GF3_LIST[g.n];if(!n||g.cur||kp3Ch()<n.ch||g.cr<(g.n?2:1))return;g.cr=0;g.cur={i:g.n,day:S.day};g.n++;v3Tell('gift',{id:n.id,phase:'left'});}
 function gf3Take(){const g=gf3S(),c=gf3Cur();if(!c||g.cur.got)return;const p=gf3Spot(c.at);startAnim('plant',.55,p,()=>{if(g.cur.got)return;g.cur.got=S.day;addInv(c.id,1);try{updateHud();}catch(e){}v3Tell('gift',{id:c.id,phase:'taken'});gf3Look(c,()=>kp3Say(c.lead,3.6));});}
 function gf3Look(c,cb){const cv=gf3Cv(c.i);openNote(`<div style="text-align:center"><img alt="" src="${cv?cv.toDataURL():''}" style="width:128px;height:128px;image-rendering:pixelated;margin:4px auto 10px;display:block"><p>${c.look}</p></div>`,'Put it in your pocket',()=>{S.paused=false;cb&&cb();});}
 // whoever it belongs to: themselves if they're about, else their own door in the hours they're in
@@ -66,6 +66,8 @@ function gf3Hand(){const due=gf3Due();if(!due.length||GF3.busy)return;GF3.busy=1
       :due.map(n=>({w:'pip',t:n===4?'“Page four. I drew it like a paper doll. That’s what it’s like, though.”':n===5?'“Page five. I’ve put a tick by each one, so you can do them in order.”':kp3S().seen.swung?'“You tried to hit it?” He writes that down. “It’s fine. I needed somebody to.”':'“And that’s eight. Six and seven aren’t finished.”',x:n===5?'happy':'neutral'}));
   const fin=()=>{GF3.busy=0;due.forEach(gf3Page);setTimeout(()=>{if(S.mode==='play'&&!S.paused)gf3Book('pages');try{saveGame(true);}catch(e){}},300);};if(typeof tk3Say==='function')tk3Say(L.map(l=>l.c?l:Object.assign({w:null},l)),fin);else fin();}
 // never went to the store: two days on they're on your step, folded very small, in with the bread
+// in chapter 3 the first three are the story's own errand (ch3_notebook)
+const gf3Quest=()=>typeof cp3On==='function'&&cp3On()&&cp3Ch()===3&&!gf3Has(1);
 const gf3Fold=()=>{const g=gf3S(),d=gf3Due();if(!d.length){g.due=0;return false;}if(!g.due)g.due=S.day;return S.day>=g.due+2&&!S.room&&S.hour>=6&&S.hour<20.3;};
 function gf3FoldTake(){const d=gf3Due();startAnim('plant',.5,KP3P.door(),()=>{d.forEach(gf3Page);gf3S().due=0;kp3Say('Folded very small, in with the bread. It isn’t a drawing. It’s instructions.',3.4);setTimeout(()=>{if(S.mode==='play'&&!S.paused)gf3Book('pages');},900);});}
 // his drawings: a pencil that's been sharpened, on squared paper
@@ -109,7 +111,7 @@ if(V3.on){
   kp3Use({r:1.6,on:()=>!!gf3Near(),at:()=>gf3Near(),label:()=>`Show ${gf3Near()?gf3Near().def.name.split(' ')[0]:''} the ${gf3Cur().i}`,act:gf3Wrong});
   kp3Use({r:1.7,on:()=>!!gf3To(),at:()=>gf3To(),label:()=>`Show ${gf3First(gf3Cur().to)} the ${gf3Cur().i}`,act:gf3Give});
   kp3Use({r:1.4,on:()=>!!gf3Key(),at:()=>KP3P.door(),label:()=>'Try the key in the door',act:gf3KeyTry});
-  kp3Use({r:1.8,on:()=>S.hour>=8&&S.hour<18.2&&gf3Due().length>0,at:()=>{const n=npcById('pip');return n&&n.vis?n:null;},label:()=>'Show Everett where it stood',act:gf3Hand});
+  kp3Use({r:1.8,on:()=>S.hour>=8&&S.hour<18.2&&!gf3Quest()&&gf3Due().length>0,at:()=>{const n=npcById('pip');return n&&n.vis?n:null;},label:()=>'Show Everett where it stood',act:gf3Hand});
   v3On('kept',gf3Dawn);
   {const _d=lifeDrawables;lifeDrawables=function(D){const r=_d.apply(this,arguments);if(S.mode!=='title')try{gf3Draws(D);}catch(e){if(!GF3.err){GF3.err=1;console.error('gifts3',e);}}return r;};}
   {const _oj=openJournal;openJournal=function(){const r=_oj.apply(this,arguments);try{const el=$('noteText'),s=el&&el.querySelector('.jsub');if(s&&kp3S().seen.lit&&!el.querySelector('#gf3Open')){const b=document.createElement('button');b.type='button';b.className='btn';b.id='gf3Open';b.textContent='The Keeper’s book';b.style.margin='6px 0';b.addEventListener('click',e=>{e.stopPropagation();gf3Book(gf3S().pages.length?'pages':'tonight');});s.after(b);}}catch(e){}return r;};}
