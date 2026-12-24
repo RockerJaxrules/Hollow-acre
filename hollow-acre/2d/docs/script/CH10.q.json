@@ -111,7 +111,7 @@
 ],
 "looks": [
  {"at": ["farmhouse", "step"], "label": "Look at the step", "if": {"not": {"past": ["ch10_night", 0]}, "h": [5, 19]}, "say": "Two marks in the frost, side by side. It’s where something tall sat down, with its feet together."},
- {"at": {"r": "cabin", "spr": "in_bed", "dx": 0, "dz": 0.5}, "label": "Sit down with your back to it", "if": {"step": ["ch10_night", 2, 5]}, "play": [["mae", "w", "Sit. Back to it. I’ve got a poker, and a dog, and forty pints. I’ll tell you when it’s light."], ["", "She talks the whole time. She does the flour order. She does it again, with prices."], ["!", "flag", "held10"]]},
+ {"at": {"r": "cabin", "spr": "in_bed", "dx": 0, "dz": 0.5}, "label": "Sit down with your back to it", "if": {"step": ["ch10_night", 2, 5]}, "play": [["mae", "w", "Sit. Back to it. I’ve got a poker, and a dog, and forty pints. I’ll tell you when it’s light."], ["!", "flag", "held10"], ["", "She talks the whole time. She does the flour order. She does it again, with prices."]]},
  {"at": ["farm_lane", "gate"], "label": "Look at the lamp", "if": {"done": "ch10_eggs", "not": {"since": ["light10", 2]}}, "say": "It’s Pastor Hale’s. He’s left it on your gatepost. It’s still lit."}
 ],
 "beats": [
