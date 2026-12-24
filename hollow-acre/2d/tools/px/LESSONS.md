@@ -6597,6 +6597,19 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   head), and a flare must reach two or three pixels out by the hem, to show in black.
 - [P1 B5 clothes b1, the critics] **Row labels on a cold sheet are read**: both critics could read the item names on the
   sheets they read cold. The sheets go to them unlabelled, with the row order in the brief.
+- [P1 B5 clothes b2, the critics] **A puffer's stand collar is in its outline**: without it the neck runs bare from behind
+  down to a straight-cut top, and in front the jacket stops short of the chin. A part over her neck (painted after her
+  head) carries the collar in every facing, lit where the bob lies on it (a dark seam there sat on the hair's value).
+- [P1 B5 clothes b2, the critics] **An armhole line makes a wrap a jacket**: a dark line where the drape over the arm meets
+  the hanging end reads as a sleeve's seam: an open cardigan or a short-sleeved jacket. One fall of cloth from the neck
+  over the arm, its lower edge slanting into the end, no line between them.
+- [P1 B5 clothes b2, the critics] **A border must part from the top by value**: a cream border on an oatmeal top
+  vanishes. A dark line on its inner side makes it read on a light top and a dark one alike. A fringe is a broken,
+  clustered edge (strands in twos with gaps, two rows), not loose dots; and a round 2 can be worse than round 1: then
+  the fix pass starts from round 1.
+- [P1 B5 clothes b3, my own notes] **A low neckline opens only onto her own skin**: between the camisole's straps, down to
+  its top. The top covers the straps and the camisole, so the modesty check holds unchanged and the depth is set by her
+  base, not chosen; with her base locked, the form's shade can only come from the fabric's own edge.
 - [P1 B9 her fear faces and HUD head, measured first] Sun Haven's head crops (portraits/npc_face_icons, 265 native,
   about 30x30, crops of its world sprites; nine read pixel by pixel: Renee, Jordan, Stephen and Faeyon calm, Mateo wide-eyed,
   Slate tired, Frankie angry, Vivi and Maria crying) and its blink strips (npc_animations/*_blink_frames; STUDY AND
