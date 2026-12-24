@@ -114,7 +114,7 @@ const bn3Label=b=>bn3Any(b)?'Collect':b==='work'?'Workbench':b==='furnace'?'Forg
 function bn3Teach(id,quiet){if(!BN3_WHO[id]||bn3S().know[id])return false;bn3S().know[id]=1;const w=BN3_WHO[id],nm=BN3_B[id].name.toLowerCase().replace(/^the /,'');
   if(w[3]&&!S.benches[id]&&!S.benchBag.includes(id)){S.benchBuilt[id]=true;bn3Give('work',[{key:'K:'+id,n:1}]);if(!quiet)toast(`${w[1]} gives you a ${nm}. Hold it and set it down on the farm.`,3.4);}
   else if(!quiet)toast(`${w[1]} shows you how a ${nm} goes together. Build it at Grandpa’s workbench.`,3.4);
-  SFX.note&&SFX.note();v3Tell('lesson',{id:'bench_'+id});return true;}
+  SFX.note&&SFX.note(659,.05);v3Tell('lesson',{id:'bench_'+id});return true;}
 // asked face to face, once the day has come and the story hasn't done it first
 function bn3Ask(id){const s=bn3S();if(id==='hollis'&&inv('jack')>0){takeInv('jack',1);addInv('nails',30);SFX.coin&&SFX.coin();toast('Hollis turns his jack over twice. He gives you a tin of 30 nails for it.',3.2);v3Tell('lesson',{id:'workbench'});return true;}
   if(s.story)return false;for(const b in BN3_WHO){const w=BN3_WHO[b];if(w[0]===id&&S.day>=w[2]&&!bn3Knows(b))return bn3Teach(b);}return false;}

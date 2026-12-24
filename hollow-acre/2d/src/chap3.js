@@ -40,6 +40,11 @@ function cp3Can(q,p,i,k){if(CP3.busy||ST3.busy||!cp3Ch())return false;const st=S
 const cp3Hr=h=>!h||(Array.isArray(h[0])?h.some(q=>S.hour>=q[0]&&S.hour<q[1]):S.hour>=h[0]&&S.hour<h[1]);
 const cp3Has=(k,n)=>k==='P:'?S.basket.length>=n:bn3InBag(k)>=n;
 const cp3HasAll=o=>!o||Object.keys(o).every(k=>cp3Has(k,o[k]));
+// what a step wants: in your bag, or handed over already. A thing this errand gave you itself (or marked one:1, there's only the one) that's neither
+// in the bag nor in a chest can't be got again: an old save closed in the middle of the talk lost it, or it was sold. It counts as given
+const cp3Chest=k=>sto3S().things.reduce((n,T)=>n+(T.s||[]).reduce((m,q)=>m+(q&&q.key===k?q.n:0),0),0);
+const cp3Given=(q,p,k)=>{const st=cp3S().q[q.id];return !!st&&!!p.take&&k in p.take&&k[0]==='I'&&(!!p.one||q.steps.slice(0,st.i).some(x=>[x.fx&&x.fx.give,x.each].some(g=>g&&g[k])))&&bn3InBag(k)+cp3Chest(k)<p.need[k];};
+const cp3Need=(q,p)=>!p.need||Object.keys(p.need).every(k=>cp3Has(k,p.need[k])||cp3Given(q,p,k));
 const cp3Base=()=>({gifts:S.giftsTotal|0,fish:S.fishCaught|0,furn:(S.furnPlaced||[]).length});
 const cp3Kept=()=>{const k=st3S().kept,D=cp3D();return (D&&D.kept||Object.keys(k)).filter(i=>k[i]).length;};
 const CP3_C={any:(v,q)=>v.some(c=>cp3Is(c,q)),all:(v,q)=>v.every(c=>cp3Is(c,q)),not:(v,q)=>!cp3Is(v,q),
@@ -49,7 +54,7 @@ const CP3_C={any:(v,q)=>v.some(c=>cp3Is(c,q)),all:(v,q)=>v.every(c=>cp3Is(c,q)),
   since:([k,n])=>!!cp3S().f['@'+k]&&S.day>=cp3S().f['@'+k]+n,day:([a,b])=>S.day>=a&&S.day<=(b||1e9),h:v=>cp3Hr(v),item:o=>cp3HasAll(o),flag:v=>cp3Arr(v).every(k=>!!cp3F(k)),no:v=>!cp3F(v),
   ripe:v=>tiles.some(t=>t.crop&&t.crop.type===v&&t.crop.stage>=3),kept:n=>cp3Kept()>=n,seen:v=>!!cp3S().seen[v],thing:([k,n])=>sto3S().things.filter(t=>t.k===k).length>=n,
   more:(o,q)=>{const t=q&&cp3S().q[q.id],b=t&&t.b||{},c=cp3Base();return Object.keys(o).every(k=>c[k]-(b[k]|0)>=o[k]);},
-  near:([at,r])=>{const p=cp3Pos(at);return !!p&&cp3Here(at)&&st3Near(p,r);},out:v=>!S.room===!!v,room:v=>S.room===v,bench:v=>!!(S.benches&&S.benches[v]),house:([k,n])=>cp3House(k)>=n,is:v=>!!CP3_IS[v]()};
+  near:([at,r])=>{const p=cp3Pos(at);return !!p&&cp3Here(at)&&st3Near(p,r);},out:v=>!S.room===!!v,room:v=>S.room===v,bench:v=>!!(S.benches&&S.benches[v]),house:([k,n])=>cp3House(k)>=n,nomark:([k,m])=>!(PLACE_MARKS[k]||{})[m],is:v=>!!CP3_IS[v]()};
 // how far a job on the house has got (Nell's mending is night3.js's own; it tells us by notice)
 const cp3House=k=>Math.max((cp3S().house||{})[k]|0,k==='mend'&&typeof nm3S==='function'?nm3S().s|0:0);
 const CP3_IS={nell:()=>typeof NM3!=='undefined'&&!!NM3.on,bench:()=>bn3Stands(),stones:()=>kp3Bn()>=8,walked:()=>!!kp3S().seen.walk,nearer:()=>(kp3S().near|0)>0};
@@ -85,7 +90,7 @@ function cp3Gates(){const s=cp3S();for(const q of cp3All()){if(q.until&&s.q[q.id
 const cp3Main=e=>!!e.q.main&&!e.p.opt;
 // it can be done now: the hour's right, you have what it wants, and it isn't only waiting for the morning
 // ('has' is what a job at the bench is made of: the line doesn't send you there without it)
-const cp3Doable=e=>!e.p.idle&&cp3Hr(e.p.h)&&cp3Is(e.p.if,e.q)&&cp3HasAll(e.p.need)&&cp3HasAll(e.p.has);
+const cp3Doable=e=>!e.p.idle&&cp3Hr(e.p.h)&&cp3Is(e.p.if,e.q)&&cp3Need(e.q,e.p)&&cp3HasAll(e.p.has);
 const cp3Hs=e=>e.p.h?Array.isArray(e.p.h[0])?e.p.h:[e.p.h]:[];
 const cp3Fill=(e)=>String(e.p.g||e.q.t||'').replace(/\{n\}/g,()=>e.p.count==='stones'?kp3Bn():e.p.count==='planks'?nm3S().n:e.p.count?bn3InBag(e.p.count):e.st.n||0);
 const cp3Dry=()=>tiles.filter(t=>t.crop&&!t.gh&&!t.crop.watered&&t.crop.stage<3);
@@ -110,7 +115,7 @@ function cp3Goal(){const D=cp3D();if(!D||!cp3S().start)return ['Grandpa’s prom
   const home=!S.room&&Math.hypot(P.x+25,P.z+26)<45||S.room==='cabin',field=!night&&(cp3Plant()||cp3Water());if(field&&home&&S.hour<12&&!(cur&&cur._f<45))return field;   // and the field first of a morning
   if(cur||near)return line(cur||near);if(field)return field;const o=!night&&by(can.filter(e=>!e.p.opt));if(o)return line(o);
   // something later today: the time can be let go by on the porch
-  let w=null;for(const e of O.filter(cp3Main))for(const h of cp3Hs(e))if(!e.p.idle&&h[0]>S.hour&&(!w||h[0]<w.h)&&cp3Is(e.p.if,e.q)&&cp3HasAll(e.p.need))w={h:h[0],e};
+  let w=null;for(const e of O.filter(cp3Main))for(const h of cp3Hs(e))if(!e.p.idle&&h[0]>S.hour&&(!w||h[0]<w.h)&&cp3Is(e.p.if,e.q)&&cp3Need(e.q,e.p))w={h:h[0],e};
   if(w&&!night&&S.hour>5){CP3.wait=w;const e=w.e,at=cp3Pos(cp3Spots(e.p)[0]);return [e.q.t,`${cp3Fill(e)} There’s time to sit on the porch first.`,st3To(st3At('farmhouse','chair',-1.2,-9.4))];}
   if(!night&&S.hour>=17.4&&S.hour<18&&st3Lit()){CP3.wait={h:18.9};return ['Evening','That’s the day. Sit a while, or turn in.',st3To(st3At('farmhouse','chair',-1.2,-9.4))];}
   if(night||S.hour>=17.4)return st3Lit()?['Night','That’s the day. Go to bed.',st3To(st3Bed(),'cabin')]:['Night','Light the lamp in the window.',st3To(st3LampAt(),'cabin')];
@@ -134,15 +139,15 @@ function cp3Fx(f,q){if(!f)return;const s=cp3S();for(const k of f.flag||[])s.f[k]
   for(const k in f.heart||{})try{addFriend(k,f.heart[k]);}catch(e){}if(f.teach)bn3Teach(f.teach);if(f.odd)st3Odd(f.odd);if(f.fear)try{fearAdd(f.fear,'dark');}catch(e){}if(f.kept)cp3Keep(q);if(f.call&&CP3_FX[f.call])CP3_FX[f.call](q);if(f.hour)S.hour=f.hour;
   if(f.to){const p=cp3Pos(f.to);S.room=null;P.x=p.x;P.z=p.z;P.anim=null;fade(1);setTimeout(()=>fade(0),260);}if(f.say)st3Say(f.say,3);try{updateHud();}catch(e){}if(f.card)cp3Card();}
 function cp3Keep(q){if(q&&q.keep&&!st3S().kept[q.keep]){st3S().kept[q.keep]=S.day;SFX.page&&SFX.page();}}
-function cp3Do(q,p){if(CP3.busy)return;const D=cp3D(),st=cp3S().q[q.id];if(!st)return;CP3.busy=true;CP3.tug=null;cp3Take(p.take);
+function cp3Do(q,p){if(CP3.busy)return;const D=cp3D(),st=cp3S().q[q.id];if(!st)return;CP3.busy=true;CP3.tug=null;   // what it takes is taken in the same breath as the step moves on: closed in the middle of the talk, the game has saved neither
   let ref=p.play;if(p.alt&&cp3Is(p.alt[0],q))ref=p.alt[1];const L=[];if(p.before&&cp3Is(p.before[0],q))L.push(d=>cp3Play(p.before[1],d));if(p.fade)L.push(d=>{fade(1);setTimeout(d,500);});if(p.tell)L.push(d=>cp3Say(p.tell.map(t=>({t})),d,true));
-  if(ref)L.push(d=>cp3Play(ref,d));if(p.then)L.push(d=>CP3_FX[p.then](d));L.push(d=>{if(p.say)st3Say(p.say,3);cp3Next(q);if(p.fade)fade(0);d();});
+  if(ref)L.push(d=>cp3Play(ref,d));if(p.then)L.push(d=>CP3_FX[p.then](d));L.push(d=>{if(p.say)st3Say(p.say,3);cp3Take(p.take);cp3Next(q);if(p.fade)fade(0);d();});
   const run=()=>{const f=L.shift();if(f){CP3.busy=true;f(run);}else CP3.busy=false;};run();}
 function cp3Next(q){const s=cp3S(),st=s.q[q.id];if(!st)return;const p=q.steps[st.i];cp3Fx(p&&p.fx,q);if(!s.q[q.id])return;cp3At(q,st.i+1);}
 function cp3At(q,i){const s=cp3S(),st=s.q[q.id];Object.assign(st,{i,n:0,m:0,d:S.day,b:cp3Base()});CP3.gt=0;CP3.away=0;CP3.tug=null;
   if(i>=q.steps.length){delete s.q[q.id];if(!q.job)s.done[q.id]=S.day;if(s.cur===q.id)s.cur='';if(s.pin===q.id)s.pin='';cp3Keep(q);v3Tell('quest',{id:q.id,phase:'done',i});cp3Gates();}else{v3Tell('quest',{id:q.id,phase:'step',i});if(q.steps[i].skip&&cp3Is(q.steps[i].skip,q)){cp3At(q,i+1);return;}}
   setTimeout(st3Save,300);}
-function cp3Touch(q,p,k){const s=cp3S(),st=s.q[q.id];if(!st||CP3.busy)return;if(!cp3HasAll(p.need)){const n=Object.keys(p.need).find(x=>!cp3Has(x,p.need[x])),w=n==='P:'?'things you’ve grown':bn3Look(n).name.toLowerCase();st3Say(`Not yet. That wants ${p.need[n]} × ${w}, and you’ve ${n==='P:'?S.basket.length:bn3InBag(n)}.`,2.6);SFX.deny&&SFX.deny();return;}
+function cp3Touch(q,p,k){const s=cp3S(),st=s.q[q.id];if(!st||CP3.busy)return;if(!cp3Need(q,p)){const n=Object.keys(p.need).find(x=>!cp3Has(x,p.need[x])),w=n==='P:'?'things you’ve grown':bn3Look(n).name.toLowerCase();st3Say(`Not yet. That wants ${p.need[n]} × ${w}, and you’ve ${n==='P:'?S.basket.length:bn3InBag(n)}.`,2.6);SFX.deny&&SFX.deny();return;}
   s.cur=q.id;if(p.do==='tug'){cp3Tug(q,p);return;}
   if(p.do==='game'){CP3.busy=true;mg4Run({scene:p.scene,steps:p.steps,reveal:m4ico(p.icon||'wood')},p.name,sc=>{CP3.busy=false;if(sc<.35&&p.low&&(st.n=(st.n||0)+1)<3){cp3Say(cp3Rows(p.low));return;}cp3Do(q,p);},p.icon);return;}
   const go=()=>{if(s.q[q.id]!==st)return;st.n+=p.by||1;st.m|=1<<k;if(p.by&&k)st.n=Math.min(st.n,p.n);if(p.sfx&&SFX[p.sfx])p.sfx==='thud'?SFX.thud(0,.3):SFX[p.sfx]();cp3Give(p.each);const at=cp3Pos(cp3Spots(p)[k]);if(at&&p.anim)burst(at.x,at.z-.1,8,'#c8a468',1,.7,2);CP3.gt=0;if(st.n>=(p.n||1))cp3Do(q,p);};
@@ -168,7 +173,7 @@ function cp3Chapter(n){const s=cp3S();s.ch=n;s.q={};s.jobs={};s.cur=s.pin='';CP3
 
 // ---------------------------------------------------------------- talking: a quest's own words, then what they say after it, then a line while they wait, then their day
 function cp3Talk(n){const D=cp3D();if(!D||CP3.busy)return false;const id=n.def.id,s=cp3S(),K=CP3.kn;if(K&&K.who===id){cp3Knocked();return true;}const O=cp3Open().sort((a,b)=>(b.q.id===s.cur)-(a.q.id===s.cur));
-  for(const e of O)if(e.p.do==='talk'&&e.p.who===id&&cp3Is(e.p.if,e.q)&&cp3HasAll(e.p.need)){s.cur=e.q.id;cp3Do(e.q,e.p);return true;}
+  for(const e of O)if(e.p.do==='talk'&&e.p.who===id&&cp3Is(e.p.if,e.q)&&cp3Need(e.q,e.p)){s.cur=e.q.id;cp3Do(e.q,e.p);return true;}
   for(const q of D.q||[]){const k='L_'+q.id+'_'+id;if(q.later&&q.later[id]&&s.done[q.id]&&!s.seen[k]){s.seen[k]=S.day;cp3Play(q.later[id]);return true;}}
   for(const e of O){const w=e.q.wait&&e.q.wait[id],R=w&&D.b[w]&&D.b[w][2].filter(r=>r[0]===id);if(!R||!R.length)continue;const k='W_'+w+'_'+id,i=s.seen[k]|0;if(i<R.length){s.seen[k]=i+1;cp3Say(cp3Rows([R[i]]));return true;}}
   return cp3Own(n);}
@@ -206,7 +211,7 @@ function cp3Cast(){const D=cp3D(),want={};if(D)for(const c of D.cast||[]){if(!cp
 function cp3Knock(){const D=cp3D(),s=cp3S(),K=CP3.kn;if(K){if(K.gone||!s.q[K.q.id]||!cp3Hr(K.k.h)){const c=ST3.cast[K.who];CP3.kn=null;if(c){const r=st3At('farm_lane','road');st3Walk(K.who,r.x+4,r.z+7,{away:true,fix:1});}}return;}
   if(!D||S.mode!=='play'||CP3.busy)return;for(const q of D.q||[]){const k=q.knock,st=s.q[q.id];if(!k||!st||!cp3Hr(k.h)||(k.day&&S.day<k.day)||(k.since&&!cp3Is({since:k.since}))||(k.step!==undefined&&st.i!==k.step)||(k.again?s.seen['K_'+q.id]===S.day:s.seen['K_'+q.id])||ST3.cast[k.who])continue;
     const p=cp3Pos(k.at);if(!st3Put(k.who,p.x,p.z,'S',{}))continue;CP3.kn={q,k,who:k.who,p};if(S.room==='cabin')for(let i=0;i<3;i++)setTimeout(()=>SFX.thud(0,.22),i*230);return;}}
-function cp3Knocked(){const K=CP3.kn,s=cp3S();if(!K||K.gone)return;K.gone=1;s.seen['K_'+K.q.id]=S.day;cp3Play(K.k.play,()=>{cp3Fx(K.k.fx,K.q);if(K.k.to!==undefined&&s.q[K.q.id])cp3At(K.q,K.k.to);CP3.gt=0;});}
+function cp3Knocked(){const K=CP3.kn,s=cp3S();if(!K||K.gone)return;K.gone=1;cp3Play(K.k.play,()=>{s.seen['K_'+K.q.id]=S.day;cp3Fx(K.k.fx,K.q);if(K.k.to!==undefined&&s.q[K.q.id])cp3At(K.q,K.k.to);CP3.gt=0;});}
 
 // ---------------------------------------------------------------- Tuck: six paces behind you, never in the corn, nor over the low fence by dark
 function cp3Dog(dt){if(!cp3F('tuck')){CP3.dog=null;return;}let d=CP3.dog;const room=S.room||null,stay=!!d&&!room&&!d.room&&((typeof KP3!=='undefined'&&!!KP3.walk)||t3Dist(P.x,P.z)==='corn');
@@ -222,10 +227,17 @@ function cp3DogDraw(X,Y,o){if(typeof tuck3Has==='function'&&tuck3Has()){const si
   const w=o.mv?Math.floor(o.w*4)%2:0;R(-12,-15,20,9,K);R(-11,-14,18,7,A);R(-11,-14,18,2,B);for(const [x,q] of [[-11,w],[-7,1-w],[3,w],[6,1-w]])R(x,-7,3,q?6:7,K);R(6,-21,10,9,K);R(7,-20,7,7,A);R(7,-21,3,7,D);R(14,-17,4,4,K);R(11,-18,1,1,'#f4e8c8');R(-16,-17,5,3,K);}
 
 // ---------------------------------------------------------------- every half second or so: gates, steps that finish by themselves, people, props, the night's small wrong things
-function cp3Slow(){const s=cp3S();if(ST3.b&&ST3.b.id==='promises'&&!s.ch){cp3Chapter(2);}if(st3Is('road')||s.ch)cp3Load(s.ch||2);const D=cp3D();if(!D)return;
+// nobody the chapter needs is lost: somebody out of doors in the day can be seen, and one who has stood still six seconds on the way to
+// somewhere (a barrel in the road, no way over the river) is put where the hour wants them, once you aren't looking
+function cp3Folk(){if(S.mode!=='play'||ST3.only||S.hour<6||S.hour>=19.5||(typeof STG!=='undefined'&&STG))return;for(const n of npcs){const L=LIFE[n.def.id];if(!L||n.loc!=='out'||ST3.cast[n.def.id]||talkingTo===n)continue;
+    if(!n.vis){n.vis=true;CP3.lost=(CP3.lost||[]).concat(n.def.id+' unseen '+S.day+'/'+S.hour.toFixed(1)).slice(-9);}
+    const w=wantFor(n),h=HOMES[L.home],to=w==='home'?h&&h.door:INDOOR[w]?INDOOR[w].door:PL[w];if(!to)continue;const q=n.cp3at||(n.cp3at={x:n.x,z:n.z,k:0});if(Math.hypot(q.x-n.x,q.z-n.z)>.25){q.x=n.x;q.z=n.z;q.k=0;continue;}
+    if(Math.hypot(to[0]-n.x,to[1]-n.z)<(w!=='home'&&!INDOOR[w]&&to[2]||0)+2.5){q.k=0;continue;}if(++q.k<17||!S.room&&onScreen(n.x,n.z,60))continue;q.k=0;CP3.lost=(CP3.lost||[]).concat(n.def.id+' stuck '+S.day+'/'+S.hour.toFixed(1)+' '+n.x.toFixed()+','+n.z.toFixed()+' > '+w).slice(-9);n.loc=null;n.route=null;n.target=null;n.goingHome=false;}}
+function cp3Slow(){const s=cp3S();if(ST3.b&&ST3.b.id==='promises'&&!s.ch){cp3Chapter(2);}if(st3Is('road')||s.ch)cp3Load(s.ch||2);const D=cp3D();if(!D)return;cp3Folk();
   if(!s.start){s.start=1;cp3Fx(D.start);}cp3Gates();cp3Knock();cp3Cast();const O=cp3Open();if((D.q||[]).length&&O.filter(cp3Main).length<=3)cp3Load(s.ch+1);
   for(const id in s.jobs)if(S.day>s.jobs[id]+3){delete s.jobs[id];delete s.q['job_'+id];}
-  if(!CP3.busy&&!ST3.busy&&S.mode==='play'&&!S.paused&&!TK3.on)for(const {q,p,st} of O){if(p.do==='until'&&cp3Is(p.is,q)){cp3Do(q,p);break;}if(p.do==='go'&&cp3Hr(p.h)&&cp3Here(p.at)&&st3Near(cp3Pos(p.at),p.r||3)){cp3Do(q,p);break;}}
+  if(!CP3.busy&&!ST3.busy&&S.mode==='play'&&!S.paused&&!TK3.on)for(const {q,p,st} of O){if(p.skip&&cp3Is(p.skip,q)){cp3At(q,st.i+1);break;}if(/^(use|away)$/.test(p.do)&&st.n>=(p.n||1)){cp3Do(q,p);break;}   // every touch made, and closed before its words were said
+    if(p.do==='until'&&cp3Is(p.is,q)){cp3Do(q,p);break;}if(p.do==='go'&&cp3Hr(p.h)&&cp3Here(p.at)&&st3Near(cp3Pos(p.at),p.r||3)){cp3Do(q,p);break;}}
   if(CP3.kn&&!CP3.kn.gone&&!S.room&&!CP3.busy&&st3Near(CP3.kn.p,2.8))cp3Knocked();
   if(O.some(e=>e.q.wake||e.q.steps.some(p=>p.is&&p.is.is==='walked'))){const k=kp3S();k.seen.bdoor=k.seen.bdoor||-1;}   // the back door is the script's: keep3 doesn't play it by itself
   CP3.props=(D.props||[]).filter(o=>o.spot?(s.q[o.spot[0]]?s.q[o.spot[0]].i<o.spot[1]||(s.q[o.spot[0]].i===o.spot[1]&&!(s.q[o.spot[0]].m>>o.spot[2]&1)):!s.done[o.spot[0]]):cp3Is(o.if)).filter(o=>cp3Here(o.at)).map(o=>Object.assign({o},cp3Pos(o.at)));
@@ -242,38 +254,44 @@ function cp3Grow(L){for(const c of L){if(c.stage>=3||!SEEDS[c.type])continue;con
 if(V3.on){
   {const _i=st3Is;st3Is=function(k){return _i(k)||(cp3Ch()>=2&&!!S.v3.chap.q[k]);};}
   {const _d=st3Done;st3Done=function(k){if(_d(k))return true;const n=cp3Ch();if(!n)return false;return !!S.v3.chap.done[k]||(k==='ch2'&&n>2);};}
-  ST3_ROOMS.promises={includes:()=>true};   // the engine finds its own way out of rooms
-  ST3_CH2=()=>{const now=performance.now();if(now-CP3.gt>240){CP3.gt=now;CP3.g=cp3Goal();}return CP3.g;};
+  // with a chapter's data here the engine finds its own way out of rooms and says what's next; without it (it couldn't be fetched) story3's own days go on
+  {const _r=ST3_ROOMS.promises||[];ST3_ROOMS.promises={includes:k=>!!cp3D()||_r.includes(k)};}
+  {const _c=ST3_CH2;ST3_CH2=()=>{if(!cp3D())return _c();const now=performance.now();if(now-CP3.gt>240){CP3.gt=now;CP3.g=cp3Goal();}return CP3.g;};}
   {const _t=st3Talk;st3Talk=function(n){return _t(n)||(cp3On()&&cp3Talk(n));};}
   {const _b=st3Book;st3Book=function(){const r=_b.apply(this,arguments);if(cp3On()){cp3S().seen.book=S.day;CP3.gt=0;}return r;};}
   {const _h=tk3BookHtml;tk3BookHtml=function(){const h=_h.apply(this,arguments);return cp3On()?cp3BookHtml(h):h;};}
+  {const _g=giftKeys;giftKeys=function(){const L=_g.apply(this,arguments),D=cp3On()&&cp3D();if(!D)return L;const s=cp3S(),no=new Set();for(const q of D.q||[])if(!s.done[q.id])q.steps.forEach((p,i)=>{if(i>=(s.q[q.id]?s.q[q.id].i:0))for(const k in p.take||{})if(k[0]==='I')no.add(k);});return L.filter(k=>!no.has(k));};}   // what an errand still needs isn't offered as a present
   {const _w=wantFor;wantFor=function(n){return cp3Ch()>=2&&cp3Want(n)||_w.apply(this,arguments);};}
   {const _s=spend;spend=function(n){return _s.call(this,cp3F('sharp')?n*.85:n);};}
   {const _n=newDay;newDay=function(){const L=[];for(const t of tiles)if(t.crop&&!t.gh&&t.crop.watered)L.push(t.crop);const r=_n.apply(this,arguments);try{cp3Grow(L);}catch(e){console.error('chap3',e);}return r;};}
   {let t=0;const _u=update;update=function(dt){const r=_u.apply(this,arguments);if((t-=dt)<=0){t=.5;cp3Still();}if(st3Has()&&ST3.b&&S.mode!=='title')cp3Tick(dt);return r;};}
   // a lesson the script gives is given when the script gives it, not at the first hello
   if(typeof bn3Ask==='function'){const _a=bn3Ask;bn3Ask=function(id){const D=cp3On()&&cp3D(),s=D&&cp3S();if(D&&id!=='hollis')for(const q of D.q||[])if(!s.done[q.id])for(const p of q.steps)if(p.fx&&p.fx.teach&&BN3_WHO[p.fx.teach]&&BN3_WHO[p.fx.teach][0]===id&&!bn3Knows(p.fx.teach))return false;return _a.apply(this,arguments);};}
-  {const _n=SFX.note;SFX.note=function(f,v,n){return _n.call(this,f||659,v||.05,n);};}   // the bench's lesson asks for a note and doesn't say which
   v3On('house',d=>{if(!d||!S.v3||!S.v3.chap)return;const s=cp3S();(s.house=s.house||{})[d.k]=Math.max(s.house[d.k]|0,d.step===undefined?1:d.step|0);CP3.gt=0;});
   // Nell's two talks are night3.js's own; the words are the script's
   if(typeof nm3Talk==='function'){const _m=nm3Talk;nm3Talk=function(n){const D=cp3On()&&cp3D(),b=D&&D.mend&&D.b[D.mend[nm3S().s===3?1:0]];if(!b||CP3.busy)return b?false:_m.apply(this,arguments);const _t=tk3Say;tk3Say=function(q,done,o){return _t(cp3Rows(b[2][0]),done,o);};try{return _m.apply(this,arguments);}finally{tk3Say=_t;}};}
+  // the farm waits while a question's on the screen: X pressed again at the bed slept through the night with the question still up, and it lay over the morning
+  {const _q=askFirst;askFirst=function(h,yes,no,a,b){if(S.mode!=='play')return _q.apply(this,arguments);if(!$('askFirst'))CP3.askP=S.paused;S.paused=true;const back=f=>()=>{S.paused=CP3.askP;if(f)f();};return _q.call(this,h,yes,no,back(a),back(b));};}
+  // the errand's indoors: that door lets you in, whether or not whoever lives there has got home yet (till eight, when nobody opens)
+  for(const it of interact){let l='';try{l=typeof it.label==='function'?it.label():'';}catch(e){}if(l!=='Knock')continue;const _a=it.act;
+    it.act=function(){const e=cp3Ch()&&CP3.cur,w=e&&S.hour<20&&cp3Hr(e.p.h)?cp3Where(e):null,o=w&&w.room&&ROOMS[w.room]&&ROOMS[w.room].out;if(o&&!S.room&&Math.hypot(o.x-it.x,o.z-it.z)<2){enterRoom(w.room);return;}return _a.apply(this,arguments);};}
   // what the goal line asks for comes first, whichever way you face: the bellows, and not "Look" at the wall behind them
   {const _c=computeContext;computeContext=function(){const c=_c.apply(this,arguments);if(!cp3Ch()||S.mode!=='play'||CP3.busy||ST3.busy||(typeof PLACE!=='undefined'&&PLACE.on))return c;const e=CP3.cur;
     if(e&&e.p.do==='talk'&&c){const n=npcById(e.p.who),t=cp3Who(e.p.who);if(n&&n.vis!==false&&t&&(t.room||null)===(S.room||null)&&st3Near(t,1.8))return {label:'Talk',ok:true,act:()=>talk(n)};return c;}   // two of them at one spot, or a counter between you: the one you came for
     return cp3Goalward(c);};}
-  v3On('dawn',()=>{if(!cp3On())return;CP3.gt=0;try{cp3Gates();}catch(e){}if(!cp3D()||!cp3Open().some(e=>e.q.wake&&e.st.i===0))return;const b=st3Bed();S.room='cabin';P.x=b.x+1.1;P.z=b.z;P.dir='S';S.hour=6.3;cp3S().cur=cp3Open().find(e=>e.q.wake).q.id;});
+  v3On('dawn',()=>{if(!cp3On())return;CP3.gt=0;try{cp3Gates();}catch(e){}const e=cp3D()&&cp3Open().find(e=>e.p.wake||(e.q.wake&&e.st.i===0));if(!e)return;const b=st3Bed();S.room='cabin';P.x=b.x+1.1;P.z=b.z;P.dir='S';S.hour=typeof e.p.wake==='number'?e.p.wake:6.3;cp3S().cur=e.q.id;});
   // the chair on the porch: let the time go by, till whatever's next
   st3Use({at:()=>st3At('farmhouse','chair',-1.2,-9.4),r:1.3,on:()=>cp3On()&&!S.room&&!CP3.busy&&!ST3.busy&&S.hour>=6&&S.hour<20,label:()=>'Sit a while',act(){const to=CP3.wait?Math.max(CP3.wait.h+.02,S.hour+.2):S.hour+1;S.mode='trans';fade(1);setTimeout(()=>{S.hour=Math.min(20,to);S.mode='play';fade(0);CP3.gt=0;st3Say('You sit a while. The hill doesn’t do anything.',2.4);},700);}});
   document.addEventListener('click',cp3Click);{const c=document.createElement('style');c.textContent=CP3_CSS;document.head.appendChild(c);}
-  // ---- what the chapter puts in the world, the dog, the float on the water, and the lanterns people hold
+  // ---- what the chapter puts in the world, the dog, the float on the water, and the lanterns people have stood on the ground beside them
   {const _l=lifeDrawables;lifeDrawables=function(D,t){_l.apply(this,arguments);if(!cp3Ch()||S.mode==='title')return;
       for(const p of CP3.props){const o=p.o;if(!SPR[o.spr]||!onScreen(p.x,p.z,120)||(S.room||null)!==cp3Room(o.at))continue;D.push({z:p.z,mind:1,draw(){const X=sx(p.x),Y=sz(p.z);if(!o.dy)shadow(X,Y,8);drawSpr(o.spr,X,Y+(o.dy||0));if(o.bed){const x=Math.round(X),y=Math.round(Y);ctx2.fillStyle='#2a1a2a';ctx2.fillRect(x-10,y-7,20,8);ctx2.fillStyle='#8a4a52';ctx2.fillRect(x-9,y-6,18,6);ctx2.fillStyle='#b8747a';for(let i=0;i<4;i++)ctx2.fillRect(x-8+i*5,y-6,2,6);}}});}
       const d=!CUT3.cur&&CP3.dog;if(d&&onScreen(d.x,d.z,30))D.push({z:d.z,mind:1,draw(){shadow(sx(d.x),sz(d.z),9);cp3DogDraw(sx(d.x),sz(d.z),{act:d.act,d:d.d,f:d.f,fast:d.fast,s:d.s,mv:d.mv,w:d.w||0,sit:d.s>1.4&&d.s<14,lie:d.s>=14});}});
       const D2=cp3D();if(D2&&D2.dog&&S.room===cp3Room(D2.dog)&&!cp3F('tuck')&&!CUT3.cur){const p=cp3Pos(D2.dog);D.push({z:p.z-.3,mind:1,draw(){cp3DogDraw(sx(p.x),sz(p.z)-8,{d:-1,lie:1});}});}
-      if(S.room==='cabin'&&D2){const p=CP3_AT.backdoor();if(cp3Open().some(e=>e.q.wake))D.push({z:p.z-1.2,mind:1,draw(){const X=Math.round(sx(p.x)),Y=Math.round(sz(p.z-.75));ctx2.fillStyle='#140c08';ctx2.fillRect(X-14,Y-52,28,53);ctx2.fillStyle='#5a3a22';ctx2.fillRect(X-12,Y-50,24,50);ctx2.fillStyle='#3e2716';for(let i=0;i<3;i++)ctx2.fillRect(X-6+i*6,Y-50,1,50);ctx2.fillStyle='#c8a050';ctx2.fillRect(X+7,Y-26,3,3);ctx2.fillStyle='#d8dce0';ctx2.fillRect(X-12,Y-1,24,2);ctx2.fillStyle='#140c08';ctx2.fillRect(X-6,Y-1,3,2);ctx2.fillRect(X+3,Y-1,3,2);}});}
-      const T=CP3.tug;if(T){T.dip=Math.max(0,(T.dip||0)-1/60);D.push({z:T.z,mind:1,draw(){const X=Math.round(sx(T.x)),Y=Math.round(sz(T.z)+(T.dip>0?3:Math.sin(t*3)));ctx2.strokeStyle='rgba(240,236,220,.5)';ctx2.beginPath();ctx2.moveTo(sx(P.x),sz(P.z)-30);ctx2.lineTo(X,Y-4);ctx2.stroke();ctx2.fillStyle='#e8e0d0';ctx2.fillRect(X-2,Y-2,4,3);ctx2.fillStyle='#c03a2a';ctx2.fillRect(X-2,Y-5,4,3);}});}
-      if(!CUT3.cur)for(const id in ST3.cast){const c=ST3.cast[id];if(c.lamp===2&&onScreen(c.x,c.z,40))D.push({z:c.z+.02,mind:1,draw(){drawSpr('t_lamp',sx(c.x)+(c.dir==='W'?-9:9),sz(c.z)-8);}});}
+      if(S.room==='cabin'&&D2){const p=CP3_AT.backdoor();if(cp3Open().some(e=>e.p.at&&e.p.at.is==='backdoor'))D.push({z:p.z-1.2,mind:1,draw(){const X=Math.round(sx(p.x)),Y=Math.round(sz(p.z-.75));ctx2.fillStyle='#140c08';ctx2.fillRect(X-14,Y-52,28,53);ctx2.fillStyle='#5a3a22';ctx2.fillRect(X-12,Y-50,24,50);ctx2.fillStyle='#3e2716';for(let i=0;i<3;i++)ctx2.fillRect(X-6+i*6,Y-50,1,50);ctx2.fillStyle='#c8a050';ctx2.fillRect(X+7,Y-26,3,3);ctx2.fillStyle='#d8dce0';ctx2.fillRect(X-12,Y-1,24,2);ctx2.fillStyle='#140c08';ctx2.fillRect(X-6,Y-1,3,2);ctx2.fillRect(X+3,Y-1,3,2);}});}
+      const T=CP3.tug;if(T){T.dip=Math.max(0,(T.dip||0)-1/60);D.push({z:T.z,mind:1,draw(){const X=Math.round(sx(T.x)),Y=Math.round(sz(T.z)+(T.dip>0?3:Math.sin(t*3)));ctx2.fillStyle='#e8e0d0';ctx2.fillRect(X-2,Y-2,4,3);ctx2.fillStyle='#c03a2a';ctx2.fillRect(X-2,Y-5,4,3);}});}
+      if(!CUT3.cur)for(const id in ST3.cast){const c=ST3.cast[id];if(c.lamp===2&&!c.go&&onScreen(c.x,c.z,40))D.push({z:c.z+.12,mind:1,draw(){drawSpr('t_lamp',sx(c.x)+(c.dir==='W'?-17:17),sz(c.z)+4);}});}
       // one frame of something behind you in the water, and never two
       if(CP3.fl){CP3.fl=0;const X=Math.round(sx(P.x)),Y=Math.round(sz(P.z));D.push({z:1e6-2,mind:1,draw(){ctx2.fillStyle='rgba(6,8,10,.8)';ctx2.fillRect(X-4,Y+16,8,54);ctx2.fillRect(X-12,Y+26,24,3);ctx2.beginPath();ctx2.ellipse(X,Y+76,9,7,0,0,7);ctx2.fill();}});}};}
-  {const _l=lifeLight;lifeLight=function(t,L){_l.apply(this,arguments);if(!cp3Ch()||S.room||L<.06||CUT3.cur)return;for(const id in ST3.cast){const c=ST3.cast[id];if(c.lamp===2&&onScreen(c.x,c.z,70))glowAt(sx(c.x)+9,sz(c.z)-14,44+Math.sin(t*8+c.x)*2,[255,190,110],.8*L);}};}
+  {const _l=lifeLight;lifeLight=function(t,L){_l.apply(this,arguments);if(!cp3Ch()||S.room||L<.06||CUT3.cur)return;for(const id in ST3.cast){const c=ST3.cast[id];if(c.lamp===2&&!c.go&&onScreen(c.x,c.z,70))glowAt(sx(c.x)+(c.dir==='W'?-17:17),sz(c.z)-4,44+Math.sin(t*8+c.x)*2,[255,190,110],.8*L);}};}
   v3Part('chap3');window.__cp3={S:cp3S,D:cp3D,open:()=>cp3Open().map(e=>e.q.id+':'+e.st.i+(cp3Doable(e)?'':'-')),X:CP3,go:(id,i)=>{const q=cp3All().find(x=>x.id===id);cp3S().q[id]=cp3S().q[id]||{};delete cp3S().done[id];cp3At(q,i||0);}};}

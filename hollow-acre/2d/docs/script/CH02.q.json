@@ -46,7 +46,7 @@
   {"do": "use", "at": ["farm_yard", "woodpile", 0, 0.7], "label": "Take two logs", "skip": {"any": [{"is": "bench"}, {"item": {"I:plank": 2}}, {"item": {"I:wood": 1}}]}, "g": "Take two logs from the woodpile.", "fx": {"give": {"I:wood": 2}}},
   {"do": "until", "is": {"any": [{"is": "bench"}, {"item": {"I:plank": 2}}]}, "at": {"is": "bench"}, "g": "Saw two planks on Grandpa’s bench."},
   {"do": "until", "is": {"is": "bench"}, "at": {"is": "bench"}, "g": "Make a new leg and kick it in.", "tell": ["Behind the jack is the old leg, broken. Thirty notches are cut down one side. The last few are crooked."]},
-  {"do": "talk", "who": "hollis", "h": [7, 18], "need": {"I:jack": 1}, "take": {"I:jack": 1}, "g": "Take Hollis his jack.", "play": "ch2_hollis_done", "fx": {"heart": {"hollis": 100}, "give": {"I:nails": 30}, "say": "A tin of 30 nails."}}],
+  {"do": "talk", "who": "hollis", "h": [7, 18], "need": {"I:jack": 1}, "take": {"I:jack": 1}, "one": 1, "g": "Take Hollis his jack.", "play": "ch2_hollis_done", "fx": {"heart": {"hollis": 100}, "give": {"I:nails": 30}, "say": "A tin of 30 nails."}}],
  "knock": {"day": 6, "h": [15.5, 18], "who": "hollis", "at": ["farm_lane", "gate"], "play": "ch2_hollis_knock"}},
 
 {"id": "ch2_promise_ezra", "keep": "ezra", "mine": "Three hens. They only move when I’m not watching. Ezra says that’s hens.",
@@ -189,9 +189,9 @@
  {"spr": "in_oillamp", "at": ["agnes_house", "light", 0, 0.3], "if": {"step": ["ch2_promise_agnes", 1, 2]}},
  {"spr": "bucket", "at": ["pond", "dock_end", 0.9, -0.3], "if": {"step": ["ch2_promise_otto", 0, 1]}},
  {"spr": "sacks", "at": ["farm_yard", "barn", -1.6, 0.4], "if": {"past": ["ch2_promise_ezra", 3]}},
- {"spr": "f2_board", "at": ["square", "board"], "if": {"step": ["ch2_supper", 0, 1]}},
- {"spr": "f2_table", "at": ["square", "table1"], "if": {"any": [{"past": ["ch2_supper_word", 1], "day": [6, 9]}, {"day": [7, 7]}]}}, {"spr": "f2_table2", "at": ["square", "table2"], "if": {"any": [{"past": ["ch2_supper_word", 1], "day": [6, 9]}, {"day": [7, 7]}]}},
- {"spr": "f2_table3", "at": ["square", "table3"], "if": {"any": [{"past": ["ch2_supper_word", 1], "day": [6, 9]}, {"day": [7, 7]}]}}, {"spr": "f2_table4", "at": ["square", "table6"], "if": {"day": [7, 7]}}
+ {"spr": "f2_board", "at": ["square", "board"], "if": {"nomark": ["square", "plan"], "step": ["ch2_supper", 0, 1]}},
+ {"spr": "f2_table", "at": ["square", "table1"], "if": {"nomark": ["square", "plan"], "any": [{"past": ["ch2_supper_word", 1], "day": [6, 9]}, {"day": [7, 7]}]}}, {"spr": "f2_table2", "at": ["square", "table2"], "if": {"nomark": ["square", "plan"], "any": [{"past": ["ch2_supper_word", 1], "day": [6, 9]}, {"day": [7, 7]}]}},
+ {"spr": "f2_table3", "at": ["square", "table3"], "if": {"nomark": ["square", "plan"], "any": [{"past": ["ch2_supper_word", 1], "day": [6, 9]}, {"day": [7, 7]}]}}, {"spr": "f2_table4", "at": ["square", "table6"], "if": {"nomark": ["square", "plan"], "day": [7, 7]}}
 ],
 "looks": [
  {"at": ["farm_yard", "patch7"], "label": "Look", "if": {"no": "seventh", "day": [2, 7]}, "play": [["", "A seventh, by itself, on the hill side. It has no blanket. It isn’t on the list."], ["?", [["Leave it.", []], ["Cut it.", [["!", "flag", "seventh"], ["", "It’s only a pumpkin."]]]]]]},
