@@ -3334,8 +3334,10 @@ THRUST_N = [
 # other tool) keeps the shared table (sample.thrust_frame). The shared tables stay as the axe's locks and parked frames
 # hold them; a tool's own table changes only its own frames
 # the pick facing S: the hit and the follow-through hold the hands at the BELLY (pick round 2: hands meeting at the groin
-# over a spike between the boots read as an inappropriate misread), the ready grip's knot dropped with the body
-THRUST_PICK_S = THRUST_S[:5] + [
+# over a spike between the boots read as an inappropriate misread), the ready grip's knot dropped with the body. This is
+# the PARKED round 3 body (with tools_f.PICK_S_R3), kept under its own name once the finished pick S took the axe's passed
+# S body (THRUST_PICK_S, at the end of this file); the hoe's parked S still swings on it
+THRUST_PICK_S_R3 = THRUST_S[:5] + [
     dict(legs='crouch3', dy=3, arms=[('ready', 'over')], hair='up', head=(0, 1)),
     dict(legs='crouch2', dy=2, arms=[('ready', 'over')], hair='lag'),
 ] + THRUST_S[7:]
@@ -3351,7 +3353,7 @@ THRUST_PICK_W = THRUST_W[:3] + [dict(THRUST_W[3], torso=_LOAD4W)] + THRUST_W[4:]
 # her left boot and nothing runs down between the legs); facing N the shared THRUST_N. Today's hoe sheet draws its own body
 # rows too (a lower wind-up and strike than today's axe and pick), but her reset swing already chops down to the ground in
 # front of her, so the pick's tables serve the hoe; its own names keep the two free to part later
-THRUST_HOE_S = THRUST_PICK_S
+THRUST_HOE_S = THRUST_PICK_S_R3
 # P1 B4 hoe round 2 gave the chop (5-6) the hoe's own arm 'hoechop' (the fists at the front of the waist over a 45
 # degree handle); the critic read that chop as a spade, and round 3 drops it (in the git history)
 # P1 B4 hoe round 3 (the coordinator on the blind round 2: the wind-up moved the arms only, no body weight; 5 read as
@@ -5973,3 +5975,13 @@ THRUST_AXE_S = [
     THRUST_AXE_S_R3[6],
     dict(legs='crouch1', dy=1, arms=[('ax4l1', 'over'), ('ax4r7', 'top'), _AXG]),
 ]
+
+
+# ---- P1 B4 the PICK facing S and N, round 1 of the finished front and back swing (OWNER_QUEUE decision 26): the pick's own
+# S and N body tables (sample.tool_table) ARE the axe's passed S and N tables, frame for frame and pixel for pixel, as the
+# pick's side-on swing is the axe's side-on body: the swing's path, her arms and her fists are the passed ones (the axe S
+# locked at round 4, the axe N at round 5), and only the tool (tools_f PICK['S'], PICK['N']) and its target, a rock, are
+# new. No arm part is changed or added: the pick's handle meets every fist where the axe's did. Facing N the pick had no
+# table of its own before (it swung on the shared THRUST_N); the parked round 3 S body is kept as THRUST_PICK_S_R3
+THRUST_PICK_S = THRUST_AXE_S
+THRUST_PICK_N = THRUST_AXE_N

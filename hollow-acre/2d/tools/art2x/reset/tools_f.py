@@ -1594,11 +1594,12 @@ _PS_SMEAR5 = """
 ........m...
 ........m...
 ........m..."""
-# ---- S (working version): 0 and 7 the striking point on the ground right of her left boot, the haft up into the knot;
+# ---- S (the PARKED round 3 working version, kept as PICK_S_R3 on grids_f THRUST_PICK_S_R3 once the finished S, at the
+#    end of this file, replaced it): 0 and 7 the striking point on the ground right of her left boot, the haft up into the knot;
 #    1 the heft up across her left arm, the head beside her hair (45 degrees); 2-4 the wind-up slanted over her left
 #    shoulder (round 3); 5 the hit in front of her left boot from the belly hands, the smear straight down beside the
 #    hair; 6 a px higher with the body, the head held in the bite, a chip falling
-PICK['S'] = [
+PICK_S_R3 = [
     dict(origin=(28, 49), back=None, front=_P_REST_S, tip=(29, 60), smear=None),   # 0
     dict(origin=(29, 26), back=None, front=_put(19, 17, [(_P_H45_W, 5, 0)] + _steps(4, 13, 4, -1)),
          tip=(35, 27), smear=None),   # 1
@@ -1638,13 +1639,14 @@ _N_SMEAR5P = """
 .mmllllllllllllllmm.
 mlllllllllllllllllll
 llllllllllllllllllll"""
-# ---- N (working version; from behind, every part the BACK part, her body hides what it covers): 0 and 7 the striking
+# ---- N (the PARKED round 3 working version, kept as PICK_N_R3 on the shared THRUST_N once the finished N replaced it;
+#    from behind, every part the BACK part, her body hides what it covers): 0 and 7 the striking
 #    point on the ground behind her boots, the back point raised past her left side; 1 her left fist past her outline,
 #    the head beside her (45 degrees); 2-4 the wind-up slanted over her left shoulder (screen left), S's placements
 #    mirrored about her axis (x' = 47 - x), the heads the hand-relit N drawings (round 3); 5 her left arm's hit, the head
 #    landing hidden in front of her, the handle stub going in behind her from her fist, the band over the crown; 6 a px
 #    higher with the body, no tick
-PICK['N'] = [
+PICK_N_R3 = [
     dict(origin=(7, 48), back=_P_REST_N, front=None, tip=(19, 59), smear=None),   # 0
     dict(origin=(0, 31), back=_P_H45, front=None, tip=(12, 32), smear=None),   # 1
     dict(origin=(13, 0), back=_put(14, 11, [(_H, 8, 10), (_H, 8, 9), (_H, 7, 8), (_H, 6, 7), (_P_WIND_N, 0, 0)]),
@@ -3638,4 +3640,198 @@ AXE['S'] = [
          tip=(25, 62), smear=None),   # 6
     dict(origin=(8, 34), back=None, front=_put(20, 13, [(_HX_R, 0, 0)] + _steps(14, 10, 3, 1)), tip=(10, 42),
          smear=None),   # 7
+]
+
+
+# ==================================================================================================================
+# THE PICK FACING S AND N, round 1 of the finished front and back swing (P1 B4; OWNER_QUEUE decision 26: drawn straight to
+# pixels on the AXE's passed S and N bodies, as the pick's side-on swing uses the axe's side-on body: grids_f
+# THRUST_PICK_S = THRUST_AXE_S and THRUST_PICK_N = THRUST_AXE_N, pixel for pixel, so the swing's path, her arms and her fists
+# are the passed ones and only the tool and its target are new). The parked round 3 S and N stay above as PICK_S_R3 and
+# PICK_N_R3. Every pixel hand-typed.
+#   - ONE HEAD, the locked E and W pick's: the arch from an eye boss, two horns drooping to points, 17 px tip to tip, 3 px
+#     of metal at the eye, lit l along its top, b under, the socket s, one point honed e; the handle h M in the outline.
+#     Its views here are that head's own rows (_P_UP, _P_H27, and _P_H27_W's and _P_H45_W's with the honed point typed at
+#     the other end), on handles stepped by hand to her fists. One size in every frame; the grip on the fist in every frame.
+#   - THE HEAD'S OUTER SIDE STAYS UP, as the axe's bit stays on one side: the arch is always the same way up (its horns
+#     droop down the screen). Through the lift and the wind-up the handle hangs below it to her fist; on the strike the
+#     handle runs in BEHIND its top from her fist above it (the tool comes over toward the camera facing S), and from behind
+#     (N) the handle comes up to it from her fist. The STRIKING point is the honed one, at the screen's right in both
+#     facings: up over her hair's shoulder while she carries and lifts it, level at the top, then rolled over and DOWN.
+#   - facing S: 0 the rest, the pick on her right shoulder (the screen's left), the head tilted, its striking point up
+#     toward her crown, clear over the shoulder of her hair, the handle down along her hair to her fist; 1 two rows up; 2
+#     five more, beside her hair; 3 the top: the head level, clear above the left of her crown, the handle down and out to
+#     her fist; 4 the strike (50 ms): the head rolled over (the striking point down) in front of her right shoulder under
+#     her fist, on a 3-row stub of handle, the same lie as the hit; 5 THE HIT: 14 rows straight down: the handle down from
+#     her fist at her hip, the head left of her legs on open ground, its striking horn drooping across her right boot INTO
+#     the rock's top, the point sunk (its last row hidden), the crack, three stone chips; 6 held, she rises a px and her
+#     fist with her, four chips further out; 7 the recovery: the lift's own head tilted back up at her right side, the
+#     handle across to her fist at her waist. NO SMEAR: two were drawn down the outer side of the handle (a wedge and a
+#     2 px path in the faint q) and each read as a thing on the held frame (a pennant, a nail) on all four views; the
+#     3 px drop, the bob's flick, the free arm and the rolled head carry the hit, as facing N.
+#   - facing N (every part the BACK part; her body hides what it covers): 0 the rest, the pick upright at her right (the
+#     screen's right), the head tilted, its back point up over her hair's shoulder and its striking point low and out; 1
+#     five rows up; 2 up and out, the head on the frame's top rows; 3 the head level over the right of her crown; 4 cocked
+#     back, the striking point up; 5 THE HIT: the head rolled 45 degrees, its striking horn drooping straight down into
+#     the rock's top beside her, the point sunk, the crack running back from it across the top, the handle down and in to
+#     her fist under the tip of her bob, two chips thrown up over the rock; 6 held, three chips higher; 7 the head lifted
+#     8 rows, still rolled. NO SMEAR (decision 24: from behind a smear over her hair always reads as something worn).
+#   - THE TARGET is the farm's field stone (spr/lpc/obj/rock_0.png, 26x21, its anchor (13, 14)), by the axe's stump rules
+#     (decision 17) with the rock's own numbers (judge.py ROCK_*): facing S its base 11 px under her feet (the stump's 15
+#     puts the rock's top on her frame's last two rows: it stands 4 rows lower over its base than the stump, 13 against
+#     17, and the tool cannot leave her 48x64 frame), drawn over her, with her front part over it on 5-6; facing N its
+#     centre line 20 px east of her anchor and its base 20 px north of her feet (16 and 17 put its top's middle 2 px from
+#     her hair and 3 rows under the point: the rock is 24 px wide against the stump's 34, and a 17 px head that clears her
+#     hair can only land on the frame's last columns), drawn first.
+#   - THE BITE (5-6), fixed colours of the rock's own, free pixels typed into the tool's part beside the head, never over
+#     a head or handle pixel (so an install can split them out by letter, as the axe's): the crack x, the rock's own
+#     outline dark (#16141c): the hole under the point a px wider than it each side, a crack running out of it; a stone
+#     chip 3x2: its lit face n (the rock's lit top, #968a88) over its underside j (the rock's left face, #746a70), a dark
+#     end t (the rock's deep outline, #1c1a24). No yellow, no single pixels.
+#   - THE TIP on the honed point every frame; on 5-6 where it enters the rock.
+PAL['x'] = '#16141c'      # pick S/N round 1: the crack in the rock's top, the rock's own outline dark; fixed
+PAL['n'] = '#968a88'      # a stone chip's lit face, the rock's lit top; fixed
+PAL['j'] = '#746a70'      # its underside, the rock's left face; fixed
+PAL['t'] = '#1c1a24'      # its dark end, the rock's deep outline; fixed
+FREE_LETTERS += 'xnjt'
+# the lift facing S (0-2): _P_H27's own head (its right, striking, end up; its left end low), on a straight handle
+_PS_LIFT = """
+......ooooooo...
+.....olllllmmoo.
+....olmmmmmmbbeo
+...olmmmbbbboooo
+..olmmbbssoo....
+.olmbboohMo.....
+olmboo.ohMo.....
+ombo...ohMo.....
+omo....ohMo.....
+.o.....ohMo....."""
+# the strike facing S (4-6): the head rolled the other way (_P_H27_W's own head, the honed point typed at its low right
+# end), seen from its outer side: no socket, its underside closed, the handle running in behind its top
+_PS_HIT = """
+...ooooooo......
+.oollllllmo.....
+ollmmmmmmmbo....
+oooobbbbmmmbo...
+....ooobbbmmbo..
+.......ooobbmmo.
+..........oobmmo
+............obeo
+.............oeo
+..............o."""
+_PS_HIT_SUNK = '\n'.join(C.part(_PS_HIT)[:9])    # 5-6: its rows 0-8 over the rock, the point's last row sunk in the hole
+# the recovery facing S (7): the lift's own head, the handle leaving its socket down and right at 27 degrees (two columns
+# a row, its lit edge on top) to her fist at her waist
+_PS_CARRY = """
+......ooooooo.....
+.....olllllmmoo...
+....olmmmmmmbbeo..
+...olmmmbbbboooo..
+..olmmbbssoo......
+.olmbboohhoo......
+olmboo.oMMhhoo....
+ombo....ooMMhhoo..
+omo.......ooMMhhoo
+.o..........ooMMhh
+..............ooMM
+................oo"""
+# the crack facing S: the hole under the point (6 px under a 3 px point), a crack out of it up to the right and down to the
+# left, a fork under it; the rock's lit top left showing on both sides of every row
+_PS_CRACK = """
+..........xx
+....xxxxxx..
+xxxx..xx...."""
+# a stone chip, 3x2: its lit face over its underside, a dark end; and its mirror
+_P_CHIP = 'nnt\njjt'
+_P_CHIPR = 'tnn\ntjj'
+PICK['S'] = [
+    dict(origin=(0, 12), back=None,
+         front=_put(16, 26, [(_PS_LIFT, 0, 0)] + _steps(7, 10, 9, 0) + _steps(8, 19, 3, 0) + _steps(9, 22, 3, 0)
+                    + _steps(10, 25, 1, 0)),
+         tip=(14, 14), smear=None),   # 0
+    dict(origin=(0, 10), back=None,
+         front=_put(16, 26, [(_PS_LIFT, 0, 0)] + _steps(7, 10, 9, 0) + _steps(8, 19, 4, 0) + _steps(9, 23, 3, 0)),
+         tip=(14, 12), smear=None),   # 1
+    dict(origin=(1, 5), back=None, front=_put(16, 24, [(_PS_LIFT, 0, 0)] + _steps(7, 10, 10, 0) + _steps(8, 20, 4, 0)),
+         tip=(15, 7), smear=None),   # 2
+    dict(origin=(10, 0), back=None, front=_put(17, 19, [(_P_UP, 0, 0)] + _steps(6, 8, 6, 0) + _steps(5, 14, 5, -1)),
+         tip=(25, 6), smear=None),   # 3
+    dict(origin=(6, 36), back=None,
+         front=_put(16, 13, _steps(8, 0, 1, 0) + _steps(7, 1, 1, 0) + _steps(6, 2, 1, 0) + [(_PS_HIT, 0, 3)]),
+         tip=(20, 47), smear=None),   # 4
+    dict(origin=(3, 45), back=None,
+         front=_put(37, 19, _steps(8, 0, 4, 0) + _steps(9, 4, 4, 0)
+                    + [(_PS_HIT_SUNK, 4, 8), (_PS_CRACK, 12, 16), (_P_CHIPR, 0, 13), (_P_CHIP, 30, 11), (_P_CHIP, 34, 15)]),
+         tip=(21, 61), smear=None),   # 5
+    dict(origin=(0, 44), back=None,
+         front=_put(44, 20, _steps(10, 0, 3, 0) + _steps(11, 3, 3, 0) + _steps(12, 6, 3, 0)
+                    + [(_PS_HIT_SUNK, 7, 9), (_PS_CRACK, 15, 17), (_P_CHIPR, 0, 11), (_P_CHIP, 37, 9), (_P_CHIP, 41, 15),
+                       (_P_CHIPR, 2, 17)]),
+         tip=(21, 61), smear=None),   # 6
+    dict(origin=(3, 37), back=None, front=_put(18, 12, [(_PS_CARRY, 0, 0)]), tip=(17, 39), smear=None),   # 7
+]
+# the lift from behind (N 0-2): _P_H27_W's own head with the honed point typed at its low right end (the back point up
+# over her hair's shoulder), on a straight handle
+_PN_LIFT = """
+...ooooooo......
+.oollllllmo.....
+ollmmmmmmmbo....
+oooobbbbmmmbo...
+....oossbbmmbo..
+.....ohMoobbmmo.
+.....ohMo.oobmmo
+.....ohMo...obeo
+.....ohMo....oeo
+.....ohMo.....o."""
+# the hit from behind (N 5-7): the head rolled 45 degrees (_P_H45_W's own head, the honed point typed at its low right
+# end), typed for the frame's right edge: its right horn droops a column nearer the eye, so the whole head stays inside
+# the frame and clear of her hair; the handle down and left out of the socket
+_PN_HIT = """
+.oooo........
+ollllooo.....
+.obbmllloo...
+..oobbmmmmo..
+....obbmmmmo.
+....osbbmmmo.
+.....ossbbmmo
+.....ohMobbmo
+....ohMo.obmo
+...ohMo..obeo
+..........oeo
+..........oeo
+...........o."""
+_PN_HIT_SUNK = '\n'.join(C.part(_PN_HIT)[:10])   # 5-6: its rows 0-9 over the rock, the point's last three rows sunk
+# the crack facing N: the hole under the point, on the frame's last columns, a crack running back from it across the top,
+# down and to the left, a px of lit rock between it and the handle, and a fork down from the hole; the rock's lit top left
+# showing in front of the hole and beside every branch
+_PN_CRACK = """
+...xxxx
+..xx.x.
+.xx..xx
+.x....."""
+PICK['N'] = [
+    dict(origin=(32, 11), back=_put(16, 23, [(_PN_LIFT, 0, 0)] + _steps(5, 10, 13, 0)), front=None, tip=(46, 18),
+         smear=None),   # 0
+    dict(origin=(32, 6), back=_put(16, 20, [(_PN_LIFT, 0, 0)] + _steps(5, 10, 8, 0) + _steps(6, 18, 2, 0)), front=None,
+         tip=(46, 13), smear=None),   # 1
+    dict(origin=(32, 0), back=_put(16, 16, [(_PN_LIFT, 0, 0)] + _steps(5, 10, 1, 0) + _steps(6, 11, 5, 0)), front=None,
+         tip=(46, 7), smear=None),   # 2
+    dict(origin=(29, 0),
+         back=_put(17, 15, [(_P_UP, 0, 0)] + _steps(6, 8, 3, 0) + _steps(7, 11, 3, 0) + _steps(8, 14, 1, 0)), front=None,
+         tip=(44, 6), smear=None),   # 3
+    dict(origin=(22, 1),
+         back=_put(17, 16, [(_P_H27, 0, 0)] + _steps(10, 10, 2, 0) + _steps(11, 12, 2, 0) + _steps(12, 14, 1, 0)
+                   + _steps(13, 15, 1, 0)),
+         front=None, tip=(36, 3), smear=None),   # 4
+    dict(origin=(35, 12),
+         back=_put(13, 27, _steps(3, 19, 2, 0) + _steps(2, 21, 2, 0) + _steps(1, 23, 2, 0) + _steps(0, 25, 2, 0)
+                   + [(_PN_HIT_SUNK, 0, 9), (_PN_CRACK, 6, 19), (_P_CHIPR, 9, 4), (_P_CHIP, 5, 0)]),
+         front=None, tip=(46, 31), smear=None),   # 5
+    dict(origin=(35, 4),
+         back=_put(13, 35, _steps(3, 27, 2, 0) + _steps(2, 29, 2, 0) + _steps(1, 31, 2, 0) + _steps(0, 33, 2, 0)
+                   + [(_PN_HIT_SUNK, 0, 17), (_PN_CRACK, 6, 27), (_P_CHIPR, 10, 6), (_P_CHIP, 2, 3), (_P_CHIP, 7, 0)]),
+         front=None, tip=(46, 31), smear=None),   # 6
+    dict(origin=(35, 14),
+         back=_put(13, 16, [(_PN_HIT, 0, 0)] + _steps(3, 10, 2, 0) + _steps(2, 12, 3, 0) + _steps(1, 15, 1, 0)),
+         front=None, tip=(46, 24), smear=None),   # 7
 ]

@@ -28,6 +28,10 @@ tool (src/toolfx.js ported, read only: the grip table, the 3x3 majority rotation
 --notool shows the body alone. Thrust clips also get <clip>_<b>_<F>_gametiming.gif (main.js TH over 0.72 s, 400 ms at
 the ready between swings) and, with a tool, today_<clip>_<F>_gametiming.gif and <clip>_<b>_<F>_soil_4x.png (the frames
 over the game's own tilled soil, 1:1, then at 4x).
+P1 B4 pick S and N round 1: thrust_pick's S and N views wear the ROCK the pick breaks (the farm's field stone, the game's
+own art) at the rock's own spots, as the axe's wear the stump (rock_views: <clip>_<b>_<S|N>_rock_1x/_4x.png the main view
+over TODAY's, _rock_grey_4x.png, _rock_night_4x.png, _rock_gametiming.gif, today_<clip>_<S|N>_rock_gametiming.gif and the
+soil view with the rock), and <clip>_<b>_SN_grades_4x.png shows them in the pick's grades (iron, its first, is the drawn one).
 P1 B4 can round 1: thrust_can draws the can per frame where tools_<b>.py has CAN, on a wider canvas (16 px each side, 32
 below) so the engine's water (toolfx.js waterStream, ported) shows landing on the square in front: today's rows with
 today's stamped can and its water, ours with the water from our per-frame tip; its gametiming GIFs use the can's own
@@ -508,17 +512,18 @@ def tool_fx_mask(b, f, k, kind):
     return m
 
 
-def stump_shot(a, ds, fx=None):
+def stump_shot(a, ds, fx=None, png=None, anchor=(18, 18)):
     """a frame (48x64, or padded with PAD) on the stump canvas, the stump at its spot ds px under her feet drawn over her,
-    then the pixels fx (her axe's front part and smear on the hit) over the stump again"""
+    then the pixels fx (her axe's front part and smear on the hit) over the stump again. png, anchor: another target's
+    sprite and its anchor in it (pick S round 1: the rock), the stump's by default"""
     PX, PY = STUMP_PAD
     out = np.zeros((64 + PY + STUMP_BOTTOM, 48 + 2 * PX, 4), np.uint8)
     if a.shape[:2] == (64, 48):
         out[PY:PY + 64, PX:PX + 48] = a
     else:                                       # a padded strip frame (PAD: 8 each side and above)
         out[PY - PAD[1]:PY - PAD[1] + a.shape[0], PX - PAD[0]:PX - PAD[0] + a.shape[1]] = a[:, :]
-    st = np.array(Image.open(STUMP_PNG).convert('RGBA'))
-    x0, y0 = PX + 24 - 18, PY + 60 + ds - 18
+    st = np.array(Image.open(png or STUMP_PNG).convert('RGBA'))
+    x0, y0 = PX + 24 - anchor[0], PY + 60 + ds - anchor[1]
     sl = out[y0:y0 + st.shape[0], x0:x0 + st.shape[1]]
     o = st[..., 3] > 0
     sl[o] = st[o]
@@ -654,13 +659,14 @@ STUMP_N_PAD = (8, 8, 18, 8)                      # her frame on a canvas: left, 
                                                 # frame's right edge at 16 px), bottom
 
 
-def stump_shot_n(a, dx):
+def stump_shot_n(a, dx, dy=None, png=None, anchor=(18, 18)):
     """a frame (48x64, or padded with PAD) on the facing-N stump canvas: the stump first (behind her), its anchor dx px
-    east of hers and STUMP_N_DY px north of her feet, then her whole frame over it"""
+    east of hers and STUMP_N_DY px north of her feet, then her whole frame over it. dy, png, anchor: another distance
+    north, another target's sprite and its anchor in it (pick N round 1: the rock), the stump's by default"""
     L, T, R, B = STUMP_N_PAD
     out = np.zeros((T + 64 + B, L + 48 + R, 4), np.uint8)
-    st = np.array(Image.open(STUMP_PNG).convert('RGBA'))
-    x0, y0 = L + 24 + dx - 18, T + 60 - STUMP_N_DY - 18
+    st = np.array(Image.open(png or STUMP_PNG).convert('RGBA'))
+    x0, y0 = L + 24 + dx - anchor[0], T + 60 - (STUMP_N_DY if dy is None else dy) - anchor[1]
     sl = out[y0:y0 + st.shape[0], x0:x0 + st.shape[1]]
     o = st[..., 3] > 0
     sl[o] = st[o]
@@ -771,6 +777,158 @@ def stump_views_n(b, clip, f, new, today, out):
     for k in range(len(ours)):
         d.text(((gap + k * (W + gap)) * 4, 1), str(k), fill=(236, 232, 222, 255))
     o.save(os.path.join(out, '%s_%s_%s_soil_4x.png' % (clip, b, f)))
+
+
+# ---- P1 B4 pick S and N round 1: the ROCK in the shot (OWNER_QUEUE decision 26: the pick facing S and N is drawn on the
+# axe's passed S and N bodies; its target is placed by the axe's stump rules of decision 17). The pick breaks the farm's
+# field stones (farm.js debris 'rock': rock_0 and rock_1), the mine's ores and the quarry's rocks; the swing is drawn for
+# the farm's field stone, spr/lpc/obj/rock_0.png (26x21, its anchor (13, 14) in spr/lpc/objects.json: its base 6 rows over
+# the sprite's foot, its lit top 12 rows over its base). Today's game stops her as it does at a stump (game.js startAnim's
+# walk-in: 0.3 + 0.34 m from the collision point 0.1 m north of the base): facing S the base 24 px under her feet, facing
+# N 17 px north of them on her centre line. The stump's own spots are WRONG for the rock, measured:
+#   - facing S at 15 px the rock's top outline is on her frame's row 62 and its lit top on rows 63-69: the rock stands 13
+#     rows over its base against the stump's 17, and the tool cannot leave her 48x64 frame, so the point could only touch
+#     the top's back rim. At 11 px (0.34 m) its top outline is on row 58, where the stump's is at 15 px, and its lit top on
+#     rows 59-65: the point enters it on row 61 with the crack on 62-63;
+#   - facing N at 16 px east and 17 px north the top's middle is 2 px from her hair (the rock is 24 px wide against the
+#     stump's 34) and 3 rows under where a pick head that clears her hair can reach. At 20 px east and 20 px north (0.63 m
+#     each way) the lit top lies on her frame's rows 28-34, its middle at x 43, and the point lands on it at x 45-47 with
+#     lit top on both sides. |dx| = |dz|, so the game's own facing (dirOf) still says N from that spot.
+# So the thrust_pick S and N views wear the rock at those spots: ours at 11 px (S) and 20, 20 (N), TODAY's at 24 px (S)
+# and on her centre line 17 px north (N); facing S the rock over her but under our pick's front part on 5-6
+ROCK_PNG = os.path.join(ROOT, 'spr', 'lpc', 'obj', 'rock_0.png')
+ROCK_ANCHOR = (13, 14)                           # spr/lpc/objects.json rock_0 ax, ay
+ROCK_DS = {'new': 11, 'today': 24}
+ROCK_OVER = (5, 6)
+ROCK_N_DX = {'new': 20, 'today': 0}
+ROCK_N_DY = {'new': 20, 'today': 17}
+
+
+def tool_metal(grade):
+    """METAL[grade] (src/toolfx.js, read only) as {key: rgb}: what the game recolours TOOL_PAL's s b m l e to; {} for iron"""
+    import re
+    src = open(os.path.join(ROOT, 'src', 'toolfx.js')).read()
+    body = src[src.index('const METAL={'):src.index('const TOOL2_ADJ')]
+    m = re.search(r'\b%s:\{s:\[([^\]]*)\],b:\[([^\]]*)\],m:\[([^\]]*)\],l:\[([^\]]*)\],e:\[([^\]]*)\]\}' % grade, body)
+    return {k: tuple(int(v) for v in m.group(i + 1).split(',')) for i, k in enumerate('sbmle')} if m else {}
+
+
+def tool_graded(b, f, k, kind, grade):
+    """thrust frame k of facing f with the tool drawn per frame in a metal grade (the keys s b m l e recoloured as the game
+    does, every fixed colour as drawn), composed in the game's order; and its front-and-top-smear mask"""
+    m = sample.tools_of(b)
+    pal = dict(m.PAL, **{k2: '#%02x%02x%02x' % v for k2, v in tool_metal(grade).items()})
+    body = C.render(C.compose(sample.thrust_frame(b, f, k, kind)), C.PAL[b])
+    e = sample.tool_parts(b, kind, f, k)
+    part = lambda rows, x, y: C.render(C.compose([(C.part(rows), x, y)]), pal)
+    out = np.zeros_like(body)
+    mask = np.zeros((64, 48), bool)
+    x0, y0 = e['origin']
+    sm = e.get('smear')
+    if sm and sm[3] == 'back':
+        sample.over(out, part(sm[2], sm[0], sm[1]))
+    if e.get('back'):
+        sample.over(out, part(e['back'], x0, y0))
+    sample.over(out, body)
+    if e.get('front'):
+        t = part(e['front'], x0, y0)
+        sample.over(out, t)
+        mask |= t[..., 3] > 0
+    if sm and sm[3] == 'top':
+        t = part(sm[2], sm[0], sm[1])
+        sample.over(out, t)
+        mask |= t[..., 3] > 0
+    return out, mask
+
+
+def rock_views(b, clip, f, new, today, out):
+    """the pick's S or N swing with the rock in the shot, modelled on the axe's stump views:
+      <clip>_<b>_<F>_rock_1x/_4x.png    THE MAIN VIEW: ours at our spot over TODAY's at today's, on the plain light ground and
+                                        on the farm's tilled soil (facing N a tick under each frame at her frame's right edge)
+      <clip>_<b>_<F>_rock_grey_4x.png   the same two rows on the light ground, in grey
+      <clip>_<b>_<F>_rock_night_4x.png  the same two rows on the soil, at night
+      <clip>_<b>_<F>_soil_4x.png        ours on the soil with the rock, numbered (in place of the soil view with no target)
+      <clip>_<b>_<F>_rock_gametiming.gif and today_<clip>_<F>_rock_gametiming.gif: on the soil, at the game's timing"""
+    kind = clip.partition('_')[2]
+    rock = dict(png=ROCK_PNG, anchor=ROCK_ANCHOR)
+    if f == 'S':
+        ours = [stump_shot(a, ROCK_DS['new'], tool_fx_mask(b, f, k, kind) if k in ROCK_OVER else None, **rock)
+                for k, a in enumerate(new)]
+        tod = [stump_shot(a, ROCK_DS['today'], **rock) for a in today]
+        where = ('its base %d px under her feet' % ROCK_DS['new'], '%d px' % ROCK_DS['today'])
+    else:
+        ours = [stump_shot_n(a, ROCK_N_DX['new'], ROCK_N_DY['new'], **rock) for a in new]
+        tod = [stump_shot_n(a, ROCK_N_DX['today'], ROCK_N_DY['today'], **rock) for a in today]
+        where = ('%d px west of its centre line, its base %d px north of her feet' % (ROCK_N_DX['new'], ROCK_N_DY['new']),
+                 'on its centre line, %d px' % ROCK_N_DY['today'])
+    H, W = ours[0].shape[:2]
+    soil = soil_canvas(W, H)
+    on_soil = lambda a: (lambda g: (g.__setitem__(a[..., 3] > 0, a[a[..., 3] > 0]), g)[1])(soil.copy())
+    light = (228, 223, 214)
+    rows = [[on_ground(a, light) for a in ours], [on_ground(a, light) for a in tod],
+            [on_soil(a) for a in ours], [on_soil(a) for a in tod]]
+    labels = ['HER: %s %s with the rock where the new game stops her (%s), light ground' % (clip, f, where[0]),
+              'TODAY: %s %s with the rock where today\'s game stops her (%s), light ground' % (clip, f, where[1]),
+              'HER: the same on the farm\'s tilled soil', 'TODAY: the same on the farm\'s tilled soil']
+    if f == 'N':
+        tick = STUMP_N_PAD[0] + 48
+        for r in rows:
+            for a in r:
+                a[H - 3:H, tick, :3] = (40, 34, 44)        # her frame's right edge (everything she draws stays left of it)
+    for sc in (1, 4):
+        label_rows(rows, labels, sc).save(os.path.join(out, '%s_%s_%s_rock_%dx.png' % (clip, b, f, sc)))
+    label_rows([[C.grey(a) for a in r] for r in rows[:2]], [l + ', in grey' for l in labels[:2]], 4).save(
+        os.path.join(out, '%s_%s_%s_rock_grey_4x.png' % (clip, b, f)))
+    label_rows([[C.night(a) for a in r] for r in rows[2:]], ['HER: %s %s with the rock, on the soil at night' % (clip, f),
+                                                             'TODAY: the same at night'], 4).save(
+        os.path.join(out, '%s_%s_%s_rock_night_4x.png' % (clip, b, f)))
+    durs = [THRUST_REST_MS + THRUST_MS[0]] + THRUST_MS[1:]
+    gif_timed(rows[2], os.path.join(out, '%s_%s_%s_rock_gametiming.gif' % (clip, b, f)), durs)
+    gif_timed(rows[3], os.path.join(out, 'today_%s_%s_rock_gametiming.gif' % (clip, f)), durs)
+    gap = 8
+    w, h = gap + len(ours) * (W + gap), H + 2 * gap
+    im = Image.fromarray(soil_canvas(w, h), 'RGBA')
+    for k, a in enumerate(ours):
+        im.alpha_composite(Image.fromarray(a, 'RGBA'), (gap + k * (W + gap), gap))
+    im = im.resize((w * 4, h * 4), Image.NEAREST)
+    o = Image.new('RGBA', (im.width, im.height + 14), BG)
+    o.alpha_composite(im, (0, 14))
+    d = ImageDraw.Draw(o)
+    for k in range(len(ours)):
+        d.text(((gap + k * (W + gap)) * 4, 1), str(k), fill=(236, 232, 222, 255))
+    o.save(os.path.join(out, '%s_%s_%s_soil_4x.png' % (clip, b, f)))
+
+
+ROCK_GRADES = ('iron', 'steel', 'glass')          # econ.js TOOL_TIER pick: its first grade is iron, the drawn one
+ROCK_GRADE_FRAMES = (0, 3, 5)
+
+
+def rock_grades(b, clip, out):
+    """OWNER_QUEUE decision 14 (a tool is judged at its first grade too): <clip>_<b>_SN_grades_4x.png, the pick's S and N
+    frames 0, 3 and 5 with the rock, in each of the pick's grades as the game recolours them (iron, its FIRST grade and
+    the drawn one, changes no key; steel; glass), on the light ground and on the soil"""
+    kind = clip.partition('_')[2]
+    rock = dict(png=ROCK_PNG, anchor=ROCK_ANCHOR)
+    light = (228, 223, 214)
+    rows, labels = [], []
+    for g in ROCK_GRADES:
+        shots = []
+        for f in 'SN':
+            for k in ROCK_GRADE_FRAMES:
+                a, mk = tool_graded(b, f, k, kind, g)
+                s = stump_shot(a, ROCK_DS['new'], mk if k in ROCK_OVER else None, **rock) if f == 'S' else \
+                    stump_shot_n(a, ROCK_N_DX['new'], ROCK_N_DY['new'], **rock)
+                full = np.zeros((64 + STUMP_PAD[1] + STUMP_BOTTOM, STUMP_N_PAD[0] + 48 + STUMP_N_PAD[2], 4), np.uint8)
+                full[:s.shape[0], :s.shape[1]] = s          # one canvas for both facings (the S shot's height, the N shot's width)
+                shots.append(full)
+        H, W = shots[0].shape[:2]
+        soil = soil_canvas(W, H)
+        on_soil = lambda a: (lambda gr: (gr.__setitem__(a[..., 3] > 0, a[a[..., 3] > 0]), gr)[1])(soil.copy())
+        name = g + (' (the pick\'s FIRST grade, and the drawn one)' if g == ROCK_GRADES[0] else '')
+        rows += [[on_ground(a, light) for a in shots], [on_soil(a) for a in shots]]
+        labels += ['%s: S %s then N %s, light ground' % (name, ', '.join(map(str, ROCK_GRADE_FRAMES)),
+                                                         ', '.join(map(str, ROCK_GRADE_FRAMES))), '%s: the same on the soil' % g]
+    label_rows(rows, labels, 4).save(os.path.join(out, '%s_%s_SN_grades_4x.png' % (clip, b)))
 
 
 # ---- P1 B4 can round 1: the watering can (thrust_can). The game plays it as its own action, not the swing's TH: game.js
@@ -1372,11 +1530,17 @@ def clip_judge(clip, out, dirs, speed=3, looks=None, notool=False):
                             # axe N round 1: the stump behind her, 16 px east of her anchor (decision 17 refined),
                             # and her soil view with it (in place of the soil view with no target)
                             stump_views_n(b, clip, f, new, today, out)
+                        if kind == 'pick' and f in 'SN' and sample.tool_table(b, kind, f):
+                            # pick S and N round 1: the rock in the shot at the rock's own spots (decision 26), and her
+                            # soil view with it (in place of the soil view with no target)
+                            rock_views(b, clip, f, new, today, out)
             all_new.append(new)
         for sc in (1, 4):
             label_rows(srows, labels, sc).save(os.path.join(out, '%s_%s_strips_%dx.png' % (clip, b, sc)))
         label_rows([[C.grey(a) for a in r] for r in all_new], labels[::2], 4).save(os.path.join(out, '%s_%s_grey_4x.png' % (clip, b)))
         label_rows([[C.night(a) for a in r] for r in all_new], labels[::2], 4).save(os.path.join(out, '%s_%s_night_4x.png' % (clip, b)))
+        if per_frame and kind == 'pick' and all(sample.tool_table(b, kind, f) for f in 'SN'):
+            rock_grades(b, clip, out)      # pick S and N round 1: the first grade and the others, with the rock
         made.append('%s_%s_strips' % (clip, b))
     print('wrote', len(made), 'pieces to', out)
 
