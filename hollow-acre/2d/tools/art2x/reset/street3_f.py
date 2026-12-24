@@ -66,6 +66,41 @@ PW, PH, PDX, PFT = 288, 230, 132, 222                                           
 WL0, DK0, DKF, GRD = 200, 200, 208, 217                                                        # where wall meets porch floor, the floor's back and front edges, the ground
 
 
+RUF = ['#50535f', '#69727f', '#7f8993', '#959fa5']                                                 # four greys far enough apart to be told from one another
+
+
+def slates(c, k, y0, courses, tone, seed, wd=11):
+    """slates as a slater lays them: every course a straight line right across, every joint over the middle of the slate below. The lines carry the roof, the joints
+    come second, and the light is tone(x, y), 1 to 3 in RUF, a slate at a time"""
+    ys, xs = grid(c.w, c.h)
+    y = y0
+    for ci, ch in enumerate(courses):
+        x = -(ci % 2) * (wd // 2) - seed % wd
+        while x < c.w:
+            b = k & (ys >= y) & (ys < y + ch) & (xs >= x) & (xs < x + wd)
+            if b.any():
+                t = tone(x + wd / 2, y + ch / 2)
+                c.on(b, RUF[t])
+                c.on(b & (xs == x) & (ys >= y + (0 if t > 1 else 3)), RUF[t - 1])
+                c.on(b & (ys == y + ch - 1), RUF[max(0, t - 2 + (t == 3))])
+            x += wd
+        y += ch
+
+
+def verge(c, ax, ay, half, fall, R, sh, wd=3.2):
+    """the boards down the front edges of a steep gable, measured square to the slope, so no line of them breaks into dots. fall: how far the roof comes down"""
+    ys, xs = grid(c.w, c.h)
+    g = fall / half
+    q = (ys - ay - g * np.abs(xs - ax)) / np.sqrt(1 + g * g)
+    for s_ in (-1, 1):
+        k = (np.abs(xs - ax) <= half) & ((xs < ax) if s_ < 0 else (xs >= ax))
+        c.on(k & (q >= 0) & (q < 1.1), sh[5 if s_ < 0 else 2])
+        c.on(k & (q >= 1.1) & (q < 2.1), OUT)
+        c.on(k & (q >= 2.1) & (q < 2.1 + wd), R[3 if s_ < 0 else 2])
+        c.on(k & (q >= 2.1) & (q < 3.1), R[4 if s_ < 0 else 3])
+        c.on(k & (q >= 2.1 + wd) & (q < 3.1 + wd), OUT)
+
+
 def cushions(c, k, foot_, spots, seed):
     """moss as it grows: round cushions heaped in the gutter (row foot_), light on their upper left.
     spots: (x, half-width, how high)"""
@@ -217,44 +252,36 @@ def _parsonage(lit_):
         c.r(x + 1, 23, x + 2, 29, RED[4])
         c.r(x + 6, 23, x + 6, 29, RED[1])
         c.r(x + 1, 22, x + 6, 22, '#1d1512')
-    a = (np.hypot((xs - 248) / 11, (ys - 184) / 9) <= 1) & (ys <= 184) | rect(w, h, 237, 184, 259, 193)                 # the oven door: iron, low and broad, a stone arch over it, two straps, a bar
-    c.on(ndi.binary_dilation(a, iterations=4) & (ys < 194), STN[3])
-    c.on(ndi.binary_dilation(a, iterations=4) & (ys < 194) & (xs < 246), STN[4])
-    for x in (236, 242, 249, 255, 261):
-        c.on(ndi.binary_dilation(a, iterations=4) & ~a & (ys < 184) & (np.abs((xs - 248) - (x - 248) * (1 + (184 - ys) * .02)) < .6), STN[1])
+    a = (np.hypot((xs - 248) / 11, (ys - 184) / 10) <= 1) & (ys <= 184) | rect(w, h, 237, 184, 259, 193)                # the oven: a brick arch, one iron door with a handle, not quite shut
+    ar = ndi.binary_dilation(a, iterations=4) & (ys < 194)
+    c.on(ar, STN[4])
+    c.on(ar & (xs > 252), STN[3])
+    c.on(ar & (ys <= 184) & (np.degrees(np.arctan2(184 - ys, xs - 248)) % 30 < 5), STN[1])
+    c.on(ar & (ys == 189), STN[1])
     c.on(ndi.binary_dilation(a), OUT)
-    c.on(a, '#3a2f35')
-    c.on(a & (ys < 179), '#4d4147')
-    c.r(248, 175, 248, 193, OUT, a)
-    c.r(249, 176, 249, 193, '#4d4147', a)
-    for y in (181, 188):                                                                                 # straps, each with its three nails
-        for (x0, x1) in ((238, 246), (251, 259)):
-            c.r(x0, y, x1, y + 1, IRN[2], a)
-            c.r(x0, y, x1, y, IRN[3], a)
-            for x in (x0 + 1, x0 + 4, x0 + 7):
-                c.px(x, y, IRN[4], a)
-    c.r(244, 185, 253, 186, OAK[4])                                                                        # a bar of oak across it
-    c.r(244, 185, 253, 185, OAK[5])
-    c.r(244, 187, 253, 187, OUT)
+    c.on(a, IRN[1])
+    c.on(a & (np.hypot((xs - 248) / 11, (ys - 184) / 10) > .84) & (ys < 184) & (xs < 250), IRN[3])                              # its rim, where the light has it
+    c.r(237, 184, 237, 193, IRN[3], a)
+    for y in (181, 189):                                                                                 # two straps running to a point
+        c.r(238, y, 249, y + 1, IRN[3], a)
+        c.r(238, y, 247, y, IRN[4], a)
+        c.r(238, y + 2, 248, y + 2, IRN[0], a)
+    c.box(251, 183, 253, 190, OAK[4])                                                                      # the handle: a bar of wood, so it can be held
+    c.r(251, 184, 251, 189, OAK[5])
+    c.r(256, 178, 256, 193, OUT, a)
+    c.r(257, 178, 258, 193, FIR[2], a)                                                                    # and the warm, down the open side of it
+    c.r(257, 184, 257, 193, FIR[3], a)
     c.box(232, 194, 264, 198, STN[4])                                                                      # its hearthstone
     c.r(233, 195, 263, 195, STN[5])
     c.r(233, 197, 263, 197, STN[2])
-    shade(c, bs & (ys < 176) & (ys > 160) & (np.abs(xs - 248) < 7 + (ys - 160) * .3) & (nz(w, h, 5, 37) > -.5), .66)          # and what smoke gets out
-    if lit_:                                                                                             # banked for the morning
-        c.r(238, 193, 258, 193, LIT[2])
-        c.r(243, 193, 253, 193, LIT[3])
-        c.r(260, 183, 260, 192, LIT[1])
+    c.r(255, 195, 262, 196, '#d9a06a')
+    shade(c, bs & (ys < 172) & (ys > 158) & (np.abs(xs - 248) < 5 + (ys - 158) * .3) & (nz(w, h, 5, 37) > -.5), .66)          # and what smoke gets out
     # ---------------------------------------------------------------- the house: its wall
     wl = rect(w, h, 40, 100, 226, WL0)
     boards(c, wl, ROS, 33, step=6)
     # ---- the main roof: one slope, slates from the church, a long worn tongue under the ridge
     rf = poly(w, h, [(62, 40), (204, 40), (232, 92), (240, 104), (26, 104), (34, 92)])
-    v = np.where(rf, ys - 40, 0)
-    Q_ = quiet(SLT, 2, 3)
-
-    def tone(x, ci):
-        return 4 if ci < 3.2 - abs(x - 92) / 15 else 3
-    Y.shakes(c, rf, v, tone, Q_, (9, 11, 8, 10, 12, 9), (9, 9, 9, 9, 9, 9, 10), 3)
+    slates(c, rf, 43, (9, 9, 9, 9, 8, 9, 8), lambda x, y: 2 if (x - 62) / 160 + (y - 43) / 78 < .62 else 1, 3)
     cushions(c, rf, 104, ((67, 24, 6), (196, 17, 5)), 12)
     c.r(62, 40, 204, 41, SLT[5])                                                                           # the ridge
     c.r(62, 42, 204, 42, SLT[1])
@@ -296,39 +323,39 @@ def _parsonage(lit_):
     c.on(ndi.binary_dilation(gl) & fr, OUT)
     c.on(gl, GLS[0])
     c.on(gl & (ys < 66), GLS[1])
-    for q in range(36):                                                                                 # white curtains, drawn; at night one is held back, by about four fingers
+    for q in range(36):                                                                                 # white curtains, drawn; at night one is held back, by three fingers
         y = 62 + q
-        d = 9 if not lit_ or not 74 < y < 90 else 9 - (3 if 78 < y < 86 else 1)
+        d = 9 if not lit_ or y < 78 else 9 - min(5, (y - 76) // 2) if y < 89 else min(9, 4 + (y - 88))
         c.r(ax - 10, y, ax - 10 + d, y, CRM[2], gl)
         c.r(ax + 1, y, ax + 10, y, CRM[2], gl)
         for x in (ax - 8, ax - 5, ax + 3, ax + 6, ax + 9):
-            c.px(x, y, CRM[1], gl)
+            if x > ax or x <= ax - 10 + d:
+                c.px(x, y, CRM[1], gl)
         for x in (ax - 7, ax + 4):
             c.px(x, y, CRM[3], gl)
     if lit_:
-        c.grid(ax - 3, 79, "ss.\nsss\nss.\nsss\nss.", {'s': '#d8b49a'}, gl)
+        for y in (83, 85, 87):
+            c.r(ax - 5, y, ax - 2, y, '#f0c4a0', gl)
+            c.r(ax - 6, y + 1, ax - 5, y + 1, '#8a6a5c', gl)
     c.r(ax - 10, 76, ax + 10, 76, CRM[3], gl)
     c.r(ax - 10, 77, ax + 10, 77, CRM[1], gl)
     c.box(ax - 16, 99, ax + 16, 103, CRM[3])
     c.r(ax - 15, 100, ax + 15, 100, CRM[4])
     # its boards, cut in a row of drops; a spike on the point
     t = Cv(w, h)
-    barge(t, ax, ay, half, fn, 4, CRM, SLT)
-    for s_ in (-1, 1):
-        for d in range(5, half - 6, 6):
-            x, y = ax + s_ * d, int(top[0, ax + d]) + 8
-            t.grid(x - 2, y, "ddddd\nodddo\n.odo.\n..o..", {'o': OUT, 'd': CRM[3 if s_ < 0 else 2]})
+    verge(t, ax, ay, half, 82, CRM, SLT)
+    pn = gw & (ys < 49)                                                                                  # boarded across under the point, one round hole through it
+    t.on(pn & ~t.m, CRM[2])
+    t.on(pn & (ys == 47) & (t.a[..., 3] > 0) & (np.abs(xs - ax) < 11), CRM[1])
+    t.on(gw & (ys == 48), OUT)
+    t.on(ell(w, h, ax, 42, 2.6, 2.6), OUT)
     t.a[109:] = 0
     t.on(t.m & (ys == 108) & (np.abs(xs - ax) > 42), OUT)
     c.over(t)
     f = Cv(w, h)
-    f.grid(ax - 3, ay - 23, "...a...\n...a...\n..aab..\n...b...\n..aab..\n.aaabb.\n..aab..\n..aab..\n..aab..\n..aab..\n..aab..", {'a': CRM[4], 'b': CRM[2]})
+    f.grid(ax - 4, ay - 24, "...aab...\n...aab...\n...aab...\naaaaaaaab\nbaabaabbb\n...aab...\n...aab...\n...aab...\n...aab...\n...aab...\n..aaabb..\n..aaabb..\n.aaaabbb.", {'a': CRM[4], 'b': CRM[2]})
     W.ring_out(f)
-    f.a[ay - 12:] = 0
-    c.over(f)
-    f = Cv(w, h)                                                                                        # and what hangs from it
-    f.grid(ax - 3, ay + 6, ".aabb..\n.aabb..\n.aabb..\n..ab...\n.aabb..\n..ab...".replace('..\n', '..\n'), {'a': CRM[4], 'b': CRM[2]})
-    W.ring_out(f)
+    f.a[ay - 11:] = 0
     c.over(f)
     # ---------------------------------------------------------------- under the porch: everything a step down
     sh = wl & (ys > 146)
@@ -355,12 +382,13 @@ def _parsonage(lit_):
         for z in range(3):
             c.on(g & (q == z), LIT[(4, 3, 2)[z]])
     B_ = (OAK[2], OAK[4]) if not lit_ else (OAK[1], OAK[2])
-    c.r(176, 164, 208, 164, B_[0], g)                                                                       # a rail of pans
-    for (x, r) in ((179, 3), (195, 4), (204, 3)):
-        e = ell(w, h, x + r, 167 + r, r + .5, r + .5)
-        c.on(e & g, '#a8622e' if not lit_ else '#8a4a2c')
-        c.on(e & g & (xs + ys < x + 167 + r * 1.4), '#e0a060' if not lit_ else '#c8783a')
-        c.r(x + r, 164, x + r, 167, B_[0], g)
+    for x in (180, 187, 199):                                                                             # a shelf of plates, stood on edge, and the blue jug
+        e = ell(w, h, x, 167, 3.2, 3.2)
+        c.on(e & g, CRM[4] if not lit_ else CRM[2])
+        c.on(e & g & (xs + ys > x + 169), CRM[2] if not lit_ else CRM[1])
+    c.grid(203, 164, "bbb..\nbcb.b\nbcbbb\nbcb..\nbbb..\nbbb..\nbbb..", {'b': '#54708c' if not lit_ else '#8a4a2c', 'c': '#7f9cb0' if not lit_ else '#a8622e'}, g)
+    c.r(176, 171, 208, 171, B_[1], g)
+    c.r(176, 172, 208, 172, B_[0], g)
     c.r(176, 180, 208, 181, B_[1], g)                                                                       # the rack
     for x in (177, 187, 199):
         c.grid(x, 175, ".ddeed.\nddddddc\ncddccbb\nbbbbbbb\nbbbbbbb", {'b': CRU[1] if not lit_ else CRU[0], 'c': CRU[2] if not lit_ else CRU[1], 'd': CRU[3] if not lit_ else CRU[1], 'e': CRU[4] if not lit_ else CRU[2]}, g)
@@ -381,14 +409,24 @@ def _parsonage(lit_):
     c.on(ndi.binary_dilation(fl), OUT)
     c.on(fl, GLS[1] if not lit_ else DIM[2])
     c.on(fl & (ys < 163), GLS[2] if not lit_ else DIM[1])
-    c.r(132, 157, 132, 173, RED[1], fl)
+    c.r(131, 157, 132, 173, RED[1], fl)                                                                    # its bars make a cross; they were made to
+    c.r(120, 164, 144, 165, RED[1], fl)
     for x0 in (122, 134):                                                                                # two tall panels
         c.r(x0, 178, x0 + 8, 195, RED[0])
         c.r(x0 + 1, 179, x0 + 8, 195, RED[2])
         c.r(x0 + 1, 179, x0 + 7, 194, M(RED[1], RED[2], .5))
     c.r(141, 180, 142, 183, BRS[2])
     c.px(141, 180, BRS[3])
-    c.grid(126, 173, "..h..h..h..\n.hh.hh.hhh.\nhhi.hih.hih\nihhihhihhhi\n.ihihhihhi.\n..ihhihhi..\n...ihhhi...\n...crrrc...\n...crrrc...\n...ihhhi...\n..ihhihhi..\n..hi.h.ih..\n.hi..h..ih.\n.i..hi...i.", {'h': HAY[3], 'i': HAY[1], 'r': RED[3], 'c': CRM[4]})                      # a hand of wheat, tied
+    b = Cv(w, h)                                                                                         # by the door, the hymns for Sunday
+    b.on(poly(w, h, [(103, 163), (107.5, 157), (108.5, 157), (113, 163), (113, 180), (103, 180)]), OAK[0])
+    b.on(b.m & (xs == 103), OAK[2])
+    b.on(b.m & (ys < 164) & (xs + ys < 268), OAK[2])
+    N = {'1': ".a.aa..a..a.aaa", '2': "aa...a.a.a..aaa", '3': "aa...a.a...aaa.", '9': "aaaa.aaaa..aaa.", '0': "aaaa.aa.aa.aaaa", '7': "aaa..a.a..a..a."}
+    for (t_, y) in (('23', 165), ('90', 173)):
+        for q, z in enumerate(t_):
+            b.grid(105 + q * 4, y, '\n'.join(N[z][i:i + 3] for i in range(0, 15, 3)), {'a': CRM[4]})
+    W.ring_out(b)
+    c.over(b)
     # ---- the floor, its front, the lattice
     c.r(34, DK0, 232, DKF, DCK[3])
     c.r(34, DK0, 232, DK0 + 1, DCK[1])
@@ -405,12 +443,7 @@ def _parsonage(lit_):
     c.on(edge(rect(w, h, 33, DK0, 233, GRD + 1)) & (ys > DK0), OUT)
     # the porch's roof
     pr = poly(w, h, [(42, 118), (224, 118), (234, 142), (32, 142)])
-    v = np.where(pr, ys - 118, 0)
-    P_ = quiet(SLT, 3, 4)
-
-    def ptone(x, ci):
-        return 4 if ci == 0 and 60 < x < 128 else 2 if x > 216 else 3
-    Y.shakes(c, pr, v, ptone, P_, (10, 9, 11, 8, 12, 9), (8, 8, 9), 6)
+    slates(c, pr, 119, (8, 8, 8), lambda x, y: 3 if x < 178 - (y - 119) * 1.6 else 2 if x < 220 else 1, 7)
     cushions(c, pr, 143, ((208, 15, 7), (150, 7, 3)), 15)
     c.r(42, 118, 224, 118, SLT[1])
     c.on(edge(pr), OUT)
@@ -465,30 +498,24 @@ def _parsonage(lit_):
         t.r(x, 193, x, 205, OAK[3])
     t.r(58, 200, 86, 201, OAK[1])
     W.ring_out(t)
-    if not lit_:
-        t.r(54, 188, 79, 193, CRM[4])                                                                       # a cloth, and this morning's
-        t.r(54, 193, 79, 193, CRM[2])
-        for x in range(56, 79, 6):
-            t.r(x, 194, x + 2, 194, CRM[3])
+    for (x, y, L, K) in ((55, 187, 14, RED[1]), (56, 184, 12, '#3f5a50'), (55, 181, 11, '#4a4060')):                  # hymn books, waiting to go up the hill
+        t.box(x, y, x + L, y + 3, CRM[3])
+        t.r(x, y, x + L, y, K)
+        t.r(x, y + 1, x + 1, y + 2, K)
+        t.r(x + 2, y + 2, x + L - 1, y + 2, CRM[1])
+    t.grid(72, 182, "...hhhhkkk...\n...hhkkkkk...\n...hkkkkkk...\n...hkkkkkk...\n...bbbbbbb...\nhhhhhkkkkkkkk\n.hkkkkkkkkkk.", {'h': '#6b6580', 'k': '#35303e', 'b': '#8a5a3c'})
+    W.ring_out(t)
     c.over(t)
-    if not lit_:
-        for (x, y, v_) in ((53, 190, 0), (62, 190, 1), (71, 190, 0), (58, 185, 1), (67, 185, 0)):
-            loaf(c, x, y, v_)
     p = Cv(w, h)                                                                                        # the one that's spoken for: on a plate by itself, under a cloth
-    p.grid(*((80, 181) if not lit_ else (112, 199)), """
-.....wwwww.....
-...wwwwwwwxx...
-..bwwwwwwwwxb..
-.wbwwwwwwwwxbx.
-.wwbbbbbbbbbxx.
-.wwwwwwwwwwxxx.
-pwwxwwwxwwwxwxp
-.ppwpppwpppwpq.
-..qqqqqqqqqqq..
-""", {'w': '#fffaf0', 'x': CRM[2], 'b': '#7f9cb0', 'p': '#c9d2d6', 'q': '#8a98a4'})
+    X, Y0 = (104, 191) if not lit_ else (137, 198)
+    p.on(ell(w, h, X + 6.5, Y0 + 7, 6.6, 7.4) & (ys < Y0 + 7), '#fffaf0')
+    u = (xs - X) // 2 % 2 + (ys - Y0) // 2 % 2
+    p.on(p.m & (u == 1), '#e09a84')
+    p.on(p.m & (u == 2), RED[3])
+    p.on(p.m & (xs - X + (ys - Y0) * .4 > 11.4), RED[2])
+    p.r(X, Y0 + 7, X + 13, Y0 + 7, '#c9d2d6')
+    p.r(X + 2, Y0 + 8, X + 11, Y0 + 8, '#8a98a4')
     W.ring_out(p)
-    if not lit_:
-        p.a[:, PX[1] - 3:] = 0                                                                           # the post stands before it
     c.over(p)
     if not lit_:                                                                                          # a pie, on the sill to cool
         p = Cv(w, h)
@@ -505,18 +532,12 @@ pwwxwwwxwwwxwxp
         b.r(x, 196, x, 203, HAY[1])
     W.ring_out(b)
     c.over(b)
-    j = Cv(w, h)                                                                                        # a crock with a plate on it, and a basket
+    j = Cv(w, h)                                                                                        # a crock with a plate on it
     j.on(rect(w, h, 178, 193, 188, 204) | ell(w, h, 183, 194, 5.6, 2), CRM[2])
     j.r(178, 193, 180, 204, CRM[3])
     j.r(187, 194, 188, 204, CRM[1])
     j.r(178, 197, 188, 198, '#54708c')
     j.on(ell(w, h, 183, 192, 6.6, 1.8), CRM[4])
-    j.r(196, 197, 210, 205, HAY[1])
-    for y in range(197, 206, 2):
-        for x in range(196 + (y // 2) % 2 * 2, 211, 4):
-            j.r(x, y, x + 1, y, HAY[3])
-    j.r(196, 197, 210, 197, HAY[3])
-    j.grid(197, 193, "..rr..rrr...\n.rsrrrsrrr..\nrrrrrrrrrrrr\nrrrrrrrrrrrr", {'r': RED[2], 's': RED[4]})
     W.ring_out(j)
     c.over(j)
     W.ring_out(c)
@@ -561,11 +582,12 @@ def forge(state='day', fire=None):
         ref.a[:, RW * q:RW * (q + 1)] = _forge(*k).a
     c = _forge(state, fire)
     Y.tidy(ref, [c], 8.0)
-    under(c, RFT, 20, 82)
-    under(c, RFT, 194, 272)
+    open_ = state in ('day', 'late')
+    under(c, RFT, 20, 63 if open_ else 82)
+    under(c, RFT, 213 if open_ else 194, 272)
     shrub(c, 24, RFT + 1, 10, 18, 51)
     shrub(c, 270, RFT + 1, 9, 12, 52)
-    sod(c, RFT, 81, 26, 74, tall=.6)
+    sod(c, RFT, 81, 26, 62 if open_ else 74, tall=.6)
     return c
 
 
@@ -576,8 +598,17 @@ def coals(fire, state='day'):
     return c
 
 
-def burns_forge():
-    return rect(RW, RH, 98, 114, 178, RFT)
+def fire_only(fire, state='day'):
+    """of all that, the part that is fire: it stays as bright when the dark is laid over the rest"""
+    c = coals(fire, state)
+    L_ = Y.lab(c.a[..., :3].reshape(-1, 3)).reshape(RH, RW, 3)
+    hot = np.min([np.linalg.norm(L_ - Y.lab(np.array([Y.rgb(q)]))[0], axis=-1) for q in FIR], axis=0) < 9
+    c.a[~hot] = 0
+    return c
+
+
+def burns_forge(state='day'):
+    return fire_only(FIRE[state], state).m
 
 
 def rubble(c, k, R, seed, course=9, base=3):
@@ -651,8 +682,8 @@ def _forge_(state, fire):
     top = 64 + 6 * np.exp(-((xs - 62) / 26.0) ** 2)
     rf = (ys >= top) & (ys <= 126) & (xs >= 38 - (ys - 62) * .40) & (xs <= 256 + (ys - 62) * .32)
     v = np.where(rf, (ys - top) / np.maximum(1, 127 - top) * 64, 0)
-    Q_ = quiet(TER, 2, 3)
-    tiles(c, rf, v, Q_, lambda x, ci: 4 if ci < 3.4 - abs(x - 58) / 12 else 3, 4)
+    Q_ = [TER[0], M(TER[0], TER[1], .5), M(TER[1], TER[2], .15), M(TER[1], TER[2], .62), M(TER[2], TER[3], .25)]
+    tiles(c, rf, v, Q_, lambda x, ci: 4 if ci < 4.4 - abs(x - 62) / 12 else 3, 4)
     cushions(c, rf, 128, ((40, 24, 10),), 19)
     c.on(rf & (np.floor(ys - top) < 4), TER[4])                                                              # ridge tiles
     c.on(rf & (np.floor(ys - top) < 1), TER[5])
@@ -682,7 +713,7 @@ def _forge_(state, fire):
             ch.r(int(r[0]), y, int(r[0]) + 4, y, M(ASH[4], ASH[5], .3), st)
             q = np.zeros_like(st)
             q[y, int(r[-1]) - 15 - z:] = True
-            shade(ch, q & st, .68)
+            shade(ch, q & st, .60)
     shade(ch, st & (ys < 38), .60)                                                                         # the top of it black, and the black run down a little way, further in the middle
     shade(ch, st & (ys >= 38) & (ys < 50 + 10 * np.exp(-((xs - 220) / 12.0) ** 2) + nz(w, h, 7, 48) * 5), .74)
     for y, x0, x1 in ((38, 202, 242), (62, 195, 249)):
@@ -696,11 +727,25 @@ def _forge_(state, fire):
     ch.r(207, 4, 237, 8, ASH[1])
     ch.r(209, 4, 235, 5, '#120e14')
     W.ring_out(ch)
-    ch.a[122:] = 0
-    ch.r(190, 118, 254, 121, IRN[2])                                                                      # lead round its foot
-    ch.r(190, 118, 232, 118, IRN[4])
+    ch.a[106:] = 0
+    k = rf & poly(w, h, [(250, 66), (270, 92), (270, 116), (258, 116), (250, 106)])                              # what it throws on the tiles
+    shade(c, k, .66)
+    for q in range(5):                                                                                   # lead: a step let in under each course of tile, up both sides of it
+        y = 72 + q * 7
+        for (x0, x1) in ((195 - (y - 62) // 21 - 5, 195 - (y - 62) // 21 - 1), (249 + (y - 62) // 21 + 1, 249 + (y - 62) // 21 + 5)):
+            ch.r(x0, y, x1, y + 6, IRN[2 if x0 < 220 else 1])
+            ch.r(x0, y, x1, y, IRN[4 if x0 < 220 else 2])
+            ch.r(x0, y + 7, x1, y + 7, OUT)
     c.over(ch)
-    c.r(190, 122, 254, 122, OUT)
+    for x in range(187, 257):                                                                            # and an apron of it over the tiles in front, dressed down into them
+        e = 112 + (x // 9 % 2)
+        c.r(x, 105, x, e, IRN[2] if x < 236 else IRN[1])
+        c.px(x, e + 1, OUT)
+    c.r(187, 105, 256, 105, OUT)
+    c.r(187, 106, 235, 106, IRN[4])
+    c.r(187, 105, 187, 112, OUT)
+    c.r(256, 105, 256, 112, OUT)
+    shade(c, rf & (ys > 112) & (ys < 118) & (xs > 188) & (xs < 262), .74)
     # ---------------------------------------------------------------- the gable over the mouth: stone, coped; its own bit of roof behind it
     ax, ay, half = RDX, 44, 58
     fn = lambda d: 84 * np.abs(d) / half
@@ -716,10 +761,12 @@ def _forge_(state, fire):
     c.r(ax + 54, 128, ax + 54, RFT, OUT)
     shade(c, rect(w, h, ax + 55, 127, ax + 63, RFT) & (xs < ax + 63 - (ys < 140) * 0), .70)                            # it stands out a foot from the rest
     cp = Cv(w, h)
+    g = 84 / half
+    q = (ys - ay - g * np.abs(xs - ax)) / np.sqrt(1 + g * g)
     for s_ in (-1, 1):
-        k = (np.abs(xs - ax) <= half) & ((xs < ax) if s_ < 0 else (xs >= ax)) & (ys >= edge_ - 1) & (ys < edge_ + 5)
+        k = (np.abs(xs - ax) <= half) & ((xs < ax) if s_ < 0 else (xs >= ax)) & (q > -.8) & (q < 3.6)
         cp.on(k, ASH[4 if s_ < 0 else 2])
-        cp.on(k & (ys < edge_ + 1), ASH[5 if s_ < 0 else 3])
+        cp.on(k & (q < .5), ASH[5 if s_ < 0 else 3])
         cp.on(k & (np.floor(np.abs(xs - ax)) % 12 == 7), ASH[2 if s_ < 0 else 1])
     for s_ in (-1, 1):                                                                                   # kneelers
         cp.r(ax + s_ * 57 - 5, 125, ax + s_ * 57 + 5, 132, ASH[4 if s_ < 0 else 2])
@@ -747,6 +794,7 @@ def _forge_(state, fire):
     if open_:
         _hearth(k, in_, xs, ys, fire)
         c.over(k)
+        warm(c, vo & ~edge(vo | a), n, fire)
     else:
         for (x0, s_) in ((99, 0), (138, 1)):                                                               # two leaves, plank and iron
             lf = in_ & (xs >= x0) & (xs <= x0 + 39)
@@ -759,29 +807,44 @@ def _forge_(state, fire):
                 x_ = (x0, x0 + 29) if not s_ else (x0 + 10, x0 + 39)
                 c.r(x_[0], y, x_[1], y + 2, IRN[1], lf)
                 c.r(x_[0], y, x_[1], y, IRN[3], lf)
-        brands(c, 110, 156)
         if fire:
-            c.r(137, 116, 138, RFT - 3, FIR[2], in_)
-            c.r(137, 150, 137, 190, FIR[3], in_)
-            c.r(100, RFT - 2, 176, RFT - 1, FIR[1], in_)
-            c.r(120, RFT - 2, 156, RFT - 2, FIR[3], in_)
-            for (x, y0, y1) in ((106, 146, 153), (127, 126, 134), (152, 158, 176), (159, 124, 133), (166, 150, 157)):
-                c.r(x, y0, x, y1, FIR[1], in_)
+            near = lambda y: abs(y - 160)
+            for y in range(116, RFT - 2):                                                                   # first what the seam throws on the boards either side
+                z = 7 - near(y) / 7
+                for x in range(int(137 - z), int(139 + z)):
+                    if in_[y, x] and z > 1:
+                        c.a[y, x, :3] = Y.rgb(M('#%02x%02x%02x' % tuple(int(q) for q in c.a[y, x, :3]), FIR[1], .42 if abs(x - 137.5) < z * .45 else .20))
+            for y in range(124, RFT - 2):                                                                   # then the seam itself
+                z = near(y)
+                c.r(137 if z < 24 else 138, y, 138, y, FIR[4] if z < 7 else FIR[3] if z < 15 else FIR[2] if z < 25 else FIR[1] if z < 34 else FIR[0], in_)
+            for x in range(100, 177):                                                                       # and under the doors, most of it in front of the hearth
+                z = abs(x - 146)
+                c.r(x, RFT - 2, x, RFT - 1, FIR[3] if z < 9 else FIR[2] if z < 19 else FIR[1] if z < 30 else FIR[0], in_)
+            for (x, y0, y1, K) in ((152, 151, 167, 1), (159, 154, 163, 0), (127, 154, 166, 0)):                # joints that have opened, the nearest the brightest
+                c.r(x, y0, x, y1, FIR[K], in_)
         for x in (130, 142):
             c.r(x, 160, x + 3, 169, IRN[2])
             c.r(x, 160, x, 169, IRN[4])
     if open_:                                                                                             # the leaves, folded back on the wall
-        for (x0, s_) in ((66, 0), (191, 1)):
-            lf = rect(w, h, x0, 130, x0 + 19, RFT - 2) & (ys >= 134 + ((x0 + 19 - xs) if s_ else (xs - x0)) * -.35 + 3)
+        for (xh, s_) in ((87, -1), (189, 1)):                                                              # hung at xh, swung out toward us: as tall at every board as when they're shut
+            f = np.clip((xs - xh) * s_ / 22, 0, 1)
+            up = 148 - 33 * np.sqrt(np.clip(1 - (1 - f) ** 2, 0, 1)) + 8 * f
+            lf = ((xs - xh) * s_ >= 0) & ((xs - xh) * s_ <= 22) & (ys >= up) & (ys <= RFT - 2 + 8 * f)
             c.on(ndi.binary_dilation(lf), OUT)
-            c.on(lf, OAK[2 + (not s_)])
-            for x in range(x0, x0 + 20, 6):
-                c.r(x, 128, x, RFT, OAK[1], lf)
-                c.r(x + 1, 128, x + 1, RFT, OAK[3 + (not s_)], lf)
-            for y in (144, 184):
-                c.r(x0, y, x0 + 19, y + 2, IRN[1], lf)
-                c.r(x0, y, x0 + 19, y, IRN[3], lf)
-        brands(c, 69, 152)
+            c.on(lf, OAK[3 if s_ < 0 else 2])
+            for q in range(3, 22, 4):
+                c.on(lf & (xs == xh + s_ * q), OAK[1])
+                c.on(lf & (xs == xh + s_ * q + 1), OAK[4 if s_ < 0 else 3])
+            for y in (150, 188):                                                                        # this is the inside: two ledges and a brace, no iron
+                b = lf & (ys >= y + 8 * f - 4 * (y < 160) * f) & (ys < y + 4 + 8 * f - 4 * (y < 160) * f)
+                c.on(b, OAK[2 if s_ < 0 else 1])
+                c.on(b & ~np.roll(b, 1, 0), OAK[4 if s_ < 0 else 3])
+                c.on(~b & np.roll(b, 1, 0) & lf, OAK[0])
+            b = lf & (np.abs(ys - (190 - 36 * f)) < 2.2) & (ys > 154 + 4 * f) & (ys < 188 + 8 * f)
+            c.on(b, OAK[2 if s_ < 0 else 1])
+            c.on(b & ~np.roll(b, 1, 0), OAK[4 if s_ < 0 else 3])
+            c.on(lf & (f > .93), OAK[5 if s_ < 0 else 3])                                                       # the edge of it, near us
+        brands(c, 68, 158)
     # ---- the name, and a shoe over it
     t = "BRANNOCK"
     b0 = RDX - width(t) // 2
@@ -794,16 +857,20 @@ def _forge_(state, fire):
     W.ring_out(f)
     c.over(f)
     # ---- the board by the left-hand door: eight nails by five, and the wood still pale under each where something hung. One of them's come home
-    c.box(28, 141, 63, 180, OAK[1])
-    c.r(29, 142, 62, 142, OAK[3])
-    for r_ in range(5):
-        for q in range(8):
-            x, y = 31 + q * 4, 145 + r_ * 7
-            c.r(x, y + 1, x, y + 3, OAK[3])
-            c.px(x + 1, y + 4, OAK[3])
-            c.px(x, y, IRN[4])
-    x, y = 31 + 5 * 4, 145 + 2 * 7
-    c.grid(x - 1, y, ".a..\n.b..\n.b..\n.b.b\n.bbb\n..b.", {'a': '#f0f0ea', 'b': IRN[4]})
+    c.box(29, 138, 60, 184, OAK[2])
+    c.r(30, 139, 59, 139, OAK[4])
+    c.r(30, 183, 59, 183, OAK[1])
+    for y in (153, 168):
+        c.r(30, y, 59, y, M(OAK[1], OAK[2], .5))
+    for r_ in range(8):                                                                                  # still forty: a bright head and its shadow, and calm between
+        for q in range(5):
+            x, y = 32 + q * 6, 143 + r_ * 5
+            c.px(x, y, '#d3dade')
+            c.px(x + 1, y + 1, OAK[0])
+    b = Cv(w, h)
+    b.grid(47, 158, "..aa...\n.a..c..\n.a..c..\n..ac...\n..a....\n..a....\n..a...a\n..a...a\n..aa.ac\n...aac.\n...cc..", {'a': '#e6ecec', 'c': IRN[3]})                      # and one hook, come home
+    c.on(np.roll(np.roll(b.m, 1, 0), 2, 1), OAK[0])
+    c.over(b)
     # ---- the slate at the other end: what a thing costs, and when
     c.box(219, 142, 259, 176, OAK[3])
     c.r(220, 143, 258, 143, OAK[5])
@@ -819,13 +886,26 @@ def _forge_(state, fire):
     return c
 
 
+def warm(c, k, n, fire):
+    """the stones round the mouth, as far as the fire can see them: the inner edge of the arch and its two legs"""
+    ys, xs = grid(c.w, c.h)
+    far = (0, .52, 1, 1.3)[fire]
+    if not far:
+        return
+    r = np.hypot(xs - 156, ys - 158)
+    face = np.minimum(np.abs(np.hypot((xs - RDX) / 40, (ys - 148) / 33) - 1) * 34 * (ys <= 148) + 99 * (ys > 148), np.where(ys > 148, np.minimum(np.abs(xs - 98), np.abs(xs - 178)), 99))
+    src = c.a.copy()
+    for (d, w_, q) in ((99, 60, .13), (5.5, 74, .26), (3.0, 60, .42)):
+        b = k & (face < d) & (r + n * 5 < w_ * far) & ~(src[..., :3] == np.array(Y.rgb(OUT))).all(-1)
+        c.a[b, :3] = (src[b, :3] * (1 - q) + np.array(Y.rgb('#e88a3c')) * q).astype(np.uint8)
+
+
 def brands(c, x, y):
     """where he tries an iron before he trusts it: burnt into the door"""
     K = '#2a1a18'
-    c.grid(x, y, "k...k\nk...k\n.k.k.\n..k..", {'k': K})
-    c.grid(x + 8, y + 5, ".kk.\nk..k\nk..k\nk..k", {'k': K})
-    c.grid(x + 1, y + 12, "kkk\nk..\nkk.\nk..", {'k': K})
-    c.grid(x + 9, y + 16, "k.k\n.k.\nk.k", {'k': K})
+    c.grid(x + 9, y, "k...k\nk...k\n.k.k.\n..k..", {'k': K})
+    c.grid(x, y + 12, ".kk.\nk..k\nk..k\nk..k", {'k': K})
+    c.grid(x + 1, y + 20, "kkk\nk..\nkk.\nk..", {'k': K})
 
 
 COALS = ("""
@@ -857,20 +937,26 @@ ogoghhiijjjjjjjjjjiiihhgogog..
 oogoogohhihhohhihohhogogoooo..
 .oooooooooooooooooooooooooo...
 """, """
-.............h................
-......h......hh....h..........
-......hh..h.hih...hh...h......
-...h..hih.hhiih.h.hih.hh......
-...hh.hiihhiiiihh.hiihhi.h....
-..hhihiijiihijjiihiijihihh....
-..hiihijjjiijjjiiijjjiiiih....
-.hhijiijkjjjjkkjjjjkkjiijihh..
-.hiijjjkkkjjkkkkjjkkkjjjiihh..
-.hiijkkkkkkkkkkkkkkkkkkjjiihh.
-.ghijjkkkkkkkkkkkkkkkkjjjihhg.
-hghiijjkkkkkkkkkkkkkkkjjiihhg.
-ghhijjjkkkkkkkkkkkkkkjjjiihhgg
-ogohhiijjkkkkjjjkkkjjiiihgogo.
+...............h..............
+........h......i..............
+........h.....hih.....h.......
+...h....ih....hih.....h.......
+...h...hih..h.iih....hi.......
+...hh..hii..hhiiih...hih..h...
+...ihh.iiih.hiijih..hiih..h...
+..hiih.ijihhhijjihh.hiji.hh...
+..hiiihijjihiijjjihhiijihih...
+.h.iijiijjiiijjkjjiiijjiiih.h.
+.hhijjijjkjiijkkkjiijjkjiiihh.
+.hiijkjjkkjjjjkkkkjjjkkjjiiih.
+.hiijkkjkkkjjkkkkkkjjkkkjjiih.
+..hijkkkkkkkkkkkkkkkkkkkkjiih.
+.hiijkkkkkkkkkkkkkkkkkkkkjjih.
+.hiijjkkkkkkkkkkkkkkkkkkjjiihh
+.ghijjkkkkkkkkkkkkkkkkkjjjihhg
+hghiijjjkkkkkkkkkkkkkkjjjiihhg
+ghhijjjjkkkkkkkkkkkkjjjjiiihgg
+ogohhiijjjkkjjjjjkkjjjiiihgogo
 oogohohiihhiohhiihohiihogogooo
 .oooooooooooooooooooooooooo...
 """)
@@ -878,16 +964,14 @@ oogohohiihhiohhiihohiihogogooo
 
 def _hearth(c, a, xs, ys, fire):
     """inside: the hood, the fire on its table of stone, the bellows' handle, irons on a rail, everything lit from the one place"""
-    far = (0, .66, 1, 1.24)[fire]
+    far = (0, .54, 1, 1.24)[fire]
     K = ['#140f14', '#231a1e', '#3a2826', '#5b3a2c', '#8a5836']
     c.on(a, K[1])
     fx, fy = 156, 160
     r = np.hypot((xs - fx) / 1.35, ys - fy)
-    q = np.floor((xs - 96) / 5) * 5 + 98                                                                    # a stone at a time
-    rr = np.hypot((q - fx) / 1.35, np.floor(ys / 5) * 5 + 2 - fy)
-    c.on(a & (rr < max(26, 46 * far)), K[2])
-    c.on(a & (rr < 30 * far), K[3])
-    c.on(a & (rr < 19 * far), K[4])
+    rr = r + nz(c.w, c.h, 7, 71) * 3.2 + nz(c.w, c.h, 3, 72) * 1.6
+    for (lim, K_) in ((max(24, 52 * far), K[2]), (41 * far, M(K[2], K[3], .5)), (31 * far, K[3]), (23 * far, M(K[3], K[4], .5)), (15 * far, K[4])):
+        c.on(a & (rr < lim), K_)
     c.on(a & (ys > 186), K[2])
     if fire:
         c.on(a & (ys > 186) & (np.abs(xs - 146) < 40 * far - (ys - 186)), K[3])
@@ -1093,46 +1177,47 @@ def barrow(full=True):
 
 
 def herbs():
-    """her bed by the path: brick on edge round it; sage, chives, thyme, and rosemary by the corner. Canvas 86 x 50, foot 44. Lies flat; only the rosemary stands"""
+    """her bed by the path: two courses of brick to the front, and what's in it stood up: sage, chives, thyme over the edge, rosemary at the corner.
+    Canvas 86 x 50, foot 44"""
     w, h, G = 86, 50, 44
     c = Cv(w, h)
     ys, xs = grid(w, h)
-    k = rect(w, h, 4, 12, 80, G)
-    c.on(k, OUT)
-    for x in range(5, 80, 6):                                                                             # bricks
-        for (y, L, z) in ((13, 4, 0), (G - 6, 6, 1)):
-            t = BRK[3 + ((x // 6) * 5 % 3 == 0) - ((x // 6) % 5 == 2)]
-            c.r(x, y, x + 4, y + L - 1, t)
-            c.r(x, y, x + 4, y, M(t, BRK[5], .5))
-            if z:
-                c.r(x, y + 3, x + 4, y + L - 1, M(t, BRK[1], .55))
-    for y in range(18, G - 7, 6):
-        for x in (5, 76):
-            c.r(x, y, x + 3, y + 4, BRK[3 if x < 9 else 2])
-            c.r(x, y, x + 3, y, BRK[4])
-    e = rect(w, h, 10, 18, 74, G - 8)
-    c.on(e, '#4a3228')
-    c.on(e & (nz(w, h, 6, 91) > .1), '#5c4030')
-    c.on(e & (ys < 20), '#2e1f1c')
+    c.on(rect(w, h, 4, 20, 80, G), OUT)
+    for x in range(5, 80, 8):                                                                             # the back of the wall, its top only
+        c.r(x, 21, min(79, x + 6), 23, BRK[4])
+        c.r(x, 21, min(79, x + 6), 21, BRK[5])
+    e = rect(w, h, 8, 24, 76, 32)
+    c.on(e, '#5c4030')
+    c.on(e & (nz(w, h, 6, 91) > .1), '#6e4d38')
+    c.on(e & (ys < 26), '#3a2822')
+    for y in (24, 28):
+        c.r(5, y, 7, y + 2, BRK[4])
+        c.r(77, y, 79, y + 2, BRK[3])
     P = Cv(w, h)
     rng = np.random.default_rng(92)
     SGE = ['#4c5c50', '#6f8272', '#97a894', '#bccab4']
-    for (x, y) in ((16, 24), (23, 22), (19, 30), (27, 29)):                                                      # sage: grey, soft, round leaves
-        P.grid(x - 4, y - 5, "...cc...\n.cdcbcc.\ncdcbccdb\nbccabccb\n.bbcbba.\n..abba..", {'a': SGE[0], 'b': SGE[1], 'c': SGE[2], 'd': SGE[3]})
-    for x in range(35, 47, 2):                                                                             # chives: straight up, a few heads left
-        for y in (24, 32):
-            L = int(rng.integers(6, 10))
-            P.r(x + (y > 28), y - L, x + (y > 28), y, MOS[1 + int(rng.integers(0, 2))])
-            if rng.random() < .4:
-                P.r(x - 1 + (y > 28), y - L - 1, x + 1 + (y > 28), y - L, '#a996c4')
-    for (x, y) in ((52, 24), (59, 23), (54, 31), (62, 30)):                                                      # thyme: a mat, darker
-        P.grid(x - 5, y - 3, "..b.cb.b..\n.bcbbcbbb.\nbbabcbabcb\n.abbabbab.", {'a': MOS[0], 'b': MOS[1], 'c': MOS[2]})
+    shrub(P, 17, 32, 9, 15, 95, SGE)                                                                       # sage: grey and soft
+    for x in range(30, 45):                                                                                # chives: straight up, a few heads left
+        L = int(rng.integers(9, 15))
+        P.r(x, 32 - L, x, 32, MOS[1 + x % 2])
+        if x % 3 == 0:
+            P.r(x - 1, 31 - L, x + 1, 32 - L, '#a996c4')
+            P.px(x, 30 - L, '#d2c4e0')
+    shrub(P, 55, 33, 9, 8, 96, ['#36452c', '#4e6236', '#6f8442', '#94a052'])                                             # thyme
+    shrub(P, 71, 32, 8, 21, 94, ['#2f4238', '#48604e', '#6c8468', '#94a886'])                                          # rosemary
     W.ring_out(P)
     c.over(P)
-    shrub(c, 71, G - 7, 8, 17, 94, ['#2f4238', '#48604e', '#6c8468', '#94a886'])
-    for (x, y) in ((22, 35), (41, 35), (57, 35)):                                                               # a slate for each, and one for the gap at the end
-        c.box(x - 3, y - 3, x + 3, y + 2, '#3a4148')
-        c.r(x - 1, y - 1, x + 1, y - 1, '#cfd4cc')
+    c.r(4, 32, 80, 32, OUT)
+    for (y, o) in ((33, 0), (38, 4)):                                                                      # the wall to us
+        c.r(5, y, 79, y + 4, BRK[1])
+        for x in range(5 - o, 80, 8):
+            t = BRK[3 - ((x // 8 + y) % 5 == 2)]
+            c.r(max(5, x), y, min(79, x + 6), y + 3, t)
+            c.r(max(5, x), y, min(79, x + 6), y, BRK[4 if y < 35 else 3])
+    c.r(5, 43, 79, 43, BRK[1])
+    q = Cv(w, h)                                                                                         # and the thyme over the edge of it
+    shrub(q, 54, 38, 7, 7, 97, ['#36452c', '#4e6236', '#6f8442', '#94a052'])
+    c.over(q)
     return c
 
 
