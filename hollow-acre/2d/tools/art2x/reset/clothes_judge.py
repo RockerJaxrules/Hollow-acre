@@ -44,9 +44,19 @@ _TOPS = ['western', 'blousetop', 'polo', 'pinafore', 'robe', 'turtleneck', 'unif
          'sweater', 'tank']
 R10_COATS = ['apronwear', 'cardigan', 'vest', 'jacket', 'barncoat', 'overalls']
 # per batch: the items redrawn (each under its previous round's drawing), the new ones, and the outlines sheet's rows
+B1_COATS = ['puffer', 'peacoat', 'shawl', 'openshirt', 'trench', 'raincoat']
 BATCHES = {'r10': (['apronwear', 'cardigan', 'vest'], ['jacket', 'barncoat', 'overalls'], R10_COATS + _TOPS),
-           'b1': ([], ['puffer', 'peacoat', 'shawl', 'openshirt', 'trench', 'raincoat'],
-                  ['puffer', 'peacoat', 'shawl', 'openshirt', 'trench', 'raincoat'] + R10_COATS)}
+           'b1': ([], B1_COATS, B1_COATS + R10_COATS),
+           # round 2 of the puffer and the shawl, each under its round 1 drawing ('<id>_r1')
+           'b2': (['puffer', 'shawl'], [], B1_COATS + R10_COATS)}
+# per batch: the previous drawings' suffix and the two rounds' numbers
+PREV = {'r10': ('_r9', 9, 10), 'b2': ('_r1', 1, 2)}
+# the sheets the critics read cold carry no row labels (the critics could read them); the brief gives the row order
+COLD = {'b2'}
+# today's piece hidden among ours, unnamed (the coordinator's rule from b2 on): per item its rows in a fixed shuffled order,
+# no today-vs-new sheet; the key (which row is which) is written beside the folder, never in it
+HIDE = {'b2'}
+_ORDERS = [(1, 2, 0), (2, 0, 1), (0, 2, 1)]
 # today's side wears today's bob, as ours wears her locked bob (the hair is its own item on both); in the game's order
 _TB = ['pl_shoes_ridingboots', 'pl_bottom_trousers']
 
@@ -55,8 +65,9 @@ def batch(name):
     """(ROWS, TODAY, ALONE, OUTLINE_TOPS) for a batch"""
     redrawn, new, outl = BATCHES[name]
     rows = []
+    suf, r0, r1 = PREV.get(name, ('_r9', 9, 10))
     for i in redrawn:
-        for r, iid in ((9, CL.game_id(i) + '_r9'), (10, i)):
+        for r, iid in ((r0, CL.game_id(i) + suf), (r1, i)):
             t = _over(iid)
             rows.append(('%s round %d over %s + trousers, boots' % (_LAB.get(i, i), r, _HOW[t]),
                          '%s_%s_trousers_boots' % (iid, t)))
@@ -87,6 +98,9 @@ def outline_frame(f, top):
 
 
 def frames(look):
+    if isinstance(look, tuple):
+        kind, v = look
+        return [CL.today_frame(f, v) for f in CL.FACINGS] if kind == 'today' else frames(v)
     if look in ('base_r1', 'base_r2'):
         with CL.base_round(int(look[-1])):
             return [CL.look_rgba(f, []) for f in CL.FACINGS]
@@ -99,6 +113,27 @@ def frames_of(items):
 
 def main(out, name='b1'):
     ROWS, TODAY, ALONE, OUTLINE_TOPS = batch(name)
+    key = []
+    if name in HIDE:
+        # per item: its earlier drawing, its new one and today's, in a fixed shuffled order
+        redrawn = BATCHES[name][0]
+        hidden = []
+        for k, i in enumerate(redrawn):
+            mine = [r for r in ROWS if r[1].startswith(CL.game_id(i) + '_r') or r[1].startswith(i + '_')][:2]
+            today = [t for t in TODAY if t[1] == mine[-1][1]][0]
+            cand = [('mine', mine[0]), ('mine', mine[1]), ('today', today)]
+            for j in _ORDERS[k % len(_ORDERS)]:
+                kind, r = cand[j]
+                hidden.append(('today', r[2]) if kind == 'today' else ('look', r[1]))
+                key.append('row %d: %s' % (len(hidden), 'TODAY\'s %s' % _LAB.get(i, i) if kind == 'today' else r[0]))
+        ROWS = [('', h) for h in hidden]
+        TODAY = []
+    if name in COLD:
+        _cold = lambda xs: [''] * len(xs)
+        ROWS = [('', k) for _, k in ROWS]
+        TODAY = [('', look, today) for _, look, today in TODAY]
+    else:
+        _cold = lambda xs: xs
     os.makedirs(out, exist_ok=True)
     cols = list(CL.FACINGS)
     rows = [frames(k) for _, k in ROWS]
@@ -108,22 +143,27 @@ def main(out, name='b1'):
     for nm, fn in (('grey', C.grey), ('night', C.night)):
         CL.label_sheet([[fn(a) for a in r] for r in rows], labels, cols, 4, tw=170).save(
             os.path.join(out, 'clothes_f_%s_4x.png' % nm))
-    # ours beside today's, per item
-    tv, tl = [], []
-    for lab, look, today in TODAY:
-        tv.append(frames(look) + [CL.today_frame(f, today) for f in CL.FACINGS])
-        tl.append(lab)
-    tcols = ['new ' + f for f in cols] + ['today ' + f for f in cols]
-    for s in (1, 4):
-        CL.label_sheet(tv, tl, tcols, s, tw=96).save(os.path.join(out, 'today_vs_new_%dx.png' % s))
+    # ours beside today's, per item (not when today's is hidden among ours)
+    if TODAY:
+        tv, tl = [], []
+        for lab, look, today in TODAY:
+            tv.append(frames(look) + [CL.today_frame(f, today) for f in CL.FACINGS])
+            tl.append(lab)
+        tcols = ['new ' + f for f in cols] + ['today ' + f for f in cols]
+        for s in (1, 4):
+            CL.label_sheet(tv, tl, tcols, s, tw=96).save(os.path.join(out, 'today_vs_new_%dx.png' % s))
+    if key:
+        with open(out.rstrip('/') + '.key.txt', 'w') as fh:
+            fh.write('the key to %s (for the coordinator; not in the folder)\n' % os.path.basename(out.rstrip('/')) +
+                     '\n'.join(key) + '\n')
     # the items alone over the bare base
     alone = ALONE
-    CL.label_sheet([frames(i) for i in alone], ['%s alone' % _LAB.get(i, i) for i in alone], cols, 4, tw=200).save(
+    CL.label_sheet([frames(i) for i in alone], _cold(['%s alone' % _LAB.get(i, i) for i in alone]), cols, 4, tw=200).save(
         os.path.join(out, 'items_4x.png'))
     # every everyday top in flat value, to be told apart by shape
     orows = [[outline_frame(f, t) for f in cols] for t in OUTLINE_TOPS]
     for s in (1, 4):
-        CL.label_sheet(orows, [_LAB.get(t, t) for t in OUTLINE_TOPS], cols, s, tw=120).save(
+        CL.label_sheet(orows, _cold([_LAB.get(t, t) for t in OUTLINE_TOPS]), cols, s, tw=120).save(
             os.path.join(out, 'outlines_%dx.png' % s))
     # the bodies, cropped
     x0, y0, x1, y1 = 6, 30, 42, 62
