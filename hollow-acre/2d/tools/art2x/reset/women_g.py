@@ -5,6 +5,47 @@ WOMEN[id]   {'pal': letter -> colour, 'S': [(x0, y0, rows) back to front], ...};
 Letters are the player's (core.body_palette): o the outline, 1-4 skin, b blush, p L lips, A-F hair, w g i j eyes, Q R T U top, G H M N bottom,
 W X Y Z shoes, l m n q a second cloth, r s t u a third, k K J belt and buckle; 5-9 dyed hair ends, I O glasses or a visor, a c d e f h what they carry."""
 
+PROFILE = {'E': (20, 19, """
+......444433o..
+....44444333o..
+...4444443333o.
+...4444443333o.
+...3444433333o.
+...3344333333o.
+...3333333333o.
+...3333333333o.
+...33333ooo33o.
+...33333wgi33o.
+...33333wij333o
+...333333jj334o
+...333bb33332o.
+...233bb333pLo.
+...22333333po..
+...1223333333o.
+....o2211oooo..
+....o2211o.....
+....o2211o.....
+"""), 'W': (15, 19, """
+..o444433......
+..o44444333....
+.o4444444333...
+.o4444444333...
+.o4444433333...
+.o4444333333...
+.o4433333333...
+.o4433333333...
+.o44ooo33333...
+.o43igw33333...
+o443jiw33333...
+o433jj333333...
+.o43333bb333...
+.oLp333bb332...
+..op33333322...
+.o4333333221...
+..oooo2211o....
+.....o2211o....
+.....o2211o....
+""")}
 FACE = {'S': (17, 22, """
 444443333333333
 444433333333333
@@ -36,16 +77,16 @@ SKIN = {'fair': {'1': '#a34a43', '2': '#dd8f78', '3': '#fbc9a6', '4': '#ffe3c2',
 WOMEN = {}
 
 # ---- CAITLYN (mae), 25: her blonde waves with the pink ends, black frames, the black top, jeans, white trainers, the band on her wrist
-WOMEN['mae'] = {'pal': dict(SKIN['fair'], **{'2': '#e08a7c', '3': '#fdceb3', '4': '#ffe6cc', 'b': '#f6a596', 'p': '#d8626a', 'L': '#c23a50',
-    'A': '#5a3417', 'B': '#87582b', 'C': '#b5823a', 'D': '#dcb054', 'E': '#f3d47c', 'F': '#fff2bd', 'w': '#dfe8e4', 'g': '#ffffff', 'i': '#2c4a40', 'j': '#6f9c80',
+WOMEN['mae'] = {'pal': dict(SKIN['fair'], **{'2': '#e08a7c', '3': '#fdceb3', '4': '#ffe6cc', 'b': '#f6a596', 'p': '#d8626a', 'L': '#c23a50', 'a': '#7a3c2e',
+    'A': '#5a3417', 'B': '#87582b', 'C': '#b5823a', 'D': '#dcb054', 'E': '#f3d47c', 'F': '#fff2bd', 'e': '#c08a4c', 'w': '#e4ece8', 'g': '#ffffff', 'i': '#2c4a40', 'j': '#6f9c80',
     'Q': '#16141d', 'R': '#26242f', 'T': '#3c3a48', 'U': '#625f72', 'G': '#263459', 'H': '#3d5a8a', 'M': '#5b82b3', 'N': '#8fb4da',
-    'W': '#6f6c7c', 'X': '#9a97a3', 'Y': '#d9d6d2', 'Z': '#fffaf2', 'k': '#6a4526', 'K': '#ecc25c', 'J': '#b5853a', 'I': '#1b1822', 'O': '#77738c',
+    'W': '#8a8796', 'X': '#b4b1ba', 'Y': '#dedad6', 'Z': '#fffaf2', 'k': '#6a4526', 'K': '#ecc25c', 'J': '#b5853a', 'I': '#1b1822', 'O': '#5f5b72',
     '5': '#6b2550', '6': '#a4467c', '7': '#d46aa0', '8': '#ee95bd', '9': '#fdcbdc'}),
  'S': [(16, 37, """
-oooooo33221oooooo
-o433UT43333TR322o
+..oooo33221oooo..
+.o33UT43333TR22o.
 o333UT43333TR322o
-.oUUTT43b34TTTRo.
+.o3UTT43b34TTT2o.
 .oUUTTR3b3RTTTRo.
 .oTUUTTRbRTTTRQo.
 ..oRTTTRRTTTRQo..
@@ -57,110 +98,133 @@ o333UT43333TR322o
 .oNNMMMMMHMMMHGo.
 .oNNMMMMHGNMMMHo.
 ..oNMMMMHoNMMMHo.
-..oNMMMHoooNMMHo.
-..oNMMMHo.oNMMHo.
-..oNMMHo...oNMMHo
-..oNMMHo...oNMMHo
-..oNMMHo...oNMMHo
-..oNMMHo...oNMMMo
-..oNMMMHo..oZYYXo
-..oZZYXXo..oZZYYXo
-.oZZYYXXo..ooooooo
-.oooooooo
-"""), (12, 39, """
-..o44
-.o443o
-.o443o
-.o432o
-.o43o
-o443o
-o43o
-o43o
-o43o
-o32o
-o433o
-o332o
-.o32o
-..oo
-"""), (29, 39, """
-.322o
-.o332o
-.o332o
-.o3322o
-..o332o
-...o332o
-...o322o
-..o332o
-.oII2o
-.o332o
-..o32o
-...oo
-"""), 'HEAD', (9, 15, """
-..........AAAAAAAAAA...........
-.......AAAEEFFEECDDDDAAA.......
-......AEEFFFEEDCBDEEEDDCAA.....
-.....AEEFFEEDDDCBCDEEEDDCCA....
-....AEEFFEEDDDCBBBCDEEEDDCCA...
-...AEEFFEEDDDCBCCCBCDEEEDDCCA..
-...AEFFEEDDDCBCD.DCBCDEEEDDCA..
-...AEFEEDDDCBCD...DCBCDEEDDCA..
-..AEEEEDDDCBCD.....DCBCDEEDCCA.
-..AEEEDDDCBCD.......DCBCDDDDCA.
-..AEEDDDCBCD.........DCBCDDDCA.
-..AEEDDCCBD...........DBCDDDCA.
-..AEDDDCBD.............DBCDDCA.
-..AEDDDCB...............BCDDCA.
-..AEEDDCB...............BCDDDCA
-...AEEDDB...............BCDDDCA
-...AEEDDCB.............BCCDDDCA
-..AEEDDDCB.............BCCDDCCA
-..AEEDDDCCB...........BCCDDDCA.
-..AEEDDDCCBA.........ABCCDDDCA.
-...AEEDDDCCB.........BCCDDEDCA.
-...AEEEDDCCB.........BCDDEEDCA.
-....AEEDDDCB.........BCDDEDCA..
-....AEEDDDCB.........BCDDDDCA..
-...AEEDDDCCB.........BCDDDCCA..
-...AE7DDC7BA.........AB7DDD7A..
-...A88D7C765.........567D7D85..
-....588776 5.........5677885...
-....589877 5.........5677885...
-.....58876 5.........567785....
-......58765..........56775.....
-.......555............555......
-"""), (16, 27, """
-.IIIIIII.IIIIIII
-.I3....III....3I
-.O4....O.O....3O
-.O3....O.O....2O
-..OOOOO.b.OOOOO.
-..bb.........bb.
+..oNMMMHooNMMMHo.
+..oNMMMHooNMMMHo.
+...oNMMHo.oNMMHo.
+...oNMMHo.oNMMHo.
+...oNMMHo.oNMMHo.
+...oNMMHo.oNMMMo.
+...oNMMMHooZYYXo.
+...oZZYXXooZZYYXo
+..oZZYYXXoooooooo
+..oooooooo
+"""), 'HEAD', (17, 23, """
+344333333333333
+3eeee33333eeee3
+333333333333333
+333333333333333
+333333333333333
+333333333333333
+333333333333333
+3bb433323333bb2
+.3333p333p3332.
+.43333LpL33322.
+..33333333332..
+....3333322
+"""), (9, 15, """
+..........AAAAAAAAAAA..........
+.......AAAEEFFEECDDEEDAAA......
+......AEEFFFEEDDCBDEEEEDDAA....
+.....AEFFFEEEDDCBCCDEEEEDDCA...
+....AEFFEEEDDDCBDBCDDEEEEDDCA..
+...AEFFEEDDDDCBCDCBCDDDEEEDDCA.
+...AEFEEDDDDCCB...BCCDDDEEEDCA.
+..AEEEEDDDDCCB.....BCCDDEEEDCA.
+..AEEEEDDDCCB.......BCCDDEEDCA.
+..AEEEDDDCCB.........BCCDDEDCA.
+..AEEEDDCB.............BCDDDCA.
+..AEEDDCB...............BCDDCA.
+..AEEDDCB...............BCDEDCA
+.AEEDDDCB...............BCDDDCA
+.AEEEDDCB...............BCDEDCA
+..AEFEDCB...............BCDEEA.
+..AEFEDCCB.............BCDDEFA.
+...AEEFDCB.............BCDEFDA.
+...AEFEDDCB...........BCDDEFA..
+...AEEFDDCB..........BCDDEFEA..
+....AEEFDDCA.........ACDDEEDA..
+....AEEFEEDCA.......ACDDEEDA...
+.....AEEFEEDCA......ACDEEFDA...
+......AEFEEDCA.....ACDEEFEA....
+......AEEFEDCA.....ACDEFEEDA...
+.......AEFEDCA.....ACDEFEDA....
+.......AEFEEDA.....ACDEFEDA....
+.......AEEFEDA.....ADEEFEDA....
+.......AEDEFDA.....ADEFEDEA....
+.......A7DE7EA.....A7EED87A....
+.......588D785.....588D8765....
+.......5898875.....5898875.....
+........589875.....588985......
+........588765......58875......
+.........58765......5875.......
+.........5875........575.......
+..........575........55........
+..........55...................
+"""), (17, 25, """
+IIIIIII.IIIIIII
+I3wgjwIIIwgjw3I
+O3wiiwO.Owiiw3O
+O4wjjwO.Owjjw3O
+OOOOOOO.OOOOOOO
+"""), (12, 38, """
+..aaa
+.a443a
+.a443a
+.a443a
+.a43a
+.a43a
+a443a
+a43a
+a43a
+a43a
+aIIa
+a433a
+a432a
+.aaa
+"""), (30, 38, """
+.aaa
+a332a
+a332a
+a332a
+.a32a
+.a32a
+.a332a
+..a32a
+..a32a
+..a32a
+..a32a
+.a332a
+.a322a
+..aaa
 """)],
- 'E': [(9, 36, """
-AEEDDDCCDDDEDCB
-AEEDDDCCDDEDDCB
-AEDDDCCDDEEDCB
-.AEDDDCCDEEDCB
-.AEEDDDCCDEDCA
-AEEDDDCCDDEDCA
-A8DEDDCCD7DCA
-A88D7DC7D775
-588877C78775
-.5898776775
-.588877675
-..5887665
-...58765
-....555
+ 'E': [(9, 37, """
+AEEDDCCDDDEEDCB
+AEEDDDCCDDEEDCA
+.AEDDDCCDDEEDCA
+.AEEDDDCCDEEDCA
+.AEE7DDCCDEEDA.
+.AED8DDC7DEDCA.
+..A88D7C8DE7DA.
+..588D8788D87A.
+..589887798775.
+...58988798865.
+...58898778865.
+....5889775885.
+....588765.585.
+.....58875..55.
+.....5875......
+......575......
+......55.......
 """), (17, 37, """
-..oooooo2211oo..
-..o44433UT433o..
-..o4433UTTT433o.
-..oUUUTTTTTTTTRo
+....aaaa2211oo..
+..a444332T33o...
+..a4433UTT433o..
+..a443UTTTT33o..
+..oU4UTTTTTTTRo.
 ..oUUTTTTTTTTTRo
-..oUTTTTTTTTRQo.
+..oUTTTTTTTTTTRo
+...oUTTTTTTTRQo.
 ...oUTTTTTTRQo..
-...oUTTTTTTRo...
-...oUTTTTTTRo...
 ..oUUTTTTTTTRo..
 ..okkkkkkkkKJo..
 .oNNMMMMMMMMHo..
@@ -177,51 +241,64 @@ A88D7DC7D775
 .oXYYo.oZZYYXo..
 .oXYYYooZZZYYXo.
 .ooooooooooooooo
-"""), (18, 39, """
-o443o
-o443o
-o443o
-o432o
-o432o
-.o43o
-.o43o
-.o432o
-..o43o
-..oIIo
-..o43o
-..o433o
-..o332o
-...o32o
-....oo
-"""), 'HEAD', (9, 15, """
+"""), (17, 38, """
+..aaa
+.a443a
+.a443a
+.a443a
+.a443a
+.a443a
+.a43a
+.a43a
+.a43a
+.a43a
+.aIIa
+..a433a
+..a4332a
+...a332a
+....aaa
+"""), (23, 20, """
+.......44o..
+......4444o.
+.....44443o.
+....4eeee3o.
+...4433333o.
+.IIIIIIIIIo.
+.33O3wgi3Oo.
+.33O3wij3Oo.
+.33O33jj3O4o
+.333OOOOO33o
+.3bb333332o.
+.3bb3333pLo.
+.2333333po..
+.223333333o.
+..1223333o..
+.o2211ooo...
+.o2211o.....
+.o2211o.....
+"""), (9, 15, """
 ..........AAAAAAAAA........
 .......AAAEFFFEEDDDAA......
-.....AAEEFFFEEDCDDEDDCA....
-....AEEFFFEEDDCDDEEEDDCA...
-...AEEFFEEDDDCDDEEEEDDDCA..
-..AEEFFEEDDDCDDEEEDDEDDCA..
-..AEFFEEDDDCCDEEEDDDEEDDCA.
-.AEEFEEDDDCCDEEEDDCCDEEDCA.
-.AEEEEDDDCCDDEEDDCB.BDEDCA.
-.AEEEDDDCCDDEEDDCB....BDCA.
-AEEEDDDCCDDEEDDDCB......BA.
-AEEDDDCCDDEEDDDCCB.........
-AEEDDDCCDDEDDDDCB..........
-AEEDDCCDDEEDDDCCB..........
-AEDDDCCDDEEDDDCB...........
-AEEDDCCDEEDDDCCB...........
-.AEDDCCDEEDDDCCB...........
-.AEEDDCCDEEDDDCB...........
+.....AAEEFFFEEDDCDDEDA.....
+....AEEFFFEEDDCDDEEEEDA....
+...AEEFFEEDDDCDDEEFEEDDA...
+..AEEFFEEDDDCDDEEFEDB......
+..AEFFEEDDDCCDEEFEDB.......
+.AEEFEEDDDCCDEEFEDB........
+.AEEEEDDDCCDDEEEDB.........
+.AEEEEDDDCCDDEEDB..........
+AEEEDDDCCDDEEDDB...........
+AEEDDDCCDDEEDDCB...........
+AEEDDDCCDDEEDDCB...........
+AEEDDCCDDEEDDCB............
+AEDDDCCDDEEDDCB............
+AEEDDCCDEEDDCCB............
+.AEDDCCDEEDDDCB............
+.AEEDDCCDEEDDCB............
 .AEEDDCCDEEDDCCB...........
 AEEDDDCCDDEEDDCB...........
 AEEDDCCCDDEEEDCB...........
 AEEDDCCDDDEEEDCB...........
-"""), (25, 27, """
-.OIIIIIII
-...O....O
-...O....O
-...O....O
-....OOOO.
 """)]}
 
 # ---- JUNE, 26: the post. A cap over a cloud of ginger hair, the thick plait on her shoulder, freckles, the open jacket, satchel and a letter
@@ -233,17 +310,17 @@ WOMEN['june'] = {'pal': dict(SKIN['fair'], **{
     'a': '#7d7886', 'f': '#fffdf4', 'e': '#d9d3d6'}),
  'S': [(16, 37, """
 oooooo33221oooooo
-oqqnnUU3333TTnmmo
-oqnnmUT4333TRmnmo
-.oqnmUU3b34TRnmo.
-.oqnmUUTb3TTRnmo.
-.oqnmTUUbTTRmnmo.
-..onnmTUTTTRmnlo.
-..oqnmTUTTTRmmlo.
-..oqnmTUTTRmnmlo.
-..oqnnmTTTRmnnmlo
-.oqnnnnmTRmnnnmlo
-.oqnnnnmlmnnnnmlo
+oqqnnUU3333TTkkmo
+oqnnmUT4333Tkkmno
+.oqnmUU3b3Tkknmo.
+.oqnmUUTb3kkRnmo.
+.oqnmTUUbkkRmnmo.
+..onnmTUkkTRmnlo.
+..oqnmTkkTTRmmlo.
+..oqnmkkTTRmnmlo.
+..oqnkkTTTRmnnmlo
+.oqnkknmTRmnnnmlo
+.oqkknnmlmnnnnmlo
 .oollllNMHlllllo.
 ..oNNMMMHoNMMMHo.
 ..oNMMMHo.oNMMHo.
@@ -257,52 +334,25 @@ oqnnmUT4333TRmnmo
 .oZZYYXo..oZYYYXo
 .oZYYYYXo.oZYYYYXo
 .oooooooo.oooooooo
-"""), (8, 46, """
-....kkkkkkk
-..kk.....kk
-.kk.......kk
-.oooooooooo
-oruuuuttttso
-ortttttttsso
-orsttttttsro
-orrsskKssrro
-orttsJJstsso
-orttttttsso
-orsttttssro
-.oooooooooo
-"""), (10, 38, """
-....oqq
-...oqnn
-..oqnnm
-..oqnmo
-.oqnnmo
-.oqnmo
-.oqnmo
-.oUTRo
-..o432o
-..o4332o
-..o3322o
-...ooo
-"""), (30, 38, """
-nmo.
-nnmo..
-onnmo
-onnmo
-onmmo
-.onnmo
-.onnmo
-..onmo
-..onmo
-..oUTRo
-..o332o
-..o3332aaaaa
-..aa32affefa
-..afeooefffa
-..affefeffea
-..afffyfffea
-..affffffeea
-..aaaaaaaaaa
-"""), 'HEAD', (9, 19, """
+"""), (9, 47, """
+.......kk
+.oooooooo
+oruuuutsso
+ortttttsso
+orsttttsro
+orrssKsrro
+orttsJstso
+ortttttsso
+orstttssro
+.oooooooo
+"""), 'SL_EASY', (31, 48, """
+aaaaaaaaa
+affefffea
+afefeffea
+afffyffea
+affffffea
+aaaaaaaaa
+"""), 'SR_EASY', 'HEAD', (9, 19, """
 ...AA....................AA....
 ..AEDA..................ACDA...
 .AEFEDC................CDDDCA..
@@ -360,15 +410,15 @@ mmnUT433o
 llmTR322o
 oooooooo
 """), (17, 37, """
-..oooooo2211oo..
-..oqqnnnUU433o..
+....oooo2211oo..
+...oqqnnU433o...
+..oqnnnnmU433o..
 ..oqnnnnmUT433o.
-..oqnnnnmUUTTTRo
+..oqnnnnnmUTTTo.
 ..oqnnnnnmUTTTRo
-..oqnnnnnmTTTRo.
-..oqnnnnnnmTRo..
-...onnnnnnmTRo..
-...oqnnnnnmmlo..
+..oqnnnnnnmTTTRo
+...onnnnnnmTTRo.
+...oqnnnnnmmTo..
 ..oqnnnnnnnnmlo.
 ..oqnnnnnnnnmlo.
 .oqnnnnnnnnnnmlo
@@ -385,46 +435,32 @@ oooooooo
 .oWXXo.oZZYYXo..
 .oWXXXooZZYYYXo.
 .ooooooooooooooo
-"""), (12, 45, """
-...ooo.oo..
-..offeofeo.
+"""), (12, 46, """
+.....kk..kk
+.offekoffko
 .oooooooooo
 oruuuuttttso
 oruttttttsso
-ortttttttsso
 orsttttttsro
 orrsskKssrro
 orttsJJstsso
-orttttttsso.
-orsttttssro.
-.oooooooooo.
-"""), (17, 38, """
-..oqqo
-.oqnnmo
-.oqnnmo
-.oqnnmo
-oqnnmo
-oqnnmo
-oqnmo
-oqnmo
-oUTRo
-o433o
-o332o
-.ooo
-"""), 'HEAD', (9, 20, """
+orttttttsso
+orsttttssro
+.oooooooooo
+"""), 'E_EASY', 'HEAD', (9, 20, """
 ......AAA..................
 ....AAEEFDC................
-...AEEFFEDDCDDEEFEEDCDDDC..
-..AEEFFEDDCDDEEFEEDCBCDDCA.
-..AEFFEDDCCDEEFEEDCB..BCDA.
-..AEFEEDDCDDEEEEDDCB....BA.
-.AEEFEDDCCDEEEEDDDCB.......
-.AEEEEDDCDDEEEDDDCB........
-.AEEEDDCCDEEEDDDCCB........
-.AEEEDDCCDEEDDDDCB.........
-.AEEDDDCDDEEDDDCCB.........
-.AEEDDDCDDEDDDDCB..........
-..AEEDDCCDEDDDCCB..........
+...AEEFFEDDCDDEEFEEDCDDC...
+..AEEFFEDDCDDEEFEEDCCB.....
+..AEFFEDDCCDEEFEEDDCB......
+..AEFEEDDCDDEEEEDDCB.......
+.AEEFEDDCCDEEEEDDCB........
+.AEEEEDDCDDEEEDDCB.........
+.AEEEDDCCDEEEDDCB..........
+.AEEEDDCCDEEDDDCB..........
+.AEEDDDCDDEEDDCB...........
+.AEEDDDCDDEDDDCB...........
+..AEEDDCCDEDDDCB...........
 ..AEEDDDCDDDDDCB...........
 ...AEEDDCCDDDCCB...........
 ....AAEDDCCEEDCA...........
@@ -445,7 +481,7 @@ o332o
 ..............AEFDCA.......
 ...............AEDA........
 ................AA.........
-"""), (11, 14, """
+"""), 'BROW', (11, 14, """
 .......oooooooooo.......
 ....oooqqqqnnnnnnoo.....
 ..ooqqqqnnnnnnnnnnmoo...
@@ -496,14 +532,14 @@ oUTTRU433333URTRo
 .oUTTRU43b3URTRo.
 .oURTTUR3b3RRTRo.
 .oTTRTTUbRTTRTQo.
-..oRTTRTUTRTTQo..
-...oTRTTRTTRQo...
-...oUTRTTRTTQo...
-...o43UTRTR32o...
-..okkkUTRTkkkko..
-..oJJkkUKRkJJJko.
+.oTRTTRTUTRTTRQo.
+..oTTRTTRTTRTQo..
+..oUTRTTRTTRTQo..
+..oo43UTRTR32oo..
+.okkkkUTRTkkkkko.
+.oJJJkUKRkJJJJko.
 .oNJJJkMMMkJJJko.
-..okkkkMoNkkkkHo.
+.oNkkkkMoNkkkkHo.
 ..oNMMMHo.oNMMHo.
 ..oNMMMHo.oNMMHo.
 ..oNMMHo..oNMMHo.
@@ -523,11 +559,11 @@ oUTTRU433333URTRo
 ...oURTRo
 ..oUTTRo
 ..oUUTRo
-..oo432ooo
-...oo4332oo
-.....oo4333o
-.......oo33o
-.........oo
+..o4433ooo
+..oo44332ooo
+....oo33333o
+......oo333o
+........ooo
 """), (30, 38, """
 TRo
 TTRo
@@ -536,24 +572,36 @@ oTRRo
 oTTRo
 .oUTRo
 .oUUTo
-..o32o
-..o32o
-..o32o
-..o32o
+..o332o
+..o332o
+..o332o
+..o332o
 .oJ43Jo
 .o43332o
 .o32322o
 .oJ222Jo
 .oJJJJJo
-..oeffeo
-..oeffea
-..oeffeo
-..oeffea
-...oeffo
-...oeffa
-...oefeo
-....ooo
-"""), 'HEAD', (9, 15, """
+.aeffffa
+.aeffffaa
+.aefffea
+..aefffaa
+..aefffa
+..aeffeaa
+...aefea
+...aaaa
+"""), 'HEAD', (17, 25, """
+.BBC.......CBB..
+................
+................
+................
+................
+................
+................
+....2.....2.....
+o3333......3322o
+.o333333332222o.
+..oooooooooooo..
+"""), (9, 15, """
 ...........AAAAAAAAA...........
 ........AAAEEFFFEEDDAAA........
 ......AEEFFFEEDDCDDEEDCAA......
@@ -601,28 +649,30 @@ oTTRo
 ...ADCA
 ....ACA
 .....A
-"""), (27, 44, """
-oooooo.............
-332333oooo.........
-22332333JJo........
-oooo3322JJJo.......
-...oo22JJJaao......
-.....oooJeffeao....
-........oaeffeeao..
-..........oaeffeeao
-............oaeefea
-..............ooooo
+"""), (25, 41, """
+oooo.................
+TTTooo...............
+RTTU33oo.............
+oRTU3333oo...........
+.ooo33333oo..........
+...ooo33JJoaaa.......
+.....o33kJaffeaaa....
+.....o22JJaeffffeaaa.
+......oJJkaeefffffffa
+......oJJoaaeeeeeffea
+.......oo..aaeaaeaaea
+.............aa.aa.aa
 """), (17, 37, """
-..oooooo2211oo..
-..oUUTTTTU433o..
-..oUTTRTTTU433o.
-..oUTTTRTTTUTTRo
-..oURTTTRTTTRTRo
-..oTTRTTTRTTTRo.
-...oTTRTTTRTRo..
-...oUTTRTTTRQo..
-...oUTTTRTTUUo..
-...o4333333UTRo.
+....oooo2211oo..
+...oUUTTTU33o...
+..oUTTRTTTU43o..
+..oUTTTRTTTU43o.
+..oURTTTRTTTUTo.
+..oTTRTTTRTTTTRo
+..oTTTRTTTRTTTRo
+..oUUTTRTTTRTRo.
+..oUTTTTRTTUUo..
+..o44333333UTRo.
 ..okkkkkkkkKTRo.
 .oNkJJJkMMMkRo..
 .oNkJJJkMMMMHo..
@@ -646,49 +696,58 @@ oooo3322JJJo.......
 ..oUTTRo
 .oUTTRo
 .oUURo
-.o332ooo
-..o4332oo
-....o332o
-......ooo
-"""), 'HEAD', (9, 15, """
+.o4332oo
+..o43332oo
+...oo3332o
+.....oooo
+"""), 'HEAD', (28, 25, """
+.BBC
+....
+....
+....
+....
+....
+....
+.2..
+"""), (9, 15, """
 ..........AAAAAAAAA........
 .......AAAEFFFEEDDDAA......
 ......AEEFFFEEDDCDDEDCA....
 .....AEEFFEyyyyyyyyDDEDA...
 ....xxyvvyyyyyyyyyyyyyyyA..
 ....xyyyyyyEDDDEEFFEyyyyx..
-....AEEFFEEDCDDEEFFEEDDxA..
-....AEFFEEDCDDEEFFEEDDEDCA.
-....AEFEEDCCDEEFEEDDCBBDDA.
-....AEEEDDCDDEEEEDDCB..BDA.
-....AEEEDCCDEEEEDDCB....BA.
-....AEEDDCDDEEEDDCB........
-....AEEDDCDEEEDDCB.........
-.....AEEDCDEEDDDCB.........
-.....AEEDCCDEEDDCB.........
-.....AEEDDCDEEDDCB.........
-......AEEDCDDEDDCB.........
+....AEEFFEEDCDDEEFFEEDDA...
+....AEFFEEDCDDEEFFEEDDB....
+....AEFEEDCCDEEFFEEDCB.....
+....AEEEDDCDDEEFEEDCB......
+....AEEEDCCDEEEEDDB........
+....AEEDDCDDEEEDDB.........
+....AEEDDCDEEEDCB..........
+.....AEEDCDEEDDCB..........
+.....AEEDCCDEEDCB..........
+.....AEEDDCDEDDCB..........
+......AEEDCDDEDCB..........
 .......AEDDCDEDCB..........
-........AEDCDEDCB..........
-.........AADDEDCB..........
-...........AAEDCB..........
-.............AEDA..........
-..............AA...........
+........AEDCDEDDCB.........
+.........AADDEEDCB.........
+...........AAEEDCB.........
+.............AEDCA.........
+..............AAA..........
 """)]}
 
 # ---- long sleeves in l m n q with the cuff in U T R, on her arm lengths; a name in a woman's list stands for one of these --------------
 ARMS = {
-'SL_EASY': (11, 38, """
-...oqq
-..oqnn
+'SL_EASY': (12, 38, """
+..oqqq
+.oqqnn
+.oqnnm
 .oqnnm
 .oqnmo
 .oqnmo
-.oqnmo
-oqnmo
-oqnmo
-oqnmo
-oUTRo
+.oqmo
+.oqmo
+.oqmo
+.oUTo
 .o43o
 .o433o
 .o332o
@@ -722,20 +781,20 @@ oUTRo
 ...oooooooooo
 """),
 'SR_EASY': (30, 38, """
-nmo
 nnmo
+nnnmo
 onnmo
 onnmo
 onnmo
-.onnmo
-.onnmo
-..onmo
-..onmo
-..oUTRo
-..o332o
-..o332o
-..o322o
-...ooo
+.onmo
+.onmo
+.onmo
+.onmo
+.oUTo
+.o32o
+.o332o
+.o322o
+..ooo
 """),
 'SR_AKIMBO': (27, 38, """
 ...nmo
@@ -796,6 +855,19 @@ o332o
 o32o
 .oo
 """),
+'W_IN': (17, 38, """
+..........oqqo
+.........oqnnmo
+.........oqnnmo
+.........oqnnmo
+.........oqnnmo
+.........oqnnmo
+.........oqnnmo
+...ooooooqnnnmo
+.o43UTqnnnnnmo
+o433TRmnnnmmo
+.oooooooooo
+"""),
 'E_IN': (18, 38, """
 .oqqo
 oqnnmo
@@ -827,6 +899,8 @@ BROW = {'S': (18, 25, """
 CCC.......CCC
 """), 'E': (29, 25, """
 CCC
+"""), 'W': (18, 25, """
+CCC
 """)}
 AGE = {'S': (18, 25, """
 CCC.......CCC
@@ -846,6 +920,15 @@ CCC.......CCC
 ....
 ....
 .2..
+"""), 'W': (18, 25, """
+CCC
+...
+...
+...
+...
+...
+...
+..2
 """)}
 SPECS = {'S': (16, 27, """
 .O.....O.O.....O
@@ -1153,7 +1236,7 @@ ommmmmmmo
 ..ooooo..
 """
 WOMEN['tess'] = {'pal': dict(SKIN['fair'], **{'3': '#f8c4a0', '4': '#ffdfbe', 'L': '#bd3b40', 'p': '#d56c5e',
-    'A': '#4a1c14', 'B': '#74301c', 'C': '#9e4a26', 'D': '#c86c38', 'E': '#e69a5c', 'F': '#fccb96', 'c': '#bd9276', 'd': '#e6d2c0', 'w': '#e6ece4', 'g': '#ffffff', 'i': '#6a4418', 'j': '#c08c3a',
+    'A': '#4a1c14', 'B': '#74301c', 'C': '#9e4a26', 'D': '#c86c38', 'E': '#e69a5c', 'F': '#fccb96', 'c': '#c48c68', 'd': '#deb99c', 'w': '#e6ece4', 'g': '#ffffff', 'i': '#6a4418', 'j': '#c08c3a',
     'l': '#122c24', 'm': '#1e4a38', 'n': '#2f6e50', 'q': '#5c9c74', 'R': '#b0a084', 'T': '#e4d8ba', 'U': '#fff8e2', 'W': '#22130c', 'X': '#3c2416', 'Y': '#64402a', 'Z': '#966844',
     'k': '#5a3620', 'K': '#f2c65a', 'J': '#b88a34', '5': '#2a2830', '6': '#4b4a50', '7': '#86848a', 'y': '#ffd873', 'z': '#fff2b8', 'r': '#e08a2c'}),
  'S': [(16, 37, """
@@ -1197,23 +1280,23 @@ oqnnnmnnnnnmnnnnmlo
 ...........AAAAAAAAA...........
 ........AAAEEFFFEEDDAAA........
 ......AAEDDEFFFFEEDDDDCAA......
-.....AEEDCDccFFFFEEDDDDDCA.....
-....AEEDCCcddcEFFFEEDDDDDCA....
-...AEEDDCBcdddcEEFFEEDDDDDCA...
-...AEEDDCB.BcdddcEEEEEDDDDCA...
-...AEEDCB...BccdddcEEEEDDDDCA..
-...AEEDCB.....BBccdddcEDDDDCA..
-...AEDDCB........BccdddcDDDCA..
-...AEDDCB..........BccddcEDCA..
-...AEEDCB............BccddcDCA.
-...AEEDCB.............BcddcDCA.
-...AEEDDB.............BcddcDDA.
-....AEDCB.............BDcddcCA.
-....AEDDB.............BDcddDCA.
-....AEEDCB...........BCDcddDCA.
-.....AEDCB...........BDEcddDCA.
-.....AEEDCB.........BCDEcddDCA.
-......AEDCA........ABCDEEcdDCA.
+.....AEEDCDDEFFFFEEDDDDDCA.....
+....AEEDCCCdDEEFFFEEDDDDDCA....
+...AEEDDCBCcddEEEFFEEDDDDDCA...
+...AEEDDCB.BCcddEEdEEEDDDDCA...
+...AEEDCB...BCCcddEcddEDDDDCA..
+...AEEDCB.....BBCcddEcddDDDCA..
+...AEDDCB........BCcdEEcdDDCA..
+...AEDDCB..........BCcEEcdDCA..
+...AEEDCB............BCDEcdDCA.
+...AEEDCB.............BCDcdDCA.
+...AEEDDB.............BCDcdDDA.
+....AEDCB.............BDDEcdCA.
+....AEDDB.............BDEEdDCA.
+....AEEDCB...........BCDEEDDCA.
+.....AEDCB...........BDEFEDDCA.
+.....AEEDCB.........BCDEFEDDCA.
+......AEDCA........ABCDEEEDDCA.
 ......AEEDA........ACDDEEDDDDCA
 .......AEDA........ACDEEDDDDDCA
 ........AA.........ACDEFEDDDCCA
@@ -1240,6 +1323,23 @@ ACDEDA
 ..ACDCA
 ...ACA
 ...AA
+"""), (31, 49, """
+...676
+..6...6
+.6.555.6
+.577665.
+66666666
+.5yzzyr5
+.5yzzyr5
+.5ryyrr5
+66666666
+.555555.
+"""), (28, 44, """
+oooooooo
+nnnUT443o
+mmmTR3332o
+oooooo322o
+.....oooo
 """), (17, 37, """
 ..oooooo2211oo..
 ..oqqnnnmU43To..
@@ -1266,45 +1366,20 @@ oqnnmnnnnnnnmnnmmlo
 ...oWXXooZYYXo...
 ...oWXXXoZYYYXo..
 ...oooooooooooo..
-"""), (27, 49, """
-...676
-..6...6
-.6.555.6
-.577665.
-66666666
-.5yzzyr5
-.5yzzyr5
-.5ryyrr5
-66666666
-.555555.
-"""), (18, 38, """
-.oqqo
-oqnnmo
-oqnnmo
-oqnnmo
-oqnnmo
-oqnnmo
-.oqnnmo
-.oqnnnmoo
-..oqnnnnmoo
-...oqnnnUTRo
-....ooooT4332o
-........o3332o
-.........oooo
-"""), 'HEAD', 'BROW', (9, 15, """
+"""), 'E_EASY', 'HEAD', 'BROW', (9, 15, """
 ..........AAAAAAAAA........
 .......AAAEFFFEEDDDAA......
-.....AAEEFFFEEDDcddEDCA....
-....AEEFFFEEDDDcdddEEDCA...
-...AEEFFEEDDDccddcEEEDDCA..
-..AEEFFEEDDDccddcEEEDDDCA..
-..AEFFEEDDDCccddcEEDDCDDCA.
-.AEEFEEDDDCccddcEDDCCBDDCA.
-.AEFEEDDDCccddcEDDCB..BDDA.
-.AEEEDDDCccddcEDDCB....BDA.
-.AEEEDDCCcddcEDDCB......BA.
-.AEEDDDCCcddcDDDCB.........
-.AEEDDCCDcddcDDDCB.........
+.....AAEEFFFEEDDCDDEDCA....
+....AEEFFFEEDDDCCdEEEDCA...
+...AEEFFEEDDDDCcdDEEdDDCA..
+..AEEFFEEDDDCCcdDEEdcDDCA..
+..AEFFEEDDDCCcdDEEdcDCDDCA.
+.AEEFEEDDDCcdDEEdcDCCBDDCA.
+.AEFEEDDDCcdDEEdcDCB..BDDA.
+.AEEEDDDCcdDEEdDDCB....BDA.
+.AEEEDDCCcDEEdDDCB......BA.
+.AEEDDDCCDDEEDDDCB.........
+.AEEDDCCDDEEDDDDCB.........
 .AEEDDCCDEEEDDDCB..........
 ..AEDDCCDEEDDDCCB..........
 ..AEDDDCCDEEDDDCB..........
@@ -1557,15 +1632,16 @@ olllllllllllllllllo
 ...oWXXooZYYXo...
 ...oWXXXoZYYYXo..
 ...oooooooooooo..
-"""), (30, 40, """
+"""), (30, 39, """
 ooooo
 oyyxeo
+oyyxeoo
+oyyx443o
+oyyx332o
+oyyx322o
+oyyxeoo
 oyyxeo
-oyyxeo
-oyyxeo
-o43xeo
-o332oo
-.ooo
+ooooo
 """), 'E_EASY', 'HEAD', 'AGE', (9, 15, """
 ..........AAAAAAAAA........
 .......AAAEFFFEEDDDAA......
@@ -1924,17 +2000,17 @@ WOMEN['agnes'] = {'pal': dict(SKIN['fair'], **{'3': '#fbccb4', '4': '#ffe8d8', '
  'S': [(14, 40, """
 ....ooooU433Toooo....
 ..ooqqnnUU3TTRnnmmoo.
-.oqqqnnnnUKTRnnnnmmo.
-oqqnnnnnnmJmnnnnnnmmo
-oqnnnqnnnnmnnnmnnnmlo
-oqnnqnnnnnmnnnnmnnmlo
-oqnnqnnnnmmnnnnmnnmlo
-oqnnnqnnnmmnnnmnnmmlo
-.oqnnnqnnmmnnmnnmmlo.
-.oomnnnoo43432onnmmoo
-..olmmmo4343332ommlo.
-...ooooo232322ooooo..
-...oNNMMooooooMMMHo..
+.oqqnnnqmUKTRmqnnnmo.
+oqqnnnqmnnJnnmqnnnmmo
+oqnnnqmnnnnnnnmqnnnmo
+oqnnqmnnnnmnnnnmqnnmo
+oqnnqmnnnnmnnnnmqnnmo
+oqnnnqmnnnmnnnmqnnmlo
+oqnnnnqmnnnnnmqnnnmlo
+oqnnnnnqo44332oqnnmlo
+oqnmnnmoo43332oomnmlo
+.ommnmoNo3222oHommlo.
+..ooooNMMooooMMMHoo..
 ..oNNMMMMHMMMHMMMHGo.
 ..oNNMMMHMMMMHMMMHGo.
 ..oNMMMMHMMMMHMMMHGo.
@@ -1980,17 +2056,17 @@ oqnnnqnnnmmnnnmnnmmlo
 """)],
  'E': [(15, 40, """
 ....oooo2211oo...
-...oqqqnnU33To...
-..oqqnnnnnUTTRo..
-.oqqnnnnnnmKnnmo.
-.oqnnnqnnnnmnnnmo
-.oqnnqnnnnnnmnnmo
-.oqnnqnnnnnnmnnmo
-.oqnnnqnnnnnmnmlo
-..oqnnnqnnnnmnmo.
-..oomnnnnnnoo43oo
-...oommmmmo44332o
-...oNNoooooo332o.
+...oqqnnnU33To...
+..oqqnnnqmUTTRo..
+.oqqnnnqmnnKnnmo.
+.oqnnnqmnnnnmnnmo
+.oqnnqmnnnnnnmnmo
+.oqnnqmnnnnnnnmmo
+.oqnnnqmnnnnnnmlo
+.oqnnnnqmmnnnnmo.
+.oqnnnnnqqoo443oo
+.oqmnnnmmo44332o.
+..oommoooo3322o..
 ..oNNMMMHMMMooo..
 ..oNNMMMHMMMMHGo.
 ..oNMMMHMMMMMHGo.

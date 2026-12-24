@@ -15,10 +15,11 @@ import women as V
 from creatures_judge import grid
 
 F = 'SENW'
-KEY = {'1': 'nell.today mae.new june.today nell.new mae.today june.new'.split()}
+KEY = {'1': 'nell.today mae.new june.today nell.new mae.today june.new'.split(), '2': 'mae.new mae.today'.split()}
 ABOUT = {'1': '''  - a woman of 25 who has come from the city: long blonde hair going pink at the ends, black glasses, a tank top and jeans
   - a woman of 26 who carries the mail: quick, chatty, on her feet all day
   - a woman of 39, the carpenter: cheerful, blunt, fit. Her shirt is open at the collar on purpose, as a work shirt is'''}
+ABOUT['2'] = ABOUT['1'].split('\n')[0]
 GROUND = {'E': 3, 'W': 3, 'S': 2, 'N': 2}                # px of ground a frame, as the game steps the player's own walk
 ONE = '''PEOPLE OF A TOWN. World sprites for a farming game with a horror story, one art pixel per game unit, every pixel typed by hand, seen at 1x
 on a 640 x 360 screen (shown enlarged on the player's display). Each frame is 48 x 64 px. The light is top left in every facing. The

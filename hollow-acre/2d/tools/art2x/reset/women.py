@@ -39,7 +39,7 @@ def placed(p, f):
     """a typed entry -> [(rows, x, y), ...]"""
     name, dx, dy = p if isinstance(p[0], str) and len(p) == 3 and not isinstance(p, str) else (p, 0, 0)
     if name == 'HEAD':
-        got = [HF.BALD[f]] + ([FACE[f]] if f in FACE else [])
+        got = [G.PROFILE[f]] if f in 'EW' else [HF.BALD[f]] + ([FACE[f]] if f in FACE else [])
     elif name in NAMED:
         got = [getattr(G, name)[f]]
     else:
@@ -47,11 +47,12 @@ def placed(p, f):
     return [(part(rows), x + dx, y + dy) for x, y, rows in got]
 
 
-def mourning(role, rows, n, kind):
+def mourning(role, rows, n, kind, edge='o'):
     """her mourning clothes: the neckline closed, the sleeves long"""
     if role == 'body':
+        rows = [r.replace(edge, 'o') for r in rows]
         return rows[:1] + [r.translate(CLOSED) if i < n else r for i, r in enumerate(rows[1:], 1)]
-    return sleeved(rows, 'long') if role in ('L', 'R', 'near') and kind != 'long' and not any('q' in r for r in rows) else rows
+    return sleeved(rows, 'long', edge=edge) if role in ('L', 'R', 'near') and kind != 'long' and not any('q' in r for r in rows) else rows
 
 
 def parts(who, f, look='day'):
@@ -67,7 +68,7 @@ def parts(who, f, look='day'):
                 continue
         got = placed(p, f)
         if look == 'black':
-            got = [(mourning(role, rows, n, W['arm']), x, y) for rows, x, y in got]
+            got = [(mourning(role, rows, n, W['arm'], W.get('edge', 'o')), x, y) for rows, x, y in got]
         out.append(('HEAD' if p == 'HEAD' or p[0] == 'HEAD' else role, held, n, got))
     return out
 
@@ -84,21 +85,24 @@ def chars(who, f, look='day'):
 LAG = [0, 0, 1, 1, 0, 0, 1, 1]          # sample.HEM_LAG: the hair's ends come a row late
 SWING = [0, 1, 1, 1, 0, -1, -1, -1]     # a ponytail's lower half
 HIPS = [0, 1, 1, 0, 0, -1, -1, 0]       # sample.APRON_LAG_E: what hangs at the hip, side on
-CARRY = [1, 1, 0, 0, -1, -1, 0, 0]      # a hand that holds something in front of her swings a px each way
+CARRY = [(1, -1), (1, 0), (0, 0), (-1, 0), (-2, 0), (-1, 1), (0, 0), (1, 0)]     # a hand that holds something in front of her swings a little
+CALM = {'back2': 'mid', 'back1': 'mid', 'fwd2': 'fwd1'}     # an arm that carries a tool swings half as far
 LONG = str.maketrans('UTRQ4321', 'qnmlnnml')
-BARE = str.maketrans('UTRQ', '4322')
+BARE = str.maketrans('UTRQ', '4332')
 LIGHTER = str.maketrans('21', '32')
 DARKER = str.maketrans('UTR4321qnm', 'TRQ3221nml')
 SOLE = str.maketrans('e', 'X')
+LIT = str.maketrans('GHMWXY', 'HMNXYZ')
 CLOSED = str.maketrans('4321b', 'TTRRR')
 
 
-def shod(rows, high, cuff):
+def shod(rows, high, cuff, front=False):
     """the player's walking legs in her own shoes: each leg's lowest `high` rows are shoe and the rest is trouser; the shoe's top row takes the
-    cuff's letter"""
+    cuff's letter. A leg that is off the ground (facing S and N) takes a step more light, so its knee and shoe show"""
     g = np.array([list(r.translate(SOLE)) for r in rows])
     todo = {(y, x) for y in range(4, g.shape[0]) for x in range(g.shape[1]) if g[y, x] not in '.o'}
     up, down = dict(zip('ZYXW', 'NMHG')), dict(zip('NMHG', 'ZYXW'))
+    low = max(y for y, x in todo)
     while todo:
         leg, edge = set(), [todo.pop()]
         while edge:
@@ -112,17 +116,21 @@ def shod(rows, high, cuff):
         for y, x in leg:
             c = str(g[y, x])
             g[y, x] = up.get(c, c) if y < top else cuff if cuff and y == top else down.get(c, c)
+            if front and top + high - 1 < low - 2:
+                g[y, x] = str(g[y, x]).translate(LIT)
     return [''.join(r) for r in g]
 
 
-def sleeved(rows, kind, shade=False):
-    """the player's arm in her own sleeve: rolled = the player's, bare = skin all the way, long = her jacket down to a cuff over the hand"""
+def sleeved(rows, kind, shade=False, edge='o'):
+    """the player's arm in her own sleeve: rolled = the player's, bare = skin all the way, long = her jacket down to a cuff over the hand;
+    edge = the outline of bare skin"""
     rows = part(rows)
     if shade:
         rows = [r.translate(LIGHTER) for r in rows]
     if kind == 'bare':
-        return [r.translate(BARE) for r in rows]
+        return [r.translate(BARE).replace('o', edge) for r in rows]
     if kind == 'long':
+        rows = [r.replace(edge, 'o') for r in rows]
         n = max(i for i, r in enumerate(rows) if set(r) & set('4321')) + 1
         cuff = n - 4
         return [r.translate(LONG) if i < cuff else r.translate(str.maketrans('4321', 'UTTR')) if i == cuff else r for i, r in enumerate(rows)]
@@ -147,23 +155,30 @@ def walk(who, f, k, look='day'):
     """walk frame k (0-7)"""
     W, P = NW.WALK[who], parts(who, f, look)
     kind = W['arm'] if look == 'day' else 'long'
+    edge = W.get('edge', 'o')
     dy, front, side = GS.BOB[k], f in 'SN', {'E': -1, 'W': 1}.get(f, 0)
     sx = {'S': GS.SWAY_S[k], 'N': -GS.SWAY_S[k]}.get(f, 0)
-    legs = shod(C.part({'S': GS.LEGS_S, 'N': GF.LEGS_N, 'E': GF.LEGS_E, 'W': GF.LEGS_W}[f][k]), *W['shoe'])
+    legs = shod(C.part({'S': GS.LEGS_S, 'N': GF.LEGS_N, 'E': GF.LEGS_E, 'W': GF.LEGS_W}[f][k]), *W['shoe'], front)
     arms = {}
     if front:
         for i, (s, pose) in enumerate(zip('LR', GS.ARMS_S[k])):
-            own = getattr(GF, 'ARM_N' + s).get(pose) if f == 'N' else None
-            rows = sleeved(own or getattr(GS, 'ARM_S' + s)[pose], kind, s == 'R' or pose.startswith('back'))
+            rows = sleeved(NW.ARM_S[s][pose], kind, s == 'R' or pose.startswith('back'), edge)
             arms[s] = (rows, GF.ARM_X['S'][i] + sx + W.get('out', {}).get(f, (0, 0))[i], 37 + dy)
     else:
         near, far = GS.ARMS_E[k]
+        if look == 'day' and W.get('calm') == f:
+            near = CALM.get(near, near)
         at = lambda p: (GF.ARM_EN_X[p], 38, GF.ARM_EN[p]) if f == 'E' else GF.ARM_WN_WALK[p]
         x, y, rows = at(near)
-        arms['near'] = (sleeved(rows, kind), x, y + dy)
+        arms['near'] = (sleeved(rows, kind, edge=edge), x, y + dy)
         if not far.startswith('back') and not any(role == 'carry' for role, *_ in P):
             x, y, rows = at(far)
-            arms['far'] = ([r.translate(DARKER) for r in sleeved(rows, kind)], x, y + dy)
+            arms['far'] = ([r.translate(DARKER) for r in sleeved(rows, kind, edge=edge)], x, y + dy)
+    tied = W.get('tie', {}).get(f)
+    if look == 'day' and tied in arms:                  # her hair tie, on the wrist
+        rows, x, y = arms[tied]
+        n = max(i for i, r in enumerate(rows) if set(r) & set('4321')) - 3
+        arms[tied] = (rows[:n] + [''.join('I' if c in '4321' else c for c in rows[n])] + rows[n + 1:], x, y)
     out = [arms['far']] if 'far' in arms else []
     for role, _, n, got in P:
         for rows, x, y in got:
@@ -187,7 +202,7 @@ def walk(who, f, k, look='day'):
             elif role == 'tail':
                 out += moved(rows, x + sx, y + dy, n, SWING[k] if front else side * LAG[k], LAG[k])
             elif role == 'carry':
-                out.append((rows, x + CARRY[k], y + dy))
+                out.append((rows, x + CARRY[k][0], y + CARRY[k][1] + dy))
             elif role == 'hip':
                 out.append((rows, x + (-sx if front else HIPS[k]), y + dy + (LAG[k] if front else 0)))
     return out
@@ -206,7 +221,12 @@ def idle(who, f, k, look='day'):
                 out.append((rows, x, y))
         if role == 'HEAD' and k == 3 and f != 'N':
             x, y, rows = NW.BLINK_S if f == 'S' else GF.BLINK[f]
-            out.append((part(rows), x, y + got[0][2] - HF.BALD[f][1]))
+            if who in NW.BLINK:
+                continue
+            out.append((part(rows), x, y + got[0][2] - (G.PROFILE.get(f) or HF.BALD[f])[1]))
+    if who in NW.BLINK and k == 3 and f != 'N':         # her own lids, over everything on her face
+        x, y, rows = NW.BLINK[who][f]
+        out.append((part(rows), x, y))
     return out
 
 
