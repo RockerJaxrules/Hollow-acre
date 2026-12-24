@@ -3,6 +3,9 @@
 Each line is something an attempt taught. Newest and repeated mistakes go to the top of their section.
 
 ## From the owner (strongest)
+- [OWNER, Dec 24, verbatim] "when characters interacting with object move and use there actual limbs don't draw ones on it looks bad". Understood: a
+  gesture is a POSE, drawn in the sheet: the arm leaves its old place, bends at the shoulder and the elbow in its own sleeve, and the fist closes round
+  the thing. Never an extra arm, hand or sleeve over a standing figure. Every person gets HOLD, RAISE and GIVE with their set, and each frame's hand is noted.
 - [OWNER, Dec 13, verbatim] "using sun haven for reference for evrything". Understood (the coordinator's relay): every piece is now drawn
   beside real Sun Haven pictures of the same kind (studied and measured only, never traced or copied, never committed), and every critic
   folder holds sh_ref.png, 3-4 Sun Haven world sprites of a similar kind at the same 1x scale, with the brief asking "does it belong beside

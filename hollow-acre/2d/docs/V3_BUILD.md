@@ -80,3 +80,7 @@ Notices (`v3Tell` / `v3On`): `newgame`, `step` {id}, `scene` {id, phase}, `dusk`
 3. Flag off: the title, a new game's first minute and a save round trip are the same as the parent commit's.
 4. Your part's own test, `tools/v3/test_<part>.js`, driven through the real game (keys and clicks, not just calls).
 5. Watch it play: look at your own screenshots, on a desktop and a phone size.
+
+**People use their own limbs (the owner, OWNER_QUEUE 87).** Never draw an arm, a hand or a sleeve over a person, and never put a thing beside a hand that
+isn't holding it. A gesture is a drawn pose in the person's own sheet (`clips` and `poses` in people3.js, or the player's own clips), with that frame's hand
+in the `hand` table; the thing is drawn at that hand, behind the fingers where they close round it. No pose yet: no gesture.

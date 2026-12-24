@@ -857,3 +857,10 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   86. THE HARVEST SUPPER ON THE NEW SQUARE is in the rebuild, with the walk from the churchyard. Children at the tables drink from their own small cups,
       never from the grown-ups' mugs. The scenes' big smooth close-ups (the toast, the hand at the chalkboard) don't match the pixel art: until
       they're drawn at the game's own size, the camera stays on the square.
+  87. PEOPLE USE THEIR OWN LIMBS (Dec 24, the owner, verbatim: "when characters interacting with object move and use there actual limbs don't draw ones on
+      it looks bad"). Everywhere: scenes, play, the player, the townsfolk, Tuck. Nobody ever gets an arm, a hand or a sleeve drawn over them. A person who
+      raises, holds, gives, takes, knocks or works does it with a drawn pose in their own sheet: the arm that was down is gone from its old place, and the
+      thing sits in the hand of that frame. Until a person has the pose, they don't make the gesture: the thing stays on the table, or the camera looks
+      elsewhere. What it changes: the drawn-on arms of the Supper's toast come out at once; every townsperson gets three poses beside standing, walking and
+      sitting (HOLD: a fist before the chest or at the side; RAISE: the arm up; GIVE: the arm out), each with its hand's place; lanterns, mugs, papers,
+      books, plates and tools are held only in those.
