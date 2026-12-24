@@ -229,7 +229,8 @@ elias | neutral | Not today.
   elias | neutral | Did you? (He looks down it.) I’m sorry, kid. I’d have sent a note.
 ? The egg sandwiches were good.
   elias | neutral | I heard there was *ham*. (He looks down it.) I’m sorry, kid. I’d have sent a note.
-* You shovel. It takes a while. Silas pats it flat with his hat, as promised. | pose: silas give (his hat) | pose: you hold (spade) | wait: play
+* In play: you shovel. It takes a while. | pose: you hold (spade) | wait: play
+* Silas pats it flat with his hat, as promised. | pose: silas give (his hat) | wait: 1.4
 silas | laughing | What do I do with the *stone*?
 elias | neutral | Lay it flat, by my back door. It’s a good step. (He finishes his tea.) I never liked the font.
 ```
@@ -240,8 +241,16 @@ elias | neutral | Lay it flat, by my back door. It’s a good step. (He finishes
 @talk elias ep_the_jobs
 elias | neutral | Nobody’s plowed this since 1871. (He’s got a handful of it.) Smell that. No, *smell* it. That’s what all the fuss was about.
 elias | warm | Straight’s not important. Straight’s for people with neighbors.
+```
+
+```script
+@talk elias ep_the_bench
 elias | neutral | Nell’s made this for two. I never asked her. (The bench. He sits at one end of it.) It’s got the road in it.
 elias | neutral | I cut our letters on the last one. She said it was vandalism, and she held the lamp.
+```
+
+```script
+@talk elias ep_the_book
 elias | neutral | You’ve put a turnip where I’d have put a bean. (He’s got the order book.) No. No, I see it. That’s better.
 elias | warm | Caitlyn’s been up. She’s told me I’m thin. I said I’ve been in a *field*. She said that’s no excuse.
 ```

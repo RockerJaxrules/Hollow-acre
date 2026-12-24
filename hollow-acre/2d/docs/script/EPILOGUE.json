@@ -319,7 +319,11 @@
    ],
    [
     "*",
-    "You shovel. It takes a while. Silas pats it flat with his hat, as promised. | pose: silas give (his hat) | pose: you hold (spade) | wait: play"
+    "In play: you shovel. It takes a while. | pose: you hold (spade) | wait: play"
+   ],
+   [
+    "*",
+    "Silas pats it flat with his hat, as promised. | pose: silas give (his hat) | wait: 1.4"
    ],
    [
     "l",
@@ -353,7 +357,12 @@
     "warm",
     "Straight’s not important. Straight’s for people with neighbors.",
     null
-   ],
+   ]
+  ]
+ },
+ {
+  "h": "@talk elias ep_the_bench",
+  "rows": [
    [
     "l",
     "elias",
@@ -367,7 +376,12 @@
     "neutral",
     "I cut our letters on the last one. She said it was vandalism, and she held the lamp.",
     null
-   ],
+   ]
+  ]
+ },
+ {
+  "h": "@talk elias ep_the_book",
+  "rows": [
    [
     "l",
     "elias",

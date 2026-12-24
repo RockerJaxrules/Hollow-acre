@@ -33,6 +33,9 @@ A word in `backticks` in part 1 is already used in a table. Until it's built it 
 | ● | `dusk_save` | `fx.call` | writes a save of its own, *Harvest Night, dusk*, and never writes over it again. It's called at 18:30 on the 31st | `ch12_ring` |
 | ● | `ending` | `fx.call` | the last page of an ending, over black: **Go back to Harvest Night, dusk** (lit, first; loads what `dusk_save` wrote) · **Go on** · **Title**. *Go on* closes the page and the table goes on from there. After the Keeper that's October; after the other two the card turns and the letter comes. Until it's built nothing shows, and *Go on* happens by itself | the Keeper, the Burning, the Last Train |
 | ○ | `date` with -1 | `fx` | `{"date": -1}`: it's the 1st of October tomorrow, and after every 31st it's the 1st of October again, for good | the Keeper |
+| ● | `credits` | `fx.call` | the credits (**Jaxon Charlton**, and nobody else but the players), over `ep_39_everybody` once it's drawn; then it's 6:18 in your own kitchen and the story's finished: `S.st.done`, or what it's called now, which the seasons, the late crops and `mending.js` look for. The goal line and the arrow go | `ep_cup` |
+| ● | `part2` | `fx.call` | saves, and starts Part 2 as the game does it today (the letter, the goodbye if you're married, the car). `S.end` is `home`, `burning` or `train` | `ep_letter_in` |
+| ● | `elias` | a person | your grandfather: old, thin, a hat. Standing, sitting on a step, on a kitchen chair, with a mug. The table stands him in the churchyard, on the hill and on your step, from day 1 to day 4; nothing waits for him, so the errands work without him | the epilogue, ch 12's last scene |
 | ○ | `forgebench` | a spot: `{"is": "forgebench"}` | the forge you've set down on the farm, or Grandpa's workbench until there is one, like `farmbench` | `ch4_posts_and_bells` |
 
 **October has 31 days in the script**, for as long as `?v3=1` runs and the story isn't finished (decided). Today's months have 28: `dayOfMonth` in `hearts.js`, and `seasons.js` has the only other 28 I found.
@@ -58,16 +61,16 @@ The owner's rule: people use their own arms. Beside standing, walking and sittin
 
 | Who | `hold` | `raise` | `give` |
 |---|---|---|---|
-| **you** | taper (2) · hat (3) · curtain (4) · hammer (5) · bucket (6) · line (6) · pick (7) · lever (8) · urn (9) · letter (9) · sack (9) · lantern (12) · spade (ep) · cup (ep) | card (4) · curtain (4) · bell rope (5) · the ladder (8) · match (12) · lantern (12, end) · lamp (end) | bowl (2) · salt (2) · hook (4) · oil can (5) · register (5) · the gate (8) · ribbon (8) · key (8) · ticket (8, 9) · humbug (9) · the lid (9) · page (10, 11) · hat (12) · your hand, behind you (end) |
-| **caitlyn** | page (3) · duster (3) · pencil (5, ep) · bag (7) · knife (8) · keys (8) · sandwich (8) · oil can (10) · letter (10) · lamp (12) | tin (5) · wool (8) · letter (10) | photograph (3) · her hand, on the frame (3) · tea (4) · her hand (7, 10) · her hand, on the pew (11) · their hand (11) · his collar (12) · her hand, on your shoulder (end) |
-| **agnes** | knitting (2) · lantern (2, 3) · curtain (4) · hook (4) · key (5) · bowl (8) · ribbon (8, end) · lamp (8, 12) · page (11) | lamp (11, end) | oil (2) · lantern (2, 3) · her hand, on the post (11) · ribbon (12) · her hand, on the lantern (end) |
-| **everett** | pencil (2, 5, 6, 10) · tag (5) · ruler (5) · paper (7) · notebook (10, end) · oil can (end) · map (ep) | his hand, on the glass (10) | his hand, on the page (7, 10) · paper (8) · rubber (11) |
+| **you** | taper (2) · hat (3) · curtain (4) · hammer (5) · bucket (6) · line (6) · pick (7) · lever (8) · urn (9) · letter (9) · sack (9) · lantern (12) · oil can (end) · spade (ep) · cup (ep) | card (4) · curtain (4) · bell rope (5) · the ladder (8) · lantern (12, end) · match (12) · lamp (end) | bowl (2) · salt (2) · hook (4) · oil can (5) · register (5) · the gate (8) · ribbon (8) · key (8) · ticket (8, 9) · humbug (9) · the lid (9) · page (10, 11) · your hand, behind you (12) · hat (12) |
+| **caitlyn** | page (3) · duster (3) · pencil (5, ep) · bag (7) · knife (8) · keys (8) · sandwich (8) · oil can (10) · letter (10) · lamp (12) | tin (5) · wool (8) · letter (10) | photograph (3) · her hand, on the frame (3) · tea (4) · her hand (7, 10) · her hand, on the pew (11) · their hand (11) · his collar (12) · her hand, on your shoulder (12) |
+| **agnes** | knitting (2) · lantern (2, 3) · curtain (4) · hook (4) · key (5) · bowl (8) · ribbon (8, end) · lamp (8, 12) · page (11) | lamp (11, end) | oil (2) · lantern (2, 3) · her hand, on the post (11) · her hand, on the lantern (12) · ribbon (12) |
+| **everett** | pencil (2, 5, 6, 10) · tag (5) · ruler (5) · paper (7) · notebook (10, end) · oil can (end) · map (ep) | his hand, on the glass (10) | his hand, on the page (7, 10) · paper (8) · pages (11) · rubber (11) |
 | **june** | button (3) · lid (8) · half a name (12) · hat (12) · sack (ep) · letter (ep) | her hand, on the pigeonholes (8) | letter (2, ep) · stamp (ep) · mail bag (ep) |
-| **hale** | key (4) · page (6) · book (11) · rubber (11) · hat (12) | chalk (2) · screwdriver (8) · pane (11) | pane (8) · lamp (10) · pages (11) · book (11) · rubber (11) |
-| **dunn** | key (8) · oil can (8) · hat (9) | cloth (2) · glasses (4) · lamp (8) · his hand (9) | the drawer (8) · key (8) · his hand, on your arm (9) · glasses (12) |
+| **hale** | key (4) · page (6) · book (11) · rubber (11) · hat (12) | chalk (2) · screwdriver (8) · pane (11) | pane (8) · lamp (10) · book (11) · rubber (11) |
+| **dunn** | key (8) · oil can (8) · hat (9) | cloth (2) · glasses (4) · lamp (8) | the drawer (8) · key (8) · his hand, on your arm (9) · glasses (12) |
 | **lyle** | brass tube (5) · key (5) · lamp (5) · shoe (5) · pen (8) · bag (12) | the door (5) | shoe (5) · tin (8) |
-| **hollis** | jack (2) · rope (2) · brush (3) · lever (8) · lamp (10) · oil can (end) · keys (end) | – | his hand, on the bonnet (4) · his hand (end) |
 | **maud** | pencil (7) | plumb bob (7, 12) | knife (7) · her hand, on the stone (7) · pick (7) |
+| **hollis** | jack (2) · rope (2) · brush (3) · lever (8) · lamp (10) · keys (end) | – | his hand, on the bonnet (4) · his hand (12) |
 | **nan** | rope (6) · knitting (6) · oars (6) · lantern (6) | – | her hand (12) |
 | **hester** | cup (9) · tin (9) | – | photograph (9) |
 | **ida** | plate (2) · chair (11) | – | turnip (2) · salt (2) |
@@ -78,20 +81,20 @@ The owner's rule: people use their own arms. Beside standing, walking and sittin
 | **elias** | pencil (ep) | one finger (4) · his hat (12) | his hand (12) |
 | **silas** | hat (4) · spade (7) | lantern (11) | his hat (ep) |
 | **quinn** | ticket (5) | watch (5) · bell rope (5) | candles (5) |
-| **ada** | shoe (5) | her hands (10) | her hand, to his face (5) |
 | **emmanuel** | pie (9) · bags (9) · trunk (9) | – | – |
 | **cora** | – | marble (4) | marble (4, 12) |
 | **vera** | pencil (5) · suitcase (5) | suitcase (5) | – |
 | **tess** | note (5) | lamp (5) | her hands, to your arms (5) |
 | **wes** | rolling pin (12) | the door (12) | bag (8) |
+| **ada** | – | her hands (10) | her hand, to his face (5) |
 | **orla** | – | – | apple (6) · corer (12) |
 | **ezra** | – | cowbell (12) | cowbell (7) |
+| **horace** | – | the wheel (9) · his hand (9) | – |
 | **hargis** | – | flag (ep) | sheet (9) |
 | **iris** | bag (5) | – | – |
 | **hob** | – | – | blanket (5) |
 | **moss** | – | – | his hand, over the writing (5) |
 | **finn** | rope (6) | – | – |
-| **horace** | – | the wheel (9) | – |
 | **rand** | lamp (9) | – | – |
 | **tobias** | – | jar (10) | – |
 | **abel** | whistle (12) | – | – |
@@ -295,6 +298,15 @@ The No. 9 is built and it plays: 190 cars, six days, six nights. The table is a 
 - **Go back to dusk** has to put those flags back as well. A save written at dusk hasn't got them, so loading it is enough.
 - After the Keeper the lamp, the share, the walk at night and everything else go on as in chapter 11, every night. It's facing you, and it's got your lantern. Chapter 13 has one line each for thirteen people (`kept_on`); on other days they fall back on the game's own talk. *Better:* the `day`, `evening` and `rain` rows of chapter 4.
 - **Going on from the Burning or the Last Train** is the letter (`ep_letter_in`), straight away: no epilogue.
+
+### The epilogue · Five days that wait ●
+- The page turns on the first morning; the train is any day after that; the cup is the fifth morning, or the morning after you've seen the train off, if that's later. Grandpa stays till then. Nothing in it can be missed by being slow. What's still open when the cup comes (the grave, the hill, the step) is closed: they've done it without you.
+- **The nights are only dark.** From `ch12_hollow` on: no walk, no knock, no prints, no share, no oil to run out, no Fear bar. The lamp and the stone can still be used, and nobody asks.
+
+### The epilogue · Playing on ●
+- After the credits it's the farm, for good (`EPILOGUE.md` §5): real months from November, everybody home, the hill to plant on, the No. 9 by day, `mending.js`'s seven jobs with their new words, the board's jobs. The table has the first errands of it and 334 everyday lines for all the seasons (`winter`, `spring`, `summer`, `fall`, `night`).
+- **○ The chair at the Lantern** (*Tell the lake · the bell · the fog · the house · the train*): plays a night again from a copy: nothing spent, nothing lost. Never the last night, and never one with a child in it. *Simplest:* leave it out.
+- **○ Corwin away nine days:** Wes does his pumps. *Now:* he's still at the garage, and the errand counts the days.
 
 ## 5. Chapter 4, in the order it's needed
 
@@ -567,3 +579,28 @@ The chapter's card belongs to first light, but the chapter goes on after it (bre
 | ○ | `end_last_train_scene`: a seat and a window; the ring on the hill going past; the Unlit Halt; a track with one lamp a long way along it; a calendar page turning by itself; a blank sheet on the corkboard, dead straight | cutscene | `end_last_train` | the words |
 
 **Who's drawn for these only:** you, old; Everett at forty. No other child is ever drawn grown.
+
+## 15. The epilogue, in the order it's needed
+
+| | What | Kind | For | Until then |
+|---|---|---|---|---|
+| ● | Snow on everything, from the first of November (`seasons.js` has winter: does it cover the new places?) | place | `ep_page`, and every winter | the words |
+| ● | The calendar by the hooks: OCTOBER, with a hymn book's thickness of stubs over it; then NOVEMBER, a hill with snow on | close-up | `ep_page` | the words |
+| ○ | `ep_39_page` (cut 39, part one): frost on the glass; breath; Tuck's one paw, and then a dog going round a white yard; people in nightclothes with their hands out | cutscene | the same | the words |
+| ○ | `ep_her_letters`, `ep_first_bag`: a kitchen table and a pen; a counter with a slot in it and an empty crate | scenes | `ep_letter_out` | the words |
+| ● | The No. 9 at Marrow Halt by day, doors open, snow on its roof; a lever by the line; a green light a long way off | place, prop | `ep_first_train` | the halt |
+| ○ | The people off the train, on the platform by day: Emmanuel, Jean, Ada, Gedge, Hargis, Lyman, Hester; Rook with his punch put away; Harlan | people | the same | their lines are there |
+| ● | `ep_39_train`: the painted view from the drive in, the very same, under snow, and a line of smoke that doesn't go round: it goes **straight out**, over the edge of the picture | cutscene, the big one | the end of `ep_first_train` | the words |
+| ○ | The grave filled: new turf with a dent in it; a flat stone at your back door | place | `ep_silas` | the words |
+| ● | The Acre as a field: plowed, then planted like any other; a bench for two at the top, with the road cut in it. What Everett's map says is on the hill (a tree, a pumpkin, a bench or nothing: `hill_tree`, `hill_pumpkin`, `hill_bench`, `hill_white`) | place, prop | `ep_with_grandpa`, `ep_map` | the words |
+| ○ | `ep_only_dark`: two on a step with a dog across both, snow, porches coming on down the lane, and your window dark | scene | `ep_only_dark` | the words |
+| ● | `ep_the_cup`: an empty chair pushed in; a cup with an E on it, steam; a coat and a hat on a hook; one line of boots across the snow to a gate, and after the gate just snow | cutscene | `ep_cup` | the words |
+| ● | `ep_39_everybody`: fifteen short pictures (`EPILOGUE.md` §6), any of them left out if it isn't earned, with the credits over them | cutscene, the last | the same | the words |
+| ○ | His hat, on you | clothes | after `ep_cup` | an item |
+| ○ | Everett's finished map, for your wall, with a white hill | item, close-up | `ep_map` | the words |
+| ○ | The back of the sign: COME BACK. (YOU CAN.) | place | `ep_hollis_drive` | the words |
+| ○ | Main Street with bulbs on forty poles; the store's corkboard with silly notices | place | after the credits | the words |
+| ○ | Everybody's winter clothes | people | every winter | their own |
+| ○ | The ones who came home, with a house each and a day of their own | people | after the credits | nobody |
+
+**It isn’t in the epilogue at all**, in any scene, poster, window or shadow.
