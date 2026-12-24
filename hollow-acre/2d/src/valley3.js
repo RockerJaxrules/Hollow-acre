@@ -111,7 +111,7 @@ function val3NRec(name,x,y,clip,dir,frame,o){const n=(!S.room&&typeof SEAS!=='un
   let c=V3N.cls[n];if(c===undefined)c=V3N.cls[n]=V3N_FLAT.test(n)?0:V3N_LEAF.test(n)&&!V3N_BARE.test(n)?2:1;if(!c)return;
   let u=0,v=0;if(m.clips){const q=m.clips[clip]||m.clips.idle||Object.values(m.clips)[0],r=q[dir]||q.S||Object.values(q)[0];v=r[0]*m.fh;u=((frame|0)%r[1])*m.fw;}
   const s=o&&o.scale||1,X=Math.round(x-m.ax*s),Y=Math.round(y-m.ay*s),w=Math.round(m.fw*s),h=Math.round(m.fh*s);if(X>VW||Y>VH||X+w<0||Y+h<0)return;
-  V3N.L.push({im,u,v,fw:m.fw,fh:m.fh,X,Y,w,h,c,f:o&&o.flip?Math.round(x)*2:0,e:m.moon&&IMG[m.moon]});}
+  V3N.L.push({im,u,v,fw:m.fw,fh:m.fh,X,Y,w,h,c,f:o&&o.flip?Math.round(x)*2:0,e:m.moon&&IMG[m.moon],a:o&&o.alpha||1});}
 const val3NBlit=(g,q)=>{if(q.f){g.save();g.translate(q.f,0);g.scale(-1,1);}g.drawImage(q.im,q.u,q.v,q.fw,q.fh,q.X,q.Y,q.w,q.h);if(q.f)g.restore();};
 function val3NGrab(){const m=NIGHT.moon=nightMoonLevel();if(!(m>.002))return;
   {const t=performance.now(),d=t-V3N.t0;V3N.t0=t;if(!V3N.slow&&d<250&&S.mode==='play'){V3N.gap+=(d-V3N.gap)*.02;if(V3N.gap>26&&++V3N.late>150)V3N.slow=1;else if(V3N.gap<=26)V3N.late=0;}}   // under 38 pictures a second for some seconds: the plainer dark from here on
@@ -123,12 +123,12 @@ const C=val3NC('C'),T=val3NC('T'),M=val3NC('M',2),g=C.g;
   T.g.globalCompositeOperation='copy';T.g.drawImage(C,0,0);g.globalCompositeOperation='multiply';g.globalAlpha=.76;g.drawImage(T,0,0);g.globalAlpha=1;   // near enough to the power of 1.7: the dark ground falls away
   // the ground and the leaves take less of the moon than what stands (kept at half size: it's only a shade; a phone the game has found slow goes without this and the line of moon)
   const lite=PGQ.lite||V3N.slow>0,G=M.g;if(!lite){G.clearRect(0,0,VW,VH);
-  for(const q of V3N.L){G.globalCompositeOperation=q.c===2?'destination-out':'source-over';val3NBlit(G,q);if(q.e)edge=true;}
+  for(const q of V3N.L){G.globalCompositeOperation=q.c===2?'destination-out':'source-over';G.globalAlpha=q.a;val3NBlit(G,q);if(q.e)edge=true;}G.globalAlpha=1;
   G.globalCompositeOperation='source-out';G.fillStyle='rgba(0,0,0,.31)';G.fillRect(0,0,VW,VH);g.globalCompositeOperation='source-over';g.imageSmoothingEnabled=true;g.drawImage(M,0,0,M.width*2,M.height*2);g.imageSmoothingEnabled=false;}
   const l=(lite?.18:.215)*255*clamp(m/.053,.25,1.5);fill('multiply',`rgb(${Math.round(l*.73)},${Math.round(l*.97)},${Math.round(l*1.74)})`);fill('lighter','rgb(1,1,2)');
   if(edge&&m>.05){const E=val3NC('E').g,w=V3N.at;E.clearRect(0,0,VW,VH);const R=[];
     for(const q of V3N.L){if(R.some(r=>q.X<r.X+r.w&&q.X+q.w>r.X&&q.Y<r.Y+r.h&&q.Y+q.h>r.Y)){E.globalCompositeOperation='destination-out';val3NBlit(E,q);}
-      if(q.e){const d=w&&V3N.a?Math.hypot(q.X+q.w/2-w.X,q.Y+q.h/2-w.Y):600;E.globalCompositeOperation='source-over';E.globalAlpha=(.34+.66*Math.exp(-((d/250)**2)))*.8;val3NBlit(E,Object.assign({},q,{im:q.e}));E.globalAlpha=1;R.push(q);}}
+      if(q.e){const d=w&&V3N.a?Math.hypot(q.X+q.w/2-w.X,q.Y+q.h/2-w.Y):600;E.globalCompositeOperation='source-over';E.globalAlpha=(.34+.66*Math.exp(-((d/250)**2)))*.8*q.a;val3NBlit(E,Object.assign({},q,{im:q.e}));E.globalAlpha=1;R.push(q);}}
     if(w&&V3N.a&&V3N.lamp){E.globalCompositeOperation='destination-out';E.globalAlpha=Math.min(1,V3N.a);E.drawImage(V3N.lamp.cut,w.X-V3N.lamp.x,w.Y-V3N.lamp.y);E.globalAlpha=1;}
     g.globalCompositeOperation='screen';g.drawImage(V3N.E,0,0);}
   g.globalCompositeOperation='source-over';}
@@ -151,20 +151,21 @@ function val3NLamp(){const W=IMG['spr/v3/farmhouse_wing.png'],F=IMG['spr/v3/farm
   return {c:mk(out),cut:mk(cut),bloom:mk(bl),x:wx,y:cy-4};}
 // ---------------------------------------------------------------- you are never lost behind a thing: whatever stands in front of your head and shoulders goes thin, slowly, and comes
 // back when you step out. It goes by the picture itself (where it is solid, 4 px at a time), so a crown fades but the gap beside a trunk doesn't. The corn is let be: it is meant to hide you
-const V3FD={m:{},was:0,n:0};
+const V3FD={m:{},was:0,n:0},V3OWN=/^v3_(farmhouse|store|agnes|post|church)(?=_|$)/;
 function val3Solid(spr){let c=V3FD.m[spr];if(c)return c;const m=SPR[spr],im=m&&IMG[m.src];if(!im||!im.width)return null;const w=m.fw>>2,h=m.fh>>2,k=document.createElement('canvas');k.width=m.fw;k.height=m.fh;const g=k.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,m.fw,m.fh,0,0,m.fw,m.fh);let d;try{d=g.getImageData(0,0,m.fw,m.fh).data;}catch(e){return null;}
   const a=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)a[y*w+x]=d[((y*4+2)*m.fw+x*4+2)*4+3]>120?1:0;return V3FD.m[spr]={w,h,a};}
 // how much of a person standing at x, z this thing hides, 0 to 1: their head and shoulders
 function val3Hides(o,x,z){if(o.hide||o.room||o.kind==='corn'||o.kind==='anim'||o.kind==='flat'||!(o.z>z+.04)||o.z>z+12)return 0;const m=SPR[o.spr];if(!m||m.fh<44||m.clips)return 0;const X=Math.round((x-o.x)*PPM)+m.ax,Y=Math.round((z-o.z)*PPM)+m.ay+(o.lift||0);if(X<-10||X>m.fw+10||Y<26||Y-58>m.fh)return 0;
   const c=val3Solid(o.spr);if(!c)return 0;let n=0,t=0;for(let v=Y-56;v<=Y-24;v+=4)for(let u=X-10;u<=X+10;u+=4){t++;const a=(o.flip?m.fw-1-u:u)>>2,b=v>>2;if(a>=0&&b>=0&&a<c.w&&b<c.h&&c.a[b*c.w+a])n++;}return n/t;}
 function val3Fade(D){const n=performance.now(),dt=Math.min(.1,(n-V3FD.was)/1000);V3FD.was=n;const f=++V3FD.n,busy=typeof CUT3!=='undefined'&&CUT3.cur||S.room||S.mode==='title';
-  const house=!busy&&Math.abs(P.x-2)<9&&P.z<0&&P.z>-24&&D.some(d=>d.o&&/^v3_farmhouse/.test(d.o.spr)&&val3Hides(d.o,P.x,P.z)>.34);   // (the farmhouse is two pictures: they go together)
+  const own={};if(!busy)for(const d of D){const o=d.o,m=o&&o.z>P.z&&V3OWN.exec(o.spr);if(m&&val3Hides(o,P.x,P.z)>.34)own[m[1]]=1;}   // (a house in several pictures goes as one)
   for(const d of D){const o=d.o;if(!o)continue;const old=o.v3a!==undefined,body=o.kind==='tree'||o.kind==='pine'||o.kind==='bld';if(!old&&(busy||o.z<=P.z||Math.abs(o.x-P.x)>7.5||o.z-P.z>12))continue;
-    const hs=/^v3_farmhouse/.test(o.spr),to=!busy&&(hs?house:val3Hides(o,P.x,P.z)>.34)?(hs||o.kind==='bld'?.42:SPR[o.spr].fh<96?.6:.3):1;let a=old?o.v3a:1;if(old&&o.v3f<f-1)a=to;o.v3f=f;a+=(to-a)*(1-Math.exp(-dt*9));if(Math.abs(to-a)<.015)a=to;if(a===1)delete o.v3a;else o.v3a=a;if(busy||a===1&&!body)continue;
+    const hs=V3OWN.exec(o.spr),to=!busy&&(hs?own[hs[1]]:val3Hides(o,P.x,P.z)>.34)?(hs||o.kind==='bld'?.5:SPR[o.spr].fh<96?.6:.3):1;let a=old?o.v3a:1;if(old&&o.v3f<f-1)a=to;o.v3f=f;a+=(to-a)*(1-Math.exp(-dt*9));if(Math.abs(to-a)<.015)a=to;if(a===1)delete o.v3a;else o.v3a=a;if(busy||a===1&&!body)continue;
     if(o.tilt||o.notch||o.clipw&&o.clipw<1.99||o.kind==='bld'&&a===1&&!(P.z<o.z-.2))continue;   // (a falling tree and a cut one draw themselves)
     d.o=null;d.mind=1;d.draw=()=>{const X=sx(o.x),Y=sz(o.z)+(o.jolt2||0);drawSpr(o.spr,X,Y-(o.lift||0),null,null,0,{alpha:a<1?a:undefined,flip:o.flip});if(o.night&&SPR[o.night]&&nightK>0)drawSpr(o.night,X,Y,null,null,0,{alpha:a*nightK});};}}
 function val3Night(){
   {const _l=lifeDrawables;lifeDrawables=function(D,t){_l.apply(this,arguments);val3Fade(D);};}
+  if(typeof nightOccluders==='function'){const _o=nightOccluders;nightOccluders=function(){const L=_o.apply(this,arguments);if(!S.room)for(const q of L)q.bld=false;return L;};}   // (a house you're behind with the lantern: no dark square the size of its picture)
   let shade=null;const {x,z}=VAL3_HOUSE;{const _l=lifeDrawables;lifeDrawables=function(D,t){_l.apply(this,arguments);if(S.room||S.mode==='title')return;const a=smooth(clamp((S.hour-16.6)/1.6,0,1))*(1-nightK);if(a<.02||!onScreen(x,z-3,160))return;
     if(!shade){const im=IMG['spr/v3/farmhouse_back.png'];if(!im)return;shade=document.createElement('canvas');shade.width=136;shade.height=222;const g=shade.getContext('2d');g.drawImage(im,0,117,136,105,0,117,136,105);g.globalCompositeOperation='source-in';g.fillStyle='#26264a';g.fillRect(0,0,136,222);}
     D.push({z:VAL3.fh[1].z+.004,mind:1,draw(){ctx2.globalAlpha=.42*a;ctx2.drawImage(shade,Math.round(sx(x))-122,Math.round(sz(z))-206);ctx2.globalAlpha=1;}});};}   // at dusk the wall under the porch roof is turned from the sun
@@ -222,6 +223,8 @@ for(const k of ['','_lit','_out']){VAL3_ART['agnes'+k]=[252,252,140,211,[-3.75,-
 // the square
 Object.assign(VAL3_ART,{fountain:[132,128,66,124],fountain_ring:[176,92,88,76],form:[120,24,60,20],chalkboard:[76,84,38,78],stall_apples:[108,112,54,104],stall_squash:[108,112,54,104],memorial:[56,116,28,110]});
 for(const k of ['lanterns','lanterns_lit','lanterns_b','lanterns_b_lit'])VAL3_ART[k]=[164,128,82,122];for(const k of ['laid_a','laid_b','laid_b2','laid_c','laid_c2','laid_ringed','lit_a','lit_b','lit_b2','lit_c','lit_c2','lit_ringed','bare_a','bare_b','bare_c'])VAL3_ART['table_'+k]=[128,76,64,70];
+// what the third chapter's small jobs need: Agnes's outhouse, the crop-watch platform, a line of white paint across a road, a ring of chalk on a rock (put together by tools/v3/tiles3.py)
+Object.assign(VAL3_ART,{outhouse:[43,85,21,81,[-.64,-1,.64,0]],platform:[124,150,62,146],stripe:[14,116,7,58],chalk_a:[18,18,9,9],chalk_b:[18,18,9,9],chalk_c:[18,18,9,9]});
 // (a line of moon on each, for the night: the same size, laid over the dark in the piece's own place)
 for(const k of Object.keys(VAL3_ART))if(/^(farmhouse_(back|wing)|well|woodpile|chopping_block|shipping_box|fence_(h_.+|v_.|end)|oak_\d|bush_.+|church|church_lit|iron_.+|gate_.+|wall_.+|stone_.+|cross_wood_.|lamp_post|lamp_post_lit|hill_tree|store.*|barrel_.+|crate_.+|sacks|pumpkins|planter|hydrant|post|post_lit|mailbox|deadbox|deadbox_empty|trolley|pots|pots_b|agnes.*|fountain|form|chalkboard|stall_.+|memorial|lanterns.*|table_.+)$/.test(k))VAL3_ART[k+'_moon']=VAL3_ART[k].slice(0,4);
 const VAL3_HOUSE={x:.97,z:-9.4};   // the foot of its picture: its door comes out over x 0
@@ -414,7 +417,7 @@ VAL3.gates={};
 const val3St=()=>{const v=S.v3||(S.v3={});const q=v.val||(v.val={});if(!q.open)q.open={};return q;};
 function val3Gate(id,x0,z0,x1,z1,objs,label,say){const r={x0,z0,x1,z1},it={x:(x0+x1)/2,z:z1+.3,r:1.6,label:()=>label,ok:()=>true,act:()=>toast(say,3.2)};rects.push(r);interact.push(it);VAL3.gates[id]={r,it,objs,on:true};}
 function val3Open(id,shut){val3St().open[id]=shut?0:1;val3Gates();}
-function val3Gates(){const V=(S.v3&&S.v3.val)||{},O=V.open||{};for(const [id,g] of Object.entries(VAL3.gates)){const want=!O[id];if(want===g.on)continue;g.on=want;if(want){rects.push(g.r);interact.push(g.it);}else{let i=rects.indexOf(g.r);if(i>=0)rects.splice(i,1);i=interact.indexOf(g.it);if(i>=0)interact.splice(i,1);}for(const o of g.objs)o.hide=!want;VAL3.stale=1;}
+function val3Gates(){const V=(S.v3&&S.v3.val)||{},O=V.open||{};val3Ch3Set();for(const [id,g] of Object.entries(VAL3.gates)){const want=!O[id];if(want===g.on)continue;g.on=want;if(want){rects.push(g.r);interact.push(g.it);}else{let i=rects.indexOf(g.r);if(i>=0)rects.splice(i,1);i=interact.indexOf(g.it);if(i>=0)interact.splice(i,1);}for(const o of g.objs)o.hide=!want;VAL3.stale=1;}
   const n=V.bridge|0;if(n!==VAL3.brNow){VAL3.brNow=n;for(let z=28;z<=42;z++)for(let x=204;x<=222;x++){const k=t3I(x,z);if(T3.wat[k])T3.dry[k]=n>=3&&T3.way[k]?1:0;}t3Redo();VAL3.stale=1;}
   if(VAL3.stale&&VAL3.built){VAL3.stale=0;VAL3.memo=null;CGRID.dirty=true;val3Occ();}}
 function val3Bridge(n){val3St().bridge=Math.max(0,Math.min(3,n|0));val3Gates();}
@@ -507,10 +510,21 @@ function val3Wilds(){for(let k=0;k<11;k++){const a=k/11*6.283,x=-150+Math.cos(a)
   val3Hooks();const D=T3.plan.DI[T3.dn.indexOf('corn')][1].map(q=>[q[0]+T3.X,q[1]+T3.Z]),cx=80,cz=-50;let a=0,b=0,da=1e9,db=1e9;D.forEach((p,i)=>{const e=Math.hypot(p[0]-28,p[1]-24),f=Math.hypot(p[0]-46,p[1]+96);if(e<da){da=e;a=i;}if(f<db){db=f;b=i;}});
   const L=[];const st=(b-a+D.length)%D.length<(a-b+D.length)%D.length?1:-1;for(let i=a;;i=(i+st+D.length)%D.length){L.push(D[i]);if(i===b)break;}
   let len=0;for(let i=0;i+1<L.length;i++)len+=Math.hypot(L[i+1][0]-L[i][0],L[i+1][1]-L[i][1]);const M={};let s=0,n=0;const gap=len/40;for(let i=0;i+1<L.length;i++){const p=L[i],q=L[i+1],l=Math.hypot(q[0]-p[0],q[1]-p[1]);for(;n*gap<s+l&&n<40;n++){const t=(n*gap-s)/l;let x=lerp(p[0],q[0],t),z=lerp(p[1],q[1],t);const d=Math.hypot(cx-x,cz-z);x-=(cx-x)/d*1.5;z-=(cz-z)/d*1.1;
-      M['hook'+(n+1)]=[+x.toFixed(2),+z.toFixed(2)];if(!t3Way(x,z)&&!t3InWet(x,z)){obj(n===22?'v3_hook_b':'v3_hook',x,z,{kind:'prop',noCol:1});addCircle(x,z-.05,.14);}}s+=l;}
+      M['hook'+(n+1)]=[+x.toFixed(2),+z.toFixed(2)];if(!t3Way(x,z)&&!t3InWet(x,z)){obj(n===V3BRIGHT?'v3_hook_b':'v3_hook',x,z,{kind:'prop',noCol:1});addCircle(x,z-.05,.14);}}s+=l;}
   const h=k=>M['hook'+k]||[24,-9];v3Marks('deep_corn',Object.assign(M,{edge_s:h(3).slice(),edge_n:h(38).slice(),coat:[h(40)[0]-.4,h(40)[1]-1.6],platform:[h(26)[0]-3.4,h(26)[1]+.4],view:h(20).slice()}));
   const c=PLACE_MARKS.deep_corn.coat,p=PLACE_MARKS.deep_corn.platform;val3Obj('g_p_coat',c[0],c[1]);val3Say(c[0],c[1]+.4,1.3,'Look','A man’s coat, buttoned on to a post. Moths haven’t touched it.');
-  put('watertower',p[0],p[1],0,{kind:'prop'});addRect(p[0]-1.5,p[1]-1.1,p[0]+1.5,p[1]);}
+  val3Obj('v3_platform',p[0],p[1]);for(const d of [-1.55,1.55])addCircle(p[0]+d,p[1]-.12,.24);v3Marks('deep_corn',{platform_top:[p[0],p[1]-.1,88],platform_foot:[p[0]+.8,p[1]+.4],hook_bright:h(V3BRIGHT+1).slice(),turn1:val3InCorn(h(9)),turn2:val3InCorn(h(33))});val3Ch3();}
+const V3BRIGHT=18;
+// five paces into the corn from a post on its edge
+function val3InCorn(q){const d=Math.hypot(80-q[0],-50-q[1]);return [+(q[0]+(80-q[0])/d*6.3).toFixed(2),+(q[1]+(-50-q[1])/d*6.1).toFixed(2)];}
+// Agnes's outhouse on the garage's side of her house; the two white lines (val3Stripe: 1 before your own gate, 2 at the county line, 3 both, 0 none); three rings of chalk where the quarry's face will answer a knock (val3Chalk)
+function val3Ch3(){val3Box('v3_outhouse',97.4,15.8);v3Marks('agnes_house',{outhouse:[97.15,15.8],outhouse_stand:[97.15,16.4],hall:[104,19.3],hall_stand:[104,20.02]});v3Marks('farmhouse',{sheet:[-1.2,-11.9]});
+  const mid=(x,z)=>{let a=z,b=z;while(t3Way(x,a-.25)===7&&z-a<6)a-=.25;while(t3Way(x,b+.25)===7&&b-z<6)b+=.25;return +((a+b)/2).toFixed(2);};
+  const g=[-3.9,mid(-3.9,8.4)],l=[-250.6,mid(-250.6,15.2)];VAL3.stripes=[g,l].map(q=>val3Obj('v3_stripe',q[0],q[1],{kind:'flat',hide:true}));v3Marks('farm_lane',{stripe:g});v3Marks('route9_w',{line:l,line_stand:[l[0]+1.5,+(l[1]-2.3).toFixed(2)]});
+  VAL3.chalk=[];const K={};[[44,-158],[51,-160],[60,-160]].forEach(([x,z],i)=>{while(z>-190&&!t3Rock(x,z))z-=.25;K['knock'+(i+1)]=[x,+(z+.55).toFixed(2)];VAL3.chalk.push(val3Obj('v3_chalk_'+'abc'[i],x,z+.3,{lift:30,hide:true}));});v3Marks('quarry',K);val3Ch3Set();}
+function val3Ch3Set(){const V=(S.v3&&S.v3.val)||{};(VAL3.stripes||[]).forEach((o,i)=>o.hide=!((V.stripe|0)>>i&1));(VAL3.chalk||[]).forEach(o=>o.hide=!V.chalk);}
+function val3Stripe(n){val3St().stripe=n&3;val3Ch3Set();}
+function val3Chalk(on){val3St().chalk=on?1:0;val3Ch3Set();}
 function val3Hooks(){for(const [k,c] of [['v3_hook',['#5a4a3c','#7a6650','#6e4030','#8a5238']],['v3_hook_b',['#5a4a3c','#7a6650','#b8b0a0','#f0e8d8']]]){if(SPR[k])continue;const C=document.createElement('canvas');C.width=18;C.height=46;const g=C.getContext('2d'),r=(a,b,w,h,f)=>{g.fillStyle=f;g.fillRect(a,b,w,h);};r(6,4,5,42,'#1c1410');r(7,5,3,41,c[0]);r(7,5,1,41,c[1]);r(9,4,7,3,'#1c1410');r(10,5,5,1,c[2]);r(13,6,3,7,'#1c1410');r(14,6,1,5,c[3]);r(12,11,3,3,'#1c1410');r(13,12,1,1,c[3]);IMG['mem:'+k]=C;SPR[k]={src:'mem:'+k,fw:18,fh:46,ax:8,ay:44,foot:[0,0,0,0]};}}
 // ---------------------------------------------------------------- small finds: every stretch of open country has one within a screen of the last. A piece: [sprite, x, z, how]
 // (b a bush, f lies flat, n nothing to bump into, a sways, t a tree; nothing: solid)
@@ -702,7 +716,7 @@ if(V3.on){
   t3Patch(-8.6,-9,8.4,-6.6,T3W.yard,.9);t3Patch(-9.4,-8.6,-6,-5.6,T3W.yard,.5);t3Patch(12.4,-11.4,16,-9.8,T3W.yard,.5);t3Patch(-20.6,-13,-13.4,-5,T3W.yard,.8);t3Patch(-45.4,-35.4,-18.6,-22.8,T3W.field,.4);
   t3Patch(139,36,161,49.4,T3W.cobble,.3);for(const x of [150])t3Patch(x-2,30,x+2,37,T3W.cobble,.3);for(let z=28;z<=38;z++)for(let x=142;x<=153;x++){const k=t3I(x,z),w=T3.way[k];if(z<36&&(z<34||x<148))if(w===T3W.lane||w===T3W.path)T3.way[k]=0;if(x>=148&&x<=152&&z<31||z>33&&x>146&&x<154)T3.way[k]=T3W.cobble;}   // the setts run up to the footway; the old lane beside them is gone
   
-  for(const [x0,x1] of [[98,194]])t3Patch(x0,20.4,x1,23,T3W.walk,0);{const q=T3.dis[t3I(112,24)];for(let z=19;z<=29;z++)for(let x=95;x<=102;x++)T3.dis[t3I(x,z)]=q;}   // the corn stops short of the street's end
+  for(const [x0,x1] of [[98,194]])t3Patch(x0,20.4,x1,23,T3W.walk,0);{const q=T3.dis[t3I(112,24)];for(let z=12;z<=29;z++)for(let x=95;x<=102;x++)T3.dis[t3I(x,z)]=q;}   // the corn stops short of the street's end, and of Agnes's back yard
   t3Patch(84,30.2,99,32,T3W.gravel,.6);t3Patch(118,42.6,128,45,T3W.yard,.6);t3Patch(157,64.8,168,67.6,T3W.yard,.7);t3Patch(110.6,56,119,58.4,T3W.yard,.6);t3Patch(123.8,56,128.4,58.4,T3W.yard,.4);t3Patch(173.4,52.8,183,56.4,T3W.yard,.8);t3Patch(188,15,194,20.4,T3W.yard,.5);
   t3Patch(140.6,-31.2,143.4,-29.4,T3W.path,.2);val3Trod();
   for(const P of [[[130,44],[127,50],[126,56]],[[126,56],[115,57.4]],[[166,46.6],[172,52],[178,54]],[[154,62.6],[158,66],[164,66]],[[146,8],[139,3.4]],[[146,8],[126,3.6]],[[146.6,2],[158,4.4],[172,3.6]],[[172,3.6],[185,6.6]],[[126,3.6],[112,5.6],[99,5.4]],[[130,40],[116,41],[102,46.2]],[[116,41],[112,46],[113,56]],[[166,46.6],[178,42],[188,41.6]],[[178,54],[186,60],[190,63.4]],[[164,66],[172,72],[181,74.4]],[[154,62.6],[148,68],[146,71.4]]])t3Line(P,2,(k,d,x,z)=>{if(d<.78+(fbm(x*.7,z*.7)-.5)*.6&&!T3.way[k]&&!T3.wat[k])T3.way[k]=T3W.path;});

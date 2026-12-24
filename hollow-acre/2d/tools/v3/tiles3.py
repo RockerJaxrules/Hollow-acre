@@ -159,9 +159,102 @@ def porch(d):
             Image.fromarray(b).save(os.path.join(d, 'agnes_porch' + n + q + '.png'), optimize=True)
 
 
+WOOD = np.array([[26, 17, 16], [44, 30, 26], [70, 50, 38], [99, 74, 53], [128, 99, 70], [156, 126, 90]], float)
+
+
+def lpc(d, n):
+    return np.asarray(Image.open(os.path.join(d, '..', 'lpc', 'obj', n + '.png')).convert('RGBA')).copy()
+
+
+def outhouse(d):
+    """Agnes's outhouse: the door end of the old lean-to, with a side wall of its own"""
+    a = lpc(d, 'shed_b')
+    ys, xs = np.where(a[..., 3] > 200)
+    l = 59
+    c = a[:, l - 1:xs.max() + 1].copy()
+    c[:, 0:2][c[:, 0:2, 3] > 200] = [30, 22, 22, 255]
+    ys, xs = np.where(c[..., 3] > 200)
+    c = c[ys.min():ys.max() + 1]
+    Image.fromarray(c).save(os.path.join(d, 'outhouse.png'), optimize=True)
+    return c.shape
+
+
+def platform(d):
+    """the crop-watch platform: two bays of the old water tower's legs in weathered timber, a deck, a rail and a bench for two"""
+    a = lpc(d, 'watertower')
+    leg = a[382:468, 0:150].astype(float)                    # the two lowest bays, their feet and the ladder
+    lum = leg[..., :3].mean(-1)
+    out = np.zeros((150, 124, 4), np.uint8)
+    ys, xs = np.where(leg[..., 3] > 200)
+    x0 = (xs.min() + xs.max()) // 2 - 62
+    L = leg[:, max(0, x0):max(0, x0) + 124]
+    lum = L[..., :3].mean(-1)
+    q = np.clip((lum - 16) / 40 * 4 + 1, 1, 5)
+    rng = np.random.default_rng(7)
+    grain = (rng.random((L.shape[0] // 3 + 1, L.shape[1])).repeat(3, 0)[:L.shape[0]] - .5) * .5
+    col = WOOD[np.clip(np.round(q + grain), 0, 5).astype(int)]
+    m = L[..., 3] > 200
+    H = L.shape[0]
+    top = 150 - H
+    out[top:, :L.shape[1]][m] = np.c_[col[m], np.full(m.sum(), 255)].astype(np.uint8)
+
+    def rect(x, y, w, h, i, edge=True):
+        for yy in range(y, y + h):
+            g = 0
+            for xx in range(x, x + w):
+                if rng.random() < .12:                       # the grain runs along the board
+                    g = int(rng.integers(-1, 2)) if rng.random() < .5 else 0
+                if 0 <= yy < 150 and 0 <= xx < 124:
+                    e = edge and (xx in (x, x + w - 1) or yy in (y, y + h - 1))
+                    out[yy, xx] = [*WOOD[0 if e else int(np.clip(i + g, 1, 5))].astype(int), 255]
+    # the deck: its boards seen a little from above, and its front edge
+    for k in range(4):
+        rect(6, top - 16 + k * 4, 112, 5, 4 if k % 2 else 3)
+    rect(4, top - 1, 116, 7, 2)
+    # the bench, against the back rail
+    rect(40, top - 26, 44, 5, 4)
+    rect(43, top - 22, 3, 9, 2)
+    rect(78, top - 22, 3, 9, 2)
+    # the rail behind and at the sides
+    for x in (6, 34, 87, 115):
+        rect(x, top - 42, 4, 28, 3)
+    rect(5, top - 43, 115, 4, 4)
+    rect(5, top - 32, 34, 3, 3)
+    rect(86, top - 32, 34, 3, 3)
+    Image.fromarray(out).save(os.path.join(d, 'platform.png'), optimize=True)
+
+
+def stripe(d):
+    """a line of white paint across the road, by hand: thick here, dry there; and three rings of chalk on a rock"""
+    rng = np.random.default_rng(11)
+    o = np.zeros((116, 14, 4), np.uint8)
+    e0 = np.cumsum(rng.integers(-1, 2, 60)).clip(-1, 1)
+    e1 = np.cumsum(rng.integers(-1, 2, 60)).clip(-1, 1)
+    for y in range(2, 114):
+        for x in range(3 + e0[y // 2], 11 + e1[y // 2]):
+            r = rng.random()
+            if r < .05 + .1 * (np.sin(y * .21) > .75):
+                continue
+            c = (232, 228, 214) if r < .7 else (212, 206, 192) if r < .9 else (184, 180, 170)
+            o[y, x] = [*c, 255]
+    Image.fromarray(o).save(os.path.join(d, 'stripe.png'), optimize=True)
+    for n in range(3):
+        o = np.zeros((18, 18, 4), np.uint8)
+        for k in range(150):
+            t = k / 150 * 6.6 + n
+            r = 6.2 + .7 * np.sin(t * 2 + n * 2) + (.5 if k > 140 else 0)
+            y, x = int(round(8.5 + r * np.sin(t))), int(round(8.5 + r * np.cos(t)))
+            if rng.random() < .82:
+                o[y, x] = [226, 222, 208, 255]
+        Image.fromarray(o).save(os.path.join(d, 'chalk_%s.png' % 'abc'[n]), optimize=True)
+
+
 if __name__ == '__main__':
     out = sys.argv[1]
     posts(out)
     porch(out)
+    print(outhouse(out))
+    platform(out)
+    stripe(out)
     for n, a in (('setts', lay(setts(74), SET, 75, .55, .30, .27, .56, .7)), ('walk', lay(flags(64), WLK, 65, .6, .5, .27)), ('tar', tar(66))):
         Image.fromarray(a.clip(0, 255).astype(np.uint8)).save(os.path.join(out, 'tex_%s.png' % n), optimize=True)
