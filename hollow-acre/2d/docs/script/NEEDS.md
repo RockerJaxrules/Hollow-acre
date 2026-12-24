@@ -27,6 +27,8 @@ A word in `backticks` in part 1 is already used in a table. Until it's built it 
 | ● | `trip` | a condition: `{"trip": [3]}`, `{"trip": [3, 3.4]}` | how far the No. 9 has got, as one number: 1 is the first day, 1.5 its night, 2 the second day, to 7, the last dawn. True from the first number on, and up to the second if there is one. `S.n9.trip` has both halves: `d`, and `ph` (`day`, `night`) | all of ch 9 |
 | ● | `n9board` | `fx.call`, and a look's | you're aboard: `n9jBoard` with this chapter's coat on (berth 197; the porter takes no bags; the first morning's bell waits until you've found your berth). Pressed again while you're aboard it does nothing | the start of ch 9; the platform, if a save's come back there |
 | ● | `n9off` | `fx.call` | the trip's over: `n9jStepDown`, but `S.day` goes on by six, with the farm looked after (`CH08.md` §1): fed, watered, the ripe things boxed in the barn, the lamp lit for five of the nights | `ch9_off` |
+| ● | `date` | `fx` | the calendar reads that day of October from now on, whatever `S.day` says, and stays there till the next `date`: `{"date": 28}`. `{"date": 0}` lets it go again, from the first of November. `mday` reads the same | the three days of ch 11, which wait for you (28, 29, 30); Harvest Night, 31 |
+| ○ | `love` | a condition: `{"love": 1}` | you're walking out with somebody, or married | the night before, ch 11 |
 | ○ | `forgebench` | a spot: `{"is": "forgebench"}` | the forge you've set down on the farm, or Grandpa's workbench until there is one, like `farmbench` | `ch4_posts_and_bells` |
 
 **October has 31 days in the script**, for as long as `?v3=1` runs and the story isn't finished (decided). Today's months have 28: `dayOfMonth` in `hearts.js`, and `seasons.js` has the only other 28 I found.
@@ -255,6 +257,18 @@ The No. 9 is built and it plays: 190 cars, six days, six nights. The table is a 
 - **While it runs** (`{"step": ["ch10_night", 0, 6]}`): the usual night's knocks and visits stay away, the bed says *Not tonight*, and `Fear effects` low burns the lamps at half speed.
 - **Sitting it out** is in the table: "Sit down with your back to it", from part 2 on, and Caitlyn does the rest up to the last hour.
 
+### Chapter 11 · Days that wait ●
+- **You do:** three days, and the board in the school window counts them, 3, 2, 1. The board doesn't go down till the day's one main thing is done. If you'd rather farm for a week at 2, it says 2 for a week.
+- *In the table now:* all of it, with marks. The word it wants is `date`.
+- **The nights are quiet**, from the church on: `{"done": "ch11_meeting"}` and no `ch12`: no walk, no prints, no knock. It's on its post, facing you.
+
+### Chapter 11 · Forty poles (`ch11_poles`) ○
+- **You do:** dig, and somebody drops a pole in and stamps it down. Then along again with the hooks. When the spade goes in, the rustling stops; when it comes out, it starts.
+- **Simplest:** six touches, twice. *In the table now.* They're set out from the post, 2.6 to 5.2 paces south of it; if the ground there can't be stood on, give `the_acre` its own `peg1` to `peg6`.
+
+### Chapter 11 · Everybody stands up (`ch11_35_church`) ○
+- Between Quinn's line and the noise, up to three more people get a line, whoever's at six hearts, most hearts first (`ch11_and_these`, one row a person). *Simplest:* leave it out. *In the table now:* left out, and `mkscript.py` keeps the block.
+
 ## 5. Chapter 4, in the order it's needed
 
 | | What | Kind | For | Until then |
@@ -459,3 +473,27 @@ The chapter's card belongs to first light, but the chapter goes on after it (bre
 **The Hollow:** off its post from the start of the chapter until first light. By night: at the glass (still), by the well (still, from above). Never seen between. By day: nowhere. **Its voice** is only ever things people really said, no child among them; Caitlyn's sister was eighteen.
 
 **Sounds:** a flame leaning over; chimes on four sides; a stick on a door; paper in a man's voice; a bell a long way off, twice and once more; forty wicks turned up, one after another; a rooster, late; a thumb under a flap; an organ, much too fast.
+
+## 12. Chapter 11, in the order it's needed
+
+| | What | Kind | For | Until then |
+|---|---|---|---|---|
+| ● | The Acre's corn, black: standing, dry, to the last row | place | `ch11_black`, to the end of ch 12 | the corn as it is, and the words say black |
+| ● | The school window, with a figure the width of the wall: 3, 2, 1, wiped | place, close-up | every day of it | the words |
+| ○ | A notice with a ruled border; four pinholes and a daisy after | prop | `ch11_notice` | the words |
+| ○ | Chairs along the walls of the church, and one at the front by itself | props, indoors | `ch11_chairs` | the words |
+| ● | `ch11_35_church` (cut 35): the church full, two towns; a square of plain daylight on the third pew and a boy standing in it; ten people getting up, one at a time, each close; then all of them; an organ lid; a hat on a table; a book put in your hands | cutscene, the big one | `ch11_meeting` | the words |
+| ● | The Book of Names, open: a year to a line, two hands' writing, thirty blank, one in pencil | close-up | `ch11_last_line`; ch 12 | the words |
+| ○ | `ch11_last_line`: a small vestry; a boy holding out an eraser; a line going, from the last letter to the first | scene | the same | the words |
+| ● | A ring of poles round the hill, new, with hooks; a gray post beside every third, with a number scratched on its hook. After `ch11_poles` they're there for good | place | `ch11_poles`; ch 12 | the words |
+| ○ | `ch11_gray_posts`: two posts, close; people stopped along a row; Agnes reaching up with a lamp | scene | the same | the words |
+| ● | Lamps down the six tables in the square, all sorts, a name on every handle | props | `ch11_oil` | the empty tables |
+| ○ | A cloth, plates and cups down the same tables, afterwards. WELCOME HOME across the street | props | `ch11_places` | the words |
+| ○ | A page with one name on it, big | close-up | `ch11_whose` | the words |
+| ○ | Grandpa's lantern: a dent the shape of a knee | item, prop | `ch11_lantern`; ch 12 | the lantern |
+| ○ | A ladder in the church; a plain pane in a colored window | place | `ch11_red`, and cut 35 | the words |
+| ○ | `ch11_the_night_before`: two bowls, one lamp, a window with its shutters open; at the door of whoever you're walking out with | scene | `ch11_evening` | the porch |
+
+**The Hollow:** on its post, all three days and nights, tied at the wrists, always facing you, and always already facing you when it comes into sight. It isn't drawn turning.
+
+**Sounds:** dry corn, with no wind, that stops when you dig; a cough; a pew; an organ that stops in the middle of a bar; its lid; a churchful of people getting up; an eraser; a pole going into a hole.

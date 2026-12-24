@@ -128,7 +128,7 @@
   "rows": [
    [
     "*",
-    "He gives you the pages. He stands in front of the counter with his hands by his sides, and looks at the ceiling. | pose: hale give (pages) | wait: 1.2"
+    "He gives you the pages. He stands in front of the counter with his hands by his sides, and looks at the ceiling. | pose: everett give (pages) | wait: 1.2"
    ],
    [
     "l",
