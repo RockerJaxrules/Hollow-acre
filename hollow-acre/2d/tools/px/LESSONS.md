@@ -2997,6 +2997,49 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   on its sheets and no moods in its file names, holds today's portrait as an unnamed piece among the hidden ones, and
   keeps the game's stills (which show today's portrait) in a folder beside it; its brief asks for the reading first
   and names the moods after a line.
+- [P2 busts typed r2 critics and THE OWNER: "You need to make them attractive not ugly and deformed"; 5.5 and 5.5, hidden
+  busts 7.5 to 8.5, today's 4.5 and 5; NOT IN, not patched] **A bust typed on an outline that was never drawn is
+  deformed, however carefully each part is typed.** No shoulders, no waist or hips, a body like a post, an arm of one
+  width, an egg of a face with small boxed eyes. I drilled hair, hands and cloth and measured heads and eyes, and never
+  measured the BODY: the hips were 0.62 of a head where the reference's are 0.94. **Measure the whole figure before
+  any part, and DRAW it before typing it.**
+- [P2 busts r3, measured first] Eight busts of women in the reference at native size (Iris, Lynn, Lucia, Catherine,
+  Anne, Vivi, Kitty, Miyeon; counted, never traced). A head is the crown of the hair to the chin:
+
+  | measure | average | range |
+  |---|---|---|
+  | head / the figure's height | 0.365 | 0.34-0.40 |
+  | face width / head | 0.59 | 38-40 px of 62-74 |
+  | eye width / face width | 0.31 | the larger eye 11-13 px, the far one 8-12 |
+  | eye height | 8.5 px with its lash | 7-10 |
+  | eye line, from crown to chin | 0.655 | 0.61-0.70 |
+  | mouth, chin / face width | 0.29, 0.23 | 10-12 px, 8-10 px |
+  | neck / head | 0.21 | 12-16 px |
+  | SHOULDERS, WAIST, HIPS / head | 1.07, 0.57, 0.94 | 60-82, 34-40, 54-66 px |
+  | arm at shoulder, elbow, wrist / head | 0.21, 0.19, 0.14 | 12-17, 11-15, 8-11 px |
+  | hand / head | 0.33 | 19-24 px |
+  | head tilt, shoulder tilt | 11, 8 degrees | 5-15 each, usually against each other |
+
+- [P2 busts r3 sketches, the coordinator's looks] **Eyes in a drawing**: an iris built of rings and cut by lid-shaped
+  covers is "broken into shards": draw ONE clean almond and keep the iris inside it. White all round the iris is
+  startled: the upper lid cuts the top of the iris, both irises at one height, the lower lid a little up. A heavy dark
+  upper lash that thickens outward, a lid crease, hardly any lower line, a big light upper left and a small one lower
+  right. The eyes sit in the middle of the lenses, the brows just above the frames and darker than the hair.
+- [P2 busts r3 sketches, the coordinator's looks] **Hair as two smooth masses is a curtain or two slabs**: break each
+  side into three or four big locks, each with its own light and shade, inside ONE dark outline, with only the hair's
+  own thin dark between two locks, each ending in a curl; one lock in front of a shoulder. Dyed ends BEGIN softly
+  (blonde, peach, rose, pink) along the lock's own slant: a level band is a cap. **Her top is in every picture of
+  her, sketches too.**
+- [P2 busts r3 sketches, my own notes] To make the head 0.36 of the cell, SCALE THE HEAD UP (72 px) and cut the figure
+  at the hips; shrinking the body to show more of it is what made the earlier busts small-faced. Contrapposto in four
+  numbers: the near hip up and out, the near shoulder down, the near side of the waist pinched, the head tilted toward
+  the low shoulder. An arm that hangs is ONE skin with the shoulder (one group, one outline); the top's own edge draws
+  where it leaves the torso.
+- [P2 busts r3 sketches, tooling] `reset/bust_sketch.py`: curves through typed points (a point typed twice is a corner),
+  drawn with Python at three times the size and scaled down; a group of shapes takes one outline; a drawing can be kept
+  inside a shape (the iris in the eye, a lock's light in the lock); the head is typed once in its own coordinates and a
+  pose places, scales and tilts it, the long locks following the tilt less the lower they hang. `check` prints each
+  sketch's measures beside the reference's and rebuilds the folder byte for byte.
 
 ## Faces and makeup on a 48x64 walker (wardrobe #378, Nov 28: r1 5/10, r2 4.5/10, the survivors shipped)
 - A mark on a face must keep about 2 value steps of contrast on BOTH light and dark skin. A fixed colour that reads on pale skin vanishes on dark skin (brows, shadow, ink) and a pale one vanishes on light skin (scars, metal). Push each pixel's brightness away from the skin pixel it lands on: dark marks always darker, scars always lighter, never flip a dark mark to grey.
