@@ -786,6 +786,10 @@ STAND_IN_LOCKS |= {'clothes_peacoat_r1', 'clothes_openshirt_r1', 'clothes_trench
 # the puffer (its round 2) and the shawl (its round 1, the better of its two rounds), each after one fix pass
 ITEM_LOCKS.update({'clothes_puffer_r2': 'puffer', 'clothes_shawl_r1': 'shawl'})
 STAND_IN_LOCKS |= {'clothes_puffer_r2', 'clothes_shawl_r1'}
+# batch b3: the long coat PASSED (6.0 and 6.0, within half a point of the best hidden coat) and is locked after its fix
+# pass; the low-cut top and its lower-neckline option are stand-ins after one fix pass
+ITEM_LOCKS.update({'clothes_longcoat_r1': 'longcoat', 'clothes_lowcut_r1': 'lowcut', 'clothes_lowcut_cl_r1': 'lowcut_cl'})
+STAND_IN_LOCKS |= {'clothes_lowcut_r1', 'clothes_lowcut_cl_r1'}
 LOCK_LOOK = {'tank': ['tank', 'trousers', 'boots'], 'shorts': ['shorts', 'blouse', 'boots'],
              'skirt': ['skirt', 'blouse', 'boots'], 'dress': ['dress'], 'nightgown': ['nightgown'],
              'tee': ['tee', 'trousers', 'boots'], 'longtee': ['longtee', 'trousers', 'boots'],
@@ -801,7 +805,9 @@ LOCK_LOOK = {'tank': ['tank', 'trousers', 'boots'], 'shorts': ['shorts', 'blouse
              'overalls': ['overalls', 'longtee', 'trousers', 'boots'],
              'peacoat': ['peacoat', 'longtee', 'trousers', 'boots'], 'openshirt': ['openshirt', 'tee', 'trousers', 'boots'],
              'trench': ['trench', 'tee', 'trousers', 'boots'], 'raincoat': ['raincoat', 'longtee', 'trousers', 'boots'],
-             'puffer': ['puffer', 'tee', 'trousers', 'boots'], 'shawl': ['shawl', 'longtee', 'trousers', 'boots']}
+             'puffer': ['puffer', 'tee', 'trousers', 'boots'], 'shawl': ['shawl', 'longtee', 'trousers', 'boots'],
+             'longcoat': ['longcoat', 'tee', 'trousers', 'boots'], 'lowcut': ['lowcut', 'trousers', 'boots'],
+             'lowcut_cl': ['lowcut_cl', 'trousers', 'boots']}
 
 
 def game_id(iid):

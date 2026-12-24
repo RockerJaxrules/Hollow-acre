@@ -7352,23 +7352,26 @@ OUTER_OVER['raincoat'] = 'longtee'
 # 74: attractive, natural, everyday clothes, nothing sexual; young adult, realistic), and the long coat. Each neckline opens
 # only onto her own skin, between her camisole's straps down to the camisole's top; the modesty check is unchanged.
 
-# ---- THE LOW-CUT TOP, round 1 (batch b3). A fitted summer top in wine-red, worn with her trousers and boots: a scoop
-# neckline a row under the tee's, between her camisole's straps, edged in the fabric's own light and shade steps (no
-# black line); cap sleeves over her bare upper arms; the tee's fitted body to the hip; from behind the tee's neckline.
-# Side on the neckline dips in front of the strap.
+# ---- THE LOW-CUT TOP, round 1 + fix pass (batch b3; a stand-in). A fitted summer top in warm rose-red, worn with her
+# trousers and boots: a scoop with rounded corners a row under the tee's, between her camisole's straps, edged in the
+# fabric's own steps (no black line); cap sleeves over her bare upper arms (from behind a sliver below her hair); a fold
+# pulling from the hand on her hip, the light on the upper left chest; a curved hem a row longer than the tee's (it covers
+# her briefs in any outfit). Side on the cloth over the shoulder to the base of the neck, a small wedge of skin in front.
 _LC_S = (15, 37, """
 ..ooooo.....oooo..
 .oUUUUU.....UTRRo.
-oUUUUTU.....RTRRo.
-.oUUTTURRRRRTTRRo.
+oUUUUTUU...RRTRRo.
+.oUUTTTURRRRTTRRo.
 ..oUUUTTTTTTTRRQo.
-...oUTTTTTRRRRQo..
-...oTTTTUTTTRRQo..
-...oTTTURTTTRRQo..
-...oTTUURRTTRRQo..
-...oTUURRTTTRRQo..
+...oUUTTTTRRRRQo..
+...oUTTTTTTTRRQo..
+...oTTTTTTRTRRQo..
+...oTTTTTRRRTRQo..
+...oTTTTTTRRRRQo..
+...oTTTTTRRRRRQo..
+...oTTTTTTRRRRQo..
 ...oTTTTRRRRRRQo..
-...ooooooooooooo..
+....ooooooooooo...
 """)
 _LC_N = (15, 37, """
 ..oooo.......oooo.
@@ -7377,17 +7380,19 @@ _LC_N = (15, 37, """
 .oUUUUTTTTTTRRRQo.
 ..oUUUUTTTTTRRRQo.
 ...oUUTTTTTRRRQo..
-...oUTTTTTRRRRQo..
-...oTTTTTTRRRRQo..
-...oTTTTTTRRRRQo..
+...oUTTTTTRTRRQo..
+...oTTTTTRRTRRQo..
+...oTTTTRRTTRRQo..
 ...oTTTTTTTRRRQo..
+...oTTTTTRRRRRQo..
+...oTTTTRRRRRRQo..
 ...oTTTRRRRRRRQo..
-...ooooooooooooo..
+....ooooooooooo...
 """)
 _LC_E = (17, 37, """
 ..ooooooo........
-..oUUUUTTo.......
-..oUUUTTTUU......
+..oUUUUTTTUUTU...
+..oUUUTTTUUTT....
 ..oUUTTTTTTTURRo.
 ..oUUTTTTTTTRRQo.
 ..oUUTTTTTRRRRo..
@@ -7395,13 +7400,15 @@ _LC_E = (17, 37, """
 ..oUUTTTTTRRRQo..
 ..oUUTTTTTRRRQo..
 ..oUUTTTTTRRRQo..
+..oTTTTTRRRRRQo..
 ..oTTTTRRRRRRQo..
-..ooooooooooooo..
+..oTTTRRRRRRQo...
+...oooooooooo....
 """)
 _LC_W = (16, 37, """
 ........ooooooo..
-.......oTTRRRRo..
-......RRTTTRRRo..
+...RTRRTTTRRRRo..
+....TTRRTTTRRRo..
 .oUURTTTTTTTRRo..
 .oQUUTTTTTTTRRo..
 ..oUUUUTTTTTRRo..
@@ -7409,8 +7416,10 @@ _LC_W = (16, 37, """
 ..oQUUUTTTTTRRo..
 ..oQUUUTTTTTRRo..
 ..oQUUUTTTTTRRo..
+..oQUUUUUTTTTTo..
 ..oQUUUUUUTTTTo..
-..ooooooooooooo..
+...oQUUUUUUTTTo..
+....oooooooooo...
 """)
 _LC_FRONT_E0 = (18, 37, """
 ...ooooo.
@@ -7422,7 +7431,9 @@ _LC_FRONT_N0 = (12, 37, """
 ...ooo..
 ..oUUTo.
 .oUUUTTo
-.ooooooo
+.oUUTTRo
+.oTTRRRo
+..ooooo.
 """)
 _LC_FRONT_N1 = (29, 37, """
 ..oooo...
@@ -7450,24 +7461,28 @@ _LC_FRONT_W0 = (21, 37, """
 ITEMS['lowcut'] = {'S': _LC_S, 'E': _LC_E, 'N': _LC_N, 'W': _LC_W}
 ITEM_FRONT['lowcut'] = {'S': [_LC_FRONT_S0, _LC_FRONT_S1], 'E': [_LC_FRONT_E0], 'N': [_LC_FRONT_N0, _LC_FRONT_N1], 'W': [_LC_FRONT_W0]}
 ITEM_SLOT['lowcut'] = ('top', 'pl_top_lowcut', {'top': ('top', 'cloth', {'Q': 1, 'R': 2, 'T': 3, 'U': 4})})
-ITEM_PAL['lowcut'] = {'Q': '#4a1a26', 'R': '#6e2a38', 'T': '#9a4250', 'U': '#c46a70'}
+ITEM_PAL['lowcut'] = {'Q': '#5a2030', 'R': '#843444', 'T': '#b0525c', 'U': '#d87a78'}
 
-# ---- THE LOW-CUT TOP, CLEAVAGE OPTION, round 1 (batch b3; in the maker a "Low-cut neckline" choice on the top). The same
-# top with its neckline at the deepest her camisole allows (facing S open to row 40 between her straps), its bottom
-# folding in the shade step, one soft shade where the form turns; side on open in front of the camisole's top.
+# ---- THE LOW-CUT TOP, LOWER-NECKLINE OPTION, round 1 + fix pass (batch b3; a stand-in; in the maker a "Low-cut neckline"
+# choice on the top). The same top with a soft V two rows deeper than the scoop at its point: where the form turns, 2 px of
+# her own skin's shade, and over her camisole her skin, both in the garment's own layer (letters 2 and 3, keyed in a
+# 'skin' slot so the game gives them her skin colour); her base unchanged and her underclothes never shown. Side on the
+# wedge of skin a row deeper.
 _LCCL_S = (15, 37, """
 ..ooooo.....oooo..
 .oUUUUU.....UTRRo.
 oUUUUTU.....RTRRo.
-.oUUTTU....RTTRRo.
-..oUUUTRQQRTTRRQo.
-...oUTTTTTRRRRQo..
-...oTTTTUTTTRRQo..
-...oTTTURTTTRRQo..
-...oTTUURRTTRRQo..
-...oTUURRTTTRRQo..
+.oUUTTTU.2.RTTRRo.
+..oUUUTT32RTTRRQo.
+...oUUTTRRRRRRQo..
+...oUTTTTTTTRRQo..
+...oTTTTTTRTRRQo..
+...oTTTTTRRRTRQo..
+...oTTTTTTRRRRQo..
+...oTTTTTRRRRRQo..
+...oTTTTTTRRRRQo..
 ...oTTTTRRRRRRQo..
-...ooooooooooooo..
+....ooooooooooo...
 """)
 _LCCL_N = (15, 37, """
 ..oooo.......oooo.
@@ -7476,40 +7491,46 @@ _LCCL_N = (15, 37, """
 .oUUUUTTTTTTRRRQo.
 ..oUUUUTTTTTRRRQo.
 ...oUUTTTTTRRRQo..
-...oUTTTTTRRRRQo..
-...oTTTTTTRRRRQo..
-...oTTTTTTRRRRQo..
+...oUTTTTTRTRRQo..
+...oTTTTTRRTRRQo..
+...oTTTTRRTTRRQo..
 ...oTTTTTTTRRRQo..
+...oTTTTTRRRRRQo..
+...oTTTTRRRRRRQo..
 ...oTTTRRRRRRRQo..
-...ooooooooooooo..
+....ooooooooooo...
 """)
 _LCCL_E = (17, 37, """
 ..ooooooo........
-..oUUUUTTo.......
-..oUUUTTTUU......
-..oUUTTTTTTU.....
+..oUUUUTTTUUTU...
+..oUUUTTTUUTT....
+..oUUTTTTTTTU....
 ..oUUTTTTTTTRRQo.
 ..oUUTTTTTRRRRo..
 ..oUUTTTTTRRRQo..
 ..oUUTTTTTRRRQo..
 ..oUUTTTTTRRRQo..
 ..oUUTTTTTRRRQo..
+..oTTTTTRRRRRQo..
 ..oTTTTRRRRRRQo..
-..ooooooooooooo..
+..oTTTRRRRRRQo...
+...oooooooooo....
 """)
 _LCCL_W = (16, 37, """
 ........ooooooo..
-.......oTTRRRRo..
-......RRTTTRRRo..
-.....RTTTTTTRRo..
+...RTRRTTTRRRRo..
+....TTRRTTTRRRo..
+....RTTTTTTTRRo..
 .oQUUTTTTTTTRRo..
 ..oUUUUTTTTTRRo..
 ..oQUUUTTTTTRRo..
 ..oQUUUTTTTTRRo..
 ..oQUUUTTTTTRRo..
 ..oQUUUTTTTTRRo..
+..oQUUUUUTTTTTo..
 ..oQUUUUUUTTTTo..
-..ooooooooooooo..
+...oQUUUUUUTTTo..
+....oooooooooo...
 """)
 _LCCL_FRONT_E0 = (18, 37, """
 ...ooooo.
@@ -7521,7 +7542,9 @@ _LCCL_FRONT_N0 = (12, 37, """
 ...ooo..
 ..oUUTo.
 .oUUUTTo
-.ooooooo
+.oUUTTRo
+.oTTRRRo
+..ooooo.
 """)
 _LCCL_FRONT_N1 = (29, 37, """
 ..oooo...
@@ -7548,13 +7571,15 @@ _LCCL_FRONT_W0 = (21, 37, """
 """)
 ITEMS['lowcut_cl'] = {'S': _LCCL_S, 'E': _LCCL_E, 'N': _LCCL_N, 'W': _LCCL_W}
 ITEM_FRONT['lowcut_cl'] = {'S': [_LCCL_FRONT_S0, _LCCL_FRONT_S1], 'E': [_LCCL_FRONT_E0], 'N': [_LCCL_FRONT_N0, _LCCL_FRONT_N1], 'W': [_LCCL_FRONT_W0]}
-ITEM_SLOT['lowcut_cl'] = ('top', 'pl_top_lowcut_cl', {'top': ('top', 'cloth', {'Q': 1, 'R': 2, 'T': 3, 'U': 4})})
-ITEM_PAL['lowcut_cl'] = {'Q': '#4a1a26', 'R': '#6e2a38', 'T': '#9a4250', 'U': '#c46a70'}
+ITEM_SLOT['lowcut_cl'] = ('top', 'pl_top_lowcut_cl', {'top': ('top', 'cloth', {'Q': 1, 'R': 2, 'T': 3, 'U': 4}), 'skin': ('skin', 'skin', {'2': 2, '3': 3})})
+ITEM_PAL['lowcut_cl'] = {'Q': '#5a2030', 'R': '#843444', 'T': '#b0525c', 'U': '#d87a78', '2': '#de7e6e', '3': '#fcc49c'}
 
-# ---- THE LONG COAT, round 1 (batch b3). A camel-grey wool overcoat over the TEE, single-breasted, to the boot tops (her
+# ---- THE LONG COAT, round 1 + fix pass (batch b3; it PASSED: 6.0 and 6.0, within half a point of the best hidden coat in
+# both critiques). A camel-grey wool overcoat over the TEE, single-breasted, to the boot tops (her
 # boots under the hem): a dark velvet collar and lapels in a second ramp (outer2), open on the tee at the throat; a straight
-# hem with a slit each side; its own sleeves into turned-back cuffs. From behind the collar dark across the shoulders, the
-# light from the left blade, a vent up the skirt.
+# hem with a slit each side; buttons down the front; its own sleeves into turned-back cuffs. From behind the dark collar
+# right across the neck, the light from the left blade, a vent up the skirt. Side on shade under the sleeve to the cuff,
+# one long fold from the elbow to the hem, the waist in a pixel, a slit at the back of the hem.
 _LCOAT_S = (14, 37, """
 ...ooooo.....oooo...
 ..otnnnn.....nnnso..
@@ -7564,12 +7589,12 @@ _LCOAT_S = (14, 37, """
 ..otttttnn..nttsso..
 ..outttturtttttsso..
 ..outttturtttttsso..
+..outttturqtttssso..
+..outttturmtttssso..
 ..outttturttttssso..
 ..outttturttttssso..
-..outttturttttssso..
-..outttturttttssso..
-..outttturttttssso..
-.outtttturttttsssso.
+..outttturqtttssso..
+.outtttturmtttsssso.
 .outtttturttttsssso.
 .outtttturtttssssso.
 .oottttturtttssssoo.
@@ -7579,8 +7604,8 @@ _LCOAT_S = (14, 37, """
 """)
 _LCOAT_N = (14, 37, """
 ...oooo.......oooo..
-..onnnnntttttttsso..
-..onnnnttttttttsso..
+..onnnnnnnnnnnnnno..
+..ommmmmmmmmmmmmmo..
 ..ouuuttttttttssso..
 ..ouuuutttttttssso..
 ..ouuuutttttttssso..
@@ -7604,21 +7629,21 @@ _LCOAT_E = (15, 37, """
 ...ouuutttttmmmo....
 ..ouuutttttmmmmo....
 ..ouuttttttommmo....
-..outtttttttmmo.....
-..outtttttttttsso...
-..outtttttttttsso...
-..outtttttttttsso...
-..outtttttttttsso...
-..outtttttttttsso...
-..outtttttttttsso...
-..outtttttttttsso...
-..outttttttttssso...
-.outtttttttttssso...
-.outttttttttsssso...
-.outtttttttttsssso..
-.outtttttttttsssso..
-.outtttttttttsssso..
-.ossssssssssssssso..
+..outtttttstmmo.....
+..outttttsttttsso...
+..outtttstttttsso...
+..outtttstttttsso...
+...ottttstttttso....
+...ottttttttttso....
+...ottttttttttso....
+..outtttstttttsso...
+..outtttsttttssso...
+.outttttsstttssso...
+.outtttttsstsssso...
+.outttttttsstsssso..
+.ouotttttttstsssso..
+.ouottttttttssssso..
+.osossssssssssssso..
 .ooooooooooooooooo..
 """)
 _LCOAT_W = (15, 37, """
@@ -7626,21 +7651,21 @@ _LCOAT_W = (15, 37, """
 ....ommmtttttuuuo...
 ....ommmmtttttuuuo..
 ....ommmottttttsso..
-.....ommttttttttso..
-...outttttttttttso..
-...outttttttttttso..
-...outttttttttttso..
-...outttttttttttso..
-...outttttttttttso..
-...outttttttttttso..
-...outttttttttttso..
-...outttttttttttso..
-...outtttttttttttso.
-...outtttttttttttso.
-..outttttttttttttso.
-..outttttttttttttso.
-..outttttttttttttso.
-..ossssssssssssssso.
+.....ommtuttttttso..
+...outttttutttttso..
+...outtttttuttttso..
+...outtttttuttttso..
+....outttttutttto...
+....outttttttttto...
+....outttttttttto...
+...outtttttuttttso..
+...outtttttuttttso..
+...outttttuutttttso.
+...outtttuuttttttso.
+..outtttuutttttttso.
+..outtttutttttttoso.
+..outtttttttttttoso.
+..osssssssssssssoso.
 ..ooooooooooooooooo.
 """)
 _LCOAT_FRONT_E0 = (16, 37, """
