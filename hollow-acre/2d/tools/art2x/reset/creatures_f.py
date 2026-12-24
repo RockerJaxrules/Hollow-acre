@@ -2765,3 +2765,253 @@ TUCK['leafends_N'] = """
 25 10-13:og2o 34-37:og2o
 26 11-12:o2 35-36:o2
 """
+
+
+# ---------------------------------------------------------------- the hens: one drawing in three coats, so three hens are three hens
+# A B the plumage, light to its shade; L C D the wing, its lit top edge and its two feather tips (lilac on the white one); N M head and neck (the grey one's are the darker);
+# r P the comb and the wattle; y Y k the beak and legs (the near leg is the light one); e the eye. The edge is broken: q where the light falls, o in the
+# shade, u under the belly
+HEN_COATS = {
+    'white': {'A': '#f4f0e6', 'B': '#dcd8d8', 'C': '#b6b4c6', 'D': '#8886a0', 'L': '#ffffff', 'N': '#f4f0e6', 'M': '#dcd8d8', 'q': '#75687a', 'o': '#43343f', 'u': '#5c4d66'},
+    'russet': {'A': '#c68250', 'B': '#ad6a40', 'C': '#8d4d36', 'D': '#6c382c', 'L': '#e0a468', 'N': '#d99a5c', 'M': '#bd7a48', 'q': '#7c4a36', 'o': '#3d2422', 'u': '#5a3029', 'y': '#f4d684', 'Y': '#cf9a45'},
+    'grey': {'A': '#b3b0b2', 'B': '#97939a', 'C': '#76728a', 'D': '#5a5570', 'L': '#d2cfd0', 'N': '#857c88', 'M': '#69606e', 'q': '#564e5e', 'o': '#30283a', 'u': '#40374b'},
+}
+HEN_PAL = dict({'r': '#ab4632', 'P': '#64261f', 'y': '#dba748', 'Y': '#a06c2c', 'k': '#53361e', 'e': '#1a1012'}, **HEN_COATS['white'])
+HEN_EDGE = set('oqukPY')
+HEN = {}
+HEN['body_E'] = """
+10 4-5:q2
+11 3-7:qBAq2
+12 3-14:qBA3q2A5
+13 3-17:oBA2L5A5q
+14 3-17:oBC8A4o
+15 4-17:oBD2C5A3Bo
+16 4-17:oBC6DA2B2o
+17 5-16:oBD5B3o2
+18 6-14:o2u5o2
+"""
+HEN['head_E'] = """
+6 11-12:P2 14-15:P2
+7 10-16:Pr2Pr2P
+8 10-16:qr5q
+9 9-17:qN7q
+10 8-18:qN5eNy2k
+11 8-17:qN7Yk
+12 8-17:N8rq
+13 8-17:N7M2q
+14 9-15:N5M2
+"""
+HEN['nearE'] = """
+19 0-2:kyk
+20 0-3:ky2k
+21 1-2:k2
+"""
+HEN['farE'] = """
+19 0-2:kYk
+20 0-3:kY2k
+21 1-2:k2
+"""
+HEN['nearUp'] = """
+18 2-3:k2
+19 0-3:ky2k
+20 1-2:k2
+"""
+HEN['farUp'] = """
+19 0-3:kY2k
+20 1-2:k2
+"""
+HEN['cap'] = """
+12 16-16:q
+"""
+HEN['bow1'] = """
+8 3-4:q2
+9 2-6:qBAq2
+10 2-8:qBA3q2
+11 2-11:oBAL4q3 15-16:P2 18-19:P2
+12 2-20:oBC6A2q2Pr2Pr2P
+13 3-21:oBD2C3AN5r5q
+14 3-22:oBC4DA2N10q
+15 4-22:oBD3B2A2MN5eN2o
+16 5-22:oB6o2MN6Mo
+17 6-12:oB4o2 14-21:oMN4Mo
+18 7-12:o6 15-21:o2M2y2k
+19 17-21:o2kYk
+20 20-20:k
+"""
+HEN['bow2'] = """
+5 4-5:q2
+6 3-6:qBAq
+7 3-8:qBA2q2
+8 3-9:oBA4q
+9 3-11:oBAL4q2
+10 3-12:oBC5A2q
+11 4-14:oBD2C3A2q2
+12 4-16:oBC4DAN2qP2 18-19:P2
+13 5-20:oBD3BA2NPr2Pr2P
+14 6-21:oB4A2N3r5q
+15 7-22:oB4A2MN7q
+16 8-22:oB4MN5eN2o
+17 9-22:o5MN6Mo
+18 14-21:oMN4Mo
+19 15-21:o2M2y2k
+20 17-21:o2kYk
+21 20-20:k
+"""
+HEN['tallFar'] = """
+18..19 0-2:kYk
+20 0-3:kY2k
+21 1-2:k2
+"""
+HEN['tall'] = """
+18..19 0-2:kyk
+20 0-3:ky2k
+21 1-2:k2
+"""
+HEN['tiptoe'] = """
+17..19 0-2:kyk
+20 0-3:ky2k
+21 1-2:k2
+"""
+HEN['raised'] = """
+16 0-2:kyk
+17 0-3:kyk2
+18 0-4:ky3k
+19 1-3:k3
+"""
+HEN['alert_E'] = """
+3 13-14:P2
+4 12-15:Pr2P
+5 10-17:q3r2q3
+6 9-18:qN8q
+7 9-18:qNeN4eMo
+8 9-18:qN3y2N2Mo
+9 10-17:qN2Y2NMo
+10..11 11-16:qN3Mo
+12 10-17:qN4M2o
+13 9-17:N6M2o
+14 10-15:N4M2
+"""
+HEN['body_S'] = """
+11 8-15:qA6q
+12 7-16:qA8q
+13 6-17:qCA7BDo
+14 6-17:oCA7BDo
+15 6-17:oC2A5BD2o
+16 6-17:oDCBA3B2D2o
+17 7-16:oDB5Do2
+18 8-14:ou5o
+"""
+HEN['head_S'] = """
+6 11-12:P2
+7 10-13:Pr2P
+8 9-14:q2r2q2
+9 8-15:qN6q
+10 8-15:qNeN2eMo
+11 8-15:qN2y2NMo
+12 8-15:qN2Y2M2o
+13 9-14:N4M2
+"""
+HEN['footL_S'] = """
+19 8-10:kyk
+20 7-11:ky3k
+21 8-10:k3
+"""
+HEN['footR_S'] = """
+19 13-15:kYk
+20 12-16:kY3k
+21 13-15:k3
+"""
+HEN['upL_S'] = """
+18 9-9:k
+19 8-10:kyk
+20 9-9:k
+"""
+HEN['upR_S'] = """
+19 13-15:kYk
+20 14-14:k
+"""
+HEN['tiptoe_S'] = """
+17..19 8-10:kyk
+20 7-11:ky3k
+21 8-10:k3
+"""
+HEN['raised_S'] = """
+15 2-3:k2
+16 1-3:kyk
+17 1-4:kyk2
+18 2-5:ky2k
+19 3-4:k2
+"""
+HEN['alert_S'] = """
+3 11-12:P2
+4 10-13:Pr2P
+5 8-15:q3r2q3
+6 7-16:qN8q
+7 7-16:qNeN4eMo
+8 7-16:qN3y2N2Mo
+9 8-15:qN2Y2NMo
+10..11 9-14:qN3Mo
+12 8-15:qN4M2o
+13 7-15:N6M2o
+14 8-13:N4M2
+"""
+HEN['body_N'] = """
+9 10-13:q4
+10 7-8:q2 10-13:L4 15-16:q2
+11 6-17:qL2DC4DL2q
+12 6-17:oC2DC4DC2o
+13 7-16:oC2DC2DC2o
+14 6-17:oA2CDC2DCABo
+15 6-17:oA3CD2CA2Bo
+16 6-17:oBA3B2A2B2o
+17 7-16:oB8o
+18 8-15:ou6o
+"""
+HEN['head_N'] = """
+6 11-12:P2
+7 10-13:Pr2P
+8 9-14:q2r2q2
+9 8-15:qN6q
+10..12 8-15:qN5Mo
+"""
+HEN['roost_E'] = """
+13 4-5:q2
+14 3-13:qBAq4A4
+15 3-18:oBA2L5A6q
+16 3-17:oBC8A4o
+17 4-17:oBD2C5A2B2o
+18 4-17:oBC6DAB3o
+19 5-16:oBD5B4o
+20 6-15:oB8o
+21 7-14:o8
+"""
+HEN['tuckhead_E'] = """
+9 11-12:P2 14-15:P2
+10 10-16:Pr2Pr2P
+11 10-16:qr5q
+12 9-17:qN7q
+13 8-18:qN4q2Ny2k
+14 8-17:N8Yk
+15 8-17:N8rq
+16 9-15:N5M2
+"""
+HEN['roost_S'] = """
+14 7-16:qA8q
+15 6-17:qCA7BDo
+16 6-17:oCA7BDo
+17 5-18:oC3A5BD3o
+18 5-18:oDC2BA3B2D3o
+19 5-18:oD2B8D2o
+20 6-17:oDB8Do
+21 7-16:o10
+"""
+HEN['doze_S'] = """
+9 11-12:P2
+10 10-13:Pr2P
+11 8-15:q3r2q3
+12 7-16:qN8q
+13 7-16:qNq2N2q2Mo
+14 7-16:qN3y2N2Mo
+15 8-15:N3Y2NM2
+16 9-14:N4M2
+"""

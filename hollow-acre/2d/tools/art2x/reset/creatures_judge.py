@@ -133,7 +133,7 @@ def gif(out, who, clip, f, back=False, loops=1):
     order = [i for _ in range(loops) for i in range(len(fr))]
     if back:
         order += order[-2:0:-1]
-    big, W, H = {'hollow': 2, 'tuck': 4, 'crow': 5}[who], w + 24, h + 24
+    big, W, H = {'hollow': 2, 'tuck': 4, 'crow': 5, 'hen': 5}[who], w + 24, h + 24
     x = y = 0
     ims, ms = [], []
     for i in order:
@@ -275,4 +275,31 @@ def growl(out):
     row = [(cells[0], T, 34, 17, 0), (cells[1], T, 92, 18, 0), (K.her('S'), (24, 60), 146, 9, 0), (W(cells[2]), T, 204, 18, 0), (cells[3], T, 258, 16, 0)]
     both(day(row, 292, 84, 74), out, 'growl_farm')
     gif(out, 'tuck', 'growl', 'E')
+    print('wrote', sorted(os.listdir(out)))
+
+
+def hen(out):
+    """the hens, one drawing in three coats: each clip a row, the coats side by side, and all of them on the farm beside her, Tuck and a crow"""
+    os.makedirs(out, exist_ok=True)
+    G = K.G
+    coat = lambda k: dict(G.HEN_PAL, **list(G.HEN_COATS.values())[k])
+    P = lambda c, f, i, k=0: (lambda a: a[:, ::-1] if f == 'W' else a)(C.render(Q.frames('hen', c, 'E' if f == 'W' else f)[i][0], coat(k)))
+    rows = [('stands', [('stand', f, 0) for f in 'ESN']), ('walks, side', [('walk', 'E', i) for i in range(4)]), ('walks to us,\naway', [('walk', f, i) for f in 'SN' for i in (1, 3)]),
+            ('pecks', [('peck', 'E', i) for i in range(3)]), ('stopped,\nlooking at you', [('caught', f, 0) for f in 'ES']), ('roosts', [('roost', f, i) for f in 'ES' for i in range(2)])]
+    fr = [[P(*q) for q in r] for _, r in rows]
+    n, lab = max(len(r) for r in fr), [t for t, _ in rows]
+    three = [[P(c, f, i, k) for c, f, i in (('stand', 'E', 0), ('stand', 'S', 0), ('stand', 'N', 0), ('peck', 'E', 2), ('caught', 'E', 0), ('caught', 'S', 0), ('roost', 'E', 0), ('roost', 'S', 0))] for k in range(3)]
+    for s in (1, 6):
+        grid(fr, lab if s > 1 else [''] * len(lab), [str(i) for i in range(n)] if s > 1 else [''] * n, s, 90 if s > 1 else 4).save(os.path.join(out, 'hen_%dx.png' % s))
+        grid(three, list(G.HEN_COATS) if s > 1 else [''] * 3, [''] * 8, s, 60 if s > 1 else 4).save(os.path.join(out, 'hen_coats_%dx.png' % s))
+    for nm, fn in (('grey', C.grey), ('night', on_grass_night)):
+        grid([[fn(a) for a in r] for r in three], list(G.HEN_COATS), [''] * 8, 6, 60).save(os.path.join(out, 'hen_coats_%s_6x.png' % nm))
+    her, HA, H, T = K.her('S'), (24, 60), (12, 20), (24, 37)
+    day_row = [(P('peck', 'E', 2, 0), H, 26, 6, 0), (P('stand', 'E', 0, 1), H, 58, 6, 0), (her, HA, 100, 9, 0), (P('stand', 'S', 0, 2), H, 138, 6, 0), (P('walk', 'W', 0, 0), H, 170, 6, 0),
+               (Q.rgba('tuck', 'stand', 'E')[0], T, 222, 17, 0), (Q.rgba('crow', 'perch', 'E')[0] if 'perch' in Q.CROW else K.small('crow', G.CROW, K.CROW_POSES['perch']), (12, 17), 272, 5, 0), (P('stand', 'N', 0, 1), H, 304, 6, 0)]
+    look = [(P('caught', 'E', 0, 0), H, 40, 6, 0), (P('caught', 'W', 0, 1), H, 84, 6, 0), (P('caught', 'S', 0, 2), H, 124, 6, 0), (P('stand', 'E', 0, 2), H, 162, 6, 0),
+            (P('roost', 'E', 0, 1), H, 214, 7, 0), (P('roost', 'S', 0, 0), H, 240, 7, 0), (P('roost', 'W', 0, 2), H, 268, 7, 0)]
+    both(np.vstack([day(day_row, 330, 84, 74), day(look, 330, 44, 34)]), out, 'hen_farm')
+    for c, f, loops in (('walk', 'E', 3), ('walk', 'S', 3), ('peck', 'E', 1), ('stand', 'E', 1), ('roost', 'E', 1)):
+        gif(out, 'hen', c, f, loops=loops)
     print('wrote', sorted(os.listdir(out)))

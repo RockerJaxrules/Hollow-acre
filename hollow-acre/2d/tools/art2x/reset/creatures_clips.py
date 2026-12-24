@@ -21,7 +21,7 @@ import core as C
 import creatures as K
 import creatures_f as G
 
-TAB = {'hollow': G.HOLLOW, 'crow': G.CROW, 'tuck': G.TUCK}
+TAB = {'hollow': G.HOLLOW, 'crow': G.CROW, 'tuck': G.TUCK, 'hen': G.HEN}
 LR = {'w': 'v', 'v': 'w'}                      # a stick mirrored: the lit letter back to the left
 FAR = {'w': 'v', 'v': 'u'}                     # the far stick, a step darker
 NEAR = {'v': 'w', 'u': 'v'}
@@ -240,6 +240,8 @@ def frames(who, clip, f):
             return [(draw(who, hollow_off(i)), G.HOLLOW_DAY if i in OFF_DAY else G.HOLLOW_PAL, OFF_MS[i]) for i in range(6)]
     if who == 'crow':
         return [(draw(who, p), G.CROW_PAL, ms) for p, ms in CROW[clip]]
+    if who == 'hen':
+        return [(draw(who, p), G.HEN_PAL, ms) for p, ms in HEN[clip][f]]
     side = f == 'E' and clip in ('walk', 'trot', 'leafwalk')
     return [(shut(draw(who, p)) if side else draw(who, p), G.TUCK_PAL, ms) for p, ms in TUCK[clip][f]]
 
@@ -355,7 +357,34 @@ TUCK = {
               'N': [([('growlhead_N', 0, dy), ('growlbody_N', 0, 0), ('growltail_N', 0, 0)], ms) for dy, ms in ((0, 200), (1, 140))]},
 }
 TUCK['leafwalk'] = {f: [(leaf(p, f), ms) for p, ms in TUCK['walk'][f]] for f in 'SEN'}      # his walk, with the leaf
-CLIPS = {'hollow': {'idle': 'NWSE', 'walk': 'NWSE', 'reach': 'S', 'off': 'S'}, 'crow': {k: 'E' for k in CROW}, 'tuck': {k: ''.join(v) for k, v in TUCK.items()}}
+# ================================================================================================ the hens
+# they hold their heads still and step up to them. 'caught': stopped mid-step, one foot up, the neck stretched, her face to you; she has no back view
+# of it, and going away she's caught side on. The script's hens move only when you aren't looking, and this is what you find when you do
+def hen(f, legs, body=None, head=None, bx=0, by=0, hx=0, hy=0):
+    """legs: [(part, dx)]; the body over them, the head over the body, except from behind, where the raised tail stands in front of her head"""
+    b, h = [(body or 'body_' + f, bx, by)], [(head or 'head_' + f, bx + hx, by + hy)]
+    return [(n, x, 0) for n, x in legs] + ([('cap', bx, by)] if f == 'E' and not body and (hx, hy) != (0, 0) and hx < 1 else []) + (h + b if f == 'N' else b + h)
+
+
+STOOD, BOTH = [('farE', 12), ('nearE', 8)], [('footL_S', 0), ('footR_S', -1)]
+WINDUP, BOW, LAND = hen('E', STOOD, hx=-2, hy=-1), [('farE', 10, 0), ('nearE', 7, 0), ('bow1', 0, 0)], [('tallFar', 11, 0), ('tall', 8, 0), ('bow2', 0, 0)]
+
+
+def toward(f):
+    """to us and away: a foot up, and all of her a pixel over the one that's down"""
+    return [(hen(f, BOTH), 110), (hen(f, [('footL_S', 0), ('upR_S', -1)], bx=-1), 110), (hen(f, BOTH), 110), (hen(f, [('upL_S', 0), ('footR_S', -1)], bx=1), 110)]
+
+
+HEN = {
+    'stand': {f: [(hen(f, STOOD if f == 'E' else BOTH), 1600), (hen(f, STOOD if f == 'E' else BOTH, hy=-1), 260)] for f in 'ESN'},
+    # her head stays where it is over the ground, 3 px back in 1 and 3, and is thrown forward again; a planted foot goes back 3 px a frame, as the ground does
+    'walk': {'E': [(hen('E', [('farE', 7), ('nearE', 12)], hx=1), 110), (hen('E', [('farUp', 12), ('nearE', 9)], hx=-2), 110),
+                   (hen('E', [('farE', 13), ('nearE', 6)], hx=1), 110), (hen('E', [('farE', 10), ('nearUp', 13)], hx=-2), 110)], 'S': toward('S'), 'N': toward('N')},
+    'peck': {'E': [(WINDUP, 260), (BOW, 70), (LAND, 140), (BOW, 90), (LAND, 240)]},
+    'caught': {'E': [(hen('E', [('raised', 14), ('tiptoe', 8)], head='alert_E', by=-2), 1000)], 'S': [(hen('S', [('tiptoe_S', 0), ('raised_S', 13)], head='alert_S', by=-2), 1000)]},
+    'roost': {f: [([('roost_' + f, 0, 0), (h, 0, 0)], 1500), ([('roost_' + f, 0, 0), (h, 0, 1)], 1300)] for f, h in (('E', 'tuckhead_E'), ('S', 'doze_S'))},
+}
+CLIPS = {'hollow': {'idle': 'NWSE', 'walk': 'NWSE', 'reach': 'S', 'off': 'S'}, 'crow': {k: 'E' for k in CROW}, 'tuck': {k: ''.join(v) for k, v in TUCK.items()}, 'hen': {k: ''.join(v) for k, v in HEN.items()}}
 # ================================================================================================ the game's pictures
 def on_post(body, head):
     """a body on the post with another head"""
@@ -473,6 +502,21 @@ def pictures():
             del T['tuck'][clip]
     P['tuck'] = sheet(cells, 48, 40, 8, r)
     P['tuck_night'] = sheet(dark, 48, 40, 8, r)
+    if 'hen' not in HOLD:
+        # the hens: the same rows once for each coat, one block under another. W is E turned round
+        hens, T['hen'], r = {}, {'coats': list(G.HEN_COATS), 'px': TRACK['hen', 'walk', 'E'][0], 'clip': {}}, 0
+        for clip, fs in HEN.items():
+            T['hen']['clip'][clip] = {'ms': [ms for _, ms in fs['E']], 'row': {}}
+            for f in fs:
+                for g in ('E', 'W') if f == 'E' else (f,):
+                    T['hen']['clip'][clip]['row'][g] = [r, len(fs[f])]
+                    for i, (c, pal, _) in enumerate(frames('hen', clip, f)):
+                        for k, coat in enumerate(G.HEN_COATS.values()):
+                            a = C.render(c, dict(pal, **coat))
+                            hens[r, i, k] = a[:, ::-1] if g != f else a
+                    r += 1
+        T['hen']['rows'] = r
+        P['hen'] = sheet({(y + k * r, i): a for (y, i, k), a in hens.items()}, 24, 22, 5, r * len(G.HEN_COATS))
     return P, T
 
 
@@ -515,7 +559,7 @@ LOOPS = ('walk', 'trot', 'leafwalk', 'fly', 'tail', 'growl', 'back')      # play
 # px of ground from frame i to the next. Tuck toward us and away lifts his paws in place: his ground there is a pace that looks right, not a held foot
 TRACK = {('hollow', 'walk', 'E'): (7, 8, 7, 8) * 2, ('hollow', 'walk', 'W'): (7, 8, 7, 8) * 2, ('hollow', 'walk', 'S'): (3, 3, 4, 3) * 2,
          ('hollow', 'walk', 'N'): (3, 4, 3, 2) * 2, ('tuck', 'walk', 'E'): (2,) * 8, ('tuck', 'trot', 'E'): (6,) * 6,
-         ('tuck', 'walk', 'S'): (3,) * 4, ('tuck', 'walk', 'N'): (3,) * 4, ('crow', 'hop', 'E'): (3, 3, 0)}
+         ('tuck', 'walk', 'S'): (3,) * 4, ('tuck', 'walk', 'N'): (3,) * 4, ('crow', 'hop', 'E'): (3, 3, 0), ('hen', 'walk', 'E'): (3,) * 4}
 TRACK.update({('tuck', 'leafwalk', f): TRACK['tuck', 'walk', f] for f in 'ESN'})
 
 
@@ -552,11 +596,11 @@ def check():
                     if miss:
                         fail(who, clip, f, i, 'letters with no colour', miss)
                         continue
-                    e = C.lint(c, edge_ok={'o'})
+                    e = C.lint(c, edge_ok=G.HEN_EDGE if who == 'hen' else {'o'})
                     if e:
                         fail(who, clip, f, i, 'fill open to the outside:', [(int(x), int(y), str(ch)) for _, x, y, ch in e][:8])
                     ln = K.lone(c, K.GLINT[who])
-                    if len(ln) > {'hollow': .01, 'tuck': .02, 'crow': .04}[who] * (c != '.').sum():
+                    if len(ln) > {'hollow': .01, 'tuck': .02, 'crow': .04, 'hen': .03}[who] * (c != '.').sum():
                         fail(who, clip, f, i, len(ln), 'lone pixels')
                     ys, xs = np.nonzero(c != '.')
                     if clip == 'walk' and who == 'hollow' and not (xs.min() > 0 and xs.max() < w - 1):

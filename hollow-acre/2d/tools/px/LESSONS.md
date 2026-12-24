@@ -7798,3 +7798,11 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   blade in the gap, the lower jaw under it. It costs one head per facing, and the walk can use it as it is.
 - [P4.9 creatures] **A tail seen from behind goes out low to one side.** Straight up it is a bat stuck on him, and a patch of hackles is a heart: make
   them a narrow ridge down the spine. Pinned ears lie narrow against the skull; stuck out they are a cow's.
+- [P4.9 creatures, r7-r8] **When today's picture beats yours, don't defend yours: list why it wins and take that.** The hen went from a clear loss to a pass
+  in one round because the brief was five things today's hen does well (small and round, one wing, a soft coloured edge, a brick comb), each drawn new.
+- [P4.9 creatures, r8] **Put today's picture in the folder before you draw.** Look at both at 1x. If you would keep the old one, so will the critics.
+- [P4.9 creatures, r8] Red on an animal is a comb with round lobes and one pixel of wattle at the throat. Under a beak seen from the front, or in a strip down
+  the nape, it is blood.
+- [P4.9 creatures, r8] **A small shape inside a round body turns into a face.** Two lines in a box were a snout, two pale tips were owl's ears. Give the part
+  its own tone against the body, let it break the outline, and look at it cold at 1x.
+- [P4.9 creatures, r8] "Caught" has to change the outline, not only the face: the neck pinched and up, one leg long, the other foot out past the belly.
