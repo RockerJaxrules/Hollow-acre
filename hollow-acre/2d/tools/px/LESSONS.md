@@ -6653,6 +6653,15 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P1 B5 clothes b3, my own notes] **A low neckline opens only onto her own skin**: between the camisole's straps, down to
   its top. The top covers the straps and the camisole, so the modesty check holds unchanged and the depth is set by her
   base, not chosen; with her base locked, the form's shade can only come from the fabric's own edge.
+- [P1 B5 clothes b3, the critics] **Side on, a low neckline must still cover the shoulder**: opening the whole chest top
+  from the shoulder line read as off-the-shoulder in both critiques. The cloth runs over the shoulder to the base of the
+  neck; the skin is only a small wedge at the front edge on the upper slope.
+- [P1 B5 clothes b3, the coordinator] **Her own skin may sit in a garment's layer, keyed as skin**: where the form turns in
+  a low neckline, 2-3 px of her skin's next step (and her skin over the camisole) go in the garment's own layer as skin
+  letters in a 'skin' slot, so they follow every skin colour; her base stays as it is and no underclothes show. A top
+  worn alone must also cover her briefs: a hem a row longer than the tee's.
+- [P1 B5 clothes b3, the critics] **A diagonal mark on a plain front is a badge**: the tee's old crease, kept on a fitted
+  top, read as an emblem; a fold pulled from the hand on her hip reads as cloth.
 - [P1 B9 her fear faces and HUD head, measured first] Sun Haven's head crops (portraits/npc_face_icons, 265 native,
   about 30x30, crops of its world sprites; nine read pixel by pixel: Renee, Jordan, Stephen and Faeyon calm, Mateo wide-eyed,
   Slate tired, Frankie angry, Vivi and Maria crying) and its blink strips (npc_animations/*_blink_frames; STUDY AND
