@@ -34,7 +34,11 @@ const RG_ROOMS={
   looks:[[3,2.1,'The fire finder’s sight has been bolted in place, pointing one way. Through it, at the hub of the wheel: your cabin. There is a light on in your window. You didn’t leave a light on.']]}};
 {let ox=Math.max(...Object.values(ROOMS).map(R=>R.ox||0))+40;
   for(const [k,r] of Object.entries(RG_ROOMS)){if(!SPR['room_'+k])continue;ROOMS[k]={ox,oz:-60,name:r.name,shell:'room_'+k,out:r.out(),furn:r.furn};r.key=k;ox+=30;}}
-{const _bw=buildWorld;buildWorld=function(){_bw();
+// the rebuild (?v3=1): only grown-ups were ever sent to Greyfield (docs/script/NEEDS.md, part 6), so nothing of a child's stands in the dormitory: no doll on the
+// second bed, no cradle and no line about one, no rocking horse, no low pegs. Today's game keeps them
+const rgGrown=()=>{const D=RG_ROOMS.rg_dorm,F=D.furn;for(let i=F.length;i--;){if(['in_cradle','in_rockhorse','in_kidpegs'].includes(F[i][0]))F.splice(i,1);else if(F[i][0]==='in_ironcotdoll')F[i][0]='in_ironcot';}
+  const l=D.looks.findIndex(q=>q[0]===7&&q[1]===5.2);if(l>=0)D.looks.splice(l,1);};
+{const _bw=buildWorld;buildWorld=function(){if(typeof V3!=='undefined'&&V3.on)rgGrown();_bw();
   for(const [k,r] of Object.entries(RG_ROOMS)){if(!ROOMS[k])continue;const R=ROOMS[k];R.out=r.out();const d=r.door();
     interact.push({x:d.x,z:d.z,r:1,on:()=>!S.room,label:()=>r.label||'Door',ok:()=>true,act(){const no=r.gate&&r.gate();if(no){SFX.deny&&SFX.deny();toast(no,3);return;}
       if(r.enterMsg&&!S.first['room_'+k])setTimeout(()=>toast(r.enterMsg,2.4),500);enterRoom(k);}});
