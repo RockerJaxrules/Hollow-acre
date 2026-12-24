@@ -76,7 +76,7 @@ function world(D,who,done,opt){
     var spots={},spotN=0;const spot=k=>spots[k]||(spots[k]={x:(++spotN)*40,z:0});function st3At(p,m){const q=spot(p+'.'+(m||''));return {x:q.x,z:q.z};}function st3Rm(r){return spot('room.'+r);}function st3Obj(r,s){const q=spot('room.'+r+'.'+s);return {x:q.x,z:q.z};}
     function st3Bed(){return spot('room.cabin.in_bed');}function st3LampAt(){return spot('room.cabin.lamp');}function st3Put(id,x,z){ST3.cast[id]={x,z};const n=npcById(id);n.x=x;n.z=z;return ST3.cast[id];}function st3Off(id){delete ST3.cast[id];}function st3Walk(id){st3Off(id);}
     function fade(){}function faceTo(){}function burst(){}function startAnim(a,t,at,f){f&&f();}function addFriend(k,n){W.hearts=W.hearts||{};W.hearts[k]=(W.hearts[k]||0)+n;}function fearAdd(){}function updateHud(){}function syncSlots(){}function renderHotbar(){}function mg4Run(o,n,cb){cb(W.fail?.1:1);}const m4ico=k=>k;function henSync(){}
-    function tk3Fill(t){return t;}function tk3Say(L,end,o){if(W.mid)W.mid();const go=L=>{for(const r of L){if(r.ev&&o&&o.on)o.on(r.ev);if(r.c)go((r.c[W.second?r.c.length-1:0]||[])[1]||[]);}};go(L);end&&end();}
+    function tk3Fill(t){return t;}function tk3Say(L,end,o){if(W.mid)W.mid();const go=L=>{for(const r of L){if(r.ev&&o&&o.on)o.on(r.ev);if(r.c)go((r.c.find(c=>W.want&&/"ev":"flag:/.test(JSON.stringify(c)))||r.c[W.second?r.c.length-1:0]||[])[1]||[]);}};go(L);end&&end();}
     function openNote(){}function raining(){return false;}function toast(){}var HENS=[];const lamps=[];function kp3BackDoor(){}function kp3LampAt(){return spot('room.cabin.lamp');}function kp3Ch(){return cp3Ch();}`);
   run(CHAP);for(const f of files)if(/^ch\d\d\.js$/.test(f))try{run(read(f));}catch(e){log.push('error '+f+' '+e.message);}
   // what the parts of the game say about themselves, and what a builder will add, are facts here: false until the player goes and does it
@@ -114,6 +114,7 @@ const words=(x,f,p='')=>{if(Array.isArray(x))x.forEach(v=>words(v,f,p));else if(
 const loose=c=>Array.isArray(c)?c.map(loose):c&&typeof c==='object'?Object.fromEntries(Object.entries(c).filter(([k])=>!['near','out','room'].includes(k)).map(([k,v])=>[k,k==='any'||k==='all'||k==='not'?loose(v):v])):c;
 function play(D,who,prev,o){const done=who==='main'?prev.main:prev.all,W=world(D,who,done,{day:o.day,flags:prev.flags});{const S0=W.S();S0.v3.val={bridge:0,open:{}};for(const g in prev.open||{})if(g==='bridge')S0.v3.val.bridge=prev.open[g];else S0.v3.val.open[g]=1;}   /* what earlier chapters opened is open */
   const built=w=>!TODAY&&(o.need(w)),R_={end:0,stuck:'',opened:{},closed:{},seen:{},lost:[],reload:0,at:{},mid:new Set(),W},S=()=>W.S(),run=W.run,byId={};for(const q of D.q)byId[q.id]=q;
+  if(o.want){W.want=o.want;for(const i of prev.items)W.items['I:'+i]=Math.max(W.items['I:'+i]|0,1);}
   const slow=()=>{const at=W.log.length;run('CP3.err=0;try{cp3Slow();}catch(e){W.err=String(e.message);}');W.flush();if(W.err){const e=W.err;W.err='';if(!R_.err){R_.err=e;fail(D.ch+' '+who,'the engine throws: '+e);}}};
   if(who==='has'){for(const q of D.q)for(const s of q.steps){for(const g of [s.need,s.has,s.each])for(const k in g||{})if(COMMON.test(k))W.items[k]=Math.max(W.items[k]|0,99);for(const c of [s.skip,s.is])if(c)words({c},(k,v)=>{if(k==='is'||k==='bench'||k==='ripe'||k==='thing'||k==='house')if(k!=='house')make(W,{[k]:v},q,built);});}W.fill(30);}
   const main=q=>!!q.main,opens={},wait={},N=o.days+(who==='late'?7*D.q.filter(q=>q.main).reduce((n,q)=>n+q.steps.length,0):0),first=o.day,count={};let chapter=0;
@@ -131,8 +132,9 @@ function play(D,who,prev,o){const done=who==='main'?prev.main:prev.all,W=world(D
         // somebody at the gate
         const kn=run('CP3.kn&&!CP3.kn.gone?CP3.kn.q.id:""');if(kn&&(main(byId[kn])||who!=='main')){const i0=run(`(cp3S().q[${JSON.stringify(kn)}]||{}).i`);run('cp3Knocked()');W.flush();R_.seen['knock '+kn]=1;const i1=run(`(cp3S().q[${JSON.stringify(kn)}]||{i:99}).i`);if(i1<i0)fail(D.ch+' '+kn,'the knock takes it back a step, '+i0+' to '+i1);run('CP3.kn=null');again=true;reload();}
         for(const [k,L] of [['beats',D.beats||[]],['cast',D.cast||[]],['props',D.props||[]],['looks',D.looks||[]]])L.forEach((b,i)=>{if(R_.seen[k+i])return;W.ctx.__c=loose(b.if);if(b.spot?1:run('cp3Is(__c)'))R_.seen[k+i]=1;});for(const t in D.when||{}){W.ctx.__c=D.when[t];if(!R_.seen['when '+t]&&run('cp3Is(__c)'))R_.seen['when '+t]=1;}
+        if(o.want)for(const L of D.looks||[])if(JSON.stringify(L.play||'').includes('"flag","'+o.want+'"')){W.ctx.__c=L.if;W.ctx.__a=L.at;W.ctx.__r=L.play;if(!run('!!cp3F('+JSON.stringify(o.want)+')')&&run('(()=>{S.room=cp3Room(__a);const p=cp3Pos(__a);P.x=p.x;P.z=p.z;return cp3Is(__c);})()')){run('cp3Say(cp3Rows(__r),null,true)');W.flush();R_.turned=1;again=true;}}
         for(const [id,i] of open()){const q=quest(id);if(!q||run(`(cp3S().q[${JSON.stringify(id)}]||{i:-1}).i`)!==i)continue;const p=q.steps[i],key=id+':'+i;R_.opened[id]=R_.opened[id]||day;wait[key]=wait[key]||day;R_.at[id]=i;if(!p)continue;
-          if(who==='main'&&!main(q))continue;if(who==='late'&&!R_.lateSkip&&day<wait[key]+6)continue;if(p.opt&&who!=='all')continue;
+          if(who==='main'&&!main(q))continue;if(who==='late'&&!R_.lateSkip&&day<wait[key]+6)continue;if(p.opt&&who!=='all'&&who!=='turn')continue;
           // the chapter's last errand waits for the rest, for whoever wants it all
           if(who==='all'&&o.last&&id===o.last&&i===q.steps.length-1&&day<first+N-12&&D.q.some(x=>x.id!==id&&!run(`!!cp3S().done[${JSON.stringify(x.id)}]`)))continue;
           W.ctx.__p=p;W.ctx.__q=q;if(!run('cp3Hr(__p.h)')||(p.do!=='until'&&!run('cp3Is(__p.if,__q)')))continue;
@@ -163,7 +165,7 @@ function chapter(name,prev){const D=table(name),c=name;if(D.err){fail(c,'mkscrip
   const never={},W0=world(D,'x',[],{day:9,flags:[]}),given={},sets=new Set([...prev.flags]),marksSet=new Set(prev.marks);
   for(const [f,s] of ALL)if(/^(chap3|ch\d\d|keep3|gifts3|night3|story3|bench3)\.js$/.test(f)){for(const m of s.matchAll(/\bf\.(\w+)\s*=/g))sets.add(m[1]);for(const m of s.matchAll(/flag:\['(\w+)'\]/g))sets.add(m[1]);for(const m of s.matchAll(/f\['@(\w+)'\]\s*=/g))marksSet.add(m[1]);}
   words(D,(k,v)=>{if(k==='flag'&&Array.isArray(v))v.forEach(x=>sets.add(x));if(k==='mark'&&typeof v==='string')marksSet.add(v);if(k==='give'||k==='each')for(const i in v)given[i]=1;});
-  const rowsOf=x=>{if(Array.isArray(x)){if(x[0]==='!'&&x[1]==='flag')sets.add(x[2]);x.forEach(rowsOf);}else if(x&&typeof x==='object')Object.values(x).forEach(rowsOf);};rowsOf(D);
+  const rowsOf=x=>{if(Array.isArray(x)){if(Array.isArray(x[x.length-1])&&x[x.length-1][0]==='!')fail(c,`“${x[x.length-1].slice(1).join(' ')}” is the last row of what’s said, and the engine only does it with the row after it`);if(x[0]==='!'&&x[1]==='flag')sets.add(x[2]);x.forEach(rowsOf);}else if(x&&typeof x==='object')Object.values(x).forEach(rowsOf);};rowsOf(D);
   const chk=(where,o)=>words(o,(k,v,p,x)=>{
     if(k==='at'&&Array.isArray(x.who)&&Array.isArray(v)){spotChk(where,[v[0],v[1]+'1']);return;}
     if(k==='is'&&typeof v==='string'){if(p==='at'||(x.is===v&&Object.keys(x).length===1&&!W0.has.is.includes(v)&&W0.has.at.includes(v)))return;if(p==='dog')return;if(!W0.has.is.includes(v)){if(p==='near'||p==='at2')return;if(need('fact',v,where))fail(c,`${where}: the fact “${v}” isn’t in the game yet, and the engine stops dead on one it doesn’t know. Say it as a condition of its own until it is`);}}
@@ -194,16 +196,20 @@ function chapter(name,prev){const D=table(name),c=name;if(D.err){fail(c,'mkscrip
   // the walks
   const o={day:prev.day,days:75,need:w=>{const k=[...miss].some(m=>m.endsWith(' '+w));return k||new RegExp('`'+w+'`').test(NEEDS);},last0:(D.q.find(q=>q.steps.some(s=>s.fx&&s.fx.card))||{}).id,last:(D.q.find(q=>q.steps.some(s=>s.fx&&s.fx.card))||{}).id};
   if(!o.last)fail(c,'nothing in it turns to the next chapter (fx.card)');
-  const ungiven=[],title=id=>{const q=D.q.find(q=>q.id===id);return id+(q&&q.main?'':' (optional)');},res={};
+  const flagsIn=x=>{const f=[];words({x},(k,v)=>{if(k==='flag')f.push(...arr(v));});return f;},turned=[],ungiven=[],title=id=>{const q=D.q.find(q=>q.id===id);return id+(q&&q.main?'':' (optional)');},res={};
   for(const who of ['all','main','late','has']){const r=res[who]=play(D,who,prev,o),d=new Set(r.done);
     if(!r.end)fail(c,`${who}: the chapter never ends. Still open: ${(r.lastOpen||[]).filter(x=>!x.startsWith('job_')).map(x=>{const q=D.q.find(q=>q.id===x.split(':')[0]);return q&&(q.main||who==='all')?x:0;}).filter(Boolean).join(', ')||'nothing'}; never opened: ${D.q.filter(q=>q.main&&!r.opened[q.id]&&!d.has(q.id)).map(q=>q.id).join(', ')||'none'}`);
     if(r.end)out.push(`  ok   ${who.padEnd(5)} ${r.end-prev.day} days, ${D.q.filter(q=>d.has(q.id)).length} of ${D.q.length} errands done, saved and loaded ${r.reload} times`);
     for(const l of uniq(r.W.log.filter(x=>/^(warn|error)/.test(x))))fail(c,who+': '+l);
     if(who==='all'){for(const q of D.q)if(!r.opened[q.id]&&!d.has(q.id))ungiven.push(title(q.id));else if(!d.has(q.id))fail(c,title(q.id)+': it can’t be finished. It stops at step '+((r.lastOpen||[]).find(x=>x.startsWith(q.id+':'))||'?').split(':')[1]);}
+    if(who==='all')for(const q of D.q)if(ungiven.includes(title(q.id)))for(const f of flagsIn(q.gate))if((D.looks||[]).some(L=>JSON.stringify(L.play||'').includes('"flag","'+f+'"'))){
+      const t=play(D,'turn',prev,Object.assign({},o,{want:f,last:''}));for(const l of uniq(t.W.log.filter(x=>/^(warn|error)/.test(x))))fail(c,f+': '+l);
+      if(t.end&&t.done.includes(q.id)){out.push(`  ok   ${f.padEnd(8)} a player who goes looking for it gets it, through ${q.id}`);if(ungiven.includes(title(q.id)))turned.push(title(q.id));}else fail(c,`${f}: ${q.id} never comes, for somebody who goes looking for it${t.turned?'':' (what asks for it never comes up)'}`);D.looks.forEach((x,i)=>{if(t.seen['looks'+i])res.all.seen['looks'+i]=1;});}
+    for(const x of turned)if(ungiven.includes(x))ungiven.splice(ungiven.indexOf(x),1);
     if(who==='all'&&ungiven.length)fail(c,'nobody ever gives these, their gates never open: '+ungiven.join(', '));
     if(who==='main')for(const q of D.q)if(q.main&&!d.has(q.id)&&r.end&&!(q.steps[r.at[q.id]]||{}).opt)fail(c,q.id+': the chapter ends without it, for whoever does only the main line');}
   const mids=uniq(['all','main','late','has'].flatMap(w=>[...res[w].mid]));if(mids.length)fail(c,'closed in the middle of the scene, and opened again, these can’t be finished: '+mids.join(', '));
-  const quick=play(D,'quick',prev,Object.assign({},o,{last:''})),qd=new Set(quick.done),lost=D.q.filter(q=>!qd.has(q.id)&&!(q.id in quick.at)&&!(q.steps[quick.at[q.id]]||{}).opt)   /* the ones that are open go along when the card comes */
+  const quick=play(D,'quick',prev,Object.assign({},o,{last:''})),qd=new Set(quick.done),lost=D.q.filter(q=>!qd.has(q.id)&&!turned.includes(title(q.id))&&!(q.id in quick.at)&&!(q.steps[quick.at[q.id]]||{}).opt)   /* the ones that are open go along when the card comes */
     .map(q=>q.id);
   if(lost.length)note(c,`a player who does everything as it comes still loses ${lost.length} when the chapter turns: ${lost.join(', ')}`);
   for(const [k,L] of [['beats',D.beats||[]],['cast',D.cast||[]],['props',D.props||[]],['looks',D.looks||[]]])L.forEach((x,i)=>{if(x.if&&x.if.no&&prev.flags.has?.(x.if.no)||[...prev.flags].includes(x.if&&x.if.no))return;   /* for a player who never did something in an earlier chapter: these four all have */if(!['all','main','late','has'].some(w=>res[w].seen[k+i]))note(c,`${k} ${i+1} never comes up: ${JSON.stringify(x.if||x.say||x.label||x.spr).slice(0,140)}`);});

@@ -29,6 +29,8 @@ A word in `backticks` in part 1 is already used in a table. Until it's built it 
 | ● | `n9off` | `fx.call` | the trip's over: `n9jStepDown`, but `S.day` goes on by six, with the farm looked after (`CH08.md` §1): fed, watered, the ripe things boxed in the barn, the lamp lit for five of the nights | `ch9_off` |
 | ● | `date` | `fx` | the calendar reads that day of October from now on, whatever `S.day` says, and stays there till the next `date`: `{"date": 28}`. `{"date": 0}` lets it go again, from the first of November. `mday` reads the same | the three days of ch 11, which wait for you (28, 29, 30); Harvest Night, 31 |
 | ○ | `love` | a condition: `{"love": 1}` | you're walking out with somebody, or married | the night before, ch 11 |
+| ● | `chapter` | `fx`, with `card` | the chapter the card turns to is this one, not the next: `{"card": 1, "chapter": 14}`. Without it every road out of ch 12 goes to `ch13.json`; its first errand, `end_harvest_home`, passes a player who came home straight on, so the story still plays through today | ch 12's last step (14, the epilogue); the other endings (13) |
+| ● | `dusk_save` | `fx.call` | writes a save of its own, *Harvest Night, dusk*, and never writes over it again. It's called at 18:30 on the 31st | `ch12_ring` |
 | ○ | `forgebench` | a spot: `{"is": "forgebench"}` | the forge you've set down on the farm, or Grandpa's workbench until there is one, like `farmbench` | `ch4_posts_and_bells` |
 
 **October has 31 days in the script**, for as long as `?v3=1` runs and the story isn't finished (decided). Today's months have 28: `dayOfMonth` in `hearts.js`, and `seasons.js` has the only other 28 I found.
@@ -269,6 +271,23 @@ The No. 9 is built and it plays: 190 cars, six days, six nights. The table is a 
 ### Chapter 11 · Everybody stands up (`ch11_35_church`) ○
 - Between Quinn's line and the noise, up to three more people get a line, whoever's at six hearts, most hearts first (`ch11_and_these`, one row a person). *Simplest:* leave it out. *In the table now:* left out, and `mkscript.py` keeps the block.
 
+### Chapter 12 · Everyday talk in the ring ●
+- Outdoors after 19:48 the engine only lets people say the rows marked `dark`. On Harvest Night everybody's out, on purpose, saying names. *Simplest:* a table's own `when` words that come true count after dark too, before `dark` does. Chapter 12's are `ring` and `ring2`, and the epilogue's is `night`.
+
+### Chapter 12 · Calling them home (`ch12_names`, `ch12_elias`) ●
+- **You do:** hold the lantern up to the corn beside somebody. The page opens. They say what they've got to say. A stalk moves, and there's a pair of boots in the light. Then the next.
+- **When it goes wrong:** lamps lean over, one, then two, never side by side unless you've let them. Fill one and it stands up. If two side by side are out, there's a side nobody's looking from, and the next time you look, it's three paces nearer whoever you like best. Light one and it stays where it's got to. If it reaches somebody, it's dusk, and you go on from the name you were at.
+- **Simplest that would still work:** the ring is forty lights; the lamp that leans is the one in the table's next step ("Fill it"); nothing can go out. *In the table now:* exactly that. Seventeen people to call, with a lamp to fill between, the clock held, and nothing to lose.
+- **Its voices** (`CH12.md` §5): it says one thing in the voice of whoever's coming, just before they do, and afterwards it hasn't got it. Never Edwin's or Ruth's: it doesn't use a child's voice. *Now:* three beats in words.
+- **`Fear effects` low:** half as many lamps lean, it says nothing, and it doesn't leave its post. Holding **wait** between two names has Hollis do the lamps.
+- **No walk, no knock, no prints** all night (`{"flag": "ch12"}` and not `{"done": "ch12_hollow"}`), and the bed says *Not tonight* from dusk.
+
+### Chapter 12 · The other three ways (`ch12_big_can`, `ch12_train`, `end_taken`) ●
+- At the post: one errand (**Read the names**, always lit), and beside it two things to touch, **Take up the lamp** and, with the big can, **Put a light to it**. Each asks, with "no" first. *In the table now:* all of it, and it works. The walker plays all three.
+- The questions have to put the first answer under the finger, so a tap in a hurry is always "no".
+- **The big can takes both hands**: nothing else can be carried or used while you've got it. *Now:* it's a flag, and only Hollis minds.
+- **Without a light:** the lantern's hung on a hook at the corn's edge and you go in a row at a time, with a smaller light behind you each time. *Now:* five touches at `the_acre.post` +8.6 to +13 east. Touching the lantern again takes it down, and says so. If the ground there can't be stood on, the corn wants its own `row1` to `row4`.
+
 ## 5. Chapter 4, in the order it's needed
 
 | | What | Kind | For | Until then |
@@ -497,3 +516,33 @@ The chapter's card belongs to first light, but the chapter goes on after it (bre
 **The Hollow:** on its post, all three days and nights, tied at the wrists, always facing you, and always already facing you when it comes into sight. It isn't drawn turning.
 
 **Sounds:** dry corn, with no wind, that stops when you dig; a cough; a pew; an organ that stops in the middle of a bar; its lid; a churchful of people getting up; an eraser; a pole going into a hole.
+
+## 13. Chapter 12, in the order it's needed
+
+| | What | Kind | For | Until then |
+|---|---|---|---|---|
+| ○ | `ch12_the_first_page`: a counter, brown paper, a list of instructions with numbers | scene, small | `ch12_notebook` | the words |
+| ○ | Everett's notebook: the first page; the twelve in old letters; a last page with one name; after it a blank one, with one small line | close-ups | from `ch12_notebook` on | the words |
+| ○ | `ch12_the_door`: a store with twenty heads in it, a door shutting, two bolts and a third, light round the edge of it like an oven | scene | `ch12_see_in` | the words |
+| ● | Forty people at forty lamps in a ring, a face at each; the gap facing the house. The table stands eighteen of them by name, from `the_acre.post` out to six and a half paces; the rest are a crowd | place, people | `ch12_ring` to `ch12_hollow` | the eighteen, and the poles from ch 11 |
+| ● | `ch12_36_ring` (cut 36): one lamp, the next, the next; then **back, and back**: porches, river, bridge, Wickham, all lit; then every face looking at you, and at the gap | cutscene, the big one | the end of `ch12_ring` | the words |
+| ● | It, on its post, untied, as tall as you are: close, and from below, four feet away | close-up | `ch12_before_you` | the one that's on the post |
+| ● | `ch12_37_first` (cut 37): a stalk moved aside, a long way in; then the next; boots in the light; a blue coat a button short; June with a cap she can't lift, and then can | cutscene | `ch12_names` | the words |
+| ● | The people who come home: Amos, Walter, Nils, Harlan, Roy, Jory, Hettie, Saul, Marian, Edwin (10) and Ruth (9), Tam Arkle, Silence, Job, Mercy, Elias. Standing, walking, facing. The clothes are the year they went; straw in their hair; **nobody's hurt, and the two children are just as they were that afternoon** | people | `ch12_names`, and in town for good afterwards | the words |
+| ○ | `ch12_37_abel` to `_cora`: nine short ones, each two people and a thing: a whistle, glasses, a pencil, a float, a corer, a plumb bob, a cow bell, a marble | scenes, one framing for all | the same | the words |
+| ○ | `ch12_37_strangers`: a bedsheet with letters as big as your hand, a lamp behind it, two people holding it up; a long thin man with a whip in his belt; then a crowd coming, all sorts, all years | cutscene | the same | the words |
+| ○ | A dozen strangers in old clothes that can be mixed; eight or nine founders in gray | people | the same, and the breakfast | nobody |
+| ● | `ch12_37_twelve`, `ch12_37_ruth`: a slap and a collar put straight; two men the same size; a small girl with her back turned, a blue ribbon, and an old hand tying it | cutscene | the end of `ch12_names` | the words |
+| ● | `ch12_37_elias` and `/2`: chapter 4's straight row again, thirty paces, hooks both sides; a man at the foot of a bare post counting on his fingers; Tuck, at a run; a hat | cutscene | `ch12_elias` | the words |
+| ● | `ch12_38_hollow` (cut 38), **six still pictures, and only the straw moves**: at the post with one shoulder gone; tipped forward; the candle out and a thread of smoke; the pumpkin caved in, as on a step in November; a coat on a stick with the straw going up; the corn lying down, from the post outward, to the trees; then stars | cutscene, the big one | `ch12_hollow` | the words |
+| ● | The Acre with its corn lying flat, all pointing outward, and a bare post | place | from `ch12_hollow` on | the field |
+| ● | The Deep Corn lying down: a meadow with a row of old posts across it | place | the same, for good | the corn |
+| ● | `ch12_37_dawn`: a door with three bolts; Everett in it; a long table down the whole street, and the sun behind it; a crowd who don’t like to come any further; a small girl getting down off a bench | cutscene | `ch12_main_street` | the words |
+| ○ | The table laid and full, coats over chairs, both neon signs on an extension cord | place | the same | the tables from ch 11 |
+| ● | `ch12_tea`: Grandpa at your door, wiping his feet; at the stove; at the table, with Tuck on both your feet. Every lamp in every window | cutscene, the last | `ch12_tea` | the words |
+| ○ | The No. 9 standing at Marrow Halt with its doors open and one line lit on the timetable; Rook on the step; the ticket with no hole in it | place, close-up | `ch12_train` | the halt |
+| ○ | `end_hollis_can`, `end_dunn_lane`, `end_rook_gate`, `end_no_light` | small scenes | the other ways | the words |
+| ○ | `end_taken_scene`: rows, getting lighter; grown men and women with their backs to you, a hand's breadth apart; a space your size; a sheet on the corkboard with your name on it; then white | cutscene | `end_taken` | the words |
+| ○ | The big can: two hands, LAMPS ONLY in crayon | prop, item | `ch12_big_can` | the words |
+
+**Poses for it:** untied, facing you; the same with one shoulder gone; the same, tipped forward, a bead of candle; out, with smoke; caved in; a coat on a stick. All stills. It's never drawn going from one to the next.

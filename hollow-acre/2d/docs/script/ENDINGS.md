@@ -104,78 +104,7 @@ Every child in the valley is at the store with Ida, in the light, behind three b
 
 ## 3. Every line
 
-### By day, on the 31st
-
-In your hand, when you hang up his lantern after polishing it, or at five if you haven’t:
-
-> *I could just light it. I’m good at it. He did it for thirty years, and nobody ever had to know.*
-
-```script
-@talk everett end_big_can
-everett | neutral | That’s the big can. (He’s looking at it.) That’s not for lamps, tonight. They’ve been done.
-everett | neutral | It’s not a hedge. I thought it was, for ages. It’s the door. It’s the only one it’s got.
-everett | neutral | If you burn a door down, you haven’t opened it. You’ve just not got a door.
-```
-
-```script
-@talk dunn end_down_as_here
-dunn | neutral | I’ve got everybody written down as where they’ll be tonight. I’ve got you down as here.
-dunn | neutral | Four times, I went. I got as far as my own office. (He looks at his hands.) So don’t you be clever.
-```
-
-### At the time
-
-```script
-@scene end_agnes_gap | the_acre, the gap
-agnes | neutral | That’s his lantern. (She puts a finger on the dent.) You’ve got a look of him, going in with that. | give (her hand, on the lantern)
-? I could do what he did.
-  agnes | neutral | You could. You’d be very good. You don’t have to be him, dear. That’s what we’ve all come for.
-? It’s just the walk.
-  agnes | warm | It’s a very good walk. You don’t have to be him, dear. That’s what we’ve all come for.
-```
-
-```script
-@scene end_hollis_can | farm_lane, the gate
-hollis | neutral | What’s that for? (He knows what it’s for. He’s holding his hand out.) Leave that with me. | give (his hand)
-? Here.
-  hollis | neutral | Thanks. (He puts it down on the far side of the truck. He’s quite careful how he breathes.) Go on up. | hold (oil can)
-? I’ll hang on to it.
-  hollis | cold | They’re *in* there. (He doesn’t stop you. He’s not somebody who stops people.) My granddad’s in there.
-```
-
-```script
-@scene end_dunn_lane | farm_lane, the end of it
-dunn | neutral | Evening. (He’s wound the window down.) It’s that way.
-? I know. I’m just getting some air.
-  dunn | neutral | There’s plenty up there. (He’s looking straight in front of him.) They won’t start without you.
-? I’ve got a ticket.
-  dunn | neutral | I know you have. (He’s looking straight in front of him.) They won’t start without you. That’s all I’ll say.
-* If you walk on, he doesn’t stop you. He turns his headlights on, so you can see where you’re going. | wait: 1.6
-```
-
-```script
-@scene end_rook_gate | marrow_halt
-rook | warm | Good evening. We’ve been keeping it for you. (There isn’t a hole in it.) They all come back for it.
-rook | neutral | One way. It’s quite comfortable. You’d not hear a thing.
-? What about them? (The hill.)
-  rook | neutral | (He looks. There’s a ring of lamps, very small.) They’ll go home at dawn, I expect. People do.
-? Is there a buffet?
-  rook | warm | Until eleven. (He looks where you’re looking. A ring of lamps, very small.) They’ll go home at dawn, I expect.
-* *One way. Everybody’s waiting on the hill. Get on?* **Go back** · Get on
-rook | neutral | (If you go back.) Ah. (He puts it in his waistcoat.) Then I don’t think I’ll be wanted much longer. Mind the step.
-```
-
-```script
-@scene end_no_light | deep_corn, the edge
-* You hang the lantern on a hook. Tuck sits down on your foot. All of him. | pose: you raise (lantern) | wait: 1.4
-caitlyn | neutral | (Behind you, a way off.) You’ve left your lamp! (She’s laughing.) You’d forget your own...
-* *It’s dark in there. Go in without a light?* **Pick it up** · Go in
-* One row. You can see it, behind you, burning straight up. | wait: play
-caitlyn | worried | Hey. Hey! You’ve left your *lamp*.
-* Two rows. It’s a coin. | wait: play
-caitlyn | afraid | Come back. Don’t be funny. It isn’t funny. Come *back* here.
-* Three. A pinhole. **You can still go back to it.** | hold: 2.4
-```
+Everything that's said before you've chosen is said in chapter 12, so it's in `CH12.md`, §3, *The other ways*: Everett and the big can, Dunn by day and at the lane's end, Agnes at the gap, Hollis at the gate, Rook on the platform, and the edge of the corn with your light hung up. So is all of *Taken*, which is a bit of chapter 12's evening and comes back to it. The four questions, and what's said to each answer, are in `CH12.q.json`.
 
 ---
 
@@ -184,20 +113,68 @@ caitlyn | afraid | Come back. Don’t be funny. It isn’t funny. Come *back* he
 After **The Keeper**, if you go on. It’s October. It’s rather nice. One row each, now and then, among their ordinary ones.
 
 ```script
-@talk crowd end_keeper_after
-caitlyn | warm | You look tired. (She’s putting more in the bag than you paid for.) No. It suits you. It doesn’t. Eat that.
-everett | neutral | I haven’t thrown it away. (The notebook.) I say them in the mornings, still. It’s no trouble.
-tobias | neutral | *And they put on the lamps, and the tall man went home.* (He looks up the hill.) Only it didn’t.
-hale | neutral | You’re very good at it. (He can’t look at you.) I said that once before.
-agnes | neutral | I put mine on when you put yours on, dear. I can see it from the sink. I always will.
-hollis | neutral | I’ve left the poles up. They’re good poles.
-silas | neutral | I’ve put the lantern hook back, in the shed. It looked bare.
-ida | neutral | I play it slow again. I noticed on Sunday. I noticed halfway through.
-otto | neutral | Four pounds. (He’s quiet.) No, it wasn’t. I’ve nobody to tell it to who’d catch me.
-gideon | neutral | (He doesn’t look up.) Hook all right?
-nan | neutral | I can wait. (She’s holding a door.) I’ve got the knack of it.
-dunn | neutral | I haven’t closed them. I haven’t *closed* them. I’ve put them in a drawer I can get at.
-quinn | neutral | There’s always another way. (He’s rather tired.) It doesn’t go off. It’ll keep.
+@own caitlyn end
+kept_on | warm | You look tired. (She’s putting more in the bag than you paid for.) No. It suits you. It doesn’t. Eat that.
+```
+
+```script
+@own everett end
+kept_on | neutral | I haven’t thrown it away. (The notebook.) I say them in the mornings, still. It’s no trouble.
+```
+
+```script
+@own tobias end
+kept_on | neutral | *And they put on the lamps, and the tall man went home.* (He looks up the hill.) Only it didn’t.
+```
+
+```script
+@own hale end
+kept_on | neutral | You’re very good at it. (He can’t look at you.) I said that once before.
+```
+
+```script
+@own agnes end
+kept_on | neutral | I put mine on when you put yours on, dear. I can see it from the sink. I always will.
+```
+
+```script
+@own hollis end
+kept_on | neutral | I’ve left the poles up. They’re good poles.
+```
+
+```script
+@own silas end
+kept_on | neutral | I’ve put the lantern hook back, in the shed. It looked bare.
+```
+
+```script
+@own ida end
+kept_on | neutral | I play it slow again. I noticed on Sunday. I noticed halfway through.
+```
+
+```script
+@own otto end
+kept_on | neutral | Four pounds. (He’s quiet.) No, it wasn’t. I’ve nobody to tell it to who’d catch me.
+```
+
+```script
+@own gideon end
+kept_on | neutral | (He doesn’t look up.) Hook all right?
+```
+
+```script
+@own nan end
+kept_on | neutral | I can wait. (She’s holding a door.) I’ve got the knack of it.
+```
+
+```script
+@own dunn end
+kept_on | neutral | I haven’t closed them. I haven’t *closed* them. I’ve put them in a drawer I can get at.
+```
+
+```script
+@own quinn end
+kept_on | neutral | There’s always another way. (He’s rather tired.) It doesn’t go off. It’ll keep.
 ```
 
 After **The Burning** and **The Last Train** there’s no more farm talk. It goes to the letter.
@@ -233,6 +210,7 @@ caitlyn | neutral | What are you doing? (She’s come in from the left.) What’
 hale | neutral | (He’s taken off his hat. He hates it. He says it.) Keeps Hollow Acre now.
 * 3 cam: from above. One of the forty lamps turns round, and goes away down the hill. Then the next. They don’t hurry. | mus: Wind | wait: 3.4
 agnes | neutral | (She’s last. She’s got the ribbon in her hand.) Good night, dear. You’ve been so kind. | hold (ribbon)
+* In play: go home, and light the lamp in the window. | wait: play
 * 4 Black. Then a window, from outside. The same window, from the same place, as the first thing you ever saw in this game. Rain. | light: night | wait: 2.0
 * 5 cam: the porch. Somebody old’s seeing to the lamp. It’s you. The hair’s gray. The coat on the hook’s yours too. | pose: you raise (lamp) | mus: Valley, very slow | wait: 2.4
 * 6 On the sill, a letter. The stamp’s got a mountain on it. It’s been read a good many times. The drawer’s opened, and it goes in, on top of nothing. | sfx: a drawer | wait: 2.4
@@ -280,33 +258,14 @@ rook | neutral | (Going by.) Next stop’s yours. Do mind the step. There isn’
 * 2 cam: the glass. The valley, below. The river. The store: one square of light. And the hill, with a ring of lamps on it, and a gap in the ring. | wait: 3.0
 * 3 In the ring, a long way off, one of them lifts up. It stays up. It’s on the left. | hold: 2.4
 ? (Look.)
-  * You look till the trees come.
 ? (Pull the blind.)
-  * You pull the blind. You can see it through the blind.
+* You can see it till the trees come. You’d see it through a blind.
 * 4 The Unlit Halt. The doors. Snow in the air, or ash, or moths. A thread of red wool on a post. The train doesn’t wait. | sfx: the whistle, going | mus: none | wait: 2.6
 * 5 cam: a track, running into the dark. One lamp, very far along it. It’s the way she went. You’ve got one bag. | walk: you, along it | wait: 3.0
 * 6 Black. | wait: 1.4
 * 7 cam: the store. Morning. A calendar: the 31st. The page goes over by itself, and it’s the 1st. Of October. | light: morn | sfx: paper | wait: 2.4
 caitlyn | neutral | (Out of sight. To somebody.) No. No, they’ll have had a reason. (A pause.) Do you want eggs?
 * 8 cam: the corkboard. Somebody’s straightened everything up. In the middle there’s a fresh white sheet, dead straight. There’s nothing on it. A roll of tape hangs from the pin. | mus: none | hold: 4.0
-```
-
-### Taken
-
-```script
-@scene end_taken_scene | deep_corn, then coyle_store
-* 1 The pinhole goes. | mus: none | light: dark | wait: 2.0
-* 2 sfx: you, walking. Something close by moves politely to one side. | wait: 2.4
-* 3 It gets a bit lighter. It isn’t a light. There are grown men and women in the rows, with their backs to you, a hand’s breadth apart, going on for ever. There’s a space. | wait: 2.6
-* 4 It’s about your size. | hold: 2.2
-* 5 You stand in it. It’s not cold. One of your hands goes a little way behind you, and opens. | pose: you give (your hand, behind you) | wait: 2.4
-* 6 cam: the corkboard. By day. A sheet, dead straight. MISSING. **{name} HOLLOW.** It isn’t a very good likeness. Somebody took trouble over it. | light: morn | hold: 3.6
-* 7 The credits. They’re short. At the end of them, over black, footsteps on a road. | wait: 2.0
-everett | neutral | (By day. He’s walking. He’s quite brisk.) ...Marian Bell. Ruth Abernathy. {name} Hollow.
-* 8 A stalk, moved aside. | sfx: corn | wait: 1.6
-everett | neutral | (The next day.) Ruth Abernathy. {name} Hollow. (He stops walking.) {name}?
-* 9 White. | wait: 1.2
-caitlyn | warm | (She’s got you by the shoulder. It’s your own step. It’s dusk. There’s a lamp in her hand.) You nodded *off*! *Now*? Come *on*! | give (her hand, on your shoulder)
 ```
 
 ---

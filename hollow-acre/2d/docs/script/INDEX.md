@@ -259,6 +259,9 @@ Three days. Each ends when you go to bed, and won't until its ● is done.
 | ● | `ch12_see_in` | Everybody in | 17:00; done at 18:00 with or without you | every child indoors |
 | ● | `ch12_ring` | The ring of lamps | 18:40. **The dusk save** | `ch12_walk_in` |
 | ● | `ch12_walk_in` | Up to the post | the ring's lit | **the choice** |
+| ○ | `ch12_big_can` | The big can | the barn, on the 31st | Hollis, at the gate; a third thing at the post |
+| ○ | `ch12_train` | One way | Rook's ticket, after dusk | the platform |
+| ○ | `ch12_other_way` | Another way | a yes to one of the other three | `ENDINGS.md` |
 | ● | `ch12_names` | Bring them home | *Read the names* | 112 of them |
 | ● | `ch12_elias` | Thirty paces | one left | Grandpa |
 | ● | `ch12_hollow` | Hollow is my name | then | |
@@ -267,13 +270,13 @@ Three days. Each ends when you go to bed, and won't until its ● is done.
 
 ## The Endings
 
-| id | Ending | Gate | Unlocks |
-|---|---|---|---|
-| `end_harvest_home` | **Harvest Home** | `ch11_meeting`, and nothing else. First at the post, always lit | the epilogue; Part 2 when asked for |
-| `end_keeper` | The Keeper | `ch11_meeting`; second at the post; a yes | back to dusk, or October for good |
-| `end_burning` | The Burning | the big can, full, carried past Hollis; a yes | back to dusk, or Part 2 |
-| `end_last_train` | The Last Train | Rook's ticket, at Marrow Halt after dusk, past Dunn; a yes | back to dusk, or Part 2 |
-| `end_taken` | Taken | your light hung up, and into the corn; a yes; three rows | back to dusk |
+| | id | Ending | Gate | Unlocks |
+|---|---|---|---|---|
+| ● | `end_harvest_home` | Harvest Home | `ch11_meeting`, and nothing else. First at the post, always lit | the epilogue; Part 2 when asked for |
+| ○ | `end_keeper` | The Keeper | `ch11_meeting`; second at the post; a yes | back to dusk, or October for good |
+| ○ | `end_burning` | The Burning | the big can, full, carried past Hollis; a yes | back to dusk, or Part 2 |
+| ○ | `end_last_train` | The Last Train | Rook's ticket, at Marrow Halt after dusk, past Dunn; a yes | back to dusk, or Part 2 |
+| ○ | `end_taken` | Without a light | your light hung up, and into the corn; three rows (`CH12.q.json`) | back to dusk |
 
 ## The Epilogue, and After
 

@@ -196,6 +196,260 @@
   ]
  },
  {
+  "h": "@talk everett end_big_can",
+  "rows": [
+   [
+    "l",
+    "everett",
+    "neutral",
+    "That’s the big can. (He’s looking at it.) That’s not for lamps, tonight. They’ve been done.",
+    null
+   ],
+   [
+    "l",
+    "everett",
+    "neutral",
+    "It’s not a hedge. I thought it was, for ages. It’s the door. It’s the only one it’s got.",
+    null
+   ],
+   [
+    "l",
+    "everett",
+    "neutral",
+    "If you burn a door down, you haven’t opened it. You’ve just not got a door.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@talk dunn end_down_as_here",
+  "rows": [
+   [
+    "l",
+    "dunn",
+    "neutral",
+    "I’ve got everybody written down as where they’ll be tonight. I’ve got you down as here.",
+    null
+   ],
+   [
+    "l",
+    "dunn",
+    "neutral",
+    "Four times, I went. I got as far as my own office. (He looks at his hands.) So don’t you be clever.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@talk agnes end_agnes_gap",
+  "rows": [
+   [
+    "l",
+    "agnes",
+    "neutral",
+    "That’s his lantern. (She puts a finger on the dent.) You’ve got a look of him, going in with that.",
+    null,
+    "give (her hand, on the lantern)"
+   ],
+   [
+    "l",
+    "agnes",
+    "warm",
+    "You could. You’d be very good. You don’t have to be him, dear. That’s what we’ve all come for.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene end_hollis_can | farm_lane, the gate",
+  "rows": [
+   [
+    "l",
+    "hollis",
+    "neutral",
+    "What’s that for? (He knows what it’s for. He’s holding his hand out.) Leave that with me.",
+    null,
+    "give (his hand)"
+   ]
+  ]
+ },
+ {
+  "h": "@scene end_dunn_lane | farm_lane, the end of it",
+  "rows": [
+   [
+    "l",
+    "dunn",
+    "neutral",
+    "Evening. (He’s wound the window down.) It’s that way.",
+    null
+   ],
+   [
+    "?",
+    "I know. I’m just getting some air."
+   ],
+   [
+    "r",
+    "dunn",
+    "neutral",
+    "There’s plenty up there. (He’s looking straight in front of him.) They won’t start without you.",
+    null
+   ],
+   [
+    "?",
+    "I’ve got a ticket."
+   ],
+   [
+    "r",
+    "dunn",
+    "neutral",
+    "I know you have. (He’s looking straight in front of him.) They won’t start without you. That’s all I’ll say.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene end_rook_gate | marrow_halt",
+  "rows": [
+   [
+    "l",
+    "rook",
+    "warm",
+    "Good evening. We’ve been keeping it for you. (There isn’t a hole in it.) They all come back for it.",
+    null
+   ],
+   [
+    "l",
+    "rook",
+    "neutral",
+    "One way. It’s quite comfortable. You’d not hear a thing.",
+    null
+   ],
+   [
+    "?",
+    "What about them? (The hill.)"
+   ],
+   [
+    "r",
+    "rook",
+    "neutral",
+    "(He looks. There’s a ring of lamps, very small.) They’ll go home at dawn, I expect. People do.",
+    null
+   ],
+   [
+    "?",
+    "Is there a buffet?"
+   ],
+   [
+    "r",
+    "rook",
+    "warm",
+    "Until eleven. (He looks where you’re looking. A ring of lamps, very small.) They’ll go home at dawn, I expect.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene end_no_light | deep_corn, the edge",
+  "rows": [
+   [
+    "*",
+    "You hang the lantern on a hook. Tuck sits down on your foot. All of him. | pose: you raise (lantern) | wait: 1.4"
+   ],
+   [
+    "l",
+    "caitlyn",
+    "neutral",
+    "(Behind you, a way off.) You’ve left your lamp! (She’s laughing.) You’d forget your own...",
+    null
+   ],
+   [
+    "*",
+    "In play: *It’s dark in there. Go in without a light?* One row. You can see it, behind you, burning straight up. | wait: play"
+   ],
+   [
+    "l",
+    "caitlyn",
+    "worried",
+    "Hey. Hey! You’ve left your *lamp*.",
+    null
+   ],
+   [
+    "*",
+    "In play: two rows. It’s a coin. | wait: play"
+   ],
+   [
+    "l",
+    "caitlyn",
+    "afraid",
+    "Come back. Don’t be funny. It isn’t funny. Come *back* here.",
+    null
+   ]
+  ]
+ },
+ {
+  "h": "@scene end_taken_scene | deep_corn, then coyle_store",
+  "rows": [
+   [
+    "*",
+    "1 The pinhole goes. | mus: none | light: dark | wait: 2.0"
+   ],
+   [
+    "*",
+    "2 sfx: you, walking. Something close by moves politely to one side. | wait: 2.4"
+   ],
+   [
+    "*",
+    "3 It gets a bit lighter. It isn’t a light. There are grown men and women in the rows, with their backs to you, a hand’s breadth apart, going on for ever. There’s a space. | wait: 2.6"
+   ],
+   [
+    "*",
+    "4 It’s about your size. | hold: 2.2"
+   ],
+   [
+    "*",
+    "5 You stand in it. It’s not cold. One of your hands goes a little way behind you, and opens. | pose: you give (your hand, behind you) | wait: 2.4"
+   ],
+   [
+    "*",
+    "6 cam: the corkboard. By day. A sheet, dead straight. MISSING. **{name} HOLLOW.** It isn’t a very good likeness. Somebody took trouble over it. | light: morn | hold: 3.6"
+   ],
+   [
+    "*",
+    "7 The credits. They’re short. At the end of them, over black, footsteps on a road. | wait: 2.0"
+   ],
+   [
+    "l",
+    "everett",
+    "neutral",
+    "(By day. He’s walking. He’s quite brisk.) ...Marian Bell. Ruth Abernathy. {name} Hollow.",
+    null
+   ],
+   [
+    "*",
+    "8 A stalk, moved aside. | sfx: corn | wait: 1.6"
+   ],
+   [
+    "l",
+    "everett",
+    "neutral",
+    "(The next day.) Ruth Abernathy. {name} Hollow. (He stops walking.) {name}?",
+    null
+   ],
+   [
+    "*",
+    "9 White. | wait: 1.2"
+   ],
+   [
+    "l",
+    "caitlyn",
+    "warm",
+    "(She’s got you by the shoulder. It’s your own step. It’s dusk. There’s a lamp in her hand.) You nodded *off*! *Now*? Come *on*!",
+    null,
+    "give (her hand, on your shoulder)"
+   ]
+  ]
+ },
+ {
   "h": "@own caitlyn ch12",
   "rows": [
    [
@@ -203,21 +457,21 @@
     "caitlyn",
     "neutral",
     "I’ve swept that floor four times. It’s going to have a hole in it. They’ll fall in.",
-    "day"
+    "last"
    ],
    [
     "l",
     "caitlyn",
     "warm",
     "A hundred and thirteen eggs. I asked the hens *nicely*. Ezra translated.",
-    "day2"
+    "last2"
    ],
    [
     "l",
     "caitlyn",
     "neutral",
     "I’m not frightened. My knees are. I’ve told them they can come if they keep quiet.",
-    "evening"
+    "five"
    ],
    [
     "l",
@@ -250,28 +504,28 @@
     "everett",
     "neutral",
     "It’s the 31st. I’ve looked at a lot of 31sts. This one’s got the best weather.",
-    "day"
+    "last"
    ],
    [
     "l",
     "everett",
     "neutral",
     "I’m not nervous. I’ve gone past it. It’s all right on the other side, it’s quite flat.",
-    "day2"
+    "last2"
    ],
    [
     "l",
     "everett",
     "neutral",
     "You’ll be fine. I’ve checked it. I’ve checked it the way Miss Nell does.",
-    "evening"
+    "five"
    ],
    [
     "l",
     "everett",
     "warm",
     "I’ve got my own list, at the window. I’ll be saying them when you do. So that’s two of us.",
-    "evening2"
+    "five2"
    ],
    [
     "l",
@@ -297,28 +551,28 @@
     "tobias",
     "warm",
     "I’ve made a sign. It says THIS WAY TO THE BATHROOM. It’s got an arrow.",
-    "day"
+    "last"
    ],
    [
     "l",
     "tobias",
     "neutral",
     "They won’t have had a birthday, not for a hundred years. We could do one big one.",
-    "day2"
+    "last2"
    ],
    [
     "l",
     "tobias",
     "neutral",
     "I’m icing. I’m going to ice until it’s finished, and then I’m going to eat the one I did badly.",
-    "evening"
+    "five"
    ],
    [
     "l",
     "tobias",
     "warm",
     "It’s got an end, now, the song. So if it comes, I can just do the end at it.",
-    "evening2"
+    "five2"
    ],
    [
     "l",
@@ -344,21 +598,21 @@
     "hale",
     "neutral",
     "I’ve written nothing down for tonight. It’s the first service I’ve ever taken without notes.",
-    "day"
+    "last"
    ],
    [
     "l",
     "hale",
     "neutral",
     "Good morning, {name}. (He listens to it.) Good morning, {name}. It’s a very pleasant thing to say.",
-    "day2"
+    "last2"
    ],
    [
     "l",
     "hale",
     "neutral",
     "I’ve left the bell unrung. It ought to be able to hear, tonight. I do want it to hear.",
-    "evening"
+    "five"
    ],
    [
     "l",
@@ -391,28 +645,28 @@
     "ida",
     "neutral",
     "I’ve got the oven on, and the other oven on, and I’ve borrowed an oven.",
-    "day"
+    "last"
    ],
    [
     "l",
     "ida",
     "warm",
     "It’s *eleven* tomorrow, for tea. I’ve said to all of them. I shan’t know what to do with my hands.",
-    "day2"
+    "last2"
    ],
    [
     "l",
     "ida",
     "neutral",
     "Off you go up, dear. We’re shut. (She’s got a rolling pin through her apron string.) We are *very* shut.",
-    "evening"
+    "five"
    ],
    [
     "l",
     "ida",
     "neutral",
     "I’d have liked to stand in it. But somebody’s got to be the place they’re coming *to*.",
-    "evening2"
+    "five2"
    ],
    [
     "l",
@@ -438,21 +692,21 @@
     "agnes",
     "neutral",
     "I’ve made her bed. I’ve unmade it. She’d never have had it that neat.",
-    "day"
+    "last"
    ],
    [
     "l",
     "agnes",
     "neutral",
     "I’ve done a chicken. It’s a small one. I had to think how much a nine-year-old eats. I’d forgotten.",
-    "day2"
+    "last2"
    ],
    [
     "l",
     "agnes",
     "neutral",
     "You might do the others first, dear. If you wouldn’t mind. I’d like to see how it goes.",
-    "evening"
+    "five"
    ],
    [
     "l",
@@ -485,21 +739,21 @@
     "hollis",
     "neutral",
     "I’ve been round all forty with a wrench. I know there’s nothing on them to wrench.",
-    "day"
+    "last"
    ],
    [
     "l",
     "hollis",
     "neutral",
     "I’ve put on a clean shirt. June said, ‘Is that a clean shirt?’ So that’s all over town.",
-    "day2"
+    "last2"
    ],
    [
     "l",
     "hollis",
     "neutral",
     "That latch’ll hold. It’s not to keep it in. It’s so we don’t drift.",
-    "evening"
+    "five"
    ],
    [
     "l",
@@ -532,21 +786,21 @@
     "silas",
     "warm",
     "It’s a lovely day for it. I’ve always wanted to say that and have it be true.",
-    "day"
+    "last"
    ],
    [
     "l",
     "silas",
     "neutral",
     "I’ve stood all my spades in the shed with their faces to the wall. They needn’t see this.",
-    "day2"
+    "last2"
    ],
    [
     "l",
     "silas",
     "neutral",
     "I’ve ten stones out there with the wrong date on. *Wrong!* Every one! I’ll have to get a chisel!",
-    "evening"
+    "five"
    ],
    [
     "l",
@@ -579,21 +833,21 @@
     "otto",
     "neutral",
     "I’ve cleaned out the boat. I’ve cleaned out the *big* boat. There’s not a true word been said in either.",
-    "day"
+    "last"
    ],
    [
     "l",
     "otto",
     "neutral",
     "I’ve been trying to think of the biggest fish I ever caught. To tell him. Four pounds. It *was*.",
-    "day2"
+    "last2"
    ],
    [
     "l",
     "otto",
     "neutral",
     "I’ve got the knife in my pocket. I keep checking. It’s just as well it’s shut.",
-    "evening"
+    "five"
    ],
    [
     "l",
@@ -626,21 +880,21 @@
     "ezra",
     "neutral",
     "(To the hens.) As you were. (To you.) They’ve been up since four. They’ve laid *everything*.",
-    "day"
+    "last"
    ],
    [
     "l",
     "ezra",
     "neutral",
     "(To the horse.) You’ll do. (To you.) She’s got ribbons on. She asked. I don’t know how. She asked.",
-    "day2"
+    "last2"
    ],
    [
     "l",
     "ezra",
     "neutral",
     "I’m bringing G. up. She’s the only one of us who’s steady.",
-    "evening"
+    "five"
    ],
    [
     "l",
@@ -673,21 +927,21 @@
     "gideon",
     "neutral",
     "(He isn’t at the anvil. He’s sitting on it.) Done.",
-    "day"
+    "last"
    ],
    [
     "l",
     "gideon",
     "neutral",
     "(He’s got a chair out in front of the forge. He’s looking up.) Clouds.",
-    "day2"
+    "last2"
    ],
    [
     "l",
     "gideon",
     "neutral",
     "(He’s got a coat on nobody’s ever seen.) Ready.",
-    "evening"
+    "five"
    ],
    [
     "l",
@@ -720,21 +974,21 @@
     "nell",
     "neutral",
     "I’ve checked the table. It’s level. It’s a hundred and four foot, and it’s level. It’s level.",
-    "day"
+    "last"
    ],
    [
     "l",
     "nell",
     "neutral",
     "I’ve put his pencil behind my ear. It’s not my ear it goes behind. It’s not my ear.",
-    "day2"
+    "last2"
    ],
    [
     "l",
     "nell",
     "neutral",
     "Forty. I’ll count again. Forty. I’m going to stop, now. I’m going to stop.",
-    "evening"
+    "five"
    ],
    [
     "l",
@@ -767,21 +1021,21 @@
     "june",
     "neutral",
     "I’ve a hundred and thirteen luggage tags. It isn’t that they’ll get lost. It’s that I’d *like* to.",
-    "day"
+    "last"
    ],
    [
     "l",
     "june",
     "neutral",
     "His cap’s in my bag. It’s the only thing in my bag. I’ve been carrying it like an egg.",
-    "day2"
+    "last2"
    ],
    [
     "l",
     "june",
     "neutral",
     "Neither snow, nor rain, nor... It doesn’t mention this. It ought to say, ‘nor this’.",
-    "evening"
+    "five"
    ],
    [
     "l",
@@ -814,21 +1068,21 @@
     "dunn",
     "neutral",
     "There’s a hundred files on my desk. I’ve sharpened every pencil in the place. I’m going to *close* them.",
-    "day"
+    "last"
    ],
    [
     "l",
     "dunn",
     "neutral",
     "I had ‘Whereabouts unknown’ on a rubber stamp. It’s a good stamp. I gave it to Gideon. For scrap.",
-    "day2"
+    "last2"
    ],
    [
     "l",
     "dunn",
     "neutral",
     "Cone’s out. Road’s shut. I’m off duty. (He takes his badge off. He puts it back.) No. I’m on.",
-    "evening"
+    "five"
    ],
    [
     "l",
@@ -861,21 +1115,21 @@
     "maud",
     "neutral",
     "Walked down. Took the short way. There’s a short way. I never told anybody. There’s a short way.",
-    "day"
+    "last"
    ],
    [
     "l",
     "maud",
     "neutral",
     "I set that stone in your gatepost. It’ll be there when the gate isn’t.",
-    "day2"
+    "last2"
    ],
    [
     "l",
     "maud",
     "neutral",
     "I’m next to Nan. Neither of us talks. It’ll be a rest.",
-    "evening"
+    "five"
    ],
    [
     "l",
@@ -908,21 +1162,21 @@
     "cora",
     "neutral",
     "I’ve wiped the board. It *came off*. I did it again, just to see it come off.",
-    "day"
+    "last"
    ],
    [
     "l",
     "cora",
     "neutral",
     "I’ve a marble in my pocket. I’ve told off four generations for that.",
-    "day2"
+    "last2"
    ],
    [
     "l",
     "cora",
     "neutral",
     "Twenty in, and all accounted for. Wes has my register. He’s *ticking*. He’s got lovely ticks.",
-    "evening"
+    "five"
    ],
    [
     "l",
@@ -955,28 +1209,28 @@
     "wes",
     "neutral",
     "I’m on the door. Me. Dad said, ‘Who’d I trust on that door?’ And then he *looked* at me.",
-    "day"
+    "last"
    ],
    [
     "l",
     "wes",
     "warm",
     "I’ve emptied the bag. It had a sandwich in it that’s older than Finn.",
-    "day2"
+    "last2"
    ],
    [
     "l",
     "wes",
     "neutral",
     "Twenty. I’ve done it three times. I get it now. I get why Dad does it. Twenty.",
-    "evening"
+    "five"
    ],
    [
     "l",
     "wes",
     "neutral",
     "I’ve got a rolling pin and I’ve got a whistle. I *dare* it.",
-    "evening2"
+    "five2"
    ],
    [
     "l",
@@ -1002,21 +1256,21 @@
     "abel",
     "neutral",
     "I’ve ground the last sack. It’s for the morning. I put in a bit over. I didn’t weigh it.",
-    "day"
+    "last"
    ],
    [
     "l",
     "abel",
     "neutral",
     "I practiced it on the wheel. ‘Hello, Dad.’ The wheel took it very well.",
-    "day2"
+    "last2"
    ],
    [
     "l",
     "abel",
     "neutral",
     "It’s in my top pocket. If I fall on it, it’ll make a noise. That’s all I’m worried about.",
-    "evening"
+    "five"
    ],
    [
     "l",
@@ -1049,21 +1303,21 @@
     "della",
     "neutral",
     "Boiled water. All of it. I don’t know what for. It’s never yet been the wrong thing to do.",
-    "day"
+    "last"
    ],
    [
     "l",
     "della",
     "neutral",
     "I’ve put twenty-two hot bricks in twenty-two beds. If one of you gets in for a nap, I’ll *know*.",
-    "day2"
+    "last2"
    ],
    [
     "l",
     "della",
     "neutral",
     "I’m in your kitchen, tonight. I’ve moved your pans. You had them wrong.",
-    "evening"
+    "five"
    ],
    [
     "l",
@@ -1096,21 +1350,21 @@
     "orla",
     "neutral",
     "I’ve tidied the orchard. I’ve *dusted* it. I dusted a tree.",
-    "day"
+    "last"
    ],
    [
     "l",
     "orla",
     "warm",
     "I had a good one, about the undertaker. I’ve decided I’m saving it for somebody who hasn’t heard it.",
-    "day2"
+    "last2"
    ],
    [
     "l",
     "orla",
     "neutral",
     "Kiss. (Bram’s made a face.) He let me. He made the face, but he let me.",
-    "evening"
+    "five"
    ],
    [
     "l",
@@ -1143,28 +1397,28 @@
     "bram",
     "neutral",
     "I’ve been told I can stay up. I’ve been told it four times. It’s suspicious.",
-    "day"
+    "last"
    ],
    [
     "l",
     "bram",
     "neutral",
     "I’m giving the green one away. If there’s a kid. It’s retired, but it’s still the best one.",
-    "day2"
+    "last2"
    ],
    [
     "l",
     "bram",
     "neutral",
     "Mom didn’t do the joke, when she went. She just did the kiss. So I did the joke.",
-    "evening"
+    "five"
    ],
    [
     "l",
     "bram",
     "warm",
     "Wes says I’m second in command. It goes Wes, Miss Ida, then me. It might go me, then Miss Ida.",
-    "evening2"
+    "five2"
    ],
    [
     "l",
@@ -1190,21 +1444,21 @@
     "corwin",
     "neutral",
     "It’s the 31st. (He’s got a pencil. He writes it down. He looks at it.) There. That happened.",
-    "day"
+    "last"
    ],
    [
     "l",
     "corwin",
     "neutral",
     "I’ve put a sign on the door. ‘Back tomorrow.’ I’ve never been anywhere to be back from.",
-    "day2"
+    "last2"
    ],
    [
     "l",
     "corwin",
     "neutral",
     "I’ve got the coffee sign lit. It runs off your barn. I hope that’s all right. It’s very *pink*.",
-    "evening"
+    "five"
    ],
    [
     "l",
@@ -1237,21 +1491,21 @@
     "nan",
     "neutral",
     "Rowed over. Rowed back. There was nothing in the lake but lake.",
-    "day"
+    "last"
    ],
    [
     "l",
     "nan",
     "neutral",
     "I’ve got my good boots on. He bought me new shoes, that week. I grew out of them, watching.",
-    "day2"
+    "last2"
    ],
    [
     "l",
     "nan",
     "neutral",
     "Finn’s on butter. He saluted me. I don’t know where he gets it.",
-    "evening"
+    "five"
    ],
    [
     "l",
@@ -1284,28 +1538,28 @@
     "finn",
     "neutral",
     "I got nine. Nan says I’m not to do ten till tomorrow. There’s somebody she’d like to see it.",
-    "day"
+    "last"
    ],
    [
     "l",
     "finn",
     "neutral",
     "I’ve got a hundred and thirteen flat ones in a bag, and I’ve got to sit down every few steps.",
-    "day2"
+    "last2"
    ],
    [
     "l",
     "finn",
     "neutral",
     "I’m butter. I’ve got a hat. I made the hat. It says BUTTER.",
-    "evening"
+    "five"
    ],
    [
     "l",
     "finn",
     "neutral",
     "You can see it from upstairs. It’s like when you put a ring of candles on a cake.",
-    "evening2"
+    "five2"
    ],
    [
     "l",
@@ -1331,21 +1585,21 @@
     "iris",
     "neutral",
     "(Pins.) Put your arms up. (She’s put a pocket in your coat.) That’s for the matches. You’d have dropped them.",
-    "day"
+    "last"
    ],
    [
     "l",
     "iris",
     "neutral",
     "I’ve done a tiny one, in blue, and a small one, in gray. I kept going back to the blue.",
-    "day2"
+    "last2"
    ],
    [
     "l",
     "iris",
     "neutral",
     "I’ve got my good shoes on again. They’re *for* something now.",
-    "evening"
+    "five"
    ],
    [
     "l",
@@ -1378,21 +1632,21 @@
     "tess",
     "neutral",
     "Good morning! No, nothing gone. We *looked*. We’ve got so used to looking.",
-    "day"
+    "last"
    ],
    [
     "l",
     "tess",
     "neutral",
     "There’s thirty-seven of us and one bridge. I said, ‘Hold hands.’ They’re *forty*, some of them. They did.",
-    "day2"
+    "last2"
    ],
    [
     "l",
     "tess",
     "neutral",
     "I’ve left every light in the inn on. And the door open. Somebody might come the long way round.",
-    "evening"
+    "five"
    ],
    [
     "l",
@@ -1425,21 +1679,21 @@
     "hob",
     "neutral",
     "(He’s asleep on his feet. The spoon’s still going.) It’s not caught. I’d know.",
-    "day"
+    "last"
    ],
    [
     "l",
     "hob",
     "neutral",
     "Tasted it. (He looks at the hill.) They’d better come.",
-    "day2"
+    "last2"
    ],
    [
     "l",
     "hob",
     "neutral",
     "I’m up there till it’s done, and then I run. I can run. You’ve not seen it. It’s not nice.",
-    "evening"
+    "five"
    ],
    [
     "l",
@@ -1472,21 +1726,21 @@
     "lyle",
     "neutral",
     "I’ve not felt my own pulse since Tuesday. I went to do it just now. I thought, no, I’m busy.",
-    "day"
+    "last"
    ],
    [
     "l",
     "lyle",
     "neutral",
     "I’ve my grandfather’s bag. I’ve put *bandages* in it. It’s never had a bandage in it in its life.",
-    "day2"
+    "last2"
    ],
    [
     "l",
     "lyle",
     "neutral",
     "I’ve left Vera at a door with a light on, and *I’m* going out. It’s all the wrong way round!",
-    "evening"
+    "five"
    ],
    [
     "l",
@@ -1519,28 +1773,28 @@
     "vera",
     "neutral",
     "I’m doing the WHOLE paper. I’ve left a hundred and thirteen lines, and I’m not setting them till I KNOW.",
-    "day"
+    "last"
    ],
    [
     "l",
     "vera",
     "neutral",
     "Dad hasn’t asked if I’ve got a scarf. I’ve got a scarf. I had to go and TELL him.",
-    "day2"
+    "last2"
    ],
    [
     "l",
     "vera",
     "neutral",
     "I’m covering this from an upstairs window, with a bun. It’s called ‘the vantage point’.",
-    "evening"
+    "five"
    ],
    [
     "l",
     "vera",
     "neutral",
     "I counted forty. And then I counted the ones behind. There’s a hundred and ELEVEN lamps on that hill.",
-    "evening2"
+    "five2"
    ],
    [
     "l",
@@ -1566,21 +1820,21 @@
     "quinn",
     "neutral",
     "I went to bed at ten, and I woke up, and it was *light*! Is that what you all do?",
-    "day"
+    "last"
    ],
    [
     "l",
     "quinn",
     "neutral",
     "I asked the bell. It said, ‘Go.’ It didn’t. It’s a bell. It was about the right note.",
-    "day2"
+    "last2"
    ],
    [
     "l",
     "quinn",
     "neutral",
     "Pastor Hale and I tossed for who stands where. He lost. He looked delighted.",
-    "evening"
+    "five"
    ],
    [
     "l",
@@ -1613,21 +1867,21 @@
     "moss",
     "neutral",
     "No prints. Not one. The whole valley. Everything that’s got feet is sat down watching that hill.",
-    "day"
+    "last"
    ],
    [
     "l",
     "moss",
     "neutral",
     "I walked your lane on my heels. There’s a good deep line. A blind man could come home down it.",
-    "day2"
+    "last2"
    ],
    [
     "l",
     "moss",
     "neutral",
     "She’s asked me again. About the hand. I’ve washed it.",
-    "evening"
+    "five"
    ],
    [
     "l",
@@ -1660,21 +1914,21 @@
     "ada",
     "warm",
     "What a lot of people being cheerful at me! You’re all shouting! I’m blind, I’m not in *Coldwater*!",
-    "day"
+    "last"
    ],
    [
     "l",
     "ada",
     "neutral",
     "They’ll want something to walk toward. You do. You can’t see, you’re cold, you want a *noise*.",
-    "day2"
+    "last2"
    ],
    [
     "l",
     "ada",
     "neutral",
     "Put my hand on the rope. There. Now get off up that hill. I’ll know when.",
-    "evening"
+    "five"
    ],
    [
     "l",
@@ -1765,10 +2019,6 @@
    [
     "?",
     "We’ve come for them."
-   ],
-   [
-    "*",
-    "Nothing. A bit of straw, on the wind."
    ],
    [
     "?",
@@ -2316,10 +2566,6 @@
     "Mercy Hollow."
    ],
    [
-    "*",
-    "She’s nineteen or so. She’s got flour on her hands. She was in the middle of something."
-   ],
-   [
     "?",
     "Mercy Hollow. You’re on in five."
    ],
@@ -2417,10 +2663,6 @@
    [
     "?",
     "Elias Hollow."
-   ],
-   [
-    "*",
-    "Nothing. The corn doesn’t move."
    ],
    [
     "?",
@@ -2711,7 +2953,7 @@
     "l",
     "ruth",
     "neutral",
-    "It did. (She thinks.) You did me last.",
+    "It did. (She thinks.) Why was I last?",
     null
    ],
    [
