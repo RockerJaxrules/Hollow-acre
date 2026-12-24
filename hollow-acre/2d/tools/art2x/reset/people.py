@@ -8,7 +8,9 @@
     python3 -I people.py write <outdir>      each person's sheet in today's layout (spr/lpc/<id>.png: 432x1856, 48x64 frames), only
                                              the rows drawn so far, for the install step; nothing is installed here
     python3 -I people.py install <outdir>    the two sheets the game draws behind ?v3=1 (src/people3.js, spr/v3/people): each person by
-                                             day and in mourning, 9x8 frames: walk N W S E (standing, 1-8), idle N W S E
+                                             day and in mourning: walk N W S E (standing, 1-8), idle N W S E, sit N W S E, then the poses
+                                             (people_sit_f.POSES, each with its hand alone 4 frames on) standing and seated N W S E
+    python3 -I people.py table <who>         the poses' grip points, for src/people3.js
     python3 -I people.py judge <folder>      the critic folder (people_judge.py)
 Nothing is drawn here: every pixel is one typed in people_f.py.
 """
@@ -19,6 +21,7 @@ import numpy as np
 from PIL import Image
 import core as C
 import people_f as P
+import people_sit_f as S
 
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 FACINGS = 'SENW'
@@ -82,7 +85,7 @@ def palette(who, look='day'):
     return pal
 
 
-def dressed(who, f, name, part, look):
+def dressed(who, f, name, part, look, hand=None):
     """a part as a look wears it: the part, with its sleeves if the look has sleeves, and what lies over it"""
     d = getattr(P, 'DRESS', {}).get(who, {}).get(look.partition('+')[0])
     rows, x0, y0 = part
@@ -90,9 +93,14 @@ def dressed(who, f, name, part, look):
         return [part]
     if name == 'torso':
         x, y, over = d['over'][f]
-        return [part, (C.part(over), x, y)]
+        return [part, (C.part(over), x, y0 + y - 37)]       # it goes down with her when she sits
     if name.startswith(('arm', 'near', 'far')):
         band = [j for j, r in enumerate(rows) if 'k' in r]
+        if hand:                                             # wool everywhere but in the box the hand is in (people_sit_f)
+            a, b, c, e = hand
+            swap = str.maketrans(d['sleeve'])
+            return [([''.join(q if a <= x0 + i <= c and b <= y0 + j <= e else q.translate(swap) for i, q in enumerate(r))
+                      for j, r in enumerate(rows)], x0, y0)]
         n = d['hand'].get(f, {}).get(name, 99) - y0
         n = n if n < len(rows) else band[0] if band else len(rows) - 5
         swap = str.maketrans(d['sleeve'])
@@ -152,6 +160,82 @@ def walk_layers(who, f, k, look='day'):
     return out
 
 
+def seat_layers(who, f, k=0, look='day'):
+    """sitting: (part, layer) back to front. 0 rest, 1 and 2 a breath (the head and its hair a px lower), 3 the blink"""
+    dy, on = S.DOWN[who], {n: (x, y, r) for n, x, y, r in P.PARTS[who][f]}
+    out = []
+    skirt = S.SKIRT.get(who, {}).get(look.partition('+')[0], {})
+    for name, *own in S.SIT[who][f]:
+        x, y, rows = own[:3] or on[name]
+        y += 0 if own else dy + (name in S.NOD.get(k, ()))
+        out += [(name, p) for p in dressed(who, f, name, (C.part(rows), x, y), look, own[3] if own[3:] else None)]
+        if name == 'lap' and skirt:
+            x, y, rows = skirt[f]
+            out.append(('skirt', (C.part(rows), x, y)))
+    if k == 3 and 'blink' in P.VARIANTS[who][f]:
+        x, y, rows = P.VARIANTS[who][f]['blink']
+        out.append(('blink', (C.part(rows), x, y + dy)))
+    return out
+
+
+def seat_chars(who, f, k=0, look='day'):
+    return C.compose([p for _, p in seat_layers(who, f, k, look)])
+
+
+def pose_box(who, f, pose, seat=False):
+    """the box the right hand is in, in the frame"""
+    a, b, c, d = S.POSE[who][pose][f][3]
+    dy = S.DOWN[who] if seat else 0
+    return a, b + dy, c, d + dy
+
+
+def pose_chars(who, f, pose, seat=False, look='day'):
+    """the right arm at work (people_sit_f.POSE): the whole person, and the hand alone"""
+    x, y, rows, _, after = S.POSE[who][pose][f]
+    if seat:
+        body, y = seat_layers(who, f, 0, look), y + S.DOWN[who]
+    else:
+        body = [(n, p) for n, X, Y, r in P.PARTS[who][f] for p in dressed(who, f, n, (C.part(r), X, Y), look)]
+    was = S.RIGHT.get(who, {}).get(f)                        # the arm that hung there isn't drawn
+    if f in S.BODY.get(who, {}):
+        X, Y, r = S.BODY[who][f]
+        body = [(n, (C.part(r), X, Y + (S.DOWN[who] if seat else 0)) if n == 'body' else p) for n, p in body]
+    at = max([i + 1 for i, (n, _) in enumerate(body) if n == after] or [0])
+    arm = dressed(who, f, 'arm', (C.part(rows), x, y), look, pose_box(who, f, pose, seat))
+    under, over = [p for n, p in body[:at] if n != was], [p for n, p in body[at:] if n != was]
+    whole = C.compose(under + arm + over)
+    a, b, c, d = pose_box(who, f, pose, seat)
+    hand = C.compose(arm)
+    if over:
+        hand[C.compose(over) != '.'] = '.'
+    box_ = np.zeros(hand.shape, bool)
+    box_[b:d + 1, a:c + 1] = True
+    hand[~box_] = '.'
+    return whole, hand
+
+
+def grip(who, f, pose, seat=False, hang=False):
+    """where the thing is held, px from the feet (24, 60), as people_t.grip gives it for the men. In the fist, or standing on the open palm: [x, y].
+    Hanging (a lantern, a bag, a basket), always plumb below the fist: [x, y, y2], the plumb line, the row its wire lies on over the knuckles,
+    the row its top is in. A 1 at the end: drawn before the person"""
+    a, b, c, d = pose_box(who, f, pose, seat)
+    mid, last = (a + c) // 2, [1] * ((pose, f) in S.BEHIND)
+    if hang:
+        return [mid - 24, b - 60, d + 1 - 60] + last
+    if (who, pose, f) in S.PALM:
+        x, y = S.PALM[who, pose, f]
+        return [x - 24, y + (S.DOWN[who] if seat else 0) - 60]
+    x, y = mid - 24, (b + d) // 2 - 60
+    return [x + (pose == 'give' and f == 'E'), y + (pose == 'give')] + last
+
+
+def table(who):
+    """what src/people3.js needs to know of the poses (as people_t.table): the rows, how much lower the seat is, the hand's places S N E W.
+    hang only where a hanging thing is clear of the arm and of the ground: raised it is lamp, never lift or raise, and never from an open hand"""
+    js = lambda poses, hang: ','.join('%s:%s' % (p, str([grip(who, f, p, False, hang) for f in 'SNEW']).replace(' ', '')) for p in poses)
+    return 'use:{row:12,sit:16,row2:20,sit2:24,dy:%d,%s,hang:{%s}}' % (S.DOWN[who], js(S.POSES + S.POSES2, False), js([p for p in ('hold', 'lamp') if pose_box(who, 'S', p)[3] < 50], True))
+
+
 def walk_chars(who, f, k, look='day'):
     return C.compose(walk_layers(who, f, k, look))
 
@@ -196,6 +280,41 @@ def lone(c):
             if not any(n in of[ch] or ch in seam and n in seam for n in near):
                 out.append((x, y, str(ch)))
     return out
+
+
+def seat_check(who, pal):
+    """the seat and the poses: the letters, the line, specks, the margins, the soles; the breath stays off the lap; a hand to every pose"""
+    if who not in S.SIT:
+        return []
+    bad = []
+    for look in ('day', 'funeral'):
+        seen = {}
+        for f in FACINGS:
+            rest = seat_chars(who, f, 0, look)
+            todo = [('sit %d' % k, seat_chars(who, f, k, look)) for k in range(4)]
+            for seat in (False, True):
+                for p in S.POSES + S.POSES2:
+                    c, h = pose_chars(who, f, p, seat, look)
+                    todo.append((p + ' seated' * seat, c))
+                    if (h != '.').sum() < 12 and (p, f) not in S.BEHIND or ((h != '.') & (c != h)).any():
+                        bad.append('%s %s %s %s: the hand alone is %d px, or not the hand of the frame' % (who, f, p, look, (h != '.').sum()))
+            for n, c in todo:
+                tag = '%s %s %s %s' % (who, f, n, look)
+                miss = {str(v) for v in np.unique(c)} - set(pal) - {'.'}
+                if miss:
+                    bad.append('%s: letters with no colour %s' % (tag, sorted(miss)))
+                    continue
+                bad += ['%s: %s, %s at %d,%d' % (tag, e[0], e[3], e[1], e[2]) for e in line(who, c)]
+                bad += ['%s: a speck %s at %d,%d' % (tag, e[2], e[0], e[1]) for e in lone(c)]
+                x0, y0, x1, y1 = box(c)
+                if y1 != SOLE or x0 < 2 or x1 > FW - 3 or y0 < 2:
+                    bad.append('%s: past the frame\'s margin, or off the ground (%d-%d, %d-%d)' % (tag, x0, x1, y0, y1))
+                if n in ('sit 1', 'sit 2') and ((c != rest)[58:].any() and f == 'S' or not (c != rest).any()):
+                    bad.append('%s: no breath, or it moves the lap' % tag)
+                if c.tobytes() in seen and n != 'sit 2' and (n, f) != ('sit 3', 'N'):
+                    bad.append('%s: a copy of %s' % (tag, seen[c.tobytes()]))
+                seen[c.tobytes()] = tag
+    return bad
 
 
 def check():
@@ -263,6 +382,7 @@ def check():
                     bad.append('%s: a copy of another frame' % tag)
                 seen.append(c.tobytes())
                 used |= {str(v) for v in np.unique(c)} - {'.'}
+        bad += seat_check(who, pal)
         if set(pal) - used:
             bad.append('%s: letters never drawn %s' % (who, sorted(set(pal) - used)))
         if len({chars(who, f).tobytes() for f in FACINGS}) < 4 or (chars(who, 'W') == chars(who, 'E')[:, ::-1]).all():
@@ -310,8 +430,15 @@ def install(out):
     os.makedirs(out, exist_ok=True)
     for who in IDS:
         for look, tail in (('day', ''), ('funeral', '_black')):
-            im = Image.new('RGBA', (COLS * FW, 8 * FH), (0, 0, 0, 0))
+            im = Image.new('RGBA', (COLS * FW, (28 if who in S.POSE else 8) * FH), (0, 0, 0, 0))
+            pal = palette(who, look)
             for r, f in enumerate('NWSE'):
+                if who in S.POSE:                                      # sit, then the poses: standing, seated; 4 frames on, the hand alone
+                    for k in range(4):
+                        im.paste(Image.fromarray(C.render(seat_chars(who, f, k, look), pal)), (k * FW, (8 + r) * FH))
+                        for n, seat, poses in ((12, False, S.POSES), (16, True, S.POSES), (20, False, S.POSES2), (24, True, S.POSES2)):
+                            for i, c in enumerate(pose_chars(who, f, poses[k], seat, look) if k < len(poses) else ()):
+                                im.paste(Image.fromarray(C.render(c, pal)), ((k + 4 * i) * FW, (n + r) * FH))
                 for k in range(9):
                     im.paste(Image.fromarray(walk_rgba(who, f, k, look) if k else rgba(who, f, 0, look)), (k * FW, r * FH))
                 for k in range(4):
@@ -336,6 +463,8 @@ if __name__ == '__main__':
         sys.exit(0 if check() else 1)
     elif cmd == 'measure':
         measure()
+    elif cmd == 'table':
+        print('\n'.join('%s %s' % (w, table(w)) for w in sys.argv[2:]))
     elif cmd == 'judge':
         import people_judge
         people_judge.main(sys.argv[2])
