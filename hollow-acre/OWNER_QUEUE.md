@@ -877,3 +877,15 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
       player and beside the reference. The women are redrawn on the player's own head and body (big eyes with a dark lash line, hardly a nose, a small
       mouth, hair that frames a small face); age shows in hair, clothes and posture. Chat portraits start from a posed drawing that is already attractive
       and right in its anatomy, seen large, before a pixel is typed; Caitlyn's round 2 (5.5 and 5.5 against 8 to 8.5) is thrown away, not patched.
+  91. A TOOL MAY HAVE A BIGGER FRAME (the 48x64 frame had cut the swings short). A tool sheet may name its own cell: 8 px more on each side, and rows added at
+      the bottom ([64,64], [64,80]); the feet stay where they are, and everything else is unchanged to the pixel. It lets the can's stream, the hoe's lift beside
+      her head and the hoe's landing inside the square be drawn in full. The hoe's blade may turn with the swing now; the rule of one angle only is dropped.
+  92. THE HOE, FACING US AND FACING AWAY: better than today's with both critics (4.5 and 5.5 against 3 and 3.5; 3 and 3.5 against 1.5 and 2), so it goes in as a
+      stand-in behind ?sh=1 and she no longer turns into the old player there. It isn't a pass: round 2 gets a real lift, both hands from behind and a landing in
+      the square. SOWING, PICKING UP AND LAYING DOWN the same way (5.5 and 6 against 3 and 3; 4.5 and 5 against 2 and 2), after one pass on the lean.
+  93. CHAT PORTRAITS, THE HEAD'S SIZE. Beside the reference's women at the same scale, Caitlyn's head was about a third too big for her shoulders and her skin,
+      hair and cloth were flat. Every portrait now starts with a table of measurements against six of theirs, then a sketch, then every form lit as a volume, and
+      only then pixels typed over it. The same for the men, from Hale on. I had approved the sketch without that comparison; from now on it comes first.
+  94. HER AXE AND PICK FACING US AND AWAY get one common redraw of the arm: her upper arm in the axe's frames, which I had passed, is about twice its length.
+  95. THE PARSONAGE AND THE FORGE PASS after their fix pass (each says who lives there before you read a word; at night three fingers hold the parsonage's
+      upstairs curtain). THE DORMITORY of chapter 5 loses its doll's cot, cradle, rocking horse and small pegs: only grown-ups were ever sent there.
