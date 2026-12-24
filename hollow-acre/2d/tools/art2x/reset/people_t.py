@@ -207,9 +207,9 @@ P.EYES.update({
     'finn': {'i': '#1f1716', 'j': T('cloth', 'brown', 4), 'p': mix(P.RAMPS['skin.bronze'][1], T('cloth', 'red', 2), 0.35), '8': '#8f857b', '9': '#d3cabc'},
     'lyle': {'i': T('cloth', 'navy', 1), 'j': T('cloth', 'denim', 3), 'p': '#94675a', 'K': '#3a3238', '8': T('cloth', 'grey', 1), '9': T('metal', 'gold', 4)},
     'quinn': {'i': T('cloth', 'brown', 1), 'j': T('cloth', 'brown', 3), 'p': mix(P.RAMPS['skin.lined'][0], T('cloth', 'red', 2), 0.35), '0': mix(P.RAMPS['skin.lined'][2], T('hair', 'grey', 1), 0.35), '8': T('cloth', 'brown', 1), '9': T('wood', 'light', 4)},
-    'hob': {'i': T('cloth', 'brown', 1), 'j': T('cloth', 'brown', 3), '%': '#5e2f2a', '8': '#7d6a5c', '9': '#9a8474'},
+    'hob': {'i': T('cloth', 'brown', 1), 'j': T('cloth', 'brown', 3), '%': '#5e2f2a', '8': '#8a7c70', '9': '#b3a596'},
     'moss': {'i': T('cloth', 'green', 1), 'j': T('cloth', 'green', 3), 'p': '#6b3630', '0': mix(P.RAMPS['skin.ridge'][2], P.RAMPS['hair.auburn'][1], 0.42),
-             '8': '#7d7068', '9': '#b7a998', 'K': '#4a413d'},
+             '8': '#8b5c3c', '9': '#c08f62', 'K': '#54362a'},
 })
 TODAY = {w: w for w in WHO}
 
@@ -262,7 +262,14 @@ def bend(part, offs, drop=(), dy=0):
     return closed((0, y0 + dy, out))
 
 
+MOURN = [False]                                              # a frame in mourning is being drawn: a part typed for it (<WHO>_M_<PART>_<FACING>) comes first
+
+
 def g(who, name, f):
+    if MOURN[0]:
+        p = getattr(D, '%s_M_%s_%s' % (who.upper(), name, f), None)
+        if p:
+            return p
     return getattr(D, '%s_%s_%s' % (who.upper(), name, f), None)
 
 
@@ -317,7 +324,7 @@ def join(a, b):
     return 0, lo, [d.get(y, '.' * FW) for y in range(lo, hi + 1)]
 
 
-HAIRLINE = {'gideon': 16, 'abel': 21, 'otto': 27, 'dunn': 21, 'ezra': 24, 'wes': 19, 'tobias': 30, 'bram': 24, 'corwin': 20, 'finn': 31, 'lyle': 16, 'quinn': 24, 'hob': 21, 'moss': 21}          # facing W, the first row that is a face and not only hair
+HAIRLINE = {'gideon': 16, 'abel': 21, 'otto': 27, 'dunn': 21, 'ezra': 24, 'wes': 19, 'tobias': 30, 'bram': 24, 'corwin': 20, 'finn': 31, 'lyle': 16, 'quinn': 24, 'hob': 19, 'moss': 21}          # facing W, the first row that is a face and not only hair
 FLIP_HAT = set()
 # what is drawn at rest, back to front
 REST = {
@@ -335,7 +342,7 @@ REST = {
     'lyle': {'S': 'BODY TOOL ARM_L ARM_C HEAD', 'E': 'BODY TOOL ARM HEAD', 'N': 'BODY TOOL ARM_L ARM_C HEAD', 'W': 'TOOL ARM_FAR BODY ARM_C HEAD'},
     'quinn': {'S': 'BODY ARM_KR ARM_K HEAD', 'E': 'BODY ARM_K HEAD', 'N': 'ARM_K ARM_KR BODY HEAD', 'W': 'BODY ARM_K HEAD'},
     'hob': {'S': 'BODY POT ARM_KR ARM_K TOWEL HEAD', 'E': 'BODY POT ARM_K TOWEL HEAD', 'N': 'ARM_K ARM_KR BODY TOWEL HEAD', 'W': 'BODY POT ARM_K HEAD'},
-    'moss': {'S': 'PACK BODY ARM_L ARM_S HEAD HAT', 'E': 'PACK BODY ARM HEAD HAT', 'N': 'BODY ARM_L ARM_S HEAD HAT PACK', 'W': 'PACK BODY ARM_S HEAD HAT'},
+    'moss': {'S': 'PACK BODY ARM_L ARM_S HEAD HAT', 'E': 'PACK BODY ARM HEAD HAT', 'N': 'BODY ARM_L HEAD HAT PACK TAIL ARM_S', 'W': 'PACK BODY ARM_S HEAD HAT'},
 }
 LOAD = ('TOOL', 'HEN', 'BOOK')                                # carried in one hand: it breathes with him and goes a px with his step
 HOLD = ('ARM_HOLD', 'ARM_H', 'ARM_B')                         # and the arm that has it
@@ -472,13 +479,14 @@ POSES = ('hold', 'lift', 'raise', 'give')
 FIST = {('gideon', 'hold'): {'S': (12, 40, 19, 46), 'E': (28, 40, 35, 46), 'N': (28, 40, 35, 46), 'W': (9, 40, 16, 46)},      # the box his hand is in, by facing
         ('gideon', 'lift'): {'S': (2, 27, 9, 33), 'E': (38, 27, 45, 33), 'N': (38, 27, 45, 33), 'W': (3, 27, 10, 33)},
         ('gideon', 'raise'): {'S': (3, 16, 10, 22), 'E': (37, 20, 44, 26), 'N': (37, 16, 44, 22), 'W': (4, 20, 11, 26)},
-        ('gideon', 'give'): {'S': (10, 44, 22, 49), 'E': (37, 37, 45, 43), 'N': (36, 27, 42, 33), 'W': (2, 37, 9, 43)}}
+        ('gideon', 'give'): {'S': (13, 49, 27, 51), 'E': (37, 37, 45, 43), 'N': (36, 27, 42, 33), 'W': (2, 37, 9, 43)}}
 ARM_OF = {'S': 'ARM_L', 'N': 'ARM_L', 'E': 'ARM', 'W': 'ARM_FAR'}            # his right arm's name in a facing
 NOD = {'give': 1}                                             # how far his head goes with it, facing E or W
 
 
+PALM = {('gideon', 'give', 'S'): (22, 47)}                     # an open hand, palm up: where what lies on it stands
 BEHIND = {('hold', 'N'), ('hold', 'W'), ('give', 'N')}
-POSED = []                                                    # whose poses go on their sheets: rows use N W S E, then (who has a sit) sup N W S E
+POSED = ['gideon']                                                    # whose poses go on their sheets: rows use N W S E, then (who has a sit) sup N W S E
 
 
 def posed(who, f, pose, L, down=lambda p: p):
@@ -515,13 +523,22 @@ def hand_box(who, f, pose, down=lambda p: p):
     return a, b + dy, c, d + dy
 
 
-def grip(who, f, pose, seat=False):
-    """where the thing is held, px from his feet (24, 60), and whether it is drawn before him (1: his far hand, his body in front)"""
-    a, b, c, d = hand_box(who, f, pose, (lambda p: shifted(p, 0, DOWN.get(who, 3))) if seat else (lambda p: p))
-    x, y = (a + c) // 2 - 24, (b + d) // 2 - 60
-    if pose == 'give':                                       # on the open hand, by the fingers
-        x, y = x + (f in 'SE'), y + 1
-    return [x, y] + [1] * ((pose, f) in BEHIND)
+def grip(who, f, pose, seat=False, hang=False):
+    """where the thing is held, px from his feet (24, 60). In the fist: [x, y], the middle of the hand, or of the open palm (what lies there stands
+    on it). Hanging (hang: a lantern, a bag, a basket, a bucket), always plumb below the fist: [x, y, y2], the plumb line, the row its wire or handle
+    lies on over the knuckles, the row its top is in. A 1 at the end: drawn before him, his body in front"""
+    down = (lambda p: shifted(p, 0, DOWN.get(who, 3))) if seat else (lambda p: p)
+    a, b, c, d = hand_box(who, f, pose, down)
+    mid, last = (a + c) // 2, [1] * ((pose, f) in BEHIND)
+    if hang:
+        return [mid - 24, b - 60, d + 1 - 60] + last
+    if (who, pose, f) in PALM:
+        x, y = PALM[who, pose, f]
+        return [x - 24, y + down((0, 0, ['.']))[1] - 60]
+    x, y = mid - 24, (b + d) // 2 - 60
+    if pose == 'give':                                       # by the fingers
+        x, y = x + (f == 'E'), y + 1
+    return [x, y] + last
 
 
 def use(who, f, k, black=False, seat=False):
@@ -605,8 +622,8 @@ GAIT = {'gideon': {'reach': 4, 'fps': 8, 'bob': (0, 1, 0, 0), 'roll': (0, -1, -1
         'finn': {'reach': 2, 'fps': 11, 'short': 1, 'low': 59, 'bob': (0, 1, -1, -1), 'roll': (0,) * 8, 'back': (3, 5)},                                        # skips
         'lyle': {'reach': 3, 'fps': 8, 'right': 1, 'swings': 1, 'hem': 4, 'bob': (0, 1, 0, 0), 'small': 1, 'roll': (0,) * 8, 'back': (6, 9)},                                # upright, on his rounds
         'quinn': {'reach': 2, 'fps': 8, 'tuck': 1, 'hem': 5, 'low': 59, 'bob': (0, 1, 0, 0), 'small': 1, 'lean': 1, 'roll': (0,) * 8, 'back': (6, 9)},                    # small steps under a long coat
-        'hob': {'reach': 3, 'fps': 8, 'low': 59, 'both': 'EW', 'bob': (0, 1, 0, 0), 'sway': (0, -1, -1, 0, 0, 1, 1, 0), 'roll': (0, -1, -1, 0, 0, 1, 1, 0), 'back': (6, 9)},   # both hands on the pot, not a drop spilt
-        'moss': {'reach': 4, 'fps': 9, 'both': 'E', 'hem': 3, 'bob': (0, 1, 1, 0), 'lean': 1, 'roll': (0,) * 8, 'back': (6, 9)},                      # long quiet strides
+        'hob': {'reach': 3, 'fps': 8, 'low': 59, 'wide': 1.3, 'both': 'EW', 'bob': (0, 1, 0, 0), 'sway': (0, -1, -1, 0, 0, 1, 1, 0), 'roll': (0, -1, -1, 0, 0, 1, 1, 0), 'back': (6, 9)},   # both hands on the pot, not a drop spilt
+        'moss': {'reach': 4, 'fps': 9, 'low': 59, 'both': 'E', 'hem': 3, 'bob': (0, 1, 1, 0), 'lean': 1, 'roll': (0,) * 8, 'back': (6, 9)},                      # long quiet strides
         'dunn': {'reach': 3, 'fps': 8, 'bob': (0, 1, 1, 0), 'nod': (1, 1, 1, 0), 'lean': 1, 'small': 1, 'roll': (0,) * 8, 'back': (6, 8)}}             # trudges
 WALKS = {'dunn': {'S': 'TORSO ARM_L ARM_R HEAD HAT', 'N': 'TORSO ARM_L ARM_R HEAD HAT', 'E': 'BODY ARM HEAD HAT', 'W': 'BODY ARM HEAD HAT'},
          'corwin': {f: 'BODY TOOL ARM HEAD HAT' if f == 'E' else 'BODY TOOL ARM_HOLD HEAD HAT' if f == 'W' else 'BODY ARM_L TOOL ARM_R HEAD HAT' for f in 'SENW'},
@@ -614,7 +631,7 @@ WALKS = {'dunn': {'S': 'TORSO ARM_L ARM_R HEAD HAT', 'N': 'TORSO ARM_L ARM_R HEA
          'lyle': {f: 'BODY TOOL ARM HEAD' if f in 'EW' else 'BODY ARM_L TOOL ARM_R HEAD' for f in 'SENW'},
          'quinn': {f: 'BODY ARM HEAD' if f in 'EW' else 'BODY ARM_L ARM_R HEAD' for f in 'SENW'},
          'wes': {'S': 'BODY ARM_L TOOL ARM_R HEAD', 'N': 'BODY ARM_L TOOL ARM_R HEAD', 'E': 'TOOL BODY ARM HEAD', 'W': 'BODY TOOL ARM HEAD'}}      # his hand out of his pocket
-HIP = {'gideon': 49, 'abel': 52, 'otto': 52, 'dunn': 52, 'ezra': 47, 'wes': 47, 'tobias': 54, 'bram': 49, 'corwin': 50, 'finn': 55, 'lyle': 54, 'quinn': 56, 'hob': 56, 'moss': 54}      # the last row of the body that goes on over the legs
+HIP = {'gideon': 49, 'abel': 52, 'otto': 52, 'dunn': 52, 'ezra': 47, 'wes': 47, 'tobias': 54, 'bram': 49, 'corwin': 50, 'finn': 55, 'lyle': 54, 'quinn': 56, 'hob': 53, 'moss': 52}      # the last row of the body that goes on over the legs
 DIM = str.maketrans('NZq', 'MYn')
 
 
@@ -635,7 +652,7 @@ def leg(who, i, black=False):
     _, y0, rows = full(join(g(who, 'LEG', 'E'), g(who, boot, 'E')))
     out = []
     for j, r in enumerate(rows):
-        d = path[max(0, min((y0 + j - top) * 7 // (57 - top), 7))]
+        d = round(path[max(0, min((y0 + j - top) * 7 // (57 - top), 7))] * GAIT[who].get('wide', 1))
         out.append(('.' * d + r)[:FW] if d >= 0 else r[-d:] + '.' * -d)
     if dy:                                                   # in the air the knee takes the row
         del out[4:4 - dy]
@@ -708,7 +725,11 @@ def walk(who, f, k, black=False):
             put(thing(who, held, f), slow, up)
             put(part(who, 'ARM_FAR', f), slow, up, True)
         elif not (gait.get('tuck') and back[:4] == 'back') and (black or f not in gait.get('both', '')):  # (a long coat hides the far hand as it goes back)
-            put(far(face_w(bend(arm if f == 'W' else spare, *swing[back]))), ahead(back), up)
+            if not (f == 'W' and not black and g(who, 'PEEK_fwd2', 'W')):
+                put(far(face_w(bend(arm if f == 'W' else spare, *swing[back]))), ahead(back), up)
+            peek = f == 'W' and not black and g(who, 'PEEK_' + back, 'W')      # his other hand is on the strap: the far one comes and goes before him
+            if peek:
+                put(far(peek), 0, up)
         put(far(face_w(leg(who, (i + 4) % 8, black))))
         put(face_w(leg(who, i, black)), over=True)
         for n in names:
@@ -764,6 +785,14 @@ def sealed(ch):
 
 
 def frame(who, f, k, clip='walk', black=False):
+    MOURN[0] = bool(black)
+    try:
+        return framed(who, f, k, clip, black)
+    finally:
+        MOURN[0] = False
+
+
+def framed(who, f, k, clip, black):
     if clip in ('hammer', 'free', 'play'):
         return sealed(act(who, clip, f, k))
     if clip in ('use', 'sup'):
@@ -796,6 +825,13 @@ def sheet(who, black):
             if who in SITS:
                 im.paste(Image.fromarray(rgba(who, f, k, 'sit', black)), (k * FW, (8 + r) * FH))
     return im
+
+
+def table(who):
+    """what src/people3.js needs to know of his poses: the first row standing and seated, how much lower he sits, the hand's places S N E W"""
+    top = (12 if who in SITS else 8) + len(ACTS.get(who, []))
+    js = lambda hang: ','.join('%s:%s' % (p, str([grip(who, f, p, False, hang) for f in 'SNEW']).replace(' ', '')) for p in POSES)
+    return 'use:{row:%d,%s%s,hang:{%s}}' % (top, 'sit:%d,dy:%d,' % (top + 4, DOWN.get(who, 3)) if who in SITS else '', js(False), js(True))
 
 
 def install(who, out=OUT):
@@ -891,7 +927,7 @@ def check(who, sheets=True):
                 s = 1 if f == 'E' else -1
                 back = [planted(w, f, k) for k in (2, 3, 4)]
                 heel = [(min(a for a, _ in r) if s == 1 else max(b for _, b in r)) for r in back[1:]]
-                if heel[0] - heel[1] != s * GROUND:
+                if heel[0] - heel[1] != s * round(GROUND * GAIT[w].get('wide', 1)):
                     fail(w, f, 'the planted foot slides', back)
         print('%-7s %s; line, weight / lit side: %s; %d frames a second' % (w, ', '.join(size), ' '.join(firm), GAIT[w]['fps']))
         if sheets and w in IN_GAME:
@@ -922,6 +958,8 @@ if __name__ == '__main__':
         sys.exit(1 if gaps(rest or sorted(glob.glob(os.path.join(OUT, '*.png')))) else 0)
     elif cmd == 'install':
         install(rest[0].split(',') if rest else IN_GAME)
+    elif cmd == 'table' and rest:
+        print('\n'.join(table(w) for w in rest))
     elif cmd == 'review' and rest:
         import people_t_judge as J
         J.review(rest[0], rest[1].split(',') if len(rest) > 1 else WHO[:4])

@@ -7806,3 +7806,10 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P4.9 creatures, r8] **A small shape inside a round body turns into a face.** Two lines in a box were a snout, two pale tips were owl's ears. Give the part
   its own tone against the body, let it break the outline, and look at it cold at 1x.
 - [P4.9 creatures, r8] "Caught" has to change the outline, not only the face: the neck pinched and up, one leg long, the other foot out past the belly.
+- [P3 town's men, group 4] A nose in profile: down the bridge a px a row, the tip TWO rows tall, then straight back under it. A tip of one row is a spike.
+- [P3 town's men, group 4] From behind, hair comes down to the collar. Bare neck between two lobes of beard is an animal's muzzle.
+- [P3 town's men, group 4] A lifted foot needs four rows of its own under the hem. Where the coat or the apron leaves fewer, shorten that and give the rows to the legs.
+- [P3 town's men, poses] **A person's own arm holds the thing, never one drawn over them** (OWNER_QUEUE 87). The arm leaves the place where it hung, the elbow is drawn,
+  and the fist is closed round nothing: the thing goes over the person, the hand alone over the thing.
+- [P3 town's men, poses] What hangs, hangs plumb below the fist, a few px of wire over the knuckles. For that the raised forearm leans out 5 or 6 px, or the lantern hides it.
+- [P3 town's men, poses] An arm turned to the other side: mirror it, and keep the light only inside each stretch of sleeve or skin. Kept along the whole row, the skin ends up at the elbow.
