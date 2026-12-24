@@ -140,9 +140,9 @@ function play(D,who,prev,o){const done=who==='main'?prev.main:prev.all,W=world(D
           // the game closed in the middle of what's being said, and opened again: it can still be done
           let snap=null;W.mid=()=>{snap=snap||[JSON.stringify(S()),JSON.stringify(W.items)];};
           const st0=run(`JSON.stringify([cp3S().q[__q.id].i,cp3S().q[__q.id].n,cp3S().q[__q.id].m])`);
-          if(p.do==='talk'){run(`ST3.cast[__p.who]=ST3.cast[__p.who]||null;if(!ST3.cast[__p.who])delete ST3.cast[__p.who];cp3S().cur=__q.id;cp3Need(__q,__p)&&cp3Do(__q,__p)`);}
+          if(p.do==='talk'){run(`ST3.cast[__p.who]=ST3.cast[__p.who]||null;if(!ST3.cast[__p.who])delete ST3.cast[__p.who];cp3S().cur=__q.id;cp3HasAll(__p.need)&&cp3Do(__q,__p)`);}
           else if(p.do==='use'||p.do==='game')run(`(()=>{const L=cp3Spots(__p);for(let k=0;k<L.length;k++){S.room=cp3Room(L[k]);const p=cp3Pos(L[k]);if(p){P.x=p.x;P.z=p.z;}if(cp3Can(__q,__p,${i},k)){cp3Touch(__q,__p,k);return;}}})()`);
-          else if(p.do==='tug'||p.do==='away')run('cp3Need(__q,__p)&&cp3Do(__q,__p)');
+          else if(p.do==='tug'||p.do==='away')run('cp3HasAll(__p.need)&&cp3Do(__q,__p)');
           else if(p.do==='go')run('(()=>{const p=cp3Pos(__p.at);S.room=cp3Room(__p.at);if(p){P.x=p.x;P.z=p.z;}})()');
           else if(p.do==='until'){if(o.last0===id&&p.is&&p.is.is&&day<first+14&&D.q.some(x=>x.main&&x.id!==id&&!run(`!!cp3S().done[${JSON.stringify(x.id)}]`)))continue;   // what the game's own code says yes to, in the chapter's last errand: not before the rest
             if(!make(W,p.is,q,built)&&V&&!count['w'+key]){count['w'+key]=1;}}

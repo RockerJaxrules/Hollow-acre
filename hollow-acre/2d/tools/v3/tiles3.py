@@ -249,6 +249,112 @@ def stripe(d):
         Image.fromarray(o).save(os.path.join(d, 'chalk_%s.png' % 'abc'[n]), optimize=True)
 
 
+WOOL = [(29, 20, 23), (52, 37, 37), (77, 57, 50), (105, 80, 63), (133, 104, 78), (160, 131, 98)]
+
+
+def coat(d):
+    """Grandpa's good wool coat, clean, buttoned to the neck: on the last fence post, and on a peg"""
+    def draw(w, h, cx, top, hem, sh, wd, lo, cuff, post):
+        o = np.zeros((h, w, 4), np.uint8)
+        n = lambda x, y, i: o.__setitem__((y, x), (*WOOL[max(0, min(5, int(round(i))))], 255)) if 0 <= x < w and 0 <= y < h else None
+        if post:                                             # the post first: silver oak, split at the top
+            for y in range(2, h - 3):
+                for x in range(cx - 3, cx + 4):
+                    i = 5 - abs(x - cx + 1.4) * .9 - (1.4 if (x * 7 + y // 5) % 11 == 0 else 0) - (1 if y < 4 and x == cx + 1 else 0)
+                    c = [(38, 30, 32), (66, 54, 50), (94, 79, 70), (124, 107, 92), (152, 135, 114), (178, 162, 138)][max(1, min(5, int(round(i))))]
+                    o[y, x] = (*((38, 30, 32) if x in (cx - 3, cx + 3) or y == 2 else c), 255)
+        W = {}
+        for y in range(top, hem + 1):
+            t = (y - top) / (hem - top)
+            W[y] = sh * min(1, .55 + (y - top) * .16) if y < top + 3 else sh - (sh - wd) * min(1, (y - top - 3) / 11) if t < .42 else wd + (lo - wd) * (t - .42) / .58
+        for side in (-1, 1):                                 # the sleeves, hanging empty and flat
+            for y in range(top + 1, cuff + 1):
+                k = (y - top - 1) / (cuff - top - 1)
+                a0 = sh - 1.5 + k * 1.2
+                b0 = a0 + (2.6 if y < top + 3 else 4.2)
+                for x in range(int(round(cx + side * a0)) if side > 0 else int(round(cx - b0)), (int(round(cx + b0)) if side > 0 else int(round(cx - a0))) + 1):
+                    e = x in (int(round(cx + side * b0)),) or y == cuff or y == top + 1
+                    n(x, y, 0 if e else (3.6 if side < 0 else 1.8) - (1.2 if y == cuff - 3 else 0) + (.8 if side < 0 and x == int(round(cx - b0)) + 1 else 0))
+        for y in range(top, hem + 1):
+            b = W[y]
+            x0, x1 = int(round(cx - b)), int(round(cx + b))
+            for x in range(x0, x1 + 1):
+                u = (x - cx) / b
+                i = 3.4 - u * 1.5
+                if y > top + (hem - top) * .5:               # the skirt's folds
+                    i += .9 * np.sin(u * 7.5 + .6) - .2
+                if x in (x0, x1) or y == hem or (y == top and post == 0):
+                    i = 0
+                elif x == cx + 2 and y > top + 2:            # where it closes
+                    i = .6
+                elif x == cx + 1 and y > top + 2:
+                    i += .7
+                n(x, y, i)
+        for k in range(5):                                   # five horn buttons, every one of them done up
+            y = top + 5 + round(k * (hem - top - 14) / 4.2)
+            o[y, cx] = (214, 186, 132, 255)
+            o[y + 1, cx] = (*WOOL[1], 255)
+        for y, a0 in ((top - 2, 3), (top - 1, 4), (top, 4), (top + 1, 4), (top + 2, 3)):       # the collar, turned up and shut
+            for x in range(cx - a0, cx + a0 + 1):
+                n(x, y, 0 if abs(x - cx) == a0 or y == top - 2 else 4.2 - (x - cx) * .5 if x != cx + 1 else .5)
+        for sx in (-1, 1):                                   # two flapped pockets
+            y = top + round((hem - top) * .6)
+            for x in range(cx + (3 if sx > 0 else -7), cx + (8 if sx > 0 else -2)):
+                if abs(x - cx) < W[y] - 1:
+                    n(x, y, .8)
+                    n(x, y - 1, 4 if sx < 0 else 2.6)
+        return o
+    p = draw(34, 54, 16, 9, 41, 8.2, 7, 9.6, 33, 1)
+    for y in (51, 52):                                       # grass at its foot, nothing else
+        for x in (10, 12, 13, 15, 18, 20, 21, 23):
+            if (x + y) % 3:
+                p[y - (x % 2), x] = (86, 98, 44, 255)
+    Image.fromarray(p).save(os.path.join(d, 'coat_post.png'), optimize=True)
+    k = draw(20, 30, 9, 5, 28, 5.2, 5, 6.8, 22, 0)
+    for y, x in ((1, 9), (1, 10), (2, 8), (2, 11)):          # the loop it hangs by
+        k[y, x] = (*WOOL[1], 255)
+    Image.fromarray(k).save(os.path.join(d, 'coat_hook.png'), optimize=True)
+
+
+def leaf(d):
+    """one corn leaf, laid on the grass"""
+    o = np.zeros((9, 26, 4), np.uint8)
+    for x in range(1, 25):
+        t = (x - 1) / 23
+        y = 5.6 - 3.4 * np.sin(t * 2.3 + .35) + t * 2.4
+        b = 1.9 * np.sin(np.pi * min(1, t * .92 + .06)) ** .7 + .2
+        for yy in range(9):
+            v = yy - y
+            if abs(v) <= b + .35:
+                c = (40, 58, 30) if abs(v) > b - .4 else (168, 178, 92) if abs(v) < .5 else (112, 142, 62) if v < 0 else (82, 112, 50)
+                o[yy, x] = (*c, 255)
+        if 0 <= int(y + b + 1) < 9:
+            o[int(y + b + 1), x] = (20, 26, 14, 90) if o[int(y + b + 1), x][3] == 0 else o[int(y + b + 1), x]
+    Image.fromarray(o).save(os.path.join(d, 'cornleaf.png'), optimize=True)
+
+
+def clock(d):
+    """the town hall's clock, stopped at two: it stands where the little round window was"""
+    o = np.zeros((25, 25, 4), np.uint8)
+    for y in range(25):
+        for x in range(25):
+            r = np.hypot(x - 12, y - 12)
+            if r <= 11.7:
+                l = (x - 12) * .7 + (y - 12)
+                o[y, x] = (*((36, 28, 34) if r > 10.8 else ((196, 176, 138) if l < 0 else (140, 118, 92)) if r > 9.2 else (74, 58, 52) if r > 8.4 else (226, 216, 190) if l < 3 else (206, 194, 168)), 255)
+    for k in range(12):
+        a = k / 12 * 2 * np.pi
+        y, x = int(round(12 - 7 * np.cos(a))), int(round(12 + 7 * np.sin(a)))
+        o[y, x] = (84, 66, 60, 255)
+    for y in range(6, 13):
+        o[y, 12] = (32, 24, 32, 255)                         # the long hand at twelve
+    for x, y in ((13, 11), (14, 11), (15, 10), (16, 10)):    # the short one at two
+        o[y, x] = (32, 24, 32, 255)
+        o[y + 1, x] = (90, 74, 66, 255) if (x, y + 1) != (13, 12) else (32, 24, 32, 255)
+    o[12, 12] = (150, 60, 48, 255)
+    Image.fromarray(o).save(os.path.join(d, 'clock.png'), optimize=True)
+
+
 if __name__ == '__main__':
     out = sys.argv[1]
     posts(out)
@@ -258,3 +364,6 @@ if __name__ == '__main__':
     stripe(out)
     for n, a in (('setts', lay(setts(74), SET, 75, .55, .30, .27, .56, .7)), ('walk', lay(flags(64), WLK, 65, .6, .5, .27)), ('tar', tar(66))):
         Image.fromarray(a.clip(0, 255).astype(np.uint8)).save(os.path.join(out, 'tex_%s.png' % n), optimize=True)
+    coat(out)
+    leaf(out)
+    clock(out)

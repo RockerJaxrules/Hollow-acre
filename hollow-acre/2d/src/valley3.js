@@ -52,7 +52,7 @@ const v3CyStand=q=>{const C=V3CY,bad=(x,z)=>{const X=x-C.g[0],Z=z-C.g[1];return 
   v3Marks('bounds_path',{stone1:[10,-8],stone2:[13.7,-6.4],stone3:[16,-2.4],stone4:[13.7,1.6],stone5:[8,3.2],stone6:[2.3,1.6],stone7:[0,-2.4],stone8:[2.3,-6.4],view:[8,-2.4]});
   // the rest of the town and beyond: a door and a step at least, so a scene or an errand can always find its feet
   v3Marks('agnes_house',{plan:[104,20.6],door:[104,19.98],step:[104,21.4],porch:[103,21.7],light:[105.6,20.9],boards:[105.4,20.02],chair:[106.45,19.95],porch_lamp:[105.75,20,66],porch_stand:[105.75,20.02],rail:[105.75,21.1]});v3Marks('post',{door:[128,21],step:[128,21.7]});v3Marks('sheriff',{door:[138,21],step:[138,21.7]});
-  v3Marks('garage',{door:[90,31],step:[91.4,31.5],pump:[96.4,30.6],truck:[84,31.4]});v3Marks('feed',{door:[184,21],step:[184,21.7],pen:[190.4,18]});v3Marks('forge',{door:[122,43],step:[122,43.8],anvil:[125.8,44.2]});
+  v3Marks('garage',{door:[90,31],step:[91.4,31.5],pump:[96.7,31.5],truck:[84,31.9]});v3Marks('feed',{door:[184,21],step:[184,21.7],pen:[190.4,18],cart:[188.4,21.5],dogbed:[186.2,21.5]});v3Marks('forge',{door:[122,43],step:[122,43.8],anvil:[125.8,44.2]});
   v3Marks('school',{door:[178,53],step:[178,53.8]});v3Marks('nell_yard',{door:[164,65],step:[164,65.8],lumber:[159,65.4]});v3Marks('route9_w',{sign:[-253.4,11],road:[-252,15.4],loop:[-258,18.6],view:[-250,14.4]});v3Marks('pine_rest',{door:[-182,31],step:[-182,31.7],sign:[-168.8,33.4],lot:[-180,33.4],truck:[-179.4,34.4],road:[-180,37],view:[-178,33.6]});
   v3Marks('bridge',{west:[203.4,32.6],east:[222.6,35.4],mid:[213,34],last:[213,34],far1:[223.4,34.4],far2:[224.4,35.6],far3:[223.6,36.8],nell:[202.4,31.6],lumber:[199.6,29.6],view:[213,34]});
   v3Marks('wickham',{inn:[230,31],inn_step:[230,31.7],inn_garden:[225.4,27],surgery:[241,31],surgery_step:[241,31.7],chapel:[238,11],chapel_step:[238,11.8],bell:[230.6,12],board:[243.6,11.9],ferry:[219.6,45.4],last_lamp:[219,41.2],print:[257.4,31.7],step:[250,51.7],table:[252.6,52],stand1:[234,37],stand2:[236.8,38],stand3:[240,37.4],stand4:[243,38.4],stand5:[232,36],view:[236,36]});
@@ -64,7 +64,7 @@ const v3CyStand=q=>{const C=V3CY,bad=(x,z)=>{const X=x-C.g[0],Z=z-C.g[1];return 
   v3Marks('orchard',{door:[74,83],step:[74,83.7],scale:[80,85.2],gate:[58,88.6],view:[74,84]});
   // what the scripts of chapters 2 to 5 ask for besides
   v3Marks('farmhouse',{back:[-1.2,-12.2]});v3Marks('the_acre',{stile:[2.6,-1.4]});v3Marks('farm_yard',Object.assign({patch7:[-9.6,-14.4],scaffold:[-19.8,-14]},val3Named('patch',[[-18.6,-19.4],[-16.4,-20],[-14.2,-19.2],[-17.6,-21.2],[-15.2,-21.4],[-12.8,-20.8]])));
-  v3Marks('farm_lane',val3Named('stand',[...Array(15)].map((_,i)=>[-6+i*1.5,6.5+(i&1)*.5])));v3Marks('square',{head:[143.2,42.4],head2:[143.2,45.6]});v3Marks('garage',{car:[87,31.6]});
+  v3Marks('farm_lane',val3Named('stand',[...Array(15)].map((_,i)=>[-6+i*1.5,6.5+(i&1)*.5])));v3Marks('square',{head:[143.2,42.4],head2:[143.2,45.6],clock:[156.2,20.5],vane:[179.7,18.3]});v3Marks('garage',{car:[87.6,32.7]});   // (the town hall's clock is looked up at from its foot; the vane on the feed shop's roof, its arrow to the west and your hill, from the yard beside it)
   Object.assign(PLACES,{mill:[139,2.6],della_house:[139,2.6]});for(const k of ['mill','della_house'])v3Marks(k,{door:[139,3],step:[139,3.7],view:[139,5]});   // the mill house on the lane: Abel's, and Della's (one house, one porch)
   v3Marks('pond',{dock:[126,60.4],dock_end:[126,61.8],shop:[114.6,56.4],step:[114.6,57.1],view:[126,61]});
 }
@@ -74,7 +74,7 @@ const V3MOVE=[[0,-9.4,0,-9.4,3.4],[28,-9.6,116,20.6,5.4],[38,-9.2,128,20.6,3.2],
   [40,44,66,83.6,2.8],[6,96,139,2.6,3.2],[156,-26,35,-168.8,3.6],[203.13,-9.6,-150,29,5],[106.5,43.4,230,30.6,5],[115.4,43.4,241,30.6,3.2],[132.6,43.4,257.4,30.6,3.2],[140,43.4,250,50.6,3.2],[103.5,57.4,186,110.6,2.8],[124,35.4,238,10.6,5],[111,57.4,233,50.6,3.2],
   [-138,-16.6,-182,30.6,5.4],[-205,52.6,258,-7.4,6.6],[-200.25,193.4,234,-87.4,2.6],[168,-138.6,218,-169.4,2.8]];
 // the buildings: [sprite, x, front z, options]
-const V3B=[['h_dunn',138,20.6,{}],['townhall',154,19.6,{porch:false}],['tavern',170,20.6,{porch:false}],['shop_feed',184,20.6,{}],['garage',90,30.6,{lit:true}],
+const V3B=[['h_dunn',138,20.6,{}],['townhall',154,19.6,{porch:false}],['tavern',170,20.6,{porch:false}],
   ['v3_church',164.962,-42.95,{porch:false,lit:false}],['house_b',142,-31.4,{}],['shop_forge',122,42.6,{porch:false}],['schoolhouse',178,52.6,{jack:1}],['shop_carp',164,64.6,{porch:false}],['shop_bait',114.6,56,{}],['h_vance',188,40.6,{}],['h_lindqvist',100,45.6,{jack:1}],['house_d',126,2.6,{}],['h_fenn',139,2.6,{}],
   ['house_c2',172,2.6,{jack:1}],['house_b2',185,5.6,{}],['house_a2',99,4.6,{lit:false}],['h_harlan',146,70.6,{}],['house_d2',181,73.6,{jack:1}],['house_c',190,62.6,{}],
   ['inn',230,30.6,{lit:true}],['wk_house_a',241,30.6,{lit:true}],['wk_house_b',257.4,30.6,{lit:true}],['wk_house_d',250,50.6,{lit:true}],['wk_ward',233,50.6,{lit:true}],['wk_chapel',238,10.6,{lit:true}],['wk_pike',186,110.6,{lit:true}],['rg_home',258,-7.4,{porch:false,lit:false}],['rg_hut',234,-87.4,{porch:false,lit:true}],['h_thorne',35,-168.8,{lit:true}],['rg_logcabin',218,-169.4,{porch:false,lit:true}]];
@@ -151,7 +151,7 @@ function val3NLamp(){const W=IMG['spr/v3/farmhouse_wing.png'],F=IMG['spr/v3/farm
   return {c:mk(out),cut:mk(cut),bloom:mk(bl),x:wx,y:cy-4};}
 // ---------------------------------------------------------------- you are never lost behind a thing: whatever stands in front of your head and shoulders goes thin, slowly, and comes
 // back when you step out. It goes by the picture itself (where it is solid, 4 px at a time), so a crown fades but the gap beside a trunk doesn't. The corn is let be: it is meant to hide you
-const V3FD={m:{},was:0,n:0},V3OWN=/^v3_(farmhouse|store|agnes|post|church)(?=_|$)/;
+const V3FD={m:{},was:0,n:0},V3OWN=/^v3_(farmhouse|store|agnes|post|church|garage|feed)(?=_(?:lit|out|posts|porch|back|front|wing|moon)|$)/;
 function val3Solid(spr){let c=V3FD.m[spr];if(c)return c;const m=SPR[spr],im=m&&IMG[m.src];if(!im||!im.width)return null;const w=m.fw>>2,h=m.fh>>2,k=document.createElement('canvas');k.width=m.fw;k.height=m.fh;const g=k.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,m.fw,m.fh,0,0,m.fw,m.fh);let d;try{d=g.getImageData(0,0,m.fw,m.fh).data;}catch(e){return null;}
   const a=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)a[y*w+x]=d[((y*4+2)*m.fw+x*4+2)*4+3]>120?1:0;return V3FD.m[spr]={w,h,a};}
 // how much of a person standing at x, z this thing hides, 0 to 1: their head and shoulders
@@ -187,6 +187,12 @@ function val3Night(){
     for(const [x,y,q,a] of [[70,230,112,.5],[144,226,92,.42],[218,230,112,.5],[144,258,190,.34]])nightPool(lctx,X+x,Y+y,q,a*L,C,.42);
     for(const [x,y,w,h] of PN){lctx.fillStyle=`rgba(255,212,150,${.8*L})`;lctx.fillRect(X+x,Y+y,w,h);}lctx.fillStyle=`rgba(255,206,140,${.78*L})`;lctx.fillRect(X+119,Y+71,17,23);
     for(const [x,y,q,a] of [[78,176,58,.4],[210,176,58,.4],[144,172,40,.34],[127,84,30,.3],[113,161,20,.8]])glowAt(X+x,Y+y,q,[255,186,116],a*L);return r;};}
+  // Pruitt's: the lamp over the board, under the red edge of the roof's arch and never on the roof itself, a light turned low behind the doors, the pump's globe; Bell's: the seed window, and a line between the doors
+  {const C=[[0,[255,206,156]],[.35,[255,180,120]],[.75,[240,146,90]],[1,[206,118,74]]];const _l=lifeLight;lifeLight=function(t,L){const r=_l.apply(this,arguments);if(S.room||S.mode==='title'||L<.05||!VAL3.garage||!val3Dark())return r;const at=q=>[Math.round(sx(q.x)),Math.round(sz(q.z))],on=(X,Y)=>X>-320&&X<VW+320&&Y>-130&&Y<VH+240;
+    {const [X,Y]=at(V3GA);if(on(X,Y)){lctx.fillStyle=`rgba(255,190,112,${.5*L})`;for(const [x,w] of [[-118,18],[-97,18],[-76,18],[-54,18]])lctx.fillRect(X+x,Y-65,w,15);
+      lctx.save();lctx.beginPath();lctx.moveTo(X-136,Y+8);for(let d=-58;d<=58;d+=4)lctx.lineTo(X-78+d,Y-116+30*(d/58)**2);lctx.lineTo(X-20,Y+8);lctx.closePath();lctx.clip();glowAt(X-77,Y-106,70,[255,190,122],.7*L);glowAt(X-77,Y-70,86,[255,184,116],.42*L);lctx.restore();glowAt(X-77,Y-110,7,[255,236,196],.9*L);
+      nightPool(lctx,X-76,Y+10,118,1.05*L,C,.55);lctx.fillStyle=`rgba(255,206,130,${.7*L})`;lctx.fillRect(X-130,Y-3,83,2);const p=[X+214,Y+13];lctx.fillStyle=`rgba(255,214,120,${.55*L})`;lctx.beginPath();lctx.arc(p[0],p[1]-73,9,0,7);lctx.fill();glowAt(p[0],p[1]-72,26,[255,206,130],.5*L);nightPool(lctx,p[0],p[1],44,.42*L,C,.6);}}
+    {const [X,Y]=at(V3FE);if(on(X,Y)){lctx.fillStyle=`rgba(255,210,146,${.72*L})`;lctx.fillRect(X+63,Y-57,41,32);glowAt(X+83,Y-42,46,[255,186,116],.34*L);nightPool(lctx,X+83,Y+8,78,.8*L,C,.6);lctx.fillStyle=`rgba(255,196,120,${.6*L})`;lctx.fillRect(X-1,Y-56,2,54);nightPool(lctx,X,Y+4,36,.55*L,C,.6);}}return r;};}
   // Agnes's porch light: the strongest on that side. It hangs under the porch roof, so nothing of the house over the roof's edge has any of it; her windows are turned low
   {const C=[[0,[255,214,158]],[.3,[255,186,118]],[.7,[244,150,90]],[1,[206,118,74]]];const _l=lifeLight;lifeLight=function(t,L){const r=_l.apply(this,arguments);if(S.room||S.mode==='title'||L<.05)return r;
     {const X=Math.round(sx(V3AG.x)),Y=Math.round(sz(V3AG.z));if(X>-260&&X<VW+260&&Y>-120&&Y<VH+200){const f=1+Math.sin(t*7.3)*.015+Math.sin(t*3.1)*.02;
@@ -224,18 +230,23 @@ for(const k of ['','_lit','_out']){VAL3_ART['agnes'+k]=[252,252,140,211,[-3.75,-
 Object.assign(VAL3_ART,{fountain:[132,128,66,124],fountain_ring:[176,92,88,76],form:[120,24,60,20],chalkboard:[76,84,38,78],stall_apples:[108,112,54,104],stall_squash:[108,112,54,104],memorial:[56,116,28,110]});
 for(const k of ['lanterns','lanterns_lit','lanterns_b','lanterns_b_lit'])VAL3_ART[k]=[164,128,82,122];for(const k of ['laid_a','laid_b','laid_b2','laid_c','laid_c2','laid_ringed','lit_a','lit_b','lit_b2','lit_c','lit_c2','lit_ringed','bare_a','bare_b','bare_c'])VAL3_ART['table_'+k]=[128,76,64,70];
 // what the third chapter's small jobs need: Agnes's outhouse, the crop-watch platform, a line of white paint across a road, a ring of chalk on a rock (put together by tools/v3/tiles3.py)
-Object.assign(VAL3_ART,{outhouse:[43,85,21,81,[-.64,-1,.64,0]],platform:[124,150,62,146],stripe:[14,116,7,58],chalk_a:[18,18,9,9],chalk_b:[18,18,9,9],chalk_c:[18,18,9,9]});
+Object.assign(VAL3_ART,{outhouse:[43,85,21,81,[-.64,-1,.64,0]],platform:[124,150,62,146],stripe:[14,116,7,58],coat_post:[34,54,16,51],coat_hook:[20,30,9,3],cornleaf:[26,9,13,6],clock:[25,25,12,12],chalk_a:[18,18,9,9],chalk_b:[18,18,9,9],chalk_c:[18,18,9,9]});
+// Pruitt's garage and Bell's feed shop
+{const g=[-4.25,-1.875,4.125,0],f=[-3.5,-1.875,3.5,0];Object.assign(VAL3_ART,{garage:[304,216,154,202,g],garage_lit:[304,216,154,202,g],feed:[272,266,136,250,f],feed_lit:[272,266,136,250,f],pump:[40,92,19,86],pump_lit:[40,92,19,86],tyres:[58,46,28,41],drums:[50,46,25,41],trough:[66,34,32,29]});
+  for(const k of ['','_alone'])VAL3_ART['towtruck'+k]=[192,116,92,104];for(const k of ['','_empty']){VAL3_ART['feedcart'+k]=[78,66,30,60];VAL3_ART['dogbed'+k]=[98,44,54,39];}for(const k of ['bale','bales'])VAL3_ART[k]=[70,50,34,44];}
 // (a line of moon on each, for the night: the same size, laid over the dark in the piece's own place)
-for(const k of Object.keys(VAL3_ART))if(/^(farmhouse_(back|wing)|well|woodpile|chopping_block|shipping_box|fence_(h_.+|v_.|end)|oak_\d|bush_.+|church|church_lit|iron_.+|gate_.+|wall_.+|stone_.+|cross_wood_.|lamp_post|lamp_post_lit|hill_tree|store.*|barrel_.+|crate_.+|sacks|pumpkins|planter|hydrant|post|post_lit|mailbox|deadbox|deadbox_empty|trolley|pots|pots_b|agnes.*|fountain|form|chalkboard|stall_.+|memorial|lanterns.*|table_.+)$/.test(k))VAL3_ART[k+'_moon']=VAL3_ART[k].slice(0,4);
+for(const k of Object.keys(VAL3_ART))if(/^(farmhouse_(back|wing)|well|woodpile|chopping_block|shipping_box|fence_(h_.+|v_.|end)|oak_\d|bush_.+|church|church_lit|iron_.+|gate_.+|wall_.+|stone_.+|cross_wood_.|lamp_post|lamp_post_lit|hill_tree|store.*|barrel_.+|crate_.+|sacks|pumpkins|planter|hydrant|post|post_lit|mailbox|deadbox|deadbox_empty|trolley|pots|pots_b|agnes.*|fountain|form|chalkboard|stall_.+|memorial|lanterns.*|table_.+|garage.*|feed.*|towtruck.*|pump|pump_lit|tyres|drums|trough|dogbed.*|bales?)$/.test(k))VAL3_ART[k+'_moon']=VAL3_ART[k].slice(0,4);
 const VAL3_HOUSE={x:.97,z:-9.4};   // the foot of its picture: its door comes out over x 0
 // where a heavy thing meets the ground: a few dark rows right under its foot, a touch to the right, painted into its own picture (the moon's sheet is only made the same size)
 function val3Under(k,src,q){const w=q[0]+6,h=q[1]+5,cv=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;},c=cv(),g=c.getContext('2d'),im=IMG[src];if(!/_moon$/.test(k)){const s=cv(),t=s.getContext('2d'),y0=q[3]-12;t.drawImage(im,0,y0,q[0],14,0,y0,q[0],14);t.globalCompositeOperation='source-in';t.fillStyle='#261a2c';t.fillRect(0,0,w,h);
     for(const [a,L] of [[.26,[[1,3],[3,3],[4,2]]],[.4,[[0,1],[1,2],[2,1]]]]){const u=cv(),v=u.getContext('2d');for(const [x,y] of L)v.drawImage(s,x,y);g.globalAlpha=a;g.drawImage(u,0,0);}g.globalAlpha=1;const m=SPR['v3_'+k];m.src='mem:v3_'+k;m.fw=w;m.fh=h;IMG[m.src]=c;}
   else IMG[src]=c;g.drawImage(im,0,0);}
+// the town hall's clock, stopped at two, where its little round window was
+function val3Clock(){const m=SPR.townhall,a=m&&IMG[m.src],b=IMG['spr/v3/clock.png'];if(!a||!b||a.v3clock)return;const c=document.createElement('canvas');c.width=a.width;c.height=a.height;const g=c.getContext('2d');g.drawImage(a,0,0);g.drawImage(b,169,97);c.v3clock=1;IMG[m.src]=c;}
 function val3Art(){let left=2,all=Object.keys(VAL3_ART).length;const done=k=>{if(!--all||k==='clumps'){T3N.ok=true;t3Pave();t3Redo();}if(!all)val3CyArt();if(k!=='farmhouse_wing'&&k!=='farmhouse_lamp'||--left)return;   // the wing with its lamp lit, for the dark (keep3.js finds the window in it)
     const a=IMG['spr/v3/farmhouse_wing.png'],b=IMG['spr/v3/farmhouse_lamp.png'];if(!a||!b)return;const c=document.createElement('canvas');c.width=244;c.height=222;const g=c.getContext('2d');g.drawImage(a,0,0);g.drawImage(b,0,0);IMG['mem:v3_farmhouse_wing_n']=c;SPR.v3_farmhouse_wing_n=Object.assign({},SPR.v3_farmhouse_wing,{src:'mem:v3_farmhouse_wing_n'});};
   for(const [k,q] of Object.entries(VAL3_ART)){const src='spr/v3/'+k+'.png';SPR['v3_'+k]={src,fw:q[0],fh:q[1],ax:q[2],ay:q[3],foot:q[4]||[0,0,0,0]};if(VAL3_ART[k+'_moon'])SPR['v3_'+k].moon='spr/v3/'+k+'_moon.png';const im=new Image();im.onload=()=>{IMG[src]=im;if(/^(well|woodpile|chopping_block|shipping_box)(_moon)?$/.test(k))val3Under(k,src,q);done(k);};im.onerror=()=>{if(typeof PACK!=='undefined'&&PACK[src]&&im.src!==PACK[src]){im.src=PACK[src];return;}console.warn('no art: '+src);done(k);};im.src=src+'?b='+BUILD_ID;}
-  SPR.v3_church_n=SPR.v3_church_lit;for(const k of ['v3_store','v3_store_lit'])Object.assign(SPR[k],{bw:8,chim:[82,-198]});for(const k of ['v3_agnes','v3_agnes_lit','v3_agnes_out'])Object.assign(SPR[k],{bw:7,chim:[72,-183]});for(const k of ['v3_post','v3_post_lit'])Object.assign(SPR[k],{bw:6.4,chim:[44,-186]});Object.assign(SPR.v3_farmhouse_wing,{bw:7.6,chim:[-93,-198]});}
+  SPR.v3_church_n=SPR.v3_church_lit;for(const k of ['v3_store','v3_store_lit'])Object.assign(SPR[k],{bw:8,chim:[82,-198]});for(const k of ['v3_garage','v3_garage_lit'])Object.assign(SPR[k],{bw:8,chim:[96,-152]});for(const k of ['v3_feed','v3_feed_lit'])SPR[k].bw=7;for(const k of ['v3_agnes','v3_agnes_lit','v3_agnes_out'])Object.assign(SPR[k],{bw:7,chim:[72,-183]});for(const k of ['v3_post','v3_post_lit'])Object.assign(SPR[k],{bw:6.4,chim:[44,-186]});Object.assign(SPR.v3_farmhouse_wing,{bw:7.6,chim:[-93,-198]});}
 // back, porch, front room: three pictures of one house, each sorted where it stands, so you go up the steps and stand on the porch between them
 function val3House(){const {x,z}=VAL3_HOUSE,box=(a,b,c,d)=>addRect(x+a/PPM,z+b/PPM,x+c/PPM,z+d/PPM);
   VAL3.fh=[obj('v3_farmhouse_wing',x,z,{kind:'bld',noCol:1,noSteps:1,v3fh:1}),obj('v3_farmhouse_back',x,z-34/PPM,{kind:'bld',noCol:1,noSteps:1,v3fh:2}),obj('v3_farmhouse_front',x,z-9/PPM,{kind:'prop',noCol:1,noSteps:1,v3fh:2})];
@@ -361,6 +372,17 @@ function val3Agnes(){const {x,z}=V3AG,at=(px,py)=>[x+px/PPM,z+py/PPM],box=(a,b,c
   PORCH_DECKS.push({x0:x-26/PPM,x1:x+102/PPM,z0:z-35/PPM,z1:z,h:0,sx:9e3,shw:0,sz0:0,sz1:z+.4});
   val3Obj('v3_slabs',103.97,20.48,{kind:'flat'});for(const [n,a,b,r] of [['pots',102.81,20.79,.55],['pots_b',105.31,20.79,.55]]){val3Obj('v3_'+n,a,b,{noCol:1});addRect(a-r,b-.3,a+r,b);}
   val3Lamp3(99,22.51);val3Lamp3(108.7,22.51);}
+// Pruitt's garage at the street's west end and Bell's feed shop at the other. By day the bay and the feed doors stand open; from dusk both are shut: a lamp over Hollis's board and somebody standing behind
+// his doors, a light in Ezra's seed window. The boots under the truck are Hollis's: they're there in working hours while he's at the garage, never while he's out in the valley
+const V3GA={x:90,z:30.6},V3FE={x:184,z:20.6};
+function val3Street2(){const O={porch:false,lit:false,night:null,noSteps:1},put3=(n,x,z,a,b,c,d,o)=>{const e=val3Obj('v3_'+n,x,z,Object.assign({noCol:1},o));addRect(x+a/PPM,z+b/PPM,x+c/PPM,z+d/PPM);return e;};
+  VAL3.garage=building('v3_garage',V3GA.x,V3GA.z,O);VAL3.truck=put3('towtruck_alone',82.94,31.41,-88,-18,84,0);put3('drums',88.88,30.94,-22,-10,21,0);put3('tyres',95.19,30.51,-26,-12,26,0);VAL3.pump=put3('pump',96.69,31.01,-16,-8,18,0);val3Obj('v3_slabs',90,30.48,{kind:'flat'});
+  VAL3.feed=building('v3_feed',V3FE.x,V3FE.z,O);VAL3.cart=put3('feedcart',188.38,21.04,-26,-10,24,0);VAL3.dogbed=put3('dogbed',186.22,21.01,-50,-16,40,0);put3('bales',189.91,16.41,-31,-20,34,0);put3('bale',192.59,17.41,-16,-14,18,0);put3('trough',191.41,19.29,-28,-14,29,0);
+  for(const [n,a,b] of [['green_a',95.95,29.5],['gold_a',79.4,29.7],['green_b',179.05,19.95],['gold_c',177.85,19.4]]){val3Obj('v3_bush_'+n,a,b,{kind:'bush'});addRect(a-.5,b-.28,a+.5,b);}
+  T3N.leaf.push([84,32.9,3.4,.2,22,61],[95.6,32.8,2.6,.2,16,62],[180.6,21,1.6,.4,10,63],[190.8,15.6,2.4,.8,12,64]);}
+function val3St2Set(){if(!VAL3.garage)return;val3Clock();const V=(S.v3&&S.v3.val)||{},n=val3Dark(),h=npcById('hollis'),work=h&&h.loc==='in'&&(h.inWant==='garage'||h.homeKey==='pruitt')&&S.hour>=8&&S.hour<17.5;
+  VAL3.garage.spr='v3_garage'+(n?'_lit':'');VAL3.pump.spr='v3_pump'+(n?'_lit':'');VAL3.feed.spr='v3_feed'+(n?'_lit':'');VAL3.truck.spr='v3_towtruck'+(work?'':'_alone');VAL3.cart.spr='v3_feedcart'+(V.cart?'_empty':'');VAL3.dogbed.spr='v3_dogbed'+(V.dogbed?'_empty':'');}
+const val3Cart=taken=>{val3St().cart=taken?1:0;},val3DogBed=empty=>{val3St().dogbed=empty?1:0;};   // the two sacks taken home; the bowl by the feed shop's door empty
 function val3PostOff(){const {x,z}=V3PO;VAL3.post=building('v3_post',x,z,{porch:false,lit:false,night:null,noSteps:1});val3Obj('v3_slabs',128,20.48,{kind:'flat'});
   for(const [n,a,b,r] of [['mailbox',131.69,21.19,.36],['deadbox',130.06,21.01,.6],['trolley',123.94,20.98,.8]]){const e=val3Obj('v3_'+n,a,b,{noCol:1});addRect(a-r,b-.36,a+r,b);if(n==='deadbox')VAL3.deadbox=e;}
   val3Say(130.06,21.5,.8,'Read','UNSENT. The box is full. June has written the dates on them herself.');}
@@ -384,12 +406,12 @@ function val3Square(){val3Obj('v3_fountain_ring',150,38.2,{kind:'flat'});val3Obj
 // ---------------------------------------------------------------- Marrow Hollow: Main Street, the square, the lanes, the pond
 function val3Town(){
   val3Store();val3Agnes();val3PostOff();put('trashcan',122.7,20.5,.22);for(const x of [133.4,144.2,160.4,176.6,190])val3Lamp3(x,22.5,1);for(const x of [128.6,140,157.4,169.6,182])val3Lamp3(x,27.2,1);
-  put('trashcan',176,21.4,.22);for(const x of [150.6,157.4,164,176.4])val3Box('planter',x,21.4);put('st_main',145,27.4,.12);put('signpost',98,31.4,.2,{label:'MARROW HOLLOW'});
+  put('trashcan',176,21.4,.22);for(const x of [150.6,157.4,164,176.4])val3Box('planter',x,21.4);put('st_main',145,27.4,.12);put('signpost',77.7,31.5,.2,{label:'MARROW HOLLOW'});
   // Agnes's step; the hall's lawn; the tavern's tables
   val3Box('f2_table',167.2,21.4);val3Box('f2_table2',172.8,21.4);put('barrel',164.6,20.9,.3);put('firewood',176.6,17.8);addRect(175.9,17.3,177.3,17.9);val3Box('cart',179.6,16.8);
-  fenceLine(188,20.4,194,20.4);fenceLine(194,14.4,194,20.4);fenceLine(188,14.4,194,14.4);put('hay',189.4,16.2);addRect(188.7,15,190.1,16.2);val3Obj('cow_1',191.6,18.4,{kind:'cow'});addRect(190.8,18,192.4,18.4);
+  fenceLine(188,20.4,194,20.4);fenceLine(194,14.4,194,20.4);fenceLine(188,14.4,194,14.4);val3Obj('cow_1',191.6,18.4,{kind:'cow'});addRect(190.8,18,192.4,18.4);
   // Pruitt's: a pump, tyres, a car up on its blocks
-  put('gas_pump',96.4,30.4,0,{night:'gas_pump_n'});addCircle(96.4,30.1,.4);val3Box('tyres',94.9,29.4);val3Box('drum',85.2,30.4);val3Box('drum',84.6,30);val3Obj('police_blocks',80.4,30.4,{kind:'prop'});addRect(78,29.2,82.8,30.4);
+  val3Street2();
   val3Square();
   for(const [x,z] of [[131.8,34],[131.8,45.4],[167.4,38],[168,52],[164.6,56],[156.4,61.2],[133.4,51.6],[118,57.6],[180.2,55]])val3Lamp3(x,z,1);val3Box('parkbench',136.8,41);
   put('watertower',171,35.6,0,{night:'watertower_n',kind:'prop',glow:1});addRect(169.5,34.5,172.5,35.6);
@@ -512,7 +534,7 @@ function val3Wilds(){for(let k=0;k<11;k++){const a=k/11*6.283,x=-150+Math.cos(a)
   let len=0;for(let i=0;i+1<L.length;i++)len+=Math.hypot(L[i+1][0]-L[i][0],L[i+1][1]-L[i][1]);const M={};let s=0,n=0;const gap=len/40;for(let i=0;i+1<L.length;i++){const p=L[i],q=L[i+1],l=Math.hypot(q[0]-p[0],q[1]-p[1]);for(;n*gap<s+l&&n<40;n++){const t=(n*gap-s)/l;let x=lerp(p[0],q[0],t),z=lerp(p[1],q[1],t);const d=Math.hypot(cx-x,cz-z);x-=(cx-x)/d*1.5;z-=(cz-z)/d*1.1;
       M['hook'+(n+1)]=[+x.toFixed(2),+z.toFixed(2)];if(!t3Way(x,z)&&!t3InWet(x,z)){obj(n===V3BRIGHT?'v3_hook_b':'v3_hook',x,z,{kind:'prop',noCol:1});addCircle(x,z-.05,.14);}}s+=l;}
   const h=k=>M['hook'+k]||[24,-9];v3Marks('deep_corn',Object.assign(M,{edge_s:h(3).slice(),edge_n:h(38).slice(),coat:[h(40)[0]-.4,h(40)[1]-1.6],platform:[h(26)[0]-3.4,h(26)[1]+.4],view:h(20).slice()}));
-  const c=PLACE_MARKS.deep_corn.coat,p=PLACE_MARKS.deep_corn.platform;val3Obj('g_p_coat',c[0],c[1]);val3Say(c[0],c[1]+.4,1.3,'Look','A man’s coat, buttoned on to a post. Moths haven’t touched it.');
+  const c=PLACE_MARKS.deep_corn.coat,p=PLACE_MARKS.deep_corn.platform;val3Obj('v3_coat_post',c[0],c[1]);val3Say(c[0],c[1]+.4,1.3,'Look','A man’s coat, buttoned on to a post. Moths haven’t touched it.');
   val3Obj('v3_platform',p[0],p[1]);for(const d of [-1.55,1.55])addCircle(p[0]+d,p[1]-.12,.24);v3Marks('deep_corn',{platform_top:[p[0],p[1]-.1,88],platform_foot:[p[0]+.8,p[1]+.4],hook_bright:h(V3BRIGHT+1).slice(),turn1:val3InCorn(h(9)),turn2:val3InCorn(h(33))});val3Ch3();}
 const V3BRIGHT=18;
 // five paces into the corn from a post on its edge
@@ -673,8 +695,8 @@ function val3Sweep(){const inside=x=>x>=600;
 // own pictures; the post office has its lamp by the door and `side_lamp`/`side_stand` for the side door
 function val3Porches(){const free=(x,z)=>{const p={x,z};collide(p,.32);return Math.hypot(p.x-x,p.z-z)<.02;};
   const at=(id,n,x,z,h,to)=>{const o={};o[n+'_lamp']=[x,z,h];let b=to||[x,z+.8];if(!free(...b))out:for(const dz of [.8,.6,1,1.25,1.5])for(const dx of [0,-.25,.25,-.5,.5,-.8,.8])if(free(x+dx,z+dz)){b=[x+dx,z+dz];break out;}o[n+'_stand']=b;v3Marks(id,o);};
-  at('coyle_store','porch',115.03,19.62,75,PLACE_MARKS.coyle_store.porch1);at('post','porch',129,20.62,54);at('post','side',131.25,19.3,54,[131.85,19.6]);
-  for(const [id,m,s] of [['sheriff','door',1],['garage','door',1],['feed','door',1],['forge','door',1],['parsonage','door',1],['church','door',1.3],['pond','shop',1],['nell_yard','door',1],['school','door',1],['orchard','door',1],['quarry','hut',1],['mill','door',1],['della_house','door',1]]){const d=PLACE_MARKS[id][m];at(id,'porch',d[0]+s*.95,d[1]-.38,50);}}
+  at('coyle_store','porch',115.03,19.62,75,PLACE_MARKS.coyle_store.porch1);at('post','porch',129,20.62,54);at('feed','porch',181.95,20.62,64);at('post','side',131.25,19.3,54,[131.85,19.6]);
+  for(const [id,m,s] of [['sheriff','door',1],['garage','door',.62],['forge','door',1],['parsonage','door',1],['church','door',1.3],['pond','shop',1],['nell_yard','door',1],['school','door',1],['orchard','door',1],['quarry','hut',1],['mill','door',1],['della_house','door',1]]){const d=PLACE_MARKS[id][m];at(id,'porch',d[0]+s*.95,d[1]-.38,50);}}
 function val3Boot(){if(VAL3.built)return;const t0=performance.now();VAL3.trees=[];
   if(typeof LIGHTS!=='undefined'){}val3Sweep();
   for(const [s,x,z,o] of V3B)building(s,x,z,o);val3Farm();val3Hill();val3Town();val3West();val3Wickham();val3Fens();val3Lake();val3Heights();val3Marrow();val3Rim();val3South();val3Wilds();val3Finds();val3Bushes();val3Gates();
@@ -717,7 +739,7 @@ if(V3.on){
   t3Patch(139,36,161,49.4,T3W.cobble,.3);for(const x of [150])t3Patch(x-2,30,x+2,37,T3W.cobble,.3);for(let z=28;z<=38;z++)for(let x=142;x<=153;x++){const k=t3I(x,z),w=T3.way[k];if(z<36&&(z<34||x<148))if(w===T3W.lane||w===T3W.path)T3.way[k]=0;if(x>=148&&x<=152&&z<31||z>33&&x>146&&x<154)T3.way[k]=T3W.cobble;}   // the setts run up to the footway; the old lane beside them is gone
   
   for(const [x0,x1] of [[98,194]])t3Patch(x0,20.4,x1,23,T3W.walk,0);{const q=T3.dis[t3I(112,24)];for(let z=12;z<=29;z++)for(let x=95;x<=102;x++)T3.dis[t3I(x,z)]=q;}   // the corn stops short of the street's end, and of Agnes's back yard
-  t3Patch(84,30.2,99,32,T3W.gravel,.6);t3Patch(118,42.6,128,45,T3W.yard,.6);t3Patch(157,64.8,168,67.6,T3W.yard,.7);t3Patch(110.6,56,119,58.4,T3W.yard,.6);t3Patch(123.8,56,128.4,58.4,T3W.yard,.4);t3Patch(173.4,52.8,183,56.4,T3W.yard,.8);t3Patch(188,15,194,20.4,T3W.yard,.5);
+  t3Patch(80.4,30.3,99.4,32.4,T3W.gravel,.5);t3Patch(188.3,14.6,193.8,20.3,T3W.yard,.3);t3Patch(118,42.6,128,45,T3W.yard,.6);t3Patch(157,64.8,168,67.6,T3W.yard,.7);t3Patch(110.6,56,119,58.4,T3W.yard,.6);t3Patch(123.8,56,128.4,58.4,T3W.yard,.4);t3Patch(173.4,52.8,183,56.4,T3W.yard,.8);t3Patch(188,15,194,20.4,T3W.yard,.5);
   t3Patch(140.6,-31.2,143.4,-29.4,T3W.path,.2);val3Trod();
   for(const P of [[[130,44],[127,50],[126,56]],[[126,56],[115,57.4]],[[166,46.6],[172,52],[178,54]],[[154,62.6],[158,66],[164,66]],[[146,8],[139,3.4]],[[146,8],[126,3.6]],[[146.6,2],[158,4.4],[172,3.6]],[[172,3.6],[185,6.6]],[[126,3.6],[112,5.6],[99,5.4]],[[130,40],[116,41],[102,46.2]],[[116,41],[112,46],[113,56]],[[166,46.6],[178,42],[188,41.6]],[[178,54],[186,60],[190,63.4]],[[164,66],[172,72],[181,74.4]],[[154,62.6],[148,68],[146,71.4]]])t3Line(P,2,(k,d,x,z)=>{if(d<.78+(fbm(x*.7,z*.7)-.5)*.6&&!T3.way[k]&&!T3.wat[k])T3.way[k]=T3W.path;});
   // the dock is planks over the pond
@@ -733,7 +755,7 @@ if(V3.on){
   {const _pn=placeNPCs;placeNPCs=function(){const r=_pn.apply(this,arguments);if(!VAL3.built)val3Boot();
       // nobody stands in the road facing your farm any more: after dark they are at home
       if(S.hour>=20)for(const n of npcs){const L=LIFE[n.def.id];if(!L)continue;n.route=null;goInside(n);n.target='home';}return r;};}
-  {const _rn=render;render=function(dt,now){try{val3Near();if(VAL3.church)VAL3.church.night=val3ChLit()?'v3_church_n':null;if(VAL3.store){const l=val3StLit()?'_lit':'';VAL3.store.spr='v3_store'+l;VAL3.posts.spr='v3_store_posts'+l;const a=!V3AG.on?'_out':val3Dark()?'_lit':'';VAL3.agnes.spr='v3_agnes'+a;VAL3.agPorch.spr='v3_agnes_porch'+a;VAL3.post.spr='v3_post'+(val3PostLit()?'_lit':'');val3SqSet();}if(VAL3.heap){const st=S.v3&&S.v3.story;VAL3.heap.hide=!(st&&st.step==='funeral');}if(VAL3.fh)VAL3.fh[2].kind=P.z<VAL3_HOUSE.z-2.2?'bld':'prop';}catch(e){if(!VAL3.err){VAL3.err=1;console.error('valley',e);}}return _rn.apply(this,arguments);};}
+  {const _rn=render;render=function(dt,now){try{val3Near();if(VAL3.church)VAL3.church.night=val3ChLit()?'v3_church_n':null;if(VAL3.store){const l=val3StLit()?'_lit':'';VAL3.store.spr='v3_store'+l;VAL3.posts.spr='v3_store_posts'+l;const a=!V3AG.on?'_out':val3Dark()?'_lit':'';VAL3.agnes.spr='v3_agnes'+a;VAL3.agPorch.spr='v3_agnes_porch'+a;VAL3.post.spr='v3_post'+(val3PostLit()?'_lit':'');val3SqSet();val3St2Set();}if(VAL3.heap){const st=S.v3&&S.v3.story;VAL3.heap.hide=!(st&&st.step==='funeral');}if(VAL3.fh)VAL3.fh[2].kind=P.z<VAL3_HOUSE.z-2.2?'bld':'prop';}catch(e){if(!VAL3.err){VAL3.err=1;console.error('valley',e);}}return _rn.apply(this,arguments);};}
   // the Deep Corn's edges are open to you; a few paces in, the rows turn you round and you come out where you went in (VAL3.cornOpen lets you
   // through). The woods on the rim do the same until the Company gate stands open (Old Marrow's ash is not the rim's)
   const shut=(x,z)=>{const k=t3I(x,z);if(k<0)return '';const d=T3.dn[T3.dis[k]];if(d==='corn')return VAL3.cornOpen||T3.way[k]?'':'corn';return T3.lev[k]===3&&(!T3.way[k]||T3.way[k]===T3W.rail)&&d!=='ash'&&!(x<-236&&z>-2&&z<32)&&!((S.v3&&S.v3.val&&S.v3.val.open)||{}).rim?'rim':'';};
