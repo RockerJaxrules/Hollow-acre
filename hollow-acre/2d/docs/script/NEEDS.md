@@ -17,7 +17,7 @@ A word in `backticks` in part 1 is already used in a table. Until it's built it 
 | ○ | `gift` | a condition: `{"gift": ["gift_marble", "left"]}` | how far that gift has got: `left` (it's lying there, or it's further on), `taken` (or home), `home`. `gifts3.js` already tells all three | every gift from ch 4 on |
 | ○ | `mday` | a condition: `{"mday": [21, 21]}` | the day of the month, so a table never needs to know which month it is | the Lantern Dance, the Hollow Fair; ch 12's Harvest Night ● |
 | ○ | `open` | `fx` | a place opens a step further, and stays so in a save: `{"open": {"bridge": 1}}`, 1 beams, 2 spiked, 3 whole (`val3Bridge(n)`; only 3 can be walked over ●), `{"greyfield": 1}`, its gate, and `{"lake": 1}`, two foot less water and six roofs showing, and `{"stair": 1}`, the rockfall gone (`val3Open('stair')`) ●, and `{"rim": 1}`, the Company gate ● | ch 5 to 8 |
-| ○ | `sleep` | `fx` | you sleep the night there and wake there at 6:18: `{"sleep": ["wickham", "inn_step"]}`. It wins over `hour` and `to` on the same step, which bring you home till it's built | the inn, ch 5; Nan's hut, ch 6; Maud's fire, ch 7 |
+| ○ | `sleep` | `fx` | you sleep the night there and wake there at 6:18: `{"sleep": ["wickham", "inn_step"]}`. It wins over `hour` and `to` on the same step, which bring you home till it's built | the inn, ch 5; Nan's hut, ch 6; Maud's fire, ch 7; ch 10 ●: the Long Night's over, so it's tomorrow, on your own step (nobody's slept) |
 | ○ | `sitter` | `fx.call` | from now on somebody sees to the window lamp on any night you're away. She leaves a note under the saucer (`ch5_sitter_back`) | `ch5_sitter`, and every night away after it; `ch8_every_evening`: from then on it's Caitlyn, and all but the last night |
 | ○ | `lastoil` | a condition: `{"lastoil": 1}` | you're not on the farm, nobody's sitting, and there's one night's oil left in the window lamp | Tuck comes to fetch you, ch 5 to 7 |
 | ○ | `names` | `fx` | how many of the hundred names Everett's list has: `{"names": 69}` sets it. The notebook shows the count | ch 5; ch 11 and 12 ● |
@@ -247,6 +247,14 @@ The No. 9 is built and it plays: 190 cars, six days, six nights. The table is a 
 - **When it goes wrong:** you can only do it once.
 - **Simplest:** a lure of the built kind that it never tires of for four minutes. *In the table now:* a touch, and the words.
 
+### Chapter 10 · The Long Night (`ch10_night`) ●
+- **You do:** six windows, a lamp in each, burning down. A flame leans over before it goes: fill it and it stands up. Caitlyn takes the one you point at. Tuck faces the side it's on. Six parts, each with one page of the notebook for its rule, a save at the start of each (`CH10.md` §5 has the table, with the clock).
+- **When it goes wrong:** a window goes dark and there's a carved grin at it; leave it and that room's shut for the night, with a chair under the handle. Lose the kitchen: black, straw, a match, "I've got it", and it's an hour later. Never an ending.
+- **Simplest that would still work:** three windows in the one room (lane side, yard side, the door), a lamp each with three heights of flame, and Tuck turning. Parts 2 to 5 as they are in the table. Part 6 is chapter 3's stare with "Yours" and "Mine" called out.
+- *In the table now:* the whole night in six steps, with the clock held for each. It can be played to the end today, and nothing can be lost.
+- **While it runs** (`{"step": ["ch10_night", 0, 6]}`): the usual night's knocks and visits stay away, the bed says *Not tonight*, and `Fear effects` low burns the lamps at half speed.
+- **Sitting it out** is in the table: "Sit down with your back to it", from part 2 on, and Caitlyn does the rest up to the last hour.
+
 ## 5. Chapter 4, in the order it's needed
 
 | | What | Kind | For | Until then |
@@ -422,3 +430,32 @@ The No. 9 is built and it plays: 190 cars, six days, six nights. The table is a 
 **The one on the train** isn't the Hollow, and it's built. One new pose for it: lying down with its chin on its hands. **The Hollow** isn't aboard at all.
 
 **Sounds:** a punch, three clicks; a pencil; eight bars of a hymn; a song about a boat, through a door; a whistle through somebody's teeth; one blast, two blasts; brakes; three strokes from five miles down.
+
+## 11. Chapter 10, in the order it's needed
+
+The chapter's card belongs to first light, but the chapter goes on after it (breakfast, the letters, Everett's sheet), so the card is the staged scene's own, and the table turns the chapter at `ch10_addresses`. Till cut 33 is staged, the card comes there too.
+
+| | What | Kind | For | Until then |
+|---|---|---|---|---|
+| ● | `ch10_32_post` (cut 32): Caitlyn behind the counter with her hands flat; Tobias on a stair with a tooth in a jar; a boy turning pages by the corner; a page torn along a ruler; a bare post at dusk | cutscene | `ch10_store` | the words |
+| ● | The hill without it: the post, the crossbar, a rope in a bow, all day, until first light. Then it's back, head down | place, creature | `ch10_yard` | it's on its post, and the words say it isn't |
+| ○ | Sheriff Dunn's car at `marrow_halt` | prop | `ch10_store` | the words |
+| ○ | Boxes stacked in the barn, with labels; a hose out of the shed door | props | `ch10_yard` | the words |
+| ○ | Two marks in the frost on your step | prop | a look | the words |
+| ○ | A washing line with one shirt too many, gray, patched with corn silk | prop | `ch10_list` | chapter 3's sheet |
+| ○ | Everett's list, in crayon, with boxes to tick | close-up | the same | the goal lines |
+| ○ | Two chairs at a window; a towel at a door; a cloth on a kettle; an armful of wood | props, indoors | the same | the words |
+| ○ | A crate of oil; a rolling pin | props | `ch10_five` | the words |
+| ● | A lamp in every window, seen from outside and in | place | `ch10_five`, `ch10_night` | the one window |
+| ● | Its face at your window: lit from inside, close, one eye bigger than the other | creature, still | `ch10_night`, parts 1, 5 and 6 | chapter 3's |
+| ○ | The room mirrored in black glass, with the door open in it | effect | part 3 | the words |
+| ○ | Fog that comes in under a door, knee high | effect | part 4 | the words |
+| ○ | `ch10_rhyme`, `ch10_counter`: the store full of lamps, blankets on the floor, a boy on a counter in his socks, forty people on a porch | two short scenes | the same | the words |
+| ● | `ch10_33_first_light` (cut 33): two backs and one small flame; lights coming up out of a dip in the lane, one at a time; from above, a ring closing six feet apart; the sky going pink; the scarecrow on its post. **And the card** | cutscene | `ch10_first_light` | the words |
+| ● | Thirteen people in your yard at breakfast with their lamps lit in daylight; Agnes with no shoes; Hale at the gate | cast (in the table) | `ch10_eggs` | they're there; no plates |
+| ● | `ch10_34_letters` (cut 34): the shop floor by one lamp, letters all round Caitlyn like a skirt; two boys on a stair with a hanky | cutscene | `ch10_her_letters` | the words |
+| ○ | Eleven stamps in a row | prop | `ch10_addresses` | the words |
+
+**The Hollow:** off its post from the start of the chapter until first light. By night: at the glass (still), by the well (still, from above). Never seen between. By day: nowhere. **Its voice** is only ever things people really said, no child among them; Caitlyn's sister was eighteen.
+
+**Sounds:** a flame leaning over; chimes on four sides; a stick on a door; paper in a man's voice; a bell a long way off, twice and once more; forty wicks turned up, one after another; a rooster, late; a thumb under a flap; an organ, much too fast.

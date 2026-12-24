@@ -496,21 +496,21 @@
     "caitlyn",
     "neutral",
     "I’m all right. Don’t be nice to me. If you’re nice to me, I’ll drop something.",
-    "day"
+    "home"
    ],
    [
     "l",
     "caitlyn",
     "warm",
     "You’re thin. Didn’t they feed you? Sit down. No, don’t, there isn’t time. Eat it standing.",
-    "day"
+    "home"
    ],
    [
     "l",
     "caitlyn",
     "neutral",
     "I’ve put the sign to CLOSED. I’ve never done that on a weekday. It’s got a spider on the back.",
-    "evening"
+    "dusk"
    ],
    [
     "l",
@@ -543,21 +543,21 @@
     "everett",
     "neutral",
     "I wrote ‘yes’ five times. Then I wrote ‘no’. I had to. It’s a record.",
-    "day"
+    "home"
    ],
    [
     "l",
     "everett",
     "neutral",
     "It isn’t Cait’s fault. I’ve worked it out. It’s only that it was one person.",
-    "day"
+    "home"
    ],
    [
     "l",
     "everett",
     "neutral",
     "I’ve drawn Ida which lamps go where. She’s put a pancake on it. It’s a good diagram, though.",
-    "evening"
+    "dusk"
    ],
    [
     "l",
@@ -590,21 +590,21 @@
     "tobias",
     "warm",
     "My TOOTH came out! It went in the porridge! And we all looked and looked, and Cait said a word!",
-    "day"
+    "home"
    ],
    [
     "l",
     "tobias",
     "neutral",
     "Cait’s sad, but it’s not my tooth’s fault. Everett said. He said it’s nobody’s fault if it’s a tooth.",
-    "day"
+    "home"
    ],
    [
     "l",
     "tobias",
     "laughing",
     "We’re staying up! In the STORE! There’s PANCAKES! I’m going to be awake for ALL of it!",
-    "evening"
+    "dusk"
    ],
    [
     "l",
@@ -637,21 +637,21 @@
     "hale",
     "neutral",
     "You’re back. (He’s sweeping a clean step.) I’d have thought... Well. One’s very glad.",
-    "day"
+    "home"
    ],
    [
     "l",
     "hale",
     "neutral",
     "I saw that it was out. I stood at the vestry window. I should like to say I didn’t.",
-    "day"
+    "home"
    ],
    [
     "l",
     "hale",
     "worried",
     "I’ve lit the church. All of it. I don’t suppose it can be seen from there. Can it be seen?",
-    "evening"
+    "dusk"
    ],
    [
     "l",
@@ -684,21 +684,21 @@
     "ida",
     "warm",
     "You’re HOME! Look at you! You’re all bones and coal! (She’s got you by the ears.) Bun!",
-    "day"
+    "home"
    ],
    [
     "l",
     "ida",
     "neutral",
     "I’ll have the boys. I’ve told her. Pancakes, and every lamp in the place, and the bolt on.",
-    "day"
+    "home"
    ],
    [
     "l",
     "ida",
     "neutral",
     "I’ve counted the candles, dear, and the blankets, and the buns. And I’ve counted the candles again.",
-    "evening"
+    "dusk"
    ],
    [
     "l",
@@ -731,21 +731,21 @@
     "agnes",
     "neutral",
     "I saw it was dark, dear. I got as far as the gate, in my coat. I’d sooner say.",
-    "day"
+    "home"
    ],
    [
     "l",
     "agnes",
     "neutral",
     "I heard her run past. (Caitlyn.) And then I heard her walk back. I know what walking back sounds like.",
-    "day"
+    "home"
    ],
    [
     "l",
     "agnes",
     "neutral",
     "I’ve done my wicks. I’ve done next door’s. I’ve got the coat on, look. I’m only sitting in it.",
-    "evening"
+    "dusk"
    ],
    [
     "l",
@@ -778,21 +778,21 @@
     "hollis",
     "neutral",
     "Everything’s watered. (He clears his throat.) The shed’s watered.",
-    "day"
+    "home"
    ],
    [
     "l",
     "hollis",
     "neutral",
     "I had the light in the bay off, last night. So I’d not see out. That’s the truth of it.",
-    "day"
+    "home"
    ],
    [
     "l",
     "hollis",
     "neutral",
     "I’ve put the truck facing up your lane. I’m only saying which way it’s facing.",
-    "evening"
+    "dusk"
    ],
    [
     "l",
@@ -825,21 +825,21 @@
     "silas",
     "neutral",
     "I’d nothing to do yesterday. I did it all day. Then it got dark, and I did it some more.",
-    "day"
+    "home"
    ],
    [
     "l",
     "silas",
     "worried",
     "I heard it go past the wall. No hurry. It was whistling. It was somebody else’s whistle.",
-    "day"
+    "home"
    ],
    [
     "l",
     "silas",
     "warm",
     "I’ve cleaned the lantern. You could eat off it! You’d want a very small dinner!",
-    "evening"
+    "dusk"
    ],
    [
     "l",
@@ -872,21 +872,21 @@
     "otto",
     "neutral",
     "I’d tell you about a fish, but I haven’t got the heart. It was only a big one.",
-    "day"
+    "home"
    ],
    [
     "l",
     "otto",
     "neutral",
     "I saw your window was out. I thought it was the angle. I moved my chair. It wasn’t the angle.",
-    "day"
+    "home"
    ],
    [
     "l",
     "otto",
     "neutral",
     "Six lamps I’ve got. I’ve never owned six of anything. I’ve been round and borrowed them off myself.",
-    "evening"
+    "dusk"
    ],
    [
     "l",
@@ -919,21 +919,21 @@
     "ezra",
     "neutral",
     "(To the cow.) No, {they} smell{s} of trains. (To you.) She doesn’t care for it. Give it a day.",
-    "day"
+    "home"
    ],
    [
     "l",
     "ezra",
     "neutral",
     "I’d left the lamp on for him. (Tuck.) He looked at that, and he looked at yours, and he sat down.",
-    "day"
+    "home"
    ],
    [
     "l",
     "ezra",
     "neutral",
     "He’s coming up to you. Tuck. He told me at dinner. I’ve put his blanket in the crate.",
-    "evening"
+    "dusk"
    ],
    [
     "l",
@@ -966,21 +966,21 @@
     "gideon",
     "neutral",
     "(He doesn’t look up.) Forty. (They’re on the wall. Every one.) Forty hooks.",
-    "day"
+    "home"
    ],
    [
     "l",
     "gideon",
     "neutral",
     "(He doesn’t look up.) Saw it. Last night. (The hammer’s not moving.) Saw it.",
-    "day"
+    "home"
    ],
    [
     "l",
     "gideon",
     "neutral",
     "(He doesn’t look up. He’s banked the forge. He’s got his coat on.) Early night.",
-    "evening"
+    "dusk"
    ],
    [
     "l",
@@ -1013,21 +1013,21 @@
     "nell",
     "neutral",
     "I fixed your gate. A quarter inch. A quarter inch. I was there at four. I could’ve stopped till five.",
-    "day"
+    "home"
    ],
    [
     "l",
     "nell",
     "neutral",
     "I’ve four bolts on a door, and you’d a tooth in the porridge. I’ve thought about that.",
-    "day"
+    "home"
    ],
    [
     "l",
     "nell",
     "neutral",
     "Shutters. Yours. Pull them till they click. Till they click. (She gives you a pin.) That’s a spare.",
-    "evening"
+    "dusk"
    ],
    [
     "l",
@@ -1060,21 +1060,21 @@
     "june",
     "neutral",
     "You’ve brought it. (She’s seen the sack go by.) It’s full. (She has to sit down.) It was *full*.",
-    "day"
+    "home"
    ],
    [
     "l",
     "june",
     "neutral",
     "A hundred and ninety-two of hers. I’d have known that C from across the road. I’d have run.",
-    "day"
+    "home"
    ],
    [
     "l",
     "june",
     "neutral",
     "I’ve shut the counter early. I’ve never shut early. The clock looks shocked.",
-    "evening"
+    "dusk"
    ],
    [
     "l",
@@ -1107,21 +1107,21 @@
     "dunn",
     "neutral",
     "I saw it go, from up there. I’d a lever to mind. I looked at the one and the other.",
-    "day"
+    "home"
    ],
    [
     "l",
     "dunn",
     "neutral",
     "I’d have come down. If you want to know. If it hadn’t stopped, I’d have come down.",
-    "day"
+    "home"
    ],
    [
     "l",
     "dunn",
     "neutral",
     "I’m parking by your gate. It’s a routine patrol. It’s not got a routine. It’s a patrol.",
-    "evening"
+    "dusk"
    ],
    [
     "l",
@@ -1154,21 +1154,21 @@
     "maud",
     "neutral",
     "Rock’s noisy. Every face. It’s been at it since yesterday, dusk. It’s out, isn’t it?",
-    "day"
+    "home"
    ],
    [
     "l",
     "maud",
     "neutral",
     "I’ve lit those nine again. Gives it something to look at. I didn’t stop.",
-    "day"
+    "home"
    ],
    [
     "l",
     "maud",
     "neutral",
     "I’m walking down. I’ll be a while. Tell them I set off at six.",
-    "evening"
+    "dusk"
    ],
    [
     "l",
@@ -1201,21 +1201,21 @@
     "cora",
     "neutral",
     "It’s four. (The corner of her board.) It’s been four since yesterday. I’ve stopped putting the plant there.",
-    "day"
+    "home"
    ],
    [
     "l",
     "cora",
     "neutral",
     "I’ve sent them all home early, in pairs. I waited at the gate till I’d seen every door shut.",
-    "day"
+    "home"
    ],
    [
     "l",
     "cora",
     "neutral",
     "I’ve the register here. I’ve ticked them off by who’s got their light on. They all have.",
-    "evening"
+    "dusk"
    ],
    [
     "l",
@@ -1248,21 +1248,21 @@
     "wes",
     "warm",
     "You came BACK! What’s it like? No, don’t. Is there a bus? Don’t tell me. Is there, though?",
-    "day"
+    "home"
    ],
    [
     "l",
     "wes",
     "neutral",
     "Did it want to go? My bag? Did it like it? (You tell him about the compass.) Round and round! I *knew* it!",
-    "day"
+    "home"
    ],
    [
     "l",
     "wes",
     "neutral",
     "Dad says I’m to stop in. He looked at me when he said it. He never looks, he just says.",
-    "evening"
+    "dusk"
    ],
    [
     "l",
@@ -1295,21 +1295,21 @@
     "abel",
     "neutral",
     "I had the scales out when it went dark. Everything in the shop got a bit heavier. It did.",
-    "day"
+    "home"
    ],
    [
     "l",
     "abel",
     "neutral",
     "How long’s one night? I keep trying it. It comes out different every time.",
-    "day"
+    "home"
    ],
    [
     "l",
     "abel",
     "neutral",
     "Forty pounds of flour, for morning. I don’t know why. I thought, there’ll be people.",
-    "evening"
+    "dusk"
    ],
    [
     "l",
@@ -1342,21 +1342,21 @@
     "della",
     "neutral",
     "Stand still. Two arms. Two eyes. Who did that bandage? That’s a very good bow.",
-    "day"
+    "home"
    ],
    [
     "l",
     "della",
     "neutral",
     "I was at a bedside. That’s my excuse, and I’ve used it before.",
-    "day"
+    "home"
    ],
    [
     "l",
     "della",
     "neutral",
     "I’ve got the bag, and the barrow, and I’m walking up behind Agnes. I’m not asking you.",
-    "evening"
+    "dusk"
    ],
    [
     "l",
@@ -1389,21 +1389,21 @@
     "orla",
     "neutral",
     "I saw it go out. I said, ‘Bram, eat your dinner.’ That’s all I did about it.",
-    "day"
+    "home"
    ],
    [
     "l",
     "orla",
     "warm",
     "Did you get the labels? I did three hundred. I only sent you the good ones.",
-    "day"
+    "home"
    ],
    [
     "l",
     "orla",
     "neutral",
     "Bram’s at the store with the others. I gave him half a joke. He’ll have to ask for the rest.",
-    "evening"
+    "dusk"
    ],
    [
     "l",
@@ -1436,21 +1436,21 @@
     "bram",
     "warm",
     "Did you bring my marble? (You hold it up.) You can keep it another week. It’s doing well.",
-    "day"
+    "home"
    ],
    [
     "l",
     "bram",
     "neutral",
     "I could see your window from the tree. Then I couldn’t. I told Mom. She said, ‘Eat your dinner.’",
-    "day"
+    "home"
    ],
    [
     "l",
     "bram",
     "neutral",
     "We’re all at the store. I’m in charge of the syrup. It’s a proper job, Miss Ida said.",
-    "evening"
+    "dusk"
    ],
    [
     "l",
@@ -1483,21 +1483,21 @@
     "corwin",
     "neutral",
     "Did you see it? The house? (You tell him where the train really goes.) Ah. (He folds a cloth.) Round.",
-    "day"
+    "home"
    ],
    [
     "l",
     "corwin",
     "neutral",
     "I had my lights on. Both signs. I thought, somebody might come in. I didn’t think I might go out.",
-    "day"
+    "home"
    ],
    [
     "l",
     "corwin",
     "neutral",
     "How far’s your place? I’ve been here... How far is it? I’ve never asked.",
-    "evening"
+    "dusk"
    ],
    [
     "l",
@@ -1530,21 +1530,21 @@
     "nan",
     "neutral",
     "Every light under there went up when yours went down. I saw it. Like somebody’d turned round to look.",
-    "day"
+    "home"
    ],
    [
     "l",
     "nan",
     "neutral",
     "Good line, that? (She takes it off you. She feels along it for the knots.) It’s been wet. It’s been *out*.",
-    "day"
+    "home"
    ],
    [
     "l",
     "nan",
     "neutral",
     "Water’s flat. I don’t like you going up to that house with the water flat. Take the boat hook.",
-    "evening"
+    "dusk"
    ],
    [
     "l",
@@ -1577,21 +1577,21 @@
     "finn",
     "neutral",
     "I did three taps for you every night, on the floor. In case you were somewhere with a floor.",
-    "day"
+    "home"
    ],
    [
     "l",
     "finn",
     "warm",
     "Did it skip? (You tell him it went round and round.) That’s not skipping. That’s just a *ring*.",
-    "day"
+    "home"
    ],
    [
     "l",
     "finn",
     "warm",
     "I’m at the store. I’m on butter. Bram’s on syrup. We’ve got a *system*.",
-    "evening"
+    "dusk"
    ],
    [
     "l",
@@ -1624,21 +1624,21 @@
     "iris",
     "neutral",
     "(Pins.) Did the name hold? (She looks inside your collar.) It did. Good thread, that.",
-    "day"
+    "home"
    ],
    [
     "l",
     "iris",
     "neutral",
     "We saw it, from the hill. All thirty-seven of us, on the steps. We said, ‘Oh. It’s gone out.’",
-    "day"
+    "home"
    ],
    [
     "l",
     "iris",
     "neutral",
     "Twelve coats. I’ve stopped asking what sizes. I’m doing them all a bit big.",
-    "evening"
+    "dusk"
    ],
    [
     "l",
@@ -1671,21 +1671,21 @@
     "tess",
     "neutral",
     "We saw your light go out. I said, ‘Somebody’ll see to that.’ Thirty of us said it.",
-    "day"
+    "home"
    ],
    [
     "l",
     "tess",
     "warm",
     "You’re ‘Back’! That’s my other column! I’ve not had to use it since March, or what we’ve got.",
-    "day"
+    "home"
    ],
    [
     "l",
     "tess",
     "neutral",
     "I’ve eleven gallons on the cart. It’s not a present. It’s a delivery. Tell her to sign for it.",
-    "evening"
+    "dusk"
    ],
    [
     "l",
@@ -1718,21 +1718,21 @@
     "hob",
     "neutral",
     "How was the pie? (You tell him Emmanuel sat down.) He sat down? (He goes into the pantry for a minute.)",
-    "day"
+    "home"
    ],
    [
     "l",
     "hob",
     "neutral",
     "She stood at that window till ten. I said come to bed. I should’ve said come on.",
-    "day"
+    "home"
    ],
    [
     "l",
     "hob",
     "neutral",
     "I’m making soup for forty. She says who for. I said whoever’s up.",
-    "evening"
+    "dusk"
    ],
    [
     "l",
@@ -1765,21 +1765,21 @@
     "lyle",
     "warm",
     "You’re back! Pulse? Splendid. Cough? *No* cough! Did they ask? Did you have to operate?",
-    "day"
+    "home"
    ],
    [
     "l",
     "lyle",
     "neutral",
     "I’d my hand on the bag when it went dark. I stood there like that. I timed it. An hour.",
-    "day"
+    "home"
    ],
    [
     "l",
     "lyle",
     "neutral",
     "I’m coming over. I’ve told them where I’ll be. I said it to everybody. I may have it printed.",
-    "evening"
+    "dusk"
    ],
    [
     "l",
@@ -1812,21 +1812,21 @@
     "vera",
     "neutral",
     "(She’s got Volume Two. She’s reading it standing up.) ‘Nine smokes.’ You drew NINE SMOKES. It goes ROUND?",
-    "day"
+    "home"
    ],
    [
     "l",
     "vera",
     "neutral",
     "So nobody’s ever *been* anywhere. (She sits down on the suitcase.) Well, I think that’s *outrageous*.",
-    "day"
+    "home"
    ],
    [
     "l",
     "vera",
     "neutral",
     "I’m in by six, and Dad’s going OUT. He’s put his hat on. This is backward.",
-    "evening"
+    "dusk"
    ],
    [
     "l",
@@ -1859,21 +1859,21 @@
     "quinn",
     "neutral",
     "Three strokes, two o’clock, six nights. Did you hear it? (You tell him.) Then that’s what it’s for.",
-    "day"
+    "home"
    ],
    [
     "l",
     "quinn",
     "neutral",
     "I saw it go dark. I rang for an hour. I didn’t know what else a bell could do.",
-    "day"
+    "home"
    ],
    [
     "l",
     "quinn",
     "neutral",
     "I’ll ring from dusk, tonight, quarter hours. It won’t stop anything. But you’ll know what time it is.",
-    "evening"
+    "dusk"
    ],
    [
     "l",
@@ -1906,21 +1906,21 @@
     "moss",
     "neutral",
     "One set, down off your hill. Two holes, side by side. Round your house, eleven times. Then it sat down.",
-    "day"
+    "home"
    ],
    [
     "l",
     "moss",
     "neutral",
     "It sat on your step. I’ve never seen it sit. There’s two marks. It was there till light.",
-    "day"
+    "home"
    ],
    [
     "l",
     "moss",
     "neutral",
     "It’s in the corn. It’s not hiding. It’s waiting for you to put the lights on. Then you’re in.",
-    "evening"
+    "dusk"
    ],
    [
     "l",
@@ -1953,21 +1953,21 @@
     "ada",
     "neutral",
     "It got quiet, last night. That quiet they had at the house. I got up and sang at it.",
-    "day"
+    "home"
    ],
    [
     "l",
     "ada",
     "neutral",
     "You smell of coal, and oranges. (You haven’t had an orange.) They used to say there’d be oranges.",
-    "day"
+    "home"
    ],
    [
     "l",
     "ada",
     "neutral",
     "I’m on the rope, tonight, after eleven. Tell her that’s me. If it’s lumpy, it’s me.",
-    "evening"
+    "dusk"
    ],
    [
     "l",
