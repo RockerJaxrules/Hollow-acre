@@ -1,5 +1,5 @@
 /* ================= the redrawn creatures, behind ?v3=1 (docs/V3_BUILD.md; drawn in tools/art2x/reset/creatures_f.py, put together in
-   creatures_clips.py): the Hollow (on its post, standing, walking), the crows, and Tuck, Grandpa's dog. Stand-ins until they pass their critics.
+   creatures_clips.py): the Hollow (on its post, standing, walking), the crows, the hens, and Tuck, Grandpa's dog. Stand-ins until they pass their critics.
    Their pictures are loose files in spr/v3/creatures/, written with the table below by `python3 -I creatures_clips.py install`; nothing
    here says where a drawing is by hand. Each creature's pictures go in together or not at all: until then, or if one is missing, it is
    today's, whole. The hunt is src/keep3.js's: this file only gives it pictures and light, through the names it already calls. It never
@@ -71,6 +71,20 @@ function tuck3Draw(X,Y,clip,dir,t,o){if(!CRT3.on.tuck)return false;o=o||{};const
   g.globalAlpha=a;g.drawImage(IMG[crt3Src('tuck')],f*48,r*40,48,40,x,y,48,40);if(k>.02){g.globalAlpha=a*k;g.drawImage(IMG[crt3Src('tuck_night')],f*48,r*40,48,40,x,y,48,40);const q=CRT3_T.tag[r][f];if(q&&g===ctx2&&TUCK3_TAG.length<20)for(let i=0;i<q.length;i+=2)TUCK3_TAG.push([x+q[i],y+q[i+1],i?3:4,a*(i?.7:.4)]);}
   g.globalAlpha=a0;return true;}
 
+// ================= the hens: one drawing in three coats (o.coat 0 white, 1 russet, 2 grey). Clips: stand, walk (t: the metres she has covered), peck (side on),
+// roost (side on or facing us), and caught: stopped mid-step, one foot up, looking at you, whichever way she was going. For the script's hens, that come only when
+// your back is turned. A chapter that wants one of the yard's hens like that sets h.caught on her in HENS and takes it off again
+function hen3Draw(X,Y,clip,dir,t,o){if(!CRT3.on.hen)return false;o=o||{};const g=o.ctx||ctx2,T=CRT3_T.hen,q=T.clip[clip]||T.clip.stand,r=q.row[dir]||q.row[dir==='N'&&q.row.S?'S':'E'],n=r[1],k=((o.coat|0)%T.coats.length+T.coats.length)%T.coats.length;let f=0;t=Math.max(0,t||0);
+  if(q===T.clip.walk)f=Math.floor(t*PPM/T.px)%n;else{let u=t*1000%q.ms.slice(0,n).reduce((a,b)=>a+b,0);while(f<n-1&&(u-=q.ms[f])>=0)f++;}
+  const a0=g.globalAlpha;if(o.alpha!==undefined)g.globalAlpha=o.alpha;g.drawImage(IMG[crt3Src('hen')],f*24,(r[0]+k*T.rows)*22,24,22,Math.round(X)-12,Math.round(Y)-20,24,22);g.globalAlpha=a0;return true;}
+// the yard's own hens (life.js, world379b.js) and a scene's: whoever draws today's hen gets this one, facing the way she goes, always in her own coat
+function hen3For(x,y,f,o){const t=performance.now()/1000,i=o.ctx?-1:HENS.findIndex(h=>Math.round(sx(h.x))===Math.round(x)&&Math.round(sz(h.z))===Math.round(y)),h=HENS[i],side=o.flip?'W':'E',g=o.ctx||ctx2;
+  g.fillStyle='rgba(20,14,22,.27)';g.beginPath();g.ellipse(Math.round(x),Math.round(y),7,2.5,0,0,Math.PI*2);g.fill();
+  if(!h)return hen3Draw(x,y,f===2?'peck':'stand',side,t,{ctx:o.ctx,coat:0});
+  const c=h.c3=h.c3||{x:h.x,z:h.z,g:0,d:side,at:0},dx=h.x-c.x,dz=h.z-c.z,d=Math.hypot(dx,dz);c.x=h.x;c.z=h.z;
+  if(d>1e-5&&d<1){c.g+=d;c.at=t;c.d=Math.abs(dz)>Math.abs(dx)*1.25?(dz>0?'S':'N'):dx>0?'E':'W';}
+  hen3Draw(x,y,h.caught?'caught':f===2?'peck':t-c.at<.12?'walk':'stand',f===2&&!h.caught?side:c.d,t-c.at<.12&&f!==2&&!h.caught?c.g:t+i*.7,{coat:i});}
+
 function crt3Load(who){const L=CRT3_FILES[who];let left=L.length;
   const all=()=>{if(who==='hollow'){if(!SPR.hollow||!SPR.scarecrow)return;if(crt3Seen()){setTimeout(all,300);return;}crt3HollowIn();}else CRT3.on[who]=1;};
   for(const f of L){const src=crt3Src(f),im=new Image();im.onload=()=>{IMG[src]=im;if(!--left)all();};
@@ -94,6 +108,8 @@ if(V3.on){
   {const _d=crwDraw;crwDraw=function(X,Y,pose,dir,h,...r){if(CRT3.on.crow){const px=X-sx(P.x);if(pose==='look')dir=-dir;else if(h>0&&h<5&&/^fly/.test(pose))pose='push';
     else if(!(h>0)&&(pose==='perch'||pose==='peck')&&!S.room&&Math.hypot(px,Y-sz(P.z))<3.8*PPM){pose='crouch';dir=px>=0?1:-1;}}return _d.call(this,X,Y,pose,dir,h,...r);};}
   {const _l=lifeLight;lifeLight=function(t,L){const r=_l.apply(this,arguments);for(const q of TUCK3_TAG)glowAt(q[0],q[1],q[2],[255,196,104],L*q[3]);TUCK3_TAG.length=0;return r;};}
+  // (the hens: only once their pictures are installed, which puts them in the table; until then today's)
+  if(CRT3_T.hen){CRT3_FILES.hen=['hen'];const _s=drawSpr;drawSpr=function(name,x,y,clip,dir,f,o){if(name==='chicken'&&CRT3.on.hen)return hen3For(x,y,f,o||{});return _s.apply(this,arguments);};}
   for(const who of Object.keys(CRT3_FILES))crt3Load(who);
   v3Part('creatures3');
 }
