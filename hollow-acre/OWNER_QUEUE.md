@@ -871,3 +871,9 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   89. THE PATTERN FOR REAL ARMS is Gideon (men's group, 0434e624): HOLD, RAISE and GIVE, standing and seated, each as two frames (the person, then the hand
       alone) so that a scene puts the thing between them. Hanging things get a drawn wire or handle and hang clear of the arm; GIVE facing us is an open
       hand. Order: Hollis, Hale, Silas, Otto; Caitlyn and Agnes (their sits first, for the Supper), Everett with his notebook, June with the button.
+  90. ATTRACTIVE FIRST (the owner: "You need to make them attractive not ugly and deformed"). Seen side by side the cause was plain, and no critic had been
+      asked about it: our townswomen have slit eyes under heavy brows, drawn noses, wide dark mouths, square jaws, thick necks and broad shoulders; the
+      player has none of that and looks good. So before any critic scores the pixels, a person must be good to look at and sound in the limbs, beside the
+      player and beside the reference. The women are redrawn on the player's own head and body (big eyes with a dark lash line, hardly a nose, a small
+      mouth, hair that frames a small face); age shows in hair, clothes and posture. Chat portraits start from a posed drawing that is already attractive
+      and right in its anatomy, seen large, before a pixel is typed; Caitlyn's round 2 (5.5 and 5.5 against 8 to 8.5) is thrown away, not patched.

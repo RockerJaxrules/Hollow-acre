@@ -56,6 +56,15 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - "too gritty" / "over gritty": no speckle, no single-pixel noise as texture, no checkerboard dither. Wear is drawn as
   shapes (a patch, a streak, a moss line), never as sprinkled pixels.
 - "too close to Stardew" / "make it darker, more detail, more like before": moodier values, more hand detail, not candy.
+- **[OWNER, read this before drawing any person]** "You need to make them attractive not ugly and deformed." What made ours ugly beside
+  the reference and beside our own player, measured at 1x: eyes 2 to 3 px tall with a lid across the iris (theirs and the player's: 4 to 5 px,
+  the whole iris, a dark lash line 5 px wide over it, white and one light); a nose drawn as a dark stroke (theirs: none, at most one
+  soft shade); a mouth 5 to 7 px wide with dark corners (theirs: 2 to 3 px, 1 px tall, a soft red); a wide forehead and square jaw (theirs:
+  hair over the forehead and both cheeks, a face opening of 14 to 16 px, a soft small chin); a neck like a post (2 px of it show in front,
+  and side on it stays under the hair); shoulders as wide as the head or wider (a woman's stay narrower than her hair). In a big portrait: a
+  body without shoulders, waist or hips, an arm the same width from elbow to hand, a claw for a hand. THE GATE: put the person at 1x and 6x
+  beside the player and four people of the reference BEFORE critics see them, and ask: would I like to look at this face? Is every joint
+  where a joint is? If not, redraw the head or the pose; don't polish it.
 - "all the young hot women are meant to have decent cleavage in their normal and chat sprites", and on
   Dec 23 "the young adult ones not children obviously but realistic": Caitlyn (25), June (26), Iris (38) and Nell (39) show an open
   or low neckline, natural proportions, everyday clothes, in BOTH their walking sprites and their chat portraits. Cora, Tess and
