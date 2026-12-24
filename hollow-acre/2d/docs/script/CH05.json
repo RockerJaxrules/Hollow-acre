@@ -3865,16 +3865,12 @@
     "(Turn the page.)"
    ],
    [
-    "*",
-    "Another page. *Stonemason. Cook. Drover. Widow, can sew.* Under *Called*: *Oct. Oct. Oct. Oct.* The square of sun has moved."
-   ],
-   [
     "?",
     "They signed themselves in."
    ],
    [
     "*",
-    "Another page. *Clerk. Groom. Cook. Will do anything.* Under *Called*: *Oct. Oct. Oct. Oct.* The square of sun has moved."
+    "Another page. *Stonemason. Cook. Drover. Widow, can sew. Will do anything.* Under *Called*: *Oct. Oct. Oct. Oct.* The square of sun has moved."
    ],
    [
     "*",
@@ -4231,16 +4227,24 @@
     "Ada. Hold out your hands."
    ],
    [
-    "*",
-    "He puts it in them. She turns it over. She finds the strap, and the place where it was mended. | pose: ada hold (shoe) | pose: lyle give (shoe)"
+    "r",
+    "lyle",
+    "neutral",
+    "(He puts it in them. She turns it over. She finds the strap, and the place where it was mended.)",
+    null,
+    "give (shoe)"
    ],
    [
     "?",
     "I think it’s her size."
    ],
    [
-    "*",
-    "He sees her feet, and then he sees her face. He sits down on the step and puts it in her hands. She turns it over. | pose: ada hold (shoe) | pose: lyle give (shoe)"
+    "r",
+    "lyle",
+    "afraid",
+    "(He sees her feet, and then he sees her face. He sits down on the step and puts it in her hands.)",
+    null,
+    "give (shoe)"
    ],
    [
     "l",

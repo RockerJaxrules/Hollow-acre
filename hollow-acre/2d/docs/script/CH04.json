@@ -2230,16 +2230,23 @@
     "Grandpa?"
    ],
    [
-    "*",
-    "He shakes his head, slowly. He puts one finger up beside his face, where you can see it, to where his lips would be. | pose: elias raise (one finger)"
+    "r",
+    "elias",
+    "neutral",
+    "(He shakes his head, slowly. He puts one finger up beside his face, to where his lips would be.)",
+    null,
+    "raise (one finger)"
    ],
    [
     "?",
     "(Say nothing.)"
    ],
    [
-    "*",
-    "He nods. He’s pleased. You can tell from the hat."
+    "r",
+    "elias",
+    "neutral",
+    "(He nods. He’s pleased. You can tell from the hat.)",
+    null
    ],
    [
     "*",

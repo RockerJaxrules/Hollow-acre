@@ -16,7 +16,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm'),{execFileSync}=requ
 const R=path.join(__dirname,'..','..'),SRC=path.join(R,'src'),A=process.argv.slice(2),TODAY=A.includes('--today'),V=A.includes('--v');
 const read=f=>fs.readFileSync(path.join(SRC,f),'utf8'),files=fs.readdirSync(SRC).filter(f=>f.endsWith('.js')),ALL=files.map(f=>[f,read(f)]);
 const NEEDS=fs.existsSync(path.join(R,'docs/script/NEEDS.md'))?fs.readFileSync(path.join(R,'docs/script/NEEDS.md'),'utf8'):'';
-const chapters=A.filter(a=>!a.startsWith('--')),NAMES=chapters.length?chapters:fs.readdirSync(path.join(R,'docs/script')).filter(f=>/^CH\d+\.q\.json$/.test(f)).map(f=>f.slice(0,4)).sort();
+const chapters=A.filter(a=>!a.startsWith('--')),NAMES=chapters.length?chapters:fs.readdirSync(path.join(R,'docs/script')).filter(f=>/^[A-Z]+\d*\.q\.json$/.test(f)).map(f=>f.slice(0,-7)).sort((a,b)=>/^CH/.test(b)-/^CH/.test(a)||(a==='EPILOGUE')-(b==='EPILOGUE')||(a<b?-1:1));
 const table=n=>{try{return JSON.parse(execFileSync('python3',['-c',`import sys,json;sys.path.insert(0,${JSON.stringify(__dirname)});import mkscript as m;print(json.dumps(m.build(${JSON.stringify(n)},m.index()),ensure_ascii=False))`],{encoding:'utf8',maxBuffer:1<<26,stdio:['ignore','pipe','pipe']}));}
   catch(e){return {err:String(e.stderr||e).trim().split('\n').slice(-12).join('\n    ')};}};
 const uniq=L=>[...new Set(L)],arr=v=>Array.isArray(v)?v:[v];
@@ -102,6 +102,7 @@ function make(W,c,q,built){if(!c)return true;if(Array.isArray(c))return c.some(x
     if(k==='item'){for(const i in v){if(COMMON.test(i)||CODE.has(i))W.items[i]=Math.max(W.items[i]|0,v[i]);else if((W.items[i]|0)<v[i])ok=false;if(i==='P:')W.fill(v[i]);}continue;}
     if(k==='ripe'){W.facts['ripe.'+v]=1;continue;}if(k==='thing'||k==='house'){W.facts[k+'.'+v[0]]=Math.max(W.facts[k+'.'+v[0]]|0,v[1]);continue;}if(k==='bench'){W.facts['bench.'+v]=1;continue;}
     if(k==='more'){for(const j in v)W.facts['more.'+j+'.'+W.run('cp3S().start')+'.'+v[j]]=1;continue;}if(k==='near'){W.run(`(()=>{const p=cp3Pos(__c.near[0]);S.room=cp3Room(__c.near[0]);P.x=p.x;P.z=p.z;})()`);continue;}
+    if(k==='ship'&&has&&!W.newc.has(k)){W.run('S.shipped=Math.max(S.shipped|0,__c.ship)');continue;}
     if(k==='seen'){W.run(`cp3S().seen[__c.seen]=S.day`);continue;}
     if(!has||W.newc.has(k)){W.unknown.add('word '+k);if(!built(k)){ok=false;continue;}if(!has){W.newc.add(k);W.has.c.push(k);W.run(`CP3_C[${JSON.stringify(k)}]=${NEWC[k]||`v=>typeof v==='number'?(W.facts[${JSON.stringify(k)}]||0)>=v:!!W.facts[${JSON.stringify(k)}+'.'+JSON.stringify(v)]`}`);if(W.run('cp3Is(__c,__q)'))continue;}
       if(NEWC[k]){ok=false;continue;}if(typeof v==='number')W.facts[k]=Math.max(W.facts[k]|0,v);else W.facts[k+'.'+JSON.stringify(v)]=1;continue;}
