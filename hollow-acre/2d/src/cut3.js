@@ -17,7 +17,7 @@
    Tap, click, Space, Enter, E or A: on. Hold Esc, Start or the button: skip. Tap Esc, P, or the pause button: pause; so does leaving the
    page. ================= */
 const CUT3={scenes:{},sets:{},wides:{},cur:null,ui:null,black:0,speed:1,auto:0,pick:0,manual:false,skins:new Map(),errs:0};
-const CUT3_POSE={hold:['hold',[0],.3],raise:['raise',[0],.3],reach:['slash',[1,2],.14],kneel:['slash',[1,2,3],.16],earth:['slash',[1,2,3,3,2,1,0],.17,1],up:['hurt',[0,1,0,1],.3],point:['hurt',[1],.2],hush:['spellcast',[0],.2],clasp:['hurt',[4],.2],blow:['slash',[0,1,2,3,4,5],.075,1],play:['idle',[0,1,2,3],.4],fiddle:['idle',[0,1,2,3],.4],free:['idle',[0,1,2,3],.4],
+const CUT3_POSE={hold:['hold',[0],.3],lift:['lift',[0],.3],lamp:['lamp',[0],.3],both:['both',[0],.3],raise:['raise',[0],.3],sithold:['sit',[0,1],.9],sitlift:['sit',[0,1],.9],sitraise:['sit',[0,1],.9],sitlamp:['sit',[0,1],.9],sitboth:['sit',[0,1],.9],sitgive:['sit',[0,1],.9],reach:['slash',[1,2],.14],kneel:['slash',[1,2,3],.16],earth:['slash',[1,2,3,3,2,1,0],.17,1],up:['hurt',[0,1,0,1],.3],point:['hurt',[1],.2],hush:['spellcast',[0],.2],clasp:['hurt',[4],.2],blow:['slash',[0,1,2,3,4,5],.075,1],play:['idle',[0,1,2,3],.4],fiddle:['idle',[0,1,2,3],.4],free:['idle',[0,1,2,3],.4],
   head:['spellcast',[1,2,3],.16],sit:['sit',[0,1],.9],give:['slash',[1],.2],eat:['slash',[0,0,0,0,1,1,0,0,0],.28],push:['thrust',[1,2,3,4],.12],write:['spellcast',[0,1],.35]};
 const cut3E={lin:u=>u,io:u=>u*u*(3-2*u),out:u=>1-(1-u)*(1-u)*(1-u),in:u=>u*u*u,soft:u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2};
 const cut3Cl=(v,a,b)=>v<a?a:v>b?b:v,cut3Dir=(dx,dz)=>Math.abs(dx)>Math.abs(dz)*1.05?(dx>0?'E':'W'):(dz>0?'S':'N');
@@ -156,7 +156,9 @@ function cut3Set(C,n){const D=CUT3.sets[n];if(!D)throw new Error('no set '+n);C.
 function cut3Actor(C,id,a){const o=C.act[id]={id,s:a.s||(id==='you'?'farmer':id),x:a.at?a.at[0]:0,z:a.at?a.at[1]:0,dir:a.at&&a.at[2]||'S',clip:'idle',t:Math.random()*3,path:null,sp:a.sp||1.5,d:0,ph:Math.random()*4,pose:null,emo:null,
     hold:a.hold||null,vis:a.vis!==false,skin:a.skin||null,lift:a.lift||0,alpha:a.alpha===undefined?1:a.alpha,sh:a.sh!==false};
   for(const k in a)if(!(k in o)&&k!=='at')o[k]=a[k];if(a.pose)cut3Pose(o,a.pose);return o;}
-function cut3Pose(a,p){if(!p){a.pose=null;return;}const q=typeof p==='string'?CUT3_POSE[p]:p;if(!q)return;a.pose={c:q[0],f:q[1],sp:q[2]||.15,once:q[3]||0,t:0,n:typeof p==='string'?p:''};}
+// (someone seated who is asked to hold, raise or give does it from the chair. An arm goes up, and comes down again, by way of `lift`: cut3Stg)
+function cut3Pose(a,p){const o=a.pose,was=o&&/raise$/.test(o.n)?o.n.replace('raise','lift'):'';if(!p){a.pose=null;if(was&&!/^sit/.test(was)&&cut3Able(a.id,was)){cut3Pose(a,was);a.pose.end=.13;}return;}
+  if(o&&/^sit/.test(o.n)&&/^(hold|lift|raise|give|both)$/.test(p))p='sit'+p;const q=typeof p==='string'?CUT3_POSE[p]:p;if(!q)return;a.pose={c:q[0],f:q[1],sp:q[2]||.15,once:q[3]||0,t:0,n:typeof p==='string'?p:'',from:was};}
 const cut3XZ=(C,p)=>typeof p==='string'?(C.act[p]?[C.act[p].x,C.act[p].z]:(C.set&&C.set.marks&&C.set.marks[p])||[0,0]):p;
 // a beat: everything it names starts now
 function cut3Beat(C){C.i++;C.bt=0;const b=C.beats[C.i];if(!b){cut3End(false);return;}C.b=b;
@@ -263,7 +265,7 @@ function cut3Step(C,dt){C.t+=dt;C.pt+=dt;if(C.pre&&C.pre.length&&C.phase==='play
     else{s.wt+=dt;if((s.go||(CUT3.auto&&s.wt>CUT3.auto))&&cut3Free(C))cut3Beat(C);}}
   else if(C.ask){C.askT+=dt;if(CUT3.auto&&C.askT>CUT3.auto)cut3Answer(Math.min(CUT3.pick,C.ask.length-1));}
   else{let n=0;while(CUT3.cur===C&&C.phase==='play'&&!C.say&&!C.ask&&cut3Free(C)&&n++<60)cut3Beat(C);}}
-function cut3Move(a,dt){a.t+=dt;if(a.pose){a.pose.t+=dt;if(a.pose.once&&a.pose.t>a.pose.sp*a.pose.f.length)a.pose=null;}if(a.emo){a.emo.t+=dt;if(a.emo.t>2.2)a.emo=null;}
+function cut3Move(a,dt){a.t+=dt;if(a.pose){a.pose.t+=dt;if(a.pose.once&&a.pose.t>a.pose.sp*a.pose.f.length||a.pose.end&&a.pose.t>a.pose.end)a.pose=null;}if(a.emo){a.emo.t+=dt;if(a.emo.t>2.2)a.emo=null;}
   if(!a.path)return;let left=a.sp*dt,go=true;while(left>0&&a.path&&go){const q=a.path[0],dx=q[0]-a.x,dz=q[1]-a.z,d=Math.hypot(dx,dz);
     if(d<=left+1e-6){a.x=q[0];a.z=q[1];a.d+=d;left-=d;if(q[2])a.dir=q[2];a.path.shift();if(!a.path.length){a.path=null;a.clip='idle';if(a.face)a.dir=a.face;if(a.then){const f=a.then;a.then=null;f(a);}go=false;}}
     else{a.x+=dx/d*left;a.z+=dz/d*left;a.d+=left;a.dir=cut3Dir(dx,dz);left=0;a.clip=a.sp>3.2?'run':'walk';}}}
@@ -355,25 +357,36 @@ const cut3Flick=t=>.94+.04*Math.sin(t*9.7)+.03*Math.sin(t*23.1+1);
 const cut3Has=n=>{const m=n&&SPR[n],im=m&&m.clips&&IMG[m.src];return !!(im&&im.width);};
 function cut3Person(id,black){const T=CUT3.people||(typeof PEOPLE3!=='undefined'?PEOPLE3:null),o=T&&T[id];if(!o||!cut3Has(o.s))return null;const b=!!black&&cut3Has(o.black);return Object.assign({},o,{use:b?o.black:o.s,black:b});}
 // ---- the owner's rule (OWNER_QUEUE 87): a person's arms are the ones drawn in their own sheet, and nothing is drawn beside a hand that isn't holding it.
-// So a scene ASKS: pose:{mae:'hold'} (a fist before the chest), 'raise' (the arm up), 'give' (the arm out), and hold:{mae:CUT3_H.plate} for the thing. Whoever's
-// sheet has the pose gets both; whoever's hasn't stands as they were, without the thing. It takes one line in people3.js, and no scene is touched:
-//   clips:{hold:{N:[row,frames],W:[..],S:[..],E:[..]}},poses:{hold:['hold',[0],.3]},hand:{S:[x,y],N:..,E:..,W:..,hold:{S:[x,y],N:..,E:..,W:..}}
-// hand.hold: where the fist is in that pose, from the feet (a list of them, [[x,y],[x,y]], if it moves from frame to frame). The player and anyone still on
-// the old sheets: the same three on their own line of SPR. A thing that needs a pose puts its person in it whenever they stand; walking, it isn't seen.
+// So a scene ASKS: pose:{mae:'hold'} (a fist before the chest), 'raise' (the arm up), 'give' (the arm out) or 'both' (two fists before the belly, for a rope), and
+// hold:{mae:CUT3_H.plate} for the thing. Whoever's sheet has the pose gets both; whoever's hasn't stands as they were, without the thing. No scene is touched when a
+// pose comes in: it is one line in people3.js, `use` (pe3Use there says what is in it, and `people_t.py table <id>` writes it). From it we read, by pose and facing, in
+// px from the feet: hand [x,y], the middle of the fist; hang [x,y,y2], for a lantern, a bag, a bucket: the row its wire lies on over the knuckles, and the row its top is
+// in, plumb below; pair [x,y,x2,y2], both's two fists. A 1 at the end of any: that hand is on their far side. Four frames on in the same row is the hand alone. So it is
+// drawn: the person, the thing, the hand alone, the wire over it; or, on the far side, the thing and then the person. (A sheet with poses and no hand of its own, where
+// hand[pose][facing] may be a list, a place for each frame: the thing, then 5x5 px of the person again at the fist; facing N, the thing first)
 const cut3Sheet=id=>cut3Person(id)||SPR[id==='you'?'farmer':id]||null,cut3Able=(id,p)=>{const o=p&&cut3Sheet(id);return !!(o&&o.poses&&o.poses[p]&&o.hand&&o.hand[p]);};
-const cut3Hand=a=>{const o=a&&a.id&&cut3Sheet(a.id),h=o&&o.hand||CUT3_HAND,p=a.pose&&h[a.pose.n],q=p&&(p[a.dir]||p.S);if(q)return typeof q[0]==='number'?q:q[Math.min(q.length-1,a.pose.i||0)];return h[a.dir]||CUT3_HAND[a.dir]||CUT3_HAND.S;};
+// where that hand is now: k 'hang' or 'pair' for those lists (where a sheet has none, its hand)
+function cut3Hand(a,k){const o=a&&a.id&&cut3Sheet(a.id),h=o&&o.hand||CUT3_HAND,n=a.pose&&cut3Stg(a,o),T=n&&(k&&o&&o[k]&&o[k][n]||h[n]),q=T&&(T[a.dir]||T.S);if(q)return typeof q[0]==='number'?q:q[Math.min(q.length-1,a.pose.i||0)];return h[a.dir]||CUT3_HAND[a.dir]||CUT3_HAND.S;}
+// the pose as it is this moment: on its way up or down an arm is half raised for an eighth of a second. What hangs is never raised beside the head: it is held
+// further out (`lamp`), or low until somebody has drawn that
+function cut3Stg(a,o){const p=a.pose,n=p.n,P=o&&o.poses;if(!P||!n)return n;const up=/raise$/.test(n);if(a.hold&&a.hold.on)return up?[n.replace('raise','lamp'),n.replace('raise','hold'),n].find(q=>P[q])||n:n;const l=up?n.replace('raise','lift'):p.from;return p.t<.13&&l&&P[l]?l:n;}
+const cut3Far=(a,k)=>{const o=a.id&&cut3Sheet(a.id),h=cut3Hand(a,k);return o&&o.hang&&a.pose?h[h.length-1]===1:a.dir==='N';};   // the thing goes behind them (every y in the lists is above the feet, less than 0)
+// their own fingers, over what they hold
+function cut3Fingers(g,a,nm,x,y,c,d,f){if(/^(use|sup)2?$/.test(c)){if(f<4)drawSpr(nm,x,y,c,d,f+4,{ctx:g});return;}const q=cut3Hand(a);g.save();g.beginPath();g.rect(Math.round(x+q[0])-2,Math.round(y+q[1])-2,5,5);g.clip();drawSpr(nm,x,y,c,d,f,{ctx:g});g.restore();}
+// the same, for something a scene draws over them by itself (the ropes at the grave)
+function cut3Grasp(g,a,x,y,C){const own=cut3Person(a.id,a.skin==='black');if(own)cut3Fingers(g,a,own.use,x,y,...cut3FrmOwn(a,own,C));}
 // is this pose really in their sheet (then the arms are where it puts them)? And a hand that hangs down free, for a lantern: not where they're folded in the
 // drawing, or have something in them already
 const cut3Posed=a=>{const o=a.pose&&cut3Sheet(a.id);if(!o)return false;const F=(o.use?SPR[o.use]:o).clips||{};return !!(o.poses&&o.poses[a.pose.n]||F[a.pose.c]);};
 const CUT3_FULL=['agnes','dunn','quinn','hollis','corwin','june'],cut3Hangs=a=>!!a.id&&!CUT3_FULL.includes(a.id)&&!cut3Posed(a);
-function cut3FrmOwn(a,o,C){const F=SPR[o.use].clips,w=o.walk||[1,8],n=o.idle&&F.idle?o.idle:null;let c,f;const p=a.pose,q=p&&(o.poses&&o.poses[p.n]||(F[p.c]?[p.c,p.f,p.sp]:null));
+function cut3FrmOwn(a,o,C){const F=SPR[o.use].clips,w=o.walk||[1,8],n=o.idle&&F.idle?o.idle:null;let c,f;const p=a.pose,q=p&&(o.poses&&o.poses[cut3Stg(a,o)]||(F[p.c]?[p.c,p.f,p.sp]:null));
   if(q&&F[q[0]]){c=q[0];const L=q[1],j=Math.floor(p.t/(q[2]||.2)),i=p.once||p.n==='kneel'||p.n==='head'?Math.min(L.length-1,j):j%L.length;f=L[i];p.i=i;}
   else if((a.clip==='walk'||a.clip==='run')&&F.walk){c='walk';f=w[0]+Math.floor(a.d*(o.fpm||5.4))%w[1];}
   else if(n){c='idle';const i=Math.floor(a.t*n[1]+a.ph);f=i%n[0];if(n[0]===4&&f===3&&Math.floor(i/4)%3)f=0;}else{c='walk';f=0;}
   const k=F[c]||F.walk,d=k[a.dir]?a.dir:'S';return [c,d,f%(k[d]||[0,1])[1]];}
 
 // ---- one person
-function cut3Frm(a,m,C){const F=m.clips;let c,f;const Q=a.pose&&m.poses&&m.poses[a.pose.n];if(Q&&F[Q[0]]){c=Q[0];const L=Q[1],i=Math.floor(a.pose.t/(Q[2]||.2))%L.length;f=L[i];a.pose.i=i;}
+function cut3Frm(a,m,C){const F=m.clips;let c,f;const Q=a.pose&&m.poses&&m.poses[cut3Stg(a,m)];if(Q&&F[Q[0]]){c=Q[0];const L=Q[1],i=Math.floor(a.pose.t/(Q[2]||.2))%L.length;f=L[i];a.pose.i=i;}
   else if(a.pose&&F[a.pose.c]){c=a.pose.c;const p=a.pose,i=Math.floor(p.t/p.sp);f=p.f[p.once?Math.min(p.f.length-1,i):p.f.length>2&&(p.n==='kneel'||p.n==='head')?Math.min(p.f.length-1,i):i%p.f.length];}
   else if(a.clip==='run'&&F.run){c='run';f=1+Math.floor(a.d*3.4)%8;}else if(a.clip==='walk'||a.clip==='run'){c='walk';f=1+Math.floor(a.d*5.4)%8;}else{c=F.idle?'idle':'walk';f=c==='idle'?Math.floor(a.t*(1.6+a.ph*.12)+a.ph)%4:0;}
   const q=F[c]||F.idle||F.walk,d=q[a.dir]?a.dir:'S';return [c,d,f%(q[d]||[0,1])[1]];}
@@ -385,7 +398,7 @@ function cut3Who(g,a,x,y,C){if(a.draw){a.draw(g,x,y,C.t,C,a);return;}const own=a
   const sk=a.skin&&!(own&&(own.black||m.fw!==48))?cut3Skin(nm,a.skin):null;if(sk){const r=(m.clips[c][d]||m.clips[c].S)[0],q=sk.rows[r];if(q!==undefined){if(a.alpha<1)g.globalAlpha=a.alpha;g.drawImage(sk.c,f*m.fw,q*m.fh,m.fw,m.fh,Math.round(x-m.ax),Math.round(y-m.ay),m.fw,m.fh);g.globalAlpha=1;}else drawSpr(nm,x,y,c,d,f,{ctx:g});}
   else drawSpr(nm,x,y,c,d,f,a.alpha<1?{ctx:g,alpha:a.alpha}:{ctx:g});
   if(h&&h.front)h.front(g,x,y,C,a,d,f);
-  if(ask&&d!=='N'&&a.pose&&cut3Able(a.id,a.pose.n)){const q=cut3Hand(a);g.save();g.beginPath();g.rect(Math.round(x+q[0])-2,Math.round(y+q[1])-2,5,5);g.clip();drawSpr(nm,x,y,c,d,f,{ctx:g});g.restore();}}   // their own fingers, over what they hold
+  if(h&&(h.need||h.on)&&a.pose&&cut3Able(a.id,a.pose.n)&&!cut3Far(a,h.on&&'hang')){cut3Fingers(g,a,nm,x,y,c,d,f);if(h.over)h.over(g,x,y,C,a);}}
 // clothes for the day: 'black' (mourning), or a function(r,g,b,x,y) -> colour. Skin and hair keep their colours: they are read off the head
 // first. Only the rows a scene plays are made: standing, walking, kneeling and the hand to the chin
 function cut3Skin(s,kind){const key=s+':'+(typeof kind==='string'?kind:kind.n);let k=CUT3.skins.get(key);if(k!==undefined)return k;const m=SPR[s],im=m&&IMG[m.src];if(!im||!m.clips)return null;

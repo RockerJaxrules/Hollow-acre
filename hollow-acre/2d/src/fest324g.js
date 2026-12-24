@@ -366,29 +366,16 @@ MG4ART.anim.dance=function(K,t){// the lantern strings overhead, glowing; couple
     for(let i=0;i<9;i++){const x=16+i*36,y=Math.round(y0+Math.sin(x/320*Math.PI)*sag)+2,b=Math.sin(t*1.7+i)*.12;K.px(x-3,y,7,9,'#a8441a');K.px(x-2,y+1,5,7,'#f0a040');K.px(x-1,y+2,3,4,'#ffe090');K.glow(x,y+4,22,'255,180,80',.24+b);}}
   const g=K.g,PAIRS=[['otto','orla'],['hob','tess'],['gideon','iris']];
   const body=(id,dir,f,x,y)=>{const m=SPR[id],im=m&&IMG[m.src];if(!im||!im.complete)return false;const C=m.clips||{};const row=((C.walk||{})[dir]||[3,9]);g.drawImage(im,(f%row[1])*m.fw,row[0]*m.fh,m.fw,m.fh,Math.round(x-m.ax),Math.round(y-m.ay),m.fw,m.fh);return true;};
-  PAIRS.forEach(([a,b],i)=>{const cx=62+i*98,ph=(t*.5+i*.37)%4,turn=ph>3.4?(ph-3.4)/.6:0,sw=Math.sin(t*2.6+i)*2,f=Math.floor(t*6+i*3);
-    const side=turn>0?Math.cos(turn*Math.PI):1;const y=104;   // every few bars they turn once round each other
-    const gap=i===0?15:14,xa=cx-gap*side+sw,xb=cx+gap*side+sw;   // a half-step between partners (the old pair stood so close they read as a hug)
-const da=side>0?'E':'W',db=side>0?'W':'E';
-    K.shadow(cx,y+1,26,3,.35);if(body(a,da,f,xa,y)&&body(b,db,f+4,xb,y)){const L=Math.min(xa,xb),R=Math.max(xa,xb),hy=y-15+Math.round(Math.sin(t*2.6+i)*.6);
-      // the hold: each partner's near arm, in their own sleeve, reaching to clasped hands at chest height between them
-      f2Arm(K,L+4,y-19,cx-1,hy,f2Sleeve(xa<xb?a:b));f2Arm(K,R-4,y-19,cx+1,hy,f2Sleeve(xa<xb?b:a));K.px(cx-2,hy-1,4,3,'#3a2414');K.px(cx-1,hy-1,2,2,'#e8b890');K.px(cx-1,hy-1,1,1,'#f6d0a8');}});};
-// an arm as thick as the dancers' own (3 px of sleeve, outlined), bent at the elbow a little below the line to the hands
-function f2Arm(K,x0,y0,x1,y1,c){const ex=Math.round((x0+x1)/2),ey=Math.round(Math.max(y0,y1)+2);const seg=(a,b,cc,dy,th)=>{const n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])));
-    for(let k=0;k<=n;k++){const x=Math.round(a[0]+(b[0]-a[0])*k/n),y=Math.round(a[1]+(b[1]-a[1])*k/n);K.px(x,y+dy,1,th,cc);}};
-  seg([x0,y0],[ex,ey],'#2a1a10',-1,5);seg([ex,ey],[x1,y1],'#2a1a10',-1,5);seg([x0,y0],[ex,ey],c,0,3);seg([ex,ey],[x1,y1],c,0,3);}
-// the colour of someone's sleeve: the commonest strong colour across their chest in the side-facing idle frame
-const F2SL={};function f2Sleeve(id){if(F2SL[id])return F2SL[id];const m=SPR[id],im=m&&IMG[m.src];if(!im||!im.complete||!im.width)return '#6a4a32';
-  try{const C=m.clips||{},row=((C.idle||{}).E||[11,4])[0],c=document.createElement('canvas');c.width=m.fw;c.height=m.fh;const g=c.getContext('2d');g.drawImage(im,0,row*m.fh,m.fw,m.fh,0,0,m.fw,m.fh);
-    const d=g.getImageData(0,0,m.fw,m.fh).data;let top=m.fh,bot=0;for(let y=0;y<m.fh;y++)for(let x=0;x<m.fw;x++)if(d[(y*m.fw+x)*4+3]>8){top=Math.min(top,y);bot=Math.max(bot,y);}
-    const H=bot-top,cnt={};for(let y=Math.round(top+H*.42);y<top+H*.62;y++)for(let x=0;x<m.fw;x++){const i=(y*m.fw+x)*4;if(d[i+3]<200)continue;const r=d[i],gg=d[i+1],b=d[i+2];
-      if(r+gg+b<120)continue;if(r>gg&&gg>b&&r-b>40&&r>170&&gg>120)continue;   /* not outline, not skin */const k=((r>>4)<<8)|((gg>>4)<<4)|(b>>4);cnt[k]=(cnt[k]||0)+1;}
-    let best=null,bn=0;for(const [k,n] of Object.entries(cnt))if(n>bn){bn=n;best=+k;}F2SL[id]=best==null?'#6a4a32':'#'+[best>>8,(best>>4)&15,best&15].map(v=>(v*16+8).toString(16).padStart(2,'0')).join('');}catch(e){F2SL[id]='#6a4a32';}return F2SL[id];}
+  // side by side, stepping in time; every few bars they go once round each other, a hand's width apart. Their hands are where their own sheets have
+  // them: no arm is ever drawn over anybody (the owner's rule)
+  PAIRS.forEach(([a,b],i)=>{const cx=62+i*98,ph=(t*.5+i*1.37)%4,w=ph>3?(ph-3)*2*Math.PI:0,sw=w?0:Math.sin((ph/3)*Math.PI*8)*3,f=Math.floor(t*6+i*3),gap=16,dx=Math.cos(w)*gap,dy=Math.sin(w)*6;
+    const L=[[a,cx-dx+sw,104+dy,f,dx,-dy],[b,cx+dx+sw,104-dy,f+4,-dx,dy]].sort((p,q)=>p[2]-q[2]);   // [who, where, the step, which way their partner is]
+    for(const [id,x,y,k,px,py] of L){K.shadow(Math.round(x),Math.round(y)+1,12,3,.35);body(id,Math.abs(px)>gap*.55?(px>0?'E':'W'):(py>0?'S':'N'),k,x,y);}});};
 MG4ART.LIGHT.dance={x:160,y:30,r:260,c:'255,170,90',a:.3,ember:0};MAMB.dance={bed:['bandpass',420,.4,.014],ev:[[3,()=>A.tone(660+Math.random()*120,.18,'triangle',.012)]]};
 S4.f2dance=(sp,K)=>{const g=K.g,N=16,BEAT=.66,T0=1.6,RX=64,RY=150;
   const notes=Array.from({length:N},(_,i)=>({t:T0+i*BEAT*(i%4===3?1.5:1)+(i>7?.33:0)+(i>11?.2:0),hit:null}));const st={t:0,end:0,score:0,flash:0,hearts:[]};
   // the lanterns come down a string from the overhead rows at the far right, past the end of the line of dancers, and along the
-  // front of the floor to the ring: never across a face or a pair of joined hands
+  // front of the floor to the ring: never across anybody's face
   const DP=[[RX,RY],[288,140],[297,44]],DL1=Math.hypot(DP[1][0]-DP[0][0],DP[1][1]-DP[0][1]),DL2=Math.hypot(DP[2][0]-DP[1][0],DP[2][1]-DP[1][1]);
   const path=u=>{const d=Math.max(0,Math.min(1,u))*(DL1+DL2);if(d<=DL1){const f=d/DL1;return [DP[0][0]+(DP[1][0]-DP[0][0])*f,DP[0][1]+(DP[1][1]-DP[0][1])*f+Math.sin(f*Math.PI)*5];}
     const f=(d-DL1)/DL2;return [DP[1][0]+(DP[2][0]-DP[1][0])*f,DP[1][1]+(DP[2][1]-DP[1][1])*f];};
