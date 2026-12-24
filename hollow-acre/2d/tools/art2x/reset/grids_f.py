@@ -3795,25 +3795,120 @@ B3A_ARMS_N['cannr_out'] = (29, 37, """
 ......o2211o
 ......oooooo
 """)
+# ---- can S and N, the POUR drawn after two concept rounds (concepts_can.py; judge/concept_k2: SC2 6 and ready, NC2 4.5).
+# OWNER: "when characters interacting with object move and use there actual limbs": the arm that holds the can is her own,
+# from the shoulder through an elbow to the fist on the can's handle, in her own sleeve; no hand is drawn on the can.
+#   - facing S the can is in her LEFT hand (the screen's right), side on and wholly against the soil outside her hip:
+#     'cans2_low' (0) the upper arm out to a bent elbow, the forearm hanging to the fist over the level can, carried
+#     low (a straight level arm read as a stick); 'cans2_mid1' (1) the forearm
+#     lifting as the tip begins; 'cans2_mid' (2, 7) the fist coming in; 'cans2_in' (3-6) the arm down her side to the fist
+#     at her hip as the tank stands on its corner. Her other hand stays on her hip (her locked akimbo arm)
+#   - facing N the can is in her RIGHT hand (the screen's right), its spout back in toward her: 'cann2_low' (0) hanging out
+#     beside her hip from a bent elbow; 'cann2_mid' (1, 7) half way; 'cann2_up' (2-6) the elbow low, the forearm up to the
+#     fist on top of the handle, under her chin's height; the arm joins her shoulder under the bob. Her other arm hangs (her
+#     locked easy arm). She holds the can level through the pour (no give of the knees: the water must land on the square)
+# She looks at what she waters: on the pour her head dips a pixel (facing S her eyes go down, her 'down' face); with the
+# full can her hips sit a pixel toward the far leg facing S (0-1; from behind the locked hem leaves no room for it).
+# Facing S her knees give a pixel on 4-5.
+B3A_ARMS_S['cans2_low'] = (29, 37, """
+..ooo..........
+.oRRQooooo.....
+.oTRRRRRRQo....
+..ooRRRRRQQo...
+....ooooRRQQo..
+........oRRQo..
+........oTTQo..
+.........oooooo
+.........o3332o
+.........o3221o
+.........oooooo
+""")
+B3A_ARMS_S['cans2_mid1'] = (29, 37, """
+..ooo......
+.oRRQoo....
+.oTRRQQo...
+..ooTTQQo..
+.....oooooo
+.....o3332o
+.....o3221o
+.....oooooo
+""")
+B3A_ARMS_S['cans2_mid'] = (29, 37, """
+..ooo......
+.oRRQo.....
+.oTRRQo....
+..oRRQQo...
+..oRRQQo...
+...oTRQQo..
+....oTTQo..
+.....oooooo
+.....o3332o
+.....o3221o
+.....oooooo
+""")
+B3A_ARMS_S['cans2_in'] = (29, 37, """
+..ooo.....
+.oRRQo....
+.oTRQo....
+.oRRQQo...
+..oRQQo...
+..oRRQQo..
+...oTRQo..
+...oTTQo..
+....oooooo
+....o3332o
+....o3221o
+....oooooo
+""")
+B3A_ARMS_N['cann2_low'] = (29, 37, """
+..ooo............
+.oRRQoooooo......
+.oTRRRRRRRQoo....
+..ooRRRRRRQQQo...
+....ooooooRQQQo..
+..........oTTQo..
+...........oooooo
+...........o2221o
+...........o2211o
+...........oooooo
+""")
+B3A_ARMS_N['cann2_mid'] = (29, 37, """
+..ooo............
+.oRRQoo..........
+.oTRRQQoo..oooooo
+..ooRRQQQooo2221o
+....ooRRTTQo2211o
+......ooooooooooo
+""")
+B3A_ARMS_N['cann2_up'] = (29, 35, """
+.........oooooooo
+........oTTo2221o
+..ooo..oTTQo2211o
+.oRRQooRRQQoooooo
+.oTRRQRRQQo......
+..oRRRQQQo.......
+...oooooo........
+""")
+_FAR = [(0, 6, 0), (6, 10, 0), (10, 12, -1)]      # the full can: her hips a pixel toward the far leg (the screen's left)
 THRUST_CAN_S = [
-    dict(legs='stance', arms=[('cansl', 'over'), ('cansr_hang', 'over')]),
-    dict(legs='stance', arms=[('cansl', 'over'), ('cansr_lift', 'over')], hair='lag'),
-    dict(legs='stance', arms=[('cansl', 'over'), ('cansr_out', 'over')]),
-    dict(legs='stance', arms=[('cansl', 'over'), ('cansr_out', 'over')], hair='lag'),
-    dict(legs='crouch1', dy=1, arms=[('cansl', 'over'), ('cansr_out', 'over')]),
-    dict(legs='crouch1', dy=1, arms=[('cansl', 'over'), ('cansr_out', 'over', 1)]),
-    dict(legs='stance', arms=[('cansl', 'over'), ('cansr_out', 'over')], hair='lag'),
-    dict(legs='crouch1', dy=1, arms=[('cansl', 'over'), ('cansr_hang', 'over')]),
+    dict(legs='stance', torso=_FAR, arms=[('cansl', 'over'), ('cans2_low', 'over')]),
+    dict(legs='stance', torso=_FAR, arms=[('cansl', 'over'), ('cans2_mid1', 'over')], hair='lag'),
+    dict(legs='stance', arms=[('cansl', 'over'), ('cans2_mid', 'over')]),
+    dict(legs='stance', head=(0, 1), face='down', arms=[('cansl', 'over'), ('cans2_in', 'over')], hair='lag'),
+    dict(legs='crouch1', dy=1, head=(0, 1), face='down', arms=[('cansl', 'over'), ('cans2_in', 'over')]),
+    dict(legs='crouch1', dy=1, head=(0, 1), face='down', arms=[('cansl', 'over'), ('cans2_in', 'over')]),
+    dict(legs='stance', head=(0, 1), face='down', arms=[('cansl', 'over'), ('cans2_in', 'over')], hair='lag'),
+    dict(legs='stance', arms=[('cansl', 'over'), ('cans2_mid', 'over')]),
 ]
 THRUST_CAN_N = [
-    dict(legs='stance', arms=[('cannl', 'over'), ('cannr_hang', 'over')]),
-    dict(legs='stance', arms=[('cannl', 'over'), ('cannr_lift', 'over')], hair='lag'),
-    dict(legs='stance', arms=[('cannl', 'over'), ('cannr_out', 'over')]),
-    dict(legs='stance', arms=[('cannl', 'over'), ('cannr_out', 'over')], hair='lag'),
-    dict(legs='crouch1', dy=1, arms=[('cannl', 'over'), ('cannr_out', 'over')]),
-    dict(legs='crouch1', dy=1, arms=[('cannl', 'over'), ('cannr_out', 'over', 1)]),
-    dict(legs='stance', arms=[('cannl', 'over'), ('cannr_out', 'over')], hair='lag'),
-    dict(legs='crouch1', dy=1, arms=[('cannl', 'over'), ('cannr_hang', 'over')]),
+    dict(legs='stance', arms=[('cannl', 'over'), ('cann2_low', 'over')]),
+    dict(legs='stance', arms=[('cannl', 'over'), ('cann2_mid', 'over')], hair='lag'),
+    dict(legs='stance', arms=[('cannl', 'over'), ('cann2_up', 'over')]),
+    dict(legs='stance', head=(0, 1), arms=[('cannl', 'over'), ('cann2_up', 'over')], hair='lag'),
+    dict(legs='stance', head=(0, 1), arms=[('cannl', 'over'), ('cann2_up', 'over')]),
+    dict(legs='stance', head=(0, 1), arms=[('cannl', 'over'), ('cann2_up', 'over')]),
+    dict(legs='stance', head=(0, 1), arms=[('cannl', 'over'), ('cann2_up', 'over')], hair='lag'),
+    dict(legs='stance', arms=[('cannl', 'over'), ('cann2_mid', 'over')]),
 ]
 
 # ---- slash S: the crouch to the ground (main.js grabFrame and plantFx; farmer.json's hand points: 0 standing, 1 the

@@ -7923,3 +7923,24 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   and the fist is closed round nothing: the thing goes over the person, the hand alone over the thing.
 - [P3 town's men, poses] What hangs, hangs plumb below the fist, a few px of wire over the knuckles. For that the raised forearm leans out 5 or 6 px, or the lantern hides it.
 - [P3 town's men, poses] An arm turned to the other side: mirror it, and keep the light only inside each stretch of sleeve or skin. Kept along the whole row, the skin ends up at the elbow.
+- [P1 B4 can facing S and N, concepts r2 critic: SC2 6 and ready, SD 5; NC2 4.5 not ready, ND 4] **The staging that kept
+  the whole can against the ground won in both facings; the deeper tip and the half-hidden can lost**: SC2 (about 50
+  degrees, the kink kept) beat SD (70 degrees, tank and spout one bar), and NC2 (the whole can at her right) beat ND (the
+  tank behind her). What held NC2 back was the ARM, not the can: at the ready no handle eye and the spout lost under her
+  arm (a bag); the level arm a shelf, then a wing on the tank **[repeated: axe S r4 "the folded arm one level pale bar"]**.
+- [P1 B4 can S and N pixels r1, my own notes] **The 48 px frame decides the can's views facing S and N**: beside her body
+  17 columns are left, and the locked side view is 19-20 wide, so tipped beside her boot its rose lies on the boot or its
+  tank leaves the frame. Facing S the spout was typed 3 px shorter (the can turned a little toward the camera); from
+  behind the tank is 11 wide with its outline and the spout a stub. Count the columns before choosing a view.
+- [P1 B4 can S and N pixels r1, my own notes] **Draw for the engine's own stream**: facing S it ends at the square's
+  middle + 3 whatever the rose's column, on a path that goes sideways first, so from a rose beside her boot it arcs in
+  under her soles: right for a spout that points in, as long as the rose's mouth is at her soles' height (rows 59-60)
+  and not at her shin. Facing N it ends 3 px right of the tip and 6 below, toward a tank that stands right of the rose:
+  the fist on top of the handle, the rose's mouth and where the water lands are tied (the mouth 5 rows under the fist's
+  bottom row, the puddle 6 under the mouth), so a fist under her chin's height and a puddle inside the square's line
+  leave one row to spare, and only a level spout fits.
+- [P1 B4 can S and N pixels r1, my own notes] **An arm drawn straight from shoulder to fist is a stick; give it its
+  elbow** [OWNER Dec 24: people use their own limbs]: the upper arm out to an elbow and the forearm hanging to the fist
+  (the carry), or the elbow low and the forearm up to the fist on the handle (the raised can), each in three rows of
+  sleeve with the cuff at the wrist; from behind it joins the shoulder under the bob. A hip band moved a pixel toward
+  the far leg carries the full can's weight facing S; from behind the locked hem leaves a bare pixel there (lint).

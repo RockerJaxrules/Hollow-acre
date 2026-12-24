@@ -264,7 +264,9 @@ Small studies of the basic forms everything is built from. Draw one, critique it
   her waist, today's engine numbers) and ND (carried at her side, swung in front of her, the spout out past her side).
   The water in the engine's own colours (stream(), toolfx.js waterStream ported), flowing in the GIFs; a contact sheet
   per option with two onion skins. check2 holds the rulings (the landing inside the strip, the spout down on the pour, no
-  snap, the stream off her figure). My pick: SC2 facing S, NC2 facing N. Verdict: pending.
+  snap, the stream off her figure). My pick: SC2 facing S, NC2 facing N. Verdict (one blind critic): SC2 6, picked and
+  READY for pixels; SD 5; NC2 4.5, picked, not ready (a bag at the ready, the level arm a shelf, a wing on the tank, the
+  puddle on or under the square's line); ND 4. Both facings went to pixels as one round (judge/can_SN_r1), the arm her own.
 - **24, m1** (the man's HEAD, restarted concept-first after nine polish rounds, a drill and a costume redesign held him at
   7.5; OWNER_QUEUE decisions 1, 2, 8 and 29): four heads on his parked body, idle S and E, in three values plus skin and
   the same pixels in flat colour (`tools/art2x/reset/concepts_man_head.py`; `review <folder>` builds

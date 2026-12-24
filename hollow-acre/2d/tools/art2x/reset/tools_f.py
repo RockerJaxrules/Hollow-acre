@@ -2525,10 +2525,82 @@ osssssssssso...
 ..ooooooooo...."""
 _CV_TIP.update({_CS0: (5, 6), _CS50: (5, 9), _CN0: (11, 1), _CN50: (13, 4)})
 # (view, origin) per frame; every view the front part (the can hangs at her side, over her hip)
-_CS = [(_CS0, (28, 48)), (_CS0, (28, 46)), (_CS0, (29, 47)), (_CS50, (29, 47)), (_CS50, (29, 48)), (_CS50, (29, 49)),
-       (_CS50, (29, 47)), (_CS0, (28, 49))]
-_CN = [(_CN0, (31, 45)), (_CN0, (31, 43)), (_CN0, (32, 44)), (_CN50, (32, 47)), (_CN50, (32, 48)), (_CN50, (32, 49)),
-       (_CN50, (32, 47)), (_CN0, (31, 46))]
+# ---- can S and N, the POUR (after two concept rounds, concepts_can.py; the working end-on versions above are kept, unused).
+# One can, drawn per angle. Facing S it is seen side on, pointing in (the screen's left), in her left hand: the locked W
+# level view at the ready (_CV0_W), and two views typed for this facing with the spout three pixels shorter (the can
+# turned a little toward the camera as she tips it), so the whole can stays inside her frame with the rose on the soil
+# beside her boot: _CS25 about 27 degrees, _CS50 about 50, the tank standing on its corner. Facing N it is seen three
+# quarters from behind, its spout going away and back in toward her: a narrower tank (11 with its outline), the spout
+# short: _CNB0 level, the rose the highest part; _CNB15 tipped, the spout level off the tank's shoulder and the rose's
+# mouth down (a steeper tip would put her fist over her chin, or the water under the square). Every view
+# leaves her fist's slot empty over the handle and supplies the fist's bottom outline; the handle's eye stays open.
+_CS25 = """
+.................
+.................
+...oooooo.oo.....
+...omlbooolmo....
+...ommbollmbo....
+....oollmmmbmo...
+..oollmmmbbmbo...
+.ollmmmbbmmmmbo..
+.olmmbbmmmmmmbo..
+.oolbmmmmmmmmmbo.
+oioobmmmmmmmmsoo.
+oirlbmmmmmmsoo...
+oirbbbbmmsoo.....
+orgooossoo.......
+ogo...oo.........
+.o..............."""
+_CS50 = """
+................
+.........o......
+........oeo.....
+.oooooooelmo....
+..omlboemmbloo..
+..omboemmbmmmlo.
+...ooemmbmmmmmlo
+...olmmbmmmmmmbo
+...olmbmmmmmmso.
+..obmbmmmmmmso..
+...obmmmmmmso...
+..oolbmmmmso....
+.oilbbbbmso.....
+oirbooosso......
+orgo...oo.......
+ogo.............
+.o.............."""
+_CNB0 = """
+.....oomoooobo.
+.oo...omo..obo.
+oiro..ooloolooo
+oiro.oellllllmo
+orgooelmmmmmbbo
+.oblolbbbbbbbso
+..obbelmmmmmmbo
+...oolmmmmmmmbo
+....olmmmmmmmbo
+....oobbbbbbso.
+.....oooooooo.."""
+_CNB15 = """
+......oomoooobo.
+.......omo..obo.
+.oo....ooloolooo
+oirllllellllllmo
+orgbbbelmmmmmbbo
+ogoooolbbbbbbbso
+.o...oelmmmmmmbo
+.....olmmmmmmmbo
+.....olmmmmmmmbo
+.....oobbbbbbso.
+......oooooooo.."""
+_CV_TIP.update({_CV0_W: (1, 1), _CS25: (1, 11), _CS50: (1, 14), _CNB0: (1, 2), _CNB15: (1, 5)})
+# (view, origin) per frame; every view the front part. S: 0 carried low and level, 1 the tip begins as she lifts, 2 lower,
+# 3 the pour, 4-5 held as her knees give, 6 easing, 7 tipping back. N: 0 hanging beside her hip, 1 half way up, 2 raised
+# and still level, 3 tipped, 4-5 held, 6 easing, 7 half way down
+_CS = [(_CV0_W, (27, 47)), (_CS25, (31, 42)), (_CS25, (31, 45)), (_CS50, (32, 45)), (_CS50, (32, 46)), (_CS50, (32, 46)),
+       (_CS50, (32, 45)), (_CS25, (31, 45))]
+_CN = [(_CNB0, (33, 46)), (_CNB0, (33, 42)), (_CNB0, (33, 38)), (_CNB15, (32, 38)), (_CNB15, (32, 38)), (_CNB15, (32, 38)),
+       (_CNB15, (32, 38)), (_CNB0, (33, 42))]
 CAN['S'] = _can_side(_CS)
 CAN['N'] = _can_side(_CN)
 
