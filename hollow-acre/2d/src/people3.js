@@ -28,6 +28,10 @@ const PEOPLE3={
   wes:pe3Row('wes',{h:52,fps:8,ns:13.3,eye:[-36,-6,5,-4,3],hand:{S:[-5,-11],N:[4,-11],E:[0,-11],W:[3,-11]},sit:1}),
   tobias:pe3Row('tobias',{h:42,fps:11,ns:13.3,eye:[-25,-8,7,-5,3],hand:{S:[-12,-6],N:[10,-6],E:[-2,-6],W:[2,-6]},sit:1}),
   bram:pe3Row('bram',{h:46,fps:10,ns:13.3,eye:[-30,-8,7,-4,4],hand:{S:[-14,-12],N:[12,-12],E:[-2,-12],W:[2,-12]},sit:1}),
+  corwin:pe3Row('corwin',{h:52,fps:7,ns:13.3,eye:[-34,-7,7,-4,3],hand:{S:[11,-10],N:[-12,-10],E:[9,-10],W:[-3,-14]}}),
+  finn:pe3Row('finn',{h:39,fps:11,ns:13.3,eye:[-22,-7,6,-4,3],hand:{S:[9,-6],N:[-10,-6],E:[1,-6],W:[-1,-6]}}),
+  lyle:pe3Row('lyle',{h:51,fps:8,ns:13.3,eye:[-36,-7,6,-5,3],hand:{S:[4,-15],N:[11,-10],E:[-4,-10],W:[-3,-16]}}),
+  quinn:pe3Row('quinn',{h:48,fps:8,ns:13.3,eye:[-33,-7,6,-4,3],hand:{S:[0,-11],N:[0,-11],E:[8,-12],W:[-8,-12]}}),
   // the town's women and Everett, stand-ins too (people_w.py)
   june:pe3Row('june',{h:47,fps:12,ns:13.3,eye:[-35,-8,8],hand:{S:[-11,-12],N:[9,-13],E:[-3,-13],W:[2,-13]}}),
 };

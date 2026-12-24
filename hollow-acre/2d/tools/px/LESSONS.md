@@ -7653,6 +7653,15 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
 - [P3 the town's men 3, my own notes] **A thing he carries is placed by his hand in EACH facing.** Turned round with the drawing it hangs a foot in front of him side
   on. And it hangs: a can that stands on the ground sinks into it when he breathes.
 - [P3 the town's men 3, my own notes] **Grey at the temples is a step off the hair, not off the metal**: two cold light px in dark hair are headphones.
+- [P3 the town's men 3, verdict: two blind critics] **A child must never seem to hold a knife.** A flat grey stone 5 px long in a raised hand is a blade in every facing,
+  and by moonlight a bright one. A small thing is round, lit on top, shut IN the fist, and it goes where the fist goes, or it isn't drawn.
+- [P3 the town's men 3, verdict: two blind critics] **One pale bar down the face is not a nose, it's a habit**: four people had the same one. A nose is a shadow on one side and a
+  tip of two px: long and thin, broad, round, a button. It is where a face starts to be his own.
+- [P3 the town's men 3, verdict: two blind critics] **No red px on a cheek.** One or two of the skin's red shadow alone on a cheek are a sore. Shadows on skin are joined to an eye, a nose or
+  the hair, and brown; freckles are brown.
+- [P3 the town's men 3, verdict: two blind critics] **Hair is three or four locks of unequal length with a notch between them, in every facing** (grass or skin seen in the notch), never one
+  solid shell. From behind most of all: a slab, a swim cap and a mushroom were the same mistake three times.
+- [P3 the town's men 3, verdict: two blind critics] **Purple with a cross is a bishop.** The office is in the colour before it is in the thing he wears: plain brown makes him a lay preacher.
 - [P4.9 creatures, r6] **A failed pose is drawn from its bare outline, not from itself.** The side growl was mended twice and stayed a boar. Typed as one flat
   outline beside his stand and a boar, it was a dog on the second try: a dip behind the skull, a stop at the brow, a narrowing muzzle, a tucked belly, a
   stiff tail. No colour before the outline reads.
