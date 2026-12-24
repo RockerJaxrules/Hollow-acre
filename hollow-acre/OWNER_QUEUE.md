@@ -892,8 +892,10 @@ Kept in the repo so nothing is lost with a working copy. Each item is in the own
   96. THE FIRST SIX MEN PASS after their fix pass (Gideon, Hollis, Silas, Abel, Hale, Otto). Of the next seven, HOB, MOSS, DUNN AND TOBIAS score level with the
       reference's own men in both critiques (7 to 8.5) and pass once their arms and steps are put right; QUINN, EZRA AND CORWIN stand in after the same fixes
       and come back for one short round. Tobias must read as nine: smaller, rounder eyes, no smirk, nothing that looks like a bruise.
-  97. JUNE AND NELL PASS on my own look against the same bar, on the shared profile the women now have (a forehead, a small nose, a chin of its own). June's
-      bag hangs from a strap so that both hands are free; Nell holds her saw in her own fist.
+  97. JUNE, NELL AND CAITLYN GO ROUND ONCE MORE. I had passed June and Nell on my own look; then the critics found faults in Caitlyn that sit in the parts all three
+      share (a jutting red mouth in profile, arms hanging without shoulders, an arm that cuts the chest in two). Caitlyn scores level with the reference's women
+      but only one of the two critics prefers her to today's, so none of the three goes in until the shared parts are right and critics have seen all three. No
+      person passes on my look alone. Kept: June's bag on a strap, both hands free; Nell's saw in her own fist.
   98. EZRA'S SHEEP PASS (6.5 and 7 against the other game's own sheep, 6 and 6.5); HIS GOAT stands in (6.5 and 6.5 against its 7 and 8) after one pass.
   99. HER OWN CLOTHES FACING AWAY keep a plain waistband; the apron's strings belong to the wardrobe's apron only, so nothing shows behind her that she isn't
       wearing. EVERETT is drawn three rows taller: beside the player he read as six, not twelve.
