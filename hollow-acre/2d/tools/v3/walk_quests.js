@@ -77,12 +77,15 @@ function world(D,who,done,opt){
     function st3Bed(){return spot('room.cabin.in_bed');}function st3LampAt(){return spot('room.cabin.lamp');}function st3Put(id,x,z){ST3.cast[id]={x,z};const n=npcById(id);n.x=x;n.z=z;return ST3.cast[id];}function st3Off(id){delete ST3.cast[id];}function st3Walk(id){st3Off(id);}
     function fade(){}function faceTo(){}function burst(){}function startAnim(a,t,at,f){f&&f();}function addFriend(k,n){W.hearts=W.hearts||{};W.hearts[k]=(W.hearts[k]||0)+n;}function fearAdd(){}function updateHud(){}function syncSlots(){}function renderHotbar(){}function mg4Run(o,n,cb){cb(W.fail?.1:1);}const m4ico=k=>k;function henSync(){}
     function tk3Fill(t){return t;}function tk3Say(L,end,o){if(W.mid)W.mid();const go=L=>{for(const r of L){if(r.ev&&o&&o.on)o.on(r.ev);if(r.c)go((r.c.find(c=>W.want&&/"ev":"flag:/.test(JSON.stringify(c)))||r.c[W.second?r.c.length-1:0]||[])[1]||[]);}};go(L);end&&end();}
-    function openNote(){}function raining(){return false;}function toast(){}var HENS=[];const lamps=[];function kp3BackDoor(){}function kp3LampAt(){return spot('room.cabin.lamp');}function kp3Ch(){return cp3Ch();}`);
+    function openNote(){}function raining(){return false;}function toast(){}var HENS=[];const lamps=[];function kp3BackDoor(){}function kp3LampAt(){return spot('room.cabin.lamp');}function kp3Ch(){return cp3Ch();}
+    function dayOfMonth(){return (S.day-1)%31+1;}function newDay(){S.day++;}function val3Open(){}function val3Bridge(){}function kp3SetLit(){}var KP3_FULL=1;`);
   run(CHAP);for(const f of files)if(/^ch\d\d\.js$/.test(f))try{run(read(f));}catch(e){log.push('error '+f+' '+e.message);}
   // what the parts of the game say about themselves, and what a builder will add, are facts here: false until the player goes and does it
   W.has={is:run('Object.keys(CP3_IS)'),c:run('Object.keys(CP3_C)'),at:run('Object.keys(CP3_AT)'),fx:run('Object.keys(CP3_FX)')};
   run(`V3.on=true;for(const k in CP3_IS)CP3_IS[k]=()=>!!W.facts['is.'+k];for(const k in CP3_AT)CP3_AT[k]=()=>spot('is.'+k);for(const k in CP3_RM){const v=CP3_RM[k];delete CP3_RM[k];CP3_RM[k]=typeof v==='string'?v:null;}for(const k in CP3_FX){const f=CP3_FX[k];CP3_FX[k]=k==='pin'?f:function(d){W.calls.add(k);if(typeof d==='function')d();};}
     CP3_C.ripe=v=>!!W.facts['ripe.'+v];CP3_C.more=o=>Object.keys(o).every(k=>W.facts['more.'+k+'.'+cp3S().start+'.'+o[k]]);CP3_C.house=([k,n])=>(W.facts['house.'+k]|0)>=n;CP3_C.thing=([k,n])=>(W.facts['thing.'+k]|0)>=n;CP3_C.bench=v=>!!W.facts['bench.'+v];CP3_C.kept=n=>cp3Kept()>=n;`);
+  // the calendar, the presents, the train: the engine asks other parts of the game about these, and here they are facts too
+  W.eng=new Set(['mday','trip','gift','lastoil','love'].filter(k=>W.has.c.includes(k)));for(const k of W.eng){W.newc.add(k);run(`CP3_C[${JSON.stringify(k)}]=${NEWC[k]||`v=>typeof v==='number'?(W.facts[${JSON.stringify(k)}]||0)>=v:!!W.facts[${JSON.stringify(k)}+'.'+JSON.stringify(v)]`}`);}
   W.S=()=>run('S');W.fill=n=>{const b=W.S().basket;while(b.length<n)b.push({kind:'turnip',value:1});};W.run=run;W.ctx=ctx;W.flush=()=>{let n=0;while(Q.length&&n++<9999)Q.shift()();};
   W.facts['is.bench']=W.facts.bench=D.ch>2?1:0;W.second=who==='main';
   for(const r of W0ROOMS)run(`ROOMS[${JSON.stringify(r)}]={w:10,d:8,ox:0,oz:0,out:{x:0,z:0}}`);
@@ -104,7 +107,7 @@ function make(W,c,q,built){if(!c)return true;if(Array.isArray(c))return c.some(x
     if(k==='more'){for(const j in v)W.facts['more.'+j+'.'+W.run('cp3S().start')+'.'+v[j]]=1;continue;}if(k==='near'){W.run(`(()=>{const p=cp3Pos(__c.near[0]);S.room=cp3Room(__c.near[0]);P.x=p.x;P.z=p.z;})()`);continue;}
     if(k==='ship'&&has&&!W.newc.has(k)){W.run('S.shipped=Math.max(S.shipped|0,__c.ship)');continue;}
     if(k==='seen'){W.run(`cp3S().seen[__c.seen]=S.day`);continue;}
-    if(!has||W.newc.has(k)){W.unknown.add('word '+k);if(!built(k)){ok=false;continue;}if(!has){W.newc.add(k);W.has.c.push(k);W.run(`CP3_C[${JSON.stringify(k)}]=${NEWC[k]||`v=>typeof v==='number'?(W.facts[${JSON.stringify(k)}]||0)>=v:!!W.facts[${JSON.stringify(k)}+'.'+JSON.stringify(v)]`}`);if(W.run('cp3Is(__c,__q)'))continue;}
+    if(!has||W.newc.has(k)){if(!W.eng.has(k)){W.unknown.add('word '+k);if(!built(k)){ok=false;continue;}}if(!has){W.newc.add(k);W.has.c.push(k);W.run(`CP3_C[${JSON.stringify(k)}]=${NEWC[k]||`v=>typeof v==='number'?(W.facts[${JSON.stringify(k)}]||0)>=v:!!W.facts[${JSON.stringify(k)}+'.'+JSON.stringify(v)]`}`);if(W.run('cp3Is(__c,__q)'))continue;}
       if(NEWC[k]){ok=false;continue;}if(typeof v==='number')W.facts[k]=Math.max(W.facts[k]|0,v);else W.facts[k+'.'+JSON.stringify(v)]=1;continue;}
     ok=false;}
   return ok;}

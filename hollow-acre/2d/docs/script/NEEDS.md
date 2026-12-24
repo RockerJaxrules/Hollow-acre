@@ -42,7 +42,7 @@ A word in `backticks` in part 1 is already used in a table. Until it's built it 
 
 ## 2. Things that belong to every chapter
 
-1. **● Open errands go with you when a chapter's card comes** (decided; `cp3Chapter` empties `s.q` and `s.jobs` today). Keep the open ones, and look their quest up in the chapter it came from. Every table is written as if it's there: whatever's optional is given *before* the card, so it's open and comes along.
+1. **● Open errands go with you when a chapter's card comes** (decided; built: `cp3Chapter`, `cp3All`). Every table is written as if it's there: whatever's optional is given *before* the card, so it's open and comes along.
 2. **Chapters 5, 6 and 7 are played one after another** (decided). The first errand of each has no gate. The script's lines for "if it's second or third" aren't in the tables.
 3. **● What an earlier chapter gave you keeps its name.** After a reload only the chapter you're in is fetched, so a thing from two chapters back (the ticket, page seven, the letters) has no entry in `ITEMS`: no icon, no name. *Simplest:* `mkscript.py` puts the `items` (and `odd`) of every earlier table into each chapter's file.
 4. **Several spots in one step.** Out of doors a step can have several; in rooms it can't yet (`cp3Spots` takes a list of marks, not of `{r:…}`), so the tables give each its own step there. (A full step that was closed while its words were up now finishes by itself: done in `chap3.js`.)

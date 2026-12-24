@@ -499,7 +499,7 @@ night | neutral | Saul! That lamp’s crooked! (A long way off: ‘It’s the HI
 ```script
 @own cora ep
 nov | neutral | I’ve let them out. All of them. I said it was geography. (There’s a snowball in her hand.)
-winter | warm | Twenty-one coats on twenty-one pegs. I go and look at them, in lessons. I say I’m fetching chalk.
+winter | warm | Twenty-two coats on twenty-two pegs. I go and look at them, in lessons. I say I’m fetching chalk.
 spring | neutral | We’re doing the past tense. It’s taking them a while to see what it’s *for*.
 summer | warm | There’s a *holiday*. There’s never been one. I gave them six weeks. What do *I* do?
 fall | neutral | Edwin’s eleven. He’s told everybody in the street. Then he asked if he could be twelve next.
@@ -610,7 +610,7 @@ nov | neutral | (Pins.) Put your *arms* in it. It’s no use over your shoulders
 winter | warm | I’ve sold a coat to Tallowbridge. Somebody’s walking about in it who doesn’t know any of us.
 spring | neutral | I had to buy *yellow*. I’ve never had call for it. I’ve been stroking the bolt.
 summer | laughing | (No pins at all.) It’s too *hot* for clothes. I don’t know what to tell you. I’m ruined.
-fall | neutral | Mercy wants that coat’s sleeves turned up. I said, ‘It’s a hundred and fifty.’ She said, ‘So am I.’
+fall | neutral | Mercy wants that coat’s sleeves turned up. I said, ‘It’s a hundred and forty.’ She said, ‘So am I.’
 day | neutral | (Pins.) You’ve filled out. Good. I’m letting out the whole valley.
 evening | neutral | I walked over the bridge to post a letter. I’d got home before I noticed there’d been a river.
 night | warm | Hettie! Your hem! (Right down the street.) It’s *down*! It’s no good hiding it, dear, I know my own hems!
@@ -920,7 +920,7 @@ Nothing takes a share. Nothing walks. No gifts come. No bell at three. The clock
 @scene ep_39_page | cut 39 | farmhouse
 * 1 cam: the bedroom window, from the bed. There’s something on the glass. It’s ferns. It’s stars. It’s frost. | mus: none | light: morn | hold: 2.6
 * 2 cam: your breath. You look at it. You do it again. | wait: 1.6
-* 3 cam: the calendar. OCTOBER, soft with thumbs. And above it, a hundred and fifty years of torn-off stubs, as thick as a hymn book, all from the same month. | wait: 2.2
+* 3 cam: the calendar. OCTOBER, soft with thumbs. And above it, a hundred and forty years of torn-off stubs, as thick as a hymn book, all from the same month. | wait: 2.2
 * 4 In play: turn it. | wait: play
 * 5 cam: close. The page comes over. NOVEMBER. A picture of a hill, with snow on. | mus: Valley, the whole of it | hold: 2.6
 * 6 cam: the door. Tuck puts one paw out. He takes it back. He puts it out again. He’s gone: a brown dog going round and round a white yard. | wait: 3.0

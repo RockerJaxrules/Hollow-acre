@@ -35,7 +35,7 @@
     "l",
     "cora",
     "neutral",
-    "Nineteen of them, and they can all read a three. I’ve sent them home early.",
+    "Twenty of them, and they can all read a three. I’ve sent them home early.",
     null
    ]
   ]
@@ -186,33 +186,40 @@
     "l",
     "silas",
     "neutral",
-    "They’d have had me put it in the box. I thought, there’s got to be one honest thing kept out.",
+    "Give us that here a minute. (Your lantern. He knew it from the gate.) It’s got a big day tomorrow.",
     null
    ],
    [
     "*",
-    "It’s in a flour sack, on a nail. He’s polished it. He’s polished it a lot. | wait: 1.4"
+    "You hand it over. He’s got a rag, and a tin. He does it the way you’d do a good pair of boots. | pose: you give (lantern) | pose: silas hold (lantern) | wait: 1.8"
    ],
    [
-    "?",
-    "He’d be glad you kept it."
-   ],
-   [
-    "r",
+    "l",
     "silas",
-    "warm",
-    "He’d say, ‘What’s that doing on a nail? That’s a *lamp*.’",
+    "neutral",
+    "They’d have had me put it in the box. I thought, there’s got to be one honest thing kept out. I gave it to Agnes.",
     null
    ],
    [
     "?",
-    "It’s been in there with the spades?"
+    "He’d be glad you kept it out."
    ],
    [
     "r",
     "silas",
     "warm",
-    "It’s been company for the spades. (He holds it up.) He’d say, ‘What’s that doing on a nail? That’s a *lamp*.’",
+    "He’d say, ‘What are you shining that for? That’s a *lamp*.’",
+    null
+   ],
+   [
+    "?",
+    "It’s only got the one dent."
+   ],
+   [
+    "r",
+    "silas",
+    "warm",
+    "That’s a good dent, that. That’s his knee. (He holds it up.) He’d say, ‘What are you shining that for? That’s a *lamp*.’",
     null,
     "raise (lantern)"
    ],
@@ -2236,7 +2243,7 @@
     "l",
     "cora",
     "neutral",
-    "Nineteen. And I’m not subtracting.",
+    "Twenty. And I’m not subtracting.",
     null
    ],
    [

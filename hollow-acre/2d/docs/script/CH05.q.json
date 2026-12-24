@@ -78,7 +78,7 @@
  "steps": [
   {"do": "talk", "who": "tess", "h": [9, 20.5], "need": {"I:wickham_box": 1}, "take": {"I:wickham_box": 1}, "one": 1, "g": "Give Tess the box. She keeps the Lantern Inn.", "play": "ch5_the_book"},
   {"do": "use", "at": [["wickham", "inn_step", 1.6, 0.4], ["wickham", "surgery_step", 1.4, 0.4], ["wickham", "last_lamp", 1, -3.6]], "n": 3, "h": [16, 20.5], "hold": 19.7, "label": "Fill the lamp", "sfx": "plant", "g": "Do the lamp round with Tess, from four. {n} of 3, then the ferry stage."},
-  {"do": "use", "at": ["wickham", "last_lamp"], "h": [16, 20.6], "hold": 19.8, "label": "Hand the can up to her", "g": "Do the last lamp with Tess. It’s on the ferry stage.", "play": "ch5_tess_voice", "fx": {"flag": ["room"], "mark": "inn", "heart": {"tess": 100}, "odd": "voice5", "sleep": ["wickham", "inn_step"], "hour": 20, "to": ["farm_lane", "gate"], "say": "You’ve a room at the Lantern Inn now. Hob’s cart goes past your gate."}}]},
+  {"do": "use", "at": ["wickham", "last_lamp"], "h": [16, 20.6], "hold": 19.8, "label": "Hand the can up to her", "g": "Do the last lamp with Tess. It’s on the ferry stage.", "play": "ch5_tess_voice", "fx": {"flag": ["room"], "mark": "inn", "heart": {"tess": 100}, "odd": "voice5", "sleep": ["wickham", "inn_step"], "hour": 20, "to": ["farm_lane", "gate"], "say": "You’ve a room at the Lantern Inn now, any night you like."}}]},
 
 {"id": "ch5_brew", "gate": {"after": ["ch5_inn", 1]}, "mine": "Three days. I looked at it a lot. I didn’t touch it.",
  "steps": [
@@ -170,7 +170,8 @@
 
 {"id": "ch5_sixty_nine", "gate": {"done": "ch5_cellar"}, "mine": "He’s known their names since he was six. Now he knows where they were from.",
  "wait": {"abel": "ch5_the_book_goes_by", "corwin": "ch5_the_book_goes_by", "hale": "ch5_the_book_goes_by", "ida": "ch5_the_book_goes_by", "silas": "ch5_the_book_goes_by", "agnes": "ch5_the_book_goes_by"},
- "steps": [{"do": "talk", "who": "pip", "h": [15, 18], "g": "Show Everett the Company’s book. He’s home from school at three.", "play": "ch5_sixty_nine", "fx": {"heart": {"pip": 100}, "names": 69, "mark": "sixtynine", "card": 1}}]}
+ "steps": [{"do": "talk", "who": "pip", "h": [15, 18], "g": "Show Everett the Company’s book. He’s home from school at three.", "play": "ch5_sixty_nine", "fx": {"heart": {"pip": 100}, "names": 69, "mark": "sixtynine"}},
+  {"do": "use", "at": {"r": "cabin", "spr": "in_table", "dx": 0, "dz": 0.9}, "label": "Put it with the diary", "sfx": "page", "g": "Put the Company’s book with Grandpa’s, on your table at home.", "tell": ["The diary’s open. You left it shut."], "play": [["", "It’s the second corner. ‘The street’s still there,’ it says. ‘I said good evening to them.’"], ["", "There’s a drop of water on the page. It hasn’t dried."]], "fx": {"card": 1}}]}
 ],
 "cast": [
  {"who": "nell", "at": ["nell_yard", "step"], "dir": "S", "hold": "pencil", "if": {"step": ["ch5_page", 0], "any": [{"not": {"since": ["ch5", 2]}}, {"h": [11, 17.2]}], "h": [7, 17.2]}},

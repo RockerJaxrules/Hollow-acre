@@ -144,7 +144,7 @@ kept_on | neutral | I’ve left the poles up. They’re good poles.
 
 ```script
 @own silas end
-kept_on | neutral | I’ve put the lantern hook back, in the shed. It looked bare.
+kept_on | neutral | I’ve kept the rag, and the tin. For whenever that lantern wants doing.
 ```
 
 ```script

@@ -14,8 +14,7 @@
 },
 "items": {
  "book_of_names": ["The Book of Names", "t_books", "Nine pounds of it. Every one, and the day. The last line’s been rubbed out, very clean."],
- "names_big": ["Everett’s pages", "it_mail", "One to a sheet, big, and how it’s said, and who ought to have it."],
- "grandpa_lantern": ["Grandpa’s lantern", "lantern", "It’s got a dent in it the shape of a knee. Silas has polished it a lot."]
+ "names_big": ["Everett’s pages", "it_mail", "One to a sheet, big, and how it’s said, and who ought to have it."]
 },
 "odd": {
  "corn11": "It rustles, and there isn’t a wind. When I put the spade in, it stopped. When I took it out, it started.",
@@ -85,7 +84,7 @@
 
 {"id": "ch11_lantern", "gate": {"since": ["poles11", 1]}, "until": {"not": {"since": ["oil11", 1]}}, "mine": "It’s got a dent in it the shape of a knee.",
  "steps": [
-  {"do": "talk", "who": "silas", "at": ["churchyard", "shed"], "h": [7, 19], "g": "See Silas about a lantern. He’s at his shed, in the churchyard.", "play": "ch11_silas_lantern", "fx": {"give": {"I:grandpa_lantern": 1}, "heart": {"silas": 200}}}]},
+  {"do": "talk", "who": "silas", "at": ["churchyard", "shed"], "h": [7, 19], "g": "Silas wants a look at your lantern. He’s at his shed, in the churchyard.", "play": "ch11_silas_lantern", "fx": {"flag": ["shone11"], "heart": {"silas": 200}}}]},
 
 {"id": "ch11_red", "gate": {"since": ["line11", 1]}, "until": {"not": {"since": ["oil11", 1]}}, "mine": "He’s leaving it plain.",
  "steps": [{"do": "use", "opt": 1, "at": ["church", "door"], "h": [9, 17], "label": "See who’s up the ladder", "g": "There’s a ladder in the church, and two hats at the foot of it.", "play": "ch11_red_pane", "fx": {"heart": {"dunn": 50, "hale": 50}}}]},

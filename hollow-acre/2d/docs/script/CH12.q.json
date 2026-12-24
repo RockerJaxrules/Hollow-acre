@@ -22,8 +22,8 @@
 
 {"id": "ch12_things", "until": {"not": {"past": ["ch12_ring", 4]}}, "mine": "I didn’t put it on. I just thought he’d want it.",
  "steps": [
-  {"do": "use", "at": ["farm_lane", "gate", 0.9, 0.8], "h": [5, 18.4], "skip": {"item": {"I:grandpa_lantern": 1}}, "label": "Take it down", "sfx": "scrape", "g": "There’s a lantern hanging on your gate.", "tell": ["It’s Grandpa’s. It’s got a dent in it the shape of a knee, and it’s been polished a lot. There’s a label. From Silas. Tonight, he says."], "fx": {"give": {"I:grandpa_lantern": 1}}},
-  {"do": "use", "at": {"is": "wall"}, "n": 3, "label": ["The lantern", "The coat", "The hat"], "sfx": "scrape", "g": "Take his lantern, his coat and his hat.", "tell": ["Three hooks. Your hand’s always stopped at the last one. It doesn’t now."], "fx": {"give": {"I:elias_hat": 1}}}]},
+  {"do": "use", "at": {"r": "cabin", "spr": "in_table", "dx": 0, "dz": 0.9}, "skip": {"flag": "shone11"}, "label": "Shine it", "sfx": "scrape", "g": "Give Grandpa’s lantern a shine, at your table.", "tell": ["It’s got a dent in it the shape of a knee. You do round that twice. It comes up lovely."], "fx": {"flag": ["shone11"]}},
+  {"do": "use", "at": {"is": "wall"}, "n": 3, "label": ["The lantern", "The scarf", "The hat"], "sfx": "scrape", "g": "Take his lantern, a scarf and his hat. They’re on the hooks at home.", "tell": ["Three hooks. Your hand’s always stopped at the last one. It doesn’t now."], "fx": {"give": {"I:elias_hat": 1}}}]},
 
 {"id": "ch12_notebook", "until": {"not": {"past": ["ch12_ring", 4]}}, "mine": "He’s never lent it to anybody. He’d put his address in the front.",
  "steps": [
@@ -38,9 +38,9 @@
 {"id": "ch12_ring", "night": 1, "gate": {"done": "ch12_see_in"}, "mine": "Nobody had anything to say. Then everybody did, very quietly, about their feet.",
  "steps": [
   {"do": "until", "is": {"h": [18.5, 26]}, "idle": 1, "fx": {"call": "dusk_save"}},
-  {"do": "use", "at": ["farm_lane", "in"], "h": [18.5, 26], "hold": 19.4, "skip": {"item": {"I:elias_hat": 1}}, "label": "Take what she’s holding", "g": "Go up to the Acre. Caitlyn’s at your gate, with something over her arm.", "tell": ["It’s his coat, and his hat. She’d thought you might not like to."], "fx": {"give": {"I:elias_hat": 1}}},
+  {"do": "use", "at": ["farm_lane", "in"], "h": [18.5, 26], "hold": 19.4, "skip": {"item": {"I:elias_hat": 1}}, "label": "Take what she’s holding", "g": "Go up to the Acre. Caitlyn’s at your gate, with something over her arm.", "tell": ["It’s a scarf, and his hat. She’d thought you might not like to."], "fx": {"give": {"I:elias_hat": 1}}},
   {"do": "use", "at": ["farm_lane", "in"], "h": [18.5, 26], "hold": 19.4, "skip": {"item": {"I:the_notebook": 1}}, "label": "Take the notebook", "g": "Go up to the Acre. Caitlyn’s got Everett’s notebook for you.", "tell": ["It’s wrapped in brown paper. There’s instructions with it. They’re numbered."], "fx": {"give": {"I:the_notebook": 1}}},
-  {"do": "talk", "who": "hollis", "at": ["the_acre", "stile"], "h": [18.5, 26], "hold": 19.4, "g": "Go up to the Acre. Hollis is on the gate.", "play": "ch12_the_gap"},
+  {"do": "talk", "who": "hollis", "at": ["the_acre", "stile"], "h": [18.5, 26], "hold": 19.4, "g": "Go up to the Acre. Hollis is on the gate.", "before": [{"not": {"done": ["ch3_gift_button", "ch3_gift_knife", "ch3_gift_whistle", "ch4_gift_marble", "ch4_gift_glasses", "ch5_gift_pencil", "ch6_gift_float", "ch6_gift_corer", "ch7_gift_bob", "ch7_gift_bell", "ch8_gift_ribbon"]}}, [["", "There’s a biscuit tin on the gatepost. It’s what was left on your step, and never got home. There’s a thing or two in it you never saw come."], ["", "It goes round the ring, from hand to hand. It comes back empty. They’ve each known theirs."]]], "play": "ch12_the_gap"},
   {"do": "use", "at": [["the_acre", "post", -4.4, 3.9], ["the_acre", "post", -1.6, 5], ["the_acre", "post", 2.4, 4.6], ["the_acre", "post", 5, 2.2], ["the_acre", "post", 5, -1.1], ["the_acre", "post", 1.8, -4.4]], "n": 6, "h": [18.5, 26], "hold": 19.4, "label": "Light it for them", "sfx": "plant", "g": "Light the lamps that aren’t lit. {n} of 6. Somebody’s standing at each."},
   {"do": "use", "at": ["the_acre", "post", -1.2, -4.4], "h": [18.5, 26], "hold": 19.6, "label": "Light the last one", "g": "There’s one left. Light it.", "play": "ch12_36_ring", "fx": {"mark": "ring12"}}]},
 

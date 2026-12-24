@@ -35,7 +35,7 @@
 "quests": [
 {"id": "ch6_page", "mine": "He said good evening to them. I’d like to know who.",
  "knock": {"since": ["ch6", 2], "h": [6.5, 10], "who": "otto", "at": ["farm_lane", "gate"], "step": 0, "play": [["otto", "n", "“It’s a normal size,” he says. He’s holding up a fish. “I thought you’d want to hear me say that. Once.”"], ["otto", "n", "“You’ll have got to the page with the lake on. Come down to the pond. I’ll tell you with my back to it.”"]]},
- "steps": [{"do": "talk", "who": "otto", "h": [[5.5, 11], [15, 18]], "g": "Ask Otto, at the pond, who rowed Grandpa.", "play": "ch6_otto_tells", "fx": {"heart": {"otto": 50}, "mark": "otto6"}}]},
+ "steps": [{"do": "talk", "who": "otto", "h": [[5.5, 11], [15, 18]], "g": "Ask Otto, at the pond, about Grandpa and the lake.", "play": "ch6_otto_tells", "fx": {"heart": {"otto": 50}, "mark": "otto6"}}]},
 
 {"id": "ch6_nan", "gate": {"done": "ch6_page"}, "mine": "Rope. Glass. Oil. And somebody who can sit still.",
  "knock": {"since": ["otto6", 2], "h": [9, 14], "who": "finn", "at": ["farm_lane", "gate"], "step": 0, "play": [["finn", "l", "“Nan says to give you this and not say anything!” It’s a luggage label, on a bit of string. It says: Well?"], ["finn", "n", "“I’ve not said anything,” he says. “You heard me not.”"]]},
@@ -118,7 +118,8 @@
 
 {"id": "ch6_twelve", "gate": {"done": "ch6_tin"}, "mine": "He asked if they’d had a school. I said I thought I saw the roof.",
  "wait": {"gideon": "ch6_the_book_goes_by", "ezra": "ch6_the_book_goes_by", "cora": "ch6_the_book_goes_by", "abel": "ch6_the_book_goes_by", "silas": "ch6_the_book_goes_by", "maud": "ch6_the_book_goes_by"},
- "steps": [{"do": "talk", "who": "pip", "h": [15, 18], "g": "Show Everett the book from the lake. He’s home from school at three.", "before": [{"done": "ch6_tin"}, "ch6_twelve"], "play": "ch6_twelve_sum", "fx": {"give": {"I:page_6": 1}, "heart": {"pip": 100}, "names": 81, "mark": "twelve", "card": 1}}]}
+ "steps": [{"do": "talk", "who": "pip", "h": [15, 18], "g": "Show Everett the book from the lake. He’s home from school at three.", "before": [{"done": "ch6_tin"}, "ch6_twelve"], "play": "ch6_twelve_sum", "fx": {"give": {"I:page_6": 1}, "heart": {"pip": 100}, "names": 81, "mark": "twelve"}},
+  {"do": "use", "at": {"r": "cabin", "spr": "in_table", "dx": 0, "dz": 0.9}, "label": "Put it with the diary", "sfx": "page", "g": "Put page six with Grandpa’s diary, on your table at home.", "tell": ["The diary’s open again. You left it shut, with a cup on it."], "play": [["", "It’s the third corner. The cup’s been moved to one side. It’s been moved quite carefully."], ["", "‘Read the old stone,’ it says. ‘Read the end of it twice. Nobody ever told me it had an end.’"]], "fx": {"card": 1}}]}
 ],
 "cast": [
  {"who": "nan", "at": ["black_lake", "step", 0.9, 0.5], "dir": "S", "hold": "rope", "if": {"h": [7, 16.8]}},
