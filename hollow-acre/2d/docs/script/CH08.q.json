@@ -1,0 +1,172 @@
+{
+"t": "Marrow Halt",
+"card": ["Eight", "Marrow Halt", "ch8_27_the_nine"],
+"start": {"flag": ["ch8"], "mark": "ch8"},
+"when": {"eve": {"done": ["ch8_lever", "ch8_red_glass", "ch8_bearer"]}},
+"dog": {"is": "tuck"},
+"idle": "The signal keeps. There’s always the farm.",
+"hours": {
+ "hollis": [[7, 18, "garage"]], "wes": [[7, 17, "garage"]], "ezra": [[7, 17, "feed"]], "gideon": [[7, 17.5, "forge"]], "ida": [[8, 16.5, "home"]],
+ "june": [[9, 17, "home"]], "silas": [[8, 16.5, "graves"]], "otto": [[5.5, 11, "dock"], [15, 18, "dock"]], "mae": [[7, 18, "store"]],
+ "agnes": [[8, 18, "home"]], "dunn": [[9, 15, "hall"]], "cora": [[8, 16, "school"]], "hale": [[9, 12, "church"], [13.5, 16.5, "church"]],
+ "tess": [[6, 23, "home"]], "hob": [[6, 23, "home"]], "lyle": [[9, 18, "home"]], "quinn": [[8, 20, "home"]], "ada": [[9, 18, "home"]],
+ "pip": [[15, 18, "store"], [18, 24, "home"], [0, 7, "home"]], "tobias": [[17.8, 24, "home"], [0, 7, "home"]], "bram": [[17.8, 24, "home"], [0, 7, "home"]], "finn": [[17.8, 24, "home"], [0, 7, "home"]], "vera": [[17.8, 24, "home"], [0, 7, "home"]]
+},
+"items": {
+ "eleven_list": ["Everett’s other list", "it_mail", "Eleven people who left, on the train. A space beside each, for the address."],
+ "rim_key": ["The Company gate’s key", "gf3_key", "Long and black, on a bit of string. He’s used it to check it’s locked."],
+ "red_wool": ["A scrap of wool", "cloth", "Red once. Gone pink. Somebody tied it round the signal lamp, in a good tight knot."],
+ "red_pane": ["A red pane", "t_books", "It was a lantern, out of a saint’s hand. It was loose."],
+ "ticket_bearer": ["Ticket, and bearer", "it_mail", "ONE, OUT. Dr. L. Ashby. And in brown ink, in a careful hand: and bearer."],
+ "hollis_oil_can": ["Hollis’s oil can", "lamp_oil", "That’s for hinges. You’d be surprised."],
+ "ribbon_blue": ["A blue ribbon", "cloth", "Folded in three, and ironed."],
+ "wes_bag": ["Wes’s bag", "basket", "Six pairs of socks, a compass that goes round, eleven coins, a list, and a sandwich. The sandwich is a historical item."],
+ "everett_eleven": ["Everett’s sheet", "it_mail", "The eleven, done big. On the back it’s when to eat."],
+ "sandwich_two": ["Two sandwiches", "bread", "That’s cheese. The other one’s not for you."],
+ "slate_wedge": ["A slate wedge", "stone", "Maud’s. For a door. You’ll be somewhere with a door."],
+ "good_line": ["Thirty foot of the good line", "rope", "Nan’s. Tie yourself to something. She doesn’t care what."],
+ "lamp_hook": ["A new hook", "iron", "Gideon’s. For your lamp."],
+ "wicks_oil": ["Wicks, and a flask of oil", "lamp_oil", "Agnes’s. And a clean handkerchief."],
+ "tin_opener": ["Otto’s thing for tins", "nails3", "It’s done a church. It’s not frightened of anything."],
+ "humbugs": ["A candle, and some humbugs", "candle", "Silas’s. It’s just what he’s got."],
+ "handbell": ["A handbell", "gem", "Quinn’s, from the chapel. It’s a small one. It works the same."],
+ "hob_pie": ["Hob’s pie", "bread", "In a cloth. Don’t let anyone tell you what’s in it."],
+ "lantern_label": ["A clean label", "it_mail", "If found, Lantern Inn. Tess has put you down as Away. It’s a column."],
+ "facts_two": ["FACTS. Volume Two", "t_books", "Vera’s. Sixty questions. Do the escalator ones first."],
+ "mail_sack": ["An empty mail sack", "basket", "June’s. It folds up to nothing. It’ll take about twenty pounds of mail."],
+ "dry_socks": ["Two pairs of dry socks", "cloth", "Della’s. And a bandage."]
+},
+"odd": {
+ "paint8": "Smells of paint at the station. Dry, though. How?",
+ "penny8": "Put a penny on the rail and it’s there in the morning, flat, on the other rail.",
+ "warm8": "Nobody’s used that line in forty-five years. The rails are bright, and they’re warm.",
+ "faces8": "The scarecrow’s facing the rim.",
+ "four8": "There were four bags on the bench. I don’t remember four."
+},
+"quests": [
+{"id": "ch8_eleven", "gate": {"since": ["ch8", 1]}, "mine": "Nobody who ever took that train has written. Not a line. She’d thought it was rude.",
+ "steps": [
+  {"do": "talk", "who": "pip", "h": [15, 18], "g": "See what Everett’s worked out. He’s home from school at three.", "play": "ch8_the_other_list", "fx": {"give": {"I:eleven_list": 1}}},
+  {"do": "talk", "who": "june", "h": [9, 17], "g": "Ask June, at the post office, about eleven people.", "play": "ch8_no_letters", "fx": {"heart": {"june": 50}, "mark": "eleven8"}}]},
+
+{"id": "ch8_four_times", "gate": {"done": "ch8_eleven"}, "mine": "He’s had the key for thirty-three years. He uses it to check it’s locked.",
+ "knock": {"since": ["eleven8", 3], "h": [8, 10.5], "who": "dunn", "at": ["farm_lane", "gate"], "step": 0, "play": [["dunn", "n", "“I was on my lap.” His lap doesn’t come up here. He looks at your gatepost. “It’s a good gate. I’m at the station all day.”"]]},
+ "steps": [
+  {"do": "talk", "who": "dunn", "at": ["sheriff", "step"], "h": [9, 16], "g": "Knock on Sheriff Dunn’s car window. He’s parked outside the station.", "before": [{}, [["dunn", "n", "I saw the lights. I was on my lap. (He leans across and opens the other door.) Get in."]]], "play": "ch8_the_car"},
+  {"do": "use", "at": ["sheriff", "door"], "h": [8, 17], "label": "Go in with him", "g": "He’s stopped outside the station, and he’s looking at the door. Go in with him.", "play": "ch8_the_drawer", "fade": 1, "fx": {"give": {"I:rim_key": 1}, "to": ["rim_road", "stand"], "say": "He drives you up. It’s nine bends. He counts them."}},
+  {"do": "use", "at": ["rim_road", "gate"], "h": [6, 19], "label": "Look at the gate", "g": "The Company gate, at the top of the rim road. It’s got his name on the padlock.", "play": "ch8_the_gate"},
+  {"do": "use", "at": ["rim_road", "gate"], "h": [6, 19], "label": "Hold the gate", "sfx": "scrape", "g": "Hold the gate while Sheriff Dunn oils it.", "play": "ch8_the_gate/2", "fx": {"open": {"rim": 1}, "heart": {"dunn": 100}, "mark": "rim8"}}]},
+
+{"id": "ch8_the_halt", "gate": {"done": "ch8_four_times"}, "mine": "It doesn’t stop for people. It stops for a red light. That’s all it ever needed.",
+ "later": {"dunn": "ch8_log"},
+ "steps": [
+  {"do": "use", "at": [["marrow_halt", "platform"], ["marrow_halt", "door"], ["marrow_halt", "box"]], "n": 3, "h": [6, 18.4], "label": "Look round", "sfx": "page", "g": "Look round Marrow Halt, up past the gate. {n} of 3."},
+  {"do": "use", "at": ["marrow_halt", "door"], "h": [6, 18.6], "label": "Open the drawer", "sfx": "scrape", "g": "There’s a drawer in the station house, with his father’s book in it.", "tell": ["Forty pages of nothing. And then, October. Opened gate, 11 p.m., for Mrs. E. Hollow. One case, one hat. My boy carried the case. She gave him a peppermint.", "Told her it doesn’t stop. She said, it’ll stop for a red light, Harlan. They all do. It’s only a train.", "She’d brought the oil herself. She said at the south end there’s a spur goes off, with a lamp on it they’ve never lit.", "2:00. Stopped. She got on. She put her hand flat on her front, the way they do. I believe she’s expecting.", "Took out the glass after, so nobody’d ask me again. Wrote it up."], "fx": {"odd": "warm8"}},
+  {"do": "use", "at": ["marrow_halt", "line", -2, 5.2], "h": [6, 18.8], "label": "Look at the signal", "fade": 1, "g": "It’ll stop for a red light. See what’s wrong with the signal, at the far end.", "tell": ["The lever’s seized. The lamp’s got no oil in it, and no red glass. That’s three things, counting the ticket, and none of them’s big.", "Round the bracket, in a good tight knot, there’s a scrap of red wool, gone pink. Somebody else worked it out, once, with a scarf.", "Dunn runs you home. He goes round the block first."], "fx": {"give": {"I:red_wool": 1}, "to": ["farm_lane", "gate"], "mark": "halt8"}}]},
+
+{"id": "ch8_lever", "gate": {"done": "ch8_the_halt"}, "mine": "He pulled it four more times. He just liked it.",
+ "steps": [
+  {"do": "talk", "who": "hollis", "h": [7, 16], "need": {"I:lamp_oil": 1}, "take": {"I:lamp_oil": 1}, "has": {"I:lamp_oil": 1}, "g": "A jar of lamp oil to Hollis. There’s a lever that won’t move.", "play": [["hollis", "w", "“What sort of a lever?” He’s already got his coat on. “As tall as me? Is it?”"]], "fade": 1, "fx": {"to": ["marrow_halt", "box"], "say": "He doesn’t say anything about the view. He’s thinking about the lever."}},
+  {"do": "use", "at": ["marrow_halt", "box"], "h": [6, 18.6], "label": "Look at the lever", "g": "Go up in the signal box, at Marrow Halt, with Hollis.", "play": "ch8_the_lever"},
+  {"do": "use", "at": ["marrow_halt", "box"], "n": 4, "h": [6, 18.8], "label": ["Lean on it", "Rest", "Lean", "All of you, both of you"], "sfx": "scrape", "g": "Free the lever with Hollis. Lean, and rest. {n} of 4.", "play": "ch8_the_lever/2", "fx": {"give": {"I:hollis_oil_can": 1}, "heart": {"hollis": 100}, "mark": "lever8"}}]},
+
+{"id": "ch8_red_glass", "gate": {"done": "ch8_the_halt"}, "mine": "He never asked what it was for. He told me it was loose.",
+ "steps": [
+  {"do": "talk", "who": "gideon", "h": [7, 17.5], "g": "Ask Gideon for some red glass.", "play": "ch8_red"},
+  {"do": "use", "at": ["church", "door"], "h": [8, 18], "label": "Look in", "g": "There’s one bit of red glass in the valley. It’s in the church window.", "play": "ch8_red_glass"},
+  {"do": "use", "at": ["church", "door"], "h": [8, 18.5], "label": "Hold the ladder", "g": "Hold the ladder for Pastor Hale.", "play": "ch8_red_glass/2", "fx": {"give": {"I:red_pane": 1}, "heart": {"hale": 100}, "flag": ["pane"], "mark": "glass8"}}]},
+
+{"id": "ch8_bearer", "gate": {"done": "ch8_the_halt"}, "mine": "He said it was the first prescription he’d ever been sure of.",
+ "steps": [{"do": "use", "at": ["wickham", "surgery_step"], "h": [9, 17.5], "need": {"I:n9_ticket": 1}, "take": {"I:n9_ticket": 1}, "one": 1, "label": "Show him the ticket", "g": "The ticket’s made out to a Dr Ashby. Take it to him, in Wickham.", "play": "ch8_and_bearer", "fx": {"give": {"I:ticket_bearer": 1, "I:cough_drops": 3}, "heart": {"lyle": 100}, "mark": "bearer8"}}]},
+
+{"id": "ch8_gift_ribbon", "gate": {"gift": ["gift_ribbon", "left"]}, "mine": "It’s been ironed.",
+ "steps": [
+  {"do": "until", "is": {"gift": ["gift_ribbon", "taken"]}, "at": {"is": "gift3"}, "g": "Your left hand’s shut. Open it."},
+  {"do": "talk", "who": "agnes", "at": ["agnes_house", "step"], "h": [8, 17.5], "skip": {"gift": ["gift_ribbon", "home"]}, "g": "A blue ribbon, ironed. Take it to Agnes.", "play": "ch8_ribbon_home", "fx": {"flag": ["ribbon"], "heart": {"agnes": 100}}}]},
+
+{"id": "ch8_things", "gate": {"done": ["ch8_lever", "ch8_red_glass", "ch8_bearer"]}, "mine": "I’ve got a rope, two wedges, a thing for tins, and a bell. I’m only going on a train.",
+ "wait": {"maud": "ch8_gifts", "nan": "ch8_gifts", "gideon": "ch8_gifts", "agnes": "ch8_gifts", "otto": "ch8_gifts", "silas": "ch8_gifts", "quinn": "ch8_gifts", "hob": "ch8_gifts", "tess": "ch8_gifts", "vera": "ch8_gifts", "june": "ch8_gifts", "della": "ch8_gifts", "hollis": "ch8_gifts"},
+ "steps": [
+  {"do": "use", "at": ["farmhouse", "step", 1.2, 0.3], "h": [6, 20], "label": "Look at the heap", "sfx": "page", "g": "There’s a heap of things on your step. Nobody’s said a word about it.", "tell": ["Two slate wedges. Thirty foot of line. A new hook. A flask of oil, with wicks. A thing for tins.", "A candle and some humbugs. A small bell. A pie, in a cloth. A label. A notebook. A mail sack, folded. Dry socks.", "There isn’t a note. They’ve each just thought of something you might want."], "fx": {"give": {"I:slate_wedge": 2, "I:good_line": 1, "I:lamp_hook": 1, "I:wicks_oil": 1, "I:tin_opener": 1, "I:humbugs": 1, "I:handbell": 1, "I:hob_pie": 1, "I:lantern_label": 1, "I:facts_two": 1, "I:mail_sack": 1, "I:dry_socks": 1}, "flag": ["things8"], "heart": {"della": 25, "otto": 25}}}]},
+
+{"id": "ch8_wes", "gate": {"done": ["ch8_lever", "ch8_red_glass", "ch8_bearer"]}, "mine": "It’s been packed for two years. The sandwich is a historical item.",
+ "steps": [{"do": "talk", "who": "wes", "at": ["sheriff", "step", 1.4, 0.4], "h": [15, 17], "g": "Wes is on the station step with his bag. See what he wants.", "play": "ch8_the_bag", "fx": {"give": {"I:wes_bag": 1}, "heart": {"wes": 100, "dunn": 50}, "flag": ["wesbag"]}}]},
+
+{"id": "ch8_every_evening", "gate": {"done": ["ch8_lever", "ch8_red_glass", "ch8_bearer"]}, "mine": "Every evening, she said. She’d do it at five, so as not to run.",
+ "steps": [{"do": "talk", "who": "mae", "h": [13, 18], "g": "Tell Caitlyn you’re going. She’s in the store all afternoon.", "play": "ch8_every_evening", "take": {"I:red_wool": 1}, "fx": {"give": {"I:everett_eleven": 1, "I:sandwich_two": 1, "I:bread": 6}, "call": "sitter", "flag": ["every"], "heart": {"mae": 200, "pip": 50}, "mark": "told8"}}]},
+
+{"id": "ch8_last_round", "gate": {"done": "ch8_every_evening"}, "mine": "I told it I’d be back. I don’t know why I told it.",
+ "steps": [
+  {"do": "use", "at": {"is": "lamp3"}, "h": [5, 18.6], "label": "See to the lamp", "sfx": "plant", "g": "Before you go: the lamp, and the share, and the stones.", "tell": ["You fill it to the top. Your key’s on her ring, and there’s still a thumbprint on the glass that isn’t yours. You leave it."]},
+  {"do": "use", "at": ["the_acre", "share"], "h": [5, 18.8], "label": "Leave the share", "sfx": "plant", "g": "Leave the share, on the hill.", "tell": ["You walk the stones, after. Tuck comes as far as the fourth. All eight are there. You touch every one."]},
+  {"do": "use", "at": ["the_acre", "stand"], "h": [5, 19], "label": "Stand in front of it", "g": "There’s nothing left to do up here but look at it.", "play": "ch8_tell_it", "fx": {"odd": "faces8", "energy": 1}}]},
+
+{"id": "ch8_the_wait", "night": 1, "gate": {"done": "ch8_every_evening"}, "mine": "There were four bags on the bench. I don’t remember four.",
+ "wait": {"dunn": "ch8_bench"},
+ "steps": [
+  {"do": "use", "at": ["farm_lane", "gate"], "h": [18.6, 23.6], "label": "Get in", "sfx": "engine", "fade": 1, "g": "Dunn’s car’s at your gate, with the engine running. Get in when you’re ready.", "play": "ch8_the_drive", "fx": {"to": ["marrow_halt", "view"], "hour": 23.6}},
+  {"do": "use", "at": [["marrow_halt", "platform", -4, 0], ["marrow_halt", "platform", -2, 0], ["marrow_halt", "platform"], ["marrow_halt", "platform", 2, 0], ["marrow_halt", "platform", 3, 2.6], ["marrow_halt", "line", -2, 5.2]], "n": 6, "h": [16.5, 25.9], "hold": 23.8, "label": "Light it", "sfx": "plant", "g": "Light the platform lamps, up at Marrow Halt. {n} of 6."},
+  {"do": "use", "at": ["marrow_halt", "line", -2, 5.2], "h": [16.5, 25.9], "hold": 23.9, "need": {"I:red_pane": 1}, "take": {"I:red_pane": 1}, "one": 1, "label": "Up the ladder", "sfx": "scrape", "g": "Put the red glass in the signal lamp, and fill it.", "tell": ["Eleven rungs. It fits. It’s a saint’s lantern, up a pole, at the top of the world.", "You light it. The whole south end goes red. It’s only a lamp."], "fx": {"hour": 24}},
+  {"do": "use", "at": ["marrow_halt", "view"], "h": [16.5, 25.9], "hold": 24.6, "label": "Sit on the bench", "fade": 1, "g": "Wait. There’s a bench, and Dunn’s got a flask.", "tell": ["Every lamp in the valley’s lit, five miles down. He says whose each one is. He gets them all right.", "The far lamp goes low, and comes up. Low, and up."], "fx": {"hour": 24.6}},
+  {"do": "use", "at": ["marrow_halt", "line", -2, 5.2], "n": 2, "h": [16.5, 25.9], "hold": 25, "label": ["Trim it", "Wait till it’s steady"], "sfx": "plant", "g": "The sixth lamp’s dipping. Trim it, before it goes.", "tell": ["In the trees behind it there’s a soft yellow glow. It isn’t a lamp. It comes no nearer than the light does."], "fx": {"hour": 25}},
+  {"do": "use", "at": ["marrow_halt", "view"], "h": [16.5, 25.9], "hold": 25.2, "label": "Sit down again", "g": "Go and sit down again. That’s all there is to do.", "tell": ["You put down two bags. Dunn put down one. There are four.", "It’s the case out of your own hall. Your shirts, folded very square. Your other boots, clean. One ear of corn, wrapped in newspaper.", "There’s a sign over the bench. Luggage left on the bench will be sent on."], "fx": {"odd": "four8", "flag": ["case8"], "hour": 25.3}},
+  {"do": "use", "at": ["marrow_halt", "box"], "n": 2, "h": [16.5, 25.95], "hold": 25.5, "label": ["Press it, once. I heard", "Pull the lever"], "sfx": "bell", "g": "Two beats, on a small brass bell, in the signal box. Answer it, and pull the lever.", "tell": ["Bang. Outside, the arm goes over, and the red light’s on the rails.", "You’re on the stairs when it rings two again. Before you’ve got your hand out, it answers itself. One beat. I heard.", "There’s nobody in the box. There’s straw on the button."], "fx": {"hour": 25.6}},
+  {"do": "use", "at": ["marrow_halt", "line", -2, 5.2], "n": 2, "h": [16.5, 25.98], "hold": 25.7, "label": ["The sixth lamp first", "Now up the ladder"], "sfx": "plant", "g": "The red one’s dipping. The sixth lamp first. Then the ladder.", "tell": ["From the top you can see over the trees. It’s standing on the edge, with its back to you, looking down at your farm.", "Your window’s lit. It’s got its hand up, flat, the way you’d shade your eyes."], "fx": {"mark": "wait8", "hour": 25.75}}]},
+
+{"id": "ch8_train", "night": 1, "gate": {"done": "ch8_the_wait"}, "mine": "He’d kept the berth.",
+ "steps": [
+  {"do": "use", "at": ["marrow_halt", "line", -1.4, 0.4], "h": [18.6, 26], "hold": 25.8, "label": "Hold out the ticket", "g": "Two o’clock, at Marrow Halt. Stand under the red light, with the ticket.", "play": "ch8_27_the_nine"},
+  {"do": "use", "at": ["marrow_halt", "line", -1.4, 0.4], "h": [18.6, 26], "hold": 25.8, "label": "Get on", "fade": 1, "g": "Get on. Or don’t. It’s the same time tomorrow.", "play": "ch8_27_the_nine/2", "fx": {"flag": ["aboard"], "mark": "aboard", "heart": {"dunn": 100}, "card": 1}}]}
+],
+"cast": [
+ {"who": "dunn", "at": ["sheriff", "step"], "dir": "S", "if": {"step": ["ch8_four_times", 0, 1], "not": {"since": ["eleven8", 3]}, "h": [8.8, 16.2]}},
+ {"who": "dunn", "at": ["sheriff", "step"], "dir": "S", "if": {"step": ["ch8_four_times", 0, 1], "since": ["eleven8", 3], "h": [11, 16.2]}},
+ {"who": "dunn", "at": ["rim_road", "stand"], "dir": "N", "hold": "oil can", "if": {"step": ["ch8_four_times", 2, 3], "h": [6, 19]}},
+ {"who": "dunn", "at": ["rim_road", "stand"], "dir": "N", "if": {"any": [{"step": ["ch8_the_halt", 0, 2]}], "h": [6, 19]}},
+ {"who": "hollis", "at": ["marrow_halt", "box", 1.2, 0.8], "dir": "W", "if": {"step": ["ch8_lever", 1, 2], "h": [6, 19]}},
+ {"who": "agnes", "at": ["agnes_house", "step"], "dir": "S", "hold": "bowl", "if": {"step": ["ch8_gift_ribbon", 1], "h": [8, 17.5]}},
+ {"who": "wes", "at": ["sheriff", "step", 1.4, 0.4], "dir": "S", "hold": "bag", "if": {"step": ["ch8_wes", 0], "h": [14.8, 17]}},
+ {"who": "dunn", "at": ["marrow_halt", "view", 1.4, 0], "dir": "S", "lamp": 1, "if": {"any": [{"step": ["ch8_the_wait", 1, 7]}, {"step": ["ch8_train", 0, 1]}], "h": [16.5, 26]}}
+],
+"props": [
+ {"spr": "sacks", "at": ["farmhouse", "step", 1.2, 0.1], "if": {"step": ["ch8_things", 0]}}
+],
+"looks": [
+ {"at": {"r": "store", "mark": ["coyle_store", "in_board"]}, "label": "Corkboard", "call": "board"},
+ {"at": {"is": "tuck"}, "label": "Hold your hand out", "if": {"no": "tuck", "h": [7, 17]}, "play": [["", "A brown dog, behind the feed sacks. He smells your hand for a long time."], ["!", "flag", "tuck"], ["", "He gets up as if he’d thought of it, and he’s at the door before you are."]]},
+ {"at": ["marrow_halt", "platform", -1.2, -1.6], "label": "Read the board", "if": {"done": "ch8_four_times"}, "say": "MARROW HALT. The paint’s fresh. Nobody in town’s ever painted it."},
+ {"at": ["marrow_halt", "door", 2.2, 0.8], "label": "Look at the ticket window", "if": {"done": "ch8_four_times"}, "say": "The same as Greyfield’s, screw for screw. Behind the shutter there’s a rack of tickets, and every one says THROUGH."},
+ {"at": ["marrow_halt", "view", -1.6, 0.2], "label": "Look at the bench", "if": {"done": "ch8_four_times", "not": {"step": ["ch8_the_wait", 1, 7]}}, "say": "On the arm, cut small, with a good knife: E.H. And a very small arrow, pointing along the platform, away from the ring."},
+ {"at": ["marrow_halt", "line"], "label": "Put your hand on the rail", "if": {"done": "ch8_four_times", "h": [6, 18.6]}, "say": "They’re bright. Not a speck of rust. It’s warm."},
+ {"at": ["marrow_halt", "view", 0.4, 1.8], "label": "Look at the view", "if": {"done": "ch8_four_times", "h": [6, 20]}, "say": "Your farm, five miles down. Your hill. If you look at it for long enough you’ll feel like waving."},
+ {"at": ["church", "step", 1.6, 0.6], "label": "Look at the window", "if": {"flag": "pane"}, "say": "There’s a plain patch in it now, where the red was. The saint’s holding up a bit of daylight."}
+],
+"jobs": {
+ "hollis": {"say": "Poles. 8 foot. As many as you’ve got.", "pay": 40, "steps": [{"do": "talk", "who": "hollis", "need": {"I:wood": 10}, "take": {"I:wood": 10}, "h": [7, 18], "g": "Ten wood to Hollis, for poles."}]},
+ "gideon": {"say": "Iron.", "pay": 66, "steps": [{"do": "talk", "who": "gideon", "need": {"I:iron": 6}, "take": {"I:iron": 6}, "h": [7, 17.5], "g": "Six iron ore to Gideon."}]},
+ "ida": {"say": "Choir. All welcome. Any voice. Please.", "pay": 5, "steps": [{"do": "use", "at": ["church", "step"], "h": [9, 12], "label": "Stand in the choir", "fade": 1, "g": "Go and stand in Ida’s choir. Mornings, at the church.", "tell": ["There are four of you. You don’t know the words. Neither does Corwin, and nobody’s ever told him.", "There’s cake."]}]},
+ "dunn": {"say": "Stamps, for forms. I’ve started, and now I can’t stop.", "pay": 12, "steps": [{"do": "talk", "who": "dunn", "need": {"I:stamps": 2}, "take": {"I:stamps": 2}, "h": [9, 16], "g": "Two stamps to Sheriff Dunn."}]},
+ "agnes": {"say": "Lamp wicks, for anyone. I’ll be on my porch.", "pay": 0, "steps": [{"do": "talk", "who": "agnes", "h": [8, 17], "g": "Fetch the wicks from Agnes, on her porch.", "play": [["agnes", "w", "“Six doors, dear. Don’t knock. Just leave it where a hand would go.”"]]}, {"do": "use", "at": [["sheriff", "step"], ["post", "step"], ["garage", "step"], ["feed", "step"], ["church", "step"], ["orchard", "step"]], "n": 6, "h": [7, 18], "label": "Leave a wick", "sfx": "page", "g": "Leave Agnes’s wicks at six doors. {n} of 6."}]},
+ "tess": {"say": "Thursday’s plate. Kept warm.", "pay": 0, "steps": [{"do": "use", "at": ["wickham", "inn_step"], "h": [16, 19], "label": "Come to supper", "fade": 1, "g": "Tess is keeping a plate warm for you, at the Lantern, from four.", "tell": ["It’s stew. She sits across from you and watches you eat it. “It’s nice,” she says, “isn’t it, somebody coming.”"], "fx": {"energy": 2}}]},
+ "cora": {"say": "Somebody tall, to wipe the corner of my board. I can’t seem to.", "pay": 5, "steps": [{"do": "use", "at": ["school", "step"], "h": [8, 16], "label": "Wipe the corner", "g": "Wipe the top corner of Miss Lane’s blackboard, at the school.", "tell": ["You wipe it till it’s black. She thanks you. Neither of you looks at it on the way out."]}]},
+ "bram": {"say": "LOST: 1 crow. Bad foot. He’ll know.", "pay": 1, "steps": [{"do": "use", "at": ["farm_lane", "gate", 1.6, 0.6], "h": [6, 18], "label": "Hold out some bread", "g": "Bram’s crow’s on your fence. It’s got a bad foot.", "tell": ["He gets on your sleeve as if it was a bus."]}, {"do": "talk", "who": "bram", "h": [15, 17.8], "g": "Take Bram his crow, after school.", "play": [["bram", "l", "“That’s HIM! He’s called Sir!” He’s counting out your pay. It’s a marble."]]}]}
+},
+"beats": [
+ {"if": {"done": "ch8_the_halt", "not": {"done": "ch8_every_evening"}, "h": [6, 8], "near": [["farmhouse", "step"], 2.5]}, "say": ["Your boots are on the step, side by side. They’ve been cleaned. They’re pointing at the gate."]},
+ {"if": {"done": ["ch8_lever", "ch8_red_glass"], "h": [6, 9], "near": [["farm_lane", "gate"], 3]}, "say": ["Your coat’s on the fence. The torn pocket’s been mended, with very small stitches, in straw-colored thread."]},
+ {"if": {"done": "ch8_the_halt", "h": [25.4, 26], "out": true}, "say": ["Up on the rim, the train goes by, with all its windows lit. At the Halt there’s one small yellow light, not moving. It’s the wrong yellow."]},
+ {"if": {"done": "ch8_the_halt", "h": [9, 16], "near": [["marrow_halt", "platform"], 4]}, "say": ["There’s a penny on the far rail, as flat as paper. Wes put it on the near one."], "fx": {"odd": "penny8"}},
+ {"if": {"done": "ch8_every_evening", "h": [15, 18], "near": [["square", "view"], 10]}, "say": ["Nobody says goodbye. Four people have asked if you’ve got a scarf."]}
+],
+"told": {
+ "ch8_no_letters": {"#1": "She looks at the wall of pigeonholes, and puts her hand flat on it."},
+ "ch8_the_car": {"1": "Main Street, very slow. His hands are at ten and two."},
+ "ch8_the_drawer": {"2": "There’s a big one, and one full of towels, and a small red one with a bear on it. There’s a sleeve sticking out. It’d fit a two-year-old."},
+ "ch8_the_gate": {"1": "The ninth bend. There’s a tall iron gate across the road, with a wheel on it, and a padlock like a loaf. DUNN, it says."},
+ "ch8_red_glass": {"1": "There’s a ladder against the east window, and Pastor Hale’s at the top of it in his shirtsleeves, with a screwdriver. He’s looked round."},
+ "ch8_ribbon_home": {"1": "She’s on her step, shelling peas. You hold it out, and she stops shelling peas.", "3": "It’s only a lamp, in daylight, with a blue bow on. The peas go in the bowl."},
+ "ch8_every_evening": {"1": "She’s behind the counter, cutting bread. There’s a loaf cut, and she’s started another."},
+ "ch8_the_drive": {"1": "Headlights on a dirt road, going up. The heater’s on. It smells of dog.", "5": "You look round. The road’s empty. There’s a post at the bend, with a white top."},
+ "ch8_27_the_nine": {"1": "There’s a hum in the rail. There’s a pebble on it, and the pebble’s walking.", "2": "A very long way down, a bell. One, two. And a third. That’s yours.", "3": "At the bend, the trees go white from behind, trunk by trunk, and the shadows swing round like the spokes of a wheel.", "5": "Wheels, going by. Slower. You can count the spokes. Slower.", "7": "A man gets down. He’s sixty. A black coat, brushed, and a wheel on his cap. He sets a step down for you, and straightens it with his foot.", "9": "Your breath’s showing. So’s Dunn’s. His isn’t.", "12": "The platform goes by, with Dunn on it, and his hat against his chest. He’s got his notebook out.", "13": "He goes down the line of lamps and puts them out, one by one. The headlights go down nine bends, all the way to the bottom.", "14": "The bench goes by. There’s nothing on it.", "15": "You can see the whole valley. There’s one window, on a hill. It’s lit."}
+}
+}

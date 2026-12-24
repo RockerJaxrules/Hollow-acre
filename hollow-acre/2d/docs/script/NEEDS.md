@@ -16,9 +16,9 @@ A word in `backticks` in part 1 is already used in a table. Until it's built it 
 | ● | `count: "ship"` | a step | the goal line's `{n}` is `S.shipped` | "Ship a hundred and fifty crops. {n} so far." |
 | ○ | `gift` | a condition: `{"gift": ["gift_marble", "left"]}` | how far that gift has got: `left` (it's lying there, or it's further on), `taken` (or home), `home`. `gifts3.js` already tells all three | every gift from ch 4 on |
 | ○ | `mday` | a condition: `{"mday": [21, 21]}` | the day of the month, so a table never needs to know which month it is | the Lantern Dance, the Hollow Fair; ch 12's Harvest Night ● |
-| ○ | `open` | `fx` | a place opens a step further, and stays so in a save: `{"open": {"bridge": 1}}`, 1 beams, 2 spiked, 3 whole (`val3Bridge(n)`; only 3 can be walked over ●), `{"greyfield": 1}`, its gate, and `{"lake": 1}`, two foot less water and six roofs showing, and `{"stair": 1}`, the rockfall gone (`val3Open('stair')`) ● | ch 5, 6, 7 |
+| ○ | `open` | `fx` | a place opens a step further, and stays so in a save: `{"open": {"bridge": 1}}`, 1 beams, 2 spiked, 3 whole (`val3Bridge(n)`; only 3 can be walked over ●), `{"greyfield": 1}`, its gate, and `{"lake": 1}`, two foot less water and six roofs showing, and `{"stair": 1}`, the rockfall gone (`val3Open('stair')`) ●, and `{"rim": 1}`, the Company gate ● | ch 5 to 8 |
 | ○ | `sleep` | `fx` | you sleep the night there and wake there at 6:18: `{"sleep": ["wickham", "inn_step"]}`. It wins over `hour` and `to` on the same step, which bring you home till it's built | the inn, ch 5; Nan's hut, ch 6; Maud's fire, ch 7 |
-| ○ | `sitter` | `fx.call` | from now on somebody sees to the window lamp on any night you're away. She leaves a note under the saucer (`ch5_sitter_back`) | `ch5_sitter`, and every night away after it |
+| ○ | `sitter` | `fx.call` | from now on somebody sees to the window lamp on any night you're away. She leaves a note under the saucer (`ch5_sitter_back`) | `ch5_sitter`, and every night away after it; `ch8_every_evening`: from then on it's Caitlyn, and all but the last night |
 | ○ | `lastoil` | a condition: `{"lastoil": 1}` | you're not on the farm, nobody's sitting, and there's one night's oil left in the window lamp | Tuck comes to fetch you, ch 5 to 7 |
 | ○ | `names` | `fx` | how many of the hundred names Everett's list has: `{"names": 69}` sets it. The notebook shows the count | ch 5; ch 11 and 12 ● |
 | ○ | `brass` | `fx.call` | the window lamp is mended in brass: two nights on one fill, and its light reaches further down the yard | `ch4_lamp_brass` |
@@ -203,6 +203,17 @@ Each of these has a plain version in the table already, so the chapter plays wit
 - **When it goes wrong:** it can't. Turn round whenever you like: it's still, a step nearer, with its head on one side, listening.
 - **Simplest:** the scene as written, with a tap for each line, and the glow at its edge a little bigger each time. The step back happens behind a drift of white. *In the table now:* the scene, five touches, the second half of the scene.
 
+### Chapter 8 · Two on a lever (`ch8_lever`) ○
+- **You do:** lean while Hollis leans, rest when he rests. An inch. An inch. Then the arm goes down with a bang.
+- **When it goes wrong:** you're leaning by yourself, and nothing moves. "Don't force her."
+- **Simplest:** the trace game's hold and let go, four times. *In the table now:* four touches.
+
+### Chapter 8 · The wait (`ch8_the_wait`) ●
+- **You do:** six lamps on a platform at the top of the world, from a quarter to midnight to two. Light them. Sit, and hold to make the clock run; it always stops by itself a few seconds before anything happens. The far lamp goes low, and comes up, low, and up: that's the warning, always the same one, and you've twenty seconds to walk down and trim it. Four times: the sixth; the sixth; the fifth and the sixth; the red one, up its ladder. In between, a bell in the signal box, two beats, and you answer one, and pull the lever.
+- **When it goes wrong:** a lamp goes out, and it's standing where that lamp's light would have been, its back to the rail, like somebody waiting for a train. Light it, and it isn't there. If the red light's out at two, or the lever's up, the train goes by, and Dunn says "same time tomorrow". Walk off the lit end, and you wake on the bench under his coat.
+- **Simplest:** six lamps with a state each (lit, dipping, out), a timer, a bench that speeds the clock. The Hollow is one standing picture under whichever lamp is out, or a glow in the trees. *In the table now:* the same evening in touches, one after another, and it can't be missed.
+- **For whoever finds it too much:** the Fear setting keeps it to two dips, and Dunn offers to do the far end himself, whistling.
+
 ## 5. Chapter 4, in the order it's needed
 
 | | What | Kind | For | Until then |
@@ -326,3 +337,30 @@ Each of these has a plain version in the table already, so the chapter plays wit
 **The Hollow, in chapter 7:** in white, a coat with no edges and a soft yellow hole where its head is. Standing in a doorway; standing with one bone hand flat on Hale's plank; standing at the stone with its head on one side; the same with its candle blue. Four drawings, no walk.
 
 **Sounds:** a rock saying yes; props creaking; forty crows, and then not; the falls shut off like a door, and let back in; three knocks, and two, dull; one stick on ash, and the other; a pick on slate; a crayon; a cowbell, G.
+
+## 9. Chapter 8, in the order it's needed
+
+| | What | Kind | For | Until then |
+|---|---|---|---|---|
+| ○ | Everett's list of eleven, very small, a space beside each | close-up | `ch8_eleven` | the words |
+| ● | Dunn's car: parked outside the station, at your gate at night with its lights on; and from inside, through the windshield, his hands at ten and two | prop, cutscene picture | `ch8_the_car`, `ch8_the_drive` | he stands outside the station; the words |
+| ○ | `ch8_the_drawer`: three bags side by side, the smallest red with a bear on it, a sleeve sticking out | cutscene | `ch8_four_times` | the words |
+| ● | The rim road: nine bends, a white-topped post at each; the Company gate, shut and open (outward), a padlock with DUNN on. One extra post, tall, once | place | `ch8_the_gate`, the drive | the gate that's there |
+| ● | **Marrow Halt:** a platform with six lamps in a row (lit, dipping, out), from the station house to the signal; a fresh-painted board; a long bench and its sign; a ticket window; a clock stopped at two; a signal box up a stair, with a lever as tall as you, a brass bell and a button; a signal with an arm (up, down), a ladder of eleven rungs, a lamp on it with no glass and a scrap of pink wool tied round the bracket; and the same lamp lit, red | place | `ch8_the_halt` to `ch8_train` | the platform that's there, three lamps |
+| ○ | The station house to go into: a stove, a drawer under the lamps | room | `ch8_the_halt` | a touch at its door |
+| ○ | Harlan's notebook, one spread | close-up | the same | the words |
+| ○ | `ch8_red_glass`, two parts: Pastor Hale up a ladder in his shirtsleeves, looking round; a red patch on the floor, and then a plain one. The church window with one pane out, from then to chapter 11 | cutscene, place | `ch8_red_glass` | the words |
+| ○ | `ch8_and_bearer`: the ticket, close, and two words in brown ink | close-up | `ch8_bearer` | the words |
+| ○ | A gift: `gift_ribbon`, in your own shut hand when you wake (`ch8_gift_ribbon`, two parts). And a blue bow round the handle of Agnes's porch lamp, for good | gift (`GF3_LIST`), prop | `ch8_gift_ribbon` | the errand waits |
+| ○ | A heap of things on your step: line, a bell, a pie in a cloth, socks | prop | `ch8_things` | sacks |
+| ○ | `ch8_the_bag`: Wes on the step; an office door open two inches with a hat in the gap | cutscene | `ch8_wes` | the words |
+| ● | `ch8_every_evening`: the counter, bread, a ring of keys, a scrap of red wool held up to a window with the light coming through it | cutscene | `ch8_every_evening` | the words |
+| ○ | The post facing the rim: from behind, by day | pose | `ch8_last_round` | a line |
+| ○ | The case from your own hall, packed, on a bench | prop | `ch8_the_wait` | the words |
+| ● | `ch8_27_the_nine` (cut 27), two parts: a pebble walking on a rail; trees going white from behind, trunk by trunk; the engine, much too big; wheels; a lit door. Then from the train: Dunn with his hat against his chest; six lamps put out one by one; headlights going down nine bends; a thread of lit windows along the rim, and one window on a hill | cutscene | `ch8_train` | the words |
+| ● | **Conductor Rook:** sixty, a black coat brushed very clean, a cap with a wheel on, a lamp that throws light and no shadow. His breath doesn't show. Standing, `hold`, `give`, a hand to his cap | person, portrait | the same | the No. 9's conductor that's there |
+| ○ | Faces, six each: Dunn, Hollis (one of them laughing), Hale, June, Lyle, Wes | portraits | the chapter | today's |
+
+**The Hollow, in chapter 8:** a post at a bend with a coat on, gone by in a second; a yellow glow in the trees; standing under a dead lamp with its back to the rail; from above, at the edge, one hand up flat as if to shade its eyes. Four drawings, no walk.
+
+**Sounds:** a signal arm dropping; a lock giving; a key on string; gravel; a radio that isn't on, being turned off; a small brass bell, two beats, one beat; a hum in a rail; iron going by, and going by; brakes, a long note; a bell from five miles down, one, two, three.
