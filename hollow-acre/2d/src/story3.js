@@ -81,7 +81,25 @@ const st3By=(x,z)=>{const g=ST3_P.grave(),o=typeof CUT3_GR!=='undefined'?CUT3_GR
 const st3Black1=()=>st3Has()&&(st3Is('funeral')||st3Is('wake')||(S.v3.story.beat==='lane'&&S.room==='store'));
 const st3Dark=()=>st3Has()&&(st3Is('funeral')||st3Is('wake')||(st3Is('home')&&!S.v3.story.f.coat));
 const ST3_INK={top:'#1f1c27',top2:'#34303e',bottom:'#181620',bottom2:'#100e14',outer:'#26232f',outer2:'#34303e',shoes:'#16141a',shoes2:'#24212b',socks:'#1f1c27',hat:'#1a1820',hat2:'#2c2935',neck:'#1f1c27',neck2:'#34303e',headacc:'#1f1c27',headacc2:'#34303e',waist:'#141218',waist2:'#4a4656',toppat:'#26232f',botpat:'#1f1c27',outpat:'#2c2935'};
-function st3Dress(){const on=st3Dark();if(on===!!ST3.dark)return;ST3.dark=on;applyLook();}
+// a thing done with her hands: in a pose of her own sheet, or with no gesture at all. (The reset art has no reach facing up or down yet, and today's
+// would show for that moment; the day it is drawn this plays it)
+function st3Pose(clip,dur,fire){const C=SPR.farmer.clips.slash[P.dir];if(typeof SH!=='undefined'&&SH.pl&&C&&!shCov(SH.pl,'',C[0],2)){ST3.busy=true;setTimeout(()=>{ST3.busy=false;fire();},dur*450);return;}startAnim(clip,dur,null,fire);}
+// what she has on: the look you picked, or the same one in black
+function st3Worn(dark){const w=S.look&&S.look.w;if(!dark||!w)return w;const k=JSON.parse(JSON.stringify(w));if(!k.body&&S.look.body)k.body=S.look.body;k.pat={};k.c=Object.assign(k.c||{},ST3_INK);return k;}   // (a copy has to carry its body: only the look itself is given S.look's)
+// she changes when the drawings for it are in, so her old art never shows between the two (sh1.js lets go of what no look has read for a while)
+function st3Dress(){const on=st3Dark();if(on===!!ST3.dark){ST3.dressT=0;return;}
+  if(typeof SH!=='undefined'&&SH.on&&SH.idx&&S.look&&S.look.w){let p=null;try{p=shPlan(st3Worn(on));}catch(e){}if(p&&!shReady(p)){const now=performance.now();if(!ST3.dressT)ST3.dressT=now;if(now-ST3.dressT<6000){if(!SH.pend)shFetch(p.srcs);return;}}}
+  ST3.dressT=0;ST3.dark=on;applyLook();}
+// is she drawn in the look she's wearing? (no reset art, or none for this look: whatever today's art gives is right)
+function st3Drest(){try{if(typeof SH==='undefined'||!SH.on||!S.look||!S.look.w)return true;if(!SH.idx||!!ST3.dark!==st3Dark())return false;const w=st3Worn(ST3.dark);if(!shPlan(w))return true;const I=SH.inst[''];return !!I&&I.c===IMG[SPR.farmer.src]&&I.sig===wdSig(w)+'|'+SH.ver;}catch(e){return true;}}
+// the first look at her waits in the dark till she is, six seconds at most; a slow phone is told why
+function st3Wait(go){const done=()=>{try{go&&go();}catch(e){console.error(e);}};st3Dress();if(st3Drest()){done();return;}
+  const e=document.createElement('div'),t0=performance.now();let at=t0,off=false;e.id='st3wait';e.setAttribute('role','status');e.style.cssText='position:fixed;inset:0;z-index:70;background:#000;display:grid;place-items:center;color:#d6c8a8;font:18px "Hollow Pixel",monospace;letter-spacing:.06em;transition:opacity .35s';document.body.appendChild(e);
+  const iv=setInterval(()=>{const now=performance.now();if(off)return;if(S.mode==='play')S.mode='trans';
+    if(now-t0>1200&&!e.textContent)e.textContent='Lacing your boots.';st3Dress();
+    if(!st3Drest()&&now-t0<6000&&S.mode==='trans'){if(now-at>900&&SH.idx&&!SH.pend){at=now;try{applyLook();}catch(x){}}return;}
+    off=true;clearInterval(iv);ST3.waited=[Math.round(now-t0),st3Drest()?'ready':'limit'];if(S.mode==='trans')S.mode='play';done();e.style.pointerEvents='none';e.style.opacity=0;setTimeout(()=>e.remove(),400);},50);
+  if(S.mode==='play')S.mode='trans';}
 const st3Kid=id=>id==='pip'||id==='tobias';
 function st3Wet(dt){const t=!st3Has()?0:st3Is('funeral')||st3Is('wake')?1:S.v3.story.beat==='lane'?.55:0;ST3.wet=ST3.wet===undefined||dt===undefined?t:ST3.wet+Math.max(-dt*.12,Math.min(dt*.5,t-ST3.wet));return ST3.wet;}
 // the grave: the scene's own, cut square into turned earth, with the coffin down in it; filled in by the time you're out of the store
@@ -114,7 +132,7 @@ const ST3_BEATS=[
     goal:()=>['The funeral','Somebody wants a word.',ST3.cast.mae],tick(){const c=ST3.cast.mae;if(c&&ST3.t>.4&&(!c.go||ST3.t>5))st3Scene('his_chin',()=>st3Go('follow'),{cam:{x:P.x,z:P.z}});}},
   {id:'follow',step:'funeral',h:[10.6,11.8],stage(re){const cs=st3Cut('his_chin'),d=ST3_P.store(),a=ST3.cast;st3Graveside('his_chin',true);if(cs&&!re&&!S.room&&st3Near(ST3_P.grave(),9)){const p=st3By(.1,1.35);P.x=p.x;P.z=p.z;P.dir='S';P.fx=0;P.fz=1;}
       const c=st3Put('mae',P.x+(cs&&!re?1.1:1.5),P.z+(cs&&!re?3.05:.6),'S',{sp:2.75,tr:[],heel:q=>Math.hypot(P.x-q.x,P.z-q.z)>7.5&&Math.hypot(P.x-d.x,P.z-d.z)>Math.hypot(q.x-d.x,q.z-d.z)-1});
-      st3Put('pip',P.x+(cs&&!re?1.8:2.4),P.z+(cs&&!re?2.65:.4),'S',{sp:2.75,trail:'mae',hold:cs?CUT3_H.umbrella:null});if(c)st3Walk('mae',d.x+1.2,d.z+.9,{face:'W'});},
+      st3Put('pip',P.x+(cs&&!re?1.8:2.4),P.z+(cs&&!re?2.65:.4),'S',{sp:2.75,trail:'mae',hold:cs?CUT3_H.umbrella:null});if(c)st3Walk('mae',d.x+1.2,d.z+.9,{face:'W',then:()=>st3Walk('pip',d.x+2.1,d.z+1,{face:'W',trail:null})});},   // (and Everett comes to stand on her far side, clear of the door)
     goal:()=>st3Near(ST3_P.store(),6)?['The wake','Go in. '+ST3_HOW.use(),ST3_P.store()]:['The wake','Follow Caitlyn down to Coyle’s.',ST3.cast.mae&&ST3.cast.mae.go?ST3.cast.mae:ST3_P.store()],tick(){if(S.room==='store')st3Go('wake');}},
   {id:'wake',step:'wake',h:[12,13],stage(){st3WakeStage();},goal:()=>S.room==='store'?['The wake',`Say hello to three people. ${st3Hi()} of 3. `+(st3Hi()?'':ST3_HOW.talk()),st3Left().map(id=>ST3.cast[id]).filter(Boolean).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0]]:['The wake','Go into Coyle’s General Store.',st3To(ST3_P.store(),'store')],
     tick(){if(S.room!=='store')return;const f=st3S().f;if(!f.wake){if(ST3.t<.7)return;f.wake=1;st3Scene('wake',()=>{st3WakeStage();if(st3Cut('wake')){const R=ROOMS.store;P.x=R.ox+R.door;P.z=R.oz+R.d-1.2;P.dir='N';P.fx=0;P.fz=-1;}st3Save();},{});return;}if(st3Hi()>=3&&ST3.t>.4)st3Go('wake2');}},
@@ -143,11 +161,11 @@ const ST3_BEATS=[
     tick(){const c=ST3.cast.mae;if(!c||(c.go&&ST3.t<6))return;const s=st3S();if(s.f.cut_hoe_seed_water)s.f.turned=1;const q=TK3_SCN.truck_goes.filter((l,i)=>!(s.f.cut_hoe_seed_water&&i>=2&&i<=5));
       ST3.busy=true;tk3Say(q,()=>{ST3.busy=false;S.coins+=20;SFX.coin&&SFX.coin();try{S.friend.mae=Math.max(100,S.friend.mae||0);}catch(e){}st3Odd('turned');st3Say('Twenty coins on account.',2.6);st3TruckOut();st3Go('split');},{scene:true});}},
   {id:'split',step:'kindling',h:[16.8,17.6],stage(re){if(re){st3Clear(true);ST3.truck=null;}},goal(){const n=st3S().f.logs||0;return n<5?['Kindling',`${ST3_HOW.tool('axe')} the stump. ${n} of 5 logs split.`,st3To(ST3_P.stump())]:['Kindling','Tie the kindling up. '+ST3_HOW.use(),st3To(ST3_P.stump())];}},
-  {id:'dusk',step:'will',h:[18.7,19.1],stage(re){st3Clear(true);ST3.truck=null;ST3.near={};const a=ST3_P.lane(),b=ST3_P.porch();st3Put('hale',a.x,a.z+4,'N',{lamp:1,sp:1.9,fix:0});if(re){const c=ST3.cast.hale;c.x=b.x;c.z=b.z;c.dir='S';}else st3Walk('hale',b.x,b.z,{face:'S'});},
-    goal(){const c=ST3.cast.hale;if(S.room)return ['The will','A knock. '+ST3_HOW.door(),st3To(ST3_P.porch())];return ['The will',c&&c.go?'Somebody’s coming up the lane with a lantern. Meet him on the porch.':'Pastor Hale is on the porch.',c];},
+  {id:'dusk',step:'will',h:[18.7,19.1],stage(re){st3Clear(true);ST3.truck=null;ST3.near={};const a=ST3_P.lane(),b=ST3_P.porch();st3Put('hale',a.x,a.z+4,'N',{sp:1.9,fix:0});if(re){const c=ST3.cast.hale;c.x=b.x;c.z=b.z;c.dir='S';}else st3Walk('hale',b.x,b.z,{face:'S'});},
+    goal(){const c=ST3.cast.hale;if(S.room)return ['The will','A knock. '+ST3_HOW.door(),st3To(ST3_P.porch())];return ['The will',c&&c.go?'Somebody’s coming up the lane. Meet him on the porch.':'Pastor Hale is on the porch.',c];},
     tick(dt){const c=ST3.cast.hale;if(!c)return;if(S.room){ST3.near.kn=(ST3.near.kn||1)-dt;if(ST3.near.kn<=0&&!c.go){ST3.near.kn=5;for(let i=0;i<3;i++)setTimeout(()=>SFX.thud(0,.22),i*230);}return;}
       if(!c.go&&st3Near(c,3.6)&&S.hour<18.3)S.hour=Math.min(18.31,S.hour+dt*.7);if(!c.go&&st3Near(c,3.6)&&S.hour>=18.3)st3Scene('the_will',()=>{const s=st3S();s.f.will=1;s.f.turned=1;ST3.turn=1;st3Odd('said','turned');if(!ST3.near.left)st3HaleGoes();st3Look(ST3_P.post(),1.6,()=>st3Go('bed'));},{cam:ST3_P.porch(),on:e=>{if(e==='crows')st3CrowsUp();if(e==='leave')st3HaleGoes();}});}},
-  {id:'bed',step:'night1',h:[19.2,20.1],stage(re){if(re)st3Clear(true);if(st3S().f.free)this.free=1;},goal(){const f=st3S().f;if(f.free&&S.hour<18.5)return ['Hollow Acre',S.seeds.turnip>0?'The day’s yours. Nine turnip seeds want planting. Bed’s there when you’re done.':'The day’s yours. The turnips are in and the lamp’s lit. Bed’s there when you’re done.',null];
+  {id:'bed',step:'night1',h:[19.2,20.1],stage(re){if(re)st3Clear(true);if(st3S().f.free)this.free=1;},goal(){const f=st3S().f;if(f.free&&S.hour<18.5)return ['Hollow Acre',S.seeds.turnip>0?'The day’s yours. Nine turnip seeds want planting. Bed’s there when you’re done.':'The day’s yours. The turnips are in and the lamp’s lit. Bed’s there when you’re done.',S.seeds.turnip>0||!st3Lit()?null:st3To(st3Bed(),'cabin'),'free'];   // (nothing left to do: the marker waits at the bed, so an early night can be found)
       if(!st3Lit())return ['Night','Light the lamp in the window.',st3To(st3LampAt(),'cabin')];return ['Night','Keep the lamp lit. Go to bed. '+(S.room==='cabin'?ST3_HOW.use():''),st3To(st3Bed(),'cabin')];}},
   {id:'prints',step:'day2',h:[6.2,7.4],stage(){st3Clear(false);},goal:()=>['Morning',S.room?'It’s light. Go outside.':'There are footprints in the dew. Follow them round.',st3To(st3PrintEnd())]},
   {id:'car',step:'road',h:[6.4,10],stage(){st3Clear(false);},goal:()=>['Going home','That’s enough of that. The car’s at the gate: drive home.',st3To(ST3_P.car())]},
@@ -161,7 +179,7 @@ const ST3_BEATS=[
 const ST3_BY={};ST3_BEATS.forEach((b,i)=>{b.i=i;ST3_BY[b.id]=b;});
 // the rooms a beat's own line is right in. In any other, the goal is the way out: its line says so and the marker stands on that room's door
 const ST3_ROOMS={wake:['store'],wake2:['store'],lane:['store'],house:['cabin'],truck:['cabin'],dusk:['cabin'],bed:['cabin'],prints:['cabin'],car:['cabin'],towed:['store'],agnes3:['store'],promises:['cabin']};
-function st3Goal(){const b=ST3.b,g=b&&b.goal?b.goal():['','',null];if(!S.room||!g[2]||(ST3_ROOMS[b.id]||[]).includes(S.room))return g;const R=ROOMS[S.room];return R?[g[0],'Not in here. Go back out through the door.',{x:R.ox+R.door,z:R.oz+R.d-.35,out:1}]:g;}
+function st3Goal(){const b=ST3.b,g=b&&b.goal?b.goal():['','',null];if(!S.room||!g[2]||g[3]||(ST3_ROOMS[b.id]||[]).includes(S.room))return g;const R=ROOMS[S.room];return R?[g[0],'Not in here. Go back out through the door.',{x:R.ox+R.door,z:R.oz+R.d-.35,out:1}]:g;}
 // which doors are open: with the whole town on the hill, or at Coyle's, the rest are shut
 function st3Shut(k){const s=S.v3.story;if(s.f.free||st3Done('will')||k==='cabin'||S.room)return '';if(k==='store')return st3Is('funeral')&&s.beat!=='follow'?'Shut. A card in the window: “Back after the funeral.”':ST3_BEATS.indexOf(ST3_BY[s.beat])>ST3_BY.lane.i?'Shut. She’s gone home early, for once.':'';
   return st3Is('funeral')?'Locked. Everybody’s up at the grave.':'Locked. Everybody’s still at Coyle’s.';}
@@ -180,7 +198,7 @@ const st3LampAt=()=>{if(v3Has('keep3')&&st3Mark('farmhouse','lamp'))return st3At
 function st3Save(){try{if(S.mode==='play'&&!S.room)saveGame(true);else if(S.mode==='play')saveGame(true);}catch(e){}}
 function st3Go(id,re){const b=ST3_BY[id];if(!b)return;const s=st3S(),was=s.step;ST3.b=b;ST3.t=0;s.beat=id;s.step=b.step;if(!re)ST3.near={};
   try{b.stage&&b.stage(!!re);}catch(e){console.error('v3 stage '+id,e);}if(was!==b.step){SFX.page&&SFX.page();v3Tell('step',{id:b.step});}if(!re)setTimeout(st3Save,0);}
-function st3Resume(){const s=st3S();ST3.begun=true;st3Quiet();ST3.cast={};ST3.near={horn:1};ST3.turn=!!s.f.turned&&!st3Done('day2')?1:0;ST3.truck=null;st3Go(ST3_BY[s.beat]?s.beat:'up',true);}
+function st3Resume(){const s=st3S();ST3.begun=true;st3Quiet();ST3.cast={};ST3.near={horn:1};ST3.turn=!!s.f.turned&&!st3Done('day2')?1:0;ST3.truck=null;st3Go(ST3_BY[s.beat]?s.beat:'up',true);st3Wait();}
 
 // ---- the truck: Caitlyn's, drawn here until the new art has one
 function st3TruckIn(){st3Clear(true);const t=ST3_P.truck();ST3.truck={x:t.x,z:t.z,v:0};st3Put('mae',t.x+1.1,t.z+1.15,'S',{});st3Put('pip',t.x+2.7,t.z+.95,'S',{});}
@@ -212,7 +230,7 @@ function st3Talk(n){if(!st3Has())return false;const s=st3S(),f=s.f,id=n.def.id,b
     if(v3Has('cut3')&&typeof CUT3!=='undefined'&&CUT3.scenes.after_harvest)st3Scene('after_harvest',after);
     else tk3Say([{w:id,t:'“Oh. You tied it the way he did.”',x:'cry'},{w:id,t:'“You went out on the road this morning. I saw you go by. And then I saw you go by.”',x:'think'},{w:id,t:ST3_SAME,x:'neutral',ev:'same'},{t:'She goes on looking at you. She doesn’t seem to know she’s stopped talking.'}],after,{});return true;}
   return false;}
-function st3Card(k,t,done){try{const c=$('chCard');c.querySelector('.k').textContent='Chapter '+k;c.querySelector('.t').textContent=t;c.classList.remove('on');void c.offsetWidth;c.classList.add('on');SFX.bell&&SFX.bell();setTimeout(()=>c.classList.remove('on'),5200);}catch(e){}done&&done();}
+function st3Card(k,t,done){ST3.card=performance.now()+2600;try{const c=$('chCard');c.querySelector('.k').textContent='Chapter '+k;c.querySelector('.t').textContent=t;c.classList.remove('on');void c.offsetWidth;c.classList.add('on');SFX.bell&&SFX.bell();setTimeout(()=>c.classList.remove('on'),5200);}catch(e){}done&&done();}
 
 // ---- night one: the lamp, a train a long way off, and the morning
 function st3Whistle(){if(!A.ok)return;for(const [d,l] of [[0,1.5],[1.9,2.6]])for(const f of [311,370,466])A.tone(f,l,'triangle',.026,{delay:d,slide:f*.985,filter:['lowpass',900],verb:true});for(let i=0;i<16;i++)A.hiss(.12,.012,'lowpass',420,{delay:2.6+i*.32});}
@@ -234,14 +252,17 @@ function st3Start(){if(ST3.begun)return;ST3.begun=true;try{if(typeof KP!=='undef
   $('title').hidden=true;if($('creator'))$('creator').hidden=true;try{if(typeof FOG!=='undefined'){delete S.fog;delete S.fogId;FOG.g=null;FOG.sid='';}}catch(e){}
   applyLook();st3Fresh();S.storm=false;S.paused=false;S.room=null;H.vis=false;H.state='gone';P.anim=null;$('skip').hidden=true;fade(0);S.mode='play';$('hud').hidden=false;$('buttons').hidden=false;ui.obj.hidden=false;v3Tell('newgame');
   const s=st3S();if(ST3.bday)s.bday=ST3.bday;if(ST3.skip){st3Skipped();return;}
-  s.step='funeral';s.beat='up';const p=ST3_P.start();P.x=p.x;P.z=p.z;if(v3Has('cut3'))st3Scene('drive_in',()=>st3Go('up'));else st3Go('up');}
-// "Skip the opening": noon at the farm, the will read, the tools in hand and his watch in your pocket
+  s.step='funeral';s.beat='up';const p=ST3_P.start();P.x=p.x;P.z=p.z;if(v3Has('cut3'))st3Scene('drive_in',()=>{st3Go('up');st3Wait();});else{st3Go('up');st3Wait();}}
+// the birthday on a controller: A takes hold of the month or the day, up and down turn it, A or B lets go
+function st3PadBd(){if(typeof gpNav!=='function')return;const mine=()=>{const e=GP.typing;return e&&/^st3(Mo|Dy)$/.test(e.id)&&document.activeElement===e?e:null;},_n=gpNav,_a=gpA;
+  gpNav=function(dx,dy){const e=mine();if(!e)return _n.apply(this,arguments);const n=e.options.length;e.selectedIndex=(e.selectedIndex+(dy||dx)+n)%n;e.dispatchEvent(new Event('change',{bubbles:true}));SFX.click&&SFX.click();};
+  gpA=function(){const e=mine();if(e&&GP.focus===e){e.blur();GP.typing=null;return;}return _a.apply(this,arguments);};}
 // "Skip the opening": noon of the first day, with everything the evening gives already given or done: his tools, the nine squares dug, sown and
 // watered, the lamp lit, the book read and written in, the will, the kindling split and tied. Nothing later asks for what you never had
 function st3Skipped(){const s=st3S();S.hour=12;S.water=S.waterMax;S.seeds.turnip=0;st3ClearNine();for(const t of st3Nine()){t.tilled=true;t.crop={type:'turnip',stage:0,growth:0,watered:true,pop:0};}S.everTilled=S.everPlanted=S.everWatered=true;
   if(typeof kp3SetLit==='function')kp3SetLit(1,true);st3Odd('light','crows','tall','said','turned');s.f.turned=1;ST3.turn=1;
   s.tools={hoe:1,can:1,pick:1,axe:1};Object.assign(s.f,{map:1,note:1,stove:1,lamp:1,book:1,will:1,free:1,skipped:1,wake:1,logs:5,tied:1});S.readLetter=true;S.coins+=20;addInv('watch3',1);addInv('kindling',1);try{S.friend.mae=100;}catch(e){}
-  const d=ST3_P.door();P.x=d.x;P.z=d.z+1.4;P.dir='S';P.fx=0;P.fz=1;st3Go('bed');st3Say('Noon. The will’s been read. The farm is yours, if you keep it through the Harvest.',4.5);}
+  const d=ST3_P.door();P.x=d.x;P.z=d.z+1.4;P.dir='S';P.fx=0;P.fz=1;st3Go('bed');st3Wait(()=>st3Say('Noon. The will’s been read. The farm is yours, if you keep it through the Harvest.',4.5));}
 
 // ---- the old story never runs
 function st3Quiet(){S.tut=S.tut||{done:{}};S.tut.off=true;S.introDrive=true;S.foundCabin=true;S.visitedTown=true;S.knOld=true;S.kn=S.kn||{};S.odd={scare:1,prints:1};S.cat='home';try{cat.vis=false;}catch(e){}S.readLetter=!!st3S().f.note;
@@ -269,7 +290,7 @@ if(V3.on){
   Object.assign(ITEMS,{kindling:{name:'Bundle of kindling',desc:'Five logs, split small and tied. For Agnes, before the frost.',icon:'wood'},watch3:{name:'Grandpa’s pocket watch',desc:'Stopped at two o’clock. It won’t wind.',icon:SPR.icon32_watch?'watch':'iron'}});
   const beat=id=>()=>st3Has()&&!!ST3.b&&ST3.b.id===id&&!ST3.busy;
   // ---- what can be used, and when
-  st3Use({at:ST3_P.grave,r:3,on:beat('earth'),label:()=>'Drop earth',act(){const g=ST3_P.grave();faceTo(g.x,g.z);startAnim('plant',.9,null,()=>{SFX.plant&&SFX.plant();burst(g.x+(P.x-g.x)*.25,g.z+.1,16,'#5a4030',.9,.7,2);setTimeout(()=>SFX.thud(0,.14),260);st3S().f.earth=1;setTimeout(()=>{if(ST3.b.id==='earth')st3Go('chin');},1100);});}});
+  st3Use({at:ST3_P.grave,r:3,on:beat('earth'),label:()=>'Drop earth',act(){const g=ST3_P.grave();faceTo(g.x,g.z);st3Pose('plant',.9,()=>{SFX.plant&&SFX.plant();burst(g.x+(P.x-g.x)*.25,g.z+.1,16,'#5a4030',.9,.7,2);setTimeout(()=>SFX.thud(0,.14),260);st3S().f.earth=1;setTimeout(()=>{if(ST3.b.id==='earth')st3Go('chin');},1100);});}});
   if(!st3Mark('coyle_store','door')){ROOMS.store.out={x:PLACES.coyle_store[0],z:PLACES.coyle_store[1]+.7};
     st3Use({at:ST3_P.store,r:1.5,on:()=>st3Has()&&!S.room&&Math.hypot(tbDoor('store')[0]-ST3_P.store().x,tbDoor('store')[1]-ST3_P.store().z)>1,label:()=>'Enter',act(){enterRoom('store');}});}
   st3Use({at:ST3_P.door,r:1.6,on:()=>st3Has()&&!S.room&&!st3S().f.note,label:()=>st3Done('wake')?'Read note':'Locked',act(){if(!st3Done('wake')){st3Say('Locked. There’s a note on it. It’ll keep till after.',2.4);return;}
@@ -283,7 +304,7 @@ if(V3.on){
   st3Use({at:ST3_P.shed,r:1.7,on:beat('tools'),label:()=>'Take his tools',act(){const s=st3S();s.tools={hoe:1,can:1,pick:1,axe:1};S.water=0;SFX.coin&&SFX.coin();try{syncSlots();renderHotbar();}catch(e){}st3Say('His hoe, his can, his axe and his pick. The handles are worn to somebody’s hands.',3.6);st3Go('grow');}});
   // the thing the goal line asks for comes first, whichever way you face: anywhere you can stand near it, X (or the button) is that and not the
   // desk, the bed or the chair beside it. Without this you had to look straight at the middle of the table from more than a pace off
-  {const _c=computeContext;computeContext=function(){const c=_c.apply(this,arguments);if(!st3Has()||S.mode!=='play'||ST3.busy||!ST3.b)return c;const g=st3Goal()[2];if(!g)return c;const d=Math.hypot(P.x-g.x,P.z-g.z);
+  {const _c=computeContext;computeContext=function(){if(performance.now()<(ST3.card||0)&&st3Has())return {label:'',ok:false,act:()=>{}};const c=_c.apply(this,arguments);if(!st3Has()||S.mode!=='play'||ST3.busy||!ST3.b)return c;const g=st3Goal()[2];if(!g)return c;const d=Math.hypot(P.x-g.x,P.z-g.z);
     if(st3AtDoor(g))return d<1.3?{label:'Go out',ok:true,act:st3Leave}:c;if(!ST3_NEAR.has(ST3.b.id)&&!(ST3.b.id==='promises'&&S.room==='cabin')&&!(ST3.b.id==='agnes3'&&inv('kindling')<1))return c;if(d>3.3)return c;
     const L=S.room==='cabin'?st3LampAt():null,lamp=!!L&&Math.hypot(L.x-g.x,L.z-g.z)<.1;let best=null,bd=.6;for(const it of interact){if(it.npc!==undefined||!it.label||(!it.v3&&!S.room)||(it.on&&!it.on()))continue;const l=it.label(),q=lamp&&/lamp/i.test(l)?0:Math.hypot(it.x-g.x,it.z-g.z)+(it.v3||l==='Sleep'?0:.3);if(q<bd){bd=q;best=it;}}
     return best&&d<Math.max((best.r||1)+.3,1.95)?{label:best.label(),ok:best.ok(),act:best.act}:c;};}
@@ -291,6 +312,11 @@ if(V3.on){
   {const _o=rxOverheard;rxOverheard=function(){if(st3Has()){RX.bub.length=0;return;}return _o.apply(this,arguments);};}
   {const _t=tapTarget;tapTarget=function(wx,wz){const T=_t.apply(this,arguments),d=S.mode==='play'&&st3DoorAt();if(!d)return T;const g=st3Has()&&ST3.b&&st3AtDoor(st3Goal()[2]),dx=Math.abs(wx-d.x);if(dx>.95||wz<d.end-(g?2.1:.9)||wz>d.end+1.6)return T;
     if(T&&T.kind==='item'&&wz<d.end-.1&&!(g&&dx<.4)&&(T.it.npc!==undefined||Math.hypot(T.x-wx,T.z-wz)<.45))return T;return {kind:'item',it:ST3_OUT,x:d.x,z:d.z,r:.3,reach:.75};};}
+  // out of doors, whoever stands in front of what the goal means gives way to it: a tap on the marker is the door, the note or the stump, not a word with them
+  {const _t=tapTarget;tapTarget=function(wx,wz){const T=_t.apply(this,arguments);if(!T||T.kind!=='item'||T.it.npc===undefined||S.room||!st3Has()||!ST3.b||ST3.busy)return T;
+    const g=st3Goal()[2];if(!g||Math.hypot(wx-g.x,(wz-g.z)*.7)>1||npcs.some(n=>n.vis&&Math.hypot(n.x-g.x,n.z-g.z)<.05))return T;   // (the goal is a person: a word it is)
+    let it=null,bd=.9;for(const q of interact){if(q.npc!==undefined||!q.label||(q.on&&!q.on()))continue;const d=Math.hypot(q.x-g.x,q.z-g.z);if(d<bd){bd=d;it=q;}}
+    return it?{kind:'item',it,x:it.x,z:it.z,r:Math.min(1.1,(it.r||1)*.8),reach:(it.r||1)+.3}:T;};}
   const chop=()=>st3Has()&&!S.room&&!!st3S().tools.axe&&!st3S().f.tied&&!ST3.busy&&ST3.b&&ST3.b.i>=ST3_BY.split.i;
   st3Use({at:ST3_P.stump,r:1.7,on:()=>chop()&&(st3S().f.logs||0)<5,label:()=>'Chop a log',act(){const p=ST3_P.stump(),f=st3S().f;faceTo(p.x,p.z);startAnim('axe',.72,null,()=>{f.logs=(f.logs||0)+1;ST3.chop=performance.now();SFX.thud(0,.4);burst(p.x,p.z-.2,12,'#d8a860',1.4,.9,2);if(f.logs>=5)st3Save();});}});
   st3Use({at:ST3_P.stump,r:1.7,on:()=>chop()&&(st3S().f.logs||0)>=5,label:()=>'Tie the kindling',act(){st3S().f.tied=1;addInv('kindling',1);SFX.plant&&SFX.plant();st3Say('A bundle of kindling, for Agnes.',2.6);if(ST3.b.id==='split')st3Go('dusk');else st3Save();}});
@@ -310,9 +336,9 @@ if(V3.on){
   {const _o=wduOpen;wduOpen=function(edit){const r=_o.apply(this,arguments);try{let e=$('st3Row');if(!e){e=document.createElement('div');e.id='st3Row';
         const mo=['January','February','March','April','May','June','July','August','September','October','November','December'];
         e.innerHTML='<label class="bd">Birthday <select id="st3Mo" aria-label="Birthday month">'+mo.map((m,i)=>`<option value="${i}"${i===9?' selected':''}>${m}</option>`).join('')+'</select> <select id="st3Dy" aria-label="Birthday day">'+Array.from({length:31},(_,i)=>`<option>${i+1}</option>`).join('')+'</select></label><label class="sk"><input type="checkbox" id="st3Skip"> Skip the opening</label>';
-        const css=document.createElement('style');css.textContent='.wdFoot:has(#st3Row){flex-wrap:wrap!important}#st3Row{display:flex;flex:1 0 100%;gap:2px 10px;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:13px;color:#f4e6c8;padding:0 2px 4px}#st3Row label{display:flex;gap:6px;align-items:center;cursor:pointer;min-height:30px}#st3Row select{font:inherit;font-size:13px;color:#f4e6c8;background:#2a1a0e;border:0;box-shadow:inset 0 0 0 2px #1a0e06,inset 0 0 0 3px #8a5426;padding:6px 4px}#st3Row input{width:20px;height:20px;accent-color:#e8923f}';document.head.appendChild(css);
+        const css=document.createElement('style');css.textContent='.wdFoot:has(#st3Row){flex-wrap:wrap!important}#st3Row{display:flex;flex:1 0 100%;gap:2px 10px;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:13px;color:#f4e6c8;padding:0 2px 4px}#st3Row label{display:flex;gap:6px;align-items:center;cursor:pointer;min-height:30px}#st3Row select{font:inherit;font-size:13px;color:#f4e6c8;background:#2a1a0e;border:0;box-shadow:inset 0 0 0 2px #1a0e06,inset 0 0 0 3px #8a5426;padding:6px 4px}#st3Row select:focus{outline:0;box-shadow:inset 0 0 0 2px #1a0e06,inset 0 0 0 4px #ffd27a}#st3Row input{width:20px;height:20px;accent-color:#e8923f}';document.head.appendChild(css);
         const f=$('wdRoot').querySelector('.wdFoot');f.insertBefore(e,f.firstChild);for(const t of ['keydown','keyup','keypress'])e.addEventListener(t,x=>x.stopPropagation());
-        const bd=()=>{const d=$('st3Dy'),n=[31,29,31,30,31,30,31,31,30,31,30,31][+$('st3Mo').value],v=Math.min(+d.value||1,n);if(d.options.length!==n)d.innerHTML=Array.from({length:n},(_,i)=>`<option${i+1===v?' selected':''}>${i+1}</option>`).join('');ST3.bday=[+$('st3Mo').value,+d.value];};e.addEventListener('change',()=>{bd();ST3.skip=$('st3Skip').checked;});}
+        const bd=()=>{const d=$('st3Dy'),n=[31,29,31,30,31,30,31,31,30,31,30,31][+$('st3Mo').value],v=Math.min(+d.value||1,n);if(d.options.length!==n)d.innerHTML=Array.from({length:n},(_,i)=>`<option${i+1===v?' selected':''}>${i+1}</option>`).join('');ST3.bday=[+$('st3Mo').value,+d.value];};e.addEventListener('change',()=>{bd();ST3.skip=$('st3Skip').checked;});st3PadBd();}
       e.style.display=edit?'none':'';if(!edit&&!$('cName').value)$('cName').value=['Wren','Robin','Rowan','Ash'][Math.floor(Math.random()*4)];}catch(x){console.error(x);}return r;};}
 
   // ---- the old story is quiet; its counters (Ward candles, diary pages, engine parts) are off the bar
@@ -324,7 +350,7 @@ if(V3.on){
   {const _p=placeScarecrow;placeScarecrow=function(){if(!V3.on)return _p.apply(this,arguments);const p=ST3_P.post();scare.x=p.x;scare.z=p.z;scare.vis=true;};}
   {const _d=drawSpr,who=new Set(st3Mourn.concat(st3Wakers).map(q=>q[0]).filter(q=>q!=='hale'));drawSpr=function(name,x,y,clip,dir,f,o){if(typeof name==='string'&&who.has(name)&&ST3.cast[name]&&(!o||(!o.ctx&&!o.flip))&&S.mode==='play'&&v3Has('cut3')&&st3Black1()){const m=SPR[name],k=m&&m.clips&&m.clips[clip]&&cut3Skin(name,'black');if(k){const w=m.clips[clip],q=k.rows[(w[dir]||w.S)[0]];if(q!==undefined){ctx2.drawImage(k.c,(f|0)*m.fw,q*m.fh,m.fw,m.fh,Math.round(x-m.ax),Math.round(y-m.ay),m.fw,m.fh);return;}}}return _d.apply(this,arguments);};}
   // black on you for the day: the clothes you picked, in mourning colours. Your own look, and what is saved of it, is not touched
-  {const _a=applyLook;applyLook=function(){if(!ST3.dark||(typeof WDU!=='undefined'&&WDU.on)||!S.look.w)return _a.apply(this,arguments);const w=S.look.w,k=JSON.parse(JSON.stringify(w));k.pat={};k.c=Object.assign(k.c||{},ST3_INK);S.look.w=k;try{return _a.apply(this,arguments);}finally{S.look.w=w;wdSync();}};}
+  {const _a=applyLook;applyLook=function(){if(!ST3.dark||(typeof WDU!=='undefined'&&WDU.on)||!S.look.w)return _a.apply(this,arguments);const w=S.look.w;S.look.w=st3Worn(true);try{return _a.apply(this,arguments);}finally{S.look.w=w;wdSync();}};}
   {const _s=sunState;sunState=function(){return !S.room&&ST3.wet>.3?null:_s.apply(this,arguments);};}   // no sun, no thrown shadows
   {const _m=mindScreen;mindScreen=function(t){const k=S.room||S.mode==='title'||!st3Has()?0:ST3.wet||0;if(k>.02){const q=v=>Math.round(255+(v-255)*k);ctx2.globalCompositeOperation='multiply';ctx2.fillStyle=`rgb(${q(176)},${q(188)},${q(204)})`;ctx2.fillRect(0,0,VW,VH);ctx2.globalCompositeOperation='source-over';if(k>.75&&typeof cut3Wx==='function')cut3Wx(ctx2,{wx:'drizzle'},VW,VH,performance.now()/1000,cam.px,cam.pz,1);}return _m.apply(this,arguments);};}
   {const _d=drawSpr;drawSpr=function(name,x,y,clip,dir,f,o){if(name==='scarecrow'&&st3Has()&&!v3Has('keep3'))return ST3.turn?_d.call(this,name,x,y,'look','S',2,o):_d.call(this,name,x,y,'idle','S',f,o);return _d.apply(this,arguments);};}
@@ -362,17 +388,15 @@ if(V3.on){
       if(ST3.b&&ST3.b.id==='grow'){const t0=performance.now()/500;for(const t of st3Nine()){if(t.crop&&(t.crop.watered||t.crop.stage))continue;const X=sx(t.x-.5),Y=sz(t.z-.5);if(!onScreen(t.x,t.z,40))continue;ctx2.strokeStyle=`rgba(255,226,150,${(.34+.12*Math.sin(t0)).toFixed(2)})`;ctx2.lineWidth=1;ctx2.strokeRect(Math.round(X)+1.5,Math.round(Y)+1.5,29,29);}}
       if(S.day===2&&S.hour<11&&st3Done('night1')){const a=Math.min(1,Math.max(0,(11-S.hour)/2))*.55;for(const [x,z,an] of st3Prints()){if(!onScreen(x,z,30))continue;const X=sx(x),Y=sz(z);ctx2.fillStyle=`rgba(16,24,22,${a.toFixed(2)})`;const v=an===9||Math.abs(Math.cos(an))>.7;ctx2.fillRect(Math.round(X)-(v?2:3),Math.round(Y)-(v?4:2),v?4:7,v?6:4);ctx2.fillRect(Math.round(X)-(v?2:-5),Math.round(Y)+(v?3:-2),v?4:2,v?2:4);}}};}
   {const _ld=lifeDrawables;lifeDrawables=function(D,t){_ld.apply(this,arguments);if(!st3Has())return;const s=st3S(),b=ST3.b;
-      // what they hold: umbrellas, the pastor's book, a mug, a plate
-      for(const id in ST3.cast){const c=ST3.cast[id];if(c.hold&&c.hold.front&&onScreen(c.x,c.z,60))D.push({z:c.z+.02,mind:1,draw(){const n=npcById(id);c.hold.front(ctx2,Math.round(sx(c.x)),Math.round(sz(c.z)),null,{dir:n?n.dir:c.dir,clip:c.clip,d:c.d||0,kid:st3Kid(id)});}});}
+      // (what they'd hold, an umbrella, a mug, a plate, c.hold, isn't drawn: nobody's sheet has the pose that holds it, and nothing is ever drawn beside a hand)
       if(!S.room){const T=ST3.truck;if(T&&onScreen(T.x,T.z,160))D.push({z:T.z+.55,mind:1,draw(){const X=Math.round(sx(T.x)),Y=Math.round(sz(T.z))+(T.v?Math.round(Math.sin(t*30)):0);ctx2.fillStyle='rgba(10,14,8,.34)';ctx2.beginPath();ctx2.ellipse(X,Y+16,66,8,0,0,7);ctx2.fill();const im=st3TruckArt();if(T.v){ctx2.save();ctx2.translate(X,0);ctx2.scale(-1,1);ctx2.drawImage(im,-66,Y-42);ctx2.restore();}else ctx2.drawImage(im,X-66,Y-42);}});
         const q=ST3_P.stump(),bl=v3Has('valley');if(bl)q.z-=.69;if(s.tools.axe&&!s.f.tied&&onScreen(q.x,q.z,60))D.push({z:q.z,mind:1,draw(){const X=sx(q.x),Y=sz(q.z);if(!bl){shadow(X,Y,13);drawSpr('stump_oak',X,Y);}const n=s.f.logs||0;if(n<5){px(X-3,Y-23,7,13,'#6a4426');px(X-3,Y-23,7,3,'#d8b078');px(X-2,Y-22,5,1,'#b88a50');}for(let i=0;i<n;i++){px(X+17+(i%3)*6,Y-3-((i/3)|0)*4,9,3,'#c89a5c');px(X+17+(i%3)*6,Y-3-((i/3)|0)*4,9,1,'#e8c88c');}}});
         if(b&&b.id==='car'||b&&(b.id==='towed'||b.id==='prints')){const c=ST3_P.car();if(onScreen(c.x,c.z,130))D.push({z:c.z+.6,mind:1,draw(){drawSpr('st37_car_clean',sx(c.x),sz(c.z)+18);}});}
         if(ST3.pit){const h=CUT3.sets.churchyard.props.find(q=>q.draw&&q.x>6),p=st3By(5.4,-2.7);if(h&&s.step==='funeral'&&onScreen(p.x,p.z,90))D.push({z:p.z,mind:1,draw(){h.draw(ctx2,Math.round(sx(p.x)),Math.round(sz(p.z)));}});}
-        const c=ST3.cast.hale;if(c&&c.lamp)D.push({z:c.z+.02,mind:1,draw(){drawSpr('t_lamp',sx(c.x)+(c.dir==='W'?-9:9),sz(c.z)-8);}});
         for(const k of ST3.crows)D.push({z:k.z+40,mind:1,draw(){const X=Math.round(sx(k.x)),Y=Math.round(sz(k.z)-k.h),u=Math.floor(t*12+k.ph)%2;px(X-1,Y,4,2,'#0c0a10');px(X-(u?5:4),Y-(u?3:-1),4,2,'#0c0a10');px(X+3,Y-(u?3:-1),4,2,'#0c0a10');}});}
       const dt=1/60;for(let i=ST3.crows.length-1;i>=0;i--){const k=ST3.crows[i];k.x+=k.vx*dt;k.z+=k.vz*dt;k.h+=k.vh*dt;if((k.t+=dt)>5)ST3.crows.splice(i,1);}
       // the marker over the place the goal means
       if(S.mode==='play'&&!S.paused&&!ST3.busy&&SET7.v3prompts!==false){const g=ST3.goal()[2];if(g&&onScreen(g.x,g.z,-8))D.push({z:1e6,mind:1,draw(){nightUI(()=>{const per=!!g.sp,X=Math.round(sx(g.x)),Y=Math.round(sz(g.z))-(per?60:44)+Math.round(Math.sin(t*4)*3);for(let i=0;i<6;i++){px(X-6+i,Y+i*2,13-i*2,2,'#1a0e06');}for(let i=0;i<5;i++)px(X-4+i,Y+1+i*2-(i?1:0),9-i*2,2,i<2?'#ffe9a8':'#f0a040');});}});}};}
-  {const _ll=lifeLight;lifeLight=function(t,L){_ll.apply(this,arguments);if(!st3Has()||S.room||L<.08)return;const c=ST3.cast.hale;if(c&&c.lamp)glowAt(sx(c.x)+9,sz(c.z)-14,62+Math.sin(t*9)*2,[255,190,110],.95*L);
+  {const _ll=lifeLight;lifeLight=function(t,L){_ll.apply(this,arguments);if(!st3Has()||S.room||L<.08)return;
       if(!v3Has('keep3')&&st3Lit()){const w=ST3_P.window();glowAt(sx(w.x),sz(w.z)-26,46+Math.sin(t*7)*1.5,[255,196,112],.95*L);}};}
   v3Part('story3');window.__st3={S:st3S,go:st3Go,b:()=>ST3.b&&ST3.b.id,goal:()=>ST3.goal(),P:ST3_P,beats:ST3_BEATS.map(b=>b.id),T:ST3};}
