@@ -34,6 +34,9 @@ const PEOPLE3={
   quinn:pe3Row('quinn',{h:48,fps:8,ns:13.3,eye:[-33,-7,6,-4,3],hand:{S:[0,-11],N:[0,-11],E:[8,-12],W:[-8,-12]}}),
   // the town's women and Everett, stand-ins too (people_w.py)
   june:pe3Row('june',{h:47,fps:12,ns:13.3,eye:[-35,-8,8],hand:{S:[-11,-12],N:[9,-13],E:[-3,-13],W:[2,-13]}}),
+  pip:pe3Row('pip',{h:41,fps:12,ns:13.3,eye:[-26,-6,6],hand:{S:[-8,-8],N:[7,-9],E:[-1,-8],W:[1,-8]}}),
+  ida:pe3Row('ida',{h:45,fps:11,ns:13.3,eye:[-32,-8,8],hand:{S:[-9,-9],N:[8,-10],E:[-1,-9],W:[1,-9]},book:1}),
+  cora:pe3Row('cora',{h:49,fps:10,ns:13.3,eye:[-32,-7,7,-4,3],hand:{S:[-10,-10],N:[8,-10],E:[-2,-10],W:[2,-10]}}),
 };
 function pe3Row(id,o){return Object.assign({s:'p3_'+id,black:'p3_'+id+'_black',fpm:10.7,walk:[1,8],idle:[4,3]},o);}   // (cut3.js reads this table too)
 const PE3={on:{},at:{}};   // on: whose pictures are in; at: the ground each has covered

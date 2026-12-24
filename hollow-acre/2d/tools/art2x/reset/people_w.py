@@ -246,8 +246,10 @@ def front_leg(who, f, side, i):
 
 def walk(who, f, k, look='day'):
     i, g, L = k - 1, gait(who), []
+    still = {n for n in g.get('still', ()) if look == 'day' or part(who, f, 'BLACK ' + n) is None}      # (what an arm carries stays home in mourning: it swings)
     up, roll, sway = g['bob'][i % 4], g['roll'][i], g['sway'][i]
     todo = names(who, f, look)
+    carry = 'W arm' in GR[who] and (look == 'day' or 'bag' not in D.BLACK_SKIP.get(who, ()))      # (typed for W with what it carries, and still)
     if f in 'EW':
         s = 1 if f == 'E' else -1
         small = lambda a: a.replace('2', '1') if g['small'] else a
@@ -255,16 +257,16 @@ def walk(who, f, k, look='day'):
         arm = going(who, 'E', 'arm', look)
         turn = (lambda p: west(p)) if f == 'W' else (lambda p: p)
         for n in todo:
-            if n == 'armf' and (f == 'E' and 'W arm' in GR[who] or not arm):
+            if n == 'armf' and (f == 'E' and carry or not arm):
                 continue
-            if n == 'armf' and n not in g.get('still', ()):
+            if n == 'armf' and n not in still:
                 ahead = g['reach'] * back.startswith('fwd')
                 L.append(moved(turn(moved(dim(bend(arm, *SWING[back])), ahead)), 0, up))
             elif n == 'legf':
                 L += side_leg(who, f, (i + 4) % 8, look, True)
             elif n == 'leg':
                 L += side_leg(who, f, i, look)
-            elif n == 'arm' and not (f == 'W' and 'W arm' in GR[who]) and n not in g.get('still', ()):      # (an arm that carries is typed for W, and still)
+            elif n == 'arm' and not (f == 'W' and carry) and n not in still:
                 L.append(moved(turn(bend(arm, *SWING[near])), 0, up))
             else:
                 p = part(who, f, '%s%d' % (n, i % 4 + 1)) or going(who, f, n, look)
@@ -279,9 +281,9 @@ def walk(who, f, k, look='day'):
             L += legs
         elif n == 'legr':
             continue
-        elif n in side and n not in g.get('still', ()):
+        elif n in side and n not in still:
             pose = FRONT[i if side[n] == 'l' else (i + 4) % 8]
-            if 'bag' in todo and 'W arm' in GR[who] and n == 'arml':
+            if 'bag' in todo and carry and n == 'arml':
                 pose = 'mid'
             if f == 'N':
                 pose = {'back': 'fwd', 'fwd': 'back', 'mid': 'mid'}[pose]
