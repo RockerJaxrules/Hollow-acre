@@ -3040,6 +3040,21 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   inside a shape (the iris in the eye, a lock's light in the lock); the head is typed once in its own coordinates and a
   pose places, scales and tilts it, the long locks following the tilt less the lower they hang. `check` prints each
   sketch's measures beside the reference's and rebuilds the folder byte for byte.
+- [P2 busts r3 pixels p1, my own notes] **A drawing in curves becomes pixels in three steps, and each has its own
+  rule.** (1) Draw it at the cell's own size with HARD edges: a fine stroke as a line of one pixel, no dark outline,
+  and read the colours off as letters. (2) Draw THE LINE in the pixel stage, one pixel wide (silhouette; hair on skin
+  or cloth), and drop every doubled corner: a line pixel whose two line neighbours stand at a right angle and that
+  does not touch the outside takes its own colour back (464 doubled corners in an outline drawn by the curve tool, 18
+  after the rule). (3) Type the face by hand over the underdrawing's places: at a face 52 px wide the drawn eyes are
+  already near, and glasses, lashes, lights and the mouth line are what a hand must place.
+- [P2 busts r3 pixels p1, my own notes] **A tilted head tilts every level line**: at eight degrees the eye line, the
+  glasses' bars and the mouth climb one pixel in seven; type the stairs in runs of seven (six or eight at the ends),
+  never five and nine. A cropped frame is a design tool: ending the picture above the wrist removed the hand and made
+  the head 0.43 of the cell.
+- [P2 busts r3 pixels p1, tooling] `bust_sketch.py letters <file>` writes the underdrawing; `bust_mae3.py` holds the
+  hand pass as typed pokes ('y x0 letters') over it, so the underdrawing can be drawn again when the sketch changes
+  and the typed face stays. A helper script that names a co-author must name the session's own: I commit by hand under
+  the shared lock instead of through safecommit.sh.
 
 ## Faces and makeup on a 48x64 walker (wardrobe #378, Nov 28: r1 5/10, r2 4.5/10, the survivors shipped)
 - A mark on a face must keep about 2 value steps of contrast on BOTH light and dark skin. A fixed colour that reads on pale skin vanishes on dark skin (brows, shadow, ink) and a pale one vanishes on light skin (scars, metal). Push each pixel's brightness away from the skin pixel it lands on: dark marks always darker, scars always lighter, never flip a dark mark to grey.

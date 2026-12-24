@@ -1,8 +1,10 @@
 """The CHAT PORTRAITS, redrawn from scratch and TYPED (OWNER_QUEUE decisions 45 and 69): busts in the manner of the
 reference's chat busts, at their own native size. Round 1: CAITLYN (game id mae), three concept poses in flat values, then
 the picked pose finished with three faces (neutral, warm, worried). bust.py composes, checks and writes the pictures.
-ROUND 2 of her bust is a new outline in its own file, bust_mae.py (after the drills, bust_d.py); parts() below hands it
-out. Round 1's parts stay here: the three concept poses, and the body the drills and round 2 stand on.
+ROUND 2 of her bust was a new outline in its own file, bust_mae.py (after the drills, bust_d.py). ROUND 3 is DRAWN
+FIRST (bust_sketch.py: curves, measured on the reference) and then turned into pixels and gone over by hand
+(bust_mae3.py over bust_mae3_base.py); parts() below hands round 3 out. Round 1's parts stay here: the three concept
+poses, and the body the drills and round 2 stood on.
 
 Why typed: the last portraits (P2a, tools/art2x/bust3d, never shipped) were shapes lit by formulas and read as "pale flat
 vector art" beside the reference (LESSONS "Chat portraits v2"). Nothing here is lit, shaded or outlined by a formula: every
@@ -91,8 +93,8 @@ CHAT_LINE = {'neutral': '\u201cThere\u2019s a wake at mine. Hot food, warm stove
 # THE PROPOSAL for the talk box: screen px an art px (css px; whole device px either way)
 CHAT_SCALE = {'desktop': 2, 'phone': 1}
 # where a face may change (the brows to the chin, inside the hair), and its three parts by rows
-FACE_BOX = {'mae': (48, 40, 79, 74)}
-FACE_ROWS = {'mae': {'brows': (40, 45), 'eyes': (48, 58), 'mouth': (66, 74)}}
+FACE_BOX = {'mae': (41, 50, 97, 93)}
+FACE_ROWS = {'mae': {'brows': (50, 58), 'eyes': (60, 79), 'mouth': (83, 92)}}
 
 # her own numbers beside the reference's (the table in the docstring), printed by bust.py check
 MEASURED = {'mae': {
@@ -117,8 +119,8 @@ def palette(pid):
 def bust_palette(pid):
     """the finished bust's colours: the sprite's, and the wider range agreed for the busts (bust_mae.py)"""
     if pid == 'mae':
-        import bust_mae
-        return bust_mae.palette()
+        import bust_mae3
+        return bust_mae3.palette()
     return PAL[pid]
 
 
@@ -1232,9 +1234,9 @@ def parts(pid, look='neutral', pose=None):
     """the parts of a bust, first to last: a concept pose (flat), or the finished bust with a look's eyes and mouth"""
     if pose:
         return CONCEPT[pid][pose]
-    if pid == 'mae':                                    # round 2: a new outline, in its own file
-        import bust_mae
-        return bust_mae.parts(look)
+    if pid == 'mae':                                    # round 3: drawn first, then pixels (bust_mae3.py)
+        import bust_mae3
+        return bust_mae3.parts(look)
     return round1(pid, look)
 
 

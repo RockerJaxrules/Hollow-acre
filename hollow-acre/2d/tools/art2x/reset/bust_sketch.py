@@ -151,10 +151,13 @@ class Place:
 
 
 class Canvas:
-    def __init__(self, w, h, k, origin=(0, 0), ground=GROUND):
-        self.k, self.o = k * SS, origin
-        self.size = (int(w * k), int(h * k))
-        self.im = Image.new('RGB', (self.size[0] * SS, self.size[1] * SS), ground)
+    def __init__(self, w, h, k, origin=(0, 0), ground=GROUND, ss=SS, fine=True):
+        """fine=False with ss=1: hard edges at the cell's own size, big shapes and their lines only (no tapered
+        strokes, no features): the sketch turned into pixels, before the hand pass"""
+        self.ss, self.fine = ss, fine
+        self.k, self.o = k * ss, origin
+        self.size = (int(round(w * k)), int(round(h * k)))
+        self.im = Image.new('RGB', (self.size[0] * ss, self.size[1] * ss), ground)
         self.d = ImageDraw.Draw(self.im)
 
     def _p(self, pts):
@@ -164,7 +167,10 @@ class Canvas:
         self.d.polygon(self._p(poly), fill=colour)
 
     def line(self, pts, colour=LINE, w=0.8, closed=False):
-        """a line of one width (art px) along the points as given"""
+        """a line of one width (art px) along the points as given. In pixels the dark outline is not drawn at all:
+        the pixel stage draws THE LINE itself, one pixel wide (bust_mae3.outline)"""
+        if not self.fine and colour == LINE:
+            return
         q = self._p(pts)
         if closed:
             q = q + q[:2]
@@ -178,6 +184,9 @@ class Canvas:
         """a tapered stroke along the points: width w0 at the start, w1 at the end (wm in the middle)"""
         z = getattr(self, 'zoom', 1.0)
         w0, w1, wm = w0 * z, w1 * z, (wm * z if wm is not None else None)
+        if not self.fine and max(w0, w1, wm or 0) * self.k < 1.7:
+            self.d.line(self._p(pts), fill=colour, width=1)             # in pixels: a line of one pixel
+            return
         m = len(pts)
         left, right = [], []
         for i, (x, y) in enumerate(pts):
@@ -216,7 +225,7 @@ class Canvas:
         self.d = ImageDraw.Draw(self.im)
 
     def done(self):
-        return self.im.resize(self.size, Image.LANCZOS)
+        return self.im.resize(self.size, Image.LANCZOS) if self.ss > 1 else self.im
 
 
 # ======================================================================================================================
@@ -304,7 +313,7 @@ def glasses(cv, P):
     lenses, her eyes in the middle of them"""
     cv.zoom = P.scale
     for c, hx, hy in (LENS_N, LENS_F):
-        cv.line(P(rrect(c, hx, hy, 2.6)), FRAME, 1.15 * P.scale, closed=True)
+        cv.line(P(rrect(c, hx, hy, 2.6)), FRAME, (1.15 * P.scale) if cv.fine else 0.5, closed=True)
     cv.stroke(P(curve([(40.5, 47.2), (42.8, 46.1), (45.1, 47.2)])), 1.1, 1.1, FRAME)
     cv.zoom = 1.0
 
@@ -326,7 +335,8 @@ LOCKS = {
                     (75.4, 86.0), (76.0, 77.0), (74.0, 68.0), (71.4, 59.0), (69.4, 48.0), (67.6, 36.0), (64.6, 24.0),
                     (59.4, 14.0)],
                light=[[(73.6, 52.0), (76.2, 60.0), (78.0, 68.0), (76.6, 68.6), (74.4, 61.0), (72.2, 53.0)]],
-               shade=[], pink=(82.0, 0.5, 78.0), plight=[]),
+               shade=[], pink=(82.0, 0.5, 78.0), plight=[],
+               strands=[[(66.0, 20.0), (69.6, 34.0), (71.0, 48.0), (74.6, 60.0), (77.6, 72.0), (77.0, 84.0)]]),
     'FB': dict(pts=[(52.0, 6.4), (58.0, 12.0), (62.6, 21.0), (65.2, 32.0), (66.4, 44.0), (67.0, 55.0), (70.4, 65.0),
                     (75.6, 74.0), (78.0, 84.0), (77.0, 94.0), (77.6, 102.0), (79.6, 108.0), (79.6, 108.0), (76.0, 106.0),
                     (74.6, 111.6), (74.6, 111.6), (71.6, 105.6), (69.0, 109.6), (69.0, 109.6), (66.4, 102.0), (66.6, 93.0),
@@ -336,7 +346,9 @@ LOCKS = {
                       [(70.0, 67.0), (74.4, 75.0), (76.4, 84.0), (74.6, 85.0), (72.4, 76.6), (68.4, 68.6)]],
                shade=[[(61.6, 52.0), (61.4, 60.0), (63.0, 68.0), (65.2, 76.0), (66.6, 85.0), (67.6, 93.0), (65.8, 93.4),
                        (64.6, 85.6), (62.8, 77.0), (60.6, 68.0), (60.6, 59.0)]],
-               pink=(88.0, -0.4, 72.0), plight=[[(71.0, 96.0), (74.0, 98.0), (74.4, 104.0), (72.4, 104.6), (70.6, 100.0)]]),
+               pink=(88.0, -0.4, 72.0), plight=[[(71.0, 96.0), (74.0, 98.0), (74.4, 104.0), (72.4, 104.6), (70.6, 100.0)]],
+               strands=[[(60.0, 20.0), (63.0, 32.0), (64.0, 46.0), (64.6, 58.0), (68.0, 68.0), (72.0, 78.0), (72.6, 90.0)],
+                        [(57.0, 16.0), (60.6, 28.0), (62.0, 40.0)], [(66.0, 60.0), (70.6, 70.0), (74.6, 80.0), (74.0, 92.0)]]),
     # the two fringes start at ONE parting point and run together down to her hairline, then part: no back hair shows
     # above her forehead. Each ends in a point that goes behind her glasses
     'FA': dict(pts=[PART, (50.0, 8.4), (54.0, 12.6), (58.4, 19.0), (61.6, 27.0), (63.2, 36.0), (62.8, 44.0), (61.6, 50.8),
@@ -344,7 +356,8 @@ LOCKS = {
                     (47.2, 19.0), (47.0, 12.0)],
                light=[[(52.6, 13.0), (56.6, 18.6), (59.8, 26.0), (61.4, 34.0), (60.2, 34.6), (58.0, 27.4), (54.6, 20.6),
                        (50.8, 14.6)]],
-               shade=[[(47.6, 20.0), (48.0, 24.4), (51.6, 26.8), (55.4, 30.6), (53.0, 26.0), (50.0, 22.0)]], hang=1.0),
+               shade=[[(47.6, 20.0), (48.0, 24.4), (51.6, 26.8), (55.4, 30.6), (53.0, 26.0), (50.0, 22.0)]], hang=1.0,
+               strands=[[(48.6, 8.0), (52.6, 14.0), (56.0, 21.0), (58.6, 29.0)], [(49.6, 11.0), (53.0, 18.0), (55.6, 25.0)]]),
     # the near side: NC a thin lock behind her near shoulder; NB the WIDE one, in an S from her cheek, IN FRONT of her
     # near shoulder to her chest, three brush points; ND a thin one between it and her neck; NA the fringe
     'NC': dict(pts=[(36.0, 3.6), (26.0, 7.0), (17.0, 13.0), (11.0, 22.0), (7.4, 34.0), (5.6, 46.0), (3.0, 58.0), (1.0, 70.0),
@@ -353,22 +366,27 @@ LOCKS = {
                     (16.0, 26.0), (21.0, 17.0), (29.0, 10.0)],
                light=[[(9.6, 28.0), (7.0, 40.0), (5.0, 52.0), (3.2, 62.0), (5.2, 62.6), (7.6, 52.6), (9.4, 41.0), (12.0, 29.6)]],
                shade=[[(3.6, 80.0), (5.0, 88.0), (4.6, 96.0), (2.0, 103.0), (4.4, 103.0), (7.0, 96.0), (7.4, 88.0), (5.6, 80.0)]],
-               pink=(90.0, -0.7, 3.0), plight=[]),
-    'NB': dict(pts=[(40.0, 4.4), (30.0, 8.0), (21.6, 15.0), (16.0, 25.0), (13.0, 37.0), (11.6, 49.0), (8.6, 60.0),
-                    (7.0, 71.0), (9.6, 81.0), (13.0, 90.0), (12.6, 100.0), (13.6, 108.0), (16.6, 114.6), (19.0, 121.0),
-                    (19.0, 121.0), (21.4, 115.6), (24.4, 122.4), (24.4, 122.4), (26.6, 115.8), (30.6, 120.0), (30.6, 120.0),
-                    (30.4, 112.0), (28.6, 104.0), (28.8, 95.0), (27.6, 87.0), (27.8, 79.0), (25.6, 71.0), (23.0, 63.0),
+               pink=(90.0, -0.7, 3.0), plight=[],
+               strands=[[(14.0, 20.0), (9.6, 34.0), (7.0, 48.0), (4.6, 62.0), (3.6, 76.0), (5.6, 88.0)]]),
+    'NB': dict(pts=[(40.0, 4.4), (30.0, 8.0), (21.6, 15.0), (16.0, 25.0), (13.0, 37.0), (11.0, 49.0), (6.6, 60.0),
+                    (4.0, 72.0), (8.0, 82.0), (14.0, 91.0), (9.4, 101.0), (9.0, 109.0), (12.6, 115.6), (15.6, 122.0),
+                    (15.6, 122.0), (18.8, 116.6), (22.6, 123.0), (22.6, 123.0), (25.6, 116.6), (30.6, 120.6), (30.6, 120.6),
+                    (31.0, 112.0), (30.6, 104.0), (27.0, 95.6), (29.4, 87.0), (26.6, 79.0), (25.6, 71.0), (23.0, 63.0),
                     (21.4, 55.0), (21.2, 46.0), (23.2, 38.0), (27.4, 30.6), (33.4, 24.2), (39.6, 17.0), (43.6, 10.0)],
                light=[[(16.6, 30.0), (14.0, 41.0), (12.6, 52.0), (10.0, 62.0), (12.0, 62.8), (14.8, 52.8), (16.4, 42.0),
                        (19.0, 31.6)],
-                      [(10.6, 82.0), (13.8, 90.0), (13.6, 99.0), (15.6, 99.6), (16.4, 90.6), (13.0, 82.4)]],
-               shade=[[(22.8, 58.0), (24.2, 66.0), (26.6, 74.0), (28.0, 82.0), (27.8, 90.0), (25.8, 90.4), (25.6, 82.4),
-                       (24.0, 75.0), (21.8, 67.0), (21.2, 58.6)],
-                      [(8.8, 66.0), (8.0, 74.0), (10.4, 82.0), (8.8, 82.6), (6.8, 74.6), (7.2, 66.6)]],
-               pink=(97.0, -0.5, 21.0),
+                      [(8.6, 62.0), (6.4, 72.0), (9.6, 81.0), (11.6, 80.4), (8.8, 72.0), (10.6, 62.6)],
+                      [(15.6, 92.0), (11.6, 101.0), (11.0, 108.0), (13.0, 108.6), (13.8, 101.6), (17.4, 93.0)]],
+               shade=[[(22.8, 58.0), (24.2, 66.0), (25.6, 74.0), (26.4, 80.0), (28.8, 87.0), (26.8, 87.6), (24.6, 81.0),
+                       (23.6, 75.0), (21.8, 67.0), (21.2, 58.6)],
+                      [(10.0, 84.0), (14.6, 91.0), (12.6, 97.0), (11.0, 96.4), (12.4, 91.4), (8.6, 85.0)],
+                      [(28.6, 96.0), (30.6, 104.0), (30.6, 111.0), (28.8, 111.4), (28.6, 104.6), (26.8, 97.0)]],
+               pink=(99.0, -0.5, 21.0),
                plight=[[(26.6, 106.0), (29.4, 108.0), (29.8, 114.0), (27.6, 117.0), (26.0, 112.0)],
                        [(17.0, 110.0), (19.6, 112.0), (19.6, 118.0), (17.6, 116.0)]],
-               strands=[[(22.0, 44.0), (20.0, 56.0), (17.0, 68.0), (17.6, 80.0), (20.6, 92.0), (20.6, 104.0)]]),
+               strands=[[(22.0, 44.0), (19.0, 56.0), (15.0, 68.0), (16.6, 80.0), (21.6, 91.0), (19.6, 102.0)],
+                        [(20.0, 46.0), (16.6, 58.0), (12.0, 70.0), (13.6, 81.0), (18.6, 91.0), (16.0, 101.0)],
+                        [(24.0, 30.0), (19.0, 40.0), (17.0, 50.0)], [(30.0, 14.0), (22.0, 22.0), (17.6, 32.0)]]),
     'ND': dict(pts=[(24.4, 62.0), (27.0, 70.0), (30.0, 78.0), (31.4, 86.0), (30.0, 93.0), (31.6, 99.0), (34.6, 103.6),
                     (34.6, 103.6), (30.6, 102.0), (27.8, 97.0), (27.4, 90.0), (28.0, 83.0), (26.4, 76.0), (23.6, 69.0),
                     (22.6, 63.0)],
@@ -380,7 +398,9 @@ LOCKS = {
                        (31.0, 24.8), (37.0, 17.8), (43.2, 12.0)]],
                shade=[[(46.4, 20.0), (46.0, 24.6), (41.6, 27.8), (36.0, 31.2), (30.4, 34.2), (33.6, 29.6), (38.6, 25.6),
                        (43.6, 21.6)]],
-               hang=1.0),
+               hang=1.0,
+               strands=[[(45.0, 8.0), (39.0, 13.6), (32.6, 20.6), (27.0, 28.0)], [(44.6, 11.6), (39.6, 17.0), (34.0, 23.6)],
+                        [(38.0, 8.6), (30.0, 15.0), (23.6, 23.6), (19.6, 33.0)]]),
 }
 
 
@@ -405,9 +425,14 @@ def lock(cv, P, name):
             cv.fill(P(spline(q), hang), HAIR_L)
         if L.get('pink'):
             y0, slant, xc = L['pink']
-            for dy, col in ((0.0, G1), (4.5, G2), (9.0, PINK)):
-                top = [(x, y0 + dy + slant * (x - xc) + 1.1 * math.sin(x * 0.8 + dy)) for x in range(-14, 98, 2)]
+            edge = lambda x, dy: y0 + dy + slant * (x - xc) + 1.1 * math.sin(x * 0.8 + dy)
+            for dy, col in ((4.0, G1), (6.5, G2), (9.0, PINK)):
+                top = [(x, edge(x, dy)) for x in range(-14, 98, 2)]
                 cv.fill(P(top + [(98.0, 150.0), (-14.0, 150.0)], hang), col)
+            for k, up in enumerate((7.0, 13.0, 5.0, 16.0, 9.0, 12.0, 6.0, 14.0, 8.0)):       # single strands, each its own length
+                x = xc - 9.6 + 2.4 * k
+                cv.stroke(P(curve([(x, edge(x, 9.0) + 1.0), (x + 0.3, edge(x, 9.0) - up * 0.5), (x - 0.2, edge(x, 9.0) - up)]), hang),
+                          0.9, 0.2, PINK if k % 3 else G2)
             for q in L.get('plight', ()):
                 cv.fill(P(spline(q), hang), PINK_L)
         for q in L.get('strands', ()):
@@ -427,16 +452,12 @@ def hair_back(cv, P):
 
 
 def hair_front(cv, P):
-    """over her face and in front of her near shoulder: the far fringe, the main near lock, the near fringe; a few
-    loose strands that break the outline"""
+    """over her face and in front of her near shoulder: the far fringe, the wide near lock, the thin one at her neck,
+    the near fringe (loose single hairs read as insect feelers: none)"""
     cv.zoom = P.scale
     cv.group([(lock_poly(P, n), HAIR) for n in ('FA', 'NB', 'ND', 'NA')])
     for n in ('FA', 'NB', 'ND', 'NA'):
         lock(cv, P, n)
-    for s_ in ([(40.0, 3.6), (33.0, 1.2), (27.0, 3.0)], [(64.0, 30.0), (66.4, 36.0), (65.4, 42.0)],
-               [(4.0, 60.0), (0.4, 68.0), (2.0, 76.0)]):
-        cv.stroke(P(curve(s_)), 1.0, 0.25, LINE)
-        cv.stroke(P(curve(s_)), 0.5, 0.05, HAIR)
     cv.zoom = 1.0
 
 
@@ -481,7 +502,7 @@ VIEW_A = (4.6, 0.0, 1.2)                # the pick's frame: its left and top edg
                                         # larger it is drawn, so the frame ends just above her near wrist
 
 
-def sketch_a(view=VIEW_A):
+def sketch_a(view=VIEW_A, pixels=False):
     """A, THE PICK: a hand on her hip (the frame ends just above the wrist: a hand that isn't shown can't be wrong), the
     elbow out; the other arm easy at her side. Her weight on the near leg: the near hip up and out, the near shoulder
     down, the near side of her waist pinched and the far side long; her head tilted toward the low shoulder.
@@ -489,7 +510,7 @@ def sketch_a(view=VIEW_A):
     and a crease inside, the forearm full below the elbow and slim toward the wrist. Her top in three planes: light on
     the upper near chest, one soft shade under the bust, folds pulling to the waist; its straps lie over her shoulders"""
     x0, y0, z = view
-    cv = Canvas(CW / z, CH / z, 4 * z, origin=(x0, y0))
+    cv = Canvas(CW / z, CH / z, z, origin=(x0, y0), ss=1, fine=False) if pixels else Canvas(CW / z, CH / z, 4 * z, origin=(x0, y0))
     P = Place(PIVOT, (65.0, 77.0), -8.0, SCALE)
     t = dict(
         torso=[(59.5, 88.5), (49.0, 93.5), (38.5, 98.5), (31.5, 104.5), (32.0, 112.0), (36.5, 119.5), (40.0, 129.0),
@@ -524,6 +545,14 @@ def sketch_a(view=VIEW_A):
     hair_back(cv, P)
     cv.group([(spline(far), SKIN), (spline(t['torso']), SKIN), (limb((64.4, 75.0), (65.2, 89.0), 5.4, 6.0), SKIN)])
     cv.stroke(curve([(95.6, 143.0), (97.6, 145.4), (99.0, 146.0)]), 0.3, 0.2, '#d9977c', wm=0.7)       # the far elbow's crease
+    # her skin's planes: a light on her near shoulder and along her collarbones, a warm shade down the far arm's inner side
+    LIGHT = '#fde6c2'
+    for q in ([(31.0, 104.0), (37.5, 99.6), (45.0, 96.8), (47.0, 98.2), (40.0, 101.8), (34.0, 106.0), (31.0, 109.0)],
+              [(48.0, 92.8), (56.0, 91.0), (61.6, 91.2), (61.0, 92.4), (55.0, 92.4), (48.6, 94.0)],
+              [(69.0, 90.8), (77.0, 89.0), (84.0, 89.6), (84.0, 90.8), (77.0, 90.4), (69.4, 92.0)]):
+        cv.fill(spline(q), LIGHT)
+    cv.fill(spline([(93.6, 108.0), (93.8, 122.0), (94.4, 134.0), (95.4, 144.0), (96.8, 144.0), (96.2, 134.0), (95.8, 122.0),
+                    (95.6, 108.0)]), SHADE)
     dress(cv, t)
     # the top's planes: light on the upper near chest, ONE soft shade under the bust; and its straps' thickness
     top = spline(t['top'])
@@ -531,9 +560,9 @@ def sketch_a(view=VIEW_A):
     def planes():
         cv.fill(spline([(42.0, 102.0), (46.6, 106.0), (51.0, 112.0), (54.0, 119.0), (53.0, 125.0), (47.0, 126.6),
                         (42.0, 123.0), (40.0, 114.0)]), TOP_L)
-        cv.fill(spline([(41.6, 129.6), (49.0, 133.6), (57.0, 134.6), (64.0, 132.6), (71.0, 134.8), (80.0, 134.4),
-                        (89.4, 130.8), (88.4, 133.6), (80.0, 137.4), (71.0, 137.6), (64.0, 135.2), (57.0, 137.4),
-                        (48.6, 136.4), (41.4, 132.6)]), TOP_D)
+        cv.fill(spline([(42.0, 131.0), (42.0, 131.0), (50.0, 134.0), (58.0, 134.6), (64.0, 133.0), (71.0, 134.6),
+                        (80.0, 133.6), (89.0, 130.4), (89.0, 130.4), (81.0, 138.6), (71.0, 140.6), (64.0, 137.6),
+                        (57.0, 140.0), (49.0, 138.0)]), TOP_D)
         for q in t['folds']:
             cv.stroke(curve(q), 0.2, 0.2, TOP_D, wm=1.0)
         for q in ([(42.4, 97.8), (40.2, 104.6), (39.2, 112.0)], [(49.2, 95.2), (52.0, 104.0), (57.4, 113.6)],
@@ -542,6 +571,17 @@ def sketch_a(view=VIEW_A):
     cv.inside(top, planes)
     cv.line(top, LINE, 0.9, closed=True)
     cv.shape(spline(near), SKIN)
+
+    def arm_planes():
+        # a light down the outside of the upper arm, a warm shade along its inner side and under the forearm
+        cv.fill(spline([(30.6, 104.0), (25.6, 110.0), (22.0, 116.0), (19.2, 121.6), (21.4, 122.4), (24.4, 117.0), (28.0, 111.0),
+                        (32.0, 106.0)]), LIGHT)
+        cv.fill(spline([(37.0, 118.4), (33.0, 123.6), (29.0, 129.2), (25.0, 134.8), (21.4, 140.4), (24.0, 141.4), (27.8, 135.8),
+                        (31.8, 130.2), (35.6, 125.0), (38.6, 120.4)]), SHADE)
+        cv.fill(spline([(6.4, 150.4), (10.0, 154.8), (14.4, 158.8), (19.2, 162.8), (24.0, 167.0), (25.8, 165.0), (21.0, 160.6),
+                        (16.2, 156.6), (12.0, 152.4), (8.6, 148.6)]), SHADE)
+    cv.inside(spline(near), arm_planes)
+    cv.line(spline(near), LINE, 0.9, closed=True)
     cv.stroke(curve([(19.6, 143.4), (17.4, 145.0), (16.2, 147.2)]), 0.5, 0.2, '#c98468', wm=0.7)       # the near elbow's crease
     face(cv, P)
     hair_front(cv, P)
@@ -716,6 +756,30 @@ def beside(out, sheet6x, boxes=((340, 25, 540, 325), (335, 360, 520, 655))):
     print('wrote', os.path.join(out, 'a_beside_sprite.png'), sh.size)
 
 
+# the sketch's colours as the bust's letters (bust_mae3.py's palette)
+LETTER = {GROUND: '.', LINE: 'o', '#8a6026': 'A', HAIR: 'D', HAIR_L: 'E', HAIR_S: 'C', HAIR_D: 'B', G1: 'm', G2: 'h',
+          PINK: 't', PINK_L: 'u', '#9a2c68': 's', SKIN: '3', SHADE: 'b', FLUSH: 'q', '#fde6c2': '4', '#fbdcbf': '4',
+          '#d9977c': '2', '#c98468': '2', '#b77a62': 'c', '#6a3a2c': 'a', TOP: 'R', TOP_L: 'S', TOP_D: 'Q', '#4a4860': 'T',
+          WHITE: 'W', '#c9d3cf': 'w', IRIS0: 'i', IRIS1: 'j', IRIS2: 'e', FRAME: 'k', LASH: 'l', BROW: 'n',
+          LIP: 'f', LIP2: 'x', LIP_L: 'z', LIP_D: 'y', JEANS: 'H', BELT: 'G'}
+
+
+def letters():
+    """the pick's big shapes as letters, 200 rows of 128: the sketch turned into pixels with hard edges and no
+    smoothing. This is where the hand pass starts (bust_mae3.py holds the grid after it); it is not drawn again"""
+    im = sketch_a(pixels=True)
+    assert im.size == (CW, CH), im.size
+    px = im.load()
+    rows = []
+    for y in range(CH):
+        row = ''
+        for x in range(CW):
+            h = '#%02x%02x%02x' % px[x, y]
+            row += LETTER[h]
+        rows.append(row)
+    return rows
+
+
 def measures(name):
     """a sketch's own numbers, in the same terms as MEASURES"""
     d = INFO[name]
@@ -778,3 +842,7 @@ if __name__ == '__main__':
         sys.exit(1 if check(sys.argv[2] if len(sys.argv) > 2 else JUDGE) else 0)
     elif cmd == 'beside':
         beside(sys.argv[2], sys.argv[3])
+    elif cmd == 'letters':
+        with open(sys.argv[2], 'w') as f:
+            f.write('\n'.join(letters()) + '\n')
+        print('wrote', sys.argv[2])

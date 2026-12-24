@@ -6,7 +6,7 @@
                                               concept pose composes; prints the figure's own numbers beside the
                                               reference's (size, colours, the line) and the typed measures; then REBUILDS
                                               the critic folder into a scratch folder and compares it byte for byte with
-                                              <judge dir>/port_c_r2 (the hand-written brief and the coordinator's
+                                              <judge dir>/port_c_r3 (the hand-written brief and the coordinator's
                                               hidden pieces left out). Exit 1 on a problem
     python3 -I bust.py judge <id> <folder>    the critic's folder, made to be read cold: the bust in its three faces at
                                               1x and 4x, the faces close, grey and at night (its share of the moon
@@ -162,9 +162,9 @@ def on_ground(a, ground=(62, 60, 70, 255), scale=1):
 # ---- pictures -----------------------------------------------------------------------------------------------------------
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 JUDGE = os.path.join(HERE, '..', 'judge')
-FOLDER = {'mae': 'port_c_r2'}
+FOLDER = {'mae': 'port_c_r3'}
 STILLS = 'port_c_stills'            # the game's own frames, kept beside the critic folders, never inside one
-LOOKS = ('neutral', 'warm', 'worried')
+LOOKS = ('neutral',)                  # round 3: her neutral face first; the other five after the coordinator's look
 POSES = (('A', 'A  her arm down'), ('B', 'B  her hand on her hip (picked)'), ('C', 'C  her hand at her glasses'))
 # today's sheet: the script's faces on today's portraits (src/chap3.js CP3_X: neutral, warm -> happy, worried -> think)
 TODAY_FACE = {'neutral': 'neutral', 'warm': 'happy', 'worried': 'think'}
@@ -253,7 +253,7 @@ def row(tiles, labels, pad=8, head=14, ground=SHEET):
     return out
 
 
-HEAD = (22, 2, 106, 92)                # x0, y0, x1, y1: her head and shoulders, for the face sheets
+HEAD = (18, 6, 112, 116)               # x0, y0, x1, y1: her head and shoulders, for the face sheets
 
 
 def chat_box(still, box, su, name, text, bust_im, k, flip=False, fs=18, ns=15, pad=(14, 12)):
