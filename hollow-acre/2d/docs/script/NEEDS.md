@@ -31,6 +31,8 @@ A word in `backticks` in part 1 is already used in a table. Until it's built it 
 | ○ | `love` | a condition: `{"love": 1}` | you're walking out with somebody, or married | the night before, ch 11 |
 | ● | `chapter` | `fx`, with `card` | the chapter the card turns to is this one, not the next: `{"card": 1, "chapter": 14}`. Without it every road out of ch 12 goes to `ch13.json`; its first errand, `end_harvest_home`, passes a player who came home straight on, so the story still plays through today | ch 12's last step (14, the epilogue); the other endings (13) |
 | ● | `dusk_save` | `fx.call` | writes a save of its own, *Harvest Night, dusk*, and never writes over it again. It's called at 18:30 on the 31st | `ch12_ring` |
+| ● | `ending` | `fx.call` | the last page of an ending, over black: **Go back to Harvest Night, dusk** (lit, first; loads what `dusk_save` wrote) · **Go on** · **Title**. *Go on* closes the page and the table goes on from there. After the Keeper that's October; after the other two the card turns and the letter comes. Until it's built nothing shows, and *Go on* happens by itself | the Keeper, the Burning, the Last Train |
+| ○ | `date` with -1 | `fx` | `{"date": -1}`: it's the 1st of October tomorrow, and after every 31st it's the 1st of October again, for good | the Keeper |
 | ○ | `forgebench` | a spot: `{"is": "forgebench"}` | the forge you've set down on the farm, or Grandpa's workbench until there is one, like `farmbench` | `ch4_posts_and_bells` |
 
 **October has 31 days in the script**, for as long as `?v3=1` runs and the story isn't finished (decided). Today's months have 28: `dayOfMonth` in `hearts.js`, and `seasons.js` has the only other 28 I found.
@@ -287,6 +289,12 @@ The No. 9 is built and it plays: 190 cars, six days, six nights. The table is a 
 - The questions have to put the first answer under the finger, so a tap in a hurry is always "no".
 - **The big can takes both hands**: nothing else can be carried or used while you've got it. *Now:* it's a flag, and only Hollis minds.
 - **Without a light:** the lantern's hung on a hook at the corn's edge and you go in a row at a time, with a smaller light behind you each time. *Now:* five touches at `the_acre.post` +8.6 to +13 east. Touching the lantern again takes it down, and says so. If the ground there can't be stood on, the corn wants its own `row1` to `row4`.
+
+### The endings · What's kept, and what isn't ●
+- `ch13.json` is four small errands, and only the one you've earned is ever given: `keeper`, `burning` and `train12` are flags set by a yes in chapter 12, and Harvest Home is `ch12_tea` done.
+- **Go back to dusk** has to put those flags back as well. A save written at dusk hasn't got them, so loading it is enough.
+- After the Keeper the lamp, the share, the walk at night and everything else go on as in chapter 11, every night. It's facing you, and it's got your lantern. Chapter 13 has one line each for thirteen people (`kept_on`); on other days they fall back on the game's own talk. *Better:* the `day`, `evening` and `rain` rows of chapter 4.
+- **Going on from the Burning or the Last Train** is the letter (`ep_letter_in`), straight away: no epilogue.
 
 ## 5. Chapter 4, in the order it's needed
 
@@ -546,3 +554,16 @@ The chapter's card belongs to first light, but the chapter goes on after it (bre
 | ○ | The big can: two hands, LAMPS ONLY in crayon | prop, item | `ch12_big_can` | the words |
 
 **Poses for it:** untied, facing you; the same with one shoulder gone; the same, tipped forward, a bead of candle; out, with smoke; caved in; a coat on a stick. All stills. It's never drawn going from one to the next.
+
+## 14. The endings, in the order they're needed
+
+| | What | Kind | For | Until then |
+|---|---|---|---|---|
+| ○ | A bracket on the post, rubbed bright, and his lantern on it | prop | `end_keeper` | the words |
+| ○ | `end_keeper_scene`: a lantern going up; **its head, tipped forward, then lifted: two stills, a cut between**; forty lamps from above, turning round one at a time and going home down the hill | cutscene | the same | the words |
+| ○ | `end_keeper_scene/2`: the window and the lane, framed as in the cold open, in the rain; you, old, at the lamp; Everett at forty, with a beard and a can; a drawer; one small light on the hill, answering | cutscene | the same | the words |
+| ○ | `end_burning_scene/2`: a hill going up like a curtain, the sound after the light; it, in the fire, looking at you; gray ash, flat to the trees; Main Street at dusk with every porch lamp going out on its own, one by one, and one left. **Nobody's in the fire, and nothing's found** | cutscene | `end_burning` | the words |
+| ○ | The Acre, gray and flat, with a hole where the post was | place | the same, if you go on | the field |
+| ○ | `end_last_train_scene`: a seat and a window; the ring on the hill going past; the Unlit Halt; a track with one lamp a long way along it; a calendar page turning by itself; a blank sheet on the corkboard, dead straight | cutscene | `end_last_train` | the words |
+
+**Who's drawn for these only:** you, old; Everett at forty. No other child is ever drawn grown.

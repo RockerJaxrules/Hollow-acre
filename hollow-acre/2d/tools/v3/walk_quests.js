@@ -159,6 +159,18 @@ function play(D,who,prev,o){const done=who==='main'?prev.main:prev.all,W=world(D
     if(chapter)break;run('S.day++');R_.lastOpen=open().map(e=>e[0]+':'+e[1]);}
   R_.done=run('Object.keys(cp3S().done)');R_.flags=run('Object.keys(cp3S().f)');R_.end=chapter;R_.lastDay=S().day;R_.kept=run('Object.keys(st3S().kept)');return R_;}
 
+// ---------------------------------------------------------------- after Harvest Night: which way you went decides what there is, so each way is walked by itself
+function roads(D,c,prev,o){const OTHER=['keeper','burning','train12'],seen={},look=r=>{for(const k in r.seen)seen[k]=1;},ids=D.q.map(q=>q.id);
+  const go=(name,flag,whos,want)=>{for(const who of whos){const p=Object.assign({},prev,{flags:prev.flags.filter(f=>!OTHER.includes(f)||f===flag),all:flag?prev.all.filter(x=>x!=='ch12_tea'):prev.all,main:flag?prev.main.filter(x=>x!=='ch12_tea'):prev.main});
+      const r=play(D,who,p,Object.assign({},o,{last:'',last0:'',want:D.ch>13&&!flag&&who==='turn'?'letter40':''})),d=new Set(r.done),need=want(who),no=need.filter(x=>!d.has(x)),extra=ids.filter(x=>r.opened[x]&&!need.includes(x)&&!(byWho(x,who)));look(r);
+      for(const l of uniq(r.W.log.filter(x=>/^(warn|error)/.test(x))))fail(c,name+' '+who+': '+l);if(r.mid.size)fail(c,'closed in the middle of the scene, and opened again, these can’t be finished: '+[...r.mid].join(', '));
+      if(no.length)fail(c,`${name}, ${who}: never finished: ${no.join(', ')}`);if(extra.length)fail(c,`${name}, ${who}: this is given too, and it shouldn’t be: ${extra.join(', ')}`);
+      if(!no.length)out.push(`  ok   ${name.padEnd(9)} ${who.padEnd(5)} ${need.length} errands done, saved and loaded ${r.reload} times${r.end?', and the page turns':''}`);}};
+  const byWho=(x,who)=>who!=='all'&&!D.q.find(q=>q.id===x).main;
+  if(D.ch===13){go('home','',['all','late'],()=>['end_harvest_home']);for(const [f,id] of [['keeper','end_keeper'],['burning','end_burning'],['train12','end_last_train']])go(f,f,['all','late'],()=>[id]);}
+  else{const main=D.q.filter(q=>q.main).map(q=>q.id);go('home','',['all'],()=>ids.filter(x=>x!=='ep_letter_in'));go('home','',['main','late'],()=>main);go('home','',['turn'],()=>ids);for(const f of ['burning','train12'])go(f,f,['all'],()=>['ep_letter_in']);}
+  for(const [k,L] of [['beats',D.beats||[]],['cast',D.cast||[]],['props',D.props||[]],['looks',D.looks||[]]])L.forEach((x,i)=>{if(!seen[k+i])note(c,`${k} ${i+1} never comes up: ${JSON.stringify(x.if||x.label||x.say).slice(0,140)}`);});for(const t in D.when||{})if(!seen['when '+t])note(c,`nobody ever says the everyday lines marked “${t}”`);}
+
 // ---------------------------------------------------------------- a chapter
 function chapter(name,prev){const D=table(name),c=name;if(D.err){fail(c,'mkscript will not have it:\n    '+D.err);return null;}if(!D.q.length){note(c,'no table yet');return null;}
   const miss=new Set(),need=(kind,w,where)=>{const k=kind+' '+w;const listed=new RegExp('`'+w.replace(/[^\w:.]/g,'.')+'`').test(NEEDS);if(!listed&&!miss.has(k)){miss.add(k);fail(c,`${where}: no ${kind} “${w}” in the game, and it isn’t in NEEDS.md`);}else if(listed)miss.add(k);return listed;};
@@ -195,6 +207,8 @@ function chapter(name,prev){const D=table(name),c=name;if(D.err){fail(c,'mkscrip
   for(const f in never)fail(c,`nothing ever sets “${f}”, and these wait for it: ${[...never[f]].join(', ')}`);
   // the walks
   const o={day:prev.day,days:75,need:w=>{const k=[...miss].some(m=>m.endsWith(' '+w));return k||new RegExp('`'+w+'`').test(NEEDS);},last0:(D.q.find(q=>q.steps.some(s=>s.fx&&s.fx.card))||{}).id,last:(D.q.find(q=>q.steps.some(s=>s.fx&&s.fx.card))||{}).id};
+  if(D.ch>12){roads(D,c,prev,o);if(miss.size)out.push('  waits for builders: '+[...miss].join(', '));
+    return {open:prev.open,all:uniq([...prev.all,...D.q.map(q=>q.id)]),main:uniq([...prev.main,...D.q.filter(q=>q.main).map(q=>q.id)]),flags:[...new Set([...prev.flags,...sets])],marks:[...marksSet],items:new Set([...prev.items,...Object.keys(D.items||{})]),day:prev.day+1};}
   if(!o.last)fail(c,'nothing in it turns to the next chapter (fx.card)');
   const flagsIn=x=>{const f=[];words({x},(k,v)=>{if(k==='flag')f.push(...arr(v));});return f;},turned=[],ungiven=[],title=id=>{const q=D.q.find(q=>q.id===id);return id+(q&&q.main?'':' (optional)');},res={};
   for(const who of ['all','main','late','has']){const r=res[who]=play(D,who,prev,o),d=new Set(r.done);
@@ -222,9 +236,9 @@ function chapter(name,prev){const D=table(name),c=name;if(D.err){fail(c,'mkscrip
 
 let prev={open:{},all:[],main:[],flags:[],marks:[],items:new Set(),day:2};
 // what comes before the first one asked for is taken as played, so its gates have something to stand on
-const every=['CH02','CH03','CH04','CH05','CH06','CH07','CH08','CH09','CH10','CH11','CH12'];
-for(const n of every.filter(n=>n<=NAMES[NAMES.length-1])){const ask=NAMES.includes(n);
+const every=['CH02','CH03','CH04','CH05','CH06','CH07','CH08','CH09','CH10','CH11','CH12','ENDINGS','EPILOGUE'];
+for(const n of every.slice(0,Math.max(...NAMES.map(n=>every.indexOf(n)))+1)){const ask=NAMES.includes(n);
   if(!ask){const D=table(n);if(D.err||!D.q.length)continue;prev={open:prev.open,all:prev.all.concat(D.q.map(q=>q.id)),main:prev.main.concat(D.q.filter(q=>q.main).map(q=>q.id)),flags:prev.flags,marks:prev.marks,items:new Set([...prev.items,...Object.keys(D.items||{})]),day:prev.day+7};
-    words(D.q,(k,v)=>{if(k==='open'&&v&&typeof v==='object')Object.assign(prev.open,v);});words(D,(k,v)=>{if(k==='flag'&&Array.isArray(v))prev.flags.push(...v);if(k==='mark'&&typeof v==='string')prev.marks.push(v);});continue;}
+    words(D.q,(k,v)=>{if(k==='open'&&v&&typeof v==='object')Object.assign(prev.open,v);});words(D,(k,v)=>{if(k==='flag'&&Array.isArray(v))prev.flags.push(...v);if(k==='mark'&&typeof v==='string')prev.marks.push(v);});for(const m of JSON.stringify(D).matchAll(/\["!","flag","(\w+)"\]/g))prev.flags.push(m[1]);continue;}
   out.push(`${n}${TODAY?', as the game is today':''}`);const r=chapter(n,prev);if(r)prev=r;}
 console.log(out.join('\n'));console.log(bad?`${bad} to put right, ${notes} to know about`:`All of it can be played from first to last. ${notes} to know about`);process.exit(bad?1:0);

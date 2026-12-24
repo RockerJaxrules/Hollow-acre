@@ -230,6 +230,7 @@ everett | neutral | (He’s got the notebook under his arm. It’s held together
 ```script
 @scene end_burning_scene | the_acre, then main_street
 hollis | cold | (At the gap.) Out. Everybody. Come on. (He counts them past him, every one, with his hand.) That’s all of us.
+* In play: you pour, walking backward, from the post to the gap. Then the match. | pose: you hold (oil can) | wait: play
 * 1 cam: the match. | mus: none | light: night | wait: 1.8
 agnes | neutral | (Not loud. The other side of the gate.) Don’t, dear.
 * 2 The whole hill. It goes up without a sound, for a moment, like a curtain being lifted. | light: fire | sfx: then the sound | hold: 3.0
