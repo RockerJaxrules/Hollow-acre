@@ -4,7 +4,7 @@ views and the critic folder (P1 B5).
 
     python3 -I clothes.py check                 the base and every item (below); exit 1 on a problem
     python3 -I clothes.py view <outdir>         working views (1x, 4x, grey, night) of the looks
-    python3 -I clothes.py judge <folder> [b1|b2|r10]  the critic folder (clothes_judge.py; batch b1 unless named). Write it to
+    python3 -I clothes.py judge <folder> [b1|b2|b3|r10]  the critic folder (clothes_judge.py; batch b1 unless named). Write it to
                                                 judge/ (gitignored) or the scratchpad
     python3 -I clothes.py night                 the night and grey value gaps of every item's first pick (nightcheck)
     python3 -I clothes.py lock <id> <round>     write the item's lock folder (locked/clothes_<id>_r<round>; never over one)
@@ -464,9 +464,17 @@ for _i in B1:
 # round 1's puffer and shawl, the critics' context for their round 2
 for _i in ('puffer_r1', 'shawl_r1'):
     LOOKS['%s_%s_trousers_boots' % (_i, CF.OUTER_OVER[_i])] = [_i, CF.OUTER_OVER[_i], 'trousers', 'boots']
+# batch b3: the low-cut top and its cleavage option, alone and with her trousers and boots
+B3_TOPS = ['lowcut', 'lowcut_cl']
+for _i in B3_TOPS:
+    LOOKS[_i] = [_i]
+    LOOKS['%s_trousers_boots' % _i] = [_i, 'trousers', 'boots']
+# batch b3's long coat, alone and over the tee (clothes_f.OUTER_OVER)
+LOOKS['longcoat'] = ['longcoat']
+LOOKS['longcoat_tee_trousers_boots'] = ['longcoat', 'tee', 'trousers', 'boots']
 # the items with a hem over bare legs: the legs must part from it cleanly (check_hem)
 HEMMED = ('dress', 'skirt', 'nightgown', 'dress_r3', 'nightgown_r3', 'skirt_p', 'nightgown_r4', 'pinafore', 'robe',
-          'trench', 'raincoat')
+          'trench', 'raincoat', 'longcoat')
 
 
 def gaps(c, m):
@@ -775,6 +783,9 @@ STAND_IN_LOCKS = {'clothes_apron_r10', 'clothes_cardigan_r10', 'clothes_vest_r10
 ITEM_LOCKS.update({'clothes_peacoat_r1': 'peacoat', 'clothes_openshirt_r1': 'openshirt', 'clothes_trench_r1': 'trench',
                    'clothes_raincoat_r1': 'raincoat'})
 STAND_IN_LOCKS |= {'clothes_peacoat_r1', 'clothes_openshirt_r1', 'clothes_trench_r1', 'clothes_raincoat_r1'}
+# the puffer (its round 2) and the shawl (its round 1, the better of its two rounds), each after one fix pass
+ITEM_LOCKS.update({'clothes_puffer_r2': 'puffer', 'clothes_shawl_r1': 'shawl'})
+STAND_IN_LOCKS |= {'clothes_puffer_r2', 'clothes_shawl_r1'}
 LOCK_LOOK = {'tank': ['tank', 'trousers', 'boots'], 'shorts': ['shorts', 'blouse', 'boots'],
              'skirt': ['skirt', 'blouse', 'boots'], 'dress': ['dress'], 'nightgown': ['nightgown'],
              'tee': ['tee', 'trousers', 'boots'], 'longtee': ['longtee', 'trousers', 'boots'],
@@ -789,7 +800,8 @@ LOCK_LOOK = {'tank': ['tank', 'trousers', 'boots'], 'shorts': ['shorts', 'blouse
              'barncoat': ['barncoat', 'tee', 'trousers', 'boots'],
              'overalls': ['overalls', 'longtee', 'trousers', 'boots'],
              'peacoat': ['peacoat', 'longtee', 'trousers', 'boots'], 'openshirt': ['openshirt', 'tee', 'trousers', 'boots'],
-             'trench': ['trench', 'tee', 'trousers', 'boots'], 'raincoat': ['raincoat', 'longtee', 'trousers', 'boots']}
+             'trench': ['trench', 'tee', 'trousers', 'boots'], 'raincoat': ['raincoat', 'longtee', 'trousers', 'boots'],
+             'puffer': ['puffer', 'tee', 'trousers', 'boots'], 'shawl': ['shawl', 'longtee', 'trousers', 'boots']}
 
 
 def game_id(iid):

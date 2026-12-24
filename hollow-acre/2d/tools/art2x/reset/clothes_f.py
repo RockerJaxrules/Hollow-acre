@@ -6360,10 +6360,12 @@ ITEM_PAL['shawl_r1'] = {'r': '#2a1014', 's': '#441a1e', 't': '#6a3030', 'u': '#9
 OUTER_OVER['shawl_r1'] = 'longtee'
 GAME_ID['shawl_r1'] = 'shawl'
 
-# ---- THE PUFFER, round 2 (batch b1; critic A had round 1 BLOCKING: it read as ribbed knit). A quilted down jacket in brick
+# ---- THE PUFFER, round 2 + fix pass (batch b1; a stand-in: round 2 beat today's in both critiques). A quilted down jacket in brick
 # red over the TEE, hip length: four-row tubes across the body, each a lit top tapering right, two mid rows with the shade
-# creeping in and a dark underside, each a pixel out at the outline with the seam notched in; a stand collar zipped to the
-# chin (a 2 px zip); an elastic hem band whose lower edge curves up at the corners; its own sleeves quilted, two dark seams
+# creeping in and a dark underside, each a pixel out at the outline with the seam notched in (the seams darker); a stand
+# collar round the neck in every facing, up to the chin in front and over the nape behind (a part over her neck, painted
+# after her head), zipped; a gathered elastic hem band a pixel narrower each side; side on a dark break under the arm and
+# quieter tubes behind the hand; its own sleeves quilted, two dark seams
 # each, into a dark elastic cuff. From behind the same tubes lit from the left blade. Facing W the seams stay dark.
 _PUFF_S = (15, 37, """
 .....ouuuuuuto....
@@ -6371,71 +6373,71 @@ _PUFF_S = (15, 37, """
 .ouuuuuuurttttsso.
 ouuttttturttttssso
 outttttsurttssssso
-.otssssssrssssrro.
+.osrrrrrsrrrrrrro.
 .ouuuuuturtttttso.
 outttttturttttssso
 outttttsurttssssso
-.otssssssrssssrro.
+.osrrrrrsrrrrrrro.
 .ouuuutturtttttso.
 outttttturttttssso
-.outtttsurttsssso.
-..ottttturtttsso..
-..oosssssrssssoo..
+.oosrrrrsrrrrrsoo.
+...otstturtstso...
+...otssssrsstso...
 ....oooooooooo....
 """)
 _PUFF_N = (15, 37, """
 ..oooo.......oooo.
 .ouuuuutttttttsso.
-.ouuuuuuttttttsso.
+.ouuuuuuutttttsso.
 ouuuutttttttttssso
 ouutttttttttssssso
 .otsssssssssssrro.
-.ouuuuuttttttttso.
+.ouuuttttttttttso.
 ouutttttttttttssso
 outttttttttsssssso
 .otsssssssssssrro.
-.ouuuutttttttttso.
+.ouuuuuutttttttso.
 ouutttttttttttssso
-.outttttttttsssso.
-..otttttttsssso...
-..oosssssssssoo...
+.oorrrrrrrrrrrroo.
+...outsttstssto...
+...osssssssssso...
 ....oooooooooo....
 """)
 _PUFF_E = (16, 37, """
 ...oooooouuttso...
-..ouuuuttttttsso..
-.ouuuutttttttsso..
-ouuttttttttttssso.
-outttttttttssssso.
+..ouuuuttttstsso..
+.ouuuutttttstsso..
+ouuttttttttstssso.
+outttttttrtssssso.
+.otsssssrsssssro..
+.ottuttsttttttso..
+ottttttstttttssso.
+ottttttstttssssso.
 .otsssssssssssro..
-.ouuutttttttttso..
-outttttttttttssso.
-outttttttttssssso.
-.otsssssssssssro..
-.ouuttttttttttso..
-outttttttttttssso.
-.outtttttttsssso..
-..otttttttsssso...
-..oosssssssssoo...
-....oooooooooo....
+.ottttttttttttso..
+ottttttttttttssso.
+.oorrrrrrrrrrroo..
+...otsttsttsto....
+...ossssssssso....
+....ooooooooo.....
 """)
 _PUFF_W = (16, 37, """
 ...outtssoooooo...
-..ouuttttttsssso..
-..ouutttttttsssso.
-.ouuuttttttttttsso
-.ouuuuutttttttttso
+..ouututtttuuuuo..
+..ouututttttuuuuo.
+.ouuututtttttttuuo
+.ouuuuutrtttttttuo
+..orsssssrsssssto.
+..outtttttuttstto.
+.ouuutttttutttttto
+.ouuuuutttutttttto
 ..orsssssssssssto.
-..outttttttttssso.
-.ouuutttttttttttso
-.ouuuuutttttttttso
-..orsssssssssssto.
-..outtttttttttsso.
-.ouuutttttttttttso
-..ouuuuttttttttso.
-...ossssttttttto..
-...oosssssssssoo..
-....oooooooooo....
+..outttttttttttto.
+.ouuutttttttttttto
+..oorrrrrrrrrrroo.
+....otsttsttsto...
+....ossssssssso...
+.....ooooooooo....
 """)
 _PUFF_FRONT_E0 = (16, 37, """
 .....ooooo.
@@ -6501,18 +6503,37 @@ otssro..
 """)
 _PUFF_FRONT_W0 = (22, 37, """
 .ooooo.....
-ouuuto.....
-ouuttso....
-osssssso...
-.ouuttsso..
-..ouuttso..
+ouuuuo.....
+ouuuuto....
+ouuuutto...
+.ouuuuuto..
+..ouuuuto..
 ...ossssso.
 ....ottttto
 ....ossssso
 .........o.
 """)
+_PUFF_NECK_S = (20, 36, """
+ouuurttso
+""")
+_PUFF_NECK_E = (22, 35, """
+ouuuttttso
+ouuttttsso
+ouuttttsro
+""")
+_PUFF_NECK_N = (19, 34, """
+.ouuuuuuuo.
+ouuuuuuuuso
+ouuuuutttso
+""")
+_PUFF_NECK_W = (18, 35, """
+ouuuuuuuo.
+ouuuuuuuso
+ouuuuuutso
+""")
 ITEMS['puffer'] = {'S': _PUFF_S, 'E': _PUFF_E, 'N': _PUFF_N, 'W': _PUFF_W}
 ITEM_FRONT['puffer'] = {'S': [_PUFF_FRONT_S0, _PUFF_FRONT_S1], 'E': [_PUFF_FRONT_E0], 'N': [_PUFF_FRONT_N0, _PUFF_FRONT_N1], 'W': [_PUFF_FRONT_W0]}
+ITEM_NECK['puffer'] = {'S': [_PUFF_NECK_S], 'E': [_PUFF_NECK_E], 'N': [_PUFF_NECK_N], 'W': [_PUFF_NECK_W]}
 ITEM_SLOT['puffer'] = ('outer', 'pl_outer_puffer', _OUTER_SLOT)
 ITEM_PAL['puffer'] = {'r': '#3a1610', 's': '#6e2a1e', 't': '#a8442e', 'u': '#d4704e'}
 OUTER_OVER['puffer'] = 'tee'
@@ -6680,53 +6701,49 @@ ITEM_PAL['peacoat'] = {'r': '#161a28', 's': '#262e44', 't': '#3a4258', 'u': '#56
                        'l': '#6a5426', 'm': '#8a7438', 'n': '#d0b060', 'q': '#e8d080'}
 OUTER_OVER['peacoat'] = 'longtee'
 
-# ---- THE SHAWL, round 2 (batch b1; both critics had round 1 BLOCKING: it read as a cropped cardigan, and its tan stripes
-# melted into the oatmeal top). A knitted wrap in wine over the LONG TEE: one unbroken drape from the neck over the shoulders
-# and down each upper arm (the drape over the arms in front parts, painted after her arms), a pixel proud of the sleeve, its
-# edge a stripe and a short fringe; two long ends hanging in front either side of the long tee to the top of the thigh, a
-# stripe near their ends and a two-row fringe. The stripes a light band edged by dark rows (the second ramp, outer2: dark,
-# light gold, dark), apart from a light top and a dark one alike. From behind one long triangle to a point at the top of the
-# thigh, lit from the left blade, the stripe a nested V following its lower edges, a fringe at the point. Side on the drape
-# over the near arm, the front end hanging before the chest with its stripe and fringe.
+# ---- THE SHAWL, round 1 + fix pass (batch b1; a stand-in: its round 1 beat today's in both critiques and was the better of
+# its two rounds). A knitted wrap in wine over the LONG TEE, its trim cream: one unbroken fall of cloth from the neck over
+# each shoulder and upper arm (the drape over the arms in front parts, painted after her arms), its lower edge slanting
+# into the hanging end, no armhole line; every border a cream band with a dark line on its inner side, seen against a light
+# top or a dark one; the two ends hanging unevenly past the hem, each ending in a broken, clustered fringe. From behind one
+# triangle to a point, lit from the left blade, its cream V stripe following the lower edges, a clustered fringe along the
+# whole V. Side on the drape over the near arm slanting into the front end, the end's border and fringe.
 _SHAWL_S = (15, 37, """
 ..ooooo.....oooo..
 .ouuuuu.....uuuuo.
 ..otuuu.....uutso.
 ...otuu....uuto...
 ...otuu....uuto...
-...otuu....uuto...
-...otuu....uuto...
 ...ottu....utso...
 ...ottu....utso...
 ...ottu....utso...
-...olll....lllo...
-...oqqq....qqqo...
-...olll....lllo...
-...ottu....utso...
-...ottu....utso...
+...ottu....rrro...
+...orrr....nnno...
+...onnn....tsso...
 ...otts....tsso...
-....m.m...m.m.....
-.....m.....m......
+...otts....tsso...
+...otts....tsso...
+...otts....qq.....
+...otss....q......
+....qq............
+......q...........
 """)
 _SHAWL_N = (15, 37, """
 ..oooo.......oooo.
-.ouuuuutttttttsso.
-.ouuuuttttttttsso.
-.ouuuuttttttttsso.
-.ouuuuttttttttsso.
-.ouuuutttttttssso.
-..oulqlttttlqlso..
-...oulqlttlqlso...
-....oulqllqlto....
-....oulqllqlto....
-.....otlqqlto.....
-......otllto......
-......otllto......
-.......otto.......
-........oo........
-........oo........
-.......m..m.......
-........m.........
+.ouuuuuuutttttsso.
+.ouuuuuuttttttsso.
+.ouuuuuuttttttsso.
+.ouuuuuttttttssso.
+.ouuuuutttttsssso.
+..ounnuuttttnnso..
+..qounnutttnnso...
+...qounnutnnso....
+.....ounnnnso.....
+.....qouutsoq.....
+......qousoq......
+.......qooq.......
+.......qq.q.......
+.........q........
 """)
 _SHAWL_E = (16, 37, """
 ...ooooooo........
@@ -6737,13 +6754,14 @@ _SHAWL_E = (16, 37, """
 .outttttttttutso..
 .outttttttttutso..
 .outttttttttttso..
-.outttttttttttso..
-.ouo........lllo..
-..ouo.......qqqo..
-...o........lllo..
+.outttttttttrrro..
+.onno.......nnno..
+..oto.......ttso..
+...o........ttso..
 ............ttso..
 ............tsso..
-..........m.moo...
+............qoo...
+...........qq.....
 """)
 _SHAWL_W = (16, 37, """
 ........ooooooo...
@@ -6754,80 +6772,78 @@ _SHAWL_W = (16, 37, """
 ..outstttttttttso.
 ..outstttttttttso.
 ..outttttttttttso.
-..outttttttttttso.
-..olll........oso.
-..oqqq.......oso..
-..olll........o...
+..orrrtttttttttso.
+..onnn.......onno.
+..outt.......oto..
+..outt........o...
 ..outt............
 ..ouut............
-...oom.m..........
+...ooq............
+.....qq...........
 """)
 _SHAWL_FRONT_S0 = (9, 37, """
 .....oooooooo
-....ouuuuuuuu
+....ouuuuuuuo
 ...ouuuttttuu
 ..ouutttsstuu
-..outttso....
-.olllllo.....
-oqqqqqo......
-olllllo......
-oo.m.m.......
+..outtttsstuu
+.onnrttssttuu
+...onnrssttuu
+.....onnrsttu
+.......onnrtt
+.........onnr
 """)
 _SHAWL_FRONT_S1 = (26, 37, """
 .ooooo....
-uuuuuuo...
-uuttuuo...
-...ouuto..
-...outtso.
-...ollllo.
-....oqqqqo
-....ollllo
-......m.oo
+ouuuuuo...
+uuttuuuo..
+uuttuuto..
+uuttuttso.
+utsstrnno.
+utsrnno...
+utrno.....
 """)
 _SHAWL_FRONT_N0 = (13, 41, """
-ouuuuo.
-ollllo.
-oqqqqo.
-ollllo.
-..m....
+ouuuto
+.onnmo
+..q.q.
 """)
 _SHAWL_FRONT_N1 = (29, 37, """
 ...oooo..
 ouuuuuo..
 .ouuutto.
-.ouuttso.
-..olllllo
-...oqqqqo
-...ollllo
-...om.m..
+.outtsso.
+..onnnmmo
+....q.q..
 """)
 _SHAWL_FRONT_E0 = (16, 37, """
 .....ooooo..
-.....ouuuto.
-....ouuutto.
-...ouutttso.
-..olllllo...
-.oqqqqqo....
-olllllo.....
-..m.m.......
+.....ouuuttt
+....ouuutttt
+...ouuttttts
+.onnrtttttts
+...onnrtttts
+.....onnrtts
+.......onnrt
+.........onn
 """)
-_SHAWL_FRONT_W0 = (22, 37, """
-.ooooo.....
-ouuuuo.....
-ouuuuto....
-ouuuutto...
-.ouuuuuto..
-..olllllo..
-...oqqqqqo.
-....olllllo
-.....m.m...
+_SHAWL_FRONT_W0 = (21, 37, """
+..ooooo.....
+tttuuuo.....
+ttttuuuo....
+stttttuuo...
+sttttttrnno.
+sttttrnno...
+sttrnno.....
+trnno.......
+nno.........
 """)
 ITEMS['shawl'] = {'S': _SHAWL_S, 'E': _SHAWL_E, 'N': _SHAWL_N, 'W': _SHAWL_W}
 ITEM_FRONT['shawl'] = {'S': [_SHAWL_FRONT_S0, _SHAWL_FRONT_S1], 'N': [_SHAWL_FRONT_N0, _SHAWL_FRONT_N1],
                        'E': [_SHAWL_FRONT_E0], 'W': [_SHAWL_FRONT_W0]}
 ITEM_SLOT['shawl'] = ('outer', 'pl_outer_shawl', dict(_OUTER_SLOT, outer2=('outer2', 'cloth', {'l': 1, 'm': 2, 'n': 3, 'q': 4})))
 ITEM_PAL['shawl'] = {'r': '#2a1014', 's': '#441a1e', 't': '#6a3030', 'u': '#9a5048',
-                     'l': '#2a1810', 'm': '#c8a050', 'n': '#d8b060', 'q': '#f0d890'}
+                     'l': '#8a7a5c', 'm': '#b0a07c', 'n': '#d0c0a0', 'q': '#e8dcc0'}
 OUTER_OVER['shawl'] = 'longtee'
 
 # ---- THE OPEN SHIRT, round 1 + fix pass (batch b1; a stand-in after one fix pass). An off-white overshirt worn open over the TEE: a pointed collar lying open on the
@@ -7329,3 +7345,381 @@ ITEM_SLOT['raincoat'] = ('outer', 'pl_outer_raincoat', dict(_OUTER_SLOT, outer2=
 ITEM_PAL['raincoat'] = {'r': '#3a2c0a', 's': '#6a5014', 't': '#8e701e', 'u': '#d0ac40',
                         'l': '#1e2e2e', 'm': '#2e4848', 'n': '#4a6c6a', 'q': '#6e908c'}
 OUTER_OVER['raincoat'] = 'longtee'
+
+
+# ==================================================================================================================== BATCH B3
+# The next group (breadth before depth): the maker's low-cut top and its cleavage option, for the adult player (OWNER_QUEUE
+# 74: attractive, natural, everyday clothes, nothing sexual; young adult, realistic), and the long coat. Each neckline opens
+# only onto her own skin, between her camisole's straps down to the camisole's top; the modesty check is unchanged.
+
+# ---- THE LOW-CUT TOP, round 1 (batch b3). A fitted summer top in wine-red, worn with her trousers and boots: a scoop
+# neckline a row under the tee's, between her camisole's straps, edged in the fabric's own light and shade steps (no
+# black line); cap sleeves over her bare upper arms; the tee's fitted body to the hip; from behind the tee's neckline.
+# Side on the neckline dips in front of the strap.
+_LC_S = (15, 37, """
+..ooooo.....oooo..
+.oUUUUU.....UTRRo.
+oUUUUTU.....RTRRo.
+.oUUTTURRRRRTTRRo.
+..oUUUTTTTTTTRRQo.
+...oUTTTTTRRRRQo..
+...oTTTTUTTTRRQo..
+...oTTTURTTTRRQo..
+...oTTUURRTTRRQo..
+...oTUURRTTTRRQo..
+...oTTTTRRRRRRQo..
+...ooooooooooooo..
+""")
+_LC_N = (15, 37, """
+..oooo.......oooo.
+.oUUUUoooooooTRRo.
+.oUUUUUUUUTTTRRQo.
+.oUUUUTTTTTTRRRQo.
+..oUUUUTTTTTRRRQo.
+...oUUTTTTTRRRQo..
+...oUTTTTTRRRRQo..
+...oTTTTTTRRRRQo..
+...oTTTTTTRRRRQo..
+...oTTTTTTTRRRQo..
+...oTTTRRRRRRRQo..
+...ooooooooooooo..
+""")
+_LC_E = (17, 37, """
+..ooooooo........
+..oUUUUTTo.......
+..oUUUTTTUU......
+..oUUTTTTTTTURRo.
+..oUUTTTTTTTRRQo.
+..oUUTTTTTRRRRo..
+..oUUTTTTTRRRQo..
+..oUUTTTTTRRRQo..
+..oUUTTTTTRRRQo..
+..oUUTTTTTRRRQo..
+..oTTTTRRRRRRQo..
+..ooooooooooooo..
+""")
+_LC_W = (16, 37, """
+........ooooooo..
+.......oTTRRRRo..
+......RRTTTRRRo..
+.oUURTTTTTTTRRo..
+.oQUUTTTTTTTRRo..
+..oUUUUTTTTTRRo..
+..oQUUUTTTTTRRo..
+..oQUUUTTTTTRRo..
+..oQUUUTTTTTRRo..
+..oQUUUTTTTTRRo..
+..oQUUUUUUTTTTo..
+..ooooooooooooo..
+""")
+_LC_FRONT_E0 = (18, 37, """
+...ooooo.
+...oUUUTo
+..oUUUTTo
+.oooooooo
+""")
+_LC_FRONT_N0 = (12, 37, """
+...ooo..
+..oUUTo.
+.oUUUTTo
+.ooooooo
+""")
+_LC_FRONT_N1 = (29, 37, """
+..oooo...
+.oTRRQo..
+.oRRRRQo.
+.ooooooo.
+""")
+_LC_FRONT_S0 = (10, 37, """
+.....oooo
+....oUUUU
+...oUUUTT
+..ooooooo
+""")
+_LC_FRONT_S1 = (28, 38, """
+..TRRQo..
+.TRRRQQo.
+.ooooooo.
+""")
+_LC_FRONT_W0 = (21, 37, """
+..ooooo..
+.oUUUTo..
+.oUUTTTo.
+.ooooooo.
+""")
+ITEMS['lowcut'] = {'S': _LC_S, 'E': _LC_E, 'N': _LC_N, 'W': _LC_W}
+ITEM_FRONT['lowcut'] = {'S': [_LC_FRONT_S0, _LC_FRONT_S1], 'E': [_LC_FRONT_E0], 'N': [_LC_FRONT_N0, _LC_FRONT_N1], 'W': [_LC_FRONT_W0]}
+ITEM_SLOT['lowcut'] = ('top', 'pl_top_lowcut', {'top': ('top', 'cloth', {'Q': 1, 'R': 2, 'T': 3, 'U': 4})})
+ITEM_PAL['lowcut'] = {'Q': '#4a1a26', 'R': '#6e2a38', 'T': '#9a4250', 'U': '#c46a70'}
+
+# ---- THE LOW-CUT TOP, CLEAVAGE OPTION, round 1 (batch b3; in the maker a "Low-cut neckline" choice on the top). The same
+# top with its neckline at the deepest her camisole allows (facing S open to row 40 between her straps), its bottom
+# folding in the shade step, one soft shade where the form turns; side on open in front of the camisole's top.
+_LCCL_S = (15, 37, """
+..ooooo.....oooo..
+.oUUUUU.....UTRRo.
+oUUUUTU.....RTRRo.
+.oUUTTU....RTTRRo.
+..oUUUTRQQRTTRRQo.
+...oUTTTTTRRRRQo..
+...oTTTTUTTTRRQo..
+...oTTTURTTTRRQo..
+...oTTUURRTTRRQo..
+...oTUURRTTTRRQo..
+...oTTTTRRRRRRQo..
+...ooooooooooooo..
+""")
+_LCCL_N = (15, 37, """
+..oooo.......oooo.
+.oUUUUoooooooTRRo.
+.oUUUUUUUUTTTRRQo.
+.oUUUUTTTTTTRRRQo.
+..oUUUUTTTTTRRRQo.
+...oUUTTTTTRRRQo..
+...oUTTTTTRRRRQo..
+...oTTTTTTRRRRQo..
+...oTTTTTTRRRRQo..
+...oTTTTTTTRRRQo..
+...oTTTRRRRRRRQo..
+...ooooooooooooo..
+""")
+_LCCL_E = (17, 37, """
+..ooooooo........
+..oUUUUTTo.......
+..oUUUTTTUU......
+..oUUTTTTTTU.....
+..oUUTTTTTTTRRQo.
+..oUUTTTTTRRRRo..
+..oUUTTTTTRRRQo..
+..oUUTTTTTRRRQo..
+..oUUTTTTTRRRQo..
+..oUUTTTTTRRRQo..
+..oTTTTRRRRRRQo..
+..ooooooooooooo..
+""")
+_LCCL_W = (16, 37, """
+........ooooooo..
+.......oTTRRRRo..
+......RRTTTRRRo..
+.....RTTTTTTRRo..
+.oQUUTTTTTTTRRo..
+..oUUUUTTTTTRRo..
+..oQUUUTTTTTRRo..
+..oQUUUTTTTTRRo..
+..oQUUUTTTTTRRo..
+..oQUUUTTTTTRRo..
+..oQUUUUUUTTTTo..
+..ooooooooooooo..
+""")
+_LCCL_FRONT_E0 = (18, 37, """
+...ooooo.
+...oUUUTo
+..oUUUTTo
+.oooooooo
+""")
+_LCCL_FRONT_N0 = (12, 37, """
+...ooo..
+..oUUTo.
+.oUUUTTo
+.ooooooo
+""")
+_LCCL_FRONT_N1 = (29, 37, """
+..oooo...
+.oTRRQo..
+.oRRRRQo.
+.ooooooo.
+""")
+_LCCL_FRONT_S0 = (10, 37, """
+.....oooo
+....oUUUU
+...oUUUTT
+..ooooooo
+""")
+_LCCL_FRONT_S1 = (28, 38, """
+..TRRQo..
+.TRRRQQo.
+.ooooooo.
+""")
+_LCCL_FRONT_W0 = (21, 37, """
+..ooooo..
+.oUUUTo..
+.oUUTTTo.
+.ooooooo.
+""")
+ITEMS['lowcut_cl'] = {'S': _LCCL_S, 'E': _LCCL_E, 'N': _LCCL_N, 'W': _LCCL_W}
+ITEM_FRONT['lowcut_cl'] = {'S': [_LCCL_FRONT_S0, _LCCL_FRONT_S1], 'E': [_LCCL_FRONT_E0], 'N': [_LCCL_FRONT_N0, _LCCL_FRONT_N1], 'W': [_LCCL_FRONT_W0]}
+ITEM_SLOT['lowcut_cl'] = ('top', 'pl_top_lowcut_cl', {'top': ('top', 'cloth', {'Q': 1, 'R': 2, 'T': 3, 'U': 4})})
+ITEM_PAL['lowcut_cl'] = {'Q': '#4a1a26', 'R': '#6e2a38', 'T': '#9a4250', 'U': '#c46a70'}
+
+# ---- THE LONG COAT, round 1 (batch b3). A camel-grey wool overcoat over the TEE, single-breasted, to the boot tops (her
+# boots under the hem): a dark velvet collar and lapels in a second ramp (outer2), open on the tee at the throat; a straight
+# hem with a slit each side; its own sleeves into turned-back cuffs. From behind the collar dark across the shoulders, the
+# light from the left blade, a vent up the skirt.
+_LCOAT_S = (14, 37, """
+...ooooo.....oooo...
+..otnnnn.....nnnso..
+..ottnnn.....nntso..
+..ottonnn....nnoso..
+..ottttnn...nntsso..
+..otttttnn..nttsso..
+..outttturtttttsso..
+..outttturtttttsso..
+..outttturttttssso..
+..outttturttttssso..
+..outttturttttssso..
+..outttturttttssso..
+..outttturttttssso..
+.outtttturttttsssso.
+.outtttturttttsssso.
+.outtttturtttssssso.
+.oottttturtttssssoo.
+.oottttrurtttssssoo.
+.oosssossssosssssoo.
+.oooooooooooooooooo.
+""")
+_LCOAT_N = (14, 37, """
+...oooo.......oooo..
+..onnnnntttttttsso..
+..onnnnttttttttsso..
+..ouuuttttttttssso..
+..ouuuutttttttssso..
+..ouuuutttttttssso..
+..ouuuutttttttssso..
+..ouuuttttttttssso..
+..ouuutttttttsssso..
+..ouuutttttttsssso..
+..ouuutttttttsssso..
+..ouutttttttttssso..
+..ouutttttttttssso..
+.ouuttttttruttttsso.
+.ouuttttttruttttsso.
+.outttttttrutttssso.
+.outttttttrutttssso.
+.outttttttrutttssso.
+.ossssssssrssssssso.
+.oooooooooooooooooo.
+""")
+_LCOAT_E = (15, 37, """
+....ooooooo.........
+...ouuutttttmmmo....
+..ouuutttttmmmmo....
+..ouuttttttommmo....
+..outtttttttmmo.....
+..outtttttttttsso...
+..outtttttttttsso...
+..outtttttttttsso...
+..outtttttttttsso...
+..outtttttttttsso...
+..outtttttttttsso...
+..outtttttttttsso...
+..outttttttttssso...
+.outtttttttttssso...
+.outttttttttsssso...
+.outtttttttttsssso..
+.outtttttttttsssso..
+.outtttttttttsssso..
+.ossssssssssssssso..
+.ooooooooooooooooo..
+""")
+_LCOAT_W = (15, 37, """
+.........ooooooo....
+....ommmtttttuuuo...
+....ommmmtttttuuuo..
+....ommmottttttsso..
+.....ommttttttttso..
+...outttttttttttso..
+...outttttttttttso..
+...outttttttttttso..
+...outttttttttttso..
+...outttttttttttso..
+...outttttttttttso..
+...outttttttttttso..
+...outttttttttttso..
+...outtttttttttttso.
+...outtttttttttttso.
+..outttttttttttttso.
+..outttttttttttttso.
+..outttttttttttttso.
+..ossssssssssssssso.
+..ooooooooooooooooo.
+""")
+_LCOAT_FRONT_E0 = (16, 37, """
+.....ooooo.
+.....ouuuto
+....ouuutto
+...ouuuttso
+..ouuttso..
+.ouuttso...
+ooooooo....
+ouuuuuo....
+ossssso....
+.oooo......
+""")
+_LCOAT_FRONT_N0 = (11, 37, """
+....ooo.
+...ouuto
+..ouuuto
+..ouuuto
+..ouutto
+...outto
+..outso.
+..outso.
+..outso.
+..ooooo.
+.ouuuuo.
+.osssso.
+""")
+_LCOAT_FRONT_N1 = (29, 37, """
+..oooo...
+outttso..
+.outttso.
+.otttsso.
+..otttsso
+...ottsso
+...oooooo
+...ouuuuo
+...osssso
+""")
+_LCOAT_FRONT_S0 = (9, 37, """
+......oooo
+.....ouuut
+....ouuutt
+...ouuttso
+..ouuttso.
+.ouuttso..
+ooooooo...
+ouuuuuo...
+ossssso...
+.ooo......
+""")
+_LCOAT_FRONT_S1 = (29, 38, """
+.ttsso..
+tttssso.
+otttsso.
+ottsso..
+otssro..
+.otsso..
+.otsso..
+.otsso..
+.oooooo.
+.ouuuuo.
+.osssso.
+""")
+_LCOAT_FRONT_W0 = (22, 37, """
+.ooooo.....
+ouuuuo.....
+ouuuuto....
+ouuuutto...
+.ouuuuuto..
+..ouuuuto..
+...ooooooo.
+....ouuuuuo
+....ossssso
+.........o.
+""")
+ITEMS['longcoat'] = {'S': _LCOAT_S, 'E': _LCOAT_E, 'N': _LCOAT_N, 'W': _LCOAT_W}
+ITEM_FRONT['longcoat'] = {'S': [_LCOAT_FRONT_S0, _LCOAT_FRONT_S1], 'E': [_LCOAT_FRONT_E0], 'N': [_LCOAT_FRONT_N0, _LCOAT_FRONT_N1], 'W': [_LCOAT_FRONT_W0]}
+ITEM_SLOT['longcoat'] = ('outer', 'pl_outer_longcoat', dict(_OUTER_SLOT, outer2=('outer2', 'cloth', {'l': 1, 'm': 2, 'n': 3, 'q': 4})))
+ITEM_PAL['longcoat'] = {'r': '#2a221c', 's': '#463a30', 't': '#6a5a4a', 'u': '#9a8670',
+                        'l': '#16121a', 'm': '#2a2430', 'n': '#423a48', 'q': '#6a6070'}
+OUTER_OVER['longcoat'] = 'tee'

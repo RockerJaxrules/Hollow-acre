@@ -35,7 +35,7 @@ import clothes as CL
 import clothes_f as CF
 
 def _over(i):
-    return CF.OUTER_OVER[i]
+    return CF.OUTER_OVER.get(i)
 
 
 _HOW = {'tee': 'the tee', 'longtee': 'the long tee'}
@@ -48,14 +48,19 @@ B1_COATS = ['puffer', 'peacoat', 'shawl', 'openshirt', 'trench', 'raincoat']
 BATCHES = {'r10': (['apronwear', 'cardigan', 'vest'], ['jacket', 'barncoat', 'overalls'], R10_COATS + _TOPS),
            'b1': ([], B1_COATS, B1_COATS + R10_COATS),
            # round 2 of the puffer and the shawl, each under its round 1 drawing ('<id>_r1')
-           'b2': (['puffer', 'shawl'], [], B1_COATS + R10_COATS)}
+           'b2': (['puffer', 'shawl'], [], B1_COATS + R10_COATS),
+           # the low-cut top, its cleavage option and the long coat, round 1
+           'b3': ([], ['lowcut', 'lowcut_cl', 'longcoat'],
+                  ['lowcut', 'lowcut_cl', 'tank', 'tee', 'longtee', 'blousetop', 'longcoat', 'trench', 'raincoat', 'peacoat'])}
+# the maker shows today's tank in place of a top it has no art for (src/clothes2.js STAND)
+TODAY_STAND = {'lowcut': 'tank', 'lowcut_cl': 'tank', 'crop': 'tank'}
 # per batch: the previous drawings' suffix and the two rounds' numbers
 PREV = {'r10': ('_r9', 9, 10), 'b2': ('_r1', 1, 2)}
 # the sheets the critics read cold carry no row labels (the critics could read them); the brief gives the row order
-COLD = {'b2'}
+COLD = {'b2', 'b3'}
 # today's piece hidden among ours, unnamed (the coordinator's rule from b2 on): per item its rows in a fixed shuffled order,
 # no today-vs-new sheet; the key (which row is which) is written beside the folder, never in it
-HIDE = {'b2'}
+HIDE = {'b2', 'b3'}
 _ORDERS = [(1, 2, 0), (2, 0, 1), (0, 2, 1)]
 # today's side wears today's bob, as ours wears her locked bob (the hair is its own item on both); in the game's order
 _TB = ['pl_shoes_ridingboots', 'pl_bottom_trousers']
@@ -72,9 +77,12 @@ def batch(name):
             rows.append(('%s round %d over %s + trousers, boots' % (_LAB.get(i, i), r, _HOW[t]),
                          '%s_%s_trousers_boots' % (iid, t)))
     rows += [('%s round 1 over %s + trousers, boots' % (_LAB.get(i, i), _HOW[_over(i)]),
-              '%s_%s_trousers_boots' % (i, _over(i))) for i in new]
+              '%s_%s_trousers_boots' % (i, _over(i))) if _over(i) else
+             ('%s round 1 + trousers, boots' % _LAB.get(i, i), '%s_trousers_boots' % i) for i in new]
     today = [(_LAB.get(i, i), '%s_%s_trousers_boots' % (i, _over(i)),
-              _TB + ['pl_top_%s' % _over(i), 'pl_outer_%s' % CL.game_id(i), 'pl_hair_bob']) for i in redrawn + new]
+              _TB + ['pl_top_%s' % _over(i), 'pl_outer_%s' % CL.game_id(i), 'pl_hair_bob']) if _over(i) else
+             (_LAB.get(i, i), '%s_trousers_boots' % i,
+              _TB + ['pl_top_%s' % TODAY_STAND.get(CL.game_id(i), CL.game_id(i)), 'pl_hair_bob']) for i in redrawn + new]
     return rows, today, redrawn + new, outl
 
 
@@ -116,13 +124,17 @@ def main(out, name='b1'):
     key = []
     if name in HIDE:
         # per item: its earlier drawing, its new one and today's, in a fixed shuffled order
-        redrawn = BATCHES[name][0]
+        redrawn, new = BATCHES[name][0], BATCHES[name][1]
         hidden = []
-        for k, i in enumerate(redrawn):
-            mine = [r for r in ROWS if r[1].startswith(CL.game_id(i) + '_r') or r[1].startswith(i + '_')][:2]
+        for k, i in enumerate(redrawn + new):
+            n = 2 if i in redrawn else 1
+            mine = [r for r in ROWS if r[1].startswith(CL.game_id(i) + '_r') or r[1].startswith(i + '_')
+                    or r[1] == i][:n] if n == 2 else [r for r in ROWS if r[1] in ('%s_trousers_boots' % i,
+                    '%s_%s_trousers_boots' % (i, _over(i)))][:1]
             today = [t for t in TODAY if t[1] == mine[-1][1]][0]
-            cand = [('mine', mine[0]), ('mine', mine[1]), ('today', today)]
-            for j in _ORDERS[k % len(_ORDERS)]:
+            cand = [('mine', m) for m in mine] + [('today', today)]
+            order = _ORDERS[k % len(_ORDERS)] if n == 2 else [(1, 0), (0, 1)][k % 2]
+            for j in order:
                 kind, r = cand[j]
                 hidden.append(('today', r[2]) if kind == 'today' else ('look', r[1]))
                 key.append('row %d: %s' % (len(hidden), 'TODAY\'s %s' % _LAB.get(i, i) if kind == 'today' else r[0]))
