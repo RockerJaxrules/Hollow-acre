@@ -7455,14 +7455,26 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   rules: nobody opens after dark, so the doors are shut and the light is in the cracks.
 - [P4 street2 r1, my own drafts; the critics said it harder, above] **Moss and rust cut from noise are camouflage.** Moss takes whole shingles, more toward the gutter; rust
   starts at a lap and runs the way the rain goes, each streak its own length.
-- [P4 street3 r1, my own drafts; pending] Moss coloured in shingle by shingle is a green brick, even when it sits at the eave. Draw it as it grows: round
+- [P4 street3 r1, both critics, BLOCKING] **A house has to say who lives in it.** The first parsonage was a pretty cottage that sold bread. One sign at the top
+  of the outline (a cross), one by the door (the hymn board), one thing that is theirs (the hat), and take away whatever says shop.
+- [P4 street3 r1, both critics] A big plain roof is carried by its courses: the same slate all over, each course bonded half a slate over the one below, the
+  joints running on without a break, lighter toward the light. Scattered slates are holes.
+- [P4 street3 r1, both critics] **Measure trim square to the slope it follows.** A band offset straight down thins out and breaks into dots on a steep gable;
+  lace at this size is a checkerboard. One plain board with a few real holes.
+- [P4 street3 r1, both critics] **Only the fire burns; the rest is lit.** Mark the hot pixels and keep them, tint what stands near by its distance, and let the
+  tint fall off. A shut door shows its fire as one seam, brightest at the hearth's own height, fading to both ends.
+- [P4 street3 r1, both critics] A thing that opens has one height, open and shut: work out both from the same curve. A stack that meets a roof needs lead at
+  its foot and a shadow on the tiles.
+- [P4 street3 r1, one critic each] A hand at this size is three finger bars and a dark gap as wide as all three. Round things on hooks are hams; plates belong
+  on a shelf. Many small things to be counted are few pixels each, bright, with a shadow, and all alike.
+- [P4 street3 r1, my own drafts; no critic tripped on it] Moss coloured in shingle by shingle is a green brick, even when it sits at the eave. Draw it as it grows: round
   cushions heaped in the gutter, lit on their upper left, over the joints. Loose tufts higher up read as butterflies: leave them off.
-- [P4 street3 r1, my own drafts; pending] A plate under a plain white cloth is a small ghost. One blue stripe across the cloth makes it linen, so tell the
+- [P4 street3 r1, my own drafts; no critic tripped on it] A plate under a plain white cloth is a small ghost. One blue stripe across the cloth makes it linen, so tell the
   colour count which rare colours are small on purpose.
-- [P4 street3 r1, my own drafts; pending] When two dark ramps nearly meet (slate's darkest and window glass), merging colours turns joints navy. Move one ramp's
+- [P4 street3 r1, my own drafts; no critic tripped on it] When two dark ramps nearly meet (slate's darkest and window glass), merging colours turns joints navy. Move one ramp's
   end before merging, don't raise the tolerance.
-- [P4 street3 r1, my own drafts; pending] A trodden yard has no contour lines. Roughen the distance itself with small noise before cutting it into tones.
-- [P4 street3 r1, my own drafts; pending] A fire that has to breathe is drawn by taking differences: draw the room cold, draw it lit, keep only the pixels that
+- [P4 street3 r1, my own drafts; no critic tripped on it] A trodden yard has no contour lines. Roughen the distance itself with small noise before cutting it into tones.
+- [P4 street3 r1, my own drafts; no critic tripped on it] A fire that has to breathe is drawn by taking differences: draw the room cold, draw it lit, keep only the pixels that
   changed. The layer then can't miss what the fire lights, and cold plus layer is the lit room to the pixel.
 - [P4 street2 r1, my own draft; no critic tripped on it after the fix] A pale face with two dark eyes under a rope is a hanging skeleton. Sit an owl on something, warm all of it, and
   leave nothing over its head.
