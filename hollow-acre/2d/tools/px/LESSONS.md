@@ -7677,3 +7677,7 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   dome, and a dome with a red arc is a hat.
 - [P4.9 creatures, r6] **Two poses that differ only by the eyes are one pose at 1x.** Awake is the head up off the paws first, then the eyes.
 - [P4.9 creatures, r6] A turned drawing is lit from the wrong side. Type the second one, or say why it may be a mirror.
+- [P4.9 creatures] **What he carries is drawn in his mouth, not on it.** A leaf laid over a shut muzzle is a sticker. Type the head again: upper lip, the
+  blade in the gap, the lower jaw under it. It costs one head per facing, and the walk can use it as it is.
+- [P4.9 creatures] **A tail seen from behind goes out low to one side.** Straight up it is a bat stuck on him, and a patch of hackles is a heart: make
+  them a narrow ridge down the spine. Pinned ears lie narrow against the skull; stuck out they are a cow's.

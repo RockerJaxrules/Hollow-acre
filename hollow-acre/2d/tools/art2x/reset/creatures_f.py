@@ -1280,7 +1280,7 @@ CROW['farwing_down'] = """
 # collar right round the neck; toward you the skull under its own shoulders, an ear hanging wide each side, the forelegs splayed, and
 # no red at all (a red bar there reads as a wound); then the teeth. The eyes are the same brown in every pose.
 TUCK_PAL = {'o': OUTLINE, 'B': '#3d2a26', 'C': '#5f4235', 'D': '#856247', 'E': '#a98760', 'G': '#857c7a', 'H': '#b9b0a5', 'I': '#e4dccd',
-            'R': '#7d2a2c', 'r': '#bb453b', 't': '#e6b84e', 'w': '#fffaf0', 'k': '#8a5524', 'm': '#2c2226', 'f': '#b7862f', 'n': '#5b5661'}
+            'R': '#7d2a2c', 'r': '#bb453b', 't': '#e6b84e', 'w': '#fffaf0', 'k': '#8a5524', 'm': '#2c2226', 'f': '#b7862f', 'n': '#5b5661', 'g': '#56783a', 'y': '#93ae50'}
 # his collar and tag after dark, drawn over the same pixels: the moon turns red to maroon and brass to grey, and a dark red mark at his throat
 # could be taken for a wound. So at night it is a strap of tan leather, and the brass is bright
 TUCK_NIGHT = {'r': '#d08a4a', 'R': '#8f5c36', 't': '#ffd45e'}
@@ -2485,4 +2485,283 @@ TUCK['headleanW_S'] = """
 21 9-30:o3D3GH4o2HGCoC2B2o
 22 11-29:o3DCG3HG4o2CB2o
 23 13-24:o12 26-28:o3
+"""
+TUCK['digbody_E'] = """
+7 3-4:o2
+8 2-5:oE2o
+9..10 2-6:oED2o
+11 2-7:oE2D2o
+12 3-7:oE2Do
+13 3-12:oE2D2o5
+14 4-14:oE2DE5o2
+15 5-16:oDE8o2
+16 6-17:oE10o
+17 6-19:oE11o2 24-28:o5
+18 6-30:oDE12o4E5o2
+19 6-31:oD2E20D2o
+20 6-32:oD3E18D4o
+21 6-32:oD6E13D7
+22 6-32:oCD10E6D9
+23..24 6-32:oCD25
+25 6-32:oCD4C2D9C2D8
+26 7-32:oD4C3D7C3D8
+27 7-32:oD3C2o2C2D5C2D9
+28 7-13:oD3C2o 15-32:o2C2D4CD9
+29 7-12:oD2C2o 17-31:o2C3D10
+30 6-11:oD3Co 19-30:o2C2D7C
+31 6-10:oD2Co 21-30:o10
+32..34 6-10:oD2Co
+35 6-11:oD3o2
+36 6-11:oH3Go
+37 7-10:o4
+"""
+TUCK['digfar_E'] = """
+26 12-13:o2
+27 11-14:oB2o
+28 12-15:oB2o
+29..34 13-15:oBo
+35 13-16:oB2o
+36 13-17:oG3o
+37 14-16:o3
+"""
+TUCK['dighead_E'] = """
+20 33-35:o3
+21 24-37:D9E3o2
+22 24-39:D8E5Do2
+23 24-40:D6o4E3D3o
+24 24-41:D5oC4oE2D4o
+25 24-42:D5oC4BoD2H2D2o
+26 24-43:D5oC4BoD6Co
+27 24-44:D5oC4BoD2o2DCH2o
+28 24-45:D5oC3B2oCD3CH4o
+29 24-45:D4C2oC2B2oC2DCH5o
+30 25-46:D2CBCo6C3GH4o3
+31 27-46:Cr5R2o3G2H3o4
+32 27-34:Cr4R2o 37-45:o2G4o3
+33 28-34:o3t2o2 39-43:o5
+34 30-33:ot2o
+35 31-32:o2
+"""
+TUCK['digfore1_E'] = """
+29 23-28:D6
+30 22-29:oD6C
+31 23-30:oD6C
+32 24-32:oD6Co
+33 25-35:o2D6Co2
+34 27-38:o2D6Co3
+35 29-40:o2D8o2
+36 31-41:o2CD3H4o
+37 33-40:o8
+"""
+TUCK['digfore2_E'] = """
+29 23-28:D6
+30 23-29:D6C
+31 22-30:oD6Co
+32 21-29:oD5C2o
+33 20-28:oD4C2o2
+34 19-26:oD4Co2
+35 18-24:oD3Co2
+36 17-22:oH3Co
+37 18-21:o4
+"""
+TUCK['digback1_E'] = """
+30 22-27:B6
+31 22-27:B5o
+32 21-26:oB4o
+33 20-25:oB3o2
+34 20-23:oB2o
+35 19-22:oB2o
+36 19-23:oG3o
+37 20-22:o3
+"""
+TUCK['digback2_E'] = """
+30 26-31:B6
+31 26-32:B7
+32 26-33:oB6o
+33 27-35:o2B5o2
+34 29-37:o2B5o2
+35 31-39:o2B4Go2
+36 33-40:oB2G4o
+37 34-40:o7
+"""
+TUCK['growltail_N'] = """
+19 39-40:o2
+20 38-41:oEDo
+21 36-41:o2ED2o
+22 34-40:o2E3Do
+23 32-39:o2E3D2o
+24 29-38:o3E3D3o
+25 27-37:o2E4D3o2
+26 25-35:o2E4D3o2
+27 24-33:oE4D3o2
+28 24-31:oE2D3o2
+29 24-29:oD3o2
+30 25-27:o3
+"""
+TUCK['growlbody_N'] = """
+22..23 14-31:or9R7o
+24 12-33:o2E6CB2CD8o2
+25 11-34:oE9CB2CD7C2o
+26 10-35:oE9CB2CD7C4o
+27 10-35:oE8D2CB2CD6C4o
+28 9-36:oE8D3CBCD6C6o
+29 9-36:oE7D5CBCD5C6o
+30 9-36:oE6D14C6o
+31 9-36:oE5D14C7o
+32 9-36:oE4D5C6D4C7o
+33 10-35:oE2D4o2B6o2D4C4o
+34 10-16:oE2D3o 18-25:oB2o2B2o 27-34:oD3C3o
+35 9-15:oE2D3o 18-25:oB2o2B2o 28-35:oD3C3o
+36 9-15:oH4Go 18-25:oG2o2G2o 28-35:oH3G3o
+37 10-14:o5 19-20:o2 23-24:o2 29-34:o6
+"""
+TUCK['growlhead_N'] = """
+13 20-27:o8
+14 18-29:o2E4D4o2
+15 16-31:o2E6D6o2
+16 15-32:o3E6D6o3
+17 14-33:oC2oE6D6oB2o
+18..19 13-34:oC4oE4D6oCB3o
+20 12-35:oC4oE4D8oCB3o
+21 12-35:oC3oE3D9C2oB3o
+22 13-34:o3E3D10C3o3
+23 14-32:oD13C4o
+"""
+TUCK['warytail_E'] = """
+22 5-5:o
+23 4-5:oE
+24 3-5:oED
+25 2-5:oED2
+26 2-5:oEDo
+27..28 2-5:oD2o
+29 2-5:oDCo
+30 2-6:oD2Co
+31 3-7:oD2Co
+32 4-7:oDCo
+33 5-6:o2
+"""
+TUCK['warybody_E'] = """
+18 20-28:o9
+19 9-12:o4 18-29:o2E8D2
+20 7-31:o2E4o5E10D4
+21 6-32:oE20D6
+22 6-33:oE18D8o
+23 5-33:oE14D13o
+24 5-34:oE6D22o
+25 5-34:oE5D23o
+26 5-35:oE4D5C2D18o
+27 5-35:oE3D6C3D17o
+28 5-35:oD8C7D14o
+29 5-36:oD7C11D5r5R2o
+30 6-36:oD5C2o4C7D4r4R3o
+31 6-13:oD5Co 18-35:o4C3D6t2Ho2
+32 5-12:oD5Co 22-34:oC2D6t2Ho
+33 4-11:oD5Co 22-33:oB2CoD5o2
+34 4-11:oCD4Co 21-25:oB3o 27-32:oD4o
+35 5-11:o2D4o 21-24:oB2o 28-34:oD4o2
+36 6-12:oH4Go 20-24:oG3o 29-35:oH4Go
+37 7-12:o6 21-23:o3 30-34:o5
+"""
+TUCK['warytail_N'] = """
+25 21-25:o5
+26..28 20-26:oE2D3o
+29 20-25:oE2D2o
+30..32 21-25:oED2o
+33 21-24:oEDo
+34 21-24:oD2o
+35 22-23:o2
+"""
+TUCK['backlegs_E'] = """
+30 8-14:oD4Co 16-20:oB3o 22-32:oC2D4t2Ho
+31 8-14:oD3C2o 16-19:oB2o 22-31:oCD4CH2o
+32 8-13:oD3Co 16-19:oB2o 23-30:oD4o3
+33 9-13:oD2Co 17-19:oBo 23-30:oD3oB2o
+34 9-13:oD2Co 17-20:oB2o 23-31:oD3oB3o
+35 9-13:oD3o 17-20:oB2o 23-32:oD3o2B3o
+36 9-14:oH3Go 17-21:oG3o 23-33:oH3GoG4o
+37 10-13:o4 18-20:o3 24-32:o9
+"""
+TUCK['backfeet1_N'] = """
+33 10-35:oE2D3o3B6o2D4C4o
+34 9-15:oE2D3o 18-25:oB2o2B2o 27-34:oD3C3o
+35 9-15:oH4Go 18-25:oG2o2B2o 28-35:oD3C3o
+36 10-14:o5 19-20:o2 22-25:oG2o 28-35:oH3G3o
+37 23-24:o2 29-34:o6
+"""
+TUCK['backfeet2_N'] = """
+33 10-35:oE2D4o2B6o2D4C4o
+34 10-16:oE2D3o 18-25:oB2o2B2o 27-35:oD3C4o
+35 9-15:oE2D3o 18-25:oB2o2G2o 28-35:oH3G3o
+36 9-15:oH4Go 18-21:oG2o 23-24:o2 29-34:o6
+37 10-14:o5 19-20:o2
+"""
+TUCK['lietail_E'] = """
+31 1-2:o2
+32 1-3:oDo
+33 1-4:oEDo
+34 1-5:oE2Do
+35 1-13:oDE3o8
+36 2-14:oDE9Do
+37 3-14:o2D9o
+38 5-13:o9
+"""
+TUCK['lietail2_E'] = """
+29 13-14:o2
+30 11-15:o2EDo
+31 1-2:o2 10-15:oE2D2o
+32 1-3:oDo 8-14:o2E2D2o
+33 1-4:oEDo 6-13:o2E3Do2
+34 1-12:oE2DoE3D2o2
+35 1-11:oDE5D2o2
+36 2-10:oDE2D3o2
+37 3-8:o6
+"""
+TUCK['leafhead_E'] = """
+12 31-36:o6
+13 29-38:o2E4D2o2
+14 28-39:oE5D5o
+15 27-41:oC2E4D3H2Do2
+16 26-43:oC4BD4o2DH2o3
+17 25-45:oC5BD4koDH3I2o2
+18 25-46:oC5BD5CH5Io3
+19 25-46:oC5BD4CH7o3
+20 25-45:oC5BD3CG2H5Go2
+21 25-44:oC5BD2Co3y4o3
+22 25-45:oC4B2C3oy3g4o3
+23 26-46:oC3B2C2oy2g2G3Hog2o
+24 26-42:oC2B2o4y2goG3o 44-46:ogo
+25 27-30:o4 34-42:oy2go5 44-46:ogo
+26 34-38:oy2go 44-46:ogo
+27 34-38:oy2go 45-46:o2
+28 34-38:oyg2o
+29..30 35-38:oygo
+31 36-37:o2
+"""
+TUCK['leafhead_S'] = """
+10 20-27:o8
+11 18-29:o2E5D3o2
+12 16-31:o3E5D5o3
+13 15-32:oC2oE6D4oCBo
+14 14-33:oC3oEH3D2H3DoC2Bo
+15 14-33:oC3oDo3D2o3DoC2Bo
+16 14-33:oC3oDwkCD2CkwDoC2Bo
+17 14-33:oC3oDCH2I2H2CDoC2Bo
+18 14-33:oC3oCGHo4HGCoC2Bo
+19 14-33:oC3oCGH2o2H2GCoC2Bo
+20 14-33:oCo16Bo
+21 13-34:o2y10g8o2
+22 11-36:o2y6g16o2
+23 10-37:oy3g3o3GH6Go3g6o
+24 10-16:oyg2o3 20-27:o8 31-37:o3g3o
+25 10-13:og2o 34-37:og2o
+26 11-12:o2 35-36:o2
+"""
+TUCK['leafends_N'] = """
+20 15-32:o18
+21 13-34:o2y10g8o2
+22 11-36:o2y6g16o2
+23 10-37:oy3g3o14g6o
+24 10-16:oyg2o3 31-37:o3g3o
+25 10-13:og2o 34-37:og2o
+26 11-12:o2 35-36:o2
 """

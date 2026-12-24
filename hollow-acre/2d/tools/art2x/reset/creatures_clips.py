@@ -240,7 +240,7 @@ def frames(who, clip, f):
             return [(draw(who, hollow_off(i)), G.HOLLOW_DAY if i in OFF_DAY else G.HOLLOW_PAL, OFF_MS[i]) for i in range(6)]
     if who == 'crow':
         return [(draw(who, p), G.CROW_PAL, ms) for p, ms in CROW[clip]]
-    side = f == 'E' and clip in ('walk', 'trot')
+    side = f == 'E' and clip in ('walk', 'trot', 'leafwalk')
     return [(shut(draw(who, p)) if side else draw(who, p), G.TUCK_PAL, ms) for p, ms in TUCK[clip][f]]
 
 
@@ -292,6 +292,9 @@ def eat(*head, wag='tail_E'):
 LEAN = [('lean_S', 0, 0), ('headlean_S', 0, 0)]
 LEAN_W = [('leanW_S', 0, 0), ('headleanW_S', 0, 0)]        # the other way: a drawing of its own, for the light
 EAT, EAT2 = eat(('eat_E', 0, 0)), eat(('eat_E', 0, 0, (17, 22)), ('eat_E', 0, 1, (21, 22)), ('eat_E', 0, 2, (22, 33)), wag='tailmid_E')
+# digging at the floor: rump up, chin down, one forepaw out and the other raked back
+DIG = [('digfar_E', 0, 0), ('digback1_E', 0, 0), ('digbody_E', 0, 0), ('digfore1_E', 0, 0), ('dighead_E', 0, 0)]
+DIG2 = [('digfar_E', 0, 0), ('digback2_E', 0, 0), ('digbody_E', 0, 0), ('digfore2_E', 0, 0), ('dighead_E', 0, 0)]
 HALFWAY = eat(('halfcollar_E', 0, 0), ('head_E', 0, 5))
 LOOK, LOOK2 = eat(('head_E', 0, 2)), eat(('head_E', 0, 1))         # he stops, and looks up
 
@@ -307,6 +310,21 @@ def on(legs, f, dy=0, dx=0, tail='tail_N'):
     L = [('body_' + f, 0, 0, (32, 32)), ('body_' + f, 0, dy, (22, 32)), ((legs, 0, 0) if legs else ('body_' + f, 0, 0, (33, 37)))]
     return L + ([(tail, dx, dy)] if f == 'N' else []) + [('head_' + f, 0, dy)]
 
+
+
+def leaf(parts, f):
+    """a long green corn leaf in his mouth: heads of their own, the jaw open round it. From behind only its two ends show"""
+    out = []
+    for p in parts:
+        out += [p] if p[0] != 'head_' + f else [('leafends_N',) + p[1:], p] if f == 'N' else [('leafhead_' + f,) + p[1:]]
+    return out
+
+
+# braced, his weight back and his tail down: he won't go on. From behind it is only the tail
+WARY = [('far_E', 1, 0, (29, 30)), ('warytail_E', 0, 0), ('warybody_E', 0, 0), ('head_E', 1, 5)]
+WARY_N = [(('warytail_N', 0, 0) if p[0] == 'tail_N' else p) for p in on(None, 'N')]
+# growling and going backward, a foot at a time
+BACK_E = [('growldog_E', 0, 0, (12, 29)), ('backlegs_E', 0, 0), ('hackles_E', 0, 0), ('growlhead_E', -1, 0)]
 
 TUCK = {
     'stand': {'S': [(on(None, 'S'), 900), (nod(on(None, 'S'), -1), 900)], 'E': [(STAND_E, 900), (nod(STAND_E, -1), 900)], 'N': [(on(None, 'N'), 900), (nod(on(None, 'N'), -1), 900)]},
@@ -326,9 +344,17 @@ TUCK = {
     'bowl': {'E': [([('bowl_back', 0, 0), ('bowl_front', 0, 0)], 1000)]}, 'empty': {'E': [([('bowl_empty', 0, 0), ('bowl_front', 0, 0)], 1000)]},
     'watch': {'E': [(UP_E + [('awake_E', 0, 6)], 1600), (BREATH_E + UP_E[1:] + [('awake_E', 0, 6)], 1500)],
               'S': [(awake(LIE_S), 1600), (awake(BREATH_S), 1500)]},
+    'leaf': {f: [(leaf(on(None, f) if f != 'E' else STAND_E, f), 900), (leaf(nod(on(None, f) if f != 'E' else STAND_E, -1), f), 900)] for f in 'SEN'},
+    'wary': {'E': [(WARY, 1100), (nod(WARY, -1), 900)], 'N': [(WARY_N, 1100), (nod(WARY_N, -1), 900)]},
+    'back': {'E': [(K.TUCK_POSES['growl', 'E'], 260), (BACK_E, 260)],
+             'N': [([('growlhead_N', 0, dy), ('growlbody_N', 0, 0, (22, 32)), (legs, 0, 0), ('growltail_N', 0, 0)], 260) for dy, legs in ((0, 'backfeet1_N'), (1, 'backfeet2_N'))]},
+    'thump': {'E': [(LIE + [('lietail_E', 0, 0)], 460), (LIE + [('lietail2_E', 0, 0)], 300)]},      # flat, chin on his paws, the tail on the boards
+    'dig': {'E': [(DIG, 120), (DIG2, 120), (DIG, 120), (DIG2, 120), (DIG, 120), (DIG2, 120), (DIG, 700)]},      # and stops, to listen
     'growl': {'E': [(K.TUCK_POSES['growl', 'E'], 200), (GROWL2, 140)],      # the shoulders sink, the head comes on, the hackles rise
-              'S': [(K.TUCK_POSES['growl', 'S'], 200), ([('growlbody_S', 0, 0), ('growl_S', 0, 3)], 140)]},
+              'S': [(K.TUCK_POSES['growl', 'S'], 200), ([('growlbody_S', 0, 0), ('growl_S', 0, 3)], 140)],
+              'N': [([('growlhead_N', 0, dy), ('growlbody_N', 0, 0), ('growltail_N', 0, 0)], ms) for dy, ms in ((0, 200), (1, 140))]},
 }
+TUCK['leafwalk'] = {f: [(leaf(p, f), ms) for p, ms in TUCK['walk'][f]] for f in 'SEN'}      # his walk, with the leaf
 CLIPS = {'hollow': {'idle': 'NWSE', 'walk': 'NWSE', 'reach': 'S', 'off': 'S'}, 'crow': {k: 'E' for k in CROW}, 'tuck': {k: ''.join(v) for k, v in TUCK.items()}}
 # ================================================================================================ the game's pictures
 def on_post(body, head):
@@ -441,7 +467,7 @@ def pictures():
                         for x in (range(48),) if f == 'E' else (range(24 - 6), range(24 - 6, 48)):
                             e = [(v[1], v[0]) for v in np.argwhere((c[:, ::-1] if turn else c) == 'w') if v[1] in x]
                             T['tag'][-1][-1] += [int(np.mean([v[0] for v in e]) + .5), e[0][1]]
-                T['tuck'][clip]['row'][g] = [r, len(fr)] + ([TRACK['tuck', clip, f][0]] if clip == 'walk' else [])
+                T['tuck'][clip]['row'][g] = [r, len(fr)] + ([TRACK['tuck', clip, f][0]] if clip in ('walk', 'leafwalk') else [])
                 r += 1
         if not T['tuck'][clip]['row']:
             del T['tuck'][clip]
@@ -485,11 +511,12 @@ def installed():
     return bad
 
 
-LOOPS = ('walk', 'trot', 'fly', 'tail', 'growl')      # played round and round: the last frame is followed by the first
+LOOPS = ('walk', 'trot', 'leafwalk', 'fly', 'tail', 'growl', 'back')      # played round and round: the last frame is followed by the first
 # px of ground from frame i to the next. Tuck toward us and away lifts his paws in place: his ground there is a pace that looks right, not a held foot
 TRACK = {('hollow', 'walk', 'E'): (7, 8, 7, 8) * 2, ('hollow', 'walk', 'W'): (7, 8, 7, 8) * 2, ('hollow', 'walk', 'S'): (3, 3, 4, 3) * 2,
          ('hollow', 'walk', 'N'): (3, 4, 3, 2) * 2, ('tuck', 'walk', 'E'): (2,) * 8, ('tuck', 'trot', 'E'): (6,) * 6,
          ('tuck', 'walk', 'S'): (3,) * 4, ('tuck', 'walk', 'N'): (3,) * 4, ('crow', 'hop', 'E'): (3, 3, 0)}
+TRACK.update({('tuck', 'leafwalk', f): TRACK['tuck', 'walk', f] for f in 'ESN'})
 
 
 def rgba(who, clip, f):
