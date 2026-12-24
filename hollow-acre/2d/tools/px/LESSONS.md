@@ -7628,6 +7628,18 @@ Each line is something an attempt taught. Newest and repeated mistakes go to the
   a colour that isn't the hem's (a pale stocking, a brown shoe), one foot a row ahead. A hem on its shoes is a slab, and a slab sits and
   slides. (4) FACING US, THE BODY IS LOWEST WHEN THE FEET ARE APART and highest as they pass (+1, 0, -1, 0): the legs squash half as much,
   for nothing. (5) A closed eye behind glasses is one bar: put the lid on the rim's own row, not across the middle of the lens.
+- [P3 the town's women 1, verdict: two blind critics] (1) **A HEAD SIDE ON NEEDS A NECK YOU CAN SEE**: 4 to 5 px under the back of the jaw, lit behind and dark under
+  the chin. Without it the head floats in silhouette, whatever the face does. (2) **A NOSE IS 1 PX ON ONE ROW** and the chin below it is round and nearly as far
+  forward; two rows of nose over a wedge is a mole. (3) TIED HAIR FROM BEHIND: the locks run to the root of the plait or the bun. A plain mass is a helmet, a slit down the
+  middle is a peach. (4) A HEM HIDES THE LIFTED FOOT: two or three rows of stocking under it, or she hops on one leg. (5) SPECKS OF THE DARKEST SKIN at ear and cheek add
+  fifteen years. (6) WHAT SHE HOLDS NEEDS THE HAND AND FOREARM THAT HOLD IT, in every facing, or it floats like a playing card.
+- [P3 the town's women 2, my own notes] **Glasses in a light metal are a mask at 1x** when the whole rim is drawn: a rim a step off the skin, open at the corners, one px of bridge.
+- [P3 the town's women 2, my own notes] **A ponytail tied high is a bun from the front** until it falls past the side of the head: draw the fall, clear of the ear.
+- [P3 the town's women 2, my own notes] **Plaid at 16 px across: two uprights and two bands, each band broken once.** Every 4 px is a grid, scattered patches are camouflage.
+- [P3 the town's women, who is drawn how] The written ages (STORY_V2 6.3) come before the drawing: OWNER_QUEUE 74's open collar is for June, Iris and Nell, and Caitlyn stays as she is; everybody
+  else dresses her age and her work, and Vera, Ruth and every child are fully covered.
+- [P3 the town's women, my own mistake] **A whole file committed through a private index undoes everything committed to it since the copy was made**: June's commit took out four men. Compare
+  the path with the commit the copy came from, refuse if it moved, and read the commit's own diff before the push.
 - [P3 the town's men 2, my own notes] **A small thing worn on a boy's head turns into something else at 1x**: a pencil behind the ear is an elf's gold
   ear, a leaf is a sprout, a hair clip or a horn, wherever it sits. Tell who he is with the hands and the feet: a drawing pad 11 px wide, bare feet.
 - [P3 the town's men 2, my own notes] **A dark brow 1 px over a dark lash is a scowl**: on a child the brow is a mid hair tone, or hides in the fringe.
