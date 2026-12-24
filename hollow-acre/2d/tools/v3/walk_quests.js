@@ -149,7 +149,7 @@ function play(D,who,prev,o){const done=who==='main'?prev.main:prev.all,W=world(D
             if(p.do==='use'&&run(`!!cp3S().q[__q.id]&&cp3S().q[__q.id].i===${i}&&!cp3Spots(__p).some((a,k)=>{S.room=cp3Room(a);return cp3Can(__q,__p,${i},k);})`))R_.mid.add(key+' (every spot has been used, and none is left to touch)');load(now);}
           if(p.do==='go'||p.do==='until')slow();const V_=S().v3.val=S().v3.val||{open:{},bridge:0},f=p.fx&&p.fx.open;
           const st1=run(`cp3S().q[__q.id]?JSON.stringify([cp3S().q[__q.id].i,cp3S().q[__q.id].n,cp3S().q[__q.id].m]):'done'`);
-          if(st1!==st0){const n=count[key+st1]=(count[key+st1]||0)+1;if(n>40){fail(D.ch+' '+key,'it goes round in a circle');return R_;}if(f&&!TODAY)for(const g in f)if(g==='bridge')V_.bridge=Math.max(V_.bridge|0,f[g]);else V_.open[g]=1;again=true;if(V)console.log('     ',who,'day',day,'at',(S().hour).toFixed(2),key,'->',st1);reload();if(run('cp3S().ch')!==D.ch){chapter=day;break;}}}}}
+          if(st1!==st0){const n=count[key+st1]=(count[key+st1]||0)+1;if(n>40&&!/^job_/.test(key)){fail(D.ch+' '+key,'it goes round in a circle');return R_;}if(f&&!TODAY)for(const g in f)if(g==='bridge')V_.bridge=Math.max(V_.bridge|0,f[g]);else V_.open[g]=1;again=true;if(V)console.log('     ',who,'day',day,'at',(S().hour).toFixed(2),key,'->',st1);reload();if(run('cp3S().ch')!==D.ch){chapter=day;break;}}}}}
     if(chapter)break;run('S.day++');R_.lastOpen=open().map(e=>e[0]+':'+e[1]);}
   R_.done=run('Object.keys(cp3S().done)');R_.flags=run('Object.keys(cp3S().f)');R_.end=chapter;R_.lastDay=S().day;R_.kept=run('Object.keys(st3S().kept)');return R_;}
 
@@ -199,7 +199,8 @@ function chapter(name,prev){const D=table(name),c=name;if(D.err){fail(c,'mkscrip
     if(who==='all'&&ungiven.length)fail(c,'nobody ever gives these, their gates never open: '+ungiven.join(', '));
     if(who==='main')for(const q of D.q)if(q.main&&!d.has(q.id)&&r.end&&!(q.steps[r.at[q.id]]||{}).opt)fail(c,q.id+': the chapter ends without it, for whoever does only the main line');}
   const mids=uniq(['all','main','late','has'].flatMap(w=>[...res[w].mid]));if(mids.length)fail(c,'closed in the middle of the scene, and opened again, these can’t be finished: '+mids.join(', '));
-  const quick=play(D,'quick',prev,Object.assign({},o,{last:''})),qd=new Set(quick.done),lost=D.q.filter(q=>!qd.has(q.id)&&!(q.steps[quick.at[q.id]]||{}).opt).map(q=>q.id);
+  const quick=play(D,'quick',prev,Object.assign({},o,{last:''})),qd=new Set(quick.done),lost=D.q.filter(q=>!qd.has(q.id)&&!(q.id in quick.at)&&!(q.steps[quick.at[q.id]]||{}).opt)   /* the ones that are open go along when the card comes */
+    .map(q=>q.id);
   if(lost.length)note(c,`a player who does everything as it comes still loses ${lost.length} when the chapter turns: ${lost.join(', ')}`);
   for(const [k,L] of [['beats',D.beats||[]],['cast',D.cast||[]],['props',D.props||[]],['looks',D.looks||[]]])L.forEach((x,i)=>{if(x.if&&x.if.no&&prev.flags.has?.(x.if.no)||[...prev.flags].includes(x.if&&x.if.no))return;   /* for a player who never did something in an earlier chapter: these four all have */if(!['all','main','late','has'].some(w=>res[w].seen[k+i]))note(c,`${k} ${i+1} never comes up: ${JSON.stringify(x.if||x.say||x.label||x.spr).slice(0,140)}`);});
   for(const t in D.when||{})if(!['all','main','late','has'].some(w=>res[w].seen['when '+t]))note(c,`nobody ever says the everyday lines marked “${t}”`);

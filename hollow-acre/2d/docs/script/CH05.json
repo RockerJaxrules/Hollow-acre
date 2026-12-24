@@ -94,7 +94,12 @@
     "neutral",
     "That’s a lovely tree. (She’s got her cheek against it.) That’s straight. That’s straight.",
     null
-   ],
+   ]
+  ]
+ },
+ {
+  "h": "@talk nell ch5_beam_done",
+  "rows": [
    [
     "l",
     "nell",
@@ -186,7 +191,8 @@
     "nell",
     "neutral",
     "Six foot. Five. Five. (Her hand goes up. The beam sits down on the far side with a sound like a door.)",
-    null
+    null,
+    "raise (her arm)"
    ],
    [
     "?",
@@ -196,7 +202,7 @@
     "r",
     "nell",
     "neutral",
-    "(She lies down and looks along it with one eye. She stays there.) Don’t talk to me for a minute.",
+    "(She shuts one eye and looks along it. She goes on looking.) Don’t talk to me for a minute.",
     null
    ],
    [
@@ -212,7 +218,7 @@
    ],
    [
     "*",
-    "On the other bank a girl with a suitcase jumps up and down. A man beside her, in black, has his arms folded. He doesn’t unfold them."
+    "On the other bank a girl with a suitcase is waving the suitcase. A man beside her, in black, isn’t waving anything. | pose: vera raise (suitcase)"
    ]
   ]
  },
@@ -223,7 +229,7 @@
     "l",
     "tess",
     "laughing",
-    "(A long way off, both hands round her mouth.) DO YOU LIKE PLUM?",
+    "(A long way off, at the top of her voice.) DO YOU LIKE PLUM?",
     null
    ],
    [
@@ -350,7 +356,8 @@
     "caitlyn",
     "warm",
     "You do, as it goes. (She’s writing one.)",
-    null
+    null,
+    "hold (pencil)"
    ],
    [
     "l",
@@ -381,20 +388,6 @@
     "worried",
     "You’ve never been further than Hollis’s. (She does up your top button.) It’s ten minutes. I know it’s ten minutes.",
     null
-   ],
-   [
-    "l",
-    "caitlyn",
-    "neutral",
-    "Another one. (There’s a bag by the till, packed, with your name on it.) I did it last night. I wasn’t fussing.",
-    null
-   ],
-   [
-    "l",
-    "caitlyn",
-    "neutral",
-    "I’ll walk you to the corner. (She walks you to the bridge.) I like the air.",
-    null
    ]
   ]
  },
@@ -406,7 +399,8 @@
     "agnes",
     "neutral",
     "Of course I will. (She takes a key out of her apron. It’s your key.) I’ve had this for forty years.",
-    null
+    null,
+    "hold (key)"
    ],
    [
     "?",
@@ -542,7 +536,7 @@
     "l",
     "moss",
     "neutral",
-    "(He’s crouched over the path. He doesn’t look up at you, he looks at your feet.) New boots. Left heel’s going.",
+    "(He’s sitting down in the path. He doesn’t look up at you, he looks at your feet.) New boots. Left heel’s going.",
     null
    ],
    [
@@ -829,7 +823,8 @@
     "vera",
     "laughing",
     "They JAM! (She’s writing it down.) That’s the best thing you’ve told me.",
-    null
+    null,
+    "hold (pencil)"
    ],
    [
     "?",
@@ -966,15 +961,27 @@
   ]
  },
  {
-  "h": "@talk crowd ch5_get_ill",
+  "h": "@talk vera ch5_vera_cough",
   "rows": [
+   [
+    "l",
+    "vera",
+    "neutral",
+    "He can’t shut the door on a cough. It’s his own rule. He’s got it written up.",
+    null
+   ],
    [
     "l",
     "vera",
     "neutral",
     "Go and stand in the river up to your knees. Ten minutes. I do it before every test.",
     null
-   ],
+   ]
+  ]
+ },
+ {
+  "h": "@talk crowd ch5_get_ill",
+  "rows": [
    [
     "l",
     "hob",
@@ -1344,7 +1351,8 @@
     "everett",
     "neutral",
     "(He puts it in his top pocket, and buttons the pocket.) Good afternoon, Thomas Arkle.",
-    null
+    null,
+    "hold (tag)"
    ]
   ]
  },
@@ -1356,7 +1364,8 @@
     "nell",
     "neutral",
     "Where’d you get that? (She’s got her hand out. She takes it back.) That’s a flat. That’s Roy’s. That’s got his teeth in it.",
-    null
+    null,
+    "give (her hand)"
    ],
    [
     "?",
@@ -1389,7 +1398,7 @@
    ],
    [
     "*",
-    "She puts it behind her ear. There’s one there already. She leaves them both."
+    "She puts it behind her ear. There’s one there already. She leaves them both. | pose: nell raise (pencil)"
    ]
   ]
  },
@@ -1448,20 +1457,6 @@
     "everett",
     "neutral",
     "I’ve rubbed out the sea monster. It was a bridge. (There’s a grey smudge.) Two left.",
-    null
-   ],
-   [
-    "l",
-    "everett",
-    "neutral",
-    "That’s Wickham done properly. One left. I’ve sharpened my eraser.",
-    null
-   ],
-   [
-    "l",
-    "everett",
-    "neutral",
-    "That’s all three. There’s only him, now. (He means the tall man on the hill.) I’m not doing him yet.",
     null
    ]
   ]
@@ -3332,7 +3327,7 @@
    ],
    [
     "*",
-    "2 pose: you kneel. Three blows. | sfx: hammer; the river going quiet under the wood | wait: 0.8"
+    "2 pose: you hold (hammer). Three blows. | sfx: hammer; the river going quiet under the wood | wait: 0.8"
    ],
    [
     "l",
@@ -3343,11 +3338,11 @@
    ],
    [
     "*",
-    "3 walk: Iris goes past you with a bag in each hand. She doesn’t say goodbye. She’s walking, and then she isn’t walking, she’s running. | wait: 1.0"
+    "3 walk: Iris goes past you with her bag. She doesn’t say goodbye. She’s walking, and then she isn’t walking, she’s running. | pose: iris hold (bag) | wait: 1.0"
    ],
    [
     "*",
-    "4 cam: over the bridge. A street going up a hill to a chapel. It’s ten in the morning, and every lamp in it is lit. Three people at the end of the planks. | sfx: a quarter bell | wait: 1.6"
+    "4 cam: over the bridge. A street going up a hill to a chapel. It’s broad daylight, and every lamp in it is lit. Three people at the end of the planks. | pose: vera hold (suitcase) | sfx: a quarter bell | wait: 1.6"
    ],
    [
     "l",
@@ -3390,7 +3385,8 @@
     "tess",
     "warm",
     "Give it here. (She reads it.) ‘No nonsense.’ She’s put a line under it.",
-    null
+    null,
+    "hold (note)"
    ],
    [
     "l",
@@ -3430,7 +3426,8 @@
     "quinn",
     "neutral",
     "We never fed it. Not once. There’s always another way. (He looks at his watch.) Six minutes.",
-    null
+    null,
+    "raise (watch)"
    ],
    [
     "*",
@@ -3445,7 +3442,7 @@
    ],
    [
     "*",
-    "7 sfx: the chapel bell, ten. Everybody in the street stops talking for it, and everybody starts again in the same place. | mus: Valley | wait: 1.4"
+    "7 sfx: the chapel bell. Everybody in the street stops talking for it, and everybody starts again in the same place. | mus: Valley | wait: 1.4"
    ]
   ]
  },
@@ -3454,7 +3451,7 @@
   "rows": [
    [
     "*",
-    "1 cam: the last lamp, on the end of the stage. Tess at the top of the ladder with her back to the river. Black reeds behind her. | mus: Wind | light: dusk | sfx: frogs | wait: 1.0"
+    "1 cam: the last lamp, on the end of the stage. Tess at the top of the ladder with her back to the river. Black reeds behind her. | pose: tess raise (lamp) | mus: Wind | light: dusk | sfx: frogs | wait: 1.0"
    ],
    [
     "l",
@@ -3465,7 +3462,7 @@
    ],
    [
     "*",
-    "2 pose: you pass it up. | sfx: the frogs stop | wait: 1.4"
+    "2 pose: you give (oil can). It goes up to her. | sfx: the frogs stop | wait: 1.4"
    ],
    [
     "l",
@@ -3583,7 +3580,7 @@
    ],
    [
     "*",
-    "2 pose: lyle listens, his ear to a brass tube, the tube to your back. He goes on for a long time. | sfx: the clock | wait: 2.0"
+    "2 pose: lyle hold (brass tube). One end’s at his ear, and the other’s at your back. He goes on for a long time. | sfx: the clock | wait: 2.0"
    ],
    [
     "l",
@@ -3685,7 +3682,7 @@
    ],
    [
     "*",
-    "4 pose: lyle unties the key. It takes him a while. He knows the knot and he’s never undone it. | wait: 1.0"
+    "4 pose: lyle hold (key). The string takes him a while. He knows the knot and he’s never undone it. | wait: 1.0"
    ],
    [
     "l",
@@ -3703,7 +3700,7 @@
    ],
    [
     "*",
-    "5 He holds the door for you. He leaves it open. You look back from the street, and it’s still open. | wait: 1.0"
+    "5 He holds the door for you. He leaves it open. You look back from the street, and it’s still open. | pose: lyle raise (the door) | wait: 1.0"
    ]
   ]
  },
@@ -3774,7 +3771,7 @@
    ],
    [
     "*",
-    "2 He sways. The rope’s holding him up, not the other way about. You take hold of it above his hands. | hold: 1.2"
+    "2 He sways. The rope’s holding him up, not the other way about. You take hold of it above his hands. | pose: you raise (bell rope) | pose: quinn raise (bell rope) | hold: 1.2"
    ],
    [
     "l",
@@ -3844,7 +3841,7 @@
    ],
    [
     "*",
-    "He puts something in your arms: candles, a bundle, chapel white. He doesn’t say what they’re for. He’s looking at the blanket. It’s been unfolded. | wait: 1.2"
+    "He puts something in your arms: candles, a bundle, chapel white. He doesn’t say what they’re for. He’s looking at the blanket. It’s been unfolded. | pose: quinn give (candles) | wait: 1.2"
    ]
   ]
  },
@@ -3928,7 +3925,8 @@
     "tess",
     "afraid",
     "Eggs! It was eggs! (She’s got you by both arms.) Say something. Say something new.",
-    null
+    null,
+    "give (her hands, to your arms)"
    ],
    [
     "?",
@@ -3957,11 +3955,12 @@
     "hob",
     "neutral",
     "(He puts a blanket round you, and the blanket’s got a loaf in it.) That was for the table. Never mind.",
-    null
+    null,
+    "give (blanket)"
    ],
    [
     "*",
-    "2 walk: a man at the back, in a waistcoat and carpet slippers, up to his ankles in the Fen, holding a lamp in front of him with both hands. | wait: 0.8"
+    "2 walk: a man at the back, in a waistcoat and carpet slippers, up to his ankles in the Fen, holding a lamp a long way out in front of him. | pose: lyle hold (lamp) | wait: 0.8"
    ],
    [
     "l",
@@ -3974,7 +3973,7 @@
     "l",
     "moss",
     "neutral",
-    "(He’s crouched by the last board. He’s looking at what’s written there.) It came as far as this. Look. It stood here.",
+    "(He’s sitting on the last board. He’s looking at what’s written there.) It came as far as this. Look. It stood here.",
     null
    ],
    [
@@ -3982,7 +3981,8 @@
     "moss",
     "neutral",
     "And then it went back. (He puts his hand over it.) That’s four lamps, that is. That’s all we did. We only stood here.",
-    null
+    null,
+    "give (his hand, over the writing)"
    ],
    [
     "*",
@@ -4050,7 +4050,8 @@
     "quinn",
     "neutral",
     "I’m told Ada was better. (You give him the ticket. He reads it. He gets to the end.) Where did you get that?",
-    null
+    null,
+    "hold (ticket)"
    ],
    [
     "l",
@@ -4061,7 +4062,7 @@
    ],
    [
     "*",
-    "You open the book at the last page, and put your finger under number seventy. | hold: 1.8"
+    "You open the book at the last page, and put your finger under number seventy. | pose: you give (register) | hold: 1.8"
    ],
    [
     "l",
@@ -4211,7 +4212,8 @@
     "lyle",
     "neutral",
     "I’ve opened it. (He’s holding it as if it were asleep.) I thought there’d be... I thought it would be instruments.",
-    null
+    null,
+    "hold (shoe)"
    ],
    [
     "l",
@@ -4230,7 +4232,7 @@
    ],
    [
     "*",
-    "He puts it in them. She turns it over. She finds the strap, and the place where it was mended."
+    "He puts it in them. She turns it over. She finds the strap, and the place where it was mended. | pose: ada hold (shoe) | pose: lyle give (shoe)"
    ],
    [
     "?",
@@ -4238,7 +4240,7 @@
    ],
    [
     "*",
-    "He sees her feet, and then he sees her face. He gets down on the step and puts it in her hands. She turns it over."
+    "He sees her feet, and then he sees her face. He sits down on the step and puts it in her hands. She turns it over. | pose: ada hold (shoe) | pose: lyle give (shoe)"
    ],
    [
     "l",
@@ -4259,7 +4261,8 @@
     "ada",
     "neutral",
     "Three. (She’s feeling for his face with her other hand. She finds it.) You tell him. It was three.",
-    null
+    null,
+    "give (her hand, to his face)"
    ],
    [
     "*",
@@ -4326,7 +4329,8 @@
     "everett",
     "neutral",
     "So it’s sixty-nine of them. Then it stops, in that book. And then it’s us. Thirty-one. (He writes it, and draws a line under it.)",
-    null
+    null,
+    "hold (pencil)"
    ],
    [
     "l",
@@ -4359,7 +4363,7 @@
    ],
    [
     "*",
-    "3 He gets a fresh sheet, and he rules it. He writes *44. Thomas Arkle. Carter. Fallow Bridge.* He’s got his tongue between his teeth. | wait: 1.8"
+    "3 He gets a fresh sheet, and he rules it. He writes *44. Thomas Arkle. Carter. Fallow Bridge.* He’s got his tongue between his teeth. | pose: everett hold (ruler) | wait: 1.8"
    ],
    [
     "l",
@@ -4375,7 +4379,7 @@
   "rows": [
    [
     "*",
-    "1 cam: Caitlyn’s back. She’s up the steps, counting tins. The ticket’s on the counter where you put it down. | mus: none | light: gold | wait: 1.2"
+    "1 cam: Caitlyn’s back. She’s up the steps, counting tins. The ticket’s on the counter where you put it down. | pose: caitlyn raise (tin) | mus: none | light: gold | wait: 1.2"
    ],
    [
     "l",
@@ -4422,7 +4426,7 @@
    ],
    [
     "*",
-    "2 cam: her hand on the shelf. She’s moved the same tin twice. | hold: 1.4"
+    "2 cam: the shelf. She’s moved the same tin twice. | pose: caitlyn raise (tin) | hold: 1.4"
    ],
    [
     "l",

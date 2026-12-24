@@ -16,15 +16,20 @@ A word in `backticks` in part 1 is already used in a table. Until it's built it 
 | ● | `count: "ship"` | a step | the goal line's `{n}` is `S.shipped` | "Ship a hundred and fifty crops. {n} so far." |
 | ○ | `gift` | a condition: `{"gift": ["gift_marble", "left"]}` | how far that gift has got: `left` (it's lying there, or it's further on), `taken` (or home), `home`. `gifts3.js` already tells all three | every gift from ch 4 on |
 | ○ | `mday` | a condition: `{"mday": [21, 21]}` | the day of the month, so a table never needs to know which month it is | the Lantern Dance, the Hollow Fair; ch 12's Harvest Night ● |
+| ○ | `open` | `fx` | a place opens a step further, and stays so in a save: `{"open": {"bridge": 1}}`, 1 beams, 2 spiked, 3 whole (`val3Bridge(n)`; only 3 can be walked over ●), and `{"greyfield": 1}`, its gate | ch 5; ch 6's shaft and ch 7's rockfall the same way |
+| ○ | `sleep` | `fx` | you sleep the night there and wake there at 6:18: `{"sleep": ["wickham", "inn_step"]}`. It wins over `hour` and `to` on the same step, which bring you home till it's built | the inn, ch 5; Nan's hut, ch 6; Maud's fire, ch 7 |
+| ○ | `sitter` | `fx.call` | from now on somebody sees to the window lamp on any night you're away. She leaves a note under the saucer (`ch5_sitter_back`) | `ch5_sitter`, and every night away after it |
+| ○ | `lastoil` | a condition: `{"lastoil": 1}` | you're not on the farm, nobody's sitting, and there's one night's oil left in the window lamp | Tuck comes to fetch you, ch 5 to 7 |
+| ○ | `names` | `fx` | how many of the hundred names Everett's list has: `{"names": 69}` sets it. The notebook shows the count | ch 5; ch 11 and 12 ● |
 | ○ | `brass` | `fx.call` | the window lamp is mended in brass: two nights on one fill, and its light reaches further down the yard | `ch4_lamp_brass` |
 | ○ | `forgebench` | a spot: `{"is": "forgebench"}` | the forge you've set down on the farm, or Grandpa's workbench until there is one, like `farmbench` | `ch4_posts_and_bells` |
 
-**October has 31 days in the script.** Today's months have 28 (`hearts.js`, `dayOfMonth`). The bible, chapter 12 and the endings all happen on the 31st. The simplest way: 31 days for as long as `?v3=1` and the story isn't finished; `seasons.js` has the only other 28 I found.
+**October has 31 days in the script**, for as long as `?v3=1` runs and the story isn't finished (decided). Today's months have 28: `dayOfMonth` in `hearts.js`, and `seasons.js` has the only other 28 I found.
 
 ## 2. Things that belong to every chapter
 
-1. **● A chapter's card throws away every open errand** (`cp3Chapter` empties `s.q` and `s.jobs`). A player who hasn't got round to Tuck, the bench lessons or a gift loses it for good, and the script says nothing is lost that matters. *Simplest:* keep the ones that are open, and look their quest up in the chapter it came from. Until then: every table puts the card on the very last main errand, and chapter 4 on let you make friends with Tuck at Bell's if you never did.
-2. **● Chapters 5, 6 and 7 are open at the same time, in any order,** and 8 opens the day after the third. The engine plays one chapter at a time. *Simplest:* play them 5, 6, 7, one after another, which is what it does today, and it holds together. *As written:* three chapters' files loaded together, one list of quests, three cards.
+1. **● Open errands go with you when a chapter's card comes** (decided; `cp3Chapter` empties `s.q` and `s.jobs` today). Keep the open ones, and look their quest up in the chapter it came from. Every table is written as if it's there: whatever's optional is given *before* the card, so it's open and comes along.
+2. **Chapters 5, 6 and 7 are played one after another** (decided). The first errand of each has no gate. The script's lines for "if it's second or third" aren't in the tables.
 3. **● A step with several spots can lock.** If the last spot is used and the game is closed while its words are still up, every spot is marked used and the step can't finish. *Simplest:* on loading, a step whose count is full finishes. The tables here avoid it by never putting words on such a step.
 4. **○ A scene in your sleep.** Dreams and 3 a.m. scenes play when you wake, because a table can only start at dawn. *Simplest:* if a step has `"sleep": 1` and you lie down, play it before the day turns.
 5. **○ Somebody stood in a room** by a table's `cast` counts as out of doors (`cp3Who` looks for `loc:'in'`), so the marker points at a wall outside. The tables use a thing in the room instead. *Simplest:* the cast remembers the room it was put in.
@@ -33,7 +38,84 @@ A word in `backticks` in part 1 is already used in a table. Until it's built it 
 8. **○ `harvest_eve`** is nobody's chapter: any night of the 31st from chapter 2 to 11, three times at most, while the story isn't finished. At midnight the clock goes the other way, and the calendar says October 1. Crops, promises, hearts and counts all stand; it costs a little energy and leaves one gray streak in the glass. The words are `harvest_eve_1` to `_3` in `CH04.json`. *Simplest:* a small part of its own that turns the calendar back, and lets those people say those lines the next day.
 9. **○ Nights in town after chapter 4** (`CH04.md` §5): some nights at three the bell rings once and it walks the town till four. Lit porches are walls to it. *Simplest:* the farm's own night rules, with porches where the farm has posts.
 
-## 3. New kinds of play
+## 3. Gestures
+
+The owner's rule: people use their own arms. Beside standing, walking and sitting, everybody gets three: **`hold`** a thing, **`raise`** an arm, **`give`** (reach out). The scenes are written so that these are enough, and each is marked where it happens: `pose: nell hold (tape)` in a row of staging, `| hold (tape)` at the end of a spoken line (both end up in `CHxx.json`; a player never reads them), and `"hold": "lamp"` on somebody a table puts in a place. Without the drawing the scene plays as it is, and the line says what they're doing.
+
+`raise` is also: up on a hook, up to the light, on a door, on a wall. `give` is also: taking, putting down, a hand laid on something. In brackets, the chapters.
+
+| Who | `hold` | `raise` | `give` |
+|---|---|---|---|
+| **you** | taper (2) · hat (3) · curtain (4) · hammer (5) · bucket (6) · line (6) · pick (7) · lever (8) · urn (9) · letter (9) · sack (9) · lantern (12) · spade (ep) · cup (ep) | card (4) · curtain (4) · bell rope (5) · the ladder (8) · match (12) · lantern (12, end) · lamp (end) | bowl (2) · salt (2) · hook (4) · oil can (5) · register (5) · the gate (8) · ribbon (8) · key (8) · ticket (8, 9) · humbug (9) · the lid (9) · page (10, 11) · hat (12) · your hand, behind you (end) |
+| **caitlyn** | page (3) · duster (3) · pencil (5, ep) · bag (7) · knife (8) · keys (8) · sandwich (8) · oil can (10) · letter (10) · lamp (12) | tin (5) · wool (8) · letter (10) | photograph (3) · her hand, on the frame (3) · tea (4) · her hand (7, 10) · her hand, on the pew (11) · their hand (11) · his collar (12) · her hand, on your shoulder (end) |
+| **agnes** | knitting (2) · lantern (2, 3) · curtain (4) · hook (4) · key (5) · bowl (8) · ribbon (8, end) · lamp (8, 12) · page (11) | lamp (11, end) | oil (2) · lantern (2, 3) · her hand, on the post (11) · ribbon (12) · her hand, on the lantern (end) |
+| **everett** | pencil (2, 5, 6, 10) · tag (5) · ruler (5) · paper (7) · notebook (10, end) · oil can (end) · map (ep) | his hand, on the glass (10) | his hand, on the page (7, 10) · paper (8) · rubber (11) |
+| **june** | button (3) · lid (8) · half a name (12) · hat (12) · sack (ep) · letter (ep) | her hand, on the pigeonholes (8) | letter (2, ep) · stamp (ep) · mail bag (ep) |
+| **hale** | key (4) · page (6) · book (11) · rubber (11) · hat (12) | chalk (2) · screwdriver (8) · pane (11) | pane (8) · lamp (10) · pages (11) · book (11) · rubber (11) |
+| **dunn** | key (8) · oil can (8) · hat (9) | cloth (2) · glasses (4) · lamp (8) · his hand (9) | the drawer (8) · key (8) · his hand, on your arm (9) · glasses (12) |
+| **lyle** | brass tube (5) · key (5) · lamp (5) · shoe (5) · pen (8) · bag (12) | the door (5) | shoe (5) · tin (8) |
+| **hollis** | jack (2) · rope (2) · brush (3) · lever (8) · lamp (10) · oil can (end) · keys (end) | – | his hand, on the bonnet (4) · his hand (end) |
+| **maud** | pencil (7) | plumb bob (7, 12) | knife (7) · her hand, on the stone (7) · pick (7) |
+| **nan** | rope (6) · knitting (6) · oars (6) · lantern (6) | – | her hand (12) |
+| **hester** | cup (9) · tin (9) | – | photograph (9) |
+| **ida** | plate (2) · chair (11) | – | turnip (2) · salt (2) |
+| **otto** | rod (6, ep) · bucket (6) · tin (6) | – | rod (2) |
+| **nell** | pencil (3) | her arm (4, 5) · pencil (5) | her hand (5) |
+| **rook** | step (8) · ticket (8) · punch (9) · ticket stub (9) | – | ticket (8) |
+| **gideon** | glass rod (6) · hammer (12) | glass (6) | his hand (4) |
+| **elias** | pencil (ep) | one finger (4) · his hat (12) | his hand (12) |
+| **silas** | hat (4) · spade (7) | lantern (11) | his hat (ep) |
+| **quinn** | ticket (5) | watch (5) · bell rope (5) | candles (5) |
+| **ada** | shoe (5) | her hands (10) | her hand, to his face (5) |
+| **emmanuel** | pie (9) · bags (9) · trunk (9) | – | – |
+| **cora** | – | marble (4) | marble (4, 12) |
+| **vera** | pencil (5) · suitcase (5) | suitcase (5) | – |
+| **tess** | note (5) | lamp (5) | her hands, to your arms (5) |
+| **wes** | rolling pin (12) | the door (12) | bag (8) |
+| **orla** | – | – | apple (6) · corer (12) |
+| **ezra** | – | cowbell (12) | cowbell (7) |
+| **hargis** | – | flag (ep) | sheet (9) |
+| **iris** | bag (5) | – | – |
+| **hob** | – | – | blanket (5) |
+| **moss** | – | – | his hand, over the writing (5) |
+| **finn** | rope (6) | – | – |
+| **horace** | – | the wheel (9) | – |
+| **rand** | lamp (9) | – | – |
+| **tobias** | – | jar (10) | – |
+| **abel** | whistle (12) | – | – |
+| **harlan** | – | glasses (12) | – |
+| **roy** | pencil (12) | – | – |
+| **hettie** | corer (12) | – | – |
+| **marian** | – | – | her hand, to the cow (12) |
+| **arkle** | bowl (12) | – | – |
+| **corwin** | – | – | his hand (ep) |
+| **all** | lantern (2) · lamp (10) | lamp (12) | their hands (ep) |
+
+**More than the three.** Few, on purpose. Each has what will do instead.
+
+| Chapter | Who | What | Will do |
+|---|---|---|---|
+| 2 | Hollis | on his back under the truck; he slides out | drawn already with the garage |
+| 2 | Ezra | bent down to a hen, nose to beak | the hen's on the counter, so he can stand |
+| 2, 4, 5, 6 | Agnes, Nan, Otto, Moss, Vera | sitting with something in their hands | sit, with the thing in the lap |
+| 4 | Tuck | digging: front paws, head down | the play bow he has |
+| 4 | Agnes and you | folding a sheet between you | both `hold`, a cloth between them, walking together |
+| 4 | Silas | leaning on his shovel | `hold` |
+| 5, 8 | Tess, Hale | up a ladder | from behind, standing, the ladder drawn behind them |
+| 5 | Quinn, you | ringing: down, and let it rise | `raise`, and the rope moves, not the arm |
+| 5 | Quinn | asleep on the tower floor | sitting, eyes shut |
+| 6 | Nan, you | rowing | sitting in the boat, seen from above; the oars belong to the boat |
+| 7 | Silas, you | digging | your own hoe swing; Silas only `hold`s the spade |
+| 8 | Dunn, you | in the car: his hands on the wheel | one picture through the windshield, drawn whole |
+| 9 | you | lying in a berth | the sleeper in bed that's there |
+| 9 | Dunn | asleep on a bench, sitting | sit, eyes shut, his hat down |
+| 9 | Emmanuel | your trunk, by its handle | `hold` |
+| 11 | Hale | leaning over the page to rub a line out | standing at the table, `hold` |
+| 12 | Agnes, Ruth | she ties a bow in the girl's hair, from behind | `give`, and the bow's there |
+| 12 | you, Elias | you put his hat on him; he's sitting | `give`, and the hat's on |
+| Epilogue | Corwin, you | shaking hands | both `give` |
+
+## 4. New kinds of play
 
 Each of these has a plain version in the table already, so the chapter plays without it.
 
@@ -52,7 +134,27 @@ Each of these has a plain version in the table already, so the chapter plays wit
 - **When it goes wrong:** the edge drops, she says nothing, you do that fold again.
 - **Simplest:** the level game that's already there (`mg4`), three times. *In the table now:* two touches.
 
-## 4. Chapter 4, in the order it's needed
+### Chapter 5 · The winch (`ch5_bridge`) ○
+- **You do:** hold to let the cable out. The beam goes over the river. Nell's on the bank with her back to you; when her arm goes up, let go.
+- **When it goes wrong:** too long, and the end dips in the water. She lowers her arm, you wind it back, and she doesn't say anything. It can't be lost.
+- **Simplest:** the crank game that's there (`crank`), with Nell's raised arm for the mark. *In the table now:* four touches, the last one is *Stop. Her hand's up*. The spikes are three touches in time with Hollis; as written, the `hammer` game with his blow between yours.
+
+### Chapter 5 · The lamp round (`ch5_inn`) ○
+- **You do:** thirty-one lamps up the street and down again, you with the can, Tess on the ladder, talking the whole way.
+- **When it goes wrong:** you spill some. She's got a cloth.
+- **Simplest:** eight lamps, one touch each, and she says a line at every other one. *In the table now:* three, and the last on the ferry stage.
+
+### Chapter 5 · The bell (`ch5_ring`) ●
+- **You do:** press to pull, let go to let it rise. The bell's slow, and if you wait for it, it comes. Between the hours you look out through the slats: a small steady light, a long way out, that never moves while you look, and is nearer when you look back.
+- **When it goes wrong:** too soon, and it clanks. You've woken Quinn, and he goes back to sleep in the middle of a word.
+- **Simplest:** the trace game's hold and let go, ten times, with the rope moving; the slats are one picture with the light in four places. *In the table now:* touches, and the words.
+
+### Chapter 5 · Out by the cellar (`ch5_cellar`) ●
+- **You do:** walk while the chapel rings, and stand by a lamp while it doesn't. Three old lamps in the wall, twenty paces apart; one you've lit is a wall, and it won't pass it. At the end two people call you. One says something it's said before.
+- **When it goes wrong:** you walk in the quiet, and two sticks on brick, one, then the other, come nearer and stop. The second time, everything goes black, and you're back at the last lamp you lit. The third time, Moss: the boards at dawn, his coat on you, the book in your arms (`ch5_moss_dawn`), and the chapter goes on.
+- **Simplest:** one straight passage, a bell that rings for eight seconds and rests for five, three lamps. If you move in the rest, you're back at the lamp. It's **never seen**: a light on the wall, and the sound. *In the table now:* the same walk in touches, in the room that's there.
+
+## 5. Chapter 4, in the order it's needed
 
 | | What | Kind | For | Until then |
 |---|---|---|---|---|
@@ -65,8 +167,7 @@ Each of these has a plain version in the table already, so the chapter plays wit
 | ○ | The diary as a book, eleven pages, his hand getting worse, three corners turned down. It stays in the order book after | page | the same; ch 5, 6 and 7 each open one page | six short lines |
 | ○ | `ch4_cait_knew`: the kitchen, a bag of shopping, the diary on the table; she sits in his chair | cutscene | `ch4_caitlyn_knew` | the words |
 | ● | `ch4_agnes_room`, three parts: the hall, Ruth's room, the curtain, the sun coming in. The coat on the low hook, the pencil marks on the door frame | cutscene | `ch4_agnes_hooks` | the words |
-| ○ | Ruth's room open from then on (flag `ruthdoor`; `homes3.js` wants four hearts). **Its old line about the pillow has to go:** "a dent in the pillow, warm, the size of a nine-year-old's head". Use: *The bed's made. The curtain's clean.* | room | the same | the curtain is at the back of Agnes's front room |
-| ○ | The same goes for the look lines of `home_dunn`, `home_silas` and `home_kerrigan` in `homes3.js`: slips with Wes's name, tapes for measuring the drawn child, candles the height of a child's shoulder. None of them is in this story any more, and two put a child near harm | words | every chapter | |
+| ○ | Ruth's room open from then on (flag `ruthdoor`; `homes3.js` wants four hearts). Its words are changed already (`words3.js`) | room | the same | the curtain is at the back of Agnes's front room |
 | ● | `ch4_dream`: the bare post, a coat and a straw hat from behind | cutscene | `ch4_the_corn` | the words |
 | ○ | `ch4_brass`: the lamp on the anvil, Gideon looking at the window | cutscene | `ch4_lamp_brass` | the words |
 | ○ | The window lamp in brass | prop | the same | the tin one |
@@ -74,7 +175,7 @@ Each of these has a plain version in the table already, so the chapter plays wit
 | ○ | `ch4_land` | cutscene | `ch4_land_office` | the words |
 | ○ | The lake's north shore laid out for the dance: lanterns on lines, a fiddle, the floor Nell built; paper lanterns on the water with their reflections drawn on their own, because there's one more of them | place | `ch4_lantern_dance` | the dock as it is. The table turns off the dance in the square on the 21st |
 | ○ | `ch4_dance_open`: the children float theirs in daylight and walk home in a line, before six | cutscene | the same | the words |
-| ○ | The Hollow Fair: **the crow shoot's little girl has to go.** It must be a tin hen; no child is ever a target, even in tin. The card tent stands empty (*BACK WHEN THERE'S A BRIDGE*), and Hollis runs the shoot | place | `ch4_fair` | today's fair, once the girl is a hen |
+| ○ | The Hollow Fair: the crow shoot is right as it is (sixteen stones, tin crows, and a white tin hen you mustn't hit). The card tent stands empty (*BACK WHEN THERE'S A BRIDGE*), and Hollis runs the shoot | place | `ch4_fair` | today's fair |
 | ● | `ch4_19_hale` (cut 19): the church at seven in the evening, two candles, the vestry door, his hand over the key | cutscene | `ch4_hale` | the words |
 | ● | `ch4_20_bell` (cut 20): Main Street from above at night, every porch lit, every curtain shut. This shot comes back in chapter 12 | cutscene | `ch4_bell` | the words |
 | ○ | One white sheet on the corkboard, dead straight, and the tape on the shelf under it. They stay from now on; chapter 11 uses them | prop | `ch4_three_ways` | the words |
@@ -82,3 +183,38 @@ Each of these has a plain version in the table already, so the chapter plays wit
 **The Hollow, in chapter 4:** standing, very small, seen from above, its candle lit, in one gap between two lights and then in the next. And the ends of two thin sticks at the edge of Agnes's light, nothing above them. Both are the standing pose that's there, cut small. It's never drawn moving.
 
 **Sounds:** the bell far off; a tape coming off a roll; curtain rings, all at once; an engine going away west and coming back from the wrong side; a dog digging at a floorboard.
+
+## 6. Chapter 5, in the order it's needed
+
+| | What | Kind | For | Until then |
+|---|---|---|---|---|
+| ● | The bridge in three states, and people on the far bank in the same picture. Only the finished one can be walked over | place | `ch5_bridge` | `val3Bridge(n)` has the states |
+| ○ | Two pines behind the house with a chalk mark on, and their stumps after | prop | `ch5_beam` | two of today's pines |
+| ○ | The tow truck at the river, its cable out over the water | prop | `ch5_bridge` | `towtruck.png`, standing |
+| ○ | A flowerpot on a rope, and a basket with a cloth on, crossing the river hand over hand | cutscene | `ch5_bridge_pie` | the words |
+| ● | `ch5_21_welcome` (cut 21): new planks from above, the last gap, the street up to the chapel with every lamp lit in daylight, Tess, Quinn and Vera at the end of the planks | cutscene | `ch5_welcome` | the words |
+| ● | Faces, six each: Tess, Hob, Lyle, Vera, Quinn, Moss, Ada | portraits | from `ch5_welcome` on | today's |
+| ○ | Everybody of Wickham about, once the bridge is up, in every chapter from here | place | the same | the table's hours |
+| ○ | Travel. The farm to the bridge is two and a half hours on foot; Hob's cart goes past your gate at nine and comes back at five | play | every day in Wickham | the script's `to` brings you home after the long nights |
+| ● | Wickham's lamps count as light at night, like the farm's posts | rule | `ch5_ring` | the walk's in the script, not on foot |
+| ○ | The Lantern's kitchen with the crock in it, and your room upstairs: a bed, a chest, the press (bench `press`) | rooms | `ch5_brew`, `ch5_press`, sleeping there | `home_harlow`, and the crock's the linen trunk |
+| ● | `ch5_tess_voice`: the ferry stage at dusk, Tess up the ladder with her back to the river | cutscene | `ch5_inn` | the words |
+| ○ | The print shop: the press, the drawers of type, two words tied up with string, backwards | room | `ch5_press` | its door |
+| ○ | A second notice board, on the chapel door, for the Wickham jobs | board | six of the jobs | they're on Coyle's corkboard |
+| ○ | `ch5_cough`: the surgery | cutscene | `ch5_polite_door` | the words |
+| ● | `ch5_tower`, `ch5_tower_after`: a small round room, a rope, slats, one ring in the soot of the ceiling | cutscene, room | `ch5_ring` | the words, at the chapel's step |
+| ● | **Greyfield without the children's things.** `rg_dorm` has a doll's cot, a cradle, a rocking horse and small pegs in it. In this story only grown-ups were ever sent there. It wants: the hall and a brass plate where the handle would be; the waiting room, seventy-two hooks and a round clock stopped at two; the supper room laid for twelve, with one chair pulled out; the office with its ticket window; the linen room; twelve beds upstairs | room | `ch5_greyfield` | the same room, touched in six places; its words are changed already |
+| ● | `ch5_22_register` (cut 22): a tall book on a counter, five ruled columns, and a stamp. The square of sun moves across it | cutscene | the same | the words |
+| ● | Eleven steps, a passage with three hollows in the wall, the door to the boards | room | `ch5_cellar` | six touches in `rg_dorm` |
+| ● | `ch5_lanterns` (the card): every lamp in Wickham on the boardwalk, and Dr Ashby at the back in his slippers, up to his ankles | cutscene | the same | the words |
+| ○ | `ch5_shoe_bag`: Ada's step, a bag, a shoe that's been mended | cutscene | `ch5_shoe` | the words |
+| ○ | `ch5_sixty_nine`: the cellar steps at Coyle's, a fresh sheet, ruled | cutscene | the same | the words |
+| ○ | `ch5_not_asking`: Caitlyn's back | cutscene | the same | the words |
+| ○ | Two gifts: `gift_tag` (*M. & N. 44*, on a string, on the window lamp's handle, the lamp lit), `gift_pencil` (on the kitchen chair, sharpened) | gifts (`GF3_LIST`) | their errands | the errands wait |
+| ○ | Tuck, muddy, on a step that isn't yours, a bit of chewed string on his collar | prop, pose | `ch5_tuck_fetches` | the Tuck that's there |
+
+**The Hollow, in chapter 5:** never seen. A small steady light between the reeds, low down; the same light behind a painted pane, going along. No new pose.
+
+**The count.** The posters in chapter 4 and the register have to agree: sixty-nine in the Company's book (three of the seventy-two walked out), thirty-one after it, a hundred.
+
+**Sounds:** Wickham's bell, near, and a mile off, struck well, tired, and badly; frogs, and frogs stopping; a round clock starting up; a shutter coming down slowly; two sticks on bare boards behind a door; a voice across water, and the very same voice again, breath and all; a man reading a list.
